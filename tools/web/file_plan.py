@@ -39,6 +39,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -263,23 +264,39 @@ class Plan:
         return {k: self.closure(v) for k, v in p.items()}, keys
 
     def astc_copies(self, pages, cache, texturec):
-        """{format: {page: copy}} for the downloadable pages, the copies added to self.files."""
+        """{format: {page: copy}} for the downloadable pages, the copies added to self.files.
+        Encoding is slow (about 5 s a page and format), so each one is said on the console as it starts and ends."""
         out = {}
+        jobs = []   # (page, png, stem, format name, texturec's format, .ktx): each copy, in order
         for page in sorted(pages):
             png = self.page_png.get(page)
             if not png:
                 continue
             stem = os.path.splitext(os.path.basename(page))[0]
             for name, tex_fmt in ASTC_FORMATS.items():
-                ktx = os.path.join(cache, '%s.%s.ktx' % (stem, name))
+                jobs.append((page, png, stem, name, tex_fmt, os.path.join(cache, '%s.%s.ktx' % (stem, name))))
+        stale = [j for j in jobs if not (os.path.isfile(j[5]) and os.path.getmtime(j[5]) >= os.path.getmtime(j[1]))]
+        if stale and texturec:
+            print('[file_plan] ASTC: %d of %d page copies to encode with texturec (about 5 s each, ~%d s); the rest are '
+                  'kept in %s' % (len(stale), len(jobs), len(stale) * 5, cache), flush=True)
+        elif stale:
+            print('[file_plan] ASTC: %d page copies are missing and there is no texturec: those pages are WebP only' % len(stale), flush=True)
+        started, done = time.time(), 0
+        for page, png, stem, name, tex_fmt, ktx in jobs:
                 packed = ktx + 'z'
                 fresh = os.path.isfile(ktx) and os.path.getmtime(ktx) >= os.path.getmtime(png)
                 if not fresh and texturec:
                     os.makedirs(cache, exist_ok=True)
+                    done += 1
+                    print('[file_plan] ASTC %d/%d: %s as %s ...' % (done, len(stale), os.path.basename(png), tex_fmt), end='', flush=True)
+                    t0 = time.time()
                     r = subprocess.run([texturec, '-f', png, '-o', ktx, '-t', tex_fmt, '-q', 'default'], capture_output=True, text=True)
                     if r.returncode != 0 or not os.path.isfile(ktx):
-                        print('[file_plan] texturec failed on %s (%s): %s' % (png, tex_fmt, (r.stdout + r.stderr).strip()[-300:]))
+                        print(' failed', flush=True)
+                        print('[file_plan] texturec failed on %s (%s): %s' % (png, tex_fmt, (r.stdout + r.stderr).strip()[-300:]), flush=True)
                         continue
+                    left = (time.time() - started) / done * (len(stale) - done)
+                    print(' %.1f s, %d KB (about %d s left)' % (time.time() - t0, os.path.getsize(ktx) // 1024, left), flush=True)
                     fresh = True
                 if not fresh:
                     continue

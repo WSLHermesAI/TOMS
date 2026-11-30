@@ -22,8 +22,9 @@
   it; the next floor ahead. Tested on Windows by the stream tests (`--stream-test`).
 - Save / Load has a Debug tab (Clear per slot); `data/debug.json` switches each debug tool.
 - Settings > Download format: WebP / ASTC 8×8 / ASTC 6×6 (zlib-packed: 3.58 / 2.02 MB vs WebP 3.49 MB), then a relaunch.
-- Not committed. Changed-only 82 of 369: 81 passed, the name lint fixed and rerun. **Owner:** try the web version and ASTC
-  on a phone (W41, W42).
+  Formats the device cannot use are hidden (WebP alone: no section).
+- Later: the ASTC encoding prints a line per page with the time left, live in the build (`USES_TERMINAL`).
+- Not committed. Changed-only 76 of 370, all passed. **Owner:** try the web version and ASTC on a phone (W41, W42).
 
 **The attack beat, boss rounds, the main screen and climbs by chapter** (2026-11-28; [DAILY_2026-11-28.md](DAILY_2026-11-28.md); docs/gameplay/27):
 - Every monster attack is a beat: the camera in, an answer read from its pose (guard, swipe, tap, taps, shape, waves), the

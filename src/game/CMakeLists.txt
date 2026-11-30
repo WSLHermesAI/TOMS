@@ -163,7 +163,8 @@ if(EMSCRIPTEN)
                 --webp "${_webp_dir}" --out "${CMAKE_BINARY_DIR}/bin" --core "${_core_dir}" --stamp "${_plan_stamp}"
                 --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc" ${_plan_astc}
         DEPENDS "${_webp_stamp}" "${_plan_tool}" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json" ${_web_content}
-        COMMENT "The web's core package and its downloaded files (tools/web/file_plan.py)"
+        COMMENT "The web's core package and its downloaded files (tools/web/file_plan.py; the first time it also encodes the ASTC pages, about 90 s)"
+        USES_TERMINAL   # its progress shows while it runs (Ninja otherwise holds a command's output until it ends)
         VERBATIM)
     add_custom_target(toms_web_files DEPENDS "${_plan_stamp}")
     set_target_properties(toms_web_files PROPERTIES FOLDER "toms")
