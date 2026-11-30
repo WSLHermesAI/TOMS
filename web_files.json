@@ -1,0 +1,1198 @@
+{
+ "files": {
+  "anim/battle_forest.anim": {
+   "bytes": 5431,
+   "md5": "e83cc7726216f3de6afe0933b9bedf29"
+  },
+  "anim/hero_bow.anim": {
+   "bytes": 658381,
+   "md5": "65f0abba410f39ea4ff41e6f5288c3fc"
+  },
+  "anim/hero_staff.anim": {
+   "bytes": 736285,
+   "md5": "bcb26dac3ddba66910b48a67d888259b"
+  },
+  "anim/hero_sword.anim": {
+   "bytes": 736178,
+   "md5": "ecadc68b4c585031d0d44bf625d27f24"
+  },
+  "anim/monster_astrowl.anim": {
+   "bytes": 47157,
+   "md5": "7d46f105e8534db703e4b11dbe380d1d"
+  },
+  "anim/monster_battle.anim": {
+   "bytes": 48827,
+   "md5": "7307fafe1a8d940c9ed28bbdf3cf8be4"
+  },
+  "anim/monster_chronoknight.anim": {
+   "bytes": 47362,
+   "md5": "4e1bbcd67b50361a2510ce6459003bfd"
+  },
+  "anim/monster_cragtortle.anim": {
+   "bytes": 47201,
+   "md5": "7bdeadbc34511763b22b21cd026218b7"
+  },
+  "anim/monster_critters.anim": {
+   "bytes": 469235,
+   "md5": "78e02d20166f3b6e3de462545ec0ae0a"
+  },
+  "anim/monster_fungolem.anim": {
+   "bytes": 47198,
+   "md5": "a575986393210679c4da353555de8517"
+  },
+  "anim/monster_glacibear.anim": {
+   "bytes": 47160,
+   "md5": "fab9f930911641f4ec3a69abca6df7f6"
+  },
+  "anim/monster_gravewarden.anim": {
+   "bytes": 47287,
+   "md5": "bc6d6110966797efbfe2d68ca0d9dcfe"
+  },
+  "anim/monster_grimoox.anim": {
+   "bytes": 47157,
+   "md5": "5e648e78aefc0e7b41c85e57f28a0967"
+  },
+  "anim/monster_hearthound.anim": {
+   "bytes": 47280,
+   "md5": "fbd49d725f44845836d1d8b44fca8cd6"
+  },
+  "anim/monster_hivebear.anim": {
+   "bytes": 47198,
+   "md5": "8b1a347ff2e6c7b813b216ef6ca96343"
+  },
+  "anim/monster_moss.anim": {
+   "bytes": 141230,
+   "md5": "bb0eac4d6b6a2dc9e4ec2e2012d51a86"
+  },
+  "anim/monster_sphinxie.anim": {
+   "bytes": 47198,
+   "md5": "90fed2325ffe573fec1040fa55e282e1"
+  },
+  "anim/monster_vorkath.anim": {
+   "bytes": 47397,
+   "md5": "c336cd47f5150234496fc7c3b85b50bc"
+  },
+  "atlas/battle_forest.atlas": {
+   "bytes": 224,
+   "md5": "e58cf4785a567abce3db21c5f2e6beaa"
+  },
+  "atlas/battle_forest.webp": {
+   "bytes": 434838,
+   "md5": "bf2f4ac41a7f8379829c966b64e50fd4"
+  },
+  "atlas/hero_bow.atlas": {
+   "bytes": 2746,
+   "md5": "eec19dd9fba465d0463e0516bb9d25f5"
+  },
+  "atlas/hero_bow.webp": {
+   "bytes": 434032,
+   "md5": "c9ea77d34fdec567502e5c82d064c47a"
+  },
+  "atlas/hero_staff.atlas": {
+   "bytes": 3302,
+   "md5": "274d2294f86e81bea393f793aeb1df75"
+  },
+  "atlas/hero_staff.webp": {
+   "bytes": 466316,
+   "md5": "315c6636df5e862dd2728bef65f54930"
+  },
+  "atlas/hero_sword.atlas": {
+   "bytes": 3309,
+   "md5": "c7e867264e43680b0cbc7f7617d9647d"
+  },
+  "atlas/hero_sword.webp": {
+   "bytes": 452060,
+   "md5": "2412daf1d61f0e28942653e74a32f97f"
+  },
+  "atlas/monster_astrowl.atlas": {
+   "bytes": 166,
+   "md5": "8613d24d11eb8ad0d156764a55251b1f"
+  },
+  "atlas/monster_astrowl.webp": {
+   "bytes": 116282,
+   "md5": "a0ba49a5b777948771780133667c4dba"
+  },
+  "atlas/monster_chronoknight.atlas": {
+   "bytes": 181,
+   "md5": "e75871a399bbdf4ace85f3179f0c7f87"
+  },
+  "atlas/monster_chronoknight.webp": {
+   "bytes": 97084,
+   "md5": "babcd043b6f725fe4af7063de5c637b6"
+  },
+  "atlas/monster_cragtortle.atlas": {
+   "bytes": 175,
+   "md5": "9b65f5b9793b2848c30b6cf76b6a2777"
+  },
+  "atlas/monster_cragtortle.webp": {
+   "bytes": 120584,
+   "md5": "644044107a7d61cd012db092c33b3c40"
+  },
+  "atlas/monster_critters.atlas": {
+   "bytes": 923,
+   "md5": "695d66821ebe5b6d37ed165953b91f46"
+  },
+  "atlas/monster_critters.webp": {
+   "bytes": 486066,
+   "md5": "1ff7d4775136cbe43cf40b7b9d0f91a4"
+  },
+  "atlas/monster_fungolem.atlas": {
+   "bytes": 169,
+   "md5": "a0204dc23de0f9bac14bb31da6cf3e3d"
+  },
+  "atlas/monster_fungolem.webp": {
+   "bytes": 110912,
+   "md5": "45db74555c9b6e41bcf4343af20c6cff"
+  },
+  "atlas/monster_glacibear.atlas": {
+   "bytes": 172,
+   "md5": "2c1c9a4b13fc78f8f6474a6bb77c65ab"
+  },
+  "atlas/monster_glacibear.webp": {
+   "bytes": 84778,
+   "md5": "fdd2b24f918e28ac9e8effe637f6157b"
+  },
+  "atlas/monster_gravewarden.atlas": {
+   "bytes": 178,
+   "md5": "ca9960a69c1a7fe5f955eba12c5c38a2"
+  },
+  "atlas/monster_gravewarden.webp": {
+   "bytes": 92306,
+   "md5": "bec56b05e691e95147ff26286a179864"
+  },
+  "atlas/monster_grimoox.atlas": {
+   "bytes": 166,
+   "md5": "48476d026e9235b73a59a81a5e5c6373"
+  },
+  "atlas/monster_grimoox.webp": {
+   "bytes": 95828,
+   "md5": "f5b17c03c06186665feb575b3cc066dc"
+  },
+  "atlas/monster_hearthound.atlas": {
+   "bytes": 175,
+   "md5": "e3c77835f76495f406c715a0b6b85c5b"
+  },
+  "atlas/monster_hearthound.webp": {
+   "bytes": 70354,
+   "md5": "3bd45427f798802eca9b42cc24fa027b"
+  },
+  "atlas/monster_hivebear.atlas": {
+   "bytes": 169,
+   "md5": "9cf1c562ced8c54321ef93ddad30fad9"
+  },
+  "atlas/monster_hivebear.webp": {
+   "bytes": 102632,
+   "md5": "2c07d53eacc02d4396bf04f1e8a200f1"
+  },
+  "atlas/monster_moss.atlas": {
+   "bytes": 336,
+   "md5": "e1e7f8277c0db9492217636fa4c199a7"
+  },
+  "atlas/monster_moss.webp": {
+   "bytes": 320510,
+   "md5": "ce021e01c2331f793dddb26401fd3e3e"
+  },
+  "atlas/monster_sphinxie.atlas": {
+   "bytes": 169,
+   "md5": "8f084ec37ecb52243da87cfba725008d"
+  },
+  "atlas/monster_sphinxie.webp": {
+   "bytes": 101134,
+   "md5": "7fa9700d1c34df091eec10a32b71805e"
+  },
+  "atlas/monster_vorkath.atlas": {
+   "bytes": 186,
+   "md5": "04a3a58662ac1df8aabf44444c37b80e"
+  },
+  "atlas/monster_vorkath.webp": {
+   "bytes": 78474,
+   "md5": "ed59d2d31a7c54fa749abce075a0a831"
+  },
+  "battle3d/moonlit_ruins/blob.glb": {
+   "bytes": 3088,
+   "md5": "2aff122ea29ebf694984d469dcf17427"
+  },
+  "battle3d/moonlit_ruins/dead_tree_trunk.glb": {
+   "bytes": 101736,
+   "md5": "435e6ac52702c6e8c2ae566a184be46e"
+  },
+  "battle3d/moonlit_ruins/fern_02.glb": {
+   "bytes": 192104,
+   "md5": "d8a2c5671df49b3db654c3f0589d5716"
+  },
+  "battle3d/moonlit_ruins/fort_pieces.glb": {
+   "bytes": 369060,
+   "md5": "bf2afe4f6fc4f4e1c081d69a1f1506bb"
+  },
+  "battle3d/moonlit_ruins/ground.glb": {
+   "bytes": 63632,
+   "md5": "1f658445f5bd2d07b6687be9b213c8e9"
+  },
+  "battle3d/moonlit_ruins/rock_moss_set_01.glb": {
+   "bytes": 102216,
+   "md5": "c31ac377c0741ac03c9bc63e0272fd44"
+  },
+  "battle3d/moonlit_ruins/rock_moss_set_02.glb": {
+   "bytes": 108860,
+   "md5": "9b547edf5bd23f6212dcf76d4f4df7af"
+  },
+  "battle3d/moonlit_ruins/sky.jpg": {
+   "bytes": 51389,
+   "md5": "ca299a4f58e472009847f002956f117b"
+  },
+  "battle3d/moonlit_ruins/stone_fire_pit.glb": {
+   "bytes": 85236,
+   "md5": "6c1ed6e586400e30cae18aa5c62588b6"
+  },
+  "battle3d/moonlit_ruins/tree_stump_01.glb": {
+   "bytes": 108156,
+   "md5": "ce457b0b6244d7710abdbb20af3342b3"
+  },
+  "fx/battle.particle": {
+   "bytes": 379068,
+   "md5": "5645863389ab5f17bac38648028331a1"
+  },
+  "music/battle_normal.ogg": {
+   "bytes": 185725,
+   "md5": "87ac88a46a168e246e337456b231b32e"
+  },
+  "music/boss_final.ogg": {
+   "bytes": 319809,
+   "md5": "3f6a81896740248b1ee605ae8aecf04c"
+  },
+  "music/boss_mini.ogg": {
+   "bytes": 308434,
+   "md5": "50c39cb4f0988ba0b24d8cfccd9cc03f"
+  },
+  "music/boss_stage.ogg": {
+   "bytes": 311710,
+   "md5": "6d1d784af8baebfd3f789932c00f7a53"
+  },
+  "music/stage_walk.ogg": {
+   "bytes": 378610,
+   "md5": "29b34380b81598962a133a32e656e5a5"
+  },
+  "sfx/battle_block.ogg": {
+   "bytes": 5514,
+   "md5": "a8a7f3fa3cbbee5e2ef08a16f4025860"
+  },
+  "sfx/battle_break.ogg": {
+   "bytes": 10618,
+   "md5": "7737d96a91e7e60b1e493713c4a9c26c"
+  },
+  "sfx/battle_great.ogg": {
+   "bytes": 6948,
+   "md5": "af13697480167207b57825b766bacbe3"
+  },
+  "sfx/battle_hit.ogg": {
+   "bytes": 6043,
+   "md5": "6348c3484b6d1e1ebed4dbe441932cc9"
+  },
+  "sfx/battle_miss.ogg": {
+   "bytes": 6495,
+   "md5": "e9d57a0f054735f744f20060d202f86b"
+  },
+  "sfx/battle_parry.ogg": {
+   "bytes": 5826,
+   "md5": "0220f048b2601b7157bbf7dc48a0b27c"
+  },
+  "sfx/battle_perfect.ogg": {
+   "bytes": 6356,
+   "md5": "076afec4f10b914f3f49679ecd82653c"
+  },
+  "sfx/battle_phase.ogg": {
+   "bytes": 13766,
+   "md5": "6644f06650235d615eb414f6e27f9e12"
+  },
+  "sfx/battle_ultimate.ogg": {
+   "bytes": 6644,
+   "md5": "a912ec7af97484a39db45e7e2fb8a1ce"
+  },
+  "sfx/battle_win.ogg": {
+   "bytes": 7420,
+   "md5": "aa050ab03df0ad86188f6571c3df5b83"
+  },
+  "sfx/boss_intro.ogg": {
+   "bytes": 19330,
+   "md5": "4d8f147d75328a383eaf0d931b5a8bd3"
+  },
+  "sfx/bow_charge.ogg": {
+   "bytes": 4496,
+   "md5": "09814a172d45adcaadc6d3bc97d0c068"
+  },
+  "sfx/combo_ready.ogg": {
+   "bytes": 4730,
+   "md5": "e7717e5378c4e93569684f6d82018f25"
+  },
+  "sfx/enemy_attack.ogg": {
+   "bytes": 6000,
+   "md5": "1ecd78c5565a5f24c4e58db0024de77c"
+  },
+  "sfx/explosion.ogg": {
+   "bytes": 12742,
+   "md5": "2a4ea89717119797f39bd154ff229de6"
+  },
+  "sfx/magic_cast.ogg": {
+   "bytes": 6463,
+   "md5": "14c7427151ea854c945c54937a51c4d8"
+  },
+  "sfx/monster_impact.ogg": {
+   "bytes": 7945,
+   "md5": "b07b574f958ab01c30988eac0efe7191"
+  },
+  "sfx/monster_launch.ogg": {
+   "bytes": 8266,
+   "md5": "0c371bcfc85e59c9dbfc3ad6650fa88a"
+  },
+  "sfx/monster_power.ogg": {
+   "bytes": 36428,
+   "md5": "89d77f727027397283ad2c3dde86bd1b"
+  },
+  "sfx/monster_roar.ogg": {
+   "bytes": 14268,
+   "md5": "b3dbd19e2b4b7f5312003f0d589271d9"
+  },
+  "sfx/sword_slash.ogg": {
+   "bytes": 6875,
+   "md5": "b00989ffa12fa1a5401b920799336a3b"
+  },
+  "sfx/voice_argh.ogg": {
+   "bytes": 12159,
+   "md5": "1e889df5d24a70bb0396bd256475ffff"
+  },
+  "sfx/voice_aw_man.ogg": {
+   "bytes": 13959,
+   "md5": "3d3426a710cfe5927eef8f99ab21672d"
+  },
+  "sfx/voice_eat_this.ogg": {
+   "bytes": 10771,
+   "md5": "4517e124fdae6ae42f223eaecb860cc9"
+  },
+  "sfx/voice_oh_shit.ogg": {
+   "bytes": 10925,
+   "md5": "c34ca6203166c2b984bf143d276662d0"
+  },
+  "sfx/voice_see_my_power.ogg": {
+   "bytes": 12146,
+   "md5": "d37910c9ea42eeb94dce7bc30f7271fa"
+  },
+  "sfx/voice_take_that.ogg": {
+   "bytes": 10007,
+   "md5": "83cdd6ff4e3e9100713da729763ecfe9"
+  },
+  "sfx/voice_this_ends_now.ogg": {
+   "bytes": 13308,
+   "md5": "d6208b5e88e5dc4f160361ec50fb88e3"
+  },
+  "sfx/voice_whoops.ogg": {
+   "bytes": 9415,
+   "md5": "733193aa7a496e9015af4e4a7a4efc2e"
+  },
+  "sfx/wand_cast.ogg": {
+   "bytes": 7503,
+   "md5": "a6abb42f3579421ccdaf3aa12f986546"
+  },
+  "sfx/wand_hint.ogg": {
+   "bytes": 6584,
+   "md5": "05f111929c056edfbdb817fd1cd44747"
+  },
+  "sfx/wand_vanish.ogg": {
+   "bytes": 8637,
+   "md5": "79d1c711f0070552e86b8b89b9974669"
+  },
+  "stage3d/looks/castle/ground_c.jpg": {
+   "bytes": 70417,
+   "md5": "e58ae7233adf78d36599b66a88d5d518"
+  },
+  "stage3d/looks/castle/ground_n.jpg": {
+   "bytes": 89844,
+   "md5": "309bab8fa6930ab7d8c7030d484f1241"
+  },
+  "stage3d/looks/castle/top_c.jpg": {
+   "bytes": 71246,
+   "md5": "7fa2b14e8ce42b55c66edaec9a460f8c"
+  },
+  "stage3d/looks/castle/top_n.jpg": {
+   "bytes": 91594,
+   "md5": "f6779481d2a19640003ce336f1dbf803"
+  },
+  "stage3d/looks/castle/wall_c.jpg": {
+   "bytes": 79293,
+   "md5": "a20e136d24226494be9842151616e389"
+  },
+  "stage3d/looks/castle/wall_n.jpg": {
+   "bytes": 101130,
+   "md5": "fa822c5abb7a7c807df71fdeed47367c"
+  },
+  "stage3d/looks/cave/ground_c.jpg": {
+   "bytes": 98030,
+   "md5": "cdcbdbcd6f3babd528190922295b9444"
+  },
+  "stage3d/looks/cave/ground_n.jpg": {
+   "bytes": 121578,
+   "md5": "8961434e477629a31e1fd0d3d1bf3d77"
+  },
+  "stage3d/looks/cave/top_c.jpg": {
+   "bytes": 64827,
+   "md5": "17223e8c5028b0eff9c74fa8ba62a885"
+  },
+  "stage3d/looks/cave/top_n.jpg": {
+   "bytes": 76491,
+   "md5": "b1bfdf24a49d1699895246d188f10cc0"
+  },
+  "stage3d/looks/cave/wall_c.jpg": {
+   "bytes": 74801,
+   "md5": "1d33a0f3350fa57cca6d03ab3be9c450"
+  },
+  "stage3d/looks/cave/wall_n.jpg": {
+   "bytes": 85496,
+   "md5": "4ad438a5660e0ed56f58579ceae40ead"
+  },
+  "stage3d/looks/crypt/ground_c.jpg": {
+   "bytes": 71957,
+   "md5": "3df9a1a1b118d1a68a5f85945741b608"
+  },
+  "stage3d/looks/crypt/ground_n.jpg": {
+   "bytes": 86402,
+   "md5": "f0ed91fc82e34889f1214677f02672c1"
+  },
+  "stage3d/looks/crypt/top_c.jpg": {
+   "bytes": 73329,
+   "md5": "caad25901acbaaed78df40baf0f56a1e"
+  },
+  "stage3d/looks/crypt/top_n.jpg": {
+   "bytes": 93054,
+   "md5": "43f1b3263f6343027f634709d5a9e2f6"
+  },
+  "stage3d/looks/crypt/wall_c.jpg": {
+   "bytes": 77574,
+   "md5": "6ccccdf86efa49f4a0d7735f0d461a4b"
+  },
+  "stage3d/looks/crypt/wall_n.jpg": {
+   "bytes": 98166,
+   "md5": "9790978dcab948bcaf8dd62efecdac92"
+  },
+  "stage3d/looks/crystal/ground_c.jpg": {
+   "bytes": 75956,
+   "md5": "45cabab00bc4a5c91c2d8ab66fc64c5e"
+  },
+  "stage3d/looks/crystal/ground_n.jpg": {
+   "bytes": 80676,
+   "md5": "88ac5175c775d78f2a482e3bb0e8596e"
+  },
+  "stage3d/looks/crystal/top_c.jpg": {
+   "bytes": 83385,
+   "md5": "70971fda6f59886701517905ac702d48"
+  },
+  "stage3d/looks/crystal/top_n.jpg": {
+   "bytes": 90635,
+   "md5": "2de1c8de192394e2de1299034566519b"
+  },
+  "stage3d/looks/crystal/wall_c.jpg": {
+   "bytes": 78299,
+   "md5": "e106f819d69d34c4f5d96381171407cb"
+  },
+  "stage3d/looks/crystal/wall_n.jpg": {
+   "bytes": 83745,
+   "md5": "4dac5007082b94f5dff9aa427cdbe383"
+  },
+  "stage3d/looks/forest/ground_c.jpg": {
+   "bytes": 91765,
+   "md5": "0732ad780dbe46a590c8f65e57420cbe"
+  },
+  "stage3d/looks/forest/ground_n.jpg": {
+   "bytes": 88065,
+   "md5": "d828b7fc5f77814f2f59b864d53baf26"
+  },
+  "stage3d/looks/forest/top_c.jpg": {
+   "bytes": 103583,
+   "md5": "298e784e3d4ad56e84d10755b4ec8ab6"
+  },
+  "stage3d/looks/forest/top_n.jpg": {
+   "bytes": 114753,
+   "md5": "bcc0e1ef5bfaf862d453a31f2ad5b787"
+  },
+  "stage3d/looks/forest/wall_c.jpg": {
+   "bytes": 96385,
+   "md5": "b82f39fcfb5f1c52a21f9b29c10f1966"
+  },
+  "stage3d/looks/forest/wall_n.jpg": {
+   "bytes": 91422,
+   "md5": "bd3433964557aec01a4a78687c7ac595"
+  },
+  "stage3d/looks/ice/ground_c.jpg": {
+   "bytes": 67749,
+   "md5": "e3b6389c0a083aca5a5cfa6ad7b26bb2"
+  },
+  "stage3d/looks/ice/ground_n.jpg": {
+   "bytes": 74741,
+   "md5": "8108c5343451caca2e49387d44028ffd"
+  },
+  "stage3d/looks/ice/top_c.jpg": {
+   "bytes": 74119,
+   "md5": "90aeda5670be467fed1914e76cab66ab"
+  },
+  "stage3d/looks/ice/top_n.jpg": {
+   "bytes": 86613,
+   "md5": "237fa7c7979a5fba032d96fd27dab054"
+  },
+  "stage3d/looks/ice/wall_c.jpg": {
+   "bytes": 90658,
+   "md5": "ca7d033e548ca88023eaf045bf100589"
+  },
+  "stage3d/looks/ice/wall_n.jpg": {
+   "bytes": 96467,
+   "md5": "7f3eb1dbc98b08c795240addafe69ef1"
+  },
+  "stage3d/looks/lava/ground_c.jpg": {
+   "bytes": 87894,
+   "md5": "1bc28e7a4186cd95bf06142f4c07bb7e"
+  },
+  "stage3d/looks/lava/ground_n.jpg": {
+   "bytes": 87451,
+   "md5": "c81a18aa4326f1b41c8ec860672e0b50"
+  },
+  "stage3d/looks/lava/top_c.jpg": {
+   "bytes": 70106,
+   "md5": "faa6c22a5a179578a700192277ebac99"
+  },
+  "stage3d/looks/lava/top_n.jpg": {
+   "bytes": 82338,
+   "md5": "826c7b922e354f76ee29e9a4c2ddb7ea"
+  },
+  "stage3d/looks/lava/wall_c.jpg": {
+   "bytes": 61734,
+   "md5": "b036ee094c3680099e7fa6b26cef3c96"
+  },
+  "stage3d/looks/lava/wall_n.jpg": {
+   "bytes": 75486,
+   "md5": "e234b2f1a7c57a5551b8c120d898ca76"
+  },
+  "stage3d/looks/sand/ground_c.jpg": {
+   "bytes": 97403,
+   "md5": "144a46d01d2c6f0fd5fa96022ad2ad7d"
+  },
+  "stage3d/looks/sand/ground_n.jpg": {
+   "bytes": 111063,
+   "md5": "b4957a78a81256860e433c88a01e0cdc"
+  },
+  "stage3d/looks/sand/top_c.jpg": {
+   "bytes": 79395,
+   "md5": "8e92b8d324346b8c884a3439da92fc03"
+  },
+  "stage3d/looks/sand/top_n.jpg": {
+   "bytes": 96907,
+   "md5": "35fde5fc952db2f6da329d51daa7dffd"
+  },
+  "stage3d/looks/sand/wall_c.jpg": {
+   "bytes": 92655,
+   "md5": "71465ff9ee229a156aa9ffcad8407af1"
+  },
+  "stage3d/looks/sand/wall_n.jpg": {
+   "bytes": 107037,
+   "md5": "3ee59c1e121ca4c1a67ba3e6215ae59d"
+  },
+  "stage3d/looks/shadow/ground_c.jpg": {
+   "bytes": 73303,
+   "md5": "ca40c19df0fa97ea8c933715c0271465"
+  },
+  "stage3d/looks/shadow/ground_n.jpg": {
+   "bytes": 86242,
+   "md5": "0fb71f9d6dbde82ad5d3316590fc79c3"
+  },
+  "stage3d/looks/shadow/top_c.jpg": {
+   "bytes": 60560,
+   "md5": "cb2f8b7f7899d16b340f8f279f71b4b6"
+  },
+  "stage3d/looks/shadow/top_n.jpg": {
+   "bytes": 72455,
+   "md5": "bc514731ded4726fde5152b8efc463a0"
+  },
+  "stage3d/looks/shadow/wall_c.jpg": {
+   "bytes": 62419,
+   "md5": "8d637715be66a8c2081c9972e18afec8"
+  },
+  "stage3d/looks/shadow/wall_n.jpg": {
+   "bytes": 74072,
+   "md5": "49a54bc362ab00ae2f3f03b2cbdeda3a"
+  },
+  "stage3d/looks/wood/ground_c.jpg": {
+   "bytes": 67721,
+   "md5": "3315299fba55e1e9bae4ad9c3569c28c"
+  },
+  "stage3d/looks/wood/ground_n.jpg": {
+   "bytes": 77627,
+   "md5": "2c5212745330f51303a97ced3422616d"
+  },
+  "stage3d/looks/wood/top_c.jpg": {
+   "bytes": 61438,
+   "md5": "6bc23247e024b53c4dacaa225a36d417"
+  },
+  "stage3d/looks/wood/top_n.jpg": {
+   "bytes": 74704,
+   "md5": "9fe704a271fa567950b15062d96f0fe2"
+  },
+  "stage3d/looks/wood/wall_c.jpg": {
+   "bytes": 67866,
+   "md5": "9bb5ac775720355c455b1b9eb724d9b4"
+  },
+  "stage3d/looks/wood/wall_n.jpg": {
+   "bytes": 81343,
+   "md5": "0f2e039c5f5a02e2860b8bb84e78d343"
+  }
+ },
+ "needs": {
+  "fight": [
+   "anim/battle_forest.anim",
+   "anim/monster_battle.anim",
+   "atlas/battle_forest.atlas",
+   "atlas/battle_forest.webp",
+   "battle3d/moonlit_ruins/blob.glb",
+   "battle3d/moonlit_ruins/dead_tree_trunk.glb",
+   "battle3d/moonlit_ruins/fern_02.glb",
+   "battle3d/moonlit_ruins/fort_pieces.glb",
+   "battle3d/moonlit_ruins/ground.glb",
+   "battle3d/moonlit_ruins/rock_moss_set_01.glb",
+   "battle3d/moonlit_ruins/rock_moss_set_02.glb",
+   "battle3d/moonlit_ruins/sky.jpg",
+   "battle3d/moonlit_ruins/stone_fire_pit.glb",
+   "battle3d/moonlit_ruins/tree_stump_01.glb",
+   "fx/battle.particle",
+   "music/battle_normal.ogg",
+   "music/boss_final.ogg",
+   "music/boss_mini.ogg",
+   "music/boss_stage.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_block.ogg",
+   "sfx/battle_break.ogg",
+   "sfx/battle_great.ogg",
+   "sfx/battle_hit.ogg",
+   "sfx/battle_miss.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/battle_perfect.ogg",
+   "sfx/battle_phase.ogg",
+   "sfx/battle_ultimate.ogg",
+   "sfx/battle_win.ogg",
+   "sfx/boss_intro.ogg",
+   "sfx/bow_charge.ogg",
+   "sfx/combo_ready.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/explosion.ogg",
+   "sfx/magic_cast.ogg",
+   "sfx/monster_impact.ogg",
+   "sfx/monster_launch.ogg",
+   "sfx/monster_power.ogg",
+   "sfx/monster_roar.ogg",
+   "sfx/sword_slash.ogg",
+   "sfx/voice_argh.ogg",
+   "sfx/voice_aw_man.ogg",
+   "sfx/voice_eat_this.ogg",
+   "sfx/voice_oh_shit.ogg",
+   "sfx/voice_see_my_power.ogg",
+   "sfx/voice_take_that.ogg",
+   "sfx/voice_this_ends_now.ogg",
+   "sfx/voice_whoops.ogg",
+   "sfx/wand_cast.ogg",
+   "sfx/wand_hint.ogg",
+   "sfx/wand_vanish.ogg"
+  ],
+  "foe/armored_ogre": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ash_wraith": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/astrowl": [
+   "anim/monster_astrowl.anim",
+   "atlas/monster_astrowl.atlas",
+   "atlas/monster_astrowl.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/bandit": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/banshee": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/bat": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/bear_cub": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/blizzard_owl": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/bone_archer": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/bonekit": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/bubbloon": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/buried_colossus": [
+   "anim/monster_cragtortle.anim",
+   "atlas/monster_cragtortle.atlas",
+   "atlas/monster_cragtortle.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/buzzlet": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/capling": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/cave_troll": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/chimera": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/chronoknight": [
+   "anim/monster_chronoknight.anim",
+   "atlas/monster_chronoknight.atlas",
+   "atlas/monster_chronoknight.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/cinder_beetle": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/cragtortle": [
+   "anim/monster_cragtortle.anim",
+   "atlas/monster_cragtortle.atlas",
+   "atlas/monster_cragtortle.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/crystal_serpent": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/crystal_spider": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/dark_knight": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/dark_mage": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/demon": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/demon_general": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/demon_guard": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/demonlord_vorkath": [
+   "anim/monster_vorkath.anim",
+   "atlas/monster_vorkath.atlas",
+   "atlas/monster_vorkath.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ember_wolf": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/fire_drake": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/fire_imp": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/flame_spirit": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/forest_wolf": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/frost_fairy": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/frost_wolf": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/fungolem": [
+   "anim/monster_fungolem.anim",
+   "atlas/monster_fungolem.atlas",
+   "atlas/monster_fungolem.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/gargoyle": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/gem_slime": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/geodillo": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ghost_maiden": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ghoul": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/glacibear": [
+   "anim/monster_glacibear.anim",
+   "atlas/monster_glacibear.atlas",
+   "atlas/monster_glacibear.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/glow_worm": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/golem": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/grave_rat": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/gravewarden": [
+   "anim/monster_gravewarden.anim",
+   "atlas/monster_gravewarden.atlas",
+   "atlas/monster_gravewarden.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/grey_mask": [
+   "anim/monster_chronoknight.anim",
+   "atlas/monster_chronoknight.atlas",
+   "atlas/monster_chronoknight.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/grimoox": [
+   "anim/monster_grimoox.anim",
+   "atlas/monster_grimoox.atlas",
+   "atlas/monster_grimoox.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/grimoox_warden": [
+   "anim/monster_grimoox.anim",
+   "atlas/monster_grimoox.atlas",
+   "atlas/monster_grimoox.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/hearthound": [
+   "anim/monster_hearthound.anim",
+   "atlas/monster_hearthound.atlas",
+   "atlas/monster_hearthound.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/hellhound": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/hivebear": [
+   "anim/monster_hivebear.anim",
+   "atlas/monster_hivebear.atlas",
+   "atlas/monster_hivebear.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/hollow_god": [
+   "anim/monster_gravewarden.anim",
+   "atlas/monster_gravewarden.atlas",
+   "atlas/monster_gravewarden.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/horn_beetle": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ice_golem": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ice_slime": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ice_wraith": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/kobold": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/lava_golem": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/lich": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/magma_slime": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/mammoth": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/minotaur": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/mittenpip": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/mole_miner": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/mossbun": [
+   "anim/monster_moss.anim",
+   "atlas/monster_moss.atlas",
+   "atlas/monster_moss.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/mossling": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/mummy": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/murkitten": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/ore_golem": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/penguin_knight": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/phoenix_chick": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/pixie": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/red_bat": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/rock_crab": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/salamander": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/sanctum_warden": [
+   "anim/monster_astrowl.anim",
+   "atlas/monster_astrowl.atlas",
+   "atlas/monster_astrowl.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/shadow_assassin": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/skeleton": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/skull_knight": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/slime": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/sphinxie": [
+   "anim/monster_sphinxie.anim",
+   "atlas/monster_sphinxie.atlas",
+   "atlas/monster_sphinxie.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/sprout_imp": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/sproutle": [
+   "anim/monster_moss.anim",
+   "atlas/monster_moss.atlas",
+   "atlas/monster_moss.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/stone_lizard": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/stormlet": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/tartling": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/thicketoad": [
+   "anim/monster_moss.anim",
+   "atlas/monster_moss.atlas",
+   "atlas/monster_moss.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/thorn_boar": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/toadstool": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/tomebat": [
+   "anim/monster_critters.anim",
+   "atlas/monster_critters.atlas",
+   "atlas/monster_critters.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/vampire_bat": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/vine_snake": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/vorkath_king": [
+   "anim/monster_vorkath.anim",
+   "atlas/monster_vorkath.atlas",
+   "atlas/monster_vorkath.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/wraith": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/yeti": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/zombie": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "gear/bow": [
+   "anim/hero_bow.anim",
+   "atlas/hero_bow.atlas",
+   "atlas/hero_bow.webp"
+  ],
+  "gear/long_bow": [
+   "anim/hero_bow.anim",
+   "atlas/hero_bow.atlas",
+   "atlas/hero_bow.webp"
+  ],
+  "gear/memory_blade": [
+   "anim/hero_sword.anim",
+   "atlas/hero_sword.atlas",
+   "atlas/hero_sword.webp"
+  ],
+  "gear/staff": [
+   "anim/hero_staff.anim",
+   "atlas/hero_staff.atlas",
+   "atlas/hero_staff.webp"
+  ],
+  "gear/sword": [
+   "anim/hero_sword.anim",
+   "atlas/hero_sword.atlas",
+   "atlas/hero_sword.webp"
+  ],
+  "look/castle": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/castle/ground_c.jpg",
+   "stage3d/looks/castle/ground_n.jpg",
+   "stage3d/looks/castle/top_c.jpg",
+   "stage3d/looks/castle/top_n.jpg",
+   "stage3d/looks/castle/wall_c.jpg",
+   "stage3d/looks/castle/wall_n.jpg"
+  ],
+  "look/cave": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/cave/ground_c.jpg",
+   "stage3d/looks/cave/ground_n.jpg",
+   "stage3d/looks/cave/top_c.jpg",
+   "stage3d/looks/cave/top_n.jpg",
+   "stage3d/looks/cave/wall_c.jpg",
+   "stage3d/looks/cave/wall_n.jpg"
+  ],
+  "look/crypt": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/crypt/ground_c.jpg",
+   "stage3d/looks/crypt/ground_n.jpg",
+   "stage3d/looks/crypt/top_c.jpg",
+   "stage3d/looks/crypt/top_n.jpg",
+   "stage3d/looks/crypt/wall_c.jpg",
+   "stage3d/looks/crypt/wall_n.jpg"
+  ],
+  "look/crystal": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/crystal/ground_c.jpg",
+   "stage3d/looks/crystal/ground_n.jpg",
+   "stage3d/looks/crystal/top_c.jpg",
+   "stage3d/looks/crystal/top_n.jpg",
+   "stage3d/looks/crystal/wall_c.jpg",
+   "stage3d/looks/crystal/wall_n.jpg"
+  ],
+  "look/forest": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/forest/ground_c.jpg",
+   "stage3d/looks/forest/ground_n.jpg",
+   "stage3d/looks/forest/top_c.jpg",
+   "stage3d/looks/forest/top_n.jpg",
+   "stage3d/looks/forest/wall_c.jpg",
+   "stage3d/looks/forest/wall_n.jpg"
+  ],
+  "look/ice": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/ice/ground_c.jpg",
+   "stage3d/looks/ice/ground_n.jpg",
+   "stage3d/looks/ice/top_c.jpg",
+   "stage3d/looks/ice/top_n.jpg",
+   "stage3d/looks/ice/wall_c.jpg",
+   "stage3d/looks/ice/wall_n.jpg"
+  ],
+  "look/lava": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/lava/ground_c.jpg",
+   "stage3d/looks/lava/ground_n.jpg",
+   "stage3d/looks/lava/top_c.jpg",
+   "stage3d/looks/lava/top_n.jpg",
+   "stage3d/looks/lava/wall_c.jpg",
+   "stage3d/looks/lava/wall_n.jpg"
+  ],
+  "look/sand": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/sand/ground_c.jpg",
+   "stage3d/looks/sand/ground_n.jpg",
+   "stage3d/looks/sand/top_c.jpg",
+   "stage3d/looks/sand/top_n.jpg",
+   "stage3d/looks/sand/wall_c.jpg",
+   "stage3d/looks/sand/wall_n.jpg"
+  ],
+  "look/shadow": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/shadow/ground_c.jpg",
+   "stage3d/looks/shadow/ground_n.jpg",
+   "stage3d/looks/shadow/top_c.jpg",
+   "stage3d/looks/shadow/top_n.jpg",
+   "stage3d/looks/shadow/wall_c.jpg",
+   "stage3d/looks/shadow/wall_n.jpg"
+  ],
+  "look/wood": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/wood/ground_c.jpg",
+   "stage3d/looks/wood/ground_n.jpg",
+   "stage3d/looks/wood/top_c.jpg",
+   "stage3d/looks/wood/top_n.jpg",
+   "stage3d/looks/wood/wall_c.jpg",
+   "stage3d/looks/wood/wall_n.jpg"
+  ],
+  "walk": [
+   "battle3d/moonlit_ruins/blob.glb",
+   "music/stage_walk.ogg"
+  ]
+ },
+ "version": 27
+}
