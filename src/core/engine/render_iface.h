@@ -211,6 +211,9 @@ public:
     // The open world group's colours multiplied by this (rgba; reset by f_BeginWorld): a fighter drawn again in black over
     // itself, fading, as it comes out of the dark (a boss's arrival).
     virtual void f_SetWorldTint(const float* l_pRgba) { (void)l_pRgba; }
+    // The open world group in the walking floor's fog (docs/gameplay/28_STAGE_FOG.md; reset to 0 by f_BeginWorld): 0 like
+    // the floor (greyed once seen: a door, a stair's sign, the ground's marks), 1 only in sight (a monster, an item).
+    virtual void f_SetWorldFog(int l_iKind) { (void)l_iKind; }
     // Diagnostic: if n!=0, only emit quads whose node==n (isolate one subsystem).
     virtual void f_SetNodeFilter(uint8_t l_u8N) { (void)l_u8N; }
     virtual void end() = 0;                       // present to target (offscreen/canvas)

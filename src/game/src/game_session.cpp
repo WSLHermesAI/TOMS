@@ -438,6 +438,12 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             if (l_oIn.f_IsDown(Key::Left) || l_oIn.f_IsDown(Key::A)) l_iXdir = -1;
             else if (l_oIn.f_IsDown(Key::Right) || l_oIn.f_IsDown(Key::D)) l_iXdir = 1;
             l_oG.f_SetMoveHeldX(l_iXdir);
+            // first person (docs/gameplay/29): Q / E turn the camera a quarter left / right (the arrows step; the menu's
+            // own Q / E switch its tabs)
+            if (!l_oG.f_PlayerMenuOpen() && !l_oG.f_ModalActive()) {
+                if (f_KeyPressed(l_oIn, Key::Q)) l_oG.f_FpRotate(-1);
+                if (f_KeyPressed(l_oIn, Key::E)) l_oG.f_FpRotate(1);
+            }
         }
         if (l_oG.f_InDialogueFlag()) {
             if (l_bUpPressed)   l_oG.f_DlgMoveSel(-1);
@@ -525,6 +531,8 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
         m_bAnyButtonWasDown = l_bAnyButton;
         if (m_bSwallowPress) {
             if (!l_bAnyButton) m_bSwallowPress = false;
+        } else if (l_oIn.m_bMouseLeft && !m_bMouseWasDown && m_bDebugUi && ImGui::GetIO().WantCaptureMouse) {
+            m_bMousePressFree = false;   // on an ImGui window (F1, Debug: gameplay): neither the UI nor the floor gets it
         } else if (l_oIn.m_bMouseLeft && !m_bMouseWasDown) {
             const bool l_bFree = l_pCtx->ProcessMouseButtonDown(0, 0);
             m_bMousePressFree = l_bFree && l_bOnGame && !l_oG.f_FileGateOn();
@@ -547,6 +555,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
         m_oImgui.f_NewFrame(l_uDeviceW, l_uDeviceH, l_iDtMs / 1000.0f, l_oMi);
         l_oG.f_ApplyUiSettings();
         if (m_bShowDebugOverlay) l_oG.f_DrawDebugOverlay();
+        l_oG.f_DrawGameplayDebug();   // System > Debug: gameplay (docs/gameplay/29 §2)
         l_oG.f_SetStylingSpikeVisible(false);
         if (m_bShowStylingSpike) l_oG.f_DrawStylingSpike();
         if (l_oG.f_PerfShown()) f_DrawPerfWindow();
@@ -623,6 +632,21 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             l_oCam.m_bLight = l_oG.f_Battle3DLight();   // Settings > 3D battle: light: no point lights here either
             for (const Game::Battle3DLight& l_oL : l_oG.f_Walk3DLights())   // the stairs' lights, the nearest first
                 l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
+            {   // the floor's fog (docs/gameplay/28_STAGE_FOG.md)
+                const Game::Walk3DFog l_oWf = l_oG.f_Walk3DFog(l_iDtMs / 1000.0f);
+                BattleStage::Camera::Fog& l_oFog = l_oCam.m_oFog;
+                l_oFog.m_bOn = l_oWf.m_bOn;
+                l_oFog.m_bCheap = l_oWf.m_bCheap;
+                l_oFog.m_v2Center = l_oWf.m_v2Center;
+                l_oFog.m_fClear = l_oWf.m_fClear;
+                l_oFog.m_fFade = l_oWf.m_fFade;
+                l_oFog.m_fSeenBright = l_oWf.m_fSeenBright;
+                l_oFog.m_v3Color = l_oWf.m_v3Color;
+                l_oFog.m_iW = l_oWf.m_iW;
+                l_oFog.m_iH = l_oWf.m_iH;
+                l_oFog.m_iVersion = l_oWf.m_iVersion;
+                l_oFog.m_pSeen = l_oWf.m_pSeen;
+            }
             const glm::mat4 l_mat4Vp = m_upWalkStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Walk3DShadows());
             const auto l_oFit = BgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
             l_oG.f_SetWalk3DView(true, l_mat4Vp, glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),

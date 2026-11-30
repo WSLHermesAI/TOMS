@@ -782,6 +782,7 @@ std::vector<Game::MainMenuRow> Game::f_MainMenuOrder() const {
     if (f_HubMenuUnlocked())   l_vRows.push_back(MainMenuRow::Village);
     l_vRows.push_back(MainMenuRow::Save);
     l_vRows.push_back(MainMenuRow::Settings);
+    if (f_DebugOn(toms::field::g_pszSystemDebugPage)) l_vRows.push_back(MainMenuRow::Debug);   // the gameplay test switches (debug.json)
     if (m_bFullscreenAvailable) l_vRows.push_back(MainMenuRow::Fullscreen);   // not on Android: always full screen
     l_vRows.push_back(MainMenuRow::BackToTitle);
     return l_vRows;
@@ -960,6 +961,9 @@ bool Game::f_Rebirth() {
 
     m_strActiveEndingId.clear();
     m_mapEntityStatus.clear();
+    m_mapFogSeen.clear();   // rebirth: the floors in the fog again
+    m_mapFogSeenWidth.clear();
+    m_iFogSeenVersion++;
     m_mapMissionTrackers.clear();
     f_LoadStage("F01");
     f_SaveCurrentRun();

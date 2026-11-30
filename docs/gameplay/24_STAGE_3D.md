@@ -112,7 +112,7 @@ python tools/stage3d/paint_looks.py wood --parts top --seeds 5,8   repaint one p
 | 1. F01 prototype | The look painter, the wood look, `stage3d.json`, the host's second stage, the follow camera, the map's objects standing in the scene, the painted hero turning, clicks on the 3D ground, the scenario `walk_3d` | **built 2026-11-21** |
 | 2. Every floor, no 2D | All 10 looks painted; every floor's model made from its tile map when entered; the 2D map, its camera and its Settings row removed; the loading circle; the browser on; the stairs as steps with their lights (11-22) | **built 2026-11-21/22** (still open from the first plan: doors as frames in the model, a wall in front of the hero fading) |
 | 3. Painted art on the map | Monsters as their battle art (larger, their idle clips), people as painted full-body art, items and keys as painted icons; the hero's walk clip and a smooth step between tiles (today he jumps a tile, as in 2D) | |
-| 4. Atmosphere | Torches (point lights and their fire), light shafts, dust and embers, a little fog, a colour grade per chapter; the floor's banner and entry over a slow camera move | |
+| 4. Atmosphere | Torches (point lights and their fire), light shafts, dust and embers, a little fog, a colour grade per chapter; the floor's banner and entry over a slow camera move | the fog of exploring built 2026-11-30 ([28](28_STAGE_FOG.md)) |
 | 5. Polish | The camera's limits at the map's edges, a short shake for events, the speed on slow machines; Android when the owner asks | |
 
 ## 6. As built (2026-11-21)

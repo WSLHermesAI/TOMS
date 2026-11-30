@@ -73,6 +73,9 @@ struct RunSaveData {
     // key = "<stageId>|<x>,<y>" -> status string ("Defeated"/"Collected"/"Opened"/...), per
     // architecture-doc §5.2's StageEntityStatus.
     std::map<std::string, std::string> m_mapEntityStatus;
+    // The floors' fog (docs/gameplay/28_STAGE_FOG.md; optional): stage id -> "<w>x<h>:<hex>", its seen tiles, a bit
+    // each, row by row, 4 to a hex digit (the first tile the digit's high bit).
+    std::map<std::string, std::string> m_mapFogSeen;
     // ---- S3, run scope (section 9's table; reset every run, see RunStoryState) ----
     std::map<std::string, std::string> m_mapChoices;      // choiceId -> optionId
     std::map<std::string, int>         m_mapCounters;     // insight / resolve / humanity (and any future one)

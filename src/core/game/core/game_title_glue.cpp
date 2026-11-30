@@ -3,6 +3,7 @@
 // Split out of game.cpp 2026-09-13.
 #include "text_keys.h"     // toms::text: every line of text by its key
 #include "game_internal.h"
+#include "fog_seen.h"       // the floors' fog: their seen tiles in the save (docs/gameplay/28)
 
 using namespace toms::game_detail;
 
@@ -35,6 +36,10 @@ toms::RunSaveData Game::f_RunSaveFromState() const {
     l_oR.m_oPlayer.m_iCrystals = m_oPl.m_iCrystals;
     l_oR.m_oPlayer.m_strWeapon = m_oEquipped.m_strWeaponId; l_oR.m_oPlayer.m_strArmor = m_oEquipped.m_strArmorId; l_oR.m_oPlayer.m_strTalent = m_oEquipped.m_strTalentId;
     l_oR.m_mapEntityStatus = m_mapEntityStatus;
+    for (const auto& [l_strId, l_vSeen] : m_mapFogSeen) {   // the floors' fog (docs/gameplay/28)
+        const int l_iW = f_FogSeenWidth(l_strId);
+        if (l_iW > 0) l_oR.m_mapFogSeen[l_strId] = toms::f_FogSeenToText(l_vSeen, l_iW);
+    }
     for (const auto& [l_strId, l_oT] : m_mapMissionTrackers) l_oR.m_jMissions[l_strId] = toms::f_ToJson(l_oT);   // the quests (23 §7)
     // S3: the run's story state travels with the run save (schemaVersion 3) -- choices, counters,
     // side-story states, run flags, shards, floor progress and deaths.
@@ -92,6 +97,13 @@ void Game::f_ApplyLoadedRun(const toms::MetaSaveData& l_oM, const toms::RunSaveD
                           int l_iSlot, int l_iPlaySec) {
     m_oMeta = l_oM;
     m_mapEntityStatus = l_oR.m_mapEntityStatus;
+    m_mapFogSeen.clear();
+    for (const auto& [l_strId, l_strText] : l_oR.m_mapFogSeen) {
+        int l_iW = 0;
+        std::vector<uint8_t> l_vSeen = toms::f_FogSeenFromText(l_strText, l_iW);
+        if (l_iW > 0) { m_mapFogSeen[l_strId] = std::move(l_vSeen); m_mapFogSeenWidth[l_strId] = l_iW; }
+    }
+    m_iFogSeenVersion++;
     m_oRun.f_ReadFrom(l_oR);   // S3: restore the run's story state (defaults for a pre-v3 file)
     if (m_oMeta.m_iCycleIndex <= 1) m_oRun.f_SetSuperMax(m_oRun.f_BaseSuperMax());   // first life: battle.json "superPoints"
     // Anything that belongs to the *previous* run must not leak into the loaded one.
@@ -172,6 +184,12 @@ void Game::f_HandleTitleAction(toms::TitleAction l_eA) {
         case toms::TitleAction::OpenContinue:        f_RefreshSlots(); break;   // always show current files
         case toms::TitleAction::SetLanguage:         f_ApplyLanguage(); break;
         case toms::TitleAction::SetArtStyle:         f_ApplyArtStyle(m_oTitle.f_StyleIndex()); break;
+        case toms::TitleAction::SetDownloadFormat: {   // the web (docs/engine/26 §4.6): saved, then the game relaunches
+            const std::vector<int> l_vRows = f_DownloadRows();
+            const int l_iRow = m_oTitle.f_FormatRow();
+            if (l_iRow >= 0 && l_iRow < (int)l_vRows.size()) f_ApplyDownloadFormat(l_vRows[(size_t)l_iRow]);
+            break;
+        }
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::TitleAction::AskNewGameInSlot:
         case toms::TitleAction::DismissNewGameConfirm:
@@ -179,6 +197,8 @@ void Game::f_HandleTitleAction(toms::TitleAction l_eA) {
         case toms::TitleAction::DismissLanguageConfirm:
         case toms::TitleAction::AskStyleChange:
         case toms::TitleAction::DismissStyleConfirm:
+        case toms::TitleAction::AskFormatChange:
+        case toms::TitleAction::DismissFormatConfirm:
         case toms::TitleAction::OpenSettings:
         case toms::TitleAction::Back:
         case toms::TitleAction::None:                break;

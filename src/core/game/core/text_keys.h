@@ -1139,6 +1139,7 @@ inline constexpr const char g_pszItemsWorn[]                        = "items.wor
 inline constexpr const char g_pszMenuBack[]                         = "menu.back";
 inline constexpr const char g_pszMenuContinue[]                     = "menu.continue";
 inline constexpr const char g_pszMenuContinueDesc[]                 = "menu.continue.desc";
+inline constexpr const char g_pszMenuDebugGameplay[]                = "menu.debug_gameplay";
 inline constexpr const char g_pszMenuHint[]                         = "menu.hint";
 inline constexpr const char g_pszMenuNewGame[]                      = "menu.new_game";
 inline constexpr const char g_pszMenuNewGameDesc[]                  = "menu.new_game.desc";

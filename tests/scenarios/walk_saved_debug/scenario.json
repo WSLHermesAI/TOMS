@@ -1,0 +1,12 @@
+{
+  "_comment": "System > Debug: gameplay saved (docs/gameplay/29_FIRST_PERSON_VIEW.md §2): settings.json's \"gameplayDebug\" (here the scenario's, as if saved) is put back when the game starts: first person, the high camera with its height changed, the fog off.",
+  "scene": "stage",
+  "stage": "F01",
+  "gameplayDebug": {
+    "viewMode": "firstPerson",
+    "camera": { "camera": 2, "eyeHeight": 3.2, "back": 2.0 },
+    "fog": { "on": false }
+  },
+  "test": { "frames": 30 },
+  "expect": { "walk3d": true, "viewMode": "firstPerson", "cameras": 2 }
+}

@@ -139,9 +139,13 @@ silent that one time. The stream test fails on it (exit 4). Nothing ever makes t
 switch missing there is on.
 
 ```json
-{ "saveDebugTab": true, "f1DebugWindow": true, "f2StylingSpike": true, "f3Hud": true,
+{ "saveDebugTab": true, "systemDebugPage": true, "f1DebugWindow": true, "f2StylingSpike": true, "f3Hud": true,
   "f4Perf": true, "f5UiReload": true, "f8UiInspector": true }
 ```
+
+**The System tab has "Debug: gameplay"** (`systemDebugPage`, 2026-11-30): a window over the game (ImGui) with the
+gameplay test switches, moved out of Settings: jump to any floor, the performance checker, the view, the first-person
+camera and the fog ([gameplay 29](../gameplay/29_FIRST_PERSON_VIEW.md) §2).
 
 **Save / Load has a third tab, Debug** (`saveDebugTab`): each slot that holds a save (or a damaged one) has a
 **Clear** button; "清除存檔 1 的資料？" asks with **No** chosen; **Yes** deletes the slot and its backup ("已清除存檔 1").
@@ -149,7 +153,7 @@ For saves an old version left broken (Q155c). Q / E or Tab move between the thre
 
 ### 4.6 Settings > Download format (the owner, 2026-11-30)
 
-The web's Settings page has a **Download format** section: **WebP (default)**, **ASTC 8×8** (the smallest download,
+The web's Settings pages, **in the game and on the title** (the owner: not only in the game), have a **Download format** section: **WebP (default)**, **ASTC 8×8** (the smallest download,
 lower quality), **ASTC 6×6** (better quality). Choosing another one asks "改用 ASTC 6×6 下載圖片？ 遊戲會儲存並重新啟動…"
 (Yes / No); Yes saves it (`settings.json` `downloadFormat`), writes the run, waits for IndexedDB, and reloads the page,
 which then downloads the atlas pages in that format. Only the downloaded pages change; the core's pages (the map's
@@ -220,6 +224,7 @@ desktop reads them). A file read before it was asked for fails the run (exit 4).
 | `stream.format_switch` | Settings > Download format: Down to ASTC 6×6, Yes: the format is saved and a relaunch asked (§4.6) |
 | `stream.astc_battle` | a battle with the pages downloaded as ASTC 6×6, unpacked and drawn (bgfx unpacks ASTC on Windows) |
 | `stream.format_hidden` | a device without ASTC (`--stream-astc=off`): Settings shows no Download format section |
+| `stream.title_format` | the title's Settings: Down to ASTC 6×6, Yes: saved and a relaunch asked |
 
 ### 6.3 Web
 

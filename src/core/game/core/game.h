@@ -386,7 +386,7 @@ public:
     // ---- the web's downloads (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md): the host sets them (null on the desktop) ----
     // Every floor change and a battle whose files are missing wait behind "讀取資料中…請稍候" / the download box: the
     // game is frozen (no update, no input) and draws nothing of the world while f_FileGateOn().
-    void f_SetDownloads(toms::dl::Downloads* l_pDl) { m_pDownloads = l_pDl; }
+    void f_SetDownloads(toms::dl::Downloads* l_pDl);   // also gives the title's Settings its Download format rows
     // The Windows stream test: Settings > Download format also offers a format the GPU only has emulated (docs/engine/26 §6.2)
     void f_SetEmulatedFormatsAllowed(bool l_bOn) { m_bEmulatedFormats = l_bOn; }
     bool f_EmulatedFormatsAllowed() const { return m_bEmulatedFormats; }
@@ -816,6 +816,45 @@ public:
     // The stairs' lights (stage3d.json "stairLights"): a warm one over each stair up, a cool one in each stair down's pit,
     // the nearest to the hero first (the renderer takes a few).
     std::vector<Battle3DLight> f_Walk3DLights() const;
+    // The floor's fog (docs/gameplay/28_STAGE_FOG.md): stage3d.json "fog", changed by F1 > Fog while the game runs.
+    struct FogSettings {
+        bool m_bOn = true, m_bCheap = false;
+        float m_fClear = 4.0f, m_fFade = 6.0f;   // tiles: clear to, gone by
+        float m_fSeenBright = 0.45f;
+        glm::vec3 m_v3Color{0.02f, 0.022f, 0.032f};   // linear; a look's "fogColor" replaces it
+    };
+    struct Walk3DFog {
+        bool m_bOn = false, m_bCheap = false;
+        glm::vec2 m_v2Center{0.0f};              // x, z (metres): easing after the hero as the camera does
+        float m_fClear = 4.0f, m_fFade = 6.0f, m_fSeenBright = 0.45f;
+        glm::vec3 m_v3Color{0.0f};
+        int m_iW = 0, m_iH = 0, m_iVersion = 0;
+        const std::vector<uint8_t>* m_pSeen = nullptr;   // this floor's seen tiles (0 / 255, row by row)
+    };
+    // Each frame the floor is drawn (dt: seconds): the tiles in the clear around the hero become seen, and the fog to draw.
+    Walk3DFog f_Walk3DFog(float l_fDtSeconds);
+    // 0..1: how much of a point (x, z metres) is in sight now (1 with no fog): a monster, an item fades out with it.
+    float f_FogSight(float l_fX, float l_fZ) const;
+    bool f_FogOn() const;
+    FogSettings& f_FogSettings() { return m_oFog; }
+    void f_FogRevealFloor(bool l_bSeen);     // F1 > Fog: this floor all seen / all forgotten
+    // The first-person view (docs/gameplay/29_FIRST_PERSON_VIEW.md): the camera at the hero's eyes, facing one of the four
+    // ways; up / down a tile forward / back, left / right a quarter turn; four arrows on the screen do the same. F1 > View.
+    bool f_FirstPerson() const { return m_bFirstPerson; }
+    void f_SetFirstPerson(bool l_bOn);
+    // Its camera (stage3d.json firstPerson "cameras": near, far, high; Settings cycles them, F1 > View fine-tunes):
+    // metres up, metres behind the hero, degrees looking down, degrees up and down.
+    struct FpCamera {
+        float m_fEye = 1.6f, m_fBack = 1.1f, m_fPitch = 16.0f, m_fFov = 62.0f;
+        float m_fHeroHeight = 1.0f, m_fHeroAhead = 0.25f;   // the hero drawn in front of it: metres tall, metres ahead of his tile's middle
+    };
+    FpCamera& f_FpCamera() { return m_oFpCam; }
+    void f_LoadFpCamera(int l_iPreset);      // one of "cameras" (-1: firstPerson "camera", the default one)
+    void f_CycleFpCamera();                  // Settings: the next one
+    int f_FpCameraPreset() const { return m_iFpCamPreset; }
+    int f_FpCameraCount() const;
+    int f_FirstPersonFacing() const { return m_iFpFacing; }   // 0 north, 1 east, 2 south, 3 west
+    void f_FpRotate(int l_iQuarters);        // the player turns the camera: Q / E, the screen's turn buttons (-1 left, +1 right)
     // The design canvas changed (the screen turned, canvas.h): the camera fits the new one at once, without easing.
     void f_CanvasChanged();
     // Files by key, never by path (assets/media/resources.json; the keys: res_keys.h, made by tools/make_res_keys.py).
@@ -851,6 +890,10 @@ public:
     // combat log line). The caller decides when to show it (GameSession, F1); this just builds
     // the ImGui:: window content for the current frame.
     void f_DrawDebugOverlay();
+    // System > Debug: gameplay (docs/gameplay/29 §2): an ImGui window over the game, so what a switch does shows at once:
+    // jump to any floor, the performance checker, the view, the first-person camera (its places and sliders), the fog.
+    bool f_GameplayDebugShown() const { return m_bGameplayDebugShown; }
+    void f_DrawGameplayDebug();
     void f_EndSprites();                                  // m_pRen->end(), timed (render.sprite_submit)
     const std::string& f_CurrentStageId() const { return m_strCurStage; }   // the performance checker's "where"
     // The performance checker's window (docs/engine/25): F4, or Settings > Performance checker (a phone has no F4)
@@ -1473,6 +1516,15 @@ private:
     glm::vec3 m_v3Walk3DLook{0.0f};                      // where the camera looks now (easing toward the hero)
     std::string m_strWalk3DFloor;                        // the floor it looked at (another floor: no easing)
     nlohmann::json m_jStage3D;                           // data/stage3d.json
+    FogSettings m_oFog;                                  // stage3d.json "fog" (f_LoadFogSettings), F1 > Fog
+    std::map<std::string, std::vector<uint8_t>> m_mapFogSeen;   // stage id -> its seen tiles (saved: "fogSeen")
+    std::map<std::string, int> m_mapFogSeenWidth;        // stage id -> the width its seen tiles were made for
+    int f_FogSeenWidth(const std::string& l_strId) const { auto l_itIt = m_mapFogSeenWidth.find(l_strId); return l_itIt == m_mapFogSeenWidth.end() ? 0 : l_itIt->second; }
+    int m_iFogSeenVersion = 0;                           // +1 at each change (the renderer uploads again)
+    glm::vec2 m_v2FogCenter{0.0f};                       // the fog's clear point now (easing after the hero)
+    std::string m_strFogFloor;                           // the floor it was on (another floor: no easing)
+    void f_LoadFogSettings();
+    std::vector<uint8_t>& f_FogSeenOfFloor();            // this floor's, made (never seen) when it has none or its size changed
     // ---- the web's downloads (game_downloads.cpp, docs/engine/26 §4) ----
     struct FileGate {
         bool m_bOn = false;
@@ -1516,6 +1568,38 @@ private:
     std::string m_strWalkHeroWeapon;                       // the weapon it was made for
     double m_dWalkHeroClockMs = -1.0;                      // the idle clock when it was last moved on
     int m_iWalkHeroFacing = 1, m_iWalkHeroLastX = -1;      // +1 right, -1 left (the last step sideways)
+    // The first-person view (docs/gameplay/29): on (F1 > View, a scenario's "viewMode"), the way he faces, the camera
+    // easing after him (position, yaw in degrees: 0 north, 90 east), the arrow pressed last on the screen (lit a moment).
+    bool m_bFirstPerson = false;
+    int m_iFpFacing = 0;
+    float m_fFpYaw = 0.0f, m_fFpYawTarget = 0.0f;
+    glm::vec2 m_v2FpPos{0.0f};
+    std::string m_strFpFloor;
+    int m_iFpPadLit = -1, m_iFpPadLitMs = 0;
+    nlohmann::json f_FirstPersonJson() const;            // stage3d.json "firstPerson"
+    float f_Walk3DWallHeight() const;                    // the walls' height: the first-person view's own, taller
+    void f_MoveByArrow(int l_iDx, int l_iDy);            // an arrow (key or screen): a step on the map, or forward / back / aside
+    void f_FpTurn(int l_iQuarters);                      // +1 a quarter right, -1 left
+    struct FpPadButton { float m_fX, m_fY, m_fS; int m_iDx, m_iDy, m_iTurn; };   // a step (dx, dy) or a turn (-1 left, +1 right)
+    FpCamera m_oFpCam;                                   // the first-person camera now (f_LoadFpCamera, F1 > View)
+    bool m_bGameplayDebugShown = false;                  // System > Debug: gameplay's window is open
+    // Its settings (docs/gameplay/29 §2): changed live in the window, written to settings.json by its Save button
+    nlohmann::json m_jGameplayDebugSaved;                // as they were last saved (or loaded): what "not saved" compares with
+    nlohmann::json m_jGameplayDebugDefaults;             // stage3d.json's (what Set all to default gives)
+    float m_fUiFontSaved = 1.5f;                         // the ImGui windows' text size as last saved (settings "uiFontScale")
+    nlohmann::json f_GameplayDebugToJson() const;         // the view, the first-person camera, the fog as they are now
+    void f_ApplyGameplayDebug(const nlohmann::json& l_jJ);   // stage3d.json's, then what the settings file changed
+    void f_LoadGameplayDebugSettings();                  // at start: settings.json's, and what saved / default mean
+    bool f_GameplayDebugUnsaved() const;                 // changed since the last Save
+    void f_SaveGameplayDebug();                          // Save: into settings.json now (with the text size)
+    void f_ResetGameplayDebug();                         // Set all to default: stage3d.json's, from above, text 1.5 (not saved yet)
+    void f_DrawGameplayControls();                       // the view, its camera and the fog (that window's and F1's)
+    int m_iFpCamPreset = 1;
+    float m_fFpBackNow = 1.1f;                           // how far back it is this frame (closer where a wall is behind him)
+    bool m_bFpShowHero = true;                           // the hero drawn in front of the first-person camera (firstPerson "showHero")
+    std::vector<FpPadButton> f_FpPadButtons() const;     // the arrows on the screen: four steps, two turns (design pixels)
+    bool f_FpPadPress(float l_fPx, float l_fPy);         // a press on one of them: its move (true: it took the press)
+    void f_DrawFpPad();
     float f_Walk3DHeight(const std::string& l_strKind) const;   // a one-tile sprite's height in metres (stage3d.json sprites heights)
     // A door the player walks into with its key: the key is used, the door opens (its clip plays), the tile becomes
     // floor and stays open on later visits (EntityStatus::Opened). The player stays where they were.
@@ -1899,6 +1983,7 @@ private:
     int f_DownloadFormatIndex() const;
     bool f_DownloadFormatUsable(int l_iIdx) const;
     void f_ApplyDownloadFormat(int l_iIdx);
+    void f_RefreshTitleFormats();   // the title's Settings: f_DownloadRows() and the one in use
     // S5/S6: Forge and Village are each their OWN conditional row, gated on their own hub.* flag
     // (set by Game::applyChapterGrants) -- they only appear once the player has actually reached
     // them narratively, rather than showing an always-empty screen from floor 1 the way Skills
@@ -1913,7 +1998,7 @@ private:
     // always-present rows) -- so draw and every input handler below call this ONE function instead
     // of separately re-deriving "is Forge row 3 or row 4 this time," the same principle
     // skillMenuOrder()/forgeMenuOrder() already apply to their own sub-pages.
-    enum class MainMenuRow { Store, Save, Settings, Skills, Village, Forge, Fullscreen, BackToTitle };
+    enum class MainMenuRow { Store, Save, Settings, Debug, Skills, Village, Forge, Fullscreen, BackToTitle };
     std::vector<MainMenuRow> f_MainMenuOrder() const;
     void f_CloseInGameMenu();                // closes the whole menu (any page/dialog)
     int f_MainMenuRowIndex(MainMenuRow l_eR) const;   // its row on the System tab (0 if absent)

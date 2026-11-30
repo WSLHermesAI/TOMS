@@ -1,0 +1,15 @@
+{
+  "_comment": "The first-person view (docs/gameplay/29_FIRST_PERSON_VIEW.md): F01 at the hero's eyes, facing north; E turns him east, up walks him forward twice, left steps him aside (north) without turning. The floor is drawn in 3D with its taller walls, a click on a tile ahead of him finds it, he faces east, and he stands where two steps east took him. The four arrows show at the bottom right.",
+  "scene": "stage",
+  "stage": "F01",
+  "viewMode": "firstPerson",
+  "test": {
+    "frames": 90,
+    "keys": "e@10,up@25,up@40,left@55"
+  },
+  "expect": {
+    "walk3d": true,
+    "facing": 1,
+    "at": [4, 13]
+  }
+}

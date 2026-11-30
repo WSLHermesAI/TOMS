@@ -15,6 +15,15 @@
 
 ## ▶ Next Step
 
+**The floor in fog, a first-person view, the Debug: gameplay window** (2026-11-30, later; [DAILY_2026-11-30.md](DAILY_2026-11-30.md); [gameplay 28](../../gameplay/28_STAGE_FOG.md), [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md)):
+- Every floor in fog: 4 tiles clear, gone by 6; tiles once seen remembered (greyed), their monsters and things shown only in
+  sight; walls do not block; saved per floor. In the mesh shader (`fs_mesh.sc`).
+- First person: walls 2 m, sprites upright; ↑ ↓ step, ← → step aside, Q / E and two screen buttons turn (six buttons); the
+  camera near / far (default) / high with sliders, closer where a wall is behind him; the hero drawn in front of it (1.0 m).
+- System > Debug: gameplay opens an ImGui window over the game: jump to any floor, perf, view, camera, fog, font size;
+  Save, Set all to default.
+- Not committed. Changed-only 6 of 376, all passed. **Owner:** play them and say what becomes everyone's start (W43, W44).
+
 **The web downloads only what it needs, when it needs it; Save / Load Debug; Settings > Download format** (2026-11-30; [DAILY_2026-11-30.md](DAILY_2026-11-30.md); [engine 26](../../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)):
 - `toms_game.data` 17.6 → 2.88 MB: the core only. The other 160 files (14.7 MB) are on the server by themselves, with an md5
   list; IndexedDB keeps them; a changed md5 downloads again (`?h=<md5>`). The web title is the sea only.
@@ -22,7 +31,7 @@
   it; the next floor ahead. Tested on Windows by the stream tests (`--stream-test`).
 - Save / Load has a Debug tab (Clear per slot); `data/debug.json` switches each debug tool.
 - Settings > Download format: WebP / ASTC 8×8 / ASTC 6×6 (zlib-packed: 3.58 / 2.02 MB vs WebP 3.49 MB), then a relaunch.
-  Formats the device cannot use are hidden (WebP alone: no section).
+  Formats the device cannot use are hidden (WebP alone: no section). On the title's Settings too.
 - Later: the ASTC encoding prints a line per page with the time left, live in the build (`USES_TERMINAL`).
 - Not committed. Changed-only 76 of 370, all passed. **Owner:** try the web version and ASTC on a phone (W41, W42).
 
@@ -735,6 +744,8 @@ the Visual Studio IDE (W1).
 | W40 | **Workflow for the game designer and the artist** (Q26) | not started: waits for the owner's description | a plan document in docs/, then the tool and data changes it needs |
 | W41 | **The web's downloads in a browser** ([engine 26](../../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)) | built and tested on Windows (stream tests); the web build compiles; not played in a browser: `web.smoke` is switched off | the owner tries `tools\serve_web.cmd release`, or switches `web.smoke` on; check a first visit (boxes) and a second (nothing downloaded) |
 | W42 | **ASTC pages on a real GPU** ([engine 26](../../engine/26_WEB_DOWNLOAD_ON_DEMAND.md) §4.6) | tested only with bgfx unpacking ASTC on the CPU (Windows); WebGPU's ASTC is unknown | try Settings > Download format on a phone or an Apple Silicon Mac, in WebGPU and with `?webgl` |
+| W43 | **The fog and first person beyond Windows** ([gameplay 28](../../gameplay/28_STAGE_FOG.md), [29](../../gameplay/29_FIRST_PERSON_VIEW.md)) | built and tested on the Windows desktop only; the Debug: gameplay window not tried on a touch screen | when the owner asks for the web or Android: build, look at the fog and first person, try the window by touch |
+| W44 | **Everyone's start for the fog and the first-person camera** | the defaults are `stage3d.json`'s (4 / 6 tiles; the far camera); what the owner saves stays in their own settings | the owner plays them and says the numbers to put into `stage3d.json` |
 | W11 | **Web presets inside the VS IDE** | built only through `build_web.cmd` (which loads emsdk first) | select `web-release-windows` in VS after running `emsdk_env` in a developer prompt, or keep using the script |
 
 ---

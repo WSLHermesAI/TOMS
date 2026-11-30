@@ -37,7 +37,7 @@ set(TOMS_UNIT_TESTS
     engine/safe_timer_test          engine/tween_test              engine/timed_hits_test
     engine/canvas_test              engine/image_decode_test
     engine/md5_test                 engine/downloads_test   # the web's downloads (docs/engine/26)
-    game/core/atlas_sprites_test   game/core/res_keys_test
+    game/core/atlas_sprites_test   game/core/res_keys_test   game/core/fog_seen_test
     game/save/save_test
     game/systems/cycle_system_test     game/systems/ending_system_test
     game/systems/equipment_actives_test game/systems/equipment_test    game/systems/floor_table_test
@@ -283,6 +283,8 @@ if(Python3_Interpreter_FOUND)
     toms_stream_test(astc_battle      stream/astc_battle         120 64  1 -DSETTINGS=${CMAKE_CURRENT_SOURCE_DIR}/stream/settings_astc6x6.json)
     # a device without ASTC: no Download format rows (the owner: a format the device cannot use is not shown)
     toms_stream_test(format_hidden    stream/format_hidden       scenario 64 1 -DGAME_ARGS=--stream-astc=off)
+    # the same choice on the title's Settings page (the owner: not only in the game)
+    toms_stream_test(title_format     stream/title_format        scenario 64 1)
 endif()
 
 # glTF models (docs/engine/08_GLTF.md) in tools/gltf_viewer, on the test models of tests/gltf/

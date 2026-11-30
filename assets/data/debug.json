@@ -4,9 +4,11 @@
     "true = on, false = off. A switch missing here is on.",
     "saveDebugTab: Save / Load gets a third tab, Debug: each save slot with a Clear button (a box asks first), for saves an old version left broken.",
     "f1DebugWindow: F1, the debug window (ImGui). f2StylingSpike: F2, the styling test panel. f3Hud: F3, the renderer's text over the screen.",
-    "f4Perf: F4, the performance checker (docs/engine/25). f5UiReload: F5, the UI files read again. f8UiInspector: F8, RmlUi's element inspector."
+    "f4Perf: F4, the performance checker (docs/engine/25). f5UiReload: F5, the UI files read again. f8UiInspector: F8, RmlUi's element inspector.",
+    "systemDebugPage: the menu's System tab gets \"Debug: gameplay\": a window over the game (ImGui) with the gameplay test switches: jump to any floor, the performance checker, the view (from above / first person), the first-person camera (its places and sliders), the fog (docs/gameplay/29_FIRST_PERSON_VIEW.md §2)."
   ],
   "saveDebugTab": true,
+  "systemDebugPage": true,
   "f1DebugWindow": true,
   "f2StylingSpike": true,
   "f3Hud": true,

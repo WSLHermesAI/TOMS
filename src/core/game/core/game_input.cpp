@@ -13,6 +13,7 @@ void Game::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     if (!(l_fPx == l_fPx) || !(l_fPy == l_fPy)) return;             // NaN (zero-size canvas)
     if (l_fPx < 0 || l_fPy < 0 || (m_pRen && (l_fPx > (float)m_pRen->f_Width() || l_fPy > (float)m_pRen->f_Height()))) return;   // on the canvas
     if (l_iPhase != 0 || f_ModalActive()) return;
+    if (f_FpPadPress(l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29)
     int l_iTx, l_iTy;
     if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) return;
     if (l_iTx == m_oPl.m_iX && l_iTy == m_oPl.m_iY) { f_CancelWalk(); f_Interact(); }
@@ -26,14 +27,14 @@ void Game::f_SetMoveHeldX(int l_iDir) {
     if (l_iDir != 0) f_CancelWalk();   // steering by hand takes over from click-to-move
     if (l_iDir == m_oMoveHoldX.m_iDir) return;
     m_oMoveHoldX.m_iDir = l_iDir; m_oMoveHoldX.m_iHoldMs = 0; m_oMoveHoldX.m_bRepeating = false;
-    if (l_iDir != 0) f_MovePlayer(l_iDir, 0);
+    if (l_iDir != 0) f_MoveByArrow(l_iDir, 0);
 }
 
 void Game::f_SetMoveHeldY(int l_iDir) {
     if (l_iDir != 0) f_CancelWalk();
     if (l_iDir == m_oMoveHoldY.m_iDir) return;
     m_oMoveHoldY.m_iDir = l_iDir; m_oMoveHoldY.m_iHoldMs = 0; m_oMoveHoldY.m_bRepeating = false;
-    if (l_iDir != 0) f_MovePlayer(0, l_iDir);
+    if (l_iDir != 0) f_MoveByArrow(0, l_iDir);
 }
 
 // ---- Click-to-move (see walkTo()'s declaration in game.h) ----

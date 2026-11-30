@@ -9,7 +9,8 @@
 // Pages:
 //   Menu     -> New Game | Continue | Settings
 //   Continue -> one row per save slot (data/save/slotN.json) + Back
-//   Settings -> language rows, then art style rows (only when there is more than one style) + Back
+//   Settings -> language rows, then art style rows (only when there is more than one style), then the web's Download
+//               format rows (only where the game downloads and the device can use more than WebP) + Back
 //
 // game_state.h already names these screens (GameState::MainMenu / GameState::Settings) and
 // already allows MainMenu -> {StageSelect, Settings} and Settings -> MainMenu, so the title
@@ -61,6 +62,13 @@ enum class TitleAction {
     SetArtStyle,
     // That dialog was answered No (or Esc): nothing changes.
     DismissStyleConfirm,
+    // A Download format row other than the current one (the web, docs/engine/26 §4.6): "download the pictures as XXX?
+    // the game restarts".
+    AskFormatChange,
+    // Answered Yes: the caller saves formatRow()'s format and relaunches the game.
+    SetDownloadFormat,
+    // Answered No (or Esc): nothing changes.
+    DismissFormatConfirm,
 };
 
 class TitleScreen {
@@ -70,7 +78,7 @@ public:
     static constexpr int m_iMaxLanguages = 16;
 
     void f_Open();                       // show the title, reset to the Menu page
-    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); }
+    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); f_CloseFormatConfirm(); }
     bool f_IsOpen() const { return m_bOpen; }
 
     TitlePage f_Page() const { return m_ePage; }
@@ -92,7 +100,12 @@ public:
     void f_SetStyleCount(int l_iN);
     void f_SetStyleIndex(int l_iI);
     int f_StyleIndex() const { return m_iStyleIdx; }        // the chosen style (persisted by Game)
-    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount; }
+    // The web's Download format (docs/engine/26 §4.6): rows after the styles, one per format the device can use; 0 = none
+    // (the desktop, or WebP alone). `current` = the row in use. Game maps a row to its format (Game::f_DownloadRows).
+    void f_SetFormatRows(int l_iCount, int l_iCurrent);
+    int f_FormatCount() const { return m_iFormatCount; }
+    int f_FormatRow() const { return m_iFormatRow; }         // the chosen row (after SetDownloadFormat: the new one)
+    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iFormatCount; }
 
     void f_SetSummaries(std::vector<SlotSummary> l_vS) { m_vSlots = std::move(l_vS); }
     const std::vector<SlotSummary>& f_Summaries() const { return m_vSlots; }
@@ -145,7 +158,11 @@ public:
     bool f_StyleConfirmOpen() const { return m_bConfirmStyle; }
     int f_StyleConfirmIndex() const { return m_iConfirmStyleIdx; }
     bool f_StyleConfirmYesSelected() const { return m_bConfirmStyleYes; }
-    bool f_AnyConfirmOpen() const { return m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmStyle; }
+    // ---- "Download the pictures as XXX? The game restarts." confirm dialog ----
+    bool f_FormatConfirmOpen() const { return m_bConfirmFormat; }
+    int f_FormatConfirmRow() const { return m_iConfirmFormatRow; }
+    bool f_FormatConfirmYesSelected() const { return m_bConfirmFormatYes; }
+    bool f_AnyConfirmOpen() const { return m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmStyle || m_bConfirmFormat; }
 
 private:
     bool m_bOpen = false;
@@ -175,6 +192,13 @@ private:
     int m_iConfirmStyleIdx = 0;       // style the dialog is about
     bool m_bConfirmStyleYes = true;
     void f_CloseStyleConfirm() { m_bConfirmStyle = false; m_iConfirmStyleIdx = 0; m_bConfirmStyleYes = true; }
+
+    int m_iFormatCount = 0;
+    int m_iFormatRow = 0;
+    bool m_bConfirmFormat = false;    // dialog visible
+    int m_iConfirmFormatRow = 0;      // the row the dialog is about
+    bool m_bConfirmFormatYes = true;
+    void f_CloseFormatConfirm() { m_bConfirmFormat = false; m_iConfirmFormatRow = 0; m_bConfirmFormatYes = true; }
 };
 
 } // namespace toms

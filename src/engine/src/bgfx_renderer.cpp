@@ -946,6 +946,10 @@ void BgfxRenderer::f_SetWorldTint(const float* l_pRgba) {
     if (l_pRgba) for (int l_iC = 0; l_iC < 4; l_iC++) m_arrWorldTint[l_iC] = l_pRgba[l_iC];
 }
 
+void BgfxRenderer::f_SetWorldFog(int l_iKind) {
+    if (m_iWorldOpen >= 0) m_vWorld[(size_t)m_iWorldOpen].m_iFog = l_iKind;
+}
+
 void BgfxRenderer::f_EndWorld() {
     if (m_iWorldDepth == 0) return;
     if (--m_iWorldDepth == 0) {
@@ -963,6 +967,7 @@ void BgfxRenderer::f_WorldTriangles(const float* l_pXy, const float* l_pUv, cons
         WorldGroup l_oNext;
         std::memcpy(l_oNext.m_arrMat, m_vWorld[(size_t)m_iWorldOpen].m_arrMat, sizeof(l_oNext.m_arrMat));
         l_oNext.m_bLit = m_vWorld[(size_t)m_iWorldOpen].m_bLit;
+        l_oNext.m_iFog = m_vWorld[(size_t)m_iWorldOpen].m_iFog;
         m_vWorld.push_back(std::move(l_oNext));
         m_iWorldOpen = int(m_vWorld.size() - 1);
     }

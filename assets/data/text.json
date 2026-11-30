@@ -83,6 +83,14 @@
       "ko": "저장된 게임을 불러옵니다",
       "es": "Carga una partida guardada"
     },
+    "menu.debug_gameplay": {
+      "zh_TW": "除錯：遊戲",
+      "en": "Debug: gameplay",
+      "zh_CN": "调试：游戏",
+      "ja": "デバッグ：ゲーム",
+      "ko": "디버그: 게임",
+      "es": "Depuración: juego"
+    },
     "menu.settings": {
       "zh_TW": "設定",
       "en": "Settings",

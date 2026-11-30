@@ -15,6 +15,7 @@ void TitleScreen::f_Open() {
     f_CloseConfirm();
     f_CloseLanguageConfirm();
     f_CloseStyleConfirm();
+    f_CloseFormatConfirm();
 }
 
 void TitleScreen::f_SetPage(TitlePage l_eP) {
@@ -22,6 +23,7 @@ void TitleScreen::f_SetPage(TitlePage l_eP) {
     f_CloseConfirm();          // never carry a dialog across pages
     f_CloseLanguageConfirm();
     f_CloseStyleConfirm();
+    f_CloseFormatConfirm();
     if (l_eP == TitlePage::Continue) {
         int l_iFirst = f_FirstPlayableSlot();
         m_iSlotSel = (l_iFirst > 0) ? l_iFirst - 1 : 0;   // park on something the player can actually load
@@ -64,6 +66,12 @@ void TitleScreen::f_SetStyleCount(int l_iN) {
     if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
 }
 
+void TitleScreen::f_SetFormatRows(int l_iCount, int l_iCurrent) {
+    m_iFormatCount = l_iCount > 1 ? l_iCount : 0;     // one format (WebP alone) = nothing to choose: no rows
+    m_iFormatRow = (l_iCurrent >= 0 && l_iCurrent < m_iFormatCount) ? l_iCurrent : 0;
+    if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
+}
+
 void TitleScreen::f_SetStyleIndex(int l_iI) {
     if (l_iI < 0 || l_iI >= std::max(1, m_iStyleCount)) return;
     m_iStyleIdx = l_iI;
@@ -90,6 +98,7 @@ TitleAction TitleScreen::f_MoveVertical(int l_iDelta) {
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return TitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return TitleAction::None; }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return TitleAction::None; }
+    if (m_bConfirmFormat) { m_bConfirmFormatYes = !m_bConfirmFormatYes; return TitleAction::None; }
     switch (m_ePage) {
         case TitlePage::Menu: {
             int l_iN = m_iMenuItemCount;
@@ -117,6 +126,7 @@ TitleAction TitleScreen::f_MoveHorizontal(int l_iDelta) {
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return TitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return TitleAction::None; }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return TitleAction::None; }
+    if (m_bConfirmFormat) { m_bConfirmFormatYes = !m_bConfirmFormatYes; return TitleAction::None; }
     // Only the Settings page uses left/right: it is a 2-4 option picker, not a list.
     if (m_ePage != TitlePage::Settings) return TitleAction::None;
     return f_MoveVertical(l_iDelta);
@@ -145,6 +155,13 @@ TitleAction TitleScreen::f_Activate() {
         if (l_bYes) { m_iStyleIdx = l_iIdx; return TitleAction::SetArtStyle; }
         return TitleAction::DismissStyleConfirm;
     }
+    if (m_bConfirmFormat) {
+        const bool l_bYes = m_bConfirmFormatYes;
+        const int l_iRow = m_iConfirmFormatRow;
+        f_CloseFormatConfirm();
+        if (l_bYes) { m_iFormatRow = l_iRow; return TitleAction::SetDownloadFormat; }
+        return TitleAction::DismissFormatConfirm;
+    }
     switch (m_ePage) {
         case TitlePage::Menu:
             switch (m_iMenuSel) {
@@ -172,6 +189,14 @@ TitleAction TitleScreen::f_Activate() {
         }
         case TitlePage::Settings: {
             if (m_iSetSel < 0 || m_iSetSel >= f_SettingsRowCount()) return TitleAction::None;
+            if (m_iSetSel >= m_iLangCount + m_iStyleCount) {   // a Download format row (the web): the current one does nothing
+                const int l_iRow = m_iSetSel - m_iLangCount - m_iStyleCount;
+                if (l_iRow == m_iFormatRow) return TitleAction::None;
+                m_bConfirmFormat = true;
+                m_iConfirmFormatRow = l_iRow;
+                m_bConfirmFormatYes = true;
+                return TitleAction::AskFormatChange;
+            }
             if (m_iSetSel >= m_iLangCount) {   // an art style row
                 m_bConfirmStyle = true;
                 m_iConfirmStyleIdx = m_iSetSel - m_iLangCount;
@@ -191,6 +216,7 @@ TitleAction TitleScreen::f_Cancel() {
     if (m_bConfirmNewGame) { f_CloseConfirm(); return TitleAction::DismissNewGameConfirm; }
     if (m_bConfirmLanguage) { f_CloseLanguageConfirm(); return TitleAction::DismissLanguageConfirm; }
     if (m_bConfirmStyle) { f_CloseStyleConfirm(); return TitleAction::DismissStyleConfirm; }
+    if (m_bConfirmFormat) { f_CloseFormatConfirm(); return TitleAction::DismissFormatConfirm; }
     if (m_ePage == TitlePage::Continue || m_ePage == TitlePage::Settings) {
         m_ePage = TitlePage::Menu;
         return TitleAction::Back;
@@ -233,6 +259,7 @@ TitleAction TitleScreen::f_AnswerConfirm(bool l_bYes) {
     if (m_bConfirmNewGame) { m_bConfirmYes = l_bYes; return f_Activate(); }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = l_bYes; return f_Activate(); }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = l_bYes; return f_Activate(); }
+    if (m_bConfirmFormat) { m_bConfirmFormatYes = l_bYes; return f_Activate(); }
     return TitleAction::None;
 }
 

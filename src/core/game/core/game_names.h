@@ -327,4 +327,16 @@ inline constexpr const char g_pszAstc8x8[] = "astc8x8";
 inline constexpr const char g_pszAstc6x6[] = "astc6x6";
 }  // namespace download_format
 
+// stage3d.json "fog" "mode" (docs/gameplay/28_STAGE_FOG.md): how its edge is drawn.
+namespace fog_mode {
+inline constexpr const char g_pszSmooth[] = "smooth";   // a soft edge, the default
+inline constexpr const char g_pszCheap[]  = "cheap";    // a value a tile
+}  // namespace fog_mode
+
+// A scenario's "viewMode" (docs/gameplay/29_FIRST_PERSON_VIEW.md): how the floor is looked at.
+namespace view_mode {
+inline constexpr const char g_pszAbove[]       = "above";         // the camera tilted down on the hero (the default)
+inline constexpr const char g_pszFirstPerson[] = "firstPerson";   // at his eyes
+}  // namespace view_mode
+
 }  // namespace toms

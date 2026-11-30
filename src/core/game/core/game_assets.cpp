@@ -177,6 +177,8 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
     }
     // walking a floor in 3D (data/stage3d.json, docs/gameplay/24)
     m_jStage3D = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStage3d));
+    f_LoadFogSettings();   // its "fog" (docs/gameplay/28_STAGE_FOG.md)
+    f_LoadFpCamera(-1);    // its first-person camera (docs/gameplay/29)
     m_jDebug = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
     // the battle scene's tuning (data/battle.json): bar speed and the wait after a tap
     {
@@ -337,6 +339,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
         toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
         bool l_bHaveSettings = false;
         m_oSettings = toms::f_LoadGameSettings(toms::f_SettingsPath(), &l_bHaveSettings);
+        f_LoadGameplayDebugSettings();   // System > Debug: gameplay's, saved (docs/gameplay/29 §2)
         m_oLocale.f_LoadFromFile(f_PathOf(toms::key::g_pszDataText));
         // TOMS_LANGUAGE (the test runners: "en") picks the language without saving it; a saved language that is not
         // offered (text.json "offered") plays in English

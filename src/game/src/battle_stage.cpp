@@ -10,7 +10,9 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -372,7 +374,25 @@ glm::mat4 BattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_
     }
     m_v3Eye = l_oCam.m_v3Eye;
     m_fExposure = l_oF.m_fExposure;
-    m_oRenderer.begin(m_u16FirstView, l_oF, l_uWidth, l_uHeight, 0x05060cff);
+    uint32_t l_uClear = 0x05060cff;
+    const Camera::Fog& l_oFog = l_oCam.m_oFog;
+    if (l_oFog.m_bOn && l_oFog.m_fFade > 0.0f) {
+        l_oF.m_v2FogCenter = l_oFog.m_v2Center;
+        l_oF.m_fFogClear = std::max(0.0f, l_oFog.m_fClear);
+        l_oF.m_fFogFade = std::max(l_oF.m_fFogClear + 0.01f, l_oFog.m_fFade);
+        l_oF.m_v3FogColor = l_oFog.m_v3Color;
+        l_oF.m_fFogSeenBright = l_oFog.m_fSeenBright;
+        l_oF.m_bFogCheap = l_oFog.m_bCheap;
+        if (l_oFog.m_pSeen) m_oRenderer.f_SetFogSeen(l_oFog.m_iW, l_oFog.m_iH, *l_oFog.m_pSeen, l_oFog.m_iVersion);
+        // behind the floor (past its edges) the same fog: the clear colour as the shader writes it
+        auto l_fnByte = [&](float l_fC) {
+            float l_fV = std::clamp(l_fC, 0.0f, 1.0f);
+            if (l_oF.m_bSrgbOut) l_fV = std::pow(l_fV, 1.0f / 2.2f);
+            return (uint32_t)std::lround(l_fV * 255.0f);
+        };
+        l_uClear = (l_fnByte(l_oFog.m_v3Color.r) << 24) | (l_fnByte(l_oFog.m_v3Color.g) << 16) | (l_fnByte(l_oFog.m_v3Color.b) << 8) | 0xffu;
+    }
+    m_oRenderer.begin(m_u16FirstView, l_oF, l_uWidth, l_uHeight, l_uClear);
     if (m_spGround) m_oRenderer.f_Draw(*m_spGround->m_spGpu, m_spGround->m_oPose, glm::mat4(1.0f), false);
     for (const Prop& l_oP : m_vProps)
         m_oRenderer.f_Draw(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);
@@ -418,6 +438,7 @@ void BattleStage::f_DrawSprites(const std::vector<BgfxRenderer::WorldGroup>& l_v
             l_oS.m_bLinear = l_oR.m_bLinear;
             l_oS.m_bLit = l_oG.m_bLit;
             l_oS.m_bAdditive = l_oR.m_bAdditive;
+            l_oS.m_iFogKind = l_oG.m_iFog;
             l_oS.m_v3Normal = glm::length(l_v3N) > 1e-6f ? glm::normalize(l_v3N) : glm::vec3(0.0f, 0.0f, 1.0f);
             l_oS.m_v3Emissive = glm::vec3(m_fSpriteGlow / std::max(0.05f, m_fExposure));   // as bright on any stage
             l_oS.m_fSortDistance = std::max(0.0f, l_fDist - 0.001f * (float)l_nR);

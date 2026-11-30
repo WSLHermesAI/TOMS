@@ -40,6 +40,18 @@ bool Game::f_DebugOn(const char* l_pszSwitch) const {
 
 bool Game::f_FileGateOn() const { return f_GateShown(); }
 
+void Game::f_SetDownloads(toms::dl::Downloads* l_pDl) {
+    m_pDownloads = l_pDl;
+    f_RefreshTitleFormats();
+}
+
+void Game::f_RefreshTitleFormats() {
+    const std::vector<int> l_vRows = f_DownloadRows();
+    int l_iCurrent = 0;
+    for (size_t l_nR = 0; l_nR < l_vRows.size(); l_nR++) if (l_vRows[l_nR] == f_DownloadFormatIndex()) l_iCurrent = (int)l_nR;
+    m_oTitle.f_SetFormatRows((int)l_vRows.size(), l_iCurrent);
+}
+
 // ---- Settings > Download format (docs/engine/26 §4.6) ----
 
 const std::vector<std::string>& Game::f_DownloadFormats() {

@@ -54,6 +54,10 @@ struct GameSettings {
     // The web: Settings > Download format, the atlas pages downloaded as "webp" (the default), "astc8x8" or "astc6x6"
     // (docs/engine/26 §4.6). Read when the game starts: changing it relaunches the page.
     std::string m_strDownloadFormat = toms::download_format::g_pszWebp;
+    // System > Debug: gameplay (docs/gameplay/29 §2): what was changed there, kept from one run to the next: "viewMode",
+    // "camera" (its place, "eyeHeight", "back", "pitch", "fov"), "fog" (stage3d.json's fog keys). Empty: stage3d.json's
+    // (Set all to default empties it). Game::f_GameplayDebugToJson writes it, f_ApplyGameplayDebug reads it.
+    nlohmann::json m_jGameplayDebug = nlohmann::json::object();
 };
 
 nlohmann::json f_ToJson(const GameSettings& l_oS);

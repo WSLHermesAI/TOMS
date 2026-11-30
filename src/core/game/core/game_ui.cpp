@@ -190,8 +190,31 @@ void Game::f_BuildUiState(toms::UiState& l_oU) const {
                                       m_oTitle.f_SettingsSelection() == l_iI, true});
                 if (!l_oT.m_vRows.empty()) l_oT.m_vRows[0].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsLanguage);   // section 1: language
                 f_AppendArtStyleRows(l_oT.m_vRows, m_oTitle.f_SettingsSelection() - (int)l_vLangs.size());   // section 2: art style
+                static const char* const l_arrFormatNames[3] = {toms::text::g_pszSettingsDownloadWebp, toms::text::g_pszSettingsDownloadAstc8,
+                                                                toms::text::g_pszSettingsDownloadAstc6};
+                {   // section 3: the web's download format (docs/engine/26 §4.6), only the formats this device can use
+                    const std::vector<int> l_vFormats = f_DownloadRows();
+                    const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount();
+                    const size_t l_nFirst = l_oT.m_vRows.size();
+                    for (int l_iR = 0; l_iR < (int)l_vFormats.size(); l_iR++) {
+                        const int l_iF = std::clamp(l_vFormats[(size_t)l_iR], 0, 2);
+                        l_oT.m_vRows.push_back({std::string(l_iR == m_oTitle.f_FormatRow() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrFormatNames[l_iF]), "",
+                                                m_oTitle.f_SettingsSelection() == l_iBase + l_iR, true});
+                    }
+                    if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsDownloadSection);
+                }
                 l_oT.m_bShowBack = true;
                 l_oT.m_strHint = l_oL.f_Tr(toms::text::g_pszSettingsHint);
+                if (m_oTitle.f_FormatConfirmOpen()) {   // "Download the pictures as ASTC 6x6?" -- the game restarts
+                    const std::vector<int> l_vFormats = f_DownloadRows();
+                    const int l_iRow = m_oTitle.f_FormatConfirmRow();
+                    const int l_iF = (l_iRow >= 0 && l_iRow < (int)l_vFormats.size()) ? std::clamp(l_vFormats[(size_t)l_iRow], 0, 2) : 0;
+                    l_oT.m_bConfirmOpen = true;
+                    l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::text::g_pszSettingsDownloadConfirm), toms::field::g_pszFormat,
+                                                          l_oL.f_Tr(l_arrFormatNames[l_iF]));
+                    l_oT.m_strConfirmBody = l_oL.f_Tr(toms::text::g_pszSettingsDownloadRelaunch);
+                    l_oT.m_bConfirmYes = m_oTitle.f_FormatConfirmYesSelected();
+                }
                 if (m_oTitle.f_StyleConfirmOpen()) {
                     l_oT.m_bConfirmOpen = true;
                     l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::text::g_pszSettingsStyleConfirm), toms::field::g_pszStyle,
@@ -268,6 +291,7 @@ void Game::f_BuildUiState(toms::UiState& l_oU) const {
         const float l_fScreenW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fScreenH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
         for (const auto& l_oE : m_oSt.m_vEntities) {
             if (!m_bWalk3DOn || l_oE.m_bConsumed || !(l_oE.m_oFp.f_BossTier() || l_oE.m_bRoamer)) continue;
+            if (f_FogSight(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_oE.m_iY + l_oE.m_oFp.m_iH * 0.5f) < 0.5f) continue;   // in the fog (docs/gameplay/28)
             const float l_fTall = f_Walk3DHeight("monster") * (float)l_oE.m_oFp.m_iH + 0.1f;
             bool l_bOk = false;
             const glm::vec2 l_v2P = f_Walk3DToDesign(glm::vec3(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_fTall, l_oE.m_iY + l_oE.m_oFp.m_iH - 0.45f), l_bOk);
@@ -768,6 +792,10 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
                     break;
                 case MainMenuRow::Save:        l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszSaveloadRow); break;
                 case MainMenuRow::Settings:    l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszMenuSettings); break;
+                case MainMenuRow::Debug:   // its window over the game (docs/gameplay/29 §2): on / off
+                    l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszMenuDebugGameplay);
+                    l_oR.m_strSub = l_oL.f_Tr(m_bGameplayDebugShown ? toms::text::g_pszSystemOn : toms::text::g_pszSystemOff);
+                    break;
                 case MainMenuRow::Skills:
                     l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszIngameMenuSkills);
                     if (m_oRun.f_SkillPoints() > 0) l_oR.m_strSub = f_TrParam(l_oL.f_Tr(toms::text::g_pszSkillPointsLabel), toms::field::g_pszN, std::to_string(m_oRun.f_SkillPoints()));
@@ -816,9 +844,7 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
                 std::snprintf(l_pszView, sizeof l_pszView, "%g", m_oSettings.m_fViewScale);
                 l_oM.m_vRows.push_back({f_TrParam(l_oL.f_Tr(toms::text::g_pszSettingsViewScale), toms::field::g_pszX, l_pszView), "", l_fnSel(l_nCam + 4), true});
             }
-            l_oM.m_vRows.push_back({l_oL.f_Tr(toms::text::g_pszSettingsTestJump), "", l_fnSel(l_nCam + 5), true});   // test: any floor
-            l_oM.m_vRows.push_back({l_oL.f_Tr(m_bPerfShown ? toms::text::g_pszSettingsPerfOn : toms::text::g_pszSettingsPerfOff), "",
-                                    l_fnSel(l_nCam + 6), true});   // the performance checker (docs/engine/25)
+            // (the gameplay test switches: System > Debug: gameplay, its window over the game: f_DrawGameplayDebug)
             if (f_SettingsDownloadRowCount() > 0) {   // section: download format (the web, docs/engine/26 §4.6)
                 static const char* const l_arrNames[3] = {toms::text::g_pszSettingsDownloadWebp, toms::text::g_pszSettingsDownloadAstc8,
                                                           toms::text::g_pszSettingsDownloadAstc6};
@@ -827,7 +853,7 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
                 for (size_t l_nR = 0; l_nR < l_vFormats.size(); l_nR++) {
                     const int l_iF = std::clamp(l_vFormats[l_nR], 0, 2);
                     l_oM.m_vRows.push_back({std::string(l_iF == f_DownloadFormatIndex() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrNames[l_iF]),
-                                            "", l_fnSel(l_nCam + 7 + l_nR), true});
+                                            "", l_fnSel(l_nCam + 5 + l_nR), true});
                 }
                 l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsDownloadSection);
             }

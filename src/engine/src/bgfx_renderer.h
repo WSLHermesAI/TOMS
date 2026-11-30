@@ -86,6 +86,7 @@ public:
     bool f_SupportsWorld() const override { return m_u16Program != m_u16Invalid; }
     void f_BeginWorld(const float* l_pMat4, bool l_bLit) override;
     void f_SetWorldTint(const float* l_pRgba) override;
+    void f_SetWorldFog(int l_iKind) override;
     void f_EndWorld() override;
     struct WorldVertex { float m_fX, m_fY, m_fZ, m_fU, m_fV, m_fR, m_fG, m_fB, m_fA; };
     struct WorldRun {
@@ -97,6 +98,7 @@ public:
     struct WorldGroup {
         float m_arrMat[16];                             // design pixels -> world (f_BeginWorld)
         bool m_bLit = true;
+        int m_iFog = 0;                                 // f_SetWorldFog: 0 like the floor, 1 only in sight
         std::vector<WorldVertex> m_vVerts;
         std::vector<uint16_t> m_vIdx;
         std::vector<WorldRun> m_vRuns;

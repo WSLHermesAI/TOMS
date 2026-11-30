@@ -1,0 +1,129 @@
+# 29. The first-person view (2026-11-30)
+
+The owner, 2026-11-30: a 3D view at the hero's eyes, like the first 3D first-person corridor games ("a 3D view like what
+picture show"), with "four direction arrow press to go", as a new view mode chosen in the game's debug window. Built the
+same day on the Windows desktop (the web and Android are not tried). Our own floors, looks and sprites: only the way of
+looking is new.
+
+## 1. What the player does
+
+| Input | From above (as before) | First person |
+|---|---|---|
+| Up (↑, W, the screen's ↑ arrow) | a tile north | a tile **forward** |
+| Down (↓, S, ↓) | a tile south | a tile **back** (still facing the same way) |
+| Left (←, A, ←) | a tile west | a tile **aside to his left** (still facing the same way) |
+| Right (→, D, →) | a tile east | a tile **aside to his right** |
+| Turn (Q / E, the screen's ↶ ↷ buttons) | (nothing) | a **quarter turn** left / right (no step) |
+| A click on the floor | walk there | walk there; the camera keeps its way (it may step aside or back) |
+
+- Held, an arrow repeats as before.
+- **Only the player turns the camera** (the owner, 2026-11-30: "while player is moving please do not rotate the camera,
+  only let player rotate the camera"), with **Q / E** or the two turn buttons. Every step (forward, back, aside, a
+  click-to-move walk) keeps it facing the same way. Left / right were turns at first; the owner, the same day: "add 2
+  more buttons to do rotation angle, and left and right button should be to move left and right not rotation".
+- The camera eases after a step and a turn (it does not jump).
+- **Six buttons** stand at the screen's bottom right in first person only: the four steps in a cross (↑ forward, ↓ back,
+  ← → aside) and the two turns in its top corners, beside ↑ (their plates a little bluer, their arrows curling). A press
+  is one move; the one just pressed lights up gold a moment.
+- Walking into a monster starts its fight, an item is picked up, a door opens with its key: all as before.
+  `f_MovePlayer` is the same; only the way an arrow is read changes (`Game::f_MoveByArrow`).
+
+## 2. Switching
+
+Two ways, both test switches. **Saved with its Save button** (the owner, 2026-11-30: "it should be saved and add a set
+all to default button", then "add a save button in gameplay setting, while click save button save the settings"): what
+the Debug: gameplay window (or F1) changes works at once; **Save** writes the view, the first-person camera and the fog
+to `settings.json` `"gameplayDebug"` (and the text size to `"uiFontScale"`), and they come back when the game starts.
+Until then the window says "(not saved)"; closing it without Save keeps the changes for this run only. **Set all to
+default** goes back to `stage3d.json`'s, from above and text x1.5 (saved by Save too; all at the defaults, Save empties
+`"gameplayDebug"`, so a later `stage3d.json` change reaches the player). **Font size** (x0.75–x4; the owner: "the font
+is hard to see on mobile") sizes the ImGui windows' text: the window grows with it, stays on the screen and scrolls when
+taller than it. The perf checker is not kept (F4). A
+scenario starts from `stage3d.json`'s whatever was saved; its `"gameplayDebug"` stands for a saved one
+(`scenario.walk_saved_debug`).
+
+- **Menu > System > Debug: gameplay** opens a window over the game (ImGui; the menu closes, so what a switch does
+  shows at once). Its **View** list: "From above" or "First person". The row says on / off; the row again, or the
+  window's X, closes it. The owner, 2026-11-30, asked for it in steps: first a row in Settings, then a page of its own
+  ("move all gameplay selection settings into debug gameplay"), then this window ("use imgui window … because
+  gameplay need to see what happen to the game").
+
+  **The window** (after Settings on the System list; `debug.json` `systemDebugPage`) holds every gameplay test switch,
+  moved out of Settings: **Jump to any floor**, **Perf checker (F4)**, **View**, the **first-person camera** (§4) and
+  the **fog** ([28](28_STAGE_FOG.md)). Settings keeps the player's own: language, art style, reduce effects, battle
+  speed, 3D battle, view size and (the web) download format. English only: ImGui's font has no Chinese. A click on it
+  goes to it alone, never to the menu or the floor under it.
+- **F1 > View**: "From above" or "First person" (the debug window, `debug.json` `f1DebugWindow`).
+
+A scenario says `"viewMode": "firstPerson"`, puts the System list's cursor on the row with `"menu": {"tab": "system",
+"row": "debug"}`, and expects the window with `"expect": {"debugWindow": true}` (a view: `"viewMode"`; a camera:
+`"cameras"`).
+
+On a switch, the floor's model is made again with the walls of that view, behind the loading circle if it takes a moment.
+
+## 3. What changes in first person
+
+- **The walls are taller** (`wallHeight` 2 m in place of 1 m), so the corridors stand over the hero. The stairs climb to
+  the walls' top, and their signs and lights move up with it.
+- **The sprites stand upright** (no lean back) at their own heights (`heights`: a door 1.9 m, a monster 1.4 m, an item 0.6 m).
+- **The hero stands in front of the camera** (the owner, 2026-11-30: "please show character in 3D view too"; at first he
+  was not drawn, being the camera): his painted battle character, upright, at the camera's eased place (he glides with it,
+  no jump a tile at a time), **1.0 m tall** (`heroHeight`; 1.6 m would fill the screen this close) and **0.25 m ahead** of
+  his tile's middle (`heroAhead`), with his shadow disc. A camera closer than 0.8 m fades him out (gone by 0.45 m: the near
+  camera, or a wall right behind him). `showHero` false: not drawn. Debug: gameplay > First-person camera has **Show hero**,
+  **Hero height** and **Hero ahead** (saved with Save).
+- **The fog** ([28](28_STAGE_FOG.md)) works as from above. Clear 4 tiles and gone by 6 reads as a corridor fading into the
+  dark, and the tiles once seen are remembered.
+- Name plates, the stair badge at the screen's edge, the ground's marks: as before.
+
+## 4. `data/stage3d.json` "firstPerson"
+
+| Key | What | Default |
+|---|---|---|
+| `wallHeight` | the walls' height in this view (metres) | 2.0 |
+| `cameras` | the camera's places, each with a `name` (in each language), `eyeHeight` (metres up), `back` (metres behind the hero's tile middle), `pitch` (degrees looking down), `fov` (degrees up and down) | near 1.15 / 0.35 / 10° / 62°, far 1.6 / 1.1 / 16° / 62°, high 2.6 / 1.6 / 32° / 60° |
+| `camera` | the one at start (0 near, 1 far, 2 high) | 1 (far) |
+| `follow` | how fast the camera catches up with a step (1/s) | 12 |
+| `turn` | how fast a turn is (1/s) | 12 |
+| `heights` | a one-tile sprite's height by kind, in place of `sprites` `heights` | monster 1.4, npc 1.6, item 0.6, door 1.9, event 1.0, other 1.2 |
+| `pad` `size` | an arrow button's size (design pixels) | 64 |
+
+**The camera** (the owner, 2026-11-30: the first one, 1.15 m up and 0.35 m back, was "too close, [it] makes the player
+feel so bad"; "make camera higher and back … adjustable"):
+
+- **Far** is the default: 1.6 m up, 1.1 m behind him, looking 16° down. **Near** is the first one, at his eyes.
+  **High** is over the walls' top (2.6 m), so it looks over them like a camera following him.
+- **Never into a wall:** while the camera is under the walls' top, it comes closer where a wall stands behind him (0.4 m
+  for a wall right behind, 1.4 m for one two tiles behind), easing there. It never sees through a wall.
+- **Debug: gameplay > First-person camera** (and F1, the same controls): **Near / Far / High** take one of
+  `cameras` (the one in use has a *), and its sliders set any value between: **Height** 0.2–8 m, **Back** 0–6 m,
+  **Looks down** −30–89°, **Field of view** 30–110° (Ctrl + click a slider to type a number). While a wall behind
+  him holds the camera closer, the window says how far back it is now. **Camera back to stage3d.json** undoes the
+  sliders. Kept in `settings.json` (§2); to make it everyone's start, put it into `cameras`.
+
+## 5. In the code
+
+- `game_walk3d.cpp`: `f_Walk3DCamera` (the first-person camera), `f_Walk3DWallHeight`, `f_MoveByArrow`, `f_FpTurn`,
+  the arrows `f_FpPadButtons` / `f_FpPadPress` / `f_DrawFpPad`, `f_SetFirstPerson`.
+- `game_input.cpp`: the keys, the hold repeat (`game.cpp`) and click-to-move go through `f_MoveByArrow`. A
+  screen press reaches the arrows first (`f_HandleTouch`).
+- `game_walk3d.cpp`: `f_LoadFpCamera`, `f_CycleFpCamera` (the cameras); the wall behind in `f_Walk3DCamera`.
+- `game_scene_draw.cpp`: F1 > View. `game_scenario.cpp`: `"viewMode"`, and the expectations `"facing"` (0 north .. 3 west)
+  and `"at"` ([x, y], the hero's tile). In first person, `"walk3d"` checks a click on a tile ahead of him.
+
+## 6. Tests
+
+`scenario.menu_debug_gameplay`: the System list's cursor on Debug: gameplay; Enter opens its window and the menu closes
+(the floor shows).
+
+`scenario.walk_first_person`: F01 in first person. E turns him east, two steps forward, then ← a step aside (north)
+without turning. The floor is drawn in 3D, a click on a tile ahead finds it, he faces east (1), and he stands on
+(4, 13): two tiles east of his start (2, 14), one north.
+`scenario.walk_saved_debug`: a saved `"gameplayDebug"` (first person, the high camera made taller, the fog off) comes back.
+`unit.title_screen_test`: `"gameplayDebug"` survives settings.json, and none is written while nothing changed.
+
+## 7. Later (not asked yet)
+
+- A ceiling over the corridors (today the dark above the walls is the fog's colour).
+- The arrows in the view from above too (for a phone), and a held screen arrow repeating as a held key does.
+- First person as a player's setting, saved (today a test switch).

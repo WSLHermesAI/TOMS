@@ -179,6 +179,13 @@ struct GltfRenderer::Impl {
     bgfx::UniformHandle m_oUBaseColor, m_oUPbr, m_oUEmissiveCutoff, m_oUTexSet, m_oUTexSet2, m_oUUvTransform, m_oUUvRotation;
     bgfx::UniformHandle m_oUCamPos, m_oUSky, m_oUGround, m_oUJoints, m_oUMeshFlags, m_oUMatParams, m_oUSpecular;
     bgfx::UniformHandle m_oULightPos, m_oULightDirs, m_oULightColors, m_oULightSpot, m_oULightCount, m_oUShadowMtx, m_oUShadowRect;
+    // The fog (Frame's fog, fs_mesh.sc): its uniforms, the seen map (R8, a tile a texel, a border of never-seen
+    // tiles around it) and the kind of what is drawn now (f_DrawSprites' m_iFogKind; 0 for the models).
+    bgfx::UniformHandle m_oSFogSeen = BGFX_INVALID_HANDLE, m_oUFog = BGFX_INVALID_HANDLE, m_oUFogColor = BGFX_INVALID_HANDLE,
+                        m_oUFogMap = BGFX_INVALID_HANDLE, m_oUFogKind = BGFX_INVALID_HANDLE;
+    bgfx::TextureHandle m_oFogSeen = BGFX_INVALID_HANDLE, m_oFogNone = BGFX_INVALID_HANDLE;
+    int m_iFogW = 0, m_iFogH = 0, m_iFogVersion = -1;
+    float m_fFogKind = 0.0f;
     bgfx::TextureHandle m_oWhite = BGFX_INVALID_HANDLE, m_oFlatNormal = BGFX_INVALID_HANDLE;
     bool m_bReady = false;
     uint16_t m_u16Base = 0, m_u16View = 0;             // first view id; the opaque view (base + kMaxShadowTiles)
@@ -297,6 +304,15 @@ bool GltfRenderer::f_Init() {
     l_oR.m_oULightCount = bgfx::createUniform("u_lightCount", bgfx::UniformType::Vec4);
     l_oR.m_oUShadowMtx = bgfx::createUniform("u_shadowMtx", bgfx::UniformType::Mat4, m_iMaxShadowTiles);
     l_oR.m_oUShadowRect = bgfx::createUniform("u_shadowRect", bgfx::UniformType::Vec4, m_iMaxShadowTiles);
+    l_oR.m_oSFogSeen = bgfx::createUniform("s_fogSeen", bgfx::UniformType::Sampler);
+    l_oR.m_oUFog = bgfx::createUniform("u_fog", bgfx::UniformType::Vec4);
+    l_oR.m_oUFogColor = bgfx::createUniform("u_fogColor", bgfx::UniformType::Vec4);
+    l_oR.m_oUFogMap = bgfx::createUniform("u_fogMap", bgfx::UniformType::Vec4);
+    l_oR.m_oUFogKind = bgfx::createUniform("u_fogKind", bgfx::UniformType::Vec4);
+    {
+        static const uint8_t l_u8None = 0;   // (bound while there is no seen map: every tile never seen)
+        l_oR.m_oFogNone = bgfx::createTexture2D(1, 1, false, 1, bgfx::TextureFormat::R8, BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(&l_u8None, 1));
+    }
     l_oR.m_oWhite = f_SolidTexture(0xffffffff);
     l_oR.m_oFlatNormal = f_SolidTexture(0x8080ffff);
     l_oR.m_vJoints.assign(gltf::g_iMaxJoints, glm::mat4(1.0f));
@@ -333,8 +349,15 @@ void GltfRenderer::f_Shutdown() {
                                   l_oR.m_oUTexSet, l_oR.m_oUTexSet2, l_oR.m_oUUvTransform, l_oR.m_oUUvRotation, l_oR.m_oUCamPos, l_oR.m_oUSky, l_oR.m_oUGround, l_oR.m_oUJoints,
                                   l_oR.m_oUMeshFlags, l_oR.m_oUMatParams, l_oR.m_oULightPos, l_oR.m_oULightDirs, l_oR.m_oULightColors, l_oR.m_oULightSpot, l_oR.m_oULightCount,
                                   l_oR.m_oUShadowMtx, l_oR.m_oUShadowRect, l_oR.m_oSAnimTex, l_oR.m_oSSpecular, l_oR.m_oSSpecularColor, l_oR.m_oUSpecular, l_oR.m_oSEnv,
-                                  l_oR.m_oUEnvParams, l_oR.m_oUEnvSH, l_oR.m_oUEnvSky, l_oR.m_oUSkyMtx})
+                                  l_oR.m_oUEnvParams, l_oR.m_oUEnvSH, l_oR.m_oUEnvSky, l_oR.m_oUSkyMtx, l_oR.m_oSFogSeen, l_oR.m_oUFog, l_oR.m_oUFogColor,
+                                  l_oR.m_oUFogMap, l_oR.m_oUFogKind})
         bgfx::destroy(l_oU);
+    for (bgfx::TextureHandle* l_pT : {&l_oR.m_oFogSeen, &l_oR.m_oFogNone}) {
+        if (bgfx::isValid(*l_pT)) bgfx::destroy(*l_pT);
+        *l_pT = BGFX_INVALID_HANDLE;
+    }
+    l_oR.m_iFogW = l_oR.m_iFogH = 0;
+    l_oR.m_iFogVersion = -1;
     bgfx::destroy(l_oR.m_oWhite);
     bgfx::destroy(l_oR.m_oFlatNormal);
     if (bgfx::isValid(l_oR.m_oDummyShadow)) bgfx::destroy(l_oR.m_oDummyShadow);
@@ -378,6 +401,26 @@ std::shared_ptr<GltfRenderer::GpuModel> GltfRenderer::f_Upload(const gltf::Model
             l_spGpu->m_vMeshes[l_nM].push_back(std::move(l_oG));
         }
     return l_spGpu;
+}
+
+void GltfRenderer::f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion) {
+    Impl& l_oR = *m_upImpl;
+    if (!l_oR.m_bReady || l_iW <= 0 || l_iH <= 0 || l_iW > 2000 || l_iH > 2000 || l_vSeen.size() < (size_t)l_iW * (size_t)l_iH) return;
+    if (l_iVersion == l_oR.m_iFogVersion && l_iW == l_oR.m_iFogW && l_iH == l_oR.m_iFogH && bgfx::isValid(l_oR.m_oFogSeen)) return;
+    // a border of one never-seen tile all round: past the map's edge is fog, and the bilinear blend fades into it
+    const int l_iTw = l_iW + 2, l_iTh = l_iH + 2;
+    std::vector<uint8_t> l_vTex((size_t)l_iTw * (size_t)l_iTh, 0);
+    for (int l_iY = 0; l_iY < l_iH; l_iY++)
+        std::memcpy(&l_vTex[(size_t)(l_iY + 1) * (size_t)l_iTw + 1], &l_vSeen[(size_t)l_iY * (size_t)l_iW], (size_t)l_iW);
+    if (!bgfx::isValid(l_oR.m_oFogSeen) || l_iW != l_oR.m_iFogW || l_iH != l_oR.m_iFogH) {
+        if (bgfx::isValid(l_oR.m_oFogSeen)) bgfx::destroy(l_oR.m_oFogSeen);
+        l_oR.m_oFogSeen = bgfx::createTexture2D((uint16_t)l_iTw, (uint16_t)l_iTh, false, 1, bgfx::TextureFormat::R8, BGFX_SAMPLER_UVW_CLAMP);
+    }
+    if (!bgfx::isValid(l_oR.m_oFogSeen)) return;
+    bgfx::updateTexture2D(l_oR.m_oFogSeen, 0, 0, 0, 0, (uint16_t)l_iTw, (uint16_t)l_iTh, bgfx::copy(l_vTex.data(), (uint32_t)l_vTex.size()));
+    l_oR.m_iFogW = l_iW;
+    l_oR.m_iFogH = l_iH;
+    l_oR.m_iFogVersion = l_iVersion;
 }
 
 bool GltfRenderer::f_CrowdsSupported() const { return m_upImpl->m_bReady && m_upImpl->m_bCrowdCaps; }
@@ -758,6 +801,22 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     bgfx::setUniform(l_oR.m_oULightCount, &l_oR.m_v4LightCount);
     bgfx::setUniform(l_oR.m_oUShadowMtx, l_oR.m_arrShadowMtx, m_iMaxShadowTiles);
     bgfx::setUniform(l_oR.m_oUShadowRect, l_oR.m_arrShadowRect, m_iMaxShadowTiles);
+    // The fog: off (fade 0) unless the frame has it; the seen map's texels: tile (x, y) at texel (x + 1, y + 1)
+    {
+        const bool l_bFog = l_oF.m_fFogFade > 0.0f;
+        const glm::vec4 l_v4Fog(l_oF.m_v2FogCenter, l_oF.m_fFogClear, l_bFog ? std::max(l_oF.m_fFogFade, l_oF.m_fFogClear + 0.01f) : 0.0f);
+        const glm::vec4 l_v4FogColor(l_oF.m_v3FogColor, l_oF.m_fFogSeenBright);
+        const bool l_bSeen = bgfx::isValid(l_oR.m_oFogSeen) && l_oR.m_iFogW > 0;
+        const float l_fU = l_bSeen ? 1.0f / (float)(l_oR.m_iFogW + 2) : 0.0f, l_fV = l_bSeen ? 1.0f / (float)(l_oR.m_iFogH + 2) : 0.0f;
+        const glm::vec4 l_v4FogMap(l_fU, l_fV, l_fU, l_fV);
+        const glm::vec4 l_v4FogKind(l_oR.m_fFogKind, l_oF.m_bFogCheap ? 1.0f : 0.0f, 0.0f, 0.0f);
+        bgfx::setTexture(10, l_oR.m_oSFogSeen, l_bSeen ? l_oR.m_oFogSeen : l_oR.m_oFogNone,
+                         l_oF.m_bFogCheap ? (BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP) : UINT32_MAX);
+        bgfx::setUniform(l_oR.m_oUFog, &l_v4Fog);
+        bgfx::setUniform(l_oR.m_oUFogColor, &l_v4FogColor);
+        bgfx::setUniform(l_oR.m_oUFogMap, &l_v4FogMap);
+        bgfx::setUniform(l_oR.m_oUFogKind, &l_v4FogKind);
+    }
 
     // State. glTF front faces are counter-clockwise: cull the clockwise ones (the other way
     // round under a mirroring transform).
@@ -905,8 +964,10 @@ void GltfRenderer::f_DrawSprites(const Sprites& l_oS) {
         bgfx::setIndexBuffer(&l_oTib);
     };
     l_oR.m_uSpriteSampler = l_oS.m_bLinear ? BGFX_SAMPLER_UVW_CLAMP : (BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP);
+    l_oR.m_fFogKind = l_oS.m_iFogKind == 1 ? 2.0f : 1.0f;   // (the shader's: 1 a sprite like the floor, 2 only in sight)
     f_SubmitPrimitive(l_oGpu, l_oP, l_oMat, l_fnGeometry, l_oR.m_oMesh, l_oR.m_oShadow, l_mat4I, false, false, false, std::max(0.0f, l_oS.m_fSortDistance));
     l_oR.m_uSpriteSampler = UINT32_MAX;
+    l_oR.m_fFogKind = 0.0f;
 }
 
 }  // namespace toms::next

@@ -1,0 +1,7 @@
+{
+  "_comment": "System > Debug: gameplay (docs/gameplay/29_FIRST_PERSON_VIEW.md §2): the cursor on its row on the System list; Enter opens its ImGui window over the game and closes the menu (the floor shows: scene stage).",
+  "scene": "menu",
+  "menu": { "tab": "system", "row": "debug" },
+  "test": { "frames": 40, "keys": "enter@15" },
+  "expect": { "scene": "stage", "debugWindow": true }
+}

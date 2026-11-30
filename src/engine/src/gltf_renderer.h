@@ -78,6 +78,14 @@ public:
         float m_fEnvironmentYaw = 0.0f;         // radians: turns the picture about +Y
         bool m_bBackground = false;             // the picture behind the models (else the clear colour)
         float m_fBackgroundBlur = 0.0f;         // 0 sharp .. 1 as blurred as roughness 1
+        // Fog around a point on the ground (docs/gameplay/28_STAGE_FOG.md): clear to m_fFogClear metres from
+        // m_v2FogCenter (x, z), fading into m_v3FogColor by m_fFogFade; a tile seen before (f_SetFogSeen) stays,
+        // greyed and darker (m_fFogSeenBright). Off while m_fFogFade <= 0 (the battle's stage).
+        glm::vec2 m_v2FogCenter{0.0f};
+        float m_fFogClear = 0.0f, m_fFogFade = 0.0f;
+        glm::vec3 m_v3FogColor{0.0f};           // linear
+        float m_fFogSeenBright = 0.45f;
+        bool m_bFogCheap = false;               // one value a tile (no smooth edge)
     };
     static std::vector<Light> f_DefaultLights();
 
@@ -112,6 +120,9 @@ public:
     bool f_SetEnvironment(const gltf::Environment& l_oEnv, std::string* l_pError = nullptr);
     void f_ClearEnvironment();
     bool f_HasEnvironment() const;
+    // The fog's seen map (Frame's fog): one byte a tile, row by row (0 never seen .. 255 seen), w x h tiles, tile (x, y)
+    // the square x..x+1, y..y+1 in world x, z. Uploaded again only when it changes (the caller's version).
+    void f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion);
 
     // A render target's row 0 is its bottom on this backend (OpenGL, WebGL): a picture drawn into one is read upside down.
     static bool f_OriginBottomLeft();
@@ -145,6 +156,9 @@ public:
         glm::vec3 m_v3Normal{0.0f, 0.0f, 1.0f};        // the sprites' plane, facing the camera
         glm::vec3 m_v3Emissive{0.0f};                  // lit: its own light (x its texture), so it reads in the dark
         float m_fSortDistance = 0.0f;                  // metres from the eye: farther drawn first
+        // In the fog (Frame's fog): 0 like the floor (greyed once seen, gone where never seen: a door, a stair's
+        // sign), 1 only in sight (fades out with the distance, even on a tile seen before: a monster, an item).
+        int m_iFogKind = 0;
     };
     void f_DrawSprites(const Sprites& l_oS);
     const Stats& f_Stats() const { return m_oStats; }

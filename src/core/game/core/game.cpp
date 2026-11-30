@@ -121,6 +121,9 @@ void Game::f_NewGame(int l_iSlot) {
     m_nEventLogSeen = 0;
     m_oPl.m_iX = 1; m_oPl.m_iY = 1;
     m_mapEntityStatus.clear();
+    m_mapFogSeen.clear();   // a new run: every floor in the fog again
+    m_mapFogSeenWidth.clear();
+    m_iFogSeenVersion++;
     m_oRun.f_Reset();   // S3: a new game is a fresh run -- choices/counters/side stories/floors/deaths
     m_mapMissionTrackers.clear();
     m_oMeta = toms::MetaSaveData{};
@@ -372,7 +375,7 @@ void Game::f_Update(int l_iDtMs) {
         l_oA.m_iHoldMs += l_iDtMs;
         int l_iThreshold = l_oA.m_bRepeating ? m_iMoveRepeatMs : m_iMoveInitialDelayMs;
         if (l_oA.m_iHoldMs >= l_iThreshold) {
-            f_MovePlayer(l_iDx, l_iDy);
+            f_MoveByArrow(l_iDx, l_iDy);
             l_oA.m_iHoldMs -= l_iThreshold;
             l_oA.m_bRepeating = true;
         }

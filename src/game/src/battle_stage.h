@@ -54,6 +54,16 @@ public:
         struct Point { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fIntensity = 1.0f, m_fRange = 6.0f; };
         std::vector<Point> m_vPoints;   // fires, flashes: strongest first; the renderer takes up to 3 beside the moon
         bool m_bLight = false;          // Settings > 3D battle: light (Q95): no shadows, no point lights (the moon and the sky only)
+        // The walking floor's fog (docs/gameplay/28_STAGE_FOG.md; the battle has none): clear around m_v2Center (x, z),
+        // gone into m_v3Color by m_fFade metres; the seen map (one byte a tile, w x h) uploaded when its version changes.
+        struct Fog {
+            bool m_bOn = false, m_bCheap = false;
+            glm::vec2 m_v2Center{0.0f};
+            float m_fClear = 4.0f, m_fFade = 6.0f, m_fSeenBright = 0.45f;
+            glm::vec3 m_v3Color{0.0f};
+            int m_iW = 0, m_iH = 0, m_iVersion = 0;
+            const std::vector<uint8_t>* m_pSeen = nullptr;
+        } m_oFog;
     };
     // Queues the stage for this frame (the whole backbuffer) and returns its view-projection, for placing the 2D
     // fighters on it. shadows: x, y, z the feet, w the radius (metres).

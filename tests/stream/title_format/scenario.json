@@ -1,0 +1,13 @@
+{
+  "_comment": "The title's Settings > Download format (the owner, 2026-11-30: also on the title, not only in the game; docs/engine/26 §4.6). The menu: Down twice to Settings, Enter. Settings (English is row 1): languages 0-1, art styles 2-3, formats 4-6 (WebP, ASTC 8x8, ASTC 6x6); Down five times to ASTC 6x6, Enter asks with Yes chosen, Enter saves it and asks to relaunch (the desktop run ends there).",
+  "scene": "title",
+  "test": {
+    "frames": 80,
+    "keys": "down@6,down@10,enter@14,down@20,down@24,down@28,down@32,down@36,enter@42,enter@50"
+  },
+  "expect": {
+    "scene": "title",
+    "downloadFormat": "astc6x6",
+    "downloadRows": 3
+  }
+}

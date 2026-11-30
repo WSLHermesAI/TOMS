@@ -12,6 +12,9 @@ $input v_worldPos, v_normal, v_tangent, v_texcoord0, v_color0
 //   gltf_environment.h), its prefiltered cubemap reflected and its 9 harmonics as the diffuse light. Then exposure,
 //   ACES tone mapping, sRGB.
 //
+//   Fog (docs/gameplay/28_STAGE_FOG.md; off while u_fog.w <= 0): clear around a point on the ground, fading out
+//   further away; a tile seen before (s_fogSeen) stays greyed and darker. A pixel deep in the fog is not lit at all.
+//
 //   OpenGL ES / WebGL2 (BGFX_SHADER_LANGUAGE_ESSL): no shadow lookups. WebGL on Windows runs through
 //   ANGLE -> Direct3D, which cannot link this shader with them (the dynamically indexed shadow matrix
 //   array): the link fails with an empty log and the game stopped (2026-10-05). GltfRenderer reports
@@ -27,6 +30,7 @@ SAMPLER2D(s_emissive, 4);
 SAMPLER2DSHADOW(s_shadowMap, 5);
 SAMPLER2D(s_specular, 7);        // (6: vs_mesh_animtex's s_animTex)
 SAMPLER2D(s_specularColor, 8);
+SAMPLER2D(s_fogSeen, 10);        // (9: env_common.sh's s_envMap)
 
 uniform vec4 u_baseColor;        // factor (linear)
 uniform vec4 u_pbr;              // metallic, roughness, normal scale, occlusion strength
@@ -48,6 +52,10 @@ uniform vec4 u_groundColor;      // hemisphere bottom rgb, 1 = ACES tone mapping
 uniform vec4 u_matParams;        // double-sided, transmission, specular texture, specular colour texture (0 / 1 / 2)
 uniform vec4 u_envSH[9];         // the environment's diffuse light (gltf_environment.h evalSH)
 uniform vec4 u_specular;         // KHR_materials_specular: dielectric F0 colour (ior's F0 x colour factor), specular factor
+uniform vec4 u_fog;              // the clear point's x, z (world metres), clear radius, faded-out radius (<= 0: no fog)
+uniform vec4 u_fogColor;         // the fog's colour (linear), a seen tile's brightness
+uniform vec4 u_fogMap;           // the seen map: uv = (x, z) * xy + zw (a texel a tile, a border of never-seen tiles)
+uniform vec4 u_fogKind;          // x: 0 a model, 1 a sprite like the floor, 2 a sprite only in sight; y: 1 cheap (a value a tile)
 
 #define PI 3.14159265
 
@@ -196,6 +204,29 @@ vec3 shadeLight(vec4 lp, vec4 ld, vec4 lc, vec4 ls, vec3 worldPos, vec3 Ng, vec3
     return directLight(L, lc.rgb * (att * lit), N, V, diffuse, f0, f90, a);
 }
 
+// x: in sight now (0..1), y: seen before (0..1).
+vec2 fogAt(vec3 p)
+{
+    vec2 xz = p.xz;
+    if (u_fogKind.y > 0.5) xz = floor(xz) + vec2_splat(0.5);   // cheap: one value a tile, no smooth edge
+    float sight = 1.0 - smoothstep(u_fog.z, u_fog.w, length(xz - u_fog.xy));
+    float seen = texture2D(s_fogSeen, xz * u_fogMap.xy + u_fogMap.zw).r;
+    return vec2(sight, max(seen, sight));
+}
+
+// A colour (linear, tone mapped) into the fog: in sight as it is, seen before greyed and darker, else the fog's colour
+// (a model) or gone (a sprite: its alpha).
+vec4 fogged(vec3 c, float alpha, vec2 f)
+{
+    if (u_fog.w <= 0.0) return vec4(c, alpha);
+    if (u_fogKind.x > 1.5) return vec4(c, alpha * f.x);
+    float g = dot(c, vec3(0.299, 0.587, 0.114));
+    vec3 seenC = mix(vec3_splat(g), c, 0.35) * u_fogColor.w;
+    vec3 r = mix(seenC, c, f.x);
+    if (u_fogKind.x > 0.5) return vec4(r, alpha * f.y);
+    return vec4(mix(u_fogColor.rgb, r, f.y), alpha);
+}
+
 vec3 aces(vec3 x)
 {
     return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
@@ -212,10 +243,24 @@ void main()
     }
     if (u_emissiveCutoff.w >= 0.0 && base.a < u_emissiveCutoff.w) discard;
 
+    // Deep in the fog (never seen, out of sight): the fog's colour, or nothing for a sprite -- no light worked out
+    vec2 fog = vec2(1.0, 1.0);
+    if (u_fog.w > 0.0)
+    {
+        fog = fogAt(v_worldPos);
+        if (fog.y <= 0.0 || (u_fogKind.x > 1.5 && fog.x <= 0.0))
+        {
+            if (u_fogKind.x > 0.5) discard;
+            vec3 fc = u_fogColor.rgb;
+            gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(fc), vec3_splat(1.0 / 2.2)) : fc, base.a);
+            return;
+        }
+    }
+
     if (u_texSet2.y > 0.5)   // KHR_materials_unlit
     {
-        vec3 c = base.rgb;
-        gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(c), vec3_splat(1.0 / 2.2)) : c, base.a);
+        vec4 uc = fogged(base.rgb, base.a, fog);
+        gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(uc.rgb), vec3_splat(1.0 / 2.2)) : uc.rgb, uc.a);
         return;
     }
 
@@ -329,8 +374,10 @@ void main()
         color *= u_camPos.w;   // exposure
         if (u_groundColor.w > 0.5) color = aces(color);
     }
+    vec4 withFog = fogged(max(color, vec3_splat(0.0)), base.a, fog);
+    color = withFog.rgb;
     if (u_skyColor.w > 0.5) color = pow(max(color, vec3_splat(0.0)), vec3_splat(1.0 / 2.2));
-    float alpha = base.a;
+    float alpha = withFog.a;
     if (transmission > 0.0)   // premultiplied glass: its reflections, a little of its tint, more cover at grazing angles
     {
         float cover = mix(base.a, clamp(0.12 + pow(1.0 - NoV, 3.0) * 0.8, 0.0, 1.0), transmission);

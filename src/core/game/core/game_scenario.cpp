@@ -156,6 +156,11 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
     m_strPlayOverride = l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszPlay, std::string("track"));
     m_strUltimateOverride = l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszUltimate, std::string());
     m_fScenarioViewScale = std::clamp(l_jSc.value(toms::field::g_pszViewScale, 1.0f), 0.5f, 4.0f);   // the walking view (docs/gameplay/24)
+    // stage3d.json's view, camera and fog, whatever settings.json saved (not written); a scenario's "gameplayDebug": as if
+    // settings.json had saved it (docs/gameplay/29 §2), then its "viewMode" if it says one
+    f_ApplyGameplayDebug(l_jSc.value(toms::field::g_pszGameplayDebug, nlohmann::json::object()));
+    if (l_jSc.contains(toms::field::g_pszViewMode))
+        f_SetFirstPerson(l_jSc.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);   // (docs/gameplay/29)
     m_fScenarioBattleSpeed = std::max(0.1f, l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszSpeed, 1.0f));
     if (l_jSc.value(toms::field::g_pszBattle3d, false)) m_bBattle3DAllowed = true;   // the battle on its 3D stage (docs/gameplay/21), as in normal play
     const nlohmann::json l_jTest = l_jSc.value(toms::field::g_pszTest, nlohmann::json::object());
@@ -345,8 +350,11 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
             m_eInGameMenuPage = InGameMenuPage::Settings;
             m_iInGameMenuSel = m_oLocale.f_LanguageIndex();
             if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDownloadFormat)
-                m_iInGameMenuSel = m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 6;
+                m_iInGameMenuSel = m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4;
         }
+        // "row": "debug" (no page): the cursor on the System list's Debug: gameplay row (docs/gameplay/29 §2)
+        if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDebug)
+            m_iInGameMenuSel = f_MainMenuRowIndex(MainMenuRow::Debug);
     } else if (l_strS == "saveLoad") {
         const nlohmann::json l_jSl = l_jSc.value(toms::field::g_pszSaveLoad, nlohmann::json::object());
         const std::string l_strMode = l_jSl.value(toms::field::g_pszMode, std::string("load"));
@@ -540,15 +548,49 @@ bool Game::f_ScenarioCheck(std::string& l_strReport) const {
     if (m_jScenarioExpect.value(toms::field::g_pszWalk3d, false)) {   // the floor is drawn in 3D, and a click on the hero finds his tile (docs/gameplay/24)
         if (!m_bWalk3DOn) l_fnFail("the floor is not drawn in 3D (data/stage3d.json, the look's textures, mesh shaders)");
         else {
-            const glm::vec4 l_v4C = m_mat4Walk3DViewProj * glm::vec4(m_oPl.m_iX + 0.5f, 0.0f, m_oPl.m_iY + 0.5f, 1.0f);
+            // first person (docs/gameplay/29): his own tile is under the camera; a tile ahead of him on the screen instead
+            int l_iWantX = m_oPl.m_iX, l_iWantY = m_oPl.m_iY;
+            if (m_bFirstPerson) {
+                static const int l_arrFx[4] = {0, 1, 0, -1}, l_arrFy[4] = {-1, 0, 1, 0};
+                for (int l_iD = 3; l_iD >= 1; l_iD--) {
+                    const int l_iX = m_oPl.m_iX + l_arrFx[m_iFpFacing] * l_iD, l_iY = m_oPl.m_iY + l_arrFy[m_iFpFacing] * l_iD;
+                    if (l_iX >= 0 && l_iY >= 0 && l_iX < m_oSt.m_iWidth && l_iY < m_oSt.m_iHeight) { l_iWantX = l_iX; l_iWantY = l_iY; break; }
+                }
+            }
+            const glm::vec4 l_v4C = m_mat4Walk3DViewProj * glm::vec4(l_iWantX + 0.5f, 0.0f, l_iWantY + 0.5f, 1.0f);
             const glm::vec2 l_v2Dev((l_v4C.x / l_v4C.w * 0.5f + 0.5f) * m_v2Walk3DDevice.x, (0.5f - l_v4C.y / l_v4C.w * 0.5f) * m_v2Walk3DDevice.y);
             const float l_fPx = (l_v2Dev.x - m_v4Walk3DDesign.x) / m_v4Walk3DDesign.z * (float)m_pRen->f_Width();
             const float l_fPy = (l_v2Dev.y - m_v4Walk3DDesign.y) / m_v4Walk3DDesign.w * (float)m_pRen->f_Height();
             int l_iTx = -1, l_iTy = -1;
-            if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy) || l_iTx != m_oPl.m_iX || l_iTy != m_oPl.m_iY)
-                l_fnFail("a click on the hero (" + std::to_string((int)l_fPx) + ", " + std::to_string((int)l_fPy) + ") finds tile " +
-                         std::to_string(l_iTx) + ", " + std::to_string(l_iTy) + ", not his " + std::to_string(m_oPl.m_iX) + ", " + std::to_string(m_oPl.m_iY));
+            if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy) || l_iTx != l_iWantX || l_iTy != l_iWantY)
+                l_fnFail("a click on tile " + std::to_string(l_iWantX) + ", " + std::to_string(l_iWantY) + " (" + std::to_string((int)l_fPx) + ", " +
+                         std::to_string((int)l_fPy) + ") finds tile " + std::to_string(l_iTx) + ", " + std::to_string(l_iTy));
         }
+    }
+    if (m_jScenarioExpect.contains(toms::field::g_pszViewMode) &&
+        (m_jScenarioExpect.value(toms::field::g_pszViewMode, std::string()) == toms::view_mode::g_pszFirstPerson) != m_bFirstPerson)   // (docs/gameplay/29)
+        l_fnFail(std::string("the view is ") + (m_bFirstPerson ? toms::view_mode::g_pszFirstPerson : toms::view_mode::g_pszAbove) + ", expected " +
+                 m_jScenarioExpect.value(toms::field::g_pszViewMode, std::string()));
+    if (m_jScenarioExpect.contains(toms::field::g_pszDebugWindow) &&
+        m_jScenarioExpect.value(toms::field::g_pszDebugWindow, false) != m_bGameplayDebugShown)   // System > Debug: gameplay's window
+        l_fnFail(std::string("the Debug: gameplay window is ") + (m_bGameplayDebugShown ? "open" : "closed"));
+    if (m_jScenarioExpect.contains(toms::field::g_pszCameras) && m_jScenarioExpect[toms::field::g_pszCameras].is_number_integer() &&
+        m_iFpCamPreset != m_jScenarioExpect[toms::field::g_pszCameras].get<int>())   // the first-person camera (0 near, 1 far, 2 high)
+        l_fnFail("the first-person camera is " + std::to_string(m_iFpCamPreset) + ", expected " + std::to_string(m_jScenarioExpect[toms::field::g_pszCameras].get<int>()));
+    if (m_jScenarioExpect.contains(toms::field::g_pszFacing) && m_jScenarioExpect[toms::field::g_pszFacing].is_number_integer() &&
+        m_iFpFacing != m_jScenarioExpect[toms::field::g_pszFacing].get<int>())   // first person: the way he faces (0 north .. 3 west)
+        l_fnFail("he faces " + std::to_string(m_iFpFacing) + ", expected " + std::to_string(m_jScenarioExpect[toms::field::g_pszFacing].get<int>()));
+    if (m_jScenarioExpect.contains(toms::field::g_pszAt) && m_jScenarioExpect[toms::field::g_pszAt].is_array() && m_jScenarioExpect[toms::field::g_pszAt].size() >= 2 &&
+        (m_oPl.m_iX != m_jScenarioExpect[toms::field::g_pszAt][0].get<int>() || m_oPl.m_iY != m_jScenarioExpect[toms::field::g_pszAt][1].get<int>()))   // the hero's tile
+        l_fnFail("the hero is on " + std::to_string(m_oPl.m_iX) + ", " + std::to_string(m_oPl.m_iY) + ", expected " + m_jScenarioExpect[toms::field::g_pszAt].dump());
+    if (m_jScenarioExpect.contains(toms::field::g_pszFogSeen) && m_jScenarioExpect[toms::field::g_pszFogSeen].is_array() &&
+        m_jScenarioExpect[toms::field::g_pszFogSeen].size() >= 2) {   // [min, max]: this floor's tiles seen in the fog (docs/gameplay/28)
+        auto l_itSeen = m_mapFogSeen.find(m_oSt.m_strId);
+        const int l_iSeen = l_itSeen == m_mapFogSeen.end() ? 0 : (int)std::count(l_itSeen->second.begin(), l_itSeen->second.end(), (uint8_t)255);
+        const int l_iMin = m_jScenarioExpect[toms::field::g_pszFogSeen][0].get<int>(), l_iMax = m_jScenarioExpect[toms::field::g_pszFogSeen][1].get<int>();
+        if (l_iSeen < l_iMin || l_iSeen > l_iMax)
+            l_fnFail("the fog: " + std::to_string(l_iSeen) + " tiles seen on " + m_oSt.m_strId + ", expected " + std::to_string(l_iMin) + " to " + std::to_string(l_iMax));
+        else std::fprintf(stderr, "[scenario] the fog: %d tiles seen on %s\n", l_iSeen, m_oSt.m_strId.c_str());
     }
     if (m_jScenarioExpect.contains(toms::field::g_pszFoeClips) && m_jScenarioExpect[toms::field::g_pszFoeClips].is_array())   // each monster's clip now
         for (size_t l_nI = 0; l_nI < m_jScenarioExpect[toms::field::g_pszFoeClips].size(); l_nI++) {

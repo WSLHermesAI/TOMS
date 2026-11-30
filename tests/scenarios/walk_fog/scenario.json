@@ -1,0 +1,14 @@
+{
+  "_comment": "The floor's fog (docs/gameplay/28_STAGE_FOG.md): F05 at view size 2, the hero walks down a few tiles. Clear 4 tiles around him, gone by 6; the tiles behind him stay seen (greyed, darker), their monsters and things not shown; the rest of the floor is fog. fogSeen: how many of the floor's tiles are seen at the end.",
+  "scene": "stage",
+  "stage": "F05",
+  "viewScale": 2,
+  "test": {
+    "frames": 90,
+    "keys": "down@10,down@20,down@30,down@40,down@50"
+  },
+  "expect": {
+    "walk3d": true,
+    "fogSeen": [70, 90]
+  }
+}

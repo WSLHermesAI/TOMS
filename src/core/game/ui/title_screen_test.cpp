@@ -393,6 +393,11 @@ int main() {
         l_oS.m_strArtStyle = "dark16";
         CHECK(f_GameSettingsFromJson(f_ToJson(l_oS)).m_strArtStyle == "dark16", "artStyle survives settings.json");
         CHECK(f_GameSettingsFromJson(nlohmann::json::object()).m_strArtStyle.empty(), "a missing artStyle = original");
+        // System > Debug: gameplay's settings (docs/gameplay/29 §2): kept as written; none written when nothing changed
+        l_oS.m_jGameplayDebug = {{"viewMode", "firstPerson"}, {"camera", {{"eyeHeight", 2.5}, {"back", 1.75}}}};   // name-ok: the file's own words
+        CHECK(f_GameSettingsFromJson(f_ToJson(l_oS)).m_jGameplayDebug == l_oS.m_jGameplayDebug, "gameplayDebug survives settings.json");
+        CHECK(!f_ToJson(GameSettings{}).contains("gameplayDebug"), "no gameplayDebug written while nothing changed");   // name-ok
+        CHECK(f_GameSettingsFromJson(nlohmann::json::object()).m_jGameplayDebug.empty(), "a missing gameplayDebug = stage3d.json's");
 
         TitleScreen l_oT;
         l_oT.f_SetLanguageCount(2);
@@ -420,6 +425,22 @@ int main() {
         l_oT.f_ClickRow(4);
         l_eA = l_oT.f_AnswerConfirm(true);
         CHECK(l_eA == TitleAction::SetArtStyle && l_oT.f_StyleIndex() == 2, "Yes chooses the style (caller persists it)");
+
+        // The web's Download format rows (docs/engine/26 §4.6) come after the styles; one format alone = no rows.
+        l_oT.f_SetFormatRows(1, 0);
+        CHECK(l_oT.f_FormatCount() == 0 && l_oT.f_SettingsRowCount() == 5, "WebP alone: no format rows");
+        l_oT.f_SetFormatRows(3, 0);
+        CHECK(l_oT.f_SettingsRowCount() == 8, "3 formats: 2 language + 3 style + 3 format rows");
+        CHECK(l_oT.f_ClickRow(5) == TitleAction::None && !l_oT.f_FormatConfirmOpen(), "the format in use: nothing to ask");
+        l_eA = l_oT.f_ClickRow(7);
+        CHECK(l_eA == TitleAction::AskFormatChange && l_oT.f_FormatConfirmOpen() && l_oT.f_FormatConfirmRow() == 2,
+              "another format asks first (the game restarts)");
+        CHECK(l_oT.f_AnswerConfirm(false) == TitleAction::DismissFormatConfirm && l_oT.f_FormatRow() == 0, "No keeps the format");
+        l_oT.f_ClickRow(6);
+        CHECK(l_oT.f_Cancel() == TitleAction::DismissFormatConfirm && l_oT.f_Page() == TitlePage::Settings, "Esc closes it, stays on Settings");
+        l_oT.f_ClickRow(6);
+        CHECK(l_oT.f_AnswerConfirm(true) == TitleAction::SetDownloadFormat && l_oT.f_FormatRow() == 1, "Yes chooses it (caller saves, relaunches)");
+        l_oT.f_SetFormatRows(0, 0);
 
         // A language row still opens the language prompt, not the style one.
         l_eA = l_oT.f_ClickRow(1);

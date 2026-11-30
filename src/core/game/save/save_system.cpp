@@ -112,6 +112,7 @@ nlohmann::json f_ToJson(const RunSaveData& l_oR) {
     l_jP[toms::field::g_pszCrystals] = l_oR.m_oPlayer.m_iCrystals;
     l_jJ[toms::field::g_pszPlayer] = l_jP;
     l_jJ[toms::field::g_pszEntityStatus] = l_oR.m_mapEntityStatus;
+    if (!l_oR.m_mapFogSeen.empty()) l_jJ[toms::field::g_pszFogSeen] = l_oR.m_mapFogSeen;
     // S3 (schemaVersion 3): the run's story state -- see RunStoryState for what writes/reads it.
     l_jJ[toms::field::g_pszChoices] = l_oR.m_mapChoices;
     l_jJ[toms::field::g_pszCounters] = l_oR.m_mapCounters;
@@ -175,6 +176,9 @@ RunSaveData f_RunFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatch)
     if (l_jJ.contains(toms::field::g_pszEntityStatus) && l_jJ[toms::field::g_pszEntityStatus].is_object())
         for (auto& [l_strK, l_jV] : l_jJ[toms::field::g_pszEntityStatus].items())
             if (l_jV.is_string()) l_oR.m_mapEntityStatus[l_strK] = l_jV.get<std::string>();
+    if (l_jJ.contains(toms::field::g_pszFogSeen) && l_jJ[toms::field::g_pszFogSeen].is_object())   // optional: an older save has none
+        for (auto& [l_strK, l_jV] : l_jJ[toms::field::g_pszFogSeen].items())
+            if (l_jV.is_string()) l_oR.m_mapFogSeen[l_strK] = l_jV.get<std::string>();
     // S3: a pre-v3 run file simply has none of these; defaults above (floor F01, everything empty)
     // are the documented migration. Loading must never be refused for a version difference.
     if (l_jJ.contains(toms::field::g_pszChoices) && l_jJ[toms::field::g_pszChoices].is_object())

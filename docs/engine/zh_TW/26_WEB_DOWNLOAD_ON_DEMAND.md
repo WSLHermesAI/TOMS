@@ -126,16 +126,20 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 **`assets/data/debug.json`**（key `data.debug`）開關每一個除錯工具，每個版本都有；目前全部開著（Q155e）。沒列出的開關視為開著。
 
 ```json
-{ "saveDebugTab": true, "f1DebugWindow": true, "f2StylingSpike": true, "f3Hud": true,
+{ "saveDebugTab": true, "systemDebugPage": true, "f1DebugWindow": true, "f2StylingSpike": true, "f3Hud": true,
   "f4Perf": true, "f5UiReload": true, "f8UiInspector": true }
 ```
+
+**系統分頁有「除錯：遊戲」**（`systemDebugPage`，2026-11-30）：遊戲畫面上的視窗（ImGui），收納從設定移出的遊戲測試開關：跳到任一樓層、
+效能檢查、視角、第一人稱鏡頭與迷霧
+（[gameplay 29](../../gameplay/zh_TW/29_FIRST_PERSON_VIEW.md) §2）。
 
 **存讀檔有第三個分頁：除錯**（`saveDebugTab`）：每個有存檔（或損壞存檔）的欄位都有**清除**按鈕；「清除存檔 1 的資料？」詢問時
 預選**否**；**是**會刪除該欄位和它的備份（「已清除存檔 1」）。用來處理舊版本留下的壞存檔（Q155c）。Q / E 或 Tab 在三個分頁間切換。
 
 ### 4.6 設定 > 下載格式（擁有者，2026-11-30）
 
-網頁版的設定頁有**下載格式**區：**WebP（預設）**、**ASTC 8×8**（下載最小，畫質較低）、**ASTC 6×6**（畫質較好）。選另一個會問
+網頁版的設定頁，**遊戲中和標題畫面都有**（擁有者：不只在遊戲中），有**下載格式**區：**WebP（預設）**、**ASTC 8×8**（下載最小，畫質較低）、**ASTC 6×6**（畫質較好）。選另一個會問
 「改用 ASTC 6×6 下載圖片？ 遊戲會儲存並重新啟動…」（是 / 否）；按是就存檔（`settings.json` 的 `downloadFormat`）、寫入進度、等
 IndexedDB 寫完後重新載入網頁，之後以該格式下載圖集頁。只有下載的圖頁會換；核心的圖頁（地圖圖集、`fx`）仍是 WebP。
 
@@ -199,6 +203,7 @@ IndexedDB 寫完後重新載入網頁，之後以該格式下載圖集頁。只�
 | `stream.format_switch` | 設定 > 下載格式：往下到 ASTC 6×6、按是：格式已存檔並要求重新啟動（§4.6） |
 | `stream.astc_battle` | 圖頁以 ASTC 6×6 下載的戰鬥，解壓並畫出（Windows 上由 bgfx 解開 ASTC） |
 | `stream.format_hidden` | 不支援 ASTC 的裝置（`--stream-astc=off`）：設定頁沒有下載格式區 |
+| `stream.title_format` | 標題的設定頁：往下到 ASTC 6×6、按是：存檔並要求重新啟動 |
 
 ### 6.3 網頁
 
