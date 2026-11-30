@@ -18,6 +18,7 @@ nlohmann::json f_ToJson(const GameSettings& l_oS) {
     l_jJ[toms::field::g_pszBattleSpeed] = l_oS.m_fBattleSpeed;
     l_jJ[toms::field::g_pszViewScale] = l_oS.m_fViewScale;
     l_jJ[toms::field::g_pszBowTutorialDone] = l_oS.m_bBowTutorialDone;
+    l_jJ[toms::field::g_pszDownloadFormat] = l_oS.m_strDownloadFormat;
     return l_jJ;
 }
 
@@ -45,6 +46,7 @@ GameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     const float l_fView = l_jJ.value(toms::field::g_pszViewScale, 1.5f);
     l_oS.m_fViewScale = l_fView >= 0.5f && l_fView <= 4.0f ? l_fView : 1.5f;
     l_oS.m_bBowTutorialDone = l_jJ.value(toms::field::g_pszBowTutorialDone, false);
+    l_oS.m_strDownloadFormat = l_jJ.value(toms::field::g_pszDownloadFormat, std::string(l_oS.m_strDownloadFormat));
     return l_oS;
 }
 

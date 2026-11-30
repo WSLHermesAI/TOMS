@@ -1743,6 +1743,54 @@
       "ko": "3D 전투: 끔 (2D 배경)",
       "es": "Batalla 3D: desactivada (fondo 2D)"
     },
+    "settings.download_section": {
+      "zh_TW": "下載格式",
+      "en": "Download format",
+      "zh_CN": "下载格式",
+      "ja": "ダウンロード形式",
+      "ko": "다운로드 형식",
+      "es": "Formato de descarga"
+    },
+    "settings.download_webp": {
+      "zh_TW": "WebP（預設）",
+      "en": "WebP (default)",
+      "zh_CN": "WebP（默认）",
+      "ja": "WebP（標準）",
+      "ko": "WebP (기본)",
+      "es": "WebP (predeterminado)"
+    },
+    "settings.download_astc8": {
+      "zh_TW": "ASTC 8×8（下載最小，畫質較低）",
+      "en": "ASTC 8×8 (smallest download, lower quality)",
+      "zh_CN": "ASTC 8×8（下载最小，画质较低）",
+      "ja": "ASTC 8×8（ダウンロード最小、画質は低め）",
+      "ko": "ASTC 8×8 (다운로드 최소, 화질 낮음)",
+      "es": "ASTC 8×8 (descarga mínima, menos calidad)"
+    },
+    "settings.download_astc6": {
+      "zh_TW": "ASTC 6×6（畫質較好）",
+      "en": "ASTC 6×6 (better quality)",
+      "zh_CN": "ASTC 6×6（画质较好）",
+      "ja": "ASTC 6×6（画質がよい）",
+      "ko": "ASTC 6×6 (화질 좋음)",
+      "es": "ASTC 6×6 (mejor calidad)"
+    },
+    "settings.download_confirm": {
+      "zh_TW": "改用 {format} 下載圖片？",
+      "en": "Download the pictures as {format}?",
+      "zh_CN": "改用 {format} 下载图片？",
+      "ja": "画像を {format} でダウンロードしますか？",
+      "ko": "이미지를 {format}(으)로 다운로드할까요?",
+      "es": "¿Descargar las imágenes como {format}?"
+    },
+    "settings.download_relaunch": {
+      "zh_TW": "遊戲會儲存並重新啟動，之後以新格式下載圖片。",
+      "en": "The game saves and restarts, then downloads its pictures in the new format.",
+      "zh_CN": "游戏会保存并重新启动，之后以新格式下载图片。",
+      "ja": "ゲームを保存して再起動し、新しい形式で画像をダウンロードします。",
+      "ko": "게임을 저장하고 다시 시작한 뒤 새 형식으로 이미지를 다운로드합니다.",
+      "es": "El juego guarda y se reinicia, y luego descarga las imágenes en el nuevo formato."
+    },
     "battle.boss_label": {
       "zh_TW": "頭目登場！",
       "en": "BOSS!",
@@ -8739,6 +8787,54 @@
       "ko": "↑↓ 슬롯 선택 · Q / E 저장／불러오기 · Enter 확인 · Esc 뒤로",
       "es": "↑↓ elige ranura · Q / E: Guardar / Cargar · Enter: aceptar · Esc: volver"
     },
+    "saveload.debug": {
+      "zh_TW": "除錯",
+      "en": "Debug",
+      "zh_CN": "调试",
+      "ja": "デバッグ",
+      "ko": "디버그",
+      "es": "Depuración"
+    },
+    "saveload.clear": {
+      "zh_TW": "清除",
+      "en": "Clear",
+      "zh_CN": "清除",
+      "ja": "消去",
+      "ko": "지우기",
+      "es": "Borrar"
+    },
+    "saveload.clear_confirm": {
+      "zh_TW": "清除存檔 {slot} 的資料？",
+      "en": "Clear the data of slot {slot}?",
+      "zh_CN": "清除存档 {slot} 的数据？",
+      "ja": "スロット {slot} のデータを消去しますか？",
+      "ko": "슬롯 {slot}의 데이터를 지울까요?",
+      "es": "¿Borrar los datos de la ranura {slot}?"
+    },
+    "saveload.clear_body": {
+      "zh_TW": "存檔和它的備份都會刪除，無法復原。",
+      "en": "The save and its backup are deleted. This cannot be undone.",
+      "zh_CN": "存档和它的备份都会删除，无法恢复。",
+      "ja": "セーブとそのバックアップが消去されます。元に戻せません。",
+      "ko": "저장 파일과 백업이 삭제됩니다. 되돌릴 수 없습니다.",
+      "es": "Se borran la partida y su copia de seguridad. No se puede deshacer."
+    },
+    "saveload.cleared": {
+      "zh_TW": "已清除存檔 {slot}",
+      "en": "Slot {slot} cleared",
+      "zh_CN": "已清除存档 {slot}",
+      "ja": "スロット {slot} を消去しました",
+      "ko": "슬롯 {slot}을(를) 지웠습니다",
+      "es": "Ranura {slot} borrada"
+    },
+    "saveload.debug_hint": {
+      "zh_TW": "測試用：清除舊版本留下、有問題的存檔。",
+      "en": "For testing: clears a save an old version left broken.",
+      "zh_CN": "测试用：清除旧版本留下、有问题的存档。",
+      "ja": "テスト用：古いバージョンが残した壊れたセーブを消去します。",
+      "ko": "테스트용: 이전 버전이 남긴 문제 있는 저장 파일을 지웁니다.",
+      "es": "Para pruebas: borra una partida que una versión antigua dejó rota."
+    },
     "ev_village_well.title": {
       "zh_TW": "井中倒影",
       "en": "The Reflection in the Well"
@@ -11127,6 +11223,70 @@
       "ja": "",
       "ko": "",
       "es": ""
+    },
+    "download.checking": {
+      "zh_TW": "讀取資料中…請稍候",
+      "en": "Loading data… please wait",
+      "zh_CN": "读取数据中…请稍候",
+      "ja": "データを読み込み中…お待ちください",
+      "ko": "데이터를 불러오는 중… 잠시만 기다려 주세요",
+      "es": "Cargando datos… espera, por favor"
+    },
+    "download.battle": {
+      "zh_TW": "準備戰鬥…",
+      "en": "Preparing the battle…",
+      "zh_CN": "准备战斗…",
+      "ja": "戦闘の準備中…",
+      "ko": "전투 준비 중…",
+      "es": "Preparando el combate…"
+    },
+    "download.files": {
+      "zh_TW": "下載 {n} 個檔案（{size}）",
+      "en": "Downloading {n} files ({size})",
+      "zh_CN": "下载 {n} 个文件（{size}）",
+      "ja": "{n} 個のファイルをダウンロード中（{size}）",
+      "ko": "파일 {n}개 다운로드 중 ({size})",
+      "es": "Descargando {n} archivos ({size})"
+    },
+    "download.current": {
+      "zh_TW": "目前：{file}（{size}）",
+      "en": "Now: {file} ({size})",
+      "zh_CN": "当前：{file}（{size}）",
+      "ja": "現在：{file}（{size}）",
+      "ko": "현재: {file} ({size})",
+      "es": "Ahora: {file} ({size})"
+    },
+    "download.done": {
+      "zh_TW": "已下載 {done} / {total}",
+      "en": "Downloaded {done} / {total}",
+      "zh_CN": "已下载 {done} / {total}",
+      "ja": "ダウンロード済み {done} / {total}",
+      "ko": "다운로드됨 {done} / {total}",
+      "es": "Descargado {done} / {total}"
+    },
+    "download.failed": {
+      "zh_TW": "無法下載 {file}：{why}",
+      "en": "Could not download {file}: {why}",
+      "zh_CN": "无法下载 {file}：{why}",
+      "ja": "{file} をダウンロードできません：{why}",
+      "ko": "{file}을(를) 다운로드할 수 없습니다: {why}",
+      "es": "No se pudo descargar {file}: {why}"
+    },
+    "download.retry": {
+      "zh_TW": "重試",
+      "en": "Retry",
+      "zh_CN": "重试",
+      "ja": "再試行",
+      "ko": "다시 시도",
+      "es": "Reintentar"
+    },
+    "download.back": {
+      "zh_TW": "回到標題",
+      "en": "Back to the title",
+      "zh_CN": "回到标题",
+      "ja": "タイトルへ戻る",
+      "ko": "타이틀로 돌아가기",
+      "es": "Volver al título"
     }
   }
 }

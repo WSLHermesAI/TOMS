@@ -51,6 +51,8 @@ public:
     void f_LoadSprites(const std::vector<std::vector<uint8_t>>& l_vLayers, uint32_t l_uSw, uint32_t l_uSh) override;
     void f_LoadSpriteAtlas(const std::vector<uint8_t>& l_vRgba, uint32_t l_uW, uint32_t l_uH, const std::string& l_strFile) override;
     uint16_t f_LoadTexture(const std::vector<uint8_t>& l_vRgba, uint32_t l_uW, uint32_t l_uH) override;
+    uint16_t f_LoadTextureFile(const std::string& l_strBytes, uint32_t& l_uW, uint32_t& l_uH) override;
+    bool f_SupportsTextureFormat(const std::string& l_strFormat, bool l_bAllowEmulated = false) const override;
     void f_ReleaseTexture(uint16_t l_u16Texture) override;
     void f_SetTextureFilter(uint16_t l_u16Texture, bool l_bLinear) override;
     // Layers (render_iface.h LayerEffect, docs/engine/18_NODE_EFFECTS.md): each layer is drawn into an RGBA16F picture

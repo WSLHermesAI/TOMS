@@ -146,7 +146,7 @@ void Game::f_InGameMenuMove(int l_iDelta) {
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else {
         // languages, the art style rows (none when only the original exists), reduce effects, battle speed, 3D battle, view size
-        int l_iN = std::max(1, m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 6);   // + reduce effects, speed, 3D, view size, test jump, performance
+        int l_iN = std::max(1, m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 6 + f_SettingsDownloadRowCount());   // + reduce effects, speed, 3D, view size, test jump, performance, download formats
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     }
 }
@@ -157,7 +157,8 @@ void Game::f_InGameMenuActivate() {
         const bool l_bYes = m_bInGameLangConfirmYes;
         const int l_iIdx = m_iInGameLangConfirmIdx;
         m_bInGameLangConfirmOpen = false;
-        if (l_bYes && m_bInGameConfirmIsStyle) f_ApplyArtStyle(l_iIdx);
+        if (l_bYes && m_bInGameConfirmIsFormat) { m_bInGameConfirmIsFormat = false; f_ApplyDownloadFormat(l_iIdx); }
+        else if (l_bYes && m_bInGameConfirmIsStyle) f_ApplyArtStyle(l_iIdx);
         else if (l_bYes) { m_oTitle.f_SetLanguageIndex(l_iIdx); f_ApplyLanguage(); }
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
@@ -231,6 +232,7 @@ void Game::f_InGameMenuActivate() {
         // mirroring the title screen's own confirm dialog (see AskLanguageChange).
         m_bInGameLangConfirmOpen = true;
         m_bInGameConfirmIsStyle = false;
+        m_bInGameConfirmIsFormat = false;
         m_iInGameLangConfirmIdx = m_iInGameMenuSel;
         m_bInGameLangConfirmYes = true;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -239,6 +241,7 @@ void Game::f_InGameMenuActivate() {
         // back to the title (a run never changes look under the player; see refreshArtStyle).
         m_bInGameLangConfirmOpen = true;
         m_bInGameConfirmIsStyle = true;
+        m_bInGameConfirmIsFormat = false;
         m_iInGameLangConfirmIdx = m_iInGameMenuSel - m_oLocale.f_LanguageCount();
         m_bInGameLangConfirmYes = true;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -258,6 +261,18 @@ void Game::f_InGameMenuActivate() {
         f_OpenStageSelectTest(); // Test: jump to any floor (closes the menu, opens the list with no locks)
     } else if (m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 5) {
         m_bPerfShown = !m_bPerfShown;   // the performance checker's window (docs/engine/25): the way in on a phone
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    } else if (m_iInGameMenuSel >= m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 6 &&
+               m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 6 + f_SettingsDownloadRowCount()) {
+        // Download format (the web, docs/engine/26 §4.6): another one asks "relaunch?" first; one this GPU cannot use: no
+        const std::vector<int> l_vRows = f_DownloadRows();   // only the formats this GPU can use are rows
+        const int l_iIdx = l_vRows[(size_t)(m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 6))];
+        if (l_iIdx == f_DownloadFormatIndex()) { m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
+        m_bInGameLangConfirmOpen = true;
+        m_bInGameConfirmIsStyle = false;
+        m_bInGameConfirmIsFormat = true;
+        m_iInGameLangConfirmIdx = l_iIdx;
+        m_bInGameLangConfirmYes = true;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     }
 }

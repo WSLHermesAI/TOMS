@@ -13,9 +13,25 @@ body { z-index: 90; pointer-events: none; }
     font-size: 21px; color: #ffe6e6; background-color: #a85a5af2; border-radius: 6px;
 }
 
+/* the web's download box (docs/engine/26 §4.2): over a dark screen, in the middle */
+#load { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #0b0d14; pointer-events: auto; }
+#load-panel {
+    position: absolute; left: 212px; right: 212px; top: 300px; padding: 24px 32px;
+    background-color: #2b3042f2; border-radius: 8px; text-align: center;
+}
+#load-title { font-size: 26px; color: #fff6c2; }
+#load-file  { margin-top: 14px; font-size: 18px; color: #cad0e1; }
+#load-bar   { margin-top: 16px; height: 14px; background-color: #151824; border-radius: 7px; }
+#load-fill  { height: 14px; background-color: #7fd0ff; border-radius: 7px; }
+#load-bytes { margin-top: 10px; font-size: 18px; color: #ffffff; }
+#load-error { margin-top: 18px; font-size: 18px; color: #ffb3b3; }
+#load-buttons { margin-top: 18px; }
+.load-btn { display: inline-block; margin: 0 10px; min-width: 160px; }
+
 /* ---- portrait: the notes across the width, in the middle (the top holds the monster in a battle, the bottom its
    controls); the toast a little lower ---- */
 @media (orientation: portrait) {
     #notifications { left: 40px; right: 40px; width: auto; top: 45%; }
     #toast-row     { top: 60%; }
+    #load-panel    { left: 40px; right: 40px; top: 40%; }
 }

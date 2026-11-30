@@ -15,6 +15,7 @@
 #include "job_system.h"
 #include "save_slots.h"
 #include "vfs.h"
+#include "downloads.h"   // the web's files downloaded when needed (docs/engine/26)
 
 #include <RmlUi/Core.h>
 
@@ -136,6 +137,7 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
         return false;
     }
     m_pRenderer = dynamic_cast<BgfxRenderer*>(m_upGame->f_Renderer());
+    f_StartDownloads(l_oOpts);   // before the first floor: its files are checked (the web, --stream-test)
     f_NameViews();   // the GPU's time per view, by name (the performance checker, F4)
     m_upGame->f_SetHotReload(l_oOpts.m_bHotReload);
     m_bWatchUi = l_oOpts.m_bHotReload;
@@ -247,6 +249,61 @@ void GameSession::f_ApplyLanguageFont() {
     m_upUi->f_SetFontFamily(m_upRml->f_LanguageFont(m_strUiLanguage, l_strFile, l_pInfo ? l_pInfo->m_strWebFont : std::string()));
 }
 
+void GameSession::f_StartDownloads(const SessionOptions& l_oOpts) {
+#if defined(__EMSCRIPTEN__)
+    // the web package's list (the core holds it); IndexedDB at /dlcache (main_sdl.cpp) keeps what was downloaded
+    const std::string l_strListPath = m_upGame ? m_upGame->f_PathOf(toms::key::g_pszWebFiles) : std::string();
+    const std::string l_strCache = "/dlcache";
+    auto l_upSource = std::make_unique<toms::dl::WebSource>();
+    const bool l_bMaterialize = true;
+    (void)l_oOpts;
+#else
+    if (l_oOpts.m_strStreamTest.empty()) return;   // the desktop reads every file from disk
+    const std::string l_strListPath = l_oOpts.m_strStreamTest + "/web_files.json";
+    // a scratch cache beside the saves, emptied at each start (every run starts from the core only): the pages' ASTC
+    // copies are read from there, the rest from the repository's own files
+    const std::string l_strCache = toms::f_DefaultSaveDir() + "/stream_cache";
+    { std::error_code l_oEc; std::filesystem::remove_all(toms::f_VfsPath(l_strCache), l_oEc); }
+    // a slow line, so the boxes show: 40 ms a file plus 2 MB a second (--stream-speed)
+    const double l_dMbps = l_oOpts.m_dStreamMbPerSec > 0.0 ? l_oOpts.m_dStreamMbPerSec : 2.0;
+    auto l_upSource = std::make_unique<toms::dl::FolderSource>(l_oOpts.m_strStreamTest, l_dMbps >= 50.0 ? 0 : 40, l_dMbps * 1024 * 1024);
+    const bool l_bMaterialize = false;   // the files are on disk already: only their arrival is waited for
+#endif
+    std::string l_strText;
+    if (l_strListPath.empty() || !toms::f_VfsReadAll(l_strListPath, l_strText)) {
+        std::fprintf(stderr, "[download] no file list at %s: every file is read from the package\n", l_strListPath.c_str());
+        return;
+    }
+    toms::dl::FileList l_oList;
+    std::string l_strWhy;
+    if (!l_oList.f_Parse(l_strText, &l_strWhy)) {
+        std::fprintf(stderr, "[download] %s: %s\n", l_strListPath.c_str(), l_strWhy.c_str());
+        return;
+    }
+    m_upDownloads = std::make_unique<toms::dl::Downloads>();
+    m_upDownloads->f_Start(std::move(l_oList), m_strAssetDir, l_strCache, std::move(l_upSource), l_bMaterialize);
+    // Settings > Download format (docs/engine/26 §4.6): the pages in the saved format, when this GPU can use it
+    const std::string& l_strFormat = m_upGame->f_Settings().m_strDownloadFormat;
+#if !defined(__EMSCRIPTEN__)
+    m_upGame->f_SetEmulatedFormatsAllowed(l_oOpts.m_bStreamAstc);   // the stream test: ASTC on Windows, unpacked by bgfx
+#endif
+    const bool l_bUsable = l_strFormat == toms::download_format::g_pszWebp ||
+                           (m_pRenderer && m_pRenderer->f_SupportsTextureFormat(l_strFormat, m_upGame->f_EmulatedFormatsAllowed()));
+    if (!l_bUsable) std::fprintf(stderr, "[download] this GPU cannot use %s: the pages come as WebP\n", l_strFormat.c_str());
+    m_upDownloads->f_SetFormat(l_bUsable ? l_strFormat : std::string(toms::download_format::g_pszWebp));
+#if defined(__EMSCRIPTEN__)
+    if (m_bDlCacheReady) m_upDownloads->f_LoadCache();   // IndexedDB was read before the session started
+#else
+    m_upDownloads->f_LoadCache();
+#endif
+    m_upGame->f_SetDownloads(m_upDownloads.get());
+}
+
+void GameSession::f_DownloadsCacheReady() {
+    m_bDlCacheReady = true;
+    if (m_upDownloads && !m_upDownloads->f_Ready()) m_upDownloads->f_LoadCache();
+}
+
 std::string GameSession::f_UiFontPath(const std::string& l_strAssetDir) {
     return (fs::path(l_strAssetDir) / "fonts" / "NotoSansCJKtc-TOMS.otf").generic_string();
 }
@@ -265,7 +322,10 @@ void GameSession::f_Stop() {
     if (m_upRml) m_upRml->f_Shutdown();
     m_upUi.reset();
     m_upRml.reset();
+    if (m_upGame) m_upGame->f_SetDownloads(nullptr);
     m_upGame.reset();
+    if (m_upDownloads) m_upDownloads->f_Stop();   // the vfs hook off before it goes
+    m_upDownloads.reset();
     if (m_pRenderer) {
         m_pRenderer->f_Destroy();
         delete m_pRenderer;
@@ -316,14 +376,14 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     const bool l_bSpacePressed = f_KeyPressed(l_oIn, Key::Space);
     const bool l_bEscPressed   = f_KeyPressed(l_oIn, Key::Escape);
 
-    if (f_KeyPressed(l_oIn, Key::F5)) m_upUi->f_Reload();              // re-read assets/media/ui/*.rml/.rcss
+    if (f_KeyPressed(l_oIn, Key::F5) && l_oG.f_DebugOn(toms::field::g_pszF5UiReload)) m_upUi->f_Reload();              // re-read assets/media/ui/*.rml/.rcss
     if (m_bWatchUi && (m_iUiWatchMs += std::max(l_iDtMs, 1)) >= 500) {   // hot reload: a saved .rml / .rcss shows at once
         m_iUiWatchMs = 0;
         const std::string l_strChanged = m_upUi->f_ReloadIfChanged();
         if (!l_strChanged.empty()) l_oG.f_ShowNotice("UI reloaded: " + l_strChanged);
     }
-    if (f_KeyPressed(l_oIn, Key::F8)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
-    if (f_KeyPressed(l_oIn, Key::F4)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker: anywhere, title included
+    if (f_KeyPressed(l_oIn, Key::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
+    if (f_KeyPressed(l_oIn, Key::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker: anywhere, title included
     {   // Ctrl + / Ctrl -: its text larger / smaller (each key read once a frame: f_KeyPressed is an edge)
         const bool l_bPlus = f_KeyPressed(l_oIn, Key::Plus), l_bMinus = f_KeyPressed(l_oIn, Key::Minus);
         if (l_oG.f_PerfShown() && l_oIn.f_IsDown(Key::Ctrl) && (l_bPlus || l_bMinus)) f_StepPerfFont(l_bPlus ? 1 : -1);
@@ -342,9 +402,11 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     // A screen opened by this frame's key (Enter on the System tab's Store row) does not also take
     // that key: the store only reads keys when it was already open at the start of the frame.
     const bool l_bStoreWasOpen = l_oG.f_StoreModal();
-    if (!l_oG.f_TitleOpen()) {
-        if (f_KeyPressed(l_oIn, Key::F1)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
-        if (f_KeyPressed(l_oIn, Key::F2)) m_bShowStylingSpike = !m_bShowStylingSpike;
+    // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
+    // buttons (Retry / Back to the title), through the UI.
+    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn()) {
+        if (f_KeyPressed(l_oIn, Key::F1) && l_oG.f_DebugOn(toms::field::g_pszF1DebugWindow)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
+        if (f_KeyPressed(l_oIn, Key::F2) && l_oG.f_DebugOn(toms::field::g_pszF2StylingSpike)) m_bShowStylingSpike = !m_bShowStylingSpike;
         if (l_bEscPressed) {
             if (l_oG.f_MiniGameOpen()) l_oG.f_CloseMiniGame();
             else if (l_oG.f_EndingActive()) l_oG.f_DismissEndingScreen();
@@ -430,7 +492,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             if (l_iPhase == 0 && !l_oG.f_FreePlayRunning())   // (a free mode's "anywhere" means a button too: 17 §5)
                 for (Rml::Element* l_pE = l_pCtx->GetHoverElement(); l_pE; l_pE = l_pE->GetParentNode())
                     if (l_pE->IsClassSet(toms::ui::g_pszBtn)) { l_iPhase = -1; break; }
-            if (l_iPhase >= 0) l_oG.f_BattlePointer(l_iPhase, l_fBx, l_fBy);
+            if (l_iPhase >= 0 && !l_oG.f_FileGateOn()) l_oG.f_BattlePointer(l_iPhase, l_fBx, l_fBy);
         }
         // A list follows a drag (RmlUi scrolls by the wheel and the scrollbar only; a finger has neither; 17 I4). A press
         // on a scrollable list may become a drag; once it moved, the list follows and the press is no click on a row.
@@ -465,7 +527,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             if (!l_bAnyButton) m_bSwallowPress = false;
         } else if (l_oIn.m_bMouseLeft && !m_bMouseWasDown) {
             const bool l_bFree = l_pCtx->ProcessMouseButtonDown(0, 0);
-            m_bMousePressFree = l_bFree && l_bOnGame;
+            m_bMousePressFree = l_bFree && l_bOnGame && !l_oG.f_FileGateOn();
             if (m_bMousePressFree) l_oG.f_HandleTouch(l_fBx, l_fBy, 0);
         } else if (!l_oIn.m_bMouseLeft && m_bMouseWasDown) {
             l_pCtx->ProcessMouseButtonUp(0, 0);
@@ -597,7 +659,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
         m_upRml->f_Render(BgfxRenderer::m_u16ViewUi);
     }
     if (m_bDebugUi) { toms::perf::Scope l_oP(toms::perf::section::g_pszRenderImgui); m_oImgui.f_Render(BgfxRenderer::m_u16ViewOverlay); }
-    if (f_KeyPressed(l_oIn, Key::F3)) {   // anywhere, title included
+    if (f_KeyPressed(l_oIn, Key::F3) && l_oG.f_DebugOn(toms::field::g_pszF3Hud)) {   // anywhere, title included
         m_bShowHud = !m_bShowHud;
         f_BgfxHostSetHud(m_bShowHud);
     }

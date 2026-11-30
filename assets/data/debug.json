@@ -1,0 +1,16 @@
+{
+  "_doc": [
+    "debug.json: which debug tools the game offers, in every build (the owner, 2026-11-30; docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §4.5).",
+    "true = on, false = off. A switch missing here is on.",
+    "saveDebugTab: Save / Load gets a third tab, Debug: each save slot with a Clear button (a box asks first), for saves an old version left broken.",
+    "f1DebugWindow: F1, the debug window (ImGui). f2StylingSpike: F2, the styling test panel. f3Hud: F3, the renderer's text over the screen.",
+    "f4Perf: F4, the performance checker (docs/engine/25). f5UiReload: F5, the UI files read again. f8UiInspector: F8, RmlUi's element inspector."
+  ],
+  "saveDebugTab": true,
+  "f1DebugWindow": true,
+  "f2StylingSpike": true,
+  "f3Hud": true,
+  "f4Perf": true,
+  "f5UiReload": true,
+  "f8UiInspector": true
+}

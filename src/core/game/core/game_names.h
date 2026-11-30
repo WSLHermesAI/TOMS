@@ -310,4 +310,21 @@ inline constexpr const char g_pszNext[]    = "next";
 inline constexpr const char g_pszLocked[]  = "locked";
 }  // namespace tower_state
 
+// A part of the game in the web's file list (files.json "needs", tools/web/file_plan.py; docs/engine/26 §3): the files
+// it needs, downloaded before it shows.
+namespace download_part {
+inline constexpr const char g_pszWalk[]  = "walk";    // walking any floor (its music, the 3D floor's own files)
+inline constexpr const char g_pszFight[] = "fight";   // any battle (its sounds, particles, the 3D battle stage)
+inline constexpr const char g_pszLook[]  = "look/";   // + a floor look (stage3d.json "looks"): its painted textures
+inline constexpr const char g_pszFoe[]   = "foe/";    // + an enemy id (enemies.json): its clips, its atlas, its sounds
+inline constexpr const char g_pszGear[]  = "gear/";   // + an item id (items.json): the weapon's battle clips
+}  // namespace download_part
+
+// Settings > Download format (docs/engine/26 §4.6): the atlas pages' format, a key of web_files.json "variants".
+namespace download_format {
+inline constexpr const char g_pszWebp[]    = "webp";      // the default
+inline constexpr const char g_pszAstc8x8[] = "astc8x8";
+inline constexpr const char g_pszAstc6x6[] = "astc6x6";
+}  // namespace download_format
+
 }  // namespace toms

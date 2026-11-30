@@ -93,8 +93,13 @@ bgfx::RendererType::Enum f_ParseRendererName(const std::string& l_strIn) {
     if (l_strN == "d3d12" || l_strN == "dx12")    return bgfx::RendererType::Direct3D12;
     if (l_strN == "vulkan" || l_strN == "vk")     return bgfx::RendererType::Vulkan;
     if (l_strN == "opengl" || l_strN == "gl")     return bgfx::RendererType::OpenGL;
-    if (l_strN == "gles" || l_strN == "opengles") return bgfx::RendererType::OpenGLES;
+    if (l_strN == "gles" || l_strN == "opengles" || l_strN == "webgl") return bgfx::RendererType::OpenGLES;
+    if (l_strN == "webgpu" || l_strN == "wgpu") return bgfx::RendererType::WebGPU;
+#if defined(__EMSCRIPTEN__) && BGFX_CONFIG_RENDERER_WEBGPU
+    return bgfx::RendererType::WebGPU;   // the web: WebGPU first; bgfx falls back to WebGL2 when it cannot start (Init::fallback)
+#else
     return bgfx::RendererType::Count;
+#endif
 }
 
 // Device/frame settings go in the reset flags; per-surface settings (size, sRGB) in the SwapChain.
@@ -146,6 +151,7 @@ bool f_BgfxHostInit(const BgfxHostConfig& l_oCfg, std::string& l_strError) {
     l_oInit.swapChain.flags  = g_uSwapChainFlags;
     l_oInit.reset = f_BgfxHostResetFlags();
     l_oInit.callback = &g_oCallback;
+    l_oInit.fallback = true;   // the asked renderer cannot start: the next one (the web: WebGPU, then WebGL2)
     if (!bgfx::init(l_oInit)) {
         l_strError = std::string("bgfx::init failed for renderer '") +
                 (l_eType == bgfx::RendererType::Count ? "auto" : bgfx::getRendererName(l_eType)) +

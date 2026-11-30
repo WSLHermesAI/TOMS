@@ -6,6 +6,7 @@
 </head>
 <!-- Save / Load: the player menu's System tab -> "Save / Load". A Save tab and a Load tab over the same
      slot cards; choosing a slot opens a confirmation, and nothing is written or loaded before "yes".
+     A Debug tab (data/debug.json saveDebugTab): each slot with a "Clear" button, a confirmation, then the slot deleted.
      Data: saveload.* (UiSaveLoad). Buttons: act('pm_sl_*', n) -> Game::playerMenuEvent.
      data-for sits on a wrapper, its bindings on the element inside (see player.rml). -->
 <body data-model="game">
@@ -20,7 +21,7 @@
         <div id="cards">
             <div data-for="c, i : saveload.cards"><div class="card" data-class-selected="c.selected" data-class-empty="c.empty" data-class-off="!c.enabled"
                  data-event-click="act('pm_sl_slot', i)" data-event-mouseover="act('pm_sl_hover', i)">
-                <div class="card-title">{{c.title}}<span class="card-tag" data-if="c.tag != ''">{{c.tag}}</span></div>
+                <div class="card-title">{{c.title}}<span class="card-tag" data-if="c.tag != ''">{{c.tag}}</span><span class="card-action" data-if="c.action != ''">{{c.action}}</span></div>
                 <div class="card-line1">{{c.line1}}</div>
                 <div class="card-line2">{{c.line2}}</div>
             </div></div>

@@ -1,0 +1,15 @@
+{
+  "_comment": "Save / Load's Debug tab (data/debug.json saveDebugTab; docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §4.5): slots 1 and 2 hold a save; on the Debug tab Enter on slot 1 asks \"Clear the data of slot 1?\" with No chosen, Left moves to Yes, Enter clears it. Slot 1 is empty after, slot 2 is untouched.",
+  "scene": "saveLoad",
+  "saveLoad": {
+    "mode": "debug",
+    "fill": [1, 2]
+  },
+  "test": {
+    "frames": 40,
+    "keys": "enter@8,left@16,enter@24"
+  },
+  "expect": {
+    "slots": { "1": false, "2": true }
+  }
+}

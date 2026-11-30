@@ -368,6 +368,19 @@ int ResourceManager::f_CheckFiles() {
     return l_iN;
 }
 
+int ResourceManager::f_RetryFailed() {
+    int l_iN = 0;
+    std::vector<std::string> l_vKeys;   // reloading may add entries: walk a copy of the keys
+    for (const auto& [l_strK, l_oE] : m_mapCache) if (!l_oE.m_bProvided && !l_oE.m_spRes->f_Ok()) l_vKeys.push_back(l_strK);
+    for (const std::string& l_strK : l_vKeys) {
+        auto l_itIt = m_mapCache.find(l_strK);
+        if (l_itIt == m_mapCache.end()) continue;
+        l_itIt->second.m_oFile = f_StatFile(l_itIt->second.m_spRes->m_strPath);
+        if (f_Reload(l_itIt->second)) l_iN++;
+    }
+    return l_iN;
+}
+
 bool ResourceManager::f_Refresh(const std::shared_ptr<Resource>& l_spR) {
     for (auto& [l_strK, l_oE] : m_mapCache) {
         if (l_oE.m_spRes != l_spR || l_oE.m_bProvided) continue;

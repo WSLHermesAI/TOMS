@@ -1,0 +1,16 @@
+{
+  "_doc": [
+    "web_parts.json: how tools/web/file_plan.py splits the web build's files (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §3).",
+    "Paths are under assets/media; ** = any folders.",
+    "exclude: never on the web (the browser draws the text: no fonts; the city title model: the owner, 2026-11-30, Q151b).",
+    "downloadable: the files that may be downloaded when first needed instead of being in toms_game.data. A file here that no part of the game reaches (file_plan.py's parts) stays in the core, so nothing the game reads is ever missing for good.",
+    "core: always in the core, even when a part reaches them (what the title, the main screen and the UI need at once).",
+    "fight: files the battle code names itself (not through the data), added to the 'fight' part.",
+    "fightSources: the C++ files whose toms::key:: sounds and music belong to a battle (the rest of the code's keys stay in the core)."
+  ],
+  "exclude": ["fonts/**", "env/**", "models/VirtualCity.glb", "atlas/brawler*", "anim/brawler*", "web_files.json"],
+  "downloadable": ["anim/**", "atlas/**", "battle3d/**", "fx/**", "models/**", "music/**", "sfx/**", "stage3d/**"],
+  "core": ["atlas/game.*", "atlas/fx.*", "anim/monster_idle.anim", "anim/npc_idle.anim", "anim/map_hint.anim", "anim/door_open.anim"],
+  "fight": ["fx/battle.particle", "anim/monster_battle.anim"],
+  "fightSources": ["game_combat*.cpp", "game_gauntlet.cpp", "game_moment.cpp", "game_skills.cpp", "fighter_view.cpp"]
+}

@@ -369,6 +369,7 @@ void f_RegisterTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszLine1, &UiSlot::m_strLine1);
         l_oS.RegisterMember(toms::ui::g_pszLine2, &UiSlot::m_strLine2);
         l_oS.RegisterMember(toms::ui::g_pszTag, &UiSlot::m_strTag);
+        l_oS.RegisterMember(toms::ui::g_pszAction, &UiSlot::m_strAction);   // the Debug tab's "Clear"
         l_oS.RegisterMember(toms::ui::g_pszEmpty, &UiSlot::m_bEmpty);
         l_oS.RegisterMember(toms::ui::g_pszSelected, &UiSlot::m_bSelected);
         l_oS.RegisterMember(toms::ui::g_pszEnabled, &UiSlot::m_bEnabled);
@@ -518,6 +519,15 @@ void f_RegisterTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszToast, &UiOverlay::m_bToast);
         l_oS.RegisterMember(toms::ui::g_pszToastText, &UiOverlay::m_strToastText);
         l_oS.RegisterMember(toms::ui::g_pszNotifications, &UiOverlay::m_vNotifications);
+        l_oS.RegisterMember(toms::ui::g_pszLoad, &UiOverlay::m_bLoad);   // the web downloads' box (docs/engine/26 §4.2)
+        l_oS.RegisterMember(toms::ui::g_pszLoadTitle, &UiOverlay::m_strLoadTitle);
+        l_oS.RegisterMember(toms::ui::g_pszLoadFile, &UiOverlay::m_strLoadFile);
+        l_oS.RegisterMember(toms::ui::g_pszLoadBytes, &UiOverlay::m_strLoadBytes);
+        l_oS.RegisterMember(toms::ui::g_pszLoadWidth, &UiOverlay::m_strLoadWidth);
+        l_oS.RegisterMember(toms::ui::g_pszLoadFailed, &UiOverlay::m_bLoadFailed);
+        l_oS.RegisterMember(toms::ui::g_pszLoadError, &UiOverlay::m_strLoadError);
+        l_oS.RegisterMember(toms::ui::g_pszRetryLabel, &UiOverlay::m_strRetryLabel);
+        l_oS.RegisterMember(toms::ui::g_pszBackLabel, &UiOverlay::m_strBackLabel);
     }
 }
 

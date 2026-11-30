@@ -290,6 +290,7 @@ struct UiSlot {
     std::string m_strTitle;                 // "Slot 1"
     std::string m_strLine1, m_strLine2;          // floor, level, HP, gold / saved at, play time ("" when empty)
     std::string m_strTag;                   // "This run" on the run's own slot
+    std::string m_strAction;                // the Debug tab: "Clear" ("" = no button)
     bool m_bEmpty = true, m_bSelected = false, m_bEnabled = true;   // enabled=false: an empty slot on the Load tab
 };
 
@@ -388,6 +389,13 @@ struct UiOverlay {                     // always on top
     bool m_bToast = false;                // store purchase / "not enough gold" / "saved"
     std::string m_strToastText;
     std::vector<std::string> m_vNotifications;   // level up, mission available, floor events, ...
+    // The web's downloads (docs/engine/26 §4.2): "讀取資料中…請稍候", then "下載 12 個檔案（3.4 MB）", the file now,
+    // MB done and a bar; a failed file: why, Retry / Back to the title.
+    bool m_bLoad = false;
+    std::string m_strLoadTitle, m_strLoadFile, m_strLoadBytes;
+    std::string m_strLoadWidth = "0%";    // the bar's width: "53%" (a valid width even with no bar: RmlUi reads it anyway)
+    bool m_bLoadFailed = false;
+    std::string m_strLoadError, m_strRetryLabel, m_strBackLabel;
 };
 
 struct UiState {

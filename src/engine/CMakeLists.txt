@@ -113,6 +113,45 @@ if(TOMS_COMPUTE_PROFILES)
     set(TOMS_CS_FILES ${_cs} ${_vscs})
 endif()
 
+# WebGPU (the web, TOMS_WEB_WEBGPU): every program also in WGSL, wgsl/<name>.bin.h, arrays <name>_wgsl. Compiled here,
+# not by bgfx_compile_shaders: it would pass the web's platform (asm.js), and shaderc makes WGSL only for linux (as bgfx's
+# own scripts/shader.mk does). No compute set: on WebGPU the sprite batch uses instancing.
+set(TOMS_WGSL_FILES "")
+function(toms_wgsl_shaders TYPE VARYING)
+    cmake_parse_arguments(ARG "" "" "SHADERS;INCLUDES;EXTRA_DEPENDS" ${ARGN})
+    foreach(_src ${ARG_SHADERS})
+        get_filename_component(_name ${_src} NAME)
+        get_filename_component(_we ${_src} NAME_WE)
+        set(_out ${TOMS_SHADER_OUT}/wgsl/${_name}.bin.h)
+        set(_inc "")
+        foreach(_i ${bgfx_SOURCE_DIR}/bgfx/src ${ARG_INCLUDES})
+            list(APPEND _inc -i ${_i})
+        endforeach()
+        add_custom_command(OUTPUT ${_out}
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${TOMS_SHADER_OUT}/wgsl
+            COMMAND bgfx::shaderc -f ${_src} -o ${_out} --type ${TYPE} --platform linux -p wgsl --varyingdef ${VARYING}
+                    ${_inc} --bin2c ${_we}_wgsl -O 3 --Werror
+            MAIN_DEPENDENCY ${_src}
+            DEPENDS ${VARYING} ${ARG_EXTRA_DEPENDS}
+            VERBATIM)
+        list(APPEND TOMS_WGSL_FILES ${_out})
+    endforeach()
+    set(TOMS_WGSL_FILES ${TOMS_WGSL_FILES} PARENT_SCOPE)
+endfunction()
+if(EMSCRIPTEN AND TOMS_WEB_WEBGPU)
+    set(_s ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
+    toms_wgsl_shaders(vertex ${_s}/varying.def.sc SHADERS ${_s}/vs_sprite.sc ${_s}/vs_imgui.sc ${_s}/vs_rml.sc ${_s}/vs_sprite_inst.sc)
+    toms_wgsl_shaders(fragment ${_s}/varying.def.sc SHADERS ${_s}/fs_sprite.sc ${_s}/fs_imgui.sc ${_s}/fs_rml.sc ${_s}/fs_layer.sc)
+    toms_wgsl_shaders(vertex ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh
+                      SHADERS ${_s}/vs_mesh.sc ${_s}/vs_mesh_inst.sc ${_s}/vs_mesh_animtex.sc ${_s}/vs_line.sc ${_s}/vs_sky.sc)
+    toms_wgsl_shaders(fragment ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh
+                      SHADERS ${_s}/fs_mesh.sc ${_s}/fs_line.sc ${_s}/fs_shadow.sc ${_s}/fs_sky.sc)
+    toms_wgsl_shaders(vertex ${_s}/varying_ocean.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/ocean_common.sh
+                      SHADERS ${_s}/vs_ocean_water.sc ${_s}/vs_ocean_sky.sc)
+    toms_wgsl_shaders(fragment ${_s}/varying_ocean.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/ocean_common.sh
+                      SHADERS ${_s}/fs_ocean_water.sc ${_s}/fs_ocean_sky.sc)
+endif()
+
 # ---- Dear ImGui core (same v1.90.9 as the old build; no platform backend, we feed input) ----
 add_library(toms_imgui STATIC
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -130,7 +169,7 @@ add_library(toms_bgfx STATIC
     src/embedded_shaders.h src/embedded_shaders.cpp
     src/gltf_renderer.h   src/gltf_renderer.cpp
     src/ocean_renderer.h  src/ocean_renderer.cpp
-    ${TOMS_VS_FILES} ${TOMS_FS_FILES} ${TOMS_CS_FILES} ${TOMS_MESH_VS_FILES} ${TOMS_MESH_FS_FILES} ${TOMS_OCEAN_VS_FILES} ${TOMS_OCEAN_FS_FILES}
+    ${TOMS_VS_FILES} ${TOMS_FS_FILES} ${TOMS_CS_FILES} ${TOMS_WGSL_FILES} ${TOMS_MESH_VS_FILES} ${TOMS_MESH_FS_FILES} ${TOMS_OCEAN_VS_FILES} ${TOMS_OCEAN_FS_FILES}
     shaders/varying.def.sc shaders/varying_mesh.def.sc shaders/mesh_common.sh
     shaders/vs_mesh.sc shaders/vs_mesh_inst.sc shaders/vs_mesh_animtex.sc shaders/fs_mesh.sc shaders/vs_line.sc shaders/fs_line.sc shaders/fs_shadow.sc
     shaders/env_common.sh shaders/vs_sky.sc shaders/fs_sky.sc
@@ -156,6 +195,9 @@ set_target_properties(toms_bgfx PROPERTIES FOLDER "toms" CXX_STANDARD 20 CXX_STA
 # chooses the profiles, so the C++ and the profile list cannot drift apart.
 if(WIN32)
     target_compile_definitions(toms_bgfx PRIVATE TOMS_SHADER_HAS_DXBC=1)
+endif()
+if(TOMS_WGSL_FILES)   # the WGSL set (WebGPU in the browser) was built (see above)
+    target_compile_definitions(toms_bgfx PRIVATE TOMS_SHADER_HAS_WGSL=1)
 endif()
 if(TOMS_COMPUTE_PROFILES)   # the compute path's shaders were built (see above)
     target_compile_definitions(toms_bgfx PRIVATE TOMS_SHADER_HAS_COMPUTE=1)

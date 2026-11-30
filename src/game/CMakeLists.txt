@@ -14,11 +14,13 @@ add_library(toms_core STATIC
     ${L_ENGINE}/image_decode.cpp   # PNG/JPG (stb_image) and WebP (libwebp: the web build's atlas pages)
     ${L_ENGINE}/bitmap_font.cpp   # picture fonts: FontText (docs/engine/09_FONT_TOOL.md)
     ${L_ENGINE}/resource.cpp ${L_ENGINE}/resource_types.cpp ${L_ENGINE}/render_object.cpp   # docs/engine/12_RESOURCE_MANAGER.md
+    ${L_ENGINE}/md5.cpp ${L_ENGINE}/downloads.cpp   # the web's files downloaded when needed (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md)
     ${L_GAME}/core/game.cpp ${L_GAME}/core/game_assets.cpp ${L_GAME}/core/game_ui.cpp
     ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_gauntlet.cpp ${L_GAME}/core/game_moment.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp ${L_GAME}/core/game_inventory.cpp
     ${L_GAME}/core/game_player_menu.cpp
     ${L_GAME}/core/game_store.cpp ${L_GAME}/core/game_combat.cpp ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_skills.cpp ${L_GAME}/core/game_story.cpp
     ${L_GAME}/core/game_title_glue.cpp
+    ${L_GAME}/core/game_downloads.cpp   # the web: the file gate, the download box, debug.json (docs/engine/26 §4)
     ${L_GAME}/core/game_scenario.cpp   # test scenarios: one scene from a setting file (docs/gameplay/08_TEST_SCENARIOS.md)
     ${L_GAME}/core/map_objects.cpp   # the floor's things, a class per kind (docs/engine/12 §4.10)
     ${L_GAME}/audio/Audio.cpp
@@ -141,47 +143,65 @@ if(EMSCRIPTEN)
     add_custom_target(toms_web_webp DEPENDS "${_webp_stamp}")
     set_target_properties(toms_web_webp PROPERTIES FOLDER "toms")
     add_dependencies(toms_game toms_web_webp)
+    # Only the core goes into toms_game.data; every other file is downloaded when the game first needs it (the owner,
+    # 2026-11-30; docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md). tools/web/file_plan.py sorts them (tools/web/web_parts.json):
+    # the core laid out in web_pack/core/{media,data} (packed below), the rest copied to bin/assets/ (the server's copy,
+    # fetched as assets/<path>?h=<md5>), and their list bin/web_files.json (also in the core, as /assets/web_files.json).
+    set(_core_dir "${CMAKE_BINARY_DIR}/web_pack/core")
+    set(_plan_stamp "${CMAKE_BINARY_DIR}/web_pack/core.stamp")
+    set(_plan_tool "${CMAKE_SOURCE_DIR}/tools/web/file_plan.py")
+    file(GLOB_RECURSE _web_content CONFIGURE_DEPENDS "${TOMS_DATA_DIR}/*" "${TOMS_ASSET_DIR}/*")
+    list(FILTER _web_content EXCLUDE REGEX "/(fonts|env)/")
+    # Settings > Download format (docs/engine/26 §4.6): each downloadable page also as ASTC 6x6 / 8x8, made by the host
+    # texturec (cmake/TomsPrerequisites.cmake; none: WebP only), kept in web_pack/astc between builds
+    set(_plan_astc "")
+    if(TOMS_HOST_TEXTUREC AND EXISTS "${TOMS_HOST_TEXTUREC}")
+        set(_plan_astc --texturec "${TOMS_HOST_TEXTUREC}")
+    endif()
+    add_custom_command(OUTPUT "${_plan_stamp}"
+        COMMAND Python3::Interpreter "${_plan_tool}" --media "${TOMS_ASSET_DIR}" --data "${TOMS_DATA_DIR}"
+                --webp "${_webp_dir}" --out "${CMAKE_BINARY_DIR}/bin" --core "${_core_dir}" --stamp "${_plan_stamp}"
+                --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc" ${_plan_astc}
+        DEPENDS "${_webp_stamp}" "${_plan_tool}" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json" ${_web_content}
+        COMMENT "The web's core package and its downloaded files (tools/web/file_plan.py)"
+        VERBATIM)
+    add_custom_target(toms_web_files DEPENDS "${_plan_stamp}")
+    set_target_properties(toms_web_files PROPERTIES FOLDER "toms")
+    add_dependencies(toms_web_files toms_web_webp)
+    add_dependencies(toms_game toms_web_files)
     set(_shell ${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html)
     # Output: bin/toms_game.html + .js + .wasm + .data (the preset's .js suffix is overridden here).
     set_target_properties(toms_game PROPERTIES SUFFIX ".html" LINK_DEPENDS "${_shell}")
-    set_property(TARGET toms_game APPEND PROPERTY LINK_DEPENDS "${_webp_stamp}")
+    set_property(TARGET toms_game APPEND PROPERTY LINK_DEPENDS "${_webp_stamp}" "${_plan_stamp}")
     target_link_options(toms_game PRIVATE
         "--shell-file=${_shell}"
         "-sMIN_WEBGL_VERSION=2" "-sMAX_WEBGL_VERSION=2"       # bgfx's GLES backend on WebGL2
         "-sALLOW_MEMORY_GROWTH=1"
-        "-sFORCE_FILESYSTEM=1" "-lidbfs.js"                    # saves: IDBFS at /save
+        "-sFORCE_FILESYSTEM=1" "-lidbfs.js"                    # saves: IDBFS at /save; downloads kept at /dlcache
+        "-sFETCH=1"                                            # the downloads (src/core/engine/downloads.cpp WebSource)
         "-sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','FS','UTF8ToString','stringToNewUTF8']"
         "-sEXPORTED_FUNCTIONS=['_main','_malloc','_free']"
         "-sSTACK_SIZE=1048576"
-        # Game content, including the UI documents (assets/media/ui). The fonts are left out:
-        # on the web the browser draws the text (src/engine/src/rml_canvas_font.*). So are the environment
-        # pictures (assets/media/env, 1.7 MB): only the glTF viewer lights with them so far.
-        "--preload-file=${TOMS_ASSET_DIR}@/assets"
-        "--preload-file=${TOMS_DATA_DIR}@/data"
-        "--exclude-file=${TOMS_ASSET_DIR}/fonts/*"
-        "--exclude-file=${TOMS_ASSET_DIR}/env/*"
-        # the brawler showcase (docs/gameplay: node effects): only the editors play it
-        "--exclude-file=${TOMS_ASSET_DIR}/atlas/brawler*"
-        "--exclude-file=${TOMS_ASSET_DIR}/anim/brawler*"
-        # the atlas pages: WebP from the build folder instead of the PNGs (above)
-        "--exclude-file=${TOMS_ASSET_DIR}/atlas/*.png"
-        "--preload-file=${_webp_dir}@/assets/atlas"
+        # The core (above): the data, the UI documents and their pictures, what the title and the main screen show,
+        # the atlas pages as WebP. Never on the web (web_parts.json "exclude"): the fonts (the browser draws the text,
+        # src/engine/src/rml_canvas_font.*), env/ (only the glTF viewer), the brawler showcase, the city title model.
+        "--preload-file=${_core_dir}/media@/assets"
+        "--preload-file=${_core_dir}/data@/data"
         # the package compressed (LZ4, unpacked file by file as the game reads them): the clips' and data's text shrinks
         # a lot; pictures and sound are already compressed (the owner, 2026-11-23: "the data file is too large")
         "-sLZ4=1")
     # The multithreaded web build (preset web-release-mt-windows, docs/engine/02_THREADS.md): Web Workers
     # started before main(), so the job system never has to wait for one to be created. One spare
     # beyond the job system's 4 for anything else that starts a thread.
+    if(TOMS_WEB_WEBGPU)   # WebGPU's start-up waits for the browser's adapter and device: Asyncify lets main() wait
+        target_link_options(toms_game PRIVATE "-sASYNCIFY=1" "-sASYNCIFY_STACK_SIZE=65536")
+    endif()
     option(TOMS_WEB_THREADS "Web build with WebAssembly threads (set by the -mt presets, together with -pthread)" OFF)
     if(TOMS_WEB_THREADS)
         target_link_options(toms_game PRIVATE "-sPTHREAD_POOL_SIZE=5")
         target_compile_definitions(toms_core PRIVATE TOMS_WEB_THREAD_POOL=4)
     endif()
-    # Re-link when content changes, so the .data bundle never goes stale.
-    file(GLOB_RECURSE _web_content CONFIGURE_DEPENDS
-         "${TOMS_DATA_DIR}/*.json" "${TOMS_ASSET_DIR}/sprites/*" "${TOMS_ASSET_DIR}/sfx/*" "${TOMS_ASSET_DIR}/music/*"
-         "${TOMS_ASSET_DIR}/ui/*" "${TOMS_ASSET_DIR}/atlas/*" "${TOMS_ASSET_DIR}/styles/*")
-    set_property(TARGET toms_game APPEND PROPERTY LINK_DEPENDS ${_web_content})
+    # (A content change re-runs file_plan.py, whose stamp re-links: the .data bundle never goes stale.)
 endif()
 
 # Android needs the audio and log system libraries: miniaudio's Android backends (OpenSL ES, and AAudio

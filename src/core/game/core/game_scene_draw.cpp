@@ -20,6 +20,8 @@ void Game::f_Draw() {
     // nothing meaningful to show behind it yet, and skipping the world draw keeps the title's
     // layout independent of whatever stage happens to be loaded underneath it.
     if (m_oTitle.f_IsOpen()) { f_DrawPreviewAnim(); f_EndSprites(); return; }
+    // the web: a floor or battle waiting for its files (docs/engine/26 §4.2): nothing of it, only the box (overlay.rml)
+    if (f_GateShown()) { f_EndSprites(); return; }
     // M7 (first slice): an active ending takes over the whole screen the same way the title does
     // -- nothing behind it is meaningful once a run has actually ended (see triggerEnding()).
     if (f_EndingActive()) { f_DrawPreviewAnim(); f_EndSprites(); return; }

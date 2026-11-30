@@ -5,6 +5,7 @@
 //
 // Stored at save/settings.json (desktop) or /save/settings.json (browser, IDBFS).
 #pragma once
+#include "game_names.h"   // toms::download_format
 #include <json.hpp>
 #include <string>
 
@@ -50,6 +51,9 @@ struct GameSettings {
     float m_fBattleSpeed = 1.0f;       // Settings > Battle speed (docs/gameplay/17 I10): the battle's own time
     float m_fViewScale = 1.5f;         // Settings > View size (docs/gameplay/24 §2): x the walking camera's distance (1 = about 12 tiles across; x1.5 by default, the owner 2026-11-22)
     bool m_bBowTutorialDone = false;   // the bow's first-pull tutorial was shown and followed (docs/gameplay/16 §3.2)
+    // The web: Settings > Download format, the atlas pages downloaded as "webp" (the default), "astc8x8" or "astc6x6"
+    // (docs/engine/26 §4.6). Read when the game starts: changing it relaunches the page.
+    std::string m_strDownloadFormat = toms::download_format::g_pszWebp;
 };
 
 nlohmann::json f_ToJson(const GameSettings& l_oS);

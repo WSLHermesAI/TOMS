@@ -143,6 +143,7 @@ tools\serve_web.cmd dist         :: the package of tools\release_web.cmd, as a p
 | 文字和 UI | RmlUi，和桌機用同樣的文件（`assets/media/ui`）；瀏覽器用裝置的字型繪製文字（`text.json` 中各語言的 `web_font`），所以不發行任何字型檔 | `src/engine/src/rml_canvas_font.*`、[01](../../gameplay/01_RMLUI.md#fonts) |
 | 渲染器物件 | 核心程式碼的 `new Renderer()` 在 web 上也建立 bgfx 渲染器（`compat/renderer.h`） | `src/game/compat/` |
 | 存檔 | IndexedDB 掛載在 `/save`（IDBFS）；核心存檔程式碼在每次寫入後同步；初始載入完成時重新讀取存檔欄 | `main_sdl.cpp`（`jsRefreshSlots`） |
+| 檔案 | `toms_game.data` 只放核心；其他每個檔案在 `bin/assets/`，連同 md5 列在 `bin/web_files.json`，樓層或戰鬥第一次需要時才下載（`assets/<路徑>?h=<md5>`），保存在 IndexedDB 的 `/dlcache`；標題只有海（[engine 26](../../engine/zh_TW/26_WEB_DOWNLOAD_ON_DEMAND.md)） | `tools/web/file_plan.py`、`src/core/engine/downloads.*`、`game_downloads.cpp` |
 | 手機 | viewport < 900×560 css px：方向鍵 ×1.2、UI ×1.5（遊戲解析度不變）；直向時顯示「請旋轉裝置」 | `main_sdl.cpp`、`src/game/web/shell.html` |
 | JS hook | `jsRefreshSlots`、`jsInventory`（玩家選單的道具分頁）、`jsFrameCount`、`jsTitleOpen`（可用 `Module.ccall` 呼叫） | `main_sdl.cpp` |
 

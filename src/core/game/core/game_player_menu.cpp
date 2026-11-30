@@ -56,7 +56,11 @@ void Game::f_ToggleInventory() {
 void Game::f_PlayerMenuTab(int l_iDelta) {
     if (!m_bInGameMenuOpen) return;
     if (m_bSaveLoadOpen) {   // Q / E / Tab: Save <-> Load
-        if (l_iDelta != 0 && !m_bSaveLoadConfirm) { m_iSaveLoadMode = 1 - m_iSaveLoadMode; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+        const int l_iModes = f_DebugOn(toms::field::g_pszSaveDebugTab) ? 3 : 2;   // Save, Load (, Debug: debug.json)
+        if (l_iDelta != 0 && !m_bSaveLoadConfirm) {
+            m_iSaveLoadMode = ((m_iSaveLoadMode + l_iDelta) % l_iModes + l_iModes) % l_iModes;
+            m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+        }
         return;
     }
     if (l_iDelta != 0) {
@@ -487,7 +491,8 @@ void Game::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszPmSlConfirm) { f_SaveLoadAnswer(l_iArg != 0); return; }
     if (m_bSaveLoadOpen) {   // the screen is modal over the menu
         if (m_bSaveLoadConfirm) return;
-        if (l_strName == toms::ui::g_pszPmSlMode && (l_iArg == 0 || l_iArg == 1) && l_iArg != m_iSaveLoadMode) { m_iSaveLoadMode = l_iArg; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+        const int l_iModes = f_DebugOn(toms::field::g_pszSaveDebugTab) ? 3 : 2;   // Save, Load (, Debug: debug.json)
+        if (l_strName == toms::ui::g_pszPmSlMode && l_iArg >= 0 && l_iArg < l_iModes && l_iArg != m_iSaveLoadMode) { m_iSaveLoadMode = l_iArg; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
         if (l_strName == toms::ui::g_pszPmSlSlot) f_SaveLoadAsk(l_iArg);
         if (l_strName == toms::ui::g_pszPmSlHover && l_iArg >= 0 && l_iArg < (int)m_vSaveLoadSlots.size()) m_iSaveLoadSel = l_iArg;
         return;
@@ -892,7 +897,7 @@ std::vector<std::string> Game::f_CardCells() const {
 
 void Game::f_OpenSaveLoad(int l_iMode) {
     m_bSaveLoadOpen = true;
-    m_iSaveLoadMode = l_iMode == 1 ? 1 : 0;
+    m_iSaveLoadMode = (l_iMode == 2 && f_DebugOn(toms::field::g_pszSaveDebugTab)) ? 2 : l_iMode == 1 ? 1 : 0;   // 2: Debug (debug.json)
     m_bSaveLoadConfirm = false;
     m_vSaveLoadSlots.clear();
     const std::string l_strDir = toms::f_DefaultSaveDir();
@@ -905,6 +910,13 @@ void Game::f_SaveLoadAsk(int l_iIndex) {
     if (l_iIndex < 0 || l_iIndex >= (int)m_vSaveLoadSlots.size()) return;
     m_iSaveLoadSel = l_iIndex;
     const bool l_bExists = m_vSaveLoadSlots[l_iIndex].m_bExists;
+    if (m_iSaveLoadMode == 2) {   // Debug: "Clear" (a damaged save too); "No" preselected, as nothing comes back
+        if (!l_bExists && !m_vSaveLoadSlots[l_iIndex].m_bDamaged) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
+        m_bSaveLoadConfirm = true;
+        m_bSaveLoadConfirmYes = false;
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+        return;
+    }
     if (m_iSaveLoadMode == 1 && !l_bExists) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }   // nothing to load
     if (m_iSaveLoadMode == 0 && m_vSaveLoadSlots[l_iIndex].m_bNewer) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }   // a newer game's save stays
     m_bSaveLoadConfirm = true;
@@ -918,6 +930,15 @@ void Game::f_SaveLoadAnswer(bool l_bYes) {
     m_bSaveLoadConfirm = false;
     if (!l_bYes) { m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
     const int l_iSlot = m_iSaveLoadSel + 1;
+    if (m_iSaveLoadMode == 2) {   // Debug: the slot's save and its backup deleted (docs/engine/26 §4.5)
+        toms::f_DeleteSlot(toms::f_DefaultSaveDir(), l_iSlot);
+        m_vSaveLoadSlots[m_iSaveLoadSel] = toms::f_SummarizeSlot(toms::f_DefaultSaveDir(), l_iSlot);
+        f_RefreshSlots();   // the title's Continue list
+        m_strToastMsg = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszSaveloadCleared), toms::field::g_pszSlot, std::to_string(l_iSlot));
+        m_iToastTimer = 1600;
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+        return;
+    }
     if (m_iSaveLoadMode == 0) {
         m_iActiveSlot = l_iSlot;
         m_bSlotReadOnly = false;   // the Save tab never offers a newer game's slot (saveLoadAsk)
@@ -939,6 +960,9 @@ void Game::f_BuildSaveLoadUi(toms::UiSaveLoad& l_oV) const {
     l_oV.m_strCloseLabel = l_oL.f_Tr(toms::text::g_pszMenuBack);
     l_oV.m_vModes.push_back({l_oL.f_Tr(toms::text::g_pszSaveloadSave), m_iSaveLoadMode == 0, false});
     l_oV.m_vModes.push_back({l_oL.f_Tr(toms::text::g_pszSaveloadLoad), m_iSaveLoadMode == 1, false});
+    const bool l_bDebug = m_iSaveLoadMode == 2;
+    if (f_DebugOn(toms::field::g_pszSaveDebugTab)) l_oV.m_vModes.push_back({l_oL.f_Tr(toms::text::g_pszSaveloadDebug), l_bDebug, false});
+    if (l_bDebug) l_oV.m_strHint = l_oL.f_Tr(toms::text::g_pszSaveloadDebugHint);
     for (size_t l_nI = 0; l_nI < m_vSaveLoadSlots.size(); l_nI++) {
         const toms::SlotSummary& l_oS = m_vSaveLoadSlots[l_nI];
         toms::UiSlot l_oC;
@@ -960,14 +984,19 @@ void Game::f_BuildSaveLoadUi(toms::UiSaveLoad& l_oV) const {
         }
         if ((int)l_nI + 1 == m_iActiveSlot) l_oC.m_strTag = l_oL.f_Tr(toms::text::g_pszSaveloadCurrent);
         l_oC.m_bSelected = (int)l_nI == m_iSaveLoadSel;
-        l_oC.m_bEnabled = m_iSaveLoadMode == 0 ? !l_oS.m_bNewer : l_oS.m_bExists;
+        l_oC.m_bEnabled = l_bDebug ? (l_oS.m_bExists || l_oS.m_bDamaged) : m_iSaveLoadMode == 0 ? !l_oS.m_bNewer : l_oS.m_bExists;
+        if (l_bDebug && l_oC.m_bEnabled) l_oC.m_strAction = l_oL.f_Tr(toms::text::g_pszSaveloadClear);
         l_oV.m_vCards.push_back(l_oC);
     }
     if (m_bSaveLoadConfirm && m_iSaveLoadSel < (int)m_vSaveLoadSlots.size()) {
         const std::string l_strSlot = std::to_string(m_iSaveLoadSel + 1);
         const bool l_bExists = m_vSaveLoadSlots[m_iSaveLoadSel].m_bExists;
         l_oV.m_bConfirmOpen = true;
-        if (m_iSaveLoadMode == 1) {
+        if (l_bDebug) {   // "Clear the data of slot 2?" -- Yes / No
+            l_oV.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::text::g_pszSaveloadClearConfirm), toms::field::g_pszSlot, l_strSlot);
+            l_oV.m_strConfirmBody = l_oL.f_Tr(toms::text::g_pszSaveloadClearBody);
+            l_oV.m_strYesLabel = l_oL.f_Tr(toms::text::g_pszMenuYes);
+        } else if (m_iSaveLoadMode == 1) {
             l_oV.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::text::g_pszSaveloadLoadConfirm), toms::field::g_pszSlot, l_strSlot);
             l_oV.m_strConfirmBody = l_oL.f_Tr(toms::text::g_pszSaveloadLoadBody);
             l_oV.m_strYesLabel = l_oL.f_Tr(toms::text::g_pszSaveloadLoad);
@@ -976,7 +1005,7 @@ void Game::f_BuildSaveLoadUi(toms::UiSaveLoad& l_oV) const {
             l_oV.m_strConfirmBody = l_bExists ? l_oL.f_Tr(toms::text::g_pszSaveloadOverwriteBody) : "";
             l_oV.m_strYesLabel = l_oL.f_Tr(toms::text::g_pszSaveloadSave);
         }
-        l_oV.m_strNoLabel = l_oL.f_Tr(toms::text::g_pszSaveloadCancel);
+        l_oV.m_strNoLabel = l_oL.f_Tr(l_bDebug ? toms::text::g_pszMenuNo : toms::text::g_pszSaveloadCancel);
         l_oV.m_bConfirmYes = m_bSaveLoadConfirmYes;
     }
 }

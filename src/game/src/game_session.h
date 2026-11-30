@@ -16,6 +16,8 @@
 
 class Game;
 
+namespace toms::dl { class Downloads; }   // the web's downloads (downloads.h)
+
 namespace toms::next {
 
 class BgfxRenderer;
@@ -75,6 +77,12 @@ struct SessionOptions {
     bool m_bBattle3DWait = false;   // load the stage before going on (scripted runs: their pictures never wait on the disk)
     // Read changed art, clips and effects again while running (Game::setHotReload, docs/engine/12_RESOURCE_MANAGER.md §4.6).
     bool m_bHotReload = false;
+    // --stream-test=<folder> (desktop): play as the web does, from the core only, the other files "downloaded" from a
+    // folder laid out like the server (<folder>/web_files.json, <folder>/assets/...; tools/web/file_plan.py). A read of
+    // a file before it was asked for is reported (docs/engine/26 §6.2). The web itself always downloads so.
+    std::string m_strStreamTest;
+    double m_dStreamMbPerSec = 2.0;   // --stream-speed=<MB/s>: how fast the stream test "downloads" (tests: fast)
+    bool m_bStreamAstc = true;        // --stream-astc=off: the stream test as a device without ASTC (no emulated ASTC)
 };
 
 class TitleScene;
@@ -97,6 +105,10 @@ public:
     bool f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
 
     Game* f_Game() { return m_upGame.get(); }
+    // The web's downloads (docs/engine/26): null on the desktop without --stream-test.
+    toms::dl::Downloads* f_Downloads() { return m_upDownloads.get(); }
+    // The web: IndexedDB has been read (main_sdl.cpp jsDownloadsReady): the kept files count from now on.
+    void f_DownloadsCacheReady();
     RmlUi* f_Rml() { return m_upRml.get(); }   // the UI layer (the UI editor: unsaved files, the element under the mouse)
     void f_ReloadUi();                      // every .rml / .rcss again (F5; the UI editor after each edit)
     BgfxRenderer* f_Renderer() { return m_pRenderer; }
@@ -146,6 +158,9 @@ private:
     std::unique_ptr<TitleScene> m_upTitleScene;     // the 3D scene behind the title (title_scene.h)
     std::unique_ptr<BattleStage> m_upBattleStage;   // the battle's 3D stage (battle_stage.h), kept between battles
     std::unique_ptr<BattleStage> m_upWalkStage;     // the floor in 3D (docs/gameplay/24): its walls and ground, the same renderer
+    std::unique_ptr<toms::dl::Downloads> m_upDownloads;   // the web's files downloaded when needed (docs/engine/26)
+    bool m_bDlCacheReady = false;                   // jsDownloadsReady came before the downloads started
+    void f_StartDownloads(const SessionOptions& l_oOpts);
     bool m_bBattle3DWait = false;                   // SessionOptions::m_bBattle3DWait
     double m_dUiTime = 0;
     std::string m_strUiLanguage;                     // language the UI font was last chosen for

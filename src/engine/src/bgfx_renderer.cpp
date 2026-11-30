@@ -351,6 +351,33 @@ uint16_t BgfxRenderer::f_LoadTexture(const std::vector<uint8_t>& l_vRgba, uint32
     return l_u16T;
 }
 
+uint16_t BgfxRenderer::f_LoadTextureFile(const std::string& l_strBytes, uint32_t& l_uW, uint32_t& l_uH) {
+    l_uW = l_uH = 0;
+#if TOMS_GAMMA_SPACE
+    const uint64_t l_u64Flags = BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP;   // as f_CreateAtlas
+#else
+    const uint64_t l_u64Flags = BGFX_TEXTURE_SRGB | BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP;
+#endif
+    if (l_strBytes.empty()) return g_u16SpriteAtlasTexture;
+    bgfx::TextureInfo l_oInfo;   // bgfx reads the KTX container (bimg) and uploads its blocks as they are
+    const bgfx::TextureHandle l_oT = bgfx::createTexture(bgfx::copy(l_strBytes.data(), (uint32_t)l_strBytes.size()), l_u64Flags, 0, &l_oInfo);
+    if (!bgfx::isValid(l_oT)) return g_u16SpriteAtlasTexture;
+    l_uW = l_oInfo.width;
+    l_uH = l_oInfo.height;
+    m_vExtraTex.push_back(l_oT.idx);
+    return l_oT.idx;
+}
+
+bool BgfxRenderer::f_SupportsTextureFormat(const std::string& l_strFormat, bool l_bAllowEmulated) const {
+    bgfx::TextureFormat::Enum l_eF = bgfx::TextureFormat::Count;
+    if (l_strFormat == "astc6x6") l_eF = bgfx::TextureFormat::ASTC6x6;
+    else if (l_strFormat == "astc8x8") l_eF = bgfx::TextureFormat::ASTC8x8;
+    if (l_eF == bgfx::TextureFormat::Count) return false;
+    const bgfx::Caps* l_pCaps = bgfx::getCaps();   // the GPU itself (not bgfx's CPU emulation, which would gain nothing)
+    const uint32_t l_uWant = BGFX_CAPS_FORMAT_TEXTURE_2D | (l_bAllowEmulated ? BGFX_CAPS_FORMAT_TEXTURE_2D_EMULATED : 0u);
+    return l_pCaps && (l_pCaps->formats[l_eF] & l_uWant) != 0;
+}
+
 uint16_t BgfxRenderer::f_CreateDynamicTexture(uint32_t l_uW, uint32_t l_uH) {
     if (l_uW == 0 || l_uH == 0) return g_u16SpriteAtlasTexture;
 #if TOMS_GAMMA_SPACE

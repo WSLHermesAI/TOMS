@@ -101,6 +101,12 @@ else {
     }
     $js = Copy-WebBuild $bin 'toms_game'
     $html = [IO.File]::ReadAllText((Join-Path $bin 'toms_game.html'))
+    # The files downloaded when the game first needs them (docs\engine\26_WEB_DOWNLOAD_ON_DEMAND.md): bin\assets\, fetched as
+    # assets/<path>?h=<md5>, and their list (also inside the .data). Both builds read the same list: checked below.
+    $webFiles = Join-Path $bin 'web_files.json'
+    if (-not (Test-Path $webFiles) -or -not (Test-Path (Join-Path $bin 'assets'))) { throw "No $bin\web_files.json or $bin\assets. Build first: tools\build_web.cmd release" }
+    Copy-Item (Join-Path $bin 'assets') (Join-Path $out 'assets') -Recurse
+    Copy-Item $webFiles (Join-Path $out 'web_files.json')
 
     # The multithreaded build (tools\build_web.cmd mt), when it has been built: the page loads it on
     # a cross-origin-isolated page and the single-threaded one otherwise; coi-serviceworker.js makes
@@ -108,6 +114,10 @@ else {
     $binMt = Join-Path $root 'Build\web-release-mt-windows\bin'
     $haveMt = @('toms_game.js', 'toms_game.wasm', 'toms_game.data' | Where-Object { -not (Test-Path (Join-Path $binMt $_)) }).Count -eq 0
     if ($haveMt) {
+        $mtFiles = Join-Path $binMt 'web_files.json'
+        if (-not (Test-Path $mtFiles) -or ([IO.File]::ReadAllText($mtFiles) -ne [IO.File]::ReadAllText($webFiles))) {
+            throw "The multithreaded build's web_files.json differs from the single-threaded one's: build both again (tools\build_web.cmd release, then mt)"
+        }
         $jsMt = Copy-WebBuild $binMt 'toms_game_mt'
         Copy-Item (Join-Path $root 'src\game\web\coi-serviceworker.js') (Join-Path $out 'coi-serviceworker.js')
         $head = '<script>window.tomsNoThreads=/[?&]nothreads\b/.test(location.search);' +

@@ -36,6 +36,7 @@ set(TOMS_UNIT_TESTS
     engine/resource_test            engine/render_object_test      engine/render_mesh_test
     engine/safe_timer_test          engine/tween_test              engine/timed_hits_test
     engine/canvas_test              engine/image_decode_test
+    engine/md5_test                 engine/downloads_test   # the web's downloads (docs/engine/26)
     game/core/atlas_sprites_test   game/core/res_keys_test
     game/save/save_test
     game/systems/cycle_system_test     game/systems/ending_system_test
@@ -253,6 +254,36 @@ foreach(_s IN LISTS _scenarios)
                      -P ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/run_scenario.cmake)
     set_tests_properties(scenario.${_name} PROPERTIES LABELS scenario RUN_SERIAL TRUE TIMEOUT 120)
 endforeach()
+
+# ---- the web's downloads on Windows (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §6) -------------------------------
+# tools.file_plan: the tool that sorts the files (core / downloaded, each part's files) on a made-up game.
+# stream.<name>: a scenario played from the core only, the other files "downloaded" from a folder file_plan.py lays out
+# (toms_game --stream-test): a file read before the file list asked for it fails the test. stream.download_box stops
+# while the floor's files are still on their way, to look at the box (test-run/stream/download_box/download_box.png).
+if(Python3_Interpreter_FOUND)
+    add_test(NAME tools.file_plan COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/web/file_plan_test.py")
+    set_tests_properties(tools.file_plan PROPERTIES LABELS unit TIMEOUT 60)
+    # (scenario: a folder under tests/; frames: a number, or "scenario" for its own; any more arguments: -D options)
+    function(toms_stream_test name scenario frames speed check)
+        add_test(NAME stream.${name}
+                 COMMAND ${CMAKE_COMMAND} -DGAME=$<TARGET_FILE:toms_game> -DPYTHON=${Python3_EXECUTABLE} -DROOT=${CMAKE_SOURCE_DIR}
+                         -DNAME=${name} -DSCENARIO=${CMAKE_CURRENT_SOURCE_DIR}/${scenario} -DFRAMES=${frames}
+                         -DSPEED=${speed} -DCHECK=${check} -DWORK=${CMAKE_BINARY_DIR}/test-run/stream/${name}
+                         -DTEXTUREC=$<TARGET_FILE_DIR:toms_game>/texturec${CMAKE_EXECUTABLE_SUFFIX} ${ARGN}
+                         -P ${CMAKE_CURRENT_SOURCE_DIR}/stream/run_stream.cmake)
+        set_tests_properties(stream.${name} PROPERTIES LABELS stream RUN_SERIAL TRUE TIMEOUT 900)
+    endfunction()
+    toms_stream_test(walk_3d          scenarios/walk_3d          120 64  1)   # a floor: its look, the walk, its monsters, the weapon
+    toms_stream_test(battle_3d        scenarios/battle_3d        120 64  1)   # a battle: the fight, the foe, the 3D stage
+    toms_stream_test(battle_boss      scenarios/battle_boss_intro 200 64 1)   # a boss's intro: its sounds and effects
+    toms_stream_test(download_box     scenarios/walk_3d          40  0.5 0)   # the box mid-download (a picture to look at)
+    # Settings > Download format (docs/engine/26 §4.6): choosing ASTC 6x6 saves it and asks to relaunch; a battle with
+    # the pages as ASTC 6x6 (bgfx unpacks ASTC on Windows: the path is tested here, the GPU's own on a phone)
+    toms_stream_test(format_switch    stream/format_switch       scenario 64 1)
+    toms_stream_test(astc_battle      stream/astc_battle         120 64  1 -DSETTINGS=${CMAKE_CURRENT_SOURCE_DIR}/stream/settings_astc6x6.json)
+    # a device without ASTC: no Download format rows (the owner: a format the device cannot use is not shown)
+    toms_stream_test(format_hidden    stream/format_hidden       scenario 64 1 -DGAME_ARGS=--stream-astc=off)
+endif()
 
 # glTF models (docs/engine/08_GLTF.md) in tools/gltf_viewer, on the test models of tests/gltf/
 # (tools/gltf_viewer/make_test_models.py): GPU skinning (linear and cubic spline), morph targets,

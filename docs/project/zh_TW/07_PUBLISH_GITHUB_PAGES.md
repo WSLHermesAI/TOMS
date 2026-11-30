@@ -54,6 +54,10 @@ Git Credential Manager 會請你登入一次）。
 
 ## 3. 為什麼要加版本戳記的檔名
 
+**需要時才下載的檔案**（[engine 26](../../engine/zh_TW/26_WEB_DOWNLOAD_ON_DEMAND.md)）：發佈包裡還有 `assets/`（不在核心的每個
+檔案）和 `web_files.json`。它們的檔名不變；每個都以 `assets/<路徑>?h=<md5>` 下載，所以改過的檔案就是新網址，沒改的在不同版本間
+仍留在快取裡。單執行緒和多執行緒建置的 `web_files.json` 不同時，`tools/package.ps1` 會拒絕打包。
+
 GitHub Pages 送出檔案時的快取時間大約 10 分鐘，瀏覽器也會保留它們。如果用
 固定的檔名（`toms_game.data`），回訪的玩家可能拿到**新**的頁面，搭配快取中**舊**的
 `.data` 或 `.wasm`，結果在強制重新載入之前都是黑畫面。用加了戳記的檔名，每個

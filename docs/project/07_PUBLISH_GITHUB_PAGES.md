@@ -52,6 +52,11 @@ Direct use of the script: `powershell -File tools\publish_pages.ps1 [-DryRun] [-
 
 ## 3. Why version-stamped file names
 
+**The downloaded files** ([engine 26](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)): the package also has `assets/` (every file
+not in the core) and `web_files.json`. They keep their names; each is fetched as `assets/<path>?h=<md5>`, so a changed
+file is a new URL and an unchanged one stays cached across releases. `tools/package.ps1` refuses to package when the
+single- and multithreaded builds' `web_files.json` differ.
+
 GitHub Pages sends files with a cache time of about 10 minutes, and browsers keep them too. With
 fixed names (`toms_game.data`), a returning player could get the **new** page with a cached **old**
 `.data` or `.wasm`, which fails with a black screen until a hard reload. With stamped names every

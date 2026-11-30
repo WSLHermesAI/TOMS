@@ -167,6 +167,17 @@ public:
     // made (the quads then draw from the sprite atlas). releaseTexture frees it.
     virtual uint16_t f_LoadTexture(const std::vector<uint8_t>& l_vRgba, uint32_t l_uW, uint32_t l_uH) { (void)l_vRgba; (void)l_uW; (void)l_uH; return g_u16SpriteAtlasTexture; }
     virtual void f_ReleaseTexture(uint16_t l_u16Texture) { (void)l_u16Texture; }
+    // A texture from a GPU-ready file (a KTX holding ASTC: the web's atlas pages in another format, docs/engine/26 §4.6),
+    // sampled like f_LoadTexture's; its size in w x h. kSpriteAtlasTexture when it cannot be made (no GPU, a format the
+    // GPU lacks). f_ReleaseTexture frees it.
+    virtual uint16_t f_LoadTextureFile(const std::string& l_strBytes, uint32_t& l_uW, uint32_t& l_uH) {
+        (void)l_strBytes; l_uW = l_uH = 0; return g_u16SpriteAtlasTexture;
+    }
+    // The GPU samples this compressed format itself ("astc6x6", "astc8x8"): Settings offers it only then. allowEmulated:
+    // also when the renderer would unpack it on the CPU (the Windows stream test: the path tested, nothing gained).
+    virtual bool f_SupportsTextureFormat(const std::string& l_strFormat, bool l_bAllowEmulated = false) const {
+        (void)l_strFormat; (void)l_bAllowEmulated; return false;
+    }
     // How a loadTexture texture is sampled: point (the default, pixel art) or linear (painted art that turns and scales:
     // an atlas page with "filter: Linear").
     virtual void f_SetTextureFilter(uint16_t l_u16Texture, bool l_bLinear) { (void)l_u16Texture; (void)l_bLinear; }

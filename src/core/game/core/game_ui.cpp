@@ -732,6 +732,13 @@ void Game::f_BuildUiState(toms::UiState& l_oU) const {
     // right side (they still time out).
     if (!m_bInGameMenuOpen)
         for (const auto& l_pairN : m_vNotifications) l_oU.m_oOverlay.m_vNotifications.push_back(l_pairN.first);
+    // the web: a floor or battle waiting for its files (docs/engine/26 §4.2): only the box, every other screen hidden
+    if (f_GateShown()) {
+        toms::UiOverlay l_oKeep;
+        f_BuildDownloadUi(l_oKeep);
+        l_oU = toms::UiState{};
+        l_oU.m_oOverlay = l_oKeep;
+    }
 }
 
 void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
@@ -812,6 +819,18 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
             l_oM.m_vRows.push_back({l_oL.f_Tr(toms::text::g_pszSettingsTestJump), "", l_fnSel(l_nCam + 5), true});   // test: any floor
             l_oM.m_vRows.push_back({l_oL.f_Tr(m_bPerfShown ? toms::text::g_pszSettingsPerfOn : toms::text::g_pszSettingsPerfOff), "",
                                     l_fnSel(l_nCam + 6), true});   // the performance checker (docs/engine/25)
+            if (f_SettingsDownloadRowCount() > 0) {   // section: download format (the web, docs/engine/26 §4.6)
+                static const char* const l_arrNames[3] = {toms::text::g_pszSettingsDownloadWebp, toms::text::g_pszSettingsDownloadAstc8,
+                                                          toms::text::g_pszSettingsDownloadAstc6};
+                const size_t l_nFirst = l_oM.m_vRows.size();
+                const std::vector<int> l_vFormats = f_DownloadRows();   // a format this GPU cannot use is not a row
+                for (size_t l_nR = 0; l_nR < l_vFormats.size(); l_nR++) {
+                    const int l_iF = std::clamp(l_vFormats[l_nR], 0, 2);
+                    l_oM.m_vRows.push_back({std::string(l_iF == f_DownloadFormatIndex() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrNames[l_iF]),
+                                            "", l_fnSel(l_nCam + 7 + l_nR), true});
+                }
+                l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsDownloadSection);
+            }
             break;
         }
         case InGameMenuPage::Skills: {
@@ -862,7 +881,15 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
             break;
         }
     }
-    if (m_bInGameLangConfirmOpen && m_bInGameConfirmIsStyle) {
+    if (m_bInGameLangConfirmOpen && m_bInGameConfirmIsFormat) {   // "Download pictures as ASTC 6x6?" -- the game relaunches
+        static const char* const l_arrNames[3] = {toms::text::g_pszSettingsDownloadWebp, toms::text::g_pszSettingsDownloadAstc8,
+                                                  toms::text::g_pszSettingsDownloadAstc6};
+        l_oM.m_bConfirmOpen = true;
+        l_oM.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::text::g_pszSettingsDownloadConfirm), toms::field::g_pszFormat,
+                                              l_oL.f_Tr(l_arrNames[std::clamp(m_iInGameLangConfirmIdx, 0, 2)]));
+        l_oM.m_strConfirmBody = l_oL.f_Tr(toms::text::g_pszSettingsDownloadRelaunch);
+        l_oM.m_bConfirmYes = m_bInGameLangConfirmYes;
+    } else if (m_bInGameLangConfirmOpen && m_bInGameConfirmIsStyle) {
         l_oM.m_bConfirmOpen = true;
         l_oM.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::text::g_pszSettingsStyleConfirm), toms::field::g_pszStyle, f_ArtStyleName(m_iInGameLangConfirmIdx));
         l_oM.m_strConfirmBody = l_oL.f_Tr(toms::text::g_pszSettingsStyleApplyTitle);   // a run never changes look under the player
@@ -878,6 +905,7 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
 }
 
 void Game::f_UiEvent(const std::string& l_strName, int l_iArg) {
+    if (f_FileGateEvent(l_strName)) return;   // the download box's Retry / Back to the title (docs/engine/26 §4.2)
     // ---- title ----
     if (l_strName == toms::ui::g_pszTitleRow)     { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_ClickRow(l_iArg)); return; }
     if (l_strName == toms::ui::g_pszTitleHover)   { if (m_oTitle.f_IsOpen()) m_oTitle.f_HoverRow(l_iArg); return; }

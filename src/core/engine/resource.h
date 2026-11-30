@@ -168,6 +168,9 @@ public:
     // about once a second.
     int f_CheckFiles();
     bool f_Refresh(const std::shared_ptr<Resource>& l_spR);       // that one, if its file changed; true when reloaded
+    // Loads again, in place, every cached resource that failed: its file may be there now (the web's downloads,
+    // docs/engine/26 §4.4). Returns how many now loaded.
+    int f_RetryFailed();
 
     // ---- what is loaded -----------------------------------------------------------------------------------------
     struct Info {

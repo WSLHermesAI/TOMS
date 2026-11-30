@@ -361,6 +361,8 @@ struct StoreItemDef {
 // to land on instead of always falling back to the floor's '@'/default spawn.
 enum class StageArrival { Fresh, FromBelow, FromAbove };
 
+namespace toms::dl { class Downloads; }   // the web's files downloaded when needed (downloads.h)
+
 class Game : public Trackable {
     // The floor's objects run the rules of their kind (touching a monster starts the battle, ...) and draw themselves:
     // they reach into the game's state the way the code they came from (movePlayer, draw) did.
@@ -379,6 +381,18 @@ class Game : public Trackable {
 public:
     bool f_LoadAssets(const std::string& l_strAssetDir);
     void f_LoadStage(const std::string& l_strId, StageArrival l_eArrival = StageArrival::Fresh);
+    // The stage file of a stage or floor id (the floor table, data/stages, data/story/floors).
+    std::string f_StagePathFor(const std::string& l_strId) const;
+    // ---- the web's downloads (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md): the host sets them (null on the desktop) ----
+    // Every floor change and a battle whose files are missing wait behind "讀取資料中…請稍候" / the download box: the
+    // game is frozen (no update, no input) and draws nothing of the world while f_FileGateOn().
+    void f_SetDownloads(toms::dl::Downloads* l_pDl) { m_pDownloads = l_pDl; }
+    // The Windows stream test: Settings > Download format also offers a format the GPU only has emulated (docs/engine/26 §6.2)
+    void f_SetEmulatedFormatsAllowed(bool l_bOn) { m_bEmulatedFormats = l_bOn; }
+    bool f_EmulatedFormatsAllowed() const { return m_bEmulatedFormats; }
+    bool f_FileGateOn() const;
+    // debug.json: is this debug tool on (toms::field::g_pszF4Perf, ...; a switch missing there is on)
+    bool f_DebugOn(const char* l_pszSwitch) const;
     void f_Update(int l_iDtMs);                 // advances combat timer etc.
     void f_Draw();                          // render the world (map, entities, player) -- UI is RmlUi
     // A click/tap that no UI element took (design space 1024x768; phase 0 = down, 2 = up): on the
@@ -557,6 +571,8 @@ public:
     // can and whether it is on, and takes the player's request from the System tab's row.
     void f_SetFullscreenState(bool l_bAvailable, bool l_bOn) { m_bFullscreenAvailable = l_bAvailable; m_bFullscreenOn = l_bOn; }
     bool f_TakeFullscreenRequest() { const bool l_bR = m_bFullscreenRequest; m_bFullscreenRequest = false; return l_bR; }
+    // Settings > Download format was changed and saved: the host relaunches the game (the web: the page reloads).
+    bool f_TakeRelaunchRequest() { const bool l_bR = m_bRelaunchRequest; m_bRelaunchRequest = false; return l_bR; }
     // Milestone 7 bugfix: cs.won (the post-victory "press any key to continue" pause) must count
     // as a modal overlay too, not just cs.active -- otherwise the world underneath (movement,
     // NPC interact, the store icon, Tab/B shortcuts) keeps responding to input while the victory
@@ -1457,6 +1473,28 @@ private:
     glm::vec3 m_v3Walk3DLook{0.0f};                      // where the camera looks now (easing toward the hero)
     std::string m_strWalk3DFloor;                        // the floor it looked at (another floor: no easing)
     nlohmann::json m_jStage3D;                           // data/stage3d.json
+    // ---- the web's downloads (game_downloads.cpp, docs/engine/26 §4) ----
+    struct FileGate {
+        bool m_bOn = false;
+        bool m_bBattle = false;          // a battle's (no "please wait" of its own: only while something downloads)
+        int m_iShownMs = 0;              // how long it has been on the screen ("讀取資料中" shows at least fileCheckMs)
+        std::vector<std::string> m_vFiles;
+    };
+    FileGate m_oGate;
+    toms::dl::Downloads* m_pDownloads = nullptr;
+    std::string m_strPrefetchedFor;                      // the floor whose next floor was asked for ahead (Q153)
+    nlohmann::json m_jDebug;                             // data/debug.json
+    void f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival);   // f_LoadStage without the file check
+    std::string f_LookOf(const Stage& l_oSt) const;      // its 3D look: its theme where stage3d.json has it, else the default
+    std::vector<std::string> f_FloorParts(const Stage& l_oSt) const;   // what a floor needs: walk, fight, its look, its monsters, the weapon
+    std::vector<std::string> f_CombatParts(const EnemyInst& l_oE, const std::vector<EnemyInst>& l_vParty) const;
+    void f_GateOn(const std::vector<std::string>& l_vParts, bool l_bBattle);
+    bool f_GateShown() const;                            // on and over the floor or battle (not under the title)
+    bool f_UpdateFileGate(int l_iDtMs);                  // true: frozen this frame
+    void f_AfterFilesArrived(bool l_bGateOpened);
+    void f_PrefetchNextFloor();
+    void f_BuildDownloadUi(toms::UiOverlay& l_oO) const;
+    bool f_FileGateEvent(const std::string& l_strName);  // dl_retry / dl_back; true when it was one
     static constexpr float m_fWalk3DTile = 100.0f;       // the map's pixels a tile, drawn in the scene
     void f_DrawWalk3D();                                 // the floor's marks on the ground, its objects standing
     // Design pixels -> metres for a sprite standing at `at` (pixel `anchor` there), facing the camera, leaning back
@@ -1848,6 +1886,19 @@ private:
     int m_iInGameLangConfirmIdx = 0;
     bool m_bInGameLangConfirmYes = true;
     bool m_bInGameConfirmIsStyle = false;   // that dialog is about an art style (idx = style index)
+    bool m_bInGameConfirmIsFormat = false;  // that dialog is about the download format (idx = f_DownloadFormats() index)
+    bool m_bRelaunchRequest = false;        // f_TakeRelaunchRequest
+    bool m_bEmulatedFormats = false;        // f_SetEmulatedFormatsAllowed
+    // Settings > Download format (the web, docs/engine/26 §4.6): its rows (none on the desktop), the formats in their
+    // order, which one is on, whether this device's GPU can use one, choosing one (saved, then the game relaunches)
+    int f_SettingsDownloadRowCount() const;
+    // The formats the rows show, as f_DownloadFormats() indices: WebP and each one this GPU can use (the owner, 2026-11-30:
+    // a format the device cannot use is not shown); empty when that leaves WebP alone (nothing to choose).
+    std::vector<int> f_DownloadRows() const;
+    static const std::vector<std::string>& f_DownloadFormats();
+    int f_DownloadFormatIndex() const;
+    bool f_DownloadFormatUsable(int l_iIdx) const;
+    void f_ApplyDownloadFormat(int l_iIdx);
     // S5/S6: Forge and Village are each their OWN conditional row, gated on their own hub.* flag
     // (set by Game::applyChapterGrants) -- they only appear once the player has actually reached
     // them narratively, rather than showing an always-empty screen from floor 1 the way Skills

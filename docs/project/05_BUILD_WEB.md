@@ -143,6 +143,7 @@ after the click, while the click's user activation still holds; if a browser ref
 | Text and UI | RmlUi, same documents as desktop (`assets/media/ui`); the browser draws the text with the device's fonts (per-language `web_font` in `text.json`), so no font file ships | `src/engine/src/rml_canvas_font.*`, [01](../gameplay/01_RMLUI.md#fonts) |
 | Renderer object | the core code's `new Renderer()` builds the bgfx renderer on web too (`compat/renderer.h`) | `src/game/compat/` |
 | Saves | IndexedDB mounted at `/save` (IDBFS); the core save code syncs after each write; slots re-read when the initial load finishes | `main_sdl.cpp` (`jsRefreshSlots`) |
+| Files | `toms_game.data` holds only the core; every other file is in `bin/assets/`, listed with its md5 in `bin/web_files.json`, downloaded when a floor or battle first needs it (`assets/<path>?h=<md5>`) and kept in IndexedDB at `/dlcache`; the title is the sea only ([engine 26](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)) | `tools/web/file_plan.py`, `src/core/engine/downloads.*`, `game_downloads.cpp` |
 | Phones | viewport < 900×560 css px: pad plates ×1.2, UI ×1.5 (game resolution unchanged); portrait shows "rotate your device" | `main_sdl.cpp`, `src/game/web/shell.html` |
 | JS hooks | `jsRefreshSlots`, `jsInventory` (the player menu's Items tab), `jsFrameCount`, `jsTitleOpen` (callable with `Module.ccall`) | `main_sdl.cpp` |
 

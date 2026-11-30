@@ -170,6 +170,15 @@ RULES = [
     # the tests themselves
     (['tests/CMakeLists.txt'], 'TESTS_CMAKE', 'the test list: the tests on the changed lines'),
     (['*_test.cpp'], 'SELF', 'a unit test itself'),
+    # the web's files downloaded when needed (docs/engine/26): the file plan, the download layer, the gate; on Windows
+    (['tools/web/file_plan*', 'tools/web/web_parts.json', 'tests/stream/*'], named('tools.file_plan', 'stream.*'),
+     "the web's file plan (docs/engine/26 §3): its test and the stream tests (the game from the core only)"),
+    (['src/core/engine/downloads*', 'src/core/engine/md5*'], named('unit.md5_test', 'unit.downloads_test', 'stream.*'),
+     'the download layer and its md5 (docs/engine/26 §4.1): their unit tests and the stream tests'),
+    (['src/core/game/core/game_downloads.cpp'], named('stream.*', 'scenario.save_load'),
+     "the floor's and battle's file gate, the download box, debug.json's switches (docs/engine/26 §4): the stream tests"),
+    (['assets/data/debug.json'], named('scenario.save_load', 'scenario.menu_*', 'stream.*'),
+     'which debug tools are on (docs/engine/26 §4.5): the save screen (its Debug tab) and the menus'),
     # web
     (['web/*', 'tools/web_smoke_test.mjs', 'tools/build_web.cmd', 'tools/serve_web*'], is_web, 'the web page: web tests'),
     (['tools/web/*'], is_web, 'the web package (pack_webp.py: the atlas pages as WebP): web tests'),

@@ -72,9 +72,18 @@ inline std::string f_VfsUtf8(const std::filesystem::path& l_oP) {
 }
 #endif
 
+// The web download's say over a read (downloads.h, docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §4.4): false = a file of
+// the server's list that is not downloaded yet; the read fails like a missing file, and the file is requested.
+// Null (desktop, Android, the tools): every read goes ahead.
+inline bool (*g_pfnVfsAllow)(const std::string& l_strPath) = nullptr;
+// The web download's redirect (downloads.h, §4.6): true and `out` = the file to read instead (an atlas page in the
+// format the player chose in Settings, "x.astc6x6.ktxz" for "x.png"). Null: every path reads as named.
+inline bool (*g_pfnVfsRedirect)(const std::string& l_strPath, std::string& l_strOut) = nullptr;
+
 // fopen for a UTF-8 path. Windows' narrow fopen reads the path in the ANSI code page, so a file or folder with
 // non-ASCII letters (a Chinese folder name) would not open: there the path goes through std::filesystem as UTF-16.
 inline FILE* f_VfsOpen(const std::string& l_strPath) {
+    if (g_pfnVfsAllow && !g_pfnVfsAllow(l_strPath)) return nullptr;
 #if defined(_WIN32)
     FILE* l_pFp = nullptr;
     if (_wfopen_s(&l_pFp, f_VfsPath(l_strPath).c_str(), L"rb") != 0) return nullptr;
@@ -132,6 +141,8 @@ inline bool f_VfsReadAllExact(const std::string& l_strPath, std::string& l_strOu
 // turned into the APK entry name (vfsAssetPath: no leading "assets/", ".." resolved). A missing .png
 // is looked for as .webp (f_VfsWebpTwin).
 inline bool f_VfsReadAll(const std::string& l_strPath, std::string& l_strOut) {
+    std::string l_strTo;
+    if (g_pfnVfsRedirect && g_pfnVfsRedirect(l_strPath, l_strTo)) return f_VfsReadAllExact(l_strTo, l_strOut);
     if (f_VfsReadAllExact(l_strPath, l_strOut)) return true;
     const std::string l_strTwin = f_VfsWebpTwin(l_strPath);
     return !l_strTwin.empty() && f_VfsReadAllExact(l_strTwin, l_strOut);
@@ -148,6 +159,11 @@ inline bool f_VfsExists(const std::string& l_strPath) {
         }
     }
 #endif
+    std::string l_strTo;
+    if (g_pfnVfsRedirect && g_pfnVfsRedirect(l_strPath, l_strTo)) {
+        if (FILE* l_pFp = f_VfsOpen(l_strTo)) { fclose(l_pFp); return true; }
+        return false;
+    }
     if (FILE* l_pFp = f_VfsOpen(l_strPath)) { fclose(l_pFp); return true; }
     const std::string l_strTwin = f_VfsWebpTwin(l_strPath);   // a .png packed as .webp (the web build)
     if (!l_strTwin.empty()) {

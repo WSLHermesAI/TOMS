@@ -168,6 +168,25 @@ The old stage editor (`src/editor/stage`) was a tab of `toms_editor`; both were 
 - The three old copies of the sprite shader (SPIR-V, GLSL ES, WGSL) are replaced by one
   `vs_sprite.sc` / `fs_sprite.sc` pair.
 
+### 6.1 WebGPU in the browser (2026-11-28)
+
+The web build starts on **WebGPU** and falls back to **WebGL2** when the browser or GPU cannot (the owner, Q3 2026-10-21):
+- `cmake/TomsDependencies.cmake`: on Emscripten `TOMS_WEB_WEBGPU` (ON) turns on bgfx's WebGPU renderer (Dawn's `emdawnwebgpu`
+  port) next to its GLES one (`BGFX_CONFIG_RENDERER_WEBGPU=1`, `BGFX_CONFIG_RENDERER_OPENGLES=30`). Two fixes to bgfx 1.161:
+  `-Wno-c++11-narrowing` (a 64-bit constant in a 32-bit field), and the GPU frame timer off on the web (its timestamp pass
+  made the browser reject every frame: a black screen).
+- `src/engine/CMakeLists.txt` `toms_wgsl_shaders`: every program also in WGSL (`wgsl/<name>.bin.h`, shaderc `--platform
+  linux -p wgsl`); `embedded_shaders.cpp` picks them for `RendererType::WebGPU`. No compute set: the sprite batch uses
+  instancing there.
+- `bgfx_host.cpp`: on the web "auto" asks for WebGPU, with `Init::fallback`: when it cannot start, bgfx starts the next
+  renderer (WebGL2). `--renderer=webgl` / `webgpu` choose one.
+- The link: `-sASYNCIFY` (WebGPU's start waits for the browser's adapter and device).
+- The page: `index.html?webgl` forces WebGL2.
+- The console says which one runs: `[toms] bgfx 161 ready: renderer=WebGPU` (or `OpenGL ES 3.0`).
+- **Tested** (tools/web_smoke_test.mjs, which now also fails on WebGPU errors in the browser's log): the single-threaded
+  and threaded builds on the real GPU run WebGPU; on the software GPU (no WebGPU) both fall back to WebGL2; New Game,
+  save, reload pass on all four.
+
 ## 7. Where the long-term plan is
 
 The engine design this is heading towards (SDL3 + bgfx runtime, Qt editor, resource system,

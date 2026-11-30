@@ -57,6 +57,11 @@
 //   --stair-lock=<floor>:<event>  lock that floor's first stair up until the event is finished (locked stairs, Q7)
 //   --events-done=<id,...>        when the title first closes, finish these events as the player would (tests)
 //   --goto=<floor>                when the title first closes, go to that floor (e.g. F04; tests)
+//   --stream-test=<folder>        play as the web build: the core only, the other files "downloaded" from <folder> (made by
+//                                 tools/web/file_plan.py), slowly, so the boxes show; a file read before it was asked for
+//                                 is an error: exit code 4 (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §6.2)
+//   --stream-speed=<MB/s>         how fast --stream-test "downloads" (default 2; 50 or more: no wait per file)
+//   --stream-astc=off             --stream-test as a device without ASTC (bgfx's emulated ASTC not offered)
 //   --scenario=<folder|file>      start straight in one scene from a scenario file (docs/gameplay/08_TEST_SCENARIOS.md;
 //                                 a folder means its scenario.json). Nothing is saved.
 //   --arena=<enemy,...>[:<weapon>]  the weapon test arena: fight these enemies in turn, again and again, with this
@@ -81,6 +86,7 @@
 #  include <thread>
 #endif
 #include "game_session.h"
+#include "downloads.h"   // the stream test's check (--stream-test, docs/engine/26 §6.2)
 #include "leak_check.h"
 #include "singletons.h"    // releaseSingletons() at the end of main    // Windows Debug builds: what is still allocated at exit (docs/engine/15)
 #include "game.h"
@@ -147,6 +153,9 @@ struct Args {
     std::string m_strStairLock;             // --stair-lock=<floor>:<event>
     std::vector<std::string> m_vEventsDone;   // --events-done=<id,...>
     std::string m_strGotoFloor;             // --goto=<floor>: after the title closes, go to that floor (tests)
+    std::string m_strStreamTest;            // --stream-test=<folder>: the web's downloads on the desktop (docs/engine/26 §6.2)
+    double m_dStreamMbPerSec = 2.0;         // --stream-speed=<MB/s>
+    bool m_bStreamAstc = true;              // --stream-astc=off
     std::string m_strScenario;              // --scenario=<folder|file>
     std::string m_strArena;                 // --arena=<enemy,...>[:<weapon>]
     bool m_bScenarioTest = false;         // --scenario-test
@@ -265,6 +274,9 @@ Args f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (l_strS == "--battle-log") l_oA.m_bBattleLog = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--stair-lock=")) l_oA.m_strStairLock = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--goto=")) l_oA.m_strGotoFloor = l_pszV;
+        else if (const char* l_pszV = l_fnValue(l_strS, "--stream-test=")) l_oA.m_strStreamTest = l_pszV;
+        else if (const char* l_pszV = l_fnValue(l_strS, "--stream-speed=")) l_oA.m_dStreamMbPerSec = std::atof(l_pszV);
+        else if (const char* l_pszV = l_fnValue(l_strS, "--stream-astc=")) l_oA.m_bStreamAstc = std::string(l_pszV) != "off";
         else if (const char* l_pszV = l_fnValue(l_strS, "--scenario=")) l_oA.m_strScenario = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--arena=")) l_oA.m_strArena = l_pszV;
         else if (l_strS == "--scenario-test") l_oA.m_bScenarioTest = true;
@@ -484,6 +496,13 @@ bool f_AppInit(App& l_oApp) {
     l_oOpts.m_bDefaultBattleTuning = l_oArgs.m_bDefaultBattleTuning;
     l_oOpts.m_bBattleLog = l_oArgs.m_bBattleLog;
     l_oOpts.m_strTitleScene = l_oArgs.m_strTitleScene;
+    l_oOpts.m_strStreamTest = l_oArgs.m_strStreamTest;
+    l_oOpts.m_dStreamMbPerSec = l_oArgs.m_dStreamMbPerSec;
+    l_oOpts.m_bStreamAstc = l_oArgs.m_bStreamAstc;
+#ifdef __EMSCRIPTEN__
+    // the web's title is the sea only (the owner, 2026-11-30, Q151b): the city model is not in the web package
+    if (l_oOpts.m_strTitleScene.empty()) l_oOpts.m_strTitleScene = "ocean";
+#endif
     l_oOpts.m_bShowVersion = l_oArgs.m_iFixedDtMs == 0;   // a scripted test's picture must not change with each publish
     // The battle on a 3D stage (docs/gameplay/21): the desktop's normal play; a scripted run keeps the painted backdrop
     // (its reference pictures) unless it asks; Android keeps it until the owner asks for it (Q92; the web: on since 2026-11-11).
@@ -712,6 +731,9 @@ bool f_AppFrame(App& l_oApp) {
         const bool l_bFsOn = EM_ASM_INT({ return document.fullscreenElement || document.webkitFullscreenElement ? 1 : 0; }) != 0;
         l_pGame->f_SetFullscreenState(true, l_bFsOn);
         if (l_pGame->f_TakeFullscreenRequest()) EM_ASM({ if (window.tomsToggleFullscreen) window.tomsToggleFullscreen(); });
+        // Settings > Download format (docs/engine/26 §4.6): the settings and the run are written; once IndexedDB has
+        // them, the page loads again and downloads in the new format
+        if (l_pGame->f_TakeRelaunchRequest()) EM_ASM({ if (Module.__tomsRelaunch) Module.__tomsRelaunch(); else location.reload(); });
 #elif defined(__ANDROID__)
         l_pGame->f_SetFullscreenState(false, true);
         l_pGame->f_TakeFullscreenRequest();
@@ -719,6 +741,12 @@ bool f_AppFrame(App& l_oApp) {
         const bool l_bFsOn = (SDL_GetWindowFlags(l_oApp.m_pWindow) & SDL_WINDOW_FULLSCREEN) != 0;
         l_pGame->f_SetFullscreenState(true, l_bFsOn);
         if (l_pGame->f_TakeFullscreenRequest()) SDL_SetWindowFullscreen(l_oApp.m_pWindow, !l_bFsOn);
+        // Settings > Download format, only offered with --stream-test: the desktop cannot reload itself, so it ends;
+        // the next run starts with the saved format (docs/engine/26 §4.6)
+        if (l_pGame->f_TakeRelaunchRequest()) {
+            std::fprintf(stderr, "[download] relaunch asked: the desktop run ends (start it again for the new format)\n");
+            l_bQuit = true;
+        }
 #endif
     }
 
@@ -761,6 +789,13 @@ bool f_AppFrame(App& l_oApp) {
     }
     ++l_oApp.m_iFrameNo;
     if (l_oArgs.m_iFrames > 0 && l_oApp.m_iFrameNo > l_oArgs.m_iFrames + (l_oArgs.m_strScreenshot.empty() && l_oArgs.m_strRecord.empty() ? 0 : 3)) l_bQuit = true;
+    if (l_bQuit && !l_oArgs.m_strStreamTest.empty() && l_oApp.m_iExitCode == 0 && l_oApp.m_oSession.f_Downloads()) {
+        // the stream test (docs/engine/26 §6.2): every file read was asked for first, by the file list's needs
+        const std::vector<std::string> l_vMissed = l_oApp.m_oSession.f_Downloads()->f_TakeUnlisted();
+        for (const std::string& l_strF : l_vMissed) std::fprintf(stderr, "[stream-test] read before it was asked for: %s\n", l_strF.c_str());
+        if (!l_vMissed.empty()) l_oApp.m_iExitCode = 4;
+        else std::fprintf(stderr, "[stream-test] every file read had been asked for\n");
+    }
     if (l_bQuit && l_oArgs.m_bScenarioTest && l_oApp.m_iExitCode == 0 && l_oApp.m_bScenarioStarted && l_oApp.m_oSession.f_Game()) {
         std::string l_strReport;
         if (!l_oApp.m_oSession.f_Game()->f_ScenarioCheck(l_strReport)) l_oApp.m_iExitCode = 3;
@@ -798,6 +833,11 @@ extern "C" {
 EMSCRIPTEN_KEEPALIVE void jsFlushSave() {
     if (g_pApp)
         if (::Game* l_pG = g_pApp->m_oSession.f_Game()) l_pG->f_FlushSave();
+}
+
+// IDBFS finished loading /dlcache too: the downloaded files kept from an earlier visit count (docs/engine/26 §4.1).
+EMSCRIPTEN_KEEPALIVE void jsDownloadsReady() {
+    if (g_pApp) g_pApp->m_oSession.f_DownloadsCacheReady();
 }
 
 EMSCRIPTEN_KEEPALIVE void jsRefreshSlots() {
@@ -866,19 +906,28 @@ int main(int l_iArgc, char** l_pArgv) {
         try {
             try { FS.mkdir('/save'); } catch (e) {}
             FS.mount(IDBFS, {}, '/save');
+            // the downloaded files (docs/engine/26 §4.1), kept the same way; one syncfs covers both mounts
+            try { FS.mkdir('/dlcache'); FS.mount(IDBFS, {}, '/dlcache'); } catch (e) { console.warn('[TOMS] no download cache', e); }
             Module.__tomsSyncfs = function(load) {
                 try {
                     FS.syncfs(!!load, function(err) {
+                        if (load) { try { Module.ccall('jsDownloadsReady', null, [], []); } catch (e) {} }
                         if (err) { console.warn('[TOMS] syncfs', err); return; }
                         if (load) { try { Module.ccall('jsRefreshSlots', null, [], []); } catch (e) {} }
                     });
                 } catch (e) { console.warn('[TOMS] syncfs failed', e); }
             };
             Module.__tomsSyncfs(true);
+            Module.__tomsRelaunch = function() {   // Settings > Download format: write IndexedDB, then start again
+                try { FS.syncfs(false, function() { location.reload(); }); } catch (e) { location.reload(); }
+            };
             var flush = function() { try { Module.ccall('jsFlushSave', null, [], []); } catch (e) {} };
             window.addEventListener('pagehide', flush);
             document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') flush(); });
-        } catch (e) { console.warn('[TOMS] IndexedDB unavailable; saves last for this session only', e); }
+        } catch (e) {
+            console.warn('[TOMS] IndexedDB unavailable; saves last for this session only', e);
+            setTimeout(function() { try { Module.ccall('jsDownloadsReady', null, [], []); } catch (e2) {} }, 0);   // downloads still work, kept for this visit only
+        }
     });
 
     g_pApp = new App();

@@ -11,5 +11,23 @@
         <div data-for="n : overlay.notifications"><div class="note">{{n}}</div></div>
     </div>
     <div id="toast-row" data-if="overlay.toast"><span id="toast">{{overlay.toast_text}}</span></div>
+    <!-- The web's downloads (docs/engine/26 §4.2): a floor or battle waiting for its files. "讀取資料中…請稍候", then
+         "下載 12 個檔案（3.4 MB）", the file now, MB done with the percent and a bar; a failed file: Retry / Back to the title
+         (act('dl_retry') / act('dl_back') -> Game::f_FileGateEvent). The only part of this page that takes clicks. -->
+    <div id="load" data-if="overlay.load">
+        <div id="load-panel">
+            <div id="load-title">{{overlay.load_title}}</div>
+            <div id="load-file" data-if="overlay.load_file != ''">{{overlay.load_file}}</div>
+            <div id="load-bar" data-if="overlay.load_bytes != ''"><div id="load-fill" data-style-width="overlay.load_width"></div></div>
+            <div id="load-bytes" data-if="overlay.load_bytes != ''">{{overlay.load_bytes}}</div>
+            <div data-if="overlay.load_failed">
+                <div id="load-error">{{overlay.load_error}}</div>
+                <div id="load-buttons">
+                    <div class="btn load-btn" data-event-click="act('dl_retry')">{{overlay.retry_label}}</div>
+                    <div class="btn btn-plain load-btn" data-event-click="act('dl_back')">{{overlay.back_label}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </rml>

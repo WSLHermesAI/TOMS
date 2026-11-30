@@ -15,6 +15,16 @@
 
 ## ▶ Next Step
 
+**The web downloads only what it needs, when it needs it; Save / Load Debug; Settings > Download format** (2026-11-30; [DAILY_2026-11-30.md](DAILY_2026-11-30.md); [engine 26](../../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)):
+- `toms_game.data` 17.6 → 2.88 MB: the core only. The other 160 files (14.7 MB) are on the server by themselves, with an md5
+  list; IndexedDB keeps them; a changed md5 downloads again (`?h=<md5>`). The web title is the sea only.
+- Every floor change: "讀取資料中…請稍候", then a box with the files, MB, the file now and %; the floor's battle files come with
+  it; the next floor ahead. Tested on Windows by the stream tests (`--stream-test`).
+- Save / Load has a Debug tab (Clear per slot); `data/debug.json` switches each debug tool.
+- Settings > Download format: WebP / ASTC 8×8 / ASTC 6×6 (zlib-packed: 3.58 / 2.02 MB vs WebP 3.49 MB), then a relaunch.
+- Not committed. Changed-only 82 of 369: 81 passed, the name lint fixed and rerun. **Owner:** try the web version and ASTC
+  on a phone (W41, W42).
+
 **The attack beat, boss rounds, the main screen and climbs by chapter** (2026-11-28; [DAILY_2026-11-28.md](DAILY_2026-11-28.md); docs/gameplay/27):
 - Every monster attack is a beat: the camera in, an answer read from its pose (guard, swipe, tap, taps, shape, waves), the
   result, about 1-1.3 s, with no attacking meanwhile. 96 monsters' attacks are data.
@@ -22,6 +32,7 @@
 - The main screen (story, then chapter); one chapter a climb; a death loses half the climb's gold and crystals; a tally;
   stamina is 1 a fight and +1 every 5 min (stamina.json); Challenge Towers.
 - Later: the tutorial (the weapon trial) moved from New Game into chapter 1's first climb, so New Game shows the main screen.
+- Later: **WebGPU in the browser** (W37 done): the web build starts on WebGPU and falls back to WebGL2 by itself; web smoke 4/4 (real GPU: WebGPU, software GPU: WebGL2, single and threaded).
 - Not committed. Changed-only 71 of 359, all passed. **Owner:** play the beat and the main screen; card fusion is next.
 
 **The long bow, Taichi Spin, the trial's weapons from a file, the camera in a boss's special, the memory blade** (2026-11-27, later; [DAILY_2026-11-27.md](DAILY_2026-11-27.md)):
@@ -717,10 +728,12 @@ the Visual Studio IDE (W1).
 | W34 | **Locks are not in any floor yet** | the runtime is built and tested on F01 with `--stair-lock=`; no floor spec has a `stairs` list with `unlock`, and the generator does not place extra stair tiles ([05](../../gameplay/event_editor/05_FLOOR_LINKS.md) §5) | choose the floors and events (event editor, floor inspector), place the stair tiles (stage editor), or teach the generator |
 | W35 | **Docs in two languages, new ones** | `04_IMAGE_STAGES.md` has its `zh_TW` copy; the event-editor UI's own Chinese strings were kept | as W25 |
 | W36 | **Physics only on desktop tools** | `toms_physics` (Jolt) links into `gltf_viewer` and the tests; the game, the web and Android builds do not build it | when the game needs physics: link `toms_physics` into the game, build Jolt for wasm (WASM SIMD) and Android, check size and speed |
-| W37 | **WebGPU in the browser, WebGL2 as the fallback** (Q3, 2026-10-21) | the web build uses WebGL2 only. bgfx 1.161 has a WebGPU renderer, but it is not compiled in: the shaders need a WebGPU profile, Emscripten needs its WebGPU port, and the start-up has to try WebGPU and fall back to WebGL2 | build it only when the owner asks for a web build (Q5); check in a WebGPU browser and one without |
+| W37 | ~~**WebGPU in the browser, WebGL2 as the fallback**~~ **Done 2026-11-28** ([engine 01](../../engine/01_ARCHITECTURE.md) §6.1) | the web starts on WebGPU (WGSL shaders, emdawnwebgpu, Asyncify) and bgfx falls back to WebGL2 by itself; tested on the real GPU (WebGPU) and the software one (WebGL2), single- and multithreaded | — |
 | W38 | ~~**A stair waiting for several events**~~ Done 2026-10-21: `unlock.eventsDone` (all must be done) in the game, both editors and the floor index; progress notes, the unlock dialog says where, a gold arrow over the opened stair (an edge badge when off screen), the Events tab says the floor and spot ([event_editor/05](../../gameplay/event_editor/05_FLOOR_LINKS.md) §3) | — | — |
 | W39 | **Downloads: shared test scenarios and DLC packs** (owner, 2026-10-21; plan [09](../../gameplay/09_DOWNLOADS_AND_DLC.md)) | planned only. Steps 1-2 (an owner-guarded `fetch`, F9 "save this moment as a scenario") need no decision; steps 3-5 wait for Q22-Q25 | after the card collection and W38, or when the owner asks |
 | W40 | **Workflow for the game designer and the artist** (Q26) | not started: waits for the owner's description | a plan document in docs/, then the tool and data changes it needs |
+| W41 | **The web's downloads in a browser** ([engine 26](../../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)) | built and tested on Windows (stream tests); the web build compiles; not played in a browser: `web.smoke` is switched off | the owner tries `tools\serve_web.cmd release`, or switches `web.smoke` on; check a first visit (boxes) and a second (nothing downloaded) |
+| W42 | **ASTC pages on a real GPU** ([engine 26](../../engine/26_WEB_DOWNLOAD_ON_DEMAND.md) §4.6) | tested only with bgfx unpacking ASTC on the CPU (Windows); WebGPU's ASTC is unknown | try Settings > Download format on a phone or an Apple Silicon Mac, in WebGPU and with `?webgl` |
 | W11 | **Web presets inside the VS IDE** | built only through `build_web.cmd` (which loads emsdk first) | select `web-release-windows` in VS after running `emsdk_env` in a developer prompt, or keep using the script |
 
 ---

@@ -11,6 +11,8 @@
 using namespace toms::game_detail;
 
 void Game::f_StartCombat(const EnemyInst& l_oE, const std::vector<EnemyInst>& l_vParty) {
+    // the web: a battle whose files are not here yet waits for them, its clocks stopped (docs/engine/26 §4.3)
+    f_GateOn(f_CombatParts(l_oE, l_vParty), true);
     // the lead (the map's monster) and its party, up to three (docs/gameplay/13 §4.6)
     m_oCs.m_vFoes.clear();
     m_oCs.m_vFoes.reserve(toms::g_iMaxFoes);   // a summon never moves them (references stay good)
@@ -2002,11 +2004,13 @@ int Game::f_BattleFloorNumber() const {
 }
 
 const nlohmann::json* Game::f_Battle3DStage() const {
+    if (m_oGate.m_bOn) return nullptr;   // its files still on their way: the host must not try it (a failure is not tried again)
     const bool l_bShown = m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0;
     return m_bBattle3DAllowed && m_oSettings.m_iBattle3D != 2 && l_bShown && m_jBattle3DStage.is_object() ? &m_jBattle3DStage : nullptr;
 }
 
 nlohmann::json Game::f_Battle3DStageForFloor() const {
+    if (m_oGate.m_bOn) return nullptr;
     if (!m_bBattle3DAllowed || m_oSettings.m_iBattle3D == 2) return nullptr;   // (Settings > 3D battle: off)
     const int l_iFloor = f_BattleFloorNumber();
     for (const auto& l_jR : m_jBattleJson.value(toms::field::g_pszStages3d, nlohmann::json::array()))

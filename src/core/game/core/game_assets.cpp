@@ -177,6 +177,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
     }
     // walking a floor in 3D (data/stage3d.json, docs/gameplay/24)
     m_jStage3D = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStage3d));
+    m_jDebug = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
     // the battle scene's tuning (data/battle.json): bar speed and the wait after a tap
     {
         nlohmann::json l_jBj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataBattle));
@@ -407,10 +408,13 @@ void Game::f_MigrateStatusKeys() {
 }
 
 void Game::f_LoadStage(const std::string& l_strId, StageArrival l_eArrival) {
-    const std::string l_strFromStage = m_oSt.m_strId;   // the floor being left: arriving by stairs lands on the stair back to it
-    m_oFloor.f_Clear();   // the objects of the floor being left (a door opening on it stops)
-    f_CancelWalk();   // a click-to-move route belongs to the old floor
-    m_strCurStage = l_strId;
+    f_LoadStageNow(l_strId, l_eArrival);
+    // The web (docs/engine/26 §4.2): every floor change checks the floor's files, "讀取資料中…請稍候", and downloads
+    // what is missing before the floor shows.
+    f_GateOn(f_FloorParts(m_oSt), false);
+}
+
+std::string Game::f_StagePathFor(const std::string& l_strId) const {
     // Resolve the stage JSON. Data ids in connect.up/down use "stage_02" (underscore)
     // while the shipped files are named "stage02.json" (no underscore) — and the
     // initial load uses "stage01". Normalize so both forms resolve instead of
@@ -429,8 +433,7 @@ void Game::f_LoadStage(const std::string& l_strId, StageArrival l_eArrival) {
     // the bare data/stages/ path -- a normal floor to its generated grid, a boss floor to the
     // hand-authored map the spec names (section 3.2). Ids that are not floors (the eleven
     // hand-authored stages, e.g. when the floor data is absent) keep the old behaviour below.
-    const toms::FloorInfo* l_pFloor = m_oFloors.f_Find(l_strId);
-    bool l_bIsFloor = (l_pFloor != nullptr);
+    const bool l_bIsFloor = m_oFloors.f_Find(l_strId) != nullptr;
     if (l_bIsFloor) {
         std::string l_strRel = m_oFloors.f_MapRelPath(l_strId);
         std::string l_strCandidate = f_PathOf(toms::key::g_pszFolderAssets) + "/" + l_strRel;   // rel is under assets/
@@ -445,6 +448,17 @@ void Game::f_LoadStage(const std::string& l_strId, StageArrival l_eArrival) {
             if (toms::f_VfsExists(l_strFloorPath)) l_strPath = l_strFloorPath;
         }
     }
+    return l_strPath;
+}
+
+void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
+    const std::string l_strFromStage = m_oSt.m_strId;   // the floor being left: arriving by stairs lands on the stair back to it
+    m_oFloor.f_Clear();   // the objects of the floor being left (a door opening on it stops)
+    f_CancelWalk();   // a click-to-move route belongs to the old floor
+    m_strCurStage = l_strId;
+    const std::string l_strPath = f_StagePathFor(l_strId);
+    const toms::FloorInfo* l_pFloor = m_oFloors.f_Find(l_strId);
+    const bool l_bIsFloor = (l_pFloor != nullptr);
     m_oSt = f_ParseStage(l_strPath, m_oLocale);
     m_strCurFloorId = l_bIsFloor ? l_strId : std::string();
     if (l_pFloor) {

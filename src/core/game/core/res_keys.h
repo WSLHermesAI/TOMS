@@ -20,6 +20,7 @@ inline constexpr const char g_pszDataActives[]         = "data.actives";        
 inline constexpr const char g_pszDataBattle[]          = "data.battle";             // json ../data/battle.json
 inline constexpr const char g_pszDataCharacterFit[]    = "data.character_fit";      // json ../data/character_fit.json
 inline constexpr const char g_pszDataCircleSymbols[]   = "data.circle_symbols";     // json ../data/circle_symbols.json
+inline constexpr const char g_pszDataDebug[]           = "data.debug";              // json ../data/debug.json
 inline constexpr const char g_pszDataEnemies[]         = "data.enemies";            // json ../data/enemies.json
 inline constexpr const char g_pszDataEventKinds[]      = "data.event_kinds";        // json ../data/events/kinds.json
 inline constexpr const char g_pszDataFootprints[]      = "data.footprints";         // json ../data/footprints.json
@@ -111,6 +112,7 @@ inline constexpr const char g_pszUiSaveload[]          = "ui.saveload";         
 inline constexpr const char g_pszUiStageSelect[]       = "ui.stage_select";         // file ui/stage_select.rml
 inline constexpr const char g_pszUiStore[]             = "ui.store";                // file ui/store.rml
 inline constexpr const char g_pszUiTitle[]             = "ui.title";                // file ui/title.rml
+inline constexpr const char g_pszWebFiles[]            = "web.files";               // file web_files.json
 // every key, for the test that keeps this file and the manifest the same
 inline constexpr const char* g_arrAll[] = {
     g_pszAnimDoorOpen,
@@ -124,6 +126,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataBattle,
     g_pszDataCharacterFit,
     g_pszDataCircleSymbols,
+    g_pszDataDebug,
     g_pszDataEnemies,
     g_pszDataEventKinds,
     g_pszDataFootprints,
@@ -215,6 +218,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszUiStageSelect,
     g_pszUiStore,
     g_pszUiTitle,
+    g_pszWebFiles,
 };
 }  // namespace key
 

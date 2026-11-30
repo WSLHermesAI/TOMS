@@ -1,0 +1,7 @@
+{
+  "_comment": "Settings > Download format on a device without ASTC (toms_game --stream-astc=off): the owner (2026-11-30) wants a format the device cannot use hidden, and with WebP alone there is nothing to choose, so the section is not shown at all. docs/engine/26 §4.6.",
+  "scene": "menu",
+  "menu": { "tab": "system", "page": "settings" },
+  "test": { "frames": 60 },
+  "expect": { "scene": "menu", "downloadRows": 0 }
+}

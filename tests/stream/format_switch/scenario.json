@@ -1,0 +1,14 @@
+{
+  "_comment": "Settings > Download format (docs/engine/26 §4.6), under the stream test (the rows show only where the game downloads): the cursor on the WebP row, Down twice to ASTC 6x6, Enter asks \"Download the pictures as ASTC 6x6?\" with Yes chosen, Enter saves it and asks to relaunch (the desktop run ends there). The saved format is astc6x6. Keys come late: the floor's files are checked first.",
+  "scene": "menu",
+  "menu": { "tab": "system", "page": "settings", "row": "downloadFormat" },
+  "test": {
+    "frames": 140,
+    "keys": "down@70,down@76,enter@84,enter@92"
+  },
+  "expect": {
+    "scene": "menu",
+    "downloadFormat": "astc6x6",
+    "downloadRows": 3
+  }
+}

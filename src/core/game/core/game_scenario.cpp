@@ -334,14 +334,32 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
         m_bStoreUnlockDlg = false;
         f_OpenStore();
     } else if (l_strS == "menu") {
-        const std::string l_strTab = l_jSc.value(toms::field::g_pszMenu, nlohmann::json::object()).value(toms::field::g_pszTab, std::string("status"));
+        const nlohmann::json l_jMenu = l_jSc.value(toms::field::g_pszMenu, nlohmann::json::object());
+        const std::string l_strTab = l_jMenu.value(toms::field::g_pszTab, std::string("status"));
         const int l_iI = f_MenuTabIndex(l_strTab);
         if (l_iI < 0) return l_fnBad("menu tab \"" + l_strTab + "\" (status, gear, items, events, cards, system)");
         f_OpenPlayerMenu(l_iI);
+        // "page": "settings" opens the System tab's Settings page; "row": "downloadFormat" puts the cursor on its
+        // first Download format row (the web, docs/engine/26 §4.6)
+        if (l_jMenu.value(toms::field::g_pszPage, std::string()) == "settings") {   // name-ok: the scenario's own word
+            m_eInGameMenuPage = InGameMenuPage::Settings;
+            m_iInGameMenuSel = m_oLocale.f_LanguageIndex();
+            if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDownloadFormat)
+                m_iInGameMenuSel = m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 6;
+        }
     } else if (l_strS == "saveLoad") {
-        const std::string l_strMode = l_jSc.value(toms::field::g_pszSaveLoad, nlohmann::json::object()).value(toms::field::g_pszMode, std::string("load"));
+        const nlohmann::json l_jSl = l_jSc.value(toms::field::g_pszSaveLoad, nlohmann::json::object());
+        const std::string l_strMode = l_jSl.value(toms::field::g_pszMode, std::string("load"));
+        // "fill": [1, 3]: the run written to these slots first (the scenario's own save folder), e.g. for the Debug tab
+        for (const auto& l_jN : l_jSl.value(toms::field::g_pszFill, nlohmann::json::array()))
+            if (l_jN.is_number_integer()) {
+                m_iActiveSlot = l_jN.get<int>();
+                m_bSlotReadOnly = false;
+                f_SaveCurrentRun();
+            }
+        m_iActiveSlot = 0;
         f_OpenPlayerMenu((int)MenuTab::System);
-        f_OpenSaveLoad(l_strMode == "save" ? 0 : 1);
+        f_OpenSaveLoad(l_strMode == "save" ? 0 : l_strMode == "debug" ? 2 : 1);   // debug: the Debug tab (docs/engine/26 §4.5)
     } else if (l_strS == "stageSelect") {
         f_OpenStageSelect();
     } else if (l_strS == "stairsConfirm") {
@@ -409,6 +427,21 @@ bool Game::f_ScenarioCheck(std::string& l_strReport) const {
     };
     l_fnNum("gold", m_oPl.m_iGold); l_fnNum("hp", m_oPl.m_iHp); l_fnNum("lv", m_oPl.m_iLv); l_fnNum("crystals", m_oPl.m_iCrystals);
     l_fnNum("arenaFights", m_oArena.m_iFights); l_fnNum("arenaWins", m_oArena.m_iWins);
+    if (m_jScenarioExpect.contains(toms::field::g_pszDownloadRows) &&   // how many Download format rows Settings shows
+        m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>() != f_SettingsDownloadRowCount())
+        l_fnFail("Settings shows " + std::to_string(f_SettingsDownloadRowCount()) + " download format rows, expected " +
+                 std::to_string(m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>()));
+    if (m_jScenarioExpect.contains(toms::field::g_pszDownloadFormat)) {   // the saved Settings > Download format
+        const toms::GameSettings l_oSaved = toms::f_LoadGameSettings(toms::f_SettingsPath());
+        const std::string l_strWant = m_jScenarioExpect[toms::field::g_pszDownloadFormat].get<std::string>();
+        if (l_oSaved.m_strDownloadFormat != l_strWant) l_fnFail("the saved download format is " + l_oSaved.m_strDownloadFormat + ", expected " + l_strWant);
+    }
+    if (m_jScenarioExpect.contains(toms::field::g_pszSlots) && m_jScenarioExpect[toms::field::g_pszSlots].is_object())   // slot -> has a save
+        for (const auto& [l_strSlot, l_jHas] : m_jScenarioExpect[toms::field::g_pszSlots].items()) {
+            const bool l_bHas = toms::f_SlotExists(toms::f_DefaultSaveDir(), std::atoi(l_strSlot.c_str()));
+            if (l_jHas.is_boolean() && l_bHas != l_jHas.get<bool>())
+                l_fnFail("slot " + l_strSlot + (l_bHas ? " has a save" : " has no save") + ", expected the other");
+        }
     if (m_jScenarioExpect.contains(toms::field::g_pszStage) && m_strCurStage != m_jScenarioExpect[toms::field::g_pszStage].get<std::string>())
         l_fnFail("the floor is " + m_strCurStage + ", expected " + m_jScenarioExpect[toms::field::g_pszStage].get<std::string>());
     for (const std::string& l_strId : f_Strings(m_jScenarioExpect, "inventoryHas"))

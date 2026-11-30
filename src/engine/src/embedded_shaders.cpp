@@ -124,6 +124,31 @@
 #include "essl/vs_rml.sc.bin.h"
 #include "essl/fs_rml.sc.bin.h"
 
+// WebGPU in the browser (TOMS_WEB_WEBGPU): WGSL, compiled by src/engine/CMakeLists.txt's toms_wgsl_shaders.
+#if defined(TOMS_SHADER_HAS_WGSL)
+#include "wgsl/vs_mesh.sc.bin.h"
+#include "wgsl/vs_mesh_inst.sc.bin.h"
+#include "wgsl/vs_mesh_animtex.sc.bin.h"
+#include "wgsl/fs_mesh.sc.bin.h"
+#include "wgsl/vs_line.sc.bin.h"
+#include "wgsl/fs_line.sc.bin.h"
+#include "wgsl/fs_shadow.sc.bin.h"
+#include "wgsl/vs_sky.sc.bin.h"
+#include "wgsl/fs_sky.sc.bin.h"
+#include "wgsl/vs_ocean_water.sc.bin.h"
+#include "wgsl/fs_ocean_water.sc.bin.h"
+#include "wgsl/vs_ocean_sky.sc.bin.h"
+#include "wgsl/fs_ocean_sky.sc.bin.h"
+#include "wgsl/vs_sprite.sc.bin.h"
+#include "wgsl/vs_sprite_inst.sc.bin.h"
+#include "wgsl/fs_sprite.sc.bin.h"
+#include "wgsl/fs_layer.sc.bin.h"
+#include "wgsl/vs_imgui.sc.bin.h"
+#include "wgsl/fs_imgui.sc.bin.h"
+#include "wgsl/vs_rml.sc.bin.h"
+#include "wgsl/fs_rml.sc.bin.h"
+#endif
+
 // The compute path (cs_sprite.sc, vs_sprite_cs.sc): D3D (DXBC), OpenGL 4.3 (GLSL) and Vulkan (SPIR-V).
 #if defined(TOMS_SHADER_HAS_COMPUTE)
 #if defined(TOMS_SHADERS_DESKTOP) && defined(TOMS_SHADER_HAS_DXBC)
@@ -228,6 +253,10 @@ bool f_Pick(ShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, ProgramBlo
 #endif
     case bgfx::RendererType::OpenGLES:     // also the web build (bgfx's WebGL2 backend reports GLES)
         TOMS_PROGRAMS(essl);
+#if defined(TOMS_SHADER_HAS_WGSL)
+    case bgfx::RendererType::WebGPU:       // the web build's first choice (docs/engine/01)
+        TOMS_PROGRAMS(wgsl);
+#endif
     default:
         return false;
     }

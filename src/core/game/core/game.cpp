@@ -158,6 +158,7 @@ void Game::f_NewGame(int l_iSlot) {
 
 void Game::f_Update(int l_iDtMs) {
     toms::perf::Scope l_oPerf(toms::perf::section::g_pszUpdateGame);
+    if (f_UpdateFileGate(l_iDtMs)) return;   // the web: this floor's or battle's files still on their way (docs/engine/26 §4.2)
     m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)
     f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)
     // Hot reload (setHotReload: the editors, debug builds): files changed on disk are read again, in place. The clips

@@ -50,6 +50,8 @@
     }
     var Module = {
       canvas: document.getElementById('canvas'),
+      // the renderer: WebGPU first, WebGL2 when it cannot start; index.html?webgl forces WebGL2 (docs/engine/01)
+      arguments: /[?&]webgl\b/.test(location.search) ? ['--renderer=webgl'] : [],
       print: function (t) { console.log(t); },
       printErr: function (t) { console.warn(t); },
       setStatus: function (t) {

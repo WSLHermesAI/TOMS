@@ -245,3 +245,24 @@ if(WEB OR ANDROID)
             "docs/project/05_BUILD_WEB.md")
     endif()
 endif()
+
+# The web: the atlas pages' ASTC copies (Settings > Download format, docs/engine/26 §4.6) are made by bgfx's texturec,
+# built by any desktop preset. None found: the web offers WebP only (nothing fails).
+if(WEB)
+    set(TOMS_HOST_TEXTUREC "" CACHE FILEPATH "texturec built for the build machine (the web's ASTC pages)")
+    if(NOT TOMS_HOST_TEXTUREC OR NOT EXISTS "${TOMS_HOST_TEXTUREC}")
+        file(GLOB _texturec_candidates
+             "${CMAKE_CURRENT_LIST_DIR}/../Build/*/bin/texturec.exe"
+             "${CMAKE_CURRENT_LIST_DIR}/../Build/*/bin/texturec")
+        if(_texturec_candidates)
+            list(GET _texturec_candidates 0 _texturec)
+            get_filename_component(_texturec "${_texturec}" ABSOLUTE)
+            set(TOMS_HOST_TEXTUREC "${_texturec}" CACHE FILEPATH "texturec built for the build machine (the web's ASTC pages)" FORCE)
+        endif()
+    endif()
+    if(TOMS_HOST_TEXTUREC AND EXISTS "${TOMS_HOST_TEXTUREC}")
+        message(STATUS "[toms] the web's ASTC pages are made with: ${TOMS_HOST_TEXTUREC}")
+    else()
+        message(STATUS "[toms] no host texturec (build a desktop preset once): the web offers WebP pages only")
+    endif()
+endif()

@@ -13,7 +13,8 @@
 //   --gpu                the real GPU (Windows: ANGLE on Direct3D 11, what Chrome uses there) instead of
 //                        the SwiftShader software GPU. The real path is stricter: a shader that links on
 //                        SwiftShader can fail there (2026-10-05: fs_mesh with shadow lookups).
-// Every WebGL shader that fails to compile or link is logged ([webgl] ...) and fails the run; so does a program over the limits
+// Every WebGL shader that fails to compile or link is logged ([webgl] ...) and fails the run, as does a WebGPU error in the
+// browser's log (the page starts on WebGPU when it can, else WebGL2; docs/engine/01 §6); so does a program over the limits
 // OpenGL ES 3.0 guarantees (it links on this PC and fails on a phone).
 //
 // Give it a folder (Build\web-release-windows\bin, or Build\dist\TOMS-web) and it serves that folder
@@ -70,7 +71,8 @@ const proc = spawn(chrome, ['--headless=new', ...gpuFlags,
   '--window-size=' + (windowSize || '1280,720'), `--remote-debugging-port=${port}`, `--user-data-dir=${outDir}/prof`, 'about:blank']);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-let ws, id = 0; const pending = new Map(); const logs = []; const errors = []; const failures = [];
+let ws, id = 0; const pending = new Map(); const logs = []; const errors = [];
+const gpuErrors = []; const failures = [];
 function check(ok, what) { console.log(ok ? '  ok  ' : '  FAIL', what); if (!ok) failures.push(what); }
 async function connect() {
   for (let i = 0; i < 50; i++) {
@@ -104,8 +106,9 @@ ws = new WebSocket(await connect());
 await new Promise(r => ws.onopen = r);
 ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   else if (m.method === 'Runtime.consoleAPICalled') logs.push(m.params.args.map(a => a.value ?? a.description).join(' '));
+  else if (m.method === 'Log.entryAdded' && /Invalid |validating|WGSL|ShaderModule|GPUValidationError/.test(m.params.entry.text)) gpuErrors.push(m.params.entry.text.split('\n')[0]);   // WebGPU's own errors (the browser's log, not the console)
   else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text); };
-await send('Runtime.enable'); await send('Page.enable');
+await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
 // Report every WebGL shader that fails to compile or link (bgfx itself only says "Failed to compile shader").
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
   const P = WebGL2RenderingContext.prototype, cs = P.compileShader, lp = P.linkProgram, ss = P.shaderSource, as = P.attachShader;
@@ -171,6 +174,9 @@ try {
 } catch (e) { if (!e.battleDone) check(false, 'the run finished: ' + e.message); }
 check(errors.length === 0, 'no uncaught page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 check(!logs.some(l => l.startsWith('[webgl]')), 'every WebGL shader compiles and links');
+check(gpuErrors.length === 0, 'no WebGPU errors' + (gpuErrors.length ? ': ' + [...new Set(gpuErrors)].slice(0, 3).join(' | ') : ''));
+const renderer = logs.find(l => l.includes('bgfx') && l.includes('renderer='));
+if (renderer) console.log('  renderer: ' + renderer.replace(/.*renderer=/, ''));
 console.log('--- page console (filtered) ---');
 for (const l of logs) if (!/getInternalformatParameter/.test(l)) console.log(l);
 console.log(failures.length ? `FAILED (${failures.length})` : 'PASSED');

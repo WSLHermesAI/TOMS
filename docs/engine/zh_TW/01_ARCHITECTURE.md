@@ -169,6 +169,21 @@ sequenceDiagram
 - sprite shader 的三份舊副本（SPIR-V、GLSL ES、WGSL）換成一對
   `vs_sprite.sc` / `fs_sprite.sc`。
 
+### 6.1 瀏覽器中的 WebGPU（2026-11-28）
+
+Web 版先用 **WebGPU**，瀏覽器或 GPU 不支援時改用 **WebGL2**（擁有者，Q3 2026-10-21）：
+- `cmake/TomsDependencies.cmake`：Emscripten 上 `TOMS_WEB_WEBGPU`（ON）開啟 bgfx 的 WebGPU 渲染器（Dawn 的 `emdawnwebgpu`），
+  與 GLES 並存（`BGFX_CONFIG_RENDERER_WEBGPU=1`、`BGFX_CONFIG_RENDERER_OPENGLES=30`）。修正 bgfx 1.161 兩處：`-Wno-c++11-narrowing`
+  （64 位元常數放進 32 位元欄位），以及在 web 關閉 GPU 計時器（它的 timestamp pass 讓瀏覽器拒絕每一幀：黑畫面）。
+- `src/engine/CMakeLists.txt` 的 `toms_wgsl_shaders`：每個程式也編成 WGSL（`wgsl/<名稱>.bin.h`，shaderc `--platform linux -p wgsl`）；
+  `embedded_shaders.cpp` 在 `RendererType::WebGPU` 時使用。沒有 compute：那裡的 sprite batch 用 instancing。
+- `bgfx_host.cpp`：web 上 "auto" 先要 WebGPU，並設 `Init::fallback`：無法啟動時 bgfx 換下一個（WebGL2）。`--renderer=webgl` / `webgpu` 可指定。
+- 連結：`-sASYNCIFY`（WebGPU 啟動時要等瀏覽器的 adapter 與 device）。
+- 頁面：`index.html?webgl` 強制使用 WebGL2。
+- 主控台會顯示用哪一個：`[toms] bgfx 161 ready: renderer=WebGPU`（或 `OpenGL ES 3.0`）。
+- **測試**（tools/web_smoke_test.mjs，現在也會在瀏覽器紀錄有 WebGPU 錯誤時失敗）：單執行緒與多執行緒版在真 GPU 上跑 WebGPU；
+  在軟體 GPU（沒有 WebGPU）上兩者都改用 WebGL2；四種情況新遊戲、存檔、重新載入都通過。
+
 ## 7. 長期計畫在哪裡
 
 這個專案要前往的引擎設計（SDL3 + bgfx 執行期、Qt 編輯器、資源系統、

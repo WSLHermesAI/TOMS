@@ -74,7 +74,9 @@ set(BGFX_BUILD_TOOLS           ${_toms_bgfx_tools} CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS_SHADER    ${_toms_bgfx_tools} CACHE BOOL "" FORCE)   # shaderc: compiles shaders/*.sc
 set(BGFX_BUILD_TOOLS_BIN2C     OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS_GEOMETRY  OFF CACHE BOOL "" FORCE)   # geometryc: turn on for 3D models
-set(BGFX_BUILD_TOOLS_TEXTURE   OFF CACHE BOOL "" FORCE)   # texturec: turn on for KTX/DDS textures
+# texturec: the desktop builds it (with bimg_encode's astc-encoder) so the web build can make the atlas pages' ASTC
+# copies on this machine (tools/web/file_plan.py --texturec; docs/engine/26 §4.6)
+set(BGFX_BUILD_TOOLS_TEXTURE   ${_toms_bgfx_tools} CACHE BOOL "" FORCE)
 toms_declare_dep(bgfx https://github.com/bkaradzic/bgfx.cmake.git v1.161.9510-579 GIT_PROGRESS   TRUE)
 
 # ---- SDL3 (window, input and the main loop of the game executable) ----
@@ -99,8 +101,21 @@ toms_declare_dep(glm https://github.com/g-truc/glm.git 1.0.1)
 # downloads it (its own CMakeLists builds cgltf's tests).
 toms_declare_dep(cgltf https://github.com/jkuhlmann/cgltf.git v1.15 SOURCE_SUBDIR "no-cmake")
 
+# The web: WebGPU first, WebGL2 when the browser or GPU cannot (the owner, Q3 2026-10-21; docs/engine/01 §WebGPU).
+# bgfx.cmake's option brings Dawn's emdawnwebgpu port in at link time; bgfx's config.h leaves WebGPU out on Emscripten
+# unless it is defined, and defining one renderer turns the platform's defaults off, so GLES (WebGL2) is defined too.
+if(EMSCRIPTEN)
+    option(TOMS_WEB_WEBGPU "The web build tries WebGPU first and falls back to WebGL2" ON)
+    set(BGFX_CONFIG_RENDERER_WEBGPU ${TOMS_WEB_WEBGPU} CACHE BOOL "" FORCE)
+endif()
 FetchContent_MakeAvailable(bgfx SDL3 imgui glm cgltf)
 toms_deps_fetched(bgfx SDL3 imgui glm cgltf)
+if(EMSCRIPTEN AND TOMS_WEB_WEBGPU AND TARGET bgfx)
+    target_compile_definitions(bgfx PUBLIC BGFX_CONFIG_RENDERER_WEBGPU=1 BGFX_CONFIG_RENDERER_OPENGLES=30)
+    target_compile_options(bgfx PRIVATE "--use-port=emdawnwebgpu")   # webgpu/webgpu.h for renderer_webgpu.cpp
+    # bgfx 1.161: renderer_webgpu.cpp gives a 64-bit 1ull to a size_t field, an error on 32-bit wasm (C++11 narrowing)
+    target_compile_options(bgfx PRIVATE "-Wno-c++11-narrowing")
+endif()
 
 # ---- Jolt Physics (MIT): rigid-body simulation for glTF files with KHR_physics_rigid_bodies
 # (src/core/engine/gltf_physics.*, docs/engine/08_GLTF.md §7). Only the targets that link toms_physics build it (the
@@ -153,6 +168,35 @@ if(EXISTS "${_toms_egl}")
             string(REPLACE "${_toms_egl_old}" "${_toms_egl_new}" _toms_egl_src "${_toms_egl_src}")
             file(WRITE "${_toms_egl}" "${_toms_egl_src}")
             message(STATUS "[toms] bgfx: applied the Android resume fix to glcontext_egl.cpp")
+        endif()
+    endif()
+endif()
+
+# bgfx fix (WebGPU in the browser): its GPU frame timer opens an empty compute pass with only a start timestamp
+# (endOfPassWriteIndex = WGPU_QUERY_SET_INDEX_UNDEFINED), and the browser's binding passes that on as 4294967295: every
+# command buffer is rejected and nothing is drawn. The game does not use the GPU timer: off on Emscripten.
+# (the file the bgfx target compiles: a preset made before the shared Build/_deps-src may still build its own copy)
+set(_toms_wgpu "${bgfx_SOURCE_DIR}/bgfx/src/renderer_webgpu.cpp")
+if(TARGET bgfx)
+    get_target_property(_toms_bgfx_srcs bgfx SOURCES)
+    foreach(_toms_s IN LISTS _toms_bgfx_srcs)
+        if(_toms_s MATCHES "renderer_webgpu\.cpp$")
+            set(_toms_wgpu "${_toms_s}")
+        endif()
+    endforeach()
+endif()
+if(EXISTS "${_toms_wgpu}")
+    file(READ "${_toms_wgpu}" _toms_wgpu_src)
+    if(NOT _toms_wgpu_src MATCHES "TOMS: no GPU timer on the web")
+        set(_toms_wgpu_old "m_supported = isFeatureSupported(WGPUFeatureName_TimestampQuery);")
+        set(_toms_wgpu_new "m_supported = !BX_PLATFORM_EMSCRIPTEN && isFeatureSupported(WGPUFeatureName_TimestampQuery);   // TOMS: no GPU timer on the web")
+        string(FIND "${_toms_wgpu_src}" "${_toms_wgpu_old}" _toms_wgpu_at)
+        if(_toms_wgpu_at EQUAL -1)
+            message(WARNING "[toms] bgfx changed: the WebGPU timer fix in cmake/TomsDependencies.cmake no longer applies (${_toms_wgpu})")
+        else()
+            string(REPLACE "${_toms_wgpu_old}" "${_toms_wgpu_new}" _toms_wgpu_src "${_toms_wgpu_src}")
+            file(WRITE "${_toms_wgpu}" "${_toms_wgpu_src}")
+            message(STATUS "[toms] bgfx: applied the WebGPU timer fix to renderer_webgpu.cpp")
         endif()
     endif()
 endif()
