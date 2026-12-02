@@ -86,6 +86,11 @@ public:
         glm::vec3 m_v3FogColor{0.0f};           // linear
         float m_fFogSeenBright = 0.45f;
         bool m_bFogCheap = false;               // one value a tile (no smooth edge)
+        // See-through (docs/gameplay/29): a model's pixel inside the cone from the eye to the point xyz (m_v4SeeThrough.w
+        // metres round it, narrowing to the eye), nearer than it and above the ground, is drawn half: every other pixel
+        // (w <= 0: off). The walls between the first-person camera and the hero.
+        glm::vec4 m_v4SeeThrough{0.0f};
+        float m_fSeeThroughAlpha = 0.5f;        // how much of the wall stays (f_DrawSeeThrough's pass): 0.5 half
     };
     static std::vector<Light> f_DefaultLights();
 
@@ -161,6 +166,10 @@ public:
         int m_iFogKind = 0;
     };
     void f_DrawSprites(const Sprites& l_oS);
+    // See-through (Frame m_v4SeeThrough): f_Draw leaves out a model's pixels inside the cone to the point; this draws only
+    // them, blended at m_fSeeThroughAlpha, after everything (the hero included), no shadows, no depth written. Call it
+    // after f_Draw for the models whose parts may hide the point (the walking floor's walls).
+    void f_DrawSeeThrough(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f));
     const Stats& f_Stats() const { return m_oStats; }
 
 private:

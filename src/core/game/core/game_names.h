@@ -333,6 +333,19 @@ inline constexpr const char g_pszSmooth[] = "smooth";   // a soft edge, the defa
 inline constexpr const char g_pszCheap[]  = "cheap";    // a value a tile
 }  // namespace fog_mode
 
+// data/keymap.json "walk" (docs/gameplay/29 §1): the walking scene's actions, each with its keys and (first person) its
+// button on the screen. The order is the host's (GameSession::m_arrWalkKeys).
+namespace walk_action {
+inline constexpr const char g_pszForward[]   = "forward";     // a step forward (from above: north)
+inline constexpr const char g_pszBack[]      = "back";        // a step back (south)
+inline constexpr const char g_pszLeft[]      = "left";        // a step aside to the left (west)
+inline constexpr const char g_pszRight[]     = "right";       // a step aside to the right (east)
+inline constexpr const char g_pszTurnLeft[]  = "turnLeft";    // first person: a quarter turn left
+inline constexpr const char g_pszTurnRight[] = "turnRight";   // first person: a quarter turn right
+inline constexpr const char* g_arrAll[] = {g_pszForward, g_pszBack, g_pszLeft, g_pszRight, g_pszTurnLeft, g_pszTurnRight};
+inline constexpr int g_iCount = 6;
+}  // namespace walk_action
+
 // A scenario's "viewMode" (docs/gameplay/29_FIRST_PERSON_VIEW.md): how the floor is looked at.
 namespace view_mode {
 inline constexpr const char g_pszAbove[]       = "above";         // the camera tilted down on the hero (the default)

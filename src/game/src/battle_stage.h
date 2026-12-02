@@ -39,6 +39,8 @@ public:
     ~BattleStage();
     // Starts loading this row's stage (nothing when it is the one loaded or loading). wait: finish it now (tests).
     void f_Request(const nlohmann::json& l_jRow, const std::string& l_strAssetDir, bool l_bWait);
+    // The same with its key (the row as text) made already: the walking floor's, kept by the game (Game::f_Walk3DStageKey).
+    void f_Request(const nlohmann::json& l_jRow, const std::string& l_strKey, const std::string& l_strAssetDir, bool l_bWait);
     // Each frame: a finished load goes to the GPU. False + why when it failed (once; that row is not tried again).
     bool f_Poll(std::string& l_strError);
     void f_Shutdown();
@@ -50,6 +52,8 @@ public:
         glm::vec3 m_v3Eye{0.0f}, m_v3Look{0.0f, 0.0f, -1.0f};
         float m_fFovYDeg = 45.0f;
         float m_fDim = 0.0f;   // 0..1: darker (a special move); never black, the stage stays faintly there
+        glm::vec4 m_v4SeeThrough{0.0f};   // walls between the eye and xyz, within w metres of that line, drawn half (GltfRenderer::Frame)
+        float m_fSeeThroughAlpha = 0.5f;  // how much of those walls stays
         float m_fMoon = 1.0f;  // the moonlight's share now (clouds passing)
         struct Point { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fIntensity = 1.0f, m_fRange = 6.0f; };
         std::vector<Point> m_vPoints;   // fires, flashes: strongest first; the renderer takes up to 3 beside the moon

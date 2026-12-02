@@ -11,7 +11,7 @@ and triangles, live on screen; and when it runs slower than 30 fps for a whole s
 | | |
 |---|---|
 | **F4** | on every screen, the title too: the **Performance** window (ImGui): fps and frame time over the last second (red under 30 fps), the GPU's time, draw calls, triangles, compute calls, the last 300 frames as a graph, each section's average and worst (Update, Render, Frame), the counters, the GPU's time per view, **Dump now**, and the switch for the automatic dump |
-| **The automatic dump** | when fewer than 30 frames ended in a whole second (or one frame took more than a second), after the first 3 s: `perf_dumps/perf_<date>_<time>_<n>.txt` next to `toms.log`, and a line on the console naming the cause (the two costliest sections, `frame.present` left out: "render.game + render.walk3d"). Then none for 30 s, and none until the game runs at speed again; a slowdown with a cause already dumped this run is not dumped again (the console says so) |
+| **The automatic dump** | when fewer than 30 frames ended in a whole second (or one frame took more than a second), after the first 3 s: `log/perf_dumps/perf_<date>_<time>_<n>.txt` beside `log/toms.log` (in `log/`, which git ignores), and a line on the console naming the cause (the two costliest sections, `frame.present` left out: "render.game + render.walk3d"). Then none for 30 s, and none until the game runs at speed again; a slowdown with a cause already dumped this run is not dumped again (the console says so) |
 | **Settings > Performance checker: on / off** | the same window without a keyboard (a phone, the web on a phone): the in-game menu, System, Settings, its last row; the window's ✕ closes it too |
 | **Ctrl +** / **Ctrl −** | the F4 window's text a step (10%) larger / smaller, 50% to 300% (the `=`/`+` and `-` keys, or the keypad's); the window grows with it; also its **A−** / **A+** buttons |
 | `--perf-dump=on` / `off` | the automatic dump; default **on**, **off** in scripted runs (`--frames`, `--fixed-dt`): a test's slowness is not a dump |
@@ -29,7 +29,7 @@ and its three costliest sections.
 | Section | Where |
 |---|---|
 | `update.game` | `Game::f_Update`, all of it |
-| `update.map_objects`, `update.battle_rig`, `update.monster_rig`, `update.battle_fx`, `update.backdrop`, `update.battle_logic` | its parts |
+| `update.map_objects`, `update.battle_rig`, `update.monster_rig`, `update.battle_fx`, `update.backdrop`, `update.battle_logic`, `update.event_log` (the Events tab's news dot) | its parts |
 | `update.particles` | **every** particle effect's update (`EffectInstance::f_Update`, the engine: battle, backdrop, the stage's fires, previews) |
 | `update.anim` | every clip player (`AnimPlayer::f_Update`) |
 | `update.stage3d` | the 3D stages' requests and loading (`BattleStage::f_Request` / `f_Poll`) |
@@ -78,6 +78,31 @@ too (`GameUi::f_Sync` called `DirtyAllVariables`). Now only the screens on show 
 frame it closes: F30's map, `update.ui` 0.42 → 0.21 ms in Release, 6.1 → 1.6 ms in Debug (48 → 60 fps). In Debug the
 largest left is `render.walk3d` (10 ms). Judge the speed in Release (`tools\build.cmd`, or Visual Studio's
 `windows-release` configuration); Debug is for stepping through the code.
+
+## 4b. The Debug build at 22 fps (2026-12-02)
+
+The owner's F4 showed the first-person floor at 22.6 fps: `render.walk3d` 24.5 ms (CPU) and the 3D view ~35 ms on the GPU.
+It was the **Debug build** (`Build/windows-debug`); Release ran the same scene uncapped at ~1.2 ms a frame. Two causes:
+
+| Cause | Fix | Debug, first person (uncapped) |
+|---|---|---|
+| bgfx's `bgfx_compile_shaders` compiles every shader with `-O 0` in Debug: the floor's shader (4 lights, 3×3 shadow taps, fog) ~35× slower on the GPU | `toms_compile_shaders` (`cmake/TomsShaders.cmake`): the same, `-O 3` in every configuration (bgfx's file not edited) | 37.8 → **5.9 ms** a frame |
+| the walking scene looked into `stage3d.json`'s json every frame, for every sprite (`value()` copies whole objects); the floor's stage row was made and turned to text 3 times a frame | `Game::Stage3DView` (`f_LoadStage3DView`): its values read once; the row and its key kept until the floor changes (`f_Walk3DStage`, `f_Walk3DStageKey`, `BattleStage::f_Request` with the key) | `render.walk3d` 24.5 → **1.8 ms** |
+
+Release, first person, uncapped: 1.2 → 0.45 ms a frame. **Judge speed in Release** (`Build/windows-release`); Debug is for
+stepping through code.
+
+**The main screen at 54 fps (Debug, the same day).** Its "GPU 17.8 ms" was the wait for the screen (with vsync the GPU
+figure grows to fill the frame); the frame was CPU: `update.ui` 7.3 ms and `update.game` 5.6 ms.
+
+| Cause | Fix | Debug, main screen, the owner's save (2670×1956, uncapped) |
+|---|---|---|
+| every third-party library unoptimised in Debug (RmlUi most: `update.ui`) | `cmake/TomsDependencies.cmake`: in Debug (MSVC) the fetched libraries are compiled `/O2 /Ob2` (no `/Od`, `/Ob0`, `/RTC1`); the runtime `/MDd` and `_DEBUG` stay, so they share the game's STL. The game's own code stays `/Od`. `TOMS_DEBUG_OPTIMIZE_DEPS=OFF` turns it off | `update.ui` 7.3 → 4.5 ms |
+| the Events tab's news dot made the whole event log every frame (every chapter and event, with its texts): 5.6 ms with a save well into the story | looked at twice a second (`m_iEventLogCheckEveryMs`); measured as `update.event_log` | `update.game` 5.75 → 0.3 ms |
+| together | | **87 → 165 fps** (Release: ~2400 fps) |
+
+**Where it writes** (the owner: dumps, logs and test data in a folder git does not take): `log/toms.log` and
+`log/perf_dumps/` beside the game, `**/save/cache/` (the sky cache) and `perf_dumps/` (the old place) ignored too.
 
 ## 5. Files
 

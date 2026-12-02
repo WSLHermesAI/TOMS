@@ -35,7 +35,7 @@
 | 對話框「graphics could not start」 | 選用的 bgfx 後端失敗 | 更新顯示卡驅動程式；試試 `--renderer=d3d11` 或 `--renderer=opengl` |
 | 對話框「Game assets were not found」 | exe 找不到 `assets\media` | 還原它（`git checkout -- assets`），或傳入 `--assets=<path>` / 設定 `ASSET_DIR` |
 | 對話框「The UI files were not found」 | 缺少 `assets\media\ui` 或 `assets\media\fonts\NotoSansCJKtc-TOMS.otf` | 還原它們：`git checkout -- assets` |
-| 對話框「The game UI could not start」+ 一個 `.rml` 名稱 | 某個 RML/RCSS 檔有錯 | 主控台 / `toms.log` 中有 RmlUi 的訊息；修正檔案後重新啟動（或在執行中的遊戲按 F5） |
+| 對話框「The game UI could not start」+ 一個 `.rml` 名稱 | 某個 RML/RCSS 檔有錯 | 主控台 / `log/toms.log` 中有 RmlUi 的訊息；修正檔案後重新啟動（或在執行中的遊戲按 F5） |
 | UI 中某個字元顯示成空白（一個空隙） | 該字元不在精簡過的 UI 字型中 | `python tools/make_ui_font.py`（[01](../../gameplay/01_RMLUI.md#editing-the-ui)） |
 | 遊戲右上角出現黃色「!」 | RmlUi 記錄了一則警告 | 按 F8（RmlUi 除錯器）閱讀它 |
 | 編輯器啟動後出現「ui_editor.exe - Qt6Core.dll was not found」 | Qt DLL 不在 exe 旁邊 | 重新建置（每次連結後都會執行 windeployqt），或把 `<Qt 套件>\bin` 加進 `PATH` |

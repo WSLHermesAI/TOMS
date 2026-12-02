@@ -177,6 +177,8 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
     }
     // walking a floor in 3D (data/stage3d.json, docs/gameplay/24)
     m_jStage3D = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStage3d));
+    m_jKeyMap = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
+    f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_LoadFogSettings();   // its "fog" (docs/gameplay/28_STAGE_FOG.md)
     f_LoadFpCamera(-1);    // its first-person camera (docs/gameplay/29)
     m_jDebug = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)

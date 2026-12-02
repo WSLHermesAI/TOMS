@@ -1,0 +1,15 @@
+{
+  "_comment": "The numpad in first person (docs/gameplay/29_FIRST_PERSON_VIEW.md): its keys sit as the screen's buttons do. Numpad 9 turns him east, 8 twice walks him forward, 4 steps him aside (north): the same moves as walk_first_person's E, up, up, left, the same place.",
+  "scene": "stage",
+  "stage": "F01",
+  "viewMode": "firstPerson",
+  "test": {
+    "frames": 90,
+    "keys": "kp9@10,kp8@25,kp8@40,kp4@55"
+  },
+  "expect": {
+    "walk3d": true,
+    "facing": 1,
+    "at": [4, 13]
+  }
+}

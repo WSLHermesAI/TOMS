@@ -101,8 +101,7 @@ void Game::f_ApplyDownloadFormat(int l_iIdx) {
 bool Game::f_GateShown() const { return m_oGate.m_bOn && !m_oTitle.f_IsOpen() && !m_bMainOpen; }
 
 std::string Game::f_LookOf(const Stage& l_oSt) const {
-    const nlohmann::json l_jLooks = m_jStage3D.value(toms::field::g_pszLooks, nlohmann::json::object());
-    return l_jLooks.contains(l_oSt.m_strTheme) ? l_oSt.m_strTheme : m_jStage3D.value(toms::field::g_pszDefaultLook, std::string("castle"));
+    return m_oS3.m_mapLooks.count(l_oSt.m_strTheme) ? l_oSt.m_strTheme : m_oS3.m_strDefaultLook;   // (stage3d.json, read once: f_LoadStage3DView)
 }
 
 std::vector<std::string> Game::f_FloorParts(const Stage& l_oSt) const {

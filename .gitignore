@@ -10,6 +10,14 @@ CMakeUserPresets.json
 *.user
 # runtime files written next to the exe
 toms.log
+# the game's log and the performance checker's dumps (log/toms.log, log/perf_dumps), wherever the game runs from (the
+# exe's folder, or assets/ for a scenario run by hand); perf_dumps/: their older place. The owner, 2026-12-02: "all dump,
+# log or test data should [be] in an uncommitted folder"
+log/
+perf_dumps/
+# the 3D stages' sky cache, written beside the saves (save/cache/): assets/save/ holds committed save files, so only the
+# cache is ignored there
+**/save/cache/
 # runtime saves when the game runs from the repo root (under out/ they are already ignored).
 # Root-anchored: src/core/game/save/ is source code.
 /save/

@@ -124,14 +124,18 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
     }
 
     toms::JobSystem::f_Start();   // worker threads for parallel work (once; none in the single-threaded web build)
-    toms::Logger::f_Instance().f_SetFile("toms.log");
+    {   // the log in log/ (with the perf dumps, log/perf_dumps): a folder git ignores wherever the game runs from
+        std::error_code l_oEc;
+        std::filesystem::create_directories("log", l_oEc);
+        toms::Logger::f_Instance().f_SetFile("log/toms.log");
+    }
     toms::Logger::f_Instance().f_SetLevel(toms::LogLevel::Info);
     TOMS_LOG_INFO("TOMS start (bgfx host, C++{})", __cplusplus / 100);
 
     m_upGame = std::make_unique<Game>();
     if (l_oOpts.m_fUiScale != 1.0f) m_upGame->f_SetUiScale(l_oOpts.m_fUiScale);
     if (!m_upGame->f_LoadAssets(m_strAssetDir)) {   // creates the renderer: `new Renderer()` = BgfxRenderer
-        l_strError = "Game::loadAssets failed for\n  " + m_strAssetDir + "\nSee the console / toms.log for the file that failed.";
+        l_strError = "Game::loadAssets failed for\n  " + m_strAssetDir + "\nSee the console / log/toms.log for the file that failed.";
         m_pRenderer = dynamic_cast<BgfxRenderer*>(m_upGame->f_Renderer());
         f_Stop();
         return false;
@@ -141,6 +145,7 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
     f_NameViews();   // the GPU's time per view, by name (the performance checker, F4)
     m_upGame->f_SetHotReload(l_oOpts.m_bHotReload);
     m_bWatchUi = l_oOpts.m_bHotReload;
+    f_LoadKeyMap();   // which keys walk and turn (data/keymap.json)
     if (!m_pRenderer) {
         l_strError = "internal: Game did not create a BgfxRenderer (is game/compat first on the include path?)";
         f_Stop();
@@ -334,6 +339,39 @@ void GameSession::f_Stop() {
     if (m_oImgui.f_Ready()) m_oImgui.f_Shutdown();
 }
 
+bool f_KeyFromName(const std::string& l_strN, Key& l_eOut) {
+    static const struct { const char* m_pszName; Key m_eKey; } l_arrTable[] = {
+        {toms::field::g_pszUp, Key::Up}, {toms::field::g_pszDown, Key::Down}, {toms::field::g_pszLeft, Key::Left}, {toms::field::g_pszRight, Key::Right},
+        {toms::field::g_pszW, Key::W}, {toms::field::g_pszA, Key::A}, {toms::field::g_pszS, Key::S}, {toms::field::g_pszD, Key::D},
+        {toms::field::g_pszEnter, Key::Enter}, {toms::field::g_pszSpace, Key::Space}, {toms::field::g_pszEsc, Key::Escape}, {toms::field::g_pszTab, Key::Tab},
+        {toms::field::g_pszF1, Key::F1}, {toms::field::g_pszF2, Key::F2}, {toms::field::g_pszF4, Key::F4}, {toms::field::g_pszCtrl, Key::Ctrl}, {toms::field::g_pszPlus, Key::Plus}, {toms::field::g_pszMinus, Key::Minus}, {toms::field::g_pszF5, Key::F5}, {toms::field::g_pszF8, Key::F8},
+        {toms::field::g_pszI, Key::I}, {toms::field::g_pszB, Key::B}, {toms::field::g_pszC, Key::C}, {toms::field::g_pszQ, Key::Q}, {toms::field::g_pszE, Key::E},
+        {toms::field::g_pszF, Key::F}, {toms::field::g_pszG, Key::G}, {toms::field::g_pszH, Key::H},   // the battle: guard, super, the active
+        {"1", Key::Num1}, {"2", Key::Num2}, {"3", Key::Num3}, {"4", Key::Num4}, {"5", Key::Num5}, {"6", Key::Num6},   // the top row
+        {"7", Key::Num7}, {"8", Key::Num8}, {"9", Key::Num9},
+        {toms::field::g_pszKp1, Key::Kp1}, {toms::field::g_pszKp2, Key::Kp2}, {toms::field::g_pszKp3, Key::Kp3},   // the numpad (docs/gameplay/29)
+        {toms::field::g_pszKp4, Key::Kp4}, {toms::field::g_pszKp5, Key::Kp5}, {toms::field::g_pszKp6, Key::Kp6},
+        {toms::field::g_pszKp7, Key::Kp7}, {toms::field::g_pszKp8, Key::Kp8}, {toms::field::g_pszKp9, Key::Kp9},
+    };
+    for (auto& l_oE : l_arrTable) if (l_strN == l_oE.m_pszName) { l_eOut = l_oE.m_eKey; return true; }
+    return false;
+}
+
+// data/keymap.json "walk" -> each walking action's keys (the owner, 2026-12-02: "not hard code key to game UI button, make
+// a key map file"). A name the table does not know is said once and left out.
+void GameSession::f_LoadKeyMap() {
+    for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
+        m_arrWalkKeys[(size_t)l_iA].clear();
+        for (const std::string& l_strName : m_upGame->f_KeysOf(toms::field::g_pszWalk, toms::walk_action::g_arrAll[l_iA])) {
+            Key l_eK = Key::Count;
+            if (f_KeyFromName(l_strName, l_eK)) m_arrWalkKeys[(size_t)l_iA].push_back(l_eK);
+            else std::fprintf(stderr, "[keymap] walk %s: no key named \"%s\" (data/keymap.json)\n", toms::walk_action::g_arrAll[l_iA], l_strName.c_str());
+        }
+        if (m_arrWalkKeys[(size_t)l_iA].empty())
+            std::fprintf(stderr, "[keymap] walk %s has no key (data/keymap.json)\n", toms::walk_action::g_arrAll[l_iA]);
+    }
+}
+
 bool GameSession::f_KeyPressed(const InputState& l_oIn, Key l_eK) {
     const bool l_bNow = l_oIn.f_IsDown(l_eK);
     const bool l_bFired = l_bNow && !m_arrKeyWas[(size_t)l_eK];
@@ -430,20 +468,24 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             else if (l_oG.f_PlayerMenuOpen() || !l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu((int)Tab::Status); }
         }
         {   // held movement repeats (level state, not edge)
-            int l_iYdir = 0;
-            if (l_oIn.f_IsDown(Key::Up) || l_oIn.f_IsDown(Key::W)) l_iYdir = -1;
-            else if (l_oIn.f_IsDown(Key::Down) || l_oIn.f_IsDown(Key::S)) l_iYdir = 1;
+            // the walking actions' keys: data/keymap.json "walk" (m_arrWalkKeys, toms::walk_action's order). The steps go
+            // f_SetMoveHeldX / Y (held: they repeat); a key just pressed lights its action's button and turns the turns.
+            // (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
+            enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT };
+            auto l_fnHeld = [&](int l_iA) {
+                for (Key l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
+                return false;
+            };
+            const int l_iYdir = l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : 0;
             l_oG.f_SetMoveHeldY(l_iYdir);
-            int l_iXdir = 0;
-            if (l_oIn.f_IsDown(Key::Left) || l_oIn.f_IsDown(Key::A)) l_iXdir = -1;
-            else if (l_oIn.f_IsDown(Key::Right) || l_oIn.f_IsDown(Key::D)) l_iXdir = 1;
+            const int l_iXdir = l_fnHeld(eLEFT) ? -1 : l_fnHeld(eRIGHT) ? 1 : 0;
             l_oG.f_SetMoveHeldX(l_iXdir);
-            // first person (docs/gameplay/29): Q / E turn the camera a quarter left / right (the arrows step; the menu's
-            // own Q / E switch its tabs)
-            if (!l_oG.f_PlayerMenuOpen() && !l_oG.f_ModalActive()) {
-                if (f_KeyPressed(l_oIn, Key::Q)) l_oG.f_FpRotate(-1);
-                if (f_KeyPressed(l_oIn, Key::E)) l_oG.f_FpRotate(1);
-            }
+            if (!l_oG.f_PlayerMenuOpen() && !l_oG.f_ModalActive())
+                for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
+                    bool l_bPressed = false;
+                    for (Key l_eK : m_arrWalkKeys[(size_t)l_iA]) l_bPressed = l_bPressed || f_KeyPressed(l_oIn, l_eK);
+                    if (l_bPressed) l_oG.f_FpPadAction(toms::walk_action::g_arrAll[l_iA]);
+                }
         }
         if (l_oG.f_InDialogueFlag()) {
             if (l_bUpPressed)   l_oG.f_DlgMoveSel(-1);
@@ -613,22 +655,27 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     // entered, drawn while the walking scene is on the screen (the same views: never with the battle's stage or the
     // title's scene). Scripted runs wait for it (their pictures never depend on the disk's speed).
     bool l_bWalk = false;
-    const nlohmann::json l_jWalk = l_bScene ? nlohmann::json() : l_oG.f_Walk3DStage();
+    // (the game keeps the row and its key, made again only when the floor changes: no json made or turned to text a frame)
+    static const nlohmann::json l_jNoWalk;
+    const nlohmann::json& l_jWalk = l_bScene ? l_jNoWalk : l_oG.f_Walk3DStage();
+    const std::string& l_strWalkKey = l_oG.f_Walk3DStageKey();
     if (!l_jWalk.is_null()) {
         if (!m_upWalkStage) m_upWalkStage = std::make_unique<BattleStage>();
         {
             toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateStage3D);
-            m_upWalkStage->f_Request(l_jWalk, m_strAssetDir, m_bBattle3DWait);
+            m_upWalkStage->f_Request(l_jWalk, l_strWalkKey, m_strAssetDir, m_bBattle3DWait);
         }
         std::string l_strWhy;
         if (!m_upWalkStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[walk3d] the floor cannot load: %s\n", l_strWhy.c_str());
-        if (!l_bStage && l_uDeviceW > 0 && l_uDeviceH > 0 && l_oG.f_WalkSceneShown() && m_upWalkStage->f_ReadyFor(l_jWalk.dump())) {
+        if (!l_bStage && l_uDeviceW > 0 && l_uDeviceH > 0 && l_oG.f_WalkSceneShown() && m_upWalkStage->f_ReadyFor(l_strWalkKey)) {
             toms::perf::Scope l_oP(toms::perf::section::g_pszRenderStageWalk);
             const Game::Walk3DCamera l_oWc = l_oG.f_Walk3DCamera(l_iDtMs / 1000.0f);
             BattleStage::Camera l_oCam;
             l_oCam.m_v3Eye = l_oWc.m_v3Eye;
             l_oCam.m_v3Look = l_oWc.m_v3Look;
             l_oCam.m_fFovYDeg = l_oWc.m_fFovYDeg;
+            l_oCam.m_v4SeeThrough = l_oWc.m_v4SeeThrough;   // the walls hiding the first-person hero (docs/gameplay/29)
+            l_oCam.m_fSeeThroughAlpha = l_oWc.m_fSeeThroughAlpha;
             l_oCam.m_bLight = l_oG.f_Battle3DLight();   // Settings > 3D battle: light: no point lights here either
             for (const Game::Battle3DLight& l_oL : l_oG.f_Walk3DLights())   // the stairs' lights, the nearest first
                 l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
@@ -657,7 +704,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     if (!l_bWalk) l_oG.f_SetWalk3DView(false, glm::mat4(1.0f), glm::vec2(0.0f), glm::vec4(0.0f));
     // the next scene still on its way (the floor's model, the battle's stage): after a moment, the loading circle
     const bool l_bWalkComing = !l_bScene && !l_bStage && !l_bWalk && !l_jWalk.is_null() && l_oG.f_WalkSceneShown() &&
-                               !(m_upWalkStage && m_upWalkStage->f_Failed(l_jWalk.dump()));
+                               !(m_upWalkStage && m_upWalkStage->f_Failed(l_strWalkKey));
     const bool l_bBattleComing = l_pStage && !l_bStage && !(m_upBattleStage && m_upBattleStage->f_Failed(l_pStage->dump()));
     l_oG.f_SetSceneLoading(l_bWalkComing || l_bBattleComing, l_iDtMs);
     m_pRenderer->f_SetSceneViews(TitleScene::m_u16FirstView, l_bScene ? m_upTitleScene->f_ViewCount() : l_bStage ? m_upBattleStage->f_ViewCount() : l_bWalk ? m_upWalkStage->f_ViewCount() : 0);

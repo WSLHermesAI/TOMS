@@ -24,6 +24,16 @@
 - 鏡頭在移動與轉向後緩緩跟上（不會跳）。
 - **六個按鈕**只在第一人稱時出現在畫面右下角：十字形的四個移動（↑ 前、↓ 後、← → 側移），以及十字上方兩角、在 ↑ 旁邊的兩個轉向
   （底色稍藍、箭頭彎曲）。按一下就是一個動作；剛按下的那個會亮成金色一下。
+- **數字鍵盤**（擁有者 2026-12-02：「鍵盤右邊的 1-9 鍵……套用到 UI」）：按鍵的位置和按鈕一樣。**8 / 2** 前進／後退，**4 / 6** 側移，
+  **7 / 9** 向左／右轉；每個鍵都會讓對應的按鈕亮起。8 2 4 6 走方向鍵的路線，所以按住會重複（俯視時往北／南／西／東）；1、3、5 沒有
+  按鈕，不做事。它們是 `Key::Kp1`..`Kp9`（上排數字鍵仍是 `Num1`..`Num9`，商店用）；情境中寫 `"kp1"`..`"kp9"`
+  （`scenario.walk_numpad`）。
+- **所有走路的按鍵都來自 `assets/data/keymap.json`**（擁有者 2026-12-02：「不要把按鍵寫死在遊戲 UI 按鈕上，做一個按鍵對應檔」），
+  `"walk"` 區：每個動作（`forward`、`back`、`left`、`right`、`turnLeft`、`turnRight`；`toms::walk_action`）與它的按鍵名稱，目前是
+  `up w kp8`、`down s kp2`、`left a kp4`、`right d kp6`、`q kp7`、`e kp9`。每個畫面按鈕屬於一個動作（`FpPadButton::m_pszAction`）；
+  該動作的按鍵會讓它亮起（`Game::f_FpPadAction`）。主程式讀一次對應（`GameSession::f_LoadKeyMap`）；按鍵名稱是同一張表
+  `f_KeyFromName`（game_session.cpp），和情境的 `"keys"` 共用；不認得的名稱會寫在 log（`[keymap] walk forward: no key named ...`）。
+  選單自己的按鍵（方向鍵、Enter、切換分頁的 Q / E）不在其中。
 - 走進怪物會開始戰鬥、物品會被撿起、有鑰匙時門會打開：都和以前一樣。`f_MovePlayer` 不變，只改變箭頭的解讀方式
   （`Game::f_MoveByArrow`）。
 
@@ -61,6 +71,13 @@
   位置（跟著鏡頭滑動，不會一格一格跳），**高 1.0 公尺**（`heroHeight`；這麼近 1.6 公尺會填滿畫面），在他那格中心**前方 0.25 公尺**
   （`heroAhead`），腳下有影子圓盤。鏡頭近於 0.8 公尺時他會淡出（0.45 公尺時消失：近鏡頭，或背後緊貼著牆）。`showHero` 為 false：不畫出。
   除錯：遊戲 > First-person camera 有 **Show hero**、**Hero height** 與 **Hero ahead**（按 Save 存檔）。
+- **擋住他的牆會半透明**（擁有者 2026-12-02：「鏡頭改變高度或後退距離時，若牆擋住角色的視線，讓牆半透明」）：在鏡頭到他身體中心的
+  錐形內（他周圍 `heroHeight` × 0.65 公尺，往鏡頭變細；地板除外）的牆以 **alpha 0.5** 畫在他上面，讓他從牆中透出來，其餘的牆仍是實的。
+  分兩次畫：樓層模型先略過錐形內（`fs_mesh.sc` 的 `u_seeThrough`），再由 `GltfRenderer::f_DrawSeeThrough` 只畫錐形內、混色、最後才畫
+  （在英雄之後）。由 `f_Walk3DCamera` 設定；視窗中的 **See-through walls**，`stage3d.json` 的 `seeThrough` 與 `seeThroughAlpha`（0.5）。
+  （起初是每隔一個像素不畫；擁有者要求真正的 alpha：「alpha 設為 0.5，不是 1」。）
+  大小：`heroHeight` × 0.65 公尺 × **`seeThroughSize`**（2：擁有者 2026-12-02「放大 2 倍」），視窗中的 **See-through size** 滑桿
+  （按 Save 存檔）。
 - **迷霧**（[28](28_STAGE_FOG.md)）和俯視時一樣。4 格清楚、6 格消失，看起來就像走廊沒入黑暗；看過的格子會被記住。
 - 名牌、畫面邊緣的樓梯徽章、地面記號：和以前一樣。
 

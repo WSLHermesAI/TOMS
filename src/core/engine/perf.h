@@ -33,6 +33,7 @@ inline constexpr const char g_pszUpdateBattleRig[]     = "update.battle_rig";   
 inline constexpr const char g_pszUpdateMonsterRig[]    = "update.monster_rig";     // the monsters' clips in a battle
 inline constexpr const char g_pszUpdateBattleFx[]      = "update.battle_fx";       // the battle's effects (their particles inside)
 inline constexpr const char g_pszUpdateBackdrop[]      = "update.backdrop";        // the battle's painted backdrop
+inline constexpr const char g_pszUpdateEventLog[]      = "update.event_log";       // the Events tab's news dot (its entries counted)
 inline constexpr const char g_pszUpdateBattleLogic[]   = "update.battle_logic";    // the fight's clocks, moves, plays
 inline constexpr const char g_pszUpdateParticles[]     = "update.particles";       // every particle effect (EffectInstance)
 inline constexpr const char g_pszUpdateAnim[]          = "update.anim";            // every clip player (AnimPlayer)
@@ -310,7 +311,9 @@ private:
     double m_dLastDumpS = -1e9;
     std::vector<std::string> m_vCauses;   // the causes already dumped this run
     int m_iDumps = 0;
-    std::string m_strDumpDir = "perf_dumps", m_strContext, m_strLastDump;
+    // in log/ beside the game's other output (log/toms.log), a folder git ignores (the owner, 2026-12-02: "all dump, log or
+    // test data should [be] in an uncommitted folder")
+    std::string m_strDumpDir = "log/perf_dumps", m_strContext, m_strLastDump;
 };
 
 // Times the block it lives in into its section.

@@ -118,7 +118,7 @@ set_property(DIRECTORY ${CMAKE_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT toms_game
 
 # Shipping: a normal Windows app (no console window when double-clicked). main() stays the entry
 # point (SDL_MAIN_HANDLED), so the linker is told to start there. Errors still show as popups;
-# the log goes to toms.log next to the exe.
+# the log goes to log/toms.log next to the exe.
 option(TOMS_WINDOWED_EXE "Build toms_game.exe without a console window (the shipping preset sets this)" OFF)
 if(MSVC AND TOMS_WINDOWED_EXE)
     set_target_properties(toms_game PROPERTIES WIN32_EXECUTABLE ON)

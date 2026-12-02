@@ -182,10 +182,11 @@ struct GltfRenderer::Impl {
     // The fog (Frame's fog, fs_mesh.sc): its uniforms, the seen map (R8, a tile a texel, a border of never-seen
     // tiles around it) and the kind of what is drawn now (f_DrawSprites' m_iFogKind; 0 for the models).
     bgfx::UniformHandle m_oSFogSeen = BGFX_INVALID_HANDLE, m_oUFog = BGFX_INVALID_HANDLE, m_oUFogColor = BGFX_INVALID_HANDLE,
-                        m_oUFogMap = BGFX_INVALID_HANDLE, m_oUFogKind = BGFX_INVALID_HANDLE;
+                        m_oUFogMap = BGFX_INVALID_HANDLE, m_oUFogKind = BGFX_INVALID_HANDLE, m_oUSeeThrough = BGFX_INVALID_HANDLE;
     bgfx::TextureHandle m_oFogSeen = BGFX_INVALID_HANDLE, m_oFogNone = BGFX_INVALID_HANDLE;
     int m_iFogW = 0, m_iFogH = 0, m_iFogVersion = -1;
     float m_fFogKind = 0.0f;
+    bool m_bSeeThroughPass = false;            // f_DrawSeeThrough: only the cone's pixels, blended, drawn last
     bgfx::TextureHandle m_oWhite = BGFX_INVALID_HANDLE, m_oFlatNormal = BGFX_INVALID_HANDLE;
     bool m_bReady = false;
     uint16_t m_u16Base = 0, m_u16View = 0;             // first view id; the opaque view (base + kMaxShadowTiles)
@@ -309,6 +310,7 @@ bool GltfRenderer::f_Init() {
     l_oR.m_oUFogColor = bgfx::createUniform("u_fogColor", bgfx::UniformType::Vec4);
     l_oR.m_oUFogMap = bgfx::createUniform("u_fogMap", bgfx::UniformType::Vec4);
     l_oR.m_oUFogKind = bgfx::createUniform("u_fogKind", bgfx::UniformType::Vec4);
+    l_oR.m_oUSeeThrough = bgfx::createUniform("u_seeThrough", bgfx::UniformType::Vec4);
     {
         static const uint8_t l_u8None = 0;   // (bound while there is no seen map: every tile never seen)
         l_oR.m_oFogNone = bgfx::createTexture2D(1, 1, false, 1, bgfx::TextureFormat::R8, BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(&l_u8None, 1));
@@ -350,7 +352,7 @@ void GltfRenderer::f_Shutdown() {
                                   l_oR.m_oUMeshFlags, l_oR.m_oUMatParams, l_oR.m_oULightPos, l_oR.m_oULightDirs, l_oR.m_oULightColors, l_oR.m_oULightSpot, l_oR.m_oULightCount,
                                   l_oR.m_oUShadowMtx, l_oR.m_oUShadowRect, l_oR.m_oSAnimTex, l_oR.m_oSSpecular, l_oR.m_oSSpecularColor, l_oR.m_oUSpecular, l_oR.m_oSEnv,
                                   l_oR.m_oUEnvParams, l_oR.m_oUEnvSH, l_oR.m_oUEnvSky, l_oR.m_oUSkyMtx, l_oR.m_oSFogSeen, l_oR.m_oUFog, l_oR.m_oUFogColor,
-                                  l_oR.m_oUFogMap, l_oR.m_oUFogKind})
+                                  l_oR.m_oUFogMap, l_oR.m_oUFogKind, l_oR.m_oUSeeThrough})
         bgfx::destroy(l_oU);
     for (bgfx::TextureHandle* l_pT : {&l_oR.m_oFogSeen, &l_oR.m_oFogNone}) {
         if (bgfx::isValid(*l_pT)) bgfx::destroy(*l_pT);
@@ -647,6 +649,14 @@ void GltfRenderer::f_ClearEnvironment() {
 
 bool GltfRenderer::f_HasEnvironment() const { return bgfx::isValid(m_upImpl->m_oEnvTex); }
 
+void GltfRenderer::f_DrawSeeThrough(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement) {
+    Impl& l_oR = *m_upImpl;
+    if (l_oR.m_oFrame.m_v4SeeThrough.w <= 0.0f) return;
+    l_oR.m_bSeeThroughPass = true;
+    f_Draw(l_oGpu, l_oPose, l_mat4Placement, false);
+    l_oR.m_bSeeThroughPass = false;
+}
+
 void GltfRenderer::f_Draw(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement, bool l_bCastShadows) {
     Impl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady || !l_oGpu.m_pModel || l_oPose.f_Worlds().size() != l_oGpu.m_pModel->m_vNodes.size()) return;
@@ -738,7 +748,7 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     Impl& l_oR = *m_upImpl;
     const Frame& l_oF = l_oR.m_oFrame;
     const bool l_bGlass = l_oMat.m_fTransmission > 0.0f;
-    const bool l_bBlend = l_bGlass || l_oMat.m_bAdditive || l_oMat.m_eAlphaMode == gltf::AlphaMode::Blend;
+    const bool l_bBlend = l_oR.m_bSeeThroughPass || l_bGlass || l_oMat.m_bAdditive || l_oMat.m_eAlphaMode == gltf::AlphaMode::Blend;
 
     // Shadow casters: opaque and masked triangles, into every tile.
     if (l_bCastShadows && l_oR.m_iTiles > 0 && !l_bBlend && l_oP.m_eTopology == gltf::Topology::Triangles) {
@@ -809,13 +819,16 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
         const bool l_bSeen = bgfx::isValid(l_oR.m_oFogSeen) && l_oR.m_iFogW > 0;
         const float l_fU = l_bSeen ? 1.0f / (float)(l_oR.m_iFogW + 2) : 0.0f, l_fV = l_bSeen ? 1.0f / (float)(l_oR.m_iFogH + 2) : 0.0f;
         const glm::vec4 l_v4FogMap(l_fU, l_fV, l_fU, l_fV);
-        const glm::vec4 l_v4FogKind(l_oR.m_fFogKind, l_oF.m_bFogCheap ? 1.0f : 0.0f, 0.0f, 0.0f);
+        // z: the see-through pass (1: only the cone's pixels, w their alpha; 0: the cone's pixels left out)
+        const glm::vec4 l_v4FogKind(l_oR.m_fFogKind, l_oF.m_bFogCheap ? 1.0f : 0.0f, l_oR.m_bSeeThroughPass ? 1.0f : 0.0f,
+                                    std::clamp(l_oF.m_fSeeThroughAlpha, 0.0f, 1.0f));
         bgfx::setTexture(10, l_oR.m_oSFogSeen, l_bSeen ? l_oR.m_oFogSeen : l_oR.m_oFogNone,
                          l_oF.m_bFogCheap ? (BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP) : UINT32_MAX);
         bgfx::setUniform(l_oR.m_oUFog, &l_v4Fog);
         bgfx::setUniform(l_oR.m_oUFogColor, &l_v4FogColor);
         bgfx::setUniform(l_oR.m_oUFogMap, &l_v4FogMap);
         bgfx::setUniform(l_oR.m_oUFogKind, &l_v4FogKind);
+        bgfx::setUniform(l_oR.m_oUSeeThrough, &l_oF.m_v4SeeThrough);
     }
 
     // State. glTF front faces are counter-clockwise: cull the clockwise ones (the other way
@@ -834,7 +847,8 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     const bgfx::ProgramHandle l_oProg = l_oColourProg;
     if (l_bBlend) {   // the second view sorts these far to near
         const glm::vec3 l_v3Cc = glm::vec3(l_mat4SortBase * glm::vec4((l_oP.m_v3BoundsMin + l_oP.m_v3BoundsMax) * 0.5f, 1.0f));
-        const float l_fDist = l_fSortDistance >= 0.0f ? l_fSortDistance : glm::length(l_v3Cc - l_oF.m_v3Eye);
+        // (the see-through pass: nearest of all, so drawn last, over the hero)
+        const float l_fDist = l_oR.m_bSeeThroughPass ? 0.0f : l_fSortDistance >= 0.0f ? l_fSortDistance : glm::length(l_v3Cc - l_oF.m_v3Eye);
         bgfx::submit(uint16_t(l_oR.m_u16View + 1), l_oProg, (uint32_t)std::min(l_fDist * 1000.0f, 4.0e9f));
     } else {
         bgfx::submit(l_oR.m_u16View, l_oProg);

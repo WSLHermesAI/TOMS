@@ -797,7 +797,11 @@ public:
     // tile map) drawn by the host with the battle stage's renderer, the map's sprites standing in it, the camera following ----
     // The floor's stage for the host's BattleStage (data/stage3d.json: its walls made into a model from the tile map,
     // its look's sky and light); null: no floor loaded.
-    nlohmann::json f_Walk3DStage() const;
+    // The floor's 3D stage row (BattleStage::f_Request) and its key (the row as text): made again only when the floor,
+    // its walls, its look or the view changes, not every frame (the owner, 2026-12-02: the debug build at ~22 fps). A null
+    // row: no 3D floor now.
+    const nlohmann::json& f_Walk3DStage() const;
+    const std::string& f_Walk3DStageKey() const;
     // The host each frame: the scene it should show is still loading (dt: ms since the last frame).
     void f_SetSceneLoading(bool l_bLoading, int l_iDtMs);
     // The walking scene is what the screen shows (no battle, dialogue, store, title or ending over it).
@@ -805,6 +809,8 @@ public:
     struct Walk3DCamera {
         glm::vec3 m_v3Eye{0.0f, 8.0f, 6.0f}, m_v3Look{0.0f};
         float m_fFovYDeg = 40.0f;
+        glm::vec4 m_v4SeeThrough{0.0f};   // first person: walls between the eye and the hero (xyz), w metres round, drawn half
+        float m_fSeeThroughAlpha = 0.5f;   // how much of them stays (firstPerson "seeThroughAlpha")
     };
     // This frame's camera: tilted down on the hero, catching up with him (dt: seconds since the last frame).
     Walk3DCamera f_Walk3DCamera(float l_fDtSeconds);
@@ -847,6 +853,7 @@ public:
     struct FpCamera {
         float m_fEye = 1.6f, m_fBack = 1.1f, m_fPitch = 16.0f, m_fFov = 62.0f;
         float m_fHeroHeight = 1.0f, m_fHeroAhead = 0.25f;   // the hero drawn in front of it: metres tall, metres ahead of his tile's middle
+        float m_fSeeThroughSize = 2.0f;   // the see-through wall's round about him: x heroHeight x 0.65 m (the owner, 2026-12-02: 2x)
     };
     FpCamera& f_FpCamera() { return m_oFpCam; }
     void f_LoadFpCamera(int l_iPreset);      // one of "cameras" (-1: firstPerson "camera", the default one)
@@ -855,6 +862,11 @@ public:
     int f_FpCameraCount() const;
     int f_FirstPersonFacing() const { return m_iFpFacing; }   // 0 north, 1 east, 2 south, 3 west
     void f_FpRotate(int l_iQuarters);        // the player turns the camera: Q / E, the screen's turn buttons (-1 left, +1 right)
+    // A walking action's key pressed (data/keymap.json "walk", toms::walk_action): the turns turn (first person), and its
+    // button on the screen lights. The steps themselves go f_SetMoveHeldX / Y (the host), so they repeat when held.
+    void f_FpPadAction(const std::string& l_strAction);
+    // data/keymap.json: the key names of one action of a section ("walk", "forward" -> "up", "w", "kp8").
+    std::vector<std::string> f_KeysOf(const char* l_pszSection, const char* l_pszAction) const;
     // The design canvas changed (the screen turned, canvas.h): the camera fits the new one at once, without easing.
     void f_CanvasChanged();
     // Files by key, never by path (assets/media/resources.json; the keys: res_keys.h, made by tools/make_res_keys.py).
@@ -1516,6 +1528,34 @@ private:
     glm::vec3 m_v3Walk3DLook{0.0f};                      // where the camera looks now (easing toward the hero)
     std::string m_strWalk3DFloor;                        // the floor it looked at (another floor: no easing)
     nlohmann::json m_jStage3D;                           // data/stage3d.json
+    nlohmann::json m_jKeyMap;                            // data/keymap.json: which keys do what (f_KeysOf)
+    // stage3d.json's values the walking scene reads every frame, read once when it loads (f_LoadStage3DView): looking
+    // into the json each frame copied whole objects for every sprite (docs/engine/25_PERFORMANCE.md)
+    struct Stage3DView {
+        float m_fWallHeight = 1.0f, m_fGroundRepeat = 2.0f, m_fStairShade = 0.5f;
+        int m_iLoadingDelayMs = 250;
+        std::vector<float> m_vViewScales;
+        std::string m_strShadow;                         // the soft disc's model ("" none)
+        float m_fSpriteShadow = 0.3f, m_fSpriteGlow = 0.5f, m_fSpriteLean = 20.0f;
+        bool m_bPaintedHero = false;
+        float m_fPaintedHeroHeight = 1.6f;
+        std::map<std::string, float> m_mapHeights;       // sprites heights by kind
+        float m_fHeightOther = 1.0f;
+        float m_fCamPitch = 55.0f, m_fCamDistance = 11.0f, m_fCamFov = 38.0f, m_fCamFollow = 7.0f, m_fCamLookAhead = 0.0f;
+        bool m_bStairLightsOff = false;
+        glm::vec3 m_v3StairUp{1.0f, 0.8f, 0.45f}, m_v3StairDown{0.45f, 0.65f, 1.0f};
+        float m_fStairLightIntensity = 6.0f, m_fStairLightRange = 3.0f;
+        float m_fStairSignSize = 1.0f, m_fStairSignSpeed = 0.8f;
+        float m_fFpWallHeight = 2.0f, m_fFpFollow = 12.0f, m_fFpTurn = 12.0f, m_fFpPadSize = 64.0f, m_fFpSeeThroughAlpha = 0.5f;
+        std::map<std::string, float> m_mapFpHeights;     // firstPerson heights by kind
+        int m_iFpCameraCount = 0;
+        std::string m_strDefaultLook = "castle";
+        std::map<std::string, nlohmann::json> m_mapLooks;   // each look's row (only copied when the floor's stage row is made)
+        std::map<std::string, glm::vec3> m_mapFogColors;     // a look's own "fogColor"
+    } m_oS3;
+    void f_LoadStage3DView();
+    mutable nlohmann::json m_jWalk3DStage;               // f_Walk3DStage's row, its key, and what it was made for
+    mutable std::string m_strWalk3DStageKey, m_strWalk3DStageFor;
     FogSettings m_oFog;                                  // stage3d.json "fog" (f_LoadFogSettings), F1 > Fog
     std::map<std::string, std::vector<uint8_t>> m_mapFogSeen;   // stage id -> its seen tiles (saved: "fogSeen")
     std::map<std::string, int> m_mapFogSeenWidth;        // stage id -> the width its seen tiles were made for
@@ -1580,7 +1620,7 @@ private:
     float f_Walk3DWallHeight() const;                    // the walls' height: the first-person view's own, taller
     void f_MoveByArrow(int l_iDx, int l_iDy);            // an arrow (key or screen): a step on the map, or forward / back / aside
     void f_FpTurn(int l_iQuarters);                      // +1 a quarter right, -1 left
-    struct FpPadButton { float m_fX, m_fY, m_fS; int m_iDx, m_iDy, m_iTurn; };   // a step (dx, dy) or a turn (-1 left, +1 right)
+    struct FpPadButton { float m_fX, m_fY, m_fS; int m_iDx, m_iDy, m_iTurn; const char* m_pszAction; };   // a step (dx, dy) or a turn; its keymap action
     FpCamera m_oFpCam;                                   // the first-person camera now (f_LoadFpCamera, F1 > View)
     bool m_bGameplayDebugShown = false;                  // System > Debug: gameplay's window is open
     // Its settings (docs/gameplay/29 §2): changed live in the window, written to settings.json by its Save button
@@ -1597,6 +1637,7 @@ private:
     int m_iFpCamPreset = 1;
     float m_fFpBackNow = 1.1f;                           // how far back it is this frame (closer where a wall is behind him)
     bool m_bFpShowHero = true;                           // the hero drawn in front of the first-person camera (firstPerson "showHero")
+    bool m_bFpSeeThrough = true;                         // walls in the way of him drawn half (firstPerson "seeThrough")
     std::vector<FpPadButton> f_FpPadButtons() const;     // the arrows on the screen: four steps, two turns (design pixels)
     bool f_FpPadPress(float l_fPx, float l_fPy);         // a press on one of them: its move (true: it took the press)
     void f_DrawFpPad();
@@ -2019,6 +2060,8 @@ private:
     bool m_bSlotReadOnly = false;   // the active slot holds a newer game's save: played, never written (docs/gameplay/05)
     int m_iPlayTimeSec = 0;     // this run's accumulated play time (shown in the Continue list)
     bool m_bSaveDirty = false;  // progress changed since the last slot write
+    int m_iEventLogCheckMs = 0;                 // since the Events tab's news dot last looked at the log (f_Update)
+    static constexpr int m_iEventLogCheckEveryMs = 500;
     int m_iSaveFlushMs = 0;     // countdown used to throttle autosave (see update())
     static constexpr int m_iAutosaveIntervalMs = 3000;   // flush at most this often, when dirty
     void f_MarkProgressDirty() { m_bSaveDirty = true; }

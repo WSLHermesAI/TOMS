@@ -25,6 +25,18 @@ looking is new.
 - **Six buttons** stand at the screen's bottom right in first person only: the four steps in a cross (↑ forward, ↓ back,
   ← → aside) and the two turns in its top corners, beside ↑ (their plates a little bluer, their arrows curling). A press
   is one move; the one just pressed lights up gold a moment.
+- **The numpad** (the owner, 2026-12-02: "make 1-9 key[s on the] right [of] the keyboard … apply to the UI"): its keys sit
+  as the buttons do. **8 / 2** forward / back, **4 / 6** aside, **7 / 9** turn left / right; each lights its button.
+  8 2 4 6 go the arrows' way, so they repeat when held (and move north / south / west / east from above); 1, 3 and 5 have
+  no button and do nothing. They are `Key::Kp1`..`Kp9` (the top row's digits stay `Num1`..`Num9`, the store's); in a
+  scenario `"kp1"`..`"kp9"` (`scenario.walk_numpad`).
+- **Every walking key comes from `assets/data/keymap.json`** (the owner, 2026-12-02: "not hard code key to game UI button,
+  make a key map file"), section `"walk"`: each action (`forward`, `back`, `left`, `right`, `turnLeft`, `turnRight`;
+  `toms::walk_action`) with its key names, today `up w kp8`, `down s kp2`, `left a kp4`, `right d kp6`, `q kp7`, `e kp9`.
+  Each screen button belongs to an action (`FpPadButton::m_pszAction`); a key of that action lights it
+  (`Game::f_FpPadAction`). The host reads the map once (`GameSession::f_LoadKeyMap`); the key names are one table,
+  `f_KeyFromName` (game_session.cpp), shared with the scenarios' `"keys"`; a name it does not know is said in the log
+  (`[keymap] walk forward: no key named ...`). The menus' own keys (their arrows, Enter, Q / E for the tabs) are not in it.
 - Walking into a monster starts its fight, an item is picked up, a door opens with its key: all as before.
   `f_MovePlayer` is the same; only the way an arrow is read changes (`Game::f_MoveByArrow`).
 
@@ -72,6 +84,15 @@ On a switch, the floor's model is made again with the walls of that view, behind
   his tile's middle (`heroAhead`), with his shadow disc. A camera closer than 0.8 m fades him out (gone by 0.45 m: the near
   camera, or a wall right behind him). `showHero` false: not drawn. Debug: gameplay > First-person camera has **Show hero**,
   **Hero height** and **Hero ahead** (saved with Save).
+- **A wall in the way of him is drawn half** (the owner, 2026-12-02: "if [the] camera change[s] height or back … [and a]
+  wall block[s] the vision to see the character, make [the] wall half transparent", then "set alpha to 0.5 not 1"): the wall inside
+  the cone from the camera to his middle (`heroHeight` × 0.65 m round him, narrowing to the camera; never the floor) is
+  drawn at **alpha 0.5** over him, so he shows through it, with the rest of the wall solid round it. Two passes: the floor's
+  model leaves the cone out (`fs_mesh.sc`, `u_seeThrough`), then `GltfRenderer::f_DrawSeeThrough` draws only the cone,
+  blended, after everything (the hero too). Set by `f_Walk3DCamera`; **See-through walls** in the window, `seeThrough`
+  and `seeThroughAlpha` (0.5) in `stage3d.json`. (At first every other pixel was left out: the owner asked for real alpha.)
+  Its size: `heroHeight` × 0.65 m × **`seeThroughSize`** (2: the owner, 2026-12-02, "make it bigger 2x"), the window's
+  **See-through size** slider (saved with Save).
 - **The fog** ([28](28_STAGE_FOG.md)) works as from above. Clear 4 tiles and gone by 6 reads as a corridor fading into the
   dark, and the tiles once seen are remembered.
 - Name plates, the stair badge at the screen's edge, the ground's marks: as before.

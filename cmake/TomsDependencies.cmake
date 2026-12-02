@@ -15,6 +15,24 @@
 # CMake file changes, and two configures cloning into the same folder at once would wreck it.
 include(FetchContent)
 set(FETCHCONTENT_QUIET OFF)
+
+# The Debug build's third-party libraries are compiled optimised (the owner, 2026-12-02; docs/engine/25_PERFORMANCE.md
+# §4b): unoptimised, RmlUi alone cost 7 ms a frame on the main screen. Only the libraries fetched below: the game's own
+# code stays /Od (stepped through in the debugger). /O2 /Ob2 for /Od /Ob0, and /RTC1 dropped (it cannot go with /O2); the
+# runtime (/MDd) and _DEBUG stay, so the libraries and the game still share one STL (_ITERATOR_DEBUG_LEVEL). Restored at
+# the end of this file. TOMS_DEBUG_OPTIMIZE_DEPS=OFF: every library unoptimised in Debug, as before.
+option(TOMS_DEBUG_OPTIMIZE_DEPS "Compile the third-party libraries optimised in the Debug build (MSVC)" ON)
+set(_toms_saved_c_flags_debug "${CMAKE_C_FLAGS_DEBUG}")
+set(_toms_saved_cxx_flags_debug "${CMAKE_CXX_FLAGS_DEBUG}")
+if(MSVC AND TOMS_DEBUG_OPTIMIZE_DEPS)
+    foreach(_toms_lang C CXX)
+        string(REPLACE "/Od" "/O2 /Ob2" _toms_f "${CMAKE_${_toms_lang}_FLAGS_DEBUG}")
+        string(REPLACE "/RTC1" "" _toms_f "${_toms_f}")
+        string(REPLACE "/Ob0" "" _toms_f "${_toms_f}")   # (Debug's "no inlining": /Ob2 above)
+        set(CMAKE_${_toms_lang}_FLAGS_DEBUG "${_toms_f}")
+    endforeach()
+    message(STATUS "[toms] Debug: third-party libraries compiled optimised (${CMAKE_CXX_FLAGS_DEBUG})")
+endif()
 set(TOMS_DEPS_DIR "${CMAKE_SOURCE_DIR}/Build/_deps-src" CACHE PATH
     "Downloaded third-party sources, shared by every preset (outside the repo to share across clones)")
 file(MAKE_DIRECTORY "${TOMS_DEPS_DIR}")
@@ -292,3 +310,7 @@ foreach(_t bgfx bx bimg bimg_decode bimg_encode shaderc fcpp glslang glsl-optimi
         set_target_properties(${_t} PROPERTIES FOLDER "third_party/bgfx")
     endif()
 endforeach()
+
+# (the Debug flags back as they were: the game's own code, added after this file, stays unoptimised in Debug)
+set(CMAKE_C_FLAGS_DEBUG "${_toms_saved_c_flags_debug}")
+set(CMAKE_CXX_FLAGS_DEBUG "${_toms_saved_cxx_flags_debug}")

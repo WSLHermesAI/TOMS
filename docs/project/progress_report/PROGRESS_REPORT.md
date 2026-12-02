@@ -15,6 +15,15 @@
 
 ## ▶ Next Step
 
+**See-through walls, the Debug build's frame rate, the numpad and a key map** (2026-12-02; [DAILY_2026-12-02.md](DAILY_2026-12-02.md); [engine 25](../../engine/25_PERFORMANCE.md) §4b, [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md)):
+- A wall hiding the first-person hero is drawn at alpha 0.5 in a cone round him (2× the first size; a second, blended pass).
+- The Debug build's low fps: shaders compiled `-O 3` in every configuration (`cmake/TomsShaders.cmake`), `stage3d.json`
+  read once, the third-party libraries optimised in Debug, the Events news dot twice a second. Debug first person
+  37.8 → 5.9 ms a frame; Debug main screen (the owner's save) 87 → 165 fps. Release first person 0.45 ms.
+- Logs and dumps in `log/` (ignored); `**/save/cache/` ignored.
+- Numpad 1–9 drive the walking buttons; every walking key comes from `assets/data/keymap.json`.
+- Committed. Changed-only 7 of 377, all passed. **Owner:** judge speed in Release; numpad 1 / 3 / 5 and the menus' keys open.
+
 **The floor in fog, a first-person view, the Debug: gameplay window** (2026-11-30, later; [DAILY_2026-11-30.md](DAILY_2026-11-30.md); [gameplay 28](../../gameplay/28_STAGE_FOG.md), [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md)):
 - Every floor in fog: 4 tiles clear, gone by 6; tiles once seen remembered (greyed), their monsters and things shown only in
   sight; walls do not block; saved per floor. In the mesh shader (`fs_mesh.sc`).

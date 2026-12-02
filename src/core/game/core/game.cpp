@@ -211,7 +211,12 @@ void Game::f_Update(int l_iDtMs) {
     if (m_fChapterCardMs > 0.0f) m_fChapterCardMs = std::max(0.0f, m_fChapterCardMs - (float)l_iDtMs);
     // The player menu's Events tab: an entry that appears or finishes lights a dot on ≡ (and on the
     // tab) and says so once. A load or a new game only takes the count (eventLogSeen_ = 0 there).
-    if (!m_oTitle.f_IsOpen()) {
+    // Looked at twice a second, not every frame: the log is made in full (every chapter and event with its texts), 5.6 ms a
+    // frame in the debug build with a save well into the story (docs/engine/25 §4b); a dot half a second later is the same.
+    m_iEventLogCheckMs += l_iDtMs;
+    if (!m_oTitle.f_IsOpen() && (m_nEventLogSeen == 0 || m_iEventLogCheckMs >= m_iEventLogCheckEveryMs)) {
+        m_iEventLogCheckMs = 0;
+        toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateEventLog);
         size_t l_nSig = 0;
         for (const LogEntry& l_oE : f_EventLog(true)) l_nSig += l_oE.m_bDone ? 1000 : 1;
         if (m_nEventLogSeen == 0) m_nEventLogSeen = l_nSig + 1;

@@ -1,6 +1,9 @@
 # engine/ -- toms_bgfx: everything that talks to bgfx. Both the game and the editor link it.
 
 # ---- shaders: .sc -> shaderc -> headers embedded in the library ----
+# toms_compile_shaders (cmake/TomsShaders.cmake): bgfx_compile_shaders with -O 3 in every configuration (bgfx: -O 0 in
+# Debug, the floor's shader ~35x slower on the GPU there).
+include(${PROJECT_SOURCE_DIR}/cmake/TomsShaders.cmake)
 set(TOMS_SHADER_OUT ${CMAKE_CURRENT_BINARY_DIR}/shaders)
 if(EMSCRIPTEN)
     set(TOMS_SHADER_PROFILES 300_es)                # the browser only runs WebGL2 (ESSL 3.00)
@@ -18,7 +21,7 @@ else()
     # 'HLSL compiler support through D3D4Linux is not compiled in'. Vulkan + GL + GLES remain.
     set(TOMS_SHADER_PROFILES spirv 430 300_es)
 endif()
-bgfx_compile_shaders(TYPE VERTEX
+toms_compile_shaders(TYPE VERTEX
     SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_sprite.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_imgui.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_rml.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_sprite_inst.sc
     VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying.def.sc
@@ -27,7 +30,7 @@ bgfx_compile_shaders(TYPE VERTEX
     INCLUDE_DIRS ${bgfx_SOURCE_DIR}/bgfx/src
     PROFILES     ${TOMS_SHADER_PROFILES}
     AS_HEADERS)
-bgfx_compile_shaders(TYPE FRAGMENT
+toms_compile_shaders(TYPE FRAGMENT
     SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_sprite.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_imgui.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_rml.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_layer.sc
     VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying.def.sc
@@ -39,7 +42,7 @@ bgfx_compile_shaders(TYPE FRAGMENT
 
 # 3D meshes (glTF models, src/engine/src/gltf_renderer.*, docs/engine/08_GLTF.md) and debug lines: their own
 # varyings (varying_mesh.def.sc); mesh_common.sh (GPU skinning) is included from this folder.
-bgfx_compile_shaders(TYPE VERTEX
+toms_compile_shaders(TYPE VERTEX
     SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_mesh.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_mesh_inst.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_mesh_animtex.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_line.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_sky.sc
@@ -49,7 +52,7 @@ bgfx_compile_shaders(TYPE VERTEX
     INCLUDE_DIRS ${bgfx_SOURCE_DIR}/bgfx/src ${CMAKE_CURRENT_SOURCE_DIR}/shaders
     PROFILES     ${TOMS_SHADER_PROFILES}
     AS_HEADERS)
-bgfx_compile_shaders(TYPE FRAGMENT
+toms_compile_shaders(TYPE FRAGMENT
     SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_line.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shadow.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_sky.sc
     VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying_mesh.def.sc
@@ -66,7 +69,7 @@ endforeach()
 
 # The ocean (src/engine/src/ocean_renderer.*, docs/engine/21_OCEAN_VIEWER.md): its own varyings.
 set(_ocean ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
-bgfx_compile_shaders(TYPE VERTEX
+toms_compile_shaders(TYPE VERTEX
     SHADERS      ${_ocean}/vs_ocean_water.sc ${_ocean}/vs_ocean_sky.sc
     VARYING_DEF  ${_ocean}/varying_ocean.def.sc
     OUTPUT_DIR   ${TOMS_SHADER_OUT}
@@ -74,7 +77,7 @@ bgfx_compile_shaders(TYPE VERTEX
     INCLUDE_DIRS ${bgfx_SOURCE_DIR}/bgfx/src ${_ocean}
     PROFILES     ${TOMS_SHADER_PROFILES}
     AS_HEADERS)
-bgfx_compile_shaders(TYPE FRAGMENT
+toms_compile_shaders(TYPE FRAGMENT
     SHADERS      ${_ocean}/fs_ocean_water.sc ${_ocean}/fs_ocean_sky.sc
     VARYING_DEF  ${_ocean}/varying_ocean.def.sc
     OUTPUT_DIR   ${TOMS_SHADER_OUT}
@@ -93,7 +96,7 @@ set(TOMS_COMPUTE_PROFILES ${TOMS_SHADER_PROFILES})
 list(REMOVE_ITEM TOMS_COMPUTE_PROFILES 300_es)
 set(TOMS_CS_FILES "")
 if(TOMS_COMPUTE_PROFILES)
-    bgfx_compile_shaders(TYPE COMPUTE
+    toms_compile_shaders(TYPE COMPUTE
         SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/cs_sprite.sc
                      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/cs_fx_spawn.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/cs_fx_update.sc
         VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying.def.sc
@@ -102,7 +105,7 @@ if(TOMS_COMPUTE_PROFILES)
         INCLUDE_DIRS ${bgfx_SOURCE_DIR}/bgfx/src
         PROFILES     ${TOMS_COMPUTE_PROFILES}
         AS_HEADERS)
-    bgfx_compile_shaders(TYPE VERTEX
+    toms_compile_shaders(TYPE VERTEX
         SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/vs_sprite_cs.sc
         VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying.def.sc
         OUTPUT_DIR   ${TOMS_SHADER_OUT}

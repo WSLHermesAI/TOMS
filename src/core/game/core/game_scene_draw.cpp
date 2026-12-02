@@ -104,8 +104,7 @@ bool Game::f_DrawStairSign(const toms::StairLink& l_oS, float l_fX0, float l_fY0
     // (gold, "^") or keep sinking over a stair down (sky blue, "v"), each fading in at one end and out at the other.
     // W38: a stair just opened shows them brighter, quicker and pulsing, until it is taken.
     const bool l_bOpened = f_StairJustOpened(m_oSt.m_strId, l_oS);
-    const nlohmann::json l_jSign = m_jStage3D.is_object() ? m_jStage3D.value(toms::field::g_pszStairSign, nlohmann::json::object()) : nlohmann::json::object();
-    const float l_fSpeed = l_jSign.value(toms::field::g_pszSpeed, 0.8f) * (l_bOpened ? 1.6f : 1.0f);
+    const float l_fSpeed = m_oS3.m_fStairSignSpeed * (l_bOpened ? 1.6f : 1.0f);
     const float l_fP = (float)std::fmod(m_dIdleClockMs / 1000.0 * l_fSpeed, 1.0);   // the chevrons' march, 0..1 a step
     const float l_fPulse = l_bOpened ? 0.8f + 0.2f * std::sin((float)std::fmod(m_dIdleClockMs, 600.0) / 600.0f * 6.2831853f) : 1.0f;
     const float l_arrUp[3] = {1.0f, 0.85f, 0.3f}, l_arrDown[3] = {0.45f, 0.78f, 1.0f};
@@ -435,9 +434,9 @@ void Game::f_DrawGameplayDebug() {
     ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(ImGui::GetIO().DisplaySize.x, ImGui::GetIO().DisplaySize.y - 20.0f));
     if (!ImGui::Begin("Debug: gameplay", &m_bGameplayDebugShown, ImGuiWindowFlags_AlwaysAutoResize)) { ImGui::End(); return; }
     {   // grown past the screen's edge (a larger text): slid back inside
-        const ImVec2 l_v2D = ImGui::GetIO().DisplaySize, l_v2P = ImGui::GetWindowPos(), l_v2S = ImGui::GetWindowSize();
-        const ImVec2 l_v2In(std::max(0.0f, std::min(l_v2P.x, l_v2D.x - l_v2S.x)), std::max(0.0f, std::min(l_v2P.y, l_v2D.y - l_v2S.y)));
-        if (l_v2In.x != l_v2P.x || l_v2In.y != l_v2P.y) ImGui::SetWindowPos(l_v2In);
+        const ImVec2 l_oV2D = ImGui::GetIO().DisplaySize, l_oV2P = ImGui::GetWindowPos(), l_oV2S = ImGui::GetWindowSize();
+        const ImVec2 l_oV2In(std::max(0.0f, std::min(l_oV2P.x, l_oV2D.x - l_oV2S.x)), std::max(0.0f, std::min(l_oV2P.y, l_oV2D.y - l_oV2S.y)));
+        if (l_oV2In.x != l_oV2P.x || l_oV2In.y != l_oV2P.y) ImGui::SetWindowPos(l_oV2In);
     }
     ImGui::PushItemWidth(ImGui::GetFontSize() * 11.0f);
     if (ImGui::Button("Jump to any floor")) { m_bGameplayDebugShown = false; f_OpenStageSelectTest(); }
@@ -479,6 +478,8 @@ void Game::f_DrawGameplayControls() {
         if (m_bFpShowHero) {
             ImGui::SliderFloat("Hero height (m)", &m_oFpCam.m_fHeroHeight, 0.2f, 3.0f, "%.2f");
             ImGui::SliderFloat("Hero ahead (m)", &m_oFpCam.m_fHeroAhead, -1.0f, 2.0f, "%.2f");
+            ImGui::Checkbox("See-through walls (in front of him)", &m_bFpSeeThrough);
+            if (m_bFpSeeThrough) ImGui::SliderFloat("See-through size (x)", &m_oFpCam.m_fSeeThroughSize, 0.2f, 5.0f, "%.2f");
         }
         ImGui::SliderFloat("Height (m)", &m_oFpCam.m_fEye, 0.2f, 8.0f, "%.2f");
         ImGui::SliderFloat("Back (m)", &m_oFpCam.m_fBack, 0.0f, 6.0f, "%.2f");

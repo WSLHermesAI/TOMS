@@ -235,7 +235,10 @@ std::shared_ptr<BattleStage::Loaded> BattleStage::f_LoadCpu(nlohmann::json l_jRo
 
 // ---- the main thread: requests, the GPU ----
 void BattleStage::f_Request(const nlohmann::json& l_jRow, const std::string& l_strAssetDir, bool l_bWait) {
-    const std::string l_strKey = l_jRow.dump();
+    f_Request(l_jRow, l_jRow.dump(), l_strAssetDir, l_bWait);
+}
+
+void BattleStage::f_Request(const nlohmann::json& l_jRow, const std::string& l_strKey, const std::string& l_strAssetDir, bool l_bWait) {
     if (l_strKey == m_strFailedKey) return;
     const bool l_bLoading = m_oPending.valid();
     if (l_strKey == m_strRowKey && m_bReady && !l_bLoading) return;
@@ -375,6 +378,8 @@ glm::mat4 BattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_
     m_v3Eye = l_oCam.m_v3Eye;
     m_fExposure = l_oF.m_fExposure;
     uint32_t l_uClear = 0x05060cff;
+    l_oF.m_v4SeeThrough = l_oCam.m_v4SeeThrough;   // (first person: the walls hiding the hero, docs/gameplay/29)
+    l_oF.m_fSeeThroughAlpha = l_oCam.m_fSeeThroughAlpha;
     const Camera::Fog& l_oFog = l_oCam.m_oFog;
     if (l_oFog.m_bOn && l_oFog.m_fFade > 0.0f) {
         l_oF.m_v2FogCenter = l_oFog.m_v2Center;
@@ -396,6 +401,9 @@ glm::mat4 BattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_
     if (m_spGround) m_oRenderer.f_Draw(*m_spGround->m_spGpu, m_spGround->m_oPose, glm::mat4(1.0f), false);
     for (const Prop& l_oP : m_vProps)
         m_oRenderer.f_Draw(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);
+    if (l_oF.m_v4SeeThrough.w > 0.0f)   // the walls in front of the hero, half there, over him (docs/gameplay/29)
+        for (const Prop& l_oP : m_vProps)
+            m_oRenderer.f_DrawSeeThrough(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);
     if (m_spShadow)   // a soft disc on the ground under each fighter (blended: drawn after the opaque stage)
         for (const glm::vec4& l_v4S : l_vShadows) {
             const glm::mat4 l_mat4M = glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(l_v4S.x, l_v4S.y + 0.01f, l_v4S.z)),

@@ -27,6 +27,7 @@ inline constexpr const char g_pszDataFootprints[]      = "data.footprints";     
 inline constexpr const char g_pszDataForge[]           = "data.forge";              // json ../data/forge.json
 inline constexpr const char g_pszDataHub[]             = "data.hub";                // json ../data/hub.json
 inline constexpr const char g_pszDataItems[]           = "data.items";              // json ../data/items.json
+inline constexpr const char g_pszDataKeymap[]          = "data.keymap";             // json ../data/keymap.json
 inline constexpr const char g_pszDataLooks[]           = "data.looks";              // json ../data/looks.json
 inline constexpr const char g_pszDataMinigames[]       = "data.minigames";          // json ../data/minigames.json
 inline constexpr const char g_pszDataMissions[]        = "data.missions";           // json ../data/missions.json
@@ -133,6 +134,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataForge,
     g_pszDataHub,
     g_pszDataItems,
+    g_pszDataKeymap,
     g_pszDataLooks,
     g_pszDataMinigames,
     g_pszDataMissions,

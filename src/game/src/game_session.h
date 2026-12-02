@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 class Game;
 
@@ -32,8 +33,12 @@ enum class Key : uint8_t {
     C, Q, E,                                 // the player menu: Status, previous / next tab
     Num1, Num2, Num3, Num4, Num5, Num6, Num7, Num8, Num9,
     Ctrl, Plus, Minus,                       // Ctrl + / Ctrl -: the F4 window's text size
+    Kp1, Kp2, Kp3, Kp4, Kp5, Kp6, Kp7, Kp8, Kp9,   // the numpad: the walking scene's buttons (docs/gameplay/29); Num1..9: the top row
     Count
 };
+
+// A key by its name ("up", "w", "kp8", "1"; data/keymap.json, a scenario's "keys"). False: no key of that name.
+bool f_KeyFromName(const std::string& l_strN, Key& l_eOut);
 
 struct InputState {
     std::array<bool, (size_t)Key::Count> m_arrDown{};   // level state of every key this frame
@@ -128,6 +133,9 @@ public:
 
 private:
     bool f_KeyPressed(const InputState& l_oIn, Key l_eK);
+    // data/keymap.json "walk": each action's keys (toms::walk_action::g_arrAll's order), read when the game is loaded
+    std::array<std::vector<Key>, 6> m_arrWalkKeys;
+    void f_LoadKeyMap();
     void f_ApplyLanguageFont();          // the UI font for the current language (on change)
 
     std::unique_ptr<Game> m_upGame;

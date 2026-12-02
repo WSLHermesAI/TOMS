@@ -1,0 +1,18 @@
+{
+  "_doc": [
+    "keymap.json: which keys do what (the owner, 2026-12-02: \"not hard code key to game UI button, make a key map file\"; docs/gameplay/29_FIRST_PERSON_VIEW.md §1).",
+    "walk: the walking scene. Each action, its keys; in first person each action is also a button on the screen, lit when one of its keys is pressed.",
+    "forward / back: a step forward / back (from above: north / south). left / right: a step aside (from above: west / east). Held, they repeat.",
+    "turnLeft / turnRight: first person, a quarter turn (from above: nothing).",
+    "Key names: up down left right, a-z letters the game reads (w a s d q e c i b f g h), 1-9 (the top row), kp1-kp9 (the numpad), enter space esc tab.",
+    "A key may serve several actions; a name the game does not know is said in the log once and left out."
+  ],
+  "walk": {
+    "forward":   ["up", "w", "kp8"],
+    "back":      ["down", "s", "kp2"],
+    "left":      ["left", "a", "kp4"],
+    "right":     ["right", "d", "kp6"],
+    "turnLeft":  ["q", "kp7"],
+    "turnRight": ["e", "kp9"]
+  }
+}

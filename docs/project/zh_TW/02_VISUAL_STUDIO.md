@@ -83,7 +83,7 @@ UI（[01](../../gameplay/zh_TW/01_RMLUI.md)）：F5 重新載入 `assets\media\u
 
 環境變數（除錯用，來自舊版）：`TOMS_HIDE`、`TOMS_SPLIT_NODE`、`TOMS_RENDER_DEBUG`。
 
-啟動項目在 `Build\<preset>\bin` 中執行，所以 `toms.log` 和 `save\` 資料夾會
+啟動項目在 `Build\<preset>\bin` 中執行，所以 `log\toms.log` 和 `save\` 資料夾會
 寫在那裡。
 
 ## 5. 不開 Visual Studio 建置

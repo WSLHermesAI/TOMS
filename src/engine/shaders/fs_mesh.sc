@@ -55,7 +55,9 @@ uniform vec4 u_specular;         // KHR_materials_specular: dielectric F0 colour
 uniform vec4 u_fog;              // the clear point's x, z (world metres), clear radius, faded-out radius (<= 0: no fog)
 uniform vec4 u_fogColor;         // the fog's colour (linear), a seen tile's brightness
 uniform vec4 u_fogMap;           // the seen map: uv = (x, z) * xy + zw (a texel a tile, a border of never-seen tiles)
-uniform vec4 u_fogKind;          // x: 0 a model, 1 a sprite like the floor, 2 a sprite only in sight; y: 1 cheap (a value a tile)
+uniform vec4 u_fogKind;          // x: 0 a model, 1 a sprite like the floor, 2 a sprite only in sight; y: 1 cheap (a value a tile);
+                                 // z: 1 the see-through pass (GltfRenderer::f_DrawSeeThrough), w: its alpha
+uniform vec4 u_seeThrough;       // xyz: the point to see (the hero), w: the radius round the eye-to-it line (<= 0: off)
 
 #define PI 3.14159265
 
@@ -244,6 +246,21 @@ void main()
     if (u_emissiveCutoff.w >= 0.0 && base.a < u_emissiveCutoff.w) discard;
 
     // Deep in the fog (never seen, out of sight): the fog's colour, or nothing for a sprite -- no light worked out
+    // See-through (docs/gameplay/29): a model's pixel between the eye and the hero, inside the cone to him, above the ground, is
+    // left out of the model's own draw and drawn again in the see-through pass, blended at u_fogKind.w (a wall half there)
+    if (u_seeThrough.w > 0.0 && u_fogKind.x < 0.5)
+    {
+        bool inCone = false;
+        if (v_worldPos.y > 0.05)
+        {
+            vec3 seg = u_seeThrough.xyz - u_camPos.xyz;
+            float t = dot(v_worldPos - u_camPos.xyz, seg) / max(dot(seg, seg), 1e-4);
+            // a cone from the eye to him (his outline as the eye sees it): thin near the eye, w metres round him
+            inCone = t > 0.0 && t < 1.0 && length(v_worldPos - (u_camPos.xyz + seg * t)) < u_seeThrough.w * t;
+        }
+        if (inCone != (u_fogKind.z > 0.5)) discard;
+    }
+
     vec2 fog = vec2(1.0, 1.0);
     if (u_fog.w > 0.0)
     {
@@ -378,6 +395,7 @@ void main()
     color = withFog.rgb;
     if (u_skyColor.w > 0.5) color = pow(max(color, vec3_splat(0.0)), vec3_splat(1.0 / 2.2));
     float alpha = withFog.a;
+    if (u_fogKind.z > 0.5) alpha *= u_fogKind.w;   // the see-through pass: the wall half there
     if (transmission > 0.0)   // premultiplied glass: its reflections, a little of its tint, more cover at grazing angles
     {
         float cover = mix(base.a, clamp(0.12 + pow(1.0 - NoV, 3.0) * 0.8, 0.0, 1.0), transmission);

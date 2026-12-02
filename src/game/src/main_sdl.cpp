@@ -37,7 +37,7 @@
 //   --anim=<file>#<clip>  play one clip of an .anim file over the screen (anim_clip.h; tests)
 //   --ui-scale=<x>        the small-screen UI scale (the web build uses 1.5 on phones), to test it on desktop
 //   --battle-tuning=default  the battle bars' built-in values instead of data/battle.json (tests: smoke.battle)
-//   --perf-dump=on|off|exit  the performance checker's dump when slower than 30 fps for a whole second (perf_dumps/; F4 shows
+//   --perf-dump=on|off|exit  the performance checker's dump when slower than 30 fps for a whole second (log/perf_dumps/; F4 shows
 //                         it live; docs/engine/25). Default: on, off in scripted runs (--frames / --fixed-dt)
 //   --battle-log          each battle event (hits, falls, the target, the win) as a line on stderr
 //   --window=<W>x<H>      the window's size (default 1280x720; e.g. 540x1200 to see the portrait layout on desktop)
@@ -161,18 +161,7 @@ struct Args {
     bool m_bScenarioTest = false;         // --scenario-test
 };
 
-bool f_KeyFromName(const std::string& l_strN, Key& l_eOut) {
-    static const struct { const char* m_pszName; Key m_eKey; } l_arrTable[] = {
-        {toms::field::g_pszUp, Key::Up}, {toms::field::g_pszDown, Key::Down}, {toms::field::g_pszLeft, Key::Left}, {toms::field::g_pszRight, Key::Right},
-        {toms::field::g_pszEnter, Key::Enter}, {toms::field::g_pszSpace, Key::Space}, {toms::field::g_pszEsc, Key::Escape}, {toms::field::g_pszTab, Key::Tab},
-        {toms::field::g_pszF1, Key::F1}, {toms::field::g_pszF2, Key::F2}, {toms::field::g_pszF4, Key::F4}, {toms::field::g_pszCtrl, Key::Ctrl}, {toms::field::g_pszPlus, Key::Plus}, {toms::field::g_pszMinus, Key::Minus}, {toms::field::g_pszF5, Key::F5}, {toms::field::g_pszF8, Key::F8},
-        {toms::field::g_pszI, Key::I}, {toms::field::g_pszB, Key::B}, {toms::field::g_pszC, Key::C}, {toms::field::g_pszQ, Key::Q}, {toms::field::g_pszE, Key::E},
-        {toms::field::g_pszF, Key::F}, {toms::field::g_pszG, Key::G}, {toms::field::g_pszH, Key::H},   // the battle: guard, super, the active
-        {"1", Key::Num1}, {"2", Key::Num2}, {"3", Key::Num3},
-    };
-    for (auto& l_oE : l_arrTable) if (l_strN == l_oE.m_pszName) { l_eOut = l_oE.m_eKey; return true; }
-    return false;
-}
+// (f_KeyFromName: game_session.cpp, shared with data/keymap.json)
 
 void f_ParseKeys(const std::string& l_strList, Args& l_oA) {
     size_t l_nPos = 0;
@@ -359,6 +348,9 @@ void f_ReadKeyboard(InputState& l_oIn, const bool* l_pPressed) {
     const SDL_Scancode l_arrNums[9] = {SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_5,
                                   SDL_SCANCODE_6, SDL_SCANCODE_7, SDL_SCANCODE_8, SDL_SCANCODE_9};
     for (int l_iI = 0; l_iI < 9; ++l_iI) l_oIn.m_arrDown[(size_t)Key::Num1 + l_iI] = l_arrKs[l_arrNums[l_iI]];
+    const SDL_Scancode l_arrKp[9] = {SDL_SCANCODE_KP_1, SDL_SCANCODE_KP_2, SDL_SCANCODE_KP_3, SDL_SCANCODE_KP_4, SDL_SCANCODE_KP_5,
+                                SDL_SCANCODE_KP_6, SDL_SCANCODE_KP_7, SDL_SCANCODE_KP_8, SDL_SCANCODE_KP_9};
+    for (int l_iI = 0; l_iI < 9; ++l_iI) l_oIn.m_arrDown[(size_t)Key::Kp1 + l_iI] = l_arrKs[l_arrKp[l_iI]];
 }
 
 // Everything one running game needs. Heap-allocated: on the web, main() returns while the

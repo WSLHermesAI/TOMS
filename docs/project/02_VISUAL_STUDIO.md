@@ -81,7 +81,7 @@ UI ([01](../gameplay/01_RMLUI.md)): F5 reload `assets\media\ui` · F8 RmlUi debu
 
 Environment variables (debugging, from the old build): `TOMS_HIDE`, `TOMS_SPLIT_NODE`, `TOMS_RENDER_DEBUG`.
 
-The startup items run in `Build\<preset>\bin`, so `toms.log` and the `save\` folder are
+The startup items run in `Build\<preset>\bin`, so `log\toms.log` and the `save\` folder are
 written there.
 
 ## 5. Build without opening Visual Studio

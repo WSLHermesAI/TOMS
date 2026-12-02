@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | **F4** | 任何畫面皆可，包括標題：**Performance** 視窗（ImGui）：最近一秒的 fps 與每格時間（低於 30 fps 顯示紅色）、GPU 時間、draw call、三角形、compute 呼叫、最近 300 格的時間圖、每個區段的平均與最大值（Update、Render、Frame）、計數器、各 view 的 GPU 時間、**Dump now** 按鈕，以及自動紀錄的開關 |
-| **自動紀錄** | 一整秒內結束的畫面少於 30 格（或單一格超過一秒）時，在開始 3 秒後：寫出 `perf_dumps/perf_<日期>_<時間>_<n>.txt`（與 `toms.log` 同一處），並在主控台印一行說明原因（最花時間的兩個區段，不算 `frame.present`：「render.game + render.walk3d」）。之後 30 秒內不再寫，且要等遊戲恢復速度；本次執行已寫過同一原因的變慢不再寫（主控台會說明） |
+| **自動紀錄** | 一整秒內結束的畫面少於 30 格（或單一格超過一秒）時，在開始 3 秒後：寫出 `log/perf_dumps/perf_<日期>_<時間>_<n>.txt`（與 `log/toms.log` 同在 git 忽略的 `log/` 資料夾），並在主控台印一行說明原因（最花時間的兩個區段，不算 `frame.present`：「render.game + render.walk3d」）。之後 30 秒內不再寫，且要等遊戲恢復速度；本次執行已寫過同一原因的變慢不再寫（主控台會說明） |
 | **設定 > 效能檢查：開 / 關** | 沒有鍵盤時開同一個視窗（手機、手機上的網頁）：遊戲選單、系統、設定的最後一行；視窗的 ✕ 也能關閉 |
 | **Ctrl +** / **Ctrl −** | F4 視窗的文字放大 / 縮小一級（10%），50% 到 300%（`=`/`+` 與 `-` 鍵，或數字鍵盤的）；視窗隨之變大；也可按視窗裡的 **A−** / **A+** |
 | `--perf-dump=on` / `off` | 自動紀錄；預設 **開**，腳本執行（`--frames`、`--fixed-dt`）時 **關**：測試慢不算 |
@@ -26,7 +26,7 @@
 | 區段 | 位置 |
 |---|---|
 | `update.game` | `Game::f_Update` 全部 |
-| `update.map_objects`、`update.battle_rig`、`update.monster_rig`、`update.battle_fx`、`update.backdrop`、`update.battle_logic` | 它的各部分 |
+| `update.map_objects`、`update.battle_rig`、`update.monster_rig`、`update.battle_fx`、`update.backdrop`、`update.battle_logic`、`update.event_log`（事件分頁的新消息點） | 它的各部分 |
 | `update.particles` | **所有**粒子特效的更新（引擎的 `EffectInstance::f_Update`：戰鬥、背景、舞台火焰、預覽） |
 | `update.anim` | 所有動畫播放器（`AnimPlayer::f_Update`） |
 | `update.stage3d` | 3D 舞台的請求與載入（`BattleStage::f_Request` / `f_Poll`） |
@@ -71,6 +71,30 @@ F30 頭目戰，Direct3D 11，vsync 開：2 秒內 57 fps，102 個 draw call，
 每個綁定，連隱藏的畫面也算（`GameUi::f_Sync` 呼叫 `DirtyAllVariables`）。現在只重新檢查顯示中的畫面，畫面關閉那一格再檢查一次：
 F30 地圖 `update.ui` 在 Release 0.42 → 0.21 ms，Debug 6.1 → 1.6 ms（48 → 60 fps）。Debug 下剩下最大的是 `render.walk3d`（10 ms）。
 請以 Release 判斷速度（`tools\build.cmd`，或 Visual Studio 的 `windows-release` 設定）；Debug 是用來逐步除錯的。
+
+## 4b. Debug 版只有 22 fps（2026-12-02）
+
+擁有者的 F4 顯示第一人稱樓層 22.6 fps：`render.walk3d` 24.5 ms（CPU），3D 畫面在 GPU 上約 35 ms。這是 **Debug 版**
+（`Build/windows-debug`）；Release 版同一場景不限幀時約 1.2 ms 一格。兩個原因：
+
+| 原因 | 修正 | Debug，第一人稱（不限幀） |
+|---|---|---|
+| bgfx 的 `bgfx_compile_shaders` 在 Debug 下以 `-O 0` 編譯所有 shader：樓層的 shader（4 盞燈、3×3 陰影取樣、迷霧）在 GPU 上慢約 35 倍 | `toms_compile_shaders`（`cmake/TomsShaders.cmake`）：同樣的編譯，所有組態都用 `-O 3`（不修改 bgfx 的檔案） | 37.8 → **5.9 ms** 一格 |
+| 走樓層的畫面每格、每個精靈都去查 `stage3d.json` 的 json（`value()` 會複製整個物件）；樓層的 stage 資料每格做出並轉成文字 3 次 | `Game::Stage3DView`（`f_LoadStage3DView`）：數值只讀一次；樓層資料與其 key 保留到樓層改變（`f_Walk3DStage`、`f_Walk3DStageKey`、帶 key 的 `BattleStage::f_Request`） | `render.walk3d` 24.5 → **1.8 ms** |
+
+Release，第一人稱，不限幀：1.2 → 0.45 ms 一格。**請用 Release 判斷速度**（`Build/windows-release`）；Debug 用來逐步除錯。
+
+**主畫面只有 54 fps（Debug，同一天）。** 它的「GPU 17.8 ms」是在等螢幕（開垂直同步時，GPU 數字會撐滿整格）；真正的瓶頸是 CPU：
+`update.ui` 7.3 ms、`update.game` 5.6 ms。
+
+| 原因 | 修正 | Debug，主畫面，擁有者的存檔（2670×1956，不限幀） |
+|---|---|---|
+| Debug 下所有第三方函式庫都沒有最佳化（RmlUi 最多：`update.ui`） | `cmake/TomsDependencies.cmake`：Debug（MSVC）下抓取的函式庫以 `/O2 /Ob2` 編譯（去掉 `/Od`、`/Ob0`、`/RTC1`）；執行階段 `/MDd` 與 `_DEBUG` 不變，所以和遊戲共用同一套 STL。遊戲自己的程式維持 `/Od`。`TOMS_DEBUG_OPTIMIZE_DEPS=OFF` 可關閉 | `update.ui` 7.3 → 4.5 ms |
+| 事件分頁的新消息點每格都把整個事件紀錄做出來（每個章節和事件，連同文字）：存檔進度多時 5.6 ms | 每秒看兩次（`m_iEventLogCheckEveryMs`）；以 `update.event_log` 量測 | `update.game` 5.75 → 0.3 ms |
+| 合計 | | **87 → 165 fps**（Release：約 2400 fps） |
+
+**寫入位置**（擁有者：紀錄、log 和測試資料要放在 git 不收的資料夾）：遊戲旁的 `log/toms.log` 與 `log/perf_dumps/`；`**/save/cache/`
+（天空快取）和 `perf_dumps/`（舊位置）也被忽略。
 
 ## 5. 檔案
 
