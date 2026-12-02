@@ -1,5 +1,5 @@
 {
-  "_comment": "Monsters give weapon EXP (docs/gameplay/17 §19): the bow at 4 EXP beats a slime (1 EXP): 5 reaches Lv 2.",
+  "_comment": "Monsters give weapon EXP (docs/gameplay/17 §19, 30): the bow at 4 EXP beats a slime (1 EXP): 5 makes it READY for Lv 2; it stays Lv 1 until the smith raises it.",
   "scene": "battleWon",
   "player": {
     "weaponExp": {
@@ -14,7 +14,10 @@
   },
   "expect": {
     "weaponLevel": {
-      "bow": 2
-    }
+      "bow": 1
+    },
+    "weaponReady": [
+      "bow"
+    ]
   }
 }

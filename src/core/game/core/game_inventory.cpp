@@ -197,9 +197,29 @@ std::string Game::f_WeaponKey() const { return m_oEquipped.m_strWeaponId.empty()
 
 const toms::WeaponPlay& Game::f_WeaponPlayOf(const std::string& l_strKey) const { return m_oWeaponPlay.f_Get(l_strKey); }
 
+// A weapon's level is the smith's (docs/gameplay/30): its EXP only makes it ready for the next one.
 int Game::f_WeaponLevel(const std::string& l_strKey) const {
-    auto l_itIt = m_mapWeaponExp.find(l_strKey);
+    const auto l_itIt = m_mapWeaponLevel.find(l_strKey);
+    return l_itIt == m_mapWeaponLevel.end() ? 1 : std::max(1, l_itIt->second);
+}
+
+int Game::f_WeaponExpLevel(const std::string& l_strKey) const {
+    const auto l_itIt = m_mapWeaponExp.find(l_strKey);
     return toms::f_WeaponLevelFromExp(f_WeaponPlayOf(l_strKey), l_itIt == m_mapWeaponExp.end() ? 0 : l_itIt->second);
+}
+
+bool Game::f_WeaponReady(const std::string& l_strKey) const {
+    const int l_iLv = f_WeaponLevel(l_strKey);
+    return toms::f_ExpToNextLevel(f_WeaponPlayOf(l_strKey), l_iLv) > 0 && f_WeaponExpLevel(l_strKey) > l_iLv;
+}
+
+void Game::f_AddWeaponExp(const std::string& l_strKey, int l_iGain) {
+    const toms::WeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
+    const int l_iLv = f_WeaponLevel(l_strKey);
+    // the cap: what the next level needs (none at the top level, or with keepExtraExp)
+    const int l_iCap = m_oUpgrade.m_bKeepExtraExp || toms::f_ExpToNextLevel(l_oWp, l_iLv) <= 0 ? -1 : toms::f_WeaponExpForLevel(l_oWp, l_iLv + 1);
+    int& l_iExp = m_mapWeaponExp[l_strKey];
+    l_iExp = toms::f_GainWeaponExp(l_iExp, l_iGain, l_iCap);
 }
 
 float Game::f_ComboCharge() const {

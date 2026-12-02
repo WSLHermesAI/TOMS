@@ -25,6 +25,7 @@
   "camera": { "pitch": 56, "distance": 11.0, "fov": 38, "follow": 7.0, "lookAhead": 0.6 },
   "fog": { "on": true, "clearRadius": 4.0, "fadeRadius": 6.0, "color": [0.02, 0.022, 0.032], "seenBright": 0.45, "mode": "smooth" },
   "firstPerson": {
+    "default": true,
     "wallHeight": 2.0, "follow": 12.0, "turn": 12.0, "showHero": true, "heroHeight": 1.0, "heroAhead": 0.25, "seeThrough": true, "seeThroughAlpha": 0.5, "seeThroughSize": 2.0,
     "cameras": [
       { "name": { "zh_TW": "近", "en": "near", "zh_CN": "近", "ja": "近い", "ko": "가까이", "es": "cerca" }, "eyeHeight": 1.15, "back": 0.35, "pitch": 10, "fov": 62 },
@@ -35,7 +36,7 @@
     "heights": { "monster": 1.4, "npc": 1.6, "item": 0.6, "door": 1.9, "event": 1.0, "other": 1.2 },
     "pad": { "size": 64 }
   },
-  "miniMap": { "on": true, "radius": 5, "size": 200, "x": 16, "y": 120, "alpha": 0.85 },
+  "miniMap": { "on": true, "radius": 5, "size": 200, "x": 16, "y": 120, "alpha": 0.85, "walkedColor": [0.03, 0.24, 0.05] },
   "sprites": {
     "glow": 0.45, "lean": 24, "shadow": 0.32, "paintedHero": true, "paintedHeroHeight": 1.6,
     "heights": { "player": 1.45, "monster": 1.35, "npc": 1.45, "item": 0.8, "door": 1.0, "event": 1.0, "other": 1.0 }

@@ -199,7 +199,7 @@ struct UiBattle {
     bool m_bShowClock = false;           // the stamina pace's bar (the global enemy clock is gone: §4)
     bool m_bResultShown = false, m_bGradeS = false;   // the result screen (§3.6)
     std::string m_strGrade, m_strResultTitle, m_strResultStats, m_strResultWeapon, m_strResultProgress, m_strResultNext, m_strResultGold, m_strResultCard,
-                m_strResultLevelup;
+                m_strResultLevelup, m_strResultDrops;   // drops: what the monsters dropped (docs/gameplay/30)
     float m_fResultPct = 0;
     bool m_bStaminaPace = false;         // the stamina pace (13 §6.3): the clock row shows the stamina
     bool m_bAttackShort = false, m_bGuardShort = false;   // not enough stamina for it
@@ -265,6 +265,8 @@ struct UiPlayer {
     std::string m_strSelectHint;           // ... and when none is
     std::string m_strDIcon, m_strDName, m_strDDesc, m_strDNote;
     std::vector<UiLine> m_vDLines;       // Effect, Price, You have
+    std::string m_strDLevelsTitle;       // a weapon: each level, what it needs (label: Lv, value) and gives (extra);
+    std::vector<UiLine> m_vDLevels;      //   tone 1 reached, 2 the level now, 0 not yet (docs/gameplay/30 §1b)
     bool m_bDCompare = false;            // gear: compared with what is worn now
     std::string m_strDNowLabel, m_strDWithLabel;
     std::vector<UiLine> m_vDCompareLines;
@@ -362,7 +364,12 @@ struct UiTowerRow {
 struct UiMain {
     bool m_bVisible = false;              // the document: the screen, or only its tally / no-stamina box over the map
     bool m_bHome = false;                 // the main screen itself
-    int m_iPanel = 0;                     // 0 none, 1 the stories, 2 a story's chapters, 3 the village
+    int m_iPanel = 0;                     // 0 none, 1 the stories, 2 a story's chapters, 3 the village, 4 the smith (docs/gameplay/30)
+    bool m_bSmithOn = false;              // the smith's button: once the blacksmith is rescued
+    std::string m_strSmithLabel;
+    bool m_bConfirm = false;              // "challenge this chapter?" (yes / no)
+    std::string m_strConfirmText, m_strYesLabel, m_strNoLabel;
+    bool m_bTallyGaveUp = false;          // the tally of a climb given up
     std::string m_strTitle, m_strSubtitle, m_strPanelTitle;
     std::string m_strHeroLevel, m_strHeroHp, m_strHeroAtk, m_strHeroDef, m_strAtkLabel, m_strDefLabel, m_strHpLabel;
     float m_fHeroHpPct = 100.0f;

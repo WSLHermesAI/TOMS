@@ -1,9 +1,9 @@
 {
-  "_comment": "Weapon levels (docs/gameplay/07 phase 1): the bow at 4 EXP (Lv 1 needs 5 for Lv 2, data/weapon_play.json levelExp); a slime gives 1, which makes it Lv 2, with 3 points still (Lv 3 brings 4).",
+  "_comment": "The EXP past the next level is thrown away (docs/gameplay/30 §1, weapon_upgrade.json keepExtraExp false): the bow already at 5 EXP (ready for Lv 2) beats a slime: still 5, still Lv 1.",
   "scene": "battleWon",
   "player": {
     "weaponExp": {
-      "bow": 4
+      "bow": 5
     }
   },
   "battle": {
@@ -14,7 +14,13 @@
   },
   "expect": {
     "weaponLevel": {
-      "bow": 2
-    }
+      "bow": 1
+    },
+    "weaponExp": {
+      "bow": 5
+    },
+    "weaponReady": [
+      "bow"
+    ]
   }
 }

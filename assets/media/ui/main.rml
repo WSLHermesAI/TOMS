@@ -6,7 +6,7 @@
 </head>
 <!-- The main screen (the owner, 2026-11-28; docs/gameplay/27 §6): the tower of chapters in the middle, the hero top left,
      the money and stamina top right, the buttons down the right, "challenge the tower" at the bottom; a list panel
-     (stories, chapters, the village); a climb's tally and the "no stamina" box (those two also show over the map).
+     (stories, chapters, the village, the smith; docs/gameplay/30); a climb's tally and the "no stamina" box (those two also show over the map).
      Data: main.* (UiMain). Events: act('main_...'), act('tally_...'), act('stamina_...'). -->
 <body data-model="game" data-class-home="main.home">
     <div id="home" data-if="main.home">
@@ -44,6 +44,7 @@
             <div class="sbtn dim" data-event-click="act('main_soon')">{{main.heroes_label}}</div>
             <div class="sbtn" data-event-click="act('main_shop')">{{main.shop_label}}</div>
             <div class="sbtn" data-event-click="act('main_village')">{{main.village_label}}</div>
+            <div class="sbtn smith" data-if="main.main_smith_on" data-event-click="act('main_smith')">{{main.main_smith_label}}</div>
         </div>
         <div id="climb" data-event-click="act('main_climb')">{{main.climb_label}} »</div>
         <!-- a list: the stories, a story's chapters, the village -->
@@ -56,6 +57,14 @@
             </div></div>
             <div id="pback" class="btn btn-plain" data-event-click="act('main_back')">{{main.back_label}}</div>
         </div>
+        <!-- a chapter picked: challenge it? (docs/gameplay/30 §4) -->
+        <div id="mconfirm" class="box" data-if="main.main_confirm">
+            <div id="ctext">{{main.main_confirm_text}}</div>
+            <div id="cbtns">
+                <div class="btn btn-yes" data-event-click="act('main_confirm_yes')">{{main.yes_label}}</div>
+                <div class="btn btn-plain" data-event-click="act('main_confirm_no')">{{main.no_label}}</div>
+            </div>
+        </div>
     </div>
     <!-- a climb's end: the tally -->
     <div id="tally" class="box" data-if="main.tally" data-class-cleared="main.tally_cleared">
@@ -65,7 +74,7 @@
         <div data-for="r : main.tally_rows"><div class="trow"><span class="tk">{{r.label}}</span><span class="tv">{{r.value}}</span></div></div>
         <div id="tnote" data-if="main.tally_note != ''">{{main.tally_note}}</div>
         <div id="tbtns">
-            <div class="btn btn-yes" data-if="!main.tally_cleared" data-event-click="act('tally_continue')">{{main.continue_label}}</div>
+            <div class="btn btn-yes" data-if="!main.tally_cleared && !main.tally_gave_up" data-event-click="act('tally_continue')">{{main.continue_label}}</div>
             <div class="btn btn-plain" data-event-click="act('tally_home')">{{main.home_label}}</div>
         </div>
     </div>

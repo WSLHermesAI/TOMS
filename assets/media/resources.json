@@ -110,6 +110,7 @@
     "data.version":        { "type": "json",     "path": "../data/version.json", "optional": true },
     "data.debug":          { "type": "json",     "path": "../data/debug.json", "optional": true },
     "data.keymap":         { "type": "json",     "path": "../data/keymap.json" },
+    "data.weaponUpgrade":  { "type": "json",     "path": "../data/weapon_upgrade.json" },
     "web.files":           { "type": "file",     "path": "web_files.json", "optional": true },
     "env.default":         { "type": "file",     "path": "env/artist_workshop_1k.hdr" },
 

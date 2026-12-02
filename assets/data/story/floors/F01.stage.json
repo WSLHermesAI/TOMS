@@ -63,7 +63,10 @@
   "footprints": {},
   "objects": {
     "11,4": {
-      "uid": "o17"
+      "uid": "o17",
+      "events": [
+        "ev_c1_smith_news"
+      ]
     },
     "2,2": {
       "uid": "o1"

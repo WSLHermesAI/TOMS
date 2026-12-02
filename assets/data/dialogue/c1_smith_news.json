@@ -1,0 +1,43 @@
+{
+  "_comment": "Chapter 1, F01 (docs/gameplay/30 §2): the floor boss beaten, Tobi tells where the blacksmith is: in an iron cage on F02; the key is with someone who needs help there (Sir Wobbles).",
+  "npcId": "village_boy",
+  "start": "run",
+  "nodes": {
+    "run": {
+      "text": {
+        "zh_TW": "小托氣喘吁吁地跑過來。「里歐！你打倒那隻大熊了！……還有，我剛剛看到鐵匠伯伯被關進一個大鐵籠，被拖上二樓了！」",
+        "en": "Tobi runs up, out of breath. \"Leo! You beat the big bear! ...And I just saw the blacksmith locked in a big iron cage, dragged up to the second floor!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「鐵籠？要怎麼打開？」",
+            "en": "\"A cage? How do I open it?\""
+          },
+          "next": "key"
+        }
+      ]
+    },
+    "key": {
+      "text": {
+        "zh_TW": "小托：「守衛拿著鑰匙……可是有個頂著水桶的史萊姆追著守衛跑，把鑰匙搶走了！牠好像卡住了，一直在喊救命。」",
+        "en": "Tobi: \"A guard had the key... but a slime with a bucket on its head chased him and grabbed it! It looked stuck, it kept crying for help.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我去找牠，把鐵匠救出來！」",
+            "en": "\"I'll find it and free the blacksmith!\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "c1.smith_news"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

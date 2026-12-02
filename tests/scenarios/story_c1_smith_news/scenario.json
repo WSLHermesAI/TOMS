@@ -1,0 +1,18 @@
+{
+  "_comment": "F01's boss beaten (docs/gameplay/30 §2): the hivebear (its tile, 11,4) has the linked event ev_c1_smith_news: Tobi runs up and tells of the blacksmith's cage on F02 and the slime with the key.",
+  "scene": "battleWon",
+  "stage": "F01",
+  "battle": {
+    "enemy": "hivebear",
+    "at": [
+      11,
+      4
+    ]
+  },
+  "test": {
+    "frames": 20
+  },
+  "expect": {
+    "dialogueNode": "run"
+  }
+}

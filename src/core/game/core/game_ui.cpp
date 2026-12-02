@@ -653,6 +653,14 @@ void Game::f_BuildUiState(toms::UiState& l_oU) const {
                 l_oB.m_strResultLevelup = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleResultLevelup), toms::field::g_pszName, l_strName), toms::field::g_pszLv, std::to_string(l_oR.m_iLvAfter));
             l_oB.m_strResultGold = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleResultGold), toms::field::g_pszGold, std::to_string(l_oR.m_iGold)), toms::field::g_pszExp, std::to_string(l_oR.m_iExp));
             l_oB.m_strResultCard = l_oR.m_strCard;
+            if (l_oR.m_bReady)   // the EXP is enough: the smith raises it (docs/gameplay/30)
+                l_oB.m_strResultLevelup = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleResultReady), toms::field::g_pszName, l_strName), toms::field::g_pszN,
+                                                    std::to_string(l_oR.m_iLvAfter + 1));
+            if (!l_oR.m_vDrops.empty()) {
+                std::string l_strWhat;
+                for (const std::string& l_strId : l_oR.m_vDrops) l_strWhat += (l_strWhat.empty() ? "" : ", ") + f_ItemName(l_strId);
+                l_oB.m_strResultDrops = f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleResultDrops), toms::field::g_pszWhat, l_strWhat);
+            }
         }
     }
 
@@ -716,8 +724,24 @@ void Game::f_BuildUiState(toms::UiState& l_oU) const {
         l_oS.m_strPriceLabel = l_oL.f_Tr(toms::text::g_pszStorePriceLabel);
         l_oS.m_strBuyLabel = l_oL.f_Tr(toms::text::g_pszStoreBuyButton);
         l_oS.m_iGold = m_oPl.m_iGold;
-        static const char* l_arrTabKeys[4] = {toms::text::g_pszStoreTabPotion, toms::text::g_pszStoreTabWeapon, toms::text::g_pszStoreTabArmor, toms::text::g_pszStoreTabTalent};
-        for (int l_iI = 0; l_iI < 4; l_iI++) l_oS.m_vTabs.push_back({l_oL.f_Tr(l_arrTabKeys[l_iI]), l_iI == m_iStoreTab});
+        static const char* l_arrTabKeys[5] = {toms::text::g_pszStoreTabPotion, toms::text::g_pszStoreTabWeapon, toms::text::g_pszStoreTabArmor, toms::text::g_pszStoreTabTalent,
+                                              toms::text::g_pszStoreTabSell};
+        for (int l_iI = 0; l_iI < 5; l_iI++) l_oS.m_vTabs.push_back({l_oL.f_Tr(l_arrTabKeys[l_iI]), l_iI == m_iStoreTab});
+        if (m_iStoreTab == m_iStoreSellTab) {   // the Sell tab (docs/gameplay/30 §3): what is carried, its count, its price
+            l_oS.m_strBuyLabel = l_oL.f_Tr(toms::text::g_pszStoreSell);
+            const std::vector<std::string> l_vSell = f_SellRows();
+            if (l_vSell.empty()) l_oS.m_strHint = l_oL.f_Tr(toms::text::g_pszStoreSellEmpty);
+            for (size_t l_nI = 0; l_nI < l_vSell.size(); l_nI++) {
+                toms::UiStoreItem l_oIt;
+                l_oIt.m_strIcon = f_ItemSprite(l_vSell[l_nI]);
+                l_oIt.m_strName = f_ItemName(l_vSell[l_nI]);
+                l_oIt.m_strDesc = f_ItemDesc(l_vSell[l_nI]);
+                l_oIt.m_strStatus = f_TrParam(l_oL.f_Tr(toms::text::g_pszStoreOwned), toms::field::g_pszN, std::to_string(toms::f_CountItem(m_oPl.m_vInv, l_vSell[l_nI])));
+                l_oIt.m_strPrice = std::to_string(f_SellPrice(l_vSell[l_nI]));
+                l_oIt.m_bSelected = (int)l_nI == m_iStoreSel;
+                l_oS.m_vItems.push_back(l_oIt);
+            }
+        }
         const std::vector<int> l_vIdx = f_StoreTabIndices();
         for (size_t l_nI = 0; l_nI < l_vIdx.size(); l_nI++) {
             const StoreItemDef& l_oD = m_vStoreItems[l_vIdx[l_nI]];
@@ -806,6 +830,7 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
                     l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszSystemFullscreen);
                     l_oR.m_strSub = l_oL.f_Tr(m_bFullscreenOn ? toms::text::g_pszSystemOn : toms::text::g_pszSystemOff);
                     break;
+                case MainMenuRow::GiveUp: l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszMenuGiveUp); break;
                 case MainMenuRow::BackToTitle: l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszIngameMenuBackToTitle); break;
             }
             l_oR.m_bSelected = (int)l_nI == l_iLit;
@@ -907,7 +932,12 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
             break;
         }
     }
-    if (m_bInGameLangConfirmOpen && m_bInGameConfirmIsFormat) {   // "Download pictures as ASTC 6x6?" -- the game relaunches
+    if (m_bInGameLangConfirmOpen && m_bInGameConfirmIsGiveUp) {   // "give up this climb?" (docs/gameplay/30 §5)
+        l_oM.m_bConfirmOpen = true;
+        l_oM.m_strConfirmQuestion = l_oL.f_Tr(toms::text::g_pszMenuGiveUp);
+        l_oM.m_strConfirmBody = l_oL.f_Tr(toms::text::g_pszMenuGiveUpConfirm);
+        l_oM.m_bConfirmYes = m_bInGameLangConfirmYes;
+    } else if (m_bInGameLangConfirmOpen && m_bInGameConfirmIsFormat) {   // "Download pictures as ASTC 6x6?" -- the game relaunches
         static const char* const l_arrNames[3] = {toms::text::g_pszSettingsDownloadWebp, toms::text::g_pszSettingsDownloadAstc8,
                                                   toms::text::g_pszSettingsDownloadAstc6};
         l_oM.m_bConfirmOpen = true;
@@ -940,6 +970,7 @@ void Game::f_UiEvent(const std::string& l_strName, int l_iArg) {
     // ---- the main screen (docs/gameplay/27 §6) ----
     if (l_strName.rfind(toms::ui::g_pszMainClimb, 0) == 0 || l_strName == toms::ui::g_pszMainStory || l_strName == toms::ui::g_pszMainChapter ||
         l_strName == toms::ui::g_pszMainBack || l_strName == toms::ui::g_pszMainVillage || l_strName == toms::ui::g_pszMainPlace ||
+        l_strName == toms::ui::g_pszMainSmith || l_strName == toms::ui::g_pszMainConfirmYes || l_strName == toms::ui::g_pszMainConfirmNo ||
         l_strName == toms::ui::g_pszMainBag || l_strName == toms::ui::g_pszMainShop || l_strName == toms::ui::g_pszMainQuests ||
         l_strName == toms::ui::g_pszMainSoon || l_strName == toms::ui::g_pszMainPick || l_strName == toms::ui::g_pszTallyContinue ||
         l_strName == toms::ui::g_pszTallyHome || l_strName == toms::ui::g_pszStaminaHome || l_strName == toms::ui::g_pszStaminaWait) { f_MainEvent(l_strName, l_iArg); return; }
@@ -967,11 +998,16 @@ void Game::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName.rfind(toms::ui::g_pszPm, 0) == 0) { f_PlayerMenuEvent(l_strName, l_iArg); return; }
     // ---- store ----
     if (l_strName == toms::ui::g_pszStoreTab) {
-        if (m_bStoreOpen && l_iArg >= 0 && l_iArg < 4 && l_iArg != m_iStoreTab) { m_iStoreTab = l_iArg; m_iStoreSel = 0; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+        if (m_bStoreOpen && l_iArg >= 0 && l_iArg <= m_iStoreSellTab && l_iArg != m_iStoreTab) { m_iStoreTab = l_iArg; m_iStoreSel = 0; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
         return;
     }
-    if (l_strName == toms::ui::g_pszStoreHover) { if (m_bStoreOpen && l_iArg >= 0 && l_iArg < (int)f_StoreTabIndices().size()) m_iStoreSel = l_iArg; return; }
+    if (l_strName == toms::ui::g_pszStoreHover) {
+        const int l_iN = m_iStoreTab == m_iStoreSellTab ? (int)f_SellRows().size() : (int)f_StoreTabIndices().size();
+        if (m_bStoreOpen && l_iArg >= 0 && l_iArg < l_iN) m_iStoreSel = l_iArg;
+        return;
+    }
     if (l_strName == toms::ui::g_pszStoreBuy) {
+        if (m_bStoreOpen && m_iStoreTab == m_iStoreSellTab) { m_iStoreSel = l_iArg; f_SellItem(l_iArg); return; }   // docs/gameplay/30 §3
         const std::vector<int> l_vIdx = f_StoreTabIndices();
         if (m_bStoreOpen && l_iArg >= 0 && l_iArg < (int)l_vIdx.size()) { m_iStoreSel = l_iArg; f_BuyStoreItem(l_vIdx[l_iArg]); }
         return;

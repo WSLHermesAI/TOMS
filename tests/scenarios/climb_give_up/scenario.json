@@ -1,0 +1,19 @@
+{
+  "_comment": "Giving up a climb (docs/gameplay/30 §5): chapter 1 climbed, then the menu's give up: the tally, marked given up, nothing lost; its only button goes home.",
+  "scene": "climb",
+  "climb": {
+    "chapter": "ch_01",
+    "end": "gaveUp"
+  },
+  "test": {
+    "frames": 30
+  },
+  "expect": {
+    "scene": "climb",
+    "stage": "F01",
+    "tower": {
+      "climb": true,
+      "end": "gaveUp"
+    }
+  }
+}

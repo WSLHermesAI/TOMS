@@ -1,0 +1,21 @@
+{
+  "_comment": "F02 (docs/gameplay/30 §2): Sir Wobbles' bucket is stuck; pulling it off, he gives the cage key (and a potion).",
+  "scene": "dialogue",
+  "dialogue": {
+    "id": "c1_sir_wobbles"
+  },
+  "test": {
+    "frames": 50,
+    "keys": "enter@10,enter@25"
+  },
+  "expect": {
+    "inventoryHas": [
+      "key_cage",
+      "potion_red"
+    ],
+    "flags": [
+      "c1.wobbles"
+    ],
+    "scene": "stage"
+  }
+}

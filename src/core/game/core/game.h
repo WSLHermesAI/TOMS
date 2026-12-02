@@ -42,6 +42,7 @@
 #include "tween.h"           // toms::Tween -- the damage numbers' rise
 #include "player_menu_rules.h" // toms::LevelPoints -- attribute points by level (stats.json levelUp.points)
 #include "res_keys.h"        // toms::key / toms::pattern -- every file by key (assets/media/resources.json)
+#include "weapon_upgrade.h"  // toms::WeaponUpgradeRules, DropEntry -- the smith's upgrades, the drops (docs/gameplay/30)
 #include "weapon_play.h"     // toms::WeaponPlayTable -- data/weapon_play.json (docs/gameplay/07_GAMEPLAY_PLAN.md §5.6)
 #include "circle_symbols.h"  // toms::CircleSymbolTable -- data/circle_symbols.json (docs/gameplay/22 §5.1)
 #include "combo_play.h"      // toms::ComboPlay -- Battle v3's point play (docs/gameplay/07 §4, §5.1)
@@ -341,6 +342,8 @@ struct CombatState : public Trackable {
         std::string m_strCard;          // its line ("New card: Slime"), or ""
         std::string m_strWeapon;        // the weapon's key in weapon_play.json
         int m_iLvBefore = 1, m_iLvAfter = 1, m_iWeaponExp = 0, m_iWeaponExpGained = 0;
+        bool m_bReady = false;          // the EXP just reached the next level: the smith raises it (docs/gameplay/30)
+        std::vector<std::string> m_vDrops;   // the items the monsters dropped
     } m_oResult;
     TOMS_OBJECT(CombatState)
 };
@@ -373,6 +376,7 @@ class Game : public Trackable {
     friend class NpcObject;
     friend class GateObject;
     friend class DoorObject;
+    friend class CageObject;
     friend class PlayerObject;
     friend class MapFloor;
     friend class map_detail::RenderLook;
@@ -1282,6 +1286,11 @@ private:
     // into storeItems_ that belong to the current storeTab_ (0=potions,1=weapons,2=armor,3=talents).
     std::vector<int> f_StoreTabIndices() const;
     void f_BuyStoreItem(int l_iIdx);                      // purchase + apply effect (or toast if poor)
+    // The Sell tab (tab 4; docs/gameplay/30 §3): the materials and junk carried, one row an item with its count.
+    static constexpr int m_iStoreSellTab = 4;
+    std::vector<std::string> f_SellRows() const;
+    int f_SellPrice(const std::string& l_strId) const;   // items.json "sell", else half its "price"
+    void f_SellItem(int l_iRow);
 
     IRenderer* m_pRen = nullptr;        // the bgfx renderer, created in loadAssets
     // Every atlas, clip file and particle file the game draws, loaded once and shared (docs/engine/12_RESOURCE_MANAGER.md).
@@ -1403,14 +1412,23 @@ private:
         std::set<std::string> m_setFloors;
     } m_oClimb;
     struct Tally {
-        bool m_bOpen = false, m_bCleared = false;
+        bool m_bOpen = false, m_bCleared = false, m_bGaveUp = false;   // gave up: from the menu (docs/gameplay/30 §5)
         toms::ClimbStats m_oStats;
         int m_iScore = 0;
         std::string m_strRank;
         int m_iGold = 0, m_iCrystals = 0, m_iLostGold = 0, m_iLostCrystals = 0, m_iBonus = 0;
     } m_oTally;
     bool m_bMainOpen = false, m_bNoStamina = false;
-    int m_iMainPanel = 0;                         // 0 none, 1 stories, 2 chapters, 3 village
+    int m_iMainPanel = 0;                         // 0 none, 1 stories, 2 chapters, 3 village, 4 the smith
+    std::string m_strMainConfirm;                 // a chapter picked, waiting for "challenge it?" (docs/gameplay/30 §4)
+    void f_ClimbGiveUp();                         // the menu's "give up": the tally (all kept), then home (docs/gameplay/30 §5)
+    // ---- the smith (docs/gameplay/30): a weapon's EXP makes it ready, the smith raises it for gold and materials ----
+    toms::WeaponUpgradeRules m_oUpgrade;          // data/weapon_upgrade.json
+    std::mt19937 m_oDropRng{20261202u};           // monster drops (fixed seed: scripted runs repeat)
+    bool f_SmithOpen() const;                     // the blacksmith rescued
+    std::vector<std::string> f_SmithWeapons() const;   // the panel's rows: the weapons owned (and the bare hands)
+    void f_UpgradeWeapon(const std::string& l_strKey);
+    std::string f_WeaponDisplayName(const std::string& l_strKey) const;
     std::string m_strMainStory;
     void f_LoadTowerRules();
     std::string f_StaminaPath() const;
@@ -1546,10 +1564,12 @@ private:
         glm::vec3 m_v3StairUp{1.0f, 0.8f, 0.45f}, m_v3StairDown{0.45f, 0.65f, 1.0f};
         float m_fStairLightIntensity = 6.0f, m_fStairLightRange = 3.0f;
         float m_fStairSignSize = 1.0f, m_fStairSignSpeed = 0.8f;
+        bool m_bFpDefault = false;                       // firstPerson "default": the view a player starts in (2026-12-02)
         float m_fFpWallHeight = 2.0f, m_fFpFollow = 12.0f, m_fFpTurn = 12.0f, m_fFpPadSize = 64.0f, m_fFpSeeThroughAlpha = 0.5f;
         bool m_bMiniMapOn = true;                        // "miniMap": the mini map (docs/gameplay/29 §3b)
         int m_iMiniMapRadius = 5;                        // tiles round the hero
         float m_fMiniMapSize = 200.0f, m_fMiniMapX = 16.0f, m_fMiniMapY = 120.0f, m_fMiniMapAlpha = 0.85f;
+        glm::vec3 m_v3MiniMapWalked{0.03f, 0.24f, 0.05f};   // "walkedColor": the tiles walked (linear)
         std::map<std::string, float> m_mapFpHeights;     // firstPerson heights by kind
         int m_iFpCameraCount = 0;
         std::string m_strDefaultLook = "castle";
@@ -1564,6 +1584,11 @@ private:
     std::map<std::string, int> m_mapFogSeenWidth;        // stage id -> the width its seen tiles were made for
     int f_FogSeenWidth(const std::string& l_strId) const { auto l_itIt = m_mapFogSeenWidth.find(l_strId); return l_itIt == m_mapFogSeenWidth.end() ? 0 : l_itIt->second; }
     int m_iFogSeenVersion = 0;                           // +1 at each change (the renderer uploads again)
+    // The tiles the hero has stood on, a floor each (the mini map shows them green: where he has been; saved: "walked")
+    std::map<std::string, std::vector<uint8_t>> m_mapWalked;
+    std::map<std::string, int> m_mapWalkedWidth;         // its floor's width (for the save's text)
+    std::vector<uint8_t>& f_WalkedOfFloor();             // this floor's (0 / 255 a tile, the floor's size)
+    void f_MarkWalked();                                 // every frame: the hero's tile
     glm::vec2 m_v2FogCenter{0.0f};                       // the fog's clear point now (easing after the hero)
     std::string m_strFogFloor;                           // the floor it was on (another floor: no easing)
     void f_LoadFogSettings();
@@ -1592,6 +1617,10 @@ private:
     bool f_FileGateEvent(const std::string& l_strName);  // dl_retry / dl_back; true when it was one
     static constexpr float m_fWalk3DTile = 100.0f;       // the map's pixels a tile, drawn in the scene
     void f_DrawWalk3D();                                 // the floor's marks on the ground, its objects standing
+    void f_DrawWalk3DDoors(const MapView& l_oV);         // a key door: a panel standing across its passage
+    bool f_IsDoorCell(char l_cC) const;                  // 'y' 'b' 'r'
+    void f_DrawWalk3DCages();                            // a cage ("cage:<npc>" tiles): iron bars round them (docs/gameplay/30 §2)
+    std::map<std::string, double> m_mapCageLift;         // a cage just opened: when (m_dIdleClockMs), its bars rise away
     // Design pixels -> metres for a sprite standing at `at` (pixel `anchor` there), facing the camera, leaning back
     glm::mat4 f_Walk3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::vec3& l_v3At, float l_fMetresPerPx) const;
     bool f_Walk3DBeginObject(const MapObject& l_oO, const MapView& l_oV);   // MapFloor: an object's world group (false: nothing to draw)
@@ -1683,7 +1712,11 @@ private:
     LevelUpRule m_oLevelUp;
     // The weapons / armor / talents the player owns (bought or forged), in the order they were got.
     std::vector<std::string> m_vGearOwned;
-    std::map<std::string, int> m_mapWeaponExp;   // weapon EXP of each weapon (weaponKey()); its level comes from it
+    std::map<std::string, int> m_mapWeaponExp;   // weapon EXP of each weapon (weaponKey())
+    std::map<std::string, int> m_mapWeaponLevel; // its level, raised by the smith (docs/gameplay/30); none: Lv 1
+    int f_WeaponExpLevel(const std::string& l_strKey) const;   // the level its EXP is enough for
+    bool f_WeaponReady(const std::string& l_strKey) const;     // its EXP is enough for the next level: the smith can raise it
+    void f_AddWeaponExp(const std::string& l_strKey, int l_iGain);   // past the next level's need thrown away (unless keepExtraExp)
     // ---- the player menu's state (inGameMenuOpen_ = it is open) ----
     MenuTab m_eMenuTab = MenuTab::Status;
     int m_iAttrSel = -1;          // Status: the attribute whose description shows (-1 none)
@@ -2028,6 +2061,7 @@ private:
     bool m_bInGameLangConfirmYes = true;
     bool m_bInGameConfirmIsStyle = false;   // that dialog is about an art style (idx = style index)
     bool m_bInGameConfirmIsFormat = false;  // that dialog is about the download format (idx = f_DownloadFormats() index)
+    bool m_bInGameConfirmIsGiveUp = false;  // that dialog is "give up the climb?" (docs/gameplay/30 §5)
     bool m_bRelaunchRequest = false;        // f_TakeRelaunchRequest
     bool m_bEmulatedFormats = false;        // f_SetEmulatedFormatsAllowed
     // Settings > Download format (the web, docs/engine/26 §4.6): its rows (none on the desktop), the formats in their
@@ -2055,7 +2089,7 @@ private:
     // always-present rows) -- so draw and every input handler below call this ONE function instead
     // of separately re-deriving "is Forge row 3 or row 4 this time," the same principle
     // skillMenuOrder()/forgeMenuOrder() already apply to their own sub-pages.
-    enum class MainMenuRow { Store, Save, Settings, Debug, Skills, Village, Forge, Fullscreen, BackToTitle };
+    enum class MainMenuRow { Store, Save, Settings, Debug, Skills, Village, Forge, Fullscreen, GiveUp, BackToTitle };   // GiveUp: during a climb
     std::vector<MainMenuRow> f_MainMenuOrder() const;
     void f_CloseInGameMenu();                // closes the whole menu (any page/dialog)
     int f_MainMenuRowIndex(MainMenuRow l_eR) const;   // its row on the System tab (0 if absent)
@@ -2105,6 +2139,11 @@ private:
     int m_iScenarioTestFrames = 0;
     std::string m_strScenarioTestKeys;
     std::string m_strScenarioTestClicks;
+    // "acts": "main_smith@5,main_pick:0@10": a UI event (its name, its number) on that frame (docs/gameplay/30 §6)
+    struct ScenarioAct { std::string m_strName; int m_iArg = 0, m_iFrame = 0; };
+    std::vector<ScenarioAct> m_vScenarioActs;
+    int m_iScenarioFrame = 0;
+    void f_StepScenarioActs();
     std::string m_strScenarioTestDrags;
     // The weapon test arena (scene "arena", toms_game --arena; docs/gameplay/07_GAMEPLAY_PLAN.md phase 0): fight after fight
     // against the listed enemies in turn, full HP each time, no rewards and no story effects (no deaths counted).

@@ -460,6 +460,18 @@ void GateObject::f_RenderUnderlay(const MapView& l_oV) {
     if (const LookChain* l_pC = f_Look(toms::state::g_pszOpening)) l_pC->f_Draw(m_oG, l_oV, f_Rect(l_oV), f_Entity()->m_iX, f_Entity()->m_iY, m_fStatusMs);
 }
 
+bool CageObject::f_BumpBeforeStep(int l_iX, int l_iY) {
+    const Entity* l_pE = f_Entity();
+    if (!l_pE || l_pE->m_bConsumed) return false;
+    const std::string l_strNpc = l_pE->m_strKind.substr(std::string(toms::key_prefix::g_pszCage).size());
+    bool l_bHit = l_pE->m_iX == l_iX && l_pE->m_iY == l_iY;
+    for (const Entity& l_oO : m_oG.m_oSt.m_vEntities)   // the villager inside
+        l_bHit = l_bHit || (!l_oO.m_bConsumed && l_oO.m_iX == l_iX && l_oO.m_iY == l_iY && l_oO.m_strKind == toms::key_prefix::g_pszNpc + l_strNpc);
+    if (!l_bHit) return false;
+    m_oG.f_TalkTo(l_strNpc);
+    return true;
+}
+
 MapRect DoorObject::f_Rect(const MapView& l_oV) const {   // the full tile
     const Entity* l_pE = f_Entity();
     MapRect l_oR;
@@ -509,9 +521,10 @@ static std::shared_ptr<MapObject> f_MakeObject(Game& l_oG, int l_iIndex, const E
     if (f_StartsWith(l_oE.m_strKind, "monster:")) return std::make_shared<MonsterObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "item:")) return std::make_shared<ItemObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "event:")) return std::make_shared<EventObject>(l_oG, l_iIndex);
-    if (f_StartsWith(l_oE.m_strKind, "npc:")) return std::make_shared<NpcObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszNpc)) return std::make_shared<NpcObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "gate:")) return std::make_shared<GateObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "door:")) return std::make_shared<DoorObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszCage)) return std::make_shared<CageObject>(l_oG, l_iIndex);
     if (l_oE.m_strKind == "stairs_up" || l_oE.m_strKind == "stairs_down" || l_oE.m_strKind == "player_start") return std::make_shared<StairsObject>(l_oG, l_iIndex);
     return std::make_shared<MapObject>(l_oG, l_iIndex);
 }
@@ -549,7 +562,7 @@ static LookChain f_LookFromJson(Game& l_oG, const nlohmann::json& l_jD) {
 // monster's idle clip, then its sprite -- or an event's story plate.
 static LookChain f_LegacyIdleLook(Game& l_oG, const Entity& l_oE) {
     LookChain l_oC;
-    const bool l_bNpc = f_StartsWith(l_oE.m_strKind, "npc:");
+    const bool l_bNpc = f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszNpc);
     std::string l_strSprite = l_bNpc ? l_oG.f_NpcSprite(l_oE.m_strId) : f_EntSprite(l_oE.m_strId);
     if (f_StartsWith(l_oE.m_strKind, "event:")) {   // an event: a swirl of light on its tile (SwirlLook)
         l_oC.m_vLooks.push_back(std::make_unique<SwirlLook>(l_oG));

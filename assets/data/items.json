@@ -1,7 +1,8 @@
 {
   "_comment": [
     "Every item in the game, one record each (docs/gameplay/03_PLAYER_MENU.md section 5): map items, keys, consumables,",
-    "weapons, armor, talents. type: consumable | key | weapon | armor | talent | story. name/desc are text.json keys.",
+    "weapons, armor, talents. type: consumable | key | weapon | armor | talent | story | material | junk. name/desc are text.json keys.",
+    "material: the blacksmith's upgrade materials (weapon_upgrade.json); junk: only sold. sell: what the store pays for it (else half its price).",
     "stats: what it gives (a consumable when used, gear while worn); any attribute id of stats.json works.",
     "price: its value in gold, also what the store charges. important: true = it cannot be dropped.",
     "autoUse: applied the moment it is picked up (coins; keys always are). Weapons/armor/talents also carry",
@@ -1062,6 +1063,16 @@
       "character": "anim/hero_staff.anim"
     }
   },
+  "key_cage": {
+    "type": "story",
+    "sprite": "key_red.png",
+    "tint": [0.62, 0.62, 0.70],
+    "name": "item.key_cage.name",
+    "desc": "item.key_cage.desc",
+    "stats": {},
+    "price": 0,
+    "important": true
+  },
   "key_orchard": {
     "type": "story",
     "sprite": "key_red.png",
@@ -1091,5 +1102,105 @@
     "price": 0,
     "important": true,
     "opens": "gate:key_cells"
+  },
+  "mat_bowstring": {
+    "type": "material",
+    "sprite": "item_rope.png",
+    "name": "item.mat_bowstring.name",
+    "desc": "item.mat_bowstring.desc",
+    "stats": {},
+    "price": 40,
+    "sell": 20,
+    "important": false
+  },
+  "mat_eagle_feather": {
+    "type": "material",
+    "sprite": "item_phoenix_feather.png",
+    "name": "item.mat_eagle_feather.name",
+    "desc": "item.mat_eagle_feather.desc",
+    "stats": {},
+    "price": 120,
+    "sell": 60,
+    "important": false
+  },
+  "mat_iron_ore": {
+    "type": "material",
+    "sprite": "item_rune_stone.png",
+    "name": "item.mat_iron_ore.name",
+    "desc": "item.mat_iron_ore.desc",
+    "stats": {},
+    "price": 40,
+    "sell": 20,
+    "important": false
+  },
+  "mat_steel_ingot": {
+    "type": "material",
+    "sprite": "item_moon_stone.png",
+    "name": "item.mat_steel_ingot.name",
+    "desc": "item.mat_steel_ingot.desc",
+    "stats": {},
+    "price": 120,
+    "sell": 60,
+    "important": false
+  },
+  "mat_mana_shard": {
+    "type": "material",
+    "sprite": "item_crystal_shard.png",
+    "name": "item.mat_mana_shard.name",
+    "desc": "item.mat_mana_shard.desc",
+    "stats": {},
+    "price": 40,
+    "sell": 20,
+    "important": false
+  },
+  "mat_star_dust": {
+    "type": "material",
+    "sprite": "item_star_fragment.png",
+    "name": "item.mat_star_dust.name",
+    "desc": "item.mat_star_dust.desc",
+    "stats": {},
+    "price": 120,
+    "sell": 60,
+    "important": false
+  },
+  "junk_bone": {
+    "type": "junk",
+    "sprite": "item_bone_flute.png",
+    "name": "item.junk_bone.name",
+    "desc": "item.junk_bone.desc",
+    "stats": {},
+    "price": 16,
+    "sell": 8,
+    "important": false
+  },
+  "junk_slime_gel": {
+    "type": "junk",
+    "sprite": "item_poison_vial.png",
+    "name": "item.junk_slime_gel.name",
+    "desc": "item.junk_slime_gel.desc",
+    "stats": {},
+    "price": 12,
+    "sell": 6,
+    "important": false
+  },
+  "junk_bat_wing": {
+    "type": "junk",
+    "sprite": "item_quill.png",
+    "name": "item.junk_bat_wing.name",
+    "desc": "item.junk_bat_wing.desc",
+    "stats": {},
+    "price": 14,
+    "sell": 7,
+    "important": false
+  },
+  "junk_rusty_coin": {
+    "type": "junk",
+    "sprite": "item_ancient_coin.png",
+    "name": "item.junk_rusty_coin.name",
+    "desc": "item.junk_rusty_coin.desc",
+    "stats": {},
+    "price": 20,
+    "sell": 10,
+    "important": false
   }
 }

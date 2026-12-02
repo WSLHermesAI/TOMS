@@ -116,6 +116,18 @@ body { z-index: 45; }
 .cmp.better .c-with { color: #9ff0b4; }
 .cmp.worse .c-with  { color: #ff9c92; }
 #d-note { margin-top: 10px; font-size: 16px; color: #ffd28f; }
+/* the detail scrolls above its buttons (a weapon's levels are long; docs/gameplay/30 §1b) */
+#d-scroll { position: absolute; left: 16px; right: 8px; top: 14px; bottom: 70px; overflow-y: auto; padding-right: 8px; }
+#d-levels { margin-top: 12px; padding: 8px 10px; background-color: #4d5466; border-radius: 6px; }
+.lv-title { font-size: 17px; color: #f9e9b1; margin-bottom: 4px; }
+.lvrow { position: relative; padding: 5px 0 5px 120px; border-bottom: 1px #626a80; color: #cad0e1; }
+.lv-head { font-size: 17px; }
+.lv-lv { position: absolute; left: 4px; top: 5px; width: 112px; color: #ffffff; }
+.lv-need { color: #ffd28f; }
+.lv-gives { font-size: 16px; }
+.lvrow.done .lv-lv { color: #9ff0b4; }
+.lvrow.now { background-color: #5f6b88; }
+.lvrow.now .lv-lv { color: #fff6c2; }
 #d-buttons { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 44px; }
 .dbtn {
     display: inline-block; min-width: 96px; height: 44px; line-height: 44px; padding: 0 12px; margin-right: 10px;

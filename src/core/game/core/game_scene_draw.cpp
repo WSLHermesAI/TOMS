@@ -67,6 +67,7 @@ void Game::f_DrawGroundMarks(const MapView& l_oV) {
     for (int l_iY = 0; l_iY < m_oSt.m_iHeight; l_iY++) for (int l_iX = 0; l_iX < m_oSt.m_iWidth; l_iX++) {
         const char l_cC = m_oSt.f_At(l_iX, l_iY);
         if (l_cC == '#' || l_cC == 'U' || l_cC == 'D' || f_CellSprite(l_cC) == "floor") continue;   // the 3D floor has them
+        if (f_IsDoorCell(l_cC)) continue;   // a door stands across its way (f_DrawWalk3DDoors)
         const int l_iLayer = f_SpriteLayer(f_CellSprite(l_cC));
         m_pRen->f_DrawSprite(f_SpriteQuad(l_fOx + l_iX * l_fTs, l_fOy + l_iY * l_fTs, l_fTs, l_fTs, l_iLayer, l_arrWhite));
     }

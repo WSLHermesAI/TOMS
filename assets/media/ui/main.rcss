@@ -82,8 +82,10 @@ body.home { background-color: #16203a; }
 .trow .tv { display: inline-block; width: 120px; text-align: right; color: #ffffff; }
 #tnote { font-size: 16px; color: #ffb0a0; margin-top: 6px; }
 #tbtns, #nbtns { margin-top: 14px; }
-#tbtns .btn, #nbtns .btn { display: inline-block; margin: 0 8px; min-width: 150px; text-align: center; }
+#tbtns .btn, #nbtns .btn, #cbtns .btn { display: inline-block; margin: 0 8px; min-width: 150px; text-align: center; }
 #nostam { position: absolute; left: 50%; margin-left: -210px; top: 240px; width: 420px; padding: 18px; z-index: 5; text-align: center; }
+#mconfirm { position: absolute; left: 50%; margin-left: -210px; top: 240px; width: 420px; padding: 18px; z-index: 6; text-align: center; }
+#ctext { font-size: 22px; color: #ffe39a; margin-bottom: 16px; }
 #ntext { font-size: 22px; color: #ffffff; }
 
 /* a tall phone: the tower lower, the buttons in a row under the hero */

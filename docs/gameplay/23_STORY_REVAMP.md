@@ -88,8 +88,8 @@ Each chapter uses the stage looks already made (`assets/data/stages/`).
 | New Game | **The morning at home**: Mom, Dad, the stew, the birthday; Dad sends Leo to the weapon master | `dialogue/prologue_morning.json` (opened by the start story when it exists) |
 | The trial | The weapon master's birthday present: try the weapons on the toad, keep one | `weapon_master.json` (its intro rewritten) |
 | After the choice | **The night raid**: the Collectors, Grey Mask's "the last key", the parents taken, the blow, the power wakes, the elder sends Leo up. The village opens; the main quest and the baker's start; the last answer is mercy or vengeance | `prologue_night.json` |
-| F01 | Tobi in a barrel: **rescue** (he goes home); Mom's hairpin: **scene**; the Collectors' order "the marked one, alive": **scene** | `npcs/village_boy`, `ev_c1_hairpin`, `ev_c1_collector_order` |
-| F02 | **Sir Wobbles**, the slime knight in a bucket: **comic** (a potion) | `ev_c1_sir_wobbles` |
+| F01 | Tobi in a barrel: **rescue** (he goes home); Mom's hairpin: **scene**; the Collectors' order "the marked one, alive": **scene**; the floor boss beaten: Tobi tells of the blacksmith's cage (docs/gameplay/30 §2) | `npcs/village_boy`, `ev_c1_hairpin`, `ev_c1_collector_order`, `ev_c1_smith_news` |
+| F02 | **Sir Wobbles**, the slime knight in a bucket: **comic**, his bucket stuck (the cage key and a potion); **the blacksmith in a 3 × 1 iron cage: rescue** with that key (the forge; docs/gameplay/30 §2) | `ev_c1_sir_wobbles`, `npcs/blacksmith` (c2_blacksmith), `hub_blacksmith` |
 | F03 | The baker tied to a post: **rescue** (the bakery opens, the elder's quest); the shy shepherd girl: **talk N** (the 5th talk: the orchard key) | `ev_c1_rescue_baker`, `ev_c1_shepherd_key` |
 | F04 | The weapon master's whetstone: **quest**; the hungry Collector soldier: **choice** (spare: mercy; threaten: vengeance) | `ev_c1_whetstone`, `ev_c1_hungry_soldier` |
 | F05 | The old orchard's gate (the shepherd girl's key): the healer and the sheep: **rescue** (the healer opens); **Grey Mask on the stairs**, then the floor boss | `gate:key_orchard`, `ev_c1_rescue_healer`, `ev_c1_greymask` |
@@ -114,7 +114,7 @@ the floor table), the other 4 languages (Q116).
 |---|---|---|
 | F06 the Root Garden | **Kai**, a royal knight, comes to arrest "the dangerous child": a calm answer (trust) or a dare (he trips); he gives his **quest**: beat three forest wolves. **Mom's scarf** with Dad's note "Leo, eat properly": **scene** | `npcs/knight_errant` (c2_kai_meet, then c2_kai_watch), `ev_c2_scarf` |
 | F07 (the hand-made map) | **Pip**, a greedy little monster merchant with a monocle: an "investment" (10 gold) or "sounds like a scam"; either way he **moves to the village** and opens a stall (the store, the chest game) | `npcs/chest_peddler` (c2_pip), `hub_pip` (pip_shop) |
-| F08 the Misty Wood | The blacksmith in a cage ("kick it, the lock's junk"): **rescue** (the forge: an attack gem for 30 gold) | `npcs/blacksmith` (c2_blacksmith), `hub_blacksmith` |
+| F08 the Misty Wood | (the blacksmith's cage moved to F02, 2026-12-02: docs/gameplay/30 §2) | – |
 | F09 the Charcoal Path | The cartographer drawing an escape route: **rescue** (who is still held; a girl singing at the top); **Sir Wobbles** again, toasted, worried about his king: **comic** | `npcs/cartographer`, `hub_cartographer`, `ev_c2_wobbles` |
 | F10 the Snare Wood | **Kai caught in a snare**: free him (trust; he joins; his quest paid if done) or walk away (less trust; he frees himself and joins, furious): **choice**. **A letter from "L"**: "Don't trust Grey Mask. I am waiting at the top." | `ev_c2_kai_snare`, `ev_c2_liora_letter` |
 | The village | The elder after F10's boss: Kai and Pip, and the letter: "only one L in the old stories: Princess Liora" (c2.done) | `villager_elder` |

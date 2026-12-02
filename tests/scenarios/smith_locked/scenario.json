@@ -1,0 +1,23 @@
+{
+  "_comment": "Before the blacksmith is rescued (docs/gameplay/30): the Smith button is hidden, its event says no; the bow stays Lv 1.",
+  "scene": "main",
+  "player": {
+    "gold": 100,
+    "weaponExp": {
+      "bow": 5
+    }
+  },
+  "test": {
+    "frames": 20,
+    "acts": "main_smith@5,main_pick:0@10"
+  },
+  "expect": {
+    "weaponLevel": {
+      "bow": 1
+    },
+    "gold": 100,
+    "tower": {
+      "mainPanel": 0
+    }
+  }
+}

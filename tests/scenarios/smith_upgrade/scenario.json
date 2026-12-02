@@ -1,0 +1,28 @@
+{
+  "_comment": "The smith (docs/gameplay/30): the blacksmith rescued, the bow ready for Lv 2 (5 EXP), 100 gold; the main screen's Smith button opens its panel, the bow's row pays 60 gold (30 x Lv 2) and raises it.",
+  "scene": "main",
+  "flags": [
+    "home.blacksmith"
+  ],
+  "player": {
+    "gold": 100,
+    "weaponExp": {
+      "bow": 5
+    }
+  },
+  "test": {
+    "frames": 30,
+    "acts": "main_smith@5,main_pick:0@10"
+  },
+  "expect": {
+    "scene": "main",
+    "weaponLevel": {
+      "bow": 2
+    },
+    "gold": 40,
+    "tower": {
+      "main": true,
+      "mainPanel": 4
+    }
+  }
+}

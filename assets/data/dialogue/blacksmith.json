@@ -11,6 +11,18 @@
       "choices": [
         {
           "label": {
+            "zh_TW": "「幫我升級武器。」",
+            "en": "\"Upgrade my weapon.\""
+          },
+          "next": "done",
+          "actions": [
+            {
+              "type": "openSmith"
+            }
+          ]
+        },
+        {
+          "label": {
             "zh_TW": "「磨亮武器（30 金幣）。」",
             "en": "\"Sharpen my weapon (30 gold).\""
           },

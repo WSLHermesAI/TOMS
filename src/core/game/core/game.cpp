@@ -116,12 +116,15 @@ void Game::f_NewGame(int l_iSlot) {
     m_oEquipped = toms::EquippedSet{};
     m_vGearOwned.clear();
     m_mapWeaponExp.clear();               // every weapon back to Lv 1
+    m_mapWeaponLevel.clear();
     f_OwnGear(m_pszStartingWeapon, true);   // the bow, worn from the start (not "new" in the gear menu)
     m_bNewsStore = m_bNewsGear = m_bNewsEvents = false;
     m_nEventLogSeen = 0;
     m_oPl.m_iX = 1; m_oPl.m_iY = 1;
     m_mapEntityStatus.clear();
     m_mapFogSeen.clear();   // a new run: every floor in the fog again
+    m_mapWalked.clear();
+    m_mapWalkedWidth.clear();
     m_mapFogSeenWidth.clear();
     m_iFogSeenVersion++;
     m_oRun.f_Reset();   // S3: a new game is a fresh run -- choices/counters/side stories/floors/deaths
@@ -164,6 +167,8 @@ void Game::f_Update(int l_iDtMs) {
     if (f_UpdateFileGate(l_iDtMs)) return;   // the web: this floor's or battle's files still on their way (docs/engine/26 §4.2)
     m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)
     f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)
+    f_StepScenarioActs();        // a scenario's "acts": UI events by frame (docs/gameplay/30 §6)
+    f_MarkWalked();              // the tiles walked, for the mini map (docs/gameplay/29 §3b)
     // Hot reload (setHotReload: the editors, debug builds): files changed on disk are read again, in place. The clips
     // and effects that were playing from a reloaded file start over from its new contents.
     if (m_bHotReload && m_upRes && (m_iHotReloadMs += l_iDtMs) >= 1000) {

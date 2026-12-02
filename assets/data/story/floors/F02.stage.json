@@ -26,11 +26,13 @@
     "J": "event:ev_bell_clapper",
     "A": "monster:sprout_imp",
     "C": "monster:mossling",
-    "H": "event:ev_c1_sir_wobbles"
+    "H": "event:ev_c1_sir_wobbles",
+    "K": "cage:blacksmith",
+    "B": "npc:blacksmith"
   },
   "tiles": [
     "####################",
-    "#..#..............##",
+    "#..#.KBK..........##",
     "#..#.......a..d..h##",
     "#..#..#..#..####..##",
     "#..#..#.......H#..##",

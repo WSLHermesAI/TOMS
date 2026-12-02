@@ -1,0 +1,16 @@
+{
+  "_comment": "A chapter picked asks first (docs/gameplay/30 §4): 'challenge the tower', the orphan's story, chapter 1: the box asks \"challenge it?\"; no climb yet.",
+  "scene": "main",
+  "test": {
+    "frames": 50,
+    "clicks": "515:709@10,512:182@25,512:182@40"
+  },
+  "expect": {
+    "scene": "main",
+    "tower": {
+      "main": true,
+      "climb": false,
+      "mainConfirm": true
+    }
+  }
+}

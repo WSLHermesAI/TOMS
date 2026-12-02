@@ -1,0 +1,28 @@
+{
+  "_comment": "F02 (docs/gameplay/30 §2): with the cage key, bumping the cage: the first choice opens it; the key is used, the blacksmith goes home (home.blacksmith: the main screen's Smith).",
+  "scene": "stage",
+  "stage": "F02",
+  "player": {
+    "x": 6,
+    "y": 2,
+    "inventory": [
+      "key_cage"
+    ]
+  },
+  "test": {
+    "frames": 70,
+    "keys": "up@10",
+    "acts": "dlg_choose:0@45"
+  },
+  "expect": {
+    "flags": [
+      "home.blacksmith"
+    ],
+    "at": [
+      6,
+      2
+    ],
+    "scene": "dialogue",
+    "dialogueNode": "free"
+  }
+}

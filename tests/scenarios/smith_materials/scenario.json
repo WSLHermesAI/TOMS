@@ -1,0 +1,33 @@
+{
+  "_comment": "A level that needs materials (docs/gameplay/30 §1): the bow Lv 2 with the EXP for Lv 3 (15), 200 gold and a bowstring: Lv 3 costs 90 gold and the bow family's common material, the junk stays.",
+  "scene": "main",
+  "flags": [
+    "home.blacksmith"
+  ],
+  "player": {
+    "gold": 200,
+    "weaponLevel": {
+      "bow": 2
+    },
+    "weaponExp": {
+      "bow": 15
+    },
+    "inventory": [
+      "mat_bowstring",
+      "junk_bone"
+    ]
+  },
+  "test": {
+    "frames": 30,
+    "acts": "main_smith@5,main_pick:0@10"
+  },
+  "expect": {
+    "weaponLevel": {
+      "bow": 3
+    },
+    "gold": 110,
+    "inventoryHas": [
+      "junk_bone"
+    ]
+  }
+}

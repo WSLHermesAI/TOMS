@@ -157,6 +157,9 @@ void Game::f_InGameMenuActivate() {
         const bool l_bYes = m_bInGameLangConfirmYes;
         const int l_iIdx = m_iInGameLangConfirmIdx;
         m_bInGameLangConfirmOpen = false;
+        const bool l_bGiveUp = m_bInGameConfirmIsGiveUp;
+        m_bInGameConfirmIsGiveUp = false;
+        if (l_bGiveUp) { if (l_bYes) f_ClimbGiveUp(); else m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }   // docs/gameplay/30 §5
         if (l_bYes && m_bInGameConfirmIsFormat) { m_bInGameConfirmIsFormat = false; f_ApplyDownloadFormat(l_iIdx); }
         else if (l_bYes && m_bInGameConfirmIsStyle) f_ApplyArtStyle(l_iIdx);
         else if (l_bYes) { m_oTitle.f_SetLanguageIndex(l_iIdx); f_ApplyLanguage(); }
@@ -206,6 +209,15 @@ void Game::f_InGameMenuActivate() {
             case MainMenuRow::Forge:     // S5
                 m_eInGameMenuPage = InGameMenuPage::Forge;
                 m_iInGameMenuSel = 0;
+                m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+                break;
+            case MainMenuRow::GiveUp:    // "give up the climb?" (docs/gameplay/30 §5)
+                if (!m_oClimb.m_bOn) break;
+                m_bInGameLangConfirmOpen = true;
+                m_bInGameConfirmIsGiveUp = true;
+                m_bInGameConfirmIsStyle = false;
+                m_bInGameConfirmIsFormat = false;
+                m_bInGameLangConfirmYes = true;
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
             case MainMenuRow::BackToTitle:
@@ -279,7 +291,7 @@ void Game::f_InGameMenuActivate() {
 
 void Game::f_InGameMenuBack() {
     if (!m_bInGameMenuOpen) return;
-    if (m_bInGameLangConfirmOpen) { m_bInGameLangConfirmOpen = false; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
+    if (m_bInGameLangConfirmOpen) { m_bInGameLangConfirmOpen = false; m_bInGameConfirmIsGiveUp = false; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
     if (m_eInGameMenuPage != InGameMenuPage::Main) {
         // Back to the list, on the row that opened the page (found by name: Forge and Village are
         // only there once unlocked, so the rows move).
@@ -324,10 +336,11 @@ void Game::f_StoreKey(int l_iKey) {
     // Milestone 8: storeSel_ is an index into the current tab's filtered list, not storeItems_
     // directly (see storeTabIndices()) -- map through it before buying.
     std::vector<int> l_vIdxList = f_StoreTabIndices();
-    int l_iN = (int)l_vIdxList.size();
+    const bool l_bSell = m_iStoreTab == m_iStoreSellTab;   // the Sell tab (docs/gameplay/30 §3)
+    int l_iN = l_bSell ? (int)f_SellRows().size() : (int)l_vIdxList.size();
     if (l_iKey == 27) { f_CloseStore(); return; }                       // Esc closes
-    if (l_iKey == 13 || l_iKey == 32) {                                  // Enter/Space buys
-        if (m_iStoreSel >= 0 && m_iStoreSel < l_iN) f_BuyStoreItem(l_vIdxList[m_iStoreSel]);
+    if (l_iKey == 13 || l_iKey == 32) {                                  // Enter/Space buys (sells)
+        if (m_iStoreSel >= 0 && m_iStoreSel < l_iN) { if (l_bSell) f_SellItem(m_iStoreSel); else f_BuyStoreItem(l_vIdxList[m_iStoreSel]); }
         return;
     }
     if (l_iKey == 262 || l_iKey == 263) {                                // right/left arrow
@@ -374,4 +387,39 @@ void Game::f_BuyStoreItem(int l_iIdx) {
     m_iToastTimer = l_bGear ? 2600 : 1400;
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
     f_MarkProgressDirty();   // a purchase changes gold/stats/equipment: autosave will flush it
+}
+
+// ---------- the Sell tab (docs/gameplay/30 §3): the materials and junk carried ----------
+
+std::vector<std::string> Game::f_SellRows() const {
+    std::vector<std::string> l_vOut;
+    for (const toms::StackedItem& l_oS : toms::f_StackItems(m_oPl.m_vInv)) {
+        const std::string l_strType = f_ItemType(l_oS.m_strId);
+        if (l_strType == toms::item_type::g_pszMaterial || l_strType == toms::item_type::g_pszJunk) l_vOut.push_back(l_oS.m_strId);
+    }
+    return l_vOut;
+}
+
+int Game::f_SellPrice(const std::string& l_strId) const {
+    const nlohmann::json* l_pD = f_ItemDef(l_strId);
+    if (!l_pD) return 0;
+    const int l_iSell = l_pD->value(toms::field::g_pszSell, -1);
+    return l_iSell >= 0 ? l_iSell : std::max(0, l_pD->value(toms::field::g_pszPrice, 0) / 2);
+}
+
+void Game::f_SellItem(int l_iRow) {
+    const std::vector<std::string> l_vRows = f_SellRows();
+    if (l_iRow < 0 || l_iRow >= (int)l_vRows.size()) return;
+    const std::string l_strId = l_vRows[(size_t)l_iRow];
+    const auto l_itIt = std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strId);
+    if (l_itIt == m_oPl.m_vInv.end()) return;
+    m_oPl.m_vInv.erase(l_itIt);
+    const int l_iGold = f_SellPrice(l_strId);
+    m_oPl.m_iGold += l_iGold;
+    m_strToastMsg = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszStoreToastSold), toms::field::g_pszName, f_ItemName(l_strId)), toms::field::g_pszGold, std::to_string(l_iGold));
+    m_iToastTimer = 1400;
+    m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
+    const int l_iLeft = (int)f_SellRows().size();
+    if (m_iStoreSel >= l_iLeft) m_iStoreSel = std::max(0, l_iLeft - 1);
+    f_MarkProgressDirty();
 }

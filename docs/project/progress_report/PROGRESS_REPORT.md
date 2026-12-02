@@ -15,6 +15,15 @@
 
 ## ▶ Next Step
 
+**The smith's upgrades, the blacksmith's cage, first person by default, walked tiles** (2026-12-02, later; [DAILY_2026-12-02.md](DAILY_2026-12-02.md); [gameplay 30](../../gameplay/30_WEAPON_UPGRADES.md), [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md) §3a, §3b):
+- Weapon EXP only makes a weapon ready; the rescued smith raises it for 30 gold × the level and, at Lv 3/5/7/9/10, its
+  family's materials. Monsters drop materials and junk by chance; the store's 賣出 tab. EXP past the next level thrown away.
+- A chapter asks "挑戰？" first; System > 放棄挑戰 ends a climb, everything kept. The Equipment tab lists every level (scrolls).
+- First person by default; key doors stand across their passage. The blacksmith's rescue is chapter 1's: F01's boss →
+  Tobi's scene → Sir Wobbles (F02) gives the cage key → the 3 × 1 cage on F02 opens → the forge. The mini map greens the tiles walked.
+- Not committed. Changed-only 22 of 394, all passed (15 new scenarios / tests). **Owner:** play chapter 1 to the cage;
+  tune the costs and drops (W45); your F01 `ev_打到第一層Boss` and the stale floor index (W46).
+
 **The mini map** (2026-12-02, later; [DAILY_2026-12-02.md](DAILY_2026-12-02.md); [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md) §3b):
 - A mini map at the top left of the walking scene: the tiles seen in the fog, doors, stairs, the hero's arrow, and every
   monster, item, person and event as a question mark. Its range (1–15 tiles) by − / + under it (kept at once) or Debug: gameplay.
@@ -761,6 +770,8 @@ the Visual Studio IDE (W1).
 | W42 | **ASTC pages on a real GPU** ([engine 26](../../engine/26_WEB_DOWNLOAD_ON_DEMAND.md) §4.6) | tested only with bgfx unpacking ASTC on the CPU (Windows); WebGPU's ASTC is unknown | try Settings > Download format on a phone or an Apple Silicon Mac, in WebGPU and with `?webgl` |
 | W43 | **The fog and first person beyond Windows** ([gameplay 28](../../gameplay/28_STAGE_FOG.md), [29](../../gameplay/29_FIRST_PERSON_VIEW.md)) | built and tested on the Windows desktop only; the Debug: gameplay window not tried on a touch screen | when the owner asks for the web or Android: build, look at the fog and first person, try the window by touch |
 | W44 | **Everyone's start for the fog and the first-person camera** | the defaults are `stage3d.json`'s (4 / 6 tiles; the far camera); what the owner saves stays in their own settings | the owner plays them and says the numbers to put into `stage3d.json` |
+| W45 | **The smith's numbers** ([gameplay 30](../../gameplay/30_WEAPON_UPGRADES.md)) | first guesses: 30 gold × the level, the material counts at Lv 3/5/7/9/10, the drop chances (0.35 / 0.12; bosses 1.0 / 0.5) | the owner plays chapter 1 and says the numbers (`weapon_upgrade.json`, `enemies.json` drops) |
+| W46 | **F01's `ev_打到第一層Boss` and the floor index** | the owner's event on F01 (tile 5, 10) has no content; `events/floor_index.json` (the HTML editors') is out of date and lacks `ev_c1_smith_news` | the owner says what the event does; the index made again from the HTML editors |
 | W11 | **Web presets inside the VS IDE** | built only through `build_web.cmd` (which loads emsdk first) | select `web-release-windows` in VS after running `emsdk_env` in a developer prompt, or keep using the script |
 
 ---

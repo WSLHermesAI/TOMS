@@ -1439,6 +1439,42 @@
       "zh_TW": "已達最高",
       "en": "Top level"
     },
+    "gear.levels_title": {
+      "zh_TW": "各等級的需求與效果",
+      "en": "Each level: what it needs, what it gives"
+    },
+    "gear.level_row": {
+      "zh_TW": "Lv {n}",
+      "en": "Lv {n}"
+    },
+    "gear.level_now": {
+      "zh_TW": "Lv {n}（目前）",
+      "en": "Lv {n} (now)"
+    },
+    "gear.level_start": {
+      "zh_TW": "起始等級",
+      "en": "The starting level"
+    },
+    "gear.level_need": {
+      "zh_TW": "武器經驗 {n}",
+      "en": "Weapon EXP {n}"
+    },
+    "gear.level_item": {
+      "zh_TW": "{name} ×{n}",
+      "en": "{name} x{n}"
+    },
+    "gear.level_points": {
+      "zh_TW": "連擊 {n} 點",
+      "en": "{n} combo points"
+    },
+    "gear.level_aim": {
+      "zh_TW": "瞄準線每秒 {n}%",
+      "en": "Aim line {n}% a second"
+    },
+    "gear.level_cues": {
+      "zh_TW": "指令 {n} 種",
+      "en": "{n} kinds of command"
+    },
     "gear.play": {
       "zh_TW": "玩法：",
       "en": "How to play: "
@@ -11295,6 +11331,206 @@
       "ja": "タイトルへ戻る",
       "ko": "타이틀로 돌아가기",
       "es": "Volver al título"
+    },
+    "item.key_cage.name": {
+      "zh_TW": "鐵籠鑰匙",
+      "en": "Cage Key"
+    },
+    "item.key_cage.desc": {
+      "zh_TW": "一把沉甸甸的鐵鑰匙。晃晃爵士從收集者的守衛那裡搶來的，能打開關著鐵匠的籠子。",
+      "en": "A heavy iron key Sir Wobbles snatched from a Collector guard. It opens the blacksmith's cage."
+    },
+    "ev_c1_smith_news.title": {
+      "zh_TW": "鐵匠被抓走了",
+      "en": "The Blacksmith Taken"
+    },
+    "ev_c1_smith_news.desc": {
+      "zh_TW": "小托看到鐵匠被關進鐵籠，拖上了二樓。",
+      "en": "Tobi saw the blacksmith locked in a cage and dragged up to the second floor."
+    },
+    "ev_c1_smith_news.text": {
+      "zh_TW": "小托跑了過來。",
+      "en": "Tobi runs up."
+    },
+    "village.smith_rescued": {
+      "zh_TW": "{name}回到村莊了！鐵匠鋪開張：主畫面的「鐵匠」可以升級武器。",
+      "en": "{name} went home! The forge is open: the Smith button on the main screen upgrades weapons."
+    },
+    "item.mat_bowstring.name": {
+      "zh_TW": "弓弦",
+      "en": "Bowstring"
+    },
+    "item.mat_bowstring.desc": {
+      "zh_TW": "韌性十足的獸筋弓弦。鐵匠升級弓類武器時需要。",
+      "en": "A tough sinew string. The blacksmith needs it to raise a bow."
+    },
+    "item.mat_eagle_feather.name": {
+      "zh_TW": "鷹羽",
+      "en": "Eagle Feather"
+    },
+    "item.mat_eagle_feather.desc": {
+      "zh_TW": "稀有的大鷹羽毛。弓類武器的高等升級需要它。",
+      "en": "A rare great eagle's feather. A bow's high levels need it."
+    },
+    "item.mat_iron_ore.name": {
+      "zh_TW": "鐵礦石",
+      "en": "Iron Ore"
+    },
+    "item.mat_iron_ore.desc": {
+      "zh_TW": "沉甸甸的鐵礦。鐵匠升級劍、刀、鎚等武器時需要。",
+      "en": "Heavy iron ore. The blacksmith needs it to raise a sword, blade or hammer."
+    },
+    "item.mat_steel_ingot.name": {
+      "zh_TW": "精鋼錠",
+      "en": "Steel Ingot"
+    },
+    "item.mat_steel_ingot.desc": {
+      "zh_TW": "千錘百鍊的精鋼。刀劍類武器的高等升級需要它。",
+      "en": "Steel hammered a thousand times. A blade's high levels need it."
+    },
+    "item.mat_mana_shard.name": {
+      "zh_TW": "魔力碎片",
+      "en": "Mana Shard"
+    },
+    "item.mat_mana_shard.desc": {
+      "zh_TW": "閃著微光的魔力結晶碎片。鐵匠升級法杖類武器時需要。",
+      "en": "A faintly glowing shard of mana. The blacksmith needs it to raise a staff or wand."
+    },
+    "item.mat_star_dust.name": {
+      "zh_TW": "星塵",
+      "en": "Star Dust"
+    },
+    "item.mat_star_dust.desc": {
+      "zh_TW": "落下的星星留下的粉末。法杖類武器的高等升級需要它。",
+      "en": "Dust a falling star left. A staff's high levels need it."
+    },
+    "item.junk_bone.name": {
+      "zh_TW": "獸骨",
+      "en": "Beast Bone"
+    },
+    "item.junk_bone.desc": {
+      "zh_TW": "怪物留下的骨頭。沒什麼用，可以賣給商店。",
+      "en": "A monster's bone. No use; the store buys it."
+    },
+    "item.junk_slime_gel.name": {
+      "zh_TW": "史萊姆黏液",
+      "en": "Slime Gel"
+    },
+    "item.junk_slime_gel.desc": {
+      "zh_TW": "黏答答的一團。沒什麼用，可以賣給商店。",
+      "en": "A sticky lump. No use; the store buys it."
+    },
+    "item.junk_bat_wing.name": {
+      "zh_TW": "蝙蝠翼",
+      "en": "Bat Wing"
+    },
+    "item.junk_bat_wing.desc": {
+      "zh_TW": "薄薄的翅膜。沒什麼用，可以賣給商店。",
+      "en": "A thin wing. No use; the store buys it."
+    },
+    "item.junk_rusty_coin.name": {
+      "zh_TW": "生鏽銅幣",
+      "en": "Rusty Coin"
+    },
+    "item.junk_rusty_coin.desc": {
+      "zh_TW": "早已不能用的舊錢幣。可以賣給商店。",
+      "en": "An old coin no longer spent. The store buys it."
+    },
+    "tower.smith": {
+      "zh_TW": "鐵匠",
+      "en": "Smith"
+    },
+    "tower.smith_title": {
+      "zh_TW": "鐵匠鋪：升級武器",
+      "en": "The smith: upgrade a weapon"
+    },
+    "tower.smith_row": {
+      "zh_TW": "{name}　Lv{n} → Lv{m}",
+      "en": "{name}  Lv{n} → Lv{m}"
+    },
+    "tower.smith_cost": {
+      "zh_TW": "{gold} 金幣",
+      "en": "{gold} gold"
+    },
+    "tower.smith_item": {
+      "zh_TW": "{name} ×{n}（有 {m}）",
+      "en": "{name} x{n} (have {m})"
+    },
+    "tower.smith_need_exp": {
+      "zh_TW": "武器經驗不足：{n} / {m}",
+      "en": "Not enough weapon EXP: {n} / {m}"
+    },
+    "tower.smith_max": {
+      "zh_TW": "{name}　Lv{n}（最高等級）",
+      "en": "{name}  Lv{n} (top level)"
+    },
+    "tower.smith_done": {
+      "zh_TW": "{name} 升到 Lv{n}！",
+      "en": "{name} is now Lv{n}!"
+    },
+    "tower.smith_no_gold": {
+      "zh_TW": "金幣不夠：還差 {n}",
+      "en": "Not enough gold: {n} more"
+    },
+    "tower.smith_no_items": {
+      "zh_TW": "缺少材料：{what}",
+      "en": "Materials missing: {what}"
+    },
+    "tower.smith_go_main": {
+      "zh_TW": "回到主畫面後，在鐵匠鋪升級武器",
+      "en": "Upgrade weapons at the smith from the main screen"
+    },
+    "tower.smith_locked": {
+      "zh_TW": "先救出鐵匠，才能升級武器",
+      "en": "Rescue the blacksmith first to upgrade weapons"
+    },
+    "tower.confirm_chapter": {
+      "zh_TW": "挑戰「{name}」？",
+      "en": "Challenge \"{name}\"?"
+    },
+    "tower.tally_gave_up": {
+      "zh_TW": "放棄挑戰",
+      "en": "Climb given up"
+    },
+    "menu.give_up": {
+      "zh_TW": "放棄挑戰",
+      "en": "Give up the climb"
+    },
+    "menu.give_up_confirm": {
+      "zh_TW": "放棄這次挑戰，回到主畫面？已得到的金幣和水晶都會保留。",
+      "en": "Give up this climb and go back to the main screen? The gold and crystals found are kept."
+    },
+    "battle.result_ready": {
+      "zh_TW": "{name} 可以升到 Lv{n}：到鐵匠鋪升級",
+      "en": "{name} can reach Lv{n}: upgrade it at the smith"
+    },
+    "battle.result_drops": {
+      "zh_TW": "掉落：{what}",
+      "en": "Dropped: {what}"
+    },
+    "store.tab_sell": {
+      "zh_TW": "賣出",
+      "en": "Sell"
+    },
+    "store.sell": {
+      "zh_TW": "賣出",
+      "en": "Sell"
+    },
+    "store.toast_sold": {
+      "zh_TW": "賣出 {name}，得到 {gold} 金幣",
+      "en": "Sold {name} for {gold} gold"
+    },
+    "store.owned": {
+      "zh_TW": "持有 {n} 個",
+      "en": "You have {n}"
+    },
+    "store.sell_empty": {
+      "zh_TW": "沒有可以賣的東西",
+      "en": "Nothing to sell"
+    },
+    "gear.weapon_ready": {
+      "zh_TW": "可升到 Lv{n}：到鐵匠鋪升級",
+      "en": "Ready for Lv{n}: upgrade it at the smith"
     }
   }
 }

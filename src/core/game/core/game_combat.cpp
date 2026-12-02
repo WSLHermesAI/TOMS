@@ -1418,15 +1418,28 @@ void Game::f_FinishCombatWin() {
         // Select hub) -- see entityStatus_'s declaration in game.h.
         toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oLead.m_iX, l_oLead.m_iY), toms::EntityStatus::Defeated);
     }
-    {   // the monsters beaten give the weapon EXP (docs/gameplay/17 §19): enough raises its level -- more points, bigger bonuses
+    {   // the monsters beaten give the weapon EXP (docs/gameplay/17 §19): enough makes it READY for its next level, and the
+        // smith raises it (docs/gameplay/30); EXP past that need is thrown away (weapon_upgrade.json "keepExtraExp")
         const std::string l_strKey = f_WeaponKey();
-        const int l_iBefore = f_WeaponLevel(l_strKey);
+        const bool l_bWasReady = f_WeaponReady(l_strKey);
         int l_iWeaponGain = 0;
         for (const CombatState::Foe& l_oF : m_oCs.m_vFoes) if (!l_oF.m_bFled) l_iWeaponGain += l_oF.m_oEnemy.m_iWeaponExp;
-        m_mapWeaponExp[l_strKey] += l_iWeaponGain;
+        f_AddWeaponExp(l_strKey, l_iWeaponGain);
         l_oRes.m_iWeaponExpGained = l_iWeaponGain;
-        const int l_iAfter = f_WeaponLevel(l_strKey);
-        l_oRes.m_strWeapon = l_strKey; l_oRes.m_iLvBefore = l_iBefore; l_oRes.m_iLvAfter = l_iAfter; l_oRes.m_iWeaponExp = m_mapWeaponExp[l_strKey];   // (the result shows it)
+        const int l_iLv = f_WeaponLevel(l_strKey);
+        l_oRes.m_strWeapon = l_strKey; l_oRes.m_iLvBefore = l_iLv; l_oRes.m_iLvAfter = l_iLv; l_oRes.m_iWeaponExp = m_mapWeaponExp[l_strKey];   // (the result shows it)
+        l_oRes.m_bReady = !l_bWasReady && f_WeaponReady(l_strKey);
+    }
+    // Drops (docs/gameplay/30 §2): each monster's "drops" (enemies.json), each item with its chance; into the bag
+    for (const CombatState::Foe& l_oF : m_oCs.m_vFoes) {
+        auto l_itT = m_mapEnemyTpl.find(l_oF.m_oEnemy.m_strId);
+        if (l_itT == m_mapEnemyTpl.end() || l_oF.m_bFled || !l_itT->second.contains(toms::field::g_pszDrops)) continue;
+        const std::vector<toms::DropEntry> l_vD = toms::f_DropsFromJson(l_itT->second[toms::field::g_pszDrops], toms::field::g_pszItem, toms::field::g_pszChance);
+        for (const std::string& l_strItem : toms::f_RollDrops(l_vD, [&] { return std::uniform_real_distribution<float>(0.0f, 1.0f)(m_oDropRng); })) {
+            if (!f_ItemDef(l_strItem)) continue;
+            m_oPl.m_vInv.push_back(l_strItem);
+            l_oRes.m_vDrops.push_back(l_strItem);
+        }
     }
     bool l_bBoss = false;
     for (const CombatState::Foe& l_oF : m_oCs.m_vFoes) {

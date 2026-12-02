@@ -72,6 +72,7 @@ void Game::f_LoadStage3DView() {
     m_oS3.m_fFpFollow = l_jFp.value(toms::field::g_pszFollow, 12.0f);
     m_oS3.m_fFpTurn = l_jFp.value(toms::field::g_pszTurn, 12.0f);
     m_oS3.m_fFpSeeThroughAlpha = std::clamp(l_jFp.value(toms::field::g_pszSeeThroughAlpha, 0.5f), 0.0f, 1.0f);
+    m_oS3.m_bFpDefault = l_jFp.value(toms::field::g_pszDefault, false);
     const nlohmann::json l_jMm = l_fnObj(l_jJ, toms::field::g_pszMiniMap);
     m_oS3.m_bMiniMapOn = l_jMm.value(toms::field::g_pszOn, true);
     m_oS3.m_iMiniMapRadius = std::clamp(l_jMm.value(toms::field::g_pszRadius, 5), 1, 30);
@@ -79,6 +80,7 @@ void Game::f_LoadStage3DView() {
     m_oS3.m_fMiniMapX = l_jMm.value(toms::field::g_pszX, 16.0f);
     m_oS3.m_fMiniMapY = l_jMm.value(toms::field::g_pszY, 120.0f);
     m_oS3.m_fMiniMapAlpha = std::clamp(l_jMm.value(toms::field::g_pszAlpha, 0.85f), 0.0f, 1.0f);
+    l_fnColor(l_jMm, toms::field::g_pszWalkedColor, m_oS3.m_v3MiniMapWalked);
     m_oS3.m_fFpPadSize = std::max(24.0f, l_fnObj(l_jFp, toms::field::g_pszPad).value(toms::field::g_pszSize, 64.0f));
     l_fnHeights(l_fnObj(l_jFp, toms::field::g_pszHeights), m_oS3.m_mapFpHeights);
     const auto l_oItCams = l_jFp.find(toms::field::g_pszCameras);
@@ -392,6 +394,107 @@ bool Game::f_Walk3DBeginObject(const MapObject& l_oO, const MapView& l_oV) {
 
 void Game::f_Walk3DEndObject() { m_pRen->f_EndWorld(); }
 
+// A key door (a 'y', 'b' or 'r' tile) as a panel standing in the middle of its tile, across the passage: along x when
+// walls (or doors) are beside it east or west, else along z; as tall as the walls, seen from both sides, in the fog as
+// a door is (where it was seen).
+bool Game::f_IsDoorCell(char l_cC) const { return l_cC == 'y' || l_cC == 'b' || l_cC == 'r'; }   // name-ok: the tile letters
+
+// A cage: its tiles' box with iron bars on its four sides and rails at the top and the bottom, a little taller than a
+// villager; a padlock on its south side. Just opened: the bars rise and fade (1.2 s).
+void Game::f_DrawWalk3DCages() {
+    std::map<std::string, glm::ivec4> l_mapBox;   // npc -> x0, y0, x1, y1
+    std::map<std::string, bool> l_mapShut;
+    for (const Entity& l_oE : m_oSt.m_vEntities) {
+        if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszCage, 0) != 0) continue;
+        const std::string l_strNpc = l_oE.m_strKind.substr(std::string(toms::key_prefix::g_pszCage).size());
+        auto l_itB = l_mapBox.find(l_strNpc);
+        if (l_itB == l_mapBox.end()) l_mapBox[l_strNpc] = glm::ivec4(l_oE.m_iX, l_oE.m_iY, l_oE.m_iX, l_oE.m_iY);
+        else l_itB->second = glm::ivec4(std::min(l_itB->second.x, l_oE.m_iX), std::min(l_itB->second.y, l_oE.m_iY),
+                                         std::max(l_itB->second.z, l_oE.m_iX), std::max(l_itB->second.w, l_oE.m_iY));
+        l_mapShut[l_strNpc] = l_mapShut[l_strNpc] || !l_oE.m_bConsumed;
+    }
+    const float l_fH = std::max(f_Walk3DHeight(toms::field::g_pszNpc) * 1.1f, 0.9f);
+    for (const auto& [l_strNpc, l_v4B] : l_mapBox) {
+        float l_fLift = 0.0f, l_fAlpha = 1.0f;
+        if (!l_mapShut[l_strNpc]) {   // open: only while its bars are rising away
+            const auto l_itL = m_mapCageLift.find(l_strNpc);
+            const float l_fT = l_itL == m_mapCageLift.end() ? 1.0f : (float)((m_dIdleClockMs - l_itL->second) / 1200.0);
+            if (l_fT >= 1.0f) continue;
+            l_fLift = l_fT * l_fT * l_fH * 1.5f;
+            l_fAlpha = 1.0f - l_fT;
+        }
+        const float l_fIn = 0.06f;
+        const glm::vec3 l_v3Min(l_v4B.x + l_fIn, 0.0f, l_v4B.y + l_fIn), l_v3Max(l_v4B.z + 1.0f - l_fIn, 0.0f, l_v4B.w + 1.0f - l_fIn);
+        // the four sides: a start corner and the way along it (south side first: the padlock)
+        const glm::vec3 l_arrStart[4] = {glm::vec3(l_v3Min.x, 0, l_v3Max.z), glm::vec3(l_v3Max.x, 0, l_v3Min.z), glm::vec3(l_v3Min.x, 0, l_v3Min.z), glm::vec3(l_v3Max.x, 0, l_v3Max.z)};
+        const glm::vec3 l_arrEnd[4]   = {glm::vec3(l_v3Max.x, 0, l_v3Max.z), glm::vec3(l_v3Min.x, 0, l_v3Min.z), glm::vec3(l_v3Min.x, 0, l_v3Max.z), glm::vec3(l_v3Max.x, 0, l_v3Min.z)};
+        for (int l_iS = 0; l_iS < 4; l_iS++) {
+            const glm::vec3 l_v3Run = l_arrEnd[l_iS] - l_arrStart[l_iS];
+            const float l_fLen = glm::length(l_v3Run);
+            const glm::vec3 l_v3Dir = l_v3Run / std::max(1e-4f, l_fLen);
+            for (int l_iFace = 0; l_iFace < 2; l_iFace++) {   // both faces
+                const float l_fF = l_iFace == 0 ? 1.0f : -1.0f;
+                const glm::vec3 l_v3Origin = (l_iFace == 0 ? l_arrStart[l_iS] : l_arrEnd[l_iS]) + glm::vec3(0.0f, l_fH + l_fLift, 0.0f);
+                glm::mat4 l_mat4M(1.0f);   // local x: metres along the side, y: metres down
+                l_mat4M[0] = glm::vec4(l_v3Dir * l_fF, 0.0f);
+                l_mat4M[1] = glm::vec4(0.0f, -1.0f, 0.0f, 0.0f);
+                l_mat4M[2] = glm::vec4(glm::cross(l_v3Dir * l_fF, glm::vec3(0.0f, 1.0f, 0.0f)), 0.0f);
+                l_mat4M[3] = glm::vec4(l_v3Origin, 1.0f);
+                m_pRen->f_BeginWorld(&l_mat4M[0][0], false);
+                auto l_fnBar = [&](float l_fX, float l_fY, float l_fW, float l_fBh, float l_fR, float l_fG, float l_fB) {
+                    Quad l_oQ; l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fBh;
+                    l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
+                    l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = l_fAlpha;
+                    m_pRen->f_DrawSprite(l_oQ);
+                };
+                const int l_iBars = std::max(2, (int)std::round(l_fLen / 0.17f));
+                for (int l_iK = 0; l_iK <= l_iBars; l_iK++)   // the bars (dark iron)
+                    l_fnBar(l_fLen * l_iK / l_iBars - 0.025f, 0.0f, 0.05f, l_fH, 0.020f, 0.018f, 0.016f);
+                l_fnBar(-0.03f, 0.0f, l_fLen + 0.06f, 0.07f, 0.035f, 0.030f, 0.025f);          // the top rail
+                l_fnBar(-0.03f, l_fH - 0.10f, l_fLen + 0.06f, 0.07f, 0.035f, 0.030f, 0.025f);  // the bottom rail
+                l_fnBar(-0.03f, l_fH * 0.45f, l_fLen + 0.06f, 0.05f, 0.035f, 0.030f, 0.025f);  // the middle rail
+                if (l_iS == 0) {   // the padlock, in the middle of the south side
+                    const float l_fMid = l_iFace == 0 ? l_fLen * 0.5f : l_fLen * 0.5f;
+                    l_fnBar(l_fMid - 0.09f, l_fH * 0.40f, 0.18f, 0.16f, 0.60f, 0.42f, 0.08f);
+                    l_fnBar(l_fMid - 0.02f, l_fH * 0.45f, 0.04f, 0.06f, 0.05f, 0.04f, 0.02f);
+                }
+                m_pRen->f_EndWorld();
+            }
+        }
+    }
+}
+
+void Game::f_DrawWalk3DDoors(const MapView& l_oV) {
+    static const float l_arrWhite[4] = {1, 1, 1, 1};
+    const float l_fH = f_Walk3DWallHeight();
+    const float l_fTs = l_oV.m_fTs;
+    auto l_fnBlocks = [&](int l_iX, int l_iY) {
+        const char l_cN = m_oSt.f_At(l_iX, l_iY);
+        return l_cN == '#' || f_IsDoorCell(l_cN);
+    };
+    for (int l_iY = 0; l_iY < m_oSt.m_iHeight; l_iY++) for (int l_iX = 0; l_iX < m_oSt.m_iWidth; l_iX++) {
+        const char l_cC = m_oSt.f_At(l_iX, l_iY);
+        if (!f_IsDoorCell(l_cC)) continue;
+        const bool l_bAlongX = l_fnBlocks(l_iX - 1, l_iY) || l_fnBlocks(l_iX + 1, l_iY) || !(l_fnBlocks(l_iX, l_iY - 1) || l_fnBlocks(l_iX, l_iY + 1));
+        const glm::vec3 l_v3Axis = l_bAlongX ? glm::vec3(1.0f, 0.0f, 0.0f) : glm::vec3(0.0f, 0.0f, 1.0f);
+        const glm::vec3 l_v3Normal = l_bAlongX ? glm::vec3(0.0f, 0.0f, 1.0f) : glm::vec3(1.0f, 0.0f, 0.0f);
+        const glm::vec3 l_v3Mid(l_iX + 0.5f, 0.0f, l_iY + 0.5f);
+        const int l_iLayer = f_SpriteLayer(f_CellSprite(l_cC));
+        for (int l_iSide = 0; l_iSide < 2; l_iSide++) {   // both faces: the picture reads the right way from each side
+            const float l_fS = l_iSide == 0 ? 1.0f : -1.0f;
+            glm::mat4 l_mat4M(1.0f);
+            l_mat4M[0] = glm::vec4(l_v3Axis * (l_fS / l_fTs), 0.0f);
+            l_mat4M[1] = glm::vec4(0.0f, -l_fH / l_fTs, 0.0f, 0.0f);
+            l_mat4M[2] = glm::vec4(l_v3Normal * l_fS, 0.0f);
+            l_mat4M[3] = glm::vec4(l_v3Mid - l_v3Axis * (0.5f * l_fS) + glm::vec3(0.0f, l_fH, 0.0f) + l_v3Normal * (0.01f * l_fS), 1.0f);
+            m_pRen->f_BeginWorld(&l_mat4M[0][0], true);
+            m_pRen->f_SetWorldFog(0);
+            m_pRen->f_DrawSprite(f_SpriteQuad(0.0f, 0.0f, l_fTs, l_fTs, l_iLayer, l_arrWhite));
+            m_pRen->f_EndWorld();
+        }
+    }
+}
+
 void Game::f_DrawWalk3D() {
     MapView l_oV;
     l_oV.m_fTs = m_fWalk3DTile;
@@ -406,6 +509,8 @@ void Game::f_DrawWalk3D() {
     m_pRen->f_BeginWorld(&l_mat4Ground[0][0], true);
     f_DrawGroundMarks(l_oV);
     m_pRen->f_EndWorld();
+    f_DrawWalk3DDoors(l_oV);   // the key doors standing across their way (not lying on the ground; the owner, 2026-12-02)
+    f_DrawWalk3DCages();       // a villager's cage: iron bars (docs/gameplay/30 §2)
     m_oFloor.f_Render(l_oV);   // each object in its own standing group (f_Walk3DBeginObject)
     // each stair's sign (a padlock, or chevrons rising / sinking: its way) standing over it: on the top step (up) or over the pit (down)
     const float l_fWallH = f_Walk3DWallHeight();
@@ -523,6 +628,23 @@ std::vector<uint8_t>& Game::f_FogSeenOfFloor() {
         m_iFogSeenVersion++;
     }
     return l_vSeen;
+}
+
+std::vector<uint8_t>& Game::f_WalkedOfFloor() {
+    std::vector<uint8_t>& l_vW = m_mapWalked[m_oSt.m_strId];
+    const size_t l_nTiles = (size_t)std::max(0, m_oSt.m_iWidth) * (size_t)std::max(0, m_oSt.m_iHeight);
+    if (l_vW.size() != l_nTiles || m_mapWalkedWidth[m_oSt.m_strId] != m_oSt.m_iWidth) {   // new, or the map changed size
+        l_vW.assign(l_nTiles, 0);
+        m_mapWalkedWidth[m_oSt.m_strId] = m_oSt.m_iWidth;
+    }
+    return l_vW;
+}
+
+void Game::f_MarkWalked() {
+    if (m_oSt.m_strId.empty() || m_oPl.m_iX < 0 || m_oPl.m_iY < 0 || m_oPl.m_iX >= m_oSt.m_iWidth || m_oPl.m_iY >= m_oSt.m_iHeight) return;
+    std::vector<uint8_t>& l_vW = f_WalkedOfFloor();
+    uint8_t& l_u8T = l_vW[(size_t)m_oPl.m_iY * (size_t)m_oSt.m_iWidth + (size_t)m_oPl.m_iX];
+    if (l_u8T != 255) { l_u8T = 255; m_bSaveDirty = true; }
 }
 
 float Game::f_FogSight(float l_fX, float l_fZ) const {
@@ -773,13 +895,14 @@ nlohmann::json Game::f_GameplayDebugToJson() const {
 void Game::f_ApplyGameplayDebug(const nlohmann::json& l_jJ) {
     f_LoadFogSettings();   // stage3d.json's first: a value the file does not have stays at it
     f_LoadFpCamera(-1);
-    f_SetFirstPerson(false);
+    f_SetFirstPerson(m_oS3.m_bFpDefault);   // the default view (stage3d.json firstPerson "default"; the owner, 2026-12-02: first person)
     m_bFpShowHero = f_FirstPersonJson().value(toms::field::g_pszShowHero, true);
     m_bFpSeeThrough = f_FirstPersonJson().value(toms::field::g_pszSeeThrough, true);
     m_bMiniMapOn = m_oS3.m_bMiniMapOn;
     m_iMiniMapRadius = m_oS3.m_iMiniMapRadius;
     if (!l_jJ.is_object() || l_jJ.empty()) return;
-    f_SetFirstPerson(l_jJ.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);
+    if (l_jJ.contains(toms::field::g_pszViewMode))
+        f_SetFirstPerson(l_jJ.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);
     const nlohmann::json l_jC = l_jJ.value(toms::field::g_pszCamera, nlohmann::json::object());
     if (l_jC.is_object()) {
         if (l_jC.contains(toms::field::g_pszCamera) && l_jC[toms::field::g_pszCamera].is_number_integer()) f_LoadFpCamera(l_jC[toms::field::g_pszCamera].get<int>());
@@ -886,6 +1009,7 @@ void Game::f_DrawMiniMap() {
             else l_fnSolid(l_fX + l_fC - l_fOff - l_fU, l_fY + (l_fC - l_fLen) * 0.5f, l_fU, l_fLen, l_fR, l_fG, l_fB, l_fA);
         }
     };
+    const std::vector<uint8_t>& l_vWalked = f_WalkedOfFloor();   // where he has been: green (the owner, 2026-12-02)
     // the tiles
     for (int l_iY = m_oPl.m_iY - l_iR; l_iY <= m_oPl.m_iY + l_iR; l_iY++)
         for (int l_iX = m_oPl.m_iX - l_iR; l_iX <= m_oPl.m_iX + l_iR; l_iX++) {
@@ -893,7 +1017,9 @@ void Game::f_DrawMiniMap() {
             const char l_cC = m_oSt.f_At(l_iX, l_iY);
             const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY);
             if (l_cC == '#') { l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.30f, 0.25f, 0.19f, l_fA); continue; }   // a wall: light stone
-            l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.035f, 0.028f, 0.022f, l_fA);                             // the ground: dark
+            if (l_vWalked[(size_t)l_iY * (size_t)m_oSt.m_iWidth + (size_t)l_iX] >= 128)
+                l_fnSolid(l_fX, l_fY, l_fC, l_fC, m_oS3.m_v3MiniMapWalked.r, m_oS3.m_v3MiniMapWalked.g, m_oS3.m_v3MiniMapWalked.b, l_fA);   // walked: green
+            else l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.035f, 0.028f, 0.022f, l_fA);                        // the ground: dark
             if (l_cC == 'y' || l_cC == 'b' || l_cC == 'r') {   // a door: a bar in its key's colour
                 const float l_fDr = l_cC == 'b' ? 0.35f : 0.95f, l_fDg = l_cC == 'y' ? 0.80f : l_cC == 'b' ? 0.55f : 0.30f, l_fDb = l_cC == 'b' ? 1.0f : 0.25f;
                 l_fnSolid(l_fX + l_fC * 0.15f, l_fY + l_fC * 0.35f, l_fC * 0.7f, l_fC * 0.3f, l_fDr, l_fDg, l_fDb, l_fA);
@@ -906,6 +1032,7 @@ void Game::f_DrawMiniMap() {
         if (l_oE.m_bConsumed) continue;
         const std::string l_strK = l_oE.m_strKind.substr(0, l_oE.m_strKind.find(':'));
         if (l_strK == toms::field::g_pszDoor) continue;   // (doors are drawn with the tiles)
+        if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszCage, 0) == 0) continue;   // (a cage's bars: its villager is the mark)
         const int l_iX = l_oE.m_iX + (std::max(1, l_oE.m_oFp.m_iW) - 1) / 2, l_iY = l_oE.m_iY + (std::max(1, l_oE.m_oFp.m_iH) - 1) / 2;
         if (!l_fnIn(l_iX, l_iY)) continue;
         const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY), l_fU = l_fC / 9.0f;

@@ -172,6 +172,17 @@ public:
     void f_RenderUnderlay(const MapView& l_oV) override;
 };
 
+// A cage's tile ("cage:<npc>", docs/gameplay/30 §2): it and the villager inside are not stepped on; bumping either
+// talks to the villager (its key opens it, in the dialogue). Drawn as iron bars in 3D (Game::f_DrawWalk3DCages).
+class CageObject : public MapObject {
+    TOMS_OBJECT(CageObject)
+public:
+    using MapObject::MapObject;
+    bool f_Sorted() const override { return false; }
+    void f_Render(const MapView& l_oV) override { (void)l_oV; }
+    bool f_BumpBeforeStep(int l_iX, int l_iY) override;
+};
+
 class DoorObject : public MapObject {
     TOMS_OBJECT(DoorObject)
 public:

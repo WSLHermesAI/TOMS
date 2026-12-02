@@ -1,0 +1,22 @@
+{
+  "_comment": "The store's Sell tab (docs/gameplay/30 §3): a bone and a bowstring carried; the fifth tab lists them, selling the bone (its \"sell\": 8) pays 8 gold.",
+  "scene": "store",
+  "player": {
+    "gold": 0,
+    "inventory": [
+      "junk_bone",
+      "mat_bowstring"
+    ]
+  },
+  "test": {
+    "frames": 30,
+    "acts": "store_tab:4@5,store_buy:0@10"
+  },
+  "expect": {
+    "scene": "store",
+    "gold": 8,
+    "inventoryHas": [
+      "mat_bowstring"
+    ]
+  }
+}

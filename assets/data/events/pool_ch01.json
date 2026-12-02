@@ -25,6 +25,19 @@
       ]
     },
     {
+      "eventId": "ev_c1_smith_news",
+      "kind": "scene",
+      "text": "ev_c1_smith_news.text",
+      "title": "ev_c1_smith_news.title",
+      "desc": "ev_c1_smith_news.desc",
+      "actions": [
+        {
+          "type": "startDialogue",
+          "dialogue": "c1_smith_news"
+        }
+      ]
+    },
+    {
       "eventId": "ev_c1_collector_order",
       "kind": "scene",
       "text": "ev_c1_collector_order.text",

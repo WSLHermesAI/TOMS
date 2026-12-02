@@ -8,6 +8,7 @@
     "def": 2,
     "exp": 6,
     "weaponExp": 1,
+    "drops": [{"item": "junk_slime_gel", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 4,
     "atk_interval_ms": 1000
   },
@@ -20,6 +21,7 @@
     "def": 1,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_bat_wing", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 5,
     "moves": ["strike", "jabs"]
   },
@@ -34,6 +36,7 @@
     "def": 8,
     "exp": 20,
     "weaponExp": 3,
+    "drops": [{"item": "mat_mana_shard", "chance": 1.0}, {"item": "mat_star_dust", "chance": 0.5}],
     "gold": 12,
     "moves": [{ "id": "strike", "weight": 2 }, "heavy", "guard"],
     "break": 10,
@@ -48,6 +51,7 @@
     "def": 4,
     "exp": 14,
     "weaponExp": 2,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 9,
     "moves": [{ "id": "strike", "weight": 2 }, "heavy"]
   },
@@ -60,6 +64,7 @@
     "def": 3,
     "exp": 22,
     "weaponExp": 4,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 14,
     "moves": ["strike", "spell"]
   },
@@ -72,6 +77,7 @@
     "def": 9,
     "exp": 40,
     "weaponExp": 7,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 22,
     "moves": ["strike", "heavy", "spell"]
   },
@@ -87,6 +93,7 @@
     "def": 14,
     "exp": 0,
     "weaponExp": 10,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 0,
     "boss": true,
     "atk_interval_ms": 3000,
@@ -115,6 +122,7 @@
     "def": 11,
     "exp": 120,
     "weaponExp": 10,
+    "drops": [{"item": "mat_iron_ore", "chance": 1.0}, {"item": "mat_steel_ingot", "chance": 0.5}],
     "gold": 90,
     "atk_interval_ms": 3000,
     "mp": { "max": 150, "start": 75, "regen": 7, "specialCost": 50 },
@@ -149,6 +157,7 @@
     "def": 1,
     "exp": 6,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 4,
     "draft": true
   },
@@ -161,6 +170,7 @@
     "def": 2,
     "exp": 6,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 4,
     "draft": true
   },
@@ -173,6 +183,7 @@
     "def": 2,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -186,6 +197,7 @@
     "def": 2,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -198,6 +210,7 @@
     "def": 2,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -210,6 +223,7 @@
     "def": 2,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -222,6 +236,7 @@
     "def": 2,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -234,6 +249,7 @@
     "def": 2,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -246,6 +262,7 @@
     "def": 2,
     "exp": 8,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -258,6 +275,7 @@
     "def": 2,
     "exp": 8,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 5,
     "draft": true
   },
@@ -270,6 +288,7 @@
     "def": 2,
     "exp": 8,
     "weaponExp": 1,
+    "drops": [{"item": "junk_bat_wing", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 6,
     "draft": true
   },
@@ -282,6 +301,7 @@
     "def": 4,
     "exp": 13,
     "weaponExp": 2,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 8,
     "draft": true
   },
@@ -294,6 +314,7 @@
     "def": 4,
     "exp": 14,
     "weaponExp": 2,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 8,
     "draft": true
   },
@@ -306,6 +327,7 @@
     "def": 5,
     "exp": 15,
     "weaponExp": 2,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 9,
     "draft": true
   },
@@ -318,6 +340,7 @@
     "def": 5,
     "exp": 16,
     "weaponExp": 3,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 10,
     "draft": true
   },
@@ -330,6 +353,7 @@
     "def": 5,
     "exp": 14,
     "weaponExp": 2,
+    "drops": [{"item": "junk_slime_gel", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 9,
     "draft": true
   },
@@ -342,6 +366,7 @@
     "def": 2,
     "exp": 8,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 6,
     "draft": true
   },
@@ -354,6 +379,7 @@
     "def": 5,
     "exp": 15,
     "weaponExp": 2,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 10,
     "draft": true
   },
@@ -366,6 +392,7 @@
     "def": 5,
     "exp": 15,
     "weaponExp": 2,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 9,
     "draft": true
   },
@@ -379,6 +406,7 @@
     "def": 7,
     "exp": 30,
     "weaponExp": 5,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 17,
     "draft": true
   },
@@ -391,6 +419,7 @@
     "def": 5,
     "exp": 15,
     "weaponExp": 2,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 10,
     "draft": true
   },
@@ -403,6 +432,7 @@
     "def": 5,
     "exp": 17,
     "weaponExp": 3,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 11,
     "draft": true
   },
@@ -415,6 +445,7 @@
     "def": 6,
     "exp": 17,
     "weaponExp": 3,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 10,
     "draft": true
   },
@@ -427,6 +458,7 @@
     "def": 5,
     "exp": 16,
     "weaponExp": 3,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 10,
     "draft": true
   },
@@ -440,6 +472,7 @@
     "def": 5,
     "exp": 18,
     "weaponExp": 3,
+    "drops": [{"item": "junk_bat_wing", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 12,
     "draft": true
   },
@@ -452,6 +485,7 @@
     "def": 6,
     "exp": 17,
     "weaponExp": 3,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 11,
     "draft": true
   },
@@ -465,6 +499,7 @@
     "def": 6,
     "exp": 21,
     "weaponExp": 4,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 13,
     "draft": true
   },
@@ -477,6 +512,7 @@
     "def": 6,
     "exp": 20,
     "weaponExp": 3,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 13,
     "draft": true
   },
@@ -489,6 +525,7 @@
     "def": 6,
     "exp": 19,
     "weaponExp": 3,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 12,
     "draft": true
   },
@@ -501,6 +538,7 @@
     "def": 5,
     "exp": 14,
     "weaponExp": 2,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 9,
     "draft": true
   },
@@ -513,6 +551,7 @@
     "def": 6,
     "exp": 20,
     "weaponExp": 3,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 12,
     "draft": true
   },
@@ -525,6 +564,7 @@
     "def": 6,
     "exp": 21,
     "weaponExp": 4,
+    "drops": [{"item": "junk_slime_gel", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 13,
     "draft": true
   },
@@ -537,6 +577,7 @@
     "def": 6,
     "exp": 22,
     "weaponExp": 4,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 14,
     "draft": true
   },
@@ -549,6 +590,7 @@
     "def": 6,
     "exp": 23,
     "weaponExp": 4,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 14,
     "draft": true
   },
@@ -561,6 +603,7 @@
     "def": 7,
     "exp": 24,
     "weaponExp": 4,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 15,
     "draft": true
   },
@@ -573,6 +616,7 @@
     "def": 7,
     "exp": 24,
     "weaponExp": 4,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 15,
     "draft": true
   },
@@ -585,6 +629,7 @@
     "def": 7,
     "exp": 29,
     "weaponExp": 5,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 17,
     "draft": true
   },
@@ -597,6 +642,7 @@
     "def": 7,
     "exp": 27,
     "weaponExp": 4,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 16,
     "draft": true
   },
@@ -609,6 +655,7 @@
     "def": 7,
     "exp": 28,
     "weaponExp": 5,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 16,
     "draft": true
   },
@@ -621,6 +668,7 @@
     "def": 6,
     "exp": 26,
     "weaponExp": 4,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 15,
     "draft": true
   },
@@ -633,6 +681,7 @@
     "def": 8,
     "exp": 36,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 21,
     "draft": true
   },
@@ -645,6 +694,7 @@
     "def": 7,
     "exp": 31,
     "weaponExp": 5,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 18,
     "draft": true
   },
@@ -657,6 +707,7 @@
     "def": 8,
     "exp": 35,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 20,
     "draft": true
   },
@@ -669,6 +720,7 @@
     "def": 7,
     "exp": 30,
     "weaponExp": 5,
+    "drops": [{"item": "junk_slime_gel", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 17,
     "draft": true
   },
@@ -681,6 +733,7 @@
     "def": 8,
     "exp": 33,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 19,
     "draft": true
   },
@@ -693,6 +746,7 @@
     "def": 8,
     "exp": 32,
     "weaponExp": 5,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 19,
     "draft": true
   },
@@ -705,6 +759,7 @@
     "def": 8,
     "exp": 34,
     "weaponExp": 6,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 20,
     "draft": true
   },
@@ -717,6 +772,7 @@
     "def": 9,
     "exp": 37,
     "weaponExp": 6,
+    "drops": [{"item": "junk_bat_wing", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 21,
     "draft": true
   },
@@ -729,6 +785,7 @@
     "def": 8,
     "exp": 35,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 21,
     "draft": true
   },
@@ -741,6 +798,7 @@
     "def": 8,
     "exp": 33,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 19,
     "draft": true
   },
@@ -753,6 +811,7 @@
     "def": 8,
     "exp": 36,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 21,
     "draft": true
   },
@@ -765,6 +824,7 @@
     "def": 8,
     "exp": 31,
     "weaponExp": 5,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 18,
     "draft": true
   },
@@ -777,6 +837,7 @@
     "def": 9,
     "exp": 38,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 22,
     "draft": true
   },
@@ -789,6 +850,7 @@
     "def": 6,
     "exp": 19,
     "weaponExp": 3,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 12,
     "draft": true
   },
@@ -801,6 +863,7 @@
     "def": 9,
     "exp": 40,
     "weaponExp": 7,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 23,
     "draft": true
   },
@@ -813,6 +876,7 @@
     "def": 9,
     "exp": 39,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 23,
     "draft": true
   },
@@ -825,6 +889,7 @@
     "def": 9,
     "exp": 38,
     "weaponExp": 6,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 22,
     "draft": true
   },
@@ -837,6 +902,7 @@
     "def": 9,
     "exp": 41,
     "weaponExp": 7,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 24,
     "draft": true
   },
@@ -849,6 +915,7 @@
     "def": 10,
     "exp": 42,
     "weaponExp": 7,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 24,
     "draft": true
   },
@@ -861,6 +928,7 @@
     "def": 10,
     "exp": 44,
     "weaponExp": 7,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 25,
     "draft": true
   },
@@ -874,6 +942,7 @@
     "def": 2,
     "exp": 6,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 4,
     "draft": true
   },
@@ -887,6 +956,7 @@
     "def": 4,
     "exp": 14,
     "weaponExp": 2,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 9,
     "moves": [ { "id": "strike", "weight": 2 }, "heavy" ],
     "draft": true
@@ -903,6 +973,7 @@
     "def": 8,
     "exp": 20,
     "weaponExp": 3,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 12,
     "break": 10,
     "mp": { "max": 100, "start": 50, "regen": 4, "specialCost": 50 },
@@ -920,6 +991,7 @@
     "def": 1,
     "exp": 6,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 4,
     "_new": "F01's new monster, painted from monster_concepts shroom_2 (the owner, 2026-11-14)"
   },
@@ -933,6 +1005,7 @@
     "def": 1,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 5,
     "moves": ["strike", "jabs"],
     "_new": "F02's new monster, painted from monster_concepts honey_2 (the owner, 2026-11-14)"
@@ -947,6 +1020,7 @@
     "def": 2,
     "exp": 7,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_mana_shard", "chance": 0.12}],
     "gold": 5,
     "_new": "F03's new monster, painted from monster_concepts sweet_2 (the owner, 2026-11-14)"
   },
@@ -960,6 +1034,7 @@
     "def": 2,
     "exp": 8,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 6,
     "_new": "F04's new monster, painted from monster_concepts tide_2 (the owner, 2026-11-14)"
   },
@@ -973,6 +1048,7 @@
     "def": 2,
     "exp": 8,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 6,
     "_new": "F05's new monster, painted from monster_concepts frost_2 (the owner, 2026-11-14)"
   },
@@ -986,6 +1062,7 @@
     "def": 2,
     "exp": 9,
     "weaponExp": 1,
+    "drops": [{"item": "junk_bone", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 6,
     "_new": "F06's new monster, painted from monster_concepts ghost_2 (the owner, 2026-11-14)"
   },
@@ -999,6 +1076,7 @@
     "def": 4,
     "exp": 10,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 7,
     "_new": "F07's new monster, painted from monster_concepts stone_2 (the owner, 2026-11-14)"
   },
@@ -1012,6 +1090,7 @@
     "def": 2,
     "exp": 10,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 7,
     "moves": ["strike", "jabs"],
     "_new": "F08's new monster, painted from monster_concepts storm_2 (the owner, 2026-11-14)"
@@ -1026,6 +1105,7 @@
     "def": 2,
     "exp": 10,
     "weaponExp": 1,
+    "drops": [{"item": "junk_bat_wing", "chance": 0.35}, {"item": "mat_bowstring", "chance": 0.12}],
     "gold": 7,
     "moves": ["strike", "jabs"],
     "_new": "F09's new monster, painted from monster_concepts book_2 (the owner, 2026-11-14)"
@@ -1040,6 +1120,7 @@
     "def": 3,
     "exp": 11,
     "weaponExp": 1,
+    "drops": [{"item": "junk_rusty_coin", "chance": 0.35}, {"item": "mat_iron_ore", "chance": 0.12}],
     "gold": 8,
     "_new": "F10's new monster, painted from monster_concepts night_2 (the owner, 2026-11-14)"
   },
@@ -1054,6 +1135,7 @@
     "def": 2,
     "exp": 20,
     "weaponExp": 3,
+    "drops": [{"item": "mat_mana_shard", "chance": 1.0}, {"item": "mat_star_dust", "chance": 0.5}],
     "gold": 15,
     "break": 8,
     "atk_interval_ms": 2600,
@@ -1075,6 +1157,7 @@
     "def": 2,
     "exp": 22,
     "weaponExp": 3,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 17,
     "break": 8,
     "atk_interval_ms": 2600,
@@ -1096,6 +1179,7 @@
     "def": 3,
     "exp": 24,
     "weaponExp": 3,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 19,
     "break": 9,
     "atk_interval_ms": 2600,
@@ -1117,6 +1201,7 @@
     "def": 6,
     "exp": 55,
     "weaponExp": 3,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 45,
     "break": 9,
     "atk_interval_ms": 2600,
@@ -1138,6 +1223,7 @@
     "def": 3,
     "exp": 26,
     "weaponExp": 3,
+    "drops": [{"item": "mat_mana_shard", "chance": 1.0}, {"item": "mat_star_dust", "chance": 0.5}],
     "gold": 21,
     "break": 9,
     "atk_interval_ms": 2600,
@@ -1159,6 +1245,7 @@
     "def": 5,
     "exp": 40,
     "weaponExp": 3,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 35,
     "break": 9,
     "atk_interval_ms": 2600,
@@ -1180,6 +1267,7 @@
     "def": 3,
     "exp": 28,
     "weaponExp": 4,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 23,
     "break": 10,
     "atk_interval_ms": 2600,
@@ -1209,6 +1297,7 @@
     "def": 13,
     "exp": 200,
     "weaponExp": 4,
+    "drops": [{"item": "mat_iron_ore", "chance": 1.0}, {"item": "mat_steel_ingot", "chance": 0.5}],
     "gold": 150,
     "break": 10,
     "atk_interval_ms": 2600,
@@ -1230,6 +1319,7 @@
     "def": 4,
     "exp": 30,
     "weaponExp": 4,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 25,
     "break": 10,
     "atk_interval_ms": 2600,
@@ -1251,6 +1341,7 @@
     "def": 4,
     "exp": 32,
     "weaponExp": 4,
+    "drops": [{"item": "mat_iron_ore", "chance": 1.0}, {"item": "mat_steel_ingot", "chance": 0.5}],
     "gold": 27,
     "break": 11,
     "atk_interval_ms": 2600,
@@ -1272,6 +1363,7 @@
     "def": 4,
     "exp": 34,
     "weaponExp": 5,
+    "drops": [{"item": "mat_iron_ore", "chance": 1.0}, {"item": "mat_steel_ingot", "chance": 0.5}],
     "gold": 29,
     "break": 11,
     "atk_interval_ms": 2600,
@@ -1293,6 +1385,7 @@
     "def": 5,
     "exp": 36,
     "weaponExp": 5,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 31,
     "break": 12,
     "atk_interval_ms": 2600,
@@ -1322,6 +1415,7 @@
     "def": 9,
     "exp": 90,
     "weaponExp": 5,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 70,
     "break": 12,
     "atk_interval_ms": 2600,
@@ -1343,6 +1437,7 @@
     "def": 5,
     "exp": 40,
     "weaponExp": 5,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 35,
     "break": 12,
     "atk_interval_ms": 2600,
@@ -1364,6 +1459,7 @@
     "def": 7,
     "exp": 70,
     "weaponExp": 5,
+    "drops": [{"item": "mat_bowstring", "chance": 1.0}, {"item": "mat_eagle_feather", "chance": 0.5}],
     "gold": 60,
     "break": 12,
     "atk_interval_ms": 2600,

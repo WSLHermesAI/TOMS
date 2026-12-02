@@ -9,6 +9,8 @@
 //   - a death: half the gold and crystals found in this climb are lost; the tally, then continue (the chapter's first
 //     floor again, full HP) or the main screen.
 // The shop is outside: no store while climbing. A challenge chapter climbs a story chapter's floors with stronger monsters.
+// A chapter picked asks "challenge it?" first; the menu's "give up" ends a climb at any time, all found kept (the tally
+// says so); the smith's panel raises the weapons whose EXP is enough (docs/gameplay/30_WEAPON_UPGRADES.md).
 #include "text_keys.h"     // toms::text: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"    // toms::tower_state, toms::key_prefix, ... (no hard-coded name)
@@ -98,13 +100,14 @@ std::string Game::f_ChapterName(const toms::TowerChapter& l_oC) const {
 void Game::f_OpenMainScreen() {
     m_bMainOpen = true;
     m_iMainPanel = 0;
+    m_strMainConfirm.clear();
     if (m_strMainStory.empty() && !m_oTowerRules.m_vStories.empty()) m_strMainStory = m_oTowerRules.m_vStories.front().m_strId;
     if (m_bInDialogue) m_bInDialogue = false;
     if (m_bInGameMenuOpen) f_ClosePlayerMenu();
     m_bStoreOpen = false;
 }
 
-void Game::f_CloseMainScreen() { m_bMainOpen = false; m_iMainPanel = 0; }
+void Game::f_CloseMainScreen() { m_bMainOpen = false; m_iMainPanel = 0; m_strMainConfirm.clear(); }
 
 const toms::TowerStory* Game::f_MainStory() const {
     for (const toms::TowerStory& l_oSt : m_oTowerRules.m_vStories) if (l_oSt.m_strId == m_strMainStory) return &l_oSt;
@@ -191,6 +194,21 @@ void Game::f_ClimbCleared() {
     f_SaveCurrentRun();
 }
 
+// The menu's "give up" (docs/gameplay/30 §5): the climb ends where it is, everything found kept, full HP; the tally
+// (marked given up), then the main screen.
+void Game::f_ClimbGiveUp() {
+    if (!m_oClimb.m_bOn) return;
+    if (m_bInGameMenuOpen) f_ClosePlayerMenu();
+    if (m_bInDialogue) m_bInDialogue = false;
+    f_FillTally(false);
+    m_oTally.m_bGaveUp = true;
+    m_oPl.m_iHp = f_EffectiveMaxHp();
+    m_bNoStamina = false;
+    m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    f_MarkProgressDirty();
+    f_SaveCurrentRun();
+}
+
 void Game::f_TallyContinue() {   // a death: the chapter's first floor again
     const std::string l_strCh = m_oClimb.m_strChapter;
     m_oTally = Tally{};
@@ -227,12 +245,29 @@ void Game::f_ClimbFightOver(bool l_bWon) {   // its numbers for the tally
 // ---- the main screen's buttons ----
 
 void Game::f_MainEvent(const std::string& l_strName, int l_iArg) {
-    if (l_strName == toms::ui::g_pszTallyContinue) { if (m_oTally.m_bOpen && !m_oTally.m_bCleared) f_TallyContinue(); return; }
+    if (l_strName == toms::ui::g_pszTallyContinue) { if (m_oTally.m_bOpen && !m_oTally.m_bCleared && !m_oTally.m_bGaveUp) f_TallyContinue(); return; }
     if (l_strName == toms::ui::g_pszTallyHome) { if (m_oTally.m_bOpen) f_TallyHome(); return; }
     if (l_strName == toms::ui::g_pszStaminaWait) { m_bNoStamina = false; return; }
     if (l_strName == toms::ui::g_pszStaminaHome) { if (m_oClimb.m_bOn) f_TallyHome(); m_bNoStamina = false; return; }
     if (!m_bMainOpen) return;
+    // a chapter picked: "challenge it?" (docs/gameplay/30 §4); nothing else while it asks
+    if (!m_strMainConfirm.empty()) {
+        if (l_strName == toms::ui::g_pszMainConfirmYes) { const std::string l_strCh = m_strMainConfirm; m_strMainConfirm.clear(); f_StartClimb(l_strCh); }
+        else if (l_strName == toms::ui::g_pszMainConfirmNo || l_strName == toms::ui::g_pszMainBack) { m_strMainConfirm.clear(); m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); }
+        return;
+    }
     const toms::TowerStory* l_pSt = f_MainStory();
+    auto l_fnAsk = [&](const std::string& l_strCh) {   // an open chapter asks first; a locked one says no
+        const toms::TowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, l_strCh);
+        if (!l_pC || !f_ChapterOpen(*l_pC)) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
+        m_strMainConfirm = l_strCh;
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    };
+    if (l_strName == toms::ui::g_pszMainSmith) {   // the smith's panel (docs/gameplay/30): once the blacksmith is rescued
+        if (f_SmithOpen()) { m_iMainPanel = 4; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+        else { m_vNotifications.push_back({m_oLocale.f_Tr(toms::text::g_pszTowerSmithLocked), 2500}); m_oAudio.f_Play(toms::key::g_pszSfxDeny); }
+        return;
+    }
     if (l_strName == toms::ui::g_pszMainClimb) { m_iMainPanel = 1; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
     if (l_strName == toms::ui::g_pszMainBack) { m_iMainPanel = m_iMainPanel == 2 ? 1 : 0; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
     if (l_strName == toms::ui::g_pszMainVillage) { m_iMainPanel = 3; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
@@ -245,7 +280,7 @@ void Game::f_MainEvent(const std::string& l_strName, int l_iArg) {
     }
     if (l_strName == toms::ui::g_pszMainSoon) { m_vNotifications.push_back({m_oLocale.f_Tr(toms::text::g_pszTowerSoon), 2000}); return; }
     if (l_strName == toms::ui::g_pszMainChapter) {   // a band of the tower: that chapter of the story shown
-        if (l_pSt && l_iArg >= 0 && l_iArg < (int)l_pSt->m_vChapters.size()) f_StartClimb(l_pSt->m_vChapters[(size_t)l_iArg].m_strId);
+        if (l_pSt && l_iArg >= 0 && l_iArg < (int)l_pSt->m_vChapters.size()) l_fnAsk(l_pSt->m_vChapters[(size_t)l_iArg].m_strId);
         return;
     }
     if (l_strName == toms::ui::g_pszMainPick) {
@@ -254,12 +289,74 @@ void Game::f_MainEvent(const std::string& l_strName, int l_iArg) {
             m_iMainPanel = 2;
             m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         } else if (m_iMainPanel == 2 && l_pSt && l_iArg >= 0 && l_iArg < (int)l_pSt->m_vChapters.size()) {
-            f_StartClimb(l_pSt->m_vChapters[(size_t)l_iArg].m_strId);
+            l_fnAsk(l_pSt->m_vChapters[(size_t)l_iArg].m_strId);
         } else if (m_iMainPanel == 3) {   // a place in the village
             const std::vector<std::string> l_vIds = f_VillagePlaces();
             if (l_iArg >= 0 && l_iArg < (int)l_vIds.size()) f_ActivateHubLocation(l_vIds[(size_t)l_iArg]);
+        } else if (m_iMainPanel == 4) {   // a weapon at the smith
+            const std::vector<std::string> l_vW = f_SmithWeapons();
+            if (l_iArg >= 0 && l_iArg < (int)l_vW.size()) f_UpgradeWeapon(l_vW[(size_t)l_iArg]);
         }
     }
+}
+
+// ---- the smith (docs/gameplay/30) ----
+
+bool Game::f_SmithOpen() const { return m_oRun.f_Flag(toms::flag::g_pszSmithHome); }
+
+std::vector<std::string> Game::f_SmithWeapons() const {   // the weapon worn first, then the others owned
+    std::vector<std::string> l_vOut;
+    const std::string l_strWorn = f_WeaponKey();
+    if (m_mapEquipmentDefs.count(l_strWorn)) l_vOut.push_back(l_strWorn);
+    for (const std::string& l_strId : m_vGearOwned) {
+        const auto l_itE = m_mapEquipmentDefs.find(l_strId);
+        if (l_itE == m_mapEquipmentDefs.end() || l_itE->second.m_eSlot != toms::EquipmentSlot::Weapon) continue;
+        if (std::find(l_vOut.begin(), l_vOut.end(), l_strId) == l_vOut.end()) l_vOut.push_back(l_strId);
+    }
+    return l_vOut;
+}
+
+std::string Game::f_WeaponDisplayName(const std::string& l_strKey) const {
+    return m_mapEquipmentDefs.count(l_strKey) ? f_ItemName(l_strKey) : m_oLocale.f_Tr(toms::text::g_pszBattleUnarmed);
+}
+
+// Raises the weapon one level: it must be ready (its EXP), and the gold and its family's materials are paid.
+void Game::f_UpgradeWeapon(const std::string& l_strKey) {
+    const toms::Locale& l_oL = m_oLocale;
+    auto l_fnSay = [&](const std::string& l_strText) { m_vNotifications.push_back({l_strText, 2500}); };
+    if (!f_SmithOpen()) { l_fnSay(l_oL.f_Tr(toms::text::g_pszTowerSmithLocked)); m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
+    const toms::WeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
+    const int l_iLv = f_WeaponLevel(l_strKey);
+    if (toms::f_ExpToNextLevel(l_oWp, l_iLv) <= 0) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }   // the top level
+    if (!f_WeaponReady(l_strKey)) {
+        const auto l_itE = m_mapWeaponExp.find(l_strKey);
+        const int l_iDone = (l_itE == m_mapWeaponExp.end() ? 0 : l_itE->second) - toms::f_WeaponExpForLevel(l_oWp, l_iLv);
+        l_fnSay(f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithNeedExp), toms::field::g_pszN, std::to_string(std::max(0, l_iDone))),
+                          toms::field::g_pszM, std::to_string(toms::f_ExpToNextLevel(l_oWp, l_iLv))));
+        m_oAudio.f_Play(toms::key::g_pszSfxDeny);
+        return;
+    }
+    const toms::UpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strKey, l_iLv + 1);
+    const toms::UpgradeShort l_oS = toms::f_UpgradeShort(l_oC, m_oPl.m_iGold, m_oPl.m_vInv);
+    if (l_oS.m_iGold > 0) {
+        l_fnSay(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithNoGold), toms::field::g_pszN, std::to_string(l_oS.m_iGold)));
+        m_oAudio.f_Play(toms::key::g_pszSfxDeny);
+        return;
+    }
+    if (!l_oS.m_vItems.empty()) {
+        std::string l_strWhat;
+        for (const auto& [l_strId, l_iN] : l_oS.m_vItems) l_strWhat += (l_strWhat.empty() ? "" : ", ") + f_ItemName(l_strId) + " x" + std::to_string(l_iN);
+        l_fnSay(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithNoItems), toms::field::g_pszWhat, l_strWhat));
+        m_oAudio.f_Play(toms::key::g_pszSfxDeny);
+        return;
+    }
+    toms::f_PayUpgrade(l_oC, m_oPl.m_iGold, m_oPl.m_vInv);
+    m_mapWeaponLevel[l_strKey] = l_iLv + 1;
+    l_fnSay(f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithDone), toms::field::g_pszName, f_WeaponDisplayName(l_strKey)), toms::field::g_pszN,
+                      std::to_string(l_iLv + 1)));
+    m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
+    f_MarkProgressDirty();
+    f_SaveCurrentRun();
 }
 
 std::vector<std::string> Game::f_VillagePlaces() const {
@@ -287,7 +384,9 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
     if (l_oM.m_bTally) {
         const Tally& l_oT = m_oTally;
         l_oM.m_bTallyCleared = l_oT.m_bCleared;
-        l_oM.m_strTallyTitle = l_oL.f_Tr(l_oT.m_bCleared ? toms::text::g_pszTowerTallyCleared : toms::text::g_pszTowerTallyDied);
+        l_oM.m_bTallyGaveUp = l_oT.m_bGaveUp;
+        l_oM.m_strTallyTitle = l_oL.f_Tr(l_oT.m_bCleared ? toms::text::g_pszTowerTallyCleared : l_oT.m_bGaveUp ? toms::text::g_pszTowerTallyGaveUp
+                                                                                                             : toms::text::g_pszTowerTallyDied);
         l_oM.m_strTallyRank = l_oT.m_strRank;
         l_oM.m_strTallyScore = f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerTallyScore), toms::field::g_pszN, std::to_string(l_oT.m_iScore));
         auto l_fnRow = [&](const char* l_pszKey, const std::string& l_strV) { toms::UiTowerRow l_oR; l_oR.m_strLabel = l_oL.f_Tr(l_pszKey); l_oR.m_strValue = l_strV; l_oM.m_vTallyRows.push_back(l_oR); };
@@ -299,7 +398,7 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
         l_fnRow(toms::text::g_pszTowerTallyTime, f_MinSec(l_oT.m_oStats.m_iSeconds));
         l_fnRow(toms::text::g_pszTowerTallyGold, std::to_string(l_oT.m_iGold));
         l_fnRow(toms::text::g_pszTowerTallyCrystals, std::to_string(l_oT.m_iCrystals));
-        if (!l_oT.m_bCleared)
+        if (!l_oT.m_bCleared && !l_oT.m_bGaveUp)   // (given up: nothing lost)
             l_oM.m_strTallyNote = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerTallyLost), toms::field::g_pszGold, std::to_string(l_oT.m_iLostGold)),
                                             toms::field::g_pszCrystals, std::to_string(l_oT.m_iLostCrystals));
         else if (l_oT.m_iBonus > 0) l_oM.m_strTallyNote = f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerTallyBonus), toms::field::g_pszN, std::to_string(l_oT.m_iBonus));
@@ -330,6 +429,15 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
     l_oM.m_strRankLabel = l_oL.f_Tr(toms::text::g_pszTowerRanking);
     l_oM.m_strHeroesLabel = l_oL.f_Tr(toms::text::g_pszTowerHeroes);
     l_oM.m_strBackLabel = l_oL.f_Tr(toms::text::g_pszTowerBack);
+    l_oM.m_bSmithOn = f_SmithOpen();
+    l_oM.m_strSmithLabel = l_oL.f_Tr(toms::text::g_pszTowerSmith);
+    l_oM.m_strYesLabel = l_oL.f_Tr(toms::text::g_pszMenuYes);
+    l_oM.m_strNoLabel = l_oL.f_Tr(toms::text::g_pszMenuNo);
+    if (!m_strMainConfirm.empty()) {   // "challenge it?" (docs/gameplay/30 §4)
+        const toms::TowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, m_strMainConfirm);
+        l_oM.m_bConfirm = true;
+        l_oM.m_strConfirmText = f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerConfirmChapter), toms::field::g_pszName, l_pC ? f_ChapterName(*l_pC) : m_strMainConfirm);
+    }
     // a chapter's row: its name, its floors, its state
     auto l_fnChapter = [&](const toms::TowerChapter& l_oC, int l_iN) {
         toms::UiTowerRow l_oR;
@@ -379,5 +487,36 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
             l_oM.m_vRows.push_back(l_oR);
         }
         if (l_oM.m_vRows.empty()) { toms::UiTowerRow l_oR; l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszTowerNoPlaces); l_oR.m_bEnabled = false; l_oM.m_vRows.push_back(l_oR); }
+    } else if (m_iMainPanel == 4) {   // the smith: each weapon, its next level's cost, or the EXP still missing (docs/gameplay/30)
+        l_oM.m_strPanelTitle = l_oL.f_Tr(toms::text::g_pszTowerSmithTitle);
+        for (const std::string& l_strKey : f_SmithWeapons()) {
+            const toms::WeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
+            const int l_iLv = f_WeaponLevel(l_strKey), l_iNeed = toms::f_ExpToNextLevel(l_oWp, l_iLv);
+            const std::string l_strName = f_WeaponDisplayName(l_strKey);
+            toms::UiTowerRow l_oR;
+            if (l_iNeed <= 0) {
+                l_oR.m_strLabel = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithMax), toms::field::g_pszName, l_strName), toms::field::g_pszN, std::to_string(l_iLv));
+                l_oR.m_bEnabled = false;
+                l_oM.m_vRows.push_back(l_oR);
+                continue;
+            }
+            l_oR.m_strLabel = f_TrParam(f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithRow), toms::field::g_pszName, l_strName), toms::field::g_pszN,
+                                                  std::to_string(l_iLv)), toms::field::g_pszM, std::to_string(l_iLv + 1));
+            if (!f_WeaponReady(l_strKey)) {
+                const auto l_itE = m_mapWeaponExp.find(l_strKey);
+                const int l_iDone = (l_itE == m_mapWeaponExp.end() ? 0 : l_itE->second) - toms::f_WeaponExpForLevel(l_oWp, l_iLv);
+                l_oR.m_strSub = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithNeedExp), toms::field::g_pszN, std::to_string(std::max(0, l_iDone))),
+                                          toms::field::g_pszM, std::to_string(l_iNeed));
+                l_oR.m_bEnabled = false;
+            } else {
+                const toms::UpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strKey, l_iLv + 1);
+                l_oR.m_strSub = f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithCost), toms::field::g_pszGold, std::to_string(l_oC.m_iGold));
+                for (const auto& [l_strId, l_iN] : l_oC.m_vItems)
+                    l_oR.m_strSub += "  ·  " + f_TrParam(f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithItem), toms::field::g_pszName, f_ItemName(l_strId)),
+                                                                   toms::field::g_pszN, std::to_string(l_iN)), toms::field::g_pszM, std::to_string(toms::f_CountItem(m_oPl.m_vInv, l_strId)));
+                l_oR.m_strState = toms::f_UpgradeShort(l_oC, m_oPl.m_iGold, m_oPl.m_vInv).f_None() ? toms::tower_state::g_pszNext : std::string();
+            }
+            l_oM.m_vRows.push_back(l_oR);
+        }
     }
 }

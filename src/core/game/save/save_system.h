@@ -62,6 +62,10 @@ struct PlayerSaveData {
     int m_iAttrPoints = 0;                          // attribute points not placed yet
     // 2026-10-22 (Battle v3, docs/gameplay/07 phase 1): wins with each weapon ("unarmed" for none) -- its level comes from them.
     std::map<std::string, int> m_mapWeaponExp;
+    // 2026-12-02 (docs/gameplay/30): each weapon's level, raised by the smith. A save from before has none
+    // (m_bHasWeaponLevel false): its weapons keep the levels their EXP had reached.
+    std::map<std::string, int> m_mapWeaponLevel;
+    bool m_bHasWeaponLevel = false;
     int m_iCrystals = 0;                            // 2026-10-22 (docs/gameplay/07 phase 6): the second currency; optional
 };
 
@@ -76,6 +80,7 @@ struct RunSaveData {
     // The floors' fog (docs/gameplay/28_STAGE_FOG.md; optional): stage id -> "<w>x<h>:<hex>", its seen tiles, a bit
     // each, row by row, 4 to a hex digit (the first tile the digit's high bit).
     std::map<std::string, std::string> m_mapFogSeen;
+    std::map<std::string, std::string> m_mapWalked;   // the tiles walked (the mini map), the same text (2026-12-02; optional)
     // ---- S3, run scope (section 9's table; reset every run, see RunStoryState) ----
     std::map<std::string, std::string> m_mapChoices;      // choiceId -> optionId
     std::map<std::string, int>         m_mapCounters;     // insight / resolve / humanity (and any future one)

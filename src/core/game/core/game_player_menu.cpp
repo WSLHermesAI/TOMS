@@ -110,7 +110,9 @@ std::vector<Game::ItemButton> Game::f_ItemButtons(const ItemCell& l_oC) const {
     const bool l_bImportant = f_ItemImportant(l_oC.m_strId) || l_oC.m_eKind == ItemCell::Key;
     if (l_oC.m_eKind == ItemCell::Inv) {
         // a story item (a gate's key) has nothing to use: using it would only lose it
-        l_vOut.push_back({ItemAction::Use, f_ItemType(l_oC.m_strId) != "story"});
+        // (a material or junk neither: the smith or the store takes it; docs/gameplay/30)
+        const std::string l_strType = f_ItemType(l_oC.m_strId);
+        l_vOut.push_back({ItemAction::Use, l_strType != toms::item_type::g_pszStory && l_strType != toms::item_type::g_pszMaterial && l_strType != toms::item_type::g_pszJunk});
         l_vOut.push_back({ItemAction::Drop, toms::f_CanDrop(l_bImportant, false)});
     } else if (l_oC.m_eKind == ItemCell::Key) {
         l_vOut.push_back({ItemAction::Drop, false});
@@ -644,7 +646,40 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
         const int l_iLeft = std::max(0, toms::f_WeaponExpForLevel(l_oWp, l_iLv + 1) - (l_itExp == m_mapWeaponExp.end() ? 0 : l_itExp->second));
         l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::text::g_pszGearWeaponLevel), "Lv " + std::to_string(l_iLv) + " / " + std::to_string(toms::f_WeaponMaxLevel(l_oWp)), "", 0});
         l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::text::g_pszGearCombo), std::to_string(toms::f_WeaponLevelEntry(l_oWp, l_iLv).m_iPoints), "", 0});
-        l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::text::g_pszGearToNext), l_iNext > 0 ? f_TrParam(l_oL.f_Tr(toms::text::g_pszGearWins), toms::field::g_pszN, std::to_string(l_iLeft)) : l_oL.f_Tr(toms::text::g_pszGearMaxLevel), "", 0});
+        const std::string l_strToNext = l_iNext <= 0 ? l_oL.f_Tr(toms::text::g_pszGearMaxLevel)   // ready: the smith raises it (docs/gameplay/30)
+            : f_WeaponReady(l_strId) ? f_TrParam(l_oL.f_Tr(toms::text::g_pszGearWeaponReady), toms::field::g_pszN, std::to_string(l_iLv + 1))
+            : f_TrParam(l_oL.f_Tr(toms::text::g_pszGearWins), toms::field::g_pszN, std::to_string(l_iLeft));
+        l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::text::g_pszGearToNext), l_strToNext, "", 0});
+        // every level (docs/gameplay/30 §1b): the weapon EXP and the smith's gold and materials it needs, and what it gives
+        l_oP.m_strDLevelsTitle = l_oL.f_Tr(toms::text::g_pszGearLevelsTitle);
+        const int l_iMax = toms::f_WeaponMaxLevel(l_oWp);
+        for (int l_iK = 1; l_iK <= l_iMax; l_iK++) {
+            toms::UiLine l_oLine;
+            l_oLine.m_strLabel = f_TrParam(l_oL.f_Tr(l_iK == l_iLv ? toms::text::g_pszGearLevelNow : toms::text::g_pszGearLevelRow), toms::field::g_pszN, std::to_string(l_iK));
+            l_oLine.m_iTone = l_iK == l_iLv ? 2 : l_iK < l_iLv ? 1 : 0;
+            if (l_iK == 1) l_oLine.m_strValue = l_oL.f_Tr(toms::text::g_pszGearLevelStart);
+            else {
+                const toms::UpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strId, l_iK);
+                l_oLine.m_strValue = f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelNeed), toms::field::g_pszN, std::to_string(toms::f_WeaponExpForLevel(l_oWp, l_iK))) +
+                                     "  ·  " + f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithCost), toms::field::g_pszGold, std::to_string(l_oC.m_iGold));
+                for (const auto& [l_strMat, l_iN] : l_oC.m_vItems)
+                    l_oLine.m_strValue += "  ·  " + f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelItem), toms::field::g_pszName, f_ItemName(l_strMat)),
+                                                              toms::field::g_pszN, std::to_string(l_iN));
+            }
+            const toms::WeaponLevel& l_oE = toms::f_WeaponLevelEntry(l_oWp, l_iK);
+            std::string l_strGives = f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelPoints), toms::field::g_pszN, std::to_string(l_oE.m_iPoints));
+            for (const auto& [l_strStat, l_iV] : l_oE.m_mapStats) {
+                std::string l_strUp = l_strStat;
+                for (char& l_cCh : l_strUp) l_cCh = (char)std::toupper((unsigned char)l_cCh);
+                l_strGives += "  ·  " + l_strUp + " +" + std::to_string(l_iV);
+            }
+            const float l_fAim = l_oWp.f_AimGrowAt(l_iK);   // the long bow
+            if (l_fAim > 0.0f) l_strGives += "  ·  " + f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelAim), toms::field::g_pszN, std::to_string((int)std::lround(l_fAim * 100.0f)));
+            const size_t l_nCues = l_oWp.f_SwipeCuesAt(l_iK).size();   // the memory blade's commands
+            if (l_nCues > 0) l_strGives += "  ·  " + f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelCues), toms::field::g_pszN, std::to_string(l_nCues));
+            l_oLine.m_strExtra = l_strGives;
+            l_oP.m_vDLevels.push_back(l_oLine);
+        }
         const toms::PlayType l_eType = toms::f_PlayTypeFromString(l_oWp.m_strPlay);
         const std::string l_strHint = l_oL.f_Tr(l_eType == toms::PlayType::eTRACK ? std::string(toms::text::g_pszBattleAttackReadyHint) : std::string(toms::key_prefix::g_pszBattlePlayHint) + toms::f_PlayTypeName(l_eType));
         l_oP.m_strDNote = (l_oP.m_strDNote.empty() ? std::string() : l_oP.m_strDNote + "  ·  ") + l_oL.f_Tr(toms::text::g_pszGearPlay) + l_strHint;

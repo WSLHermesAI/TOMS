@@ -97,6 +97,15 @@ On a switch, the floor's model is made again with the walls of that view, behind
   dark, and the tiles once seen are remembered.
 - Name plates, the stair badge at the screen's edge, the ground's marks: as before.
 
+## 3a. The default view, the doors (2026-12-02)
+
+- The owner: "make 3D view as default". **A player starts in first person** (`stage3d.json` firstPerson `"default": true`;
+  "Set all to default" goes back to it). A saved choice (Save in the Debug: gameplay window) still wins. Scenarios stay
+  from above unless they say `"viewMode"`.
+- "The yellow gate ... in 3D view the gates lay down on the ground": **a key door now stands** in the middle of its
+  tile, across its passage (along x when a wall or door is beside it east or west, else along z), as tall as the walls,
+  seen from both sides (`Game::f_DrawWalk3DDoors`), in both 3D views; it is no longer drawn on the ground.
+
 ## 3b. The mini map (2026-12-02)
 
 The owner: "a mini map in [the] 3D view ... all monsters and items will become a question icon, and [its] view range is
@@ -116,6 +125,11 @@ adjustable". In the walking scene, from above and in first person, a square at t
   the sprites blend.
 - `scenario.walk_minimap`: F01 in first person after a turn and three steps; `"miniMapMarks": [3, 3]`, the question marks
   it drew. `scenario.walk_minimap_zoom`: + twice and − once: `"miniMapRadius": 6`, the hero still on his tile.
+
+- **The tiles walked are green** (the owner, 2026-12-02: "mark walked grid to green color, so player know where should
+  go"): every tile the hero has stood on, a floor each (`Game::m_mapWalked`, `f_MarkWalked` every frame), kept in the
+  save (`"walked"`, the fog's text form) and cleared by a new game or a rebirth. Its colour: `stage3d.json` miniMap
+  `"walkedColor"` (linear). Test: `scenario.walk_minimap_walked` (a turn and three steps: 4 tiles).
 
 ## 4. `data/stage3d.json` "firstPerson"
 

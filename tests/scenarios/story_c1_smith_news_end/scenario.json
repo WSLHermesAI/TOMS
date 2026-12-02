@@ -1,0 +1,17 @@
+{
+  "_comment": "Tobi's scene to its end (docs/gameplay/30 §2): it sets c1.smith_news.",
+  "scene": "dialogue",
+  "dialogue": {
+    "id": "c1_smith_news"
+  },
+  "test": {
+    "frames": 50,
+    "keys": "enter@10,enter@25"
+  },
+  "expect": {
+    "flags": [
+      "c1.smith_news"
+    ],
+    "scene": "stage"
+  }
+}

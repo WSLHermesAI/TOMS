@@ -73,6 +73,7 @@
             <div class="right">
                 <div class="hint-center" data-if="!player.detail">{{player.select_hint}}</div>
                 <div data-if="player.detail">
+                    <div id="d-scroll">   <!-- a long detail (a weapon's levels) scrolls; the buttons stay below -->
                     <img id="d-icon" data-attr-sprite="player.d_icon"/>
                     <div id="d-name">{{player.d_name}}</div>
                     <div id="d-desc">{{player.d_desc}}</div>
@@ -82,6 +83,14 @@
                         <div data-for="l : player.d_compare_lines"><div class="cmp" data-class-better="l.tone > 0" data-class-worse="l.tone < 0"><span class="c-label">{{l.label}}</span><span class="c-now">{{l.value}}</span><span class="c-with">{{l.extra}}</span></div></div>
                     </div>
                     <div id="d-note" data-if="player.d_note != ''">{{player.d_note}}</div>
+                    <div id="d-levels" data-if="player.d_levels.size > 0">
+                        <div class="lv-title">{{player.d_levels_title}}</div>
+                        <div data-for="l : player.d_levels"><div class="lvrow" data-class-done="l.tone == 1" data-class-now="l.tone == 2">
+                            <div class="lv-head"><span class="lv-lv">{{l.label}}</span><span class="lv-need">{{l.value}}</span></div>
+                            <div class="lv-gives">{{l.extra}}</div>
+                        </div></div>
+                    </div>
+                    </div>
                     <div id="d-buttons">
                         <div class="slot" data-for="b, i : player.d_buttons"><div class="btn dbtn" data-class-off="!b.enabled" data-event-click="act('pm_btn', i)">{{b.label}}</div></div>
                     </div>

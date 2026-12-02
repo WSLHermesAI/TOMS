@@ -227,6 +227,7 @@ inline constexpr const char g_pszRescue[]            = "rescue";
 inline constexpr const char g_pszStartDialogue[]     = "startDialogue";
 inline constexpr const char g_pszOpenStore[]         = "openStore";
 inline constexpr const char g_pszHeal[]              = "heal";
+inline constexpr const char g_pszOpenSmith[]         = "openSmith";   // the smith's weapon upgrades (docs/gameplay/30)
 }  // namespace story_action
 
 // A chapter beat's kind (story/chapters/*.json "beats" "kind").
@@ -278,6 +279,8 @@ inline constexpr const char g_pszMission[]         = "mission.";
 inline constexpr const char g_pszStatEffect[]      = "stat.effect.";
 inline constexpr const char g_pszEvent[]           = "event_";
 inline constexpr const char g_pszPool[]            = "pool_";
+inline constexpr const char g_pszCage[]            = "cage:";   // a floor's cage round a villager: "cage:blacksmith" (docs/gameplay/30 §2)
+inline constexpr const char g_pszNpc[]             = "npc:";
 }  // namespace key_prefix
 
 // A monster attack's beat (docs/gameplay/27 §2): what the player answers with, the monster's pose, a way.
@@ -351,5 +354,16 @@ namespace view_mode {
 inline constexpr const char g_pszAbove[]       = "above";         // the camera tilted down on the hero (the default)
 inline constexpr const char g_pszFirstPerson[] = "firstPerson";   // at his eyes
 }  // namespace view_mode
+
+// An item's "type" (data/items.json) where the game acts on it (docs/gameplay/30): a story item, a material, junk.
+namespace flag {
+inline constexpr const char g_pszSmithHome[] = "home.blacksmith";   // the blacksmith rescued: the smith's upgrades (docs/gameplay/30)
+}  // namespace flag
+
+namespace item_type {
+inline constexpr const char g_pszStory[]    = "story";      // a gate's key: nothing to use
+inline constexpr const char g_pszMaterial[] = "material";   // the smith's upgrades need it; the store buys it
+inline constexpr const char g_pszJunk[]     = "junk";       // only for selling
+}  // namespace item_type
 
 }  // namespace toms

@@ -531,6 +531,12 @@ void Game::f_RunDialogueAction(const nlohmann::json& l_jAction) {
         return;
     }
     if (l_strType == toms::story_action::g_pszOpenStore) { f_EndDialogue(); f_OpenStore(); return; }   // a villager's shop (Pip's)
+    if (l_strType == toms::story_action::g_pszOpenSmith) {   // the blacksmith's upgrades (docs/gameplay/30): the main screen's smith panel
+        f_EndDialogue();
+        if (m_bMainOpen && f_SmithOpen()) { m_iMainPanel = 4; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+        else m_vNotifications.push_back({m_oLocale.f_Tr(f_SmithOpen() ? toms::text::g_pszTowerSmithGoMain : toms::text::g_pszTowerSmithLocked), 2500});
+        return;
+    }
     if (l_strType == "ending") {   // the story's end (docs/gameplay/23 §6): "id" one ending, or "among": the first whose conditions hold
         std::vector<std::string> l_vAmong;
         if (l_jAction.contains(toms::field::g_pszAmong) && l_jAction[toms::field::g_pszAmong].is_array())
@@ -784,6 +790,7 @@ std::vector<Game::MainMenuRow> Game::f_MainMenuOrder() const {
     l_vRows.push_back(MainMenuRow::Settings);
     if (f_DebugOn(toms::field::g_pszSystemDebugPage)) l_vRows.push_back(MainMenuRow::Debug);   // the gameplay test switches (debug.json)
     if (m_bFullscreenAvailable) l_vRows.push_back(MainMenuRow::Fullscreen);   // not on Android: always full screen
+    if (m_oClimb.m_bOn) l_vRows.push_back(MainMenuRow::GiveUp);   // a climb: back to the main screen at any time (docs/gameplay/30 §5)
     l_vRows.push_back(MainMenuRow::BackToTitle);
     return l_vRows;
 }
@@ -831,7 +838,9 @@ void Game::f_RescueNpc(const std::string& l_strNpc, const std::string& l_strText
     m_oRun.f_SetFlag("home." + l_strNpc, true);
     // freed: the villager leaves this floor (as a finished event leaves its tile)
     for (Entity& l_oE : m_oSt.m_vEntities) {
-        if (l_oE.m_bConsumed || l_oE.m_strKind != "npc:" + l_strNpc) continue;
+        const bool l_bCage = l_oE.m_strKind == toms::key_prefix::g_pszCage + l_strNpc;   // its cage opens too (docs/gameplay/30 §2)
+        if (l_oE.m_bConsumed || (l_oE.m_strKind != toms::key_prefix::g_pszNpc + l_strNpc && !l_bCage)) continue;
+        if (l_bCage) m_mapCageLift[l_strNpc] = m_dIdleClockMs;   // the bars lift away
         l_oE.m_bConsumed = true;
         if (l_oE.m_iY >= 0 && l_oE.m_iY < (int)m_oSt.m_vTiles.size() && l_oE.m_iX >= 0 && l_oE.m_iX < (int)m_oSt.m_vTiles[(size_t)l_oE.m_iY].size())
             m_oSt.m_vTiles[(size_t)l_oE.m_iY][(size_t)l_oE.m_iX] = '.';
@@ -957,11 +966,14 @@ bool Game::f_Rebirth() {
     m_oEquipped = toms::EquippedSet{};
     m_vGearOwned.clear();
     m_mapWeaponExp.clear();
+    m_mapWeaponLevel.clear();
     f_OwnGear(m_pszStartingWeapon, true);
 
     m_strActiveEndingId.clear();
     m_mapEntityStatus.clear();
     m_mapFogSeen.clear();   // rebirth: the floors in the fog again
+    m_mapWalked.clear();
+    m_mapWalkedWidth.clear();
     m_mapFogSeenWidth.clear();
     m_iFogSeenVersion++;
     m_mapMissionTrackers.clear();

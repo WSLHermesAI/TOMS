@@ -218,6 +218,11 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
         }
     }
     m_oWeaponPlay = toms::f_LoadWeaponPlay(f_PathOf(toms::key::g_pszDataWeaponPlay));   // docs/gameplay/07_GAMEPLAY_PLAN.md §5.6
+    {   // the smith's upgrades and the EXP cap (docs/gameplay/30)
+        namespace f = toms::field;
+        m_oUpgrade = toms::f_UpgradeRulesFromJson(f_ReadJsonFile(f_PathOf(toms::key::g_pszDataWeaponUpgrade)), f::g_pszGoldPerLevel, f::g_pszKeepExtraExp,
+                                                  f::g_pszFamilies, f::g_pszWeapons, f::g_pszCommon, f::g_pszRare, f::g_pszNeeds);
+    }
     m_oCircleSymbols = toms::f_LoadCircleSymbols(f_PathOf(toms::key::g_pszDataCircleSymbols));
     m_vTrialWeapons.clear();   // the weapon trial's list (data/weapon_trial.json; the owner, 2026-11-27: from a file, not hard code)
     for (const auto& l_jW : toms::f_ReadJsonFileSafe(f_PathOf(toms::key::g_pszDataWeaponTrial)).value(toms::field::g_pszWeapons, nlohmann::json::array()))

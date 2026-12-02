@@ -1,0 +1,8 @@
+{
+  "_comment": "The mini map's walked tiles (the owner, 2026-12-02: \"mark walked grid to green color, so player know where should go\"; docs/gameplay/29 §3b): F01 in first person, a turn and three steps: the start tile and the three walked onto are green (walked: 4).",
+  "scene": "stage",
+  "stage": "F01",
+  "viewMode": "firstPerson",
+  "test": { "frames": 90, "keys": "e@10,up@25,up@40,left@55" },
+  "expect": { "walk3d": true, "walked": 4 }
+}

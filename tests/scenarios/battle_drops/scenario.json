@@ -1,0 +1,15 @@
+{
+  "_comment": "Drops (docs/gameplay/30 §2): the golem (a mini boss) always drops a mana shard (chance 1.0); the result screen says it, the bag has it.",
+  "scene": "battleWon",
+  "battle": {
+    "enemy": "golem"
+  },
+  "test": {
+    "frames": 10
+  },
+  "expect": {
+    "inventoryHas": [
+      "mat_mana_shard"
+    ]
+  }
+}

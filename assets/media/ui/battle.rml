@@ -168,6 +168,7 @@
             <div class="rline next" data-if="battle.result_next != ''">{{battle.result_next}}</div>
             <div class="rline gold">{{battle.result_gold}}</div>
             <div class="rline card" data-if="battle.result_card != ''">{{battle.result_card}}</div>
+            <div class="rline card" data-if="battle.result_drops != ''">{{battle.result_drops}}</div>
             <div class="rline dim tap">{{battle.continue_hint}}</div>
         </div>
     </div>

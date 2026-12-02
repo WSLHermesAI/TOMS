@@ -33,12 +33,18 @@ toms::RunSaveData Game::f_RunSaveFromState() const {
     l_oR.m_oPlayer.m_iAttrPoints = m_oPl.m_iAttrPoints;
     l_oR.m_oPlayer.m_vGear = m_vGearOwned;
     l_oR.m_oPlayer.m_mapWeaponExp = m_mapWeaponExp;
+    l_oR.m_oPlayer.m_mapWeaponLevel = m_mapWeaponLevel;
+    l_oR.m_oPlayer.m_bHasWeaponLevel = true;
     l_oR.m_oPlayer.m_iCrystals = m_oPl.m_iCrystals;
     l_oR.m_oPlayer.m_strWeapon = m_oEquipped.m_strWeaponId; l_oR.m_oPlayer.m_strArmor = m_oEquipped.m_strArmorId; l_oR.m_oPlayer.m_strTalent = m_oEquipped.m_strTalentId;
     l_oR.m_mapEntityStatus = m_mapEntityStatus;
     for (const auto& [l_strId, l_vSeen] : m_mapFogSeen) {   // the floors' fog (docs/gameplay/28)
         const int l_iW = f_FogSeenWidth(l_strId);
         if (l_iW > 0) l_oR.m_mapFogSeen[l_strId] = toms::f_FogSeenToText(l_vSeen, l_iW);
+    }
+    for (const auto& [l_strId, l_vW] : m_mapWalked) {   // the tiles walked (the mini map)
+        const auto l_itW = m_mapWalkedWidth.find(l_strId);
+        if (l_itW != m_mapWalkedWidth.end() && l_itW->second > 0) l_oR.m_mapWalked[l_strId] = toms::f_FogSeenToText(l_vW, l_itW->second);
     }
     for (const auto& [l_strId, l_oT] : m_mapMissionTrackers) l_oR.m_jMissions[l_strId] = toms::f_ToJson(l_oT);   // the quests (23 §7)
     // S3: the run's story state travels with the run save (schemaVersion 3) -- choices, counters,
@@ -104,6 +110,13 @@ void Game::f_ApplyLoadedRun(const toms::MetaSaveData& l_oM, const toms::RunSaveD
         if (l_iW > 0) { m_mapFogSeen[l_strId] = std::move(l_vSeen); m_mapFogSeenWidth[l_strId] = l_iW; }
     }
     m_iFogSeenVersion++;
+    m_mapWalked.clear();
+    m_mapWalkedWidth.clear();
+    for (const auto& [l_strId, l_strText] : l_oR.m_mapWalked) {
+        int l_iW = 0;
+        std::vector<uint8_t> l_vW = toms::f_FogSeenFromText(l_strText, l_iW);
+        if (l_iW > 0) { m_mapWalked[l_strId] = std::move(l_vW); m_mapWalkedWidth[l_strId] = l_iW; }
+    }
     m_oRun.f_ReadFrom(l_oR);   // S3: restore the run's story state (defaults for a pre-v3 file)
     if (m_oMeta.m_iCycleIndex <= 1) m_oRun.f_SetSuperMax(m_oRun.f_BaseSuperMax());   // first life: battle.json "superPoints"
     // Anything that belongs to the *previous* run must not leak into the loaded one.
@@ -134,6 +147,9 @@ void Game::f_ApplyLoadedRun(const toms::MetaSaveData& l_oM, const toms::RunSaveD
     for (const std::string& l_strG : l_oR.m_oPlayer.m_vGear) if (m_mapEquipmentDefs.count(l_strG)) m_vGearOwned.push_back(l_strG);
     m_oEquipped = toms::EquippedSet{};
     m_mapWeaponExp = l_oR.m_oPlayer.m_mapWeaponExp;
+    m_mapWeaponLevel = l_oR.m_oPlayer.m_mapWeaponLevel;
+    if (!l_oR.m_oPlayer.m_bHasWeaponLevel)   // a save from before the smith: the levels its EXP had reached stay (docs/gameplay/30)
+        for (const auto& [l_strK, l_iExp] : m_mapWeaponExp) m_mapWeaponLevel[l_strK] = f_WeaponExpLevel(l_strK);
     for (const std::string& l_strG : {l_oR.m_oPlayer.m_strWeapon, l_oR.m_oPlayer.m_strArmor, l_oR.m_oPlayer.m_strTalent})
         if (!l_strG.empty()) f_OwnGear(l_strG, true);          // worn gear is owned gear, even in a hand-edited save
     m_bNewsGear = m_bNewsEvents = false;

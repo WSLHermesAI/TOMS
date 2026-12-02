@@ -252,7 +252,7 @@ void f_RegisterTypes(Rml::DataModelConstructor& l_oC) {
                  {toms::field::g_pszAttackHint, &UiBattle::m_strAttackHint}, {toms::field::g_pszGrade, &UiBattle::m_strGrade}, {toms::field::g_pszResultTitle, &UiBattle::m_strResultTitle},
                  {toms::field::g_pszResultStats, &UiBattle::m_strResultStats}, {toms::field::g_pszResultWeapon, &UiBattle::m_strResultWeapon},
                  {toms::field::g_pszResultProgress, &UiBattle::m_strResultProgress}, {toms::field::g_pszResultNext, &UiBattle::m_strResultNext},
-                 {toms::field::g_pszResultGold, &UiBattle::m_strResultGold}, {toms::field::g_pszResultCard, &UiBattle::m_strResultCard},
+                 {toms::field::g_pszResultGold, &UiBattle::m_strResultGold}, {toms::field::g_pszResultCard, &UiBattle::m_strResultCard}, {toms::field::g_pszResultDrops, &UiBattle::m_strResultDrops},
                  {toms::field::g_pszResultLevelup, &UiBattle::m_strResultLevelup}})
             l_oS.RegisterMember(l_pszName, l_pMember);
         l_oS.RegisterMember(toms::ui::g_pszBannerOpacity, &UiBattle::m_fBannerOpacity);
@@ -342,6 +342,8 @@ void f_RegisterTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszDDesc, &UiPlayer::m_strDDesc);
         l_oS.RegisterMember(toms::ui::g_pszDNote, &UiPlayer::m_strDNote);
         l_oS.RegisterMember(toms::ui::g_pszDLines, &UiPlayer::m_vDLines);
+        l_oS.RegisterMember(toms::ui::g_pszDLevels, &UiPlayer::m_vDLevels);
+        l_oS.RegisterMember(toms::ui::g_pszDLevelsTitle, &UiPlayer::m_strDLevelsTitle);
         l_oS.RegisterMember(toms::ui::g_pszDCompare, &UiPlayer::m_bDCompare);
         l_oS.RegisterMember(toms::ui::g_pszDNowLabel, &UiPlayer::m_strDNowLabel);
         l_oS.RegisterMember(toms::ui::g_pszDWithLabel, &UiPlayer::m_strDWithLabel);
@@ -505,6 +507,13 @@ void f_RegisterTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszNoStamina, &UiMain::m_bNoStamina);
         l_oS.RegisterMember(toms::ui::g_pszNoStaminaText, &UiMain::m_strNoStaminaText);
         l_oS.RegisterMember(toms::ui::g_pszWaitLabel, &UiMain::m_strWaitLabel);
+        l_oS.RegisterMember(toms::ui::g_pszMainSmithOn, &UiMain::m_bSmithOn);   // the smith, the chapter's confirm, a climb given up (docs/gameplay/30)
+        l_oS.RegisterMember(toms::ui::g_pszMainSmithLabel, &UiMain::m_strSmithLabel);
+        l_oS.RegisterMember(toms::ui::g_pszMainConfirm, &UiMain::m_bConfirm);
+        l_oS.RegisterMember(toms::ui::g_pszMainConfirmText, &UiMain::m_strConfirmText);
+        l_oS.RegisterMember(toms::ui::g_pszYesLabel, &UiMain::m_strYesLabel);
+        l_oS.RegisterMember(toms::ui::g_pszNoLabel, &UiMain::m_strNoLabel);
+        l_oS.RegisterMember(toms::ui::g_pszTallyGaveUp, &UiMain::m_bTallyGaveUp);
     }
     if (auto l_oS = l_oC.RegisterStruct<UiEnding>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &UiEnding::m_bVisible);

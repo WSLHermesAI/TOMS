@@ -1,31 +1,74 @@
 {
-  "_comment": "Chapter 2 of the story revamp (docs/gameplay/23 §4): F08, a rescue: the blacksmith goes home (the village forge).",
+  "_comment": "The blacksmith's rescue (docs/gameplay/30 §2; first docs/gameplay/23 §4 on F08): locked in an iron cage on F02; the cage key (Sir Wobbles') opens it, and he goes home: the forge opens (the main screen's Smith).",
   "npcId": "blacksmith",
-  "start": "cage",
+  "start": [
+    {
+      "requires": {
+        "type": "itemHeld",
+        "itemId": "key_cage"
+      },
+      "node": "cage"
+    },
+    {
+      "requires": {
+        "type": "always"
+      },
+      "node": "locked"
+    }
+  ],
   "nodes": {
-    "cage": {
+    "locked": {
       "text": {
-        "zh_TW": "鐵匠被鎖在鐵籠裡，正用頭撞籠子。「里歐！快，這籠子的鎖是爛貨——用力踢！」",
-        "en": "The blacksmith is locked in an iron cage, butting it with his head. \"Leo! Quick, the lock's junk. Kick it hard!\""
+        "zh_TW": "鐵匠被鎖在鐵籠裡，用力搖著鐵條。「里歐！這籠子鎖得死死的，踢不開……鑰匙被一隻頂著水桶的史萊姆搶走了！」",
+        "en": "The blacksmith is locked in an iron cage, shaking the bars. \"Leo! This cage is locked tight, I can't kick it open... a slime with a bucket on its head ran off with the key!\""
       },
       "choices": [
         {
           "label": {
-            "zh_TW": "（用力一踢）",
-            "en": "(Kick it hard)"
+            "zh_TW": "「我去找鑰匙！」",
+            "en": "\"I'll find the key!\""
+          },
+          "next": null
+        }
+      ]
+    },
+    "cage": {
+      "text": {
+        "zh_TW": "鐵匠的眼睛一亮。「那是籠子的鑰匙！快，打開它！」",
+        "en": "The blacksmith's eyes light up. \"That's the cage key! Quick, open it!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（用鑰匙打開籠子）",
+            "en": "(Open the cage with the key)"
           },
           "next": "free",
-          "action": {
-            "type": "rescue",
-            "npc": "blacksmith"
-          }
+          "actions": [
+            {
+              "type": "take",
+              "itemId": "key_cage"
+            },
+            {
+              "type": "rescue",
+              "npc": "blacksmith",
+              "text": "village.smith_rescued"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "「等一下。」",
+            "en": "\"Hold on.\""
+          },
+          "next": null
         }
       ]
     },
     "free": {
       "text": {
-        "zh_TW": "鐵匠：「哈！我就說是爛貨。回村後來我的鋪子，我幫你把武器磨亮。」",
-        "en": "Blacksmith: \"Ha! Told you it was junk. Come to my forge back home and I'll put an edge on your weapon.\""
+        "zh_TW": "鐵條「喀啦」一聲升起，鐵匠伸了伸懶腰。「謝啦，里歐！我這就回村子把爐火燒起來——帶著金幣和材料來找我，我幫你把武器升級！」",
+        "en": "The bars rise with a clank, and the blacksmith stretches. \"Thanks, Leo! I'll head home and light the forge. Bring me gold and materials and I'll upgrade your weapons!\""
       },
       "choices": [
         {

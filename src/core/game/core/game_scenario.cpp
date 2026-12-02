@@ -138,7 +138,7 @@ bool Game::f_ArenaEndFight(bool l_bWon) {
         for (const CombatState::Foe& l_oF : m_oCs.m_vFoes) l_iUses += l_oF.m_oEnemy.m_iWeaponExp;
         l_iUses = (int)std::lround(l_iUses * std::max(0.0f, l_jTr.value(toms::field::g_pszWeaponExp, 2.0f)));
         f_GainExp(l_iExp);
-        m_mapWeaponExp[f_WeaponKey()] += l_iUses;
+        f_AddWeaponExp(f_WeaponKey(), l_iUses);   // (past the next level: thrown away, docs/gameplay/30)
         m_oArena.m_iExpGained += l_iExp;
         m_oArena.m_iWeaponExpGained += l_iUses;
         m_oCs.m_strLog = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszTrainingWon), toms::field::g_pszExp, std::to_string(l_iExp)), toms::field::g_pszUses, std::to_string(l_iUses));
@@ -159,6 +159,8 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
     // stage3d.json's view, camera and fog, whatever settings.json saved (not written); a scenario's "gameplayDebug": as if
     // settings.json had saved it (docs/gameplay/29 §2), then its "viewMode" if it says one
     f_ApplyGameplayDebug(l_jSc.value(toms::field::g_pszGameplayDebug, nlohmann::json::object()));
+    if (!l_jSc.value(toms::field::g_pszGameplayDebug, nlohmann::json::object()).contains(toms::field::g_pszViewMode))
+        f_SetFirstPerson(false);   // a scenario is seen from above unless it says (the game's default is first person)
     if (l_jSc.contains(toms::field::g_pszViewMode))
         f_SetFirstPerson(l_jSc.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);   // (docs/gameplay/29)
     m_fScenarioBattleSpeed = std::max(0.1f, l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszSpeed, 1.0f));
@@ -168,6 +170,27 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
     m_strScenarioTestKeys = l_jTest.value(toms::field::g_pszKeys, std::string());
     m_strScenarioTestDrags = l_jTest.value(toms::field::g_pszDrags, std::string());     // "x0:y0:x1:y1:frames@frame,..." (design px), like --drag
     m_strScenarioTestClicks = l_jTest.value(toms::field::g_pszClicks, std::string());   // "x:y@frame,..." (design px), like --clicks
+    m_vScenarioActs.clear();   // "acts": "name:arg@frame,..." -- UI events by name (docs/gameplay/30 §6)
+    m_iScenarioFrame = 0;
+    {
+        const std::string l_strActs = l_jTest.value(toms::field::g_pszActs, std::string());
+        size_t l_nAt = 0;
+        while (l_nAt < l_strActs.size()) {
+            size_t l_nEnd = l_strActs.find(',', l_nAt);
+            if (l_nEnd == std::string::npos) l_nEnd = l_strActs.size();
+            const std::string l_strOne = l_strActs.substr(l_nAt, l_nEnd - l_nAt);
+            l_nAt = l_nEnd + 1;
+            const size_t l_nFrame = l_strOne.find('@');
+            if (l_nFrame == std::string::npos) continue;
+            ScenarioAct l_oA;
+            std::string l_strHead = l_strOne.substr(0, l_nFrame);
+            l_oA.m_iFrame = std::atoi(l_strOne.c_str() + l_nFrame + 1);
+            const size_t l_nColon = l_strHead.find(':');
+            if (l_nColon != std::string::npos) { l_oA.m_iArg = std::atoi(l_strHead.c_str() + l_nColon + 1); l_strHead.resize(l_nColon); }
+            l_oA.m_strName = l_strHead;
+            if (!l_oA.m_strName.empty()) m_vScenarioActs.push_back(l_oA);
+        }
+    }
     auto l_fnBad = [&](const std::string& l_strWhat) { l_strError = m_strScenarioName + ": " + l_strWhat; return false; };
 
     // 1. The run: from a save file in the scenario's folder, or a new game. Neither is ever written.
@@ -240,11 +263,13 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
     if (l_jP.contains(toms::field::g_pszAttrs))
         for (auto l_oIt = l_jP[toms::field::g_pszAttrs].begin(); l_oIt != l_jP[toms::field::g_pszAttrs].end(); ++l_oIt) m_oPl.m_mapAttrs[l_oIt.key()] = l_oIt.value().get<int>();
     if (l_jP.contains(toms::field::g_pszInventory)) m_oPl.m_vInv = f_Strings(l_jP, toms::field::g_pszInventory);
+    if (l_jP.contains(toms::field::g_pszWeaponLevel) && l_jP[toms::field::g_pszWeaponLevel].is_object())   // its level (the EXP that reaches it); then "weaponExp" may set more (docs/gameplay/30)
+        for (auto l_oIt = l_jP[toms::field::g_pszWeaponLevel].begin(); l_oIt != l_jP[toms::field::g_pszWeaponLevel].end(); ++l_oIt) {
+            m_mapWeaponExp[l_oIt.key()] = toms::f_WeaponExpForLevel(f_WeaponPlayOf(l_oIt.key()), l_oIt.value().get<int>());
+            m_mapWeaponLevel[l_oIt.key()] = l_oIt.value().get<int>();   // as if the smith had raised it (docs/gameplay/30)
+        }
     if (l_jP.contains(toms::field::g_pszWeaponExp) && l_jP[toms::field::g_pszWeaponExp].is_object())   // each weapon's EXP (docs/gameplay/17 §19)
         for (auto l_oIt = l_jP[toms::field::g_pszWeaponExp].begin(); l_oIt != l_jP[toms::field::g_pszWeaponExp].end(); ++l_oIt) m_mapWeaponExp[l_oIt.key()] = l_oIt.value().get<int>();
-    if (l_jP.contains(toms::field::g_pszWeaponLevel) && l_jP[toms::field::g_pszWeaponLevel].is_object())   // or its level: the EXP that reaches it
-        for (auto l_oIt = l_jP[toms::field::g_pszWeaponLevel].begin(); l_oIt != l_jP[toms::field::g_pszWeaponLevel].end(); ++l_oIt)
-            m_mapWeaponExp[l_oIt.key()] = toms::f_WeaponExpForLevel(f_WeaponPlayOf(l_oIt.key()), l_oIt.value().get<int>());
 
     // 5. The scene.
     const std::string& l_strS = m_strScenarioScene;
@@ -287,6 +312,13 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
         for (const std::string& l_strG : f_Strings(l_jB, toms::field::g_pszGauntlet)) {
             EnemyInst l_oG;
             if (f_EnemyFromData(l_strG, l_jB.value(toms::field::g_pszGuards, nlohmann::json::object()), l_oG)) l_vGuards.push_back(l_oG);
+        }
+        // "at": [x, y]: the fight is with the floor's monster on that tile (beaten: its tile clears, its linked events fire)
+        if (l_jB.contains(toms::field::g_pszAt) && l_jB[toms::field::g_pszAt].is_array() && l_jB[toms::field::g_pszAt].size() == 2) {
+            const int l_iAx = l_jB[toms::field::g_pszAt][0].get<int>(), l_iAy = l_jB[toms::field::g_pszAt][1].get<int>();
+            for (const Entity& l_oE : m_oSt.m_vEntities)
+                if (!l_oE.m_bConsumed && l_oE.m_iX == l_iAx && l_oE.m_iY == l_iAy) { l_oEn.m_iX = l_iAx; l_oEn.m_iY = l_iAy; l_oEn.m_strMapId = l_oE.m_strId; }
+            if (l_oEn.m_strMapId.empty()) return l_fnBad("no monster on the tile \"at\"");
         }
         if (!l_vGuards.empty()) f_StartGauntlet(l_oEn, l_vGuards);
         else { f_EndGauntlet(); f_StartCombat(l_oEn, l_vParty); }
@@ -390,6 +422,7 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
         if (!m_oClimb.m_bOn) return l_fnBad("the chapter could not be climbed (unknown, or not open yet)");
         const std::string l_strEnd = l_jC.value(toms::field::g_pszEnd, std::string());
         if (l_strEnd == toms::field::g_pszCleared) f_ClimbCleared();
+        else if (l_strEnd == toms::field::g_pszGaveUp) f_ClimbGiveUp();   // the menu's "give up" (docs/gameplay/30 §5)
         else if (!l_strEnd.empty()) f_ClimbDied();
     } else if (l_strS == "hub") {
         const std::string l_strLoc = l_jSc.value(toms::field::g_pszHub, nlohmann::json::object()).value(toms::field::g_pszLocation, std::string());
@@ -399,6 +432,16 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
     }
     std::fprintf(stderr, "[scenario] %s: scene %s started\n", m_strScenarioName.c_str(), l_strS.c_str());
     return true;
+}
+
+void Game::f_StepScenarioActs() {
+    if (m_vScenarioActs.empty()) return;
+    const int l_iFrame = ++m_iScenarioFrame;
+    for (const ScenarioAct& l_oA : m_vScenarioActs)
+        if (l_oA.m_iFrame == l_iFrame) {
+            std::fprintf(stderr, "[scenario] act %s:%d @%d\n", l_oA.m_strName.c_str(), l_oA.m_iArg, l_iFrame);
+            f_UiEvent(l_oA.m_strName, l_oA.m_iArg);
+        }
 }
 
 bool Game::f_ScenarioCheck(std::string& l_strReport) const {
@@ -523,6 +566,24 @@ bool Game::f_ScenarioCheck(std::string& l_strReport) const {
             if (f_WeaponLevel(l_oIt.key()) != l_oIt.value().get<int>())
                 l_fnFail("the weapon \"" + l_oIt.key() + "\" is Lv " + std::to_string(f_WeaponLevel(l_oIt.key())) + ", expected " +
                      std::to_string(l_oIt.value().get<int>()));
+    // the smith (docs/gameplay/30): weapons ready for their next level, each weapon's EXP, the gold
+    for (const std::string& l_strW : f_Strings(m_jScenarioExpect, toms::field::g_pszWeaponReady))
+        if (!f_WeaponReady(l_strW)) l_fnFail("the weapon \"" + l_strW + "\" is not ready for its next level");
+    if (m_jScenarioExpect.contains(toms::field::g_pszWeaponExp) && m_jScenarioExpect[toms::field::g_pszWeaponExp].is_object())
+        for (auto l_oIt = m_jScenarioExpect[toms::field::g_pszWeaponExp].begin(); l_oIt != m_jScenarioExpect[toms::field::g_pszWeaponExp].end(); ++l_oIt) {
+            const auto l_itE = m_mapWeaponExp.find(l_oIt.key());
+            const int l_iHave = l_itE == m_mapWeaponExp.end() ? 0 : l_itE->second;
+            if (l_iHave != l_oIt.value().get<int>())
+                l_fnFail("the weapon \"" + l_oIt.key() + "\" has " + std::to_string(l_iHave) + " EXP, expected " + std::to_string(l_oIt.value().get<int>()));
+        }
+    if (m_jScenarioExpect.contains(toms::field::g_pszWalked)) {   // the tiles walked on this floor (the mini map's green)
+        const auto l_itW = m_mapWalked.find(m_oSt.m_strId);
+        const int l_iN = l_itW == m_mapWalked.end() ? 0 : (int)std::count(l_itW->second.begin(), l_itW->second.end(), (uint8_t)255);
+        if (l_iN != m_jScenarioExpect[toms::field::g_pszWalked].get<int>())
+            l_fnFail(std::to_string(l_iN) + " tiles walked, expected " + std::to_string(m_jScenarioExpect[toms::field::g_pszWalked].get<int>()));
+    }
+    if (m_jScenarioExpect.contains(toms::field::g_pszGold) && m_oPl.m_iGold != m_jScenarioExpect[toms::field::g_pszGold].get<int>())
+        l_fnFail("the gold is " + std::to_string(m_oPl.m_iGold) + ", expected " + std::to_string(m_jScenarioExpect[toms::field::g_pszGold].get<int>()));
     if (m_jScenarioExpect.contains(toms::field::g_pszBackdrop) && !(m_spBackdrop && m_strBackdropAnim == m_jScenarioExpect[toms::field::g_pszBackdrop].get<std::string>()))
         l_fnFail("the battle's background is \"" + m_strBackdropAnim + "\", expected " + m_jScenarioExpect[toms::field::g_pszBackdrop].get<std::string>());
     if (m_jScenarioExpect.value(toms::field::g_pszStage3d, false)) {   // the 3D stage is drawn and the fighters stand on it (docs/gameplay/21 §4.3)
@@ -630,11 +691,16 @@ bool Game::f_ScenarioCheck(std::string& l_strReport) const {
             l_fnFail(std::string("the main screen is ") + (m_bMainOpen ? "open" : "closed"));
         if (l_jT.contains(toms::field::g_pszEnd)) {
             const std::string l_strWant = l_jT[toms::field::g_pszEnd].get<std::string>();
-            const std::string l_strHave = !m_oTally.m_bOpen ? std::string() : m_oTally.m_bCleared ? std::string(toms::field::g_pszCleared) : std::string(toms::field::g_pszDeath);
+            const std::string l_strHave = !m_oTally.m_bOpen ? std::string() : m_oTally.m_bCleared ? std::string(toms::field::g_pszCleared)
+                                        : m_oTally.m_bGaveUp ? std::string(toms::field::g_pszGaveUp) : std::string(toms::field::g_pszDeath);
             if (l_strHave != l_strWant) l_fnFail("the tally is \"" + l_strHave + "\", expected \"" + l_strWant + "\"");
         }
         for (const auto& l_jId : l_jT.value(toms::field::g_pszCleared, nlohmann::json::array()))
             if (l_jId.is_string() && !f_ChapterCleared(l_jId.get<std::string>())) l_fnFail("chapter " + l_jId.get<std::string>() + " is not cleared");
+        if (l_jT.contains(toms::field::g_pszMainConfirm) && l_jT[toms::field::g_pszMainConfirm].get<bool>() != !m_strMainConfirm.empty())   // "challenge it?" (30 §4)
+            l_fnFail(std::string("the chapter's confirm is ") + (m_strMainConfirm.empty() ? "closed" : "open"));
+        if (l_jT.contains(toms::field::g_pszMainPanel) && l_jT[toms::field::g_pszMainPanel].get<int>() != m_iMainPanel)
+            l_fnFail("the main screen's panel is " + std::to_string(m_iMainPanel) + ", expected " + std::to_string(l_jT[toms::field::g_pszMainPanel].get<int>()));
         if (l_jT.contains(toms::field::g_pszStamina) && l_jT[toms::field::g_pszStamina].get<int>() != m_oStamina.m_iNow)
             l_fnFail("stamina is " + std::to_string(m_oStamina.m_iNow) + ", expected " + std::to_string(l_jT[toms::field::g_pszStamina].get<int>()));
     }

@@ -1,0 +1,21 @@
+{
+  "_comment": "F02 (docs/gameplay/30 §2): bumping the caged blacksmith with no key: he says the slime with the bucket took it; the hero stays where he was.",
+  "scene": "stage",
+  "stage": "F02",
+  "player": {
+    "x": 6,
+    "y": 2
+  },
+  "test": {
+    "frames": 30,
+    "keys": "up@10"
+  },
+  "expect": {
+    "dialogueNode": "locked",
+    "at": [
+      6,
+      2
+    ],
+    "scene": "dialogue"
+  }
+}

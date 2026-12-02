@@ -1,0 +1,29 @@
+{
+  "_comment": "No material, no upgrade (docs/gameplay/30 §1): the bow Lv 2, ready for Lv 3, 200 gold but no bowstring: it stays Lv 2 and the gold is not taken.",
+  "scene": "main",
+  "flags": [
+    "home.blacksmith"
+  ],
+  "player": {
+    "gold": 200,
+    "weaponLevel": {
+      "bow": 2
+    },
+    "weaponExp": {
+      "bow": 15
+    }
+  },
+  "test": {
+    "frames": 30,
+    "acts": "main_smith@5,main_pick:0@10"
+  },
+  "expect": {
+    "weaponLevel": {
+      "bow": 2
+    },
+    "gold": 200,
+    "weaponReady": [
+      "bow"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "_doc": [
+    "weapon_upgrade.json: the blacksmith's weapon upgrades (docs/gameplay/30_WEAPON_UPGRADES.md; the owner, 2026-12-02).",
+    "A weapon's EXP only makes it READY for its next level; the blacksmith (rescued on F05, then 鐵匠 on the main screen or his shop in the village) raises it one level for goldPerLevel x the level reached, and at the levels in needs also for its family's materials.",
+    "keepExtraExp: false = EXP past what the next level needs is thrown away until the weapon is raised; true = it is kept (one upgrade a level at a time still).",
+    "families: each family's weapons (weapon_play.json keys), its common and its rare material (items.json, type material). A weapon of no family pays gold only.",
+    "needs: a level reached -> how many common / rare materials (the owner: levels 3, 5, 7, 9, 10).",
+    "Monsters drop the materials (enemies.json drops: [{item, chance}]); junk (type junk) is only sold at the store."
+  ],
+  "goldPerLevel": 30,
+  "keepExtraExp": false,
+  "families": {
+    "bow": {
+      "weapons": [
+        "bow",
+        "long_bow"
+      ],
+      "common": "mat_bowstring",
+      "rare": "mat_eagle_feather"
+    },
+    "blade": {
+      "weapons": [
+        "sword",
+        "qingxiao_blade",
+        "memory_blade",
+        "twin_daggers",
+        "war_hammer",
+        "unarmed",
+        "default"
+      ],
+      "common": "mat_iron_ore",
+      "rare": "mat_steel_ingot"
+    },
+    "staff": {
+      "weapons": [
+        "staff",
+        "wand"
+      ],
+      "common": "mat_mana_shard",
+      "rare": "mat_star_dust"
+    }
+  },
+  "needs": {
+    "3": {
+      "common": 1
+    },
+    "5": {
+      "common": 2
+    },
+    "7": {
+      "common": 2,
+      "rare": 1
+    },
+    "9": {
+      "common": 3,
+      "rare": 1
+    },
+    "10": {
+      "rare": 2
+    }
+  }
+}
