@@ -97,6 +97,26 @@ On a switch, the floor's model is made again with the walls of that view, behind
   dark, and the tiles once seen are remembered.
 - Name plates, the stair badge at the screen's edge, the ground's marks: as before.
 
+## 3b. The mini map (2026-12-02)
+
+The owner: "a mini map in [the] 3D view ... all monsters and items will become a question icon, and [its] view range is
+adjustable". In the walking scene, from above and in first person, a square at the screen's top left:
+
+- **North up**, the hero in the middle: an arrow his way in first person, a dot from above.
+- **Its range:** `radius` tiles round him each way (5: 11 × 11). **The − and + buttons under it** (the owner, 2026-12-02)
+  make it a tile smaller / bigger (1–15; the button lit gold a moment, dimmed at the end), kept in `settings.json` at once
+  (`"gameplayDebug"` `"miniMap"`, alone: the window's other changes still wait for Save). Also **Debug: gameplay > Mini
+  map / Mini map range**. A click on the map or its buttons never walks the floor behind them (`Game::f_MiniMapPress`).
+- **Only the tiles seen** in the fog ([28](28_STAGE_FOG.md)): walls light stone, the ground dark, the rest dark (with no
+  fog, all). Doors as a bar in their key's colour; stairs as a gold triangle up or a blue one down.
+- **Every monster, item, person and event is a question mark** (a big monster: on its middle tile): there is something,
+  not what. Doors are drawn with the tiles.
+- `stage3d.json` `"miniMap"`: `on`, `radius`, `size` (its side, design pixels: 200), `x`, `y` (its top left: 16, 120),
+  `alpha` (0.85). Drawn by `Game::f_DrawMiniMap` (game_walk3d.cpp) after the floor's sprites; its colours are linear, as
+  the sprites blend.
+- `scenario.walk_minimap`: F01 in first person after a turn and three steps; `"miniMapMarks": [3, 3]`, the question marks
+  it drew. `scenario.walk_minimap_zoom`: + twice and − once: `"miniMapRadius": 6`, the hero still on his tile.
+
 ## 4. `data/stage3d.json` "firstPerson"
 
 | Key | What | Default |

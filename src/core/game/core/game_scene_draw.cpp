@@ -464,6 +464,12 @@ void Game::f_DrawGameplayControls() {
         static const char* l_arrViews[] = {"From above", "First person"};
         if (ImGui::Combo("View", &l_iView, l_arrViews, IM_ARRAYSIZE(l_arrViews))) f_SetFirstPerson(l_iView == 1);
     }
+    // the mini map (docs/gameplay/29 §3b): on, and how many tiles round the hero it shows
+    ImGui::Checkbox("Mini map", &m_bMiniMapOn);
+    if (m_bMiniMapOn) {
+        ImGui::SameLine();
+        ImGui::SliderInt("Mini map range (tiles)", &m_iMiniMapRadius, 1, 15);
+    }
     if (ImGui::CollapsingHeader("First-person camera (docs/gameplay/29)", ImGuiTreeNodeFlags_DefaultOpen)) {
         // its places (firstPerson "cameras"), then any value between them with the sliders
         static const char* l_arrPlaces[] = {"Near", "Far", "High"};

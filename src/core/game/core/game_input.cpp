@@ -14,6 +14,7 @@ void Game::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     if (l_fPx < 0 || l_fPy < 0 || (m_pRen && (l_fPx > (float)m_pRen->f_Width() || l_fPy > (float)m_pRen->f_Height()))) return;   // on the canvas
     if (l_iPhase != 0 || f_ModalActive()) return;
     if (f_FpPadPress(l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29)
+    if (f_MiniMapPress(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
     int l_iTx, l_iTy;
     if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) return;
     if (l_iTx == m_oPl.m_iX && l_iTy == m_oPl.m_iY) { f_CancelWalk(); f_Interact(); }

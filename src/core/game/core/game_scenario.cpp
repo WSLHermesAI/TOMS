@@ -574,6 +574,16 @@ bool Game::f_ScenarioCheck(std::string& l_strReport) const {
     if (m_jScenarioExpect.contains(toms::field::g_pszDebugWindow) &&
         m_jScenarioExpect.value(toms::field::g_pszDebugWindow, false) != m_bGameplayDebugShown)   // System > Debug: gameplay's window
         l_fnFail(std::string("the Debug: gameplay window is ") + (m_bGameplayDebugShown ? "open" : "closed"));
+    if (m_jScenarioExpect.contains(toms::field::g_pszMiniMapRadius) && m_jScenarioExpect[toms::field::g_pszMiniMapRadius].is_number_integer() &&
+        m_iMiniMapRadius != m_jScenarioExpect[toms::field::g_pszMiniMapRadius].get<int>())   // the mini map's range after its - / + (docs/gameplay/29 §3b)
+        l_fnFail("the mini map's range is " + std::to_string(m_iMiniMapRadius) + ", expected " + std::to_string(m_jScenarioExpect[toms::field::g_pszMiniMapRadius].get<int>()));
+    if (m_jScenarioExpect.contains(toms::field::g_pszMiniMapMarks) && m_jScenarioExpect[toms::field::g_pszMiniMapMarks].is_array() &&
+        m_jScenarioExpect[toms::field::g_pszMiniMapMarks].size() >= 2) {   // [min, max]: the mini map's question marks (docs/gameplay/29 §3b)
+        const int l_iMin = m_jScenarioExpect[toms::field::g_pszMiniMapMarks][0].get<int>(), l_iMax = m_jScenarioExpect[toms::field::g_pszMiniMapMarks][1].get<int>();
+        if (m_iMiniMapMarks < l_iMin || m_iMiniMapMarks > l_iMax)
+            l_fnFail("the mini map shows " + std::to_string(m_iMiniMapMarks) + " question marks, expected " + std::to_string(l_iMin) + " to " + std::to_string(l_iMax));
+        else std::fprintf(stderr, "[scenario] the mini map: %d question marks\n", m_iMiniMapMarks);
+    }
     if (m_jScenarioExpect.contains(toms::field::g_pszCameras) && m_jScenarioExpect[toms::field::g_pszCameras].is_number_integer() &&
         m_iFpCamPreset != m_jScenarioExpect[toms::field::g_pszCameras].get<int>())   // the first-person camera (0 near, 1 far, 2 high)
         l_fnFail("the first-person camera is " + std::to_string(m_iFpCamPreset) + ", expected " + std::to_string(m_jScenarioExpect[toms::field::g_pszCameras].get<int>()));

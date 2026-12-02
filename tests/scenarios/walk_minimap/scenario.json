@@ -1,0 +1,8 @@
+{
+  "_comment": "The mini map (docs/gameplay/29_FIRST_PERSON_VIEW.md §3b): F01 in first person after a turn and three steps; the map at the top left shows the tiles seen round the hero (5 tiles each way), the stairs, the hero's arrow, and every monster and item in its range as a question mark (miniMapMarks: how many).",
+  "scene": "stage",
+  "stage": "F01",
+  "viewMode": "firstPerson",
+  "test": { "frames": 90, "keys": "e@10,up@25,up@40,left@55" },
+  "expect": { "walk3d": true, "miniMapMarks": [3, 3] }
+}

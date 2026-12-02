@@ -15,6 +15,12 @@
 
 ## ▶ Next Step
 
+**The mini map** (2026-12-02, later; [DAILY_2026-12-02.md](DAILY_2026-12-02.md); [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md) §3b):
+- A mini map at the top left of the walking scene: the tiles seen in the fog, doors, stairs, the hero's arrow, and every
+  monster, item, person and event as a question mark. Its range (1–15 tiles) by − / + under it (kept at once) or Debug: gameplay.
+- Not committed. Changed-only 7 of 379, all passed (new: `walk_minimap`, `walk_minimap_zoom`). **Owner:** try it in the
+  rebuilt Debug or Release build.
+
 **See-through walls, the Debug build's frame rate, the numpad and a key map** (2026-12-02; [DAILY_2026-12-02.md](DAILY_2026-12-02.md); [engine 25](../../engine/25_PERFORMANCE.md) §4b, [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md)):
 - A wall hiding the first-person hero is drawn at alpha 0.5 in a cone round him (2× the first size; a second, blended pass).
 - The Debug build's low fps: shaders compiled `-O 3` in every configuration (`cmake/TomsShaders.cmake`), `stage3d.json`

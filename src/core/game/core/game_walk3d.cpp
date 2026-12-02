@@ -72,6 +72,13 @@ void Game::f_LoadStage3DView() {
     m_oS3.m_fFpFollow = l_jFp.value(toms::field::g_pszFollow, 12.0f);
     m_oS3.m_fFpTurn = l_jFp.value(toms::field::g_pszTurn, 12.0f);
     m_oS3.m_fFpSeeThroughAlpha = std::clamp(l_jFp.value(toms::field::g_pszSeeThroughAlpha, 0.5f), 0.0f, 1.0f);
+    const nlohmann::json l_jMm = l_fnObj(l_jJ, toms::field::g_pszMiniMap);
+    m_oS3.m_bMiniMapOn = l_jMm.value(toms::field::g_pszOn, true);
+    m_oS3.m_iMiniMapRadius = std::clamp(l_jMm.value(toms::field::g_pszRadius, 5), 1, 30);
+    m_oS3.m_fMiniMapSize = std::max(40.0f, l_jMm.value(toms::field::g_pszSize, 200.0f));
+    m_oS3.m_fMiniMapX = l_jMm.value(toms::field::g_pszX, 16.0f);
+    m_oS3.m_fMiniMapY = l_jMm.value(toms::field::g_pszY, 120.0f);
+    m_oS3.m_fMiniMapAlpha = std::clamp(l_jMm.value(toms::field::g_pszAlpha, 0.85f), 0.0f, 1.0f);
     m_oS3.m_fFpPadSize = std::max(24.0f, l_fnObj(l_jFp, toms::field::g_pszPad).value(toms::field::g_pszSize, 64.0f));
     l_fnHeights(l_fnObj(l_jFp, toms::field::g_pszHeights), m_oS3.m_mapFpHeights);
     const auto l_oItCams = l_jFp.find(toms::field::g_pszCameras);
@@ -226,6 +233,7 @@ bool Game::f_WalkSceneShown() const {
 
 Game::Walk3DCamera Game::f_Walk3DCamera(float l_fDtSeconds) {
     if (m_iFpPadLitMs > 0) m_iFpPadLitMs = std::max(0, m_iFpPadLitMs - (int)(l_fDtSeconds * 1000.0f));
+    if (m_iMiniMapLitMs > 0) m_iMiniMapLitMs = std::max(0, m_iMiniMapLitMs - (int)(l_fDtSeconds * 1000.0f));
     if (m_bFirstPerson) {   // at his eyes, facing his way; easing after a step and a turn (docs/gameplay/29)
         const glm::vec2 l_v2Hero(m_oPl.m_iX + 0.5f, m_oPl.m_iY + 0.5f);
         const float l_fDt = std::clamp(l_fDtSeconds, 0.0f, 0.25f);
@@ -412,6 +420,7 @@ void Game::f_DrawWalk3D() {
     }
     f_DrawWalk3DStairPointer();
     if (m_bFirstPerson) f_DrawFpPad();   // the four arrows (docs/gameplay/29)
+    f_DrawMiniMap();                     // (docs/gameplay/29 §3b)
 }
 
 // A point of the screen (design pixels) -> the tile under it on the ground (the 3D floor's f_ScreenToTile).
@@ -753,6 +762,7 @@ nlohmann::json Game::f_GameplayDebugToJson() const {
                                        {toms::field::g_pszShowHero, m_bFpShowHero}, {toms::field::g_pszHeroHeight, m_oFpCam.m_fHeroHeight},
                                        {toms::field::g_pszHeroAhead, m_oFpCam.m_fHeroAhead}, {toms::field::g_pszSeeThrough, m_bFpSeeThrough},
                                        {toms::field::g_pszSeeThroughSize, m_oFpCam.m_fSeeThroughSize}};
+    l_jJ[toms::field::g_pszMiniMap] = {{toms::field::g_pszOn, m_bMiniMapOn}, {toms::field::g_pszRadius, m_iMiniMapRadius}};
     l_jJ[toms::field::g_pszFog] = {{toms::field::g_pszOn, m_oFog.m_bOn}, {toms::field::g_pszClearRadius, m_oFog.m_fClear}, {toms::field::g_pszFadeRadius, m_oFog.m_fFade},
                                     {toms::field::g_pszSeenBright, m_oFog.m_fSeenBright},
                                     {toms::field::g_pszMode, m_oFog.m_bCheap ? toms::fog_mode::g_pszCheap : toms::fog_mode::g_pszSmooth},
@@ -766,6 +776,8 @@ void Game::f_ApplyGameplayDebug(const nlohmann::json& l_jJ) {
     f_SetFirstPerson(false);
     m_bFpShowHero = f_FirstPersonJson().value(toms::field::g_pszShowHero, true);
     m_bFpSeeThrough = f_FirstPersonJson().value(toms::field::g_pszSeeThrough, true);
+    m_bMiniMapOn = m_oS3.m_bMiniMapOn;
+    m_iMiniMapRadius = m_oS3.m_iMiniMapRadius;
     if (!l_jJ.is_object() || l_jJ.empty()) return;
     f_SetFirstPerson(l_jJ.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);
     const nlohmann::json l_jC = l_jJ.value(toms::field::g_pszCamera, nlohmann::json::object());
@@ -780,6 +792,11 @@ void Game::f_ApplyGameplayDebug(const nlohmann::json& l_jJ) {
         m_oFpCam.m_fSeeThroughSize = std::clamp(l_jC.value(toms::field::g_pszSeeThroughSize, m_oFpCam.m_fSeeThroughSize), 0.2f, 5.0f);
         m_oFpCam.m_fHeroHeight = std::clamp(l_jC.value(toms::field::g_pszHeroHeight, m_oFpCam.m_fHeroHeight), 0.2f, 3.0f);
         m_oFpCam.m_fHeroAhead = std::clamp(l_jC.value(toms::field::g_pszHeroAhead, m_oFpCam.m_fHeroAhead), -1.0f, 2.0f);
+    }
+    const nlohmann::json l_jMm = l_jJ.value(toms::field::g_pszMiniMap, nlohmann::json::object());
+    if (l_jMm.is_object()) {
+        m_bMiniMapOn = l_jMm.value(toms::field::g_pszOn, m_bMiniMapOn);
+        m_iMiniMapRadius = std::clamp(l_jMm.value(toms::field::g_pszRadius, m_iMiniMapRadius), 1, 30);
     }
     const nlohmann::json l_jF = l_jJ.value(toms::field::g_pszFog, nlohmann::json::object());
     if (l_jF.is_object()) {
@@ -820,4 +837,136 @@ void Game::f_SaveGameplayDebug() {
 void Game::f_ResetGameplayDebug() {
     f_ApplyGameplayDebug(nlohmann::json::object());
     m_oSettings.m_fUiFontScale = toms::GameSettings{}.m_fUiFontScale;
+}
+
+// ---- The mini map (docs/gameplay/29 §3b) ----------------------------------------------------------------------------
+// The owner, 2026-12-02: "a mini map in [the] 3D view ... all monsters and items will become a question icon, and [its]
+// view range is adjustable". A square at the screen's top left (stage3d.json "miniMap": size, x, y, alpha), north up,
+// m_iMiniMapRadius tiles round the hero: the walls and the ground of the tiles seen (the fog's memory; all with no fog),
+// doors in their key's colour, stairs as a gold (up) or blue (down) triangle, the hero as an arrow (his way in first
+// person, a dot from above), and every monster, item, person and event as a question mark.
+void Game::f_DrawMiniMap() {
+    m_iMiniMapMarks = 0;
+    if (!m_pRen || !m_bMiniMapOn || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return;
+    auto l_fnSolid = [&](float l_fX, float l_fY, float l_fW, float l_fH, float l_fR, float l_fG, float l_fB, float l_fA) {
+        Quad l_oQ; l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fH;
+        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
+        l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = l_fA;
+        m_pRen->f_DrawSprite(l_oQ);
+    };
+    const int l_iR = std::clamp(m_iMiniMapRadius, 1, 30), l_iN = 2 * l_iR + 1;
+    const float l_fS = m_oS3.m_fMiniMapSize, l_fX0 = m_oS3.m_fMiniMapX, l_fY0 = m_oS3.m_fMiniMapY, l_fA = m_oS3.m_fMiniMapAlpha;
+    const float l_fC = l_fS / (float)l_iN;   // a tile's side
+    // the gold frame: four strips round it (one square under it would show through its see-through dark)
+    l_fnSolid(l_fX0 - 3.0f, l_fY0 - 3.0f, l_fS + 6.0f, 3.0f, 0.62f, 0.50f, 0.28f, l_fA);
+    l_fnSolid(l_fX0 - 3.0f, l_fY0 + l_fS, l_fS + 6.0f, 3.0f, 0.62f, 0.50f, 0.28f, l_fA);
+    l_fnSolid(l_fX0 - 3.0f, l_fY0, 3.0f, l_fS, 0.62f, 0.50f, 0.28f, l_fA);
+    l_fnSolid(l_fX0 + l_fS, l_fY0, 3.0f, l_fS, 0.62f, 0.50f, 0.28f, l_fA);
+    // (the colours are linear, as the sprites blend: 0.2 reads as about half grey on the screen)
+    l_fnSolid(l_fX0, l_fY0, l_fS, l_fS, 0.0f, 0.0f, 0.004f, l_fA);                                // never seen: dark
+    const std::vector<uint8_t>* l_pSeen = f_FogOn() ? &f_FogSeenOfFloor() : nullptr;
+    auto l_fnSeen = [&](int l_iX, int l_iY) {
+        return !l_pSeen || (*l_pSeen)[(size_t)l_iY * (size_t)m_oSt.m_iWidth + (size_t)l_iX] >= 128;
+    };
+    auto l_fnIn = [&](int l_iX, int l_iY) {   // on the map, in the range, seen
+        return l_iX >= 0 && l_iY >= 0 && l_iX < m_oSt.m_iWidth && l_iY < m_oSt.m_iHeight && std::abs(l_iX - m_oPl.m_iX) <= l_iR &&
+               std::abs(l_iY - m_oPl.m_iY) <= l_iR && l_fnSeen(l_iX, l_iY);
+    };
+    auto l_fnCellX = [&](int l_iX) { return l_fX0 + (float)(l_iX - m_oPl.m_iX + l_iR) * l_fC; };
+    auto l_fnCellY = [&](int l_iY) { return l_fY0 + (float)(l_iY - m_oPl.m_iY + l_iR) * l_fC; };
+    // a triangle of bars in a cell (a stair's way, the hero's arrow): way 0 north, 1 east, 2 south, 3 west
+    auto l_fnTriangle = [&](float l_fX, float l_fY, int l_iWay, float l_fR, float l_fG, float l_fB) {
+        const int l_iBars = 5;
+        const float l_fU = l_fC * 0.12f;
+        for (int l_iK = 0; l_iK < l_iBars; l_iK++) {
+            const float l_fLen = l_fC * 0.7f * (float)(l_iK + 1) / (float)l_iBars, l_fOff = l_fC * 0.2f + l_fU * (float)l_iK;
+            if (l_iWay == 0) l_fnSolid(l_fX + (l_fC - l_fLen) * 0.5f, l_fY + l_fOff, l_fLen, l_fU, l_fR, l_fG, l_fB, l_fA);
+            else if (l_iWay == 2) l_fnSolid(l_fX + (l_fC - l_fLen) * 0.5f, l_fY + l_fC - l_fOff - l_fU, l_fLen, l_fU, l_fR, l_fG, l_fB, l_fA);
+            else if (l_iWay == 3) l_fnSolid(l_fX + l_fOff, l_fY + (l_fC - l_fLen) * 0.5f, l_fU, l_fLen, l_fR, l_fG, l_fB, l_fA);
+            else l_fnSolid(l_fX + l_fC - l_fOff - l_fU, l_fY + (l_fC - l_fLen) * 0.5f, l_fU, l_fLen, l_fR, l_fG, l_fB, l_fA);
+        }
+    };
+    // the tiles
+    for (int l_iY = m_oPl.m_iY - l_iR; l_iY <= m_oPl.m_iY + l_iR; l_iY++)
+        for (int l_iX = m_oPl.m_iX - l_iR; l_iX <= m_oPl.m_iX + l_iR; l_iX++) {
+            if (!l_fnIn(l_iX, l_iY)) continue;
+            const char l_cC = m_oSt.f_At(l_iX, l_iY);
+            const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY);
+            if (l_cC == '#') { l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.30f, 0.25f, 0.19f, l_fA); continue; }   // a wall: light stone
+            l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.035f, 0.028f, 0.022f, l_fA);                             // the ground: dark
+            if (l_cC == 'y' || l_cC == 'b' || l_cC == 'r') {   // a door: a bar in its key's colour
+                const float l_fDr = l_cC == 'b' ? 0.35f : 0.95f, l_fDg = l_cC == 'y' ? 0.80f : l_cC == 'b' ? 0.55f : 0.30f, l_fDb = l_cC == 'b' ? 1.0f : 0.25f;
+                l_fnSolid(l_fX + l_fC * 0.15f, l_fY + l_fC * 0.35f, l_fC * 0.7f, l_fC * 0.3f, l_fDr, l_fDg, l_fDb, l_fA);
+            } else if (l_cC == 'U') l_fnTriangle(l_fX, l_fY, 0, 1.0f, 0.82f, 0.3f);    // a stair up: gold
+            else if (l_cC == 'D') l_fnTriangle(l_fX, l_fY, 2, 0.45f, 0.75f, 1.0f);    // a stair down: blue
+        }
+    // every monster, item, person and event: a question mark (what it is stays to be found)
+    static const char* const l_arrQ[7] = {".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."};
+    for (const Entity& l_oE : m_oSt.m_vEntities) {
+        if (l_oE.m_bConsumed) continue;
+        const std::string l_strK = l_oE.m_strKind.substr(0, l_oE.m_strKind.find(':'));
+        if (l_strK == toms::field::g_pszDoor) continue;   // (doors are drawn with the tiles)
+        const int l_iX = l_oE.m_iX + (std::max(1, l_oE.m_oFp.m_iW) - 1) / 2, l_iY = l_oE.m_iY + (std::max(1, l_oE.m_oFp.m_iH) - 1) / 2;
+        if (!l_fnIn(l_iX, l_iY)) continue;
+        const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY), l_fU = l_fC / 9.0f;
+        l_fnSolid(l_fX + l_fU, l_fY + l_fU, l_fC - 2.0f * l_fU, l_fC - 2.0f * l_fU, 0.02f, 0.012f, 0.004f, l_fA);   // its plate
+        for (int l_iRow = 0; l_iRow < 7; l_iRow++)
+            for (int l_iCol = 0; l_iCol < 5; l_iCol++)
+                if (l_arrQ[l_iRow][l_iCol] == '#')
+                    l_fnSolid(l_fX + (2.0f + (float)l_iCol) * l_fU, l_fY + (1.0f + (float)l_iRow) * l_fU, l_fU, l_fU, 1.0f, 0.85f, 0.35f, l_fA);
+        m_iMiniMapMarks++;
+    }
+    // the hero, in the middle: his way in first person, a dot from above
+    const float l_fHx = l_fnCellX(m_oPl.m_iX), l_fHy = l_fnCellY(m_oPl.m_iY);
+    if (m_bFirstPerson) l_fnTriangle(l_fHx, l_fHy, m_iFpFacing, 0.4f, 1.0f, 0.55f);
+    else l_fnSolid(l_fHx + l_fC * 0.25f, l_fHy + l_fC * 0.25f, l_fC * 0.5f, l_fC * 0.5f, 0.4f, 1.0f, 0.55f, l_fA);
+    // its - and + under it: a dark plate, a light bar (and a cross bar for +); the one pressed last lit gold a moment
+    const std::vector<MiniMapButton> l_vB = f_MiniMapButtons();
+    for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
+        const MiniMapButton& l_oB = l_vB[l_nI];
+        const bool l_bLit = (int)l_nI == m_iMiniMapLit && m_iMiniMapLitMs > 0;
+        const bool l_bEnd = (l_oB.m_iStep < 0 && m_iMiniMapRadius <= 1) || (l_oB.m_iStep > 0 && m_iMiniMapRadius >= 15);   // nothing more that way
+        l_fnSolid(l_oB.m_fX, l_oB.m_fY, l_oB.m_fS, l_oB.m_fS, 0.62f, 0.50f, 0.28f, l_fA);                                  // its gold edge
+        l_fnSolid(l_oB.m_fX + 2.0f, l_oB.m_fY + 2.0f, l_oB.m_fS - 4.0f, l_oB.m_fS - 4.0f, 0.01f, 0.01f, 0.015f, l_fA);   // its plate
+        const float l_fGr = l_bLit ? 1.0f : 0.85f, l_fGg = l_bLit ? 0.82f : 0.85f, l_fGb = l_bLit ? 0.35f : 0.82f, l_fGa = l_bEnd ? 0.3f : 1.0f;
+        const float l_fBar = l_oB.m_fS * 0.56f, l_fThick = std::max(2.0f, l_oB.m_fS * 0.14f);
+        l_fnSolid(l_oB.m_fX + (l_oB.m_fS - l_fBar) * 0.5f, l_oB.m_fY + (l_oB.m_fS - l_fThick) * 0.5f, l_fBar, l_fThick, l_fGr, l_fGg, l_fGb, l_fGa);
+        if (l_oB.m_iStep > 0) l_fnSolid(l_oB.m_fX + (l_oB.m_fS - l_fThick) * 0.5f, l_oB.m_fY + (l_oB.m_fS - l_fBar) * 0.5f, l_fThick, l_fBar, l_fGr, l_fGg, l_fGb, l_fGa);
+    }
+}
+
+std::vector<Game::MiniMapButton> Game::f_MiniMapButtons() const {
+    // two squares under the map's right end: - then +
+    const float l_fS = std::max(24.0f, m_oS3.m_fMiniMapSize * 0.16f), l_fGap = 6.0f;
+    const float l_fY = m_oS3.m_fMiniMapY + m_oS3.m_fMiniMapSize + 3.0f + l_fGap;
+    const float l_fRight = m_oS3.m_fMiniMapX + m_oS3.m_fMiniMapSize + 3.0f;
+    return {{l_fRight - 2.0f * l_fS - l_fGap, l_fY, l_fS, -1}, {l_fRight - l_fS, l_fY, l_fS, 1}};
+}
+
+void Game::f_SetMiniMapRadius(int l_iRadius) {
+    m_iMiniMapRadius = std::clamp(l_iRadius, 1, 15);
+    // kept at once, alone (the rest of Debug: gameplay waits for its Save): settings.json "gameplayDebug" "miniMap"
+    const nlohmann::json l_jMm = {{toms::field::g_pszOn, m_bMiniMapOn}, {toms::field::g_pszRadius, m_iMiniMapRadius}};
+    if (!m_oSettings.m_jGameplayDebug.is_object()) m_oSettings.m_jGameplayDebug = nlohmann::json::object();
+    m_oSettings.m_jGameplayDebug[toms::field::g_pszMiniMap] = l_jMm;
+    if (m_jGameplayDebugSaved.is_object()) m_jGameplayDebugSaved[toms::field::g_pszMiniMap] = l_jMm;
+    toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
+    toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
+}
+
+bool Game::f_MiniMapPress(float l_fPx, float l_fPy) {
+    if (!m_bMiniMapOn || !m_bWalk3DOn) return false;
+    const std::vector<MiniMapButton> l_vB = f_MiniMapButtons();
+    for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
+        const MiniMapButton& l_oB = l_vB[l_nI];
+        if (l_fPx < l_oB.m_fX || l_fPy < l_oB.m_fY || l_fPx > l_oB.m_fX + l_oB.m_fS || l_fPy > l_oB.m_fY + l_oB.m_fS) continue;
+        f_SetMiniMapRadius(m_iMiniMapRadius + l_oB.m_iStep);
+        m_iMiniMapLit = (int)l_nI;
+        m_iMiniMapLitMs = 160;
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+        return true;
+    }
+    // on the map itself: taken, so a click there does not walk to the floor tile behind it
+    const float l_fX0 = m_oS3.m_fMiniMapX - 3.0f, l_fY0 = m_oS3.m_fMiniMapY - 3.0f, l_fS = m_oS3.m_fMiniMapSize + 6.0f;
+    return l_fPx >= l_fX0 && l_fPy >= l_fY0 && l_fPx <= l_fX0 + l_fS && l_fPy <= l_fY0 + l_fS;
 }

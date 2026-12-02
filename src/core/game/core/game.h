@@ -1547,6 +1547,9 @@ private:
         float m_fStairLightIntensity = 6.0f, m_fStairLightRange = 3.0f;
         float m_fStairSignSize = 1.0f, m_fStairSignSpeed = 0.8f;
         float m_fFpWallHeight = 2.0f, m_fFpFollow = 12.0f, m_fFpTurn = 12.0f, m_fFpPadSize = 64.0f, m_fFpSeeThroughAlpha = 0.5f;
+        bool m_bMiniMapOn = true;                        // "miniMap": the mini map (docs/gameplay/29 §3b)
+        int m_iMiniMapRadius = 5;                        // tiles round the hero
+        float m_fMiniMapSize = 200.0f, m_fMiniMapX = 16.0f, m_fMiniMapY = 120.0f, m_fMiniMapAlpha = 0.85f;
         std::map<std::string, float> m_mapFpHeights;     // firstPerson heights by kind
         int m_iFpCameraCount = 0;
         std::string m_strDefaultLook = "castle";
@@ -1638,6 +1641,19 @@ private:
     float m_fFpBackNow = 1.1f;                           // how far back it is this frame (closer where a wall is behind him)
     bool m_bFpShowHero = true;                           // the hero drawn in front of the first-person camera (firstPerson "showHero")
     bool m_bFpSeeThrough = true;                         // walls in the way of him drawn half (firstPerson "seeThrough")
+    // The mini map (docs/gameplay/29 §3b): on and its range (tiles round the hero), stage3d.json "miniMap" at start,
+    // Debug: gameplay changes them (saved); the question marks it drew last frame (a scenario's "miniMapMarks").
+    bool m_bMiniMapOn = true;
+    int m_iMiniMapRadius = 5;
+    int m_iMiniMapMarks = 0;
+    void f_DrawMiniMap();
+    // Its - and + buttons under it (the owner, 2026-12-02): the range a tile smaller / bigger, kept in settings.json at
+    // once. f_MiniMapPress: a press on them (or on the map: it never walks the floor behind it); true when it took it.
+    struct MiniMapButton { float m_fX, m_fY, m_fS; int m_iStep; };
+    std::vector<MiniMapButton> f_MiniMapButtons() const;
+    bool f_MiniMapPress(float l_fPx, float l_fPy);
+    void f_SetMiniMapRadius(int l_iRadius);
+    int m_iMiniMapLit = -1, m_iMiniMapLitMs = 0;
     std::vector<FpPadButton> f_FpPadButtons() const;     // the arrows on the screen: four steps, two turns (design pixels)
     bool f_FpPadPress(float l_fPx, float l_fPy);         // a press on one of them: its move (true: it took the press)
     void f_DrawFpPad();

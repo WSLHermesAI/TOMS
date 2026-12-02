@@ -1,0 +1,7 @@
+{
+  "_comment": "The mini map's - and + (docs/gameplay/29_FIRST_PERSON_VIEW.md §3b): F01 from above; + clicked twice and - once (under the map's right end), so its range goes 5 -> 6 -> 7 -> 6. The clicks never walk the hero.",
+  "scene": "stage",
+  "stage": "F01",
+  "test": { "frames": 60, "clicks": "203:345@10,203:345@20,165:345@30" },
+  "expect": { "walk3d": true, "miniMapRadius": 6, "at": [2, 14] }
+}
