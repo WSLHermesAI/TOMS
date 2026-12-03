@@ -1066,6 +1066,9 @@
   "foe/lich": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/loot_runner": [
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/magma_slime": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1370,5 +1373,5 @@
    "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc8x8.ktxz"
   }
  },
- "version": 31
+ "version": 32
 }
