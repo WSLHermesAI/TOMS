@@ -1,0 +1,17 @@
+main
+*f_AppInit*
+*f_WebFrame*
+bgfx::init*
+bgfx::Context::init*
+bgfx::frame*
+bgfx::Context::frame*
+bgfx::Context::swap*
+bgfx::renderFrame*
+bgfx::Context::renderFrame*
+bgfx::Context::rendererExecCommands*
+bgfx::rendererCreate*
+bgfx::wgpu::rendererCreate*
+bgfx::wgpu::RendererContextWGPU::init*
+bgfx::wgpu::RendererContextWGPU::waitForFuture*
+WGPUInstanceImpl::WaitAny*
+wgpuInstanceWaitAny

@@ -15,6 +15,13 @@
 
 ## ▶ Next Step
 
+**The web build fast again** (2026-12-03, evening; [DAILY_2026-12-03.md](DAILY_2026-12-03.md) #25-27; [engine 01](../../engine/01_ARCHITECTURE.md) §6.1):
+- It was not stuck at "Linking toms_game.html": Asyncify (on since WebGPU only) rewrote most of the game in a silent
+  `wasm-opt` step. Now only WebGPU's start-up path (`src/game/web/asyncify_only.txt`), with native wasm exceptions:
+  link ~18 s (was 55-68 s), wasm 7.1 MB (was 10-11 MB). Saves no longer `fsync` on the web (they paused the page).
+- `web.smoke` and `web.smoke_mt` run on the real GPU (`--gpu`) and pass.
+- Not committed. Changed-only 6 of 400, all passed. **Owner:** `web.page_coi` / `web.page_nothreads` also need `--gpu`?
+
 **The beat felt, the hero's attack never cut off, a combat system** (2026-12-03, last; [DAILY_2026-12-03.md](DAILY_2026-12-03.md) #21-24; [gameplay 27](../../gameplay/27_ATTACK_MOMENT_AND_TOWER_RUN.md) §2.2-2.3):
 - A tap or a swipe in the beat is answered at once: on time the perfect sound, a green ring and 完美！; too early the
   miss sound, a red ring and 太早. Swipes are judged mid-drag (Capling's dodge failed when let go late).

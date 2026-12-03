@@ -352,8 +352,8 @@ endif()
 # ---- web smoke tests --------------------------------------------------------------------------
 # tools/web_smoke_test.mjs in headless Chrome (title -> new game -> save -> reload). Each test is
 # skipped -- not failed -- when its folder, Node 22+ or Chrome/Edge is missing.
-#   web.smoke            the single-threaded build (tools\build_web.cmd)
-#   web.smoke_mt         the multithreaded build (tools\build_web.cmd mt), served with COOP/COEP
+#   web.smoke            the single-threaded build (tools\build_web.cmd), on the real GPU (WebGPU)
+#   web.smoke_mt         the multithreaded build (tools\build_web.cmd mt), served with COOP/COEP, on the real GPU
 #   web.page_coi         the packaged page (tools\release_web.cmd) on a server WITHOUT the headers, like
 #                        GitHub Pages: coi-serviceworker must make it isolated -> threaded build
 #   web.page_nothreads   the packaged page with ?nothreads: the single-threaded fallback
@@ -371,8 +371,9 @@ function(toms_web_test name dir)
     set_tests_properties(web.${name} PROPERTIES LABELS web SKIP_RETURN_CODE 77 RUN_SERIAL TRUE TIMEOUT 300)
 endfunction()
 if(TOMS_NODE)
-    toms_web_test(smoke          "${TOMS_WEB_BUILD_DIR}"    --expect-threads=no)
-    toms_web_test(smoke_mt       "${TOMS_WEB_MT_BUILD_DIR}" --isolate --expect-threads=yes)
+    # --gpu: the web is WebGPU only (2026-12-03), and Chrome's software GPU (SwiftShader) has no WebGPU by default
+    toms_web_test(smoke          "${TOMS_WEB_BUILD_DIR}"    --expect-threads=no --gpu)
+    toms_web_test(smoke_mt       "${TOMS_WEB_MT_BUILD_DIR}" --isolate --expect-threads=yes --gpu)
     toms_web_test(page_coi       "${TOMS_WEB_PACKAGE_DIR}"  --expect-threads=yes)
     toms_web_test(page_nothreads "${TOMS_WEB_PACKAGE_DIR}"  --query=nothreads --expect-threads=no)
     toms_web_test(page_gpu       "${TOMS_WEB_PACKAGE_DIR}"  --expect-threads=yes --gpu)

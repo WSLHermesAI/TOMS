@@ -51,8 +51,12 @@ function(toms_target_defaults target)
         # The core game code catches exceptions (nlohmann::json parse errors); Emscripten disables
         # catching by default, which would turn a bad data file into an abort. The old web build
         # enabled it too (-sNO_DISABLE_EXCEPTION_CATCHING).
-        target_compile_options(${target} PRIVATE -fexceptions)
-        target_link_options(${target} PRIVATE -fexceptions)
+        # Native wasm exceptions, not Emscripten's JS ones (-fexceptions) (the owner, 2026-12-03): no invoke_* call out to
+        # JavaScript around every call that can throw, so a smaller, faster wasm, and Asyncify's short list
+        # (src/game/CMakeLists.txt) is not crossed by JS frames. Every WebGPU browser has them. Emscripten warns that
+        # Asyncify and wasm exceptions don't mix: a function on that list with a try/catch fails the link (loudly).
+        target_compile_options(${target} PRIVATE -fwasm-exceptions)
+        target_link_options(${target} PRIVATE -fwasm-exceptions)
     endif()
 endfunction()
 

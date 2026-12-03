@@ -248,6 +248,9 @@ bool f_WriteJsonAtomic(const std::string& l_strPath, const nlohmann::json& l_jJ,
         // before the data does, and a power cut leaves an empty or partial file under the real name.
 #ifdef _WIN32
         l_bOk = l_bOk && _commit(_fileno(l_pF)) == 0;
+#elif defined(__EMSCRIPTEN__)
+        // Nothing: the file is in memory, and IndexedDB gets it from Module.__tomsSyncfs after the save (main_sdl.cpp).
+        // With Asyncify, fsync would pause the page for a whole IndexedDB sync, and crash outside its short list.
 #else
         l_bOk = l_bOk && fsync(fileno(l_pF)) == 0;
 #endif

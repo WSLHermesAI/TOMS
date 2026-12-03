@@ -183,7 +183,11 @@ The web build starts on **WebGPU** and falls back to **WebGL2** when the browser
   instancing there.
 - `bgfx_host.cpp`: on the web "auto" asks for WebGPU, with `Init::fallback`: when it cannot start, bgfx starts the next
   renderer (WebGL2). `--renderer=webgl` / `webgpu` choose one.
-- The link: `-sASYNCIFY` (WebGPU's start waits for the browser's adapter and device).
+- The link: `-sASYNCIFY` (WebGPU's start waits for the browser's adapter and device), only for the functions on that
+  wait's path (`src/game/web/asyncify_only.txt`, 2026-12-03). Without the list Asyncify rewrote most of the game: a
+  ~55 s link instead of ~17 s, a 10-11 MB wasm instead of 7.1 MB. Nothing else may pause the page: SDL's own sleeping is
+  off (`SDL_HINT_EMSCRIPTEN_ASYNCIFY`), saves skip `fsync` on the web, and C++ exceptions are native wasm ones
+  (`-fwasm-exceptions`, no `invoke_*` calls through JavaScript). A function on the list with a try/catch fails the link.
 - The page: `index.html?webgl` forces WebGL2.
 - The console says which one runs: `[toms] bgfx 161 ready: renderer=WebGPU` (or `OpenGL ES 3.0`).
 - **Tested** (tools/web_smoke_test.mjs, which now also fails on WebGPU errors in the browser's log): the single-threaded

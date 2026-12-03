@@ -181,7 +181,10 @@ Web 版先用 **WebGPU**，瀏覽器或 GPU 不支援時改用 **WebGL2**（擁�
 - `src/engine/CMakeLists.txt` 的 `toms_wgsl_shaders`：每個程式也編成 WGSL（`wgsl/<名稱>.bin.h`，shaderc `--platform linux -p wgsl`）；
   `embedded_shaders.cpp` 在 `RendererType::WebGPU` 時使用。沒有 compute：那裡的 sprite batch 用 instancing。
 - `bgfx_host.cpp`：web 上 "auto" 先要 WebGPU，並設 `Init::fallback`：無法啟動時 bgfx 換下一個（WebGL2）。`--renderer=webgl` / `webgpu` 可指定。
-- 連結：`-sASYNCIFY`（WebGPU 啟動時要等瀏覽器的 adapter 與 device）。
+- 連結：`-sASYNCIFY`（WebGPU 啟動時要等瀏覽器的 adapter 與 device），只套用在這段等待路徑上的函式
+  （`src/game/web/asyncify_only.txt`，2026-12-03）。沒有這份清單時 Asyncify 會改寫大半個遊戲：連結約 55 秒（原本約 17 秒），
+  wasm 10-11 MB（原本 7.1 MB）。其他地方都不可以暫停頁面：SDL 自己的等待關掉（`SDL_HINT_EMSCRIPTEN_ASYNCIFY`），web 上存檔不呼叫
+  `fsync`，C++ 例外改用 wasm 原生例外（`-fwasm-exceptions`，不再經 JavaScript 的 `invoke_*`）。清單上的函式若有 try/catch，連結會失敗。
 - 頁面：`index.html?webgl` 強制使用 WebGL2。
 - 主控台會顯示用哪一個：`[toms] bgfx 161 ready: renderer=WebGPU`（或 `OpenGL ES 3.0`）。
 - **測試**（tools/web_smoke_test.mjs，現在也會在瀏覽器紀錄有 WebGPU 錯誤時失敗）：單執行緒與多執行緒版在真 GPU 上跑 WebGPU；

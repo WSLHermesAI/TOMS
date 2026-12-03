@@ -388,6 +388,11 @@ bool f_AppInit(App& l_oApp) {
 #if defined(__ANDROID__)
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   // Back arrives as a key (= Esc) instead of closing the app
 #endif
+#ifdef __EMSCRIPTEN__
+    // SDL never pauses the page itself (SDL_Delay, its message box): the build has Asyncify only for WebGPU's start-up
+    // (src/game/web/asyncify_only.txt), and a pause in any other function would crash.
+    SDL_SetHint(SDL_HINT_EMSCRIPTEN_ASYNCIFY, "0");
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         f_FatalBox(nullptr, "TOMS: SDL could not start", SDL_GetError());
         return false;

@@ -194,7 +194,16 @@ if(EMSCRIPTEN)
     # started before main(), so the job system never has to wait for one to be created. One spare
     # beyond the job system's 4 for anything else that starts a thread.
     if(TOMS_WEB_WEBGPU)   # WebGPU's start-up waits for the browser's adapter and device: Asyncify lets main() wait
-        target_link_options(toms_game PRIVATE "-sASYNCIFY=1" "-sASYNCIFY_STACK_SIZE=65536")
+        # Only the functions on that wait's path (web/asyncify_only.txt), not every function that might pause: bgfx
+        # reaches its renderer through a function-pointer table, and without the list Asyncify rewrote most of the game
+        # (the owner, 2026-12-03: the link went from ~17 s to ~55 s, the wasm from 7.1 to 10-11 MB). The list has
+        # wildcards so it holds whether the compiler inlines a step or not. A pause anywhere else crashes the page:
+        # nothing else may wait (SDL's own sleeping is off, main_sdl.cpp; no fsync on the web, save_system.cpp).
+        # web.smoke starts WebGPU and saves, so a broken list fails it.
+        set(_asyncify_only "${CMAKE_CURRENT_SOURCE_DIR}/web/asyncify_only.txt")
+        target_link_options(toms_game PRIVATE "-sASYNCIFY=1" "-sASYNCIFY_STACK_SIZE=65536"
+            "-sASYNCIFY_ONLY=@${_asyncify_only}")
+        set_property(TARGET toms_game APPEND PROPERTY LINK_DEPENDS "${_asyncify_only}")
     endif()
     option(TOMS_WEB_THREADS "Web build with WebAssembly threads (set by the -mt presets, together with -pthread)" OFF)
     if(TOMS_WEB_THREADS)
