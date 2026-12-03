@@ -16,9 +16,9 @@ add_library(toms_core STATIC
     ${L_ENGINE}/resource.cpp ${L_ENGINE}/resource_types.cpp ${L_ENGINE}/render_object.cpp   # docs/engine/12_RESOURCE_MANAGER.md
     ${L_ENGINE}/md5.cpp ${L_ENGINE}/downloads.cpp   # the web's files downloaded when needed (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md)
     ${L_GAME}/core/game.cpp ${L_GAME}/core/game_assets.cpp ${L_GAME}/core/game_ui.cpp
-    ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_gauntlet.cpp ${L_GAME}/core/game_moment.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp ${L_GAME}/core/game_inventory.cpp
+    ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_behaviors.cpp ${L_GAME}/core/game_gauntlet.cpp ${L_GAME}/core/game_moment.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp ${L_GAME}/core/game_inventory.cpp
     ${L_GAME}/core/game_player_menu.cpp
-    ${L_GAME}/core/game_store.cpp ${L_GAME}/core/game_combat.cpp ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_skills.cpp ${L_GAME}/core/game_story.cpp
+    ${L_GAME}/core/game_store.cpp ${L_GAME}/core/game_combat.cpp ${L_GAME}/core/game_combat_foes.cpp ${L_GAME}/core/game_combat_hero.cpp ${L_GAME}/core/game_combat_fx.cpp ${L_GAME}/core/game_combat_rig.cpp ${L_GAME}/core/game_combat_3d.cpp ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_skills.cpp ${L_GAME}/core/game_story.cpp
     ${L_GAME}/core/game_title_glue.cpp
     ${L_GAME}/core/game_downloads.cpp   # the web: the file gate, the download box, debug.json (docs/engine/26 §4)
     ${L_GAME}/core/game_scenario.cpp   # test scenarios: one scene from a setting file (docs/gameplay/08_TEST_SCENARIOS.md)
@@ -29,7 +29,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/mission_system.cpp ${L_GAME}/systems/equipment_system.cpp
     ${L_GAME}/systems/skill_system.cpp ${L_GAME}/systems/forge_system.cpp ${L_GAME}/systems/hub_system.cpp
     ${L_GAME}/systems/equipment_actives.cpp ${L_GAME}/systems/ending_system.cpp
-    ${L_GAME}/systems/cycle_system.cpp ${L_GAME}/systems/roamer.cpp
+    ${L_GAME}/systems/cycle_system.cpp ${L_GAME}/systems/roamer.cpp ${L_GAME}/systems/run_away.cpp ${L_GAME}/systems/combat_system.cpp
     ${L_GAME}/systems/run_state.cpp ${L_GAME}/systems/floor_table.cpp
     ${L_GAME}/systems/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
     ${L_GAME}/systems/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)
@@ -176,7 +176,6 @@ if(EMSCRIPTEN)
     set_property(TARGET toms_game APPEND PROPERTY LINK_DEPENDS "${_webp_stamp}" "${_plan_stamp}")
     target_link_options(toms_game PRIVATE
         "--shell-file=${_shell}"
-        "-sMIN_WEBGL_VERSION=2" "-sMAX_WEBGL_VERSION=2"       # bgfx's GLES backend on WebGL2
         "-sALLOW_MEMORY_GROWTH=1"
         "-sFORCE_FILESYSTEM=1" "-lidbfs.js"                    # saves: IDBFS at /save; downloads kept at /dlcache
         "-sFETCH=1"                                            # the downloads (src/core/engine/downloads.cpp WebSource)

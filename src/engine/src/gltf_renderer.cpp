@@ -202,6 +202,43 @@ struct GltfRenderer::Impl {
     bgfx::FrameBufferHandle m_oAtlasFb = BGFX_INVALID_HANDLE;
     int m_iAtlasSize = 0;
     bgfx::TextureHandle m_oDummyShadow = BGFX_INVALID_HANDLE;   // bound when shadows are off
+    // Frame m_uTargetW: the smaller picture the colour views draw into (colour + depth), and the stretch onto the screen
+    // (BgfxRenderer's layer program: vs_sprite + fs_layer, mode 0 = a plain copy).
+    bgfx::FrameBufferHandle m_oTargetFb = BGFX_INVALID_HANDLE;
+    bgfx::TextureHandle m_oTargetColor = BGFX_INVALID_HANDLE;
+    uint32_t m_uTargetW = 0, m_uTargetH = 0;
+    bool m_bTargetSrgb = false;
+    uint32_t m_uDrawW = 0, m_uDrawH = 0;
+    bgfx::ProgramHandle m_oCopy = BGFX_INVALID_HANDLE;
+    bgfx::UniformHandle m_oSCopy = BGFX_INVALID_HANDLE, m_oUCopyMode = BGFX_INVALID_HANDLE;
+    bgfx::VertexLayout m_oCopyLay;
+
+    void f_ReleaseTarget() {
+        if (bgfx::isValid(m_oTargetFb)) bgfx::destroy(m_oTargetFb);   // destroys its textures too (it owns them)
+        m_oTargetFb = BGFX_INVALID_HANDLE;
+        m_oTargetColor = BGFX_INVALID_HANDLE;
+        m_uTargetW = m_uTargetH = 0;
+    }
+    bool f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb) {
+        if (bgfx::isValid(m_oTargetFb) && m_uTargetW == l_uW && m_uTargetH == l_uH && m_bTargetSrgb == l_bSrgb) return true;
+        f_ReleaseTarget();
+        // sRGB when the shader writes linear (the desktop: its backbuffer is sRGB): stored encoded, read back linear.
+        const uint64_t l_u64Flags = BGFX_TEXTURE_RT | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | (l_bSrgb ? BGFX_TEXTURE_SRGB : 0);
+        bgfx::TextureHandle l_arrT[2] = {
+            bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::RGBA8, l_u64Flags),
+            bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::D24S8, BGFX_TEXTURE_RT_WRITE_ONLY)};
+        if (!bgfx::isValid(l_arrT[0]) || !bgfx::isValid(l_arrT[1])) {
+            for (bgfx::TextureHandle l_oT : l_arrT) if (bgfx::isValid(l_oT)) bgfx::destroy(l_oT);
+            return false;
+        }
+        m_oTargetFb = bgfx::createFrameBuffer(2, l_arrT, true);
+        if (!bgfx::isValid(m_oTargetFb)) return false;
+        m_oTargetColor = l_arrT[0];
+        m_uTargetW = l_uW;
+        m_uTargetH = l_uH;
+        m_bTargetSrgb = l_bSrgb;
+        return true;
+    }
     int m_iTiles = 0;                           // shadow tiles this frame (views base .. base + tiles - 1)
     glm::mat4 m_arrShadowMtx[m_iMaxShadowTiles];
     glm::vec4 m_arrShadowRect[m_iMaxShadowTiles];
@@ -255,6 +292,15 @@ bool GltfRenderer::f_Init() {
     l_oR.m_oMeshAnimTex = f_CreateEmbeddedProgram(ShaderProgram::MeshAnimTex);
     l_oR.m_oShadowAnimTex = f_CreateEmbeddedProgram(ShaderProgram::MeshShadowAnimTex);
     l_oR.m_oSky = f_CreateEmbeddedProgram(ShaderProgram::Sky);
+    l_oR.m_oCopy = f_CreateEmbeddedProgram(ShaderProgram::Layer);   // the smaller picture stretched onto the screen
+    l_oR.m_oSCopy = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
+    l_oR.m_oUCopyMode = bgfx::createUniform("u_layerMode", bgfx::UniformType::Vec4);
+    l_oR.m_oCopyLay.begin()   // (BgfxRenderer's sprite layout: what vs_sprite reads)
+        .add(bgfx::Attrib::Position, 2, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::TexCoord0, 2, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::Color0, 4, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::TexCoord1, 1, bgfx::AttribType::Float)
+        .end();
     if (!bgfx::isValid(l_oR.m_oMesh) || !bgfx::isValid(l_oR.m_oLine)) {
         std::fprintf(stderr, "[gltf] no mesh shaders for this backend\n");
         return false;
@@ -344,9 +390,16 @@ void GltfRenderer::f_Shutdown() {
     Impl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady) return;
     l_oR.f_ReleaseAtlas();
+    l_oR.f_ReleaseTarget();
     f_ClearEnvironment();
-    for (bgfx::ProgramHandle l_oP : {l_oR.m_oMesh, l_oR.m_oMeshInst, l_oR.m_oLine, l_oR.m_oShadow, l_oR.m_oShadowInst, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_oR.m_oSky})
+    for (bgfx::ProgramHandle l_oP : {l_oR.m_oMesh, l_oR.m_oMeshInst, l_oR.m_oLine, l_oR.m_oShadow, l_oR.m_oShadowInst, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_oR.m_oSky,
+                                     l_oR.m_oCopy})
         if (bgfx::isValid(l_oP)) bgfx::destroy(l_oP);
+    l_oR.m_oCopy = BGFX_INVALID_HANDLE;
+    for (bgfx::UniformHandle* l_pU : {&l_oR.m_oSCopy, &l_oR.m_oUCopyMode}) {
+        if (bgfx::isValid(*l_pU)) bgfx::destroy(*l_pU);
+        *l_pU = BGFX_INVALID_HANDLE;
+    }
     for (bgfx::UniformHandle l_oU : {l_oR.m_oSBase, l_oR.m_oSMR, l_oR.m_oSNormal, l_oR.m_oSOcc, l_oR.m_oSEmissive, l_oR.m_oSShadow, l_oR.m_oUBaseColor, l_oR.m_oUPbr, l_oR.m_oUEmissiveCutoff,
                                   l_oR.m_oUTexSet, l_oR.m_oUTexSet2, l_oR.m_oUUvTransform, l_oR.m_oUUvRotation, l_oR.m_oUCamPos, l_oR.m_oUSky, l_oR.m_oUGround, l_oR.m_oUJoints,
                                   l_oR.m_oUMeshFlags, l_oR.m_oUMatParams, l_oR.m_oULightPos, l_oR.m_oULightDirs, l_oR.m_oULightColors, l_oR.m_oULightSpot, l_oR.m_oULightCount,
@@ -567,16 +620,48 @@ void GltfRenderer::begin(uint16_t l_u16ViewId, const Frame& l_oFrame, uint32_t l
         l_oR.m_v4LightCount.w = 0.0f;
     }
 
-    // ---- the colour views ----
+    // ---- the colour views: on the screen, or into the smaller picture (Frame m_uTargetW), stretched onto it after ----
+    const bool l_bSmaller = l_oFrame.m_uTargetW > 0 && l_oFrame.m_uTargetH > 0 && (l_oFrame.m_uTargetW < l_uWidth || l_oFrame.m_uTargetH < l_uHeight) &&
+                            bgfx::isValid(l_oR.m_oCopy) && l_oR.f_EnsureTarget(l_oFrame.m_uTargetW, l_oFrame.m_uTargetH, !l_oFrame.m_bSrgbOut);
+    if (!l_bSmaller && bgfx::isValid(l_oR.m_oTargetFb)) l_oR.f_ReleaseTarget();   // (back to full size: its memory freed)
+    l_oR.m_uDrawW = l_bSmaller ? l_oFrame.m_uTargetW : l_uWidth;
+    l_oR.m_uDrawH = l_bSmaller ? l_oFrame.m_uTargetH : l_uHeight;
     bgfx::setViewClear(l_oR.m_u16View, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, l_uClearRgba, 1.0f, 0);
     bgfx::setViewClear(uint16_t(l_oR.m_u16View + 1), BGFX_CLEAR_NONE);
     for (uint16_t l_u16V : {l_oR.m_u16View, uint16_t(l_oR.m_u16View + 1)}) {
-        bgfx::setViewFrameBuffer(l_u16V, BGFX_INVALID_HANDLE);
-        bgfx::setViewRect(l_u16V, 0, 0, (uint16_t)l_uWidth, (uint16_t)l_uHeight);
+        bgfx::setViewFrameBuffer(l_u16V, l_bSmaller ? l_oR.m_oTargetFb : bgfx::FrameBufferHandle BGFX_INVALID_HANDLE);
+        bgfx::setViewRect(l_u16V, 0, 0, (uint16_t)l_oR.m_uDrawW, (uint16_t)l_oR.m_uDrawH);
         bgfx::setViewTransform(l_u16V, glm::value_ptr(l_oFrame.m_mat4View), glm::value_ptr(l_oFrame.m_mat4Proj));
     }
     bgfx::setViewMode(uint16_t(l_oR.m_u16View + 1), bgfx::ViewMode::DepthDescending);   // blended: far to near
     bgfx::touch(l_oR.m_u16View);
+    if (l_bSmaller && bgfx::getAvailTransientVertexBuffer(6, l_oR.m_oCopyLay) >= 6) {
+        // The stretch: the last view (after the blended one), the whole screen, the picture drawn over it (no blending),
+        // read smoothly. A bottom-left-origin backend (OpenGL) stored it upside down.
+        const uint16_t l_u16Copy = uint16_t(l_oR.m_u16View + 2);
+        const float l_fW = (float)l_uWidth, l_fH = (float)l_uHeight;
+        bgfx::setViewFrameBuffer(l_u16Copy, BGFX_INVALID_HANDLE);
+        bgfx::setViewRect(l_u16Copy, 0, 0, (uint16_t)l_uWidth, (uint16_t)l_uHeight);
+        bgfx::setViewClear(l_u16Copy, BGFX_CLEAR_NONE);
+        const glm::mat4 l_mat4Ortho = l_pCaps->homogeneousDepth ? glm::orthoRH_NO(0.0f, l_fW, l_fH, 0.0f, -1.0f, 1.0f)
+                                                                : glm::orthoRH_ZO(0.0f, l_fW, l_fH, 0.0f, -1.0f, 1.0f);
+        bgfx::setViewTransform(l_u16Copy, nullptr, glm::value_ptr(l_mat4Ortho));
+        struct CopyVertex { float m_fX, m_fY, m_fU, m_fV, m_fR, m_fG, m_fB, m_fA, m_fSolid; };
+        bgfx::TransientVertexBuffer l_oTvb;
+        bgfx::allocTransientVertexBuffer(&l_oTvb, 6, l_oR.m_oCopyLay);
+        CopyVertex* l_pV = reinterpret_cast<CopyVertex*>(l_oTvb.data);
+        const float l_fV0 = l_pCaps->originBottomLeft ? 1.0f : 0.0f, l_fV1 = 1.0f - l_fV0;
+        const CopyVertex l_oA{0, 0, 0, l_fV0, 1, 1, 1, 1, 0}, l_oB{l_fW, 0, 1, l_fV0, 1, 1, 1, 1, 0};
+        const CopyVertex l_oC{l_fW, l_fH, 1, l_fV1, 1, 1, 1, 1, 0}, l_oD{0, l_fH, 0, l_fV1, 1, 1, 1, 1, 0};
+        l_pV[0] = l_oA; l_pV[1] = l_oB; l_pV[2] = l_oC; l_pV[3] = l_oA; l_pV[4] = l_oC; l_pV[5] = l_oD;
+        const glm::vec4 l_v4Mode(0.0f, 1.0f, 0.0f, 0.0f);   // a plain copy, opacity 1
+        bgfx::setUniform(l_oR.m_oUCopyMode, &l_v4Mode);
+        bgfx::setTexture(0, l_oR.m_oSCopy, l_oR.m_oTargetColor, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);
+        bgfx::setVertexBuffer(0, &l_oTvb);
+        bgfx::setState(BGFX_STATE_WRITE_RGB);
+        bgfx::submit(l_u16Copy, l_oR.m_oCopy);
+        m_oStats.m_iDrawCalls++;
+    }
 
     // ---- the environment: this frame's settings, and the picture behind everything ----
     const bool l_bEnv = l_oFrame.m_bEnvironment && bgfx::isValid(l_oR.m_oEnvTex);
@@ -648,6 +733,11 @@ void GltfRenderer::f_ClearEnvironment() {
 }
 
 bool GltfRenderer::f_HasEnvironment() const { return bgfx::isValid(m_upImpl->m_oEnvTex); }
+
+void GltfRenderer::f_DrawSize(uint32_t& l_uW, uint32_t& l_uH) const {
+    l_uW = m_upImpl->m_uDrawW;
+    l_uH = m_upImpl->m_uDrawH;
+}
 
 void GltfRenderer::f_DrawSeeThrough(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement) {
     Impl& l_oR = *m_upImpl;
@@ -772,8 +862,13 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
         bgfx::setTexture(l_u8Stage, l_oSampler, l_bUse ? l_oT : l_oFallback, (l_u8Stage == 0 || l_u8Stage == 4) ? l_oR.m_uSpriteSampler : UINT32_MAX);
         return l_bUse ? float(l_oRef.m_iUvSet + 1) : 0.0f;
     };
-    const glm::vec4 l_v4TexSet(l_fnSlot(l_oMat.m_oBaseColorTex, 0, l_oR.m_oSBase, l_oR.m_oWhite), l_fnSlot(l_oMat.m_oMetalRoughTex, 1, l_oR.m_oSMR, l_oR.m_oWhite),
-                           l_fnSlot(l_oMat.m_oNormalTex, 2, l_oR.m_oSNormal, l_oR.m_oFlatNormal), l_fnSlot(l_oMat.m_oOcclusionTex, 3, l_oR.m_oSOcc, l_oR.m_oWhite));
+    // Frame m_bSimpleLight (Settings > Graphics > Lighting: simple): the detail textures (metal/rough, normal, occlusion,
+    // specular) are left out -- their factors stay -- so each pixel reads the base colour and the emissive only.
+    static const gltf::TextureRef l_oNoTex;
+    auto l_fnDetail = [&](const gltf::TextureRef& l_oRef) -> const gltf::TextureRef& { return l_oF.m_bSimpleLight ? l_oNoTex : l_oRef; };
+    const glm::vec4 l_v4TexSet(l_fnSlot(l_oMat.m_oBaseColorTex, 0, l_oR.m_oSBase, l_oR.m_oWhite), l_fnSlot(l_fnDetail(l_oMat.m_oMetalRoughTex), 1, l_oR.m_oSMR, l_oR.m_oWhite),
+                           l_fnSlot(l_fnDetail(l_oMat.m_oNormalTex), 2, l_oR.m_oSNormal, l_oR.m_oFlatNormal),
+                           l_fnSlot(l_fnDetail(l_oMat.m_oOcclusionTex), 3, l_oR.m_oSOcc, l_oR.m_oWhite));
     const glm::vec4 l_v4TexSet2(l_fnSlot(l_oMat.m_oEmissiveTex, 4, l_oR.m_oSEmissive, l_oR.m_oWhite), l_oMat.m_bUnlit ? 1.0f : 0.0f,
                             l_oP.m_vTangent.empty() ? 0.0f : 1.0f, float(l_oF.m_iDebug));
     bgfx::setTexture(5, l_oR.m_oSShadow, l_oR.m_iTiles > 0 ? l_oR.m_oAtlas : l_oR.m_oDummyShadow);
@@ -790,8 +885,8 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     bgfx::setUniform(l_oR.m_oUUvRotation, &l_v4UvR);
     // KHR_materials_specular / _ior (stages 7, 8: 6 is the crowd's animation texture): the dielectric F0 colour before
     // its texture, ((ior - 1) / (ior + 1))^2 x specularColorFactor, and the specular factor.
-    const glm::vec4 l_v4MatParams(l_oMat.m_bDoubleSided ? 1.0f : 0.0f, l_oMat.m_fTransmission, l_fnSlot(l_oMat.m_oSpecularTex, 7, l_oR.m_oSSpecular, l_oR.m_oWhite),
-                              l_fnSlot(l_oMat.m_oSpecularColorTex, 8, l_oR.m_oSSpecularColor, l_oR.m_oWhite));
+    const glm::vec4 l_v4MatParams(l_oMat.m_bDoubleSided ? 1.0f : 0.0f, l_oMat.m_fTransmission, l_fnSlot(l_fnDetail(l_oMat.m_oSpecularTex), 7, l_oR.m_oSSpecular, l_oR.m_oWhite),
+                              l_fnSlot(l_fnDetail(l_oMat.m_oSpecularColorTex), 8, l_oR.m_oSSpecularColor, l_oR.m_oWhite));
     bgfx::setUniform(l_oR.m_oUMatParams, &l_v4MatParams);
     const float l_fF0Ior = (l_oMat.m_fIor - 1.0f) / (l_oMat.m_fIor + 1.0f);
     const glm::vec4 l_v4Specular(l_oMat.m_v3SpecularColor * (l_fF0Ior * l_fF0Ior), l_oMat.m_fSpecular);
@@ -962,7 +1057,9 @@ void GltfRenderer::f_DrawSprites(const Sprites& l_oS) {
     l_oMat.m_bDoubleSided = true;
     l_oMat.m_eAlphaMode = gltf::AlphaMode::Blend;
     l_oMat.m_bAdditive = l_oS.m_bAdditive;
-    l_oMat.m_bUnlit = !l_oS.m_bLit || l_oS.m_bAdditive;
+    // flat-colour shapes (a 2D "solid" quad, no texture) are drawn in their own colour: lit, the sprites' glow (an
+    // emissive with no texture to shape it) washed them all to one grey (docs/gameplay/31: a monster's treasure box)
+    l_oMat.m_bUnlit = !l_oS.m_bLit || l_oS.m_bAdditive || !l_bTex;
     if (l_bTex) l_oMat.m_oBaseColorTex.m_iTexture = 0;
     if (l_oS.m_bLit && !l_oS.m_bAdditive) {
         l_oMat.m_v3Emissive = l_oS.m_v3Emissive;

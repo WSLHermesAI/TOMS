@@ -1,0 +1,7 @@
+{
+  "_comment": "Settings > Graphics (docs/engine/27_GRAPHICS_OPTIONS.md): the cursor on its first row (3D resolution); Enter takes its next choice (Auto -> Screen), Down, Enter again (Lighting: Auto -> Full). The other options stay Auto (-1).",
+  "scene": "menu",
+  "menu": { "tab": "system", "page": "settings", "row": "graphics" },
+  "test": { "frames": 40, "keys": "enter@10,down@20,enter@30" },
+  "expect": { "scene": "menu", "graphics": { "res3d": 0, "lighting": 0, "stairLights": -1, "frameRate": -1, "fog": -1, "shadows": -1 } }
+}

@@ -171,6 +171,9 @@ sequenceDiagram
 
 ### 6.1 瀏覽器中的 WebGPU（2026-11-28）
 
+> **2026-12-03 起 web 只用 WebGPU**（擁有者）：web 上沒有 WebGL2 備援，也沒有 `?webgl` 與 `--renderer=webgl`。以下是歷史紀錄；
+> 這次的改動見 [27_GRAPHICS_OPTIONS.md](27_GRAPHICS_OPTIONS.md) §5。
+
 Web 版先用 **WebGPU**，瀏覽器或 GPU 不支援時改用 **WebGL2**（擁有者，Q3 2026-10-21）：
 - `cmake/TomsDependencies.cmake`：Emscripten 上 `TOMS_WEB_WEBGPU`（ON）開啟 bgfx 的 WebGPU 渲染器（Dawn 的 `emdawnwebgpu`），
   與 GLES 並存（`BGFX_CONFIG_RENDERER_WEBGPU=1`、`BGFX_CONFIG_RENDERER_OPENGLES=30`）。修正 bgfx 1.161 兩處：`-Wno-c++11-narrowing`

@@ -1,0 +1,60 @@
+// graphics_options_test.cpp -- graphics_options.h (Settings > Graphics, docs/engine/27): the device defaults, the
+// choices, the 3D view's size; and their place in settings.json (game_settings.cpp). Exits 0 on success.
+#include "game_settings.h"
+#include "graphics_options.h"
+
+#include <cstdio>
+#include <string>
+
+static int g_iFail = 0;
+#define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s\n", std::string(msg).c_str()); g_iFail++; } } while (0)
+
+int main() {
+    using namespace toms::gfx;
+    // The defaults: a phone gets the 720 3D view, simple light and fog, one stair light; a desktop everything.
+    const Resolved l_oPhone = f_Resolve(nullptr, true);
+    CHECK(l_oPhone.m_iRes3DShort == 720, "a phone's 3D view is 720 high");
+    CHECK(l_oPhone.m_bSimpleLight && l_oPhone.m_bSimpleFog, "a phone's light and fog are simple");
+    CHECK(l_oPhone.m_iStairLights == 1, "a phone has one stair light");
+    CHECK(l_oPhone.m_iFps == 0 && l_oPhone.m_bShadows, "a phone's frame rate is the screen's");
+    const Resolved l_oDesk = f_Resolve(nullptr, false);
+    CHECK(l_oDesk.m_iRes3DShort == 0 && !l_oDesk.m_bSimpleLight && !l_oDesk.m_bSimpleFog, "a desktop: full");
+    CHECK(l_oDesk.m_iStairLights == 3 && l_oDesk.m_bShadows, "a desktop: three stair lights, shadows");
+
+    // A choice wins over the default; -1 or out of range is the default.
+    int l_arrC[g_iCount] = {3, 0, 2, 2, 0, 1};
+    const Resolved l_oChosen = f_Resolve(l_arrC, true);
+    CHECK(l_oChosen.m_iRes3DShort == 540 && !l_oChosen.m_bSimpleLight && l_oChosen.m_iStairLights == 0, "chosen: 540, full, none");
+    CHECK(l_oChosen.m_iFps == 30 && !l_oChosen.m_bSimpleFog && !l_oChosen.m_bShadows, "chosen: 30 fps, smooth fog, no shadows");
+    CHECK(f_Choice(g_iRes3D, 9, true) == 2 && f_Choice(g_iRes3D, -1, false) == 0, "out of range = the default");
+    CHECK(f_Next(g_iRes3D, -1) == 0 && f_Next(g_iRes3D, 2) == 3 && f_Next(g_iRes3D, 3) == -1, "the next choice, round through auto");
+    CHECK(f_Next(g_iShadows, 0) == 1 && f_Next(g_iShadows, 1) == -1, "shadows on -> off -> auto");
+
+    // The 3D view's size: the short side, the same shape.
+    uint32_t l_uW = 0, l_uH = 0;
+    f_Target3D(2400, 1080, 720, l_uW, l_uH);
+    CHECK(l_uW == 1600 && l_uH == 720, "2400 x 1080 at 720: 1600 x 720");
+    f_Target3D(1920, 1080, 720, l_uW, l_uH);
+    CHECK(l_uW == 1280 && l_uH == 720, "1920 x 1080 at 720: 1280 x 720");
+    f_Target3D(1080, 1920, 720, l_uW, l_uH);
+    CHECK(l_uW == 720 && l_uH == 1280, "portrait 1080 x 1920 at 720: 720 x 1280");
+    f_Target3D(1280, 720, 1080, l_uW, l_uH);
+    CHECK(l_uW == 1280 && l_uH == 720, "a screen smaller than the choice keeps its size");
+    f_Target3D(1600, 900, 0, l_uW, l_uH);
+    CHECK(l_uW == 1600 && l_uH == 900, "0: the screen's own");
+
+    // settings.json: only the chosen options are written, under "graphics"; a bad value reads as -1.
+    toms::GameSettings l_oS;
+    CHECK(!toms::f_ToJson(l_oS).contains("graphics"), "nothing chosen: no \"graphics\"");
+    l_oS.m_arrGfx[g_iRes3D] = 2;
+    l_oS.m_arrGfx[g_iFrameRate] = 1;
+    nlohmann::json l_jJ = toms::f_ToJson(l_oS);
+    CHECK(l_jJ["graphics"].size() == 2 && l_jJ["graphics"]["res3d"] == 2 && l_jJ["graphics"]["frameRate"] == 1, "two chosen, two written");
+    l_jJ["graphics"]["shadows"] = 7;
+    const toms::GameSettings l_oBack = toms::f_GameSettingsFromJson(l_jJ);
+    CHECK(l_oBack.m_arrGfx[g_iRes3D] == 2 && l_oBack.m_arrGfx[g_iFrameRate] == 1, "read back");
+    CHECK(l_oBack.m_arrGfx[g_iShadows] == -1 && l_oBack.m_arrGfx[g_iLighting] == -1, "out of range and missing: -1");
+
+    if (g_iFail == 0) std::printf("graphics_options_test: all passed\n");
+    return g_iFail == 0 ? 0 : 1;
+}

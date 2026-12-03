@@ -43,6 +43,11 @@ struct Entity {
     // Its stable id on this floor (objects."x,y".uid, given by the stage editor): what the save keys its status by,
     // so moving it in the editor keeps a defeated monster defeated (docs/gameplay/05_SAVE_SYSTEM.md). Empty in an old file.
     std::string m_strUid;
+    // Its behaviour on the floor (docs/gameplay/31): a name in data/monster_behaviors.json, from the stage file's object
+    // ("behavior"), else its enemies.json record's. Empty: it stands still. One that moves keeps its home tile (the
+    // stage file's) for its saved status, so a monster beaten after running away stays beaten.
+    std::string m_strBehavior;
+    int m_iHomeX = -1, m_iHomeY = -1;
 };
 
 struct Stage : public Trackable {
@@ -149,8 +154,10 @@ inline Stage f_ParseStage(const std::string& l_strPath, const toms::Locale& l_oL
                         for (const auto& l_jId : (*l_oO)[toms::field::g_pszGauntlet]) if (l_jId.is_string()) l_oE.m_vGauntlet.push_back(l_jId.get<std::string>());
                     if (l_oO->contains(toms::field::g_pszEvents) && (*l_oO)[toms::field::g_pszEvents].is_array())
                         for (const auto& l_jId : (*l_oO)[toms::field::g_pszEvents]) if (l_jId.is_string()) l_oE.m_vLinks.push_back(l_jId.get<std::string>());
+                    if (l_oO->contains(toms::field::g_pszBehavior) && (*l_oO)[toms::field::g_pszBehavior].is_string()) l_oE.m_strBehavior = (*l_oO)[toms::field::g_pszBehavior].get<std::string>();
                 }
             }
+            l_oE.m_iHomeX = l_iX; l_oE.m_iHomeY = l_iY;
             l_oS.m_vEntities.push_back(l_oE);
         }
     }

@@ -1,0 +1,100 @@
+# 27 — Graphics options, phone defaults, and the web on WebGPU only
+
+The owner, 2026-12-03: "some mobile phones are very slow in 3D view" and then "add all performance options in [the] graphics
+options (the title scene's Settings also), so I can test [them]; make [the] phone's default resolution 720x1280 / 1280x720;
+now only consider WebGPU, no more WebGL". The owner also chose: the web build uses WebGPU only, and native Android
+(Vulkan / GLES) and Windows (D3D11) keep their renderers.
+
+## 1. The options
+
+Settings > **Graphics**: six rows on the in-game Settings page (System > Settings, after View size) and on the title's
+Settings page (after the languages, the art styles and the web's download formats). Activating a row moves to the next
+choice and saves it at once (`settings.json` `"graphics"`). The choices go round: **Auto → the first → … → the last → Auto**.
+"Auto" is the device's default. Its row shows the value in use, for example "3D resolution: Auto (720)".
+
+| Option (`settings.json` key) | Choices | Desktop default | Phone default | What it changes |
+|---|---|---|---|---|
+| 3D resolution (`res3d`) | Screen, 1080, 720, 540 (the short side) | Screen | **720** | The 3D views (the walking floor, the battle's stage) are drawn into a smaller picture of the screen's shape, then stretched onto the screen smoothly. 2400 × 1080 at 720 → 1600 × 720; 1920 × 1080 → 1280 × 720; portrait 1080 × 1920 → 720 × 1280. A screen no bigger than the choice keeps its own size. The UI and the 2D sprites stay sharp. |
+| Lighting (`lighting`) | Full, Simple | Full | **Simple** | Simple: no detail textures (metal/rough, normal map, occlusion, specular): each pixel reads the base colour and the emissive only. The lights, the fog and the environment stay. |
+| Stair lights (`stairLights`) | 3, 1, None | 3 | **1** | The stairs' point lights on the walking floor, the nearest first. Each costs every lit pixel. |
+| Frame rate (`frameRate`) | Screen, 60, 30 | Screen | Screen | Screen: one frame per screen refresh (vsync). 60 / 30: at most that many. The desktop waits after a frame; the web skips the browser's calls that come too soon (30 on a 60 Hz phone = every other one). Never in a scripted run or `--bench`. |
+| Fog (`fog`) | Smooth, Simple | Smooth | **Simple** | Simple: one fog value per tile (`stage3d.json` fog `"mode": "cheap"`), no smooth edge. Smooth keeps `stage3d.json`'s own mode. |
+| Shadows (`shadows`) | On, Off | On | On | The moon's shadow maps. Phones and the web have none anyway (`battle_stage.cpp`); on the desktop, off saves the shadow pass. |
+
+These sit beside the older rows. "3D battle: full / light / off" (light: no shadows and no point lights) still applies on
+top of them.
+
+### 1.1 Which devices are phones
+
+- Android and iOS builds are always phones.
+- The web counts as a phone on a small screen (`innerWidth < 900` or `innerHeight < 560`, the same test as the UI's 1.5
+  scale), or when the main pointer is a finger (`matchMedia('(pointer: coarse)')`: phones and tablets).
+- The desktop is a phone only with **`--phone`**, which is for testing the phone's defaults on Windows.
+
+## 2. The code
+
+- `src/core/game/save/graphics_options.h`: the pure part. It holds the options, their choices, the phone and desktop
+  defaults, `f_Resolve` (chosen or default → what it means), `f_Next` (round through Auto) and `f_Target3D` (the 3D
+  picture's size). It is tested by `unit.graphics_options_test`.
+- `GameSettings::m_arrGfx` (`game_settings.h/.cpp`): one index per option, -1 = Auto. Only chosen options are written, under
+  `"graphics"`. A bad value reads as Auto.
+- `Game::f_SetPhone` / `f_Gfx()` / `f_Gfx3DSize` / `f_CycleGfx` / `f_GfxRowText` (`game.h`, `game_walk3d.cpp`). The host
+  (`main_sdl.cpp` → `SessionOptions::m_bPhone` → `GameSession`) says whether this is a phone.
+- `GameSession::f_Frame` → `f_ApplyGfx`: each 3D camera (battle and walk) gets the picture's size, the simple light and
+  the shadows. The walking floor also gets its stair lights cut to the option's count and the fog made simple.
+- `GltfRenderer::Frame` `m_uTargetW/H`, `m_bSimpleLight` (`gltf_renderer.h/.cpp`):
+  - A smaller target: the opaque and blended views draw into an offscreen frame buffer (RGBA8, sRGB on the desktop where
+    the shader writes linear, plus D24S8 depth). A new last view (`m_u16Views` is now the shadow tiles + 3) stretches it
+    onto the backbuffer with the layer program (`vs_sprite` + `fs_layer`, mode 0: a plain copy) and linear filtering.
+    The picture is flipped where the backend's origin is bottom-left. The buffer is freed when the full size comes back.
+  - Simple light: the detail texture slots are bound as "none" in `f_SubmitPrimitive`. The shader's own branches then
+    skip those reads, so no new shader was needed.
+- Frame rate: `main_sdl.cpp` `f_CapFrameRate` (desktop: `SDL_DelayPrecise`) and `f_WebFrame` (the web: skip early
+  calls).
+- The Settings rows:
+  - in-game: `game_ui.cpp`, with `game_store.cpp` choosing the row; the download format rows move down by 6;
+  - title: `TitleScreen::f_SetGraphicsRows`, `TitleAction::CycleGraphics`, handled in `game_title_glue.cpp`;
+  - text: `settings.graphics_section`, `settings.gfx_*` (zh_TW, en).
+- The title's Settings list now scrolls (`title.rcss` `#page.langs.compact`), and the selected row is kept in view
+  (`game_ui.cpp`, `toms::ui::g_pszTitleRowSelected`).
+- Scenario: `"menu": {"page": "settings", "row": "graphics"}` puts the cursor on the first Graphics row, and `"expect":
+  {"graphics": {"res3d": 0, ...}}` checks the chosen indices (`tests/scenarios/menu_settings_graphics`).
+
+## 3. Measured on the desktop (to check the options work, not phone numbers)
+
+Release, `walk_first_person`, 1600 × 900, an RTX-class desktop GPU. Every picture was checked by eye:
+
+- 540: softer 3D, right way up, the same colours; the UI is sharp.
+- Simple light, simple fog, no stair lights, no shadows: flatter wood, no shadow draws (`[battle3d] a frame: 6 draw
+  calls, 0 shadow draws`).
+- The stretch adds one draw call.
+
+A phone's gain comes mostly from the 3D resolution: 720 instead of a 2400 × 1080 screen is 44% of the pixels. Next come
+simple light (4 fewer texture reads a pixel) and one stair light instead of 3. The owner will measure on the phones.
+
+## 4. Testing on Windows
+
+- `toms_game.exe --phone`: the phone's defaults.
+- Settings > Graphics, or the title's Settings: change any row; the walking floor shows it at once.
+- Tests:
+  - `unit.graphics_options_test`: the choices, the defaults, the 3D size, `settings.json`;
+  - `scenario.menu_settings_graphics`: the in-game rows;
+  - `unit.title_screen_test` (switched off in `tests/test_switches.json`): the title's rows.
+
+## 5. The web: WebGPU only (2026-12-03)
+
+Before, the web started on WebGPU and fell back to WebGL2 (docs/engine/01 §6.1). Now:
+
+- `cmake/TomsDependencies.cmake`: on Emscripten `TOMS_WEB_WEBGPU` is always ON, and bgfx is built with
+  `BGFX_CONFIG_RENDERER_WEBGPU=1` alone, so it has no GLES / WebGL backend.
+- `src/engine/CMakeLists.txt`: no bgfx shader profile on the web (`TOMS_SHADER_PROFILES ""`; `toms_compile_shaders` makes
+  nothing then), only the WGSL set (`toms_wgsl_shaders`). `embedded_shaders.cpp` has no ESSL blobs on the web.
+- `bgfx_host.cpp`: the web always asks for WebGPU, with no fallback. When it cannot start, the error says which browsers
+  have WebGPU.
+- `src/game/CMakeLists.txt`: no `-sMIN_WEBGL_VERSION` / `-sMAX_WEBGL_VERSION`.
+- `shell.html`: no `?webgl` and no `?gldebug` (its WebGL hooks). A browser without `navigator.gpu` gets a message at once:
+  Chrome / Edge 113+, Safari 26+, Firefox 141+ on Windows; on a phone, Chrome on Android 12+ or Safari on iOS 26+.
+- Native Android keeps Vulkan with a GLES 3 fallback, and the desktop keeps D3D11 (and its other backends for the tests):
+  the owner chose to change only the web.
+- `tools/web_smoke_test.mjs` on a machine without WebGPU (the software GPU) now stops at the WebGPU message instead of
+  falling back.

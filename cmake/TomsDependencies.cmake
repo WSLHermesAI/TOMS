@@ -119,17 +119,18 @@ toms_declare_dep(glm https://github.com/g-truc/glm.git 1.0.1)
 # downloads it (its own CMakeLists builds cgltf's tests).
 toms_declare_dep(cgltf https://github.com/jkuhlmann/cgltf.git v1.15 SOURCE_SUBDIR "no-cmake")
 
-# The web: WebGPU first, WebGL2 when the browser or GPU cannot (the owner, Q3 2026-10-21; docs/engine/01 §WebGPU).
-# bgfx.cmake's option brings Dawn's emdawnwebgpu port in at link time; bgfx's config.h leaves WebGPU out on Emscripten
-# unless it is defined, and defining one renderer turns the platform's defaults off, so GLES (WebGL2) is defined too.
+# The web: WebGPU only (the owner, 2026-12-03: "now only consider WebGPU, no more WebGL"; docs/engine/27 §5). Until then
+# WebGL2 was the fallback (Q3 2026-10-21). bgfx.cmake's option brings Dawn's emdawnwebgpu port in at link time; bgfx's
+# config.h leaves WebGPU out on Emscripten unless it is defined, and defining one renderer turns the platform's defaults
+# (GLES = WebGL2) off.
 if(EMSCRIPTEN)
-    option(TOMS_WEB_WEBGPU "The web build tries WebGPU first and falls back to WebGL2" ON)
-    set(BGFX_CONFIG_RENDERER_WEBGPU ${TOMS_WEB_WEBGPU} CACHE BOOL "" FORCE)
+    set(TOMS_WEB_WEBGPU ON CACHE BOOL "The web build draws with WebGPU (the only renderer on the web)" FORCE)
+    set(BGFX_CONFIG_RENDERER_WEBGPU ON CACHE BOOL "" FORCE)
 endif()
 FetchContent_MakeAvailable(bgfx SDL3 imgui glm cgltf)
 toms_deps_fetched(bgfx SDL3 imgui glm cgltf)
 if(EMSCRIPTEN AND TOMS_WEB_WEBGPU AND TARGET bgfx)
-    target_compile_definitions(bgfx PUBLIC BGFX_CONFIG_RENDERER_WEBGPU=1 BGFX_CONFIG_RENDERER_OPENGLES=30)
+    target_compile_definitions(bgfx PUBLIC BGFX_CONFIG_RENDERER_WEBGPU=1)   # (alone: no WebGL2 backend)
     target_compile_options(bgfx PRIVATE "--use-port=emdawnwebgpu")   # webgpu/webgpu.h for renderer_webgpu.cpp
     # bgfx 1.161: renderer_webgpu.cpp gives a 64-bit 1ull to a size_t field, an error on 32-bit wasm (C++11 narrowing)
     target_compile_options(bgfx PRIVATE "-Wno-c++11-narrowing")

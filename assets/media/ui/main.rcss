@@ -72,7 +72,7 @@ body.home { background-color: #16203a; }
 #pback { display: block; margin: 10px auto 0 auto; width: 160px; text-align: center; }
 
 /* a climb's tally, and the no-stamina box: in the middle, over whatever is behind */
-#tally { position: absolute; left: 50%; margin-left: -230px; top: 90px; width: 460px; padding: 16px; z-index: 5; text-align: center; }
+#tally { position: absolute; left: 50%; margin-left: -230px; top: 50%; transform: translateY(-50%); width: 460px; padding: 16px; z-index: 5; text-align: center; }
 #ttitle { font-size: 34px; color: #ffb0a0; }
 #tally.cleared #ttitle { color: #ffe39a; }
 #trank { font-size: 64px; color: #ffe39a; font-effect: outline(3px #3d2200); }
@@ -83,8 +83,8 @@ body.home { background-color: #16203a; }
 #tnote { font-size: 16px; color: #ffb0a0; margin-top: 6px; }
 #tbtns, #nbtns { margin-top: 14px; }
 #tbtns .btn, #nbtns .btn, #cbtns .btn { display: inline-block; margin: 0 8px; min-width: 150px; text-align: center; }
-#nostam { position: absolute; left: 50%; margin-left: -210px; top: 240px; width: 420px; padding: 18px; z-index: 5; text-align: center; }
-#mconfirm { position: absolute; left: 50%; margin-left: -210px; top: 240px; width: 420px; padding: 18px; z-index: 6; text-align: center; }
+#nostam { position: absolute; left: 50%; margin-left: -210px; top: 50%; transform: translateY(-50%); width: 420px; padding: 18px; z-index: 5; text-align: center; }
+#mconfirm { position: absolute; left: 50%; margin-left: -210px; top: 50%; transform: translateY(-50%); width: 420px; padding: 18px; z-index: 6; text-align: center; }
 #ctext { font-size: 22px; color: #ffe39a; margin-bottom: 16px; }
 #ntext { font-size: 22px; color: #ffffff; }
 

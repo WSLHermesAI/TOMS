@@ -25,6 +25,7 @@
     "y": "door:yellow",
     "J": "event:ev_bell_clapper",
     "A": "monster:sprout_imp",
+    "R": "monster:loot_runner",
     "C": "monster:mossling",
     "H": "event:ev_c1_sir_wobbles",
     "K": "cage:blacksmith",
@@ -39,7 +40,7 @@
     "#.h#..#....D..Y#..##",
     "#..#..#..####..#..##",
     "#........#..#..#..##",
-    "#........#..#.A#..##",
+    "#....R...#..#.A#..##",
     "#..#..#..#..#..#..##",
     "#..#..#.....#..#J.##",
     "#..#..#.....#.1#..##",
@@ -62,6 +63,9 @@
   },
   "footprints": {},
   "objects": {
+    "5,8": {
+      "uid": "o19"
+    },
     "2,13": {
       "uid": "o18"
     },

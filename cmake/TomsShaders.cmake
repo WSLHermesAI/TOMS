@@ -15,7 +15,8 @@
 #     OUT_FILES_VAR variable name
 #     INCLUDE_DIRS directories
 #     DEFINES defines
-#     PROFILES profiles            (required: src/engine/CMakeLists.txt's TOMS_SHADER_PROFILES)
+#     PROFILES profiles            (src/engine/CMakeLists.txt's TOMS_SHADER_PROFILES; none on the web: WGSL only,
+#                                   compiled by toms_wgsl_shaders -- nothing is made then)
 #     [AS_HEADERS]
 #     [NO_SOURCE_GROUP]
 # )
@@ -24,8 +25,9 @@ function(toms_compile_shaders)
     set(oneValueArgs TYPE VARYING_DEF OUTPUT_DIR OUT_FILES_VAR)
     set(multiValueArgs SHADERS INCLUDE_DIRS DEFINES PROFILES)
     cmake_parse_arguments(ARGS "${options}" "${oneValueArgs}" "${multiValueArgs}" "${ARGN}")
-    if(NOT ARGS_PROFILES)
-        message(FATAL_ERROR "toms_compile_shaders: PROFILES is required")
+    if(NOT ARGS_PROFILES)   # the web (WebGPU only): no bgfx profile, the WGSL set is made elsewhere
+        set(${ARGS_OUT_FILES_VAR} "" PARENT_SCOPE)
+        return()
     endif()
     # the platform as bgfx_compile_shaders picks it (the same order)
     if(IOS)

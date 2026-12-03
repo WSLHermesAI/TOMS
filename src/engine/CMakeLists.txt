@@ -6,7 +6,7 @@
 include(${PROJECT_SOURCE_DIR}/cmake/TomsShaders.cmake)
 set(TOMS_SHADER_OUT ${CMAKE_CURRENT_BINARY_DIR}/shaders)
 if(EMSCRIPTEN)
-    set(TOMS_SHADER_PROFILES 300_es)                # the browser only runs WebGL2 (ESSL 3.00)
+    set(TOMS_SHADER_PROFILES "")                    # the browser draws with WebGPU only: WGSL (toms_wgsl_shaders, below)
 elseif(ANDROID)
     # GLES3 for the OpenGL ES path, and SPIR-V for Vulkan: "auto" prefers Vulkan on a device that
     # has it and falls back to GLES. Without spirv here, a Vulkan device would pick Vulkan and then have

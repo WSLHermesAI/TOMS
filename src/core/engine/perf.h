@@ -63,6 +63,10 @@ inline constexpr const char g_pszParticleEffects[] = "particles.effects";  // ef
 inline constexpr const char g_pszParticlesGpu[]    = "particles.gpu_emitters";   // emitters run by a compute shader
 inline constexpr const char g_pszAnimPlayers[]     = "anim.players";       // clip players updated
 inline constexpr const char g_pszSpriteQuads[]     = "sprites.quads";      // sprites drawn by the 2D renderer
+inline constexpr const char g_pszWalk3DDrawn[]     = "walk3d.drawn";       // the 3D floor's objects drawn (docs/gameplay/24 §8)
+inline constexpr const char g_pszWalk3DCulled[]    = "walk3d.culled";      // left out: outside the view, or past the fog
+inline constexpr const char g_pszWalk3DWallPieces[] = "walk3d.wall_pieces"; // instanced walls: the faces and tops drawn (§8.2)
+inline constexpr const char g_pszWalk3DWallCulls[] = "walk3d.wall_culls";  // instanced walls: chosen again this frame (1) or not
 }  // namespace counter
 
 // The GPU's view names (bgfx::setViewName), shown with each view's time.

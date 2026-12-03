@@ -313,10 +313,30 @@ nlohmann::json MapObject::f_Details() const {
 // S1: a multi-grid monster is not walked into: entering a 4-grid boss's cell would put the player inside it, so big
 // footprints are fought from the adjacent tile (doc F4: the player can only circle it).
 // A small star at the monster's shoulder: others fight beside it. The same star for any number: the player finds out how many in the fight (docs/gameplay/19 §2.0).
+MapRect MonsterObject::f_Rect(const MapView& l_oV) const {
+    MapRect l_oR = MapObject::f_Rect(l_oV);
+    const glm::vec2 l_v2Off = m_oG.f_BehaviorDrawOffset(m_iIndex);
+    l_oR.m_fX += l_v2Off.x * l_oV.m_fTs;
+    l_oR.m_fY += l_v2Off.y * l_oV.m_fTs;
+    return l_oR;
+}
+
 void MonsterObject::f_Render(const MapView& l_oV) {
-    MapObject::f_Render(l_oV);
     const Entity* l_pE = f_Entity();
+    const float l_fHop = m_oG.f_BehaviorHop(m_iIndex) * l_oV.m_fTs;   // up from its feet, in map pixels (3D: straight up)
+    if (l_fHop <= 0.0f) MapObject::f_Render(l_oV);
+    else if (f_Status() != toms::state::g_pszGone) {
+        const LookChain* l_pC = f_Look(f_Status());
+        if (!l_pC) l_pC = f_Look(toms::state::g_pszIdle);
+        MapRect l_oUp = f_Rect(l_oV);
+        l_oUp.m_fY -= l_fHop;
+        if (l_pC && l_pE) l_pC->f_Draw(m_oG, l_oV, l_oUp, l_pE->m_iX, l_pE->m_iY, m_fStatusMs);
+    }
     if (!l_pE || f_Status() == toms::state::g_pszGone) return;
+    {   // what it carries over its head (a treasure box)
+        const MapRect l_oR = f_Rect(l_oV);
+        m_oG.f_DrawCarried(m_iIndex, l_oR.m_fX, l_oR.m_fY - l_fHop, l_oR.m_fW, l_oR.m_fH);
+    }
     bool l_bParty = !l_pE->m_vParty.empty();
     if (!l_bParty) {
         auto l_itT = m_oG.m_mapEnemyTpl.find(l_pE->m_strId);
@@ -518,7 +538,7 @@ static void f_SpriteSize(const Game& l_oG, const std::string& l_strSprite, float
 }
 
 static std::shared_ptr<MapObject> f_MakeObject(Game& l_oG, int l_iIndex, const Entity& l_oE) {
-    if (f_StartsWith(l_oE.m_strKind, "monster:")) return std::make_shared<MonsterObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszMonster)) return std::make_shared<MonsterObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "item:")) return std::make_shared<ItemObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "event:")) return std::make_shared<EventObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszNpc)) return std::make_shared<NpcObject>(l_oG, l_iIndex);
@@ -602,7 +622,7 @@ static LookChain f_LegacyIdleLook(Game& l_oG, const Entity& l_oE) {
             if (!l_upOwn->f_Empty()) l_oC.m_vLooks.push_back(std::move(l_upOwn));
         }
     }
-    if (f_StartsWith(l_oE.m_strKind, "monster:") && !l_bOwnSprite && l_oG.m_upRes) {   // its own sprite: no idle_<id> clip
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszMonster) && !l_bOwnSprite && l_oG.m_upRes) {   // its own sprite: no idle_<id> clip
         std::shared_ptr<toms::res::AnimRes> l_spIdle = l_oG.m_upRes->f_Get<toms::res::AnimRes>(toms::key::g_pszAnimMonsterIdle);
         if (l_spIdle->f_Ok() && l_spIdle->f_Find("idle_" + l_oE.m_strId)) {
             float l_fSw, l_fSh;

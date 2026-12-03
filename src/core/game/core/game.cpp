@@ -185,6 +185,7 @@ void Game::f_Update(int l_iDtMs) {
         else m_oPreviewFx.f_Stop(true);
     }
     { toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateMapObjects); m_oFloor.f_Update(l_iDtMs); }   // the floor's objects: a door's opening clip plays out, ...
+    f_UpdateBehaviors(l_iDtMs);   // the monsters that move by a behaviour (docs/gameplay/31)
     if (!m_vResourceMessages.empty() && !m_oTitle.f_IsOpen()) {   // missing files, said once the map shows (resourceMissing)
         for (const std::string& l_strM : m_vResourceMessages) m_vNotifications.push_back({l_strM, 6000});
         m_vResourceMessages.clear();
@@ -264,8 +265,7 @@ void Game::f_Update(int l_iDtMs) {
     f_FollowBowPlay();   // (the fight may be waiting: the camera still moves)
     if (m_oCs.m_iHeroDownMs > 0) m_oCs.m_iHeroDownMs = std::max(0, m_oCs.m_iHeroDownMs - l_iDtMs);   // knocked down (f_KnockDownHero)
     // An attack is playing (docs/gameplay/07_GAMEPLAY_PLAN.md §4): both sides' clocks wait for it.
-    const bool l_bAttackPlaying = m_oCs.m_bActive && m_oCs.m_iAttackPauseMs > 0;
-    if (l_bAttackPlaying) m_oCs.m_iAttackPauseMs = std::max(0, m_oCs.m_iAttackPauseMs - l_iDtMs);
+    const bool l_bAttackPlaying = m_oCs.m_bActive && m_oCombat.f_StepPause(m_oCs, l_iDtMs);   // (combat_system.h)
     // a running combo's marker; the owner 2026-10-30: it runs through a monster's attack pause too
     // (data/battle.json "combo_runs_through_attacks": false brings back the stop)
     auto l_fnStepCombo = [&] {
@@ -292,6 +292,9 @@ void Game::f_Update(int l_iDtMs) {
             if (l_oF.m_iVolleyMs <= 0) f_ResolveEnemyClockFire((int)l_nI);
         }
     }
+    // the hero's own hit's pause is part of his attack (the owner, 2026-12-03: "while player is during attack, monster still
+    // can update his power bar, not stop"): the monsters' clocks fill on; a full one waits for the attack (f_HeroAttackBusy)
+    if (m_oCs.m_bActive && l_bAttackPlaying && m_oCombat.f_FoesFillInPause(m_oCs)) f_StepFoes(l_iDtMs);
     if (m_oCs.m_bActive && !l_bAttackPlaying) {
         auto l_fnStepBar = [&](CombatState::AutoBar& l_oBar, const toms::PowerBarParams& l_oZ) {
             if (l_oBar.m_bCooling) {
@@ -329,6 +332,7 @@ void Game::f_Update(int l_iDtMs) {
             // not before a boss's introduction is over (its arrival from the dark, its banner; the owner, 2026-11-25: the staff's
             // circles showed before it), nor while a sequence travels or a monster's special attack is introduced
             if (m_oCs.m_bActive && !m_oCs.m_bWinPending && l_bCanPay && m_bBattleBoxesKnown && !f_HeroDown() && !f_CellIntroOn() && f_BattlePlayType() != toms::PlayType::eTRACK &&
+                !f_FoeReadyToFire() &&   // a monster held for the last attack strikes first (attack_holds_foe_fire)
                 (!m_oCs.m_oTouch.f_Running() || (!m_oCs.m_oTouch.f_Started() && l_bMoved)))
                 f_ArmTouchPlay(false, toms::f_ComboSettings(f_WeaponPlayOf(l_strKey), f_WeaponLevel(l_strKey)).m_iPoints);
         }

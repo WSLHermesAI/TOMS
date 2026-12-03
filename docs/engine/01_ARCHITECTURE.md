@@ -170,6 +170,9 @@ The old stage editor (`src/editor/stage`) was a tab of `toms_editor`; both were 
 
 ### 6.1 WebGPU in the browser (2026-11-28)
 
+> **Since 2026-12-03 the web is WebGPU only** (the owner): no WebGL2 fallback, no `?webgl`, no `--renderer=webgl` on the
+> web. What follows is the history; the change is in [27_GRAPHICS_OPTIONS.md](27_GRAPHICS_OPTIONS.md) §5.
+
 The web build starts on **WebGPU** and falls back to **WebGL2** when the browser or GPU cannot (the owner, Q3 2026-10-21):
 - `cmake/TomsDependencies.cmake`: on Emscripten `TOMS_WEB_WEBGPU` (ON) turns on bgfx's WebGPU renderer (Dawn's `emdawnwebgpu`
   port) next to its GLES one (`BGFX_CONFIG_RENDERER_WEBGPU=1`, `BGFX_CONFIG_RENDERER_OPENGLES=30`). Two fixes to bgfx 1.161:

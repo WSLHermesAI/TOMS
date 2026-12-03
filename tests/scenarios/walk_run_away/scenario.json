@@ -1,0 +1,8 @@
+{
+  "_comment": "A monster that runs away (docs/gameplay/31_MONSTER_BEHAVIOURS.md): F02's loot runner (enemies.json \"behavior\": \"runAway\", data/monster_behaviors.json) carries a treasure box. The hero starts three steps from it; it runs from him at fleeStepMs and is soon more than three steps away.",
+  "scene": "stage",
+  "stage": "F02",
+  "player": { "x": 2, "y": 8 },
+  "test": { "frames": 70 },
+  "expect": { "walk3d": true, "runAway": { "mode": "flee", "minSteps": 3, "fartherThan": 3 } }
+}

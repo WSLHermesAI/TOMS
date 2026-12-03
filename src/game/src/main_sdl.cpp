@@ -2,7 +2,7 @@
 // One source for both targets:
 //   desktop  a normal while-loop around appFrame()
 //   web      (Emscripten) the browser drives appFrame() through requestAnimationFrame; bgfx runs on
-//            WebGL2; saves persist in IndexedDB (IDBFS at /save); page options come from the URL.
+//            WebGPU (only: docs/engine/27 §5); saves persist in IndexedDB (IDBFS at /save); page options come from the URL.
 //
 // Options (desktop: command line; web: URL query, e.g. toms_game.html?stage=stage03&keys=enter@60):
 //   --renderer=auto|d3d11|d3d12|vulkan|opengl   pick the bgfx backend (desktop; default: auto)
@@ -36,6 +36,8 @@
 //                         every time (screenshot smoke tests, tests/CMakeLists.txt)
 //   --anim=<file>#<clip>  play one clip of an .anim file over the screen (anim_clip.h; tests)
 //   --ui-scale=<x>        the small-screen UI scale (the web build uses 1.5 on phones), to test it on desktop
+//   --phone               play as a phone: Settings > Graphics' "Auto" is the phone's (720 3D, simple light and fog, one
+//                         stair light; docs/engine/27), to test it on desktop
 //   --battle-tuning=default  the battle bars' built-in values instead of data/battle.json (tests: smoke.battle)
 //   --perf-dump=on|off|exit  the performance checker's dump when slower than 30 fps for a whole second (log/perf_dumps/; F4 shows
 //                         it live; docs/engine/25). Default: on, off in scripted runs (--frames / --fixed-dt)
@@ -137,6 +139,7 @@ struct Args {
     std::string m_strBattle3D;              // --battle-3d=on|off (empty: on in normal play, off in scripted runs)
     std::string m_strBattle3DWait;          // --battle-3d-wait=on|off (empty: on in scripted runs)
     float m_fUiScale = 0.0f;              // --ui-scale=<x>: the phone UI scale on desktop (testing the web build's small-screen layout)
+    bool m_bPhone = false;                // --phone: the phone's graphics defaults on desktop (docs/engine/27)
     int m_iWindowW = 1280, m_iWindowH = 720;   // --window=WxH
     int m_iResizeFrame = -1, m_iResizeW = 0, m_iResizeH = 0;   // --resize=frame:WxH
     uint32_t m_uDesignW = 0, m_uDesignH = 0;   // --design=WxH (0: follow the window)
@@ -256,6 +259,7 @@ Args f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--battle-3d=")) l_oA.m_strBattle3D = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--battle-3d-wait=")) l_oA.m_strBattle3DWait = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--ui-scale=")) l_oA.m_fUiScale = (float)std::atof(l_pszV);
+        else if (l_strS == "--phone") l_oA.m_bPhone = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--resize=")) { int l_iF = 0, l_iW = 0, l_iH = 0; if (std::sscanf(l_pszV, "%d:%dx%d", &l_iF, &l_iW, &l_iH) == 3 && l_iW >= 200 && l_iH >= 200) { l_oA.m_iResizeFrame = l_iF; l_oA.m_iResizeW = l_iW; l_oA.m_iResizeH = l_iH; } }
         else if (const char* l_pszV = l_fnValue(l_strS, "--window=")) { int l_iW = 0, l_iH = 0; if (std::sscanf(l_pszV, "%dx%d", &l_iW, &l_iH) == 2 && l_iW >= 200 && l_iH >= 200) { l_oA.m_iWindowW = l_iW; l_oA.m_iWindowH = l_iH; } }
         else if (const char* l_pszV = l_fnValue(l_strS, "--design=")) { unsigned l_uW = 0, l_uH = 0; if (std::sscanf(l_pszV, "%ux%u", &l_uW, &l_uH) == 2 && l_uW >= 320 && l_uH >= 320) { l_oA.m_uDesignW = l_uW; l_oA.m_uDesignH = l_uH; } }
@@ -364,6 +368,7 @@ struct App {
     GameSession m_oSession;
     InputState m_oIn;
     uint64_t m_u64LastTicks = 0;
+    uint64_t m_u64NextFrameNs = 0;   // Settings > Graphics > Frame rate: the next frame starts no sooner (f_CapFrameRate)
     int m_iFrameNo = 0;
     bool m_bGave = false;          // --give applied
     bool m_bScenarioStarted = false;   // --scenario applied
@@ -403,7 +408,7 @@ bool f_AppInit(App& l_oApp) {
 
     BgfxHostConfig l_oCfg;
 #if defined(__EMSCRIPTEN__)
-    // bgfx's WebGL backend takes the canvas CSS selector as its "window handle".
+    // bgfx's WebGPU backend takes the canvas CSS selector as its "window handle".
     static std::string l_strCanvas;
     const char* l_pszId = SDL_GetStringProperty(SDL_GetWindowProperties(l_oApp.m_pWindow),
                                            SDL_PROP_WINDOW_EMSCRIPTEN_CANVAS_ID_STRING, "#canvas");
@@ -509,6 +514,11 @@ bool f_AppInit(App& l_oApp) {
     l_oOpts.m_bTitleSceneInTurns = l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0;   // a test draws the same picture every time
 #endif
     if (l_oArgs.m_fUiScale > 0.0f) l_oOpts.m_fUiScale = l_oArgs.m_fUiScale;
+#if defined(__ANDROID__) || defined(TOMS_IOS)
+    l_oOpts.m_bPhone = true;
+#else
+    l_oOpts.m_bPhone = l_oArgs.m_bPhone;
+#endif
     l_oOpts.m_uDesignW = l_oArgs.m_uDesignW;
     l_oOpts.m_uDesignH = l_oArgs.m_uDesignH;
 #ifdef __EMSCRIPTEN__
@@ -521,6 +531,11 @@ bool f_AppInit(App& l_oApp) {
         l_oOpts.m_fUiScale = 1.5f;
         std::fprintf(stderr, "[web] small screen (%dx%d css): pad x1.20, UI x1.50\n", l_iCssW, l_iCssH);
     }
+    // A phone or a tablet (Settings > Graphics' defaults, docs/engine/27): a small screen, or a touch screen as the main
+    // pointer (a coarse pointer: a finger).
+    const bool l_bCoarse = EM_ASM_INT({ return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1 : 0; }) != 0;
+    l_oOpts.m_bPhone = l_oOpts.m_bPhone || l_bCoarse || l_iCssW < 900 || l_iCssH < 560;
+    if (l_oOpts.m_bPhone) std::fprintf(stderr, "[web] a phone or a tablet: its graphics defaults (720 3D)\n");
 #endif
     if (!l_oApp.m_oSession.f_Start(l_oOpts, l_strErr)) {
         f_FatalBox(l_oApp.m_pWindow, "TOMS: the game could not start", l_strErr);
@@ -534,6 +549,27 @@ bool f_AppInit(App& l_oApp) {
     l_oApp.m_u64LastTicks = SDL_GetTicks();
     return true;
 }
+
+// Settings > Graphics > Frame rate (docs/engine/27): 0 = the screen's (vsync), else at most that many frames a second.
+// Never in a scripted run or a benchmark (their frames are counted, not timed).
+int f_FrameRateCap(App& l_oApp) {
+    const Args& l_oArgs = l_oApp.m_oArgs;
+    if (l_oArgs.m_iFixedDtMs > 0 || l_oArgs.m_iFrames > 0 || l_oArgs.m_bBench) return 0;
+    const ::Game* l_pG = l_oApp.m_oSession.f_Game();
+    return l_pG ? l_pG->f_Gfx().m_iFps : 0;
+}
+
+#ifndef __EMSCRIPTEN__
+// The desktop (and Android): after a frame, wait until the next one is due (a frame late: start counting again).
+void f_CapFrameRate(App& l_oApp) {
+    const int l_iFps = f_FrameRateCap(l_oApp);
+    if (l_iFps <= 0) { l_oApp.m_u64NextFrameNs = 0; return; }
+    const uint64_t l_u64Step = 1000000000ull / (uint64_t)l_iFps, l_u64Now = SDL_GetTicksNS();
+    if (l_oApp.m_u64NextFrameNs > l_u64Now && l_oApp.m_u64NextFrameNs - l_u64Now <= l_u64Step) SDL_DelayPrecise(l_oApp.m_u64NextFrameNs - l_u64Now);
+    else l_oApp.m_u64NextFrameNs = l_u64Now;
+    l_oApp.m_u64NextFrameNs += l_u64Step;
+}
+#endif
 
 // One frame. Returns false when the game should end (desktop only).
 bool f_AppFrame(App& l_oApp) {
@@ -766,16 +802,18 @@ bool f_AppFrame(App& l_oApp) {
     { toms::perf::Scope l_oP(toms::perf::section::g_pszFramePresent); f_BgfxHostFrame(); }
     l_oApp.m_oSession.f_EndPerfFrame();   // the frame's numbers to the performance checker (F4; a dump when slow)
     if (l_oArgs.m_bBench && l_oApp.m_oSession.f_Renderer()) {   // every 120 frames: the averages (stderr)
-        static double l_dSumFrame = 0, l_dSumAnim = 0, l_dSumCalls = 0, l_dSumGpu = 0;
+        static double l_dSumFrame = 0, l_dSumAnim = 0, l_dSumCalls = 0, l_dSumGpu = 0, l_dSumTris = 0, l_dSumDraws = 0;
         static int l_iCount = 0;
         l_dSumFrame += double(SDL_GetPerformanceCounter() - l_u64BenchT0) * 1000.0 / double(SDL_GetPerformanceFrequency());
         l_dSumAnim += l_oApp.m_oSession.f_Game() ? l_oApp.m_oSession.f_Game()->f_PreviewDrawMs() : 0.0;
         l_dSumCalls += l_oApp.m_oSession.f_Renderer()->f_LastDrawCalls();
         l_dSumGpu += f_BgfxHostGpuMs();
+        { BgfxFrameStats l_oFs; f_BgfxHostFrameStats(l_oFs); l_dSumTris += (double)l_oFs.m_u64Triangles; l_dSumDraws += l_oFs.m_uDrawCalls; }   // (the GPU's, every pass)
         if (++l_iCount == 120) {
-            std::fprintf(stderr, "[bench] frame (update + draw + bgfx::frame) %.2f ms, clips' draw %.2f ms, draw calls %.0f, GPU %.2f ms\n",
-                         l_dSumFrame / l_iCount, l_dSumAnim / l_iCount, l_dSumCalls / l_iCount, l_dSumGpu / l_iCount);
-            l_dSumFrame = l_dSumAnim = l_dSumCalls = l_dSumGpu = 0;
+            std::fprintf(stderr, "[bench] frame (update + draw + bgfx::frame) %.2f ms, clips' draw %.2f ms, draw calls %.0f, GPU %.2f ms, triangles %.0f, bgfx draws %.0f\n",
+                         l_dSumFrame / l_iCount, l_dSumAnim / l_iCount, l_dSumCalls / l_iCount, l_dSumGpu / l_iCount, l_dSumTris / l_iCount,
+                         l_dSumDraws / l_iCount);
+            l_dSumFrame = l_dSumAnim = l_dSumCalls = l_dSumGpu = l_dSumTris = l_dSumDraws = 0;
             l_iCount = 0;
         }
     }
@@ -793,6 +831,9 @@ bool f_AppFrame(App& l_oApp) {
         if (!l_oApp.m_oSession.f_Game()->f_ScenarioCheck(l_strReport)) l_oApp.m_iExitCode = 3;
         std::fprintf(stderr, "%s\n", l_strReport.c_str());
     }
+#ifndef __EMSCRIPTEN__
+    if (!l_bQuit) f_CapFrameRate(l_oApp);
+#endif
     return !l_bQuit;
 }
 
@@ -810,7 +851,16 @@ void f_AppShutdown(App& l_oApp) {
 
 #ifdef __EMSCRIPTEN__
 void f_WebFrame(void*) {
-    if (g_pApp) f_AppFrame(*g_pApp);
+    if (!g_pApp) return;
+    // Settings > Graphics > Frame rate: the browser calls at the screen's rate; a frame due later is skipped (1.5 ms early
+    // counts: the screen's beats are not exact). 30 on a 60 Hz phone: every other call.
+    static double l_dNextMs = 0.0;
+    if (const int l_iFps = f_FrameRateCap(*g_pApp); l_iFps > 0) {
+        const double l_dNow = emscripten_get_now(), l_dStep = 1000.0 / (double)l_iFps;
+        if (l_dNow + 1.5 < l_dNextMs) return;
+        l_dNextMs = (l_dNow - l_dNextMs > l_dStep) ? l_dNow + l_dStep : l_dNextMs + l_dStep;
+    }
+    f_AppFrame(*g_pApp);
 }
 #endif
 

@@ -48,7 +48,7 @@ body.scene { background-color: transparent; }
 #page.langs .section { width: 520px; margin: 4px auto 6px auto; text-align: left; font-size: 20px; color: #f9e9b1; }
 /* Settings with the art style rows too (more than 6 rows): shorter rows so the list stays above
    the Back button; a row's second line ("applies after a restart") moves to its right end. */
-#page.langs.compact { top: 226px; }
+#page.langs.compact { top: 226px; height: 424px; overflow-y: auto; }   /* (Graphics: more rows than fit: it scrolls, docs/engine/27) */
 #page.langs.compact #subheader { margin-bottom: 8px; }
 #page.langs.compact .trow { min-height: 34px; margin-bottom: 4px; }
 #page.langs.compact .section { margin: 8px auto 4px auto; font-size: 18px; }
@@ -64,10 +64,11 @@ body.scene { background-color: transparent; }
 #hint       { position: absolute; left: 0; right: 0; top: 716px; font-size: 18px; color: #cad0e1; }
 
 /* Confirm dialog ("start a new game in slot N?" / "switch to <language>?") */
-#confirm  { position: absolute; left: 232px; top: 279px; width: 560px; height: 210px; }
+/* every confirm box in the middle of the window, whatever its size (the owner, 2026-12-03) */
+#confirm  { position: absolute; left: 50%; top: 50%; margin-left: -280px; margin-top: -105px; width: 560px; height: 210px; }
 #question { margin-top: 34px; font-size: 30px; color: #f9e9b1; }
 #body     { margin-top: 14px; font-size: 18px; color: #cad0e1; }
 #answers  { position: absolute; left: 0; right: 0; bottom: 26px; }
-#confirm.with-body { top: 254px; height: 260px; }   /* a two-line question + the body line still clear the answers */
+#confirm.with-body { margin-top: -130px; height: 260px; }   /* a two-line question + the body line still clear the answers */
 .answer   { display: inline-block; width: 160px; min-height: 56px; margin: 0 20px; }
 .answer .label { padding-top: 12px; text-align: center; }

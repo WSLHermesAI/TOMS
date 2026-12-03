@@ -180,6 +180,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
     m_jKeyMap = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
     f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_LoadFogSettings();   // its "fog" (docs/gameplay/28_STAGE_FOG.md)
+    f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
     f_LoadFpCamera(-1);    // its first-person camera (docs/gameplay/29)
     m_jDebug = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
     // the battle scene's tuning (data/battle.json): bar speed and the wait after a tap
@@ -189,7 +190,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
             m_fBarSlowScale = std::max(0.0f, l_jBj.value(toms::field::g_pszBarSlowSpeedScale, 1.0f));
             m_fBarFastScale = std::max(0.05f, l_jBj.value(toms::field::g_pszBarFastSpeedScale, 1.0f));
             m_iBarCooldownMs = std::max(0, l_jBj.value(toms::field::g_pszBarCooldownMs, (int)CombatState::m_iBarCooldownMs));
-            m_iAttackPauseMs = std::max(0, l_jBj.value(toms::field::g_pszAttackPauseMs, m_iAttackPauseMs));
+            m_oCombat.m_oRules = toms::f_CombatRulesFromJson(l_jBj, m_oCombat.m_oRules);   // attack_pause_ms, attack_holds_foe_fire, combo_holds_monsters
             m_iHitNumberDelayMs = std::max(0, l_jBj.value(toms::field::g_pszHitNumberDelayMs, m_iHitNumberDelayMs));
             m_jBattleJson = l_jBj;
             m_oPaceSettings = toms::f_PaceFromJson(l_jBj);     // docs/gameplay/13 §6.3
@@ -210,7 +211,6 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
             m_jOnFoeDeath = l_jBj.value(toms::field::g_pszOnFoeDeath, nlohmann::json::object());   // what its effects do when a monster falls
             m_oGrade = toms::f_GradeFromJson(l_jBj);           // §3.6
             m_oGuard = toms::f_GuardFromJson(l_jBj);           // §3.2
-            m_bComboHoldsMonsters = l_jBj.value(toms::field::g_pszComboHoldsMonsters, false);
             m_bComboRunsThroughAttacks = l_jBj.value(toms::field::g_pszComboRunsThroughAttacks, true);
             m_oBreakSettings = toms::f_BreakFromJson(l_jBj);   // §6.4
             fprintf(stderr, "[assets] battle.json: bars start x%.2f, top speed x%.2f, %d ms after a tap\n", m_fBarSlowScale,
@@ -358,6 +358,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
         m_oTitle.f_SetLanguageIndex(m_oLocale.f_LanguageIndex());
         m_oTitle.f_SetStyleCount((int)m_vArtStyles.size());
         m_oTitle.f_SetStyleIndex(f_ChosenArtStyle());
+        m_oTitle.f_SetGraphicsRows(toms::gfx::g_iCount);   // Settings > Graphics (docs/engine/27)
         m_oTitle.f_Open();
         f_RefreshSlots();
         if (!l_bHaveSettings) f_ApplyLanguage();   // write defaults once, so the file exists
@@ -398,6 +399,10 @@ void Game::f_SpriteUV(int l_iLayer, float l_arrUv[4]) const {
 std::string Game::f_StatusKeyAt(int l_iX, int l_iY) const {
     for (const Entity& l_oE : m_oSt.m_vEntities)
         if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && !l_oE.m_strUid.empty()) return toms::f_EntityStatusKey(m_oSt.m_strId, l_iX, l_iY, l_oE.m_strUid);
+    // a monster that moved (docs/gameplay/31): its status stays at the tile the stage file put it on
+    for (const Entity& l_oE : m_oSt.m_vEntities)
+        if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && !l_oE.m_bConsumed && l_oE.m_iHomeX >= 0 && (l_oE.m_iHomeX != l_iX || l_oE.m_iHomeY != l_iY))
+            return toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iHomeX, l_oE.m_iHomeY);
     return toms::f_EntityStatusKey(m_oSt.m_strId, l_iX, l_iY);
 }
 
@@ -550,7 +555,7 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
             }
         }
     for (auto& l_oE : m_oSt.m_vEntities) {
-        bool l_bIsMonster = l_oE.m_strKind.rfind("monster:", 0) == 0;
+        bool l_bIsMonster = l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) == 0;
         // an event fired on this tile does not come back (it would fire, and give its items, again); the same
         // event id may sit on other floors, so this goes by the tile, like items
         bool l_bIsItem = l_oE.m_strKind.rfind("item:", 0) == 0 || l_oE.m_strKind.rfind("event:", 0) == 0;
@@ -597,6 +602,7 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
         fprintf(stderr, "[stage] roamer '%s' (%dx%d) at (%d,%d) on %s\n",
                 l_oE.m_strId.c_str(), l_oE.m_oFp.m_iW, l_oE.m_oFp.m_iH, l_oE.m_iX, l_oE.m_iY, m_oSt.m_strId.c_str());
     }
+    f_StartBehaviors();   // the monsters that move by a behaviour (docs/gameplay/31): their brains, from where they stand
     // Milestone 3: entering a floor for the first time advances the main-story beat — this is
     // exactly what connect.up already does today (docs/design/GAME_DESIGN_DOCUMENT.md §5's 1:1 floor<->beat
     // mapping); now it's also written into persisted story state instead of being purely

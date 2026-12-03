@@ -3,6 +3,8 @@
 // Every monster attack that is not a special (cells), a guard, or a volley's next hit plays a short beat:
 //   1. the camera comes in on the monster (zoomMs, 0.3 s); the player's attack stops (a play running is cut off: the
 //      hits so far count, Q128) and no new attack starts;
+//   1b. the instruction shows before its clock starts (readMs; the owner, 2026-12-03: "too fast, a human has no idea what
+//      to do"): the guard and a dodge already count;
 //   2. the monster's pose winds up (made in code from its picture: lunge, slam, sweep_low, sweep_high, cast; Q131) while
 //      the player answers (answerMs, 0.5 s): the guard button, a swipe the attack's way, a tap on the beat, N taps, a
 //      shape, or a swipe per wave of magic ("move"); "noDodge" shows "can't dodge" (guard only), "noGuard" "can't guard";
@@ -75,6 +77,7 @@ void Game::f_StartAttackMoment(int l_iFoe) {
     l_oMo.m_bNoGuard = l_jA.value(toms::field::g_pszNoGuard, false);
     l_oMo.m_iNeed = std::max(1, l_jA.value(toms::field::g_pszNeed, 3));
     l_oMo.m_iZoomMs = std::max(0, l_jR.value(toms::field::g_pszZoomMs, 300));
+    l_oMo.m_iReadMs = std::max(0, l_jA.value(toms::field::g_pszReadMs, l_jR.value(toms::field::g_pszReadMs, 0)));
     l_oMo.m_iAnswerMs = std::max(150, l_jR.value(toms::field::g_pszAnswerMs, 500));
     if (l_oMo.m_strAnswer == toms::answer::g_pszShape) l_oMo.m_iAnswerMs = std::max(300, l_jR.value(toms::field::g_pszShapeMs, 1400));
     if (l_oMo.m_strAnswer == toms::answer::g_pszTaps) l_oMo.m_iAnswerMs = std::max(300, l_jR.value(toms::field::g_pszTapsMs, 1000));
@@ -102,7 +105,7 @@ void Game::f_StartAttackMoment(int l_iFoe) {
     // the camera in on it, for the whole beat (it eases out over its last part)
     const float l_fZoom = l_jR.value(toms::field::g_pszZoom, 1.25f);
     m_oCs.m_fCamZoom = m_oSettings.m_bReduceEffects ? 1.0f + (l_fZoom - 1.0f) * 0.4f : std::max(1.01f, l_fZoom);
-    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = l_oMo.m_iZoomMs + l_oMo.m_iAnswerMs + l_oMo.m_iResultMs + std::max(0, l_jR.value(toms::field::g_pszBackMs, 250));
+    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = l_oMo.m_iZoomMs + l_oMo.m_iReadMs + l_oMo.m_iAnswerMs + l_oMo.m_iResultMs + std::max(0, l_jR.value(toms::field::g_pszBackMs, 250));
     m_oCs.m_iCamOn = l_iFoe;
     m_oCs.m_strCamMove.clear();
     m_oCs.m_fCamPan = 0.0f;
@@ -117,12 +120,16 @@ void Game::f_StepAttackMoment(int l_iDtMs) {
         return;
     }
     l_oMo.m_iMs += l_iDtMs;
+    if (l_oMo.m_iFlashMs >= 0) l_oMo.m_iFlashMs += l_iDtMs;
     if (l_oMo.m_iPhase == 0) {
-        if (l_oMo.m_iMs >= l_oMo.m_iZoomMs) { l_oMo.m_iPhase = 1; l_oMo.m_iMs = 0; }
+        if (l_oMo.m_iMs >= l_oMo.m_iZoomMs + l_oMo.m_iReadMs || l_oMo.m_iOutcome == 3) { l_oMo.m_iPhase = 1; l_oMo.m_iMs = 0; }   // the instruction read (a dodge goes at once)
         return;
     }
     if (l_oMo.m_iPhase == 1) {
-        if (l_oMo.m_iOutcome == 3 || l_oMo.m_iMs >= l_oMo.m_iAnswerMs) f_MomentImpact();   // a dodge goes at once (shorter); else on the beat
+        // a tap still waiting: the hit holds for the late half of its window (tapWindowMs either side of the ring closing)
+        const int l_iLate = l_oMo.m_strAnswer == toms::answer::g_pszTap && l_oMo.m_iOutcome < 0 && !l_oMo.m_bSpent
+            ? std::max(0, m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object()).value(toms::field::g_pszTapWindowMs, 160)) : 0;
+        if (l_oMo.m_iOutcome == 3 || l_oMo.m_iMs >= l_oMo.m_iAnswerMs + l_iLate) f_MomentImpact();   // a dodge goes at once (shorter); else on the beat
         return;
     }
     if (l_oMo.m_iMs >= l_oMo.m_iResultMs) {   // the result shown: the camera goes back, the fight goes on
@@ -161,9 +168,9 @@ void Game::f_MomentImpact() {
 
 void Game::f_MomentGuard() {
     CombatState::Moment& l_oMo = m_oCs.m_oMoment;
-    if (l_oMo.m_iPhase != 1 || l_oMo.m_iOutcome >= 0 || l_oMo.m_bSpent) return;
+    if (!l_oMo.f_Answering() || l_oMo.m_iOutcome >= 0 || l_oMo.m_bSpent) return;
     if (l_oMo.m_bNoGuard) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); l_oMo.m_bSpent = true; return; }   // "can't guard"
-    const int l_iLeft = l_oMo.m_iAnswerMs - l_oMo.m_iMs;
+    const int l_iLeft = l_oMo.m_iPhase == 1 ? l_oMo.m_iAnswerMs - l_oMo.m_iMs : l_oMo.m_iAnswerMs;
     l_oMo.m_iOutcome = l_iLeft <= m_oGuard.m_iParryMs ? 2 : 1;   // just before it lands: a parry; else a block
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
@@ -171,17 +178,40 @@ void Game::f_MomentGuard() {
 void Game::f_MomentPointer(int l_iPhase, float l_fX, float l_fY) {
     CombatState::Moment& l_oMo = m_oCs.m_oMoment;
     const glm::vec2 l_v2P(l_fX, l_fY);
-    if (l_iPhase == 0) { l_oMo.m_bDown = true; l_oMo.m_v2Down = l_v2P; l_oMo.m_vStroke.assign(1, l_v2P); return; }
+    if (l_iPhase == 0) {
+        l_oMo.m_bDown = true; l_oMo.m_v2Down = l_v2P; l_oMo.m_vStroke.assign(1, l_v2P);
+        l_oMo.m_bStrokeJudged = false;
+        // a tap counts when the finger comes down (the owner, 2026-12-03: a click on the beat was let go after the hit)
+        if (l_oMo.m_strAnswer == toms::answer::g_pszTap && l_oMo.m_iPhase == 1 && l_oMo.m_iOutcome < 0 && !l_oMo.m_bSpent) {
+            const nlohmann::json l_jR = m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object());
+            // its answer heard and seen at once (the owner, 2026-12-03: "no sound and no response"): on the beat the
+            // perfect feel, a green burst and 完美！; off it the miss sound, the ring red and 太早
+            l_oMo.m_iFlashMs = 0;
+            l_oMo.m_bFlashGood = std::abs(l_oMo.m_iAnswerMs - l_oMo.m_iMs) <= l_jR.value(toms::field::g_pszTapWindowMs, 160);
+            if (l_oMo.m_bFlashGood) { l_oMo.m_iOutcome = 3; f_FeelMoment(toms::moment::g_pszPerfect); }
+            else { l_oMo.m_bSpent = true; f_FeelMoment(toms::tier::g_pszMiss); }
+        } else if (l_oMo.m_strAnswer == toms::answer::g_pszTap && l_oMo.f_Reading() && l_oMo.m_iOutcome < 0 && !l_oMo.m_bSpent) {
+            m_oAudio.f_Play(toms::key::g_pszSfxDeny);   // the ring has not started closing: heard, not counted (no try lost)
+        }
+        return;
+    }
     if (!l_oMo.m_bDown) return;
-    if (l_iPhase == 1) { l_oMo.m_vStroke.push_back(l_v2P); return; }
-    l_oMo.m_bDown = false;
     l_oMo.m_vStroke.push_back(l_v2P);
-    if (l_oMo.m_iPhase != 1 || l_oMo.m_iOutcome >= 0 || l_oMo.m_bSpent) return;
+    const bool l_bUp = l_iPhase == 2;
+    if (l_bUp) l_oMo.m_bDown = false;
+    if (l_oMo.m_bStrokeJudged) return;   // this press already answered, on its way
+    if (!l_oMo.f_Answering() || l_oMo.m_iOutcome >= 0 || l_oMo.m_bSpent) return;
     const nlohmann::json l_jR = m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object());
     const glm::vec2 l_v2D = l_v2P - l_oMo.m_v2Down;
+    if (l_oMo.m_iPhase == 0 && l_oMo.m_strAnswer != toms::answer::g_pszDodge && l_oMo.m_strAnswer != toms::answer::g_pszGuard) return;   // (the others: on its clock)
     const bool l_bSwipe = glm::length(l_v2D) >= l_jR.value(toms::field::g_pszSwipeMin, 40.0f);
     const std::string& l_strA = l_oMo.m_strAnswer;
-    auto l_fnWrong = [&] { l_oMo.m_bSpent = true; m_oAudio.f_Play(toms::key::g_pszSfxDeny); };
+    // a swipe is judged as soon as it is long enough, not when the finger lifts (the owner, 2026-12-03: Capling's dodge
+    // "I did but still failed": a release held past the hit, or let go outside the game's picture, was never read)
+    const bool l_bWayAnswer = l_strA == toms::answer::g_pszMove || l_strA == toms::answer::g_pszDodge || l_strA == toms::answer::g_pszGuard;
+    if (!l_bUp && !(l_bSwipe && l_bWayAnswer)) return;
+    if (!l_bUp) l_oMo.m_bStrokeJudged = true;
+    auto l_fnWrong = [&] { l_oMo.m_bSpent = true; f_FeelMoment(toms::tier::g_pszMiss); };
     if (l_strA == toms::answer::g_pszMove) {   // the wave on now: its way
         if (!l_bSwipe) return;
         const int l_iWave = std::min((int)l_oMo.m_vWaves.size() - 1, l_oMo.m_iMs / std::max(1, l_oMo.m_iWaveMs));
@@ -196,16 +226,11 @@ void Game::f_MomentPointer(int l_iPhase, float l_fX, float l_fY) {
     if (l_oMo.m_bNoDodge) { if (l_bSwipe || l_strA != toms::answer::g_pszGuard) l_fnWrong(); return; }   // "can't dodge": only the guard
     if (l_strA == toms::answer::g_pszDodge || l_strA == toms::answer::g_pszGuard) {   // a guard attack can still be dodged its way
         if (!l_bSwipe) return;
-        if (f_Way4(l_v2D) == l_oMo.m_strDodge) { l_oMo.m_iOutcome = 3; l_oMo.m_strHeroWay = l_oMo.m_strDodge; }
+        if (f_Way4(l_v2D) == l_oMo.m_strDodge) { l_oMo.m_iOutcome = 3; l_oMo.m_strHeroWay = l_oMo.m_strDodge; f_FeelMoment(toms::moment::g_pszPerfect); }
         else l_fnWrong();
         return;
     }
-    if (l_strA == toms::answer::g_pszTap) {   // on the beat: when the ring closes (the hit), within tapWindowMs
-        if (l_bSwipe) return;
-        if (std::abs(l_oMo.m_iAnswerMs - l_oMo.m_iMs) <= l_jR.value(toms::field::g_pszTapWindowMs, 160)) l_oMo.m_iOutcome = 3;
-        else l_fnWrong();
-        return;
-    }
+    if (l_strA == toms::answer::g_pszTap) return;   // judged on the press (above)
     if (l_strA == toms::answer::g_pszTaps) {
         if (l_bSwipe) return;
         if (++l_oMo.m_iDone >= l_oMo.m_iNeed) l_oMo.m_iOutcome = 3;
@@ -221,7 +246,7 @@ void Game::f_MomentPointer(int l_iPhase, float l_fX, float l_fY) {
 glm::vec4 Game::f_MomentPose(int l_iFoe) const {
     const CombatState::Moment& l_oMo = m_oCs.m_oMoment;
     if (l_oMo.m_iFoe != l_iFoe || l_oMo.m_iPhase == 0) return {0.0f, 0.0f, 1.0f, 1.0f};
-    const float l_fWind = l_oMo.m_iPhase == 1 ? f_Ease((float)l_oMo.m_iMs / (float)std::max(1, l_oMo.m_iAnswerMs)) : 1.0f;
+    const float l_fWind = l_oMo.m_iPhase == 1 ? f_Ease(std::min(1.0f, (float)l_oMo.m_iMs / (float)std::max(1, l_oMo.m_iAnswerMs))) : 1.0f;
     const float l_fQ = l_oMo.m_iPhase == 2 ? std::clamp((float)l_oMo.m_iMs / 260.0f, 0.0f, 1.0f) : 0.0f;   // the strike and back
     auto l_fnStrike = [&](float l_fFrom, float l_fTo) { return l_fQ < 0.35f ? l_fFrom + (l_fTo - l_fFrom) * (l_fQ / 0.35f) : l_fTo * (1.0f - f_Ease((l_fQ - 0.35f) / 0.65f)); };
     const bool l_bStrike = l_oMo.m_iPhase == 2;
@@ -261,7 +286,8 @@ glm::vec2 Game::f_MomentHeroStep() const {
 
 void Game::f_MomentUi(toms::UiBattle& l_oB) const {
     const CombatState::Moment& l_oMo = m_oCs.m_oMoment;
-    if (l_oMo.m_iFoe < 0 || l_oMo.m_iPhase != 1) return;
+    const bool l_bFlash = l_oMo.m_iFlashMs >= 0 && l_oMo.m_iFlashMs < 450;   // a tap's burst outlives the answer
+    if (l_oMo.m_iFoe < 0 || (!l_oMo.f_Answering() && !l_bFlash)) return;   // the instruction from the read on
     auto l_fnAdd = [&](const std::string& l_strCls, float l_fCx, float l_fCy, float l_fW, float l_fH, float l_fRot = 0.0f, float l_fRadius = 0.0f,
                        float l_fOpacity = 1.0f, std::string l_strText = {}) {
         l_oB.m_vTouch.push_back({l_strCls, l_fCx - l_fW * 0.5f, l_fCy - l_fH * 0.5f, l_fW, l_fH, l_fRot, l_fRadius, l_fOpacity, std::move(l_strText)});
@@ -270,12 +296,15 @@ void Game::f_MomentUi(toms::UiBattle& l_oB) const {
     (void)l_v4Hb;
     const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
     const glm::vec2 l_v2Mid(l_fW * 0.5f, l_fH * 0.24f);   // the answer in the screen's middle, under the fight's title
-    const float l_fLeft = 1.0f - (float)l_oMo.m_iMs / (float)std::max(1, l_oMo.m_iAnswerMs);
+    const float l_fLeft = l_oMo.m_iPhase == 1 ? std::max(0.0f, 1.0f - (float)l_oMo.m_iMs / (float)std::max(1, l_oMo.m_iAnswerMs)) : 1.0f;
     auto l_fnArrow = [&](glm::vec2 l_v2At, const std::string& l_strWay, float l_fS) {
         const glm::vec2 l_v2W = f_Way4Vec(l_strWay);
         const float l_fAng = std::atan2(l_v2W.y, l_v2W.x) * 57.29578f;
-        l_fnAdd(toms::ui::g_pszArrowNowOpen, l_v2At.x - l_v2W.x * 8.0f * l_fS, l_v2At.y - l_v2W.y * 8.0f * l_fS, 56 * l_fS, 12 * l_fS, l_fAng, 6 * l_fS);
-        l_fnAdd(std::string(toms::ui::g_pszArrowNowOpen) + " head", l_v2At.x + l_v2W.x * 16.0f * l_fS, l_v2At.y + l_v2W.y * 16.0f * l_fS, 26 * l_fS, 26 * l_fS, l_fAng + 45.0f);
+        // white on a dark disc, so it shows over any monster (Capling is yellow, as the old arrow was); red once swiped wrong
+        const bool l_bBad = l_oMo.m_bSpent;
+        l_fnAdd(toms::ui::g_pszMomentBack, l_v2At.x, l_v2At.y, 92 * l_fS, 92 * l_fS, 0.0f, 46 * l_fS);
+        l_fnAdd(l_bBad ? toms::ui::g_pszMomentArrowBad : toms::ui::g_pszMomentArrow, l_v2At.x - l_v2W.x * 8.0f * l_fS, l_v2At.y - l_v2W.y * 8.0f * l_fS, 56 * l_fS, 12 * l_fS, l_fAng, 6 * l_fS);
+        l_fnAdd(l_bBad ? toms::ui::g_pszMomentArrowBadHead : toms::ui::g_pszMomentArrowHead, l_v2At.x + l_v2W.x * 16.0f * l_fS, l_v2At.y + l_v2W.y * 16.0f * l_fS, 26 * l_fS, 26 * l_fS, l_fAng + 45.0f);
     };
     std::string l_strWord;
     const std::string& l_strA = l_oMo.m_strAnswer;
@@ -289,12 +318,26 @@ void Game::f_MomentUi(toms::UiBattle& l_oB) const {
     if (l_oMo.m_bNoDodge) l_fnAdd(toms::ui::g_pszMomentSign, l_v2Mid.x, l_v2Mid.y + 40.0f, 150, 34, 0.0f, 8.0f, 1.0f, m_oLocale.f_Tr(toms::text::g_pszBattleMomentNoDodge));
     if (l_oMo.m_bNoGuard) l_fnAdd(toms::ui::g_pszMomentSign, l_v2Mid.x, l_v2Mid.y + 40.0f, 150, 34, 0.0f, 8.0f, 1.0f, m_oLocale.f_Tr(toms::text::g_pszBattleMomentNoGuard));
     const glm::vec2 l_v2Foe(l_v4Fb.x + l_v4Fb.z * 0.5f, l_v4Fb.y + l_v4Fb.w * 0.45f);
-    if (l_strA == toms::answer::g_pszDodge && l_oMo.m_bTell && l_oMo.m_iOutcome < 0 && !l_oMo.m_bSpent)   // a tell: the way to swipe
+    if (l_strA == toms::answer::g_pszDodge && l_oMo.m_bTell && l_oMo.m_iOutcome < 0)   // a tell: the way to swipe (red once swiped wrong)
         l_fnArrow({l_v2Mid.x, l_v2Mid.y + 70.0f}, l_oMo.m_strDodge, 1.4f);
-    if (l_strA == toms::answer::g_pszTap && l_oMo.m_iOutcome < 0) {   // the ring closes on the monster: tap as it meets it
+    if (l_strA == toms::answer::g_pszTap && l_oMo.m_iOutcome < 0 && !l_oMo.m_bSpent) {   // the ring closes on the monster: tap as it meets it
         const float l_fR = 34.0f + 90.0f * l_fLeft;
         l_fnAdd(toms::ui::g_pszMomentRing, l_v2Foe.x, l_v2Foe.y, 2 * l_fR, 2 * l_fR, 0.0f, l_fR);
         l_fnAdd(toms::ui::g_pszMomentRing, l_v2Foe.x, l_v2Foe.y, 68, 68, 0.0f, 34, 0.5f);
+    }
+    if (l_strA == toms::answer::g_pszTap && l_bFlash) {   // the tap's answer, where it was tapped
+        const float l_fT = (float)l_oMo.m_iFlashMs / 450.0f;
+        if (l_oMo.m_bFlashGood) {   // the inner ring bursts out and fades
+            const float l_fR = 34.0f + 80.0f * f_Ease(l_fT);
+            l_fnAdd(toms::ui::g_pszMomentRingGood, l_v2Foe.x, l_v2Foe.y, 2 * l_fR, 2 * l_fR, 0.0f, l_fR, 1.0f - l_fT);
+            l_fnAdd(toms::ui::g_pszMomentTextGood, l_v2Foe.x, l_v2Foe.y - 130.0f - 20.0f * l_fT, 260, 44, 0.0f, 0.0f, 1.0f - l_fT * l_fT,
+                    m_oLocale.f_Tr(toms::text::g_pszBattleResultPerfect));
+        } else if (l_oMo.m_iOutcome < 0) {   // off the beat: the ring closes on, red; the hit still comes
+            const float l_fR = 34.0f + 90.0f * l_fLeft;
+            l_fnAdd(toms::ui::g_pszMomentRingBad, l_v2Foe.x, l_v2Foe.y, 2 * l_fR, 2 * l_fR, 0.0f, l_fR);
+            l_fnAdd(toms::ui::g_pszMomentTextBad, l_v2Foe.x, l_v2Foe.y - 130.0f, 260, 44, 0.0f, 0.0f, 1.0f,
+                    m_oLocale.f_Tr(toms::text::g_pszBattleWordEarly));
+        }
     }
     if (l_strA == toms::answer::g_pszTaps)
         for (int l_iK = 0; l_iK < l_oMo.m_iNeed; l_iK++)

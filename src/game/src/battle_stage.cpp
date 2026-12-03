@@ -2,6 +2,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "battle_stage.h"
 #include "floor_mesh.h"
+#include "view_cull.h"     // toms::f_BoxInView: the instanced walls' cull
 #include "color_space.h"   // TOMS_GAMMA_SPACE: web and Android blend in gamma space
 
 #include "gltf_environment.h"
@@ -176,8 +177,9 @@ std::shared_ptr<BattleStage::Loaded> BattleStage::f_LoadCpu(nlohmann::json l_jRo
     auto l_fnFloor = [&](const nlohmann::json& l_jF) -> std::shared_ptr<Model> {
         std::vector<std::string> l_vWalls;
         for (const auto& l_jRowS : l_jF.value(toms::field::g_pszWalls, nlohmann::json::array())) if (l_jRowS.is_string()) l_vWalls.push_back(l_jRowS.get<std::string>());
+        const bool l_bInstanced = l_jF.value(toms::field::g_pszInstancedWalls, false);   // (docs/gameplay/24 §8.2)
         const std::string l_strGlb = f_MakeFloorGlb(l_vWalls, l_jF.value(toms::field::g_pszLook, std::string("castle")), l_jF.value(toms::field::g_pszWallHeight, 1.0f),
-                                                    l_jF.value(toms::field::g_pszGroundRepeat, 2.0f), l_jF.value(toms::field::g_pszStairShade, 0.5f));
+                                                    l_jF.value(toms::field::g_pszGroundRepeat, 2.0f), l_jF.value(toms::field::g_pszStairShade, 0.5f), l_bInstanced);
         auto l_spM = std::make_shared<Model>();
         std::string l_strWhy;
         if (!gltf::f_LoadModelFromMemory(l_strGlb.data(), l_strGlb.size(), l_fnPath("stage3d"), l_spM->m_oModel, &l_strWhy)) {
@@ -186,6 +188,19 @@ std::shared_ptr<BattleStage::Loaded> BattleStage::f_LoadCpu(nlohmann::json l_jRo
         }
         l_spM->m_oPose.f_Bind(&l_spM->m_oModel);
         l_spM->m_oPose.f_UpdateWorld();
+        if (l_bInstanced) {   // every face and top drawn until the host's first cull
+            l_oL.m_vWallPieces = f_FloorWallPieces(l_vWalls, l_jF.value(toms::field::g_pszWallHeight, 1.0f));
+            l_oL.m_spWallModel = l_spM;
+            for (size_t l_nN = 0; l_nN < l_spM->m_oModel.m_vNodes.size(); l_nN++) {
+                const std::string& l_strN = l_spM->m_oModel.m_vNodes[l_nN].m_strName;
+                if (l_strN == g_pszWallNode) l_oL.m_iWallNode = (int)l_nN;
+                else if (l_strN == g_pszTopNode) l_oL.m_iTopNode = (int)l_nN;
+            }
+            for (const WallPiece& l_oW : l_oL.m_vWallPieces) {
+                const int l_iN = l_oW.m_bTop ? l_oL.m_iTopNode : l_oL.m_iWallNode;
+                if (l_iN >= 0) l_spM->m_oModel.m_vNodes[(size_t)l_iN].m_vInstances.push_back(l_oW.m_mat4Place);
+            }
+        }
         l_oL.m_mapModels["floor:" + l_jF.dump()] = l_spM;
         return l_spM;
     };
@@ -314,6 +329,12 @@ bool BattleStage::f_Upload(Loaded& l_oL, std::string& l_strError) {
     m_v3BoundsMin = l_oL.m_v3BoundsMin;
     m_v3BoundsMax = l_oL.m_v3BoundsMax;
     m_strRowKey = l_oL.m_strRowKey;
+    m_spWallModel = l_oL.m_spWallModel;
+    m_vWallPieces = std::move(l_oL.m_vWallPieces);
+    m_iWallNode = l_oL.m_iWallNode;
+    m_iTopNode = l_oL.m_iTopNode;
+    m_iWallShown = (int)m_vWallPieces.size();
+    m_u64WallKey = 0;   // a new floor: culled at the host's next ask
     m_bReady = true;
     const double l_dGpuMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oStart).count();
     std::fprintf(stderr, "[battle3d] %.1f s after the start: stage: %zu props, %zu models, sky %s%s; loaded in the background %.0f ms, uploaded %.0f ms\n",
@@ -327,10 +348,65 @@ void BattleStage::f_Shutdown() {
     m_vProps.clear();
     m_spGround.reset();
     m_spShadow.reset();
+    m_spWallModel.reset();
+    m_vWallPieces.clear();
     m_mapModels.clear();   // their buffers first, while bgfx is up
     if (m_bInit) m_oRenderer.f_Shutdown();
     m_bInit = m_bReady = false;
     m_strRowKey.clear();
+}
+
+static constexpr float g_fNear = 0.1f, g_fFar = 400.0f;   // the camera's depth range (f_Draw, f_ViewProj)
+
+glm::mat4 BattleStage::f_ViewProj(const Camera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg) {
+    const float l_fAspect = float(std::max(1u, l_uWidth)) / float(std::max(1u, l_uHeight));
+    return GltfRenderer::f_Projection(std::min(170.0f, l_oCam.m_fFovYDeg + l_fMoreFovDeg), l_fAspect, g_fNear, g_fFar) *
+           glm::lookAt(l_oCam.m_v3Eye, l_oCam.m_v3Look, glm::vec3(0, 1, 0));
+}
+
+// The instanced walls (docs/gameplay/24 §8.2): each face and top kept when its box, or its shadow on the ground (the
+// moon's, when it casts shadows), is inside one of the views. Run only when the host's key changes, not every frame.
+void BattleStage::f_CullWalls(uint64_t l_u64Key, const std::vector<glm::mat4>& l_vViewProj) {
+    if (!m_spWallModel) return;
+    const auto l_oT0 = std::chrono::steady_clock::now();
+    m_u64WallKey = l_u64Key;
+    m_iWallCulls++;
+    // the moon's shadow: a point at height h falls h * off away on the ground
+    glm::vec2 l_v2Off(0.0f);
+    bool l_bShadow = false;
+#if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)   // (no shadow maps there: f_Draw)
+    if (!m_oLook.m_vLights.empty() && m_oLook.m_vLights[0].m_eType == GltfRenderer::Light::Type::Directional && m_oLook.m_vLights[0].m_bCastShadows &&
+        m_oLook.m_bShadows) {
+        const glm::vec3 l_v3D = m_oLook.m_vLights[0].m_v3Direction;
+        if (l_v3D.y < -0.05f) { l_v2Off = glm::vec2(l_v3D.x, l_v3D.z) / -l_v3D.y; l_bShadow = true; }
+    }
+#endif
+    std::vector<glm::mat4>* l_arrOut[2] = {nullptr, nullptr};
+    if (m_iWallNode >= 0) l_arrOut[0] = &m_spWallModel->m_oModel.m_vNodes[(size_t)m_iWallNode].m_vInstances;
+    if (m_iTopNode >= 0) l_arrOut[1] = &m_spWallModel->m_oModel.m_vNodes[(size_t)m_iTopNode].m_vInstances;
+    for (std::vector<glm::mat4>* l_pV : l_arrOut) if (l_pV) l_pV->clear();
+    m_iWallShown = 0;
+    for (const WallPiece& l_oW : m_vWallPieces) {
+        glm::vec3 l_v3Min = l_oW.m_v3Min, l_v3Max = l_oW.m_v3Max;
+        if (l_bShadow) {   // its box and its shadow's
+            const glm::vec3 l_v3S(l_v2Off.x * l_oW.m_v3Max.y, 0.0f, l_v2Off.y * l_oW.m_v3Max.y);
+            l_v3Min = glm::min(l_v3Min, glm::vec3(l_oW.m_v3Min.x + l_v3S.x, 0.0f, l_oW.m_v3Min.z + l_v3S.z));
+            l_v3Max = glm::max(l_v3Max, glm::vec3(l_oW.m_v3Max.x + l_v3S.x, 0.0f, l_oW.m_v3Max.z + l_v3S.z));
+        }
+        bool l_bIn = l_vViewProj.empty();   // (no views: every piece)
+        for (const glm::mat4& l_mat4Vp : l_vViewProj) if (toms::f_BoxInView(l_mat4Vp, l_v3Min, l_v3Max)) { l_bIn = true; break; }
+        if (!l_bIn) continue;
+        std::vector<glm::mat4>* l_pV = l_arrOut[l_oW.m_bTop ? 1 : 0];
+        if (l_pV) { l_pV->push_back(l_oW.m_mat4Place); m_iWallShown++; }
+    }
+    // nothing of a kind in view: one piece of nothing (an empty list would draw the bare piece once, not instanced)
+    for (std::vector<glm::mat4>* l_pV : l_arrOut) if (l_pV && l_pV->empty()) l_pV->push_back(glm::mat4(0.0f));
+    // what it cost: the first, then every 20th (stderr; docs/gameplay/24 §8.2)
+    const double l_dUs = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - l_oT0).count();
+    m_dWallCullUs += l_dUs;
+    if (m_iWallCulls == 1 || m_iWallCulls % 20 == 0)
+        std::fprintf(stderr, "[walk3d] walls: cull %d kept %d of %zu pieces in %.0f us (average %.0f us)\n", m_iWallCulls, m_iWallShown,
+                     m_vWallPieces.size(), l_dUs, m_dWallCullUs / m_iWallCulls);
 }
 
 glm::mat4 BattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_uHeight, const Camera& l_oCam, const std::vector<glm::vec4>& l_vShadows) {
@@ -339,7 +415,7 @@ glm::mat4 BattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_
     const float l_fAspect = float(l_uWidth) / float(l_uHeight);
     l_oF.m_v3Eye = l_oCam.m_v3Eye;
     l_oF.m_mat4View = glm::lookAt(l_oCam.m_v3Eye, l_oCam.m_v3Look, glm::vec3(0, 1, 0));
-    l_oF.m_mat4Proj = GltfRenderer::f_Projection(l_oCam.m_fFovYDeg, l_fAspect, 0.1f, 400.0f);
+    l_oF.m_mat4Proj = GltfRenderer::f_Projection(l_oCam.m_fFovYDeg, l_fAspect, g_fNear, g_fFar);
     l_oF.m_v3BoundsMin = m_v3BoundsMin;
     l_oF.m_v3BoundsMax = m_v3BoundsMax;
     l_oF.m_fExposure *= 1.0f - 0.82f * glm::clamp(l_oCam.m_fDim, 0.0f, 1.0f);
@@ -371,6 +447,10 @@ glm::mat4 BattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_
     l_oF.m_iShadowMapSize = 2048;
 #endif
     if (l_oCam.m_bLight) l_oF.m_bShadows = false;   // (light: no shadow maps: 41 draws and a 2048 map fewer)
+    if (!l_oCam.m_bShadows) l_oF.m_bShadows = false;   // Settings > Graphics > Shadows: off
+    l_oF.m_bSimpleLight = l_oCam.m_bSimpleLight;          // Settings > Graphics > Lighting: simple
+    l_oF.m_uTargetW = l_oCam.m_uTargetW;                  // Settings > Graphics > 3D resolution
+    l_oF.m_uTargetH = l_oCam.m_uTargetH;
     if (++m_iFramesDrawn == 3) {   // (the stats are the frame before's: once, so the log says what the stage costs)
         const GltfRenderer::Stats& l_oS = m_oRenderer.f_Stats();
         std::fprintf(stderr, "[battle3d] a frame: %d draw calls, %d shadow draws\n", l_oS.m_iDrawCalls, l_oS.m_iShadowDraws);

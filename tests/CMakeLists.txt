@@ -37,11 +37,11 @@ set(TOMS_UNIT_TESTS
     engine/safe_timer_test          engine/tween_test              engine/timed_hits_test
     engine/canvas_test              engine/image_decode_test
     engine/md5_test                 engine/downloads_test   # the web's downloads (docs/engine/26)
-    game/core/atlas_sprites_test   game/core/res_keys_test   game/core/fog_seen_test
-    game/save/save_test
+    game/core/atlas_sprites_test   game/core/res_keys_test   game/core/fog_seen_test   game/core/view_cull_test
+    game/save/save_test   game/save/graphics_options_test
     game/systems/cycle_system_test     game/systems/ending_system_test
     game/systems/equipment_actives_test game/systems/equipment_test    game/systems/floor_table_test
-    game/systems/footprint_test     game/systems/forge_system_test     game/systems/hub_system_test
+    game/systems/footprint_test   game/systems/run_away_test   game/systems/combat_system_test     game/systems/forge_system_test     game/systems/hub_system_test
     game/systems/mission_test       game/systems/run_state_test        game/systems/skill_system_test
     game/systems/player_menu_test   game/systems/stair_links_test  game/systems/floor_index_test
     game/systems/story_controller_test   game/systems/event_chain_test   game/systems/talk_system_test

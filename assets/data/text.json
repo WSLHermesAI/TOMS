@@ -1415,6 +1415,58 @@
       "zh_TW": "畫面範圍：{x} 倍",
       "en": "View size: x{x}"
     },
+    "settings.graphics_section": {
+      "zh_TW": "畫面",
+      "en": "Graphics"
+    },
+    "settings.gfx_res3d": {
+      "zh_TW": "3D 解析度：{x}",
+      "en": "3D resolution: {x}"
+    },
+    "settings.gfx_lighting": {
+      "zh_TW": "光影：{x}",
+      "en": "Lighting: {x}"
+    },
+    "settings.gfx_stair_lights": {
+      "zh_TW": "樓梯燈光：{x}",
+      "en": "Stair lights: {x}"
+    },
+    "settings.gfx_frame_rate": {
+      "zh_TW": "幀率：{x}",
+      "en": "Frame rate: {x}"
+    },
+    "settings.gfx_fog": {
+      "zh_TW": "霧：{x}",
+      "en": "Fog: {x}"
+    },
+    "settings.gfx_shadows": {
+      "zh_TW": "陰影：{x}",
+      "en": "Shadows: {x}"
+    },
+    "settings.gfx_auto": {
+      "zh_TW": "自動（{x}）",
+      "en": "Auto ({x})"
+    },
+    "settings.gfx_screen": {
+      "zh_TW": "螢幕",
+      "en": "Screen"
+    },
+    "settings.gfx_full": {
+      "zh_TW": "完整",
+      "en": "Full"
+    },
+    "settings.gfx_simple": {
+      "zh_TW": "簡單",
+      "en": "Simple"
+    },
+    "settings.gfx_smooth": {
+      "zh_TW": "平滑",
+      "en": "Smooth"
+    },
+    "settings.gfx_none": {
+      "zh_TW": "無",
+      "en": "None"
+    },
     "store.toast_gear_worn": {
       "zh_TW": "已購買並裝備：{name}（可在「裝備」分頁更換）",
       "en": "Bought and worn: {name} (change it in the Equipment tab)"

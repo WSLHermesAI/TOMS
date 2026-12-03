@@ -61,8 +61,9 @@ Every monster attack (not only a boss's special) plays this beat. The numbers ar
 
 | Time | What happens | Data |
 |---|---|---|
-| 0 | **The camera comes in** on the monster (0.3 s); the player's input for attacks stops (§2.2) | `zoomMs` 300, `zoom` |
-| 0.3 s | **The monster attacks:** its attack animation and, at the same time, **the answer** the player must give (§2.3) | `answerMs` 500 |
+| 0 | **The camera comes in** on the monster (0.4 s); the player's input for attacks stops (§2.2) | `zoomMs` 400, `zoom` |
+| 0.4 s | **The instruction is read** (2026-12-03, the owner: "too fast, a human has no idea what to do"): what to do (and a dodge's arrow) shows, its clock waits; a guard or a dodge already counts | `readMs` 900 (a monster attack's own `readMs` wins) |
+| 1.3 s | **The monster attacks:** its attack animation and, at the same time, **the answer** the player must give (§2.3) | `answerMs` 1300 (shape 2600, taps 2200, a wave 1000; a tap's window ±260 ms) |
 | 0.8 s | **The result:** dodged (the hero steps aside: short), guarded (guard animation), or hit (hurt animation) | `resultMs` 500, `dodgeResultMs` 250 |
 | ~1.05–1.3 s | The camera goes back; the player can attack again | `backMs` |
 
@@ -79,6 +80,25 @@ today). **A combo or a play already running when the beat starts** is cut off: t
 (Q128). This is the owner's point: a player who wants a full combo times it between the monster's attacks. A long bow
 draw is cancelled as today (`TouchPlay::f_CancelHold`).
 
+**Changed (the owner, 2026-12-03):** "when player is start to attack, monster can't interrupt the attack process, but monsters
+can still update to fill next time to attack" (the staff was cut off too often). With `battle.json`
+`"attack_holds_foe_fire": true` (the default), a monster's clock still fills while the hero's attack runs; once full it
+waits, its bar full, and strikes (its beat, its special's introduction, quick jabs too) as soon as the attack ends, and no
+new attack starts while one waits (`Game::f_FoeReadyToFire`). So a beat no longer cuts a play off; the rule above applies
+only with `false`. The hero's attack includes the short pause after his own hit (`attack_pause_ms`): the monsters' bars
+fill on through it too ("while player is during attack, monster still can update his power bar, not stop"); only a
+monster's hit pauses both sides. Monsters strike one at a time: while one's beat or special introduction is on, any
+other full one waits for its own. A bow's pull not yet started is not an attack running: a beat still lets it go.
+
+**In the code (2026-12-03):** these timing rules are pure logic in `toms::CombatSystem`
+(`src/core/game/systems/combat_system.h/.cpp`, its test `unit.combat_system_test`): a monster's clock (`FoeClock`: fill,
+stun, run of hits, power-up), when a full one strikes or waits (`f_FoeFire`), the pause after a hit (`CombatTiming`), and
+the rules read from battle.json (`CombatRules`). The game asks it each frame and does the rest (effects, sounds, beats,
+damage), split by area: `game_combat.cpp` (the fight's flow: start, frame, win/lose, target), `game_combat_foes.cpp`
+(the monsters: moves, clocks, attacks, events), `game_combat_hero.cpp` (the hero's attacks and hits),
+`game_combat_fx.cpp` (effects and sounds), `game_combat_rig.cpp` (the fighters' clips), `game_combat_3d.cpp` (the 3D
+stage), and `game_moment.cpp` (the attack beat).
+
 ### 2.3 The answers
 
 Each attack says which answers it takes. The guard button is always there unless the attack cannot be guarded.
@@ -93,6 +113,8 @@ Each attack says which answers it takes. The guard button is always there unless
 | **move** | dodges again and again: the magic sprays come in waves, swipe left or right each time | casters | the cells (as a boss's), shorter |
 | **cells** | today's boss cells | bosses | `cells` |
 
+- **Tap** (the owner, 2026-12-03: a click on the beat did not count): the tap counts when the finger comes down, `tapWindowMs` (260) before or after the ring closes; the hit waits for the late half. A tap on a monster during the beat answers it and never changes the target. Each tap is answered at once: on the beat, the "perfect" feel (its sound and shake), the inner ring bursting out green and 完美！ over the monster; too early, the miss sound, the ring red and 太早 (the hit still comes); while the instruction is read (the ring not yet closing), only the deny sound, the try kept.
+- **Swipes** (the owner, 2026-12-03: Capling's dodge "I did but still failed"): a dodge, a guard attack's dodge and a wave are judged while the finger moves, as soon as the swipe is `swipeMin` long, not when it lifts (a release held past the hit, or let go outside the game's picture, was lost; a drag that leaves the picture now still ends at its last point inside). Right: the "perfect" feel; wrong: the miss sound and the arrow red. The beat's arrow is white on a dark disc (`.tp.arrow.marrow`, `.tp.mback`): the old yellow one vanished on yellow monsters.
 - **Can't dodge** (owner, point 3): the attack shows a "can't dodge" sign (無法閃避) and only guard works.
 - **Can't guard** (proposal, Q130): the other way round: a "can't guard" sign (無法防禦), only the dodge works.
 - **No answer, or the wrong one:** the hit lands in full (as a missed guard today).

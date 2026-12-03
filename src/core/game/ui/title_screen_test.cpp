@@ -440,6 +440,14 @@ int main() {
         CHECK(l_oT.f_Cancel() == TitleAction::DismissFormatConfirm && l_oT.f_Page() == TitlePage::Settings, "Esc closes it, stays on Settings");
         l_oT.f_ClickRow(6);
         CHECK(l_oT.f_AnswerConfirm(true) == TitleAction::SetDownloadFormat && l_oT.f_FormatRow() == 1, "Yes chooses it (caller saves, relaunches)");
+        // Settings > Graphics (docs/engine/27): rows after the formats; each one acts at once (no prompt).
+        l_oT.f_SetGraphicsRows(6);
+        CHECK(l_oT.f_SettingsRowCount() == 14, "2 language + 3 style + 3 format + 6 graphics rows");
+        CHECK(l_oT.f_ClickRow(9) == TitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 1 && !l_oT.f_AnyConfirmOpen(),
+              "a graphics row: its option's next choice, no prompt");
+        CHECK(l_oT.f_ClickRow(7) == TitleAction::AskFormatChange, "the last format row is still a format row");
+        l_oT.f_Cancel();
+        l_oT.f_SetGraphicsRows(0);
         l_oT.f_SetFormatRows(0, 0);
 
         // A language row still opens the language prompt, not the style one.

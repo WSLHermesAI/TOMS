@@ -40,7 +40,7 @@ bool f_ParseNpc(const nlohmann::json& l_jJ, NpcDef& l_oOut, std::string* l_pErr)
     if (l_oOut.m_vLines.empty()) return l_fnFail("no chat line");
     const std::string l_strOrder = f_Str(l_jChat, toms::field::g_pszOrder);
     l_oOut.m_eOrder = l_strOrder == "stay" ? ChatOrder::Stay : l_strOrder == "random" ? ChatOrder::Random : ChatOrder::Loop;
-    if (l_jJ.contains(toms::field::g_pszTopics) && l_jJ[toms::field::g_pszTopics].is_object()) l_oOut.m_bMenuAlways = f_Str(l_jJ[toms::field::g_pszTopics], "menu") == "always";
+    if (l_jJ.contains(toms::field::g_pszTopics) && l_jJ[toms::field::g_pszTopics].is_object()) l_oOut.m_bMenuAlways = f_Str(l_jJ[toms::field::g_pszTopics], "menu") == "always";   // name-ok: a talk's topic menu, not the mini map's
     return true;
 }
 

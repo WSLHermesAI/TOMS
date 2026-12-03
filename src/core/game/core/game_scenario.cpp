@@ -304,7 +304,7 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
             m_jOnFoeDeath = l_jRules.value(toms::field::g_pszOnFoeDeath, nlohmann::json::object());
             m_oGrade = toms::f_GradeFromJson(l_jRules);
             m_oGuard = toms::f_GuardFromJson(l_jRules);
-            m_bComboHoldsMonsters = l_jRules.value(toms::field::g_pszComboHoldsMonsters, false);
+            m_oCombat.m_oRules = toms::f_CombatRulesFromJson(l_jRules, m_oCombat.m_oRules);   // its timing rules (combat_system.h)
             m_bComboRunsThroughAttacks = l_jRules.value(toms::field::g_pszComboRunsThroughAttacks, true);
         }
         // a boss's sequence (docs/gameplay/25): "gauntlet": its guards, fought one at a time before it
@@ -377,11 +377,14 @@ bool Game::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& l
         if (l_iI < 0) return l_fnBad("menu tab \"" + l_strTab + "\" (status, gear, items, events, cards, system)");
         f_OpenPlayerMenu(l_iI);
         // "page": "settings" opens the System tab's Settings page; "row": "downloadFormat" puts the cursor on its
-        // first Download format row (the web, docs/engine/26 §4.6)
+        // first Download format row (the web, docs/engine/26 §4.6); "graphics" on the first Graphics row
         if (l_jMenu.value(toms::field::g_pszPage, std::string()) == "settings") {   // name-ok: the scenario's own word
             m_eInGameMenuPage = InGameMenuPage::Settings;
             m_iInGameMenuSel = m_oLocale.f_LanguageIndex();
             if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDownloadFormat)
+                m_iInGameMenuSel = m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount;
+            // "row": "graphics": the first Graphics row (docs/engine/27)
+            if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszGraphics)
                 m_iInGameMenuSel = m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4;
         }
         // "row": "debug" (no page): the cursor on the System list's Debug: gameplay row (docs/gameplay/29 §2)
@@ -632,6 +635,14 @@ bool Game::f_ScenarioCheck(std::string& l_strReport) const {
         (m_jScenarioExpect.value(toms::field::g_pszViewMode, std::string()) == toms::view_mode::g_pszFirstPerson) != m_bFirstPerson)   // (docs/gameplay/29)
         l_fnFail(std::string("the view is ") + (m_bFirstPerson ? toms::view_mode::g_pszFirstPerson : toms::view_mode::g_pszAbove) + ", expected " +
                  m_jScenarioExpect.value(toms::field::g_pszViewMode, std::string()));
+    if (m_jScenarioExpect.contains(toms::field::g_pszGraphics) && m_jScenarioExpect[toms::field::g_pszGraphics].is_object())   // Settings > Graphics (docs/engine/27)
+        for (int l_iO = 0; l_iO < toms::gfx::g_iCount; l_iO++) {   // each option named: its chosen index (-1: auto)
+            const nlohmann::json& l_jG = m_jScenarioExpect[toms::field::g_pszGraphics];
+            if (!l_jG.contains(toms::f_GfxKey(l_iO))) continue;
+            const int l_iWant = l_jG.value(toms::f_GfxKey(l_iO), -1), l_iHave = m_oSettings.m_arrGfx[(size_t)l_iO];
+            if (l_iWant != l_iHave)
+                l_fnFail(std::string("graphics ") + toms::f_GfxKey(l_iO) + " is " + std::to_string(l_iHave) + ", expected " + std::to_string(l_iWant));
+        }
     if (m_jScenarioExpect.contains(toms::field::g_pszDebugWindow) &&
         m_jScenarioExpect.value(toms::field::g_pszDebugWindow, false) != m_bGameplayDebugShown)   // System > Debug: gameplay's window
         l_fnFail(std::string("the Debug: gameplay window is ") + (m_bGameplayDebugShown ? "open" : "closed"));
@@ -644,6 +655,23 @@ bool Game::f_ScenarioCheck(std::string& l_strReport) const {
         if (m_iMiniMapMarks < l_iMin || m_iMiniMapMarks > l_iMax)
             l_fnFail("the mini map shows " + std::to_string(m_iMiniMapMarks) + " question marks, expected " + std::to_string(l_iMin) + " to " + std::to_string(l_iMax));
         else std::fprintf(stderr, "[scenario] the mini map: %d question marks\n", m_iMiniMapMarks);
+    }
+    if (m_jScenarioExpect.contains(toms::field::g_pszRunAway) && m_jScenarioExpect[toms::field::g_pszRunAway].is_object()) {
+        // the floor's first monster that runs away (docs/gameplay/31): what it is doing, how far it went, how far he is
+        const nlohmann::json& l_jR = m_jScenarioExpect[toms::field::g_pszRunAway];
+        const toms::RunAway* l_pB = m_vRunAways.empty() ? nullptr : &m_vRunAways.front().second;
+        if (!l_pB) l_fnFail("no monster on this floor runs away");
+        else {
+            const std::string l_strMode = toms::RunAway::f_ModeName(l_pB->f_Mode());
+            std::fprintf(stderr, "[scenario] the run-away monster: %s at (%d,%d), %d step(s) taken, the player %d step(s) away\n",
+                         l_strMode.c_str(), l_pB->f_X(), l_pB->f_Y(), l_pB->f_Steps(), l_pB->f_PlayerSteps());
+            if (l_jR.contains(toms::field::g_pszMode) && l_jR[toms::field::g_pszMode].is_string() && l_jR[toms::field::g_pszMode].get<std::string>() != l_strMode)
+                l_fnFail("the run-away monster is in " + l_strMode + ", expected " + l_jR[toms::field::g_pszMode].get<std::string>());
+            if (l_jR.contains(toms::field::g_pszMinSteps) && l_pB->f_Steps() < l_jR[toms::field::g_pszMinSteps].get<int>())
+                l_fnFail("the run-away monster took " + std::to_string(l_pB->f_Steps()) + " step(s), expected at least " + l_jR[toms::field::g_pszMinSteps].dump());
+            if (l_jR.contains(toms::field::g_pszFartherThan) && l_pB->f_PlayerSteps() >= 0 && l_pB->f_PlayerSteps() <= l_jR[toms::field::g_pszFartherThan].get<int>())
+                l_fnFail("the player is " + std::to_string(l_pB->f_PlayerSteps()) + " step(s) from the run-away monster, expected more than " + l_jR[toms::field::g_pszFartherThan].dump());
+        }
     }
     if (m_jScenarioExpect.contains(toms::field::g_pszCameras) && m_jScenarioExpect[toms::field::g_pszCameras].is_number_integer() &&
         m_iFpCamPreset != m_jScenarioExpect[toms::field::g_pszCameras].get<int>())   // the first-person camera (0 near, 1 far, 2 high)

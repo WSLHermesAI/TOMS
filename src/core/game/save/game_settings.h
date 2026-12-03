@@ -6,6 +6,8 @@
 // Stored at save/settings.json (desktop) or /save/settings.json (browser, IDBFS).
 #pragma once
 #include "game_names.h"   // toms::download_format
+#include "graphics_options.h"   // toms::gfx: Settings > Graphics
+#include <array>
 #include <json.hpp>
 #include <string>
 
@@ -58,7 +60,14 @@ struct GameSettings {
     // "camera" (its place, "eyeHeight", "back", "pitch", "fov"), "fog" (stage3d.json's fog keys). Empty: stage3d.json's
     // (Set all to default empties it). Game::f_GameplayDebugToJson writes it, f_ApplyGameplayDebug reads it.
     nlohmann::json m_jGameplayDebug = nlohmann::json::object();
+    // Settings > Graphics (docs/engine/27): each option's chosen index (toms::gfx::Option), -1 = the device's default
+    // (a phone's or a desktop's). Saved under "graphics", only the chosen ones.
+    std::array<int, toms::gfx::g_iCount> m_arrGfx = f_GfxAuto();
+    static std::array<int, toms::gfx::g_iCount> f_GfxAuto() { std::array<int, toms::gfx::g_iCount> l_arrA{}; l_arrA.fill(-1); return l_arrA; }
 };
+
+// Settings > Graphics: an option's name under "graphics" in settings.json ("res3d", "lighting", ...).
+const char* f_GfxKey(int l_iOption);
 
 nlohmann::json f_ToJson(const GameSettings& l_oS);
 GameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ);

@@ -66,6 +66,9 @@ struct SessionOptions {
     bool        m_bEnableDebugUi = true;  // ImGui windows (F1 / F2 / Tab stage select / toasts)
     // Mobile: grow the UI objects (Game::setUiScale). 1.0 = unchanged. The web host sets these on small screens.
     float       m_fUiScale  = 1.0f;
+    // A phone (Android, iOS; the web: a small or touch screen; --phone): Settings > Graphics' "Auto" is the phone's
+    // (docs/engine/27: 720 3D, simple light and fog, one stair light).
+    bool        m_bPhone = false;
     // The design canvas (canvas.h): 0 x 0 = follow the screen's shape (landscape or portrait, live; the owner
     // 2026-10-25); a size = always that one, letterboxed (--design=WxH; the screenshot tests pin 1024 x 768).
     uint32_t    m_uDesignW = 0, m_uDesignH = 0;
@@ -158,6 +161,7 @@ private:
     int m_iUiWatchMs = 0;
     std::array<bool, (size_t)Key::Count> m_arrKeyWas{};
     bool m_bMouseWasDown = false;
+    float m_fLastBx = 0.0f, m_fLastBy = 0.0f;   // the pointer's last place inside the game's picture (design px)
     bool m_bAnyButtonWasDown = false;              // any mouse button, last frame (a won battle goes on with any)
     bool m_bSwallowPress = false;                  // that press went on from a won battle: the UI never sees it
     bool m_bMousePressFree = false;                // the current press hit no UI element (map click)

@@ -7,7 +7,15 @@
 //
 // The model is a glTF binary (.glb) in memory, read by the same loader as any model (gltf::f_LoadModelFromMemory with
 // the base folder <assets>/stage3d), so the floor is drawn, lit and shadowed like the battle stage's props.
+//
+// Two ways to draw the walls (stage3d.json "cull" "instancedWalls"; docs/gameplay/24 §8.2):
+//   merged (false): every wall face and top baked into the model: 2 draws, every wall each frame, nothing per frame;
+//   instanced (true): the model holds one wall face (node "walls") and one wall top (node "tops"), a metre each; the
+//     faces and tops to draw are the nodes' instances (f_FloorWallPieces gives them all; the stage keeps only those the
+//     camera can see, again when the hero moves). The same picture: the walls' UVs repeat every metre either way.
 #pragma once
+#include <glm/glm.hpp>
+
 #include <string>
 #include <vector>
 
@@ -16,6 +24,19 @@ namespace toms::next {
 // walls: the map's rows, '#' = a wall, 'U' / 'D' = stairs up / down (anything else is open ground). look: the folder under stage3d/looks/.
 // stairShade: the stairs' treads are the ground's texture times this (darker, so they stand out from the floor).
 std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::string& l_strLook, float l_fWallHeight = 1.0f,
-                           float l_fGroundRepeat = 2.0f, float l_fStairShade = 0.5f);
+                           float l_fGroundRepeat = 2.0f, float l_fStairShade = 0.5f, bool l_bInstancedWalls = false);
+
+// The instanced model's node names
+inline constexpr const char g_pszWallNode[] = "walls";
+inline constexpr const char g_pszTopNode[] = "tops";
+
+// One wall face or top: where its node's piece goes (its instance matrix) and its box in the world.
+struct WallPiece {
+    glm::mat4 m_mat4Place{1.0f};
+    glm::vec3 m_v3Min{0.0f}, m_v3Max{0.0f};
+    bool m_bTop = false;
+};
+// Every face (only where the cell beside is open) and every top of the floor's walls: the merged model's own.
+std::vector<WallPiece> f_FloorWallPieces(const std::vector<std::string>& l_vWalls, float l_fWallHeight);
 
 }  // namespace toms::next

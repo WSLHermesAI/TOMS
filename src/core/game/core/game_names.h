@@ -281,6 +281,7 @@ inline constexpr const char g_pszEvent[]           = "event_";
 inline constexpr const char g_pszPool[]            = "pool_";
 inline constexpr const char g_pszCage[]            = "cage:";   // a floor's cage round a villager: "cage:blacksmith" (docs/gameplay/30 §2)
 inline constexpr const char g_pszNpc[]             = "npc:";
+inline constexpr const char g_pszMonster[]         = "monster:";   // a floor's monster: "monster:slime"
 }  // namespace key_prefix
 
 // A monster attack's beat (docs/gameplay/27 §2): what the player answers with, the monster's pose, a way.
@@ -359,6 +360,30 @@ inline constexpr const char g_pszFirstPerson[] = "firstPerson";   // at his eyes
 namespace flag {
 inline constexpr const char g_pszSmithHome[] = "home.blacksmith";   // the blacksmith rescued: the smith's upgrades (docs/gameplay/30)
 }  // namespace flag
+
+// A monster's behaviour on the floor (data/monster_behaviors.json "type"; docs/gameplay/31): what its brain does.
+namespace behavior {
+inline constexpr const char g_pszRunAway[] = "runAway";   // wanders round its area, runs from the player (run_away.h)
+}  // namespace behavior
+
+// What a run-away monster is doing (run_away.h RunAway::Mode; a scenario's "runAway" "mode").
+namespace behavior_mode {
+inline constexpr const char g_pszPause[]  = "pause";    // waiting before its next walk
+inline constexpr const char g_pszWander[] = "wander";   // walking to a tile of its area
+inline constexpr const char g_pszFlee[]   = "flee";     // running from the player
+inline constexpr const char g_pszRest[]   = "rest";     // out of breath: the player can catch it
+}  // namespace behavior_mode
+
+// A behaviour's "miniMap": when its question mark shows.
+namespace mini_map_show {
+inline constexpr const char g_pszAlways[] = "always";   // in the mini map's range, even on tiles not seen yet
+inline constexpr const char g_pszSeen[]   = "seen";     // as any monster: on tiles seen
+}  // namespace mini_map_show
+
+// What a monster carries over its head (a behaviour's "carry").
+namespace carry {
+inline constexpr const char g_pszChest[] = "chest";   // a treasure box, drawn in flat colours
+}  // namespace carry
 
 namespace item_type {
 inline constexpr const char g_pszStory[]    = "story";      // a gate's key: nothing to use

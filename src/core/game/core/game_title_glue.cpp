@@ -206,6 +206,7 @@ void Game::f_HandleTitleAction(toms::TitleAction l_eA) {
             if (l_iRow >= 0 && l_iRow < (int)l_vRows.size()) f_ApplyDownloadFormat(l_vRows[(size_t)l_iRow]);
             break;
         }
+        case toms::TitleAction::CycleGraphics:       f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::TitleAction::AskNewGameInSlot:
         case toms::TitleAction::DismissNewGameConfirm:

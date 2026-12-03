@@ -145,8 +145,9 @@ void Game::f_InGameMenuMove(int l_iDelta) {
         int l_iN = std::max(1, (int)f_HubMenuOrder().size());
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else {
-        // languages, the art style rows (none when only the original exists), reduce effects, battle speed, 3D battle, view size
-        int l_iN = std::max(1, m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + f_SettingsDownloadRowCount());   // + reduce effects, speed, 3D, view size, download formats
+        // languages, the art style rows (none when only the original exists), reduce effects, battle speed, 3D battle, view size,
+        // the Graphics rows (docs/engine/27), the download formats
+        int l_iN = std::max(1, m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + f_SettingsDownloadRowCount());
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     }
 }
@@ -275,10 +276,14 @@ void Game::f_InGameMenuActivate() {
         f_CycleViewScale();      // docs/gameplay/24: x1 -> x1.5 -> x2 -> x3
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_iInGameMenuSel >= m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 &&
-               m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + f_SettingsDownloadRowCount()) {
+               m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount) {
+        f_CycleGfx(m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4));   // Settings > Graphics (docs/engine/27)
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    } else if (m_iInGameMenuSel >= m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount &&
+               m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + f_SettingsDownloadRowCount()) {
         // Download format (the web, docs/engine/26 §4.6): another one asks "relaunch?" first; one this GPU cannot use: no
         const std::vector<int> l_vRows = f_DownloadRows();   // only the formats this GPU can use are rows
-        const int l_iIdx = l_vRows[(size_t)(m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4))];
+        const int l_iIdx = l_vRows[(size_t)(m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount))];
         if (l_iIdx == f_DownloadFormatIndex()) { m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
         m_bInGameLangConfirmOpen = true;
         m_bInGameConfirmIsStyle = false;

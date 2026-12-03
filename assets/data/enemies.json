@@ -161,6 +161,20 @@
     "gold": 4,
     "draft": true
   },
+  "loot_runner": {
+    "attacks": [{"pose": "lunge", "answer": "tap"}],
+    "name": { "zh_TW": "搬寶小鬼", "en": "Loot Runner" },
+    "sprite": "m_sprout_imp.png",
+    "behavior": "runAway",
+    "hp": 30, "body": 1,
+    "atk": 10,
+    "def": 1,
+    "exp": 10,
+    "weaponExp": 2,
+    "drops": [{"item": "gem_atk", "chance": 1.0}, {"item": "potion_red", "chance": 1.0}, {"item": "mat_star_dust", "chance": 0.5}],
+    "gold": 40,
+    "_what": "carries a treasure box round the floor and runs from the player (monster_behaviors.json runAway, docs/gameplay/31); weak, but it gives a lot when caught"
+  },
   "sprout_imp": {
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "芽苗小鬼", "en": "Sprout Imp" },

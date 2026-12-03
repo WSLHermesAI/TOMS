@@ -3,6 +3,6 @@
   "scene": "battle",
   "player": { "hp": 99999 },
   "battle": { "enemy": "golem", "hp": 9999, "atk_interval_ms": 1500, "play": "weapon" },
-  "test": { "frames": 260, "drags": "300:640:470:640:6@212" },
+  "test": { "frames": 420, "drags": "300:640:470:640:6@240" },
   "expect": { "battleEvents": { "moment": 1, "hit": 1, "dodge": 0 } }
 }

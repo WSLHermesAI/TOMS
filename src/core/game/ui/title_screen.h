@@ -69,6 +69,8 @@ enum class TitleAction {
     SetDownloadFormat,
     // Answered No (or Esc): nothing changes.
     DismissFormatConfirm,
+    // A Graphics row (docs/engine/27): the caller takes that option's next choice (f_GraphicsRow()) and saves it.
+    CycleGraphics,
 };
 
 class TitleScreen {
@@ -105,7 +107,11 @@ public:
     void f_SetFormatRows(int l_iCount, int l_iCurrent);
     int f_FormatCount() const { return m_iFormatCount; }
     int f_FormatRow() const { return m_iFormatRow; }         // the chosen row (after SetDownloadFormat: the new one)
-    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iFormatCount; }
+    // Settings > Graphics (docs/engine/27): rows after the download formats, one per option (toms::gfx::Option).
+    void f_SetGraphicsRows(int l_iCount);
+    int f_GraphicsCount() const { return m_iGfxCount; }
+    int f_GraphicsRow() const { return m_iGfxRow; }          // the row CycleGraphics was about
+    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iFormatCount + m_iGfxCount; }
 
     void f_SetSummaries(std::vector<SlotSummary> l_vS) { m_vSlots = std::move(l_vS); }
     const std::vector<SlotSummary>& f_Summaries() const { return m_vSlots; }
@@ -199,6 +205,9 @@ private:
     int m_iConfirmFormatRow = 0;      // the row the dialog is about
     bool m_bConfirmFormatYes = true;
     void f_CloseFormatConfirm() { m_bConfirmFormat = false; m_iConfirmFormatRow = 0; m_bConfirmFormatYes = true; }
+
+    int m_iGfxCount = 0;
+    int m_iGfxRow = 0;
 };
 
 } // namespace toms

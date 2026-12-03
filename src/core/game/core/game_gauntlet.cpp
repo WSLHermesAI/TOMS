@@ -32,7 +32,7 @@ std::vector<EnemyInst> Game::f_GauntletGuards(const EnemyInst& l_oBoss, const st
         const int l_iCount = std::clamp(l_jG.value(toms::field::g_pszCount, 3), 0, 8);
         for (const Entity& l_oE : m_oSt.m_vEntities) {
             if ((int)l_vIds.size() >= l_iCount) break;
-            if (l_oE.m_strKind.rfind("monster:", 0) != 0 || l_oE.m_strId == l_oBoss.m_strId || f_IsGauntletBoss(l_oE.m_strId)) continue;
+            if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0 || l_oE.m_strId == l_oBoss.m_strId || f_IsGauntletBoss(l_oE.m_strId)) continue;
             if (std::find(l_vIds.begin(), l_vIds.end(), l_oE.m_strId) == l_vIds.end()) l_vIds.push_back(l_oE.m_strId);
         }
     }

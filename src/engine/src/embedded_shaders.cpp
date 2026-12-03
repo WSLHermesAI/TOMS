@@ -102,6 +102,7 @@
 #include "spirv/vs_rml.sc.bin.h"
 #include "spirv/fs_rml.sc.bin.h"
 #endif
+#ifndef __EMSCRIPTEN__   // GLES 3 (Android, the desktop's GLES); the web is WebGPU only (docs/engine/27 §5)
 #include "essl/vs_mesh.sc.bin.h"
 #include "essl/vs_mesh_inst.sc.bin.h"
 #include "essl/vs_mesh_animtex.sc.bin.h"
@@ -123,6 +124,7 @@
 #include "essl/fs_imgui.sc.bin.h"
 #include "essl/vs_rml.sc.bin.h"
 #include "essl/fs_rml.sc.bin.h"
+#endif
 
 // WebGPU in the browser (TOMS_WEB_WEBGPU): WGSL, compiled by src/engine/CMakeLists.txt's toms_wgsl_shaders.
 #if defined(TOMS_SHADER_HAS_WGSL)
@@ -251,10 +253,12 @@ bool f_Pick(ShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, ProgramBlo
     case bgfx::RendererType::Vulkan:
         TOMS_PROGRAMS(spv);
 #endif
-    case bgfx::RendererType::OpenGLES:     // also the web build (bgfx's WebGL2 backend reports GLES)
+#ifndef __EMSCRIPTEN__
+    case bgfx::RendererType::OpenGLES:     // Android's GLES 3 (the web has no WebGL backend any more)
         TOMS_PROGRAMS(essl);
+#endif
 #if defined(TOMS_SHADER_HAS_WGSL)
-    case bgfx::RendererType::WebGPU:       // the web build's first choice (docs/engine/01)
+    case bgfx::RendererType::WebGPU:       // the web build's only renderer (docs/engine/27 §5)
         TOMS_PROGRAMS(wgsl);
 #endif
     default:

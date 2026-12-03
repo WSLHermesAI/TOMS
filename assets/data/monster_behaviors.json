@@ -1,0 +1,22 @@
+{
+  "about": "Monster behaviours on the floor (docs/gameplay/31_MONSTER_BEHAVIOURS.md). A monster takes one by name: \"behavior\": \"<name>\" in its enemies.json record, or in the stage file's object (objects.\"x,y\".behavior, which wins). A monster with none stands still. Times are in ms, distances in tiles (the player's steps round walls). The player's held step is 110 ms.",
+  "behaviors": {
+    "runAway": {
+      "type": "runAway",
+      "_what": "Wanders from A to B round its area now and then; runs from the player once he is near; tires and rests, so he can catch it.",
+      "areaRadius": 3,
+      "wanderStepMs": 650,
+      "pauseMs": [1200, 3500],
+      "fleeWithin": 4,
+      "fleeStepMs": 190,
+      "fleeAtLeastMs": 1500,
+      "calmBeyond": 7,
+      "tiredAfterMs": 5000,
+      "restMs": 1400,
+      "newHome": true,
+      "miniMap": "always",
+      "carry": "chest",
+      "hop": 0.12
+    }
+  }
+}

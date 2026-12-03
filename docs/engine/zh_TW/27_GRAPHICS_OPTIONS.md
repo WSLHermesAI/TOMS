@@ -1,0 +1,92 @@
+> 英文原文：[27_GRAPHICS_OPTIONS.md](../27_GRAPHICS_OPTIONS.md)
+
+# 27 — 畫面選項、手機預設值，以及 web 只用 WebGPU
+
+擁有者，2026-12-03：「有些手機在 3D 視角下很慢」，接著「把所有效能選項加到畫面設定（標題畫面的設定也要），讓我可以測試；
+手機預設解析度用 720x1280 / 1280x720；現在只考慮 WebGPU，不再用 WebGL」。擁有者並選擇：web 版只用 WebGPU，原生 Android
+（Vulkan / GLES）與 Windows（D3D11）維持原本的渲染器。
+
+## 1. 選項
+
+設定 > **畫面**：遊戲內設定頁（系統 > 設定，在「畫面範圍」之後）與標題的設定頁（在語言、美術風格、web 的下載格式之後）各有六列。
+點一列會換到下一個選項並立即存檔（`settings.json` `"graphics"`）。選項輪流：**自動 → 第一個 → … → 最後一個 → 自動**。
+「自動」是裝置的預設值，該列會顯示實際使用的值，例如「3D 解析度：自動（720）」。
+
+| 選項（`settings.json` 鍵） | 選擇 | 桌機預設 | 手機預設 | 改變什麼 |
+|---|---|---|---|---|
+| 3D 解析度（`res3d`） | 螢幕、1080、720、540（短邊） | 螢幕 | **720** | 3D 畫面（行走樓層、戰鬥舞台）畫在同比例的較小畫面上，再平滑地拉伸到螢幕。2400 × 1080 選 720 → 1600 × 720；1920 × 1080 → 1280 × 720；直式 1080 × 1920 → 720 × 1280。螢幕不比選項大時維持原尺寸。UI 與 2D 圖仍然清晰。 |
+| 光影（`lighting`） | 完整、簡單 | 完整 | **簡單** | 簡單：不用細節貼圖（金屬/粗糙、法線、遮蔽、反射），每個像素只讀底色與自發光。燈光、霧與環境光保留。 |
+| 樓梯燈光（`stairLights`） | 3、1、無 | 3 | **1** | 行走樓層上樓梯的點光源，最近的優先。每一盞都要算每個受光像素。 |
+| 幀率（`frameRate`） | 螢幕、60、30 | 螢幕 | 螢幕 | 螢幕：每次螢幕更新一幀（vsync）。60 / 30：最多這麼多。桌機在一幀後等待；web 跳過太早的瀏覽器呼叫（60 Hz 手機選 30 = 每隔一次）。腳本執行與 `--bench` 時不限制。 |
+| 霧（`fog`） | 平滑、簡單 | 平滑 | **簡單** | 簡單：每格一個霧值（`stage3d.json` fog `"mode": "cheap"`），沒有平滑邊緣。平滑則使用 `stage3d.json` 自己的設定。 |
+| 陰影（`shadows`） | 開、關 | 開 | 開 | 月光的陰影貼圖。手機與 web 本來就沒有（`battle_stage.cpp`）；桌機關掉可省下陰影的繪製。 |
+
+這些和原有的列並存。「3D 戰鬥：完整 / 輕量 / 關」（輕量：沒有陰影也沒有點光源）仍然疊加在上面。
+
+### 1.1 哪些裝置算手機
+
+- Android 與 iOS 版一律是手機。
+- web 在小螢幕時算手機（`innerWidth < 900` 或 `innerHeight < 560`，與 UI 放大 1.5 倍的條件相同），主要指標是手指時也算
+  （`matchMedia('(pointer: coarse)')`：手機與平板）。
+- 桌機只有加 **`--phone`** 時算手機，用來在 Windows 上測試手機預設值。
+
+## 2. 程式
+
+- `src/core/game/save/graphics_options.h`：純函式的部分。內容有選項、各自的選擇、手機與桌機的預設值、`f_Resolve`
+  （選擇或預設 → 代表什麼）、`f_Next`（經過「自動」輪流）與 `f_Target3D`（3D 畫面的尺寸）。由 `unit.graphics_options_test`
+  測試。
+- `GameSettings::m_arrGfx`（`game_settings.h/.cpp`）：每個選項一個索引，-1 = 自動。只寫入有選擇的選項，放在 `"graphics"` 下；
+  不合法的值讀成自動。
+- `Game::f_SetPhone` / `f_Gfx()` / `f_Gfx3DSize` / `f_CycleGfx` / `f_GfxRowText`（`game.h`、`game_walk3d.cpp`）。由主機告知是否為手機
+  （`main_sdl.cpp` → `SessionOptions::m_bPhone` → `GameSession`）。
+- `GameSession::f_Frame` → `f_ApplyGfx`：每個 3D 鏡頭（戰鬥與行走）取得畫面尺寸、簡單光影與陰影設定。行走樓層另外把樓梯燈光
+  減到選項的數量，霧改成簡單。
+- `GltfRenderer::Frame` `m_uTargetW/H`、`m_bSimpleLight`（`gltf_renderer.h/.cpp`）：
+  - 較小的畫面：不透明與半透明 view 畫進離屏 frame buffer（RGBA8；桌機上 shader 輸出線性值，所以用 sRGB；加上 D24S8 深度）。
+    新增的最後一個 view（`m_u16Views` 現在是陰影格 + 3）用 layer 程式（`vs_sprite` + `fs_layer`，mode 0：單純複製）以線性過濾
+    拉伸到 backbuffer。原點在左下的後端會上下翻轉。回到完整尺寸時釋放緩衝。
+  - 簡單光影：`f_SubmitPrimitive` 把細節貼圖的位置綁成「沒有」，shader 本身的分支就會跳過那些讀取，所以不需要新的 shader。
+- 幀率：`main_sdl.cpp` 的 `f_CapFrameRate`（桌機：`SDL_DelayPrecise`）與 `f_WebFrame`（web：跳過太早的呼叫）。
+- 設定列：
+  - 遊戲內：`game_ui.cpp`，由 `game_store.cpp` 選列；下載格式的列往下移 6 列；
+  - 標題：`TitleScreen::f_SetGraphicsRows`、`TitleAction::CycleGraphics`，在 `game_title_glue.cpp` 處理；
+  - 文字：`settings.graphics_section`、`settings.gfx_*`（zh_TW、en）。
+- 標題的設定清單現在可以捲動（`title.rcss` `#page.langs.compact`），選到的列會保持在畫面內（`game_ui.cpp`、
+  `toms::ui::g_pszTitleRowSelected`）。
+- 情境：`"menu": {"page": "settings", "row": "graphics"}` 把游標放在第一個畫面列；`"expect": {"graphics": {"res3d": 0, ...}}`
+  檢查選擇的索引（`tests/scenarios/menu_settings_graphics`）。
+
+## 3. 桌機上的量測（確認選項有效，不是手機的數字）
+
+Release，`walk_first_person`，1600 × 900，桌機獨立顯卡。每張畫面都用眼睛檢查過：
+
+- 540：3D 較柔和、方向正確、顏色相同；UI 清晰。
+- 簡單光影、簡單霧、無樓梯燈、無陰影：木頭較平，沒有陰影的繪製（`[battle3d] a frame: 6 draw calls, 0 shadow draws`）。
+- 拉伸多一次 draw call。
+
+手機的提升主要來自 3D 解析度：2400 × 1080 的螢幕改成 720 只剩 44% 的像素。其次是簡單光影（每個像素少讀 4 張貼圖）和
+1 盞樓梯燈（原本 3 盞）。實際數字由擁有者在手機上量。
+
+## 4. 在 Windows 上測試
+
+- `toms_game.exe --phone`：手機的預設值。
+- 設定 > 畫面，或標題的設定：改任何一列，行走樓層立即反映。
+- 測試：
+  - `unit.graphics_options_test`：選擇、預設值、3D 尺寸、`settings.json`；
+  - `scenario.menu_settings_graphics`：遊戲內的列；
+  - `unit.title_screen_test`（在 `tests/test_switches.json` 中關閉）：標題的列。
+
+## 5. Web：只用 WebGPU（2026-12-03）
+
+以前 web 先用 WebGPU，不行時改用 WebGL2（docs/engine/01 §6.1）。現在：
+
+- `cmake/TomsDependencies.cmake`：Emscripten 上 `TOMS_WEB_WEBGPU` 一律 ON；bgfx 只定義 `BGFX_CONFIG_RENDERER_WEBGPU=1`，
+  所以沒有 GLES / WebGL 後端。
+- `src/engine/CMakeLists.txt`：web 上沒有 bgfx 的 shader profile（`TOMS_SHADER_PROFILES ""`；`toms_compile_shaders` 這時什麼都不做），
+  只有 WGSL（`toms_wgsl_shaders`）。web 上的 `embedded_shaders.cpp` 沒有 ESSL。
+- `bgfx_host.cpp`：web 一律要求 WebGPU，不換其他渲染器。無法啟動時，錯誤訊息會列出支援 WebGPU 的瀏覽器。
+- `src/game/CMakeLists.txt`：拿掉 `-sMIN_WEBGL_VERSION` / `-sMAX_WEBGL_VERSION`。
+- `shell.html`：拿掉 `?webgl` 與 `?gldebug`（其 WebGL 掛鉤）。沒有 `navigator.gpu` 的瀏覽器會立即看到訊息：
+  Chrome / Edge 113 以上、Safari 26 以上、Windows 上的 Firefox 141 以上；手機上是 Android 12 以上的 Chrome，或 iOS 26 以上的 Safari。
+- 原生 Android 維持 Vulkan（GLES 3 備援），桌機維持 D3D11（以及測試用的其他後端）：擁有者選擇只改 web。
+- `tools/web_smoke_test.mjs` 在沒有 WebGPU 的機器（軟體 GPU）上，現在會停在 WebGPU 訊息，而不是改用 WebGL2。

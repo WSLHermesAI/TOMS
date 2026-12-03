@@ -7,7 +7,7 @@
 // Usage, once per frame:
 //   GltfRenderer::Frame f;  f.view = ...; f.proj = projection(...); f.eye = ...; f.lights = {...};
 //   f.boundsMin / boundsMax = what the shadows must cover (the scene, its floor)
-//   renderer.begin(viewId, f, width, height);    // views viewId .. viewId + kViews - 1
+//   renderer.begin(viewId, f, width, height);    // views viewId .. viewId + m_u16Views - 1
 //   renderer.draw(*gpu, pose, placement);        // as many models as you like (they cast and receive)
 //   renderer.lines(points);                      // optional debug lines (grid, skeleton)
 //
@@ -42,7 +42,7 @@ class GltfRenderer {
 public:
     static constexpr int m_iMaxLights = 4;
     static constexpr int m_iMaxShadowTiles = 24;
-    static constexpr uint16_t m_u16Views = m_iMaxShadowTiles + 2;   // shadow tiles, opaque, blended
+    static constexpr uint16_t m_u16Views = m_iMaxShadowTiles + 3;   // shadow tiles, opaque, blended, the stretch (Frame m_uTargetW)
 
     struct Light {
         enum class Type { Directional, Point, Spot };
@@ -91,6 +91,11 @@ public:
         // (w <= 0: off). The walls between the first-person camera and the hero.
         glm::vec4 m_v4SeeThrough{0.0f};
         float m_fSeeThroughAlpha = 0.5f;        // how much of the wall stays (f_DrawSeeThrough's pass): 0.5 half
+        // Settings > Graphics (docs/engine/27). A smaller picture: the colour views are drawn into m_uTargetW x m_uTargetH
+        // (0, or the screen's own size: straight to the screen), then stretched onto the screen (smoothly) in the last
+        // view. Simple light: no detail textures (metal/rough, normal, occlusion, specular): the base colour, the lights.
+        uint32_t m_uTargetW = 0, m_uTargetH = 0;
+        bool m_bSimpleLight = false;
     };
     static std::vector<Light> f_DefaultLights();
 
@@ -171,6 +176,8 @@ public:
     // after f_Draw for the models whose parts may hide the point (the walking floor's walls).
     void f_DrawSeeThrough(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f));
     const Stats& f_Stats() const { return m_oStats; }
+    // The size the colour views drew at this frame (the screen's, or Frame m_uTargetW x m_uTargetH).
+    void f_DrawSize(uint32_t& l_uW, uint32_t& l_uH) const;
 
 private:
     void f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_oP, const gltf::Material& l_oMat, const std::function<void()>& l_fnGeometry,

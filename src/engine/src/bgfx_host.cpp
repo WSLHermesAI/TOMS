@@ -96,7 +96,7 @@ bgfx::RendererType::Enum f_ParseRendererName(const std::string& l_strIn) {
     if (l_strN == "gles" || l_strN == "opengles" || l_strN == "webgl") return bgfx::RendererType::OpenGLES;
     if (l_strN == "webgpu" || l_strN == "wgpu") return bgfx::RendererType::WebGPU;
 #if defined(__EMSCRIPTEN__) && BGFX_CONFIG_RENDERER_WEBGPU
-    return bgfx::RendererType::WebGPU;   // the web: WebGPU first; bgfx falls back to WebGL2 when it cannot start (Init::fallback)
+    return bgfx::RendererType::WebGPU;   // the web: WebGPU only (docs/engine/27 §5), whatever was asked
 #else
     return bgfx::RendererType::Count;
 #endif
@@ -151,11 +151,20 @@ bool f_BgfxHostInit(const BgfxHostConfig& l_oCfg, std::string& l_strError) {
     l_oInit.swapChain.flags  = g_uSwapChainFlags;
     l_oInit.reset = f_BgfxHostResetFlags();
     l_oInit.callback = &g_oCallback;
-    l_oInit.fallback = true;   // the asked renderer cannot start: the next one (the web: WebGPU, then WebGL2)
+#ifdef __EMSCRIPTEN__
+    l_oInit.fallback = false;   // the web: WebGPU or nothing (no WebGL backend; docs/engine/27 §5)
+#else
+    l_oInit.fallback = true;   // the asked renderer cannot start: the next one
+#endif
     if (!bgfx::init(l_oInit)) {
+#ifdef __EMSCRIPTEN__
+        l_strError = "WebGPU could not start. The game needs a browser with WebGPU (Chrome or Edge 113+, Safari 26+, "
+                     "Firefox 141+ on Windows) and a GPU it allows.";
+#else
         l_strError = std::string("bgfx::init failed for renderer '") +
                 (l_eType == bgfx::RendererType::Count ? "auto" : bgfx::getRendererName(l_eType)) +
                 "'. Update the GPU driver, or start with --renderer=d3d11 (or opengl).";
+#endif
         return false;
     }
     g_bReady = true;

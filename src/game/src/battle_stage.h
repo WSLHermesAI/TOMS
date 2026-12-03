@@ -21,6 +21,7 @@
 #include "gltf_environment.h"
 #include "gltf_model.h"
 #include "gltf_renderer.h"
+#include "floor_mesh.h"      // WallPiece: the walking floor's instanced walls
 
 #include <json.hpp>
 
@@ -58,6 +59,10 @@ public:
         struct Point { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fIntensity = 1.0f, m_fRange = 6.0f; };
         std::vector<Point> m_vPoints;   // fires, flashes: strongest first; the renderer takes up to 3 beside the moon
         bool m_bLight = false;          // Settings > 3D battle: light (Q95): no shadows, no point lights (the moon and the sky only)
+        // Settings > Graphics (docs/engine/27): the picture's size (0: the screen's; else drawn this big, stretched onto it),
+        // simple light (no detail textures), the moon's shadows.
+        uint32_t m_uTargetW = 0, m_uTargetH = 0;
+        bool m_bSimpleLight = false, m_bShadows = true;
         // The walking floor's fog (docs/gameplay/28_STAGE_FOG.md; the battle has none): clear around m_v2Center (x, z),
         // gone into m_v3Color by m_fFade metres; the seen map (one byte a tile, w x h) uploaded when its version changes.
         struct Fog {
@@ -79,6 +84,18 @@ public:
     void f_HiddenFrame() { m_fShown = 0.0f; }   // a frame without the stage: the next battle fades in again
     // This row cannot load (it failed): the battle keeps its painted backdrop.
     bool f_Failed(const std::string& l_strRowKey) const { return m_strFailedKey == l_strRowKey; }
+
+    // The walking floor's walls as instances (its floor prop's "instancedWalls"; docs/gameplay/24 §8.2). The host asks
+    // again only when its key changes (the hero's tile, his facing, the view, the window): f_WallsNeedCull, then
+    // f_CullWalls keeps the faces and tops inside any of the views given (where the camera is, where it is going), and
+    // those whose shadow falls inside one (no views: all of them). Until the first ask, every piece is drawn.
+    bool f_WallsNeedCull(uint64_t l_u64Key) const { return m_spWallModel && m_bReady && l_u64Key != m_u64WallKey; }
+    void f_CullWalls(uint64_t l_u64Key, const std::vector<glm::mat4>& l_vViewProj);
+    int f_WallPiecesShown() const { return m_spWallModel ? m_iWallShown : -1; }   // (-1: the walls are merged)
+    int f_WallPiecesAll() const { return (int)m_vWallPieces.size(); }
+    int f_WallCulls() const { return m_iWallCulls; }   // how many times f_CullWalls ran (a count since the start)
+    // A camera's view-projection, as f_Draw makes it (wider by l_fMoreFovDeg: a margin for culling).
+    static glm::mat4 f_ViewProj(const Camera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg = 0.0f);
 
 private:
     struct Model {
@@ -103,6 +120,9 @@ private:
         GltfRenderer::Frame m_oLook;
         glm::vec3 m_v3BoundsMin{-10.0f, 0.0f, -10.0f}, m_v3BoundsMax{10.0f, 8.0f, 10.0f};
         double m_dCpuMs = 0.0;
+        std::shared_ptr<Model> m_spWallModel;   // the floor with instanced walls (else none)
+        std::vector<WallPiece> m_vWallPieces;
+        int m_iWallNode = -1, m_iTopNode = -1;
     };
     static std::shared_ptr<Loaded> f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir);
     bool f_Upload(Loaded& l_oL, std::string& l_strError);
@@ -125,6 +145,11 @@ private:
     glm::vec3 m_v3BoundsMin{-10.0f, 0.0f, -10.0f}, m_v3BoundsMax{10.0f, 8.0f, 10.0f};
     float m_fShown = 0.0f;                      // the fade in: 0 dark .. 1 as lit
     int m_iFramesDrawn = 0;                     // (the log's one line of draw counts)
+    std::shared_ptr<Model> m_spWallModel;       // instanced walls (f_CullWalls)
+    std::vector<WallPiece> m_vWallPieces;
+    int m_iWallNode = -1, m_iTopNode = -1, m_iWallShown = 0, m_iWallCulls = 0;
+    uint64_t m_u64WallKey = 0;                  // the key of the last cull (0: none yet)
+    double m_dWallCullUs = 0.0;                 // the culls' time, summed (their log line)
 };
 
 }  // namespace toms::next

@@ -30,8 +30,9 @@ body { z-index: 50; }
 
 #hint { position: absolute; left: 30px; bottom: 16px; font-size: 15px; color: #cad0e1; }
 
-#confirm  { position: absolute; left: 232px; top: 279px; width: 560px; height: 210px; text-align: center; word-break: break-word; }
-#confirm.with-body { top: 254px; height: 260px; }
+/* every confirm box in the middle of the window, whatever its size (the owner, 2026-12-03) */
+#confirm  { position: absolute; left: 50%; top: 50%; margin-left: -280px; margin-top: -105px; width: 560px; height: 210px; text-align: center; word-break: break-word; }
+#confirm.with-body { margin-top: -130px; height: 260px; }
 #question { margin-top: 50px; padding: 0 20px; font-size: 26px; color: #f9e9b1; }
 #confirm.with-body #question { margin-top: 34px; }
 #body     { margin-top: 12px; padding: 0 20px; font-size: 18px; color: #cad0e1; }

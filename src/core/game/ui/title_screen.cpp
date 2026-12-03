@@ -72,6 +72,11 @@ void TitleScreen::f_SetFormatRows(int l_iCount, int l_iCurrent) {
     if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
 }
 
+void TitleScreen::f_SetGraphicsRows(int l_iCount) {
+    m_iGfxCount = std::max(0, l_iCount);
+    if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
+}
+
 void TitleScreen::f_SetStyleIndex(int l_iI) {
     if (l_iI < 0 || l_iI >= std::max(1, m_iStyleCount)) return;
     m_iStyleIdx = l_iI;
@@ -189,6 +194,10 @@ TitleAction TitleScreen::f_Activate() {
         }
         case TitlePage::Settings: {
             if (m_iSetSel < 0 || m_iSetSel >= f_SettingsRowCount()) return TitleAction::None;
+            if (m_iSetSel >= m_iLangCount + m_iStyleCount + m_iFormatCount) {   // a Graphics row: its next choice, at once
+                m_iGfxRow = m_iSetSel - m_iLangCount - m_iStyleCount - m_iFormatCount;
+                return TitleAction::CycleGraphics;
+            }
             if (m_iSetSel >= m_iLangCount + m_iStyleCount) {   // a Download format row (the web): the current one does nothing
                 const int l_iRow = m_iSetSel - m_iLangCount - m_iStyleCount;
                 if (l_iRow == m_iFormatRow) return TitleAction::None;

@@ -194,7 +194,7 @@ bool Game::f_StepOntoStairs(int l_iX, int l_iY) {
 
 std::string Game::f_StairGuard() const {
     for (const Entity& l_oE : m_oSt.m_vEntities) {
-        if (l_oE.m_bConsumed || l_oE.m_strKind.rfind("monster:", 0) != 0) continue;
+        if (l_oE.m_bConsumed || l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;
         const auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
         if (l_itT != m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszGuardsStairs, false)) return l_oE.m_strId;
     }
@@ -359,7 +359,7 @@ void Game::f_AdvanceRoamers() {
                 for (int l_iI = 0; l_iI < (int)m_oS.m_vEntities.size(); ++l_iI) {
                     const Entity& l_oO = m_oS.m_vEntities[l_iI];
                     if (l_iI == m_iMyIndex || l_oO.m_bConsumed) continue;
-                    if (l_oO.m_strKind.rfind("monster:", 0) != 0) continue;   // items/NPCs are not obstacles
+                    if (l_oO.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;   // items/NPCs are not obstacles
                     if (toms::f_FootprintCovers(l_oO.m_iX, l_oO.m_iY, l_oO.m_oFp, l_iX, l_iY)) return false;
                 }
                 (void)m_oMe;
@@ -429,7 +429,7 @@ bool Game::f_DebugStartNearestBattle() {
     int l_iBestD = 1 << 30;
     const Entity* l_pBest = nullptr;
     for (const auto& l_oE : m_oSt.m_vEntities) {
-        if (l_oE.m_bConsumed || l_oE.m_strKind.rfind("monster:", 0) != 0) continue;
+        if (l_oE.m_bConsumed || l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;
         int l_iD = std::abs(l_oE.m_iX - m_oPl.m_iX) + std::abs(l_oE.m_iY - m_oPl.m_iY);
         if (l_iD < l_iBestD) { l_iBestD = l_iD; l_pBest = &l_oE; }
     }

@@ -203,6 +203,13 @@ void Game::f_BuildUiState(toms::UiState& l_oU) const {
                     }
                     if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsDownloadSection);
                 }
+                {   // section 4: Graphics (docs/engine/27), each row takes its option's next choice
+                    const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount() + m_oTitle.f_FormatCount();
+                    const size_t l_nFirst = l_oT.m_vRows.size();
+                    for (int l_iO = 0; l_iO < m_oTitle.f_GraphicsCount(); l_iO++)
+                        l_oT.m_vRows.push_back({f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
+                    if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsGraphicsSection);
+                }
                 l_oT.m_bShowBack = true;
                 l_oT.m_strHint = l_oL.f_Tr(toms::text::g_pszSettingsHint);
                 if (m_oTitle.f_FormatConfirmOpen()) {   // "Download the pictures as ASTC 6x6?" -- the game restarts
@@ -592,7 +599,10 @@ void Game::f_BuildUiState(toms::UiState& l_oU) const {
                 l_oB.m_bTutorialHidden = l_pStep->m_iHideMs > 0 && m_oArena.m_iTutorialPopMs >= l_pStep->m_iHideMs;
                 if (l_pStep->m_strMark == toms::ui::g_pszCells && !f_BattleCellsVisible()) l_oB.m_strTutorial.clear();   // it comes with the cells
             }
-            if (f_MomentOn()) f_MomentUi(l_oB);   // a monster attack's beat: its answer; the player's play waits, unseen (27 §2)
+            if (f_MomentOn()) {   // a monster attack's beat: its answer; the player's play waits, unseen (27 §2)
+                l_oB.m_strTouchKind = toms::f_PlayTypeName(f_BattlePlayType());   // (so the old combo bar stays hidden)
+                f_MomentUi(l_oB);
+            }
             else if (l_ePlayType != toms::PlayType::eTRACK || m_oCs.m_oSkill.m_bOn) f_TouchPlayUi(l_oB);
             if (m_oCs.m_iChain > 1) l_oB.m_strChainText = f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain));
             auto l_vActiveIds = toms::f_EquippedActives(m_oEquipped, m_mapEquipmentDefs);
@@ -869,6 +879,12 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
                 std::snprintf(l_pszView, sizeof l_pszView, "%g", m_oSettings.m_fViewScale);
                 l_oM.m_vRows.push_back({f_TrParam(l_oL.f_Tr(toms::text::g_pszSettingsViewScale), toms::field::g_pszX, l_pszView), "", l_fnSel(l_nCam + 4), true});
             }
+            {   // section: Graphics (docs/engine/27), each row takes its option's next choice
+                const size_t l_nFirst = l_oM.m_vRows.size();
+                for (int l_iO = 0; l_iO < toms::gfx::g_iCount; l_iO++)
+                    l_oM.m_vRows.push_back({f_GfxRowText(l_iO), "", l_fnSel(l_nCam + 5 + (size_t)l_iO), true});
+                l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsGraphicsSection);
+            }
             // (the gameplay test switches: System > Debug: gameplay, its window over the game: f_DrawGameplayDebug)
             if (f_SettingsDownloadRowCount() > 0) {   // section: download format (the web, docs/engine/26 §4.6)
                 static const char* const l_arrNames[3] = {toms::text::g_pszSettingsDownloadWebp, toms::text::g_pszSettingsDownloadAstc8,
@@ -878,7 +894,7 @@ void Game::f_BuildMenuUi(toms::UiMenu& l_oM) const {
                 for (size_t l_nR = 0; l_nR < l_vFormats.size(); l_nR++) {
                     const int l_iF = std::clamp(l_vFormats[l_nR], 0, 2);
                     l_oM.m_vRows.push_back({std::string(l_iF == f_DownloadFormatIndex() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrNames[l_iF]),
-                                            "", l_fnSel(l_nCam + 5 + l_nR), true});
+                                            "", l_fnSel(l_nCam + 5 + toms::gfx::g_iCount + l_nR), true});
                 }
                 l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::text::g_pszSettingsDownloadSection);
             }
@@ -1042,8 +1058,8 @@ void Game::f_UiEvent(const std::string& l_strName, int l_iArg) {
 // "!" and the taps; a move's shape and its corners; and where each answer landed (a ring, or a cross), fading.
 void Game::f_TouchPlayUi(toms::UiBattle& l_oB) const {
     const toms::TouchPlay& l_oP = m_oCs.m_oTouch;
+    l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oCs.m_oSkill.m_bOn ? l_oP.f_Type() : f_BattlePlayType());   // (set first: '' shows the old combo bar)
     if (m_oCs.m_iIntroFoeFire >= 0 && !m_oCs.m_oSkill.m_bOn) return;   // a monster about to attack: the player's play waits, unseen
-    l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oCs.m_oSkill.m_bOn ? l_oP.f_Type() : f_BattlePlayType());
     auto l_fnAdd = [&](const std::string& l_strCls, float l_fCx, float l_fCy, float l_fW, float l_fH, float l_fRot = 0.0f, float l_fRadius = 0.0f,
                    float l_fOpacity = 1.0f, std::string l_strText = {}) {
         l_oB.m_vTouch.push_back({l_strCls, l_fCx - l_fW * 0.5f, l_fCy - l_fH * 0.5f, l_fW, l_fH, l_fRot, l_fRadius, l_fOpacity, std::move(l_strText)});

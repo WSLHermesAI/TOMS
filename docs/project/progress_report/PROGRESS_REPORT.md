@@ -15,6 +15,33 @@
 
 ## ▶ Next Step
 
+**The beat felt, the hero's attack never cut off, a combat system** (2026-12-03, last; [DAILY_2026-12-03.md](DAILY_2026-12-03.md) #21-24; [gameplay 27](../../gameplay/27_ATTACK_MOMENT_AND_TOWER_RUN.md) §2.2-2.3):
+- A tap or a swipe in the beat is answered at once: on time the perfect sound, a green ring and 完美！; too early the
+  miss sound, a red ring and 太早. Swipes are judged mid-drag (Capling's dodge failed when let go late).
+- A monster never cuts off the hero's attack: its bar fills on and waits full (`battle.json` `attack_holds_foe_fire`);
+  the hero's own hit's pause lets the bars fill; one monster's attack at a time.
+- `game_combat.cpp` split into six files by area; the timing rules in `toms::CombatSystem`
+  (`src/core/game/systems/combat_system.h/.cpp`, `unit.combat_system_test`).
+- Committed with the whole day's work. Changed-only 6 of 400, all passed. **Owner:** try the staff and Capling in a fight.
+
+**A run-away treasure carrier, the attack beat's tap fixed** (2026-12-03, later; [DAILY_2026-12-03.md](DAILY_2026-12-03.md); [gameplay 31](../../gameplay/31_MONSTER_BEHAVIOURS.md), [gameplay 27](../../gameplay/27_ATTACK_MOMENT_AND_TOWER_RUN.md) §2.3):
+- Monsters take a floor behaviour by name (`"behavior"`; `assets/data/monster_behaviors.json`). `runAway`: wanders its area,
+  runs from the hero within 4 steps (slower than his held step), tires, calms down far away; drawn eased with a hop.
+- F02's loot runner (搬寶小鬼) carries a treasure box; its "?" shows on the mini map even on unseen tiles; rich drops.
+- The tap: judged on the press, `tapWindowMs` either side of the ring closing; a tap on a monster in the beat no longer
+  changes the target. The old combo bar no longer shows during the beat.
+- Not committed. Changed-only 5 of 399, all passed. **Owner:** chase it on F02 (Debug rebuilt); which floors get one (W48).
+
+**Culling, instanced walls compared, Settings > Graphics, the web on WebGPU only** (2026-12-03; [DAILY_2026-12-03.md](DAILY_2026-12-03.md); [gameplay 24](../../gameplay/24_STAGE_3D.md) §8, [engine 27](../../engine/27_GRAPHICS_OPTIONS.md)):
+- Confirm boxes centred; a monster's attack beat slower (the instruction first, `readMs` 900; longer answer times).
+- The 3D floor leaves out what is outside the view or past the fog (`view_cull.h`; the same pictures).
+- Walls as instances, recalculated only when the hero moves: built, off. Merged stays (the same on F01; slower on a
+  128 × 128 floor).
+- Settings > Graphics (in game and on the title): 3D resolution, lighting, stair lights, frame rate, fog, shadows. Auto =
+  the device's default. Phones: 720 3D (1280 × 720 / 720 × 1280), simple light and fog, one stair light; `--phone` on Windows.
+- The web is WebGPU only (no WebGL2); its smoke test passed on WebGPU.
+- Not committed. Changed-only 3 of 397, all passed. **Owner:** try the options on the slow phones (W47).
+
 **The smith's upgrades, the blacksmith's cage, first person by default, walked tiles** (2026-12-02, later; [DAILY_2026-12-02.md](DAILY_2026-12-02.md); [gameplay 30](../../gameplay/30_WEAPON_UPGRADES.md), [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md) §3a, §3b):
 - Weapon EXP only makes a weapon ready; the rescued smith raises it for 30 gold × the level and, at Lv 3/5/7/9/10, its
   family's materials. Monsters drop materials and junk by chance; the store's 賣出 tab. EXP past the next level thrown away.
@@ -772,6 +799,8 @@ the Visual Studio IDE (W1).
 | W44 | **Everyone's start for the fog and the first-person camera** | the defaults are `stage3d.json`'s (4 / 6 tiles; the far camera); what the owner saves stays in their own settings | the owner plays them and says the numbers to put into `stage3d.json` |
 | W45 | **The smith's numbers** ([gameplay 30](../../gameplay/30_WEAPON_UPGRADES.md)) | first guesses: 30 gold × the level, the material counts at Lv 3/5/7/9/10, the drop chances (0.35 / 0.12; bosses 1.0 / 0.5) | the owner plays chapter 1 and says the numbers (`weapon_upgrade.json`, `enemies.json` drops) |
 | W46 | **F01's `ev_打到第一層Boss` and the floor index** | the owner's event on F01 (tile 5, 10) has no content; `events/floor_index.json` (the HTML editors') is out of date and lacks `ev_c1_smith_news` | the owner says what the event does; the index made again from the HTML editors |
+| W48 | **Loot runners on more floors** ([gameplay 31](../../gameplay/31_MONSTER_BEHAVIOURS.md) §5) | only F02 has one; it borrows the sprout imp's sprite | the owner says which floors, and whether to make its own sprite |
+| W47 | **Settings > Graphics on the slow phones** ([engine 27](../../engine/27_GRAPHICS_OPTIONS.md)) | built and tested on Windows only (`--phone` for the phone defaults); no phone measured; the web now needs WebGPU | the owner tries the options on the slow phones and says which defaults to keep |
 | W11 | **Web presets inside the VS IDE** | built only through `build_web.cmd` (which loads emsdk first) | select `web-release-windows` in VS after running `emsdk_env` in a developer prompt, or keep using the script |
 
 ---

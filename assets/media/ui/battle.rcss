@@ -487,6 +487,15 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 .tp.mtext  { font-size: 34px; color: #ffe066; font-effect: outline(3px #3a2400); text-align: center; }
 .tp.msign  { font-size: 22px; color: #ffffff; background-color: #b0202acc; border-radius: 8px; text-align: center; padding-top: 4px; }
 .tp.mring  { border-width: 4px; border-color: #ffe066; }
+.tp.mring.good { border-width: 6px; border-color: #7dffa0; }
+.tp.mring.bad  { border-color: #ff4a3a; }
+.tp.mtext.good { color: #7dffa0; font-effect: outline(3px #0a3a18); }
+.tp.mtext.bad  { color: #ff6a5a; font-effect: outline(3px #3a0a06); }
+.tp.mback { background-color: #0c0c18e6; }
+.tp.arrow.marrow { background-color: #ffffff; }
+.tp.arrow.marrow.head { background-color: transparent; border-color: #ffffff; }
+.tp.arrow.marrow.bad { background-color: #ff4a3a; }
+.tp.arrow.marrow.bad.head { background-color: transparent; border-color: #ff4a3a; }
 .tp.mdot   { background-color: #ffffff66; }
 .tp.mdot.now { background-color: #ffe066; }
 .tp.mtime  { background-color: #ff7a3a; }

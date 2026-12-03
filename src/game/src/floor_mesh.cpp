@@ -3,6 +3,7 @@
 #include "floor_mesh.h"
 
 #include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <json.hpp>
 
 #include <cstdint>
@@ -38,8 +39,42 @@ struct Part {
 
 }  // namespace
 
+std::vector<WallPiece> f_FloorWallPieces(const std::vector<std::string>& l_vWalls, float l_fWallHeight) {
+    std::vector<WallPiece> l_vOut;
+    const int l_iH = (int)l_vWalls.size();
+    auto l_fnWall = [&](int l_iX, int l_iZ) {
+        return l_iZ >= 0 && l_iZ < l_iH && l_iX >= 0 && l_iX < (int)l_vWalls[(size_t)l_iZ].size() && l_vWalls[(size_t)l_iZ][(size_t)l_iX] == '#';
+    };
+    const glm::vec3 l_v3Up(0.0f, 1.0f, 0.0f);
+    // a face: the unit face (facing +z, from its origin 1 m along +x) turned about y and put at its start corner
+    auto l_fnFace = [&](float l_fX, float l_fZ, float l_fDeg, const glm::vec3& l_v3A, const glm::vec3& l_v3B) {
+        WallPiece l_oP;
+        l_oP.m_mat4Place = glm::rotate(glm::translate(glm::mat4(1.0f), glm::vec3(l_fX, 0.0f, l_fZ)), glm::radians(l_fDeg), l_v3Up);
+        l_oP.m_v3Min = glm::min(l_v3A, l_v3B);
+        l_oP.m_v3Max = glm::max(l_v3A, l_v3B) + glm::vec3(0.0f, l_fWallHeight, 0.0f);
+        l_vOut.push_back(l_oP);
+    };
+    for (int l_iZ = 0; l_iZ < l_iH; l_iZ++)
+        for (int l_iX = 0; l_iX < (int)l_vWalls[(size_t)l_iZ].size(); l_iX++) {
+            if (!l_fnWall(l_iX, l_iZ)) continue;
+            const float l_fX = (float)l_iX, l_fZ = (float)l_iZ;
+            WallPiece l_oTop;
+            l_oTop.m_mat4Place = glm::translate(glm::mat4(1.0f), glm::vec3(l_fX, 0.0f, l_fZ));
+            l_oTop.m_v3Min = glm::vec3(l_fX, l_fWallHeight, l_fZ);
+            l_oTop.m_v3Max = glm::vec3(l_fX + 1.0f, l_fWallHeight, l_fZ + 1.0f);
+            l_oTop.m_bTop = true;
+            l_vOut.push_back(l_oTop);
+            // (as the merged model's faces: the same corners, the same UVs a metre apart)
+            if (!l_fnWall(l_iX, l_iZ - 1)) l_fnFace(l_fX + 1, l_fZ, 180.0f, {l_fX, 0, l_fZ}, {l_fX + 1, 0, l_fZ});            // north
+            if (!l_fnWall(l_iX, l_iZ + 1)) l_fnFace(l_fX, l_fZ + 1, 0.0f, {l_fX, 0, l_fZ + 1}, {l_fX + 1, 0, l_fZ + 1});      // south
+            if (!l_fnWall(l_iX - 1, l_iZ)) l_fnFace(l_fX, l_fZ, -90.0f, {l_fX, 0, l_fZ}, {l_fX, 0, l_fZ + 1});                // west
+            if (!l_fnWall(l_iX + 1, l_iZ)) l_fnFace(l_fX + 1, l_fZ + 1, 90.0f, {l_fX + 1, 0, l_fZ}, {l_fX + 1, 0, l_fZ + 1}); // east
+        }
+    return l_vOut;
+}
+
 std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::string& l_strLook, float l_fWallHeight, float l_fGroundRepeat,
-                           float l_fStairShade) {
+                           float l_fStairShade, bool l_bInstancedWalls) {
     const int l_iH = (int)l_vWalls.size();
     int l_iW = 0;
     for (const std::string& l_strRow : l_vWalls) l_iW = std::max(l_iW, (int)l_strRow.size());
@@ -47,6 +82,10 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
         return l_iZ >= 0 && l_iZ < l_iH && l_iX >= 0 && l_iX < (int)l_vWalls[(size_t)l_iZ].size() && l_vWalls[(size_t)l_iZ][(size_t)l_iX] == '#';
     };
     Part l_oGround, l_oSide, l_oTop, l_oStair;
+    // the stairs' risers and pit walls: with the walls' faces when merged; their own merged part when the walls are
+    // instances (else every instance would carry them)
+    Part l_oStairSide;
+    Part* const l_pStairSide = l_bInstancedWalls ? &l_oStairSide : &l_oSide;
     const float l_fW = (float)l_iW, l_fD = (float)l_iH, l_fR = std::max(0.1f, l_fGroundRepeat), l_fWh = l_fWallHeight;
     auto l_fnCell = [&](int l_iX, int l_iZ) {
         return l_iZ >= 0 && l_iZ < l_iH && l_iX >= 0 && l_iX < (int)l_vWalls[(size_t)l_iZ].size() ? l_vWalls[(size_t)l_iZ][(size_t)l_iX] : '#';
@@ -91,7 +130,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
             {   // the riser at its front edge: from the step before up to it (up), or down to it (down)
                 glm::vec3 l_arrP[4] = {l_fnP(l_fU0, -0.5f, l_fPrev), l_fnP(l_fU0, 0.5f, l_fPrev), l_fnP(l_fU0, 0.5f, l_fTop), l_fnP(l_fU0, -0.5f, l_fTop)};
                 glm::vec2 l_arrUv[4] = {{-0.5f, -l_fPrev}, {0.5f, -l_fPrev}, {0.5f, -l_fTop}, {-0.5f, -l_fTop}};
-                l_oSide.f_Quad(l_arrP, l_bUp ? l_v3In : -l_v3In, l_v3Side, l_arrUv);
+                l_pStairSide->f_Quad(l_arrP, l_bUp ? l_v3In : -l_v3In, l_v3Side, l_arrUv);
             }
             if (l_bUp)   // its two sides, where the cell beside is open (a wall beside hides them)
                 for (int l_iS = -1; l_iS <= 1; l_iS += 2) {
@@ -101,7 +140,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
                     const float l_fV = 0.5f * (float)l_iS;
                     glm::vec3 l_arrP[4] = {l_fnP(l_fU0, l_fV, 0.0f), l_fnP(l_fU1, l_fV, 0.0f), l_fnP(l_fU1, l_fV, l_fTop), l_fnP(l_fU0, l_fV, l_fTop)};
                     glm::vec2 l_arrUv[4] = {{l_fU0, 0.0f}, {l_fU1, 0.0f}, {l_fU1, -l_fTop}, {l_fU0, -l_fTop}};
-                    l_oSide.f_Quad(l_arrP, l_v3Out, -l_v3In, l_arrUv);
+                    l_pStairSide->f_Quad(l_arrP, l_v3Out, -l_v3In, l_arrUv);
                 }
         }
         if (l_bUp) {   // its back, where the cell behind is open
@@ -109,7 +148,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
             if (l_fnCell((int)std::floor(l_v3B.x), (int)std::floor(l_v3B.z)) != '#') {
                 glm::vec3 l_arrP[4] = {l_fnP(1.0f, -0.5f, 0.0f), l_fnP(1.0f, 0.5f, 0.0f), l_fnP(1.0f, 0.5f, l_fWh), l_fnP(1.0f, -0.5f, l_fWh)};
                 glm::vec2 l_arrUv[4] = {{-0.5f, 0.0f}, {0.5f, 0.0f}, {0.5f, -l_fWh}, {-0.5f, -l_fWh}};
-                l_oSide.f_Quad(l_arrP, -l_v3In, l_v3Side, l_arrUv);
+                l_pStairSide->f_Quad(l_arrP, -l_v3In, l_v3Side, l_arrUv);
             }
         } else {   // the pit's three walls (the sides and the back), from the ground down to its bottom
             const float l_fBottom = -l_fWh;
@@ -117,11 +156,11 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
                 const float l_fV = 0.5f * (float)l_iS;
                 glm::vec3 l_arrP[4] = {l_fnP(0.0f, l_fV, 0.0f), l_fnP(1.0f, l_fV, 0.0f), l_fnP(1.0f, l_fV, l_fBottom), l_fnP(0.0f, l_fV, l_fBottom)};
                 glm::vec2 l_arrUv[4] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, -l_fBottom}, {0.0f, -l_fBottom}};
-                l_oSide.f_Quad(l_arrP, -l_v3Side * (float)l_iS, l_v3In, l_arrUv);
+                l_pStairSide->f_Quad(l_arrP, -l_v3Side * (float)l_iS, l_v3In, l_arrUv);
             }
             glm::vec3 l_arrP[4] = {l_fnP(1.0f, -0.5f, 0.0f), l_fnP(1.0f, 0.5f, 0.0f), l_fnP(1.0f, 0.5f, l_fBottom), l_fnP(1.0f, -0.5f, l_fBottom)};
             glm::vec2 l_arrUv[4] = {{-0.5f, 0.0f}, {0.5f, 0.0f}, {0.5f, -l_fBottom}, {-0.5f, -l_fBottom}};
-            l_oSide.f_Quad(l_arrP, l_v3In, l_v3Side, l_arrUv);
+            l_pStairSide->f_Quad(l_arrP, l_v3In, l_v3Side, l_arrUv);
         }
     };
     for (int l_iZ = 0; l_iZ < l_iH; l_iZ++)
@@ -129,7 +168,15 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
             const char l_cC = l_fnCell(l_iX, l_iZ);
             if (l_cC == 'U' || l_cC == 'D') l_fnStairs(l_iX, l_iZ, l_cC == 'U');
         }
-    for (int l_iZ = 0; l_iZ < l_iH; l_iZ++)
+    if (l_bInstancedWalls) {   // one face (south: facing +z, x 0..1) and one top, a metre each: the instances place them
+        glm::vec3 l_arrF[4] = {{0, 0, 0}, {1, 0, 0}, {1, l_fWh, 0}, {0, l_fWh, 0}};
+        glm::vec2 l_arrFuv[4] = {{0, l_fWh}, {1, l_fWh}, {1, 0}, {0, 0}};
+        l_oSide.f_Quad(l_arrF, {0, 0, 1}, {1, 0, 0}, l_arrFuv);
+        glm::vec3 l_arrT[4] = {{0, l_fWh, 0}, {1, l_fWh, 0}, {1, l_fWh, 1}, {0, l_fWh, 1}};
+        glm::vec2 l_arrTuv[4] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+        l_oTop.f_Quad(l_arrT, {0, 1, 0}, {1, 0, 0}, l_arrTuv);
+    }
+    for (int l_iZ = 0; l_iZ < l_iH && !l_bInstancedWalls; l_iZ++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++) {
             if (!l_fnWall(l_iX, l_iZ)) continue;
             const float l_fX = (float)l_iX, l_fZ = (float)l_iZ;
@@ -162,7 +209,9 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
 
     // ---- the glTF: one buffer, a primitive per part, the look's textures by file ----
     std::string l_strBin;
-    nlohmann::json l_jViews = nlohmann::json::array(), l_jAcc = nlohmann::json::array(), l_jPrims = nlohmann::json::array(),
+    // merged: one mesh (node "floor"); instanced: the walls' face and top each their own mesh and node (their instances)
+    nlohmann::json l_arrPrims[3] = {nlohmann::json::array(), nlohmann::json::array(), nlohmann::json::array()};
+    nlohmann::json l_jViews = nlohmann::json::array(), l_jAcc = nlohmann::json::array(),
                    l_jMats = nlohmann::json::array(), l_jImages = nlohmann::json::array(), l_jTex = nlohmann::json::array();
     auto l_fnAdd = [&](const void* l_pData, size_t l_nBytes, int l_iTarget, size_t l_nCount, const char* l_pszType, int l_iComp) {
         while (l_strBin.size() % 4) l_strBin.push_back('\0');
@@ -172,9 +221,12 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
         return (int)l_jAcc.size() - 1;
     };
     // (name, its texture, its part, its colour's shade): the stairs' treads are the ground's boards, darkened
-    struct PartOut { const char* m_pszName; const char* m_pszTex; const Part* m_pPart; float m_fShade; };
-    const PartOut l_arrParts[4] = {{toms::field::g_pszGround, "ground", &l_oGround, 1.0f}, {toms::field::g_pszWall, "wall", &l_oSide, 1.0f}, {toms::field::g_pszTop, "top", &l_oTop, 1.0f},
-                                   {toms::field::g_pszStair, "ground", &l_oStair, std::clamp(l_fStairShade, 0.05f, 1.0f)}};
+    struct PartOut { const char* m_pszName; const char* m_pszTex; const Part* m_pPart; float m_fShade; int m_iMesh; };
+    const int l_iWallMesh = l_bInstancedWalls ? 1 : 0, l_iTopMesh = l_bInstancedWalls ? 2 : 0;
+    const PartOut l_arrParts[5] = {{toms::field::g_pszGround, "ground", &l_oGround, 1.0f, 0}, {toms::field::g_pszWall, "wall", &l_oSide, 1.0f, l_iWallMesh},
+                                   {toms::field::g_pszTop, "top", &l_oTop, 1.0f, l_iTopMesh},
+                                   {toms::field::g_pszStair, "ground", &l_oStair, std::clamp(l_fStairShade, 0.05f, 1.0f), 0},
+                                   {toms::field::g_pszWall, "wall", &l_oStairSide, 1.0f, 0}};   // (instanced only: else empty)
     for (const PartOut& l_oPart : l_arrParts) {
         const char* const l_pszName = l_oPart.m_pszName;
         const Part* const l_pPart = l_oPart.m_pPart;
@@ -199,14 +251,22 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
                            {toms::field::g_pszPbrMetallicRoughness, {{toms::field::g_pszBaseColorTexture, {{toms::field::g_pszIndex, l_nImg}}}, {toms::field::g_pszBaseColorFactor, {l_fS, l_fS, l_fS, 1.0f}}, {toms::field::g_pszMetallicFactor, 0.0},
                                                      {toms::field::g_pszRoughnessFactor, std::strcmp(l_pszName, "top") == 0 ? 0.95 : 0.85}}},
                            {toms::field::g_pszNormalTexture, {{toms::field::g_pszIndex, l_nImg + 1}}}});
-        l_jPrims.push_back({{toms::field::g_pszAttributes, {{toms::field::g_pszPOSITION, l_iPos}, {toms::field::g_pszNORMAL, l_iNor}, {toms::field::g_pszTANGENT, l_iTan}, {toms::field::g_pszTEXCOORD0, l_iUv}}},
+        l_arrPrims[l_oPart.m_iMesh].push_back({{toms::field::g_pszAttributes, {{toms::field::g_pszPOSITION, l_iPos}, {toms::field::g_pszNORMAL, l_iNor}, {toms::field::g_pszTANGENT, l_iTan}, {toms::field::g_pszTEXCOORD0, l_iUv}}},
                             {toms::field::g_pszIndices, l_iIdx}, {toms::field::g_pszMaterial, l_jMats.size() - 1}});
     }
     while (l_strBin.size() % 4) l_strBin.push_back('\0');
+    nlohmann::json l_jNodes = nlohmann::json::array(), l_jMeshes = nlohmann::json::array(), l_jRoots = nlohmann::json::array();
+    const char* const l_arrNames[3] = {"floor", g_pszWallNode, g_pszTopNode};
+    for (int l_iM = 0; l_iM < 3; l_iM++) {
+        if (l_arrPrims[l_iM].empty()) continue;
+        l_jMeshes.push_back({{toms::field::g_pszName, l_arrNames[l_iM]}, {toms::field::g_pszPrimitives, l_arrPrims[l_iM]}});
+        l_jNodes.push_back({{toms::field::g_pszMesh, l_jMeshes.size() - 1}, {toms::field::g_pszName, l_arrNames[l_iM]}});
+        l_jRoots.push_back(l_jNodes.size() - 1);
+    }
     const nlohmann::json l_jG = {
         {toms::field::g_pszAsset, {{toms::field::g_pszVersion, "2.0"}, {toms::field::g_pszGenerator, "TOMS floor_mesh.cpp"}}},
-        {toms::field::g_pszScene, 0}, {toms::field::g_pszScenes, {{{toms::field::g_pszNodes, {0}}}}}, {toms::field::g_pszNodes, {{{toms::field::g_pszMesh, 0}, {toms::field::g_pszName, "floor"}}}},
-        {toms::field::g_pszMeshes, {{{toms::field::g_pszName, "floor"}, {toms::field::g_pszPrimitives, l_jPrims}}}},
+        {toms::field::g_pszScene, 0}, {toms::field::g_pszScenes, {{{toms::field::g_pszNodes, l_jRoots}}}}, {toms::field::g_pszNodes, l_jNodes},
+        {toms::field::g_pszMeshes, l_jMeshes},
         {toms::field::g_pszBuffers, {{{toms::field::g_pszByteLength, l_strBin.size()}}}},
         {toms::field::g_pszBufferViews, l_jViews}, {toms::field::g_pszAccessors, l_jAcc}, {toms::field::g_pszMaterials, l_jMats},
         {toms::field::g_pszSamplers, {{{toms::field::g_pszMagFilter, 9729}, {toms::field::g_pszMinFilter, 9987}, {toms::field::g_pszWrapS, 10497}, {toms::field::g_pszWrapT, 10497}}}},

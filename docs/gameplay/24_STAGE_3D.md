@@ -143,3 +143,91 @@ python tools/stage3d/paint_looks.py wood --parts top --seeds 5,8   repaint one p
 | **Q119** Wall height: 1 m (the camera sees over the walls) or taller (1.6 m) with a wall in front of the hero fading? | 1 m | 1 m now; try 1.6 m with the fade |  |
 | **Q120** Monsters on the map: their battle art (one picture, the same as in the fight) or new small painted map art? | their battle art | their battle art |  |
 | **Q121** The village and the hub screens: 3D too? | no, they keep their painted screens | no, until the floors are done |  |
+
+## 8. What a frame leaves out (2026-12-03)
+
+The owner, 2026-12-03: "the object [that] is not inside of the camera should not call render". Before this, every object
+of the floor was drawn every frame, wherever the camera looked; the GPU only threw the triangles away after working out
+their corners, and the fog only painted a hidden monster out in its shader.
+
+**Built:** before a world group is opened (`Game::f_Walk3DWorthDrawing`, `game_walk3d.cpp`), its box is checked with two
+pure functions (`src/core/game/core/view_cull.h`, test `unit.view_cull_test`):
+
+- **outside the view** (`f_BoxInView`): the box's 8 corners through the camera's view-projection; it is left out when all 8
+  are past the same side (left, right, top, bottom, behind the eye, past the far plane). Conservative: a box near a corner
+  of the view may be kept, one that shows is never left out.
+- **past the fog** (`f_RectBeyondFog`): a monster, a person or a thing (a sprite shown only in sight, docs/gameplay/28) whose
+  ground rectangle is wholly past the fog's faded-out radius (+0.75 m: the cheap fog takes a tile's middle). Doors and
+  cages are not left out by the fog: they stay where they were seen.
+
+It covers the floor's objects (each object's box: its sprite's width and lean, its height, +0.5 m for what it draws beyond
+its rect), the key doors, the cages and the stair signs. The hero is always drawn; the ground marks are one group (a
+few tiles).
+
+- **Data:** `stage3d.json` `"cull": { "view": true, "fog": true }`: either check can be switched off (to compare).
+- **Seen in F4** (the performance checker): `walk3d.drawn` and `walk3d.culled`, a frame.
+- **Checked (2026-12-03):** six walking scenarios (`walk_3d`, `walk_3d_far`, `walk_fog`, `walk_first_person`, `walk_minimap`,
+  `smith_cage_locked`) give the same picture, pixel for pixel, with the checks on and off. Of a floor's 38 objects, 6–20
+  were drawn (from above: 6 of 38; first person: about 11).
+
+### 8.1 Next, if needed: the floor's model in pieces
+
+The floor's model (`floor_mesh.cpp`) is one model for the whole floor: its ground, its walls' sides, their tops and the stairs'
+treads are four draws (one per part), each covering every tile. A draw is all or nothing, so none of it can be left out today.
+
+To leave out its parts too:
+
+1. **Make it in pieces:** `f_MakeFloorGlb` splits the floor into blocks of tiles (e.g. 8 × 8), each block a node with its
+   own four draws. The node's box comes with it (the glTF bounds, already kept for sorting).
+2. **Check each piece:** the glTF renderer skips a piece whose box is outside the camera's view (the same `f_BoxInView`),
+   and one never seen in the fog (the seen tiles, a block at a time: never-seen ground is drawn as the fog's colour only).
+3. **Not for the shadows:** the shadow pass looks from the light, so it checks against the light's view, not the camera's
+   (a wall behind the camera can still throw its shadow into view).
+
+**What it would cost and give:** more draws for a small floor (4 become 4 per visible block: about 16 on a 19 × 16 floor
+seen from above), fewer corners worked out for a big one. Today's floors are small (a few thousand corners in all), so it
+would not make a frame faster; it is worth doing for big floors (around 64 × 64 tiles and more) or if the phones or the
+web show the floor's model as slow in F4 (`render.stage3d_walk`).
+
+### 8.2 The walls as instances, compared with one merged model (2026-12-03)
+
+The owner, 2026-12-03: "please add an instance feature and keep one model, then compare performance, and only [when
+the] player [is] moving recalculate [the] instances, not every frame".
+
+**Built, switched off:** `stage3d.json` `"cull"` `"instancedWalls": false` (the merged model, as before) or `true`:
+
+- `f_MakeFloorGlb(..., true)` (`floor_mesh.cpp`) makes the ground, the stairs and their pit walls merged as before, and two
+  more nodes: `walls`, one wall face a metre wide, and `tops`, one wall top. `f_FloorWallPieces` gives every face and top
+  the merged model would have (a face only where the cell beside is open), each with its matrix and box.
+- The stage (`BattleStage::f_CullWalls`) puts in each node's instance list the pieces inside the camera's view (8° wider),
+  or whose shadow on the ground falls inside it (the moon's direction), for **where the camera is and where it is easing
+  to**, so the steps and turns between need no new list.
+- **Only when the hero moves:** the host (`game_session.cpp`) asks again only when `Walk3DCamera::m_u64PoseKey` changes
+  (the floor, his tile, his facing, the view and its numbers) or the window's size does. The F4 counters
+  `walk3d.wall_pieces` (drawn) and `walk3d.wall_culls` (1 on a frame that chose again), and a log line
+  (`[walk3d] walls: cull n kept k of m pieces in t us`).
+- The same picture: six walking scenarios, merged and instanced, differ by at most 1 of 255 in a pixel.
+- `"cull" "view": false` also keeps every wall piece.
+
+**Measured** (Release, `--bench --no-vsync --fixed-dt=16`, 1600 × 900, the hero stepping and turning every second, the
+average of two runs of 2,400 frames; an NVIDIA RTX 4070):
+
+| Floor, view | Merged: frame / GPU | Instanced: frame / GPU | Triangles merged → instanced | Wall pieces drawn | One re-cull |
+|---|---|---|---|---|---|
+| F01 (19 × 16), first person | 0.38 / 0.36 ms | 0.37 / 0.36 ms | 3,334 → 2,748 | 235 of 366 | 12 µs |
+| F01, from above | 0.36 / 0.35 ms | 0.38 / 0.36 ms | 2,962 → 2,236 | 185 of 366 | 12 µs |
+| 128 × 128 test floor, first person | 0.52 / 0.51 ms | 0.63 / 0.63 ms | 165,074 → 93,359 | 3,951 of 15,949 | 0.6 ms |
+| 128 × 128, from above | 0.50 / 0.50 ms | 0.53 / 0.52 ms | 110,126 → 47,505 | 305 of 15,949 | 0.7 ms |
+
+**What it shows:**
+
+- On today's floors the two are the same (the difference is inside the runs' noise): the walls are a few thousand
+  triangles, and the frame's time is the screen's pixels and the shadow map, not the walls.
+- On a big floor the instanced walls draw about half the triangles but are **slower** in first person (+0.11 ms GPU):
+  thousands of instances of a 2-triangle piece use the GPU badly (each instance is too small to fill its work), and their
+  matrices are copied to the GPU every frame (bgfx's instance buffers last one frame). Fewer triangles is not faster.
+- Choosing again costs 12 µs on F01 and 0.6–0.7 ms on 16,000 pieces, once per step.
+
+**Decision:** merged stays the default. Instancing is worth it when a wall piece is a real model (hundreds of corners:
+carved stone, beams), where one copy drawn many times saves memory and the culling saves corners; for big plain floors,
+the floor in pieces (§8.1) culls without the per-instance cost.

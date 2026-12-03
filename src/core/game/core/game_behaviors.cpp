@@ -1,0 +1,128 @@
+// game_behaviors.cpp -- monsters that move on the floor by a behaviour (docs/gameplay/31_MONSTER_BEHAVIOURS.md).
+//
+// data/monster_behaviors.json names each behaviour and its numbers; a monster takes one by its "behavior" field
+// (enemies.json, or the stage file's object). Today there is one kind, "runAway" (run_away.h): it wanders round its
+// area, runs from the player once he is near, and carries a treasure box. The brain is pure logic; here the floor is
+// asked what is free, the entity follows its brain, and the drawing eases it between tiles.
+#include "field_keys.h"    // toms::field: every data field by its constant
+#include "game_names.h"    // toms::behavior, toms::carry, ...
+#include "game_internal.h"
+#include "map_objects.h"
+
+#include <cmath>
+
+using namespace toms::game_detail;
+
+void Game::f_LoadBehaviors() {
+    m_mapRunAwayDefs = toms::f_RunAwayBehaviorsFromJson(toms::f_ReadJsonFileSafe(f_PathOf(toms::key::g_pszDataMonsterBehaviors)));
+    fprintf(stderr, "[assets] monster_behaviors.json: %d behaviour(s)\n", (int)m_mapRunAwayDefs.size());
+}
+
+std::string Game::f_BehaviorOf(const Entity& l_oE) const {
+    if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) return std::string();
+    if (!l_oE.m_strBehavior.empty()) return l_oE.m_strBehavior;   // the stage file's object wins
+    auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
+    if (l_itT == m_mapEnemyTpl.end() || !l_itT->second.is_object()) return std::string();
+    return l_itT->second.value(toms::field::g_pszBehavior, std::string());
+}
+
+void Game::f_StartBehaviors() {
+    m_vRunAways.clear();
+    for (int l_iI = 0; l_iI < (int)m_oSt.m_vEntities.size(); ++l_iI) {
+        const Entity& l_oE = m_oSt.m_vEntities[(size_t)l_iI];
+        if (l_oE.m_bConsumed || l_oE.m_oFp.f_Big()) continue;   // (a big one is a roamer's, roamer.h)
+        const std::string l_strB = f_BehaviorOf(l_oE);
+        if (l_strB.empty()) continue;
+        auto l_itB = m_mapRunAwayDefs.find(l_strB);
+        if (l_itB == m_mapRunAwayDefs.end()) {
+            fprintf(stderr, "[behavior] %s at (%d,%d): no behaviour \"%s\" in monster_behaviors.json (it stands still)\n",
+                    l_oE.m_strId.c_str(), l_oE.m_iX, l_oE.m_iY, l_strB.c_str());
+            continue;
+        }
+        // the seed from the floor and the entity, never the clock: the same floor walks the same way (tests, replays)
+        uint32_t l_uH = 2166136261u;
+        for (char l_cCh : m_oSt.m_strId) { l_uH ^= (unsigned char)l_cCh; l_uH *= 16777619u; }
+        m_vRunAways.emplace_back(l_iI, toms::RunAway(l_oE.m_iX, l_oE.m_iY, l_itB->second, l_uH ^ (uint32_t)((l_iI + 1) * 2246822519u)));
+        fprintf(stderr, "[behavior] %s at (%d,%d): %s\n", l_oE.m_strId.c_str(), l_oE.m_iX, l_oE.m_iY, l_strB.c_str());
+    }
+}
+
+void Game::f_UpdateBehaviors(int l_iDtMs) {
+    if (m_vRunAways.empty() || f_ModalActive() || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return;   // a battle, a talk, a menu: it waits too
+    struct Grid : toms::BehaviorGrid {
+        const Game& m_oG; int m_iSelf;
+        Grid(const Game& l_oG, int l_iSelf) : m_oG(l_oG), m_iSelf(l_iSelf) {}
+        int f_Width() const override { return m_oG.m_oSt.m_iWidth; }
+        int f_Height() const override { return m_oG.m_oSt.m_iHeight; }
+        bool f_Open(int l_iX, int l_iY) const override {
+            const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
+            return l_cC != '#' && !m_oG.f_IsDoorCell(l_cC);
+        }
+        bool f_Free(int l_iX, int l_iY) const override {
+            if (l_iX == m_oG.m_oPl.m_iX && l_iY == m_oG.m_oPl.m_iY) return false;
+            const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
+            if (l_cC == '#' || l_cC == 'U' || l_cC == 'D' || m_oG.f_IsDoorCell(l_cC)) return false;   // name-ok: the tile letters
+            for (int l_iI = 0; l_iI < (int)m_oG.m_oSt.m_vEntities.size(); ++l_iI) {   // anything else on it (itself aside)
+                const Entity& l_oO = m_oG.m_oSt.m_vEntities[(size_t)l_iI];
+                if (l_iI != m_iSelf && !l_oO.m_bConsumed && m_oG.f_EntityCovers(l_oO, l_iX, l_iY)) return false;
+            }
+            return true;
+        }
+    };
+    for (auto& [l_iIdx, l_oBrain] : m_vRunAways) {
+        if (l_iIdx < 0 || l_iIdx >= (int)m_oSt.m_vEntities.size()) continue;
+        Entity& l_oE = m_oSt.m_vEntities[(size_t)l_iIdx];
+        if (l_oE.m_bConsumed) continue;   // caught and beaten
+        const Grid l_oGrid(*this, l_iIdx);
+        l_oBrain.f_Update(l_iDtMs, l_oGrid, m_oPl.m_iX, m_oPl.m_iY);
+        l_oE.m_iX = l_oBrain.f_X();   // the entity is where its brain is: blocking, the bump to fight, the mini map
+        l_oE.m_iY = l_oBrain.f_Y();
+    }
+}
+
+const toms::RunAway* Game::f_RunAwayOf(int l_iEntityIndex) const {
+    for (const auto& [l_iIdx, l_oBrain] : m_vRunAways)
+        if (l_iIdx == l_iEntityIndex) return &l_oBrain;
+    return nullptr;
+}
+
+glm::vec2 Game::f_BehaviorDrawOffset(int l_iEntityIndex) const {
+    const toms::RunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
+    if (!l_pB) return glm::vec2(0.0f);
+    return glm::vec2(l_pB->f_DrawX() - (float)l_pB->f_X(), l_pB->f_DrawY() - (float)l_pB->f_Y());
+}
+
+float Game::f_BehaviorHop(int l_iEntityIndex) const {
+    const toms::RunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
+    if (!l_pB) return 0.0f;
+    const float l_fT = l_pB->f_StepT();
+    return l_fT >= 1.0f ? 0.0f : std::sin(l_fT * 3.14159265f) * l_pB->f_Params().m_fHop;
+}
+
+// A treasure box held over its head: flat colours in the object's rect (in 3D: standing with it, map pixels up).
+void Game::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW, float l_fH) {
+    const toms::RunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
+    if (!l_pB || !m_pRen || l_pB->f_Params().m_strCarry != toms::carry::g_pszChest) return;
+    (void)l_fH;
+    auto l_fnSolid = [&](float l_fQx, float l_fQy, float l_fQw, float l_fQh, float l_fR, float l_fG, float l_fB) {
+        Quad l_oQ; l_oQ.m_arrRect[0] = l_fQx; l_oQ.m_arrRect[1] = l_fQy; l_oQ.m_arrRect[2] = l_fQw; l_oQ.m_arrRect[3] = l_fQh;
+        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
+        l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = 1.0f;
+        m_pRen->f_DrawSprite(l_oQ);
+    };
+    // its size from the sprite's width; it sways a little with the steps (the colours are linear, as the sprites blend)
+    const float l_fCw = l_fW * 0.56f, l_fCh = l_fW * 0.40f;
+    const float l_fSway = l_pB->f_StepT() < 1.0f ? std::sin(l_pB->f_StepT() * 6.2831853f) * l_fW * 0.03f : 0.0f;
+    const float l_fCx = l_fX + (l_fW - l_fCw) * 0.5f + l_fSway, l_fCy = l_fY - l_fCh * 0.55f;
+    const float l_fE = std::max(1.0f, l_fCw * 0.06f);                        // its dark edge
+    const float l_fLid = l_fCh * 0.40f;
+    l_fnSolid(l_fCx, l_fCy, l_fCw, l_fCh, 0.035f, 0.012f, 0.004f);                                   // the edge
+    l_fnSolid(l_fCx + l_fE, l_fCy + l_fE, l_fCw - 2 * l_fE, l_fLid - l_fE, 0.34f, 0.14f, 0.04f);       // the lid
+    l_fnSolid(l_fCx + l_fE, l_fCy + l_fLid + l_fE * 0.5f, l_fCw - 2 * l_fE, l_fCh - l_fLid - l_fE * 1.5f, 0.22f, 0.08f, 0.02f);   // the box
+    l_fnSolid(l_fCx, l_fCy + l_fLid - l_fE * 0.5f, l_fCw, l_fE * 1.2f, 0.80f, 0.52f, 0.10f);         // the gold band
+    l_fnSolid(l_fCx + l_fCw * 0.18f, l_fCy, l_fE * 1.3f, l_fCh, 0.80f, 0.52f, 0.10f);                // two gold straps
+    l_fnSolid(l_fCx + l_fCw * 0.82f - l_fE * 1.3f, l_fCy, l_fE * 1.3f, l_fCh, 0.80f, 0.52f, 0.10f);
+    const float l_fLock = l_fCw * 0.16f;
+    l_fnSolid(l_fCx + (l_fCw - l_fLock) * 0.5f, l_fCy + l_fLid - l_fLock * 0.35f, l_fLock, l_fLock * 1.1f, 1.0f, 0.80f, 0.30f);   // the lock
+    l_fnSolid(l_fCx + (l_fCw - l_fLock * 0.3f) * 0.5f, l_fCy + l_fLid + l_fLock * 0.2f, l_fLock * 0.3f, l_fLock * 0.4f, 0.05f, 0.02f, 0.0f);
+}

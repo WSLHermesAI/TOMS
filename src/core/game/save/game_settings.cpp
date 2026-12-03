@@ -4,6 +4,15 @@
 
 namespace toms {
 
+namespace {
+// Settings > Graphics: each option's name under "graphics", in toms::gfx::Option's order.
+constexpr const char* g_arrGfxKeys[toms::gfx::g_iCount] = {
+    toms::field::g_pszRes3d, toms::field::g_pszLighting, toms::field::g_pszStairLights,
+    toms::field::g_pszFrameRate, toms::field::g_pszFog, toms::field::g_pszShadows};
+}  // namespace
+
+const char* f_GfxKey(int l_iOption) { return l_iOption >= 0 && l_iOption < toms::gfx::g_iCount ? g_arrGfxKeys[l_iOption] : ""; }
+
 nlohmann::json f_ToJson(const GameSettings& l_oS) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszSchemaVersion] = l_oS.m_iSchemaVersion;
@@ -20,6 +29,10 @@ nlohmann::json f_ToJson(const GameSettings& l_oS) {
     l_jJ[toms::field::g_pszBowTutorialDone] = l_oS.m_bBowTutorialDone;
     l_jJ[toms::field::g_pszDownloadFormat] = l_oS.m_strDownloadFormat;
     if (l_oS.m_jGameplayDebug.is_object() && !l_oS.m_jGameplayDebug.empty()) l_jJ[toms::field::g_pszGameplayDebug] = l_oS.m_jGameplayDebug;
+    nlohmann::json l_jGfx = nlohmann::json::object();
+    for (int l_iO = 0; l_iO < toms::gfx::g_iCount; ++l_iO)
+        if (l_oS.m_arrGfx[l_iO] >= 0) l_jGfx[g_arrGfxKeys[l_iO]] = l_oS.m_arrGfx[l_iO];
+    if (!l_jGfx.empty()) l_jJ[toms::field::g_pszGraphics] = l_jGfx;
     return l_jJ;
 }
 
@@ -50,6 +63,12 @@ GameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     l_oS.m_strDownloadFormat = l_jJ.value(toms::field::g_pszDownloadFormat, std::string(l_oS.m_strDownloadFormat));
     const nlohmann::json l_jGd = l_jJ.value(toms::field::g_pszGameplayDebug, nlohmann::json::object());
     if (l_jGd.is_object()) l_oS.m_jGameplayDebug = l_jGd;
+    const nlohmann::json l_jGfx = l_jJ.value(toms::field::g_pszGraphics, nlohmann::json::object());
+    if (l_jGfx.is_object())
+        for (int l_iO = 0; l_iO < toms::gfx::g_iCount; ++l_iO) {
+            const int l_iC = l_jGfx.value(g_arrGfxKeys[l_iO], -1);
+            l_oS.m_arrGfx[l_iO] = l_iC >= 0 && l_iC < toms::gfx::f_ChoiceCount(l_iO) ? l_iC : -1;
+        }
     return l_oS;
 }
 

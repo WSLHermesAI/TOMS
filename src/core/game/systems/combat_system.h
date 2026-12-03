@@ -1,0 +1,103 @@
+// combat_system.h -- a fight's timing rules, as pure logic (no Game, no screen, no sound): when each monster's attack
+// comes round, when it must wait, when it may strike, and the pauses an attack makes. The game (game_combat*.cpp)
+// asks it each frame and does what it answers: the effects, the sounds, the beats and the damage stay the game's.
+//
+// The rules (the owner):
+//   - a monster's clock fills towards its move's time (enemies.json atk_interval_ms x moves.json "time" x battle.json
+//     attackGapScale; a move with "chargeMs" takes that);
+//   - while stunned its clock stops; while it powers up for a special, its clock waits; a run of hits goes on at its gaps;
+//   - 2026-12-03: "when player is start to attack, monster can't interrupt the attack process, but monsters can still
+//     update to fill next time to attack": a full clock waits for the hero's attack (and his own hits' pauses) to end;
+//   - one monster's attack at a time: a full clock also waits while another's beat or introduction is on;
+//   - an attack makes a pause (battle.json attack_pause_ms) in which both sides wait; the hero's own hit's pause is part
+//     of his attack, so the monsters' clocks fill on through it.
+#pragma once
+
+#include <json.hpp>
+
+namespace toms {
+
+// A monster's attack clock. (CombatState::Foe is one: these are its fields.)
+struct FoeClock {
+    int m_iClockMs = 0;       // counts up to moveMs, then it does its move and starts again
+    int m_iMoveMs = 4000;     // its next move's time (f_MoveMs)
+    int m_iPowerMs = 0;       // a special's power-up: its time left (the clock waits)
+    int m_iStaggerMs = 0;     // stunned (a parry, a break, a result's stun): its clock stops
+    // its move's rhythm (docs/gameplay/16 §4.1): the hit of a run of hits (0: none running) and the time to it
+    int m_iVolleyHit = 0, m_iVolleyMs = 0;
+};
+
+// The fight's pause after an attack. (CombatState is one.)
+struct CombatTiming {
+    // Phase 0 (docs/gameplay/07_GAMEPLAY_PLAN.md §4, the owner's rule 2026-10-20): while the player or the enemy is attacking,
+    // BOTH attack clocks pause -- the bars do not move or cool down and the enemy's clock does not run -- until the
+    // attack is over. Set by an attack (data/battle.json "attack_pause_ms"), counted down each frame.
+    int m_iAttackPauseMs = 0;
+    // ...a pause from the hero's own hit (attack_holds_foe_fire): part of his attack, the monsters' clocks run on through it
+    bool m_bHeroPause = false;
+};
+
+// battle.json's timing rules.
+struct CombatRules {
+    int m_iAttackPauseMs = 450;          // "attack_pause_ms": each attack's pause (0: off)
+    bool m_bAttackHoldsFoeFire = true;   // "attack_holds_foe_fire": a full monster waits for the hero's attack to end
+    bool m_bComboHoldsMonsters = false;  // "combo_holds_monsters": the clocks wait for a running combo (quick jabs never)
+};
+// Reads them from battle.json (or a scenario's "rules"); a field missing keeps l_oDefaults'.
+CombatRules f_CombatRulesFromJson(const nlohmann::json& l_j, const CombatRules& l_oDefaults = CombatRules{});
+
+// What a monster's clock did this frame (CombatSystem::f_StepFoe).
+enum class FoeStep {
+    Stunned,      // its stun goes on (its clock stopped)
+    StunOver,     // its stun ended this frame
+    VolleyWait,   // a run of hits: waiting for the next
+    VolleyHit,    // a run of hits: the next one lands now
+    Waiting,      // its clock waits for a running combo (combo_holds_monsters)
+    PoweringUp,   // its special's power-up: its clock waits
+    Ticked,       // its clock moved on: next, the game's per-tick work, then f_FoeFire
+};
+
+// What a monster with a full clock does (CombatSystem::f_FoeFire).
+enum class FoeFire {
+    NotYet,   // its clock is not full
+    Held,     // full, and it waits (the hero's attack, or another monster's beat); its clock stays full
+    Fire,     // it strikes now; its clock starts again
+};
+
+// What the world is like for one monster this frame (the game fills it).
+struct FoeContext {
+    bool m_bComboRunning = false;   // the hero's attack is running (Game::f_AttackRunning)
+    bool m_bMoveIsJabs = false;     // its move is quick jabs (they never wait for a combo)
+    bool m_bHeroBusy = false;       // the hero's attack, its hit's pause included (CombatSystem::f_HeroBusy)
+    bool m_bOtherAttackOn = false;  // another monster's beat or introduction is on
+};
+
+class CombatSystem {
+public:
+    CombatRules m_oRules;
+
+    // A move's time to come round, in ms: its "chargeMs" if it has one, else the monster's interval x the move's "time";
+    // both x its events' interval change; a move without a danger shape also x attackGapScale (Q127). At least 300.
+    static int f_MoveMs(int l_iChargeMs, int l_iAtkIntervalMs, float l_fMoveTime, float l_fIntervalMul, bool l_bHasShape, float l_fGapScale);
+
+    // An attack's pause: as long as the rules say (a longer one running is kept). l_bHero: the hero's own hit (the
+    // monsters fill on through it); a monster's hit stops both sides.
+    void f_StartPause(CombatTiming& l_oT, bool l_bHero) const;
+    // One frame of it: true when a pause was running at its start (both sides' bars wait this frame).
+    bool f_StepPause(CombatTiming& l_oT, int l_iDtMs) const;
+    // The monsters' clocks fill on in this pause (the hero's own hit's, with attack_holds_foe_fire).
+    bool f_FoesFillInPause(const CombatTiming& l_oT) const { return l_oT.m_bHeroPause && m_oRules.m_bAttackHoldsFoeFire; }
+    // The hero's attack, its hit's pause included: no monster strikes in it.
+    bool f_HeroBusy(const CombatTiming& l_oT, bool l_bAttackRunning) const { return l_bAttackRunning || (l_oT.m_bHeroPause && l_oT.m_iAttackPauseMs > 0); }
+
+    // One frame of a standing monster's clock (the game skips the fallen and the tutorial's held ones).
+    FoeStep f_StepFoe(FoeClock& l_oC, int l_iDtMs, const FoeContext& l_oCtx) const;
+    // After a Ticked step: does it strike now, wait full, or not yet?
+    FoeFire f_FoeFire(FoeClock& l_oC, const FoeContext& l_oCtx) const;
+    // It is ready to strike (full and held, or in a run of hits): the hero's next attack waits for it.
+    bool f_FoeReady(const FoeClock& l_oC) const {
+        return m_oRules.m_bAttackHoldsFoeFire && l_oC.m_iStaggerMs <= 0 && (l_oC.m_iVolleyHit > 0 || (l_oC.m_iMoveMs > 0 && l_oC.m_iClockMs >= l_oC.m_iMoveMs));
+    }
+};
+
+}  // namespace toms

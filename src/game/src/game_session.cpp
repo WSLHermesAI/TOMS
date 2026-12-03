@@ -72,6 +72,14 @@ struct ListDrag {   // a press on a scrollable list, which may become a drag (Se
     bool m_bMoved = false;
 };
 ListDrag g_oListDrag;
+
+// Settings > Graphics (docs/engine/27) on a 3D camera: the picture's size, the light, the moon's shadows.
+void f_ApplyGfx(const ::Game& l_oG, uint32_t l_uW, uint32_t l_uH, BattleStage::Camera& l_oCam) {
+    const toms::gfx::Resolved l_oGfx = l_oG.f_Gfx();
+    l_oG.f_Gfx3DSize(l_uW, l_uH, l_oCam.m_uTargetW, l_oCam.m_uTargetH);
+    l_oCam.m_bSimpleLight = l_oGfx.m_bSimpleLight;
+    l_oCam.m_bShadows = l_oGfx.m_bShadows;
+}
 }  // namespace
 
 GameSession::GameSession() = default;
@@ -134,6 +142,7 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
 
     m_upGame = std::make_unique<Game>();
     if (l_oOpts.m_fUiScale != 1.0f) m_upGame->f_SetUiScale(l_oOpts.m_fUiScale);
+    m_upGame->f_SetPhone(l_oOpts.m_bPhone);
     if (!m_upGame->f_LoadAssets(m_strAssetDir)) {   // creates the renderer: `new Renderer()` = BgfxRenderer
         l_strError = "Game::loadAssets failed for\n  " + m_strAssetDir + "\nSee the console / log/toms.log for the file that failed.";
         m_pRenderer = dynamic_cast<BgfxRenderer*>(m_upGame->f_Renderer());
@@ -541,6 +550,11 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
                 for (Rml::Element* l_pE = l_pCtx->GetHoverElement(); l_pE; l_pE = l_pE->GetParentNode())
                     if (l_pE->IsClassSet(toms::ui::g_pszBtn)) { l_iPhase = -1; break; }
             if (l_iPhase >= 0 && !l_oG.f_FileGateOn()) l_oG.f_BattlePointer(l_iPhase, l_fBx, l_fBy);
+            if (l_iPhase >= 0) { m_fLastBx = l_fBx; m_fLastBy = l_fBy; }
+        } else if (l_oIn.m_bHasMouse && m_bMouseWasDown && !l_oG.f_FileGateOn()) {
+            // a drag that left the game's picture (the bars beside it): its moves and its release still reach the battle,
+            // at the last point inside, so a swipe let go out there is not lost (the owner, 2026-12-03)
+            l_oG.f_BattlePointer(l_oIn.m_bMouseLeft ? 1 : 2, m_fLastBx, m_fLastBy);
         }
         // A list follows a drag (RmlUi scrolls by the wheel and the scrollbar only; a finger has neither; 17 I4). A press
         // on a scrollable list may become a drag; once it moved, the list follows and the press is no click on a row.
@@ -635,6 +649,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             l_oCam.m_fDim = l_oGc.m_fDim;
             l_oCam.m_fMoon = l_oGc.m_fMoon;
             l_oCam.m_bLight = l_oG.f_Battle3DLight();
+            f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);   // Settings > Graphics (docs/engine/27)
             for (const Game::Battle3DLight& l_oL : l_oG.f_Battle3DLights())
                 l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
             const glm::mat4 l_mat4Vp = m_upBattleStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Battle3DShadows());
@@ -677,13 +692,17 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             l_oCam.m_v4SeeThrough = l_oWc.m_v4SeeThrough;   // the walls hiding the first-person hero (docs/gameplay/29)
             l_oCam.m_fSeeThroughAlpha = l_oWc.m_fSeeThroughAlpha;
             l_oCam.m_bLight = l_oG.f_Battle3DLight();   // Settings > 3D battle: light: no point lights here either
-            for (const Game::Battle3DLight& l_oL : l_oG.f_Walk3DLights())   // the stairs' lights, the nearest first
+            f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);   // Settings > Graphics (docs/engine/27)
+            const toms::gfx::Resolved l_oGfx = l_oG.f_Gfx();
+            for (const Game::Battle3DLight& l_oL : l_oG.f_Walk3DLights()) {   // the stairs' lights, the nearest first
+                if ((int)l_oCam.m_vPoints.size() >= l_oGfx.m_iStairLights) break;   // Settings > Graphics > Stair lights
                 l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
+            }
             {   // the floor's fog (docs/gameplay/28_STAGE_FOG.md)
                 const Game::Walk3DFog l_oWf = l_oG.f_Walk3DFog(l_iDtMs / 1000.0f);
                 BattleStage::Camera::Fog& l_oFog = l_oCam.m_oFog;
                 l_oFog.m_bOn = l_oWf.m_bOn;
-                l_oFog.m_bCheap = l_oWf.m_bCheap;
+                l_oFog.m_bCheap = l_oWf.m_bCheap || l_oGfx.m_bSimpleFog;   // Settings > Graphics > Fog: simple
                 l_oFog.m_v2Center = l_oWf.m_v2Center;
                 l_oFog.m_fClear = l_oWf.m_fClear;
                 l_oFog.m_fFade = l_oWf.m_fFade;
@@ -693,6 +712,22 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
                 l_oFog.m_iH = l_oWf.m_iH;
                 l_oFog.m_iVersion = l_oWf.m_iVersion;
                 l_oFog.m_pSeen = l_oWf.m_pSeen;
+            }
+            {   // the instanced walls (docs/gameplay/24 §8.2): chosen again only when the hero moves, turns, or the view or the
+                // window changes, for where the camera is and where it is easing to (a little wider: the path between)
+                const uint64_t l_u64Key = (l_oWc.m_u64PoseKey ^ ((uint64_t)l_uDeviceW << 40) ^ ((uint64_t)l_uDeviceH << 20)) | 1u;
+                if (m_upWalkStage->f_WallsNeedCull(l_u64Key)) {
+                    BattleStage::Camera l_oGo = l_oCam;
+                    l_oGo.m_v3Eye = l_oWc.m_v3EyeTarget;
+                    l_oGo.m_v3Look = l_oWc.m_v3LookTarget;
+                    std::vector<glm::mat4> l_vViews;   // (stage3d.json "cull" "view" off: every wall)
+                    if (l_oG.f_Walk3DCullView())
+                        l_vViews = {BattleStage::f_ViewProj(l_oCam, l_uDeviceW, l_uDeviceH, 8.0f), BattleStage::f_ViewProj(l_oGo, l_uDeviceW, l_uDeviceH, 8.0f)};
+                    m_upWalkStage->f_CullWalls(l_u64Key, l_vViews);
+                    toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallCulls, 1);
+                }
+                if (m_upWalkStage->f_WallPiecesShown() >= 0)
+                    toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallPieces, m_upWalkStage->f_WallPiecesShown());
             }
             const glm::mat4 l_mat4Vp = m_upWalkStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Walk3DShadows());
             const auto l_oFit = BgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
