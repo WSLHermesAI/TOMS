@@ -21,9 +21,9 @@ namespace toms {
 // src/game/game.cpp's GameConditionContext) or a mock (condition_eval_test.cpp). Pure
 // interface: zero dependency on Game/Player/Stage keeps this header engine-level and
 // headlessly testable.
-class ConditionContext {
+class cConditionContext {
 public:
-    virtual ~ConditionContext() = default;
+    virtual ~cConditionContext() = default;
     virtual bool f_StoryFlagSet(const std::string& l_strFlag) const = 0;
     virtual int  f_StoryBeat() const = 0;
     virtual bool f_ItemHeld(const std::string& l_strItemId, int l_iCount) const = 0;
@@ -75,6 +75,6 @@ inline int f_VarNumber(const nlohmann::json& l_jV) {
 // Recursively evaluates `expr` against `ctx`. A null/non-object `expr` is vacuously true (no
 // requirement). An unrecognized leaf `type`, or a malformed combinator (a missing or
 // wrong-typed array), fails closed (returns false) rather than silently granting access.
-bool f_Evaluate(const nlohmann::json& l_jExpr, const ConditionContext& l_oCtx);
+bool f_Evaluate(const nlohmann::json& l_jExpr, const cConditionContext& l_oCtx);
 
 } // namespace toms

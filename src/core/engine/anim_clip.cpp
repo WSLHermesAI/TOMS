@@ -75,27 +75,27 @@ const std::vector<std::string>& f_EaseNames() {
     return l_vNames;
 }
 
-bool Ease::operator==(const Ease& l_oO) const {
+bool sEase::operator==(const sEase& l_oO) const {
     if (m_iKind != l_oO.m_iKind) return false;
     return m_iKind != m_iBezier || std::equal(m_arrBezier, m_arrBezier + 4, l_oO.m_arrBezier);
 }
 
-float Ease::f_Apply(float l_fP) const {
+float sEase::f_Apply(float l_fP) const {
     l_fP = std::min(1.0f, std::max(0.0f, l_fP));
     if (m_iKind == m_iBezier) return f_BezierEase(m_arrBezier, l_fP);
     if (m_iKind < 0 || m_iKind >= g_iEaseCount) return l_fP;
     return g_arrEaseFns[m_iKind](l_fP);
 }
 
-bool f_ParseEase(const std::string& l_strName, Ease& l_oOut) {
+bool f_ParseEase(const std::string& l_strName, sEase& l_oOut) {
     const auto& l_vN = f_EaseNames();
     for (size_t l_nI = 0; l_nI < l_vN.size(); l_nI++)
         if (l_vN[l_nI] == l_strName) { l_oOut.m_iKind = (int)l_nI; return true; }
     return false;
 }
 
-std::string f_EaseName(const Ease& l_oE) {
-    if (l_oE.m_iKind == Ease::m_iBezier || l_oE.m_iKind < 0 || l_oE.m_iKind >= (int)f_EaseNames().size()) return std::string();
+std::string f_EaseName(const sEase& l_oE) {
+    if (l_oE.m_iKind == sEase::m_iBezier || l_oE.m_iKind < 0 || l_oE.m_iKind >= (int)f_EaseNames().size()) return std::string();
     return f_EaseNames()[(size_t)l_oE.m_iKind];
 }
 
@@ -106,32 +106,32 @@ namespace {
 template <class T> T f_LerpValue(const T& l_oA, const T& l_oB, float l_fF) { return l_oA + (l_oB - l_oA) * l_fF; }
 
 // Interpolated channel: the key segment around t, eased by the key that starts it.
-template <class T> T f_Sample(const std::vector<Key<T>>& l_vKeys, float l_fT, const T& l_oRest) {
+template <class T> T f_Sample(const std::vector<sKey<T>>& l_vKeys, float l_fT, const T& l_oRest) {
     if (l_vKeys.empty()) return l_oRest;
     if (l_fT <= l_vKeys.front().m_fT) return l_vKeys.front().m_oV;
     if (l_fT >= l_vKeys.back().m_fT) return l_vKeys.back().m_oV;
-    auto l_oIt = std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const Key<T>& l_oK) { return l_fX < l_oK.m_fT; });
-    const Key<T>& l_oB = *l_oIt;
-    const Key<T>& l_oA = *(l_oIt - 1);
+    auto l_oIt = std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const sKey<T>& l_oK) { return l_fX < l_oK.m_fT; });
+    const sKey<T>& l_oB = *l_oIt;
+    const sKey<T>& l_oA = *(l_oIt - 1);
     const float l_fSpan = l_oB.m_fT - l_oA.m_fT;
     if (l_fSpan <= 0 || l_oA.m_oEase.f_IsStepped()) return l_oA.m_oV;
     return f_LerpValue(l_oA.m_oV, l_oB.m_oV, l_oA.m_oEase.f_Apply((l_fT - l_oA.m_fT) / l_fSpan));
 }
 
 // Stepped channel: the last key at or before t (the first key before it starts).
-template <class T> T f_SampleStep(const std::vector<Key<T>>& l_vKeys, float l_fT, const T& l_oRest) {
+template <class T> T f_SampleStep(const std::vector<sKey<T>>& l_vKeys, float l_fT, const T& l_oRest) {
     if (l_vKeys.empty()) return l_oRest;
-    auto l_oIt = std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const Key<T>& l_oK) { return l_fX < l_oK.m_fT; });
+    auto l_oIt = std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const sKey<T>& l_oK) { return l_fX < l_oK.m_fT; });
     return l_oIt == l_vKeys.begin() ? l_vKeys.front().m_oV : (l_oIt - 1)->m_oV;
 }
 
-template <class T> float f_LastTime(const std::vector<Key<T>>& l_vKeys) { return l_vKeys.empty() ? 0.0f : l_vKeys.back().m_fT; }
-template <class T> void f_FirstTime(const std::vector<Key<T>>& l_vKeys, float& l_fM, bool& l_bAny) {
+template <class T> float f_LastTime(const std::vector<sKey<T>>& l_vKeys) { return l_vKeys.empty() ? 0.0f : l_vKeys.back().m_fT; }
+template <class T> void f_FirstTime(const std::vector<sKey<T>>& l_vKeys, float& l_fM, bool& l_bAny) {
     if (l_vKeys.empty()) return;
     l_fM = l_bAny ? std::min(l_fM, l_vKeys.front().m_fT) : l_vKeys.front().m_fT;
     l_bAny = true;
 }
-void f_FirstKey(const Node& l_oN, float& l_fM, bool& l_bAny) {
+void f_FirstKey(const sNode& l_oN, float& l_fM, bool& l_bAny) {
     f_FirstTime(l_oN.m_vPosKeys, l_fM, l_bAny);
     f_FirstTime(l_oN.m_vScaleKeys, l_fM, l_bAny);
     f_FirstTime(l_oN.m_vRotKeys, l_fM, l_bAny);
@@ -142,70 +142,70 @@ void f_FirstKey(const Node& l_oN, float& l_fM, bool& l_bAny) {
     f_FirstTime(l_oN.m_vDeformKeys, l_fM, l_bAny);
     f_FirstTime(l_oN.m_vFxKeys, l_fM, l_bAny);
     f_FirstTime(l_oN.m_vTrailKeys, l_fM, l_bAny);
-    for (const Node& l_oC : l_oN.m_vChildren) f_FirstKey(l_oC, l_fM, l_bAny);
+    for (const sNode& l_oC : l_oN.m_vChildren) f_FirstKey(l_oC, l_fM, l_bAny);
 }
 
 }  // namespace
 
-glm::vec3 f_PositionAt(const Node& l_oN, float l_fT) { return f_Sample(l_oN.m_vPosKeys, l_fT, l_oN.m_v3Pos); }
-glm::vec3 f_RotationAt(const Node& l_oN, float l_fT) { return f_Sample(l_oN.m_vRotKeys, l_fT, l_oN.m_v3Rot); }
-glm::vec3 f_ScaleAt(const Node& l_oN, float l_fT) { return f_Sample(l_oN.m_vScaleKeys, l_fT, l_oN.m_v3Scale); }
-glm::vec4 f_ColorAt(const Node& l_oN, float l_fT) { return glm::clamp(f_Sample(l_oN.m_vColorKeys, l_fT, l_oN.m_v4Color), 0.0f, 1.0f); }
-std::string f_SpriteAt(const Node& l_oN, float l_fT) { return f_SampleStep(l_oN.m_vSpriteKeys, l_fT, l_oN.m_strSprite); }
-bool f_VisibleAt(const Node& l_oN, float l_fT) { return f_SampleStep(l_oN.m_vVisibleKeys, l_fT, l_oN.m_bVisible); }
-glm::vec4 f_FxParamsAt(const Node& l_oN, float l_fT) { return f_Sample(l_oN.m_vFxKeys, l_fT, l_oN.m_oFx.m_v4Params); }
-float f_TrailAt(const Node& l_oN, float l_fT) { return std::clamp(f_Sample(l_oN.m_vTrailKeys, l_fT, 1.0f), 0.0f, 1.0f); }
+glm::vec3 f_PositionAt(const sNode& l_oN, float l_fT) { return f_Sample(l_oN.m_vPosKeys, l_fT, l_oN.m_v3Pos); }
+glm::vec3 f_RotationAt(const sNode& l_oN, float l_fT) { return f_Sample(l_oN.m_vRotKeys, l_fT, l_oN.m_v3Rot); }
+glm::vec3 f_ScaleAt(const sNode& l_oN, float l_fT) { return f_Sample(l_oN.m_vScaleKeys, l_fT, l_oN.m_v3Scale); }
+glm::vec4 f_ColorAt(const sNode& l_oN, float l_fT) { return glm::clamp(f_Sample(l_oN.m_vColorKeys, l_fT, l_oN.m_v4Color), 0.0f, 1.0f); }
+std::string f_SpriteAt(const sNode& l_oN, float l_fT) { return f_SampleStep(l_oN.m_vSpriteKeys, l_fT, l_oN.m_strSprite); }
+bool f_VisibleAt(const sNode& l_oN, float l_fT) { return f_SampleStep(l_oN.m_vVisibleKeys, l_fT, l_oN.m_bVisible); }
+glm::vec4 f_FxParamsAt(const sNode& l_oN, float l_fT) { return f_Sample(l_oN.m_vFxKeys, l_fT, l_oN.m_oFx.m_v4Params); }
+float f_TrailAt(const sNode& l_oN, float l_fT) { return std::clamp(f_Sample(l_oN.m_vTrailKeys, l_fT, 1.0f), 0.0f, 1.0f); }
 
 namespace {
-bool f_AnyEffect(const Node& l_oN) {
+bool f_AnyEffect(const sNode& l_oN) {
     if (l_oN.f_HasFx() || l_oN.f_HasTrail()) return true;
-    for (const Node& l_oC : l_oN.m_vChildren) if (f_AnyEffect(l_oC)) return true;
+    for (const sNode& l_oC : l_oN.m_vChildren) if (f_AnyEffect(l_oC)) return true;
     return false;
 }
 }  // namespace
-bool f_HasEffects(const Clip& l_oC) { return f_AnyEffect(l_oC.m_oRoot); }
+bool f_HasEffects(const sClip& l_oC) { return f_AnyEffect(l_oC.m_oRoot); }
 
-const char* f_FxShaderName(FxShader l_eS) {
+const char* f_FxShaderName(eFxShader l_eS) {
     switch (l_eS) {
-    case FxShader::Group: return "group";
-    case FxShader::MotionBlur: return "motionBlur";
-    case FxShader::Glow: return "glow";
-    case FxShader::Flash: return "flash";
-    case FxShader::Outline: return "outline";
-    case FxShader::None: break;
+    case eFxShader::Group: return "group";
+    case eFxShader::MotionBlur: return "motionBlur";
+    case eFxShader::Glow: return "glow";
+    case eFxShader::Flash: return "flash";
+    case eFxShader::Outline: return "outline";
+    case eFxShader::None: break;
     }
     return "";
 }
 
-bool f_ParseFxShader(const std::string& l_strName, FxShader& l_eOut) {
-    for (FxShader l_eS : {FxShader::None, FxShader::Group, FxShader::MotionBlur, FxShader::Glow, FxShader::Flash, FxShader::Outline})
+bool f_ParseFxShader(const std::string& l_strName, eFxShader& l_eOut) {
+    for (eFxShader l_eS : {eFxShader::None, eFxShader::Group, eFxShader::MotionBlur, eFxShader::Glow, eFxShader::Flash, eFxShader::Outline})
         if (l_strName == f_FxShaderName(l_eS)) { l_eOut = l_eS; return true; }
     return false;
 }
 
-float Node::f_LastKeyTime() const {
+float sNode::f_LastKeyTime() const {
     float l_fM = std::max({f_LastTime(m_vPosKeys), f_LastTime(m_vScaleKeys), f_LastTime(m_vRotKeys), f_LastTime(m_vColorKeys),
                         f_LastTime(m_vSpriteKeys), f_LastTime(m_vEventKeys), f_LastTime(m_vVisibleKeys), f_LastTime(m_vDeformKeys),
                         f_LastTime(m_vFxKeys), f_LastTime(m_vTrailKeys)});
-    for (const Node& l_oC : m_vChildren) l_fM = std::max(l_fM, l_oC.f_LastKeyTime());
+    for (const sNode& l_oC : m_vChildren) l_fM = std::max(l_fM, l_oC.f_LastKeyTime());
     return l_fM;
 }
 
-float Node::f_FirstKeyTime() const {
+float sNode::f_FirstKeyTime() const {
     float l_fM = 0;
     bool l_bAny = false;
     f_FirstKey(*this, l_fM, l_bAny);
     return l_fM;
 }
 
-bool Node::f_HasKeys() const {
+bool sNode::f_HasKeys() const {
     float l_fM = 0;
     bool l_bAny = false;
     f_FirstKey(*this, l_fM, l_bAny);
     return l_bAny;
 }
 
-bool Node::operator==(const Node& l_oO) const {
+bool sNode::operator==(const sNode& l_oO) const {
     return m_strName == l_oO.m_strName && m_strSprite == l_oO.m_strSprite && m_v3Pos == l_oO.m_v3Pos && m_v3Rot == l_oO.m_v3Rot && m_v3Scale == l_oO.m_v3Scale && m_v4Color == l_oO.m_v4Color &&
            m_bVisible == l_oO.m_bVisible && m_bHasPivot == l_oO.m_bHasPivot && m_v2Pivot == l_oO.m_v2Pivot && m_iOrder == l_oO.m_iOrder && m_eBlend == l_oO.m_eBlend &&
            m_bInheritColor == l_oO.m_bInheritColor && m_bLoop == l_oO.m_bLoop && m_bStayAtLastFrame == l_oO.m_bStayAtLastFrame &&
@@ -216,9 +216,9 @@ bool Node::operator==(const Node& l_oO) const {
            m_vSpriteKeys == l_oO.m_vSpriteKeys && m_vEventKeys == l_oO.m_vEventKeys && m_vVisibleKeys == l_oO.m_vVisibleKeys && m_vChildren == l_oO.m_vChildren;
 }
 
-float Clip::f_Duration() const { return m_fLength > 0 ? m_fLength : m_oRoot.f_LastKeyTime(); }
+float sClip::f_Duration() const { return m_fLength > 0 ? m_fLength : m_oRoot.f_LastKeyTime(); }
 
-float f_NodeTime(const Node& l_oN, float l_fT, float l_fFirst, float l_fLast, bool* l_pEnded) {
+float f_NodeTime(const sNode& l_oN, float l_fT, float l_fFirst, float l_fLast, bool* l_pEnded) {
     if (l_pEnded) *l_pEnded = false;
     if (!(l_fT > l_fLast)) return l_fT;
     if (l_oN.m_bLoop) {
@@ -231,15 +231,15 @@ float f_NodeTime(const Node& l_oN, float l_fT, float l_fFirst, float l_fLast, bo
 }
 
 namespace {
-bool f_AnyLoop(const Node& l_oN) {
+bool f_AnyLoop(const sNode& l_oN) {
     if (l_oN.m_bLoop) return true;
-    for (const Node& l_oC : l_oN.m_vChildren)
+    for (const sNode& l_oC : l_oN.m_vChildren)
         if (f_AnyLoop(l_oC)) return true;
     return false;
 }
 }  // namespace
 
-bool f_HasLoopingNodes(const Clip& l_oC) { return f_AnyLoop(l_oC.m_oRoot); }
+bool f_HasLoopingNodes(const sClip& l_oC) { return f_AnyLoop(l_oC.m_oRoot); }
 
 std::string f_DefaultAtlasId(const std::string& l_strPath) {
     const size_t l_nSlash = l_strPath.find_last_of("/\\");
@@ -248,7 +248,7 @@ std::string f_DefaultAtlasId(const std::string& l_strPath) {
     return l_strName;
 }
 
-SpriteRef f_ParseSpriteRef(const std::string& l_strRef) {
+sSpriteRef f_ParseSpriteRef(const std::string& l_strRef) {
     const size_t l_nColon = l_strRef.find(':');
     if (l_nColon == std::string::npos) return {std::string(), l_strRef};
     return {l_strRef.substr(0, l_nColon), l_strRef.substr(l_nColon + 1)};
@@ -258,8 +258,8 @@ std::string f_SpriteRef(const std::string& l_strAtlasId, const std::string& l_st
     return l_strAtlasId.empty() ? l_strName : l_strAtlasId + ":" + l_strName;
 }
 
-const Clip* AnimFile::f_Find(const std::string& l_strN) const {
-    for (const Clip& l_oC : m_vClips)
+const sClip* sAnimFile::f_Find(const std::string& l_strN) const {
+    for (const sClip& l_oC : m_vClips)
         if (l_oC.m_strName == l_strN) return &l_oC;
     return nullptr;
 }
@@ -298,7 +298,7 @@ glm::mat3 f_Flatten(const glm::mat4& l_mat4M) {
     return l_mat3F;
 }
 
-std::vector<glm::vec2> f_DeformAt(const Node& l_oN, float l_fT) {
+std::vector<glm::vec2> f_DeformAt(const sNode& l_oN, float l_fT) {
     const size_t l_nCount = (size_t)l_oN.f_LatticeCols() * (size_t)l_oN.f_LatticeRows();
     std::vector<glm::vec2> l_vOut(l_nCount, glm::vec2(0.0f));
     const auto& l_vKeys = l_oN.m_vDeformKeys;
@@ -309,9 +309,9 @@ std::vector<glm::vec2> f_DeformAt(const Node& l_oN, float l_fT) {
     };
     if (l_fT <= l_vKeys.front().m_fT) { l_fnPut(l_vKeys.front().m_oV, 1.0f); return l_vOut; }
     if (l_fT >= l_vKeys.back().m_fT) { l_fnPut(l_vKeys.back().m_oV, 1.0f); return l_vOut; }
-    auto l_itIt = std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const Key<Deform>& l_oK) { return l_fX < l_oK.m_fT; });
-    const Key<Deform>& l_oB = *l_itIt;
-    const Key<Deform>& l_oA = *(l_itIt - 1);
+    auto l_itIt = std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const sKey<Deform>& l_oK) { return l_fX < l_oK.m_fT; });
+    const sKey<Deform>& l_oB = *l_itIt;
+    const sKey<Deform>& l_oA = *(l_itIt - 1);
     const float l_fSpan = l_oB.m_fT - l_oA.m_fT;
     const float l_fF = l_fSpan <= 0 || l_oA.m_oEase.f_IsStepped() ? 0.0f : l_oA.m_oEase.f_Apply((l_fT - l_oA.m_fT) / l_fSpan);
     l_fnPut(l_oA.m_oV, 1.0f - l_fF);   // a point one key leaves out is at 0 there
@@ -319,16 +319,16 @@ std::vector<glm::vec2> f_DeformAt(const Node& l_oN, float l_fT) {
     return l_vOut;
 }
 
-glm::mat4 f_LocalTransform(const Node& l_oN, float l_fT) { return f_Compose(f_PositionAt(l_oN, l_fT), f_RotationAt(l_oN, l_fT), f_ScaleAt(l_oN, l_fT)); }
+glm::mat4 f_LocalTransform(const sNode& l_oN, float l_fT) { return f_Compose(f_PositionAt(l_oN, l_fT), f_RotationAt(l_oN, l_fT), f_ScaleAt(l_oN, l_fT)); }
 
 namespace {
 
-void f_Walk(const Node& l_oN, float l_fT, const glm::mat4& l_mat4ParentWorld, const glm::vec4& l_v4ParentColor, bool l_bParentVisible,
-          int l_iDepth, float l_fClipTime, std::vector<NodePose>& l_vOut) {
+void f_Walk(const sNode& l_oN, float l_fT, const glm::mat4& l_mat4ParentWorld, const glm::vec4& l_v4ParentColor, bool l_bParentVisible,
+          int l_iDepth, float l_fClipTime, std::vector<sNodePose>& l_vOut) {
     const size_t l_nFirst = l_vOut.size();
     bool l_bEnded = false;
     if (l_oN.f_Timed()) l_fT = f_NodeTime(l_oN, l_fT, l_oN.f_FirstKeyTime(), l_oN.f_LastKeyTime(), &l_bEnded);
-    NodePose l_oMe;
+    sNodePose l_oMe;
     l_oMe.m_pNode = &l_oN;
     l_oMe.m_iDepth = l_iDepth;
     l_oMe.m_mat4World = l_mat4ParentWorld * f_LocalTransform(l_oN, l_fT);
@@ -340,14 +340,14 @@ void f_Walk(const Node& l_oN, float l_fT, const glm::mat4& l_mat4ParentWorld, co
     l_oMe.m_fClipTime = l_fClipTime;
     // Children in order (stable: equal orders keep their list order). Most nodes' children all have order 0: in list
     // order, with no sorting (and no allocation -- evaluate runs for every afterimage, every frame).
-    const bool l_bOrdered = std::all_of(l_oN.m_vChildren.begin(), l_oN.m_vChildren.end(), [](const Node& l_oC) { return l_oC.m_iOrder == 0; });
-    std::vector<const Node*> l_vKids;
+    const bool l_bOrdered = std::all_of(l_oN.m_vChildren.begin(), l_oN.m_vChildren.end(), [](const sNode& l_oC) { return l_oC.m_iOrder == 0; });
+    std::vector<const sNode*> l_vKids;
     if (!l_bOrdered) {
-        for (const Node& l_oC : l_oN.m_vChildren) l_vKids.push_back(&l_oC);
-        std::stable_sort(l_vKids.begin(), l_vKids.end(), [](const Node* l_pA, const Node* l_pB) { return l_pA->m_iOrder < l_pB->m_iOrder; });
+        for (const sNode& l_oC : l_oN.m_vChildren) l_vKids.push_back(&l_oC);
+        std::stable_sort(l_vKids.begin(), l_vKids.end(), [](const sNode* l_pA, const sNode* l_pB) { return l_pA->m_iOrder < l_pB->m_iOrder; });
     }
     const size_t l_nCount = l_oN.m_vChildren.size();
-    auto l_fnKid = [&](size_t l_nI) -> const Node& { return l_bOrdered ? l_oN.m_vChildren[l_nI] : *l_vKids[l_nI]; };
+    auto l_fnKid = [&](size_t l_nI) -> const sNode& { return l_bOrdered ? l_oN.m_vChildren[l_nI] : *l_vKids[l_nI]; };
     size_t l_nK = 0;
     for (; l_nK < l_nCount && l_fnKid(l_nK).m_iOrder < 0; l_nK++) f_Walk(l_fnKid(l_nK), l_fT, l_oMe.m_mat4World, l_oMe.m_v4Color, l_oMe.m_bVisible, l_iDepth + 1, l_fClipTime, l_vOut);
     const size_t l_nAt = l_vOut.size();
@@ -357,15 +357,15 @@ void f_Walk(const Node& l_oN, float l_fT, const glm::mat4& l_mat4ParentWorld, co
     l_vOut[l_nAt].m_uEnd = (uint32_t)l_vOut.size();
 }
 
-void f_CollectEvents(const Node& l_oN, float l_fT0, float l_fT1, std::vector<std::pair<float, std::string>>& l_vOut) {
-    for (const Key<std::string>& l_oK : l_oN.m_vEventKeys)
+void f_CollectEvents(const sNode& l_oN, float l_fT0, float l_fT1, std::vector<std::pair<float, std::string>>& l_vOut) {
+    for (const sKey<std::string>& l_oK : l_oN.m_vEventKeys)
         if (l_oK.m_fT > l_fT0 && l_oK.m_fT <= l_fT1) l_vOut.emplace_back(l_oK.m_fT, l_oK.m_oV);
-    for (const Node& l_oC : l_oN.m_vChildren) f_CollectEvents(l_oC, l_fT0, l_fT1, l_vOut);
+    for (const sNode& l_oC : l_oN.m_vChildren) f_CollectEvents(l_oC, l_fT0, l_fT1, l_vOut);
 }
 
 }  // namespace
 
-void f_Evaluate(const Clip& l_oC, float l_fT, std::vector<NodePose>& l_vOut) {
+void f_Evaluate(const sClip& l_oC, float l_fT, std::vector<sNodePose>& l_vOut) {
     l_vOut.clear();
     f_Walk(l_oC.m_oRoot, l_fT, glm::mat4(1.0f), glm::vec4(1.0f), true, 0, l_fT, l_vOut);
 }
@@ -376,26 +376,26 @@ namespace {
 
 // The last key at or before t (-1: before the first), starting from the previous answer: playback
 // moves forward a little each frame, so it is nearly always the same key or the next one.
-template <class T> int f_Locate(const std::vector<Key<T>>& l_vKeys, float l_fT, int l_iHint) {
+template <class T> int f_Locate(const std::vector<sKey<T>>& l_vKeys, float l_fT, int l_iHint) {
     const int l_iN = (int)l_vKeys.size();
     auto l_oFits = [&](int l_iI) { return (l_iI < 0 || l_vKeys[(size_t)l_iI].m_fT <= l_fT) && (l_iI + 1 >= l_iN || l_fT < l_vKeys[(size_t)l_iI + 1].m_fT); };
     if (l_iHint >= -1 && l_iHint < l_iN && l_oFits(l_iHint)) return l_iHint;
     if (l_iHint >= -1 && l_iHint + 1 < l_iN && l_oFits(l_iHint + 1)) return l_iHint + 1;
-    return int(std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const Key<T>& l_oK) { return l_fX < l_oK.m_fT; }) -
+    return int(std::upper_bound(l_vKeys.begin(), l_vKeys.end(), l_fT, [](float l_fX, const sKey<T>& l_oK) { return l_fX < l_oK.m_fT; }) -
                l_vKeys.begin()) - 1;
 }
 
 // Interpolated track: the key whose value it holds at t (before the first key, after the last, a
 // stepped or empty segment), or -1 while it moves between two keys. Same cases as sample().
-template <class T> int f_HeldKey(const std::vector<Key<T>>& l_vKeys, float l_fT, int l_iI) {
+template <class T> int f_HeldKey(const std::vector<sKey<T>>& l_vKeys, float l_fT, int l_iI) {
     if (l_fT <= l_vKeys.front().m_fT) return 0;
     if (l_fT >= l_vKeys.back().m_fT) return (int)l_vKeys.size() - 1;
-    const Key<T>& l_oA = l_vKeys[(size_t)l_iI];
+    const sKey<T>& l_oA = l_vKeys[(size_t)l_iI];
     return l_oA.m_oEase.f_IsStepped() || l_vKeys[(size_t)l_iI + 1].m_fT - l_oA.m_fT <= 0 ? l_iI : -1;
 }
 
 // Moves an interpolated track to t. True when its value changed.
-template <class T> bool f_Advance(const std::vector<Key<T>>& l_vKeys, float l_fT, int& l_iCursor, int& l_iHeld, T& l_oValue, bool l_bForce) {
+template <class T> bool f_Advance(const std::vector<sKey<T>>& l_vKeys, float l_fT, int& l_iCursor, int& l_iHeld, T& l_oValue, bool l_bForce) {
     if (l_vKeys.empty()) return false;
     l_iCursor = f_Locate(l_vKeys, l_fT, l_iCursor);
     const int l_iH = f_HeldKey(l_vKeys, l_fT, l_iCursor);
@@ -405,8 +405,8 @@ template <class T> bool f_Advance(const std::vector<Key<T>>& l_vKeys, float l_fT
     if (l_iH >= 0) {
         l_oV = l_vKeys[(size_t)l_iH].m_oV;
     } else {
-        const Key<T>& l_oA = l_vKeys[(size_t)l_iCursor];
-        const Key<T>& l_oB = l_vKeys[(size_t)l_iCursor + 1];
+        const sKey<T>& l_oA = l_vKeys[(size_t)l_iCursor];
+        const sKey<T>& l_oB = l_vKeys[(size_t)l_iCursor + 1];
         l_oV = f_LerpValue(l_oA.m_oV, l_oB.m_oV, l_oA.m_oEase.f_Apply((l_fT - l_oA.m_fT) / (l_oB.m_fT - l_oA.m_fT)));
     }
     if (!l_bForce && l_oV == l_oValue) return false;
@@ -415,7 +415,7 @@ template <class T> bool f_Advance(const std::vector<Key<T>>& l_vKeys, float l_fT
 }
 
 // Moves a stepped track to t. True when its value changed.
-template <class T> bool f_AdvanceStep(const std::vector<Key<T>>& l_vKeys, float l_fT, int& l_iCursor, int& l_iHeld, T& l_oValue, bool l_bForce) {
+template <class T> bool f_AdvanceStep(const std::vector<sKey<T>>& l_vKeys, float l_fT, int& l_iCursor, int& l_iHeld, T& l_oValue, bool l_bForce) {
     if (l_vKeys.empty()) return false;
     l_iCursor = f_Locate(l_vKeys, l_fT, l_iCursor);
     const int l_iH = std::max(l_iCursor, 0);
@@ -428,7 +428,7 @@ template <class T> bool f_AdvanceStep(const std::vector<Key<T>>& l_vKeys, float 
 
 }  // namespace
 
-void PoseCache::f_Bind(const Clip* l_pClip) {
+void cPoseCache::f_Bind(const sClip* l_pClip) {
     m_pClip = l_pClip;
     m_vItems.clear();
     m_vPoses.clear();
@@ -439,10 +439,10 @@ void PoseCache::f_Bind(const Clip* l_pClip) {
     m_vChanged.assign(m_vPoses.size(), 1);
 }
 
-int PoseCache::f_AddItems(const Node& l_oN, int l_iParent, int l_iDepth) {
+int cPoseCache::f_AddItems(const sNode& l_oN, int l_iParent, int l_iDepth) {
     const int l_iMe = (int)m_vItems.size();
     const size_t l_nFirst = m_vPoses.size();
-    Item l_oIt;
+    sItem l_oIt;
     l_oIt.m_pNode = &l_oN;
     l_oIt.m_iParent = l_iParent;
     l_oIt.m_bAnimated = !(l_oN.m_vPosKeys.empty() && l_oN.m_vRotKeys.empty() && l_oN.m_vScaleKeys.empty() && l_oN.m_vColorKeys.empty() &&
@@ -464,33 +464,33 @@ int PoseCache::f_AddItems(const Node& l_oN, int l_iParent, int l_iDepth) {
     m_iAnimated += l_oIt.m_bAnimated;
     m_vItems.push_back(l_oIt);   // parents before their children: seek() updates in this order
     // Draw order as walk(): children with order < 0, the node itself, the rest.
-    std::vector<const Node*> l_vKids;
-    for (const Node& l_oC : l_oN.m_vChildren) l_vKids.push_back(&l_oC);
-    std::stable_sort(l_vKids.begin(), l_vKids.end(), [](const Node* l_pA, const Node* l_pB) { return l_pA->m_iOrder < l_pB->m_iOrder; });
+    std::vector<const sNode*> l_vKids;
+    for (const sNode& l_oC : l_oN.m_vChildren) l_vKids.push_back(&l_oC);
+    std::stable_sort(l_vKids.begin(), l_vKids.end(), [](const sNode* l_pA, const sNode* l_pB) { return l_pA->m_iOrder < l_pB->m_iOrder; });
     size_t l_nK = 0;
     for (; l_nK < l_vKids.size() && l_vKids[l_nK]->m_iOrder < 0; l_nK++) f_AddItems(*l_vKids[l_nK], l_iMe, l_iDepth + 1);
     m_vItems[(size_t)l_iMe].m_nPose = m_vPoses.size();
-    NodePose l_oP;
+    sNodePose l_oP;
     l_oP.m_pNode = &l_oN;
     l_oP.m_iDepth = l_iDepth;
     l_oP.m_strSprite = l_oN.m_strSprite;
     m_vPoses.push_back(l_oP);
     for (; l_nK < l_vKids.size(); l_nK++) f_AddItems(*l_vKids[l_nK], l_iMe, l_iDepth + 1);
-    NodePose& l_oMine = m_vPoses[m_vItems[(size_t)l_iMe].m_nPose];
+    sNodePose& l_oMine = m_vPoses[m_vItems[(size_t)l_iMe].m_nPose];
     l_oMine.m_uFirst = (uint32_t)l_nFirst;
     l_oMine.m_uEnd = (uint32_t)m_vPoses.size();
     return l_iMe;
 }
 
-void PoseCache::f_Seek(float l_fT) {
+void cPoseCache::f_Seek(float l_fT) {
     m_iChangedCount = 0;
     if (!m_pClip) return;
     const bool l_bAll = m_bFresh;
     m_bFresh = false;
-    for (Item& l_oIt : m_vItems) {
-        NodePose& l_oP = m_vPoses[l_oIt.m_nPose];
+    for (sItem& l_oIt : m_vItems) {
+        sNodePose& l_oP = m_vPoses[l_oIt.m_nPose];
         bool l_bLocal = l_bAll, l_bColour = l_bAll, l_bVis = l_bAll, l_bSprite = false;
-        const Item* l_pParent = l_oIt.m_iParent >= 0 ? &m_vItems[(size_t)l_oIt.m_iParent] : nullptr;
+        const sItem* l_pParent = l_oIt.m_iParent >= 0 ? &m_vItems[(size_t)l_oIt.m_iParent] : nullptr;
         l_oIt.m_fTime = l_pParent ? l_pParent->m_fTime : l_fT;   // a looping ancestor's time passes down
         if (l_oIt.m_bTimed) {
             bool l_bEnded = false;
@@ -501,7 +501,7 @@ void PoseCache::f_Seek(float l_fT) {
         l_oP.m_fTime = l_oIt.m_fTime;
         l_oP.m_fClipTime = l_fT;
         if (l_oIt.m_bAnimated) {   // only the tracks that have keys; a node without keys skips all of this
-            const Node& l_oN = *l_oIt.m_pNode;
+            const sNode& l_oN = *l_oIt.m_pNode;
             const float l_fNt = l_oIt.m_fTime;
             l_bLocal |= f_Advance(l_oN.m_vPosKeys, l_fNt, l_oIt.m_arrCursor[kPos], l_oIt.m_arrHeld[kPos], l_oIt.m_v3Pos, l_bAll);
             l_bLocal |= f_Advance(l_oN.m_vRotKeys, l_fNt, l_oIt.m_arrCursor[kRot], l_oIt.m_arrHeld[kRot], l_oIt.m_v3Rot, l_bAll);
@@ -510,7 +510,7 @@ void PoseCache::f_Seek(float l_fT) {
             l_bVis |= f_AdvanceStep(l_oN.m_vVisibleKeys, l_fNt, l_oIt.m_arrCursor[kVisible], l_oIt.m_arrHeld[kVisible], l_oIt.m_bVisible, l_bAll);
             l_bSprite = f_AdvanceStep(l_oN.m_vSpriteKeys, l_fNt, l_oIt.m_arrCursor[kSprite], l_oIt.m_arrHeld[kSprite], l_oP.m_strSprite, l_bAll);
         }
-        const NodePose* l_pPp = l_pParent ? &m_vPoses[l_pParent->m_nPose] : nullptr;
+        const sNodePose* l_pPp = l_pParent ? &m_vPoses[l_pParent->m_nPose] : nullptr;
         if (l_bLocal) l_oIt.m_mat4Local = f_Compose(l_oIt.m_v3Pos, l_oIt.m_v3Rot, l_oIt.m_v3Scale);
         l_oIt.m_bWorldChanged = l_bLocal || (l_pParent && l_pParent->m_bWorldChanged);
         if (l_oIt.m_bWorldChanged) l_oP.m_mat4World = (l_pPp ? l_pPp->m_mat4World : glm::mat4(1.0f)) * l_oIt.m_mat4Local;
@@ -527,7 +527,7 @@ void PoseCache::f_Seek(float l_fT) {
     }
 }
 
-void f_EventsBetween(const Clip& l_oC, float l_fT0, float l_fT1, std::vector<std::string>& l_vOut) {
+void f_EventsBetween(const sClip& l_oC, float l_fT0, float l_fT1, std::vector<std::string>& l_vOut) {
     std::vector<std::pair<float, std::string>> l_vFound;
     f_CollectEvents(l_oC.m_oRoot, l_fT0, l_fT1, l_vFound);
     std::stable_sort(l_vFound.begin(), l_vFound.end(), [](const auto& l_oA, const auto& l_oB) { return l_oA.first < l_oB.first; });
@@ -541,14 +541,14 @@ namespace {
 json f_Vec(const glm::vec2& l_v2V) { return json::array({l_v2V.x, l_v2V.y}); }
 json f_Vec(const glm::vec3& l_v3V) { return json::array({l_v3V.x, l_v3V.y, l_v3V.z}); }
 json f_Vec(const glm::vec4& l_v4V) { return json::array({l_v4V.x, l_v4V.y, l_v4V.z, l_v4V.w}); }
-json f_EaseToJson(const Ease& l_oE) {
-    if (l_oE.m_iKind == Ease::m_iBezier) return json::array({l_oE.m_arrBezier[0], l_oE.m_arrBezier[1], l_oE.m_arrBezier[2], l_oE.m_arrBezier[3]});
+json f_EaseToJson(const sEase& l_oE) {
+    if (l_oE.m_iKind == sEase::m_iBezier) return json::array({l_oE.m_arrBezier[0], l_oE.m_arrBezier[1], l_oE.m_arrBezier[2], l_oE.m_arrBezier[3]});
     return f_EaseName(l_oE);
 }
 
-template <class T, class F> json f_KeysToJson(const std::vector<Key<T>>& l_vKeys, F l_oValue, bool l_bEased) {
+template <class T, class F> json f_KeysToJson(const std::vector<sKey<T>>& l_vKeys, F l_oValue, bool l_bEased) {
     json l_jA = json::array();
-    for (const Key<T>& l_oK : l_vKeys) {
+    for (const sKey<T>& l_oK : l_vKeys) {
         json l_jO{{"t", l_oK.m_fT}, {"v", l_oValue(l_oK.m_oV)}};
         if (l_bEased && !l_oK.m_oEase.f_IsLinear()) l_jO["ease"] = f_EaseToJson(l_oK.m_oEase);
         l_jA.push_back(l_jO);
@@ -556,7 +556,7 @@ template <class T, class F> json f_KeysToJson(const std::vector<Key<T>>& l_vKeys
     return l_jA;
 }
 
-json f_NodeToJson(const Node& l_oN) {
+json f_NodeToJson(const sNode& l_oN) {
     json l_jJ;
     l_jJ["name"] = l_oN.m_strName;
     if (!l_oN.m_strSprite.empty()) l_jJ["sprite"] = l_oN.m_strSprite;
@@ -567,7 +567,7 @@ json f_NodeToJson(const Node& l_oN) {
     if (!l_oN.m_bVisible) l_jJ["visible"] = false;
     if (l_oN.m_bHasPivot) l_jJ["pivot"] = f_Vec(l_oN.m_v2Pivot);
     if (l_oN.m_iOrder != 0) l_jJ["order"] = l_oN.m_iOrder;
-    if (l_oN.m_eBlend == Blend::Add) l_jJ["blend"] = "add";
+    if (l_oN.m_eBlend == eBlend::Add) l_jJ["blend"] = "add";
     if (!l_oN.m_bInheritColor) l_jJ["inheritColor"] = false;
     if (l_oN.m_bLoop) l_jJ["loop"] = true;
     if (!l_oN.m_bStayAtLastFrame) l_jJ["stayAtLastFrame"] = false;
@@ -625,7 +625,7 @@ json f_NodeToJson(const Node& l_oN) {
     if (!l_jTr.empty()) l_jJ["tracks"] = l_jTr;
     if (!l_oN.m_vChildren.empty()) {
         l_jJ["children"] = json::array();
-        for (const Node& l_oC : l_oN.m_vChildren) l_jJ["children"].push_back(f_NodeToJson(l_oC));
+        for (const sNode& l_oC : l_oN.m_vChildren) l_jJ["children"].push_back(f_NodeToJson(l_oC));
     }
     return l_jJ;
 }
@@ -641,11 +641,11 @@ glm::vec3 f_ToScale(const json& l_jJ) { return f_ToVec3(l_jJ, 1.0f); }
 glm::vec3 f_ToRot(const json& l_jJ) { return l_jJ.is_number() ? glm::vec3(0, 0, l_jJ.get<float>()) : f_ToVec3(l_jJ, 0.0f); }
 glm::vec4 f_ToVec4(const json& l_jJ) { return {l_jJ.at(0).get<float>(), l_jJ.at(1).get<float>(), l_jJ.at(2).get<float>(), l_jJ.at(3).get<float>()}; }
 
-void f_EaseFromJson(const json& l_jJ, Ease& l_oE, const std::string& l_strWhere) {
+void f_EaseFromJson(const json& l_jJ, sEase& l_oE, const std::string& l_strWhere) {
     if (l_jJ.is_string()) {
         if (!f_ParseEase(l_jJ.get<std::string>(), l_oE)) throw std::runtime_error(l_strWhere + ": unknown ease '" + l_jJ.get<std::string>() + "'");
     } else if (l_jJ.is_array() && l_jJ.size() == 4) {
-        l_oE.m_iKind = Ease::m_iBezier;
+        l_oE.m_iKind = sEase::m_iBezier;
         for (int l_iI = 0; l_iI < 4; l_iI++) l_oE.m_arrBezier[l_iI] = l_jJ[l_iI].get<float>();
     } else {
         throw std::runtime_error(l_strWhere + ": ease must be a name or [x1, y1, x2, y2]");
@@ -653,19 +653,19 @@ void f_EaseFromJson(const json& l_jJ, Ease& l_oE, const std::string& l_strWhere)
 }
 
 template <class T, class F>
-void f_KeysFromJson(const json& l_jTracks, const char* l_pszChannel, std::vector<Key<T>>& l_vOut, F l_oValue, const std::string& l_strWhere) {
+void f_KeysFromJson(const json& l_jTracks, const char* l_pszChannel, std::vector<sKey<T>>& l_vOut, F l_oValue, const std::string& l_strWhere) {
     if (!l_jTracks.contains(l_pszChannel)) return;
     for (const json& l_jK : l_jTracks[l_pszChannel]) {
-        Key<T> l_oKey;
+        sKey<T> l_oKey;
         l_oKey.m_fT = l_jK.at("t").get<float>();
         l_oKey.m_oV = l_oValue(l_jK.at("v"));
         if (l_jK.contains("ease")) f_EaseFromJson(l_jK["ease"], l_oKey.m_oEase, l_strWhere + "." + l_pszChannel);
         l_vOut.push_back(l_oKey);
     }
-    std::stable_sort(l_vOut.begin(), l_vOut.end(), [](const Key<T>& l_oA, const Key<T>& l_oB) { return l_oA.m_fT < l_oB.m_fT; });
+    std::stable_sort(l_vOut.begin(), l_vOut.end(), [](const sKey<T>& l_oA, const sKey<T>& l_oB) { return l_oA.m_fT < l_oB.m_fT; });
 }
 
-void f_NodeFromJson(const json& l_jJ, Node& l_oN, const std::string& l_strWhere) {
+void f_NodeFromJson(const json& l_jJ, sNode& l_oN, const std::string& l_strWhere) {
     l_oN.m_strName = l_jJ.value("name", std::string());
     const std::string l_strHere = l_strWhere + "/" + l_oN.m_strName;
     l_oN.m_strSprite = l_jJ.value("sprite", std::string());
@@ -678,7 +678,7 @@ void f_NodeFromJson(const json& l_jJ, Node& l_oN, const std::string& l_strWhere)
     l_oN.m_iOrder = l_jJ.value("order", 0);
     const std::string l_strBlend = l_jJ.value("blend", std::string("normal"));
     if (l_strBlend != "normal" && l_strBlend != "add") throw std::runtime_error(l_strHere + ": blend must be normal or add");
-    l_oN.m_eBlend = l_strBlend == "add" ? Blend::Add : Blend::Normal;
+    l_oN.m_eBlend = l_strBlend == "add" ? eBlend::Add : eBlend::Normal;
     l_oN.m_bInheritColor = l_jJ.value("inheritColor", true);
     l_oN.m_bLoop = l_jJ.value("loop", false);
     l_oN.m_bStayAtLastFrame = l_jJ.value("stayAtLastFrame", true);
@@ -701,7 +701,7 @@ void f_NodeFromJson(const json& l_jJ, Node& l_oN, const std::string& l_strWhere)
     if (l_jJ.contains("fx")) {
         const json& l_jFx = l_jJ["fx"];
         const std::string l_strName = l_jFx.value("shader", std::string());
-        if (!f_ParseFxShader(l_strName, l_oN.m_oFx.m_eShader) || l_oN.m_oFx.m_eShader == FxShader::None)
+        if (!f_ParseFxShader(l_strName, l_oN.m_oFx.m_eShader) || l_oN.m_oFx.m_eShader == eFxShader::None)
             throw std::runtime_error(l_strHere + ": fx shader must be group, motionBlur, glow, flash or outline");
         if (l_jFx.contains("params")) l_oN.m_oFx.m_v4Params = f_ToVec4(l_jFx["params"]);
         if (l_jFx.contains("color")) l_oN.m_oFx.m_v4Color = f_ToVec4(l_jFx["color"]);
@@ -773,21 +773,21 @@ void f_NodeFromJson(const json& l_jJ, Node& l_oN, const std::string& l_strWhere)
 
 }  // namespace
 
-bool f_ParseAnim(const std::string& l_strText, AnimFile& l_oOut, std::string* l_pErr) {
+bool f_ParseAnim(const std::string& l_strText, sAnimFile& l_oOut, std::string* l_pErr) {
     try {
         const json l_jJ = json::parse(l_strText);
-        AnimFile l_oF;
+        sAnimFile l_oF;
         l_oF.m_iVersion = l_jJ.value("version", 1);
         if (l_oF.m_iVersion > g_iAnimVersion)
             throw std::runtime_error("version " + std::to_string(l_oF.m_iVersion) + " is newer than this build reads (" +
                                      std::to_string(g_iAnimVersion) + ")");
         if (l_jJ.contains("atlases")) {
             for (const json& l_jA : l_jJ["atlases"]) {
-                AtlasRef l_oR;
+                sAtlasRef l_oR;
                 if (l_jA.is_string()) l_oR.m_strPath = l_jA.get<std::string>();
                 else { l_oR.m_strPath = l_jA.at("path").get<std::string>(); l_oR.m_strId = l_jA.value("id", std::string()); }
                 if (l_oR.m_strId.empty()) l_oR.m_strId = f_DefaultAtlasId(l_oR.m_strPath);
-                for (const AtlasRef& l_oO : l_oF.m_vAtlases)
+                for (const sAtlasRef& l_oO : l_oF.m_vAtlases)
                     if (l_oO.m_strId == l_oR.m_strId) throw std::runtime_error("two atlases have the id '" + l_oR.m_strId + "': give one an \"id\"");
                 l_oF.m_vAtlases.push_back(l_oR);
             }
@@ -796,7 +796,7 @@ bool f_ParseAnim(const std::string& l_strText, AnimFile& l_oOut, std::string* l_
             l_oF.m_vAtlases.push_back({f_DefaultAtlasId(l_strPath), l_strPath});
         }
         for (const json& l_jC : l_jJ.value("clips", json::array())) {
-            Clip l_oClip;
+            sClip l_oClip;
             l_oClip.m_strName = l_jC.value("name", std::string());
             l_oClip.m_fLength = l_jC.value("length", 0.0f);
             l_oClip.m_iPlayCount = l_jC.value("playCount", 1);
@@ -814,19 +814,19 @@ bool f_ParseAnim(const std::string& l_strText, AnimFile& l_oOut, std::string* l_
 
 // ---- characters ----
 
-const Node* f_FindNode(const Node& l_oRoot, const std::string& l_strName) {
+const sNode* f_FindNode(const sNode& l_oRoot, const std::string& l_strName) {
     if (l_oRoot.m_strName == l_strName) return &l_oRoot;
-    for (const Node& l_oC : l_oRoot.m_vChildren)
-        if (const Node* l_pF = f_FindNode(l_oC, l_strName)) return l_pF;
+    for (const sNode& l_oC : l_oRoot.m_vChildren)
+        if (const sNode* l_pF = f_FindNode(l_oC, l_strName)) return l_pF;
     return nullptr;
 }
 
-glm::vec2 f_CharacterHandOffset(const glm::vec2& l_v2Hand, const toms::SpriteBox& l_oFrom, const toms::SpriteBox& l_oTo) {
+glm::vec2 f_CharacterHandOffset(const glm::vec2& l_v2Hand, const toms::sSpriteBox& l_oFrom, const toms::sSpriteBox& l_oTo) {
     if (l_oFrom.f_Empty() || l_oTo.f_Empty()) return glm::vec2(0.0f);
     // Both bodies pivoted at the bottom centre: body space x from the centre, y up from the feet (negative).
-    auto l_fnTop = [](const toms::SpriteBox& l_oB) { return l_oB.m_fTop - l_oB.m_fOrigH; };
-    auto l_fnBottom = [](const toms::SpriteBox& l_oB) { return l_oB.m_fBottom - l_oB.m_fOrigH; };
-    auto l_fnRight = [](const toms::SpriteBox& l_oB) { return l_oB.m_fRight - l_oB.m_fOrigW * 0.5f; };
+    auto l_fnTop = [](const toms::sSpriteBox& l_oB) { return l_oB.m_fTop - l_oB.m_fOrigH; };
+    auto l_fnBottom = [](const toms::sSpriteBox& l_oB) { return l_oB.m_fBottom - l_oB.m_fOrigH; };
+    auto l_fnRight = [](const toms::sSpriteBox& l_oB) { return l_oB.m_fRight - l_oB.m_fOrigW * 0.5f; };
     const float l_fShare = (l_v2Hand.y - l_fnTop(l_oFrom)) / (l_fnBottom(l_oFrom) - l_fnTop(l_oFrom));   // 0 = top of the head, 1 = the feet
     const float l_fY = l_fnTop(l_oTo) + l_fShare * (l_fnBottom(l_oTo) - l_fnTop(l_oTo));
     const float l_fX = l_v2Hand.x + (l_fnRight(l_oTo) - l_fnRight(l_oFrom));
@@ -834,7 +834,7 @@ glm::vec2 f_CharacterHandOffset(const glm::vec2& l_v2Hand, const toms::SpriteBox
 }
 
 namespace {
-void f_FitWalk(Node& l_oN, const std::string& l_strSprite, const glm::vec2& l_v2Offset) {
+void f_FitWalk(sNode& l_oN, const std::string& l_strSprite, const glm::vec2& l_v2Offset) {
     if (l_oN.m_strName == "body") {
         l_oN.m_strSprite = l_strSprite;
         for (auto& l_oK : l_oN.m_vSpriteKeys)
@@ -844,36 +844,36 @@ void f_FitWalk(Node& l_oN, const std::string& l_strSprite, const glm::vec2& l_v2
         l_oN.m_v3Pos += glm::vec3(l_v2Offset, 0.0f);
         for (auto& l_oK : l_oN.m_vPosKeys) l_oK.m_oV += glm::vec3(l_v2Offset, 0.0f);
     }
-    for (Node& l_oC : l_oN.m_vChildren) f_FitWalk(l_oC, l_strSprite, l_v2Offset);
+    for (sNode& l_oC : l_oN.m_vChildren) f_FitWalk(l_oC, l_strSprite, l_v2Offset);
 }
 }  // namespace
 
-Clip f_FitCharacter(const Clip& l_oC, const std::string& l_strSprite,
-                  const std::function<bool(const std::string&, toms::SpriteBox&)>& l_fnBoxOf, const glm::vec2& l_v2Extra) {
-    Clip l_oOut = l_oC;
-    const Node* l_pBody = f_FindNode(l_oC.m_oRoot, "body");
-    const Node* l_pHand = f_FindNode(l_oC.m_oRoot, "hand");
+sClip f_FitCharacter(const sClip& l_oC, const std::string& l_strSprite,
+                  const std::function<bool(const std::string&, toms::sSpriteBox&)>& l_fnBoxOf, const glm::vec2& l_v2Extra) {
+    sClip l_oOut = l_oC;
+    const sNode* l_pBody = f_FindNode(l_oC.m_oRoot, "body");
+    const sNode* l_pHand = f_FindNode(l_oC.m_oRoot, "hand");
     glm::vec2 l_v2Offset = l_v2Extra;
-    toms::SpriteBox l_oFrom, l_oTo;
+    toms::sSpriteBox l_oFrom, l_oTo;
     if (l_pBody && l_pHand && l_fnBoxOf && l_fnBoxOf(l_pBody->m_strSprite, l_oFrom) && l_fnBoxOf(l_strSprite, l_oTo))
         l_v2Offset += f_CharacterHandOffset(glm::vec2(l_pHand->m_v3Pos), l_oFrom, l_oTo);
     // A bare name keeps the body's atlas: "player_mage" for a body "game:player" is "game:player_mage".
     std::string l_strRef = l_strSprite;
     if (l_pBody && l_strSprite.find(':') == std::string::npos) {
-        const SpriteRef l_oWas = f_ParseSpriteRef(l_pBody->m_strSprite);
+        const sSpriteRef l_oWas = f_ParseSpriteRef(l_pBody->m_strSprite);
         if (!l_oWas.m_strAtlas.empty()) l_strRef = f_SpriteRef(l_oWas.m_strAtlas, l_strSprite);
     }
     f_FitWalk(l_oOut.m_oRoot, l_strRef, l_v2Offset);
     return l_oOut;
 }
 
-std::string f_NodeToJsonText(const Node& l_oN) { return f_NodeToJson(l_oN).dump(2) + "\n"; }
+std::string f_NodeToJsonText(const sNode& l_oN) { return f_NodeToJson(l_oN).dump(2) + "\n"; }
 
-bool f_ParseNodeJson(const std::string& l_strText, Node& l_oOut, std::string* l_pErr) {
+bool f_ParseNodeJson(const std::string& l_strText, sNode& l_oOut, std::string* l_pErr) {
     try {
         const json l_jJ = json::parse(l_strText);
         if (!l_jJ.is_object()) throw std::runtime_error("not a node");
-        Node l_oN;
+        sNode l_oN;
         f_NodeFromJson(l_jJ, l_oN, std::string());
         l_oOut = std::move(l_oN);
         return true;
@@ -884,27 +884,27 @@ bool f_ParseNodeJson(const std::string& l_strText, Node& l_oOut, std::string* l_
 }
 
 namespace {
-bool f_AnySkin(const Node& l_oN) {   // version 3's fields: a skin or a lattice
+bool f_AnySkin(const sNode& l_oN) {   // version 3's fields: a skin or a lattice
     if (l_oN.f_Skinned() || l_oN.f_Deformed() || l_oN.m_arrLattice[0] >= 2 || l_oN.m_arrLattice[1] >= 2 || l_oN.f_HasMeshGrid()) return true;
-    for (const Node& l_oC : l_oN.m_vChildren) if (f_AnySkin(l_oC)) return true;
+    for (const sNode& l_oC : l_oN.m_vChildren) if (f_AnySkin(l_oC)) return true;
     return false;
 }
 }  // namespace
 
-std::string f_AnimToJson(const AnimFile& l_oF) {
+std::string f_AnimToJson(const sAnimFile& l_oF) {
     json l_jJ;
-    const bool l_bEffects = std::any_of(l_oF.m_vClips.begin(), l_oF.m_vClips.end(), [](const Clip& l_oC) { return f_HasEffects(l_oC); });
-    l_jJ["version"] = l_bEffects ? 4 : std::any_of(l_oF.m_vClips.begin(), l_oF.m_vClips.end(), [](const Clip& l_oC) { return f_AnySkin(l_oC.m_oRoot); }) ? 3 : 2;
+    const bool l_bEffects = std::any_of(l_oF.m_vClips.begin(), l_oF.m_vClips.end(), [](const sClip& l_oC) { return f_HasEffects(l_oC); });
+    l_jJ["version"] = l_bEffects ? 4 : std::any_of(l_oF.m_vClips.begin(), l_oF.m_vClips.end(), [](const sClip& l_oC) { return f_AnySkin(l_oC.m_oRoot); }) ? 3 : 2;
     if (!l_oF.m_vAtlases.empty()) {
         json l_jA = json::array();
-        for (const AtlasRef& l_oR : l_oF.m_vAtlases) {   // the short form when the id is the default one
+        for (const sAtlasRef& l_oR : l_oF.m_vAtlases) {   // the short form when the id is the default one
             if (l_oR.m_strId == f_DefaultAtlasId(l_oR.m_strPath)) l_jA.push_back(l_oR.m_strPath);
             else l_jA.push_back({{"id", l_oR.m_strId}, {"path", l_oR.m_strPath}});
         }
         l_jJ["atlases"] = l_jA;
     }
     l_jJ["clips"] = json::array();
-    for (const Clip& l_oC : l_oF.m_vClips) {
+    for (const sClip& l_oC : l_oF.m_vClips) {
         json l_jCj{{"name", l_oC.m_strName}};
         if (l_oC.m_fLength > 0) l_jCj["length"] = l_oC.m_fLength;
         if (l_oC.m_iPlayCount != 1) l_jCj["playCount"] = l_oC.m_iPlayCount;

@@ -87,11 +87,11 @@
 #endif
 
 using namespace toms;
-using toms::next::GltfRenderer;
+using toms::next::cGltfRenderer;
 
 namespace {
 
-struct Args {
+struct sArgs {
     std::string m_strFile, m_strScreenshot, m_strRenderer = "auto", m_strAnim;
     int m_iFrames = 0, m_iW = 1280, m_iH = 800, m_iDebug = 0;
     float m_fTime = -1.0f, m_fYaw = 35.0f, m_fPitch = 20.0f, m_fZoom = 1.0f;
@@ -120,8 +120,8 @@ const char* f_Value(const std::string& l_strS, const char* l_pszKey) {
     return l_strS.compare(0, l_nN, l_pszKey) == 0 ? l_strS.c_str() + l_nN : nullptr;
 }
 
-Args f_ParseArgs(const std::vector<std::string>& l_vArgv) {
-    Args l_oA;
+sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
+    sArgs l_oA;
     for (size_t l_nI = 1; l_nI < l_vArgv.size(); l_nI++) {
         const std::string& l_strS = l_vArgv[l_nI];
         if (const char* l_pszV = f_Value(l_strS, "--renderer=")) l_oA.m_strRenderer = l_pszV;
@@ -173,17 +173,17 @@ uint32_t f_RgbaHex(const glm::vec3& l_v3C) {   // bgfx clear colour 0xRRGGBBAA
     return l_fnB(l_v3C.r) << 24 | l_fnB(l_v3C.g) << 16 | l_fnB(l_v3C.b) << 8 | 0xff;
 }
 
-struct Viewer {
-    Args m_oArgs;
+struct sViewer {
+    sArgs m_oArgs;
     SDL_Window* m_pWindow = nullptr;
-    GltfRenderer m_oRenderer;
-    next::ImGuiBgfx m_oGui;
+    cGltfRenderer m_oRenderer;
+    next::cImGuiBgfx m_oGui;
     float m_fUiScale = 1.0f;
 
     // The model.
-    std::unique_ptr<gltf::Model> m_upModel;
-    gltf::Pose m_oPose;
-    std::shared_ptr<GltfRenderer::GpuModel> m_spGpu;
+    std::unique_ptr<gltf::sModel> m_upModel;
+    gltf::cPose m_oPose;
+    std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu;
     std::string m_strPath, m_strError;
     std::mutex m_oPendingLock;
     std::string m_strPending;   // a file chosen in the open dialog (its callback may run on another thread)
@@ -202,12 +202,12 @@ struct Viewer {
     std::map<std::pair<int, int>, float> m_mapManualWeights;   // (node, target) -> weight set by a slider
 
     // Display.
-    GltfRenderer::Frame m_oFrame;
+    cGltfRenderer::sFrame m_oFrame;
     glm::vec3 m_v3Background{0.20f, 0.21f, 0.23f};
     // The viewer's lights. Directional / spot lights aim by yaw / pitch (where the light comes FROM);
     // point / spot lights sit at a position. Rebuilt around the model when it loads (rigKind).
-    struct RigLight {
-        GltfRenderer::Light m_oL;
+    struct sRigLight {
+        cGltfRenderer::sLight m_oL;
         float m_fYaw = -35.0f, m_fPitch = 45.0f;
         bool m_bHint = true;                 // its shapes and markers in the view (the panel's "show hint")
         // A spot light shines at the model's middle, or (aimAtModel off) where its own aim says: a yaw round the up
@@ -219,7 +219,7 @@ struct Viewer {
         bool m_bSpin = false;
         float m_fSpinSpeed = 30.0f;
     };
-    std::vector<RigLight> m_vRig;
+    std::vector<sRigLight> m_vRig;
     std::string m_strRigKind = "default";
     bool m_bUseFileLights = true;            // the model's KHR_lights_punctual, when it has some
     // The hemisphere ambient (sky / ground) the renderer adds to every light: with the file's own lights only a
@@ -228,9 +228,9 @@ struct Viewer {
     bool f_FileLightsOn() const { return m_bUseFileLights && m_upModel && !m_upModel->m_vLights.empty(); }
     // The floor that catches the shadows (a built-in quad model).
     bool m_bGroundOn = true;
-    gltf::Model m_oGroundModel;
-    gltf::Pose m_oGroundPose;
-    std::shared_ptr<GltfRenderer::GpuModel> m_spGroundGpu;
+    gltf::sModel m_oGroundModel;
+    gltf::cPose m_oGroundPose;
+    std::shared_ptr<cGltfRenderer::sGpuModel> m_spGroundGpu;
     // Image-based lighting (gltf_environment.h): an HDR picture of a room that the models reflect and are lit by,
     // instead of the plain sky / ground.
     bool m_bEnvOn = true;
@@ -244,12 +244,12 @@ struct Viewer {
     // a glowing ball at a point / spot light with a line down to a mark on the floor under it; a spot light's cones
     // (outer and inner) reaching the floor, their base the lit spot; a directional light's sun and arrow at the
     // model. Unit shapes built in code, placed and coloured per light each frame.
-    struct GizmoShape {
-        gltf::Model m_oModel;
-        gltf::Pose m_oPose;
-        std::shared_ptr<GltfRenderer::GpuModel> m_spGpu;
+    struct sGizmoShape {
+        gltf::sModel m_oModel;
+        gltf::cPose m_oPose;
+        std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu;
     };
-    GizmoShape m_oGizmoSphere, m_oGizmoCone, m_oGizmoCylinder, m_oGizmoDisc;
+    sGizmoShape m_oGizmoSphere, m_oGizmoCone, m_oGizmoCylinder, m_oGizmoDisc;
     std::vector<char> m_vFileLightHint;      // per light of the file (Model::lights), 1 = shown
     std::vector<char> m_vFrameLightHint;     // per light of frame.lights (frameLights fills it)
     bool m_bHintsGiven = false;              // --light-hints applied (once, to the first lights shown)
@@ -278,9 +278,9 @@ struct Viewer {
     }
     // Crowd mode (--crowd=N): N copies of the model's first skin, animated from one baked texture.
     int m_iCrowdCount = 0;                   // 0 = off
-    std::shared_ptr<gltf::AnimTexture> m_spAnimTex;
-    std::shared_ptr<GltfRenderer::AnimTextureGpu> m_spAnimGpu;
-    gltf::Crowd m_oCrowd;
+    std::shared_ptr<gltf::sAnimTexture> m_spAnimTex;
+    std::shared_ptr<cGltfRenderer::sAnimTextureGpu> m_spAnimGpu;
+    gltf::cCrowd m_oCrowd;
     float m_fCrowdBlend = 0.5f;              // the panel's held-blend weight
     double m_dBakeMs = 0.0;
     std::string m_strCrowdError;
@@ -294,13 +294,13 @@ struct Viewer {
         m_strCrowdError.clear();
         if (l_iN <= 0 || !m_upModel) return;
         int l_iSkin = -1;
-        for (const gltf::Node& l_oNd : m_upModel->m_vNodes)
+        for (const gltf::sNode& l_oNd : m_upModel->m_vNodes)
             if (l_oNd.m_iSkin >= 0 && l_oNd.m_iMesh >= 0) { l_iSkin = l_oNd.m_iSkin; break; }
         if (l_iSkin < 0) { m_strCrowdError = "crowd mode needs a skinned model"; return; }
         if (!m_oRenderer.f_CrowdsSupported()) { m_strCrowdError = "this backend cannot draw crowds (no RGBA32F textures)"; return; }
         if (!m_spAnimTex || m_spAnimTex->m_iSkin != l_iSkin) {
             const uint64_t l_u64T0 = SDL_GetTicksNS();
-            auto l_spBaked = std::make_shared<gltf::AnimTexture>();
+            auto l_spBaked = std::make_shared<gltf::sAnimTexture>();
             std::string l_strErr;
             if (!gltf::f_BakeAnimTexture(*m_upModel, l_iSkin, m_oArgs.m_fCrowdFps, *l_spBaked, &l_strErr)) { m_strCrowdError = l_strErr; return; }
             m_dBakeMs = double(SDL_GetTicksNS() - l_u64T0) * 1e-6;
@@ -324,29 +324,29 @@ struct Viewer {
     }
 
     // ---- node editing: the selected node, its edits (applied after the animations), the view handles ----
-    struct NodeEdit {
+    struct sNodeEdit {
         glm::vec3 m_v3T{0.0f}, m_v3S{1.0f};
         glm::quat m_qR{1.0f, 0.0f, 0.0f, 0.0f};
         glm::vec3 m_v3Euler{0.0f};             // degrees, what the inspector shows (kept, so it does not flip)
     };
-    std::map<int, NodeEdit> m_mapEdits;
+    std::map<int, sNodeEdit> m_mapEdits;
     int m_iSelected = -1;
     bool m_bRevealSelected = false;          // open the tree down to the selection (after a pick in the view)
-    enum class Tool { Move, Rotate, Scale };
-    Tool m_eTool = Tool::Move;
+    enum class eTool { Move, Rotate, Scale };
+    eTool m_eTool = eTool::Move;
     int m_iHoverHandle = -1;                 // 0..2 an axis, 3 the centre, -1 none
     int m_iDragHandle = -1;
     glm::vec2 m_v2DragFrom{0.0f}, m_v2PressAt{0.0f};
     bool m_bPressPending = false;            // a left press that is a click (pick) unless the mouse moves
-    NodeEdit m_oDragStart;
+    sNodeEdit m_oDragStart;
     glm::vec3 m_v3DragOrigin{0.0f}, m_v3DragAxis{0.0f};
     glm::vec2 m_v2DragScreen0{0.0f}, m_v2DragScreen1{0.0f};
     float m_fDragLength = 1.0f;
 
-    NodeEdit& f_EditOf(int l_iN) {
+    sNodeEdit& f_EditOf(int l_iN) {
         auto l_itIt = m_mapEdits.find(l_iN);
         if (l_itIt != m_mapEdits.end()) return l_itIt->second;
-        NodeEdit l_oE;
+        sNodeEdit l_oE;
         l_oE.m_v3T = m_oPose.f_Translation(l_iN);
         l_oE.m_qR = m_oPose.f_Rotation(l_iN);
         l_oE.m_v3S = m_oPose.f_Scale(l_iN);
@@ -391,10 +391,10 @@ struct Viewer {
         f_RayAt(l_v2Px, l_v3O, l_v3D);
         std::vector<std::pair<float, int>> l_vHits;
         for (size_t l_nN = 0; l_nN < m_upModel->m_vNodes.size(); l_nN++) {
-            const gltf::Node& l_oNode = m_upModel->m_vNodes[l_nN];
+            const gltf::sNode& l_oNode = m_upModel->m_vNodes[l_nN];
             if (l_oNode.m_iMesh < 0) continue;
             glm::vec3 l_v3Mn(FLT_MAX), l_v3Mx(-FLT_MAX);
-            for (const gltf::Primitive& l_oP : m_upModel->m_vMeshes[(size_t)l_oNode.m_iMesh].m_vPrimitives) {
+            for (const gltf::sPrimitive& l_oP : m_upModel->m_vMeshes[(size_t)l_oNode.m_iMesh].m_vPrimitives) {
                 l_v3Mn = glm::min(l_v3Mn, l_oP.m_v3BoundsMin);
                 l_v3Mx = glm::max(l_v3Mx, l_oP.m_v3BoundsMax);
             }
@@ -429,7 +429,7 @@ struct Viewer {
     // The handles of the selected node: where they are on screen. Move and rotate work in world axes, scale in the
     // node's own axes.
     glm::vec3 f_HandleAxis(int l_iK) const {
-        if (m_eTool != Tool::Scale) return glm::vec3(l_iK == 0, l_iK == 1, l_iK == 2);
+        if (m_eTool != eTool::Scale) return glm::vec3(l_iK == 0, l_iK == 1, l_iK == 2);
         const glm::mat4& l_mat4W = m_oPose.f_World(m_iSelected);
         const glm::vec3 l_v3A(l_mat4W[l_iK]);
         return glm::length(l_v3A) > 1e-8f ? glm::normalize(l_v3A) : glm::vec3(l_iK == 0, l_iK == 1, l_iK == 2);
@@ -458,11 +458,11 @@ struct Viewer {
         if (!f_ToScreen(l_v3Origin, l_v2C)) return -1;
         int l_iBest = -1;
         float l_fBestD = l_fTol;
-        if (m_eTool != Tool::Rotate && glm::length(l_v2Px - l_v2C) < 10.0f * f_PixelScale()) return 3;
+        if (m_eTool != eTool::Rotate && glm::length(l_v2Px - l_v2C) < 10.0f * f_PixelScale()) return 3;
         for (int l_iK = 0; l_iK < 3; l_iK++) {
             const glm::vec3 l_v3Axis = f_HandleAxis(l_iK);
             float l_fD = FLT_MAX;
-            if (m_eTool == Tool::Rotate) {
+            if (m_eTool == eTool::Rotate) {
                 const std::vector<glm::vec3> l_vPts = f_Ring(l_v3Origin, l_v3Axis, l_fL);
                 for (size_t l_nI = 0; l_nI + 1 < l_vPts.size(); l_nI++) {
                     glm::vec2 l_v2A, l_v2B;
@@ -492,12 +492,12 @@ struct Viewer {
     }
     void f_DragHandleTo(const glm::vec2& l_v2Px) {
         if (m_iDragHandle < 0 || m_iSelected < 0) return;
-        NodeEdit& l_oE = f_EditOf(m_iSelected);
+        sNodeEdit& l_oE = f_EditOf(m_iSelected);
         const glm::vec2 l_v2M = l_v2Px - m_v2DragFrom;
         const glm::vec2 l_v2Dir = m_v2DragScreen1 - m_v2DragScreen0;
         const float l_fLen = std::max(glm::length(l_v2Dir), 1.0f);
         const glm::mat4 l_mat4Pw = f_ParentWorld(m_iSelected);
-        if (m_eTool == Tool::Move) {
+        if (m_eTool == eTool::Move) {
             glm::vec3 l_v3WorldDelta;
             if (m_iDragHandle < 3) l_v3WorldDelta = m_v3DragAxis * (glm::dot(l_v2M, l_v2Dir / l_fLen) / l_fLen * m_fDragLength);
             else {
@@ -506,7 +506,7 @@ struct Viewer {
                 l_v3WorldDelta = (l_v3Right * l_v2M.x - l_v3Up * l_v2M.y) * (m_fDragLength / l_fLen);
             }
             l_oE.m_v3T = m_oDragStart.m_v3T + glm::inverse(glm::mat3(l_mat4Pw)) * l_v3WorldDelta;
-        } else if (m_eTool == Tool::Rotate && m_iDragHandle < 3) {
+        } else if (m_eTool == eTool::Rotate && m_iDragHandle < 3) {
             const glm::vec2 l_v2A0 = m_v2DragFrom - m_v2DragScreen0, l_v2A1 = l_v2Px - m_v2DragScreen0;
             float l_fAngle = std::atan2(l_v2A1.y, l_v2A1.x) - std::atan2(l_v2A0.y, l_v2A0.x);
             if (glm::dot(m_v3DragAxis, m_oFrame.m_v3Eye - m_v3DragOrigin) > 0.0f) l_fAngle = -l_fAngle;   // the axis looks at us
@@ -514,7 +514,7 @@ struct Viewer {
             const glm::quat l_qWorld = glm::angleAxis(l_fAngle, m_v3DragAxis) * (l_qPr * m_oDragStart.m_qR);
             l_oE.m_qR = glm::normalize(glm::inverse(l_qPr) * l_qWorld);
             l_oE.m_v3Euler = glm::degrees(glm::eulerAngles(l_oE.m_qR));
-        } else if (m_eTool == Tool::Scale) {
+        } else if (m_eTool == eTool::Scale) {
             if (m_iDragHandle < 3) {
                 const float l_fF = std::max(0.01f, 1.0f + glm::dot(l_v2M, l_v2Dir / l_fLen) / l_fLen);
                 l_oE.m_v3S = m_oDragStart.m_v3S;
@@ -524,7 +524,7 @@ struct Viewer {
             }
         }
     }
-    void f_DrawHandles(std::vector<GltfRenderer::LinePoint>& l_vOut) {
+    void f_DrawHandles(std::vector<cGltfRenderer::sLinePoint>& l_vOut) {
         if (m_iSelected < 0 || !m_upModel || m_iSelected >= (int)m_upModel->m_vNodes.size()) return;
         auto l_fnLine = [&](const glm::vec3& l_v3A, const glm::vec3& l_v3B, uint32_t l_uC) { l_vOut.push_back({l_v3A, l_uC}); l_vOut.push_back({l_v3B, l_uC}); };
         const glm::vec3 l_v3Origin(m_oPose.f_World(m_iSelected)[3]);
@@ -537,7 +537,7 @@ struct Viewer {
         for (int l_iK = 0; l_iK < 3; l_iK++) {
             const glm::vec3 l_v3Axis = f_HandleAxis(l_iK);
             const uint32_t l_uC = l_iActive == l_iK ? l_uHot : l_arrCols[l_iK];
-            if (m_eTool == Tool::Rotate) {
+            if (m_eTool == eTool::Rotate) {
                 const std::vector<glm::vec3> l_vPts = f_Ring(l_v3Origin, l_v3Axis, l_fL);
                 for (size_t l_nI = 0; l_nI + 1 < l_vPts.size(); l_nI++) l_fnLine(l_vPts[l_nI], l_vPts[l_nI + 1], l_uC);
                 continue;
@@ -545,7 +545,7 @@ struct Viewer {
             const glm::vec3 l_v3Tip = l_v3Origin + l_v3Axis * l_fL;
             l_fnLine(l_v3Origin, l_v3Tip, l_uC);
             const float l_fH = l_fL * 0.07f;
-            if (m_eTool == Tool::Move) {   // an arrow head
+            if (m_eTool == eTool::Move) {   // an arrow head
                 const glm::vec3 l_v3Side = glm::normalize(glm::cross(l_v3Axis, std::fabs(l_v3Axis.y) > 0.9f ? glm::vec3(1, 0, 0) : glm::vec3(0, 1, 0)));
                 const glm::vec3 l_v3Side2 = glm::cross(l_v3Axis, l_v3Side);
                 for (const glm::vec3& l_v3Sd : {l_v3Side, -l_v3Side, l_v3Side2, -l_v3Side2}) l_fnLine(l_v3Tip, l_v3Tip - l_v3Axis * l_fH * 2.0f + l_v3Sd * l_fH, l_uC);
@@ -557,7 +557,7 @@ struct Viewer {
                 }
             }
         }
-        if (m_eTool != Tool::Rotate) {   // the centre square
+        if (m_eTool != eTool::Rotate) {   // the centre square
             const uint32_t l_uC = l_iActive == 3 ? l_uHot : f_Abgr(0.9f, 0.9f, 0.9f);
             const float l_fH = l_fL * 0.06f;
             const glm::vec3 l_arrP[4] = {l_v3Origin + (-l_v3Right - l_v3Up) * l_fH, l_v3Origin + (l_v3Right - l_v3Up) * l_fH, l_v3Origin + (l_v3Right + l_v3Up) * l_fH, l_v3Origin + (-l_v3Right + l_v3Up) * l_fH};
@@ -567,7 +567,7 @@ struct Viewer {
 
     // ---- the Scene tree and the Node inspector ----
     void f_TreeNode(int l_iN) {
-        const gltf::Node& l_oNode = m_upModel->m_vNodes[(size_t)l_iN];
+        const gltf::sNode& l_oNode = m_upModel->m_vNodes[(size_t)l_iN];
         ImGuiTreeNodeFlags l_iFlags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanAvailWidth;
         if (l_oNode.m_vChildren.empty()) l_iFlags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
         if (l_iN == m_iSelected) l_iFlags |= ImGuiTreeNodeFlags_Selected;
@@ -580,7 +580,7 @@ struct Viewer {
         if (l_oNode.m_iCamera >= 0) l_strLabel += "  [camera]";
         if (l_oNode.m_iLight >= 0) l_strLabel += "  [light]";
         if (m_upModel->m_oPhysics.f_Any()) {
-            const gltf::NodePhysics& l_oP = m_upModel->m_oPhysics.m_vNodes[(size_t)l_iN];
+            const gltf::sNodePhysics& l_oP = m_upModel->m_oPhysics.m_vNodes[(size_t)l_iN];
             if (l_oP.m_bHasMotion) l_strLabel += l_oP.m_bKinematic ? "  [kinematic]" : "  [body]";
             else if (l_oP.m_bHasCollider) l_strLabel += "  [collider]";
             if (l_oP.m_bHasTrigger) l_strLabel += "  [trigger]";
@@ -611,7 +611,7 @@ struct Viewer {
         }
         if (m_iSelected < 0 || m_iSelected >= (int)m_upModel->m_vNodes.size()) return;
         if (!ImGui::CollapsingHeader("Node", ImGuiTreeNodeFlags_DefaultOpen)) return;
-        const gltf::Node& l_oNode = m_upModel->m_vNodes[(size_t)m_iSelected];
+        const gltf::sNode& l_oNode = m_upModel->m_vNodes[(size_t)m_iSelected];
         ImGui::Text("%s  (#%d)", l_oNode.m_strName.empty() ? "(no name)" : l_oNode.m_strName.c_str(), m_iSelected);
         if (l_oNode.m_iParent >= 0) {
             ImGui::SameLine();
@@ -624,9 +624,9 @@ struct Viewer {
         ImGui::RadioButton("rotate (E)", &l_iT, 1);
         ImGui::SameLine();
         ImGui::RadioButton("scale (S)", &l_iT, 2);
-        m_eTool = (Tool)l_iT;
+        m_eTool = (eTool)l_iT;
         // The fields show the node's local transform now (animated), and edit a copy that replaces it.
-        NodeEdit l_oShown;
+        sNodeEdit l_oShown;
         const auto l_itIt = m_mapEdits.find(m_iSelected);
         if (l_itIt != m_mapEdits.end()) l_oShown = l_itIt->second;
         else {
@@ -640,7 +640,7 @@ struct Viewer {
         if (ImGui::DragFloat3("translation", &l_oShown.m_v3T.x, l_fSpeed, 0, 0, "%.3f")) { f_EditOf(m_iSelected).m_v3T = l_oShown.m_v3T; l_bChanged = true; }
         l_bDone |= ImGui::IsItemDeactivatedAfterEdit();
         if (ImGui::DragFloat3("rotation (deg)", &l_oShown.m_v3Euler.x, 0.5f, 0, 0, "%.1f")) {
-            NodeEdit& l_oE = f_EditOf(m_iSelected);
+            sNodeEdit& l_oE = f_EditOf(m_iSelected);
             l_oE.m_v3Euler = l_oShown.m_v3Euler;
             l_oE.m_qR = glm::quat(glm::radians(l_oShown.m_v3Euler));
             l_bChanged = true;
@@ -650,7 +650,7 @@ struct Viewer {
         l_bDone |= ImGui::IsItemDeactivatedAfterEdit();
         float l_fUniform = 1.0f;
         if (ImGui::DragFloat("uniform scale", &l_fUniform, 0.005f, 0.01f, 100.0f, "x %.3f")) {
-            NodeEdit& l_oE = f_EditOf(m_iSelected);
+            sNodeEdit& l_oE = f_EditOf(m_iSelected);
             l_oE.m_v3S *= std::max(l_fUniform, 0.01f);
             l_bChanged = true;
         }
@@ -673,7 +673,7 @@ struct Viewer {
     }
 
     // Physics (KHR_physics_rigid_bodies, gltf_physics.h): the bodies move the pose's nodes after the animations.
-    gltf::PhysicsWorld m_oPhysics;
+    gltf::cPhysicsWorld m_oPhysics;
     bool m_bPhysicsOn = false, m_bPhysicsPaused = false, m_bPhysicsBoxes = true, m_bPhysicsFrozenDone = false;
     std::vector<std::string> m_vPhysicsLog;   // the last trigger events
 
@@ -691,7 +691,7 @@ struct Viewer {
             return;
         }
         m_dTime = l_dKeep;
-        const gltf::PhysicsWorld::Stats l_oSt = m_oPhysics.f_Stats();
+        const gltf::cPhysicsWorld::sStats l_oSt = m_oPhysics.f_Stats();
         std::fprintf(stderr, "[gltf] physics: %d dynamic, %d kinematic, %d static, %d triggers, %d joints\n", l_oSt.m_iDynamic,
                      l_oSt.m_iKinematic, l_oSt.m_iStatics, l_oSt.m_iTriggers, l_oSt.m_iJoints);
         for (const std::string& l_strW : m_oPhysics.f_Warnings()) std::fprintf(stderr, "[gltf]   physics warning: %s\n", l_strW.c_str());
@@ -710,7 +710,7 @@ struct Viewer {
             m_oPhysics.f_Step(l_fDt * m_fSpeed, m_oPose);
         }
         m_oPhysics.f_WritePose(m_oPose);
-        for (const gltf::TriggerEvent& l_oE : m_oPhysics.f_TakeEvents()) {
+        for (const gltf::sTriggerEvent& l_oE : m_oPhysics.f_TakeEvents()) {
             auto l_fnName = [&](int l_iN) { return l_iN >= 0 && l_iN < (int)m_upModel->m_vNodes.size() && !m_upModel->m_vNodes[(size_t)l_iN].m_strName.empty()
                                                 ? m_upModel->m_vNodes[(size_t)l_iN].m_strName : std::to_string(l_iN); };
             char l_pszLine[160];
@@ -736,7 +736,7 @@ struct Viewer {
     // An .hdr: prefiltered on the CPU (about a second for the 1K default), then on the GPU.
     bool f_LoadEnvironment(const std::string& l_strFile) {
         const auto l_oT0 = std::chrono::steady_clock::now();
-        gltf::Equirect l_oPicture;
+        gltf::sEquirect l_oPicture;
         std::string l_strErr;
         if (!gltf::f_LoadEquirect(l_strFile, l_oPicture, &l_strErr)) {
             m_strEnvError = l_strFile + ": " + l_strErr;
@@ -768,7 +768,7 @@ struct Viewer {
     }
 
     bool f_Load(const std::string& l_strFile) {
-        auto l_upM = std::make_unique<gltf::Model>();
+        auto l_upM = std::make_unique<gltf::sModel>();
         std::string l_strErr;
         if (!gltf::f_LoadModel(l_strFile, *l_upM, &l_strErr)) {
             m_strError = l_strFile + ": " + l_strErr;
@@ -808,7 +808,7 @@ struct Viewer {
         for (const std::string& l_strE : m_upModel->m_vIgnoredExtensions) std::fprintf(stderr, "[gltf]   ignored extension: %s\n", l_strE.c_str());
         m_iActiveCamera = -1;
         if (!m_oArgs.m_strCamera.empty()) {   // --camera=<index|name>
-            const std::vector<gltf::PlacedCamera> l_vCams = m_oPose.f_Cameras();
+            const std::vector<gltf::sPlacedCamera> l_vCams = m_oPose.f_Cameras();
             for (size_t l_nI = 0; l_nI < l_vCams.size(); l_nI++)
                 if (std::to_string(l_nI) == m_oArgs.m_strCamera || m_upModel->m_vCameras[(size_t)l_vCams[l_nI].m_iCamera].m_strName == m_oArgs.m_strCamera) {
                     f_SelectCamera((int)l_nI);
@@ -826,8 +826,8 @@ struct Viewer {
         if (!m_oArgs.m_strSelect.empty())
             for (size_t l_nI = 0; l_nI < m_upModel->m_vNodes.size(); l_nI++)
                 if (m_upModel->m_vNodes[l_nI].m_strName == m_oArgs.m_strSelect || std::to_string(l_nI) == m_oArgs.m_strSelect) { m_iSelected = (int)l_nI; m_bRevealSelected = true; break; }
-        if (m_oArgs.m_strTool == "rotate") m_eTool = Tool::Rotate;
-        else if (m_oArgs.m_strTool == "scale") m_eTool = Tool::Scale;
+        if (m_oArgs.m_strTool == "rotate") m_eTool = eTool::Rotate;
+        else if (m_oArgs.m_strTool == "scale") m_eTool = eTool::Scale;
         return true;
     }
 
@@ -891,15 +891,15 @@ struct Viewer {
     void f_SpinLights(float l_fDt) {
         if (m_oArgs.m_fLightSpin != 0.0f && !m_bLightSpinGiven && m_upModel) {   // --light-spin: every rig light, once
             m_bLightSpinGiven = true;
-            for (RigLight& l_oR : m_vRig) { l_oR.m_bSpin = true; l_oR.m_fSpinSpeed = m_oArgs.m_fLightSpin; }
+            for (sRigLight& l_oR : m_vRig) { l_oR.m_bSpin = true; l_oR.m_fSpinSpeed = m_oArgs.m_fLightSpin; }
         }
         auto l_fnWrap = [](float l_fDeg) { return std::remainder(l_fDeg, 360.0f); };   // -180 .. 180
         const glm::vec3 l_v3C = (m_v3SceneMin + m_v3SceneMax) * 0.5f;
-        for (RigLight& l_oR : m_vRig) {
+        for (sRigLight& l_oR : m_vRig) {
             if (!l_oR.m_bSpin || l_oR.m_fSpinSpeed == 0.0f) continue;
             const float l_fA = l_oR.m_fSpinSpeed * l_fDt;
             l_oR.m_fYaw = l_fnWrap(l_oR.m_fYaw + l_fA);
-            if (l_oR.m_oL.m_eType == GltfRenderer::Light::Type::Directional) continue;
+            if (l_oR.m_oL.m_eType == cGltfRenderer::sLight::eType::Directional) continue;
             l_oR.m_oL.m_v3Position = l_v3C + glm::vec3(glm::rotate(glm::mat4(1.0f), glm::radians(l_fA), glm::vec3(0, 1, 0)) *
                                          glm::vec4(l_oR.m_oL.m_v3Position - l_v3C, 0.0f));
             if (!l_oR.m_bAimAtModel) l_oR.m_fAimYaw = l_fnWrap(l_oR.m_fAimYaw + l_fA);
@@ -912,17 +912,17 @@ struct Viewer {
         m_vRig.clear();
         const glm::vec3 l_v3C = (m_v3SceneMin + m_v3SceneMax) * 0.5f;
         auto l_fnDirLight = [&](float l_fYawDeg, float l_fPitchDeg, float l_fIntensity, bool l_bShadows) {
-            RigLight l_oR;
+            sRigLight l_oR;
             l_oR.m_fYaw = l_fYawDeg;
             l_oR.m_fPitch = l_fPitchDeg;
-            l_oR.m_oL.m_eType = GltfRenderer::Light::Type::Directional;
+            l_oR.m_oL.m_eType = cGltfRenderer::sLight::eType::Directional;
             l_oR.m_oL.m_fIntensity = l_fIntensity;
             l_oR.m_oL.m_bCastShadows = l_bShadows;
             l_oR.m_oL.m_v3Color = glm::vec3(1.0f, 0.97f, 0.92f);
             return l_oR;
         };
-        auto l_fnPlaced = [&](GltfRenderer::Light::Type l_eType, float l_fYawDeg, float l_fPitchDeg, float l_fDist, glm::vec3 l_v3Color) {
-            RigLight l_oR;
+        auto l_fnPlaced = [&](cGltfRenderer::sLight::eType l_eType, float l_fYawDeg, float l_fPitchDeg, float l_fDist, glm::vec3 l_v3Color) {
+            sRigLight l_oR;
             l_oR.m_fYaw = l_fYawDeg;
             l_oR.m_fPitch = l_fPitchDeg;
             l_oR.m_oL.m_eType = l_eType;
@@ -935,15 +935,15 @@ struct Viewer {
         };
         const float l_fD = m_fRadius * 2.2f;
         if (l_strKind == "point") {
-            m_vRig.push_back(l_fnPlaced(GltfRenderer::Light::Type::Point, -70.0f, 40.0f, l_fD, glm::vec3(1.0f, 0.92f, 0.8f)));
+            m_vRig.push_back(l_fnPlaced(cGltfRenderer::sLight::eType::Point, -70.0f, 40.0f, l_fD, glm::vec3(1.0f, 0.92f, 0.8f)));
             m_vRig.push_back(l_fnDirLight(150.0f, 25.0f, 0.4f, false));
         } else if (l_strKind == "spot") {
-            m_vRig.push_back(l_fnPlaced(GltfRenderer::Light::Type::Spot, -40.0f, 50.0f, l_fD, glm::vec3(0.9f, 0.95f, 1.0f)));
+            m_vRig.push_back(l_fnPlaced(cGltfRenderer::sLight::eType::Spot, -40.0f, 50.0f, l_fD, glm::vec3(0.9f, 0.95f, 1.0f)));
             m_vRig.push_back(l_fnDirLight(150.0f, 25.0f, 0.4f, false));
         } else if (l_strKind == "all") {
             m_vRig.push_back(l_fnDirLight(-35.0f, 45.0f, 1.6f, true));
-            m_vRig.push_back(l_fnPlaced(GltfRenderer::Light::Type::Point, 80.0f, 30.0f, l_fD, glm::vec3(1.0f, 0.6f, 0.35f)));
-            m_vRig.push_back(l_fnPlaced(GltfRenderer::Light::Type::Spot, -120.0f, 55.0f, l_fD, glm::vec3(0.45f, 0.65f, 1.0f)));
+            m_vRig.push_back(l_fnPlaced(cGltfRenderer::sLight::eType::Point, 80.0f, 30.0f, l_fD, glm::vec3(1.0f, 0.6f, 0.35f)));
+            m_vRig.push_back(l_fnPlaced(cGltfRenderer::sLight::eType::Spot, -120.0f, 55.0f, l_fD, glm::vec3(0.45f, 0.65f, 1.0f)));
         } else {
             m_vRig.push_back(l_fnDirLight(-35.0f, 45.0f, 3.0f, true));
             m_vRig.push_back(l_fnDirLight(145.0f, 20.0f, 0.75f, false));
@@ -951,8 +951,8 @@ struct Viewer {
     }
 
     // This frame's lights: the model's own (KHR_lights_punctual) or the rig.
-    std::vector<GltfRenderer::Light> f_FrameLights() {
-        std::vector<GltfRenderer::Light> l_vOut;
+    std::vector<cGltfRenderer::sLight> f_FrameLights() {
+        std::vector<cGltfRenderer::sLight> l_vOut;
         m_vFrameLightHint.clear();
         if (!m_bHintsGiven && m_upModel && !m_oArgs.m_vLightHints.empty()) {   // --light-hints, in the panel's order
             m_bHintsGiven = true;
@@ -965,8 +965,8 @@ struct Viewer {
         }
         if (m_oArgs.m_bSpotAim && !m_bSpotAimGiven && m_upModel) {   // --spot-aim: the rig's spot lights, once
             m_bSpotAimGiven = true;
-            for (RigLight& l_oR : m_vRig)
-                if (l_oR.m_oL.m_eType == GltfRenderer::Light::Type::Spot) {
+            for (sRigLight& l_oR : m_vRig)
+                if (l_oR.m_oL.m_eType == cGltfRenderer::sLight::eType::Spot) {
                     l_oR.m_bAimAtModel = false;
                     l_oR.m_fAimYaw = m_oArgs.m_fSpotAimYaw;
                     l_oR.m_fAimPitch = m_oArgs.m_fSpotAimPitch;
@@ -974,11 +974,11 @@ struct Viewer {
         }
         if (m_bUseFileLights && m_upModel && !m_upModel->m_vLights.empty()) {
             m_vFileLightHint.resize(m_upModel->m_vLights.size(), 1);
-            for (const gltf::PlacedLight& l_oP : m_oPose.f_Lights()) {
-                const gltf::Light& l_oS = m_upModel->m_vLights[(size_t)l_oP.m_iLight];
-                GltfRenderer::Light l_oL;
-                l_oL.m_eType = l_oS.m_eType == gltf::Light::Type::Directional ? GltfRenderer::Light::Type::Directional
-                       : l_oS.m_eType == gltf::Light::Type::Spot ? GltfRenderer::Light::Type::Spot : GltfRenderer::Light::Type::Point;
+            for (const gltf::sPlacedLight& l_oP : m_oPose.f_Lights()) {
+                const gltf::sLight& l_oS = m_upModel->m_vLights[(size_t)l_oP.m_iLight];
+                cGltfRenderer::sLight l_oL;
+                l_oL.m_eType = l_oS.m_eType == gltf::sLight::eType::Directional ? cGltfRenderer::sLight::eType::Directional
+                       : l_oS.m_eType == gltf::sLight::eType::Spot ? cGltfRenderer::sLight::eType::Spot : cGltfRenderer::sLight::eType::Point;
                 l_oL.m_v3Color = l_oS.m_v3Color;
                 l_oL.m_fIntensity = l_oS.m_fIntensity;
                 l_oL.m_v3Position = l_oP.m_v3Position;
@@ -988,13 +988,13 @@ struct Viewer {
                 l_oL.m_fOuterCone = l_oS.m_fOuterCone;
                 l_vOut.push_back(l_oL);
                 m_vFrameLightHint.push_back(m_vFileLightHint[(size_t)l_oP.m_iLight]);
-                if ((int)l_vOut.size() == GltfRenderer::m_iMaxLights) break;
+                if ((int)l_vOut.size() == cGltfRenderer::m_iMaxLights) break;
             }
             return l_vOut;
         }
-        for (RigLight& l_oR : m_vRig) {
-            if (l_oR.m_oL.m_eType != GltfRenderer::Light::Type::Point) {   // aim: from (yaw, pitch) at the model
-                if (l_oR.m_oL.m_eType == GltfRenderer::Light::Type::Directional) l_oR.m_oL.m_v3Direction = -f_FromAngles(l_oR.m_fYaw, l_oR.m_fPitch);
+        for (sRigLight& l_oR : m_vRig) {
+            if (l_oR.m_oL.m_eType != cGltfRenderer::sLight::eType::Point) {   // aim: from (yaw, pitch) at the model
+                if (l_oR.m_oL.m_eType == cGltfRenderer::sLight::eType::Directional) l_oR.m_oL.m_v3Direction = -f_FromAngles(l_oR.m_fYaw, l_oR.m_fPitch);
                 else if (!l_oR.m_bAimAtModel) l_oR.m_oL.m_v3Direction = f_FromAngles(l_oR.m_fAimYaw, l_oR.m_fAimPitch);   // its own aim
                 else l_oR.m_oL.m_v3Direction = glm::normalize((m_v3SceneMin + m_v3SceneMax) * 0.5f - l_oR.m_oL.m_v3Position);
             }
@@ -1006,8 +1006,8 @@ struct Viewer {
     bool f_LightHintShown(size_t l_nI) const { return l_nI >= m_vFrameLightHint.size() || m_vFrameLightHint[l_nI] != 0; }
 
     void f_MakeGround() {   // a unit quad, scaled under the model each frame
-        gltf::Model& l_oG = m_oGroundModel;
-        gltf::Primitive l_oP;
+        gltf::sModel& l_oG = m_oGroundModel;
+        gltf::sPrimitive l_oP;
         l_oP.m_vPosition = {{-1, 0, -1}, {1, 0, -1}, {1, 0, 1}, {-1, 0, 1}};
         l_oP.m_vNormal.assign(4, glm::vec3(0, 1, 0));
         l_oP.m_vUv0 = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
@@ -1015,18 +1015,18 @@ struct Viewer {
         l_oP.m_iMaterial = 0;
         l_oP.m_v3BoundsMin = {-1, 0, -1};
         l_oP.m_v3BoundsMax = {1, 0, 1};
-        gltf::Mesh l_oMesh;
+        gltf::sMesh l_oMesh;
         l_oMesh.m_strName = "ground";
         l_oMesh.m_vPrimitives.push_back(l_oP);
         l_oG.m_vMeshes.push_back(l_oMesh);
-        gltf::Material l_oMat;
+        gltf::sMaterial l_oMat;
         l_oMat.m_strName = "ground";
         l_oMat.m_v4BaseColor = glm::vec4(0.5f, 0.5f, 0.52f, 1.0f);
         l_oMat.m_fMetallic = 0.0f;
         l_oMat.m_fRoughness = 0.9f;
         l_oMat.m_bDoubleSided = true;
         l_oG.m_vMaterials.push_back(l_oMat);
-        gltf::Node l_oNode;
+        gltf::sNode l_oNode;
         l_oNode.m_iMesh = 0;
         l_oG.m_vNodes.push_back(l_oNode);
         l_oG.m_vScenes.push_back({"ground", {0}});
@@ -1038,22 +1038,22 @@ struct Viewer {
     // cone's tip at 0), a disc on y = 0. All closed, two-sided, unlit; drawLightGizmos colours and places them.
     void f_MakeGizmos() {
         const int l_iSeg = 24, l_iRings = 12;
-        auto l_fnFinish = [this](GizmoShape& l_oS, gltf::Primitive l_oP, const char* l_pszName) {
+        auto l_fnFinish = [this](sGizmoShape& l_oS, gltf::sPrimitive l_oP, const char* l_pszName) {
             l_oP.m_iMaterial = 0;
             l_oP.m_v3BoundsMin = glm::vec3(FLT_MAX);
             l_oP.m_v3BoundsMax = glm::vec3(-FLT_MAX);
             for (const glm::vec3& l_v3V : l_oP.m_vPosition) { l_oP.m_v3BoundsMin = glm::min(l_oP.m_v3BoundsMin, l_v3V); l_oP.m_v3BoundsMax = glm::max(l_oP.m_v3BoundsMax, l_v3V); }
-            gltf::Mesh l_oMesh;
+            gltf::sMesh l_oMesh;
             l_oMesh.m_strName = l_pszName;
             l_oMesh.m_vPrimitives.push_back(std::move(l_oP));
             l_oS.m_oModel.m_vMeshes.push_back(std::move(l_oMesh));
-            gltf::Material l_oMat;
+            gltf::sMaterial l_oMat;
             l_oMat.m_strName = l_pszName;
             l_oMat.m_bUnlit = true;
             l_oMat.m_bDoubleSided = true;
             l_oMat.m_fMetallic = 0.0f;
             l_oS.m_oModel.m_vMaterials.push_back(l_oMat);
-            gltf::Node l_oNode;
+            gltf::sNode l_oNode;
             l_oNode.m_iMesh = 0;
             l_oS.m_oModel.m_vNodes.push_back(l_oNode);
             l_oS.m_oModel.m_vScenes.push_back({l_pszName, {0}});
@@ -1062,7 +1062,7 @@ struct Viewer {
         };
         auto l_fnRing = [l_iSeg](float l_fA) { return glm::vec2(std::cos(l_fA * 6.2831853f / l_iSeg), std::sin(l_fA * 6.2831853f / l_iSeg)); };
         {   // sphere
-            gltf::Primitive l_oP;
+            gltf::sPrimitive l_oP;
             for (int l_iR = 0; l_iR <= l_iRings; l_iR++) {
                 const float l_fT = 3.14159265f * l_iR / l_iRings;
                 for (int l_iK = 0; l_iK <= l_iSeg; l_iK++) {
@@ -1079,8 +1079,8 @@ struct Viewer {
                 }
             l_fnFinish(m_oGizmoSphere, l_oP, "gizmo_sphere");
         }
-        auto l_fnTube = [&](GizmoShape& l_oS, float l_fBottomRadius, const char* l_pszName) {   // y 0 (bottomRadius) .. 1 (radius 1), capped
-            gltf::Primitive l_oP;
+        auto l_fnTube = [&](sGizmoShape& l_oS, float l_fBottomRadius, const char* l_pszName) {   // y 0 (bottomRadius) .. 1 (radius 1), capped
+            gltf::sPrimitive l_oP;
             for (int l_iK = 0; l_iK <= l_iSeg; l_iK++) {
                 const glm::vec2 l_v2C = l_fnRing((float)l_iK);
                 l_oP.m_vPosition.push_back(glm::vec3(l_v2C.x * l_fBottomRadius, 0.0f, l_v2C.y * l_fBottomRadius));
@@ -1110,7 +1110,7 @@ struct Viewer {
         l_fnTube(m_oGizmoCone, 0.0f, "gizmo_cone");
         l_fnTube(m_oGizmoCylinder, 1.0f, "gizmo_cylinder");
         {   // disc
-            gltf::Primitive l_oP;
+            gltf::sPrimitive l_oP;
             l_oP.m_vPosition.push_back(glm::vec3(0.0f));
             l_oP.m_vNormal.push_back(glm::vec3(0, 1, 0));
             for (int l_iK = 0; l_iK <= l_iSeg; l_iK++) {
@@ -1139,21 +1139,21 @@ struct Viewer {
             l_mat4M[3] = glm::vec4(l_v3At, 1.0f);
             return l_mat4M;
         };
-        auto l_fnPut = [this](GizmoShape& l_oS, const glm::mat4& l_mat4M, const glm::vec3& l_v3Colour, float l_fAlpha) {
-            gltf::Material& l_oMat = l_oS.m_oModel.m_vMaterials[0];   // read by draw() as it submits: one shape, any colour
+        auto l_fnPut = [this](sGizmoShape& l_oS, const glm::mat4& l_mat4M, const glm::vec3& l_v3Colour, float l_fAlpha) {
+            gltf::sMaterial& l_oMat = l_oS.m_oModel.m_vMaterials[0];   // read by draw() as it submits: one shape, any colour
             l_oMat.m_v4BaseColor = glm::vec4(l_v3Colour, l_fAlpha);
-            l_oMat.m_eAlphaMode = l_fAlpha < 1.0f ? gltf::AlphaMode::Blend : gltf::AlphaMode::Opaque;
+            l_oMat.m_eAlphaMode = l_fAlpha < 1.0f ? gltf::eAlphaMode::Blend : gltf::eAlphaMode::Opaque;
             m_oRenderer.f_Draw(*l_oS.m_spGpu, l_oS.m_oPose, l_mat4M, false);
         };
         auto l_fnBall = [](const glm::vec3& l_v3At, float l_fR) { return glm::scale(glm::translate(glm::mat4(1.0f), l_v3At), glm::vec3(l_fR)); };
         for (size_t l_nLi = 0; l_nLi < m_oFrame.m_vLights.size(); l_nLi++) {
-            const GltfRenderer::Light& l_oL = m_oFrame.m_vLights[l_nLi];
+            const cGltfRenderer::sLight& l_oL = m_oFrame.m_vLights[l_nLi];
             if (!f_LightHintShown(l_nLi)) continue;   // this light's hint is off (its "show hint")
             // its colour at full brightness (a dim or very bright light still shows its hue)
             const float l_fTop = std::max({l_oL.m_v3Color.r, l_oL.m_v3Color.g, l_oL.m_v3Color.b, 1e-3f});
             const glm::vec3 l_v3Col = l_oL.m_v3Color / l_fTop;
             const float l_fS = m_fRadius * 0.05f;
-            if (l_oL.m_eType == GltfRenderer::Light::Type::Directional) {
+            if (l_oL.m_eType == cGltfRenderer::sLight::eType::Directional) {
                 // the sun up where the light comes from, and a solid arrow from it towards the model
                 const glm::vec3 l_v3D = glm::normalize(l_oL.m_v3Direction);
                 const glm::vec3 l_v3Tail = m_v3Target - l_v3D * m_fRadius * 1.7f;
@@ -1168,7 +1168,7 @@ struct Viewer {
             l_fnPut(m_oGizmoSphere, l_fnBall(l_oL.m_v3Position, l_fS), l_v3Col, 1.0f);
             l_fnPut(m_oGizmoSphere, l_fnBall(l_oL.m_v3Position, l_fS * 2.4f), l_v3Col, 0.2f);
             if (l_oL.m_v3Position.y > l_fGroundY) l_fnPut(m_oGizmoDisc, l_fnBall(glm::vec3(l_oL.m_v3Position.x, l_fGroundY + m_fRadius * 0.004f, l_oL.m_v3Position.z), l_fS * 1.6f), l_v3Col, 0.45f);
-            if (l_oL.m_eType == GltfRenderer::Light::Type::Point) {
+            if (l_oL.m_eType == cGltfRenderer::sLight::eType::Point) {
                 if (l_oL.m_fRange > 0.0f) l_fnPut(m_oGizmoSphere, l_fnBall(l_oL.m_v3Position, l_oL.m_fRange), l_v3Col, 0.035f);   // how far it reaches
                 continue;
             }
@@ -1270,9 +1270,9 @@ struct Viewer {
             case SDLK_W: m_bWireframe = !m_bWireframe; break;
             case SDLK_R: m_bAutoRotate = !m_bAutoRotate; break;
             case SDLK_H: m_bShowUi = !m_bShowUi; break;
-            case SDLK_T: m_eTool = Tool::Move; break;
-            case SDLK_E: m_eTool = Tool::Rotate; break;
-            case SDLK_S: m_eTool = Tool::Scale; break;
+            case SDLK_T: m_eTool = eTool::Move; break;
+            case SDLK_E: m_eTool = eTool::Rotate; break;
+            case SDLK_S: m_eTool = eTool::Scale; break;
             case SDLK_DELETE:
             case SDLK_BACKSPACE:
                 if (m_iSelected >= 0 && m_mapEdits.erase(m_iSelected)) { f_Posed(); f_EditChanged(m_iSelected); }
@@ -1298,8 +1298,8 @@ struct Viewer {
     }
 
     // ---- the file's cameras -----------------------------------------------------------------------
-    std::string f_CameraLabel(size_t l_nI, const gltf::PlacedCamera& l_oPc) const {
-        const gltf::Camera& l_oC = m_upModel->m_vCameras[(size_t)l_oPc.m_iCamera];
+    std::string f_CameraLabel(size_t l_nI, const gltf::sPlacedCamera& l_oPc) const {
+        const gltf::sCamera& l_oC = m_upModel->m_vCameras[(size_t)l_oPc.m_iCamera];
         return std::to_string(l_nI + 1) + ". " + (l_oC.m_strName.empty() ? "camera " + std::to_string(l_oPc.m_iCamera) : l_oC.m_strName) +
                (l_oC.m_bPerspective ? "" : " (orthographic)");
     }
@@ -1310,7 +1310,7 @@ struct Viewer {
     }
 
     // The file camera's transform now, with the look-around on top (in the camera's own frame).
-    glm::mat4 f_LookedCamera(const gltf::PlacedCamera& l_oPc) const {
+    glm::mat4 f_LookedCamera(const gltf::sPlacedCamera& l_oPc) const {
         const glm::mat4 l_mat4Turn = glm::rotate(glm::mat4(1.0f), glm::radians(m_fLookYaw), glm::vec3(0, 1, 0));
         return l_oPc.m_mat4World * glm::rotate(l_mat4Turn, glm::radians(m_fLookPitch), glm::vec3(1, 0, 0));
     }
@@ -1318,7 +1318,7 @@ struct Viewer {
     // Leave a file camera for the free orbit camera, looking from the same place the same way.
     void f_ToFreeCamera() {
         if (m_iActiveCamera < 0) return;
-        const std::vector<gltf::PlacedCamera> l_vCams = m_oPose.f_Cameras();
+        const std::vector<gltf::sPlacedCamera> l_vCams = m_oPose.f_Cameras();
         if (m_iActiveCamera < (int)l_vCams.size()) {
             const glm::mat4 l_mat4W = f_LookedCamera(l_vCams[(size_t)m_iActiveCamera]);
             const glm::vec3 l_v3EyePos(l_mat4W[3]), l_v3Fwd = -glm::normalize(glm::vec3(l_mat4W[2]));
@@ -1359,7 +1359,7 @@ struct Viewer {
 
     // ---- debug lines -----------------------------------------------------------------------------
     void f_DrawLines() {
-        std::vector<GltfRenderer::LinePoint> l_vPts;
+        std::vector<cGltfRenderer::sLinePoint> l_vPts;
         auto l_fnLine = [&](const glm::vec3& l_v3A, const glm::vec3& l_v3B, uint32_t l_uC) {
             l_vPts.push_back({l_v3A, l_uC});
             l_vPts.push_back({l_v3B, l_uC});
@@ -1402,10 +1402,10 @@ struct Viewer {
         // Physics: a box around every body's collider (grey static, blue kinematic, green dynamic -- dark when asleep --,
         // yellow trigger).
         if (m_bShowUi && m_bPhysicsBoxes && m_oPhysics.f_Built()) {
-            std::vector<gltf::PhysicsDebugBox> l_vBoxes;
+            std::vector<gltf::sPhysicsDebugBox> l_vBoxes;
             m_oPhysics.f_DebugBoxes(l_vBoxes);
-            for (const gltf::PhysicsDebugBox& l_oB : l_vBoxes) {
-                using K = gltf::PhysicsDebugBox::Kind;
+            for (const gltf::sPhysicsDebugBox& l_oB : l_vBoxes) {
+                using K = gltf::sPhysicsDebugBox::eKind;
                 const uint32_t l_uCol = l_oB.m_eKind == K::Static ? f_Abgr(0.7f, 0.7f, 0.7f, 0.8f)
                                    : l_oB.m_eKind == K::Kinematic ? f_Abgr(0.35f, 0.6f, 1.0f)
                                    : l_oB.m_eKind == K::Trigger ? f_Abgr(1.0f, 0.85f, 0.2f)
@@ -1423,14 +1423,14 @@ struct Viewer {
         // drawLightGizmos'); a point or spot light's line down to the floor.
         if (m_bShowUi)
             for (size_t l_nLi = 0; l_nLi < m_oFrame.m_vLights.size(); l_nLi++) {
-                const GltfRenderer::Light& l_oL = m_oFrame.m_vLights[l_nLi];
+                const cGltfRenderer::sLight& l_oL = m_oFrame.m_vLights[l_nLi];
                 if (!f_LightHintShown(l_nLi)) continue;   // this light's hint is off: no markers either
-                if (l_oL.m_eType != GltfRenderer::Light::Type::Directional && l_oL.m_v3Position.y > m_v3SceneMin.y)
+                if (l_oL.m_eType != cGltfRenderer::sLight::eType::Directional && l_oL.m_v3Position.y > m_v3SceneMin.y)
                     l_fnLine(l_oL.m_v3Position, glm::vec3(l_oL.m_v3Position.x, m_v3SceneMin.y, l_oL.m_v3Position.z),
                          f_Abgr(std::min(l_oL.m_v3Color.r, 1.0f), std::min(l_oL.m_v3Color.g, 1.0f), std::min(l_oL.m_v3Color.b, 1.0f), 0.5f));
                 const uint32_t l_uCol = f_Abgr(std::min(l_oL.m_v3Color.r, 1.0f), std::min(l_oL.m_v3Color.g, 1.0f), std::min(l_oL.m_v3Color.b, 1.0f), 0.9f);
                 const float l_fS = m_fRadius * 0.12f;
-                if (l_oL.m_eType == GltfRenderer::Light::Type::Directional) {
+                if (l_oL.m_eType == cGltfRenderer::sLight::eType::Directional) {
                     const glm::vec3 l_v3A = m_v3Target - l_oL.m_v3Direction * m_fRadius * 1.6f, l_v3B = m_v3Target - l_oL.m_v3Direction * m_fRadius * 1.1f;
                     l_fnLine(l_v3A, l_v3B, l_uCol);
                     const glm::vec3 l_v3Side = glm::normalize(glm::cross(l_oL.m_v3Direction, std::fabs(l_oL.m_v3Direction.y) > 0.9f ? glm::vec3(1, 0, 0)
@@ -1440,7 +1440,7 @@ struct Viewer {
                 } else {
                     for (const glm::vec3& l_v3Ax : {glm::vec3(1, 0, 0), glm::vec3(0, 1, 0), glm::vec3(0, 0, 1)})
                         l_fnLine(l_oL.m_v3Position - l_v3Ax * l_fS, l_oL.m_v3Position + l_v3Ax * l_fS, l_uCol);
-                    if (l_oL.m_eType == GltfRenderer::Light::Type::Spot) {
+                    if (l_oL.m_eType == cGltfRenderer::sLight::eType::Spot) {
                         const glm::vec3 l_v3D = glm::normalize(l_oL.m_v3Direction);
                         const glm::vec3 l_v3U = glm::normalize(glm::cross(l_v3D, std::fabs(l_v3D.y) > 0.9f ? glm::vec3(1, 0, 0) : glm::vec3(0, 1, 0)));
                         const glm::vec3 l_v3W = glm::cross(l_v3D, l_v3U);
@@ -1457,11 +1457,11 @@ struct Viewer {
             }
         m_oRenderer.f_Lines(l_vPts, true);
         if (m_iSelected >= 0 && m_upModel) {   // the selection: its mesh bounds, then the handles over everything
-            std::vector<GltfRenderer::LinePoint> l_vOver;
-            const gltf::Node& l_oNode = m_upModel->m_vNodes[(size_t)m_iSelected];
+            std::vector<cGltfRenderer::sLinePoint> l_vOver;
+            const gltf::sNode& l_oNode = m_upModel->m_vNodes[(size_t)m_iSelected];
             if (l_oNode.m_iMesh >= 0 && l_oNode.m_iSkin < 0) {
                 glm::vec3 l_v3Mn(FLT_MAX), l_v3Mx(-FLT_MAX);
-                for (const gltf::Primitive& l_oP : m_upModel->m_vMeshes[(size_t)l_oNode.m_iMesh].m_vPrimitives) {
+                for (const gltf::sPrimitive& l_oP : m_upModel->m_vMeshes[(size_t)l_oNode.m_iMesh].m_vPrimitives) {
                     l_v3Mn = glm::min(l_v3Mn, l_oP.m_v3BoundsMin);
                     l_v3Mx = glm::max(l_v3Mx, l_oP.m_v3BoundsMax);
                 }
@@ -1478,8 +1478,8 @@ struct Viewer {
             if (!l_vOver.empty()) m_oRenderer.f_Lines(l_vOver, false);
         }
         if (m_bSkeleton && m_upModel) {   // over the model: joints to their parent joints
-            std::vector<GltfRenderer::LinePoint> l_vBones;
-            for (const gltf::Skin& l_oS : m_upModel->m_vSkins)
+            std::vector<cGltfRenderer::sLinePoint> l_vBones;
+            for (const gltf::sSkin& l_oS : m_upModel->m_vSkins)
                 for (int l_iJ : l_oS.m_vJoints) {
                     const int l_iParent = m_upModel->m_vNodes[(size_t)l_iJ].m_iParent;
                     if (l_iParent < 0 || std::find(l_oS.m_vJoints.begin(), l_oS.m_vJoints.end(), l_iParent) == l_oS.m_vJoints.end()) continue;
@@ -1516,7 +1516,7 @@ struct Viewer {
             SDL_ShowOpenFileDialog(
                 [](void* l_pUser, const char* const* l_pList, int) {
                     if (!l_pList || !l_pList[0]) return;
-                    Viewer* l_pV = (Viewer*)l_pUser;
+                    sViewer* l_pV = (sViewer*)l_pUser;
                     std::lock_guard<std::mutex> l_oG(l_pV->m_oPendingLock);
                     l_pV->m_strPending = l_pList[0];
                 },
@@ -1535,9 +1535,9 @@ struct Viewer {
         ImGui::TextWrapped("%s", m_strPath.c_str());
 
         if (ImGui::CollapsingHeader("Model", ImGuiTreeNodeFlags_DefaultOpen)) {
-            const gltf::Model& l_oM = *m_upModel;
+            const gltf::sModel& l_oM = *m_upModel;
             size_t l_nJoints = 0;
-            for (const gltf::Skin& l_oS : l_oM.m_vSkins) l_nJoints += l_oS.m_vJoints.size();
+            for (const gltf::sSkin& l_oS : l_oM.m_vSkins) l_nJoints += l_oS.m_vJoints.size();
             ImGui::TextWrapped("%zu vertices, %zu triangles", l_oM.f_VertexCount(), l_oM.f_TriangleCount());
             ImGui::TextWrapped("%zu nodes, %zu meshes, %zu materials, %zu textures", l_oM.m_vNodes.size(), l_oM.m_vMeshes.size(), l_oM.m_vMaterials.size(),
                         l_oM.m_vTextures.size());
@@ -1553,7 +1553,7 @@ struct Viewer {
         }
 
         {
-            const std::vector<gltf::PlacedCamera> l_vCams = m_oPose.f_Cameras();
+            const std::vector<gltf::sPlacedCamera> l_vCams = m_oPose.f_Cameras();
             if (!l_vCams.empty() && ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen)) {
                 const std::string l_strCurrent = m_iActiveCamera >= 0 && m_iActiveCamera < (int)l_vCams.size()
                                                 ? f_CameraLabel((size_t)m_iActiveCamera, l_vCams[(size_t)m_iActiveCamera])
@@ -1572,7 +1572,7 @@ struct Viewer {
                 if (ImGui::ArrowButton("##camnext", ImGuiDir_Right)) f_CycleCamera();
                 const float l_fRight = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
                 for (int l_iI = -1; l_iI < l_iN; l_iI++) {
-                    const gltf::Camera* l_pC = l_iI >= 0 ? &m_upModel->m_vCameras[(size_t)l_vCams[(size_t)l_iI].m_iCamera] : nullptr;
+                    const gltf::sCamera* l_pC = l_iI >= 0 ? &m_upModel->m_vCameras[(size_t)l_vCams[(size_t)l_iI].m_iCamera] : nullptr;
                     const std::string l_strLabel = l_iI < 0 ? std::string("free")
                                             : std::to_string(l_iI + 1) + " " + (l_pC->m_strName.empty() ? "camera" : l_pC->m_strName);
                     const float l_fW = ImGui::CalcTextSize(l_strLabel.c_str()).x + ImGui::GetStyle().FramePadding.x * 2;
@@ -1587,7 +1587,7 @@ struct Viewer {
                 ImGui::TextWrapped("%zu in the file. C cycles. On a camera: left drag looks around, the wheel zooms "
                                    "(it keeps riding the animation); right drag or the arrows go free from there.", l_vCams.size());
                 if (m_iActiveCamera >= 0 && m_iActiveCamera < (int)l_vCams.size()) {
-                    const gltf::Camera& l_oC = m_upModel->m_vCameras[(size_t)l_vCams[(size_t)m_iActiveCamera].m_iCamera];
+                    const gltf::sCamera& l_oC = m_upModel->m_vCameras[(size_t)l_vCams[(size_t)m_iActiveCamera].m_iCamera];
                     ImGui::Text("look: %.0f deg right, %.0f deg up, zoom %.2fx", -m_fLookYaw, m_fLookPitch, 1.0f / m_fLookZoom);
                     if (ImGui::SmallButton("look ahead (double-click)")) {
                         m_fLookYaw = m_fLookPitch = 0.0f;
@@ -1617,7 +1617,7 @@ struct Viewer {
                 m_bPaused = true;
             }
             for (size_t l_nI = 0; l_nI < m_upModel->m_vAnimations.size(); l_nI++) {
-                const gltf::Animation& l_oA = m_upModel->m_vAnimations[l_nI];
+                const gltf::sAnimation& l_oA = m_upModel->m_vAnimations[l_nI];
                 bool l_bOn = m_vPlaying[l_nI] != 0;
                 const std::string l_strLabel = std::to_string(l_nI + 1) + ". " + l_oA.m_strName + "##anim" + std::to_string(l_nI);
                 if (ImGui::Checkbox(l_strLabel.c_str(), &l_bOn)) m_vPlaying[l_nI] = l_bOn;
@@ -1629,9 +1629,9 @@ struct Viewer {
         if (m_upModel->f_MorphTargetCount() > 0 && ImGui::CollapsingHeader("Morph targets", ImGuiTreeNodeFlags_DefaultOpen)) {
             ImGui::TextDisabled("A slider overrides the animation for that weight.");
             for (size_t l_nN = 0; l_nN < m_upModel->m_vNodes.size(); l_nN++) {
-                const gltf::Node& l_oNode = m_upModel->m_vNodes[l_nN];
+                const gltf::sNode& l_oNode = m_upModel->m_vNodes[l_nN];
                 if (l_oNode.m_iMesh < 0) continue;
-                const gltf::Mesh& l_oMesh = m_upModel->m_vMeshes[(size_t)l_oNode.m_iMesh];
+                const gltf::sMesh& l_oMesh = m_upModel->m_vMeshes[(size_t)l_oNode.m_iMesh];
                 if (l_oMesh.m_vWeights.empty()) continue;
                 ImGui::Text("%s", l_oNode.m_strName.empty() ? l_oMesh.m_strName.c_str() : l_oNode.m_strName.c_str());
                 for (size_t l_nK = 0; l_nK < l_oMesh.m_vWeights.size(); l_nK++) {
@@ -1682,7 +1682,7 @@ struct Viewer {
                 m_vFileLightHint.resize(m_upModel->m_vLights.size(), 1);
                 static const char* l_arrKinds[] = {"directional", "point", "spot"};
                 for (size_t l_nI = 0; l_nI < m_upModel->m_vLights.size(); l_nI++) {
-                    const gltf::Light& l_oFl = m_upModel->m_vLights[l_nI];
+                    const gltf::sLight& l_oFl = m_upModel->m_vLights[l_nI];
                     bool l_bOn = m_vFileLightHint[l_nI] != 0;
                     const std::string l_strLabel = std::to_string(l_nI + 1) + ". " + (l_oFl.m_strName.empty() ? std::string("light") : l_oFl.m_strName) + "  (" +
                                               l_arrKinds[(int)l_oFl.m_eType] + ")  show hint##filelight" + std::to_string(l_nI);
@@ -1701,12 +1701,12 @@ struct Viewer {
                 static const char* l_arrTypes[] = {"directional", "point", "spot"};
                 int l_iRemove = -1;
                 for (size_t l_nI = 0; l_nI < m_vRig.size(); l_nI++) {
-                    RigLight& l_oR = m_vRig[l_nI];
+                    sRigLight& l_oR = m_vRig[l_nI];
                     ImGui::PushID((int)l_nI);
                     const std::string l_strTitle = std::to_string(l_nI + 1) + ". " + l_arrTypes[(int)l_oR.m_oL.m_eType] + (l_oR.m_oL.m_bCastShadows ? "  (shadows)" : "");
                     if (ImGui::TreeNodeEx(l_strTitle.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
                         int l_iT = (int)l_oR.m_oL.m_eType;
-                        if (ImGui::Combo("type", &l_iT, l_arrTypes, 3)) l_oR.m_oL.m_eType = (GltfRenderer::Light::Type)l_iT;
+                        if (ImGui::Combo("type", &l_iT, l_arrTypes, 3)) l_oR.m_oL.m_eType = (cGltfRenderer::sLight::eType)l_iT;
                         ImGui::ColorEdit3("colour", &l_oR.m_oL.m_v3Color.x, ImGuiColorEditFlags_NoInputs);
                         ImGui::SameLine();
                         ImGui::Checkbox("cast shadows", &l_oR.m_oL.m_bCastShadows);
@@ -1725,7 +1725,7 @@ struct Viewer {
                             ImGui::SetTooltip("This light's hint in the view, in its colour: a ball at a point or spot light, with a\n"
                                               "line down to a mark on the floor; a spot light's outer and inner cones, reaching the\n"
                                               "floor where it shines; a directional light's sun and an arrow towards the model.");
-                        if (l_oR.m_oL.m_eType == GltfRenderer::Light::Type::Directional) {
+                        if (l_oR.m_oL.m_eType == cGltfRenderer::sLight::eType::Directional) {
                             ImGui::SliderFloat("intensity", &l_oR.m_oL.m_fIntensity, 0.0f, 10.0f);
                             ImGui::SliderFloat("yaw", &l_oR.m_fYaw, -180.0f, 180.0f, "%.0f deg");
                             ImGui::SliderFloat("pitch", &l_oR.m_fPitch, -10.0f, 90.0f, "%.0f deg");
@@ -1733,7 +1733,7 @@ struct Viewer {
                             ImGui::DragFloat("intensity", &l_oR.m_oL.m_fIntensity, std::max(l_oR.m_oL.m_fIntensity * 0.01f, 0.01f), 0.0f, 1e6f, "%.2f");
                             ImGui::DragFloat3("position", &l_oR.m_oL.m_v3Position.x, m_fRadius * 0.01f);
                             ImGui::DragFloat("range", &l_oR.m_oL.m_fRange, m_fRadius * 0.01f, 0.0f, 1e5f, l_oR.m_oL.m_fRange > 0 ? "%.2f" : "infinite");
-                            if (l_oR.m_oL.m_eType == GltfRenderer::Light::Type::Spot) {
+                            if (l_oR.m_oL.m_eType == cGltfRenderer::sLight::eType::Spot) {
                                 float l_fInner = glm::degrees(l_oR.m_oL.m_fInnerCone), l_fOuter = glm::degrees(l_oR.m_oL.m_fOuterCone);
                                 if (ImGui::SliderFloat("inner cone", &l_fInner, 0.0f, 89.0f, "%.0f deg")) l_oR.m_oL.m_fInnerCone = glm::radians(l_fInner);
                                 if (ImGui::SliderFloat("outer cone", &l_fOuter, 1.0f, 89.0f, "%.0f deg")) l_oR.m_oL.m_fOuterCone = glm::radians(l_fOuter);
@@ -1759,12 +1759,12 @@ struct Viewer {
                     ImGui::PopID();
                 }
                 if (l_iRemove >= 0) m_vRig.erase(m_vRig.begin() + l_iRemove);
-                if ((int)m_vRig.size() < GltfRenderer::m_iMaxLights) {
+                if ((int)m_vRig.size() < cGltfRenderer::m_iMaxLights) {
                     for (int l_iT = 0; l_iT < 3; l_iT++) {
                         if (l_iT) ImGui::SameLine();
                         if (ImGui::Button((std::string("+ ") + l_arrTypes[l_iT]).c_str())) {
-                            RigLight l_oR;
-                            l_oR.m_oL.m_eType = (GltfRenderer::Light::Type)l_iT;
+                            sRigLight l_oR;
+                            l_oR.m_oL.m_eType = (cGltfRenderer::sLight::eType)l_iT;
                             l_oR.m_fYaw = 60.0f * (float)m_vRig.size();
                             l_oR.m_fPitch = 45.0f;
                             l_oR.m_oL.m_v3Position = (m_v3SceneMin + m_v3SceneMax) * 0.5f + f_FromAngles(l_oR.m_fYaw, l_oR.m_fPitch) * m_fRadius * 2.2f;
@@ -1813,13 +1813,13 @@ struct Viewer {
         if (m_upModel->m_oPhysics.f_Any() && ImGui::CollapsingHeader("Physics", ImGuiTreeNodeFlags_DefaultOpen)) {
             if (ImGui::Checkbox("simulate (KHR_physics_rigid_bodies)", &m_bPhysicsOn)) f_BuildPhysics();
             if (m_oPhysics.f_Built()) {
-                const gltf::PhysicsWorld::Stats l_oSt = m_oPhysics.f_Stats();
+                const gltf::cPhysicsWorld::sStats l_oSt = m_oPhysics.f_Stats();
                 ImGui::Text("%.2f s simulated (%d steps of 1/60 s)", m_oPhysics.f_Time(), m_oPhysics.f_Steps());
                 ImGui::Text("%d dynamic (%d awake), %d kinematic, %d static", l_oSt.m_iDynamic, l_oSt.m_iAwake, l_oSt.m_iKinematic, l_oSt.m_iStatics);
                 ImGui::Text("%d triggers, %d joints", l_oSt.m_iTriggers, l_oSt.m_iJoints);
                 ImGui::Checkbox("paused", &m_bPhysicsPaused);
                 ImGui::SameLine();
-                if (ImGui::Button("step") && m_bPhysicsPaused) m_oPhysics.f_Step(gltf::PhysicsWorld::m_fStep, m_oPose);
+                if (ImGui::Button("step") && m_bPhysicsPaused) m_oPhysics.f_Step(gltf::cPhysicsWorld::m_fStep, m_oPose);
                 ImGui::SameLine();
                 if (ImGui::Button("restart")) f_BuildPhysics();
                 glm::vec3 l_v3G = m_oPhysics.f_Gravity();
@@ -1852,7 +1852,7 @@ struct Viewer {
         }
 
         if (ImGui::CollapsingHeader("Performance", ImGuiTreeNodeFlags_DefaultOpen)) {
-            const GltfRenderer::Stats& l_oS = m_oRenderer.f_Stats();
+            const cGltfRenderer::sStats& l_oS = m_oRenderer.f_Stats();
             ImGui::Text("%.1f fps   %s", m_fFps, next::f_BgfxHostRendererName().c_str());
             ImGui::Text("%d draw calls, %d instances", l_oS.m_iDrawCalls, l_oS.m_iInstances);
             ImGui::Text("%d skinned draws, %d morph uploads", l_oS.m_iSkinnedDraws, l_oS.m_iMorphUploads);
@@ -1901,7 +1901,7 @@ struct Viewer {
         // UI first (it decides whether the mouse belongs to it).
         float l_fMx = 0, l_fMy = 0;
         const SDL_MouseButtonFlags l_uButtons = SDL_GetMouseState(&l_fMx, &l_fMy);
-        next::ImGuiBgfx::Input l_oIn;
+        next::cImGuiBgfx::sInput l_oIn;
         const float l_fPs = f_PixelScale();
         l_oIn.m_fMouseX = l_fMx * l_fPs;
         l_oIn.m_fMouseY = l_fMy * l_fPs;
@@ -1929,11 +1929,11 @@ struct Viewer {
         m_oFrame.m_v3BoundsMin = glm::vec3(m_v3SceneMin.x - m_fRadius, m_v3SceneMin.y, m_v3SceneMin.z - m_fRadius);
         m_oFrame.m_v3BoundsMax = glm::vec3(m_v3SceneMax.x + m_fRadius, m_v3SceneMax.y, m_v3SceneMax.z + m_fRadius);
         const float l_fAspect = float(m_iFbW) / float(std::max(m_iFbH, 1));
-        const std::vector<gltf::PlacedCamera> l_vCams = m_upModel ? m_oPose.f_Cameras() : std::vector<gltf::PlacedCamera>();
+        const std::vector<gltf::sPlacedCamera> l_vCams = m_upModel ? m_oPose.f_Cameras() : std::vector<gltf::sPlacedCamera>();
         if (m_iActiveCamera >= (int)l_vCams.size()) m_iActiveCamera = -1;
         if (m_iActiveCamera >= 0) {   // through the file's camera (it moves with its node's animation)
-            const gltf::PlacedCamera& l_oPc = l_vCams[(size_t)m_iActiveCamera];
-            const gltf::Camera& l_oC = m_upModel->m_vCameras[(size_t)l_oPc.m_iCamera];
+            const gltf::sPlacedCamera& l_oPc = l_vCams[(size_t)m_iActiveCamera];
+            const gltf::sCamera& l_oC = m_upModel->m_vCameras[(size_t)l_oPc.m_iCamera];
             const glm::mat4 l_mat4World = f_LookedCamera(l_oPc);
             m_oFrame.m_v3Eye = glm::vec3(l_mat4World[3]);
             m_oFrame.m_mat4View = glm::inverse(l_mat4World);
@@ -1941,7 +1941,7 @@ struct Viewer {
             const float l_fZf = l_oC.m_fZfar > l_fZn ? l_oC.m_fZfar : l_fZn + m_fRadius * 100.0f + glm::length(m_oFrame.m_v3Eye - m_v3Target);
             if (l_oC.m_bPerspective) {
                 const float l_fFovY = 2.0f * std::atan(std::tan(l_oC.m_fYfov * 0.5f) * m_fLookZoom);   // the wheel zooms the lens
-                m_oFrame.m_mat4Proj = GltfRenderer::f_Projection(glm::degrees(l_fFovY), l_fAspect, l_fZn, l_fZf);
+                m_oFrame.m_mat4Proj = cGltfRenderer::f_Projection(glm::degrees(l_fFovY), l_fAspect, l_fZn, l_fZf);
             } else {   // the window's aspect, the camera's height
                 const float l_fYm = l_oC.m_fYmag * m_fLookZoom, l_fXm = l_fYm * l_fAspect;
                 m_oFrame.m_mat4Proj = bgfx::getCaps()->homogeneousDepth ? glm::orthoRH_NO(-l_fXm, l_fXm, -l_fYm, l_fYm, l_fZn, l_fZf)
@@ -1951,7 +1951,7 @@ struct Viewer {
             m_oFrame.m_v3Eye = f_Eye();
             m_oFrame.m_mat4View = f_ViewMatrix();
             const float l_fZn = std::max(m_fDistance - m_fRadius * 4.0f, m_fDistance * 0.002f);
-            m_oFrame.m_mat4Proj = GltfRenderer::f_Projection(m_fFov, l_fAspect, l_fZn, m_fDistance + m_fRadius * 50.0f);
+            m_oFrame.m_mat4Proj = cGltfRenderer::f_Projection(m_fFov, l_fAspect, l_fZn, m_fDistance + m_fRadius * 50.0f);
         }
 #if TOMS_GAMMA_SPACE
         // No sRGB backbuffer (the web: color_space.h): the shader encodes, and so does the clear colour here, which the
@@ -1982,7 +1982,7 @@ struct Viewer {
         f_DrawLightGizmos();
         f_DrawLines();
         bgfx::setDebug(m_bWireframe ? BGFX_DEBUG_WIREFRAME : BGFX_DEBUG_NONE);
-        m_oGui.f_Render(GltfRenderer::m_u16Views + 4);
+        m_oGui.f_Render(cGltfRenderer::m_u16Views + 4);
 
         if (m_iFrameNo == 1 && m_oArgs.m_fPickX >= 0.0f) {   // --pick: as a click there, once the frame's matrices exist
             m_iSelected = f_PickNode(glm::vec2(m_oArgs.m_fPickX, m_oArgs.m_fPickY));
@@ -2002,7 +2002,7 @@ struct Viewer {
                 f_Posed();
                 f_EditChanged(m_iSelected);
             }
-            const NodeEdit l_oE = m_mapEdits.count(m_iSelected) ? m_mapEdits[m_iSelected] : NodeEdit();
+            const sNodeEdit l_oE = m_mapEdits.count(m_iSelected) ? m_mapEdits[m_iSelected] : sNodeEdit();
             std::fprintf(stderr, "[gltf] drag handle %d: t %.3f %.3f %.3f  euler %.1f %.1f %.1f  s %.3f %.3f %.3f\n", l_iH, l_oE.m_v3T.x, l_oE.m_v3T.y,
                          l_oE.m_v3T.z, l_oE.m_v3Euler.x, l_oE.m_v3Euler.y, l_oE.m_v3Euler.z, l_oE.m_v3S.x, l_oE.m_v3S.y, l_oE.m_v3S.z);
         }
@@ -2071,7 +2071,7 @@ std::vector<std::string> f_Utf8Args(int l_iArgc, char** l_pArgv) {
 }
 
 #ifdef __EMSCRIPTEN__
-Viewer* g_pViewer = nullptr;   // for the page's hooks below
+sViewer* g_pViewer = nullptr;   // for the page's hooks below
 
 void f_WebFrame(void*) {
     SDL_Event l_oE;
@@ -2095,7 +2095,7 @@ EMSCRIPTEN_KEEPALIVE void jsOpenFile(const char* l_pszPath) {
 
 int main(int l_iArgc, char** l_pArgv) {
     // On the heap: on the web, main returns while the browser keeps calling webFrame.
-    Viewer& l_oV = *new Viewer;
+    sViewer& l_oV = *new sViewer;
     l_oV.m_oArgs = f_ParseArgs(f_Utf8Args(l_iArgc, l_pArgv));
 #ifdef __EMSCRIPTEN__
     std::error_code l_oEc;
@@ -2127,7 +2127,7 @@ int main(int l_iArgc, char** l_pArgv) {
         std::fprintf(stderr, "SDL window: %s\n", SDL_GetError());
         return 1;
     }
-    next::BgfxHostConfig l_oCfg;
+    next::sBgfxHostConfig l_oCfg;
 #if defined(__EMSCRIPTEN__)
     // bgfx's WebGL backend takes the canvas CSS selector as its "window handle" (as src/game/src/main_sdl.cpp).
     static std::string l_strCanvas;
@@ -2174,7 +2174,7 @@ int main(int l_iArgc, char** l_pArgv) {
     } else {
         std::string l_strEnvFile = l_oV.m_oArgs.m_strEnv;
         if (l_strEnvFile.empty()) {   // the default, by its key in the resource manifest
-            res::ResourceManager l_oRes;
+            res::cResourceManager l_oRes;
             l_oRes.f_SetRoot(f_AssetDir());
             if (l_oRes.f_LoadManifest("resources.json")) l_strEnvFile = l_oRes.f_Resolve(key::g_pszEnvDefault);
             else l_oV.m_strEnvError = "no resources.json in " + f_AssetDir();

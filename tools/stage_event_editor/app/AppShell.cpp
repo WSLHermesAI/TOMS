@@ -26,9 +26,9 @@ const int g_iLayoutVersion = 2;   // QMainWindow::saveState version: 1 was the t
 
 // A floating editor's title bar: its name, □ maximise / restore, ⧉ dock back. Dragging it moves the window, and over
 // the main window docks it (QDockWidget does that with any title bar widget that lets mouse presses through).
-class FloatTitle : public QWidget {
+class cFloatTitle : public QWidget {
 public:
-    FloatTitle(QDockWidget* l_pDock, AppShell* l_pShell) : QWidget(l_pDock) {
+    cFloatTitle(QDockWidget* l_pDock, cAppShell* l_pShell) : QWidget(l_pDock) {
         auto* l_pH = new QHBoxLayout(this);
         l_pH->setContentsMargins(8, 2, 2, 2);
         m_pLabel = new QLabel(l_pDock->windowTitle(), this);
@@ -36,18 +36,18 @@ public:
         l_pH->addWidget(m_pLabel, 1);
         auto* l_pMax = new QToolButton(this);
         l_pMax->setText(QStringLiteral("□"));
-        l_pMax->setToolTip(AppShell::tr("Maximise / restore"));
+        l_pMax->setToolTip(cAppShell::tr("Maximise / restore"));
         l_pMax->setAutoRaise(true);
         connect(l_pMax, &QToolButton::clicked, l_pDock, [l_pDock] { if (l_pDock->isMaximized()) l_pDock->showNormal(); else l_pDock->showMaximized(); });
         auto* l_pBack = new QToolButton(this);
         l_pBack->setText(QStringLiteral("⧉"));
-        l_pBack->setToolTip(AppShell::tr("Dock it back into the main window (or drag it there, or double-click this title)"));
+        l_pBack->setToolTip(cAppShell::tr("Dock it back into the main window (or drag it there, or double-click this title)"));
         l_pBack->setAutoRaise(true);
         connect(l_pBack, &QToolButton::clicked, l_pDock, [l_pShell, l_pDock] { l_pShell->f_SetFloating(l_pDock, false); });
         l_pH->addWidget(l_pMax);
         l_pH->addWidget(l_pBack);
         setAutoFillBackground(true);
-        setStyleSheet(QStringLiteral("FloatTitle, QWidget { background:#2c3036; }"));
+        setStyleSheet(QStringLiteral("cFloatTitle, QWidget { background:#2c3036; }"));
         connect(l_pDock, &QDockWidget::windowTitleChanged, m_pLabel, &QLabel::setText);
     }
 private:
@@ -55,9 +55,9 @@ private:
 };
 
 // A docked editor that is not tabbed with the other one (split): a slim bar to drag it by, and ⧉ to float it.
-class DockTitle : public QWidget {
+class cDockTitle : public QWidget {
 public:
-    DockTitle(QDockWidget* l_pDock, AppShell* l_pShell) : QWidget(l_pDock) {
+    cDockTitle(QDockWidget* l_pDock, cAppShell* l_pShell) : QWidget(l_pDock) {
         auto* l_pH = new QHBoxLayout(this);
         l_pH->setContentsMargins(8, 1, 2, 1);
         auto* l_pL = new QLabel(l_pDock->windowTitle(), this);
@@ -65,7 +65,7 @@ public:
         l_pH->addWidget(l_pL, 1);
         auto* l_pFl = new QToolButton(this);
         l_pFl->setText(QStringLiteral("⧉"));
-        l_pFl->setToolTip(AppShell::tr("Float it as a window of its own (or drag this bar out)"));
+        l_pFl->setToolTip(cAppShell::tr("Float it as a window of its own (or drag this bar out)"));
         l_pFl->setAutoRaise(true);
         connect(l_pFl, &QToolButton::clicked, l_pDock, [l_pShell, l_pDock] { l_pShell->f_SetFloating(l_pDock, true); });
         l_pH->addWidget(l_pFl);
@@ -76,29 +76,29 @@ public:
 
 // The two editors talk directly (no files in between): ↗ / ⇄ / place on the map / an NPC's topics; after either one
 // saves, the other reads the files again (only what it has not changed itself).
-AppShell::AppShell(StageEditor* l_pStage, EventEditor* l_pEvents, QObject* l_pParent) : QObject(l_pParent), m_pStage(l_pStage), m_pEvents(l_pEvents) {
-    connect(m_pStage, &StageEditor::f_OpenEventEditor, this, [this](const QString& l_oId) {
+cAppShell::cAppShell(cStageEditor* l_pStage, cEventEditor* l_pEvents, QObject* l_pParent) : QObject(l_pParent), m_pStage(l_pStage), m_pEvents(l_pEvents) {
+    connect(m_pStage, &cStageEditor::f_OpenEventEditor, this, [this](const QString& l_oId) {
         if (!l_oId.isEmpty()) m_pEvents->f_SelectEvent(l_oId);
         f_ShowEvents();
     });
-    connect(m_pStage, &StageEditor::f_OpenNpcInEventEditor, this, [this](const QString& l_oId) {
+    connect(m_pStage, &cStageEditor::f_OpenNpcInEventEditor, this, [this](const QString& l_oId) {
         m_pEvents->f_ShowNpc(l_oId);
         f_ShowEvents();
     });
-    connect(m_pEvents, &EventEditor::f_OpenStage, this, [this](const QString& l_oFloor, const QString& l_oEv) {
+    connect(m_pEvents, &cEventEditor::f_OpenStage, this, [this](const QString& l_oFloor, const QString& l_oEv) {
         if (!l_oFloor.isEmpty()) m_pStage->f_ShowEventOnFloor(l_oFloor.toStdString(), l_oEv.toStdString());
         f_ShowStage();
     });
-    connect(m_pEvents, &EventEditor::f_PlaceOnStage, this, [this](const QString& l_oId, const QString& l_oKind, const QStringList& l_oFloors) {
+    connect(m_pEvents, &cEventEditor::f_PlaceOnStage, this, [this](const QString& l_oId, const QString& l_oKind, const QStringList& l_oFloors) {
         std::vector<std::string> l_vFl;
         for (const QString& l_oF : l_oFloors) l_vFl.push_back(l_oF.toStdString());
         m_pStage->f_EnterPlaceMode(l_oId.toStdString(), l_oKind.toStdString(), l_vFl);
         f_ShowStage();
     });
-    connect(m_pEvents, &EventEditor::f_FilesWritten, m_pStage, [this] { m_pStage->f_ReloadEvents(); });
-    connect(m_pStage, &StageEditor::f_FilesWritten, m_pEvents, [this] { m_pEvents->f_ReloadFromDisk(); });
-    connect(m_pStage, &StageEditor::f_DirtyChanged, this, &AppShell::f_UpdateTitles);
-    connect(m_pEvents, &EventEditor::f_DirtyChanged, this, &AppShell::f_UpdateTitles);
+    connect(m_pEvents, &cEventEditor::f_FilesWritten, m_pStage, [this] { m_pStage->f_ReloadEvents(); });
+    connect(m_pStage, &cStageEditor::f_FilesWritten, m_pEvents, [this] { m_pEvents->f_ReloadFromDisk(); });
+    connect(m_pStage, &cStageEditor::f_DirtyChanged, this, &cAppShell::f_UpdateTitles);
+    connect(m_pEvents, &cEventEditor::f_DirtyChanged, this, &cAppShell::f_UpdateTitles);
 
     m_oMain = new QMainWindow;
     m_oMain->setObjectName(QStringLiteral("MainWindow"));
@@ -114,12 +114,12 @@ AppShell::AppShell(StageEditor* l_pStage, EventEditor* l_pEvents, QObject* l_pPa
     f_BuildMenus();
 }
 
-AppShell::~AppShell() {
+cAppShell::~cAppShell() {
     f_SaveLayout();
     delete m_oMain;   // with its docks and the two editors in them (taking them out first would recreate the map's window)
 }
 
-QDockWidget* AppShell::f_MakeDock(QWidget* l_pEditor, const QString& l_oObjectName, const QString& l_oTitle) {
+QDockWidget* cAppShell::f_MakeDock(QWidget* l_pEditor, const QString& l_oObjectName, const QString& l_oTitle) {
     auto* l_pD = new QDockWidget(l_oTitle, m_oMain);
     l_pD->setObjectName(l_oObjectName);
     l_pD->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
@@ -136,18 +136,18 @@ QDockWidget* AppShell::f_MakeDock(QWidget* l_pEditor, const QString& l_oObjectNa
 
 // floating: the window's own bar (□, ⧉); docked as a tab: none (the tab is the handle, as in Visual Studio); docked
 // beside the other editor: a slim bar to drag it by
-void AppShell::f_UpdateTitleBar(QDockWidget* l_pD) {
+void cAppShell::f_UpdateTitleBar(QDockWidget* l_pD) {
     if (!l_pD || !m_oMain) return;
     QWidget* l_pOld = l_pD->titleBarWidget();
     QWidget* l_pNow = nullptr;
-    if (l_pD->isFloating()) l_pNow = new FloatTitle(l_pD, this);
+    if (l_pD->isFloating()) l_pNow = new cFloatTitle(l_pD, this);
     else if (!m_oMain->tabifiedDockWidgets(l_pD).isEmpty()) l_pNow = new QWidget(l_pD);   // empty: hides the bar
-    else l_pNow = new DockTitle(l_pD, this);
+    else l_pNow = new cDockTitle(l_pD, this);
     l_pD->setTitleBarWidget(l_pNow);
     if (l_pOld) l_pOld->deleteLater();
 }
 
-void AppShell::f_SetFloating(QDockWidget* l_pD, bool l_bFloating) {
+void cAppShell::f_SetFloating(QDockWidget* l_pD, bool l_bFloating) {
     if (!l_pD || l_pD->isFloating() == l_bFloating) return;
     if (l_bFloating) {
         const QRect l_oG = l_pD->geometry();
@@ -166,7 +166,7 @@ void AppShell::f_SetFloating(QDockWidget* l_pD, bool l_bFloating) {
     if (QDockWidget* l_pOther = l_pD == m_oStageDock ? m_oEventDock.data() : m_oStageDock.data()) f_UpdateTitleBar(l_pOther);
 }
 
-void AppShell::f_DockAsTabs() {
+void cAppShell::f_DockAsTabs() {
     for (QDockWidget* l_pD : {m_oStageDock.data(), m_oEventDock.data()}) {
         if (l_pD->isMaximized()) l_pD->showNormal();
         l_pD->setFloating(false);
@@ -181,19 +181,19 @@ void AppShell::f_DockAsTabs() {
     f_UpdateTitleBar(m_oEventDock);
 }
 
-void AppShell::f_BuildMenus() {
+void cAppShell::f_BuildMenus() {
     QMenuBar* l_pBar = m_oMain->menuBar();
     QMenu* l_pFile = l_pBar->addMenu(tr("&File"));
     l_pFile->addAction(tr("Save the stage changes…"), m_pStage, [this] { m_pStage->f_Save(); });
     l_pFile->addAction(tr("Save the event changes…"), m_pEvents, [this] { m_pEvents->f_Save(); });
     l_pFile->addSeparator();
-    QAction* l_pExit = l_pFile->addAction(tr("E&xit"), this, &AppShell::f_Quit);
+    QAction* l_pExit = l_pFile->addAction(tr("E&xit"), this, &cAppShell::f_Quit);
     l_pExit->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q));
 
     QMenu* l_pView = l_pBar->addMenu(tr("&View"));
-    l_pView->addAction(tr("Default layout"), this, &AppShell::f_DefaultLayout);
+    l_pView->addAction(tr("Default layout"), this, &cAppShell::f_DefaultLayout);
     l_pView->addSeparator();
-    l_pView->addAction(tr("Dock both as tabs"), this, &AppShell::f_DockAsTabs);
+    l_pView->addAction(tr("Dock both as tabs"), this, &cAppShell::f_DockAsTabs);
     l_pView->addSeparator();
     // the stage editor's panels: tick one to show it, or put them all back where they start
     QMenu* l_pPanels = l_pView->addMenu(tr("Stage panels"));
@@ -210,10 +210,10 @@ void AppShell::f_BuildMenus() {
     }
 
     QMenu* l_pWin = l_pBar->addMenu(tr("&Window"));
-    QAction* l_pS = l_pWin->addAction(tr("Stage editor"), this, &AppShell::f_ShowStage);
+    QAction* l_pS = l_pWin->addAction(tr("Stage editor"), this, &cAppShell::f_ShowStage);
     l_pS->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_1));
     l_pS->setShortcutContext(Qt::ApplicationShortcut);
-    QAction* l_pE = l_pWin->addAction(tr("Event editor"), this, &AppShell::f_ShowEvents);
+    QAction* l_pE = l_pWin->addAction(tr("Event editor"), this, &cAppShell::f_ShowEvents);
     l_pE->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_2));
     l_pE->setShortcutContext(Qt::ApplicationShortcut);
 
@@ -226,7 +226,7 @@ void AppShell::f_BuildMenus() {
     Language::f_AddToggle(l_pBar);
 }
 
-void AppShell::f_Start(bool l_bFloatEvents) {
+void cAppShell::f_Start(bool l_bFloatEvents) {
     QSettings l_oS;
     m_oMain->resize(1500, 920);
     m_oMain->restoreGeometry(l_oS.value(QStringLiteral("shell/mainGeometry")).toByteArray());
@@ -239,7 +239,7 @@ void AppShell::f_Start(bool l_bFloatEvents) {
     f_UpdateTitles();
 }
 
-void AppShell::f_DefaultLayout() {
+void cAppShell::f_DefaultLayout() {
     if (!m_oMain) return;
     f_DockAsTabs();
     m_oMain->showNormal();
@@ -249,23 +249,23 @@ void AppShell::f_DefaultLayout() {
     m_oMain->move(l_oAvail.center() - QPoint(l_oSize.width() / 2, l_oSize.height() / 2));
     m_pStage->f_ResetLayout();
     m_pEvents->f_ResetLayout();
-    if (ObjectWindow* l_pW = ObjectWindow::f_Current()) {
+    if (cObjectWindow* l_pW = cObjectWindow::f_Current()) {
         l_pW->resize(760, 640);
         l_pW->move(m_oMain->geometry().center() - QPoint(380, 320));
     }
     f_ShowStage();
 }
 
-void AppShell::f_SaveLayout() {
+void cAppShell::f_SaveLayout() {
     if (!m_oMain) return;
     QSettings l_oS;
     l_oS.setValue(QStringLiteral("shell/mainGeometry"), m_oMain->saveGeometry());
     l_oS.setValue(QStringLiteral("shell/dockState"), m_oMain->saveState(g_iLayoutVersion));
 }
 
-bool AppShell::f_HasUnsaved() const { return m_pStage->f_HasUnsaved() || m_pEvents->f_HasUnsaved(); }
+bool cAppShell::f_HasUnsaved() const { return m_pStage->f_HasUnsaved() || m_pEvents->f_HasUnsaved(); }
 
-void AppShell::f_UpdateTitles() {
+void cAppShell::f_UpdateTitles() {
     if (!m_oMain) return;
     const QString l_oDirty = m_pStage->f_HasUnsaved() ? QStringLiteral(" ●") : QString();
     const QString l_oEvDirty = m_pEvents->f_HasUnsaved() ? QStringLiteral(" ●") : QString();
@@ -277,7 +277,7 @@ void AppShell::f_UpdateTitles() {
 }
 
 // the editor in front: its tab selected, or its floating window raised (and restored when minimised)
-void AppShell::f_Raise(QDockWidget* l_pD) {
+void cAppShell::f_Raise(QDockWidget* l_pD) {
     if (!l_pD) return;
     l_pD->show();
     l_pD->raise();
@@ -290,10 +290,10 @@ void AppShell::f_Raise(QDockWidget* l_pD) {
     }
 }
 
-void AppShell::f_ShowStage() { f_Raise(m_oStageDock); }
-void AppShell::f_ShowEvents() { f_Raise(m_oEventDock); }
+void cAppShell::f_ShowStage() { f_Raise(m_oStageDock); }
+void cAppShell::f_ShowEvents() { f_Raise(m_oEventDock); }
 
-bool AppShell::f_ConfirmQuit() {
+bool cAppShell::f_ConfirmQuit() {
     if (!f_HasUnsaved()) return true;
     QStringList l_oWhich;
     if (m_pStage->f_HasUnsaved()) l_oWhich << tr("the stage editor");
@@ -309,14 +309,14 @@ bool AppShell::f_ConfirmQuit() {
     return true;
 }
 
-void AppShell::f_Quit() {
+void cAppShell::f_Quit() {
     if (!f_ConfirmQuit()) return;
     m_bQuitting = true;
     f_SaveLayout();
     QApplication::quit();
 }
 
-bool AppShell::eventFilter(QObject* l_pO, QEvent* l_pE) {
+bool cAppShell::eventFilter(QObject* l_pO, QEvent* l_pE) {
     // a floating editor's window closed (Alt+F4): it docks back instead of disappearing
     if (l_pE->type() == QEvent::Close && (l_pO == m_oStageDock || l_pO == m_oEventDock)) {
         auto* l_pD = static_cast<QDockWidget*>(l_pO);
@@ -332,7 +332,7 @@ bool AppShell::eventFilter(QObject* l_pO, QEvent* l_pE) {
     return QObject::eventFilter(l_pO, l_pE);
 }
 
-QList<QWidget*> AppShell::f_Windows() const {
+QList<QWidget*> cAppShell::f_Windows() const {
     QList<QWidget*> l_oOut;
     if (m_oMain && m_oMain->isVisible()) l_oOut << m_oMain.data();
     for (QDockWidget* l_pD : {m_oStageDock.data(), m_oEventDock.data()})
@@ -340,7 +340,7 @@ QList<QWidget*> AppShell::f_Windows() const {
     return l_oOut;
 }
 
-QStringList AppShell::f_SelfTest() {
+QStringList cAppShell::f_SelfTest() {
     QStringList l_oFail;
     // Default layout: a floating editor and a closed panel come back, docked
     f_SetFloating(m_oEventDock, true);
@@ -360,7 +360,7 @@ QStringList AppShell::f_SelfTest() {
     f_SetFloating(m_oStageDock, true);
     QApplication::processEvents();
     if (!m_oStageDock->isFloating() || m_pStage->window() != m_oStageDock) l_oFail << QStringLiteral("floating: the stage editor is a window of its own");
-    if (!dynamic_cast<FloatTitle*>(m_oStageDock->titleBarWidget())) l_oFail << QStringLiteral("floating: the window has its □ / ⧉ title bar");
+    if (!dynamic_cast<cFloatTitle*>(m_oStageDock->titleBarWidget())) l_oFail << QStringLiteral("floating: the window has its □ / ⧉ title bar");
     f_SetFloating(m_oStageDock, false);
     QApplication::processEvents();
     if (m_oStageDock->isFloating() || m_pStage->window() != m_oMain) l_oFail << QStringLiteral("docked again: the stage editor is back in the main window");
@@ -371,7 +371,7 @@ QStringList AppShell::f_SelfTest() {
     m_oEventDock->show();
     QApplication::processEvents();
     f_UpdateTitleBar(m_oStageDock);
-    if (!dynamic_cast<DockTitle*>(m_oStageDock->titleBarWidget())) l_oFail << QStringLiteral("split: a docked editor beside the other has a bar");
+    if (!dynamic_cast<cDockTitle*>(m_oStageDock->titleBarWidget())) l_oFail << QStringLiteral("split: a docked editor beside the other has a bar");
     f_DockAsTabs();
     QApplication::processEvents();
     return l_oFail;

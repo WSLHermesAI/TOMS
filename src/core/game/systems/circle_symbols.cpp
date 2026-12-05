@@ -8,14 +8,14 @@
 
 namespace toms {
 
-CircleSymbolTable f_CircleSymbolsFromJson(const nlohmann::json& l_jJ) {
-    CircleSymbolTable l_oT;
+sCircleSymbolTable f_CircleSymbolsFromJson(const nlohmann::json& l_jJ) {
+    sCircleSymbolTable l_oT;
     if (!l_jJ.is_object()) return l_oT;
     const nlohmann::json l_jS = l_jJ.value(toms::field::g_pszSymbols, nlohmann::json::object());
     for (auto l_oIt = l_jS.begin(); l_oIt != l_jS.end(); ++l_oIt) {
         if (l_oIt.key().empty() || l_oIt.key()[0] == '_' || !l_oIt.value().is_object()) continue;   // "_comment"
         const nlohmann::json& l_jE = l_oIt.value();
-        CircleSymbol l_oS;
+        sCircleSymbol l_oS;
         l_oS.m_strId = l_oIt.key();
         for (const auto& l_jP : l_jE.value(toms::field::g_pszPoints, nlohmann::json::array()))
             if (l_jP.is_array() && l_jP.size() == 2 && l_jP[0].is_number() && l_jP[1].is_number())
@@ -31,10 +31,10 @@ CircleSymbolTable f_CircleSymbolsFromJson(const nlohmann::json& l_jJ) {
     const nlohmann::json l_jW = l_jJ.value(toms::field::g_pszWeapons, nlohmann::json::object());
     for (auto l_oIt = l_jW.begin(); l_oIt != l_jW.end(); ++l_oIt) {
         if (l_oIt.key().empty() || l_oIt.key()[0] == '_' || !l_oIt.value().is_array()) continue;
-        std::vector<CircleSymbolRow>& l_vRows = l_oT.m_mapWeapons[l_oIt.key()];
+        std::vector<sCircleSymbolRow>& l_vRows = l_oT.m_mapWeapons[l_oIt.key()];
         for (const auto& l_jR : l_oIt.value()) {
             if (!l_jR.is_object() || !l_jR.contains(toms::field::g_pszLv)) continue;   // (a row of only "_comment")
-            CircleSymbolRow l_oR;
+            sCircleSymbolRow l_oR;
             l_oR.m_iLv = std::max(1, l_jR.value(toms::field::g_pszLv, 1));
             if (l_jR.contains(toms::field::g_pszChance)) l_oR.m_fChance = std::clamp(l_jR.value(toms::field::g_pszChance, 0.0f), 0.0f, 100.0f);
             const nlohmann::json l_jWt = l_jR.value(toms::field::g_pszSymbols, nlohmann::json::object());
@@ -47,14 +47,14 @@ CircleSymbolTable f_CircleSymbolsFromJson(const nlohmann::json& l_jJ) {
     return l_oT;
 }
 
-CircleSymbolTable f_LoadCircleSymbols(const std::string& l_strPath) { return f_CircleSymbolsFromJson(f_ReadJsonFileSafe(l_strPath)); }
+sCircleSymbolTable f_LoadCircleSymbols(const std::string& l_strPath) { return f_CircleSymbolsFromJson(f_ReadJsonFileSafe(l_strPath)); }
 
-CircleSymbolRow CircleSymbolTable::f_At(const std::string& l_strWeapon, int l_iLv) const {
-    CircleSymbolRow l_oOut;
+sCircleSymbolRow sCircleSymbolTable::f_At(const std::string& l_strWeapon, int l_iLv) const {
+    sCircleSymbolRow l_oOut;
     l_oOut.m_fChance = 0.0f;
     const auto l_itW = m_mapWeapons.find(l_strWeapon);
     if (l_itW == m_mapWeapons.end()) return l_oOut;
-    for (const CircleSymbolRow& l_oR : l_itW->second) {
+    for (const sCircleSymbolRow& l_oR : l_itW->second) {
         if (l_oR.m_iLv > l_iLv) break;
         l_oOut.m_iLv = l_oR.m_iLv;
         if (l_oR.m_fChance >= 0.0f) l_oOut.m_fChance = l_oR.m_fChance;
@@ -63,14 +63,14 @@ CircleSymbolRow CircleSymbolTable::f_At(const std::string& l_strWeapon, int l_iL
     return l_oOut;
 }
 
-std::vector<glm::vec2> CircleSymbolTable::f_Pick(const std::string& l_strWeapon, int l_iLv, int l_iPoints, std::mt19937& l_oRng,
+std::vector<glm::vec2> sCircleSymbolTable::f_Pick(const std::string& l_strWeapon, int l_iLv, int l_iPoints, std::mt19937& l_oRng,
                                                  std::string* l_pId, std::vector<int>* l_pTimesMs) const {
     if (l_pTimesMs) l_pTimesMs->clear();
     std::uniform_real_distribution<float> l_oU(0.0f, 1.0f);
-    const CircleSymbolRow l_oRow = f_At(l_strWeapon, l_iLv);
+    const sCircleSymbolRow l_oRow = f_At(l_strWeapon, l_iLv);
     if (l_iPoints <= 0 || l_oU(l_oRng) * 100.0f >= l_oRow.m_fChance) return {};
     // those with exactly that many points; none: those with more (their first l_iPoints)
-    std::vector<std::pair<const CircleSymbol*, float>> l_vCand;
+    std::vector<std::pair<const sCircleSymbol*, float>> l_vCand;
     for (int l_iPass = 0; l_iPass < 2 && l_vCand.empty(); l_iPass++)
         for (const auto& [l_strId, l_fW] : l_oRow.m_mapWeights) {
             const auto l_itS = m_mapSymbols.find(l_strId);
@@ -82,7 +82,7 @@ std::vector<glm::vec2> CircleSymbolTable::f_Pick(const std::string& l_strWeapon,
     float l_fTotal = 0.0f;
     for (const auto& l_pairC : l_vCand) l_fTotal += l_pairC.second;
     float l_fAt = l_oU(l_oRng) * l_fTotal;
-    const CircleSymbol* l_pS = l_vCand.back().first;
+    const sCircleSymbol* l_pS = l_vCand.back().first;
     for (const auto& l_pairC : l_vCand) {
         if (l_fAt < l_pairC.second) { l_pS = l_pairC.first; break; }
         l_fAt -= l_pairC.second;

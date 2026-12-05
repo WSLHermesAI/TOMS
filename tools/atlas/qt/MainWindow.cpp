@@ -55,7 +55,7 @@ std::string f_U8(const QString& l_oS) { return l_oS.toStdString(); }
 QSettings f_Settings() { return QSettings(QStringLiteral("TOMS"), QStringLiteral("AtlasEditor")); }
 
 QAction* f_MakeAction(QObject* l_pParent, const QString& l_oText, const QKeySequence& l_oKey = QKeySequence(),
-                    Icons::Id l_eIcon = Icons::Id(-1))
+                    Icons::eId l_eIcon = Icons::eId(-1))
 {
     auto* l_pA = new QAction(l_oText, l_pParent);
     if (!l_oKey.isEmpty()) l_pA->setShortcut(l_oKey);
@@ -65,10 +65,10 @@ QAction* f_MakeAction(QObject* l_pParent, const QString& l_oText, const QKeySequ
 
 }  // namespace
 
-MainWindow::MainWindow(QWidget* l_pParent)
+cMainWindow::cMainWindow(QWidget* l_pParent)
     : QMainWindow(l_pParent)
-    , m_pDoc(new AtlasDocument(this))
-    , m_pPanel(new CanvasPanel(m_pDoc, this))
+    , m_pDoc(new cAtlasDocument(this))
+    , m_pPanel(new cCanvasPanel(m_pDoc, this))
 {
     setObjectName(QStringLiteral("AtlasEditorMainWindow"));
     setCentralWidget(m_pPanel);
@@ -81,32 +81,32 @@ MainWindow::MainWindow(QWidget* l_pParent)
     f_CreateToolBar();
     f_CreateStatusBar();
 
-    connect(m_pDoc, &AtlasDocument::f_DirtyChanged, this, &MainWindow::f_UpdateTitle);
-    connect(m_pDoc, &AtlasDocument::f_FilePathChanged, this, &MainWindow::f_UpdateTitle);
-    connect(m_pDoc, &AtlasDocument::f_ProjectChanged, this, &MainWindow::f_UpdateTitle);
-    connect(m_pDoc, &AtlasDocument::f_ProjectChanged, this, &MainWindow::f_UpdateStatus);
-    connect(m_pDoc, &AtlasDocument::f_VariantChanged, this, &MainWindow::f_UpdateActions);
-    connect(m_pDoc, &AtlasDocument::f_SelectionChanged, this, &MainWindow::f_UpdateActions);
-    connect(m_pDoc, &AtlasDocument::f_ProjectChanged, this, &MainWindow::f_UpdateActions);
-    connect(m_pDoc, &AtlasDocument::f_ProjectChanged, this, &MainWindow::f_RefreshVariants);
-    connect(m_pDoc, &AtlasDocument::f_VariantChanged, this, &MainWindow::f_RefreshVariants);
-    connect(m_pDoc, &AtlasDocument::f_BuildStarted, this, &MainWindow::f_UpdateStatus);
-    connect(m_pDoc, &AtlasDocument::f_BuildFinished, this, &MainWindow::f_UpdateStatus);
-    connect(m_pDoc, &AtlasDocument::f_BuildFinished, this, &MainWindow::f_UpdateActions);
-    connect(m_pDoc, &AtlasDocument::f_ExportFinished, this, &MainWindow::f_OnExportFinished);
-    connect(m_pDoc, &AtlasDocument::f_Message, this, [this](const QString& l_oM) { statusBar()->showMessage(l_oM, 5000); });
-    connect(m_pPanel, &CanvasPanel::f_EditModeChanged, this, [this](bool l_bOn) {
+    connect(m_pDoc, &cAtlasDocument::f_DirtyChanged, this, &cMainWindow::f_UpdateTitle);
+    connect(m_pDoc, &cAtlasDocument::f_FilePathChanged, this, &cMainWindow::f_UpdateTitle);
+    connect(m_pDoc, &cAtlasDocument::f_ProjectChanged, this, &cMainWindow::f_UpdateTitle);
+    connect(m_pDoc, &cAtlasDocument::f_ProjectChanged, this, &cMainWindow::f_UpdateStatus);
+    connect(m_pDoc, &cAtlasDocument::f_VariantChanged, this, &cMainWindow::f_UpdateActions);
+    connect(m_pDoc, &cAtlasDocument::f_SelectionChanged, this, &cMainWindow::f_UpdateActions);
+    connect(m_pDoc, &cAtlasDocument::f_ProjectChanged, this, &cMainWindow::f_UpdateActions);
+    connect(m_pDoc, &cAtlasDocument::f_ProjectChanged, this, &cMainWindow::f_RefreshVariants);
+    connect(m_pDoc, &cAtlasDocument::f_VariantChanged, this, &cMainWindow::f_RefreshVariants);
+    connect(m_pDoc, &cAtlasDocument::f_BuildStarted, this, &cMainWindow::f_UpdateStatus);
+    connect(m_pDoc, &cAtlasDocument::f_BuildFinished, this, &cMainWindow::f_UpdateStatus);
+    connect(m_pDoc, &cAtlasDocument::f_BuildFinished, this, &cMainWindow::f_UpdateActions);
+    connect(m_pDoc, &cAtlasDocument::f_ExportFinished, this, &cMainWindow::f_OnExportFinished);
+    connect(m_pDoc, &cAtlasDocument::f_Message, this, [this](const QString& l_oM) { statusBar()->showMessage(l_oM, 5000); });
+    connect(m_pPanel, &cCanvasPanel::f_EditModeChanged, this, [this](bool l_bOn) {
         m_pEditModeAct->setChecked(l_bOn);
         f_UpdateStatus();
     });
-    connect(m_pPanel->f_AtlasCanvas(), &AtlasCanvas::f_PageChanged, this, &MainWindow::f_UpdateStatus);
-    connect(m_pPanel, &CanvasPanel::f_ZoomChanged, this, [this](double l_dZ) { m_pZoomButton->setText(QStringLiteral("%1%").arg(qRound(l_dZ * 100))); });
+    connect(m_pPanel->f_AtlasCanvas(), &cAtlasCanvas::f_PageChanged, this, &cMainWindow::f_UpdateStatus);
+    connect(m_pPanel, &cCanvasPanel::f_ZoomChanged, this, [this](double l_dZ) { m_pZoomButton->setText(QStringLiteral("%1%").arg(qRound(l_dZ * 100))); });
     auto l_fnShowSpriteMenu = [this](const QPoint& l_oAt) { m_pSpriteMenu->exec(l_oAt); };
-    connect(m_pPanel->f_AtlasCanvas(), &AtlasCanvas::f_ContextMenuRequested, this, l_fnShowSpriteMenu);
-    connect(m_pPanel->f_EditCanvas(), &SpriteEditCanvas::f_ContextMenuRequested, this, l_fnShowSpriteMenu);
-    connect(m_pSpriteDock, &SpriteTreeDock::f_ContextMenuRequested, this, l_fnShowSpriteMenu);
-    connect(m_pSpriteDock, &SpriteTreeDock::f_EditSpriteRequested, m_pPanel, &CanvasPanel::f_EnterEditMode);
-    connect(m_pPropsDock, &PropertiesDock::f_ImportReferencesRequested, this, &MainWindow::f_OnImportReferences);
+    connect(m_pPanel->f_AtlasCanvas(), &cAtlasCanvas::f_ContextMenuRequested, this, l_fnShowSpriteMenu);
+    connect(m_pPanel->f_EditCanvas(), &cSpriteEditCanvas::f_ContextMenuRequested, this, l_fnShowSpriteMenu);
+    connect(m_pSpriteDock, &cSpriteTreeDock::f_ContextMenuRequested, this, l_fnShowSpriteMenu);
+    connect(m_pSpriteDock, &cSpriteTreeDock::f_EditSpriteRequested, m_pPanel, &cCanvasPanel::f_EnterEditMode);
+    connect(m_pPropsDock, &cPropertiesDock::f_ImportReferencesRequested, this, &cMainWindow::f_OnImportReferences);
 
     f_ReadSettings();
     f_UpdateTitle();
@@ -117,9 +117,9 @@ MainWindow::MainWindow(QWidget* l_pParent)
 
 // ---- construction -------------------------------------------------------------------------------
 
-void MainWindow::f_CreateActions()
+void cMainWindow::f_CreateActions()
 {
-    using Id = Icons::Id;
+    using Id = Icons::eId;
     m_pNewAct = f_MakeAction(this, tr("&New"), QKeySequence::New, Id::New);
     m_pOpenAct = f_MakeAction(this, tr("&Open…"), QKeySequence::Open, Id::Open);
     m_pSaveAct = f_MakeAction(this, tr("&Save"), QKeySequence::Save, Id::Save);
@@ -138,14 +138,14 @@ void MainWindow::f_CreateActions()
     m_pExportAllAct = f_MakeAction(this, tr("Export All &Variants To Folder…"), QKeySequence(tr("Ctrl+Shift+B")));
     m_pExportAllAct->setToolTip(tr("Base art into the folder, each variant into <folder>/<variant id>"));
     m_pQuitAct = f_MakeAction(this, tr("&Quit"), QKeySequence::Quit);
-    connect(m_pNewAct, &QAction::triggered, this, &MainWindow::f_OnNew);
-    connect(m_pOpenAct, &QAction::triggered, this, &MainWindow::f_OnOpen);
-    connect(m_pSaveAct, &QAction::triggered, this, &MainWindow::f_Save);
-    connect(m_pSaveAsAct, &QAction::triggered, this, &MainWindow::f_SaveAs);
-    connect(m_pImportAct, &QAction::triggered, this, &MainWindow::f_OnImportAtlas);
-    connect(m_pAddFolderAct, &QAction::triggered, this, &MainWindow::f_OnAddReferenceFolder);
-    connect(m_pAddImagesAct, &QAction::triggered, this, &MainWindow::f_OnAddImages);
-    connect(m_pExtractAct, &QAction::triggered, this, &MainWindow::f_OnExtractImages);
+    connect(m_pNewAct, &QAction::triggered, this, &cMainWindow::f_OnNew);
+    connect(m_pOpenAct, &QAction::triggered, this, &cMainWindow::f_OnOpen);
+    connect(m_pSaveAct, &QAction::triggered, this, &cMainWindow::f_Save);
+    connect(m_pSaveAsAct, &QAction::triggered, this, &cMainWindow::f_SaveAs);
+    connect(m_pImportAct, &QAction::triggered, this, &cMainWindow::f_OnImportAtlas);
+    connect(m_pAddFolderAct, &QAction::triggered, this, &cMainWindow::f_OnAddReferenceFolder);
+    connect(m_pAddImagesAct, &QAction::triggered, this, &cMainWindow::f_OnAddImages);
+    connect(m_pExtractAct, &QAction::triggered, this, &cMainWindow::f_OnExtractImages);
     connect(m_pExportAct, &QAction::triggered, this, [this] { f_OnExport(false); });
     connect(m_pExportAllAct, &QAction::triggered, this, [this] { f_OnExport(true); });
     connect(m_pQuitAct, &QAction::triggered, this, &QWidget::close);
@@ -158,8 +158,8 @@ void MainWindow::f_CreateActions()
     m_pRenameAct = f_MakeAction(this, tr("Re&name"), QKeySequence(Qt::Key_F2));
     m_pSelectAllAct = f_MakeAction(this, tr("Select &All"), QKeySequence::SelectAll);
     m_pFindAct = f_MakeAction(this, tr("&Find Sprite"), QKeySequence::Find);
-    connect(m_pDeleteAct, &QAction::triggered, this, &MainWindow::f_OnDelete);
-    connect(m_pSelectAllAct, &QAction::triggered, this, &MainWindow::f_OnSelectAll);
+    connect(m_pDeleteAct, &QAction::triggered, this, &cMainWindow::f_OnDelete);
+    connect(m_pSelectAllAct, &QAction::triggered, this, &cMainWindow::f_OnSelectAll);
 
     m_pNewChildAct = f_MakeAction(this, tr("New &Child Sprite…"), QKeySequence(tr("Ctrl+Shift+N")), Id::Child);
     m_pSliceAct = f_MakeAction(this, tr("&Slice into Grid…"), QKeySequence(tr("Ctrl+G")), Id::Grid);
@@ -176,16 +176,16 @@ void MainWindow::f_CreateActions()
     m_pEditModeAct = f_MakeAction(this, tr("&Edit Sprite"), QKeySequence(tr("E")), Id::EditMode);
     m_pEditModeAct->setCheckable(true);
     m_pEditModeAct->setToolTip(tr("Sprite edit mode: child rects, pivot, 9-slice (E, or double-click a sprite)"));
-    connect(m_pNewChildAct, &QAction::triggered, this, &MainWindow::f_OnNewChild);
-    connect(m_pSliceAct, &QAction::triggered, this, &MainWindow::f_OnSliceGrid);
-    connect(m_pBakeAct, &QAction::triggered, this, &MainWindow::f_OnToggleBake);
-    connect(m_pPinAct, &QAction::triggered, this, &MainWindow::f_OnTogglePin);
-    connect(m_pImportRefsAct, &QAction::triggered, this, &MainWindow::f_OnImportReferences);
+    connect(m_pNewChildAct, &QAction::triggered, this, &cMainWindow::f_OnNewChild);
+    connect(m_pSliceAct, &QAction::triggered, this, &cMainWindow::f_OnSliceGrid);
+    connect(m_pBakeAct, &QAction::triggered, this, &cMainWindow::f_OnToggleBake);
+    connect(m_pPinAct, &QAction::triggered, this, &cMainWindow::f_OnTogglePin);
+    connect(m_pImportRefsAct, &QAction::triggered, this, &cMainWindow::f_OnImportReferences);
     connect(m_pReplaceImageAct, &QAction::triggered, this, [this] { f_OnReplaceImage(false); });
     connect(m_pReplaceVariantAct, &QAction::triggered, this, [this] { f_OnReplaceImage(true); });
-    connect(m_pRemoveVariantAct, &QAction::triggered, this, &MainWindow::f_OnRemoveVariantArt);
-    connect(m_pSaveImageAct, &QAction::triggered, this, &MainWindow::f_OnSaveImageAs);
-    connect(m_pEditModeAct, &QAction::triggered, this, &MainWindow::f_OnEditModeToggled);
+    connect(m_pRemoveVariantAct, &QAction::triggered, this, &cMainWindow::f_OnRemoveVariantArt);
+    connect(m_pSaveImageAct, &QAction::triggered, this, &cMainWindow::f_OnSaveImageAs);
+    connect(m_pEditModeAct, &QAction::triggered, this, &cMainWindow::f_OnEditModeToggled);
 
     m_pFitAct = f_MakeAction(this, tr("&Fit"), QKeySequence(tr("F")), Id::Fit);
     m_pZoomInAct = f_MakeAction(this, tr("Zoom &In"), QKeySequence::ZoomIn, Id::ZoomIn);
@@ -199,8 +199,8 @@ void MainWindow::f_CreateActions()
     m_pChildrenAct = f_MakeAction(this, tr("Show &Child Sprites"));
     m_pChildrenAct->setCheckable(true);
     m_pChildrenAct->setChecked(true);
-    connect(m_pOutlinesAct, &QAction::toggled, m_pPanel->f_AtlasCanvas(), &AtlasCanvas::f_SetShowOutlines);
-    connect(m_pChildrenAct, &QAction::toggled, m_pPanel->f_AtlasCanvas(), &AtlasCanvas::f_SetShowChildren);
+    connect(m_pOutlinesAct, &QAction::toggled, m_pPanel->f_AtlasCanvas(), &cAtlasCanvas::f_SetShowOutlines);
+    connect(m_pChildrenAct, &QAction::toggled, m_pPanel->f_AtlasCanvas(), &cAtlasCanvas::f_SetShowChildren);
     m_pDarkAct = f_MakeAction(this, tr("&Dark Theme"));
     m_pLightAct = f_MakeAction(this, tr("&Light Theme"));
     auto* l_pThemes = new QActionGroup(this);
@@ -213,20 +213,20 @@ void MainWindow::f_CreateActions()
 
     m_pHelpCliAct = f_MakeAction(this, tr("&Command Line Help"));
     m_pAboutAct = f_MakeAction(this, tr("&About Atlas Editor"));
-    connect(m_pHelpCliAct, &QAction::triggered, this, &MainWindow::f_OnCommandLineHelp);
-    connect(m_pAboutAct, &QAction::triggered, this, &MainWindow::f_OnAbout);
+    connect(m_pHelpCliAct, &QAction::triggered, this, &cMainWindow::f_OnCommandLineHelp);
+    connect(m_pAboutAct, &QAction::triggered, this, &cMainWindow::f_OnAbout);
 }
 
-void MainWindow::f_CreateDocks()
+void cMainWindow::f_CreateDocks()
 {
-    m_pSpriteDock = new SpriteTreeDock(m_pDoc, this);
-    m_pPropsDock = new PropertiesDock(m_pDoc, this);
-    m_pAnimDock = new AnimationDock(m_pDoc, this);
-    m_pProblemsDock = new ProblemsDock(m_pDoc, this);
+    m_pSpriteDock = new cSpriteTreeDock(m_pDoc, this);
+    m_pPropsDock = new cPropertiesDock(m_pDoc, this);
+    m_pAnimDock = new cAnimationDock(m_pDoc, this);
+    m_pProblemsDock = new cProblemsDock(m_pDoc, this);
     m_pHistoryDock = f_CreateHistoryDock(m_pDoc->f_UndoStack(), this);
-    m_pBackup = new AutoBackup(m_pDoc->f_UndoStack(), QStringLiteral(".atlasproj"), [this] { return m_pDoc->f_FilePath(); },
+    m_pBackup = new cAutoBackup(m_pDoc->f_UndoStack(), QStringLiteral(".atlasproj"), [this] { return m_pDoc->f_FilePath(); },
                               [this](const QString& l_oP, QString* l_pE) { return m_pDoc->f_WriteBackup(l_oP, l_pE); }, this);
-    connect(m_pBackup, &AutoBackup::f_Message, this, [this](const QString& l_oT) { statusBar()->showMessage(l_oT, 5000); });
+    connect(m_pBackup, &cAutoBackup::f_Message, this, [this](const QString& l_oT) { statusBar()->showMessage(l_oT, 5000); });
     addDockWidget(Qt::LeftDockWidgetArea, m_pSpriteDock);
     addDockWidget(Qt::RightDockWidgetArea, m_pPropsDock);
     tabifyDockWidget(m_pPropsDock, m_pHistoryDock);
@@ -237,7 +237,7 @@ void MainWindow::f_CreateDocks()
     m_pProblemsDock->raise();
     resizeDocks({m_pSpriteDock, m_pPropsDock}, {270, 310}, Qt::Horizontal);
     resizeDocks({m_pProblemsDock}, {190}, Qt::Vertical);
-    connect(m_pRenameAct, &QAction::triggered, m_pSpriteDock, &SpriteTreeDock::f_BeginRename);
+    connect(m_pRenameAct, &QAction::triggered, m_pSpriteDock, &cSpriteTreeDock::f_BeginRename);
     connect(m_pFindAct, &QAction::triggered, this, [this] {
         m_pSpriteDock->show();
         m_pSpriteDock->raise();
@@ -245,13 +245,13 @@ void MainWindow::f_CreateDocks()
     });
 }
 
-void MainWindow::f_CreateMenus()
+void cMainWindow::f_CreateMenus()
 {
     QMenu* l_pFile = menuBar()->addMenu(tr("&File"));
     l_pFile->addAction(m_pNewAct);
     l_pFile->addAction(m_pOpenAct);
     m_pRecentMenu = l_pFile->addMenu(tr("Open &Recent"));
-    connect(m_pRecentMenu, &QMenu::aboutToShow, this, &MainWindow::f_RebuildRecentMenu);
+    connect(m_pRecentMenu, &QMenu::aboutToShow, this, &cMainWindow::f_RebuildRecentMenu);
     l_pFile->addAction(m_pSaveAct);
     l_pFile->addAction(m_pSaveAsAct);
     l_pFile->addSeparator();
@@ -308,7 +308,7 @@ void MainWindow::f_CreateMenus()
     m_pViewMenu->addAction(m_pFitAct);
     m_pViewMenu->addAction(m_pZoomInAct);
     m_pViewMenu->addAction(m_pZoomOutAct);
-    CanvasView::f_AddCoordinatesAction(m_pViewMenu);
+    cCanvasView::f_AddCoordinatesAction(m_pViewMenu);
     m_pViewMenu->addSeparator();
     m_pViewMenu->addAction(m_pOutlinesAct);
     m_pViewMenu->addAction(m_pChildrenAct);
@@ -324,7 +324,7 @@ void MainWindow::f_CreateMenus()
     l_pHelp->addAction(m_pAboutAct);
 }
 
-void MainWindow::f_CreateToolBar()
+void cMainWindow::f_CreateToolBar()
 {
     QToolBar* l_pTb = addToolBar(tr("Main"));
     l_pTb->setObjectName(QStringLiteral("MainToolBar"));
@@ -368,7 +368,7 @@ void MainWindow::f_CreateToolBar()
     l_pTb->addAction(m_pFitAct);
 }
 
-void MainWindow::f_CreateStatusBar()
+void cMainWindow::f_CreateStatusBar()
 {
     auto l_fnLabel = [this](const QString& l_oTip) {
         auto* l_pL = new QLabel(this);
@@ -387,7 +387,7 @@ void MainWindow::f_CreateStatusBar()
 
 // ---- settings -----------------------------------------------------------------------------------
 
-void MainWindow::f_ReadSettings()
+void cMainWindow::f_ReadSettings()
 {
     QSettings l_oS = f_Settings();
     const bool l_bDark = l_oS.value(QStringLiteral("theme"), QStringLiteral("dark")).toString() != QLatin1String("light");
@@ -399,29 +399,29 @@ void MainWindow::f_ReadSettings()
     restoreState(l_oS.value(QStringLiteral("windowState")).toByteArray(), g_iStateVersion);
 }
 
-void MainWindow::f_WriteSettings() const
+void cMainWindow::f_WriteSettings() const
 {
     QSettings l_oS = f_Settings();
     l_oS.setValue(QStringLiteral("geometry"), saveGeometry());
     l_oS.setValue(QStringLiteral("windowState"), saveState(g_iStateVersion));
-    l_oS.setValue(QStringLiteral("theme"), Theme::f_Mode() == Theme::Mode::Dark ? QStringLiteral("dark") : QStringLiteral("light"));
+    l_oS.setValue(QStringLiteral("theme"), Theme::f_Mode() == Theme::eMode::Dark ? QStringLiteral("dark") : QStringLiteral("light"));
     l_oS.setValue(QStringLiteral("view/outlines"), m_pOutlinesAct->isChecked());
     l_oS.setValue(QStringLiteral("view/children"), m_pChildrenAct->isChecked());
 }
 
-QString MainWindow::f_LastDir() const
+QString cMainWindow::f_LastDir() const
 {
     if (!m_pDoc->f_FilePath().isEmpty()) return QFileInfo(m_pDoc->f_FilePath()).absolutePath();
     return f_Settings().value(QStringLiteral("lastDir"), QDir::homePath()).toString();
 }
 
-void MainWindow::f_RememberDir(const QString& l_oPathOrDir)
+void cMainWindow::f_RememberDir(const QString& l_oPathOrDir)
 {
     const QFileInfo l_oFi(l_oPathOrDir);
     f_Settings().setValue(QStringLiteral("lastDir"), l_oFi.isDir() ? l_oFi.absoluteFilePath() : l_oFi.absolutePath());
 }
 
-void MainWindow::f_AddRecentFile(const QString& l_oPath)
+void cMainWindow::f_AddRecentFile(const QString& l_oPath)
 {
     QSettings l_oS = f_Settings();
     QStringList l_oRecent = l_oS.value(QStringLiteral("recentFiles")).toStringList();
@@ -433,7 +433,7 @@ void MainWindow::f_AddRecentFile(const QString& l_oPath)
     f_RememberDir(l_oAbs);
 }
 
-void MainWindow::f_RebuildRecentMenu()
+void cMainWindow::f_RebuildRecentMenu()
 {
     m_pRecentMenu->clear();
     const QStringList l_oRecent = f_Settings().value(QStringLiteral("recentFiles")).toStringList();
@@ -453,7 +453,7 @@ void MainWindow::f_RebuildRecentMenu()
 
 // ---- files --------------------------------------------------------------------------------------
 
-bool MainWindow::f_OpenProject(const QString& l_oPath)
+bool cMainWindow::f_OpenProject(const QString& l_oPath)
 {
     QString l_oErr;
     if (!m_pDoc->f_Open(l_oPath, &l_oErr)) {
@@ -464,7 +464,7 @@ bool MainWindow::f_OpenProject(const QString& l_oPath)
     return true;
 }
 
-bool MainWindow::f_MaybeSave()
+bool cMainWindow::f_MaybeSave()
 {
     if (!m_pDoc->f_IsDirty()) return true;
     const auto l_eR = QMessageBox::warning(this, tr("Unsaved Changes"),
@@ -474,13 +474,13 @@ bool MainWindow::f_MaybeSave()
     return l_eR == QMessageBox::Discard;
 }
 
-bool MainWindow::f_Save()
+bool cMainWindow::f_Save()
 {
     if (m_pDoc->f_FilePath().isEmpty()) return f_SaveAs();
     return f_SaveTo(m_pDoc->f_FilePath());
 }
 
-bool MainWindow::f_SaveAs()
+bool cMainWindow::f_SaveAs()
 {
     const QString l_oStart = m_pDoc->f_FilePath().isEmpty() ? QDir(f_LastDir()).filePath(f_Qs(m_pDoc->f_Project().m_strName) + QStringLiteral(".atlasproj"))
                                                       : m_pDoc->f_FilePath();
@@ -490,15 +490,15 @@ bool MainWindow::f_SaveAs()
     return f_SaveTo(l_oPath);
 }
 
-bool MainWindow::f_SaveTo(const QString& l_oPath)
+bool cMainWindow::f_SaveTo(const QString& l_oPath)
 {
     statusBar()->showMessage(tr("Saving…"));
     QApplication::setOverrideCursor(Qt::WaitCursor);
-    SaveReport l_oReport;
+    sSaveReport l_oReport;
     QString l_oErr;
     const bool l_bOk = m_pDoc->f_Save(l_oPath, &l_oReport, &l_oErr);
     QApplication::restoreOverrideCursor();
-    for (const atlas::Diagnostic& l_oD : l_oReport.m_vDiagnostics) m_pProblemsDock->f_AppendLog(f_Qs(atlas::f_FormatDiagnostic(l_oD)));
+    for (const atlas::sDiagnostic& l_oD : l_oReport.m_vDiagnostics) m_pProblemsDock->f_AppendLog(f_Qs(atlas::f_FormatDiagnostic(l_oD)));
     if (!l_bOk) {
         statusBar()->showMessage(tr("Save failed"), 5000);
         QMessageBox::warning(this, tr("Save"), tr("Could not save %1:\n\n%2\n\nNothing was written.")
@@ -512,19 +512,19 @@ bool MainWindow::f_SaveTo(const QString& l_oPath)
     return true;
 }
 
-void MainWindow::f_OnNew()
+void cMainWindow::f_OnNew()
 {
     if (f_MaybeSave()) m_pDoc->f_NewProject();
 }
 
-void MainWindow::f_OnOpen()
+void cMainWindow::f_OnOpen()
 {
     if (!f_MaybeSave()) return;
     const QString l_oPath = QFileDialog::getOpenFileName(this, tr("Open Project"), f_LastDir(), tr("Atlas projects (*.atlasproj);;All files (*)"));
     if (!l_oPath.isEmpty()) f_OpenProject(l_oPath);
 }
 
-void MainWindow::f_OnImportAtlas()
+void cMainWindow::f_OnImportAtlas()
 {
     if (!f_MaybeSave()) return;
     const QString l_oAtlasFile = QFileDialog::getOpenFileName(this, tr("Import Atlas"), f_LastDir(),
@@ -538,8 +538,8 @@ void MainWindow::f_OnImportAtlas()
     if (QFileInfo(l_oProjPath).suffix().isEmpty()) l_oProjPath += QStringLiteral(".atlasproj");
 
     QApplication::setOverrideCursor(Qt::WaitCursor);
-    atlas::BuildResult l_oIn;
-    atlas::Project l_oP;
+    atlas::sBuildResult l_oIn;
+    atlas::sProject l_oP;
     std::string l_strErr;
     // Every sprite is cut out of the atlas into memory: an embedded project, nothing written yet.
     const bool l_bOk = atlas::f_ImportAtlasFile(f_U8(l_oAtlasFile), l_oIn, &l_strErr) &&
@@ -562,7 +562,7 @@ void MainWindow::f_OnImportAtlas()
         m_pProblemsDock->f_AppendLog(tr("Note: saving rewrites %1 with the re-packed atlas.").arg(QDir::toNativeSeparators(l_oAtlasFile)));
 }
 
-void MainWindow::f_OnAddReferenceFolder()
+void cMainWindow::f_OnAddReferenceFolder()
 {
     const QString l_oDir = QFileDialog::getExistingDirectory(this, tr("Add Reference Folder"), f_LastDir());
     if (l_oDir.isEmpty()) return;
@@ -570,7 +570,7 @@ void MainWindow::f_OnAddReferenceFolder()
     m_pDoc->f_AddReference(l_oDir);
 }
 
-void MainWindow::f_OnAddImages()
+void cMainWindow::f_OnAddImages()
 {
     const QStringList l_oFiles = QFileDialog::getOpenFileNames(this, tr("Add Images"), f_LastDir(), tr("PNG images (*.png)"));
     if (l_oFiles.isEmpty()) return;
@@ -578,20 +578,20 @@ void MainWindow::f_OnAddImages()
     f_AddImagePaths(l_oFiles);
 }
 
-int MainWindow::f_AddImagePaths(const QStringList& l_oPaths)
+int cMainWindow::f_AddImagePaths(const QStringList& l_oPaths)
 {
-    const QList<ImageFile> l_oFound = AtlasDocument::f_CollectPngs(l_oPaths);
+    const QList<sImageFile> l_oFound = cAtlasDocument::f_CollectPngs(l_oPaths);
     if (l_oFound.isEmpty()) {
         statusBar()->showMessage(tr("No PNG files there"), 4000);
         return 0;
     }
     // Names already in the project: ask once each, or once for all of them.
     int l_iConflicts = 0;
-    for (const ImageFile& l_oF : l_oFound) l_iConflicts += m_pDoc->f_IsImage(l_oF.m_oName);
-    QList<ImageFile> l_oTake;
+    for (const sImageFile& l_oF : l_oFound) l_iConflicts += m_pDoc->f_IsImage(l_oF.m_oName);
+    QList<sImageFile> l_oTake;
     int l_iDecided = -1;   // -1 ask, 0 skip all, 1 replace all
     int l_iSeen = 0;
-    for (const ImageFile& l_oF : l_oFound) {
+    for (const sImageFile& l_oF : l_oFound) {
         if (!m_pDoc->f_IsImage(l_oF.m_oName)) {
             l_oTake << l_oF;
             continue;
@@ -633,7 +633,7 @@ int MainWindow::f_AddImagePaths(const QStringList& l_oPaths)
     return l_iN;
 }
 
-void MainWindow::f_OnExtractImages()
+void cMainWindow::f_OnExtractImages()
 {
     const QString l_oDir = QFileDialog::getExistingDirectory(this, tr("Extract Images To"), f_LastDir());
     if (l_oDir.isEmpty()) return;
@@ -662,7 +662,7 @@ void MainWindow::f_OnExtractImages()
     statusBar()->showMessage(l_oMsg, 5000);
 }
 
-void MainWindow::f_OnExport(bool l_bAllVariants)
+void cMainWindow::f_OnExport(bool l_bAllVariants)
 {
     if (m_pDoc->f_IsExporting()) return;
     QSettings l_oS = f_Settings();
@@ -674,7 +674,7 @@ void MainWindow::f_OnExport(bool l_bAllVariants)
     m_pDoc->f_ExportCopy(l_oDir, l_bAllVariants);
 }
 
-void MainWindow::f_OnExportFinished(bool l_bOk, const QString& l_oSummary)
+void cMainWindow::f_OnExportFinished(bool l_bOk, const QString& l_oSummary)
 {
     for (const QString& l_oLine : l_oSummary.split(QLatin1Char('\n'))) m_pProblemsDock->f_AppendLog(l_oLine);
     statusBar()->showMessage(l_bOk ? tr("Exported") : tr("Export failed"), 5000);
@@ -683,7 +683,7 @@ void MainWindow::f_OnExportFinished(bool l_bOk, const QString& l_oSummary)
 
 // ---- edit / sprite ------------------------------------------------------------------------------
 
-void MainWindow::f_OnDelete()
+void cMainWindow::f_OnDelete()
 {
     const QStringList l_oSel = m_pDoc->f_Selection();
     if (l_oSel.isEmpty()) return;
@@ -702,20 +702,20 @@ void MainWindow::f_OnDelete()
     m_pDoc->f_DeleteSprites(l_oSel);
 }
 
-void MainWindow::f_OnSelectAll()
+void cMainWindow::f_OnSelectAll()
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     if (!l_spSnap) return;
     QStringList l_oAll;
-    for (const SpriteInfo& l_oS : l_spSnap->m_vSprites) l_oAll << l_oS.m_oName;
+    for (const sSpriteInfo& l_oS : l_spSnap->m_vSprites) l_oAll << l_oS.m_oName;
     m_pDoc->f_SetSelection(l_oAll);
 }
 
-void MainWindow::f_OnNewChild()
+void cMainWindow::f_OnNewChild()
 {
     const QString l_oParent = m_pDoc->f_CurrentSprite();
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
-    const atlas::Region* l_pR = l_spSnap ? l_spSnap->f_Region(l_oParent) : nullptr;
+    const atlas::sRegion* l_pR = l_spSnap ? l_spSnap->f_Region(l_oParent) : nullptr;
     if (!l_pR) {
         statusBar()->showMessage(tr("Select a sprite that is in the atlas first"), 4000);
         return;
@@ -730,10 +730,10 @@ void MainWindow::f_OnNewChild()
         return;
     }
     m_pPanel->f_EnterEditMode(l_oParent);
-    m_pDoc->f_AddChildren(l_oParent, {{l_oName, atlas::IRect{0, 0, l_pR->m_iOrigW, l_pR->m_iOrigH}}}, tr("New child %1").arg(l_oName));
+    m_pDoc->f_AddChildren(l_oParent, {{l_oName, atlas::sIRect{0, 0, l_pR->m_iOrigW, l_pR->m_iOrigH}}}, tr("New child %1").arg(l_oName));
 }
 
-void MainWindow::f_OnSliceGrid()
+void cMainWindow::f_OnSliceGrid()
 {
     const QString l_oParent = m_pDoc->f_CurrentSprite();
     const QImage l_oImg = m_pDoc->f_SpriteImage(l_oParent);
@@ -741,39 +741,39 @@ void MainWindow::f_OnSliceGrid()
         statusBar()->showMessage(tr("Select a sprite that is in the atlas first"), 4000);
         return;
     }
-    GridSliceDialog l_oDlg(l_oImg, l_oParent, [this](const QString& l_oN) { return m_pDoc->f_SpriteExists(l_oN); }, this);
+    cGridSliceDialog l_oDlg(l_oImg, l_oParent, [this](const QString& l_oN) { return m_pDoc->f_SpriteExists(l_oN); }, this);
     if (l_oDlg.exec() != QDialog::Accepted) return;
     const auto l_vCells = l_oDlg.f_Cells();
     m_pDoc->f_AddChildren(l_oParent, l_vCells, tr("Slice %1 into %n sprite(s)", nullptr, int(l_vCells.size())).arg(l_oParent));
 }
 
-void MainWindow::f_OnToggleBake()
+void cMainWindow::f_OnToggleBake()
 {
     QStringList l_oChildren;
     bool l_bAllBaked = true;
     for (const QString& l_oN : m_pDoc->f_Selection()) {
-        const atlas::SpriteDef l_oD = m_pDoc->f_SpriteDef(l_oN);
+        const atlas::sSpriteDef l_oD = m_pDoc->f_SpriteDef(l_oN);
         if (!l_oD.f_IsChild()) continue;
         l_oChildren << l_oN;
         l_bAllBaked = l_bAllBaked && l_oD.m_bBake;
     }
-    m_pDoc->f_EditSprites(l_oChildren, l_bAllBaked ? tr("Unbake") : tr("Bake"), [&](atlas::SpriteDef& l_oD) { l_oD.m_bBake = !l_bAllBaked; });
+    m_pDoc->f_EditSprites(l_oChildren, l_bAllBaked ? tr("Unbake") : tr("Bake"), [&](atlas::sSpriteDef& l_oD) { l_oD.m_bBake = !l_bAllBaked; });
 }
 
-void MainWindow::f_OnTogglePin()
+void cMainWindow::f_OnTogglePin()
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     QStringList l_oNames;
     bool l_bAllPinned = true;
     for (const QString& l_oN : m_pDoc->f_Selection()) {
-        const atlas::SpriteDef l_oD = m_pDoc->f_SpriteDef(l_oN);
+        const atlas::sSpriteDef l_oD = m_pDoc->f_SpriteDef(l_oN);
         if (l_oD.f_IsChild() && !l_oD.m_bBake) continue;   // a plain child lives inside its parent
         l_oNames << l_oN;
         l_bAllPinned = l_bAllPinned && l_oD.m_bPinned;
     }
-    m_pDoc->f_EditSprites(l_oNames, l_bAllPinned ? tr("Unpin") : tr("Pin"), [&](atlas::SpriteDef& l_oD) {
+    m_pDoc->f_EditSprites(l_oNames, l_bAllPinned ? tr("Unpin") : tr("Pin"), [&](atlas::sSpriteDef& l_oD) {
         if (!l_bAllPinned && !l_oD.m_bPinned && l_spSnap)
-            if (const atlas::Region* l_pR = l_spSnap->f_Region(f_Qs(l_oD.m_strName)); l_pR && l_pR->m_strAliasOf.empty()) {
+            if (const atlas::sRegion* l_pR = l_spSnap->f_Region(f_Qs(l_oD.m_strName)); l_pR && l_pR->m_strAliasOf.empty()) {
                 l_oD.m_iPinPage = l_pR->m_iPage;   // pinned where it is now
                 l_oD.m_iPinX = l_pR->m_oFrame.m_iX;
                 l_oD.m_iPinY = l_pR->m_oFrame.m_iY;
@@ -782,7 +782,7 @@ void MainWindow::f_OnTogglePin()
     });
 }
 
-void MainWindow::f_OnReplaceImage(bool l_bVariantArt)
+void cMainWindow::f_OnReplaceImage(bool l_bVariantArt)
 {
     const QString l_oName = m_pDoc->f_CurrentSprite();
     const QString l_oVariant = l_bVariantArt ? m_pDoc->f_Variant() : QString();
@@ -797,7 +797,7 @@ void MainWindow::f_OnReplaceImage(bool l_bVariantArt)
         QMessageBox::warning(this, l_oText, l_oErrors.join(QLatin1Char('\n')));
 }
 
-void MainWindow::f_OnRemoveVariantArt()
+void cMainWindow::f_OnRemoveVariantArt()
 {
     QStringList l_oNames;
     for (const QString& l_oN : m_pDoc->f_Selection())
@@ -805,7 +805,7 @@ void MainWindow::f_OnRemoveVariantArt()
     m_pDoc->f_RemoveVariantArt(l_oNames, m_pDoc->f_Variant());
 }
 
-void MainWindow::f_OnSaveImageAs()
+void cMainWindow::f_OnSaveImageAs()
 {
     const QString l_oName = m_pDoc->f_CurrentSprite();
     if (l_oName.isEmpty()) return;
@@ -822,11 +822,11 @@ void MainWindow::f_OnSaveImageAs()
     statusBar()->showMessage(tr("Saved %1").arg(QDir::toNativeSeparators(l_oFile)), 5000);
 }
 
-void MainWindow::f_OnImportReferences()
+void cMainWindow::f_OnImportReferences()
 {
-    ReferencesDialog l_oDlg(m_pDoc, this);
+    cReferencesDialog l_oDlg(m_pDoc, this);
     if (l_oDlg.exec() != QDialog::Accepted) return;
-    const QList<ImageFile> l_oFiles = l_oDlg.f_Chosen();
+    const QList<sImageFile> l_oFiles = l_oDlg.f_Chosen();
     if (l_oFiles.isEmpty()) return;
     QStringList l_oErrors;
     const QString l_oText = l_oDlg.f_Variant().isEmpty() ? tr("Import %n image(s) from references", nullptr, int(l_oFiles.size()))
@@ -839,7 +839,7 @@ void MainWindow::f_OnImportReferences()
         QMessageBox::warning(this, tr("Import From References"), l_oErrors.mid(0, 10).join(QLatin1Char('\n')));
 }
 
-void MainWindow::f_OnEditModeToggled(bool l_bOn)
+void cMainWindow::f_OnEditModeToggled(bool l_bOn)
 {
     if (!l_bOn) {
         m_pPanel->f_ExitEditMode();
@@ -856,15 +856,15 @@ void MainWindow::f_OnEditModeToggled(bool l_bOn)
 
 // ---- view / help --------------------------------------------------------------------------------
 
-void MainWindow::f_SetDarkTheme(bool l_bDark)
+void cMainWindow::f_SetDarkTheme(bool l_bDark)
 {
-    Theme::f_Apply(l_bDark ? Theme::Mode::Dark : Theme::Mode::Light);
+    Theme::f_Apply(l_bDark ? Theme::eMode::Dark : Theme::eMode::Light);
     (l_bDark ? m_pDarkAct : m_pLightAct)->setChecked(true);
     // Item views cache their thumbnails' backgrounds via the palette; a repaint picks it up.
     for (QWidget* l_pW : QApplication::allWidgets()) l_pW->update();
 }
 
-void MainWindow::f_OnCommandLineHelp()
+void cMainWindow::f_OnCommandLineHelp()
 {
     // The usage text lives in the command line code: ask our own headless mode for it, so this
     // dialog can never drift from what `atlaspack --help` prints.
@@ -892,7 +892,7 @@ void MainWindow::f_OnCommandLineHelp()
     l_pProc->start(QCoreApplication::applicationFilePath(), {QStringLiteral("--headless"), QStringLiteral("--help")});
 }
 
-void MainWindow::f_OnAbout()
+void cMainWindow::f_OnAbout()
 {
     QMessageBox::about(this, tr("About Atlas Editor"),
                        tr("<h3>TOMS Atlas Editor</h3>"
@@ -910,13 +910,13 @@ void MainWindow::f_OnAbout()
 
 // ---- state --------------------------------------------------------------------------------------
 
-void MainWindow::f_UpdateTitle()
+void cMainWindow::f_UpdateTitle()
 {
     setWindowTitle(QStringLiteral("%1 — %2[*] — Atlas Editor").arg(f_Qs(m_pDoc->f_Project().m_strName), m_pDoc->f_DisplayName()));
     setWindowModified(m_pDoc->f_IsDirty());
 }
 
-void MainWindow::f_UpdateActions()
+void cMainWindow::f_UpdateActions()
 {
     const QStringList l_oSel = m_pDoc->f_Selection();
     const bool l_bAny = !l_oSel.isEmpty();
@@ -952,11 +952,11 @@ void MainWindow::f_UpdateActions()
     m_pExportAllAct->setEnabled(!m_pDoc->f_Project().m_vVariants.empty());
 }
 
-void MainWindow::f_UpdateStatus()
+void cMainWindow::f_UpdateStatus()
 {
-    const atlas::Project& l_oP = m_pDoc->f_Project();
+    const atlas::sProject& l_oP = m_pDoc->f_Project();
     QString l_oStore = tr("embedded · %n image(s)", nullptr, int(l_oP.m_mapImages.size()));
-    if (const atlas::Variant* l_pV = m_pDoc->f_CurrentVariant()) l_oStore += tr(" · %1: %2 own").arg(f_Qs(l_pV->m_strId)).arg(l_pV->m_mapImages.size());
+    if (const atlas::sVariant* l_pV = m_pDoc->f_CurrentVariant()) l_oStore += tr(" · %1: %2 own").arg(f_Qs(l_pV->m_strId)).arg(l_pV->m_mapImages.size());
     m_pStatusStore->setText(l_oStore);
     m_pStatusStore->setToolTip(tr("The images live in the packed atlas Save writes: %1").arg(QDir::toNativeSeparators(m_pDoc->f_StoreFile())));
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
@@ -966,15 +966,15 @@ void MainWindow::f_UpdateStatus()
         for (QLabel* l_pL : {m_pStatusPages, m_pStatusOccupancy, m_pStatusSprites, m_pStatusProblems}) l_pL->clear();
         return;
     }
-    const atlas::BuildResult& l_oB = l_spSnap->m_oResult;
+    const atlas::sBuildResult& l_oB = l_spSnap->m_oResult;
     const int l_iPage = m_pPanel->f_AtlasCanvas()->f_Page();
     QString l_oPages = tr("%n page(s)", nullptr, int(l_oB.m_vPages.size()));
     if (l_iPage < int(l_oB.m_vPages.size())) l_oPages += QStringLiteral("  ·  %1 × %2").arg(l_oB.m_vPages[size_t(l_iPage)].m_oImage.m_iW).arg(l_oB.m_vPages[size_t(l_iPage)].m_oImage.m_iH);
     m_pStatusPages->setText(l_oPages);
     // Occupancy: pixels that sprites own (aliases and plain children share someone else's).
     double l_dUsed = 0, l_dTotal = 0;
-    for (const atlas::Page& l_oPg : l_oB.m_vPages) l_dTotal += double(l_oPg.m_oImage.m_iW) * l_oPg.m_oImage.m_iH;
-    for (const atlas::Region& l_oR : l_oB.m_vRegions)
+    for (const atlas::sPage& l_oPg : l_oB.m_vPages) l_dTotal += double(l_oPg.m_oImage.m_iW) * l_oPg.m_oImage.m_iH;
+    for (const atlas::sRegion& l_oR : l_oB.m_vRegions)
         if (l_oR.m_strAliasOf.empty() && (!l_oR.m_bChild || l_oR.m_bBaked)) l_dUsed += double(l_oR.m_oFrame.m_iW) * l_oR.m_oFrame.m_iH;
     m_pStatusOccupancy->setText(l_dTotal > 0 ? tr("%1% used").arg(l_dUsed * 100 / l_dTotal, 0, 'f', 1) : QString());
     m_pStatusSprites->setText(tr("%n sprite(s)", nullptr, int(l_oB.m_vRegions.size())));
@@ -983,19 +983,19 @@ void MainWindow::f_UpdateStatus()
     m_pStatusProblems->setStyleSheet(l_iE ? QStringLiteral("color: #f04a5a;") : l_iW ? QStringLiteral("color: #e0a82e;") : QString());
 }
 
-void MainWindow::f_RefreshVariants()
+void cMainWindow::f_RefreshVariants()
 {
     const QSignalBlocker l_oBlock(m_pVariantCombo);
     m_pVariantCombo->clear();
     m_pVariantCombo->addItem(tr("Base"), QString());
-    for (const atlas::Variant& l_oV : m_pDoc->f_Project().m_vVariants) m_pVariantCombo->addItem(f_Qs(l_oV.m_strId), f_Qs(l_oV.m_strId));
+    for (const atlas::sVariant& l_oV : m_pDoc->f_Project().m_vVariants) m_pVariantCombo->addItem(f_Qs(l_oV.m_strId), f_Qs(l_oV.m_strId));
     m_pVariantCombo->setCurrentIndex(std::max(0, m_pVariantCombo->findData(m_pDoc->f_Variant())));
     m_pVariantCombo->setEnabled(m_pVariantCombo->count() > 1);
 }
 
 // ---- events -------------------------------------------------------------------------------------
 
-void MainWindow::closeEvent(QCloseEvent* l_pE)
+void cMainWindow::closeEvent(QCloseEvent* l_pE)
 {
     if (!f_MaybeSave()) {
         l_pE->ignore();
@@ -1005,7 +1005,7 @@ void MainWindow::closeEvent(QCloseEvent* l_pE)
     l_pE->accept();
 }
 
-void MainWindow::dragEnterEvent(QDragEnterEvent* l_pE)
+void cMainWindow::dragEnterEvent(QDragEnterEvent* l_pE)
 {
     if (!l_pE->mimeData()->hasUrls()) return;
     for (const QUrl& l_oU : l_pE->mimeData()->urls()) {
@@ -1018,7 +1018,7 @@ void MainWindow::dragEnterEvent(QDragEnterEvent* l_pE)
     }
 }
 
-void MainWindow::dropEvent(QDropEvent* l_pE)
+void cMainWindow::dropEvent(QDropEvent* l_pE)
 {
     QStringList l_oPaths;
     for (const QUrl& l_oU : l_pE->mimeData()->urls()) {

@@ -37,14 +37,14 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-using toms::next::RmlUi;
+using toms::next::cRmlUi;
 
-UiEditorWindow::UiEditorWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
+cUiEditorWindow::cUiEditorWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
     setWindowTitle(tr("TOMS UI Editor"));
     resize(1600, 900);
     m_oPreviewTimer.setSingleShot(true);
     m_oPreviewTimer.setInterval(300);
-    connect(&m_oPreviewTimer, &QTimer::timeout, this, &UiEditorWindow::f_PreviewNow);
+    connect(&m_oPreviewTimer, &QTimer::timeout, this, &cUiEditorWindow::f_PreviewNow);
     f_BuildUi();
     m_oUiDir = QDir(m_pView->f_AssetDir()).filePath(QStringLiteral("ui"));
     m_oScenariosDir = QDir::cleanPath(QDir(m_pView->f_AssetDir()).filePath(QStringLiteral("../../tests/scenarios")));
@@ -52,45 +52,45 @@ UiEditorWindow::UiEditorWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
     m_oTutorialDir = QDir(m_oDocsDir).filePath(QStringLiteral("examples/ui_tutorial"));
     m_oTutorialFiles = uied::f_UiFiles(m_oTutorialDir);
     m_oPracticeTimer.setInterval(200);
-    connect(&m_oPracticeTimer, &QTimer::timeout, this, &UiEditorWindow::f_LoadPractice);
+    connect(&m_oPracticeTimer, &QTimer::timeout, this, &cUiEditorWindow::f_LoadPractice);
     f_RefreshFileList();
     f_FillPreviewList();
     m_pWatcher = new QFileSystemWatcher(this);
     for (const QString& l_oF : uied::f_UiFiles(m_oUiDir) + m_oTutorialFiles) m_pWatcher->addPath(f_PathOf(l_oF));
-    connect(m_pWatcher, &QFileSystemWatcher::fileChanged, this, &UiEditorWindow::f_DiskChanged);
+    connect(m_pWatcher, &QFileSystemWatcher::fileChanged, this, &cUiEditorWindow::f_DiskChanged);
     // RmlUi's warnings and errors: the Problems list (queued: RmlUi may log in the middle of a reload).
-    RmlUi::f_SetLogListener([this](int l_iLevel, const std::string& l_strMessage) {
+    cRmlUi::f_SetLogListener([this](int l_iLevel, const std::string& l_strMessage) {
         if (l_iLevel < 1) return;
         const QString l_oM = QString::fromStdString(l_strMessage);
         QMetaObject::invokeMethod(this, [this, l_iLevel, l_oM] { f_AddProblem(l_iLevel, l_oM); }, Qt::QueuedConnection);
     });
     // The languages are known once the game runs.
     m_oLangTimer.setInterval(500);
-    connect(&m_oLangTimer, &QTimer::timeout, this, &UiEditorWindow::f_FillLanguages);
+    connect(&m_oLangTimer, &QTimer::timeout, this, &cUiEditorWindow::f_FillLanguages);
     m_oLangTimer.start();
     // The hint: what the text cursor is on glows in the game (updateHint), re-placed as things move.
     m_oHintTimer.setInterval(60);
-    connect(&m_oHintTimer, &QTimer::timeout, this, &UiEditorWindow::f_UpdateHint);
-    connect(m_pEdit, &QPlainTextEdit::cursorPositionChanged, this, &UiEditorWindow::f_CursorMoved);
+    connect(&m_oHintTimer, &QTimer::timeout, this, &cUiEditorWindow::f_UpdateHint);
+    connect(m_pEdit, &QPlainTextEdit::cursorPositionChanged, this, &cUiEditorWindow::f_CursorMoved);
     // What the preview shows: its documents and their style sheets, at the top of the file list.
     m_oRelatedTimer.setInterval(500);
-    connect(&m_oRelatedTimer, &QTimer::timeout, this, &UiEditorWindow::f_UpdateRelated);
+    connect(&m_oRelatedTimer, &QTimer::timeout, this, &cUiEditorWindow::f_UpdateRelated);
     m_oRelatedTimer.start();
     const QStringList l_oAll = uied::f_UiFiles(m_oUiDir);
     if (l_oAll.contains(QStringLiteral("battle.rml"))) f_OpenFile(QStringLiteral("battle.rml"));
     else if (!l_oAll.isEmpty()) f_OpenFile(l_oAll.first());
 }
 
-UiEditorWindow::~UiEditorWindow() {
-    RmlUi::f_SetLogListener(nullptr);
-    for (auto l_oIt = m_oBuffers.begin(); l_oIt != m_oBuffers.end(); ++l_oIt) RmlUi::f_ClearVirtualFile(l_oIt.key().toStdString());
+cUiEditorWindow::~cUiEditorWindow() {
+    cRmlUi::f_SetLogListener(nullptr);
+    for (auto l_oIt = m_oBuffers.begin(); l_oIt != m_oBuffers.end(); ++l_oIt) cRmlUi::f_ClearVirtualFile(l_oIt.key().toStdString());
 }
 
-void UiEditorWindow::f_BuildUi() {
+void cUiEditorWindow::f_BuildUi() {
     m_pFiles = new QListWidget;
-    m_pEdit = new UiCodeEdit;
+    m_pEdit = new cUiCodeEdit;
     m_pEdit->setPlaceholderText(tr("Pick a file on the left"));
-    m_pView = new BgfxViewport;
+    m_pView = new cBgfxViewport;
     m_pView->setMinimumSize(512, 384);
 
     auto* l_pSplit = new QSplitter(Qt::Horizontal);
@@ -130,7 +130,7 @@ void UiEditorWindow::f_BuildUi() {
     connect(l_pSaveAct, &QAction::triggered, this, [this] { if (!m_oCurrent.isEmpty()) f_Save(m_oCurrent); });
     auto* l_pSaveAllAct = new QAction(tr("Save &All"), this);
     l_pSaveAllAct->setShortcut(QKeySequence(tr("Ctrl+Shift+S")));
-    connect(l_pSaveAllAct, &QAction::triggered, this, &UiEditorWindow::f_SaveAll);
+    connect(l_pSaveAllAct, &QAction::triggered, this, &cUiEditorWindow::f_SaveAll);
     auto* l_pRevertAct = new QAction(tr("&Revert File"), this);
     l_pRevertAct->setToolTip(tr("Drop this file's changes: back to the text on disk"));
     connect(l_pRevertAct, &QAction::triggered, this, [this] { if (!m_oCurrent.isEmpty()) f_Revert(m_oCurrent); });
@@ -142,12 +142,12 @@ void UiEditorWindow::f_BuildUi() {
         m_pView->f_SetInspectMode(l_bOn);
         statusBar()->showMessage(l_bOn ? tr("Inspect: click an element in the game") : tr("Inspect off: clicks go to the game"), 4000);
     });
-    connect(m_pView, &BgfxViewport::f_InspectClicked, this, &UiEditorWindow::f_InspectNow);
+    connect(m_pView, &cBgfxViewport::f_InspectClicked, this, &cUiEditorWindow::f_InspectNow);
     auto* l_pDebuggerAct = new QAction(tr("RmlUi &Debugger"), this);
     l_pDebuggerAct->setShortcut(QKeySequence(Qt::Key_F8));
     l_pDebuggerAct->setToolTip(tr("RmlUi's own inspector over the game: the element tree, computed styles, layout boxes (F8)"));
     connect(l_pDebuggerAct, &QAction::triggered, this, [this] {
-        if (RmlUi* l_pR = m_pView->f_Session().f_Rml()) l_pR->f_ToggleDebugger();
+        if (cRmlUi* l_pR = m_pView->f_Session().f_Rml()) l_pR->f_ToggleDebugger();
     });
     auto* l_pRestartAct = new QAction(tr("Restart &Preview"), this);
     l_pRestartAct->setShortcut(QKeySequence(Qt::Key_F5));
@@ -157,11 +157,11 @@ void UiEditorWindow::f_BuildUi() {
     m_pPreview = new QComboBox;
     m_pPreview->setToolTip(tr("What the game shows: the title, or a test scenario (tests/scenarios: a battle, a dialogue, the store, ...)"));
     m_pPreview->setMinimumContentsLength(28);
-    connect(m_pPreview, qOverload<int>(&QComboBox::activated), this, &UiEditorWindow::f_StartPreview);
+    connect(m_pPreview, qOverload<int>(&QComboBox::activated), this, &cUiEditorWindow::f_StartPreview);
     m_pLang = new QComboBox;
     m_pLang->setToolTip(tr("The game's text in this language (only here: the game's own setting is not changed)"));
     connect(m_pLang, qOverload<int>(&QComboBox::activated), this, [this](int l_iI) {
-        if (Game* l_pG = m_pView->f_Session().f_Game()) l_pG->f_PreviewLanguage(m_pLang->itemData(l_iI).toString().toStdString());
+        if (cGame* l_pG = m_pView->f_Session().f_Game()) l_pG->f_PreviewLanguage(m_pLang->itemData(l_iI).toString().toStdString());
     });
 
     QMenu* l_pFile = menuBar()->addMenu(tr("&File"));
@@ -189,8 +189,8 @@ void UiEditorWindow::f_BuildUi() {
     l_pViewMenu->addAction(l_pProblemsDock->toggleViewAction());
     l_pViewMenu->addAction(l_pInspectDock->toggleViewAction());
     QMenu* l_pHelp = menuBar()->addMenu(tr("&Help"));
-    l_pHelp->addAction(tr("UI Editor &Tutorial"), QKeySequence(Qt::Key_F1), this, &UiEditorWindow::f_OpenTutorial);
-    l_pHelp->addAction(tr("Open &Practice Screen"), this, &UiEditorWindow::f_OpenPracticeScreen);
+    l_pHelp->addAction(tr("UI Editor &Tutorial"), QKeySequence(Qt::Key_F1), this, &cUiEditorWindow::f_OpenTutorial);
+    l_pHelp->addAction(tr("Open &Practice Screen"), this, &cUiEditorWindow::f_OpenPracticeScreen);
 
     auto* l_pBar = addToolBar(tr("Main"));
     l_pBar->setObjectName(QStringLiteral("UiEditorToolBar"));
@@ -213,8 +213,8 @@ void UiEditorWindow::f_BuildUi() {
     });
     connect(m_pProblems, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* l_pIt) { f_OpenProblem(m_pProblems->row(l_pIt)); });
     connect(m_pRules, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* l_pIt) { f_OpenRule(m_pRules->row(l_pIt)); });
-    connect(m_pView, &BgfxViewport::f_StatusMessage, this, [this](const QString& l_oM) { statusBar()->showMessage(l_oM, 4000); });
-    connect(m_pView, &BgfxViewport::f_StartFailed, this, [this](const QString& l_oTitle, const QString& l_oText) {
+    connect(m_pView, &cBgfxViewport::f_StatusMessage, this, [this](const QString& l_oM) { statusBar()->showMessage(l_oM, 4000); });
+    connect(m_pView, &cBgfxViewport::f_StartFailed, this, [this](const QString& l_oTitle, const QString& l_oText) {
         if (m_bQuiet) { statusBar()->showMessage(l_oTitle + QStringLiteral(": ") + l_oText); return; }
         QMessageBox::warning(this, l_oTitle, l_oText);
     });
@@ -223,11 +223,11 @@ void UiEditorWindow::f_BuildUi() {
 
 // ---- files ----
 
-QString UiEditorWindow::f_PathOf(const QString& l_oName) const {
+QString cUiEditorWindow::f_PathOf(const QString& l_oName) const {
     return QDir(m_oTutorialFiles.contains(l_oName) ? m_oTutorialDir : m_oUiDir).filePath(l_oName);
 }
 
-QString UiEditorWindow::f_ReadDisk(const QString& l_oName, bool* l_pCrlf) const {
+QString cUiEditorWindow::f_ReadDisk(const QString& l_oName, bool* l_pCrlf) const {
     QFile l_oF(f_PathOf(l_oName));
     if (!l_oF.open(QIODevice::ReadOnly)) return QString();
     QString l_oT = QString::fromUtf8(l_oF.readAll());
@@ -236,7 +236,7 @@ QString UiEditorWindow::f_ReadDisk(const QString& l_oName, bool* l_pCrlf) const 
     return l_oT;
 }
 
-void UiEditorWindow::f_RefreshFileList() {
+void cUiEditorWindow::f_RefreshFileList() {
     const QSignalBlocker l_oBlock(m_pFiles);
     const QStringList l_oAll = uied::f_UiFiles(m_oUiDir);
     m_pFiles->clear();
@@ -276,12 +276,12 @@ void UiEditorWindow::f_RefreshFileList() {
     }
 }
 
-int UiEditorWindow::f_FileCount() const { return m_pFiles->count(); }
+int cUiEditorWindow::f_FileCount() const { return m_pFiles->count(); }
 
-bool UiEditorWindow::f_OpenFile(const QString& l_oName) {
+bool cUiEditorWindow::f_OpenFile(const QString& l_oName) {
     if (!QFileInfo::exists(f_PathOf(l_oName))) return false;
     if (!m_oBuffers.contains(l_oName)) {
-        Buffer l_oB;
+        sBuffer l_oB;
         l_oB.m_oDisk = f_ReadDisk(l_oName, &l_oB.m_bCrlf);
         l_oB.m_pDoc = new QTextDocument(this);
         l_oB.m_pDoc->setDocumentLayout(new QPlainTextDocumentLayout(l_oB.m_pDoc));
@@ -290,8 +290,8 @@ bool UiEditorWindow::f_OpenFile(const QString& l_oName) {
         l_oB.m_pDoc->setPlainText(l_oB.m_oDisk);
         m_bLoading = false;
         l_oB.m_pDoc->setModified(false);
-        l_oB.m_pHighlighter = new UiHighlighter(l_oB.m_pDoc, l_oName.endsWith(QStringLiteral(".rcss")) ? UiHighlighter::Kind::Rcss
-                                                                                      : UiHighlighter::Kind::Rml);
+        l_oB.m_pHighlighter = new cUiHighlighter(l_oB.m_pDoc, l_oName.endsWith(QStringLiteral(".rcss")) ? cUiHighlighter::eKind::Rcss
+                                                                                      : cUiHighlighter::eKind::Rml);
         connect(l_oB.m_pDoc, &QTextDocument::contentsChanged, this, [this, l_oName] { if (!m_bLoading) f_Edited(l_oName); });
         m_oBuffers.insert(l_oName, l_oB);
     }
@@ -302,48 +302,48 @@ bool UiEditorWindow::f_OpenFile(const QString& l_oName) {
     return true;
 }
 
-QString UiEditorWindow::f_Text(const QString& l_oName) const {
+QString cUiEditorWindow::f_Text(const QString& l_oName) const {
     return m_oBuffers.contains(l_oName) ? m_oBuffers[l_oName].m_pDoc->toPlainText() : QString();
 }
 
-void UiEditorWindow::f_SetText(const QString& l_oName, const QString& l_oT) {
+void cUiEditorWindow::f_SetText(const QString& l_oName, const QString& l_oT) {
     if (!f_OpenFile(l_oName)) return;
     QTextCursor l_oC(m_oBuffers[l_oName].m_pDoc);
     l_oC.select(QTextCursor::Document);
     l_oC.insertText(l_oT);   // one undo step, like a paste
 }
 
-bool UiEditorWindow::f_IsModified(const QString& l_oName) const {
+bool cUiEditorWindow::f_IsModified(const QString& l_oName) const {
     return m_oBuffers.contains(l_oName) && m_oBuffers[l_oName].m_pDoc->toPlainText() != m_oBuffers[l_oName].m_oDisk;
 }
 
-void UiEditorWindow::f_Edited(const QString& l_oName) {
+void cUiEditorWindow::f_Edited(const QString& l_oName) {
     Q_UNUSED(l_oName);
     f_RefreshFileList();
     m_oPreviewTimer.start();   // a pause in typing previews it
 }
 
-void UiEditorWindow::f_PreviewNow() {
+void cUiEditorWindow::f_PreviewNow() {
     m_oPreviewTimer.stop();
     for (auto l_oIt = m_oBuffers.begin(); l_oIt != m_oBuffers.end(); ++l_oIt) {
-        if (f_IsModified(l_oIt.key())) RmlUi::f_SetVirtualFile(l_oIt.key().toStdString(), l_oIt.value().m_pDoc->toPlainText().toStdString());
-        else RmlUi::f_ClearVirtualFile(l_oIt.key().toStdString());
+        if (f_IsModified(l_oIt.key())) cRmlUi::f_SetVirtualFile(l_oIt.key().toStdString(), l_oIt.value().m_pDoc->toPlainText().toStdString());
+        else cRmlUi::f_ClearVirtualFile(l_oIt.key().toStdString());
     }
     m_pProblems->clear();
     m_oProblemTargets.clear();
     f_DropHint();   // ours, not the game's: made again over the reloaded documents
     m_pView->f_Session().f_ReloadUi();
     if (m_bPracticeOn) {   // the game reloads its own documents; the practice screen is ours
-        RmlUi* l_pR = m_pView->f_Session().f_Rml();
+        cRmlUi* l_pR = m_pView->f_Session().f_Rml();
         if (m_pPracticeDoc && l_pR && l_pR->f_Context() == m_pPracticeCtx) m_pPracticeDoc->Close();
         m_pPracticeDoc = nullptr;
         f_LoadPractice();
     }
 }
 
-bool UiEditorWindow::f_Save(const QString& l_oName) {
+bool cUiEditorWindow::f_Save(const QString& l_oName) {
     if (!m_oBuffers.contains(l_oName)) return false;
-    Buffer& l_oB = m_oBuffers[l_oName];
+    sBuffer& l_oB = m_oBuffers[l_oName];
     QString l_oT = l_oB.m_pDoc->toPlainText();
     QString l_oOut = l_oB.m_bCrlf ? QString(l_oT).replace(QStringLiteral("\n"), QStringLiteral("\r\n")) : l_oT;
     m_oOwnWrite = l_oName;
@@ -368,16 +368,16 @@ bool UiEditorWindow::f_Save(const QString& l_oName) {
     return true;
 }
 
-bool UiEditorWindow::f_SaveAll() {
+bool cUiEditorWindow::f_SaveAll() {
     bool l_bOk = true;
     for (const QString& l_oN : m_oBuffers.keys())
         if (f_IsModified(l_oN)) l_bOk = f_Save(l_oN) && l_bOk;
     return l_bOk;
 }
 
-void UiEditorWindow::f_Revert(const QString& l_oName) {
+void cUiEditorWindow::f_Revert(const QString& l_oName) {
     if (!m_oBuffers.contains(l_oName)) return;
-    Buffer& l_oB = m_oBuffers[l_oName];
+    sBuffer& l_oB = m_oBuffers[l_oName];
     l_oB.m_oDisk = f_ReadDisk(l_oName, &l_oB.m_bCrlf);
     QTextCursor l_oC(l_oB.m_pDoc);
     l_oC.select(QTextCursor::Document);
@@ -387,12 +387,12 @@ void UiEditorWindow::f_Revert(const QString& l_oName) {
     f_RefreshFileList();
 }
 
-void UiEditorWindow::f_DiskChanged(const QString& l_oPath) {
+void cUiEditorWindow::f_DiskChanged(const QString& l_oPath) {
     const QString l_oName = QFileInfo(l_oPath).fileName();
     if (l_oName == m_oOwnWrite) { m_oOwnWrite.clear(); return; }
     if (!m_pWatcher->files().contains(l_oPath) && QFileInfo::exists(l_oPath)) m_pWatcher->addPath(l_oPath);
     if (!m_oBuffers.contains(l_oName)) return;
-    Buffer& l_oB = m_oBuffers[l_oName];
+    sBuffer& l_oB = m_oBuffers[l_oName];
     const QString l_oNow = f_ReadDisk(l_oName, &l_oB.m_bCrlf);
     if (l_oNow == l_oB.m_oDisk) return;
     if (!f_IsModified(l_oName)) {   // not changed here: take the new text
@@ -409,7 +409,7 @@ void UiEditorWindow::f_DiskChanged(const QString& l_oPath) {
     f_RefreshFileList();
 }
 
-bool UiEditorWindow::f_AskToSave() {
+bool cUiEditorWindow::f_AskToSave() {
     QStringList l_oChanged;
     for (const QString& l_oN : m_oBuffers.keys())
         if (f_IsModified(l_oN)) l_oChanged << l_oN;
@@ -421,14 +421,14 @@ bool UiEditorWindow::f_AskToSave() {
     return l_eR == QMessageBox::Discard || f_SaveAll();
 }
 
-void UiEditorWindow::closeEvent(QCloseEvent* l_pE) {
+void cUiEditorWindow::closeEvent(QCloseEvent* l_pE) {
     if (!f_AskToSave()) { l_pE->ignore(); return; }
     l_pE->accept();
 }
 
 // ---- the preview ----
 
-void UiEditorWindow::f_FillPreviewList() {
+void cUiEditorWindow::f_FillPreviewList() {
     m_pPreview->clear();
     m_oPreviewPaths.clear();
     m_pPreview->addItem(tr("Title screen"));
@@ -439,8 +439,8 @@ void UiEditorWindow::f_FillPreviewList() {
     }
     // the test scenarios by screen (the player menu's tabs each their own), in the game's order
     QDir l_oD(m_oScenariosDir);
-    struct Entry { int m_iOrder; QString m_oLabel, m_oPath; };
-    QList<Entry> l_oEntries;
+    struct sEntry { int m_iOrder; QString m_oLabel, m_oPath; };
+    QList<sEntry> l_oEntries;
     for (const QString& l_oName : l_oD.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
         const QString l_oFile = l_oD.filePath(l_oName + QStringLiteral("/scenario.json"));
         if (!QFileInfo::exists(l_oFile)) continue;
@@ -448,19 +448,19 @@ void UiEditorWindow::f_FillPreviewList() {
         const QString l_oLabel = uied::f_PreviewLabel(uied::f_ReadScenario(l_oFile), l_oName, &l_iOrder);
         l_oEntries.push_back({l_iOrder, l_oLabel, l_oD.filePath(l_oName)});
     }
-    std::stable_sort(l_oEntries.begin(), l_oEntries.end(), [](const Entry& l_oA, const Entry& l_oB) { return l_oA.m_iOrder < l_oB.m_iOrder; });
-    for (const Entry& l_oE : l_oEntries) {
+    std::stable_sort(l_oEntries.begin(), l_oEntries.end(), [](const sEntry& l_oA, const sEntry& l_oB) { return l_oA.m_iOrder < l_oB.m_iOrder; });
+    for (const sEntry& l_oE : l_oEntries) {
         m_pPreview->addItem(l_oE.m_oLabel);
         m_oPreviewPaths << l_oE.m_oPath;
     }
 }
 
-void UiEditorWindow::f_StartPreviewAt(int l_iIndex) {
+void cUiEditorWindow::f_StartPreviewAt(int l_iIndex) {
     m_pPreview->setCurrentIndex(l_iIndex);
     f_StartPreview(l_iIndex);
 }
 
-void UiEditorWindow::f_StartPreview(int l_iIndex) {
+void cUiEditorWindow::f_StartPreview(int l_iIndex) {
     if (l_iIndex < 0 || l_iIndex >= m_oPreviewPaths.size()) return;
     m_bOpenRelated = true;   // its first document opens once the game shows it (updateRelated)
     m_bPracticeOn = m_oPreviewPaths[l_iIndex] == QStringLiteral("practice");
@@ -485,8 +485,8 @@ void UiEditorWindow::f_StartPreview(int l_iIndex) {
     }
 }
 
-void UiEditorWindow::f_LoadPractice() {
-    RmlUi* l_pR = m_pView->f_Session().f_Rml();
+void cUiEditorWindow::f_LoadPractice() {
+    cRmlUi* l_pR = m_pView->f_Session().f_Rml();
     if (!m_bPracticeOn) { m_oPracticeTimer.stop(); return; }
     if (!l_pR || !l_pR->f_Ready() || !m_pView->f_Session().f_Game() || m_pPracticeDoc) return;   // not up yet: the timer tries again
     m_oPracticeTimer.stop();
@@ -497,7 +497,7 @@ void UiEditorWindow::f_LoadPractice() {
     else statusBar()->showMessage(tr("practice.rml could not be loaded: see Problems"));
 }
 
-void UiEditorWindow::f_OpenPracticeScreen() {
+void cUiEditorWindow::f_OpenPracticeScreen() {
     const int l_iI = m_oPreviewPaths.indexOf(QStringLiteral("practice"));
     if (l_iI < 0) {
         statusBar()->showMessage(tr("The practice screen (docs/examples/ui_tutorial) is not in this copy of the editor's repo"));
@@ -507,8 +507,8 @@ void UiEditorWindow::f_OpenPracticeScreen() {
     f_OpenFile(QStringLiteral("practice.rcss"));
 }
 
-void UiEditorWindow::f_OpenTutorial() {
-    const QString l_oDoc = QDir(m_oDocsDir).filePath(Language::f_Current() == Language::Lang::Chinese ? QStringLiteral("zh_TW/37_UI_EDITOR.md")
+void cUiEditorWindow::f_OpenTutorial() {
+    const QString l_oDoc = QDir(m_oDocsDir).filePath(Language::f_Current() == Language::eLang::Chinese ? QStringLiteral("zh_TW/37_UI_EDITOR.md")
                                                                                                 : QStringLiteral("10_UI_EDITOR.md"));
     if (!QFileInfo::exists(l_oDoc) || !QDesktopServices::openUrl(QUrl::fromLocalFile(l_oDoc))) {
         const QString l_oMsg = tr("The tutorial is docs/gameplay/10_UI_EDITOR.md in the TOMS repo; it could not be opened from here.");
@@ -517,8 +517,8 @@ void UiEditorWindow::f_OpenTutorial() {
     }
 }
 
-void UiEditorWindow::f_FillLanguages() {
-    Game* l_pG = m_pView->f_Session().f_Game();
+void cUiEditorWindow::f_FillLanguages() {
+    cGame* l_pG = m_pView->f_Session().f_Game();
     if (!l_pG) return;
     m_oLangTimer.stop();
     const QSignalBlocker l_oBlock(m_pLang);
@@ -531,38 +531,38 @@ void UiEditorWindow::f_FillLanguages() {
 
 // ---- problems and the inspector ----
 
-void UiEditorWindow::f_AddProblem(int l_iLevel, const QString& l_oMessage) {
-    const uied::Problem l_oP = uied::f_ParseProblem(l_iLevel, l_oMessage);
+void cUiEditorWindow::f_AddProblem(int l_iLevel, const QString& l_oMessage) {
+    const uied::sProblem l_oP = uied::f_ParseProblem(l_iLevel, l_oMessage);
     QString l_oWhere = l_oP.m_oFile.isEmpty() ? QString() : l_oP.m_iLine ? QStringLiteral("%1:%2  ").arg(l_oP.m_oFile).arg(l_oP.m_iLine) : l_oP.m_oFile + QStringLiteral("  ");
     auto* l_pIt = new QListWidgetItem((l_iLevel >= 2 ? QStringLiteral("⛔ ") : QStringLiteral("⚠ ")) + l_oWhere + l_oP.m_oText);
     m_pProblems->addItem(l_pIt);
     m_oProblemTargets << (l_oP.m_oFile.isEmpty() ? QString() : QStringLiteral("%1:%2").arg(l_oP.m_oFile).arg(l_oP.m_iLine));
 }
 
-int UiEditorWindow::f_ProblemCount() const { return m_pProblems->count(); }
+int cUiEditorWindow::f_ProblemCount() const { return m_pProblems->count(); }
 
-int UiEditorWindow::f_ProblemAt(const QString& l_oFile) const {
+int cUiEditorWindow::f_ProblemAt(const QString& l_oFile) const {
     for (const QString& l_oT : m_oProblemTargets)
         if (l_oT.startsWith(l_oFile + QLatin1Char(':'))) return l_oT.section(QLatin1Char(':'), 1).toInt();
     return 0;
 }
 
-void UiEditorWindow::f_OpenProblem(int l_iRow) {
+void cUiEditorWindow::f_OpenProblem(int l_iRow) {
     if (l_iRow < 0 || l_iRow >= m_oProblemTargets.size() || m_oProblemTargets[l_iRow].isEmpty()) return;
     const QStringList l_oParts = m_oProblemTargets[l_iRow].split(QLatin1Char(':'));
     if (f_OpenFile(l_oParts[0]) && l_oParts.size() > 1 && l_oParts[1].toInt() > 0) m_pEdit->f_GoToLine(l_oParts[1].toInt());
 }
 
-void UiEditorWindow::f_OpenRule(int l_iRow) {
+void cUiEditorWindow::f_OpenRule(int l_iRow) {
     if (l_iRow < 0 || l_iRow >= m_oRuleTargets.size()) return;
     const QStringList l_oParts = m_oRuleTargets[l_iRow].split(QLatin1Char(':'));
     if (l_oParts.size() == 2 && f_OpenFile(l_oParts[0])) m_pEdit->f_GoToLine(l_oParts[1].toInt());
 }
 
-void UiEditorWindow::f_InspectNow() {
+void cUiEditorWindow::f_InspectNow() {
     m_pRules->clear();
     m_oRuleTargets.clear();
-    RmlUi* l_pR = m_pView->f_Session().f_Rml();
+    cRmlUi* l_pR = m_pView->f_Session().f_Rml();
     Rml::Context* l_pCtx = l_pR ? l_pR->f_Context() : nullptr;
     Rml::Element* l_pEl = l_pCtx ? l_pCtx->GetHoverElement() : nullptr;
     if (!l_pEl || l_pEl == l_pEl->GetOwnerDocument()) {
@@ -599,7 +599,7 @@ void UiEditorWindow::f_InspectNow() {
         for (const QString& l_oHref : uied::f_LinkedStyleSheets(l_oRml)) {
             const QString l_oSheet = QFileInfo(l_oHref).fileName();
             const QString l_oCss = m_oBuffers.contains(l_oSheet) ? f_Text(l_oSheet) : f_ReadDisk(l_oSheet);
-            for (const uied::RuleHit& l_oH : uied::f_RulesFor(l_oSheet, l_oCss, l_oId, l_oClasses, l_oTag)) {
+            for (const uied::sRuleHit& l_oH : uied::f_RulesFor(l_oSheet, l_oCss, l_oId, l_oClasses, l_oTag)) {
                 m_pRules->addItem(QStringLiteral("%1:%2   %3").arg(l_oH.m_oFile).arg(l_oH.m_iLine).arg(l_oH.m_oText));
                 m_oRuleTargets << QStringLiteral("%1:%2").arg(l_oH.m_oFile).arg(l_oH.m_iLine);
             }
@@ -608,9 +608,9 @@ void UiEditorWindow::f_InspectNow() {
     }
 }
 
-QString UiEditorWindow::f_InspectSummary() const { return m_pInspectLabel->text(); }
+QString cUiEditorWindow::f_InspectSummary() const { return m_pInspectLabel->text(); }
 
-void UiEditorWindow::f_PlaceCursor(int l_iPos) {
+void cUiEditorWindow::f_PlaceCursor(int l_iPos) {
     QTextCursor l_oC = m_pEdit->textCursor();
     l_oC.setPosition(std::clamp(l_iPos, 0, m_pEdit->document()->characterCount() - 1));
     m_pEdit->setTextCursor(l_oC);
@@ -618,7 +618,7 @@ void UiEditorWindow::f_PlaceCursor(int l_iPos) {
 
 // ---- the hint: what the text cursor is on, glowing in the game ----
 
-void UiEditorWindow::f_CursorMoved() {
+void cUiEditorWindow::f_CursorMoved() {
     if (!m_bHintOn || m_oCurrent.isEmpty()) return;
     const QString l_oT = m_pEdit->toPlainText();
     const int l_iPos = m_pEdit->textCursor().position();
@@ -633,15 +633,15 @@ void UiEditorWindow::f_CursorMoved() {
     else m_oHintTimer.start();
 }
 
-void UiEditorWindow::f_DropHint() {
-    RmlUi* l_pR = m_pView->f_Session().f_Rml();
+void cUiEditorWindow::f_DropHint() {
+    cRmlUi* l_pR = m_pView->f_Session().f_Rml();
     if (m_pHintDoc && l_pR && l_pR->f_Context() == m_pHintCtx) m_pHintDoc->Close();
     m_pHintDoc = nullptr;
     m_pHintCtx = nullptr;
 }
 
-void UiEditorWindow::f_UpdateHint() {
-    RmlUi* l_pR = m_pView->f_Session().f_Rml();
+void cUiEditorWindow::f_UpdateHint() {
+    cRmlUi* l_pR = m_pView->f_Session().f_Rml();
     Rml::Context* l_pCtx = l_pR && l_pR->f_Ready() ? l_pR->f_Context() : nullptr;
     if (!l_pCtx) return;
     if (l_pCtx != m_pHintCtx) { m_pHintDoc = nullptr; m_pHintCtx = l_pCtx; }   // a restarted game: its old document went with it
@@ -696,8 +696,8 @@ body { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 
 }
 
 // The documents the game's UI shows now (each .rml), then the style sheets each links, in that order without repeats.
-void UiEditorWindow::f_UpdateRelated() {
-    RmlUi* l_pR = m_pView->f_Session().f_Rml();
+void cUiEditorWindow::f_UpdateRelated() {
+    cRmlUi* l_pR = m_pView->f_Session().f_Rml();
     Rml::Context* l_pCtx = l_pR && l_pR->f_Ready() ? l_pR->f_Context() : nullptr;
     if (!l_pCtx) return;
     QStringList l_oFiles;
@@ -734,4 +734,4 @@ void UiEditorWindow::f_UpdateRelated() {
         if (!m_oRelated.contains(m_oCurrent)) f_OpenFile(l_oRmls.last());   // the last shown is the one on top
     }
 }
-int UiEditorWindow::f_InspectRuleCount() const { return m_oRuleTargets.size(); }
+int cUiEditorWindow::f_InspectRuleCount() const { return m_oRuleTargets.size(); }

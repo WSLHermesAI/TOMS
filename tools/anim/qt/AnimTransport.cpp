@@ -20,25 +20,25 @@ using namespace animed;
 
 // ---- AnimScrubber -------------------------------------------------------------------------------
 
-AnimScrubber::AnimScrubber(AnimDocument* l_pDoc, QWidget* l_pParent)
+cAnimScrubber::cAnimScrubber(cAnimDocument* l_pDoc, QWidget* l_pParent)
     : QWidget(l_pParent)
     , m_pDoc(l_pDoc)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     setToolTip(tr("Playhead: click or drag (snaps to the selected node's keys)"));
-    connect(l_pDoc, &AnimDocument::f_TimeChanged, this, qOverload<>(&QWidget::update));
-    connect(l_pDoc, &AnimDocument::f_FileChanged, this, qOverload<>(&QWidget::update));
-    connect(l_pDoc, &AnimDocument::f_SelectionChanged, this, qOverload<>(&QWidget::update));
-    connect(l_pDoc, &AnimDocument::f_ClipChanged, this, qOverload<>(&QWidget::update));
+    connect(l_pDoc, &cAnimDocument::f_TimeChanged, this, qOverload<>(&QWidget::update));
+    connect(l_pDoc, &cAnimDocument::f_FileChanged, this, qOverload<>(&QWidget::update));
+    connect(l_pDoc, &cAnimDocument::f_SelectionChanged, this, qOverload<>(&QWidget::update));
+    connect(l_pDoc, &cAnimDocument::f_ClipChanged, this, qOverload<>(&QWidget::update));
 }
 
-float AnimScrubber::f_Span() const { return std::max({m_pDoc->f_Duration(), m_pDoc->f_Time(), 0.001f}); }
+float cAnimScrubber::f_Span() const { return std::max({m_pDoc->f_Duration(), m_pDoc->f_Time(), 0.001f}); }
 
-QRectF AnimScrubber::f_Track() const { return QRectF(8, 4, width() - 16, height() - 8); }
+QRectF cAnimScrubber::f_Track() const { return QRectF(8, 4, width() - 16, height() - 8); }
 
-void AnimScrubber::paintEvent(QPaintEvent*)
+void cAnimScrubber::paintEvent(QPaintEvent*)
 {
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     QPainter l_oP(this);
     l_oP.setRenderHint(QPainter::Antialiasing);
     const QRectF l_oTr = f_Track();
@@ -56,7 +56,7 @@ void AnimScrubber::paintEvent(QPaintEvent*)
     const double l_dStep = l_fS > 20 ? 1.0 : l_fS > 2 ? 0.5 : 0.1;
     for (double l_dT = 0; l_dT <= l_fS + 1e-6; l_dT += l_dStep) l_oP.drawLine(QPointF(l_fnX(l_dT), l_oTr.bottom() - 4), QPointF(l_fnX(l_dT), l_oTr.bottom()));
     // The selected node's keys.
-    if (const toms::anim::Node* l_pN = m_pDoc->f_SelectedNode()) {
+    if (const toms::anim::sNode* l_pN = m_pDoc->f_SelectedNode()) {
         l_oP.setPen(QPen(l_oTc.m_oKey.darker(160), 1));
         l_oP.setBrush(l_oTc.m_oKey);
         for (float l_fT : f_UnionKeyTimes(*l_pN)) {
@@ -70,35 +70,35 @@ void AnimScrubber::paintEvent(QPaintEvent*)
     l_oP.drawLine(QPointF(l_dPx, 1), QPointF(l_dPx, height() - 1));
 }
 
-float AnimScrubber::f_TimeAt(double l_dPx) const
+float cAnimScrubber::f_TimeAt(double l_dPx) const
 {
     const QRectF l_oTr = f_Track();
     float l_fT = float(std::clamp((l_dPx - l_oTr.left()) / l_oTr.width(), 0.0, 1.0) * f_Span());
-    if (const toms::anim::Node* l_pN = m_pDoc->f_SelectedNode())
+    if (const toms::anim::sNode* l_pN = m_pDoc->f_SelectedNode())
         for (float l_fK : f_UnionKeyTimes(*l_pN))
             if (std::fabs((l_fK - l_fT) / f_Span() * l_oTr.width()) < 5) l_fT = l_fK;
     return l_fT;
 }
 
-void AnimScrubber::f_Seek(double l_dPx)
+void cAnimScrubber::f_Seek(double l_dPx)
 {
     m_pDoc->f_SetTime(f_TimeAt(l_dPx));
     emit f_Scrubbed();
 }
 
-void AnimScrubber::mousePressEvent(QMouseEvent* l_pE)
+void cAnimScrubber::mousePressEvent(QMouseEvent* l_pE)
 {
     if (l_pE->button() == Qt::LeftButton) f_Seek(l_pE->position().x());
 }
 
-void AnimScrubber::mouseMoveEvent(QMouseEvent* l_pE)
+void cAnimScrubber::mouseMoveEvent(QMouseEvent* l_pE)
 {
     if (l_pE->buttons() & Qt::LeftButton) f_Seek(l_pE->position().x());
 }
 
 // ---- AnimTransport ------------------------------------------------------------------------------
 
-AnimTransport::AnimTransport(AnimDocument* l_pDoc, QWidget* l_pParentWidget)
+cAnimTransport::cAnimTransport(cAnimDocument* l_pDoc, QWidget* l_pParentWidget)
     : QObject(l_pParentWidget)
     , m_pDoc(l_pDoc)
     , m_pToolBar(new QToolBar(tr("Transport"), l_pParentWidget))
@@ -107,12 +107,12 @@ AnimTransport::AnimTransport(AnimDocument* l_pDoc, QWidget* l_pParentWidget)
     m_pToolBar->setObjectName(QStringLiteral("AnimTransportBar"));
     m_pToolBar->setIconSize(QSize(18, 18));
     m_pToolBar->setMovable(false);
-    m_pPlay = m_pToolBar->addAction(Icons::f_Icon(Icons::Id::Play), tr("Play / Pause"));
+    m_pPlay = m_pToolBar->addAction(Icons::f_Icon(Icons::eId::Play), tr("Play / Pause"));
     m_pPlay->setShortcut(QKeySequence(Qt::Key_Space));
     m_pPlay->setToolTip(tr("Play / pause from the playhead (Space)"));
-    m_pStop = m_pToolBar->addAction(Icons::f_Icon(Icons::Id::Stop), tr("Stop"));
+    m_pStop = m_pToolBar->addAction(Icons::f_Icon(Icons::eId::Stop), tr("Stop"));
     m_pStop->setToolTip(tr("Stop and go back to 0"));
-    m_pLoop = m_pToolBar->addAction(Icons::f_Icon(Icons::Id::Loop), tr("Loop Preview"));
+    m_pLoop = m_pToolBar->addAction(Icons::f_Icon(Icons::eId::Loop), tr("Loop Preview"));
     m_pLoop->setCheckable(true);
     m_pLoop->setToolTip(tr("Preview as a loop, whatever the clip's play count"));
     m_pToolBar->addSeparator();
@@ -130,15 +130,15 @@ AnimTransport::AnimTransport(AnimDocument* l_pDoc, QWidget* l_pParentWidget)
     m_pTimeSpin->setToolTip(tr("Playhead time"));
     m_pTimeSpin->setMinimumWidth(90);
     m_pToolBar->addWidget(m_pTimeSpin);
-    m_pScrubber = new AnimScrubber(l_pDoc, m_pToolBar);
+    m_pScrubber = new cAnimScrubber(l_pDoc, m_pToolBar);
     m_pToolBar->addWidget(m_pScrubber);
     m_pDuration = new QLabel(m_pToolBar);
     m_pDuration->setContentsMargins(6, 0, 6, 0);
     m_pDuration->setMinimumWidth(80);
     m_pToolBar->addWidget(m_pDuration);
 
-    connect(m_pPlay, &QAction::triggered, this, &AnimTransport::f_TogglePlay);
-    connect(m_pStop, &QAction::triggered, this, &AnimTransport::f_Stop);
+    connect(m_pPlay, &QAction::triggered, this, &cAnimTransport::f_TogglePlay);
+    connect(m_pStop, &QAction::triggered, this, &cAnimTransport::f_Stop);
     connect(m_pLoop, &QAction::toggled, this, [this] {
         if (m_bPlaying) f_Restart(m_pDoc->f_Time());
     });
@@ -146,36 +146,36 @@ AnimTransport::AnimTransport(AnimDocument* l_pDoc, QWidget* l_pParentWidget)
         f_Pause();
         m_pDoc->f_SetTime(float(l_dV));
     });
-    connect(m_pScrubber, &AnimScrubber::f_Scrubbed, this, &AnimTransport::f_Pause);
-    connect(m_pTimer, &QTimer::timeout, this, &AnimTransport::f_Tick);
-    connect(l_pDoc, &AnimDocument::f_TimeChanged, this, [this] {
+    connect(m_pScrubber, &cAnimScrubber::f_Scrubbed, this, &cAnimTransport::f_Pause);
+    connect(m_pTimer, &QTimer::timeout, this, &cAnimTransport::f_Tick);
+    connect(l_pDoc, &cAnimDocument::f_TimeChanged, this, [this] {
         if (m_bPlaying && !m_bSettingTime) f_Pause();   // someone moved the playhead
         f_UpdateWidgets();
     });
-    connect(l_pDoc, &AnimDocument::f_FileChanged, this, [this] {
+    connect(l_pDoc, &cAnimDocument::f_FileChanged, this, [this] {
         if (m_bPlaying) f_Restart(m_pDoc->f_Time());   // play the edited clip from here on
         f_UpdateWidgets();
     });
-    connect(l_pDoc, &AnimDocument::f_ClipChanged, this, [this] {
+    connect(l_pDoc, &cAnimDocument::f_ClipChanged, this, [this] {
         f_Pause();
         f_UpdateWidgets();
     });
-    connect(l_pDoc, &AnimDocument::f_FileReset, this, &AnimTransport::f_Pause);
+    connect(l_pDoc, &cAnimDocument::f_FileReset, this, &cAnimTransport::f_Pause);
     f_UpdateWidgets();
 }
 
-void AnimTransport::f_UpdateWidgets()
+void cAnimTransport::f_UpdateWidgets()
 {
     const QSignalBlocker l_oB(m_pTimeSpin);
     m_pTimeSpin->setValue(m_pDoc->f_Time());
-    const toms::anim::Clip* l_pC = m_pDoc->f_Clip();
+    const toms::anim::sClip* l_pC = m_pDoc->f_Clip();
     m_pDuration->setText(l_pC ? tr("/ %1 s%2").arg(l_pC->f_Duration(), 0, 'f', 3).arg(l_pC->m_iPlayCount < 0 ? tr("  loop") : QString()) : QString());
-    m_pPlay->setIcon(Icons::f_Icon(m_bPlaying ? Icons::Id::Pause : Icons::Id::Play));
+    m_pPlay->setIcon(Icons::f_Icon(m_bPlaying ? Icons::eId::Pause : Icons::eId::Play));
 }
 
-void AnimTransport::f_Restart(float l_fAtTime)
+void cAnimTransport::f_Restart(float l_fAtTime)
 {
-    const toms::anim::Clip* l_pC = m_pDoc->f_Clip();
+    const toms::anim::sClip* l_pC = m_pDoc->f_Clip();
     if (!l_pC) return;
     m_oClip = *l_pC;
     if (m_pLoop->isChecked()) m_oClip.m_iPlayCount = -1;
@@ -189,9 +189,9 @@ void AnimTransport::f_Restart(float l_fAtTime)
     m_dCarryMs = 0;
 }
 
-void AnimTransport::f_Play()
+void cAnimTransport::f_Play()
 {
-    const toms::anim::Clip* l_pC = m_pDoc->f_Clip();
+    const toms::anim::sClip* l_pC = m_pDoc->f_Clip();
     if (!l_pC || m_bPlaying) return;
     float l_fT = m_pDoc->f_Time();
     if (l_fT >= l_pC->f_Duration() - 1e-4f) l_fT = 0;
@@ -203,7 +203,7 @@ void AnimTransport::f_Play()
     emit f_PlayingChanged(true);
 }
 
-void AnimTransport::f_Pause()
+void cAnimTransport::f_Pause()
 {
     if (!m_bPlaying) return;
     m_bPlaying = false;
@@ -213,19 +213,19 @@ void AnimTransport::f_Pause()
     emit f_PlayingChanged(false);
 }
 
-void AnimTransport::f_TogglePlay()
+void cAnimTransport::f_TogglePlay()
 {
     if (m_bPlaying) f_Pause();
     else f_Play();
 }
 
-void AnimTransport::f_Stop()
+void cAnimTransport::f_Stop()
 {
     f_Pause();
     m_pDoc->f_SetTime(0);
 }
 
-void AnimTransport::f_Tick()
+void cAnimTransport::f_Tick()
 {
     const double l_dSpeed = m_pSpeed->currentData().toDouble();
     m_dCarryMs += double(m_oClock.restart()) * l_dSpeed;
@@ -234,7 +234,7 @@ void AnimTransport::f_Tick()
     if (l_iWhole > 0) f_Advance(l_iWhole);
 }
 
-void AnimTransport::f_Advance(int l_iMs)
+void cAnimTransport::f_Advance(int l_iMs)
 {
     if (!m_bPlaying) {
         f_Play();
@@ -261,9 +261,9 @@ void AnimTransport::f_Advance(int l_iMs)
     }
 }
 
-void AnimTransport::f_StepKey(int l_iDirection)
+void cAnimTransport::f_StepKey(int l_iDirection)
 {
-    const toms::anim::Node* l_pN = m_pDoc->f_SelectedNode();
+    const toms::anim::sNode* l_pN = m_pDoc->f_SelectedNode();
     if (!l_pN) return;
     f_Pause();
     const float l_fT = m_pDoc->f_Time();

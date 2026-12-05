@@ -15,22 +15,22 @@
 
 namespace toms {
 
-enum class EquipmentSlot { Weapon, Armor, Talent };
-const char* f_ToString(EquipmentSlot l_eS);
-EquipmentSlot f_EquipmentSlotFromString(const std::string& l_strS);   // unrecognized -> Weapon (fail-safe default)
+enum class eEquipmentSlot { Weapon, Armor, Talent };
+const char* f_ToString(eEquipmentSlot l_eS);
+eEquipmentSlot f_EquipmentSlotFromString(const std::string& l_strS);   // unrecognized -> Weapon (fail-safe default)
 
-struct EquipmentDefinition {
+struct sEquipmentDefinition {
     std::string m_strId, m_strSprite;
     // Raw json (plain string or {code:text} multi-language map) -- resolve via
     // Locale::field() at display time, not here (equipmentFromJson has no Locale access,
     // and is called before the title phase sets the player's language anyway).
     nlohmann::json m_jName, m_jDesc;
-    EquipmentSlot m_eSlot = EquipmentSlot::Weapon;
+    eEquipmentSlot m_eSlot = eEquipmentSlot::Weapon;
     int m_iStatAtk = 0, m_iStatDef = 0;
     // Every other bonus the piece gives while worn, by id -- the attributes of data/stats.json
     // ("str", "dex", ...). Read for the player menu's Status tab; no battle rule uses them yet.
     std::map<std::string, int> m_mapStats;
-    PowerBarParams m_oBar;              // baseline geometry by default (PowerBarParams{})
+    sPowerBarParams m_oBar;              // baseline geometry by default (PowerBarParams{})
     float m_fMaxMult = 2.0f;            // attack power ceiling -- meaningful for weapons only
     // Talent id (talent slot only) -- a small string switched on by the talent*() functions
     // below, not a scripting hook, matching this project's `action`/`kind` enum convention.
@@ -56,34 +56,34 @@ struct EquipmentDefinition {
     }
 };
 
-nlohmann::json f_ToJson(const EquipmentDefinition& l_oD);
-EquipmentDefinition f_EquipmentFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sEquipmentDefinition& l_oD);
+sEquipmentDefinition f_EquipmentFromJson(const nlohmann::json& l_jJ);
 
 // What's currently equipped in each slot -- an empty id means nothing equipped there.
-struct EquippedSet {
+struct sEquippedSet {
     std::string m_strWeaponId, m_strArmorId, m_strTalentId;
 };
 
 // Adds the equipped weapon/armor's flat stat bonuses on top of already-computed base atk/def
 // (level-up + gem/potion bonuses are a separate, earlier layer in the stack -- see
 // docs/design/MAIN_BATTLE_SCENE_DESIGN.md §6.2). An empty/unknown slot contributes 0, never throws.
-void f_ApplyEquipmentStats(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs,
+void f_ApplyEquipmentStats(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs,
                           int& l_iAtk, int& l_iDef);
 
 // S7: every active id granted by whatever is CURRENTLY equipped (weapon, then armor, then
 // talent) -- today's content has at most one across all three slots, so "first across slots" is
 // not yet a real ordering decision. An empty/unknown slot contributes nothing.
-std::vector<std::string> f_EquippedActives(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs);
+std::vector<std::string> f_EquippedActives(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs);
 
 // The equipped weapon's Attack Bar params (or PowerBarParams{}'s baseline geometry if none
 // equipped), with the equipped talent's rampTime modifier applied if it has one (e.g. Focus
 // stretches rampTime by 25% on both bars -- see talentRampTimeMultiplier()).
-PowerBarParams f_EffectiveAttackBar(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs);
+sPowerBarParams f_EffectiveAttackBar(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs);
 // Same, for the equipped armor's Defense Bar params.
-PowerBarParams f_EffectiveDefenseBar(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs);
+sPowerBarParams f_EffectiveDefenseBar(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs);
 // The equipped weapon's maxMult (attack power ceiling), or 2.0 (baseline) if none equipped,
 // with the equipped talent's ceiling bonus applied if it has one (e.g. Berserker +15%).
-float f_EffectiveMaxMult(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs);
+float f_EffectiveMaxMult(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs);
 
 // Talent effects (docs/design/MAIN_BATTLE_SCENE_DESIGN.md §4.2/§4.3) -- small, explicit functions rather
 // than a scripting hook. Each returns a neutral/no-op value for any talentId it doesn't

@@ -47,8 +47,8 @@ QJsonObject f_ReadScenarioAt(const QString& l_oFile, int l_iDepth) {
 QJsonObject f_ReadScenario(const QString& l_oFile) { return f_ReadScenarioAt(l_oFile, 0); }
 
 QString f_PreviewLabel(const QJsonObject& l_oSc, const QString& l_oFolder, int* l_pOrder) {
-    struct Screen { const char* m_pszScene; const char* m_pszName; int m_iOrder; };
-    static const Screen l_arrScreens[] = {
+    struct sScreen { const char* m_pszScene; const char* m_pszName; int m_iOrder; };
+    static const sScreen l_arrScreens[] = {
         {"title", "Title screen", 0},           {"stage", "Map and HUD", 10},        {"menu", "Player menu", 20},
         {"saveLoad", "Save / Load", 30},        {"stageSelect", "Stage select", 31}, {"stairsConfirm", "Stairs: go up / down?", 32},
         {"notice", "Notice", 33},               {"dialogue", "Dialogue", 40},        {"talk", "Talking to an NPC", 41},
@@ -61,7 +61,7 @@ QString f_PreviewLabel(const QJsonObject& l_oSc, const QString& l_oFolder, int* 
     const QString l_oScene = l_oSc.value(QStringLiteral("scene")).toString();
     QString l_oName = l_oScene.isEmpty() ? QStringLiteral("Game") : l_oScene;
     int l_iO = 90;
-    for (const Screen& l_oS : l_arrScreens)
+    for (const sScreen& l_oS : l_arrScreens)
         if (l_oScene == QLatin1String(l_oS.m_pszScene)) { l_oName = QString::fromLatin1(l_oS.m_pszName); l_iO = l_oS.m_iOrder; }
     if (l_oScene == QStringLiteral("menu")) {   // one entry per tab, in the tabs' order
         const QString l_oTab = l_oSc.value(QStringLiteral("menu")).toObject().value(QStringLiteral("tab")).toString();
@@ -114,8 +114,8 @@ QStringList f_SelectorsAtRcss(const QString& l_oCss0, int l_iPos) {
     }
     l_iPos = std::clamp(l_iPos, 0, (int)l_oCss.size());
     // walk the blocks: each "{" starts a rule (or an @media block) whose selector began after the last "{" / "}" / ";"
-    struct Open { int m_iSelStart, m_iBrace; bool m_bAt; };
-    std::vector<Open> l_vStack;
+    struct sOpen { int m_iSelStart, m_iBrace; bool m_bAt; };
+    std::vector<sOpen> l_vStack;
     int l_iSegStart = 0;
     for (int l_iI = 0; l_iI < l_oCss.size(); l_iI++) {
         const QChar l_oCh = l_oCss[l_iI];
@@ -127,7 +127,7 @@ QStringList f_SelectorsAtRcss(const QString& l_oCss0, int l_iPos) {
             l_iSegStart = l_iI + 1;
         } else if (l_oCh == QLatin1Char('}')) {
             if (!l_vStack.empty()) {
-                const Open l_oO = l_vStack.back();
+                const sOpen l_oO = l_vStack.back();
                 l_vStack.pop_back();
                 if (!l_oO.m_bAt && l_iPos >= l_oO.m_iSelStart && l_iPos <= l_iI) {   // the cursor is in this rule: its selector or its block
                     QStringList l_oOut;
@@ -181,9 +181,9 @@ int f_LineOfTagWithClasses(const QString& l_oRmlText, const QString& l_oTag, con
     return 0;
 }
 
-QList<RuleHit> f_RulesFor(const QString& l_oFile, const QString& l_oRcssText, const QString& l_oId, const QStringList& l_oClasses,
+QList<sRuleHit> f_RulesFor(const QString& l_oFile, const QString& l_oRcssText, const QString& l_oId, const QStringList& l_oClasses,
                         const QString& l_oTag) {
-    QList<RuleHit> l_oOut;
+    QList<sRuleHit> l_oOut;
     QStringList l_oPatterns;   // a selector token: #id, .class, or the tag as a whole word not after # . -
     if (!l_oId.isEmpty()) l_oPatterns << QStringLiteral("#%1(?![\\w-])").arg(QRegularExpression::escape(l_oId));
     for (const QString& l_oC : l_oClasses) l_oPatterns << QStringLiteral("\\.%1(?![\\w-])").arg(QRegularExpression::escape(l_oC));
@@ -229,8 +229,8 @@ QList<RuleHit> f_RulesFor(const QString& l_oFile, const QString& l_oRcssText, co
     return l_oOut;
 }
 
-Problem f_ParseProblem(int l_iLevel, const QString& l_oMessage) {
-    Problem l_oP;
+sProblem f_ParseProblem(int l_iLevel, const QString& l_oMessage) {
+    sProblem l_oP;
     l_oP.m_iLevel = l_iLevel;
     l_oP.m_oText = l_oMessage.trimmed();
     static const QRegularExpression l_oFile(QStringLiteral(R"(([\w\-]+\.(?:rml|rcss))\b)"));

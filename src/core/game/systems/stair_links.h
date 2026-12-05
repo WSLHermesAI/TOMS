@@ -22,7 +22,7 @@
 
 namespace toms {
 
-struct StairLink {
+struct sStairLink {
     bool m_bUp = true;              // "dir": "up" (else "down")
     std::string m_strTo;              // the floor it leads to
     std::vector<std::string> m_vUnlockEvents;   // "unlock": eventDone + eventsDone -- all must be finished; empty: open
@@ -45,12 +45,12 @@ inline std::vector<std::string> f_UnlockEventsFromJson(const nlohmann::json& l_j
 }
 
 // The spec's `stairs` list. Entries without a `to` are dropped; an unknown `dir` reads as "up".
-inline std::vector<StairLink> f_StairLinksFromJson(const nlohmann::json& l_jArr) {
-    std::vector<StairLink> l_vOut;
+inline std::vector<sStairLink> f_StairLinksFromJson(const nlohmann::json& l_jArr) {
+    std::vector<sStairLink> l_vOut;
     if (!l_jArr.is_array()) return l_vOut;
     for (const auto& l_jJ : l_jArr) {
         if (!l_jJ.is_object() || !l_jJ.contains(toms::field::g_pszTo) || !l_jJ[toms::field::g_pszTo].is_string()) continue;
-        StairLink l_oS;
+        sStairLink l_oS;
         l_oS.m_bUp = l_jJ.value(toms::field::g_pszDir, std::string(toms::stair_dir::g_pszUp)) != toms::stair_dir::g_pszDown;
         l_oS.m_strTo = l_jJ[toms::field::g_pszTo].get<std::string>();
         if (l_jJ.contains(toms::field::g_pszUnlock) && l_jJ[toms::field::g_pszUnlock].is_object()) l_oS.m_vUnlockEvents = f_UnlockEventsFromJson(l_jJ[toms::field::g_pszUnlock]);
@@ -60,17 +60,17 @@ inline std::vector<StairLink> f_StairLinksFromJson(const nlohmann::json& l_jArr)
 }
 
 // A floor with no `stairs` list: its old up / down pair (either may be "": no such stair).
-inline std::vector<StairLink> f_DefaultStairLinks(const std::string& l_strUp, const std::string& l_strDown) {
-    std::vector<StairLink> l_vOut;
-    if (!l_strUp.empty()) { StairLink l_oS; l_oS.m_bUp = true; l_oS.m_strTo = l_strUp; l_vOut.push_back(l_oS); }
-    if (!l_strDown.empty()) { StairLink l_oS; l_oS.m_bUp = false; l_oS.m_strTo = l_strDown; l_vOut.push_back(l_oS); }
+inline std::vector<sStairLink> f_DefaultStairLinks(const std::string& l_strUp, const std::string& l_strDown) {
+    std::vector<sStairLink> l_vOut;
+    if (!l_strUp.empty()) { sStairLink l_oS; l_oS.m_bUp = true; l_oS.m_strTo = l_strUp; l_vOut.push_back(l_oS); }
+    if (!l_strDown.empty()) { sStairLink l_oS; l_oS.m_bUp = false; l_oS.m_strTo = l_strDown; l_vOut.push_back(l_oS); }
     return l_vOut;
 }
 
 // Gives every stair its tile. A legend entry "stairs_up:F96" marks the stair up to F96; those tiles are turned
 // into plain 'U' / 'D' (so drawing and walking treat them like any stair). The remaining 'U' / 'D' tiles, read
 // row by row, go to the remaining stairs of that direction in list order.
-inline void f_PlaceStairLinks(std::vector<StairLink>& l_vLinks, std::vector<std::string>& l_vTiles,
+inline void f_PlaceStairLinks(std::vector<sStairLink>& l_vLinks, std::vector<std::string>& l_vTiles,
                             const std::map<std::string, std::string>& l_mapLegend) {
     std::map<char, std::pair<bool, std::string>> l_mapNamed;   // tile char -> (up, to)
     for (const auto& [l_strCh, l_strKind] : l_mapLegend) {
@@ -86,28 +86,28 @@ inline void f_PlaceStairLinks(std::vector<StairLink>& l_vLinks, std::vector<std:
             const char l_cC = l_vTiles[l_iY][l_iX];
             auto l_itN = l_mapNamed.find(l_cC);
             if (l_itN != l_mapNamed.end()) {
-                for (StairLink& l_oS : l_vLinks)
+                for (sStairLink& l_oS : l_vLinks)
                     if (l_oS.m_iX < 0 && l_oS.m_bUp == l_itN->second.first && l_oS.m_strTo == l_itN->second.second) { l_oS.m_iX = l_iX; l_oS.m_iY = l_iY; break; }
                 l_vTiles[l_iY][l_iX] = l_itN->second.first ? 'U' : 'D';
             } else if (l_cC == 'U') l_arrPlain[0].push_back({l_iX, l_iY});
             else if (l_cC == 'D') l_arrPlain[1].push_back({l_iX, l_iY});
         }
     size_t l_arrNext[2] = {0, 0};
-    for (StairLink& l_oS : l_vLinks) {
+    for (sStairLink& l_oS : l_vLinks) {
         if (l_oS.m_iX >= 0) continue;
         const int l_iK = l_oS.m_bUp ? 0 : 1;
         if (l_arrNext[l_iK] < l_arrPlain[l_iK].size()) { l_oS.m_iX = l_arrPlain[l_iK][l_arrNext[l_iK]].first; l_oS.m_iY = l_arrPlain[l_iK][l_arrNext[l_iK]].second; l_arrNext[l_iK]++; }
     }
 }
 
-inline const StairLink* f_StairAt(const std::vector<StairLink>& l_vLinks, int l_iX, int l_iY) {
-    for (const StairLink& l_oS : l_vLinks) if (l_oS.m_iX == l_iX && l_oS.m_iY == l_iY) return &l_oS;
+inline const sStairLink* f_StairAt(const std::vector<sStairLink>& l_vLinks, int l_iX, int l_iY) {
+    for (const sStairLink& l_oS : l_vLinks) if (l_oS.m_iX == l_iX && l_oS.m_iY == l_iY) return &l_oS;
     return nullptr;
 }
 
 // Where a player coming from `fromFloor` lands (section 3.3): the stair that leads back there, else the first
 // stair of the other direction (a climb lands on a stair down), else -1.
-inline int f_ArrivalStair(const std::vector<StairLink>& l_vLinks, const std::string& l_strFromFloor, bool l_bClimbedUp) {
+inline int f_ArrivalStair(const std::vector<sStairLink>& l_vLinks, const std::string& l_strFromFloor, bool l_bClimbedUp) {
     for (size_t l_nI = 0; l_nI < l_vLinks.size(); l_nI++)
         if (l_vLinks[l_nI].m_iX >= 0 && l_vLinks[l_nI].m_strTo == l_strFromFloor && l_vLinks[l_nI].m_bUp != l_bClimbedUp) return (int)l_nI;
     for (size_t l_nI = 0; l_nI < l_vLinks.size(); l_nI++)

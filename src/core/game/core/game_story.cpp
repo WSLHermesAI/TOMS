@@ -12,27 +12,27 @@
 
 using namespace toms::game_detail;
 
-void Game::f_StartDialogue(const std::string& l_strNpc) {
+void cGame::f_StartDialogue(const std::string& l_strNpc) {
     m_strDlgNpc = l_strNpc;
     m_strDlgSpeaker.clear();
     m_strDlgTalkNpc.clear();
-    f_OpenDialogue(f_ReadDialogue(l_strNpc), DlgMode::Plain);
+    f_OpenDialogue(f_ReadDialogue(l_strNpc), eDlgMode::Plain);
 }
 
-nlohmann::json Game::f_ReadDialogue(const std::string& l_strId) const {
+nlohmann::json cGame::f_ReadDialogue(const std::string& l_strId) const {
     if (l_strId.empty()) return nlohmann::json();
     return f_ReadJsonFile(f_PathFor(toms::pattern::g_pszDialogue, l_strId));
 }
 
-bool Game::f_Holds(const nlohmann::json& l_jCondition) const {
-    return toms::f_Evaluate(l_jCondition, GameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped, &m_strCurStage));
+bool cGame::f_Holds(const nlohmann::json& l_jCondition) const {
+    return toms::f_Evaluate(l_jCondition, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped, &m_strCurStage));
 }
 
 // The game's answers to talk_system's questions.
 namespace {
-class GameTalkQuery : public toms::talk::TalkQuery {
+class cGameTalkQuery : public toms::talk::cTalkQuery {
 public:
-    GameTalkQuery(std::function<bool(const nlohmann::json&)> l_fnHolds, const toms::RunStoryState& l_oRun, std::mt19937& l_oRng)
+    cGameTalkQuery(std::function<bool(const nlohmann::json&)> l_fnHolds, const toms::cRunStoryState& l_oRun, std::mt19937& l_oRng)
         : m_fnHolds(std::move(l_fnHolds)), m_oRun(l_oRun), m_oRng(l_oRng) {}
     bool f_Holds(const nlohmann::json& l_jC) const override { return m_fnHolds(l_jC); }
     bool f_EventStarted(const std::string& l_strId) const override { return m_oRun.f_EventStarted(l_strId); }
@@ -41,18 +41,18 @@ public:
     int f_Random(int l_iN) override { return l_iN <= 1 ? 0 : std::uniform_int_distribution<int>(0, l_iN - 1)(m_oRng); }
 private:
     std::function<bool(const nlohmann::json&)> m_fnHolds;
-    const toms::RunStoryState& m_oRun;
+    const toms::cRunStoryState& m_oRun;
     std::mt19937& m_oRng;
 };
 }  // namespace
 
-bool Game::f_OpenDialogue(const nlohmann::json& l_jData, DlgMode l_eMode) {
+bool cGame::f_OpenDialogue(const nlohmann::json& l_jData, eDlgMode l_eMode) {
     m_vDlgChoices.clear();
     m_jDlgData = l_jData;
     m_eDlgMode = l_eMode;
-    if (l_eMode != DlgMode::Topic && l_eMode != DlgMode::After) m_strDlgEvent.clear();
-    m_bDlgFinishOnClose = l_eMode == DlgMode::Topic && l_jData.is_object() && l_jData.value(toms::field::g_pszFinishOnClose, false);
-    GameTalkQuery l_oQ([this](const nlohmann::json& l_jC) { return f_Holds(l_jC); }, m_oRun, m_oTalkRng);
+    if (l_eMode != eDlgMode::Topic && l_eMode != eDlgMode::After) m_strDlgEvent.clear();
+    m_bDlgFinishOnClose = l_eMode == eDlgMode::Topic && l_jData.is_object() && l_jData.value(toms::field::g_pszFinishOnClose, false);
+    cGameTalkQuery l_oQ([this](const nlohmann::json& l_jC) { return f_Holds(l_jC); }, m_oRun, m_oTalkRng);
     const std::string l_strStart = toms::talk::f_StartNode(l_jData, l_oQ);
     if (l_strStart.empty()) { m_bInDialogue = false; return false; }
     m_bInDialogue = true;
@@ -63,7 +63,7 @@ bool Game::f_OpenDialogue(const nlohmann::json& l_jData, DlgMode l_eMode) {
     return m_bInDialogue;
 }
 
-void Game::f_EnterNode(const std::string& l_strNode) {
+void cGame::f_EnterNode(const std::string& l_strNode) {
     m_vDlgChoices.clear();
     if (!m_jDlgData.contains(toms::field::g_pszNodes) || !m_jDlgData[toms::field::g_pszNodes].contains(l_strNode)) {
         f_EndDialogue(); return;   // missing node -> close safely (no nlohmann throw / abort)
@@ -76,9 +76,9 @@ void Game::f_EnterNode(const std::string& l_strNode) {
         // via the shared Condition Evaluator (condition.h).
         if (l_jC.contains(toms::field::g_pszRequires) && !f_Holds(l_jC[toms::field::g_pszRequires])) continue;
         if (l_jC.value(toms::field::g_pszWeaponTrial, false)) {   // one "Try the ..." a weapon of data/weapon_trial.json, in its order
-            for (const TrialWeapon& l_oW : m_vTrialWeapons) {
+            for (const sTrialWeapon& l_oW : m_vTrialWeapons) {
                 if (!m_mapEquipmentDefs.count(l_oW.m_strId)) continue;   // (a weapon the items do not have)
-                DialogueChoice l_oTry;
+                sDialogueChoice l_oTry;
                 l_oTry.m_strLabel = m_oLocale.f_Field(l_oW.m_jLabel);
                 l_oTry.m_jAction = {{toms::field::g_pszType, "tryWeapon"}, {toms::field::g_pszWeapon, l_oW.m_strId}};   // name-ok (the action's type)
                 l_oTry.m_strId = l_oW.m_strId;
@@ -86,7 +86,7 @@ void Game::f_EnterNode(const std::string& l_strNode) {
             }
             continue;
         }
-        DialogueChoice l_oCh;
+        sDialogueChoice l_oCh;
         l_oCh.m_strLabel = l_jC.contains(toms::field::g_pszLabel) ? m_oLocale.f_Field(l_jC[toms::field::g_pszLabel]) : "";
         l_oCh.m_strNext  = l_jC.contains(toms::field::g_pszNext) && l_jC[toms::field::g_pszNext].is_string() ? l_jC[toms::field::g_pszNext].get<std::string>() : "";
         if (l_jC.contains(toms::field::g_pszAction)) l_oCh.m_jAction = l_jC[toms::field::g_pszAction];
@@ -100,26 +100,26 @@ void Game::f_EnterNode(const std::string& l_strNode) {
     m_iDlgSel = 0;
 }
 
-void Game::f_ChooseDialogue(int l_iIdx) {
+void cGame::f_ChooseDialogue(int l_iIdx) {
     if (!m_bInDialogue) return;
     if (l_iIdx < 0 || l_iIdx >= (int)m_vDlgChoices.size()) return;
     f_MarkProgressDirty();   // dialogue choices move story flags/beats, which the meta save holds
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     auto l_oCh = m_vDlgChoices[l_iIdx];   // copy: runDialogueAction (e.g. enterBattle) may resize dlgChoices
-    toms::f_GlobalEventBus().f_Publish(toms::ChoiceMade{m_strDlgNpc, l_oCh.m_strLabel});
-    if (m_eDlgMode == DlgMode::Menu) {   // the topic menu: the action says which line (openTopicMenu)
+    toms::f_GlobalEventBus().f_Publish(toms::sChoiceMade{m_strDlgNpc, l_oCh.m_strLabel});
+    if (m_eDlgMode == eDlgMode::Menu) {   // the topic menu: the action says which line (openTopicMenu)
         const std::string l_strPick = l_oCh.m_jAction.value(toms::field::g_pszMenu, std::string());
         const std::string l_strNpc = m_strDlgTalkNpc;
         if (l_strPick == "topic") f_OpenTopic(l_oCh.m_jAction.value(toms::field::g_pszEventId, std::string()), l_oCh.m_jAction.value(toms::field::g_pszFinished, false));
         else if (l_strPick == "chat") {
-            GameTalkQuery l_oQ([this](const nlohmann::json& l_jC) { return f_Holds(l_jC); }, m_oRun, m_oTalkRng);
+            cGameTalkQuery l_oQ([this](const nlohmann::json& l_jC) { return f_Holds(l_jC); }, m_oRun, m_oTalkRng);
             const int l_iLine = toms::talk::f_NextChatLine(f_NpcDef(l_strNpc), m_oRun.f_NpcTalk(l_strNpc), l_oQ);
             if (l_iLine >= 0) f_PlayChatLine(l_strNpc, l_iLine); else f_EndDialogue();
         } else f_EndDialogue();
         return;
     }
     const std::string l_strEventId = m_strDlgEvent;
-    const bool l_bTopic = m_eDlgMode == DlgMode::Topic;
+    const bool l_bTopic = m_eDlgMode == eDlgMode::Topic;
     // A topic's choices are remembered per event (choiceMade {eventId, id}), so later dialogues and events can ask
     // which way the player went.
     if (l_bTopic && !l_oCh.m_strId.empty()) m_oRun.f_MakeChoice(l_strEventId, l_oCh.m_strId, true);
@@ -136,33 +136,33 @@ void Game::f_ChooseDialogue(int l_iIdx) {
     m_strDlgNode = l_oCh.m_strNext; f_EnterNode(m_strDlgNode);
 }
 
-void Game::f_EndDialogue() {
-    if (m_bInDialogue && m_eDlgMode == DlgMode::Topic && m_bDlgFinishOnClose && !m_strDlgEvent.empty()) f_FinishTalkEvent(m_strDlgEvent);
+void cGame::f_EndDialogue() {
+    if (m_bInDialogue && m_eDlgMode == eDlgMode::Topic && m_bDlgFinishOnClose && !m_strDlgEvent.empty()) f_FinishTalkEvent(m_strDlgEvent);
     m_bInDialogue = false;
     m_vDlgChoices.clear();
-    m_eDlgMode = DlgMode::Plain;
+    m_eDlgMode = eDlgMode::Plain;
     m_bDlgFinishOnClose = false;
 }
 
 // ---------- NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md) ----------
 
-void Game::f_LoadNpcs() {
+void cGame::f_LoadNpcs() {
     m_mapNpcDefs.clear();
     const std::string l_strDir = f_PathOf(toms::key::g_pszFolderNpcs) + "/";
     for (const std::string& l_strName : toms::f_VfsListDir(l_strDir)) {
         if (l_strName.size() < 5 || l_strName.compare(l_strName.size() - 5, 5, ".json") != 0) continue;
-        toms::talk::NpcDef l_oD;
+        toms::talk::sNpcDef l_oD;
         std::string l_strErr;
         if (toms::talk::f_ParseNpc(f_ReadJsonFile(l_strDir + l_strName), l_oD, &l_strErr)) m_mapNpcDefs[l_oD.m_strId] = l_oD;
         else fprintf(stderr, "[assets] npcs/%s: %s\n", l_strName.c_str(), l_strErr.c_str());
     }
     // Event variables (story/vars.json, the event editor's Variables tab): defaults and ranges.
-    std::map<std::string, toms::VarDecl> l_mapDecls;
+    std::map<std::string, toms::sVarDecl> l_mapDecls;
     nlohmann::json l_jVj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStoryVars));
     if (l_jVj.is_object())
         for (auto& [l_strK, l_jV] : l_jVj.items()) {
             if (l_strK.empty() || l_strK[0] == '_' || !l_jV.is_object()) continue;
-            toms::VarDecl l_oD;
+            toms::sVarDecl l_oD;
             l_oD.m_iDef = toms::f_VarNumber(l_jV.value(toms::field::g_pszDefault, nlohmann::json(0)));
             if (l_jV.value(toms::field::g_pszType, std::string()) == "bool") { l_oD.m_iLo = 0; l_oD.m_iHi = 1; }
             if (l_jV.contains(toms::field::g_pszMin) && l_jV[toms::field::g_pszMin].is_number_integer()) l_oD.m_iLo = l_jV[toms::field::g_pszMin].get<int>();
@@ -173,48 +173,48 @@ void Game::f_LoadNpcs() {
     fprintf(stderr, "[assets] npcs: %zu files, %zu with topics; %zu event variables\n", m_mapNpcDefs.size(), m_mapNpcTopics.size(), l_mapDecls.size());
 }
 
-const toms::talk::NpcDef& Game::f_NpcDef(const std::string& l_strNpcId) {
+const toms::talk::sNpcDef& cGame::f_NpcDef(const std::string& l_strNpcId) {
     auto l_itIt = m_mapNpcDefs.find(l_strNpcId);
     if (l_itIt == m_mapNpcDefs.end()) l_itIt = m_mapNpcDefs.emplace(l_strNpcId, toms::talk::f_DefaultNpc(l_strNpcId, l_strNpcId)).first;   // no NPC file
     return l_itIt->second;
 }
 
-void Game::f_TalkTo(const std::string& l_strNpcId) {
+void cGame::f_TalkTo(const std::string& l_strNpcId) {
     if (l_strNpcId.empty() || f_ModalActive()) return;
-    const toms::talk::NpcDef& l_oNpc = f_NpcDef(l_strNpcId);
-    static const std::vector<toms::talk::Topic> l_vNone;
+    const toms::talk::sNpcDef& l_oNpc = f_NpcDef(l_strNpcId);
+    static const std::vector<toms::talk::sTopic> l_vNone;
     auto l_itT = m_mapNpcTopics.find(l_strNpcId);
-    GameTalkQuery l_oQ([this](const nlohmann::json& l_jC) { return f_Holds(l_jC); }, m_oRun, m_oTalkRng);
-    const toms::talk::TalkPlan l_oPlan = toms::talk::f_PlanTalk(l_oNpc, l_itT == m_mapNpcTopics.end() ? l_vNone : l_itT->second, m_oRun.f_NpcTalk(l_strNpcId), l_oQ);
+    cGameTalkQuery l_oQ([this](const nlohmann::json& l_jC) { return f_Holds(l_jC); }, m_oRun, m_oTalkRng);
+    const toms::talk::sTalkPlan l_oPlan = toms::talk::f_PlanTalk(l_oNpc, l_itT == m_mapNpcTopics.end() ? l_vNone : l_itT->second, m_oRun.f_NpcTalk(l_strNpcId), l_oQ);
     f_MarkProgressDirty();   // the talk index and count are saved with the run
     m_strDlgTalkNpc = l_strNpcId;
     switch (l_oPlan.m_eKind) {
-        case toms::talk::TalkKind::Chat:  f_PlayChatLine(l_strNpcId, l_oPlan.m_iChatLine); break;
-        case toms::talk::TalkKind::Topic: f_OpenTopic(l_oPlan.m_oTopic.m_strEventId, l_oPlan.m_oTopic.m_bFinished); break;
-        case toms::talk::TalkKind::Menu:  f_OpenTopicMenu(l_strNpcId, l_oPlan.m_vMenu); break;
-        case toms::talk::TalkKind::Nothing: break;
+        case toms::talk::eTalkKind::Chat:  f_PlayChatLine(l_strNpcId, l_oPlan.m_iChatLine); break;
+        case toms::talk::eTalkKind::Topic: f_OpenTopic(l_oPlan.m_oTopic.m_strEventId, l_oPlan.m_oTopic.m_bFinished); break;
+        case toms::talk::eTalkKind::Menu:  f_OpenTopicMenu(l_strNpcId, l_oPlan.m_vMenu); break;
+        case toms::talk::eTalkKind::Nothing: break;
     }
 }
 
-void Game::f_PlayChatLine(const std::string& l_strNpcId, int l_iLine) {
-    const toms::talk::NpcDef& l_oNpc = f_NpcDef(l_strNpcId);
+void cGame::f_PlayChatLine(const std::string& l_strNpcId, int l_iLine) {
+    const toms::talk::sNpcDef& l_oNpc = f_NpcDef(l_strNpcId);
     if (l_iLine < 0 || l_iLine >= (int)l_oNpc.m_vLines.size()) { f_EndDialogue(); return; }
-    const toms::talk::ChatLine& l_oL = l_oNpc.m_vLines[l_iLine];
+    const toms::talk::sChatLine& l_oL = l_oNpc.m_vLines[l_iLine];
     m_strDlgNpc = l_oL.m_strDialogue;
     m_strDlgSpeaker = l_oNpc.m_strNameKey.empty() ? std::string() : m_oLocale.f_Tr(l_oNpc.m_strNameKey);
     if (!l_oL.m_jActions.is_null()) f_RunStoryActions(l_oL.m_jActions);
-    f_OpenDialogue(f_ReadDialogue(l_oL.m_strDialogue), DlgMode::Chat);
+    f_OpenDialogue(f_ReadDialogue(l_oL.m_strDialogue), eDlgMode::Chat);
 }
 
-void Game::f_OpenTopic(const std::string& l_strEventId, bool l_bFinished) {
+void cGame::f_OpenTopic(const std::string& l_strEventId, bool l_bFinished) {
     auto l_itDef = m_mapEventDefs.find(l_strEventId);
     if (l_strEventId.empty() || l_itDef == m_mapEventDefs.end()) { f_EndDialogue(); return; }
-    const toms::talk::NpcDef& l_oNpc = f_NpcDef(m_strDlgTalkNpc);
+    const toms::talk::sNpcDef& l_oNpc = f_NpcDef(m_strDlgTalkNpc);
     m_strDlgSpeaker = l_oNpc.m_strNameKey.empty() ? std::string() : m_oLocale.f_Tr(l_oNpc.m_strNameKey);
     m_strDlgEvent = l_strEventId;
     std::string l_strFile;
     for (const auto& [l_strN, l_vList] : m_mapNpcTopics)
-        for (const toms::talk::Topic& l_oT : l_vList)
+        for (const toms::talk::sTopic& l_oT : l_vList)
             if (l_oT.m_strEventId == l_strEventId) l_strFile = l_bFinished ? l_oT.m_strAfterDialogue : l_oT.m_strDialogue;
     if (!l_bFinished) {
         m_oRun.f_MarkEventStarted(l_strEventId);   // the event log lists it as in progress until it finishes
@@ -230,14 +230,14 @@ void Game::f_OpenTopic(const std::string& l_strEventId, bool l_bFinished) {
         l_jData = {{toms::field::g_pszStart, "root"}, {toms::field::g_pszNodes, {{toms::field::g_pszRoot, {{toms::field::g_pszText, l_strText}, {toms::field::g_pszChoices, nlohmann::json::array({l_jOk})}}}}}};
     }
     m_strDlgNpc = l_strFile.empty() ? l_strEventId : l_strFile;
-    if (!f_OpenDialogue(l_jData, l_bFinished ? DlgMode::After : DlgMode::Topic)) f_EndDialogue();
+    if (!f_OpenDialogue(l_jData, l_bFinished ? eDlgMode::After : eDlgMode::Topic)) f_EndDialogue();
 }
 
-void Game::f_OpenTopicMenu(const std::string& l_strNpcId, const std::vector<toms::talk::MenuEntry>& l_vMenu) {
-    const toms::talk::NpcDef& l_oNpc = f_NpcDef(l_strNpcId);
+void cGame::f_OpenTopicMenu(const std::string& l_strNpcId, const std::vector<toms::talk::sMenuEntry>& l_vMenu) {
+    const toms::talk::sNpcDef& l_oNpc = f_NpcDef(l_strNpcId);
     m_strDlgSpeaker = l_oNpc.m_strNameKey.empty() ? std::string() : m_oLocale.f_Tr(l_oNpc.m_strNameKey);
     nlohmann::json l_jChoices = nlohmann::json::array();
-    for (const toms::talk::MenuEntry& l_oM : l_vMenu) {
+    for (const toms::talk::sMenuEntry& l_oM : l_vMenu) {
         auto l_itD = m_mapEventDefs.find(l_oM.m_strEventId);
         std::string l_strTitle = l_itD == m_mapEventDefs.end() ? l_oM.m_strEventId : m_oLocale.f_Tr(l_itD->second.m_strTitleKey);
         if (l_itD != m_mapEventDefs.end() && l_strTitle == l_itD->second.m_strTitleKey) l_strTitle = l_oM.m_strEventId;
@@ -250,20 +250,20 @@ void Game::f_OpenTopicMenu(const std::string& l_strNpcId, const std::vector<toms
     const std::string l_strGreeting = l_oNpc.m_strGreetingKey.empty() ? std::string() : m_oLocale.f_Tr(l_oNpc.m_strGreetingKey);
     nlohmann::json l_jData = {{toms::field::g_pszStart, "menu"}, {toms::field::g_pszNodes, {{toms::field::g_pszMenu, {{toms::field::g_pszText, l_strGreeting}, {toms::field::g_pszChoices, l_jChoices}}}}}};
     m_strDlgNpc = l_strNpcId;
-    f_OpenDialogue(l_jData, DlgMode::Menu);
+    f_OpenDialogue(l_jData, eDlgMode::Menu);
 }
 
-void Game::f_FinishTalkEvent(const std::string& l_strEventId) {
+void cGame::f_FinishTalkEvent(const std::string& l_strEventId) {
     if (!l_strEventId.empty()) f_CompleteEvent(l_strEventId);
 }
 
-bool Game::f_CanRepeat(const std::string& l_strEventId) const {
+bool cGame::f_CanRepeat(const std::string& l_strEventId) const {
     auto l_itDef = m_mapEventDefs.find(l_strEventId);
     if (l_itDef == m_mapEventDefs.end() || l_itDef->second.m_bOnce) return false;
     return l_itDef->second.m_iMaxTimes <= 0 || m_oRun.f_EventCount(l_strEventId) < l_itDef->second.m_iMaxTimes;
 }
 
-bool Game::f_CompleteEvent(const std::string& l_strEventId, int l_iDepth) {
+bool cGame::f_CompleteEvent(const std::string& l_strEventId, int l_iDepth) {
     if (l_strEventId.empty()) return false;
     const bool l_bAgain = m_oRun.f_EventFinished(l_strEventId);
     if (l_bAgain && !f_CanRepeat(l_strEventId)) return false;
@@ -274,14 +274,14 @@ bool Game::f_CompleteEvent(const std::string& l_strEventId, int l_iDepth) {
     return true;
 }
 
-void Game::f_NoticeEventTitle(const std::string& l_strEventId) {
+void cGame::f_NoticeEventTitle(const std::string& l_strEventId) {
     auto l_itDef = m_mapEventDefs.find(l_strEventId);
     std::string l_strTitle = l_itDef == m_mapEventDefs.end() ? l_strEventId : m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
     if (l_itDef != m_mapEventDefs.end() && l_strTitle == l_itDef->second.m_strTitleKey) l_strTitle = l_strEventId;
     m_vNotifications.push_back({l_strTitle, 3600});
 }
 
-void Game::f_WakeEvent(const std::string& l_strEventId, int l_iDepth) {
+void cGame::f_WakeEvent(const std::string& l_strEventId, int l_iDepth) {
     if (l_strEventId.empty() || (m_oRun.f_EventFinished(l_strEventId) && !f_CanRepeat(l_strEventId))) return;
     m_oRun.f_MarkEventStarted(l_strEventId);
     auto l_itDef = m_mapEventDefs.find(l_strEventId);
@@ -291,7 +291,7 @@ void Game::f_WakeEvent(const std::string& l_strEventId, int l_iDepth) {
     f_CompleteEvent(l_strEventId, l_iDepth + 1);
 }
 
-void Game::f_FireLinkedEvents(const Entity& l_oE) {
+void cGame::f_FireLinkedEvents(const sEntity& l_oE) {
     for (const std::string& l_strId : l_oE.m_vLinks) {
         auto l_itDef = m_mapEventDefs.find(l_strId);
         if (m_oRun.f_EventFinished(l_strId) && !f_CanRepeat(l_strId)) continue;
@@ -303,7 +303,7 @@ void Game::f_FireLinkedEvents(const Entity& l_oE) {
     if (!l_oE.m_vLinks.empty()) f_MarkProgressDirty();
 }
 
-void Game::f_VarChanged(const std::string& l_strVar) {
+void cGame::f_VarChanged(const std::string& l_strVar) {
     if (l_strVar.empty() || m_iVarChangeDepth >= 16) return;   // 16: events that keep changing each other's variables
     ++m_iVarChangeDepth;
     std::vector<std::string> l_vFire;
@@ -318,33 +318,33 @@ void Game::f_VarChanged(const std::string& l_strVar) {
     --m_iVarChangeDepth;
 }
 
-std::string Game::f_NpcSprite(const std::string& l_strNpcId) const {
+std::string cGame::f_NpcSprite(const std::string& l_strNpcId) const {
     auto l_itIt = m_mapNpcDefs.find(l_strNpcId);
     if (l_itIt != m_mapNpcDefs.end() && !l_itIt->second.m_strSprite.empty() && m_oSpriteAtlas.f_Find(l_itIt->second.m_strSprite)) return l_itIt->second.m_strSprite;
     if (m_oSpriteAtlas.f_Find("npc_" + l_strNpcId)) return "npc_" + l_strNpcId;
     return f_EntSprite(l_strNpcId);
 }
 
-void Game::f_RunStoryActions(const nlohmann::json& l_jActions) {
+void cGame::f_RunStoryActions(const nlohmann::json& l_jActions) {
     if (l_jActions.is_null()) return;
     // A local class has the member function's access: Game's own state is changed directly.
-    struct Effects : toms::story::StoryEffects {
-        Game& m_oG;
-        explicit Effects(Game& l_oGame) : m_oG(l_oGame) {}
+    struct sEffects : toms::story::cStoryEffects {
+        cGame& m_oG;
+        explicit sEffects(cGame& l_oGame) : m_oG(l_oGame) {}
         int* f_Stat(const std::string& l_strS) {
-            Player& l_oP = m_oG.m_oPl;
+            sPlayer& l_oP = m_oG.m_oPl;
             if (l_strS == "hp") return &l_oP.m_iHp;
             if (l_strS == "maxhp") return &l_oP.m_iMaxhp;
             if (l_strS == "atk") return &l_oP.m_iAtk;
             if (l_strS == "def") return &l_oP.m_iDef;
             if (l_strS == "gold") return &l_oP.m_iGold;
             if (l_strS == "lv") return &l_oP.m_iLv;
-            for (const AttrDef& l_oA : m_oG.m_vAttrDefs) if (l_oA.m_strId == l_strS) return &l_oP.m_mapAttrs[l_oA.m_strId];   // str, dex, ... (stats.json)
+            for (const sAttrDef& l_oA : m_oG.m_vAttrDefs) if (l_oA.m_strId == l_strS) return &l_oP.m_mapAttrs[l_oA.m_strId];   // str, dex, ... (stats.json)
             return nullptr;
         }
         void f_Note(const std::string& l_strS, int l_iDelta) {
             std::string l_strName = l_strS;
-            for (const AttrDef& l_oA : m_oG.m_vAttrDefs) if (l_oA.m_strId == l_strS && !l_oA.m_strShortName.empty()) l_strName = l_oA.m_strShortName;
+            for (const sAttrDef& l_oA : m_oG.m_vAttrDefs) if (l_oA.m_strId == l_strS && !l_oA.m_strShortName.empty()) l_strName = l_oA.m_strShortName;
             if (l_strName == l_strS) { std::string l_strUp; for (char l_cC : l_strS) l_strUp += (char)std::toupper((unsigned char)l_cC); l_strName = l_strUp; }
             m_oG.m_vNotifications.push_back({l_strName + (l_iDelta >= 0 ? " +" : " ") + std::to_string(l_iDelta), 3200});
         }
@@ -374,7 +374,7 @@ void Game::f_RunStoryActions(const nlohmann::json& l_jActions) {
             return true;
         }
         bool f_Take(const std::string& l_strItem, int l_iCount) override {
-            Player& l_oP = m_oG.m_oPl;
+            sPlayer& l_oP = m_oG.m_oPl;
             int* l_pKey = l_strItem == "key_yellow" ? &l_oP.m_iKeyYellow : l_strItem == "key_blue" ? &l_oP.m_iKeyBlue : l_strItem == "key_red" ? &l_oP.m_iKeyRed : nullptr;
             if (l_pKey) { if (*l_pKey < l_iCount) return false; *l_pKey -= l_iCount; return true; }
             if ((int)std::count(l_oP.m_vInv.begin(), l_oP.m_vInv.end(), l_strItem) < l_iCount) return false;
@@ -399,7 +399,7 @@ void Game::f_RunStoryActions(const nlohmann::json& l_jActions) {
         void f_Message(const std::string& l_strKey) override { m_oG.m_vNotifications.push_back({m_oG.m_oLocale.f_Tr(l_strKey), 3800}); }
         bool f_Other(const nlohmann::json& l_jA) override { m_oG.f_RunDialogueAction(l_jA); return true; }
     } l_oFx(*this);
-    const toms::story::RunReport l_oRep = toms::story::f_RunActions(l_jActions, l_oFx);
+    const toms::story::sRunReport l_oRep = toms::story::f_RunActions(l_jActions, l_oFx);
     for (const std::string& l_strP : l_oRep.m_vProblems) fprintf(stderr, "[story] action failed: %s\n", l_strP.c_str());
     f_MarkProgressDirty();
 }
@@ -410,22 +410,22 @@ void Game::f_RunStoryActions(const nlohmann::json& l_jActions) {
 // precedent in the design docs).
 // ---- reward events (docs/gameplay/07 phase 6) ----
 
-void Game::f_OpenMiniGame(const std::string& l_strId) {
-    const toms::MiniGameDef* l_pDef = m_oMiniGames.f_Find(l_strId);
+void cGame::f_OpenMiniGame(const std::string& l_strId) {
+    const toms::sMiniGameDef* l_pDef = m_oMiniGames.f_Find(l_strId);
     if (!l_pDef) { std::fprintf(stderr, "[minigame] no \"%s\" in data/minigames.json\n", l_strId.c_str()); return; }
     if (l_pDef->m_iLimit > 0 && m_oRun.f_Counter("minigame." + l_strId) >= l_pDef->m_iLimit) {   // played out for this run
         m_vNotifications.push_back({m_oLocale.f_Tr(toms::text::g_pszMinigameUsedUp), 3000});
         return;
     }
-    m_oMiniGame = MiniGameState{};
+    m_oMiniGame = sMiniGameState{};
     m_oMiniGame.m_bOpen = true;
     m_oMiniGame.m_strId = l_strId;
     m_oAudio.f_Play(toms::key::g_pszSfxDialoguePopup);
 }
 
-void Game::f_MiniGameTap() {
+void cGame::f_MiniGameTap() {
     if (!m_oMiniGame.m_bOpen) return;
-    const toms::MiniGameDef* l_pDef = m_oMiniGames.f_Find(m_oMiniGame.m_strId);
+    const toms::sMiniGameDef* l_pDef = m_oMiniGames.f_Find(m_oMiniGame.m_strId);
     if (!l_pDef) { f_CloseMiniGame(); return; }
     if (m_oMiniGame.m_iPhase == 0) {   // start
         m_oMiniGame.m_oPlay.f_Start(l_pDef->m_oPlay, 0.0f);
@@ -435,15 +435,15 @@ void Game::f_MiniGameTap() {
     }
     if (m_oMiniGame.m_iPhase == 1) {
         const auto l_eT = m_oMiniGame.m_oPlay.f_Tap();
-        m_oAudio.f_Play(l_eT == toms::ComboPlay::Tap::Hit ? toms::key::g_pszSfxConfirmClick : toms::key::g_pszSfxDeny);
+        m_oAudio.f_Play(l_eT == toms::cComboPlay::eTap::Hit ? toms::key::g_pszSfxConfirmClick : toms::key::g_pszSfxDeny);
         if (m_oMiniGame.m_oPlay.f_Done()) f_FinishMiniGame();
         return;
     }
     f_CloseMiniGame();   // the result: done
 }
 
-void Game::f_FinishMiniGame() {
-    const toms::MiniGameDef* l_pDef = m_oMiniGames.f_Find(m_oMiniGame.m_strId);
+void cGame::f_FinishMiniGame() {
+    const toms::sMiniGameDef* l_pDef = m_oMiniGames.f_Find(m_oMiniGame.m_strId);
     m_oMiniGame.m_iPhase = 2;
     if (!l_pDef) return;
     m_oMiniGame.m_iReward = toms::f_MiniGameReward(*l_pDef, m_oMiniGame.m_oPlay.f_Result());
@@ -454,24 +454,24 @@ void Game::f_FinishMiniGame() {
     f_MarkProgressDirty();
 }
 
-void Game::f_CloseMiniGame() {
+void cGame::f_CloseMiniGame() {
     if (m_oMiniGame.m_iPhase == 1) return;   // playing: the play ends by itself
-    m_oMiniGame = MiniGameState{};
+    m_oMiniGame = sMiniGameState{};
 }
 
 // ---- the start story: the weapon trial (docs/gameplay/07 phase 3) ----
 
 // The start story: the prologue first when the data has one (docs/gameplay/23 §4, chapter 1: the morning at home; its
 // last choice takes the player to the weapon master), else the weapon master at once.
-std::string Game::f_TrialHowTo(const std::string& l_strWeapon) const {
-    for (const TrialWeapon& l_oW : m_vTrialWeapons)
+std::string cGame::f_TrialHowTo(const std::string& l_strWeapon) const {
+    for (const sTrialWeapon& l_oW : m_vTrialWeapons)
         if (l_oW.m_strId == l_strWeapon && !l_oW.m_jHowTo.is_null()) return m_oLocale.f_Field(l_oW.m_jHowTo);
     return std::string();
 }
 
-std::string Game::f_TrialWeaponsAbout() const {
+std::string cGame::f_TrialWeaponsAbout() const {
     std::string l_strOut;
-    for (const TrialWeapon& l_oW : m_vTrialWeapons) {
+    for (const sTrialWeapon& l_oW : m_vTrialWeapons) {
         if (l_oW.m_jAbout.is_null() || !m_mapEquipmentDefs.count(l_oW.m_strId)) continue;
         if (!l_strOut.empty()) l_strOut += " ";   // one paragraph, as the master says it
         l_strOut += m_oLocale.f_Field(l_oW.m_jAbout);
@@ -479,16 +479,16 @@ std::string Game::f_TrialWeaponsAbout() const {
     return l_strOut;
 }
 
-void Game::f_StartWeaponTrial() {
+void cGame::f_StartWeaponTrial() {
     m_setTutorialSeen.clear();
     f_StartDialogue(f_ReadDialogue("prologue_morning").is_object() ? "prologue_morning" : "weapon_master");
 }
 
-void Game::f_TryWeapon(const std::string& l_strWeaponId) {
+void cGame::f_TryWeapon(const std::string& l_strWeaponId) {
     if (!m_mapEquipmentDefs.count(l_strWeaponId)) return;
     m_oEquipped.m_strWeaponId = l_strWeaponId;   // worn for the trial; owned only when chosen
     f_EndDialogue();
-    m_oArena = Arena{};
+    m_oArena = sArena{};
     m_oArena.m_bOn = true;
     m_oArena.m_bTrial = true;
     m_oArena.m_vEnemies = {m_oTutorial.m_strEnemy};   // the tutorial's monster, gentler (battle.json "tutorial")
@@ -498,15 +498,15 @@ void Game::f_TryWeapon(const std::string& l_strWeaponId) {
     m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszTrialFightLog);
 }
 
-void Game::f_EndWeaponTrialFight() {
-    m_oArena = Arena{};
-    m_oCs = CombatState{};
+void cGame::f_EndWeaponTrialFight() {
+    m_oArena = sArena{};
+    m_oCs = sCombatState{};
     m_oPl.m_iHp = f_EffectiveMaxHp();
     f_StartDialogue("weapon_master");
     if (m_bInDialogue) { m_strDlgNode = "after"; f_EnterNode(m_strDlgNode); }
 }
 
-void Game::f_ChooseWeapon() {
+void cGame::f_ChooseWeapon() {
     const std::string l_strChosen = m_oEquipped.m_strWeaponId.empty() ? std::string(m_pszStartingWeapon) : m_oEquipped.m_strWeaponId;
     m_vGearOwned.clear();              // only the chosen weapon goes with the player
     f_OwnGear(l_strChosen, true);
@@ -517,7 +517,7 @@ void Game::f_ChooseWeapon() {
     f_MarkProgressDirty();
 }
 
-void Game::f_RunDialogueAction(const nlohmann::json& l_jAction) {
+void cGame::f_RunDialogueAction(const nlohmann::json& l_jAction) {
     if (!l_jAction.is_object()) return;
     std::string l_strType = l_jAction.value(toms::field::g_pszType, std::string());
     if (l_strType == "tryWeapon") { f_TryWeapon(l_jAction.value(toms::field::g_pszWeapon, std::string())); return; }   // docs/gameplay/07 phase 3
@@ -543,8 +543,8 @@ void Game::f_RunDialogueAction(const nlohmann::json& l_jAction) {
             for (const auto& l_jId : l_jAction[toms::field::g_pszAmong]) if (l_jId.is_string()) l_vAmong.push_back(l_jId.get<std::string>());
         std::string l_strId = l_jAction.value(toms::field::g_pszId, std::string());
         if (l_strId.empty() && !l_vAmong.empty()) {
-            GameConditionContext l_oCtx(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped);
-            const toms::EndingDefinition* l_pE = toms::f_CheckNamedEndings(m_oEndingsTable, l_vAmong, l_oCtx);
+            cGameConditionContext l_oCtx(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped);
+            const toms::sEndingDefinition* l_pE = toms::f_CheckNamedEndings(m_oEndingsTable, l_vAmong, l_oCtx);
             if (l_pE) l_strId = l_pE->m_strId;
         }
         if (l_strId.empty()) { std::fprintf(stderr, "[story] ending: no ending matched\n"); return; }
@@ -634,7 +634,7 @@ void Game::f_RunDialogueAction(const nlohmann::json& l_jAction) {
 
 // S4: applies a chapter's `grants` exactly once -- see the declaration in game.h for why this
 // exists at all (nothing has ever read a chapter file at runtime before this).
-void Game::f_ApplyChapterGrants(const std::string& l_strChapterId) {
+void cGame::f_ApplyChapterGrants(const std::string& l_strChapterId) {
     if (l_strChapterId.empty()) return;
     std::string l_strGrantedFlag = "_chapter_granted." + l_strChapterId;
     if (m_oRun.f_Flag(l_strGrantedFlag)) return;   // idempotent: revisiting ch_01's floors must not re-grant
@@ -692,7 +692,7 @@ void Game::f_ApplyChapterGrants(const std::string& l_strChapterId) {
 
 // S4: the one path that can spend a skill point. Re-checks canUnlockSkill itself (see the
 // declaration in game.h) -- never trusts that a caller already validated it.
-bool Game::f_TryUnlockSkill(const std::string& l_strSkillId) {
+bool cGame::f_TryUnlockSkill(const std::string& l_strSkillId) {
     if (!toms::f_CanUnlockSkill(m_mapSkillDefs, m_oRun.f_SkillsOwned(), m_oRun.f_SkillPoints(), l_strSkillId)) return false;
     m_oRun.f_UnlockSkill(l_strSkillId, m_mapSkillDefs.at(l_strSkillId).m_iCost);
     f_MarkProgressDirty();
@@ -700,7 +700,7 @@ bool Game::f_TryUnlockSkill(const std::string& l_strSkillId) {
     return true;
 }
 
-std::vector<std::string> Game::f_SkillMenuOrder() const {
+std::vector<std::string> cGame::f_SkillMenuOrder() const {
     static const std::map<std::string, int> l_mapLineageOrder = { {toms::field::g_pszYinqi, 0}, {toms::field::g_pszYuqi, 1}, {toms::field::g_pszFaqi, 2} };
     std::vector<std::string> l_vIds;
     l_vIds.reserve(m_mapSkillDefs.size());
@@ -723,7 +723,7 @@ std::vector<std::string> Game::f_SkillMenuOrder() const {
 // skills have, so plain id order (stable, deterministic, matches data/forge.json's own key order
 // for the map's iteration) is all a 3-recipe list needs -- add a real sort key if that ever stops
 // being enough.
-std::vector<std::string> Game::f_ForgeMenuOrder() const {
+std::vector<std::string> cGame::f_ForgeMenuOrder() const {
     std::vector<std::string> l_vIds;
     l_vIds.reserve(m_mapForgeDefs.size());
     for (auto& [l_strId, l_oDef] : m_mapForgeDefs) l_vIds.push_back(l_strId);
@@ -734,9 +734,9 @@ std::vector<std::string> Game::f_ForgeMenuOrder() const {
 // S5: the one path that can spend gold/materials on a craft. Re-checks canCraft itself (same
 // "never trust the caller" rule as tryUnlockSkill) -- deducts cost and equips the result in one
 // atomic step, so a UI bug can never spend materials without getting the item.
-bool Game::f_TryCraft(const std::string& l_strRecipeId) {
+bool cGame::f_TryCraft(const std::string& l_strRecipeId) {
     if (!toms::f_CanCraft(m_mapForgeDefs, m_oMeta.m_vForgeRecipesKnown, m_oPl.m_vInv, m_oPl.m_iGold, l_strRecipeId)) return false;
-    const toms::ForgeRecipeDefinition& l_oDef = m_mapForgeDefs.at(l_strRecipeId);
+    const toms::sForgeRecipeDefinition& l_oDef = m_mapForgeDefs.at(l_strRecipeId);
     m_oPl.m_iGold -= l_oDef.m_iCostGold;
     for (auto& [l_strItemId, l_iNeed] : l_oDef.m_mapMaterials) {
         int l_iRemoved = 0;
@@ -753,7 +753,7 @@ bool Game::f_TryCraft(const std::string& l_strRecipeId) {
 
 // S6: the hub sub-page's row order. Same reasoning as forgeMenuOrder() -- no lineage-style
 // grouping concept for a handful of named places, so plain id order is enough.
-std::vector<std::string> Game::f_HubMenuOrder() const {
+std::vector<std::string> cGame::f_HubMenuOrder() const {
     std::vector<std::string> l_vIds;
     l_vIds.reserve(m_mapHubDefs.size());
     for (auto& [l_strId, l_oDef] : m_mapHubDefs) l_vIds.push_back(l_strId);
@@ -766,10 +766,10 @@ std::vector<std::string> Game::f_HubMenuOrder() const {
 // safe no-op rather than something the UI needs to pre-check. Only "talk" is implemented today
 // (see hub_system.h's own comment on actionKind); an unrecognized kind is also a safe no-op so a
 // future content typo never crashes, just silently does nothing.
-bool Game::f_ActivateHubLocation(const std::string& l_strLocationId) {
+bool cGame::f_ActivateHubLocation(const std::string& l_strLocationId) {
     auto l_fnHasFlag = [this](const std::string& l_strF) { return m_oRun.f_Flag(l_strF); };
     if (!toms::f_HubLocationUnlocked(m_mapHubDefs, l_fnHasFlag, l_strLocationId)) return false;
-    const toms::HubLocationDefinition& l_oDef = m_mapHubDefs.at(l_strLocationId);
+    const toms::sHubLocationDefinition& l_oDef = m_mapHubDefs.at(l_strLocationId);
     if (l_oDef.m_strActionKind == toms::hub_action::g_pszTalk && !l_oDef.m_strActionNpc.empty()) {
         f_CloseInGameMenu();       // the dialogue UI and the pause menu were never designed to overlap
         f_StartDialogue(l_oDef.m_strActionNpc);
@@ -782,30 +782,30 @@ bool Game::f_ActivateHubLocation(const std::string& l_strLocationId) {
 // flags (see their declaration in game.h for why this replaced a hardcoded "forgeOn ? 5 : 4"
 // the moment a second conditional row existed) -- the one function draw and every input handler
 // below share, so they can never disagree about which row index opens which page.
-std::vector<Game::MainMenuRow> Game::f_MainMenuOrder() const {
-    std::vector<MainMenuRow> l_vRows = { MainMenuRow::Store, MainMenuRow::Skills };
-    if (f_ForgeMenuUnlocked()) l_vRows.push_back(MainMenuRow::Forge);
-    if (f_HubMenuUnlocked())   l_vRows.push_back(MainMenuRow::Village);
-    l_vRows.push_back(MainMenuRow::Save);
-    l_vRows.push_back(MainMenuRow::Settings);
-    if (f_DebugOn(toms::field::g_pszSystemDebugPage)) l_vRows.push_back(MainMenuRow::Debug);   // the gameplay test switches (debug.json)
-    if (m_bFullscreenAvailable) l_vRows.push_back(MainMenuRow::Fullscreen);   // not on Android: always full screen
-    if (m_oClimb.m_bOn) l_vRows.push_back(MainMenuRow::GiveUp);   // a climb: back to the main screen at any time (docs/gameplay/30 §5)
-    l_vRows.push_back(MainMenuRow::BackToTitle);
+std::vector<cGame::eMainMenuRow> cGame::f_MainMenuOrder() const {
+    std::vector<eMainMenuRow> l_vRows = { eMainMenuRow::Store, eMainMenuRow::Skills };
+    if (f_ForgeMenuUnlocked()) l_vRows.push_back(eMainMenuRow::Forge);
+    if (f_HubMenuUnlocked())   l_vRows.push_back(eMainMenuRow::Village);
+    l_vRows.push_back(eMainMenuRow::Save);
+    l_vRows.push_back(eMainMenuRow::Settings);
+    if (f_DebugOn(toms::field::g_pszSystemDebugPage)) l_vRows.push_back(eMainMenuRow::Debug);   // the gameplay test switches (debug.json)
+    if (m_bFullscreenAvailable) l_vRows.push_back(eMainMenuRow::Fullscreen);   // not on Android: always full screen
+    if (m_oClimb.m_bOn) l_vRows.push_back(eMainMenuRow::GiveUp);   // a climb: back to the main screen at any time (docs/gameplay/30 §5)
+    l_vRows.push_back(eMainMenuRow::BackToTitle);
     return l_vRows;
 }
 
-int Game::f_MainMenuRowIndex(MainMenuRow l_eR) const {
+int cGame::f_MainMenuRowIndex(eMainMenuRow l_eR) const {
     auto l_vOrder = f_MainMenuOrder();
     auto l_itIt = std::find(l_vOrder.begin(), l_vOrder.end(), l_eR);
     return l_itIt == l_vOrder.end() ? 0 : (int)std::distance(l_vOrder.begin(), l_itIt);
 }
 
-void Game::f_StartMission(const std::string& l_strId) {
+void cGame::f_StartMission(const std::string& l_strId) {
     auto& l_oT = m_mapMissionTrackers[l_strId];   // creates a fresh (Locked, progress=0) tracker if absent
     if (l_oT.m_strMissionId.empty()) l_oT.m_strMissionId = l_strId;
-    if (l_oT.m_eState == toms::MissionState::Completed || l_oT.m_eState == toms::MissionState::Claimed) return;   // (asked again: no restart)
-    l_oT.m_eState = toms::MissionState::Active;
+    if (l_oT.m_eState == toms::eMissionState::Completed || l_oT.m_eState == toms::eMissionState::Claimed) return;   // (asked again: no restart)
+    l_oT.m_eState = toms::eMissionState::Active;
     m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszMissionStarted), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}}), 3200});
     // a "flag" quest whose flag is already set (the villager already home) is done at once (23 §7)
     auto l_itDef = m_mapMissionDefs.find(l_strId);
@@ -815,36 +815,36 @@ void Game::f_StartMission(const std::string& l_strId) {
     f_MarkProgressDirty();
 }
 
-void Game::f_MissionProgress(const std::string& l_strType, const std::string& l_strTarget) {
+void cGame::f_MissionProgress(const std::string& l_strType, const std::string& l_strTarget) {
     for (auto& [l_strId, l_oTracker] : m_mapMissionTrackers) {
         auto l_itIt = m_mapMissionDefs.find(l_strId);
         if (l_itIt == m_mapMissionDefs.end()) continue;
-        const toms::MissionState l_eBefore = l_oTracker.m_eState;
+        const toms::eMissionState l_eBefore = l_oTracker.m_eState;
         toms::f_ApplyProgressEvent(l_oTracker, l_itIt->second, l_strType, l_strTarget);
-        if (l_eBefore != toms::MissionState::Completed && l_oTracker.m_eState == toms::MissionState::Completed) {   // done: go back to its giver
+        if (l_eBefore != toms::eMissionState::Completed && l_oTracker.m_eState == toms::eMissionState::Completed) {   // done: go back to its giver
             m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszMissionReady), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}}), 4200});
             f_MarkProgressDirty();
         }
     }
 }
 
-std::string Game::f_MissionTitle(const std::string& l_strId) const {
+std::string cGame::f_MissionTitle(const std::string& l_strId) const {
     const std::string l_strKey = toms::key_prefix::g_pszMission + l_strId + ".title";
     return m_oLocale.f_Has(l_strKey) ? m_oLocale.f_Tr(l_strKey) : l_strId;
 }
 
-void Game::f_RescueNpc(const std::string& l_strNpc, const std::string& l_strTextKey) {
+void cGame::f_RescueNpc(const std::string& l_strNpc, const std::string& l_strTextKey) {
     if (l_strNpc.empty() || m_oRun.f_Flag("home." + l_strNpc)) return;   // (freed once)
     m_oRun.f_SetFlag("home." + l_strNpc, true);
     // freed: the villager leaves this floor (as a finished event leaves its tile)
-    for (Entity& l_oE : m_oSt.m_vEntities) {
+    for (sEntity& l_oE : m_oSt.m_vEntities) {
         const bool l_bCage = l_oE.m_strKind == toms::key_prefix::g_pszCage + l_strNpc;   // its cage opens too (docs/gameplay/30 §2)
         if (l_oE.m_bConsumed || (l_oE.m_strKind != toms::key_prefix::g_pszNpc + l_strNpc && !l_bCage)) continue;
         if (l_bCage) m_mapCageLift[l_strNpc] = m_dIdleClockMs;   // the bars lift away
         l_oE.m_bConsumed = true;
         if (l_oE.m_iY >= 0 && l_oE.m_iY < (int)m_oSt.m_vTiles.size() && l_oE.m_iX >= 0 && l_oE.m_iX < (int)m_oSt.m_vTiles[(size_t)l_oE.m_iY].size())
             m_oSt.m_vTiles[(size_t)l_oE.m_iY][(size_t)l_oE.m_iX] = '.';
-        toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oE.m_iX, l_oE.m_iY), toms::EntityStatus::Collected);
+        toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oE.m_iX, l_oE.m_iY), toms::eEntityStatus::Collected);
     }
     const std::string l_strKey = "npc." + l_strNpc + ".name";
     const std::string l_strName = m_oLocale.f_Has(l_strKey) ? m_oLocale.f_Tr(l_strKey) : l_strNpc;
@@ -857,12 +857,12 @@ void Game::f_RescueNpc(const std::string& l_strNpc, const std::string& l_strText
 // already being Completed, so a dialogue choice that stays visible after claiming (see the
 // `requires: missionComplete` convention used in this session's authored content -- missionComplete()
 // returns true for both Completed and Claimed) can never grant the reward twice.
-void Game::f_ClaimMission(const std::string& l_strId) {
+void cGame::f_ClaimMission(const std::string& l_strId) {
     auto l_itTrackerIt = m_mapMissionTrackers.find(l_strId);
-    if (l_itTrackerIt == m_mapMissionTrackers.end() || l_itTrackerIt->second.m_eState != toms::MissionState::Completed) return;
+    if (l_itTrackerIt == m_mapMissionTrackers.end() || l_itTrackerIt->second.m_eState != toms::eMissionState::Completed) return;
     auto l_itDefIt = m_mapMissionDefs.find(l_strId);
     if (l_itDefIt != m_mapMissionDefs.end()) {
-        const toms::MissionDefinition& l_oDef = l_itDefIt->second;
+        const toms::sMissionDefinition& l_oDef = l_itDefIt->second;
         m_oPl.m_iGold += l_oDef.m_iRewardGold;
         // Mirrors movePlayer()'s item-pickup split: keys/coins apply immediately, everything
         // else (gems/potions/exp/scroll) goes into the inventory to be used later, not consumed
@@ -870,7 +870,7 @@ void Game::f_ClaimMission(const std::string& l_strId) {
         if (!l_oDef.m_strRewardItemId.empty()) f_ReceiveItem(l_oDef.m_strRewardItemId);
         f_GainExp(l_oDef.m_iRewardExp);
     }
-    l_itTrackerIt->second.m_eState = toms::MissionState::Claimed;
+    l_itTrackerIt->second.m_eState = toms::eMissionState::Claimed;
     f_PushNotification(toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszMissionClaimed), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}}));
     f_MarkProgressDirty();
 }
@@ -879,30 +879,30 @@ void Game::f_ClaimMission(const std::string& l_strId) {
 // missionDefs_ is empty until Milestone 8 loads data/missions.json, so these handlers are inert
 // today -- they become live the moment content defines a matching objective, with zero coupling
 // back into Battle/Item code (which only ever calls publish(), unchanged since Milestone 1).
-void Game::f_PushNotification(const std::string& l_strMsg) {
+void cGame::f_PushNotification(const std::string& l_strMsg) {
     m_vNotifications.push_back({l_strMsg, 3000});   // 3 seconds on screen
 }
 
-void Game::f_RollDailyMissions() {
+void cGame::f_RollDailyMissions() {
     std::string l_strToday = f_TodayDateStringLocal();
     for (auto& [l_strId, l_oTracker] : m_mapMissionTrackers) {
         auto l_itIt = m_mapMissionDefs.find(l_strId);
-        if (l_itIt == m_mapMissionDefs.end() || l_itIt->second.m_eKind != toms::MissionKind::Daily) continue;
-        toms::MissionState l_eBefore = l_oTracker.m_eState;
+        if (l_itIt == m_mapMissionDefs.end() || l_itIt->second.m_eKind != toms::eMissionKind::Daily) continue;
+        toms::eMissionState l_eBefore = l_oTracker.m_eState;
         toms::f_RollDailyReset(l_oTracker, l_itIt->second, l_strToday);
-        if (l_oTracker.m_eState == toms::MissionState::Available && l_eBefore != toms::MissionState::Available)
+        if (l_oTracker.m_eState == toms::eMissionState::Available && l_eBefore != toms::eMissionState::Available)
             f_PushNotification(m_oLocale.f_Tr(toms::text::g_pszMissionDailyResetPrefix) + l_strId);
     }
 }
 
-void Game::f_WireMissionEvents() {
+void cGame::f_WireMissionEvents() {
     // listen(), not subscribe(): the global bus outlives this Game (the editor restarts the game for every scenario),
     // so the handlers must go with it -- busSubs_ removes them when the Game is destroyed.
     m_vBusSubs.clear();   // loadAssets again on the same Game: never twice
-    m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::EnemyDefeated>([this](const toms::EnemyDefeated& l_oE) {
+    m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sEnemyDefeated>([this](const toms::sEnemyDefeated& l_oE) {
         f_MissionProgress("defeat", l_oE.m_strEnemyId);
     }));
-    m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::ItemCollected>([this](const toms::ItemCollected& l_oE) {
+    m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sItemCollected>([this](const toms::sItemCollected& l_oE) {
         f_MissionProgress("collect", l_oE.m_strItemId);
     }));
 }
@@ -911,14 +911,14 @@ void Game::f_WireMissionEvents() {
 // (unlike tryUnlockSkill/tryCraft/activateHubLocation) -- the caller (finishCombatLose(), the only
 // call site today) already re-checked checkNamedEndings() itself, and there is no player-facing
 // "activate an ending" action to guard against a stale/duplicate click the way those three do.
-void Game::f_TriggerEnding(const std::string& l_strEndingId) {
+void cGame::f_TriggerEnding(const std::string& l_strEndingId) {
     m_strActiveEndingId = l_strEndingId;
     if (std::find(m_oMeta.m_vEndingsSeen.begin(), m_oMeta.m_vEndingsSeen.end(), l_strEndingId) == m_oMeta.m_vEndingsSeen.end())
         m_oMeta.m_vEndingsSeen.push_back(l_strEndingId);
     f_SaveCurrentRun();   // a run ending is significant enough to flush immediately, not just markProgressDirty()
 }
 
-bool Game::f_RebirthOffered() const {
+bool cGame::f_RebirthOffered() const {
     if (!f_EndingActive()) return false;
     if (m_oMeta.m_iCycleIndex >= m_oCyclesConfig.m_iMaxCycles) return false;   // STORY_BIBLE.md §8: capped at 9
     for (auto& l_oE : m_oEndingsTable.m_vEndings)
@@ -927,7 +927,7 @@ bool Game::f_RebirthOffered() const {
 }
 
 // The "start over" exit -- always available, and the only one when rebirthOffered() is false.
-void Game::f_DismissEndingScreen() {
+void cGame::f_DismissEndingScreen() {
     if (!f_EndingActive()) return;
     m_strActiveEndingId.clear();
     f_ReturnToTitle();
@@ -939,7 +939,7 @@ void Game::f_DismissEndingScreen() {
 // else (equipment to the starting weapon, consumables/materials/gold/keys, main-line flags/choices/
 // counters/side-stories, floor back to F01). Forge blueprints and known actives need no code here
 // at all -- they already live on meta_, which this never touches except cycleIndex/endingsSeen.
-bool Game::f_Rebirth() {
+bool cGame::f_Rebirth() {
     if (!f_RebirthOffered()) return false;
 
     // Capture what carries forward BEFORE the wipe below destroys it.
@@ -963,7 +963,7 @@ bool Game::f_Rebirth() {
     m_oPl.m_iKeyYellow = m_oPl.m_iKeyBlue = m_oPl.m_iKeyRed = 0;
     m_oPl.m_vInv.clear();
     f_ResetAttrs();
-    m_oEquipped = toms::EquippedSet{};
+    m_oEquipped = toms::sEquippedSet{};
     m_vGearOwned.clear();
     m_mapWeaponExp.clear();
     m_mapWeaponLevel.clear();
@@ -982,14 +982,14 @@ bool Game::f_Rebirth() {
     return true;
 }
 
-toms::GameState Game::f_CurrentState() const {
-    using toms::GameState;
+toms::eGameState cGame::f_CurrentState() const {
+    using toms::eGameState;
     // Title phase (Boot): reported as MainMenu, with its Settings page mapping to
     // GameState::Settings — game_state.h's table already allows MainMenu <-> Settings.
     if (m_oTitle.f_IsOpen())
-        return (m_oTitle.f_Page() == toms::TitlePage::Settings) ? GameState::Settings : GameState::MainMenu;
-    if (m_oCs.m_bActive) return GameState::DirectBattle;
-    if (m_bInDialogue) return GameState::Dialogue;
-    if (m_bStoreOpen || m_bStoreUnlockDlg) return GameState::Merchant;
-    return GameState::Explore;   // includes inventory-open, an overlay atop Explore
+        return (m_oTitle.f_Page() == toms::eTitlePage::Settings) ? eGameState::Settings : eGameState::MainMenu;
+    if (m_oCs.m_bActive) return eGameState::DirectBattle;
+    if (m_bInDialogue) return eGameState::Dialogue;
+    if (m_bStoreOpen || m_bStoreUnlockDlg) return eGameState::Merchant;
+    return eGameState::Explore;   // includes inventory-open, an overlay atop Explore
 }

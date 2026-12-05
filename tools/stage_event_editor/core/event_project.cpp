@@ -224,13 +224,13 @@ std::vector<std::pair<std::string, std::string>> f_OpsFor(const std::string& l_s
     return {{">=", "≥"}};
 }
 
-CondRow f_LeafToRow(const Json& l_jL) {
-    CondRow l_oR;
+sCondRow f_LeafToRow(const Json& l_jL) {
+    sCondRow l_oR;
     if (l_jL.is_object() && l_jL.contains("not") && l_jL["not"].is_object()) {
-        CondRow l_oIn = f_LeafToRow(l_jL["not"]);
+        sCondRow l_oIn = f_LeafToRow(l_jL["not"]);
         const std::string l_strK = l_oIn.m_strSubj.substr(0, l_oIn.m_strSubj.find(':'));
         for (const auto& [l_strOp, l_strLb] : f_OpsFor(l_strK)) { (void)l_strLb; if (l_strOp == "not" && !l_oIn.m_strSubj.empty()) { l_oIn.m_strOp = "not"; return l_oIn; } }
-        return CondRow{};
+        return sCondRow{};
     }
     const std::string l_strT = f_Str(l_jL, "type");
     auto l_fnV = [&](const char* l_pszKey, const Json& l_jDef) { return l_jL.contains(l_pszKey) ? l_jL[l_pszKey] : l_jDef; };
@@ -240,7 +240,7 @@ CondRow f_LeafToRow(const Json& l_jL) {
     if (l_strT == "counterAtLeast") return {"counter:" + f_Str(l_jL, "counter"), ">=", l_fnV("min", 0)};
     if (l_strT == "runFlagSet") {
         const std::string l_strF = f_Str(l_jL, "flag");
-        return f_StartsWith(l_strF, "event_") ? CondRow{"event:" + l_strF.substr(6), "set", Json()} : CondRow{"flag:" + l_strF, "set", Json()};
+        return f_StartsWith(l_strF, "event_") ? sCondRow{"event:" + l_strF.substr(6), "set", Json()} : sCondRow{"flag:" + l_strF, "set", Json()};
     }
     if (l_strT == "talkCountAtLeast") return {"talks:" + f_Str(l_jL, "npc"), ">=", l_fnV("value", 0)};
     if (l_strT == "statAtLeast") return {"stat:" + f_Str(l_jL, "stat"), ">=", l_fnV("value", 0)};
@@ -269,8 +269,8 @@ Json f_RowToLeaf(const std::string& l_strSubj, const std::string& l_strOp, const
     return l_strOp == "not" ? Json{{"not", l_jLeaf}} : l_jLeaf;
 }
 
-CondRows f_CondToRows(const Json& l_jC) {
-    CondRows l_oR;
+sCondRows f_CondToRows(const Json& l_jC) {
+    sCondRows l_oR;
     if (l_jC.is_null()) return l_oR;
     auto l_fnRowable = [](const Json& l_jX) { return l_jX.is_object() && !f_LeafToRow(l_jX).m_strSubj.empty(); };
     if (l_fnRowable(l_jC)) { l_oR.m_vRows.push_back(l_jC); return l_oR; }
@@ -333,7 +333,7 @@ bool f_IdOk(const std::string& l_strS) {
 
 // ---- loading -------------------------------------------------------------------------------------------------------
 
-bool EventProject::f_Load(const std::string& l_strTomsRoot, std::string& l_strErr) {
+bool cEventProject::f_Load(const std::string& l_strTomsRoot, std::string& l_strErr) {
     m_strRoot = l_strTomsRoot;
     while (!m_strRoot.empty() && (m_strRoot.back() == '/' || m_strRoot.back() == '\\')) m_strRoot.pop_back();
     std::replace(m_strRoot.begin(), m_strRoot.end(), '\\', '/');
@@ -474,15 +474,15 @@ bool EventProject::f_Load(const std::string& l_strTomsRoot, std::string& l_strEr
 
 // ---- edits ---------------------------------------------------------------------------------------------------------
 
-void EventProject::f_Edit(const std::string& l_strLabel, const std::function<void()>& l_fnFn) {
+void cEventProject::f_Edit(const std::string& l_strLabel, const std::function<void()>& l_fnFn) {
     m_vUndoStack.push_back({m_jS, m_strSelected, l_strLabel});
     if (m_vUndoStack.size() > 300) m_vUndoStack.erase(m_vUndoStack.begin());
     l_fnFn();
 }
 
-bool EventProject::f_Undo(std::string* l_pLabel) {
+bool cEventProject::f_Undo(std::string* l_pLabel) {
     if (m_vUndoStack.empty()) return false;
-    Step l_oU = std::move(m_vUndoStack.back());
+    sStep l_oU = std::move(m_vUndoStack.back());
     m_vUndoStack.pop_back();
     m_jS = std::move(l_oU.m_jS);
     m_strSelected = l_oU.m_strSel;
@@ -492,36 +492,36 @@ bool EventProject::f_Undo(std::string* l_pLabel) {
 
 // ---- lookups -------------------------------------------------------------------------------------------------------
 
-Json* EventProject::f_Ev(const std::string& l_strId) {
+Json* cEventProject::f_Ev(const std::string& l_strId) {
     for (Json& l_jE : m_jS["events"]) if (l_jE["id"] == l_strId) return &l_jE;
     return nullptr;
 }
 
-Json* EventProject::f_Flo(const std::string& l_strId) {
+Json* cEventProject::f_Flo(const std::string& l_strId) {
     for (Json& l_jF : m_jS["floors"]) if (l_jF["id"] == l_strId) return &l_jF;
     return nullptr;
 }
 
-std::vector<const Json*> EventProject::f_FloorsOf(const std::string& l_strId) const {
+std::vector<const Json*> cEventProject::f_FloorsOf(const std::string& l_strId) const {
     std::vector<const Json*> l_vOut;
     for (const Json& l_jF : m_jS["floors"]) if (f_Contains(l_jF["events"], l_strId)) l_vOut.push_back(&l_jF);
     return l_vOut;
 }
 
-bool EventProject::f_IsMissing(const std::string& l_strId) const { return !f_Ev(l_strId) && !f_FloorsOf(l_strId).empty(); }
+bool cEventProject::f_IsMissing(const std::string& l_strId) const { return !f_Ev(l_strId) && !f_FloorsOf(l_strId).empty(); }
 
-bool EventProject::f_IsNewEvent(const std::string& l_strId) const {
+bool cEventProject::f_IsNewEvent(const std::string& l_strId) const {
     for (const Json& l_jE : m_jBase["events"]) if (l_jE["id"] == l_strId) return false;
     return true;
 }
-bool EventProject::f_IsNewPool(const std::string& l_strPool) const { return !f_Contains(m_jBase["pools"], l_strPool); }
-bool EventProject::f_IsNewFloor(const std::string& l_strId) const {
+bool cEventProject::f_IsNewPool(const std::string& l_strPool) const { return !f_Contains(m_jBase["pools"], l_strPool); }
+bool cEventProject::f_IsNewFloor(const std::string& l_strId) const {
     for (const Json& l_jF : m_jBase["floors"]) if (l_jF["id"] == l_strId) return false;
     return true;
 }
 
 // which floors the player can reach from F01: open stairs always, locked ones once their event can be done on a reached floor
-std::set<std::string> EventProject::f_Reachable() const {
+std::set<std::string> cEventProject::f_Reachable() const {
     std::set<std::string> l_setSeen, l_setDone;
     const Json* l_pStart = f_Flo("F01");
     if (!l_pStart) { if (m_jS["floors"].empty()) return l_setSeen; l_pStart = &m_jS["floors"][0]; }
@@ -542,12 +542,12 @@ std::set<std::string> EventProject::f_Reachable() const {
     return l_setSeen;
 }
 
-Json EventProject::f_Text(const std::string& l_strKey) const {
+Json cEventProject::f_Text(const std::string& l_strKey) const {
     const Json* l_pT = f_Member(m_jS["texts"], l_strKey.c_str());
     return l_pT && l_pT->is_object() ? *l_pT : Json::object();
 }
 
-bool EventProject::f_IsPlaceholder(const std::string& l_strKey) const {
+bool cEventProject::f_IsPlaceholder(const std::string& l_strKey) const {
     const Json* l_pT = f_Member(m_jS["texts"], l_strKey.c_str());
     if (!l_pT || !l_pT->is_object()) return true;
     if (l_pT->contains("_todo") && f_Truthy((*l_pT)["_todo"])) return true;
@@ -557,7 +557,7 @@ bool EventProject::f_IsPlaceholder(const std::string& l_strKey) const {
     return l_strZh.empty() || l_strZh == l_strKey || l_strZh == l_strBare;
 }
 
-Json EventProject::f_ReqJson(const Json& l_jE) const {
+Json cEventProject::f_ReqJson(const Json& l_jE) const {
     if (!l_jE["reqRaw"].is_null()) return l_jE["reqRaw"];
     const Json& l_jR = l_jE["req"];
     if (l_jR.size() == 1) return l_jR[0];
@@ -565,24 +565,24 @@ Json EventProject::f_ReqJson(const Json& l_jE) const {
     return Json();
 }
 
-bool EventProject::f_HasLogic(const Json& l_jE) const {
+bool cEventProject::f_HasLogic(const Json& l_jE) const {
     return l_jE["trigger"].value("on", std::string("step")) != "step" || !l_jE["req"].empty() || !l_jE["reqRaw"].is_null() || !l_jE["actions"].empty() || !l_jE["next"].empty();
 }
 
-std::vector<std::string> EventProject::f_Pools() const {
+std::vector<std::string> cEventProject::f_Pools() const {
     std::vector<std::string> l_vOut;
     for (const Json& l_jP : m_jS["pools"]) l_vOut.push_back(l_jP.get<std::string>());
     std::sort(l_vOut.begin(), l_vOut.end());
     return l_vOut;
 }
 
-std::vector<std::string> EventProject::f_KindsList() const {
+std::vector<std::string> cEventProject::f_KindsList() const {
     std::vector<std::string> l_vOut;
     for (auto& [l_strK, l_jV] : m_jS["kinds"].items()) { (void)l_jV; l_vOut.push_back(l_strK); }
     return l_vOut;
 }
 
-std::string EventProject::f_KindName(const std::string& l_strK, const std::string& l_strLang) const {
+std::string cEventProject::f_KindName(const std::string& l_strK, const std::string& l_strLang) const {
     const Json* l_pR = f_Member(m_jS["kinds"], l_strK.c_str());
     if (!l_pR || !l_pR->contains("name")) return std::string();
     const Json& l_jN = (*l_pR)["name"];
@@ -590,21 +590,21 @@ std::string EventProject::f_KindName(const std::string& l_strK, const std::strin
     return std::string();
 }
 
-std::string EventProject::f_KindColor(const std::string& l_strK) const {
+std::string cEventProject::f_KindColor(const std::string& l_strK) const {
     const Json* l_pR = f_Member(m_jS["kinds"], l_strK.c_str());
     if (l_pR && !f_Str(*l_pR, "color").empty()) return f_Str(*l_pR, "color");
     const Json* l_pD = f_Member(f_DefaultKinds(), l_strK.c_str());
     return l_pD ? f_Str(*l_pD, "color") : std::string("#777777");
 }
 
-std::vector<std::string> EventProject::f_DialogueList() const {
+std::vector<std::string> cEventProject::f_DialogueList() const {
     std::vector<std::string> l_vOut;
     for (auto& [l_strK, l_jV] : m_jS["dialogues"].items()) { (void)l_jV; l_vOut.push_back(l_strK); }
     std::sort(l_vOut.begin(), l_vOut.end());
     return l_vOut;
 }
 
-std::vector<Json> EventProject::f_DialogueActs(const std::string& l_strId) const {
+std::vector<Json> cEventProject::f_DialogueActs(const std::string& l_strId) const {
     std::vector<Json> l_vOut;
     const Json* l_pD = f_Member(m_jS["dialogues"], l_strId.c_str());
     if (!l_pD || !l_pD->contains("nodes")) return l_vOut;
@@ -620,7 +620,7 @@ std::vector<Json> EventProject::f_DialogueActs(const std::string& l_strId) const
     return l_vOut;
 }
 
-std::vector<const Json*> EventProject::f_Changers(const std::string& l_strRef) const {
+std::vector<const Json*> cEventProject::f_Changers(const std::string& l_strRef) const {
     std::vector<const Json*> l_vOut;
     for (const Json& l_jE : m_jS["events"]) {
         bool l_bHit = std::any_of(l_jE["actions"].begin(), l_jE["actions"].end(), [&](const Json& l_jA) { return f_ActRef(l_jA) == l_strRef; });
@@ -632,14 +632,14 @@ std::vector<const Json*> EventProject::f_Changers(const std::string& l_strRef) c
     return l_vOut;
 }
 
-std::vector<const Json*> EventProject::f_ReadersOnly(const std::string& l_strRef) const {
+std::vector<const Json*> cEventProject::f_ReadersOnly(const std::string& l_strRef) const {
     std::vector<const Json*> l_vOut;
     for (const Json& l_jE : m_jS["events"])
         if (std::any_of(l_jE["req"].begin(), l_jE["req"].end(), [&](const Json& l_jL) { return f_LeafRef(l_jL) == l_strRef; })) l_vOut.push_back(&l_jE);
     return l_vOut;
 }
 
-std::vector<const Json*> EventProject::f_Watchers(const std::string& l_strRef) const {
+std::vector<const Json*> cEventProject::f_Watchers(const std::string& l_strRef) const {
     std::vector<const Json*> l_vOut;
     if (!f_StartsWith(l_strRef, "var:")) return l_vOut;
     for (const Json& l_jE : m_jS["events"])
@@ -647,7 +647,7 @@ std::vector<const Json*> EventProject::f_Watchers(const std::string& l_strRef) c
     return l_vOut;
 }
 
-std::vector<const Json*> EventProject::f_Readers(const std::string& l_strRef) const {
+std::vector<const Json*> cEventProject::f_Readers(const std::string& l_strRef) const {
     std::vector<const Json*> l_vOut;
     for (const Json& l_jE : m_jS["events"]) {
         const bool l_bR = std::any_of(l_jE["req"].begin(), l_jE["req"].end(), [&](const Json& l_jL) { return f_LeafRef(l_jL) == l_strRef; });
@@ -657,7 +657,7 @@ std::vector<const Json*> EventProject::f_Readers(const std::string& l_strRef) co
     return l_vOut;
 }
 
-std::vector<std::string> EventProject::f_LinkedValues(const std::string& l_strRef) const {
+std::vector<std::string> cEventProject::f_LinkedValues(const std::string& l_strRef) const {
     std::vector<std::string> l_vOut;
     std::vector<const Json*> l_vEvs = f_Changers(l_strRef);
     for (const Json* l_pE : f_Readers(l_strRef)) l_vEvs.push_back(l_pE);
@@ -672,7 +672,7 @@ std::vector<std::string> EventProject::f_LinkedValues(const std::string& l_strRe
     return l_vOut;
 }
 
-bool EventProject::f_RefExists(const std::string& l_strR) const {
+bool cEventProject::f_RefExists(const std::string& l_strR) const {
     const size_t l_nC = l_strR.find(':');
     const std::string l_strK = l_strR.substr(0, l_nC), l_strN = l_strR.substr(l_nC + 1);
     if (l_strK == "var") return m_jS["vars"].contains(l_strN);
@@ -683,7 +683,7 @@ bool EventProject::f_RefExists(const std::string& l_strR) const {
     return true;
 }
 
-std::vector<std::string> EventProject::f_ValueRefs() const {
+std::vector<std::string> cEventProject::f_ValueRefs() const {
     std::vector<std::string> l_vOut;
     for (auto& [l_strK, l_jV] : m_jS["vars"].items()) { (void)l_jV; l_vOut.push_back("var:" + l_strK); }
     for (auto& [l_strK, l_jV] : m_jS["counters"].items()) { (void)l_jV; l_vOut.push_back("counter:" + l_strK); }
@@ -691,7 +691,7 @@ std::vector<std::string> EventProject::f_ValueRefs() const {
     return l_vOut;
 }
 
-Json* EventProject::f_RecOf(const std::string& l_strRef) {
+Json* cEventProject::f_RecOf(const std::string& l_strRef) {
     const size_t l_nC = l_strRef.find(':');
     const std::string l_strK = l_strRef.substr(0, l_nC), l_strN = l_strRef.substr(l_nC + 1);
     Json& l_jO = m_jS[l_strK == "var" ? "vars" : l_strK == "counter" ? "counters" : "flags"];
@@ -699,7 +699,7 @@ Json* EventProject::f_RecOf(const std::string& l_strRef) {
     return l_oIt == l_jO.end() ? nullptr : &*l_oIt;
 }
 
-std::vector<std::string> EventProject::f_NpcIds() const {
+std::vector<std::string> cEventProject::f_NpcIds() const {
     std::set<std::string> l_setIds;
     for (auto& [l_strK, l_jV] : m_jS["npcs"].items()) { (void)l_jV; l_setIds.insert(l_strK); }
     for (const auto& [l_strK, l_vV] : m_mapNpcPlaces) { (void)l_vV; l_setIds.insert(l_strK); }
@@ -709,7 +709,7 @@ std::vector<std::string> EventProject::f_NpcIds() const {
 }
 
 // the NPC's talk events in menu order: topicOrder first (lower first), then pool order
-std::vector<Json*> EventProject::f_TopicsOf(const std::string& l_strNpc) {
+std::vector<Json*> cEventProject::f_TopicsOf(const std::string& l_strNpc) {
     std::vector<std::pair<size_t, Json*>> l_vList;
     Json& l_jEvs = m_jS["events"];
     for (size_t l_nI = 0; l_nI < l_jEvs.size(); l_nI++)
@@ -727,20 +727,20 @@ std::vector<Json*> EventProject::f_TopicsOf(const std::string& l_strNpc) {
     return l_vOut;
 }
 
-bool EventProject::f_Woken(const std::string& l_strId) const {
+bool cEventProject::f_Woken(const std::string& l_strId) const {
     for (const Json& l_jO : m_jS["events"]) if (f_Contains(l_jO["next"], l_strId)) return true;
     return false;
 }
 
-std::string EventProject::f_TalkFloorOf(const Json& l_jE, bool* l_pConditional) const {
-    const CondRows l_oR = f_CondToRows(f_ReqJson(l_jE));
+std::string cEventProject::f_TalkFloorOf(const Json& l_jE, bool* l_pConditional) const {
+    const sCondRows l_oR = f_CondToRows(f_ReqJson(l_jE));
     if (l_pConditional) *l_pConditional = l_oR.m_bRaw || (l_oR.m_strMode == "any" && l_oR.m_vRows.size() > 1);
     if (l_oR.m_bRaw || (l_oR.m_strMode == "any" && l_oR.m_vRows.size() > 1)) return std::string();
     for (const Json& l_jL : l_oR.m_vRows) if (f_Str(l_jL, "type") == "onStage") return f_Str(l_jL, "stageId");
     return std::string();
 }
 
-void EventProject::f_SetEventReq(Json& l_jE, const Json& l_jC) {
+void cEventProject::f_SetEventReq(Json& l_jE, const Json& l_jC) {
     Json l_jTmp = Json::object();
     if (!l_jC.is_null()) l_jTmp["requires"] = l_jC;
     Json l_jParsed = Json::object();
@@ -749,15 +749,15 @@ void EventProject::f_SetEventReq(Json& l_jE, const Json& l_jC) {
     l_jE["reqRaw"] = l_jParsed["reqRaw"];
 }
 
-void EventProject::f_SetTalkFloor(Json& l_jE, const std::string& l_strFloor) {
-    const CondRows l_oR = f_CondToRows(f_ReqJson(l_jE));
+void cEventProject::f_SetTalkFloor(Json& l_jE, const std::string& l_strFloor) {
+    const sCondRows l_oR = f_CondToRows(f_ReqJson(l_jE));
     std::vector<Json> l_vKeep;
     for (const Json& l_jL : l_oR.m_vRows) if (f_Str(l_jL, "type") != "onStage") l_vKeep.push_back(l_jL);
     if (!l_strFloor.empty()) l_vKeep.push_back(Json{{"type", "onStage"}, {"stageId", l_strFloor}});
     f_SetEventReq(l_jE, f_RowsToCond(l_oR.m_strMode, l_vKeep));
 }
 
-std::string EventProject::f_GuessKind(const std::string& l_strId) const {
+std::string cEventProject::f_GuessKind(const std::string& l_strId) const {
     static const std::regex l_oVariant("_v\\d+$");
     const std::string l_strBaseId = std::regex_replace(l_strId, l_oVariant, "");
     if (l_strBaseId != l_strId) if (const Json* l_pB = f_Ev(l_strBaseId)) return (*l_pB)["kind"].get<std::string>();
@@ -769,7 +769,7 @@ std::string EventProject::f_GuessKind(const std::string& l_strId) const {
     return std::string();
 }
 
-std::vector<std::string> EventProject::f_ChoiceIdsOf(const std::string& l_strEvId) const {
+std::vector<std::string> cEventProject::f_ChoiceIdsOf(const std::string& l_strEvId) const {
     std::vector<std::string> l_vOut;
     const Json* l_pE = f_Ev(l_strEvId);
     const Json* l_pD = l_pE ? f_Member(m_jS["dialogues"], (*l_pE)["dialogue"].get<std::string>().c_str()) : nullptr;
@@ -784,10 +784,10 @@ std::vector<std::string> EventProject::f_ChoiceIdsOf(const std::string& l_strEvI
 
 // ---- problems ------------------------------------------------------------------------------------------------------
 
-std::vector<EvProblem> EventProject::f_Problems() const {
-    std::vector<EvProblem> l_vOut;
+std::vector<sEvProblem> cEventProject::f_Problems() const {
+    std::vector<sEvProblem> l_vOut;
     auto l_fnAdd = [&](const std::string& l_strRule, const std::string& l_strId, const std::string& l_strCode, std::vector<std::string> l_vArgs) {
-        EvProblem l_oP;
+        sEvProblem l_oP;
         l_oP.m_strRule = l_strRule;
         l_oP.m_strId = l_strId;
         l_oP.m_strWhereCode = l_strCode;
@@ -908,7 +908,7 @@ std::vector<EvProblem> EventProject::f_Problems() const {
 
 // ---- event actions -------------------------------------------------------------------------------------------------
 
-std::string EventProject::f_NewEventId() {
+std::string cEventProject::f_NewEventId() {
     for (int l_iN = 1;; l_iN++) {
         const std::string l_strId = "ev_new_event_" + std::to_string(l_iN);
         if (!f_Ev(l_strId) && !m_jS["texts"].contains(l_strId + ".text")) return l_strId;
@@ -921,7 +921,7 @@ static Json f_EmptyText() {
     return l_jT;
 }
 
-Json EventProject::f_BlankEvent(const std::string& l_strId, const std::string& l_strPool) const {
+Json cEventProject::f_BlankEvent(const std::string& l_strId, const std::string& l_strPool) const {
     Json l_jE = Json::object();
     l_jE["id"] = l_strId;
     l_jE["kind"] = "";
@@ -935,7 +935,7 @@ Json EventProject::f_BlankEvent(const std::string& l_strId, const std::string& l
 
 // a missing id becomes a real event: ev_common_* variants go to pool_common, the rest to their chapter's pool. The text
 // key is the placeholder string that already exists under the bare id, so text.json needs no new key.
-void EventProject::f_MakeRecord(const std::string& l_strId, const std::string& l_strAct) {
+void cEventProject::f_MakeRecord(const std::string& l_strId, const std::string& l_strAct) {
     const std::string l_strPool = f_StartsWith(l_strId, "ev_common_") ? "pool_common" : "pool_act" + l_strAct.substr(std::min<size_t>(3, l_strAct.size()));
     if (!f_Contains(m_jS["pools"], l_strPool)) m_jS["pools"].push_back(l_strPool);
     const std::string l_strTextKey = m_jS["texts"].contains(l_strId) ? l_strId : l_strId + ".text";
@@ -947,7 +947,7 @@ void EventProject::f_MakeRecord(const std::string& l_strId, const std::string& l
     m_jS["events"].push_back(l_jE);
 }
 
-void EventProject::f_RenameEvent(Json& l_jE, const std::string& l_strNu) {
+void cEventProject::f_RenameEvent(Json& l_jE, const std::string& l_strNu) {
     const std::string l_strOld = l_jE["id"].get<std::string>();
     for (Json& l_jF : m_jS["floors"]) for (Json& l_jX : l_jF["events"]) if (l_jX == l_strOld) l_jX = l_strNu;
     for (Json& l_jO : m_jS["events"]) {
@@ -970,7 +970,7 @@ void EventProject::f_RenameEvent(Json& l_jE, const std::string& l_strNu) {
     m_strSelected = l_strNu;
 }
 
-std::string EventProject::f_IdError(const std::string& l_strId, const Json* l_pSelf) const {
+std::string cEventProject::f_IdError(const std::string& l_strId, const Json* l_pSelf) const {
     if (!f_NameOk(l_strId)) return "format";
     for (const Json& l_jE : m_jS["events"]) if (l_jE["id"] == l_strId && &l_jE != l_pSelf) return "dup:" + l_jE["pool"].get<std::string>();
     return std::string();
@@ -978,7 +978,7 @@ std::string EventProject::f_IdError(const std::string& l_strId, const Json* l_pS
 
 // ---- save ----------------------------------------------------------------------------------------------------------
 
-static Json f_PoolRec(const EventProject& l_oP, const Json& l_jE) {
+static Json f_PoolRec(const cEventProject& l_oP, const Json& l_jE) {
     Json l_jO = Json::object();
     l_jO["eventId"] = l_jE["id"];
     l_jO["kind"] = l_jE["kind"];
@@ -1000,9 +1000,9 @@ static Json f_PoolRec(const EventProject& l_oP, const Json& l_jE) {
     return l_jO;
 }
 
-std::vector<EventProject::FileWrite> EventProject::f_LiveWrites(const std::map<std::string, std::string>& l_mapComments) const {
+std::vector<cEventProject::sFileWrite> cEventProject::f_LiveWrites(const std::map<std::string, std::string>& l_mapComments) const {
     const std::string l_strA = "assets/data/";
-    std::vector<FileWrite> l_vOut;
+    std::vector<sFileWrite> l_vOut;
     auto l_fnPut = [&](const std::string& l_strPath, const std::string* l_pBefore, const std::string& l_strText) {
         if (l_pBefore && *l_pBefore == l_strText) return;
         l_vOut.push_back({l_strPath, l_pBefore ? *l_pBefore : std::string(), l_strText, l_pBefore != nullptr});
@@ -1139,13 +1139,13 @@ std::vector<EventProject::FileWrite> EventProject::f_LiveWrites(const std::map<s
     return l_vOut;
 }
 
-bool EventProject::f_WriteAll(const std::vector<FileWrite>& l_vFiles, const std::string& l_strStamp, std::string& l_strErr) {
-    for (const FileWrite& l_oF : l_vFiles)
+bool cEventProject::f_WriteAll(const std::vector<sFileWrite>& l_vFiles, const std::string& l_strStamp, std::string& l_strErr) {
+    for (const sFileWrite& l_oF : l_vFiles)
         if (l_oF.m_bExisted && !f_WriteText(m_strRoot + "/Build/editor_backups/" + l_strStamp + "/" + l_oF.m_strPath, l_oF.m_strBefore)) {
             l_strErr = "Build/editor_backups/" + l_strStamp + "/" + l_oF.m_strPath + ": cannot write the backup";
             return false;
         }
-    for (const FileWrite& l_oF : l_vFiles)
+    for (const sFileWrite& l_oF : l_vFiles)
         if (!f_WriteText(m_strRoot + "/" + l_oF.m_strPath, l_oF.m_strText)) { l_strErr = l_oF.m_strPath + ": cannot write"; return false; }
     m_jBase = m_jS;
     return true;
@@ -1153,8 +1153,8 @@ bool EventProject::f_WriteAll(const std::vector<FileWrite>& l_vFiles, const std:
 
 // ---- the talk preview ----------------------------------------------------------------------------------------------
 
-void TalkPreview::f_Reset(EventProject& l_oP, const std::string& l_strId) {
-    *this = TalkPreview();
+void sTalkPreview::f_Reset(cEventProject& l_oP, const std::string& l_strId) {
+    *this = sTalkPreview();
     m_strNpc = l_strId;
     for (auto& [l_strK, l_jV] : l_oP.m_jS["vars"].items()) m_mapVars[l_strK] = f_Num(l_jV.value("default", Json(0)));
     m_mapStats = {{"hp", 100}, {"atk", 10}, {"def", 5}, {"gold", 0}, {"lv", 1}};
@@ -1162,7 +1162,7 @@ void TalkPreview::f_Reset(EventProject& l_oP, const std::string& l_strId) {
     m_strStage = l_itIt != l_oP.m_mapNpcPlaces.end() && !l_itIt->second.empty() ? l_itIt->second[0] : std::string();
 }
 
-bool TalkPreview::f_Eval(const Json& l_jC) const {
+bool sTalkPreview::f_Eval(const Json& l_jC) const {
     if (l_jC.is_null()) return true;
     if (l_jC.contains("all") && l_jC["all"].is_array()) return std::all_of(l_jC["all"].begin(), l_jC["all"].end(), [&](const Json& l_jX) { return f_Eval(l_jX); });
     if (l_jC.contains("any") && l_jC["any"].is_array()) return std::any_of(l_jC["any"].begin(), l_jC["any"].end(), [&](const Json& l_jX) { return f_Eval(l_jX); });
@@ -1181,8 +1181,8 @@ bool TalkPreview::f_Eval(const Json& l_jC) const {
     return false;   // as the game: an unknown leaf (or one the preview cannot know, e.g. itemHeld) fails
 }
 
-std::vector<TalkPreview::MenuItem> TalkPreview::f_Menu(EventProject& l_oP, const std::string& l_strId) {
-    std::vector<MenuItem> l_vOpen, l_vDone;
+std::vector<sTalkPreview::sMenuItem> sTalkPreview::f_Menu(cEventProject& l_oP, const std::string& l_strId) {
+    std::vector<sMenuItem> l_vOpen, l_vDone;
     for (Json* l_pE : l_oP.f_TopicsOf(l_strId)) {
         const std::string l_strEid = (*l_pE)["id"].get<std::string>();
         const int l_iCnt = std::max(m_mapCounts.count(l_strEid) ? m_mapCounts[l_strEid] : 0, m_setFinished.count(l_strEid) ? 1 : 0);
@@ -1194,9 +1194,9 @@ std::vector<TalkPreview::MenuItem> TalkPreview::f_Menu(EventProject& l_oP, const
     return l_vOpen;
 }
 
-int TalkPreview::f_Chat(const Json& l_jF) {
+int sTalkPreview::f_Chat(const Json& l_jF) {
     const std::string l_strId = f_Str(l_jF, "npcId");
-    TalkState& l_oSt = m_mapTalks[l_strId];
+    sTalkState& l_oSt = m_mapTalks[l_strId];
     std::vector<Json> l_vLines;
     if (l_jF.contains("chat") && l_jF["chat"].contains("lines"))
         for (const Json& l_jL : l_jF["chat"]["lines"]) l_vLines.push_back(l_jL.is_string() ? Json{{"dialogue", l_jL}} : l_jL);
@@ -1219,7 +1219,7 @@ int TalkPreview::f_Chat(const Json& l_jF) {
     return l_iLine;
 }
 
-std::string TalkPreview::f_FirstText(const EventProject& l_oP, const std::string& l_strDlg, const std::string& l_strLang, bool* l_pMissing) const {
+std::string sTalkPreview::f_FirstText(const cEventProject& l_oP, const std::string& l_strDlg, const std::string& l_strLang, bool* l_pMissing) const {
     const Json* l_pD = f_Member(l_oP.m_jS["dialogues"], l_strDlg.c_str());
     if (l_pMissing) *l_pMissing = !l_pD;
     if (!l_pD) return std::string();
@@ -1235,14 +1235,14 @@ std::string TalkPreview::f_FirstText(const EventProject& l_oP, const std::string
     return std::string();
 }
 
-void TalkPreview::f_Talk(EventProject& l_oP, const std::string& l_strId, const std::string& l_strLang) {
+void sTalkPreview::f_Talk(cEventProject& l_oP, const std::string& l_strId, const std::string& l_strLang) {
     Json l_jF = l_oP.m_jS["npcs"].contains(l_strId) ? l_oP.m_jS["npcs"][l_strId] : Json{{"npcId", l_strId}, {"chat", Json{{"lines", Json::array({Json{{"dialogue", l_strId}}})}}}};
     if (!l_jF.contains("npcId")) l_jF["npcId"] = l_strId;
-    TalkState& l_oSt = m_mapTalks[l_strId];
-    const std::vector<MenuItem> l_vM = f_Menu(l_oP, l_strId);
+    sTalkState& l_oSt = m_mapTalks[l_strId];
+    const std::vector<sMenuItem> l_vM = f_Menu(l_oP, l_strId);
     int l_iOpen = 0;
-    for (const MenuItem& l_oX : l_vM) if (!l_oX.m_bFinished) l_iOpen++;
-    Entry l_oE;
+    for (const sMenuItem& l_oX : l_vM) if (!l_oX.m_bFinished) l_iOpen++;
+    sEntry l_oE;
     l_oE.m_iN = l_oSt.m_iCount + 1;
     const bool l_bAlways = l_jF.contains("topics") && f_Str(l_jF["topics"], "menu") == "always";
     if (l_vM.empty()) {
@@ -1261,7 +1261,7 @@ void TalkPreview::f_Talk(EventProject& l_oP, const std::string& l_strId, const s
     m_vLog.insert(m_vLog.begin(), l_oE);
 }
 
-void TalkPreview::f_Finish(EventProject& l_oP, const std::string& l_strId) {
+void sTalkPreview::f_Finish(cEventProject& l_oP, const std::string& l_strId) {
     const Json* l_pE = l_oP.f_Ev(l_strId);
     if (!l_pE) return;
     const bool l_bAgain = m_setFinished.count(l_strId) > 0;
@@ -1277,7 +1277,7 @@ void TalkPreview::f_Finish(EventProject& l_oP, const std::string& l_strId) {
     }
 }
 
-void TalkPreview::f_Tick(EventProject& l_oP, const std::string& l_strId, bool l_bOn) {
+void sTalkPreview::f_Tick(cEventProject& l_oP, const std::string& l_strId, bool l_bOn) {
     if (!l_bOn) { m_setFinished.erase(l_strId); return; }
     m_setFinished.insert(l_strId);
     m_setStarted.insert(l_strId);

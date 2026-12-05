@@ -11,12 +11,12 @@ class QSpinBox;
 
 // The clips of the file (add, duplicate, rename, delete) and the current clip's length,
 // play count and stayAtLastFrame.
-class AnimClipsDock : public QDockWidget
+class cAnimClipsDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    explicit AnimClipsDock(AnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cAnimClipsDock(cAnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
     void f_BeginRename();
     // Makes clip `row` the current one (double-click / Enter). When the current clip has changes,
     // asks first whether to discard them; `discard` answers instead (tests). False = stayed.
@@ -30,7 +30,7 @@ private:
     void f_Rebuild();
     void f_RefreshProps();
 
-    AnimDocument* m_pDoc;
+    cAnimDocument* m_pDoc;
     QListWidget* m_pList;
     QDoubleSpinBox* m_pLength;
     QSpinBox* m_pPlayCount;
@@ -39,10 +39,10 @@ private:
 };
 
 // Shared by the Clips and Properties docks: the three clip settings as widgets bound to the doc.
-struct ClipFields {
+struct sClipFields {
     QDoubleSpinBox* m_pLength = nullptr;
     QSpinBox* m_pPlayCount = nullptr;
     QCheckBox* m_pStay = nullptr;
-    static ClipFields f_Create(AnimDocument* l_pDoc, QWidget* l_pParent, bool* l_pUpdating);
-    void f_Refresh(const AnimDocument* l_pDoc) const;
+    static sClipFields f_Create(cAnimDocument* l_pDoc, QWidget* l_pParent, bool* l_pUpdating);
+    void f_Refresh(const cAnimDocument* l_pDoc) const;
 };

@@ -11,12 +11,12 @@ static int g_iChecks = 0, g_iFails = 0;
 int main() {
     // 1. ForgeRecipeDefinition JSON round-trip.
     {
-        ForgeRecipeDefinition l_oD;
+        sForgeRecipeDefinition l_oD;
         l_oD.m_strId = "fr_test"; l_oD.m_strResultEquipmentId = "war_hammer";
         l_oD.m_jName = "Test Blueprint"; l_oD.m_jDesc = "for testing";
         l_oD.m_iCostGold = 15; l_oD.m_mapMaterials = {{"gem_atk", 2}, {"gem_def", 1}};
         auto l_jJ = f_ToJson(l_oD);
-        ForgeRecipeDefinition l_oD2 = f_ForgeRecipeFromJson(l_jJ);
+        sForgeRecipeDefinition l_oD2 = f_ForgeRecipeFromJson(l_jJ);
         CHECK(l_oD2.m_strId == "fr_test" && l_oD2.m_strResultEquipmentId == "war_hammer", "round-trip: id/result");
         CHECK(l_oD2.m_iCostGold == 15, "round-trip: gold cost");
         CHECK(l_oD2.m_mapMaterials.size() == 2 && l_oD2.m_mapMaterials.at("gem_atk") == 2 && l_oD2.m_mapMaterials.at("gem_def") == 1,

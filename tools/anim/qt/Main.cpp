@@ -70,7 +70,7 @@
 #include <memory>
 
 using namespace animed;
-using toms::anim::Node;
+using toms::anim::sNode;
 
 namespace {
 
@@ -80,9 +80,9 @@ QImage f_PresentedImage(QWidget* l_pW)
 {
 #ifdef _WIN32
     // PrintWindow asks the window to paint, and a new frame would hide what was on the screen before it.
-    auto* l_pCanvas = qobject_cast<GameCanvasView*>(l_pW);
+    auto* l_pCanvas = qobject_cast<cGameCanvasView*>(l_pW);
     if (l_pCanvas) l_pCanvas->f_HoldFrames(true);
-    struct Release { GameCanvasView* m_pC; ~Release() { if (m_pC) m_pC->f_HoldFrames(false); } } l_oRelease{l_pCanvas};
+    struct sRelease { cGameCanvasView* m_pC; ~sRelease() { if (m_pC) m_pC->f_HoldFrames(false); } } l_oRelease{l_pCanvas};
     const HWND l_pHwnd = reinterpret_cast<HWND>(l_pW->winId());
     RECT l_oRc{};
     if (!GetClientRect(l_pHwnd, &l_oRc) || l_oRc.right <= 0 || l_oRc.bottom <= 0) return QImage();
@@ -113,9 +113,9 @@ QImage f_PresentedImage(QWidget* l_pW)
 }
 
 // The game atlas's coin as packed (trimmed: smaller than its 32 x 32 image).
-QSize f_GameCoinSize(const AnimDocument* l_pDoc)
+QSize f_GameCoinSize(const cAnimDocument* l_pDoc)
 {
-    const toms::AtlasRegion* l_pR = l_pDoc->f_AtlasCount() > 0 ? l_pDoc->f_AtlasAt(0).m_oAtlas.f_Find("coin") : nullptr;
+    const toms::sAtlasRegion* l_pR = l_pDoc->f_AtlasCount() > 0 ? l_pDoc->f_AtlasAt(0).m_oAtlas.f_Find("coin") : nullptr;
     return l_pR ? QSize(l_pR->m_iW, l_pR->m_iH) : QSize();
 }
 
@@ -130,7 +130,7 @@ bool f_Check(bool l_bOk, const char* l_pszWhat)
     return l_bOk;
 }
 
-int f_RowOf(const AnimKeyListDock* l_pKeys, float l_fT)
+int f_RowOf(const cAnimKeyListDock* l_pKeys, float l_fT)
 {
     const std::vector<float> l_vTimes = l_pKeys->f_RowTimes();
     for (size_t l_nI = 0; l_nI < l_vTimes.size(); l_nI++)
@@ -140,21 +140,21 @@ int f_RowOf(const AnimKeyListDock* l_pKeys, float l_fT)
 
 // The viewport's quads vs one appendQuads() call over the same poses, and the QPainter transform
 // of each quad vs its corners: the editor draws exactly what the game would.
-bool f_CheckDrawing(AnimEditor* l_pEd, float l_fT)
+bool f_CheckDrawing(cAnimEditor* l_pEd, float l_fT)
 {
-    AnimDocument* l_pDoc = l_pEd->f_Document();
-    std::vector<toms::anim::NodePose> l_vPoses;
-    std::vector<AnimViewport::DrawItem> l_vItems;
+    cAnimDocument* l_pDoc = l_pEd->f_Document();
+    std::vector<toms::anim::sNodePose> l_vPoses;
+    std::vector<cAnimViewport::sDrawItem> l_vItems;
     l_pEd->f_Viewport()->f_BuildFrame(l_fT, l_vPoses, l_vItems, nullptr);
-    std::vector<toms::anim::NodePose> l_vRef;
+    std::vector<toms::anim::sNodePose> l_vRef;
     toms::anim::f_Evaluate(*l_pDoc->f_Clip(), l_fT, l_vRef);
-    std::vector<Quad> l_vQuads;
+    std::vector<sQuad> l_vQuads;
     toms::anim::f_AppendQuads(l_vRef, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), nullptr, l_vQuads);
     bool l_bOk = l_vItems.size() == l_vQuads.size() && !l_vQuads.empty();
     double l_dMaxCorner = 0, l_dMaxMap = 0;
     for (size_t l_nI = 0; l_bOk && l_nI < l_vItems.size(); l_nI++) {
-        const Quad& l_oA = l_vItems[l_nI].m_oQuad;
-        const Quad& l_oB = l_vQuads[l_nI];
+        const sQuad& l_oA = l_vItems[l_nI].m_oQuad;
+        const sQuad& l_oB = l_vQuads[l_nI];
         for (int l_iK = 0; l_iK < 8; l_iK++) l_dMaxCorner = std::max(l_dMaxCorner, double(std::fabs(l_oA.m_arrCorners[l_iK] - l_oB.m_arrCorners[l_iK])));
         for (int l_iK = 0; l_iK < 4; l_iK++) l_dMaxCorner = std::max(l_dMaxCorner, double(std::fabs(l_oA.m_arrTint[l_iK] - l_oB.m_arrTint[l_iK]) + std::fabs(l_oA.m_arrUv[l_iK] - l_oB.m_arrUv[l_iK])));
         l_bOk = l_bOk && l_oA.m_bAdditive == l_oB.m_bAdditive && l_oA.m_u16Texture == l_oB.m_u16Texture;
@@ -162,15 +162,15 @@ bool f_CheckDrawing(AnimEditor* l_pEd, float l_fT)
         int l_iPage = -1;
         l_bOk = l_bOk && l_vItems[l_nI].m_pImages && l_vItems[l_nI].m_pImages == l_pDoc->f_PageImages(l_oA.m_u16Texture, &l_iPage) && l_vItems[l_nI].m_iPage == l_iPage;
         // The transform QPainter draws the sprite's pixel rect with must land on the 4 corners.
-        const QTransform l_oTr = AnimViewport::f_QuadTransform(l_oA, l_vItems[l_nI].m_oSrc.size());
+        const QTransform l_oTr = cAnimViewport::f_QuadTransform(l_oA, l_vItems[l_nI].m_oSrc.size());
         const QSizeF l_oS = l_vItems[l_nI].m_oSrc.size();
         const QPointF l_arrSrc[4] = {QPointF(0, 0), QPointF(l_oS.width(), 0), QPointF(l_oS.width(), l_oS.height()), QPointF(0, l_oS.height())};
         for (int l_iK = 0; l_iK < 4; l_iK++) {
             const QPointF l_oM = l_oTr.map(l_arrSrc[l_iK]);
             l_dMaxMap = std::max(l_dMaxMap, std::hypot(l_oM.x() - l_oA.m_arrCorners[l_iK * 2], l_oM.y() - l_oA.m_arrCorners[l_iK * 2 + 1]));
         }
-        const toms::anim::Clip* l_pClip = l_pDoc->f_Clip();
-        const Node* l_pN = f_NodeAt(l_pClip->m_oRoot, l_vItems[l_nI].m_vPath);
+        const toms::anim::sClip* l_pClip = l_pDoc->f_Clip();
+        const sNode* l_pN = f_NodeAt(l_pClip->m_oRoot, l_vItems[l_nI].m_vPath);
         std::printf("selftest:   t=%.2f %-8s %s corners (%.2f,%.2f) (%.2f,%.2f) (%.2f,%.2f) (%.2f,%.2f) tint a=%.2f\n", l_fT,
                     l_pN ? l_pN->m_strName.c_str() : "?", l_oA.m_bAdditive ? "add " : "norm", l_oA.m_arrCorners[0], l_oA.m_arrCorners[1], l_oA.m_arrCorners[2], l_oA.m_arrCorners[3],
                     l_oA.m_arrCorners[4], l_oA.m_arrCorners[5], l_oA.m_arrCorners[6], l_oA.m_arrCorners[7], l_oA.m_arrTint[3]);
@@ -180,23 +180,23 @@ bool f_CheckDrawing(AnimEditor* l_pEd, float l_fT)
 }
 
 // The page and pixels the viewport draws the node `name` with at time t (nullptr: not drawn).
-const SpriteImageCache* f_DrawnFrom(AnimEditor* l_pEd, const char* l_pszName, float l_fT, QRect* l_pSrc)
+const cSpriteImageCache* f_DrawnFrom(cAnimEditor* l_pEd, const char* l_pszName, float l_fT, QRect* l_pSrc)
 {
-    AnimDocument* l_pDoc = l_pEd->f_Document();
-    std::vector<toms::anim::NodePose> l_vPoses;
-    std::vector<AnimViewport::DrawItem> l_vItems;
+    cAnimDocument* l_pDoc = l_pEd->f_Document();
+    std::vector<toms::anim::sNodePose> l_vPoses;
+    std::vector<cAnimViewport::sDrawItem> l_vItems;
     l_pEd->f_Viewport()->f_BuildFrame(l_fT, l_vPoses, l_vItems, nullptr);
-    for (const AnimViewport::DrawItem& l_oIt : l_vItems)
-        if (const Node* l_pN = f_NodeAt(l_pDoc->f_Clip()->m_oRoot, l_oIt.m_vPath); l_pN && l_pN->m_strName == l_pszName) {
+    for (const cAnimViewport::sDrawItem& l_oIt : l_vItems)
+        if (const sNode* l_pN = f_NodeAt(l_pDoc->f_Clip()->m_oRoot, l_oIt.m_vPath); l_pN && l_pN->m_strName == l_pszName) {
             if (l_pSrc) *l_pSrc = l_oIt.m_oSrc;
             return l_oIt.m_pImages;
         }
     return nullptr;
 }
 
-bool f_HasProblemIn(AnimDocument* l_pDoc, Problem::Level l_eLevel, const QString& l_oA, const QString& l_oB)
+bool f_HasProblemIn(cAnimDocument* l_pDoc, sProblem::eLevel l_eLevel, const QString& l_oA, const QString& l_oB)
 {
-    for (const Problem& l_oP : f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases())) {
+    for (const sProblem& l_oP : f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases())) {
         const QString l_oM = QString::fromStdString(l_oP.m_strMessage);
         if (l_oP.m_eLevel == l_eLevel && l_oM.contains(l_oA) && l_oM.contains(l_oB)) return true;
     }
@@ -207,15 +207,15 @@ bool f_HasProblemIn(AnimDocument* l_pDoc, Problem::Level l_eLevel, const QString
 // coin): every pick stores "id:name" -- the exact copy picked, also the duplicate coin of the
 // later atlas -- the viewport draws that atlas's page, sprite keys can switch atlases, ids can be
 // renamed (rewriting the references), bare names qualified, broken references are errors.
-bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QString& l_oOutDir, AnimMainWindow& l_oW)
+bool f_AtlasReferences(cAnimEditor* l_pEd, const QString& l_oWorkDir, const QString& l_oOutDir, cAnimMainWindow& l_oW)
 {
-    AnimDocument* l_pDoc = l_pEd->f_Document();
-    AnimSpritesDock* l_pSprites = l_pEd->f_SpritesDock();
-    AnimKeyListDock* l_pKeys = l_pEd->f_KeyListDock();
+    cAnimDocument* l_pDoc = l_pEd->f_Document();
+    cAnimSpritesDock* l_pSprites = l_pEd->f_SpritesDock();
+    cAnimKeyListDock* l_pKeys = l_pEd->f_KeyListDock();
     bool l_bOk = true;
     const QString l_oStart = l_pDoc->f_ToJson();
-    const SpriteImageCache* l_pGamePage = &l_pDoc->f_AtlasAt(0).m_oImages;
-    const SpriteImageCache* l_pExtraPage = &l_pDoc->f_AtlasAt(1).m_oImages;
+    const cSpriteImageCache* l_pGamePage = &l_pDoc->f_AtlasAt(0).m_oImages;
+    const cSpriteImageCache* l_pExtraPage = &l_pDoc->f_AtlasAt(1).m_oImages;
     const int l_iBase = l_pDoc->f_UndoStack()->index();
     auto l_fnSteps = [&] { return l_pDoc->f_UndoStack()->index() - l_iBase; };
     auto l_fnUndoAll = [&] {
@@ -223,7 +223,7 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
         f_ProcessEvents();
         return l_pDoc->f_ToJson() == l_oStart;
     };
-    const Node* l_pGem = nullptr;
+    const sNode* l_pGem = nullptr;
     auto l_fnSelectGem = [&] {
         l_pDoc->f_SelectNodeByName(QStringLiteral("gem"));
         f_ProcessEvents();
@@ -270,8 +270,8 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
     if (!l_fnSelectGem()) return false;
     {
         auto l_upSeq = std::make_unique<QMimeData>();
-        l_upSeq->setData(QLatin1String(AnimSpriteList::m_pszMime), QByteArrayLiteral("game:coin\nextra:spark\nextra:coin"));
-        AnimScrubber* l_pScrubber = l_pEd->f_Transport()->f_Scrubber();
+        l_upSeq->setData(QLatin1String(cAnimSpriteList::m_pszMime), QByteArrayLiteral("game:coin\nextra:spark\nextra:coin"));
+        cAnimScrubber* l_pScrubber = l_pEd->f_Transport()->f_Scrubber();
         const QPointF l_oAt(8, l_pScrubber->height() / 2);   // the track's left end: t = 0
         QDragEnterEvent l_oEnter(l_oAt.toPoint(), Qt::CopyAction, l_upSeq.get(), Qt::LeftButton, Qt::NoModifier);
         QApplication::sendEvent(l_pScrubber, &l_oEnter);
@@ -360,11 +360,11 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
     l_bOk &= f_Check(f_DrawnFrom(l_pEd, "gem", 0.5f, &l_oSrc) == l_pExtraPage && l_oSrc == QRect(16, 0, 16, 16), "(d) t=0.5: extra's coin");
     for (float l_fT : {0.1f, 0.3f, 0.5f}) l_bOk &= f_Check(f_CheckDrawing(l_pEd, l_fT), "(d) viewport quads == appendQuads");
     const int l_iR1 = f_RowOf(l_pKeys, 0.2f), l_iR2 = f_RowOf(l_pKeys, 0.4f);
-    l_bOk &= f_Check(l_iR1 >= 0 && l_iR2 >= 0 && l_pKeys->f_Table()->item(l_iR1, AnimKeyListDock::ColSprite)->text() == QLatin1String("spark (extra)") &&
-                    l_pKeys->f_Table()->item(l_iR2, AnimKeyListDock::ColSprite)->text() == QLatin1String("coin (extra)"),
+    l_bOk &= f_Check(l_iR1 >= 0 && l_iR2 >= 0 && l_pKeys->f_Table()->item(l_iR1, cAnimKeyListDock::ColSprite)->text() == QLatin1String("spark (extra)") &&
+                    l_pKeys->f_Table()->item(l_iR2, cAnimKeyListDock::ColSprite)->text() == QLatin1String("coin (extra)"),
                 "(d) key list shows 'spark (extra)', 'coin (extra)'");
-    l_bOk &= f_Check(l_pKeys->f_CommitCell(l_iR2, AnimKeyListDock::ColSprite, QStringLiteral("coin (game)")) && l_pDoc->f_SelectedNode()->m_vSpriteKeys[2].m_oV == "game:coin" &&
-                    l_pKeys->f_CommitCell(l_iR2, AnimKeyListDock::ColSprite, QStringLiteral("spark")) && l_pDoc->f_SelectedNode()->m_vSpriteKeys[2].m_oV == "extra:spark",
+    l_bOk &= f_Check(l_pKeys->f_CommitCell(l_iR2, cAnimKeyListDock::ColSprite, QStringLiteral("coin (game)")) && l_pDoc->f_SelectedNode()->m_vSpriteKeys[2].m_oV == "game:coin" &&
+                    l_pKeys->f_CommitCell(l_iR2, cAnimKeyListDock::ColSprite, QStringLiteral("spark")) && l_pDoc->f_SelectedNode()->m_vSpriteKeys[2].m_oV == "extra:spark",
                 "(d) key list cell: 'coin (game)' -> game:coin, typed 'spark' -> extra:spark");
     l_pDoc->f_UndoStack()->undo();
     l_pDoc->f_UndoStack()->undo();
@@ -377,15 +377,15 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
     l_bOk &= f_Check(l_pKeys->grab().save(QDir(l_oOutDir).filePath(QStringLiteral("keylist_sprites.png"))), "keylist_sprites.png");
 
     // 4. Rename extra's id through the Atlases list's cell: every "extra:" reference follows, one step.
-    AnimAtlasesPanel* l_pPanel = l_pEd->f_PropertiesDock()->f_AtlasesPanel();
+    cAnimAtlasesPanel* l_pPanel = l_pEd->f_PropertiesDock()->f_AtlasesPanel();
     const int l_iBeforeRename = l_pDoc->f_UndoStack()->index();
-    if (QTreeWidgetItem* l_pIt = l_pPanel->f_List()->topLevelItem(1)) l_pIt->setText(AnimAtlasesPanel::ColId, QStringLiteral("fx"));
+    if (QTreeWidgetItem* l_pIt = l_pPanel->f_List()->topLevelItem(1)) l_pIt->setText(cAnimAtlasesPanel::ColId, QStringLiteral("fx"));
     f_ProcessEvents();
     l_fnSelectGem();
     l_bOk &= f_Check(l_pDoc->f_AtlasId(1) == QLatin1String("fx") && l_pGem->m_vSpriteKeys[1].m_oV == "fx:spark" && l_pGem->m_vSpriteKeys[2].m_oV == "fx:coin" &&
                     l_pGem->m_vSpriteKeys[0].m_oV == "game:coin" && l_pDoc->f_UndoStack()->index() == l_iBeforeRename + 1 &&
                     f_DrawnFrom(l_pEd, "gem", 0.5f, &l_oSrc) == l_pExtraPage &&
-                    f_CountLevel(f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases()), Problem::Error) == 0,
+                    f_CountLevel(f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases()), sProblem::Error) == 0,
                 "(d) rename id extra -> fx: references rewritten (1 step), still drawn, no errors");
     QString l_oWhy;
     l_bOk &= f_Check(!l_pDoc->f_RenameAtlasId(1, QStringLiteral("a:b"), &l_oWhy) && l_oWhy.contains(QLatin1Char(':')) &&
@@ -396,27 +396,27 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
     f_ProcessEvents();
     l_fnSelectGem();
     l_bOk &= f_Check(l_pDoc->f_AtlasId(1) == QLatin1String("extra") && l_pGem->m_vSpriteKeys[1].m_oV == "extra:spark" &&
-                    l_pPanel->f_List()->topLevelItem(1)->text(AnimAtlasesPanel::ColId) == QLatin1String("extra"),
+                    l_pPanel->f_List()->topLevelItem(1)->text(cAnimAtlasesPanel::ColId) == QLatin1String("extra"),
                 "(d) rename undone");
 
     // 5. Removing extra: its references would break -- counted, and errors after.
     const int l_iRefs = l_pDoc->f_AtlasReferenceCount(1);
     l_bOk &= f_Check(l_iRefs == 3, "(d) extra is used by 3 references (spark node, 2 gem keys)");
     std::printf("selftest:   atlasReferenceCount(extra) = %d\n", l_iRefs);
-    l_bOk &= f_Check(l_pPanel->f_RemoveAtlas(1) && f_HasProblemIn(l_pDoc, Problem::Error, QStringLiteral("'extra:coin'"), QStringLiteral("no atlas has the id")),
+    l_bOk &= f_Check(l_pPanel->f_RemoveAtlas(1) && f_HasProblemIn(l_pDoc, sProblem::Error, QStringLiteral("'extra:coin'"), QStringLiteral("no atlas has the id")),
                 "(d) remove extra: 'extra:coin' is an error");
     l_pDoc->f_UndoStack()->undo();
     f_ProcessEvents();
 
     // 6. Broken references are errors: an unknown id, a name the atlas lacks.
     l_fnSelectGem();
-    l_pDoc->f_EditSelected(QStringLiteral("test"), [](Node& l_oN) { l_oN.m_strSprite = "nope:coin"; });
-    l_pDoc->f_EditSelected(QStringLiteral("test"), [](Node& l_oN) { l_oN.m_vSpriteKeys[0].m_oV = "extra:slime"; });
-    l_bOk &= f_Check(f_HasProblemIn(l_pDoc, Problem::Error, QStringLiteral("'nope:coin'"), QStringLiteral("no atlas has the id 'nope'")) &&
-                    f_HasProblemIn(l_pDoc, Problem::Error, QStringLiteral("'extra:slime'"), QStringLiteral("has no sprite 'slime'")),
+    l_pDoc->f_EditSelected(QStringLiteral("test"), [](sNode& l_oN) { l_oN.m_strSprite = "nope:coin"; });
+    l_pDoc->f_EditSelected(QStringLiteral("test"), [](sNode& l_oN) { l_oN.m_vSpriteKeys[0].m_oV = "extra:slime"; });
+    l_bOk &= f_Check(f_HasProblemIn(l_pDoc, sProblem::Error, QStringLiteral("'nope:coin'"), QStringLiteral("no atlas has the id 'nope'")) &&
+                    f_HasProblemIn(l_pDoc, sProblem::Error, QStringLiteral("'extra:slime'"), QStringLiteral("has no sprite 'slime'")),
                 "(d) check: unknown id and missing name are errors");
-    for (const Problem& l_oP : f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases()))
-        if (l_oP.m_eLevel == Problem::Error) std::printf("selftest:   error: %s: %s\n", l_oP.m_strWhere.c_str(), l_oP.m_strMessage.c_str());
+    for (const sProblem& l_oP : f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases()))
+        if (l_oP.m_eLevel == sProblem::Error) std::printf("selftest:   error: %s: %s\n", l_oP.m_strWhere.c_str(), l_oP.m_strMessage.c_str());
     l_pDoc->f_UndoStack()->undo();
     l_pDoc->f_UndoStack()->undo();
     f_ProcessEvents();
@@ -424,17 +424,17 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
     // 7. Qualify: every bare name gets the atlas the lookup picks now (coin -> game:coin), one step.
     const int l_iBare = l_pDoc->f_BareSpriteReferenceCount();
     const int l_iBeforeQualify = l_pDoc->f_UndoStack()->index();
-    l_bOk &= f_Check(l_iBare > 0 && f_HasProblemIn(l_pDoc, Problem::Warning, QStringLiteral("'coin'"), QStringLiteral("does not name one")),
+    l_bOk &= f_Check(l_iBare > 0 && f_HasProblemIn(l_pDoc, sProblem::Warning, QStringLiteral("'coin'"), QStringLiteral("does not name one")),
                 "(d) bare names in the file; bare 'coin' warns");
     const int l_iQualified = l_pDoc->f_QualifySpriteReferences();
     std::vector<std::string> l_vAll;
-    for (const toms::anim::Clip& l_oC : l_pDoc->f_File().m_vClips) f_CollectSpriteRefs(l_oC.m_oRoot, l_vAll);
+    for (const toms::anim::sClip& l_oC : l_pDoc->f_File().m_vClips) f_CollectSpriteRefs(l_oC.m_oRoot, l_vAll);
     bool l_bAllQualified = !l_vAll.empty();
     for (const std::string& l_strR : l_vAll) l_bAllQualified = l_bAllQualified && !toms::anim::f_ParseSpriteRef(l_strR).m_strAtlas.empty();
     l_pDoc->f_SelectNodeByName(QStringLiteral("coin"));
     l_bOk &= f_Check(l_iQualified == l_iBare && l_bAllQualified && l_pDoc->f_SelectedNode()->m_strSprite == "game:coin" &&
                     l_pDoc->f_UndoStack()->index() == l_iBeforeQualify + 1 && l_pDoc->f_BareSpriteReferenceCount() == 0 &&
-                    !f_HasProblemIn(l_pDoc, Problem::Warning, QStringLiteral("coin"), QStringLiteral("several atlases")),
+                    !f_HasProblemIn(l_pDoc, sProblem::Warning, QStringLiteral("coin"), QStringLiteral("several atlases")),
                 "(d) qualify: every reference names its atlas, coin -> game:coin, warning gone (1 step)");
     std::printf("selftest:   qualified %d bare reference(s)\n", l_iQualified);
     l_pDoc->f_UndoStack()->undo();
@@ -454,7 +454,7 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
                     "(d) a second game.atlas gets the id 'dark16'");
         QString l_oErr;
         l_bOk &= f_Check(!l_pDoc->f_AddAtlas(l_oStyle, QStringLiteral("x"), &l_oErr), "(d) the same file twice is refused");
-        const toms::anim::AnimFile l_oF = l_pDoc->f_File();
+        const toms::anim::sAnimFile l_oF = l_pDoc->f_File();
         l_bOk &= f_Check(l_oF.m_vAtlases.size() == 3 && l_oF.m_vAtlases[2].m_strId == "dark16" &&
                         l_pDoc->f_ToJson().contains(QStringLiteral("\"id\": \"dark16\"")),
                     "(d) stored as {\"id\": \"dark16\", \"path\": ...}");
@@ -479,12 +479,12 @@ bool f_AtlasReferences(AnimEditor* l_pEd, const QString& l_oWorkDir, const QStri
     return l_bOk;
 }
 
-int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
+int f_RunSelfTest(cAnimMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
 {
     qApp->setProperty("toms.selftest", true);
     std::setvbuf(stdout, nullptr, _IONBF, 0);   // a crash still leaves the lines before it
-    AnimEditor* l_pEd = l_oW.f_Editor();
-    AnimDocument* l_pDoc = l_pEd->f_Document();
+    cAnimEditor* l_pEd = l_oW.f_Editor();
+    cAnimDocument* l_pDoc = l_pEd->f_Document();
     QDir().mkpath(l_oOutDir);
     bool l_bOk = true;
     if (!l_pEd->f_OpenFile(l_oFile, false)) {
@@ -515,17 +515,17 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
     // 2. Select a node, add keys through the UI's own paths, undo them.
     l_bOk &= f_Check(l_pDoc->f_SelectNodeByName(QStringLiteral("slime")), "select node 'slime'");
     f_ProcessEvents();
-    AnimKeyListDock* l_pKeys = l_pEd->f_KeyListDock();
+    cAnimKeyListDock* l_pKeys = l_pEd->f_KeyListDock();
     const int l_iRowsBefore = l_pKeys->f_Table()->rowCount();
     std::vector<int> l_vTracksBefore;   // key count per interpolated channel
-    for (Channel l_eC : g_arrInterpolated) l_vTracksBefore.push_back(f_KeyCount(*l_pDoc->f_SelectedNode(), l_eC));
+    for (eChannel l_eC : g_arrInterpolated) l_vTracksBefore.push_back(f_KeyCount(*l_pDoc->f_SelectedNode(), l_eC));
     l_pDoc->f_SetTime(0.25f);
     l_pKeys->f_InsertKey();   // the Insert button / K
     f_ProcessEvents();
-    const Node* l_pSlime = l_pDoc->f_SelectedNode();
+    const sNode* l_pSlime = l_pDoc->f_SelectedNode();
     bool l_bOnlyAnimated = l_pSlime != nullptr;
     for (size_t l_nI = 0; l_pSlime && l_nI < 4; l_nI++) {
-        const Channel l_eC = g_arrInterpolated[l_nI];
+        const eChannel l_eC = g_arrInterpolated[l_nI];
         const bool l_bAnimated = l_vTracksBefore[l_nI] > 0;
         l_bOnlyAnimated &= l_bAnimated ? f_HasKeyAt(*l_pSlime, l_eC, 0.25f) && f_KeyCount(*l_pSlime, l_eC) == l_vTracksBefore[l_nI] + 1
                                  : f_KeyCount(*l_pSlime, l_eC) == 0;
@@ -533,7 +533,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
     l_bOk &= f_Check(l_bOnlyAnimated && l_pKeys->f_Table()->rowCount() == l_iRowsBefore + 1,
                 "insert key at 0.25: keys slime's animated channels only (no new tracks)");
     const int l_iRow = f_RowOf(l_pKeys, 0.25f);
-    l_bOk &= f_Check(l_iRow >= 0 && l_pKeys->f_CommitCell(l_iRow, AnimKeyListDock::ColPos, QStringLiteral("5, -20")) &&
+    l_bOk &= f_Check(l_iRow >= 0 && l_pKeys->f_CommitCell(l_iRow, cAnimKeyListDock::ColPos, QStringLiteral("5, -20")) &&
                     toms::anim::f_PositionAt(*l_pDoc->f_SelectedNode(), 0.25f) == glm::vec3(5, -20, 0),
                 "edit a key list cell (pos = 5, -20)");
     l_pEd->f_PropertiesDock()->f_PosXSpin()->setValue(7.0);   // a Properties edit with auto-key
@@ -549,15 +549,15 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
 
     // A viewport drag (Move tool, auto-key): click the gem, drag it in three steps = one undo step.
     {
-        AnimViewport* l_pVp = l_pEd->f_Viewport();
+        cAnimViewport* l_pVp = l_pEd->f_Viewport();
         l_pDoc->f_SetTime(0.5f);
         f_ProcessEvents();
-        std::vector<toms::anim::NodePose> l_vPoses;
-        std::vector<AnimViewport::DrawItem> l_vItems;
+        std::vector<toms::anim::sNodePose> l_vPoses;
+        std::vector<cAnimViewport::sDrawItem> l_vItems;
         l_pVp->f_BuildFrame(0.5f, l_vPoses, l_vItems, nullptr);
         QPointF l_oGem;
-        for (const AnimViewport::DrawItem& l_oIt : l_vItems)
-            if (const Node* l_pN = f_NodeAt(l_pDoc->f_Clip()->m_oRoot, l_oIt.m_vPath); l_pN && l_pN->m_strName == "gem")
+        for (const cAnimViewport::sDrawItem& l_oIt : l_vItems)
+            if (const sNode* l_pN = f_NodeAt(l_pDoc->f_Clip()->m_oRoot, l_oIt.m_vPath); l_pN && l_pN->m_strName == "gem")
                 l_oGem = QPointF((l_oIt.m_oQuad.m_arrCorners[0] + l_oIt.m_oQuad.m_arrCorners[4]) / 2, (l_oIt.m_oQuad.m_arrCorners[1] + l_oIt.m_oQuad.m_arrCorners[5]) / 2);
         const QPointF l_oAt = l_pVp->f_WidgetPos(l_oGem);
         const int l_iStackBefore = l_pDoc->f_UndoStack()->index();
@@ -568,8 +568,8 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         l_fnSend(QEvent::MouseButtonPress, l_oAt, Qt::LeftButton);
         for (int l_iI = 1; l_iI <= 3; l_iI++) l_fnSend(QEvent::MouseMove, l_oAt + QPointF(10 * l_iI, 0), Qt::LeftButton);
         l_fnSend(QEvent::MouseButtonRelease, l_oAt + QPointF(30, 0), Qt::NoButton);
-        const Node* l_pG = l_pDoc->f_SelectedNode();
-        l_bOk &= f_Check(l_pG && l_pG->m_strName == "gem" && f_HasKeyAt(*l_pG, Channel::Pos, 0.5f) && l_pDoc->f_UndoStack()->index() == l_iStackBefore + 1,
+        const sNode* l_pG = l_pDoc->f_SelectedNode();
+        l_bOk &= f_Check(l_pG && l_pG->m_strName == "gem" && f_HasKeyAt(*l_pG, eChannel::Pos, 0.5f) && l_pDoc->f_UndoStack()->index() == l_iStackBefore + 1,
                     "viewport: click selects gem, drag keys pos (1 undo step)");
         if (l_pG) std::printf("selftest:   gem pos key at 0.5: %.3f, %.3f\n", toms::anim::f_PositionAt(*l_pG, 0.5f).x, toms::anim::f_PositionAt(*l_pG, 0.5f).y);
         l_pDoc->f_UndoStack()->undo();
@@ -601,7 +601,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
 
     // 4. Play from 0 to 0.5 (AnimPlayer semantics; the 'hit' event at 0.5 fires).
     QStringList l_oFired;
-    QObject::connect(l_pEd->f_Transport(), &AnimTransport::f_EventsFired, l_pEd, [&](const QStringList& l_oN, float) { l_oFired << l_oN; });
+    QObject::connect(l_pEd->f_Transport(), &cAnimTransport::f_EventsFired, l_pEd, [&](const QStringList& l_oN, float) { l_oFired << l_oN; });
     l_pDoc->f_SetTime(0);
     l_pEd->f_Transport()->f_Play();
     l_pEd->f_Transport()->f_Advance(500);
@@ -613,7 +613,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
     // there), the viewport draws a later time; pausing goes back to the playhead.
     {
         const QString l_oBefore = l_pDoc->f_ToJson();
-        l_pDoc->f_EditClip(QStringLiteral("loop root"), [](toms::anim::Clip& l_oC) { l_oC.m_oRoot.m_bLoop = true; l_oC.m_iPlayCount = 1; });
+        l_pDoc->f_EditClip(QStringLiteral("loop root"), [](toms::anim::sClip& l_oC) { l_oC.m_oRoot.m_bLoop = true; l_oC.m_iPlayCount = 1; });
         const bool l_bClipLoop = l_pEd->f_Transport()->f_LoopAction()->isChecked();
         l_pEd->f_Transport()->f_LoopAction()->setChecked(false);   // the clip plays once, its node loops
         const float l_fD = l_pDoc->f_Duration();
@@ -632,7 +632,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
 
     // 4c. Clips dock: double-click opens a clip; a changed clip asks to discard its changes first.
     {
-        AnimClipsDock* l_pClips = l_pEd->f_ClipsDock();
+        cAnimClipsDock* l_pClips = l_pEd->f_ClipsDock();
         const int l_iStart = l_pDoc->f_UndoStack()->index();
         const int l_iHome = l_pDoc->f_ClipIndex();
         const size_t l_nClipCount = l_pDoc->f_File().m_vClips.size();
@@ -640,7 +640,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         const int l_iOther = l_pDoc->f_ClipIndex();
         l_bOk &= f_Check(!l_pDoc->f_ClipModified() && l_pClips->f_OpenClip(l_iHome) && l_pDoc->f_ClipIndex() == l_iHome,
                     "open a clip: an unchanged clip switches without asking");
-        l_pDoc->f_EditClip(QStringLiteral("len"), [](toms::anim::Clip& l_oC) { l_oC.m_fLength = 2.5f; });
+        l_pDoc->f_EditClip(QStringLiteral("len"), [](toms::anim::sClip& l_oC) { l_oC.m_fLength = 2.5f; });
         l_bOk &= f_Check(l_pDoc->f_ClipModified(), "an edit marks the clip changed");
         l_bOk &= f_Check(!l_pClips->f_OpenClip(l_iOther, 0) && l_pDoc->f_ClipIndex() == l_iHome && l_pDoc->f_ClipModified(),
                     "No: stays on the changed clip, changes kept");
@@ -659,20 +659,20 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
     // 4d. Automatic backups: after `edits` edits a copy goes to the backups folder; only `keep` stay;
     // the copy opens (absolute atlas paths). The user's settings are put back afterwards.
     {
-        const AutoBackup::Settings l_oSaved = AutoBackup::f_Settings();
-        AutoBackup::f_SetSettings({true, 60, 3, 2});
-        const QString l_oDir = QDir(AutoBackup::f_Folder()).filePath(QFileInfo(l_pDoc->f_FilePath()).completeBaseName());
+        const cAutoBackup::sSettings l_oSaved = cAutoBackup::f_Settings();
+        cAutoBackup::f_SetSettings({true, 60, 3, 2});
+        const QString l_oDir = QDir(cAutoBackup::f_Folder()).filePath(QFileInfo(l_pDoc->f_FilePath()).completeBaseName());
         QDir(l_oDir).removeRecursively();
         auto l_fnCount = [&] { return int(QDir(l_oDir).entryList({QStringLiteral("*.anim")}, QDir::Files).size()); };
         const int l_iStart = l_pDoc->f_UndoStack()->index();
-        for (int l_iI = 1; l_iI <= 2; l_iI++) l_pDoc->f_EditClip(QStringLiteral("b"), [l_iI](toms::anim::Clip& l_oC) { l_oC.m_fLength = 1.0f + 0.1f * float(l_iI); });
+        for (int l_iI = 1; l_iI <= 2; l_iI++) l_pDoc->f_EditClip(QStringLiteral("b"), [l_iI](toms::anim::sClip& l_oC) { l_oC.m_fLength = 1.0f + 0.1f * float(l_iI); });
         l_bOk &= f_Check(l_fnCount() == 0, "backup: not before 3 edits");
-        l_pDoc->f_EditClip(QStringLiteral("b"), [](toms::anim::Clip& l_oC) { l_oC.m_fLength = 1.3f; });
+        l_pDoc->f_EditClip(QStringLiteral("b"), [](toms::anim::sClip& l_oC) { l_oC.m_fLength = 1.3f; });
         l_bOk &= f_Check(l_fnCount() == 1, "backup: written after 3 edits");
-        for (int l_iI = 4; l_iI <= 9; l_iI++) l_pDoc->f_EditClip(QStringLiteral("b"), [l_iI](toms::anim::Clip& l_oC) { l_oC.m_fLength = 1.0f + 0.1f * float(l_iI); });
+        for (int l_iI = 4; l_iI <= 9; l_iI++) l_pDoc->f_EditClip(QStringLiteral("b"), [l_iI](toms::anim::sClip& l_oC) { l_oC.m_fLength = 1.0f + 0.1f * float(l_iI); });
         l_bOk &= f_Check(l_fnCount() == 2, "backup: only the newest 2 are kept");
         const QStringList l_oFiles = QDir(l_oDir).entryList({QStringLiteral("*.anim")}, QDir::Files, QDir::Name);
-        toms::anim::AnimFile l_oBack;
+        toms::anim::sAnimFile l_oBack;
         std::string l_strErr;
         QFile l_oF(QDir(l_oDir).filePath(l_oFiles.isEmpty() ? QString() : l_oFiles.last()));
         l_bOk &= f_Check(l_oF.open(QIODevice::ReadOnly) && toms::anim::f_ParseAnim(l_oF.readAll().toStdString(), l_oBack, &l_strErr) &&
@@ -682,7 +682,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         l_oF.close();
         l_pDoc->f_UndoStack()->setIndex(l_iStart);
         QDir(l_oDir).removeRecursively();
-        AutoBackup::f_SetSettings(l_oSaved);
+        cAutoBackup::f_SetSettings(l_oSaved);
     }
 
     // 5. Screenshots.
@@ -699,11 +699,11 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         l_pKeys->raise();
     }
     {
-        toms::anim::Ease l_oE;
-        l_oE.m_iKind = toms::anim::Ease::m_iBezier;
+        toms::anim::sEase l_oE;
+        l_oE.m_iKind = toms::anim::sEase::m_iBezier;
         const float l_arrB[4] = {0.34f, 1.56f, 0.64f, 1.0f};
         std::copy(l_arrB, l_arrB + 4, l_oE.m_arrBezier);
-        BezierDialog l_oDlg(l_oE, &l_oW);
+        cBezierDialog l_oDlg(l_oE, &l_oW);
         l_oDlg.show();
         f_ProcessEvents();
         l_bOk &= f_Check(l_oDlg.grab().save(QDir(l_oOutDir).filePath(QStringLiteral("bezier.png"))), "bezier.png");
@@ -724,7 +724,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
     l_bOk &= f_Check(l_pEd->f_OpenFile(l_oSaved, false) && l_pDoc->f_ToJson() == l_oBefore && l_pDoc->f_AtlasLoaded() && l_pDoc->f_AtlasPaths() == l_oAtlasesBefore,
                 "reopen: animToJson equal, atlas found");
     std::string l_strText;
-    toms::anim::AnimFile l_oReparsed;
+    toms::anim::sAnimFile l_oReparsed;
     l_bOk &= f_Check(f_ReadTextFile(l_oSaved.toStdString(), l_strText) && toms::anim::f_ParseAnim(l_strText, l_oReparsed) &&
                     QString::fromStdString(toms::anim::f_AnimToJson(l_oReparsed)) == l_oBefore,
                 "saved file parses back to the same JSON");
@@ -750,8 +750,8 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         QFile l_oF(l_oPath);
         return l_oF.open(QIODevice::WriteOnly | QIODevice::Truncate) && l_oF.write(l_oBytes) == l_oBytes.size();
     };
-    auto l_fnHasProblem = [&](Problem::Level l_eLevel, const QString& l_oA, const QString& l_oB) {
-        for (const Problem& l_oP : f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases())) {
+    auto l_fnHasProblem = [&](sProblem::eLevel l_eLevel, const QString& l_oA, const QString& l_oB) {
+        for (const sProblem& l_oP : f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases())) {
             const QString l_oM = QString::fromStdString(l_oP.m_strMessage);
             if (l_oP.m_eLevel == l_eLevel && l_oM.contains(l_oA) && l_oM.contains(l_oB)) return true;
         }
@@ -796,10 +796,10 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         l_fnWriteFile(l_oAbsFile, QJsonDocument(l_oO).toJson());
         l_bOk &= f_Check(l_pEd->f_OpenFile(l_oAbsFile, false) && l_pDoc->f_AtlasLoaded() && l_pDoc->f_AtlasPathIsAbsoluteInFile(0),
                     "absolute atlas path: the file opens, the atlas loads");
-        l_bOk &= f_Check(l_fnHasProblem(Problem::Warning, QStringLiteral("absolute atlas path"), QStringLiteral("relative")),
+        l_bOk &= f_Check(l_fnHasProblem(sProblem::Warning, QStringLiteral("absolute atlas path"), QStringLiteral("relative")),
                     "... Problems: 'absolute atlas path' warning");
         l_bOk &= f_Check(l_pEd->f_SaveTo(l_oAbsFile) && l_fnStoredRelative(l_oAbsFile, 1) && !l_pDoc->f_AtlasPathIsAbsoluteInFile(0) &&
-                        !l_fnHasProblem(Problem::Warning, QStringLiteral("absolute atlas path"), QString()),
+                        !l_fnHasProblem(sProblem::Warning, QStringLiteral("absolute atlas path"), QString()),
                     "... stored relative on save, warning gone");
     }
 
@@ -837,19 +837,19 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         l_bOk &= f_Check(l_pDoc->f_AddSpriteNode(NodePath(), QStringLiteral("extra:spark"), glm::vec2(0, 72)) && l_pDoc->f_SelectedNode() &&
                         l_pDoc->f_SelectedNode()->m_strName == "spark",
                     "(c) add a node with 'extra:spark' (named spark)");
-        std::vector<toms::anim::NodePose> l_vPoses;
-        std::vector<AnimViewport::DrawItem> l_vItems;
+        std::vector<toms::anim::sNodePose> l_vPoses;
+        std::vector<cAnimViewport::sDrawItem> l_vItems;
         l_pEd->f_Viewport()->f_BuildFrame(0.0f, l_vPoses, l_vItems, nullptr);
         bool l_bSpark = false, l_bCoin = false;
-        for (const AnimViewport::DrawItem& l_oIt : l_vItems) {
-            const Node* l_pN = f_NodeAt(l_pDoc->f_Clip()->m_oRoot, l_oIt.m_vPath);
+        for (const cAnimViewport::sDrawItem& l_oIt : l_vItems) {
+            const sNode* l_pN = f_NodeAt(l_pDoc->f_Clip()->m_oRoot, l_oIt.m_vPath);
             if (l_pN && l_pN->m_strName == "spark") l_bSpark = l_oIt.m_pImages == &l_pDoc->f_AtlasAt(1).m_oImages && l_oIt.m_oSrc == QRect(0, 0, 16, 16);
             if (l_pN && l_pN->m_strName == "coin") l_bCoin = l_oIt.m_pImages == &l_pDoc->f_AtlasAt(0).m_oImages && l_oIt.m_oSrc.size() == f_GameCoinSize(l_pDoc);
         }
         l_bOk &= f_Check(l_bSpark && l_bCoin, "(c) viewport: spark from extra.atlas's page, coin from game.atlas's");
         l_bOk &= f_Check(f_CheckDrawing(l_pEd, 0.0f), "(c) viewport quads == appendQuads over both atlases");
-        l_bOk &= f_Check(l_fnHasProblem(Problem::Warning, QStringLiteral("'coin'"), QStringLiteral("several atlases")) &&
-                        f_CountLevel(f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases()), Problem::Error) == 0,
+        l_bOk &= f_Check(l_fnHasProblem(sProblem::Warning, QStringLiteral("'coin'"), QStringLiteral("several atlases")) &&
+                        f_CountLevel(f_CheckAnim(l_pDoc->f_File(), l_pDoc->f_CheckAtlases()), sProblem::Error) == 0,
                     "(c) check: 'coin' in two atlases is a warning, no errors");
         l_bOk &= f_Check(l_pEd->f_SaveTo(l_oWork) && l_fnStoredRelative(l_oWork, 2), "(c) saved: two relative atlas paths");
         std::fflush(stdout);
@@ -886,7 +886,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             l_pFilter->clear();
         }
         {   // One tab per atlas: the second tab (extra) in front.
-            AnimSpritesDock* l_pSd = l_pEd->f_SpritesDock();
+            cAnimSpritesDock* l_pSd = l_pEd->f_SpritesDock();
             l_bOk &= f_Check(l_pSd->f_Tabs()->count() == l_pDoc->f_AtlasCount() && l_pSd->f_Tabs()->tabText(0).startsWith(l_pDoc->f_AtlasId(0)) &&
                             l_pSd->f_Tabs()->tabText(1).startsWith(l_pDoc->f_AtlasId(1)),
                         "(c) Sprites dock: one tab per atlas, titled with its id");
@@ -903,7 +903,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         }
 
         l_bOk &= f_Check(l_pDoc->f_RemoveAtlas(1) && l_pDoc->f_AtlasCount() == 1 && !l_pDoc->f_FindSprite("spark") &&
-                        l_fnHasProblem(Problem::Error, QStringLiteral("'extra:spark'"), QStringLiteral("no atlas has the id 'extra'")),
+                        l_fnHasProblem(sProblem::Error, QStringLiteral("'extra:spark'"), QStringLiteral("no atlas has the id 'extra'")),
                     "(c) remove it: 'extra:spark' names an unknown atlas (error)");
         l_pDoc->f_UndoStack()->undo();
         l_bOk &= f_Check(l_pDoc->f_AtlasCount() == 2 && l_pDoc->f_FindSprite("spark"), "(c) undo the remove");
@@ -952,7 +952,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
     }
     {   // The skin view (docs/engine/16_MESH_ANIMATION.md) on tests/smoke/anim_skin.anim, next to the file under test.
         const QString l_oSkinFile = QFileInfo(l_oFile).dir().filePath(QStringLiteral("anim_skin.anim"));
-        AnimViewport* l_pView = l_pEd->f_Viewport();
+        cAnimViewport* l_pView = l_pEd->f_Viewport();
         if (!QFileInfo::exists(l_oSkinFile)) {
             l_bOk &= f_Check(false, "skin: tests/smoke/anim_skin.anim is next to the file under test");
         } else if (l_pEd->f_OpenFile(l_oSkinFile, false)) {
@@ -968,7 +968,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             // Bone 2's colour (head, yellow; the hip's red sits under the Move arrow): none with Show Skin off, its segment and joint with it on.
             auto l_fnBoneColoured = [&](int l_iBone) {
                 const QImage l_oImg = l_pView->f_UsingGameRenderer() ? f_PresentedImage(l_pView) : l_pView->grab().toImage();
-                const QColor l_oC = AnimViewport::f_BoneColor(l_iBone);
+                const QColor l_oC = cAnimViewport::f_BoneColor(l_iBone);
                 int l_iN = 0;
                 for (int l_iY = 0; l_iY < l_oImg.height(); l_iY++)
                     for (int l_iX = 0; l_iX < l_oImg.width(); l_iX++) {
@@ -993,7 +993,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
 
             // Copy / paste nodes (Edit menu): the whole rig, pasted into the same clip, becomes a second rig.
             const QList<QAction*> l_oClip = l_pEd->f_NodeClipboardActions();   // cut, copy, paste, paste as sibling
-            const toms::anim::Clip* l_pC = l_pDoc->f_Clip();
+            const toms::anim::sClip* l_pC = l_pDoc->f_Clip();
             const int l_iUndoAt = l_pDoc->f_UndoStack()->index();
             const size_t l_nChildren = l_pC->m_oRoot.m_vChildren.size();
             l_pDoc->f_SelectNode({});   // the root, "stage"
@@ -1002,14 +1002,14 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
                         "copy: the node is on the clipboard as text");
             l_oClip[2]->trigger();   // under the root
             l_pC = l_pDoc->f_Clip();
-            const Node* l_pPasted = l_pC->m_oRoot.m_vChildren.size() == l_nChildren + 1 ? &l_pC->m_oRoot.m_vChildren.back() : nullptr;
+            const sNode* l_pPasted = l_pC->m_oRoot.m_vChildren.size() == l_nChildren + 1 ? &l_pC->m_oRoot.m_vChildren.back() : nullptr;
             l_bOk &= f_Check(l_pPasted && l_pPasted->m_strName == "stage_2" && l_pDoc->f_SelectedNode() == l_pPasted,
                         "paste: under the selected node, renamed stage_2, selected");
-            const Node* l_pGolem2 = l_pPasted ? animed::f_NodeAt(*l_pPasted, {0}) : nullptr;
+            const sNode* l_pGolem2 = l_pPasted ? animed::f_NodeAt(*l_pPasted, {0}) : nullptr;
             l_bOk &= f_Check(l_pGolem2 && l_pGolem2->m_strName == "golem_2" &&
                             l_pGolem2->m_vSkinBones == std::vector<std::string>({"hip_2", "chest_2", "head_2"}),
                         "paste: the pasted skin follows the pasted bones (hip_2, chest_2, head_2)");
-            const Node* l_pChest2 = l_pGolem2 ? animed::f_NodeAt(*l_pGolem2, {0, 0}) : nullptr;   // golem_2 > hip_2 > chest_2
+            const sNode* l_pChest2 = l_pGolem2 ? animed::f_NodeAt(*l_pGolem2, {0, 0}) : nullptr;   // golem_2 > hip_2 > chest_2
             l_bOk &= f_Check(l_pChest2 && l_pChest2->m_strName == "chest_2" && l_pChest2->m_vRotKeys.size() == 4, "paste: children and keys come along");
             l_bOk &= f_Check(l_pDoc->f_SelectNodeByName(QStringLiteral("hip_2")), "select hip_2");
             l_oClip[0]->trigger();   // cut
@@ -1031,15 +1031,15 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             // Bones mode: a click picks a bone (here the chest's joint), never the sprite under it.
             l_pEd->f_BoneModeAction()->setChecked(true);
             f_ProcessEvents();
-            l_bOk &= f_Check(l_pView->f_EditMode() == AnimViewport::EditMode::Bones, "bones mode: B / the toolbar switch");
+            l_bOk &= f_Check(l_pView->f_EditMode() == cAnimViewport::eEditMode::Bones, "bones mode: B / the toolbar switch");
             l_pDoc->f_SelectNodeByName(QStringLiteral("golem"));
             f_ProcessEvents();
             auto l_fnBonePoint = [&](const char* l_pszName) {   // where a bone's joint is drawn, in widget pixels
-                std::vector<toms::anim::NodePose> l_vPoses;
+                std::vector<toms::anim::sNodePose> l_vPoses;
                 toms::anim::f_Evaluate(*l_pDoc->f_Clip(), l_pDoc->f_PreviewTime(), l_vPoses);
                 for (size_t l_nI = 0; l_nI < l_vPoses.size(); l_nI++) {
-                    toms::anim::SkinView l_oSv;
-                    if (toms::anim::f_SkinView(*l_pDoc->f_Clip(), l_vPoses, l_nI, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), &l_oSv) != toms::anim::SkinState::Ok)
+                    toms::anim::sSkinView l_oSv;
+                    if (toms::anim::f_SkinView(*l_pDoc->f_Clip(), l_vPoses, l_nI, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), &l_oSv) != toms::anim::eSkinState::Ok)
                         continue;
                     for (size_t l_nB = 0; l_nB < l_oSv.m_vBones.size(); l_nB++)
                         if (l_oSv.m_vBones[l_nB] == l_pszName) return l_pView->f_WidgetPos(QPointF(l_oSv.m_vBoneStart[l_nB].x, l_oSv.m_vBoneStart[l_nB].y));
@@ -1088,32 +1088,32 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
                 l_bOk &= f_Check(l_pDoc->f_SelectedNode()->m_vPosKeys.size() == l_nKeysBefore + 1, "the whole drag added one key, not one per frame");
                 l_pEd->f_Transport()->f_Play();
                 l_fnPump(150);
-                l_pDoc->f_SetChannel(animed::Channel::Pos, animed::Value{glm::vec4(1, -12, 0, 0)});
+                l_pDoc->f_SetChannel(animed::eChannel::Pos, animed::sValue{glm::vec4(1, -12, 0, 0)});
                 l_bOk &= f_Check(!l_pEd->f_Transport()->f_IsPlaying(), "a typed value pauses playback too");
                 while (l_pDoc->f_UndoStack()->index() > l_iPlayAt) l_pDoc->f_UndoStack()->undo();
                 l_pDoc->f_SetAutoKey(l_bAutoKey);
             }
             // Hidden: the golem off, its bones are neither drawn nor picked.
-            l_pDoc->f_EditNode(NodePath{0}, QStringLiteral("hide"), [](Node& l_oN) { l_oN.m_bVisible = false; });
+            l_pDoc->f_EditNode(NodePath{0}, QStringLiteral("hide"), [](sNode& l_oN) { l_oN.m_bVisible = false; });
             f_ProcessEvents();
             l_bOk &= f_Check(l_pView->f_BoneAt(l_oChestAt).isEmpty(), "a hidden skinned node: no bones to pick (and no overlay)");
             l_pDoc->f_UndoStack()->undo();
             l_pEd->f_ObjectModeAction()->setChecked(true);
             f_ProcessEvents();
-            l_bOk &= f_Check(l_pView->f_EditMode() == AnimViewport::EditMode::Object, "object mode: O");
+            l_bOk &= f_Check(l_pView->f_EditMode() == cAnimViewport::eEditMode::Object, "object mode: O");
 
             // Bones outside the sprite: the warning, and Move Bones Under This Sprite (nothing moves on screen).
             const int l_iFixAt = l_pDoc->f_UndoStack()->index();
-            l_pDoc->f_EditClip(QStringLiteral("rig"), [](toms::anim::Clip& l_oC) {
-                Node l_oG;
+            l_pDoc->f_EditClip(QStringLiteral("rig"), [](toms::anim::sClip& l_oC) {
+                sNode l_oG;
                 l_oG.m_strName = "lamp";
                 l_oG.m_strSprite = "golem";
                 l_oG.m_v3Pos = {40, 0, 0};
                 l_oG.m_vSkinBones = {"lampbone"};
-                Node l_oB;
+                sNode l_oB;
                 l_oB.m_strName = "lampbone";
                 l_oB.m_v3Pos = {45, -8, 0};
-                toms::anim::Key<glm::vec3> l_oK;
+                toms::anim::sKey<glm::vec3> l_oK;
                 l_oK.m_fT = 0.5f;
                 l_oK.m_oV = {47, -8, 0};
                 l_oB.m_vPosKeys.push_back(l_oK);
@@ -1124,7 +1124,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             f_ProcessEvents();
             l_bOk &= f_Check(l_pEd->f_PropertiesDock()->f_BonesOutsideShown(), "bones outside: Properties warns");
             l_bOk &= f_Check(l_pDoc->f_ParentBonesUnder(l_pDoc->f_SelectedPath()), "Move Bones Under This Sprite");
-            const Node* l_pLamp = l_pDoc->f_SelectedNode();
+            const sNode* l_pLamp = l_pDoc->f_SelectedNode();
             l_bOk &= f_Check(l_pLamp && l_pLamp->m_strName == "lamp" && l_pLamp->m_vChildren.size() == 1 && l_pLamp->m_vChildren[0].m_strName == "lampbone" &&
                             l_pLamp->m_vChildren[0].m_v3Pos == glm::vec3(5, -8, 0) && l_pLamp->m_vChildren[0].m_vPosKeys[0].m_oV == glm::vec3(7, -8, 0),
                         "the bone is under the sprite, its rest and keys shifted: it stays where it was");
@@ -1164,7 +1164,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             l_bOk &= f_Check(l_pDoc->f_ApplyMotionRecipe("breathe", 0.0f, 1.0f, 1.0f) && l_pDoc->f_SelectedNode()->m_vDeformKeys.size() >= 3 &&
                             l_pDoc->f_UndoStack()->index() == l_iRecipeAt + 1,
                         "recipe: breathe keys the golem's lattice, one undo step");
-            const toms::anim::Node* l_pHeadBefore = toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "head");
+            const toms::anim::sNode* l_pHeadBefore = toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "head");
             const size_t l_nHeadKeys = l_pHeadBefore ? l_pHeadBefore->m_vRotKeys.size() : 0;
             l_bOk &= f_Check(l_pDoc->f_ApplyMotionRecipe("nod", 2.0f, 0.8f, 1.0f) && l_pDoc->f_UndoStack()->index() == l_iRecipeAt + 2 &&
                             toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "head")->m_vRotKeys.size() > l_nHeadKeys,
@@ -1178,18 +1178,18 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             // undo step); Ctrl+stroke takes them off; Reset to Automatic Weights drops them.
             l_pEd->f_WeightModeAction()->setChecked(true);
             f_ProcessEvents();
-            l_bOk &= f_Check(l_pView->f_EditMode() == AnimViewport::EditMode::Weights, "weights mode: P / the toolbar switch");
+            l_bOk &= f_Check(l_pView->f_EditMode() == cAnimViewport::eEditMode::Weights, "weights mode: P / the toolbar switch");
             l_pDoc->f_SelectNodeByName(QStringLiteral("golem"));
             f_ProcessEvents();
             l_fnClick(l_fnBonePoint("chest"));
             l_bOk &= f_Check(l_pDoc->f_SelectedNode() && l_pDoc->f_SelectedNode()->m_strName == "chest", "weights mode: a click on a joint picks that bone");
             // The chest's weight on the point nearest widget point w, and every point's weights summing to 1.
             auto l_fnChestWeight = [&](const QPointF& l_oW, bool* l_pSumsOk) {
-                std::vector<toms::anim::NodePose> l_vPoses;
+                std::vector<toms::anim::sNodePose> l_vPoses;
                 toms::anim::f_Evaluate(*l_pDoc->f_Clip(), l_pDoc->f_PreviewTime(), l_vPoses);
                 for (size_t l_nI = 0; l_nI < l_vPoses.size(); l_nI++) {
-                    toms::anim::SkinView l_oSv;
-                    if (toms::anim::f_SkinView(*l_pDoc->f_Clip(), l_vPoses, l_nI, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), &l_oSv) != toms::anim::SkinState::Ok)
+                    toms::anim::sSkinView l_oSv;
+                    if (toms::anim::f_SkinView(*l_pDoc->f_Clip(), l_vPoses, l_nI, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), &l_oSv) != toms::anim::eSkinState::Ok)
                         continue;
                     const int l_iChest = int(std::find(l_oSv.m_vBones.begin(), l_oSv.m_vBones.end(), "chest") - l_oSv.m_vBones.begin());
                     size_t l_nBest = 0;
@@ -1225,7 +1225,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             const int l_iWeightsAt = l_pDoc->f_UndoStack()->index();
             l_pView->f_SetBrushStrength(0.8);
             l_fnStroke(l_oPaintAt, Qt::NoModifier);
-            const Node* l_pGolem = toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "golem");
+            const sNode* l_pGolem = toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "golem");
             bool l_bSums = true;
             const float l_fChestAfter = l_fnChestWeight(l_oPaintAt, &l_bSums);
             l_bOk &= f_Check(l_pGolem && !l_pGolem->m_vSkinWeights.empty() && l_pGolem->m_vSkinWeights.size() % (2 * toms::anim::g_iSkinInfluences) == 0,
@@ -1250,12 +1250,12 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         }
     }
     {   // Help > Skinning Tutorial (docs/engine/17): the tutorial and its two files are found from the editor's folder and open.
-        l_bOk &= f_Check(!AnimEditor::f_RepoFile(QStringLiteral("docs/engine/17_SKINNING_TUTORIAL.md")).isEmpty() &&
-                        !AnimEditor::f_RepoFile(QStringLiteral("docs/engine/zh_TW/17_SKINNING_TUTORIAL.md")).isEmpty(),
+        l_bOk &= f_Check(!cAnimEditor::f_RepoFile(QStringLiteral("docs/engine/17_SKINNING_TUTORIAL.md")).isEmpty() &&
+                        !cAnimEditor::f_RepoFile(QStringLiteral("docs/engine/zh_TW/17_SKINNING_TUTORIAL.md")).isEmpty(),
                     "tutorial: docs/engine/17 (both languages) found from the editor's folder");
         l_pEd->f_TutorialActions()[1]->trigger();   // the start file: the golem only
         f_ProcessEvents();
-        const Node* l_pG = l_pDoc->f_Clip() ? toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "golem") : nullptr;
+        const sNode* l_pG = l_pDoc->f_Clip() ? toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "golem") : nullptr;
         l_bOk &= f_Check(l_pDoc->f_FilePath().endsWith(QStringLiteral("golem_start.anim")) && l_pG && !l_pG->f_Skinned() && l_pG->m_vChildren.empty(),
                     "tutorial: Open Tutorial Start File opens the golem with no bones");
         l_pEd->f_TutorialActions()[2]->trigger();   // the finished file: bones, painted weights, keys, lattice
@@ -1263,12 +1263,12 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
         l_pG = l_pDoc->f_Clip() ? toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "golem") : nullptr;
         bool l_bPainted = false;
         if (l_pG && l_pDoc->f_Clip()) {
-            std::vector<toms::anim::NodePose> l_vPoses;
+            std::vector<toms::anim::sNodePose> l_vPoses;
             toms::anim::f_Evaluate(*l_pDoc->f_Clip(), 0.0f, l_vPoses);
             for (size_t l_nI = 0; l_nI < l_vPoses.size(); l_nI++) {
-                toms::anim::SkinView l_oSv;
+                toms::anim::sSkinView l_oSv;
                 if (l_vPoses[l_nI].m_pNode == l_pG &&
-                    toms::anim::f_SkinView(*l_pDoc->f_Clip(), l_vPoses, l_nI, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), &l_oSv) == toms::anim::SkinState::Ok)
+                    toms::anim::f_SkinView(*l_pDoc->f_Clip(), l_vPoses, l_nI, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), &l_oSv) == toms::anim::eSkinState::Ok)
                     l_bPainted = !l_oSv.m_bAutoWeights;
             }
         }
@@ -1289,9 +1289,9 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             const glm::vec3 l_v3HandMade = toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "hand")->m_v3Pos;
             l_pDoc->f_SetPreviewCharacter(QStringLiteral("player_knight_girl"));
             f_ProcessEvents();
-            const toms::anim::Clip* l_pShown = l_pDoc->f_DrawClip();
-            const toms::anim::Node* l_pBody = l_pShown ? toms::anim::f_FindNode(l_pShown->m_oRoot, "body") : nullptr;
-            const toms::anim::Node* l_pHand = l_pShown ? toms::anim::f_FindNode(l_pShown->m_oRoot, "hand") : nullptr;
+            const toms::anim::sClip* l_pShown = l_pDoc->f_DrawClip();
+            const toms::anim::sNode* l_pBody = l_pShown ? toms::anim::f_FindNode(l_pShown->m_oRoot, "body") : nullptr;
+            const toms::anim::sNode* l_pHand = l_pShown ? toms::anim::f_FindNode(l_pShown->m_oRoot, "hand") : nullptr;
             l_bOk &= f_Check(l_pShown != l_pDoc->f_Clip() && l_pBody && l_pBody->m_strSprite == "game:player_knight_girl" && l_pHand && l_pHand->m_v3Pos.x > l_v3HandMade.x,
                         "character: the view draws the knight girl, the bow further out (a wider body)");
             l_bOk &= f_Check(l_pDoc->f_DrawClip() == l_pShown, "character: the fitted copy is kept (poses stay valid)");
@@ -1308,7 +1308,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
     }
     {   // Lattice mode (docs/engine/16 step 4): drag a lattice point of a sprite with no deform yet -> a deform key at the playhead.
         const QString l_oDeformFile = QFileInfo(l_oFile).dir().filePath(QStringLiteral("anim_deform.anim"));
-        AnimViewport* l_pView = l_pEd->f_Viewport();
+        cAnimViewport* l_pView = l_pEd->f_Viewport();
         if (!QFileInfo::exists(l_oDeformFile) || !l_pEd->f_OpenFile(l_oDeformFile, false)) {
             l_bOk &= f_Check(false, "lattice: open tests/smoke/anim_deform.anim");
         } else {
@@ -1317,15 +1317,15 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
             l_pView->f_FrameClip();
             l_pDoc->f_SetTime(0.25f);
             l_pEd->f_LatticeModeAction()->setChecked(true);
-            l_bOk &= f_Check(l_pView->f_EditMode() == AnimViewport::EditMode::Lattice && l_pDoc->f_SelectNodeByName(QStringLiteral("plain")),
+            l_bOk &= f_Check(l_pView->f_EditMode() == cAnimViewport::eEditMode::Lattice && l_pDoc->f_SelectNodeByName(QStringLiteral("plain")),
                         "lattice: L mode, the plain slime selected");
             f_ProcessEvents();
-            const toms::anim::Node* l_pPlain = l_pDoc->f_SelectedNode();
+            const toms::anim::sNode* l_pPlain = l_pDoc->f_SelectedNode();
             l_bOk &= f_Check(l_pPlain && l_pPlain->m_vDeformKeys.empty() && l_pPlain->f_LatticeCols() == 4, "lattice: no deform yet, 4 x 4");
             // where point 5 (second row, second column) is drawn
-            std::vector<toms::anim::NodePose> l_vPoses;
+            std::vector<toms::anim::sNodePose> l_vPoses;
             toms::anim::f_Evaluate(*l_pDoc->f_Clip(), l_pDoc->f_PreviewTime(), l_vPoses);
-            toms::anim::LatticeView l_oLv;
+            toms::anim::sLatticeView l_oLv;
             QPointF l_oAt(-1, -1);
             for (size_t l_nI = 0; l_nI < l_vPoses.size(); l_nI++)
                 if (l_vPoses[l_nI].m_pNode == l_pPlain && toms::anim::f_LatticeView(l_vPoses, l_nI, l_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), l_oLv))
@@ -1371,7 +1371,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
                 }
             };
             auto l_fnMostShown = [&] {   // the largest offset of the slime's lattice on screen
-                std::vector<toms::anim::NodePose> l_vPs;
+                std::vector<toms::anim::sNodePose> l_vPs;
                 toms::anim::f_Evaluate(*l_pDoc->f_Clip(), l_pDoc->f_PreviewTime(), l_vPs);
                 float l_fMost = 0;
                 for (const auto& l_oP : l_vPs)
@@ -1420,7 +1420,7 @@ int f_RunSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l
 }
 
 // Right-drag on a canvas: it must pan (the content moves with the mouse), as middle-drag does.
-static bool f_RightDragPans(CanvasView* l_pView)
+static bool f_RightDragPans(cCanvasView* l_pView)
 {
     const QPointF l_oBefore = l_pView->f_ContentToWidget(QPointF(0, 0));
     const QPointF l_oA(l_pView->width() / 2.0, l_pView->height() / 2.0), l_oB = l_oA + QPointF(60, 25);
@@ -1438,11 +1438,11 @@ static bool f_RightDragPans(CanvasView* l_pView)
 
 // The viewport with the game renderer (on screen): it starts, draws, and a bgfx screenshot of the
 // clip at a fixed time is saved for comparing with toms_game --anim.
-int f_RunGpuSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
+int f_RunGpuSelfTest(cAnimMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
 {
     qApp->setProperty("toms.selftest", true);
     QDir().mkpath(l_oOutDir);
-    AnimEditor* l_pEd = l_oW.f_Editor();
+    cAnimEditor* l_pEd = l_oW.f_Editor();
     auto l_fnPump = [](int l_iMs) {
         QElapsedTimer l_oT;
         l_oT.start();
@@ -1450,7 +1450,7 @@ int f_RunGpuSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString
     };
     bool l_bOk = f_Check(l_pEd->f_OpenFile(l_oFile, false), "open the clip");
     l_fnPump(500);
-    AnimViewport* l_pView = l_pEd->f_Viewport();
+    cAnimViewport* l_pView = l_pEd->f_Viewport();
     l_bOk &= f_Check(l_pView->f_UsingGameRenderer(), "the viewport runs on the game renderer");
     std::printf("selftest:   %s\n", l_pView->f_RendererName().toUtf8().constData());
     if (!l_pView->f_UsingGameRenderer()) return 1;
@@ -1494,13 +1494,13 @@ int f_RunGpuSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString
     // Solo the first child of the root's first child (in anim_child_timing's second clip: the coin
     // and the gem it carries): the player is not drawn, the coin and gem are, in their place.
     {
-        AnimDocument* l_pDoc = l_pEd->f_Document();
-        const toms::anim::Clip* l_pC = l_pDoc->f_Clip();
+        cAnimDocument* l_pDoc = l_pEd->f_Document();
+        const toms::anim::sClip* l_pC = l_pDoc->f_Clip();
         if (l_pC && !l_pC->m_oRoot.m_vChildren.empty() && !l_pC->m_oRoot.m_vChildren[0].m_vChildren.empty()) {
             const NodePath l_vSolo{0, 0};
             l_pDoc->f_SetSolo(l_vSolo);
-            const toms::anim::Node& l_oParent = l_pC->m_oRoot.m_vChildren[0];
-            const toms::anim::Node& l_oKid = l_oParent.m_vChildren[0];
+            const toms::anim::sNode& l_oParent = l_pC->m_oRoot.m_vChildren[0];
+            const toms::anim::sNode& l_oKid = l_oParent.m_vChildren[0];
             l_bOk &= f_Check(l_pDoc->f_SoloShows(&l_oKid) && !l_pDoc->f_SoloShows(&l_oParent) && !l_pDoc->f_SoloShows(&l_pC->m_oRoot) &&
                             (l_oKid.m_vChildren.empty() || l_pDoc->f_SoloShows(&l_oKid.m_vChildren[0])),
                         "solo: the node and its children are drawn, its parents not");
@@ -1516,18 +1516,18 @@ int f_RunGpuSelfTest(AnimMainWindow& l_oW, const QString& l_oFile, const QString
 
 // anim_editor --render file.anim clip outdir t1,t2,... [held.anim]: the clip at those times through the game renderer,
 // framed once for the whole clip, as outdir/<clip>_<ms>.png (a held file: its clip of the same name at `hand`).
-int f_RunRender(AnimMainWindow& l_oW, const QStringList& l_oA)
+int f_RunRender(cAnimMainWindow& l_oW, const QStringList& l_oA)
 {
     qApp->setProperty("toms.selftest", true);
     QDir().mkpath(l_oA[2]);
-    AnimEditor* l_pEd = l_oW.f_Editor();
+    cAnimEditor* l_pEd = l_oW.f_Editor();
     auto l_fnPump = [](int l_iMs) {
         QElapsedTimer l_oT;
         l_oT.start();
         while (l_oT.elapsed() < l_iMs) QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
     };
     if (!l_pEd->f_OpenFile(l_oA[0], false)) { std::fprintf(stderr, "render: cannot open %s\n", qPrintable(l_oA[0])); return 2; }
-    AnimDocument* l_pDoc = l_pEd->f_Document();
+    cAnimDocument* l_pDoc = l_pEd->f_Document();
     int l_iIndex = -1;
     for (size_t l_nI = 0; l_nI < l_pDoc->f_File().m_vClips.size(); l_nI++)
         if (QString::fromStdString(l_pDoc->f_File().m_vClips[l_nI].m_strName) == l_oA[1]) l_iIndex = int(l_nI);
@@ -1537,7 +1537,7 @@ int f_RunRender(AnimMainWindow& l_oW, const QStringList& l_oA)
     if (l_oA.size() > 4 && !l_pDoc->f_SetHeldFile(l_oA[4], &l_oErr)) { std::fprintf(stderr, "render: %s\n", qPrintable(l_oErr)); return 2; }
     for (QDockWidget* l_pD : l_oW.findChildren<QDockWidget*>()) l_pD->hide();   // the viewport alone
     l_fnPump(500);
-    AnimViewport* l_pView = l_pEd->f_Viewport();
+    cAnimViewport* l_pView = l_pEd->f_Viewport();
     if (!l_pView->f_UsingGameRenderer()) { std::fprintf(stderr, "render: no game renderer\n"); return 1; }
     l_pView->f_FrameClip();
     // TOMS_RENDER_ZOOM: times the framed zoom, around the view's centre (a clip with a screen-sized node frames far out)
@@ -1562,33 +1562,33 @@ int f_RunRender(AnimMainWindow& l_oW, const QStringList& l_oA)
 // anim_editor --export file.anim outdir [gif|apng|png] [clip,clip,...] [held.anim]: those clips (default: all) as
 // animated pictures through the game renderer (File > Export Clips as Animation), 30 fps, half size, transparent. Each
 // GIF is read back with Qt's GIF reader: it must decode with one picture per frame.
-int f_RunExport(AnimMainWindow& l_oW, const QStringList& l_oA)
+int f_RunExport(cAnimMainWindow& l_oW, const QStringList& l_oA)
 {
     qApp->setProperty("toms.selftest", true);
-    AnimEditor* l_pEd = l_oW.f_Editor();
+    cAnimEditor* l_pEd = l_oW.f_Editor();
     auto l_fnPump = [](int l_iMs) {
         QElapsedTimer l_oT;
         l_oT.start();
         while (l_oT.elapsed() < l_iMs) QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
     };
     if (!l_pEd->f_OpenFile(l_oA[0], false)) { std::fprintf(stderr, "export: cannot open %s\n", qPrintable(l_oA[0])); return 2; }
-    AnimDocument* l_pDoc = l_pEd->f_Document();
-    animexport::Options l_oOpt;
+    cAnimDocument* l_pDoc = l_pEd->f_Document();
+    animexport::sOptions l_oOpt;
     const QString l_oFormat = l_oA.size() > 2 ? l_oA[2] : QStringLiteral("gif");
-    l_oOpt.m_eFormat = l_oFormat == QLatin1String("apng") ? animexport::Format::Apng
-               : l_oFormat == QLatin1String("png")  ? animexport::Format::PngFrames : animexport::Format::Gif;
+    l_oOpt.m_eFormat = l_oFormat == QLatin1String("apng") ? animexport::eFormat::Apng
+               : l_oFormat == QLatin1String("png")  ? animexport::eFormat::PngFrames : animexport::eFormat::Gif;
     QString l_oErr;
     if (l_oA.size() > 4 && !l_pDoc->f_SetHeldFile(l_oA[4], &l_oErr)) { std::fprintf(stderr, "export: %s\n", qPrintable(l_oErr)); return 2; }
     l_fnPump(500);
-    AnimViewport* l_pView = l_pEd->f_Viewport();
+    cAnimViewport* l_pView = l_pEd->f_Viewport();
     if (!l_pView->f_UsingGameRenderer()) { std::fprintf(stderr, "export: no game renderer\n"); return 1; }
     const QStringList l_oOnly = l_oA.size() > 3 && !l_oA[3].isEmpty() ? l_oA[3].split(QLatin1Char(',')) : QStringList();
     int l_iFailed = 0;
-    for (const toms::anim::Clip& l_oC : l_pDoc->f_File().m_vClips) {
+    for (const toms::anim::sClip& l_oC : l_pDoc->f_File().m_vClips) {
         if (!l_oOnly.isEmpty() && !l_oOnly.contains(QString::fromStdString(l_oC.m_strName))) continue;
         const QString l_oP = animexport::f_ExportClip(l_pView, *l_pDoc, l_oC, l_oOpt, l_oA[1], &l_oErr);
         if (l_oP.isEmpty()) { std::fprintf(stderr, "export: %s: %s\n", l_oC.m_strName.c_str(), qPrintable(l_oErr)); l_iFailed++; continue; }
-        if (l_oOpt.m_eFormat == animexport::Format::Gif) {   // it must read back: as many pictures as frames
+        if (l_oOpt.m_eFormat == animexport::eFormat::Gif) {   // it must read back: as many pictures as frames
             QImageReader l_oR(l_oP);
             int l_iFrames = 0;
             while (l_oR.canRead() && !l_oR.read().isNull()) l_iFrames++;
@@ -1621,14 +1621,14 @@ int main(int l_iArgc, char** l_pArgv)
     QApplication::setOrganizationName(QStringLiteral("TOMS"));
     QApplication::setApplicationName(QStringLiteral("AnimEditor"));
     QApplication::setApplicationDisplayName(QStringLiteral("Anim Editor"));
-    QApplication::setWindowIcon(Icons::f_Icon(Icons::Id::Rotate));
-    Theme::f_Apply(Theme::Mode::Dark);
+    QApplication::setWindowIcon(Icons::f_Icon(Icons::eId::Rotate));
+    Theme::f_Apply(Theme::eMode::Dark);
     Language::f_Init();   // English / 中文 (tools/studio_common/Language.h), before any window
 
     const QStringList l_oQargs = QCoreApplication::arguments().mid(1);
     if (l_oQargs.size() == 3 && l_oQargs[0] == QLatin1String("--selftest")) {
         Console::f_AttachParent();
-        AnimMainWindow l_oW;
+        cAnimMainWindow l_oW;
         l_oW.f_SetDarkTheme(true);
         l_oW.resize(1440, 900);
         l_oW.show();
@@ -1639,7 +1639,7 @@ int main(int l_iArgc, char** l_pArgv)
     if (l_oQargs.size() == 3 && l_oQargs[0] == QLatin1String("--selftest-gpu")) {   // on screen: the game renderer
         Console::f_AttachParent();
         qApp->setProperty("toms.selftest", true);
-        AnimMainWindow l_oW;
+        cAnimMainWindow l_oW;
         l_oW.f_SetDarkTheme(true);
         l_oW.resize(1440, 900);
         l_oW.show();
@@ -1650,7 +1650,7 @@ int main(int l_iArgc, char** l_pArgv)
     if (l_oQargs.size() >= 3 && l_oQargs[0] == QLatin1String("--export")) {   // on screen: the game renderer
         Console::f_AttachParent();
         qApp->setProperty("toms.selftest", true);
-        AnimMainWindow l_oW;
+        cAnimMainWindow l_oW;
         l_oW.f_SetDarkTheme(true);
         l_oW.resize(900, 700);
         l_oW.show();
@@ -1661,7 +1661,7 @@ int main(int l_iArgc, char** l_pArgv)
     if (l_oQargs.size() >= 5 && l_oQargs[0] == QLatin1String("--render")) {   // on screen: the game renderer
         Console::f_AttachParent();
         qApp->setProperty("toms.selftest", true);
-        AnimMainWindow l_oW;
+        cAnimMainWindow l_oW;
         l_oW.f_SetDarkTheme(true);
         l_oW.resize(1100, 1000);
         l_oW.show();
@@ -1669,7 +1669,7 @@ int main(int l_iArgc, char** l_pArgv)
         std::fflush(stdout);
         return l_iCode;
     }
-    AnimMainWindow l_oW;
+    cAnimMainWindow l_oW;
     l_oW.show();
     if (!l_oQargs.isEmpty()) l_oW.f_Editor()->f_OpenFile(l_oQargs.first());
     return l_oApp.exec();

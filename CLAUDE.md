@@ -44,21 +44,21 @@
   hidden window (`--screenshot`, `--record`), a minimized or covered one, a window without focus, an app in the
   background on a phone or a hidden browser tab, a scripted run (tests, `--frames`, `--fixed-dt`, `--scenario-test`,
   `--bench`), and an editor's self-test or an editor that is not the active app.
-- `Audio::f_SetBackgroundMuted` does it, called every frame by each host (`src/game/src/main_sdl.cpp`,
+- `sAudio::f_SetBackgroundMuted` does it, called every frame by each host (`src/game/src/main_sdl.cpp`,
   `src/editor/src/bgfx_viewport.cpp`). **A new host of the game calls it too, and new sound or BGM plays through the
   `Audio` engine** so the mute covers it.
 
 ### Battle effects belong to their monster
 
 - **Every particle effect, animation and sound a monster starts is bound to that monster** (the owner, 2026-11-13): its
-  emitters and sounds live in its own record (`CombatState::Foe::m_vFx`, `m_vSounds`), its animation in its rig
-  (`FoeRig`, which plays "die").
+  emitters and sounds live in its own record (`sCombatState::sFoe::m_vFx`, `m_vSounds`), its animation in its rig
+  (`sFoeRig`, which plays "die").
 - **When the monster dies, each one is checked, not left running:** `battle.json` `"onFoeDeath"` (`fxRules`,
   `soundRules`, by effect name or sound key, with a `default`) says `stop` (destroyed at once), `fade` (no more
   particles, those already out finish; the sound fades out) or `keep` (plays to its end, no longer the monster's).
-  `Game::f_FoeEffectsOnDeath` does it.
+  `cGame::f_FoeEffectsOnDeath` does it.
 - **A new monster effect or sound goes through `f_PlayBattleFx(name, foe)` or `f_PlayFoeSound(foe, key)`**, never the
-  battle's shared list or a bare `Audio::f_Play`. When the default rule is wrong for it, give it its own line in
+  battle's shared list or a bare `sAudio::f_Play`. When the default rule is wrong for it, give it its own line in
   `"onFoeDeath"`.
 
 ### Special attacks: one rundown, the hero's and the monsters'
@@ -74,7 +74,7 @@
   3. **The attack:** its animation, effects and hits, with the maker in view.
 - **A new move gets it from its data:** an `"intro"` beat with its `camera` (`"value"`: the pan to the middle), `clip`,
   `fx` and `sound` beats at 0–1.7 s (the hero's with `"when": "landed"`, so a fizzle shows only its miss word), and its
-  attack after. A monster's powered attack gets it from `Game::f_StartFoeIntro` (`battle.json` `feelFx` `specialAttack`
+  attack after. A monster's powered attack gets it from `cGame::f_StartFoeIntro` (`battle.json` `feelFx` `specialAttack`
   `"intro"`). A monster's sounds and effects in it stay bound to that monster (the rule above).
 
 ### Git: no commit and no new branch until the owner asks
@@ -89,15 +89,19 @@
   (`git add AIGamestyle`, `git add -A`, `git commit -a`). Stage TOMS files by name. The owner commits it by hand
   (2026-10-30) until they ask me to.
 
-### C++ naming: scope and type in every variable, `f_` on every function
+### C++ naming: scope and type in every variable, `f_` on every function, `c`/`s`/`e` on every type
 
 - **Every C++ variable is `<scope>_<type><Name>`** (the owner, 2026-11-02; docs/project/12_CPP_NAMING.md): `m_` member,
   `l_` local (parameters, lambdas, loops), `g_` global; then the type prefix (`str`, `i`, `b`, `f`, `v`, `map`, `p`,
   `sp`, `up`, `o`, ... the table in §2), e.g. `m_strName`, `l_iCount`, `g_bQuit`.
 - **Every function is `f_<Name>`** (free, member, static): `f_LoadBattleRig`. Not constructors, destructors,
   operators, entry points, third-party virtual overrides, or names found by lookup (`to_json`, `begin`, `swap`; §3).
-- **All the project's C++ follows it** (converted 2026-11-02 with `tools/naming/rename_cpp.py`); write new code the
-  same way, and `python tools/naming/rename_cpp.py plan` reports names that do not. Never touch third-party code
+- **Every type starts with its kind** (the owner, 2026-12-05; §3b): `c` a class (`cGame`, `cCueTrack`), `s` a struct
+  (`sLook`, `sCueTiming`), `e` an enum or enum class (`eKey`), then UpperCamelCase; nested types too
+  (`cGame::sLogEntry`). Not type aliases, unions, template parameters, enum values, or library types.
+- **All the project's C++ follows it** (converted 2026-11-02 with `tools/naming/rename_cpp.py`, types 2026-12-05 with
+  `tools/naming/rename_types.py`); write new code the same way: `python tools/naming/rename_cpp.py plan` and
+  `python tools/naming/rename_types.py plan` report names that do not. Never touch third-party code
   (`src/third_party/`, the libraries CMake downloads, `AIGamestyle`).
 
 ### C++: no hard-coded name, a constant or the data

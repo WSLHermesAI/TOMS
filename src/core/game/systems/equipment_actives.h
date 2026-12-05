@@ -26,7 +26,7 @@ namespace toms {
 // Definitions (data)
 // ---------------------------------------------------------------------------
 
-struct ActiveDefinition {
+struct sActiveDefinition {
     std::string m_strId;
     std::string m_strKind;                 // "guaranteedCrit" | "surviveLethal"
     float m_fDamageMultiplier = 1.0f;
@@ -36,7 +36,7 @@ struct ActiveDefinition {
 };
 
 // Reads data/actives.json. Unknown/missing file -> empty map (never throws).
-std::map<std::string, ActiveDefinition> f_LoadActiveDefinitions(const std::string& l_strPath);
+std::map<std::string, sActiveDefinition> f_LoadActiveDefinitions(const std::string& l_strPath);
 
 // Reads the "actives" arrays out of data/items.json: item id -> active ids.
 std::map<std::string, std::vector<std::string>> f_LoadEquipmentActives(const std::string& l_strPath);
@@ -52,25 +52,25 @@ std::vector<std::string> f_ActivesForSet(const std::string& l_strWeaponId,
 // Runtime (per battle)
 // ---------------------------------------------------------------------------
 
-struct ActiveRuntime {
+struct sActiveRuntime {
     int   m_iUsesLeft     = 0;
     float m_fCooldownLeft = 0.0f;
 };
 
 // Status flags that gate actives. st_silence sets silence; st_echo sets echoQueued for one use.
-struct ActiveStatusEffects {
+struct sActiveStatusEffects {
     bool m_bSilence    = false;
     bool m_bEchoQueued = false;
 };
 
 // Per-second upkeep: advances cooldowns. Returns how many actives became ready (for a UI ping).
-int f_TickActives(std::map<std::string, ActiveRuntime>& l_mapRt, float l_fDt);
+int f_TickActives(std::map<std::string, sActiveRuntime>& l_mapRt, float l_fDt);
 
 // Fresh state for a battle: every definition gets its full uses, no cooldown.
-std::map<std::string, ActiveRuntime> f_MakeBattleRuntime(const std::map<std::string, ActiveDefinition>& l_mapDefs);
+std::map<std::string, sActiveRuntime> f_MakeBattleRuntime(const std::map<std::string, sActiveDefinition>& l_mapDefs);
 
 // What firing an active does. The caller (combat) owns applying it to damage/HP.
-struct ActiveEffect {
+struct sActiveEffect {
     bool  m_bFired            = false;
     bool  m_bGuaranteedCrit   = false;
     float m_fDamageMultiplier = 1.0f;
@@ -81,15 +81,15 @@ struct ActiveEffect {
 // Preconditions, in order: it is a real active, the battle gave it uses, uses remain, no silence,
 // cooldown elapsed. Pure -- asks nothing of the caller and changes nothing.
 bool f_CanUseActive(const std::string& l_strId,
-                  const std::map<std::string, ActiveDefinition>& l_mapDefs,
-                  const std::map<std::string, ActiveRuntime>& l_mapRt,
-                  const ActiveStatusEffects& l_oSt);
+                  const std::map<std::string, sActiveDefinition>& l_mapDefs,
+                  const std::map<std::string, sActiveRuntime>& l_mapRt,
+                  const sActiveStatusEffects& l_oSt);
 
 // Fires it: consumes one use, starts the cooldown (unless st_echo is queued, which is then consumed),
 // and returns the effect for combat to apply. Returns fired=false if canUseActive() said no.
-ActiveEffect f_UseActive(const std::string& l_strId,
-                       const std::map<std::string, ActiveDefinition>& l_mapDefs,
-                       std::map<std::string, ActiveRuntime>& l_mapRt,
-                       ActiveStatusEffects& l_oSt);
+sActiveEffect f_UseActive(const std::string& l_strId,
+                       const std::map<std::string, sActiveDefinition>& l_mapDefs,
+                       std::map<std::string, sActiveRuntime>& l_mapRt,
+                       sActiveStatusEffects& l_oSt);
 
 }  // namespace toms

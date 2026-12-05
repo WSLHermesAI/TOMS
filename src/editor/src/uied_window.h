@@ -21,20 +21,20 @@
 
 namespace Rml { class Context; class ElementDocument; }
 
-class BgfxViewport;
+class cBgfxViewport;
 class QComboBox;
 class QFileSystemWatcher;
 class QLabel;
 class QListWidget;
 class QTextDocument;
-class UiCodeEdit;
-class UiHighlighter;
+class cUiCodeEdit;
+class cUiHighlighter;
 
-class UiEditorWindow : public QMainWindow {
+class cUiEditorWindow : public QMainWindow {
     Q_OBJECT
 public:
-    explicit UiEditorWindow(QWidget* l_pParent = nullptr);
-    ~UiEditorWindow() override;
+    explicit cUiEditorWindow(QWidget* l_pParent = nullptr);
+    ~cUiEditorWindow() override;
 
     // ---- for the self-test and the smoke test ----
     void f_SetQuiet(bool l_bOn) { m_bQuiet = l_bOn; }            // no message boxes (automated runs)
@@ -49,7 +49,7 @@ public:
     int f_FileCount() const;
     int f_ProblemCount() const;
     int f_ProblemAt(const QString& l_oFile) const;          // the line of the first problem naming this file (0 = none)
-    BgfxViewport* f_Viewport() const { return m_pView; }
+    cBgfxViewport* f_Viewport() const { return m_pView; }
     QComboBox* f_PreviewBox() const { return m_pPreview; }
     void f_StartPreviewAt(int l_iIndex);                     // as picking it in the Preview list
     QString f_UiDir() const { return m_oUiDir; }
@@ -74,9 +74,9 @@ protected:
     void closeEvent(QCloseEvent* l_pE) override;
 
 private:
-    struct Buffer {
+    struct sBuffer {
         QTextDocument* m_pDoc = nullptr;
-        UiHighlighter* m_pHighlighter = nullptr;
+        cUiHighlighter* m_pHighlighter = nullptr;
         QString m_oDisk;        // the text as it is on disk
         bool m_bCrlf = false;   // the file's line ends, kept on save
     };
@@ -103,7 +103,7 @@ private:
     Rml::ElementDocument* m_pPracticeDoc = nullptr;
     Rml::Context* m_pPracticeCtx = nullptr;   // the context it was loaded into (a restarted game has a new one)
     QTimer m_oPracticeTimer;
-    QMap<QString, Buffer> m_oBuffers;
+    QMap<QString, sBuffer> m_oBuffers;
     QString m_oCurrent;
     bool m_bQuiet = false;
     bool m_bLoading = false;      // a buffer is being filled from disk: not an edit
@@ -128,8 +128,8 @@ private:
     QStringList m_oProblemTargets;
 
     QListWidget* m_pFiles = nullptr;
-    UiCodeEdit* m_pEdit = nullptr;
-    BgfxViewport* m_pView = nullptr;
+    cUiCodeEdit* m_pEdit = nullptr;
+    cBgfxViewport* m_pView = nullptr;
     QListWidget* m_pProblems = nullptr;
     QLabel* m_pInspectLabel = nullptr;
     QListWidget* m_pRules = nullptr;

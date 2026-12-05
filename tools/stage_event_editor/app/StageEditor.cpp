@@ -46,7 +46,7 @@
 
 #include <algorithm>
 
-using stage::Cell;
+using stage::sCell;
 using stage::Json;
 using StageText::f_Q;
 
@@ -55,7 +55,7 @@ namespace {
 bool f_StartsWith(const std::string& l_strS, const char* l_pszP) { return l_strS.rfind(l_pszP, 0) == 0; }
 
 // a palette entry: a click picks the brush, a double-click opens the type's details
-class PaletteButton : public QToolButton {
+class cPaletteButton : public QToolButton {
 public:
     std::function<void()> m_fnOnDouble;
 protected:
@@ -68,7 +68,7 @@ protected:
 QString f_Esc(const QString& l_oS) { return l_oS.toHtmlEscaped(); }
 QString f_Esc(const std::string& l_strS) { return f_Q(l_strS).toHtmlEscaped(); }
 
-QString f_KeyChips(const stage::Keys& l_oK) {
+QString f_KeyChips(const stage::sKeys& l_oK) {
     static const char* l_arrColors[3] = {"#e0c34c", "#6aa8ff", "#ff7b7b"};
     QString l_oOut;
     for (int l_iC = 0; l_iC < 3; l_iC++)
@@ -76,8 +76,8 @@ QString f_KeyChips(const stage::Keys& l_oK) {
     return l_oOut.isEmpty() ? QStringLiteral("<span style='color:#8b929c'>0</span>") : l_oOut;
 }
 
-QString f_SevIcon(stage::Sev l_eS) { return l_eS == stage::Sev::Error ? QStringLiteral("⛔") : l_eS == stage::Sev::Warn ? QStringLiteral("⚠") : QStringLiteral("ⓘ"); }
-QColor f_SevColor(stage::Sev l_eS) { return l_eS == stage::Sev::Error ? QColor("#ff5d5d") : l_eS == stage::Sev::Warn ? QColor("#ff9f43") : QColor("#8b929c"); }
+QString f_SevIcon(stage::eSev l_eS) { return l_eS == stage::eSev::Error ? QStringLiteral("⛔") : l_eS == stage::eSev::Warn ? QStringLiteral("⚠") : QStringLiteral("ⓘ"); }
+QColor f_SevColor(stage::eSev l_eS) { return l_eS == stage::eSev::Error ? QColor("#ff5d5d") : l_eS == stage::eSev::Warn ? QColor("#ff9f43") : QColor("#8b929c"); }
 
 QLabel* f_Rich(const QString& l_oHtml, QWidget* l_pParent = nullptr) {
     auto* l_pL = new QLabel(l_oHtml, l_pParent);
@@ -107,7 +107,7 @@ QIcon f_PlateIcon() {
 
 // ---- construction ----------------------------------------------------------------------------------------------------
 
-StageEditor::StageEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
+cStageEditor::cStageEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
     setObjectName(QStringLiteral("StageEditor"));
     setWindowFlags(Qt::Widget);   // hosted in the app's tab or window
     setDockOptions(QMainWindow::AnimatedDocks | QMainWindow::AllowNestedDocks);
@@ -115,7 +115,7 @@ StageEditor::StageEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
     m_pChecksTimer = new QTimer(this);
     m_pChecksTimer->setSingleShot(true);
     m_pChecksTimer->setInterval(30);
-    connect(m_pChecksTimer, &QTimer::timeout, this, &StageEditor::f_RenderProblems);
+    connect(m_pChecksTimer, &QTimer::timeout, this, &cStageEditor::f_RenderProblems);
     m_pFlashTimer = new QTimer(this);
     m_pFlashTimer->setSingleShot(true);
     connect(m_pFlashTimer, &QTimer::timeout, this, [this] { m_oV.m_vFlash.clear(); m_pCanvas->update(); });
@@ -126,23 +126,23 @@ StageEditor::StageEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
         if (m_bIgnoreWatch) { m_bIgnoreWatch = false; f_WatchFiles(); return; }
         f_ReloadEvents();
     });
-    connect(Language::Notifier::f_Instance(), &Language::Notifier::f_Changed, this, &StageEditor::f_RetranslateDynamic);
+    connect(Language::cNotifier::f_Instance(), &Language::cNotifier::f_Changed, this, &cStageEditor::f_RetranslateDynamic);
 }
 
-StageEditor::~StageEditor() {
+cStageEditor::~cStageEditor() {
     if (!m_bSaveLayout) return;
     QSettings l_oS;
     l_oS.setValue(QStringLiteral("stage/docks"), saveState());
 }
 
-QList<QDockWidget*> StageEditor::f_Panels() const {
+QList<QDockWidget*> cStageEditor::f_Panels() const {
     QList<QDockWidget*> l_oOut;
     for (const char* l_pszN : {"PaletteDock", "EventsDock", "InspectorDock", "ChecksDock"})
         if (auto* l_pD = findChild<QDockWidget*>(QLatin1String(l_pszN))) l_oOut << l_pD;
     return l_oOut;
 }
 
-void StageEditor::f_ResetLayout() {
+void cStageEditor::f_ResetLayout() {
     const std::pair<const char*, Qt::DockWidgetArea> l_arrHome[] = {{"PaletteDock", Qt::LeftDockWidgetArea}, {"EventsDock", Qt::LeftDockWidgetArea},
                                                                 {"InspectorDock", Qt::RightDockWidgetArea}, {"ChecksDock", Qt::BottomDockWidgetArea}};
     for (const auto& [l_pszName, l_eArea] : l_arrHome) {
@@ -163,8 +163,8 @@ void StageEditor::f_ResetLayout() {
     }
 }
 
-void StageEditor::f_BuildUi() {
-    m_pCanvas = new StageCanvas(this);
+void cStageEditor::f_BuildUi() {
+    m_pCanvas = new cStageCanvas(this);
     auto* l_pCenter = new QWidget(this);
     auto* l_pCv = new QVBoxLayout(l_pCenter);
     l_pCv->setContentsMargins(0, 0, 0, 0);
@@ -185,7 +185,7 @@ void StageEditor::f_BuildUi() {
     m_pPmSuggest->setText(tr("Suggest a cell"));
     m_pPmAuto->setText(tr("Place it for me"));
     connect(m_pPmSuggest, &QToolButton::clicked, this, [this] {
-        stage::StageDoc* l_pD = f_CurDoc();
+        stage::sStageDoc* l_pD = f_CurDoc();
         if (!l_pD || !m_oV.m_optPlaceMode) return;
         const auto l_optC = stage::f_PickCell(m_oP, *l_pD, stage::f_SafeCells(m_oP, m_strCur),
                                        stage::f_Mulberry(stage::f_HashStr(m_oV.m_optPlaceMode->m_strId + m_strCur + std::to_string(QRandomGenerator::global()->generate()))));
@@ -195,12 +195,12 @@ void StageEditor::f_BuildUi() {
         f_RenderInspector();
     });
     connect(m_pPmAuto, &QToolButton::clicked, this, [this] {
-        stage::StageDoc* l_pD = f_CurDoc();
+        stage::sStageDoc* l_pD = f_CurDoc();
         if (!l_pD || !m_oV.m_optPlaceMode) return;
         const auto l_optC = stage::f_PickCell(m_oP, *l_pD, stage::f_SafeCells(m_oP, m_strCur), stage::f_Mulberry(stage::f_HashStr(m_oV.m_optPlaceMode->m_strId + m_strCur)));
         if (!l_optC) { f_Toast(tr("No safe free cell on this floor."), true); return; }
         const std::string l_strId = m_oV.m_optPlaceMode->m_strId;
-        f_Edit(tr("Paint %1 (%2 cells)").arg(f_Q(l_strId)).arg(1), [&](stage::StageDoc& l_oDd) { m_oP.f_PutSem(l_oDd, l_optC->m_iX, l_optC->m_iY, "event:" + l_strId); });
+        f_Edit(tr("Paint %1 (%2 cells)").arg(f_Q(l_strId)).arg(1), [&](stage::sStageDoc& l_oDd) { m_oP.f_PutSem(l_oDd, l_optC->m_iX, l_optC->m_iY, "event:" + l_strId); });
         m_oV.m_optSel = *l_optC;
         f_RenderInspector();
     });
@@ -229,16 +229,16 @@ void StageEditor::f_BuildUi() {
     m_pStatus = new QLabel(this);
     statusBar()->addWidget(m_pHover, 1);
     statusBar()->addPermanentWidget(m_pStatus);
-    connect(m_pCanvas, &CanvasView::f_ZoomChanged, this, [this](double l_dZ) { m_pZoomLbl->setText(QStringLiteral("%1%").arg(std::lround(l_dZ * 100))); });
+    connect(m_pCanvas, &cCanvasView::f_ZoomChanged, this, [this](double l_dZ) { m_pZoomLbl->setText(QStringLiteral("%1%").arg(std::lround(l_dZ * 100))); });
     restoreState(QSettings().value(QStringLiteral("stage/docks")).toByteArray());
 }
 
-void StageEditor::f_BuildToolbars() {
+void cStageEditor::f_BuildToolbars() {
     auto* l_pTop = addToolBar(tr("Stage"));
     l_pTop->setObjectName(QStringLiteral("StageBar"));
     l_pTop->setMovable(false);
     m_pToEventA = l_pTop->addAction(tr("⇄ Event editor"), this, [this] {
-        stage::StageDoc* l_pD = f_CurDoc();
+        stage::sStageDoc* l_pD = f_CurDoc();
         std::string l_strEv;
         if (l_pD && m_oV.m_optSel) {
             const std::string l_strSem = m_oP.f_SemAt(*l_pD, m_oV.m_optSel->m_iX, m_oV.m_optSel->m_iY);
@@ -259,9 +259,9 @@ void StageEditor::f_BuildToolbars() {
     l_pNext->setShortcut(QKeySequence(Qt::Key_BracketRight));
     l_pNext->setToolTip(tr("Next floor (])"));
     l_pTop->addSeparator();
-    m_pUndoA = l_pTop->addAction(tr("Undo"), this, &StageEditor::f_Undo);
+    m_pUndoA = l_pTop->addAction(tr("Undo"), this, &cStageEditor::f_Undo);
     m_pUndoA->setShortcut(QKeySequence::Undo);
-    m_pRedoA = l_pTop->addAction(tr("Redo"), this, &StageEditor::f_Redo);
+    m_pRedoA = l_pTop->addAction(tr("Redo"), this, &cStageEditor::f_Redo);
     m_pRedoA->setShortcuts({QKeySequence(Qt::CTRL | Qt::Key_Y), QKeySequence::Redo});
     l_pTop->addSeparator();
     m_pSaveA = l_pTop->addAction(tr("Save"), this, [this] { f_Save(); });
@@ -278,7 +278,7 @@ void StageEditor::f_BuildToolbars() {
     l_pTools->setObjectName(QStringLiteral("ToolsBar"));
     l_pTools->setMovable(false);
     auto* l_pGroup = new QActionGroup(this);
-    const struct { Tool m_eT; const char* m_pszText; Qt::Key m_eKey; } l_arrDefs[] = {
+    const struct { eTool m_eT; const char* m_pszText; Qt::Key m_eKey; } l_arrDefs[] = {
         {Paint, QT_TR_NOOP("🖌 Paint"), Qt::Key_B}, {Rect, QT_TR_NOOP("▭ Rectangle"), Qt::Key_R}, {Erase, QT_TR_NOOP("⌫ Erase"), Qt::Key_E},
         {Select, QT_TR_NOOP("↖ Select / move"), Qt::Key_V}, {Edit, QT_TR_NOOP("✎ Edit"), Qt::Key_O}};
     for (const auto& l_oD : l_arrDefs) {
@@ -287,7 +287,7 @@ void StageEditor::f_BuildToolbars() {
         l_pA->setShortcut(QKeySequence(l_oD.m_eKey));
         l_pA->setToolTip(QStringLiteral("%1 (%2)").arg(tr(l_oD.m_pszText), QKeySequence(l_oD.m_eKey).toString()));
         l_pGroup->addAction(l_pA);
-        const Tool l_eT = l_oD.m_eT;
+        const eTool l_eT = l_oD.m_eT;
         connect(l_pA, &QAction::triggered, this, [this, l_eT] { f_SetTool(l_eT); });
         m_arrToolA[l_eT] = l_pA;
     }
@@ -302,21 +302,21 @@ void StageEditor::f_BuildToolbars() {
     m_pGameA->setShortcut(QKeySequence(Qt::Key_P));
     m_pGameA->setToolTip(tr("The map as the game draws it, without the editor's marks (P)"));
     connect(m_pGameA, &QAction::toggled, this, [this](bool l_bOn) { m_oV.m_bGameView = l_bOn; m_pCanvas->update(); });
-    QAction* l_pZo = l_pTools->addAction(QStringLiteral("−"), m_pCanvas, &CanvasView::f_ZoomOut);
+    QAction* l_pZo = l_pTools->addAction(QStringLiteral("−"), m_pCanvas, &cCanvasView::f_ZoomOut);
     l_pZo->setShortcut(QKeySequence(Qt::Key_Minus));
     m_pZoomLbl = new QLabel(QStringLiteral("100%"), this);
     m_pZoomLbl->setMinimumWidth(44);
     m_pZoomLbl->setAlignment(Qt::AlignCenter);
     l_pTools->addWidget(m_pZoomLbl);
-    QAction* l_pZi = l_pTools->addAction(QStringLiteral("+"), m_pCanvas, &CanvasView::f_ZoomIn);
+    QAction* l_pZi = l_pTools->addAction(QStringLiteral("+"), m_pCanvas, &cCanvasView::f_ZoomIn);
     l_pZi->setShortcuts({QKeySequence(Qt::Key_Plus), QKeySequence(Qt::Key_Equal)});
-    l_pTools->addAction(tr("Fit"), m_pCanvas, &CanvasView::f_FitToView);
+    l_pTools->addAction(tr("Fit"), m_pCanvas, &cCanvasView::f_FitToView);
     l_pTools->addSeparator();
     m_pSafeA = l_pTools->addAction(tr("◇ Safe cells"));
     m_pSafeA->setCheckable(true);
     m_pSafeA->setToolTip(tr("Free cells the player reaches on the way up without opening optional doors"));
     connect(m_pSafeA, &QAction::toggled, this, [this](bool l_bOn) { m_oV.m_bShowSafe = l_bOn; m_pCanvas->update(); });
-    l_pTools->addAction(tr("🎲 Auto-place events…"), this, &StageEditor::f_OpenAutoPlace);
+    l_pTools->addAction(tr("🎲 Auto-place events…"), this, &cStageEditor::f_OpenAutoPlace);
     auto* l_pSpacer2 = new QWidget(this);
     l_pSpacer2->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     l_pTools->addWidget(l_pSpacer2);
@@ -333,8 +333,8 @@ void StageEditor::f_BuildToolbars() {
     l_pClear->setShortcuts({QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)});
     connect(l_pClear, &QAction::triggered, this, [this] {
         if (!m_oV.m_optSel || !f_CurDoc()) return;
-        const Cell l_oC = *m_oV.m_optSel;
-        f_Edit(tr("Erase %1 cell(s)").arg(1), [&](stage::StageDoc& l_oD) { l_oD.m_vGrid[(size_t)l_oC.m_iY][(size_t)l_oC.m_iX] = '.'; stage::Project::f_DropObj(l_oD, l_oC.m_iX, l_oC.m_iY); });
+        const sCell l_oC = *m_oV.m_optSel;
+        f_Edit(tr("Erase %1 cell(s)").arg(1), [&](stage::sStageDoc& l_oD) { l_oD.m_vGrid[(size_t)l_oC.m_iY][(size_t)l_oC.m_iX] = '.'; stage::cProject::f_DropObj(l_oD, l_oC.m_iX, l_oC.m_iY); });
     });
     auto* l_pEsc = new QAction(this);
     l_pEsc->setShortcut(QKeySequence(Qt::Key_Escape));
@@ -344,7 +344,7 @@ void StageEditor::f_BuildToolbars() {
     for (QAction* l_pA : {l_pClear, l_pEsc}) l_pA->setShortcutContext(Qt::WidgetShortcut);
 }
 
-void StageEditor::f_BuildDocks() {
+void cStageEditor::f_BuildDocks() {
     auto* l_pPal = new QDockWidget(tr("Palette"), this);
     l_pPal->setObjectName(QStringLiteral("PaletteDock"));
     m_pPaletteArea = new QScrollArea(l_pPal);
@@ -361,7 +361,7 @@ void StageEditor::f_BuildDocks() {
     m_pEvSearch = new QLineEdit(l_pEvw);
     m_pEvSearch->setPlaceholderText(tr("Find event: id, kind or text"));
     m_pEvSearch->setClearButtonEnabled(true);
-    connect(m_pEvSearch, &QLineEdit::textChanged, this, &StageEditor::f_RenderEventPalette);
+    connect(m_pEvSearch, &QLineEdit::textChanged, this, &cStageEditor::f_RenderEventPalette);
     m_pEvTree = new QTreeWidget(l_pEvw);
     m_pEvTree->setColumnCount(3);
     m_pEvTree->setHeaderLabels({tr("Event"), tr("Kind"), tr("Placed")});
@@ -420,9 +420,9 @@ void StageEditor::f_BuildDocks() {
         const QString l_oFid = m_pStory->item(l_iRow, 0) ? m_pStory->item(l_iRow, 0)->data(Qt::UserRole).toString() : QString();
         if (l_oFid.isEmpty()) return;
         f_OpenFloor(l_oFid.toStdString());
-        for (const stage::StoryRow& l_oR : stage::f_StoryCheck(m_oP))
+        for (const stage::sStoryRow& l_oR : stage::f_StoryCheck(m_oP))
             if (l_oR.m_strFid == m_strCur)
-                for (const stage::Issue& l_oI : l_oR.m_vIssues)
+                for (const stage::sIssue& l_oI : l_oR.m_vIssues)
                     if (!l_oI.m_vCells.empty()) { m_oV.m_optSel = l_oI.m_vCells[0]; f_FlashCells({l_oI.m_vCells[0]}); f_RenderInspector(); return; }
     });
     l_pSl->addWidget(m_pStorySum);
@@ -438,7 +438,7 @@ void StageEditor::f_BuildDocks() {
 
 // ---- the project ---------------------------------------------------------------------------------------------------
 
-bool StageEditor::f_OpenProject(const QString& l_oTomsRoot, QString* l_pError) {
+bool cStageEditor::f_OpenProject(const QString& l_oTomsRoot, QString* l_pError) {
     m_oRoot = l_oTomsRoot;
     m_oP.m_strLang = StageText::f_Lang();
     std::string l_strErr;
@@ -460,7 +460,7 @@ bool StageEditor::f_OpenProject(const QString& l_oTomsRoot, QString* l_pError) {
     return true;
 }
 
-void StageEditor::f_WatchFiles() {
+void cStageEditor::f_WatchFiles() {
     if (!m_pWatcher) {
         m_pWatcher = new QFileSystemWatcher(this);
         auto l_fnChanged = [this](const QString&) { m_pReloadTimer->start(); };
@@ -483,7 +483,7 @@ void StageEditor::f_WatchFiles() {
     if (!l_oAdd.isEmpty()) m_pWatcher->addPaths(l_oAdd);
 }
 
-void StageEditor::f_ReloadEvents() {
+void cStageEditor::f_ReloadEvents() {
     std::string l_strErr;
     if (!m_oP.f_ReloadEvents(l_strErr)) { f_Toast(f_Q(l_strErr), true); return; }
     m_oP.f_RefreshCleanFloors();
@@ -492,11 +492,11 @@ void StageEditor::f_ReloadEvents() {
     f_Toast(tr("Events reloaded from the project folder (the event editor saved)."));
 }
 
-bool StageEditor::f_HasUnsaved() const { return m_oP.f_AnyDirty() || m_oP.f_DataDirty(); }   // both cached: cheap
+bool cStageEditor::f_HasUnsaved() const { return m_oP.f_AnyDirty() || m_oP.f_DataDirty(); }   // both cached: cheap
 
 // ---- floors and edits ------------------------------------------------------------------------------------------------
 
-void StageEditor::f_OpenFloor(const std::string& l_strId) {
+void cStageEditor::f_OpenFloor(const std::string& l_strId) {
     if (!m_oP.f_Floor(l_strId)) return;
     const bool l_bChanged = l_strId != m_strCur;
     m_strCur = l_strId;
@@ -514,15 +514,15 @@ void StageEditor::f_OpenFloor(const std::string& l_strId) {
     Q_EMIT f_DirtyChanged();   // the shell's titles name the floor
 }
 
-void StageEditor::f_Step(int l_iDelta) {
+void cStageEditor::f_Step(int l_iDelta) {
     const int l_iN = (int)m_oP.m_vFloors.size();
     if (!l_iN) return;
     const int l_iI = std::max(0, m_oP.f_FloorIndex(m_strCur));
     f_OpenFloor(m_oP.m_vFloors[(size_t)((l_iI + l_iDelta + l_iN) % l_iN)].m_strId);
 }
 
-bool StageEditor::f_Edit(const QString& l_oLabel, const std::function<void(stage::StageDoc&)>& l_fnFn) {
-    stage::StageDoc* l_pD = f_CurDoc();
+bool cStageEditor::f_Edit(const QString& l_oLabel, const std::function<void(stage::sStageDoc&)>& l_fnFn) {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return false;
     m_oP.f_BeginEdit(*l_pD);
     l_fnFn(*l_pD);
@@ -532,12 +532,12 @@ bool StageEditor::f_Edit(const QString& l_oLabel, const std::function<void(stage
 }
 
 // The open floor's tile theme, for drawing its walls, floor and stairs (an edit, an undo or another floor changes it).
-void StageEditor::f_SyncTheme() {
-    const stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_SyncTheme() {
+    const stage::sStageDoc* l_pD = f_CurDoc();
     m_oP.m_strTheme = l_pD && l_pD->m_jSt.contains("theme") && l_pD->m_jSt["theme"].is_string() ? l_pD->m_jSt["theme"].get<std::string>() : std::string();
 }
 
-void StageEditor::f_AfterEdit() {
+void cStageEditor::f_AfterEdit() {
     f_SyncTheme();
     f_RenderFloorSel();
     f_RenderInspector();
@@ -551,19 +551,19 @@ void StageEditor::f_AfterEdit() {
     Q_EMIT f_DirtyChanged();
 }
 
-void StageEditor::f_Undo() {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_Undo() {
+    stage::sStageDoc* l_pD = f_CurDoc();
     std::string l_strLabel;
     if (l_pD && m_oP.f_Undo(*l_pD, &l_strLabel)) { f_AfterEdit(); f_Toast(QStringLiteral("↶ ") + f_Q(l_strLabel)); }
 }
 
-void StageEditor::f_Redo() {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_Redo() {
+    stage::sStageDoc* l_pD = f_CurDoc();
     std::string l_strLabel;
     if (l_pD && m_oP.f_Redo(*l_pD, &l_strLabel)) { f_AfterEdit(); f_Toast(QStringLiteral("↷ ") + f_Q(l_strLabel)); }
 }
 
-void StageEditor::f_TypesChanged() {
+void cStageEditor::f_TypesChanged() {
     m_oP.m_iDataVer++;   // a type record or a name changed (ObjectWindow): the unsaved check looks again
     f_RenderPalette();
     f_RenderInspector();
@@ -576,21 +576,21 @@ void StageEditor::f_TypesChanged() {
 // ---- the canvas's mouse --------------------------------------------------------------------------------------------
 
 namespace {
-QString f_WhyText(const stage::PlaceCheck& l_oC) {
-    if (l_oC.m_eWhy == stage::PlaceCheck::Edge) return StageEditor::tr("Can't place it here: it would stick out of the map.");
-    if (l_oC.m_eWhy == stage::PlaceCheck::Wall) return StageEditor::tr("Can't place it here: wall at %1, %2.").arg(l_oC.m_iX).arg(l_oC.m_iY);
-    return StageEditor::tr("Can't place it here: %1 is at %2, %3. Erase or move it first.").arg(f_Q(l_oC.m_strWhat)).arg(l_oC.m_iX).arg(l_oC.m_iY);
+QString f_WhyText(const stage::sPlaceCheck& l_oC) {
+    if (l_oC.m_eWhy == stage::sPlaceCheck::Edge) return cStageEditor::tr("Can't place it here: it would stick out of the map.");
+    if (l_oC.m_eWhy == stage::sPlaceCheck::Wall) return cStageEditor::tr("Can't place it here: wall at %1, %2.").arg(l_oC.m_iX).arg(l_oC.m_iY);
+    return cStageEditor::tr("Can't place it here: %1 is at %2, %3. Erase or move it first.").arg(f_Q(l_oC.m_strWhat)).arg(l_oC.m_iX).arg(l_oC.m_iY);
 }
 }  // namespace
 
-void StageEditor::f_CanvasPress(const Cell& l_oC) {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_CanvasPress(const sCell& l_oC) {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return;
     m_oV.m_optSel = l_oC;
     m_oV.m_vFlash.clear();
     const std::string l_strSem = m_oP.f_SemAt(*l_pD, l_oC.m_iX, l_oC.m_iY);
     if (m_oV.m_eTool == Select) {
-        if (stage::Project::f_IsEntity(l_strSem)) m_oV.m_optMoveFrom = l_oC;
+        if (stage::cProject::f_IsEntity(l_strSem)) m_oV.m_optMoveFrom = l_oC;
         f_RenderInspector();
         m_pCanvas->update();
         return;
@@ -598,7 +598,7 @@ void StageEditor::f_CanvasPress(const Cell& l_oC) {
     if (m_oV.m_eTool == Edit) {   // ✎: the object's own settings
         f_RenderInspector();
         m_pCanvas->update();
-        if (stage::Project::f_IsEntity(l_strSem)) ObjectWindow::f_OpenObject(this, l_oC.m_iX, l_oC.m_iY);
+        if (stage::cProject::f_IsEntity(l_strSem)) cObjectWindow::f_OpenObject(this, l_oC.m_iX, l_oC.m_iY);
         return;
     }
     m_oP.f_BeginEdit(*l_pD);
@@ -612,7 +612,7 @@ void StageEditor::f_CanvasPress(const Cell& l_oC) {
     f_PaintAt(l_oC);
 }
 
-void StageEditor::f_CanvasHover(const std::optional<Cell>& l_optC, bool l_bLeftDown) {
+void cStageEditor::f_CanvasHover(const std::optional<sCell>& l_optC, bool l_bLeftDown) {
     m_oV.m_optHover = l_optC;
     m_pHover->setText(l_optC ? f_HoverText(*l_optC) : QString());
     if (l_optC && l_bLeftDown && m_oV.m_bPainting) f_PaintAt(*l_optC);
@@ -620,8 +620,8 @@ void StageEditor::f_CanvasHover(const std::optional<Cell>& l_optC, bool l_bLeftD
     m_pCanvas->update();
 }
 
-void StageEditor::f_CanvasRelease() {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_CanvasRelease() {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return;
     if (m_oV.m_bPainting) {
         m_oV.m_bPainting = false;
@@ -647,22 +647,22 @@ void StageEditor::f_CanvasRelease() {
         m_pCanvas->update();
     }
     if (m_oV.m_optMoveFrom) {
-        const Cell l_oFrom = *m_oV.m_optMoveFrom;
+        const sCell l_oFrom = *m_oV.m_optMoveFrom;
         m_oV.m_optMoveFrom.reset();
         if (m_oV.m_optHover && *m_oV.m_optHover != l_oFrom) {
-            const Cell l_oTo = *m_oV.m_optHover;
+            const sCell l_oTo = *m_oV.m_optHover;
             const std::string l_strSem = m_oP.f_SemAt(*l_pD, l_oFrom.m_iX, l_oFrom.m_iY);
-            const stage::PlaceCheck l_oChk = m_oP.f_PlaceCheck(*l_pD, l_oTo.m_iX, l_oTo.m_iY, l_strSem, &l_oFrom);
+            const stage::sPlaceCheck l_oChk = m_oP.f_PlaceCheck(*l_pD, l_oTo.m_iX, l_oTo.m_iY, l_strSem, &l_oFrom);
             if (!l_oChk.m_bOk) f_Toast(f_WhyText(l_oChk), true);
             else {
                 m_oV.m_optSel = l_oTo;   // before the edit: afterEdit shows it in the inspector (built once)
-                f_Edit(tr("Move %1").arg(f_Q(m_oP.f_NameOf(l_strSem))), [&](stage::StageDoc& l_oDd) {
+                f_Edit(tr("Move %1").arg(f_Q(m_oP.f_NameOf(l_strSem))), [&](stage::sStageDoc& l_oDd) {
                     const char l_cCh = l_oDd.m_vGrid[(size_t)l_oFrom.m_iY][(size_t)l_oFrom.m_iX];
                     l_oDd.m_vGrid[(size_t)l_oFrom.m_iY][(size_t)l_oFrom.m_iX] = '.';
                     l_oDd.m_vGrid[(size_t)l_oTo.m_iY][(size_t)l_oTo.m_iX] = l_cCh;
-                    if (const Json* l_pO = stage::Project::f_ObjOf(l_oDd, l_oFrom.m_iX, l_oFrom.m_iY)) {   // its settings move with it
+                    if (const Json* l_pO = stage::cProject::f_ObjOf(l_oDd, l_oFrom.m_iX, l_oFrom.m_iY)) {   // its settings move with it
                         const Json l_jKeep = *l_pO;
-                        stage::Project::f_DropObj(l_oDd, l_oFrom.m_iX, l_oFrom.m_iY);
+                        stage::cProject::f_DropObj(l_oDd, l_oFrom.m_iX, l_oFrom.m_iY);
                         l_oDd.m_jSt["objects"][std::to_string(l_oTo.m_iX) + "," + std::to_string(l_oTo.m_iY)] = l_jKeep;
                     }
                 });
@@ -672,17 +672,17 @@ void StageEditor::f_CanvasRelease() {
     }
 }
 
-void StageEditor::f_PaintAt(const Cell& l_oC) {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_PaintAt(const sCell& l_oC) {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return;
     if (m_oV.m_eTool == Erase) {
         if (l_pD->f_At(l_oC.m_iX, l_oC.m_iY) != '.') {
             l_pD->m_vGrid[(size_t)l_oC.m_iY][(size_t)l_oC.m_iX] = '.';
-            stage::Project::f_DropObj(*l_pD, l_oC.m_iX, l_oC.m_iY);
+            stage::cProject::f_DropObj(*l_pD, l_oC.m_iX, l_oC.m_iY);
             m_oV.m_iPaintCount++;
         }
     } else {
-        const stage::PlaceCheck l_oChk = m_oP.f_PlaceCheck(*l_pD, l_oC.m_iX, l_oC.m_iY, m_oV.m_strBrush);
+        const stage::sPlaceCheck l_oChk = m_oP.f_PlaceCheck(*l_pD, l_oC.m_iX, l_oC.m_iY, m_oV.m_strBrush);
         if (!l_oChk.m_bOk) { f_Toast(f_WhyText(l_oChk), true); m_pCanvas->update(); return; }
         bool l_bListed = false;
         if (m_oP.f_PutSem(*l_pD, l_oC.m_iX, l_oC.m_iY, m_oV.m_strBrush, &l_bListed)) m_oV.m_iPaintCount++;
@@ -694,25 +694,25 @@ void StageEditor::f_PaintAt(const Cell& l_oC) {
     m_pCanvas->update();
 }
 
-void StageEditor::f_Eyedropper(const Cell& l_oC) {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_Eyedropper(const sCell& l_oC) {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return;
     const std::string l_strSem = m_oP.f_SemAt(*l_pD, l_oC.m_iX, l_oC.m_iY);
     if (!l_strSem.empty()) f_SetBrush(l_strSem);
 }
 
-void StageEditor::f_PlaceHint(const stage::PlaceCheck& l_oChk) {
+void cStageEditor::f_PlaceHint(const stage::sPlaceCheck& l_oChk) {
     if (m_oV.m_bPainting) return;
     if (!l_oChk.m_bOk) m_pStatus->setText(QStringLiteral("<span style='color:#ff5d5d'>%1</span>").arg(f_Esc(f_WhyText(l_oChk))));
 }
 
-QString StageEditor::f_HoverText(const Cell& l_oC) {
-    stage::StageDoc* l_pD = f_CurDoc();
+QString cStageEditor::f_HoverText(const sCell& l_oC) {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return QString();
     const std::string l_strSem = m_oP.f_SemAt(*l_pD, l_oC.m_iX, l_oC.m_iY);
     QString l_oWhat = l_strSem.empty() ? QStringLiteral("?") : f_Q(m_oP.f_NameOf(l_strSem));
     if (f_StartsWith(l_strSem, "event:")) {
-        const stage::Event* l_pE = m_oP.f_Event(l_strSem.substr(6));
+        const stage::sEvent* l_pE = m_oP.f_Event(l_strSem.substr(6));
         l_oWhat += l_pE ? QStringLiteral(" · %1 · %2").arg(f_Q(l_pE->m_strKind), f_Q(m_oP.f_Localized(Json(l_pE->m_strText)))) : QStringLiteral(" · ⛔ ") + tr("not defined in any pool");
     }
     if (f_StartsWith(l_strSem, "monster:"))
@@ -721,14 +721,14 @@ QString StageEditor::f_HoverText(const Cell& l_oC) {
     return QStringLiteral("(%1, %2)  '%3'  %4").arg(l_oC.m_iX).arg(l_oC.m_iY).arg(QChar(l_pD->f_At(l_oC.m_iX, l_oC.m_iY))).arg(l_oWhat);
 }
 
-void StageEditor::f_FlashCells(const std::vector<Cell>& l_vCells) {
+void cStageEditor::f_FlashCells(const std::vector<sCell>& l_vCells) {
     m_oV.m_vFlash = l_vCells;
     if (!l_vCells.empty()) m_pCanvas->f_ShowCell(l_vCells[0]);
     m_pCanvas->update();
     m_pFlashTimer->start(1600);
 }
 
-void StageEditor::f_ShowEventOnFloor(const std::string& l_strFloor, const std::string& l_strEventId) {
+void cStageEditor::f_ShowEventOnFloor(const std::string& l_strFloor, const std::string& l_strEventId) {
     f_OpenFloor(l_strFloor);
     if (l_strEventId.empty()) return;
     if (const auto l_optC = m_oP.f_Find(*f_CurDoc(), "event:" + l_strEventId)) {
@@ -738,18 +738,18 @@ void StageEditor::f_ShowEventOnFloor(const std::string& l_strFloor, const std::s
     }
 }
 
-void StageEditor::f_SelectCell(const Cell& l_oC) {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_SelectCell(const sCell& l_oC) {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD || !l_pD->f_Inside(l_oC.m_iX, l_oC.m_iY)) return;
     m_oV.m_optSel = l_oC;
     f_RenderInspector();
     m_pCanvas->f_ShowCell(l_oC);
 }
 
-void StageEditor::f_EnterPlaceMode(const std::string& l_strId, const std::string& l_strKind, const std::vector<std::string>& l_vFloors) {
+void cStageEditor::f_EnterPlaceMode(const std::string& l_strId, const std::string& l_strKind, const std::vector<std::string>& l_vFloors) {
     if (l_strId.empty()) return;
     if (!m_oP.f_Event(l_strId)) m_oP.f_AddPendingEvent(l_strId, l_strKind);
-    PlaceMode l_oPm;
+    sPlaceMode l_oPm;
     l_oPm.m_strId = l_strId;
     for (const std::string& l_strF : l_vFloors) if (m_oP.f_Floor(l_strF)) l_oPm.m_vFloors.push_back(l_strF);
     if (l_oPm.m_vFloors.empty()) l_oPm.m_vFloors.push_back(m_strCur);
@@ -760,13 +760,13 @@ void StageEditor::f_EnterPlaceMode(const std::string& l_strId, const std::string
     f_RenderPlaceBar();
 }
 
-void StageEditor::f_SetTool(Tool l_eT) {
+void cStageEditor::f_SetTool(eTool l_eT) {
     m_oV.m_eTool = l_eT;
     f_UpdateToolButtons();
     m_pCanvas->update();
 }
 
-void StageEditor::f_SetBrush(const std::string& l_strSem) {
+void cStageEditor::f_SetBrush(const std::string& l_strSem) {
     m_oV.m_strBrush = l_strSem;
     if (m_oV.m_eTool == Erase || m_oV.m_eTool == Select) f_SetTool(Paint);
     f_UpdateBrushInfo();
@@ -774,7 +774,7 @@ void StageEditor::f_SetBrush(const std::string& l_strSem) {
     f_RenderEventPalette();
 }
 
-void StageEditor::f_Toast(const QString& l_oMsg, bool l_bBad) {
+void cStageEditor::f_Toast(const QString& l_oMsg, bool l_bBad) {
     m_pStatus->setText(l_bBad ? QStringLiteral("<span style='color:#ff5d5d'>%1</span>").arg(f_Esc(l_oMsg)) : f_Esc(l_oMsg));
     statusBar()->showMessage(QString());
     static QTimer* l_pT = nullptr;
@@ -788,13 +788,13 @@ void StageEditor::f_Toast(const QString& l_oMsg, bool l_bBad) {
 
 // ---- rendering the panels --------------------------------------------------------------------------------------------
 
-void StageEditor::f_RetranslateDynamic() {
+void cStageEditor::f_RetranslateDynamic() {
     m_oStoryKey.clear();
     m_oP.m_strLang = StageText::f_Lang();
     f_RenderAll();
 }
 
-void StageEditor::f_RenderAll() {
+void cStageEditor::f_RenderAll() {
     if (m_strCur.empty()) return;
     f_RenderFloorSel();
     f_RenderPalette();
@@ -809,28 +809,28 @@ void StageEditor::f_RenderAll() {
     m_pCanvas->update();
 }
 
-void StageEditor::f_UpdateTitle() {
+void cStageEditor::f_UpdateTitle() {
     const bool l_bAny = f_HasUnsaved();
     m_pSaveA->setText(tr("Save") + (l_bAny ? QStringLiteral(" •") : QString()));
     setWindowTitle(tr("TOMS Stage Editor") + QStringLiteral(" — ") + f_Q(m_strCur) + (m_oP.f_IsDirty(m_strCur) ? QStringLiteral(" ●") : QString()));
 }
 
-void StageEditor::f_UpdateToolButtons() {
+void cStageEditor::f_UpdateToolButtons() {
     for (int l_iI = 0; l_iI < 5; l_iI++) if (m_arrToolA[l_iI]) m_arrToolA[l_iI]->setChecked(l_iI == m_oV.m_eTool);
 }
 
-void StageEditor::f_UpdateBrushInfo() {
+void cStageEditor::f_UpdateBrushInfo() {
     m_pBrushIcon->setPixmap(QPixmap::fromImage(StageDraw::f_Icon(m_oP, m_oBank, m_oV.m_strBrush, 24)));
     QString l_oName = f_Q(m_oP.f_NameOf(m_oV.m_strBrush));
     if (f_StartsWith(m_oV.m_strBrush, "event:"))
-        if (const stage::Event* l_pE = m_oP.f_Event(m_oV.m_strBrush.substr(6))) l_oName += QStringLiteral(" · ") + f_Q(l_pE->m_strKind);
+        if (const stage::sEvent* l_pE = m_oP.f_Event(m_oV.m_strBrush.substr(6))) l_oName += QStringLiteral(" · ") + f_Q(l_pE->m_strKind);
     m_pBrushName->setText(l_oName);
 }
 
-void StageEditor::f_RenderFloorSel() {
+void cStageEditor::f_RenderFloorSel() {
     m_pFloorSel->blockSignals(true);
     m_pFloorSel->clear();
-    for (const stage::Floor& l_oF : m_oP.m_vFloors) {
+    for (const stage::sFloor& l_oF : m_oP.m_vFloors) {
         const std::string l_strAct = l_oF.m_jSpec.value("act", std::string());
         const bool l_bHand = l_oF.m_jSpec.contains("handAuthoredStage") && l_oF.m_jSpec["handAuthoredStage"].is_string();
         m_pFloorSel->addItem((m_oP.f_IsDirty(l_oF.m_strId) ? QStringLiteral("● ") : QString()) + f_Q(l_oF.m_strId) + QStringLiteral(" · ") + f_Q(l_strAct)
@@ -841,8 +841,8 @@ void StageEditor::f_RenderFloorSel() {
     f_UpdateTitle();
 }
 
-void StageEditor::f_RenderPalette() {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_RenderPalette() {
+    stage::sStageDoc* l_pD = f_CurDoc();
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     l_pV->setContentsMargins(6, 6, 6, 6);
@@ -874,19 +874,19 @@ void StageEditor::f_RenderPalette() {
     const QString l_oDoorKey = tr("Add a new door and its key (an item only that door takes)");
     const QString l_oBuiltIn = tr("Built into the game: walls, floor, stairs and the start have no data to copy");
     // the + of each group: the category made, what the new one is painted as (its place in this group), the tip
-    struct Add { std::string m_strCat, m_strBrush; QString m_oTip; };
-    const std::map<QString, Add> l_mapAddable = {
+    struct sAdd { std::string m_strCat, m_strBrush; QString m_oTip; };
+    const std::map<QString, sAdd> l_mapAddable = {
         {tr("Monsters"), {"monster", "monster:", tr("Add a new monster type")}}, {tr("Items"), {"item", "item:", tr("Add a new item type")}},
         {tr("NPCs"), {"npc", "npc:", tr("Add a new NPC")}},
         {tr("Doors"), {"story", "gate:", l_oDoorKey}}, {tr("Keys"), {"story", "item:", l_oDoorKey}},
         {tr("Terrain"), {"", "", l_oBuiltIn}}, {tr("Stairs"), {"", "", l_oBuiltIn}}, {tr("Player"), {"", "", l_oBuiltIn}}};
     // The palette's own categories: a type whose record names one ("group") shows there, not in its usual group.
-    struct Group { QString m_oTitle; std::vector<std::string> m_vList; std::string m_strCustom; };
-    std::vector<Group> l_vGroups;
+    struct sGroup { QString m_oTitle; std::vector<std::string> m_vList; std::string m_strCustom; };
+    std::vector<sGroup> l_vGroups;
     std::vector<std::string> l_vCustomNames = m_oP.f_PaletteGroups();
     std::map<std::string, std::vector<std::string>> l_mapInCustom;
     for (const auto& [l_oTitle, l_vList] : l_vBuiltin) {
-        Group l_oG{l_oTitle, {}, std::string()};
+        sGroup l_oG{l_oTitle, {}, std::string()};
         for (const std::string& l_strSem : l_vList) {
             const std::string l_strGrp = m_oP.f_GroupOf(l_strSem);
             if (l_strGrp.empty()) { l_oG.m_vList.push_back(l_strSem); continue; }
@@ -899,7 +899,7 @@ void StageEditor::f_RenderPalette() {
     // + New category, above the groups
     auto* l_pNewCat = new QPushButton(tr("+ New category"));
     l_pNewCat->setToolTip(tr("A category of your own: its + makes types that go into it; right-click a type to move it there"));
-    connect(l_pNewCat, &QPushButton::clicked, this, &StageEditor::f_NewCategoryDialog);
+    connect(l_pNewCat, &QPushButton::clicked, this, &cStageEditor::f_NewCategoryDialog);
     l_pV->addWidget(l_pNewCat);
     for (const auto& [l_oTitle, l_vList, l_strCustom] : l_vGroups) {
         const bool l_bCollapsed = m_setCollapsed.count((l_strCustom.empty() ? "" : "custom:") + l_oTitle.toStdString()) > 0;
@@ -912,7 +912,7 @@ void StageEditor::f_RenderPalette() {
         if (!l_strCustom.empty()) l_pH->setStyleSheet(QStringLiteral("font-weight:bold; color:#c9a8ff"));   // one of yours
         connect(l_pH, &QToolButton::clicked, this, [this, l_strKey] {
             if (m_setCollapsed.count(l_strKey)) m_setCollapsed.erase(l_strKey); else m_setCollapsed.insert(l_strKey);
-            QTimer::singleShot(0, this, &StageEditor::f_RenderPalette);
+            QTimer::singleShot(0, this, &cStageEditor::f_RenderPalette);
         });
         l_pHead->addWidget(l_pH);
         auto l_itAdd = l_mapAddable.find(l_oTitle);
@@ -922,7 +922,7 @@ void StageEditor::f_RenderPalette() {
             l_pPlus->setToolTip(l_itAdd->second.m_oTip);
             const std::string l_strCat = l_itAdd->second.m_strCat, l_strBrush = l_itAdd->second.m_strBrush;
             l_pPlus->setEnabled(!l_strCat.empty());
-            connect(l_pPlus, &QToolButton::clicked, this, [this, l_strCat, l_strBrush] { ObjectWindow::f_OpenNew(this, l_strCat, l_strBrush); });
+            connect(l_pPlus, &QToolButton::clicked, this, [this, l_strCat, l_strBrush] { cObjectWindow::f_OpenNew(this, l_strCat, l_strBrush); });
             l_pHead->addWidget(l_pPlus);
         }
         if (!l_strCustom.empty()) {   // one of yours: + (which kind), rename, delete
@@ -936,7 +936,7 @@ void StageEditor::f_RenderPalette() {
                 {tr("Door and its key"), {"story", "gate:"}}};
             for (const auto& [l_oLabel, l_pairCk] : l_arrKinds) {
                 const std::string l_strCat = l_pairCk.first, l_strBrush = l_pairCk.second;
-                l_pM->addAction(l_oLabel, this, [this, l_strCat, l_strBrush, l_strCustom] { ObjectWindow::f_OpenNew(this, l_strCat, l_strBrush, l_strCustom); });
+                l_pM->addAction(l_oLabel, this, [this, l_strCat, l_strBrush, l_strCustom] { cObjectWindow::f_OpenNew(this, l_strCat, l_strBrush, l_strCustom); });
             }
             l_pPlus->setMenu(l_pM);
             l_pHead->addWidget(l_pPlus);
@@ -955,9 +955,9 @@ void StageEditor::f_RenderPalette() {
         l_pV->addLayout(l_pHead);
         if (l_bCollapsed) continue;
         auto* l_pGrid = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pGrid, 4);
+        auto* l_pFlow = new cFlowLayout(l_pGrid, 4);
         for (const std::string& l_strSem : l_vList) {
-            auto* l_pB = new PaletteButton;
+            auto* l_pB = new cPaletteButton;
             QImage l_oImg = StageDraw::f_Icon(m_oP, m_oBank, l_strSem, 32);
             if (l_pD) {   // the char this floor uses for it (or its usual one)
                 std::string l_strCh;
@@ -1011,7 +1011,7 @@ void StageEditor::f_RenderPalette() {
             }
             connect(l_pB, &QToolButton::clicked, this, [this, l_strSem, l_strTs, l_bHasRecord] {
                 f_SetBrush(l_strSem);
-                if (l_bHasRecord) ObjectWindow::f_OpenType(this, l_strTs);   // the details window follows the palette
+                if (l_bHasRecord) cObjectWindow::f_OpenType(this, l_strTs);   // the details window follows the palette
             });
             l_pFlow->addWidget(l_pB);
         }
@@ -1029,14 +1029,14 @@ void StageEditor::f_RenderPalette() {
     });
 }
 
-void StageEditor::f_RenderEventPalette() {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_RenderEventPalette() {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return;
     const QString l_oQuery = m_pEvSearch->text().trimmed().toLower();
     std::map<std::string, int> l_mapPlaced = m_oP.f_PlacedEvents(*l_pD);
     auto l_fnMatch = [&](const std::string& l_strId) {
         if (l_oQuery.isEmpty()) return true;
-        const stage::Event* l_pE = m_oP.f_Event(l_strId);
+        const stage::sEvent* l_pE = m_oP.f_Event(l_strId);
         QStringList l_oHay{f_Q(l_strId)};
         if (l_pE) {
             l_oHay << f_Q(l_pE->m_strKind) << f_Q(l_pE->m_strPool);
@@ -1048,7 +1048,7 @@ void StageEditor::f_RenderEventPalette() {
     };
     const QIcon l_oPlate = f_PlateIcon();
     auto l_fnRow = [&](QTreeWidgetItem* l_pParent, const std::string& l_strId) {
-        const stage::Event* l_pE = m_oP.f_Event(l_strId);
+        const stage::sEvent* l_pE = m_oP.f_Event(l_strId);
         auto* l_pIt = new QTreeWidgetItem(l_pParent);
         l_pIt->setIcon(0, l_oPlate);
         l_pIt->setText(0, f_Q(l_strId));
@@ -1070,7 +1070,7 @@ void StageEditor::f_RenderEventPalette() {
     auto* l_pAll = new QTreeWidgetItem(m_pEvTree, {tr("All events")});
     for (const std::string& l_strPool : m_oP.f_Pools()) {
         QTreeWidgetItem* l_pPg = nullptr;
-        for (const stage::Event& l_oE : m_oP.m_vEvents) {
+        for (const stage::sEvent& l_oE : m_oP.m_vEvents) {
             if (l_oE.m_strPool != l_strPool || !l_fnMatch(l_oE.m_strId)) continue;
             if (!l_pPg) l_pPg = new QTreeWidgetItem(l_pAll, {f_Q(l_strPool)});
             l_fnRow(l_pPg, l_oE.m_strId);
@@ -1088,7 +1088,7 @@ void StageEditor::f_RenderEventPalette() {
     m_pEvTree->setUpdatesEnabled(true);
 }
 
-QWidget* StageEditor::f_NpcPanel(const std::string& l_strNpc) {
+QWidget* cStageEditor::f_NpcPanel(const std::string& l_strNpc) {
     auto* l_pBox = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pBox);
     l_pV->setContentsMargins(0, 0, 0, 0);
@@ -1103,13 +1103,13 @@ QWidget* StageEditor::f_NpcPanel(const std::string& l_strNpc) {
     // its topics (talk events) in the game's menu order, marked by where they can be talked about
     std::vector<std::string> l_vPools = m_oP.f_Pools();
     std::sort(l_vPools.begin(), l_vPools.end());
-    std::vector<std::pair<size_t, const stage::Event*>> l_vTopics;
+    std::vector<std::pair<size_t, const stage::sEvent*>> l_vTopics;
     for (size_t l_nI = 0; l_nI < m_oP.m_vEvents.size(); l_nI++) {
-        const stage::Event& l_oE = m_oP.m_vEvents[l_nI];
+        const stage::sEvent& l_oE = m_oP.m_vEvents[l_nI];
         const Json* l_pTr2 = l_oE.m_jRec.contains("trigger") ? &l_oE.m_jRec["trigger"] : nullptr;
         if (l_pTr2 && l_pTr2->value("on", std::string()) == "talk" && l_pTr2->value("npc", std::string()) == l_strNpc) l_vTopics.push_back({l_nI, &l_oE});
     }
-    auto l_fnOrder = [](const stage::Event* l_pE) { return l_pE->m_jRec.contains("topicOrder") && l_pE->m_jRec["topicOrder"].is_number() ? l_pE->m_jRec["topicOrder"].get<double>() : 1e9; };
+    auto l_fnOrder = [](const stage::sEvent* l_pE) { return l_pE->m_jRec.contains("topicOrder") && l_pE->m_jRec["topicOrder"].is_number() ? l_pE->m_jRec["topicOrder"].get<double>() : 1e9; };
     auto l_fnPoolIdx = [&](const std::string& l_strP2) { return std::find(l_vPools.begin(), l_vPools.end(), l_strP2) - l_vPools.begin(); };
     std::stable_sort(l_vTopics.begin(), l_vTopics.end(), [&](const auto& l_oA, const auto& l_oB) {
         if (l_fnOrder(l_oA.second) != l_fnOrder(l_oB.second)) return l_fnOrder(l_oA.second) < l_fnOrder(l_oB.second);
@@ -1152,7 +1152,7 @@ QWidget* StageEditor::f_NpcPanel(const std::string& l_strNpc) {
     return l_pBox;
 }
 
-QWidget* StageEditor::f_FloorPanel(stage::StageDoc& l_oD) {
+QWidget* cStageEditor::f_FloorPanel(stage::sStageDoc& l_oD) {
     auto* l_pBox = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pBox);
     l_pV->setContentsMargins(0, 0, 0, 0);
@@ -1171,7 +1171,7 @@ QWidget* StageEditor::f_FloorPanel(stage::StageDoc& l_oD) {
         connect(l_pE, &QLineEdit::editingFinished, this, [this, l_pE, l_strLang] {
             const std::string l_strVal = l_pE->text().toStdString();
             QTimer::singleShot(0, this, [this, l_strVal, l_strLang] {
-                f_Edit(tr("Rename floor"), [&](stage::StageDoc& l_oDd) {
+                f_Edit(tr("Rename floor"), [&](stage::sStageDoc& l_oDd) {
                     if (!l_oDd.m_jSt.contains("name") || !l_oDd.m_jSt["name"].is_object()) l_oDd.m_jSt["name"] = Json::object();
                     l_oDd.m_jSt["name"][l_strLang] = l_strVal;
                 });
@@ -1192,7 +1192,7 @@ QWidget* StageEditor::f_FloorPanel(stage::StageDoc& l_oD) {
         connect(l_pTh, &QComboBox::currentIndexChanged, this, [this, l_pTh](int) {
             const std::string l_strVal = l_pTh->currentData().toString().toStdString();
             QTimer::singleShot(0, this, [this, l_strVal] {
-                f_Edit(tr("Floor theme → %1").arg(l_strVal.empty() ? tr("(default)") : f_Q(l_strVal)), [&](stage::StageDoc& l_oDd) {
+                f_Edit(tr("Floor theme → %1").arg(l_strVal.empty() ? tr("(default)") : f_Q(l_strVal)), [&](stage::sStageDoc& l_oDd) {
                     if (l_strVal.empty()) l_oDd.m_jSt.erase("theme");
                     else l_oDd.m_jSt["theme"] = l_strVal;
                 });
@@ -1210,7 +1210,7 @@ QWidget* StageEditor::f_FloorPanel(stage::StageDoc& l_oD) {
         connect(l_pE, &QLineEdit::editingFinished, this, [this, l_pE, l_strKey] {
             const std::string l_strVal = l_pE->text().trimmed().toStdString();
             QTimer::singleShot(0, this, [this, l_strVal, l_strKey] {
-                f_Edit(tr("connect.%1 → %2").arg(f_Q(l_strKey), l_strVal.empty() ? tr("(none)") : f_Q(l_strVal)), [&](stage::StageDoc& l_oDd) {
+                f_Edit(tr("connect.%1 → %2").arg(f_Q(l_strKey), l_strVal.empty() ? tr("(none)") : f_Q(l_strVal)), [&](stage::sStageDoc& l_oDd) {
                     if (!l_oDd.m_jSt.contains("connect") || !l_oDd.m_jSt["connect"].is_object()) l_oDd.m_jSt["connect"] = Json::object();
                     l_oDd.m_jSt["connect"][l_strKey] = l_strVal.empty() ? Json() : Json(l_strVal);
                 });
@@ -1228,7 +1228,7 @@ QWidget* StageEditor::f_FloorPanel(stage::StageDoc& l_oD) {
     auto* l_pApply = new QPushButton(tr("Apply size"));
     connect(l_pApply, &QPushButton::clicked, this, [this, l_pSw, l_pSh] {
         const int l_iW = l_pSw->value(), l_iH = l_pSh->value();
-        f_Edit(tr("Resize to %1 × %2").arg(l_iW).arg(l_iH), [&](stage::StageDoc& l_oDd) {
+        f_Edit(tr("Resize to %1 × %2").arg(l_iW).arg(l_iH), [&](stage::sStageDoc& l_oDd) {
             const std::vector<std::string> l_vOld = l_oDd.m_vGrid;
             const int l_iOh = (int)l_vOld.size(), l_iOw = l_iOh ? (int)l_vOld[0].size() : 0;
             l_oDd.m_vGrid.assign((size_t)l_iH, std::string((size_t)l_iW, '.'));
@@ -1255,7 +1255,7 @@ QWidget* StageEditor::f_FloorPanel(stage::StageDoc& l_oD) {
         for (const Json& l_jE : l_oD.m_jSpec["events"]) if (l_jE.is_string()) l_vList.push_back(l_jE.get<std::string>());
     l_pV->addWidget(f_Heading(tr("Events this floor can roll (%1)").arg(l_vList.size())));
     auto* l_pChips = new QWidget;
-    auto* l_pFlow = new FlowLayout(l_pChips, 4);
+    auto* l_pFlow = new cFlowLayout(l_pChips, 4);
     for (const std::string& l_strId : l_vList) {
         auto* l_pC = new QToolButton;
         l_pC->setText((l_mapPlaced.count(l_strId) ? QStringLiteral("✓ ") : QString()) + f_Q(l_strId));
@@ -1268,15 +1268,15 @@ QWidget* StageEditor::f_FloorPanel(stage::StageDoc& l_oD) {
     return l_pBox;
 }
 
-void StageEditor::f_RenderInspector() {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_RenderInspector() {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return;
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     l_pV->setContentsMargins(8, 8, 8, 8);
     l_pV->setSizeConstraint(QLayout::SetNoConstraint);   // the panel's width wins: long rows wrap or shrink
     if (m_oV.m_optSel && l_pD->f_Inside(m_oV.m_optSel->m_iX, m_oV.m_optSel->m_iY)) {
-        const Cell l_oC = *m_oV.m_optSel;
+        const sCell l_oC = *m_oV.m_optSel;
         const char l_cCh = l_pD->f_At(l_oC.m_iX, l_oC.m_iY);
         const std::string l_strSem = m_oP.f_SemAt(*l_pD, l_oC.m_iX, l_oC.m_iY);
         l_pV->addWidget(f_Heading(tr("Cell %1, %2").arg(l_oC.m_iX).arg(l_oC.m_iY)));
@@ -1285,7 +1285,7 @@ void StageEditor::f_RenderInspector() {
                                    QString(QChar(l_cCh)).toHtmlEscaped(), l_strSem.empty() ? QStringLiteral("?") : f_Esc(l_strSem))));
         if (f_StartsWith(l_strSem, "monster:")) {
             const Json* l_pM = m_oP.f_TypeRec(l_strSem);
-            const stage::Footprint l_oFp = m_oP.f_FootprintOf(*l_pD, l_cCh, l_strSem);
+            const stage::sFootprint l_oFp = m_oP.f_FootprintOf(*l_pD, l_cCh, l_strSem);
             auto l_fnVal = [&](const char* l_pszK) { return l_pM && l_pM->contains(l_pszK) ? f_Q(stage::f_NumText((*l_pM)[l_pszK])) : QStringLiteral("?"); };
             l_pV->addWidget(f_Rich(QStringLiteral("%1 %2 · %3 %4 · %5 %6 · %7 %8 × %9").arg(tr("HP"), l_fnVal("hp"), tr("ATK"), l_fnVal("atk"), tr("DEF"), l_fnVal("def"), tr("Size"))
                                   .arg(l_oFp.m_iW).arg(l_oFp.m_iH)));
@@ -1301,7 +1301,7 @@ void StageEditor::f_RenderInspector() {
                 l_pV->addWidget(f_Rich(QStringLiteral("%1: <code>%2</code>").arg(tr("Effect"), f_Esc(l_pIt->value("stats", l_pIt->value("effect", Json::object())).dump()))));
         if (f_StartsWith(l_strSem, "event:")) {
             const std::string l_strId = l_strSem.substr(6);
-            const stage::Event* l_pE = m_oP.f_Event(l_strId);
+            const stage::sEvent* l_pE = m_oP.f_Event(l_strId);
             if (l_pE && l_pE->m_bPending) l_pV->addWidget(f_Rich(QStringLiteral("<span style='color:#8b929c'>%1</span>").arg(tr("From the event editor; not saved in a pool yet."))));
             if (l_pE) {
                 const Json l_jT = m_oP.f_TextOf(l_pE->m_strText);
@@ -1316,14 +1316,14 @@ void StageEditor::f_RenderInspector() {
                 l_pV->addWidget(f_Rich(QStringLiteral("<span style='color:#ff9f43'>⛔ %1</span>").arg(tr("not defined in any pool"))));
             }
             std::vector<std::string> l_vRollers;
-            for (const stage::Floor& l_oF : m_oP.m_vFloors) {
+            for (const stage::sFloor& l_oF : m_oP.m_vFloors) {
                 const Json& l_jSp = m_oP.f_Doc(l_oF.m_strId).m_jSpec;
                 if (l_jSp.contains("events") && l_jSp["events"].is_array() && std::find(l_jSp["events"].begin(), l_jSp["events"].end(), Json(l_strId)) != l_jSp["events"].end())
                     l_vRollers.push_back(l_oF.m_strId);
             }
             l_pV->addWidget(f_Heading(tr("Floors that can roll it (%1)").arg(l_vRollers.size())));
             auto* l_pChips = new QWidget;
-            auto* l_pFlow = new FlowLayout(l_pChips, 4);
+            auto* l_pFlow = new cFlowLayout(l_pChips, 4);
             for (const std::string& l_strF : l_vRollers) {
                 auto* l_pB = new QToolButton;
                 l_pB->setText(f_Q(l_strF));
@@ -1332,11 +1332,11 @@ void StageEditor::f_RenderInspector() {
             }
             l_pV->addWidget(l_pChips);
             auto* l_pRepl = new QComboBox;
-            for (const stage::Event& l_oEv : m_oP.m_vEvents) l_pRepl->addItem(f_Q(l_oEv.m_strId));
+            for (const stage::sEvent& l_oEv : m_oP.m_vEvents) l_pRepl->addItem(f_Q(l_oEv.m_strId));
             l_pRepl->setCurrentText(f_Q(l_strId));
             connect(l_pRepl, &QComboBox::textActivated, this, [this, l_oC](const QString& l_oNid) {
                 QTimer::singleShot(0, this, [this, l_oC, l_oNid] {
-                    f_Edit(tr("Paint %1 (%2 cells)").arg(l_oNid).arg(1), [&](stage::StageDoc& l_oDd) { m_oP.f_PutSem(l_oDd, l_oC.m_iX, l_oC.m_iY, "event:" + l_oNid.toStdString()); });
+                    f_Edit(tr("Paint %1 (%2 cells)").arg(l_oNid).arg(1), [&](stage::sStageDoc& l_oDd) { m_oP.f_PutSem(l_oDd, l_oC.m_iX, l_oC.m_iY, "event:" + l_oNid.toStdString()); });
                 });
             });
             auto* l_pRr = new QHBoxLayout();
@@ -1348,8 +1348,8 @@ void StageEditor::f_RenderInspector() {
             l_pV->addWidget(l_pOpen, 0, Qt::AlignLeft);
         }
         if (f_StartsWith(l_strSem, "npc:")) l_pV->addWidget(f_NpcPanel(l_strSem.substr(4)));
-        if (stage::Project::f_IsEntity(l_strSem) && l_strSem != "player_start" && !f_StartsWith(l_strSem, "stairs")) {
-            const Json* l_pO = stage::Project::f_ObjOf(*l_pD, l_oC.m_iX, l_oC.m_iY);
+        if (stage::cProject::f_IsEntity(l_strSem) && l_strSem != "player_start" && !f_StartsWith(l_strSem, "stairs")) {
+            const Json* l_pO = stage::cProject::f_ObjOf(*l_pD, l_oC.m_iX, l_oC.m_iY);
             QStringList l_oParts;
             if (l_pO && l_pO->contains("look") && (*l_pO)["look"].is_object() && !(*l_pO)["look"].empty()) {
                 QStringList l_oKeys;
@@ -1365,12 +1365,12 @@ void StageEditor::f_RenderInspector() {
             l_pV->addWidget(f_Rich(QStringLiteral("<span style='color:#8b929c'>%1</span>").arg(f_Esc(l_oParts.isEmpty() ? tr("no settings of its own") : l_oParts.join(QStringLiteral(" · "))))));
             auto* l_pBr = new QHBoxLayout();
             auto* l_pOe = new QPushButton(QStringLiteral("✎ ") + tr("Edit object"));
-            connect(l_pOe, &QPushButton::clicked, this, [this, l_oC] { ObjectWindow::f_OpenObject(this, l_oC.m_iX, l_oC.m_iY); });
+            connect(l_pOe, &QPushButton::clicked, this, [this, l_oC] { cObjectWindow::f_OpenObject(this, l_oC.m_iX, l_oC.m_iY); });
             l_pBr->addWidget(l_pOe);
             const std::string l_strTs = f_StartsWith(l_strSem, "gate:") ? "item:" + l_strSem.substr(5) : l_strSem;
             if (f_StartsWith(l_strTs, "monster:") || f_StartsWith(l_strTs, "item:") || f_StartsWith(l_strTs, "npc:")) {
                 auto* l_pTe = new QPushButton(tr("Type details"));
-                connect(l_pTe, &QPushButton::clicked, this, [this, l_strTs] { ObjectWindow::f_OpenType(this, l_strTs); });
+                connect(l_pTe, &QPushButton::clicked, this, [this, l_strTs] { cObjectWindow::f_OpenType(this, l_strTs); });
                 l_pBr->addWidget(l_pTe);
             }
             l_pBr->addStretch(1);
@@ -1382,7 +1382,7 @@ void StageEditor::f_RenderInspector() {
         auto* l_pCc = new QPushButton(tr("Clear cell"));
         connect(l_pCc, &QPushButton::clicked, this, [this, l_oC] {
             QTimer::singleShot(0, this, [this, l_oC] {
-                f_Edit(tr("Erase %1 cell(s)").arg(1), [&](stage::StageDoc& l_oDd) { l_oDd.m_vGrid[(size_t)l_oC.m_iY][(size_t)l_oC.m_iX] = '.'; stage::Project::f_DropObj(l_oDd, l_oC.m_iX, l_oC.m_iY); });
+                f_Edit(tr("Erase %1 cell(s)").arg(1), [&](stage::sStageDoc& l_oDd) { l_oDd.m_vGrid[(size_t)l_oC.m_iY][(size_t)l_oC.m_iX] = '.'; stage::cProject::f_DropObj(l_oDd, l_oC.m_iX, l_oC.m_iY); });
             });
         });
         l_pBr->addWidget(l_pUb);
@@ -1399,26 +1399,26 @@ void StageEditor::f_RenderInspector() {
     m_pInspArea->setWidget(l_pW);
 }
 
-void StageEditor::f_RenderProblems() {
-    stage::StageDoc* l_pD = f_CurDoc();
+void cStageEditor::f_RenderProblems() {
+    stage::sStageDoc* l_pD = f_CurDoc();
     if (!l_pD) return;
-    const std::vector<stage::StoryRow>& l_vRows = stage::f_StoryCheck(m_oP);
-    std::vector<stage::Issue> l_vList = stage::f_Problems(m_oP, *l_pD);
-    for (const stage::StoryRow& l_oR : l_vRows) if (l_oR.m_strFid == m_strCur) l_vList.insert(l_vList.end(), l_oR.m_vIssues.begin(), l_oR.m_vIssues.end());
+    const std::vector<stage::sStoryRow>& l_vRows = stage::f_StoryCheck(m_oP);
+    std::vector<stage::sIssue> l_vList = stage::f_Problems(m_oP, *l_pD);
+    for (const stage::sStoryRow& l_oR : l_vRows) if (l_oR.m_strFid == m_strCur) l_vList.insert(l_vList.end(), l_oR.m_vIssues.begin(), l_oR.m_vIssues.end());
     int l_iNErr = 0, l_iNWarn = 0;
-    for (const stage::StoryRow& l_oR : l_vRows)
-        for (const stage::Issue& l_oI : l_oR.m_vIssues) {
-            if (l_oI.m_eSev == stage::Sev::Error) l_iNErr++;
-            else if (l_oI.m_eSev == stage::Sev::Warn) l_iNWarn++;
+    for (const stage::sStoryRow& l_oR : l_vRows)
+        for (const stage::sIssue& l_oI : l_oR.m_vIssues) {
+            if (l_oI.m_eSev == stage::eSev::Error) l_iNErr++;
+            else if (l_oI.m_eSev == stage::eSev::Warn) l_iNWarn++;
         }
     int l_iShown = 0;
     m_pChecks->clear();
-    for (const stage::Issue& l_oI : l_vList) {
-        if (l_oI.m_eSev != stage::Sev::Info) l_iShown++;
+    for (const stage::sIssue& l_oI : l_vList) {
+        if (l_oI.m_eSev != stage::eSev::Info) l_iShown++;
         auto* l_pIt = new QTreeWidgetItem(m_pChecks, {f_SevIcon(l_oI.m_eSev) + QStringLiteral("  ") + StageText::f_Issue(l_oI)});
-        l_pIt->setForeground(0, l_oI.m_eSev == stage::Sev::Info ? QColor("#8b929c") : QColor("#d7dbe0"));
+        l_pIt->setForeground(0, l_oI.m_eSev == stage::eSev::Info ? QColor("#8b929c") : QColor("#d7dbe0"));
         l_pIt->setToolTip(0, StageText::f_Issue(l_oI));
-        const std::vector<Cell> l_vCells = l_oI.m_vCells;
+        const std::vector<sCell> l_vCells = l_oI.m_vCells;
         const std::string l_strBrush = l_oI.m_strBrush;
         l_pIt->setData(0, Qt::UserRole, QVariant::fromValue((qulonglong)(m_pChecks->topLevelItemCount() - 1)));
         if (!l_oI.m_strFixList.empty()) {
@@ -1426,7 +1426,7 @@ void StageEditor::f_RenderProblems() {
             const std::string l_strId = l_oI.m_strFixList;
             connect(l_pFix, &QPushButton::clicked, this, [this, l_strId] {
                 QTimer::singleShot(0, this, [this, l_strId] {
-                    f_Edit(tr("Add %1 to the floor's events list").arg(f_Q(l_strId)), [&](stage::StageDoc& l_oDd) {
+                    f_Edit(tr("Add %1 to the floor's events list").arg(f_Q(l_strId)), [&](stage::sStageDoc& l_oDd) {
                         if (!l_oDd.m_jSpec.contains("events") || !l_oDd.m_jSpec["events"].is_array()) l_oDd.m_jSpec["events"] = Json::array();
                         l_oDd.m_jSpec["events"].push_back(l_strId);
                     });
@@ -1440,7 +1440,7 @@ void StageEditor::f_RenderProblems() {
     connect(m_pChecks, &QTreeWidget::itemClicked, this, [this, l_vList](QTreeWidgetItem* l_pIt) {
         const int l_iIdx = m_pChecks->indexOfTopLevelItem(l_pIt);
         if (l_iIdx < 0 || l_iIdx >= (int)l_vList.size()) return;
-        const stage::Issue& l_oI = l_vList[(size_t)l_iIdx];
+        const stage::sIssue& l_oI = l_vList[(size_t)l_iIdx];
         if (!l_oI.m_strBrush.empty()) f_SetBrush(l_oI.m_strBrush);
         if (!l_oI.m_vCells.empty()) m_oV.m_optSel = l_oI.m_vCells[0];
         f_FlashCells(l_oI.m_vCells);
@@ -1451,13 +1451,13 @@ void StageEditor::f_RenderProblems() {
     f_RenderStory();
 }
 
-void StageEditor::f_RenderStory() {
-    const std::vector<stage::StoryRow>& l_vRows = stage::f_StoryCheck(m_oP);
+void cStageEditor::f_RenderStory() {
+    const std::vector<stage::sStoryRow>& l_vRows = stage::f_StoryCheck(m_oP);
     int l_iNErr = 0, l_iNWarn = 0;
-    for (const stage::StoryRow& l_oR : l_vRows)
-        for (const stage::Issue& l_oI : l_oR.m_vIssues) { if (l_oI.m_eSev == stage::Sev::Error) l_iNErr++; else if (l_oI.m_eSev == stage::Sev::Warn) l_iNWarn++; }
+    for (const stage::sStoryRow& l_oR : l_vRows)
+        for (const stage::sIssue& l_oI : l_oR.m_vIssues) { if (l_oI.m_eSev == stage::eSev::Error) l_iNErr++; else if (l_oI.m_eSev == stage::eSev::Warn) l_iNWarn++; }
     QStringList l_oChanged;
-    for (const stage::Floor& l_oF : m_oP.m_vFloors) if (m_oP.f_IsDirty(l_oF.m_strId)) l_oChanged << f_Q(l_oF.m_strId);
+    for (const stage::sFloor& l_oF : m_oP.m_vFloors) if (m_oP.f_IsDirty(l_oF.m_strId)) l_oChanged << f_Q(l_oF.m_strId);
     // the table (a row of rich labels per floor) is costly to build: only while its tab shows, and a floor switch only
     // moves the highlight
     if (m_pBottomTabs->currentIndex() != 1) return;
@@ -1478,12 +1478,12 @@ void StageEditor::f_RenderStory() {
     m_pStory->setHorizontalHeaderLabels({tr("Floor"), tr("Keys in"), tr("Found"), tr("Doors on the way up"), tr("Keys out"), tr("Events"), tr("Issues")});
     int l_iCurRow = -1;
     for (int l_iI = 0; l_iI < (int)l_vRows.size(); l_iI++) {
-        const stage::StoryRow& l_oR = l_vRows[(size_t)l_iI];
-        const stage::StageDoc& l_oD = m_oP.f_Doc(l_oR.m_strFid);
+        const stage::sStoryRow& l_oR = l_vRows[(size_t)l_iI];
+        const stage::sStageDoc& l_oD = m_oP.f_Doc(l_oR.m_strFid);
         auto* l_pIt = new QTableWidgetItem((m_oP.f_IsDirty(l_oR.m_strFid) ? QStringLiteral("● ") : QString()) + f_Q(l_oR.m_strFid) + QStringLiteral(" ") + f_Q(l_oD.m_jSpec.value("act", std::string())));
         l_pIt->setData(Qt::UserRole, f_Q(l_oR.m_strFid));
         m_pStory->setItem(l_iI, 0, l_pIt);
-        stage::Keys l_oFound;
+        stage::sKeys l_oFound;
         for (int l_iK : l_oR.m_oEx.m_oF.m_vKeyAt) if (l_iK >= 0) l_oFound.m_arrN[l_iK]++;
         const QString l_oUp = l_oR.m_bTop ? QStringLiteral("<span style='color:#8b929c'>%1</span>").arg(tr("top floor"))
                          : l_oR.m_oEx.m_iRoute >= 0 ? f_KeyChips(l_oR.m_oEx.m_vAll[(size_t)l_oR.m_oEx.m_iRoute].m_oOpened) : QStringLiteral("⛔");
@@ -1491,7 +1491,7 @@ void StageEditor::f_RenderStory() {
         for (const auto& [l_strId, l_iN] : m_oP.f_PlacedEvents(l_oD)) { (void)l_strId; l_iPlaced += l_iN; }
         const size_t l_nListed = l_oD.m_jSpec.contains("events") && l_oD.m_jSpec["events"].is_array() ? l_oD.m_jSpec["events"].size() : 0;
         QStringList l_oIss;
-        for (const stage::Issue& l_oIs : l_oR.m_vIssues)
+        for (const stage::sIssue& l_oIs : l_oR.m_vIssues)
             l_oIss << QStringLiteral("<span style='color:%1'>%2</span> %3").arg(f_SevColor(l_oIs.m_eSev).name(), f_SevIcon(l_oIs.m_eSev), f_Esc(StageText::f_Issue(l_oIs)));
         const QString l_arrCells[6] = {f_KeyChips(l_oR.m_oKeysIn), f_KeyChips(l_oFound), l_oUp, l_oR.m_oEx.m_iCarry >= 0 ? f_KeyChips(l_oR.m_oEx.m_vAll[(size_t)l_oR.m_oEx.m_iCarry].m_oLeft) : QStringLiteral("—"),
                                   QStringLiteral("%1/%2").arg(l_iPlaced).arg(l_nListed), l_oIss.join(QStringLiteral("<br>"))};
@@ -1511,7 +1511,7 @@ void StageEditor::f_RenderStory() {
     m_pStory->setUpdatesEnabled(true);
 }
 
-void StageEditor::f_RenderPlaceBar() {
+void cStageEditor::f_RenderPlaceBar() {
     if (!m_oV.m_optPlaceMode || m_strCur.empty()) { m_pPlaceBar->hide(); return; }
     m_pPlaceBar->show();
     const std::string l_strId = m_oV.m_optPlaceMode->m_strId;
@@ -1529,7 +1529,7 @@ void StageEditor::f_RenderPlaceBar() {
 
 // ---- auto-place, the windows, save ------------------------------------------------------------------------------------
 
-void StageEditor::f_OpenAutoPlace() {
+void cStageEditor::f_OpenAutoPlace() {
     QDialog l_oDlg(this);
     l_oDlg.setWindowTitle(tr("Place events automatically"));
     auto* l_pV = new QVBoxLayout(&l_oDlg);
@@ -1575,7 +1575,7 @@ void StageEditor::f_OpenAutoPlace() {
     l_oDlg.resize(460, l_oDlg.sizeHint().height());
     if (l_oDlg.exec() != QDialog::Accepted) return;
     const std::vector<std::string> l_vFids = l_pScopeAll->isChecked() ? stage::f_ChainOrder(m_oP) : std::vector<std::string>{m_strCur};
-    const stage::AutoPlaceResult l_oRes = stage::f_AutoPlace(m_oP, l_vFids, l_pModeAll->isChecked() ? "all" : "missing", std::to_string(l_pSeed->value()),
+    const stage::sAutoPlaceResult l_oRes = stage::f_AutoPlace(m_oP, l_vFids, l_pModeAll->isChecked() ? "all" : "missing", std::to_string(l_pSeed->value()),
                                                         [](int l_iN) { return tr("Auto-place %1 event(s)").arg(l_iN).toStdString(); });
     f_AfterEdit();
     m_pBottomTabs->setCurrentIndex(1);
@@ -1585,8 +1585,8 @@ void StageEditor::f_OpenAutoPlace() {
     f_Toast(l_oMsg.join(QStringLiteral(" · ")), !l_oRes.m_vSkipped.empty());
 }
 
-bool StageEditor::f_Save() {
-    const std::vector<stage::ChangedFile> l_vFiles = stage::f_ChangedFiles(m_oP);
+bool cStageEditor::f_Save() {
+    const std::vector<stage::sChangedFile> l_vFiles = stage::f_ChangedFiles(m_oP);
     if (l_vFiles.empty()) { f_Toast(tr("Nothing to save.")); return true; }
     QDialog l_oDlg(this);
     l_oDlg.setWindowTitle(tr("Save changes"));
@@ -1597,12 +1597,12 @@ bool StageEditor::f_Save() {
     QString l_oHtml;
     if (l_vFiles.size() > 3) {   // more than three: only which files
         l_oHtml = QStringLiteral("<p>%1</p><ul style='font-family:Consolas'>").arg(tr("%1 files changed (too many to show each change):").arg(l_vFiles.size()));
-        for (const stage::ChangedFile& l_oF : l_vFiles) l_oHtml += QStringLiteral("<li>%1</li>").arg(f_Esc(l_oF.m_strPath));
+        for (const stage::sChangedFile& l_oF : l_vFiles) l_oHtml += QStringLiteral("<li>%1</li>").arg(f_Esc(l_oF.m_strPath));
         l_oHtml += QStringLiteral("</ul>");
     } else {
-        for (const stage::ChangedFile& l_oF : l_vFiles) {
+        for (const stage::sChangedFile& l_oF : l_vFiles) {
             l_oHtml += QStringLiteral("<p><b>%1</b>%2</p><pre style='font-family:Consolas; font-size:12px'>").arg(f_Esc(l_oF.m_strPath),
-                        l_oF.m_eKind == stage::ChangedFile::Delete ? QStringLiteral(" — ") + tr("deleted") : QString());
+                        l_oF.m_eKind == stage::sChangedFile::Delete ? QStringLiteral(" — ") + tr("deleted") : QString());
             for (const auto& [l_cC, l_strLine] : stage::f_LineDiff(l_oF.m_strBefore, l_oF.m_strText)) {
                 const QString l_oL = f_Esc(l_strLine);
                 if (l_cC == '+') l_oHtml += QStringLiteral("<span style='color:#7ee2a8; background:#173323'>+ %1</span>\n").arg(l_oL);
@@ -1644,13 +1644,13 @@ bool StageEditor::f_Save() {
     return true;
 }
 
-void StageEditor::f_OpenObjectWindow(const Cell& l_oC) { ObjectWindow::f_OpenObject(this, l_oC.m_iX, l_oC.m_iY); }
-void StageEditor::f_OpenTypeWindow(const std::string& l_strSem) { ObjectWindow::f_OpenType(this, l_strSem); }
-void StageEditor::f_OpenNewType(const std::string& l_strCat) { ObjectWindow::f_OpenNew(this, l_strCat); }
+void cStageEditor::f_OpenObjectWindow(const sCell& l_oC) { cObjectWindow::f_OpenObject(this, l_oC.m_iX, l_oC.m_iY); }
+void cStageEditor::f_OpenTypeWindow(const std::string& l_strSem) { cObjectWindow::f_OpenType(this, l_strSem); }
+void cStageEditor::f_OpenNewType(const std::string& l_strCat) { cObjectWindow::f_OpenNew(this, l_strCat); }
 
 // ---- the palette's own categories ---------------------------------------------------------------------------------
 
-bool StageEditor::f_AddCategory(const std::string& l_strName) {
+bool cStageEditor::f_AddCategory(const std::string& l_strName) {
     std::vector<std::string> l_vG = m_oP.f_PaletteGroups();
     if (l_strName.empty() || std::find(l_vG.begin(), l_vG.end(), l_strName) != l_vG.end()) return false;
     l_vG.push_back(l_strName);
@@ -1659,7 +1659,7 @@ bool StageEditor::f_AddCategory(const std::string& l_strName) {
     return true;
 }
 
-bool StageEditor::f_RenameCategory(const std::string& l_strFrom, const std::string& l_strTo) {
+bool cStageEditor::f_RenameCategory(const std::string& l_strFrom, const std::string& l_strTo) {
     const std::vector<std::string> l_vG = m_oP.f_PaletteGroups();
     if (l_strTo.empty() || l_strFrom == l_strTo || std::find(l_vG.begin(), l_vG.end(), l_strTo) != l_vG.end()) return false;
     m_setCollapsed.erase("custom:" + l_strFrom);
@@ -1668,7 +1668,7 @@ bool StageEditor::f_RenameCategory(const std::string& l_strFrom, const std::stri
     return true;
 }
 
-void StageEditor::f_DeleteCategory(const std::string& l_strName) {
+void cStageEditor::f_DeleteCategory(const std::string& l_strName) {
     m_oP.f_ClearGroup(l_strName);
     std::vector<std::string> l_vG = m_oP.f_PaletteGroups();
     l_vG.erase(std::remove(l_vG.begin(), l_vG.end(), l_strName), l_vG.end());
@@ -1677,7 +1677,7 @@ void StageEditor::f_DeleteCategory(const std::string& l_strName) {
     f_TypesChanged();
 }
 
-bool StageEditor::f_MoveToCategory(const std::string& l_strSem, const std::string& l_strGroup) {
+bool cStageEditor::f_MoveToCategory(const std::string& l_strSem, const std::string& l_strGroup) {
     if (!m_oP.f_SetGroup(l_strSem, l_strGroup)) return false;
     if (!l_strGroup.empty()) {   // a name not in the list yet (a record's own) joins it
         std::vector<std::string> l_vG = m_oP.f_PaletteGroups();
@@ -1687,7 +1687,7 @@ bool StageEditor::f_MoveToCategory(const std::string& l_strSem, const std::strin
     return true;
 }
 
-void StageEditor::f_NewCategoryDialog() {
+void cStageEditor::f_NewCategoryDialog() {
     bool l_bOk = false;
     const QString l_oName = QInputDialog::getText(this, tr("New category"), tr("Name"), QLineEdit::Normal, QString(), &l_bOk).trimmed();
     if (!l_bOk || l_oName.isEmpty()) return;
@@ -1695,14 +1695,14 @@ void StageEditor::f_NewCategoryDialog() {
     else f_Toast(tr("Category %1 added: its + makes types for it, or right-click a type to move it there.").arg(l_oName));
 }
 
-void StageEditor::f_RenameCategoryDialog(const std::string& l_strName) {
+void cStageEditor::f_RenameCategoryDialog(const std::string& l_strName) {
     bool l_bOk = false;
     const QString l_oTo = QInputDialog::getText(this, tr("Rename category"), tr("Name"), QLineEdit::Normal, f_Q(l_strName), &l_bOk).trimmed();
     if (!l_bOk || l_oTo.isEmpty() || l_oTo == f_Q(l_strName)) return;
     if (!f_RenameCategory(l_strName, l_oTo.toStdString())) f_Toast(tr("%1 already exists.").arg(l_oTo), true);
 }
 
-void StageEditor::f_DeleteCategoryDialog(const std::string& l_strName) {
+void cStageEditor::f_DeleteCategoryDialog(const std::string& l_strName) {
     int l_iN = 0;
     for (const std::string& l_strId : m_oP.f_EnemyIds()) l_iN += m_oP.f_GroupOf("monster:" + l_strId) == l_strName;
     for (const std::string& l_strId : m_oP.f_ItemIds()) l_iN += m_oP.f_GroupOf("item:" + l_strId) == l_strName;
@@ -1714,25 +1714,25 @@ void StageEditor::f_DeleteCategoryDialog(const std::string& l_strName) {
     f_DeleteCategory(l_strName);
 }
 
-void StageEditor::f_RevealBrush() {
+void cStageEditor::f_RevealBrush() {
     m_bRevealBrush = true;
     f_RenderPalette();
 }
 
 // ---- --selftest ----------------------------------------------------------------------------------------------------
 
-QStringList StageEditor::f_SelfTest() {
+QStringList cStageEditor::f_SelfTest() {
     QStringList l_oFail;
     auto l_fnCheck = [&](bool l_bOk, const QString& l_oWhat) { if (!l_bOk) l_oFail << l_oWhat; };
     l_fnCheck(m_oP.m_vFloors.size() == 70, QStringLiteral("70 floors loaded (%1)").arg(m_oP.m_vFloors.size()));
     l_fnCheck(!f_HasUnsaved(), QStringLiteral("nothing to save after loading"));
     f_OpenFloor("F02");
     l_fnCheck(m_strCur == "F02", QStringLiteral("F02 opened"));
-    stage::StageDoc& l_oD = *f_CurDoc();
+    stage::sStageDoc& l_oD = *f_CurDoc();
     // paint a wall on a free cell, then undo
-    std::optional<Cell> l_optFree;
+    std::optional<sCell> l_optFree;
     for (int l_iY = 1; l_iY < l_oD.f_Height() - 1 && !l_optFree; l_iY++)
-        for (int l_iX = 1; l_iX < l_oD.f_Width() - 1; l_iX++) if (l_oD.f_At(l_iX, l_iY) == '.') { l_optFree = Cell{l_iX, l_iY}; break; }
+        for (int l_iX = 1; l_iX < l_oD.f_Width() - 1; l_iX++) if (l_oD.f_At(l_iX, l_iY) == '.') { l_optFree = sCell{l_iX, l_iY}; break; }
     l_fnCheck(l_optFree.has_value(), QStringLiteral("F02 has a free cell"));
     if (l_optFree) {
         f_SetTool(Paint);
@@ -1745,7 +1745,7 @@ QStringList StageEditor::f_SelfTest() {
         l_fnCheck(!m_oP.f_IsDirty("F02"), QStringLiteral("undo restores F02"));
         // an object cannot go on a wall
         f_SetBrush("monster:slime");
-        f_CanvasPress(Cell{0, 0});
+        f_CanvasPress(sCell{0, 0});
         f_CanvasRelease();
         l_fnCheck(l_oD.f_At(0, 0) == '#', QStringLiteral("a monster is not painted over a wall"));
     }
@@ -1753,17 +1753,17 @@ QStringList StageEditor::f_SelfTest() {
     if (const auto l_optV = m_oP.f_Find(l_oD, "npc:villager")) {
         f_SetTool(Edit);
         f_CanvasPress(*l_optV);
-        ObjectWindow* l_pW = ObjectWindow::f_Current();
+        cObjectWindow* l_pW = cObjectWindow::f_Current();
         l_fnCheck(l_pW != nullptr, QStringLiteral("✎ Edit opens the object window"));
         if (l_pW) {
             l_pW->f_SetLookSprite("npc_king");
             l_pW->f_LinkEvent("ev_village_well");
             l_pW->f_Apply();
         }
-        const Json* l_pO = stage::Project::f_ObjOf(l_oD, l_optV->m_iX, l_optV->m_iY);
+        const Json* l_pO = stage::cProject::f_ObjOf(l_oD, l_optV->m_iX, l_optV->m_iY);
         l_fnCheck(l_pO && l_pO->contains("look") && l_pO->contains("events"), QStringLiteral("the object's own settings are set"));
         bool l_bStageListed = false;
-        for (const stage::ChangedFile& l_oF : stage::f_ChangedFiles(m_oP)) l_bStageListed |= l_oF.m_strPath == l_oD.m_pF->m_strStagePath;
+        for (const stage::sChangedFile& l_oF : stage::f_ChangedFiles(m_oP)) l_bStageListed |= l_oF.m_strPath == l_oD.m_pF->m_strStagePath;
         l_fnCheck(l_bStageListed, QStringLiteral("Save would write the stage file"));
         f_Undo();
         l_fnCheck(!m_oP.f_IsDirty("F02"), QStringLiteral("undo removes the object settings"));
@@ -1771,9 +1771,9 @@ QStringList StageEditor::f_SelfTest() {
         l_oFail << QStringLiteral("F02 has no villager");
     }
     // a type's details
-    ObjectWindow::f_OpenType(this, "monster:slime");
-    l_fnCheck(ObjectWindow::f_Current() != nullptr, QStringLiteral("the slime's details open"));
-    if (ObjectWindow::f_Current()) ObjectWindow::f_Current()->close();
+    cObjectWindow::f_OpenType(this, "monster:slime");
+    l_fnCheck(cObjectWindow::f_Current() != nullptr, QStringLiteral("the slime's details open"));
+    if (cObjectWindow::f_Current()) cObjectWindow::f_Current()->close();
     // Reset stage layout brings back a closed panel and a floating one, docked
     if (f_Panels().size() == 4) {
         f_Panels()[0]->hide();
@@ -1799,12 +1799,12 @@ QStringList StageEditor::f_SelfTest() {
         return false;
     };
     l_fnCheck(l_fnClickPalette("monster:slime") && m_oV.m_strBrush == "monster:slime", QStringLiteral("a palette click picks the brush"));
-    ObjectWindow* l_pDetails = ObjectWindow::f_Current();
-    l_fnCheck(l_pDetails && l_pDetails->f_Kind() == ObjectWindow::Type && l_pDetails->f_Sem() == "monster:slime" && !l_pDetails->isModal(),
+    cObjectWindow* l_pDetails = cObjectWindow::f_Current();
+    l_fnCheck(l_pDetails && l_pDetails->f_Kind() == cObjectWindow::Type && l_pDetails->f_Sem() == "monster:slime" && !l_pDetails->isModal(),
           QStringLiteral("and opens its details, without blocking the editor"));
-    l_fnCheck(l_fnClickPalette("key:yellow") && ObjectWindow::f_Current() == l_pDetails && l_pDetails && l_pDetails->f_Sem() == "item:key_yellow",
+    l_fnCheck(l_fnClickPalette("key:yellow") && cObjectWindow::f_Current() == l_pDetails && l_pDetails && l_pDetails->f_Sem() == "item:key_yellow",
           QStringLiteral("the same window follows the next click (a key: its key item)"));
-    l_fnCheck(l_fnClickPalette("wall") && ObjectWindow::f_Current() == l_pDetails && l_pDetails && l_pDetails->f_Sem() == "item:key_yellow",
+    l_fnCheck(l_fnClickPalette("wall") && cObjectWindow::f_Current() == l_pDetails && l_pDetails && l_pDetails->f_Sem() == "item:key_yellow",
           QStringLiteral("a built-in (wall) leaves the window as it is"));
     // a key's tint (its item record key_blue) is what the palette and the map draw "key:blue" with
     if (Json* l_pKb = m_oP.f_TypeRec("item:key_blue")) {
@@ -1814,7 +1814,7 @@ QStringList StageEditor::f_SelfTest() {
         l_fnCheck(!m_oP.f_TypeUses("item:key_blue").empty(), QStringLiteral("key:blue cells count as uses of the item key_blue"));
         *l_pKb = l_jBefore;
     }
-    if (ObjectWindow::f_Current()) ObjectWindow::f_Current()->close();
+    if (cObjectWindow::f_Current()) cObjectWindow::f_Current()->close();
     // the palette's own categories: add one, a type moved in shows there (not in its usual group), rename, delete
     {
         const std::string l_strCat = "測試分類";
@@ -1835,35 +1835,35 @@ QStringList StageEditor::f_SelfTest() {
         l_fnCheck(!f_HasUnsaved(), QStringLiteral("and nothing is left to save"));
     }
     // a new type's id may be Chinese (lowercase letters, CJK, digits, _); spaces and capitals are refused
-    ObjectWindow::f_OpenNew(this, "monster");
-    if (ObjectWindow* l_pW = ObjectWindow::f_Current()) { l_pW->f_SetNewId("Slime red", std::string()); l_pW->f_Apply(); }
+    cObjectWindow::f_OpenNew(this, "monster");
+    if (cObjectWindow* l_pW = cObjectWindow::f_Current()) { l_pW->f_SetNewId("Slime red", std::string()); l_pW->f_Apply(); }
     l_fnCheck(!m_oP.f_TypeRec("monster:Slime red"), QStringLiteral("an id with a space or a capital is refused"));
-    if (ObjectWindow* l_pW = ObjectWindow::f_Current(); l_pW && l_pW->f_Kind() == ObjectWindow::New) { l_pW->f_SetNewId("史萊姆_紅", std::string()); l_pW->f_Apply(); }
+    if (cObjectWindow* l_pW = cObjectWindow::f_Current(); l_pW && l_pW->f_Kind() == cObjectWindow::New) { l_pW->f_SetNewId("史萊姆_紅", std::string()); l_pW->f_Apply(); }
     const std::string l_strZhId = "史萊姆_紅";
     l_fnCheck(m_oP.f_TypeRec("monster:" + l_strZhId) != nullptr, QStringLiteral("a Traditional Chinese id is accepted"));
-    if (ObjectWindow::f_Current()) ObjectWindow::f_Current()->close();
-    m_oP.m_mapDataFiles[stage::Project::f_EnemiesPath()].m_jObj.erase(l_strZhId);   // and gone again (nothing to save)
+    if (cObjectWindow::f_Current()) cObjectWindow::f_Current()->close();
+    m_oP.m_mapDataFiles[stage::cProject::f_EnemiesPath()].m_jObj.erase(l_strZhId);   // and gone again (nothing to save)
     f_TypesChanged();
     // a new door and its key: an item of type "story", whose gate shows in the palette
-    ObjectWindow::f_OpenNew(this, "story");
-    if (ObjectWindow* l_pW = ObjectWindow::f_Current()) {
+    cObjectWindow::f_OpenNew(this, "story");
+    if (cObjectWindow* l_pW = cObjectWindow::f_Current()) {
         l_pW->f_SetNewId("selftest_key", std::string());
         l_pW->f_Apply();
     }
     const Json* l_pKeyRec = m_oP.f_TypeRec("item:selftest_key");
     l_fnCheck(l_pKeyRec && l_pKeyRec->value("type", std::string()) == "story", QStringLiteral("the new door's key is a story item"));
     l_fnCheck(m_oV.m_strBrush == "gate:selftest_key", QStringLiteral("the new door is the brush"));
-    l_fnCheck(ObjectWindow::f_Current() && ObjectWindow::f_Current()->f_Sem() == "item:selftest_key", QStringLiteral("its details open"));
+    l_fnCheck(cObjectWindow::f_Current() && cObjectWindow::f_Current()->f_Sem() == "item:selftest_key", QStringLiteral("its details open"));
     bool l_bGateShown = false;
     for (QToolButton* l_pB : l_fnPaletteButtons()) l_bGateShown |= l_pB->toolTip().contains(QStringLiteral("gate:selftest_key"));
     l_fnCheck(l_bGateShown, QStringLiteral("its gate is in the palette"));
-    if (ObjectWindow::f_Current()) ObjectWindow::f_Current()->close();
-    m_oP.m_mapDataFiles[stage::Project::f_ItemsPath()].m_jObj.erase("selftest_key");   // and gone again (nothing to save)
+    if (cObjectWindow::f_Current()) cObjectWindow::f_Current()->close();
+    m_oP.m_mapDataFiles[stage::cProject::f_ItemsPath()].m_jObj.erase("selftest_key");   // and gone again (nothing to save)
     m_oP.m_mapTextEdits.erase("item.selftest_key.name");
     m_oP.m_mapTextEdits.erase("item.selftest_key.desc");
     f_TypesChanged();
     // auto-place, undone in one step
-    const stage::AutoPlaceResult l_oR = stage::f_AutoPlace(m_oP, {"F02"}, "all", "7", [](int l_iN) { return std::to_string(l_iN); });
+    const stage::sAutoPlaceResult l_oR = stage::f_AutoPlace(m_oP, {"F02"}, "all", "7", [](int l_iN) { return std::to_string(l_iN); });
     f_AfterEdit();
     l_fnCheck(l_oR.m_iPlaced > 0, QStringLiteral("auto-place places F02's events"));
     f_Undo();
@@ -1871,7 +1871,7 @@ QStringList StageEditor::f_SelfTest() {
     m_pBottomTabs->setCurrentIndex(1);   // the story table is built when its tab shows
     l_fnCheck(m_pStory->rowCount() == 70, QStringLiteral("the story table has every floor (%1)").arg(m_pStory->rowCount()));
     {   // the placed-event count (one legend look-up per char) matches a cell-by-cell count
-        const stage::StageDoc& l_oD2 = m_oP.f_Doc("F02");
+        const stage::sStageDoc& l_oD2 = m_oP.f_Doc("F02");
         std::map<std::string, int> l_mapSlow;
         for (int l_iY = 0; l_iY < l_oD2.f_Height(); l_iY++)
             for (int l_iX = 0; l_iX < l_oD2.f_Width(); l_iX++)

@@ -18,7 +18,7 @@ QString f_SpriteName(const Json& l_jV) {
     return l_oS;
 }
 
-QString f_LookSprite(const stage::Project& l_oP, const SpriteBank& l_oBank, const std::string& l_strSem, const Json& l_jLook) {
+QString f_LookSprite(const stage::cProject& l_oP, const cSpriteBank& l_oBank, const std::string& l_strSem, const Json& l_jLook) {
     const QString l_oOwn = l_jLook.is_object() && l_jLook.contains("sprite") ? f_SpriteName(l_jLook["sprite"]) : QString();
     if (!l_oOwn.isEmpty() && l_oBank.f_Has(l_oOwn)) return l_oOwn;
     return QString::fromStdString(l_oP.f_SpriteOf(l_strSem));
@@ -33,7 +33,7 @@ bool f_LookTint(const Json& l_jLook, float l_arrRgba[4]) {
     return true;
 }
 
-bool f_GateWash(const stage::Project& l_oP, const std::string& l_strSem, float l_arrRgba[4]) {
+bool f_GateWash(const stage::cProject& l_oP, const std::string& l_strSem, float l_arrRgba[4]) {
     if (l_strSem.rfind("gate:", 0) != 0) return false;
     if (const Json* l_pIt = l_oP.f_TypeRec("item:" + l_strSem.substr(5)); l_pIt && l_pIt->contains("door") && (*l_pIt)["door"].is_string()
         && !(*l_pIt)["door"].get<std::string>().empty())
@@ -44,7 +44,7 @@ bool f_GateWash(const stage::Project& l_oP, const std::string& l_strSem, float l
     return true;
 }
 
-QColor f_KindColor(const stage::Project& l_oP, const std::string& l_strKind) {
+QColor f_KindColor(const stage::cProject& l_oP, const std::string& l_strKind) {
     if (l_oP.m_jKinds.contains(l_strKind) && l_oP.m_jKinds[l_strKind].is_object() && l_oP.m_jKinds[l_strKind].contains("color") && l_oP.m_jKinds[l_strKind]["color"].is_string())
         return QColor(QString::fromStdString(l_oP.m_jKinds[l_strKind]["color"].get<std::string>()));
     static const std::map<std::string, const char*> l_mapCss = {{"relic", "#e0b44c"}, {"whisper", "#a98bff"}, {"cache", "#3fc2b5"},
@@ -53,7 +53,7 @@ QColor f_KindColor(const stage::Project& l_oP, const std::string& l_strKind) {
     return QColor(l_itIt != l_mapCss.end() ? l_itIt->second : "#888888");
 }
 
-void f_DrawSem(QPainter& l_oG, const stage::Project& l_oP, const SpriteBank& l_oBank, const std::string& l_strSem, const QRectF& l_oR,
+void f_DrawSem(QPainter& l_oG, const stage::cProject& l_oP, const cSpriteBank& l_oBank, const std::string& l_strSem, const QRectF& l_oR,
              const Json& l_jLook, qreal l_dOpacity) {
     if (l_strSem.empty()) return;
     l_oG.save();
@@ -93,12 +93,12 @@ void f_DrawSem(QPainter& l_oG, const stage::Project& l_oP, const SpriteBank& l_o
     l_oG.restore();
 }
 
-QImage f_Icon(const stage::Project& l_oP, const SpriteBank& l_oBank, const std::string& l_strSem, int l_iSize) {
+QImage f_Icon(const stage::cProject& l_oP, const cSpriteBank& l_oBank, const std::string& l_strSem, int l_iSize) {
     QImage l_oImg(l_iSize, l_iSize, QImage::Format_ARGB32_Premultiplied);
     l_oImg.fill(Qt::transparent);
     QPainter l_oG(&l_oImg);
     const QRectF l_oR(0, 0, l_iSize, l_iSize);
-    if (stage::Project::f_IsEntity(l_strSem) && l_strSem.rfind("event:", 0) != 0) f_DrawSem(l_oG, l_oP, l_oBank, "floor", l_oR);
+    if (stage::cProject::f_IsEntity(l_strSem) && l_strSem.rfind("event:", 0) != 0) f_DrawSem(l_oG, l_oP, l_oBank, "floor", l_oR);
     f_DrawSem(l_oG, l_oP, l_oBank, l_strSem, l_oR, l_oP.f_TypeLook(l_strSem));
     return l_oImg;
 }

@@ -14,7 +14,7 @@
 
 namespace toms {
 
-struct CueTiming {
+struct sCueTiming {
     int m_iCueMs = 1000;         // each cue's whole time (the owner: 1 s)
     int m_iInputMs = 500;        // of which the input window (the owner: 0.5 s, adjustable)
     bool m_bWindowAtEnd = true;  // the window is the cue's last inputMs (see it, then answer); false: its first
@@ -22,11 +22,11 @@ struct CueTiming {
     int m_iGapMs = 150;          // after an answer, the next cue comes this soon
 };
 
-class CueTrack {
+class cCueTrack {
 public:
-    enum State { Waiting = 0, Answered = 1, Missed = 2 };
+    enum eState { Waiting = 0, Answered = 1, Missed = 2 };
     // l_vExtraMs: more time for a cue (a longer gesture), added to its window; missing entries: none.
-    void f_Start(int l_iCount, const CueTiming& l_oT, const std::vector<int>& l_vExtraMs = {});
+    void f_Start(int l_iCount, const sCueTiming& l_oT, const std::vector<int>& l_vExtraMs = {});
     // The time. Returns how many cues ran out unanswered (missed) in this step.
     int f_Update(int l_iDtMs);
     // Answer the current cue (only while its window is open; else ignored, returns false). ok: right or wrong.
@@ -41,7 +41,7 @@ public:
     bool f_Warning() const;                                         // its "!" shows
     float f_TimeLeft() const;                                       // 0..1 of the current cue
 private:
-    CueTiming m_oT;
+    sCueTiming m_oT;
     std::vector<int> m_vStates, m_vExtraMs;
     int m_iIndex = 0, m_iAgeMs = 0, m_iGapLeft = 0;
     int f_WindowFrom() const { return m_oT.m_bWindowAtEnd ? m_oT.m_iCueMs - m_oT.m_iInputMs : 0; }

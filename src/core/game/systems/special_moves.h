@@ -36,7 +36,7 @@
 
 namespace toms {
 
-struct ShowBeat {
+struct sShowBeat {
     int m_iAtMs = 0;
     std::string m_strWhat;               // "do": pathFx fx dim countdown banner name namePart count camera clip hits shake sound intro
                                          // (intro: the hero's own boss-style banner, "text" its label, the move's name typed in, "ms")
@@ -55,8 +55,8 @@ struct ShowBeat {
     int m_iFlightMs = 400, m_iExtra = 0;
 };
 
-struct SkillPlaySpec {
-    PlayType m_eType = PlayType::eDRAW_SHAPE;
+struct sSkillPlaySpec {
+    ePlayType m_eType = ePlayType::eDRAW_SHAPE;
     std::string m_strShape = toms::gesture::g_pszPentagram;
     int m_iPoints = 5;                 // shape: its corners (set from the shape); others: how many
     int m_iTimeMs = 6000;              // shape / mash / free: the whole play's time
@@ -78,36 +78,36 @@ struct SkillPlaySpec {
                                        // is drawn taller than the box, so his head is above it: -0.12 puts the ring on his head)
 };
 
-struct SpecialMove {
+struct sSpecialMove {
     std::string m_strId, m_strName, m_strWeapon, m_strUse = toms::move_use::g_pszUltimate;   // use: ultimate, skill, guard
-    SkillPlaySpec m_oPlay;
-    std::vector<ShowBeat> m_vDemo, m_vStep, m_vFinish;
+    sSkillPlaySpec m_oPlay;
+    std::vector<sShowBeat> m_vDemo, m_vStep, m_vFinish;
     float m_fDamage = 10.0f;           // times a normal attack (the owner: N = 10 to start); a guard skill: unused
     std::string m_strPrompt;             // a text key over the play ("Draw the pentagram!")
 };
 
-struct SpecialMoveTable {
-    std::map<std::string, SpecialMove> m_mapSkills;
-    const SpecialMove* f_Find(const std::string& l_strId) const;
-    const SpecialMove* f_ForWeapon(const std::string& l_strWeapon, const std::string& l_strUse) const;   // the first of that use
+struct sSpecialMoveTable {
+    std::map<std::string, sSpecialMove> m_mapSkills;
+    const sSpecialMove* f_Find(const std::string& l_strId) const;
+    const sSpecialMove* f_ForWeapon(const std::string& l_strWeapon, const std::string& l_strUse) const;   // the first of that use
 };
 
-SpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ);   // keys starting with "_" are comments
+sSpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ);   // keys starting with "_" are comments
 
 // A show's end: its last beat's time plus its length (a hits beat: count x gapMs).
-int f_ShowLength(const std::vector<ShowBeat>& l_vBeats);
+int f_ShowLength(const std::vector<sShowBeat>& l_vBeats);
 // A beat's "when" against the play's outcome (full: every step done; landed: not fizzled, minHits reached): "" always,
 // "full", "partial" (landed but not full), "landed" (full or partial).
-bool f_BeatOn(const ShowBeat& l_oB, bool l_bFull, bool l_bLanded = true);
+bool f_BeatOn(const sShowBeat& l_oB, bool l_bFull, bool l_bLanded = true);
 // The show's end counting only the beats on for this outcome.
-int f_ShowLength(const std::vector<ShowBeat>& l_vBeats, bool l_bFull, bool l_bLanded = true);
+int f_ShowLength(const std::vector<sShowBeat>& l_vBeats, bool l_bFull, bool l_bLanded = true);
 // The beats whose time is in (fromMs, toMs] (fromMs < 0: from the start, the beats at 0 too).
-std::vector<const ShowBeat*> f_BeatsDue(const std::vector<ShowBeat>& l_vBeats, int l_iFromMs, int l_iToMs);
+std::vector<const sShowBeat*> f_BeatsDue(const std::vector<sShowBeat>& l_vBeats, int l_iFromMs, int l_iToMs);
 // The move's name as far as a step: the first `done` of `total` shares of its letters (UTF-8 kept whole).
 std::string f_NamePart(const std::string& l_strName, int l_iDone, int l_iTotal);
 
 // The damage x for so many turns (the highest row of turnDamage reached; 0: below the first row).
-inline float f_TurnDamage(const SkillPlaySpec& l_oP, int l_iTurns) {
+inline float f_TurnDamage(const sSkillPlaySpec& l_oP, int l_iTurns) {
     float l_fX = 0.0f;
     for (const auto& [l_iAt, l_fMul] : l_oP.m_vTurnDamage) if (l_iTurns >= l_iAt) l_fX = l_fMul;
     return l_fX;

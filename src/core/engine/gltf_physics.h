@@ -33,68 +33,68 @@ namespace toms::gltf {
 
 // Something entered (enter) or left a trigger. Node indices: the trigger (the compound trigger's node, if it is part
 // of one) and the body (the node with `motion`, or the static collider's node).
-struct TriggerEvent {
+struct sTriggerEvent {
     int m_iTrigger = -1;
     int m_iOther = -1;
     bool m_bEnter = true;
 };
 
 // A box around one body's collision shape, for drawing (PhysicsWorld::debugBoxes).
-struct PhysicsDebugBox {
+struct sPhysicsDebugBox {
     glm::mat4 m_mat4World{1.0f};               // the box's centre and rotation
     glm::vec3 m_v3HalfExtents{0.5f};
-    enum class Kind { Static, Kinematic, Dynamic, Trigger } m_eKind = Kind::Static;
+    enum class eKind { Static, Kinematic, Dynamic, Trigger } m_eKind = eKind::Static;
     bool m_bSleeping = false;
     int m_iNode = -1;
 };
 
-class PhysicsWorld {
+class cPhysicsWorld {
 public:
     static constexpr float m_fStep = 1.0f / 60.0f;   // the simulation's fixed time step, seconds
 
-    struct Stats {
+    struct sStats {
         int m_iDynamic = 0, m_iKinematic = 0, m_iStatics = 0, m_iTriggers = 0, m_iJoints = 0;
         int m_iAwake = 0;                     // dynamic bodies not asleep
     };
 
-    PhysicsWorld();
-    ~PhysicsWorld();
-    PhysicsWorld(const PhysicsWorld&) = delete;
-    PhysicsWorld& operator=(const PhysicsWorld&) = delete;
+    cPhysicsWorld();
+    ~cPhysicsWorld();
+    cPhysicsWorld(const cPhysicsWorld&) = delete;
+    cPhysicsWorld& operator=(const cPhysicsWorld&) = delete;
 
     // Creates everything from model.physics at the pose's current world transforms (call pose.updateWorld() first).
     // False (+ error) when the model has no physics. The model must outlive the world.
-    bool f_Build(const Model& l_oModel, const Pose& l_oPose, std::string* l_pError = nullptr);
+    bool f_Build(const sModel& l_oModel, const cPose& l_oPose, std::string* l_pError = nullptr);
     void f_Clear();
     bool f_Built() const;
 
     // Advances by dt seconds in fixed kStep steps (the remainder carries over to the next call), at most maxSteps
     // of them (0 = no limit). Writes every moving body into the pose (local transforms) and updates its world.
-    void f_Step(float l_fDt, Pose& l_oPose, int l_iMaxSteps = 8);
+    void f_Step(float l_fDt, cPose& l_oPose, int l_iMaxSteps = 8);
     // Writes every moving body into the pose (local transforms + world), without stepping: after something reset the
     // pose (an animation applied from the rest pose), so the bodies stay where the simulation has them.
-    void f_WritePose(Pose& l_oPose) const;
+    void f_WritePose(cPose& l_oPose) const;
     // Simulates from the current time up to `seconds` (no step limit): a frozen time for tests and screenshots.
-    void f_SimulateTo(double l_dSeconds, Pose& l_oPose);
+    void f_SimulateTo(double l_dSeconds, cPose& l_oPose);
     double f_Time() const;                   // simulated seconds since build()
     int f_Steps() const;
 
     void f_SetGravity(const glm::vec3& l_v3G);   // default (0, -9.81, 0): glTF is metres, +Y up
     glm::vec3 f_Gravity() const;
 
-    std::vector<TriggerEvent> f_TakeEvents();          // since the last call
+    std::vector<sTriggerEvent> f_TakeEvents();          // since the last call
     std::vector<int> f_Inside(int l_iTriggerNode) const;  // the bodies (nodes) inside a trigger now
 
     bool f_IsSleeping(int l_iNode) const;                 // a body node that has come to rest
     glm::vec3 f_LinearVelocity(int l_iNode) const;        // world space, m/s (0 for a node without a body)
 
-    Stats f_Stats() const;
+    sStats f_Stats() const;
     const std::vector<std::string>& f_Warnings() const;   // what was approximated or skipped when building
-    void f_DebugBoxes(std::vector<PhysicsDebugBox>& l_vOut) const;
+    void f_DebugBoxes(std::vector<sPhysicsDebugBox>& l_vOut) const;
 
 private:
-    struct Impl;
-    std::unique_ptr<Impl> m_upImpl;
+    struct sImpl;
+    std::unique_ptr<sImpl> m_upImpl;
 };
 
 }  // namespace toms::gltf

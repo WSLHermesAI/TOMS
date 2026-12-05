@@ -21,24 +21,24 @@
 
 namespace toms {
 
-struct CircleSymbol {
+struct sCircleSymbol {
     std::string m_strId;
     std::vector<glm::vec2> m_vPoints;   // 0..1 in the area, in tap order
     std::vector<int> m_vTimesMs;        // "times": when each lights up as they are shown, ms from the first (empty: evenly, battle.json circleCountMs)
     bool m_bRotate = false, m_bReverse = false, m_bMirror = false;
 };
 
-struct CircleSymbolRow {
+struct sCircleSymbolRow {
     int m_iLv = 1;
     float m_fChance = -1.0f;                        // %; -1: unset (a level with none set: 0)
     std::map<std::string, float> m_mapWeights;      // empty: unset
 };
 
-struct CircleSymbolTable {
-    std::map<std::string, CircleSymbol> m_mapSymbols;
-    std::map<std::string, std::vector<CircleSymbolRow>> m_mapWeapons;   // each sorted by lv
+struct sCircleSymbolTable {
+    std::map<std::string, sCircleSymbol> m_mapSymbols;
+    std::map<std::string, std::vector<sCircleSymbolRow>> m_mapWeapons;   // each sorted by lv
 
-    CircleSymbolRow f_At(const std::string& l_strWeapon, int l_iLv) const;
+    sCircleSymbolRow f_At(const std::string& l_strWeapon, int l_iLv) const;
     // A play of l_iPoints circles: the chance rolled, then a symbol by weight among those with exactly that many points
     // (else those with more: their first l_iPoints), turned / reversed / mirrored. Empty: no symbol (anywhere).
     // l_pTimesMs: the picked symbol's times for those circles (empty: evenly).
@@ -46,7 +46,7 @@ struct CircleSymbolTable {
                                   std::string* l_pId = nullptr, std::vector<int>* l_pTimesMs = nullptr) const;
 };
 
-CircleSymbolTable f_CircleSymbolsFromJson(const nlohmann::json& l_jJ);
-CircleSymbolTable f_LoadCircleSymbols(const std::string& l_strPath);   // a missing or broken file: an empty table
+sCircleSymbolTable f_CircleSymbolsFromJson(const nlohmann::json& l_jJ);
+sCircleSymbolTable f_LoadCircleSymbols(const std::string& l_strPath);   // a missing or broken file: an empty table
 
 }  // namespace toms

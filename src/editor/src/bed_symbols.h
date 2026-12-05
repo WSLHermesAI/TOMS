@@ -28,26 +28,26 @@ class QTimer;
 
 namespace bed {
 
-class SymbolCanvas;
+class cSymbolCanvas;
 
-class SymbolEditor : public QWidget {
+class cSymbolEditor : public QWidget {
     Q_OBJECT
 public:
-    explicit SymbolEditor(const QString& l_oDataDir, QWidget* l_pParent = nullptr);
+    explicit cSymbolEditor(const QString& l_oDataDir, QWidget* l_pParent = nullptr);
 
     // the window's hooks: Save done (the file as written), Try (circles 0..1 and their ms; empty: stop trying)
     std::function<void(const ojson&)> m_fnSaved;
-    std::function<void(const std::vector<SymPoint>&, const std::vector<int>&)> m_fnTry;
+    std::function<void(const std::vector<sSymPoint>&, const std::vector<int>&)> m_fnTry;
     std::function<void(const QString&)> m_fnSay;   // the status line
 
     // ---- what the canvas edits (the current symbol) ----
-    enum class Mode { Circles, Curve };
-    Mode f_Mode() const { return m_eMode; }
-    std::vector<SymPoint>& f_Points();          // the circles or the curve's control points, by the mode
+    enum class eMode { Circles, Curve };
+    eMode f_Mode() const { return m_eMode; }
+    std::vector<sSymPoint>& f_Points();          // the circles or the curve's control points, by the mode
     std::vector<double>& f_Times();
-    const std::vector<SymPoint>& f_Circles() const { return m_vCircles; }
+    const std::vector<sSymPoint>& f_Circles() const { return m_vCircles; }
     const std::vector<double>& f_CircleMs() const { return m_vCircleMs; }
-    const std::vector<SymPoint>& f_Curve() const { return m_vCurve; }
+    const std::vector<sSymPoint>& f_Curve() const { return m_vCurve; }
     const std::vector<double>& f_CurveMs() const { return m_vCurveMs; }
     int f_Lod() const;
     double f_PlayMs() const { return m_dPlayMs; }   // < 0: not playing
@@ -75,8 +75,8 @@ private:
     QString m_oPath;
     ojson m_jFile = ojson::object();
     QString m_oCurrent;
-    Mode m_eMode = Mode::Circles;
-    std::vector<SymPoint> m_vCircles, m_vCurve;
+    eMode m_eMode = eMode::Circles;
+    std::vector<sSymPoint> m_vCircles, m_vCurve;
     std::vector<double> m_vCircleMs, m_vCurveMs;
     int m_iSelected = -1;
     double m_dPlayMs = -1.0;
@@ -85,7 +85,7 @@ private:
     QListWidget* m_pList = nullptr;
     QLineEdit* m_pId = nullptr;
     QComboBox* m_pMode = nullptr;
-    SymbolCanvas* m_pCanvas = nullptr;
+    cSymbolCanvas* m_pCanvas = nullptr;
     QTableWidget* m_pTable = nullptr;
     QSpinBox* m_pLod = nullptr;
     QSpinBox* m_pTotalMs = nullptr;

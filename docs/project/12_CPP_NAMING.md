@@ -1,4 +1,4 @@
-# 12 — C++ naming: scope and type in every variable's name, `f_` on every function
+# 12 — C++ naming: scope and type in every variable's name, `f_` on every function, `c`/`s`/`e` on every type
 
 中文：[zh_TW/12_CPP_NAMING.md](zh_TW/12_CPP_NAMING.md).
 
@@ -13,19 +13,20 @@ The owner (2026-11-02): every variable's name says where it lives and what type 
 - **Name:** the name itself, starting with a capital letter (UpperCamelCase).
 
 ```cpp
-struct Look {
+struct sLook {                              // a struct: s (§3b)
     std::string m_strBase;                  // member, string
-    std::map<std::string, LookState> m_mapStates;
+    std::map<std::string, sLookState> m_mapStates;
     const LookState* f_Find(const std::string& l_strState) const;   // a function: f_
 };
 int g_iFrameNo = 0;                         // global, int
-void Game::f_PopDamage(int l_iDmg, int l_iWho) {
+void cGame::f_PopDamage(int l_iDmg, int l_iWho) {
     const bool l_bBig = l_iDmg > 100;       // local, bool
     auto l_fnShow = [this, l_iDmg](float l_fDelay) { /* ... */ };
 }
 ```
 
-Functions (§3) start with `f_`, then the name with a capital letter: `f_PopDamage`, `f_LoadBattleRig`.
+Functions (§3) start with `f_`, then the name with a capital letter: `f_PopDamage`, `f_LoadBattleRig`. Types (§3b) start
+with `c` (a class), `s` (a struct) or `e` (an enum): `cGame`, `sLook`, `eKey`.
 
 ## 1. Scope
 
@@ -87,7 +88,7 @@ The owner (2026-11-02, a second rule): every function's name starts with `f_`, t
 | Kind | Example |
 |---|---|
 | a free function | `toms::anim::f_Placement(...)` |
-| a member function, static or not, virtual or not | `Game::f_LoadBattleRig()`, `FighterView::f_Play(...)` |
+| a member function, static or not, virtual or not | `cGame::f_LoadBattleRig()`, `cFighterView::f_Play(...)` |
 | a function in an anonymous namespace or `static` | `f_DropCrumbs(...)` |
 
 No type prefix: `f_` already says it is a function (a variable that *holds* a function is `l_fn...` / `m_fn...`).
@@ -100,6 +101,32 @@ These keep their names, because the language or a library calls them by name:
 - functions found by name: `to_json` / `from_json` (nlohmann::json), `begin` / `end` / `size` (range-for and the
   standard library), `swap`, `hash` specializations.
 
+## 3b. Types: `c`, `s`, `e`
+
+The owner (2026-12-05, a third rule): every type's name starts with a lowercase letter for its kind, then the name with
+a capital letter.
+
+| Kind | Prefix | Example |
+|---|---|---|
+| `class` (and a class template) | `c` | `class CueTrack` → `cCueTrack`, `cGame`, `cFighterView` |
+| `struct` (and a struct template) | `s` | `struct CueTiming` → `sCueTiming`, `sLook`, `sCombatState` |
+| `enum` / `enum class` | `e` | `enum class Key` → `eKey`, `enum MyEnum` → `eMyEnum` |
+
+- **The keyword decides,** not what the type holds: a `struct` with member functions is still `s`.
+- **Nested types too:** `cGame::sLogEntry`, `sCombatState::sFoe`, `sCombatState::sSkillRun::ePhase`.
+- **A snake_case name becomes UpperCamelCase** after the prefix: `struct ma_engine_wrapper` → `sMaEngineWrapper`.
+- **A name that already fits keeps it** (`c`/`s`/`e` and then a capital letter or a digit).
+- **These keep their names:**
+  - type aliases (`using Json = ...;`, `typedef`), unions, template parameters (`template <class T>`), namespaces;
+  - enum values (`eKey::Up`), which follow the enum's own style;
+  - third-party types and what a library looks up by name: `std::hash<...>` specializations, Qt's base classes
+    (`QWidget`), a forward declaration of a library type (`namespace Rml { class Context; }`).
+- **Strings that name a type change with it:** a Qt style sheet selects a class by its C++ name
+  (`"cFloatTitle, QWidget { ... }"`). Object names (`setObjectName("AnimProblemsDock")`) are not type names and stay,
+  because saved window layouts use them.
+- **Variables do not take the type's prefix:** an object is still `o` (`sLook l_oLook`), an enum value `e`
+  (`eKey l_eKey`), §2.
+
 ## 4. What the rules do not change
 
 - **Third-party code is never touched:**
@@ -107,8 +134,8 @@ These keep their names, because the language or a library calls them by name:
   - the libraries CMake downloads (`cmake/TomsDependencies.cmake`: bgfx, SDL3, glm, imgui, RmlUi, cgltf, freetype,
     JoltPhysics);
   - the `AIGamestyle` submodule.
-- **Names that are neither variables nor functions:** classes, structs, enums and their values, namespaces, macros and
-  template parameters keep their current style.
+- **Names that are not variables, functions or types:** enum values, namespaces, macros, type aliases and template
+  parameters keep their current style.
 - **Names fixed from outside:** the keys in JSON files and the names the data uses stay as they are (only the C++
   variable that holds them is renamed). Members of a third-party type (for example `bgfx::Init`) keep their names.
 - **Other languages:** Python scripts and shaders keep their own style. Code a tool generates (for example
@@ -129,6 +156,13 @@ These keep their names, because the language or a library calls them by name:
   (`Build/naming/report.txt`).
 - **Not renamed:** the comments and the documents that name old identifiers (`loadBattleRig` in a comment means
   `f_LoadBattleRig` now).
+- 2026-12-05: **every project type is renamed** (§3b; the owner: "apply to game/editor generated code nothing about
+  third party"): 869 types (205 classes, 568 structs, 96 enums) in about 450 files, by `tools/naming/rename_types.py`, Qt
+  editor classes included. Kept: 45 names the project only declares (Qt's classes, `Rml::Context`, ...). Fixed by hand
+  after the tool, because libclang gives them no type reference: destructor names (`~cNode`), `using` declarations
+  (`using toms::anim::sNode;`), a member pointer's class (`std::string sUiBattle::*`), a template's forward declaration
+  (`sConv`), a constructor template and `alignas(...)` in Debug-only `leak_check.cpp`, and a Qt style sheet selector.
+  Release and Debug build with no errors. Comments and documents keep the old type names.
 
 ## 6. The tool: tools/naming/rename_cpp.py
 
@@ -161,6 +195,23 @@ python tools/naming/rename_cpp.py apply                applies the plan
 - **Two names that differ only in case** become one (`setName` and `SetName` both `f_SetName`). `Node`'s
   `name()`/`setName()`, which only called `Object`'s `Name()`/`SetName()`, would have called themselves; they were
   removed. The report's collisions section checks one scope; check a class and its base by hand.
+
+### 6b. Types: tools/naming/rename_types.py
+
+```
+python tools/naming/rename_types.py plan [--only <part of a path>]   Build/naming/types_plan.json + types_report.txt
+python tools/naming/rename_types.py apply                            applies the plan
+```
+
+- The same libclang setup as `rename_cpp.py` (its compile databases, its project/third-party split). A type the
+  project **defines** is renamed by §3b, with every reference (type references, template references, constructor and
+  destructor names); a type only declared (a forward declaration of a library type) is kept.
+- The report lists the renames, what was kept and why, collisions (two types becoming one name in one scope: none),
+  and project files no build parses.
+- **As a checker:** on code that follows §3b, `plan` renames nothing. Run it after adding types; with
+  `TOMS_NAMING_WIN_DB=windows-debug` for Debug-only code.
+- **Check the build after `apply`:** the cases of §5 (destructors, `using` declarations, member pointers, forward
+  declarations of templates, strings) are not covered; the compiler finds them.
 
 ## 7. No hard-coded names: a constant, or the data
 

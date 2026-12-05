@@ -7,8 +7,8 @@
 
 namespace toms {
 
-MiniGameDef f_MiniGameFromJson(const std::string& l_strId, const nlohmann::json& l_jJ) {
-    MiniGameDef l_oG;
+sMiniGameDef f_MiniGameFromJson(const std::string& l_strId, const nlohmann::json& l_jJ) {
+    sMiniGameDef l_oG;
     l_oG.m_strId = l_strId;
     if (!l_jJ.is_object()) return l_oG;
     l_oG.m_jTitle = l_jJ.value(toms::field::g_pszTitle, nlohmann::json());
@@ -29,8 +29,8 @@ MiniGameDef f_MiniGameFromJson(const std::string& l_strId, const nlohmann::json&
     return l_oG;
 }
 
-MiniGameTable f_LoadMiniGames(const std::string& l_strPath) {
-    MiniGameTable l_oT;
+sMiniGameTable f_LoadMiniGames(const std::string& l_strPath) {
+    sMiniGameTable l_oT;
     const nlohmann::json l_jJ = f_ReadJsonFileSafe(l_strPath);
     if (!l_jJ.is_object()) return l_oT;
     for (auto l_oIt = l_jJ.begin(); l_oIt != l_jJ.end(); ++l_oIt) {
@@ -40,7 +40,7 @@ MiniGameTable f_LoadMiniGames(const std::string& l_strPath) {
     return l_oT;
 }
 
-int f_MiniGameReward(const MiniGameDef& l_oG, const ComboResult& l_oR) {
+int f_MiniGameReward(const sMiniGameDef& l_oG, const sComboResult& l_oR) {
     if (l_oR.m_bFailed) return 0;
     return l_oR.m_iHits * l_oG.m_iPerHit + (l_oR.m_iPoints > 0 && l_oR.m_iHits == l_oR.m_iPoints ? l_oG.m_iBonusAll : 0);
 }

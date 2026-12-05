@@ -55,7 +55,7 @@ const char* g_pszUsage =
     "         --alpha-threshold N  --no-dedupe  --heuristic auto|bssf|blsf|baf|bl|cp|shelf  --filter Nearest|Linear\n"
     "exit codes: 0 ok, 1 warnings with --strict, 2 errors, 3 bad command line\n";
 
-struct Args {
+struct sArgs {
     std::vector<std::string> m_vPos;
     std::vector<std::pair<std::string, std::string>> m_vOpts;   // --key value (value "" for flags)
 
@@ -78,7 +78,7 @@ const std::vector<std::string> g_vFlags = {"--pot", "--square", "--no-trim", "--
                                          "--quiet", "--help", "--check", "--replace", "--children", "--keep-output",
                                          "--bin"};
 
-bool f_ParseArgs(const std::vector<std::string>& l_vArgv, size_t l_nFrom, Args& l_oA, std::string& l_strErr) {
+bool f_ParseArgs(const std::vector<std::string>& l_vArgv, size_t l_nFrom, sArgs& l_oA, std::string& l_strErr) {
     const size_t l_nArgc = l_vArgv.size();
     for (size_t l_nI = l_nFrom; l_nI < l_nArgc; l_nI++) {
         std::string l_strS = l_vArgv[l_nI];
@@ -117,7 +117,7 @@ bool f_ToInt(const std::string& l_strS, int& l_iOut) {
 }
 
 // Applies packing options to settings; false on a bad value.
-bool f_ApplyPackOptions(const Args& l_oA, Settings& l_oS, std::string& l_strErr) {
+bool f_ApplyPackOptions(const sArgs& l_oA, sSettings& l_oS, std::string& l_strErr) {
     if (l_oA.f_Has("--max")) {
         const std::string l_strM = l_oA.f_Get("--max");
         const size_t l_nX = l_strM.find_first_of("xX");
@@ -150,9 +150,9 @@ bool f_CheckFormats(const std::vector<std::string>& l_vF, std::string& l_strErr)
 }
 
 // --check: are the files on disk what a build would write? Lists the ones that are not.
-bool f_UpToDate(const std::string& l_strDir, const std::vector<ExportFile>& l_vFiles, const std::string& l_strLabel) {
+bool f_UpToDate(const std::string& l_strDir, const std::vector<sExportFile>& l_vFiles, const std::string& l_strLabel) {
     bool l_bOk = true;
-    for (const ExportFile& l_oF : l_vFiles) {
+    for (const sExportFile& l_oF : l_vFiles) {
         std::ifstream l_oIn(f_U8path(f_JoinPath(l_strDir, l_oF.m_strName)), std::ios::binary);
         const std::vector<uint8_t> l_vOld((std::istreambuf_iterator<char>(l_oIn)), std::istreambuf_iterator<char>());
         if (l_oIn.is_open() && l_vOld == l_oF.m_vData) continue;
@@ -164,14 +164,14 @@ bool f_UpToDate(const std::string& l_strDir, const std::vector<ExportFile>& l_vF
 }
 
 // Builds one atlas and writes it (or with `check`, only compares). Returns the exit code.
-int f_BuildAndWrite(const Project& l_oP, const std::string& l_strVariant, const std::string& l_strOutOverride,
+int f_BuildAndWrite(const sProject& l_oP, const std::string& l_strVariant, const std::string& l_strOutOverride,
                   const std::vector<std::string>& l_vFormatsOverride, bool l_bStrict, bool l_bQuiet, bool l_bCheck = false) {
-    const Variant* l_pV = l_strVariant.empty() ? nullptr : l_oP.f_FindVariant(l_strVariant);
-    const Output& l_oO = l_pV ? l_pV->m_oOutput : l_oP.m_oOutput;
+    const sVariant* l_pV = l_strVariant.empty() ? nullptr : l_oP.f_FindVariant(l_strVariant);
+    const sOutput& l_oO = l_pV ? l_pV->m_oOutput : l_oP.m_oOutput;
     const std::string l_strLabel = l_oP.m_strFilePath.empty() ? l_oP.m_strName : l_oP.m_strFilePath;
-    BuildResult l_oB = f_Build(l_oP, BuildOptions{l_strVariant, true});
-    for (const Diagnostic& l_oD : l_oB.m_vDiagnostics)
-        if (l_oD.m_eLevel != Diagnostic::Info || !l_bQuiet) std::fprintf(stderr, "%s: %s\n", l_strLabel.c_str(), f_FormatDiagnostic(l_oD).c_str());
+    sBuildResult l_oB = f_Build(l_oP, sBuildOptions{l_strVariant, true});
+    for (const sDiagnostic& l_oD : l_oB.m_vDiagnostics)
+        if (l_oD.m_eLevel != sDiagnostic::Info || !l_bQuiet) std::fprintf(stderr, "%s: %s\n", l_strLabel.c_str(), f_FormatDiagnostic(l_oD).c_str());
     if (!l_oB.f_Ok()) {
         std::fprintf(stderr, "%s: %d error(s); nothing written\n", l_strLabel.c_str(), l_oB.f_ErrorCount());
         return 2;
@@ -180,7 +180,7 @@ int f_BuildAndWrite(const Project& l_oP, const std::string& l_strVariant, const 
     // An embedded project's images live in its .atlas: keep writing it to the project's own folder.
     if (l_oP.m_bEmbedded && l_strOutOverride.empty() && std::find(l_vFormats.begin(), l_vFormats.end(), "atlas") == l_vFormats.end())
         l_vFormats.push_back("atlas");
-    std::vector<ExportFile> l_vFiles;
+    std::vector<sExportFile> l_vFiles;
     std::string l_strErr;
     if (!f_ExportFiles(l_oB, l_vFormats, l_vFiles, &l_strErr)) { std::fprintf(stderr, "%s: error: %s\n", l_strLabel.c_str(), l_strErr.c_str()); return 2; }
     const std::string l_strDir = l_strOutOverride.empty() ? l_oP.f_Resolve(l_oO.m_strDir) : l_strOutOverride;
@@ -193,15 +193,15 @@ int f_BuildAndWrite(const Project& l_oP, const std::string& l_strVariant, const 
     if (!l_bQuiet) {
         std::printf("%s -> %s: %zu sprite(s), %zu page(s)", l_strLabel.c_str(), l_strDir.c_str(), l_oB.m_vRegions.size(), l_oB.m_vPages.size());
         if (!l_strVariant.empty()) std::printf(" (variant %s)", l_strVariant.c_str());
-        for (const Page& l_oPg : l_oB.m_vPages) std::printf(" %s %dx%d", l_oPg.m_strFile.c_str(), l_oPg.m_oImage.m_iW, l_oPg.m_oImage.m_iH);
+        for (const sPage& l_oPg : l_oB.m_vPages) std::printf(" %s %dx%d", l_oPg.m_strFile.c_str(), l_oPg.m_oImage.m_iW, l_oPg.m_oImage.m_iH);
         std::printf("\n");
     }
     return l_bStrict && l_oB.f_WarningCount() > 0 ? 1 : 0;
 }
 
-int f_CmdBuild(const Args& l_oA) {
+int f_CmdBuild(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1) { std::fprintf(stderr, "build: give one project file\n"); return 3; }
-    Project l_oP;
+    sProject l_oP;
     std::string l_strErr;
     if (!f_OpenProject(l_oA.m_vPos[0], l_oP, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
     const std::vector<std::string> l_vFormats = f_SplitList(l_oA.f_Get("--format"));
@@ -213,7 +213,7 @@ int f_CmdBuild(const Args& l_oA) {
     else {
         l_vVariants.push_back("");
         if (l_oA.f_Has("--all-variants"))
-            for (const Variant& l_oV : l_oP.m_vVariants) l_vVariants.push_back(l_oV.m_strId);
+            for (const sVariant& l_oV : l_oP.m_vVariants) l_vVariants.push_back(l_oV.m_strId);
     }
     if (!l_strOut.empty() && l_vVariants.size() > 1) { std::fprintf(stderr, "build: --out cannot be used with --all-variants\n"); return 3; }
     int l_iCode = 0;
@@ -222,9 +222,9 @@ int f_CmdBuild(const Args& l_oA) {
     return l_iCode;
 }
 
-int f_CmdPack(const Args& l_oA) {
+int f_CmdPack(const sArgs& l_oA) {
     if (l_oA.m_vPos.empty() || !l_oA.f_Has("--out")) { std::fprintf(stderr, "pack: give at least one folder and --out DIR\n"); return 3; }
-    Project l_oP;
+    sProject l_oP;
     std::string l_strErr;
     const std::string l_strOutDir = f_NormalizePath(l_oA.f_Get("--out"));
     l_oP.m_strName = l_oA.f_Get("--name", f_FileStem(f_U8str(f_U8path(l_oA.m_vPos[0]).lexically_normal())));
@@ -245,26 +245,26 @@ int f_CmdPack(const Args& l_oA) {
 }
 
 // Saves an embedded project with its packed atlas and reports it. Returns the exit code.
-int f_SaveAll(const std::string& l_strPath, Project& l_oP, bool l_bQuiet) {
-    SaveResult l_oR;
+int f_SaveAll(const std::string& l_strPath, sProject& l_oP, bool l_bQuiet) {
+    sSaveResult l_oR;
     std::string l_strErr;
     const bool l_bOk = f_SaveProjectAll(l_strPath, l_oP, {}, &l_oR, &l_strErr);
-    for (const Diagnostic& l_oD : l_oR.m_vDiagnostics)
-        if (l_oD.m_eLevel != Diagnostic::Info || !l_bQuiet) std::fprintf(stderr, "%s: %s\n", l_strPath.c_str(), f_FormatDiagnostic(l_oD).c_str());
+    for (const sDiagnostic& l_oD : l_oR.m_vDiagnostics)
+        if (l_oD.m_eLevel != sDiagnostic::Info || !l_bQuiet) std::fprintf(stderr, "%s: %s\n", l_strPath.c_str(), f_FormatDiagnostic(l_oD).c_str());
     if (!l_bOk) { std::fprintf(stderr, "%s: error: %s; nothing written\n", l_strPath.c_str(), l_strErr.c_str()); return 2; }
     if (!l_bQuiet) for (const std::string& l_strF : l_oR.m_vWritten) std::printf("  wrote %s\n", l_strF.c_str());
     return 0;
 }
 
-int f_CmdImport(const Args& l_oA) {
+int f_CmdImport(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1 || !l_oA.f_Has("--project")) { std::fprintf(stderr, "import: give one atlas file and --project OUT.atlasproj\n"); return 3; }
-    BuildResult l_oIn;
+    sBuildResult l_oIn;
     std::string l_strErr;
     if (!f_ImportAtlasFile(l_oA.m_vPos[0], l_oIn, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
-    for (const Diagnostic& l_oD : l_oIn.m_vDiagnostics) std::fprintf(stderr, "%s: %s\n", l_oA.m_vPos[0].c_str(), f_FormatDiagnostic(l_oD).c_str());
+    for (const sDiagnostic& l_oD : l_oIn.m_vDiagnostics) std::fprintf(stderr, "%s: %s\n", l_oA.m_vPos[0].c_str(), f_FormatDiagnostic(l_oD).c_str());
     const std::string l_strProjPath = l_oA.f_Get("--project");
     const std::string l_strImages = l_oA.f_Get("--images");   // empty: keep the images inside the project
-    Project l_oP;
+    sProject l_oP;
     if (!f_ImportToProject(l_oIn, l_strProjPath, l_strImages, l_oP, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
     std::string l_strExt = f_U8str(f_U8path(l_oA.m_vPos[0]).extension());
     for (char& l_cC : l_strExt) l_cC = (char)tolower((unsigned char)l_cC);
@@ -273,7 +273,7 @@ int f_CmdImport(const Args& l_oA) {
     if (!f_CheckFormats(l_oP.m_oOutput.m_vFormats, l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 3; }
     l_oP.m_oOutput.m_strDir = ".";
     int l_iChildren = 0;
-    for (const Region& l_oR : l_oIn.m_vRegions) l_iChildren += l_oR.m_bChild;
+    for (const sRegion& l_oR : l_oIn.m_vRegions) l_iChildren += l_oR.m_bChild;
     std::printf("%s -> %s: %zu sprite(s) (%d child)%s%s\n", l_oA.m_vPos[0].c_str(), l_strProjPath.c_str(), l_oIn.m_vRegions.size(), l_iChildren,
                 l_strImages.empty() ? "" : ", images in ", l_strImages.c_str());
     if (!l_oP.m_bEmbedded) {
@@ -283,20 +283,20 @@ int f_CmdImport(const Args& l_oA) {
     return f_SaveAll(l_strProjPath, l_oP, l_oA.f_Has("--quiet"));
 }
 
-int f_CmdInfo(const Args& l_oA) {
+int f_CmdInfo(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1) { std::fprintf(stderr, "info: give one atlas file\n"); return 3; }
-    BuildResult l_oIn;
+    sBuildResult l_oIn;
     std::string l_strErr;
     if (!f_ImportAtlasFile(l_oA.m_vPos[0], l_oIn, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
     for (size_t l_nI = 0; l_nI < l_oIn.m_vPages.size(); l_nI++)
         std::printf("page %zu: %s %dx%d\n", l_nI, l_oIn.m_vPages[l_nI].m_strFile.c_str(), l_oIn.m_vPages[l_nI].m_oImage.m_iW, l_oIn.m_vPages[l_nI].m_oImage.m_iH);
     int l_iBad = 0;
-    for (const Region& l_oR : l_oIn.m_vRegions) {
+    for (const sRegion& l_oR : l_oIn.m_vRegions) {
         std::printf("  %-32s page %d  frame %d,%d %dx%d  orig %dx%d  offset %d,%d", l_oR.m_strName.c_str(), l_oR.m_iPage, l_oR.m_oFrame.m_iX,
                     l_oR.m_oFrame.m_iY, l_oR.m_oFrame.m_iW, l_oR.m_oFrame.m_iH, l_oR.m_iOrigW, l_oR.m_iOrigH, l_oR.m_iOffsetX, l_oR.m_iOffsetY);
         if (l_oR.m_bChild) std::printf("  child of %s @ %d,%d", l_oR.m_strParent.c_str(), l_oR.m_oLocal.m_iX, l_oR.m_oLocal.m_iY);
         std::printf("\n");
-        const Image& l_oPg = l_oIn.m_vPages[l_oR.m_iPage].m_oImage;
+        const sImage& l_oPg = l_oIn.m_vPages[l_oR.m_iPage].m_oImage;
         if (l_oR.m_oFrame.m_iX < 0 || l_oR.m_oFrame.m_iY < 0 || l_oR.m_oFrame.f_Right() > l_oPg.m_iW || l_oR.m_oFrame.f_Bottom() > l_oPg.m_iH) {
             std::fprintf(stderr, "%s: error: %s: frame lies outside its page\n", l_oA.m_vPos[0].c_str(), l_oR.m_strName.c_str());
             l_iBad++;
@@ -305,15 +305,15 @@ int f_CmdInfo(const Args& l_oA) {
             std::fprintf(stderr, "%s: warning: %s: trimmed rect is larger than the original size\n", l_oA.m_vPos[0].c_str(), l_oR.m_strName.c_str());
         }
     }
-    for (const Animation& l_oAn : l_oIn.m_vAnimations) std::printf("animation %s: %zu frame(s)\n", l_oAn.m_strName.c_str(), l_oAn.m_vFrames.size());
-    for (const Diagnostic& l_oD : l_oIn.m_vDiagnostics) std::fprintf(stderr, "%s: %s\n", l_oA.m_vPos[0].c_str(), f_FormatDiagnostic(l_oD).c_str());
+    for (const sAnimation& l_oAn : l_oIn.m_vAnimations) std::printf("animation %s: %zu frame(s)\n", l_oAn.m_strName.c_str(), l_oAn.m_vFrames.size());
+    for (const sDiagnostic& l_oD : l_oIn.m_vDiagnostics) std::fprintf(stderr, "%s: %s\n", l_oA.m_vPos[0].c_str(), f_FormatDiagnostic(l_oD).c_str());
     return l_iBad ? 2 : 0;
 }
 
 // Adds every PNG from `paths` (files, or folders searched below) to the project. Returns how many.
-int f_AddPngs(Project& l_oP, const std::vector<std::string>& l_vPaths, const std::string& l_strPrefix, const std::string& l_strVariant,
+int f_AddPngs(sProject& l_oP, const std::vector<std::string>& l_vPaths, const std::string& l_strPrefix, const std::string& l_strVariant,
             bool l_bReplace, bool l_bQuiet, int& l_iErrors) {
-    const ImageSource l_oSrc = f_FileImageSource();
+    const sImageSource l_oSrc = f_FileImageSource();
     int l_iAdded = 0;
     for (const std::string& l_strArg : l_vPaths) {
         std::vector<std::pair<std::string, std::string>> l_vFiles;   // file, name
@@ -331,7 +331,7 @@ int f_AddPngs(Project& l_oP, const std::vector<std::string>& l_vPaths, const std
                 if (!l_bQuiet) std::printf("  skipped %s (already in the project; --replace to update)\n", l_strName.c_str());
                 continue;
             }
-            Image l_oImg;
+            sImage l_oImg;
             std::string l_strErr;
             if (!f_LoadImage(l_strFile, l_oImg, &l_strErr) || !f_SetImage(l_oP, l_strName, l_oImg, l_strVariant, &l_strErr)) {
                 std::fprintf(stderr, "error: %s\n", l_strErr.c_str());
@@ -345,11 +345,11 @@ int f_AddPngs(Project& l_oP, const std::vector<std::string>& l_vPaths, const std
     return l_iAdded;
 }
 
-int f_CmdNew(const Args& l_oA) {
+int f_CmdNew(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1) { std::fprintf(stderr, "new: give the project file to create\n"); return 3; }
     const std::string l_strPath = l_oA.m_vPos[0];
     if (fs::exists(f_U8path(l_strPath))) { std::fprintf(stderr, "new: %s already exists\n", l_strPath.c_str()); return 2; }
-    Project l_oP;
+    sProject l_oP;
     l_oP.m_strFilePath = f_NormalizePath(l_strPath);
     l_oP.m_strName = f_FileStem(l_strPath);
     l_oP.m_bEmbedded = true;
@@ -366,18 +366,18 @@ int f_CmdNew(const Args& l_oA) {
     return f_SaveAll(l_strPath, l_oP, l_oA.f_Has("--quiet"));
 }
 
-int f_CmdEmbed(const Args& l_oA) {
+int f_CmdEmbed(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1) { std::fprintf(stderr, "embed: give one project file\n"); return 3; }
-    Project l_oP;
+    sProject l_oP;
     std::string l_strErr;
     if (!f_LoadProject(l_oA.m_vPos[0], l_oP, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
     if (l_oP.m_bEmbedded) { std::fprintf(stderr, "embed: %s is already an embedded project\n", l_oA.m_vPos[0].c_str()); return 2; }
-    std::vector<Diagnostic> l_vDiags;
+    std::vector<sDiagnostic> l_vDiags;
     const int l_iN = f_EmbedSources(l_oP, f_FileImageSource(), &l_vDiags);
     int l_iErrors = 0;
-    for (const Diagnostic& l_oD : l_vDiags) {
+    for (const sDiagnostic& l_oD : l_vDiags) {
         std::fprintf(stderr, "%s: %s\n", l_oA.m_vPos[0].c_str(), f_FormatDiagnostic(l_oD).c_str());
-        l_iErrors += l_oD.m_eLevel == Diagnostic::Error;
+        l_iErrors += l_oD.m_eLevel == sDiagnostic::Error;
     }
     if (l_iErrors) { std::fprintf(stderr, "%s: %d error(s); nothing written\n", l_oA.m_vPos[0].c_str(), l_iErrors); return 2; }
     const std::string l_strTarget = l_oA.f_Get("--save-as", l_oA.m_vPos[0]);
@@ -387,9 +387,9 @@ int f_CmdEmbed(const Args& l_oA) {
     return f_SaveAll(l_strTarget, l_oP, l_oA.f_Has("--quiet"));
 }
 
-int f_CmdAdd(const Args& l_oA) {
+int f_CmdAdd(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() < 2) { std::fprintf(stderr, "add: give the project and at least one PNG or folder\n"); return 3; }
-    Project l_oP;
+    sProject l_oP;
     std::string l_strErr;
     if (!f_OpenProject(l_oA.m_vPos[0], l_oP, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
     if (!l_oP.m_bEmbedded) { std::fprintf(stderr, "add: %s reads its images from folders; put the PNGs there (or run embed first)\n", l_oA.m_vPos[0].c_str()); return 2; }
@@ -401,9 +401,9 @@ int f_CmdAdd(const Args& l_oA) {
     return f_SaveAll(l_oA.m_vPos[0], l_oP, l_oA.f_Has("--quiet"));
 }
 
-int f_CmdRefs(const Args& l_oA) {
+int f_CmdRefs(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1) { std::fprintf(stderr, "refs: give one project file\n"); return 3; }
-    Project l_oP;
+    sProject l_oP;
     std::string l_strErr;
     if (!f_OpenProject(l_oA.m_vPos[0], l_oP, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
     const std::string l_strVariant = l_oA.f_Get("--variant");
@@ -412,12 +412,12 @@ int f_CmdRefs(const Args& l_oA) {
     if (!l_strMode.empty() && l_strMode != "new" && l_strMode != "changed" && l_strMode != "all") { std::fprintf(stderr, "refs: --import new|changed|all\n"); return 3; }
     const char* l_arrNames[] = {"new", "changed", "same"};
     int l_iTaken = 0;
-    for (const ReferenceImage& l_oR : f_ScanReferences(l_oP, f_FileImageSource(), l_strVariant)) {
+    for (const sReferenceImage& l_oR : f_ScanReferences(l_oP, f_FileImageSource(), l_strVariant)) {
         std::printf("  %-8s %-32s %s\n", l_arrNames[l_oR.m_eStatus], l_oR.m_strName.c_str(), l_oR.m_strFile.c_str());
-        const bool l_bWant = (l_oR.m_eStatus == ReferenceImage::New && (l_strMode == "new" || l_strMode == "all")) ||
-                          (l_oR.m_eStatus == ReferenceImage::Changed && (l_strMode == "changed" || l_strMode == "all"));
+        const bool l_bWant = (l_oR.m_eStatus == sReferenceImage::New && (l_strMode == "new" || l_strMode == "all")) ||
+                          (l_oR.m_eStatus == sReferenceImage::Changed && (l_strMode == "changed" || l_strMode == "all"));
         if (!l_bWant) continue;
-        Image l_oImg;
+        sImage l_oImg;
         if (!f_LoadImage(l_oR.m_strFile, l_oImg, &l_strErr) || !f_SetImage(l_oP, l_oR.m_strName, l_oImg, l_strVariant, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
         l_iTaken++;
     }
@@ -426,9 +426,9 @@ int f_CmdRefs(const Args& l_oA) {
     return f_SaveAll(l_oA.m_vPos[0], l_oP, l_oA.f_Has("--quiet"));
 }
 
-int f_CmdExtract(const Args& l_oA) {
+int f_CmdExtract(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1 || !l_oA.f_Has("--out")) { std::fprintf(stderr, "extract: give one project file and --out DIR\n"); return 3; }
-    Project l_oP;
+    sProject l_oP;
     std::string l_strErr;
     if (!f_OpenProject(l_oA.m_vPos[0], l_oP, &l_strErr)) { std::fprintf(stderr, "error: %s\n", l_strErr.c_str()); return 2; }
     std::vector<std::string> l_vWritten;
@@ -469,7 +469,7 @@ int f_AtlasCliMain(const std::vector<std::string>& l_vArgs) {
         return l_vArgs.empty() ? 3 : 0;
     }
     const std::string& l_strCmd = l_vArgs[0];
-    Args l_oA;
+    sArgs l_oA;
     std::string l_strErr;
     if (!f_ParseArgs(l_vArgs, 1, l_oA, l_strErr)) { std::fprintf(stderr, "error: %s\n%s", l_strErr.c_str(), g_pszUsage); return 3; }
     if (l_strCmd == "build") return f_CmdBuild(l_oA);

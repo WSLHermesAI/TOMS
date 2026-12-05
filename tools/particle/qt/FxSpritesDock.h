@@ -3,13 +3,13 @@
 #include <QDockWidget>
 #include <QListWidget>
 
-class ParticleDocument;
+class cParticleDocument;
 class QLineEdit;
 class QTabWidget;
 
 // A list whose drags carry sprite references ("id:name", one per line), the mime type the anim
 // editor uses too ("application/x-toms-sprite").
-class FxSpriteList : public QListWidget
+class cFxSpriteList : public QListWidget
 {
     Q_OBJECT
 public:
@@ -23,12 +23,12 @@ public:
 // Double-click: the selected emitter draws that sprite. Drag one or several (in list order) into
 // the viewport for a new emitter there, or onto the Inspector's flipbook frames. The + / − buttons
 // add or remove atlases.
-class FxSpritesDock : public QDockWidget
+class cFxSpritesDock : public QDockWidget
 {
     Q_OBJECT
 public:
-    explicit FxSpritesDock(ParticleDocument* l_pDoc, QWidget* l_pParent = nullptr);
-    FxSpriteList* f_ListFor(int l_iAtlas) const;
+    explicit cFxSpritesDock(cParticleDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    cFxSpriteList* f_ListFor(int l_iAtlas) const;
     QTabWidget* f_Tabs() const { return m_pTabs; }
     QStringList f_SelectedRefs() const;   // of the current tab, in list order
 
@@ -39,8 +39,8 @@ private:
     void f_Rebuild();
     void f_ApplyFilter();
 
-    ParticleDocument* m_pDoc;
+    cParticleDocument* m_pDoc;
     QLineEdit* m_pFilter;
     QTabWidget* m_pTabs;
-    QVector<FxSpriteList*> m_oLists;
+    QVector<cFxSpriteList*> m_oLists;
 };

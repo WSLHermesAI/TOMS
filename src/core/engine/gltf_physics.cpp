@@ -60,7 +60,7 @@ constexpr JPH::ObjectLayer g_u16Moving = 1;   // kinematic, dynamic and every tr
 }
 const JPH::BroadPhaseLayer g_oBpStatic(0), g_oBpMoving(1);
 
-class BroadPhaseLayers final : public JPH::BroadPhaseLayerInterface {
+class cBroadPhaseLayers final : public JPH::BroadPhaseLayerInterface {
 public:
     JPH::uint GetNumBroadPhaseLayers() const override { return 2; }
     JPH::BroadPhaseLayer GetBroadPhaseLayer(JPH::ObjectLayer l_u16L) const override { return l_u16L == Layers::g_u16Static ? g_oBpStatic : g_oBpMoving; }
@@ -68,11 +68,11 @@ public:
     const char* GetBroadPhaseLayerName(JPH::BroadPhaseLayer l) const override { return l == kBpStatic ? "static" : "moving"; }
 #endif
 };
-class ObjectVsBroadPhase final : public JPH::ObjectVsBroadPhaseLayerFilter {
+class cObjectVsBroadPhase final : public JPH::ObjectVsBroadPhaseLayerFilter {
 public:
     bool ShouldCollide(JPH::ObjectLayer l_u16L, JPH::BroadPhaseLayer l_oBp) const override { return l_u16L == Layers::g_u16Moving || l_oBp == g_oBpMoving; }
 };
-class ObjectPairs final : public JPH::ObjectLayerPairFilter {
+class cObjectPairs final : public JPH::ObjectLayerPairFilter {
 public:
     bool ShouldCollide(JPH::ObjectLayer l_u16A, JPH::ObjectLayer l_u16B) const override { return l_u16A == Layers::g_u16Moving || l_u16B == Layers::g_u16Moving; }
 };
@@ -84,12 +84,12 @@ JPH::Quat f_J(const glm::quat& l_qQ) { return JPH::Quat(l_qQ.x, l_qQ.y, l_qQ.z, 
 glm::vec3 f_G(JPH::Vec3Arg l_oV) { return {l_oV.GetX(), l_oV.GetY(), l_oV.GetZ()}; }
 glm::quat f_G(JPH::QuatArg l_oQ) { return glm::quat(l_oQ.GetW(), l_oQ.GetX(), l_oQ.GetY(), l_oQ.GetZ()); }
 
-struct TRS {
+struct sTRS {
     glm::vec3 m_v3T{0.0f}, m_v3S{1.0f};
     glm::quat m_qR{1.0f, 0.0f, 0.0f, 0.0f};
 };
-TRS f_Decompose(const glm::mat4& l_mat4M) {
-    TRS l_oO;
+sTRS f_Decompose(const glm::mat4& l_mat4M) {
+    sTRS l_oO;
     l_oO.m_v3T = glm::vec3(l_mat4M[3]);
     glm::vec3 l_v3C0(l_mat4M[0]), l_v3C1(l_mat4M[1]), l_v3C2(l_mat4M[2]);
     l_oO.m_v3S = {glm::length(l_v3C0), glm::length(l_v3C1), glm::length(l_v3C2)};
@@ -103,13 +103,13 @@ glm::mat4 f_Rt(const glm::vec3& l_v3T, const glm::quat& l_qR) { return glm::tran
 // ---- friction / restitution combine (KHR: average > minimum > maximum > multiply; none: Jolt's defaults) -----
 // A body's two combine modes travel in its user data (bits 32..39); the low 32 bits are its slot.
 constexpr int g_iFrictionShift = 32, g_iRestitutionShift = 36;
-PhysicsCombine f_ModeOf(JPH::uint64 l_u64Ud, int l_iShift) { return PhysicsCombine((l_u64Ud >> l_iShift) & 0xF); }
-float f_Combine(float l_fA, float l_fB, PhysicsCombine l_eMa, PhysicsCombine l_eMb, bool l_bFriction) {
-    auto l_fnHas = [&](PhysicsCombine l_eC) { return l_eMa == l_eC || l_eMb == l_eC; };
-    if (l_fnHas(PhysicsCombine::Average)) return 0.5f * (l_fA + l_fB);
-    if (l_fnHas(PhysicsCombine::Minimum)) return std::min(l_fA, l_fB);
-    if (l_fnHas(PhysicsCombine::Maximum)) return std::max(l_fA, l_fB);
-    if (l_fnHas(PhysicsCombine::Multiply)) return l_fA * l_fB;
+ePhysicsCombine f_ModeOf(JPH::uint64 l_u64Ud, int l_iShift) { return ePhysicsCombine((l_u64Ud >> l_iShift) & 0xF); }
+float f_Combine(float l_fA, float l_fB, ePhysicsCombine l_eMa, ePhysicsCombine l_eMb, bool l_bFriction) {
+    auto l_fnHas = [&](ePhysicsCombine l_eC) { return l_eMa == l_eC || l_eMb == l_eC; };
+    if (l_fnHas(ePhysicsCombine::Average)) return 0.5f * (l_fA + l_fB);
+    if (l_fnHas(ePhysicsCombine::Minimum)) return std::min(l_fA, l_fB);
+    if (l_fnHas(ePhysicsCombine::Maximum)) return std::max(l_fA, l_fB);
+    if (l_fnHas(ePhysicsCombine::Multiply)) return l_fA * l_fB;
     return l_bFriction ? std::sqrt(l_fA * l_fB) : std::max(l_fA, l_fB);
 }
 float f_CombineFriction(const JPH::Body& l_oA, const JPH::SubShapeID&, const JPH::Body& l_oB, const JPH::SubShapeID&) {
@@ -126,7 +126,7 @@ bool f_Intersects(const std::vector<std::string>& l_vA, const std::vector<std::s
     return false;
 }
 // One side's filter lets the other's systems through.
-bool f_Lets(const PhysicsFilter& l_oF, const PhysicsFilter& l_oOther) {
+bool f_Lets(const sPhysicsFilter& l_oF, const sPhysicsFilter& l_oOther) {
     if (!l_oF.m_vCollideWith.empty()) return f_Intersects(l_oF.m_vCollideWith, l_oOther.m_vSystems);
     if (!l_oF.m_vNotCollideWith.empty()) return !f_Intersects(l_oF.m_vNotCollideWith, l_oOther.m_vSystems);
     return true;
@@ -136,12 +136,12 @@ bool f_Lets(const PhysicsFilter& l_oF, const PhysicsFilter& l_oOther) {
 
 // ---- the world ----------------------------------------------------------------------------------------------
 
-struct PhysicsWorld::Impl {
-    enum class Kind { Static, Kinematic, Dynamic, Trigger };
-    struct Slot {
+struct cPhysicsWorld::sImpl {
+    enum class eKind { Static, Kinematic, Dynamic, Trigger };
+    struct sSlot {
         JPH::BodyID m_oId;
         int m_iNode = -1;                   // the body's node (the motion node, the static collider, the trigger)
-        Kind m_eKind = Kind::Static;
+        eKind m_eKind = eKind::Static;
         bool m_bAnimated = false;           // moved to the pose's transform every step
         bool m_bWriteBack = false;          // a moving body: written into the pose
         int m_iFollow = -1;                 // a trigger inside a moving body: that body's slot
@@ -152,9 +152,9 @@ struct PhysicsWorld::Impl {
     };
 
     // Collision filters + joints' "do not collide" pairs: the group filter every body shares (group id = slot).
-    class Filter final : public JPH::GroupFilter {
+    class cFilter final : public JPH::GroupFilter {
     public:
-        Impl* m_pW = nullptr;
+        sImpl* m_pW = nullptr;
         bool CanCollide(const JPH::CollisionGroup& l_oA, const JPH::CollisionGroup& l_oB) const override {
             const JPH::uint32 l_uSa = l_oA.GetGroupID(), l_uSb = l_oB.GetGroupID();
             if (m_pW->m_setNoCollide.count({std::min(l_uSa, l_uSb), std::max(l_uSa, l_uSb)})) return false;
@@ -167,9 +167,9 @@ struct PhysicsWorld::Impl {
     };
 
     // Trigger enter / leave, counted per (trigger, body) pair: a compound touches through several sub-shapes.
-    class Contacts final : public JPH::ContactListener {
+    class cContacts final : public JPH::ContactListener {
     public:
-        Impl* m_pW = nullptr;
+        sImpl* m_pW = nullptr;
         void OnContactAdded(const JPH::Body& l_oA, const JPH::Body& l_oB, const JPH::ContactManifold&, JPH::ContactSettings&) override {
             if (l_oA.IsSensor() == l_oB.IsSensor()) return;
             const JPH::Body& l_oSensor = l_oA.IsSensor() ? l_oA : l_oB;
@@ -179,23 +179,23 @@ struct PhysicsWorld::Impl {
         void OnContactRemoved(const JPH::SubShapeIDPair& l_oPair) override {
             const int l_iS1 = m_pW->f_SlotOf(l_oPair.GetBody1ID()), l_iS2 = m_pW->f_SlotOf(l_oPair.GetBody2ID());
             if (l_iS1 < 0 || l_iS2 < 0) return;
-            const bool l_bT1 = m_pW->m_vSlots[(size_t)l_iS1].m_eKind == Kind::Trigger, l_bT2 = m_pW->m_vSlots[(size_t)l_iS2].m_eKind == Kind::Trigger;
+            const bool l_bT1 = m_pW->m_vSlots[(size_t)l_iS1].m_eKind == eKind::Trigger, l_bT2 = m_pW->m_vSlots[(size_t)l_iS2].m_eKind == eKind::Trigger;
             if (l_bT1 == l_bT2) return;
             m_pW->f_Touch(l_bT1 ? l_iS1 : l_iS2, l_bT1 ? l_iS2 : l_iS1, -1);
         }
     };
 
-    const Model* m_pModel = nullptr;
-    BroadPhaseLayers m_oBpLayers;
-    ObjectVsBroadPhase m_oObjVsBp;
-    ObjectPairs m_oObjPairs;
+    const sModel* m_pModel = nullptr;
+    cBroadPhaseLayers m_oBpLayers;
+    cObjectVsBroadPhase m_oObjVsBp;
+    cObjectPairs m_oObjPairs;
     std::unique_ptr<JPH::TempAllocatorImpl> m_upTemp;
     std::unique_ptr<JPH::JobSystemSingleThreaded> m_upJobs;
     std::unique_ptr<JPH::PhysicsSystem> m_upSystem;
-    JPH::Ref<Filter> m_oFilter;
-    Contacts m_oContacts;
+    JPH::Ref<cFilter> m_oFilter;
+    cContacts m_oContacts;
 
-    std::vector<Slot> m_vSlots;
+    std::vector<sSlot> m_vSlots;
     std::unordered_map<JPH::uint32, int> m_mapSlotById;
     std::vector<int> m_vNodeBody;           // node -> the slot of its body (motion or static collider), -1
     std::vector<int> m_vOrder;              // nodes, parents before children
@@ -205,7 +205,7 @@ struct PhysicsWorld::Impl {
 
     std::mutex m_oEventLock;
     std::map<std::pair<int, int>, int> m_mapInside;   // (trigger report node, body node) -> touching sub-shape pairs
-    std::vector<TriggerEvent> m_vEvents;
+    std::vector<sTriggerEvent> m_vEvents;
 
     double m_dAcc = 0.0;
     int m_iStepCount = 0;
@@ -231,8 +231,8 @@ struct PhysicsWorld::Impl {
         JPH::VertexList l_oVerts;
         JPH::IndexedTriangleList l_oTris;
         JPH::Array<JPH::Vec3> l_oPoints;
-        for (const Primitive& l_oP : m_pModel->m_vMeshes[(size_t)l_iMesh].m_vPrimitives) {
-            if (l_oP.m_eTopology != Topology::Triangles) continue;
+        for (const sPrimitive& l_oP : m_pModel->m_vMeshes[(size_t)l_iMesh].m_vPrimitives) {
+            if (l_oP.m_eTopology != eTopology::Triangles) continue;
             const JPH::uint32 l_uBase = (JPH::uint32)l_oVerts.size();
             for (const glm::vec3& l_v3V : l_oP.m_vPosition) {
                 const glm::vec3 l_v3S = l_v3V * l_v3Scale;
@@ -252,7 +252,7 @@ struct PhysicsWorld::Impl {
 
     // A geometry at a (collider-relative) scale. `moving`: no infinite plane or triangle mesh (Jolt simulates
     // those only when static or kinematic); `dynamic`: a mesh becomes its hull.
-    JPH::RefConst<JPH::Shape> f_MakeShape(const PhysicsGeometry& l_oG, const glm::vec3& l_v3Scale, bool l_bMoving, bool l_bDynamic,
+    JPH::RefConst<JPH::Shape> f_MakeShape(const sPhysicsGeometry& l_oG, const glm::vec3& l_v3Scale, bool l_bMoving, bool l_bDynamic,
                                         const std::string& l_strWhere) {
         const glm::vec3 l_v3S = glm::abs(l_v3Scale);
         if (l_oG.m_iMesh >= 0) {
@@ -264,19 +264,19 @@ struct PhysicsWorld::Impl {
             return f_MeshShape(l_oG.m_iMesh, l_v3Scale, l_bHull, l_strWhere);
         }
         if (l_oG.m_iShape < 0) return nullptr;
-        const PhysicsShape& l_oSh = m_pModel->m_oPhysics.m_vShapes[(size_t)l_oG.m_iShape];
+        const sPhysicsShape& l_oSh = m_pModel->m_oPhysics.m_vShapes[(size_t)l_oG.m_iShape];
         JPH::ShapeSettings::ShapeResult l_oR;
         switch (l_oSh.m_eType) {
-        case PhysicsShape::Type::Sphere:
+        case sPhysicsShape::eType::Sphere:
             l_oR = JPH::SphereShapeSettings(std::max(1e-4f, l_oSh.m_fRadius * std::max({l_v3S.x, l_v3S.y, l_v3S.z}))).Create();
             break;
-        case PhysicsShape::Type::Box: {
+        case sPhysicsShape::eType::Box: {
             const glm::vec3 l_v3H = glm::max(l_oSh.m_v3Size * l_v3S * 0.5f, glm::vec3(1e-4f));
             const float l_fConvex = std::min(JPH::cDefaultConvexRadius, 0.5f * std::min({l_v3H.x, l_v3H.y, l_v3H.z}));
             l_oR = JPH::BoxShapeSettings(f_J(l_v3H), l_fConvex).Create();
             break;
         }
-        case PhysicsShape::Type::Capsule: {
+        case sPhysicsShape::eType::Capsule: {
             const float l_fHalf = std::max(1e-4f, 0.5f * l_oSh.m_fHeight * l_v3S.y), l_fRs = std::max(l_v3S.x, l_v3S.z);
             const float l_fTop = std::max(1e-4f, l_oSh.m_fRadiusTop * l_fRs), l_fBottom = std::max(1e-4f, l_oSh.m_fRadiusBottom * l_fRs);
             if (std::abs(l_fTop - l_fBottom) < 1e-5f) l_oR = JPH::CapsuleShapeSettings(l_fHalf, l_fTop).Create();
@@ -290,7 +290,7 @@ struct PhysicsWorld::Impl {
             }
             break;
         }
-        case PhysicsShape::Type::Cylinder: {
+        case sPhysicsShape::eType::Cylinder: {
             const float l_fHalf = std::max(1e-4f, 0.5f * l_oSh.m_fHeight * l_v3S.y), l_fRs = std::max(l_v3S.x, l_v3S.z);
             const float l_fTop = l_oSh.m_fRadiusTop * l_fRs, l_fBottom = l_oSh.m_fRadiusBottom * l_fRs;
             const float l_fConvex = std::min(JPH::cDefaultConvexRadius, 0.5f * std::min(l_fHalf, std::max(l_fTop, l_fBottom)));
@@ -298,7 +298,7 @@ struct PhysicsWorld::Impl {
             else l_oR = JPH::TaperedCylinderShapeSettings(l_fHalf, l_fTop, l_fBottom, std::min(l_fConvex, 0.5f * std::min(l_fTop, l_fBottom))).Create();
             break;
         }
-        case PhysicsShape::Type::Plane: {
+        case sPhysicsShape::eType::Plane: {
             const bool l_bInfinite = l_oSh.m_fSizeX <= 0.0f || l_oSh.m_fSizeZ <= 0.0f;
             if (l_bInfinite && !l_bMoving) {
                 l_oR = JPH::PlaneShapeSettings(JPH::Plane(JPH::Vec3::sAxisY(), 0.0f), nullptr, 1000.0f).Create();
@@ -326,7 +326,7 @@ struct PhysicsWorld::Impl {
         return "node '" + (l_strS.empty() ? std::to_string(l_iN) : l_strS) + "'";
     }
 
-    int f_AddBody(JPH::BodyCreationSettings& l_oBs, Slot l_oSlot) {
+    int f_AddBody(JPH::BodyCreationSettings& l_oBs, sSlot l_oSlot) {
         const int l_iIndex = (int)m_vSlots.size();
         l_oBs.mUserData |= (JPH::uint64)(JPH::uint32)l_iIndex;
         l_oBs.mCollisionGroup = JPH::CollisionGroup(m_oFilter.GetPtr(), (JPH::CollisionGroup::GroupID)l_iIndex, 0);
@@ -342,17 +342,17 @@ struct PhysicsWorld::Impl {
     }
 };
 
-PhysicsWorld::PhysicsWorld() : m_upImpl(std::make_unique<Impl>()) {}
-PhysicsWorld::~PhysicsWorld() { f_Clear(); }
+cPhysicsWorld::cPhysicsWorld() : m_upImpl(std::make_unique<sImpl>()) {}
+cPhysicsWorld::~cPhysicsWorld() { f_Clear(); }
 
-bool PhysicsWorld::f_Built() const { return m_upImpl->m_upSystem != nullptr; }
+bool cPhysicsWorld::f_Built() const { return m_upImpl->m_upSystem != nullptr; }
 
-void PhysicsWorld::f_Clear() {
-    Impl& l_oW = *m_upImpl;
+void cPhysicsWorld::f_Clear() {
+    sImpl& l_oW = *m_upImpl;
     if (l_oW.m_upSystem) {
         for (auto& l_oC : l_oW.m_vConstraints) l_oW.m_upSystem->RemoveConstraint(l_oC);
         JPH::BodyInterface& l_oBi = l_oW.m_upSystem->GetBodyInterface();
-        for (const Impl::Slot& l_oS : l_oW.m_vSlots) {
+        for (const sImpl::sSlot& l_oS : l_oW.m_vSlots) {
             l_oBi.RemoveBody(l_oS.m_oId);
             l_oBi.DestroyBody(l_oS.m_oId);
         }
@@ -375,16 +375,16 @@ void PhysicsWorld::f_Clear() {
     l_oW.m_pModel = nullptr;
 }
 
-bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::string* l_pError) {
+bool cPhysicsWorld::f_Build(const sModel& l_oModel, const cPose& l_oPose, std::string* l_pError) {
     f_Clear();
     if (!l_oModel.m_oPhysics.f_Any()) {
         if (l_pError) *l_pError = "the model has no KHR_physics_rigid_bodies data";
         return false;
     }
     f_InitJolt();
-    Impl& l_oW = *m_upImpl;
+    sImpl& l_oW = *m_upImpl;
     l_oW.m_pModel = &l_oModel;
-    const Physics& l_oPh = l_oModel.m_oPhysics;
+    const sPhysics& l_oPh = l_oModel.m_oPhysics;
     const size_t l_nNn = l_oModel.m_vNodes.size();
 
     l_oW.m_upTemp = std::make_unique<JPH::TempAllocatorImpl>(16 * 1024 * 1024);
@@ -394,16 +394,16 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
     l_oW.m_upSystem->SetGravity(f_J(l_oW.m_v3Gravity));
     l_oW.m_upSystem->SetCombineFriction(f_CombineFriction);
     l_oW.m_upSystem->SetCombineRestitution(f_CombineRestitution);
-    l_oW.m_oFilter = new Impl::Filter();
+    l_oW.m_oFilter = new sImpl::cFilter();
     l_oW.m_oFilter->m_pW = &l_oW;
     l_oW.m_oContacts.m_pW = &l_oW;
     l_oW.m_upSystem->SetContactListener(&l_oW.m_oContacts);
 
     // Nodes in parent-before-child order, and the ones an animation moves (with their descendants).
     std::vector<bool> l_vAnimated(l_nNn, false);
-    for (const Animation& l_oA : l_oModel.m_vAnimations)
-        for (const Channel& l_oC : l_oA.m_vChannels)
-            if (l_oC.m_iNode >= 0 && l_oC.m_iNode < (int)l_nNn && l_oC.m_ePath != Path::Weights) l_vAnimated[(size_t)l_oC.m_iNode] = true;
+    for (const sAnimation& l_oA : l_oModel.m_vAnimations)
+        for (const sChannel& l_oC : l_oA.m_vChannels)
+            if (l_oC.m_iNode >= 0 && l_oC.m_iNode < (int)l_nNn && l_oC.m_ePath != ePath::Weights) l_vAnimated[(size_t)l_oC.m_iNode] = true;
     for (size_t l_nI = 0; l_nI < l_nNn; l_nI++)
         if (l_oModel.m_vNodes[l_nI].m_iParent < 0) {
             std::vector<int> l_vStack{(int)l_nI};
@@ -421,7 +421,7 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
 
     auto l_fnUserBits = [&](int l_iMaterial) {
         if (l_iMaterial < 0) return (JPH::uint64)0;
-        const PhysicsMaterial& l_oM = l_oPh.m_vMaterials[(size_t)l_iMaterial];
+        const sPhysicsMaterial& l_oM = l_oPh.m_vMaterials[(size_t)l_iMaterial];
         return ((JPH::uint64)l_oM.m_eFrictionCombine << g_iFrictionShift) | ((JPH::uint64)l_oM.m_eRestitutionCombine << g_iRestitutionShift);
     };
     auto l_fnApplyMaterial = [&](JPH::BodyCreationSettings& l_oBs, int l_iMaterial) {
@@ -433,9 +433,9 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
 
     // ---- rigid bodies: every node with motion, with the colliders it owns ----
     for (size_t l_nB = 0; l_nB < l_nNn; l_nB++) {
-        const NodePhysics& l_oNp = l_oPh.m_vNodes[l_nB];
+        const sNodePhysics& l_oNp = l_oPh.m_vNodes[l_nB];
         if (!l_oNp.m_bHasMotion) continue;
-        const TRS l_oBody = f_Decompose(l_oPose.f_World((int)l_nB));
+        const sTRS l_oBody = f_Decompose(l_oPose.f_World((int)l_nB));
         const glm::mat4 l_mat4BodyInv = glm::inverse(f_Rt(l_oBody.m_v3T, l_oBody.m_qR));
         const bool l_bIsAnimated = l_vAnimated[l_nB];
         const bool l_bKinematic = l_oNp.m_bKinematic || l_oNp.m_fMass == 0.0f || l_bIsAnimated;
@@ -445,9 +445,9 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
         glm::vec3 l_v3SingleT(0.0f);
         glm::quat l_qSingleR(1.0f, 0.0f, 0.0f, 0.0f);
         for (size_t l_nC = 0; l_nC < l_nNn; l_nC++) {
-            const NodePhysics& l_oCp = l_oPh.m_vNodes[l_nC];
+            const sNodePhysics& l_oCp = l_oPh.m_vNodes[l_nC];
             if (!l_oCp.m_bHasCollider || l_oW.f_MotionOwner((int)l_nC) != (int)l_nB) continue;
-            const TRS l_oRel = f_Decompose(l_mat4BodyInv * l_oPose.f_World((int)l_nC));
+            const sTRS l_oRel = f_Decompose(l_mat4BodyInv * l_oPose.f_World((int)l_nC));
             JPH::RefConst<JPH::Shape> l_oShape = l_oW.f_MakeShape(l_oCp.m_oCollider, l_oRel.m_v3S, true, !l_bKinematic, "physics, " + l_oW.f_NodeName((int)l_nC));
             if (!l_oShape) continue;
             if (l_iMaterial < 0) l_iMaterial = l_oCp.m_iMaterial;
@@ -490,9 +490,9 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
                 l_oBs.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
             }
         }
-        Impl::Slot l_oSlot;
+        sImpl::sSlot l_oSlot;
         l_oSlot.m_iNode = (int)l_nB;
-        l_oSlot.m_eKind = l_bKinematic ? Impl::Kind::Kinematic : Impl::Kind::Dynamic;
+        l_oSlot.m_eKind = l_bKinematic ? sImpl::eKind::Kinematic : sImpl::eKind::Dynamic;
         l_oSlot.m_bAnimated = l_bIsAnimated;
         l_oSlot.m_bWriteBack = !l_bIsAnimated;
         l_oSlot.m_iFilter = l_iFilterIndex;
@@ -503,18 +503,18 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
 
     // ---- static colliders: a collider with no motion in its ancestry (kinematic when an animation moves it) ----
     for (size_t l_nC = 0; l_nC < l_nNn; l_nC++) {
-        const NodePhysics& l_oCp = l_oPh.m_vNodes[l_nC];
+        const sNodePhysics& l_oCp = l_oPh.m_vNodes[l_nC];
         if (!l_oCp.m_bHasCollider || l_oW.f_MotionOwner((int)l_nC) >= 0) continue;
-        const TRS l_oT = f_Decompose(l_oPose.f_World((int)l_nC));
+        const sTRS l_oT = f_Decompose(l_oPose.f_World((int)l_nC));
         const bool l_bMoving = l_vAnimated[l_nC];
         JPH::RefConst<JPH::Shape> l_oShape = l_oW.f_MakeShape(l_oCp.m_oCollider, l_oT.m_v3S, l_bMoving, false, "physics, " + l_oW.f_NodeName((int)l_nC));
         if (!l_oShape) continue;
         JPH::BodyCreationSettings l_oBs(l_oShape, f_J(l_oT.m_v3T), f_J(l_oT.m_qR), l_bMoving ? JPH::EMotionType::Kinematic : JPH::EMotionType::Static,
                                      l_bMoving ? Layers::g_u16Moving : Layers::g_u16Static);
         l_fnApplyMaterial(l_oBs, l_oCp.m_iMaterial);
-        Impl::Slot l_oSlot;
+        sImpl::sSlot l_oSlot;
         l_oSlot.m_iNode = (int)l_nC;
-        l_oSlot.m_eKind = l_bMoving ? Impl::Kind::Kinematic : Impl::Kind::Static;
+        l_oSlot.m_eKind = l_bMoving ? sImpl::eKind::Kinematic : sImpl::eKind::Static;
         l_oSlot.m_bAnimated = l_bMoving;
         l_oSlot.m_iFilter = l_oCp.m_iFilter;
         l_oSlot.m_v3WorldScale = l_oT.m_v3S;
@@ -524,14 +524,14 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
 
     // ---- triggers: sensors; inside a moving body they follow it ----
     for (size_t l_nT = 0; l_nT < l_nNn; l_nT++) {
-        const NodePhysics& l_oTp = l_oPh.m_vNodes[l_nT];
+        const sNodePhysics& l_oTp = l_oPh.m_vNodes[l_nT];
         if (!l_oTp.m_bHasTrigger || !l_oTp.m_oTrigger.f_Valid()) continue;
         int l_iReport = (int)l_nT;   // a part of a compound trigger reports the compound's node
         for (int l_iA = l_oModel.m_vNodes[l_nT].m_iParent; l_iA >= 0; l_iA = l_oModel.m_vNodes[(size_t)l_iA].m_iParent) {
             const auto& l_vTn = l_oPh.m_vNodes[(size_t)l_iA].m_vTriggerNodes;
             if (std::find(l_vTn.begin(), l_vTn.end(), (int)l_nT) != l_vTn.end()) { l_iReport = l_iA; break; }
         }
-        const TRS l_oTw = f_Decompose(l_oPose.f_World((int)l_nT));
+        const sTRS l_oTw = f_Decompose(l_oPose.f_World((int)l_nT));
         const int l_iOwner = l_oW.f_MotionOwner((int)l_nT);
         const bool l_bMoving = l_iOwner >= 0 || l_vAnimated[l_nT];
         JPH::RefConst<JPH::Shape> l_oShape = l_oW.f_MakeShape(l_oTp.m_oTrigger, l_oTw.m_v3S, l_bMoving, false, "physics, trigger " + l_oW.f_NodeName((int)l_nT));
@@ -540,15 +540,15 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
                                      Layers::g_u16Moving);
         l_oBs.mIsSensor = true;
         l_oBs.mCollideKinematicVsNonDynamic = true;
-        Impl::Slot l_oSlot;
+        sImpl::sSlot l_oSlot;
         l_oSlot.m_iNode = (int)l_nT;
-        l_oSlot.m_eKind = Impl::Kind::Trigger;
+        l_oSlot.m_eKind = sImpl::eKind::Trigger;
         l_oSlot.m_iReport = l_iReport;
         l_oSlot.m_iFilter = l_oTp.m_iTriggerFilter;
         l_oSlot.m_bAnimated = l_iOwner < 0 && l_vAnimated[l_nT];
         if (l_iOwner >= 0 && l_oW.m_vNodeBody[(size_t)l_iOwner] >= 0) {
             l_oSlot.m_iFollow = l_oW.m_vNodeBody[(size_t)l_iOwner];
-            const TRS l_oOw = f_Decompose(l_oPose.f_World(l_iOwner));
+            const sTRS l_oOw = f_Decompose(l_oPose.f_World(l_iOwner));
             l_oSlot.m_mat4FollowRel = glm::inverse(f_Rt(l_oOw.m_v3T, l_oOw.m_qR)) * f_Rt(l_oTw.m_v3T, l_oTw.m_qR);
         }
         l_oW.f_AddBody(l_oBs, l_oSlot);
@@ -562,12 +562,12 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
     };
     using Axis = JPH::SixDOFConstraintSettings::EAxis;
     for (size_t l_nJ = 0; l_nJ < l_nNn; l_nJ++) {
-        const NodePhysics& l_oJp = l_oPh.m_vNodes[l_nJ];
+        const sNodePhysics& l_oJp = l_oPh.m_vNodes[l_nJ];
         if (!l_oJp.m_bHasJoint) continue;
         const int l_iSa = l_fnBodyOf((int)l_nJ), l_iSb = l_fnBodyOf(l_oJp.m_iConnectedNode);
         const std::string l_strWhere = "physics, joint on " + l_oW.f_NodeName((int)l_nJ);
         if (l_iSa == l_iSb) { l_oW.m_vWarnings.push_back(l_strWhere + ": both ends are the same body (skipped)"); continue; }
-        const TRS l_oFa = f_Decompose(l_oPose.f_World((int)l_nJ)), l_oFb = f_Decompose(l_oPose.f_World(l_oJp.m_iConnectedNode));
+        const sTRS l_oFa = f_Decompose(l_oPose.f_World((int)l_nJ)), l_oFb = f_Decompose(l_oPose.f_World(l_oJp.m_iConnectedNode));
         JPH::SixDOFConstraintSettings l_oS;
         l_oS.mSpace = JPH::EConstraintSpace::WorldSpace;
         l_oS.mPosition1 = f_J(l_oFa.m_v3T);
@@ -578,8 +578,8 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
         l_oS.mAxisY2 = f_J(l_oFb.m_qR * glm::vec3(0, 1, 0));
         l_oS.mSwingType = JPH::ESwingType::Pyramid;
         for (int l_iA = 0; l_iA < (int)Axis::Num; l_iA++) l_oS.MakeFreeAxis((Axis)l_iA);
-        const PhysicsJoint& l_oDef = l_oPh.m_vJoints[(size_t)l_oJp.m_iJoint];
-        for (const PhysicsJointLimit& l_oL : l_oDef.m_vLimits) {
+        const sPhysicsJoint& l_oDef = l_oPh.m_vJoints[(size_t)l_oJp.m_iJoint];
+        for (const sPhysicsJointLimit& l_oL : l_oDef.m_vLimits) {
             if (!l_oL.m_bHasMin && !l_oL.m_bHasMax) continue;
             auto l_fnLimit = [&](int l_iAxisIndex, bool l_bAngular) {
                 const Axis l_eAx = (Axis)((l_bAngular ? (int)Axis::RotationX : (int)Axis::TranslationX) + std::clamp(l_iAxisIndex, 0, 2));
@@ -597,10 +597,10 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
             for (int l_iA : l_oL.m_vLinearAxes) l_fnLimit(l_iA, false);
             for (int l_iA : l_oL.m_vAngularAxes) l_fnLimit(l_iA, true);
         }
-        struct Motor { Axis m_eAxis; JPH::EMotorState m_eState; };
-        std::vector<Motor> l_vMotors;
+        struct sMotor { Axis m_eAxis; JPH::EMotorState m_eState; };
+        std::vector<sMotor> l_vMotors;
         glm::vec3 l_v3LinPos(0.0f), l_v3LinVel(0.0f), l_v3AngPos(0.0f), l_v3AngVel(0.0f);
-        for (const PhysicsJointDrive& l_oD : l_oDef.m_vDrives) {
+        for (const sPhysicsJointDrive& l_oD : l_oDef.m_vDrives) {
             const Axis l_eAx = (Axis)((l_oD.m_bAngular ? (int)Axis::RotationX : (int)Axis::TranslationX) + l_oD.m_iAxis);
             JPH::MotorSettings& l_oMs = l_oS.mMotorSettings[(int)l_eAx];
             l_oMs.mSpringSettings = JPH::SpringSettings(l_oD.m_bAcceleration ? JPH::ESpringMode::MassNormalizedStiffnessAndDamping
@@ -622,7 +622,7 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
         JPH::TwoBodyConstraint* l_pC = l_oBi.CreateConstraint(&l_oS, l_oIa, l_oIb);
         if (!l_pC) { l_oW.m_vWarnings.push_back(l_strWhere + ": could not be created"); continue; }
         auto* l_pSix = static_cast<JPH::SixDOFConstraint*>(l_pC);
-        for (const Motor& l_oM : l_vMotors) l_pSix->SetMotorState(l_oM.m_eAxis, l_oM.m_eState);
+        for (const sMotor& l_oM : l_vMotors) l_pSix->SetMotorState(l_oM.m_eAxis, l_oM.m_eState);
         l_pSix->SetTargetPositionCS(f_J(l_v3LinPos));
         l_pSix->SetTargetVelocityCS(f_J(l_v3LinVel));
         l_pSix->SetTargetAngularVelocityCS(f_J(l_v3AngVel));
@@ -639,8 +639,8 @@ bool PhysicsWorld::f_Build(const Model& l_oModel, const Pose& l_oPose, std::stri
     return true;
 }
 
-void PhysicsWorld::f_Step(float l_fDt, Pose& l_oPose, int l_iMaxSteps) {
-    Impl& l_oW = *m_upImpl;
+void cPhysicsWorld::f_Step(float l_fDt, cPose& l_oPose, int l_iMaxSteps) {
+    sImpl& l_oW = *m_upImpl;
     if (!l_oW.m_upSystem || l_fDt <= 0.0f) return;
     l_oW.m_dAcc += l_fDt;
     int l_iN = 0;
@@ -648,15 +648,15 @@ void PhysicsWorld::f_Step(float l_fDt, Pose& l_oPose, int l_iMaxSteps) {
     while (l_oW.m_dAcc >= m_fStep - 1e-7 && (l_iMaxSteps <= 0 || l_iN < l_iMaxSteps)) {
         // Animated bodies go where the pose puts them; triggers inside a moving body follow it.
         l_oPose.f_UpdateWorld();
-        for (const Impl::Slot& l_oS : l_oW.m_vSlots) {
+        for (const sImpl::sSlot& l_oS : l_oW.m_vSlots) {
             if (l_oS.m_bAnimated) {
-                const TRS l_oT = f_Decompose(l_oPose.f_World(l_oS.m_iNode));
+                const sTRS l_oT = f_Decompose(l_oPose.f_World(l_oS.m_iNode));
                 l_oBi.MoveKinematic(l_oS.m_oId, f_J(l_oT.m_v3T), f_J(l_oT.m_qR), m_fStep);
             } else if (l_oS.m_iFollow >= 0) {
                 JPH::RVec3 l_oP;
                 JPH::Quat l_oQ;
                 l_oBi.GetPositionAndRotation(l_oW.m_vSlots[(size_t)l_oS.m_iFollow].m_oId, l_oP, l_oQ);
-                const TRS l_oT = f_Decompose(f_Rt(f_G(l_oP), f_G(l_oQ)) * l_oS.m_mat4FollowRel);
+                const sTRS l_oT = f_Decompose(f_Rt(f_G(l_oP), f_G(l_oQ)) * l_oS.m_mat4FollowRel);
                 l_oBi.MoveKinematic(l_oS.m_oId, f_J(l_oT.m_v3T), f_J(l_oT.m_qR), m_fStep);
             }
         }
@@ -669,12 +669,12 @@ void PhysicsWorld::f_Step(float l_fDt, Pose& l_oPose, int l_iMaxSteps) {
     if (l_iN > 0) f_WritePose(l_oPose);
 }
 
-void PhysicsWorld::f_WritePose(Pose& l_oPose) const {
-    const Impl& l_oW = *m_upImpl;
+void cPhysicsWorld::f_WritePose(cPose& l_oPose) const {
+    const sImpl& l_oW = *m_upImpl;
     if (!l_oW.m_upSystem) return;
     const JPH::BodyInterface& l_oBi = l_oW.m_upSystem->GetBodyInterface();
     // Moving bodies into the pose, parents first (a body's node may sit under another body's node).
-    const Model& l_oM = *l_oW.m_pModel;
+    const sModel& l_oM = *l_oW.m_pModel;
     std::vector<glm::mat4> l_vWorld(l_oM.m_vNodes.size(), glm::mat4(1.0f));
     for (int l_iNode : l_oW.m_vOrder) {
         const int l_iParent = l_oM.m_vNodes[(size_t)l_iNode].m_iParent;
@@ -685,7 +685,7 @@ void PhysicsWorld::f_WritePose(Pose& l_oPose) const {
             JPH::Quat l_oQ;
             l_oBi.GetPositionAndRotation(l_oW.m_vSlots[(size_t)l_iS].m_oId, l_oP, l_oQ);
             const glm::mat4 l_mat4Desired = f_Rt(f_G(l_oP), f_G(l_oQ)) * glm::scale(glm::mat4(1.0f), l_oW.m_vSlots[(size_t)l_iS].m_v3WorldScale);
-            const TRS l_oLocal = f_Decompose(glm::inverse(l_mat4ParentWorld) * l_mat4Desired);
+            const sTRS l_oLocal = f_Decompose(glm::inverse(l_mat4ParentWorld) * l_mat4Desired);
             l_oPose.f_SetLocal(l_iNode, l_oLocal.m_v3T, l_oLocal.m_qR, l_oPose.f_Scale(l_iNode));
         }
         l_vWorld[(size_t)l_iNode] = l_mat4ParentWorld * f_ComposeTRS(l_oPose.f_Translation(l_iNode), l_oPose.f_Rotation(l_iNode), l_oPose.f_Scale(l_iNode));
@@ -693,29 +693,29 @@ void PhysicsWorld::f_WritePose(Pose& l_oPose) const {
     l_oPose.f_UpdateWorld();
 }
 
-void PhysicsWorld::f_SimulateTo(double l_dSeconds, Pose& l_oPose) {
+void cPhysicsWorld::f_SimulateTo(double l_dSeconds, cPose& l_oPose) {
     const int l_iTarget = (int)std::floor(l_dSeconds / m_fStep + 1e-3);   // 2.5 s is 150 steps, not 149.9999
     const int l_iTodo = l_iTarget - m_upImpl->m_iStepCount;
     if (l_iTodo > 0) f_Step((float)(l_iTodo * (double)m_fStep) + 1e-6f, l_oPose, 0);
 }
 
-double PhysicsWorld::f_Time() const { return m_upImpl->m_iStepCount * (double)m_fStep; }
-int PhysicsWorld::f_Steps() const { return m_upImpl->m_iStepCount; }
+double cPhysicsWorld::f_Time() const { return m_upImpl->m_iStepCount * (double)m_fStep; }
+int cPhysicsWorld::f_Steps() const { return m_upImpl->m_iStepCount; }
 
-void PhysicsWorld::f_SetGravity(const glm::vec3& l_v3G) {
+void cPhysicsWorld::f_SetGravity(const glm::vec3& l_v3G) {
     m_upImpl->m_v3Gravity = l_v3G;
     if (m_upImpl->m_upSystem) m_upImpl->m_upSystem->SetGravity(f_J(l_v3G));
 }
-glm::vec3 PhysicsWorld::f_Gravity() const { return m_upImpl->m_v3Gravity; }
+glm::vec3 cPhysicsWorld::f_Gravity() const { return m_upImpl->m_v3Gravity; }
 
-std::vector<TriggerEvent> PhysicsWorld::f_TakeEvents() {
+std::vector<sTriggerEvent> cPhysicsWorld::f_TakeEvents() {
     std::lock_guard<std::mutex> l_oG(m_upImpl->m_oEventLock);
-    std::vector<TriggerEvent> l_vOut;
+    std::vector<sTriggerEvent> l_vOut;
     l_vOut.swap(m_upImpl->m_vEvents);
     return l_vOut;
 }
 
-std::vector<int> PhysicsWorld::f_Inside(int l_iTriggerNode) const {
+std::vector<int> cPhysicsWorld::f_Inside(int l_iTriggerNode) const {
     std::lock_guard<std::mutex> l_oG(m_upImpl->m_oEventLock);
     std::vector<int> l_vOut;
     for (const auto& [l_pairKey, l_iN] : m_upImpl->m_mapInside)
@@ -723,46 +723,46 @@ std::vector<int> PhysicsWorld::f_Inside(int l_iTriggerNode) const {
     return l_vOut;
 }
 
-bool PhysicsWorld::f_IsSleeping(int l_iNode) const {
-    const Impl& l_oW = *m_upImpl;
+bool cPhysicsWorld::f_IsSleeping(int l_iNode) const {
+    const sImpl& l_oW = *m_upImpl;
     if (!l_oW.m_upSystem || l_iNode < 0 || l_iNode >= (int)l_oW.m_vNodeBody.size() || l_oW.m_vNodeBody[(size_t)l_iNode] < 0) return false;
     return !l_oW.m_upSystem->GetBodyInterface().IsActive(l_oW.m_vSlots[(size_t)l_oW.m_vNodeBody[(size_t)l_iNode]].m_oId);
 }
 
-glm::vec3 PhysicsWorld::f_LinearVelocity(int l_iNode) const {
-    const Impl& l_oW = *m_upImpl;
+glm::vec3 cPhysicsWorld::f_LinearVelocity(int l_iNode) const {
+    const sImpl& l_oW = *m_upImpl;
     if (!l_oW.m_upSystem || l_iNode < 0 || l_iNode >= (int)l_oW.m_vNodeBody.size() || l_oW.m_vNodeBody[(size_t)l_iNode] < 0) return glm::vec3(0.0f);
     return f_G(l_oW.m_upSystem->GetBodyInterface().GetLinearVelocity(l_oW.m_vSlots[(size_t)l_oW.m_vNodeBody[(size_t)l_iNode]].m_oId));
 }
 
-PhysicsWorld::Stats PhysicsWorld::f_Stats() const {
-    Stats l_oSt;
-    const Impl& l_oW = *m_upImpl;
+cPhysicsWorld::sStats cPhysicsWorld::f_Stats() const {
+    sStats l_oSt;
+    const sImpl& l_oW = *m_upImpl;
     if (!l_oW.m_upSystem) return l_oSt;
     const JPH::BodyInterface& l_oBi = l_oW.m_upSystem->GetBodyInterface();
-    for (const Impl::Slot& l_oS : l_oW.m_vSlots) {
+    for (const sImpl::sSlot& l_oS : l_oW.m_vSlots) {
         switch (l_oS.m_eKind) {
-        case Impl::Kind::Dynamic:
+        case sImpl::eKind::Dynamic:
             l_oSt.m_iDynamic++;
             if (l_oBi.IsActive(l_oS.m_oId)) l_oSt.m_iAwake++;
             break;
-        case Impl::Kind::Kinematic: l_oSt.m_iKinematic++; break;
-        case Impl::Kind::Static: l_oSt.m_iStatics++; break;
-        case Impl::Kind::Trigger: l_oSt.m_iTriggers++; break;
+        case sImpl::eKind::Kinematic: l_oSt.m_iKinematic++; break;
+        case sImpl::eKind::Static: l_oSt.m_iStatics++; break;
+        case sImpl::eKind::Trigger: l_oSt.m_iTriggers++; break;
         }
     }
     l_oSt.m_iJoints = (int)l_oW.m_vConstraints.size();
     return l_oSt;
 }
 
-const std::vector<std::string>& PhysicsWorld::f_Warnings() const { return m_upImpl->m_vWarnings; }
+const std::vector<std::string>& cPhysicsWorld::f_Warnings() const { return m_upImpl->m_vWarnings; }
 
-void PhysicsWorld::f_DebugBoxes(std::vector<PhysicsDebugBox>& l_vOut) const {
+void cPhysicsWorld::f_DebugBoxes(std::vector<sPhysicsDebugBox>& l_vOut) const {
     l_vOut.clear();
-    const Impl& l_oW = *m_upImpl;
+    const sImpl& l_oW = *m_upImpl;
     if (!l_oW.m_upSystem) return;
     const JPH::BodyInterface& l_oBi = l_oW.m_upSystem->GetBodyInterface();
-    for (const Impl::Slot& l_oS : l_oW.m_vSlots) {
+    for (const sImpl::sSlot& l_oS : l_oW.m_vSlots) {
         JPH::RefConst<JPH::Shape> l_oShape = l_oBi.GetShape(l_oS.m_oId);
         if (!l_oShape) continue;
         JPH::AABox l_oB = l_oShape->GetLocalBounds();
@@ -770,15 +770,15 @@ void PhysicsWorld::f_DebugBoxes(std::vector<PhysicsDebugBox>& l_vOut) const {
         JPH::RVec3 l_oP;
         JPH::Quat l_oQ;
         l_oBi.GetPositionAndRotation(l_oS.m_oId, l_oP, l_oQ);
-        PhysicsDebugBox l_oD;
+        sPhysicsDebugBox l_oD;
         // Jolt's body position is the shape's origin; local bounds are around the centre of mass.
         const glm::vec3 l_v3Com = f_G(l_oShape->GetCenterOfMass());
         l_oD.m_mat4World = f_Rt(f_G(l_oP), f_G(l_oQ)) * glm::translate(glm::mat4(1.0f), l_v3Com + f_G(l_oB.GetCenter()));
         l_oD.m_v3HalfExtents = f_G(l_oB.GetExtent());
-        l_oD.m_eKind = l_oS.m_eKind == Impl::Kind::Static ? PhysicsDebugBox::Kind::Static
-               : l_oS.m_eKind == Impl::Kind::Kinematic ? PhysicsDebugBox::Kind::Kinematic
-               : l_oS.m_eKind == Impl::Kind::Dynamic ? PhysicsDebugBox::Kind::Dynamic : PhysicsDebugBox::Kind::Trigger;
-        l_oD.m_bSleeping = l_oS.m_eKind == Impl::Kind::Dynamic && !l_oBi.IsActive(l_oS.m_oId);
+        l_oD.m_eKind = l_oS.m_eKind == sImpl::eKind::Static ? sPhysicsDebugBox::eKind::Static
+               : l_oS.m_eKind == sImpl::eKind::Kinematic ? sPhysicsDebugBox::eKind::Kinematic
+               : l_oS.m_eKind == sImpl::eKind::Dynamic ? sPhysicsDebugBox::eKind::Dynamic : sPhysicsDebugBox::eKind::Trigger;
+        l_oD.m_bSleeping = l_oS.m_eKind == sImpl::eKind::Dynamic && !l_oBi.IsActive(l_oS.m_oId);
         l_oD.m_iNode = l_oS.m_iNode;
         l_vOut.push_back(l_oD);
     }

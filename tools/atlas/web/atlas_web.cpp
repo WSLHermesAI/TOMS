@@ -44,19 +44,19 @@ val f_BytesToJs(const uint8_t* l_pData, size_t l_nSize) {
     return val(emscripten::typed_memory_view(l_nSize, l_pData)).call<val>("slice");
 }
 
-json f_RectJson(const IRect& l_oR) { return json::array({l_oR.m_iX, l_oR.m_iY, l_oR.m_iW, l_oR.m_iH}); }
+json f_RectJson(const sIRect& l_oR) { return json::array({l_oR.m_iX, l_oR.m_iY, l_oR.m_iW, l_oR.m_iH}); }
 
-const char* f_LevelName(Diagnostic::Level l_eL) {
-    return l_eL == Diagnostic::Error ? "error" : l_eL == Diagnostic::Warning ? "warning" : "info";
+const char* f_LevelName(sDiagnostic::eLevel l_eL) {
+    return l_eL == sDiagnostic::Error ? "error" : l_eL == sDiagnostic::Warning ? "warning" : "info";
 }
 
-json f_DiagJson(const std::vector<Diagnostic>& l_vDs) {
+json f_DiagJson(const std::vector<sDiagnostic>& l_vDs) {
     json l_jA = json::array();
-    for (const Diagnostic& l_oD : l_vDs) l_jA.push_back({{"level", f_LevelName(l_oD.m_eLevel)}, {"sprite", l_oD.m_strSprite}, {"message", l_oD.m_strMessage}});
+    for (const sDiagnostic& l_oD : l_vDs) l_jA.push_back({{"level", f_LevelName(l_oD.m_eLevel)}, {"sprite", l_oD.m_strSprite}, {"message", l_oD.m_strMessage}});
     return l_jA;
 }
 
-json f_RegionJson(const Region& l_oR) {
+json f_RegionJson(const sRegion& l_oR) {
     json l_jJ{{"name", l_oR.m_strName}, {"page", l_oR.m_iPage}, {"frame", f_RectJson(l_oR.m_oFrame)},
            {"offsetX", l_oR.m_iOffsetX}, {"offsetY", l_oR.m_iOffsetY}, {"origW", l_oR.m_iOrigW}, {"origH", l_oR.m_iOrigH},
            {"pivot", {l_oR.m_arrPivot[0], l_oR.m_arrPivot[1]}}, {"hasSplit", l_oR.m_bHasSplit},
@@ -68,13 +68,13 @@ json f_RegionJson(const Region& l_oR) {
 
 std::string f_ErrJson(const std::string& l_strE) { return json{{"error", l_strE}}.dump(); }
 
-int f_CountPngs(const ImageSource& l_oSrc, const std::string& l_strDir, bool l_bRecursive) {
+int f_CountPngs(const sImageSource& l_oSrc, const std::string& l_strDir, bool l_bRecursive) {
     return (int)l_oSrc.m_fnListPngs(l_strDir, l_bRecursive).size();
 }
 
-class AtlasWeb {
+class cAtlasWeb {
 public:
-    AtlasWeb() {
+    cAtlasWeb() {
         m_oSrc = f_CachedImageSource(m_spCache);
         f_NewProject("atlas", "/work/atlas.atlasproj");
     }
@@ -120,7 +120,7 @@ public:
     // ---- project ----
     // A new, empty embedded project (its packed atlas goes next to the project file).
     void f_NewProject(const std::string& l_strName, const std::string& l_strPath) {
-        Project l_oP;
+        sProject l_oP;
         l_oP.m_strName = l_strName.empty() ? "atlas" : l_strName;
         l_oP.m_bEmbedded = true;
         l_oP.m_oOutput.m_strDir = ".";
@@ -132,15 +132,15 @@ public:
     // not hold them): base images are kept, a variant keeps its art by id (or by position when the
     // id was just renamed). Returns "" or the error. path: where the project "lives".
     std::string f_SetProject(const std::string& l_strText, const std::string& l_strPath) {
-        Project l_oP;
+        sProject l_oP;
         std::string l_strErr;
         if (!f_ProjectFromJson(l_strText, l_oP, &l_strErr)) return l_strErr.empty() ? "invalid project" : l_strErr;
         l_oP.m_strFilePath = f_NormalizePath(l_strPath);
         l_oP.m_bEmbedded = true;   // the web editor works on embedded projects only
         l_oP.m_mapImages = m_oProject.m_mapImages;
         for (size_t l_nI = 0; l_nI < l_oP.m_vVariants.size(); l_nI++) {
-            Variant& l_oV = l_oP.m_vVariants[l_nI];
-            const Variant* l_pOld = m_oProject.f_FindVariant(l_oV.m_strId);
+            sVariant& l_oV = l_oP.m_vVariants[l_nI];
+            const sVariant* l_pOld = m_oProject.f_FindVariant(l_oV.m_strId);
             if (!l_pOld && l_nI < m_oProject.m_vVariants.size() && !l_oP.f_FindVariant(m_oProject.m_vVariants[l_nI].m_strId)) l_pOld = &m_oProject.m_vVariants[l_nI];
             l_oV.m_mapImages = l_pOld ? l_pOld->m_mapImages : std::map<std::string, ImagePtr>();
         }
@@ -156,7 +156,7 @@ public:
     // storeExists, variants:[{id, store, dir, needed, exists}], sources:[{path, dir, pngs}],
     // overrides:[{id, path, dir, pngs}]}.
     std::string f_Inspect(const std::string& l_strPath) {
-        Project l_oP;
+        sProject l_oP;
         std::string l_strErr;
         if (!f_LoadProject(l_strPath, l_oP, &l_strErr)) return f_ErrJson(l_strErr.empty() ? "cannot read " + l_strPath : l_strErr);
         std::error_code l_oEc;
@@ -165,15 +165,15 @@ public:
         if (l_oP.m_bEmbedded) {
             l_jR["store"] = f_StorePath(l_oP);
             l_jR["storeExists"] = fs::is_regular_file(f_U8path(f_StorePath(l_oP)), l_oEc);
-            for (const Variant& l_oV : l_oP.m_vVariants) {
+            for (const sVariant& l_oV : l_oP.m_vVariants) {
                 const std::string l_strS = f_StorePath(l_oP, &l_oV);
                 l_jVars.push_back({{"id", l_oV.m_strId}, {"store", l_strS}, {"dir", f_ParentDir(l_strS)}, {"needed", !l_oV.m_mapImages.empty()},
                                 {"exists", fs::is_regular_file(f_U8path(l_strS), l_oEc)}});
             }
         } else {
-            for (const SourceFolder& l_oF : l_oP.m_vSources)
+            for (const sSourceFolder& l_oF : l_oP.m_vSources)
                 l_jSources.push_back({{"path", l_oF.m_strPath}, {"dir", l_oP.f_Resolve(l_oF.m_strPath)}, {"pngs", f_CountPngs(m_oSrc, l_oP.f_Resolve(l_oF.m_strPath), l_oF.m_bRecursive)}});
-            for (const Variant& l_oV : l_oP.m_vVariants)
+            for (const sVariant& l_oV : l_oP.m_vVariants)
                 if (!l_oV.m_strOverrideDir.empty())
                     l_jOverrides.push_back({{"id", l_oV.m_strId}, {"path", l_oV.m_strOverrideDir}, {"dir", l_oP.f_Resolve(l_oV.m_strOverrideDir)},
                                          {"pngs", f_CountPngs(m_oSrc, l_oP.f_Resolve(l_oV.m_strOverrideDir), true)}});
@@ -189,17 +189,17 @@ public:
     // a variant whose packed atlas is missing loses its art instead of failing the open.
     // JSON {error} or {project, converted, images, dropped:[ids], diagnostics}.
     std::string f_OpenProject(const std::string& l_strPath, bool l_bDropMissingVariants) {
-        Project l_oP;
+        sProject l_oP;
         std::string l_strErr;
         json l_jDropped = json::array();
-        std::vector<Diagnostic> l_vDiags;
+        std::vector<sDiagnostic> l_vDiags;
         int l_iConverted = -1;
         try {
             if (!f_LoadProject(l_strPath, l_oP, &l_strErr)) return f_ErrJson(l_strErr.empty() ? "cannot read " + l_strPath : l_strErr);
             if (l_oP.m_bEmbedded) {
                 std::error_code l_oEc;
                 if (l_bDropMissingVariants)
-                    for (Variant& l_oV : l_oP.m_vVariants)
+                    for (sVariant& l_oV : l_oP.m_vVariants)
                         if (!l_oV.m_mapImages.empty() && !fs::is_regular_file(f_U8path(f_StorePath(l_oP, &l_oV)), l_oEc)) {
                             l_oV.m_mapImages.clear();
                             l_jDropped.push_back(l_oV.m_strId);
@@ -220,14 +220,14 @@ public:
     // Adds or replaces an image from PNG bytes (variant: that variant's replacement art). "" or the error.
     std::string f_SetImageBytes(const std::string& l_strName, const val& l_oBytes, const std::string& l_strVariant) {
         const std::vector<uint8_t> l_vData = emscripten::convertJSArrayToNumberVector<uint8_t>(l_oBytes);
-        Image l_oImg;
+        sImage l_oImg;
         std::string l_strErr;
         if (!f_LoadImageFromMemory(l_vData.data(), l_vData.size(), l_oImg, &l_strErr)) return l_strName + ": " + (l_strErr.empty() ? "not a PNG" : l_strErr);
         if (!f_SetImage(m_oProject, l_strName, l_oImg, l_strVariant, &l_strErr)) return l_strErr.empty() ? "cannot set " + l_strName : l_strErr;
         return std::string();
     }
     std::string f_SetImageFile(const std::string& l_strName, const std::string& l_strPath, const std::string& l_strVariant) {
-        Image l_oImg;
+        sImage l_oImg;
         std::string l_strErr;
         if (!f_LoadImage(l_strPath, l_oImg, &l_strErr)) return l_strErr.empty() ? "cannot read " + l_strPath : l_strErr;
         if (!f_SetImage(m_oProject, l_strName, l_oImg, l_strVariant, &l_strErr)) return l_strErr.empty() ? "cannot set " + l_strName : l_strErr;
@@ -235,12 +235,12 @@ public:
     }
     bool f_HasImage(const std::string& l_strName, const std::string& l_strVariant) const {
         if (l_strVariant.empty()) return m_oProject.m_mapImages.count(l_strName) > 0;
-        const Variant* l_pV = m_oProject.f_FindVariant(l_strVariant);
+        const sVariant* l_pV = m_oProject.f_FindVariant(l_strVariant);
         return l_pV && l_pV->m_mapImages.count(l_strName) > 0;
     }
     std::string f_ImageNames(const std::string& l_strVariant) const {
         std::vector<std::string> l_vOut;
-        const Variant* l_pV = l_strVariant.empty() ? nullptr : m_oProject.f_FindVariant(l_strVariant);
+        const sVariant* l_pV = l_strVariant.empty() ? nullptr : m_oProject.f_FindVariant(l_strVariant);
         for (const auto& l_pairKv : l_pV ? l_pV->m_mapImages : m_oProject.m_mapImages) l_vOut.push_back(l_pairKv.first);
         return json(l_vOut).dump();
     }
@@ -264,13 +264,13 @@ public:
             return true;
         };
         l_bFound |= l_fnMove(m_oProject.m_mapImages);
-        for (Variant& l_oV : m_oProject.m_vVariants) l_fnMove(l_oV.m_mapImages);
-        for (SpriteDef& l_oD : m_oProject.m_vSprites) {
+        for (sVariant& l_oV : m_oProject.m_vVariants) l_fnMove(l_oV.m_mapImages);
+        for (sSpriteDef& l_oD : m_oProject.m_vSprites) {
             if (l_oD.m_strName == l_strFrom) { l_oD.m_strName = l_strTo; l_bFound = true; }
             if (l_oD.m_strParent == l_strFrom) l_oD.m_strParent = l_strTo;
         }
-        for (Animation& l_oA : m_oProject.m_vAnimations)
-            for (AnimFrame& l_oF : l_oA.m_vFrames) if (l_oF.m_strSprite == l_strFrom) l_oF.m_strSprite = l_strTo;
+        for (sAnimation& l_oA : m_oProject.m_vAnimations)
+            for (sAnimFrame& l_oF : l_oA.m_vFrames) if (l_oF.m_strSprite == l_strFrom) l_oF.m_strSprite = l_strTo;
         return l_bFound ? std::string() : "no sprite '" + l_strFrom + "'";
     }
 
@@ -281,21 +281,21 @@ public:
         for (const json& l_jN : json::parse(l_strNamesJson, nullptr, false)) if (l_jN.is_string()) l_setVictims.insert(l_jN.get<std::string>());
         for (bool l_bMore = true; l_bMore;) {   // children of children
             l_bMore = false;
-            for (const SpriteDef& l_oD : m_oProject.m_vSprites)
+            for (const sSpriteDef& l_oD : m_oProject.m_vSprites)
                 if (l_oD.f_IsChild() && l_setVictims.count(l_oD.m_strParent) && l_setVictims.insert(l_oD.m_strName).second) l_bMore = true;
         }
         int l_iN = 0;
         for (const std::string& l_strS : l_setVictims) {
             bool l_bAny = m_oProject.m_mapImages.erase(l_strS) > 0;
-            for (Variant& l_oV : m_oProject.m_vVariants) l_oV.m_mapImages.erase(l_strS);
+            for (sVariant& l_oV : m_oProject.m_vVariants) l_oV.m_mapImages.erase(l_strS);
             l_bAny |= m_oProject.f_FindSprite(l_strS) != nullptr;
             l_iN += l_bAny;
         }
         m_oProject.m_vSprites.erase(std::remove_if(m_oProject.m_vSprites.begin(), m_oProject.m_vSprites.end(),
-                                              [&](const SpriteDef& l_oD) { return l_setVictims.count(l_oD.m_strName) > 0; }),
+                                              [&](const sSpriteDef& l_oD) { return l_setVictims.count(l_oD.m_strName) > 0; }),
                                m_oProject.m_vSprites.end());
-        for (Animation& l_oA : m_oProject.m_vAnimations)
-            l_oA.m_vFrames.erase(std::remove_if(l_oA.m_vFrames.begin(), l_oA.m_vFrames.end(), [&](const AnimFrame& l_oF) { return l_setVictims.count(l_oF.m_strSprite) > 0; }),
+        for (sAnimation& l_oA : m_oProject.m_vAnimations)
+            l_oA.m_vFrames.erase(std::remove_if(l_oA.m_vFrames.begin(), l_oA.m_vFrames.end(), [&](const sAnimFrame& l_oF) { return l_setVictims.count(l_oF.m_strSprite) > 0; }),
                            l_oA.m_vFrames.end());
         return l_iN;
     }
@@ -305,7 +305,7 @@ public:
     std::string f_ScanReferences(const std::string& l_strVariant) const {
         json l_jA = json::array();
         static const char* l_arrSt[] = {"new", "changed", "same"};
-        for (const ReferenceImage& l_oR : atlas::f_ScanReferences(m_oProject, m_oSrc, l_strVariant))
+        for (const sReferenceImage& l_oR : atlas::f_ScanReferences(m_oProject, m_oSrc, l_strVariant))
             l_jA.push_back({{"name", l_oR.m_strName}, {"file", l_oR.m_strFile}, {"status", l_arrSt[l_oR.m_eStatus]}});
         return l_jA.dump();
     }
@@ -333,19 +333,19 @@ public:
     // ---- save / extract ----
     // The folders a save at `path` writes the packed atlases to (base first, then each variant), JSON.
     std::string f_OutputDirs(const std::string& l_strPath) const {
-        Project l_oQ = m_oProject;
+        sProject l_oQ = m_oProject;
         l_oQ.m_strFilePath = f_NormalizePath(l_strPath);
         json l_jA = json::array();
         l_jA.push_back(l_oQ.f_Resolve(l_oQ.m_oOutput.m_strDir.empty() ? "." : l_oQ.m_oOutput.m_strDir));
-        for (const Variant& l_oV : l_oQ.m_vVariants) l_jA.push_back(l_oQ.f_Resolve(l_oV.m_oOutput.m_strDir.empty() ? "." : l_oV.m_oOutput.m_strDir));
+        for (const sVariant& l_oV : l_oQ.m_vVariants) l_jA.push_back(l_oQ.f_Resolve(l_oV.m_oOutput.m_strDir.empty() ? "." : l_oV.m_oOutput.m_strDir));
         return l_jA.dump();
     }
     // saveProjectAll() of a copy placed at `path` (relative paths are kept as they are, so the
     // saved project matches the folder layout around it). JSON {error} or {written, diagnostics}.
     std::string f_SaveAll(const std::string& l_strPath, const std::string& l_strAlsoCsv) const {
-        Project l_oQ = m_oProject;
+        sProject l_oQ = m_oProject;
         l_oQ.m_strFilePath = f_NormalizePath(l_strPath);
-        SaveResult l_oRes;
+        sSaveResult l_oRes;
         std::string l_strErr;
         try {
             if (!f_SaveProjectAll(l_strPath, l_oQ, f_SplitCsv(l_strAlsoCsv), &l_oRes, &l_strErr)) return f_ErrJson(l_strErr.empty() ? "save failed" : l_strErr);
@@ -367,10 +367,10 @@ public:
 
     // The sprites as the build sees them, JSON.
     std::string f_Resolve() const {
-        std::vector<Diagnostic> l_vDiags;
-        const std::vector<ResolvedSprite> l_vRs = f_ResolveSprites(m_oProject, m_oSrc, &l_vDiags);
+        std::vector<sDiagnostic> l_vDiags;
+        const std::vector<sResolvedSprite> l_vRs = f_ResolveSprites(m_oProject, m_oSrc, &l_vDiags);
         json l_jA = json::array();
-        for (const ResolvedSprite& l_oR : l_vRs)
+        for (const sResolvedSprite& l_oR : l_vRs)
             l_jA.push_back({{"name", l_oR.m_oDef.m_strName}, {"file", l_oR.m_strFile}, {"scanned", l_oR.m_bScanned}, {"child", l_oR.m_oDef.f_IsChild()},
                          {"parent", l_oR.m_oDef.m_strParent}, {"exclude", l_oR.m_oDef.m_bExclude}, {"pinned", l_oR.m_oDef.m_bPinned}});
         return json{{"sprites", l_jA}, {"diagnostics", f_DiagJson(l_vDiags)}}.dump();
@@ -378,21 +378,21 @@ public:
 
     // ---- build ----
     std::string f_Build(const std::string& l_strVariant) {
-        BuildOptions l_oO;
+        sBuildOptions l_oO;
         l_oO.m_strVariant = l_strVariant;
         l_oO.m_bComposite = true;
         try {
             m_oResult = atlas::f_Build(m_oProject, m_oSrc, l_oO);
         } catch (const std::exception& l_oE) {
-            m_oResult = BuildResult();
-            m_oResult.m_vDiagnostics.push_back({Diagnostic::Error, "", std::string("build failed: ") + l_oE.what()});
+            m_oResult = sBuildResult();
+            m_oResult.m_vDiagnostics.push_back({sDiagnostic::Error, "", std::string("build failed: ") + l_oE.what()});
         }
         return f_ResultJson(m_oResult);
     }
     int f_PageCount() const { return (int)m_oResult.m_vPages.size(); }
     val f_GetPageRGBA(int l_iI) const {
         if (l_iI < 0 || l_iI >= (int)m_oResult.m_vPages.size()) return val::null();
-        const Image& l_oImg = m_oResult.m_vPages[l_iI].m_oImage;
+        const sImage& l_oImg = m_oResult.m_vPages[l_iI].m_oImage;
         return f_BytesToJs(l_oImg.m_vPx.data(), l_oImg.m_vPx.size());
     }
     val f_GetPagePng(int l_iI) const {
@@ -402,9 +402,9 @@ public:
     }
     // One region at its original size, as a game draws it: {w, h, data(RGBA)} or null.
     val f_GetRegionRGBA(const std::string& l_strName) const {
-        const Region* l_pR = m_oResult.f_Find(l_strName);
+        const sRegion* l_pR = m_oResult.f_Find(l_strName);
         if (!l_pR) return val::null();
-        const Image l_oImg = f_RenderRegion(m_oResult, *l_pR);
+        const sImage l_oImg = f_RenderRegion(m_oResult, *l_pR);
         val l_oO = val::object();
         l_oO.set("w", l_oImg.m_iW);
         l_oO.set("h", l_oImg.m_iH);
@@ -413,7 +413,7 @@ public:
     }
     // The same as a PNG file (Save image as), or null.
     val f_GetRegionPng(const std::string& l_strName) const {
-        const Region* l_pR = m_oResult.f_Find(l_strName);
+        const sRegion* l_pR = m_oResult.f_Find(l_strName);
         if (!l_pR) return val::null();
         const std::vector<uint8_t> l_vPng = f_EncodePng(f_RenderRegion(m_oResult, *l_pR));
         return f_BytesToJs(l_vPng.data(), l_vPng.size());
@@ -425,7 +425,7 @@ public:
     val f_ExportFiles(const std::string& l_strFormatsCsv) const {
         std::vector<std::string> l_vFormats = f_SplitCsv(l_strFormatsCsv);
         if (l_vFormats.empty()) l_vFormats = m_oProject.m_oOutput.m_vFormats;
-        std::vector<ExportFile> l_vFiles;
+        std::vector<sExportFile> l_vFiles;
         std::string l_strErr;
         if (m_oResult.m_vPages.empty() && m_oResult.m_vRegions.empty()) l_strErr = "nothing built";
         else if (!m_oResult.f_Ok()) l_strErr = std::to_string(m_oResult.f_ErrorCount()) + " error(s): fix the problems first";
@@ -436,7 +436,7 @@ public:
             return l_oO;
         }
         val l_oA = val::array();
-        for (const ExportFile& l_oF : l_vFiles) {
+        for (const sExportFile& l_oF : l_vFiles) {
             val l_oO = val::object();
             l_oO.set("name", l_oF.m_strName);
             l_oO.set("data", f_BytesToJs(l_oF.m_vData.data(), l_oF.m_vData.size()));
@@ -448,12 +448,12 @@ public:
     // and makes that the current (embedded) project at projectPath. JSON {error} or
     // {project, diagnostics, sprites, children}.
     std::string f_ImportAtlas(const std::string& l_strPath, const std::string& l_strProjectPath) {
-        BuildResult l_oIn;
+        sBuildResult l_oIn;
         std::string l_strErr;
         json l_jR;
         try {
             if (!f_ImportAtlasFile(l_strPath, l_oIn, &l_strErr)) return f_ErrJson(l_strErr.empty() ? "cannot read " + l_strPath : l_strErr);
-            Project l_oP;
+            sProject l_oP;
             if (!f_ImportToProject(l_oIn, l_strProjectPath, "", l_oP, &l_strErr)) return f_ErrJson(l_strErr.empty() ? "import failed" : l_strErr);
             std::string l_strExt = f_U8str(f_U8path(l_strPath).extension());
             for (char& l_cC : l_strExt) l_cC = (char)tolower((unsigned char)l_cC);
@@ -462,7 +462,7 @@ public:
             l_oP.m_bEmbedded = true;
             m_oProject = l_oP;
             int l_iChildren = 0;
-            for (const Region& l_oRg : l_oIn.m_vRegions) l_iChildren += l_oRg.m_bChild;
+            for (const sRegion& l_oRg : l_oIn.m_vRegions) l_iChildren += l_oRg.m_bChild;
             l_jR = {{"project", f_ProjectToJson(m_oProject)}, {"diagnostics", f_DiagJson(l_oIn.m_vDiagnostics)},
                  {"sprites", (int)l_oIn.m_vRegions.size()}, {"children", l_iChildren}};
         } catch (const std::exception& l_oE) {
@@ -489,17 +489,17 @@ private:
         return l_vV;
     }
 
-    static std::string f_ResultJson(const BuildResult& l_oB) {
+    static std::string f_ResultJson(const sBuildResult& l_oB) {
         json l_jPages = json::array();
         long long l_i64PageArea = 0, l_i64Used = 0;
-        for (const Page& l_oP : l_oB.m_vPages) {
+        for (const sPage& l_oP : l_oB.m_vPages) {
             l_jPages.push_back({{"file", l_oP.m_strFile}, {"w", l_oP.m_oImage.m_iW}, {"h", l_oP.m_oImage.m_iH}});
             l_i64PageArea += (long long)l_oP.m_oImage.m_iW * l_oP.m_oImage.m_iH;
         }
         json l_jRegions = json::array();
         std::set<std::tuple<int, int, int, int, int>> l_setPlaced;   // dedupe/children share pixels
         int l_iImages = 0, l_iChildren = 0, l_iAliases = 0;
-        for (const Region& l_oR : l_oB.m_vRegions) {
+        for (const sRegion& l_oR : l_oB.m_vRegions) {
             l_jRegions.push_back(f_RegionJson(l_oR));
             if (l_oR.m_bChild && !l_oR.m_bBaked) l_iChildren++;
             else if (!l_oR.m_strAliasOf.empty()) l_iAliases++;
@@ -512,20 +512,20 @@ private:
                    {"warnings", l_oB.f_WarningCount()}, {"pageArea", l_i64PageArea}, {"usedArea", l_i64Used},
                    {"occupancy", l_i64PageArea ? (double)l_i64Used / (double)l_i64PageArea : 0.0}};
         json l_jAnims = json::array();
-        for (const Animation& l_oA : l_oB.m_vAnimations) {
+        for (const sAnimation& l_oA : l_oB.m_vAnimations) {
             json l_jFr = json::array();
-            for (const AnimFrame& l_oF : l_oA.m_vFrames) l_jFr.push_back({{"sprite", l_oF.m_strSprite}, {"time", l_oF.m_fTime}});
+            for (const sAnimFrame& l_oF : l_oA.m_vFrames) l_jFr.push_back({{"sprite", l_oF.m_strSprite}, {"time", l_oF.m_fTime}});
             l_jAnims.push_back({{"name", l_oA.m_strName}, {"loop", l_oA.m_bLoop}, {"frames", l_jFr}});
         }
         return json{{"name", l_oB.m_strName}, {"ok", l_oB.f_Ok()}, {"pages", l_jPages}, {"regions", l_jRegions},
                     {"diagnostics", f_DiagJson(l_oB.m_vDiagnostics)}, {"animations", l_jAnims}, {"stats", l_jStats}}.dump();
     }
 
-    Project m_oProject;
+    sProject m_oProject;
     std::shared_ptr<void> m_spCache;
-    ImageSource m_oSrc;
-    BuildResult m_oResult;
-    std::map<int, Project> m_mapSnaps;
+    sImageSource m_oSrc;
+    sBuildResult m_oResult;
+    std::map<int, sProject> m_mapSnaps;
     int m_iNextSnap = 1;
 };
 
@@ -548,44 +548,44 @@ int f_CliMain(const val& l_oArgs) {
 }  // namespace
 
 EMSCRIPTEN_BINDINGS(atlas_web) {
-    emscripten::class_<AtlasWeb>("AtlasWeb")
+    emscripten::class_<cAtlasWeb>("AtlasWeb")
         .constructor<>()
-        .function("writeFile", &AtlasWeb::f_WriteFile)
-        .function("readFile", &AtlasWeb::f_ReadFile)
-        .function("removeFile", &AtlasWeb::f_RemoveFile)
-        .function("exists", &AtlasWeb::f_Exists)
-        .function("listFiles", &AtlasWeb::f_ListFiles)
-        .function("newProject", &AtlasWeb::f_NewProject)
-        .function("setProject", &AtlasWeb::f_SetProject)
-        .function("getProject", &AtlasWeb::f_GetProject)
-        .function("projectPath", &AtlasWeb::f_ProjectPath)
-        .function("resolvePath", &AtlasWeb::f_ResolvePath)
-        .function("relativize", &AtlasWeb::f_Relativize)
-        .function("inspect", &AtlasWeb::f_Inspect)
-        .function("openProject", &AtlasWeb::f_OpenProject)
-        .function("setImageBytes", &AtlasWeb::f_SetImageBytes)
-        .function("setImageFile", &AtlasWeb::f_SetImageFile)
-        .function("hasImage", &AtlasWeb::f_HasImage)
-        .function("imageNames", &AtlasWeb::f_ImageNames)
-        .function("imageNameFor", &AtlasWeb::f_ImageNameFor)
-        .function("renameSprite", &AtlasWeb::f_RenameSprite)
-        .function("deleteSprites", &AtlasWeb::f_DeleteSprites)
-        .function("scanReferences", &AtlasWeb::f_ScanReferences)
-        .function("snapshot", &AtlasWeb::f_Snapshot)
-        .function("restore", &AtlasWeb::f_Restore)
-        .function("keepSnapshots", &AtlasWeb::f_KeepSnapshots)
-        .function("outputDirs", &AtlasWeb::f_OutputDirs)
-        .function("saveAll", &AtlasWeb::f_SaveAll)
-        .function("extract", &AtlasWeb::f_Extract)
-        .function("resolve", &AtlasWeb::f_Resolve)
-        .function("build", &AtlasWeb::f_Build)
-        .function("pageCount", &AtlasWeb::f_PageCount)
-        .function("getPageRGBA", &AtlasWeb::f_GetPageRGBA)
-        .function("getPagePng", &AtlasWeb::f_GetPagePng)
-        .function("getRegionRGBA", &AtlasWeb::f_GetRegionRGBA)
-        .function("getRegionPng", &AtlasWeb::f_GetRegionPng)
-        .function("exportFiles", &AtlasWeb::f_ExportFiles)
-        .function("importAtlas", &AtlasWeb::f_ImportAtlas)
-        .function("formats", &AtlasWeb::f_Formats);
+        .function("writeFile", &cAtlasWeb::f_WriteFile)
+        .function("readFile", &cAtlasWeb::f_ReadFile)
+        .function("removeFile", &cAtlasWeb::f_RemoveFile)
+        .function("exists", &cAtlasWeb::f_Exists)
+        .function("listFiles", &cAtlasWeb::f_ListFiles)
+        .function("newProject", &cAtlasWeb::f_NewProject)
+        .function("setProject", &cAtlasWeb::f_SetProject)
+        .function("getProject", &cAtlasWeb::f_GetProject)
+        .function("projectPath", &cAtlasWeb::f_ProjectPath)
+        .function("resolvePath", &cAtlasWeb::f_ResolvePath)
+        .function("relativize", &cAtlasWeb::f_Relativize)
+        .function("inspect", &cAtlasWeb::f_Inspect)
+        .function("openProject", &cAtlasWeb::f_OpenProject)
+        .function("setImageBytes", &cAtlasWeb::f_SetImageBytes)
+        .function("setImageFile", &cAtlasWeb::f_SetImageFile)
+        .function("hasImage", &cAtlasWeb::f_HasImage)
+        .function("imageNames", &cAtlasWeb::f_ImageNames)
+        .function("imageNameFor", &cAtlasWeb::f_ImageNameFor)
+        .function("renameSprite", &cAtlasWeb::f_RenameSprite)
+        .function("deleteSprites", &cAtlasWeb::f_DeleteSprites)
+        .function("scanReferences", &cAtlasWeb::f_ScanReferences)
+        .function("snapshot", &cAtlasWeb::f_Snapshot)
+        .function("restore", &cAtlasWeb::f_Restore)
+        .function("keepSnapshots", &cAtlasWeb::f_KeepSnapshots)
+        .function("outputDirs", &cAtlasWeb::f_OutputDirs)
+        .function("saveAll", &cAtlasWeb::f_SaveAll)
+        .function("extract", &cAtlasWeb::f_Extract)
+        .function("resolve", &cAtlasWeb::f_Resolve)
+        .function("build", &cAtlasWeb::f_Build)
+        .function("pageCount", &cAtlasWeb::f_PageCount)
+        .function("getPageRGBA", &cAtlasWeb::f_GetPageRGBA)
+        .function("getPagePng", &cAtlasWeb::f_GetPagePng)
+        .function("getRegionRGBA", &cAtlasWeb::f_GetRegionRGBA)
+        .function("getRegionPng", &cAtlasWeb::f_GetRegionPng)
+        .function("exportFiles", &cAtlasWeb::f_ExportFiles)
+        .function("importAtlas", &cAtlasWeb::f_ImportAtlas)
+        .function("formats", &cAtlasWeb::f_Formats);
     emscripten::function("cliMain", &f_CliMain);
 }

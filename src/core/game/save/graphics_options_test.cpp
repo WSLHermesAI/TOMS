@@ -12,18 +12,18 @@ static int g_iFail = 0;
 int main() {
     using namespace toms::gfx;
     // The defaults: a phone gets the 720 3D view, simple light and fog, one stair light; a desktop everything.
-    const Resolved l_oPhone = f_Resolve(nullptr, true);
+    const sResolved l_oPhone = f_Resolve(nullptr, true);
     CHECK(l_oPhone.m_iRes3DShort == 720, "a phone's 3D view is 720 high");
     CHECK(l_oPhone.m_bSimpleLight && l_oPhone.m_bSimpleFog, "a phone's light and fog are simple");
     CHECK(l_oPhone.m_iStairLights == 1, "a phone has one stair light");
     CHECK(l_oPhone.m_iFps == 0 && l_oPhone.m_bShadows, "a phone's frame rate is the screen's");
-    const Resolved l_oDesk = f_Resolve(nullptr, false);
+    const sResolved l_oDesk = f_Resolve(nullptr, false);
     CHECK(l_oDesk.m_iRes3DShort == 0 && !l_oDesk.m_bSimpleLight && !l_oDesk.m_bSimpleFog, "a desktop: full");
     CHECK(l_oDesk.m_iStairLights == 3 && l_oDesk.m_bShadows, "a desktop: three stair lights, shadows");
 
     // A choice wins over the default; -1 or out of range is the default.
     int l_arrC[g_iCount] = {3, 0, 2, 2, 0, 1};
-    const Resolved l_oChosen = f_Resolve(l_arrC, true);
+    const sResolved l_oChosen = f_Resolve(l_arrC, true);
     CHECK(l_oChosen.m_iRes3DShort == 540 && !l_oChosen.m_bSimpleLight && l_oChosen.m_iStairLights == 0, "chosen: 540, full, none");
     CHECK(l_oChosen.m_iFps == 30 && !l_oChosen.m_bSimpleFog && !l_oChosen.m_bShadows, "chosen: 30 fps, smooth fog, no shadows");
     CHECK(f_Choice(g_iRes3D, 9, true) == 2 && f_Choice(g_iRes3D, -1, false) == 0, "out of range = the default");
@@ -44,14 +44,14 @@ int main() {
     CHECK(l_uW == 1600 && l_uH == 900, "0: the screen's own");
 
     // settings.json: only the chosen options are written, under "graphics"; a bad value reads as -1.
-    toms::GameSettings l_oS;
+    toms::sGameSettings l_oS;
     CHECK(!toms::f_ToJson(l_oS).contains("graphics"), "nothing chosen: no \"graphics\"");
     l_oS.m_arrGfx[g_iRes3D] = 2;
     l_oS.m_arrGfx[g_iFrameRate] = 1;
     nlohmann::json l_jJ = toms::f_ToJson(l_oS);
     CHECK(l_jJ["graphics"].size() == 2 && l_jJ["graphics"]["res3d"] == 2 && l_jJ["graphics"]["frameRate"] == 1, "two chosen, two written");
     l_jJ["graphics"]["shadows"] = 7;
-    const toms::GameSettings l_oBack = toms::f_GameSettingsFromJson(l_jJ);
+    const toms::sGameSettings l_oBack = toms::f_GameSettingsFromJson(l_jJ);
     CHECK(l_oBack.m_arrGfx[g_iRes3D] == 2 && l_oBack.m_arrGfx[g_iFrameRate] == 1, "read back");
     CHECK(l_oBack.m_arrGfx[g_iShadows] == -1 && l_oBack.m_arrGfx[g_iLighting] == -1, "out of range and missing: -1");
 

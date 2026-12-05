@@ -31,7 +31,7 @@ using stage::Json;
 using StageText::f_Q;
 
 namespace {
-QPointer<ObjectWindow> g_oOpen;
+QPointer<cObjectWindow> g_oOpen;
 
 // A new type's id: lowercase letters, Chinese (or any other script's) characters, digits and _ -- it becomes a JSON key,
 // part of "monster:<id>" and text keys ("item.<id>.name"), and an NPC's file name (npcs/<id>.json), so no spaces and none
@@ -45,21 +45,21 @@ std::string f_CatOf(const std::string& l_strSem) { return l_strSem.substr(0, l_s
 std::string f_IdOf(const std::string& l_strSem) { const size_t l_nC = l_strSem.find(':'); return l_nC == std::string::npos ? std::string() : l_strSem.substr(l_nC + 1); }
 
 QString f_Verb(const std::string& l_strCat) {
-    if (l_strCat == "monster") return ObjectWindow::tr("defeats this monster");
-    if (l_strCat == "item" || l_strCat == "key") return ObjectWindow::tr("picks this up");
-    if (l_strCat == "door" || l_strCat == "gate") return ObjectWindow::tr("opens this");
-    if (l_strCat == "npc") return ObjectWindow::tr("talks to this NPC");
-    return ObjectWindow::tr("steps here");
+    if (l_strCat == "monster") return cObjectWindow::tr("defeats this monster");
+    if (l_strCat == "item" || l_strCat == "key") return cObjectWindow::tr("picks this up");
+    if (l_strCat == "door" || l_strCat == "gate") return cObjectWindow::tr("opens this");
+    if (l_strCat == "npc") return cObjectWindow::tr("talks to this NPC");
+    return cObjectWindow::tr("steps here");
 }
 
 QString f_CatName(const std::string& l_strCat) {
-    if (l_strCat == "monster") return ObjectWindow::tr("monster");
-    if (l_strCat == "item") return ObjectWindow::tr("item");
-    if (l_strCat == "story") return ObjectWindow::tr("door and key");
-    return ObjectWindow::tr("NPC");
+    if (l_strCat == "monster") return cObjectWindow::tr("monster");
+    if (l_strCat == "item") return cObjectWindow::tr("item");
+    if (l_strCat == "story") return cObjectWindow::tr("door and key");
+    return cObjectWindow::tr("NPC");
 }
 
-std::vector<std::string> f_CopyChoices(stage::Project& l_oP, const std::string& l_strCat) {
+std::vector<std::string> f_CopyChoices(stage::cProject& l_oP, const std::string& l_strCat) {
     if (l_strCat == "monster") return l_oP.f_EnemyIds();
     if (l_strCat == "npc") { std::vector<std::string> l_vOut; for (const auto& [l_strId, l_jN] : l_oP.m_mapNpcs) { (void)l_jN; l_vOut.push_back(l_strId); } return l_vOut; }
     // "story": a key item that opens its own gate (the palette's doors, keys and gates)
@@ -70,9 +70,9 @@ std::vector<std::string> f_CopyChoices(stage::Project& l_oP, const std::string& 
 }
 }  // namespace
 
-ObjectWindow* ObjectWindow::f_Current() { return g_oOpen; }
+cObjectWindow* cObjectWindow::f_Current() { return g_oOpen; }
 
-ObjectWindow::ObjectWindow(StageEditor* l_pEd, Kind l_eKind) : QDialog(l_pEd), m_pEd(l_pEd), m_eKind(l_eKind) {
+cObjectWindow::cObjectWindow(cStageEditor* l_pEd, eKind l_eKind) : QDialog(l_pEd), m_pEd(l_pEd), m_eKind(l_eKind) {
     setAttribute(Qt::WA_DeleteOnClose);
     // A type's window follows the palette and leaves the editor usable (a tool window over it); an object's or a new
     // type's is answered first.
@@ -105,21 +105,21 @@ ObjectWindow::ObjectWindow(StageEditor* l_pEd, Kind l_eKind) : QDialog(l_pEd), m
     l_pFoot->addWidget(m_pApply);
     l_pLay->addLayout(l_pFoot);
     connect(l_pCancel, &QPushButton::clicked, this, &QDialog::reject);
-    connect(m_pApply, &QPushButton::clicked, this, &ObjectWindow::f_Apply);
-    connect(m_pDel, &QPushButton::clicked, this, &ObjectWindow::f_DoDelete);
+    connect(m_pApply, &QPushButton::clicked, this, &cObjectWindow::f_Apply);
+    connect(m_pDel, &QPushButton::clicked, this, &cObjectWindow::f_DoDelete);
 }
 
-void ObjectWindow::f_OpenObject(StageEditor* l_pEd, int l_iX, int l_iY) {
-    stage::StageDoc* l_pD = l_pEd->f_CurDoc();
+void cObjectWindow::f_OpenObject(cStageEditor* l_pEd, int l_iX, int l_iY) {
+    stage::sStageDoc* l_pD = l_pEd->f_CurDoc();
     if (!l_pD) return;
     const std::string l_strSem = l_pEd->f_Project().f_SemAt(*l_pD, l_iX, l_iY);
-    if (!stage::Project::f_IsEntity(l_strSem)) return;
+    if (!stage::cProject::f_IsEntity(l_strSem)) return;
     if (g_oOpen) g_oOpen->close();
-    auto* l_pW = new ObjectWindow(l_pEd, Object);
+    auto* l_pW = new cObjectWindow(l_pEd, Object);
     l_pW->m_iX = l_iX;
     l_pW->m_iY = l_iY;
     l_pW->m_strSem = l_strSem;
-    const Json* l_pO = stage::Project::f_ObjOf(*l_pD, l_iX, l_iY);
+    const Json* l_pO = stage::cProject::f_ObjOf(*l_pD, l_iX, l_iY);
     l_pW->m_jW = Json{{"look", l_pO && l_pO->contains("look") ? (*l_pO)["look"] : Json::object()},
                   {"events", l_pO && l_pO->contains("events") ? (*l_pO)["events"] : Json::array()}};
     g_oOpen = l_pW;
@@ -127,7 +127,7 @@ void ObjectWindow::f_OpenObject(StageEditor* l_pEd, int l_iX, int l_iY) {
     l_pW->show();
 }
 
-void ObjectWindow::f_OpenType(StageEditor* l_pEd, const std::string& l_strSem) {
+void cObjectWindow::f_OpenType(cStageEditor* l_pEd, const std::string& l_strSem) {
     if (!l_pEd->f_Project().f_TypeRec(l_strSem)) { l_pEd->f_Toast(tr("%1 has no record to edit.").arg(f_Q(l_strSem))); return; }
     if (g_oOpen && g_oOpen->m_eKind == Type) {   // the open type window shows this one, where it is
         if (g_oOpen->m_strSem == l_strSem) { g_oOpen->raise(); return; }
@@ -138,14 +138,14 @@ void ObjectWindow::f_OpenType(StageEditor* l_pEd, const std::string& l_strSem) {
         return;
     }
     if (g_oOpen) g_oOpen->close();
-    auto* l_pW = new ObjectWindow(l_pEd, Type);
+    auto* l_pW = new cObjectWindow(l_pEd, Type);
     l_pW->f_LoadType(l_strSem);
     g_oOpen = l_pW;
     l_pW->f_Render();
     l_pW->show();
 }
 
-void ObjectWindow::f_LoadType(const std::string& l_strSem) {
+void cObjectWindow::f_LoadType(const std::string& l_strSem) {
     const Json* l_pR = m_pEd->f_Project().f_TypeRec(l_strSem);
     m_strSem = l_strSem;
     m_strCat = f_CatOf(l_strSem);
@@ -159,9 +159,9 @@ void ObjectWindow::f_LoadType(const std::string& l_strSem) {
     m_mapOrigTexts = m_mapTexts;
 }
 
-bool ObjectWindow::f_Dirty() const { return m_eKind == Type && (m_jW != m_jOrig || m_mapTexts != m_mapOrigTexts); }
+bool cObjectWindow::f_Dirty() const { return m_eKind == Type && (m_jW != m_jOrig || m_mapTexts != m_mapOrigTexts); }
 
-bool ObjectWindow::f_ConfirmLeave() {
+bool cObjectWindow::f_ConfirmLeave() {
     if (!f_Dirty()) return true;
     QMessageBox l_oBox(QMessageBox::Question, tr("Changes not applied"),
                     tr("%1 has changes that are not applied yet.").arg(f_Q(m_pEd->f_Project().f_NameOf(m_strSem))), QMessageBox::NoButton, this);
@@ -174,9 +174,9 @@ bool ObjectWindow::f_ConfirmLeave() {
     return l_oBox.clickedButton() == l_pDiscardB;
 }
 
-void ObjectWindow::f_OpenNew(StageEditor* l_pEd, const std::string& l_strCat, const std::string& l_strBrush, const std::string& l_strGroup) {
+void cObjectWindow::f_OpenNew(cStageEditor* l_pEd, const std::string& l_strCat, const std::string& l_strBrush, const std::string& l_strGroup) {
     if (g_oOpen) g_oOpen->close();
-    auto* l_pW = new ObjectWindow(l_pEd, New);
+    auto* l_pW = new cObjectWindow(l_pEd, New);
     l_pW->m_strCat = l_strCat;
     l_pW->m_strGroup = l_strGroup;
     l_pW->m_strBrushPrefix = !l_strBrush.empty() ? l_strBrush : l_strCat == "story" ? std::string("gate:") : l_strCat + ":";
@@ -189,14 +189,14 @@ void ObjectWindow::f_OpenNew(StageEditor* l_pEd, const std::string& l_strCat, co
 
 // ---- the look being edited -------------------------------------------------------------------------------------------
 
-Json ObjectWindow::f_Look() const {
+Json cObjectWindow::f_Look() const {
     if (m_eKind == Object) return m_jW["look"];
     Json l_jL = m_jW.contains("look") && m_jW["look"].is_object() ? m_jW["look"] : Json::object();
     if (m_jW.contains("sprite") && m_jW["sprite"].is_string()) l_jL["sprite"] = m_jW["sprite"];
     return l_jL;
 }
 
-void ObjectWindow::f_SetLook(const std::string& l_strKey, const Json& l_jV) {
+void cObjectWindow::f_SetLook(const std::string& l_strKey, const Json& l_jV) {
     if (m_eKind == Object) {
         if (l_jV.is_null()) m_jW["look"].erase(l_strKey);
         else m_jW["look"][l_strKey] = l_jV;
@@ -216,12 +216,12 @@ void ObjectWindow::f_SetLook(const std::string& l_strKey, const Json& l_jV) {
     }
 }
 
-void ObjectWindow::f_SetLookSprite(const std::string& l_strSprite) {
+void cObjectWindow::f_SetLookSprite(const std::string& l_strSprite) {
     f_SetLook("sprite", l_strSprite.empty() ? Json() : Json(l_strSprite));
     f_Render();
 }
 
-void ObjectWindow::f_LinkEvent(const std::string& l_strId) {
+void cObjectWindow::f_LinkEvent(const std::string& l_strId) {
     if (m_eKind != Object || l_strId.empty()) return;
     if (!m_pEd->f_Project().f_Event(l_strId)) { m_pEd->f_Toast(tr("No event %1.").arg(f_Q(l_strId)), true); return; }
     Json& l_jEvs = m_jW["events"];
@@ -229,15 +229,15 @@ void ObjectWindow::f_LinkEvent(const std::string& l_strId) {
     f_Render();
 }
 
-void ObjectWindow::f_SetNewId(const std::string& l_strId, const std::string& l_strFrom) {
+void cObjectWindow::f_SetNewId(const std::string& l_strId, const std::string& l_strFrom) {
     m_strId = l_strId;
     if (!l_strFrom.empty()) m_strFrom = l_strFrom;
 }
 
 // ---- rendering -----------------------------------------------------------------------------------------------------
 
-void ObjectWindow::f_Render() {
-    stage::Project& l_oP = m_pEd->f_Project();
+void cObjectWindow::f_Render() {
+    stage::cProject& l_oP = m_pEd->f_Project();
     const int l_iKeepTab = m_iTab;
     m_pTabs->blockSignals(true);
     while (m_pTabs->count()) { QWidget* l_pW = m_pTabs->widget(0); m_pTabs->removeTab(0); l_pW->deleteLater(); }
@@ -254,7 +254,7 @@ void ObjectWindow::f_Render() {
         m_pTabs->addTab(f_EventsTab(), tr("Events"));
     } else if (m_eKind == Type) {
         setWindowTitle(tr("Type details"));
-        const std::string l_strFile = m_strCat == "monster" ? stage::Project::f_EnemiesPath() : m_strCat == "item" ? stage::Project::f_ItemsPath() : stage::Project::f_NpcPath(m_strId);
+        const std::string l_strFile = m_strCat == "monster" ? stage::cProject::f_EnemiesPath() : m_strCat == "item" ? stage::cProject::f_ItemsPath() : stage::cProject::f_NpcPath(m_strId);
         m_pHead->setText(QStringLiteral("<b>%1</b> <span style='color:#8b929c'>%2 · %3</span>")
                             .arg(f_Q(l_oP.f_NameOf(m_strSem)).toHtmlEscaped(), f_Q(m_strSem).toHtmlEscaped(), f_Q(l_strFile)));
         m_pDel->setText(tr("Delete this type"));
@@ -283,9 +283,9 @@ void ObjectWindow::f_Render() {
     m_pTabs->blockSignals(false);
 }
 
-QWidget* ObjectWindow::f_LookTab() {
-    stage::Project& l_oP = m_pEd->f_Project();
-    SpriteBank& l_oBank = m_pEd->f_Bank();
+QWidget* cObjectWindow::f_LookTab() {
+    stage::cProject& l_oP = m_pEd->f_Project();
+    cSpriteBank& l_oBank = m_pEd->f_Bank();
     const Json l_jLk = f_Look();
     const Json l_jBase = m_eKind == Object ? l_oP.f_TypeLook(m_strSem) : Json();
     auto* l_pW = new QWidget;
@@ -436,8 +436,8 @@ QWidget* ObjectWindow::f_LookTab() {
     return l_pW;
 }
 
-QWidget* ObjectWindow::f_EventsTab() {
-    stage::Project& l_oP = m_pEd->f_Project();
+QWidget* cObjectWindow::f_EventsTab() {
+    stage::cProject& l_oP = m_pEd->f_Project();
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     auto* l_pIntro = new QLabel(tr("Linked events fire when the player %1 (a talk event becomes a topic).").arg(f_Verb(f_CatOf(m_strSem))));
@@ -448,7 +448,7 @@ QWidget* ObjectWindow::f_EventsTab() {
     if (l_jEvs.empty()) l_pV->addWidget(new QLabel(tr("No linked events.")));
     for (const Json& l_jE : l_jEvs) {
         const std::string l_strId = l_jE.get<std::string>();
-        const stage::Event* l_pEv = l_oP.f_Event(l_strId);
+        const stage::sEvent* l_pEv = l_oP.f_Event(l_strId);
         auto* l_pRow = new QHBoxLayout();
         auto* l_pLbl = new QLabel(l_pEv ? QStringLiteral("%1 · %2").arg(f_Q(l_strId), f_Q(l_pEv->m_strKind)) : QStringLiteral("%1 ⛔").arg(f_Q(l_strId)));
         if (!l_pEv) l_pLbl->setStyleSheet(QStringLiteral("color: #ff9b9b"));
@@ -472,7 +472,7 @@ QWidget* ObjectWindow::f_EventsTab() {
     auto* l_pBox = new QComboBox;
     l_pBox->setEditable(true);
     l_pBox->setInsertPolicy(QComboBox::NoInsert);
-    for (const stage::Event& l_oE : l_oP.m_vEvents) {
+    for (const stage::sEvent& l_oE : l_oP.m_vEvents) {
         if (std::find(l_jEvs.begin(), l_jEvs.end(), Json(l_oE.m_strId)) != l_jEvs.end()) continue;
         const QString l_oTitle = f_Q(l_oP.f_Localized(Json(l_oE.m_strTitle)));
         l_pBox->addItem(f_Q(l_oE.m_strId) + (l_oTitle.isEmpty() || l_oTitle == f_Q(l_oE.m_strTitle) ? QString() : QStringLiteral("  —  ") + l_oTitle), f_Q(l_oE.m_strId));
@@ -495,8 +495,8 @@ QWidget* ObjectWindow::f_EventsTab() {
     return l_pW;
 }
 
-QWidget* ObjectWindow::f_DataTab() {
-    stage::Project& l_oP = m_pEd->f_Project();
+QWidget* cObjectWindow::f_DataTab() {
+    stage::cProject& l_oP = m_pEd->f_Project();
     auto* l_pW = new QWidget;
     auto* l_pForm = new QFormLayout(l_pW);
     auto l_fnNum = [&](const char* l_pszKey, const QString& l_oLabel) {
@@ -606,7 +606,7 @@ QWidget* ObjectWindow::f_DataTab() {
     return l_pW;
 }
 
-QWidget* ObjectWindow::f_NewForm() {
+QWidget* cObjectWindow::f_NewForm() {
     auto* l_pW = new QWidget;
     auto* l_pForm = new QFormLayout(l_pW);
     auto* l_pId = new QLineEdit(f_Q(m_strId));
@@ -633,15 +633,15 @@ QWidget* ObjectWindow::f_NewForm() {
 
 // ---- apply / delete --------------------------------------------------------------------------------------------------
 
-void ObjectWindow::f_Apply() {
-    stage::Project& l_oP = m_pEd->f_Project();
+void cObjectWindow::f_Apply() {
+    stage::cProject& l_oP = m_pEd->f_Project();
     if (m_eKind == Object) {
         Json l_jO = Json::object();
         if (!m_jW["look"].empty()) l_jO["look"] = m_jW["look"];
         if (!m_jW["events"].empty()) l_jO["events"] = m_jW["events"];
         const std::string l_strKey = std::to_string(m_iX) + "," + std::to_string(m_iY);
-        m_pEd->f_Edit(tr("Object settings: %1").arg(f_Q(l_oP.f_NameOf(m_strSem))), [&](stage::StageDoc& l_oD) {
-            if (const Json* l_pOld = stage::Project::f_ObjOf(l_oD, m_iX, m_iY); l_pOld && l_pOld->contains("uid"))
+        m_pEd->f_Edit(tr("Object settings: %1").arg(f_Q(l_oP.f_NameOf(m_strSem))), [&](stage::sStageDoc& l_oD) {
+            if (const Json* l_pOld = stage::cProject::f_ObjOf(l_oD, m_iX, m_iY); l_pOld && l_pOld->contains("uid"))
                 l_jO["uid"] = (*l_pOld)["uid"];   // its save id stays (docs/gameplay/05_SAVE_SYSTEM.md)
             if (!l_oD.m_jSt.contains("objects") || !l_oD.m_jSt["objects"].is_object()) l_oD.m_jSt["objects"] = Json::object();
             if (!l_jO.empty()) l_oD.m_jSt["objects"][l_strKey] = l_jO;
@@ -664,7 +664,7 @@ void ObjectWindow::f_Apply() {
         const Json l_jIdText = Json{{"zh_TW", l_strId}, {"en", l_strId}};
         if (m_strCat == "monster") {
             l_jSrc["name"] = l_jIdText;
-            l_oP.m_mapDataFiles[stage::Project::f_EnemiesPath()].m_jObj[l_strId] = l_jSrc;
+            l_oP.m_mapDataFiles[stage::cProject::f_EnemiesPath()].m_jObj[l_strId] = l_jSrc;
         } else if (l_strCat == "item") {
             if (l_bStory) {   // a door and its key: the key opens its gate ("opens"), shown in Doors and Keys
                 l_jSrc["type"] = "story";
@@ -674,7 +674,7 @@ void ObjectWindow::f_Apply() {
             l_jSrc["desc"] = "item." + l_strId + ".desc";
             l_oP.m_mapTextEdits["item." + l_strId + ".name"] = l_jIdText;
             l_oP.m_mapTextEdits["item." + l_strId + ".desc"] = Json{{"zh_TW", ""}, {"en", ""}};
-            l_oP.m_mapDataFiles[stage::Project::f_ItemsPath()].m_jObj[l_strId] = l_jSrc;
+            l_oP.m_mapDataFiles[stage::cProject::f_ItemsPath()].m_jObj[l_strId] = l_jSrc;
         } else {   // a new NPC: its file, and a first chat line (a one-page dialogue to rewrite in the event editor)
             Json l_jNpc = Json::object();
             l_jNpc["npcId"] = l_strId;
@@ -684,12 +684,12 @@ void ObjectWindow::f_Apply() {
             if (l_jSrc.contains("sprite")) l_jNpc["sprite"] = l_jSrc["sprite"];
             if (l_jSrc.contains("look")) l_jNpc["look"] = l_jSrc["look"];
             l_oP.m_mapTextEdits["npc." + l_strId + ".name"] = l_jIdText;
-            stage::DataFile l_oDf;
+            stage::sDataFile l_oDf;
             l_oDf.m_jObj = l_jNpc;
-            l_oP.m_mapDataFiles[stage::Project::f_NpcPath(l_strId)] = l_oDf;
-            const std::string l_strDlg = stage::Project::f_DialoguePath(l_strId);
+            l_oP.m_mapDataFiles[stage::cProject::f_NpcPath(l_strId)] = l_oDf;
+            const std::string l_strDlg = stage::cProject::f_DialoguePath(l_strId);
             if (!l_oP.m_mapDataFiles.count(l_strDlg) && !QFileInfo::exists(f_Q(l_oP.f_Abs(l_strDlg)))) {   // never over a dialogue already there
-                stage::DataFile l_oDd;
+                stage::sDataFile l_oDd;
                 l_oDd.m_jObj = Json{{"npcId", l_strId}, {"start", "root"},
                               {"nodes", Json{{"root", Json{{"text", Json{{"zh_TW", "……"}, {"en", "..."}}},
                                                            {"choices", Json::array({Json{{"label", Json{{"zh_TW", "……"}, {"en", "..."}}}, {"next", nullptr}}})}}}}}};
@@ -704,14 +704,14 @@ void ObjectWindow::f_Apply() {
         m_pEd->f_Toast(tr("%1 created: set its data and look here, then Save.").arg(f_Q(l_strId)));
         close();
         f_OpenType(m_pEd, l_strSem);
-        if (ObjectWindow* l_pW = g_oOpen; l_pW && l_pW->m_eKind == Type) {
+        if (cObjectWindow* l_pW = g_oOpen; l_pW && l_pW->m_eKind == Type) {
             l_pW->m_iTab = 1;   // Data
             l_pW->f_Render();
         }
         return;
     }
     // a type: the working copy replaces the record; changed names go to text.json
-    const std::string l_strPath = m_strCat == "monster" ? stage::Project::f_EnemiesPath() : m_strCat == "item" ? stage::Project::f_ItemsPath() : stage::Project::f_NpcPath(m_strId);
+    const std::string l_strPath = m_strCat == "monster" ? stage::cProject::f_EnemiesPath() : m_strCat == "item" ? stage::cProject::f_ItemsPath() : stage::cProject::f_NpcPath(m_strId);
     if (m_strCat == "npc") l_oP.m_mapDataFiles[l_strPath].m_jObj = m_jW;
     else l_oP.m_mapDataFiles[l_strPath].m_jObj[m_strId] = m_jW;
     for (const auto& [l_strK, l_jV] : m_mapTexts) {
@@ -727,8 +727,8 @@ void ObjectWindow::f_Apply() {
     f_Render();   // stays open: the palette's details window
 }
 
-void ObjectWindow::f_DoDelete() {
-    stage::Project& l_oP = m_pEd->f_Project();
+void cObjectWindow::f_DoDelete() {
+    stage::cProject& l_oP = m_pEd->f_Project();
     if (m_eKind == Object) {   // "Reset": back to the type's look, no events
         m_jW = Json{{"look", Json::object()}, {"events", Json::array()}};
         f_Render();
@@ -736,9 +736,9 @@ void ObjectWindow::f_DoDelete() {
     }
     if (m_eKind != Type || !l_oP.f_TypeUses(m_strSem).empty()) return;
     if (QMessageBox::question(this, tr("Delete this type"), tr("Delete the type %1?").arg(f_Q(m_strId))) != QMessageBox::Yes) return;
-    if (m_strCat == "monster") l_oP.m_mapDataFiles[stage::Project::f_EnemiesPath()].m_jObj.erase(m_strId);
-    else if (m_strCat == "item") l_oP.m_mapDataFiles[stage::Project::f_ItemsPath()].m_jObj.erase(m_strId);
-    else l_oP.m_mapDataFiles[stage::Project::f_NpcPath(m_strId)].m_bDeleted = true;
+    if (m_strCat == "monster") l_oP.m_mapDataFiles[stage::cProject::f_EnemiesPath()].m_jObj.erase(m_strId);
+    else if (m_strCat == "item") l_oP.m_mapDataFiles[stage::cProject::f_ItemsPath()].m_jObj.erase(m_strId);
+    else l_oP.m_mapDataFiles[stage::cProject::f_NpcPath(m_strId)].m_bDeleted = true;
     if (m_pEd->f_View().m_strBrush == m_strSem) m_pEd->f_SetBrush("wall");
     m_pEd->f_TypesChanged();
     m_pEd->f_Toast(tr("%1 deleted (Save writes it).").arg(f_Q(m_strId)));

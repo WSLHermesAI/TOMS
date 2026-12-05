@@ -54,18 +54,18 @@ static std::string f_Ints(std::initializer_list<int> l_oV, const char* l_pszSep 
 
 static std::vector<uint8_t> f_Bytes(const std::string& l_strS) { return std::vector<uint8_t>(l_strS.begin(), l_strS.end()); }
 
-static bool f_DefaultPivot(const Region& l_oR) { return l_oR.m_arrPivot[0] == 0.5f && l_oR.m_arrPivot[1] == 0.5f; }
+static bool f_DefaultPivot(const sRegion& l_oR) { return l_oR.m_arrPivot[0] == 0.5f && l_oR.m_arrPivot[1] == 0.5f; }
 
-std::string f_PageBaseName(const BuildResult& l_oB, int l_iPage) {
+std::string f_PageBaseName(const sBuildResult& l_oB, int l_iPage) {
     return l_oB.m_strName + (l_iPage == 0 ? std::string() : "_" + std::to_string(l_iPage));
 }
 
-static std::string f_PixelFormat(const BuildResult&) { return "RGBA8888"; }
+static std::string f_PixelFormat(const sBuildResult&) { return "RGBA8888"; }
 
 // ---- libGDX / Spine 4 --------------------------------------------------------------------------
 
-static void f_LibgdxPageHeader(std::ostringstream& l_oO, const BuildResult& l_oB, size_t l_nP, bool l_bSpine3) {
-    const Page& l_oPg = l_oB.m_vPages[l_nP];
+static void f_LibgdxPageHeader(std::ostringstream& l_oO, const sBuildResult& l_oB, size_t l_nP, bool l_bSpine3) {
+    const sPage& l_oPg = l_oB.m_vPages[l_nP];
     const std::string l_strFilter = l_oB.m_oSettings.m_strFilter == "Linear" ? "Linear" : "Nearest";
     l_oO << l_oPg.m_strFile << "\n";
     l_oO << "size: " << l_oPg.m_oImage.m_iW << (l_bSpine3 ? "," : ", ") << l_oPg.m_oImage.m_iH << "\n";
@@ -75,12 +75,12 @@ static void f_LibgdxPageHeader(std::ostringstream& l_oO, const BuildResult& l_oB
     if (!l_bSpine3 && l_oB.m_oSettings.m_bPremultiplyAlpha) l_oO << "pma: true\n";
 }
 
-std::string f_ExportLibgdx(const BuildResult& l_oB) {
+std::string f_ExportLibgdx(const sBuildResult& l_oB) {
     std::ostringstream l_oO;
     for (size_t l_nP = 0; l_nP < l_oB.m_vPages.size(); l_nP++) {
         if (l_nP) l_oO << "\n";
         f_LibgdxPageHeader(l_oO, l_oB, l_nP, false);
-        for (const Region& l_oR : l_oB.m_vRegions) {
+        for (const sRegion& l_oR : l_oB.m_vRegions) {
             if (l_oR.m_iPage != (int)l_nP) continue;
             l_oO << l_oR.m_strName << "\n";
             l_oO << "  bounds: " << f_Ints({l_oR.m_oFrame.m_iX, l_oR.m_oFrame.m_iY, l_oR.m_oFrame.m_iW, l_oR.m_oFrame.m_iH}) << "\n";
@@ -102,12 +102,12 @@ std::string f_ExportLibgdx(const BuildResult& l_oB) {
     return l_oO.str();
 }
 
-std::string f_ExportSpine3(const BuildResult& l_oB) {
+std::string f_ExportSpine3(const sBuildResult& l_oB) {
     std::ostringstream l_oO;
     for (size_t l_nP = 0; l_nP < l_oB.m_vPages.size(); l_nP++) {
         l_oO << "\n";   // the old writer starts every page with a blank line
         f_LibgdxPageHeader(l_oO, l_oB, l_nP, true);
-        for (const Region& l_oR : l_oB.m_vRegions) {
+        for (const sRegion& l_oR : l_oB.m_vRegions) {
             if (l_oR.m_iPage != (int)l_nP) continue;
             l_oO << l_oR.m_strName << "\n";
             l_oO << "  rotate: false\n";
@@ -124,8 +124,8 @@ std::string f_ExportSpine3(const BuildResult& l_oB) {
 
 // ---- Cocos plist (TexturePacker format 3) ------------------------------------------------------
 
-std::string f_ExportPlist(const BuildResult& l_oB, int l_iPage) {
-    const Page& l_oPg = l_oB.m_vPages[l_iPage];
+std::string f_ExportPlist(const sBuildResult& l_oB, int l_iPage) {
+    const sPage& l_oPg = l_oB.m_vPages[l_iPage];
     std::ostringstream l_oO;
     auto l_fnStr = [&](const char* l_pszKey, const std::string& l_strV) {
         l_oO << "\t\t\t\t<key>" << l_pszKey << "</key>\n\t\t\t\t<string>" << f_XmlEscape(l_strV) << "</string>\n";
@@ -133,7 +133,7 @@ std::string f_ExportPlist(const BuildResult& l_oB, int l_iPage) {
     l_oO << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
          "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
          "<plist version=\"1.0\">\n\t<dict>\n\t\t<key>frames</key>\n\t\t<dict>\n";
-    for (const Region& l_oR : l_oB.m_vRegions) {
+    for (const sRegion& l_oR : l_oB.m_vRegions) {
         if (l_oR.m_iPage != l_iPage) continue;
         l_oO << "\t\t\t<key>" << f_XmlEscape(l_oR.m_strName) << "</key>\n\t\t\t<dict>\n";
         l_oO << "\t\t\t\t<key>aliases</key>\n\t\t\t\t<array/>\n";
@@ -171,11 +171,11 @@ std::string f_ExportPlist(const BuildResult& l_oB, int l_iPage) {
 
 // ---- TexturePacker JSON hash -------------------------------------------------------------------
 
-std::string f_ExportTpJson(const BuildResult& l_oB, int l_iPage) {
-    const Page& l_oPg = l_oB.m_vPages[l_iPage];
+std::string f_ExportTpJson(const sBuildResult& l_oB, int l_iPage) {
+    const sPage& l_oPg = l_oB.m_vPages[l_iPage];
     ordered_json l_jJ;
     ordered_json l_jFrames = ordered_json::object();
-    for (const Region& l_oR : l_oB.m_vRegions) {
+    for (const sRegion& l_oR : l_oB.m_vRegions) {
         if (l_oR.m_iPage != l_iPage) continue;
         ordered_json l_jF;
         l_jF["frame"] = {{"x", l_oR.m_oFrame.m_iX}, {"y", l_oR.m_oFrame.m_iY}, {"w", l_oR.m_oFrame.m_iW}, {"h", l_oR.m_oFrame.m_iH}};
@@ -194,9 +194,9 @@ std::string f_ExportTpJson(const BuildResult& l_oB, int l_iPage) {
     l_jJ["frames"] = l_jFrames;
     if (l_iPage == 0 && !l_oB.m_vAnimations.empty()) {   // Pixi reads "animations"; frame times go in meta.x
         ordered_json l_jAnims = ordered_json::object();
-        for (const Animation& l_oA : l_oB.m_vAnimations) {
+        for (const sAnimation& l_oA : l_oB.m_vAnimations) {
             ordered_json l_jList = ordered_json::array();
-            for (const AnimFrame& l_oF : l_oA.m_vFrames) l_jList.push_back(l_oF.m_strSprite);
+            for (const sAnimFrame& l_oF : l_oA.m_vFrames) l_jList.push_back(l_oF.m_strSprite);
             l_jAnims[l_oA.m_strName] = l_jList;
         }
         l_jJ["animations"] = l_jAnims;
@@ -210,9 +210,9 @@ std::string f_ExportTpJson(const BuildResult& l_oB, int l_iPage) {
     l_jMeta["scale"] = "1";
     if (l_iPage == 0 && !l_oB.m_vAnimations.empty()) {
         ordered_json l_jXa = ordered_json::object();
-        for (const Animation& l_oA : l_oB.m_vAnimations) {
+        for (const sAnimation& l_oA : l_oB.m_vAnimations) {
             ordered_json l_jTimes = ordered_json::array();
-            for (const AnimFrame& l_oF : l_oA.m_vFrames) l_jTimes.push_back(l_oF.m_fTime);
+            for (const sAnimFrame& l_oF : l_oA.m_vFrames) l_jTimes.push_back(l_oF.m_fTime);
             l_jXa[l_oA.m_strName] = {{"loop", l_oA.m_bLoop}, {"times", l_jTimes}};
         }
         l_jMeta["x"] = {{"animations", l_jXa}};
@@ -223,44 +223,44 @@ std::string f_ExportTpJson(const BuildResult& l_oB, int l_iPage) {
 
 // ---- FM79979 PuzzleImage (.pi) -----------------------------------------------------------------
 
-std::string f_ExportPi(const BuildResult& l_oB, int l_iPage) {
-    const Page& l_oPg = l_oB.m_vPages[l_iPage];
-    std::vector<const Region*> l_vUnits;
-    for (const Region& l_oR : l_oB.m_vRegions)
+std::string f_ExportPi(const sBuildResult& l_oB, int l_iPage) {
+    const sPage& l_oPg = l_oB.m_vPages[l_iPage];
+    std::vector<const sRegion*> l_vUnits;
+    for (const sRegion& l_oR : l_oB.m_vRegions)
         if (l_oR.m_iPage == l_iPage) l_vUnits.push_back(&l_oR);   // already sorted by name, as the old editor wrote them
     std::ostringstream l_oO;
     l_oO << "<!-- Author:TOMS atlas tool -->\n";
     std::string l_strOrder;
-    for (const Region* l_pR : l_vUnits) l_strOrder += (l_strOrder.empty() ? "" : ",") + l_pR->m_strName;
+    for (const sRegion* l_pR : l_vUnits) l_strOrder += (l_strOrder.empty() ? "" : ",") + l_pR->m_strName;
     l_oO << "<PuzzleImage OriginalNameSort=\"" << f_XmlEscape(l_strOrder) << "\" ImageName=\"" << f_XmlEscape(l_oPg.m_strFile)
       << "\" Count=\"" << l_vUnits.size() << "\" GeneratePuzzleimageUnit=\"0\" ImageDistance=\""
       << l_oB.m_oSettings.m_iPadding << "," << l_oB.m_oSettings.m_iPadding << "\">\n";
     const double l_dW = l_oPg.m_oImage.m_iW, l_dH = l_oPg.m_oImage.m_iH;
-    for (const Region* l_pR : l_vUnits) {
+    for (const sRegion* l_pR : l_vUnits) {
         l_oO << "    <PuzzleUnit Name=\"" << f_XmlEscape(l_pR->m_strName) << "\" UV=\"" << f_Num(l_pR->m_oFrame.m_iX / l_dW) << "," << f_Num(l_pR->m_oFrame.m_iY / l_dH)
           << "," << f_Num(l_pR->m_oFrame.f_Right() / l_dW) << "," << f_Num(l_pR->m_oFrame.f_Bottom() / l_dH) << "\" OffsetPos=\"" << l_pR->m_iOffsetX << ","
           << l_pR->m_iOffsetY << "\" Size=\"" << l_pR->m_oFrame.m_iW << "," << l_pR->m_oFrame.m_iH << "\" OriginalSize=\"" << l_pR->m_iOrigW << ","
           << l_pR->m_iOrigH << "\" ShowPosInPI=\"" << l_pR->m_oFrame.m_iX << "," << l_pR->m_oFrame.m_iY << "\" />\n";
     }
-    for (const Region* l_pR : l_vUnits)
+    for (const sRegion* l_pR : l_vUnits)
         if (l_pR->m_bChild && !l_pR->m_bBaked)   // a baked child has its own pixels: a plain unit for the old format
             l_oO << "    <PuzzleUnitChild Name=\"" << f_XmlEscape(l_pR->m_strName) << "\" AttachParent=\"" << f_XmlEscape(l_pR->m_strParent)
               << "\" RelativePos=\"" << f_Fixed2(l_pR->m_oLocal.m_iX) << "," << f_Fixed2(l_pR->m_oLocal.m_iY) << ",0.00\" />\n";
     // Sequence animations whose frames all live on this page.
-    std::vector<const Animation*> l_vAnims;
-    for (const Animation& l_oA : l_oB.m_vAnimations) {
+    std::vector<const sAnimation*> l_vAnims;
+    for (const sAnimation& l_oA : l_oB.m_vAnimations) {
         bool l_bHere = !l_oA.m_vFrames.empty();
-        for (const AnimFrame& l_oF : l_oA.m_vFrames) {
-            const Region* l_pR = l_oB.f_Find(l_oF.m_strSprite);
+        for (const sAnimFrame& l_oF : l_oA.m_vFrames) {
+            const sRegion* l_pR = l_oB.f_Find(l_oF.m_strSprite);
             if (!l_pR || l_pR->m_iPage != l_iPage) l_bHere = false;
         }
         if (l_bHere) l_vAnims.push_back(&l_oA);
     }
     if (!l_vAnims.empty()) {
         l_oO << "    <AnimationData Count=\"" << l_vAnims.size() << "\">\n";
-        for (const Animation* l_pA : l_vAnims) {
+        for (const sAnimation* l_pA : l_vAnims) {
             std::string l_strNames, l_strTimes;
-            for (const AnimFrame& l_oF : l_pA->m_vFrames) { l_strNames += l_oF.m_strSprite + ","; l_strTimes += f_Num(l_oF.m_fTime) + ","; }
+            for (const sAnimFrame& l_oF : l_pA->m_vFrames) { l_strNames += l_oF.m_strSprite + ","; l_strTimes += f_Num(l_oF.m_fTime) + ","; }
             l_oO << "        <AnimationDataUnit Name=\"" << f_XmlEscape(l_pA->m_strName) << "\" Count=\"" << l_pA->m_vFrames.size()
               << "\" ImageList=\"" << f_XmlEscape(l_strNames) << "\" TimeList=\"" << l_strTimes << "\" />\n";
         }
@@ -278,7 +278,7 @@ static std::string f_RcssIdent(const std::string& l_strN) {
     return l_strS;
 }
 
-std::string f_ExportRcss(const BuildResult& l_oB) {
+std::string f_ExportRcss(const sBuildResult& l_oB) {
     std::ostringstream l_oO;
     l_oO << "/* Generated by the TOMS atlas tool -- do not edit; change the .atlasproj and rebuild.\n"
          "   Sprite names: '/' and other characters RCSS does not allow become '-'. */\n";
@@ -286,7 +286,7 @@ std::string f_ExportRcss(const BuildResult& l_oB) {
         l_oO << "\n@spritesheet " << f_RcssIdent(f_PageBaseName(l_oB, (int)l_nP)) << "\n{\n";
         l_oO << "    src: " << l_oB.m_vPages[l_nP].m_strFile << ";\n";
         l_oO << "    resolution: 1x;\n";
-        for (const Region& l_oR : l_oB.m_vRegions)
+        for (const sRegion& l_oR : l_oB.m_vRegions)
             if (l_oR.m_iPage == (int)l_nP)
                 l_oO << "    " << f_RcssIdent(l_oR.m_strName) << ": " << l_oR.m_oFrame.m_iX << "px " << l_oR.m_oFrame.m_iY << "px " << l_oR.m_oFrame.m_iW << "px "
                   << l_oR.m_oFrame.m_iH << "px;\n";
@@ -297,11 +297,11 @@ std::string f_ExportRcss(const BuildResult& l_oB) {
 
 // ---- all files ---------------------------------------------------------------------------------
 
-bool f_ExportFiles(const BuildResult& l_oB, const std::vector<std::string>& l_vFormats, std::vector<ExportFile>& l_vOut, std::string* l_pErr) {
+bool f_ExportFiles(const sBuildResult& l_oB, const std::vector<std::string>& l_vFormats, std::vector<sExportFile>& l_vOut, std::string* l_pErr) {
     l_vOut.clear();
     for (const std::string& l_strF : l_vFormats)
         if (!f_IsExportFormat(l_strF)) { if (l_pErr) *l_pErr = "unknown export format '" + l_strF + "'"; return false; }
-    for (const Page& l_oP : l_oB.m_vPages) {
+    for (const sPage& l_oP : l_oB.m_vPages) {
         if (!l_oP.m_oImage.f_Valid()) { if (l_pErr) *l_pErr = "page " + l_oP.m_strFile + " has no pixels (built without compositing)"; return false; }
         l_vOut.push_back({l_oP.m_strFile, f_EncodePng(l_oP.m_oImage)});
     }
@@ -317,11 +317,11 @@ bool f_ExportFiles(const BuildResult& l_oB, const std::vector<std::string>& l_vF
     return true;
 }
 
-bool f_WriteFiles(const std::string& l_strDir, const std::vector<ExportFile>& l_vFiles, std::string* l_pErr,
+bool f_WriteFiles(const std::string& l_strDir, const std::vector<sExportFile>& l_vFiles, std::string* l_pErr,
                 std::vector<std::string>* l_pChanged) {
     std::error_code l_oEc;
     fs::create_directories(f_U8path(l_strDir), l_oEc);
-    for (const ExportFile& l_oF : l_vFiles) {
+    for (const sExportFile& l_oF : l_vFiles) {
         const std::string l_strPath = f_JoinPath(l_strDir, l_oF.m_strName);
         // Leave an unchanged file alone, so its timestamp does not trigger rebuilds downstream.
         {
@@ -365,13 +365,13 @@ static std::vector<double> f_Numbers(const std::string& l_strS) {
 
 static int f_Ri(double l_dV) { return (int)std::lround(l_dV); }
 
-static bool f_LoadPage(const std::string& l_strDir, const std::string& l_strFile, Page& l_oPg, std::string* l_pErr) {
+static bool f_LoadPage(const std::string& l_strDir, const std::string& l_strFile, sPage& l_oPg, std::string* l_pErr) {
     l_oPg.m_strFile = l_strFile;
     return f_LoadImage(f_JoinPath(l_strDir, l_strFile), l_oPg.m_oImage, l_pErr);
 }
 
-bool f_ImportPi(const std::string& l_strPath, BuildResult& l_oOut, std::string* l_pErr) {
-    l_oOut = BuildResult();
+bool f_ImportPi(const std::string& l_strPath, sBuildResult& l_oOut, std::string* l_pErr) {
+    l_oOut = sBuildResult();
     std::string l_strText;
     if (!f_ReadText(l_strPath, l_strText, l_pErr)) return false;
     std::string l_strXerr;
@@ -383,20 +383,20 @@ bool f_ImportPi(const std::string& l_strPath, BuildResult& l_oOut, std::string* 
     std::string l_strImgFile = l_strImage;
     // Binary exports point at .pngb (Huffman); the plain .png is normally next to it.
     if (l_strImgFile.size() > 5 && l_strImgFile.substr(l_strImgFile.size() - 5) == ".pngb") l_strImgFile.resize(l_strImgFile.size() - 1);
-    Page l_oPg;
+    sPage l_oPg;
     if (!f_LoadPage(f_ParentDir(l_strPath), l_strImgFile, l_oPg, l_pErr)) return false;
     l_oOut.m_strName = f_FileStem(l_strPath);
     const double l_dW = l_oPg.m_oImage.m_iW, l_dH = l_oPg.m_oImage.m_iH;
     l_oOut.m_vPages.push_back(std::move(l_oPg));
     for (const auto& l_upC : l_upRoot->m_vChildren) {
         if (l_upC->m_strName == "PuzzleUnit") {
-            Region l_oR;
+            sRegion l_oR;
             l_oR.m_strName = l_upC->f_AttrOr("Name");
             const std::vector<double> l_vSize = f_Numbers(l_upC->f_AttrOr("Size"));
             const std::vector<double> l_vOff = f_Numbers(l_upC->f_AttrOr("OffsetPos", "0,0"));
             const std::vector<double> l_vShow = f_Numbers(l_upC->f_AttrOr("ShowPosInPI"));
             const std::vector<double> l_vUv = f_Numbers(l_upC->f_AttrOr("UV"));
-            if (l_vSize.size() < 2) { l_oOut.m_vDiagnostics.push_back({Diagnostic::Warning, l_oR.m_strName, "PuzzleUnit has no Size; skipped"}); continue; }
+            if (l_vSize.size() < 2) { l_oOut.m_vDiagnostics.push_back({sDiagnostic::Warning, l_oR.m_strName, "PuzzleUnit has no Size; skipped"}); continue; }
             l_oR.m_oFrame.m_iW = f_Ri(l_vSize[0]); l_oR.m_oFrame.m_iH = f_Ri(l_vSize[1]);
             if (l_vShow.size() >= 2) { l_oR.m_oFrame.m_iX = f_Ri(l_vShow[0]); l_oR.m_oFrame.m_iY = f_Ri(l_vShow[1]); }
             else if (l_vUv.size() >= 2) { l_oR.m_oFrame.m_iX = f_Ri(l_vUv[0] * l_dW); l_oR.m_oFrame.m_iY = f_Ri(l_vUv[1] * l_dH); }
@@ -408,7 +408,7 @@ bool f_ImportPi(const std::string& l_strPath, BuildResult& l_oOut, std::string* 
         } else if (l_upC->m_strName == "AnimationData") {
             for (const auto& l_upA : l_upC->m_vChildren) {
                 if (l_upA->m_strName != "AnimationDataUnit") continue;
-                Animation l_oAn;
+                sAnimation l_oAn;
                 l_oAn.m_strName = l_upA->f_AttrOr("Name");
                 std::vector<std::string> l_vNames;
                 std::string l_strCur;
@@ -423,21 +423,21 @@ bool f_ImportPi(const std::string& l_strPath, BuildResult& l_oOut, std::string* 
             }
         }
     }
-    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const Region& l_oA, const Region& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
+    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const sRegion& l_oA, const sRegion& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
     // PuzzleUnitChild: the unit shares its parent's pixels. Its rect in the parent's original
     // pixels follows from where both originals sit in the atlas.
     for (const auto& l_upC : l_upRoot->m_vChildren) {
         if (l_upC->m_strName != "PuzzleUnitChild") continue;
         const std::string l_strName = l_upC->f_AttrOr("Name"), l_strParent = l_upC->f_AttrOr("AttachParent");
-        Region* l_pR = nullptr;
-        for (Region& l_oX : l_oOut.m_vRegions) if (l_oX.m_strName == l_strName) l_pR = &l_oX;
-        const Region* l_pP = l_oOut.f_Find(l_strParent);
-        if (!l_pR || !l_pP || l_pR == l_pP) { l_oOut.m_vDiagnostics.push_back({Diagnostic::Warning, l_strName, "PuzzleUnitChild refers to a missing unit"}); continue; }
+        sRegion* l_pR = nullptr;
+        for (sRegion& l_oX : l_oOut.m_vRegions) if (l_oX.m_strName == l_strName) l_pR = &l_oX;
+        const sRegion* l_pP = l_oOut.f_Find(l_strParent);
+        if (!l_pR || !l_pP || l_pR == l_pP) { l_oOut.m_vDiagnostics.push_back({sDiagnostic::Warning, l_strName, "PuzzleUnitChild refers to a missing unit"}); continue; }
         const int l_iLx = (l_pR->m_oFrame.m_iX - l_pR->m_iOffsetX) - (l_pP->m_oFrame.m_iX - l_pP->m_iOffsetX);
         const int l_iLy = (l_pR->m_oFrame.m_iY - l_pR->m_iOffsetY) - (l_pP->m_oFrame.m_iY - l_pP->m_iOffsetY);
-        const IRect l_oLocal{l_iLx, l_iLy, l_pR->m_iOrigW, l_pR->m_iOrigH};
+        const sIRect l_oLocal{l_iLx, l_iLy, l_pR->m_iOrigW, l_pR->m_iOrigH};
         if (l_iLx < 0 || l_iLy < 0 || l_oLocal.f_Right() > l_pP->m_iOrigW || l_oLocal.f_Bottom() > l_pP->m_iOrigH) {
-            l_oOut.m_vDiagnostics.push_back({Diagnostic::Warning, l_strName, "child lies outside its parent '" + l_strParent + "'; imported as a normal image"});
+            l_oOut.m_vDiagnostics.push_back({sDiagnostic::Warning, l_strName, "child lies outside its parent '" + l_strParent + "'; imported as a normal image"});
             continue;
         }
         l_pR->m_bChild = true;
@@ -447,21 +447,21 @@ bool f_ImportPi(const std::string& l_strPath, BuildResult& l_oOut, std::string* 
     return true;
 }
 
-bool f_ImportLibgdx(const std::string& l_strPath, BuildResult& l_oOut, std::string* l_pErr) {
-    l_oOut = BuildResult();
+bool f_ImportLibgdx(const std::string& l_strPath, sBuildResult& l_oOut, std::string* l_pErr) {
+    l_oOut = sBuildResult();
     std::string l_strText;
     if (!f_ReadText(l_strPath, l_strText, l_pErr)) return false;
-    toms::AtlasFile l_oAf;
+    toms::sAtlasFile l_oAf;
     std::string l_strPerr;
     if (!toms::f_ParseAtlas(l_strText, l_oAf, &l_strPerr)) { if (l_pErr) *l_pErr = l_strPath + ": " + l_strPerr; return false; }
     l_oOut.m_strName = f_FileStem(l_strPath);
-    for (const toms::AtlasPage& l_oP : l_oAf.m_vPages) {
-        Page l_oPg;
+    for (const toms::sAtlasPage& l_oP : l_oAf.m_vPages) {
+        sPage l_oPg;
         if (!f_LoadPage(f_ParentDir(l_strPath), l_oP.m_strFile, l_oPg, l_pErr)) return false;
         l_oOut.m_vPages.push_back(std::move(l_oPg));
     }
-    for (const toms::AtlasRegion& l_oA : l_oAf.m_vRegions) {
-        Region l_oR;
+    for (const toms::sAtlasRegion& l_oA : l_oAf.m_vRegions) {
+        sRegion l_oR;
         l_oR.m_strName = l_oA.m_strName;
         l_oR.m_iPage = l_oA.m_iPage;
         l_oR.m_oFrame = {l_oA.m_iX, l_oA.m_iY, l_oA.m_iW, l_oA.m_iH};
@@ -476,44 +476,44 @@ bool f_ImportLibgdx(const std::string& l_strPath, BuildResult& l_oOut, std::stri
         if (l_oA.m_bRotated) {
             // Stored turned 90 degrees (libGDX: counter-clockwise). Un-rotate into a page of its own
             // so every later step sees an upright region.
-            const Image& l_oSrc = l_oOut.m_vPages[l_oA.m_iPage].m_oImage;
-            Image l_oUp(l_oA.m_iW, l_oA.m_iH);
+            const sImage& l_oSrc = l_oOut.m_vPages[l_oA.m_iPage].m_oImage;
+            sImage l_oUp(l_oA.m_iW, l_oA.m_iH);
             for (int l_iY = 0; l_iY < l_oA.m_iH; l_iY++)
                 for (int l_iX = 0; l_iX < l_oA.m_iW; l_iX++) {
                     const int l_iSx = l_oA.m_iX + l_iY, l_iSy = l_oA.m_iY + (l_oA.m_iW - 1 - l_iX);
                     if (l_iSx >= 0 && l_iSy >= 0 && l_iSx < l_oSrc.m_iW && l_iSy < l_oSrc.m_iH) memcpy(l_oUp.f_At(l_iX, l_iY), l_oSrc.f_At(l_iSx, l_iSy), 4);
                 }
-            Page l_oExtra;
+            sPage l_oExtra;
             l_oExtra.m_strFile = "(rotated " + l_oA.m_strName + ")";
             l_oExtra.m_oImage = std::move(l_oUp);
             l_oOut.m_vPages.push_back(std::move(l_oExtra));
             l_oR.m_iPage = (int)l_oOut.m_vPages.size() - 1;
             l_oR.m_oFrame = {0, 0, l_oA.m_iW, l_oA.m_iH};
-            l_oOut.m_vDiagnostics.push_back({Diagnostic::Info, l_oR.m_strName, "rotated region was un-rotated (check its orientation)"});
+            l_oOut.m_vDiagnostics.push_back({sDiagnostic::Info, l_oR.m_strName, "rotated region was un-rotated (check its orientation)"});
         }
         l_oOut.m_vRegions.push_back(l_oR);
     }
-    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const Region& l_oA, const Region& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
+    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const sRegion& l_oA, const sRegion& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
     return true;
 }
 
-bool f_ImportTpJson(const std::string& l_strPath, BuildResult& l_oOut, std::string* l_pErr) {
-    l_oOut = BuildResult();
+bool f_ImportTpJson(const std::string& l_strPath, sBuildResult& l_oOut, std::string* l_pErr) {
+    l_oOut = sBuildResult();
     std::string l_strText;
     if (!f_ReadText(l_strPath, l_strText, l_pErr)) return false;
     json l_jJ;
     try { l_jJ = json::parse(l_strText); } catch (const std::exception& l_oE) { if (l_pErr) *l_pErr = l_strPath + ": " + l_oE.what(); return false; }
     try {
-        Page l_oPg;
+        sPage l_oPg;
         if (!f_LoadPage(f_ParentDir(l_strPath), l_jJ.at("meta").at("image").get<std::string>(), l_oPg, l_pErr)) return false;
         l_oOut.m_vPages.push_back(std::move(l_oPg));
         l_oOut.m_strName = f_FileStem(l_strPath);
         auto l_fnTake = [&](const std::string& l_strName, const json& l_jF) {
-            Region l_oR;
+            sRegion l_oR;
             l_oR.m_strName = l_strName;
             const json& l_jFr = l_jF.at("frame");
             l_oR.m_oFrame = {l_jFr.at("x").get<int>(), l_jFr.at("y").get<int>(), l_jFr.at("w").get<int>(), l_jFr.at("h").get<int>()};
-            if (l_jF.value("rotated", false)) l_oOut.m_vDiagnostics.push_back({Diagnostic::Warning, l_strName, "rotated frames are not supported; imported as stored"});
+            if (l_jF.value("rotated", false)) l_oOut.m_vDiagnostics.push_back({sDiagnostic::Warning, l_strName, "rotated frames are not supported; imported as stored"});
             if (l_jF.contains("spriteSourceSize")) { l_oR.m_iOffsetX = l_jF["spriteSourceSize"].value("x", 0); l_oR.m_iOffsetY = l_jF["spriteSourceSize"].value("y", 0); }
             l_oR.m_iOrigW = l_oR.m_oFrame.m_iW; l_oR.m_iOrigH = l_oR.m_oFrame.m_iH;
             if (l_jF.contains("sourceSize")) { l_oR.m_iOrigW = l_jF["sourceSize"].value("w", l_oR.m_iOrigW); l_oR.m_iOrigH = l_jF["sourceSize"].value("h", l_oR.m_iOrigH); }
@@ -538,7 +538,7 @@ bool f_ImportTpJson(const std::string& l_strPath, BuildResult& l_oOut, std::stri
             const json* l_pTimes = nullptr;
             if (l_jJ["meta"].contains("x") && l_jJ["meta"]["x"].contains("animations")) l_pTimes = &l_jJ["meta"]["x"]["animations"];
             for (auto l_oIt = l_jJ["animations"].begin(); l_oIt != l_jJ["animations"].end(); ++l_oIt) {
-                Animation l_oA;
+                sAnimation l_oA;
                 l_oA.m_strName = l_oIt.key();
                 const json* l_pT = l_pTimes && l_pTimes->contains(l_oA.m_strName) ? &(*l_pTimes)[l_oA.m_strName] : nullptr;
                 if (l_pT) l_oA.m_bLoop = l_pT->value("loop", true);
@@ -554,7 +554,7 @@ bool f_ImportTpJson(const std::string& l_strPath, BuildResult& l_oOut, std::stri
         if (l_pErr) *l_pErr = l_strPath + ": " + l_oE.what();
         return false;
     }
-    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const Region& l_oA, const Region& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
+    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const sRegion& l_oA, const sRegion& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
     return true;
 }
 
@@ -566,9 +566,9 @@ bool f_ImportTpJson(const std::string& l_strPath, BuildResult& l_oOut, std::stri
 
 namespace {
 
-using DictItems = std::vector<std::pair<std::string, const XmlNode*>>;
+using DictItems = std::vector<std::pair<std::string, const sXmlNode*>>;
 
-DictItems f_DictItems(const XmlNode* l_pDict) {
+DictItems f_DictItems(const sXmlNode* l_pDict) {
     DictItems l_vOut;
     if (!l_pDict) return l_vOut;
     for (size_t l_nI = 0; l_nI + 1 < l_pDict->m_vChildren.size(); l_nI++)
@@ -579,14 +579,14 @@ DictItems f_DictItems(const XmlNode* l_pDict) {
     return l_vOut;
 }
 
-const XmlNode* f_DictGet(const DictItems& l_vD, const std::string& l_strKey) {
+const sXmlNode* f_DictGet(const DictItems& l_vD, const std::string& l_strKey) {
     for (const auto& l_pairKv : l_vD) if (l_pairKv.first == l_strKey) return l_pairKv.second;
     return nullptr;
 }
 
-std::string f_PlistText(const XmlNode* l_pV) { return l_pV ? l_pV->m_strText : std::string(); }
-bool f_PlistBool(const XmlNode* l_pV) { return l_pV && l_pV->m_strName == "true"; }
-double f_PlistNumber(const XmlNode* l_pV, double l_dDef = 0.0) { return l_pV && !l_pV->m_strText.empty() ? strtod(l_pV->m_strText.c_str(), nullptr) : l_dDef; }
+std::string f_PlistText(const sXmlNode* l_pV) { return l_pV ? l_pV->m_strText : std::string(); }
+bool f_PlistBool(const sXmlNode* l_pV) { return l_pV && l_pV->m_strName == "true"; }
+double f_PlistNumber(const sXmlNode* l_pV, double l_dDef = 0.0) { return l_pV && !l_pV->m_strText.empty() ? strtod(l_pV->m_strText.c_str(), nullptr) : l_dDef; }
 
 std::string f_DropImageExt(const std::string& l_strName) {
     std::string l_strLower = l_strName;
@@ -600,18 +600,18 @@ std::string f_DropImageExt(const std::string& l_strName) {
 
 }  // namespace
 
-bool f_ImportPlist(const std::string& l_strPath, BuildResult& l_oOut, std::string* l_pErr) {
-    l_oOut = BuildResult();
+bool f_ImportPlist(const std::string& l_strPath, sBuildResult& l_oOut, std::string* l_pErr) {
+    l_oOut = sBuildResult();
     std::string l_strText;
     if (!f_ReadText(l_strPath, l_strText, l_pErr)) return false;
     std::string l_strPerr;
-    std::unique_ptr<XmlNode> l_upRoot = f_ParseXml(l_strText, &l_strPerr);
+    std::unique_ptr<sXmlNode> l_upRoot = f_ParseXml(l_strText, &l_strPerr);
     if (!l_upRoot || l_upRoot->m_strName != "plist" || l_upRoot->m_vChildren.empty() || l_upRoot->m_vChildren[0]->m_strName != "dict") {
         if (l_pErr) *l_pErr = l_strPath + ": not a plist" + (l_strPerr.empty() ? std::string() : " (" + l_strPerr + ")");
         return false;
     }
     const DictItems l_vTop = f_DictItems(l_upRoot->m_vChildren[0].get());
-    const XmlNode* l_pFramesNode = f_DictGet(l_vTop, "frames");
+    const sXmlNode* l_pFramesNode = f_DictGet(l_vTop, "frames");
     if (!l_pFramesNode || l_pFramesNode->m_strName != "dict") {
         if (l_pErr) *l_pErr = l_strPath + ": no \"frames\" dictionary (not a sprite sheet plist)";
         return false;
@@ -621,17 +621,17 @@ bool f_ImportPlist(const std::string& l_strPath, BuildResult& l_oOut, std::strin
     std::string l_strTexture = f_PlistText(f_DictGet(l_vMeta, "realTextureFileName"));
     if (l_strTexture.empty()) l_strTexture = f_PlistText(f_DictGet(l_vMeta, "textureFileName"));
     if (l_strTexture.empty()) l_strTexture = f_FileStem(l_strPath) + ".png";   // old files without metadata: the PNG next to it
-    Page l_oPg;
+    sPage l_oPg;
     if (!f_LoadPage(f_ParentDir(l_strPath), l_strTexture, l_oPg, l_pErr)) return false;
     l_oOut.m_vPages.push_back(std::move(l_oPg));
     l_oOut.m_strName = f_FileStem(l_strPath);
 
-    struct Rotated { size_t m_nRegion; IRect m_oStored; };
-    std::vector<Rotated> l_vRotated;
+    struct sRotated { size_t m_nRegion; sIRect m_oStored; };
+    std::vector<sRotated> l_vRotated;
     for (const auto& [l_strRawName, l_pValue] : f_DictItems(l_pFramesNode)) {
         if (!l_pValue || l_pValue->m_strName != "dict") continue;
         const DictItems l_vF = f_DictItems(l_pValue);
-        Region l_oR;
+        sRegion l_oR;
         l_oR.m_strName = f_DropImageExt(l_strRawName);
         bool l_bRot = false;
         int l_iW = 0, l_iH = 0;
@@ -647,7 +647,7 @@ bool f_ImportPlist(const std::string& l_strPath, BuildResult& l_oOut, std::strin
         } else {
             const bool l_bV3 = f_DictGet(l_vF, "textureRect") != nullptr;
             const std::vector<double> l_vRect = f_Numbers(f_PlistText(f_DictGet(l_vF, l_bV3 ? "textureRect" : "frame")));
-            if (l_vRect.size() < 4) { l_oOut.m_vDiagnostics.push_back({Diagnostic::Warning, l_oR.m_strName, "no frame rectangle; skipped"}); continue; }
+            if (l_vRect.size() < 4) { l_oOut.m_vDiagnostics.push_back({sDiagnostic::Warning, l_oR.m_strName, "no frame rectangle; skipped"}); continue; }
             l_bRot = f_PlistBool(f_DictGet(l_vF, l_bV3 ? "textureRotated" : "rotated"));
             l_iW = f_Ri(l_vRect[2]); l_iH = f_Ri(l_vRect[3]);   // the upright size; stored as h x w when rotated
             l_oR.m_oFrame = {f_Ri(l_vRect[0]), f_Ri(l_vRect[1]), l_iW, l_iH};
@@ -663,15 +663,15 @@ bool f_ImportPlist(const std::string& l_strPath, BuildResult& l_oOut, std::strin
         l_oR.m_iOffsetY = f_Ri(-l_dCy + l_oR.m_iOrigH / 2.0 - l_iH / 2.0);
         const std::vector<double> l_vColorRect = f_Numbers(f_PlistText(f_DictGet(l_vF, "sourceColorRect")));
         if (l_vColorRect.size() >= 2) { l_oR.m_iOffsetX = f_Ri(l_vColorRect[0]); l_oR.m_iOffsetY = f_Ri(l_vColorRect[1]); }
-        if (const XmlNode* l_pA = f_DictGet(l_vF, "anchor")) {   // ours (and Cocos Creator's): x right, y up
+        if (const sXmlNode* l_pA = f_DictGet(l_vF, "anchor")) {   // ours (and Cocos Creator's): x right, y up
             const std::vector<double> l_vP = f_Numbers(l_pA->m_strText);
             if (l_vP.size() >= 2) { l_oR.m_arrPivot[0] = (float)l_vP[0]; l_oR.m_arrPivot[1] = (float)(1.0 - l_vP[1]); }
         }
-        if (const XmlNode* l_pS = f_DictGet(l_vF, "x_split")) {
+        if (const sXmlNode* l_pS = f_DictGet(l_vF, "x_split")) {
             const std::vector<double> l_vV = f_Numbers(l_pS->m_strText);
             if (l_vV.size() >= 4) { l_oR.m_bHasSplit = true; for (int l_iK = 0; l_iK < 4; l_iK++) l_oR.m_arrSplit[l_iK] = f_Ri(l_vV[l_iK]); }
         }
-        if (const XmlNode* l_pP = f_DictGet(l_vF, "x_parent")) {
+        if (const sXmlNode* l_pP = f_DictGet(l_vF, "x_parent")) {
             const std::vector<double> l_vL = f_Numbers(f_PlistText(f_DictGet(l_vF, "x_local")));
             if (l_vL.size() >= 4) {
                 l_oR.m_bChild = true;
@@ -679,31 +679,31 @@ bool f_ImportPlist(const std::string& l_strPath, BuildResult& l_oOut, std::strin
                 l_oR.m_oLocal = {f_Ri(l_vL[0]), f_Ri(l_vL[1]), f_Ri(l_vL[2]), f_Ri(l_vL[3])};
             }
         }
-        if (const XmlNode* l_pT = f_DictGet(l_vF, "x_tags"))
+        if (const sXmlNode* l_pT = f_DictGet(l_vF, "x_tags"))
             for (const auto& l_upC : l_pT->m_vChildren) if (l_upC->m_strName == "string") l_oR.m_vTags.push_back(l_upC->m_strText);
-        if (l_bRot) l_vRotated.push_back({l_oOut.m_vRegions.size(), IRect{l_oR.m_oFrame.m_iX, l_oR.m_oFrame.m_iY, l_iH, l_iW}});
+        if (l_bRot) l_vRotated.push_back({l_oOut.m_vRegions.size(), sIRect{l_oR.m_oFrame.m_iX, l_oR.m_oFrame.m_iY, l_iH, l_iW}});
         l_oOut.m_vRegions.push_back(l_oR);
-        if (const XmlNode* l_pAliases = f_DictGet(l_vF, "aliases"))   // other names for the same pixels
+        if (const sXmlNode* l_pAliases = f_DictGet(l_vF, "aliases"))   // other names for the same pixels
             for (const auto& l_upC : l_pAliases->m_vChildren)
                 if (l_upC->m_strName == "string" && !l_upC->m_strText.empty()) {
-                    Region l_oA = l_oOut.m_vRegions.back();
+                    sRegion l_oA = l_oOut.m_vRegions.back();
                     l_oA.m_strName = f_DropImageExt(l_upC->m_strText);
                     l_oA.m_strAliasOf = l_oR.m_strName;
-                    if (l_bRot) l_vRotated.push_back({l_oOut.m_vRegions.size(), IRect{l_oR.m_oFrame.m_iX, l_oR.m_oFrame.m_iY, l_iH, l_iW}});
+                    if (l_bRot) l_vRotated.push_back({l_oOut.m_vRegions.size(), sIRect{l_oR.m_oFrame.m_iX, l_oR.m_oFrame.m_iY, l_iH, l_iW}});
                     l_oOut.m_vRegions.push_back(l_oA);
                 }
     }
     // Rotated frames, turned back upright onto one extra page (a column of them).
     if (!l_vRotated.empty()) {
         int l_iPw = 0, l_iPh = 0;
-        for (const Rotated& l_oRt : l_vRotated) { l_iPw = std::max(l_iPw, l_oRt.m_oStored.m_iH); l_iPh += l_oRt.m_oStored.m_iW + 1; }
-        Page l_oUp;
+        for (const sRotated& l_oRt : l_vRotated) { l_iPw = std::max(l_iPw, l_oRt.m_oStored.m_iH); l_iPh += l_oRt.m_oStored.m_iW + 1; }
+        sPage l_oUp;
         l_oUp.m_strFile = l_oOut.m_strName + "_unrotated.png";
-        l_oUp.m_oImage = Image(l_iPw, l_iPh);
-        const Image& l_oSrc = l_oOut.m_vPages[0].m_oImage;
+        l_oUp.m_oImage = sImage(l_iPw, l_iPh);
+        const sImage& l_oSrc = l_oOut.m_vPages[0].m_oImage;
         int l_iY = 0;
-        for (const Rotated& l_oRt : l_vRotated) {
-            Region& l_oR = l_oOut.m_vRegions[l_oRt.m_nRegion];
+        for (const sRotated& l_oRt : l_vRotated) {
+            sRegion& l_oR = l_oOut.m_vRegions[l_oRt.m_nRegion];
             const int l_iTexW = l_oRt.m_oStored.m_iH, l_iTexH = l_oRt.m_oStored.m_iW;   // upright size
             for (int l_iOy = 0; l_iOy < l_iTexH; l_iOy++)
                 for (int l_iOx = 0; l_iOx < l_iTexW; l_iOx++) {
@@ -718,11 +718,11 @@ bool f_ImportPlist(const std::string& l_strPath, BuildResult& l_oOut, std::strin
         }
         l_oOut.m_vPages.push_back(std::move(l_oUp));
     }
-    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const Region& l_oA, const Region& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
+    std::sort(l_oOut.m_vRegions.begin(), l_oOut.m_vRegions.end(), [](const sRegion& l_oA, const sRegion& l_oB) { return l_oA.m_strName < l_oB.m_strName; });
     return true;
 }
 
-bool f_ImportAtlasFile(const std::string& l_strPath, BuildResult& l_oOut, std::string* l_pErr) {
+bool f_ImportAtlasFile(const std::string& l_strPath, sBuildResult& l_oOut, std::string* l_pErr) {
     std::string l_strExt = f_U8str(f_U8path(l_strPath).extension());
     for (char& l_cC : l_strExt) l_cC = (char)tolower((unsigned char)l_cC);
     if (l_strExt == ".pi") return f_ImportPi(l_strPath, l_oOut, l_pErr);
@@ -733,30 +733,30 @@ bool f_ImportAtlasFile(const std::string& l_strPath, BuildResult& l_oOut, std::s
     return false;
 }
 
-Image f_RenderRegion(const BuildResult& l_oB, const Region& l_oR) {
-    Image l_oOut(std::max(l_oR.m_iOrigW, 1), std::max(l_oR.m_iOrigH, 1));
+sImage f_RenderRegion(const sBuildResult& l_oB, const sRegion& l_oR) {
+    sImage l_oOut(std::max(l_oR.m_iOrigW, 1), std::max(l_oR.m_iOrigH, 1));
     if (l_oR.m_iPage >= 0 && l_oR.m_iPage < (int)l_oB.m_vPages.size()) f_Blit(l_oOut, l_oB.m_vPages[l_oR.m_iPage].m_oImage, l_oR.m_oFrame, l_oR.m_iOffsetX, l_oR.m_iOffsetY);
     return l_oOut;
 }
 
-bool f_ImportToProject(const BuildResult& l_oIn, const std::string& l_strProjectPath, const std::string& l_strImageDir,
-                     Project& l_oOut, std::string* l_pErr) {
-    Project l_oP;
+bool f_ImportToProject(const sBuildResult& l_oIn, const std::string& l_strProjectPath, const std::string& l_strImageDir,
+                     sProject& l_oOut, std::string* l_pErr) {
+    sProject l_oP;
     l_oP.m_strFilePath = f_NormalizePath(l_strProjectPath);
     l_oP.m_strName = l_oIn.m_strName.empty() ? f_FileStem(l_strProjectPath) : l_oIn.m_strName;
     l_oP.m_oSettings.m_iPadding = 2;
     l_oP.m_bEmbedded = l_strImageDir.empty();
     std::error_code l_oEc;
     if (!l_oP.m_bEmbedded) fs::create_directories(f_U8path(l_strImageDir), l_oEc);
-    for (const Region& l_oR : l_oIn.m_vRegions) {
-        const Region* l_pParent = l_oR.m_bChild ? l_oIn.f_Find(l_oR.m_strParent) : nullptr;
-        SpriteDef l_oD;
+    for (const sRegion& l_oR : l_oIn.m_vRegions) {
+        const sRegion* l_pParent = l_oR.m_bChild ? l_oIn.f_Find(l_oR.m_strParent) : nullptr;
+        sSpriteDef l_oD;
         l_oD.m_strName = l_oR.m_strName;
         if (l_oR.m_bChild && l_pParent) {
             l_oD.m_strParent = l_oR.m_strParent;
             l_oD.m_oRect = l_oR.m_oLocal;
         } else if (l_oP.m_bEmbedded) {
-            l_oP.m_mapImages[l_oR.m_strName] = std::make_shared<const Image>(f_RenderRegion(l_oIn, l_oR));
+            l_oP.m_mapImages[l_oR.m_strName] = std::make_shared<const sImage>(f_RenderRegion(l_oIn, l_oR));
         } else {
             const std::string l_strFile = f_JoinPath(l_strImageDir, l_oR.m_strName + ".png");
             fs::create_directories(f_U8path(l_strFile).parent_path(), l_oEc);

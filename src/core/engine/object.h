@@ -23,18 +23,18 @@
 #include <iostream>
 #include "log.h"
 
-class Trackable;   // forward declaration for the registry
+class cTrackable;   // forward declaration for the registry
 
 // Registry of currently-alive Trackables (one global instance, thread-safe).
-class ObjectRegistry {
+class cObjectRegistry {
 public:
-    static ObjectRegistry& f_Instance() { static ObjectRegistry l_oR; return l_oR; }
+    static cObjectRegistry& f_Instance() { static cObjectRegistry l_oR; return l_oR; }
 
-    void f_Add(Trackable* l_pO) {
+    void f_Add(cTrackable* l_pO) {
         std::lock_guard<std::mutex> l_oLk(m_oMutex);
         m_setLive.insert(l_pO);
     }
-    void f_Remove(Trackable* l_pO) {
+    void f_Remove(cTrackable* l_pO) {
         std::lock_guard<std::mutex> l_oLk(m_oMutex);
         m_setLive.erase(l_pO);   // idempotent: erasing a missing pointer is a no-op
     }
@@ -45,7 +45,7 @@ public:
     void f_DumpLeaks();   // defined after Trackable is complete (needs f_Type()/f_Name())
 
 private:
-    std::unordered_set<Trackable*> m_setLive;
+    std::unordered_set<cTrackable*> m_setLive;
     mutable std::mutex m_oMutex;
 };
 
@@ -54,12 +54,12 @@ private:
 // Safe to copy: each copy is a distinct live instance (registered separately),
 // matching value-semantics expectations (e.g. passing an EnemyInst by value).
 // ---------------------------------------------------------------------------
-class Trackable {
+class cTrackable {
 public:
-    Trackable() : m_u64Uid(f_NextUID()) { ObjectRegistry::f_Instance().f_Add(this); }
-    Trackable(const Trackable&) : m_u64Uid(f_NextUID()) { ObjectRegistry::f_Instance().f_Add(this); }
-    Trackable& operator=(const Trackable&) { return *this; }   // keep our own uid; don't double-register
-    virtual ~Trackable() { ObjectRegistry::f_Instance().f_Remove(this); }
+    cTrackable() : m_u64Uid(f_NextUID()) { cObjectRegistry::f_Instance().f_Add(this); }
+    cTrackable(const cTrackable&) : m_u64Uid(f_NextUID()) { cObjectRegistry::f_Instance().f_Add(this); }
+    cTrackable& operator=(const cTrackable&) { return *this; }   // keep our own uid; don't double-register
+    virtual ~cTrackable() { cObjectRegistry::f_Instance().f_Remove(this); }
 
     virtual const char* f_Type() const { return "Trackable"; }
     template<class T> bool f_IsType() const { return f_Type() == T::f_StaticType(); }
@@ -90,14 +90,14 @@ private:
 
 // ---- ObjectRegistry::DumpLeaks defined here: Trackable is complete, so
 //      Type()/Name() are callable on each still-alive object. ----
-inline void ObjectRegistry::f_DumpLeaks() {
+inline void cObjectRegistry::f_DumpLeaks() {
     std::lock_guard<std::mutex> l_oLk(m_oMutex);
     if (m_setLive.empty()) {
         TOMS_LOG_INFO("Object lifecycle: live objects = 0, no leaks");
         return;
     }
     TOMS_LOG_ERROR("Object lifecycle: LEAK {} object(s) still alive:", (int)m_setLive.size());
-    for (Trackable* l_pO : m_setLive)
+    for (cTrackable* l_pO : m_setLive)
         TOMS_LOG_ERROR("  - type={} name=\"{}\"", l_pO->f_Type(), l_pO->f_Name());
 }
 
@@ -105,15 +105,15 @@ inline void ObjectRegistry::f_DumpLeaks() {
 // Object — NON-COPYABLE base for heap-managed game objects (adds shared_ptr).
 // The scene graph (Node -> GameObject) derives from this.
 // ---------------------------------------------------------------------------
-class Object : public Trackable, public std::enable_shared_from_this<Object> {
+class cObject : public cTrackable, public std::enable_shared_from_this<cObject> {
 public:
-    using Ptr = std::shared_ptr<Object>;
-    virtual ~Object() = default;
+    using Ptr = std::shared_ptr<cObject>;
+    virtual ~cObject() = default;
 
     // safe downcast to shared_ptr<T>
     template<class T> std::shared_ptr<T> f_As() { return std::dynamic_pointer_cast<T>(shared_from_this()); }
     template<class T> std::shared_ptr<const T> f_As() const { return std::dynamic_pointer_cast<const T>(shared_from_this()); }
 
     // After teardown: dump any remaining live Objects by type + name.
-    static void f_DumpLeaks() { ObjectRegistry::f_Instance().f_DumpLeaks(); }
+    static void f_DumpLeaks() { cObjectRegistry::f_Instance().f_DumpLeaks(); }
 };

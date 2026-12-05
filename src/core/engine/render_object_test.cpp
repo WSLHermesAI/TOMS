@@ -15,9 +15,9 @@ namespace {
 int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s  (line %d)\n", msg, __LINE__); ++g_iFail; } } while (0)
 
-class RecordingRenderer : public IRenderer {
+class cRecordingRenderer : public cIRenderer {
 public:
-    std::vector<Quad> m_vQuads;
+    std::vector<sQuad> m_vQuads;
     uint16_t m_u16Next = 1;
     void f_Init(uint32_t, uint32_t) override {}
     void f_LoadSprites(const std::vector<std::vector<uint8_t>>&, uint32_t, uint32_t) override {}
@@ -25,7 +25,7 @@ public:
     uint16_t f_LoadTexture(const std::vector<uint8_t>&, uint32_t, uint32_t) override { return m_u16Next++; }
     void f_ReleaseTexture(uint16_t) override {}
     void begin() override {}
-    void f_DrawSprite(const Quad& l_oQ) override { m_vQuads.push_back(l_oQ); }
+    void f_DrawSprite(const sQuad& l_oQ) override { m_vQuads.push_back(l_oQ); }
     void end() override {}
     uint32_t f_Width() const override { return 1024; }
     uint32_t f_Height() const override { return 768; }
@@ -41,9 +41,9 @@ int main() {
         std::printf("render_object_test: run in assets/\n");
         return 1;
     }
-    RecordingRenderer l_oRen;
-    res::ResourceManager l_oRm(&l_oRen);
-    RenderObjectFactory l_oF;
+    cRecordingRenderer l_oRen;
+    res::cResourceManager l_oRm(&l_oRen);
+    cRenderObjectFactory l_oF;
     f_RegisterBuiltinRenderObjects(l_oF);
     CHECK(l_oF.f_Has("sprite") && l_oF.f_Has("clip") && l_oF.f_Has("particle") && l_oF.f_Has("text") && l_oF.f_Has("group") && l_oF.f_Has("missing"),
           "the built-in types are registered");
@@ -58,8 +58,8 @@ int main() {
         l_spS->f_RenderTree(&l_oRen);
         CHECK(l_oRen.m_vQuads.size() == 1, "a sprite draws one quad");
         if (!l_oRen.m_vQuads.empty()) {
-            const Quad& l_oQ = l_oRen.m_vQuads[0];
-            auto l_spFx = l_oRm.f_Get<res::AtlasRes>("media/atlas/fx.atlas");
+            const sQuad& l_oQ = l_oRen.m_vQuads[0];
+            auto l_spFx = l_oRm.f_Get<res::cAtlasRes>("media/atlas/fx.atlas");
             CHECK(l_oQ.m_u16Texture == l_spFx->f_PageTextures()[0], "with its atlas page's texture");
             CHECK(l_oQ.m_arrRect[0] < 100 && l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2] > 100 && l_oQ.m_arrRect[1] < 50 && l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3] > 50, "around its position");
             CHECK(l_oQ.m_arrTint[1] == 0.5f, "tinted");
@@ -88,11 +88,11 @@ int main() {
         l_oRen.m_vQuads.clear();
         l_spC->f_RenderTree(&l_oRen);
         CHECK(!l_oRen.m_vQuads.empty(), "a clip draws its sprites");
-        auto l_spC2 = std::static_pointer_cast<ClipObject>(l_spC->f_Clone());
-        CHECK(l_spC2 != l_spC && l_spC2->f_Anim() == std::static_pointer_cast<ClipObject>(l_spC)->f_Anim(), "a clone shares the clip file");
+        auto l_spC2 = std::static_pointer_cast<cClipObject>(l_spC->f_Clone());
+        CHECK(l_spC2 != l_spC && l_spC2->f_Anim() == std::static_pointer_cast<cClipObject>(l_spC)->f_Anim(), "a clone shares the clip file");
         CHECK(l_spC2->f_Pos() == l_spC->f_Pos(), "a clone has the same place");
         l_spC->f_Update(10.0f);
-        CHECK(std::static_pointer_cast<ClipObject>(l_spC)->f_Player().f_Showing(), "a looping clip keeps playing");
+        CHECK(std::static_pointer_cast<cClipObject>(l_spC)->f_Player().f_Showing(), "a looping clip keeps playing");
     }
 
     // ---- particle (a file written for the test) ----
@@ -101,12 +101,12 @@ int main() {
     const fs::path l_oDir = fs::temp_directory_path() / "toms_render_object_test";
     fs::create_directories(l_oDir, l_oEc);
     {
-        fx::ParticleFile l_oPf;
+        fx::sParticleFile l_oPf;
         l_oPf.m_vAtlases.push_back({"fx", fs::absolute("media/atlas/fx.atlas").generic_string()});
-        fx::Effect l_oE;
+        fx::sEffect l_oE;
         l_oE.m_strName = "spark";
         l_oE.m_uSeed = 7;
-        fx::Emitter l_oEm;
+        fx::sEmitter l_oEm;
         l_oEm.m_strName = "dots";
         l_oEm.m_fRate = 60;
         l_oEm.m_strSprite = "fx:dot";
@@ -144,21 +144,21 @@ int main() {
             l_oRen.m_vQuads.clear();
             l_spE->f_RenderTree(&l_oRen);
             bool l_bAllMoved = !l_oRen.m_vQuads.empty();
-            for (const Quad& l_oQ : l_oRen.m_vQuads) l_bAllMoved = l_bAllMoved && l_oQ.m_arrRect[0] > 600;
+            for (const sQuad& l_oQ : l_oRen.m_vQuads) l_bAllMoved = l_bAllMoved && l_oQ.m_arrRect[0] > 600;
             CHECK(l_bAllMoved, "an effect's particles move with the view (they live on the map, not on the screen)");
         }
     }
     // ---- a solid sprite, and a clip set to a time from outside ----
     {
         auto l_spSo = l_oF.f_Make({{"type", "sprite"}, {"atlas", "media/atlas/fx.atlas"}, {"name", "dot"}, {"solid", true}}, l_oRm, &l_strErr);
-        CHECK(l_spSo && l_spSo->f_ToJson().value("solid", false) && std::static_pointer_cast<SpriteObject>(l_spSo->f_Clone())->m_bSolid,
+        CHECK(l_spSo && l_spSo->f_ToJson().value("solid", false) && std::static_pointer_cast<cSpriteObject>(l_spSo->f_Clone())->m_bSolid,
               "\"solid\" is read, written and cloned");
         if (l_spSo) {
             l_oRen.m_vQuads.clear();
             l_spSo->f_RenderTree(&l_oRen);
             CHECK(!l_oRen.m_vQuads.empty() && l_oRen.m_vQuads[0].m_bSolid, "a solid sprite draws one flat colour");
         }
-        auto l_spCt = std::static_pointer_cast<ClipObject>(l_oF.f_Make({{"type", "clip"}, {"anim", "media/anim/door_open.anim#door_open_yellow"}}, l_oRm, &l_strErr));
+        auto l_spCt = std::static_pointer_cast<cClipObject>(l_oF.f_Make({{"type", "clip"}, {"anim", "media/anim/door_open.anim#door_open_yellow"}}, l_oRm, &l_strErr));
         if (l_spCt) {
             const float l_fLen = l_spCt->f_Duration();
             CHECK(l_fLen > 0, "a clip's duration");
@@ -168,8 +168,8 @@ int main() {
             CHECK(l_spCt->f_Player().f_Time() == 0.0f, "setTime: back to the start (no update needed)");
         }
     }
-    CHECK(l_oRm.f_Get<res::ParticleRes>(l_strPrt)->f_Atlases().m_vEntries.size() == 1 &&
-              l_oRm.f_Get<res::ParticleRes>(l_strPrt)->f_Atlases().m_vEntries[0].m_pAtlas == &l_oRm.f_Get<res::AtlasRes>("media/atlas/fx.atlas")->f_Atlas(),
+    CHECK(l_oRm.f_Get<res::cParticleRes>(l_strPrt)->f_Atlases().m_vEntries.size() == 1 &&
+              l_oRm.f_Get<res::cParticleRes>(l_strPrt)->f_Atlases().m_vEntries[0].m_pAtlas == &l_oRm.f_Get<res::cAtlasRes>("media/atlas/fx.atlas")->f_Atlas(),
           "the effect's atlas is the same fx atlas the sprite and clip use");
 
     // ---- text ----
@@ -213,7 +213,7 @@ int main() {
     auto l_spI1 = l_oF.f_Instance(l_jSlimeLook, l_oRm, &l_strErr);
     auto l_spI2 = l_oF.f_Instance(l_jSlimeLook, l_oRm, &l_strErr);
     CHECK(l_spI1 && l_spI2 && l_spI1 != l_spI2, "instances are separate objects");
-    CHECK(l_spI1 && l_spI2 && std::static_pointer_cast<ClipObject>(l_spI1)->f_Anim() == std::static_pointer_cast<ClipObject>(l_spI2)->f_Anim(),
+    CHECK(l_spI1 && l_spI2 && std::static_pointer_cast<cClipObject>(l_spI1)->f_Anim() == std::static_pointer_cast<cClipObject>(l_spI2)->f_Anim(),
           "instances share the clip file");
     if (l_spI1) l_spI1->f_SetPos(5, 5);
     CHECK(l_spI2 && l_spI2->f_Pos() == glm::vec2(0.0f), "moving one instance leaves the other");
@@ -224,7 +224,7 @@ int main() {
           "a look's anim becomes a clip");
     CHECK(l_jL1.contains("tint") && l_jL1["tint"].size() == 4, "its tint comes along (alpha 1 added)");
     const json l_jL2 = f_LookToRenderJson({{"sprite", "slime.png"}}, "media");
-    CHECK(l_jL2.value("type", "") == "sprite" && l_jL2.value("name", "") == "slime" && l_jL2.value("atlas", "") == res::ResourceManager::m_pszSpriteAtlas,
+    CHECK(l_jL2.value("type", "") == "sprite" && l_jL2.value("name", "") == "slime" && l_jL2.value("atlas", "") == res::cResourceManager::m_pszSpriteAtlas,
           "a look's sprite draws from the game's sprite atlas");
     CHECK(f_LookToRenderJson(json::object(), "media").is_null(), "an empty look is nothing");
     CHECK(l_oF.f_Make(l_jL1, l_oRm, &l_strErr) != nullptr, "the look's clip is made");

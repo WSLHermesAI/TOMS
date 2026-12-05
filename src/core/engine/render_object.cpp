@@ -38,37 +38,37 @@ nlohmann::json f_Numbers(const float* l_pV, size_t l_nN) {
     return l_jA;
 }
 
-const char* f_AlignName(::BitmapFont::Align l_eA) {
-    return l_eA == ::BitmapFont::Align::Center ? "center" : l_eA == ::BitmapFont::Align::Right ? "right" : "left";
+const char* f_AlignName(::cBitmapFont::eAlign l_eA) {
+    return l_eA == ::cBitmapFont::eAlign::Center ? "center" : l_eA == ::cBitmapFont::eAlign::Right ? "right" : "left";
 }
 }  // namespace
 
 // ---- RenderObject ------------------------------------------------------------------------------------------------
 
-void RenderObject::f_ApplyTransform() {
+void cRenderObject::f_ApplyTransform() {
     f_SetLocalTransform(anim::f_Flatten(anim::f_Compose({m_v2Pos.x, m_v2Pos.y, 0}, {0, 0, m_fRotation}, {m_v2Scale.x, m_v2Scale.y, 1})));
 }
 
-void RenderObject::f_AddChild(std::shared_ptr<RenderObject> l_spChild) {
+void cRenderObject::f_AddChild(std::shared_ptr<cRenderObject> l_spChild) {
     if (!l_spChild) return;
     f_AddChildToLast(l_spChild.get(), false);
     m_vOwned.push_back(std::move(l_spChild));
 }
 
-void RenderObject::f_Update(float l_fDt) {
+void cRenderObject::f_Update(float l_fDt) {
     for (const auto& l_spC : m_vOwned) l_spC->f_Update(l_fDt);
 }
 
-void RenderObject::f_SetView(const glm::mat3& l_mat3View) {
+void cRenderObject::f_SetView(const glm::mat3& l_mat3View) {
     m_mat3View = l_mat3View;
     for (const auto& l_spC : m_vOwned) l_spC->f_SetView(l_mat3View);
 }
 
-void RenderObject::f_Render(IRenderer* l_pRen) {
+void cRenderObject::f_Render(cIRenderer* l_pRen) {
     if (l_pRen) f_Draw(l_pRen, m_mat3View * f_GetWorldTransform());
 }
 
-void RenderObject::f_CopyCommonTo(RenderObject& l_oO) const {
+void cRenderObject::f_CopyCommonTo(cRenderObject& l_oO) const {
     l_oO.f_SetName(f_Name());
     std::copy(m_arrTint, m_arrTint + 4, l_oO.m_arrTint);
     l_oO.m_v2Pos = m_v2Pos;
@@ -79,7 +79,7 @@ void RenderObject::f_CopyCommonTo(RenderObject& l_oO) const {
     for (const auto& l_spC : m_vOwned) l_oO.f_AddChild(l_spC->f_Clone());
 }
 
-nlohmann::json RenderObject::f_CommonJson() const {
+nlohmann::json cRenderObject::f_CommonJson() const {
     nlohmann::json l_jJ = nlohmann::json::object();
     l_jJ["type"] = f_TypeName();
     if (!f_Name().empty()) l_jJ["name"] = f_Name();
@@ -101,18 +101,18 @@ nlohmann::json RenderObject::f_CommonJson() const {
 
 // ---- the factory ---------------------------------------------------------------------------------------------------
 
-void RenderObjectFactory::f_Add(const std::string& l_strType, MakeFn l_fnMake) { m_mapMakers[l_strType] = l_fnMake; }
+void cRenderObjectFactory::f_Add(const std::string& l_strType, MakeFn l_fnMake) { m_mapMakers[l_strType] = l_fnMake; }
 
-std::vector<std::string> RenderObjectFactory::f_Types() const {
+std::vector<std::string> cRenderObjectFactory::f_Types() const {
     std::vector<std::string> l_vOut;
     for (const auto& [l_strT, l_fnF] : m_mapMakers) l_vOut.push_back(l_strT);
     return l_vOut;
 }
 
-std::shared_ptr<RenderObject> RenderObjectFactory::f_Build(const nlohmann::json& l_jJ, BuildContext& l_oCtx, std::string& l_strError) const {
+std::shared_ptr<cRenderObject> cRenderObjectFactory::f_Build(const nlohmann::json& l_jJ, sBuildContext& l_oCtx, std::string& l_strError) const {
     auto l_fnFail = [&](const std::string& l_strWhy) {
         l_strError = (l_oCtx.m_strWhere.empty() ? std::string() : l_oCtx.m_strWhere + ": ") + l_strWhy;
-        return std::shared_ptr<RenderObject>();
+        return std::shared_ptr<cRenderObject>();
     };
     if (!l_jJ.is_object()) return l_fnFail("not a JSON object");
     const std::string l_strType = f_Str(l_jJ, "type");
@@ -120,7 +120,7 @@ std::shared_ptr<RenderObject> RenderObjectFactory::f_Build(const nlohmann::json&
     auto l_itMaker = m_mapMakers.find(l_strType);
     if (l_itMaker == m_mapMakers.end()) return l_fnFail("unknown type '" + l_strType + "'");
     std::string l_strWhy;
-    std::shared_ptr<RenderObject> l_spO = l_itMaker->second(l_jJ, l_oCtx, l_strWhy);
+    std::shared_ptr<cRenderObject> l_spO = l_itMaker->second(l_jJ, l_oCtx, l_strWhy);
     if (!l_spO) return l_fnFail(l_strType + ": " + l_strWhy);
     // the fields every type shares
     if (const std::string l_strN = f_Str(l_jJ, "name"); !l_strN.empty()) l_spO->f_SetName(l_strN);
@@ -137,8 +137,8 @@ std::shared_ptr<RenderObject> RenderObjectFactory::f_Build(const nlohmann::json&
     if (auto l_oKids = l_jJ.find("children"); l_oKids != l_jJ.end()) {
         if (!l_oKids->is_array()) return l_fnFail("\"children\" is not a list");
         for (size_t l_nI = 0; l_nI < l_oKids->size(); l_nI++) {
-            BuildContext l_oSub{l_oCtx.m_oRes, l_oCtx.m_oFactory, (l_oCtx.m_strWhere.empty() ? "" : l_oCtx.m_strWhere + ".") + "children[" + std::to_string(l_nI) + "]"};
-            std::shared_ptr<RenderObject> l_spC = f_Build((*l_oKids)[l_nI], l_oSub, l_strError);
+            sBuildContext l_oSub{l_oCtx.m_oRes, l_oCtx.m_oFactory, (l_oCtx.m_strWhere.empty() ? "" : l_oCtx.m_strWhere + ".") + "children[" + std::to_string(l_nI) + "]"};
+            std::shared_ptr<cRenderObject> l_spC = f_Build((*l_oKids)[l_nI], l_oSub, l_strError);
             if (!l_spC) return nullptr;   // error says where
             l_spO->f_AddChild(std::move(l_spC));
         }
@@ -146,21 +146,21 @@ std::shared_ptr<RenderObject> RenderObjectFactory::f_Build(const nlohmann::json&
     return l_spO;
 }
 
-std::shared_ptr<RenderObject> RenderObjectFactory::f_Make(const nlohmann::json& l_jJ, res::ResourceManager& l_oRes, std::string* l_pError) const {
-    BuildContext l_oCtx{l_oRes, *this, std::string()};
+std::shared_ptr<cRenderObject> cRenderObjectFactory::f_Make(const nlohmann::json& l_jJ, res::cResourceManager& l_oRes, std::string* l_pError) const {
+    sBuildContext l_oCtx{l_oRes, *this, std::string()};
     std::string l_strErr;
-    std::shared_ptr<RenderObject> l_spO = f_Build(l_jJ, l_oCtx, l_strErr);
+    std::shared_ptr<cRenderObject> l_spO = f_Build(l_jJ, l_oCtx, l_strErr);
     if (l_pError) *l_pError = l_spO ? std::string() : l_strErr;
     return l_spO;
 }
 
-std::shared_ptr<RenderObject> RenderObjectFactory::f_MakeOrMissing(const nlohmann::json& l_jJ, res::ResourceManager& l_oRes, std::string* l_pError) const {
+std::shared_ptr<cRenderObject> cRenderObjectFactory::f_MakeOrMissing(const nlohmann::json& l_jJ, res::cResourceManager& l_oRes, std::string* l_pError) const {
     std::string l_strErr;
-    if (std::shared_ptr<RenderObject> l_spO = f_Make(l_jJ, l_oRes, &l_strErr)) {
+    if (std::shared_ptr<cRenderObject> l_spO = f_Make(l_jJ, l_oRes, &l_strErr)) {
         if (l_pError) l_pError->clear();
         return l_spO;
     }
-    auto l_spM = std::make_shared<MissingObject>();
+    auto l_spM = std::make_shared<cMissingObject>();
     l_spM->m_strWhat = l_strErr;
     float l_arrV[2];
     if (l_jJ.is_object() && f_ReadNumbers(l_jJ, "pos", l_arrV, 2)) l_spM->f_SetPos(l_arrV[0], l_arrV[1]);
@@ -168,11 +168,11 @@ std::shared_ptr<RenderObject> RenderObjectFactory::f_MakeOrMissing(const nlohman
     return l_spM;
 }
 
-std::shared_ptr<RenderObject> RenderObjectFactory::f_Instance(const nlohmann::json& l_jJ, res::ResourceManager& l_oRes, std::string* l_pError) {
+std::shared_ptr<cRenderObject> cRenderObjectFactory::f_Instance(const nlohmann::json& l_jJ, res::cResourceManager& l_oRes, std::string* l_pError) {
     const std::string l_strKey = l_jJ.dump();
     auto l_itIt = m_mapPrototypes.find(l_strKey);
     if (l_itIt == m_mapPrototypes.end()) {
-        std::shared_ptr<RenderObject> l_spProto = f_Make(l_jJ, l_oRes, l_pError);
+        std::shared_ptr<cRenderObject> l_spProto = f_Make(l_jJ, l_oRes, l_pError);
         if (!l_spProto) return nullptr;
         l_itIt = m_mapPrototypes.emplace(l_strKey, std::move(l_spProto)).first;
     } else if (l_pError) {
@@ -181,23 +181,23 @@ std::shared_ptr<RenderObject> RenderObjectFactory::f_Instance(const nlohmann::js
     return l_itIt->second->f_Clone();
 }
 
-void f_RegisterBuiltinRenderObjects(RenderObjectFactory& l_oF) {
-    l_oF.f_Add<SpriteObject>();
-    l_oF.f_Add<ClipObject>();
-    l_oF.f_Add<ParticleObject>();
-    l_oF.f_Add<TextObject>();
-    l_oF.f_Add<GroupObject>();
-    l_oF.f_Add<MissingObject>();
+void f_RegisterBuiltinRenderObjects(cRenderObjectFactory& l_oF) {
+    l_oF.f_Add<cSpriteObject>();
+    l_oF.f_Add<cClipObject>();
+    l_oF.f_Add<cParticleObject>();
+    l_oF.f_Add<cTextObject>();
+    l_oF.f_Add<cGroupObject>();
+    l_oF.f_Add<cMissingObject>();
 }
 
 // ---- sprite --------------------------------------------------------------------------------------------------------
 
-std::shared_ptr<RenderObject> SpriteObject::f_FromJson(const nlohmann::json& l_jJ, BuildContext& l_oCtx, std::string& l_strError) {
-    auto l_spO = std::make_shared<SpriteObject>();
+std::shared_ptr<cRenderObject> cSpriteObject::f_FromJson(const nlohmann::json& l_jJ, sBuildContext& l_oCtx, std::string& l_strError) {
+    auto l_spO = std::make_shared<cSpriteObject>();
     l_spO->m_strAtlasPath = f_Str(l_jJ, "atlas");
     l_spO->m_strName = f_Str(l_jJ, "name");
     if (l_spO->m_strName.empty()) { l_strError = "no \"name\" (the sprite in the atlas)"; return nullptr; }
-    l_spO->m_spAtlas = l_oCtx.m_oRes.f_Get<res::AtlasRes>(l_spO->m_strAtlasPath.empty() ? std::string(res::ResourceManager::m_pszSpriteAtlas) : l_spO->m_strAtlasPath);
+    l_spO->m_spAtlas = l_oCtx.m_oRes.f_Get<res::cAtlasRes>(l_spO->m_strAtlasPath.empty() ? std::string(res::cResourceManager::m_pszSpriteAtlas) : l_spO->m_strAtlasPath);
     if (!l_spO->m_spAtlas->f_Ok()) { l_strError = "cannot load the atlas " + l_spO->m_spAtlas->f_Path() + " (" + l_spO->m_spAtlas->f_Error() + ")"; return nullptr; }
     if (!l_spO->m_spAtlas->f_Find(l_spO->m_strName)) { l_strError = "no sprite '" + l_spO->m_strName + "' in " + l_spO->m_spAtlas->f_Path(); return nullptr; }
     l_spO->m_bAdditive = f_Str(l_jJ, "blend") == "add";
@@ -205,8 +205,8 @@ std::shared_ptr<RenderObject> SpriteObject::f_FromJson(const nlohmann::json& l_j
     return l_spO;
 }
 
-std::shared_ptr<RenderObject> SpriteObject::f_Clone() const {
-    auto l_spO = std::make_shared<SpriteObject>();
+std::shared_ptr<cRenderObject> cSpriteObject::f_Clone() const {
+    auto l_spO = std::make_shared<cSpriteObject>();
     l_spO->m_spAtlas = m_spAtlas;
     l_spO->m_strName = m_strName;
     l_spO->m_strAtlasPath = m_strAtlasPath;
@@ -216,7 +216,7 @@ std::shared_ptr<RenderObject> SpriteObject::f_Clone() const {
     return l_spO;
 }
 
-nlohmann::json SpriteObject::f_ToJson() const {
+nlohmann::json cSpriteObject::f_ToJson() const {
     nlohmann::json l_jJ = f_CommonJson();
     if (!m_strAtlasPath.empty()) l_jJ["atlas"] = m_strAtlasPath;
     l_jJ["name"] = m_strName;
@@ -226,19 +226,19 @@ nlohmann::json SpriteObject::f_ToJson() const {
 }
 
 // As anim::makeQuad: the packed pixels inside the original image, around the region's pivot, through the transform.
-void SpriteObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
+void cSpriteObject::f_Draw(cIRenderer* l_pRen, const glm::mat3& l_mat3World) {
     const int l_iV = m_spAtlas->f_ContentVersion();
     if (l_iV != m_iQuadVersion || l_mat3World != m_mat3QuadWorld || !std::equal(m_arrTint, m_arrTint + 4, m_arrQuadTint)) {
         m_iQuadVersion = l_iV;
         m_mat3QuadWorld = l_mat3World;
         std::copy(m_arrTint, m_arrTint + 4, m_arrQuadTint);
         m_bHasQuad = false;
-        if (const AtlasRegion* l_pR = m_spAtlas->f_Find(m_strName)) {
+        if (const sAtlasRegion* l_pR = m_spAtlas->f_Find(m_strName)) {
             const float l_fX0 = l_pR->m_iOffX - l_pR->m_arrPivot[0] * l_pR->m_iOrigW, l_fY0 = l_pR->m_iOffY - l_pR->m_arrPivot[1] * l_pR->m_iOrigH;
             const float l_fX1 = l_fX0 + l_pR->m_iW, l_fY1 = l_fY0 + l_pR->m_iH;
             const glm::vec3 l_arrC[4] = {l_mat3World * glm::vec3(l_fX0, l_fY0, 1), l_mat3World * glm::vec3(l_fX1, l_fY0, 1), l_mat3World * glm::vec3(l_fX1, l_fY1, 1),
                                     l_mat3World * glm::vec3(l_fX0, l_fY1, 1)};
-            Quad l_oQ;
+            sQuad l_oQ;
             l_oQ.m_bHasCorners = true;
             float l_fMinX = l_arrC[0].x, l_fMinY = l_arrC[0].y, l_fMaxX = l_arrC[0].x, l_fMaxY = l_arrC[0].y;
             for (int l_iI = 0; l_iI < 4; l_iI++) {
@@ -263,15 +263,15 @@ void SpriteObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
 
 // ---- clip ----------------------------------------------------------------------------------------------------------
 
-std::shared_ptr<RenderObject> ClipObject::f_FromJson(const nlohmann::json& l_jJ, BuildContext& l_oCtx, std::string& l_strError) {
-    auto l_spO = std::make_shared<ClipObject>();
+std::shared_ptr<cRenderObject> cClipObject::f_FromJson(const nlohmann::json& l_jJ, sBuildContext& l_oCtx, std::string& l_strError) {
+    auto l_spO = std::make_shared<cClipObject>();
     auto [l_strFile, l_strClip] = f_SplitRef(f_Str(l_jJ, "anim"));
     if (const std::string l_strC = f_Str(l_jJ, "clip"); !l_strC.empty()) l_strClip = l_strC;
     if (l_strFile.empty()) { l_strError = "no \"anim\" (the .anim file)"; return nullptr; }
     if (l_strClip.empty()) { l_strError = "no \"clip\""; return nullptr; }
     l_spO->m_strAnimPath = l_strFile;
     l_spO->m_strClip = l_strClip;
-    l_spO->m_spAnim = l_oCtx.m_oRes.f_Get<res::AnimRes>(l_strFile);
+    l_spO->m_spAnim = l_oCtx.m_oRes.f_Get<res::cAnimRes>(l_strFile);
     if (!l_spO->m_spAnim->f_Ok()) { l_strError = "cannot load " + l_spO->m_spAnim->f_Path() + " (" + l_spO->m_spAnim->f_Error() + ")"; return nullptr; }
     if (!l_spO->m_spAnim->f_Find(l_strClip)) { l_strError = l_spO->m_spAnim->f_Path() + " has no clip '" + l_strClip + "'"; return nullptr; }
     if (auto l_oL = l_jJ.find("loop"); l_oL != l_jJ.end() && l_oL->is_boolean()) l_spO->m_bLoop = l_oL->get<bool>();
@@ -280,7 +280,7 @@ std::shared_ptr<RenderObject> ClipObject::f_FromJson(const nlohmann::json& l_jJ,
     return l_spO;
 }
 
-void ClipObject::f_Start() {
+void cClipObject::f_Start() {
     m_oPlayer.f_Play(m_spAnim->f_Find(m_strClip));
     m_iSeenVersion = m_spAnim->f_Version();
     m_iSeenContent = m_spAnim->f_ContentVersion();
@@ -289,8 +289,8 @@ void ClipObject::f_Start() {
     m_oPlayer.f_TakeEvents();
 }
 
-std::shared_ptr<RenderObject> ClipObject::f_Clone() const {
-    auto l_spO = std::make_shared<ClipObject>();
+std::shared_ptr<cRenderObject> cClipObject::f_Clone() const {
+    auto l_spO = std::make_shared<cClipObject>();
     l_spO->m_spAnim = m_spAnim;
     l_spO->m_strClip = m_strClip;
     l_spO->m_strAnimPath = m_strAnimPath;
@@ -301,7 +301,7 @@ std::shared_ptr<RenderObject> ClipObject::f_Clone() const {
     return l_spO;
 }
 
-nlohmann::json ClipObject::f_ToJson() const {
+nlohmann::json cClipObject::f_ToJson() const {
     nlohmann::json l_jJ = f_CommonJson();
     l_jJ["anim"] = m_strAnimPath;
     l_jJ["clip"] = m_strClip;
@@ -310,7 +310,7 @@ nlohmann::json ClipObject::f_ToJson() const {
     return l_jJ;
 }
 
-void ClipObject::f_Update(float l_fDt) {
+void cClipObject::f_Update(float l_fDt) {
     if (m_spAnim->f_Version() != m_iSeenVersion) f_Start();   // the file was reloaded: the clip is a new one
     m_fCarryMs += l_fDt * 1000.0f;
     const int l_iMs = (int)m_fCarryMs;
@@ -318,20 +318,20 @@ void ClipObject::f_Update(float l_fDt) {
     if (l_iMs > 0) m_oPlayer.f_Update(l_iMs);
     m_oPlayer.f_TakeEvents();
     if (m_bLoop && m_oPlayer.f_Finished()) m_oPlayer.f_Play(m_spAnim->f_Find(m_strClip));
-    RenderObject::f_Update(l_fDt);
+    cRenderObject::f_Update(l_fDt);
 }
 
-void ClipObject::f_SetTime(float l_fSeconds) {
+void cClipObject::f_SetTime(float l_fSeconds) {
     if (m_spAnim->f_Version() != m_iSeenVersion) f_Start();
     m_oPlayer.f_Seek(l_fSeconds);
 }
 
-float ClipObject::f_Duration() const {
-    const anim::Clip* l_pC = m_spAnim ? m_spAnim->f_Find(m_strClip) : nullptr;
+float cClipObject::f_Duration() const {
+    const anim::sClip* l_pC = m_spAnim ? m_spAnim->f_Find(m_strClip) : nullptr;
     return l_pC ? l_pC->f_Duration() : 0.0f;
 }
 
-void ClipObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
+void cClipObject::f_Draw(cIRenderer* l_pRen, const glm::mat3& l_mat3World) {
     if (m_spAnim->f_Version() != m_iSeenVersion) f_Start();
     if (m_spAnim->f_ContentVersion() != m_iSeenContent) {   // an atlas changed under the same set
         m_iSeenContent = m_spAnim->f_ContentVersion();
@@ -342,15 +342,15 @@ void ClipObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
 
 // ---- particle ------------------------------------------------------------------------------------------------------
 
-std::shared_ptr<RenderObject> ParticleObject::f_FromJson(const nlohmann::json& l_jJ, BuildContext& l_oCtx, std::string& l_strError) {
-    auto l_spO = std::make_shared<ParticleObject>();
+std::shared_ptr<cRenderObject> cParticleObject::f_FromJson(const nlohmann::json& l_jJ, sBuildContext& l_oCtx, std::string& l_strError) {
+    auto l_spO = std::make_shared<cParticleObject>();
     auto [l_strFile, l_strEffect] = f_SplitRef(f_Str(l_jJ, "file"));
     if (const std::string l_strE = f_Str(l_jJ, "effect"); !l_strE.empty()) l_strEffect = l_strE;
     if (l_strFile.empty()) { l_strError = "no \"file\" (the .prt file)"; return nullptr; }
     if (l_strEffect.empty()) { l_strError = "no \"effect\""; return nullptr; }
     l_spO->m_strFilePath = l_strFile;
     l_spO->m_strEffect = l_strEffect;
-    l_spO->m_spFile = l_oCtx.m_oRes.f_Get<res::ParticleRes>(l_strFile);
+    l_spO->m_spFile = l_oCtx.m_oRes.f_Get<res::cParticleRes>(l_strFile);
     if (!l_spO->m_spFile->f_Ok()) { l_strError = "cannot load " + l_spO->m_spFile->f_Path() + " (" + l_spO->m_spFile->f_Error() + ")"; return nullptr; }
     if (!l_spO->m_spFile->f_Find(l_strEffect)) { l_strError = l_spO->m_spFile->f_Path() + " has no effect '" + l_strEffect + "'"; return nullptr; }
     if (auto l_oL = l_jJ.find("loop"); l_oL != l_jJ.end() && l_oL->is_boolean()) l_spO->m_bLoop = l_oL->get<bool>();
@@ -359,8 +359,8 @@ std::shared_ptr<RenderObject> ParticleObject::f_FromJson(const nlohmann::json& l
 }
 
 // Started on the first draw: the effect's prewarm makes world-space particles where it is, so it needs its place.
-void ParticleObject::f_Start(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
-    const fx::Effect* l_pE = m_spFile->f_Find(m_strEffect);
+void cParticleObject::f_Start(cIRenderer* l_pRen, const glm::mat3& l_mat3World) {
+    const fx::sEffect* l_pE = m_spFile->f_Find(m_strEffect);
     m_iSeenVersion = m_spFile->f_Version();
     m_bPlaced = true;
     if (!l_pE) { m_oFx.f_Stop(true); return; }
@@ -369,8 +369,8 @@ void ParticleObject::f_Start(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
     m_oFx.f_Play(l_pE, m_uSeed ? m_uSeed : (l_pE->m_uSeed ? l_pE->m_uSeed : 1u));
 }
 
-std::shared_ptr<RenderObject> ParticleObject::f_Clone() const {
-    auto l_spO = std::make_shared<ParticleObject>();
+std::shared_ptr<cRenderObject> cParticleObject::f_Clone() const {
+    auto l_spO = std::make_shared<cParticleObject>();
     l_spO->m_spFile = m_spFile;
     l_spO->m_strEffect = m_strEffect;
     l_spO->m_strFilePath = m_strFilePath;
@@ -381,7 +381,7 @@ std::shared_ptr<RenderObject> ParticleObject::f_Clone() const {
     return l_spO;
 }
 
-nlohmann::json ParticleObject::f_ToJson() const {
+nlohmann::json cParticleObject::f_ToJson() const {
     nlohmann::json l_jJ = f_CommonJson();
     l_jJ["file"] = m_strFilePath;
     l_jJ["effect"] = m_strEffect;
@@ -390,16 +390,16 @@ nlohmann::json ParticleObject::f_ToJson() const {
     return l_jJ;
 }
 
-void ParticleObject::f_Update(float l_fDt) {
+void cParticleObject::f_Update(float l_fDt) {
     if (m_bPlaced && m_spFile->f_Version() != m_iSeenVersion) m_bPlaced = false;   // reloaded: start again on the next draw
     if (m_bPlaced && m_oFx.f_Effect()) {
         m_oFx.f_Update(l_fDt);
         if (m_bLoop && m_oFx.f_Finished()) m_oFx.f_Play(m_oFx.f_Effect(), m_oFx.f_Seed());
     }
-    RenderObject::f_Update(l_fDt);
+    cRenderObject::f_Update(l_fDt);
 }
 
-void ParticleObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
+void cParticleObject::f_Draw(cIRenderer* l_pRen, const glm::mat3& l_mat3World) {
     // the particles live under the view (on the map), and are drawn through it (the camera)
     const glm::mat3 l_mat3Placed = f_View() == glm::mat3(1.0f) ? l_mat3World : glm::inverse(f_View()) * l_mat3World;
     if (!m_bPlaced) f_Start(l_pRen, l_mat3Placed);
@@ -410,21 +410,21 @@ void ParticleObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
 
 // ---- text ----------------------------------------------------------------------------------------------------------
 
-std::shared_ptr<RenderObject> TextObject::f_FromJson(const nlohmann::json& l_jJ, BuildContext& l_oCtx, std::string& l_strError) {
-    auto l_spO = std::make_shared<TextObject>();
+std::shared_ptr<cRenderObject> cTextObject::f_FromJson(const nlohmann::json& l_jJ, sBuildContext& l_oCtx, std::string& l_strError) {
+    auto l_spO = std::make_shared<cTextObject>();
     l_spO->m_strFontPath = f_Str(l_jJ, "font");
     if (l_spO->m_strFontPath.empty()) { l_strError = "no \"font\" (the .fnt file)"; return nullptr; }
-    l_spO->m_spFont = l_oCtx.m_oRes.f_Get<res::FontRes>(l_spO->m_strFontPath);
+    l_spO->m_spFont = l_oCtx.m_oRes.f_Get<res::cFontRes>(l_spO->m_strFontPath);
     if (!l_spO->m_spFont->f_Ok()) { l_strError = "cannot load " + l_spO->m_spFont->f_Path() + " (" + l_spO->m_spFont->f_Error() + ")"; return nullptr; }
     l_spO->m_strText = f_Str(l_jJ, "text");
     const std::string l_strA = f_Str(l_jJ, "align");
-    l_spO->m_eAlign = l_strA == "center" ? ::BitmapFont::Align::Center : l_strA == "right" ? ::BitmapFont::Align::Right : ::BitmapFont::Align::Left;
+    l_spO->m_eAlign = l_strA == "center" ? ::cBitmapFont::eAlign::Center : l_strA == "right" ? ::cBitmapFont::eAlign::Right : ::cBitmapFont::eAlign::Left;
     if (auto l_oS = l_jJ.find("size"); l_oS != l_jJ.end() && l_oS->is_number()) l_spO->m_fSize = l_oS->get<float>();
     return l_spO;
 }
 
-std::shared_ptr<RenderObject> TextObject::f_Clone() const {
-    auto l_spO = std::make_shared<TextObject>();
+std::shared_ptr<cRenderObject> cTextObject::f_Clone() const {
+    auto l_spO = std::make_shared<cTextObject>();
     l_spO->m_spFont = m_spFont;
     l_spO->m_strFontPath = m_strFontPath;
     l_spO->m_strText = m_strText;
@@ -434,58 +434,58 @@ std::shared_ptr<RenderObject> TextObject::f_Clone() const {
     return l_spO;
 }
 
-nlohmann::json TextObject::f_ToJson() const {
+nlohmann::json cTextObject::f_ToJson() const {
     nlohmann::json l_jJ = f_CommonJson();
     l_jJ["font"] = m_strFontPath;
     l_jJ["text"] = m_strText;
-    if (m_eAlign != ::BitmapFont::Align::Left) l_jJ["align"] = f_AlignName(m_eAlign);
+    if (m_eAlign != ::cBitmapFont::eAlign::Left) l_jJ["align"] = f_AlignName(m_eAlign);
     if (m_fSize != 1) l_jJ["size"] = m_fSize;
     return l_jJ;
 }
 
 // The anchor is the transform's origin; its x scale sizes the text (fonts are not rotated).
-void TextObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
+void cTextObject::f_Draw(cIRenderer* l_pRen, const glm::mat3& l_mat3World) {
     const float l_fScale = m_fSize * glm::length(glm::vec2(l_mat3World[0]));
     m_vQuads.clear();
     m_spFont->f_Font().f_AppendQuads(m_strText, l_mat3World[2].x, l_mat3World[2].y, l_fScale, m_eAlign, m_arrTint, m_spFont->f_Texture(), m_vQuads);
-    for (const Quad& l_oQ : m_vQuads) l_pRen->f_DrawSprite(l_oQ);
+    for (const sQuad& l_oQ : m_vQuads) l_pRen->f_DrawSprite(l_oQ);
 }
 
 // ---- group / missing -----------------------------------------------------------------------------------------------
 
-std::shared_ptr<RenderObject> GroupObject::f_FromJson(const nlohmann::json&, BuildContext&, std::string&) {
-    return std::make_shared<GroupObject>();
+std::shared_ptr<cRenderObject> cGroupObject::f_FromJson(const nlohmann::json&, sBuildContext&, std::string&) {
+    return std::make_shared<cGroupObject>();
 }
 
-std::shared_ptr<RenderObject> GroupObject::f_Clone() const {
-    auto l_spO = std::make_shared<GroupObject>();
+std::shared_ptr<cRenderObject> cGroupObject::f_Clone() const {
+    auto l_spO = std::make_shared<cGroupObject>();
     f_CopyCommonTo(*l_spO);
     return l_spO;
 }
 
-nlohmann::json GroupObject::f_ToJson() const { return f_CommonJson(); }
+nlohmann::json cGroupObject::f_ToJson() const { return f_CommonJson(); }
 
-std::shared_ptr<RenderObject> MissingObject::f_FromJson(const nlohmann::json& l_jJ, BuildContext&, std::string&) {
-    auto l_spO = std::make_shared<MissingObject>();
+std::shared_ptr<cRenderObject> cMissingObject::f_FromJson(const nlohmann::json& l_jJ, sBuildContext&, std::string&) {
+    auto l_spO = std::make_shared<cMissingObject>();
     l_spO->m_strWhat = f_Str(l_jJ, "what");
     return l_spO;
 }
 
-std::shared_ptr<RenderObject> MissingObject::f_Clone() const {
-    auto l_spO = std::make_shared<MissingObject>();
+std::shared_ptr<cRenderObject> cMissingObject::f_Clone() const {
+    auto l_spO = std::make_shared<cMissingObject>();
     l_spO->m_strWhat = m_strWhat;
     f_CopyCommonTo(*l_spO);
     return l_spO;
 }
 
-nlohmann::json MissingObject::f_ToJson() const {
+nlohmann::json cMissingObject::f_ToJson() const {
     nlohmann::json l_jJ = f_CommonJson();
     if (!m_strWhat.empty()) l_jJ["what"] = m_strWhat;
     return l_jJ;
 }
 
-void MissingObject::f_Draw(IRenderer* l_pRen, const glm::mat3& l_mat3World) {
-    Quad l_oQ;
+void cMissingObject::f_Draw(cIRenderer* l_pRen, const glm::mat3& l_mat3World) {
+    sQuad l_oQ;
     l_oQ.m_bSolid = true;
     l_oQ.m_bHasCorners = true;
     const glm::vec3 l_arrC[4] = {l_mat3World * glm::vec3(-16, -16, 1), l_mat3World * glm::vec3(16, -16, 1), l_mat3World * glm::vec3(16, 16, 1),
@@ -510,7 +510,7 @@ nlohmann::json f_LookToRenderJson(const nlohmann::json& l_jLook, const std::stri
     nlohmann::json l_jJ;
     const std::string l_strDir = l_strMediaDir.empty() || l_strMediaDir.back() == '/' ? l_strMediaDir : l_strMediaDir + "/";
     if (const auto [l_strFile, l_strClip] = f_SplitRef(f_Str(l_jLook, "anim")); !l_strFile.empty() && !l_strClip.empty()) {
-        l_jJ = {{"type", "clip"}, {"anim", res::ResourceManager::f_Join(l_strDir, l_strFile)}, {"clip", l_strClip}, {"loop", true}};
+        l_jJ = {{"type", "clip"}, {"anim", res::cResourceManager::f_Join(l_strDir, l_strFile)}, {"clip", l_strClip}, {"loop", true}};
     } else if (std::string l_strSprite = f_Str(l_jLook, "sprite"); !l_strSprite.empty()) {
         if (l_strSprite.size() > 4 && l_strSprite.compare(l_strSprite.size() - 4, 4, ".png") == 0) l_strSprite.resize(l_strSprite.size() - 4);
         l_jJ = {{"type", "sprite"}, {"atlas", l_strSpriteAtlas}, {"name", l_strSprite}};

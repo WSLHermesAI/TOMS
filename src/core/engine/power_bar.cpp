@@ -4,7 +4,7 @@
 
 namespace toms {
 
-float f_SimulatePosition(const PowerBarParams& l_oP, float l_fHeldSeconds, float l_fStepSeconds) {
+float f_SimulatePosition(const sPowerBarParams& l_oP, float l_fHeldSeconds, float l_fStepSeconds) {
     if (l_fHeldSeconds <= 0.0f) return 0.0f;
     float l_fSpan = 2.0f * l_oP.m_fRedOuter;
     float l_fPosition = 0.0f;
@@ -22,7 +22,7 @@ float f_SimulatePosition(const PowerBarParams& l_oP, float l_fHeldSeconds, float
     return l_fPosition;
 }
 
-float f_PowerFromPosition(const PowerBarParams& l_oP, float l_fPosition) {
+float f_PowerFromPosition(const sPowerBarParams& l_oP, float l_fPosition) {
     float l_fCenter = l_oP.m_fRedOuter;
     float l_fDist = std::fabs(l_fPosition - l_fCenter);
     if (l_fDist <= l_oP.m_fGreenHalf) {
@@ -37,11 +37,11 @@ float f_PowerFromPosition(const PowerBarParams& l_oP, float l_fPosition) {
     }
 }
 
-PowerZone f_ZoneFromPosition(const PowerBarParams& l_oP, float l_fPosition) {
+ePowerZone f_ZoneFromPosition(const sPowerBarParams& l_oP, float l_fPosition) {
     float l_fDist = std::fabs(l_fPosition - l_oP.m_fRedOuter);
-    if (l_fDist <= l_oP.m_fGreenHalf) return PowerZone::Green;
-    if (l_fDist <= l_oP.m_fBlueOuter) return PowerZone::Blue;
-    return PowerZone::Red;
+    if (l_fDist <= l_oP.m_fGreenHalf) return ePowerZone::Green;
+    if (l_fDist <= l_oP.m_fBlueOuter) return ePowerZone::Blue;
+    return ePowerZone::Red;
 }
 
 int f_ComputeAttackDamage(int l_iBaseHit, float l_fPowerPercent, float l_fMaxMult) {

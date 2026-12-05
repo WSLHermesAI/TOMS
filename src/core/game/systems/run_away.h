@@ -20,7 +20,7 @@
 namespace toms {
 
 // One "runAway" entry of data/monster_behaviors.json. Every number can be set there; these are the defaults.
-struct RunAwayParams {
+struct sRunAwayParams {
     int m_iAreaRadius = 4;          // "areaRadius": tiles from its home (each way) it wanders in
     int m_iWanderStepMs = 650;      // "wanderStepMs": a tile's time walking round its area
     int m_iPauseMinMs = 1200;       // "pauseMs": [min, max] it waits between two walks (random between)
@@ -38,12 +38,12 @@ struct RunAwayParams {
 };
 
 // data/monster_behaviors.json: "behaviors": {name: {"type": "runAway", ...}}. Unknown types are skipped (logged).
-std::map<std::string, RunAwayParams> f_RunAwayBehaviorsFromJson(const nlohmann::json& l_jJ);
+std::map<std::string, sRunAwayParams> f_RunAwayBehaviorsFromJson(const nlohmann::json& l_jJ);
 
 // What the brain may ask about the floor.
-class BehaviorGrid {
+class cBehaviorGrid {
 public:
-    virtual ~BehaviorGrid() = default;
+    virtual ~cBehaviorGrid() = default;
     virtual int f_Width() const = 0;
     virtual int f_Height() const = 0;
     // The player could walk here (not a wall or a closed door): the steps between him and the monster go through these.
@@ -52,22 +52,22 @@ public:
     virtual bool f_Free(int l_iX, int l_iY) const = 0;
 };
 
-class RunAway {
+class cRunAway {
 public:
-    enum class Mode { Pause = 0, Wander = 1, Flee = 2, Rest = 3 };
+    enum class eMode { Pause = 0, Wander = 1, Flee = 2, Rest = 3 };
 
-    RunAway() = default;
-    RunAway(int l_iX, int l_iY, const RunAwayParams& l_oP, uint32_t l_uSeed);
+    cRunAway() = default;
+    cRunAway(int l_iX, int l_iY, const sRunAwayParams& l_oP, uint32_t l_uSeed);
 
     // Moves the clock on by dtMs; a step finished starts the next. True when it started a step to a new tile this call.
-    bool f_Update(int l_iDtMs, const BehaviorGrid& l_oGrid, int l_iPlayerX, int l_iPlayerY);
+    bool f_Update(int l_iDtMs, const cBehaviorGrid& l_oGrid, int l_iPlayerX, int l_iPlayerY);
 
     int f_X() const { return m_iX; }   // the tile it is on (it takes the tile it steps to at the step's start)
     int f_Y() const { return m_iY; }
     int f_HomeX() const { return m_iHomeX; }
     int f_HomeY() const { return m_iHomeY; }
-    Mode f_Mode() const { return m_eMode; }
-    const RunAwayParams& f_Params() const { return m_oP; }
+    eMode f_Mode() const { return m_eMode; }
+    const sRunAwayParams& f_Params() const { return m_oP; }
     // Where it is drawn, in tiles (its tile's corner): eased from the tile it left to the tile it is on.
     float f_DrawX() const;
     float f_DrawY() const;
@@ -77,24 +77,24 @@ public:
     int f_PlayerSteps() const { return m_iLastDist; }   // steps to the player when it last looked (-1: no way to him)
 
     // The player's steps to every tile (-1: no way), from (px, py) through open tiles. Public for the tests.
-    static std::vector<int> f_StepsFrom(const BehaviorGrid& l_oGrid, int l_iPx, int l_iPy);
+    static std::vector<int> f_StepsFrom(const cBehaviorGrid& l_oGrid, int l_iPx, int l_iPy);
 
-    static const char* f_ModeName(Mode l_eM);
+    static const char* f_ModeName(eMode l_eM);
 
 private:
-    bool f_Decide(const BehaviorGrid& l_oGrid, int l_iPx, int l_iPy);   // a step done (or standing): what next
-    bool f_FleeStep(const BehaviorGrid& l_oGrid, const std::vector<int>& l_vDist);
-    bool f_PlanWalk(const BehaviorGrid& l_oGrid);                         // a random tile of its area, the way there
+    bool f_Decide(const cBehaviorGrid& l_oGrid, int l_iPx, int l_iPy);   // a step done (or standing): what next
+    bool f_FleeStep(const cBehaviorGrid& l_oGrid, const std::vector<int>& l_vDist);
+    bool f_PlanWalk(const cBehaviorGrid& l_oGrid);                         // a random tile of its area, the way there
     bool f_StartStep(int l_iNx, int l_iNy, int l_iMs);
     void f_StartPause();
     uint32_t f_Rnd() { m_uRng = m_uRng * 1664525u + 1013904223u; return m_uRng >> 8; }
     int f_RndRange(int l_iLo, int l_iHi) { return l_iHi <= l_iLo ? l_iLo : l_iLo + (int)(f_Rnd() % (uint32_t)(l_iHi - l_iLo + 1)); }
 
-    RunAwayParams m_oP;
+    sRunAwayParams m_oP;
     int m_iX = 0, m_iY = 0;            // its tile
     int m_iFromX = 0, m_iFromY = 0;    // the tile it is stepping from
     int m_iHomeX = 0, m_iHomeY = 0;    // the middle of its area
-    Mode m_eMode = Mode::Pause;
+    eMode m_eMode = eMode::Pause;
     int m_iStepMs = 0, m_iStepLeftMs = 0;   // the step's length and what is left of it (0: standing)
     int m_iWaitMs = 0;                 // Pause / Rest: what is left
     int m_iFleeMs = 0;                 // how long this run has gone on

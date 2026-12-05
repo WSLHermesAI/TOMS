@@ -16,7 +16,7 @@ int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s  (line %d)\n", msg, __LINE__); ++g_iFail; } } while (0)
 
 // Counts textures made and freed; draws nothing.
-class CountingRenderer : public IRenderer {
+class cCountingRenderer : public cIRenderer {
 public:
     int m_iMade = 0, m_iFreed = 0;
     uint16_t m_u16Next = 1;
@@ -26,7 +26,7 @@ public:
     uint16_t f_LoadTexture(const std::vector<uint8_t>&, uint32_t, uint32_t) override { m_iMade++; return m_u16Next++; }
     void f_ReleaseTexture(uint16_t) override { m_iFreed++; }
     void begin() override {}
-    void f_DrawSprite(const Quad&) override {}
+    void f_DrawSprite(const sQuad&) override {}
     void end() override {}
     uint32_t f_Width() const override { return 1024; }
     uint32_t f_Height() const override { return 768; }
@@ -63,22 +63,22 @@ int main() {
     }
 
     // ---- keys ----
-    CHECK(ResourceManager::f_Key("Media\\Atlas/../atlas/./FX.atlas") == "media/atlas/fx.atlas", "key folds separators, dots and case");
-    CHECK(ResourceManager::f_Normalize("a/b/../C.png") == "a/C.png", "normalize keeps the case");
-    CHECK(ResourceManager::f_Join("media/anim/", "../atlas/fx.atlas") == "media/anim/../atlas/fx.atlas", "join relative");
-    CHECK(ResourceManager::f_Join("media/anim/", "C:/x.atlas") == "C:/x.atlas", "join keeps an absolute path");
+    CHECK(cResourceManager::f_Key("Media\\Atlas/../atlas/./FX.atlas") == "media/atlas/fx.atlas", "key folds separators, dots and case");
+    CHECK(cResourceManager::f_Normalize("a/b/../C.png") == "a/C.png", "normalize keeps the case");
+    CHECK(cResourceManager::f_Join("media/anim/", "../atlas/fx.atlas") == "media/anim/../atlas/fx.atlas", "join relative");
+    CHECK(cResourceManager::f_Join("media/anim/", "C:/x.atlas") == "C:/x.atlas", "join keeps an absolute path");
 
-    CountingRenderer l_oRen;
+    cCountingRenderer l_oRen;
     {
-        ResourceManager l_oRm(&l_oRen);
+        cResourceManager l_oRm(&l_oRen);
 
         // ---- one object per file; dependencies shared ----
-        auto l_spA1 = l_oRm.f_Get<AnimRes>(l_strIdle);
-        auto l_spA2 = l_oRm.f_Get<AnimRes>("media/anim/../anim/monster_idle.anim");
+        auto l_spA1 = l_oRm.f_Get<cAnimRes>(l_strIdle);
+        auto l_spA2 = l_oRm.f_Get<cAnimRes>("media/anim/../anim/monster_idle.anim");
         CHECK(l_spA1 == l_spA2, "the same file gives the same object");
         CHECK(l_spA1->f_Ok() && l_spA1->f_Find("idle_slime"), "the idle clips load");
-        auto l_spD = l_oRm.f_Get<AnimRes>(l_strDoor);
-        auto l_spFx1 = l_oRm.f_Get<AtlasRes>("media/atlas/fx.atlas");
+        auto l_spD = l_oRm.f_Get<cAnimRes>(l_strDoor);
+        auto l_spFx1 = l_oRm.f_Get<cAtlasRes>("media/atlas/fx.atlas");
         CHECK(l_spFx1->f_Ok(), "fx.atlas loads");
         bool l_bIdleHasFx = false, l_bDoorHasFx = false;
         for (const auto& l_oE : l_spA1->f_Atlases().m_vEntries) l_bIdleHasFx |= l_oE.m_pAtlas == &l_spFx1->f_Atlas();
@@ -90,41 +90,41 @@ int main() {
         CHECK(std::string(l_spA1->f_Type()) == "AnimRes" && l_spA1->f_Name() == l_spA1->f_Path(), "a resource is a named, typed Object");
 
         // ---- failures: cached once, never null ----
-        auto l_spMissing = l_oRm.f_Get<AtlasRes>("media/atlas/nope.atlas");
+        auto l_spMissing = l_oRm.f_Get<cAtlasRes>("media/atlas/nope.atlas");
         CHECK(l_spMissing && !l_spMissing->f_Ok() && !l_spMissing->f_Error().empty(), "a missing file is a Failed resource with its error");
-        CHECK(l_oRm.f_Get<AtlasRes>("media/atlas/nope.atlas") == l_spMissing, "the failure is cached (not read again)");
+        CHECK(l_oRm.f_Get<cAtlasRes>("media/atlas/nope.atlas") == l_spMissing, "the failure is cached (not read again)");
 
         // ---- the game's sprite atlas, provided ----
-        toms::AtlasFile l_oSpriteAtlas;
+        toms::sAtlasFile l_oSpriteAtlas;
         l_oSpriteAtlas.m_vRegions.push_back({});
-        auto l_spProvided = l_oRm.f_Provide<AtlasRes>(ResourceManager::m_pszSpriteAtlas, [&](AtlasRes& l_oR) { l_oR.f_SetProvided(l_oSpriteAtlas); });
+        auto l_spProvided = l_oRm.f_Provide<cAtlasRes>(cResourceManager::m_pszSpriteAtlas, [&](cAtlasRes& l_oR) { l_oR.f_SetProvided(l_oSpriteAtlas); });
         CHECK(l_spProvided->f_Ok() && l_spProvided->f_PageTextures().empty(), "a provided atlas draws with the sprite texture");
         const int l_iPv = l_spProvided->f_Version();
-        auto l_spAgain = l_oRm.f_Provide<AtlasRes>(ResourceManager::m_pszSpriteAtlas, [&](AtlasRes& l_oR) { l_oR.f_SetProvided(l_oSpriteAtlas); });
+        auto l_spAgain = l_oRm.f_Provide<cAtlasRes>(cResourceManager::m_pszSpriteAtlas, [&](cAtlasRes& l_oR) { l_oR.f_SetProvided(l_oSpriteAtlas); });
         CHECK(l_spAgain == l_spProvided && l_spProvided->f_Version() == l_iPv + 1, "providing again updates the same object");
         l_oRm.f_SetPathMapper([](const std::string& l_strP) {
-            return l_strP.size() >= 16 && l_strP.compare(l_strP.size() - 16, 16, "atlas/game.atlas") == 0 ? std::string(ResourceManager::m_pszSpriteAtlas) : l_strP;
+            return l_strP.size() >= 16 && l_strP.compare(l_strP.size() - 16, 16, "atlas/game.atlas") == 0 ? std::string(cResourceManager::m_pszSpriteAtlas) : l_strP;
         });
-        CHECK(l_oRm.f_Get<AtlasRes>("media/atlas/game.atlas") == l_spProvided, "the path mapper sends game.atlas to the provided atlas");
+        CHECK(l_oRm.f_Get<cAtlasRes>("media/atlas/game.atlas") == l_spProvided, "the path mapper sends game.atlas to the provided atlas");
         l_oRm.f_SetPathMapper(nullptr);
 
         // ---- memory: unused kept until the budget ----
         l_spA1.reset(); l_spA2.reset(); l_spD.reset(); l_spFx1.reset(); l_spMissing.reset(); l_spAgain.reset();
         CHECK(l_oRm.f_UnusedBytes() > 0, "unused resources stay cached under the budget");
-        CHECK(l_oRm.f_Get<AnimRes>(l_strIdle)->f_Ok() && l_oRen.m_iMade == l_iTexturesAfterBoth, "asking again costs nothing");
+        CHECK(l_oRm.f_Get<cAnimRes>(l_strIdle)->f_Ok() && l_oRen.m_iMade == l_iTexturesAfterBoth, "asking again costs nothing");
         l_oRm.f_SetBudget(0);
         CHECK(l_oRm.f_UnusedBytes() == 0, "a budget of 0 frees every unused resource");
         CHECK(l_oRen.m_iFreed == l_oRen.m_iMade, "their textures were freed with them");
-        CHECK(l_oRm.f_Find<AtlasRes>(ResourceManager::m_pszSpriteAtlas) == l_spProvided, "a provided resource is never freed");
+        CHECK(l_oRm.f_Find<cAtlasRes>(cResourceManager::m_pszSpriteAtlas) == l_spProvided, "a provided resource is never freed");
         l_oRm.f_SetBudget(64u << 20);
 
         // ---- stamps ----
-        auto l_spBefore = l_oRm.f_Get<AtlasRes>("media/atlas/fx.atlas");   // base stamp
+        auto l_spBefore = l_oRm.f_Get<cAtlasRes>("media/atlas/fx.atlas");   // base stamp
         const int l_iMade0 = l_oRen.m_iMade;
         {
-            ResourceStamp l_oS(l_oRm, "preview");
-            auto l_spInside = l_oRm.f_Get<AnimRes>(l_strDoor);                   // new in the stamp; fx.atlas was already loaded
-            auto l_spHeld = l_oRm.f_Get<AtlasRes>("media/atlas/game.atlas"); // new, and still held when the stamp ends
+            cResourceStamp l_oS(l_oRm, "preview");
+            auto l_spInside = l_oRm.f_Get<cAnimRes>(l_strDoor);                   // new in the stamp; fx.atlas was already loaded
+            auto l_spHeld = l_oRm.f_Get<cAtlasRes>("media/atlas/game.atlas"); // new, and still held when the stamp ends
             CHECK(l_spInside->f_Ok() && l_spHeld->f_Ok(), "loads inside a stamp");
             CHECK(l_oRen.m_iMade == l_iMade0 + 1, "only game.png was new");
             l_spInside.reset();
@@ -134,9 +134,9 @@ int main() {
             }
             l_spHeld.reset();
         }
-        CHECK(!l_oRm.f_Find<AnimRes>(l_strDoor), "what the stamp loaded and nobody holds is freed when it ends");
-        CHECK(l_oRm.f_Find<AtlasRes>("media/atlas/fx.atlas") == l_spBefore, "what was loaded before the stamp stays");
-        CHECK(l_oRm.f_Find<AtlasRes>("media/atlas/game.atlas") != nullptr, "keep() moved it out of the stamp");
+        CHECK(!l_oRm.f_Find<cAnimRes>(l_strDoor), "what the stamp loaded and nobody holds is freed when it ends");
+        CHECK(l_oRm.f_Find<cAtlasRes>("media/atlas/fx.atlas") == l_spBefore, "what was loaded before the stamp stays");
+        CHECK(l_oRm.f_Find<cAtlasRes>("media/atlas/game.atlas") != nullptr, "keep() moved it out of the stamp");
         l_spBefore.reset();
 
         // ---- report ----
@@ -154,15 +154,15 @@ int main() {
         f_CopyFile("media/atlas/fx.atlas", l_oDir / "fx.atlas");
         f_CopyFile("media/atlas/fx.png", l_oDir / "fx.png");
         const std::string l_strAtlasPath = (l_oDir / "fx.atlas").generic_string();
-        CountingRenderer l_oR2;
-        ResourceManager l_oRm(&l_oR2);
-        auto l_spAtlas = l_oRm.f_Get<AtlasRes>(l_strAtlasPath);
+        cCountingRenderer l_oR2;
+        cResourceManager l_oRm(&l_oR2);
+        auto l_spAtlas = l_oRm.f_Get<cAtlasRes>(l_strAtlasPath);
         CHECK(l_spAtlas->f_Ok() && l_spAtlas->f_Find("dot"), "the copy loads");
         const int l_iV0 = l_spAtlas->f_Version(), l_iC0 = l_spAtlas->f_ContentVersion();
         CHECK(l_oRm.f_CheckFiles() == 0, "nothing changed: nothing reloaded");
         f_Touch(l_oDir / "fx.atlas", "\n");
         CHECK(l_oRm.f_CheckFiles() == 1, "a changed .atlas reloads");
-        CHECK(l_oRm.f_Get<AtlasRes>(l_strAtlasPath) == l_spAtlas && l_spAtlas->f_Version() == l_iV0 + 1, "in place: same object, version + 1");
+        CHECK(l_oRm.f_Get<cAtlasRes>(l_strAtlasPath) == l_spAtlas && l_spAtlas->f_Version() == l_iV0 + 1, "in place: same object, version + 1");
         f_Touch(l_oDir / "fx.png", std::string(1, '\0'));
         const int l_iFreedBefore = l_oR2.m_iFreed;
         CHECK(l_oRm.f_CheckFiles() == 1 && l_spAtlas->f_ContentVersion() > l_iC0 + 1, "a changed page bumps the atlas's content version");
@@ -193,33 +193,33 @@ int main() {
             "atlas.fx":   {"type": "atlas", "path": "atlas/fx.atlas", "preload": true},
             "atlas.gone": {"type": "atlas", "path": "atlas/gone.atlas"},
             "anim.wrong": {"type": "anim",  "path": "atlas/fx.png"}}})");
-        ResourceManager l_oRm;
+        cResourceManager l_oRm;
         l_oRm.f_SetRoot(l_oDir.generic_string());
         std::vector<std::string> l_vMissing;
         l_oRm.f_SetOnMissing([&](const std::string& l_strName, const std::string&, const std::string&) { l_vMissing.push_back(l_strName); });
         CHECK(l_oRm.f_LoadManifest("resources.json"), "the manifest loads from the root folder");
         CHECK(l_oRm.f_Has("atlas.fx") && l_oRm.f_Keys().size() == 3, "its keys are known");
-        CHECK(l_oRm.f_Preload() == 0 && l_oRm.f_Find<AtlasRes>("atlas.fx") != nullptr, "preload loads the entries marked preload");
-        auto l_spByKey = l_oRm.f_Get<AtlasRes>("atlas.fx");
-        auto l_spByPath = l_oRm.f_Get<AtlasRes>("atlas/fx.atlas");
+        CHECK(l_oRm.f_Preload() == 0 && l_oRm.f_Find<cAtlasRes>("atlas.fx") != nullptr, "preload loads the entries marked preload");
+        auto l_spByKey = l_oRm.f_Get<cAtlasRes>("atlas.fx");
+        auto l_spByPath = l_oRm.f_Get<cAtlasRes>("atlas/fx.atlas");
         CHECK(l_spByKey->f_Ok() && l_spByKey == l_spByPath, "a key and its path give the same object");
         CHECK(l_oRm.f_Resolve("atlas/fx.atlas") == l_oRm.f_Resolve("atlas.fx"), "a path is read under the root, like the key's");
         CHECK(l_vMissing.empty(), "nothing missing so far");
-        auto l_spGone = l_oRm.f_Get<AtlasRes>("atlas.gone");
-        l_oRm.f_Get<AtlasRes>("atlas.gone");
+        auto l_spGone = l_oRm.f_Get<cAtlasRes>("atlas.gone");
+        l_oRm.f_Get<cAtlasRes>("atlas.gone");
         CHECK(!l_spGone->f_Ok() && l_vMissing.size() == 1 && l_vMissing[0] == "atlas.gone", "a missing file is told once, by its key");
-        auto l_spWrong = l_oRm.f_Get<AnimRes>("anim.wrong");
+        auto l_spWrong = l_oRm.f_Get<cAnimRes>("anim.wrong");
         CHECK(!l_spWrong->f_Ok() && l_vMissing.size() == 2, "a manifest entry read as its type: an atlas is not an anim");
-        auto l_spWrongType = l_oRm.f_Get<AnimRes>("atlas.fx");
+        auto l_spWrongType = l_oRm.f_Get<cAnimRes>("atlas.fx");
         CHECK(!l_spWrongType->f_Ok() && l_spWrongType->f_Error().find("is a atlas") != std::string::npos, "asking for a key as another type says so");
-        CHECK(!l_oRm.f_Get<AtlasRes>("no/such/file.atlas")->f_Ok() && l_vMissing.size() == 4, "a path that is not there is told too");
+        CHECK(!l_oRm.f_Get<cAtlasRes>("no/such/file.atlas")->f_Ok() && l_vMissing.size() == 4, "a path that is not there is told too");
         CHECK(!l_oRm.f_LoadManifest("nope.json") && l_vMissing.size() == 5, "a missing manifest is told");
         fs::remove_all(l_oDir, l_oEc);
     }
 
     // ---- the shipped manifest: every entry is there and loads as its type ----
     {
-        ResourceManager l_oRm;
+        cResourceManager l_oRm;
         l_oRm.f_SetRoot("media");
         std::vector<std::string> l_vMissing;
         l_oRm.f_SetOnMissing([&](const std::string& l_strName, const std::string& l_strPath, const std::string& l_strError) {
@@ -237,8 +237,8 @@ int main() {
         }
         l_oRm.f_Preload();
         for (const std::string& l_strK : l_oRm.f_Keys())
-            if (l_oRm.f_Entry(l_strK)->m_strType == "atlas") l_oRm.f_Get<AtlasRes>(l_strK);
-            else if (l_oRm.f_Entry(l_strK)->m_strType == "anim") l_oRm.f_Get<AnimRes>(l_strK);
+            if (l_oRm.f_Entry(l_strK)->m_strType == "atlas") l_oRm.f_Get<cAtlasRes>(l_strK);
+            else if (l_oRm.f_Entry(l_strK)->m_strType == "anim") l_oRm.f_Get<cAnimRes>(l_strK);
         for (const std::string& l_strM : l_vMissing) std::printf("  missing: %s\n", l_strM.c_str());
         CHECK(l_vMissing.empty(), "every shipped manifest entry loads");
     }
@@ -250,8 +250,8 @@ int main() {
         fs::create_directories(l_oDir, l_oEc);
         f_CopyFile("media/atlas/fx.atlas", l_oDir / "fx.atlas");
         f_CopyFile("media/atlas/fx.png", l_oDir / "fx.png");
-        ResourceManager l_oRm;
-        auto l_spAtlas = l_oRm.f_Get<AtlasRes>(toms::f_VfsUtf8(l_oDir / "fx.atlas"));
+        cResourceManager l_oRm;
+        auto l_spAtlas = l_oRm.f_Get<cAtlasRes>(toms::f_VfsUtf8(l_oDir / "fx.atlas"));
         CHECK(l_spAtlas->f_Ok() && l_spAtlas->f_Find("dot"), "a UTF-8 path with Chinese letters opens");
         fs::remove_all(l_oDir, l_oEc);
     }

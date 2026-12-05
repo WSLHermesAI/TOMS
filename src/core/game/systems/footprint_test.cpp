@@ -32,7 +32,7 @@ static nlohmann::json f_ReadJsonLocal(const std::string& l_strPath) {
 
 static int g_iChecks = 0, g_iFails = 0;
 
-static toms::Footprint f_Fp(int l_iW, int l_iH) { toms::Footprint l_oF; l_oF.m_iW = l_iW; l_oF.m_iH = l_iH; return l_oF; }
+static toms::sFootprint f_Fp(int l_iW, int l_iH) { toms::sFootprint l_oF; l_oF.m_iW = l_iW; l_oF.m_iH = l_iH; return l_oF; }
 
 #define CHECK(cond, ...)                                                          \
     do {                                                                          \
@@ -45,7 +45,7 @@ static toms::Footprint f_Fp(int l_iW, int l_iH) { toms::Footprint l_oF; l_oF.m_i
 
 // ---------------------------------------------------------------- helpers
 // Hand-written maze for the roamer tests: '#' wall, '.' floor.
-struct Maze : public toms::GridQuery {
+struct sMaze : public toms::cGridQuery {
     std::vector<std::string> m_vTiles;
     bool f_Walkable(int l_iX, int l_iY) const override {
         if (l_iY < 0 || l_iY >= (int)m_vTiles.size()) return false;
@@ -53,7 +53,7 @@ struct Maze : public toms::GridQuery {
         return m_vTiles[l_iY][l_iX] != '#';
     }
     // Verify a whole footprint stands on open floor (used to catch wall-phasing).
-    bool f_Stands(int l_iX, int l_iY, const toms::Footprint& l_oFp) const {
+    bool f_Stands(int l_iX, int l_iY, const toms::sFootprint& l_oFp) const {
         for (int l_iDy = 0; l_iDy < l_oFp.m_iH; ++l_iDy)
             for (int l_iDx = 0; l_iDx < l_oFp.m_iW; ++l_iDx)
                 if (!f_Walkable(l_iX + l_iDx, l_iY + l_iDy)) return false;
@@ -74,7 +74,7 @@ static void f_TestFootprintMath() {
           "bossTier() is exactly the 4-grid tier (F4)");
 
     // coverage: the anchor is the top-left occupied tile (F5)
-    const toms::Footprint l_oBoss = f_Fp(2, 2);
+    const toms::sFootprint l_oBoss = f_Fp(2, 2);
     CHECK(toms::f_FootprintCovers(4, 7, l_oBoss, 4, 7) && toms::f_FootprintCovers(4, 7, l_oBoss, 5, 7)
           && toms::f_FootprintCovers(4, 7, l_oBoss, 4, 8) && toms::f_FootprintCovers(4, 7, l_oBoss, 5, 8),
           "a 2x2 covers exactly its four grids");
@@ -97,37 +97,37 @@ static void f_TestFootprintJson() {
     CHECK(f_FootprintSpecFromJson(nlohmann::json(), "3").m_oFp.m_iW == 1
           && f_FootprintSpecFromJson(nlohmann::json(), "3").f_Cells() == 1,
           "a missing stage entry means 1x1");
-    FootprintSpec l_oArr = f_FootprintSpecFromJson(nlohmann::json::array({2, 2}), "Z");
+    sFootprintSpec l_oArr = f_FootprintSpecFromJson(nlohmann::json::array({2, 2}), "Z");
     CHECK(l_oArr.m_oFp.m_iW == 2 && l_oArr.m_oFp.m_iH == 2 && !l_oArr.m_bRoamer, "[2,2] shorthand parses");
-    FootprintSpec l_oObj = f_FootprintSpecFromJson(
+    sFootprintSpec l_oObj = f_FootprintSpecFromJson(
         nlohmann::json{{"w", 2}, {"h", 2}, {"roamer", true}, {"name", "王座之影"}}, "Z");
     CHECK(l_oObj.m_oFp.m_iW == 2 && l_oObj.m_oFp.m_iH == 2 && l_oObj.m_bRoamer && l_oObj.m_strName == "王座之影",
           "object form parses w/h/roamer/name");
-    FootprintSpec l_oBad = f_FootprintSpecFromJson(nlohmann::json::array({3, 1}), "Q");
+    sFootprintSpec l_oBad = f_FootprintSpecFromJson(nlohmann::json::array({3, 1}), "Q");
     CHECK(l_oBad.m_oFp.m_iW == 1 && l_oBad.m_oFp.m_iH == 1, "an illegal size falls back to 1x1 instead of shipping");
 
     // resolution priority: stage file > character type table > 1x1 (F8)
-    FootprintSpec l_oType2x1 = f_FootprintSpecFromJson(nlohmann::json{{"w", 2}, {"h", 1}}, "3");
-    FootprintSpec l_oStage4  = f_FootprintSpecFromJson(
+    sFootprintSpec l_oType2x1 = f_FootprintSpecFromJson(nlohmann::json{{"w", 2}, {"h", 1}}, "3");
+    sFootprintSpec l_oStage4  = f_FootprintSpecFromJson(
         nlohmann::json{{"w", 2}, {"h", 2}, {"name", "floor boss"}}, "Z");
     CHECK(f_ResolveFootprint(l_oStage4, true, l_oType2x1).m_oFp.m_iH == 2, "an explicit stage entry wins");
     CHECK(f_ResolveFootprint(l_oStage4, false, l_oType2x1).m_oFp.m_iH == 1, "the type table applies when the stage is silent");
-    CHECK(f_ResolveFootprint(FootprintSpec{}, false, l_oType2x1).m_oFp.m_iW == 2, "type table alone still applies");
-    CHECK(f_ResolveFootprint(FootprintSpec{}, false, FootprintSpec{}).m_oFp.f_Cells() == 1,
+    CHECK(f_ResolveFootprint(sFootprintSpec{}, false, l_oType2x1).m_oFp.m_iW == 2, "type table alone still applies");
+    CHECK(f_ResolveFootprint(sFootprintSpec{}, false, sFootprintSpec{}).m_oFp.f_Cells() == 1,
           "no stage entry and no type entry = 1x1");
-    FootprintSpec l_oOneByOneRoamer;
+    sFootprintSpec l_oOneByOneRoamer;
     l_oOneByOneRoamer.m_oFp = f_Fp(1, 1);
     l_oOneByOneRoamer.m_bRoamer = true;
     l_oOneByOneRoamer.m_strName = "x";
-    CHECK(!f_ResolveFootprint(FootprintSpec{}, false, l_oOneByOneRoamer).m_bRoamer,
+    CHECK(!f_ResolveFootprint(sFootprintSpec{}, false, l_oOneByOneRoamer).m_bRoamer,
           "a 1x1 'roamer' is dropped: it has nowhere to roam");
 }
 
 static void f_TestRoamer() {
-    using toms::Roamer;
+    using toms::cRoamer;
 
     // 20x12 open room with a wall ring and two interior pillars
-    Maze l_oM;
+    sMaze l_oM;
     l_oM.m_vTiles.assign(12, std::string(20, '.'));
     for (int l_iX = 0; l_iX < 20; ++l_iX) { l_oM.m_vTiles[0][l_iX] = '#'; l_oM.m_vTiles[11][l_iX] = '#'; }
     for (int l_iY = 0; l_iY < 12; ++l_iY) { l_oM.m_vTiles[l_iY][0] = '#'; l_oM.m_vTiles[l_iY][19] = '#'; }
@@ -135,7 +135,7 @@ static void f_TestRoamer() {
 
     // never phases through walls, never leaves the grid (F3/F4)
     {
-        Roamer l_oR(2, 2, f_Fp(2, 2), 12345u);
+        cRoamer l_oR(2, 2, f_Fp(2, 2), 12345u);
         bool l_bOk = true;
         for (int l_iI = 0; l_iI < 400; ++l_iI) {
             l_oR.f_Step(l_oM, 15, 9, 20, 12);
@@ -147,7 +147,7 @@ static void f_TestRoamer() {
 
     // forced into a corner: still cannot escape the maze bounds
     {
-        Roamer l_oR(17, 9, f_Fp(2, 2), 777u);
+        cRoamer l_oR(17, 9, f_Fp(2, 2), 777u);
         bool l_bOk = true;
         for (int l_iI = 0; l_iI < 200; ++l_iI) {
             l_oR.f_Step(l_oM, 1, 1, 20, 12);
@@ -158,14 +158,14 @@ static void f_TestRoamer() {
 
     // detection + chase: inside kDetectRadius it closes the distance
     {
-        Roamer l_oR(3, 3, f_Fp(1, 1), 99u);
+        cRoamer l_oR(3, 3, f_Fp(1, 1), 99u);
         const int l_iPx = 5, l_iPy = 4;   // manhattan distance 3 from (3,3): inside the radius
-        CHECK(l_oR.f_Mode() == Roamer::Mode::Wander, "starts in Wander");
-        CHECK(std::abs(l_oR.f_X() - l_iPx) + std::abs(l_oR.f_Y() - l_iPy) <= Roamer::m_iDetectRadius,
+        CHECK(l_oR.f_Mode() == cRoamer::eMode::Wander, "starts in Wander");
+        CHECK(std::abs(l_oR.f_X() - l_iPx) + std::abs(l_oR.f_Y() - l_iPy) <= cRoamer::m_iDetectRadius,
               "test setup: player is inside the detect radius");
         const int l_iBefore = std::abs(l_oR.f_X() - l_iPx) + std::abs(l_oR.f_Y() - l_iPy);
         l_oR.f_Step(l_oM, l_iPx, l_iPy, 20, 12);
-        CHECK(l_oR.f_Mode() == Roamer::Mode::Chase, "inside the detect radius it switches to Chase");
+        CHECK(l_oR.f_Mode() == cRoamer::eMode::Chase, "inside the detect radius it switches to Chase");
         CHECK(std::abs(l_oR.f_X() - l_iPx) + std::abs(l_oR.f_Y() - l_iPy) < l_iBefore,
               "a chasing roamer closes the distance to the player");
     }
@@ -174,26 +174,26 @@ static void f_TestRoamer() {
     // The roamer sits in a walled pocket so it cannot move -- this isolates the mode machine from
     // pathing, which the cases above already cover.
     {
-        Maze l_oPocket;
+        sMaze l_oPocket;
         l_oPocket.m_vTiles.assign(9, std::string(9, '#'));
         l_oPocket.m_vTiles[4][4] = '.';
-        Roamer l_oR(4, 4, f_Fp(1, 1), 5u);
-        l_oR.f_Step(l_oPocket, 4 + Roamer::m_iDetectRadius + 1, 4, 9, 9);   // just outside detect
-        CHECK(l_oR.f_Mode() == Roamer::Mode::Wander, "outside the detect radius it wanders");
-        l_oR.f_Step(l_oPocket, 4 + Roamer::m_iDetectRadius, 4, 9, 9);       // inside
-        CHECK(l_oR.f_Mode() == Roamer::Mode::Chase, "it starts chasing inside the radius");
-        l_oR.f_Step(l_oPocket, 4 + Roamer::m_iLoseRadius - 1, 4, 9, 9);     // between the two radii
-        CHECK(l_oR.f_Mode() == Roamer::Mode::Chase, "between detect and lose radius it keeps chasing");
-        l_oR.f_Step(l_oPocket, 4 + Roamer::m_iLoseRadius + 2, 4, 9, 9);     // past the lose radius
-        CHECK(l_oR.f_Mode() == Roamer::Mode::Wander, "past the lose radius it returns to wandering");
+        cRoamer l_oR(4, 4, f_Fp(1, 1), 5u);
+        l_oR.f_Step(l_oPocket, 4 + cRoamer::m_iDetectRadius + 1, 4, 9, 9);   // just outside detect
+        CHECK(l_oR.f_Mode() == cRoamer::eMode::Wander, "outside the detect radius it wanders");
+        l_oR.f_Step(l_oPocket, 4 + cRoamer::m_iDetectRadius, 4, 9, 9);       // inside
+        CHECK(l_oR.f_Mode() == cRoamer::eMode::Chase, "it starts chasing inside the radius");
+        l_oR.f_Step(l_oPocket, 4 + cRoamer::m_iLoseRadius - 1, 4, 9, 9);     // between the two radii
+        CHECK(l_oR.f_Mode() == cRoamer::eMode::Chase, "between detect and lose radius it keeps chasing");
+        l_oR.f_Step(l_oPocket, 4 + cRoamer::m_iLoseRadius + 2, 4, 9, 9);     // past the lose radius
+        CHECK(l_oR.f_Mode() == cRoamer::eMode::Wander, "past the lose radius it returns to wandering");
     }
 
     // a pocket it cannot fit in: no move, and no phasing out of it
     {
-        Maze l_oPocket;
+        sMaze l_oPocket;
         l_oPocket.m_vTiles.assign(7, std::string(7, '#'));
         l_oPocket.m_vTiles[3][3] = '.';                      // a single open tile
-        Roamer l_oR(3, 3, f_Fp(2, 2), 3u);           // 2x2 simply cannot exist here
+        cRoamer l_oR(3, 3, f_Fp(2, 2), 3u);           // 2x2 simply cannot exist here
         bool l_bMoved = false, l_bInside = true;
         for (int l_iI = 0; l_iI < 50; ++l_iI) l_bMoved = l_oR.f_Step(l_oPocket, 6, 6, 7, 7) || l_bMoved;
         l_bInside = (l_oR.f_X() == 3 && l_oR.f_Y() == 3);
@@ -203,7 +203,7 @@ static void f_TestRoamer() {
     // determinism: same seed + same maze + same player = identical walk (reloading a floor
     // reproduces the same chase, which is what makes it testable and save-safe)
     {
-        Roamer l_oA(3, 3, f_Fp(1, 1), 42u), l_oB(3, 3, f_Fp(1, 1), 42u);
+        cRoamer l_oA(3, 3, f_Fp(1, 1), 42u), l_oB(3, 3, f_Fp(1, 1), 42u);
         bool l_bSame = true;
         for (int l_iI = 0; l_iI < 60; ++l_iI) {
             l_oA.f_Step(l_oM, 18, 10, 20, 12);
@@ -215,10 +215,10 @@ static void f_TestRoamer() {
 
     // a 1x1 roamer in a straight corridor keeps its heading (patrol-like, not twitchy)
     {
-        Maze l_oCorr;
+        sMaze l_oCorr;
         l_oCorr.m_vTiles.assign(3, std::string(12, '#'));
         for (int l_iX = 1; l_iX < 11; ++l_iX) l_oCorr.m_vTiles[1][l_iX] = '.';
-        Roamer l_oR(1, 1, f_Fp(1, 1), 8u);
+        cRoamer l_oR(1, 1, f_Fp(1, 1), 8u);
         const int l_iX1 = l_oR.f_X();
         l_oR.f_Step(l_oCorr, 10, 1, 12, 3);     // the player is down the corridor: a chase advances toward it
         CHECK(l_oR.f_X() > l_iX1, "in a corridor a chase advances along the corridor");
@@ -226,12 +226,12 @@ static void f_TestRoamer() {
 }
 
 // ---------------------------------------------------------------- data validation
-struct DataEntity { std::string m_strKind, m_strId; int m_iX, m_iY; toms::Footprint m_oFp; };
+struct sDataEntity { std::string m_strKind, m_strId; int m_iX, m_iY; toms::sFootprint m_oFp; };
 
 static void f_TestShippedStages() {
     using namespace toms;
     // The type table, read exactly as Game::loadAssets() reads it.
-    std::map<std::string, FootprintSpec> l_mapTypeTable;
+    std::map<std::string, sFootprintSpec> l_mapTypeTable;
     {
         nlohmann::json l_jJ = f_ReadJsonLocal("data/footprints.json");
         if (l_jJ.is_object()) {
@@ -244,7 +244,7 @@ static void f_TestShippedStages() {
     CHECK(l_mapTypeTable.count("monster:demonlord_vorkath") == 1, "data/footprints.json carries the boss tier");
     const nlohmann::json l_jItemDefs = f_ReadJsonLocal("data/items.json");   // what the game can pick up (applyItem)
 
-    Locale l_oLocale;   // stage names are plain strings in every shipped file; no table needed
+    cLocale l_oLocale;   // stage names are plain strings in every shipped file; no table needed
     // The 11 hand-authored stages AND the 60 generated floors from S2 (tools/gen_floors.py), so the
     // generator's output is gated by the runtime's own parser + the same footprint rules rather than
     // only by the Python validator. Anything the generator emits that this test rejects is data the
@@ -263,7 +263,7 @@ static void f_TestShippedStages() {
     for (const std::string& l_strSpath : l_vStagePaths) {
         const std::string& l_strPath = l_strSpath;
         const std::string l_strSid = l_strPath;
-        Stage l_oSt = f_ParseStage(l_strPath, l_oLocale);
+        sStage l_oSt = f_ParseStage(l_strPath, l_oLocale);
         if (l_oSt.m_iWidth <= 0 || l_oSt.m_vTiles.empty()) { CHECK(false, (std::string("stage parses: ") + l_strSid).c_str()); continue; }
         // Every key and item on a floor must be one the game draws and picks up: "key:yellow" (what the generator and
         // the stage editors write) loads as the item key_yellow, and each item id is defined in data/items.json.
@@ -275,11 +275,11 @@ static void f_TestShippedStages() {
         }
 
         // resolve footprints exactly like Game::loadStage()
-        std::vector<DataEntity> l_vEnts;
+        std::vector<sDataEntity> l_vEnts;
         for (auto& l_oE : l_oSt.m_vEntities) {
             auto l_itIt = l_mapTypeTable.find(l_oE.m_strKind);
-            FootprintSpec l_oTypeSpec = (l_itIt == l_mapTypeTable.end()) ? FootprintSpec{} : l_itIt->second;
-            FootprintSpec l_oSpec = f_ResolveFootprint(FootprintSpec{l_oE.m_oFp, l_oE.m_bRoamer, l_oE.m_strDisplayName},
+            sFootprintSpec l_oTypeSpec = (l_itIt == l_mapTypeTable.end()) ? sFootprintSpec{} : l_itIt->second;
+            sFootprintSpec l_oSpec = f_ResolveFootprint(sFootprintSpec{l_oE.m_oFp, l_oE.m_bRoamer, l_oE.m_strDisplayName},
                                                   l_oE.m_bFpExplicit, l_oTypeSpec);
             if (l_oSpec.m_oFp.f_Big()) ++l_iBigTotal;
             if (l_oSpec.m_bRoamer) ++l_iRoamerTotal;

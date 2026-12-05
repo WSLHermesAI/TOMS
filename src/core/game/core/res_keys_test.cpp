@@ -8,13 +8,13 @@
 #include <set>
 #include <string>
 
-using toms::res::ResourceManager;
+using toms::res::cResourceManager;
 
 static int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s\n", std::string(msg).c_str()); g_iFail++; } } while (0)
 
 int main() {
-    ResourceManager l_oRm;
+    cResourceManager l_oRm;
     l_oRm.f_SetRoot("media");
     CHECK(l_oRm.f_LoadManifest("resources.json"), "media/resources.json loads");
 

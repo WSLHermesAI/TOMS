@@ -45,30 +45,30 @@ HANDLE f_PrivateHeap() {
     static HANDLE l_pH = HeapCreate(0, 0, 0);
     return l_pH;
 }
-template <class T> struct MallocAlloc {
+template <class T> struct sMallocAlloc {
     using value_type = T;
-    MallocAlloc() = default;
-    template <class U> MallocAlloc(const MallocAlloc<U>&) {}
+    sMallocAlloc() = default;
+    template <class U> sMallocAlloc(const sMallocAlloc<U>&) {}
     T* allocate(size_t l_nN) {
         if (void* l_pP = HeapAlloc(f_PrivateHeap(), 0, l_nN * sizeof(T))) return static_cast<T*>(l_pP);
         throw std::bad_alloc();
     }
     void deallocate(T* l_pP, size_t) { HeapFree(f_PrivateHeap(), 0, l_pP); }
-    template <class U> bool operator==(const MallocAlloc<U>&) const { return true; }
-    template <class U> bool operator!=(const MallocAlloc<U>&) const { return false; }
+    template <class U> bool operator==(const sMallocAlloc<U>&) const { return true; }
+    template <class U> bool operator!=(const sMallocAlloc<U>&) const { return false; }
 };
 
 constexpr int g_iStackFrames = 14;
-struct Alloc {
+struct sAlloc {
     size_t m_nSize = 0;
     uint64_t m_u64Seq = 0;              // the order it was made in (0 = before main began)
     USHORT m_u16Frames = 0;
     void* m_arrStack[g_iStackFrames] = {};
 };
-using AllocMap = std::unordered_map<void*, Alloc, std::hash<void*>, std::equal_to<void*>,
-                                    MallocAlloc<std::pair<void* const, Alloc>>>;
+using AllocMap = std::unordered_map<void*, sAlloc, std::hash<void*>, std::equal_to<void*>,
+                                    sMallocAlloc<std::pair<void* const, sAlloc>>>;
 
-struct Tracker {
+struct sTracker {
     SRWLOCK m_oLock = SRWLOCK_INIT;
     AllocMap m_mapLive;                 // only what is still allocated: a free takes its entry out
     uint64_t m_u64Seq = 0;              // allocations so far
@@ -77,16 +77,16 @@ struct Tracker {
 };
 
 // Never destroyed: deletes keep coming while the program's statics are torn down after main.
-Tracker& f_Tracker() {
-    alignas(Tracker) static unsigned char l_arrStorage[sizeof(Tracker)];
-    static Tracker* l_pT = new (l_arrStorage) Tracker();   // placement new: not the replaceable operator new
+sTracker& f_Tracker() {
+    alignas(sTracker) static unsigned char l_arrStorage[sizeof(sTracker)];
+    static sTracker* l_pT = new (l_arrStorage) sTracker();   // placement new: not the replaceable operator new
     return *l_pT;
 }
 
 thread_local bool g_bTInside = false;   // this thread is inside the tracker (or writing the report): do not track
 void f_InstallHook();                   // below, with the debug heap's hook
 
-bool f_TrackingOn(Tracker& l_oT) {
+bool f_TrackingOn(sTracker& l_oT) {
     if (l_oT.m_iOn < 0) {
         char l_pszV[8] = {};
         l_oT.m_iOn = (GetEnvironmentVariableA("TOMS_LEAK_TRACK", l_pszV, sizeof l_pszV) > 0 && l_pszV[0] == '0') ? 0 : 1;
@@ -97,10 +97,10 @@ bool f_TrackingOn(Tracker& l_oT) {
 
 void f_Track(void* l_pP, size_t l_nSize) {
     if (!l_pP || g_bTInside) return;
-    Tracker& l_oT = f_Tracker();
+    sTracker& l_oT = f_Tracker();
     if (!f_TrackingOn(l_oT)) return;
     g_bTInside = true;
-    Alloc l_oA;
+    sAlloc l_oA;
     l_oA.m_nSize = l_nSize;
     l_oA.m_u16Frames = CaptureStackBackTrace(2, g_iStackFrames, l_oA.m_arrStack, nullptr);   // skip track() and operator new
     AcquireSRWLockExclusive(&l_oT.m_oLock);
@@ -114,7 +114,7 @@ void f_Track(void* l_pP, size_t l_nSize) {
 // a widget our code made with `new` included): the allocation is released, so it leaves the map and the report.
 void f_Untrack(void* l_pP, bool /*fromDelete*/) {
     if (!l_pP || g_bTInside) return;
-    Tracker& l_oT = f_Tracker();
+    sTracker& l_oT = f_Tracker();
     if (l_oT.m_iOn != 1) return;
     g_bTInside = true;
     AcquireSRWLockExclusive(&l_oT.m_oLock);
@@ -142,8 +142,8 @@ void f_InstallHook();
 // --leak-trace: the call stacks of chosen debug-heap allocation numbers, captured as they happen. Fixed arrays: the
 // allocation hook must not allocate (it would call itself).
 constexpr int g_iMaxTraced = 32, g_iMaxFrames = 24;
-struct Trace { long m_iRequest = 0; USHORT m_u16Frames = 0; void* m_arrStack[g_iMaxFrames] = {}; size_t m_nSize = 0; };
-Trace g_arrTraces[g_iMaxTraced];
+struct sTrace { long m_iRequest = 0; USHORT m_u16Frames = 0; void* m_arrStack[g_iMaxFrames] = {}; size_t m_nSize = 0; };
+sTrace g_arrTraces[g_iMaxTraced];
 int g_iTraceCount = 0;
 _CRT_ALLOC_HOOK g_fnPreviousHook = nullptr;
 
@@ -212,7 +212,7 @@ void f_WriteTraces(HANDLE l_pFile, HANDLE l_pProcess, bool l_bSymbols) {
     char l_pszLine[256];
     f_WriteLine(l_pFile, "\r\n==== Call stacks of the traced debug-heap allocations (--leak-trace) ====\r\n");
     for (int l_iI = 0; l_iI < g_iTraceCount; ++l_iI) {
-        const Trace& l_oT = g_arrTraces[l_iI];
+        const sTrace& l_oT = g_arrTraces[l_iI];
         std::snprintf(l_pszLine, sizeof l_pszLine, "\r\n{%ld}%s\r\n", l_oT.m_iRequest,
                       l_oT.m_u16Frames ? "" : "  not made in this run (the run differed, or it was made before main)");
         f_WriteLine(l_pFile, l_pszLine);
@@ -223,31 +223,31 @@ void f_WriteTraces(HANDLE l_pFile, HANDLE l_pProcess, bool l_bSymbols) {
 // The new / delete map: what is left, made after main began, grouped by its call stack; the biggest groups first.
 // Returns how many allocations are left.
 uint64_t f_WriteNewDeleteReport(HANDLE l_pFile, HANDLE l_pProcess, bool l_bSymbols) {
-    Tracker& l_oT = f_Tracker();
+    sTracker& l_oT = f_Tracker();
     if (l_oT.m_iOn != 1) {
         f_WriteLine(l_pFile, "==== new / delete map: off (TOMS_LEAK_TRACK=0) ====\r\n\r\n");
         return 0;
     }
-    struct Group { uint64_t m_u64Count = 0, m_u64Bytes = 0, m_u64FirstSeq = 0; const Alloc* m_pSample = nullptr; };
-    struct Key { USHORT m_u16N; void* m_arrF[g_iStackFrames]; };
-    struct KeyHash { size_t operator()(const Key& l_oK) const { size_t l_nH = l_oK.m_u16N; for (USHORT l_u16I = 0; l_u16I < l_oK.m_u16N; ++l_u16I) l_nH = l_nH * 1315423911u ^ (size_t)l_oK.m_arrF[l_u16I]; return l_nH; } };
-    struct KeyEq { bool operator()(const Key& l_oA, const Key& l_oB) const { return l_oA.m_u16N == l_oB.m_u16N && std::memcmp(l_oA.m_arrF, l_oB.m_arrF, l_oA.m_u16N * sizeof(void*)) == 0; } };
-    std::unordered_map<Key, Group, KeyHash, KeyEq, MallocAlloc<std::pair<const Key, Group>>> l_mapGroups;
+    struct sGroup { uint64_t m_u64Count = 0, m_u64Bytes = 0, m_u64FirstSeq = 0; const sAlloc* m_pSample = nullptr; };
+    struct sKey { USHORT m_u16N; void* m_arrF[g_iStackFrames]; };
+    struct sKeyHash { size_t operator()(const sKey& l_oK) const { size_t l_nH = l_oK.m_u16N; for (USHORT l_u16I = 0; l_u16I < l_oK.m_u16N; ++l_u16I) l_nH = l_nH * 1315423911u ^ (size_t)l_oK.m_arrF[l_u16I]; return l_nH; } };
+    struct sKeyEq { bool operator()(const sKey& l_oA, const sKey& l_oB) const { return l_oA.m_u16N == l_oB.m_u16N && std::memcmp(l_oA.m_arrF, l_oB.m_arrF, l_oA.m_u16N * sizeof(void*)) == 0; } };
+    std::unordered_map<sKey, sGroup, sKeyHash, sKeyEq, sMallocAlloc<std::pair<const sKey, sGroup>>> l_mapGroups;
     uint64_t l_u64Left = 0, l_u64Bytes = 0;
     AcquireSRWLockExclusive(&l_oT.m_oLock);
     for (const auto& [l_pP, l_oA] : l_oT.m_mapLive) {
         if (l_oA.m_u64Seq <= l_oT.m_u64Baseline) continue;   // made before main began: statics
-        Key l_oK{};
+        sKey l_oK{};
         l_oK.m_u16N = l_oA.m_u16Frames;
         std::memcpy(l_oK.m_arrF, l_oA.m_arrStack, l_oA.m_u16Frames * sizeof(void*));
-        Group& l_oG = l_mapGroups[l_oK];
+        sGroup& l_oG = l_mapGroups[l_oK];
         if (!l_oG.m_pSample || l_oA.m_u64Seq < l_oG.m_u64FirstSeq) { l_oG.m_pSample = &l_oA; l_oG.m_u64FirstSeq = l_oA.m_u64Seq; }
         l_oG.m_u64Count++;
         l_oG.m_u64Bytes += l_oA.m_nSize;
         l_u64Left++;
         l_u64Bytes += l_oA.m_nSize;
     }
-    std::vector<std::pair<Key, Group>, MallocAlloc<std::pair<Key, Group>>> l_vSorted(l_mapGroups.begin(), l_mapGroups.end());
+    std::vector<std::pair<sKey, sGroup>, sMallocAlloc<std::pair<sKey, sGroup>>> l_vSorted(l_mapGroups.begin(), l_mapGroups.end());
     std::sort(l_vSorted.begin(), l_vSorted.end(), [](const auto& l_oA, const auto& l_oB) { return l_oA.second.m_u64Bytes > l_oB.second.m_u64Bytes; });
     char l_pszLine[512];
     std::snprintf(l_pszLine, sizeof l_pszLine,
@@ -259,7 +259,7 @@ uint64_t f_WriteNewDeleteReport(HANDLE l_pFile, HANDLE l_pProcess, bool l_bSymbo
                   (unsigned long long)l_u64Left, (unsigned long long)l_u64Bytes, l_vSorted.size());
     f_WriteLine(l_pFile, l_pszLine);
     for (size_t l_nI = 0; l_nI < l_vSorted.size(); ++l_nI) {   // every place, the biggest first
-        const Group& l_oG = l_vSorted[l_nI].second;
+        const sGroup& l_oG = l_vSorted[l_nI].second;
         std::snprintf(l_pszLine, sizeof l_pszLine, "\r\n[%zu] %llu allocation(s), %llu bytes, first #%llu\r\n", l_nI + 1,
                       (unsigned long long)l_oG.m_u64Count, (unsigned long long)l_oG.m_u64Bytes, (unsigned long long)l_oG.m_u64FirstSeq);
         f_WriteLine(l_pFile, l_pszLine);
@@ -335,7 +335,7 @@ void f_LeakCheckBegin(long l_iBreakAlloc, const char* l_pszTraceList) {
     }
     f_InstallHook();   // --leak-trace and the frees share it
     {   // the new / delete map: from here on is what the report counts
-        Tracker& l_oT = f_Tracker();
+        sTracker& l_oT = f_Tracker();
         f_TrackingOn(l_oT);
         AcquireSRWLockExclusive(&l_oT.m_oLock);
         l_oT.m_u64Baseline = l_oT.m_u64Seq;

@@ -29,19 +29,19 @@ std::string f_MeshBinPath(const std::string& l_strMeshPath) {
     return (l_oP.parent_path() / fs::u8path(l_oP.stem().u8string() + ".bin")).u8string();   // game.mesh.json -> game.mesh.bin
 }
 
-void f_AddAnimMeshes(const toms::anim::AnimFile& l_oFile, const toms::anim::AtlasSet& l_oAtlases, const PagePixels& l_fnPixels,
-                   std::vector<toms::SpriteMeshFile>& l_vPerEntry, MeshReport* l_pReport,
+void f_AddAnimMeshes(const toms::anim::sAnimFile& l_oFile, const toms::anim::sAtlasSet& l_oAtlases, const PagePixels& l_fnPixels,
+                   std::vector<toms::sSpriteMeshFile>& l_vPerEntry, sMeshReport* l_pReport,
                    std::vector<std::pair<int, std::string>>* l_pNeeded) {
     if (l_vPerEntry.size() < l_oAtlases.m_vEntries.size()) l_vPerEntry.resize(l_oAtlases.m_vEntries.size());
-    MeshReport l_oRep;
-    for (const toms::anim::MeshNeed& l_oNeed : toms::anim::f_MeshesNeeded(l_oFile, l_oAtlases)) {
+    sMeshReport l_oRep;
+    for (const toms::anim::sMeshNeed& l_oNeed : toms::anim::f_MeshesNeeded(l_oFile, l_oAtlases)) {
         if (l_pNeeded) l_pNeeded->push_back({l_oNeed.m_iEntry, l_oNeed.m_strKey});
-        toms::SpriteMeshFile& l_oInto = l_vPerEntry[(size_t)l_oNeed.m_iEntry];
-        if (const toms::SpriteMesh* l_pWas = l_oInto.f_Find(l_oNeed.m_strKey); l_pWas && l_pWas->m_strSource == "hand") {
+        toms::sSpriteMeshFile& l_oInto = l_vPerEntry[(size_t)l_oNeed.m_iEntry];
+        if (const toms::sSpriteMesh* l_pWas = l_oInto.f_Find(l_oNeed.m_strKey); l_pWas && l_pWas->m_strSource == "hand") {
             l_oRep.m_iKept++;
             continue;
         }
-        const toms::AtlasRegion* l_pR = l_oNeed.m_pRegion;
+        const toms::sAtlasRegion* l_pR = l_oNeed.m_pRegion;
         if (l_pR->m_bRotated || l_pR->m_bChild) {
             l_oRep.m_vSkipped.push_back(l_oNeed.m_strKey + ": " + (l_pR->m_bRotated ? "a rotated region" : "a child sprite (no pixels of its own)"));
             continue;
@@ -53,7 +53,7 @@ void f_AddAnimMeshes(const toms::anim::AnimFile& l_oFile, const toms::anim::Atla
             l_oRep.m_vSkipped.push_back(l_oNeed.m_strKey + ": its atlas page is not loaded");
             continue;
         }
-        toms::SpriteMesh l_oM = toms::anim::f_CutMesh(l_oNeed, l_pRgba + ((size_t)l_pR->m_iY * l_iStride + l_pR->m_iX) * 4, l_iStride);
+        toms::sSpriteMesh l_oM = toms::anim::f_CutMesh(l_oNeed, l_pRgba + ((size_t)l_pR->m_iY * l_iStride + l_pR->m_iX) * 4, l_iStride);
         if (l_oM.m_vTriangles.empty()) {
             l_oRep.m_vSkipped.push_back(l_oNeed.m_strKey + ": no visible pixels");
             continue;
@@ -64,8 +64,8 @@ void f_AddAnimMeshes(const toms::anim::AnimFile& l_oFile, const toms::anim::Atla
     if (l_pReport) *l_pReport = std::move(l_oRep);
 }
 
-bool f_ReadMeshFile(const std::string& l_strMeshPath, toms::SpriteMeshFile& l_oOut, bool* l_pBinary, std::string* l_pErr) {
-    l_oOut = toms::SpriteMeshFile();
+bool f_ReadMeshFile(const std::string& l_strMeshPath, toms::sSpriteMeshFile& l_oOut, bool* l_pBinary, std::string* l_pErr) {
+    l_oOut = toms::sSpriteMeshFile();
     if (l_pBinary) *l_pBinary = false;
     bool l_bOk = false;
     const std::string l_strText = f_ReadAll(fs::u8path(l_strMeshPath), &l_bOk);
@@ -83,7 +83,7 @@ bool f_ReadMeshFile(const std::string& l_strMeshPath, toms::SpriteMeshFile& l_oO
     return false;
 }
 
-bool f_WriteMeshFile(const std::string& l_strMeshPath, const toms::SpriteMeshFile& l_oF, bool l_bBinary, std::string* l_pErr,
+bool f_WriteMeshFile(const std::string& l_strMeshPath, const toms::sSpriteMeshFile& l_oF, bool l_bBinary, std::string* l_pErr,
                    std::vector<std::string>* l_pWritten) {
     const fs::path l_oJsonPath = fs::u8path(l_strMeshPath), l_oBinPath = fs::u8path(f_MeshBinPath(l_strMeshPath));
     std::error_code l_oEc;
@@ -120,11 +120,11 @@ bool f_WriteMeshFile(const std::string& l_strMeshPath, const toms::SpriteMeshFil
 
 namespace {
 // One atlas the headless command works on (shared by every clip file that names it).
-struct AtlasWork {
+struct sAtlasWork {
     std::string m_strPath;                  // as given / resolved
-    toms::AtlasFile m_oAtlas;
-    std::vector<atlas::Image> m_vPages;
-    toms::SpriteMeshFile m_oDisk, m_oOut;    // the mesh file as found; what it becomes
+    toms::sAtlasFile m_oAtlas;
+    std::vector<atlas::sImage> m_vPages;
+    toms::sSpriteMeshFile m_oDisk, m_oOut;    // the mesh file as found; what it becomes
     bool m_bBinary = true, m_bHadFile = false;
     std::set<std::string> m_setNeeded;      // keys the clip files need
 };
@@ -133,11 +133,11 @@ struct AtlasWork {
 int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
     // args: "meshes" <file.anim>... [--atlas [<id>=]<path>]... [--bin|--text] [--check] [--prune]
     std::vector<std::string> l_vFiles;
-    std::vector<toms::anim::AtlasRef> l_vOverrides, l_vDefaults;
+    std::vector<toms::anim::sAtlasRef> l_vOverrides, l_vDefaults;
     std::map<std::string, std::string> l_mapMapped;   // absolute atlas path -> the one used instead
     auto l_fnAbsPath = [](const fs::path& l_oP) { return fs::absolute(l_oP).lexically_normal().u8string(); };
     auto l_fnAtlasRef = [](const std::string& l_strA) {
-        toms::anim::AtlasRef l_oR{toms::anim::f_DefaultAtlasId(l_strA), l_strA};
+        toms::anim::sAtlasRef l_oR{toms::anim::f_DefaultAtlasId(l_strA), l_strA};
         const size_t l_nEq = l_strA.find('=');
         if (l_nEq != std::string::npos && l_nEq > 0 && f_IsAtlasId(l_strA.substr(0, l_nEq))) l_oR = {l_strA.substr(0, l_nEq), l_strA.substr(l_nEq + 1)};
         return l_oR;
@@ -176,21 +176,21 @@ int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
                    stderr);
         return 3;
     }
-    std::map<std::string, std::unique_ptr<AtlasWork>> l_mapWorks;   // by normalized path
+    std::map<std::string, std::unique_ptr<sAtlasWork>> l_mapWorks;   // by normalized path
     std::vector<std::string> l_vOrder;
     std::string l_strErr;
     for (const std::string& l_strFile : l_vFiles) {
         std::string l_strText;
-        toms::anim::AnimFile l_oF;
+        toms::anim::sAnimFile l_oF;
         if (!f_ReadTextFile(l_strFile, l_strText) || !toms::anim::f_ParseAnim(l_strText, l_oF, &l_strErr)) {
             std::fprintf(stderr, "%s: error: %s\n", l_strFile.c_str(), l_strErr.empty() ? "cannot read the file" : l_strErr.c_str());
             return 2;
         }
         const bool l_bFromArgs = !l_vOverrides.empty() || l_oF.m_vAtlases.empty();   // as given on the command line (cwd-relative)
-        const std::vector<toms::anim::AtlasRef>& l_vRefs = !l_vOverrides.empty() ? l_vOverrides : l_oF.m_vAtlases.empty() ? l_vDefaults : l_oF.m_vAtlases;
-        toms::anim::AtlasSet l_oSet;
-        std::vector<AtlasWork*> l_vEntryWork;
-        for (const toms::anim::AtlasRef& l_oRef : l_vRefs) {
+        const std::vector<toms::anim::sAtlasRef>& l_vRefs = !l_vOverrides.empty() ? l_vOverrides : l_oF.m_vAtlases.empty() ? l_vDefaults : l_oF.m_vAtlases;
+        toms::anim::sAtlasSet l_oSet;
+        std::vector<sAtlasWork*> l_vEntryWork;
+        for (const toms::anim::sAtlasRef& l_oRef : l_vRefs) {
             fs::path l_oP = l_bFromArgs || f_IsAbsoluteAtlasPath(l_oRef.m_strPath)
                              ? fs::u8path(l_oRef.m_strPath)
                              : (fs::u8path(l_strFile).parent_path() / fs::u8path(l_oRef.m_strPath)).lexically_normal();
@@ -198,7 +198,7 @@ int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
             const std::string l_strKey = l_fnAbsPath(l_oP);
             auto l_itIt = l_mapWorks.find(l_strKey);
             if (l_itIt == l_mapWorks.end()) {
-                auto l_upW = std::make_unique<AtlasWork>();
+                auto l_upW = std::make_unique<sAtlasWork>();
                 l_upW->m_strPath = l_oP.u8string();
                 std::string l_strAtext;
                 if (!f_ReadTextFile(l_upW->m_strPath, l_strAtext) || !toms::f_ParseAtlas(l_strAtext, l_upW->m_oAtlas, &l_strErr)) {
@@ -206,8 +206,8 @@ int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
                                  l_strErr.empty() ? "" : ": ", l_strErr.c_str());
                     return 2;
                 }
-                for (const toms::AtlasPage& l_oPg : l_upW->m_oAtlas.m_vPages) {
-                    atlas::Image l_oImg;
+                for (const toms::sAtlasPage& l_oPg : l_upW->m_oAtlas.m_vPages) {
+                    atlas::sImage l_oImg;
                     if (!atlas::f_LoadImage((l_oP.parent_path() / fs::u8path(l_oPg.m_strFile)).u8string(), l_oImg, &l_strErr)) {
                         std::fprintf(stderr, "error: the page %s of %s: %s\n", l_oPg.m_strFile.c_str(), l_upW->m_strPath.c_str(), l_strErr.c_str());
                         return 2;
@@ -219,7 +219,7 @@ int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
                 bool l_bBin = false;
                 if (!f_ReadMeshFile(l_strMeshPath, l_upW->m_oDisk, &l_bBin, &l_strErr)) std::fprintf(stderr, "warning: %s (made again)\n", l_strErr.c_str());
                 l_upW->m_bBinary = l_bWantBin || (!l_bWantText && (l_upW->m_bHadFile ? l_bBin : true));
-                l_upW->m_oOut = l_bPrune ? toms::SpriteMeshFile() : l_upW->m_oDisk;
+                l_upW->m_oOut = l_bPrune ? toms::sSpriteMeshFile() : l_upW->m_oDisk;
                 if (l_bPrune)   // "hand" meshes are kept if still needed: carried over for addAnimMeshes to find
                     for (const auto& [l_strK, l_oM] : l_upW->m_oDisk.m_mapMeshes)
                         if (l_oM.m_strSource == "hand") l_upW->m_oOut.m_mapMeshes[l_strK] = l_oM;
@@ -229,8 +229,8 @@ int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
             l_oSet.f_Add(l_itIt->second->m_oAtlas, l_oRef.m_strId);
             l_vEntryWork.push_back(l_itIt->second.get());
         }
-        std::vector<toms::SpriteMeshFile> l_vPerEntry;
-        for (AtlasWork* l_pW : l_vEntryWork) l_vPerEntry.push_back(l_pW->m_oOut);
+        std::vector<toms::sSpriteMeshFile> l_vPerEntry;
+        for (sAtlasWork* l_pW : l_vEntryWork) l_vPerEntry.push_back(l_pW->m_oOut);
         const PagePixels l_fnPixels = [&](int l_iEntry, int l_iPage, const uint8_t*& l_pRgba, int& l_iW, int& l_iH, int& l_iStride) {
             if (l_iEntry < 0 || (size_t)l_iEntry >= l_vEntryWork.size()) return false;
             const auto& l_vPp = l_vEntryWork[(size_t)l_iEntry]->m_vPages;
@@ -241,7 +241,7 @@ int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
             l_iStride = l_iW;
             return true;
         };
-        MeshReport l_oRep;
+        sMeshReport l_oRep;
         std::vector<std::pair<int, std::string>> l_vNeeded;
         f_AddAnimMeshes(l_oF, l_oSet, l_fnPixels, l_vPerEntry, &l_oRep, &l_vNeeded);
         for (const std::string& l_strS : l_oRep.m_vSkipped) std::fprintf(stderr, "%s: warning: no mesh for %s\n", l_strFile.c_str(), l_strS.c_str());
@@ -250,19 +250,19 @@ int f_HeadlessMeshes(const std::vector<std::string>& l_vArgs) {
     }
     if (l_bPrune)   // carried-over "hand" meshes no clip needs go too
         for (const std::string& l_strKey : l_vOrder) {
-            AtlasWork& l_oW = *l_mapWorks[l_strKey];
+            sAtlasWork& l_oW = *l_mapWorks[l_strKey];
             for (auto l_itIt = l_oW.m_oOut.m_mapMeshes.begin(); l_itIt != l_oW.m_oOut.m_mapMeshes.end();)
                 l_itIt = l_oW.m_setNeeded.count(l_itIt->first) ? std::next(l_itIt) : l_oW.m_oOut.m_mapMeshes.erase(l_itIt);
         }
     int l_iOutOfDate = 0;
     for (const std::string& l_strKey : l_vOrder) {
-        AtlasWork& l_oW = *l_mapWorks[l_strKey];
+        sAtlasWork& l_oW = *l_mapWorks[l_strKey];
         const std::string l_strMeshPath = toms::f_SpriteMeshPath(l_oW.m_strPath);
         if (l_bCheck) {
             int l_iStale = 0, l_iExtra = 0;
             for (const std::string& l_strK : l_oW.m_setNeeded) {
-                const toms::SpriteMesh* l_pHave = l_oW.m_oDisk.f_Find(l_strK);
-                const toms::SpriteMesh* l_pWant = l_oW.m_oOut.f_Find(l_strK);
+                const toms::sSpriteMesh* l_pHave = l_oW.m_oDisk.f_Find(l_strK);
+                const toms::sSpriteMesh* l_pWant = l_oW.m_oOut.f_Find(l_strK);
                 if (l_pWant && (!l_pHave || !(*l_pHave == *l_pWant))) l_iStale++;
             }
             if (l_bPrune)

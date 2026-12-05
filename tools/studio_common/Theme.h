@@ -7,9 +7,9 @@
 // only needs a repaint.
 namespace Theme {
 
-enum class Mode { Dark, Light };
+enum class eMode { Dark, Light };
 
-struct Colors {
+struct sColors {
     QColor m_oCanvasBackground;   // around the page
     QColor m_oCheckerLight, m_oCheckerDark;
     QColor m_oPageBorder;
@@ -31,8 +31,8 @@ struct Colors {
     QColor m_oKey;                // key markers (scrubber ticks, key indicators)
 };
 
-void f_Apply(Mode l_eMode);
-Mode f_Mode();
-const Colors& f_Colors();
+void f_Apply(eMode l_eMode);
+eMode f_Mode();
+const sColors& f_Colors();
 
 }  // namespace Theme

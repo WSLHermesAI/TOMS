@@ -13,18 +13,18 @@
 
 namespace toms {
 
-enum class EncounterKind {
+enum class eEncounterKind {
     DirectBattle,   // tile enter -> straight into combat (today's only behavior)
     DialogueGate,   // tile enter -> dialogue first; a choice's action.enterBattle may start combat
     StoryTrigger,   // tile enter -> dialogue only, no combat path exists (today's NPC behavior)
     Merchant,       // tile enter -> opens the shop
 };
 
-const char* f_ToString(EncounterKind l_eK);
+const char* f_ToString(eEncounterKind l_eK);
 // Returns false (out left unchanged) if `s` doesn't match a known encounter-kind string.
-bool f_TryParseEncounterKind(const std::string& l_strS, EncounterKind& l_eOut);
+bool f_TryParseEncounterKind(const std::string& l_strS, eEncounterKind& l_eOut);
 // Convenience: unrecognized/empty input defaults to DirectBattle.
-EncounterKind f_EncounterKindFromString(const std::string& l_strS);
+eEncounterKind f_EncounterKindFromString(const std::string& l_strS);
 
 // Resolves the effective encounter kind for an entity on a stage tile:
 //  - a recognized `overrideStr` (from the stage JSON's optional per-tile "encounter_overrides"
@@ -34,6 +34,6 @@ EncounterKind f_EncounterKindFromString(const std::string& l_strS);
 // An unrecognized (e.g. misspelled) overrideStr is treated the same as "no override" — it
 // falls through to the kind-derived default rather than silently becoming DirectBattle
 // regardless of entity type.
-EncounterKind f_ResolveEncounterKind(const std::string& l_strEntityKind, const std::string& l_strOverrideStr);
+eEncounterKind f_ResolveEncounterKind(const std::string& l_strEntityKind, const std::string& l_strOverrideStr);
 
 } // namespace toms

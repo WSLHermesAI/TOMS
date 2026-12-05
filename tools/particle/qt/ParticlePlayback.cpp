@@ -14,17 +14,17 @@ namespace {
 constexpr float g_fMaxReplay = 6.0f;
 }
 
-ParticlePlayback::ParticlePlayback(ParticleDocument* l_pDoc, QObject* l_pParent)
+cParticlePlayback::cParticlePlayback(cParticleDocument* l_pDoc, QObject* l_pParent)
     : QObject(l_pParent)
     , m_pDoc(l_pDoc)
     , m_pTimer(new QTimer(this))
 {
     m_pTimer->setTimerType(Qt::PreciseTimer);
     m_pTimer->setInterval(16);
-    connect(m_pTimer, &QTimer::timeout, this, &ParticlePlayback::f_Tick);
-    connect(l_pDoc, &ParticleDocument::f_FileChanged, this, [this] { f_Rebuild(true); });
-    connect(l_pDoc, &ParticleDocument::f_AtlasChanged, this, [this] { emit f_Ticked(); });
-    connect(l_pDoc, &ParticleDocument::f_SelectionChanged, this, [this] {
+    connect(m_pTimer, &QTimer::timeout, this, &cParticlePlayback::f_Tick);
+    connect(l_pDoc, &cParticleDocument::f_FileChanged, this, [this] { f_Rebuild(true); });
+    connect(l_pDoc, &cParticleDocument::f_AtlasChanged, this, [this] { emit f_Ticked(); });
+    connect(l_pDoc, &cParticleDocument::f_SelectionChanged, this, [this] {
         if (m_pDoc->f_EffectIndex() != m_iEffect) {
             m_oHidden.clear();
             f_Rebuild(false);
@@ -35,11 +35,11 @@ ParticlePlayback::ParticlePlayback(ParticleDocument* l_pDoc, QObject* l_pParent)
     m_pTimer->start();
 }
 
-void ParticlePlayback::f_Rebuild(bool l_bKeepTime)
+void cParticlePlayback::f_Rebuild(bool l_bKeepTime)
 {
     const float l_fT = l_bKeepTime && m_iEffect == m_pDoc->f_EffectIndex() ? m_oFx.f_Time() : 0.0f;
     m_iEffect = m_pDoc->f_EffectIndex();
-    const toms::fx::Effect* l_pE = m_pDoc->f_Effect();
+    const toms::fx::sEffect* l_pE = m_pDoc->f_Effect();
     if (!l_pE) {
         m_oFx.f_Play(nullptr);
         emit f_Ticked();
@@ -59,7 +59,7 @@ void ParticlePlayback::f_Rebuild(bool l_bKeepTime)
     emit f_Ticked();
 }
 
-void ParticlePlayback::f_Play()
+void cParticlePlayback::f_Play()
 {
     if (m_bPlaying) return;
     if (m_oFx.f_Finished()) f_Rebuild(false);
@@ -68,16 +68,16 @@ void ParticlePlayback::f_Play()
     emit f_StateChanged();
 }
 
-void ParticlePlayback::f_Pause()
+void cParticlePlayback::f_Pause()
 {
     if (!m_bPlaying) return;
     m_bPlaying = false;
     emit f_StateChanged();
 }
 
-void ParticlePlayback::f_TogglePlay() { m_bPlaying ? f_Pause() : f_Play(); }
+void cParticlePlayback::f_TogglePlay() { m_bPlaying ? f_Pause() : f_Play(); }
 
-void ParticlePlayback::f_Restart()
+void cParticlePlayback::f_Restart()
 {
     f_Rebuild(false);
     m_bPlaying = true;
@@ -85,13 +85,13 @@ void ParticlePlayback::f_Restart()
     emit f_StateChanged();
 }
 
-void ParticlePlayback::f_StepFrame()
+void cParticlePlayback::f_StepFrame()
 {
     f_Pause();
-    f_Advance(toms::fx::EffectInstance::m_fStep);
+    f_Advance(toms::fx::cEffectInstance::m_fStep);
 }
 
-void ParticlePlayback::f_Seek(float l_fT)
+void cParticlePlayback::f_Seek(float l_fT)
 {
     f_Pause();
     f_Rebuild(false);
@@ -99,16 +99,16 @@ void ParticlePlayback::f_Seek(float l_fT)
     emit f_Ticked();
 }
 
-void ParticlePlayback::f_SetSeed(uint32_t l_uS)
+void cParticlePlayback::f_SetSeed(uint32_t l_uS)
 {
     m_uSeed = l_uS ? l_uS : 1;
     f_Rebuild(true);
     emit f_StateChanged();
 }
 
-void ParticlePlayback::f_RandomizeSeed() { f_SetSeed(QRandomGenerator::global()->bounded(1u, 1000000u)); }
+void cParticlePlayback::f_RandomizeSeed() { f_SetSeed(QRandomGenerator::global()->bounded(1u, 1000000u)); }
 
-void ParticlePlayback::f_SetOrigin(const QPointF& l_oP, bool l_bRestart)
+void cParticlePlayback::f_SetOrigin(const QPointF& l_oP, bool l_bRestart)
 {
     m_oOrigin = l_oP;
     m_oFx.f_SetTransform(toms::anim::f_Placement(float(l_oP.x()), float(l_oP.y())));
@@ -116,7 +116,7 @@ void ParticlePlayback::f_SetOrigin(const QPointF& l_oP, bool l_bRestart)
     else emit f_Ticked();
 }
 
-void ParticlePlayback::f_SetGpuRenderer(IRenderer* l_pRen, int l_iThreshold)
+void cParticlePlayback::f_SetGpuRenderer(cIRenderer* l_pRen, int l_iThreshold)
 {
     if (l_pRen == m_pGpuRen && l_iThreshold == m_iGpuThreshold) return;
     m_pGpuRen = l_pRen;
@@ -124,14 +124,14 @@ void ParticlePlayback::f_SetGpuRenderer(IRenderer* l_pRen, int l_iThreshold)
     f_Rebuild(true);   // the same moment, now with its GPU emitters (or without them)
 }
 
-void ParticlePlayback::f_SetHidden(int l_iEmitter, bool l_bHidden)
+void cParticlePlayback::f_SetHidden(int l_iEmitter, bool l_bHidden)
 {
     if (l_bHidden) m_oHidden.insert(l_iEmitter);
     else m_oHidden.remove(l_iEmitter);
     f_Rebuild(true);
 }
 
-void ParticlePlayback::f_Advance(float l_fSeconds)
+void cParticlePlayback::f_Advance(float l_fSeconds)
 {
     if (!m_oFx.f_Effect()) return;
     const auto l_oT0 = std::chrono::steady_clock::now();
@@ -141,7 +141,7 @@ void ParticlePlayback::f_Advance(float l_fSeconds)
     emit f_Ticked();
 }
 
-void ParticlePlayback::f_Tick()
+void cParticlePlayback::f_Tick()
 {
     const double l_dDt = m_oClock.restart() / 1000.0;
     if (!m_bPlaying) return;

@@ -7,26 +7,26 @@
 #include <memory>
 #include <vector>
 
-class AtlasDocument;
+class cAtlasDocument;
 
 // The sprites of the last build as a tree: folders from the '/' in the names, child sprites
 // nested under their parent. Rebuilt from the document's snapshot; the structure is only reset
 // when sprites were added, removed or re-parented, otherwise the rows just repaint (thumbnails,
 // pin badges), so expansion and scrolling survive every rebuild.
-class SpriteTreeModel : public QAbstractItemModel
+class cSpriteTreeModel : public QAbstractItemModel
 {
     Q_OBJECT
 
 public:
-    enum Role {
+    enum eRole {
         SpriteNameRole = Qt::UserRole + 1,   // full sprite name; empty for folders
         NodeKeyRole,                         // stable id ("d:ui/buttons" or "s:ui/buttons/ok")
         ChildCountRole,                      // number of child sprites (sprite rows)
         FilterTextRole,                      // what the filter box matches
     };
 
-    explicit SpriteTreeModel(AtlasDocument* l_pDoc, QObject* l_pParent = nullptr);
-    ~SpriteTreeModel() override;
+    explicit cSpriteTreeModel(cAtlasDocument* l_pDoc, QObject* l_pParent = nullptr);
+    ~cSpriteTreeModel() override;
 
     QModelIndex f_IndexForSprite(const QString& l_oName) const;
 
@@ -42,15 +42,15 @@ signals:
     void f_RenameRequested(const QString& l_oFrom, const QString& l_oTo);
 
 private:
-    struct Node;
+    struct sNode;
 
     void f_Refresh();
-    QModelIndex f_IndexOf(const Node* l_pN) const;
-    void f_EmitDataChanged(const Node* l_pN);
+    QModelIndex f_IndexOf(const sNode* l_pN) const;
+    void f_EmitDataChanged(const sNode* l_pN);
 
-    AtlasDocument* m_pDoc;
-    std::unique_ptr<Node> m_upRoot;
-    QHash<QString, Node*> m_oBySprite;
+    cAtlasDocument* m_pDoc;
+    std::unique_ptr<sNode> m_upRoot;
+    QHash<QString, sNode*> m_oBySprite;
     QString m_oSignature;                    // structure of the current tree
     mutable QHash<QString, QIcon> m_oIcons;  // per build
 };

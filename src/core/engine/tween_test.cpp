@@ -12,20 +12,20 @@ static bool f_Near(float l_fA, float l_fB, float l_fEps = 0.01f) { return std::f
 
 int main() {
     // 1. Every curve starts at 0 and ends at 1.
-    const Ease l_arrAll[] = {Ease::Linear, Ease::InQuad, Ease::OutQuad, Ease::InOutQuad, Ease::InCubic, Ease::OutCubic,
-                        Ease::InOutCubic, Ease::OutBack, Ease::OutBounce};
-    for (Ease l_eE : l_arrAll) {
+    const eEase l_arrAll[] = {eEase::Linear, eEase::InQuad, eEase::OutQuad, eEase::InOutQuad, eEase::InCubic, eEase::OutCubic,
+                        eEase::InOutCubic, eEase::OutBack, eEase::OutBounce};
+    for (eEase l_eE : l_arrAll) {
         CHECK(f_Near(f_Ease(l_eE, 0.0f), 0.0f), "every ease starts at 0");
         CHECK(f_Near(f_Ease(l_eE, 1.0f), 1.0f), "every ease ends at 1");
     }
-    CHECK(f_Near(f_Ease(Ease::Linear, 0.25f), 0.25f), "linear is linear");
-    CHECK(f_Ease(Ease::InQuad, 0.5f) < 0.5f && f_Ease(Ease::OutQuad, 0.5f) > 0.5f, "in is slow first, out fast first");
-    CHECK(f_Ease(Ease::OutBack, 0.8f) > 1.0f, "outBack overshoots");
-    CHECK(f_EaseFromName("outBack") == Ease::OutBack && f_EaseFromName("nonsense") == Ease::Linear, "names");
+    CHECK(f_Near(f_Ease(eEase::Linear, 0.25f), 0.25f), "linear is linear");
+    CHECK(f_Ease(eEase::InQuad, 0.5f) < 0.5f && f_Ease(eEase::OutQuad, 0.5f) > 0.5f, "in is slow first, out fast first");
+    CHECK(f_Ease(eEase::OutBack, 0.8f) > 1.0f, "outBack overshoots");
+    CHECK(f_EaseFromName("outBack") == eEase::OutBack && f_EaseFromName("nonsense") == eEase::Linear, "names");
 
     // 2. Once: from -> to, then stays.
     {
-        Tween l_oT(10.0f, 20.0f, 100);
+        cTween l_oT(10.0f, 20.0f, 100);
         CHECK(f_Near(l_oT.f_Value(), 10.0f), "once: starts at from");
         l_oT.f_Update(50);
         CHECK(f_Near(l_oT.f_Value(), 15.0f), "once: halfway (linear)");
@@ -34,10 +34,10 @@ int main() {
     }
     // 3. Repeat wraps; PingPong comes back, even across a long frame.
     {
-        Tween l_oR(0.0f, 1.0f, 100, Ease::Linear, Tween::Loop::Repeat);
+        cTween l_oR(0.0f, 1.0f, 100, eEase::Linear, cTween::eLoop::Repeat);
         l_oR.f_Update(130);
         CHECK(f_Near(l_oR.f_Value(), 0.3f) && !l_oR.f_Done(), "repeat wraps");
-        Tween l_oP(0.0f, 100.0f, 100, Ease::Linear, Tween::Loop::PingPong);
+        cTween l_oP(0.0f, 100.0f, 100, eEase::Linear, cTween::eLoop::PingPong);
         l_oP.f_Update(130);
         CHECK(f_Near(l_oP.f_Value(), 70.0f) && !l_oP.f_Forward(), "ping-pong turns back at the end");
         l_oP.f_Update(100);
@@ -47,7 +47,7 @@ int main() {
     }
     // 4. setDuration keeps the position (a marker speeding up as power charges).
     {
-        Tween l_oT(0.0f, 100.0f, 1000);
+        cTween l_oT(0.0f, 100.0f, 1000);
         l_oT.f_Update(500);
         l_oT.f_SetDuration(200);
         CHECK(f_Near(l_oT.f_Value(), 50.0f, 0.6f), "a new speed keeps the place");

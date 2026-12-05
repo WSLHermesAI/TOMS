@@ -38,15 +38,15 @@ namespace bgfx { struct ProgramHandle; }
 
 namespace toms::next {
 
-class GltfRenderer {
+class cGltfRenderer {
 public:
     static constexpr int m_iMaxLights = 4;
     static constexpr int m_iMaxShadowTiles = 24;
     static constexpr uint16_t m_u16Views = m_iMaxShadowTiles + 3;   // shadow tiles, opaque, blended, the stretch (Frame m_uTargetW)
 
-    struct Light {
-        enum class Type { Directional, Point, Spot };
-        Type m_eType = Type::Directional;
+    struct sLight {
+        enum class eType { Directional, Point, Spot };
+        eType m_eType = eType::Directional;
         glm::vec3 m_v3Color{1.0f};
         float m_fIntensity = 3.0f;              // directional: as is; point / spot: / distance^2
         glm::vec3 m_v3Position{0.0f};            // point, spot
@@ -57,10 +57,10 @@ public:
     };
 
     // The lighting and output of a frame. Defaults: a key light with shadows and a soft fill.
-    struct Frame {
+    struct sFrame {
         glm::mat4 m_mat4View{1.0f}, m_mat4Proj{1.0f};   // proj from projection() (backend-correct depth range)
         glm::vec3 m_v3Eye{0.0f, 0.0f, 5.0f};
-        std::vector<Light> m_vLights = f_DefaultLights();   // up to kMaxLights
+        std::vector<sLight> m_vLights = f_DefaultLights();   // up to kMaxLights
         float m_fAmbient = 0.7f;
         glm::vec3 m_v3Sky{0.62f, 0.66f, 0.72f}, m_v3Ground{0.22f, 0.2f, 0.18f};
         float m_fExposure = 1.0f;
@@ -97,37 +97,37 @@ public:
         uint32_t m_uTargetW = 0, m_uTargetH = 0;
         bool m_bSimpleLight = false;
     };
-    static std::vector<Light> f_DefaultLights();
+    static std::vector<sLight> f_DefaultLights();
 
-    struct LinePoint {
+    struct sLinePoint {
         glm::vec3 m_v3Pos;
         uint32_t m_uAbgr;
     };
-    struct Stats {
+    struct sStats {
         int m_iDrawCalls = 0, m_iInstances = 0, m_iSkinnedDraws = 0, m_iMorphUploads = 0, m_iShadowTiles = 0, m_iShadowDraws = 0;
         int m_iCrowdInstances = 0;              // drawn through drawCrowd (also counted in instances)
     };
 
     // Per-model GPU resources (buffers, textures). Made by upload(); free with the renderer alive.
-    struct GpuModel;
+    struct sGpuModel;
     // A baked animation texture on the GPU (RGBA32F). Made by uploadAnimTexture(); share it between every crowd
     // of the same model; free with the renderer alive.
-    struct AnimTextureGpu;
+    struct sAnimTextureGpu;
 
-    GltfRenderer();
-    ~GltfRenderer();
+    cGltfRenderer();
+    ~cGltfRenderer();
     bool f_Init();                             // programs, uniforms, default textures (bgfx must be up)
     void f_Shutdown();
     bool f_Ready() const;
     bool f_ShadowsSupported() const;           // depth textures with compare (every desktop backend)
 
-    std::shared_ptr<GpuModel> f_Upload(const gltf::Model& l_oModel);
+    std::shared_ptr<sGpuModel> f_Upload(const gltf::sModel& l_oModel);
     // Null (and a log line) when this backend cannot sample RGBA32F textures or the texture is too big.
-    std::shared_ptr<AnimTextureGpu> f_UploadAnimTexture(std::shared_ptr<const gltf::AnimTexture> l_spAnim);
+    std::shared_ptr<sAnimTextureGpu> f_UploadAnimTexture(std::shared_ptr<const gltf::sAnimTexture> l_spAnim);
     bool f_CrowdsSupported() const;           // the crowd program exists and RGBA32F textures can be sampled
     // The environment for image-based lighting (an RGBA16F cubemap and the diffuse terms). False (and why) when the
     // backend cannot sample RGBA16F cubemaps; the plain sky / ground stays then.
-    bool f_SetEnvironment(const gltf::Environment& l_oEnv, std::string* l_pError = nullptr);
+    bool f_SetEnvironment(const gltf::sEnvironment& l_oEnv, std::string* l_pError = nullptr);
     void f_ClearEnvironment();
     bool f_HasEnvironment() const;
     // The fog's seen map (Frame's fog): one byte a tile, row by row (0 never seen .. 255 seen), w x h tiles, tile (x, y)
@@ -139,24 +139,24 @@ public:
     // Perspective matrix for this backend (depth 0..1 on D3D/Vulkan, -1..1 on OpenGL).
     static glm::mat4 f_Projection(float l_fFovYDegrees, float l_fAspect, float l_fZNear, float l_fZFar);
 
-    void begin(uint16_t l_u16ViewId, const Frame& l_oFrame, uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uClearRgba = 0x3a3d42ff);
+    void begin(uint16_t l_u16ViewId, const sFrame& l_oFrame, uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uClearRgba = 0x3a3d42ff);
     // castShadows = false: drawn and shadowed, but not drawn into the shadow maps (e.g. a floor).
-    void f_Draw(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f), bool l_bCastShadows = true);
+    void f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f), bool l_bCastShadows = true);
     // Every instance of the model's meshes skinned by the texture's skin, animated from the texture: one
     // instanced draw per primitive (plus its shadow casts). Primitives of other skins / unskinned ones are not
     // drawn (draw those with a Pose). The crowd's texture must be the one `anim` was uploaded from.
-    void f_DrawCrowd(GpuModel& l_oGpu, const AnimTextureGpu& l_oAnim, const gltf::Crowd& l_oCrowd, bool l_bCastShadows = true);
-    void f_DrawCrowd(GpuModel& l_oGpu, const AnimTextureGpu& l_oAnim, const std::vector<gltf::CrowdGpuInstance>& l_vInstances,
+    void f_DrawCrowd(sGpuModel& l_oGpu, const sAnimTextureGpu& l_oAnim, const gltf::cCrowd& l_oCrowd, bool l_bCastShadows = true);
+    void f_DrawCrowd(sGpuModel& l_oGpu, const sAnimTextureGpu& l_oAnim, const std::vector<gltf::sCrowdGpuInstance>& l_vInstances,
                    bool l_bCastShadows = true);
-    void f_Lines(const std::vector<LinePoint>& l_vPoints, bool l_bDepthTest = true);   // pairs of points
+    void f_Lines(const std::vector<sLinePoint>& l_vPoints, bool l_bDepthTest = true);   // pairs of points
 
     // 2D sprites in the scene (docs/gameplay/21 §4.3: a fighter's sprites, placed in the world by BgfxRenderer's world
     // groups): triangles already in world metres, drawn with the models' shader -- double sided, alpha blended, depth
     // tested, sorted with the other blended draws by `sortDistance` -- lit by this frame's lights (lit), or as they are
     // (unlit; additive: light added). They cast no shadow.
-    struct SpriteVertex { glm::vec3 m_v3Pos; glm::vec2 m_v2Uv; glm::vec4 m_v4Color; };
-    struct Sprites {
-        const SpriteVertex* m_pVerts = nullptr;
+    struct sSpriteVertex { glm::vec3 m_v3Pos; glm::vec2 m_v2Uv; glm::vec4 m_v4Color; };
+    struct sSprites {
+        const sSpriteVertex* m_pVerts = nullptr;
         uint32_t m_uVertexCount = 0;
         const uint16_t* m_pIdx = nullptr;
         uint32_t m_uIndexCount = 0;
@@ -170,22 +170,22 @@ public:
         // sign), 1 only in sight (fades out with the distance, even on a tile seen before: a monster, an item).
         int m_iFogKind = 0;
     };
-    void f_DrawSprites(const Sprites& l_oS);
+    void f_DrawSprites(const sSprites& l_oS);
     // See-through (Frame m_v4SeeThrough): f_Draw leaves out a model's pixels inside the cone to the point; this draws only
     // them, blended at m_fSeeThroughAlpha, after everything (the hero included), no shadows, no depth written. Call it
     // after f_Draw for the models whose parts may hide the point (the walking floor's walls).
-    void f_DrawSeeThrough(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f));
-    const Stats& f_Stats() const { return m_oStats; }
+    void f_DrawSeeThrough(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f));
+    const sStats& f_Stats() const { return m_oStats; }
     // The size the colour views drew at this frame (the screen's, or Frame m_uTargetW x m_uTargetH).
     void f_DrawSize(uint32_t& l_uW, uint32_t& l_uH) const;
 
 private:
-    void f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_oP, const gltf::Material& l_oMat, const std::function<void()>& l_fnGeometry,
+    void f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive& l_oP, const gltf::sMaterial& l_oMat, const std::function<void()>& l_fnGeometry,
                          bgfx::ProgramHandle l_oColourProg, bgfx::ProgramHandle l_oShadowProg, const glm::mat4& l_mat4SortBase, bool l_bMirrored,
                          bool l_bCastShadows, bool l_bSkinned, float l_fSortDistance = -1.0f);
-    struct Impl;
-    std::unique_ptr<Impl> m_upImpl;
-    Stats m_oStats;
+    struct sImpl;
+    std::unique_ptr<sImpl> m_upImpl;
+    sStats m_oStats;
 };
 
 }  // namespace toms::next

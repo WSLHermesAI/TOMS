@@ -5,7 +5,7 @@
 
 namespace toms {
 
-void RunStoryState::f_MakeChoice(const std::string& l_strChoiceId, const std::string& l_strOptionId,
+void cRunStoryState::f_MakeChoice(const std::string& l_strChoiceId, const std::string& l_strOptionId,
                                bool l_bReversible) {
     if (l_strChoiceId.empty() || l_strOptionId.empty()) return;
     auto l_itIt = m_mapChoices.find(l_strChoiceId);
@@ -13,21 +13,21 @@ void RunStoryState::f_MakeChoice(const std::string& l_strChoiceId, const std::st
     m_mapChoices[l_strChoiceId] = l_strOptionId;
 }
 
-bool RunStoryState::f_ChoiceMade(const std::string& l_strChoiceId, const std::string& l_strOptionId) const {
+bool cRunStoryState::f_ChoiceMade(const std::string& l_strChoiceId, const std::string& l_strOptionId) const {
     auto l_itIt = m_mapChoices.find(l_strChoiceId);
     return l_itIt != m_mapChoices.end() && l_itIt->second == l_strOptionId;
 }
 
-std::string RunStoryState::f_Choice(const std::string& l_strChoiceId) const {
+std::string cRunStoryState::f_Choice(const std::string& l_strChoiceId) const {
     return f_Lookup(m_mapChoices, l_strChoiceId);
 }
 
-int RunStoryState::f_Counter(const std::string& l_strName) const {
+int cRunStoryState::f_Counter(const std::string& l_strName) const {
     auto l_itIt = m_mapCounters.find(l_strName);
     return (l_itIt == m_mapCounters.end()) ? 0 : l_itIt->second;
 }
 
-void RunStoryState::f_SetCounter(const std::string& l_strName, int l_iValue) {
+void cRunStoryState::f_SetCounter(const std::string& l_strName, int l_iValue) {
     if (l_strName.empty()) return;
     int l_iLo = -20, l_iHi = 20;
     auto l_itD = m_mapDecls.find(l_strName);
@@ -35,74 +35,74 @@ void RunStoryState::f_SetCounter(const std::string& l_strName, int l_iValue) {
     m_mapCounters[l_strName] = std::max(l_iLo, std::min(l_iHi, l_iValue));
 }
 
-void RunStoryState::f_AddCounter(const std::string& l_strName, int l_iDelta) {
+void cRunStoryState::f_AddCounter(const std::string& l_strName, int l_iDelta) {
     f_SetCounter(l_strName, f_Counter(l_strName) + l_iDelta);
 }
 
-bool RunStoryState::f_CounterVisible(const std::string& l_strName) const {
+bool cRunStoryState::f_CounterVisible(const std::string& l_strName) const {
     auto l_itD = m_mapDecls.find(l_strName);
     const int l_iThreshold = (l_itD == m_mapDecls.end()) ? 6 : l_itD->second.m_iDisplayAt;
     return f_Counter(l_strName) >= l_iThreshold;
 }
 
-void RunStoryState::f_SetSideStoryState(const std::string& l_strId, const std::string& l_strState) {
+void cRunStoryState::f_SetSideStoryState(const std::string& l_strId, const std::string& l_strState) {
     if (l_strId.empty()) return;
     m_mapSideStories[l_strId] = l_strState;
 }
 
-void RunStoryState::f_SetFlag(const std::string& l_strFlag, bool l_bOn) {
+void cRunStoryState::f_SetFlag(const std::string& l_strFlag, bool l_bOn) {
     if (l_strFlag.empty()) return;
     m_mapFlags[l_strFlag] = l_bOn;
 }
 
-bool RunStoryState::f_Flag(const std::string& l_strFlag) const {
+bool cRunStoryState::f_Flag(const std::string& l_strFlag) const {
     auto l_itIt = m_mapFlags.find(l_strFlag);
     return l_itIt != m_mapFlags.end() && l_itIt->second;
 }
 
-void RunStoryState::f_AddShard(const std::string& l_strShardId) {
+void cRunStoryState::f_AddShard(const std::string& l_strShardId) {
     if (l_strShardId.empty()) return;
     if (std::find(m_vShards.begin(), m_vShards.end(), l_strShardId) == m_vShards.end())
         m_vShards.push_back(l_strShardId);
 }
 
-bool RunStoryState::f_HasShard(const std::string& l_strShardId) const {
+bool cRunStoryState::f_HasShard(const std::string& l_strShardId) const {
     return std::find(m_vShards.begin(), m_vShards.end(), l_strShardId) != m_vShards.end();
 }
 
-void RunStoryState::f_UnlockSkill(const std::string& l_strSkillId, int l_iCost) {
+void cRunStoryState::f_UnlockSkill(const std::string& l_strSkillId, int l_iCost) {
     if (l_strSkillId.empty() || f_HasSkill(l_strSkillId)) return;   // idempotent: already-owned is a no-op
     m_iSkillPoints = std::max(0, m_iSkillPoints - l_iCost);
     m_vSkillsOwned.push_back(l_strSkillId);
 }
 
-bool RunStoryState::f_HasSkill(const std::string& l_strSkillId) const {
+bool cRunStoryState::f_HasSkill(const std::string& l_strSkillId) const {
     return std::find(m_vSkillsOwned.begin(), m_vSkillsOwned.end(), l_strSkillId) != m_vSkillsOwned.end();
 }
 
-void RunStoryState::f_MarkFloorCleared(const std::string& l_strFloorId) {
+void cRunStoryState::f_MarkFloorCleared(const std::string& l_strFloorId) {
     if (l_strFloorId.empty()) return;
     if (std::find(m_vClearedFloors.begin(), m_vClearedFloors.end(), l_strFloorId) == m_vClearedFloors.end())
         m_vClearedFloors.push_back(l_strFloorId);
     m_strFloor = l_strFloorId;
 }
 
-bool RunStoryState::f_FloorCleared(const std::string& l_strFloorId) const {
+bool cRunStoryState::f_FloorCleared(const std::string& l_strFloorId) const {
     return std::find(m_vClearedFloors.begin(), m_vClearedFloors.end(), l_strFloorId) != m_vClearedFloors.end();
 }
 
-void RunStoryState::f_NoteDeath(bool l_bBoss) {
+void cRunStoryState::f_NoteDeath(bool l_bBoss) {
     ++m_iDeathsTotal;
     if (!l_bBoss) ++m_iDeathsNonBoss;
 }
 
-void RunStoryState::f_SetBaseSuperMax(int l_iV) {
+void cRunStoryState::f_SetBaseSuperMax(int l_iV) {
     const bool l_bAtBase = m_iSuperMax == m_iBaseSuperMax;
     m_iBaseSuperMax = std::max(1, l_iV);
     m_iSuperMax = l_bAtBase ? m_iBaseSuperMax : std::min(m_iSuperMax, m_iBaseSuperMax);
 }
 
-void RunStoryState::f_Reset(bool l_bKeepShards) {
+void cRunStoryState::f_Reset(bool l_bKeepShards) {
     m_mapChoices.clear();
     m_mapCounters.clear();
     m_mapSideStories.clear();
@@ -129,7 +129,7 @@ void RunStoryState::f_Reset(bool l_bKeepShards) {
     if (!l_bKeepShards) m_vShards.clear();
 }
 
-void RunStoryState::f_WriteInto(RunSaveData& l_oR) const {
+void cRunStoryState::f_WriteInto(sRunSaveData& l_oR) const {
     l_oR.m_mapChoices = m_mapChoices;
     l_oR.m_mapCounters = m_mapCounters;
     l_oR.m_mapSideStories = m_mapSideStories;
@@ -150,7 +150,7 @@ void RunStoryState::f_WriteInto(RunSaveData& l_oR) const {
     l_oR.m_iSuperMax = m_iSuperMax;
 }
 
-void RunStoryState::f_ReadFrom(const RunSaveData& l_oR) {
+void cRunStoryState::f_ReadFrom(const sRunSaveData& l_oR) {
     m_mapChoices = l_oR.m_mapChoices;
     m_mapCounters = l_oR.m_mapCounters;
     m_mapSideStories = l_oR.m_mapSideStories;
@@ -165,7 +165,7 @@ void RunStoryState::f_ReadFrom(const RunSaveData& l_oR) {
     m_mapEventCounts = l_oR.m_mapEventCounts;
     m_mapNpcTalk.clear();
     for (const auto& [l_strNpc, l_vT] : l_oR.m_mapNpcTalk) {
-        NpcTalkState& l_oS = m_mapNpcTalk[l_strNpc];
+        sNpcTalkState& l_oS = m_mapNpcTalk[l_strNpc];
         if (l_vT.size() > 0) l_oS.m_iIndex = std::max(0, l_vT[0]);
         if (l_vT.size() > 1) l_oS.m_iCount = std::max(0, l_vT[1]);
         if (l_vT.size() > 2) l_oS.m_iLastRandom = l_vT[2];
@@ -185,48 +185,48 @@ void RunStoryState::f_ReadFrom(const RunSaveData& l_oR) {
     for (auto& [l_strK, l_iV] : l_mapSnapshot) f_SetCounter(l_strK, l_iV);
 }
 
-void RunStoryState::f_MarkEventStarted(const std::string& l_strEventId) {
+void cRunStoryState::f_MarkEventStarted(const std::string& l_strEventId) {
     if (!l_strEventId.empty() && !f_EventStarted(l_strEventId)) m_vEventsStarted.push_back(l_strEventId);
 }
 
-void RunStoryState::f_MarkEventFinished(const std::string& l_strEventId) {
+void cRunStoryState::f_MarkEventFinished(const std::string& l_strEventId) {
     if (l_strEventId.empty()) return;
     f_MarkEventStarted(l_strEventId);
     if (!f_EventFinished(l_strEventId)) m_vEventsFinished.push_back(l_strEventId);
 }
 
-bool RunStoryState::f_EventStarted(const std::string& l_strEventId) const {
+bool cRunStoryState::f_EventStarted(const std::string& l_strEventId) const {
     return std::find(m_vEventsStarted.begin(), m_vEventsStarted.end(), l_strEventId) != m_vEventsStarted.end();
 }
 
-bool RunStoryState::f_EventFinished(const std::string& l_strEventId) const {
+bool cRunStoryState::f_EventFinished(const std::string& l_strEventId) const {
     return std::find(m_vEventsFinished.begin(), m_vEventsFinished.end(), l_strEventId) != m_vEventsFinished.end();
 }
 
-int RunStoryState::f_Var(const std::string& l_strName) const {
+int cRunStoryState::f_Var(const std::string& l_strName) const {
     if (auto l_itIt = m_mapVars.find(l_strName); l_itIt != m_mapVars.end()) return l_itIt->second;
     auto l_itD = m_mapVarDecls.find(l_strName);
     return l_itD == m_mapVarDecls.end() ? 0 : l_itD->second.m_iDef;
 }
 
-void RunStoryState::f_SetVar(const std::string& l_strName, int l_iValue) {
+void cRunStoryState::f_SetVar(const std::string& l_strName, int l_iValue) {
     if (l_strName.empty()) return;
     if (auto l_itD = m_mapVarDecls.find(l_strName); l_itD != m_mapVarDecls.end()) l_iValue = std::clamp(l_iValue, l_itD->second.m_iLo, l_itD->second.m_iHi);
     m_mapVars[l_strName] = l_iValue;
 }
 
-int RunStoryState::f_EventCount(const std::string& l_strEventId) const {
+int cRunStoryState::f_EventCount(const std::string& l_strEventId) const {
     auto l_itIt = m_mapEventCounts.find(l_strEventId);
     const int l_iN = l_itIt == m_mapEventCounts.end() ? 0 : l_itIt->second;
     return f_EventFinished(l_strEventId) ? std::max(l_iN, 1) : l_iN;
 }
 
-NpcTalkState RunStoryState::f_NpcTalk(const std::string& l_strNpc) const {
+sNpcTalkState cRunStoryState::f_NpcTalk(const std::string& l_strNpc) const {
     auto l_itIt = m_mapNpcTalk.find(l_strNpc);
-    return l_itIt == m_mapNpcTalk.end() ? NpcTalkState{} : l_itIt->second;
+    return l_itIt == m_mapNpcTalk.end() ? sNpcTalkState{} : l_itIt->second;
 }
 
-std::string RunStoryState::f_DebugSummary() const {
+std::string cRunStoryState::f_DebugSummary() const {
     std::string l_strOut = "floor=" + m_strFloor + " shards=" + std::to_string(m_vShards.size())
                     + " deaths=" + std::to_string(m_iDeathsTotal)
                     + " cleared=" + std::to_string(m_vClearedFloors.size()) + " choices=[";

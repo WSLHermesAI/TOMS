@@ -41,7 +41,7 @@
 #include <cmath>
 #include <cstdio>
 
-using toms::fx::Emitter;
+using toms::fx::sEmitter;
 
 namespace {
 
@@ -60,7 +60,7 @@ bool f_ReadFile(const QString& l_oPath, std::string& l_strOut)
 int f_HeadlessCheck(const QString& l_oPath)
 {
     std::string l_strText, l_strErr;
-    toms::fx::ParticleFile l_oFile;
+    toms::fx::sParticleFile l_oFile;
     if (!f_ReadFile(l_oPath, l_strText)) {
         std::fprintf(stderr, "%s: cannot read\n", l_oPath.toUtf8().constData());
         return 2;
@@ -69,12 +69,12 @@ int f_HeadlessCheck(const QString& l_oPath)
         std::fprintf(stderr, "%s: %s\n", l_oPath.toUtf8().constData(), l_strErr.c_str());
         return 2;
     }
-    std::vector<std::unique_ptr<toms::AtlasFile>> l_vAtlases;
-    toms::anim::AtlasSet l_oSet;
+    std::vector<std::unique_ptr<toms::sAtlasFile>> l_vAtlases;
+    toms::anim::sAtlasSet l_oSet;
     int l_iErrors = 0, l_iWarnings = 0;
     const QDir l_oDir = QFileInfo(l_oPath).absoluteDir();
-    for (const toms::anim::AtlasRef& l_oR : l_oFile.m_vAtlases) {
-        auto l_upA = std::make_unique<toms::AtlasFile>();
+    for (const toms::anim::sAtlasRef& l_oR : l_oFile.m_vAtlases) {
+        auto l_upA = std::make_unique<toms::sAtlasFile>();
         std::string l_strAtext;
         if (!f_ReadFile(l_oDir.absoluteFilePath(f_Qs(l_oR.m_strPath)), l_strAtext) || !toms::f_ParseAtlas(l_strAtext, *l_upA, &l_strErr)) {
             std::printf("error: atlas %s (%s) does not load\n", l_oR.m_strPath.c_str(), l_oR.m_strId.c_str());
@@ -84,7 +84,7 @@ int f_HeadlessCheck(const QString& l_oPath)
         l_oSet.f_Add(*l_upA, l_oR.m_strId);
         l_vAtlases.push_back(std::move(l_upA));
     }
-    for (const toms::fx::Problem& l_oP : toms::fx::f_CheckParticles(l_oFile, &l_oSet)) {
+    for (const toms::fx::sProblem& l_oP : toms::fx::f_CheckParticles(l_oFile, &l_oSet)) {
         std::printf("%s: %s: %s\n", l_oP.m_bWarning ? "warning" : "error", l_oP.m_strWhere.c_str(), l_oP.m_strText.c_str());
         (l_oP.m_bWarning ? l_iWarnings : l_iErrors)++;
     }
@@ -101,13 +101,13 @@ int f_HeadlessRender(const QString& l_oTarget, const QString& l_oOut, int l_iFra
         std::fprintf(stderr, "render: expected file.particle#effect\n");
         return 3;
     }
-    ParticleDocument l_oDoc;
+    cParticleDocument l_oDoc;
     QString l_oErr;
     if (!l_oDoc.f_Open(l_oTarget.left(l_iHash), &l_oErr)) {
         std::fprintf(stderr, "render: %s\n", l_oErr.toUtf8().constData());
         return 2;
     }
-    const toms::fx::Effect* l_pE = l_oDoc.f_File().f_Find(l_oTarget.mid(l_iHash + 1).toStdString());
+    const toms::fx::sEffect* l_pE = l_oDoc.f_File().f_Find(l_oTarget.mid(l_iHash + 1).toStdString());
     if (!l_pE) {
         std::fprintf(stderr, "render: no effect '%s'\n", l_oTarget.mid(l_iHash + 1).toUtf8().constData());
         return 2;
@@ -116,9 +116,9 @@ int f_HeadlessRender(const QString& l_oTarget, const QString& l_oOut, int l_iFra
     QImage l_oSheet(l_iCols * l_iCell, l_iRows * l_iCell, QImage::Format_ARGB32_Premultiplied);
     l_oSheet.fill(QColor(24, 24, 30));
     QPainter l_oP(&l_oSheet);
-    toms::fx::EffectInstance l_oFx;
+    toms::fx::cEffectInstance l_oFx;
     l_oFx.f_Play(l_pE, 1);
-    std::vector<Quad> l_vQuads;
+    std::vector<sQuad> l_vQuads;
     for (int l_iI = 0; l_iI < l_iFrames; l_iI++) {
         const float l_fT = l_iI * l_fEvery;
         l_oFx.f_Seek(l_fT);
@@ -126,7 +126,7 @@ int f_HeadlessRender(const QString& l_oTarget, const QString& l_oOut, int l_iFra
         l_oFx.f_AppendQuads(l_oDoc.f_AtlasSet(), glm::mat3(1.0f), nullptr, l_vQuads);
         const QPointF l_oOrigin((l_iI % l_iCols) * l_iCell + l_iCell / 2.0, (l_iI / l_iCols) * l_iCell + l_iCell / 2.0);
         l_oP.setClipRect(QRectF((l_iI % l_iCols) * l_iCell, (l_iI / l_iCols) * l_iCell, l_iCell, l_iCell));
-        ParticleViewport::f_DrawQuads(l_oP, l_vQuads, l_oDoc, QTransform::fromTranslate(l_oOrigin.x(), l_oOrigin.y()));
+        cParticleViewport::f_DrawQuads(l_oP, l_vQuads, l_oDoc, QTransform::fromTranslate(l_oOrigin.x(), l_oOrigin.y()));
         l_oP.setClipping(false);
         l_oP.setPen(QColor(150, 150, 160));
         l_oP.drawRect(QRectF((l_iI % l_iCols) * l_iCell, (l_iI / l_iCols) * l_iCell, l_iCell - 1, l_iCell - 1));
@@ -169,7 +169,7 @@ void f_Drag(QWidget* l_pW, const QPointF& l_oFrom, const QPointF& l_oTo, Qt::Mou
     f_ProcessEvents();
 }
 
-bool f_SelectEmitter(ParticleDocument* l_pDoc, const char* l_pszEffect, const char* l_pszEmitter)
+bool f_SelectEmitter(cParticleDocument* l_pDoc, const char* l_pszEffect, const char* l_pszEmitter)
 {
     const auto& l_vEs = l_pDoc->f_File().m_vEffects;
     for (int l_iI = 0; l_iI < int(l_vEs.size()); l_iI++)
@@ -183,15 +183,15 @@ bool f_SelectEmitter(ParticleDocument* l_pDoc, const char* l_pszEffect, const ch
     return false;
 }
 
-int f_RunSelfTest(ParticleMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
+int f_RunSelfTest(cParticleMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
 {
     qApp->setProperty("toms.selftest", true);
     QDir().mkpath(l_oOutDir);
-    ParticleEditor* l_pEd = l_oW.f_Editor();
-    ParticleDocument* l_pDoc = l_pEd->f_Document();
-    ParticlePlayback* l_pPlay = l_pEd->f_Playback();
-    ParticleViewport* l_pView = l_pEd->f_Viewport();
-    InspectorDock* l_pInsp = l_pEd->f_Inspector();
+    cParticleEditor* l_pEd = l_oW.f_Editor();
+    cParticleDocument* l_pDoc = l_pEd->f_Document();
+    cParticlePlayback* l_pPlay = l_pEd->f_Playback();
+    cParticleViewport* l_pView = l_pEd->f_Viewport();
+    cInspectorDock* l_pInsp = l_pEd->f_Inspector();
     bool l_bOk = true;
 
     l_bOk &= f_Check(l_pEd->f_OpenFile(l_oFile), "open the recipes");
@@ -207,7 +207,7 @@ int f_RunSelfTest(ParticleMainWindow& l_oW, const QString& l_oFile, const QStrin
     l_oW.grab();   // paints the viewport
     l_bOk &= f_Check(l_pPlay->f_Instance().f_LiveCount() > 20 && !l_pView->f_LastQuads().empty() && std::fabs(l_pPlay->f_Time() - 1.0f) < 0.02f,
                 "paused at 1 s: particles live and drawn");
-    const std::vector<Quad> l_vFirst = l_pView->f_LastQuads();
+    const std::vector<sQuad> l_vFirst = l_pView->f_LastQuads();
     l_pPlay->f_Seek(1.0f);
     l_oW.grab();
     bool l_bSame = l_vFirst.size() == l_pView->f_LastQuads().size();
@@ -233,42 +233,42 @@ int f_RunSelfTest(ParticleMainWindow& l_oW, const QString& l_oFile, const QStrin
     l_pInsp->f_BlendCombo()->setCurrentIndex(2);
     emit l_pInsp->f_BlendCombo()->activated(2);
     f_ProcessEvents();
-    l_bOk &= f_Check(l_pDoc->f_Emitter()->m_oBlend == toms::fx::Blend::f_Multiply(), "Blend: multiply");
+    l_bOk &= f_Check(l_pDoc->f_Emitter()->m_oBlend == toms::fx::sBlend::f_Multiply(), "Blend: multiply");
     l_pInsp->f_SimulationCombo()->setCurrentIndex(2);
     f_ProcessEvents();
-    l_bOk &= f_Check(l_pDoc->f_Emitter()->m_eSimulation == toms::fx::Emitter::Simulation::Gpu &&
+    l_bOk &= f_Check(l_pDoc->f_Emitter()->m_eSimulation == toms::fx::sEmitter::eSimulation::Gpu &&
                     l_pDoc->f_ToJson().contains(QStringLiteral("\"simulation\": \"gpu\"")),
                 "Simulation: GPU (stored in the file)");
-    l_pInsp->f_ShapeCombo()->setCurrentIndex(int(toms::fx::Shape::Box));
+    l_pInsp->f_ShapeCombo()->setCurrentIndex(int(toms::fx::sShape::Box));
     f_ProcessEvents();
-    l_bOk &= f_Check(l_pDoc->f_Emitter()->m_oShape.m_eType == toms::fx::Shape::Box && l_pDoc->f_Emitter()->m_oShape.m_fWidth > 0, "Shape: box (with a size)");
+    l_bOk &= f_Check(l_pDoc->f_Emitter()->m_oShape.m_eType == toms::fx::sShape::Box && l_pDoc->f_Emitter()->m_oShape.m_fWidth > 0, "Shape: box (with a size)");
     l_bOk &= f_Check(l_oW.grab().save(QDir(l_oOutDir).filePath(QStringLiteral("inspector.png"))), "inspector.png");
 
     // Gizmo: drag the move square 40 px right, the arrow to straight right.
     l_oW.grab();
     const glm::vec2 l_v2Off0 = l_pDoc->f_Emitter()->m_v2Offset;
     const int l_iBefore = l_pDoc->f_UndoStack()->index();
-    const QPointF l_oMv = l_pView->f_HandlePos(ParticleViewport::Handle::Move);
+    const QPointF l_oMv = l_pView->f_HandlePos(cParticleViewport::eHandle::Move);
     f_Drag(l_pView, l_oMv, l_oMv + QPointF(40, 0));
     const float l_fMoved = l_pDoc->f_Emitter()->m_v2Offset.x - l_v2Off0.x;
     l_bOk &= f_Check(l_fMoved > 5 && std::fabs(l_pDoc->f_Emitter()->m_v2Offset.y - l_v2Off0.y) < 1 && l_pDoc->f_UndoStack()->index() == l_iBefore + 1,
                 "gizmo: drag the centre moves the emitter (1 step)");
     l_oW.grab();
-    const QPointF l_oDir = l_pView->f_HandlePos(ParticleViewport::Handle::Direction);
-    const QPointF l_oCentre = l_pView->f_HandlePos(ParticleViewport::Handle::Move);
+    const QPointF l_oDir = l_pView->f_HandlePos(cParticleViewport::eHandle::Direction);
+    const QPointF l_oCentre = l_pView->f_HandlePos(cParticleViewport::eHandle::Move);
     f_Drag(l_pView, l_oDir, l_oCentre + QPointF(80, 0));
     l_bOk &= f_Check(std::fabs(l_pDoc->f_Emitter()->m_fDirection) < 1.5f, "gizmo: drag the arrow to the right: direction 0");
     l_oW.grab();
-    const QPointF l_oSpread = l_pView->f_HandlePos(ParticleViewport::Handle::SpreadB);
+    const QPointF l_oSpread = l_pView->f_HandlePos(cParticleViewport::eHandle::SpreadB);
     f_Drag(l_pView, l_oSpread, l_oCentre + QPointF(0, 80));
     l_bOk &= f_Check(std::fabs(l_pDoc->f_Emitter()->m_fSpread - 90) < 2, "gizmo: drag a spread end straight down: spread 90");
 
     // Right-drag pans (no context menu); a click fires the effect there.
     l_oW.grab();
-    const QPointF l_oH0 = l_pView->f_HandlePos(ParticleViewport::Handle::Move);
+    const QPointF l_oH0 = l_pView->f_HandlePos(cParticleViewport::eHandle::Move);
     f_Drag(l_pView, QPointF(50, 50), QPointF(110, 70), Qt::RightButton);
     l_oW.grab();
-    const QPointF l_oH1 = l_pView->f_HandlePos(ParticleViewport::Handle::Move);
+    const QPointF l_oH1 = l_pView->f_HandlePos(cParticleViewport::eHandle::Move);
     l_bOk &= f_Check(std::fabs(l_oH1.x() - l_oH0.x() - 60) < 1 && std::fabs(l_oH1.y() - l_oH0.y() - 20) < 1, "right-drag pans the view");
     const QPointF l_oO0 = l_pPlay->f_Origin();
     f_Mouse(l_pView, QEvent::MouseButtonPress, QPointF(60, 400), Qt::LeftButton, Qt::LeftButton);
@@ -279,7 +279,7 @@ int f_RunSelfTest(ParticleMainWindow& l_oW, const QString& l_oFile, const QStrin
     l_pPlay->f_Pause();
 
     // Timeline: click the ruler at the middle = seek there, paused.
-    TimelineView* l_pTl = l_pEd->f_Timeline()->f_View();
+    cTimelineView* l_pTl = l_pEd->f_Timeline()->f_View();
     const float l_fSpan = l_pTl->f_Span();
     f_Mouse(l_pTl, QEvent::MouseButtonPress, QPointF(l_pTl->f_XOf(l_fSpan / 2), 8), Qt::LeftButton, Qt::LeftButton);
     f_Mouse(l_pTl, QEvent::MouseButtonRelease, QPointF(l_pTl->f_XOf(l_fSpan / 2), 8), Qt::LeftButton, Qt::NoButton);
@@ -319,7 +319,7 @@ int f_RunSelfTest(ParticleMainWindow& l_oW, const QString& l_oFile, const QStrin
                     "3 sprites dropped in the viewport: a flipbook emitter");
     }
     // A sprite double-clicked in the Sprites dock: the emitter draws it.
-    if (FxSpriteList* l_pList = l_pEd->f_SpritesDock()->f_ListFor(0)) {
+    if (cFxSpriteList* l_pList = l_pEd->f_SpritesDock()->f_ListFor(0)) {
         QListWidgetItem* l_pStar = nullptr;
         for (int l_iI = 0; l_iI < l_pList->count(); l_iI++)
             if (l_pList->item(l_iI)->text() == QLatin1String("star")) l_pStar = l_pList->item(l_iI);
@@ -382,14 +382,14 @@ bool f_WaitShot(int l_iBefore, int l_iMs)
     return toms::next::f_BgfxHostScreenshotsWritten() > l_iBefore;
 }
 
-int f_RunGpuSelfTest(ParticleMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
+int f_RunGpuSelfTest(cParticleMainWindow& l_oW, const QString& l_oFile, const QString& l_oOutDir)
 {
     qApp->setProperty("toms.selftest", true);
     QDir().mkpath(l_oOutDir);
-    ParticleEditor* l_pEd = l_oW.f_Editor();
-    ParticleDocument* l_pDoc = l_pEd->f_Document();
-    ParticlePlayback* l_pPlay = l_pEd->f_Playback();
-    ParticleViewport* l_pView = l_pEd->f_Viewport();
+    cParticleEditor* l_pEd = l_oW.f_Editor();
+    cParticleDocument* l_pDoc = l_pEd->f_Document();
+    cParticlePlayback* l_pPlay = l_pEd->f_Playback();
+    cParticleViewport* l_pView = l_pEd->f_Viewport();
     bool l_bOk = true;
     f_Pump(500);
     l_bOk &= f_Check(l_pView->f_UsingGameRenderer(), "the preview runs on the game renderer");
@@ -415,7 +415,7 @@ int f_RunGpuSelfTest(ParticleMainWindow& l_oW, const QString& l_oFile, const QSt
 
     // The gizmo still edits through the native window.
     const glm::vec2 l_v2Off0 = l_pDoc->f_Emitter()->m_v2Offset;
-    const QPointF l_oMv = l_pView->f_HandlePos(ParticleViewport::Handle::Move);
+    const QPointF l_oMv = l_pView->f_HandlePos(cParticleViewport::eHandle::Move);
     f_Drag(l_pView, l_oMv, l_oMv + QPointF(40, 0));
     l_bOk &= f_Check(l_pDoc->f_Emitter()->m_v2Offset.x > l_v2Off0.x + 5, "gizmo drag moves the emitter (game renderer)");
     l_pDoc->f_UndoStack()->undo();
@@ -478,15 +478,15 @@ int main(int l_iArgc, char** l_pArgv)
     QApplication::setOrganizationName(QStringLiteral("TOMS"));
     QApplication::setApplicationName(QStringLiteral("ParticleEditor"));
     QApplication::setApplicationDisplayName(QStringLiteral("Particle Editor"));
-    QApplication::setWindowIcon(Icons::f_Icon(Icons::Id::Play));
-    Theme::f_Apply(Theme::Mode::Dark);
+    QApplication::setWindowIcon(Icons::f_Icon(Icons::eId::Play));
+    Theme::f_Apply(Theme::eMode::Dark);
     Language::f_Init();   // English / 中文 (tools/studio_common/Language.h), before any window
 
     const QStringList l_oQargs = QCoreApplication::arguments().mid(1);
     if (l_oQargs.size() == 3 && l_oQargs[0] == QLatin1String("--selftest")) {
         Console::f_AttachParent();
         qApp->setProperty("toms.selftest", true);
-        ParticleMainWindow l_oW;
+        cParticleMainWindow l_oW;
         l_oW.f_SetDarkTheme(true);
         l_oW.resize(1500, 920);
         l_oW.show();
@@ -497,7 +497,7 @@ int main(int l_iArgc, char** l_pArgv)
     if (l_oQargs.size() == 3 && l_oQargs[0] == QLatin1String("--selftest-gpu")) {   // on screen: the game renderer
         Console::f_AttachParent();
         qApp->setProperty("toms.selftest", true);
-        ParticleMainWindow l_oW;
+        cParticleMainWindow l_oW;
         l_oW.f_SetDarkTheme(true);
         l_oW.resize(1500, 920);
         l_oW.show();
@@ -505,7 +505,7 @@ int main(int l_iArgc, char** l_pArgv)
         std::fflush(stdout);
         return l_iCode;
     }
-    ParticleMainWindow l_oW;
+    cParticleMainWindow l_oW;
     l_oW.show();
     if (!l_oQargs.isEmpty()) l_oW.f_Editor()->f_OpenFile(l_oQargs.first());
     return l_oApp.exec();

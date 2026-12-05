@@ -13,7 +13,7 @@
 
 namespace toms {
 
-struct HubLocationDefinition {
+struct sHubLocationDefinition {
     std::string m_strId;
     std::string m_strUnlockFlag;   // a run flag name, e.g. "hub.village" -- set by Game::applyChapterGrants
     // What activating this location does. Only "talk" is implemented so far (opens an NPC's
@@ -27,17 +27,17 @@ struct HubLocationDefinition {
     nlohmann::json m_jName, m_jDesc;
 };
 
-nlohmann::json f_ToJson(const HubLocationDefinition& l_oD);
-HubLocationDefinition f_HubLocationFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sHubLocationDefinition& l_oD);
+sHubLocationDefinition f_HubLocationFromJson(const nlohmann::json& l_jJ);
 
 // Loads data/hub.json's {id: HubLocationDefinition} map. Missing/malformed file -> empty map
 // (never throws), matching readJsonFileSafe's fail-soft convention used everywhere else.
-std::map<std::string, HubLocationDefinition> f_LoadHubLocations(const std::string& l_strPath);
+std::map<std::string, sHubLocationDefinition> f_LoadHubLocations(const std::string& l_strPath);
 
 // True if `locationId` names a real hub location and `flags` has its unlockFlag set. Pure
 // predicate -- the UI (dimming a not-yet-reached location) and the actual activation share this
 // one rule instead of re-deriving it.
-bool f_HubLocationUnlocked(const std::map<std::string, HubLocationDefinition>& l_mapDefs,
+bool f_HubLocationUnlocked(const std::map<std::string, sHubLocationDefinition>& l_mapDefs,
                           const std::function<bool(const std::string&)>& l_fnHasFlag,
                           const std::string& l_strLocationId);
 

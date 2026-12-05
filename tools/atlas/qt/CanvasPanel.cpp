@@ -12,22 +12,22 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-CanvasPanel::CanvasPanel(AtlasDocument* l_pDoc, QWidget* l_pParent)
+cCanvasPanel::cCanvasPanel(cAtlasDocument* l_pDoc, QWidget* l_pParent)
     : QWidget(l_pParent)
     , m_pDoc(l_pDoc)
     , m_pTabs(new QTabBar(this))
     , m_pEditBar(new QWidget(this))
     , m_pBreadcrumb(new QLabel(m_pEditBar))
     , m_pStack(new QStackedWidget(this))
-    , m_pAtlas(new AtlasCanvas(l_pDoc, m_pStack))
-    , m_pEdit(new SpriteEditCanvas(l_pDoc, m_pStack))
+    , m_pAtlas(new cAtlasCanvas(l_pDoc, m_pStack))
+    , m_pEdit(new cSpriteEditCanvas(l_pDoc, m_pStack))
 {
     m_pTabs->setDocumentMode(true);
     m_pTabs->setExpanding(false);
     m_pTabs->setDrawBase(false);
 
     auto* l_pBack = new QToolButton(m_pEditBar);
-    l_pBack->setIcon(Icons::f_Icon(Icons::Id::Back));
+    l_pBack->setIcon(Icons::f_Icon(Icons::eId::Back));
     l_pBack->setText(tr("Atlas"));
     l_pBack->setToolTip(tr("Back to the atlas (Esc)"));
     l_pBack->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -51,27 +51,27 @@ CanvasPanel::CanvasPanel(AtlasDocument* l_pDoc, QWidget* l_pParent)
     l_pLayout->addWidget(m_pEditBar);
     l_pLayout->addWidget(m_pStack, 1);
 
-    connect(l_pBack, &QToolButton::clicked, this, &CanvasPanel::f_ExitEditMode);
-    connect(m_pTabs, &QTabBar::currentChanged, m_pAtlas, &AtlasCanvas::f_SetPage);
-    connect(m_pAtlas, &AtlasCanvas::f_PageChanged, m_pTabs, &QTabBar::setCurrentIndex);
-    connect(m_pAtlas, &AtlasCanvas::f_EditSpriteRequested, this, &CanvasPanel::f_EnterEditMode);
-    connect(m_pEdit, &SpriteEditCanvas::f_ExitRequested, this, &CanvasPanel::f_ExitEditMode);
-    connect(m_pEdit, &SpriteEditCanvas::f_TargetChanged, this, &CanvasPanel::f_RefreshBreadcrumb);
-    connect(m_pAtlas, &CanvasView::f_ZoomChanged, this, [this](double l_dZ) { if (!f_IsEditMode()) emit f_ZoomChanged(l_dZ); });
-    connect(m_pEdit, &CanvasView::f_ZoomChanged, this, [this](double l_dZ) { if (f_IsEditMode()) emit f_ZoomChanged(l_dZ); });
-    connect(l_pDoc, &AtlasDocument::f_BuildFinished, this, &CanvasPanel::f_RefreshTabs);
+    connect(l_pBack, &QToolButton::clicked, this, &cCanvasPanel::f_ExitEditMode);
+    connect(m_pTabs, &QTabBar::currentChanged, m_pAtlas, &cAtlasCanvas::f_SetPage);
+    connect(m_pAtlas, &cAtlasCanvas::f_PageChanged, m_pTabs, &QTabBar::setCurrentIndex);
+    connect(m_pAtlas, &cAtlasCanvas::f_EditSpriteRequested, this, &cCanvasPanel::f_EnterEditMode);
+    connect(m_pEdit, &cSpriteEditCanvas::f_ExitRequested, this, &cCanvasPanel::f_ExitEditMode);
+    connect(m_pEdit, &cSpriteEditCanvas::f_TargetChanged, this, &cCanvasPanel::f_RefreshBreadcrumb);
+    connect(m_pAtlas, &cCanvasView::f_ZoomChanged, this, [this](double l_dZ) { if (!f_IsEditMode()) emit f_ZoomChanged(l_dZ); });
+    connect(m_pEdit, &cCanvasView::f_ZoomChanged, this, [this](double l_dZ) { if (f_IsEditMode()) emit f_ZoomChanged(l_dZ); });
+    connect(l_pDoc, &cAtlasDocument::f_BuildFinished, this, &cCanvasPanel::f_RefreshTabs);
     // A different project starts in the atlas view.
-    connect(l_pDoc, &AtlasDocument::f_ProjectReset, this, &CanvasPanel::f_ExitEditMode);
+    connect(l_pDoc, &cAtlasDocument::f_ProjectReset, this, &cCanvasPanel::f_ExitEditMode);
 }
 
-CanvasView* CanvasPanel::f_CurrentView() const
+cCanvasView* cCanvasPanel::f_CurrentView() const
 {
-    return f_IsEditMode() ? static_cast<CanvasView*>(m_pEdit) : static_cast<CanvasView*>(m_pAtlas);
+    return f_IsEditMode() ? static_cast<cCanvasView*>(m_pEdit) : static_cast<cCanvasView*>(m_pAtlas);
 }
 
-bool CanvasPanel::f_IsEditMode() const { return m_pStack->currentWidget() == m_pEdit; }
+bool cCanvasPanel::f_IsEditMode() const { return m_pStack->currentWidget() == m_pEdit; }
 
-void CanvasPanel::f_EnterEditMode(const QString& l_oSprite)
+void cCanvasPanel::f_EnterEditMode(const QString& l_oSprite)
 {
     if (l_oSprite.isEmpty()) return;
     // Child rects are in the base art's pixels; editing them over variant art would mislead.
@@ -86,7 +86,7 @@ void CanvasPanel::f_EnterEditMode(const QString& l_oSprite)
     emit f_ZoomChanged(m_pEdit->f_Zoom());
 }
 
-void CanvasPanel::f_ExitEditMode()
+void cCanvasPanel::f_ExitEditMode()
 {
     if (!f_IsEditMode()) return;
     m_pStack->setCurrentWidget(m_pAtlas);
@@ -97,7 +97,7 @@ void CanvasPanel::f_ExitEditMode()
     emit f_ZoomChanged(m_pAtlas->f_Zoom());
 }
 
-void CanvasPanel::f_RefreshTabs()
+void cCanvasPanel::f_RefreshTabs()
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     const int l_iCount = l_spSnap ? int(l_spSnap->m_oPages.size()) : 0;
@@ -112,7 +112,7 @@ void CanvasPanel::f_RefreshTabs()
     m_pTabs->setCurrentIndex(m_pAtlas->f_Page());
 }
 
-void CanvasPanel::f_RefreshBreadcrumb()
+void cCanvasPanel::f_RefreshBreadcrumb()
 {
     // hero › hero_head › hero_eye: the parent chain of the sprite being edited.
     QStringList l_oChain;

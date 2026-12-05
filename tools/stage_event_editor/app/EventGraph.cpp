@@ -52,7 +52,7 @@ QFont f_PinFont(bool l_bGhost) { QFont l_oF; l_oF.setPixelSize(12); l_oF.setItal
 constexpr const char* g_pszPosKey = "eventEditor/logicGraphPositions";
 }  // namespace
 
-LogicGraph::LogicGraph(stage::EventProject& l_oP, LogicGraphState& l_oSt, std::function<void(const QString&, std::function<void()>)> l_fnEdit,
+cLogicGraph::cLogicGraph(stage::cEventProject& l_oP, sLogicGraphState& l_oSt, std::function<void(const QString&, std::function<void()>)> l_fnEdit,
                        std::function<QString(const Json&)> l_fnTextOf, QWidget* l_pParent)
     : QWidget(l_pParent), m_oP(l_oP), m_oSt(l_oSt), m_fnEdit(std::move(l_fnEdit)), m_fnTextOf(std::move(l_fnTextOf)) {
     setFocusPolicy(Qt::StrongFocus);
@@ -75,7 +75,7 @@ LogicGraph::LogicGraph(stage::EventProject& l_oP, LogicGraphState& l_oSt, std::f
 
 // ---- the model -------------------------------------------------------------------------------------------------------
 
-QString LogicGraph::f_CondLabel(const Json& l_jL) const {
+QString cLogicGraph::f_CondLabel(const Json& l_jL) const {
     const std::string l_strT = f_Str(l_jL, "type");
     if (l_strT == "varAtLeast") return f_Q(f_Str(l_jL, "var")) + QStringLiteral(" ≥ ") + f_NumText(l_jL.value("value", Json(0)));
     if (l_strT == "varEquals") return f_Q(f_Str(l_jL, "var")) + QStringLiteral(" = ") + f_NumText(l_jL.value("value", Json(0)));
@@ -87,7 +87,7 @@ QString LogicGraph::f_CondLabel(const Json& l_jL) const {
     return f_Q(l_jL.dump());
 }
 
-QString LogicGraph::f_ActLabel(const Json& l_jA) const {
+QString cLogicGraph::f_ActLabel(const Json& l_jA) const {
     const std::string l_strT = f_Str(l_jA, "type");
     const auto l_fnSignedNum = [](const Json& l_jV) { const QString l_oS = f_NumText(l_jV); return (l_jV.is_number() && l_jV.get<double>() >= 0) ? QStringLiteral("+") + l_oS : l_oS; };
     if (l_strT == "addVar") return l_fnSignedNum(l_jA.value("delta", Json(0))) + QStringLiteral(" → ") + f_Q(f_Str(l_jA, "var"));
@@ -98,7 +98,7 @@ QString LogicGraph::f_ActLabel(const Json& l_jA) const {
     return f_Q(l_strT);
 }
 
-QString LogicGraph::f_TrigSub(const Json& l_jE) const {
+QString cLogicGraph::f_TrigSub(const Json& l_jE) const {
     const Json& l_jTg = l_jE["trigger"];
     const std::string l_strOn = l_jTg.value("on", std::string("step"));
     if (l_strOn == "talk") return QStringLiteral("💬 ") + f_Q(l_jTg.value("npc", std::string()));
@@ -111,9 +111,9 @@ QString LogicGraph::f_TrigSub(const Json& l_jE) const {
     return l_oS;
 }
 
-bool LogicGraph::f_MakeNode(const std::string& l_strId, Node& l_oN) const {
+bool cLogicGraph::f_MakeNode(const std::string& l_strId, sNode& l_oN) const {
     const std::string l_strK = f_RefType(l_strId), l_strName = f_RefName(l_strId);
-    l_oN = Node();
+    l_oN = sNode();
     l_oN.m_strId = l_strId;
     l_oN.m_strType = l_strK;
     l_oN.m_strName = l_strName;
@@ -181,25 +181,25 @@ bool LogicGraph::f_MakeNode(const std::string& l_strId, Node& l_oN) const {
     return true;
 }
 
-void LogicGraph::f_Measure(Node& l_oN) const {
+void cLogicGraph::f_Measure(sNode& l_oN) const {
     const QFontMetrics l_oTf(f_TitleFont()), l_oSf(f_SubFont());
     double l_dInW = 0, l_dOutW = 0;
-    for (const Pin& l_oP : l_oN.m_vIns) l_dInW = std::max(l_dInW, (double)QFontMetrics(f_PinFont(l_oP.m_bGhost)).horizontalAdvance(l_oP.m_oLabel));
-    for (const Pin& l_oP : l_oN.m_vOuts) l_dOutW = std::max(l_dOutW, (double)QFontMetrics(f_PinFont(l_oP.m_bGhost)).horizontalAdvance(l_oP.m_oLabel));
+    for (const sPin& l_oP : l_oN.m_vIns) l_dInW = std::max(l_dInW, (double)QFontMetrics(f_PinFont(l_oP.m_bGhost)).horizontalAdvance(l_oP.m_oLabel));
+    for (const sPin& l_oP : l_oN.m_vOuts) l_dOutW = std::max(l_dOutW, (double)QFontMetrics(f_PinFont(l_oP.m_bGhost)).horizontalAdvance(l_oP.m_oLabel));
     const double l_dPins = (l_dInW > 0 ? 9 + g_dDot + 6 + l_dInW : 0) + 18 + (l_dOutW > 0 ? l_dOutW + 6 + g_dDot + 9 : 0);
     l_oN.m_dW = std::max({g_dMinW, l_dPins, (double)l_oTf.horizontalAdvance(l_oN.m_oTitle) + 22, (double)l_oSf.horizontalAdvance(l_oN.m_oSub) + 22});
     l_oN.m_dH = g_dHeadH + g_dBodyPad + g_dRowH * (double)std::max(l_oN.m_vIns.size(), l_oN.m_vOuts.size()) + g_dBodyPad;
 }
 
-void LogicGraph::f_Rebuild() {
+void cLogicGraph::f_Rebuild() {
     m_mapNodes.clear();
     m_vOrder.clear();
     m_vLinks.clear();
     m_setUsed.clear();
-    const auto l_fnAdd = [this](const std::string& l_strId) -> Node* {
+    const auto l_fnAdd = [this](const std::string& l_strId) -> sNode* {
         auto l_itIt = m_mapNodes.find(l_strId);
         if (l_itIt != m_mapNodes.end()) return &l_itIt->second;
-        Node l_oN;
+        sNode l_oN;
         if (!f_MakeNode(l_strId, l_oN)) return nullptr;
         m_vOrder.push_back(l_strId);
         return &(m_mapNodes[l_strId] = l_oN);
@@ -266,10 +266,10 @@ void LogicGraph::f_Rebuild() {
                                [this, l_strEid, l_nI] { if (Json* l_pEv = m_oP.f_Ev(l_strEid)) if (l_nI < (*l_pEv)["actions"].size()) (*l_pEv)["actions"].erase(l_nI); }});
         }
     }
-    for (const Link& l_oL : m_vLinks) { m_setUsed.insert(l_oL.m_strFrom); m_setUsed.insert(l_oL.m_strTo); }
+    for (const sLink& l_oL : m_vLinks) { m_setUsed.insert(l_oL.m_strFrom); m_setUsed.insert(l_oL.m_strTo); }
     // the editor's selected event is the graph's selection when nothing else is
     const std::string l_strSel = m_oP.m_strSelected;
-    if (!l_strSel.empty() && m_oP.f_Ev(l_strSel) && m_mapNodes.count("ev:" + l_strSel) && m_eDrag == Drag::None &&
+    if (!l_strSel.empty() && m_oP.f_Ev(l_strSel) && m_mapNodes.count("ev:" + l_strSel) && m_eDrag == eDrag::None &&
         (m_oSt.m_setSel.empty() || (m_oSt.m_setSel.size() == 1 && !m_oSt.m_setSel.count("ev:" + l_strSel) && f_StartsWith(*m_oSt.m_setSel.begin(), "ev:"))))
         m_oSt.m_setSel = {"ev:" + l_strSel};
     for (auto l_itIt = m_oSt.m_setSel.begin(); l_itIt != m_oSt.m_setSel.end();) l_itIt = m_mapNodes.count(*l_itIt) ? std::next(l_itIt) : m_oSt.m_setSel.erase(l_itIt);
@@ -278,14 +278,14 @@ void LogicGraph::f_Rebuild() {
     f_UpdateFlow();
 }
 
-void LogicGraph::f_AutoLayout() {
+void cLogicGraph::f_AutoLayout() {
     // a node's column is the longest chain of links before it; nodes without a position go below that column's last one
     std::map<std::string, int> l_mapRank;
     for (const std::string& l_strId : m_vOrder) l_mapRank[l_strId] = 0;
     const int l_iN = (int)m_vOrder.size();
     for (int l_iPass = 0; l_iPass < l_iN; l_iPass++) {
         bool l_bChanged = false;
-        for (const Link& l_oL : m_vLinks) {
+        for (const sLink& l_oL : m_vLinks) {
             const std::string l_strA = l_oL.m_strFrom.substr(0, l_oL.m_strFrom.find('|')), l_strB = l_oL.m_strTo.substr(0, l_oL.m_strTo.find('|'));
             if (l_mapRank[l_strB] < l_mapRank[l_strA] + 1 && l_mapRank[l_strA] < l_iN) { l_mapRank[l_strB] = l_mapRank[l_strA] + 1; l_bChanged = true; }
         }
@@ -302,19 +302,19 @@ void LogicGraph::f_AutoLayout() {
     }
 }
 
-LogicGraph::PinRef LogicGraph::f_PinOf(const std::string& l_strPid) const {
+cLogicGraph::sPinRef cLogicGraph::f_PinOf(const std::string& l_strPid) const {
     const size_t l_nBar = l_strPid.find('|');
     if (l_nBar == std::string::npos) return {};
     auto l_itIt = m_mapNodes.find(l_strPid.substr(0, l_nBar));
     if (l_itIt == m_mapNodes.end()) return {};
     const std::string l_strP = l_strPid.substr(l_nBar + 1);
-    for (const Pin& l_oX : l_itIt->second.m_vOuts) if (l_oX.m_strId == l_strP) return {&l_itIt->second, &l_oX, true};
-    for (const Pin& l_oX : l_itIt->second.m_vIns) if (l_oX.m_strId == l_strP) return {&l_itIt->second, &l_oX, false};
+    for (const sPin& l_oX : l_itIt->second.m_vOuts) if (l_oX.m_strId == l_strP) return {&l_itIt->second, &l_oX, true};
+    for (const sPin& l_oX : l_itIt->second.m_vIns) if (l_oX.m_strId == l_strP) return {&l_itIt->second, &l_oX, false};
     return {};
 }
 
 // what connecting an output pin to an input pin means (the HTML editor's linkAction), or false when they do not fit
-bool LogicGraph::f_LinkAction(const Node& l_oOutN, const Pin& l_oOutP, const Node& l_oInN, const Pin& l_oInP, Action& l_pairAct) const {
+bool cLogicGraph::f_LinkAction(const sNode& l_oOutN, const sPin& l_oOutP, const sNode& l_oInN, const sPin& l_oInP, Action& l_pairAct) const {
     const Json* l_pE = l_oInN.m_strType == "ev" ? m_oP.f_Ev(l_oInN.m_strName) : nullptr;
     const std::string l_strInName = l_oInN.m_strName, l_strOutName = l_oOutN.m_strName;
     if (l_oOutP.m_strKind == "flow" && l_oInP.m_strId == "fire") {
@@ -384,29 +384,29 @@ bool LogicGraph::f_LinkAction(const Node& l_oOutN, const Pin& l_oOutP, const Nod
     return false;
 }
 
-bool LogicGraph::f_ActionFor(const PinRef& l_oA, const PinRef& l_oB, Action* l_pAct) const {
+bool cLogicGraph::f_ActionFor(const sPinRef& l_oA, const sPinRef& l_oB, Action* l_pAct) const {
     if (!l_oA.m_pN || !l_oB.m_pN || l_oA.m_bOut == l_oB.m_bOut || l_oA.m_pN->m_strId == l_oB.m_pN->m_strId) return false;
-    const PinRef& l_oO = l_oA.m_bOut ? l_oA : l_oB;
-    const PinRef& l_oI = l_oA.m_bOut ? l_oB : l_oA;
+    const sPinRef& l_oO = l_oA.m_bOut ? l_oA : l_oB;
+    const sPinRef& l_oI = l_oA.m_bOut ? l_oB : l_oA;
     Action l_pairTmp;
     const bool l_bOk = f_LinkAction(*l_oO.m_pN, *l_oO.m_pP, *l_oI.m_pN, *l_oI.m_pP, l_pairTmp);
     if (l_bOk && l_pAct) *l_pAct = l_pairTmp;
     return l_bOk;
 }
 
-bool LogicGraph::f_ConnectPins(const std::string& l_strFrom, const std::string& l_strTo) {
+bool cLogicGraph::f_ConnectPins(const std::string& l_strFrom, const std::string& l_strTo) {
     Action l_pairAct;
     if (!f_ActionFor(f_PinOf(l_strFrom), f_PinOf(l_strTo), &l_pairAct)) return false;
     m_fnEdit(l_pairAct.first, l_pairAct.second);
     return true;
 }
 
-int LogicGraph::f_EventNodes() const {
+int cLogicGraph::f_EventNodes() const {
     int l_iN = 0;
     for (const auto& [l_strId, l_oNode] : m_mapNodes) l_iN += l_oNode.m_strType == "ev";
     return l_iN;
 }
-int LogicGraph::f_ValueNodes() const {
+int cLogicGraph::f_ValueNodes() const {
     int l_iN = 0;
     for (const auto& [l_strId, l_oNode] : m_mapNodes) l_iN += l_oNode.m_strType == "var" || l_oNode.m_strType == "counter" || l_oNode.m_strType == "flag";
     return l_iN;
@@ -414,13 +414,13 @@ int LogicGraph::f_ValueNodes() const {
 
 // ---- geometry ----------------------------------------------------------------------------------------------------------
 
-QRectF LogicGraph::f_NodeRect(const Node& l_oN) const {
+QRectF cLogicGraph::f_NodeRect(const sNode& l_oN) const {
     const QPointF l_oP = m_oSt.m_mapPos.count(l_oN.m_strId) ? m_oSt.m_mapPos.at(l_oN.m_strId) : QPointF();
     return QRectF(l_oP, QSizeF(l_oN.m_dW, l_oN.m_dH));
 }
 
-QPointF LogicGraph::f_PinPos(const std::string& l_strPid) const {
-    const PinRef l_oR = f_PinOf(l_strPid);
+QPointF cLogicGraph::f_PinPos(const std::string& l_strPid) const {
+    const sPinRef l_oR = f_PinOf(l_strPid);
     if (!l_oR.m_pN) return {};
     const QRectF l_oNr = f_NodeRect(*l_oR.m_pN);
     const auto& l_vList = l_oR.m_bOut ? l_oR.m_pN->m_vOuts : l_oR.m_pN->m_vIns;
@@ -430,14 +430,14 @@ QPointF LogicGraph::f_PinPos(const std::string& l_strPid) const {
     return QPointF(l_oR.m_bOut ? l_oNr.right() - 9 - g_dDot / 2 : l_oNr.left() + 9 + g_dDot / 2, l_dY);
 }
 
-std::string LogicGraph::f_PinAt(const QPointF& l_oG) const {
+std::string cLogicGraph::f_PinAt(const QPointF& l_oG) const {
     for (auto l_itIt = m_vOrder.rbegin(); l_itIt != m_vOrder.rend(); ++l_itIt) {
-        const Node& l_oN = m_mapNodes.at(*l_itIt);
+        const sNode& l_oN = m_mapNodes.at(*l_itIt);
         const QRectF l_oNr = f_NodeRect(l_oN);
         if (!l_oNr.adjusted(-8, 0, 8, 0).contains(l_oG)) continue;
         for (int l_iSide = 0; l_iSide < 2; l_iSide++) {
             const auto& l_vList = l_iSide ? l_oN.m_vOuts : l_oN.m_vIns;
-            for (const Pin& l_oP : l_vList) {
+            for (const sPin& l_oP : l_vList) {
                 const std::string l_strPid = l_oN.m_strId + "|" + l_oP.m_strId;
                 const QPointF l_oC = f_PinPos(l_strPid);
                 // the dot, or the pin's half of its row
@@ -449,20 +449,20 @@ std::string LogicGraph::f_PinAt(const QPointF& l_oG) const {
     return {};
 }
 
-std::string LogicGraph::f_NodeAt(const QPointF& l_oG) const {
+std::string cLogicGraph::f_NodeAt(const QPointF& l_oG) const {
     for (auto l_itIt = m_vOrder.rbegin(); l_itIt != m_vOrder.rend(); ++l_itIt)
         if (f_NodeRect(m_mapNodes.at(*l_itIt)).contains(l_oG)) return *l_itIt;
     return {};
 }
 
-QPainterPath LogicGraph::f_Curve(const QPointF& l_oA, const QPointF& l_oB) const {
+QPainterPath cLogicGraph::f_Curve(const QPointF& l_oA, const QPointF& l_oB) const {
     const double l_dDx = std::max(50.0, std::abs(l_oB.x() - l_oA.x()) * 0.5);
     QPainterPath l_oPath(l_oA);
     l_oPath.cubicTo(l_oA + QPointF(l_dDx, 0), l_oB - QPointF(l_dDx, 0), l_oB);
     return l_oPath;
 }
 
-int LogicGraph::f_LinkAt(const QPointF& l_oG) const {
+int cLogicGraph::f_LinkAt(const QPointF& l_oG) const {
     QPainterPathStroker l_oS;
     l_oS.setWidth(14 / std::max(0.3, m_oSt.m_dZoom));
     for (int l_iI = (int)m_vLinks.size() - 1; l_iI >= 0; l_iI--)
@@ -470,7 +470,7 @@ int LogicGraph::f_LinkAt(const QPointF& l_oG) const {
     return -1;
 }
 
-void LogicGraph::f_Fit() {
+void cLogicGraph::f_Fit() {
     if (m_mapNodes.empty() || width() < 50 || height() < 50) return;
     QRectF l_oB;
     for (const auto& [l_strId, l_oN] : m_mapNodes) l_oB = l_oB.isNull() ? f_NodeRect(l_oN) : l_oB.united(f_NodeRect(l_oN));
@@ -480,16 +480,16 @@ void LogicGraph::f_Fit() {
     update();
 }
 
-void LogicGraph::f_SavePositions() {
+void cLogicGraph::f_SavePositions() {
     QJsonObject l_oO;
     for (const auto& [l_strId, l_oP] : m_oSt.m_mapPos) l_oO.insert(f_Q(l_strId), QJsonObject{{QStringLiteral("x"), l_oP.x()}, {QStringLiteral("y"), l_oP.y()}});
     QSettings().setValue(g_pszPosKey, QJsonDocument(l_oO).toJson(QJsonDocument::Compact));
 }
 
-void LogicGraph::f_UpdateFlow() {
+void cLogicGraph::f_UpdateFlow() {
     // the selected nodes' links flow (animated dashes)
     bool l_bFlowing = false;
-    for (const Link& l_oL : m_vLinks)
+    for (const sLink& l_oL : m_vLinks)
         if (m_oSt.m_setSel.count(l_oL.m_strFrom.substr(0, l_oL.m_strFrom.find('|'))) || m_oSt.m_setSel.count(l_oL.m_strTo.substr(0, l_oL.m_strTo.find('|')))) l_bFlowing = true;
     if (l_bFlowing && !m_pFlowTimer->isActive()) m_pFlowTimer->start();
     if (!l_bFlowing) m_pFlowTimer->stop();
@@ -497,7 +497,7 @@ void LogicGraph::f_UpdateFlow() {
 
 // ---- painting ----------------------------------------------------------------------------------------------------------
 
-void LogicGraph::paintEvent(QPaintEvent*) {
+void cLogicGraph::paintEvent(QPaintEvent*) {
     QPainter l_oG(this);
     l_oG.setRenderHint(QPainter::Antialiasing);
     l_oG.fillRect(rect(), QColor("#1a1c20"));
@@ -516,7 +516,7 @@ void LogicGraph::paintEvent(QPaintEvent*) {
 
     // links under the nodes
     for (size_t l_nI = 0; l_nI < m_vLinks.size(); l_nI++) {
-        const Link& l_oL = m_vLinks[l_nI];
+        const sLink& l_oL = m_vLinks[l_nI];
         const bool l_bFlow = l_oL.m_strKind == "flow";
         const bool l_bFlowing = m_oSt.m_setSel.count(l_oL.m_strFrom.substr(0, l_oL.m_strFrom.find('|'))) || m_oSt.m_setSel.count(l_oL.m_strTo.substr(0, l_oL.m_strTo.find('|')));
         QPen l_oPen(l_bFlow ? QColor("#e8eaee") : f_PinColor(l_oL.m_strKind), l_bFlow ? 3.0 : 2.2);
@@ -526,8 +526,8 @@ void LogicGraph::paintEvent(QPaintEvent*) {
         l_oG.setBrush(Qt::NoBrush);
         l_oG.drawPath(f_Curve(f_PinPos(l_oL.m_strFrom), f_PinPos(l_oL.m_strTo)));
     }
-    if (m_eDrag == Drag::Link) {   // the link being dragged
-        const PinRef l_oA = f_PinOf(m_strLinkFrom);
+    if (m_eDrag == eDrag::Link) {   // the link being dragged
+        const sPinRef l_oA = f_PinOf(m_strLinkFrom);
         if (l_oA.m_pN) {
             QPen l_oPen(f_PinColor(l_oA.m_pP->m_strKind), 2.2, Qt::DashLine);
             l_oG.setPen(l_oPen);
@@ -539,7 +539,7 @@ void LogicGraph::paintEvent(QPaintEvent*) {
     // nodes
     const QFont l_oTf = f_TitleFont(), l_oSf = f_SubFont();
     for (const std::string& l_strId : m_vOrder) {
-        const Node& l_oN = m_mapNodes.at(l_strId);
+        const sNode& l_oN = m_mapNodes.at(l_strId);
         const QRectF l_oR = f_NodeRect(l_oN);
         const bool l_bSel = m_oSt.m_setSel.count(l_strId) > 0;
         // shadow, body, border
@@ -576,11 +576,11 @@ void LogicGraph::paintEvent(QPaintEvent*) {
         // pins
         for (int l_iSide = 0; l_iSide < 2; l_iSide++) {
             const auto& l_vList = l_iSide ? l_oN.m_vOuts : l_oN.m_vIns;
-            for (const Pin& l_oP : l_vList) {
+            for (const sPin& l_oP : l_vList) {
                 const std::string l_strPid = l_strId + "|" + l_oP.m_strId;
                 const QPointF l_oC = f_PinPos(l_strPid);
                 const bool l_bOn = m_setUsed.count(l_strPid) > 0;
-                const bool l_bDragging = m_eDrag == Drag::Link && l_strPid != m_strLinkFrom;
+                const bool l_bDragging = m_eDrag == eDrag::Link && l_strPid != m_strLinkFrom;
                 const bool l_bOk = l_bDragging && m_setOk.count(l_strPid);
                 const double l_dAlpha = l_bDragging && !l_bOk ? 0.22 : l_oP.m_bGhost ? 0.55 : 1.0;
                 l_oG.setOpacity(l_dAlpha);
@@ -609,7 +609,7 @@ void LogicGraph::paintEvent(QPaintEvent*) {
     }
     l_oG.restore();
 
-    if (m_eDrag == Drag::Box) {
+    if (m_eDrag == eDrag::Box) {
         l_oG.setPen(QPen(QColor("#4c9eff"), 1));
         l_oG.setBrush(QColor(76, 158, 255, 34));
         l_oG.drawRect(m_oBox);
@@ -633,7 +633,7 @@ void LogicGraph::paintEvent(QPaintEvent*) {
     l_oG.drawText(l_oHr, Qt::AlignCenter, l_oHint);
 }
 
-void LogicGraph::resizeEvent(QResizeEvent*) {
+void cLogicGraph::resizeEvent(QResizeEvent*) {
     if (!m_bFitPending || width() < 50 || height() < 50) return;
     m_bFitPending = false;
     f_Fit();
@@ -648,28 +648,28 @@ void LogicGraph::resizeEvent(QResizeEvent*) {
 
 // ---- input -------------------------------------------------------------------------------------------------------------
 
-void LogicGraph::mousePressEvent(QMouseEvent* l_pE) {
+void cLogicGraph::mousePressEvent(QMouseEvent* l_pE) {
     setFocus();
     m_oPress = l_pE->position().toPoint();
     m_bMoved = false;
     m_eBtn = l_pE->button();
     const QPointF l_oGpt = f_ToGraph(l_pE->position());
     if (l_pE->button() == Qt::MiddleButton || l_pE->button() == Qt::RightButton) {
-        m_eDrag = Drag::Pan;
+        m_eDrag = eDrag::Pan;
         m_oPanStart = m_oSt.m_oPan;
         return;
     }
     if (l_pE->button() != Qt::LeftButton) return;
     const std::string l_strPin = f_PinAt(l_oGpt);
     if (!l_strPin.empty()) {
-        m_eDrag = Drag::Link;
+        m_eDrag = eDrag::Link;
         m_strLinkFrom = l_strPin;
         m_oLinkTo = l_oGpt;
         m_setOk.clear();
-        const PinRef l_oA = f_PinOf(l_strPin);
+        const sPinRef l_oA = f_PinOf(l_strPin);
         for (const auto& [l_strId, l_oN] : m_mapNodes)
             for (const auto* l_pList : {&l_oN.m_vIns, &l_oN.m_vOuts})
-                for (const Pin& l_oP : *l_pList) {
+                for (const sPin& l_oP : *l_pList) {
                     const std::string l_strPid = l_strId + "|" + l_oP.m_strId;
                     if (l_strPid != l_strPin && f_ActionFor(l_oA, f_PinOf(l_strPid))) m_setOk.insert(l_strPid);
                 }
@@ -683,7 +683,7 @@ void LogicGraph::mousePressEvent(QMouseEvent* l_pE) {
     if (!l_strNode.empty()) {
         if (l_pE->modifiers() & Qt::ShiftModifier) { if (!m_oSt.m_setSel.erase(l_strNode)) m_oSt.m_setSel.insert(l_strNode); }
         else if (!m_oSt.m_setSel.count(l_strNode)) m_oSt.m_setSel = {l_strNode};
-        m_eDrag = Drag::Node;
+        m_eDrag = eDrag::Node;
         m_strDragNode = l_strNode;
         m_mapOrigPos.clear();
         for (const std::string& l_strId : m_oSt.m_setSel) m_mapOrigPos[l_strId] = m_oSt.m_mapPos[l_strId];
@@ -692,32 +692,32 @@ void LogicGraph::mousePressEvent(QMouseEvent* l_pE) {
         return;
     }
     if (!(l_pE->modifiers() & Qt::ShiftModifier)) m_oSt.m_setSel.clear();
-    m_eDrag = Drag::Box;
+    m_eDrag = eDrag::Box;
     m_oBox = QRect(m_oPress, m_oPress);
     f_UpdateFlow();
     update();
 }
 
-void LogicGraph::mouseMoveEvent(QMouseEvent* l_pE) {
+void cLogicGraph::mouseMoveEvent(QMouseEvent* l_pE) {
     const QPoint l_oPos = l_pE->position().toPoint();
     if ((l_oPos - m_oPress).manhattanLength() > 3) m_bMoved = true;
     switch (m_eDrag) {
-    case Drag::Pan:
+    case eDrag::Pan:
         m_oSt.m_oPan = m_oPanStart + (l_oPos - m_oPress);
         if (m_bMoved) setCursor(Qt::ClosedHandCursor);
         update();
         break;
-    case Drag::Node: {
+    case eDrag::Node: {
         const QPointF l_oD = QPointF(l_oPos - m_oPress) / m_oSt.m_dZoom;
         for (const auto& [l_strId, l_oP] : m_mapOrigPos) m_oSt.m_mapPos[l_strId] = QPointF(std::round(l_oP.x() + l_oD.x()), std::round(l_oP.y() + l_oD.y()));
         update();
         break;
     }
-    case Drag::Link:
+    case eDrag::Link:
         m_oLinkTo = f_ToGraph(l_pE->position());
         update();
         break;
-    case Drag::Box: {
+    case eDrag::Box: {
         m_oBox = QRect(m_oPress, l_oPos).normalized();
         const QRectF l_oGb(f_ToGraph(m_oBox.topLeft()), f_ToGraph(m_oBox.bottomRight()));
         for (const auto& [l_strId, l_oN] : m_mapNodes) {
@@ -728,7 +728,7 @@ void LogicGraph::mouseMoveEvent(QMouseEvent* l_pE) {
         update();
         break;
     }
-    case Drag::None: {
+    case eDrag::None: {
         const QPointF l_oGpt = f_ToGraph(l_pE->position());
         setCursor(!f_PinAt(l_oGpt).empty() ? Qt::CrossCursor : !f_NodeAt(l_oGpt).empty() ? Qt::SizeAllCursor : f_LinkAt(l_oGpt) >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
         break;
@@ -736,22 +736,22 @@ void LogicGraph::mouseMoveEvent(QMouseEvent* l_pE) {
     }
 }
 
-void LogicGraph::mouseReleaseEvent(QMouseEvent* l_pE) {
-    const Drag l_eD = m_eDrag;
-    m_eDrag = Drag::None;
+void cLogicGraph::mouseReleaseEvent(QMouseEvent* l_pE) {
+    const eDrag l_eD = m_eDrag;
+    m_eDrag = eDrag::None;
     unsetCursor();
-    if (l_eD == Drag::Pan) {
+    if (l_eD == eDrag::Pan) {
         if (!m_bMoved && m_eBtn == Qt::RightButton) f_AddMenu(l_pE->position().toPoint(), std::string());
         return;
     }
-    if (l_eD == Drag::Box) { update(); return; }
-    if (l_eD == Drag::Node) {
+    if (l_eD == eDrag::Box) { update(); return; }
+    if (l_eD == eDrag::Node) {
         f_SavePositions();
         if (!m_bMoved && f_StartsWith(m_strDragNode, "ev:") && m_oP.f_Ev(m_strDragNode.substr(3)) && m_fnOnSelectEvent) m_fnOnSelectEvent(m_strDragNode.substr(3));
         update();
         return;
     }
-    if (l_eD == Drag::Link) {
+    if (l_eD == eDrag::Link) {
         const QPointF l_oGpt = f_ToGraph(l_pE->position());
         const std::string l_strPin = f_PinAt(l_oGpt);
         m_setOk.clear();
@@ -766,13 +766,13 @@ void LogicGraph::mouseReleaseEvent(QMouseEvent* l_pE) {
     }
 }
 
-void LogicGraph::mouseDoubleClickEvent(QMouseEvent* l_pE) {
+void cLogicGraph::mouseDoubleClickEvent(QMouseEvent* l_pE) {
     const std::string l_strNode = f_NodeAt(f_ToGraph(l_pE->position()));
     const std::string l_strT = f_RefType(l_strNode);
     if ((l_strT == "var" || l_strT == "counter" || l_strT == "flag") && m_fnOnOpenValue) m_fnOnOpenValue(l_strNode);
 }
 
-void LogicGraph::wheelEvent(QWheelEvent* l_pE) {
+void cLogicGraph::wheelEvent(QWheelEvent* l_pE) {
     const QPointF l_oM = l_pE->position();
     const double l_dZ0 = m_oSt.m_dZoom, l_dZ = std::clamp(l_dZ0 * (l_pE->angleDelta().y() > 0 ? 1.12 : 1 / 1.12), 0.3, 2.0);
     m_oSt.m_oPan = l_oM - (l_oM - m_oSt.m_oPan) * (l_dZ / l_dZ0);
@@ -780,9 +780,9 @@ void LogicGraph::wheelEvent(QWheelEvent* l_pE) {
     update();
 }
 
-void LogicGraph::keyPressEvent(QKeyEvent* l_pE) {
+void cLogicGraph::keyPressEvent(QKeyEvent* l_pE) {
     if ((l_pE->key() == Qt::Key_Delete || l_pE->key() == Qt::Key_Backspace) && m_oSt.m_iSelLink >= 0 && m_oSt.m_iSelLink < (int)m_vLinks.size()) {
-        const Link l_oL = m_vLinks[(size_t)m_oSt.m_iSelLink];
+        const sLink l_oL = m_vLinks[(size_t)m_oSt.m_iSelLink];
         m_oSt.m_iSelLink = -1;
         m_fnEdit(tr("Unlink"), l_oL.m_fnDel);
         return;
@@ -791,18 +791,18 @@ void LogicGraph::keyPressEvent(QKeyEvent* l_pE) {
     QWidget::keyPressEvent(l_pE);
 }
 
-void LogicGraph::f_AddMenu(const QPoint& l_oAt, const std::string& l_strPending) {
+void cLogicGraph::f_AddMenu(const QPoint& l_oAt, const std::string& l_strPending) {
     const QPointF l_oGAt = f_ToGraph(l_oAt);
-    const PinRef l_oA = l_strPending.empty() ? PinRef() : f_PinOf(l_strPending);
+    const sPinRef l_oA = l_strPending.empty() ? sPinRef() : f_PinOf(l_strPending);
     // a node fits when one of its pins can take the pending link
     const auto l_fnFits = [&](const std::string& l_strId) {
         if (l_strPending.empty()) return true;
-        Node l_oN;
+        sNode l_oN;
         if (!f_MakeNode(l_strId, l_oN)) return false;
-        Node* l_pKeep = &l_oN;
+        sNode* l_pKeep = &l_oN;
         for (int l_iSide = 0; l_iSide < 2; l_iSide++)
-            for (const Pin& l_oP : l_iSide ? l_pKeep->m_vOuts : l_pKeep->m_vIns)
-                if (f_ActionFor(l_oA, PinRef{l_pKeep, &l_oP, l_iSide == 1})) return true;
+            for (const sPin& l_oP : l_iSide ? l_pKeep->m_vOuts : l_pKeep->m_vIns)
+                if (f_ActionFor(l_oA, sPinRef{l_pKeep, &l_oP, l_iSide == 1})) return true;
         return false;
     };
     std::vector<std::pair<QString, std::vector<std::string>>> l_vGroups(5);
@@ -847,12 +847,12 @@ void LogicGraph::f_AddMenu(const QPoint& l_oAt, const std::string& l_strPending)
     f_SavePositions();
     f_Rebuild();
     if (!l_strPending.empty()) {   // connect the pending link to the new node's first pin that fits
-        const PinRef l_oFrom = f_PinOf(l_strPending);
-        const Node& l_oN = m_mapNodes.at(l_strId);
+        const sPinRef l_oFrom = f_PinOf(l_strPending);
+        const sNode& l_oN = m_mapNodes.at(l_strId);
         for (int l_iSide = 0; l_iSide < 2; l_iSide++)
-            for (const Pin& l_oP : l_iSide ? l_oN.m_vOuts : l_oN.m_vIns) {
+            for (const sPin& l_oP : l_iSide ? l_oN.m_vOuts : l_oN.m_vIns) {
                 Action l_pairAct;
-                if (f_ActionFor(l_oFrom, PinRef{&l_oN, &l_oP, l_iSide == 1}, &l_pairAct)) { m_fnEdit(l_pairAct.first, l_pairAct.second); return; }
+                if (f_ActionFor(l_oFrom, sPinRef{&l_oN, &l_oP, l_iSide == 1}, &l_pairAct)) { m_fnEdit(l_pairAct.first, l_pairAct.second); return; }
             }
     }
     update();

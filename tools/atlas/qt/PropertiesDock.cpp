@@ -28,8 +28,8 @@
 #include <algorithm>
 #include <iterator>
 
-using atlas::Project;
-using atlas::SpriteDef;
+using atlas::sProject;
+using atlas::sSpriteDef;
 
 namespace {
 
@@ -82,17 +82,17 @@ void f_ShowValue(QLineEdit* l_pE, bool l_bSame, const QString& l_oV)
 
 // True when get() gives the same value for every def; `out` gets the first one.
 template <class T, class F>
-bool f_Common(const std::vector<SpriteDef>& l_vDefs, F l_oGet, T& l_oOut)
+bool f_Common(const std::vector<sSpriteDef>& l_vDefs, F l_oGet, T& l_oOut)
 {
     l_oOut = l_oGet(l_vDefs.front());
-    for (const SpriteDef& l_oD : l_vDefs)
+    for (const sSpriteDef& l_oD : l_vDefs)
         if (!(l_oGet(l_oD) == l_oOut)) return false;
     return true;
 }
 
 // Shows the value get() has for every def, or "mixed" when they differ.
 template <class W, class F>
-void f_ShowCommon(W* l_pW, const std::vector<SpriteDef>& l_vDefs, F l_oGet)
+void f_ShowCommon(W* l_pW, const std::vector<sSpriteDef>& l_vDefs, F l_oGet)
 {
     decltype(l_oGet(l_vDefs.front())) l_oV{};
     const bool l_bSame = f_Common(l_vDefs, l_oGet, l_oV);
@@ -136,14 +136,14 @@ QLabel* f_InfoLabel(QWidget* l_pParent)
     return l_pL;
 }
 
-const atlas::Heuristic g_arrHeuristics[] = {atlas::Heuristic::Auto,        atlas::Heuristic::BestShortSideFit,
-                                        atlas::Heuristic::BestLongSideFit, atlas::Heuristic::BestAreaFit,
-                                        atlas::Heuristic::BottomLeft,  atlas::Heuristic::ContactPoint,
-                                        atlas::Heuristic::Shelf};
+const atlas::eHeuristic g_arrHeuristics[] = {atlas::eHeuristic::Auto,        atlas::eHeuristic::BestShortSideFit,
+                                        atlas::eHeuristic::BestLongSideFit, atlas::eHeuristic::BestAreaFit,
+                                        atlas::eHeuristic::BottomLeft,  atlas::eHeuristic::ContactPoint,
+                                        atlas::eHeuristic::Shelf};
 
 }  // namespace
 
-PropertiesDock::PropertiesDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
+cPropertiesDock::cPropertiesDock(cAtlasDocument* l_pDoc, QWidget* l_pParent)
     : QDockWidget(tr("Properties"), l_pParent)
     , m_pDoc(l_pDoc)
 {
@@ -165,20 +165,20 @@ PropertiesDock::PropertiesDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
     l_pScroll->setWidget(l_pBody);
     setWidget(l_pScroll);
 
-    connect(l_pDoc, &AtlasDocument::f_ProjectChanged, this, [this] {
+    connect(l_pDoc, &cAtlasDocument::f_ProjectChanged, this, [this] {
         f_RefreshAtlas();
         f_RefreshSprite();
         f_RefreshVariant();
         f_RefreshReferences();
     });
-    connect(l_pDoc, &AtlasDocument::f_VariantChanged, this, [this] {
+    connect(l_pDoc, &cAtlasDocument::f_VariantChanged, this, [this] {
         f_RefreshVariant();
         f_RefreshSprite();
     });
     // Relative paths are shown as stored; their tooltips follow the project file.
-    connect(l_pDoc, &AtlasDocument::f_FilePathChanged, this, &PropertiesDock::f_RefreshReferences);
-    connect(l_pDoc, &AtlasDocument::f_SelectionChanged, this, &PropertiesDock::f_RefreshSprite);
-    connect(l_pDoc, &AtlasDocument::f_BuildFinished, this, &PropertiesDock::f_RefreshInfo);
+    connect(l_pDoc, &cAtlasDocument::f_FilePathChanged, this, &cPropertiesDock::f_RefreshReferences);
+    connect(l_pDoc, &cAtlasDocument::f_SelectionChanged, this, &cPropertiesDock::f_RefreshSprite);
+    connect(l_pDoc, &cAtlasDocument::f_BuildFinished, this, &cPropertiesDock::f_RefreshInfo);
     f_RefreshAtlas();
     f_RefreshSprite();
     f_RefreshVariant();
@@ -187,23 +187,23 @@ PropertiesDock::PropertiesDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
 
 // ---- Atlas group --------------------------------------------------------------------------------
 
-void PropertiesDock::f_BindInt(QSpinBox* l_pSpin, const QString& l_oKey, const QString& l_oText, std::function<void(Project&, int)> l_fnSet)
+void cPropertiesDock::f_BindInt(QSpinBox* l_pSpin, const QString& l_oKey, const QString& l_oText, std::function<void(sProject&, int)> l_fnSet)
 {
     connect(l_pSpin, &QSpinBox::valueChanged, this, [this, l_oKey, l_oText, l_fnSet](int l_iV) {
         if (m_bUpdating) return;
-        m_pDoc->f_Edit(l_oText, [&](Project& l_oP) { l_fnSet(l_oP, l_iV); }, QStringLiteral("atlas.") + l_oKey);
+        m_pDoc->f_Edit(l_oText, [&](sProject& l_oP) { l_fnSet(l_oP, l_iV); }, QStringLiteral("atlas.") + l_oKey);
     });
 }
 
-void PropertiesDock::f_BindBool(QCheckBox* l_pBox, const QString& l_oText, std::function<void(Project&, bool)> l_fnSet)
+void cPropertiesDock::f_BindBool(QCheckBox* l_pBox, const QString& l_oText, std::function<void(sProject&, bool)> l_fnSet)
 {
     connect(l_pBox, &QCheckBox::toggled, this, [this, l_oText, l_fnSet](bool l_bV) {
         if (m_bUpdating) return;
-        m_pDoc->f_Edit(l_oText, [&](Project& l_oP) { l_fnSet(l_oP, l_bV); });
+        m_pDoc->f_Edit(l_oText, [&](sProject& l_oP) { l_fnSet(l_oP, l_bV); });
     });
 }
 
-QWidget* PropertiesDock::f_BuildAtlasGroup()
+QWidget* cPropertiesDock::f_BuildAtlasGroup()
 {
     auto* l_pGroup = new QGroupBox(tr("Atlas"));
     auto* l_pForm = new QFormLayout(l_pGroup);
@@ -214,7 +214,7 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
     connect(m_pProjectName, &QLineEdit::editingFinished, this, [this] {
         const std::string l_strN = f_U8(m_pProjectName->text().trimmed());
         if (m_bUpdating || l_strN.empty() || l_strN == m_pDoc->f_Project().m_strName) return;
-        m_pDoc->f_Edit(tr("Rename atlas"), [&](Project& l_oP) { l_oP.m_strName = l_strN; });
+        m_pDoc->f_Edit(tr("Rename atlas"), [&](sProject& l_oP) { l_oP.m_strName = l_strN; });
     });
 
     m_pMaxW = f_PlainSpin(16, 16384, l_pGroup);
@@ -223,10 +223,10 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
     m_pMinH = f_PlainSpin(1, 16384, l_pGroup);
     l_pForm->addRow(tr("Max size"), f_FieldRow(l_pGroup, {{QString(), m_pMaxW}, {QStringLiteral("×"), m_pMaxH}}));
     l_pForm->addRow(tr("Min size"), f_FieldRow(l_pGroup, {{QString(), m_pMinW}, {QStringLiteral("×"), m_pMinH}}));
-    f_BindInt(m_pMaxW, QStringLiteral("maxW"), tr("Max width"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iMaxWidth = l_iV; });
-    f_BindInt(m_pMaxH, QStringLiteral("maxH"), tr("Max height"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iMaxHeight = l_iV; });
-    f_BindInt(m_pMinW, QStringLiteral("minW"), tr("Min width"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iMinWidth = l_iV; });
-    f_BindInt(m_pMinH, QStringLiteral("minH"), tr("Min height"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iMinHeight = l_iV; });
+    f_BindInt(m_pMaxW, QStringLiteral("maxW"), tr("Max width"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iMaxWidth = l_iV; });
+    f_BindInt(m_pMaxH, QStringLiteral("maxH"), tr("Max height"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iMaxHeight = l_iV; });
+    f_BindInt(m_pMinW, QStringLiteral("minW"), tr("Min width"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iMinWidth = l_iV; });
+    f_BindInt(m_pMinH, QStringLiteral("minH"), tr("Min height"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iMinHeight = l_iV; });
 
     m_pPot = new QCheckBox(tr("Power of two"), l_pGroup);
     m_pSquare = new QCheckBox(tr("Square"), l_pGroup);
@@ -239,9 +239,9 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
     l_pSl->addWidget(m_pSquare, 0, 1);
     l_pSl->addWidget(m_pFixedSize, 1, 0);
     l_pForm->addRow(QString(), l_pSizeFlags);
-    f_BindBool(m_pPot, tr("Power of two"), [](Project& l_oP, bool l_bV) { l_oP.m_oSettings.m_bPowerOfTwo = l_bV; });
-    f_BindBool(m_pSquare, tr("Square pages"), [](Project& l_oP, bool l_bV) { l_oP.m_oSettings.m_bSquare = l_bV; });
-    f_BindBool(m_pFixedSize, tr("Fixed size"), [](Project& l_oP, bool l_bV) { l_oP.m_oSettings.m_bFixedSize = l_bV; });
+    f_BindBool(m_pPot, tr("Power of two"), [](sProject& l_oP, bool l_bV) { l_oP.m_oSettings.m_bPowerOfTwo = l_bV; });
+    f_BindBool(m_pSquare, tr("Square pages"), [](sProject& l_oP, bool l_bV) { l_oP.m_oSettings.m_bSquare = l_bV; });
+    f_BindBool(m_pFixedSize, tr("Fixed size"), [](sProject& l_oP, bool l_bV) { l_oP.m_oSettings.m_bFixedSize = l_bV; });
 
     m_pPadding = f_PlainSpin(0, 64, l_pGroup);
     m_pBorder = f_PlainSpin(0, 64, l_pGroup);
@@ -255,39 +255,39 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
     l_pForm->addRow(tr("Padding"), m_pPadding);
     l_pForm->addRow(tr("Border"), m_pBorder);
     l_pForm->addRow(tr("Extrude"), m_pExtrude);
-    f_BindInt(m_pPadding, QStringLiteral("padding"), tr("Padding"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iPadding = l_iV; });
-    f_BindInt(m_pBorder, QStringLiteral("border"), tr("Border"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iBorder = l_iV; });
-    f_BindInt(m_pExtrude, QStringLiteral("extrude"), tr("Extrude"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iExtrude = l_iV; });
+    f_BindInt(m_pPadding, QStringLiteral("padding"), tr("Padding"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iPadding = l_iV; });
+    f_BindInt(m_pBorder, QStringLiteral("border"), tr("Border"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iBorder = l_iV; });
+    f_BindInt(m_pExtrude, QStringLiteral("extrude"), tr("Extrude"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iExtrude = l_iV; });
 
     m_pTrim = new QCheckBox(tr("Trim transparent edges"), l_pGroup);
     m_pAlphaThreshold = f_PlainSpin(0, 254, l_pGroup);
     m_pAlphaThreshold->setToolTip(tr("Alpha at or below this counts as transparent when trimming"));
     l_pForm->addRow(QString(), m_pTrim);
     l_pForm->addRow(tr("Alpha ≤"), m_pAlphaThreshold);
-    f_BindBool(m_pTrim, tr("Trim"), [](Project& l_oP, bool l_bV) { l_oP.m_oSettings.m_bTrim = l_bV; });
-    f_BindInt(m_pAlphaThreshold, QStringLiteral("alpha"), tr("Alpha threshold"), [](Project& l_oP, int l_iV) { l_oP.m_oSettings.m_iAlphaThreshold = l_iV; });
+    f_BindBool(m_pTrim, tr("Trim"), [](sProject& l_oP, bool l_bV) { l_oP.m_oSettings.m_bTrim = l_bV; });
+    f_BindInt(m_pAlphaThreshold, QStringLiteral("alpha"), tr("Alpha threshold"), [](sProject& l_oP, int l_iV) { l_oP.m_oSettings.m_iAlphaThreshold = l_iV; });
 
     m_pDedupe = new QCheckBox(tr("Merge identical images"), l_pGroup);
     m_pPremultiply = new QCheckBox(tr("Premultiply alpha"), l_pGroup);
     l_pForm->addRow(QString(), m_pDedupe);
     l_pForm->addRow(QString(), m_pPremultiply);
-    f_BindBool(m_pDedupe, tr("Dedupe"), [](Project& l_oP, bool l_bV) { l_oP.m_oSettings.m_bDedupe = l_bV; });
-    f_BindBool(m_pPremultiply, tr("Premultiply alpha"), [](Project& l_oP, bool l_bV) { l_oP.m_oSettings.m_bPremultiplyAlpha = l_bV; });
+    f_BindBool(m_pDedupe, tr("Dedupe"), [](sProject& l_oP, bool l_bV) { l_oP.m_oSettings.m_bDedupe = l_bV; });
+    f_BindBool(m_pPremultiply, tr("Premultiply alpha"), [](sProject& l_oP, bool l_bV) { l_oP.m_oSettings.m_bPremultiplyAlpha = l_bV; });
 
     m_pFilter = new QComboBox(l_pGroup);
     m_pFilter->addItems({QStringLiteral("Nearest"), QStringLiteral("Linear")});
     l_pForm->addRow(tr("Filter"), m_pFilter);
     connect(m_pFilter, &QComboBox::activated, this, [this] {
         const std::string l_strF = f_U8(m_pFilter->currentText());
-        m_pDoc->f_Edit(tr("Filter"), [&](Project& l_oP) { l_oP.m_oSettings.m_strFilter = l_strF; });
+        m_pDoc->f_Edit(tr("Filter"), [&](sProject& l_oP) { l_oP.m_oSettings.m_strFilter = l_strF; });
     });
 
     m_pHeuristic = new QComboBox(l_pGroup);
-    for (atlas::Heuristic l_eH : g_arrHeuristics) m_pHeuristic->addItem(QString::fromLatin1(atlas::f_HeuristicName(l_eH)));
+    for (atlas::eHeuristic l_eH : g_arrHeuristics) m_pHeuristic->addItem(QString::fromLatin1(atlas::f_HeuristicName(l_eH)));
     m_pHeuristic->setToolTip(tr("Placement rule; Auto tries them all and keeps the smallest result"));
     l_pForm->addRow(tr("Heuristic"), m_pHeuristic);
     connect(m_pHeuristic, &QComboBox::activated, this, [this](int l_iI) {
-        m_pDoc->f_Edit(tr("Heuristic"), [&](Project& l_oP) { l_oP.m_oSettings.m_eHeuristic = g_arrHeuristics[l_iI]; });
+        m_pDoc->f_Edit(tr("Heuristic"), [&](sProject& l_oP) { l_oP.m_oSettings.m_eHeuristic = g_arrHeuristics[l_iI]; });
     });
 
     m_pDefPivotX = f_MixedDoubleSpin(-10, 10, l_pGroup);
@@ -297,7 +297,7 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
         QDoubleSpinBox* l_pS = l_iAxis ? m_pDefPivotY : m_pDefPivotX;
         connect(l_pS, &QDoubleSpinBox::valueChanged, this, [this, l_iAxis](double l_dV) {
             if (m_bUpdating) return;
-            m_pDoc->f_Edit(tr("Default pivot"), [&](Project& l_oP) { l_oP.m_oSettings.m_arrDefaultPivot[l_iAxis] = float(l_dV); },
+            m_pDoc->f_Edit(tr("Default pivot"), [&](sProject& l_oP) { l_oP.m_oSettings.m_arrDefaultPivot[l_iAxis] = float(l_dV); },
                         QStringLiteral("atlas.pivot%1").arg(l_iAxis));
         });
     }
@@ -315,14 +315,14 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
     connect(m_pOutDir, &QLineEdit::editingFinished, this, [this] {
         const std::string l_strD = f_U8(QDir::fromNativeSeparators(m_pOutDir->text().trimmed()));
         if (m_bUpdating || l_strD == m_pDoc->f_Project().m_oOutput.m_strDir) return;
-        m_pDoc->f_Edit(tr("Output folder"), [&](Project& l_oP) { l_oP.m_oOutput.m_strDir = l_strD.empty() ? "." : l_strD; });
+        m_pDoc->f_Edit(tr("Output folder"), [&](sProject& l_oP) { l_oP.m_oOutput.m_strDir = l_strD.empty() ? "." : l_strD; });
     });
     connect(l_pBrowse, &QToolButton::clicked, this, [this] {
         const QString l_oDir = QFileDialog::getExistingDirectory(this, tr("Output Folder"),
                                                               m_pDoc->f_ResolvePath(f_Qs(m_pDoc->f_Project().m_oOutput.m_strDir)));
         if (l_oDir.isEmpty()) return;
         const std::string l_strD = f_U8(m_pDoc->f_ToProjectPath(l_oDir));
-        m_pDoc->f_Edit(tr("Output folder"), [&](Project& l_oP) { l_oP.m_oOutput.m_strDir = l_strD; });
+        m_pDoc->f_Edit(tr("Output folder"), [&](sProject& l_oP) { l_oP.m_oOutput.m_strDir = l_strD; });
     });
 
     m_pOutName = new QLineEdit(l_pGroup);
@@ -330,7 +330,7 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
     connect(m_pOutName, &QLineEdit::editingFinished, this, [this] {
         const std::string l_strN = f_U8(m_pOutName->text().trimmed());
         if (m_bUpdating || l_strN == m_pDoc->f_Project().m_oOutput.m_strName) return;
-        m_pDoc->f_Edit(tr("Output name"), [&](Project& l_oP) { l_oP.m_oOutput.m_strName = l_strN; });
+        m_pDoc->f_Edit(tr("Output name"), [&](sProject& l_oP) { l_oP.m_oOutput.m_strName = l_strN; });
     });
 
     auto* l_pFormats = new QWidget(l_pGroup);
@@ -353,18 +353,18 @@ QWidget* PropertiesDock::f_BuildAtlasGroup()
             std::vector<std::string> l_vF;
             for (QCheckBox* l_pB : m_vFormats)
                 if (l_pB->isChecked()) l_vF.push_back(f_U8(l_pB->text()));
-            m_pDoc->f_Edit(tr("Export formats"), [&](Project& l_oP) { l_oP.m_oOutput.m_vFormats = l_vF; });
+            m_pDoc->f_Edit(tr("Export formats"), [&](sProject& l_oP) { l_oP.m_oOutput.m_vFormats = l_vF; });
         });
     }
     l_pForm->addRow(tr("Formats"), l_pFormats);
     return l_pGroup;
 }
 
-void PropertiesDock::f_RefreshAtlas()
+void cPropertiesDock::f_RefreshAtlas()
 {
     m_bUpdating = true;
-    const Project& l_oP = m_pDoc->f_Project();
-    const atlas::Settings& l_oS = l_oP.m_oSettings;
+    const sProject& l_oP = m_pDoc->f_Project();
+    const atlas::sSettings& l_oS = l_oP.m_oSettings;
     m_pProjectName->setText(f_Qs(l_oP.m_strName));
     m_pMaxW->setValue(l_oS.m_iMaxWidth);
     m_pMaxH->setValue(l_oS.m_iMaxHeight);
@@ -397,25 +397,25 @@ void PropertiesDock::f_RefreshAtlas()
 
 // ---- Sprite group -------------------------------------------------------------------------------
 
-std::vector<SpriteDef> PropertiesDock::f_SelectedDefs() const
+std::vector<sSpriteDef> cPropertiesDock::f_SelectedDefs() const
 {
-    std::vector<SpriteDef> l_vDefs;
+    std::vector<sSpriteDef> l_vDefs;
     for (const QString& l_oN : m_pDoc->f_Selection())
         if (m_pDoc->f_SpriteExists(l_oN)) l_vDefs.push_back(m_pDoc->f_SpriteDef(l_oN));
     return l_vDefs;
 }
 
-void PropertiesDock::f_EditSelection(const QString& l_oText, const QString& l_oMergeKey, const std::function<void(SpriteDef&)>& l_fnChange,
+void cPropertiesDock::f_EditSelection(const QString& l_oText, const QString& l_oMergeKey, const std::function<void(sSpriteDef&)>& l_fnChange,
                                    bool l_bChildrenOnly)
 {
     if (m_bUpdating) return;
     QStringList l_oNames;
-    for (const SpriteDef& l_oD : f_SelectedDefs())
+    for (const sSpriteDef& l_oD : f_SelectedDefs())
         if (!l_bChildrenOnly || l_oD.f_IsChild()) l_oNames << f_Qs(l_oD.m_strName);
     m_pDoc->f_EditSprites(l_oNames, l_oText, l_fnChange, l_oMergeKey.isEmpty() ? QString() : QStringLiteral("sprite.") + l_oMergeKey);
 }
 
-QWidget* PropertiesDock::f_BuildSpriteGroup()
+QWidget* cPropertiesDock::f_BuildSpriteGroup()
 {
     m_pSpriteGroup = new QGroupBox(tr("Sprite"));
     auto* l_pOuter = new QVBoxLayout(m_pSpriteGroup);
@@ -451,7 +451,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
     m_pSpriteForm->addRow(tr("Parent"), m_pParent);
     connect(m_pParent, &QComboBox::activated, this, [this] {
         const std::string l_strPar = f_U8(m_pParent->currentText());
-        f_EditSelection(tr("Change parent"), QString(), [&](SpriteDef& l_oD) { l_oD.m_strParent = l_strPar; }, true);
+        f_EditSelection(tr("Change parent"), QString(), [&](sSpriteDef& l_oD) { l_oD.m_strParent = l_strPar; }, true);
     });
 
     m_pRectX = f_MixedSpin(0, 65535, l_pG);
@@ -479,7 +479,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
     for (int l_iI = 0; l_iI < 4; l_iI++) {
         connect(l_arrRectSpins[l_iI], &QSpinBox::valueChanged, this, [this, l_iI](int l_iV) {
             if (f_IsMixed(l_iI == 0 ? m_pRectX : l_iI == 1 ? m_pRectY : l_iI == 2 ? m_pRectW : m_pRectH)) return;
-            f_EditSelection(tr("Child rect"), QStringLiteral("rect%1").arg(l_iI), [&](SpriteDef& l_oD) {
+            f_EditSelection(tr("Child rect"), QStringLiteral("rect%1").arg(l_iI), [&](sSpriteDef& l_oD) {
                 int* l_arrF[4] = {&l_oD.m_oRect.m_iX, &l_oD.m_oRect.m_iY, &l_oD.m_oRect.m_iW, &l_oD.m_oRect.m_iH};
                 *l_arrF[l_iI] = l_iV;
             }, true);
@@ -492,7 +492,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
     connect(m_pBake, &QCheckBox::clicked, this, [this] {
         m_pBake->setTristate(false);
         const bool l_bV = m_pBake->isChecked();
-        f_EditSelection(l_bV ? tr("Bake") : tr("Unbake"), QString(), [&](SpriteDef& l_oD) { l_oD.m_bBake = l_bV; }, true);
+        f_EditSelection(l_bV ? tr("Bake") : tr("Unbake"), QString(), [&](sSpriteDef& l_oD) { l_oD.m_bBake = l_bV; }, true);
     });
 
     m_pPivotX = f_MixedDoubleSpin(-10, 10, l_pG);
@@ -507,7 +507,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
         connect(l_pS, &QDoubleSpinBox::valueChanged, this, [this, l_pS, l_iAxis](double l_dV) {
             if (f_IsMixed(l_pS)) return;
             const float* l_pDef = m_pDoc->f_Project().m_oSettings.m_arrDefaultPivot;
-            f_EditSelection(tr("Pivot"), QStringLiteral("pivot%1").arg(l_iAxis), [&](SpriteDef& l_oD) {
+            f_EditSelection(tr("Pivot"), QStringLiteral("pivot%1").arg(l_iAxis), [&](sSpriteDef& l_oD) {
                 if (!l_oD.m_bHasPivot) {   // start from what it showed: the default pivot
                     l_oD.m_arrPivot[0] = l_pDef[0];
                     l_oD.m_arrPivot[1] = l_pDef[1];
@@ -518,7 +518,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
         });
     }
     connect(m_pPivotReset, &QToolButton::clicked, this, [this] {
-        f_EditSelection(tr("Default pivot"), QString(), [](SpriteDef& l_oD) {
+        f_EditSelection(tr("Default pivot"), QString(), [](sSpriteDef& l_oD) {
             l_oD.m_bHasPivot = false;
             l_oD.m_arrPivot[0] = l_oD.m_arrPivot[1] = 0.5f;
         });
@@ -550,12 +550,12 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
     connect(m_pSplitOn, &QCheckBox::clicked, this, [this] {
         m_pSplitOn->setTristate(false);
         const bool l_bV = m_pSplitOn->isChecked();
-        f_EditSelection(l_bV ? tr("Enable 9-slice") : tr("Disable 9-slice"), QString(), [&](SpriteDef& l_oD) { l_oD.m_bHasSplit = l_bV; });
+        f_EditSelection(l_bV ? tr("Enable 9-slice") : tr("Disable 9-slice"), QString(), [&](sSpriteDef& l_oD) { l_oD.m_bHasSplit = l_bV; });
     });
     for (int l_iI = 0; l_iI < 4; l_iI++) {
         connect(m_arrSplit[l_iI], &QSpinBox::valueChanged, this, [this, l_iI](int l_iV) {
             if (f_IsMixed(m_arrSplit[l_iI])) return;
-            f_EditSelection(tr("9-slice border"), QStringLiteral("split%1").arg(l_iI), [&](SpriteDef& l_oD) {
+            f_EditSelection(tr("9-slice border"), QStringLiteral("split%1").arg(l_iI), [&](sSpriteDef& l_oD) {
                 l_oD.m_bHasSplit = true;
                 l_oD.m_arrSplit[l_iI] = l_iV;
             });
@@ -567,7 +567,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
     m_pTrimOverride->setPlaceholderText(tr("(mixed)"));
     m_pSpriteForm->addRow(tr("Trim"), m_pTrimOverride);
     connect(m_pTrimOverride, &QComboBox::activated, this, [this](int l_iI) {
-        f_EditSelection(tr("Trim"), QString(), [&](SpriteDef& l_oD) { l_oD.m_iTrim = l_iI == 0 ? -1 : l_iI == 1 ? 1 : 0; });
+        f_EditSelection(tr("Trim"), QString(), [&](sSpriteDef& l_oD) { l_oD.m_iTrim = l_iI == 0 ? -1 : l_iI == 1 ? 1 : 0; });
     });
 
     m_pPinned = new QCheckBox(tr("Pinned"), l_pG);
@@ -600,10 +600,10 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
         m_pPinned->setTristate(false);
         const bool l_bV = m_pPinned->isChecked();
         const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
-        f_EditSelection(l_bV ? tr("Pin") : tr("Unpin"), QString(), [&](SpriteDef& l_oD) {
+        f_EditSelection(l_bV ? tr("Pin") : tr("Unpin"), QString(), [&](sSpriteDef& l_oD) {
             // Pinning keeps the sprite where the last build put it.
             if (l_bV && !l_oD.m_bPinned && l_spSnap)
-                if (const atlas::Region* l_pR = l_spSnap->f_Region(f_Qs(l_oD.m_strName)); l_pR && l_pR->m_strAliasOf.empty()) {
+                if (const atlas::sRegion* l_pR = l_spSnap->f_Region(f_Qs(l_oD.m_strName)); l_pR && l_pR->m_strAliasOf.empty()) {
                     l_oD.m_iPinPage = l_pR->m_iPage;
                     l_oD.m_iPinX = l_pR->m_oFrame.m_iX;
                     l_oD.m_iPinY = l_pR->m_oFrame.m_iY;
@@ -616,7 +616,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
         QSpinBox* l_pS = l_arrPinSpins[l_iI];
         connect(l_pS, &QSpinBox::valueChanged, this, [this, l_pS, l_iI](int l_iV) {
             if (f_IsMixed(l_pS)) return;
-            f_EditSelection(tr("Pin position"), QStringLiteral("pin%1").arg(l_iI), [&](SpriteDef& l_oD) {
+            f_EditSelection(tr("Pin position"), QStringLiteral("pin%1").arg(l_iI), [&](sSpriteDef& l_oD) {
                 l_oD.m_bPinned = true;
                 (l_iI == 0 ? l_oD.m_iPinPage : l_iI == 1 ? l_oD.m_iPinX : l_oD.m_iPinY) = l_iV;
             });
@@ -632,7 +632,7 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
         std::vector<std::string> l_vTags;
         for (const QString& l_oT : m_pTags->text().split(QLatin1Char(','), Qt::SkipEmptyParts))
             if (!l_oT.trimmed().isEmpty()) l_vTags.push_back(f_U8(l_oT.trimmed()));
-        f_EditSelection(tr("Tags"), QString(), [&](SpriteDef& l_oD) { l_oD.m_vTags = l_vTags; });
+        f_EditSelection(tr("Tags"), QString(), [&](sSpriteDef& l_oD) { l_oD.m_vTags = l_vTags; });
     });
 
     m_pFrame = f_InfoLabel(l_pG);
@@ -646,9 +646,9 @@ QWidget* PropertiesDock::f_BuildSpriteGroup()
     return m_pSpriteGroup;
 }
 
-void PropertiesDock::f_RefreshSprite()
+void cPropertiesDock::f_RefreshSprite()
 {
-    const std::vector<SpriteDef> l_vDefs = f_SelectedDefs();
+    const std::vector<sSpriteDef> l_vDefs = f_SelectedDefs();
     const bool l_bAny = !l_vDefs.empty();
     m_pNoSelection->setVisible(!l_bAny);
     m_pSpriteForm->parentWidget()->setVisible(l_bAny);
@@ -658,9 +658,9 @@ void PropertiesDock::f_RefreshSprite()
     m_bUpdating = true;
     const bool l_bSingle = l_vDefs.size() == 1;
     int l_iChildren = 0;
-    for (const SpriteDef& l_oD : l_vDefs) l_iChildren += l_oD.f_IsChild();
+    for (const sSpriteDef& l_oD : l_vDefs) l_iChildren += l_oD.f_IsChild();
     const bool l_bAllChildren = l_iChildren == int(l_vDefs.size()), l_bNoChildren = l_iChildren == 0;
-    const SpriteDef& l_oFirst = l_vDefs.front();
+    const sSpriteDef& l_oFirst = l_vDefs.front();
 
     // Name / kind.
     m_pName->setEnabled(l_bSingle);
@@ -679,73 +679,73 @@ void PropertiesDock::f_RefreshSprite()
     if (l_bAllChildren) {
         // A sprite cannot become a child of itself or of its own descendants.
         QSet<QString> l_oBanned;
-        for (const SpriteDef& l_oD : l_vDefs) {
+        for (const sSpriteDef& l_oD : l_vDefs) {
             l_oBanned.insert(f_Qs(l_oD.m_strName));
             for (const QString& l_oC : m_pDoc->f_Descendants(f_Qs(l_oD.m_strName))) l_oBanned.insert(l_oC);
         }
         m_pParent->clear();
         if (const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot())
-            for (const SpriteInfo& l_oS : l_spSnap->m_vSprites)
+            for (const sSpriteInfo& l_oS : l_spSnap->m_vSprites)
                 if (!l_oBanned.contains(l_oS.m_oName)) m_pParent->addItem(l_oS.m_oName);
         std::string l_strPar;
-        const bool l_bSameParent = f_Common(l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_strParent; }, l_strPar);
+        const bool l_bSameParent = f_Common(l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_strParent; }, l_strPar);
         if (l_bSameParent && m_pParent->findText(f_Qs(l_strPar)) < 0) m_pParent->addItem(f_Qs(l_strPar));   // a missing parent stays visible
         m_pParent->setCurrentIndex(l_bSameParent ? m_pParent->findText(f_Qs(l_strPar)) : -1);
-        f_ShowCommon(m_pRectX, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_oRect.m_iX; });
-        f_ShowCommon(m_pRectY, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_oRect.m_iY; });
-        f_ShowCommon(m_pRectW, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_oRect.m_iW; });
-        f_ShowCommon(m_pRectH, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_oRect.m_iH; });
-        f_ShowCommon(m_pBake, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_bBake; });
+        f_ShowCommon(m_pRectX, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_oRect.m_iX; });
+        f_ShowCommon(m_pRectY, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_oRect.m_iY; });
+        f_ShowCommon(m_pRectW, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_oRect.m_iW; });
+        f_ShowCommon(m_pRectH, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_oRect.m_iH; });
+        f_ShowCommon(m_pBake, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_bBake; });
     }
 
     // Pivot (the default when the sprite has none of its own).
     const float* l_pDefPivot = m_pDoc->f_Project().m_oSettings.m_arrDefaultPivot;
-    f_ShowCommon(m_pPivotX, l_vDefs, [&](const SpriteDef& l_oD) { return l_oD.m_bHasPivot ? l_oD.m_arrPivot[0] : l_pDefPivot[0]; });
-    f_ShowCommon(m_pPivotY, l_vDefs, [&](const SpriteDef& l_oD) { return l_oD.m_bHasPivot ? l_oD.m_arrPivot[1] : l_pDefPivot[1]; });
+    f_ShowCommon(m_pPivotX, l_vDefs, [&](const sSpriteDef& l_oD) { return l_oD.m_bHasPivot ? l_oD.m_arrPivot[0] : l_pDefPivot[0]; });
+    f_ShowCommon(m_pPivotY, l_vDefs, [&](const sSpriteDef& l_oD) { return l_oD.m_bHasPivot ? l_oD.m_arrPivot[1] : l_pDefPivot[1]; });
     bool l_bHasPivot = false;
-    m_pPivotReset->setEnabled(!f_Common(l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_bHasPivot; }, l_bHasPivot) || l_bHasPivot);
+    m_pPivotReset->setEnabled(!f_Common(l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_bHasPivot; }, l_bHasPivot) || l_bHasPivot);
 
     // 9-slice.
     bool l_bB = false;
-    const bool l_bSameSplit = f_Common(l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_bHasSplit; }, l_bB);
+    const bool l_bSameSplit = f_Common(l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_bHasSplit; }, l_bB);
     f_ShowValue(m_pSplitOn, l_bSameSplit, l_bB);
     for (int l_iI = 0; l_iI < 4; l_iI++) {
-        f_ShowCommon(m_arrSplit[l_iI], l_vDefs, [l_iI](const SpriteDef& l_oD) { return l_oD.m_arrSplit[l_iI]; });
+        f_ShowCommon(m_arrSplit[l_iI], l_vDefs, [l_iI](const sSpriteDef& l_oD) { return l_oD.m_arrSplit[l_iI]; });
         m_arrSplit[l_iI]->setEnabled(!l_bSameSplit || l_bB);
     }
 
     // Trim (images only).
     m_pSpriteForm->setRowVisible(m_pTrimOverride, l_bNoChildren);
     int l_iTrim = -1;
-    m_pTrimOverride->setCurrentIndex(f_Common(l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_iTrim; }, l_iTrim) ? (l_iTrim < 0 ? 0 : l_iTrim == 1 ? 1 : 2) : -1);
+    m_pTrimOverride->setCurrentIndex(f_Common(l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_iTrim; }, l_iTrim) ? (l_iTrim < 0 ? 0 : l_iTrim == 1 ? 1 : 2) : -1);
 
     // Pin (sprites with their own place: images and baked children).
     bool l_bPinnable = true;
-    for (const SpriteDef& l_oD : l_vDefs) l_bPinnable = l_bPinnable && (!l_oD.f_IsChild() || l_oD.m_bBake);
+    for (const sSpriteDef& l_oD : l_vDefs) l_bPinnable = l_bPinnable && (!l_oD.f_IsChild() || l_oD.m_bBake);
     m_pSpriteForm->setRowVisible(m_pPinRow, l_bPinnable);
-    const bool l_bSamePinned = f_Common(l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_bPinned; }, l_bB);
+    const bool l_bSamePinned = f_Common(l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_bPinned; }, l_bB);
     f_ShowValue(m_pPinned, l_bSamePinned, l_bB);
-    f_ShowCommon(m_pPinPage, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_iPinPage; });
-    f_ShowCommon(m_pPinX, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_iPinX; });
-    f_ShowCommon(m_pPinY, l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_iPinY; });
+    f_ShowCommon(m_pPinPage, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_iPinPage; });
+    f_ShowCommon(m_pPinX, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_iPinX; });
+    f_ShowCommon(m_pPinY, l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_iPinY; });
     for (QSpinBox* l_pS : {m_pPinPage, m_pPinX, m_pPinY}) l_pS->setEnabled(!l_bSamePinned || l_bB);
 
     // Tags.
     QStringList l_oTagList;
     for (const std::string& l_strT : l_oFirst.m_vTags) l_oTagList << f_Qs(l_strT);
     std::vector<std::string> l_vTags;
-    const bool l_bSameTags = f_Common(l_vDefs, [](const SpriteDef& l_oD) { return l_oD.m_vTags; }, l_vTags);
+    const bool l_bSameTags = f_Common(l_vDefs, [](const sSpriteDef& l_oD) { return l_oD.m_vTags; }, l_vTags);
     m_pTags->setText(l_bSameTags ? l_oTagList.join(QStringLiteral(", ")) : QString());
     m_pTags->setPlaceholderText(l_bSameTags ? tr("comma separated") : tr("(mixed)"));
     m_bUpdating = false;
     f_RefreshInfo();
 }
 
-void PropertiesDock::f_RefreshInfo()
+void cPropertiesDock::f_RefreshInfo()
 {
     const QString l_oName = m_pDoc->f_Selection().size() == 1 ? m_pDoc->f_CurrentSprite() : QString();
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
-    const atlas::Region* l_pR = l_spSnap && !l_oName.isEmpty() ? l_spSnap->f_Region(l_oName) : nullptr;
+    const atlas::sRegion* l_pR = l_spSnap && !l_oName.isEmpty() ? l_spSnap->f_Region(l_oName) : nullptr;
     for (QLabel* l_pL : {m_pFrame, m_pOrig, m_pOffset, m_pSource}) m_pSpriteForm->setRowVisible(l_pL, !l_oName.isEmpty());
     if (l_oName.isEmpty()) return;
     if (!l_pR) {
@@ -771,7 +771,7 @@ void PropertiesDock::f_RefreshInfo()
 
 // ---- Variant group ------------------------------------------------------------------------------
 
-QWidget* PropertiesDock::f_BuildVariantGroup()
+QWidget* cPropertiesDock::f_BuildVariantGroup()
 {
     m_pVariantGroup = new QGroupBox(tr("Variant"));
     auto* l_pForm = new QFormLayout(m_pVariantGroup);
@@ -789,17 +789,17 @@ QWidget* PropertiesDock::f_BuildVariantGroup()
     l_pBrowse->setToolTip(tr("Choose the variant's reference folder"));
     l_pForm->addRow(tr("Reference"), f_FieldRow(m_pVariantGroup, {{QString(), m_pVariantRef}}, l_pBrowse));
     connect(m_pVariantRef, &QLineEdit::editingFinished, this, [this] {
-        const atlas::Variant* l_pV = m_pDoc->f_CurrentVariant();
+        const atlas::sVariant* l_pV = m_pDoc->f_CurrentVariant();
         const std::string l_strD = f_U8(QDir::fromNativeSeparators(m_pVariantRef->text().trimmed()));
         if (m_bUpdating || !l_pV || l_strD == l_pV->m_strReference) return;
         const std::string l_strId = l_pV->m_strId;
-        m_pDoc->f_Edit(tr("Variant reference folder"), [&](Project& l_oP) {
-            for (atlas::Variant& l_oX : l_oP.m_vVariants)
+        m_pDoc->f_Edit(tr("Variant reference folder"), [&](sProject& l_oP) {
+            for (atlas::sVariant& l_oX : l_oP.m_vVariants)
                 if (l_oX.m_strId == l_strId) l_oX.m_strReference = l_strD;
         });
     });
     connect(l_pBrowse, &QToolButton::clicked, this, [this] {
-        const atlas::Variant* l_pV = m_pDoc->f_CurrentVariant();
+        const atlas::sVariant* l_pV = m_pDoc->f_CurrentVariant();
         if (!l_pV) return;
         const QString l_oStart = l_pV->m_strReference.empty() ? QFileInfo(m_pDoc->f_FilePath()).absolutePath() : m_pDoc->f_ResolvePath(f_Qs(l_pV->m_strReference));
         const QString l_oDir = QFileDialog::getExistingDirectory(this, tr("Reference Folder for %1").arg(f_Qs(l_pV->m_strId)), l_oStart);
@@ -808,13 +808,13 @@ QWidget* PropertiesDock::f_BuildVariantGroup()
 
     auto* l_pImport = new QPushButton(tr("Import From Reference…"), m_pVariantGroup);
     l_pForm->addRow(QString(), l_pImport);
-    connect(l_pImport, &QPushButton::clicked, this, &PropertiesDock::f_ImportReferencesRequested);
+    connect(l_pImport, &QPushButton::clicked, this, &cPropertiesDock::f_ImportReferencesRequested);
     return m_pVariantGroup;
 }
 
-void PropertiesDock::f_RefreshVariant()
+void cPropertiesDock::f_RefreshVariant()
 {
-    const atlas::Variant* l_pV = m_pDoc->f_CurrentVariant();
+    const atlas::sVariant* l_pV = m_pDoc->f_CurrentVariant();
     m_pVariantGroup->setVisible(l_pV != nullptr);
     if (!l_pV) return;
     m_bUpdating = true;
@@ -831,7 +831,7 @@ void PropertiesDock::f_RefreshVariant()
 
 // ---- References group ---------------------------------------------------------------------------
 
-QWidget* PropertiesDock::f_BuildReferencesGroup()
+QWidget* cPropertiesDock::f_BuildReferencesGroup()
 {
     auto* l_pGroup = new QGroupBox(tr("References"));
     auto* l_pL = new QVBoxLayout(l_pGroup);
@@ -851,10 +851,10 @@ QWidget* PropertiesDock::f_BuildReferencesGroup()
     auto* l_pRow = new QHBoxLayout();
     l_pRow->setContentsMargins(0, 0, 0, 0);
     auto* l_pAdd = new QToolButton(l_pGroup);
-    l_pAdd->setIcon(Icons::f_Icon(Icons::Id::Add));
+    l_pAdd->setIcon(Icons::f_Icon(Icons::eId::Add));
     l_pAdd->setToolTip(tr("Add a reference folder"));
     m_pRefRemove = new QToolButton(l_pGroup);
-    m_pRefRemove->setIcon(Icons::f_Icon(Icons::Id::Remove));
+    m_pRefRemove->setIcon(Icons::f_Icon(Icons::eId::Remove));
     m_pRefRemove->setToolTip(tr("Remove the selected reference folder (the folder itself stays)"));
     auto* l_pImport = new QPushButton(tr("Import…"), l_pGroup);
     l_pImport->setToolTip(tr("Import new or changed art from the reference folders"));
@@ -873,19 +873,19 @@ QWidget* PropertiesDock::f_BuildReferencesGroup()
     connect(m_pRefList, &QListWidget::currentRowChanged, this, [this](int l_iR) {
         m_pRefRemove->setEnabled(l_iR >= 0 && l_iR < int(m_pDoc->f_Project().m_vReferences.size()));
     });
-    connect(l_pImport, &QPushButton::clicked, this, &PropertiesDock::f_ImportReferencesRequested);
+    connect(l_pImport, &QPushButton::clicked, this, &cPropertiesDock::f_ImportReferencesRequested);
     return l_pGroup;
 }
 
-void PropertiesDock::f_RefreshReferences()
+void cPropertiesDock::f_RefreshReferences()
 {
     const int l_iKeep = m_pRefList->currentRow();
     const int l_iN = int(m_pDoc->f_Project().m_vReferences.size());
     const QSignalBlocker l_oBlock(m_pRefList);
     m_pRefList->clear();
-    for (const atlas::SourceFolder& l_oF : m_pDoc->f_Project().m_vReferences) {
+    for (const atlas::sSourceFolder& l_oF : m_pDoc->f_Project().m_vReferences) {
         const QString l_oAbs = m_pDoc->f_ResolvePath(f_Qs(l_oF.m_strPath));
-        auto* l_pItem = new QListWidgetItem(Icons::f_Icon(Icons::Id::Folder), QDir::toNativeSeparators(f_Qs(l_oF.m_strPath)), m_pRefList);
+        auto* l_pItem = new QListWidgetItem(Icons::f_Icon(Icons::eId::Folder), QDir::toNativeSeparators(f_Qs(l_oF.m_strPath)), m_pRefList);
         QString l_oTip = QDir::toNativeSeparators(l_oAbs);
         if (!l_oF.m_strPrefix.empty()) l_oTip += QStringLiteral("\n") + tr("names start with \"%1\"").arg(f_Qs(l_oF.m_strPrefix));
         if (!l_oF.m_bRecursive) l_oTip += QStringLiteral("\n") + tr("this folder only (no subfolders)");

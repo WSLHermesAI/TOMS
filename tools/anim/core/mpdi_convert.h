@@ -24,7 +24,7 @@
 
 namespace animed {
 
-struct MpdiConvertReport {
+struct sMpdiConvertReport {
     int m_iMpdiFiles = 0;          // .mpdi files found
     int m_iAnimFiles = 0;          // .anim files written
     int m_iClips = 0, m_iNodes = 0;
@@ -36,13 +36,13 @@ struct MpdiConvertReport {
 
 // Converts one .mpdi (and the .pi files it uses, once each per call of convertMpdiFolder). outDir: where the .anim
 // and the atlases go ("" = next to the .mpdi).
-bool f_ConvertMpdiFile(const std::string& l_strMpdiPath, const std::string& l_strOutDir, MpdiConvertReport& l_oReport);
+bool f_ConvertMpdiFile(const std::string& l_strMpdiPath, const std::string& l_strOutDir, sMpdiConvertReport& l_oReport);
 
 // Every .mpdi under `folder` (subfolders too). outDir "" = next to each file; else the same subfolders under outDir.
-MpdiConvertReport f_ConvertMpdiFolder(const std::string& l_strFolder, const std::string& l_strOutDir = std::string());
+sMpdiConvertReport f_ConvertMpdiFolder(const std::string& l_strFolder, const std::string& l_strOutDir = std::string());
 
 // One .pi -> <outDir>/<name>.atlasproj (embedded) + its packed .atlas and .png (+ .plist). Returns the .atlas path
 // ("" on error).
-std::string f_ConvertPi(const std::string& l_strPiPath, const std::string& l_strOutDir, MpdiConvertReport& l_oReport);
+std::string f_ConvertPi(const std::string& l_strPiPath, const std::string& l_strOutDir, sMpdiConvertReport& l_oReport);
 
 }  // namespace animed

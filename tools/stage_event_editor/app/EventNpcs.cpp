@@ -41,7 +41,7 @@ std::string f_LineDialogue(const Json& l_jL) { return l_jL.is_string() ? l_jL.ge
 
 // ---- NPCs ----------------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_NpcsPane() {
+QWidget* cEventEditor::f_NpcsPane() {
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     const std::vector<std::string> l_vIds = m_oP.f_NpcIds();
@@ -49,7 +49,7 @@ QWidget* EventEditor::f_NpcsPane() {
     // the NPCs, and a new one
     {
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         for (const std::string& l_strN : l_vIds) {
             auto* l_pC = f_Chip(f_Q(l_strN) + (m_oP.m_jS["npcs"].contains(l_strN) ? QString() : QStringLiteral(" ⚠")), l_strN == m_strNpcSel ? QColor("#4c9eff") : QColor());
             connect(l_pC, &QToolButton::clicked, this, [this, l_strN] { m_strNpcSel = l_strN; f_ScheduleRender(); });
@@ -108,7 +108,7 @@ QWidget* EventEditor::f_NpcsPane() {
             auto* l_pH = f_Lrow(std::string(l_pszKey) == "name" ? tr("Name") : tr("Greeting (menu)"));
             const Json l_jT = l_jF.contains(l_pszKey) ? m_oP.f_Text(l_jF[l_pszKey].get<std::string>()) : Json::object();
             for (const char* l_pszL : {"zh_TW", "en"}) {
-                auto* l_pE = new CommitLine(l_jT.contains(l_pszL) && l_jT[l_pszL].is_string() ? f_Q(l_jT[l_pszL].get<std::string>()) : QString());
+                auto* l_pE = new cCommitLine(l_jT.contains(l_pszL) && l_jT[l_pszL].is_string() ? f_Q(l_jT[l_pszL].get<std::string>()) : QString());
                 l_pE->setPlaceholderText(QString::fromLatin1(l_pszL));
                 const std::string l_strK = l_pszKey, l_strLang = l_pszL;
                 l_pE->m_fnOnCommit = [=](const QString& l_oS) {
@@ -312,7 +312,7 @@ QWidget* EventEditor::f_NpcsPane() {
 
 // ---- the talk preview ----------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_PreviewBox(const std::string& l_strNpc) {
+QWidget* cEventEditor::f_PreviewBox(const std::string& l_strNpc) {
     if (m_oPv.m_strNpc != l_strNpc) m_oPv.f_Reset(m_oP, l_strNpc);
     auto* l_pG = new QGroupBox(tr("Talk preview"));
     auto* l_pV = new QVBoxLayout(l_pG);
@@ -332,7 +332,7 @@ QWidget* EventEditor::f_PreviewBox(const std::string& l_strNpc) {
     {
         auto* l_pH = f_Lrow(tr("Finished events"));
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         for (const std::string& l_strId : l_vRefs) {
             auto* l_pC = new QCheckBox(f_Q(l_strId));
             l_pC->setChecked(m_oPv.m_setFinished.count(l_strId) > 0);
@@ -400,7 +400,7 @@ QWidget* EventEditor::f_PreviewBox(const std::string& l_strNpc) {
         auto* l_pH = f_Lrow(tr("Floors cleared"));
         QStringList l_oCl;
         for (const std::string& l_strC : m_oPv.m_setCleared) l_oCl << f_Q(l_strC);
-        auto* l_pE = new CommitLine(l_oCl.join(QStringLiteral(", ")));
+        auto* l_pE = new cCommitLine(l_oCl.join(QStringLiteral(", ")));
         l_pE->setPlaceholderText(QStringLiteral("F05, F10"));
         l_pE->m_fnOnCommit = [this](const QString& l_oS) {
             m_oPv.m_setCleared.clear();
@@ -418,7 +418,7 @@ QWidget* EventEditor::f_PreviewBox(const std::string& l_strNpc) {
         connect(l_pReset, &QPushButton::clicked, this, [this, l_strNpc] { m_oPv.f_Reset(m_oP, l_strNpc); f_ScheduleRender(); });
         l_pH->addWidget(l_pTalk);
         l_pH->addWidget(l_pReset);
-        const auto l_oSt = m_oPv.m_mapTalks.count(l_strNpc) ? m_oPv.m_mapTalks[l_strNpc] : stage::TalkPreview::TalkState();
+        const auto l_oSt = m_oPv.m_mapTalks.count(l_strNpc) ? m_oPv.m_mapTalks[l_strNpc] : stage::sTalkPreview::sTalkState();
         l_pH->addWidget(f_Muted(tr("talks so far: %1 · chat index: %2").arg(l_oSt.m_iCount).arg(l_oSt.m_iIndex)), 1);
         l_pV->addLayout(l_pH);
     }
@@ -432,7 +432,7 @@ QWidget* EventEditor::f_PreviewBox(const std::string& l_strNpc) {
         l_pL->setMinimumWidth(130);
         l_pL->setStyleSheet(QStringLiteral("color:#8b929c"));
         l_pH->addWidget(l_pL);
-        auto l_fnItem = [&](const stage::TalkPreview::MenuItem& l_oM) {
+        auto l_fnItem = [&](const stage::sTalkPreview::sMenuItem& l_oM) {
             auto* l_pBox = new QWidget;
             auto* l_pBh = new QHBoxLayout(l_pBox);
             l_pBh->setContentsMargins(0, 0, 0, 0);
@@ -461,7 +461,7 @@ QWidget* EventEditor::f_PreviewBox(const std::string& l_strNpc) {
         } else {
             l_pH->addWidget(f_Muted(tr("menu:")));
             auto* l_pChips = new QWidget;
-            auto* l_pFlow = new FlowLayout(l_pChips, 4);
+            auto* l_pFlow = new cFlowLayout(l_pChips, 4);
             for (const auto& l_oM : l_oX.m_vMenu) l_pFlow->addWidget(l_fnItem(l_oM));
             l_pFlow->addWidget(f_Chip(tr("Just chat")));
             l_pFlow->addWidget(f_Chip(tr("Leave")));
@@ -474,7 +474,7 @@ QWidget* EventEditor::f_PreviewBox(const std::string& l_strNpc) {
 
 // ---- dialogues -----------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_DialoguesPane() {
+QWidget* cEventEditor::f_DialoguesPane() {
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     const std::vector<std::string> l_vIds = m_oP.f_DialogueList();
@@ -528,7 +528,7 @@ QWidget* EventEditor::f_DialoguesPane() {
         auto* l_pGv = new QVBoxLayout(l_pG);
         auto* l_pH = f_Lrow(tr("Used by"));
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         int l_iN = 0;
         for (const Json& l_jE : m_oP.m_jS["events"]) {
             const std::string l_strEid = l_jE["id"].get<std::string>();
@@ -603,7 +603,7 @@ QWidget* EventEditor::f_DialoguesPane() {
         auto* l_pGv = new QVBoxLayout(l_pG);
         auto* l_pHead = new QHBoxLayout;
         l_pHead->addWidget(f_Rich(QStringLiteral("<b>%1</b>").arg(f_Esc(f_Q(l_strNid)))));
-        auto* l_pRen = new CommitLine(f_Q(l_strNid));
+        auto* l_pRen = new cCommitLine(f_Q(l_strNid));
         l_pRen->setMaximumWidth(140);
         l_pRen->setToolTip(tr("Rename the node"));
         l_pRen->m_fnOnCommit = [=](const QString& l_oS) {
@@ -635,7 +635,7 @@ QWidget* EventEditor::f_DialoguesPane() {
         const Json l_jTx = f_Field(l_jN.value("text", Json()));
         for (const char* l_pszL : {"zh_TW", "en"}) {
             auto* l_pR = f_Lrow(QString::fromLatin1(l_pszL));
-            auto* l_pT = new CommitText(l_jTx.contains(l_pszL) && l_jTx[l_pszL].is_string() ? f_Q(l_jTx[l_pszL].get<std::string>()) : QString());
+            auto* l_pT = new cCommitText(l_jTx.contains(l_pszL) && l_jTx[l_pszL].is_string() ? f_Q(l_jTx[l_pszL].get<std::string>()) : QString());
             const std::string l_strLang = l_pszL;
             l_pT->m_fnOnCommit = [=](const QString& l_oS) { l_fnE([l_strNid, l_strLang, l_oS](Json& l_jX) { Json& l_jNode = l_jX["nodes"][l_strNid]; Json l_jTt = f_Field(l_jNode.value("text", Json())); l_jTt[l_strLang] = l_oS.toStdString(); l_jNode["text"] = l_jTt; }); };
             l_pR->addWidget(l_pT, 1);
@@ -657,7 +657,7 @@ QWidget* EventEditor::f_DialoguesPane() {
             auto* l_pR1 = f_Lrow(QString::number(l_nI + 1));
             const Json l_jLb = f_Field(l_jC.value("label", Json()));
             for (const char* l_pszL : {"zh_TW", "en"}) {
-                auto* l_pE = new CommitLine(l_jLb.contains(l_pszL) && l_jLb[l_pszL].is_string() ? f_Q(l_jLb[l_pszL].get<std::string>()) : QString());
+                auto* l_pE = new cCommitLine(l_jLb.contains(l_pszL) && l_jLb[l_pszL].is_string() ? f_Q(l_jLb[l_pszL].get<std::string>()) : QString());
                 l_pE->setPlaceholderText(QString::fromLatin1(l_pszL));
                 const std::string l_strLang = l_pszL;
                 l_pE->m_fnOnCommit = [=](const QString& l_oS) { l_fnC([l_strLang, l_oS](Json& l_jCh) { Json l_jT = f_Field(l_jCh.value("label", Json())); l_jT[l_strLang] = l_oS.toStdString(); l_jCh["label"] = l_jT; }); };
@@ -683,7 +683,7 @@ QWidget* EventEditor::f_DialoguesPane() {
             auto* l_pFin = new QCheckBox(tr("finishes the event"));
             l_pFin->setChecked(l_jC.value("finish", false));
             connect(l_pFin, &QCheckBox::toggled, this, [=](bool l_bOn) { l_fnC([l_bOn](Json& l_jCh) { if (l_bOn) l_jCh["finish"] = true; else l_jCh.erase("finish"); }); });
-            auto* l_pCid = new CommitLine(f_Q(l_jC.value("id", std::string())));
+            auto* l_pCid = new cCommitLine(f_Q(l_jC.value("id", std::string())));
             l_pCid->setMaximumWidth(100);
             l_pCid->setToolTip(tr("Remembered as choiceMade {event, id}, for later conditions"));
             l_pCid->m_fnOnCommit = [=](const QString& l_oS) { const std::string l_strX = l_oS.trimmed().toStdString(); l_fnC([l_strX](Json& l_jCh) { if (l_strX.empty()) l_jCh.erase("id"); else l_jCh["id"] = l_strX; }); };
@@ -722,7 +722,7 @@ QWidget* EventEditor::f_DialoguesPane() {
             l_pCv->addLayout(l_pR4);
             auto* l_pR5 = f_Lrow(tr("Wakes"));
             auto* l_pChips = new QWidget;
-            auto* l_pFlow = new FlowLayout(l_pChips, 4);
+            auto* l_pFlow = new cFlowLayout(l_pChips, 4);
             if (l_jC.contains("fire") && l_jC["fire"].is_array())
                 for (const Json& l_jFx : l_jC["fire"]) {
                     const std::string l_strX = l_jFx.get<std::string>();

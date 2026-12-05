@@ -7,18 +7,18 @@
 
 namespace toms {
 
-struct StackedItem {
+struct sStackedItem {
     std::string m_strId;
     int m_iCount = 1;
 };
 
 // The backpack holds one id per copy; the Items tab shows one cell per id with a count, in the order
 // each id was first picked up.
-inline std::vector<StackedItem> f_StackItems(const std::vector<std::string>& l_vInv) {
-    std::vector<StackedItem> l_vOut;
+inline std::vector<sStackedItem> f_StackItems(const std::vector<std::string>& l_vInv) {
+    std::vector<sStackedItem> l_vOut;
     for (const std::string& l_strId : l_vInv) {
         bool l_bFound = false;
-        for (StackedItem& l_oS : l_vOut)
+        for (sStackedItem& l_oS : l_vOut)
             if (l_oS.m_strId == l_strId) { l_oS.m_iCount++; l_bFound = true; break; }
         if (!l_bFound) l_vOut.push_back({l_strId, 1});
     }
@@ -62,10 +62,10 @@ inline int f_LevelUps(int& l_iExp, int& l_iLv, int l_iExpPerLevel, int l_iMaxLev
 
 // The attribute points a level gives (data/stats.json levelUp.points, the owner 2026-10-24): the row with the highest
 // `from` at or below the level reached; below every row (or no table) the fallback.
-struct LevelPoints { int m_iFrom = 2; int m_iPoints = 0; };
-inline int f_PointsForLevel(const std::vector<LevelPoints>& l_vTable, int l_iLevelReached, int l_iFallback) {
+struct sLevelPoints { int m_iFrom = 2; int m_iPoints = 0; };
+inline int f_PointsForLevel(const std::vector<sLevelPoints>& l_vTable, int l_iLevelReached, int l_iFallback) {
     int l_iN = l_iFallback, l_iBest = 0;
-    for (const LevelPoints& l_oR : l_vTable)
+    for (const sLevelPoints& l_oR : l_vTable)
         if (l_oR.m_iFrom <= l_iLevelReached && l_oR.m_iFrom >= l_iBest) { l_iBest = l_oR.m_iFrom; l_iN = l_oR.m_iPoints; }
     return l_iN < 0 ? 0 : l_iN;
 }

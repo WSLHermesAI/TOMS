@@ -18,28 +18,28 @@ namespace toms {
 
 // ---- looks: a status's clip, sound and particle ----
 
-struct LookState {
+struct sLookState {
     std::string m_strClip;    // the clip's name in the fighter's .anim ("" = the status's own name)
     std::string m_strSound;   // a sound id ("" = none)
     std::string m_strFx;      // an effect in media/fx/battle.particle ("" = none)
 };
 
-struct Look {
+struct sLook {
     std::string m_strBase;                         // another look whose states this one starts from
     // How the fighter is drawn (docs/gameplay/18_FIGHTER_VIEWS.md, FighterView): "render" "2d" | "3d" ("" = the base's,
     // else 2d), "character" its .anim ("" = the base's, else media/anim/monster_battle.anim), "model" its .glb (3d).
     std::string m_strRender, m_strCharacter, m_strModel;
-    std::map<std::string, LookState> m_mapStates;
+    std::map<std::string, sLookState> m_mapStates;
 };
 
-struct LooksTable {
-    std::map<std::string, Look> m_mapLooks;
+struct sLooksTable {
+    std::map<std::string, sLook> m_mapLooks;
     // The state of a look, following "base" (up to a few steps); a look that is not there falls back to `fallback`.
     // Null when no look in the chain has that state.
-    const LookState* f_Find(const std::string& l_strLook, const std::string& l_strState, const std::string& l_strFallback = "monster") const;
+    const sLookState* f_Find(const std::string& l_strLook, const std::string& l_strState, const std::string& l_strFallback = "monster") const;
 };
 
-LooksTable f_LooksFromJson(const nlohmann::json& l_jJ);
+sLooksTable f_LooksFromJson(const nlohmann::json& l_jJ);
 
 // ---- monster events ----
 
@@ -62,7 +62,7 @@ LooksTable f_LooksFromJson(const nlohmann::json& l_jJ);
 //   flee: true                     it leaves the battle (no reward for it)
 //   anim: "clip", fx: "effect", sound: "id"         shows something
 //   flag: "story_flag"             sets a story flag
-struct MonsterEvent {
+struct sMonsterEvent {
     std::string m_strOn;
     float m_fValue = 0.0f;
     bool m_bOnce = true;
@@ -70,10 +70,10 @@ struct MonsterEvent {
     int m_iFired = 0;           // times it fired in this battle
 };
 
-std::vector<MonsterEvent> f_MonsterEventsFromJson(const nlohmann::json& l_jJ);
+std::vector<sMonsterEvent> f_MonsterEventsFromJson(const nlohmann::json& l_jJ);
 
 // What a check of one trigger needs to know.
-struct EventCheck {
+struct sEventCheck {
     std::string m_strOn;
     float m_fHpPctBefore = 100.0f, m_fHpPctAfter = 100.0f;   // hpBelow / playerHpBelow: the share before and after the hit
     int m_iAttacks = 0;                                   // attacks: its attacks so far
@@ -81,11 +81,11 @@ struct EventCheck {
 };
 
 // The events that fire for this check (indices into `events`); each one returned is counted as fired.
-std::vector<int> f_FireMonsterEvents(std::vector<MonsterEvent>& l_vEvents, const EventCheck& l_oCheck);
+std::vector<int> f_FireMonsterEvents(std::vector<sMonsterEvent>& l_vEvents, const sEventCheck& l_oCheck);
 
 // ---- moves: what a monster does next (its intent) ----
 
-enum class MoveKind {
+enum class eMoveKind {
     Strike,   // a plain attack (today's): guard to soften it
     Heavy,    // a heavy blow: a perfect guard parries it (no damage, the monster staggers and takes more)
     Jabs,     // quick jabs: several small hits; they do not wait for a running combo, and interrupt it
@@ -93,9 +93,9 @@ enum class MoveKind {
     Guard,    // guarding: hits on it do little, a fully charged attack breaks the guard; it deals no damage
 };
 
-struct MoveDef {
+struct sMoveDef {
     std::string m_strId;
-    MoveKind m_eKind = MoveKind::Strike;
+    eMoveKind m_eKind = eMoveKind::Strike;
     float m_fDamage = 1.0f;      // times its attack
     int m_iHits = 1;             // jabs: how many
     float m_fTime = 1.0f;        // its wind-up: times the monster's attack interval
@@ -113,59 +113,59 @@ struct MoveDef {
     int f_GapBefore(int l_iHit) const;   // hit 1, 2, ...: the gap before it (0 for the first)
 };
 
-struct MovesTable {
-    std::map<std::string, MoveDef> m_mapMoves;
-    const MoveDef& f_Get(const std::string& l_strId) const;   // unknown: a plain strike
+struct sMovesTable {
+    std::map<std::string, sMoveDef> m_mapMoves;
+    const sMoveDef& f_Get(const std::string& l_strId) const;   // unknown: a plain strike
 };
 
-MoveKind f_MoveKindFromString(const std::string& l_strS);
-const char* f_MoveKindName(MoveKind l_eK);
-MovesTable f_MovesFromJson(const nlohmann::json& l_jJ);
+eMoveKind f_MoveKindFromString(const std::string& l_strS);
+const char* f_MoveKindName(eMoveKind l_eK);
+sMovesTable f_MovesFromJson(const nlohmann::json& l_jJ);
 
 // A monster's moves (enemies.json "moves": ["strike", {"id": "heavy", "chance": 20}]); none: a plain strike.
 // "chance": its share of the picks, in % (the owner, 2026-11-25: "each attack type should have a probability"); a move
 // without one counts 1 ("weight" is the old name). The shares are of the moves it can pay for: a move costing more MP
 // than it has is left out of the roll (f_PickMove's l_vAllowed), and the rest share it out.
-struct MoveChoice { std::string m_strId; int m_iWeight = 1; };
-std::vector<MoveChoice> f_MoveChoicesFromJson(const nlohmann::json& l_jJ);
+struct sMoveChoice { std::string m_strId; int m_iWeight = 1; };
+std::vector<sMoveChoice> f_MoveChoicesFromJson(const nlohmann::json& l_jJ);
 // The move for a roll in [0, 1). l_pAllowed: one flag per choice, false = left out (it cannot pay its MP); all left out:
 // a plain strike.
-std::string f_PickMove(const std::vector<MoveChoice>& l_vChoices, float l_fRoll, const std::vector<bool>* l_pAllowed = nullptr);
+std::string f_PickMove(const std::vector<sMoveChoice>& l_vChoices, float l_fRoll, const std::vector<bool>* l_pAllowed = nullptr);
 
 // A monster's MP (the owner, 2026-11-25: "monster should have MP too, while MP is not enough monster can't use special
 // attack"). battle.json "monsterMp" gives the defaults; enemies.json "mp" (a number: its max, or {"max", "start",
 // "regen"}) and a battle setup's "mp" override them for one monster. Its MP refills by `regen` a second while its own
 // clock runs (not while it powers up or is stunned); a move's "mp" (moves.json) is paid when the move is chosen.
-struct MonsterMpRules {
+struct sMonsterMpRules {
     int m_iMax = 100;           // its MP when full
     int m_iStart = 50;          // its MP when the fight starts
     float m_fRegen = 5.0f;      // MP a second
     int m_iSpecialCost = 50;    // what a move with a danger shape (a special attack) costs when its own "mp" is not set
 };
-MonsterMpRules f_MonsterMpFromJson(const nlohmann::json& l_jBattle);
+sMonsterMpRules f_MonsterMpFromJson(const nlohmann::json& l_jBattle);
 // One monster's: the defaults with its own "mp" over them (a number: max; an object: max / start / regen).
-MonsterMpRules f_MonsterMpFor(const MonsterMpRules& l_oDefaults, const nlohmann::json& l_jMp);
+sMonsterMpRules f_MonsterMpFor(const sMonsterMpRules& l_oDefaults, const nlohmann::json& l_jMp);
 
 // ---- the pace (data/battle.json "pace", a weapon's or a battle setup's "pace") ----
 
-enum class Pace { Cooldown, Stamina };
+enum class ePace { Cooldown, Stamina };
 
-struct PaceSettings {
-    Pace m_ePace = Pace::Cooldown;
+struct sPaceSettings {
+    ePace m_ePace = ePace::Cooldown;
     int m_iStaminaMax = 100;
     float m_fStaminaRegenPerS = 30.0f;   // refills while no combo runs
     int m_iAttackCost = 40;              // a combo's start
     int m_iGuardCost = 20;               // a guard tap
 };
 
-Pace f_PaceFromString(const std::string& l_strS, Pace l_eFallback);
-const char* f_PaceName(Pace l_eP);
+ePace f_PaceFromString(const std::string& l_strS, ePace l_eFallback);
+const char* f_PaceName(ePace l_eP);
 // battle.json's "pace" and "stamina" ({"max", "regenPerS", "attack", "guard"}).
-PaceSettings f_PaceFromJson(const nlohmann::json& l_jBattleJson);
+sPaceSettings f_PaceFromJson(const nlohmann::json& l_jBattleJson);
 
 // ---- break (stagger) ----
 
-struct BreakSettings {
+struct sBreakSettings {
     int m_iPoints = 8;          // matched points to fill a monster's gauge (enemies.json "break" overrides it)
     int m_iBrokenMs = 3000;     // how long a broken monster is stunned
     float m_fBrokenDamage = 1.5f;
@@ -176,7 +176,7 @@ struct BreakSettings {
     int m_iGuardBreak = 2;      // breaking a guard adds this much
 };
 
-BreakSettings f_BreakFromJson(const nlohmann::json& l_jBattleJson);
+sBreakSettings f_BreakFromJson(const nlohmann::json& l_jBattleJson);
 
 // The gauge after adding `add` points: true when it filled (the gauge is then emptied).
 bool f_AddBreak(float& l_fGauge, float l_fAdd, int l_iPoints);
@@ -185,7 +185,7 @@ bool f_AddBreak(float& l_fGauge, float l_fAdd, int l_iPoints);
 
 // The feel (15 §3.8; data/battle.json "feel"): what a moment does to the screen. Moments: "hit", "great", "perfect",
 // "miss", "parry", "block", "break", "hurt", "heavyHurt", "ultimate", "phase". Unknown moments do nothing.
-struct FeelSettings {
+struct sFeelSettings {
     float m_fStrength = 1.0f;                     // scales every stop and shake (Q34: the owner's "how strong")
     std::map<std::string, int> m_mapStopMs;         // hit stop: both sides freeze this long
     std::map<std::string, float> m_mapShakePx;      // screen shake: this far
@@ -204,24 +204,24 @@ struct FeelSettings {
     float f_Shake(const std::string& l_strMoment, bool l_bReduced) const;
     std::string f_Sound(const std::string& l_strMoment) const;
 };
-FeelSettings f_FeelFromJson(const nlohmann::json& l_jBattleJson);
+sFeelSettings f_FeelFromJson(const nlohmann::json& l_jBattleJson);
 
 // The grade of a won battle (15 §3.6, Q35; data/battle.json "grade"): S / A / B / C from its time, the HP lost and the
 // perfects. score = 100 - over par s x timePenalty - lost share x damagePenalty + perfect rate x perfectBonus
 //                   + best chain x chainBonus.
-struct GradeSettings {
+struct sGradeSettings {
     float m_fParSeconds = 25.0f, m_fTimePenalty = 1.5f, m_fDamagePenalty = 60.0f, m_fPerfectBonus = 30.0f, m_fChainBonus = 3.0f;
     float m_fS = 95.0f, m_fA = 75.0f, m_fB = 55.0f;     // the lowest score of each grade
     float m_fSGold = 0.2f;                        // an S: +20 % gold...
     float m_fSCard = 0.25f;                       // ...and a card a quarter likelier
 };
-struct GradeInput { float m_fSeconds = 0, m_fLostShare = 0, m_fPerfectRate = 0; int m_iBestChain = 0; };
-GradeSettings f_GradeFromJson(const nlohmann::json& l_jBattleJson);
-std::string f_BattleGrade(const GradeInput& l_oIn, const GradeSettings& l_oG, int* l_pScore = nullptr);
+struct sGradeInput { float m_fSeconds = 0, m_fLostShare = 0, m_fPerfectRate = 0; int m_iBestChain = 0; };
+sGradeSettings f_GradeFromJson(const nlohmann::json& l_jBattleJson);
+std::string f_BattleGrade(const sGradeInput& l_oIn, const sGradeSettings& l_oG, int* l_pScore = nullptr);
 
 // The guard (15 §3.2; data/battle.json "guard"): "timing" = one button, pressed just before a hit; "bar" = the
 // five-zone bar (Battle v2) kept as an option.
-struct GuardSettings {
+struct sGuardSettings {
     // "warn" (docs/gameplay/16 §4.2): only while the "!" shows over the monster (warnMs before each hit); the first
     // parryShare of it is a parry, the rest a block; a press with no "!" locks the guard missLockMs. A press stops the
     // player's own attack. "timing": pressed just before the hit (15 §3.2). "bar": the five-zone bar.
@@ -235,12 +235,12 @@ struct GuardSettings {
     float m_fBlockPower = 70.0f;
     int m_iCooldownMs = 700;   // between two presses (no parrying by tapping all the time)
 };
-enum class GuardTiming { None, Parry, Block, Early };
-GuardSettings f_GuardFromJson(const nlohmann::json& l_jBattleJson);
+enum class eGuardTiming { None, Parry, Block, Early };
+sGuardSettings f_GuardFromJson(const nlohmann::json& l_jBattleJson);
 // What a guard pressed `sinceMs` before a hit does (sinceMs < 0: not pressed).
-GuardTiming f_GuardTiming(int l_iSinceMs, const GuardSettings& l_oG);
+eGuardTiming f_GuardTiming(int l_iSinceMs, const sGuardSettings& l_oG);
 // The new game's tutorial (battle.json "tutorial", docs/gameplay/19 B6): the trial fight, one step at a time.
-struct TutorialStep {
+struct sTutorialStep {
     std::string m_strText;       // a text.json key; "{play}" in it becomes how this weapon attacks
     std::string m_strMark;       // what it points at: "attack", "cells", "guard"
     std::string m_strDoneOn;     // "heroHit", "dodge", "guarded"; empty: the step lasts to the end of the fight
@@ -250,15 +250,15 @@ struct TutorialStep {
     bool m_bOnce = false;        // not again when the player tries another weapon
     int m_iHideMs = 0;           // > 0: its box goes away this long after it popped up (the step goes on); 0: it stays
 };
-struct BattleTutorial {
+struct sBattleTutorial {
     std::string m_strEnemy;      // enemies.json
     nlohmann::json m_jOverrides; // its gentler numbers: hp, atk, def
-    std::vector<TutorialStep> m_vSteps;
+    std::vector<sTutorialStep> m_vSteps;
 };
-BattleTutorial f_TutorialFromJson(const nlohmann::json& l_jBattle);
+sBattleTutorial f_TutorialFromJson(const nlohmann::json& l_jBattle);
 
 // The "warn" mode: a press `sinceMs` before a hit whose "!" showed `warnMs` (pressed while it showed: a parry in its
 // first parryShare, else a block; before it, or not pressed: none).
-GuardTiming f_GuardWarn(int l_iSinceMs, int l_iWarnMs, const GuardSettings& l_oG);
+eGuardTiming f_GuardWarn(int l_iSinceMs, int l_iWarnMs, const sGuardSettings& l_oG);
 
 } // namespace toms

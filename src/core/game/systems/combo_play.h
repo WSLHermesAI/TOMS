@@ -21,7 +21,7 @@
 
 namespace toms {
 
-struct ComboSettings {
+struct sComboSettings {
     int m_iPoints = 3;
     bool m_bTurnBack = true;
     int m_iSweepMs = 1600;          // one sweep with no charge
@@ -34,9 +34,9 @@ struct ComboSettings {
     int m_iMissWaitMs = 0;
 };
 // The settings of a weapon at a level.
-ComboSettings f_ComboSettings(const WeaponPlay& l_oW, int l_iWeaponLevel);
+sComboSettings f_ComboSettings(const sWeaponPlay& l_oW, int l_iWeaponLevel);
 
-struct ComboResult {
+struct sComboResult {
     int m_iHits = 0, m_iPoints = 0;
     float m_fCharge = 0;            // 0 .. 1
     bool m_bFailed = false;         // two misses in a row (a plain attack)
@@ -47,19 +47,19 @@ struct ComboResult {
     float f_Power() const { return m_bFailed || m_iPoints <= 0 ? 0.0f : 100.0f * float(m_iHits) / float(m_iPoints); }
 };
 
-class ComboPlay {
+class cComboPlay {
 public:
-    enum class Tap { Hit, Miss, Ignored };
+    enum class eTap { Hit, Miss, Ignored };
 
     // Starts a combo with this much charge (0 .. 1).
-    void f_Start(const ComboSettings& l_oS, float l_fCharge);
+    void f_Start(const sComboSettings& l_oS, float l_fCharge);
     void f_Update(int l_iDtMs);
-    Tap f_Tap();
+    eTap f_Tap();
     void f_Stop() { m_bRunning = false; }
 
     bool f_Running() const { return m_bRunning; }
     bool f_Done() const { return m_bDone; }            // ended; result() holds it (cleared by start())
-    const ComboResult& f_Result() const { return m_oResult; }
+    const sComboResult& f_Result() const { return m_oResult; }
 
     float f_Marker() const { return m_fPos; }          // 0 .. 1
     const std::vector<float>& f_PointsAt() const { return m_vAt; }
@@ -74,7 +74,7 @@ public:
 private:
     void f_Finish(bool l_bFailed);
 
-    ComboSettings m_oS;
+    sComboSettings m_oS;
     float m_fCharge = 0, m_fPos = 0, m_fSpeed = 0;      // speed: track fractions per ms
     int m_iDir = 1, m_iSweeps = 0, m_iWaitMs = 0, m_iMissesInRow = 0;
     bool m_bRunning = false, m_bDone = false;
@@ -83,7 +83,7 @@ private:
     std::vector<int> m_vOrder;                       // the points hit, oldest first (a miss takes back the newest)
     int m_iLastNear = -1;
     std::vector<int> m_vEntered;
-    ComboResult m_oResult;
+    sComboResult m_oResult;
 };
 
 } // namespace toms

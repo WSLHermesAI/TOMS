@@ -42,7 +42,7 @@ static void f_Migrate(nlohmann::json& l_jJ, const std::vector<Migration>& l_vSte
 void f_MigrateMetaJson(nlohmann::json& l_jJ) { f_Migrate(l_jJ, g_vMetaMigrations, g_iMetaSaveSchemaVersion); }
 void f_MigrateRunJson(nlohmann::json& l_jJ) { f_Migrate(l_jJ, g_vRunMigrations, g_iRunSaveSchemaVersion); }
 
-nlohmann::json f_ToJson(const MetaSaveData& l_oM) {
+nlohmann::json f_ToJson(const sMetaSaveData& l_oM) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszSchemaVersion] = l_oM.m_iSchemaVersion;
     l_jJ[toms::field::g_pszStoryFlags] = std::vector<std::string>(l_oM.m_setStoryFlags.begin(), l_oM.m_setStoryFlags.end());
@@ -63,8 +63,8 @@ nlohmann::json f_ToJson(const MetaSaveData& l_oM) {
     return l_jJ;
 }
 
-MetaSaveData f_MetaFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatch) {
-    MetaSaveData l_oM;
+sMetaSaveData f_MetaFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatch) {
+    sMetaSaveData l_oM;
     if (!l_jIn.is_object()) { if (l_pVersionMismatch) *l_pVersionMismatch = true; return l_oM; }
     int l_iVer = l_jIn.value(toms::field::g_pszSchemaVersion, 0);
     nlohmann::json l_jJ = l_jIn;
@@ -94,7 +94,7 @@ MetaSaveData f_MetaFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatc
     return l_oM;
 }
 
-nlohmann::json f_ToJson(const RunSaveData& l_oR) {
+nlohmann::json f_ToJson(const sRunSaveData& l_oR) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszSchemaVersion] = l_oR.m_iSchemaVersion;
     l_jJ[toms::field::g_pszCurrentStageId] = l_oR.m_strCurrentStageId;
@@ -138,8 +138,8 @@ nlohmann::json f_ToJson(const RunSaveData& l_oR) {
     return l_jJ;
 }
 
-RunSaveData f_RunFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatch) {
-    RunSaveData l_oR;
+sRunSaveData f_RunFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatch) {
+    sRunSaveData l_oR;
     if (!l_jIn.is_object()) { if (l_pVersionMismatch) *l_pVersionMismatch = true; return l_oR; }
     int l_iVer = l_jIn.value(toms::field::g_pszSchemaVersion, 0);
     nlohmann::json l_jJ = l_jIn;

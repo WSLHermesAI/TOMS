@@ -19,24 +19,24 @@ class QSpinBox;
 // Slice a sprite into a grid of child sprites (what the old PI editor's "Divide" did, but the
 // result is child rects, not new images). Rows x columns or a cell size, with an outer margin,
 // spacing between cells and a name prefix; cells that are fully transparent can be skipped.
-class GridSliceDialog : public QDialog
+class cGridSliceDialog : public QDialog
 {
     Q_OBJECT
 
 public:
     // exists: whether a sprite name is taken (the dialog refuses to create duplicates).
-    GridSliceDialog(const QImage& l_oImage, const QString& l_oParentName, std::function<bool(const QString&)> l_fnExists,
+    cGridSliceDialog(const QImage& l_oImage, const QString& l_oParentName, std::function<bool(const QString&)> l_fnExists,
                     QWidget* l_pParent = nullptr);
 
     // Names and rects (in the parent's pixels) of the cells to create, row by row.
-    std::vector<std::pair<QString, atlas::IRect>> f_Cells() const { return m_vCells; }
+    std::vector<std::pair<QString, atlas::sIRect>> f_Cells() const { return m_vCells; }
 
 private:
     void f_Recompute();
 
     QImage m_oImage;
     std::function<bool(const QString&)> m_fnExists;
-    std::vector<std::pair<QString, atlas::IRect>> m_vCells;
+    std::vector<std::pair<QString, atlas::sIRect>> m_vCells;
 
     QRadioButton* m_pByCount;
     QSpinBox *m_pRows, *m_pCols, *m_pCellW, *m_pCellH, *m_pMargin, *m_pSpacing, *m_pStart;

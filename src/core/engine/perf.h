@@ -84,28 +84,28 @@ inline constexpr const char g_pszLayer[]    = "layer";
 }  // namespace view
 
 // What the GPU did in a frame (bgfx::getStats; the host fills it).
-struct GpuView { std::string m_strName; uint16_t m_u16Id = 0; double m_dGpuMs = 0, m_dCpuMs = 0; };
-struct GpuFrame {
+struct sGpuView { std::string m_strName; uint16_t m_u16Id = 0; double m_dGpuMs = 0, m_dCpuMs = 0; };
+struct sGpuFrame {
     double m_dGpuMs = 0;            // the whole frame on the GPU (0: not measured)
     uint32_t m_uDrawCalls = 0;      // every submit of the frame
     uint64_t m_u64Triangles = 0;    // triangle lists and strips
     uint32_t m_uComputeCalls = 0;
-    std::vector<GpuView> m_vViews;  // per view (only while the GPU profiler is on: the F4 window, or a dump armed)
+    std::vector<sGpuView> m_vViews;  // per view (only while the GPU profiler is on: the F4 window, or a dump armed)
 };
 
-struct SectionTime { const char* m_pszName = nullptr; double m_dMs = 0; int m_iCalls = 0; };
-struct CounterValue { const char* m_pszName = nullptr; int64_t m_i64Value = 0; };
+struct sSectionTime { const char* m_pszName = nullptr; double m_dMs = 0; int m_iCalls = 0; };
+struct sCounterValue { const char* m_pszName = nullptr; int64_t m_i64Value = 0; };
 
 // One frame, as recorded.
-struct FrameRecord {
+struct sFrameRecord {
     double m_dEndS = 0;                  // when it ended (seconds since the checker started)
     double m_dFrameMs = 0;               // since the previous frame's end: what the player waited
-    GpuFrame m_oGpu;
-    std::vector<SectionTime> m_vSections;
-    std::vector<CounterValue> m_vCounters;
+    sGpuFrame m_oGpu;
+    std::vector<sSectionTime> m_vSections;
+    std::vector<sCounterValue> m_vCounters;
 };
 
-class Profiler {
+class cProfiler {
 public:
     static constexpr int m_iSlowFps = 30;           // slower than this over a whole m_dSlowWindowS: a dump (the owner, 2026-11-26)
     static constexpr double m_dSlowWindowS = 1.0;
@@ -114,29 +114,29 @@ public:
     static constexpr int m_iCauseSections = 2;      // a slowdown's cause: its costliest sections (the same cause: no second dump)
     static constexpr size_t m_nHistory = 300;       // frames kept
 
-    static Profiler& f_Get() { static Profiler l_oP; return l_oP; }
+    static cProfiler& f_Get() { static cProfiler l_oP; return l_oP; }
 
     // ---- recording (Scope, f_Count call these) ----
     void f_AddTime(const char* l_pszName, double l_dMs) {
-        SectionTime& l_oS = f_Slot(m_vNow, l_pszName);
+        sSectionTime& l_oS = f_Slot(m_vNow, l_pszName);
         l_oS.m_dMs += l_dMs;
         l_oS.m_iCalls++;
     }
     void f_AddCount(const char* l_pszName, int64_t l_i64N) {
-        for (CounterValue& l_oC : m_vCountNow) if (l_oC.m_pszName == l_pszName) { l_oC.m_i64Value += l_i64N; return; }
+        for (sCounterValue& l_oC : m_vCountNow) if (l_oC.m_pszName == l_pszName) { l_oC.m_i64Value += l_i64N; return; }
         m_vCountNow.push_back({l_pszName, l_i64N});
     }
 
     // ---- the host, once a frame after bgfx::frame() ----
-    void f_EndFrame(const GpuFrame& l_oGpu) {
+    void f_EndFrame(const sGpuFrame& l_oGpu) {
         const double l_dNow = f_NowS();
-        FrameRecord l_oR;
+        sFrameRecord l_oR;
         l_oR.m_dEndS = l_dNow;
         l_oR.m_dFrameMs = m_vHistory.empty() ? 0.0 : (l_dNow - m_vHistory.back().m_dEndS) * 1000.0;
         l_oR.m_oGpu = l_oGpu;
         l_oR.m_vSections = m_vNow;
         l_oR.m_vCounters = m_vCountNow;
-        for (SectionTime& l_oS : m_vNow) { l_oS.m_dMs = 0; l_oS.m_iCalls = 0; }
+        for (sSectionTime& l_oS : m_vNow) { l_oS.m_dMs = 0; l_oS.m_iCalls = 0; }
         m_vCountNow.clear();
         m_vHistory.push_back(std::move(l_oR));
         if (m_vHistory.size() > m_nHistory) m_vHistory.pop_front();
@@ -155,55 +155,55 @@ public:
     bool f_Shown() const { return m_bShown; }
 
     // ---- reading ----
-    const std::deque<FrameRecord>& f_History() const { return m_vHistory; }
+    const std::deque<sFrameRecord>& f_History() const { return m_vHistory; }
     const std::string& f_LastDumpPath() const { return m_strLastDump; }
     int f_DumpCount() const { return m_iDumps; }
 
     // The frames of the last l_dSeconds (newest last).
-    std::vector<const FrameRecord*> f_Recent(double l_dSeconds) const {
-        std::vector<const FrameRecord*> l_vOut;
+    std::vector<const sFrameRecord*> f_Recent(double l_dSeconds) const {
+        std::vector<const sFrameRecord*> l_vOut;
         if (m_vHistory.empty()) return l_vOut;
         const double l_dFrom = m_vHistory.back().m_dEndS - l_dSeconds;
-        for (const FrameRecord& l_oR : m_vHistory) if (l_oR.m_dEndS > l_dFrom) l_vOut.push_back(&l_oR);
+        for (const sFrameRecord& l_oR : m_vHistory) if (l_oR.m_dEndS > l_dFrom) l_vOut.push_back(&l_oR);
         return l_vOut;
     }
 
     // Each section's average and worst over some frames, the costliest first.
-    struct SectionSummary { const char* m_pszName = nullptr; double m_dAvgMs = 0, m_dMaxMs = 0, m_dCallsPerFrame = 0; };
-    static std::vector<SectionSummary> f_Summarize(const std::vector<const FrameRecord*>& l_vFrames) {
-        std::vector<SectionSummary> l_vOut;
+    struct sSectionSummary { const char* m_pszName = nullptr; double m_dAvgMs = 0, m_dMaxMs = 0, m_dCallsPerFrame = 0; };
+    static std::vector<sSectionSummary> f_Summarize(const std::vector<const sFrameRecord*>& l_vFrames) {
+        std::vector<sSectionSummary> l_vOut;
         if (l_vFrames.empty()) return l_vOut;
-        for (const FrameRecord* l_pR : l_vFrames)
-            for (const SectionTime& l_oS : l_pR->m_vSections) {
+        for (const sFrameRecord* l_pR : l_vFrames)
+            for (const sSectionTime& l_oS : l_pR->m_vSections) {
                 if (l_oS.m_iCalls == 0) continue;
-                auto l_itIt = std::find_if(l_vOut.begin(), l_vOut.end(), [&](const SectionSummary& l_oX) { return l_oX.m_pszName == l_oS.m_pszName; });
+                auto l_itIt = std::find_if(l_vOut.begin(), l_vOut.end(), [&](const sSectionSummary& l_oX) { return l_oX.m_pszName == l_oS.m_pszName; });
                 if (l_itIt == l_vOut.end()) { l_vOut.push_back({l_oS.m_pszName}); l_itIt = l_vOut.end() - 1; }
                 l_itIt->m_dAvgMs += l_oS.m_dMs;
                 l_itIt->m_dMaxMs = std::max(l_itIt->m_dMaxMs, l_oS.m_dMs);
                 l_itIt->m_dCallsPerFrame += l_oS.m_iCalls;
             }
-        for (SectionSummary& l_oS : l_vOut) { l_oS.m_dAvgMs /= (double)l_vFrames.size(); l_oS.m_dCallsPerFrame /= (double)l_vFrames.size(); }
-        std::sort(l_vOut.begin(), l_vOut.end(), [](const SectionSummary& l_oA, const SectionSummary& l_oB) { return l_oA.m_dAvgMs > l_oB.m_dAvgMs; });
+        for (sSectionSummary& l_oS : l_vOut) { l_oS.m_dAvgMs /= (double)l_vFrames.size(); l_oS.m_dCallsPerFrame /= (double)l_vFrames.size(); }
+        std::sort(l_vOut.begin(), l_vOut.end(), [](const sSectionSummary& l_oA, const sSectionSummary& l_oB) { return l_oA.m_dAvgMs > l_oB.m_dAvgMs; });
         return l_vOut;
     }
-    struct CounterSummary { const char* m_pszName = nullptr; double m_dAvg = 0; int64_t m_i64Max = 0; };
-    static std::vector<CounterSummary> f_SummarizeCounters(const std::vector<const FrameRecord*>& l_vFrames) {
-        std::vector<CounterSummary> l_vOut;
+    struct sCounterSummary { const char* m_pszName = nullptr; double m_dAvg = 0; int64_t m_i64Max = 0; };
+    static std::vector<sCounterSummary> f_SummarizeCounters(const std::vector<const sFrameRecord*>& l_vFrames) {
+        std::vector<sCounterSummary> l_vOut;
         if (l_vFrames.empty()) return l_vOut;
-        for (const FrameRecord* l_pR : l_vFrames)
-            for (const CounterValue& l_oC : l_pR->m_vCounters) {
-                auto l_itIt = std::find_if(l_vOut.begin(), l_vOut.end(), [&](const CounterSummary& l_oX) { return l_oX.m_pszName == l_oC.m_pszName; });
+        for (const sFrameRecord* l_pR : l_vFrames)
+            for (const sCounterValue& l_oC : l_pR->m_vCounters) {
+                auto l_itIt = std::find_if(l_vOut.begin(), l_vOut.end(), [&](const sCounterSummary& l_oX) { return l_oX.m_pszName == l_oC.m_pszName; });
                 if (l_itIt == l_vOut.end()) { l_vOut.push_back({l_oC.m_pszName}); l_itIt = l_vOut.end() - 1; }
                 l_itIt->m_dAvg += (double)l_oC.m_i64Value;
                 l_itIt->m_i64Max = std::max(l_itIt->m_i64Max, l_oC.m_i64Value);
             }
-        for (CounterSummary& l_oC : l_vOut) l_oC.m_dAvg /= (double)l_vFrames.size();
+        for (sCounterSummary& l_oC : l_vOut) l_oC.m_dAvg /= (double)l_vFrames.size();
         return l_vOut;
     }
 
     // Writes the last l_dSeconds to a file in the dump folder; its path ("" when it could not be written).
     std::string f_Dump(const char* l_pszWhy, double l_dSeconds = 2.0) {
-        const std::vector<const FrameRecord*> l_vFrames = f_Recent(l_dSeconds);
+        const std::vector<const sFrameRecord*> l_vFrames = f_Recent(l_dSeconds);
         std::error_code l_oEc;
         std::filesystem::create_directories(m_strDumpDir, l_oEc);
         const std::time_t l_tNow = std::time(nullptr);
@@ -221,26 +221,26 @@ public:
         std::fprintf(l_pF, "TOMS performance dump (docs/engine/25_PERFORMANCE.md)\nwhy: %s\n", l_pszWhy);
         if (!m_strContext.empty()) std::fprintf(l_pF, "where: %s\n", m_strContext.c_str());
         double l_dSum = 0, l_dWorst = 0;
-        for (const FrameRecord* l_pR : l_vFrames) { l_dSum += l_pR->m_dFrameMs; l_dWorst = std::max(l_dWorst, l_pR->m_dFrameMs); }
+        for (const sFrameRecord* l_pR : l_vFrames) { l_dSum += l_pR->m_dFrameMs; l_dWorst = std::max(l_dWorst, l_pR->m_dFrameMs); }
         if (!l_vFrames.empty())
             std::fprintf(l_pF, "the last %.1f s: %zu frames, %.1f fps, %.1f ms average, worst %.1f ms\n\n", l_dSeconds, l_vFrames.size(),
                          l_dSum > 0 ? 1000.0 * (double)l_vFrames.size() / l_dSum : 0.0, l_dSum / (double)l_vFrames.size(), l_dWorst);
         std::fprintf(l_pF, "== sections (CPU ms a frame; they nest: render.particles is inside render.game) ==\n");
         std::fprintf(l_pF, "%-26s %9s %9s %8s\n", "section", "avg ms", "max ms", "calls");
-        for (const SectionSummary& l_oS : f_Summarize(l_vFrames))
+        for (const sSectionSummary& l_oS : f_Summarize(l_vFrames))
             std::fprintf(l_pF, "%-26s %9.3f %9.3f %8.1f\n", l_oS.m_pszName, l_oS.m_dAvgMs, l_oS.m_dMaxMs, l_oS.m_dCallsPerFrame);
         std::fprintf(l_pF, "\n== counters (a frame) ==\n%-26s %9s %9s\n", "counter", "avg", "max");
-        for (const CounterSummary& l_oC : f_SummarizeCounters(l_vFrames))
+        for (const sCounterSummary& l_oC : f_SummarizeCounters(l_vFrames))
             std::fprintf(l_pF, "%-26s %9.1f %9lld\n", l_oC.m_pszName, l_oC.m_dAvg, (long long)l_oC.m_i64Max);
         if (!l_vFrames.empty() && !l_vFrames.back()->m_oGpu.m_vViews.empty()) {
             std::fprintf(l_pF, "\n== GPU views (the last frame) ==\n%-4s %-16s %9s %9s\n", "id", "view", "gpu ms", "cpu ms");
-            for (const GpuView& l_oV : l_vFrames.back()->m_oGpu.m_vViews)
+            for (const sGpuView& l_oV : l_vFrames.back()->m_oGpu.m_vViews)
                 std::fprintf(l_pF, "%-4u %-16s %9.3f %9.3f\n", (unsigned)l_oV.m_u16Id, l_oV.m_strName.c_str(), l_oV.m_dGpuMs, l_oV.m_dCpuMs);
         }
         std::fprintf(l_pF, "\n== frames (oldest first) ==\n%9s %9s %8s %11s  %s\n", "frame ms", "gpu ms", "draws", "triangles", "the three costliest sections");
-        for (const FrameRecord* l_pR : l_vFrames) {
-            std::vector<SectionTime> l_vTop = l_pR->m_vSections;
-            std::sort(l_vTop.begin(), l_vTop.end(), [](const SectionTime& l_oA, const SectionTime& l_oB) { return l_oA.m_dMs > l_oB.m_dMs; });
+        for (const sFrameRecord* l_pR : l_vFrames) {
+            std::vector<sSectionTime> l_vTop = l_pR->m_vSections;
+            std::sort(l_vTop.begin(), l_vTop.end(), [](const sSectionTime& l_oA, const sSectionTime& l_oB) { return l_oA.m_dMs > l_oB.m_dMs; });
             std::string l_strTop;
             for (size_t l_nI = 0; l_nI < l_vTop.size() && l_nI < 3; l_nI++) {
                 if (l_vTop[l_nI].m_iCalls == 0) break;
@@ -262,10 +262,10 @@ public:
     }
 
 private:
-    Profiler() = default;
+    cProfiler() = default;
 
-    static SectionTime& f_Slot(std::vector<SectionTime>& l_vList, const char* l_pszName) {
-        for (SectionTime& l_oS : l_vList) if (l_oS.m_pszName == l_pszName) return l_oS;
+    static sSectionTime& f_Slot(std::vector<sSectionTime>& l_vList, const char* l_pszName) {
+        for (sSectionTime& l_oS : l_vList) if (l_oS.m_pszName == l_pszName) return l_oS;
         l_vList.push_back({l_pszName, 0.0, 0});
         return l_vList.back();
     }
@@ -297,10 +297,10 @@ private:
     }
 
     // A slowdown's cause: its costliest sections by name, "render.walk3d + update.ui".
-    static std::string f_Cause(const std::vector<const FrameRecord*>& l_vFrames) {
+    static std::string f_Cause(const std::vector<const sFrameRecord*>& l_vFrames) {
         std::string l_strOut;
         int l_iN = 0;
-        for (const SectionSummary& l_oS : f_Summarize(l_vFrames)) {
+        for (const sSectionSummary& l_oS : f_Summarize(l_vFrames)) {
             if (std::strcmp(l_oS.m_pszName, section::g_pszFramePresent) == 0) continue;
             l_strOut += (l_strOut.empty() ? "" : " + ") + std::string(l_oS.m_pszName);
             if (++l_iN == m_iCauseSections) break;
@@ -308,9 +308,9 @@ private:
         return l_strOut.empty() ? std::string(section::g_pszFramePresent) : l_strOut;
     }
 
-    std::vector<SectionTime> m_vNow;      // this frame so far
-    std::vector<CounterValue> m_vCountNow;
-    std::deque<FrameRecord> m_vHistory;
+    std::vector<sSectionTime> m_vNow;      // this frame so far
+    std::vector<sCounterValue> m_vCountNow;
+    std::deque<sFrameRecord> m_vHistory;
     bool m_bAutoDump = true, m_bArmed = true, m_bShown = false, m_bDumpAtExit = false;
     double m_dLastDumpS = -1e9;
     std::vector<std::string> m_vCauses;   // the causes already dumped this run
@@ -321,19 +321,19 @@ private:
 };
 
 // Times the block it lives in into its section.
-class Scope {
+class cScope {
 public:
-    explicit Scope(const char* l_pszSection) : m_pszSection(l_pszSection), m_oT0(std::chrono::steady_clock::now()) {}
-    ~Scope() {
-        Profiler::f_Get().f_AddTime(m_pszSection, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - m_oT0).count());
+    explicit cScope(const char* l_pszSection) : m_pszSection(l_pszSection), m_oT0(std::chrono::steady_clock::now()) {}
+    ~cScope() {
+        cProfiler::f_Get().f_AddTime(m_pszSection, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - m_oT0).count());
     }
-    Scope(const Scope&) = delete;
-    Scope& operator=(const Scope&) = delete;
+    cScope(const cScope&) = delete;
+    cScope& operator=(const cScope&) = delete;
 private:
     const char* m_pszSection;
     std::chrono::steady_clock::time_point m_oT0;
 };
 
-inline void f_Count(const char* l_pszCounter, int64_t l_i64N) { Profiler::f_Get().f_AddCount(l_pszCounter, l_i64N); }
+inline void f_Count(const char* l_pszCounter, int64_t l_i64N) { cProfiler::f_Get().f_AddCount(l_pszCounter, l_i64N); }
 
 }  // namespace toms::perf

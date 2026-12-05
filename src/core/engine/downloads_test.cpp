@@ -33,7 +33,7 @@ std::string f_ListJson(const std::string& l_strXMd5) {
            "\"needs\": {\"walk\": [\"anim/x.anim\"], \"foe/slime\": [\"anim/x.anim\", \"atlas/p.webp\"]}}";
 }
 
-void f_Run(toms::dl::Downloads& l_oD, int l_iFrames, int l_iDtMs = 16) {
+void f_Run(toms::dl::cDownloads& l_oD, int l_iFrames, int l_iDtMs = 16) {
     for (int l_iI = 0; l_iI < l_iFrames; l_iI++) l_oD.f_Update(l_iDtMs);
 }
 
@@ -51,12 +51,12 @@ int main() {
     const std::string l_strHelloMd5 = toms::f_Md5Hex(std::string("hello"));
 
     // 1. the list
-    toms::dl::FileList l_oList;
+    toms::dl::sFileList l_oList;
     CHECK(l_oList.f_Parse(f_ListJson(l_strHelloMd5)), "the list parses");
     CHECK(l_oList.m_iVersion == 3 && l_oList.m_mapFiles.size() == 3, "its version and files");
     {
-        toms::dl::Downloads l_oD;
-        l_oD.f_Start(l_oList, f_Utf8(l_oMedia), f_Utf8(l_oCache), std::make_unique<toms::dl::FolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
+        toms::dl::cDownloads l_oD;
+        l_oD.f_Start(l_oList, f_Utf8(l_oMedia), f_Utf8(l_oCache), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
         CHECK(toms::dl::f_Current() == &l_oD && toms::g_pfnVfsAllow != nullptr, "the vfs hook is in");
         const auto l_vNeed = l_oD.f_Need({"walk", "foe/slime", "no/such/part"});
         CHECK(l_vNeed.size() == 2, "a part's files, each once");
@@ -76,7 +76,7 @@ int main() {
         // 3. asked for by its part: downloaded, written under the media root and kept
         l_oD.f_Request(l_oD.f_Missing(l_vNeed));
         CHECK(l_oD.f_TakeUnlisted().empty(), "asked for: not reported");
-        const toms::dl::Progress l_oP0 = l_oD.f_Progress();
+        const toms::dl::sProgress l_oP0 = l_oD.f_Progress();
         CHECK(l_oP0.m_iFiles == 2 && l_oP0.m_u64Bytes == 10, "the batch: 2 files, 10 bytes");
         f_Run(l_oD, 4);
         CHECK(!l_oD.f_Busy(), "both arrived");
@@ -90,7 +90,7 @@ int main() {
         l_oD.f_Request({"sfx/bad.ogg"});
         f_Run(l_oD, 2);
         f_Run(l_oD, 8, 1000);
-        const toms::dl::Progress l_oP1 = l_oD.f_Progress();
+        const toms::dl::sProgress l_oP1 = l_oD.f_Progress();
         CHECK(l_oP1.m_bFailed && l_oP1.m_strFailedFile == "sfx/bad.ogg", "a wrong file fails after its tries");
         CHECK(!l_oD.f_Has("sfx/bad.ogg"), "and is not kept");
         f_Write(l_oServer / "assets" / "sfx" / "bad.ogg", "right");
@@ -103,10 +103,10 @@ int main() {
 
     // 5. the next release: x.anim changed (another md5) -> dropped from the cache; p.webp kept
     {
-        toms::dl::FileList l_oNext;
+        toms::dl::sFileList l_oNext;
         l_oNext.f_Parse(f_ListJson(toms::f_Md5Hex(std::string("HELLO"))));
-        toms::dl::Downloads l_oD;
-        l_oD.f_Start(l_oNext, f_Utf8(l_oRoot / "media2"), f_Utf8(l_oCache), std::make_unique<toms::dl::FolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
+        toms::dl::cDownloads l_oD;
+        l_oD.f_Start(l_oNext, f_Utf8(l_oRoot / "media2"), f_Utf8(l_oCache), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
         l_oD.f_LoadCache();
         CHECK(!l_oD.f_Has("anim/x.anim"), "a changed file is not used from the cache");
         CHECK(!fs::exists(l_oCache / "anim" / "x.anim"), "and is deleted from it");
@@ -128,10 +128,10 @@ int main() {
             "\"variants\": {\"astc6x6\": {\"atlas/p.webp\": \"atlas/p.astc6x6.ktxz\"}}}";
         const fs::path l_oCache3 = l_oRoot / "cache3", l_oMedia3 = l_oRoot / "media3";
         {
-            toms::dl::FileList l_oL;
+            toms::dl::sFileList l_oL;
             CHECK(l_oL.f_Parse(l_strJson) && l_oL.m_mapVariants["astc6x6"].size() == 1, "the variants parse");
-            toms::dl::Downloads l_oD;
-            l_oD.f_Start(l_oL, f_Utf8(l_oMedia3), f_Utf8(l_oCache3), std::make_unique<toms::dl::FolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
+            toms::dl::cDownloads l_oD;
+            l_oD.f_Start(l_oL, f_Utf8(l_oMedia3), f_Utf8(l_oCache3), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
             l_oD.f_SetFormat("astc6x6");
             l_oD.f_LoadCache();
             const auto l_vNeed = l_oD.f_Need({"foe/slime"});
@@ -145,10 +145,10 @@ int main() {
             l_oD.f_Stop();
         }
         {
-            toms::dl::FileList l_oL;
+            toms::dl::sFileList l_oL;
             l_oL.f_Parse(l_strJson);
-            toms::dl::Downloads l_oD;
-            l_oD.f_Start(l_oL, f_Utf8(l_oMedia3), f_Utf8(l_oCache3), std::make_unique<toms::dl::FolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
+            toms::dl::cDownloads l_oD;
+            l_oD.f_Start(l_oL, f_Utf8(l_oMedia3), f_Utf8(l_oCache3), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
             l_oD.f_SetFormat("webp");
             l_oD.f_LoadCache();
             CHECK(!fs::exists(l_oCache3 / "atlas" / "p.astc6x6.ktxz"), "back to WebP: the copy leaves the cache");

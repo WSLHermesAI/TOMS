@@ -31,7 +31,7 @@ bool g_bProfiler = false;                 // the performance checker's per-view 
 std::atomic<int> g_oScreenshots{0};
 
 // bgfx reports fatal errors, traces and screenshots through this callback.
-struct HostCallback : public bgfx::CallbackI {
+struct sHostCallback : public bgfx::CallbackI {
     void fatal(const char* l_pszFilePath, uint16_t l_u16Line, bgfx::Fatal::Enum l_eCode, const char* l_pszStr) override {
         std::fprintf(stderr, "[bgfx] FATAL %s(%u) code %d: %s\n", l_pszFilePath, l_u16Line, (int)l_eCode, l_pszStr);
         std::fflush(stderr);
@@ -81,7 +81,7 @@ struct HostCallback : public bgfx::CallbackI {
     void captureFrame(const void*, uint32_t) override {}
 };
 
-HostCallback g_oCallback;
+sHostCallback g_oCallback;
 
 }  // namespace
 
@@ -124,7 +124,7 @@ constexpr uint32_t g_uSwapChainFlags = BGFX_SWAP_CHAIN_NONE;
 constexpr uint32_t g_uSwapChainFlags = BGFX_SWAP_CHAIN_SRGB_BACKBUFFER;
 #endif
 
-bool f_BgfxHostInit(const BgfxHostConfig& l_oCfg, std::string& l_strError) {
+bool f_BgfxHostInit(const sBgfxHostConfig& l_oCfg, std::string& l_strError) {
     if (g_bReady) return true;
     if (!l_oCfg.m_pNativeWindow) {
         l_strError = "no native window handle";
@@ -211,8 +211,8 @@ double f_BgfxHostGpuMs() {
     return l_pS && l_pS->gpuTimerFreq > 0 ? double(l_pS->gpuTimeEnd - l_pS->gpuTimeBegin) * 1000.0 / double(l_pS->gpuTimerFreq) : 0;
 }
 
-void f_BgfxHostFrameStats(BgfxFrameStats& l_oOut) {
-    l_oOut = BgfxFrameStats();
+void f_BgfxHostFrameStats(sBgfxFrameStats& l_oOut) {
+    l_oOut = sBgfxFrameStats();
     if (!g_bReady) return;
     const bgfx::Stats* l_pS = bgfx::getStats();
     if (!l_pS) return;
@@ -222,7 +222,7 @@ void f_BgfxHostFrameStats(BgfxFrameStats& l_oOut) {
     l_oOut.m_u64Triangles = (uint64_t)l_pS->numPrims[bgfx::Topology::TriList] + (uint64_t)l_pS->numPrims[bgfx::Topology::TriStrip];
     for (uint16_t l_u16I = 0; l_u16I < l_pS->numViews; l_u16I++) {
         const bgfx::ViewStats& l_oV = l_pS->viewStats[l_u16I];
-        BgfxViewStats l_oOne;
+        sBgfxViewStats l_oOne;
         l_oOne.m_pszName = l_oV.name;
         l_oOne.m_u16Id = l_oV.view;
         l_oOne.m_dGpuMs = l_pS->gpuTimerFreq > 0 ? double(l_oV.gpuTimeEnd - l_oV.gpuTimeBegin) * 1000.0 / double(l_pS->gpuTimerFreq) : 0;

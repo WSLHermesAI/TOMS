@@ -15,6 +15,16 @@
 
 ## ▶ Next Step
 
+**Type names, the hero in first person, default vs player settings** (2026-12-05; [DAILY_2026-12-05.md](DAILY_2026-12-05.md); [project 12](../12_CPP_NAMING.md) §3b, [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md)):
+- A new C++ rule: `c` class, `s` struct, `e` enum (nested too). 869 project types renamed by `tools/naming/rename_types.py`;
+  third-party untouched; Release and Debug build. The stale log macros (`TOMS_LOG_WARN`, ...) fixed.
+- First person: a wall right behind the hero no longer hides him (the camera keeps its place, the wall see-through).
+  The default camera is 2.65 m up, 1.35 m back, 47° down.
+- `stage3d.json` is the default file; `settings.json` `"gameplayDebug"` keeps only what the player changed. The owner's
+  Debug save had an old camera overriding the defaults: removed.
+- Phone UI bigger and held screen arrows (committed earlier as `3ef24db`). Changed-only 6 of 401, all passed.
+- **Owner:** a new game in the Debug build; the slow phone's details; the 63 older variable names.
+
 **The web build fast again** (2026-12-03, evening; [DAILY_2026-12-03.md](DAILY_2026-12-03.md) #25-27; [engine 01](../../engine/01_ARCHITECTURE.md) §6.1):
 - It was not stuck at "Linking toms_game.html": Asyncify (on since WebGPU only) rewrote most of the game in a silent
   `wasm-opt` step. Now only WebGPU's start-up path (`src/game/web/asyncify_only.txt`), with native wasm exceptions:

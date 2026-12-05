@@ -28,7 +28,7 @@ bgfx::VertexLayout& f_ImguiLayout() {
 
 }  // namespace
 
-bool ImGuiBgfx::f_Init() {
+bool cImGuiBgfx::f_Init() {
     if (m_bReady) return true;
     IMGUI_CHECKVERSION();
     if (!ImGui::GetCurrentContext()) ImGui::CreateContext();
@@ -44,13 +44,13 @@ bool ImGuiBgfx::f_Init() {
                                      bgfx::copy(l_pPixels, (uint32_t)(l_iW * l_iH * 4))).idx;
     l_oIo.Fonts->SetTexID((ImTextureID)(uintptr_t)m_u16FontTex);
 
-    m_u16Program = f_CreateEmbeddedProgram(ShaderProgram::ImGui).idx;
+    m_u16Program = f_CreateEmbeddedProgram(eShaderProgram::ImGui).idx;
     m_u16Sampler = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler).idx;
     m_bReady = m_u16Program != UINT16_MAX;
     return m_bReady;
 }
 
-void ImGuiBgfx::f_Shutdown() {
+void cImGuiBgfx::f_Shutdown() {
     if (m_u16FontTex != UINT16_MAX) bgfx::destroy(bgfx::TextureHandle{m_u16FontTex});
     if (m_u16Program != UINT16_MAX) bgfx::destroy(bgfx::ProgramHandle{m_u16Program});
     if (m_u16Sampler != UINT16_MAX) bgfx::destroy(bgfx::UniformHandle{m_u16Sampler});
@@ -59,7 +59,7 @@ void ImGuiBgfx::f_Shutdown() {
     m_bReady = false;
 }
 
-void ImGuiBgfx::f_NewFrame(uint32_t l_uWidth, uint32_t l_uHeight, float l_fDtSeconds, const Input& l_oIn) {
+void cImGuiBgfx::f_NewFrame(uint32_t l_uWidth, uint32_t l_uHeight, float l_fDtSeconds, const sInput& l_oIn) {
     m_uWidth = l_uWidth;
     m_uHeight = l_uHeight;
     ImGuiIO& l_oIo = ImGui::GetIO();
@@ -71,7 +71,7 @@ void ImGuiBgfx::f_NewFrame(uint32_t l_uWidth, uint32_t l_uHeight, float l_fDtSec
     ImGui::NewFrame();
 }
 
-void ImGuiBgfx::f_Render(uint16_t l_u16ViewId) {
+void cImGuiBgfx::f_Render(uint16_t l_u16ViewId) {
     ImGui::Render();
     ImDrawData* l_pDd = ImGui::GetDrawData();
     if (!m_bReady || !l_pDd || l_pDd->CmdListsCount == 0) return;

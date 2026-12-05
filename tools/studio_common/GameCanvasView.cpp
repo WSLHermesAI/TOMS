@@ -18,20 +18,20 @@
 #include <cstring>
 #include <tuple>
 
-using toms::next::BgfxRenderer;
+using toms::next::cBgfxRenderer;
 
 namespace {
 
 // The one bgfx and renderer of the process, shared by its game canvases.
-struct Host {
-    std::unique_ptr<BgfxRenderer> m_upRen;
-    GameCanvasView* m_pCurrent = nullptr;   // the canvas bgfx renders into now
+struct sHost {
+    std::unique_ptr<cBgfxRenderer> m_upRen;
+    cGameCanvasView* m_pCurrent = nullptr;   // the canvas bgfx renders into now
     int m_iCanvases = 0;                    // game canvases alive
     bool m_bFailed = false;
 };
-Host& f_Host()
+sHost& f_Host()
 {
-    static Host l_oH;
+    static sHost l_oH;
     return l_oH;
 }
 
@@ -49,7 +49,7 @@ std::vector<uint8_t> f_StraightRgba(const QImage& l_oImg, int& l_iW, int& l_iH)
 
 // ---- GameScene -------------------------------------------------------------------------------------
 
-glm::mat3 GameScene::f_Placement(const QTransform& l_oT)
+glm::mat3 sGameScene::f_Placement(const QTransform& l_oT)
 {
     glm::mat3 l_mat3M(1.0f);
     l_mat3M[0][0] = float(l_oT.m11());
@@ -61,9 +61,9 @@ glm::mat3 GameScene::f_Placement(const QTransform& l_oT)
     return l_mat3M;
 }
 
-void GameScene::f_Quad(const QPointF& l_oA, const QPointF& l_oB, const QPointF& l_oC, const QPointF& l_oD, const QColor& l_oCol) const
+void sGameScene::f_Quad(const QPointF& l_oA, const QPointF& l_oB, const QPointF& l_oC, const QPointF& l_oD, const QColor& l_oCol) const
 {
-    Quad l_oQ;
+    sQuad l_oQ;
     l_oQ.m_bSolid = true;
     l_oQ.m_bHasCorners = true;
     const QPointF l_arrP[4] = {l_oA, l_oB, l_oC, l_oD};
@@ -80,9 +80,9 @@ void GameScene::f_Quad(const QPointF& l_oA, const QPointF& l_oB, const QPointF& 
     m_oRen.f_DrawSprite(l_oQ);
 }
 
-void GameScene::f_Rect(const QRectF& l_oR, const QColor& l_oCol) const { f_Quad(l_oR.topLeft(), l_oR.topRight(), l_oR.bottomRight(), l_oR.bottomLeft(), l_oCol); }
+void sGameScene::f_Rect(const QRectF& l_oR, const QColor& l_oCol) const { f_Quad(l_oR.topLeft(), l_oR.topRight(), l_oR.bottomRight(), l_oR.bottomLeft(), l_oCol); }
 
-void GameScene::f_Line(const QPointF& l_oA, const QPointF& l_oB, double l_dW, const QColor& l_oCol) const
+void sGameScene::f_Line(const QPointF& l_oA, const QPointF& l_oB, double l_dW, const QColor& l_oCol) const
 {
     const QPointF l_oV = l_oB - l_oA;
     const double l_dLen = std::hypot(l_oV.x(), l_oV.y());
@@ -91,10 +91,10 @@ void GameScene::f_Line(const QPointF& l_oA, const QPointF& l_oB, double l_dW, co
     f_Quad(l_oA + l_oN, l_oB + l_oN, l_oB - l_oN, l_oA - l_oN, l_oCol);
 }
 
-void GameScene::f_Image(uint16_t l_u16Texture, const QRectF& l_oR, const QRectF& l_oUv, float l_fAlpha) const
+void sGameScene::f_Image(uint16_t l_u16Texture, const QRectF& l_oR, const QRectF& l_oUv, float l_fAlpha) const
 {
     if (l_u16Texture == g_u16SpriteAtlasTexture) return;
-    Quad l_oQ;
+    sQuad l_oQ;
     l_oQ.m_arrRect[0] = float(l_oR.x()); l_oQ.m_arrRect[1] = float(l_oR.y()); l_oQ.m_arrRect[2] = float(l_oR.width()); l_oQ.m_arrRect[3] = float(l_oR.height());
     l_oQ.m_arrUv[0] = float(l_oUv.left()); l_oQ.m_arrUv[1] = float(l_oUv.top()); l_oQ.m_arrUv[2] = float(l_oUv.right()); l_oQ.m_arrUv[3] = float(l_oUv.bottom());
     l_oQ.m_arrTint[0] = l_oQ.m_arrTint[1] = l_oQ.m_arrTint[2] = 1;
@@ -105,14 +105,14 @@ void GameScene::f_Image(uint16_t l_u16Texture, const QRectF& l_oR, const QRectF&
 
 // ---- GameTextures ----------------------------------------------------------------------------------
 
-void GameTextures::f_Attach(BgfxRenderer* l_pRen)
+void cGameTextures::f_Attach(cBgfxRenderer* l_pRen)
 {
     if (l_pRen == m_pRen) return;
     f_Clear();
     m_pRen = l_pRen;
 }
 
-void GameTextures::f_Clear()
+void cGameTextures::f_Clear()
 {
     if (m_pRen)
         for (uint16_t l_u16T : m_vAll) m_pRen->f_ReleaseTexture(l_u16T);
@@ -122,7 +122,7 @@ void GameTextures::f_Clear()
     m_upSet.reset();
 }
 
-uint16_t GameTextures::f_Upload(const QImage& l_oImg)
+uint16_t cGameTextures::f_Upload(const QImage& l_oImg)
 {
     if (!m_pRen || l_oImg.isNull()) return g_u16SpriteAtlasTexture;
     int l_iW = 0, l_iH = 0;
@@ -132,9 +132,9 @@ uint16_t GameTextures::f_Upload(const QImage& l_oImg)
     return l_u16T;
 }
 
-uint16_t GameTextures::f_Cached(const QString& l_oKey, const QImage& l_oImg)
+uint16_t cGameTextures::f_Cached(const QString& l_oKey, const QImage& l_oImg)
 {
-    for (Cached& l_oC : m_vCached)
+    for (sCached& l_oC : m_vCached)
         if (l_oC.m_oKey == l_oKey) {
             if (l_oC.m_i64CacheKey == l_oImg.cacheKey()) return l_oC.m_u16Tex;
             if (m_pRen && l_oC.m_u16Tex != g_u16SpriteAtlasTexture) {
@@ -149,24 +149,24 @@ uint16_t GameTextures::f_Cached(const QString& l_oKey, const QImage& l_oImg)
     return m_vCached.back().m_u16Tex;
 }
 
-void GameTextures::f_SetAtlases(const std::vector<std::tuple<std::string, std::string, const toms::AtlasFile*>>& l_vAtlases)
+void cGameTextures::f_SetAtlases(const std::vector<std::tuple<std::string, std::string, const toms::sAtlasFile*>>& l_vAtlases)
 {
     // Only the atlas textures go; cached images stay.
     std::vector<uint16_t> l_vKeep;
-    for (const Cached& l_oC : m_vCached) l_vKeep.push_back(l_oC.m_u16Tex);
+    for (const sCached& l_oC : m_vCached) l_vKeep.push_back(l_oC.m_u16Tex);
     if (m_pRen)
         for (uint16_t l_u16T : m_vAll)
             if (std::find(l_vKeep.begin(), l_vKeep.end(), l_u16T) == l_vKeep.end()) m_pRen->f_ReleaseTexture(l_u16T);
     m_vAll = l_vKeep;
     m_vAtlases.clear();
-    m_upSet = std::make_unique<toms::anim::AtlasSet>();
+    m_upSet = std::make_unique<toms::anim::sAtlasSet>();
     if (!m_pRen) return;
     for (const auto& [l_strId, l_strPath, l_pParsed] : l_vAtlases) {
         if (!l_pParsed) continue;
-        auto l_upAtlas = std::make_unique<toms::AtlasFile>(*l_pParsed);
+        auto l_upAtlas = std::make_unique<toms::sAtlasFile>(*l_pParsed);
         const QDir l_oDir = QFileInfo(QString::fromStdString(l_strPath)).absoluteDir();
         std::vector<uint16_t> l_vPages;
-        for (toms::AtlasPage& l_oPg : l_upAtlas->m_vPages) {
+        for (toms::sAtlasPage& l_oPg : l_upAtlas->m_vPages) {
             const QImage l_oImg(l_oDir.filePath(QString::fromStdString(l_oPg.m_strFile)));
             const uint16_t l_u16T = f_Upload(l_oImg);
             if (l_oPg.m_strFilter.rfind("Linear", 0) == 0) m_pRen->f_SetTextureFilter(l_u16T, true);
@@ -184,8 +184,8 @@ void GameTextures::f_SetAtlases(const std::vector<std::tuple<std::string, std::s
 
 // ---- GameCanvasView --------------------------------------------------------------------------------
 
-GameCanvasView::GameCanvasView(bool l_bGameRenderer, QWidget* l_pParent)
-    : CanvasView(l_pParent)
+cGameCanvasView::cGameCanvasView(bool l_bGameRenderer, QWidget* l_pParent)
+    : cCanvasView(l_pParent)
     , m_bWanted(l_bGameRenderer && !f_Host().m_bFailed)
 {
     if (m_bWanted) {   // bgfx renders into this widget's own native window
@@ -196,11 +196,11 @@ GameCanvasView::GameCanvasView(bool l_bGameRenderer, QWidget* l_pParent)
     }
 }
 
-GameCanvasView::~GameCanvasView()
+cGameCanvasView::~cGameCanvasView()
 {
     if (!m_bWanted) return;
     f_ReleaseGameRenderer();
-    Host& l_oH = f_Host();
+    sHost& l_oH = f_Host();
     if (--l_oH.m_iCanvases == 0 && l_oH.m_upRen) {   // the last game canvas: bgfx goes, while a native window still exists
         l_oH.m_upRen->f_Destroy();
         l_oH.m_upRen.reset();
@@ -208,23 +208,23 @@ GameCanvasView::~GameCanvasView()
     }
 }
 
-bool GameCanvasView::f_GameRendererWanted(const QString& l_oApp)
+bool cGameCanvasView::f_GameRendererWanted(const QString& l_oApp)
 {
     const QString l_oPlatform = QGuiApplication::platformName();
     if (l_oPlatform == QLatin1String("offscreen") || l_oPlatform == QLatin1String("minimal")) return false;
     return QSettings(QStringLiteral("TOMS"), l_oApp).value(QStringLiteral("preview/gameRenderer"), true).toBool();
 }
 
-QString GameCanvasView::f_RendererName() const
+QString cGameCanvasView::f_RendererName() const
 {
     return m_bActive ? tr("%1 (game renderer)").arg(QString::fromStdString(toms::next::f_BgfxHostRendererName())) : tr("QPainter");
 }
 
-QPaintEngine* GameCanvasView::paintEngine() const { return m_bWanted && !m_bFailed ? nullptr : CanvasView::paintEngine(); }
+QPaintEngine* cGameCanvasView::paintEngine() const { return m_bWanted && !m_bFailed ? nullptr : cCanvasView::paintEngine(); }
 
-BgfxRenderer* GameCanvasView::f_GameRenderer() const { return m_bActive ? f_Host().m_upRen.get() : nullptr; }
+cBgfxRenderer* cGameCanvasView::f_GameRenderer() const { return m_bActive ? f_Host().m_upRen.get() : nullptr; }
 
-bool GameCanvasView::f_SaveGameRendererShot(const QString& l_oPath)
+bool cGameCanvasView::f_SaveGameRendererShot(const QString& l_oPath)
 {
     if (!m_bActive) return false;
     m_oShotPath = l_oPath;
@@ -232,15 +232,15 @@ bool GameCanvasView::f_SaveGameRendererShot(const QString& l_oPath)
     return true;
 }
 
-QImage GameCanvasView::f_RenderOffscreen(int l_iW, int l_iH, const std::function<void(const GameScene&)>& l_fnDraw)
+QImage cGameCanvasView::f_RenderOffscreen(int l_iW, int l_iH, const std::function<void(const sGameScene&)>& l_fnDraw)
 {
     if (!f_Attach() || l_iW <= 0 || l_iH <= 0 || l_iW > 4096 || l_iH > 4096) return QImage();
-    BgfxRenderer& l_oRen = *f_Host().m_upRen;
+    cBgfxRenderer& l_oRen = *f_Host().m_upRen;
     l_oRen.f_SetCapture(uint16_t(l_iW), uint16_t(l_iH));
-    BgfxRenderer::f_SetDesignSizeExact(uint32_t(l_iW), uint32_t(l_iH));
+    cBgfxRenderer::f_SetDesignSizeExact(uint32_t(l_iW), uint32_t(l_iH));
     l_oRen.f_SetDeviceSize(uint32_t(l_iW), uint32_t(l_iH));
     l_oRen.begin();
-    l_fnDraw(GameScene{l_oRen, double(l_iW), double(l_iH)});
+    l_fnDraw(sGameScene{l_oRen, double(l_iW), double(l_iH)});
     l_oRen.end();
     const uint32_t l_uReady = l_oRen.f_CaptureFrame();
     QImage l_oOut;
@@ -259,36 +259,36 @@ QImage GameCanvasView::f_RenderOffscreen(int l_iW, int l_iH, const std::function
     return l_oOut;
 }
 
-bool GameCanvasView::event(QEvent* l_pE)
+bool cGameCanvasView::event(QEvent* l_pE)
 {
     if (l_pE->type() == QEvent::WinIdChange && m_bActive && f_Host().m_pCurrent == this) {
         f_Host().m_pCurrent = nullptr;   // attach() points bgfx at the new window handle
         update();
     }
-    return CanvasView::event(l_pE);
+    return cCanvasView::event(l_pE);
 }
 
-void GameCanvasView::showEvent(QShowEvent* l_pE)
+void cGameCanvasView::showEvent(QShowEvent* l_pE)
 {
-    CanvasView::showEvent(l_pE);
+    cCanvasView::showEvent(l_pE);
     if (m_bWanted && !m_bFailed) update();
 }
 
-void GameCanvasView::resizeEvent(QResizeEvent* l_pE)
+void cGameCanvasView::resizeEvent(QResizeEvent* l_pE)
 {
-    CanvasView::resizeEvent(l_pE);
+    cCanvasView::resizeEvent(l_pE);
     if (m_bActive && f_Host().m_pCurrent == this)
         toms::next::f_BgfxHostReset(uint32_t(std::lround(width() * devicePixelRatioF())), uint32_t(std::lround(height() * devicePixelRatioF())));
 }
 
 // Starts bgfx on this window (the first canvas), or moves it here (another canvas was current).
-bool GameCanvasView::f_Attach()
+bool cGameCanvasView::f_Attach()
 {
-    Host& l_oH = f_Host();
+    sHost& l_oH = f_Host();
     if (!m_bWanted || m_bFailed || !isVisible()) return false;
     const uint32_t l_uPw = uint32_t(std::lround(width() * devicePixelRatioF())), l_uPh = uint32_t(std::lround(height() * devicePixelRatioF()));
     if (!l_oH.m_upRen) {
-        toms::next::BgfxHostConfig l_oCfg;
+        toms::next::sBgfxHostConfig l_oCfg;
         l_oCfg.m_pNativeWindow = reinterpret_cast<void*>(winId());
         l_oCfg.m_uWidth = l_uPw;
         l_oCfg.m_uHeight = l_uPh;
@@ -302,7 +302,7 @@ bool GameCanvasView::f_Attach()
             emit f_RendererChanged();
             return false;
         }
-        l_oH.m_upRen = std::make_unique<BgfxRenderer>();
+        l_oH.m_upRen = std::make_unique<cBgfxRenderer>();
         l_oH.m_upRen->f_Init(l_uPw, l_uPh);
         l_oH.m_pCurrent = this;
     } else if (l_oH.m_pCurrent != this) {
@@ -317,10 +317,10 @@ bool GameCanvasView::f_Attach()
     return true;
 }
 
-void GameCanvasView::f_ReleaseGameRenderer()
+void cGameCanvasView::f_ReleaseGameRenderer()
 {
     if (!m_bActive) return;
-    Host& l_oH = f_Host();
+    sHost& l_oH = f_Host();
     f_GameRendererChanged(nullptr);   // the subclass releases its textures (and GPU particle emitters)
     if (m_u16Overlay != g_u16SpriteAtlasTexture) l_oH.m_upRen->f_ReleaseTexture(m_u16Overlay);
     m_u16Overlay = g_u16SpriteAtlasTexture;
@@ -328,24 +328,24 @@ void GameCanvasView::f_ReleaseGameRenderer()
     m_bActive = false;
 }
 
-void GameCanvasView::paintEvent(QPaintEvent* l_pE)
+void cGameCanvasView::paintEvent(QPaintEvent* l_pE)
 {
     if (!m_bWanted || m_bFailed || !f_Attach()) {
-        CanvasView::paintEvent(l_pE);
+        cCanvasView::paintEvent(l_pE);
         return;
     }
     if (m_bHold) return;
-    BgfxRenderer& l_oRen = *f_Host().m_upRen;
+    cBgfxRenderer& l_oRen = *f_Host().m_upRen;
     f_PreparePaint();
     const double l_dDpr = devicePixelRatioF();
     const uint32_t l_uPw = uint32_t(std::lround(width() * l_dDpr)), l_uPh = uint32_t(std::lround(height() * l_dDpr));
-    BgfxRenderer::f_SetDesignSizeExact(uint32_t(width()), uint32_t(height()));   // design space = the widget
+    cBgfxRenderer::f_SetDesignSizeExact(uint32_t(width()), uint32_t(height()));   // design space = the widget
     l_oRen.f_SetDeviceSize(l_uPw, l_uPh);
     l_oRen.begin();
-    const GameScene l_oS{l_oRen, double(width()), double(height())};
+    const sGameScene l_oS{l_oRen, double(width()), double(height())};
 
     // The background, as CanvasView::paintBackground.
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     l_oS.f_Rect(QRectF(0, 0, width(), height()), l_oTc.m_oCanvasBackground);
     const QRectF l_oArea = f_ToWidget(f_ContentRect()).intersected(QRectF(0, 0, width(), height()));
     if (f_DrawCheckerboard() && !l_oArea.isEmpty()) {

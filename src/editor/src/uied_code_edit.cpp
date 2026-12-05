@@ -18,25 +18,25 @@ QTextCharFormat f_Fmt(const QColor& l_oC, bool l_bBold = false, bool l_bItalic =
     return l_oF;
 }
 
-class LineNumbers : public QWidget {
+class cLineNumbers : public QWidget {
 public:
-    explicit LineNumbers(UiCodeEdit* l_pEdit) : QWidget(l_pEdit), m_pEdit(l_pEdit) {}
+    explicit cLineNumbers(cUiCodeEdit* l_pEdit) : QWidget(l_pEdit), m_pEdit(l_pEdit) {}
     QSize sizeHint() const override { return QSize(m_pEdit->f_LineNumberWidth(), 0); }
 
 protected:
     void paintEvent(QPaintEvent* l_pE) override { m_pEdit->f_PaintLineNumbers(l_pE); }
 
 private:
-    UiCodeEdit* m_pEdit;
+    cUiCodeEdit* m_pEdit;
 };
 
 }  // namespace
 
-UiHighlighter::UiHighlighter(QTextDocument* l_pDoc, Kind l_eKind) : QSyntaxHighlighter(l_pDoc), m_eKind(l_eKind) {
+cUiHighlighter::cUiHighlighter(QTextDocument* l_pDoc, eKind l_eKind) : QSyntaxHighlighter(l_pDoc), m_eKind(l_eKind) {
     const QColor l_oTag(0x4f, 0x9d, 0xde), l_oAttr(0xc5, 0x86, 0xc0), l_oStr(0xce, 0x91, 0x78), l_oBind(0xd7, 0xba, 0x7d),
         l_oSel(0xd7, 0xba, 0x7d), l_oProp(0x4f, 0xc1, 0xff), l_oNum(0xb5, 0xce, 0xa8), l_oAt(0xc5, 0x86, 0xc0);
     m_oComment = f_Fmt(QColor(0x6a, 0x99, 0x55), false, true);
-    if (l_eKind == Kind::Rml) {
+    if (l_eKind == eKind::Rml) {
         m_vRules.push_back({QRegularExpression(QStringLiteral(R"(</?([\w-]+))")), f_Fmt(l_oTag, true), 0});
         m_vRules.push_back({QRegularExpression(QStringLiteral(R"(\b([\w-]+)\s*=)")), f_Fmt(l_oAttr), 1});
         m_vRules.push_back({QRegularExpression(QStringLiteral(R"("[^"]*")")), f_Fmt(l_oStr), 0});
@@ -50,13 +50,13 @@ UiHighlighter::UiHighlighter(QTextDocument* l_pDoc, Kind l_eKind) : QSyntaxHighl
     }
 }
 
-void UiHighlighter::highlightBlock(const QString& l_oText) {
-    for (const Rule& l_oR : m_vRules)
+void cUiHighlighter::highlightBlock(const QString& l_oText) {
+    for (const sRule& l_oR : m_vRules)
         for (auto l_oIt = l_oR.m_oRe.globalMatch(l_oText); l_oIt.hasNext();) {
             const QRegularExpressionMatch l_oM = l_oIt.next();
             setFormat(l_oM.capturedStart(l_oR.m_iGroup), l_oM.capturedLength(l_oR.m_iGroup), l_oR.m_oFmt);
         }
-    if (m_eKind == Kind::Rcss) {   // a colour shows itself: #rrggbb(aa) on its own colour
+    if (m_eKind == eKind::Rcss) {   // a colour shows itself: #rrggbb(aa) on its own colour
         static const QRegularExpression l_oHex(QStringLiteral(R"(#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b)"));
         for (auto l_oIt = l_oHex.globalMatch(l_oText); l_oIt.hasNext();) {
             const QRegularExpressionMatch l_oM = l_oIt.next();
@@ -70,8 +70,8 @@ void UiHighlighter::highlightBlock(const QString& l_oText) {
         }
     }
     // comments last: /* */ in .rcss, <!-- --> in .rml, possibly over several lines
-    const QString l_oOpen = m_eKind == Kind::Rcss ? QStringLiteral("/*") : QStringLiteral("<!--");
-    const QString l_oClose = m_eKind == Kind::Rcss ? QStringLiteral("*/") : QStringLiteral("-->");
+    const QString l_oOpen = m_eKind == eKind::Rcss ? QStringLiteral("/*") : QStringLiteral("<!--");
+    const QString l_oClose = m_eKind == eKind::Rcss ? QStringLiteral("*/") : QStringLiteral("-->");
     setCurrentBlockState(0);
     int l_iStart = previousBlockState() == 1 ? 0 : l_oText.indexOf(l_oOpen);
     while (l_iStart >= 0) {
@@ -88,7 +88,7 @@ void UiHighlighter::highlightBlock(const QString& l_oText) {
     }
 }
 
-UiCodeEdit::UiCodeEdit(QWidget* l_pParent) : QPlainTextEdit(l_pParent), m_pNumbers(new LineNumbers(this)) {
+cUiCodeEdit::cUiCodeEdit(QWidget* l_pParent) : QPlainTextEdit(l_pParent), m_pNumbers(new cLineNumbers(this)) {
     QFont l_oMono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     l_oMono.setPointSizeF(10.5);
     setFont(l_oMono);
@@ -102,21 +102,21 @@ UiCodeEdit::UiCodeEdit(QWidget* l_pParent) : QPlainTextEdit(l_pParent), m_pNumbe
     f_UpdateMargins();
 }
 
-int UiCodeEdit::f_LineNumberWidth() const {
+int cUiCodeEdit::f_LineNumberWidth() const {
     int l_iDigits = 1;
     for (int l_iN = qMax(1, blockCount()); l_iN >= 10; l_iN /= 10) l_iDigits++;
     return 14 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * qMax(3, l_iDigits);
 }
 
-void UiCodeEdit::f_UpdateMargins() { setViewportMargins(f_LineNumberWidth(), 0, 0, 0); }
+void cUiCodeEdit::f_UpdateMargins() { setViewportMargins(f_LineNumberWidth(), 0, 0, 0); }
 
-void UiCodeEdit::resizeEvent(QResizeEvent* l_pE) {
+void cUiCodeEdit::resizeEvent(QResizeEvent* l_pE) {
     QPlainTextEdit::resizeEvent(l_pE);
     const QRect l_oCr = contentsRect();
     m_pNumbers->setGeometry(QRect(l_oCr.left(), l_oCr.top(), f_LineNumberWidth(), l_oCr.height()));
 }
 
-void UiCodeEdit::f_PaintLineNumbers(QPaintEvent* l_pE) {
+void cUiCodeEdit::f_PaintLineNumbers(QPaintEvent* l_pE) {
     QPainter l_oP(m_pNumbers);
     l_oP.fillRect(l_pE->rect(), palette().alternateBase());
     QTextBlock l_oBlock = firstVisibleBlock();
@@ -136,7 +136,7 @@ void UiCodeEdit::f_PaintLineNumbers(QPaintEvent* l_pE) {
     }
 }
 
-void UiCodeEdit::f_GoToLine(int l_iLine) {
+void cUiCodeEdit::f_GoToLine(int l_iLine) {
     const QTextBlock l_oB = document()->findBlockByNumber(qMax(0, l_iLine - 1));
     if (!l_oB.isValid()) return;
     QTextCursor l_oC(l_oB);   // the line selected, the cursor at its start: the view stays at the left edge
@@ -148,7 +148,7 @@ void UiCodeEdit::f_GoToLine(int l_iLine) {
     setFocus();
 }
 
-void UiCodeEdit::keyPressEvent(QKeyEvent* l_pE) {
+void cUiCodeEdit::keyPressEvent(QKeyEvent* l_pE) {
     if (l_pE->key() == Qt::Key_Tab && !(l_pE->modifiers() & (Qt::ControlModifier | Qt::AltModifier))) {
         insertPlainText(QStringLiteral("    "));
         return;

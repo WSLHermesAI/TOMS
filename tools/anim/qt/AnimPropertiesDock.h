@@ -5,7 +5,7 @@
 
 #include <QDockWidget>
 
-class AnimAtlasesPanel;
+class cAnimAtlasesPanel;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -19,35 +19,35 @@ class QToolButton;
 // the playhead with a key indicator per channel (filled = key here, hollow = animated but no key
 // here, dotted = no track; click to remove / add a key), plus the ease of the key at or before
 // the playhead per interpolated channel.
-class AnimPropertiesDock : public QDockWidget
+class cAnimPropertiesDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    explicit AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cAnimPropertiesDock(cAnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
     // The key indicator button of a channel (selftest / tests).
-    QToolButton* f_KeyButton(animed::Channel l_eC) const { return m_arrKey[int(l_eC)]; }
+    QToolButton* f_KeyButton(animed::eChannel l_eC) const { return m_arrKey[int(l_eC)]; }
     QDoubleSpinBox* f_PosXSpin() const { return m_arrPos[0]; }
     QComboBox* f_SpriteCombo() const { return m_pSprite; }   // the rest sprite picker
-    AnimAtlasesPanel* f_AtlasesPanel() const { return m_pAtlases; }
+    cAnimAtlasesPanel* f_AtlasesPanel() const { return m_pAtlases; }
 
 private:
     void f_Refresh();
     void f_RefreshPlayhead();
-    void f_CommitChannel(animed::Channel l_eC);
-    QToolButton* f_MakeKeyButton(animed::Channel l_eC, QWidget* l_pParent);
+    void f_CommitChannel(animed::eChannel l_eC);
+    QToolButton* f_MakeKeyButton(animed::eChannel l_eC, QWidget* l_pParent);
 
-    QString f_SkinInfo(const toms::anim::Node& l_oN) const;   // the Skin row's note
+    QString f_SkinInfo(const toms::anim::sNode& l_oN) const;   // the Skin row's note
 public:
     QString f_SkinInfoText() const;   // the note as shown ("" when hidden; the selftest)
     bool f_BonesOutsideShown() const;   // the "bones outside" warning is up (the selftest)
     QSpinBox* f_MeshGridBox() const { return m_pMeshCols; }   // cells across (and m_meshRows down)
 private:
-    AnimDocument* m_pDoc;
+    cAnimDocument* m_pDoc;
     bool m_bUpdating = false;
-    ClipFields m_oClip;
-    AnimAtlasesPanel* m_pAtlases;
+    sClipFields m_oClip;
+    cAnimAtlasesPanel* m_pAtlases;
     QGroupBox *m_pNodeBox, *m_pPlayBox, *m_pEaseBox;
     QLineEdit* m_pName;
     QComboBox* m_pSprite;
@@ -74,7 +74,7 @@ private:
     QSpinBox* m_pTrailCount;
     QDoubleSpinBox *m_pTrailGap, *m_arrTrailColor[4], *m_pTrailStrength;
     QCheckBox* m_pTrailAdd;
-    void f_RefreshEffect(const toms::anim::Node* l_pN);
+    void f_RefreshEffect(const toms::anim::sNode* l_pN);
     QLabel* m_pPlayLabel;
     QDoubleSpinBox *m_arrPos[3], *m_arrRot[3], *m_arrScale[3], *m_arrColor[4];   // x, y, z
     QLabel* m_pSpriteHere;

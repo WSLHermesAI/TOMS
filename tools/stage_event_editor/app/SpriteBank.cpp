@@ -14,10 +14,10 @@ std::string f_ReadAll(const QString& l_oPath) {
 }
 }  // namespace
 
-void SpriteBank::f_Load(const QString& l_oTomsRoot) {
+void cSpriteBank::f_Load(const QString& l_oTomsRoot) {
     m_oRoot = l_oTomsRoot;
     m_oAtlasPath = l_oTomsRoot + QStringLiteral("/assets/media/atlas/game.atlas");
-    m_oAtlas = toms::AtlasFile();
+    m_oAtlas = toms::sAtlasFile();
     m_oPages.clear();
     m_oCut.clear();
     m_oTinted.clear();
@@ -28,7 +28,7 @@ void SpriteBank::f_Load(const QString& l_oTomsRoot) {
         return;
     }
     const QDir l_oDir = QFileInfo(m_oAtlasPath).absoluteDir();
-    for (toms::AtlasPage& l_oPg : m_oAtlas.m_vPages) {
+    for (toms::sAtlasPage& l_oPg : m_oAtlas.m_vPages) {
         QImage l_oImg(l_oDir.filePath(QString::fromStdString(l_oPg.m_strFile)));
         l_oImg = l_oImg.convertToFormat(QImage::Format_ARGB32_Premultiplied);
         l_oPg.m_iW = l_oImg.width();
@@ -38,11 +38,11 @@ void SpriteBank::f_Load(const QString& l_oTomsRoot) {
     m_oAtlas.f_ComputeUVs();
 }
 
-QImage SpriteBank::f_Image(const QString& l_oSprite) const {
+QImage cSpriteBank::f_Image(const QString& l_oSprite) const {
     auto l_oIt = m_oCut.find(l_oSprite);
     if (l_oIt != m_oCut.end()) return *l_oIt;
     QImage l_oOut;
-    if (const toms::AtlasRegion* l_pR = m_oAtlas.f_Find(l_oSprite.toStdString()); l_pR && l_pR->m_iPage >= 0 && l_pR->m_iPage < m_oPages.size()) {
+    if (const toms::sAtlasRegion* l_pR = m_oAtlas.f_Find(l_oSprite.toStdString()); l_pR && l_pR->m_iPage >= 0 && l_pR->m_iPage < m_oPages.size()) {
         const QImage& l_oPage = m_oPages[l_pR->m_iPage];
         l_oOut = l_pR->m_bRotated ? l_oPage.copy(l_pR->m_iX, l_pR->m_iY, l_pR->m_iH, l_pR->m_iW).transformed(QTransform().rotate(-90)) : l_oPage.copy(l_pR->m_iX, l_pR->m_iY, l_pR->m_iW, l_pR->m_iH);
     }
@@ -50,7 +50,7 @@ QImage SpriteBank::f_Image(const QString& l_oSprite) const {
     return l_oOut;
 }
 
-QImage SpriteBank::f_Tinted(const QString& l_oSprite, const float l_arrRgba[4]) const {
+QImage cSpriteBank::f_Tinted(const QString& l_oSprite, const float l_arrRgba[4]) const {
     const QString l_oKey = l_oSprite + QStringLiteral("|%1,%2,%3,%4").arg(l_arrRgba[0]).arg(l_arrRgba[1]).arg(l_arrRgba[2]).arg(l_arrRgba[3]);
     auto l_oIt = m_oTinted.find(l_oKey);
     if (l_oIt != m_oTinted.end()) return *l_oIt;
@@ -67,10 +67,10 @@ QImage SpriteBank::f_Tinted(const QString& l_oSprite, const float l_arrRgba[4]) 
     return l_oImg;
 }
 
-const SpriteBank::Anim* SpriteBank::f_Anim(const std::string& l_strFile) {
-    std::unique_ptr<Anim>& l_upSlot = m_mapAnims[l_strFile];
+const cSpriteBank::sAnim* cSpriteBank::f_Anim(const std::string& l_strFile) {
+    std::unique_ptr<sAnim>& l_upSlot = m_mapAnims[l_strFile];
     if (l_upSlot) return l_upSlot->m_bOk ? l_upSlot.get() : nullptr;
-    l_upSlot = std::make_unique<Anim>();
+    l_upSlot = std::make_unique<sAnim>();
     const QString l_oPath = m_oRoot + QStringLiteral("/assets/media/") + QString::fromStdString(l_strFile);
     l_upSlot->m_strPath = l_oPath.toStdString();
     std::string l_strErr;
@@ -79,11 +79,11 @@ const SpriteBank::Anim* SpriteBank::f_Anim(const std::string& l_strFile) {
         return nullptr;
     }
     const QDir l_oDir = QFileInfo(l_oPath).absoluteDir();
-    std::vector<toms::anim::AtlasRef> l_vRefs = l_upSlot->m_oFile.m_vAtlases;
+    std::vector<toms::anim::sAtlasRef> l_vRefs = l_upSlot->m_oFile.m_vAtlases;
     if (l_vRefs.empty()) l_vRefs.push_back({"game", "../atlas/game.atlas"});   // no atlas named: the game's own
-    for (const toms::anim::AtlasRef& l_oRef : l_vRefs) {
+    for (const toms::anim::sAtlasRef& l_oRef : l_vRefs) {
         const QString l_oAp = QDir::cleanPath(l_oDir.filePath(QString::fromStdString(l_oRef.m_strPath)));
-        auto l_spAtlas = std::make_shared<toms::AtlasFile>();
+        auto l_spAtlas = std::make_shared<toms::sAtlasFile>();
         if (!toms::f_ParseAtlas(f_ReadAll(l_oAp), *l_spAtlas, &l_strErr)) {
             std::fprintf(stderr, "[stage] cannot load the atlas %s\n", qPrintable(l_oAp));
             continue;
@@ -94,10 +94,10 @@ const SpriteBank::Anim* SpriteBank::f_Anim(const std::string& l_strFile) {
     return l_upSlot.get();
 }
 
-const toms::anim::Clip* SpriteBank::f_Clip(const std::string& l_strRef, const Anim** l_pOwner) {
+const toms::anim::sClip* cSpriteBank::f_Clip(const std::string& l_strRef, const sAnim** l_pOwner) {
     const size_t l_nHash = l_strRef.find('#');
     if (l_nHash == std::string::npos) return nullptr;
-    const Anim* l_pA = f_Anim(l_strRef.substr(0, l_nHash));
+    const sAnim* l_pA = f_Anim(l_strRef.substr(0, l_nHash));
     if (!l_pA) return nullptr;
     if (l_pOwner) *l_pOwner = l_pA;
     return l_pA->m_oFile.f_Find(l_strRef.substr(l_nHash + 1));

@@ -76,7 +76,7 @@ void f_Upload(bgfx::TextureHandle l_oTex, const std::vector<std::vector<uint16_t
 }
 
 // Preetham, Shirley, Smits, "A Practical Analytic Model for Daylight" (1999), appendix A.
-struct Perez {
+struct sPerez {
     glm::vec4 m_v4Y, m_v4X, m_v4Z;
     glm::vec3 m_v3E;
     glm::vec3 m_v3Zenith;
@@ -87,8 +87,8 @@ float f_PerezF(const glm::vec4& l_v4C, float l_fE, float l_fTheta, float l_fGamm
     return (1.0f + l_v4C.x * std::exp(l_v4C.y / l_fCos)) * (1.0f + l_v4C.z * std::exp(l_v4C.w * l_fGamma) + l_fE * l_fCosG * l_fCosG);
 }
 
-Perez f_MakePerez(float l_fT, float l_fSunTheta) {
-    Perez l_oP;
+sPerez f_MakePerez(float l_fT, float l_fSunTheta) {
+    sPerez l_oP;
     l_oP.m_v4Y = {0.1787f * l_fT - 1.4630f, -0.3554f * l_fT + 0.4275f, -0.0227f * l_fT + 5.3251f, 0.1206f * l_fT - 2.5771f};
     l_oP.m_v4X = {-0.0193f * l_fT - 0.2592f, -0.0665f * l_fT + 0.0008f, -0.0004f * l_fT + 0.2125f, -0.0641f * l_fT - 0.8989f};
     l_oP.m_v4Z = {-0.0167f * l_fT - 0.2608f, -0.0950f * l_fT + 0.0092f, -0.0079f * l_fT + 0.2102f, -0.0441f * l_fT - 1.6537f};
@@ -118,23 +118,23 @@ glm::vec3 f_SunColor(float l_fElevationDeg, float l_fT) {
 
 }  // namespace
 
-struct OceanRenderer::Impl {
-    struct Gpu {
-        Cascade m_oSim;
+struct cOceanRenderer::sImpl {
+    struct sGpu {
+        cCascade m_oSim;
         bgfx::TextureHandle m_oDisp = BGFX_INVALID_HANDLE, m_oSlope = BGFX_INVALID_HANDLE;
         std::vector<std::vector<uint16_t>> m_vDispMips, m_vSlopeMips;   // RGBA16F, ready to upload
         std::vector<std::vector<float>> m_vDispWork, m_vSlopeWork;      // the smaller pictures as floats
     };
     bool f_Init(std::string& l_strError);
     void f_Shutdown();
-    void f_SetWaves(const WaveSettings& l_oW, const std::vector<CascadeSettings>& l_vCascades);
+    void f_SetWaves(const sWaveSettings& l_oW, const std::vector<sCascadeSettings>& l_vCascades);
     void f_SetGrid(int l_iColumns, int l_iRows);
     void f_Step(double l_dTime, float l_fDt);
-    void f_Draw(uint16_t l_u16View, const Look& l_oL, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight);
-    void f_FreeCascade(Gpu& l_oG);
+    void f_Draw(uint16_t l_u16View, const sLook& l_oL, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight);
+    void f_FreeCascade(sGpu& l_oG);
     void f_FreeGrid();
 
-    std::array<Gpu, OceanRenderer::m_iMaxCascades> m_arrCascades;
+    std::array<sGpu, cOceanRenderer::m_iMaxCascades> m_arrCascades;
     int m_iCascades = 0;
     bgfx::ProgramHandle m_oWater = BGFX_INVALID_HANDLE, m_oSky = BGFX_INVALID_HANDLE;
     bgfx::VertexBufferHandle m_oGridVb = BGFX_INVALID_HANDLE, m_oSkyVb = BGFX_INVALID_HANDLE;
@@ -151,15 +151,15 @@ struct OceanRenderer::Impl {
     float m_fSimMs = 0.0f, m_fUploadMs = 0.0f;
 };
 
-bool OceanRenderer::Impl::f_Init(std::string& l_strError) {
+bool cOceanRenderer::sImpl::f_Init(std::string& l_strError) {
     const bgfx::Caps* l_pCaps = bgfx::getCaps();
     // Only the plain 2D flag: bgfx does not set its vertex-texture flag on OpenGL, where every 4.3 driver can read them.
     if (!(l_pCaps->formats[bgfx::TextureFormat::RGBA16F] & BGFX_CAPS_FORMAT_TEXTURE_2D)) {
         l_strError = "this graphics card has no RGBA16F pictures";
         return false;
     }
-    m_oWater = next::f_CreateEmbeddedProgram(next::ShaderProgram::OceanWater);
-    m_oSky = next::f_CreateEmbeddedProgram(next::ShaderProgram::OceanSky);
+    m_oWater = next::f_CreateEmbeddedProgram(next::eShaderProgram::OceanWater);
+    m_oSky = next::f_CreateEmbeddedProgram(next::eShaderProgram::OceanSky);
     if (!bgfx::isValid(m_oWater) || !bgfx::isValid(m_oSky)) {
         l_strError = "no ocean shaders for this renderer";
         return false;
@@ -199,22 +199,22 @@ bool OceanRenderer::Impl::f_Init(std::string& l_strError) {
     return true;
 }
 
-void OceanRenderer::Impl::f_FreeCascade(Gpu& l_oG) {
+void cOceanRenderer::sImpl::f_FreeCascade(sGpu& l_oG) {
     if (bgfx::isValid(l_oG.m_oDisp)) bgfx::destroy(l_oG.m_oDisp);
     if (bgfx::isValid(l_oG.m_oSlope)) bgfx::destroy(l_oG.m_oSlope);
     l_oG.m_oDisp = BGFX_INVALID_HANDLE;
     l_oG.m_oSlope = BGFX_INVALID_HANDLE;
 }
 
-void OceanRenderer::Impl::f_FreeGrid() {
+void cOceanRenderer::sImpl::f_FreeGrid() {
     if (bgfx::isValid(m_oGridVb)) bgfx::destroy(m_oGridVb);
     if (bgfx::isValid(m_oGridIb)) bgfx::destroy(m_oGridIb);
     m_oGridVb = BGFX_INVALID_HANDLE;
     m_oGridIb = BGFX_INVALID_HANDLE;
 }
 
-void OceanRenderer::Impl::f_Shutdown() {
-    for (Gpu& l_oG : m_arrCascades) f_FreeCascade(l_oG);
+void cOceanRenderer::sImpl::f_Shutdown() {
+    for (sGpu& l_oG : m_arrCascades) f_FreeCascade(l_oG);
     f_FreeGrid();
     for (bgfx::ProgramHandle l_oP : {m_oWater, m_oSky})
         if (bgfx::isValid(l_oP)) bgfx::destroy(l_oP);
@@ -225,16 +225,16 @@ void OceanRenderer::Impl::f_Shutdown() {
         if (bgfx::isValid(l_oU)) bgfx::destroy(l_oU);
 }
 
-void OceanRenderer::Impl::f_SetWaves(const WaveSettings& l_oW, const std::vector<CascadeSettings>& l_vCascades) {
-    m_iCascades = std::min((int)l_vCascades.size(), OceanRenderer::m_iMaxCascades);
-    for (int l_iI = 0; l_iI < OceanRenderer::m_iMaxCascades; l_iI++) {
-        Gpu& l_oG = m_arrCascades[(size_t)l_iI];
+void cOceanRenderer::sImpl::f_SetWaves(const sWaveSettings& l_oW, const std::vector<sCascadeSettings>& l_vCascades) {
+    m_iCascades = std::min((int)l_vCascades.size(), cOceanRenderer::m_iMaxCascades);
+    for (int l_iI = 0; l_iI < cOceanRenderer::m_iMaxCascades; l_iI++) {
+        sGpu& l_oG = m_arrCascades[(size_t)l_iI];
         if (l_iI >= m_iCascades) {
             f_FreeCascade(l_oG);
-            l_oG.m_oSim = Cascade();
+            l_oG.m_oSim = cCascade();
             continue;
         }
-        const CascadeSettings& l_oC = l_vCascades[(size_t)l_iI];
+        const sCascadeSettings& l_oC = l_vCascades[(size_t)l_iI];
         // Each patch keeps its waves from 6 of its own wave numbers up to where the next smaller patch takes over; the
         // largest also keeps everything longer.
         const float l_fKMin = l_iI == 0 ? 0.0f : 6.0f * 2.0f * g_fPi / l_oC.m_fSize;
@@ -249,7 +249,7 @@ void OceanRenderer::Impl::f_SetWaves(const WaveSettings& l_oW, const std::vector
     }
 }
 
-void OceanRenderer::Impl::f_SetGrid(int l_iColumns, int l_iRows) {
+void cOceanRenderer::sImpl::f_SetGrid(int l_iColumns, int l_iRows) {
     if (l_iColumns == m_iColumns && l_iRows == m_iRows && bgfx::isValid(m_oGridVb)) return;
     f_FreeGrid();
     m_iColumns = l_iColumns;
@@ -278,18 +278,18 @@ void OceanRenderer::Impl::f_SetGrid(int l_iColumns, int l_iRows) {
     m_oGridIb = bgfx::createIndexBuffer(l_pI, BGFX_BUFFER_INDEX32);
 }
 
-void OceanRenderer::Impl::f_Step(double l_dTime, float l_fDt) {
+void cOceanRenderer::sImpl::f_Step(double l_dTime, float l_fDt) {
     using Clock = std::chrono::steady_clock;
     const auto l_oT0 = Clock::now();
     for (int l_iI = 0; l_iI < m_iCascades; l_iI++) m_arrCascades[(size_t)l_iI].m_oSim.f_Step(l_dTime, l_fDt);
     const auto l_oT1 = Clock::now();
-    JobSystem::f_ParallelFor(m_iCascades * 2, [&](int l_iJob) {
-        Gpu& l_oG = m_arrCascades[(size_t)(l_iJob / 2)];
+    cJobSystem::f_ParallelFor(m_iCascades * 2, [&](int l_iJob) {
+        sGpu& l_oG = m_arrCascades[(size_t)(l_iJob / 2)];
         if (l_iJob % 2 == 0) f_BuildMips(l_oG.m_oSim.f_Displacement(), l_oG.m_oSim.f_N(), l_oG.m_vDispWork, l_oG.m_vDispMips);
         else f_BuildMips(l_oG.m_oSim.f_Slope(), l_oG.m_oSim.f_N(), l_oG.m_vSlopeWork, l_oG.m_vSlopeMips);
     });
     for (int l_iI = 0; l_iI < m_iCascades; l_iI++) {
-        Gpu& l_oG = m_arrCascades[(size_t)l_iI];
+        sGpu& l_oG = m_arrCascades[(size_t)l_iI];
         f_Upload(l_oG.m_oDisp, l_oG.m_vDispMips, l_oG.m_oSim.f_N());
         f_Upload(l_oG.m_oSlope, l_oG.m_vSlopeMips, l_oG.m_oSim.f_N());
     }
@@ -298,7 +298,7 @@ void OceanRenderer::Impl::f_Step(double l_dTime, float l_fDt) {
     m_fUploadMs = std::chrono::duration<float, std::milli>(l_oT2 - l_oT1).count();
 }
 
-void OceanRenderer::Impl::f_Draw(uint16_t l_u16View, const Look& l_oL, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight) {
+void cOceanRenderer::sImpl::f_Draw(uint16_t l_u16View, const sLook& l_oL, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight) {
     bgfx::setViewRect(l_u16View, 0, 0, (uint16_t)l_uWidth, (uint16_t)l_uHeight);
     bgfx::setViewClear(l_u16View, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x000000ff, 1.0f, 0);
     bgfx::setViewTransform(l_u16View, glm::value_ptr(l_oL.m_mat4View), glm::value_ptr(l_oL.m_mat4Proj));
@@ -319,14 +319,14 @@ void OceanRenderer::Impl::f_Draw(uint16_t l_u16View, const Look& l_oL, double l_
     const float l_fSunEl = glm::radians(l_oL.m_fSunElevationDeg), l_fSunAz = glm::radians(l_oL.m_fSunAzimuthDeg);
     // Azimuth 0: straight ahead of a camera looking along -Z.
     const glm::vec3 l_v3Sun(std::sin(l_fSunAz) * std::cos(l_fSunEl), std::sin(l_fSunEl), -std::cos(l_fSunAz) * std::cos(l_fSunEl));
-    const Perez l_oP = f_MakePerez(l_oL.m_fTurbidity, g_fPi * 0.5f - std::max(l_fSunEl, 0.0f));
+    const sPerez l_oP = f_MakePerez(l_oL.m_fTurbidity, g_fPi * 0.5f - std::max(l_fSunEl, 0.0f));
     // A closed sky hides the sun.
     const float l_fSunThrough = 1.0f - 0.88f * std::clamp((l_oL.m_fCloudCover - 0.6f) / 0.3f, 0.0f, 1.0f);
     const glm::vec3 l_v3SunColor = f_SunColor(l_oL.m_fSunElevationDeg, l_oL.m_fTurbidity) * l_fSunThrough;
 
     glm::vec4 l_v4InvSize(0.0f), l_v4Texels(0.0f);
     for (int l_iI = 0; l_iI < m_iCascades; l_iI++) {
-        const Cascade& l_oC = m_arrCascades[(size_t)l_iI].m_oSim;
+        const cCascade& l_oC = m_arrCascades[(size_t)l_iI].m_oSim;
         l_v4InvSize[l_iI] = 1.0f / l_oC.f_Size();
         l_v4Texels[l_iI] = (float)l_oC.f_N() / l_oC.f_Size();
     }
@@ -383,27 +383,27 @@ void OceanRenderer::Impl::f_Draw(uint16_t l_u16View, const Look& l_oL, double l_
     bgfx::submit(l_u16View, m_oSky);
 }
 
-OceanRenderer::OceanRenderer() : m_upImpl(std::make_unique<Impl>()) {}
-OceanRenderer::~OceanRenderer() = default;
-bool OceanRenderer::f_Init(std::string& l_strError) { return m_upImpl->f_Init(l_strError); }
-void OceanRenderer::f_Shutdown() { m_upImpl->f_Shutdown(); }
-void OceanRenderer::f_SetWaves(const WaveSettings& l_oW, const std::vector<CascadeSettings>& l_vCascades) { m_upImpl->f_SetWaves(l_oW, l_vCascades); }
-void OceanRenderer::f_SetGrid(int l_iColumns, int l_iRows) { m_upImpl->f_SetGrid(l_iColumns, l_iRows); }
-void OceanRenderer::f_SetGridForScreen(int l_iRows, uint32_t l_uWidth, uint32_t l_uHeight) {
+cOceanRenderer::cOceanRenderer() : m_upImpl(std::make_unique<sImpl>()) {}
+cOceanRenderer::~cOceanRenderer() = default;
+bool cOceanRenderer::f_Init(std::string& l_strError) { return m_upImpl->f_Init(l_strError); }
+void cOceanRenderer::f_Shutdown() { m_upImpl->f_Shutdown(); }
+void cOceanRenderer::f_SetWaves(const sWaveSettings& l_oW, const std::vector<sCascadeSettings>& l_vCascades) { m_upImpl->f_SetWaves(l_oW, l_vCascades); }
+void cOceanRenderer::f_SetGrid(int l_iColumns, int l_iRows) { m_upImpl->f_SetGrid(l_iColumns, l_iRows); }
+void cOceanRenderer::f_SetGridForScreen(int l_iRows, uint32_t l_uWidth, uint32_t l_uHeight) {
     const float l_fAspect = (float)l_uWidth / (float)std::max(l_uHeight, 1u);
     m_upImpl->f_SetGrid(std::clamp((int)((float)l_iRows * std::max(l_fAspect, 0.75f)), 16, 4096), l_iRows);   // (a phone's grid also reaches past its sides)
 }
-void OceanRenderer::f_Step(double l_dTime, float l_fDt) { m_upImpl->f_Step(l_dTime, l_fDt); }
-void OceanRenderer::f_Draw(uint16_t l_u16View, const Look& l_oLook, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight) { m_upImpl->f_Draw(l_u16View, l_oLook, l_dTime, l_uWidth, l_uHeight); }
-float OceanRenderer::f_SimMs() const { return m_upImpl->m_fSimMs; }
-float OceanRenderer::f_UploadMs() const { return m_upImpl->m_fUploadMs; }
-int OceanRenderer::f_Triangles() const { return m_upImpl->m_iColumns * m_upImpl->m_iRows * 2; }
+void cOceanRenderer::f_Step(double l_dTime, float l_fDt) { m_upImpl->f_Step(l_dTime, l_fDt); }
+void cOceanRenderer::f_Draw(uint16_t l_u16View, const sLook& l_oLook, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight) { m_upImpl->f_Draw(l_u16View, l_oLook, l_dTime, l_uWidth, l_uHeight); }
+float cOceanRenderer::f_SimMs() const { return m_upImpl->m_fSimMs; }
+float cOceanRenderer::f_UploadMs() const { return m_upImpl->m_fUploadMs; }
+int cOceanRenderer::f_Triangles() const { return m_upImpl->m_iColumns * m_upImpl->m_iRows * 2; }
 
-std::vector<CascadeSettings> f_QualityCascades(const Quality& l_oQ, float l_fSize0, float l_fSize1, float l_fSize2) {
+std::vector<sCascadeSettings> f_QualityCascades(const sQuality& l_oQ, float l_fSize0, float l_fSize1, float l_fSize2) {
     const float l_arrSizes[] = {l_fSize0, l_fSize1, l_fSize2};
-    std::vector<CascadeSettings> l_vC;
+    std::vector<sCascadeSettings> l_vC;
     for (int l_iI = 0; l_iI < l_oQ.m_iCascades; l_iI++) {
-        CascadeSettings l_oC;
+        sCascadeSettings l_oC;
         l_oC.m_iN = l_oQ.m_iResolution;
         l_oC.m_fSize = l_arrSizes[l_iI];
         l_vC.push_back(l_oC);
@@ -411,7 +411,7 @@ std::vector<CascadeSettings> f_QualityCascades(const Quality& l_oQ, float l_fSiz
     return l_vC;
 }
 
-void f_PlaceBoatCamera(Look& l_oLook, const BoatCamera& l_oCamera, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight) {
+void f_PlaceBoatCamera(sLook& l_oLook, const sBoatCamera& l_oCamera, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight) {
     const float l_fT = (float)l_dTime;
     const float l_fSway = l_oCamera.m_fSway;
     const float l_fPitch = glm::radians(l_oCamera.m_fPitchDeg + std::sin(l_fT * 0.37f) * 0.5f * l_fSway);

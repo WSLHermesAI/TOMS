@@ -15,7 +15,7 @@
 
 namespace toms {
 
-struct ForgeRecipeDefinition {
+struct sForgeRecipeDefinition {
     std::string m_strId;
     std::string m_strResultEquipmentId;   // an id into equipmentDefs_ (equipment_system.h) -- the
                                       // crafted result; forging is a second, materials-based path
@@ -27,17 +27,17 @@ struct ForgeRecipeDefinition {
     nlohmann::json m_jName, m_jDesc;
 };
 
-nlohmann::json f_ToJson(const ForgeRecipeDefinition& l_oD);
-ForgeRecipeDefinition f_ForgeRecipeFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sForgeRecipeDefinition& l_oD);
+sForgeRecipeDefinition f_ForgeRecipeFromJson(const nlohmann::json& l_jJ);
 
 // Loads data/forge.json's {id: ForgeRecipeDefinition} map. Missing/malformed file -> empty map
 // (never throws), matching readJsonFileSafe's fail-soft convention used everywhere else.
-std::map<std::string, ForgeRecipeDefinition> f_LoadForgeRecipes(const std::string& l_strPath);
+std::map<std::string, sForgeRecipeDefinition> f_LoadForgeRecipes(const std::string& l_strPath);
 
 // True if `recipeId` names a real, known recipe, the player can afford its gold cost, and every
 // material it needs appears in `inv` at least as many times as required. Pure predicate -- the UI
 // and the actual craft call share this one rule instead of re-deriving it.
-bool f_CanCraft(const std::map<std::string, ForgeRecipeDefinition>& l_mapDefs,
+bool f_CanCraft(const std::map<std::string, sForgeRecipeDefinition>& l_mapDefs,
               const std::vector<std::string>& l_vKnown, const std::vector<std::string>& l_vInv,
               int l_iGold, const std::string& l_strRecipeId);
 

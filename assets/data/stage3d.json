@@ -29,7 +29,7 @@
     "wallHeight": 2.0, "follow": 12.0, "turn": 12.0, "showHero": true, "heroHeight": 1.0, "heroAhead": 0.25, "seeThrough": true, "seeThroughAlpha": 0.5, "seeThroughSize": 2.0,
     "cameras": [
       { "name": { "zh_TW": "近", "en": "near", "zh_CN": "近", "ja": "近い", "ko": "가까이", "es": "cerca" }, "eyeHeight": 1.15, "back": 0.35, "pitch": 10, "fov": 62 },
-      { "name": { "zh_TW": "遠", "en": "far", "zh_CN": "远", "ja": "遠い", "ko": "멀리", "es": "lejos" }, "eyeHeight": 1.6,  "back": 1.1,  "pitch": 16, "fov": 62 },
+      { "name": { "zh_TW": "遠", "en": "far", "zh_CN": "远", "ja": "遠い", "ko": "멀리", "es": "lejos" }, "eyeHeight": 2.65, "back": 1.35, "pitch": 47, "fov": 62 },
       { "name": { "zh_TW": "高", "en": "high", "zh_CN": "高", "ja": "高い", "ko": "높이", "es": "alta" }, "eyeHeight": 2.6,  "back": 1.6,  "pitch": 32, "fov": 60 }
     ],
     "camera": 1,

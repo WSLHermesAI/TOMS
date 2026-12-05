@@ -37,7 +37,7 @@ bool f_DeleteSlot(const std::string& l_strSaveDir, int l_iSlot);
 constexpr int g_iSlotSaveVersion = 1;
 
 // What the Continue page shows for one slot.
-struct SlotSummary {
+struct sSlotSummary {
     int m_iSlot = 0;
     bool m_bExists = false;       // loadable (from the file or, failing that, its backup)
     bool m_bDamaged = false;      // a file is there but neither it nor its backup can be read: never offered as empty
@@ -52,23 +52,23 @@ struct SlotSummary {
 };
 
 bool f_WriteSlotSave(const std::string& l_strSaveDir, int l_iSlot,
-                   const MetaSaveData& l_oMeta, const RunSaveData& l_oRun,
+                   const sMetaSaveData& l_oMeta, const sRunSaveData& l_oRun,
                    int l_iPlayTimeSec, const std::string& l_strSavedAt, const std::string& l_strStageName);
 // How a slot was read (readSlotSave's optional report).
-struct SlotLoadInfo {
+struct sSlotLoadInfo {
     bool m_bFromBackup = false;   // the slot file was damaged; its backup was loaded
     bool m_bNewer = false;        // the file comes from a newer version of the game (writeSlotSave will not replace it)
 };
 bool f_ReadSlotSave(const std::string& l_strSaveDir, int l_iSlot,
-                  MetaSaveData& l_oMetaOut, RunSaveData& l_oRunOut,
-                  int* l_pPlayTimeSec = nullptr, std::string* l_pSavedAt = nullptr, SlotLoadInfo* l_pInfo = nullptr);
+                  sMetaSaveData& l_oMetaOut, sRunSaveData& l_oRunOut,
+                  int* l_pPlayTimeSec = nullptr, std::string* l_pSavedAt = nullptr, sSlotLoadInfo* l_pInfo = nullptr);
 // A save in the slot format (what writeSlotSave writes) read from any file -- test scenarios start from one
 // (docs/gameplay/08_TEST_SCENARIOS.md). No backup fallback: a scenario's file is test data, not a player's save.
-bool f_ReadSaveFile(const std::string& l_strPath, MetaSaveData& l_oMetaOut, RunSaveData& l_oRunOut, int* l_pPlayTimeSec = nullptr);
+bool f_ReadSaveFile(const std::string& l_strPath, sMetaSaveData& l_oMetaOut, sRunSaveData& l_oRunOut, int* l_pPlayTimeSec = nullptr);
 // True when the slot holds a save from a newer version of the game (its file or, if that is damaged, its backup).
 bool f_SlotIsNewer(const std::string& l_strSaveDir, int l_iSlot);
 // Reads just the header/player fields the Continue list needs (no full parse of entityStatus).
-SlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int l_iMaxSlot = 0);
+sSlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int l_iMaxSlot = 0);
 // Lowest unused slot in [1..slotCount], or -1 when every slot is taken.
 int f_FirstEmptySlot(const std::string& l_strSaveDir, int l_iSlotCount);
 // Slot with the newest savedAt stamp, or -1 when there are none.

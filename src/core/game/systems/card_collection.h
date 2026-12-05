@@ -15,24 +15,24 @@
 
 namespace toms {
 
-struct CardRecord {
+struct sCardRecord {
     int m_iCopies = 0;        // cards of this monster held
     int m_iDefeated = 0;      // times the player defeated it
     int m_iDefeatedBy = 0;    // times it defeated the player
 };
-using CardBook = std::map<std::string, CardRecord>;   // monster id -> its record
+using CardBook = std::map<std::string, sCardRecord>;   // monster id -> its record
 
-struct CardChance {
+struct sCardChance {
     float m_fFirst = 1.0f;    // "chance": the card when the player has none yet
     float m_fRepeat = 0.5f;   // "repeatChance": another copy
 };
 
 // The monster's "card" settings from its enemies.json entry (defaults for anything missing; clamped to 0..1).
-CardChance f_CardChanceFromJson(const nlohmann::json& l_jEnemyEntry);
+sCardChance f_CardChanceFromJson(const nlohmann::json& l_jEnemyEntry);
 
 // A win against `monster`: counts it, then gives a card when roll01 (a random number in [0, 1)) is under the chance
 // for the copies held. Returns true when a card was given.
-bool f_RecordCardWin(CardBook& l_mapBook, const std::string& l_strMonster, const CardChance& l_oChance, float l_fRoll01);
+bool f_RecordCardWin(CardBook& l_mapBook, const std::string& l_strMonster, const sCardChance& l_oChance, float l_fRoll01);
 // A loss against `monster`: counted.
 void f_RecordCardLoss(CardBook& l_mapBook, const std::string& l_strMonster);
 

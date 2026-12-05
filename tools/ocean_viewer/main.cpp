@@ -55,7 +55,7 @@ namespace {
 
 constexpr uint16_t g_u16ViewScene = 0, g_u16ViewUi = 1;
 
-struct Args {
+struct sArgs {
     std::string m_strRenderer = "auto", m_strPreset, m_strQuality, m_strScreenshot, m_strRecord;
     int m_iW = 1280, m_iH = 720, m_iFrames = 0, m_iFixedDtMs = 0, m_iRecordStep = 1;
     double m_dStartTime = 0.0;
@@ -67,8 +67,8 @@ const char* f_Value(const std::string& l_strS, const char* l_pszKey) {
     return l_strS.compare(0, l_nN, l_pszKey) == 0 ? l_strS.c_str() + l_nN : nullptr;
 }
 
-Args f_ParseArgs(int l_iArgc, char** l_pArgv) {
-    Args l_oA;
+sArgs f_ParseArgs(int l_iArgc, char** l_pArgv) {
+    sArgs l_oA;
     std::vector<std::string> l_vArgs(l_pArgv + std::min(l_iArgc, 1), l_pArgv + l_iArgc);
 #ifdef __EMSCRIPTEN__
     // The page's URL: ?preset=storm&no-ui becomes --preset=storm --no-ui.
@@ -100,9 +100,9 @@ Args f_ParseArgs(int l_iArgc, char** l_pArgv) {
 }
 
 // Everything on the sliders, and everything the settings file holds.
-struct Settings {
-    WaveSettings m_oWave;
-    Look m_oLook;
+struct sSettings {
+    sWaveSettings m_oWave;
+    sLook m_oLook;
     float m_fCameraHeight = 10.0f, m_fCameraPitch = -3.0f, m_fCameraYaw = 0.0f, m_fFov = 50.0f, m_fCameraSway = 0.5f;
     float m_fTimeScale = 1.0f;
     float m_fSize0 = 700.0f, m_fSize1 = 110.0f, m_fSize2 = 19.0f;
@@ -111,8 +111,8 @@ struct Settings {
     int m_iSimEvery = 1;      // simulate the waves every nth frame
 };
 
-void f_ApplyQuality(Settings& l_oS, int l_iQuality) {
-    const Quality& l_oQ = g_arrQualities[std::clamp(l_iQuality, 0, g_iQualities - 1)];
+void f_ApplyQuality(sSettings& l_oS, int l_iQuality) {
+    const sQuality& l_oQ = g_arrQualities[std::clamp(l_iQuality, 0, g_iQualities - 1)];
     l_oS.m_iQuality = std::clamp(l_iQuality, 0, g_iQualities - 1);
     l_oS.m_iCascades = l_oQ.m_iCascades;
     l_oS.m_iResolution = l_oQ.m_iResolution;
@@ -123,7 +123,7 @@ void f_ApplyQuality(Settings& l_oS, int l_iQuality) {
     l_oS.m_iSimEvery = l_oQ.m_iSimEvery;
 }
 
-struct Slider {
+struct sSlider {
     const char* m_pszGroup;
     const char* m_pszKey;      // its name in the settings file
     const char* m_pszLabel;
@@ -131,9 +131,9 @@ struct Slider {
     float m_fMin, m_fMax;
 };
 
-std::vector<Slider> f_Sliders(Settings& l_oS) {
-    WaveSettings& l_oW = l_oS.m_oWave;
-    Look& l_oL = l_oS.m_oLook;
+std::vector<sSlider> f_Sliders(sSettings& l_oS) {
+    sWaveSettings& l_oW = l_oS.m_oWave;
+    sLook& l_oL = l_oS.m_oLook;
     return {
         {"Waves", "windSpeed", "Wind (m/s)", &l_oW.m_fWindSpeed, 1.0f, 35.0f},
         {"Waves", "windDir", "Wind direction", &l_oW.m_fWindDirDeg, 0.0f, 360.0f},
@@ -176,12 +176,12 @@ std::vector<Slider> f_Sliders(Settings& l_oS) {
     };
 }
 
-void f_ApplyPreset(Settings& l_oS, const std::string& l_strName) {
+void f_ApplyPreset(sSettings& l_oS, const std::string& l_strName) {
     const int l_iQuality = l_oS.m_iQuality;
-    l_oS = Settings();   // "day" is the defaults
+    l_oS = sSettings();   // "day" is the defaults
     f_ApplyQuality(l_oS, l_iQuality);
-    WaveSettings& l_oW = l_oS.m_oWave;
-    Look& l_oL = l_oS.m_oLook;
+    sWaveSettings& l_oW = l_oS.m_oWave;
+    sLook& l_oL = l_oS.m_oLook;
     if (l_strName == "sunset") {
         l_oL.m_fSunElevationDeg = 5.0f;
         l_oL.m_fSunAzimuthDeg = 6.0f;
@@ -241,30 +241,30 @@ std::string f_ReadText(const std::string& l_strPath) {
 #endif
 }
 
-bool f_SaveSettings(Settings& l_oS, const std::string& l_strPath) {
+bool f_SaveSettings(sSettings& l_oS, const std::string& l_strPath) {
     nlohmann::json l_jOut;
-    for (const Slider& l_oSl : f_Sliders(l_oS)) l_jOut[l_oSl.m_pszKey] = *l_oSl.m_pValue;
+    for (const sSlider& l_oSl : f_Sliders(l_oS)) l_jOut[l_oSl.m_pszKey] = *l_oSl.m_pValue;
     l_jOut["cascades"] = l_oS.m_iCascades;
     l_jOut["resolution"] = l_oS.m_iResolution;
     l_jOut["gridRows"] = l_oS.m_iGridRows;
     return f_WriteText(l_strPath, l_jOut.dump(2) + "\n");
 }
 
-void f_LoadSettings(Settings& l_oS, const std::string& l_strPath) {
+void f_LoadSettings(sSettings& l_oS, const std::string& l_strPath) {
     const nlohmann::json l_jIn = nlohmann::json::parse(f_ReadText(l_strPath), nullptr, false);
     if (!l_jIn.is_object()) return;
-    for (const Slider& l_oSl : f_Sliders(l_oS))
+    for (const sSlider& l_oSl : f_Sliders(l_oS))
         if (l_jIn.contains(l_oSl.m_pszKey) && l_jIn[l_oSl.m_pszKey].is_number()) *l_oSl.m_pValue = l_jIn[l_oSl.m_pszKey].get<float>();
-    l_oS.m_iCascades = std::clamp(l_jIn.value("cascades", l_oS.m_iCascades), 1, OceanRenderer::m_iMaxCascades);
+    l_oS.m_iCascades = std::clamp(l_jIn.value("cascades", l_oS.m_iCascades), 1, cOceanRenderer::m_iMaxCascades);
     l_oS.m_iResolution = l_jIn.value("resolution", l_oS.m_iResolution);
     l_oS.m_iGridRows = l_jIn.value("gridRows", l_oS.m_iGridRows);
 }
 
-std::vector<CascadeSettings> f_CascadesOf(const Settings& l_oS) {
-    std::vector<CascadeSettings> l_vC;
+std::vector<sCascadeSettings> f_CascadesOf(const sSettings& l_oS) {
+    std::vector<sCascadeSettings> l_vC;
     const float l_arrSizes[] = {l_oS.m_fSize0, l_oS.m_fSize1, l_oS.m_fSize2};
     for (int l_iI = 0; l_iI < l_oS.m_iCascades; l_iI++) {
-        CascadeSettings l_oC;
+        sCascadeSettings l_oC;
         l_oC.m_iN = l_oS.m_iResolution;
         l_oC.m_fSize = l_arrSizes[l_iI];
         l_vC.push_back(l_oC);
@@ -273,7 +273,7 @@ std::vector<CascadeSettings> f_CascadesOf(const Settings& l_oS) {
 }
 
 // Returns true when the waves must be made again.
-bool f_Panel(Settings& l_oS, bool& l_bPaused, bool& l_bAuto, const OceanRenderer& l_oR, float l_fFps, bool& l_bGridChanged, const std::string& l_strSettingsPath, std::string& l_strNotice,
+bool f_Panel(sSettings& l_oS, bool& l_bPaused, bool& l_bAuto, const cOceanRenderer& l_oR, float l_fFps, bool& l_bGridChanged, const std::string& l_strSettingsPath, std::string& l_strNotice,
              int l_iFbW, int l_iFbH) {
     bool l_bWaves = false;
     ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_FirstUseEver);
@@ -310,10 +310,10 @@ bool f_Panel(Settings& l_oS, bool& l_bPaused, bool& l_bAuto, const OceanRenderer
     }
     if (ImGui::Button("Save settings")) l_strNotice = f_SaveSettings(l_oS, l_strSettingsPath) ? "Saved to " + l_strSettingsPath : "Could not write " + l_strSettingsPath;
     if (!l_strNotice.empty()) ImGui::TextWrapped("%s", l_strNotice.c_str());
-    const std::vector<Slider> l_vSliders = f_Sliders(l_oS);
+    const std::vector<sSlider> l_vSliders = f_Sliders(l_oS);
     const char* l_pszOpen = nullptr;
     bool l_bShown = false;
-    for (const Slider& l_oSl : l_vSliders) {
+    for (const sSlider& l_oSl : l_vSliders) {
         if (!l_pszOpen || std::strcmp(l_pszOpen, l_oSl.m_pszGroup) != 0) {
             l_pszOpen = l_oSl.m_pszGroup;
             ImGui::SetNextItemOpen(std::strcmp(l_pszOpen, "Detail") != 0, ImGuiCond_FirstUseEver);
@@ -327,7 +327,7 @@ bool f_Panel(Settings& l_oS, bool& l_bPaused, bool& l_bAuto, const OceanRenderer
         if (l_bChanged && !l_bDrawnOnly && (l_strGroup == "Waves" || l_strGroup == "Foam" || l_strGroup == "Detail")) l_bWaves = true;
     }
     if (l_bShown) {   // the last group is Detail
-        if (ImGui::SliderInt("Patches", &l_oS.m_iCascades, 1, OceanRenderer::m_iMaxCascades)) l_bWaves = true;
+        if (ImGui::SliderInt("Patches", &l_oS.m_iCascades, 1, cOceanRenderer::m_iMaxCascades)) l_bWaves = true;
         int l_iPower = 0;
         while ((1 << l_iPower) < l_oS.m_iResolution) l_iPower++;
         if (ImGui::SliderInt("Resolution (2^n)", &l_iPower, 6, 10)) {
@@ -349,13 +349,13 @@ std::string f_SettingsPath() {
 }
 
 // Everything a frame needs: on the web, main returns while the browser keeps calling f_Tick.
-struct App {
-    Args m_oArgs;
-    Settings m_oS;
+struct sApp {
+    sArgs m_oArgs;
+    sSettings m_oS;
     std::string m_strSettingsPath;
     SDL_Window* m_pWindow = nullptr;
-    OceanRenderer m_oRenderer;
-    next::ImGuiBgfx m_oGui;
+    cOceanRenderer m_oRenderer;
+    next::cImGuiBgfx m_oGui;
     bool m_bQuit = false, m_bPaused = false, m_bShowUi = true, m_bDragging = false, m_bAuto = false;
     float m_fWheel = 0.0f, m_fFps = 0.0f, m_fLastX = 0.0f, m_fLastY = 0.0f;
     int m_iFbW = 0, m_iFbH = 0, m_iFrame = 0, m_iShotsAsked = 0, m_iWaitFrames = 0;
@@ -372,7 +372,7 @@ struct App {
     void f_Tick();
 };
 
-void App::f_OnEvents() {
+void sApp::f_OnEvents() {
     SDL_Event l_oE;
     while (SDL_PollEvent(&l_oE)) {
         const bool l_bUiMouse = m_bShowUi && ImGui::GetIO().WantCaptureMouse;
@@ -410,7 +410,7 @@ void App::f_OnEvents() {
 }
 
 // Steps down one quality while frames are slow; never back up by itself, so the picture does not keep changing.
-void App::f_AutoQuality(float l_fRealDt, bool& l_bWavesChanged, bool& l_bGridChanged) {
+void sApp::f_AutoQuality(float l_fRealDt, bool& l_bWavesChanged, bool& l_bGridChanged) {
     if (!m_bAuto || l_fRealDt > 0.25f) return;   // (a long gap: the tab was hidden)
     if (m_fSettle > 0.0f) {
         m_fSettle -= l_fRealDt;
@@ -429,7 +429,7 @@ void App::f_AutoQuality(float l_fRealDt, bool& l_bWavesChanged, bool& l_bGridCha
     std::fprintf(stderr, "[ocean] %.1f ms a frame: quality now %s\n", l_fAverageMs, g_arrQualities[m_oS.m_iQuality].m_pszName);
 }
 
-void App::f_Tick() {
+void sApp::f_Tick() {
     f_OnEvents();
     int l_iNewW = 0, l_iNewH = 0;
     SDL_GetWindowSizeInPixels(m_pWindow, &l_iNewW, &l_iNewH);
@@ -448,7 +448,7 @@ void App::f_Tick() {
 
     float l_fMx = 0, l_fMy = 0;
     const SDL_MouseButtonFlags l_uButtons = SDL_GetMouseState(&l_fMx, &l_fMy);
-    next::ImGuiBgfx::Input l_oIn;
+    next::cImGuiBgfx::sInput l_oIn;
     const float l_fPs = SDL_GetWindowPixelDensity(m_pWindow);
     l_oIn.m_fMouseX = l_fMx * l_fPs;
     l_oIn.m_fMouseY = l_fMy * l_fPs;
@@ -475,8 +475,8 @@ void App::f_Tick() {
     m_dSumSim += m_oRenderer.f_SimMs();
     m_dSumUpload += m_oRenderer.f_UploadMs();
 
-    Look& l_oLook = m_oS.m_oLook;
-    BoatCamera l_oCamera;
+    sLook& l_oLook = m_oS.m_oLook;
+    sBoatCamera l_oCamera;
     l_oCamera.m_fHeight = m_oS.m_fCameraHeight;
     l_oCamera.m_fPitchDeg = m_oS.m_fCameraPitch;
     l_oCamera.m_fYawDeg = m_oS.m_fCameraYaw;
@@ -513,7 +513,7 @@ void App::f_Tick() {
 }
 
 #ifdef __EMSCRIPTEN__
-void f_WebFrame(void* l_pApp) { ((App*)l_pApp)->f_Tick(); }
+void f_WebFrame(void* l_pApp) { ((sApp*)l_pApp)->f_Tick(); }
 
 bool f_IsPhone() {
     return EM_ASM_INT({
@@ -535,10 +535,10 @@ int f_FindQuality(const std::string& l_strName) {
 
 int main(int l_iArgc, char** l_pArgv) {
     // On the heap: on the web, main returns while the browser keeps calling f_Tick.
-    App& l_oApp = *new App;
+    sApp& l_oApp = *new sApp;
     l_oApp.m_oArgs = f_ParseArgs(l_iArgc, l_pArgv);
-    const Args& l_oArgs = l_oApp.m_oArgs;
-    Settings& l_oS = l_oApp.m_oS;
+    const sArgs& l_oArgs = l_oApp.m_oArgs;
+    sSettings& l_oS = l_oApp.m_oS;
     l_oApp.m_strSettingsPath = f_SettingsPath();
     l_oApp.m_bShowUi = l_oArgs.m_bUi;
     l_oApp.m_dTime = l_oArgs.m_dStartTime;
@@ -573,7 +573,7 @@ int main(int l_iArgc, char** l_pArgv) {
         std::fprintf(stderr, "SDL window: %s\n", SDL_GetError());
         return 1;
     }
-    next::BgfxHostConfig l_oCfg;
+    next::sBgfxHostConfig l_oCfg;
 #if defined(__EMSCRIPTEN__)
     // bgfx's WebGL backend takes the canvas CSS selector as its "window handle".
     static std::string l_strCanvas;
@@ -609,10 +609,10 @@ int main(int l_iArgc, char** l_pArgv) {
         l_fnFail(l_strErr);
         return 1;
     }
-    JobSystem::f_Start();
+    cJobSystem::f_Start();
     if (!l_oApp.m_oRenderer.f_Init(l_strErr) || !l_oApp.m_oGui.f_Init()) {
         l_fnFail(l_strErr.empty() ? "the panel could not start" : l_strErr);
-        JobSystem::f_Stop();
+        cJobSystem::f_Stop();
         next::f_BgfxHostShutdown();
         return 1;
     }
@@ -638,7 +638,7 @@ int main(int l_iArgc, char** l_pArgv) {
                      l_oApp.m_dSumUpload / l_oApp.m_iFrame, next::f_BgfxHostGpuMs(), l_oApp.m_iFbW, l_oApp.m_iFbH, l_oS.m_iCascades, l_oS.m_iResolution);
     l_oApp.m_oRenderer.f_Shutdown();
     l_oApp.m_oGui.f_Shutdown();
-    JobSystem::f_Stop();
+    cJobSystem::f_Stop();
     next::f_BgfxHostShutdown();
     SDL_DestroyWindow(l_pWindow);
     SDL_Quit();

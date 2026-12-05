@@ -21,34 +21,34 @@
 #include <string>
 #include <vector>
 
-namespace stage { class Project; }
+namespace stage { class cProject; }
 
-class SpriteBank {
+class cSpriteBank {
 public:
-    struct Anim {
+    struct sAnim {
         bool m_bOk = false;
         std::string m_strPath;                                  // absolute .anim path
-        toms::anim::AnimFile m_oFile;
+        toms::anim::sAnimFile m_oFile;
         // the atlases it names: (id, absolute path, parsed)
-        std::vector<std::tuple<std::string, std::string, std::shared_ptr<toms::AtlasFile>>> m_vAtlases;
+        std::vector<std::tuple<std::string, std::string, std::shared_ptr<toms::sAtlasFile>>> m_vAtlases;
     };
 
     void f_Load(const QString& l_oTomsRoot);
     bool f_Ok() const { return !m_oPages.isEmpty(); }
     QString f_AtlasPath() const { return m_oAtlasPath; }
-    const toms::AtlasFile& f_Atlas() const { return m_oAtlas; }
+    const toms::sAtlasFile& f_Atlas() const { return m_oAtlas; }
 
     bool f_Has(const QString& l_oSprite) const { return m_oAtlas.f_Find(l_oSprite.toStdString()) != nullptr; }
     QImage f_Image(const QString& l_oSprite) const;                         // null when the atlas has no such sprite
     QImage f_Tinted(const QString& l_oSprite, const float l_arrRgba[4]) const;   // multiplied, as the game's sprite shader
     // An "anim/<file>.anim" (relative to assets/media), parsed on first use; nullptr when it cannot be read.
-    const Anim* f_Anim(const std::string& l_strFile);
-    const toms::anim::Clip* f_Clip(const std::string& l_strRef, const Anim** l_pOwner = nullptr);   // "anim/<file>.anim#<clip>"
+    const sAnim* f_Anim(const std::string& l_strFile);
+    const toms::anim::sClip* f_Clip(const std::string& l_strRef, const sAnim** l_pOwner = nullptr);   // "anim/<file>.anim#<clip>"
 
 private:
     QString m_oRoot, m_oAtlasPath;
-    toms::AtlasFile m_oAtlas;
+    toms::sAtlasFile m_oAtlas;
     QVector<QImage> m_oPages;
     mutable QHash<QString, QImage> m_oCut, m_oTinted;
-    std::map<std::string, std::unique_ptr<Anim>> m_mapAnims;
+    std::map<std::string, std::unique_ptr<sAnim>> m_mapAnims;
 };

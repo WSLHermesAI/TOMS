@@ -2,29 +2,29 @@
 
 #include <QMainWindow>
 
-class AnimationDock;
-class AtlasDocument;
-class CanvasPanel;
-class ProblemsDock;
-class PropertiesDock;
+class cAnimationDock;
+class cAtlasDocument;
+class cCanvasPanel;
+class cProblemsDock;
+class cPropertiesDock;
 class QAction;
 class QComboBox;
 class QLabel;
 class QMenu;
 class QToolButton;
-class SpriteTreeDock;
+class cSpriteTreeDock;
 
 // The editor window: menus, toolbar, status bar and the docks around the canvas. Owns the
 // document; every panel talks to the document, not to each other.
-class MainWindow : public QMainWindow
+class cMainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget* l_pParent = nullptr);
+    explicit cMainWindow(QWidget* l_pParent = nullptr);
 
-    AtlasDocument* f_Document() const { return m_pDoc; }
-    CanvasPanel* f_CanvasPanel() const { return m_pPanel; }
+    cAtlasDocument* f_Document() const { return m_pDoc; }
+    cCanvasPanel* f_CanvasPanel() const { return m_pPanel; }
     bool f_OpenProject(const QString& l_oPath);   // with error reporting; adds to recent files
     // Saves to `path` (Save / Save As); logs what was written, reports a refusal.
     bool f_SaveTo(const QString& l_oPath);
@@ -85,14 +85,14 @@ private:
     void f_UpdateStatus();
     void f_RefreshVariants();
 
-    AtlasDocument* m_pDoc;
-    class AutoBackup* m_pBackup = nullptr;
+    cAtlasDocument* m_pDoc;
+    class cAutoBackup* m_pBackup = nullptr;
     QDockWidget* m_pHistoryDock = nullptr;
-    CanvasPanel* m_pPanel;
-    SpriteTreeDock* m_pSpriteDock = nullptr;
-    PropertiesDock* m_pPropsDock = nullptr;
-    AnimationDock* m_pAnimDock = nullptr;
-    ProblemsDock* m_pProblemsDock = nullptr;
+    cCanvasPanel* m_pPanel;
+    cSpriteTreeDock* m_pSpriteDock = nullptr;
+    cPropertiesDock* m_pPropsDock = nullptr;
+    cAnimationDock* m_pAnimDock = nullptr;
+    cProblemsDock* m_pProblemsDock = nullptr;
 
     QAction *m_pNewAct, *m_pOpenAct, *m_pSaveAct, *m_pSaveAsAct, *m_pImportAct, *m_pAddFolderAct, *m_pAddImagesAct;
     QAction *m_pExportAct, *m_pExportAllAct, *m_pExtractAct, *m_pQuitAct;

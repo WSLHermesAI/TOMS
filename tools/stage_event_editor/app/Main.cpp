@@ -49,14 +49,14 @@ QString f_ArgValue(const QStringList& l_oArgs, const QString& l_oName) {
 
 // Each window as the user sees it: QWidget::grab gives the widgets (GDI cannot read the game renderer's swap chain, so
 // the map comes out blank there); the renderer's own screenshot of the map is drawn over the canvas's place.
-void f_SaveShots(AppShell& l_oShell, StageEditor* l_pStage, const QString& l_oPng, const QString& l_oGpuPng) {
+void f_SaveShots(cAppShell& l_oShell, cStageEditor* l_pStage, const QString& l_oPng, const QString& l_oGpuPng) {
     const QImage l_oGpu(l_oGpuPng);
     int l_iI = 0;
     QList<QWidget*> l_oWindows = l_oShell.f_Windows();
-    if (ObjectWindow* l_pOw = ObjectWindow::f_Current(); l_pOw && l_pOw->isVisible()) l_oWindows << l_pOw;   // a details window too
+    if (cObjectWindow* l_pOw = cObjectWindow::f_Current(); l_pOw && l_pOw->isVisible()) l_oWindows << l_pOw;   // a details window too
     for (QWidget* l_pW : l_oWindows) {
         QImage l_oImg = l_pW->grab().toImage();
-        StageCanvas* l_pCv = l_pStage->f_Canvas();
+        cStageCanvas* l_pCv = l_pStage->f_Canvas();
         if (!l_oGpu.isNull() && l_pCv->window() == l_pW && l_pCv->isVisible()) {
             QPainter l_oG(&l_oImg);   // logical coordinates: the grab keeps the window's device pixel ratio
             const QPoint l_oAt = l_pCv->mapTo(l_pW, QPoint(0, 0));
@@ -78,9 +78,9 @@ int main(int l_iArgc, char** l_pArgv) {
     QApplication::setOrganizationName(QStringLiteral("TOMS"));
     // the self test keeps its own settings (window mode, sizes), apart from the user's
     QApplication::setApplicationName(l_bSelftest ? QStringLiteral("StageEventEditorSelftest") : QStringLiteral("StageEventEditor"));
-    Theme::f_Apply(Theme::Mode::Dark);
+    Theme::f_Apply(Theme::eMode::Dark);
     Language::f_Init();   // English / 中文 (tools/studio_common/Language.h), before any window
-    CanvasView::f_SetCoordinatesShown(false);   // a tile map: no pixel coordinates along the edges
+    cCanvasView::f_SetCoordinatesShown(false);   // a tile map: no pixel coordinates along the edges
 
     const QString l_oRoot = f_FindRoot(l_oArgs);
     if (l_oRoot.isEmpty()) {
@@ -89,8 +89,8 @@ int main(int l_iArgc, char** l_pArgv) {
         else QMessageBox::critical(nullptr, QStringLiteral("TOMS Stage & Event Editor"), l_oMsg);
         return 2;
     }
-    auto* l_pStage = new StageEditor;
-    auto* l_pEvents = new EventEditor;
+    auto* l_pStage = new cStageEditor;
+    auto* l_pEvents = new cEventEditor;
     QString l_oErr;
     if (!l_pStage->f_OpenProject(l_oRoot, &l_oErr) || !l_pEvents->f_OpenProject(l_oRoot, &l_oErr)) {
         if (l_bSelftest) std::fprintf(stderr, "cannot open %s: %s\n", qPrintable(l_oRoot), qPrintable(l_oErr));
@@ -101,7 +101,7 @@ int main(int l_iArgc, char** l_pArgv) {
     }
     int l_iRc = 0;
     {
-        AppShell l_oShell(l_pStage, l_pEvents);
+        cAppShell l_oShell(l_pStage, l_pEvents);
         l_oShell.f_Start(l_oArgs.contains(QStringLiteral("--windows")));   // --windows: the event editor starts floating
         if (l_bSelftest) {
             QApplication::processEvents();
@@ -119,8 +119,8 @@ int main(int l_iArgc, char** l_pArgv) {
             l_pStage->f_ResetLayout();
             // --create=<category>:<id>: the palette's + (category as its group gives it: monster, item, npc, story)
             if (const QString l_oCr = f_ArgValue(l_oArgs, QStringLiteral("--create")); l_oCr.contains(QLatin1Char(':'))) {
-                ObjectWindow::f_OpenNew(l_pStage, l_oCr.section(QLatin1Char(':'), 0, 0).toStdString());
-                if (ObjectWindow* l_pW = ObjectWindow::f_Current()) {
+                cObjectWindow::f_OpenNew(l_pStage, l_oCr.section(QLatin1Char(':'), 0, 0).toStdString());
+                if (cObjectWindow* l_pW = cObjectWindow::f_Current()) {
                     l_pW->f_SetNewId(l_oCr.section(QLatin1Char(':'), 1).toStdString(), std::string());
                     l_pW->f_Apply();
                 }
@@ -128,7 +128,7 @@ int main(int l_iArgc, char** l_pArgv) {
             if (!l_oFloor.isEmpty()) l_pStage->f_ShowEventOnFloor(l_oFloor.toStdString(), std::string());
             if (const QString l_oEv = f_ArgValue(l_oArgs, QStringLiteral("--event")); !l_oEv.isEmpty()) l_pEvents->f_SelectEvent(l_oEv);
             if (const QString l_oTab = f_ArgValue(l_oArgs, QStringLiteral("--evtab")); !l_oTab.isEmpty()) l_pEvents->f_ShowTab(l_oTab);
-            if (!l_oSel.isEmpty()) l_pStage->f_SelectCell(stage::Cell{l_oSel.section(QLatin1Char(','), 0, 0).toInt(), l_oSel.section(QLatin1Char(','), 1, 1).toInt()});
+            if (!l_oSel.isEmpty()) l_pStage->f_SelectCell(stage::sCell{l_oSel.section(QLatin1Char(','), 0, 0).toInt(), l_oSel.section(QLatin1Char(','), 1, 1).toInt()});
             const QString l_oGpu = l_oShot + QStringLiteral(".gpu.png");
             QFile::remove(l_oGpu);
             QTimer::singleShot(2500, l_pStage, [l_pStage, l_oGpu] { l_pStage->f_Canvas()->f_SaveGameRendererShot(l_oGpu); });

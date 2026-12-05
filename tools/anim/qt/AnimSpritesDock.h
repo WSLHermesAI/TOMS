@@ -16,7 +16,7 @@ class QTabWidget;
 // node (rest sprite, or a sprite key at the playhead with auto-key). The selection of the current
 // tab (several sprites, in list order) feeds the key list's "Sprite sequence". The filter applies
 // to every tab; each tab's title then shows how many of its sprites match.
-class AnimSpriteList : public QListWidget
+class cAnimSpriteList : public QListWidget
 {
     Q_OBJECT
 public:
@@ -29,12 +29,12 @@ public:
     QMimeData* mimeData(const QList<QListWidgetItem*>& l_oItems) const override;   // the rows' references
 };
 
-class AnimSpritesDock : public QDockWidget
+class cAnimSpritesDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    explicit AnimSpritesDock(AnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cAnimSpritesDock(cAnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
     // Sprite references ("id:name") of the current tab's selected rows, in list order / of its current row.
     QStringList f_SelectedSprites() const;
@@ -43,8 +43,8 @@ public:
     // tab); a bare name selects the copy the lookup picks.
     void f_SelectSprites(const QStringList& l_oRefs);
     void f_FocusFilter();
-    AnimSpriteList* f_List() const;                    // the current tab's list (nullptr: no atlas)
-    AnimSpriteList* f_ListFor(int l_iAtlasIndex) const;   // nullptr: no such tab
+    cAnimSpriteList* f_List() const;                    // the current tab's list (nullptr: no atlas)
+    cAnimSpriteList* f_ListFor(int l_iAtlasIndex) const;   // nullptr: no such tab
     QListWidgetItem* f_SpriteItem(int l_iAtlasIndex, const QString& l_oName) const;   // nullptr: not listed
     QTabWidget* f_Tabs() const { return m_pTabs; }
 
@@ -53,9 +53,9 @@ private:
     void f_ApplyFilter();
     QString f_TabTitle(int l_iAtlasIndex, int l_iShown) const;
 
-    AnimDocument* m_pDoc;
+    cAnimDocument* m_pDoc;
     QLineEdit* m_pFilter;
     QTabWidget* m_pTabs;
-    QVector<AnimSpriteList*> m_oLists;   // one per atlas, in tab order (nullptr: the atlas did not load)
+    QVector<cAnimSpriteList*> m_oLists;   // one per atlas, in tab order (nullptr: the atlas did not load)
     QString m_oCurrentAtlas;             // path of the atlas whose tab is shown, kept across rebuilds
 };

@@ -23,28 +23,28 @@
 
 namespace toms {
 
-class GameObject : public Node {
+class cGameObject : public cNode {
     TOMS_OBJECT(GameObject)
 public:
-    using Node::Node;   // inherit Node(const char* name) etc.
-    virtual ~GameObject() {}
+    using cNode::cNode;   // inherit Node(const char* name) etc.
+    virtual ~cGameObject() {}
 
     // Override to draw this object (using its world transform). Default: nothing.
-    virtual void f_Render(IRenderer* l_pRen) { (void)l_pRen; }
+    virtual void f_Render(cIRenderer* l_pRen) { (void)l_pRen; }
 
     // Walk the tree and render. If this node is not visible, the entire subtree
     // is skipped (parent.visible=false closes everything below it).
-    void f_RenderTree(IRenderer* l_pRen) {
+    void f_RenderTree(cIRenderer* l_pRen) {
         if (!m_bVisible) return;
         f_Render(l_pRen);
-        for (Node* l_pC = f_GetFirstChild(); l_pC; l_pC = l_pC->f_GetNextSibling())
-            static_cast<GameObject*>(l_pC)->f_RenderTree(l_pRen);  // children are GameObjects
+        for (cNode* l_pC = f_GetFirstChild(); l_pC; l_pC = l_pC->f_GetNextSibling())
+            static_cast<cGameObject*>(l_pC)->f_RenderTree(l_pRen);  // children are GameObjects
     }
 };
 
 // The common render: assign a texture (uv) + size + tint, and it draws itself
 // at the node's world rect. Perfect for map sprites, item icons, slots, etc.
-class SpriteNode : public GameObject {
+class cSpriteNode : public cGameObject {
     TOMS_OBJECT(SpriteNode)
 public:
     float m_arrSize[2] = {32.0f, 32.0f};
@@ -52,9 +52,9 @@ public:
     float m_arrTint[4] = {1.0f, 1.0f, 1.0f, 1.0f};
     bool  m_bSolid   = false;   // true => flat color quad (ignore the texture)
 
-    void f_Render(IRenderer* l_pRen) override {
+    void f_Render(cIRenderer* l_pRen) override {
         glm::vec4 l_v4R = f_WorldRect(glm::vec2(m_arrSize[0], m_arrSize[1]));
-        Quad l_oQ;
+        sQuad l_oQ;
         l_oQ.m_arrRect[0] = l_v4R.x; l_oQ.m_arrRect[1] = l_v4R.y; l_oQ.m_arrRect[2] = l_v4R.z; l_oQ.m_arrRect[3] = l_v4R.w;
         l_oQ.m_arrUv[0] = m_arrUv[0]; l_oQ.m_arrUv[1] = m_arrUv[1]; l_oQ.m_arrUv[2] = m_arrUv[2]; l_oQ.m_arrUv[3] = m_arrUv[3];
         l_oQ.m_arrTint[0] = m_arrTint[0]; l_oQ.m_arrTint[1] = m_arrTint[1]; l_oQ.m_arrTint[2] = m_arrTint[2]; l_oQ.m_arrTint[3] = m_arrTint[3];
@@ -65,7 +65,7 @@ public:
 
 // Draws a string at the node's world position. The actual glyph rasterization is
 // delegated to DrawFn (set once by the game, since font/atlas lives there).
-class TextNode : public GameObject {
+class cTextNode : public cGameObject {
     TOMS_OBJECT(TextNode)
 public:
     std::string m_strText;
@@ -74,7 +74,7 @@ public:
     using DrawFn = void(*)(const std::string&, float, float, float, const float*);
     static DrawFn m_fnDraw;   // set by Game (e.g. &Game::drawTextStatic)
 
-    void f_Render(IRenderer* l_pRen) override {
+    void f_Render(cIRenderer* l_pRen) override {
         (void)l_pRen;
         if (m_fnDraw && !m_strText.empty()) {
             glm::vec2 l_v2P = f_GetWorldPosition();
@@ -84,13 +84,13 @@ public:
 };
 
 // Full-screen colored quad (used for the focus splash behind modals).
-class FullScreenSplash : public GameObject {
+class cFullScreenSplash : public cGameObject {
     TOMS_OBJECT(FullScreenSplash)
 public:
     float m_fW = 1024.0f, m_fH = 768.0f;
     float m_arrTint[4] = {0.0f, 0.0f, 0.0f, 0.8f};
-    void f_Render(IRenderer* l_pRen) override {
-        Quad l_oQ; l_oQ.m_arrRect[0]=0; l_oQ.m_arrRect[1]=0; l_oQ.m_arrRect[2]=m_fW; l_oQ.m_arrRect[3]=m_fH;
+    void f_Render(cIRenderer* l_pRen) override {
+        sQuad l_oQ; l_oQ.m_arrRect[0]=0; l_oQ.m_arrRect[1]=0; l_oQ.m_arrRect[2]=m_fW; l_oQ.m_arrRect[3]=m_fH;
         l_oQ.m_arrUv[0]=0; l_oQ.m_arrUv[1]=0; l_oQ.m_arrUv[2]=1; l_oQ.m_arrUv[3]=1; l_oQ.m_bSolid=true;   // flat color, not texture
         l_oQ.m_arrTint[0]=m_arrTint[0]; l_oQ.m_arrTint[1]=m_arrTint[1]; l_oQ.m_arrTint[2]=m_arrTint[2]; l_oQ.m_arrTint[3]=m_arrTint[3];
         l_pRen->f_DrawSprite(l_oQ);

@@ -7,7 +7,7 @@
 
 using namespace toms::game_detail;
 
-void Game::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
+void cGame::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     // Only clicks that no UI element took arrive here (the RmlUi documents handle every button),
     // so the one thing left is the map: click-to-move, or interact on the player's own tile.
     if (!(l_fPx == l_fPx) || !(l_fPy == l_fPy)) return;             // NaN (zero-size canvas)
@@ -25,14 +25,14 @@ void Game::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
 // Milestone 9 polish: see setMoveHeldX/Y's declaration in game.h. A fresh press (or switching
 // directions on the same axis) fires one immediate step, same feel as the old one-tap-one-tile
 // behavior; the repeat while still held is ticked in update().
-void Game::f_SetMoveHeldX(int l_iDir) {
+void cGame::f_SetMoveHeldX(int l_iDir) {
     if (l_iDir != 0) f_CancelWalk();   // steering by hand takes over from click-to-move
     if (l_iDir == m_oMoveHoldX.m_iDir) return;
     m_oMoveHoldX.m_iDir = l_iDir; m_oMoveHoldX.m_iHoldMs = 0; m_oMoveHoldX.m_bRepeating = false;
     if (l_iDir != 0) f_MoveByArrow(l_iDir, 0);
 }
 
-void Game::f_SetMoveHeldY(int l_iDir) {
+void cGame::f_SetMoveHeldY(int l_iDir) {
     if (l_iDir != 0) f_CancelWalk();
     if (l_iDir == m_oMoveHoldY.m_iDir) return;
     m_oMoveHoldY.m_iDir = l_iDir; m_oMoveHoldY.m_iHoldMs = 0; m_oMoveHoldY.m_bRepeating = false;
@@ -41,12 +41,12 @@ void Game::f_SetMoveHeldY(int l_iDir) {
 
 // ---- Click-to-move (see walkTo()'s declaration in game.h) ----
 
-bool Game::f_ScreenToTile(float l_fPx, float l_fPy, int& l_iTx, int& l_iTy) const {
+bool cGame::f_ScreenToTile(float l_fPx, float l_fPy, int& l_iTx, int& l_iTy) const {
     // the 3D floor: the ground under the point (none while the floor is still loading)
     return m_pRen && m_bWalk3DOn && f_Walk3DScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy);
 }
 
-bool Game::f_WalkPassable(int l_iX, int l_iY) const {
+bool cGame::f_WalkPassable(int l_iX, int l_iY) const {
     const char l_cC = m_oSt.f_At(l_iX, l_iY);
     if (l_cC == '#' || l_cC == 'y' || l_cC == 'b' || l_cC == 'r' || l_cC == 'U' || l_cC == 'D') return false;
     for (const auto& l_oE : m_oSt.m_vEntities)
@@ -55,7 +55,7 @@ bool Game::f_WalkPassable(int l_iX, int l_iY) const {
 }
 
 // Breadth-first search from the player to (tx,ty): shortest in steps, 4-way like the arrows.
-bool Game::f_PlanWalk(int l_iTx, int l_iTy, std::vector<std::pair<int, int>>& l_vOut) const {
+bool cGame::f_PlanWalk(int l_iTx, int l_iTy, std::vector<std::pair<int, int>>& l_vOut) const {
     l_vOut.clear();
     const int l_iGw = (int)m_oSt.m_iWidth, l_iGh = (int)m_oSt.m_iHeight;
     if (l_iTx < 0 || l_iTy < 0 || l_iTx >= l_iGw || l_iTy >= l_iGh || m_oSt.f_At(l_iTx, l_iTy) == '#') return false;
@@ -84,7 +84,7 @@ bool Game::f_PlanWalk(int l_iTx, int l_iTy, std::vector<std::pair<int, int>>& l_
     return true;
 }
 
-bool Game::f_WalkTo(int l_iTx, int l_iTy) {
+bool cGame::f_WalkTo(int l_iTx, int l_iTy) {
     f_CancelWalk();
     if (f_ModalActive()) return false;
     std::vector<std::pair<int, int>> l_vPath;
@@ -95,7 +95,7 @@ bool Game::f_WalkTo(int l_iTx, int l_iTy) {
     return true;
 }
 
-void Game::f_WalkStep() {
+void cGame::f_WalkStep() {
     if (m_vWalkPath.empty()) return;
     // The world moves between steps (roamers): if the next tile is no longer free, re-plan.
     if (m_vWalkPath.size() > 1 && !f_WalkPassable(m_vWalkPath.front().first, m_vWalkPath.front().second)) {
@@ -112,21 +112,21 @@ void Game::f_WalkStep() {
     if (m_oPl.m_iX != l_iNx || m_oPl.m_iY != l_iNy || m_vWalkPath.empty()) f_CancelWalk();
 }
 
-void Game::f_OpenDoor(int l_iX, int l_iY, char l_cC) {
+void cGame::f_OpenDoor(int l_iX, int l_iY, char l_cC) {
     if (l_cC == 'y') m_oPl.m_iKeyYellow--;
     if (l_cC == 'b') m_oPl.m_iKeyBlue--;
     if (l_cC == 'r') m_oPl.m_iKeyRed--;
     m_oSt.m_vTiles[l_iY][l_iX] = '.';
     for (auto& l_oE : m_oSt.m_vEntities)   // the door's own map entry ("door:yellow" in the legend) no longer blocks or draws
         if (!l_oE.m_bConsumed && l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind("door:", 0) == 0) l_oE.m_bConsumed = true;
-    toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iX, l_iY), toms::EntityStatus::Opened);
+    toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iX, l_iY), toms::eEntityStatus::Opened);
     for (const auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind("door:", 0) == 0) f_FireLinkedEvents(l_oE);
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     (void)l_cC;
-    if (MapObject* l_pDoor = m_oFloor.f_ObjectAt(l_iX, l_iY, "door:")) l_pDoor->f_Play(toms::state::g_pszOpening);   // its clip plays on the tile
+    if (cMapObject* l_pDoor = m_oFloor.f_ObjectAt(l_iX, l_iY, "door:")) l_pDoor->f_Play(toms::state::g_pszOpening);   // its clip plays on the tile
 }
 
-void Game::f_MovePlayer(int l_iDx, int l_iDy) {
+void cGame::f_MovePlayer(int l_iDx, int l_iDy) {
     if (f_ModalActive()) return;   // any modal overlay (combat/dialogue/inventory) blocks world input
     int l_iNx = m_oPl.m_iX + l_iDx, l_iNy = m_oPl.m_iY + l_iDy;
     char l_cC = m_oSt.f_At(l_iNx, l_iNy);
@@ -140,7 +140,7 @@ void Game::f_MovePlayer(int l_iDx, int l_iDy) {
     };
     if (auto l_itDoorIt = l_mapDoorKeyItem.find(l_cC); l_itDoorIt != l_mapDoorKeyItem.end()) {
         nlohmann::json l_jReq = { {toms::field::g_pszType, "itemHeld"}, {toms::field::g_pszItemId, l_itDoorIt->second}, {toms::field::g_pszCount, 1} };
-        if (!toms::f_Evaluate(l_jReq, GameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped))) return;
+        if (!toms::f_Evaluate(l_jReq, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped))) return;
         f_OpenDoor(l_iNx, l_iNy, l_cC);   // uses the key; the door opens and vanishes; the player stays put this turn
         return;
     }
@@ -148,7 +148,7 @@ void Game::f_MovePlayer(int l_iDx, int l_iDy) {
     for (const auto& l_spO : m_oFloor.f_Objects())
         if (l_spO->f_BumpBeforeStep(l_iNx, l_iNy)) return;
     // Q7: a locked stair is not stepped on: it says which event opens it.
-    if (const toms::StairLink* l_pS = toms::f_StairAt(m_oSt.m_vStairs, l_iNx, l_iNy); l_pS && f_StairLocked(*l_pS)) {
+    if (const toms::sStairLink* l_pS = toms::f_StairAt(m_oSt.m_vStairs, l_iNx, l_iNy); l_pS && f_StairLocked(*l_pS)) {
         const std::string l_strGuard = l_pS->m_bUp ? f_StairGuard() : std::string();
         bool l_bEventsDone = true;
         for (const std::string& l_strE : l_pS->m_vUnlockEvents) l_bEventsDone = l_bEventsDone && m_oRun.f_EventFinished(l_strE);
@@ -172,11 +172,11 @@ void Game::f_MovePlayer(int l_iDx, int l_iDy) {
     // an item picked up, an event, an NPC's talk, a stair); Stop ends the step. A copy of the list, and a stop if the
     // floor changed under it (an event's action, a stair).
     const int l_iFloorGen = m_oFloor.f_Generation();
-    const std::vector<std::shared_ptr<MapObject>> l_vHere = m_oFloor.f_Objects();
+    const std::vector<std::shared_ptr<cMapObject>> l_vHere = m_oFloor.f_Objects();
     for (const auto& l_spO : l_vHere) {
-        const Entity* l_pE = l_spO->f_Entity();
+        const sEntity* l_pE = l_spO->f_Entity();
         if (!l_pE || l_pE->m_bConsumed || !l_spO->f_Covers(l_iNx, l_iNy)) continue;
-        if (l_spO->f_OnTouch(l_iNx, l_iNy) == MapObject::Touch::Stop || m_oFloor.f_Generation() != l_iFloorGen) return;
+        if (l_spO->f_OnTouch(l_iNx, l_iNy) == cMapObject::eTouch::Stop || m_oFloor.f_Generation() != l_iFloorGen) return;
     }
     // stairs check (cell char)
     ++m_iStoryTurns;                 // S3.5 (c): the footer line rotates with movement, not with time
@@ -185,16 +185,16 @@ void Game::f_MovePlayer(int l_iDx, int l_iDy) {
 
 // Q7 (stair_links.h): the stair under (x, y) leads where its link says; a locked one is never reached here
 // (movePlayer stops at it).
-bool Game::f_StepOntoStairs(int l_iX, int l_iY) {
-    const toms::StairLink* l_pS = toms::f_StairAt(m_oSt.m_vStairs, l_iX, l_iY);
+bool cGame::f_StepOntoStairs(int l_iX, int l_iY) {
+    const toms::sStairLink* l_pS = toms::f_StairAt(m_oSt.m_vStairs, l_iX, l_iY);
     if (!l_pS || l_pS->m_strTo.empty() || f_StairLocked(*l_pS)) return false;
     f_RequestStageTransition(l_pS->m_strTo, l_pS->m_bUp);
     m_strStairsConfirmGoEvent = toms::f_GoStairsEventId(m_oSt.m_strId, l_pS->m_strTo);
     return true;
 }
 
-std::string Game::f_StairGuard() const {
-    for (const Entity& l_oE : m_oSt.m_vEntities) {
+std::string cGame::f_StairGuard() const {
+    for (const sEntity& l_oE : m_oSt.m_vEntities) {
         if (l_oE.m_bConsumed || l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;
         const auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
         if (l_itT != m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszGuardsStairs, false)) return l_oE.m_strId;
@@ -202,12 +202,12 @@ std::string Game::f_StairGuard() const {
     return std::string();
 }
 
-std::string Game::f_EnemyDisplayName(const std::string& l_strId) const {
+std::string cGame::f_EnemyDisplayName(const std::string& l_strId) const {
     const auto l_itT = m_mapEnemyTpl.find(l_strId);
     return l_itT != m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszName) ? m_oLocale.f_Field(l_itT->second[toms::field::g_pszName]) : l_strId;
 }
 
-void Game::f_BumpLockedStairs(const toms::StairLink& l_oS) {
+void cGame::f_BumpLockedStairs(const toms::sStairLink& l_oS) {
     // W38: the events still to finish, each by name -- "???" for one not met yet (a spoiler; the event log hides it too)
     std::string l_strNames;
     int l_iLeft = 0;
@@ -227,21 +227,21 @@ void Game::f_BumpLockedStairs(const toms::StairLink& l_oS) {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-const toms::StairLink* Game::f_FindStair(const std::string& l_strFloor, const std::string& l_strTo) const {
+const toms::sStairLink* cGame::f_FindStair(const std::string& l_strFloor, const std::string& l_strTo) const {
     if (m_oSt.m_strId == l_strFloor)
-        for (const toms::StairLink& l_oS : m_oSt.m_vStairs) if (l_oS.m_strTo == l_strTo) return &l_oS;
-    if (const toms::FloorInfo* l_pF = m_oFloors.f_Find(l_strFloor))
-        for (const toms::StairLink& l_oS : l_pF->m_vStairs) if (l_oS.m_strTo == l_strTo) return &l_oS;
+        for (const toms::sStairLink& l_oS : m_oSt.m_vStairs) if (l_oS.m_strTo == l_strTo) return &l_oS;
+    if (const toms::sFloorInfo* l_pF = m_oFloors.f_Find(l_strFloor))
+        for (const toms::sStairLink& l_oS : l_pF->m_vStairs) if (l_oS.m_strTo == l_strTo) return &l_oS;
     return nullptr;
 }
 
-bool Game::f_StairJustOpened(const std::string& l_strFloor, const toms::StairLink& l_oS) const {
+bool cGame::f_StairJustOpened(const std::string& l_strFloor, const toms::sStairLink& l_oS) const {
     if (l_oS.m_vUnlockEvents.empty() || f_StairLocked(l_oS)) return false;
     const std::string l_strGo = toms::f_GoStairsEventId(l_strFloor, l_oS.m_strTo);
     return m_oRun.f_EventStarted(l_strGo) && !m_oRun.f_EventFinished(l_strGo);
 }
 
-void Game::f_FinishEvent(const std::string& l_strEvId, int l_iDepth) {
+void cGame::f_FinishEvent(const std::string& l_strEvId, int l_iDepth) {
     const bool l_bAlready = m_oRun.f_EventFinished(l_strEvId);
     m_oRun.f_SetFlag(toms::key_prefix::g_pszEvent + l_strEvId, true);
     m_oRun.f_MarkEventFinished(l_strEvId);
@@ -252,8 +252,8 @@ void Game::f_FinishEvent(const std::string& l_strEvId, int l_iDepth) {
     // and where it is (an arrow marks it on the map), and its "go to the stairs" event starts. When others are still
     // to do, a short note says how many.
     if (auto l_itU = m_mapStairUnlocks.find(l_strEvId); l_itU != m_mapStairUnlocks.end() && !l_bAlready)
-        for (const StairUnlock& l_oS : l_itU->second) {
-            const toms::StairLink* l_pLink = f_FindStair(l_oS.m_strFloor, l_oS.m_strTo);
+        for (const sStairUnlock& l_oS : l_itU->second) {
+            const toms::sStairLink* l_pLink = f_FindStair(l_oS.m_strFloor, l_oS.m_strTo);
             int l_iLeft = 0;
             if (l_pLink) for (const std::string& l_strE : l_pLink->m_vUnlockEvents) if (!m_oRun.f_EventFinished(l_strE)) l_iLeft++;
             const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszFrom, toms::f_FloorLabel(l_oS.m_strFloor)}, {toms::field::g_pszTo, toms::f_FloorLabel(l_oS.m_strTo)},
@@ -270,7 +270,7 @@ void Game::f_FinishEvent(const std::string& l_strEvId, int l_iDepth) {
     f_MarkProgressDirty();
 }
 
-void Game::f_BumpGate(Entity& l_oGate) {
+void cGame::f_BumpGate(sEntity& l_oGate) {
     const std::string& l_strKeyId = l_oGate.m_strId;
     auto l_itIt = std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strKeyId);
     const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszItem, f_ItemName(l_strKeyId)}};
@@ -283,28 +283,28 @@ void Game::f_BumpGate(Entity& l_oGate) {
     m_oPl.m_vInv.erase(l_itIt);   // the key goes into the lock
     l_oGate.m_bConsumed = true;
     m_oSt.m_vTiles[l_oGate.m_iY][l_oGate.m_iX] = '.';
-    toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oGate.m_iX, l_oGate.m_iY), toms::EntityStatus::Opened);
+    toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oGate.m_iX, l_oGate.m_iY), toms::eEntityStatus::Opened);
     f_FireLinkedEvents(l_oGate);
     m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszGateOpened), l_mapVars), 3200});
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     f_MarkProgressDirty();   // (GateObject plays its opening clip)
 }
 
-void Game::f_DismissNotice() {
+void cGame::f_DismissNotice() {
     if (m_vNotices.empty()) return;
     m_vNotices.erase(m_vNotices.begin());
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void Game::f_LoadStairLocks() {
+void cGame::f_LoadStairLocks() {
     m_mapStairUnlocks.clear();
     for (auto l_itIt = m_mapEventDefs.begin(); l_itIt != m_mapEventDefs.end();)
         l_itIt = l_itIt->second.m_strStairsFrom.empty() ? std::next(l_itIt) : m_mapEventDefs.erase(l_itIt);
-    for (const toms::FloorInfo& l_oF : m_oFloors.f_All())
-        for (const toms::StairLink& l_oS : l_oF.m_vStairs) {
+    for (const toms::sFloorInfo& l_oF : m_oFloors.f_All())
+        for (const toms::sStairLink& l_oS : l_oF.m_vStairs) {
             if (l_oS.m_vUnlockEvents.empty()) continue;
             for (const std::string& l_strEv : l_oS.m_vUnlockEvents) m_mapStairUnlocks[l_strEv].push_back({l_oF.m_strId, l_oS.m_strTo});
-            EventDef l_oD;
+            sEventDef l_oD;
             l_oD.m_strKind = "stairs";
             l_oD.m_strStairsFrom = l_oF.m_strId;
             l_oD.m_strStairsTo = l_oS.m_strTo;
@@ -312,27 +312,27 @@ void Game::f_LoadStairLocks() {
         }
 }
 
-void Game::f_DebugLockStairs(const std::string& l_strFloor, const std::string& l_strEventId) {
-    toms::FloorInfo* l_pF = m_oFloors.f_Edit(l_strFloor);
+void cGame::f_DebugLockStairs(const std::string& l_strFloor, const std::string& l_strEventId) {
+    toms::sFloorInfo* l_pF = m_oFloors.f_Edit(l_strFloor);
     if (!l_pF || l_strEventId.empty()) return;
     if (!l_pF->m_bHasStairs) {
         l_pF->m_vStairs = toms::f_DefaultStairLinks(l_pF->m_strNextFloor, m_oFloors.f_Prev(l_pF->m_strId));
         l_pF->m_bHasStairs = true;
     }
-    for (toms::StairLink& l_oS : l_pF->m_vStairs)   // another call adds another event: the stair waits for all of them (W38)
+    for (toms::sStairLink& l_oS : l_pF->m_vStairs)   // another call adds another event: the stair waits for all of them (W38)
         if (l_oS.m_bUp) { if (std::find(l_oS.m_vUnlockEvents.begin(), l_oS.m_vUnlockEvents.end(), l_strEventId) == l_oS.m_vUnlockEvents.end()) l_oS.m_vUnlockEvents.push_back(l_strEventId); break; }
     f_LoadStairLocks();
     if (m_oSt.m_strId == l_strFloor)   // the floor the player is on: its stairs take the lock now
-        for (toms::StairLink& l_oS : m_oSt.m_vStairs)
+        for (toms::sStairLink& l_oS : m_oSt.m_vStairs)
             if (l_oS.m_bUp) { if (std::find(l_oS.m_vUnlockEvents.begin(), l_oS.m_vUnlockEvents.end(), l_strEventId) == l_oS.m_vUnlockEvents.end()) l_oS.m_vUnlockEvents.push_back(l_strEventId); break; }
 }
 
-void Game::f_DebugFinishEvent(const std::string& l_strEventId) {
+void cGame::f_DebugFinishEvent(const std::string& l_strEventId) {
     if (!l_strEventId.empty()) f_FinishEvent(l_strEventId);
 }
 
 
-void Game::f_Interact() {
+void cGame::f_Interact() {
     if (f_ModalActive()) return;   // any modal overlay blocks world interaction
     // what can be talked to on the player's tile (an NPC)
     for (const auto& l_spO : m_oFloor.f_Objects())
@@ -342,23 +342,23 @@ void Game::f_Interact() {
 // S1: one turn for every room-wandering event monster. Walkability is answered here (the roamer
 // class stays pure logic -- see roamer.h) and excludes tiles held by other live entities, so two
 // roamers cannot stack and a roamer cannot walk into the player or an item.
-void Game::f_AdvanceRoamers() {
+void cGame::f_AdvanceRoamers() {
     if (m_vRoamers.empty()) return;
     const int l_iGw = (int)m_oSt.m_iWidth, l_iGh = (int)m_oSt.m_iHeight;
     for (auto& [l_iEntIndex, l_oBrain] : m_vRoamers) {
         if (l_iEntIndex < 0 || l_iEntIndex >= (int)m_oSt.m_vEntities.size()) continue;
-        const Entity& l_oSelf = m_oSt.m_vEntities[l_iEntIndex];
+        const sEntity& l_oSelf = m_oSt.m_vEntities[l_iEntIndex];
         if (l_oSelf.m_bConsumed) continue;   // fought and cleared: it stops roaming
-        struct Query : toms::GridQuery {
-            const Stage& m_oS; const Entity& m_oMe; int m_iMyIndex; int m_iPx, m_iPy;
-            Query(const Stage& l_oS, const Entity& l_oMe, int l_iIdx, int l_iPx, int l_iPy)
+        struct sQuery : toms::cGridQuery {
+            const sStage& m_oS; const sEntity& m_oMe; int m_iMyIndex; int m_iPx, m_iPy;
+            sQuery(const sStage& l_oS, const sEntity& l_oMe, int l_iIdx, int l_iPx, int l_iPy)
                 : m_oS(l_oS), m_oMe(l_oMe), m_iMyIndex(l_iIdx), m_iPx(l_iPx), m_iPy(l_iPy) {}
             bool f_Walkable(int l_iX, int l_iY) const override {
                 if (m_oS.f_At(l_iX, l_iY) == '#') return false;
                 if (l_iX == m_iPx && l_iY == m_iPy) return false;   // the player blocks (captured by value:
                                                         // the world doesn't move mid-turn)
                 for (int l_iI = 0; l_iI < (int)m_oS.m_vEntities.size(); ++l_iI) {
-                    const Entity& l_oO = m_oS.m_vEntities[l_iI];
+                    const sEntity& l_oO = m_oS.m_vEntities[l_iI];
                     if (l_iI == m_iMyIndex || l_oO.m_bConsumed) continue;
                     if (l_oO.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;   // items/NPCs are not obstacles
                     if (toms::f_FootprintCovers(l_oO.m_iX, l_oO.m_iY, l_oO.m_oFp, l_iX, l_iY)) return false;
@@ -377,23 +377,23 @@ void Game::f_AdvanceRoamers() {
 
 // Shared by movePlayer() (bumping a monster tile) and debugStartNearestBattle() (verification
 // harnesses): builds the EnemyInst from the entity and starts the fight -- or its dialogue gate.
-void Game::f_EngageMonster(const Entity& l_oE) {
+void cGame::f_EngageMonster(const sEntity& l_oE) {
     if (!f_PayFight()) return;   // a climb: each fight costs stamina (docs/gameplay/27 §3.5)
-    EnemyInst l_oEn;
+    sEnemyInst l_oEn;
     if (!f_EnemyFromData(l_oE.m_strId, nlohmann::json::object(), l_oEn)) return;   // enemies.json, with its moves, look and events
     l_oEn.m_iX = l_oE.m_iX; l_oEn.m_iY = l_oE.m_iY;
     l_oEn.m_vStageParty = l_oE.m_vParty;
     // Milestone 4 (Encounter Resolution): resolveEncounterKind returns DirectBattle for every
     // monster tile in every shipped stage today (no stage sets encounter_overrides yet), so this is
     // byte-for-byte the same behavior as before unless/until a stage opts a tile into dialogue_gate.
-    toms::EncounterKind l_eEk = toms::f_ResolveEncounterKind(l_oE.m_strKind, l_oE.m_strEncounterOverride);
-    if (l_eEk == toms::EncounterKind::DialogueGate) {
+    toms::eEncounterKind l_eEk = toms::f_ResolveEncounterKind(l_oE.m_strKind, l_oE.m_strEncounterOverride);
+    if (l_eEk == toms::eEncounterKind::DialogueGate) {
         m_oPendingEncounterEnemy = l_oEn;
         m_bHasPendingEncounter = true;
         m_strDlgNpc = "enemy_" + l_oE.m_strId;   // so ChoiceMade{dlgNpc,...} carries the right id
         f_StartDialogue(m_strDlgNpc);
     } else if (f_IsGauntletBoss(l_oEn.m_strId)) {   // a boss: its guards one at a time, then it (game_gauntlet.cpp)
-        const std::vector<EnemyInst> l_vGuards = f_GauntletGuards(l_oEn, l_oE.m_vGauntlet);
+        const std::vector<sEnemyInst> l_vGuards = f_GauntletGuards(l_oEn, l_oE.m_vGauntlet);
         if (l_vGuards.empty()) { f_EndGauntlet(); f_StartCombat(l_oEn); }
         else f_StartGauntlet(l_oEn, l_vGuards);
     } else {
@@ -403,11 +403,11 @@ void Game::f_EngageMonster(const Entity& l_oE) {
 }
 
 // The monsters fighting beside a map monster: the stage's for this one, else enemies.json "party" (up to two ids; docs/gameplay/13 §4.6, 19 §2.0).
-std::vector<EnemyInst> Game::f_PartyOf(const EnemyInst& l_oLead) {
-    std::vector<EnemyInst> l_vParty;
+std::vector<sEnemyInst> cGame::f_PartyOf(const sEnemyInst& l_oLead) {
+    std::vector<sEnemyInst> l_vParty;
     if (!l_oLead.m_vStageParty.empty()) {
         for (const std::string& l_strId : l_oLead.m_vStageParty) {
-            EnemyInst l_oM;
+            sEnemyInst l_oM;
             if (f_EnemyFromData(l_strId, nlohmann::json::object(), l_oM)) l_vParty.push_back(l_oM);
             if ((int)l_vParty.size() + 1 >= toms::g_iMaxFoes) break;
         }
@@ -416,7 +416,7 @@ std::vector<EnemyInst> Game::f_PartyOf(const EnemyInst& l_oLead) {
     auto l_itT = m_mapEnemyTpl.find(l_oLead.m_strId);
     if (l_itT == m_mapEnemyTpl.end() || !l_itT->second.contains(toms::field::g_pszParty) || !l_itT->second[toms::field::g_pszParty].is_array()) return l_vParty;
     for (const auto& l_jId : l_itT->second[toms::field::g_pszParty]) {
-        EnemyInst l_oM;
+        sEnemyInst l_oM;
         if (l_jId.is_string() && f_EnemyFromData(l_jId.get<std::string>(), nlohmann::json::object(), l_oM)) l_vParty.push_back(l_oM);
         if ((int)l_vParty.size() + 1 >= toms::g_iMaxFoes) break;
     }
@@ -425,10 +425,10 @@ std::vector<EnemyInst> Game::f_PartyOf(const EnemyInst& l_oLead) {
 
 // Verification hook (see game.h; no host calls it at the moment): start a fight with the nearest un-consumed monster so the battle scene and
 // its input can be driven without walking the maze first. Returns true when a fight is running.
-bool Game::f_DebugStartNearestBattle() {
+bool cGame::f_DebugStartNearestBattle() {
     if (m_oCs.m_bActive) return true;
     int l_iBestD = 1 << 30;
-    const Entity* l_pBest = nullptr;
+    const sEntity* l_pBest = nullptr;
     for (const auto& l_oE : m_oSt.m_vEntities) {
         if (l_oE.m_bConsumed || l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;
         int l_iD = std::abs(l_oE.m_iX - m_oPl.m_iX) + std::abs(l_oE.m_iY - m_oPl.m_iY);
@@ -439,13 +439,13 @@ bool Game::f_DebugStartNearestBattle() {
     return m_oCs.m_bActive;
 }
 
-bool Game::f_DebugEquip(const std::string& l_strEquipmentId) {
+bool cGame::f_DebugEquip(const std::string& l_strEquipmentId) {
     if (m_mapEquipmentDefs.find(l_strEquipmentId) == m_mapEquipmentDefs.end()) return false;
     f_OwnGear(l_strEquipmentId, true);
     return true;
 }
 
-void Game::f_DebugForceLose() {
-    for (CombatState::Foe& l_oF : m_oCs.m_vFoes) l_oF.m_oEnemy.m_bBoss = false;   // a non-boss death is what deathsNonBoss (e_13) actually counts
+void cGame::f_DebugForceLose() {
+    for (sCombatState::sFoe& l_oF : m_oCs.m_vFoes) l_oF.m_oEnemy.m_bBoss = false;   // a non-boss death is what deathsNonBoss (e_13) actually counts
     f_FinishCombatLose();
 }

@@ -17,10 +17,10 @@ static bool f_Near(float l_fA, float l_fB, float l_fEps = 0.01f) { return std::a
 
 int main() {
     // ---- a UI root at (100,50) scaled 1.5, with a child panel at local (10,10) sized 40x20 ----
-    auto l_spUiRoot = toms::GameObject::f_Make<toms::GameObject>("ui");
+    auto l_spUiRoot = toms::cGameObject::f_Make<toms::cGameObject>("ui");
     l_spUiRoot->f_SetLocalPosition(glm::vec2(100.0f, 50.0f));
     l_spUiRoot->f_SetLocalScale(1.5f);
-    auto l_spPanel = toms::GameObject::f_Make<toms::GameObject>("panel");
+    auto l_spPanel = toms::cGameObject::f_Make<toms::cGameObject>("panel");
     l_spUiRoot->f_AddChild(l_spPanel.get());
     l_spPanel->f_SetLocalPosition(glm::vec2(10.0f, 10.0f));
 
@@ -52,12 +52,12 @@ int main() {
           l_v4LocalBox.x, l_v4LocalBox.y, l_v4LocalBox.z, l_v4LocalBox.w);
 
     // ---- a deeper chain: grandparent 2x, parent 1.5x, child at (10,10) -> 30x ----
-    auto l_spRoot2 = toms::GameObject::f_Make<toms::GameObject>("r2");
+    auto l_spRoot2 = toms::cGameObject::f_Make<toms::cGameObject>("r2");
     l_spRoot2->f_SetLocalScale(2.0f);
-    auto l_spMid = toms::GameObject::f_Make<toms::GameObject>("mid");
+    auto l_spMid = toms::cGameObject::f_Make<toms::cGameObject>("mid");
     l_spRoot2->f_AddChild(l_spMid.get());
     l_spMid->f_SetLocalScale(1.5f);
-    auto l_spLeaf = toms::GameObject::f_Make<toms::GameObject>("leaf");
+    auto l_spLeaf = toms::cGameObject::f_Make<toms::cGameObject>("leaf");
     l_spMid->f_AddChild(l_spLeaf.get());
     l_spLeaf->f_SetLocalPosition(glm::vec2(10.0f, 0.0f));
     CHECK(f_Near(l_spLeaf->f_GetWorldPosition().x, 30.0f), "2x * 1.5x must compose to 30, got %.2f",

@@ -41,7 +41,7 @@ int main() {
         CHECK(!f_MatchStroke({{0, 0}, {100, 0}}, "triangle"), "a line is no triangle");
     }
     {   // traced on the screen: the first corner starts it, each next corner in order is a step
-        ShapeTrace l_oT;
+        cShapeTrace l_oT;
         l_oT.f_Start("pentagram", {300, 300}, 200, 30);
         CHECK(l_oT.f_StepCount() == 5, "five steps");
         const auto& l_vP = l_oT.f_Points();
@@ -56,9 +56,9 @@ int main() {
     }
     // 2. The cue track: 1000 ms cues, the last 500 take the answer, a "!" 300 ms before.
     {
-        CueTiming l_oTm;
+        sCueTiming l_oTm;
         l_oTm.m_iWarnMs = 300;
-        CueTrack l_oC;
+        cCueTrack l_oC;
         l_oC.f_Start(3, l_oTm);
         l_oC.f_Update(100);
         CHECK(!l_oC.f_Open() && !l_oC.f_Warning(), "at first: only shown");
@@ -66,11 +66,11 @@ int main() {
         CHECK(l_oC.f_Warning() && !l_oC.f_Open(), "the ! before the window");
         CHECK(!l_oC.f_Answer(true), "an answer before the window is ignored");
         l_oC.f_Update(300);   // 550
-        CHECK(l_oC.f_Open() && l_oC.f_Answer(true) && l_oC.f_Index() == 1 && l_oC.f_State(0) == CueTrack::Answered, "answered in the window");
+        CHECK(l_oC.f_Open() && l_oC.f_Answer(true) && l_oC.f_Index() == 1 && l_oC.f_State(0) == cCueTrack::Answered, "answered in the window");
         CHECK(l_oC.f_CueAgeMs() == -1, "a short gap before the next");
-        CHECK(l_oC.f_Update(150 + 1000) == 1 && l_oC.f_State(1) == CueTrack::Missed && l_oC.f_Index() == 2, "the next let pass: missed");
+        CHECK(l_oC.f_Update(150 + 1000) == 1 && l_oC.f_State(1) == cCueTrack::Missed && l_oC.f_Index() == 2, "the next let pass: missed");
         l_oC.f_Update(600);
-        CHECK(l_oC.f_Answer(false) && l_oC.f_Done() && l_oC.f_State(2) == CueTrack::Missed, "a wrong answer: missed; done");
+        CHECK(l_oC.f_Answer(false) && l_oC.f_Done() && l_oC.f_State(2) == cCueTrack::Missed, "a wrong answer: missed; done");
     }
     // 3. Skills and shows
     {
@@ -83,9 +83,9 @@ int main() {
           "tiger": { "weapon": "sword", "use": "ultimate", "play": { "kind": "slice", "cues": ["way", "way", "triangle"] } },
           "guard_mash": { "use": "guard", "play": { "kind": "mash", "points": 12, "timeMs": 2000 } }
         })");
-        const SpecialMoveTable l_oT = f_SpecialMovesFromJson(l_jJ);
+        const sSpecialMoveTable l_oT = f_SpecialMovesFromJson(l_jJ);
         CHECK(l_oT.m_mapSkills.size() == 3, "three skills, the comment skipped");
-        const SpecialMove* l_pS = l_oT.f_Find("star_seal");
+        const sSpecialMove* l_pS = l_oT.f_Find("star_seal");
         CHECK(l_pS && l_pS->m_oPlay.m_iPoints == 5 && l_pS->m_fDamage == 10.0f, "the pentagram: 5 steps, x10");
         CHECK(l_pS && l_pS->m_vDemo.size() == 2 && l_pS->m_vDemo[0].m_strWhat == "pathFx", "beats sorted by time");
         CHECK(l_pS && f_ShowLength(l_pS->m_vDemo) == 2100 && f_ShowLength(l_pS->m_vFinish) == 400 + 1100, "show lengths");

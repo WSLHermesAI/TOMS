@@ -36,11 +36,11 @@ std::string f_MinSec(int l_iSec) {
 
 // ---- the rules, the chapters' floors, the stamina file ----
 
-void Game::f_LoadTowerRules() {
+void cGame::f_LoadTowerRules() {
     m_oTowerRules = toms::f_TowerRunFromJson(f_ReadJsonFile(f_PathOf(toms::key::g_pszDataTowerRun)));
     m_mapChapterFloors.clear();
-    for (const toms::TowerStory& l_oSt : m_oTowerRules.m_vStories)
-        for (const toms::TowerChapter& l_oC : l_oSt.m_vChapters) {
+    for (const toms::sTowerStory& l_oSt : m_oTowerRules.m_vStories)
+        for (const toms::sTowerChapter& l_oC : l_oSt.m_vChapters) {
             if (m_mapChapterFloors.count(l_oC.m_strFloorsOf)) continue;
             const nlohmann::json l_jCh = f_ReadJsonFile(f_PathFor(toms::pattern::g_pszChapter, l_oC.m_strFloorsOf));
             std::vector<std::string> l_vF;
@@ -52,16 +52,16 @@ void Game::f_LoadTowerRules() {
     if (m_oStamina.f_Catch(m_oTowerRules.m_oStamina, f_WallSeconds())) f_SaveStamina();   // the time the game was closed
 }
 
-std::string Game::f_StaminaPath() const { return toms::f_DefaultSaveDir() + "/stamina.json"; }   // name-ok: the stamina file in the save folder
+std::string cGame::f_StaminaPath() const { return toms::f_DefaultSaveDir() + "/stamina.json"; }   // name-ok: the stamina file in the save folder
 
-void Game::f_SaveStamina() {
+void cGame::f_SaveStamina() {
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     std::ofstream l_oOut(f_StaminaPath(), std::ios::binary);
     if (l_oOut) l_oOut << toms::f_StaminaToJson(m_oStamina).dump(2) << "\n";
 }
 
 // Every frame (a look once a second): the timer's point when its time comes, then the next timer; none when full.
-void Game::f_StepStamina(int l_iDtMs) {
+void cGame::f_StepStamina(int l_iDtMs) {
     m_iStaminaLookMs += l_iDtMs;
     if (m_iStaminaLookMs < 1000) return;
     m_iStaminaLookMs = 0;
@@ -70,7 +70,7 @@ void Game::f_StepStamina(int l_iDtMs) {
 }
 
 // A fight starts on the map: during a climb it costs stamina. False: not enough (the box says when the next point comes).
-bool Game::f_PayFight() {
+bool cGame::f_PayFight() {
     if (!m_oClimb.m_bOn) return true;
     if (m_oStamina.f_Spend(m_oTowerRules.m_oStamina, f_WallSeconds(), m_oTowerRules.m_oStamina.m_iPerFight)) { f_SaveStamina(); return true; }
     m_bNoStamina = true;
@@ -78,18 +78,18 @@ bool Game::f_PayFight() {
     return false;
 }
 
-std::vector<std::string> Game::f_ChapterFloors(const std::string& l_strOf) const {
+std::vector<std::string> cGame::f_ChapterFloors(const std::string& l_strOf) const {
     const auto l_it = m_mapChapterFloors.find(l_strOf);
     return l_it == m_mapChapterFloors.end() ? std::vector<std::string>{} : l_it->second;
 }
 
-bool Game::f_ChapterCleared(const std::string& l_strId) const { return m_oRun.f_Flag(std::string(toms::key_prefix::g_pszTowerCleared) + l_strId); }
+bool cGame::f_ChapterCleared(const std::string& l_strId) const { return m_oRun.f_Flag(std::string(toms::key_prefix::g_pszTowerCleared) + l_strId); }
 
-bool Game::f_ChapterOpen(const toms::TowerChapter& l_oC) const {
+bool cGame::f_ChapterOpen(const toms::sTowerChapter& l_oC) const {
     return !f_ChapterFloors(l_oC.m_strFloorsOf).empty() && (l_oC.m_strAfter.empty() || f_ChapterCleared(l_oC.m_strAfter));
 }
 
-std::string Game::f_ChapterName(const toms::TowerChapter& l_oC) const {
+std::string cGame::f_ChapterName(const toms::sTowerChapter& l_oC) const {
     if (!l_oC.m_strTitle.empty()) return m_oLocale.f_Tr(l_oC.m_strTitle);
     const auto l_it = m_mapChapterTitle.find(l_oC.m_strFloorsOf);
     return l_it == m_mapChapterTitle.end() || l_it->second.empty() ? l_oC.m_strId : m_oLocale.f_Tr(l_it->second);
@@ -97,7 +97,7 @@ std::string Game::f_ChapterName(const toms::TowerChapter& l_oC) const {
 
 // ---- the main screen ----
 
-void Game::f_OpenMainScreen() {
+void cGame::f_OpenMainScreen() {
     m_bMainOpen = true;
     m_iMainPanel = 0;
     m_strMainConfirm.clear();
@@ -107,19 +107,19 @@ void Game::f_OpenMainScreen() {
     m_bStoreOpen = false;
 }
 
-void Game::f_CloseMainScreen() { m_bMainOpen = false; m_iMainPanel = 0; m_strMainConfirm.clear(); }
+void cGame::f_CloseMainScreen() { m_bMainOpen = false; m_iMainPanel = 0; m_strMainConfirm.clear(); }
 
-const toms::TowerStory* Game::f_MainStory() const {
-    for (const toms::TowerStory& l_oSt : m_oTowerRules.m_vStories) if (l_oSt.m_strId == m_strMainStory) return &l_oSt;
+const toms::sTowerStory* cGame::f_MainStory() const {
+    for (const toms::sTowerStory& l_oSt : m_oTowerRules.m_vStories) if (l_oSt.m_strId == m_strMainStory) return &l_oSt;
     return m_oTowerRules.m_vStories.empty() ? nullptr : &m_oTowerRules.m_vStories.front();
 }
 
-void Game::f_StartClimb(const std::string& l_strChapter) {
-    const toms::TowerStory* l_pSt = nullptr;
-    const toms::TowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, l_strChapter, &l_pSt);
+void cGame::f_StartClimb(const std::string& l_strChapter) {
+    const toms::sTowerStory* l_pSt = nullptr;
+    const toms::sTowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, l_strChapter, &l_pSt);
     if (!l_pC || !f_ChapterOpen(*l_pC)) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
     const std::vector<std::string> l_vFloors = f_ChapterFloors(l_pC->m_strFloorsOf);
-    m_oClimb = Climb{};
+    m_oClimb = sClimb{};
     m_oClimb.m_bOn = true;
     m_oClimb.m_strChapter = l_pC->m_strId;
     m_oClimb.m_vFloors = l_vFloors;
@@ -128,7 +128,7 @@ void Game::f_StartClimb(const std::string& l_strChapter) {
     m_oClimb.m_iGold0 = m_oPl.m_iGold;
     m_oClimb.m_iCrystals0 = m_oPl.m_iCrystals;
     m_oClimb.m_llStart = f_WallSeconds();
-    m_oTally = Tally{};
+    m_oTally = sTally{};
     m_bNoStamina = false;
     f_CloseMainScreen();
     m_oPl.m_iHp = f_EffectiveMaxHp();   // a climb starts with full HP
@@ -147,11 +147,11 @@ void Game::f_StartClimb(const std::string& l_strChapter) {
 }
 
 // The tally's numbers: the climb's stats, its score and rank.
-void Game::f_FillTally(bool l_bCleared) {
-    m_oTally = Tally{};
+void cGame::f_FillTally(bool l_bCleared) {
+    m_oTally = sTally{};
     m_oTally.m_bOpen = true;
     m_oTally.m_bCleared = l_bCleared;
-    toms::ClimbStats& l_oS = m_oTally.m_oStats;
+    toms::sClimbStats& l_oS = m_oTally.m_oStats;
     l_oS.m_iFloors = (int)m_oClimb.m_setFloors.size();
     l_oS.m_iMonsters = m_oClimb.m_iMonsters;
     l_oS.m_iBestCombo = m_oClimb.m_iBestCombo;
@@ -159,13 +159,13 @@ void Game::f_FillTally(bool l_bCleared) {
     l_oS.m_iDamageTaken = m_oClimb.m_iDamage;
     l_oS.m_iSeconds = (int)std::max(0LL, f_WallSeconds() - m_oClimb.m_llStart);
     m_oTally.m_iScore = toms::f_ClimbScore(l_oS, m_oTowerRules);
-    const toms::RankRule* l_pRk = toms::f_RankFor(m_oTally.m_iScore, m_oTowerRules);
+    const toms::sRankRule* l_pRk = toms::f_RankFor(m_oTally.m_iScore, m_oTowerRules);
     m_oTally.m_strRank = l_pRk ? l_pRk->m_strRank : std::string();
     m_oTally.m_iGold = std::max(0, m_oPl.m_iGold - m_oClimb.m_iGold0);
     m_oTally.m_iCrystals = std::max(0, m_oPl.m_iCrystals - m_oClimb.m_iCrystals0);
 }
 
-void Game::f_ClimbDied() {
+void cGame::f_ClimbDied() {
     f_FillTally(false);
     // half of what this climb found is lost (Q134, Q143)
     m_oTally.m_iLostGold = m_oTally.m_iGold - (int)std::lround(m_oTally.m_iGold * m_oTowerRules.m_fKeepGoldOnDeath);
@@ -179,10 +179,10 @@ void Game::f_ClimbDied() {
     f_MarkProgressDirty();
 }
 
-void Game::f_ClimbCleared() {
+void cGame::f_ClimbCleared() {
     f_FillTally(true);
-    const toms::TowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, m_oClimb.m_strChapter);
-    const toms::RankRule* l_pRk = toms::f_RankFor(m_oTally.m_iScore, m_oTowerRules);
+    const toms::sTowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, m_oClimb.m_strChapter);
+    const toms::sRankRule* l_pRk = toms::f_RankFor(m_oTally.m_iScore, m_oTowerRules);
     m_oTally.m_iBonus = (l_pRk ? l_pRk->m_iCrystals : 0) + (l_pC ? l_pC->m_iCrystals : 0);
     m_oPl.m_iCrystals += m_oTally.m_iBonus;
     m_oTally.m_iCrystals += m_oTally.m_iBonus;
@@ -196,7 +196,7 @@ void Game::f_ClimbCleared() {
 
 // The menu's "give up" (docs/gameplay/30 §5): the climb ends where it is, everything found kept, full HP; the tally
 // (marked given up), then the main screen.
-void Game::f_ClimbGiveUp() {
+void cGame::f_ClimbGiveUp() {
     if (!m_oClimb.m_bOn) return;
     if (m_bInGameMenuOpen) f_ClosePlayerMenu();
     if (m_bInDialogue) m_bInDialogue = false;
@@ -209,22 +209,22 @@ void Game::f_ClimbGiveUp() {
     f_SaveCurrentRun();
 }
 
-void Game::f_TallyContinue() {   // a death: the chapter's first floor again
+void cGame::f_TallyContinue() {   // a death: the chapter's first floor again
     const std::string l_strCh = m_oClimb.m_strChapter;
-    m_oTally = Tally{};
+    m_oTally = sTally{};
     f_StartClimb(l_strCh);
 }
 
-void Game::f_TallyHome() {
-    m_oTally = Tally{};
-    m_oClimb = Climb{};
+void cGame::f_TallyHome() {
+    m_oTally = sTally{};
+    m_oClimb = sClimb{};
     m_bNoStamina = false;
     f_OpenMainScreen();
     f_SaveCurrentRun();
 }
 
 // The stairs during a climb: up from the chapter's last floor clears it; never out of the chapter's floors.
-bool Game::f_ClimbStairs(const std::string& l_strTarget, bool l_bIsUp) {
+bool cGame::f_ClimbStairs(const std::string& l_strTarget, bool l_bIsUp) {
     if (!m_oClimb.m_bOn || m_oClimb.m_vFloors.empty()) return false;
     if (l_bIsUp && m_strCurStage == m_oClimb.m_vFloors.back()) { f_ClimbCleared(); return true; }
     if (std::find(m_oClimb.m_vFloors.begin(), m_oClimb.m_vFloors.end(), l_strTarget) == m_oClimb.m_vFloors.end()) {
@@ -235,16 +235,16 @@ bool Game::f_ClimbStairs(const std::string& l_strTarget, bool l_bIsUp) {
     return false;
 }
 
-void Game::f_ClimbFightOver(bool l_bWon) {   // its numbers for the tally
+void cGame::f_ClimbFightOver(bool l_bWon) {   // its numbers for the tally
     if (!m_oClimb.m_bOn) return;
-    if (l_bWon) for (const CombatState::Foe& l_oF : m_oCs.m_vFoes) if (!l_oF.m_bFled) m_oClimb.m_iMonsters++;
+    if (l_bWon) for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) if (!l_oF.m_bFled) m_oClimb.m_iMonsters++;
     m_oClimb.m_iBestCombo = std::max(m_oClimb.m_iBestCombo, m_oCs.m_iBestChain);
     m_oClimb.m_iDamage += m_oCs.m_iDamageTaken;
 }
 
 // ---- the main screen's buttons ----
 
-void Game::f_MainEvent(const std::string& l_strName, int l_iArg) {
+void cGame::f_MainEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszTallyContinue) { if (m_oTally.m_bOpen && !m_oTally.m_bCleared && !m_oTally.m_bGaveUp) f_TallyContinue(); return; }
     if (l_strName == toms::ui::g_pszTallyHome) { if (m_oTally.m_bOpen) f_TallyHome(); return; }
     if (l_strName == toms::ui::g_pszStaminaWait) { m_bNoStamina = false; return; }
@@ -256,9 +256,9 @@ void Game::f_MainEvent(const std::string& l_strName, int l_iArg) {
         else if (l_strName == toms::ui::g_pszMainConfirmNo || l_strName == toms::ui::g_pszMainBack) { m_strMainConfirm.clear(); m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); }
         return;
     }
-    const toms::TowerStory* l_pSt = f_MainStory();
+    const toms::sTowerStory* l_pSt = f_MainStory();
     auto l_fnAsk = [&](const std::string& l_strCh) {   // an open chapter asks first; a locked one says no
-        const toms::TowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, l_strCh);
+        const toms::sTowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, l_strCh);
         if (!l_pC || !f_ChapterOpen(*l_pC)) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
         m_strMainConfirm = l_strCh;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -271,8 +271,8 @@ void Game::f_MainEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszMainClimb) { m_iMainPanel = 1; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
     if (l_strName == toms::ui::g_pszMainBack) { m_iMainPanel = m_iMainPanel == 2 ? 1 : 0; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
     if (l_strName == toms::ui::g_pszMainVillage) { m_iMainPanel = 3; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
-    if (l_strName == toms::ui::g_pszMainBag) { f_OpenPlayerMenu((int)MenuTab::Items); return; }
-    if (l_strName == toms::ui::g_pszMainQuests) { f_OpenPlayerMenu((int)MenuTab::Events); return; }
+    if (l_strName == toms::ui::g_pszMainBag) { f_OpenPlayerMenu((int)eMenuTab::Items); return; }
+    if (l_strName == toms::ui::g_pszMainQuests) { f_OpenPlayerMenu((int)eMenuTab::Events); return; }
     if (l_strName == toms::ui::g_pszMainShop) {
         if (m_bStoreUnlocked) f_OpenStore();
         else { m_vNotifications.push_back({m_oLocale.f_Tr(toms::text::g_pszTowerSoon), 2000}); m_oAudio.f_Play(toms::key::g_pszSfxDeny); }
@@ -302,30 +302,30 @@ void Game::f_MainEvent(const std::string& l_strName, int l_iArg) {
 
 // ---- the smith (docs/gameplay/30) ----
 
-bool Game::f_SmithOpen() const { return m_oRun.f_Flag(toms::flag::g_pszSmithHome); }
+bool cGame::f_SmithOpen() const { return m_oRun.f_Flag(toms::flag::g_pszSmithHome); }
 
-std::vector<std::string> Game::f_SmithWeapons() const {   // the weapon worn first, then the others owned
+std::vector<std::string> cGame::f_SmithWeapons() const {   // the weapon worn first, then the others owned
     std::vector<std::string> l_vOut;
     const std::string l_strWorn = f_WeaponKey();
     if (m_mapEquipmentDefs.count(l_strWorn)) l_vOut.push_back(l_strWorn);
     for (const std::string& l_strId : m_vGearOwned) {
         const auto l_itE = m_mapEquipmentDefs.find(l_strId);
-        if (l_itE == m_mapEquipmentDefs.end() || l_itE->second.m_eSlot != toms::EquipmentSlot::Weapon) continue;
+        if (l_itE == m_mapEquipmentDefs.end() || l_itE->second.m_eSlot != toms::eEquipmentSlot::Weapon) continue;
         if (std::find(l_vOut.begin(), l_vOut.end(), l_strId) == l_vOut.end()) l_vOut.push_back(l_strId);
     }
     return l_vOut;
 }
 
-std::string Game::f_WeaponDisplayName(const std::string& l_strKey) const {
+std::string cGame::f_WeaponDisplayName(const std::string& l_strKey) const {
     return m_mapEquipmentDefs.count(l_strKey) ? f_ItemName(l_strKey) : m_oLocale.f_Tr(toms::text::g_pszBattleUnarmed);
 }
 
 // Raises the weapon one level: it must be ready (its EXP), and the gold and its family's materials are paid.
-void Game::f_UpgradeWeapon(const std::string& l_strKey) {
-    const toms::Locale& l_oL = m_oLocale;
+void cGame::f_UpgradeWeapon(const std::string& l_strKey) {
+    const toms::cLocale& l_oL = m_oLocale;
     auto l_fnSay = [&](const std::string& l_strText) { m_vNotifications.push_back({l_strText, 2500}); };
     if (!f_SmithOpen()) { l_fnSay(l_oL.f_Tr(toms::text::g_pszTowerSmithLocked)); m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
-    const toms::WeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
+    const toms::sWeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
     const int l_iLv = f_WeaponLevel(l_strKey);
     if (toms::f_ExpToNextLevel(l_oWp, l_iLv) <= 0) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }   // the top level
     if (!f_WeaponReady(l_strKey)) {
@@ -336,8 +336,8 @@ void Game::f_UpgradeWeapon(const std::string& l_strKey) {
         m_oAudio.f_Play(toms::key::g_pszSfxDeny);
         return;
     }
-    const toms::UpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strKey, l_iLv + 1);
-    const toms::UpgradeShort l_oS = toms::f_UpgradeShort(l_oC, m_oPl.m_iGold, m_oPl.m_vInv);
+    const toms::sUpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strKey, l_iLv + 1);
+    const toms::sUpgradeShort l_oS = toms::f_UpgradeShort(l_oC, m_oPl.m_iGold, m_oPl.m_vInv);
     if (l_oS.m_iGold > 0) {
         l_fnSay(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithNoGold), toms::field::g_pszN, std::to_string(l_oS.m_iGold)));
         m_oAudio.f_Play(toms::key::g_pszSfxDeny);
@@ -359,7 +359,7 @@ void Game::f_UpgradeWeapon(const std::string& l_strKey) {
     f_SaveCurrentRun();
 }
 
-std::vector<std::string> Game::f_VillagePlaces() const {
+std::vector<std::string> cGame::f_VillagePlaces() const {
     std::vector<std::string> l_vIds;
     for (const auto& [l_strId, l_oD] : m_mapHubDefs) if (l_oD.m_strUnlockFlag.empty() || m_oRun.f_Flag(l_oD.m_strUnlockFlag)) l_vIds.push_back(l_strId);
     return l_vIds;
@@ -367,8 +367,8 @@ std::vector<std::string> Game::f_VillagePlaces() const {
 
 // ---- the main screen, drawn ----
 
-void Game::f_FillMainUi(toms::UiMain& l_oM) const {
-    const toms::Locale& l_oL = m_oLocale;
+void cGame::f_FillMainUi(toms::sUiMain& l_oM) const {
+    const toms::cLocale& l_oL = m_oLocale;
     l_oM.m_bHome = m_bMainOpen;
     l_oM.m_bTally = m_oTally.m_bOpen;
     l_oM.m_bNoStamina = m_bNoStamina && !m_oTally.m_bOpen;
@@ -382,14 +382,14 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
         l_oM.m_strWaitLabel = l_oL.f_Tr(toms::text::g_pszTowerWait);
     }
     if (l_oM.m_bTally) {
-        const Tally& l_oT = m_oTally;
+        const sTally& l_oT = m_oTally;
         l_oM.m_bTallyCleared = l_oT.m_bCleared;
         l_oM.m_bTallyGaveUp = l_oT.m_bGaveUp;
         l_oM.m_strTallyTitle = l_oL.f_Tr(l_oT.m_bCleared ? toms::text::g_pszTowerTallyCleared : l_oT.m_bGaveUp ? toms::text::g_pszTowerTallyGaveUp
                                                                                                              : toms::text::g_pszTowerTallyDied);
         l_oM.m_strTallyRank = l_oT.m_strRank;
         l_oM.m_strTallyScore = f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerTallyScore), toms::field::g_pszN, std::to_string(l_oT.m_iScore));
-        auto l_fnRow = [&](const char* l_pszKey, const std::string& l_strV) { toms::UiTowerRow l_oR; l_oR.m_strLabel = l_oL.f_Tr(l_pszKey); l_oR.m_strValue = l_strV; l_oM.m_vTallyRows.push_back(l_oR); };
+        auto l_fnRow = [&](const char* l_pszKey, const std::string& l_strV) { toms::sUiTowerRow l_oR; l_oR.m_strLabel = l_oL.f_Tr(l_pszKey); l_oR.m_strValue = l_strV; l_oM.m_vTallyRows.push_back(l_oR); };
         l_fnRow(toms::text::g_pszTowerTallyFloors, std::to_string(l_oT.m_oStats.m_iFloors));
         l_fnRow(toms::text::g_pszTowerTallyMonsters, std::to_string(l_oT.m_oStats.m_iMonsters));
         l_fnRow(toms::text::g_pszTowerTallyCombo, std::to_string(l_oT.m_oStats.m_iBestCombo));
@@ -434,13 +434,13 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
     l_oM.m_strYesLabel = l_oL.f_Tr(toms::text::g_pszMenuYes);
     l_oM.m_strNoLabel = l_oL.f_Tr(toms::text::g_pszMenuNo);
     if (!m_strMainConfirm.empty()) {   // "challenge it?" (docs/gameplay/30 §4)
-        const toms::TowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, m_strMainConfirm);
+        const toms::sTowerChapter* l_pC = toms::f_FindChapter(m_oTowerRules, m_strMainConfirm);
         l_oM.m_bConfirm = true;
         l_oM.m_strConfirmText = f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerConfirmChapter), toms::field::g_pszName, l_pC ? f_ChapterName(*l_pC) : m_strMainConfirm);
     }
     // a chapter's row: its name, its floors, its state
-    auto l_fnChapter = [&](const toms::TowerChapter& l_oC, int l_iN) {
-        toms::UiTowerRow l_oR;
+    auto l_fnChapter = [&](const toms::sTowerChapter& l_oC, int l_iN) {
+        toms::sUiTowerRow l_oR;
         const std::vector<std::string> l_vF = f_ChapterFloors(l_oC.m_strFloorsOf);
         const bool l_bChallenge = !l_oC.m_strTitle.empty();
         l_oR.m_strLabel = (l_bChallenge ? std::string() : f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerChapterN), toms::field::g_pszN, std::to_string(l_iN)) + "  ") + f_ChapterName(l_oC);
@@ -452,25 +452,25 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
         std::string l_strWhy;
         if (l_bDone) l_strWhy = l_oL.f_Tr(toms::text::g_pszTowerCleared);
         else if (!l_bOpen) {
-            const toms::TowerChapter* l_pA = toms::f_FindChapter(m_oTowerRules, l_oC.m_strAfter);
+            const toms::sTowerChapter* l_pA = toms::f_FindChapter(m_oTowerRules, l_oC.m_strAfter);
             l_strWhy = l_pA && l_bChallenge ? f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerLockedAfter), toms::field::g_pszName, f_ChapterName(*l_pA))
                                             : l_oL.f_Tr(toms::text::g_pszTowerLocked);
         } else l_strWhy = l_oL.f_Tr(toms::text::g_pszTowerNext);
         l_oR.m_strSub = l_strFloors + (l_strFloors.empty() ? "" : "  ·  ") + l_strWhy;
         return l_oR;
     };
-    const toms::TowerStory* l_pSt = f_MainStory();
+    const toms::sTowerStory* l_pSt = f_MainStory();
     if (l_pSt) {   // the tower: the story's chapters, the last on top
         for (int l_iK = (int)l_pSt->m_vChapters.size() - 1; l_iK >= 0; l_iK--) l_oM.m_vTower.push_back(l_fnChapter(l_pSt->m_vChapters[(size_t)l_iK], l_iK + 1));
     }
     l_oM.m_iPanel = m_iMainPanel;
     if (m_iMainPanel == 1) {
         l_oM.m_strPanelTitle = l_oL.f_Tr(toms::text::g_pszTowerPickStory);
-        for (const toms::TowerStory& l_oSt : m_oTowerRules.m_vStories) {
-            toms::UiTowerRow l_oR;
+        for (const toms::sTowerStory& l_oSt : m_oTowerRules.m_vStories) {
+            toms::sUiTowerRow l_oR;
             l_oR.m_strLabel = l_oL.f_Tr(l_oSt.m_strTitle);
             int l_iDone = 0;
-            for (const toms::TowerChapter& l_oC : l_oSt.m_vChapters) l_iDone += f_ChapterCleared(l_oC.m_strId) ? 1 : 0;
+            for (const toms::sTowerChapter& l_oC : l_oSt.m_vChapters) l_iDone += f_ChapterCleared(l_oC.m_strId) ? 1 : 0;
             l_oR.m_strSub = std::to_string(l_iDone) + " / " + std::to_string(l_oSt.m_vChapters.size());
             l_oM.m_vRows.push_back(l_oR);
         }
@@ -481,19 +481,19 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
         l_oM.m_strPanelTitle = l_oL.f_Tr(toms::text::g_pszTowerVillage);
         for (const std::string& l_strId : f_VillagePlaces()) {
             const auto l_it = m_mapHubDefs.find(l_strId);
-            toms::UiTowerRow l_oR;
+            toms::sUiTowerRow l_oR;
             l_oR.m_strLabel = l_oL.f_Field(l_it->second.m_jName);
             l_oR.m_strSub = l_oL.f_Field(l_it->second.m_jDesc);
             l_oM.m_vRows.push_back(l_oR);
         }
-        if (l_oM.m_vRows.empty()) { toms::UiTowerRow l_oR; l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszTowerNoPlaces); l_oR.m_bEnabled = false; l_oM.m_vRows.push_back(l_oR); }
+        if (l_oM.m_vRows.empty()) { toms::sUiTowerRow l_oR; l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszTowerNoPlaces); l_oR.m_bEnabled = false; l_oM.m_vRows.push_back(l_oR); }
     } else if (m_iMainPanel == 4) {   // the smith: each weapon, its next level's cost, or the EXP still missing (docs/gameplay/30)
         l_oM.m_strPanelTitle = l_oL.f_Tr(toms::text::g_pszTowerSmithTitle);
         for (const std::string& l_strKey : f_SmithWeapons()) {
-            const toms::WeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
+            const toms::sWeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
             const int l_iLv = f_WeaponLevel(l_strKey), l_iNeed = toms::f_ExpToNextLevel(l_oWp, l_iLv);
             const std::string l_strName = f_WeaponDisplayName(l_strKey);
-            toms::UiTowerRow l_oR;
+            toms::sUiTowerRow l_oR;
             if (l_iNeed <= 0) {
                 l_oR.m_strLabel = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithMax), toms::field::g_pszName, l_strName), toms::field::g_pszN, std::to_string(l_iLv));
                 l_oR.m_bEnabled = false;
@@ -509,7 +509,7 @@ void Game::f_FillMainUi(toms::UiMain& l_oM) const {
                                           toms::field::g_pszM, std::to_string(l_iNeed));
                 l_oR.m_bEnabled = false;
             } else {
-                const toms::UpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strKey, l_iLv + 1);
+                const toms::sUpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strKey, l_iLv + 1);
                 l_oR.m_strSub = f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithCost), toms::field::g_pszGold, std::to_string(l_oC.m_iGold));
                 for (const auto& [l_strId, l_iN] : l_oC.m_vItems)
                     l_oR.m_strSub += "  ·  " + f_TrParam(f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithItem), toms::field::g_pszName, f_ItemName(l_strId)),

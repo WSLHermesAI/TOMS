@@ -16,7 +16,7 @@
 
 namespace toms {
 
-struct SkillDefinition {
+struct sSkillDefinition {
     std::string m_strId;
     std::string m_strLineage;          // "yinqi" | "yuqi" | "faqi" (data-driven, not an enum -- a
                                    // fourth lineage should never need an engine change)
@@ -33,17 +33,17 @@ struct SkillDefinition {
     int m_iStatAtk = 0, m_iStatDef = 0;
 };
 
-nlohmann::json f_ToJson(const SkillDefinition& l_oD);
-SkillDefinition f_SkillFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sSkillDefinition& l_oD);
+sSkillDefinition f_SkillFromJson(const nlohmann::json& l_jJ);
 
 // Loads data/skills.json's {id: SkillDefinition} map. Missing/malformed file -> empty map (never
 // throws), matching readJsonFileSafe's fail-soft convention used everywhere else in this project.
-std::map<std::string, SkillDefinition> f_LoadSkillDefs(const std::string& l_strPath);
+std::map<std::string, sSkillDefinition> f_LoadSkillDefs(const std::string& l_strPath);
 
 // True if `skillId` names a real skill in `defs`, is not already owned, every id in its
 // `requires_` IS owned, and `skillPoints` covers its cost. Pure predicate -- callers (the UI, and
 // RunStoryState::unlockSkill itself) share this one rule instead of re-deriving it.
-bool f_CanUnlockSkill(const std::map<std::string, SkillDefinition>& l_mapDefs,
+bool f_CanUnlockSkill(const std::map<std::string, sSkillDefinition>& l_mapDefs,
                      const std::vector<std::string>& l_vOwned, int l_iSkillPoints,
                      const std::string& l_strSkillId);
 
@@ -57,7 +57,7 @@ bool f_CanUnlockSkill(const std::map<std::string, SkillDefinition>& l_mapDefs,
 // node's bonus is scaled (floored); a tier<=0 root (a pure-unlock grant, no purchase involved) is
 // always exempt regardless of `rebirthScale`, matching the bible's own carve-out. Defaults to 1.0
 // so every pre-M8 call site keeps compiling and behaving exactly as before.
-void f_ApplySkillEffects(const std::map<std::string, SkillDefinition>& l_mapDefs,
+void f_ApplySkillEffects(const std::map<std::string, sSkillDefinition>& l_mapDefs,
                         const std::vector<std::string>& l_vOwned, int& l_iAtk, int& l_iDef,
                         float l_fRebirthScale = 1.0f);
 

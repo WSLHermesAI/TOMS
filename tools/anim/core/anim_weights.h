@@ -13,7 +13,7 @@
 
 namespace animed {
 
-enum class WeightBrush {
+enum class eWeightBrush {
     Add,        // the bone's share grows towards 1; the others shrink in proportion
     Subtract,   // the bone's share shrinks towards 0; the others grow in proportion (or `fallback`'s bones take it)
     Smooth,     // every bone's share moves towards the average of the vertex's neighbours (the mesh's triangles)
@@ -30,7 +30,7 @@ float f_BoneWeight(const std::vector<float>& l_vWeights, size_t l_nV, int l_iBon
 // bone: the painted one (Add / Subtract); amount: per vertex; triangles: the mesh (Smooth's neighbours). fallback
 // (optional, same layout): the weights a vertex takes the removed share from when Subtract finds no other bone on it
 // (the editor passes the nearest other bone). A vertex left with no weight at all goes to bone 0.
-void f_PaintWeights(std::vector<float>& l_vWeights, int l_iBoneCount, int l_iBone, WeightBrush l_eMode, const std::vector<float>& l_vAmount,
+void f_PaintWeights(std::vector<float>& l_vWeights, int l_iBoneCount, int l_iBone, eWeightBrush l_eMode, const std::vector<float>& l_vAmount,
                   const std::vector<uint16_t>& l_vTriangles, const std::vector<float>* l_pFallback = nullptr);
 
 }  // namespace animed

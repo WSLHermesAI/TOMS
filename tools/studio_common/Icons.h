@@ -8,7 +8,7 @@ class QImage;
 // Colours are mid-tones that read on both the dark and the light theme.
 namespace Icons {
 
-enum class Id {
+enum class eId {
     New, Open, Save, Import, Export, EditMode, ZoomIn, ZoomOut, Fit,
     Folder, Image, Child, Pin, Grid, Bake, Exclude,
     Add, Remove, Up, Down, Play, Pause, Back,
@@ -18,7 +18,7 @@ enum class Id {
     Duplicate, Event, Rename, AutoKey, Snap, Forward, Solo, Brush
 };
 
-QIcon f_Icon(Id l_eId);
+QIcon f_Icon(eId l_eId);
 
 // A sprite thumbnail as a tree icon: the image centred in a square, with a dashed frame for
 // child sprites and a pin badge for pinned ones (what the Sprites dock shows).

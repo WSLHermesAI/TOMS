@@ -22,9 +22,9 @@ namespace {
 
 constexpr int g_iChannelTolerance = 40;
 
-struct Image { int m_iW = 0, m_iH = 0; std::vector<unsigned char> m_vPx; };   // RGBA8
+struct sImage { int m_iW = 0, m_iH = 0; std::vector<unsigned char> m_vPx; };   // RGBA8
 
-bool f_Load(const char* l_pszPath, Image& l_oImg) {
+bool f_Load(const char* l_pszPath, sImage& l_oImg) {
     int l_iN = 0;
     unsigned char* l_pD = stbi_load(l_pszPath, &l_oImg.m_iW, &l_oImg.m_iH, &l_iN, 4);
     if (!l_pD) return false;
@@ -33,8 +33,8 @@ bool f_Load(const char* l_pszPath, Image& l_oImg) {
     return true;
 }
 
-Image f_Resample(const Image& l_oSrc, int l_iW, int l_iH) {   // bilinear
-    Image l_oOut; l_oOut.m_iW = l_iW; l_oOut.m_iH = l_iH; l_oOut.m_vPx.resize((size_t)l_iW * l_iH * 4);
+sImage f_Resample(const sImage& l_oSrc, int l_iW, int l_iH) {   // bilinear
+    sImage l_oOut; l_oOut.m_iW = l_iW; l_oOut.m_iH = l_iH; l_oOut.m_vPx.resize((size_t)l_iW * l_iH * 4);
     for (int l_iY = 0; l_iY < l_iH; ++l_iY) {
         const float l_fSy = (l_iY + 0.5f) * l_oSrc.m_iH / l_iH - 0.5f;
         const int l_iY0 = std::max(0, (int)std::floor(l_fSy)), l_iY1 = std::min(l_oSrc.m_iH - 1, l_iY0 + 1);
@@ -58,7 +58,7 @@ Image f_Resample(const Image& l_oSrc, int l_iW, int l_iH) {   // bilinear
 int main(int l_iArgc, char** l_pArgv) {
     if (l_iArgc < 3) { std::fprintf(stderr, "usage: image_diff actual.png golden.png [max_bad_percent] [diff.png]\n"); return 2; }
     const double l_dMaxBad = l_iArgc > 3 ? std::atof(l_pArgv[3]) : 1.0;
-    Image l_oActual, l_oGolden;
+    sImage l_oActual, l_oGolden;
     if (!f_Load(l_pArgv[1], l_oActual)) { std::fprintf(stderr, "image_diff: cannot read %s\n", l_pArgv[1]); return 2; }
     if (!f_Load(l_pArgv[2], l_oGolden)) { std::fprintf(stderr, "image_diff: cannot read %s\n", l_pArgv[2]); return 2; }
     if (l_oActual.m_iW != l_oGolden.m_iW || l_oActual.m_iH != l_oGolden.m_iH) {

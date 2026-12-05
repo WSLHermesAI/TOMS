@@ -40,7 +40,7 @@ bool f_IsTransparent(const QImage& l_oImg, const QRect& l_oR)
 
 }  // namespace
 
-GridSliceDialog::GridSliceDialog(const QImage& l_oImage, const QString& l_oParentName, std::function<bool(const QString&)> l_fnExists,
+cGridSliceDialog::cGridSliceDialog(const QImage& l_oImage, const QString& l_oParentName, std::function<bool(const QString&)> l_fnExists,
                                  QWidget* l_pParent)
     : QDialog(l_pParent)
     , m_oImage(l_oImage.convertToFormat(QImage::Format_ARGB32_Premultiplied))
@@ -102,14 +102,14 @@ GridSliceDialog::GridSliceDialog(const QImage& l_oImage, const QString& l_oParen
     connect(m_pButtons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(m_pButtons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     for (QSpinBox* l_pS : {m_pRows, m_pCols, m_pCellW, m_pCellH, m_pMargin, m_pSpacing, m_pStart})
-        connect(l_pS, &QSpinBox::valueChanged, this, &GridSliceDialog::f_Recompute);
-    connect(m_pByCount, &QRadioButton::toggled, this, &GridSliceDialog::f_Recompute);
-    connect(m_pPrefix, &QLineEdit::textChanged, this, &GridSliceDialog::f_Recompute);
-    connect(m_pSkipEmpty, &QCheckBox::toggled, this, &GridSliceDialog::f_Recompute);
+        connect(l_pS, &QSpinBox::valueChanged, this, &cGridSliceDialog::f_Recompute);
+    connect(m_pByCount, &QRadioButton::toggled, this, &cGridSliceDialog::f_Recompute);
+    connect(m_pPrefix, &QLineEdit::textChanged, this, &cGridSliceDialog::f_Recompute);
+    connect(m_pSkipEmpty, &QCheckBox::toggled, this, &cGridSliceDialog::f_Recompute);
     f_Recompute();
 }
 
-void GridSliceDialog::f_Recompute()
+void cGridSliceDialog::f_Recompute()
 {
     const bool l_bByCount = m_pByCount->isChecked();
     m_pRows->setEnabled(l_bByCount);
@@ -146,7 +146,7 @@ void GridSliceDialog::f_Recompute()
                 }
                 const QString l_oName = m_pPrefix->text().trimmed() + QString::number(l_iIndex++);
                 if (m_fnExists && m_fnExists(l_oName)) l_iTaken++;
-                m_vCells.push_back({l_oName, atlas::IRect{l_oCell.x(), l_oCell.y(), l_oCell.width(), l_oCell.height()}});
+                m_vCells.push_back({l_oName, atlas::sIRect{l_oCell.x(), l_oCell.y(), l_oCell.width(), l_oCell.height()}});
             }
     }
 

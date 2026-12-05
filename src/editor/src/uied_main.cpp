@@ -51,18 +51,18 @@ void f_LogicTests(const QString& l_oUiDir) {
     const QString l_oCss = QStringLiteral(
         "/* #title in a comment */\n#title { color: red; }\n.hp, .other\n{ top: 1px; }\n#titlebar { x: 1; }\n"
         "div { display: block; }\n.hp-text { y: 2; }\n@media (x) { #title { z: 3; } }\n");
-    const QList<uied::RuleHit> l_oHits = uied::f_RulesFor(QStringLiteral("battle.rcss"), l_oCss, QStringLiteral("title"),
+    const QList<uied::sRuleHit> l_oHits = uied::f_RulesFor(QStringLiteral("battle.rcss"), l_oCss, QStringLiteral("title"),
                                                      {QStringLiteral("hp")}, QStringLiteral("div"));
     QList<int> l_oLines;
-    for (const uied::RuleHit& l_oH : l_oHits) l_oLines << l_oH.m_iLine;
+    for (const uied::sRuleHit& l_oH : l_oHits) l_oLines << l_oH.m_iLine;
     f_Check(l_oLines.contains(2) && l_oLines.contains(3) && l_oLines.contains(6), "rules naming #title, .hp (over two lines) and div");
     f_Check(!l_oLines.contains(1) && !l_oLines.contains(5) && !l_oLines.contains(7), "not a comment, #titlebar or .hp-text");
-    const uied::Problem l_oP = uied::f_ParseProblem(1, QStringLiteral("Failed to parse property 'colr' in battle.rcss at line 12."));
+    const uied::sProblem l_oP = uied::f_ParseProblem(1, QStringLiteral("Failed to parse property 'colr' in battle.rcss at line 12."));
     f_Check(l_oP.m_oFile == QStringLiteral("battle.rcss") && l_oP.m_iLine == 12 && l_oP.m_iLevel == 1, "a problem's file and line");
-    const uied::Problem l_oQ = uied::f_ParseProblem(2, QStringLiteral("Data array index out of bounds."));
+    const uied::sProblem l_oQ = uied::f_ParseProblem(2, QStringLiteral("Data array index out of bounds."));
     f_Check(l_oQ.m_oFile.isEmpty() && l_oQ.m_iLine == 0, "a problem that names no place");
     // RmlUi's own wording (StyleSheetParser.cpp): "... in <path>: <line>."
-    const uied::Problem l_oR = uied::f_ParseProblem(1, QStringLiteral(
+    const uied::sProblem l_oR = uied::f_ParseProblem(1, QStringLiteral(
         "Syntax error parsing property declaration 'colr: red;' in D:/x/docs/examples/ui_tutorial/practice.rcss: 12."));
     f_Check(l_oR.m_oFile == QStringLiteral("practice.rcss") && l_oR.m_iLine == 12, "RmlUi's \"in <file>: <line>\" message");
     // the Preview list's names: by screen, each player menu tab its own, an included scenario's screen found
@@ -114,7 +114,7 @@ int main(int l_iArgc, char** l_pArgv) {
             else if (l_oA.startsWith(QStringLiteral("--smoke="))) l_oSmoke = l_oA.mid(8);
         }
 
-        UiEditorWindow l_oW;
+        cUiEditorWindow l_oW;
         if (l_bSelftest) {
             l_oW.f_SetQuiet(true);
             f_LogicTests(l_oW.f_UiDir());
@@ -154,7 +154,7 @@ int main(int l_iArgc, char** l_pArgv) {
             if (l_iBattle > 0) {
                 l_oW.f_StartPreviewAt(l_iBattle);
             }
-            BgfxViewport* l_pView = l_oW.f_Viewport();
+            cBgfxViewport* l_pView = l_oW.f_Viewport();
             // after the battle is up: type a red title (not saved), let it preview, point at the title, screenshot
             QTimer::singleShot(3000, &l_oW, [&l_oW, l_pView, l_oSmoke] {
                 QString l_oT = l_oW.f_Text(QStringLiteral("battle.rcss"));
@@ -172,7 +172,7 @@ int main(int l_iArgc, char** l_pArgv) {
                 l_oW.f_PlaceCursor(l_oW.f_Text(QStringLiteral("battle.rml")).indexOf(QStringLiteral("id=\"title\"")));
                 l_pView->f_RunSmokeTest(l_pView->f_FrameCount() + 40, l_oSmoke);
             });
-            QObject::connect(l_pView, &BgfxViewport::f_SmokeTestDone, &l_oW, [&l_oW, l_oRcssPath, l_oDisk, l_oSmoke] {
+            QObject::connect(l_pView, &cBgfxViewport::f_SmokeTestDone, &l_oW, [&l_oW, l_oRcssPath, l_oDisk, l_oSmoke] {
                 const QImage l_oImg(l_oSmoke);
                 int l_iRed = 0;
                 for (int l_iY = 0; l_iY < l_oImg.height() / 8; l_iY++)
@@ -198,7 +198,7 @@ int main(int l_iArgc, char** l_pArgv) {
                 l_oW.f_OpenPracticeScreen();
                 QTimer::singleShot(5000, &l_oW, [&l_oW, l_oSmoke] {
                     f_Check(l_oW.f_PracticeShown(), "Help > Open Practice Screen shows the tutorial's practice screen");
-                    if (toms::next::BgfxRenderer* l_pRen = l_oW.f_Viewport()->f_Session().f_Renderer())   // a picture of it, for a look
+                    if (toms::next::cBgfxRenderer* l_pRen = l_oW.f_Viewport()->f_Session().f_Renderer())   // a picture of it, for a look
                         l_pRen->f_SavePNG(QString(l_oSmoke).replace(QStringLiteral(".png"), QStringLiteral("_practice.png")).toStdString());
                     QTimer::singleShot(1000, &l_oW, [&l_oW] {   // the picture is taken a frame or two later
                         // the tutorial's step 9: a misspelled property is listed in Problems, with its file and line
@@ -225,6 +225,6 @@ int main(int l_iArgc, char** l_pArgv) {
         Language::f_Shutdown();
     }
     toms::f_ReleaseSingletons();
-    Object::f_DumpLeaks();
+    cObject::f_DumpLeaks();
     return l_iRc;
 }

@@ -44,7 +44,7 @@ void f_WaitsFor(const nlohmann::json& l_jC, std::vector<std::string>& l_vOut) {
     }
 }
 
-struct Map {
+struct sMap {
     std::vector<std::string> m_vTiles;
     std::map<char, std::string> m_mapLegend;
     char f_At(int l_iX, int l_iY) const {
@@ -52,8 +52,8 @@ struct Map {
     }
 };
 
-Map f_LoadMap(const std::string& l_strFloor) {
-    Map l_oM;
+sMap f_LoadMap(const std::string& l_strFloor) {
+    sMap l_oM;
     const nlohmann::json l_jJ = f_ReadJson("data/story/floors/" + l_strFloor + ".stage.json");
     if (!l_jJ.is_object()) return l_oM;
     l_oM.m_vTiles = l_jJ["tiles"].get<std::vector<std::string>>();
@@ -63,7 +63,7 @@ Map f_LoadMap(const std::string& l_strFloor) {
 
 // Tiles reachable from (sx, sy): walls block, and so does any tile `blocks` says. Everything else (monsters,
 // doors with keys on the floor, items) is passed in the end.
-std::set<std::pair<int, int>> f_Reach(const Map& l_oM, int l_iSx, int l_iSy, const std::function<bool(char)>& l_fnBlocks) {
+std::set<std::pair<int, int>> f_Reach(const sMap& l_oM, int l_iSx, int l_iSy, const std::function<bool(char)>& l_fnBlocks) {
     std::set<std::pair<int, int>> l_setSeen{{l_iSx, l_iSy}};
     std::vector<std::pair<int, int>> l_vQ{{l_iSx, l_iSy}};
     for (size_t l_nI = 0; l_nI < l_vQ.size(); ++l_nI) {
@@ -79,7 +79,7 @@ std::set<std::pair<int, int>> f_Reach(const Map& l_oM, int l_iSx, int l_iSy, con
     return l_setSeen;
 }
 
-bool f_Find(const Map& l_oM, const std::string& l_strSemantic, int& l_iOx, int& l_iOy) {
+bool f_Find(const sMap& l_oM, const std::string& l_strSemantic, int& l_iOx, int& l_iOy) {
     for (int l_iY = 0; l_iY < (int)l_oM.m_vTiles.size(); ++l_iY)
         for (int l_iX = 0; l_iX < (int)l_oM.m_vTiles[l_iY].size(); ++l_iX) {
             auto l_itIt = l_oM.m_mapLegend.find(l_oM.m_vTiles[l_iY][l_iX]);
@@ -108,7 +108,7 @@ int main() {
         if (l_jE.contains("actions")) {
             CHECK(l_jE["actions"].is_array(), "%s: actions is a list", l_strId.c_str());
             // the one action vocabulary (story_actions.h; docs/gameplay/event_editor/08_NPC_DIALOGUE.md section 7)
-            toms::story::Catalog l_oCat;
+            toms::story::sCatalog l_oCat;
             for (auto& [l_strK, l_jV] : l_jItems.items()) if (!l_strK.empty() && l_strK[0] != '_') l_oCat.m_setItems.insert(l_strK);
             for (auto& [l_strK, l_jV] : l_jCounters.items()) if (!l_strK.empty() && l_strK[0] != '_') l_oCat.m_setCounters.insert(l_strK);
             for (const std::string& l_strP : toms::story::f_CheckActions(l_jE["actions"], l_oCat, l_strId)) CHECK(false, "%s", l_strP.c_str());
@@ -126,7 +126,7 @@ int main() {
     for (int l_iF = 1; l_iF <= 70; ++l_iF) {
         char l_pszFid[8];
         std::snprintf(l_pszFid, sizeof l_pszFid, "F%02d", l_iF);
-        const Map l_oM = f_LoadMap(l_pszFid);
+        const sMap l_oM = f_LoadMap(l_pszFid);
         for (const auto& [l_cC, l_strSem] : l_oM.m_mapLegend) {
             if (l_strSem.rfind("item:", 0) == 0) l_setPlaced.insert(l_strSem.substr(5));
             if (l_strSem.rfind("gate:", 0) == 0) l_vGates.push_back({l_pszFid, l_strSem.substr(5)});
@@ -172,7 +172,7 @@ int main() {
     // F04: the room behind the gate. From the stairs down (where the player arrives from F03), the room's event
     // is out of reach while the gate is shut, and reached once it is open.
     {
-        const Map l_oM = f_LoadMap("F04");
+        const sMap l_oM = f_LoadMap("F04");
         int l_iSx = 0, l_iSy = 0, l_iGx = 0, l_iGy = 0, l_iEx = 0, l_iEy = 0;
         const bool l_bOk = f_Find(l_oM, "stairs_down", l_iSx, l_iSy) && f_Find(l_oM, "gate:key_bellward", l_iGx, l_iGy) &&
                         f_Find(l_oM, "event:ev_bell_ringer_room", l_iEx, l_iEy);

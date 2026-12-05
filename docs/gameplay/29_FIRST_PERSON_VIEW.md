@@ -49,8 +49,12 @@ all to default button", then "add a save button in gameplay setting, while click
 the Debug: gameplay window (or F1) changes works at once; **Save** writes the view, the first-person camera and the fog
 to `settings.json` `"gameplayDebug"` (and the text size to `"uiFontScale"`), and they come back when the game starts.
 Until then the window says "(not saved)"; closing it without Save keeps the changes for this run only. **Set all to
-default** goes back to `stage3d.json`'s, from above and text x1.5 (saved by Save too; all at the defaults, Save empties
-`"gameplayDebug"`, so a later `stage3d.json` change reaches the player). **Font size** (x0.75–x4; the owner: "the font
+default** goes back to `stage3d.json`'s, from above and text x1.5 (saved by Save too). `stage3d.json` is the default file and `"gameplayDebug"` the
+player's own: **Save keeps only the values that differ from `stage3d.json`** (the owner, 2026-12-05: "a default setting
+file, and if [the] player change[s] it, create a player current setting, not hard code in the game"), so a later
+`stage3d.json` change reaches the player for every value they never changed; all at the defaults, it is empty. A camera
+place other than the default one is saved with only its values that differ from that place's. The camera's numbers come
+from `stage3d.json` only (`cGame::f_FpCameraOfPreset`; a missing one is logged). **Font size** (x0.75–x4; the owner: "the font
 is hard to see on mobile") sizes the ImGui windows' text: the window grows with it, stays on the screen and scrolls when
 taller than it. The perf checker is not kept (F4). A
 scenario starts from `stage3d.json`'s whatever was saved; its `"gameplayDebug"` stands for a saved one
@@ -84,7 +88,7 @@ On a switch, the floor's model is made again with the walls of that view, behind
   was not drawn, being the camera): his painted battle character, upright, at the camera's eased place (he glides with it,
   no jump a tile at a time), **1.0 m tall** (`heroHeight`; 1.6 m would fill the screen this close) and **0.25 m ahead** of
   his tile's middle (`heroAhead`), with his shadow disc. A camera closer than 0.8 m fades him out (gone by 0.45 m: the near
-  camera, or a wall right behind him). `showHero` false: not drawn. Debug: gameplay > First-person camera has **Show hero**,
+  camera; a wall right behind him only with see-through walls off). `showHero` false: not drawn. Debug: gameplay > First-person camera has **Show hero**,
   **Hero height** and **Hero ahead** (saved with Save).
 - **A wall in the way of him is drawn half** (the owner, 2026-12-02: "if [the] camera change[s] height or back … [and a]
   wall block[s] the vision to see the character, make [the] wall half transparent", then "set alpha to 0.5 not 1"): the wall inside
@@ -138,7 +142,7 @@ adjustable". In the walking scene, from above and in first person, a square at t
 | Key | What | Default |
 |---|---|---|
 | `wallHeight` | the walls' height in this view (metres) | 2.0 |
-| `cameras` | the camera's places, each with a `name` (in each language), `eyeHeight` (metres up), `back` (metres behind the hero's tile middle), `pitch` (degrees looking down), `fov` (degrees up and down) | near 1.15 / 0.35 / 10° / 62°, far 1.6 / 1.1 / 16° / 62°, high 2.6 / 1.6 / 32° / 60° |
+| `cameras` | the camera's places, each with a `name` (in each language), `eyeHeight` (metres up), `back` (metres behind the hero's tile middle), `pitch` (degrees looking down), `fov` (degrees up and down) | near 1.15 / 0.35 / 10° / 62°, far 2.65 / 1.35 / 47° / 62°, high 2.6 / 1.6 / 32° / 60° |
 | `camera` | the one at start (0 near, 1 far, 2 high) | 1 (far) |
 | `follow` | how fast the camera catches up with a step (1/s) | 12 |
 | `turn` | how fast a turn is (1/s) | 12 |
@@ -149,10 +153,13 @@ adjustable". In the walking scene, from above and in first person, a square at t
 **The camera** (the owner, 2026-11-30: the first one, 1.15 m up and 0.35 m back, was "too close, [it] makes the player
 feel so bad"; "make camera higher and back … adjustable"):
 
-- **Far** is the default: 1.6 m up, 1.1 m behind him, looking 16° down. **Near** is the first one, at his eyes.
+- **Far** is the default: 2.65 m up, 1.35 m behind him, looking 47° down (the owner, 2026-12-05). **Near** is the first one, at his eyes.
   **High** is over the walls' top (2.6 m), so it looks over them like a camera following him.
-- **Never into a wall:** while the camera is under the walls' top, it comes closer where a wall stands behind him (0.4 m
-  for a wall right behind, 1.4 m for one two tiles behind), easing there. It never sees through a wall.
+- **A wall behind him:** with the hero shown and see-through walls on (the defaults), the camera keeps its place behind
+  him, and a wall between it and him is drawn half (see-through, above): he is never hidden at the start of F01, whose
+  first tile has a wall right behind him (the owner, 2026-12-05: "when game start character is not shown"). With either
+  off, while the camera is under the walls' top, it comes closer where a wall stands behind him (0.4 m for a wall right
+  behind, 1.4 m for one two tiles behind), easing there.
 - **Debug: gameplay > First-person camera** (and F1, the same controls): **Near / Far / High** take one of
   `cameras` (the one in use has a *), and its sliders set any value between: **Height** 0.2–8 m, **Back** 0–6 m,
   **Looks down** −30–89°, **Field of view** 30–110° (Ctrl + click a slider to type a number). While a wall behind

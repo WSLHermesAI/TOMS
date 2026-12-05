@@ -14,20 +14,20 @@ static int g_iFail = 0;
 int main() {
     // 1. The owner's rule (2026-10-20): the first card 100 %, another copy 50 % -- the defaults.
     {
-        const CardChance l_oC = f_CardChanceFromJson(nlohmann::json::parse(R"({"hp": 10})"));
+        const sCardChance l_oC = f_CardChanceFromJson(nlohmann::json::parse(R"({"hp": 10})"));
         CHECK(l_oC.m_fFirst == 1.0f && l_oC.m_fRepeat == 0.5f, "defaults: first 1.0, repeat 0.5");
-        const CardChance l_oD = f_CardChanceFromJson(nlohmann::json::parse(R"({"card": {"chance": 0.3, "repeatChance": 2}})"));
+        const sCardChance l_oD = f_CardChanceFromJson(nlohmann::json::parse(R"({"card": {"chance": 0.3, "repeatChance": 2}})"));
         CHECK(l_oD.m_fFirst == 0.3f && l_oD.m_fRepeat == 1.0f, "a monster's own chances, clamped to 0..1");
     }
     // 2. Wins: counted every time; the first card always, the next by the repeat chance.
     {
         CardBook l_mapB;
-        const CardChance l_oC;   // 1.0 / 0.5
+        const sCardChance l_oC;   // 1.0 / 0.5
         CHECK(f_RecordCardWin(l_mapB, "slime", l_oC, 0.99f), "the first win always gives the card (roll 0.99 < 1.0)");
         CHECK(!f_RecordCardWin(l_mapB, "slime", l_oC, 0.50f), "a second copy needs a roll under 0.5 (0.50: no)");
         CHECK(f_RecordCardWin(l_mapB, "slime", l_oC, 0.49f), "a second copy with a roll under 0.5");
         CHECK(l_mapB["slime"].m_iDefeated == 3 && l_mapB["slime"].m_iCopies == 2, "3 wins, 2 copies");
-        CardChance l_oNever; l_oNever.m_fFirst = 0.0f;
+        sCardChance l_oNever; l_oNever.m_fFirst = 0.0f;
         CHECK(!f_RecordCardWin(l_mapB, "golem", l_oNever, 0.0f), "chance 0: never");
         CHECK(l_mapB["golem"].m_iDefeated == 1 && l_mapB["golem"].m_iCopies == 0, "still counted as defeated");
     }
@@ -48,11 +48,11 @@ int main() {
               "the book round-trips");
         CHECK(f_CardBookFromJson(nlohmann::json::parse(R"({"x": {"copies": -3}, "y": 7})")).at("x").m_iCopies == 0,
               "negative numbers read as 0, a broken entry is skipped");
-        MetaSaveData l_oM;
+        sMetaSaveData l_oM;
         l_oM.m_mapCards = l_mapB;
-        const MetaSaveData l_oM2 = f_MetaFromJson(f_ToJson(l_oM));
+        const sMetaSaveData l_oM2 = f_MetaFromJson(f_ToJson(l_oM));
         CHECK(l_oM2.m_mapCards.size() == 1 && l_oM2.m_mapCards.at("slime").m_iCopies == 2, "the meta save keeps the cards");
-        const MetaSaveData l_oOld = f_MetaFromJson(nlohmann::json::parse(R"({"schemaVersion": 3, "cycleIndex": 2})"));
+        const sMetaSaveData l_oOld = f_MetaFromJson(nlohmann::json::parse(R"({"schemaVersion": 3, "cycleIndex": 2})"));
         CHECK(l_oOld.m_mapCards.empty() && l_oOld.m_iCycleIndex == 2, "an older save without cards loads");
     }
     // 5. The shipped enemies.json: every "card" setting is readable and in range.

@@ -14,12 +14,12 @@
 class QAction;
 class QMenu;
 
-class CanvasView : public QWidget
+class cCanvasView : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit CanvasView(QWidget* l_pParent = nullptr);
+    explicit cCanvasView(QWidget* l_pParent = nullptr);
 
     double f_Zoom() const { return m_dZoom; }
     QPointF f_ContentToWidget(const QPointF& l_oC) const { return f_ToWidget(l_oC); }   // (tests: did the view pan?)

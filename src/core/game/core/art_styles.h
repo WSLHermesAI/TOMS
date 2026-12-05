@@ -17,14 +17,14 @@
 
 namespace toms {
 
-struct ArtStyle {
+struct sArtStyle {
     std::string m_strId;          // folder name under styles/ ("" = the original art)
     nlohmann::json m_jName;     // {"zh_TW": ..., "en": ...} (Locale::field); empty for the original
 };
 
 // Style 0 is always the original art; styles.json entries follow (bad/duplicate ids are skipped).
-inline std::vector<ArtStyle> f_ArtStylesFromJson(const nlohmann::json& l_jJ) {
-    std::vector<ArtStyle> l_vOut{ArtStyle{}};
+inline std::vector<sArtStyle> f_ArtStylesFromJson(const nlohmann::json& l_jJ) {
+    std::vector<sArtStyle> l_vOut{sArtStyle{}};
     if (!l_jJ.is_object() || !l_jJ.contains(toms::field::g_pszStyles) || !l_jJ[toms::field::g_pszStyles].is_array()) return l_vOut;
     for (const auto& l_jS : l_jJ[toms::field::g_pszStyles]) {
         if (!l_jS.is_object()) continue;
@@ -34,14 +34,14 @@ inline std::vector<ArtStyle> f_ArtStylesFromJson(const nlohmann::json& l_jJ) {
         bool l_bDup = false;
         for (const auto& l_oO : l_vOut) l_bDup = l_bDup || l_oO.m_strId == l_strId;
         if (l_bDup) continue;
-        l_vOut.push_back(ArtStyle{l_strId, l_jS.contains(toms::field::g_pszName) ? l_jS[toms::field::g_pszName] : nlohmann::json(l_strId)});
+        l_vOut.push_back(sArtStyle{l_strId, l_jS.contains(toms::field::g_pszName) ? l_jS[toms::field::g_pszName] : nlohmann::json(l_strId)});
     }
     return l_vOut;
 }
 
 // Index of `id` in `styles`, or 0 (the original art) when it is unknown, e.g. a style that was
 // chosen once and later removed from styles.json.
-inline int f_ArtStyleIndex(const std::vector<ArtStyle>& l_vStyles, const std::string& l_strId) {
+inline int f_ArtStyleIndex(const std::vector<sArtStyle>& l_vStyles, const std::string& l_strId) {
     for (size_t l_nI = 0; l_nI < l_vStyles.size(); l_nI++)
         if (l_vStyles[l_nI].m_strId == l_strId) return (int)l_nI;
     return 0;

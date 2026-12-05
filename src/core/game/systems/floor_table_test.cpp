@@ -55,7 +55,7 @@ void f_TestOrdering() {
         f_Spec("F01", "F02", "normal", "", 1),
         f_Spec("F02", "F03", "normal", "", 2),
     };
-    toms::FloorTable l_oT = toms::FloorTable::f_FromSpecs(l_vSpecs);
+    toms::cFloorTable l_oT = toms::cFloorTable::f_FromSpecs(l_vSpecs);
     CHECK(l_oT.size() == 3, "3 floors expected, got %d", l_oT.size());
     CHECK(l_oT.f_At(1).m_strId == "F01", "chain head should be F01, got %s", l_oT.f_At(1).m_strId.c_str());
     CHECK(l_oT.f_At(2).m_strId == "F02", "second should be F02, got %s", l_oT.f_At(2).m_strId.c_str());
@@ -80,16 +80,16 @@ void f_TestOrdering() {
 
     // at() is used from draw/input paths that must never abort mid-frame.
     CHECK(l_oT.f_At(0).m_strId == "F01" && l_oT.f_At(99).m_strId == "F03", "at() should clamp instead of overrunning");
-    CHECK(toms::FloorTable().f_At(1).m_strId.empty(), "an empty table's at() should be an empty floor");
+    CHECK(toms::cFloorTable().f_At(1).m_strId.empty(), "an empty table's at() should be an empty floor");
 }
 
 void f_TestActOrdinal() {
     std::vector<nlohmann::json> l_vSpecs = { f_Spec("F01", "", "normal", "", 1, "ch_07") };
-    toms::FloorTable l_oT = toms::FloorTable::f_FromSpecs(l_vSpecs);
+    toms::cFloorTable l_oT = toms::cFloorTable::f_FromSpecs(l_vSpecs);
     CHECK(l_oT.f_At(1).m_iActIndex == 7, "ch_07 should parse to act 7, got %d", l_oT.f_At(1).m_iActIndex);
 
     std::vector<nlohmann::json> l_vOdd = { f_Spec("F01", "", "normal", "", 1, "") };
-    CHECK(toms::FloorTable::f_FromSpecs(l_vOdd).f_At(1).m_iActIndex == 1, "a missing act should fall back to 1");
+    CHECK(toms::cFloorTable::f_FromSpecs(l_vOdd).f_At(1).m_iActIndex == 1, "a missing act should fall back to 1");
 }
 
 void f_TestBrokenChainKeepsFloors() {
@@ -101,7 +101,7 @@ void f_TestBrokenChainKeepsFloors() {
         f_Spec("F03", "F04"),
         f_Spec("F04", ""),
     };
-    toms::FloorTable l_oT = toms::FloorTable::f_FromSpecs(l_vSpecs);
+    toms::cFloorTable l_oT = toms::cFloorTable::f_FromSpecs(l_vSpecs);
     CHECK(l_oT.size() == 4, "a dangling link must not drop floors, got %d", l_oT.size());
     CHECK(l_oT.f_At(1).m_strId == "F01" && l_oT.f_At(2).m_strId == "F02", "chain order should still start at the entrance");
     CHECK(l_oT.f_SeqOf("F03") > 0 && l_oT.f_SeqOf("F04") > 0, "stranded floors should still be in the table");
@@ -109,19 +109,19 @@ void f_TestBrokenChainKeepsFloors() {
 
 void f_TestCycleTerminates() {
     std::vector<nlohmann::json> l_vSpecs = { f_Spec("F01", "F02"), f_Spec("F02", "F01") };
-    toms::FloorTable l_oT = toms::FloorTable::f_FromSpecs(l_vSpecs);
+    toms::cFloorTable l_oT = toms::cFloorTable::f_FromSpecs(l_vSpecs);
     CHECK(l_oT.size() == 2, "a cyclic chain should terminate and keep both floors, got %d", l_oT.size());
 }
 
 // --- the shipped data ----------------------------------------------------------------------------
 
 void f_TestShippedTower() {
-    toms::FloorTable l_oT = toms::FloorTable::f_LoadFromDirectory("data/story/floors");
+    toms::cFloorTable l_oT = toms::cFloorTable::f_LoadFromDirectory("data/story/floors");
     if (l_oT.f_Empty()) { CHECK(false, "data/story/floors did not load (run from the repo root)"); return; }
 
     CHECK(l_oT.size() == 70, "the tower should hold 70 floors, got %d", l_oT.size());
     for (int l_iI = 1; l_iI <= l_oT.size(); l_iI++) {
-        const toms::FloorInfo& l_oF = l_oT.f_At(l_iI);
+        const toms::sFloorInfo& l_oF = l_oT.f_At(l_iI);
         char l_pszWant[8];
         snprintf(l_pszWant, sizeof(l_pszWant), "F%02d", l_iI);
         CHECK(l_oF.m_strId == l_pszWant, "floor %d should be %s, got %s", l_iI, l_pszWant, l_oF.m_strId.c_str());
@@ -155,7 +155,7 @@ void f_TestShippedTower() {
     // Per act: seven floors, the seventh a boss floor with a hand-authored map.
     std::vector<std::string> l_vBossMaps;
     int l_iBosses = 0, l_iNormals = 0;
-    for (const toms::FloorInfo& l_oF : l_oT.f_All()) {
+    for (const toms::sFloorInfo& l_oF : l_oT.f_All()) {
         if (l_oF.f_IsBoss()) {
             ++l_iBosses;
             CHECK(l_oF.m_iIndexInAct == 7, "%s is a boss floor but sits at indexInAct %d", l_oF.m_strId.c_str(), l_oF.m_iIndexInAct);
@@ -184,7 +184,7 @@ void f_TestShippedTower() {
     // the entrance) and the way back on 'D' (beside it), which is exactly how the engine's stairs
     // read st.up/st.down. If these disagree, stairs lead somewhere the table does not expect.
     int l_iCheckedGrids = 0;
-    for (const toms::FloorInfo& l_oF : l_oT.f_All()) {
+    for (const toms::sFloorInfo& l_oF : l_oT.f_All()) {
         if (l_oF.f_IsBoss()) continue;
         std::string l_strPath = "data/story/floors/" + l_oF.m_strId + ".stage.json";
         FILE* l_pFp = fopen(l_strPath.c_str(), "rb");

@@ -13,13 +13,13 @@ namespace {
 constexpr float g_fGravity = 9.81f;
 constexpr double g_dTwoPi = 6.283185307179586;
 
-Cx f_Mul(const Cx& l_oA, const Cx& l_oB) {
+sCx f_Mul(const sCx& l_oA, const sCx& l_oB) {
     return {l_oA.m_fR * l_oB.m_fR - l_oA.m_fI * l_oB.m_fI, l_oA.m_fR * l_oB.m_fI + l_oA.m_fI * l_oB.m_fR};
 }
 
 }  // namespace
 
-Fft::Fft(int l_iN) : m_iN(l_iN) {
+cFft::cFft(int l_iN) : m_iN(l_iN) {
     if (l_iN <= 0) return;
     int l_iBits = 0;
     while ((1 << l_iBits) < l_iN) l_iBits++;
@@ -37,7 +37,7 @@ Fft::Fft(int l_iN) : m_iN(l_iN) {
     }
 }
 
-void Fft::f_Inverse(Cx* l_pData) const {
+void cFft::f_Inverse(sCx* l_pData) const {
     for (int l_iI = 0; l_iI < m_iN; l_iI++) {
         const int l_iR = m_vReversed[(size_t)l_iI];
         if (l_iI < l_iR) std::swap(l_pData[l_iI], l_pData[l_iR]);
@@ -46,9 +46,9 @@ void Fft::f_Inverse(Cx* l_pData) const {
         const int l_iHalf = l_iSize / 2, l_iStep = m_iN / l_iSize;
         for (int l_iStart = 0; l_iStart < m_iN; l_iStart += l_iSize) {
             for (int l_iJ = 0; l_iJ < l_iHalf; l_iJ++) {
-                Cx& l_oA = l_pData[l_iStart + l_iJ];
-                Cx& l_oB = l_pData[l_iStart + l_iJ + l_iHalf];
-                const Cx l_oT = f_Mul(l_oB, m_vTwiddles[(size_t)(l_iJ * l_iStep)]);
+                sCx& l_oA = l_pData[l_iStart + l_iJ];
+                sCx& l_oB = l_pData[l_iStart + l_iJ + l_iHalf];
+                const sCx l_oT = f_Mul(l_oB, m_vTwiddles[(size_t)(l_iJ * l_iStep)]);
                 l_oB = {l_oA.m_fR - l_oT.m_fR, l_oA.m_fI - l_oT.m_fI};
                 l_oA = {l_oA.m_fR + l_oT.m_fR, l_oA.m_fI + l_oT.m_fI};
             }
@@ -56,7 +56,7 @@ void Fft::f_Inverse(Cx* l_pData) const {
     }
 }
 
-float f_Jonswap(float l_fOmega, const WaveSettings& l_oW) {
+float f_Jonswap(float l_fOmega, const sWaveSettings& l_oW) {
     if (l_fOmega <= 0.0f) return 0.0f;
     const float l_fU = std::max(l_oW.m_fWindSpeed, 0.1f), l_fF = std::max(l_oW.m_fFetchKm, 0.1f) * 1000.0f;
     const float l_fG = g_fGravity;
@@ -69,20 +69,20 @@ float f_Jonswap(float l_fOmega, const WaveSettings& l_oW) {
     return l_fAlpha * l_fG * l_fG / std::pow(l_fOmega, 5.0f) * std::exp(-1.25f * l_fX * l_fX * l_fX * l_fX) * std::pow(std::max(l_oW.m_fPeak, 1.0f), l_fR);
 }
 
-void Cascade::f_Init(int l_iN, float l_fSize, float l_fKMin, float l_fKMax, const WaveSettings& l_oW, uint32_t l_uSeed) {
+void cCascade::f_Init(int l_iN, float l_fSize, float l_fKMin, float l_fKMax, const sWaveSettings& l_oW, uint32_t l_uSeed) {
     m_iN = l_iN;
     m_fSize = l_fSize;
     m_fChoppy = l_oW.m_fChoppy;
     m_fFoamStart = l_oW.m_fFoamStart;
     m_fFoamFade = std::max(l_oW.m_fFoamFadeSeconds, 0.01f);
-    if (m_oFft.f_N() != l_iN) m_oFft = Fft(l_iN);
+    if (m_oFft.f_N() != l_iN) m_oFft = cFft(l_iN);
     const size_t l_nTexels = (size_t)l_iN * l_iN;
-    m_vH0.assign(l_nTexels, Cx{});
+    m_vH0.assign(l_nTexels, sCx{});
     m_vOmega.assign(l_nTexels, 0.0f);
     m_vKx.assign(l_nTexels, 0.0f);
     m_vKz.assign(l_nTexels, 0.0f);
     m_vKInv.assign(l_nTexels, 0.0f);
-    for (auto& l_vP : m_arrPack) l_vP.assign(l_nTexels, Cx{});
+    for (auto& l_vP : m_arrPack) l_vP.assign(l_nTexels, sCx{});
     m_vDisp.assign(l_nTexels * 4, 0.0f);
     m_vSlope.assign(l_nTexels * 4, 0.0f);
     m_vFoam.assign(l_nTexels, 0.0f);
@@ -124,16 +124,16 @@ void Cascade::f_Init(int l_iN, float l_fSize, float l_fKMin, float l_fKMax, cons
 
 // Two real fields fit one complex FFT: the spectrum A + iB comes back as a(x) + i b(x). The eight fields, in four packs:
 //   0: height, dx    1: dz, dh/dx    2: dh/dz, d(dx)/dx    3: d(dz)/dz, d(dx)/dz
-void Cascade::f_Step(double l_dTime, float l_fDt) {
+void cCascade::f_Step(double l_dTime, float l_fDt) {
     const int l_iN = m_iN;
     if (l_iN == 0) return;
-    JobSystem::f_ParallelFor(l_iN, [&](int l_iZ) {
+    cJobSystem::f_ParallelFor(l_iN, [&](int l_iZ) {
         const int l_iMz = (l_iN - l_iZ) % l_iN;
         for (int l_iX = 0; l_iX < l_iN; l_iX++) {
             const size_t l_nI = (size_t)l_iZ * l_iN + l_iX;
             const int l_iMx = (l_iN - l_iX) % l_iN;
-            const Cx& l_oH0 = m_vH0[l_nI];
-            const Cx& l_oM = m_vH0[(size_t)l_iMz * l_iN + l_iMx];
+            const sCx& l_oH0 = m_vH0[l_nI];
+            const sCx& l_oM = m_vH0[(size_t)l_iMz * l_iN + l_iMx];
             const double l_dPhase = std::fmod((double)m_vOmega[l_nI] * l_dTime, g_dTwoPi);
             const float l_fC = (float)std::cos(l_dPhase), l_fS = (float)std::sin(l_dPhase);
             // H = h0(k) e^(iwt) + conj(h0(-k)) e^(-iwt)
@@ -142,7 +142,7 @@ void Cascade::f_Step(double l_dTime, float l_fDt) {
             const float l_fKx = m_vKx[l_nI], l_fKz = m_vKz[l_nI], l_fInv = m_vKInv[l_nI];
             const float l_fUx = l_fKx * l_fInv, l_fUz = l_fKz * l_fInv;
             // A + iB with A = a + ib, B = c + id is (a - d) + i(b + c).
-            auto l_fnPack = [&](std::vector<Cx>& l_vP, float l_fAr, float l_fAi, float l_fBr, float l_fBi) {
+            auto l_fnPack = [&](std::vector<sCx>& l_vP, float l_fAr, float l_fAi, float l_fBr, float l_fBi) {
                 l_vP[l_nI] = {l_fAr - l_fBi, l_fAi + l_fBr};
             };
             // dx = -i (kx/k) H: (kx/k Hi, -kx/k Hr). dh/dx = i kx H: (-kx Hi, kx Hr). d(dx)/dx = kx^2/k H.
@@ -152,13 +152,13 @@ void Cascade::f_Step(double l_dTime, float l_fDt) {
             l_fnPack(m_arrPack[3], l_fKz * l_fUz * l_fHr, l_fKz * l_fUz * l_fHi, l_fKx * l_fUz * l_fHr, l_fKx * l_fUz * l_fHi);
         }
     });
-    JobSystem::f_ParallelFor(l_iN * 4, [&](int l_iJob) {
+    cJobSystem::f_ParallelFor(l_iN * 4, [&](int l_iJob) {
         m_oFft.f_Inverse(m_arrPack[l_iJob / l_iN].data() + (size_t)(l_iJob % l_iN) * l_iN);
     });
-    JobSystem::f_ParallelFor(l_iN * 4, [&](int l_iJob) {
-        thread_local std::vector<Cx> l_vColumn;
+    cJobSystem::f_ParallelFor(l_iN * 4, [&](int l_iJob) {
+        thread_local std::vector<sCx> l_vColumn;
         l_vColumn.resize((size_t)l_iN);
-        Cx* l_pData = m_arrPack[l_iJob / l_iN].data();
+        sCx* l_pData = m_arrPack[l_iJob / l_iN].data();
         const int l_iX = l_iJob % l_iN;
         for (int l_iZ = 0; l_iZ < l_iN; l_iZ++) l_vColumn[(size_t)l_iZ] = l_pData[(size_t)l_iZ * l_iN + l_iX];
         m_oFft.f_Inverse(l_vColumn.data());
@@ -166,13 +166,13 @@ void Cascade::f_Step(double l_dTime, float l_fDt) {
     });
     const float l_fFade = l_fDt > 0.0f ? std::exp(-l_fDt / m_fFoamFade) : 1.0f;
     const float l_fChop = m_fChoppy;
-    JobSystem::f_ParallelFor(l_iN, [&](int l_iZ) {
+    cJobSystem::f_ParallelFor(l_iN, [&](int l_iZ) {
         for (int l_iX = 0; l_iX < l_iN; l_iX++) {
             const size_t l_nI = (size_t)l_iZ * l_iN + l_iX;
-            const Cx& l_oP0 = m_arrPack[0][l_nI];
-            const Cx& l_oP1 = m_arrPack[1][l_nI];
-            const Cx& l_oP2 = m_arrPack[2][l_nI];
-            const Cx& l_oP3 = m_arrPack[3][l_nI];
+            const sCx& l_oP0 = m_arrPack[0][l_nI];
+            const sCx& l_oP1 = m_arrPack[1][l_nI];
+            const sCx& l_oP2 = m_arrPack[2][l_nI];
+            const sCx& l_oP3 = m_arrPack[3][l_nI];
             const float l_fJxx = 1.0f + l_fChop * l_oP2.m_fI, l_fJzz = 1.0f + l_fChop * l_oP3.m_fR, l_fJxz = l_fChop * l_oP3.m_fI;
             const float l_fJacobian = l_fJxx * l_fJzz - l_fJxz * l_fJxz;
             float* l_pD = m_vDisp.data() + l_nI * 4;

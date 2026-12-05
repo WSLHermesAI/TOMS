@@ -22,7 +22,7 @@
 
 namespace toms {
 
-struct Footprint {
+struct sFootprint {
     int m_iW = 1, m_iH = 1;
 
     int  f_Cells() const { return m_iW * m_iH; }
@@ -36,13 +36,13 @@ struct Footprint {
 };
 
 // F5: the anchor is the entity's top-left occupied tile, and the entity is drawn from there.
-inline bool f_FootprintCovers(int l_iEx, int l_iEy, const Footprint& l_oF, int l_iX, int l_iY) {
+inline bool f_FootprintCovers(int l_iEx, int l_iEy, const sFootprint& l_oF, int l_iX, int l_iY) {
     return l_iX >= l_iEx && l_iX < l_iEx + l_oF.m_iW && l_iY >= l_iEy && l_iY < l_iEy + l_oF.m_iH;
 }
 
 // F5: y-sort key is the bottom-most occupied row, so a tall entity draws in front of whatever
 // stands above it and behind whatever stands below it.
-inline int f_FootprintSortKey(int l_iEy, const Footprint& l_oF) { return l_iEy + l_oF.m_iH - 1; }
+inline int f_FootprintSortKey(int l_iEy, const sFootprint& l_oF) { return l_iEy + l_oF.m_iH - 1; }
 
 // One entry of a stage's optional top-level "footprints" map: keyed by the tile's raw legend char,
 // the same convention the existing "encounter_overrides" map uses. Absent key = 1x1, which is what
@@ -51,15 +51,15 @@ inline int f_FootprintSortKey(int l_iEy, const Footprint& l_oF) { return l_iEy +
 // Accepted forms:
 //     "Z": [2, 2]                                      shorthand
 //     "Z": { "w": 2, "h": 2, "roamer": true, "name": "王座之影" }
-struct FootprintSpec {
-    Footprint   m_oFp;
+struct sFootprintSpec {
+    sFootprint   m_oFp;
     int f_Cells() const { return m_oFp.f_Cells(); }
     bool        m_bRoamer = false;   // roamers wander the floor, spot the player and chase (F-Roamer)
     std::string m_strName;             // banner text; empty = fall back to the entity id
 };
 
-inline FootprintSpec f_FootprintSpecFromJson(const nlohmann::json& l_jJ, const std::string& l_strKey) {
-    FootprintSpec l_oSpec;
+inline sFootprintSpec f_FootprintSpecFromJson(const nlohmann::json& l_jJ, const std::string& l_strKey) {
+    sFootprintSpec l_oSpec;
     bool l_bSized = false;
     if (l_jJ.is_array() && l_jJ.size() == 2 && l_jJ[0].is_number_integer() && l_jJ[1].is_number_integer()) {
         l_oSpec.m_oFp.m_iW = l_jJ[0].get<int>();
@@ -78,7 +78,7 @@ inline FootprintSpec f_FootprintSpecFromJson(const nlohmann::json& l_jJ, const s
                 "[footprint] '%s' asks for %dx%d, which is not a legal 佔格 (only 1x1, 2x1, 1x2 and "
                 "2x2 are allowed -- docs/design/ART_AND_ABILITY_DESIGN.md section 1.7); using 1x1\n",
                 l_strKey.c_str(), l_oSpec.m_oFp.m_iW, l_oSpec.m_oFp.m_iH);
-        l_oSpec.m_oFp = Footprint{};
+        l_oSpec.m_oFp = sFootprint{};
     }
     return l_oSpec;
 }
@@ -92,15 +92,15 @@ inline FootprintSpec f_FootprintSpecFromJson(const nlohmann::json& l_jJ, const s
 //   3. 1x1                                                          (everything that shipped pre-S1)
 // Living here rather than inside Game::loadStage keeps it unit-testable and gives the data
 // validator in footprint_test.cpp exactly the same answer the game will use at runtime.
-inline FootprintSpec f_ResolveFootprint(const FootprintSpec& l_oStageSpec, bool l_bStageExplicit,
-                                      const FootprintSpec& l_oTypeSpec) {
-    FootprintSpec l_oOut;
+inline sFootprintSpec f_ResolveFootprint(const sFootprintSpec& l_oStageSpec, bool l_bStageExplicit,
+                                      const sFootprintSpec& l_oTypeSpec) {
+    sFootprintSpec l_oOut;
     if (l_bStageExplicit) {
         l_oOut = l_oStageSpec;
     } else if (l_oTypeSpec.m_oFp.f_Valid() && (l_oTypeSpec.f_Cells() != 1 || l_oTypeSpec.m_oFp.m_iW != 1)) {
         l_oOut = l_oTypeSpec;
     } else {
-        l_oOut = l_oTypeSpec.m_oFp.f_Valid() ? l_oTypeSpec : FootprintSpec{};
+        l_oOut = l_oTypeSpec.m_oFp.f_Valid() ? l_oTypeSpec : sFootprintSpec{};
     }
     // A roamer needs somewhere to roam: a 1x1 "roamer" flag is dropped (see roamer.h), and a name
     // without a boss-tier footprint would put a banner over a normal slime.

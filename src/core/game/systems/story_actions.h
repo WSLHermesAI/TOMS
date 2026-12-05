@@ -29,9 +29,9 @@ namespace toms::story {
 
 // What actions can change. Each returns false when it cannot (an unknown stat, an item not held), and runActions
 // reports it; the game state is left as it was for that action.
-class StoryEffects {
+class cStoryEffects {
 public:
-    virtual ~StoryEffects() = default;
+    virtual ~cStoryEffects() = default;
     virtual bool f_AddStat(const std::string& l_strStat, int l_iDelta) = 0;
     virtual bool f_SetStat(const std::string& l_strStat, int l_iValue) = 0;
     virtual bool f_Give(const std::string& l_strItemId, int l_iCount) = 0;
@@ -47,16 +47,16 @@ public:
     virtual bool f_Other(const nlohmann::json& /*action*/) { return false; }
 };
 
-struct RunReport {
+struct sRunReport {
     int m_iRan = 0;                         // actions that did something
     std::vector<std::string> m_vProblems;   // "addStat: unknown stat 'str'", one per failed action
 };
 
 // Runs `actions` in order: an array of actions, a single action object, or null (nothing).
-RunReport f_RunActions(const nlohmann::json& l_jActions, StoryEffects& l_oFx);
+sRunReport f_RunActions(const nlohmann::json& l_jActions, cStoryEffects& l_oFx);
 
 // The names data may use, for checkActions. An empty set means "do not check that kind of name".
-struct Catalog {
+struct sCatalog {
     std::set<std::string> m_setStats, m_setItems, m_setVars, m_setFlags, m_setCounters, m_setEvents;
     std::set<std::string> m_setOtherVerbs = {toms::story_action::g_pszStartMission, toms::story_action::g_pszClaimMission, toms::story_action::g_pszMakeChoice, toms::story_action::g_pszEnterBattle, toms::story_action::g_pszUnlockSkill,
                                         toms::story_action::g_pszSetSideStoryState,
@@ -65,7 +65,7 @@ struct Catalog {
 
 // Problems in `actions` (same shapes as runActions): unknown verbs, missing fields, names not in the catalogue,
 // a bool or number of the wrong kind. `where` prefixes every message (a file and a node, for example).
-std::vector<std::string> f_CheckActions(const nlohmann::json& l_jActions, const Catalog& l_oCat, const std::string& l_strWhere);
+std::vector<std::string> f_CheckActions(const nlohmann::json& l_jActions, const sCatalog& l_oCat, const std::string& l_strWhere);
 
 // True when `actions` gives the player something that a repeated run would give again (addStat, setStat, give):
 // used to warn about rewards in chat lines and after-dialogues, which the player can repeat.

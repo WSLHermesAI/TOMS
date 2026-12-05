@@ -39,7 +39,7 @@ using namespace toms::gltf;
 
 namespace {
 
-bool f_Load(Model& l_oM) {
+bool f_Load(sModel& l_oM) {
     std::string l_strErr;
     for (const char* l_pszDir : {"../tests/gltf/", "tests/gltf/"})
         if (f_LoadModel(std::string(l_pszDir) + "physics_scene.gltf", l_oM, &l_strErr)) return true;
@@ -47,18 +47,18 @@ bool f_Load(Model& l_oM) {
     return false;
 }
 
-int f_NodeNamed(const Model& l_oM, const char* l_pszName) {
+int f_NodeNamed(const sModel& l_oM, const char* l_pszName) {
     for (size_t l_nI = 0; l_nI < l_oM.m_vNodes.size(); l_nI++)
         if (l_oM.m_vNodes[l_nI].m_strName == l_pszName) return (int)l_nI;
     return -1;
 }
 
-glm::vec3 f_WorldPos(const Pose& l_oP, int l_iN) { return glm::vec3(l_oP.f_World(l_iN)[3]); }
+glm::vec3 f_WorldPos(const cPose& l_oP, int l_iN) { return glm::vec3(l_oP.f_World(l_iN)[3]); }
 
 }  // namespace
 
 int main() {
-    Model l_oM;
+    sModel l_oM;
     if (!f_Load(l_oM)) {
         CHECK(false, "tests/gltf/physics_scene.gltf loads (python tools/gltf_viewer/make_test_models.py)");
         printf("gltf_physics_test: %d checks, %d failed\n", g_iChecks, g_iFails);
@@ -71,12 +71,12 @@ int main() {
     const int l_iAnchor = f_NodeNamed(l_oM, "anchor"), l_iBob = f_NodeNamed(l_oM, "bob"), l_iSweeper = f_NodeNamed(l_oM, "sweeper");
 
     // ---- reading ----
-    const Physics& l_oPh = l_oM.m_oPhysics;
+    const sPhysics& l_oPh = l_oM.m_oPhysics;
     CHECK(l_oPh.f_Any() && l_oPh.m_vNodes.size() == l_oM.m_vNodes.size(), "the model has physics, one entry per node");
     CHECK(std::find(l_oM.m_vIgnoredExtensions.begin(), l_oM.m_vIgnoredExtensions.end(), "KHR_physics_rigid_bodies") == l_oM.m_vIgnoredExtensions.end(),
           "KHR_physics_rigid_bodies is read, not ignored");
     CHECK(l_oPh.m_vMaterials.size() == 2 && l_oPh.m_vMaterials[1].m_fRestitution > 0.79f &&
-              l_oPh.m_vMaterials[1].m_eRestitutionCombine == PhysicsCombine::Maximum && l_oPh.m_vMaterials[0].m_eFrictionCombine == PhysicsCombine::Unset,
+              l_oPh.m_vMaterials[1].m_eRestitutionCombine == ePhysicsCombine::Maximum && l_oPh.m_vMaterials[0].m_eFrictionCombine == ePhysicsCombine::Unset,
           "physics materials (restitution, combine modes)");
     CHECK(l_oPh.m_vFilters.size() == 2 && l_oPh.m_vFilters[1].m_vSystems == std::vector<std::string>{"ghost"} &&
               l_oPh.m_vFilters[1].m_vNotCollideWith == std::vector<std::string>{"world"},
@@ -85,13 +85,13 @@ int main() {
               l_oPh.m_vJoints[0].m_vLimits[0].m_bHasMin && l_oPh.m_vJoints[0].m_vLimits[0].m_fStiffness < 0.0f,
           "the ball joint's limit");
     {
-        const NodePhysics& l_oB = l_oPh.m_vNodes[(size_t)l_iBox];
+        const sNodePhysics& l_oB = l_oPh.m_vNodes[(size_t)l_iBox];
         CHECK(l_oB.m_bHasMotion && !l_oB.m_bKinematic && l_oB.m_fMass == 2.0f && l_oB.m_bHasCollider && l_oB.m_oCollider.m_iShape >= 0, "box_drop: motion (2 kg) + box collider");
-        const PhysicsShape& l_oS = l_oPh.m_vShapes[(size_t)l_oB.m_oCollider.m_iShape];
-        CHECK(l_oS.m_eType == PhysicsShape::Type::Box && l_oS.m_v3Size == glm::vec3(1.0f), "a 1 m box shape (full extents)");
-        const NodePhysics& l_oC = l_oPh.m_vNodes[(size_t)l_iCone];
-        const PhysicsShape& l_oCs = l_oPh.m_vShapes[(size_t)l_oC.m_oCollider.m_iShape];
-        CHECK(l_oCs.m_eType == PhysicsShape::Type::Cylinder && l_oCs.m_fRadiusTop == 0.0f && l_oCs.m_fRadiusBottom == 0.5f, "a cone: a cylinder with a 0 top radius");
+        const sPhysicsShape& l_oS = l_oPh.m_vShapes[(size_t)l_oB.m_oCollider.m_iShape];
+        CHECK(l_oS.m_eType == sPhysicsShape::eType::Box && l_oS.m_v3Size == glm::vec3(1.0f), "a 1 m box shape (full extents)");
+        const sNodePhysics& l_oC = l_oPh.m_vNodes[(size_t)l_iCone];
+        const sPhysicsShape& l_oCs = l_oPh.m_vShapes[(size_t)l_oC.m_oCollider.m_iShape];
+        CHECK(l_oCs.m_eType == sPhysicsShape::eType::Cylinder && l_oCs.m_fRadiusTop == 0.0f && l_oCs.m_fRadiusBottom == 0.5f, "a cone: a cylinder with a 0 top radius");
         CHECK(l_oPh.m_vNodes[(size_t)l_iPlatform].m_bKinematic && l_oPh.m_vNodes[(size_t)l_iPlatform].m_v3LinearVelocity.x == 0.5f, "the kinematic platform's velocity");
         CHECK(l_oPh.m_vNodes[(size_t)l_iZone].m_bHasTrigger && !l_oPh.m_vNodes[(size_t)l_iZone].m_bHasCollider, "the trigger zone has a trigger, no collider");
         CHECK(l_oPh.m_vNodes[(size_t)l_iConvex].m_oCollider.m_iMesh >= 0 && l_oPh.m_vNodes[(size_t)l_iConvex].m_oCollider.m_bConvexHull, "a convex-hull mesh collider");
@@ -105,15 +105,15 @@ int main() {
     }
 
     // ---- simulating ----
-    Pose l_oPose;
+    cPose l_oPose;
     l_oPose.f_Bind(&l_oM);
     l_oPose.f_UpdateWorld();
-    PhysicsWorld l_oWorld;
+    cPhysicsWorld l_oWorld;
     std::string l_strErr;
     CHECK(l_oWorld.f_Build(l_oM, l_oPose, &l_strErr), "the world builds: %s", l_strErr.c_str());
     for (const std::string& l_strW : l_oWorld.f_Warnings()) fprintf(stderr, "  (warning) %s\n", l_strW.c_str());
     CHECK(l_oWorld.f_Warnings().empty(), "no warnings building the test scene");
-    const PhysicsWorld::Stats l_oSt = l_oWorld.f_Stats();
+    const cPhysicsWorld::sStats l_oSt = l_oWorld.f_Stats();
     CHECK(l_oSt.m_iDynamic == 8 && l_oSt.m_iKinematic == 2 && l_oSt.m_iStatics == 2 && l_oSt.m_iTriggers == 1 && l_oSt.m_iJoints == 1,
           "bodies: %d dynamic, %d kinematic, %d static, %d triggers, %d joints", l_oSt.m_iDynamic, l_oSt.m_iKinematic, l_oSt.m_iStatics, l_oSt.m_iTriggers, l_oSt.m_iJoints);
 
@@ -125,11 +125,11 @@ int main() {
     float l_fBallMin = 1e9f, l_fBallAfter = -1e9f;
     bool l_bBounced = false;
     float l_fBobMinX = 1e9f, l_fBobLengthMaxErr = 0.0f;
-    std::vector<TriggerEvent> l_vEvents;
+    std::vector<sTriggerEvent> l_vEvents;
     for (int l_iI = 1; l_iI <= 240; l_iI++) {   // 4 s
         l_oPose.f_Reset();
-        l_oPose.f_Apply(0, std::fmod(l_iI * PhysicsWorld::m_fStep, 4.0f));   // the sweeper's animation
-        l_oWorld.f_Step(PhysicsWorld::m_fStep, l_oPose);
+        l_oPose.f_Apply(0, std::fmod(l_iI * cPhysicsWorld::m_fStep, 4.0f));   // the sweeper's animation
+        l_oWorld.f_Step(cPhysicsWorld::m_fStep, l_oPose);
         const float l_fY = f_WorldPos(l_oPose, l_iBall).y;
         if (!l_bBounced) {
             if (l_fY < l_fBallMin) l_fBallMin = l_fY;
@@ -139,7 +139,7 @@ int main() {
         }
         l_fBobMinX = std::min(l_fBobMinX, f_WorldPos(l_oPose, l_iBob).x);
         l_fBobLengthMaxErr = std::max(l_fBobLengthMaxErr, std::fabs(glm::length(f_WorldPos(l_oPose, l_iBob) - f_WorldPos(l_oPose, l_iAnchor)) - l_fBobLength0));
-        for (const TriggerEvent& l_oE : l_oWorld.f_TakeEvents()) l_vEvents.push_back(l_oE);
+        for (const sTriggerEvent& l_oE : l_oWorld.f_TakeEvents()) l_vEvents.push_back(l_oE);
         if (l_iI == 120) {   // 2 s
             CHECK(f_WorldPos(l_oPose, l_iGhost).y < -2.0f, "the ghost fell through the ground (y %.2f)", f_WorldPos(l_oPose, l_iGhost).y);
             const float l_fExpect = l_v3Platform0.x + 0.5f * 2.0f;
@@ -167,7 +167,7 @@ int main() {
     CHECK(l_fBobMinX < 2.6f, "the pendulum swung (bob x down to %.2f)", l_fBobMinX);
     CHECK(l_fBobLengthMaxErr < 0.03f, "the joint keeps the pendulum's length (worst %.4f m)", l_fBobLengthMaxErr);
     bool l_bEntered = false, l_bLeft = false;
-    for (const TriggerEvent& l_oE : l_vEvents) {
+    for (const sTriggerEvent& l_oE : l_vEvents) {
         if (l_oE.m_iTrigger == l_iZone && l_oE.m_iOther == l_iBox) (l_oE.m_bEnter ? l_bEntered : l_bLeft) = true;
     }
     CHECK(l_bEntered && l_bLeft, "the falling box entered and left the trigger zone (%zu events)", l_vEvents.size());
@@ -176,14 +176,14 @@ int main() {
 
     // ---- determinism: the same build and steps give the same numbers ----
     {
-        Pose l_oA, l_oB;
+        cPose l_oA, l_oB;
         l_oA.f_Bind(&l_oM); l_oA.f_UpdateWorld();
         l_oB.f_Bind(&l_oM); l_oB.f_UpdateWorld();
-        PhysicsWorld l_oWa, l_oWb;
+        cPhysicsWorld l_oWa, l_oWb;
         l_oWa.f_Build(l_oM, l_oA);
         l_oWb.f_Build(l_oM, l_oB);
         l_oWa.f_SimulateTo(2.5, l_oA);
-        for (int l_iI = 0; l_iI < 150; l_iI++) l_oWb.f_Step(PhysicsWorld::m_fStep, l_oB);
+        for (int l_iI = 0; l_iI < 150; l_iI++) l_oWb.f_Step(cPhysicsWorld::m_fStep, l_oB);
         bool l_bSame = l_oWa.f_Steps() == l_oWb.f_Steps();
         for (size_t l_nN = 0; l_nN < l_oM.m_vNodes.size() && l_bSame; l_nN++)
             l_bSame = std::memcmp(&l_oA.f_World((int)l_nN), &l_oB.f_World((int)l_nN), sizeof(glm::mat4)) == 0;
@@ -192,10 +192,10 @@ int main() {
 
     // ---- no physics: build refuses ----
     {
-        Model l_oPlain;
-        Pose l_oP;
+        sModel l_oPlain;
+        cPose l_oP;
         l_oP.f_Bind(&l_oPlain);
-        PhysicsWorld l_oW;
+        cPhysicsWorld l_oW;
         std::string l_strE;
         CHECK(!l_oW.f_Build(l_oPlain, l_oP, &l_strE) && !l_strE.empty(), "a model without physics does not build (%s)", l_strE.c_str());
     }

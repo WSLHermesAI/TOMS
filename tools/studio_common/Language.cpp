@@ -40,11 +40,11 @@ const char* g_pszToggleName = "tomsLanguageToggle";
 
 QHash<QString, QString>& f_ToChinese() { static QHash<QString, QString> l_oD; return l_oD; }
 QHash<QString, QString>& f_ToEnglish() { static QHash<QString, QString> l_oD; return l_oD; }
-Lang g_eLang = Lang::English;
+eLang g_eLang = eLang::English;
 bool g_bLoaded = false;
 
 // tr() -> the dictionary. A text it does not know stays English.
-class DictTranslator : public QTranslator {
+class cDictTranslator : public QTranslator {
 public:
     bool isEmpty() const override { return f_ToChinese().isEmpty(); }
     QString translate(const char*, const char* l_pszSource, const char*, int) const override {
@@ -52,7 +52,7 @@ public:
     }
 };
 
-DictTranslator* g_pDict = nullptr;
+cDictTranslator* g_pDict = nullptr;
 QTranslator* g_pQt = nullptr;   // Qt's own dialogs (file dialog, message box buttons), when Qt ships them
 
 void f_Load() {
@@ -75,7 +75,7 @@ void f_Load() {
 
 QString f_Conv(const QString& l_oS) {
     if (l_oS.isEmpty()) return l_oS;
-    if (g_eLang == Lang::Chinese) {
+    if (g_eLang == eLang::Chinese) {
         auto l_oIt = f_ToChinese().constFind(l_oS);
         return l_oIt != f_ToChinese().constEnd() ? *l_oIt : l_oS;
     }
@@ -165,11 +165,11 @@ void f_UpdateToggles() {
     for (QWidget* l_pW : QApplication::allWidgets())
         if (auto* l_pB = qobject_cast<QToolButton*>(l_pW))
             if (l_pB->objectName() == QLatin1String(g_pszToggleName))
-                l_pB->setText(g_eLang == Lang::Chinese ? QStringLiteral("English") : QStringLiteral("中文"));
+                l_pB->setText(g_eLang == eLang::Chinese ? QStringLiteral("English") : QStringLiteral("中文"));
 }
 
 void f_InstallTranslators() {
-    if (!g_pDict) g_pDict = new DictTranslator;
+    if (!g_pDict) g_pDict = new cDictTranslator;
     if (!g_pQt) {
         g_pQt = new QTranslator;
         // Qt's own texts: from the Qt install (developer machines) or a translations/ folder by the exe
@@ -178,7 +178,7 @@ void f_InstallTranslators() {
     }
     QCoreApplication::removeTranslator(g_pDict);
     QCoreApplication::removeTranslator(g_pQt);
-    if (g_eLang == Lang::Chinese) {
+    if (g_eLang == eLang::Chinese) {
         if (!g_pQt->isEmpty()) QCoreApplication::installTranslator(g_pQt);
         QCoreApplication::installTranslator(g_pDict);
     }
@@ -187,7 +187,7 @@ void f_InstallTranslators() {
 QSettings f_Settings() { return QSettings(QStringLiteral("TOMS"), QStringLiteral("studio")); }
 
 // Puts the toggle on every main window's menu bar the first time it shows: no editor has to.
-class ToggleInstaller : public QObject {
+class cToggleInstaller : public QObject {
 public:
     using QObject::QObject;
     bool eventFilter(QObject* l_pO, QEvent* l_pE) override {
@@ -210,26 +210,26 @@ void f_Shutdown() {
 
 void f_Init() {
     f_Load();
-    Lang l_eLang = f_Settings().value(QStringLiteral("language")).toString() == QLatin1String("zh") ? Lang::Chinese : Lang::English;
+    eLang l_eLang = f_Settings().value(QStringLiteral("language")).toString() == QLatin1String("zh") ? eLang::Chinese : eLang::English;
     // automated runs (their checks read UI text, screenshots compare pixels) always start in English
     const QStringList l_oArgs = QCoreApplication::arguments();
     for (const QString& l_oA : l_oArgs)
         if (l_oA.startsWith(QLatin1String("--selftest")) || l_oA == QLatin1String("--headless") ||
             l_oA.startsWith(QLatin1String("--screenshot")) || l_oA.startsWith(QLatin1String("--frames")))
-            l_eLang = Lang::English;
+            l_eLang = eLang::English;
     const QByteArray l_oEnv = qgetenv("TOMS_LANGUAGE").toLower();
-    if (l_oEnv == "zh" || l_oEnv == "zh_tw") l_eLang = Lang::Chinese;
-    else if (l_oEnv == "en") l_eLang = Lang::English;
+    if (l_oEnv == "zh" || l_oEnv == "zh_tw") l_eLang = eLang::Chinese;
+    else if (l_oEnv == "en") l_eLang = eLang::English;
     g_eLang = l_eLang;
     f_InstallTranslators();
     static bool l_bFilterInstalled = false;
     if (!l_bFilterInstalled && qApp) {
         l_bFilterInstalled = true;
-        qApp->installEventFilter(new ToggleInstaller(qApp));
+        qApp->installEventFilter(new cToggleInstaller(qApp));
     }
 }
 
-Lang f_Current() { return g_eLang; }
+eLang f_Current() { return g_eLang; }
 
 void f_Retranslate(QWidget* l_pRoot) {
     if (!l_pRoot) return;
@@ -238,21 +238,21 @@ void f_Retranslate(QWidget* l_pRoot) {
     for (QWidget* l_pW : l_pRoot->findChildren<QWidget*>()) f_RetranslateWidget(l_pW, l_oDone);
 }
 
-void f_Set(Lang l_eLang) {
+void f_Set(eLang l_eLang) {
     f_Load();
     if (l_eLang == g_eLang) return;
     g_eLang = l_eLang;
     f_InstallTranslators();
     if (qEnvironmentVariableIsEmpty("TOMS_LANGUAGE")) {   // a forced language (tests) is not saved
         QSettings l_oS = f_Settings();
-        l_oS.setValue(QStringLiteral("language"), l_eLang == Lang::Chinese ? QStringLiteral("zh") : QStringLiteral("en"));
+        l_oS.setValue(QStringLiteral("language"), l_eLang == eLang::Chinese ? QStringLiteral("zh") : QStringLiteral("en"));
     }
     for (QWidget* l_pW : QApplication::topLevelWidgets()) f_Retranslate(l_pW);
     f_UpdateToggles();
-    emit Notifier::f_Instance()->f_Changed();
+    emit cNotifier::f_Instance()->f_Changed();
 }
 
-void f_Toggle() { f_Set(g_eLang == Lang::Chinese ? Lang::English : Lang::Chinese); }
+void f_Toggle() { f_Set(g_eLang == eLang::Chinese ? eLang::English : eLang::Chinese); }
 
 void f_AddToggle(QMenuBar* l_pBar) {
     if (!l_pBar) return;
@@ -260,7 +260,7 @@ void f_AddToggle(QMenuBar* l_pBar) {
     l_pB->setObjectName(QLatin1String(g_pszToggleName));
     l_pB->setAutoRaise(true);
     l_pB->setToolTip(QStringLiteral("Language / 語言: English ⇄ 繁體中文"));
-    l_pB->setText(g_eLang == Lang::Chinese ? QStringLiteral("English") : QStringLiteral("中文"));
+    l_pB->setText(g_eLang == eLang::Chinese ? QStringLiteral("English") : QStringLiteral("中文"));
     QObject::connect(l_pB, &QToolButton::clicked, l_pB, [] { f_Toggle(); });
     l_pBar->setCornerWidget(l_pB, Qt::TopRightCorner);
     l_pB->show();   // added to a window that is already showing: a new child stays hidden until shown
@@ -270,8 +270,8 @@ QString f_Chinese(const QString& l_oEnglish) { f_Load(); return f_ToChinese().va
 QString f_English(const QString& l_oChinese) { f_Load(); return f_ToEnglish().value(l_oChinese); }
 int f_DictionarySize() { f_Load(); return f_ToChinese().size(); }
 
-Notifier* Notifier::f_Instance() {
-    static Notifier l_oN;
+cNotifier* cNotifier::f_Instance() {
+    static cNotifier l_oN;
     return &l_oN;
 }
 

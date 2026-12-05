@@ -71,12 +71,12 @@ QString f_HowRead(const Json& l_jE, const std::string& l_strRef) {
 
 // ---- the floor map -------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_FloorMapPane() {
+QWidget* cEventEditor::f_FloorMapPane() {
     const double l_dFW = 62, l_dFH = 24, l_dGX = 30, l_dGY = 30, l_dX0 = 56, l_dY0 = 26;
     std::vector<std::string> l_vActs;
     for (const Json& l_jF : m_oP.m_jS["floors"]) if (std::find(l_vActs.begin(), l_vActs.end(), l_jF["act"].get<std::string>()) == l_vActs.end()) l_vActs.push_back(l_jF["act"].get<std::string>());
     std::sort(l_vActs.begin(), l_vActs.end());
-    std::vector<FloorMapView::Node> l_vNodes;
+    std::vector<cFloorMapView::sNode> l_vNodes;
     std::map<std::string, size_t> l_mapPos;
     std::vector<std::pair<QString, double>> l_vRows;
     const auto l_setReach = m_oP.f_Reachable();
@@ -86,7 +86,7 @@ QWidget* EventEditor::f_FloorMapPane() {
         for (const Json& l_jF : m_oP.m_jS["floors"]) if (l_jF["act"] == l_vActs[l_nR]) l_vFl.push_back(&l_jF);
         std::stable_sort(l_vFl.begin(), l_vFl.end(), [](const Json* l_pA, const Json* l_pB) { return f_Fseq((*l_pA)["id"].get<std::string>()) < f_Fseq((*l_pB)["id"].get<std::string>()); });
         for (size_t l_nC = 0; l_nC < l_vFl.size(); l_nC++) {
-            FloorMapView::Node l_oN;
+            cFloorMapView::sNode l_oN;
             l_oN.m_oId = f_Q((*l_vFl[l_nC])["id"].get<std::string>());
             l_oN.m_oAct = f_Q(l_vActs[l_nR]);
             l_oN.m_bBoss = (*l_vFl[l_nC])["role"] == "boss-stage";
@@ -102,17 +102,17 @@ QWidget* EventEditor::f_FloorMapPane() {
         for (const Json& l_jSt : l_jF["stairs"]) {
             const std::string l_strTo = l_jSt.value("to", std::string());
             if (l_strTo.empty() || m_oP.f_Flo(l_strTo) || l_mapPos.count(l_strTo)) continue;
-            const FloorMapView::Node& l_oSrc = l_vNodes[l_mapPos[l_jF["id"].get<std::string>()]];
+            const cFloorMapView::sNode& l_oSrc = l_vNodes[l_mapPos[l_jF["id"].get<std::string>()]];
             int l_iCol = 0;
             for (const auto& l_oN : l_vNodes) if (std::abs(l_oN.m_oR.y() - l_oSrc.m_oR.y()) < 1) l_iCol++;
-            FloorMapView::Node l_oG;
+            cFloorMapView::sNode l_oG;
             l_oG.m_oId = f_Q(l_strTo);
             l_oG.m_bGhost = true;
             l_oG.m_oR = QRectF(l_dX0 + l_iCol * (l_dFW + l_dGX), l_oSrc.m_oR.y(), l_dFW + 10, l_dFH);
             l_mapPos[l_strTo] = l_vNodes.size();
             l_vNodes.push_back(l_oG);
         }
-    std::vector<FloorMapView::Edge> l_vEdges;
+    std::vector<cFloorMapView::sEdge> l_vEdges;
     int l_iNStairs = 0, l_iNLocked = 0;
     for (const Json& l_jF : m_oP.m_jS["floors"])
         for (const Json& l_jSt : l_jF["stairs"]) {
@@ -130,10 +130,10 @@ QWidget* EventEditor::f_FloorMapPane() {
                 }
             l_vEdges.push_back({f_Q(l_jF["id"].get<std::string>()), f_Q(l_strTo), f_Q(l_strLock), !m_oP.f_Flo(l_strTo)});
         }
-    auto* l_pView = new FloorMapView;
+    auto* l_pView = new cFloorMapView;
     const QString l_oSel = m_oP.f_Flo(m_oP.m_strSelected) || l_mapPos.count(m_oP.m_strSelected) ? f_Q(m_oP.m_strSelected) : QString();
     l_pView->f_SetGraph(l_vNodes, l_vEdges, l_vRows, l_oSel);
-    connect(l_pView, &FloorMapView::f_Clicked, this, [this](const QString& l_oId) {
+    connect(l_pView, &cFloorMapView::f_Clicked, this, [this](const QString& l_oId) {
         const std::string l_strS = l_oId.toStdString();
         if (m_oP.f_Flo(l_strS)) { f_Select(l_strS); return; }
         for (const Json& l_jF : m_oP.m_jS["floors"])
@@ -145,7 +145,7 @@ QWidget* EventEditor::f_FloorMapPane() {
 
 // ---- variables -----------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_VarsPane() {
+QWidget* cEventEditor::f_VarsPane() {
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     // the filter: text, category, kinds of value
@@ -388,7 +388,7 @@ QWidget* EventEditor::f_VarsPane() {
         connect(l_pNb, &QToolButton::clicked, this, [this, l_strRef] { f_OpenValue(l_strRef); });
         l_pTable->setCellWidget((int)l_nI, 1, l_pNb);
         l_pTable->setItem((int)l_nI, 2, new QTableWidgetItem(l_strK == "var" ? tr("event variable") : l_strK == "counter" ? tr("counter") : tr("flag")));
-        auto* l_pCe = new CommitLine(l_jRec.contains("category") ? f_Q(l_jRec["category"].get<std::string>()) : QString());
+        auto* l_pCe = new cCommitLine(l_jRec.contains("category") ? f_Q(l_jRec["category"].get<std::string>()) : QString());
         l_pCe->setPlaceholderText(f_CatOf(l_strRef));
         l_pCe->m_fnOnCommit = [this, l_strRef, l_strN](const QString& l_oS) {
             const std::string l_strC = l_oS.trimmed().toStdString();
@@ -437,7 +437,7 @@ QWidget* EventEditor::f_VarsPane() {
 
 // ---- a value tab ---------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
+QWidget* cEventEditor::f_ValuePane(const std::string& l_strRef) {
     const std::string l_strK = f_KindOf(l_strRef), l_strN = f_NameOf(l_strRef);
     Json* l_pRecP = m_oP.f_RecOf(l_strRef);
     auto* l_pW = new QWidget;
@@ -453,7 +453,7 @@ QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
     auto l_fnUpd = [this, l_strRef, l_oHEdit](const std::function<void(Json&)>& l_fnFn) { f_Edit(l_oHEdit, [this, l_strRef, l_fnFn] { if (Json* l_pR = m_oP.f_RecOf(l_strRef)) l_fnFn(*l_pR); }); };
     l_pForm->addRow(f_Rich(QStringLiteral("<span style='font-size:15px;font-weight:600'>%1 %2</span> <span style='color:#8b929c'>%3</span>").arg(f_Icon(l_strK), f_Esc(f_Q(l_strN)), l_oTypeName)));
     if (l_strK == "var") {
-        auto* l_pName = new CommitLine(f_Q(l_strN));
+        auto* l_pName = new cCommitLine(f_Q(l_strN));
         auto* l_pErr = new QLabel;
         l_pErr->setStyleSheet(QStringLiteral("color:#ff5d5d"));
         l_pName->m_fnOnCommit = [=](const QString& l_oS) {
@@ -482,7 +482,7 @@ QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
         l_pForm->addRow(tr("Name"), f_Rich(QStringLiteral("<b>%1</b><br><span style='color:#8b929c;font-size:11px'>%2</span>").arg(f_Esc(f_Q(l_strN)),
             tr("Counters and flags are named in chapter and dialogue files and in the game code, so they are renamed there, not here."))));
     }
-    auto* l_pCat = new CommitLine(l_jRec.contains("category") ? f_Q(l_jRec["category"].get<std::string>()) : QString());
+    auto* l_pCat = new cCommitLine(l_jRec.contains("category") ? f_Q(l_jRec["category"].get<std::string>()) : QString());
     l_pCat->setPlaceholderText(f_CatOf(l_strRef));
     l_pCat->m_fnOnCommit = [=](const QString& l_oS) { const std::string l_strC = l_oS.trimmed().toStdString(); l_fnUpd([l_strC](Json& l_jR) { if (l_strC.empty()) l_jR.erase("category"); else l_jR["category"] = l_strC; }); };
     l_pForm->addRow(tr("Category"), l_pCat);
@@ -508,7 +508,7 @@ QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
         l_pForm->addRow(tr("Default"), l_pD);
         l_pForm->addRow(tr("Scope"), l_fnScopeBox());
         for (const char* l_pszL : {"zh_TW", "en"}) {
-            auto* l_pT = new CommitLine(l_fnLoc(l_jRec.value("desc", Json()), l_pszL));
+            auto* l_pT = new cCommitLine(l_fnLoc(l_jRec.value("desc", Json()), l_pszL));
             const std::string l_strLang = l_pszL;
             l_pT->m_fnOnCommit = [=](const QString& l_oS) {
                 l_fnUpd([l_strLang, l_oS](Json& l_jR) {
@@ -522,22 +522,22 @@ QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
     }
     if (l_strK == "counter") {
         for (const char* l_pszL : {"zh_TW", "en"}) {
-            auto* l_pT = new CommitLine(l_fnLoc(l_jRec.value("label", Json()), l_pszL));
+            auto* l_pT = new cCommitLine(l_fnLoc(l_jRec.value("label", Json()), l_pszL));
             const std::string l_strLang = l_pszL;
             l_pT->m_fnOnCommit = [=](const QString& l_oS) {
                 l_fnUpd([l_strLang, l_oS](Json& l_jR) { if (!l_jR.contains("label") || !l_jR["label"].is_object()) l_jR["label"] = Json::object(); l_jR["label"][l_strLang] = l_oS.toStdString(); });
             };
             l_pForm->addRow(tr("HUD label") + QStringLiteral(" · ") + QString::fromLatin1(l_pszL), l_pT);
         }
-        auto* l_pDisp = new CommitLine(l_jRec.contains("displayAt") ? f_Q(l_jRec["displayAt"].dump()) : QString());
+        auto* l_pDisp = new cCommitLine(l_jRec.contains("displayAt") ? f_Q(l_jRec["displayAt"].dump()) : QString());
         l_pDisp->m_fnOnCommit = [=](const QString& l_oS) { bool l_bOk; const int l_iX = l_oS.toInt(&l_bOk); l_fnUpd([l_bOk, l_iX](Json& l_jR) { if (l_bOk) l_jR["displayAt"] = l_iX; else l_jR.erase("displayAt"); }); };
         l_pForm->addRow(tr("Show on HUD at"), l_pDisp);
         auto* l_pClampRow = new QWidget;
         auto* l_pCh = new QHBoxLayout(l_pClampRow);
         l_pCh->setContentsMargins(0, 0, 0, 0);
         const Json l_jCl = l_jRec.value("clamp", Json::array());
-        auto* l_pMn = new CommitLine(l_jCl.size() > 0 && !l_jCl[0].is_null() ? f_Q(l_jCl[0].dump()) : QString());
-        auto* l_pMx = new CommitLine(l_jCl.size() > 1 && !l_jCl[1].is_null() ? f_Q(l_jCl[1].dump()) : QString());
+        auto* l_pMn = new cCommitLine(l_jCl.size() > 0 && !l_jCl[0].is_null() ? f_Q(l_jCl[0].dump()) : QString());
+        auto* l_pMx = new cCommitLine(l_jCl.size() > 1 && !l_jCl[1].is_null() ? f_Q(l_jCl[1].dump()) : QString());
         auto l_fnSetClamp = [=](const QString&) {
             bool l_bA, l_bB;
             const int l_iX = l_pMn->text().toInt(&l_bA), l_iY = l_pMx->text().toInt(&l_bB);
@@ -552,7 +552,7 @@ QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
     }
     if (l_strK == "flag") {
         l_pForm->addRow(tr("Scope"), l_fnScopeBox());
-        auto* l_pSb = new CommitLine(f_Q(l_jRec.value("setBy", std::string())));
+        auto* l_pSb = new cCommitLine(f_Q(l_jRec.value("setBy", std::string())));
         l_pSb->m_fnOnCommit = [=](const QString& l_oS) { const std::string l_strX = l_oS.toStdString(); l_fnUpd([l_strX](Json& l_jR) { l_jR["setBy"] = l_strX; }); };
         l_pForm->addRow(tr("Set by (story data)"), l_pSb);
     }
@@ -594,7 +594,7 @@ QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
     const auto l_vLinked = m_oP.f_LinkedValues(l_strRef);
     l_pRv->addWidget(f_Heading(tr("Linked values (through an event)") + QStringLiteral(" (%1)").arg(l_vLinked.size())));
     auto* l_pChips = new QWidget;
-    auto* l_pFlow = new FlowLayout(l_pChips, 4);
+    auto* l_pFlow = new cFlowLayout(l_pChips, 4);
     for (const std::string& l_strR : l_vLinked) {
         auto* l_pC = f_Chip(f_Icon(f_KindOf(l_strR)) + QStringLiteral(" ") + f_Q(f_NameOf(l_strR)));
         connect(l_pC, &QToolButton::clicked, this, [this, l_strR] { f_OpenValue(l_strR); });
@@ -611,7 +611,7 @@ QWidget* EventEditor::f_ValuePane(const std::string& l_strRef) {
 
 // ---- kinds ---------------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_KindsPane() {
+QWidget* cEventEditor::f_KindsPane() {
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     l_pV->addWidget(f_Muted(tr("Every event has a kind. This list is saved in assets/data/events/kinds.json; the kind drop-down, the filter and the colours in every view come from it.")));
@@ -651,7 +651,7 @@ QWidget* EventEditor::f_KindsPane() {
                 if (l_oNc.isValid()) l_fnSetRec(tr("Edit kind %1").arg(f_Q(l_strK)), [l_oNc](Json& l_jX) { l_jX["color"] = l_oNc.name().toStdString(); });
             });
             l_pTable->setCellWidget((int)l_nI, 0, l_pCol);
-            auto* l_pIdE = new CommitLine(f_Q(l_strK));
+            auto* l_pIdE = new cCommitLine(f_Q(l_strK));
             l_pIdE->m_fnOnCommit = [=](const QString& l_oS) {
                 const std::string l_strNu = l_oS.trimmed().toStdString();
                 if (l_strNu == l_strK) return;
@@ -669,12 +669,12 @@ QWidget* EventEditor::f_KindsPane() {
             l_pTable->setCellWidget((int)l_nI, 1, l_pIdE);
             for (int l_iLi = 0; l_iLi < 2; l_iLi++) {
                 const char* l_pszL = l_iLi ? "en" : "zh_TW";
-                auto* l_pT = new CommitLine(l_jR.contains("name") ? f_Q(l_jR["name"].value(l_pszL, std::string())) : QString());
+                auto* l_pT = new cCommitLine(l_jR.contains("name") ? f_Q(l_jR["name"].value(l_pszL, std::string())) : QString());
                 const std::string l_strLang = l_pszL;
                 l_pT->m_fnOnCommit = [=](const QString& l_oS) { l_fnSetRec(tr("Edit kind %1").arg(f_Q(l_strK)), [l_strLang, l_oS](Json& l_jX) { if (!l_jX.contains("name") || !l_jX["name"].is_object()) l_jX["name"] = Json::object(); l_jX["name"][l_strLang] = l_oS.trimmed().toStdString(); }); };
                 l_pTable->setCellWidget((int)l_nI, 2 + l_iLi, l_pT);
             }
-            auto* l_pDesc = new CommitLine(f_L(l_jR.value("desc", Json())));
+            auto* l_pDesc = new cCommitLine(f_L(l_jR.value("desc", Json())));
             l_pDesc->setPlaceholderText(tr("what this kind of event does"));
             const std::string l_strLng = f_Lang().toStdString();
             l_pDesc->m_fnOnCommit = [=](const QString& l_oS) {

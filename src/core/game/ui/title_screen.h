@@ -23,18 +23,18 @@
 
 namespace toms {
 
-enum class TitlePage { Menu, Continue, Settings };
+enum class eTitlePage { Menu, Continue, Settings };
 
-inline const char* f_ToString(TitlePage l_eP) {
+inline const char* f_ToString(eTitlePage l_eP) {
     switch (l_eP) {
-        case TitlePage::Menu:     return "Menu";
-        case TitlePage::Continue: return "Continue";
-        case TitlePage::Settings: return "Settings";
+        case eTitlePage::Menu:     return "Menu";
+        case eTitlePage::Continue: return "Continue";
+        case eTitlePage::Settings: return "Settings";
     }
     return "?";
 }
 
-enum class TitleAction {
+enum class eTitleAction {
     None,
     NewGame,        // start a fresh run (caller resets state + loads stage01)
     LoadSlot,       // resume from pendingSlot()
@@ -73,7 +73,7 @@ enum class TitleAction {
     CycleGraphics,
 };
 
-class TitleScreen {
+class cTitleScreen {
 public:
     static constexpr int m_iMenuItemCount = 3;   // New Game / Continue / Settings
     static constexpr int m_iMaxSlots = 8;        // save slots listed on the Continue page
@@ -83,8 +83,8 @@ public:
     void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); f_CloseFormatConfirm(); }
     bool f_IsOpen() const { return m_bOpen; }
 
-    TitlePage f_Page() const { return m_ePage; }
-    void f_SetPage(TitlePage l_eP);
+    eTitlePage f_Page() const { return m_ePage; }
+    void f_SetPage(eTitlePage l_eP);
     int f_Selection() const;
     int f_MenuSelection() const { return m_iMenuSel; }
     int f_SlotSelection() const { return m_iSlotSel; }
@@ -113,8 +113,8 @@ public:
     int f_GraphicsRow() const { return m_iGfxRow; }          // the row CycleGraphics was about
     int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iFormatCount + m_iGfxCount; }
 
-    void f_SetSummaries(std::vector<SlotSummary> l_vS) { m_vSlots = std::move(l_vS); }
-    const std::vector<SlotSummary>& f_Summaries() const { return m_vSlots; }
+    void f_SetSummaries(std::vector<sSlotSummary> l_vS) { m_vSlots = std::move(l_vS); }
+    const std::vector<sSlotSummary>& f_Summaries() const { return m_vSlots; }
     // 1-based slot number of the highlighted Continue row (even when that slot is empty).
     int f_SelectedSlotNumber() const;
     // First slot that actually has a save, or -1. Used to park the cursor on something playable.
@@ -126,19 +126,19 @@ public:
 
     // Navigation, clamped per page. Return an action when the move itself was an action
     // (Settings' left/right changes the language), else None.
-    TitleAction f_MoveVertical(int l_iDelta);
-    TitleAction f_MoveHorizontal(int l_iDelta);
+    eTitleAction f_MoveVertical(int l_iDelta);
+    eTitleAction f_MoveHorizontal(int l_iDelta);
     // Enter/Space: performs the highlighted row. May change pages.
-    TitleAction f_Activate();
+    eTitleAction f_Activate();
     // Esc: Continue/Settings -> Menu; on Menu it is not handled here (caller decides: desktop
     // quits, the browser build ignores it).
-    TitleAction f_Cancel();
+    eTitleAction f_Cancel();
     // Mouse/touch, by row: the UI (assets/media/ui/title.rml) lists the current page's rows in
     // the same order as the keyboard cursor. clickRow(-1) = the Back button. hoverRow() only moves
     // the highlight. answerConfirm() answers whichever confirm dialog is open.
-    TitleAction f_ClickRow(int l_iRow);
+    eTitleAction f_ClickRow(int l_iRow);
     void f_HoverRow(int l_iRow);
-    TitleAction f_AnswerConfirm(bool l_bYes);
+    eTitleAction f_AnswerConfirm(bool l_bYes);
 
     int f_PendingSlot() const { return m_iPendingSlot; }   // valid for LoadSlot / StartNewGameInSlot
 
@@ -172,7 +172,7 @@ public:
 
 private:
     bool m_bOpen = false;
-    TitlePage m_ePage = TitlePage::Menu;
+    eTitlePage m_ePage = eTitlePage::Menu;
     int m_iMenuSel = 0;
     int m_iSlotSel = 0;
     int m_iSetSel = 0;
@@ -181,7 +181,7 @@ private:
     int m_iLangIdx = 0;
     int m_iPendingSlot = 0;
     bool m_bRunInProgress = false;
-    std::vector<SlotSummary> m_vSlots;
+    std::vector<sSlotSummary> m_vSlots;
     bool m_bConfirmNewGame = false;   // dialog visible
     int m_iConfirmSlot = 0;           // slot the dialog is about (1-based)
     bool m_bConfirmYes = true;        // which answer is highlighted (Yes is the default)

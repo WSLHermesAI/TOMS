@@ -67,7 +67,7 @@ ojson f_PointsRows(const std::vector<int>& l_vPerLevel, int l_iMaxLevel, const o
 
 // ---- the test setup ----
 
-ojson f_SetupToScenario(const Setup& l_oS) {
+ojson f_SetupToScenario(const sSetup& l_oS) {
     ojson l_jJ = ojson::object();
     l_jJ["_comment"] = "battle_editor's test setup \"" + l_oS.m_strName + "\" (docs/gameplay/13_BATTLE_EDITOR.md §2): not a test, an editor file.";
     l_jJ["scene"] = "battle";
@@ -107,7 +107,7 @@ ojson f_SetupToScenario(const Setup& l_oS) {
     l_jEd["name"] = l_oS.m_strName;
     l_jEd["pace"] = l_oS.m_strPace;
     ojson l_jFoes = ojson::array();
-    for (const SetupFoe& l_oF : l_oS.m_vFoes) l_jFoes.push_back(l_oF.m_strId);
+    for (const sSetupFoe& l_oF : l_oS.m_vFoes) l_jFoes.push_back(l_oF.m_strId);
     l_jEd["foes"] = l_jFoes;
     ojson l_jPl = ojson::object();
     l_jPl["lv"] = l_oS.m_oPlayer.m_iLv; l_jPl["hp"] = l_oS.m_oPlayer.m_iHp; l_jPl["maxhp"] = l_oS.m_oPlayer.m_iMaxhp;
@@ -119,10 +119,10 @@ ojson f_SetupToScenario(const Setup& l_oS) {
     return l_jJ;
 }
 
-bool f_SetupFromScenario(const ojson& l_jJ, Setup& l_oOut) {
+bool f_SetupFromScenario(const ojson& l_jJ, sSetup& l_oOut) {
     if (!l_jJ.is_object() || !l_jJ.contains("_editor") || !l_jJ["_editor"].is_object()) return false;
     const ojson& l_jEd = l_jJ["_editor"];
-    Setup l_oS;
+    sSetup l_oS;
     l_oS.m_strName = l_jEd.value("name", std::string());
     l_oS.m_strPace = l_jEd.value("pace", std::string());
     if (l_jEd.contains("foes") && l_jEd["foes"].is_array())
@@ -145,12 +145,12 @@ bool f_SetupFromScenario(const ojson& l_jJ, Setup& l_oOut) {
 
 // ---- writing the data files back ----
 
-std::string f_SetupSearchText(const std::string& l_strName, const Setup& l_oS) {
+std::string f_SetupSearchText(const std::string& l_strName, const sSetup& l_oS) {
     std::string l_strOut = l_strName + " " + l_oS.m_oPlayer.m_strWeapon + " Lv" + std::to_string(l_oS.m_oPlayer.m_iLv) + " " + l_oS.m_strPace;
     std::string l_strWords = l_oS.m_oPlayer.m_strWeapon;
     std::replace(l_strWords.begin(), l_strWords.end(), '_', ' ');
     l_strOut += " " + l_strWords;
-    for (const SetupFoe& l_oF : l_oS.m_vFoes) l_strOut += " " + l_oF.m_strId;
+    for (const sSetupFoe& l_oF : l_oS.m_vFoes) l_strOut += " " + l_oF.m_strId;
     return l_strOut;
 }
 
@@ -322,13 +322,13 @@ std::string f_IdsToText(const ojson& l_jIds) {
 
 // ---- the staff's symbols ----
 
-std::vector<SymPoint> f_CurveLod(const std::vector<SymPoint>& l_vPoints, int l_iLod) {
-    std::vector<SymPoint> l_vOut = l_vPoints;
+std::vector<sSymPoint> f_CurveLod(const std::vector<sSymPoint>& l_vPoints, int l_iLod) {
+    std::vector<sSymPoint> l_vOut = l_vPoints;
     for (int l_iPass = 1; l_iPass < l_iLod && l_vOut.size() >= 2; l_iPass++) {   // as the engine's IncreaseLod
-        std::vector<SymPoint> l_vNext{l_vOut.front()};
+        std::vector<sSymPoint> l_vNext{l_vOut.front()};
         for (size_t l_nI = 0; l_nI + 1 < l_vOut.size(); l_nI++) {
-            const SymPoint& l_oA = l_vOut[l_nI];
-            const SymPoint& l_oB = l_vOut[l_nI + 1];
+            const sSymPoint& l_oA = l_vOut[l_nI];
+            const sSymPoint& l_oB = l_vOut[l_nI + 1];
             l_vNext.push_back({0.75 * l_oA.m_dX + 0.25 * l_oB.m_dX, 0.75 * l_oA.m_dY + 0.25 * l_oB.m_dY});
             l_vNext.push_back({0.25 * l_oA.m_dX + 0.75 * l_oB.m_dX, 0.25 * l_oA.m_dY + 0.75 * l_oB.m_dY});
         }
@@ -353,14 +353,14 @@ std::vector<double> f_CurveLodTimes(const std::vector<double>& l_vTimes, int l_i
     return l_vOut;
 }
 
-double f_CurveLength(const std::vector<SymPoint>& l_vPoints) {
+double f_CurveLength(const std::vector<sSymPoint>& l_vPoints) {
     double l_dLen = 0.0;
     for (size_t l_nI = 1; l_nI < l_vPoints.size(); l_nI++)
         l_dLen += std::hypot(l_vPoints[l_nI].m_dX - l_vPoints[l_nI - 1].m_dX, l_vPoints[l_nI].m_dY - l_vPoints[l_nI - 1].m_dY);
     return l_dLen;
 }
 
-SymPoint f_CurveAt(const std::vector<SymPoint>& l_vPoints, const std::vector<double>& l_vTimes, double l_dT) {
+sSymPoint f_CurveAt(const std::vector<sSymPoint>& l_vPoints, const std::vector<double>& l_vTimes, double l_dT) {
     if (l_vPoints.empty()) return {};
     if (l_vTimes.size() != l_vPoints.size() || l_dT <= l_vTimes.front()) return l_vPoints.front();
     for (size_t l_nI = 1; l_nI < l_vPoints.size(); l_nI++) {
@@ -373,8 +373,8 @@ SymPoint f_CurveAt(const std::vector<SymPoint>& l_vPoints, const std::vector<dou
     return l_vPoints.back();
 }
 
-void f_CurveSample(const std::vector<SymPoint>& l_vPoints, const std::vector<double>& l_vTimes, int l_iN,
-                   std::vector<SymPoint>& l_vOutPoints, std::vector<double>& l_vOutTimes) {
+void f_CurveSample(const std::vector<sSymPoint>& l_vPoints, const std::vector<double>& l_vTimes, int l_iN,
+                   std::vector<sSymPoint>& l_vOutPoints, std::vector<double>& l_vOutTimes) {
     l_vOutPoints.clear();
     l_vOutTimes.clear();
     if (l_vPoints.empty() || l_iN <= 0) return;
@@ -393,14 +393,14 @@ void f_CurveSample(const std::vector<SymPoint>& l_vPoints, const std::vector<dou
         while (l_nSeg + 1 < l_vCum.size() && l_vCum[l_nSeg] < l_dAt) l_nSeg++;
         const double l_dSegLen = l_vCum[l_nSeg] - l_vCum[l_nSeg - 1];
         const double l_dS = l_dSegLen > 0.0 ? std::clamp((l_dAt - l_vCum[l_nSeg - 1]) / l_dSegLen, 0.0, 1.0) : 0.0;
-        const SymPoint& l_oA = l_vPoints[l_nSeg - 1];
-        const SymPoint& l_oB = l_vPoints[l_nSeg];
+        const sSymPoint& l_oA = l_vPoints[l_nSeg - 1];
+        const sSymPoint& l_oB = l_vPoints[l_nSeg];
         l_vOutPoints.push_back({l_oA.m_dX + (l_oB.m_dX - l_oA.m_dX) * l_dS, l_oA.m_dY + (l_oB.m_dY - l_oA.m_dY) * l_dS});
         l_vOutTimes.push_back(l_bTimes ? l_vTimes[l_nSeg - 1] + (l_vTimes[l_nSeg] - l_vTimes[l_nSeg - 1]) * l_dS : 0.0);
     }
 }
 
-std::vector<double> f_TimesByDistance(const std::vector<SymPoint>& l_vPoints, double l_dTotal) {
+std::vector<double> f_TimesByDistance(const std::vector<sSymPoint>& l_vPoints, double l_dTotal) {
     std::vector<double> l_vOut;
     const double l_dLen = f_CurveLength(l_vPoints);
     double l_dCum = 0.0;

@@ -12,31 +12,31 @@ namespace {
 constexpr float g_fPi = 3.14159265f;
 }
 
-void TouchPlay::f_Start(PlayType l_eType, int l_iPoints, bool l_bUltimate, const glm::vec4& l_v4Area, uint32_t l_uSeed,
-                      const TouchPlaySettings& l_oS) {
-    *this = TouchPlay{};
+void cTouchPlay::f_Start(ePlayType l_eType, int l_iPoints, bool l_bUltimate, const glm::vec4& l_v4Area, uint32_t l_uSeed,
+                      const sTouchPlaySettings& l_oS) {
+    *this = cTouchPlay{};
     m_eType = l_eType; m_oS = l_oS; m_v4Area = l_v4Area; m_oRng.seed(l_uSeed);
     m_iPoints = std::max(1, l_iPoints); m_bUltimate = l_bUltimate;
     m_bRunning = true;
-    m_bStarted = l_bUltimate || m_eType != PlayType::ePULL_RELEASE;   // the bow waits for its first pull; the others run at once
+    m_bStarted = l_bUltimate || m_eType != ePlayType::ePULL_RELEASE;   // the bow waits for its first pull; the others run at once
     std::uniform_real_distribution<float> l_oU(0.0f, 1.0f);
-    if (m_eType == PlayType::ePULL_RELEASE) f_NextTarget();
+    if (m_eType == ePlayType::ePULL_RELEASE) f_NextTarget();
     if (f_IsSwipePlay(m_eType)) {
-        const char* l_pszDefault = m_eType == PlayType::eSWIPE_GESTURE ? toms::gesture::g_pszV : toms::gesture::g_pszWay;
+        const char* l_pszDefault = m_eType == ePlayType::eSWIPE_GESTURE ? toms::gesture::g_pszV : toms::gesture::g_pszWay;
         std::vector<int> l_vExtra;
         for (int l_iK = 0; l_iK < m_iPoints; l_iK++) {
             m_vCueKinds.push_back(l_iK < (int)m_oS.m_vSliceCues.size() && !m_oS.m_vSliceCues[(size_t)l_iK].empty() ? m_oS.m_vSliceCues[(size_t)l_iK] : l_pszDefault);
             int l_iDir = std::uniform_int_distribution<int>(0, 7)(m_oRng);
-            if (m_eType == PlayType::eSWIPE_RECALL && l_iK > 0 && l_iDir == m_vCueDirs.back()) l_iDir = (l_iDir + 1 + std::uniform_int_distribution<int>(0, 6)(m_oRng)) % 8;   // never the same way twice in a row: it would read as one
+            if (m_eType == ePlayType::eSWIPE_RECALL && l_iK > 0 && l_iDir == m_vCueDirs.back()) l_iDir = (l_iDir + 1 + std::uniform_int_distribution<int>(0, 6)(m_oRng)) % 8;   // never the same way twice in a row: it would read as one
             m_vCueDirs.push_back(l_iDir);
-            m_vCueReversed.push_back(m_eType == PlayType::eSWIPE_RECALL && m_vCueKinds.back() == toms::gesture::g_pszWay && l_oU(m_oRng) < m_oS.m_fRecallReverse ? 1 : 0);
+            m_vCueReversed.push_back(m_eType == ePlayType::eSWIPE_RECALL && m_vCueKinds.back() == toms::gesture::g_pszWay && l_oU(m_oRng) < m_oS.m_fRecallReverse ? 1 : 0);
             const auto l_itExtra = m_oS.m_mapCueExtraMs.find(m_vCueKinds.back());
             l_vExtra.push_back(l_itExtra == m_oS.m_mapCueExtraMs.end() ? 0 : l_itExtra->second);
         }
         if (f_IsCueTrackSwipe(m_eType)) m_oCueTrack.f_Start(m_iPoints, m_oS.m_oSliceCue, l_vExtra);
-        m_eRecallPhase = m_eType == PlayType::eSWIPE_RECALL ? RecallPhase::Show : RecallPhase::Answer;
+        m_eRecallPhase = m_eType == ePlayType::eSWIPE_RECALL ? eRecallPhase::Show : eRecallPhase::Answer;
     }
-    if (m_eType == PlayType::eSEQUENCE_CLICK) {
+    if (m_eType == ePlayType::eSEQUENCE_CLICK) {
         const float l_fM = m_oS.m_fCircleRadius;
         // Each circle apart from the others (the owner, 2026-11-27: "make it not overlap if possible; if no more space,
         // overlap is ok"): up to 80 tries, the first clear one (a gap of 0.6 radius) kept; when none is clear (a small
@@ -46,34 +46,34 @@ void TouchPlay::f_Start(PlayType l_eType, int l_iPoints, bool l_bUltimate, const
         if (m_bCircleSymbol) {   // a symbol (data/circle_symbols.json): each place 0..1 in the area, the circles inside its edge
             for (int l_iK = 0; l_iK < m_iPoints; l_iK++) {
                 const glm::vec2& l_v2P = m_oS.m_vCircleSymbol[(size_t)l_iK];
-                Circle l_oC;
+                sCircle l_oC;
                 l_oC.m_fX = m_v4Area.x + l_fM + l_v2P.x * std::max(0.0f, m_v4Area.z - 2 * l_fM);
                 l_oC.m_fY = m_v4Area.y + l_fM + l_v2P.y * std::max(0.0f, m_v4Area.w - 2 * l_fM);
                 m_vCircles.push_back(l_oC);
             }
         }
         for (int l_iK = m_bCircleSymbol ? m_iPoints : 0; l_iK < m_iPoints; l_iK++) {
-            Circle l_oBest;
+            sCircle l_oBest;
             float l_fBestGap = -1.0f;
             for (int l_iTryNo = 0; l_iTryNo < 80; l_iTryNo++) {
-                Circle l_oC;
+                sCircle l_oC;
                 l_oC.m_fX = m_v4Area.x + l_fM + l_oU(m_oRng) * std::max(0.0f, m_v4Area.z - 2 * l_fM);
                 l_oC.m_fY = m_v4Area.y + l_fM + l_oU(m_oRng) * std::max(0.0f, m_v4Area.w - 2 * l_fM);
                 float l_fGap = 1e9f;   // to the nearest circle placed
-                for (const Circle& l_oO : m_vCircles) l_fGap = std::min(l_fGap, std::hypot(l_oC.m_fX - l_oO.m_fX, l_oC.m_fY - l_oO.m_fY));
+                for (const sCircle& l_oO : m_vCircles) l_fGap = std::min(l_fGap, std::hypot(l_oC.m_fX - l_oO.m_fX, l_oC.m_fY - l_oO.m_fY));
                 if (l_fGap > l_fBestGap) { l_fBestGap = l_fGap; l_oBest = l_oC; }
                 if (l_fGap >= 2.6f * l_fM) break;
             }
             m_vCircles.push_back(l_oBest);
         }
     }
-    if (m_eType == PlayType::eSPIN_CIRCLE) {   // the ring in the area's middle; each turn's way from the cues (none: half one way, half the other)
+    if (m_eType == ePlayType::eSPIN_CIRCLE) {   // the ring in the area's middle; each turn's way from the cues (none: half one way, half the other)
         m_v2SpinC = {m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w * 0.5f};
         for (int l_iK = 0; l_iK < m_iPoints; l_iK++)
             m_vCueKinds.push_back(l_iK < (int)m_oS.m_vSliceCues.size() && !m_oS.m_vSliceCues[(size_t)l_iK].empty() ? m_oS.m_vSliceCues[(size_t)l_iK]
                                                                                                          : std::string(l_iK < (m_iPoints + 1) / 2 ? "cw" : "ccw"));
     }
-    if (m_eType == PlayType::eDRAW_SHAPE) {
+    if (m_eType == ePlayType::eDRAW_SHAPE) {
         m_oTrace.f_Start(m_oS.m_strShape, {m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w * 0.5f}, m_oS.m_fShapeSize, m_oS.m_fShapeCornerRadius * (1.0f + m_oS.m_fCornerBonus));
         m_iPoints = std::max(1, m_oTrace.f_StepCount());
     }
@@ -81,7 +81,7 @@ void TouchPlay::f_Start(PlayType l_eType, int l_iPoints, bool l_bUltimate, const
 
 // ---- bow ----
 
-void TouchPlay::f_NextTarget() {
+void cTouchPlay::f_NextTarget() {
     std::uniform_real_distribution<float> l_oU(0.0f, 1.0f);
     m_oTarget.m_fR = m_oS.m_fBowRadius * (m_bUltimate ? 0.8f : 1.0f);
     // the targets keep to the monster's middle; a move's spread over the whole area
@@ -103,8 +103,8 @@ void TouchPlay::f_NextTarget() {
     m_oTarget.m_fX = l_v2P.x; m_oTarget.m_fY = l_v2P.y;
 }
 
-void TouchPlay::f_CancelHold() {
-    if (m_eType == PlayType::ePULL_RELEASE) m_iOneMs = 0;   // the arrow taken away gets its whole time again
+void cTouchPlay::f_CancelHold() {
+    if (m_eType == ePlayType::ePULL_RELEASE) m_iOneMs = 0;   // the arrow taken away gets its whole time again
     m_bAiming = false;
     m_iHoldMs = 0;
     m_fGrow = 0.0f;
@@ -114,34 +114,34 @@ void TouchPlay::f_CancelHold() {
     m_bSpinHasLast = false;
 }
 
-void TouchPlay::f_FollowArea(const glm::vec4& l_v4Area) {
+void cTouchPlay::f_FollowArea(const glm::vec4& l_v4Area) {
     const glm::vec2 l_v2D(l_v4Area.x + l_v4Area.z * 0.5f - (m_v4Area.x + m_v4Area.z * 0.5f), l_v4Area.y + l_v4Area.w * 0.5f - (m_v4Area.y + m_v4Area.w * 0.5f));
     m_v4Area = l_v4Area;
-    if (m_eType != PlayType::ePULL_RELEASE) return;
+    if (m_eType != ePlayType::ePULL_RELEASE) return;
     m_v2TargetFrom += l_v2D;
     m_v2TargetTo += l_v2D;
     m_oTarget.m_fX += l_v2D.x;
     m_oTarget.m_fY += l_v2D.y;
 }
 
-glm::vec2 TouchPlay::f_TargetPos() const {
+glm::vec2 cTouchPlay::f_TargetPos() const {
     const float l_fK = std::clamp((float)m_iTargetAgeMs / (float)std::max(1, m_oS.m_iBowMoveMs), 0.0f, 1.0f);
     const float l_fE = 1.0f - (1.0f - l_fK) * (1.0f - l_fK);   // eased out: it slows down to a stop
     return m_v2TargetFrom + (m_v2TargetTo - m_v2TargetFrom) * l_fE;
 }
 
-float TouchPlay::f_Charge() const {
+float cTouchPlay::f_Charge() const {
     if (f_GrowMode()) return m_bAiming ? std::clamp(f_AimLength() / std::max(1.0f, f_TargetDistance()), 0.0f, 1.0f) : 0.0f;   // the line's reach
     return m_bAiming ? std::clamp((float)m_iHoldMs / (float)std::max(1, m_oS.m_iBowHoldMs), 0.0f, 1.0f) : 0.0f;
 }
 
 // ---- the long bow (docs/gameplay/26) ----
 
-float TouchPlay::f_TargetDistance() const {
+float cTouchPlay::f_TargetDistance() const {
     return std::hypot(m_oTarget.m_fX - m_oS.m_v2BowOrigin.x, m_oTarget.m_fY - m_oS.m_v2BowOrigin.y);
 }
 
-glm::vec2 TouchPlay::f_AimDir() const {
+glm::vec2 cTouchPlay::f_AimDir() const {
     // at the target at first; the drag (back, away from where it should go) turns it, more the longer it is: a pull the
     // other way, weighed against twice the shortest pull, so a small drag makes a small correction
     const glm::vec2 l_v2T = glm::vec2(m_oTarget.m_fX, m_oTarget.m_fY) - m_oS.m_v2BowOrigin;
@@ -152,23 +152,23 @@ glm::vec2 TouchPlay::f_AimDir() const {
     return l_fW > 0.001f ? l_v2W / l_fW : l_v2At;
 }
 
-float TouchPlay::f_AimLength() const {
+float cTouchPlay::f_AimLength() const {
     const glm::vec2 l_v2D = m_v2AimTo - m_v2AimFrom;
     return m_fGrow * f_TargetDistance() + std::sqrt(l_v2D.x * l_v2D.x + l_v2D.y * l_v2D.y) * m_oS.m_fBowPull;
 }
 
-float TouchPlay::f_RingTier(float l_fDist, const TouchPlaySettings& l_oS) {
+float cTouchPlay::f_RingTier(float l_fDist, const sTouchPlaySettings& l_oS) {
     const float l_fX = l_fDist / std::max(0.01f, l_oS.m_fBowRingScale);
     for (const glm::vec2& l_v2R : l_oS.m_vBowRings) if (l_fX <= l_v2R.x) return l_v2R.y;
     return 0.0f;
 }
 
-float TouchPlay::f_TipTier() const {
+float cTouchPlay::f_TipTier() const {
     const glm::vec2 l_v2C = f_Crosshair();
     return f_RingTier(std::hypot(l_v2C.x - m_oTarget.m_fX, l_v2C.y - m_oTarget.m_fY), m_oS);
 }
 
-glm::vec2 TouchPlay::f_Crosshair() const {   // drag back, the crosshair goes the other way (a slingshot), and it shakes
+glm::vec2 cTouchPlay::f_Crosshair() const {   // drag back, the crosshair goes the other way (a slingshot), and it shakes
     glm::vec2 l_v2C = f_GrowMode() ? m_oS.m_v2BowOrigin + f_AimDir() * f_AimLength()   // the long bow: the line's tip
                                    : m_v2AimFrom - (m_v2AimTo - m_v2AimFrom) * m_oS.m_fBowPull;
     const float l_fAmp = m_oS.m_fBowShakePx * (float)m_iHoldMs / 1000.0f;
@@ -176,7 +176,7 @@ glm::vec2 TouchPlay::f_Crosshair() const {   // drag back, the crosshair goes th
     return l_v2C;
 }
 
-void TouchPlay::f_Release() {
+void cTouchPlay::f_Release() {
     const glm::vec2 l_v2D = m_v2AimTo - m_v2AimFrom;
     const float l_fLen = std::sqrt(l_v2D.x * l_v2D.x + l_v2D.y * l_v2D.y);
     const float l_fCh = f_Charge();
@@ -209,11 +209,11 @@ void TouchPlay::f_Release() {
 
 // ---- slice ----
 
-glm::vec2 TouchPlay::f_PromptAt() const { return {m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w - 50.0f}; }
+glm::vec2 cTouchPlay::f_PromptAt() const { return {m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w - 50.0f}; }
 
-void TouchPlay::f_JudgeStroke() {
+void cTouchPlay::f_JudgeStroke() {
     const bool l_bTrack = f_IsCueTrackSwipe(m_eType);
-    if (m_vStroke.size() < 2 || (l_bTrack ? !m_oCueTrack.f_Open() : m_eRecallPhase != RecallPhase::Answer)) return;   // only the window takes the answer (a swipe too soon: nothing)
+    if (m_vStroke.size() < 2 || (l_bTrack ? !m_oCueTrack.f_Open() : m_eRecallPhase != eRecallPhase::Answer)) return;   // only the window takes the answer (a swipe too soon: nothing)
     const int l_iK = l_bTrack ? m_oCueTrack.f_Index() : m_iIndex;
     if (l_iK < 0 || l_iK >= (int)m_vCueKinds.size()) return;
     const glm::vec2 l_v2D = m_vStroke.back() - m_vStroke.front();
@@ -246,14 +246,14 @@ void TouchPlay::f_JudgeStroke() {
 
 // ---- spin ----
 
-bool TouchPlay::f_SpinClockwise(int l_iK) const {
+bool cTouchPlay::f_SpinClockwise(int l_iK) const {
     if (m_oS.m_bSpinFree) return m_fSpinTurn >= 0.0f;   // either way: the way it goes now
     return l_iK < 0 || l_iK >= (int)m_vCueKinds.size() || m_vCueKinds[(size_t)l_iK] != "ccw";
 }
 
 // The finger's angle round the ring's middle, turn by turn: the right way adds, the wrong way takes back (never below 0);
 // a whole circle (m_fSpinTurnDeg) is one step, and the next starts from 0. Near the middle the angle is not read.
-void TouchPlay::f_SpinPoint(glm::vec2 l_v2P) {
+void cTouchPlay::f_SpinPoint(glm::vec2 l_v2P) {
     const glm::vec2 l_v2D = l_v2P - m_v2SpinC;
     if (glm::length(l_v2D) < m_oS.m_fSpinMinRadius) { m_bSpinHasLast = false; return; }
     const float l_fAng = std::atan2(l_v2D.y, l_v2D.x) * 180.0f / g_fPi;   // screen y down: a growing angle turns clockwise
@@ -282,8 +282,8 @@ void TouchPlay::f_SpinPoint(glm::vec2 l_v2P) {
 
 // ---- the plays ----
 
-int TouchPlay::f_CirclesLit() const {
-    if (m_eCirclePhase != CirclePhase::Count) return (int)m_vCircles.size();
+int cTouchPlay::f_CirclesLit() const {
+    if (m_eCirclePhase != eCirclePhase::Count) return (int)m_vCircles.size();
     if (m_oS.m_vCircleTimesMs.size() >= m_vCircles.size()) {   // a symbol's own rhythm (data/circle_symbols.json "times")
         int l_iLit = 0;
         while (l_iLit < (int)m_vCircles.size() && m_oS.m_vCircleTimesMs[(size_t)l_iLit] <= m_iPhaseMs) l_iLit++;
@@ -292,57 +292,57 @@ int TouchPlay::f_CirclesLit() const {
     return std::min((int)m_vCircles.size(), m_iPhaseMs / std::max(1, m_oS.m_iCircleCountMs) + 1);
 }
 
-int TouchPlay::f_CirclesShown() const {
+int cTouchPlay::f_CirclesShown() const {
     const int l_iN = (int)m_vCircles.size();
     switch (m_eCirclePhase) {
-    case CirclePhase::Count: return f_CirclesLit();
-    case CirclePhase::Hide: return 0;
-    case CirclePhase::Warn: return l_iN;
-    case CirclePhase::Tap: return m_oS.m_iCircleReturnMs <= 0 || m_oS.m_iCircleWarnMs > 0 ? l_iN : std::min(l_iN, m_iPhaseMs / m_oS.m_iCircleReturnMs + 1);
+    case eCirclePhase::Count: return f_CirclesLit();
+    case eCirclePhase::Hide: return 0;
+    case eCirclePhase::Warn: return l_iN;
+    case eCirclePhase::Tap: return m_oS.m_iCircleReturnMs <= 0 || m_oS.m_iCircleWarnMs > 0 ? l_iN : std::min(l_iN, m_iPhaseMs / m_oS.m_iCircleReturnMs + 1);
     }
     return l_iN;
 }
 
-bool TouchPlay::f_CircleNumbersShown() const {
-    return m_eCirclePhase == CirclePhase::Count || (m_eCirclePhase == CirclePhase::Tap && f_CirclesShown() < (int)m_vCircles.size());
+bool cTouchPlay::f_CircleNumbersShown() const {
+    return m_eCirclePhase == eCirclePhase::Count || (m_eCirclePhase == eCirclePhase::Tap && f_CirclesShown() < (int)m_vCircles.size());
 }
 
-int TouchPlay::f_AnswerTimeMs() const {
-    if (m_eType == PlayType::eSWIPE_CHAIN) return std::max(1, m_oS.m_iChainTimeMs);
+int cTouchPlay::f_AnswerTimeMs() const {
+    if (m_eType == ePlayType::eSWIPE_CHAIN) return std::max(1, m_oS.m_iChainTimeMs);
     return std::max(1, m_oS.m_iRecallAnswerMs + m_oS.m_iRecallPerCueMs * m_iPoints);
 }
 
-int TouchPlay::f_RecallShowing() const {
-    if (m_eType != PlayType::eSWIPE_RECALL || m_eRecallPhase != RecallPhase::Show) return -1;
+int cTouchPlay::f_RecallShowing() const {
+    if (m_eType != ePlayType::eSWIPE_RECALL || m_eRecallPhase != eRecallPhase::Show) return -1;
     const int l_iSlot = std::max(1, m_oS.m_iRecallShowMs + m_oS.m_iRecallGapMs), l_iK = m_iRecallMs / l_iSlot;
     return l_iK < m_iPoints && m_iRecallMs % l_iSlot < m_oS.m_iRecallShowMs ? l_iK : -1;
 }
 
-int TouchPlay::f_RecallShownAgeMs() const {
+int cTouchPlay::f_RecallShownAgeMs() const {
     return f_RecallShowing() < 0 ? -1 : m_iRecallMs % std::max(1, m_oS.m_iRecallShowMs + m_oS.m_iRecallGapMs);
 }
 
-float TouchPlay::f_TimeLeft() const {
+float cTouchPlay::f_TimeLeft() const {
     if (!m_bStarted) return 1.0f;
     auto l_fnLeft = [](int l_iUsed, int l_iAll) { return std::clamp(1.0f - (float)l_iUsed / (float)std::max(1, l_iAll), 0.0f, 1.0f); };
     switch (m_eType) {
-    case PlayType::ePULL_RELEASE: return l_fnLeft(m_iOneMs, m_oS.m_iBowTimeMs);
-    case PlayType::eSWIPE_WAY:
-    case PlayType::eSWIPE_GESTURE: return m_oCueTrack.f_TimeLeft();
-    case PlayType::eSWIPE_RECALL: return m_eRecallPhase == RecallPhase::Answer ? l_fnLeft(m_iRecallMs, f_AnswerTimeMs()) : 1.0f;
-    case PlayType::eSWIPE_CHAIN: return l_fnLeft(m_iClockMs, f_AnswerTimeMs());
-    case PlayType::eFREE_SWIPE:
-    case PlayType::eFREE_TAP:
-    case PlayType::eFREE_SHOT: return l_fnLeft(m_iClockMs, m_oS.m_iFreeTimeMs);
-    case PlayType::eSEQUENCE_CLICK: return m_eCirclePhase == CirclePhase::Tap ? l_fnLeft(m_iPhaseMs, m_oS.m_iCircleTapMs * m_iPoints) : 1.0f;
-    case PlayType::eDRAW_SHAPE: return l_fnLeft(m_iClockMs, m_oS.m_iShapeTimeMs);
-    case PlayType::eMASH: return l_fnLeft(m_iClockMs, m_oS.m_iMashTimeMs);
-    case PlayType::eSPIN_CIRCLE: return l_fnLeft(m_iClockMs, m_oS.m_iSpinTimeMs);
+    case ePlayType::ePULL_RELEASE: return l_fnLeft(m_iOneMs, m_oS.m_iBowTimeMs);
+    case ePlayType::eSWIPE_WAY:
+    case ePlayType::eSWIPE_GESTURE: return m_oCueTrack.f_TimeLeft();
+    case ePlayType::eSWIPE_RECALL: return m_eRecallPhase == eRecallPhase::Answer ? l_fnLeft(m_iRecallMs, f_AnswerTimeMs()) : 1.0f;
+    case ePlayType::eSWIPE_CHAIN: return l_fnLeft(m_iClockMs, f_AnswerTimeMs());
+    case ePlayType::eFREE_SWIPE:
+    case ePlayType::eFREE_TAP:
+    case ePlayType::eFREE_SHOT: return l_fnLeft(m_iClockMs, m_oS.m_iFreeTimeMs);
+    case ePlayType::eSEQUENCE_CLICK: return m_eCirclePhase == eCirclePhase::Tap ? l_fnLeft(m_iPhaseMs, m_oS.m_iCircleTapMs * m_iPoints) : 1.0f;
+    case ePlayType::eDRAW_SHAPE: return l_fnLeft(m_iClockMs, m_oS.m_iShapeTimeMs);
+    case ePlayType::eMASH: return l_fnLeft(m_iClockMs, m_oS.m_iMashTimeMs);
+    case ePlayType::eSPIN_CIRCLE: return l_fnLeft(m_iClockMs, m_oS.m_iSpinTimeMs);
     default: return 1.0f;
     }
 }
 
-void TouchPlay::f_FinishOne(bool l_bOk, bool l_bPerfect, float l_fX, float l_fY) {
+void cTouchPlay::f_FinishOne(bool l_bOk, bool l_bPerfect, float l_fX, float l_fY) {
     m_vMarks.push_back({l_fX, l_fY, l_bOk, 0});
     m_vHits.push_back({l_bOk, l_bOk && l_bPerfect, l_fX, l_fY, m_iIndex, m_fStrokeAngle});
     if (l_bOk) { m_iHitCount++; if (l_bPerfect) m_iPerfects++; }
@@ -351,52 +351,52 @@ void TouchPlay::f_FinishOne(bool l_bOk, bool l_bPerfect, float l_fX, float l_fY)
     m_iOneMs = 0;
     if (f_IsFreePlay(m_eType)) { m_iPoints = std::max(1, m_iHitCount); return; }   // as many as the player makes, until the time is up
     if (m_iIndex >= m_iPoints) { m_bDone = true; return; }
-    if (m_eType == PlayType::ePULL_RELEASE) f_NextTarget();
+    if (m_eType == ePlayType::ePULL_RELEASE) f_NextTarget();
 }
 
-void TouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
+void cTouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     if (!f_Running()) return;
     const glm::vec2 l_v2P(l_fX, l_fY);
     switch (m_eType) {
-    case PlayType::ePULL_RELEASE:
+    case ePlayType::ePULL_RELEASE:
         if (l_iPhase == 0) { m_bAiming = true; m_v2AimFrom = m_v2AimTo = l_v2P; m_iHoldMs = 0; m_fGrow = 0.0f; m_bGrowStopped = false; m_bStarted = true; return; }
         if (!m_bAiming) return;
         m_v2AimTo = l_v2P;
         if (l_iPhase == 2) f_Release();
         return;
-    case PlayType::eFREE_TAP:
+    case ePlayType::eFREE_TAP:
         if (l_iPhase == 0) f_FinishOne(true, false, l_fX, l_fY);
         return;
-    case PlayType::eFREE_SWIPE:
-    case PlayType::eFREE_SHOT:
+    case ePlayType::eFREE_SWIPE:
+    case ePlayType::eFREE_SHOT:
         if (l_iPhase == 0) { m_bAiming = true; m_vStroke.assign(1, l_v2P); return; }
         if (!m_bAiming) return;
         if (glm::length(l_v2P - m_vStroke.back()) >= 3.0f) m_vStroke.push_back(l_v2P);
         if (l_iPhase == 2) {
             m_bAiming = false;
             if (glm::length(l_v2P - m_vStroke.front()) >= m_oS.m_fFreeMinSwipe) {   // a shot always hits: it lands on the monster
-                if (m_eType == PlayType::eFREE_SHOT) f_FinishOne(true, false, m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w * 0.5f);
+                if (m_eType == ePlayType::eFREE_SHOT) f_FinishOne(true, false, m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w * 0.5f);
                 else f_FinishOne(true, false, l_fX, l_fY);
             }
             m_vStroke.clear();
         }
         return;
-    case PlayType::eSWIPE_WAY:
-    case PlayType::eSWIPE_GESTURE:
-    case PlayType::eSWIPE_RECALL:
-    case PlayType::eSWIPE_CHAIN:
+    case ePlayType::eSWIPE_WAY:
+    case ePlayType::eSWIPE_GESTURE:
+    case ePlayType::eSWIPE_RECALL:
+    case ePlayType::eSWIPE_CHAIN:
         if (l_iPhase == 0) { m_bAiming = true; m_vStroke.assign(1, l_v2P); return; }
         if (!m_bAiming) return;
         if (m_vStroke.empty() || glm::length(l_v2P - m_vStroke.back()) >= 3.0f) m_vStroke.push_back(l_v2P);
         if (l_iPhase == 2) { m_bAiming = false; f_JudgeStroke(); m_vStroke.clear(); }
         return;
-    case PlayType::eSEQUENCE_CLICK: {
+    case ePlayType::eSEQUENCE_CLICK: {
         if (l_iPhase == 2) { m_bCircleSliding = false; return; }
-        if (m_eCirclePhase != CirclePhase::Tap) return;   // only once they come back (and any "!" has gone)
+        if (m_eCirclePhase != eCirclePhase::Tap) return;   // only once they come back (and any "!" has gone)
         if (l_iPhase == 1) {   // the slide (the owner, 2026-11-27): the finger moving on from a circle, still down
             if (!m_bCircleSliding || m_bDone) return;
             for (size_t l_nK = 0; l_nK < m_vCircles.size() && (int)l_nK < f_CirclesShown(); l_nK++) {
-                Circle& l_oC = m_vCircles[l_nK];
+                sCircle& l_oC = m_vCircles[l_nK];
                 if (l_oC.m_iState != 0) continue;   // one already taken (the one it came from among them)
                 const float l_fD = std::hypot(l_fX - l_oC.m_fX, l_fY - l_oC.m_fY);
                 if ((int)l_nK == m_iIndex && l_fD <= m_oS.m_fCircleRadius * 1.2f) {   // the next in order: as a tap
@@ -406,7 +406,7 @@ void TouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
                     return;
                 }
                 if ((int)l_nK != m_iIndex && l_fD <= m_oS.m_fCircleRadius * m_oS.m_fCircleSlideWrong) {   // through a wrong one
-                    Circle& l_oDue = m_vCircles[(size_t)m_iIndex];
+                    sCircle& l_oDue = m_vCircles[(size_t)m_iIndex];
                     l_oDue.m_iState = 3;
                     f_FinishOne(false, false, l_oDue.m_fX, l_oDue.m_fY);
                     m_bCircleSliding = false;   // the slide ends: lift and touch again
@@ -416,7 +416,7 @@ void TouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
             return;
         }
         for (size_t l_nK = 0; l_nK < m_vCircles.size(); l_nK++) {
-            Circle& l_oC = m_vCircles[l_nK];
+            sCircle& l_oC = m_vCircles[l_nK];
             if ((int)l_nK >= f_CirclesShown()) break;   // not back yet: they come back in order
             if (l_oC.m_iState != 0 || std::hypot(l_fX - l_oC.m_fX, l_fY - l_oC.m_fY) > m_oS.m_fCircleRadius * 1.2f) continue;
             if ((int)l_nK == m_iIndex) {   // the next in the remembered order: a spell
@@ -425,7 +425,7 @@ void TouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
                 f_FinishOne(true, l_bPerfect, l_oC.m_fX, l_oC.m_fY);
                 m_bCircleSliding = m_oS.m_bCircleSlide;   // still down: moving on to the next takes it too
             } else {                  // a wrong circle: the one due is missed, the play goes on (Q40)
-                Circle& l_oDue = m_vCircles[(size_t)m_iIndex];
+                sCircle& l_oDue = m_vCircles[(size_t)m_iIndex];
                 l_oDue.m_iState = 3;
                 f_FinishOne(false, false, l_oDue.m_fX, l_oDue.m_fY);
             }
@@ -433,7 +433,7 @@ void TouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
         }
         return;
     }
-    case PlayType::eDRAW_SHAPE: {
+    case ePlayType::eDRAW_SHAPE: {
         const int l_iBefore = m_oTrace.f_Steps();
         if (m_oTrace.f_Pointer(l_iPhase, l_fX, l_fY) <= 0) return;
         for (int l_iK = l_iBefore; l_iK < m_oTrace.f_Steps(); l_iK++) {
@@ -442,10 +442,10 @@ void TouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
         }
         return;
     }
-    case PlayType::eMASH:
+    case ePlayType::eMASH:
         if (l_iPhase == 0) f_FinishOne(true, true, l_fX, l_fY);
         return;
-    case PlayType::eSPIN_CIRCLE:   // circles round the ring, held or in several strokes (a lift keeps the turn so far)
+    case ePlayType::eSPIN_CIRCLE:   // circles round the ring, held or in several strokes (a lift keeps the turn so far)
         if (l_iPhase == 0) { m_bAiming = true; m_vStroke.assign(1, l_v2P); m_bSpinHasLast = false; }
         else if (!m_bAiming) return;
         else if (m_vStroke.empty() || glm::length(l_v2P - m_vStroke.back()) >= 3.0f) {
@@ -460,11 +460,11 @@ void TouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     }
 }
 
-void TouchPlay::f_Update(int l_iDtMs) {
-    for (Mark& l_oM : m_vMarks) l_oM.m_iAgeMs += l_iDtMs;
+void cTouchPlay::f_Update(int l_iDtMs) {
+    for (sMark& l_oM : m_vMarks) l_oM.m_iAgeMs += l_iDtMs;
     if (!f_Running()) return;
     m_iAgeMs += l_iDtMs;
-    if (m_eType == PlayType::ePULL_RELEASE) {   // the target moves a moment, then stops; it does so before the first pull too
+    if (m_eType == ePlayType::ePULL_RELEASE) {   // the target moves a moment, then stops; it does so before the first pull too
         m_iTargetAgeMs += l_iDtMs;
         const glm::vec2 l_v2P = f_TargetPos();
         m_oTarget.m_fX = l_v2P.x; m_oTarget.m_fY = l_v2P.y;
@@ -489,12 +489,12 @@ void TouchPlay::f_Update(int l_iDtMs) {
     m_iClockMs += l_iDtMs;
     m_iOneMs += l_iDtMs;
     switch (m_eType) {
-    case PlayType::ePULL_RELEASE:
+    case ePlayType::ePULL_RELEASE:
         if (m_iOneMs > m_oS.m_iBowTimeMs) { m_bAiming = false; m_iHoldMs = 0; f_FinishOne(false, false, m_oTarget.m_fX, m_oTarget.m_fY); }
         break;
-    case PlayType::eFREE_SWIPE:
-    case PlayType::eFREE_TAP:
-    case PlayType::eFREE_SHOT:
+    case ePlayType::eFREE_SWIPE:
+    case ePlayType::eFREE_TAP:
+    case ePlayType::eFREE_SHOT:
         if (m_iClockMs >= m_oS.m_iFreeTimeMs) {   // time up: what was done counts
             m_bAiming = false;
             m_bFailed = m_iHitCount == 0;
@@ -503,8 +503,8 @@ void TouchPlay::f_Update(int l_iDtMs) {
             m_bDone = true;
         }
         break;
-    case PlayType::eSWIPE_WAY:
-    case PlayType::eSWIPE_GESTURE: {
+    case ePlayType::eSWIPE_WAY:
+    case ePlayType::eSWIPE_GESTURE: {
         const int l_iMissed = m_oCueTrack.f_Update(l_iDtMs);
         for (int l_iK = 0; l_iK < l_iMissed; l_iK++) {   // a prompt let pass: a miss (finishOne counts it; the track has moved on)
             const glm::vec2 l_v2At = f_PromptAt();
@@ -512,52 +512,52 @@ void TouchPlay::f_Update(int l_iDtMs) {
         }
         break;
     }
-    case PlayType::eSWIPE_RECALL: {
+    case ePlayType::eSWIPE_RECALL: {
         m_iRecallMs += l_iDtMs;
         const int l_iShowAll = m_iPoints * std::max(1, m_oS.m_iRecallShowMs + m_oS.m_iRecallGapMs);
-        if (m_eRecallPhase == RecallPhase::Show && m_iRecallMs >= l_iShowAll) { m_eRecallPhase = RecallPhase::Ready; m_iRecallMs -= l_iShowAll; m_bAiming = false; m_vStroke.clear(); }
-        if (m_eRecallPhase == RecallPhase::Ready && m_iRecallMs >= m_oS.m_iRecallReadyMs) {
-            m_eRecallPhase = RecallPhase::Answer; m_iRecallMs -= m_oS.m_iRecallReadyMs; m_iLastAnswerMs = m_iClockMs;
+        if (m_eRecallPhase == eRecallPhase::Show && m_iRecallMs >= l_iShowAll) { m_eRecallPhase = eRecallPhase::Ready; m_iRecallMs -= l_iShowAll; m_bAiming = false; m_vStroke.clear(); }
+        if (m_eRecallPhase == eRecallPhase::Ready && m_iRecallMs >= m_oS.m_iRecallReadyMs) {
+            m_eRecallPhase = eRecallPhase::Answer; m_iRecallMs -= m_oS.m_iRecallReadyMs; m_iLastAnswerMs = m_iClockMs;
         }
-        if (m_eRecallPhase == RecallPhase::Answer && m_iRecallMs >= f_AnswerTimeMs()) {   // time up: the rest are missed
+        if (m_eRecallPhase == eRecallPhase::Answer && m_iRecallMs >= f_AnswerTimeMs()) {   // time up: the rest are missed
             m_bAiming = false;
             const glm::vec2 l_v2At = f_PromptAt();
             while (!m_bDone) f_FinishOne(false, false, l_v2At.x, l_v2At.y);
         }
         break;
     }
-    case PlayType::eSWIPE_CHAIN:
+    case ePlayType::eSWIPE_CHAIN:
         if (m_iClockMs >= f_AnswerTimeMs()) {
             m_bAiming = false;
             const glm::vec2 l_v2At = f_PromptAt();
             while (!m_bDone) f_FinishOne(false, false, l_v2At.x, l_v2At.y);
         }
         break;
-    case PlayType::eSEQUENCE_CLICK: {
+    case ePlayType::eSEQUENCE_CLICK: {
         m_iPhaseMs += l_iDtMs;
         const int l_iN = (int)m_vCircles.size();
         // counting: until the last has been lit circleCountMs (with a symbol's times: its last time, then that long)
         const int l_iCountMs = m_oS.m_vCircleTimesMs.size() >= (size_t)l_iN && l_iN > 0 ? m_oS.m_vCircleTimesMs[(size_t)l_iN - 1] + m_oS.m_iCircleCountMs
                                                                                      : l_iN * m_oS.m_iCircleCountMs;
-        if (m_eCirclePhase == CirclePhase::Count && m_iPhaseMs >= l_iCountMs) { m_eCirclePhase = CirclePhase::Hide; m_iPhaseMs = 0; }
-        if (m_eCirclePhase == CirclePhase::Hide && m_iPhaseMs >= m_oS.m_iCircleHideMs) { m_eCirclePhase = CirclePhase::Warn; m_iPhaseMs = 0; }
+        if (m_eCirclePhase == eCirclePhase::Count && m_iPhaseMs >= l_iCountMs) { m_eCirclePhase = eCirclePhase::Hide; m_iPhaseMs = 0; }
+        if (m_eCirclePhase == eCirclePhase::Hide && m_iPhaseMs >= m_oS.m_iCircleHideMs) { m_eCirclePhase = eCirclePhase::Warn; m_iPhaseMs = 0; }
         // (no "!" now by default: they come back one by one, already to be tapped; 20 §2)
-        if (m_eCirclePhase == CirclePhase::Warn && m_iPhaseMs >= m_oS.m_iCircleWarnMs) {
-            m_eCirclePhase = CirclePhase::Tap; m_iPhaseMs = 0; m_iLastAnswerMs = m_iClockMs;
+        if (m_eCirclePhase == eCirclePhase::Warn && m_iPhaseMs >= m_oS.m_iCircleWarnMs) {
+            m_eCirclePhase = eCirclePhase::Tap; m_iPhaseMs = 0; m_iLastAnswerMs = m_iClockMs;
         }
-        if (m_eCirclePhase == CirclePhase::Tap && m_iPhaseMs >= m_oS.m_iCircleTapMs * l_iN)   // time up: the rest are missed
+        if (m_eCirclePhase == eCirclePhase::Tap && m_iPhaseMs >= m_oS.m_iCircleTapMs * l_iN)   // time up: the rest are missed
             while (!m_bDone) { m_vCircles[(size_t)m_iIndex].m_iState = 3; f_FinishOne(false, false, m_vCircles[(size_t)m_iIndex].m_fX, m_vCircles[(size_t)m_iIndex].m_fY); }
         break;
     }
-    case PlayType::eSPIN_CIRCLE:
+    case ePlayType::eSPIN_CIRCLE:
         if (m_iClockMs >= m_oS.m_iSpinTimeMs) {   // time up: the turns not done are missed
             m_bAiming = false;
             while (!m_bDone) f_FinishOne(false, false, m_v2SpinC.x, m_v2SpinC.y);
         }
         break;
-    case PlayType::eDRAW_SHAPE:
-    case PlayType::eMASH:
-        if (m_iClockMs >= (m_eType == PlayType::eDRAW_SHAPE ? m_oS.m_iShapeTimeMs : m_oS.m_iMashTimeMs)) {   // time up: what is done counts
+    case ePlayType::eDRAW_SHAPE:
+    case ePlayType::eMASH:
+        if (m_iClockMs >= (m_eType == ePlayType::eDRAW_SHAPE ? m_oS.m_iShapeTimeMs : m_oS.m_iMashTimeMs)) {   // time up: what is done counts
             m_bFailed = m_iHitCount == 0;
             m_iIndex = m_iPoints;
             m_bDone = true;
@@ -568,8 +568,8 @@ void TouchPlay::f_Update(int l_iDtMs) {
     }
 }
 
-TouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jB) {
-    TouchPlaySettings l_oS;
+sTouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jB) {
+    sTouchPlaySettings l_oS;
     if (!l_jB.is_object() || !l_jB.contains(toms::field::g_pszPlays) || !l_jB[toms::field::g_pszPlays].is_object()) return l_oS;
     const nlohmann::json& l_jJ = l_jB[toms::field::g_pszPlays];
     l_oS.m_iBowTimeMs = std::max(500, l_jJ.value(toms::field::g_pszBowTimeMs, l_oS.m_iBowTimeMs));
@@ -628,8 +628,8 @@ TouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jB) {
     return l_oS;
 }
 
-ComboResult TouchPlay::f_Result() const {
-    ComboResult l_oR;
+sComboResult cTouchPlay::f_Result() const {
+    sComboResult l_oR;
     l_oR.m_iPoints = m_iPoints;
     l_oR.m_iHits = m_iHitCount;
     l_oR.m_iPerfects = m_iPerfects;

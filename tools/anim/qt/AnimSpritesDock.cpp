@@ -15,9 +15,9 @@
 
 namespace {
 
-const char* g_pszSpriteMime = AnimSpriteList::m_pszMime;
+const char* g_pszSpriteMime = cAnimSpriteList::m_pszMime;
 constexpr int g_iAtlasRole = Qt::UserRole + 1;    // sprite rows: the atlas index
-constexpr int g_iRefRole = AnimSpriteList::m_iRefRole;
+constexpr int g_iRefRole = cAnimSpriteList::m_iRefRole;
 
 bool f_IsSprite(const QListWidgetItem* l_pIt) { return l_pIt->data(g_iAtlasRole).isValid(); }
 QString f_RefOf(const QListWidgetItem* l_pIt) { return l_pIt->data(g_iRefRole).toString(); }
@@ -28,22 +28,22 @@ QIcon f_Badged(const QIcon& l_oIcon)
     QPixmap l_oPm = l_oIcon.pixmap(64, 64);
     {
         QPainter l_oP(&l_oPm);
-        Icons::f_Icon(Icons::Id::Info).paint(&l_oP, QRect(l_oPm.width() - 26, l_oPm.height() - 26, 26, 26));
+        Icons::f_Icon(Icons::eId::Info).paint(&l_oP, QRect(l_oPm.width() - 26, l_oPm.height() - 26, 26, 26));
     }
     return QIcon(l_oPm);
 }
 
 }  // namespace
 
-QStringList AnimSpriteList::f_RefsFrom(const QMimeData* l_pM)
+QStringList cAnimSpriteList::f_RefsFrom(const QMimeData* l_pM)
 {
     if (!l_pM || !l_pM->hasFormat(QLatin1String(m_pszMime))) return {};
     return QString::fromUtf8(l_pM->data(QLatin1String(m_pszMime))).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
 }
 
-QStringList AnimSpriteList::mimeTypes() const { return {QLatin1String(g_pszSpriteMime), QStringLiteral("text/plain")}; }
+QStringList cAnimSpriteList::mimeTypes() const { return {QLatin1String(g_pszSpriteMime), QStringLiteral("text/plain")}; }
 
-QMimeData* AnimSpriteList::mimeData(const QList<QListWidgetItem*>& l_oItems) const
+QMimeData* cAnimSpriteList::mimeData(const QList<QListWidgetItem*>& l_oItems) const
 {
     QStringList l_oRefs;
     for (const QListWidgetItem* l_pIt : l_oItems)
@@ -54,7 +54,7 @@ QMimeData* AnimSpriteList::mimeData(const QList<QListWidgetItem*>& l_oItems) con
     return l_pM;
 }
 
-AnimSpritesDock::AnimSpritesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
+cAnimSpritesDock::cAnimSpritesDock(cAnimDocument* l_pDoc, QWidget* l_pParent)
     : QDockWidget(tr("Sprites"), l_pParent)
     , m_pDoc(l_pDoc)
 {
@@ -74,24 +74,24 @@ AnimSpritesDock::AnimSpritesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     l_pL->addWidget(m_pTabs, 1);
     setWidget(l_pBody);
 
-    connect(l_pDoc, &AnimDocument::f_AtlasChanged, this, &AnimSpritesDock::f_Rebuild);
-    connect(m_pFilter, &QLineEdit::textChanged, this, &AnimSpritesDock::f_ApplyFilter);
+    connect(l_pDoc, &cAnimDocument::f_AtlasChanged, this, &cAnimSpritesDock::f_Rebuild);
+    connect(m_pFilter, &QLineEdit::textChanged, this, &cAnimSpritesDock::f_ApplyFilter);
     connect(m_pTabs, &QTabWidget::currentChanged, this, [this](int l_iI) {
         if (l_iI >= 0 && l_iI < m_pDoc->f_AtlasCount()) m_oCurrentAtlas = m_pDoc->f_AtlasAt(l_iI).m_oPath;
     });
     f_Rebuild();
 }
 
-QString AnimSpritesDock::f_TabTitle(int l_iA, int l_iShown) const
+QString cAnimSpritesDock::f_TabTitle(int l_iA, int l_iShown) const
 {
-    const AnimDocument::LoadedAtlas& l_oAtlas = m_pDoc->f_AtlasAt(l_iA);
+    const cAnimDocument::sLoadedAtlas& l_oAtlas = m_pDoc->f_AtlasAt(l_iA);
     if (!l_oAtlas.m_bOk) return m_pDoc->f_AtlasId(l_iA);
     const int l_iTotal = l_oAtlas.m_oSpriteNames.size();
     return l_iShown == l_iTotal ? QStringLiteral("%1 (%2)").arg(m_pDoc->f_AtlasId(l_iA)).arg(l_iTotal)
                           : QStringLiteral("%1 (%2/%3)").arg(m_pDoc->f_AtlasId(l_iA)).arg(l_iShown).arg(l_iTotal);
 }
 
-void AnimSpritesDock::f_Rebuild()
+void cAnimSpritesDock::f_Rebuild()
 {
     const QStringList l_oSelected = f_SelectedSprites();
     const QString l_oKeep = m_oCurrentAtlas;
@@ -111,7 +111,7 @@ void AnimSpritesDock::f_Rebuild()
 
     int l_iCurrent = 0;
     for (int l_iA = 0; l_iA < m_pDoc->f_AtlasCount(); l_iA++) {
-        const AnimDocument::LoadedAtlas& l_oAtlas = m_pDoc->f_AtlasAt(l_iA);
+        const cAnimDocument::sLoadedAtlas& l_oAtlas = m_pDoc->f_AtlasAt(l_iA);
         const QString l_oId = m_pDoc->f_AtlasId(l_iA);
         if (l_oAtlas.m_oPath == l_oKeep) l_iCurrent = l_iA;
         QString l_oTip = tr("Atlas id '%1': its sprites are stored as %1:name").arg(l_oId) + QStringLiteral("\n") +
@@ -121,12 +121,12 @@ void AnimSpritesDock::f_Rebuild()
             l_pMsg->setWordWrap(true);
             l_pMsg->setAlignment(Qt::AlignTop | Qt::AlignLeft);
             l_pMsg->setMargin(8);
-            m_pTabs->addTab(l_pMsg, Icons::f_Icon(Icons::Id::Error), f_TabTitle(l_iA, 0));
+            m_pTabs->addTab(l_pMsg, Icons::f_Icon(Icons::eId::Error), f_TabTitle(l_iA, 0));
             m_pTabs->setTabToolTip(l_iA, l_oTip + QStringLiteral("\n") + l_oAtlas.m_oError);
             m_oLists << nullptr;
             continue;
         }
-        auto* l_pList = new AnimSpriteList(m_pTabs);
+        auto* l_pList = new cAnimSpriteList(m_pTabs);
         l_pList->setIconSize(QSize(28, 28));
         l_pList->setUniformItemSizes(true);
         l_pList->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -143,7 +143,7 @@ void AnimSpritesDock::f_Rebuild()
             l_pIt->setData(g_iAtlasRole, l_iA);
             l_pIt->setData(g_iRefRole, l_oRef);
             const QImage l_oImg = m_pDoc->f_SpriteImage(l_iA, l_oName);
-            QIcon l_oIcon = Icons::f_SpriteIcon(SpriteImageCache::f_Thumbnail(l_oImg, 64), false, false, false);
+            QIcon l_oIcon = Icons::f_SpriteIcon(cSpriteImageCache::f_Thumbnail(l_oImg, 64), false, false, false);
             QString l_oItTip = QStringLiteral("%1  (%2×%3)\n").arg(l_oRef).arg(l_oImg.width()).arg(l_oImg.height());
             const QList<int> l_oIn = l_oOwners.value(l_oName);
             if (l_oIn.size() > 1) {
@@ -177,11 +177,11 @@ void AnimSpritesDock::f_Rebuild()
     if (!l_oSelected.isEmpty()) f_SelectSprites(l_oSelected);
 }
 
-void AnimSpritesDock::f_ApplyFilter()
+void cAnimSpritesDock::f_ApplyFilter()
 {
     const QString l_oF = m_pFilter->text().trimmed();
     for (int l_iA = 0; l_iA < m_oLists.size(); l_iA++) {
-        AnimSpriteList* l_pList = m_oLists[l_iA];
+        cAnimSpriteList* l_pList = m_oLists[l_iA];
         if (!l_pList) continue;
         int l_iShown = 0;
         for (int l_iI = 0; l_iI < l_pList->count(); l_iI++) {
@@ -194,17 +194,17 @@ void AnimSpritesDock::f_ApplyFilter()
     }
 }
 
-AnimSpriteList* AnimSpritesDock::f_List() const { return f_ListFor(m_pTabs->currentIndex()); }
+cAnimSpriteList* cAnimSpritesDock::f_List() const { return f_ListFor(m_pTabs->currentIndex()); }
 
-AnimSpriteList* AnimSpritesDock::f_ListFor(int l_iAtlasIndex) const
+cAnimSpriteList* cAnimSpritesDock::f_ListFor(int l_iAtlasIndex) const
 {
     return l_iAtlasIndex >= 0 && l_iAtlasIndex < m_oLists.size() ? m_oLists[l_iAtlasIndex] : nullptr;
 }
 
-QStringList AnimSpritesDock::f_SelectedSprites() const
+QStringList cAnimSpritesDock::f_SelectedSprites() const
 {
     QStringList l_oOut;
-    const AnimSpriteList* l_pL = f_List();
+    const cAnimSpriteList* l_pL = f_List();
     if (!l_pL) return l_oOut;
     for (int l_iI = 0; l_iI < l_pL->count(); l_iI++) {
         const QListWidgetItem* l_pIt = l_pL->item(l_iI);
@@ -213,16 +213,16 @@ QStringList AnimSpritesDock::f_SelectedSprites() const
     return l_oOut;
 }
 
-QString AnimSpritesDock::f_CurrentSprite() const
+QString cAnimSpritesDock::f_CurrentSprite() const
 {
-    const AnimSpriteList* l_pL = f_List();
+    const cAnimSpriteList* l_pL = f_List();
     const QListWidgetItem* l_pIt = l_pL ? l_pL->currentItem() : nullptr;
     return l_pIt && l_pIt->isSelected() && f_IsSprite(l_pIt) ? f_RefOf(l_pIt) : QString();
 }
 
-QListWidgetItem* AnimSpritesDock::f_SpriteItem(int l_iAtlasIndex, const QString& l_oName) const
+QListWidgetItem* cAnimSpritesDock::f_SpriteItem(int l_iAtlasIndex, const QString& l_oName) const
 {
-    const AnimSpriteList* l_pL = f_ListFor(l_iAtlasIndex);
+    const cAnimSpriteList* l_pL = f_ListFor(l_iAtlasIndex);
     if (!l_pL) return nullptr;
     for (int l_iI = 0; l_iI < l_pL->count(); l_iI++) {
         QListWidgetItem* l_pIt = l_pL->item(l_iI);
@@ -231,14 +231,14 @@ QListWidgetItem* AnimSpritesDock::f_SpriteItem(int l_iAtlasIndex, const QString&
     return nullptr;
 }
 
-void AnimSpritesDock::f_SelectSprites(const QStringList& l_oRefs)
+void cAnimSpritesDock::f_SelectSprites(const QStringList& l_oRefs)
 {
-    for (AnimSpriteList* l_pL : m_oLists)
+    for (cAnimSpriteList* l_pL : m_oLists)
         if (l_pL) l_pL->clearSelection();
     bool l_bShown = false;
     for (const QString& l_oR : l_oRefs) {
         // A bare name: the copy the lookup picks.
-        const toms::anim::SpriteRef l_oS = toms::anim::f_ParseSpriteRef(l_oR.toStdString());
+        const toms::anim::sSpriteRef l_oS = toms::anim::f_ParseSpriteRef(l_oR.toStdString());
         int l_iAtlas = l_oS.m_strAtlas.empty() ? -1 : m_pDoc->f_AtlasIndexOf(QString::fromStdString(l_oS.m_strAtlas));
         if (l_oS.m_strAtlas.empty()) m_pDoc->f_FindSprite(l_oS.m_strName, &l_iAtlas);
         QListWidgetItem* l_pIt = f_SpriteItem(l_iAtlas, QString::fromStdString(l_oS.m_strName));
@@ -254,7 +254,7 @@ void AnimSpritesDock::f_SelectSprites(const QStringList& l_oRefs)
     }
 }
 
-void AnimSpritesDock::f_FocusFilter()
+void cAnimSpritesDock::f_FocusFilter()
 {
     m_pFilter->setFocus();
     m_pFilter->selectAll();

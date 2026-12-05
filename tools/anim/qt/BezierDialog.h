@@ -11,11 +11,11 @@ class QTimer;
 
 // The curve of a cubic-bezier ease, drawn with Ease::apply (the runtime's own evaluation), with
 // the two control points as draggable handles and a dot running along it as a timing preview.
-class BezierCurveEdit : public QWidget
+class cBezierCurveEdit : public QWidget
 {
     Q_OBJECT
 public:
-    explicit BezierCurveEdit(QWidget* l_pParent = nullptr);
+    explicit cBezierCurveEdit(QWidget* l_pParent = nullptr);
     void f_SetBezier(const float l_arrB[4]);
     const float* f_Bezier() const { return m_arrB; }
     QSize sizeHint() const override { return QSize(260, 260); }
@@ -40,17 +40,17 @@ private:
     QTimer* m_pTimer;
 };
 
-class BezierDialog : public QDialog
+class cBezierDialog : public QDialog
 {
     Q_OBJECT
 public:
-    explicit BezierDialog(const toms::anim::Ease& l_oStart, QWidget* l_pParent = nullptr);
-    toms::anim::Ease f_Ease() const;
+    explicit cBezierDialog(const toms::anim::sEase& l_oStart, QWidget* l_pParent = nullptr);
+    toms::anim::sEase f_Ease() const;
 
 private:
     void f_SyncSpins();
 
-    BezierCurveEdit* m_pCurve;
+    cBezierCurveEdit* m_pCurve;
     QDoubleSpinBox* m_arrSpin[4];
     QComboBox* m_pPresets;
     bool m_bUpdating = false;
@@ -60,8 +60,8 @@ private:
 // opens the Bezier dialog (and names the current curve when the ease is a Bezier).
 namespace EaseUi {
 void f_Fill(QComboBox* l_pCombo);
-void f_Show(QComboBox* l_pCombo, const toms::anim::Ease* l_pE);   // nullptr = no key (disabled)
+void f_Show(QComboBox* l_pCombo, const toms::anim::sEase* l_pE);   // nullptr = no key (disabled)
 // After the user picked `index`: the chosen ease (the dialog runs for the Bezier item). False =
 // cancelled.
-bool f_Picked(QComboBox* l_pCombo, int l_iIndex, const toms::anim::Ease& l_oCurrent, QWidget* l_pParent, toms::anim::Ease& l_oOut);
+bool f_Picked(QComboBox* l_pCombo, int l_iIndex, const toms::anim::sEase& l_oCurrent, QWidget* l_pParent, toms::anim::sEase& l_oOut);
 }  // namespace EaseUi

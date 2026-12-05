@@ -21,24 +21,24 @@
 namespace toms {
 
 // The thing a delayed call belongs to. Destroying it, or reset(), cancels every call scheduled with it.
-class TimerOwner {
+class cTimerOwner {
 public:
-    TimerOwner() : m_spToken(std::make_shared<char>(0)) {}
-    TimerOwner(const TimerOwner&) : m_spToken(std::make_shared<char>(0)) {}   // a copy owns nothing of the original's
-    TimerOwner& operator=(const TimerOwner&) { f_Reset(); return *this; }
+    cTimerOwner() : m_spToken(std::make_shared<char>(0)) {}
+    cTimerOwner(const cTimerOwner&) : m_spToken(std::make_shared<char>(0)) {}   // a copy owns nothing of the original's
+    cTimerOwner& operator=(const cTimerOwner&) { f_Reset(); return *this; }
     void f_Reset() { m_spToken = std::make_shared<char>(0); }   // cancels everything scheduled so far
     std::weak_ptr<char> f_Token() const { return m_spToken; }
 private:
     std::shared_ptr<char> m_spToken;
 };
 
-class TimerQueue {
+class cTimerQueue {
 public:
     using Id = uint32_t;
     // Calls fn once, delayMs from now (0: on the next update). Returns an id for cancel().
-    Id f_After(const TimerOwner& l_oOwner, int l_iDelayMs, std::function<void()> l_fnFn);
+    Id f_After(const cTimerOwner& l_oOwner, int l_iDelayMs, std::function<void()> l_fnFn);
     // Calls fn every periodMs until cancelled or the owner is gone (the first call periodMs from now).
-    Id f_Every(const TimerOwner& l_oOwner, int l_iPeriodMs, std::function<void()> l_fnFn);
+    Id f_Every(const cTimerOwner& l_oOwner, int l_iPeriodMs, std::function<void()> l_fnFn);
     void f_Cancel(Id l_uId);
     void f_Clear() { m_vTimers.clear(); }
     // Advances the clock and runs what is due, in time order (equal times: the order they were scheduled).
@@ -48,7 +48,7 @@ public:
     int64_t f_Now() const { return m_i64NowMs; }
 
 private:
-    struct Timer {
+    struct sTimer {
         Id m_uId;
         int64_t m_i64DueMs;
         int m_iPeriodMs;           // 0: once
@@ -56,7 +56,7 @@ private:
         std::weak_ptr<char> m_wpOwner;
         std::function<void()> m_fnFn;
     };
-    std::vector<Timer> m_vTimers;
+    std::vector<sTimer> m_vTimers;
     int64_t m_i64NowMs = 0;
     Id m_uNextId = 1;
     uint64_t m_u64NextOrder = 0;

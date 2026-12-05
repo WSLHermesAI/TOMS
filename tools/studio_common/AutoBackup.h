@@ -18,7 +18,7 @@ class QWidget;
 // (never next to the file: the asset folders stay clean). The newest `keep` per file name are kept.
 // Saving resets the count. A backup opens like any file of its kind (File > Open); Save As puts it
 // back. The settings are per editor (File > Backups > Settings...).
-class AutoBackup : public QObject
+class cAutoBackup : public QObject
 {
     Q_OBJECT
 
@@ -28,19 +28,19 @@ public:
     // its packed atlas). False + error on failure.
     using Writer = std::function<bool(const QString& l_oPath, QString* l_pError)>;
 
-    struct Settings {
+    struct sSettings {
         bool m_bEnabled = true;
         int m_iMinutes = 5;
         int m_iEdits = 20;
         int m_iKeep = 20;
     };
-    static Settings f_Settings();
-    static void f_SetSettings(const Settings& l_oS);   // every AutoBackup of the process follows
+    static sSettings f_Settings();
+    static void f_SetSettings(const sSettings& l_oS);   // every AutoBackup of the process follows
 
     // currentFile: the document's path ("" while untitled). extension: with the dot (".anim").
-    AutoBackup(QUndoStack* l_pStack, const QString& l_oExtension, std::function<QString()> l_fnCurrentFile, Writer l_fnWrite,
+    cAutoBackup(QUndoStack* l_pStack, const QString& l_oExtension, std::function<QString()> l_fnCurrentFile, Writer l_fnWrite,
                QObject* l_pParent = nullptr);
-    ~AutoBackup() override;
+    ~cAutoBackup() override;
 
     static QString f_Folder();                       // the backups folder of this editor
     QString f_BackupNow(QString* l_pError = nullptr);   // the written path, "" on failure

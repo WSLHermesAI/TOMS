@@ -18,7 +18,7 @@
 
 namespace atlas {
 
-IRect f_Unite(const IRect& l_oA, const IRect& l_oB) {
+sIRect f_Unite(const sIRect& l_oA, const sIRect& l_oB) {
     if (l_oA.f_Empty()) return l_oB;
     if (l_oB.f_Empty()) return l_oA;
     const int l_iX0 = std::min(l_oA.m_iX, l_oB.m_iX), l_iY0 = std::min(l_oA.m_iY, l_oB.m_iY);
@@ -38,7 +38,7 @@ static bool f_ReadFile(const std::string& l_strPath, std::vector<uint8_t>& l_vOu
     return (bool)l_oF;
 }
 
-bool f_LoadImageFromMemory(const void* l_pData, size_t l_nSize, Image& l_oOut, std::string* l_pErr) {
+bool f_LoadImageFromMemory(const void* l_pData, size_t l_nSize, sImage& l_oOut, std::string* l_pErr) {
     int l_iW = 0, l_iH = 0, l_iCh = 0;
     stbi_uc* l_pD = stbi_load_from_memory((const stbi_uc*)l_pData, (int)l_nSize, &l_iW, &l_iH, &l_iCh, 4);
     if (!l_pD) {
@@ -51,7 +51,7 @@ bool f_LoadImageFromMemory(const void* l_pData, size_t l_nSize, Image& l_oOut, s
     return true;
 }
 
-bool f_LoadImage(const std::string& l_strPath, Image& l_oOut, std::string* l_pErr) {
+bool f_LoadImage(const std::string& l_strPath, sImage& l_oOut, std::string* l_pErr) {
     std::vector<uint8_t> l_vBytes;
     if (!f_ReadFile(l_strPath, l_vBytes)) {
         if (l_pErr) *l_pErr = "cannot read " + l_strPath;
@@ -69,13 +69,13 @@ static void f_AppendBytes(void* l_pCtx, void* l_pData, int l_iSize) {
     l_pV->insert(l_pV->end(), (uint8_t*)l_pData, (uint8_t*)l_pData + l_iSize);
 }
 
-std::vector<uint8_t> f_EncodePng(const Image& l_oImg) {
+std::vector<uint8_t> f_EncodePng(const sImage& l_oImg) {
     std::vector<uint8_t> l_vOut;
     if (l_oImg.f_Valid()) stbi_write_png_to_func(f_AppendBytes, &l_vOut, l_oImg.m_iW, l_oImg.m_iH, 4, l_oImg.m_vPx.data(), l_oImg.m_iW * 4);
     return l_vOut;
 }
 
-bool f_SavePng(const std::string& l_strPath, const Image& l_oImg, std::string* l_pErr) {
+bool f_SavePng(const std::string& l_strPath, const sImage& l_oImg, std::string* l_pErr) {
     const std::vector<uint8_t> l_vBytes = f_EncodePng(l_oImg);
     if (l_vBytes.empty()) {
         if (l_pErr) *l_pErr = "PNG encode failed for " + l_strPath;
@@ -89,7 +89,7 @@ bool f_SavePng(const std::string& l_strPath, const Image& l_oImg, std::string* l
     return true;
 }
 
-IRect f_OpaqueBounds(const Image& l_oImg, int l_iAlphaThreshold) {
+sIRect f_OpaqueBounds(const sImage& l_oImg, int l_iAlphaThreshold) {
     int l_iX0 = l_oImg.m_iW, l_iY0 = l_oImg.m_iH, l_iX1 = -1, l_iY1 = -1;
     for (int l_iY = 0; l_iY < l_oImg.m_iH; l_iY++)
         for (int l_iX = 0; l_iX < l_oImg.m_iW; l_iX++)
@@ -101,13 +101,13 @@ IRect f_OpaqueBounds(const Image& l_oImg, int l_iAlphaThreshold) {
     return {l_iX0, l_iY0, l_iX1 - l_iX0 + 1, l_iY1 - l_iY0 + 1};
 }
 
-Image f_Crop(const Image& l_oSrc, const IRect& l_oR) {
-    Image l_oOut(std::max(l_oR.m_iW, 0), std::max(l_oR.m_iH, 0));
+sImage f_Crop(const sImage& l_oSrc, const sIRect& l_oR) {
+    sImage l_oOut(std::max(l_oR.m_iW, 0), std::max(l_oR.m_iH, 0));
     f_Blit(l_oOut, l_oSrc, l_oR, 0, 0);
     return l_oOut;
 }
 
-void f_Blit(Image& l_oDst, const Image& l_oSrc, const IRect& l_oSrcRect, int l_iDx, int l_iDy) {
+void f_Blit(sImage& l_oDst, const sImage& l_oSrc, const sIRect& l_oSrcRect, int l_iDx, int l_iDy) {
     for (int l_iY = 0; l_iY < l_oSrcRect.m_iH; l_iY++) {
         const int l_iSy = l_oSrcRect.m_iY + l_iY, l_iTy = l_iDy + l_iY;
         if (l_iSy < 0 || l_iSy >= l_oSrc.m_iH || l_iTy < 0 || l_iTy >= l_oDst.m_iH) continue;
@@ -119,7 +119,7 @@ void f_Blit(Image& l_oDst, const Image& l_oSrc, const IRect& l_oSrcRect, int l_i
     }
 }
 
-void f_Extrude(Image& l_oDst, const IRect& l_oR, int l_iN) {
+void f_Extrude(sImage& l_oDst, const sIRect& l_oR, int l_iN) {
     if (l_iN <= 0 || l_oR.f_Empty()) return;
     auto l_fnClampX = [&](int l_iX) { return std::min(std::max(l_iX, l_oR.m_iX), l_oR.f_Right() - 1); };
     auto l_fnClampY = [&](int l_iY) { return std::min(std::max(l_iY, l_oR.m_iY), l_oR.f_Bottom() - 1); };
@@ -133,14 +133,14 @@ void f_Extrude(Image& l_oDst, const IRect& l_oR, int l_iN) {
     }
 }
 
-void f_Premultiply(Image& l_oImg) {
+void f_Premultiply(sImage& l_oImg) {
     for (size_t l_nI = 0; l_nI + 3 < l_oImg.m_vPx.size(); l_nI += 4) {
         const unsigned l_uA = l_oImg.m_vPx[l_nI + 3];
         for (int l_iC = 0; l_iC < 3; l_iC++) l_oImg.m_vPx[l_nI + l_iC] = (uint8_t)((l_oImg.m_vPx[l_nI + l_iC] * l_uA + 127) / 255);
     }
 }
 
-void f_Unpremultiply(Image& l_oImg) {
+void f_Unpremultiply(sImage& l_oImg) {
     for (size_t l_nI = 0; l_nI + 3 < l_oImg.m_vPx.size(); l_nI += 4) {
         const unsigned l_uA = l_oImg.m_vPx[l_nI + 3];
         if (l_uA == 0 || l_uA == 255) continue;
@@ -148,16 +148,16 @@ void f_Unpremultiply(Image& l_oImg) {
     }
 }
 
-Image f_ScaleNearest(const Image& l_oSrc, int l_iW, int l_iH) {
+sImage f_ScaleNearest(const sImage& l_oSrc, int l_iW, int l_iH) {
     if (l_iW == l_oSrc.m_iW && l_iH == l_oSrc.m_iH) return l_oSrc;
-    Image l_oOut(l_iW, l_iH);
+    sImage l_oOut(l_iW, l_iH);
     for (int l_iY = 0; l_iY < l_iH; l_iY++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++)
             std::memcpy(l_oOut.f_At(l_iX, l_iY), l_oSrc.f_At((int)((int64_t)l_iX * l_oSrc.m_iW / l_iW), (int)((int64_t)l_iY * l_oSrc.m_iH / l_iH)), 4);
     return l_oOut;
 }
 
-uint64_t f_HashPixels(const Image& l_oImg, const IRect& l_oR) {
+uint64_t f_HashPixels(const sImage& l_oImg, const sIRect& l_oR) {
     uint64_t l_u64H = 1469598103934665603ull;
     auto l_fnMix = [&](uint8_t l_u8B) { l_u64H ^= l_u8B; l_u64H *= 1099511628211ull; };
     for (int l_iV : {l_oR.m_iW, l_oR.m_iH})
@@ -170,7 +170,7 @@ uint64_t f_HashPixels(const Image& l_oImg, const IRect& l_oR) {
     return l_u64H;
 }
 
-bool f_SamePixels(const Image& l_oA, const IRect& l_oRa, const Image& l_oB, const IRect& l_oRb) {
+bool f_SamePixels(const sImage& l_oA, const sIRect& l_oRa, const sImage& l_oB, const sIRect& l_oRb) {
     if (l_oRa.m_iW != l_oRb.m_iW || l_oRa.m_iH != l_oRb.m_iH) return false;
     for (int l_iY = 0; l_iY < l_oRa.m_iH; l_iY++)
         if (std::memcmp(l_oA.f_At(l_oRa.m_iX, l_oRa.m_iY + l_iY), l_oB.f_At(l_oRb.m_iX, l_oRb.m_iY + l_iY), (size_t)l_oRa.m_iW * 4) != 0) return false;

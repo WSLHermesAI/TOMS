@@ -23,8 +23,8 @@ uint64_t f_Fnv(uint64_t l_u64H, const void* l_pData, size_t l_nN) {
 }
 
 // The rows of one clip a time falls between, and how far (the last segment may be shorter than 1 / fps).
-FramePair f_PairFor(const AnimClip& l_oC, float l_fFps, float l_fT, bool l_bLoop) {
-    FramePair l_oOut;
+sFramePair f_PairFor(const sAnimClip& l_oC, float l_fFps, float l_fT, bool l_bLoop) {
+    sFramePair l_oOut;
     l_oOut.m_fRow0 = l_oOut.m_fRow1 = (float)l_oC.m_iFirstRow;
     if (l_oC.m_iFrames <= 1 || l_oC.m_fDuration <= 0.0f) return l_oOut;
     if (l_bLoop) {
@@ -43,7 +43,7 @@ FramePair f_PairFor(const AnimClip& l_oC, float l_fFps, float l_fT, bool l_bLoop
     return l_oOut;
 }
 
-glm::vec4 f_Texel(const AnimTexture& l_oTex, int l_iRow, int l_iX) {
+glm::vec4 f_Texel(const sAnimTexture& l_oTex, int l_iRow, int l_iX) {
     l_iRow = std::clamp(l_iRow, 0, std::max(0, l_oTex.m_iRows - 1));
     const size_t l_nI = ((size_t)l_iRow * l_oTex.m_iWidth + l_iX) * 4;
     if (l_nI + 3 >= l_oTex.m_vTexels.size()) return glm::vec4(0, 0, 0, 1);
@@ -52,22 +52,22 @@ glm::vec4 f_Texel(const AnimTexture& l_oTex, int l_iRow, int l_iX) {
 
 }  // namespace
 
-int AnimTexture::f_ClipIndex(const std::string& l_strName) const {
+int sAnimTexture::f_ClipIndex(const std::string& l_strName) const {
     for (size_t l_nI = 0; l_nI < m_vClips.size(); l_nI++)
         if (m_vClips[l_nI].m_strName == l_strName) return (int)l_nI;
     return -1;
 }
 
-uint64_t f_ModelHash(const Model& l_oModel, int l_iSkin) {
+uint64_t f_ModelHash(const sModel& l_oModel, int l_iSkin) {
     uint64_t l_u64H = 1469598103934665603ull;
     if (l_iSkin < 0 || l_iSkin >= (int)l_oModel.m_vSkins.size()) return l_u64H;
-    const Skin& l_oS = l_oModel.m_vSkins[(size_t)l_iSkin];
+    const sSkin& l_oS = l_oModel.m_vSkins[(size_t)l_iSkin];
     for (size_t l_nJ = 0; l_nJ < l_oS.m_vJoints.size(); l_nJ++) {
         const int l_iN = l_oS.m_vJoints[l_nJ];
         if (l_iN >= 0 && l_iN < (int)l_oModel.m_vNodes.size()) l_u64H = f_Fnv(l_u64H, l_oModel.m_vNodes[(size_t)l_iN].m_strName.data(), l_oModel.m_vNodes[(size_t)l_iN].m_strName.size());
         if (l_nJ < l_oS.m_vInverseBind.size()) l_u64H = f_Fnv(l_u64H, &l_oS.m_vInverseBind[l_nJ], sizeof(glm::mat4));
     }
-    for (const Animation& l_oA : l_oModel.m_vAnimations) {
+    for (const sAnimation& l_oA : l_oModel.m_vAnimations) {
         l_u64H = f_Fnv(l_u64H, l_oA.m_strName.data(), l_oA.m_strName.size());
         l_u64H = f_Fnv(l_u64H, &l_oA.m_fDuration, sizeof l_oA.m_fDuration);
         const size_t l_nCh = l_oA.m_vChannels.size();
@@ -76,22 +76,22 @@ uint64_t f_ModelHash(const Model& l_oModel, int l_iSkin) {
     return l_u64H;
 }
 
-bool f_BakeAnimTexture(const Model& l_oModel, int l_iSkin, float l_fFps, AnimTexture& l_oOut, std::string* l_pError) {
+bool f_BakeAnimTexture(const sModel& l_oModel, int l_iSkin, float l_fFps, sAnimTexture& l_oOut, std::string* l_pError) {
     auto l_fnFail = [&](const std::string& l_strE) { if (l_pError) *l_pError = l_strE; return false; };
     if (l_iSkin < 0 || l_iSkin >= (int)l_oModel.m_vSkins.size()) return l_fnFail("no skin " + std::to_string(l_iSkin));
-    const Skin& l_oS = l_oModel.m_vSkins[(size_t)l_iSkin];
+    const sSkin& l_oS = l_oModel.m_vSkins[(size_t)l_iSkin];
     if (l_oS.m_vJoints.empty()) return l_fnFail("the skin has no joints");
     if ((int)l_oS.m_vJoints.size() > g_iMaxJoints) return l_fnFail("the skin has " + std::to_string(l_oS.m_vJoints.size()) + " joints (at most " +
                                                        std::to_string(g_iMaxJoints) + ")");
     l_fFps = std::clamp(l_fFps, 1.0f, 240.0f);
-    l_oOut = AnimTexture();
+    l_oOut = sAnimTexture();
     l_oOut.m_iSkin = l_iSkin;
     l_oOut.m_iJoints = (int)l_oS.m_vJoints.size();
     l_oOut.m_fFps = l_fFps;
     l_oOut.m_iWidth = l_oOut.m_iJoints * 2;
     l_oOut.m_u64SourceHash = f_ModelHash(l_oModel, l_iSkin);
 
-    Pose l_oPose;
+    cPose l_oPose;
     l_oPose.f_Bind(&l_oModel);
     std::vector<glm::mat4> l_vMats;
     std::vector<glm::quat> l_vPrevious((size_t)l_oOut.m_iJoints);
@@ -120,7 +120,7 @@ bool f_BakeAnimTexture(const Model& l_oModel, int l_iSkin, float l_fFps, AnimTex
     };
 
     for (size_t l_nA = 0; l_nA < l_oModel.m_vAnimations.size(); l_nA++) {
-        AnimClip l_oC;
+        sAnimClip l_oC;
         l_oC.m_strName = l_oModel.m_vAnimations[l_nA].m_strName.empty() ? "animation_" + std::to_string(l_nA) : l_oModel.m_vAnimations[l_nA].m_strName;
         l_oC.m_iAnimation = (int)l_nA;
         l_oC.m_iFirstRow = l_oOut.m_iRows;
@@ -130,7 +130,7 @@ bool f_BakeAnimTexture(const Model& l_oModel, int l_iSkin, float l_fFps, AnimTex
         l_oOut.m_vClips.push_back(l_oC);
     }
     if (l_oOut.m_vClips.empty()) {   // no animation: one row, the rest pose, so the model still draws
-        AnimClip l_oC;
+        sAnimClip l_oC;
         l_oC.m_strName = "rest";
         l_oC.m_iFirstRow = 0;
         l_oOut.m_vClips.push_back(l_oC);
@@ -139,7 +139,7 @@ bool f_BakeAnimTexture(const Model& l_oModel, int l_iSkin, float l_fFps, AnimTex
     return true;
 }
 
-bool f_SaveAnimTexture(const AnimTexture& l_oTex, const std::string& l_strPath, std::string* l_pError) {
+bool f_SaveAnimTexture(const sAnimTexture& l_oTex, const std::string& l_strPath, std::string* l_pError) {
     std::ofstream l_oF(l_strPath, std::ios::binary);
     if (!l_oF) { if (l_pError) *l_pError = "cannot write " + l_strPath; return false; }
     auto l_fnPut = [&](const void* l_pP, size_t l_nN) { l_oF.write(static_cast<const char*>(l_pP), (std::streamsize)l_nN); };
@@ -155,7 +155,7 @@ bool f_SaveAnimTexture(const AnimTexture& l_oTex, const std::string& l_strPath, 
     l_fnPut(&l_oTex.m_fMaxScaleError, 4);
     l_fnPut32(l_oTex.m_bMirroredJoints ? 1u : 0u);
     l_fnPut32((uint32_t)l_oTex.m_vClips.size());
-    for (const AnimClip& l_oC : l_oTex.m_vClips) {
+    for (const sAnimClip& l_oC : l_oTex.m_vClips) {
         l_fnPut32((uint32_t)l_oC.m_strName.size());
         l_fnPut(l_oC.m_strName.data(), l_oC.m_strName.size());
         l_fnPut32((uint32_t)l_oC.m_iAnimation);
@@ -168,7 +168,7 @@ bool f_SaveAnimTexture(const AnimTexture& l_oTex, const std::string& l_strPath, 
     return true;
 }
 
-bool f_LoadAnimTexture(const std::string& l_strPath, AnimTexture& l_oOut, const Model* l_pCheckAgainst, int l_iSkin, std::string* l_pError) {
+bool f_LoadAnimTexture(const std::string& l_strPath, sAnimTexture& l_oOut, const sModel* l_pCheckAgainst, int l_iSkin, std::string* l_pError) {
     auto l_fnFail = [&](const std::string& l_strE) { if (l_pError) *l_pError = l_strPath + ": " + l_strE; return false; };
     std::ifstream l_oF(l_strPath, std::ios::binary);
     if (!l_oF) return l_fnFail("cannot open");
@@ -178,7 +178,7 @@ bool f_LoadAnimTexture(const std::string& l_strPath, AnimTexture& l_oOut, const 
     uint32_t l_uVersion = 0, l_uU = 0;
     if (!l_fnGet(l_pszMagic, 8) || std::memcmp(l_pszMagic, g_pszMagic, 8) != 0) return l_fnFail("not an animation texture");
     if (!l_fnGet32(l_uVersion) || l_uVersion != g_uVersion) return l_fnFail("version " + std::to_string(l_uVersion) + " (expected " + std::to_string(g_uVersion) + ")");
-    AnimTexture l_oT;
+    sAnimTexture l_oT;
     if (!l_fnGet(&l_oT.m_u64SourceHash, 8)) return l_fnFail("truncated");
     l_fnGet32(l_uU); l_oT.m_iSkin = (int)l_uU;
     l_fnGet32(l_uU); l_oT.m_iJoints = (int)l_uU;
@@ -191,7 +191,7 @@ bool f_LoadAnimTexture(const std::string& l_strPath, AnimTexture& l_oOut, const 
     if (!l_fnGet32(l_uClips) || l_uClips > 100000 || l_oT.m_iJoints <= 0 || l_oT.m_iJoints > g_iMaxJoints || l_oT.m_iWidth != l_oT.m_iJoints * 2 || l_oT.m_iRows <= 0)
         return l_fnFail("bad header");
     for (uint32_t l_uI = 0; l_uI < l_uClips; l_uI++) {
-        AnimClip l_oC;
+        sAnimClip l_oC;
         uint32_t l_uLen = 0;
         if (!l_fnGet32(l_uLen) || l_uLen > 4096) return l_fnFail("bad clip table");
         l_oC.m_strName.resize(l_uLen);
@@ -211,14 +211,14 @@ bool f_LoadAnimTexture(const std::string& l_strPath, AnimTexture& l_oOut, const 
     return true;
 }
 
-FramePair f_FramePair(const AnimTexture& l_oTex, int l_iClip, float l_fT, bool l_bLoop) {
-    if (l_iClip < 0 || l_iClip >= (int)l_oTex.m_vClips.size()) return FramePair{};
+sFramePair f_FramePair(const sAnimTexture& l_oTex, int l_iClip, float l_fT, bool l_bLoop) {
+    if (l_iClip < 0 || l_iClip >= (int)l_oTex.m_vClips.size()) return sFramePair{};
     return f_PairFor(l_oTex.m_vClips[(size_t)l_iClip], l_oTex.m_fFps, l_fT, l_bLoop);
 }
 
-glm::mat4 f_SampleJoint(const AnimTexture& l_oTex, int l_iJoint, const FramePair& l_oA, const FramePair* l_pB, float l_fW) {
+glm::mat4 f_SampleJoint(const sAnimTexture& l_oTex, int l_iJoint, const sFramePair& l_oA, const sFramePair* l_pB, float l_fW) {
     // The same steps as vs_mesh_animtex.sc: nlerp the rotations (signs aligned), lerp translation and scale.
-    auto l_fnClipPose = [&](const FramePair& l_oP, glm::vec4& l_v4Q, glm::vec4& l_v4Ts) {
+    auto l_fnClipPose = [&](const sFramePair& l_oP, glm::vec4& l_v4Q, glm::vec4& l_v4Ts) {
         const glm::vec4 l_v4Q0 = f_Texel(l_oTex, (int)l_oP.m_fRow0, l_iJoint * 2), l_v4Q1 = f_Texel(l_oTex, (int)l_oP.m_fRow1, l_iJoint * 2);
         l_v4Q = l_v4Q0 * (1.0f - l_oP.m_fBlend) + l_v4Q1 * (glm::dot(l_v4Q0, l_v4Q1) < 0.0f ? -l_oP.m_fBlend : l_oP.m_fBlend);
         l_v4Ts = glm::mix(f_Texel(l_oTex, (int)l_oP.m_fRow0, l_iJoint * 2 + 1), f_Texel(l_oTex, (int)l_oP.m_fRow1, l_iJoint * 2 + 1), l_oP.m_fBlend);
@@ -241,8 +241,8 @@ glm::mat4 f_SampleJoint(const AnimTexture& l_oTex, int l_iJoint, const FramePair
 
 // ---- Crowd ----
 
-int Crowd::f_Add(const glm::mat4& l_mat4Placement, int l_iClip, float l_fTime, bool l_bLoop) {
-    CrowdInstance l_oC;
+int cCrowd::f_Add(const glm::mat4& l_mat4Placement, int l_iClip, float l_fTime, bool l_bLoop) {
+    sCrowdInstance l_oC;
     l_oC.m_mat4Placement = l_mat4Placement;
     l_oC.m_oA.m_iClip = l_iClip;
     l_oC.m_oA.m_fTime = l_fTime;
@@ -251,40 +251,40 @@ int Crowd::f_Add(const glm::mat4& l_mat4Placement, int l_iClip, float l_fTime, b
     return (int)m_vInstances.size() - 1;
 }
 
-void Crowd::f_Remove(int l_iI) {
+void cCrowd::f_Remove(int l_iI) {
     if (l_iI >= 0 && l_iI < size()) m_vInstances.erase(m_vInstances.begin() + l_iI);
 }
 
-void Crowd::f_Play(int l_iI, int l_iClip, bool l_bLoop, float l_fTime) {
+void cCrowd::f_Play(int l_iI, int l_iClip, bool l_bLoop, float l_fTime) {
     if (l_iI < 0 || l_iI >= size()) return;
-    CrowdInstance& l_oC = m_vInstances[(size_t)l_iI];
-    l_oC.m_oA = CrowdTrack{l_iClip, l_fTime, l_oC.m_oA.m_fSpeed, l_bLoop};
+    sCrowdInstance& l_oC = m_vInstances[(size_t)l_iI];
+    l_oC.m_oA = sCrowdTrack{l_iClip, l_fTime, l_oC.m_oA.m_fSpeed, l_bLoop};
     l_oC.m_fWeight = 0.0f;
     l_oC.m_fFadeSeconds = l_oC.m_fFadeElapsed = 0.0f;
 }
 
-void Crowd::f_CrossFade(int l_iI, int l_iClip, float l_fSeconds, bool l_bLoop) {
+void cCrowd::f_CrossFade(int l_iI, int l_iClip, float l_fSeconds, bool l_bLoop) {
     if (l_iI < 0 || l_iI >= size()) return;
-    CrowdInstance& l_oC = m_vInstances[(size_t)l_iI];
+    sCrowdInstance& l_oC = m_vInstances[(size_t)l_iI];
     if (l_fSeconds <= 0.0f) { f_Play(l_iI, l_iClip, l_bLoop); return; }
     if (l_oC.m_fWeight > 0.5f) l_oC.m_oA = l_oC.m_oB;   // already mostly B (a fade or blend in progress): fade on from B
-    l_oC.m_oB = CrowdTrack{l_iClip, 0.0f, l_oC.m_oA.m_fSpeed, l_bLoop};
+    l_oC.m_oB = sCrowdTrack{l_iClip, 0.0f, l_oC.m_oA.m_fSpeed, l_bLoop};
     l_oC.m_fWeight = 0.0f;
     l_oC.m_fFadeSeconds = l_fSeconds;
     l_oC.m_fFadeElapsed = 0.0f;
 }
 
-void Crowd::f_SetBlend(int l_iI, int l_iClipA, int l_iClipB, float l_fWeight) {
+void cCrowd::f_SetBlend(int l_iI, int l_iClipA, int l_iClipB, float l_fWeight) {
     if (l_iI < 0 || l_iI >= size()) return;
-    CrowdInstance& l_oC = m_vInstances[(size_t)l_iI];
-    if (l_oC.m_oA.m_iClip != l_iClipA) l_oC.m_oA = CrowdTrack{l_iClipA, 0.0f, l_oC.m_oA.m_fSpeed, true};
-    if (l_oC.m_oB.m_iClip != l_iClipB || l_oC.m_fWeight <= 0.0f) l_oC.m_oB = CrowdTrack{l_iClipB, l_oC.m_oB.m_iClip == l_iClipB ? l_oC.m_oB.m_fTime : 0.0f, l_oC.m_oA.m_fSpeed, true};
+    sCrowdInstance& l_oC = m_vInstances[(size_t)l_iI];
+    if (l_oC.m_oA.m_iClip != l_iClipA) l_oC.m_oA = sCrowdTrack{l_iClipA, 0.0f, l_oC.m_oA.m_fSpeed, true};
+    if (l_oC.m_oB.m_iClip != l_iClipB || l_oC.m_fWeight <= 0.0f) l_oC.m_oB = sCrowdTrack{l_iClipB, l_oC.m_oB.m_iClip == l_iClipB ? l_oC.m_oB.m_fTime : 0.0f, l_oC.m_oA.m_fSpeed, true};
     l_oC.m_fWeight = std::clamp(l_fWeight, 0.0f, 1.0f);
     l_oC.m_fFadeSeconds = l_oC.m_fFadeElapsed = 0.0f;
 }
 
-void Crowd::f_Update(float l_fDt) {
-    for (CrowdInstance& l_oC : m_vInstances) {
+void cCrowd::f_Update(float l_fDt) {
+    for (sCrowdInstance& l_oC : m_vInstances) {
         l_oC.m_oA.m_fTime += l_fDt * l_oC.m_oA.m_fSpeed;
         if (l_oC.m_fWeight > 0.0f || l_oC.m_fFadeSeconds > 0.0f) l_oC.m_oB.m_fTime += l_fDt * l_oC.m_oB.m_fSpeed;
         if (l_oC.m_fFadeSeconds > 0.0f) {
@@ -299,18 +299,18 @@ void Crowd::f_Update(float l_fDt) {
     }
 }
 
-void Crowd::f_GpuInstances(std::vector<CrowdGpuInstance>& l_vOut) const {
+void cCrowd::f_GpuInstances(std::vector<sCrowdGpuInstance>& l_vOut) const {
     l_vOut.clear();
     if (!m_spTex) return;
     l_vOut.reserve(m_vInstances.size());
-    for (const CrowdInstance& l_oC : m_vInstances) {
+    for (const sCrowdInstance& l_oC : m_vInstances) {
         if (l_oC.m_bHidden) continue;
-        CrowdGpuInstance l_oG;
+        sCrowdGpuInstance l_oG;
         for (int l_iR = 0; l_iR < 3; l_iR++) l_oG.m_arrRows[l_iR] = glm::vec4(l_oC.m_mat4Placement[0][l_iR], l_oC.m_mat4Placement[1][l_iR], l_oC.m_mat4Placement[2][l_iR], l_oC.m_mat4Placement[3][l_iR]);
-        const FramePair l_oA = f_FramePair(*m_spTex, l_oC.m_oA.m_iClip, l_oC.m_oA.m_fTime, l_oC.m_oA.m_bLoop);
+        const sFramePair l_oA = f_FramePair(*m_spTex, l_oC.m_oA.m_iClip, l_oC.m_oA.m_fTime, l_oC.m_oA.m_bLoop);
         l_oG.m_v4A = glm::vec4(l_oA.m_fRow0, l_oA.m_fRow1, l_oA.m_fBlend, 0.0f);
         if (l_oC.m_fWeight > 0.0f) {
-            const FramePair l_oB = f_FramePair(*m_spTex, l_oC.m_oB.m_iClip, l_oC.m_oB.m_fTime, l_oC.m_oB.m_bLoop);
+            const sFramePair l_oB = f_FramePair(*m_spTex, l_oC.m_oB.m_iClip, l_oC.m_oB.m_fTime, l_oC.m_oB.m_bLoop);
             l_oG.m_v4B = glm::vec4(l_oB.m_fRow0, l_oB.m_fRow1, l_oB.m_fBlend, l_oC.m_fWeight);
         } else {
             l_oG.m_v4B = glm::vec4(l_oA.m_fRow0, l_oA.m_fRow1, l_oA.m_fBlend, 0.0f);

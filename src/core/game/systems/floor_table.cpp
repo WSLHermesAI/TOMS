@@ -36,14 +36,14 @@ nlohmann::json f_ReadJson(const std::string& l_strPath) {
 
 } // namespace
 
-FloorTable FloorTable::f_FromSpecs(const std::vector<nlohmann::json>& l_vSpecs) {
-    FloorTable l_oTable;
-    std::map<std::string, FloorInfo> l_mapById;
+cFloorTable cFloorTable::f_FromSpecs(const std::vector<nlohmann::json>& l_vSpecs) {
+    cFloorTable l_oTable;
+    std::map<std::string, sFloorInfo> l_mapById;
     std::vector<std::string> l_vOrder;              // chain order, filled while walking nextFloor
 
     for (const auto& l_jJ : l_vSpecs) {
         if (!l_jJ.is_object() || !l_jJ.contains(toms::field::g_pszId)) continue;
-        FloorInfo l_oF;
+        sFloorInfo l_oF;
         l_oF.m_strId = l_jJ.value(toms::field::g_pszId, std::string());
         if (l_oF.m_strId.empty()) continue;
         l_oF.m_strAct = l_jJ.value(toms::field::g_pszAct, std::string());
@@ -102,14 +102,14 @@ FloorTable FloorTable::f_FromSpecs(const std::vector<nlohmann::json>& l_vSpecs) 
 
     int l_iSeq = 1;
     for (const std::string& l_strId : l_vOrder) {
-        FloorInfo l_oF = l_mapById[l_strId];
+        sFloorInfo l_oF = l_mapById[l_strId];
         l_oF.m_iSeq = l_iSeq++;
         l_oTable.m_vFloors.push_back(l_oF);
     }
     return l_oTable;
 }
 
-FloorTable FloorTable::f_LoadFromDirectory(const std::string& l_strDir) {
+cFloorTable cFloorTable::f_LoadFromDirectory(const std::string& l_strDir) {
     std::vector<nlohmann::json> l_vSpecs;
     for (const std::string& l_strName : toms::f_VfsListDir(l_strDir)) {     // vfs: APK folders on Android
         if (l_strName.empty() || l_strName[0] != 'F') continue;
@@ -121,43 +121,43 @@ FloorTable FloorTable::f_LoadFromDirectory(const std::string& l_strDir) {
     return f_FromSpecs(l_vSpecs);
 }
 
-const FloorInfo& FloorTable::f_At(int l_iSeq) const {
-    static const FloorInfo l_oEmpty;
+const sFloorInfo& cFloorTable::f_At(int l_iSeq) const {
+    static const sFloorInfo l_oEmpty;
     if (m_vFloors.empty()) return l_oEmpty;
     if (l_iSeq < 1) l_iSeq = 1;
     if (l_iSeq > (int)m_vFloors.size()) l_iSeq = (int)m_vFloors.size();
     return m_vFloors[l_iSeq - 1];
 }
 
-const FloorInfo* FloorTable::f_Find(const std::string& l_strId) const {
-    for (const FloorInfo& l_oF : m_vFloors) if (l_oF.m_strId == l_strId) return &l_oF;
+const sFloorInfo* cFloorTable::f_Find(const std::string& l_strId) const {
+    for (const sFloorInfo& l_oF : m_vFloors) if (l_oF.m_strId == l_strId) return &l_oF;
     return nullptr;
 }
 
-FloorInfo* FloorTable::f_Edit(const std::string& l_strId) {
-    for (FloorInfo& l_oF : m_vFloors) if (l_oF.m_strId == l_strId) return &l_oF;
+sFloorInfo* cFloorTable::f_Edit(const std::string& l_strId) {
+    for (sFloorInfo& l_oF : m_vFloors) if (l_oF.m_strId == l_strId) return &l_oF;
     return nullptr;
 }
 
-std::string FloorTable::f_Next(const std::string& l_strId) const {
-    const FloorInfo* l_pF = f_Find(l_strId);
+std::string cFloorTable::f_Next(const std::string& l_strId) const {
+    const sFloorInfo* l_pF = f_Find(l_strId);
     return l_pF ? l_pF->m_strNextFloor : std::string();
 }
 
-std::string FloorTable::f_Prev(const std::string& l_strId) const {
+std::string cFloorTable::f_Prev(const std::string& l_strId) const {
     for (int l_iI = 0; l_iI < (int)m_vFloors.size(); l_iI++) {
         if (m_vFloors[l_iI].m_strId == l_strId) return l_iI == 0 ? std::string() : m_vFloors[l_iI - 1].m_strId;
     }
     return std::string();
 }
 
-int FloorTable::f_SeqOf(const std::string& l_strId) const {
-    for (const FloorInfo& l_oF : m_vFloors) if (l_oF.m_strId == l_strId) return l_oF.m_iSeq;
+int cFloorTable::f_SeqOf(const std::string& l_strId) const {
+    for (const sFloorInfo& l_oF : m_vFloors) if (l_oF.m_strId == l_strId) return l_oF.m_iSeq;
     return 0;
 }
 
-std::string FloorTable::f_MapRelPath(const std::string& l_strId) const {
-    const FloorInfo* l_pF = f_Find(l_strId);
+std::string cFloorTable::f_MapRelPath(const std::string& l_strId) const {
+    const sFloorInfo* l_pF = f_Find(l_strId);
     if (!l_pF) return std::string();
     if (!l_pF->m_strHandAuthoredStage.empty()) return "data/stages/" + l_pF->m_strHandAuthoredStage;
     return "data/story/floors/" + l_pF->m_strId + ".stage.json";

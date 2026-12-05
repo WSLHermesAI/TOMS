@@ -17,19 +17,19 @@
 
 namespace toms::next {
 
-struct SharedTexture {
+struct sSharedTexture {
     uint16_t m_u16Handle = 0xffff;   // bgfx::TextureHandle::idx
     int m_iW = 0, m_iH = 0;
     bool m_bStraightAlpha = true;  // BgfxRenderer's textures are not premultiplied
 };
 
 namespace shared_detail {
-struct Registry {
-    std::map<std::string, SharedTexture> m_mapByPath;
+struct sRegistry {
+    std::map<std::string, sSharedTexture> m_mapByPath;
     int m_iVersion = 0;
 };
-inline Registry& f_Registry() {
-    static Registry l_oR;
+inline sRegistry& f_Registry() {
+    static sRegistry l_oR;
     return l_oR;
 }
 }  // namespace shared_detail
@@ -54,7 +54,7 @@ inline std::string f_SharedTextureKey(const std::string& l_strPath) {
     return l_strOut;
 }
 
-inline void f_LendTexture(const std::string& l_strPath, const SharedTexture& l_oT) {
+inline void f_LendTexture(const std::string& l_strPath, const sSharedTexture& l_oT) {
     shared_detail::f_Registry().m_mapByPath[f_SharedTextureKey(l_strPath)] = l_oT;
     shared_detail::f_Registry().m_iVersion++;
 }
@@ -65,7 +65,7 @@ inline void f_WithdrawAllTextures() {
     shared_detail::f_Registry().m_iVersion++;
 }
 
-inline const SharedTexture* f_FindLentTexture(const std::string& l_strPath) {
+inline const sSharedTexture* f_FindLentTexture(const std::string& l_strPath) {
     auto& l_mapM = shared_detail::f_Registry().m_mapByPath;
     auto l_itIt = l_mapM.find(f_SharedTextureKey(l_strPath));
     return l_itIt == l_mapM.end() ? nullptr : &l_itIt->second;

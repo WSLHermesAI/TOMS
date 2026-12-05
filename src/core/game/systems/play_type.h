@@ -8,7 +8,7 @@
 
 namespace toms {
 
-enum class PlayType {
+enum class ePlayType {
     eTRACK,            // "track"          the point track (a scenario's default; a weapon with no play of its own)
     eSWIPE_WAY,        // "swipeWay"       swipe one of 8 ways; the prompts may also ask for gestures
     eSWIPE_GESTURE,    // "swipeGesture"   a gesture (V, M, square), any direction
@@ -25,46 +25,46 @@ enum class PlayType {
 };
 
 // A data name; the older names still work (a saved battle setup may use them). Anything else: the track.
-inline PlayType f_PlayTypeFromString(const std::string& l_strS) {
-    if (l_strS == "swipeWay" || l_strS == "slice") return PlayType::eSWIPE_WAY;
-    if (l_strS == "swipeGesture") return PlayType::eSWIPE_GESTURE;
-    if (l_strS == "swipeRecall") return PlayType::eSWIPE_RECALL;
-    if (l_strS == "swipeChain") return PlayType::eSWIPE_CHAIN;
-    if (l_strS == "drawShape" || l_strS == "shape") return PlayType::eDRAW_SHAPE;   // name-ok: a play type's old data name
-    if (l_strS == "sequenceClick" || l_strS == "circles") return PlayType::eSEQUENCE_CLICK;
-    if (l_strS == "pullRelease" || l_strS == "bow") return PlayType::ePULL_RELEASE;
-    if (l_strS == "mash") return PlayType::eMASH;
-    if (l_strS == "freeSwipe") return PlayType::eFREE_SWIPE;
-    if (l_strS == "freeTap") return PlayType::eFREE_TAP;
-    if (l_strS == "freeShot") return PlayType::eFREE_SHOT;
-    if (l_strS == "spinCircle") return PlayType::eSPIN_CIRCLE;
-    return PlayType::eTRACK;
+inline ePlayType f_PlayTypeFromString(const std::string& l_strS) {
+    if (l_strS == "swipeWay" || l_strS == "slice") return ePlayType::eSWIPE_WAY;
+    if (l_strS == "swipeGesture") return ePlayType::eSWIPE_GESTURE;
+    if (l_strS == "swipeRecall") return ePlayType::eSWIPE_RECALL;
+    if (l_strS == "swipeChain") return ePlayType::eSWIPE_CHAIN;
+    if (l_strS == "drawShape" || l_strS == "shape") return ePlayType::eDRAW_SHAPE;   // name-ok: a play type's old data name
+    if (l_strS == "sequenceClick" || l_strS == "circles") return ePlayType::eSEQUENCE_CLICK;
+    if (l_strS == "pullRelease" || l_strS == "bow") return ePlayType::ePULL_RELEASE;
+    if (l_strS == "mash") return ePlayType::eMASH;
+    if (l_strS == "freeSwipe") return ePlayType::eFREE_SWIPE;
+    if (l_strS == "freeTap") return ePlayType::eFREE_TAP;
+    if (l_strS == "freeShot") return ePlayType::eFREE_SHOT;
+    if (l_strS == "spinCircle") return ePlayType::eSPIN_CIRCLE;
+    return ePlayType::eTRACK;
 }
 
-inline const char* f_PlayTypeName(PlayType l_eT) {
+inline const char* f_PlayTypeName(ePlayType l_eT) {
     switch (l_eT) {
-    case PlayType::eSWIPE_WAY: return "swipeWay";
-    case PlayType::eSWIPE_GESTURE: return "swipeGesture";
-    case PlayType::eSWIPE_RECALL: return "swipeRecall";
-    case PlayType::eSWIPE_CHAIN: return "swipeChain";
-    case PlayType::eDRAW_SHAPE: return "drawShape";
-    case PlayType::eSEQUENCE_CLICK: return "sequenceClick";
-    case PlayType::ePULL_RELEASE: return "pullRelease";
-    case PlayType::eMASH: return "mash";
-    case PlayType::eFREE_SWIPE: return "freeSwipe";
-    case PlayType::eFREE_TAP: return "freeTap";
-    case PlayType::eFREE_SHOT: return "freeShot";
-    case PlayType::eSPIN_CIRCLE: return "spinCircle";
+    case ePlayType::eSWIPE_WAY: return "swipeWay";
+    case ePlayType::eSWIPE_GESTURE: return "swipeGesture";
+    case ePlayType::eSWIPE_RECALL: return "swipeRecall";
+    case ePlayType::eSWIPE_CHAIN: return "swipeChain";
+    case ePlayType::eDRAW_SHAPE: return "drawShape";
+    case ePlayType::eSEQUENCE_CLICK: return "sequenceClick";
+    case ePlayType::ePULL_RELEASE: return "pullRelease";
+    case ePlayType::eMASH: return "mash";
+    case ePlayType::eFREE_SWIPE: return "freeSwipe";
+    case ePlayType::eFREE_TAP: return "freeTap";
+    case ePlayType::eFREE_SHOT: return "freeShot";
+    case ePlayType::eSPIN_CIRCLE: return "spinCircle";
     default: return "track";
     }
 }
 
 // The swipe family: each answer a cut that hits at once (the sword's slash, its combo clips); the two with their own clock
 // (recall, chain) do not run on the cue track.
-inline bool f_IsSwipePlay(PlayType l_eT) {
-    return l_eT == PlayType::eSWIPE_WAY || l_eT == PlayType::eSWIPE_GESTURE || l_eT == PlayType::eSWIPE_RECALL || l_eT == PlayType::eSWIPE_CHAIN;
+inline bool f_IsSwipePlay(ePlayType l_eT) {
+    return l_eT == ePlayType::eSWIPE_WAY || l_eT == ePlayType::eSWIPE_GESTURE || l_eT == ePlayType::eSWIPE_RECALL || l_eT == ePlayType::eSWIPE_CHAIN;
 }
-inline bool f_IsCueTrackSwipe(PlayType l_eT) { return l_eT == PlayType::eSWIPE_WAY || l_eT == PlayType::eSWIPE_GESTURE; }
-inline bool f_IsFreePlay(PlayType l_eT) { return l_eT == PlayType::eFREE_SWIPE || l_eT == PlayType::eFREE_TAP || l_eT == PlayType::eFREE_SHOT; }
+inline bool f_IsCueTrackSwipe(ePlayType l_eT) { return l_eT == ePlayType::eSWIPE_WAY || l_eT == ePlayType::eSWIPE_GESTURE; }
+inline bool f_IsFreePlay(ePlayType l_eT) { return l_eT == ePlayType::eFREE_SWIPE || l_eT == ePlayType::eFREE_TAP || l_eT == ePlayType::eFREE_SHOT; }
 
 } // namespace toms

@@ -108,7 +108,7 @@ static bool f_JsonIsNewer(const nlohmann::json& l_jJ) {
 bool f_SlotIsNewer(const std::string& l_strSaveDir, int l_iSlot) { return f_JsonIsNewer(f_ReadSlotJson(l_strSaveDir, l_iSlot, nullptr)); }
 
 bool f_WriteSlotSave(const std::string& l_strSaveDir, int l_iSlot,
-                   const MetaSaveData& l_oMeta, const RunSaveData& l_oRun,
+                   const sMetaSaveData& l_oMeta, const sRunSaveData& l_oRun,
                    int l_iPlayTimeSec, const std::string& l_strSavedAt, const std::string& l_strStageName) {
     if (l_iSlot <= 0) return false;
     f_EnsureSaveDir(l_strSaveDir);
@@ -130,8 +130,8 @@ bool f_WriteSlotSave(const std::string& l_strSaveDir, int l_iSlot,
 }
 
 bool f_ReadSlotSave(const std::string& l_strSaveDir, int l_iSlot,
-                  MetaSaveData& l_oMetaOut, RunSaveData& l_oRunOut,
-                  int* l_pPlayTimeSec, std::string* l_pSavedAt, SlotLoadInfo* l_pInfo) {
+                  sMetaSaveData& l_oMetaOut, sRunSaveData& l_oRunOut,
+                  int* l_pPlayTimeSec, std::string* l_pSavedAt, sSlotLoadInfo* l_pInfo) {
     bool l_bFromBackup = false;
     nlohmann::json l_jJ = f_ReadSlotJson(l_strSaveDir, l_iSlot, &l_bFromBackup);
     if (l_jJ.is_null() || !l_jJ.is_object()) return false;
@@ -143,7 +143,7 @@ bool f_ReadSlotSave(const std::string& l_strSaveDir, int l_iSlot,
     return true;
 }
 
-bool f_ReadSaveFile(const std::string& l_strPath, MetaSaveData& l_oMetaOut, RunSaveData& l_oRunOut, int* l_pPlayTimeSec) {
+bool f_ReadSaveFile(const std::string& l_strPath, sMetaSaveData& l_oMetaOut, sRunSaveData& l_oRunOut, int* l_pPlayTimeSec) {
     nlohmann::json l_jJ = f_ReadJsonFileSafe(l_strPath);
     if (!l_jJ.is_object()) return false;
     l_oMetaOut = f_MetaFromJson(l_jJ.value(toms::field::g_pszMeta, nlohmann::json::object()));
@@ -152,8 +152,8 @@ bool f_ReadSaveFile(const std::string& l_strPath, MetaSaveData& l_oMetaOut, RunS
     return true;
 }
 
-SlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int /*maxSlot*/) {
-    SlotSummary l_oS;
+sSlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int /*maxSlot*/) {
+    sSlotSummary l_oS;
     l_oS.m_iSlot = l_iSlot;
     nlohmann::json l_jJ = f_ReadSlotJson(l_strSaveDir, l_iSlot, &l_oS.m_bFromBackup);
     if (l_jJ.is_null() || !l_jJ.is_object()) {

@@ -37,9 +37,9 @@ QString f_Qs(const std::string& l_strS) { return QString::fromStdString(l_strS);
 std::string f_Ss(const QString& l_oS) { return l_oS.toStdString(); }
 double f_Round3(double l_dV) { return std::round(l_dV * 1000.0) / 1000.0; }
 
-ojson f_PointsJson(const std::vector<SymPoint>& l_vP) {
+ojson f_PointsJson(const std::vector<sSymPoint>& l_vP) {
     ojson l_jA = ojson::array();
-    for (const SymPoint& l_oP : l_vP) l_jA.push_back(ojson::array({f_Round3(l_oP.m_dX), f_Round3(l_oP.m_dY)}));
+    for (const sSymPoint& l_oP : l_vP) l_jA.push_back(ojson::array({f_Round3(l_oP.m_dX), f_Round3(l_oP.m_dY)}));
     return l_jA;
 }
 ojson f_TimesJson(const std::vector<double>& l_vT) {
@@ -47,8 +47,8 @@ ojson f_TimesJson(const std::vector<double>& l_vT) {
     for (double l_dT : l_vT) l_jA.push_back((int)std::lround(l_dT));
     return l_jA;
 }
-std::vector<SymPoint> f_PointsFrom(const ojson& l_jA) {
-    std::vector<SymPoint> l_vP;
+std::vector<sSymPoint> f_PointsFrom(const ojson& l_jA) {
+    std::vector<sSymPoint> l_vP;
     if (l_jA.is_array())
         for (const auto& l_jP : l_jA)
             if (l_jP.is_array() && l_jP.size() == 2 && l_jP[0].is_number() && l_jP[1].is_number())
@@ -66,9 +66,9 @@ std::vector<double> f_TimesFrom(const ojson& l_jA, size_t l_nCount) {
 
 // ---- the canvas: the play's area, the circles, the curve ----
 
-class SymbolCanvas : public QWidget {
+class cSymbolCanvas : public QWidget {
 public:
-    explicit SymbolCanvas(SymbolEditor* l_pEd) : m_pEd(l_pEd) { setMinimumSize(420, 280); setMouseTracking(true); }
+    explicit cSymbolCanvas(cSymbolEditor* l_pEd) : m_pEd(l_pEd) { setMinimumSize(420, 280); setMouseTracking(true); }
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -80,34 +80,34 @@ private:
     QRectF f_Area() const;    // the play's area on the widget (560 x 340, kept in shape)
     QRectF f_Inner() const;   // where a circle's middle may be (inside the area's edge by its radius)
     double f_Scale() const { return f_Area().width() / g_dAreaW; }
-    QPointF f_ToWidget(const SymPoint& l_oP) const {
+    QPointF f_ToWidget(const sSymPoint& l_oP) const {
         const QRectF l_oR = f_Inner();
         return {l_oR.left() + l_oP.m_dX * l_oR.width(), l_oR.top() + l_oP.m_dY * l_oR.height()};
     }
-    SymPoint f_FromWidget(const QPointF& l_oP) const {
+    sSymPoint f_FromWidget(const QPointF& l_oP) const {
         const QRectF l_oR = f_Inner();
         return {std::clamp((l_oP.x() - l_oR.left()) / std::max(1.0, l_oR.width()), 0.0, 1.0),
                 std::clamp((l_oP.y() - l_oR.top()) / std::max(1.0, l_oR.height()), 0.0, 1.0)};
     }
     int f_Nearest(const QPointF& l_oP, double l_dMaxPx) const;
 
-    SymbolEditor* m_pEd;
+    cSymbolEditor* m_pEd;
     int m_iDrag = -1;
 };
 
-QRectF SymbolCanvas::f_Area() const {
+QRectF cSymbolCanvas::f_Area() const {
     const double l_dW = width() - 24.0, l_dH = height() - 24.0;
     const double l_dS = std::min(l_dW / g_dAreaW, l_dH / g_dAreaH);
     return QRectF((width() - g_dAreaW * l_dS) * 0.5, (height() - g_dAreaH * l_dS) * 0.5, g_dAreaW * l_dS, g_dAreaH * l_dS);
 }
 
-QRectF SymbolCanvas::f_Inner() const {
+QRectF cSymbolCanvas::f_Inner() const {
     const double l_dR = g_dCircleR * f_Scale();
     return f_Area().adjusted(l_dR, l_dR, -l_dR, -l_dR);
 }
 
-int SymbolCanvas::f_Nearest(const QPointF& l_oP, double l_dMaxPx) const {
-    const std::vector<SymPoint>& l_vP = m_pEd->f_Points();
+int cSymbolCanvas::f_Nearest(const QPointF& l_oP, double l_dMaxPx) const {
+    const std::vector<sSymPoint>& l_vP = m_pEd->f_Points();
     int l_iBest = -1;
     double l_dBest = l_dMaxPx;
     for (size_t l_nI = 0; l_nI < l_vP.size(); l_nI++) {
@@ -118,7 +118,7 @@ int SymbolCanvas::f_Nearest(const QPointF& l_oP, double l_dMaxPx) const {
     return l_iBest;
 }
 
-void SymbolCanvas::paintEvent(QPaintEvent*) {
+void cSymbolCanvas::paintEvent(QPaintEvent*) {
     QPainter l_oP(this);
     l_oP.setRenderHint(QPainter::Antialiasing);
     l_oP.fillRect(rect(), QColor(24, 26, 34));
@@ -135,14 +135,14 @@ void SymbolCanvas::paintEvent(QPaintEvent*) {
     l_oP.setPen(QPen(QColor(90, 100, 130), 1, Qt::DashLine));
     l_oP.drawRect(l_oIn);
 
-    const bool l_bCurveMode = m_pEd->f_Mode() == SymbolEditor::Mode::Curve;
+    const bool l_bCurveMode = m_pEd->f_Mode() == cSymbolEditor::eMode::Curve;
     const double l_dPlay = m_pEd->f_PlayMs();
     // the curve: its control polygon, its LOD line, its points with their times
-    const std::vector<SymPoint>& l_vC = m_pEd->f_Curve();
+    const std::vector<sSymPoint>& l_vC = m_pEd->f_Curve();
     if (!l_vC.empty()) {
         l_oP.setPen(QPen(QColor(90, 90, 110), 1, Qt::DotLine));
         for (size_t l_nI = 1; l_nI < l_vC.size(); l_nI++) l_oP.drawLine(f_ToWidget(l_vC[l_nI - 1]), f_ToWidget(l_vC[l_nI]));
-        const std::vector<SymPoint> l_vL = f_CurveLod(l_vC, m_pEd->f_Lod());
+        const std::vector<sSymPoint> l_vL = f_CurveLod(l_vC, m_pEd->f_Lod());
         QPainterPath l_oPath(f_ToWidget(l_vL[0]));
         for (size_t l_nI = 1; l_nI < l_vL.size(); l_nI++) l_oPath.lineTo(f_ToWidget(l_vL[l_nI]));
         l_oP.setPen(QPen(l_bCurveMode ? QColor(255, 210, 90) : QColor(150, 130, 80), 2));
@@ -159,14 +159,14 @@ void SymbolCanvas::paintEvent(QPaintEvent*) {
             }
         }
         if (l_dPlay >= 0.0 && m_pEd->f_CurveMs().size() == l_vC.size()) {   // the dot running along it
-            const SymPoint l_oAt = f_CurveAt(l_vL, f_CurveLodTimes(m_pEd->f_CurveMs(), m_pEd->f_Lod()), l_dPlay);
+            const sSymPoint l_oAt = f_CurveAt(l_vL, f_CurveLodTimes(m_pEd->f_CurveMs(), m_pEd->f_Lod()), l_dPlay);
             l_oP.setPen(Qt::NoPen);
             l_oP.setBrush(QColor(255, 240, 160));
             l_oP.drawEllipse(f_ToWidget(l_oAt), 6, 6);
         }
     }
     // the circles: their numbers, their times; lit as they are shown while playing
-    const std::vector<SymPoint>& l_vO = m_pEd->f_Circles();
+    const std::vector<sSymPoint>& l_vO = m_pEd->f_Circles();
     const std::vector<double>& l_vMs = m_pEd->f_CircleMs();
     const double l_dR = g_dCircleR * f_Scale();
     QFont l_oFont = font();
@@ -197,10 +197,10 @@ void SymbolCanvas::paintEvent(QPaintEvent*) {
     if (l_dPlay >= 0.0) l_oP.drawText(QRectF(8, height() - 22, 200, 18), Qt::AlignLeft, QStringLiteral("▶ %1 ms").arg(std::lround(l_dPlay)));
 }
 
-void SymbolCanvas::mousePressEvent(QMouseEvent* l_pE) {
-    std::vector<SymPoint>& l_vP = m_pEd->f_Points();
+void cSymbolCanvas::mousePressEvent(QMouseEvent* l_pE) {
+    std::vector<sSymPoint>& l_vP = m_pEd->f_Points();
     std::vector<double>& l_vT = m_pEd->f_Times();
-    const int l_iHit = f_Nearest(l_pE->position(), std::max(10.0, (m_pEd->f_Mode() == SymbolEditor::Mode::Circles ? g_dCircleR : 6.0) * f_Scale()));
+    const int l_iHit = f_Nearest(l_pE->position(), std::max(10.0, (m_pEd->f_Mode() == cSymbolEditor::eMode::Circles ? g_dCircleR : 6.0) * f_Scale()));
     if (l_pE->button() == Qt::RightButton) {
         if (l_iHit >= 0) {
             l_vP.erase(l_vP.begin() + l_iHit);
@@ -217,7 +217,7 @@ void SymbolCanvas::mousePressEvent(QMouseEvent* l_pE) {
         update();
         return;
     }
-    const SymPoint l_oNew = f_FromWidget(l_pE->position());
+    const sSymPoint l_oNew = f_FromWidget(l_pE->position());
     const int l_iSel = m_pEd->f_Selected();
     if ((l_pE->modifiers() & Qt::ControlModifier) && l_iSel >= 0 && l_iSel < (int)l_vP.size()) {   // in after the selected one
         const double l_dT = l_iSel + 1 < (int)l_vT.size() ? (l_vT[(size_t)l_iSel] + l_vT[(size_t)l_iSel + 1]) * 0.5 : l_vT[(size_t)l_iSel] + g_dStepMs;
@@ -234,8 +234,8 @@ void SymbolCanvas::mousePressEvent(QMouseEvent* l_pE) {
     m_pEd->f_Edited();
 }
 
-void SymbolCanvas::mouseMoveEvent(QMouseEvent* l_pE) {
-    std::vector<SymPoint>& l_vP = m_pEd->f_Points();
+void cSymbolCanvas::mouseMoveEvent(QMouseEvent* l_pE) {
+    std::vector<sSymPoint>& l_vP = m_pEd->f_Points();
     if (m_iDrag < 0 || m_iDrag >= (int)l_vP.size() || !(l_pE->buttons() & Qt::LeftButton)) return;
     l_vP[(size_t)m_iDrag] = f_FromWidget(l_pE->position());
     m_pEd->f_Edited();
@@ -243,7 +243,7 @@ void SymbolCanvas::mouseMoveEvent(QMouseEvent* l_pE) {
 
 // ---- the editor ----
 
-SymbolEditor::SymbolEditor(const QString& l_oDataDir, QWidget* l_pParent) : QWidget(l_pParent) {
+cSymbolEditor::cSymbolEditor(const QString& l_oDataDir, QWidget* l_pParent) : QWidget(l_pParent) {
     m_oPath = QDir(l_oDataDir).filePath(QStringLiteral("circle_symbols.json"));
     m_pTimer = new QTimer(this);
     m_pTimer->setInterval(g_iTickMs);
@@ -262,27 +262,27 @@ SymbolEditor::SymbolEditor(const QString& l_oDataDir, QWidget* l_pParent) : QWid
     f_Load();
 }
 
-std::vector<SymPoint>& SymbolEditor::f_Points() { return m_eMode == Mode::Curve ? m_vCurve : m_vCircles; }
-std::vector<double>& SymbolEditor::f_Times() { return m_eMode == Mode::Curve ? m_vCurveMs : m_vCircleMs; }
-int SymbolEditor::f_Lod() const { return m_pLod ? m_pLod->value() : 3; }
-int SymbolEditor::f_SymbolCount() const { return m_jFile.contains("symbols") ? (int)m_jFile["symbols"].size() : 0; }
+std::vector<sSymPoint>& cSymbolEditor::f_Points() { return m_eMode == eMode::Curve ? m_vCurve : m_vCircles; }
+std::vector<double>& cSymbolEditor::f_Times() { return m_eMode == eMode::Curve ? m_vCurveMs : m_vCircleMs; }
+int cSymbolEditor::f_Lod() const { return m_pLod ? m_pLod->value() : 3; }
+int cSymbolEditor::f_SymbolCount() const { return m_jFile.contains("symbols") ? (int)m_jFile["symbols"].size() : 0; }
 
-double SymbolEditor::f_NextTime() const {
-    const std::vector<double>& l_vT = m_eMode == Mode::Curve ? m_vCurveMs : m_vCircleMs;
+double cSymbolEditor::f_NextTime() const {
+    const std::vector<double>& l_vT = m_eMode == eMode::Curve ? m_vCurveMs : m_vCircleMs;
     return l_vT.empty() ? 0.0 : l_vT.back() + g_dStepMs;
 }
 
-void SymbolEditor::f_SetSelected(int l_iIndex) {
+void cSymbolEditor::f_SetSelected(int l_iIndex) {
     m_iSelected = l_iIndex;
     if (m_pTable && l_iIndex >= 0 && l_iIndex < m_pTable->rowCount()) m_pTable->selectRow(l_iIndex);
     m_pCanvas->update();
 }
 
-void SymbolEditor::f_Say(const QString& l_oText) {
+void cSymbolEditor::f_Say(const QString& l_oText) {
     if (m_fnSay) m_fnSay(l_oText);
 }
 
-void SymbolEditor::f_BuildUi() {
+void cSymbolEditor::f_BuildUi() {
     auto* l_pV = new QVBoxLayout(this);
     // the symbols
     auto* l_pTop = new QHBoxLayout();
@@ -316,7 +316,7 @@ void SymbolEditor::f_BuildUi() {
     l_pBar->addWidget(m_pLoop);
     l_pBar->addStretch(1);
     l_pMid->addLayout(l_pBar);
-    m_pCanvas = new SymbolCanvas(this);
+    m_pCanvas = new cSymbolCanvas(this);
     l_pMid->addWidget(m_pCanvas, 1);
     m_pInfo = new QLabel();
     m_pInfo->setWordWrap(true);
@@ -402,7 +402,7 @@ void SymbolEditor::f_BuildUi() {
     // ---- wiring ----
     connect(m_pList, &QListWidget::currentTextChanged, this, [this](const QString& l_oId) { if (!m_bFilling && !l_oId.isEmpty()) f_SelectSymbol(l_oId); });
     connect(m_pMode, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int l_iI) {
-        m_eMode = l_iI == 1 ? Mode::Curve : Mode::Circles;
+        m_eMode = l_iI == 1 ? eMode::Curve : eMode::Circles;
         m_iSelected = -1;
         f_FillTable();
         m_pCanvas->update();
@@ -416,7 +416,7 @@ void SymbolEditor::f_BuildUi() {
     for (QCheckBox* l_pC : {m_pRotate, m_pReverse, m_pMirror}) connect(l_pC, &QCheckBox::toggled, this, [this] { if (!m_bFilling) f_Commit(); });
     connect(m_pTable, &QTableWidget::cellChanged, this, [this](int l_iRow, int l_iCol) {
         if (m_bFilling) return;
-        std::vector<SymPoint>& l_vP = f_Points();
+        std::vector<sSymPoint>& l_vP = f_Points();
         std::vector<double>& l_vT = f_Times();
         if (l_iRow < 0 || l_iRow >= (int)l_vP.size()) return;
         bool l_bOk = false;
@@ -438,7 +438,7 @@ void SymbolEditor::f_BuildUi() {
     });
     connect(l_pSample, &QPushButton::clicked, this, [this] {
         if (m_vCurve.size() < 2) { f_Say(tr("Draw a curve first (edit: curve, at least two points).")); return; }
-        std::vector<SymPoint> l_vP;
+        std::vector<sSymPoint> l_vP;
         std::vector<double> l_vT;
         f_CurveSample(f_CurveLod(m_vCurve, f_Lod()), f_CurveLodTimes(m_vCurveMs, f_Lod()), m_pSampleN->value(), l_vP, l_vT);
         m_vCircles = l_vP;
@@ -449,7 +449,7 @@ void SymbolEditor::f_BuildUi() {
         f_Say(tr("%1 circles along the curve, with its times").arg(m_vCircles.size()));
     });
     connect(l_pReverse, &QPushButton::clicked, this, [this] { std::reverse(f_Points().begin(), f_Points().end()); f_Edited(); });
-    connect(l_pMirror, &QPushButton::clicked, this, [this] { for (SymPoint& l_oP : f_Points()) l_oP.m_dX = 1.0 - l_oP.m_dX; f_Edited(); });
+    connect(l_pMirror, &QPushButton::clicked, this, [this] { for (sSymPoint& l_oP : f_Points()) l_oP.m_dX = 1.0 - l_oP.m_dX; f_Edited(); });
     connect(l_pClear, &QPushButton::clicked, this, [this] { f_Points().clear(); f_Times().clear(); m_iSelected = -1; f_Edited(); });
     connect(l_pNew, &QPushButton::clicked, this, [this] {
         f_Commit();
@@ -513,13 +513,13 @@ void SymbolEditor::f_BuildUi() {
     connect(l_pStop, &QPushButton::clicked, this, [this] { if (m_fnTry) m_fnTry({}, {}); });
 }
 
-bool SymbolEditor::f_SelectForTest(const QString& l_oId) {
+bool cSymbolEditor::f_SelectForTest(const QString& l_oId) {
     if (!m_jFile["symbols"].contains(f_Ss(l_oId))) return false;
     f_SelectSymbol(l_oId);
     return true;
 }
 
-bool SymbolEditor::f_Load() {
+bool cSymbolEditor::f_Load() {
     QFile l_oF(m_oPath);
     m_jFile = ojson::object();
     if (l_oF.open(QIODevice::ReadOnly)) {
@@ -535,7 +535,7 @@ bool SymbolEditor::f_Load() {
     return f_SymbolCount() > 0;
 }
 
-void SymbolEditor::f_FillList() {
+void cSymbolEditor::f_FillList() {
     m_bFilling = true;
     m_pList->clear();
     for (auto l_oIt = m_jFile["symbols"].begin(); l_oIt != m_jFile["symbols"].end(); ++l_oIt)
@@ -545,7 +545,7 @@ void SymbolEditor::f_FillList() {
     m_bFilling = false;
 }
 
-void SymbolEditor::f_SelectSymbol(const QString& l_oId) {
+void cSymbolEditor::f_SelectSymbol(const QString& l_oId) {
     if (!m_oCurrent.isEmpty() && m_oCurrent != l_oId) f_Commit();
     m_oCurrent = l_oId;
     const ojson l_jS = m_jFile["symbols"].value(f_Ss(l_oId), ojson::object());
@@ -568,7 +568,7 @@ void SymbolEditor::f_SelectSymbol(const QString& l_oId) {
     m_pCanvas->update();
 }
 
-void SymbolEditor::f_Commit() {
+void cSymbolEditor::f_Commit() {
     if (m_oCurrent.isEmpty() || m_bFilling) return;
     ojson& l_jS = m_jFile["symbols"][f_Ss(m_oCurrent)];
     if (!l_jS.is_object()) l_jS = ojson::object();
@@ -588,15 +588,15 @@ void SymbolEditor::f_Commit() {
                          .arg(l_bInOrder ? QString() : tr("  ⚠ the circles' times are not in their order: a later one lights before an earlier one.")));
 }
 
-void SymbolEditor::f_Edited() {
+void cSymbolEditor::f_Edited() {
     f_Commit();
     f_FillTable();
     m_pCanvas->update();
 }
 
-void SymbolEditor::f_FillTable() {
+void cSymbolEditor::f_FillTable() {
     m_bFilling = true;
-    const std::vector<SymPoint>& l_vP = f_Points();
+    const std::vector<sSymPoint>& l_vP = f_Points();
     const std::vector<double>& l_vT = f_Times();
     m_pTable->setRowCount((int)l_vP.size());
     for (size_t l_nI = 0; l_nI < l_vP.size(); l_nI++) {
@@ -609,7 +609,7 @@ void SymbolEditor::f_FillTable() {
     m_bFilling = false;
 }
 
-void SymbolEditor::f_FillRows() {
+void cSymbolEditor::f_FillRows() {
     const ojson l_jRows = m_jFile["weapons"].value("staff", ojson::array());
     m_pRows->setRowCount(0);
     for (const auto& l_jR : l_jRows) {
@@ -626,7 +626,7 @@ void SymbolEditor::f_FillRows() {
     }
 }
 
-void SymbolEditor::f_ReadRows() {
+void cSymbolEditor::f_ReadRows() {
     ojson l_jRows = ojson::array();
     for (const auto& l_jOld : m_jFile["weapons"].value("staff", ojson::array()))   // the comment rows stay first
         if (l_jOld.is_object() && !l_jOld.contains("lv")) l_jRows.push_back(l_jOld);
@@ -650,7 +650,7 @@ void SymbolEditor::f_ReadRows() {
     m_jFile["weapons"]["staff"] = l_jRows;
 }
 
-bool SymbolEditor::f_Save() {
+bool cSymbolEditor::f_Save() {
     f_Commit();
     f_ReadRows();
     QFile l_oF(m_oPath);

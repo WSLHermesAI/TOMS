@@ -11,7 +11,7 @@
 
 namespace toms {
 
-enum class GameState {
+enum class eGameState {
     Boot = 0,
     MainMenu,
     Settings,
@@ -29,22 +29,22 @@ enum class GameState {
     Count   // sentinel — not a real state; used to size iteration in tests
 };
 
-inline const char* f_ToString(GameState l_eS) {
+inline const char* f_ToString(eGameState l_eS) {
     switch (l_eS) {
-        case GameState::Boot:             return "Boot";
-        case GameState::MainMenu:         return "MainMenu";
-        case GameState::Settings:         return "Settings";
-        case GameState::StageSelect:      return "StageSelect";
-        case GameState::StageLoading:     return "StageLoading";
-        case GameState::Explore:          return "Explore";
-        case GameState::EncounterResolve: return "EncounterResolve";
-        case GameState::DirectBattle:     return "DirectBattle";
-        case GameState::Dialogue:         return "Dialogue";
-        case GameState::Merchant:         return "Merchant";
-        case GameState::Paused:           return "Paused";
-        case GameState::StageComplete:    return "StageComplete";
-        case GameState::Ending:           return "Ending";
-        case GameState::Credits:          return "Credits";
+        case eGameState::Boot:             return "Boot";
+        case eGameState::MainMenu:         return "MainMenu";
+        case eGameState::Settings:         return "Settings";
+        case eGameState::StageSelect:      return "StageSelect";
+        case eGameState::StageLoading:     return "StageLoading";
+        case eGameState::Explore:          return "Explore";
+        case eGameState::EncounterResolve: return "EncounterResolve";
+        case eGameState::DirectBattle:     return "DirectBattle";
+        case eGameState::Dialogue:         return "Dialogue";
+        case eGameState::Merchant:         return "Merchant";
+        case eGameState::Paused:           return "Paused";
+        case eGameState::StageComplete:    return "StageComplete";
+        case eGameState::Ending:           return "Ending";
+        case eGameState::Credits:          return "Credits";
         default:                          return "?";
     }
 }
@@ -53,66 +53,66 @@ inline const char* f_ToString(GameState l_eS) {
 // docs/architecture/GAME_LOGIC_AND_RENDERING_ARCHITECTURE.md §4.2. Every state appears at least once as a
 // "from" (no dead ends) and every state is reachable from Boot (no unreachable states) —
 // both invariants are asserted by state_machine_test rather than just assumed here.
-inline const std::vector<std::pair<GameState, GameState>>& f_TransitionTable() {
-    static const std::vector<std::pair<GameState, GameState>> l_vTable = {
-        {GameState::Boot,             GameState::MainMenu},
+inline const std::vector<std::pair<eGameState, eGameState>>& f_TransitionTable() {
+    static const std::vector<std::pair<eGameState, eGameState>> l_vTable = {
+        {eGameState::Boot,             eGameState::MainMenu},
 
-        {GameState::MainMenu,         GameState::StageSelect},
-        {GameState::MainMenu,         GameState::Settings},
+        {eGameState::MainMenu,         eGameState::StageSelect},
+        {eGameState::MainMenu,         eGameState::Settings},
 
-        {GameState::Settings,         GameState::MainMenu},
+        {eGameState::Settings,         eGameState::MainMenu},
 
-        {GameState::StageSelect,      GameState::StageLoading},
+        {eGameState::StageSelect,      eGameState::StageLoading},
 
-        {GameState::StageLoading,     GameState::Explore},
+        {eGameState::StageLoading,     eGameState::Explore},
 
-        {GameState::Explore,          GameState::EncounterResolve},
-        {GameState::Explore,          GameState::Merchant},
-        {GameState::Explore,          GameState::Paused},
-        {GameState::Explore,          GameState::StageComplete},
+        {eGameState::Explore,          eGameState::EncounterResolve},
+        {eGameState::Explore,          eGameState::Merchant},
+        {eGameState::Explore,          eGameState::Paused},
+        {eGameState::Explore,          eGameState::StageComplete},
 
-        {GameState::EncounterResolve, GameState::DirectBattle},
-        {GameState::EncounterResolve, GameState::Dialogue},
-        {GameState::EncounterResolve, GameState::Merchant},
+        {eGameState::EncounterResolve, eGameState::DirectBattle},
+        {eGameState::EncounterResolve, eGameState::Dialogue},
+        {eGameState::EncounterResolve, eGameState::Merchant},
 
-        {GameState::DirectBattle,     GameState::Explore},
+        {eGameState::DirectBattle,     eGameState::Explore},
 
-        {GameState::Dialogue,         GameState::DirectBattle},
-        {GameState::Dialogue,         GameState::Explore},
+        {eGameState::Dialogue,         eGameState::DirectBattle},
+        {eGameState::Dialogue,         eGameState::Explore},
 
-        {GameState::Merchant,         GameState::Explore},
+        {eGameState::Merchant,         eGameState::Explore},
 
-        {GameState::Paused,           GameState::Explore},
-        {GameState::Paused,           GameState::MainMenu},
+        {eGameState::Paused,           eGameState::Explore},
+        {eGameState::Paused,           eGameState::MainMenu},
 
-        {GameState::StageComplete,    GameState::StageSelect},
-        {GameState::StageComplete,    GameState::Ending},
+        {eGameState::StageComplete,    eGameState::StageSelect},
+        {eGameState::StageComplete,    eGameState::Ending},
 
-        {GameState::Ending,           GameState::Credits},
+        {eGameState::Ending,           eGameState::Credits},
 
-        {GameState::Credits,          GameState::MainMenu},
+        {eGameState::Credits,          eGameState::MainMenu},
     };
     return l_vTable;
 }
 
-inline bool f_IsLegalTransition(GameState l_eFrom, GameState l_eTo) {
+inline bool f_IsLegalTransition(eGameState l_eFrom, eGameState l_eTo) {
     for (auto& l_pairE : f_TransitionTable())
         if (l_pairE.first == l_eFrom && l_pairE.second == l_eTo) return true;
     return false;
 }
 
 // Owns the current state plus a bounded history (useful for a future debug overlay, Milestone 2).
-class GameStateMachine {
+class cGameStateMachine {
 public:
-    explicit GameStateMachine(GameState l_eInitial = GameState::Boot) : m_eCurrent(l_eInitial) {
+    explicit cGameStateMachine(eGameState l_eInitial = eGameState::Boot) : m_eCurrent(l_eInitial) {
         m_vHistory.push_back(l_eInitial);
     }
-    GameState f_Current() const { return m_eCurrent; }
-    const std::vector<GameState>& f_History() const { return m_vHistory; }
+    eGameState f_Current() const { return m_eCurrent; }
+    const std::vector<eGameState>& f_History() const { return m_vHistory; }
 
     // Applies the transition if (and only if) it's legal; returns whether it happened.
     // On rejection, current()/history() are left completely unchanged.
-    bool f_TryTransition(GameState l_eTo) {
+    bool f_TryTransition(eGameState l_eTo) {
         if (!f_IsLegalTransition(m_eCurrent, l_eTo)) return false;
         m_eCurrent = l_eTo;
         m_vHistory.push_back(l_eTo);
@@ -121,8 +121,8 @@ public:
     }
 
 private:
-    GameState m_eCurrent;
-    std::vector<GameState> m_vHistory;
+    eGameState m_eCurrent;
+    std::vector<eGameState> m_vHistory;
 };
 
 } // namespace toms

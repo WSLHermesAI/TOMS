@@ -15,10 +15,10 @@ std::string f_Str(const nlohmann::json& l_jJ, const char* l_pszKey) {
 }
 } // namespace
 
-bool f_ParseNpc(const nlohmann::json& l_jJ, NpcDef& l_oOut, std::string* l_pErr) {
+bool f_ParseNpc(const nlohmann::json& l_jJ, sNpcDef& l_oOut, std::string* l_pErr) {
     auto l_fnFail = [&](const char* l_pszWhy) { if (l_pErr) *l_pErr = l_pszWhy; return false; };
     if (!l_jJ.is_object()) return l_fnFail("not an object");
-    l_oOut = NpcDef{};
+    l_oOut = sNpcDef{};
     l_oOut.m_strId = f_Str(l_jJ, toms::field::g_pszNpcId);
     if (l_oOut.m_strId.empty()) return l_fnFail("no npcId");
     l_oOut.m_strNameKey = f_Str(l_jJ, toms::field::g_pszName);
@@ -28,7 +28,7 @@ bool f_ParseNpc(const nlohmann::json& l_jJ, NpcDef& l_oOut, std::string* l_pErr)
     const nlohmann::json l_jChat = l_jJ.value(toms::field::g_pszChat, nlohmann::json::object());
     if (l_jChat.contains(toms::field::g_pszLines) && l_jChat[toms::field::g_pszLines].is_array())
         for (const auto& l_jL : l_jChat[toms::field::g_pszLines]) {
-            ChatLine l_oLine;
+            sChatLine l_oLine;
             if (l_jL.is_string()) l_oLine.m_strDialogue = l_jL.get<std::string>();
             else if (l_jL.is_object()) {
                 l_oLine.m_strDialogue = f_Str(l_jL, toms::field::g_pszDialogue);
@@ -39,20 +39,20 @@ bool f_ParseNpc(const nlohmann::json& l_jJ, NpcDef& l_oOut, std::string* l_pErr)
         }
     if (l_oOut.m_vLines.empty()) return l_fnFail("no chat line");
     const std::string l_strOrder = f_Str(l_jChat, toms::field::g_pszOrder);
-    l_oOut.m_eOrder = l_strOrder == "stay" ? ChatOrder::Stay : l_strOrder == "random" ? ChatOrder::Random : ChatOrder::Loop;
+    l_oOut.m_eOrder = l_strOrder == "stay" ? eChatOrder::Stay : l_strOrder == "random" ? eChatOrder::Random : eChatOrder::Loop;
     if (l_jJ.contains(toms::field::g_pszTopics) && l_jJ[toms::field::g_pszTopics].is_object()) l_oOut.m_bMenuAlways = f_Str(l_jJ[toms::field::g_pszTopics], "menu") == "always";   // name-ok: a talk's topic menu, not the mini map's
     return true;
 }
 
-NpcDef f_DefaultNpc(const std::string& l_strNpcId, const std::string& l_strDialogue) {
-    NpcDef l_oD;
+sNpcDef f_DefaultNpc(const std::string& l_strNpcId, const std::string& l_strDialogue) {
+    sNpcDef l_oD;
     l_oD.m_strId = l_strNpcId;
     l_oD.m_vLines.push_back({l_strDialogue, nlohmann::json(), nlohmann::json()});
     return l_oD;
 }
 
-std::map<std::string, std::vector<Topic>> f_CollectTopics(const std::vector<nlohmann::json>& l_vPools) {
-    std::map<std::string, std::vector<Topic>> l_mapOut;
+std::map<std::string, std::vector<sTopic>> f_CollectTopics(const std::vector<nlohmann::json>& l_vPools) {
+    std::map<std::string, std::vector<sTopic>> l_mapOut;
     std::set<std::string> l_setWoken;   // events some other event names in `next`
     for (const auto& l_jPool : l_vPools)
         if (l_jPool.is_array())
@@ -67,7 +67,7 @@ std::map<std::string, std::vector<Topic>> f_CollectTopics(const std::vector<nloh
             ++l_iSeq;
             const nlohmann::json l_jTrig = l_jE.value(toms::field::g_pszTrigger, nlohmann::json());
             if (!l_jTrig.is_object() || f_Str(l_jTrig, toms::field::g_pszOn) != toms::event_trigger::g_pszTalk) continue;
-            Topic l_oT;
+            sTopic l_oT;
             l_oT.m_strEventId = f_Str(l_jE, toms::field::g_pszEventId);
             l_oT.m_strNpc = f_Str(l_jTrig, toms::field::g_pszNpc);
             if (l_oT.m_strEventId.empty() || l_oT.m_strNpc.empty()) continue;
@@ -84,15 +84,15 @@ std::map<std::string, std::vector<Topic>> f_CollectTopics(const std::vector<nloh
         }
     }
     for (auto& [l_strNpc, l_vList] : l_mapOut)
-        std::stable_sort(l_vList.begin(), l_vList.end(), [](const Topic& l_oA, const Topic& l_oB) {
+        std::stable_sort(l_vList.begin(), l_vList.end(), [](const sTopic& l_oA, const sTopic& l_oB) {
             return l_oA.m_iOrder != l_oB.m_iOrder ? l_oA.m_iOrder < l_oB.m_iOrder : l_oA.m_iSeq < l_oB.m_iSeq;
         });
     return l_mapOut;
 }
 
-std::vector<MenuEntry> f_MenuTopics(const std::vector<Topic>& l_vTopics, const TalkQuery& l_oQ) {
-    std::vector<MenuEntry> l_vOpen, l_vDone;
-    for (const Topic& l_oT : l_vTopics) {
+std::vector<sMenuEntry> f_MenuTopics(const std::vector<sTopic>& l_vTopics, const cTalkQuery& l_oQ) {
+    std::vector<sMenuEntry> l_vOpen, l_vDone;
+    for (const sTopic& l_oT : l_vTopics) {
         const bool l_bRunsLeft = l_oT.m_bRepeatable && (l_oT.m_iMaxTimes == 0 || l_oQ.f_EventCount(l_oT.m_strEventId) < l_oT.m_iMaxTimes);
         if (l_oQ.f_EventFinished(l_oT.m_strEventId) && !l_bRunsLeft) {
             if (!l_oT.m_strAfterDialogue.empty()) l_vDone.push_back({l_oT.m_strEventId, true});
@@ -104,53 +104,53 @@ std::vector<MenuEntry> f_MenuTopics(const std::vector<Topic>& l_vTopics, const T
     return l_vOpen;
 }
 
-std::vector<int> f_AvailableLines(const NpcDef& l_oNpc, const TalkQuery& l_oQ) {
+std::vector<int> f_AvailableLines(const sNpcDef& l_oNpc, const cTalkQuery& l_oQ) {
     std::vector<int> l_vOut;
     for (int l_iI = 0; l_iI < (int)l_oNpc.m_vLines.size(); ++l_iI)
         if (l_oQ.f_Holds(l_oNpc.m_vLines[l_iI].m_jRequires)) l_vOut.push_back(l_iI);
     return l_vOut;
 }
 
-int f_NextChatLine(const NpcDef& l_oNpc, NpcTalkState& l_oState, TalkQuery& l_oQ) {
+int f_NextChatLine(const sNpcDef& l_oNpc, sNpcTalkState& l_oState, cTalkQuery& l_oQ) {
     const std::vector<int> l_vAvail = f_AvailableLines(l_oNpc, l_oQ);
     if (l_vAvail.empty()) return -1;
     const int l_iN = (int)l_vAvail.size();
     if (l_iN == 1) {   // one line: always it; the index still moves, so a line that joins later comes up in turn
-        if (l_oNpc.m_eOrder == ChatOrder::Loop) ++l_oState.m_iIndex;
+        if (l_oNpc.m_eOrder == eChatOrder::Loop) ++l_oState.m_iIndex;
         return l_vAvail[0];
     }
-    if (l_oNpc.m_eOrder == ChatOrder::Random) {
+    if (l_oNpc.m_eOrder == eChatOrder::Random) {
         int l_iPick = l_oQ.f_Random(l_iN);
         if (l_vAvail[l_iPick] == l_oState.m_iLastRandom) l_iPick = (l_iPick + 1 + l_oQ.f_Random(l_iN - 1)) % l_iN;   // never twice in a row
         l_oState.m_iLastRandom = l_vAvail[l_iPick];
         return l_vAvail[l_iPick];
     }
     int l_iAt = l_oState.m_iIndex;
-    if (l_oNpc.m_eOrder == ChatOrder::Stay) l_iAt = std::min(l_iAt, l_iN - 1);
+    if (l_oNpc.m_eOrder == eChatOrder::Stay) l_iAt = std::min(l_iAt, l_iN - 1);
     const int l_iLine = l_vAvail[l_iAt % l_iN];
-    if (l_oNpc.m_eOrder == ChatOrder::Loop || l_oState.m_iIndex < l_iN - 1) ++l_oState.m_iIndex;
+    if (l_oNpc.m_eOrder == eChatOrder::Loop || l_oState.m_iIndex < l_iN - 1) ++l_oState.m_iIndex;
     return l_iLine;
 }
 
-TalkPlan f_PlanTalk(const NpcDef& l_oNpc, const std::vector<Topic>& l_vTopics, NpcTalkState& l_oState, TalkQuery& l_oQ) {
-    TalkPlan l_oPlan;
+sTalkPlan f_PlanTalk(const sNpcDef& l_oNpc, const std::vector<sTopic>& l_vTopics, sNpcTalkState& l_oState, cTalkQuery& l_oQ) {
+    sTalkPlan l_oPlan;
     l_oPlan.m_vMenu = f_MenuTopics(l_vTopics, l_oQ);
-    const int l_iOpen = (int)std::count_if(l_oPlan.m_vMenu.begin(), l_oPlan.m_vMenu.end(), [](const MenuEntry& l_oM) { return !l_oM.m_bFinished; });
+    const int l_iOpen = (int)std::count_if(l_oPlan.m_vMenu.begin(), l_oPlan.m_vMenu.end(), [](const sMenuEntry& l_oM) { return !l_oM.m_bFinished; });
     if (l_oPlan.m_vMenu.empty()) {
         l_oPlan.m_iChatLine = f_NextChatLine(l_oNpc, l_oState, l_oQ);
-        l_oPlan.m_eKind = l_oPlan.m_iChatLine >= 0 ? TalkKind::Chat : TalkKind::Nothing;
+        l_oPlan.m_eKind = l_oPlan.m_iChatLine >= 0 ? eTalkKind::Chat : eTalkKind::Nothing;
     } else if (l_oPlan.m_vMenu.size() == 1 && l_iOpen == 1 && !l_oNpc.m_bMenuAlways) {
-        l_oPlan.m_eKind = TalkKind::Topic;
+        l_oPlan.m_eKind = eTalkKind::Topic;
         l_oPlan.m_oTopic = l_oPlan.m_vMenu[0];
         l_oPlan.m_vMenu.clear();
     } else {
-        l_oPlan.m_eKind = TalkKind::Menu;
+        l_oPlan.m_eKind = eTalkKind::Menu;
     }
     ++l_oState.m_iCount;
     return l_oPlan;
 }
 
-std::string f_StartNode(const nlohmann::json& l_jDialogue, const TalkQuery& l_oQ) {
+std::string f_StartNode(const nlohmann::json& l_jDialogue, const cTalkQuery& l_oQ) {
     if (!l_jDialogue.is_object() || !l_jDialogue.contains(toms::field::g_pszStart)) return std::string();
     const nlohmann::json& l_jS = l_jDialogue[toms::field::g_pszStart];
     if (l_jS.is_string()) return l_jS.get<std::string>();

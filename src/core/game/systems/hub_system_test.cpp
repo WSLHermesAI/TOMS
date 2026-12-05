@@ -12,12 +12,12 @@ static int g_iChecks = 0, g_iFails = 0;
 int main() {
     // 1. HubLocationDefinition JSON round-trip.
     {
-        HubLocationDefinition l_oD;
+        sHubLocationDefinition l_oD;
         l_oD.m_strId = "hub_test"; l_oD.m_strUnlockFlag = "hub.test";
         l_oD.m_jName = "Test Place"; l_oD.m_jDesc = "for testing";
         l_oD.m_strActionKind = "talk"; l_oD.m_strActionNpc = "someone";
         auto l_jJ = f_ToJson(l_oD);
-        HubLocationDefinition l_oD2 = f_HubLocationFromJson(l_jJ);
+        sHubLocationDefinition l_oD2 = f_HubLocationFromJson(l_jJ);
         CHECK(l_oD2.m_strId == "hub_test" && l_oD2.m_strUnlockFlag == "hub.test", "round-trip: id/unlockFlag");
         CHECK(l_oD2.m_strActionKind == "talk" && l_oD2.m_strActionNpc == "someone", "round-trip: action");
     }

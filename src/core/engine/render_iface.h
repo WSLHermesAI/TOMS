@@ -17,7 +17,7 @@ inline constexpr float g_arrBackgroundClearColor[4] = {0.06f, 0.06f, 0.10f, 1.0f
 // Quad::texture of the sprite atlas (BgfxRenderer::loadSprites / loadSpriteAtlas).
 inline constexpr uint16_t g_u16SpriteAtlasTexture = 0xFFFF;
 
-struct Quad {
+struct sQuad {
     float m_arrRect[4];   // x,y,w,h in pixels (dst)
     float m_arrUv[4];     // u0,v0,u1,v1 (src atlas)
     float m_arrTint[4];   // rgba
@@ -39,12 +39,12 @@ struct Quad {
 // A textured triangle mesh (docs/engine/16_MESH_ANIMATION.md): a sprite cut into triangles whose corners can
 // move on their own -- what a skinned or deformed (morphing) sprite is drawn with. Drawn in submission
 // order among the quads, from the same textures, with the same blending.
-struct MeshVertex {
+struct sMeshVertex {
     float m_fX, m_fY;   // pixels (dst)
     float m_fU, m_fV;   // the texture (src atlas)
 };
-struct Mesh {
-    const MeshVertex* m_pVertices = nullptr;
+struct sMesh {
+    const sMeshVertex* m_pVertices = nullptr;
     uint32_t m_uVertexCount = 0;              // at most 65536 (16-bit indices)
     const uint16_t* m_pIndices = nullptr;     // three per triangle, into vertices
     uint32_t m_uIndexCount = 0;
@@ -54,7 +54,7 @@ struct Mesh {
     uint16_t m_u16Texture = g_u16SpriteAtlasTexture;   // as Quad::texture
 };
 // What IRenderer::drawMesh draws: whole triangles, every index naming a vertex, 16-bit indices.
-inline bool f_ValidMesh(const Mesh& l_oM) {
+inline bool f_ValidMesh(const sMesh& l_oM) {
     if (!l_oM.m_pVertices || !l_oM.m_pIndices || l_oM.m_uVertexCount == 0 || l_oM.m_uVertexCount > 65536u) return false;
     if (l_oM.m_uIndexCount == 0 || l_oM.m_uIndexCount % 3 != 0) return false;
     for (uint32_t l_uI = 0; l_uI < l_oM.m_uIndexCount; l_uI++)
@@ -65,8 +65,8 @@ inline bool f_ValidMesh(const Mesh& l_oM) {
 // A layer's effect (IRenderer::beginLayer, docs/engine/18_NODE_EFFECTS.md): everything drawn between beginLayer and
 // endLayer -- an .anim node and its whole subtree -- is drawn into a picture of its own (HDR: values above 1 are kept),
 // and that picture is drawn into what is under it through the effect's shader. Lengths are design pixels.
-struct LayerEffect {
-    enum Kind : uint8_t {
+struct sLayerEffect {
+    enum eKind : uint8_t {
         None,         // the picture as it is (a group drawn as one: its own alpha over what is under it)
         MotionBlur,   // params: blur vector x, y (the picture smeared along it, centred)
         Glow,         // params: intensity (x the colours, > 1 = HDR), bloom radius, bloom threshold, bloom amount;
@@ -75,17 +75,17 @@ struct LayerEffect {
         Outline,      // params: width, intensity (> 1 = HDR); color: the outline's colour, drawn around the alpha
         Count
     };
-    Kind m_eKind = None;
+    eKind m_eKind = None;
     float m_arrParams[4] = {0, 0, 0, 0};
     float m_arrColor[4] = {1, 1, 1, 1};
     float m_fOpacity = 1;   // the whole picture's alpha
 };
 
 // Node tags (keep in sync with Quad::node comments above).
-enum RenderNode : uint8_t { NODE_UNSPEC=0, NODE_STAGE=1, NODE_CHAR=2, NODE_TALK=3, NODE_BATTLE=4, NODE_STORE=5 };
+enum eRenderNode : uint8_t { NODE_UNSPEC=0, NODE_STAGE=1, NODE_CHAR=2, NODE_TALK=3, NODE_BATTLE=4, NODE_STORE=5 };
 
 // Shared sprite-grid layout (must match Game::SPRITE_ORDER in game.cpp).
-enum SpriteIdx {
+enum eSpriteIdx {
     SP_FLOOR=0, SP_WALL, SP_STAIRS_UP, SP_STAIRS_DOWN, SP_DOOR_YELLOW, SP_DOOR_BLUE,
     SP_DOOR_RED, SP_KEY_YELLOW, SP_KEY_BLUE, SP_KEY_RED, SP_PLAYER, SP_SLIME,
     SP_BAT, SP_GOLEM, SP_SKELETON, SP_WRAITH, SP_DEMON, SP_VILLAGER, SP_SORCERER,
@@ -127,7 +127,7 @@ inline bool f_PackAtlas(const std::vector<std::vector<uint8_t>>& l_vLayers,
 //   [1] age, life, size, rotation          [3] colour r, g, b, a
 //   [4] slot, 0, 0, 0
 // A newborn's age is -(steps it waits) * dt: born in the k-th of this draw's steps, it skips k.
-struct GpuParticleFrame {
+struct sGpuParticleFrame {
     uint32_t m_uEmitter = 0;                     // createGpuParticles
     const float* m_pSpawn = nullptr;             // spawnCount records
     uint32_t m_uSpawnCount = 0;
@@ -151,9 +151,9 @@ struct GpuParticleFrame {
     static constexpr uint32_t m_uMaxFrames = 16;
 };
 
-class IRenderer {
+class cIRenderer {
 public:
-    virtual ~IRenderer() = default;
+    virtual ~cIRenderer() = default;
     virtual void f_Init(uint32_t l_uW, uint32_t l_uH) = 0;
     // layers: one RGBA buffer per sprite (already decoded). sw/sh = sprite cell size.
     virtual void f_LoadSprites(const std::vector<std::vector<uint8_t>>& l_vLayers, uint32_t l_uSw, uint32_t l_uSh) = 0;
@@ -182,11 +182,11 @@ public:
     // an atlas page with "filter: Linear").
     virtual void f_SetTextureFilter(uint16_t l_u16Texture, bool l_bLinear) { (void)l_u16Texture; (void)l_bLinear; }
     virtual void begin() = 0;
-    virtual void f_DrawSprite(const Quad& l_oQ) = 0;
+    virtual void f_DrawSprite(const sQuad& l_oQ) = 0;
     // A triangle mesh (Mesh above), between the quads drawn before and after it. The data is copied.
     // A mesh with an index out of range, an index count that is not a multiple of 3, or more than
     // 65536 vertices is not drawn. No-op by default (a backend without meshes).
-    virtual void f_DrawMesh(const Mesh& l_oM) { (void)l_oM; }
+    virtual void f_DrawMesh(const sMesh& l_oM) { (void)l_oM; }
     // Diagnostic: tag subsequent quads with a "node" id (for the 4-way split-screen
     // render). No-op by default; BgfxRenderer stamps it onto each quad.
     virtual void f_SetNode(uint8_t l_u8N) { (void)l_u8N; }
@@ -197,7 +197,7 @@ public:
     // go into a picture of their own, drawn with the effect where beginLayer was called. Layers nest (a layer's picture is
     // drawn into the layer around it). Without layer support (the default) everything is drawn straight through, as if
     // there were no layer. Only in the game layer (setLayer(0)).
-    virtual void f_BeginLayer(const LayerEffect& l_oFx) { (void)l_oFx; }
+    virtual void f_BeginLayer(const sLayerEffect& l_oFx) { (void)l_oFx; }
     virtual void f_EndLayer() {}
     // A world group (docs/gameplay/21 §4.3: a 2D fighter as an object of the 3D stage): the quads and meshes drawn until
     // f_EndWorld are not drawn on the screen but placed in the host's 3D scene -- each design pixel (x, y) goes to the
@@ -226,5 +226,5 @@ public:
     virtual uint32_t f_CreateGpuParticles(uint32_t l_uCapacity) { (void)l_uCapacity; return 0; }   // 0 = none
     virtual void f_ReleaseGpuParticles(uint32_t l_uEmitter) { (void)l_uEmitter; }
     // Between begin() and end(): simulates and draws the emitter at this point among the sprites.
-    virtual void f_DrawGpuParticles(const GpuParticleFrame& l_oF) { (void)l_oF; }
+    virtual void f_DrawGpuParticles(const sGpuParticleFrame& l_oF) { (void)l_oF; }
 };

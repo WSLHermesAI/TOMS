@@ -15,7 +15,7 @@ static int g_iFail = 0;
 int main() {
     // 1. Meta save round-trips through JSON (set/vector fields, permanent bonuses).
     {
-        MetaSaveData l_oM;
+        sMetaSaveData l_oM;
         l_oM.m_setStoryFlags = {"beat_04_scholar_hint_given", "beat_02_tutorial_done"};
         l_oM.m_iCurrentBeat = 4;
         l_oM.m_vUnlockedStages = {"stage_01", "stage_02", "stage_03"};
@@ -24,7 +24,7 @@ int main() {
 
         auto l_jJ = f_ToJson(l_oM);
         bool l_bMismatch = true;
-        MetaSaveData l_oM2 = f_MetaFromJson(l_jJ, &l_bMismatch);
+        sMetaSaveData l_oM2 = f_MetaFromJson(l_jJ, &l_bMismatch);
         CHECK(!l_bMismatch, "meta round-trip: schemaVersion matches");
         CHECK(l_oM2.m_setStoryFlags == l_oM.m_setStoryFlags, "meta round-trip: storyFlags preserved");
         CHECK(l_oM2.m_iCurrentBeat == 4, "meta round-trip: currentBeat preserved");
@@ -36,7 +36,7 @@ int main() {
 
     // 2. Run save round-trips, including the nested player struct + entity-status map.
     {
-        RunSaveData l_oR;
+        sRunSaveData l_oR;
         l_oR.m_strCurrentStageId = "stage_04";
         l_oR.m_oPlayer.m_iHp = 88; l_oR.m_oPlayer.m_iMaxhp = 130; l_oR.m_oPlayer.m_iAtk = 18; l_oR.m_oPlayer.m_iDef = 7;
         l_oR.m_oPlayer.m_iGold = 42; l_oR.m_oPlayer.m_iExp = 15; l_oR.m_oPlayer.m_iLv = 2;
@@ -47,7 +47,7 @@ int main() {
 
         auto l_jJ = f_ToJson(l_oR);
         bool l_bMismatch = true;
-        RunSaveData l_oR2 = f_RunFromJson(l_jJ, &l_bMismatch);
+        sRunSaveData l_oR2 = f_RunFromJson(l_jJ, &l_bMismatch);
         CHECK(!l_bMismatch, "run round-trip: schemaVersion matches");
         CHECK(l_oR2.m_strCurrentStageId == "stage_04", "run round-trip: currentStageId preserved");
         CHECK(l_oR2.m_oPlayer.m_iHp == 88 && l_oR2.m_oPlayer.m_iMaxhp == 130 && l_oR2.m_oPlayer.m_iAtk == 18 && l_oR2.m_oPlayer.m_iDef == 7,
@@ -66,7 +66,7 @@ int main() {
         l_jJ["schemaVersion"] = 999;
         l_jJ["currentStageId"] = "stage_01";
         bool l_bMismatch = false;
-        RunSaveData l_oR = f_RunFromJson(l_jJ, &l_bMismatch);
+        sRunSaveData l_oR = f_RunFromJson(l_jJ, &l_bMismatch);
         CHECK(l_bMismatch, "an unknown schemaVersion (999) is flagged as a mismatch");
         (void)l_oR;
     }
@@ -79,7 +79,7 @@ int main() {
         std::filesystem::remove(l_strPath, l_oEc);
         std::filesystem::remove(l_strPath + ".tmp", l_oEc);
 
-        MetaSaveData l_oM;
+        sMetaSaveData l_oM;
         l_oM.m_vUnlockedStages = {"stage_01"};
         CHECK(f_WriteJsonAtomic(l_strPath, f_ToJson(l_oM)), "writeJsonAtomic succeeds");
         CHECK(!std::filesystem::exists(l_strPath + ".tmp"), ".tmp file does not linger after a successful write");
@@ -87,7 +87,7 @@ int main() {
 
         nlohmann::json l_jJ2 = f_ReadJsonFileSafe(l_strPath);
         CHECK(!l_jJ2.is_null(), "readJsonFileSafe reads back the written file");
-        MetaSaveData l_oM2 = f_MetaFromJson(l_jJ2);
+        sMetaSaveData l_oM2 = f_MetaFromJson(l_jJ2);
         CHECK(l_oM2.m_vUnlockedStages == l_oM.m_vUnlockedStages, "file round-trip: unlockedStages preserved");
 
         std::filesystem::remove(l_strPath, l_oEc);
@@ -103,8 +103,8 @@ int main() {
     const std::string l_strDir = "save_test_slots";
     std::error_code l_oEc;
     std::filesystem::remove_all(l_strDir, l_oEc);
-    MetaSaveData l_oMeta;
-    RunSaveData l_oRun;
+    sMetaSaveData l_oMeta;
+    sRunSaveData l_oRun;
     l_oRun.m_strCurrentStageId = "F02";
     const auto l_fnOverwriteWith = [](const std::string& l_strPath, const std::string& l_strText) {
         std::ofstream l_oF(l_strPath, std::ios::binary | std::ios::trunc);
@@ -125,12 +125,12 @@ int main() {
     // 7. A damaged slot file falls back to its backup, and is reported as such.
     {
         l_fnOverwriteWith(f_SlotPath(l_strDir, 1), "{\"saveVersion\": 1, \"run\": {");   // cut off mid-write
-        MetaSaveData l_oM2;
-        RunSaveData l_oR2;
-        SlotLoadInfo l_oInfo;
+        sMetaSaveData l_oM2;
+        sRunSaveData l_oR2;
+        sSlotLoadInfo l_oInfo;
         CHECK(f_ReadSlotSave(l_strDir, 1, l_oM2, l_oR2, nullptr, nullptr, &l_oInfo), "a damaged slot loads from its backup");
         CHECK(l_oInfo.m_bFromBackup && l_oR2.m_oPlayer.m_iGold == 10, "the backup's progress is what loads");
-        SlotSummary l_oS = f_SummarizeSlot(l_strDir, 1);
+        sSlotSummary l_oS = f_SummarizeSlot(l_strDir, 1);
         CHECK(l_oS.m_bExists && l_oS.m_bFromBackup && !l_oS.m_bDamaged, "the Continue list shows it, marked as from the backup");
         // the next save does not push the good backup out with the damaged file
         l_oRun.m_oPlayer.m_iGold = 30;
@@ -142,7 +142,7 @@ int main() {
     // 8. File and backup both unreadable: "damaged", never "empty" (so no new game is offered over it).
     {
         l_fnOverwriteWith(f_SlotPath(l_strDir, 2), "not json");
-        SlotSummary l_oS = f_SummarizeSlot(l_strDir, 2);
+        sSlotSummary l_oS = f_SummarizeSlot(l_strDir, 2);
         CHECK(!l_oS.m_bExists && l_oS.m_bDamaged, "an unreadable slot is damaged, not empty");
         CHECK(f_FirstEmptySlot(l_strDir, 3) == 3, "a damaged slot is not picked as the first empty one");
         CHECK(!f_SummarizeSlot(l_strDir, 3).m_bDamaged, "a slot with no file is just empty");
@@ -155,9 +155,9 @@ int main() {
         l_jJ["run"]["futureField"] = 7;
         f_WriteJsonAtomic(f_SlotPath(l_strDir, 1), l_jJ);
         CHECK(f_SlotIsNewer(l_strDir, 1) && f_SummarizeSlot(l_strDir, 1).m_bNewer, "a newer save is recognised");
-        MetaSaveData l_oM2;
-        RunSaveData l_oR2;
-        SlotLoadInfo l_oInfo;
+        sMetaSaveData l_oM2;
+        sRunSaveData l_oR2;
+        sSlotLoadInfo l_oInfo;
         CHECK(f_ReadSlotSave(l_strDir, 1, l_oM2, l_oR2, nullptr, nullptr, &l_oInfo) && l_oInfo.m_bNewer, "a newer save still loads");
         CHECK(!f_WriteSlotSave(l_strDir, 1, l_oMeta, l_oRun, 90, "", "F02"), "a newer save is not overwritten");
         CHECK(f_ReadJsonFileSafe(f_SlotPath(l_strDir, 1))["run"].value("futureField", 0) == 7, "its unknown fields are kept");
@@ -167,12 +167,12 @@ int main() {
     {
         nlohmann::json l_jOld = {{"schemaVersion", 1}, {"currentStageId", "stage01"}, {"player", {{"hp", 50}}}};
         bool l_bMismatch = false;
-        RunSaveData l_oR2 = f_RunFromJson(l_jOld, &l_bMismatch);
+        sRunSaveData l_oR2 = f_RunFromJson(l_jOld, &l_bMismatch);
         CHECK(l_bMismatch && l_oR2.m_oPlayer.m_iHp == 50 && l_oR2.m_strFloor == "F01" && l_oR2.m_iSuperMax == 0, "a version-1 run loads with defaults");
         CHECK(l_oR2.m_jMissions.is_object() && l_oR2.m_jMissions.empty(), "an old run has no quests");
-        RunSaveData l_oQ;   // the quests travel with the run (docs/gameplay/23 §7)
+        sRunSaveData l_oQ;   // the quests travel with the run (docs/gameplay/23 §7)
         l_oQ.m_jMissions["m_rescue_baker"] = {{"missionId", "m_rescue_baker"}, {"state", "completed"}, {"progress", 1}};
-        const RunSaveData l_oQBack = f_RunFromJson(f_ToJson(l_oQ), nullptr);
+        const sRunSaveData l_oQBack = f_RunFromJson(f_ToJson(l_oQ), nullptr);
         CHECK(l_oQBack.m_jMissions.value("m_rescue_baker", nlohmann::json::object()).value("state", std::string()) == "completed", "a quest saved and read back");
         CHECK(f_EntityStatusKey("F03", 4, 5, "o12") == "F03#o12", "an object with a uid is keyed by it");
         CHECK(f_EntityStatusKey("F03", 4, 5, "") == "F03|4,5", "an object without one is keyed by its position");

@@ -19,7 +19,7 @@
 
 namespace toms {
 
-class JobSystem {
+class cJobSystem {
 public:
     // workers < 0: hardware threads - 1 (at most 8). Calling start() again changes nothing
     // unless stop() came first.

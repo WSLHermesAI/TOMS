@@ -11,12 +11,12 @@ class QToolBar;
 // The tree of nodes of the current clip. Drag & drop reparents and reorders (list order is the
 // render order among equal `order` values); the Sprite column shows the rest sprite as
 // "name (atlas)"; the eye column toggles the rest `visible`; the Order column shows `order`. Sprites dragged from the Sprites dock onto a node become its children.
-class AnimNodeTree : public QTreeWidget
+class cAnimNodeTree : public QTreeWidget
 {
     Q_OBJECT
 
 public:
-    explicit AnimNodeTree(AnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cAnimNodeTree(cAnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
 protected:
     QStringList mimeTypes() const override;
@@ -26,15 +26,15 @@ protected:
     bool edit(const QModelIndex& l_oIndex, EditTrigger l_eTrigger, QEvent* l_pEvent) override;   // the name only
 
 private:
-    AnimDocument* m_pDoc;
+    cAnimDocument* m_pDoc;
 };
 
-class AnimNodesDock : public QDockWidget
+class cAnimNodesDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    explicit AnimNodesDock(AnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cAnimNodesDock(cAnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
     QToolBar* f_ToolBar() const { return m_pToolBar; }
     void f_BeginRename();
@@ -50,8 +50,8 @@ private:
     void f_PlaybackMenu(const NodePath& l_vPath, const QPoint& l_oGlobalPos);   // the Playback column's menu
     QTreeWidgetItem* f_ItemFor(const NodePath& l_vPath) const;
 
-    AnimDocument* m_pDoc;
-    AnimNodeTree* m_pTree;
+    cAnimDocument* m_pDoc;
+    cAnimNodeTree* m_pTree;
     QToolBar* m_pToolBar;
     QSet<QString> m_oCollapsed;   // path strings
     bool m_bUpdating = false;

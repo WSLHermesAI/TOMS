@@ -14,7 +14,7 @@
 
 namespace animed {
 
-struct MotionRecipe {
+struct sMotionRecipe {
     std::string m_strId;            // "breathe"
     std::string m_strTitle;         // "Breathe"
     std::string m_strDescription;   // one line: what it does
@@ -22,10 +22,10 @@ struct MotionRecipe {
     float m_fPeriod = 1.0f;       // default length, seconds
 };
 // Every recipe, lattice ones first.
-const std::vector<MotionRecipe>& f_MotionRecipes();
-const MotionRecipe* f_FindMotionRecipe(const std::string& l_strId);
+const std::vector<sMotionRecipe>& f_MotionRecipes();
+const sMotionRecipe* f_FindMotionRecipe(const std::string& l_strId);
 
-struct RecipeParams {
+struct sRecipeParams {
     float m_fStart = 0;           // seconds
     float m_fPeriod = 0;          // seconds; 0 = the recipe's default
     float m_fStrength = 1;        // 1 = the recipe's normal size; 0.5 subtle, 2 strong
@@ -35,8 +35,8 @@ struct RecipeParams {
 // Writes the recipe's keys: deform keys on `node` (lattice recipes), or rotation keys on the bones of node's skin, found
 // in `clip` by name (bone recipes). The clip's length grows to fit when it has one. False and `err` when the node does
 // not fit the recipe (no skin, no bone of the skin in the clip, no sprite size) or the id is unknown.
-bool f_ApplyMotionRecipe(toms::anim::Clip& l_oClip, const std::vector<int>& l_vNodePath, const std::string& l_strId,
-                       const RecipeParams& l_oParams, std::string* l_pErr);
+bool f_ApplyMotionRecipe(toms::anim::sClip& l_oClip, const std::vector<int>& l_vNodePath, const std::string& l_strId,
+                       const sRecipeParams& l_oParams, std::string* l_pErr);
 
 // `anim_editor --headless recipe <file.anim> --node <name> --recipe <id> [--clip <name>] [--start s] [--period s]
 // [--strength k] [--out <file.anim>]` writes the recipe into the file (or --out); `--headless recipe --list` lists them.

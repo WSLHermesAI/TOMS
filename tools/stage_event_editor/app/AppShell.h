@@ -16,15 +16,15 @@
 #include <QPointer>
 #include <QStringList>
 
-class EventEditor;
-class StageEditor;
+class cEventEditor;
+class cStageEditor;
 
-class AppShell : public QObject {
+class cAppShell : public QObject {
     Q_OBJECT
 public:
     // The shell's window takes both editors and deletes them with itself.
-    AppShell(StageEditor* l_pStage, EventEditor* l_pEvents, QObject* l_pParent = nullptr);
-    ~AppShell() override;
+    cAppShell(cStageEditor* l_pStage, cEventEditor* l_pEvents, QObject* l_pParent = nullptr);
+    ~cAppShell() override;
 
     // Shows the window with the saved layout; floatEvents: the event editor starts floating (--windows).
     void f_Start(bool l_bFloatEvents = false);
@@ -54,8 +54,8 @@ private:
     bool f_HasUnsaved() const;
     void f_Quit();
 
-    StageEditor* m_pStage;
-    EventEditor* m_pEvents;
+    cStageEditor* m_pStage;
+    cEventEditor* m_pEvents;
     QPointer<QMainWindow> m_oMain;
     QPointer<QDockWidget> m_oStageDock, m_oEventDock;
     bool m_bQuitting = false;

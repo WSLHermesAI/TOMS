@@ -40,8 +40,8 @@ namespace {
 bool f_Near(float l_fA, float l_fB, float l_fEps = 1e-3f) { return std::fabs(l_fA - l_fB) <= l_fEps; }
 
 // A 64x64 page: "dot" 16x16, "wide" 32x16 (2:1), "f0".."f2" flipbook frames.
-toms::AtlasFile f_MakeAtlas() {
-    toms::AtlasFile l_oA;
+toms::sAtlasFile f_MakeAtlas() {
+    toms::sAtlasFile l_oA;
     std::string l_strErr;
     toms::f_ParseAtlas("fx.png\nsize: 64, 64\n"
                      "dot\n  bounds: 0, 0, 16, 16\n"
@@ -52,14 +52,14 @@ toms::AtlasFile f_MakeAtlas() {
     return l_oA;
 }
 
-ParticleFile f_Parse(const std::string& l_strText) {
-    ParticleFile l_oF;
+sParticleFile f_Parse(const std::string& l_strText) {
+    sParticleFile l_oF;
     std::string l_strErr;
     CHECK(f_ParseParticles(l_strText, l_oF, &l_strErr), "parse: %s", l_strErr.c_str());
     return l_oF;
 }
 
-glm::vec2 f_Centre(const Quad& l_oQ) { return {(l_oQ.m_arrCorners[0] + l_oQ.m_arrCorners[4]) / 2, (l_oQ.m_arrCorners[1] + l_oQ.m_arrCorners[5]) / 2}; }
+glm::vec2 f_Centre(const sQuad& l_oQ) { return {(l_oQ.m_arrCorners[0] + l_oQ.m_arrCorners[4]) / 2, (l_oQ.m_arrCorners[1] + l_oQ.m_arrCorners[5]) / 2}; }
 
 void f_TestJson() {
     const std::string l_strFull = R"({
@@ -80,32 +80,32 @@ void f_TestJson() {
           "render": {"blend": {"src": "one", "dst": "invSrcColor"}, "order": 2, "alignToVelocity": true, "oldestOnTop": true}
         }]
       }]})";
-    ParticleFile l_oF = f_Parse(l_strFull);
+    sParticleFile l_oF = f_Parse(l_strFull);
     const std::string l_strOnce = f_ParticlesToJson(l_oF);
-    ParticleFile l_oG = f_Parse(l_strOnce);
+    sParticleFile l_oG = f_Parse(l_strOnce);
     CHECK(f_ParticlesToJson(l_oG) == l_strOnce, "round trip is stable");
-    const Emitter& l_oE = l_oG.m_vEffects[0].m_vEmitters[0];
+    const sEmitter& l_oE = l_oG.m_vEffects[0].m_vEmitters[0];
     CHECK(l_oG.m_vAtlases.size() == 2 && l_oG.m_vAtlases[1].m_strId == "fx", "atlases with ids");
     CHECK(l_oG.m_vEffects[0].m_bLoop && l_oG.m_vEffects[0].m_uSeed == 42 && f_Near(l_oG.m_vEffects[0].m_fPrewarm, 0.5f), "effect fields");
     CHECK(l_oE.m_bLocalSpace && l_oE.m_iMaxParticles == 50 && l_oE.m_vBursts.size() == 2 && l_oE.m_vBursts[1].m_iRepeat == 2, "emitter fields");
-    CHECK(l_oE.m_oShape.m_eType == Shape::Ring && l_oE.m_oShape.m_bOutward && f_Near(l_oE.m_oShape.m_fArcTo, 180), "shape");
+    CHECK(l_oE.m_oShape.m_eType == sShape::Ring && l_oE.m_oShape.m_bOutward && f_Near(l_oE.m_oShape.m_fArcTo, 180), "shape");
     CHECK(l_oE.m_v4Color == glm::vec4(1, 0, 0, 1) && l_oE.m_v4Color2 == glm::vec4(1, 1, 0, 1), "two colours");
-    CHECK(l_oE.m_oColorOverLife.m_vKeys.size() == 2 && l_oE.m_oColorOverLife.m_vKeys[1].m_oEase.m_iKind == Ease::m_iBezier, "bezier ease kept");
+    CHECK(l_oE.m_oColorOverLife.m_vKeys.size() == 2 && l_oE.m_oColorOverLife.m_vKeys[1].m_oEase.m_iKind == sEase::m_iBezier, "bezier ease kept");
     CHECK(l_oE.m_vFrames.size() == 2 && l_oE.m_bFramesByFps && l_oE.m_bRandomFrame, "flipbook");
-    CHECK(l_oE.m_oBlend == Blend::f_Screen() && l_oE.m_oBlend.f_PresetName() == "screen", "custom factors that equal a preset");
+    CHECK(l_oE.m_oBlend == sBlend::f_Screen() && l_oE.m_oBlend.f_PresetName() == "screen", "custom factors that equal a preset");
     CHECK(l_strOnce.find("\"blend\": \"screen\"") != std::string::npos, "written as the preset name");
 
     // Defaults.
-    ParticleFile l_oD = f_Parse(R"({"effects": [{"name": "x", "emitters": [{"name": "m", "sprite": "dot"}]}]})");
-    const Emitter& l_oM = l_oD.m_vEffects[0].m_vEmitters[0];
-    CHECK(l_oM.m_fRate == 10 && l_oM.m_oLife.m_fMin == 1 && l_oM.m_fDirection == -90 && l_oM.m_oSize.m_fMin == 16 && l_oM.m_oBlend == Blend::f_Normal() &&
+    sParticleFile l_oD = f_Parse(R"({"effects": [{"name": "x", "emitters": [{"name": "m", "sprite": "dot"}]}]})");
+    const sEmitter& l_oM = l_oD.m_vEffects[0].m_vEmitters[0];
+    CHECK(l_oM.m_fRate == 10 && l_oM.m_oLife.m_fMin == 1 && l_oM.m_fDirection == -90 && l_oM.m_oSize.m_fMin == 16 && l_oM.m_oBlend == sBlend::f_Normal() &&
               l_oM.m_iMaxParticles == 100 && !l_oM.m_bLocalSpace,
           "defaults");
     CHECK(f_ParticlesToJson(l_oD).find("\"rate\"") == std::string::npos, "defaults are not written");
 
     // Mistakes are errors, with where they are.
     std::string l_strErr;
-    ParticleFile l_oBad;
+    sParticleFile l_oBad;
     CHECK(!f_ParseParticles(R"({"effects": [{"name": "x", "emitters": [{"name": "m", "colour": [1,1,1,1]}]}]})", l_oBad, &l_strErr) &&
               l_strErr.find("colour") != std::string::npos && l_strErr.find("x/") != std::string::npos,
           "unknown field reported with its place: %s", l_strErr.c_str());
@@ -116,20 +116,20 @@ void f_TestJson() {
     CHECK(!f_ParseParticles(R"({"effects": [{"name": "x", "emitters": [{"name": "m", "overLife": {"size": [{"t": 0, "v": 1, "ease": "wobbly"}]}}]}]})",
                           l_oBad, &l_strErr),
           "unknown ease");
-    Blend l_oB;
-    CHECK(Blend::f_FromPreset("multiply", l_oB) && l_oB == Blend::f_Multiply() && !Blend::f_FromPreset("x", l_oB), "presets");
+    sBlend l_oB;
+    CHECK(sBlend::f_FromPreset("multiply", l_oB) && l_oB == sBlend::f_Multiply() && !sBlend::f_FromPreset("x", l_oB), "presets");
 }
 
 // Count how many particles an effect has after `seconds` of 1/60 updates.
-int f_LiveAfter(const Effect& l_oE, float l_fSeconds, uint32_t l_uSeed = 7) {
-    EffectInstance l_oFx;
+int f_LiveAfter(const sEffect& l_oE, float l_fSeconds, uint32_t l_uSeed = 7) {
+    cEffectInstance l_oFx;
     l_oFx.f_Play(&l_oE, l_uSeed);
     for (int l_iI = 0; l_iI < (int)std::lround(l_fSeconds * 60); l_iI++) l_oFx.f_Update(1.0f / 60);
     return l_oFx.f_LiveCount();
 }
 
 void f_TestEmission() {
-    ParticleFile l_oG = f_Parse(R"({"effects": [
+    sParticleFile l_oG = f_Parse(R"({"effects": [
       {"name": "rate", "emitters": [{"name": "m", "sprite": "dot", "life": 100, "emission": {"rate": 10}}]},
       {"name": "burst", "emitters": [{"name": "m", "sprite": "dot", "life": 100,
          "emission": {"rate": 0, "bursts": [{"t": 0.5, "count": 5, "repeat": 2, "interval": 0.25}]}}]},
@@ -141,14 +141,14 @@ void f_TestEmission() {
     ]})");
     CHECK(f_LiveAfter(*l_oG.f_Find("rate"), 1.0f) == 10, "rate 10/s: 10 after 1 s (%d)", f_LiveAfter(*l_oG.f_Find("rate"), 1.0f));
     CHECK(f_LiveAfter(*l_oG.f_Find("rate"), 2.5f) == 25, "25 after 2.5 s");
-    const Effect& l_oBurst = *l_oG.f_Find("burst");
+    const sEffect& l_oBurst = *l_oG.f_Find("burst");
     CHECK(f_LiveAfter(l_oBurst, 0.45f) == 0 && f_LiveAfter(l_oBurst, 0.55f) == 5 && f_LiveAfter(l_oBurst, 0.8f) == 10 &&
               f_LiveAfter(l_oBurst, 1.1f) == 15 && f_LiveAfter(l_oBurst, 3.0f) == 15,
           "burst at 0.5 + 2 repeats every 0.25 s: 0, 5, 10, 15, then no more");
     CHECK(f_LiveAfter(*l_oG.f_Find("cap"), 2.0f) == 7, "maxParticles caps the pool");
     CHECK(f_LiveAfter(*l_oG.f_Find("window"), 0.45f) == 0 && f_LiveAfter(*l_oG.f_Find("window"), 3.0f) == 5, "start 0.5 / stop 1.0: 5 particles");
     {
-        EffectInstance l_oFx;
+        cEffectInstance l_oFx;
         l_oFx.f_Play(l_oG.f_Find("oneshot"), 3);
         bool l_bSawEmitting = false;
         for (int l_iI = 0; l_iI < 30; l_iI++) { l_oFx.f_Update(1.0f / 60); l_bSawEmitting |= l_oFx.f_Emitting(); }
@@ -159,7 +159,7 @@ void f_TestEmission() {
     CHECK(f_LiveAfter(*l_oG.f_Find("loop"), 0.5f) == 4 && f_LiveAfter(*l_oG.f_Find("loop"), 1.5f) == 8 && f_LiveAfter(*l_oG.f_Find("loop"), 2.5f) == 12,
           "a looping effect fires its bursts each time");
     {
-        EffectInstance l_oFx;
+        cEffectInstance l_oFx;
         l_oFx.f_Play(l_oG.f_Find("rate"), 1);
         l_oFx.f_Update(0.5f);
         l_oFx.f_Stop();
@@ -170,18 +170,18 @@ void f_TestEmission() {
         CHECK(l_oFx.f_LiveCount() == 0 && l_oFx.f_Finished(), "stop(true) clears them");
     }
     {   // a long hitch does not simulate forever
-        EffectInstance l_oFx;
+        cEffectInstance l_oFx;
         l_oFx.f_Play(l_oG.f_Find("rate"), 1);
         l_oFx.f_Update(10.0f);
-        CHECK(l_oFx.f_LiveCount() <= 2 && f_Near(l_oFx.f_Time(), EffectInstance::m_iMaxSteps * EffectInstance::m_fStep), "a 10 s update simulates %d steps",
-              EffectInstance::m_iMaxSteps);
+        CHECK(l_oFx.f_LiveCount() <= 2 && f_Near(l_oFx.f_Time(), cEffectInstance::m_iMaxSteps * cEffectInstance::m_fStep), "a 10 s update simulates %d steps",
+              cEffectInstance::m_iMaxSteps);
     }
 }
 
 void f_TestMotionAndQuads() {
-    const toms::AtlasFile l_oAtlas = f_MakeAtlas();
-    const toms::anim::AtlasSet l_oSet(l_oAtlas);
-    ParticleFile l_oF = f_Parse(R"({"effects": [
+    const toms::sAtlasFile l_oAtlas = f_MakeAtlas();
+    const toms::anim::sAtlasSet l_oSet(l_oAtlas);
+    sParticleFile l_oF = f_Parse(R"({"effects": [
       {"name": "fly", "emitters": [{"name": "m", "sprite": "dot", "life": 10, "speed": 60, "direction": 0, "size": 32,
          "emission": {"rate": 0, "bursts": [{"t": 0, "count": 1}]}}]},
       {"name": "fall", "emitters": [{"name": "m", "sprite": "dot", "life": 10, "speed": 0,
@@ -205,10 +205,10 @@ void f_TestMotionAndQuads() {
       {"name": "outward", "emitters": [{"name": "m", "sprite": "dot", "life": 10, "speed": 10, "maxParticles": 200,
          "shape": {"type": "point", "outward": true}, "emission": {"rate": 0, "bursts": [{"t": 0, "count": 200}]}}]}
     ]})");
-    std::vector<Quad> l_vQ;
+    std::vector<sQuad> l_vQ;
     auto l_fnRun = [&](const char* l_pszName, float l_fSeconds, const glm::mat3& l_mat3At = glm::mat3(1.0f)) {
-        static EffectInstance l_oFx;
-        l_oFx = EffectInstance();
+        static cEffectInstance l_oFx;
+        l_oFx = cEffectInstance();
         l_oFx.f_SetTransform(l_mat3At);
         l_oFx.f_Play(l_oF.f_Find(l_pszName), 5);
         for (int l_iI = 0; l_iI < (int)std::lround(l_fSeconds * 60); l_iI++) l_oFx.f_Update(1.0f / 60);
@@ -246,7 +246,7 @@ void f_TestMotionAndQuads() {
     }
     // World space: the particle stays where it was born when the effect moves; local: it follows.
     for (const char* l_pszName : {"world", "local"}) {
-        EffectInstance l_oFx;
+        cEffectInstance l_oFx;
         l_oFx.f_SetTransform(toms::anim::f_Placement(100, 0));
         l_oFx.f_Play(l_oF.f_Find(l_pszName), 1);
         l_oFx.f_Update(1.0f / 60);
@@ -264,24 +264,24 @@ void f_TestMotionAndQuads() {
     l_fnRun("outward", 1.0f);
     {
         int l_arrQuadrant[4] = {0, 0, 0, 0};
-        for (const Quad& l_oQq : l_vQ) { const glm::vec2 l_v2C = f_Centre(l_oQq); l_arrQuadrant[(l_v2C.x > 0 ? 1 : 0) + (l_v2C.y > 0 ? 2 : 0)]++; }
+        for (const sQuad& l_oQq : l_vQ) { const glm::vec2 l_v2C = f_Centre(l_oQq); l_arrQuadrant[(l_v2C.x > 0 ? 1 : 0) + (l_v2C.y > 0 ? 2 : 0)]++; }
         CHECK(l_vQ.size() == 200 && l_arrQuadrant[0] > 30 && l_arrQuadrant[1] > 30 && l_arrQuadrant[2] > 30 && l_arrQuadrant[3] > 30,
               "outward from a point: every direction (%d %d %d %d)", l_arrQuadrant[0], l_arrQuadrant[1], l_arrQuadrant[2], l_arrQuadrant[3]);
     }
 }
 
-std::vector<Quad> f_FrameOf(const Effect& l_oE, uint32_t l_uSeed, float l_fSeconds, const toms::anim::AtlasSet& l_oSet, bool l_bBySeek) {
-    EffectInstance l_oFx;
+std::vector<sQuad> f_FrameOf(const sEffect& l_oE, uint32_t l_uSeed, float l_fSeconds, const toms::anim::sAtlasSet& l_oSet, bool l_bBySeek) {
+    cEffectInstance l_oFx;
     l_oFx.f_SetTransform(toms::anim::f_Placement(10, 20, 1.5f, 30));
     l_oFx.f_Play(&l_oE, l_uSeed);
     if (l_bBySeek) l_oFx.f_Seek(l_fSeconds);
     else for (int l_iI = 0; l_iI < (int)std::lround(l_fSeconds * 60); l_iI++) l_oFx.f_Update(1.0f / 60);
-    std::vector<Quad> l_vQ;
+    std::vector<sQuad> l_vQ;
     l_oFx.f_AppendQuads(l_oSet, glm::mat3(1.0f), nullptr, l_vQ);
     return l_vQ;
 }
 
-bool f_SameQuads(const std::vector<Quad>& l_vA, const std::vector<Quad>& l_vB) {
+bool f_SameQuads(const std::vector<sQuad>& l_vA, const std::vector<sQuad>& l_vB) {
     if (l_vA.size() != l_vB.size()) return false;
     for (size_t l_nI = 0; l_nI < l_vA.size(); l_nI++)
         for (int l_iK = 0; l_iK < 8; l_iK++)
@@ -290,12 +290,12 @@ bool f_SameQuads(const std::vector<Quad>& l_vA, const std::vector<Quad>& l_vB) {
 }
 
 void f_TestSeed() {
-    const toms::AtlasFile l_oAtlas = f_MakeAtlas();
-    const toms::anim::AtlasSet l_oSet(l_oAtlas);
-    ParticleFile l_oF = f_Parse(R"({"effects": [{"name": "spray", "emitters": [{"name": "m", "sprite": "dot", "life": [0.5, 1.5],
+    const toms::sAtlasFile l_oAtlas = f_MakeAtlas();
+    const toms::anim::sAtlasSet l_oSet(l_oAtlas);
+    sParticleFile l_oF = f_Parse(R"({"effects": [{"name": "spray", "emitters": [{"name": "m", "sprite": "dot", "life": [0.5, 1.5],
       "speed": [20, 80], "spread": 60, "size": [4, 12], "spin": [-90, 90], "shape": {"type": "box", "size": [30, 10]},
       "forces": {"gravity": [0, 40], "radial": [-5, 5]}, "emission": {"rate": 40, "bursts": [{"t": 0, "count": [5, 10]}]}}]}]})");
-    const Effect& l_oE = l_oF.m_vEffects[0];
+    const sEffect& l_oE = l_oF.m_vEffects[0];
     const auto l_vA = f_FrameOf(l_oE, 1234, 1.3f, l_oSet, false);
     const auto l_vB = f_FrameOf(l_oE, 1234, 1.3f, l_oSet, false);
     const auto l_vC = f_FrameOf(l_oE, 999, 1.3f, l_oSet, false);
@@ -304,9 +304,9 @@ void f_TestSeed() {
     CHECK(!f_SameQuads(l_vA, l_vC), "another seed: other particles");
     CHECK(f_SameQuads(l_vA, l_vS), "seek(1.3) == play + 78 updates");
     {   // With a prewarm the effect starts at that time: seek(t) lands at t, an earlier t stays at the start.
-        Effect l_oWarm = l_oE;
+        sEffect l_oWarm = l_oE;
         l_oWarm.m_fPrewarm = 1.0f;
-        EffectInstance l_oFx;
+        cEffectInstance l_oFx;
         l_oFx.f_Play(&l_oWarm, 9);
         CHECK(f_Near(l_oFx.f_Time(), 1.0f, 0.02f) && l_oFx.f_LiveCount() > 0, "prewarm 1 s: starts at 1 s with particles");
         l_oFx.f_Seek(1.5f);
@@ -315,7 +315,7 @@ void f_TestSeed() {
         CHECK(f_Near(l_oFx.f_Time(), 1.0f, 0.02f), "seek(0.5) with a 1 s prewarm: stays at 1 s");
     }
     // Odd frame lengths still land on the same steps (fixed 1/60 s steps; time carries over).
-    EffectInstance l_oX, l_oY;
+    cEffectInstance l_oX, l_oY;
     l_oX.f_Play(&l_oE, 5); l_oY.f_Play(&l_oE, 5);
     for (int l_iI = 0; l_iI < 60; l_iI++) l_oX.f_Update(1.0f / 60);
     for (int l_iI = 0; l_iI < 40; l_iI++) l_oY.f_Update(0.025f);
@@ -323,9 +323,9 @@ void f_TestSeed() {
 }
 
 void f_TestCheck() {
-    const toms::AtlasFile l_oAtlas = f_MakeAtlas();
-    const toms::anim::AtlasSet l_oSet(l_oAtlas);
-    ParticleFile l_oF = f_Parse(R"({"effects": [
+    const toms::sAtlasFile l_oAtlas = f_MakeAtlas();
+    const toms::anim::sAtlasSet l_oSet(l_oAtlas);
+    sParticleFile l_oF = f_Parse(R"({"effects": [
       {"name": "x", "emitters": [
         {"name": "a", "sprite": "nope", "stop": 0.5, "start": 1, "life": [2, 1], "maxParticles": 5, "emission": {"rate": 100,
            "bursts": [{"t": 0, "count": 10, "repeat": 3, "interval": 0}]}, "overLife": {"size": [{"t": 0, "v": 1}, {"t": 2, "v": 0}]},
@@ -333,9 +333,9 @@ void f_TestCheck() {
         {"name": "b"}]},
       {"name": "x", "emitters": [{"name": "c", "sprite": "dot"}]}
     ]})");
-    const std::vector<Problem> l_vP = f_CheckParticles(l_oF, &l_oSet);
+    const std::vector<sProblem> l_vP = f_CheckParticles(l_oF, &l_oSet);
     auto l_fnHas = [&](const std::string& l_strText, bool l_bWarning) {
-        for (const Problem& l_oPr : l_vP)
+        for (const sProblem& l_oPr : l_vP)
             if (l_oPr.m_strText.find(l_strText) != std::string::npos && l_oPr.m_bWarning == l_bWarning) return true;
         return false;
     };
@@ -349,7 +349,7 @@ void f_TestCheck() {
     CHECK(l_fnHas("dstAlpha", true), "dstAlpha warning");
     CHECK(l_fnHas("draws nothing", false), "no sprite");
     CHECK(l_fnHas("two effects have this name", false), "duplicate effect names");
-    ParticleFile l_oOk = f_Parse(R"({"effects": [{"name": "fine", "emitters": [{"name": "m", "sprite": "dot"}]}]})");
+    sParticleFile l_oOk = f_Parse(R"({"effects": [{"name": "fine", "emitters": [{"name": "m", "sprite": "dot"}]}]})");
     CHECK(f_CheckParticles(l_oOk, &l_oSet).empty(), "a plain emitter has no problems");
 }
 
@@ -363,9 +363,9 @@ void f_TestExamples() {
     }
     CHECK(!l_strText.empty(), "docs/examples/fx_recipes.particle found (run in assets/)");
     if (l_strText.empty()) return;
-    ParticleFile l_oF = f_Parse(l_strText);
-    std::vector<toms::AtlasFile> l_vAtlases(l_oF.m_vAtlases.size());
-    toms::anim::AtlasSet l_oSet;
+    sParticleFile l_oF = f_Parse(l_strText);
+    std::vector<toms::sAtlasFile> l_vAtlases(l_oF.m_vAtlases.size());
+    toms::anim::sAtlasSet l_oSet;
     const std::string l_strDir = l_strPath.substr(0, l_strPath.find_last_of('/') + 1);
     for (size_t l_nI = 0; l_nI < l_oF.m_vAtlases.size(); l_nI++) {
         std::ifstream l_oIn(l_strDir + l_oF.m_vAtlases[l_nI].m_strPath, std::ios::binary);
@@ -374,12 +374,12 @@ void f_TestExamples() {
         CHECK(toms::f_ParseAtlas(l_oSs.str(), l_vAtlases[l_nI], &l_strErr), "atlas %s: %s", l_oF.m_vAtlases[l_nI].m_strPath.c_str(), l_strErr.c_str());
         l_oSet.f_Add(l_vAtlases[l_nI], l_oF.m_vAtlases[l_nI].m_strId);
     }
-    for (const Problem& l_oP : f_CheckParticles(l_oF, &l_oSet))
+    for (const sProblem& l_oP : f_CheckParticles(l_oF, &l_oSet))
         CHECK(false, "%s %s: %s", l_oP.m_bWarning ? "warning" : "error", l_oP.m_strWhere.c_str(), l_oP.m_strText.c_str());
     CHECK(l_oF.m_vEffects.size() >= 8, "the recipes have their effects (%zu)", l_oF.m_vEffects.size());
     // Each one plays 2 s and draws something.
-    for (const Effect& l_oE : l_oF.m_vEffects) {
-        EffectInstance l_oFx;
+    for (const sEffect& l_oE : l_oF.m_vEffects) {
+        cEffectInstance l_oFx;
         l_oFx.f_Play(&l_oE, 11);
         int l_iMost = 0;
         for (int l_iI = 0; l_iI < 120; l_iI++) { l_oFx.f_Update(1.0f / 60); l_iMost = std::max(l_iMost, l_oFx.f_LiveCount()); }
@@ -388,7 +388,7 @@ void f_TestExamples() {
 }
 
 // A renderer that "has" GPU particles: it records what EffectInstance asks of it.
-struct GpuRecorder : IRenderer {
+struct sGpuRecorder : cIRenderer {
     int m_iCreated = 0, m_iReleased = 0, m_iDraws = 0, m_iQuads = 0;
     long long m_i64Spawned = 0, m_i64Steps = 0;
     uint32_t m_uLastCapacity = 0, m_uLastFrames = 0;
@@ -396,14 +396,14 @@ struct GpuRecorder : IRenderer {
     void f_LoadSprites(const std::vector<std::vector<uint8_t>>&, uint32_t, uint32_t) override {}
     void f_LoadSpriteAtlas(const std::vector<uint8_t>&, uint32_t, uint32_t, const std::string&) override {}
     void begin() override {}
-    void f_DrawSprite(const Quad&) override { m_iQuads++; }
+    void f_DrawSprite(const sQuad&) override { m_iQuads++; }
     void end() override {}
     uint32_t f_Width() const override { return 1024; }
     uint32_t f_Height() const override { return 768; }
     bool f_SupportsGpuParticles() const override { return true; }
     uint32_t f_CreateGpuParticles(uint32_t l_uCapacity) override { m_uLastCapacity = l_uCapacity; return uint32_t(++m_iCreated); }
     void f_ReleaseGpuParticles(uint32_t) override { m_iReleased++; }
-    void f_DrawGpuParticles(const GpuParticleFrame& l_oF) override {
+    void f_DrawGpuParticles(const sGpuParticleFrame& l_oF) override {
         m_iDraws++;
         m_i64Spawned += l_oF.m_uSpawnCount;
         m_i64Steps += l_oF.m_uSteps;
@@ -412,15 +412,15 @@ struct GpuRecorder : IRenderer {
 };
 
 void f_TestGpuSimulation() {
-    const toms::AtlasFile l_oAtlas = f_MakeAtlas();
-    const toms::anim::AtlasSet l_oSet(l_oAtlas);
-    ParticleFile l_oF = f_Parse(R"({"effects": [{"name": "g", "duration": 3, "emitters": [
+    const toms::sAtlasFile l_oAtlas = f_MakeAtlas();
+    const toms::anim::sAtlasSet l_oSet(l_oAtlas);
+    sParticleFile l_oF = f_Parse(R"({"effects": [{"name": "g", "duration": 3, "emitters": [
       {"name": "big", "sprite": "dot", "maxParticles": 400, "life": [0.2, 1.3], "speed": [10, 50], "spread": 180,
        "emission": {"rate": 300, "bursts": [{"t": 0.5, "count": 150}]}},
       {"name": "small", "flipbook": {"frames": ["f0", "f1"]}, "maxParticles": 50, "life": 0.5, "emission": {"rate": 40}}]}]})");
-    const Effect& l_oE = l_oF.m_vEffects[0];
-    GpuRecorder l_oGpu;
-    EffectInstance l_oOnGpu, l_oOnCpu;
+    const sEffect& l_oE = l_oF.m_vEffects[0];
+    sGpuRecorder l_oGpu;
+    cEffectInstance l_oOnGpu, l_oOnCpu;
     l_oOnGpu.f_SetGpuSimulation(&l_oGpu, 100);   // "big" (400) on the GPU, "small" (50) on the CPU
     l_oOnGpu.f_Play(&l_oE, 21);
     l_oOnCpu.f_Play(&l_oE, 21);
@@ -448,23 +448,23 @@ void f_TestGpuSimulation() {
     // The pool cap holds on the GPU too: never more live than maxParticles.
     CHECK(l_iMost <= 400, "never above maxParticles");
     // Threshold 0 = never; a renderer without compute = never.
-    EffectInstance l_oNever;
+    cEffectInstance l_oNever;
     l_oNever.f_SetGpuSimulation(&l_oGpu, 0);
     l_oNever.f_Play(&l_oE, 1);
     CHECK(l_oNever.f_GpuEmitters() == 0, "threshold 0: everything on the CPU");
-    struct NoCompute : GpuRecorder {
+    struct sNoCompute : sGpuRecorder {
         bool f_SupportsGpuParticles() const override { return false; }
     } l_oPlain;
-    EffectInstance l_oNoCompute;
+    cEffectInstance l_oNoCompute;
     l_oNoCompute.f_SetGpuSimulation(&l_oPlain, 1);
     l_oNoCompute.f_Play(&l_oE, 1);
     CHECK(l_oNoCompute.f_GpuEmitters() == 0, "a renderer without GPU particles: everything on the CPU");
     // The editor's per-emitter choice: "gpu" below the threshold, "cpu" above it.
-    ParticleFile l_oForced = f_Parse(R"({"effects": [{"name": "f", "emitters": [
+    sParticleFile l_oForced = f_Parse(R"({"effects": [{"name": "f", "emitters": [
       {"name": "small", "sprite": "dot", "maxParticles": 10, "simulation": "gpu"},
       {"name": "big", "sprite": "dot", "maxParticles": 100000, "simulation": "cpu"},
       {"name": "auto", "sprite": "dot", "maxParticles": 100000}]}]})");
-    EffectInstance l_oChosen;
+    cEffectInstance l_oChosen;
     l_oChosen.f_SetGpuSimulation(&l_oGpu, 5000);
     l_oChosen.f_Play(&l_oForced.m_vEffects[0], 1);
     CHECK(l_oChosen.f_GpuEmitter(0) && !l_oChosen.f_GpuEmitter(1) && l_oChosen.f_GpuEmitter(2),
@@ -474,7 +474,7 @@ void f_TestGpuSimulation() {
     CHECK(f_ParticlesToJson(l_oForced).find("\"simulation\": \"gpu\"") != std::string::npos &&
               f_ParticlesToJson(l_oForced).find("\"simulation\": \"auto\"") == std::string::npos,
           "written when not auto");
-    ParticleFile l_oBad;
+    sParticleFile l_oBad;
     std::string l_strErr;
     CHECK(!f_ParseParticles(R"({"effects": [{"name": "x", "emitters": [{"name": "m", "simulation": "fast"}]}]})", l_oBad, &l_strErr),
           "simulation: an unknown value is an error");
@@ -487,17 +487,17 @@ void f_TestGpuSimulation() {
 // Not a pass/fail check (machines differ): the cost of 2000 and 30000 live particles per frame,
 // simulation and quad building apart, printed.
 void f_Benchmark() {
-    const toms::AtlasFile l_oAtlas = f_MakeAtlas();
-    const toms::anim::AtlasSet l_oSet(l_oAtlas);
+    const toms::sAtlasFile l_oAtlas = f_MakeAtlas();
+    const toms::anim::sAtlasSet l_oSet(l_oAtlas);
     for (int l_iCount : {2000, 30000}) {
         const std::string l_strN = std::to_string(l_iCount);
-        ParticleFile l_oF = f_Parse(R"({"effects": [{"name": "b", "emitters": [{"name": "m", "sprite": "dot", "maxParticles": )" + l_strN + R"(,
+        sParticleFile l_oF = f_Parse(R"({"effects": [{"name": "b", "emitters": [{"name": "m", "sprite": "dot", "maxParticles": )" + l_strN + R"(,
           "life": 4, "speed": [20, 60], "spread": 180, "spin": [-90, 90], "emission": {"rate": 0, "bursts": [{"t": 0, "count": )" + l_strN + R"(}]},
           "overLife": {"color": [{"t": 0, "v": [1, 1, 1, 1]}, {"t": 1, "v": [1, 1, 1, 0]}], "size": [{"t": 0, "v": 1}, {"t": 1, "v": 2}]},
           "forces": {"gravity": [0, 30], "drag": 0.5, "tangential": [-10, 10]}}]}]})");
-        EffectInstance l_oFx;
+        cEffectInstance l_oFx;
         l_oFx.f_Play(&l_oF.m_vEffects[0], 3);
-        std::vector<Quad> l_vQ;
+        std::vector<sQuad> l_vQ;
         l_vQ.reserve(size_t(l_iCount));
         const int l_iFrames = 120;
         double l_dSimMs = 0, l_dQuadMs = 0;

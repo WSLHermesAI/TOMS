@@ -30,7 +30,7 @@ QString f_Tr(const char* l_pszS) { return QCoreApplication::translate("LanguageT
 int main(int l_iArgc, char** l_pArgv) {
     QApplication l_oApp(l_iArgc, l_pArgv);
     Language::f_Init();
-    f_Check(Language::f_Current() == Language::Lang::English, "starts in English (TOMS_LANGUAGE=en)");
+    f_Check(Language::f_Current() == Language::eLang::English, "starts in English (TOMS_LANGUAGE=en)");
     f_Check(Language::f_DictionarySize() > 1000, "the Chinese dictionaries are built in (> 1000 entries)");
     f_Check(Language::f_Chinese(QStringLiteral("&File")) == QStringLiteral("檔案(&F)") &&
               Language::f_English(QStringLiteral("檔案(&F)")) == QStringLiteral("&File"),
@@ -63,7 +63,7 @@ int main(int l_iArgc, char** l_pArgv) {
           "the toggle is visible, inside the menu bar");
 
     l_pToggle->click();
-    f_Check(Language::f_Current() == Language::Lang::Chinese, "the toggle switches to Chinese");
+    f_Check(Language::f_Current() == Language::eLang::Chinese, "the toggle switches to Chinese");
     f_Check(l_pFile->title() == QStringLiteral("檔案(&F)") && l_pSave->text() == QStringLiteral("儲存(&S)"), "menus and actions");
     f_Check(l_pLabel->text() == QStringLiteral("名稱") && l_pLabel->toolTip() == QStringLiteral("刪除"), "labels and tool tips");
     f_Check(l_pCombo->itemText(0) == QStringLiteral("棋盤格") && l_pCombo->itemText(1) == QStringLiteral("黑") &&
@@ -78,7 +78,7 @@ int main(int l_iArgc, char** l_pArgv) {
     f_Check(l_pToggle->text() == QStringLiteral("English"), "the toggle now offers English");
 
     l_pToggle->click();
-    f_Check(Language::f_Current() == Language::Lang::English && l_pFile->title() == QStringLiteral("&File") &&
+    f_Check(Language::f_Current() == Language::eLang::English && l_pFile->title() == QStringLiteral("&File") &&
               l_pLabel->text() == QStringLiteral("Name") && l_pCombo->itemText(0) == QStringLiteral("Checker") &&
               l_pSpin->specialValueText() == QStringLiteral("auto") && l_oW.windowTitle() == QStringLiteral("TOMS Font Tool") &&
               f_Tr("Name") == QStringLiteral("Name"),

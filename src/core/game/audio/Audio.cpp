@@ -9,45 +9,45 @@
 
 #include "../../engine/vfs.h"   // Android: sounds ship INSIDE the APK
 
-struct ma_engine_wrapper { ma_engine m_oE; };
+struct sMaEngineWrapper { ma_engine m_oE; };
 
 namespace {
 void* g_pLastSound = nullptr;    // the ma_sound f_Play made last (f_PlayOwned takes it)
 bool g_bBackgroundMuted = false;
-Audio* g_pLiveAudio = nullptr;   // the engine now in use (a session that restarts makes a new one)
+sAudio* g_pLiveAudio = nullptr;   // the engine now in use (a session that restarts makes a new one)
 }
 
-void Audio::f_ApplyVolume() {
-    if (m_bOk && m_pEngine) ma_engine_set_volume(&((ma_engine_wrapper*)m_pEngine)->m_oE, g_bBackgroundMuted ? 0.0f : m_fMaster);
+void sAudio::f_ApplyVolume() {
+    if (m_bOk && m_pEngine) ma_engine_set_volume(&((sMaEngineWrapper*)m_pEngine)->m_oE, g_bBackgroundMuted ? 0.0f : m_fMaster);
 }
 
-void Audio::f_SetBackgroundMuted(bool l_bMuted) {
+void sAudio::f_SetBackgroundMuted(bool l_bMuted) {
     if (l_bMuted == g_bBackgroundMuted) return;
     g_bBackgroundMuted = l_bMuted;
     fprintf(stderr, "[audio] %s\n", l_bMuted ? "muted: running in the background" : "back in the foreground: sound on");
     if (g_pLiveAudio) g_pLiveAudio->f_ApplyVolume();
 }
 
-bool Audio::f_BackgroundMuted() { return g_bBackgroundMuted; }
+bool sAudio::f_BackgroundMuted() { return g_bBackgroundMuted; }
 
 namespace {
 // A music track: its file's bytes, read through the VFS as every platform can, decoded while it plays.
-struct MusicTrack {
+struct sMusicTrack {
     std::string m_strBytes;
     ma_decoder m_oDecoder;
     ma_sound m_oSound;
 };
 }  // namespace
 
-bool Audio::f_Init(PathOfKey l_fnPathOf) {
+bool sAudio::f_Init(PathOfKey l_fnPathOf) {
     m_fnPathOf = std::move(l_fnPathOf);
-    m_pEngine = new ma_engine_wrapper();
-    ma_engine* l_pE = &((ma_engine_wrapper*)m_pEngine)->m_oE;
+    m_pEngine = new sMaEngineWrapper();
+    ma_engine* l_pE = &((sMaEngineWrapper*)m_pEngine)->m_oE;
     ma_result l_eR = ma_engine_init(NULL, l_pE);
     if (l_eR != MA_SUCCESS) {
         fprintf(stderr, "[audio] no device (%d) -- sound disabled\n", (int)l_eR);
         m_bOk = false;
-        delete (ma_engine_wrapper*)m_pEngine; m_pEngine = nullptr;
+        delete (sMaEngineWrapper*)m_pEngine; m_pEngine = nullptr;
         return false;
     }
     m_bOk = true;
@@ -63,8 +63,8 @@ namespace {
 // effects, so each one is read through vfs and decoded from memory; the decoder and the sound must
 // outlive playback, hence this pool, reaped when each sound finishes. Held in the file (not in Audio)
 // so no header or call-site changes are needed for a platform-specific detail.
-struct LiveSfx { ma_sound* m_pSound; ma_decoder* m_pDecoder; };
-std::vector<LiveSfx>& f_LiveSfx() { static std::vector<LiveSfx> l_vV; return l_vV; }
+struct sLiveSfx { ma_sound* m_pSound; ma_decoder* m_pDecoder; };
+std::vector<sLiveSfx>& f_LiveSfx() { static std::vector<sLiveSfx> l_vV; return l_vV; }
 std::map<uint32_t, ma_sound*>& f_OwnedSfx() { static std::map<uint32_t, ma_sound*> l_mapM; return l_mapM; }   // f_PlayOwned's ids
 
 void f_ForgetOwned(ma_sound* l_pS) {
@@ -108,13 +108,13 @@ void f_ReapPitched() {
 }  // namespace
 #endif
 
-void Audio::f_Play(const std::string& l_strKey) { f_Play(l_strKey, 1.0f, 1.0f); }
+void sAudio::f_Play(const std::string& l_strKey) { f_Play(l_strKey, 1.0f, 1.0f); }
 
 namespace {
 uint32_t g_uNextOwned = 0;
 }
 
-uint32_t Audio::f_PlayOwned(const std::string& l_strKey, float l_fPitch, float l_fVolume) {
+uint32_t sAudio::f_PlayOwned(const std::string& l_strKey, float l_fPitch, float l_fVolume) {
     if (!m_bOk || !m_pEngine) return 0;
     // its own ma_sound (never the engine's fire-and-forget one, which cannot be stopped): f_Play notes the one it made
     g_pLastSound = nullptr;
@@ -129,21 +129,21 @@ uint32_t Audio::f_PlayOwned(const std::string& l_strKey, float l_fPitch, float l
     return g_uNextOwned;
 }
 
-void Audio::f_StopOwned(uint32_t l_uId, int l_iFadeMs) {
+void sAudio::f_StopOwned(uint32_t l_uId, int l_iFadeMs) {
     auto l_itIt = f_OwnedSfx().find(l_uId);
     if (l_itIt == f_OwnedSfx().end()) return;   // ended already (reaped)
     if (l_iFadeMs > 0) ma_sound_stop_with_fade_in_milliseconds(l_itIt->second, (ma_uint64)l_iFadeMs);
     else ma_sound_stop(l_itIt->second);
 }
 
-bool Audio::f_OwnedPlaying(uint32_t l_uId) const {
+bool sAudio::f_OwnedPlaying(uint32_t l_uId) const {
     auto l_itIt = f_OwnedSfx().find(l_uId);
     return l_itIt != f_OwnedSfx().end() && !ma_sound_at_end(l_itIt->second) && ma_sound_is_playing(l_itIt->second);
 }
 
-void Audio::f_Play(const std::string& l_strKey, float l_fPitch, float l_fVolume) {
+void sAudio::f_Play(const std::string& l_strKey, float l_fPitch, float l_fVolume) {
     if (!m_bOk || !m_pEngine) return;
-    ma_engine* l_pE = &((ma_engine_wrapper*)m_pEngine)->m_oE;
+    ma_engine* l_pE = &((sMaEngineWrapper*)m_pEngine)->m_oE;
     const std::string l_strPath = m_fnPathOf(l_strKey);
 #if defined(__ANDROID__)
     f_ReapFinished();
@@ -182,9 +182,9 @@ void Audio::f_Play(const std::string& l_strKey, float l_fPitch, float l_fVolume)
 #endif
 }
 
-void Audio::f_ReapMusic(bool l_bAll) {
+void sAudio::f_ReapMusic(bool l_bAll) {
     for (size_t l_nI = m_vFadingMusic.size(); l_nI-- > 0;) {
-        MusicTrack* l_pT = (MusicTrack*)m_vFadingMusic[l_nI];
+        sMusicTrack* l_pT = (sMusicTrack*)m_vFadingMusic[l_nI];
         if (!l_bAll && ma_sound_is_playing(&l_pT->m_oSound)) continue;
         ma_sound_uninit(&l_pT->m_oSound);
         ma_decoder_uninit(&l_pT->m_oDecoder);
@@ -193,24 +193,24 @@ void Audio::f_ReapMusic(bool l_bAll) {
     }
 }
 
-void Audio::f_StopMusic(int l_iFadeOutMs) {
+void sAudio::f_StopMusic(int l_iFadeOutMs) {
     m_strMusicKey.clear();
     if (!m_pMusic) return;
-    MusicTrack* l_pT = (MusicTrack*)m_pMusic;
+    sMusicTrack* l_pT = (sMusicTrack*)m_pMusic;
     if (l_iFadeOutMs > 0) ma_sound_stop_with_fade_in_milliseconds(&l_pT->m_oSound, (ma_uint64)l_iFadeOutMs);
     else ma_sound_stop(&l_pT->m_oSound);
     m_vFadingMusic.push_back(m_pMusic);
     m_pMusic = nullptr;
 }
 
-void Audio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFadeInMs) {
+void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFadeInMs) {
     if (l_strKey == m_strMusicKey) return;
     f_StopMusic(l_iFadeInMs);
     m_strMusicKey = l_strKey;
     if (!m_bOk || !m_pEngine) return;
     f_ReapMusic(false);
     const std::string l_strPath = m_fnPathOf(l_strKey);
-    MusicTrack* l_pT = new MusicTrack();
+    sMusicTrack* l_pT = new sMusicTrack();
     if (!toms::f_VfsReadAll(l_strPath, l_pT->m_strBytes)) {
         fprintf(stderr, "[audio] cannot read %s\n", l_strPath.c_str());
         delete l_pT;
@@ -223,7 +223,7 @@ void Audio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFad
         delete l_pT;
         return;
     }
-    l_eR = ma_sound_init_from_data_source(&((ma_engine_wrapper*)m_pEngine)->m_oE, &l_pT->m_oDecoder, MA_SOUND_FLAG_NO_SPATIALIZATION, NULL, &l_pT->m_oSound);
+    l_eR = ma_sound_init_from_data_source(&((sMaEngineWrapper*)m_pEngine)->m_oE, &l_pT->m_oDecoder, MA_SOUND_FLAG_NO_SPATIALIZATION, NULL, &l_pT->m_oSound);
     if (l_eR != MA_SUCCESS) {
         fprintf(stderr, "[audio] cannot play %s (%d)\n", l_strPath.c_str(), (int)l_eR);
         ma_decoder_uninit(&l_pT->m_oDecoder);
@@ -237,16 +237,16 @@ void Audio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFad
     m_pMusic = l_pT;
 }
 
-bool Audio::f_MusicPlaying() const {
-    return m_pMusic && ma_sound_is_playing(&((MusicTrack*)m_pMusic)->m_oSound);
+bool sAudio::f_MusicPlaying() const {
+    return m_pMusic && ma_sound_is_playing(&((sMusicTrack*)m_pMusic)->m_oSound);
 }
 
-void Audio::f_SetVolume(float l_fV) {
+void sAudio::f_SetVolume(float l_fV) {
     m_fMaster = l_fV;
     f_ApplyVolume();
 }
 
-Audio::~Audio() {
+sAudio::~sAudio() {
     if (g_pLiveAudio == this) g_pLiveAudio = nullptr;
     f_StopMusic(0);
     if (m_pEngine) f_ReapMusic(true);
@@ -255,5 +255,5 @@ Audio::~Audio() {
     f_PitchedSfx().clear();
 #endif
     f_OwnedSfx().clear();   // (their sounds are gone with the lists above)
-    if (m_pEngine) { ma_engine_uninit(&((ma_engine_wrapper*)m_pEngine)->m_oE); delete (ma_engine_wrapper*)m_pEngine; }
+    if (m_pEngine) { ma_engine_uninit(&((sMaEngineWrapper*)m_pEngine)->m_oE); delete (sMaEngineWrapper*)m_pEngine; }
 }

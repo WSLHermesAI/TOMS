@@ -22,14 +22,14 @@
 
 namespace toms {
 
-struct AtlasPage {
+struct sAtlasPage {
     std::string m_strFile;
     int m_iW = 0, m_iH = 0;
     std::string m_strFormat, m_strFilter, m_strRepeat;
     bool m_bPma = false;
 };
 
-struct AtlasRegion {
+struct sAtlasRegion {
     std::string m_strName;
     int m_iPage = 0;
     int m_iX = 0, m_iY = 0, m_iW = 0, m_iH = 0;     // pixels in the page; w/h unrotated (a rotated region covers h x w)
@@ -47,21 +47,21 @@ struct AtlasRegion {
     float m_arrUv[4] = {0, 0, 0, 0};         // u0, v0, u1, v1 (v down), set when the page size is known
 };
 
-struct AtlasFile {
-    std::vector<AtlasPage> m_vPages;
-    std::vector<AtlasRegion> m_vRegions;
+struct sAtlasFile {
+    std::vector<sAtlasPage> m_vPages;
+    std::vector<sAtlasRegion> m_vRegions;
     std::unordered_map<std::string, int> m_mapByName;
 
-    const AtlasRegion* f_Find(const std::string& l_strName) const {
+    const sAtlasRegion* f_Find(const std::string& l_strName) const {
         auto l_itIt = m_mapByName.find(l_strName);
         return l_itIt == m_mapByName.end() ? nullptr : &m_vRegions[(size_t)l_itIt->second];
     }
     // (Re)computes every region's uv from the page sizes; call again if a page's size was only
     // known after its image was loaded.
     void f_ComputeUVs() {
-        for (AtlasRegion& l_oR : m_vRegions) {
+        for (sAtlasRegion& l_oR : m_vRegions) {
             if (l_oR.m_iPage < 0 || l_oR.m_iPage >= (int)m_vPages.size()) continue;
-            const AtlasPage& l_oP = m_vPages[(size_t)l_oR.m_iPage];
+            const sAtlasPage& l_oP = m_vPages[(size_t)l_oR.m_iPage];
             if (l_oP.m_iW <= 0 || l_oP.m_iH <= 0) continue;
             const int l_iPw = l_oR.m_bRotated ? l_oR.m_iH : l_oR.m_iW, l_iPh = l_oR.m_bRotated ? l_oR.m_iW : l_oR.m_iH;
             l_oR.m_arrUv[0] = (float)l_oR.m_iX / l_oP.m_iW;
@@ -103,14 +103,14 @@ inline void f_Ints(const std::vector<std::string>& l_vV, int* l_pOut, size_t l_n
 
 }  // namespace atlas_detail
 
-inline bool f_ParseAtlas(const std::string& l_strText, AtlasFile& l_oOut, std::string* l_pErr = nullptr) {
+inline bool f_ParseAtlas(const std::string& l_strText, sAtlasFile& l_oOut, std::string* l_pErr = nullptr) {
     using namespace atlas_detail;
-    l_oOut = AtlasFile();
+    l_oOut = sAtlasFile();
     bool l_bExpectPage = true;
-    AtlasRegion* l_pCur = nullptr;
+    sAtlasRegion* l_pCur = nullptr;
     // Raw offsets per region (old/new formats keep y from the bottom), resolved after parsing.
-    struct Raw { bool m_bHasOrig = false, m_bHasOffset = false; int m_iOffX = 0, m_iOffYUp = 0; };
-    std::vector<Raw> l_vRaw;
+    struct sRaw { bool m_bHasOrig = false, m_bHasOffset = false; int m_iOffX = 0, m_iOffYUp = 0; };
+    std::vector<sRaw> l_vRaw;
     size_t l_nPos = 0;
     int l_iLineNo = 0;
     while (l_nPos <= l_strText.size()) {
@@ -128,18 +128,18 @@ inline bool f_ParseAtlas(const std::string& l_strText, AtlasFile& l_oOut, std::s
         const size_t l_nColon = l_strLine.find(':');
         if (l_nColon == std::string::npos) {
             if (l_bExpectPage) {
-                AtlasPage l_oP;
+                sAtlasPage l_oP;
                 l_oP.m_strFile = l_strLine;
                 l_oOut.m_vPages.push_back(l_oP);
                 l_bExpectPage = false;
                 l_pCur = nullptr;
             } else {
                 if (l_oOut.m_vPages.empty()) { if (l_pErr) *l_pErr = "line " + std::to_string(l_iLineNo) + ": region before any page"; return false; }
-                AtlasRegion l_oR;
+                sAtlasRegion l_oR;
                 l_oR.m_strName = l_strLine;
                 l_oR.m_iPage = (int)l_oOut.m_vPages.size() - 1;
                 l_oOut.m_vRegions.push_back(l_oR);
-                l_vRaw.push_back(Raw());
+                l_vRaw.push_back(sRaw());
                 l_pCur = &l_oOut.m_vRegions.back();
             }
             continue;
@@ -149,7 +149,7 @@ inline bool f_ParseAtlas(const std::string& l_strText, AtlasFile& l_oOut, std::s
         const std::string l_strValue = f_Trim(l_strLine.substr(l_nColon + 1));
         const std::vector<std::string> l_vV = f_SplitValues(l_strValue);
         if (!l_pCur) {
-            AtlasPage& l_oP = l_oOut.m_vPages.back();
+            sAtlasPage& l_oP = l_oOut.m_vPages.back();
             if (l_strKey == "size" && l_vV.size() >= 2) { l_oP.m_iW = f_ToInt(l_vV[0]); l_oP.m_iH = f_ToInt(l_vV[1]); }
             else if (l_strKey == "format") l_oP.m_strFormat = l_strValue;
             else if (l_strKey == "filter") l_oP.m_strFilter = l_strValue;
@@ -157,8 +157,8 @@ inline bool f_ParseAtlas(const std::string& l_strText, AtlasFile& l_oOut, std::s
             else if (l_strKey == "pma") l_oP.m_bPma = l_strValue == "true";
             continue;   // unknown page fields are ignored
         }
-        Raw& l_oRw = l_vRaw.back();
-        AtlasRegion& l_oR = *l_pCur;
+        sRaw& l_oRw = l_vRaw.back();
+        sAtlasRegion& l_oR = *l_pCur;
         int l_arrT[4] = {0, 0, 0, 0};
         if (l_strKey == "bounds") { f_Ints(l_vV, l_arrT, 4); l_oR.m_iX = l_arrT[0]; l_oR.m_iY = l_arrT[1]; l_oR.m_iW = l_arrT[2]; l_oR.m_iH = l_arrT[3]; }
         else if (l_strKey == "xy") { f_Ints(l_vV, l_arrT, 2); l_oR.m_iX = l_arrT[0]; l_oR.m_iY = l_arrT[1]; }
@@ -176,7 +176,7 @@ inline bool f_ParseAtlas(const std::string& l_strText, AtlasFile& l_oOut, std::s
         // anything else (pad, custom fields of other tools) is ignored
     }
     for (size_t l_nI = 0; l_nI < l_oOut.m_vRegions.size(); l_nI++) {
-        AtlasRegion& l_oR = l_oOut.m_vRegions[l_nI];
+        sAtlasRegion& l_oR = l_oOut.m_vRegions[l_nI];
         if (!l_vRaw[l_nI].m_bHasOrig) { l_oR.m_iOrigW = l_oR.m_iW; l_oR.m_iOrigH = l_oR.m_iH; }
         l_oR.m_iOffX = l_vRaw[l_nI].m_iOffX;
         l_oR.m_iOffY = l_vRaw[l_nI].m_bHasOffset ? l_oR.m_iOrigH - l_vRaw[l_nI].m_iOffYUp - l_oR.m_iH : 0;
@@ -203,11 +203,11 @@ inline std::string f_RmlSpriteName(const std::string& l_strName) {
 
 // One @spritesheet per page. pageDir is where the page images are, as seen from the RCSS
 // document's folder (e.g. "../atlas/"). Image regions and child sprites alike are listed.
-inline std::string f_RmlSpritesheets(const AtlasFile& l_oA, const std::string& l_strPageDir) {
+inline std::string f_RmlSpritesheets(const sAtlasFile& l_oA, const std::string& l_strPageDir) {
     std::string l_strOut = "/* made by the game from its sprite atlas (tools/atlas) at start-up */\n";
     for (size_t l_nP = 0; l_nP < l_oA.m_vPages.size(); l_nP++) {
         l_strOut += "@spritesheet atlas-page" + std::to_string(l_nP) + "\n{\n    src: " + l_strPageDir + l_oA.m_vPages[l_nP].m_strFile + ";\n";
-        for (const AtlasRegion& l_oR : l_oA.m_vRegions) {
+        for (const sAtlasRegion& l_oR : l_oA.m_vRegions) {
             if (l_oR.m_iPage != (int)l_nP) continue;
             const int l_iPw = l_oR.m_bRotated ? l_oR.m_iH : l_oR.m_iW, l_iPh = l_oR.m_bRotated ? l_oR.m_iW : l_oR.m_iH;
             l_strOut += "    " + f_RmlSpriteName(l_oR.m_strName) + ": " + std::to_string(l_oR.m_iX) + "px " + std::to_string(l_oR.m_iY) + "px " +

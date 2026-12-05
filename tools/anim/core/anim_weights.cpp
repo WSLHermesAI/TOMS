@@ -88,7 +88,7 @@ float f_BoneWeight(const std::vector<float>& l_vWeights, size_t l_nV, int l_iBon
     return l_fW;
 }
 
-void f_PaintWeights(std::vector<float>& l_vWeights, int l_iBoneCount, int l_iBone, WeightBrush l_eMode, const std::vector<float>& l_vAmount,
+void f_PaintWeights(std::vector<float>& l_vWeights, int l_iBoneCount, int l_iBone, eWeightBrush l_eMode, const std::vector<float>& l_vAmount,
                   const std::vector<uint16_t>& l_vTriangles, const std::vector<float>* l_pFallback)
 {
     const size_t l_nVerts = l_vAmount.size();
@@ -99,7 +99,7 @@ void f_PaintWeights(std::vector<float>& l_vWeights, int l_iBoneCount, int l_iBon
     }
 
     std::vector<std::vector<uint16_t>> l_vNeighbours;
-    if (l_eMode == WeightBrush::Smooth) {
+    if (l_eMode == eWeightBrush::Smooth) {
         l_vNeighbours.resize(l_nVerts);
         for (size_t l_nT = 0; l_nT + 2 < l_vTriangles.size(); l_nT += 3)
             for (int l_iE = 0; l_iE < 3; l_iE++) {
@@ -118,10 +118,10 @@ void f_PaintWeights(std::vector<float>& l_vWeights, int l_iBoneCount, int l_iBon
         f_Expand(l_vBefore, l_nV, l_iBoneCount, l_vDense);
         const float l_fW = l_vDense[size_t(l_iBone)];
         switch (l_eMode) {
-        case WeightBrush::Add:
+        case eWeightBrush::Add:
             f_SetShare(l_vDense, l_iBone, l_fW + (1.0f - l_fW) * l_fA);
             break;
-        case WeightBrush::Subtract: {
+        case eWeightBrush::Subtract: {
             const float l_fTarget = l_fW * (1.0f - l_fA);
             if (!f_SetShare(l_vDense, l_iBone, l_fTarget) && l_pFallback) {
                 // Only this bone moves the vertex: the removed share goes to the fallback's other bones.
@@ -135,7 +135,7 @@ void f_PaintWeights(std::vector<float>& l_vWeights, int l_iBoneCount, int l_iBon
             }
             break;
         }
-        case WeightBrush::Smooth: {
+        case eWeightBrush::Smooth: {
             if (l_vNeighbours[l_nV].empty()) break;
             std::vector<float> l_vAvg(size_t(l_iBoneCount), 0.0f);
             for (uint16_t l_u16N : l_vNeighbours[l_nV]) {

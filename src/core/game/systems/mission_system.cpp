@@ -4,41 +4,41 @@
 
 namespace toms {
 
-const char* f_ToString(MissionKind l_eK) {
+const char* f_ToString(eMissionKind l_eK) {
     switch (l_eK) {
-        case MissionKind::Side:  return "side";
-        case MissionKind::Daily: return toms::mission::g_pszDaily;
-        case MissionKind::Once:  return toms::mission::g_pszOnce;
+        case eMissionKind::Side:  return "side";
+        case eMissionKind::Daily: return toms::mission::g_pszDaily;
+        case eMissionKind::Once:  return toms::mission::g_pszOnce;
     }
     return "side";
 }
 
-MissionKind f_MissionKindFromString(const std::string& l_strS) {
-    if (l_strS == toms::mission::g_pszDaily) return MissionKind::Daily;
-    if (l_strS == toms::mission::g_pszOnce)  return MissionKind::Once;
-    return MissionKind::Side;
+eMissionKind f_MissionKindFromString(const std::string& l_strS) {
+    if (l_strS == toms::mission::g_pszDaily) return eMissionKind::Daily;
+    if (l_strS == toms::mission::g_pszOnce)  return eMissionKind::Once;
+    return eMissionKind::Side;
 }
 
-const char* f_ToString(MissionState l_eS) {
+const char* f_ToString(eMissionState l_eS) {
     switch (l_eS) {
-        case MissionState::Locked:    return toms::mission::g_pszLocked;
-        case MissionState::Available: return toms::mission::g_pszAvailable;
-        case MissionState::Active:    return toms::mission::g_pszActive;
-        case MissionState::Completed: return toms::mission::g_pszCompleted;
-        case MissionState::Claimed:   return toms::mission::g_pszClaimed;
+        case eMissionState::Locked:    return toms::mission::g_pszLocked;
+        case eMissionState::Available: return toms::mission::g_pszAvailable;
+        case eMissionState::Active:    return toms::mission::g_pszActive;
+        case eMissionState::Completed: return toms::mission::g_pszCompleted;
+        case eMissionState::Claimed:   return toms::mission::g_pszClaimed;
     }
     return toms::mission::g_pszLocked;
 }
 
-MissionState f_MissionStateFromString(const std::string& l_strS) {
-    if (l_strS == toms::mission::g_pszAvailable) return MissionState::Available;
-    if (l_strS == toms::mission::g_pszActive)    return MissionState::Active;
-    if (l_strS == toms::mission::g_pszCompleted) return MissionState::Completed;
-    if (l_strS == toms::mission::g_pszClaimed)   return MissionState::Claimed;
-    return MissionState::Locked;
+eMissionState f_MissionStateFromString(const std::string& l_strS) {
+    if (l_strS == toms::mission::g_pszAvailable) return eMissionState::Available;
+    if (l_strS == toms::mission::g_pszActive)    return eMissionState::Active;
+    if (l_strS == toms::mission::g_pszCompleted) return eMissionState::Completed;
+    if (l_strS == toms::mission::g_pszClaimed)   return eMissionState::Claimed;
+    return eMissionState::Locked;
 }
 
-nlohmann::json f_ToJson(const MissionDefinition& l_oD) {
+nlohmann::json f_ToJson(const sMissionDefinition& l_oD) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszMissionId] = l_oD.m_strMissionId;
     l_jJ[toms::field::g_pszKind] = f_ToString(l_oD.m_eKind);
@@ -51,8 +51,8 @@ nlohmann::json f_ToJson(const MissionDefinition& l_oD) {
     return l_jJ;
 }
 
-MissionDefinition f_MissionDefinitionFromJson(const nlohmann::json& l_jJ) {
-    MissionDefinition l_oD;
+sMissionDefinition f_MissionDefinitionFromJson(const nlohmann::json& l_jJ) {
+    sMissionDefinition l_oD;
     if (!l_jJ.is_object()) return l_oD;
     l_oD.m_strMissionId = l_jJ.value(toms::field::g_pszMissionId, std::string());
     l_oD.m_eKind = f_MissionKindFromString(l_jJ.value(toms::field::g_pszKind, std::string("side")));
@@ -70,7 +70,7 @@ MissionDefinition f_MissionDefinitionFromJson(const nlohmann::json& l_jJ) {
     return l_oD;
 }
 
-nlohmann::json f_ToJson(const MissionTracker& l_oT) {
+nlohmann::json f_ToJson(const sMissionTracker& l_oT) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszMissionId] = l_oT.m_strMissionId;
     l_jJ[toms::field::g_pszState] = f_ToString(l_oT.m_eState);
@@ -79,8 +79,8 @@ nlohmann::json f_ToJson(const MissionTracker& l_oT) {
     return l_jJ;
 }
 
-MissionTracker f_MissionTrackerFromJson(const nlohmann::json& l_jJ) {
-    MissionTracker l_oT;
+sMissionTracker f_MissionTrackerFromJson(const nlohmann::json& l_jJ) {
+    sMissionTracker l_oT;
     if (!l_jJ.is_object()) return l_oT;
     l_oT.m_strMissionId = l_jJ.value(toms::field::g_pszMissionId, std::string());
     l_oT.m_eState = f_MissionStateFromString(l_jJ.value(toms::field::g_pszState, std::string(toms::mission::g_pszLocked)));
@@ -89,22 +89,22 @@ MissionTracker f_MissionTrackerFromJson(const nlohmann::json& l_jJ) {
     return l_oT;
 }
 
-void f_RollDailyReset(MissionTracker& l_oTracker, const MissionDefinition& l_oDef, const std::string& l_strToday) {
-    if (l_oDef.m_eKind != MissionKind::Daily) return;           // side/once missions never reset
+void f_RollDailyReset(sMissionTracker& l_oTracker, const sMissionDefinition& l_oDef, const std::string& l_strToday) {
+    if (l_oDef.m_eKind != eMissionKind::Daily) return;           // side/once missions never reset
     if (l_oTracker.m_strLastResetDate == l_strToday) return;             // already rolled for today
     l_oTracker.m_iProgress = 0;
-    l_oTracker.m_eState = MissionState::Available;
+    l_oTracker.m_eState = eMissionState::Available;
     l_oTracker.m_strLastResetDate = l_strToday;
 }
 
-void f_ApplyProgressEvent(MissionTracker& l_oTracker, const MissionDefinition& l_oDef,
+void f_ApplyProgressEvent(sMissionTracker& l_oTracker, const sMissionDefinition& l_oDef,
                          const std::string& l_strEventType, const std::string& l_strTargetId) {
-    if (l_oTracker.m_eState != MissionState::Active) return;      // only active missions gain progress
+    if (l_oTracker.m_eState != eMissionState::Active) return;      // only active missions gain progress
     if (l_oDef.m_oObjective.m_strType != l_strEventType) return;
     if (l_oDef.m_oObjective.m_strTargetId != l_strTargetId) return;
     if (l_oTracker.m_iProgress >= l_oDef.m_oObjective.m_iCount) return;    // already capped
     l_oTracker.m_iProgress++;
-    if (l_oTracker.m_iProgress >= l_oDef.m_oObjective.m_iCount) l_oTracker.m_eState = MissionState::Completed;
+    if (l_oTracker.m_iProgress >= l_oDef.m_oObjective.m_iCount) l_oTracker.m_eState = eMissionState::Completed;
 }
 
 } // namespace toms

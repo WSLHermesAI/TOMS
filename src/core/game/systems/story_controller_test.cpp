@@ -9,7 +9,7 @@ static int g_iFail = 0;
 #define CHECK(cond, msg) do { if(!(cond)){ printf("FAIL: %s\n", msg); g_iFail++; } } while(0)
 
 int main() {
-    MetaSaveData l_oMeta;
+    sMetaSaveData l_oMeta;
     CHECK(l_oMeta.m_iCurrentBeat == 0, "fresh MetaSaveData starts at beat 0");
     CHECK(!f_HasStoryFlag(l_oMeta, "anything"), "fresh MetaSaveData has no story flags set");
 

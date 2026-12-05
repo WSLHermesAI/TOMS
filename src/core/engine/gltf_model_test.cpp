@@ -41,7 +41,7 @@ bool f_Near(float l_fA, float l_fB, float l_fEps = 1e-4f) { return std::fabs(l_f
 bool f_Near3(const glm::vec3& l_v3A, const glm::vec3& l_v3B, float l_fEps = 1e-4f) { return glm::length(l_v3A - l_v3B) <= l_fEps; }
 float f_AngleDeg(const glm::quat& l_qQ) { return glm::degrees(2.0f * std::acos(std::fabs(std::clamp(l_qQ.w, -1.0f, 1.0f)))); }
 
-bool f_Load(const char* l_pszName, Model& l_oM) {
+bool f_Load(const char* l_pszName, sModel& l_oM) {
     std::string l_strErr;
     for (const char* l_pszDir : {"../tests/gltf/", "tests/gltf/"})
         if (f_LoadModel(std::string(l_pszDir) + l_pszName, l_oM, &l_strErr)) return true;
@@ -50,16 +50,16 @@ bool f_Load(const char* l_pszName, Model& l_oM) {
 }
 
 void f_TestSkin() {
-    Model l_oM;
+    sModel l_oM;
     CHECK(f_Load("skin_tube.gltf", l_oM), "skin_tube.gltf loads");
     if (l_oM.m_vMeshes.empty()) return;
-    const Primitive& l_oP = l_oM.m_vMeshes[0].m_vPrimitives[0];
+    const sPrimitive& l_oP = l_oM.m_vMeshes[0].m_vPrimitives[0];
     CHECK(l_oM.m_vSkins.size() == 1 && l_oM.m_vSkins[0].m_vJoints.size() == 3, "one skin, 3 joints");
     CHECK(l_oP.f_Skinned() && l_oP.m_vPosition.size() == 13 * 16 && !l_oP.m_vColor.empty(), "skinned tube: 208 vertices with colours");
     CHECK(l_oM.m_vAnimations.size() == 2 && l_oM.m_vAnimations[0].m_strName == "bend" && l_oM.m_vAnimations[1].m_strName == "wave", "animations bend, wave");
     CHECK(f_Near(l_oM.m_vAnimations[0].m_fDuration, 2.0f), "bend lasts 2 s");
 
-    Pose l_oPose;
+    cPose l_oPose;
     l_oPose.f_Bind(&l_oM);
     std::vector<glm::mat4> l_vJoints;
     l_oPose.f_JointMatrices(0, l_vJoints);
@@ -95,14 +95,14 @@ void f_TestSkin() {
 }
 
 void f_TestMorph() {
-    Model l_oM;
+    sModel l_oM;
     CHECK(f_Load("morph_cube.gltf", l_oM), "morph_cube.gltf loads");
     if (l_oM.m_vMeshes.empty()) return;
-    const Mesh& l_oMesh = l_oM.m_vMeshes[0];
+    const sMesh& l_oMesh = l_oM.m_vMeshes[0];
     CHECK(l_oMesh.m_vPrimitives[0].m_vTargets.size() == 2 && l_oMesh.m_vWeights.size() == 2, "2 morph targets");
     CHECK(l_oMesh.m_vTargetNames.size() == 2 && l_oMesh.m_vTargetNames[0] == "bulge" && l_oMesh.m_vTargetNames[1] == "squash", "target names from extras");
     CHECK(l_oM.f_MorphTargetCount() == 2, "morphTargetCount");
-    Pose l_oPose;
+    cPose l_oPose;
     l_oPose.f_Bind(&l_oM);
     l_oPose.f_Apply(0, 1.0f);
     CHECK(f_Near(l_oPose.f_Weights(0)[0], 1.0f) && f_Near(l_oPose.f_Weights(0)[1], 0.0f), "breathe at 1 s: bulge 1, squash 0");
@@ -126,39 +126,39 @@ void f_TestMorph() {
 }
 
 void f_TestInstancing() {
-    Model l_oM;
+    sModel l_oM;
     CHECK(f_Load("instancing.gltf", l_oM), "instancing.gltf loads (EXT_mesh_gpu_instancing is required by the file)");
     if (l_oM.m_vNodes.empty()) return;
     CHECK(l_oM.m_vNodes[0].m_vInstances.size() == 100 && l_oM.f_InstanceCount() == 100, "100 instances");
     CHECK(f_Near3(glm::vec3(l_oM.m_vNodes[0].m_vInstances[0][3]), {-4.5f, 0.25f, -4.5f}), "instance 0 translation");
     CHECK(l_oM.m_vIgnoredExtensions.empty(), "no ignored extensions");
-    Pose l_oPose;
+    cPose l_oPose;
     l_oPose.f_Bind(&l_oM);
     glm::vec3 l_v3Mn, l_v3Mx;
     CHECK(l_oPose.f_Bounds(l_v3Mn, l_v3Mx) && l_v3Mn.x < -4.6f && l_v3Mx.x > 4.6f && l_v3Mn.z < -4.6f && l_v3Mx.z > 4.6f, "bounds cover every instance");
 }
 
 void f_TestMaterials() {
-    Model l_oM;
+    sModel l_oM;
     CHECK(f_Load("pbr_materials.gltf", l_oM), "pbr_materials.gltf loads");
     if (l_oM.m_vMaterials.size() < 30) return;
     CHECK(f_Near(l_oM.m_vMaterials[0].m_fMetallic, 0.0f) && f_Near(l_oM.m_vMaterials[0].m_fRoughness, 0.05f), "sphere 0: metallic 0, roughness 0.05");
     CHECK(f_Near(l_oM.m_vMaterials[24].m_fMetallic, 1.0f) && f_Near(l_oM.m_vMaterials[24].m_fRoughness, 1.0f), "sphere 24: metallic 1, roughness 1");
-    const Material& l_oEm = l_oM.m_vMaterials[25];
+    const sMaterial& l_oEm = l_oM.m_vMaterials[25];
     CHECK(f_Near3(l_oEm.m_v3Emissive, {2.0f, 1.2f, 0.2f}), "emissive x KHR_materials_emissive_strength 2");
-    const Material& l_oChk = l_oM.m_vMaterials[26];
+    const sMaterial& l_oChk = l_oM.m_vMaterials[26];
     CHECK(l_oChk.m_oBaseColorTex.f_Valid() && f_Near(l_oChk.m_oBaseColorTex.m_v2Scale.x, 2.0f), "checker: texture with KHR_texture_transform scale 2");
     CHECK(l_oM.m_vTextures.size() == 1 && l_oM.m_vTextures[0].m_bSrgb && l_oM.m_vTextures[0].m_bNearest, "base colour texture: sRGB, nearest");
     CHECK(l_oM.m_vImages.size() == 1 && l_oM.m_vImages[0].m_iWidth == 64 && l_oM.m_vImages[0].m_vRgba.size() == 64 * 64 * 4, "embedded PNG decoded, 64x64");
     CHECK(l_oM.m_vImages[0].m_vRgba[0] == 235 && l_oM.m_vImages[0].m_vRgba[(31 * 64 + 31) * 4 + 2] == 255, "pixels: checker + blue cross");
-    CHECK(l_oM.m_vMaterials[27].m_eAlphaMode == AlphaMode::Mask && l_oM.m_vMaterials[27].m_bDoubleSided, "mask, double-sided");
-    CHECK(l_oM.m_vMaterials[28].m_eAlphaMode == AlphaMode::Blend && f_Near(l_oM.m_vMaterials[28].m_v4BaseColor.a, 0.45f), "blend, alpha 0.45");
+    CHECK(l_oM.m_vMaterials[27].m_eAlphaMode == eAlphaMode::Mask && l_oM.m_vMaterials[27].m_bDoubleSided, "mask, double-sided");
+    CHECK(l_oM.m_vMaterials[28].m_eAlphaMode == eAlphaMode::Blend && f_Near(l_oM.m_vMaterials[28].m_v4BaseColor.a, 0.45f), "blend, alpha 0.45");
     CHECK(l_oM.m_vMaterials[29].m_bUnlit, "KHR_materials_unlit");
     CHECK(l_oM.m_vWarnings.empty(), "no warnings");
 }
 
 void f_TestErrors() {
-    Model l_oM;
+    sModel l_oM;
     std::string l_strErr;
     CHECK(!f_LoadModel("../tests/gltf/does_not_exist.gltf", l_oM, &l_strErr) && !l_strErr.empty(), "a missing file: %s", l_strErr.c_str());
     const char* l_pszDraco = R"({"asset":{"version":"2.0"},"extensionsUsed":["KHR_draco_mesh_compression"],
@@ -181,11 +181,11 @@ void f_TestErrors() {
     CHECK(f_LoadModelFromMemory(l_pszSpec, std::strlen(l_pszSpec), ".", l_oM) && l_oM.m_vIgnoredExtensions.empty() && l_oM.m_vMaterials.size() == 2,
           "KHR_materials_specular + _ior read (drawn, not ignored)");
     if (l_oM.m_vMaterials.size() == 2 && l_oM.m_vTextures.size() == 2) {
-        const Material& l_oS = l_oM.m_vMaterials[0];
+        const sMaterial& l_oS = l_oM.m_vMaterials[0];
         CHECK(f_Near(l_oS.m_fSpecular, 0.5f) && f_Near3(l_oS.m_v3SpecularColor, {2.0f, 1.0f, 0.0f}) && f_Near(l_oS.m_fIor, 1.8f), "specular factors and ior");
         CHECK(l_oS.m_oSpecularTex.m_iTexture == 0 && l_oS.m_oSpecularColorTex.m_iTexture == 1 && !l_oM.m_vTextures[0].m_bSrgb && l_oM.m_vTextures[1].m_bSrgb,
               "specular textures: the colour texture is sRGB, the factor texture (alpha) is not");
-        const Material& l_oD = l_oM.m_vMaterials[1];
+        const sMaterial& l_oD = l_oM.m_vMaterials[1];
         CHECK(f_Near(l_oD.m_fSpecular, 1.0f) && f_Near3(l_oD.m_v3SpecularColor, {1.0f, 1.0f, 1.0f}) && f_Near(l_oD.m_fIor, 1.5f) && !l_oD.m_oSpecularTex.f_Valid(),
               "without the extensions: specular 1, colour white, ior 1.5 (F0 0.04)");
     }
@@ -199,13 +199,13 @@ void f_TestErrors() {
     CHECK(f_LoadModelFromMemory(l_pszLights, std::strlen(l_pszLights), ".", l_oM) && l_oM.m_vLights.size() == 1 && l_oM.m_vIgnoredExtensions.empty(),
           "KHR_lights_punctual: one light, not ignored");
     if (l_oM.m_vLights.size() == 1) {
-        const Light& l_oL = l_oM.m_vLights[0];
-        CHECK(l_oL.m_eType == Light::Type::Spot && f_Near(l_oL.m_fIntensity, 40.0f) && f_Near(l_oL.m_fRange, 12.0f) && f_Near(l_oL.m_fInnerCone, 0.2f) &&
+        const sLight& l_oL = l_oM.m_vLights[0];
+        CHECK(l_oL.m_eType == sLight::eType::Spot && f_Near(l_oL.m_fIntensity, 40.0f) && f_Near(l_oL.m_fRange, 12.0f) && f_Near(l_oL.m_fInnerCone, 0.2f) &&
                   f_Near(l_oL.m_fOuterCone, 0.5f) && f_Near3(l_oL.m_v3Color, {1.0f, 0.5f, 0.25f}),
               "spot light: colour, intensity, range, cones");
-        Pose l_oPose;
+        cPose l_oPose;
         l_oPose.f_Bind(&l_oM);
-        const std::vector<PlacedLight> l_vPlaced = l_oPose.f_Lights();
+        const std::vector<sPlacedLight> l_vPlaced = l_oPose.f_Lights();
         CHECK(l_vPlaced.size() == 1 && f_Near3(l_vPlaced[0].m_v3Position, {1, 4, 2}) && f_Near3(l_vPlaced[0].m_v3Direction, {0, -1, 0}, 1e-4f),
               "placed by its node: at (1, 4, 2), shining down -Y");
     }
@@ -219,15 +219,15 @@ void f_TestErrors() {
                  {"camera":1,"translation":[0,30,0],"rotation":[-0.7071068,0,0,0.7071068]}]})";
     CHECK(f_LoadModelFromMemory(l_pszCams, std::strlen(l_pszCams), ".", l_oM) && l_oM.m_vCameras.size() == 2, "two cameras");
     if (l_oM.m_vCameras.size() == 2) {
-        const Camera& l_oA = l_oM.m_vCameras[0];
-        const Camera& l_oB = l_oM.m_vCameras[1];
+        const sCamera& l_oA = l_oM.m_vCameras[0];
+        const sCamera& l_oB = l_oM.m_vCameras[1];
         CHECK(l_oA.m_bPerspective && f_Near(l_oA.m_fYfov, 0.9f) && f_Near(l_oA.m_fZnear, 0.5f) && f_Near(l_oA.m_fZfar, 500.0f) && f_Near(l_oA.m_fAspectRatio, 1.5f) &&
                   l_oA.m_strName == "car",
               "perspective: fov, near, far, aspect; unnamed -> its parent's name (%s)", l_oA.m_strName.c_str());
         CHECK(!l_oB.m_bPerspective && f_Near(l_oB.m_fXmag, 4.0f) && f_Near(l_oB.m_fYmag, 3.0f) && l_oB.m_strName == "top", "orthographic: xmag, ymag, name");
-        Pose l_oPose;
+        cPose l_oPose;
         l_oPose.f_Bind(&l_oM);
-        const std::vector<PlacedCamera> l_vPlaced = l_oPose.f_Cameras();
+        const std::vector<sPlacedCamera> l_vPlaced = l_oPose.f_Cameras();
         CHECK(l_vPlaced.size() == 2 && f_Near3(glm::vec3(l_vPlaced[0].m_mat4World[3]), {10, 2, 5}) && f_Near(glm::length(glm::vec3(l_vPlaced[0].m_mat4World[0])), 1.0f),
               "placed: at (10, 2, 5) through its parent, the node's x20 scale taken out");
         CHECK(l_vPlaced.size() == 2 && f_Near3(-glm::vec3(l_vPlaced[1].m_mat4World[2]), {0, -1, 0}, 1e-4f), "the top camera looks straight down");
@@ -260,7 +260,7 @@ static void f_TestUnicodePaths() {
         l_oF << l_pszJson;
     }
     const std::string l_strPath = (l_oDir / fs::u8path("Unicode❤♻Test.gltf")).u8string();
-    Model l_oM;
+    sModel l_oM;
     std::string l_strError;
     CHECK(f_LoadModel(l_strPath, l_oM, &l_strError) && l_oM.f_VertexCount() == 3, "a .gltf with a non-ASCII name and .bin loads (%s)", l_strError.c_str());
     fs::remove_all(l_oDir, l_oEc);

@@ -31,8 +31,8 @@
 #include <set>
 
 using namespace animed;
-using toms::anim::Ease;
-using toms::anim::Node;
+using toms::anim::sEase;
+using toms::anim::sNode;
 
 namespace {
 
@@ -47,16 +47,16 @@ bool f_SelftestRunning() { return qApp && qApp->property("toms.selftest").toBool
 int f_ColumnChannel(int l_iCol)
 {
     switch (l_iCol) {
-    case AnimKeyListDock::ColPos: return int(Channel::Pos);
-    case AnimKeyListDock::ColRot: return int(Channel::Rot);
-    case AnimKeyListDock::ColScale: return int(Channel::Scale);
-    case AnimKeyListDock::ColColor: return int(Channel::Color);
-    case AnimKeyListDock::ColSprite: return int(Channel::Sprite);
-    case AnimKeyListDock::ColVisible: return int(Channel::Visible);
-    case AnimKeyListDock::ColEvent: return int(Channel::Event);
-    case AnimKeyListDock::ColDeform: return int(Channel::Deform);
-    case AnimKeyListDock::ColFx: return int(Channel::Fx);
-    case AnimKeyListDock::ColTrail: return int(Channel::Trail);
+    case cAnimKeyListDock::ColPos: return int(eChannel::Pos);
+    case cAnimKeyListDock::ColRot: return int(eChannel::Rot);
+    case cAnimKeyListDock::ColScale: return int(eChannel::Scale);
+    case cAnimKeyListDock::ColColor: return int(eChannel::Color);
+    case cAnimKeyListDock::ColSprite: return int(eChannel::Sprite);
+    case cAnimKeyListDock::ColVisible: return int(eChannel::Visible);
+    case cAnimKeyListDock::ColEvent: return int(eChannel::Event);
+    case cAnimKeyListDock::ColDeform: return int(eChannel::Deform);
+    case cAnimKeyListDock::ColFx: return int(eChannel::Fx);
+    case cAnimKeyListDock::ColTrail: return int(eChannel::Trail);
     default: return -1;
     }
 }
@@ -78,10 +78,10 @@ QIcon f_Swatch(const glm::vec4& l_v4C)
 
 // Inline editors: combos for sprite / visible / ease, a line edit for the rest. Committing goes
 // through AnimKeyListDock::commitCell (after the editor closed, since it rebuilds the table).
-class KeyCellDelegate : public QStyledItemDelegate
+class cKeyCellDelegate : public QStyledItemDelegate
 {
 public:
-    KeyCellDelegate(AnimKeyListDock* l_pDock, AnimDocument* l_pDoc)
+    cKeyCellDelegate(cAnimKeyListDock* l_pDock, cAnimDocument* l_pDoc)
         : QStyledItemDelegate(l_pDock)
         , m_pDock(l_pDock)
         , m_pDoc(l_pDoc)
@@ -91,8 +91,8 @@ public:
     QWidget* createEditor(QWidget* l_pParent, const QStyleOptionViewItem& l_oOption, const QModelIndex& l_oIndex) const override
     {
         switch (l_oIndex.column()) {
-        case AnimKeyListDock::ColIndex: return nullptr;
-        case AnimKeyListDock::ColSprite: {
+        case cAnimKeyListDock::ColIndex: return nullptr;
+        case cAnimKeyListDock::ColSprite: {
             auto* l_pC = new QComboBox(l_pParent);
             l_pC->setEditable(true);
             l_pC->addItem(m_pDoc->f_SpriteDisplay(std::string()));
@@ -100,12 +100,12 @@ public:
             l_pC->setMaxVisibleItems(20);
             return l_pC;
         }
-        case AnimKeyListDock::ColVisible: {
+        case cAnimKeyListDock::ColVisible: {
             auto* l_pC = new QComboBox(l_pParent);
             l_pC->addItems({QStringLiteral("true"), QStringLiteral("false")});
             return l_pC;
         }
-        case AnimKeyListDock::ColEase: {
+        case cAnimKeyListDock::ColEase: {
             auto* l_pC = new QComboBox(l_pParent);
             l_pC->setEditable(true);
             for (const std::string& l_strN : toms::anim::f_EaseNames()) l_pC->addItem(f_Qs(l_strN));
@@ -136,20 +136,20 @@ public:
         else if (auto* l_pE = qobject_cast<QLineEdit*>(l_pEditor)) l_oText = l_pE->text();
         if (l_oText == l_oIndex.data(g_iEditRole).toString() && l_oIndex.data(Qt::DisplayRole).toString() != g_oNoKey) return;   // unchanged
         const int l_iRow = l_oIndex.row(), l_iCol = l_oIndex.column();
-        AnimKeyListDock* l_pDock = m_pDock;
+        cAnimKeyListDock* l_pDock = m_pDock;
         QTimer::singleShot(0, l_pDock, [l_pDock, l_iRow, l_iCol, l_oText] { l_pDock->f_CommitCell(l_iRow, l_iCol, l_oText); });
     }
 
 private:
-    AnimKeyListDock* m_pDock;
-    AnimDocument* m_pDoc;
+    cAnimKeyListDock* m_pDock;
+    cAnimDocument* m_pDoc;
 };
 
 }  // namespace
 
 // ---- AnimKeyListDock ----------------------------------------------------------------------------
 
-AnimKeyListDock::AnimKeyListDock(AnimDocument* l_pDoc, QWidget* l_pParent)
+cAnimKeyListDock::cAnimKeyListDock(cAnimDocument* l_pDoc, QWidget* l_pParent)
     : QDockWidget(tr("Keys"), l_pParent)
     , m_pDoc(l_pDoc)
     , m_pTable(new QTableWidget(0, ColCount, this))
@@ -169,17 +169,17 @@ AnimKeyListDock::AnimKeyListDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     m_pTable->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed);
     m_pTable->setAlternatingRowColors(true);
     m_pTable->setShowGrid(false);
-    m_pTable->setItemDelegate(new KeyCellDelegate(this, l_pDoc));
+    m_pTable->setItemDelegate(new cKeyCellDelegate(this, l_pDoc));
     m_pTable->setWordWrap(false);
 
     m_pToolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_pToolBar->setIconSize(QSize(16, 16));
-    QAction* l_pIns = m_pToolBar->addAction(Icons::f_Icon(Icons::Id::KeyOn), tr("Insert"), this, &AnimKeyListDock::f_InsertKey);
+    QAction* l_pIns = m_pToolBar->addAction(Icons::f_Icon(Icons::eId::KeyOn), tr("Insert"), this, &cAnimKeyListDock::f_InsertKey);
     l_pIns->setToolTip(tr("Insert a key at the playhead (all interpolated channels when 'Key all channels together' is on, "
                        "else the channel of the current column)"));
     auto* l_pDelButton = new QToolButton(m_pToolBar);
     l_pDelButton->setText(tr("Delete"));
-    l_pDelButton->setIcon(Icons::f_Icon(Icons::Id::Remove));
+    l_pDelButton->setIcon(Icons::f_Icon(Icons::eId::Remove));
     l_pDelButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     l_pDelButton->setPopupMode(QToolButton::MenuButtonPopup);
     auto* l_pDelMenu = new QMenu(l_pDelButton);
@@ -188,23 +188,23 @@ AnimKeyListDock::AnimKeyListDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     l_pDelButton->setMenu(l_pDelMenu);
     l_pDelButton->setDefaultAction(l_pDelAll);
     l_pDelButton->setText(tr("Delete"));
-    l_pDelButton->setIcon(Icons::f_Icon(Icons::Id::Remove));
+    l_pDelButton->setIcon(Icons::f_Icon(Icons::eId::Remove));
     m_pToolBar->addWidget(l_pDelButton);
     m_pToolBar->addSeparator();
-    m_pToolBar->addAction(tr("Set Time…"), this, &AnimKeyListDock::f_SetTimeDialog)
+    m_pToolBar->addAction(tr("Set Time…"), this, &cAnimKeyListDock::f_SetTimeDialog)
         ->setToolTip(tr("Move the selected rows (they keep their spacing)"));
-    m_pToolBar->addAction(tr("Even"), this, &AnimKeyListDock::f_EvenSpacing)
+    m_pToolBar->addAction(tr("Even"), this, &cAnimKeyListDock::f_EvenSpacing)
         ->setToolTip(tr("Spread the selected rows evenly between the first and the last selected"));
-    m_pToolBar->addAction(tr("Rescale…"), this, &AnimKeyListDock::f_RescaleDialog)
+    m_pToolBar->addAction(tr("Rescale…"), this, &cAnimKeyListDock::f_RescaleDialog)
         ->setToolTip(tr("Scale every key time of the node or of the whole clip to a new duration"));
     m_pToolBar->addSeparator();
-    m_pToolBar->addAction(tr("Ramp…"), this, &AnimKeyListDock::f_RampDialog)
+    m_pToolBar->addAction(tr("Ramp…"), this, &cAnimKeyListDock::f_RampDialog)
         ->setToolTip(tr("Set a channel on the first and last selected rows and interpolate linearly between (MPDI AverageAssign)"));
-    m_pToolBar->addAction(tr("Fade In"), this, &AnimKeyListDock::f_FadeIn)->setToolTip(tr("Alpha 0 → 1 over the selected rows"));
-    m_pToolBar->addAction(tr("Fade Out"), this, &AnimKeyListDock::f_FadeOut)->setToolTip(tr("Alpha 1 → 0 over the selected rows"));
-    m_pToolBar->addAction(Icons::f_Icon(Icons::Id::SpriteNode), tr("Sprite Seq"), this, &AnimKeyListDock::f_SpriteSequence)
+    m_pToolBar->addAction(tr("Fade In"), this, &cAnimKeyListDock::f_FadeIn)->setToolTip(tr("Alpha 0 → 1 over the selected rows"));
+    m_pToolBar->addAction(tr("Fade Out"), this, &cAnimKeyListDock::f_FadeOut)->setToolTip(tr("Alpha 1 → 0 over the selected rows"));
+    m_pToolBar->addAction(Icons::f_Icon(Icons::eId::SpriteNode), tr("Sprite Seq"), this, &cAnimKeyListDock::f_SpriteSequence)
         ->setToolTip(tr("Sprite keys on the selected rows, cycling the sprites selected in the Sprites dock"));
-    m_pToolBar->addAction(tr("Ease…"), this, &AnimKeyListDock::f_SetEaseDialog)
+    m_pToolBar->addAction(tr("Ease…"), this, &cAnimKeyListDock::f_SetEaseDialog)
         ->setToolTip(tr("Set the ease of every interpolated key in the selected rows"));
     m_pToolBar->addSeparator();
     m_pTogether = new QCheckBox(tr("Key animated channels together"), m_pToolBar);
@@ -222,11 +222,11 @@ AnimKeyListDock::AnimKeyListDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     l_pL->addWidget(m_pTable, 1);
     setWidget(l_pBody);
 
-    connect(l_pDoc, &AnimDocument::f_FileChanged, this, &AnimKeyListDock::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_SelectionChanged, this, &AnimKeyListDock::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_ClipChanged, this, &AnimKeyListDock::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_AtlasChanged, this, &AnimKeyListDock::f_Rebuild);   // sprite cells show the atlas
-    connect(l_pDoc, &AnimDocument::f_TimeChanged, this, &AnimKeyListDock::f_MarkPlayhead);
+    connect(l_pDoc, &cAnimDocument::f_FileChanged, this, &cAnimKeyListDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_SelectionChanged, this, &cAnimKeyListDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_ClipChanged, this, &cAnimKeyListDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_AtlasChanged, this, &cAnimKeyListDock::f_Rebuild);   // sprite cells show the atlas
+    connect(l_pDoc, &cAnimDocument::f_TimeChanged, this, &cAnimKeyListDock::f_MarkPlayhead);
     connect(m_pTable, &QTableWidget::currentCellChanged, this, [this](int l_iRow, int, int l_iPrevRow, int) {
         if (!m_bUpdating && l_iRow >= 0 && l_iRow != l_iPrevRow && l_iRow < int(m_vTimes.size())) m_pDoc->f_SetTime(m_vTimes[size_t(l_iRow)]);
     });
@@ -236,7 +236,7 @@ AnimKeyListDock::AnimKeyListDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     f_Rebuild();
 }
 
-void AnimKeyListDock::f_Warn(const QString& l_oText)
+void cAnimKeyListDock::f_Warn(const QString& l_oText)
 {
     if (!isVisible() || !window()->isVisible() || f_SelftestRunning()) {
         emit m_pDoc->f_Message(l_oText);
@@ -245,7 +245,7 @@ void AnimKeyListDock::f_Warn(const QString& l_oText)
     QMessageBox::information(this, tr("Keys"), l_oText);
 }
 
-std::vector<float> AnimKeyListDock::f_SelectedTimes() const
+std::vector<float> cAnimKeyListDock::f_SelectedTimes() const
 {
     std::set<int> l_setRows;
     for (const QModelIndex& l_oI : m_pTable->selectionModel()->selectedRows()) l_setRows.insert(l_oI.row());
@@ -255,7 +255,7 @@ std::vector<float> AnimKeyListDock::f_SelectedTimes() const
     return l_vOut;
 }
 
-void AnimKeyListDock::f_SelectRows(const std::vector<int>& l_vRows)
+void cAnimKeyListDock::f_SelectRows(const std::vector<int>& l_vRows)
 {
     QItemSelection l_oSel;
     for (int l_iR : l_vRows)
@@ -263,22 +263,22 @@ void AnimKeyListDock::f_SelectRows(const std::vector<int>& l_vRows)
     m_pTable->selectionModel()->select(l_oSel, QItemSelectionModel::ClearAndSelect);
 }
 
-int AnimKeyListDock::f_CurrentChannel() const { return f_ColumnChannel(m_pTable->currentColumn()); }
+int cAnimKeyListDock::f_CurrentChannel() const { return f_ColumnChannel(m_pTable->currentColumn()); }
 
-void AnimKeyListDock::f_Rebuild()
+void cAnimKeyListDock::f_Rebuild()
 {
     const std::vector<float> l_vKeepSelected = f_SelectedTimes();
     const int l_iKeepColumn = std::max(int(ColTime), m_pTable->currentColumn());
     m_bUpdating = true;
-    const Node* l_pN = m_pDoc->f_SelectedNode();
+    const sNode* l_pN = m_pDoc->f_SelectedNode();
     m_vTimes = l_pN ? f_UnionKeyTimes(*l_pN) : std::vector<float>();
     m_pTable->clearContents();
     m_pTable->setRowCount(int(m_vTimes.size()));
     const QColor l_oDim = palette().color(QPalette::PlaceholderText);
     const QColor l_oBad(236, 96, 96);
     // A cell's text: sprites as the fields show them ("name (atlas)"), the rest as formatValue.
-    auto l_fnCellText = [this](Channel l_eC, const Value& l_oV) {
-        return l_eC == Channel::Sprite ? m_pDoc->f_SpriteDisplay(l_oV.m_strS) : f_Qs(f_FormatValue(l_eC, l_oV));
+    auto l_fnCellText = [this](eChannel l_eC, const sValue& l_oV) {
+        return l_eC == eChannel::Sprite ? m_pDoc->f_SpriteDisplay(l_oV.m_strS) : f_Qs(f_FormatValue(l_eC, l_oV));
     };
     for (int l_iR = 0; l_iR < int(m_vTimes.size()); l_iR++) {
         const float l_fT = m_vTimes[size_t(l_iR)];
@@ -290,14 +290,14 @@ void AnimKeyListDock::f_Rebuild()
         l_pTime->setData(g_iEditRole, l_pTime->text());
         m_pTable->setItem(l_iR, ColTime, l_pTime);
         for (int l_iCol = ColPos; l_iCol <= ColTrail; l_iCol++) {
-            const Channel l_eC = Channel(f_ColumnChannel(l_iCol));
-            Value l_oV;
+            const eChannel l_eC = eChannel(f_ColumnChannel(l_iCol));
+            sValue l_oV;
             QTableWidgetItem* l_pIt;
             if (f_KeyAt(*l_pN, l_eC, l_fT, l_oV)) {
                 l_pIt = new QTableWidgetItem(l_fnCellText(l_eC, l_oV));
                 l_pIt->setData(g_iEditRole, l_pIt->text());
-                if (l_eC == Channel::Color) l_pIt->setIcon(f_Swatch(l_oV.m_v4V));
-                if (l_eC == Channel::Sprite && !l_oV.m_strS.empty()) {
+                if (l_eC == eChannel::Color) l_pIt->setIcon(f_Swatch(l_oV.m_v4V));
+                if (l_eC == eChannel::Sprite && !l_oV.m_strS.empty()) {
                     // "name (atlas)"; the stored reference and whether it resolves in the tooltip.
                     QString l_oTip = tr("Stored as \"%1\"").arg(f_Qs(l_oV.m_strS));
                     if (!m_pDoc->f_FindSprite(l_oV.m_strS)) {
@@ -312,15 +312,15 @@ void AnimKeyListDock::f_Rebuild()
                 l_pIt = new QTableWidgetItem(g_oNoKey);
                 l_pIt->setForeground(l_oDim);
                 l_pIt->setTextAlignment(Qt::AlignCenter);
-                l_pIt->setData(g_iEditRole, l_eC == Channel::Event ? QString() : l_fnCellText(l_eC, f_ValueAt(*l_pN, l_eC, l_fT)));
+                l_pIt->setData(g_iEditRole, l_eC == eChannel::Event ? QString() : l_fnCellText(l_eC, f_ValueAt(*l_pN, l_eC, l_fT)));
                 l_pIt->setToolTip(tr("No %1 key here; double-click to add one").arg(QLatin1String(f_ChannelName(l_eC))));
             }
             m_pTable->setItem(l_iR, l_iCol, l_pIt);
         }
         // Ease of the interpolated keys at this time.
         std::vector<std::string> l_vEases;
-        for (Channel l_eC : g_arrInterpolated) {
-            Ease l_oE;
+        for (eChannel l_eC : g_arrInterpolated) {
+            sEase l_oE;
             if (f_EaseAt(*l_pN, l_eC, l_fT, l_oE)) l_vEases.push_back(f_FormatEase(l_oE));
         }
         QTableWidgetItem* l_pEase;
@@ -354,7 +354,7 @@ void AnimKeyListDock::f_Rebuild()
     f_MarkPlayhead();
 }
 
-void AnimKeyListDock::f_MarkPlayhead()
+void cAnimKeyListDock::f_MarkPlayhead()
 {
     QColor l_oMark = Theme::f_Colors().m_oKey;
     l_oMark.setAlpha(110);
@@ -363,7 +363,7 @@ void AnimKeyListDock::f_MarkPlayhead()
             l_pIt->setBackground(f_SameTime(m_vTimes[size_t(l_iR)], m_pDoc->f_Time()) ? QBrush(l_oMark) : QBrush());
 }
 
-bool AnimKeyListDock::f_CommitCell(int l_iRow, int l_iColumn, const QString& l_oText)
+bool cAnimKeyListDock::f_CommitCell(int l_iRow, int l_iColumn, const QString& l_oText)
 {
     if (l_iRow < 0 || l_iRow >= int(m_vTimes.size()) || !m_pDoc->f_SelectedNode()) return false;
     const float l_fT = m_vTimes[size_t(l_iRow)];
@@ -378,7 +378,7 @@ bool AnimKeyListDock::f_CommitCell(int l_iRow, int l_iColumn, const QString& l_o
         return f_MoveWithShift({l_fT}, l_fNt - l_fT, tr("Set key time"));
     }
     if (l_iColumn == ColEase) {
-        Ease l_oE;
+        sEase l_oE;
         if (!f_ParseEaseText(l_oS.toStdString(), l_oE)) {
             f_Warn(tr("Unknown ease '%1'. Use a name (linear, quadraticOut, …) or bezier(x1, y1, x2, y2).").arg(l_oS));
             return false;
@@ -391,11 +391,11 @@ bool AnimKeyListDock::f_CommitCell(int l_iRow, int l_iColumn, const QString& l_o
     }
     const int l_iCh = f_ColumnChannel(l_iColumn);
     if (l_iCh < 0) return false;
-    const Channel l_eC = Channel(l_iCh);
+    const eChannel l_eC = eChannel(l_iCh);
     if (l_oS.isEmpty() || l_oS == g_oNoKey) return m_pDoc->f_RemoveCell(l_fT, l_eC);
-    Value l_oV;
+    sValue l_oV;
     std::string l_strErr;
-    if (l_eC == Channel::Sprite) l_oV.m_strS = m_pDoc->f_SpriteFromText(l_oS);   // "name (atlas)", "atlas:name" or a name -> "atlas:name"
+    if (l_eC == eChannel::Sprite) l_oV.m_strS = m_pDoc->f_SpriteFromText(l_oS);   // "name (atlas)", "atlas:name" or a name -> "atlas:name"
     else if (!f_ParseValue(l_eC, l_oS.toStdString(), l_oV, &l_strErr)) {
         f_Warn(tr("%1: %2").arg(QLatin1String(f_ChannelName(l_eC)), f_Qs(l_strErr)));
         return false;
@@ -403,7 +403,7 @@ bool AnimKeyListDock::f_CommitCell(int l_iRow, int l_iColumn, const QString& l_o
     return m_pDoc->f_SetCell(l_fT, l_eC, l_oV, m_pDoc->f_KeyTogether());
 }
 
-void AnimKeyListDock::f_InsertKey()
+void cAnimKeyListDock::f_InsertKey()
 {
     if (!m_pDoc->f_SelectedNode()) return;
     const int l_iCh = m_pDoc->f_KeyTogether() ? -1 : f_CurrentChannel();
@@ -411,7 +411,7 @@ void AnimKeyListDock::f_InsertKey()
     if (!m_pDoc->f_InsertKeys(l_fT, l_iCh)) f_Warn(tr("There are keys at %1 s already.").arg(l_fT));
 }
 
-void AnimKeyListDock::f_DeleteRows(bool l_bOnlyCurrentChannel)
+void cAnimKeyListDock::f_DeleteRows(bool l_bOnlyCurrentChannel)
 {
     const std::vector<float> l_vTimes = f_SelectedTimes();
     if (l_vTimes.empty()) return f_Warn(tr("Select the rows to delete first."));
@@ -420,7 +420,7 @@ void AnimKeyListDock::f_DeleteRows(bool l_bOnlyCurrentChannel)
     m_pDoc->f_DeleteKeys(l_vTimes, l_iCh);
 }
 
-bool AnimKeyListDock::f_MoveWithShift(const std::vector<float>& l_vFrom, float l_fDelta, const QString& l_oText)
+bool cAnimKeyListDock::f_MoveWithShift(const std::vector<float>& l_vFrom, float l_fDelta, const QString& l_oText)
 {
     if (l_vFrom.empty() || l_fDelta == 0) return false;
     std::vector<float> l_vTo;
@@ -449,7 +449,7 @@ bool AnimKeyListDock::f_MoveWithShift(const std::vector<float>& l_vFrom, float l
     return false;
 }
 
-void AnimKeyListDock::f_SetTimeDialog()
+void cAnimKeyListDock::f_SetTimeDialog()
 {
     const std::vector<float> l_vTimes = f_SelectedTimes();
     if (l_vTimes.empty()) return f_Warn(tr("Select the rows to move first."));
@@ -459,7 +459,7 @@ void AnimKeyListDock::f_SetTimeDialog()
     if (l_bOk) f_MoveWithShift(l_vTimes, float(l_dNt) - l_vTimes.front(), tr("Set key time"));
 }
 
-void AnimKeyListDock::f_EvenSpacing()
+void cAnimKeyListDock::f_EvenSpacing()
 {
     std::vector<float> l_vTimes = f_SelectedTimes();
     if (l_vTimes.size() < 3) return f_Warn(tr("Select three or more rows: the first and the last stay, the ones between are spread evenly."));
@@ -471,7 +471,7 @@ void AnimKeyListDock::f_EvenSpacing()
     if (!m_pDoc->f_MoveRows(l_vTimes, l_vTo, &l_oConflict, tr("Even spacing"))) f_Warn(tr("Cannot space the keys evenly: %1.").arg(l_oConflict));
 }
 
-void AnimKeyListDock::f_RescaleDialog()
+void cAnimKeyListDock::f_RescaleDialog()
 {
     if (!m_pDoc->f_Clip() || !m_pDoc->f_SelectedNode()) return;
     QDialog l_oDlg(this);
@@ -497,10 +497,10 @@ void AnimKeyListDock::f_RescaleDialog()
     if (!m_pDoc->f_Rescale(float(l_pDur->value()), l_pClip->isChecked(), &l_oErr)) f_Warn(tr("Cannot rescale: %1.").arg(l_oErr));
 }
 
-void AnimKeyListDock::f_RampDialog()
+void cAnimKeyListDock::f_RampDialog()
 {
     std::vector<float> l_vTimes = f_SelectedTimes();
-    const Node* l_pN = m_pDoc->f_SelectedNode();
+    const sNode* l_pN = m_pDoc->f_SelectedNode();
     if (!l_pN || l_vTimes.size() < 2) return f_Warn(tr("Select two or more rows: the first and last get the values you enter, the rows between are interpolated."));
     std::sort(l_vTimes.begin(), l_vTimes.end());
     QDialog l_oDlg(this);
@@ -516,7 +516,7 @@ void AnimKeyListDock::f_RampDialog()
             l_pFrom->setText(QString::number(double(toms::anim::f_ColorAt(*l_pN, l_vTimes.front()).a)));
             l_pTo->setText(QString::number(double(toms::anim::f_ColorAt(*l_pN, l_vTimes.back()).a)));
         } else {
-            const Channel l_eC = g_arrInterpolated[l_iI];
+            const eChannel l_eC = g_arrInterpolated[l_iI];
             l_pFrom->setText(f_Qs(f_FormatValue(l_eC, f_ValueAt(*l_pN, l_eC, l_vTimes.front()))));
             l_pTo->setText(f_Qs(f_FormatValue(l_eC, f_ValueAt(*l_pN, l_eC, l_vTimes.back()))));
         }
@@ -536,8 +536,8 @@ void AnimKeyListDock::f_RampDialog()
     l_pForm->addRow(l_pButtons);
     if (l_oDlg.exec() != QDialog::Accepted) return;
     const int l_iI = l_pChannel->currentIndex();
-    const Channel l_eC = l_iI == 4 ? Channel::Color : g_arrInterpolated[l_iI];
-    Value l_oA, l_oB;
+    const eChannel l_eC = l_iI == 4 ? eChannel::Color : g_arrInterpolated[l_iI];
+    sValue l_oA, l_oB;
     if (l_iI == 4) {   // alpha: one number, in x
         bool l_bOkA = false, l_bOkB = false;
         l_oA.m_v4V.x = l_pFrom->text().trimmed().toFloat(&l_bOkA);
@@ -551,14 +551,14 @@ void AnimKeyListDock::f_RampDialog()
     m_pDoc->f_Ramp(l_vTimes, l_eC, l_oA, l_oB, l_iI == 4);
 }
 
-void AnimKeyListDock::f_Fade(bool l_bIn)
+void cAnimKeyListDock::f_Fade(bool l_bIn)
 {
     const std::vector<float> l_vTimes = f_SelectedTimes();
     if (l_vTimes.size() < 2) return f_Warn(tr("Select two or more rows to fade over."));
     m_pDoc->f_Fade(l_vTimes, l_bIn);
 }
 
-void AnimKeyListDock::f_SpriteSequence()
+void cAnimKeyListDock::f_SpriteSequence()
 {
     const std::vector<float> l_vTimes = f_SelectedTimes();
     const QStringList l_oSprites = m_fnSpriteSource ? m_fnSpriteSource() : QStringList();
@@ -567,22 +567,22 @@ void AnimKeyListDock::f_SpriteSequence()
     m_pDoc->f_SpriteSequence(l_vTimes, l_oSprites);
 }
 
-void AnimKeyListDock::f_SetEaseDialog()
+void cAnimKeyListDock::f_SetEaseDialog()
 {
     const std::vector<float> l_vTimes = f_SelectedTimes();
-    const Node* l_pN = m_pDoc->f_SelectedNode();
+    const sNode* l_pN = m_pDoc->f_SelectedNode();
     if (!l_pN || l_vTimes.empty()) return f_Warn(tr("Select the rows whose keys get the ease."));
-    Ease l_oCur;
-    for (Channel l_eC : g_arrInterpolated)
+    sEase l_oCur;
+    for (eChannel l_eC : g_arrInterpolated)
         if (f_EaseAt(*l_pN, l_eC, l_vTimes.front(), l_oCur)) break;
     QDialog l_oDlg(this);
     l_oDlg.setWindowTitle(tr("Set Ease"));
     auto* l_pCombo = new QComboBox(&l_oDlg);
     EaseUi::f_Fill(l_pCombo);
     EaseUi::f_Show(l_pCombo, &l_oCur);
-    Ease l_oChosen = l_oCur;
+    sEase l_oChosen = l_oCur;
     connect(l_pCombo, &QComboBox::activated, &l_oDlg, [&](int l_iIndex) {
-        Ease l_oE;
+        sEase l_oE;
         if (EaseUi::f_Picked(l_pCombo, l_iIndex, l_oChosen, &l_oDlg, l_oE)) {
             l_oChosen = l_oE;
             EaseUi::f_Show(l_pCombo, &l_oChosen);
@@ -601,7 +601,7 @@ void AnimKeyListDock::f_SetEaseDialog()
 
 // ---- AnimEventsDock -----------------------------------------------------------------------------
 
-AnimEventsDock::AnimEventsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
+cAnimEventsDock::cAnimEventsDock(cAnimDocument* l_pDoc, QWidget* l_pParent)
     : QDockWidget(tr("Events"), l_pParent)
     , m_pDoc(l_pDoc)
     , m_pTable(new QTableWidget(0, 2, this))
@@ -617,16 +617,16 @@ AnimEventsDock::AnimEventsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     auto* l_pTb = new QToolBar(this);
     l_pTb->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     l_pTb->setIconSize(QSize(16, 16));
-    l_pTb->addAction(Icons::f_Icon(Icons::Id::Event), tr("Add at Playhead"), this, [this] {
+    l_pTb->addAction(Icons::f_Icon(Icons::eId::Event), tr("Add at Playhead"), this, [this] {
         if (!m_pDoc->f_SelectedNode()) return;
-        if (!m_pDoc->f_InsertKeys(m_pDoc->f_Time(), int(Channel::Event)))
+        if (!m_pDoc->f_InsertKeys(m_pDoc->f_Time(), int(eChannel::Event)))
             emit m_pDoc->f_Message(tr("There is an event at %1 s already.").arg(m_pDoc->f_Time()));
     });
-    l_pTb->addAction(Icons::f_Icon(Icons::Id::Remove), tr("Remove"), this, [this] {
+    l_pTb->addAction(Icons::f_Icon(Icons::eId::Remove), tr("Remove"), this, [this] {
         std::vector<float> l_vTimes;
         for (const QModelIndex& l_oI : m_pTable->selectionModel()->selectedRows())
             if (l_oI.row() < int(m_vTimes.size())) l_vTimes.push_back(m_vTimes[size_t(l_oI.row())]);
-        if (!l_vTimes.empty()) m_pDoc->f_DeleteKeys(l_vTimes, int(Channel::Event));
+        if (!l_vTimes.empty()) m_pDoc->f_DeleteKeys(l_vTimes, int(eChannel::Event));
     });
     auto* l_pBody = new QWidget(this);
     auto* l_pL = new QVBoxLayout(l_pBody);
@@ -636,9 +636,9 @@ AnimEventsDock::AnimEventsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     l_pL->addWidget(m_pTable, 1);
     setWidget(l_pBody);
 
-    connect(l_pDoc, &AnimDocument::f_FileChanged, this, &AnimEventsDock::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_SelectionChanged, this, &AnimEventsDock::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_ClipChanged, this, &AnimEventsDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_FileChanged, this, &cAnimEventsDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_SelectionChanged, this, &cAnimEventsDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_ClipChanged, this, &cAnimEventsDock::f_Rebuild);
     connect(m_pTable, &QTableWidget::cellClicked, this, [this](int l_iRow) {
         if (l_iRow >= 0 && l_iRow < int(m_vTimes.size())) m_pDoc->f_SetTime(m_vTimes[size_t(l_iRow)]);
     });
@@ -652,26 +652,26 @@ AnimEventsDock::AnimEventsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
                 bool l_bOk = false;
                 const float l_fNt = l_oText.toFloat(&l_bOk);
                 QString l_oConflict;
-                if (!l_bOk || !m_pDoc->f_MoveChannelKey(Channel::Event, l_fT, l_fNt, &l_oConflict)) {
+                if (!l_bOk || !m_pDoc->f_MoveChannelKey(eChannel::Event, l_fT, l_fNt, &l_oConflict)) {
                     emit m_pDoc->f_Message(l_bOk ? tr("Cannot move the event: %1.").arg(l_oConflict) : tr("'%1' is not a time.").arg(l_oText));
                     f_Rebuild();
                 }
             } else if (l_oText.isEmpty()) {
-                m_pDoc->f_RemoveCell(l_fT, Channel::Event);
+                m_pDoc->f_RemoveCell(l_fT, eChannel::Event);
             } else {
-                Value l_oV;
+                sValue l_oV;
                 l_oV.m_strS = l_oText.toStdString();
-                m_pDoc->f_SetCell(l_fT, Channel::Event, l_oV, false);
+                m_pDoc->f_SetCell(l_fT, eChannel::Event, l_oV, false);
             }
         });
     });
     f_Rebuild();
 }
 
-void AnimEventsDock::f_Rebuild()
+void cAnimEventsDock::f_Rebuild()
 {
     m_bUpdating = true;
-    const Node* l_pN = m_pDoc->f_SelectedNode();
+    const sNode* l_pN = m_pDoc->f_SelectedNode();
     m_vTimes.clear();
     m_pTable->setRowCount(0);
     if (l_pN) {

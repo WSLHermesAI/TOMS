@@ -7,4 +7,4 @@
 #pragma once
 #include "bgfx_renderer.h"
 
-using Renderer = toms::next::BgfxRenderer;
+using Renderer = toms::next::cBgfxRenderer;

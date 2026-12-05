@@ -41,7 +41,7 @@
 
 namespace toms {
 
-struct TouchPlaySettings {
+struct sTouchPlaySettings {
     // bow
     int m_iBowTimeMs = 4000;          // per arrow, once started
     float m_fBowRadius = 32.0f;       // the target (a move's: 0.8 of it)
@@ -62,7 +62,7 @@ struct TouchPlaySettings {
     float m_fBowRingScale = 1.0f;     // Dx for this player (Game)
     float m_fBowStrBonus = 1.0f;      // Sb for this player (Game)
     // slice
-    CueTiming m_oSliceCue;                    // each prompt 1000 ms, of which the last 500 ms take the answer
+    sCueTiming m_oSliceCue;                    // each prompt 1000 ms, of which the last 500 ms take the answer
     float m_fSliceMinLength = 70.0f;          // a shorter swipe is not a cut
     float m_fSliceTolerance = 0.5f;           // radians off the arrow's way that still cut
     std::vector<std::string> m_vSliceCues;    // each prompt: "way", a gesture ("v", "m", "square") or a shape ("triangle", "circle"); empty: the play's own
@@ -123,44 +123,44 @@ struct TouchPlaySettings {
 };
 
 // data/battle.json "plays" (anything missing keeps its default above).
-TouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jBattleJson);
+sTouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jBattleJson);
 
-class TouchPlay {
+class cTouchPlay {
 public:
-    struct Target { float m_fX = 0, m_fY = 0, m_fR = 0; };
-    struct Circle { float m_fX = 0, m_fY = 0; int m_iState = 0; };   // 0 wait 1 hit 2 perfect 3 missed
-    struct Mark { float m_fX = 0, m_fY = 0; bool m_bOk = false; int m_iAgeMs = 0; };
+    struct sTarget { float m_fX = 0, m_fY = 0, m_fR = 0; };
+    struct sCircle { float m_fX = 0, m_fY = 0; int m_iState = 0; };   // 0 wait 1 hit 2 perfect 3 missed
+    struct sMark { float m_fX = 0, m_fY = 0; bool m_bOk = false; int m_iAgeMs = 0; };
     // One answer, as it happens: which one (0 = the first) and, for a swipe, the way it went (degrees, 0 = right, clockwise).
-    struct Hit { bool m_bOk = false, m_bPerfect = false; float m_fX = 0, m_fY = 0; int m_iOrder = 0; float m_fAngle = 0;
+    struct sHit { bool m_bOk = false, m_bPerfect = false; float m_fX = 0, m_fY = 0; int m_iOrder = 0; float m_fAngle = 0;
                  float m_fMul = -1.0f; };   // m_fMul: the long bow's damage multiplier for this shot (-1: not judged so)
-    enum class CirclePhase { Count, Hide, Warn, Tap };
-    enum class RecallPhase { Show, Ready, Answer };   // recall: shown one by one, "Go!", the answers (chain: always Answer)
+    enum class eCirclePhase { Count, Hide, Warn, Tap };
+    enum class eRecallPhase { Show, Ready, Answer };   // recall: shown one by one, "Go!", the answers (chain: always Answer)
 
     // A new play of `points` over `area` (x, y, w, h: where its targets and circles may go). A move (`ultimate`) and
     // the sword, staff, shape and mash plays start at once; the bow waits for its first touch.
-    void f_Start(PlayType l_eType, int l_iPoints, bool l_bUltimate, const glm::vec4& l_v4Area, uint32_t l_uSeed,
-               const TouchPlaySettings& l_oS = TouchPlaySettings());
+    void f_Start(ePlayType l_eType, int l_iPoints, bool l_bUltimate, const glm::vec4& l_v4Area, uint32_t l_uSeed,
+               const sTouchPlaySettings& l_oS = sTouchPlaySettings());
     void f_Stop() { m_bRunning = false; }
     // The pointer: 0 down, 1 move (held), 2 up; design pixels.
     void f_Pointer(int l_iPhase, float l_fX, float l_fY);
     void f_Update(int l_iDtMs);
-    std::vector<Hit> f_TakeHits() { std::vector<Hit> l_vH; l_vH.swap(m_vHits); return l_vH; }
+    std::vector<sHit> f_TakeHits() { std::vector<sHit> l_vH; l_vH.swap(m_vHits); return l_vH; }
 
     bool f_Running() const { return m_bRunning && !m_bDone; }
     bool f_Started() const { return m_bStarted; }
     bool f_Done() const { return m_bDone; }
-    ComboResult f_Result() const;
-    PlayType f_Type() const { return m_eType; }
+    sComboResult f_Result() const;
+    ePlayType f_Type() const { return m_eType; }
     int f_Hits() const { return m_iHitCount; }
     bool f_Ultimate() const { return m_bUltimate; }
     int f_Index() const { return m_iIndex; }
     int f_Points() const { return m_iPoints; }
     float f_TimeLeft() const;                       // 0..1: the current arrow, prompt, or the whole play (1 before the start)
     int f_ClockMs() const { return m_iClockMs; }
-    const std::vector<Mark>& f_Marks() const { return m_vMarks; }
+    const std::vector<sMark>& f_Marks() const { return m_vMarks; }
 
     // bow
-    const Target& f_Target() const { return m_oTarget; }
+    const sTarget& f_Target() const { return m_oTarget; }
     bool f_Aiming() const { return m_bAiming; }
     glm::vec2 f_AimFrom() const { return m_v2AimFrom; }
     glm::vec2 f_AimTo() const { return m_v2AimTo; }
@@ -182,29 +182,29 @@ public:
     float f_AimLength() const;                      // grown share x the distance + the drag x bowPull
     float f_TipTier() const;                        // the ring the tip is in now (its damage x, before STR; 0: outside)
     float f_ShotMul() const { return m_iMulShots > 0 ? m_fMulSum / (float)m_iMulShots : -1.0f; }   // the shots' average x (-1: none)
-    static float f_RingTier(float l_fDist, const TouchPlaySettings& l_oS);   // a distance's ring (its x; 0: outside), DEX widened
+    static float f_RingTier(float l_fDist, const sTouchPlaySettings& l_oS);   // a distance's ring (its x; 0: outside), DEX widened
     // slice
-    const CueTrack& f_Cues() const { return m_oCueTrack; }
+    const cCueTrack& f_Cues() const { return m_oCueTrack; }
     const std::string& f_CueKind(int l_iK) const { return m_vCueKinds[(size_t)l_iK]; }   // "way" or a shape
     int f_CueDir(int l_iK) const { return m_vCueDirs[(size_t)l_iK]; }                      // a way: 0..7 (×45°, 0 = right, clockwise)
     glm::vec2 f_PromptAt() const;                   // where the prompt shows
     bool f_CueReversed(int l_iK) const { return l_iK >= 0 && l_iK < (int)m_vCueReversed.size() && m_vCueReversed[(size_t)l_iK]; }
     // recall and chain
-    RecallPhase f_RecallPhase() const { return m_eRecallPhase; }
+    eRecallPhase f_RecallPhase() const { return m_eRecallPhase; }
     int f_RecallShowing() const;                    // recall, Show: the prompt on the screen now (-1: none, between two)
     int f_RecallShownAgeMs() const;                 // ...since it popped in
     int f_AnswerTimeMs() const;                     // the whole answer time (recall) or the chain's time
-    bool f_Swiping() const { return m_bAiming && (f_IsSwipePlay(m_eType) || m_eType == PlayType::eFREE_SWIPE || m_eType == PlayType::eFREE_SHOT || m_eType == PlayType::eSPIN_CIRCLE); }
+    bool f_Swiping() const { return m_bAiming && (f_IsSwipePlay(m_eType) || m_eType == ePlayType::eFREE_SWIPE || m_eType == ePlayType::eFREE_SHOT || m_eType == ePlayType::eSPIN_CIRCLE); }
     const std::vector<glm::vec2>& f_Stroke() const { return m_vStroke; }
     // circles
-    const std::vector<Circle>& f_Circles() const { return m_vCircles; }
-    CirclePhase f_CirclePhase() const { return m_eCirclePhase; }
+    const std::vector<sCircle>& f_Circles() const { return m_vCircles; }
+    eCirclePhase f_CirclePhase() const { return m_eCirclePhase; }
     int f_CirclesLit() const;                       // the count: how many have shown their number so far
     int f_CirclesShown() const;                     // on the screen now: lit while counting, none hidden, then back one by one
     bool f_CircleNumbersShown() const;              // counting, or coming back (until the last is back)
     bool f_CircleSymbol() const { return m_bCircleSymbol; }     // laid out as a symbol (else anywhere, apart)
     // shape
-    const ShapeTrace& f_Trace() const { return m_oTrace; }
+    const cShapeTrace& f_Trace() const { return m_oTrace; }
     // spin
     glm::vec2 f_SpinCentre() const { return m_v2SpinC; }
     float f_SpinRadius() const { return m_oS.m_fSpinRadius; }
@@ -219,17 +219,17 @@ private:
     void f_Release();
     void f_JudgeStroke();
     void f_SpinPoint(glm::vec2 l_v2P);
-    PlayType m_eType = PlayType::eTRACK;
-    TouchPlaySettings m_oS;
+    ePlayType m_eType = ePlayType::eTRACK;
+    sTouchPlaySettings m_oS;
     glm::vec4 m_v4Area{0.0f};
     std::mt19937 m_oRng;
     bool m_bRunning = false, m_bStarted = false, m_bDone = false, m_bUltimate = false, m_bFailed = false;
     int m_iPoints = 0, m_iIndex = 0, m_iHitCount = 0, m_iPerfects = 0;
     int m_iClockMs = 0, m_iAgeMs = 0, m_iOneMs = 0, m_iLastAnswerMs = 0;   // since the start; since armed; the current one's; the last answer
-    std::vector<Mark> m_vMarks;
-    std::vector<Hit> m_vHits;
+    std::vector<sMark> m_vMarks;
+    std::vector<sHit> m_vHits;
     // bow
-    Target m_oTarget;
+    sTarget m_oTarget;
     glm::vec2 m_v2TargetFrom{0.0f}, m_v2TargetTo{0.0f};
     int m_iTargetAgeMs = 0, m_iHoldMs = 0, m_iShots = 0;
     float m_fChargeSum = 0.0f;
@@ -240,19 +240,19 @@ private:
     bool m_bAiming = false;
     glm::vec2 m_v2AimFrom{0.0f}, m_v2AimTo{0.0f};
     // slice
-    CueTrack m_oCueTrack;
+    cCueTrack m_oCueTrack;
     std::vector<std::string> m_vCueKinds;
     std::vector<int> m_vCueDirs;
     std::vector<char> m_vCueReversed;
-    RecallPhase m_eRecallPhase = RecallPhase::Answer;
+    eRecallPhase m_eRecallPhase = eRecallPhase::Answer;
     int m_iRecallMs = 0;           // in the current recall phase
     std::vector<glm::vec2> m_vStroke;
     float m_fStrokeAngle = 0.0f;   // the last judged swipe's way (Hit::m_fAngle)
     // circles
-    std::vector<Circle> m_vCircles;
+    std::vector<sCircle> m_vCircles;
     bool m_bCircleSymbol = false;    // this play's layout: a symbol
     bool m_bCircleSliding = false;   // the finger went down on a circle and has not lifted: moving on takes the next
-    CirclePhase m_eCirclePhase = CirclePhase::Count;
+    eCirclePhase m_eCirclePhase = eCirclePhase::Count;
     int m_iPhaseMs = 0;
     // spin
     glm::vec2 m_v2SpinC{0.0f};
@@ -261,7 +261,7 @@ private:
     float m_fSpinLast = 0.0f;      // the last angle read
     bool m_bSpinHasLast = false;   // (none after a lift, or near the middle)
     // shape
-    ShapeTrace m_oTrace;
+    cShapeTrace m_oTrace;
 };
 
 } // namespace toms

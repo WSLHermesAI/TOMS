@@ -13,7 +13,7 @@ constexpr const char* g_arrGfxKeys[toms::gfx::g_iCount] = {
 
 const char* f_GfxKey(int l_iOption) { return l_iOption >= 0 && l_iOption < toms::gfx::g_iCount ? g_arrGfxKeys[l_iOption] : ""; }
 
-nlohmann::json f_ToJson(const GameSettings& l_oS) {
+nlohmann::json f_ToJson(const sGameSettings& l_oS) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszSchemaVersion] = l_oS.m_iSchemaVersion;
     l_jJ[toms::field::g_pszLanguage] = l_oS.m_strLanguage;
@@ -36,8 +36,8 @@ nlohmann::json f_ToJson(const GameSettings& l_oS) {
     return l_jJ;
 }
 
-GameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
-    GameSettings l_oS;
+sGameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
+    sGameSettings l_oS;
     if (!l_jJ.is_object()) return l_oS;
     l_oS.m_iSchemaVersion = l_jJ.value(toms::field::g_pszSchemaVersion, g_iGameSettingsSchemaVersion);
     std::string l_strLang = l_jJ.value(toms::field::g_pszLanguage, std::string("zh_TW"));
@@ -72,16 +72,16 @@ GameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     return l_oS;
 }
 
-GameSettings f_LoadGameSettings(const std::string& l_strPath, bool* l_pFound) {
+sGameSettings f_LoadGameSettings(const std::string& l_strPath, bool* l_pFound) {
     if (l_pFound) *l_pFound = false;
     nlohmann::json l_jJ = f_ReadJsonFileSafe(l_strPath);
-    if (l_jJ.is_null()) return GameSettings{};
+    if (l_jJ.is_null()) return sGameSettings{};
     if (l_pFound) *l_pFound = true;
     return f_GameSettingsFromJson(l_jJ);
 }
 
-bool f_SaveGameSettings(const std::string& l_strPath, const GameSettings& l_oS) {
-    GameSettings l_oCopy = l_oS;
+bool f_SaveGameSettings(const std::string& l_strPath, const sGameSettings& l_oS) {
+    sGameSettings l_oCopy = l_oS;
     l_oCopy.m_iSchemaVersion = g_iGameSettingsSchemaVersion;
     return f_WriteJsonAtomic(l_strPath, f_ToJson(l_oCopy));
 }

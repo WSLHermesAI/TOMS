@@ -27,7 +27,7 @@ int main() {
         { "dir": "up", "to": "F97", "unlock": { "eventsDone": ["ev_a", "ev_b", "ev_a", ""] } },
         { "dir": "up", "to": "F98", "unlock": { "eventDone": "ev_a", "eventsDone": ["ev_b", "ev_a"] } }
     ])");
-    std::vector<StairLink> l_vLinks = f_StairLinksFromJson(l_jSpec);
+    std::vector<sStairLink> l_vLinks = f_StairLinksFromJson(l_jSpec);
     CHECK(l_vLinks.size() == 5, "an entry without `to` is dropped (%zu)", l_vLinks.size());
     CHECK(l_vLinks[0].m_bUp && l_vLinks[0].m_strTo == "F51" && l_vLinks[0].m_vUnlockEvents.empty(), "an open stair up");
     CHECK(!l_vLinks[1].m_bUp && l_vLinks[1].m_strTo == "F49", "a stair down");
@@ -38,7 +38,7 @@ int main() {
     CHECK(f_UnlockEventsFromJson(nlohmann::json::object()).empty(), "an empty unlock: open");
     CHECK(f_StairLinksFromJson(nlohmann::json::object()).empty(), "not a list: no stairs");
 
-    const std::vector<StairLink> l_vChain = f_DefaultStairLinks("F02", "");
+    const std::vector<sStairLink> l_vChain = f_DefaultStairLinks("F02", "");
     CHECK(l_vChain.size() == 1 && l_vChain[0].m_bUp && l_vChain[0].m_strTo == "F02", "the first floor: only a stair up");
     CHECK(f_DefaultStairLinks("F03", "F01").size() == 2, "a middle floor: up and down");
 
@@ -57,7 +57,7 @@ int main() {
     CHECK(l_vTiles[1][5] == 'U', "the named tile becomes a plain stair up");
     CHECK(f_StairAt(l_vLinks, 5, 1) == &l_vLinks[2] && f_StairAt(l_vLinks, 2, 2) == nullptr, "stairAt finds the stair on a tile");
 
-    std::vector<StairLink> l_vNoTile = f_DefaultStairLinks("F02", "F00");
+    std::vector<sStairLink> l_vNoTile = f_DefaultStairLinks("F02", "F00");
     std::vector<std::string> l_vOnlyUp = {"#U#"};
     f_PlaceStairLinks(l_vNoTile, l_vOnlyUp, {});
     CHECK(l_vNoTile[0].m_iX == 1 && l_vNoTile[1].m_iX == -1, "a stair with no tile on the grid stays at -1");
@@ -76,7 +76,7 @@ int main() {
 
     // ---- the shipped floors: every lock names a real event, every stair a real floor ----
     {
-        FloorTable l_oFloors = FloorTable::f_LoadFromDirectory("data/story/floors");
+        cFloorTable l_oFloors = cFloorTable::f_LoadFromDirectory("data/story/floors");
         std::set<std::string> l_setEvents;
         for (const char* l_pszPool : {"pool_act01", "pool_act02", "pool_act03", "pool_act04", "pool_act05", "pool_act06",
                                  "pool_act07", "pool_act08", "pool_act09", "pool_act10", "pool_common"}) {
@@ -87,8 +87,8 @@ int main() {
                 for (const auto& l_jE : l_jP["events"]) l_setEvents.insert(l_jE.value("eventId", std::string()));
         }
         CHECK(l_oFloors.size() == 70 && l_setEvents.size() >= 126, "the floors and the pools load (%d floors, %zu events)", l_oFloors.size(), l_setEvents.size());
-        for (const FloorInfo& l_oF : l_oFloors.f_All())
-            for (const StairLink& l_oS : l_oF.m_vStairs) {
+        for (const sFloorInfo& l_oF : l_oFloors.f_All())
+            for (const sStairLink& l_oS : l_oF.m_vStairs) {
                 CHECK(l_oFloors.f_Find(l_oS.m_strTo) != nullptr, "%s: a stair leads to %s, which is not a floor", l_oF.m_strId.c_str(), l_oS.m_strTo.c_str());
                 for (const std::string& l_strEv : l_oS.m_vUnlockEvents)
                     CHECK(l_setEvents.count(l_strEv), "%s: a stair waits for %s, which no pool defines", l_oF.m_strId.c_str(), l_strEv.c_str());

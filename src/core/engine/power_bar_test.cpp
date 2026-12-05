@@ -12,7 +12,7 @@ static int g_iFail = 0;
 static bool f_Near(float l_fA, float l_fB, float l_fEps = 0.01f) { return std::fabs(l_fA - l_fB) < l_fEps; }
 
 int main() {
-    PowerBarParams l_oDef;   // default geometry: v0=15,vmax=200,rampTime=1.8,green=15,blue=35,red=60
+    sPowerBarParams l_oDef;   // default geometry: v0=15,vmax=200,rampTime=1.8,green=15,blue=35,red=60
 
     // 1. At t=0 (no hold at all), the marker hasn't moved from its starting position.
     CHECK(f_SimulatePosition(l_oDef, 0.0f) == 0.0f, "simulatePosition(0) starts at position 0");
@@ -41,12 +41,12 @@ int main() {
     CHECK(f_Near(f_PowerFromPosition(l_oDef, l_fCenter - l_oDef.m_fRedOuter), 0.0f), "power at the bar's own edge, other side, is 0");
 
     // 5. zoneFromPosition classifies each region correctly.
-    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter) == PowerZone::Green, "zone at center is Green");
-    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fGreenHalf) == PowerZone::Green, "zone at green edge is still Green (inclusive)");
-    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fGreenHalf + 1) == PowerZone::Blue, "zone just past green edge is Blue");
-    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fBlueOuter) == PowerZone::Blue, "zone at blue edge is still Blue (inclusive)");
-    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fBlueOuter + 1) == PowerZone::Red, "zone just past blue edge is Red");
-    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fRedOuter) == PowerZone::Red, "zone at the bar's own edge is Red");
+    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter) == ePowerZone::Green, "zone at center is Green");
+    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fGreenHalf) == ePowerZone::Green, "zone at green edge is still Green (inclusive)");
+    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fGreenHalf + 1) == ePowerZone::Blue, "zone just past green edge is Blue");
+    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fBlueOuter) == ePowerZone::Blue, "zone at blue edge is still Blue (inclusive)");
+    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fBlueOuter + 1) == ePowerZone::Red, "zone just past blue edge is Red");
+    CHECK(f_ZoneFromPosition(l_oDef, l_fCenter + l_oDef.m_fRedOuter) == ePowerZone::Red, "zone at the bar's own edge is Red");
 
     // 6. computeAttackDamage: the documented power_mult curve, and the P>=97 Perfect bonus.
     CHECK(f_ComputeAttackDamage(10, 0.0f) == 2, "P=0 -> 0.2x multiplier (ceil(10*0.2)=2)");

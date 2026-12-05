@@ -13,12 +13,12 @@
 
 using namespace toms::game_detail;
 
-void Game::f_LoadBehaviors() {
+void cGame::f_LoadBehaviors() {
     m_mapRunAwayDefs = toms::f_RunAwayBehaviorsFromJson(toms::f_ReadJsonFileSafe(f_PathOf(toms::key::g_pszDataMonsterBehaviors)));
     fprintf(stderr, "[assets] monster_behaviors.json: %d behaviour(s)\n", (int)m_mapRunAwayDefs.size());
 }
 
-std::string Game::f_BehaviorOf(const Entity& l_oE) const {
+std::string cGame::f_BehaviorOf(const sEntity& l_oE) const {
     if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) return std::string();
     if (!l_oE.m_strBehavior.empty()) return l_oE.m_strBehavior;   // the stage file's object wins
     auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
@@ -26,10 +26,10 @@ std::string Game::f_BehaviorOf(const Entity& l_oE) const {
     return l_itT->second.value(toms::field::g_pszBehavior, std::string());
 }
 
-void Game::f_StartBehaviors() {
+void cGame::f_StartBehaviors() {
     m_vRunAways.clear();
     for (int l_iI = 0; l_iI < (int)m_oSt.m_vEntities.size(); ++l_iI) {
-        const Entity& l_oE = m_oSt.m_vEntities[(size_t)l_iI];
+        const sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iI];
         if (l_oE.m_bConsumed || l_oE.m_oFp.f_Big()) continue;   // (a big one is a roamer's, roamer.h)
         const std::string l_strB = f_BehaviorOf(l_oE);
         if (l_strB.empty()) continue;
@@ -42,16 +42,16 @@ void Game::f_StartBehaviors() {
         // the seed from the floor and the entity, never the clock: the same floor walks the same way (tests, replays)
         uint32_t l_uH = 2166136261u;
         for (char l_cCh : m_oSt.m_strId) { l_uH ^= (unsigned char)l_cCh; l_uH *= 16777619u; }
-        m_vRunAways.emplace_back(l_iI, toms::RunAway(l_oE.m_iX, l_oE.m_iY, l_itB->second, l_uH ^ (uint32_t)((l_iI + 1) * 2246822519u)));
+        m_vRunAways.emplace_back(l_iI, toms::cRunAway(l_oE.m_iX, l_oE.m_iY, l_itB->second, l_uH ^ (uint32_t)((l_iI + 1) * 2246822519u)));
         fprintf(stderr, "[behavior] %s at (%d,%d): %s\n", l_oE.m_strId.c_str(), l_oE.m_iX, l_oE.m_iY, l_strB.c_str());
     }
 }
 
-void Game::f_UpdateBehaviors(int l_iDtMs) {
+void cGame::f_UpdateBehaviors(int l_iDtMs) {
     if (m_vRunAways.empty() || f_ModalActive() || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return;   // a battle, a talk, a menu: it waits too
-    struct Grid : toms::BehaviorGrid {
-        const Game& m_oG; int m_iSelf;
-        Grid(const Game& l_oG, int l_iSelf) : m_oG(l_oG), m_iSelf(l_iSelf) {}
+    struct sGrid : toms::cBehaviorGrid {
+        const cGame& m_oG; int m_iSelf;
+        sGrid(const cGame& l_oG, int l_iSelf) : m_oG(l_oG), m_iSelf(l_iSelf) {}
         int f_Width() const override { return m_oG.m_oSt.m_iWidth; }
         int f_Height() const override { return m_oG.m_oSt.m_iHeight; }
         bool f_Open(int l_iX, int l_iY) const override {
@@ -63,7 +63,7 @@ void Game::f_UpdateBehaviors(int l_iDtMs) {
             const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
             if (l_cC == '#' || l_cC == 'U' || l_cC == 'D' || m_oG.f_IsDoorCell(l_cC)) return false;   // name-ok: the tile letters
             for (int l_iI = 0; l_iI < (int)m_oG.m_oSt.m_vEntities.size(); ++l_iI) {   // anything else on it (itself aside)
-                const Entity& l_oO = m_oG.m_oSt.m_vEntities[(size_t)l_iI];
+                const sEntity& l_oO = m_oG.m_oSt.m_vEntities[(size_t)l_iI];
                 if (l_iI != m_iSelf && !l_oO.m_bConsumed && m_oG.f_EntityCovers(l_oO, l_iX, l_iY)) return false;
             }
             return true;
@@ -71,41 +71,41 @@ void Game::f_UpdateBehaviors(int l_iDtMs) {
     };
     for (auto& [l_iIdx, l_oBrain] : m_vRunAways) {
         if (l_iIdx < 0 || l_iIdx >= (int)m_oSt.m_vEntities.size()) continue;
-        Entity& l_oE = m_oSt.m_vEntities[(size_t)l_iIdx];
+        sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iIdx];
         if (l_oE.m_bConsumed) continue;   // caught and beaten
-        const Grid l_oGrid(*this, l_iIdx);
+        const sGrid l_oGrid(*this, l_iIdx);
         l_oBrain.f_Update(l_iDtMs, l_oGrid, m_oPl.m_iX, m_oPl.m_iY);
         l_oE.m_iX = l_oBrain.f_X();   // the entity is where its brain is: blocking, the bump to fight, the mini map
         l_oE.m_iY = l_oBrain.f_Y();
     }
 }
 
-const toms::RunAway* Game::f_RunAwayOf(int l_iEntityIndex) const {
+const toms::cRunAway* cGame::f_RunAwayOf(int l_iEntityIndex) const {
     for (const auto& [l_iIdx, l_oBrain] : m_vRunAways)
         if (l_iIdx == l_iEntityIndex) return &l_oBrain;
     return nullptr;
 }
 
-glm::vec2 Game::f_BehaviorDrawOffset(int l_iEntityIndex) const {
-    const toms::RunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
+glm::vec2 cGame::f_BehaviorDrawOffset(int l_iEntityIndex) const {
+    const toms::cRunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
     if (!l_pB) return glm::vec2(0.0f);
     return glm::vec2(l_pB->f_DrawX() - (float)l_pB->f_X(), l_pB->f_DrawY() - (float)l_pB->f_Y());
 }
 
-float Game::f_BehaviorHop(int l_iEntityIndex) const {
-    const toms::RunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
+float cGame::f_BehaviorHop(int l_iEntityIndex) const {
+    const toms::cRunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
     if (!l_pB) return 0.0f;
     const float l_fT = l_pB->f_StepT();
     return l_fT >= 1.0f ? 0.0f : std::sin(l_fT * 3.14159265f) * l_pB->f_Params().m_fHop;
 }
 
 // A treasure box held over its head: flat colours in the object's rect (in 3D: standing with it, map pixels up).
-void Game::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW, float l_fH) {
-    const toms::RunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
+void cGame::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW, float l_fH) {
+    const toms::cRunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
     if (!l_pB || !m_pRen || l_pB->f_Params().m_strCarry != toms::carry::g_pszChest) return;
     (void)l_fH;
     auto l_fnSolid = [&](float l_fQx, float l_fQy, float l_fQw, float l_fQh, float l_fR, float l_fG, float l_fB) {
-        Quad l_oQ; l_oQ.m_arrRect[0] = l_fQx; l_oQ.m_arrRect[1] = l_fQy; l_oQ.m_arrRect[2] = l_fQw; l_oQ.m_arrRect[3] = l_fQh;
+        sQuad l_oQ; l_oQ.m_arrRect[0] = l_fQx; l_oQ.m_arrRect[1] = l_fQy; l_oQ.m_arrRect[2] = l_fQw; l_oQ.m_arrRect[3] = l_fQh;
         l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
         l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = 1.0f;
         m_pRen->f_DrawSprite(l_oQ);

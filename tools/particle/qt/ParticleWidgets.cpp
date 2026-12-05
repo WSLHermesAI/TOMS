@@ -14,10 +14,10 @@
 #include <algorithm>
 #include <cmath>
 
-using toms::fx::Curve;
-using toms::fx::CurveKey;
-using toms::fx::Ease;
-using toms::fx::Range;
+using toms::fx::sCurve;
+using toms::fx::sCurveKey;
+using toms::fx::sEase;
+using toms::fx::sRange;
 
 namespace {
 
@@ -47,7 +47,7 @@ QPixmap f_Checker(int l_iCell)
 
 // ---- RangeEdit ---------------------------------------------------------------------------------
 
-RangeEdit::RangeEdit(double l_dLo, double l_dHi, int l_iDecimals, double l_dStep, const QString& l_oSuffix, QWidget* l_pParent)
+cRangeEdit::cRangeEdit(double l_dLo, double l_dHi, int l_iDecimals, double l_dStep, const QString& l_oSuffix, QWidget* l_pParent)
     : QWidget(l_pParent)
     , m_pMin(f_Spin(l_dLo, l_dHi, l_iDecimals, l_dStep, l_oSuffix, this))
     , m_pMax(f_Spin(l_dLo, l_dHi, l_iDecimals, l_dStep, l_oSuffix, this))
@@ -87,7 +87,7 @@ RangeEdit::RangeEdit(double l_dLo, double l_dHi, int l_iDecimals, double l_dStep
     });
 }
 
-void RangeEdit::f_SetValue(const Range& l_oR)
+void cRangeEdit::f_SetValue(const sRange& l_oR)
 {
     m_bSetting = true;
     const QSignalBlocker l_oA(m_pMin), l_oB(m_pMax), l_oC(m_pLink);
@@ -98,20 +98,20 @@ void RangeEdit::f_SetValue(const Range& l_oR)
     m_bSetting = false;
 }
 
-Range RangeEdit::f_Value() const
+sRange cRangeEdit::f_Value() const
 {
     const float l_fLo = float(m_pMin->value()), l_fHi = float(m_pLink->isChecked() ? m_pMin->value() : m_pMax->value());
-    return Range(std::min(l_fLo, l_fHi), std::max(l_fLo, l_fHi));
+    return sRange(std::min(l_fLo, l_fHi), std::max(l_fLo, l_fHi));
 }
 
-void RangeEdit::f_EmitChanged()
+void cRangeEdit::f_EmitChanged()
 {
     if (!m_bSetting) emit f_Changed(f_Value());
 }
 
 // ---- Vec2Edit ----------------------------------------------------------------------------------
 
-Vec2Edit::Vec2Edit(double l_dLo, double l_dHi, int l_iDecimals, QWidget* l_pParent)
+cVec2Edit::cVec2Edit(double l_dLo, double l_dHi, int l_iDecimals, QWidget* l_pParent)
     : QWidget(l_pParent)
     , m_pX(f_Spin(l_dLo, l_dHi, l_iDecimals, 1, QString(), this))
     , m_pY(f_Spin(l_dLo, l_dHi, l_iDecimals, 1, QString(), this))
@@ -129,7 +129,7 @@ Vec2Edit::Vec2Edit(double l_dLo, double l_dHi, int l_iDecimals, QWidget* l_pPare
         });
 }
 
-void Vec2Edit::f_SetValue(const glm::vec2& l_v2V)
+void cVec2Edit::f_SetValue(const glm::vec2& l_v2V)
 {
     m_bSetting = true;
     m_pX->setValue(l_v2V.x);
@@ -137,11 +137,11 @@ void Vec2Edit::f_SetValue(const glm::vec2& l_v2V)
     m_bSetting = false;
 }
 
-glm::vec2 Vec2Edit::f_Value() const { return {float(m_pX->value()), float(m_pY->value())}; }
+glm::vec2 cVec2Edit::f_Value() const { return {float(m_pX->value()), float(m_pY->value())}; }
 
 // ---- ColorButton -------------------------------------------------------------------------------
 
-ColorButton::ColorButton(QWidget* l_pParent)
+cColorButton::cColorButton(QWidget* l_pParent)
     : QToolButton(l_pParent)
 {
     setMinimumSize(44, 22);
@@ -154,25 +154,25 @@ ColorButton::ColorButton(QWidget* l_pParent)
     });
 }
 
-QColor ColorButton::f_ToQColor(const glm::vec4& l_v4C)
+QColor cColorButton::f_ToQColor(const glm::vec4& l_v4C)
 {
     auto l_fnB = [](float l_fV) { return std::clamp(int(std::lround(l_fV * 255)), 0, 255); };
     return QColor(l_fnB(l_v4C.r), l_fnB(l_v4C.g), l_fnB(l_v4C.b), l_fnB(l_v4C.a));
 }
 
-glm::vec4 ColorButton::f_FromQColor(const QColor& l_oC)
+glm::vec4 cColorButton::f_FromQColor(const QColor& l_oC)
 {
     auto l_fnR = [](int l_iV) { return std::round(l_iV / 255.0f * 1000.0f) / 1000.0f; };
     return {l_fnR(l_oC.red()), l_fnR(l_oC.green()), l_fnR(l_oC.blue()), l_fnR(l_oC.alpha())};
 }
 
-void ColorButton::f_SetColor(const glm::vec4& l_v4C)
+void cColorButton::f_SetColor(const glm::vec4& l_v4C)
 {
     m_v4Color = l_v4C;
     update();
 }
 
-void ColorButton::paintEvent(QPaintEvent* l_pE)
+void cColorButton::paintEvent(QPaintEvent* l_pE)
 {
     QToolButton::paintEvent(l_pE);
     QPainter l_oP(this);
@@ -185,7 +185,7 @@ void ColorButton::paintEvent(QPaintEvent* l_pE)
 
 // ---- EaseCombo ---------------------------------------------------------------------------------
 
-EaseCombo::EaseCombo(QWidget* l_pParent)
+cEaseCombo::cEaseCombo(QWidget* l_pParent)
     : QComboBox(l_pParent)
 {
     for (const std::string& l_strN : toms::anim::f_EaseNames()) addItem(QString::fromStdString(l_strN));
@@ -195,11 +195,11 @@ EaseCombo::EaseCombo(QWidget* l_pParent)
     });
 }
 
-void EaseCombo::f_SetEase(const Ease& l_oE)
+void cEaseCombo::f_SetEase(const sEase& l_oE)
 {
     m_bSetting = true;
     const int l_iBez = findText(QStringLiteral("bezier"));
-    if (l_oE.m_iKind == Ease::m_iBezier) {
+    if (l_oE.m_iKind == sEase::m_iBezier) {
         m_oBezier = l_oE;
         if (l_iBez < 0) addItem(QStringLiteral("bezier"));
         setCurrentIndex(findText(QStringLiteral("bezier")));
@@ -210,20 +210,20 @@ void EaseCombo::f_SetEase(const Ease& l_oE)
     m_bSetting = false;
 }
 
-Ease EaseCombo::f_Ease() const
+sEase cEaseCombo::f_Ease() const
 {
     if (currentText() == QLatin1String("bezier")) return m_oBezier;
-    Ease l_oE;
+    sEase l_oE;
     toms::anim::f_ParseEase(currentText().toStdString(), l_oE);
     return l_oE;
 }
 
 // ---- CurveEdit ---------------------------------------------------------------------------------
 
-CurveEdit::CurveEdit(QWidget* l_pParent)
+cCurveEdit::cCurveEdit(QWidget* l_pParent)
     : QWidget(l_pParent)
     , m_pValue(f_Spin(-100, 100, 2, 0.1, QString(), this))
-    , m_pEase(new EaseCombo(this))
+    , m_pEase(new cEaseCombo(this))
     , m_pClear(new QToolButton(this))
 {
     setMinimumHeight(130);
@@ -244,7 +244,7 @@ CurveEdit::CurveEdit(QWidget* l_pParent)
         m_oCurve.m_vKeys[size_t(m_iSel)].m_oV = float(l_dV);
         f_Commit();
     });
-    connect(m_pEase, &EaseCombo::f_EaseChanged, this, [this](const Ease& l_oE) {
+    connect(m_pEase, &cEaseCombo::f_EaseChanged, this, [this](const sEase& l_oE) {
         if (m_iSel < 0) return;
         m_oCurve.m_vKeys[size_t(m_iSel)].m_oEase = l_oE;
         f_Commit();
@@ -258,7 +258,7 @@ CurveEdit::CurveEdit(QWidget* l_pParent)
     f_SyncRow();
 }
 
-void CurveEdit::f_SetCurve(const Curve<float>& l_oC)
+void cCurveEdit::f_SetCurve(const sCurve<float>& l_oC)
 {
     m_oCurve = l_oC;
     if (m_iSel >= int(m_oCurve.m_vKeys.size())) m_iSel = int(m_oCurve.m_vKeys.size()) - 1;
@@ -267,7 +267,7 @@ void CurveEdit::f_SetCurve(const Curve<float>& l_oC)
     update();
 }
 
-void CurveEdit::f_SyncRow()
+void cCurveEdit::f_SyncRow()
 {
     m_bSetting = true;
     const bool l_bHas = m_iSel >= 0 && m_iSel < int(m_oCurve.m_vKeys.size());
@@ -281,9 +281,9 @@ void CurveEdit::f_SyncRow()
     m_bSetting = false;
 }
 
-QRectF CurveEdit::f_Graph() const { return QRectF(6, 4, width() - 12, height() - 40); }
+QRectF cCurveEdit::f_Graph() const { return QRectF(6, 4, width() - 12, height() - 40); }
 
-void CurveEdit::f_Range(float& l_fLo, float& l_fHi) const
+void cCurveEdit::f_Range(float& l_fLo, float& l_fHi) const
 {
     l_fLo = 0;
     l_fHi = 2;
@@ -293,13 +293,13 @@ void CurveEdit::f_Range(float& l_fLo, float& l_fHi) const
     }
 }
 
-QPointF CurveEdit::f_ToPx(float l_fT, float l_fV) const
+QPointF cCurveEdit::f_ToPx(float l_fT, float l_fV) const
 {
     const QRectF l_oG = f_Graph();
     return QPointF(l_oG.left() + l_fT * l_oG.width(), l_oG.bottom() - (l_fV - m_fLo) / std::max(1e-6f, m_fHi - m_fLo) * l_oG.height());
 }
 
-void CurveEdit::f_FromPx(const QPointF& l_oP, float& l_fT, float& l_fV) const
+void cCurveEdit::f_FromPx(const QPointF& l_oP, float& l_fT, float& l_fV) const
 {
     const QRectF l_oG = f_Graph();
     l_fT = float(std::clamp((l_oP.x() - l_oG.left()) / l_oG.width(), 0.0, 1.0));
@@ -308,33 +308,33 @@ void CurveEdit::f_FromPx(const QPointF& l_oP, float& l_fT, float& l_fV) const
     l_fV = std::round(l_fV * 100) / 100;
 }
 
-int CurveEdit::f_KeyAt(const QPointF& l_oP) const
+int cCurveEdit::f_KeyAt(const QPointF& l_oP) const
 {
     for (int l_iI = 0; l_iI < int(m_oCurve.m_vKeys.size()); l_iI++)
         if (QLineF(f_ToPx(m_oCurve.m_vKeys[size_t(l_iI)].m_fT, m_oCurve.m_vKeys[size_t(l_iI)].m_oV), l_oP).length() <= 7) return l_iI;
     return -1;
 }
 
-void CurveEdit::f_SortKeepSelection()
+void cCurveEdit::f_SortKeepSelection()
 {
     const float l_fSelT = m_iSel >= 0 ? m_oCurve.m_vKeys[size_t(m_iSel)].m_fT : -1;
     const float l_fSelV = m_iSel >= 0 ? m_oCurve.m_vKeys[size_t(m_iSel)].m_oV : 0;
-    std::stable_sort(m_oCurve.m_vKeys.begin(), m_oCurve.m_vKeys.end(), [](const CurveKey<float>& l_oA, const CurveKey<float>& l_oB) { return l_oA.m_fT < l_oB.m_fT; });
+    std::stable_sort(m_oCurve.m_vKeys.begin(), m_oCurve.m_vKeys.end(), [](const sCurveKey<float>& l_oA, const sCurveKey<float>& l_oB) { return l_oA.m_fT < l_oB.m_fT; });
     if (m_iSel >= 0)
         for (int l_iI = 0; l_iI < int(m_oCurve.m_vKeys.size()); l_iI++)
             if (m_oCurve.m_vKeys[size_t(l_iI)].m_fT == l_fSelT && m_oCurve.m_vKeys[size_t(l_iI)].m_oV == l_fSelV) m_iSel = l_iI;
 }
 
-void CurveEdit::f_Commit()
+void cCurveEdit::f_Commit()
 {
     f_SyncRow();
     update();
     emit f_Changed(m_oCurve);
 }
 
-void CurveEdit::f_AddKey(float l_fT, float l_fV)
+void cCurveEdit::f_AddKey(float l_fT, float l_fV)
 {
-    CurveKey<float> l_oK;
+    sCurveKey<float> l_oK;
     l_oK.m_fT = std::clamp(l_fT, 0.0f, 1.0f);
     l_oK.m_oV = l_fV;
     m_oCurve.m_vKeys.push_back(l_oK);
@@ -344,7 +344,7 @@ void CurveEdit::f_AddKey(float l_fT, float l_fV)
     f_Commit();
 }
 
-void CurveEdit::paintEvent(QPaintEvent*)
+void cCurveEdit::paintEvent(QPaintEvent*)
 {
     QPainter l_oP(this);
     l_oP.setRenderHint(QPainter::Antialiasing);
@@ -377,7 +377,7 @@ void CurveEdit::paintEvent(QPaintEvent*)
     }
 }
 
-void CurveEdit::mousePressEvent(QMouseEvent* l_pE)
+void cCurveEdit::mousePressEvent(QMouseEvent* l_pE)
 {
     const int l_iK = f_KeyAt(l_pE->position());
     if (l_pE->button() == Qt::RightButton) {
@@ -396,7 +396,7 @@ void CurveEdit::mousePressEvent(QMouseEvent* l_pE)
     update();
 }
 
-void CurveEdit::mouseMoveEvent(QMouseEvent* l_pE)
+void cCurveEdit::mouseMoveEvent(QMouseEvent* l_pE)
 {
     if (!m_bDragging || m_iSel < 0) return;
     float l_fT, l_fV;
@@ -407,7 +407,7 @@ void CurveEdit::mouseMoveEvent(QMouseEvent* l_pE)
     f_Commit();
 }
 
-void CurveEdit::mouseReleaseEvent(QMouseEvent*)
+void cCurveEdit::mouseReleaseEvent(QMouseEvent*)
 {
     if (m_bDragging) {
         m_bDragging = false;
@@ -416,7 +416,7 @@ void CurveEdit::mouseReleaseEvent(QMouseEvent*)
     }
 }
 
-void CurveEdit::mouseDoubleClickEvent(QMouseEvent* l_pE)
+void cCurveEdit::mouseDoubleClickEvent(QMouseEvent* l_pE)
 {
     if (f_KeyAt(l_pE->position()) >= 0 || !f_Graph().contains(l_pE->position())) return;
     float l_fT, l_fV;
@@ -426,10 +426,10 @@ void CurveEdit::mouseDoubleClickEvent(QMouseEvent* l_pE)
 
 // ---- GradientEdit ------------------------------------------------------------------------------
 
-GradientEdit::GradientEdit(QWidget* l_pParent)
+cGradientEdit::cGradientEdit(QWidget* l_pParent)
     : QWidget(l_pParent)
-    , m_pColor(new ColorButton(this))
-    , m_pEase(new EaseCombo(this))
+    , m_pColor(new cColorButton(this))
+    , m_pEase(new cEaseCombo(this))
     , m_pClear(new QToolButton(this))
 {
     setMinimumHeight(78);
@@ -445,13 +445,13 @@ GradientEdit::GradientEdit(QWidget* l_pParent)
     l_pL->setContentsMargins(0, 0, 0, 0);
     l_pL->addStretch(1);
     l_pL->addLayout(l_pRow);
-    connect(m_pColor, &ColorButton::f_Changed, this, [this](const glm::vec4& l_v4C) {
+    connect(m_pColor, &cColorButton::f_Changed, this, [this](const glm::vec4& l_v4C) {
         if (m_iSel < 0) return;
         m_oCurve.m_vKeys[size_t(m_iSel)].m_oV = l_v4C;
         m_iGesture++;
         f_Commit();
     });
-    connect(m_pEase, &EaseCombo::f_EaseChanged, this, [this](const Ease& l_oE) {
+    connect(m_pEase, &cEaseCombo::f_EaseChanged, this, [this](const sEase& l_oE) {
         if (m_iSel < 0) return;
         m_oCurve.m_vKeys[size_t(m_iSel)].m_oEase = l_oE;
         m_iGesture++;
@@ -466,7 +466,7 @@ GradientEdit::GradientEdit(QWidget* l_pParent)
     f_SyncRow();
 }
 
-void GradientEdit::f_SetCurve(const Curve<glm::vec4>& l_oC)
+void cGradientEdit::f_SetCurve(const sCurve<glm::vec4>& l_oC)
 {
     m_oCurve = l_oC;
     if (m_iSel >= int(m_oCurve.m_vKeys.size())) m_iSel = int(m_oCurve.m_vKeys.size()) - 1;
@@ -474,7 +474,7 @@ void GradientEdit::f_SetCurve(const Curve<glm::vec4>& l_oC)
     update();
 }
 
-void GradientEdit::f_SyncRow()
+void cGradientEdit::f_SyncRow()
 {
     m_bSetting = true;
     const bool l_bHas = m_iSel >= 0 && m_iSel < int(m_oCurve.m_vKeys.size());
@@ -488,15 +488,15 @@ void GradientEdit::f_SyncRow()
     m_bSetting = false;
 }
 
-QRectF GradientEdit::f_Bar() const { return QRectF(8, 4, width() - 16, 24); }
+QRectF cGradientEdit::f_Bar() const { return QRectF(8, 4, width() - 16, 24); }
 
-float GradientEdit::f_TAt(double l_dX) const
+float cGradientEdit::f_TAt(double l_dX) const
 {
     const QRectF l_oB = f_Bar();
     return std::round(float(std::clamp((l_dX - l_oB.left()) / l_oB.width(), 0.0, 1.0)) * 100) / 100;
 }
 
-int GradientEdit::f_StopAt(const QPointF& l_oP) const
+int cGradientEdit::f_StopAt(const QPointF& l_oP) const
 {
     const QRectF l_oB = f_Bar();
     for (int l_iI = 0; l_iI < int(m_oCurve.m_vKeys.size()); l_iI++) {
@@ -506,7 +506,7 @@ int GradientEdit::f_StopAt(const QPointF& l_oP) const
     return -1;
 }
 
-void GradientEdit::f_SortKeepSelection()
+void cGradientEdit::f_SortKeepSelection()
 {
     const float l_fSelT = m_iSel >= 0 ? m_oCurve.m_vKeys[size_t(m_iSel)].m_fT : -1;
     std::stable_sort(m_oCurve.m_vKeys.begin(), m_oCurve.m_vKeys.end(), [](const auto& l_oA, const auto& l_oB) { return l_oA.m_fT < l_oB.m_fT; });
@@ -515,16 +515,16 @@ void GradientEdit::f_SortKeepSelection()
             if (m_oCurve.m_vKeys[size_t(l_iI)].m_fT == l_fSelT) m_iSel = l_iI;
 }
 
-void GradientEdit::f_Commit()
+void cGradientEdit::f_Commit()
 {
     f_SyncRow();
     update();
     emit f_Changed(m_oCurve);
 }
 
-void GradientEdit::f_AddStop(float l_fT)
+void cGradientEdit::f_AddStop(float l_fT)
 {
-    CurveKey<glm::vec4> l_oK;
+    sCurveKey<glm::vec4> l_oK;
     l_oK.m_fT = std::clamp(l_fT, 0.0f, 1.0f);
     l_oK.m_oV = m_oCurve.f_At(l_oK.m_fT, glm::vec4(1.0f));
     m_oCurve.m_vKeys.push_back(l_oK);
@@ -534,7 +534,7 @@ void GradientEdit::f_AddStop(float l_fT)
     f_Commit();
 }
 
-void GradientEdit::paintEvent(QPaintEvent*)
+void cGradientEdit::paintEvent(QPaintEvent*)
 {
     QPainter l_oP(this);
     const QRectF l_oB = f_Bar();
@@ -542,7 +542,7 @@ void GradientEdit::paintEvent(QPaintEvent*)
     const int l_iN = int(l_oB.width());
     for (int l_iX = 0; l_iX < l_iN; l_iX++) {
         const float l_fT = l_iN > 1 ? l_iX / float(l_iN - 1) : 0;
-        l_oP.fillRect(QRectF(l_oB.left() + l_iX, l_oB.top(), 1.5, l_oB.height()), ColorButton::f_ToQColor(m_oCurve.f_At(l_fT, glm::vec4(1.0f))));
+        l_oP.fillRect(QRectF(l_oB.left() + l_iX, l_oB.top(), 1.5, l_oB.height()), cColorButton::f_ToQColor(m_oCurve.f_At(l_fT, glm::vec4(1.0f))));
     }
     l_oP.setPen(palette().color(QPalette::Mid));
     l_oP.setBrush(Qt::NoBrush);
@@ -558,14 +558,14 @@ void GradientEdit::paintEvent(QPaintEvent*)
         QPolygonF l_oTri;
         l_oTri << QPointF(l_dX, l_oB.bottom() + 1) << QPointF(l_dX - 6, l_oB.bottom() + 12) << QPointF(l_dX + 6, l_oB.bottom() + 12);
         l_oP.setPen(QPen(l_iI == m_iSel ? Theme::f_Colors().m_oSelection : palette().color(QPalette::Text), l_iI == m_iSel ? 2 : 1));
-        QColor l_oC = ColorButton::f_ToQColor(l_oK.m_oV);
+        QColor l_oC = cColorButton::f_ToQColor(l_oK.m_oV);
         l_oC.setAlpha(255);
         l_oP.setBrush(l_oC);
         l_oP.drawPolygon(l_oTri);
     }
 }
 
-void GradientEdit::mousePressEvent(QMouseEvent* l_pE)
+void cGradientEdit::mousePressEvent(QMouseEvent* l_pE)
 {
     const int l_iS = f_StopAt(l_pE->position());
     if (l_pE->button() == Qt::RightButton) {
@@ -584,7 +584,7 @@ void GradientEdit::mousePressEvent(QMouseEvent* l_pE)
     update();
 }
 
-void GradientEdit::mouseMoveEvent(QMouseEvent* l_pE)
+void cGradientEdit::mouseMoveEvent(QMouseEvent* l_pE)
 {
     if (!m_bDragging || m_iSel < 0) return;
     m_oCurve.m_vKeys[size_t(m_iSel)].m_fT = f_TAt(l_pE->position().x());
@@ -592,9 +592,9 @@ void GradientEdit::mouseMoveEvent(QMouseEvent* l_pE)
     f_Commit();
 }
 
-void GradientEdit::mouseReleaseEvent(QMouseEvent*) { m_bDragging = false; }
+void cGradientEdit::mouseReleaseEvent(QMouseEvent*) { m_bDragging = false; }
 
-void GradientEdit::mouseDoubleClickEvent(QMouseEvent* l_pE)
+void cGradientEdit::mouseDoubleClickEvent(QMouseEvent* l_pE)
 {
     const int l_iS = f_StopAt(l_pE->position());
     if (l_iS >= 0) {

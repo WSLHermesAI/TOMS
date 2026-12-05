@@ -40,7 +40,7 @@ const char* g_pszUsage =
     "\n"
     "exit codes: 0 ok, 1 warnings, 2 errors, 3 bad command line\n";
 
-struct Args {
+struct sArgs {
     std::vector<std::string> m_vPos;
     std::vector<std::pair<std::string, std::string>> m_vOpts;
     bool f_Has(const std::string& l_strK) const {
@@ -53,7 +53,7 @@ struct Args {
     }
 };
 
-bool f_ParseArgs(const std::vector<std::string>& l_vArgv, Args& l_oA, std::string& l_strErr) {
+bool f_ParseArgs(const std::vector<std::string>& l_vArgv, sArgs& l_oA, std::string& l_strErr) {
     for (size_t l_nI = 1; l_nI < l_vArgv.size(); l_nI++) {
         std::string l_strS = l_vArgv[l_nI];
         if (l_strS.rfind("--", 0) == 0) {
@@ -80,9 +80,9 @@ bool f_ToInt(const std::string& l_strS, int& l_iOut) {
     return true;
 }
 
-int f_CmdBuild(const Args& l_oA) {
+int f_CmdBuild(const sArgs& l_oA) {
     if (l_oA.m_vPos.empty() || !l_oA.f_Has("--out")) { std::fputs(g_pszUsage, stderr); return 3; }
-    BuildOptions l_oOpt;
+    sBuildOptions l_oOpt;
     const std::string l_strOut = l_oA.f_Get("--out");
     l_oOpt.m_strFace = l_oA.f_Get("--face", atlas::f_U8str(atlas::f_U8path(l_strOut).stem()));
     if ((l_oA.f_Has("--max-width") && !f_ToInt(l_oA.f_Get("--max-width"), l_oOpt.m_iMaxWidth)) ||
@@ -97,20 +97,20 @@ int f_CmdBuild(const Args& l_oA) {
         return 3;
     }
     // the pictures, in the order given: PNG files, or folders (all their PNGs, chars.txt order)
-    std::vector<GlyphPicture> l_vGlyphs;
+    std::vector<sGlyphPicture> l_vGlyphs;
     std::vector<std::string> l_vWarnings;
     std::string l_strErr;
     for (const std::string& l_strIn : l_oA.m_vPos) {
         std::error_code l_oEc;
         if (std::filesystem::is_directory(atlas::f_U8path(l_strIn), l_oEc)) {
-            std::vector<GlyphPicture> l_vMore;
+            std::vector<sGlyphPicture> l_vMore;
             if (!f_CollectGlyphs(l_strIn, l_vMore, l_vWarnings, l_strErr)) {
                 std::fprintf(stderr, "error: %s\n", l_strErr.c_str());
                 return 2;
             }
             for (auto& l_oG : l_vMore) l_vGlyphs.push_back(std::move(l_oG));
         } else {
-            GlyphPicture l_oG;
+            sGlyphPicture l_oG;
             if (!f_LoadPicture(l_strIn, l_oG, l_strErr)) {
                 std::fprintf(stderr, "error: %s: %s\n", l_strIn.c_str(), l_strErr.c_str());
                 return 2;
@@ -137,7 +137,7 @@ int f_CmdBuild(const Args& l_oA) {
         std::fprintf(stderr, "fontpack: name each picture after its character, or give --chars\n");
         return 2;
     }
-    BuiltFont l_oFont;
+    sBuiltFont l_oFont;
     const std::string l_strPng = atlas::f_U8str(atlas::f_U8path(l_strOut).stem()) + ".png";
     if (!f_BuildFont(l_vGlyphs, l_oOpt, l_strPng, l_oFont, l_strErr) || !f_WriteFont(l_oFont, l_strOut, l_strErr)) {
         std::fprintf(stderr, "error: %s\n", l_strErr.c_str());
@@ -150,7 +150,7 @@ int f_CmdBuild(const Args& l_oA) {
     return l_vWarnings.empty() ? 0 : 1;
 }
 
-int f_CmdSplit(const Args& l_oA) {
+int f_CmdSplit(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1 || !l_oA.f_Has("--out")) { std::fputs(g_pszUsage, stderr); return 3; }
     int l_iN = 0;
     std::string l_strErr;
@@ -162,10 +162,10 @@ int f_CmdSplit(const Args& l_oA) {
     return 0;
 }
 
-int f_CmdPreview(const Args& l_oA) {
+int f_CmdPreview(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1 || !l_oA.f_Has("--out") || !l_oA.f_Has("--text")) { std::fputs(g_pszUsage, stderr); return 3; }
-    BitmapFont l_oFont;
-    atlas::Image l_oPage;
+    cBitmapFont l_oFont;
+    atlas::sImage l_oPage;
     std::string l_strErr;
     if (!f_LoadFont(l_oA.m_vPos[0], l_oFont, l_oPage, l_strErr)) {
         std::fprintf(stderr, "error: %s\n", l_strErr.c_str());
@@ -186,7 +186,7 @@ int f_CmdPreview(const Args& l_oA) {
         else { std::fprintf(stderr, "fontpack: --bg is RRGGBB or RRGGBBAA\n"); return 3; }
     }
     int l_iMissing = 0;
-    const atlas::Image l_oImg = f_RenderText(l_oFont, l_oPage, l_oA.f_Get("--text"), l_fScale, l_iPad, l_arrBg, &l_iMissing);
+    const atlas::sImage l_oImg = f_RenderText(l_oFont, l_oPage, l_oA.f_Get("--text"), l_fScale, l_iPad, l_arrBg, &l_iMissing);
     if (!atlas::f_SavePng(l_oA.f_Get("--out"), l_oImg, &l_strErr)) {
         std::fprintf(stderr, "error: %s\n", l_strErr.c_str());
         return 2;
@@ -196,10 +196,10 @@ int f_CmdPreview(const Args& l_oA) {
     return l_iMissing ? 1 : 0;
 }
 
-int f_CmdInfo(const Args& l_oA) {
+int f_CmdInfo(const sArgs& l_oA) {
     if (l_oA.m_vPos.size() != 1) { std::fputs(g_pszUsage, stderr); return 3; }
-    BitmapFont l_oFont;
-    atlas::Image l_oPage;
+    cBitmapFont l_oFont;
+    atlas::sImage l_oPage;
     std::string l_strErr;
     if (!f_LoadFont(l_oA.m_vPos[0], l_oFont, l_oPage, l_strErr)) {
         std::fprintf(stderr, "error: %s\n", l_strErr.c_str());
@@ -221,7 +221,7 @@ int f_FontCliMain(const std::vector<std::string>& l_vArgs) {
         std::fputs(g_pszUsage, l_vArgs.empty() ? stderr : stdout);
         return l_vArgs.empty() ? 3 : 0;
     }
-    Args l_oA;
+    sArgs l_oA;
     std::string l_strErr;
     if (!f_ParseArgs(l_vArgs, l_oA, l_strErr)) {
         std::fprintf(stderr, "fontpack: %s\n", l_strErr.c_str());

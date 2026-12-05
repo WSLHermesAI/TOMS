@@ -5,7 +5,7 @@
 #include <cstdio>
 
 using namespace toms;
-using G = TimedTrack::Grade;
+using G = cTimedTrack::eGrade;
 
 static int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s\n", msg); g_iFail++; } } while (0)
@@ -13,7 +13,7 @@ static int g_iFail = 0;
 int main() {
     // 1. Grades by distance from the due time, both sides.
     {
-        TimedTrack l_oT(40, 110);
+        cTimedTrack l_oT(40, 110);
         l_oT.f_Add(0, 500); l_oT.f_Add(0, 1000); l_oT.f_Add(0, 1500);
         l_oT.f_Update(480);
         auto l_oA = l_oT.f_Tap();
@@ -28,7 +28,7 @@ int main() {
     }
     // 2. An ordered track (sword, staff): a tap far from the next point counts against it.
     {
-        TimedTrack l_oT(40, 110, /*ordered=*/true);
+        cTimedTrack l_oT(40, 110, /*ordered=*/true);
         l_oT.f_Add(0, 500); l_oT.f_Add(0, 600);
         l_oT.f_Update(200);
         auto l_oM = l_oT.f_Tap();
@@ -39,7 +39,7 @@ int main() {
     }
     // 3. A free track (unarmed): any open point, the nearest; a wasted tap costs nothing.
     {
-        TimedTrack l_oT(40, 110, /*ordered=*/false);
+        cTimedTrack l_oT(40, 110, /*ordered=*/false);
         l_oT.f_Add(0, 500); l_oT.f_Add(0, 900);
         l_oT.f_Update(200);
         auto l_oW = l_oT.f_Tap();
@@ -52,7 +52,7 @@ int main() {
     }
     // 4. A point not yet appeared cannot be hit on a free track; growth runs 0 -> 1 from appear to due.
     {
-        TimedTrack l_oT(40, 110, false);
+        cTimedTrack l_oT(40, 110, false);
         l_oT.f_Add(400, 800);
         l_oT.f_Update(300);
         CHECK(l_oT.f_Tap().m_iIndex == -1, "not appeared yet: no hit");
@@ -64,7 +64,7 @@ int main() {
     }
     // 5. Wider windows (higher DEX) turn a good into a perfect.
     {
-        TimedTrack l_oNarrow(40, 110), l_oWide(90, 160);
+        cTimedTrack l_oNarrow(40, 110), l_oWide(90, 160);
         l_oNarrow.f_Add(0, 500); l_oWide.f_Add(0, 500);
         l_oNarrow.f_Update(570); l_oWide.f_Update(570);
         CHECK(l_oNarrow.f_Tap().m_eGrade == G::Good && l_oWide.f_Tap().m_eGrade == G::Perfect, "a wider window grades kinder");

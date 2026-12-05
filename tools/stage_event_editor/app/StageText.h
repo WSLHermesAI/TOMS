@@ -8,7 +8,7 @@
 
 namespace StageText {
 
-QString f_Issue(const stage::Issue& l_oI);
+QString f_Issue(const stage::sIssue& l_oI);
 QString f_KeyColor(const std::string& l_strC);   // "yellow" -> yellow / 黃
 QString f_Q(const std::string& l_strS);          // std::string -> QString
 std::string f_Lang();                       // "en" | "zh_TW": the editors' language now (Language.h)

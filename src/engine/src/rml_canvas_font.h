@@ -20,7 +20,7 @@
 
 namespace toms::next {
 
-class CanvasFontEngine final : public Rml::FontEngineInterface {
+class cCanvasFontEngine final : public Rml::FontEngineInterface {
 public:
     // cssFonts: a CSS font-family list ("'PingFang TC', 'Microsoft JhengHei', sans-serif"); empty =
     // the browser's default. langTag: BCP 47 ("zh-TW"), picks the right CJK glyph variants.
@@ -46,24 +46,24 @@ public:
     void ReleaseFontResources() override { f_ClearCaches(); }
 
 private:
-    struct Face {
+    struct sFace {
         std::string m_strFamily;          // as asked by the RCSS ("toms", "rmlui-debugger-font")
         bool m_bItalic = false;
         int m_iWeight = 400, m_iSize = 16;
         std::string m_strCss;             // canvas ctx.font value
         Rml::FontMetrics m_oMetrics{};
     };
-    struct Text {                    // one rendered string
+    struct sText {                    // one rendered string
         Rml::CallbackTextureSource m_oTexture;
         float m_fWidth = 0;             // advance, UI px
         float m_fBoxW = 0, m_fBoxH = 0;    // texture size, UI px
     };
-    void f_UpdateFace(Face& l_oF);        // css + metrics for the current language
+    void f_UpdateFace(sFace& l_oF);        // css + metrics for the current language
     void f_ClearCaches();              // drop every rendered string; RmlUi regenerates (version++)
-    float f_Measure(const Face& l_oF, const std::string& l_strS, float l_fLetterSpacing);
+    float f_Measure(const sFace& l_oF, const std::string& l_strS, float l_fLetterSpacing);
 
-    std::vector<Face> m_vFaces;        // FontFaceHandle = index + 1
-    std::unordered_map<std::string, Text> m_mapTexts;
+    std::vector<sFace> m_vFaces;        // FontFaceHandle = index + 1
+    std::unordered_map<std::string, sText> m_mapTexts;
     std::unordered_map<std::string, float> m_mapWidths;
     std::string m_strLang = "zh-TW", m_strCssFonts;
     float m_fScale = 1.0f;

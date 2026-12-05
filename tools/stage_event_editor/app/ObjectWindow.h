@@ -25,21 +25,21 @@ class QLabel;
 class QPushButton;
 class QTabWidget;
 class QVBoxLayout;
-class StageEditor;
+class cStageEditor;
 
-class ObjectWindow : public QDialog {
+class cObjectWindow : public QDialog {
     Q_OBJECT
 public:
-    enum Kind { Object, Type, New };
-    static void f_OpenObject(StageEditor* l_pEd, int l_iX, int l_iY);
-    static void f_OpenType(StageEditor* l_pEd, const std::string& l_strSem);
+    enum eKind { Object, Type, New };
+    static void f_OpenObject(cStageEditor* l_pEd, int l_iX, int l_iY);
+    static void f_OpenType(cStageEditor* l_pEd, const std::string& l_strSem);
     // brush: what the new type is painted as once created (the palette group whose + made it: a door from Doors is its
     // gate "gate:<id>", from Keys its key "item:<id>"); "" = "<cat>:<id>" ("gate:<id>" for a door and its key).
     // group: one of the palette's own categories the new type goes into ("" = its usual group).
-    static void f_OpenNew(StageEditor* l_pEd, const std::string& l_strCat, const std::string& l_strBrush = std::string(),
+    static void f_OpenNew(cStageEditor* l_pEd, const std::string& l_strCat, const std::string& l_strBrush = std::string(),
                         const std::string& l_strGroup = std::string());
-    static ObjectWindow* f_Current();   // the open one (the self test)
-    Kind f_Kind() const { return m_eKind; }
+    static cObjectWindow* f_Current();   // the open one (the self test)
+    eKind f_Kind() const { return m_eKind; }
     const std::string& f_Sem() const { return m_strSem; }
     void f_Apply();                     // Apply / Create
     void f_SetLookSprite(const std::string& l_strSprite);   // as a click in the sprite grid
@@ -47,7 +47,7 @@ public:
     void f_SetNewId(const std::string& l_strId, const std::string& l_strFrom);
 
 private:
-    ObjectWindow(StageEditor* l_pEd, Kind l_eKind);
+    cObjectWindow(cStageEditor* l_pEd, eKind l_eKind);
     void f_Render();
     void f_LoadType(const std::string& l_strSem);   // a type's record into the working copy (also: the window follows the palette)
     bool f_Dirty() const;                      // the working copy differs from what was loaded / applied
@@ -61,8 +61,8 @@ private:
     stage::Json f_Look() const;
     void f_SetLook(const std::string& l_strKey, const stage::Json& l_jV);   // null = remove
 
-    StageEditor* m_pEd;
-    Kind m_eKind;
+    cStageEditor* m_pEd;
+    eKind m_eKind;
     int m_iX = 0, m_iY = 0;
     std::string m_strSem, m_strCat, m_strId, m_strFrom;
     std::string m_strBrushPrefix;                       // New: the brush once created ("gate:", "item:", ...)

@@ -32,9 +32,9 @@ constexpr int g_iMaxJoints = 48;
 constexpr int g_iMaxJoints = 128;
 #endif
 
-enum class AlphaMode { Opaque, Mask, Blend };
+enum class eAlphaMode { Opaque, Mask, Blend };
 
-struct TextureRef {
+struct sTextureRef {
     int m_iTexture = -1;            // index into Model::textures; -1 = none
     int m_iUvSet = 0;               // TEXCOORD_n
     // KHR_texture_transform: uv' = offset + rotate(rotation) * (scale * uv)
@@ -43,13 +43,13 @@ struct TextureRef {
     bool f_Valid() const { return m_iTexture >= 0; }
 };
 
-struct Material {
+struct sMaterial {
     std::string m_strName;
     glm::vec4 m_v4BaseColor{1.0f};
     float m_fMetallic = 1.0f, m_fRoughness = 1.0f;
     glm::vec3 m_v3Emissive{0.0f};            // already multiplied by KHR_materials_emissive_strength
     float m_fNormalScale = 1.0f, m_fOcclusionStrength = 1.0f;
-    AlphaMode m_eAlphaMode = AlphaMode::Opaque;
+    eAlphaMode m_eAlphaMode = eAlphaMode::Opaque;
     float m_fAlphaCutoff = 0.5f;
     bool m_bDoubleSided = false;
     bool m_bUnlit = false;                  // KHR_materials_unlit
@@ -63,31 +63,31 @@ struct Material {
     float m_fSpecular = 1.0f;
     glm::vec3 m_v3SpecularColor{1.0f};
     float m_fIor = 1.5f;
-    TextureRef m_oBaseColorTex, m_oMetalRoughTex, m_oNormalTex, m_oOcclusionTex, m_oEmissiveTex;
-    TextureRef m_oSpecularTex, m_oSpecularColorTex;
+    sTextureRef m_oBaseColorTex, m_oMetalRoughTex, m_oNormalTex, m_oOcclusionTex, m_oEmissiveTex;
+    sTextureRef m_oSpecularTex, m_oSpecularColorTex;
 };
 
-struct Image {
+struct sImage {
     std::string m_strName;
     int m_iWidth = 0, m_iHeight = 0;
     std::vector<uint8_t> m_vRgba;           // decoded, 4 bytes per pixel; empty = could not decode
 };
 
-struct Texture {
+struct sTexture {
     int m_iImage = -1;
     bool m_bSrgb = false;                   // used as base colour / emissive (colour data)
     bool m_bRepeatS = true, m_bRepeatT = true, m_bMirrorS = false, m_bMirrorT = false;
     bool m_bNearest = false;                // magFilter NEAREST
 };
 
-struct MorphTarget {
+struct sMorphTarget {
     std::vector<glm::vec3> m_vPosition, m_vNormal, m_vTangent;   // deltas; empty = this target does not move it
 };
 
-enum class Topology { Triangles, Lines, Points };
+enum class eTopology { Triangles, Lines, Points };
 
-struct Primitive {
-    Topology m_eTopology = Topology::Triangles;
+struct sPrimitive {
+    eTopology m_eTopology = eTopology::Triangles;
     int m_iMaterial = -1;                   // -1 = the default material (white, rough)
     std::vector<glm::vec3> m_vPosition, m_vNormal;
     std::vector<glm::vec4> m_vTangent;      // xyz + handedness; empty = none (the shader derives one)
@@ -95,19 +95,19 @@ struct Primitive {
     std::vector<glm::vec4> m_vColor;        // COLOR_0 (rgb -> a = 1); empty = white
     std::vector<glm::vec4> m_vJoints, m_vWeights;   // JOINTS_0 / WEIGHTS_0 (joints as floats)
     std::vector<uint32_t> m_vIndices;       // always present (generated when the file has none)
-    std::vector<MorphTarget> m_vTargets;
+    std::vector<sMorphTarget> m_vTargets;
     glm::vec3 m_v3BoundsMin{0.0f}, m_v3BoundsMax{0.0f};   // of `position`
     bool f_Skinned() const { return !m_vJoints.empty() && !m_vWeights.empty(); }
 };
 
-struct Mesh {
+struct sMesh {
     std::string m_strName;
-    std::vector<Primitive> m_vPrimitives;
+    std::vector<sPrimitive> m_vPrimitives;
     std::vector<float> m_vWeights;          // default morph weights
     std::vector<std::string> m_vTargetNames;
 };
 
-struct Node {
+struct sNode {
     std::string m_strName;
     int m_iParent = -1;
     std::vector<int> m_vChildren;
@@ -122,7 +122,7 @@ struct Node {
 };
 
 // A camera of the file. A node places it: it looks down the node's -Z axis, +Y up.
-struct Camera {
+struct sCamera {
     std::string m_strName;                    // the camera's name, else its node's (or a parent's)
     bool m_bPerspective = true;
     float m_fYfov = 0.8f;                   // perspective: vertical field of view, radians
@@ -133,17 +133,17 @@ struct Camera {
 };
 
 // A camera where its node is now (Pose::cameras()).
-struct PlacedCamera {
+struct sPlacedCamera {
     int m_iCamera = -1;                     // index into Model::cameras
     int m_iNode = -1;
     glm::mat4 m_mat4World{1.0f};               // rotation + position only (a node's scale taken out)
 };
 
 // KHR_lights_punctual. A node places it: the light shines down the node's -Z axis.
-struct Light {
-    enum class Type { Directional, Point, Spot };
+struct sLight {
+    enum class eType { Directional, Point, Spot };
     std::string m_strName;
-    Type m_eType = Type::Point;
+    eType m_eType = eType::Point;
     glm::vec3 m_v3Color{1.0f};
     float m_fIntensity = 1.0f;              // lux (directional) / candela (point, spot), as in the file
     float m_fRange = 0.0f;                  // 0 = infinite
@@ -151,42 +151,42 @@ struct Light {
 };
 
 // A light where a node puts it in the world (Pose::lights()).
-struct PlacedLight {
+struct sPlacedLight {
     int m_iLight = -1;                      // index into Model::lights
     glm::vec3 m_v3Position{0.0f};
     glm::vec3 m_v3Direction{0.0f, 0.0f, -1.0f};   // where it shines (normalized)
 };
 
-struct Skin {
+struct sSkin {
     std::string m_strName;
     std::vector<int> m_vJoints;             // node indices
     std::vector<glm::mat4> m_vInverseBind;  // one per joint (identity when the file has none)
 };
 
-enum class Path { Translation, Rotation, Scale, Weights };
-enum class Interpolation { Linear, Step, CubicSpline };
+enum class ePath { Translation, Rotation, Scale, Weights };
+enum class eInterpolation { Linear, Step, CubicSpline };
 
-struct Sampler {
+struct sSampler {
     std::vector<float> m_vInput;            // key times, seconds
     std::vector<float> m_vOutput;           // values: keys x components (x3 for cubic spline: in, value, out)
     int m_iComponents = 0;                  // 3, 4, or the number of morph targets
-    Interpolation m_eInterpolation = Interpolation::Linear;
+    eInterpolation m_eInterpolation = eInterpolation::Linear;
 };
 
-struct Channel {
+struct sChannel {
     int m_iSampler = 0;
     int m_iNode = -1;
-    Path m_ePath = Path::Translation;
+    ePath m_ePath = ePath::Translation;
 };
 
-struct Animation {
+struct sAnimation {
     std::string m_strName;
-    std::vector<Sampler> m_vSamplers;
-    std::vector<Channel> m_vChannels;
+    std::vector<sSampler> m_vSamplers;
+    std::vector<sChannel> m_vChannels;
     float m_fDuration = 0.0f;               // the last key time over every sampler
 };
 
-struct Scene {
+struct sScene {
     std::string m_strName;
     std::vector<int> m_vRoots;
 };
@@ -195,9 +195,9 @@ struct Scene {
 // Data only, as the file says it (defaults from the extensions' schemas). The simulation is gltf_physics.h.
 
 // KHR_implicit_shapes: a shape centred on its node's origin; capsules and cylinders run along +Y.
-struct PhysicsShape {
-    enum class Type { Sphere, Box, Capsule, Cylinder, Plane };
-    Type m_eType = Type::Box;
+struct sPhysicsShape {
+    enum class eType { Sphere, Box, Capsule, Cylinder, Plane };
+    eType m_eType = eType::Box;
     float m_fRadius = 0.5f;                       // sphere
     glm::vec3 m_v3Size{1.0f};                      // box: full extents
     float m_fHeight = 0.5f;                       // capsule: between the two sphere centres; cylinder: full height
@@ -206,22 +206,22 @@ struct PhysicsShape {
     bool m_bDoubleSided = false;                  // plane
 };
 
-enum class PhysicsCombine { Unset, Average, Minimum, Maximum, Multiply };
+enum class ePhysicsCombine { Unset, Average, Minimum, Maximum, Multiply };
 
-struct PhysicsMaterial {
+struct sPhysicsMaterial {
     float m_fStaticFriction = 0.6f, m_fDynamicFriction = 0.6f, m_fRestitution = 0.0f;
-    PhysicsCombine m_eFrictionCombine = PhysicsCombine::Unset, m_eRestitutionCombine = PhysicsCombine::Unset;
+    ePhysicsCombine m_eFrictionCombine = ePhysicsCombine::Unset, m_eRestitutionCombine = ePhysicsCombine::Unset;
 };
 
 // Two bodies collide when each one's filter lets the other's systems through. A collider with no filter collides
 // with everything.
-struct PhysicsFilter {
+struct sPhysicsFilter {
     std::vector<std::string> m_vSystems;          // collisionSystems: what this collider is
     std::vector<std::string> m_vCollideWith;      // collideWithSystems: only these (when not empty)
     std::vector<std::string> m_vNotCollideWith;   // notCollideWithSystems: everything but these
 };
 
-struct PhysicsJointLimit {
+struct sPhysicsJointLimit {
     std::vector<int> m_vLinearAxes, m_vAngularAxes;  // 0 = X, 1 = Y, 2 = Z of the joint frames
     bool m_bHasMin = false, m_bHasMax = false;
     float m_fMin = 0.0f, m_fMax = 0.0f;              // metres or radians; no min / max = free on that side
@@ -229,7 +229,7 @@ struct PhysicsJointLimit {
     float m_fDamping = 0.0f;
 };
 
-struct PhysicsJointDrive {
+struct sPhysicsJointDrive {
     bool m_bAngular = false;                      // type "angular" (else "linear")
     bool m_bAcceleration = false;                 // mode "acceleration" (else "force")
     int m_iAxis = 0;
@@ -239,13 +239,13 @@ struct PhysicsJointDrive {
     float m_fStiffness = 0.0f, m_fDamping = 0.0f;
 };
 
-struct PhysicsJoint {
-    std::vector<PhysicsJointLimit> m_vLimits;
-    std::vector<PhysicsJointDrive> m_vDrives;
+struct sPhysicsJoint {
+    std::vector<sPhysicsJointLimit> m_vLimits;
+    std::vector<sPhysicsJointDrive> m_vDrives;
 };
 
 // A collider's or trigger's geometry: an implicit shape, or a mesh of the file (as triangles, or its convex hull).
-struct PhysicsGeometry {
+struct sPhysicsGeometry {
     int m_iShape = -1;                            // into Physics::shapes
     int m_iMesh = -1;                             // into Model::meshes
     bool m_bConvexHull = false;
@@ -253,7 +253,7 @@ struct PhysicsGeometry {
 };
 
 // What one node says (KHR_physics_rigid_bodies on the node).
-struct NodePhysics {
+struct sNodePhysics {
     // motion: the node (and its descendants without their own motion) is one rigid body
     bool m_bHasMotion = false;
     bool m_bKinematic = false;
@@ -267,11 +267,11 @@ struct NodePhysics {
     float m_fGravityFactor = 1.0f;
     // collider: solid geometry (on a node without motion in its ancestry: a static collider)
     bool m_bHasCollider = false;
-    PhysicsGeometry m_oCollider;
+    sPhysicsGeometry m_oCollider;
     int m_iMaterial = -1, m_iFilter = -1;
     // trigger: reports what enters and leaves it, no physical response
     bool m_bHasTrigger = false;
-    PhysicsGeometry m_oTrigger;
+    sPhysicsGeometry m_oTrigger;
     std::vector<int> m_vTriggerNodes;             // a compound trigger: descendant nodes with their own trigger
     int m_iTriggerFilter = -1;
     // joint: constrains this node's body to connectedNode's body; both nodes are the joint's frames
@@ -280,30 +280,30 @@ struct NodePhysics {
     bool m_bEnableCollision = false;
 };
 
-struct Physics {
-    std::vector<PhysicsShape> m_vShapes;          // KHR_implicit_shapes
-    std::vector<PhysicsMaterial> m_vMaterials;
-    std::vector<PhysicsFilter> m_vFilters;
-    std::vector<PhysicsJoint> m_vJoints;
-    std::vector<NodePhysics> m_vNodes;            // one per Model::nodes entry when the file uses physics, else empty
+struct sPhysics {
+    std::vector<sPhysicsShape> m_vShapes;          // KHR_implicit_shapes
+    std::vector<sPhysicsMaterial> m_vMaterials;
+    std::vector<sPhysicsFilter> m_vFilters;
+    std::vector<sPhysicsJoint> m_vJoints;
+    std::vector<sNodePhysics> m_vNodes;            // one per Model::nodes entry when the file uses physics, else empty
     bool f_Any() const { return !m_vNodes.empty(); }
 };
 
-struct Model {
+struct sModel {
     std::string m_strPath;
     std::string m_strGenerator;
-    std::vector<Image> m_vImages;
-    std::vector<Texture> m_vTextures;
-    std::vector<Material> m_vMaterials;
-    std::vector<Mesh> m_vMeshes;
-    std::vector<Node> m_vNodes;
-    std::vector<Skin> m_vSkins;
-    std::vector<Light> m_vLights;           // KHR_lights_punctual
-    std::vector<Camera> m_vCameras;
-    std::vector<Animation> m_vAnimations;
-    std::vector<Scene> m_vScenes;
+    std::vector<sImage> m_vImages;
+    std::vector<sTexture> m_vTextures;
+    std::vector<sMaterial> m_vMaterials;
+    std::vector<sMesh> m_vMeshes;
+    std::vector<sNode> m_vNodes;
+    std::vector<sSkin> m_vSkins;
+    std::vector<sLight> m_vLights;           // KHR_lights_punctual
+    std::vector<sCamera> m_vCameras;
+    std::vector<sAnimation> m_vAnimations;
+    std::vector<sScene> m_vScenes;
     int m_iScene = 0;                       // the default scene
-    Physics m_oPhysics;                     // KHR_physics_rigid_bodies + KHR_implicit_shapes (gltf_physics.h simulates it)
+    sPhysics m_oPhysics;                     // KHR_physics_rigid_bodies + KHR_implicit_shapes (gltf_physics.h simulates it)
     std::vector<std::string> m_vExtensionsUsed;
     std::vector<std::string> m_vIgnoredExtensions;   // used by the file, not rendered (the model still loads)
     std::vector<std::string> m_vWarnings;            // e.g. a skin with more than kMaxJoints joints, an image that did not decode
@@ -316,16 +316,16 @@ struct Model {
 };
 
 // Loads a .gltf (with its .bin / images next to it, or data URIs) or a .glb. False + error on failure.
-bool f_LoadModel(const std::string& l_strPath, Model& l_oOut, std::string* l_pError = nullptr);
+bool f_LoadModel(const std::string& l_strPath, sModel& l_oOut, std::string* l_pError = nullptr);
 // The same from memory (a .glb or a .gltf whose resources are embedded); baseDir resolves files.
-bool f_LoadModelFromMemory(const void* l_pData, size_t l_nSize, const std::string& l_strBaseDir, Model& l_oOut, std::string* l_pError = nullptr);
+bool f_LoadModelFromMemory(const void* l_pData, size_t l_nSize, const std::string& l_strBaseDir, sModel& l_oOut, std::string* l_pError = nullptr);
 
 // One posed copy of a model: per-node transforms (from the file, then animated), world matrices,
 // morph weights. Several Poses can share one Model (a crowd of the same character).
-class Pose {
+class cPose {
 public:
-    void f_Bind(const Model* l_pModel);       // the rest pose
-    const Model* f_Model() const { return m_pModel; }
+    void f_Bind(const sModel* l_pModel);       // the rest pose
+    const sModel* f_Model() const { return m_pModel; }
 
     void f_Reset();                        // back to the rest pose
     // Applies animation `index` at time t (seconds, clamped to 0..duration -- wrap it for a loop).
@@ -355,9 +355,9 @@ public:
     }
 
     // The file's lights (KHR_lights_punctual) where their nodes are now (call after updateWorld()).
-    std::vector<PlacedLight> f_Lights() const;
+    std::vector<sPlacedLight> f_Lights() const;
     // The file's cameras where their nodes are now (animated cameras move; call after updateWorld()).
-    std::vector<PlacedCamera> f_Cameras() const;
+    std::vector<sPlacedCamera> f_Cameras() const;
 
     // Bounds of the default scene in world space at this pose (skinned meshes skinned on the CPU,
     // instances included). False when there is nothing to bound.
@@ -366,7 +366,7 @@ public:
 private:
     void f_Sample(int l_iIndex, float l_fT, float l_fW);
 
-    const Model* m_pModel = nullptr;
+    const sModel* m_pModel = nullptr;
     std::vector<glm::vec3> m_vT, m_vS;
     std::vector<glm::quat> m_vR;
     std::vector<std::vector<float>> m_vWeights;
@@ -377,7 +377,7 @@ private:
 glm::mat4 f_ComposeTRS(const glm::vec3& l_v3T, const glm::quat& l_qR, const glm::vec3& l_v3S);
 
 // Morphs a primitive's base attributes by `weights` (CPU morphing; the renderer uploads the result).
-void f_Morph(const Primitive& l_oP, const std::vector<float>& l_vWeights, std::vector<glm::vec3>& l_vPosition,
+void f_Morph(const sPrimitive& l_oP, const std::vector<float>& l_vWeights, std::vector<glm::vec3>& l_vPosition,
            std::vector<glm::vec3>& l_vNormal, std::vector<glm::vec4>& l_vTangent);
 
 }  // namespace toms::gltf

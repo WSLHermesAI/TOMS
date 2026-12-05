@@ -15,17 +15,17 @@
 #include <string>
 #include <vector>
 
-class Game;
+class cGame;
 
-namespace toms::dl { class Downloads; }   // the web's downloads (downloads.h)
+namespace toms::dl { class cDownloads; }   // the web's downloads (downloads.h)
 
 namespace toms::next {
 
-class BgfxRenderer;
-class RmlUi;
-class GameUi;
+class cBgfxRenderer;
+class cRmlUi;
+class cGameUi;
 
-enum class Key : uint8_t {
+enum class eKey : uint8_t {
     Up, Down, Left, Right, W, A, S, D,
     Enter, Space, Escape, Tab, F1, F2, F3, F4,   // F4: the performance checker (docs/engine/25)
     F5, F8,                                  // reload the UI files, RmlUi debugger
@@ -38,18 +38,18 @@ enum class Key : uint8_t {
 };
 
 // A key by its name ("up", "w", "kp8", "1"; data/keymap.json, a scenario's "keys"). False: no key of that name.
-bool f_KeyFromName(const std::string& l_strN, Key& l_eOut);
+bool f_KeyFromName(const std::string& l_strN, eKey& l_eOut);
 
-struct InputState {
-    std::array<bool, (size_t)Key::Count> m_arrDown{};   // level state of every key this frame
+struct sInputState {
+    std::array<bool, (size_t)eKey::Count> m_arrDown{};   // level state of every key this frame
     float m_fMouseX = 0, m_fMouseY = 0;                  // backbuffer (device) pixels
     bool  m_bMouseLeft = false, m_bMouseRight = false, m_bMouseMiddle = false;
     float m_fWheel = 0;                               // wheel steps since last frame
     bool  m_bHasMouse = false;
-    bool  f_IsDown(Key l_eK) const { return m_arrDown[(size_t)l_eK]; }
+    bool  f_IsDown(eKey l_eK) const { return m_arrDown[(size_t)l_eK]; }
 };
 
-struct SessionOptions {
+struct sSessionOptions {
     std::string m_strAssetDir;              // empty = auto (see defaultAssetDir)
     std::string m_strStartStage = "stage01";
     std::string m_strPreviewAnim;           // "<file>#<clip>": play this .anim clip over the screen (--anim)
@@ -93,33 +93,33 @@ struct SessionOptions {
     bool m_bStreamAstc = true;        // --stream-astc=off: the stream test as a device without ASTC (no emulated ASTC)
 };
 
-class TitleScene;
-class BattleStage;
+class cTitleScene;
+class cBattleStage;
 
-class GameSession {
+class cGameSession {
 public:
-    GameSession();
-    ~GameSession();
-    GameSession(const GameSession&) = delete;
-    GameSession& operator=(const GameSession&) = delete;
+    cGameSession();
+    ~cGameSession();
+    cGameSession(const cGameSession&) = delete;
+    cGameSession& operator=(const cGameSession&) = delete;
 
     // bgfx must already be initialized. On failure `error` is a user-facing explanation.
-    bool f_Start(const SessionOptions& l_oOpts, std::string& l_strError);
+    bool f_Start(const sSessionOptions& l_oOpts, std::string& l_strError);
     void f_Stop();                       // frees the Game and every GPU handle it owns
     bool f_Running() const { return m_upGame != nullptr; }
 
     // Advances and draws one frame into the bgfx views (does NOT call bgfx::frame()).
     // Returns false when the game asks to quit (Escape on the title menu).
-    bool f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    bool f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
 
-    Game* f_Game() { return m_upGame.get(); }
+    cGame* f_Game() { return m_upGame.get(); }
     // The web's downloads (docs/engine/26): null on the desktop without --stream-test.
-    toms::dl::Downloads* f_Downloads() { return m_upDownloads.get(); }
+    toms::dl::cDownloads* f_Downloads() { return m_upDownloads.get(); }
     // The web: IndexedDB has been read (main_sdl.cpp jsDownloadsReady): the kept files count from now on.
     void f_DownloadsCacheReady();
-    RmlUi* f_Rml() { return m_upRml.get(); }   // the UI layer (the UI editor: unsaved files, the element under the mouse)
+    cRmlUi* f_Rml() { return m_upRml.get(); }   // the UI layer (the UI editor: unsaved files, the element under the mouse)
     void f_ReloadUi();                      // every .rml / .rcss again (F5; the UI editor after each edit)
-    BgfxRenderer* f_Renderer() { return m_pRenderer; }
+    cBgfxRenderer* f_Renderer() { return m_pRenderer; }
     const std::string& f_AssetDir() const { return m_strAssetDir; }
 
     bool m_bShowDebugOverlay = false;     // F1
@@ -135,15 +135,15 @@ public:
     static std::string f_UiFontPath(const std::string& l_strAssetDir);
 
 private:
-    bool f_KeyPressed(const InputState& l_oIn, Key l_eK);
+    bool f_KeyPressed(const sInputState& l_oIn, eKey l_eK);
     // data/keymap.json "walk": each action's keys (toms::walk_action::g_arrAll's order), read when the game is loaded
-    std::array<std::vector<Key>, 6> m_arrWalkKeys;
+    std::array<std::vector<eKey>, 6> m_arrWalkKeys;
     void f_LoadKeyMap();
     void f_ApplyLanguageFont();          // the UI font for the current language (on change)
 
-    std::unique_ptr<Game> m_upGame;
-    BgfxRenderer* m_pRenderer = nullptr;   // created by Game::loadAssets; owned (and freed) by us
-    ImGuiBgfx m_oImgui;
+    std::unique_ptr<cGame> m_upGame;
+    cBgfxRenderer* m_pRenderer = nullptr;   // created by Game::loadAssets; owned (and freed) by us
+    cImGuiBgfx m_oImgui;
     bool m_bDebugUi = true;
     // The HUD's frame rate: real time (not the game's dt, which --fixed-dt fakes), over half a second.
     double m_dHudClock = -1, m_dHudFps = 0, m_dHudMs = 0;
@@ -159,25 +159,25 @@ private:
     std::string m_strAssetDir;
     bool m_bWatchUi = false;   // hot reload: the UI files are watched and reloaded when saved (GameUi::reloadIfChanged)
     int m_iUiWatchMs = 0;
-    std::array<bool, (size_t)Key::Count> m_arrKeyWas{};
+    std::array<bool, (size_t)eKey::Count> m_arrKeyWas{};
     bool m_bMouseWasDown = false;
     float m_fLastBx = 0.0f, m_fLastBy = 0.0f;   // the pointer's last place inside the game's picture (design px)
     bool m_bAnyButtonWasDown = false;              // any mouse button, last frame (a won battle goes on with any)
     bool m_bSwallowPress = false;                  // that press went on from a won battle: the UI never sees it
     bool m_bMousePressFree = false;                // the current press hit no UI element (map click)
-    std::unique_ptr<RmlUi> m_upRml;                 // RmlUi on bgfx (rml_ui.h)
-    std::unique_ptr<GameUi> m_upUi;                 // the game's documents + data model (game_ui.h)
-    std::unique_ptr<TitleScene> m_upTitleScene;     // the 3D scene behind the title (title_scene.h)
-    std::unique_ptr<BattleStage> m_upBattleStage;   // the battle's 3D stage (battle_stage.h), kept between battles
-    std::unique_ptr<BattleStage> m_upWalkStage;     // the floor in 3D (docs/gameplay/24): its walls and ground, the same renderer
-    std::unique_ptr<toms::dl::Downloads> m_upDownloads;   // the web's files downloaded when needed (docs/engine/26)
+    std::unique_ptr<cRmlUi> m_upRml;                 // RmlUi on bgfx (rml_ui.h)
+    std::unique_ptr<cGameUi> m_upUi;                 // the game's documents + data model (game_ui.h)
+    std::unique_ptr<cTitleScene> m_upTitleScene;     // the 3D scene behind the title (title_scene.h)
+    std::unique_ptr<cBattleStage> m_upBattleStage;   // the battle's 3D stage (battle_stage.h), kept between battles
+    std::unique_ptr<cBattleStage> m_upWalkStage;     // the floor in 3D (docs/gameplay/24): its walls and ground, the same renderer
+    std::unique_ptr<toms::dl::cDownloads> m_upDownloads;   // the web's files downloaded when needed (docs/engine/26)
     bool m_bDlCacheReady = false;                   // jsDownloadsReady came before the downloads started
-    void f_StartDownloads(const SessionOptions& l_oOpts);
+    void f_StartDownloads(const sSessionOptions& l_oOpts);
     bool m_bBattle3DWait = false;                   // SessionOptions::m_bBattle3DWait
     double m_dUiTime = 0;
     std::string m_strUiLanguage;                     // language the UI font was last chosen for
     uint32_t m_uPinW = 0, m_uPinH = 0;               // SessionOptions::designW / H
-    toms::Canvas m_oCanvas;                        // the canvas now (BgfxRenderer::kDesignW / H, the UI's size)
+    toms::sCanvas m_oCanvas;                        // the canvas now (BgfxRenderer::kDesignW / H, the UI's size)
     void f_FitCanvas(uint32_t l_uDeviceW, uint32_t l_uDeviceH);   // the canvas for the screen; on a change, everyone is told
 };
 

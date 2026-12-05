@@ -25,7 +25,7 @@ constexpr int g_iMetaSaveSchemaVersion = 3;
 constexpr int g_iRunSaveSchemaVersion  = 3;
 
 // Permanent, cross-run progress. Survives even a full Run save wipe.
-struct MetaSaveData {
+struct sMetaSaveData {
     int m_iSchemaVersion = g_iMetaSaveSchemaVersion;
     std::set<std::string> m_setStoryFlags;
     int m_iCurrentBeat = 0;   // highest main-story beat reached; see src/game/story_controller.h
@@ -50,7 +50,7 @@ struct MetaSaveData {
 
 // Mirrors the fields of Player (src/game/game.h) that need to persist. Kept as its own struct
 // (not a reuse of Player) so save_system has zero dependency on game.h.
-struct PlayerSaveData {
+struct sPlayerSaveData {
     int m_iHp = 120, m_iMaxhp = 120, m_iAtk = 12, m_iDef = 4, m_iGold = 0, m_iExp = 0, m_iLv = 1;
     int m_iKeyYellow = 0, m_iKeyBlue = 0, m_iKeyRed = 0;
     std::vector<std::string> m_vInv;
@@ -70,10 +70,10 @@ struct PlayerSaveData {
 };
 
 // The current session/run in progress.
-struct RunSaveData {
+struct sRunSaveData {
     int m_iSchemaVersion = g_iRunSaveSchemaVersion;
     std::string m_strCurrentStageId;
-    PlayerSaveData m_oPlayer;
+    sPlayerSaveData m_oPlayer;
     // key = "<stageId>|<x>,<y>" -> status string ("Defeated"/"Collected"/"Opened"/...), per
     // architecture-doc §5.2's StageEntityStatus.
     std::map<std::string, std::string> m_mapEntityStatus;
@@ -115,14 +115,14 @@ struct RunSaveData {
 void f_MigrateMetaJson(nlohmann::json& l_jJ);
 void f_MigrateRunJson(nlohmann::json& l_jJ);
 
-nlohmann::json f_ToJson(const MetaSaveData& l_oM);
+nlohmann::json f_ToJson(const sMetaSaveData& l_oM);
 // Parses j into a MetaSaveData. If versionMismatch is non-null, it is set to true when the file's
 // schemaVersion differs from kMetaSaveSchemaVersion -- DETECTION ONLY: an older file is still loaded,
 // with the fields it predates left at their defaults (section 9's compatibility rule).
-MetaSaveData f_MetaFromJson(const nlohmann::json& l_jJ, bool* l_pVersionMismatch = nullptr);
+sMetaSaveData f_MetaFromJson(const nlohmann::json& l_jJ, bool* l_pVersionMismatch = nullptr);
 
-nlohmann::json f_ToJson(const RunSaveData& l_oR);
-RunSaveData f_RunFromJson(const nlohmann::json& l_jJ, bool* l_pVersionMismatch = nullptr);
+nlohmann::json f_ToJson(const sRunSaveData& l_oR);
+sRunSaveData f_RunFromJson(const nlohmann::json& l_jJ, bool* l_pVersionMismatch = nullptr);
 
 // Reads a UTF-8 JSON file. Returns a null json (and logs to stderr) on any failure — mirrors the
 // safe-read convention already used by src/game/stage.h's parseStage.

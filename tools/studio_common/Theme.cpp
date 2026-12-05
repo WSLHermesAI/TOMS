@@ -33,7 +33,7 @@ QWidget* f_ValueField(QObject* l_pO) {
     return nullptr;
 }
 
-class WheelNeedsFocus : public QObject {
+class cWheelNeedsFocus : public QObject {
 public:
     using QObject::QObject;
     bool eventFilter(QObject* l_pO, QEvent* l_pE) override {
@@ -63,12 +63,12 @@ public:
 };
 
 
-Mode g_eMode = Mode::Dark;
+eMode g_eMode = eMode::Dark;
 
-Colors f_MakeColors(Mode l_eM)
+sColors f_MakeColors(eMode l_eM)
 {
-    Colors l_oC;
-    const bool l_bDark = l_eM == Mode::Dark;
+    sColors l_oC;
+    const bool l_bDark = l_eM == eMode::Dark;
     l_oC.m_oCanvasBackground = l_bDark ? QColor(0x1b, 0x1c, 0x1f) : QColor(0xd4, 0xd7, 0xdc);
     // The checkerboard stays mid-grey in both themes: sprites must read the same everywhere.
     l_oC.m_oCheckerLight = l_bDark ? QColor(0x4a, 0x4c, 0x50) : QColor(0xfa, 0xfa, 0xfa);
@@ -93,7 +93,7 @@ Colors f_MakeColors(Mode l_eM)
     return l_oC;
 }
 
-Colors g_oColors = f_MakeColors(Mode::Dark);
+sColors g_oColors = f_MakeColors(eMode::Dark);
 
 QPalette f_DarkPalette()
 {
@@ -128,11 +128,11 @@ QPalette f_DarkPalette()
 
 }  // namespace
 
-void f_Apply(Mode l_eM)
+void f_Apply(eMode l_eM)
 {
-    static WheelNeedsFocus* l_pWheel = nullptr;   // once per application
+    static cWheelNeedsFocus* l_pWheel = nullptr;   // once per application
     if (!l_pWheel && qApp) {
-        l_pWheel = new WheelNeedsFocus(qApp);
+        l_pWheel = new cWheelNeedsFocus(qApp);
         qApp->installEventFilter(l_pWheel);
     }
     g_eMode = l_eM;
@@ -140,13 +140,13 @@ void f_Apply(Mode l_eM)
     // Fusion draws consistently with any palette; the native Windows style ignores dark palettes.
     if (QStyle* l_pFusion = QStyleFactory::create(QStringLiteral("Fusion")))
         QApplication::setStyle(l_pFusion);
-    QPalette l_oP = l_eM == Mode::Dark ? f_DarkPalette() : QApplication::style()->standardPalette();
-    if (l_eM == Mode::Light) l_oP.setColor(QPalette::Highlight, QColor(0x2f, 0x6f, 0xd6));
+    QPalette l_oP = l_eM == eMode::Dark ? f_DarkPalette() : QApplication::style()->standardPalette();
+    if (l_eM == eMode::Light) l_oP.setColor(QPalette::Highlight, QColor(0x2f, 0x6f, 0xd6));
     QApplication::setPalette(l_oP);
 }
 
-Mode f_Mode() { return g_eMode; }
+eMode f_Mode() { return g_eMode; }
 
-const Colors& f_Colors() { return g_oColors; }
+const sColors& f_Colors() { return g_oColors; }
 
 }  // namespace Theme

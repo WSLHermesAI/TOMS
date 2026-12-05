@@ -21,15 +21,15 @@ static bool f_NearM(const glm::mat3& l_mat3A, const glm::mat3& l_mat3B, float l_
 
 int main() {
     // Build: root -> panel -> slot(0), slot(1)
-    Node l_oRoot("root");
+    cNode l_oRoot("root");
     l_oRoot.f_SetLocalPosition(glm::vec2(100, 50));
 
-    Node l_oPanel("panel");
+    cNode l_oPanel("panel");
     l_oPanel.f_SetLocalPosition(glm::vec2(20, 30));
     l_oRoot.f_AddChild(&l_oPanel);
 
-    Node l_oSlot0("slot0"); l_oSlot0.f_SetLocalPosition(glm::vec2(10, 10));
-    Node l_oSlot1("slot1"); l_oSlot1.f_SetLocalPosition(glm::vec2(70, 10));
+    cNode l_oSlot0("slot0"); l_oSlot0.f_SetLocalPosition(glm::vec2(10, 10));
+    cNode l_oSlot1("slot1"); l_oSlot1.f_SetLocalPosition(glm::vec2(70, 10));
     l_oPanel.f_AddChild(&l_oSlot0); l_oPanel.f_AddChild(&l_oSlot1);
 
     // 1) world = parent.world * local (cascade)
@@ -57,16 +57,16 @@ int main() {
     CHECK(f_Near2(l_oSlot0.f_GetWorldPosition(), glm::vec2(30, 40)), "after reset slot0 == (30,40)");
 
     // 5) scale + rotation affect world
-    Node l_oN("n"); l_oN.f_SetLocalScale(glm::vec2(2, 2)); l_oN.f_SetLocalPosition(glm::vec2(5,5));
+    cNode l_oN("n"); l_oN.f_SetLocalScale(glm::vec2(2, 2)); l_oN.f_SetLocalPosition(glm::vec2(5,5));
     glm::vec2 l_v2Wp = l_oN.f_WorldPoint(glm::vec2(10, 10)); // = scale*local + pos = (25,25)
     CHECK(f_Near2(l_v2Wp, glm::vec2(25, 25)), "scaled node WorldPoint == (25,25)");
 
-    Node l_oRot("rot"); l_oRot.f_SetLocalRotation(3.14159265f/2.0f); l_oRot.f_SetLocalPosition(glm::vec2(0,0));
+    cNode l_oRot("rot"); l_oRot.f_SetLocalRotation(3.14159265f/2.0f); l_oRot.f_SetLocalPosition(glm::vec2(0,0));
     glm::vec2 l_v2Rp = l_oRot.f_WorldPoint(glm::vec2(1, 0)); // rotated +90deg -> (0,1)
     CHECK(f_Near2(l_v2Rp, glm::vec2(0, 1)), "rotated node WorldPoint(1,0) == (0,1)");
 
     // 6) traversal visits root, panel, slot0, slot1 (4 nodes)
-    int l_iCount = 0; l_oRoot.f_Visit([&](Node*){ l_iCount++; });
+    int l_iCount = 0; l_oRoot.f_Visit([&](cNode*){ l_iCount++; });
     CHECK(l_iCount == 4, "traversal visits 4 nodes");
 
     // 7) reparent: move slot1 under root
@@ -75,8 +75,8 @@ int main() {
     CHECK(l_oPanel.f_GetChildCount() == 1, "panel now has 1 child");
 
     // 8) SetWorldTransform decomposes via parent inverse
-    Node l_oP2("p2"); l_oP2.f_SetLocalPosition(glm::vec2(100,100));
-    Node l_oC2("c2"); l_oP2.f_AddChild(&l_oC2);
+    cNode l_oP2("p2"); l_oP2.f_SetLocalPosition(glm::vec2(100,100));
+    cNode l_oC2("c2"); l_oP2.f_AddChild(&l_oC2);
     l_oC2.f_SetWorldPosition(glm::vec2(150, 130));
     CHECK(f_Near2(l_oC2.f_GetWorldPosition(), glm::vec2(150,130)), "SetWorldPosition cascades to world");
     // local should be (50,30)

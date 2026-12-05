@@ -10,8 +10,8 @@ namespace {
 int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s  (line %d)\n", msg, __LINE__); ++g_iFail; } } while (0)
 
-Mesh f_MeshOf(const std::vector<MeshVertex>& l_vV, const std::vector<uint16_t>& l_vI) {
-    Mesh l_oM;
+sMesh f_MeshOf(const std::vector<sMeshVertex>& l_vV, const std::vector<uint16_t>& l_vI) {
+    sMesh l_oM;
     l_oM.m_pVertices = l_vV.data();
     l_oM.m_uVertexCount = (uint32_t)l_vV.size();
     l_oM.m_pIndices = l_vI.data();
@@ -21,23 +21,23 @@ Mesh f_MeshOf(const std::vector<MeshVertex>& l_vV, const std::vector<uint16_t>& 
 }  // namespace
 
 int main() {
-    const std::vector<MeshVertex> l_vQuad = {{0, 0, 0, 0}, {10, 0, 1, 0}, {10, 10, 1, 1}, {0, 10, 0, 1}};
+    const std::vector<sMeshVertex> l_vQuad = {{0, 0, 0, 0}, {10, 0, 1, 0}, {10, 10, 1, 1}, {0, 10, 0, 1}};
     CHECK(f_ValidMesh(f_MeshOf(l_vQuad, {0, 1, 2, 0, 2, 3})), "two triangles over four vertices");
     CHECK(!f_ValidMesh(f_MeshOf(l_vQuad, {0, 1, 2, 0})), "an index count that is not a multiple of 3");
     CHECK(!f_ValidMesh(f_MeshOf(l_vQuad, {0, 1, 4})), "an index past the last vertex");
     CHECK(!f_ValidMesh(f_MeshOf(l_vQuad, {})), "no indices");
     CHECK(!f_ValidMesh(f_MeshOf({}, {0, 1, 2})), "no vertices");
-    Mesh l_oTooBig = f_MeshOf(l_vQuad, {0, 1, 2});
+    sMesh l_oTooBig = f_MeshOf(l_vQuad, {0, 1, 2});
     l_oTooBig.m_uVertexCount = 65537;   // only the count is read before the indices
     CHECK(!f_ValidMesh(l_oTooBig), "more vertices than 16-bit indices reach");
 
     // The default IRenderer::drawMesh is a no-op: a backend without meshes still builds and runs.
-    struct NoMeshes : IRenderer {
+    struct sNoMeshes : cIRenderer {
         void f_Init(uint32_t, uint32_t) override {}
         void f_LoadSprites(const std::vector<std::vector<uint8_t>>&, uint32_t, uint32_t) override {}
         void f_LoadSpriteAtlas(const std::vector<uint8_t>&, uint32_t, uint32_t, const std::string&) override {}
         void begin() override {}
-        void f_DrawSprite(const Quad&) override {}
+        void f_DrawSprite(const sQuad&) override {}
         void end() override {}
         uint32_t f_Width() const override { return 1; }
         uint32_t f_Height() const override { return 1; }

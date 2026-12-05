@@ -37,21 +37,21 @@ glm::vec2 f_Way4Vec(const std::string& l_strWay) {
 float f_Ease(float l_fT) { l_fT = std::clamp(l_fT, 0.0f, 1.0f); return l_fT * l_fT * (3.0f - 2.0f * l_fT); }
 }  // namespace
 
-bool Game::f_UseAttackMoment(int l_iFoe) const {
+bool cGame::f_UseAttackMoment(int l_iFoe) const {
     const nlohmann::json l_jR = m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object());
     if (!l_jR.is_object() || l_jR.empty() || l_jR.value(toms::field::g_pszOff, false)) return false;
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size() || f_MomentOn() || m_oCs.m_oSkill.m_bOn) return false;
     if (f_TutorialStepNow()) return false;   // the trial fight's lessons keep their own guard
-    const CombatState::Foe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
+    const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     if (l_oF.m_bPowered || l_oF.m_iVolleyHit > 0) return false;   // a special has its own rundown; a volley's next hit just lands
-    const toms::MoveDef& l_oM = m_oMoves.f_Get(l_oF.m_strMove);
-    return l_oM.m_eKind != toms::MoveKind::Guard && l_oM.m_strShape.empty() && l_oM.m_strGuardPlay.empty();
+    const toms::sMoveDef& l_oM = m_oMoves.f_Get(l_oF.m_strMove);
+    return l_oM.m_eKind != toms::eMoveKind::Guard && l_oM.m_strShape.empty() && l_oM.m_strGuardPlay.empty();
 }
 
-void Game::f_StartAttackMoment(int l_iFoe) {
+void cGame::f_StartAttackMoment(int l_iFoe) {
     const nlohmann::json l_jR = m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object());
-    CombatState::Moment& l_oMo = m_oCs.m_oMoment;
-    l_oMo = CombatState::Moment{};
+    sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
+    l_oMo = sCombatState::sMoment{};
     l_oMo.m_iFoe = l_iFoe;
     // its attack: one of the monster's "attacks" by chance, else the default
     nlohmann::json l_jA = l_jR.value(toms::field::g_pszDefault, nlohmann::json::object());
@@ -112,11 +112,11 @@ void Game::f_StartAttackMoment(int l_iFoe) {
     f_BattleEvent(toms::battle_event::g_pszMoment, l_iFoe, -1, l_oMo.m_iAnswerMs, l_oMo.m_strAnswer);
 }
 
-void Game::f_StepAttackMoment(int l_iDtMs) {
-    CombatState::Moment& l_oMo = m_oCs.m_oMoment;
+void cGame::f_StepAttackMoment(int l_iDtMs) {
+    sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
     if (l_oMo.m_iFoe < 0) return;
     if (!m_oCs.m_bActive || l_oMo.m_iFoe >= (int)m_oCs.m_vFoes.size() || (l_oMo.m_iPhase < 2 && m_oCs.m_vFoes[(size_t)l_oMo.m_iFoe].f_Down())) {
-        l_oMo = CombatState::Moment{};
+        l_oMo = sCombatState::sMoment{};
         return;
     }
     l_oMo.m_iMs += l_iDtMs;
@@ -135,12 +135,12 @@ void Game::f_StepAttackMoment(int l_iDtMs) {
     if (l_oMo.m_iMs >= l_oMo.m_iResultMs) {   // the result shown: the camera goes back, the fight goes on
         m_oCs.m_iCamMs = std::min(m_oCs.m_iCamMs, std::max(1, m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object()).value(toms::field::g_pszBackMs, 250)));
         m_oCs.m_iCamMsMax = std::max(m_oCs.m_iCamMsMax, m_oCs.m_iCamMs);
-        l_oMo = CombatState::Moment{};
+        l_oMo = sCombatState::sMoment{};
     }
 }
 
-void Game::f_MomentImpact() {
-    CombatState::Moment& l_oMo = m_oCs.m_oMoment;
+void cGame::f_MomentImpact() {
+    sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
     const nlohmann::json l_jR = m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object());
     int l_iOutcome = std::max(0, l_oMo.m_iOutcome);
     float l_fShare = 1.0f;
@@ -166,8 +166,8 @@ void Game::f_MomentImpact() {
     if (l_iOutcome == 3) l_oMo.m_iResultMs = std::max(0, l_jR.value(toms::field::g_pszDodgeResultMs, 250));
 }
 
-void Game::f_MomentGuard() {
-    CombatState::Moment& l_oMo = m_oCs.m_oMoment;
+void cGame::f_MomentGuard() {
+    sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
     if (!l_oMo.f_Answering() || l_oMo.m_iOutcome >= 0 || l_oMo.m_bSpent) return;
     if (l_oMo.m_bNoGuard) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); l_oMo.m_bSpent = true; return; }   // "can't guard"
     const int l_iLeft = l_oMo.m_iPhase == 1 ? l_oMo.m_iAnswerMs - l_oMo.m_iMs : l_oMo.m_iAnswerMs;
@@ -175,8 +175,8 @@ void Game::f_MomentGuard() {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void Game::f_MomentPointer(int l_iPhase, float l_fX, float l_fY) {
-    CombatState::Moment& l_oMo = m_oCs.m_oMoment;
+void cGame::f_MomentPointer(int l_iPhase, float l_fX, float l_fY) {
+    sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
     const glm::vec2 l_v2P(l_fX, l_fY);
     if (l_iPhase == 0) {
         l_oMo.m_bDown = true; l_oMo.m_v2Down = l_v2P; l_oMo.m_vStroke.assign(1, l_v2P);
@@ -243,8 +243,8 @@ void Game::f_MomentPointer(int l_iPhase, float l_fX, float l_fY) {
     }
 }
 
-glm::vec4 Game::f_MomentPose(int l_iFoe) const {
-    const CombatState::Moment& l_oMo = m_oCs.m_oMoment;
+glm::vec4 cGame::f_MomentPose(int l_iFoe) const {
+    const sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
     if (l_oMo.m_iFoe != l_iFoe || l_oMo.m_iPhase == 0) return {0.0f, 0.0f, 1.0f, 1.0f};
     const float l_fWind = l_oMo.m_iPhase == 1 ? f_Ease(std::min(1.0f, (float)l_oMo.m_iMs / (float)std::max(1, l_oMo.m_iAnswerMs))) : 1.0f;
     const float l_fQ = l_oMo.m_iPhase == 2 ? std::clamp((float)l_oMo.m_iMs / 260.0f, 0.0f, 1.0f) : 0.0f;   // the strike and back
@@ -274,8 +274,8 @@ glm::vec4 Game::f_MomentPose(int l_iFoe) const {
     return {l_fDx, 0.0f, 1.0f - 0.05f * l_fWind, 1.0f + 0.05f * l_fWind};
 }
 
-glm::vec2 Game::f_MomentHeroStep() const {
-    const CombatState::Moment& l_oMo = m_oCs.m_oMoment;
+glm::vec2 cGame::f_MomentHeroStep() const {
+    const sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
     if (l_oMo.m_iFoe < 0 || l_oMo.m_strHeroWay.empty()) return glm::vec2(0.0f);
     const float l_fPx = m_jBattleJson.value(toms::field::g_pszAttackMoment, nlohmann::json::object()).value(toms::field::g_pszStepPx, 70.0f);
     const float l_fBack = l_oMo.m_iPhase == 2 ? std::clamp((float)l_oMo.m_iMs / std::max(1.0f, (float)l_oMo.m_iResultMs), 0.0f, 1.0f) : 0.0f;
@@ -284,8 +284,8 @@ glm::vec2 Game::f_MomentHeroStep() const {
     return l_v2W * l_fPx * (1.0f - f_Ease(l_fBack));
 }
 
-void Game::f_MomentUi(toms::UiBattle& l_oB) const {
-    const CombatState::Moment& l_oMo = m_oCs.m_oMoment;
+void cGame::f_MomentUi(toms::sUiBattle& l_oB) const {
+    const sCombatState::sMoment& l_oMo = m_oCs.m_oMoment;
     const bool l_bFlash = l_oMo.m_iFlashMs >= 0 && l_oMo.m_iFlashMs < 450;   // a tap's burst outlives the answer
     if (l_oMo.m_iFoe < 0 || (!l_oMo.f_Answering() && !l_bFlash)) return;   // the instruction from the read on
     auto l_fnAdd = [&](const std::string& l_strCls, float l_fCx, float l_fCy, float l_fW, float l_fH, float l_fRot = 0.0f, float l_fRadius = 0.0f,

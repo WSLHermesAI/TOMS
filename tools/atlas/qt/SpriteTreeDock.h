@@ -3,21 +3,21 @@
 #include <QDockWidget>
 #include <QSet>
 
-class AtlasDocument;
+class cAtlasDocument;
 class QLineEdit;
 class QSortFilterProxyModel;
 class QTreeView;
-class SpriteTreeModel;
+class cSpriteTreeModel;
 
 // The Sprites dock: filter box + tree of every sprite (folders, child sprites under their
 // parent, thumbnails, child-count badges). Selection is two-way synced with the document.
 // PNG files and folders dropped anywhere on the window are handled by MainWindow.
-class SpriteTreeDock : public QDockWidget
+class cSpriteTreeDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    explicit SpriteTreeDock(AtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cSpriteTreeDock(cAtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
     // F2: inline rename of the current sprite.
     void f_BeginRename();
@@ -36,8 +36,8 @@ private:
     void f_SaveExpansion();
     void f_RestoreExpansion();
 
-    AtlasDocument* m_pDoc;
-    SpriteTreeModel* m_pModel;
+    cAtlasDocument* m_pDoc;
+    cSpriteTreeModel* m_pModel;
     QSortFilterProxyModel* m_pProxy;
     QLineEdit* m_pFilter;
     QTreeView* m_pTree;

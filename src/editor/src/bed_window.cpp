@@ -52,9 +52,9 @@ using bed::ojson;
 
 // The game view at a chosen shape (landscape, portrait, a tall phone), centred in the space it has. The viewport is a
 // fixed child (its native window never moves to another parent), only its size changes.
-class AspectBox : public QWidget {
+class cAspectBox : public QWidget {
 public:
-    explicit AspectBox(QWidget* l_pParent = nullptr) : QWidget(l_pParent) {}
+    explicit cAspectBox(QWidget* l_pParent = nullptr) : QWidget(l_pParent) {}
     void f_SetChild(QWidget* l_pW) { m_pChild = l_pW; l_pW->setParent(this); f_Place(); }
     void f_SetAspect(double l_dWOverH) { m_dAspect = l_dWOverH; f_Place(); }
 protected:
@@ -100,14 +100,14 @@ QString f_NameOf(const ojson& l_jM) {
 
 }  // namespace
 
-BattleEditorWindow::BattleEditorWindow() {
+cBattleEditorWindow::cBattleEditorWindow() {
     setWindowTitle(tr("TOMS Battle Editor"));
     resize(1600, 940);
     m_pMNumbers = new QMap<QString, QSpinBox*>();
     m_pWNumbers = new QMap<QString, QSpinBox*>();
     m_pPAttrs = new QMap<QString, QSpinBox*>();
 
-    m_pView = new BgfxViewport();
+    m_pView = new cBgfxViewport();
     m_oDataDir = QDir::cleanPath(QDir(m_pView->f_AssetDir()).filePath(QStringLiteral("../data")));
     m_oSetupsDir = QDir::cleanPath(QDir(m_pView->f_AssetDir()).filePath(QStringLiteral("../../tools/battle_editor/setups")));
     m_oFxFile = QDir(m_pView->f_AssetDir()).filePath(QStringLiteral("fx/battle.particle"));
@@ -140,7 +140,7 @@ BattleEditorWindow::BattleEditorWindow() {
     l_pV->addWidget(f_BuildSetupsBar());
     setCentralWidget(l_pCentral);
     statusBar()->showMessage(tr("Tick up to three monsters (+ Battle), then ▶ Battle."));
-    connect(m_pView, &BgfxViewport::f_StatusMessage, this, [this](const QString& l_oT) { statusBar()->showMessage(l_oT, 4000); });
+    connect(m_pView, &cBgfxViewport::f_StatusMessage, this, [this](const QString& l_oT) { statusBar()->showMessage(l_oT, 4000); });
 
     f_FillMonsterList();
     if (m_pMonsters->count() > 0) {
@@ -150,13 +150,13 @@ BattleEditorWindow::BattleEditorWindow() {
     if (m_pWeapons->count() > 0) m_pWeapons->setCurrentRow(0);
     f_FillSetups();
     m_oLogTimer.setInterval(250);
-    connect(&m_oLogTimer, &QTimer::timeout, this, &BattleEditorWindow::f_RefreshLog);
+    connect(&m_oLogTimer, &QTimer::timeout, this, &cBattleEditorWindow::f_RefreshLog);
     m_oLogTimer.start();
 }
 
 // ---------------------------------------------------------------- the data files
 
-bool BattleEditorWindow::f_LoadData() {
+bool cBattleEditorWindow::f_LoadData() {
     bool l_bOk = f_Parse(f_ReadText(QDir(m_oDataDir).filePath(QStringLiteral("enemies.json"))), m_jEnemies) && m_jEnemies.is_object();
     if (!l_bOk) { m_jEnemies = ojson::object(); f_Warn(tr("enemies.json"), tr("data/enemies.json could not be read.")); }
     if (!f_Parse(f_ReadText(QDir(m_oDataDir).filePath(QStringLiteral("weapon_play.json"))), m_jWeaponPlay) || !m_jWeaponPlay.is_object()) {
@@ -178,7 +178,7 @@ bool BattleEditorWindow::f_LoadData() {
     return l_bOk;
 }
 
-bool BattleEditorWindow::f_SaveMonsters() {
+bool cBattleEditorWindow::f_SaveMonsters() {
     const QString l_oPath = QDir(m_oDataDir).filePath(QStringLiteral("enemies.json"));
     if (!f_WriteText(l_oPath, f_Qs(bed::f_DumpCompact(m_jEnemies)))) { f_Warn(tr("Save"), tr("Could not write %1").arg(l_oPath)); return false; }
     m_bMonstersDirty = false;
@@ -186,7 +186,7 @@ bool BattleEditorWindow::f_SaveMonsters() {
     return true;
 }
 
-bool BattleEditorWindow::f_SaveWeapons() {
+bool cBattleEditorWindow::f_SaveWeapons() {
     const QString l_oPath = QDir(m_oDataDir).filePath(QStringLiteral("weapon_play.json"));
     if (!f_WriteText(l_oPath, f_Qs(m_jWeaponPlay.dump(2, ' ', false) + "\n"))) { f_Warn(tr("Save"), tr("Could not write %1").arg(l_oPath)); return false; }
     m_bWeaponsDirty = false;
@@ -194,7 +194,7 @@ bool BattleEditorWindow::f_SaveWeapons() {
     return true;
 }
 
-bool BattleEditorWindow::f_SaveGrowthTable() {
+bool cBattleEditorWindow::f_SaveGrowthTable() {
     const QString l_oPath = QDir(m_oDataDir).filePath(QStringLiteral("stats.json"));
     const QString l_oText = f_ReadText(l_oPath);
     ojson l_jStats;
@@ -214,7 +214,7 @@ bool BattleEditorWindow::f_SaveGrowthTable() {
 
 // ---------------------------------------------------------------- the monster list
 
-QWidget* BattleEditorWindow::f_BuildMonsterList() {
+QWidget* cBattleEditorWindow::f_BuildMonsterList() {
     auto* l_pW = new QWidget();
     auto* l_pV = new QVBoxLayout(l_pW);
     l_pV->setContentsMargins(0, 0, 0, 0);
@@ -319,7 +319,7 @@ QWidget* BattleEditorWindow::f_BuildMonsterList() {
     return l_pW;
 }
 
-void BattleEditorWindow::f_FillMonsterList() {
+void cBattleEditorWindow::f_FillMonsterList() {
     m_bFilling = true;
     m_pMonsters->clear();
     for (auto l_oIt = m_jEnemies.begin(); l_oIt != m_jEnemies.end(); ++l_oIt) {
@@ -341,9 +341,9 @@ void BattleEditorWindow::f_FillMonsterList() {
     f_UpdateInBattleLabel();
 }
 
-int BattleEditorWindow::f_MonsterCount() const { return m_pMonsters->count(); }
+int cBattleEditorWindow::f_MonsterCount() const { return m_pMonsters->count(); }
 
-bool BattleEditorWindow::f_SetInBattle(const QString& l_oId, bool l_bOn) {
+bool cBattleEditorWindow::f_SetInBattle(const QString& l_oId, bool l_bOn) {
     if (l_bOn) {
         if (m_oInBattle.contains(l_oId)) return true;
         return f_AddToBattle(l_oId);
@@ -359,7 +359,7 @@ bool BattleEditorWindow::f_SetInBattle(const QString& l_oId, bool l_bOn) {
     return true;
 }
 
-bool BattleEditorWindow::f_AddToBattle(const QString& l_oId) {
+bool cBattleEditorWindow::f_AddToBattle(const QString& l_oId) {
     if (m_oInBattle.size() >= toms::g_iMaxFoes) { f_Say(tr("A battle has up to four monsters.")); return false; }
     if (!m_jEnemies.contains(f_Ss(l_oId))) return false;
     m_oInBattle << l_oId;
@@ -373,11 +373,11 @@ bool BattleEditorWindow::f_AddToBattle(const QString& l_oId) {
     return true;
 }
 
-void BattleEditorWindow::f_UpdateInBattleLabel() {
+void cBattleEditorWindow::f_UpdateInBattleLabel() {
     m_pInBattleLabel->setText(tr("IN BATTLE: %1  %2").arg(m_oInBattle.size()).arg(m_oInBattle.join(QStringLiteral(" + "))));
 }
 
-bool BattleEditorWindow::f_SelectMonster(const QString& l_oId) {
+bool cBattleEditorWindow::f_SelectMonster(const QString& l_oId) {
     for (int l_iI = 0; l_iI < m_pMonsters->count(); l_iI++)
         if (m_pMonsters->item(l_iI)->data(Qt::UserRole).toString() == l_oId) { m_pMonsters->setCurrentRow(l_iI); return true; }
     return false;
@@ -385,7 +385,7 @@ bool BattleEditorWindow::f_SelectMonster(const QString& l_oId) {
 
 // ---------------------------------------------------------------- the centre: battle bar + game
 
-QWidget* BattleEditorWindow::f_BuildCentre() {
+QWidget* cBattleEditorWindow::f_BuildCentre() {
     auto* l_pW = new QWidget();
     auto* l_pV = new QVBoxLayout(l_pW);
     l_pV->setContentsMargins(0, 0, 0, 0);
@@ -433,7 +433,7 @@ QWidget* BattleEditorWindow::f_BuildCentre() {
     l_pBar->addStretch(1);
     l_pBar->addWidget(m_pShape);
     l_pV->addLayout(l_pBar);
-    m_pViewBox = new AspectBox();
+    m_pViewBox = new cAspectBox();
     m_pViewBox->f_SetChild(m_pView);
     l_pV->addWidget(m_pViewBox, 1);
 
@@ -445,12 +445,12 @@ QWidget* BattleEditorWindow::f_BuildCentre() {
         if (!m_pPause->isChecked()) m_pView->f_SetTimeScale(m_pSpeed->currentData().toDouble());
     });
     connect(m_pPace, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] {
-        if (Game* l_pG = m_pView->f_Session().f_Game()) l_pG->f_SetBattlePace(f_Ss(m_pPace->currentData().toString()));
+        if (cGame* l_pG = m_pView->f_Session().f_Game()) l_pG->f_SetBattlePace(f_Ss(m_pPace->currentData().toString()));
     });
-    connect(l_pWin, &QPushButton::clicked, this, [this] { if (Game* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceWin(); });
-    connect(l_pLose, &QPushButton::clicked, this, [this] { if (Game* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceLose(); });
+    connect(l_pWin, &QPushButton::clicked, this, [this] { if (cGame* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceWin(); });
+    connect(l_pLose, &QPushButton::clicked, this, [this] { if (cGame* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceLose(); });
     connect(l_pUlt, &QPushButton::clicked, this, [this] {
-        Game* l_pG = m_pView->f_Session().f_Game();
+        cGame* l_pG = m_pView->f_Session().f_Game();
         if (!l_pG || !l_pG->f_DebugFillUltimate()) { f_Say(tr("Start a battle first (▶ Battle).")); return; }
         f_Say(tr("The ultimate is ready: press G (or its button) in the battle"));
         m_pView->setFocus();
@@ -461,17 +461,17 @@ QWidget* BattleEditorWindow::f_BuildCentre() {
     return l_pW;
 }
 
-void BattleEditorWindow::f_SetPace(const QString& l_oPace) {
+void cBattleEditorWindow::f_SetPace(const QString& l_oPace) {
     const int l_iI = m_pPace->findData(l_oPace);
     if (l_iI >= 0) m_pPace->setCurrentIndex(l_iI);
 }
 
-bed::Setup BattleEditorWindow::f_CurrentSetup() const {
-    bed::Setup l_oS;
+bed::sSetup cBattleEditorWindow::f_CurrentSetup() const {
+    bed::sSetup l_oS;
     l_oS.m_strName = m_pSetups ? f_Ss(m_pSetups->currentText()) : std::string();
     l_oS.m_strPace = f_Ss(m_pPace->currentData().toString());
     for (const QString& l_oId : m_oInBattle) {
-        bed::SetupFoe l_oF;
+        bed::sSetupFoe l_oF;
         l_oF.m_strId = f_Ss(l_oId);
         // the monster as edited here, saved or not: the scenario's overrides (enemyFromData reads them)
         const ojson& l_jM = m_jEnemies[f_Ss(l_oId)];
@@ -491,7 +491,7 @@ bed::Setup BattleEditorWindow::f_CurrentSetup() const {
     return l_oS;
 }
 
-bool BattleEditorWindow::f_StartBattle() {
+bool cBattleEditorWindow::f_StartBattle() {
     if (m_oInBattle.isEmpty()) { f_Warn(tr("Battle"), tr("Tick a monster (+ Battle) first.")); return false; }
     const QString l_oDir = QDir(m_oScratchDir).filePath(QStringLiteral("current"));
     const QString l_oFile = QDir(l_oDir).filePath(QStringLiteral("scenario.json"));
@@ -513,7 +513,7 @@ bool BattleEditorWindow::f_StartBattle() {
 
 // ---------------------------------------------------------------- Monster
 
-QWidget* BattleEditorWindow::f_BuildMonsterTab() {
+QWidget* cBattleEditorWindow::f_BuildMonsterTab() {
     auto* l_pW = new QWidget();
     auto* l_pF = new QFormLayout(l_pW);
     m_pMId = new QLabel();
@@ -532,10 +532,10 @@ QWidget* BattleEditorWindow::f_BuildMonsterTab() {
     l_pF->addRow(tr("name (en)"), m_pMNameEn);
     l_pF->addRow(tr("name (zh_TW)"), m_pMNameZh);
     l_pF->addRow(tr("sprite"), m_pMSprite);
-    struct N { const char* m_pszKey; const char* m_pszLabel; int m_iMax; };
-    for (const N& l_oN : {N{"hp", "HP", 99999}, N{"atk", "ATK", 9999}, N{"def", "DEF", 9999},
-                       N{"atk_interval_ms", "attack interval (ms)", 60000}, N{"break", "break points (0: battle.json)", 999},
-                       N{"exp", "EXP", 99999}, N{"weaponExp", "weapon EXP", 9999}, N{"gold", "gold", 99999}}) {
+    struct sN { const char* m_pszKey; const char* m_pszLabel; int m_iMax; };
+    for (const sN& l_oN : {sN{"hp", "HP", 99999}, sN{"atk", "ATK", 9999}, sN{"def", "DEF", 9999},
+                       sN{"atk_interval_ms", "attack interval (ms)", 60000}, sN{"break", "break points (0: battle.json)", 999},
+                       sN{"exp", "EXP", 99999}, sN{"weaponExp", "weapon EXP", 9999}, sN{"gold", "gold", 99999}}) {
         auto* l_pSb = new QSpinBox();
         l_pSb->setRange(0, l_oN.m_iMax);
         (*m_pMNumbers)[QString::fromLatin1(l_oN.m_pszKey)] = l_pSb;
@@ -556,7 +556,7 @@ QWidget* BattleEditorWindow::f_BuildMonsterTab() {
     return l_pW;
 }
 
-void BattleEditorWindow::f_ShowMonster(const QString& l_oId) {
+void cBattleEditorWindow::f_ShowMonster(const QString& l_oId) {
     m_oCurrent = l_oId;
     m_bFilling = true;
     const bool l_bHas = !l_oId.isEmpty() && m_jEnemies.contains(f_Ss(l_oId));
@@ -575,11 +575,11 @@ void BattleEditorWindow::f_ShowMonster(const QString& l_oId) {
     f_ShowEvents();
 }
 
-void BattleEditorWindow::f_SetMonsterNumber(const QString& l_oKey, int l_iValue) {
+void cBattleEditorWindow::f_SetMonsterNumber(const QString& l_oKey, int l_iValue) {
     if (QSpinBox* l_pSb = m_pMNumbers->value(l_oKey)) l_pSb->setValue(l_iValue);
 }
 
-void BattleEditorWindow::f_MonsterEdited() {
+void cBattleEditorWindow::f_MonsterEdited() {
     if (m_bFilling || m_oCurrent.isEmpty() || !m_jEnemies.contains(f_Ss(m_oCurrent))) return;
     ojson& l_jM = m_jEnemies[f_Ss(m_oCurrent)];
     if (!l_jM.contains("name") || !l_jM["name"].is_object()) l_jM["name"] = ojson::object();
@@ -604,19 +604,19 @@ void BattleEditorWindow::f_MonsterEdited() {
 }
 
 // An edit reaches the battle that is running at once (every monster of that kind in it), not only the next ▶ Battle.
-void BattleEditorWindow::f_ApplyToRunningBattle(const QString& l_oId) {
-    Game* l_pG = m_pView->f_Session().f_Game();
+void cBattleEditorWindow::f_ApplyToRunningBattle(const QString& l_oId) {
+    cGame* l_pG = m_pView->f_Session().f_Game();
     if (!l_pG || l_pG->f_BattleFoeCount() == 0 || !m_jEnemies.contains(f_Ss(l_oId))) return;
     l_pG->f_DebugUpdateMonster(f_Ss(l_oId), nlohmann::json::parse(m_jEnemies[f_Ss(l_oId)].dump()));
 }
 
 // The last battle's numbers from its log: how hard the monsters are for this player (13 §4.1's readout).
-void BattleEditorWindow::f_UpdateReadout() {
-    Game* l_pG = m_pView->f_Session().f_Game();
+void cBattleEditorWindow::f_UpdateReadout() {
+    cGame* l_pG = m_pView->f_Session().f_Game();
     if (!l_pG || !m_pReadout) return;
-    const std::vector<toms::BattleEvent>& l_vEv = l_pG->f_BattleEvents();
+    const std::vector<toms::sBattleEvent>& l_vEv = l_pG->f_BattleEvents();
     int l_iDealt = 0, l_iDealtN = 0, l_iTaken = 0, l_iTakenN = 0, l_iEndMs = 0;
-    for (const toms::BattleEvent& l_oE : l_vEv) {
+    for (const toms::sBattleEvent& l_oE : l_vEv) {
         if (l_oE.m_strType == "hit" && l_oE.m_iWho < 0) { l_iDealt += l_oE.m_iValue; l_iDealtN++; }
         if (l_oE.m_strType == "hit" && l_oE.m_iWho >= 0) { l_iTaken += l_oE.m_iValue; l_iTakenN++; }
         l_iEndMs = std::max(l_iEndMs, l_oE.m_iMs);
@@ -629,7 +629,7 @@ void BattleEditorWindow::f_UpdateReadout() {
 
 // ---------------------------------------------------------------- Weapon
 
-QWidget* BattleEditorWindow::f_BuildWeaponTab() {
+QWidget* cBattleEditorWindow::f_BuildWeaponTab() {
     auto* l_pW = new QWidget();
     auto* l_pV = new QVBoxLayout(l_pW);
     m_pWeapons = new QListWidget();
@@ -721,7 +721,7 @@ QWidget* BattleEditorWindow::f_BuildWeaponTab() {
     return l_pW;
 }
 
-void BattleEditorWindow::f_ShowWeapon(const QString& l_oKey) {
+void cBattleEditorWindow::f_ShowWeapon(const QString& l_oKey) {
     m_oCurrentWeapon = l_oKey;
     m_bFilling = true;
     const ojson l_jW = m_jWeaponPlay.value(f_Ss(l_oKey), ojson::object());
@@ -776,13 +776,13 @@ void BattleEditorWindow::f_ShowWeapon(const QString& l_oKey) {
     m_bFilling = false;
 }
 
-void BattleEditorWindow::f_ShowLevelExp() {
+void cBattleEditorWindow::f_ShowLevelExp() {
     const bool l_bWasFilling = m_bFilling;
     m_bFilling = true;
-    toms::WeaponPlay l_oW;
+    toms::sWeaponPlay l_oW;
     l_oW.m_iLevelExpFirst = m_pWExpFirst->value();
     l_oW.m_fLevelExpScale = (float)m_pWExpScale->value();
-    toms::WeaponLevel l_oTop;
+    toms::sWeaponLevel l_oTop;
     l_oTop.m_iLv = m_pWLevels->rowCount();
     l_oW.m_vLevels.push_back(l_oTop);
     for (int l_iR = 0; l_iR < m_pWLevels->rowCount(); l_iR++) {
@@ -792,7 +792,7 @@ void BattleEditorWindow::f_ShowLevelExp() {
     m_bFilling = l_bWasFilling;
 }
 
-bool BattleEditorWindow::f_SelectWeapon(const QString& l_oKey) {
+bool cBattleEditorWindow::f_SelectWeapon(const QString& l_oKey) {
     const auto l_oFound = m_pWeapons->findItems(l_oKey, Qt::MatchExactly);
     if (l_oFound.isEmpty()) return false;
     m_pWeapons->setCurrentItem(l_oFound.first());
@@ -800,7 +800,7 @@ bool BattleEditorWindow::f_SelectWeapon(const QString& l_oKey) {
     return m_oCurrentWeapon == l_oKey;
 }
 
-bool BattleEditorWindow::f_SetWeaponLevelCell(int l_iLv, const QString& l_oColumn, int l_iValue) {
+bool cBattleEditorWindow::f_SetWeaponLevelCell(int l_iLv, const QString& l_oColumn, int l_iValue) {
     const int l_iC = l_oColumn == QStringLiteral("points") ? 2 : m_oAttrIds.indexOf(l_oColumn) < 0 ? -1 : 3 + (int)m_oAttrIds.indexOf(l_oColumn);
     QTableWidgetItem* l_pIt = l_iC >= 0 && l_iLv >= 1 && l_iLv <= m_pWLevels->rowCount() ? m_pWLevels->item(l_iLv - 1, l_iC) : nullptr;
     if (!l_pIt) return false;
@@ -808,25 +808,25 @@ bool BattleEditorWindow::f_SetWeaponLevelCell(int l_iLv, const QString& l_oColum
     return true;
 }
 
-QString BattleEditorWindow::f_WeaponLevelsJson(const QString& l_oKey) const {
+QString cBattleEditorWindow::f_WeaponLevelsJson(const QString& l_oKey) const {
     return f_Qs(m_jWeaponPlay.value(f_Ss(l_oKey), ojson::object()).value("levels", ojson::array()).dump());
 }
 
-bool BattleEditorWindow::f_GrabSymbolsTab(const QString& l_oPng, const QString& l_oSymbol) {
+bool cBattleEditorWindow::f_GrabSymbolsTab(const QString& l_oPng, const QString& l_oSymbol) {
     m_pTabs->setCurrentWidget(m_pSymbols);
     if (!l_oSymbol.isEmpty() && !m_pSymbols->f_SelectForTest(l_oSymbol)) return false;
     m_pTabs->resize(1100, 900);
     return m_pTabs->grab().save(l_oPng);
 }
 
-bool BattleEditorWindow::f_GrabWeaponTab(const QString& l_oPng) {
+bool cBattleEditorWindow::f_GrabWeaponTab(const QString& l_oPng) {
     resize(1500, 1000);
     m_pTabs->setCurrentIndex(1);
     m_pTabs->resize(760, 980);
     return m_pTabs->grab().save(l_oPng);
 }
 
-void BattleEditorWindow::f_WeaponEdited() {
+void cBattleEditorWindow::f_WeaponEdited() {
     if (m_bFilling || m_oCurrentWeapon.isEmpty()) return;
     ojson& l_jW = m_jWeaponPlay[f_Ss(m_oCurrentWeapon)];
     if (!l_jW.is_object()) l_jW = ojson::object();
@@ -878,7 +878,7 @@ void BattleEditorWindow::f_WeaponEdited() {
 
 // ---------------------------------------------------------------- Player (and the growth calculator)
 
-QWidget* BattleEditorWindow::f_BuildPlayerTab() {
+QWidget* cBattleEditorWindow::f_BuildPlayerTab() {
     auto* l_pW = new QWidget();
     auto* l_pV = new QVBoxLayout(l_pW);
     auto* l_pBox = new QGroupBox(tr("The test player"));
@@ -962,7 +962,7 @@ QWidget* BattleEditorWindow::f_BuildPlayerTab() {
     return l_pW;
 }
 
-std::vector<int> BattleEditorWindow::f_Calculate(int l_iTotal, int l_iLevel, double l_dK) {
+std::vector<int> cBattleEditorWindow::f_Calculate(int l_iTotal, int l_iLevel, double l_dK) {
     const std::vector<int> l_vPer = bed::f_LevelPoints(l_iTotal, l_iLevel, l_dK);
     if (m_pCTable) {
         m_pCTable->setRowCount((int)l_vPer.size());
@@ -981,7 +981,7 @@ std::vector<int> BattleEditorWindow::f_Calculate(int l_iTotal, int l_iLevel, dou
 
 // ---------------------------------------------------------------- Events
 
-QWidget* BattleEditorWindow::f_BuildEventsTab() {
+QWidget* cBattleEditorWindow::f_BuildEventsTab() {
     auto* l_pW = new QWidget();
     auto* l_pV = new QVBoxLayout(l_pW);
     m_pEvMonster = new QLabel();
@@ -1006,14 +1006,14 @@ QWidget* BattleEditorWindow::f_BuildEventsTab() {
     auto* l_pFire = new QPushButton(tr("Fire now"));
     l_pFire->setToolTip(tr("Run the selected event's actions now, in the running battle (the monster must be in it)."));
     l_pV->addWidget(l_pFire);
-    connect(l_pApply, &QPushButton::clicked, this, &BattleEditorWindow::f_ApplyEventsText);
+    connect(l_pApply, &QPushButton::clicked, this, &cBattleEditorWindow::f_ApplyEventsText);
     connect(l_pExample, &QPushButton::clicked, this, [this] {
         m_pEvText->setPlainText(QStringLiteral(
             "[\n  { \"on\": \"hpBelow\", \"value\": 50, \"do\": [ { \"say\": \"It grows angry!\" }, { \"stat\": \"atk\", \"mul\": 1.3 }, "
             "{ \"anim\": \"special\" } ] },\n  { \"on\": \"hpBelow\", \"value\": 20, \"do\": [ { \"transformInto\": \"slime\", \"hp\": \"keepShare\" } ] }\n]\n"));
     });
     connect(l_pFire, &QPushButton::clicked, this, [this] {
-        Game* l_pG = m_pView->f_Session().f_Game();
+        cGame* l_pG = m_pView->f_Session().f_Game();
         const int l_iFoe = m_oInBattle.indexOf(m_oCurrent);
         if (!l_pG || l_iFoe < 0 || l_pG->f_BattleFoeCount() == 0) { f_Say(tr("Start a battle with this monster in it first.")); return; }
         l_pG->f_DebugFireFoeEvent(l_iFoe, m_pEvList->currentRow());
@@ -1021,7 +1021,7 @@ QWidget* BattleEditorWindow::f_BuildEventsTab() {
     return l_pW;
 }
 
-void BattleEditorWindow::f_ShowEvents() {
+void cBattleEditorWindow::f_ShowEvents() {
     if (!m_pEvText) return;
     const ojson l_jM = !m_oCurrent.isEmpty() && m_jEnemies.contains(f_Ss(m_oCurrent)) ? m_jEnemies[f_Ss(m_oCurrent)] : ojson::object();
     m_pEvMonster->setText(tr("<b>%1</b>'s events (enemies.json \"events\")").arg(m_oCurrent));
@@ -1036,7 +1036,7 @@ void BattleEditorWindow::f_ShowEvents() {
     }
 }
 
-void BattleEditorWindow::f_ApplyEventsText() {
+void cBattleEditorWindow::f_ApplyEventsText() {
     if (m_oCurrent.isEmpty()) return;
     ojson l_jEv;
     if (!f_Parse(m_pEvText->toPlainText(), l_jEv) || !l_jEv.is_array()) {
@@ -1059,7 +1059,7 @@ void BattleEditorWindow::f_ApplyEventsText() {
 
 // ---------------------------------------------------------------- Log
 
-QWidget* BattleEditorWindow::f_BuildLogTab() {
+QWidget* cBattleEditorWindow::f_BuildLogTab() {
     auto* l_pW = new QWidget();
     auto* l_pV = new QVBoxLayout(l_pW);
     m_pLog = new QPlainTextEdit();
@@ -1073,11 +1073,11 @@ QWidget* BattleEditorWindow::f_BuildLogTab() {
 // ---- the Scenarios tab (it was toms_editor's Scenarios dock until 2026-10-31; docs/gameplay/08_TEST_SCENARIOS.md) ----
 
 // tests/scenarios/ of the repository: the assets folder is <repo>/assets/media.
-QString BattleEditorWindow::f_ScenarioRoot() const {
+QString cBattleEditorWindow::f_ScenarioRoot() const {
     return QDir::cleanPath(QDir(m_pView->f_AssetDir()).filePath(QStringLiteral("../../tests/scenarios")));
 }
 
-int BattleEditorWindow::f_ScenarioCount() const {
+int cBattleEditorWindow::f_ScenarioCount() const {
     int l_iN = 0;
     for (int l_iG = 0; m_pScenarioList && l_iG < m_pScenarioList->topLevelItemCount(); l_iG++) l_iN += m_pScenarioList->topLevelItem(l_iG)->childCount();
     return l_iN;
@@ -1086,7 +1086,7 @@ int BattleEditorWindow::f_ScenarioCount() const {
 // One row per scenario folder (a folder holding scenario.json): its name, its scene, and its _comment as the tooltip.
 // "_shared" and other folders starting with "_" hold shared files, not scenarios; "_cloud" (downloaded ones, docs/gameplay/09)
 // is listed as a group of its own when it is there.
-void BattleEditorWindow::f_FillScenarioList() {
+void cBattleEditorWindow::f_FillScenarioList() {
     m_pScenarioList->clear();
     auto l_fnAddRoot = [this](const QString& l_oDir, const QString& l_oTitle) {
         const QDir l_oRoot(l_oDir);
@@ -1135,7 +1135,7 @@ void BattleEditorWindow::f_FillScenarioList() {
 }
 
 // Hides the rows the filter box does not match (every word, any case: bed::f_FilterMatches); a group with none left hides too.
-void BattleEditorWindow::f_ApplyScenarioFilter() {
+void cBattleEditorWindow::f_ApplyScenarioFilter() {
     if (!m_pScenarioList) return;
     const std::string l_strFilter = m_pScenarioFilter ? f_Ss(m_pScenarioFilter->text()) : std::string();
     int l_iShown = 0, l_iAll = 0;
@@ -1156,12 +1156,12 @@ void BattleEditorWindow::f_ApplyScenarioFilter() {
         m_pScenarioCount->setText(l_strFilter.empty() ? tr("%1 scenarios").arg(l_iAll) : tr("%1 of %2").arg(l_iShown).arg(l_iAll));
 }
 
-void BattleEditorWindow::f_SetScenarioFilter(const QString& l_oText) {
+void cBattleEditorWindow::f_SetScenarioFilter(const QString& l_oText) {
     if (m_pScenarioFilter) m_pScenarioFilter->setText(l_oText);   // textChanged applies it
     else f_ApplyScenarioFilter();
 }
 
-QStringList BattleEditorWindow::f_ShownScenarios() const {
+QStringList cBattleEditorWindow::f_ShownScenarios() const {
     QStringList l_oNames;
     for (int l_iG = 0; m_pScenarioList && l_iG < m_pScenarioList->topLevelItemCount(); l_iG++)
         for (int l_iC = 0; l_iC < m_pScenarioList->topLevelItem(l_iG)->childCount(); l_iC++) {
@@ -1171,7 +1171,7 @@ QStringList BattleEditorWindow::f_ShownScenarios() const {
     return l_oNames;
 }
 
-bool BattleEditorWindow::f_PlayScenario(const QString& l_oPath) {
+bool cBattleEditorWindow::f_PlayScenario(const QString& l_oPath) {
     // the test battle's auto restart would replace the scenario when its battle ends: off while a scenario plays
     if (m_pAutoRestart) m_pAutoRestart->setChecked(false);
     m_bRestartPending = false;
@@ -1185,7 +1185,7 @@ bool BattleEditorWindow::f_PlayScenario(const QString& l_oPath) {
     return true;
 }
 
-QWidget* BattleEditorWindow::f_BuildScenariosTab() {
+QWidget* cBattleEditorWindow::f_BuildScenariosTab() {
     auto* l_pW = new QWidget();
     auto* l_pV = new QVBoxLayout(l_pW);
     auto* l_pNote = new QLabel(tr("The test setups (free play: tools/battle_editor/setups) and every test scenario of tests/scenarios "
@@ -1269,8 +1269,8 @@ QWidget* BattleEditorWindow::f_BuildScenariosTab() {
     return l_pW;
 }
 
-void BattleEditorWindow::f_RefreshLog() {
-    Game* l_pG = m_pView->f_Session().f_Game();
+void cBattleEditorWindow::f_RefreshLog() {
+    cGame* l_pG = m_pView->f_Session().f_Game();
     if (!l_pG || !m_pLog) return;
     // the battle ended (won or lost): start it again, after a moment to see how it ended
     const bool l_bRunning = l_pG->f_BattleFoeCount() > 0;
@@ -1283,22 +1283,22 @@ void BattleEditorWindow::f_RefreshLog() {
         });
     }
     m_bBattleRunning = l_bRunning;
-    const std::vector<toms::BattleEvent>& l_vEv = l_pG->f_BattleEvents();
+    const std::vector<toms::sBattleEvent>& l_vEv = l_pG->f_BattleEvents();
     if ((int)l_vEv.size() == m_iLogShown) return;
     m_iLogShown = (int)l_vEv.size();
     const std::vector<std::string> l_vIds = l_pG->f_BattleFoeIds();
     QString l_oText;
-    for (const toms::BattleEvent& l_oE : l_vEv) l_oText += f_Qs(toms::f_BattleEventLine(l_oE, l_vIds)) + QLatin1Char('\n');
+    for (const toms::sBattleEvent& l_oE : l_vEv) l_oText += f_Qs(toms::f_BattleEventLine(l_oE, l_vIds)) + QLatin1Char('\n');
     m_pLog->setPlainText(l_oText);
     m_pLog->moveCursor(QTextCursor::End);
     f_UpdateReadout();
 }
 
-QString BattleEditorWindow::f_LogText() const { return m_pLog ? m_pLog->toPlainText() : QString(); }
+QString cBattleEditorWindow::f_LogText() const { return m_pLog ? m_pLog->toPlainText() : QString(); }
 
 // ---------------------------------------------------------------- test setups
 
-QWidget* BattleEditorWindow::f_BuildSetupsBar() {
+QWidget* cBattleEditorWindow::f_BuildSetupsBar() {
     auto* l_pW = new QWidget();
     auto* l_pH = new QHBoxLayout(l_pW);
     l_pH->setContentsMargins(0, 0, 0, 0);
@@ -1330,7 +1330,7 @@ QWidget* BattleEditorWindow::f_BuildSetupsBar() {
     return l_pW;
 }
 
-void BattleEditorWindow::f_FillSetups() {
+void cBattleEditorWindow::f_FillSetups() {
     const QString l_oKeep = m_pSetups->currentText();
     m_pSetups->clear();
     const std::string l_strFilter = m_pSetupFilter ? f_Ss(m_pSetupFilter->text()) : std::string();
@@ -1340,7 +1340,7 @@ void BattleEditorWindow::f_FillSetups() {
         const std::string l_strName = f_Ss(l_oF.completeBaseName());
         std::string l_strText = l_strName;
         ojson l_jJ;
-        bed::Setup l_oS;
+        bed::sSetup l_oS;
         if (!l_strFilter.empty() && f_Parse(f_ReadText(l_oF.filePath()), l_jJ) && bed::f_SetupFromScenario(l_jJ, l_oS))
             l_strText = bed::f_SetupSearchText(l_strName, l_oS);
         if (bed::f_FilterMatches(l_strText, l_strFilter)) m_pSetups->addItem(l_oF.completeBaseName());
@@ -1351,21 +1351,21 @@ void BattleEditorWindow::f_FillSetups() {
         m_pSetupCount->setText(l_strFilter.empty() ? tr("%1 setups").arg(l_iAll) : tr("%1 of %2").arg(m_pSetups->count()).arg(l_iAll));
 }
 
-void BattleEditorWindow::f_SetSetupFilter(const QString& l_oText) {
+void cBattleEditorWindow::f_SetSetupFilter(const QString& l_oText) {
     if (m_pSetupFilter) m_pSetupFilter->setText(l_oText);   // textChanged refills the list
     else f_FillSetups();
 }
 
-QStringList BattleEditorWindow::f_SetupNames() const {
+QStringList cBattleEditorWindow::f_SetupNames() const {
     QStringList l_oNames;
     for (int l_iI = 0; l_iI < m_pSetups->count(); ++l_iI) l_oNames << m_pSetups->itemText(l_iI);
     return l_oNames;
 }
 
-bool BattleEditorWindow::f_SaveSetupAs(const QString& l_oName) {
+bool cBattleEditorWindow::f_SaveSetupAs(const QString& l_oName) {
     QString l_oFile = l_oName;
     l_oFile.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("_"));
-    bed::Setup l_oS = f_CurrentSetup();
+    bed::sSetup l_oS = f_CurrentSetup();
     l_oS.m_strName = f_Ss(l_oName);
     const QString l_oPath = QDir(m_oSetupsDir).filePath(l_oFile + QStringLiteral(".json"));
     if (!f_WriteText(l_oPath, f_Qs(bed::f_SetupToScenario(l_oS).dump(2) + "\n"))) { f_Warn(tr("Setup"), tr("Could not write %1").arg(l_oPath)); return false; }
@@ -1376,16 +1376,16 @@ bool BattleEditorWindow::f_SaveSetupAs(const QString& l_oName) {
     return true;
 }
 
-bool BattleEditorWindow::f_LoadSetup(const QString& l_oName) {
+bool cBattleEditorWindow::f_LoadSetup(const QString& l_oName) {
     ojson l_jJ;
-    bed::Setup l_oS;
+    bed::sSetup l_oS;
     const QString l_oPath = QDir(m_oSetupsDir).filePath(l_oName + QStringLiteral(".json"));
     if (!f_Parse(f_ReadText(l_oPath), l_jJ) || !bed::f_SetupFromScenario(l_jJ, l_oS)) {
         f_Warn(tr("Setup"), tr("%1 is not a battle editor setup.").arg(l_oPath));
         return false;
     }
     for (const QString& l_oId : QStringList(m_oInBattle)) f_SetInBattle(l_oId, false);
-    for (const bed::SetupFoe& l_oF : l_oS.m_vFoes) f_AddToBattle(f_Qs(l_oF.m_strId));
+    for (const bed::sSetupFoe& l_oF : l_oS.m_vFoes) f_AddToBattle(f_Qs(l_oF.m_strId));
     m_pPLv->setValue(l_oS.m_oPlayer.m_iLv);
     m_pPMaxHp->setValue(l_oS.m_oPlayer.m_iMaxhp);
     m_pPHp->setValue(l_oS.m_oPlayer.m_iHp);
@@ -1401,44 +1401,44 @@ bool BattleEditorWindow::f_LoadSetup(const QString& l_oName) {
 
 // ---------------------------------------------------------------- the rest
 
-void BattleEditorWindow::f_Say(const QString& l_oText) { statusBar()->showMessage(l_oText, 6000); }
+void cBattleEditorWindow::f_Say(const QString& l_oText) { statusBar()->showMessage(l_oText, 6000); }
 
 // The staff's circles as symbols (bed_symbols.h; docs/gameplay/22 §5.1): Save hands the file to the running game, Try
 // starts the test battle with the staff and shows the symbol on every attack.
-QWidget* BattleEditorWindow::f_BuildSymbolsTab() {
-    m_pSymbols = new bed::SymbolEditor(m_oDataDir);
+QWidget* cBattleEditorWindow::f_BuildSymbolsTab() {
+    m_pSymbols = new bed::cSymbolEditor(m_oDataDir);
     m_pSymbols->m_fnSay = [this](const QString& l_oText) { f_Say(l_oText); };
     m_pSymbols->m_fnSaved = [this](const bed::ojson& l_jFile) {
-        if (Game* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugSetCircleSymbols(nlohmann::json::parse(l_jFile.dump()));
+        if (cGame* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugSetCircleSymbols(nlohmann::json::parse(l_jFile.dump()));
     };
-    m_pSymbols->m_fnTry = [this](const std::vector<bed::SymPoint>& l_vPoints, const std::vector<int>& l_vMs) {
+    m_pSymbols->m_fnTry = [this](const std::vector<bed::sSymPoint>& l_vPoints, const std::vector<int>& l_vMs) {
         std::vector<glm::vec2> l_vP;
-        for (const bed::SymPoint& l_oP : l_vPoints) l_vP.push_back({(float)l_oP.m_dX, (float)l_oP.m_dY});
+        for (const bed::sSymPoint& l_oP : l_vPoints) l_vP.push_back({(float)l_oP.m_dX, (float)l_oP.m_dY});
         if (l_vP.empty()) {
-            if (Game* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceCircleSymbol({}, {});
+            if (cGame* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceCircleSymbol({}, {});
             f_Say(tr("Back to the symbols' own chances"));
             return;
         }
         const int l_iStaff = m_pPWeapon->findData(QStringLiteral("staff"));
         if (l_iStaff >= 0 && m_pPWeapon->currentIndex() != l_iStaff) m_pPWeapon->setCurrentIndex(l_iStaff);
         if (!f_StartBattle()) return;   // (it says what is missing: a monster ticked)
-        if (Game* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceCircleSymbol(l_vP, l_vMs);
+        if (cGame* l_pG = m_pView->f_Session().f_Game()) l_pG->f_DebugForceCircleSymbol(l_vP, l_vMs);
         f_Say(tr("Trying the symbol: every staff attack shows it (Stop trying: back to the chances)"));
     };
     return m_pSymbols;
 }
 
-bool BattleEditorWindow::f_Ask(const QString& l_oTitle, const QString& l_oText) {
+bool cBattleEditorWindow::f_Ask(const QString& l_oTitle, const QString& l_oText) {
     if (m_bQuiet) return true;
     return QMessageBox::question(this, l_oTitle, l_oText) == QMessageBox::Yes;
 }
 
-void BattleEditorWindow::f_Warn(const QString& l_oTitle, const QString& l_oText) {
+void cBattleEditorWindow::f_Warn(const QString& l_oTitle, const QString& l_oText) {
     if (m_bQuiet) { std::fprintf(stderr, "[battle_editor] %s: %s\n", f_Ss(l_oTitle).c_str(), f_Ss(l_oText).c_str()); return; }
     QMessageBox::warning(this, l_oTitle, l_oText);
 }
 
-void BattleEditorWindow::closeEvent(QCloseEvent* l_pE) {
+void cBattleEditorWindow::closeEvent(QCloseEvent* l_pE) {
     if (f_IsDirty() && !m_bQuiet) {
         const auto l_eB = QMessageBox::question(this, tr("Unsaved changes"),
                                              tr("Save the changed monsters and weapons before closing?"),

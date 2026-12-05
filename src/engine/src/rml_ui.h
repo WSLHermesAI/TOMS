@@ -16,12 +16,12 @@
 
 namespace toms::next {
 
-class RmlUi {
+class cRmlUi {
 public:
-    RmlUi();
-    ~RmlUi();
-    RmlUi(const RmlUi&) = delete;
-    RmlUi& operator=(const RmlUi&) = delete;
+    cRmlUi();
+    ~cRmlUi();
+    cRmlUi(const cRmlUi&) = delete;
+    cRmlUi& operator=(const cRmlUi&) = delete;
 
     // Starts RmlUi (bgfx must be running). Desktop: defaultFont is registered as family "toms"
     // (`font-family: toms;` in RCSS) and as the fallback for characters other fonts lack. Web:
@@ -58,8 +58,8 @@ public:
     bool f_DebuggerVisible() const;
 
 private:
-    struct Impl;
-    std::unique_ptr<Impl> m_upImpl;
+    struct sImpl;
+    std::unique_ptr<sImpl> m_upImpl;
 };
 
 }  // namespace toms::next

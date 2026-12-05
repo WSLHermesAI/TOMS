@@ -17,18 +17,18 @@
 
 namespace stage {
 
-struct ChangedFile {
-    enum Kind { Stage, Spec, Data, Delete, Text } m_eKind = Data;
+struct sChangedFile {
+    enum eKind { Stage, Spec, Data, Delete, Text } m_eKind = Data;
     std::string m_strPath, m_strText, m_strBefore, m_strFloorId;
 };
-std::vector<ChangedFile> f_ChangedFiles(const Project& l_oP);
+std::vector<sChangedFile> f_ChangedFiles(const cProject& l_oP);
 
 // A small LCS diff over lines with two lines of context around each change: ('+' | '-' | ' ', line); "…" marks a gap.
 std::vector<std::pair<char, std::string>> f_LineDiff(const std::string& l_strBefore, const std::string& l_strAfter);
 
 std::string f_TimeStamp();   // 2026-10-16_183005
 // Writes every changed file; false + err on the first failure. `written` gets the paths written or removed.
-bool f_WriteFiles(Project& l_oP, const std::string& l_strStamp, std::vector<std::string>& l_vWritten, std::string& l_strErr);
+bool f_WriteFiles(cProject& l_oP, const std::string& l_strStamp, std::vector<std::string>& l_vWritten, std::string& l_strErr);
 
 Json f_BuildFloorIndex(const std::string& l_strRoot);
 // true when the index changed and was written

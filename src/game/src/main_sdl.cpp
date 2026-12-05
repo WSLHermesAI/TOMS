@@ -120,7 +120,7 @@ using namespace toms::next;
 
 namespace {
 
-struct Args {
+struct sArgs {
     std::string m_strRenderer = "auto", m_strAssets, m_strStage = "stage01", m_strScreenshot, m_strAnim, m_strFx, m_strMeshTest, m_strCharacter, m_strHeld;
     int m_iFrames = 0;
     std::string m_strRecord;                // --record=<folder>
@@ -144,14 +144,14 @@ struct Args {
     int m_iResizeFrame = -1, m_iResizeW = 0, m_iResizeH = 0;   // --resize=frame:WxH
     uint32_t m_uDesignW = 0, m_uDesignH = 0;   // --design=WxH (0: follow the window)
     int m_iFixedDtMs = 0;       // > 0: deterministic frame time (tests)
-    struct Press { Key m_eKey; int m_iFrame; };
-    std::vector<Press> m_vPresses;
-    struct Click { float m_fX, m_fY; int m_iFrame; };
-    std::vector<Click> m_vClicks;
-    struct Wheel { float m_fX, m_fY, m_fDelta; int m_iFrame; };
-    struct Drag { float m_fX0, m_fY0, m_fX1, m_fY1; int m_iFrames, m_iFrame; bool m_bCircle = false; };   // a circle: centre x0,y0, radius x1, turns y1
-    std::vector<Drag> m_vDrags;     // --drag=<x0:y0:x1:y1:frames@f,...>: press, move, let go (tests)
-    std::vector<Wheel> m_vWheels;   // --wheel=<x:y:delta@f,...>: the mouse wheel at a design point (tests)
+    struct sPress { eKey m_eKey; int m_iFrame; };
+    std::vector<sPress> m_vPresses;
+    struct sClick { float m_fX, m_fY; int m_iFrame; };
+    std::vector<sClick> m_vClicks;
+    struct sWheel { float m_fX, m_fY, m_fDelta; int m_iFrame; };
+    struct sDrag { float m_fX0, m_fY0, m_fX1, m_fY1; int m_iFrames, m_iFrame; bool m_bCircle = false; };   // a circle: centre x0,y0, radius x1, turns y1
+    std::vector<sDrag> m_vDrags;     // --drag=<x0:y0:x1:y1:frames@f,...>: press, move, let go (tests)
+    std::vector<sWheel> m_vWheels;   // --wheel=<x:y:delta@f,...>: the mouse wheel at a design point (tests)
     std::vector<std::string> m_vGive;     // --give=<id,...>
     std::string m_strStairLock;             // --stair-lock=<floor>:<event>
     std::vector<std::string> m_vEventsDone;   // --events-done=<id,...>
@@ -166,13 +166,13 @@ struct Args {
 
 // (f_KeyFromName: game_session.cpp, shared with data/keymap.json)
 
-void f_ParseKeys(const std::string& l_strList, Args& l_oA) {
+void f_ParseKeys(const std::string& l_strList, sArgs& l_oA) {
     size_t l_nPos = 0;
     while (l_nPos < l_strList.size()) {
         size_t l_nComma = l_strList.find(',', l_nPos);
         std::string l_strItem = l_strList.substr(l_nPos, l_nComma == std::string::npos ? std::string::npos : l_nComma - l_nPos);
         size_t l_nAt = l_strItem.find('@');
-        Key l_eK;
+        eKey l_eK;
         if (l_nAt != std::string::npos && f_KeyFromName(l_strItem.substr(0, l_nAt), l_eK))
             l_oA.m_vPresses.push_back({l_eK, std::atoi(l_strItem.c_str() + l_nAt + 1)});
         if (l_nComma == std::string::npos) break;
@@ -180,7 +180,7 @@ void f_ParseKeys(const std::string& l_strList, Args& l_oA) {
     }
 }
 
-void f_ParseClicks(const std::string& l_strList, Args& l_oA) {
+void f_ParseClicks(const std::string& l_strList, sArgs& l_oA) {
     size_t l_nPos = 0;
     while (l_nPos < l_strList.size()) {
         size_t l_nComma = l_strList.find(',', l_nPos);
@@ -192,12 +192,12 @@ void f_ParseClicks(const std::string& l_strList, Args& l_oA) {
     }
 }
 
-void f_ParseDrags(const std::string& l_strList, Args& l_oA) {
+void f_ParseDrags(const std::string& l_strList, sArgs& l_oA) {
     size_t l_nPos = 0;
     while (l_nPos < l_strList.size()) {
         size_t l_nComma = l_strList.find(',', l_nPos);
         std::string l_strItem = l_strList.substr(l_nPos, l_nComma == std::string::npos ? std::string::npos : l_nComma - l_nPos);
-        Args::Drag l_oD{};
+        sArgs::sDrag l_oD{};
         if (l_strItem.rfind("o:", 0) == 0) {   // "o:cx:cy:r:turns:frames@f": round a circle from its right, turns < 0 anticlockwise
             l_oD.m_bCircle = true;
             if (std::sscanf(l_strItem.c_str() + 2, "%f:%f:%f:%f:%d@%d", &l_oD.m_fX0, &l_oD.m_fY0, &l_oD.m_fX1, &l_oD.m_fY1, &l_oD.m_iFrames, &l_oD.m_iFrame) == 6) l_oA.m_vDrags.push_back(l_oD);
@@ -207,7 +207,7 @@ void f_ParseDrags(const std::string& l_strList, Args& l_oA) {
     }
 }
 
-void f_ParseWheels(const std::string& l_strList, Args& l_oA) {
+void f_ParseWheels(const std::string& l_strList, sArgs& l_oA) {
     size_t l_nPos = 0;
     while (l_nPos < l_strList.size()) {
         size_t l_nComma = l_strList.find(',', l_nPos);
@@ -219,8 +219,8 @@ void f_ParseWheels(const std::string& l_strList, Args& l_oA) {
     }
 }
 
-Args f_ParseArgs(const std::vector<std::string>& l_vArgv) {
-    Args l_oA;
+sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
+    sArgs l_oA;
     auto l_fnValue = [](const std::string& l_strArg, const char* l_pszPrefix) -> const char* {
         size_t l_nN = std::strlen(l_pszPrefix);
         return l_strArg.compare(0, l_nN, l_pszPrefix) == 0 ? l_strArg.c_str() + l_nN : nullptr;
@@ -330,43 +330,43 @@ void f_FatalBox(SDL_Window* l_pWindow, const std::string& l_strTitle, const std:
 // `pressed`: keys that went down during this frame's events. A key pressed AND released between two
 // frames (a quick tap, adb input, some on-screen keyboards) is not down in SDL_GetKeyboardState any
 // more, but still counts as down for one frame.
-void f_ReadKeyboard(InputState& l_oIn, const bool* l_pPressed) {
+void f_ReadKeyboard(sInputState& l_oIn, const bool* l_pPressed) {
     const bool* l_pSdlKeys = SDL_GetKeyboardState(nullptr);
     bool l_arrKs[SDL_SCANCODE_COUNT];
     for (int l_iI = 0; l_iI < SDL_SCANCODE_COUNT; ++l_iI) l_arrKs[l_iI] = l_pSdlKeys[l_iI] || l_pPressed[l_iI];
     l_arrKs[SDL_SCANCODE_ESCAPE] = l_arrKs[SDL_SCANCODE_ESCAPE] || l_arrKs[SDL_SCANCODE_AC_BACK];   // Android's Back
-    auto l_fnSet = [&](Key l_eK, SDL_Scancode l_eSc) { l_oIn.m_arrDown[(size_t)l_eK] = l_arrKs[l_eSc]; };
-    l_fnSet(Key::Up, SDL_SCANCODE_UP);       l_fnSet(Key::Down, SDL_SCANCODE_DOWN);
-    l_fnSet(Key::Left, SDL_SCANCODE_LEFT);   l_fnSet(Key::Right, SDL_SCANCODE_RIGHT);
-    l_fnSet(Key::W, SDL_SCANCODE_W); l_fnSet(Key::A, SDL_SCANCODE_A); l_fnSet(Key::S, SDL_SCANCODE_S); l_fnSet(Key::D, SDL_SCANCODE_D);
-    l_oIn.m_arrDown[(size_t)Key::Enter] = l_arrKs[SDL_SCANCODE_RETURN] || l_arrKs[SDL_SCANCODE_KP_ENTER];
-    l_fnSet(Key::Space, SDL_SCANCODE_SPACE); l_fnSet(Key::Escape, SDL_SCANCODE_ESCAPE); l_fnSet(Key::Tab, SDL_SCANCODE_TAB);
-    l_fnSet(Key::F1, SDL_SCANCODE_F1); l_fnSet(Key::F2, SDL_SCANCODE_F2); l_fnSet(Key::F3, SDL_SCANCODE_F3); l_fnSet(Key::F4, SDL_SCANCODE_F4);
-    l_fnSet(Key::F5, SDL_SCANCODE_F5); l_fnSet(Key::F8, SDL_SCANCODE_F8);
-    l_oIn.m_arrDown[(size_t)Key::Ctrl] = l_arrKs[SDL_SCANCODE_LCTRL] || l_arrKs[SDL_SCANCODE_RCTRL];
-    l_oIn.m_arrDown[(size_t)Key::Plus] = l_arrKs[SDL_SCANCODE_EQUALS] || l_arrKs[SDL_SCANCODE_KP_PLUS];   // the = / + key
-    l_oIn.m_arrDown[(size_t)Key::Minus] = l_arrKs[SDL_SCANCODE_MINUS] || l_arrKs[SDL_SCANCODE_KP_MINUS];
-    l_fnSet(Key::F, SDL_SCANCODE_F); l_fnSet(Key::G, SDL_SCANCODE_G); l_fnSet(Key::H, SDL_SCANCODE_H);
-    l_fnSet(Key::I, SDL_SCANCODE_I); l_fnSet(Key::B, SDL_SCANCODE_B);
-    l_fnSet(Key::C, SDL_SCANCODE_C); l_fnSet(Key::Q, SDL_SCANCODE_Q); l_fnSet(Key::E, SDL_SCANCODE_E);
+    auto l_fnSet = [&](eKey l_eK, SDL_Scancode l_eSc) { l_oIn.m_arrDown[(size_t)l_eK] = l_arrKs[l_eSc]; };
+    l_fnSet(eKey::Up, SDL_SCANCODE_UP);       l_fnSet(eKey::Down, SDL_SCANCODE_DOWN);
+    l_fnSet(eKey::Left, SDL_SCANCODE_LEFT);   l_fnSet(eKey::Right, SDL_SCANCODE_RIGHT);
+    l_fnSet(eKey::W, SDL_SCANCODE_W); l_fnSet(eKey::A, SDL_SCANCODE_A); l_fnSet(eKey::S, SDL_SCANCODE_S); l_fnSet(eKey::D, SDL_SCANCODE_D);
+    l_oIn.m_arrDown[(size_t)eKey::Enter] = l_arrKs[SDL_SCANCODE_RETURN] || l_arrKs[SDL_SCANCODE_KP_ENTER];
+    l_fnSet(eKey::Space, SDL_SCANCODE_SPACE); l_fnSet(eKey::Escape, SDL_SCANCODE_ESCAPE); l_fnSet(eKey::Tab, SDL_SCANCODE_TAB);
+    l_fnSet(eKey::F1, SDL_SCANCODE_F1); l_fnSet(eKey::F2, SDL_SCANCODE_F2); l_fnSet(eKey::F3, SDL_SCANCODE_F3); l_fnSet(eKey::F4, SDL_SCANCODE_F4);
+    l_fnSet(eKey::F5, SDL_SCANCODE_F5); l_fnSet(eKey::F8, SDL_SCANCODE_F8);
+    l_oIn.m_arrDown[(size_t)eKey::Ctrl] = l_arrKs[SDL_SCANCODE_LCTRL] || l_arrKs[SDL_SCANCODE_RCTRL];
+    l_oIn.m_arrDown[(size_t)eKey::Plus] = l_arrKs[SDL_SCANCODE_EQUALS] || l_arrKs[SDL_SCANCODE_KP_PLUS];   // the = / + key
+    l_oIn.m_arrDown[(size_t)eKey::Minus] = l_arrKs[SDL_SCANCODE_MINUS] || l_arrKs[SDL_SCANCODE_KP_MINUS];
+    l_fnSet(eKey::F, SDL_SCANCODE_F); l_fnSet(eKey::G, SDL_SCANCODE_G); l_fnSet(eKey::H, SDL_SCANCODE_H);
+    l_fnSet(eKey::I, SDL_SCANCODE_I); l_fnSet(eKey::B, SDL_SCANCODE_B);
+    l_fnSet(eKey::C, SDL_SCANCODE_C); l_fnSet(eKey::Q, SDL_SCANCODE_Q); l_fnSet(eKey::E, SDL_SCANCODE_E);
     const SDL_Scancode l_arrNums[9] = {SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_5,
                                   SDL_SCANCODE_6, SDL_SCANCODE_7, SDL_SCANCODE_8, SDL_SCANCODE_9};
-    for (int l_iI = 0; l_iI < 9; ++l_iI) l_oIn.m_arrDown[(size_t)Key::Num1 + l_iI] = l_arrKs[l_arrNums[l_iI]];
+    for (int l_iI = 0; l_iI < 9; ++l_iI) l_oIn.m_arrDown[(size_t)eKey::Num1 + l_iI] = l_arrKs[l_arrNums[l_iI]];
     const SDL_Scancode l_arrKp[9] = {SDL_SCANCODE_KP_1, SDL_SCANCODE_KP_2, SDL_SCANCODE_KP_3, SDL_SCANCODE_KP_4, SDL_SCANCODE_KP_5,
                                 SDL_SCANCODE_KP_6, SDL_SCANCODE_KP_7, SDL_SCANCODE_KP_8, SDL_SCANCODE_KP_9};
-    for (int l_iI = 0; l_iI < 9; ++l_iI) l_oIn.m_arrDown[(size_t)Key::Kp1 + l_iI] = l_arrKs[l_arrKp[l_iI]];
+    for (int l_iI = 0; l_iI < 9; ++l_iI) l_oIn.m_arrDown[(size_t)eKey::Kp1 + l_iI] = l_arrKs[l_arrKp[l_iI]];
 }
 
 // Everything one running game needs. Heap-allocated: on the web, main() returns while the
 // browser keeps calling appFrame(), so nothing may live on main()'s stack.
-struct App {
+struct sApp {
     bool m_bSuspended = false;     // Android: set while backgrounded, so we do not render a suspended app
     bool m_bResumed = false;       // Android: back in the foreground -- the surface is a new one
     void* m_pNativeWindow = nullptr;   // the window handle bgfx draws on
-    Args m_oArgs;
+    sArgs m_oArgs;
     SDL_Window* m_pWindow = nullptr;
-    GameSession m_oSession;
-    InputState m_oIn;
+    cGameSession m_oSession;
+    sInputState m_oIn;
     uint64_t m_u64LastTicks = 0;
     uint64_t m_u64NextFrameNs = 0;   // Settings > Graphics > Frame rate: the next frame starts no sooner (f_CapFrameRate)
     int m_iFrameNo = 0;
@@ -380,10 +380,10 @@ struct App {
     float m_fLastMx = -1, m_fLastMy = -1;
 };
 
-App* g_pApp = nullptr;
+sApp* g_pApp = nullptr;
 
-bool f_AppInit(App& l_oApp) {
-    const Args& l_oArgs = l_oApp.m_oArgs;
+bool f_AppInit(sApp& l_oApp) {
+    const sArgs& l_oArgs = l_oApp.m_oArgs;
     SDL_SetMainReady();
 #if defined(__ANDROID__)
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");   // Back arrives as a key (= Esc) instead of closing the app
@@ -411,7 +411,7 @@ bool f_AppInit(App& l_oApp) {
         return false;
     }
 
-    BgfxHostConfig l_oCfg;
+    sBgfxHostConfig l_oCfg;
 #if defined(__EMSCRIPTEN__)
     // bgfx's WebGPU backend takes the canvas CSS selector as its "window handle".
     static std::string l_strCanvas;
@@ -467,8 +467,8 @@ bool f_AppInit(App& l_oApp) {
         }
     }
 #endif
-    SessionOptions l_oOpts;
-    l_oOpts.m_strAssetDir = l_oArgs.m_strAssets.empty() ? GameSession::f_DefaultAssetDir() : l_oArgs.m_strAssets;
+    sSessionOptions l_oOpts;
+    l_oOpts.m_strAssetDir = l_oArgs.m_strAssets.empty() ? cGameSession::f_DefaultAssetDir() : l_oArgs.m_strAssets;
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     // A packaged game (tools\release_windows.cmd) carries its content next to the exe: <exe dir>/assets/media
     // (+ assets/data). That wins over the path baked in at build time, unless --assets / ASSET_DIR
@@ -546,9 +546,9 @@ bool f_AppInit(App& l_oApp) {
         f_FatalBox(l_oApp.m_pWindow, "TOMS: the game could not start", l_strErr);
         return false;
     }
-    toms::perf::Profiler::f_Get().f_SetAutoDump(l_oArgs.m_strPerfDump == "on" ||
+    toms::perf::cProfiler::f_Get().f_SetAutoDump(l_oArgs.m_strPerfDump == "on" ||
         (l_oArgs.m_strPerfDump.empty() && l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0));   // a test's slowness is not a dump
-    toms::perf::Profiler::f_Get().f_SetDumpAtExit(l_oArgs.m_strPerfDump == "exit");   // the last 2 s, when the run ends
+    toms::perf::cProfiler::f_Get().f_SetDumpAtExit(l_oArgs.m_strPerfDump == "exit");   // the last 2 s, when the run ends
     std::printf("TOMS on bgfx (%s). Arrows/WASD or click a tile to move, Enter interacts, I inventory, B store, "
                 "Tab stage select, F1 debug, Esc menu.\n", f_BgfxHostRendererName().c_str());
     l_oApp.m_u64LastTicks = SDL_GetTicks();
@@ -557,16 +557,16 @@ bool f_AppInit(App& l_oApp) {
 
 // Settings > Graphics > Frame rate (docs/engine/27): 0 = the screen's (vsync), else at most that many frames a second.
 // Never in a scripted run or a benchmark (their frames are counted, not timed).
-int f_FrameRateCap(App& l_oApp) {
-    const Args& l_oArgs = l_oApp.m_oArgs;
+int f_FrameRateCap(sApp& l_oApp) {
+    const sArgs& l_oArgs = l_oApp.m_oArgs;
     if (l_oArgs.m_iFixedDtMs > 0 || l_oArgs.m_iFrames > 0 || l_oArgs.m_bBench) return 0;
-    const ::Game* l_pG = l_oApp.m_oSession.f_Game();
+    const ::cGame* l_pG = l_oApp.m_oSession.f_Game();
     return l_pG ? l_pG->f_Gfx().m_iFps : 0;
 }
 
 #ifndef __EMSCRIPTEN__
 // The desktop (and Android): after a frame, wait until the next one is due (a frame late: start counting again).
-void f_CapFrameRate(App& l_oApp) {
+void f_CapFrameRate(sApp& l_oApp) {
     const int l_iFps = f_FrameRateCap(l_oApp);
     if (l_iFps <= 0) { l_oApp.m_u64NextFrameNs = 0; return; }
     const uint64_t l_u64Step = 1000000000ull / (uint64_t)l_iFps, l_u64Now = SDL_GetTicksNS();
@@ -577,23 +577,23 @@ void f_CapFrameRate(App& l_oApp) {
 #endif
 
 // One frame. Returns false when the game should end (desktop only).
-bool f_AppFrame(App& l_oApp) {
-    const Args& l_oArgs = l_oApp.m_oArgs;
-    InputState& l_oIn = l_oApp.m_oIn;
+bool f_AppFrame(sApp& l_oApp) {
+    const sArgs& l_oArgs = l_oApp.m_oArgs;
+    sInputState& l_oIn = l_oApp.m_oIn;
     bool l_bQuit = false;
     l_oIn.m_fWheel = 0;
     SDL_Event l_oE;
     while (SDL_PollEvent(&l_oE)) {
         if (l_oE.type == SDL_EVENT_QUIT) {
             l_bQuit = true;
-            if (::Game* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_FlushSave();   // the autosave's last seconds (docs/gameplay/05)
+            if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_FlushSave();   // the autosave's last seconds (docs/gameplay/05)
         }
         // Android (and any mobile OS) suspends the app: stop drawing while backgrounded, and resync the
         // drawable size on return -- a suspended app can come back at a different size, and its GL context
         // may have been lost. These events never fire on desktop, so this is inert there.
         else if (l_oE.type == SDL_EVENT_WILL_ENTER_BACKGROUND) {
             l_oApp.m_bSuspended = true;
-            if (::Game* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_FlushSave();   // Android may end a backgrounded app without notice
+            if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_FlushSave();   // Android may end a backgrounded app without notice
         }
         else if (l_oE.type == SDL_EVENT_DID_ENTER_FOREGROUND) {
             l_oApp.m_bSuspended = false;      // the per-frame drawable-size compare handles the rest
@@ -610,7 +610,7 @@ bool f_AppFrame(App& l_oApp) {
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
         l_bBackground = l_bBackground || (l_u64Window & SDL_WINDOW_INPUT_FOCUS) == 0;   // alt-tabbed away (a page or a phone: the flags above)
 #endif
-        Audio::f_SetBackgroundMuted(l_bBackground);
+        sAudio::f_SetBackgroundMuted(l_bBackground);
     }
 #if defined(__ANDROID__)
     // In the background there is no surface to draw on: skip the frame (SDL blocks the loop while the
@@ -664,17 +664,17 @@ bool f_AppFrame(App& l_oApp) {
     l_oIn.m_bHasMouse = (SDL_GetWindowFlags(l_oApp.m_pWindow) & SDL_WINDOW_MOUSE_FOCUS) != 0;
 #endif
     if (l_oArgs.m_iFixedDtMs > 0) {   // a scripted test run: only the scripted keys and clicks count
-        l_oIn = InputState{};
+        l_oIn = sInputState{};
         for (const auto& l_oP : l_oArgs.m_vPresses)
             if (l_oApp.m_iFrameNo >= l_oP.m_iFrame && l_oApp.m_iFrameNo < l_oP.m_iFrame + 2) l_oIn.m_arrDown[(size_t)l_oP.m_eKey] = true;
     }
     for (const auto& l_oC : l_oArgs.m_vClicks) {                      // scripted clicks (tests)
         const int l_iD = l_oApp.m_iFrameNo - l_oC.m_iFrame;                 // hover 2 frames, press 2, release, stay
         if (l_iD < -2 || l_iD > 4) continue;
-        const auto l_oVp = BgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
-                                                               BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
-        l_oIn.m_fMouseX = l_oVp.m_fX + l_oC.m_fX * l_oVp.m_fWidth / (float)BgfxRenderer::m_uDesignW;
-        l_oIn.m_fMouseY = l_oVp.m_fY + l_oC.m_fY * l_oVp.m_fHeight / (float)BgfxRenderer::m_uDesignH;
+        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
+                                                               cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
+        l_oIn.m_fMouseX = l_oVp.m_fX + l_oC.m_fX * l_oVp.m_fWidth / (float)cBgfxRenderer::m_uDesignW;
+        l_oIn.m_fMouseY = l_oVp.m_fY + l_oC.m_fY * l_oVp.m_fHeight / (float)cBgfxRenderer::m_uDesignH;
         l_oIn.m_bMouseLeft = (l_iD == 0 || l_iD == 1);
         l_oIn.m_bHasMouse = true;
     }
@@ -683,34 +683,34 @@ bool f_AppFrame(App& l_oApp) {
         const int l_iF = l_oApp.m_iFrameNo - l_oD.m_iFrame, l_iN = std::max(1, l_oD.m_iFrames);
         if (l_iF < -2 || l_iF > l_iN + 1) continue;
         const float l_fK = std::clamp((float)l_iF / (float)l_iN, 0.0f, 1.0f);
-        const auto l_oVp = BgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
-                                                               BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
+        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
+                                                               cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
         const float l_fAng = l_oD.m_fY1 * 6.2831853f * l_fK;   // a circle: this far round (screen y down: + is clockwise)
         const float l_fPx = l_oD.m_bCircle ? l_oD.m_fX0 + l_oD.m_fX1 * std::cos(l_fAng) : l_oD.m_fX0 + (l_oD.m_fX1 - l_oD.m_fX0) * l_fK;
         const float l_fPy = l_oD.m_bCircle ? l_oD.m_fY0 + l_oD.m_fX1 * std::sin(l_fAng) : l_oD.m_fY0 + (l_oD.m_fY1 - l_oD.m_fY0) * l_fK;
-        l_oIn.m_fMouseX = l_oVp.m_fX + l_fPx * l_oVp.m_fWidth / (float)BgfxRenderer::m_uDesignW;
-        l_oIn.m_fMouseY = l_oVp.m_fY + l_fPy * l_oVp.m_fHeight / (float)BgfxRenderer::m_uDesignH;
+        l_oIn.m_fMouseX = l_oVp.m_fX + l_fPx * l_oVp.m_fWidth / (float)cBgfxRenderer::m_uDesignW;
+        l_oIn.m_fMouseY = l_oVp.m_fY + l_fPy * l_oVp.m_fHeight / (float)cBgfxRenderer::m_uDesignH;
         l_oIn.m_bMouseLeft = l_iF >= 0 && l_iF <= l_iN;
         l_oIn.m_bHasMouse = true;
     }
     for (const auto& l_oW : l_oArgs.m_vWheels) {                      // scripted wheel (tests): hover 2 frames, then turn it
         const int l_iD = l_oApp.m_iFrameNo - l_oW.m_iFrame;
         if (l_iD < -2 || l_iD > 0) continue;
-        const auto l_oVp = BgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
-                                                               BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
-        l_oIn.m_fMouseX = l_oVp.m_fX + l_oW.m_fX * l_oVp.m_fWidth / (float)BgfxRenderer::m_uDesignW;
-        l_oIn.m_fMouseY = l_oVp.m_fY + l_oW.m_fY * l_oVp.m_fHeight / (float)BgfxRenderer::m_uDesignH;
+        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
+                                                               cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
+        l_oIn.m_fMouseX = l_oVp.m_fX + l_oW.m_fX * l_oVp.m_fWidth / (float)cBgfxRenderer::m_uDesignW;
+        l_oIn.m_fMouseY = l_oVp.m_fY + l_oW.m_fY * l_oVp.m_fHeight / (float)cBgfxRenderer::m_uDesignH;
         l_oIn.m_bHasMouse = true;
         if (l_iD == 0) l_oIn.m_fWheel = l_oW.m_fDelta;
     }
 
     if (l_oArgs.m_bSkipStartStory)
-        if (::Game* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_SetSkipStartStory(true);
+        if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_SetSkipStartStory(true);
     // --scenario: once the game is up, straight into the scene (the title closes, unless the scenario is the title).
     if ((!l_oArgs.m_strScenario.empty() || !l_oArgs.m_strArena.empty()) && !l_oApp.m_bScenarioStarted && l_oApp.m_oSession.f_Game()) {
         l_oApp.m_bScenarioStarted = true;
         std::string l_strErr;
-        ::Game* l_pG = l_oApp.m_oSession.f_Game();
+        ::cGame* l_pG = l_oApp.m_oSession.f_Game();
         bool l_bStarted = false;
         if (!l_oArgs.m_strScenario.empty()) {
             l_bStarted = l_pG->f_StartScenario(l_oArgs.m_strScenario, l_strErr);
@@ -748,7 +748,7 @@ bool f_AppFrame(App& l_oApp) {
     if (!l_oApp.m_bGave && (!l_oArgs.m_vGive.empty() || !l_oArgs.m_strStairLock.empty() || !l_oArgs.m_vEventsDone.empty() || !l_oArgs.m_strGotoFloor.empty()) &&
         l_oApp.m_oSession.f_Game() &&
         !l_oApp.m_oSession.f_Game()->f_TitleOpen()) {
-        ::Game* l_pG = l_oApp.m_oSession.f_Game();
+        ::cGame* l_pG = l_oApp.m_oSession.f_Game();
         for (const std::string& l_strId : l_oArgs.m_vGive) l_pG->f_DebugGive(l_strId);
         if (const size_t l_nColon = l_oArgs.m_strStairLock.find(':'); l_nColon != std::string::npos)
             l_pG->f_DebugLockStairs(l_oArgs.m_strStairLock.substr(0, l_nColon), l_oArgs.m_strStairLock.substr(l_nColon + 1));
@@ -759,7 +759,7 @@ bool f_AppFrame(App& l_oApp) {
     // Fullscreen is the host's: the player menu's System tab shows the row and asks; this switches.
     // Web: the page does it (shell.html's tomsToggleFullscreen), inside the click's user activation.
     // Android: always full screen, so the row is hidden.
-    if (::Game* l_pGame = l_oApp.m_oSession.f_Game()) {
+    if (::cGame* l_pGame = l_oApp.m_oSession.f_Game()) {
 #if defined(__EMSCRIPTEN__)
         const bool l_bFsOn = EM_ASM_INT({ return document.fullscreenElement || document.webkitFullscreenElement ? 1 : 0; }) != 0;
         l_pGame->f_SetFullscreenState(true, l_bFsOn);
@@ -804,7 +804,7 @@ bool f_AppFrame(App& l_oApp) {
         std::snprintf(l_pszName, sizeof l_pszName, "/frame_%05d.png", l_iRecorded++);
         l_oApp.m_oSession.f_Renderer()->f_SavePNG(l_oArgs.m_strRecord + l_pszName);
     }
-    { toms::perf::Scope l_oP(toms::perf::section::g_pszFramePresent); f_BgfxHostFrame(); }
+    { toms::perf::cScope l_oP(toms::perf::section::g_pszFramePresent); f_BgfxHostFrame(); }
     l_oApp.m_oSession.f_EndPerfFrame();   // the frame's numbers to the performance checker (F4; a dump when slow)
     if (l_oArgs.m_bBench && l_oApp.m_oSession.f_Renderer()) {   // every 120 frames: the averages (stderr)
         static double l_dSumFrame = 0, l_dSumAnim = 0, l_dSumCalls = 0, l_dSumGpu = 0, l_dSumTris = 0, l_dSumDraws = 0;
@@ -813,7 +813,7 @@ bool f_AppFrame(App& l_oApp) {
         l_dSumAnim += l_oApp.m_oSession.f_Game() ? l_oApp.m_oSession.f_Game()->f_PreviewDrawMs() : 0.0;
         l_dSumCalls += l_oApp.m_oSession.f_Renderer()->f_LastDrawCalls();
         l_dSumGpu += f_BgfxHostGpuMs();
-        { BgfxFrameStats l_oFs; f_BgfxHostFrameStats(l_oFs); l_dSumTris += (double)l_oFs.m_u64Triangles; l_dSumDraws += l_oFs.m_uDrawCalls; }   // (the GPU's, every pass)
+        { sBgfxFrameStats l_oFs; f_BgfxHostFrameStats(l_oFs); l_dSumTris += (double)l_oFs.m_u64Triangles; l_dSumDraws += l_oFs.m_uDrawCalls; }   // (the GPU's, every pass)
         if (++l_iCount == 120) {
             std::fprintf(stderr, "[bench] frame (update + draw + bgfx::frame) %.2f ms, clips' draw %.2f ms, draw calls %.0f, GPU %.2f ms, triangles %.0f, bgfx draws %.0f\n",
                          l_dSumFrame / l_iCount, l_dSumAnim / l_iCount, l_dSumCalls / l_iCount, l_dSumGpu / l_iCount, l_dSumTris / l_iCount,
@@ -842,13 +842,13 @@ bool f_AppFrame(App& l_oApp) {
     return !l_bQuit;
 }
 
-void f_AppShutdown(App& l_oApp) {
-    if (toms::perf::Profiler::f_Get().f_DumpAtExit()) {
-        const std::string l_strPath = toms::perf::Profiler::f_Get().f_Dump("the run ended (--perf-dump=exit)", 2.0);
+void f_AppShutdown(sApp& l_oApp) {
+    if (toms::perf::cProfiler::f_Get().f_DumpAtExit()) {
+        const std::string l_strPath = toms::perf::cProfiler::f_Get().f_Dump("the run ended (--perf-dump=exit)", 2.0);
         std::fprintf(stderr, "[perf] dumped: %s\n", l_strPath.empty() ? "(could not be written)" : l_strPath.c_str());
     }
     l_oApp.m_oSession.f_Stop();
-    toms::JobSystem::f_Stop();   // join the worker threads before the process exits
+    toms::cJobSystem::f_Stop();   // join the worker threads before the process exits
     f_BgfxHostShutdown();
     if (l_oApp.m_pWindow) SDL_DestroyWindow(l_oApp.m_pWindow);
     SDL_Quit();
@@ -879,7 +879,7 @@ extern "C" {
 // starts its IndexedDB flush.
 EMSCRIPTEN_KEEPALIVE void jsFlushSave() {
     if (g_pApp)
-        if (::Game* l_pG = g_pApp->m_oSession.f_Game()) l_pG->f_FlushSave();
+        if (::cGame* l_pG = g_pApp->m_oSession.f_Game()) l_pG->f_FlushSave();
 }
 
 // IDBFS finished loading /dlcache too: the downloaded files kept from an earlier visit count (docs/engine/26 §4.1).
@@ -897,7 +897,7 @@ EMSCRIPTEN_KEEPALIVE void jsInventory() {
 // For page tests: frames drawn so far and whether the title screen is up.
 EMSCRIPTEN_KEEPALIVE int jsFrameCount() { return g_pApp ? g_pApp->m_iFrameNo : 0; }
 // Job-system worker threads (0 in the single-threaded build, see docs/engine/02_THREADS.md).
-EMSCRIPTEN_KEEPALIVE int jsWorkerCount() { return toms::JobSystem::f_Workers(); }
+EMSCRIPTEN_KEEPALIVE int jsWorkerCount() { return toms::cJobSystem::f_Workers(); }
 EMSCRIPTEN_KEEPALIVE int jsTitleOpen() {
     return (g_pApp && g_pApp->m_oSession.f_Game() && g_pApp->m_oSession.f_Game()->f_TitleOpen()) ? 1 : 0;
 }
@@ -977,7 +977,7 @@ int main(int l_iArgc, char** l_pArgv) {
         }
     });
 
-    g_pApp = new App();
+    g_pApp = new sApp();
     g_pApp->m_oArgs = f_ParseArgs(l_vArgList);
     if (!f_AppInit(*g_pApp)) return 1;
     emscripten_set_main_loop_arg(f_WebFrame, nullptr, 0, false);   // 0 = the browser's display rate
@@ -985,7 +985,7 @@ int main(int l_iArgc, char** l_pArgv) {
 #else
     int l_iRc = 0;
     {
-        App l_oApp;
+        sApp l_oApp;
         g_pApp = &l_oApp;
         l_oApp.m_oArgs = f_ParseArgs(l_vArgList);
         if (f_AppInit(l_oApp)) {
@@ -998,7 +998,7 @@ int main(int l_iArgc, char** l_pArgv) {
         g_pApp = nullptr;
     }
     toms::f_ReleaseSingletons();   // the job system and other singletons, now that the game is gone
-    Object::f_DumpLeaks();   // same leak report as the old executable
+    cObject::f_DumpLeaks();   // same leak report as the old executable
     toms::f_LeakCheckEnd();  // Windows Debug: the leak report, written once the statics are destroyed (docs/engine/15)
     return l_iRc;
 #endif

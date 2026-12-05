@@ -71,39 +71,39 @@
 #include <string>
 #include <vector>
 
-namespace toms { struct SpriteBox; }
+namespace toms { struct sSpriteBox; }
 
 namespace toms::anim {
 
 // Easing of the segment that starts at a key: Tweeny's (src/third_party/tweeny) Penner easings by
 // name ("linear", "quadraticIn", ..., "backInOut", "stepped"), or a cubic Bezier
 // [x1, y1, x2, y2] like CSS cubic-bezier().
-struct Ease {
+struct sEase {
     int m_iKind = 1;                      // tweeny::easing::enumerated as int; kBezier = Bezier
     float m_arrBezier[4] = {0, 0, 1, 1};
     static constexpr int m_iBezier = 1000;
 
-    bool operator==(const Ease& l_oO) const;
-    bool operator!=(const Ease& l_oO) const { return !(*this == l_oO); }
+    bool operator==(const sEase& l_oO) const;
+    bool operator!=(const sEase& l_oO) const { return !(*this == l_oO); }
 
     bool f_IsLinear() const { return m_iKind == 1; }
     bool f_IsStepped() const { return m_iKind == 2; }
     float f_Apply(float l_fProgress) const;  // 0..1 -> eased 0..1 (may overshoot for back/elastic)
 };
 const std::vector<std::string>& f_EaseNames();   // index = Ease::kind
-bool f_ParseEase(const std::string& l_strName, Ease& l_oOut);
-std::string f_EaseName(const Ease& l_oE);           // "" for a Bezier
+bool f_ParseEase(const std::string& l_strName, sEase& l_oOut);
+std::string f_EaseName(const sEase& l_oE);           // "" for a Bezier
 
-template <class T> struct Key {
+template <class T> struct sKey {
     float m_fT = 0;
     T m_oV{};
-    Ease m_oEase;                         // interpolated channels only
+    sEase m_oEase;                         // interpolated channels only
 
-    bool operator==(const Key& l_oO) const { return m_fT == l_oO.m_fT && m_oV == l_oO.m_oV && m_oEase == l_oO.m_oEase; }
-    bool operator!=(const Key& l_oO) const { return !(*this == l_oO); }
+    bool operator==(const sKey& l_oO) const { return m_fT == l_oO.m_fT && m_oV == l_oO.m_oV && m_oEase == l_oO.m_oEase; }
+    bool operator!=(const sKey& l_oO) const { return !(*this == l_oO); }
 };
 
-enum class Blend { Normal, Add };
+enum class eBlend { Normal, Add };
 
 // A node's effect (see the top). params by shader, lengths in clip pixels:
 //   group       -                                   the subtree drawn as one picture (one alpha over what is under it)
@@ -113,25 +113,25 @@ enum class Blend { Normal, Add };
 //                                                   `radius` past the outline, `bloom` strong, in `color`
 //   flash       amount, -, -, -                     towards `color` (0..1), the alpha kept
 //   outline     width, intensity, -, -              a band of `color` around the subtree's alpha
-enum class FxShader { None, Group, MotionBlur, Glow, Flash, Outline };
-const char* f_FxShaderName(FxShader l_eS);           // "" for None
-bool f_ParseFxShader(const std::string& l_strName, FxShader& l_eOut);
-struct NodeFx {
-    FxShader m_eShader = FxShader::None;            // None: no picture of its own
+enum class eFxShader { None, Group, MotionBlur, Glow, Flash, Outline };
+const char* f_FxShaderName(eFxShader l_eS);           // "" for None
+bool f_ParseFxShader(const std::string& l_strName, eFxShader& l_eOut);
+struct sNodeFx {
+    eFxShader m_eShader = eFxShader::None;            // None: no picture of its own
     glm::vec4 m_v4Params{0, 0, 0, 0};                // at rest (fx keys animate them)
     glm::vec4 m_v4Color{1, 1, 1, 1};
-    bool operator==(const NodeFx& l_oO) const { return m_eShader == l_oO.m_eShader && m_v4Params == l_oO.m_v4Params && m_v4Color == l_oO.m_v4Color; }
-    bool operator!=(const NodeFx& l_oO) const { return !(*this == l_oO); }
+    bool operator==(const sNodeFx& l_oO) const { return m_eShader == l_oO.m_eShader && m_v4Params == l_oO.m_v4Params && m_v4Color == l_oO.m_v4Color; }
+    bool operator!=(const sNodeFx& l_oO) const { return !(*this == l_oO); }
 };
 // A node's afterimages (see the top): `count` copies of its subtree as it was gap, 2 gap, ... seconds earlier, tinted by
 // `color` (the nearest with color.a, fading to the oldest), drawn behind it; trail keys (0..1) scale them, no keys = 1.
-struct NodeTrail {
+struct sNodeTrail {
     int m_iCount = 0;                               // 0 = none
     float m_fGap = 0.04f;
     glm::vec4 m_v4Color{1, 1, 1, 0.5f};
     bool m_bAdditive = false;
-    bool operator==(const NodeTrail& l_oO) const { return m_iCount == l_oO.m_iCount && m_fGap == l_oO.m_fGap && m_v4Color == l_oO.m_v4Color && m_bAdditive == l_oO.m_bAdditive; }
-    bool operator!=(const NodeTrail& l_oO) const { return !(*this == l_oO); }
+    bool operator==(const sNodeTrail& l_oO) const { return m_iCount == l_oO.m_iCount && m_fGap == l_oO.m_fGap && m_v4Color == l_oO.m_v4Color && m_bAdditive == l_oO.m_bAdditive; }
+    bool operator!=(const sNodeTrail& l_oO) const { return !(*this == l_oO); }
 };
 constexpr int g_iMaxTrail = 16;
 
@@ -142,7 +142,7 @@ constexpr int g_iMaxLattice = 16;
 constexpr int g_iMaxMeshGrid = 32;    // a node's meshGrid, cells across or down
 constexpr int g_iMeshCell = 8;        // without a meshGrid: square cells of this many pixels
 
-struct Node {
+struct sNode {
     std::string m_strName;
     std::string m_strSprite;                // rest sprite ("atlas:name" or "name"); "" = a group node
     glm::vec3 m_v3Pos{0, 0, 0};
@@ -153,7 +153,7 @@ struct Node {
     bool m_bHasPivot = false;             // false: the sprite's pivot from the atlas (x_pivot, default centre)
     glm::vec2 m_v2Pivot{0.5f, 0.5f};       // 0..1 of the sprite's original size, from the top-left
     int m_iOrder = 0;                     // among siblings; < 0 draws before the parent's own sprite
-    Blend m_eBlend = Blend::Normal;
+    eBlend m_eBlend = eBlend::Normal;
     bool m_bInheritColor = true;
     bool m_bLoop = false;                 // after its key range: play it again (see the top)
     bool m_bStayAtLastFrame = true;       // after its key range (not looping): false = hide the subtree
@@ -164,7 +164,7 @@ struct Node {
     bool f_Skinned() const { return !m_vSkinBones.empty(); }
     // The deform lattice (see the top): points across and down, 0 = the default; and its keys.
     int m_arrLattice[2] = {0, 0};
-    std::vector<Key<Deform>> m_vDeformKeys;
+    std::vector<sKey<Deform>> m_vDeformKeys;
     bool f_Deformed() const { return !m_vDeformKeys.empty(); }
     int f_LatticeCols() const { return m_arrLattice[0] >= 2 ? m_arrLattice[0] : g_iDefaultLattice; }
     int f_LatticeRows() const { return m_arrLattice[1] >= 2 ? m_arrLattice[1] : g_iDefaultLattice; }
@@ -174,19 +174,19 @@ struct Node {
     // Drawn as a bent mesh (a skin or a deform), not a quad.
     bool f_UsesMesh() const { return f_Skinned() || f_Deformed(); }
 
-    NodeFx m_oFx;                         // see the top: effects
-    std::vector<Key<glm::vec4>> m_vFxKeys;
-    NodeTrail m_oTrail;
-    std::vector<Key<float>> m_vTrailKeys;
-    bool f_HasFx() const { return m_oFx.m_eShader != FxShader::None; }
+    sNodeFx m_oFx;                         // see the top: effects
+    std::vector<sKey<glm::vec4>> m_vFxKeys;
+    sNodeTrail m_oTrail;
+    std::vector<sKey<float>> m_vTrailKeys;
+    bool f_HasFx() const { return m_oFx.m_eShader != eFxShader::None; }
     bool f_HasTrail() const { return m_oTrail.m_iCount > 0; }
 
-    std::vector<Key<glm::vec3>> m_vPosKeys, m_vRotKeys, m_vScaleKeys;
-    std::vector<Key<glm::vec4>> m_vColorKeys;
-    std::vector<Key<std::string>> m_vSpriteKeys, m_vEventKeys;
-    std::vector<Key<bool>> m_vVisibleKeys;
+    std::vector<sKey<glm::vec3>> m_vPosKeys, m_vRotKeys, m_vScaleKeys;
+    std::vector<sKey<glm::vec4>> m_vColorKeys;
+    std::vector<sKey<std::string>> m_vSpriteKeys, m_vEventKeys;
+    std::vector<sKey<bool>> m_vVisibleKeys;
 
-    std::vector<Node> m_vChildren;
+    std::vector<sNode> m_vChildren;
 
     float f_LastKeyTime() const;         // over this node's tracks and its subtree
     float f_FirstKeyTime() const;        // over this node's tracks and its subtree (0 without keys)
@@ -194,68 +194,68 @@ struct Node {
     bool f_Timed() const { return m_bLoop || !m_bStayAtLastFrame; }   // plays its range its own way
 
     // Every field, keys and children included (what the editor's undo compares; exact floats).
-    bool operator==(const Node& l_oO) const;
-    bool operator!=(const Node& l_oO) const { return !(*this == l_oO); }
+    bool operator==(const sNode& l_oO) const;
+    bool operator!=(const sNode& l_oO) const { return !(*this == l_oO); }
 };
 
-struct Clip {
+struct sClip {
     std::string m_strName;
     float m_fLength = 0;                  // seconds; 0 = up to the last key
     int m_iPlayCount = 1;                 // times to play; -1 = loop forever
     bool m_bStayAtLastFrame = true;       // after the last play: keep showing the end (else hide)
-    Node m_oRoot;
+    sNode m_oRoot;
 
     float f_Duration() const;            // length, or the last key time when length is 0
 
-    bool operator==(const Clip& l_oO) const {
+    bool operator==(const sClip& l_oO) const {
         return m_strName == l_oO.m_strName && m_fLength == l_oO.m_fLength && m_iPlayCount == l_oO.m_iPlayCount && m_bStayAtLastFrame == l_oO.m_bStayAtLastFrame &&
                m_oRoot == l_oO.m_oRoot;
     }
-    bool operator!=(const Clip& l_oO) const { return !(*this == l_oO); }
+    bool operator!=(const sClip& l_oO) const { return !(*this == l_oO); }
 };
 
 // One atlas a file draws from. `path` is relative to the .anim. `id` names it in sprite
 // references; by default it is the file name without ".atlas", and a file sets another one when two
 // atlases share a file name (an art style's game.atlas next to the original's).
-struct AtlasRef {
+struct sAtlasRef {
     std::string m_strId;
     std::string m_strPath;
-    bool operator==(const AtlasRef& l_oO) const { return m_strId == l_oO.m_strId && m_strPath == l_oO.m_strPath; }
+    bool operator==(const sAtlasRef& l_oO) const { return m_strId == l_oO.m_strId && m_strPath == l_oO.m_strPath; }
 };
 std::string f_DefaultAtlasId(const std::string& l_strPath);   // "../fx/fx.atlas" -> "fx"
 
 // A sprite reference -- a node's sprite or a sprite key -- is "atlas:sprite" (the sprite in the
 // atlas with that id, like MPDI's PIName + ImageName), or a bare "sprite": the first atlas that
 // has it.
-struct SpriteRef {
+struct sSpriteRef {
     std::string m_strAtlas;   // "" = the first atlas that has the sprite
     std::string m_strName;
 };
-SpriteRef f_ParseSpriteRef(const std::string& l_strRef);
+sSpriteRef f_ParseSpriteRef(const std::string& l_strRef);
 std::string f_SpriteRef(const std::string& l_strAtlasId, const std::string& l_strName);   // "id:name", or "name" when id is ""
 
 constexpr int g_iAnimVersion = 4;       // the newest this build reads: 3 = skins, 4 = effects (each written only when used)
 constexpr int g_iSkinInfluences = 4;    // bones per skinned vertex
 
-struct AnimFile {
+struct sAnimFile {
     int m_iVersion = g_iAnimVersion;        // as read; saving writes 4 with an effect, 3 with a skin, else 2
     // The .atlas files its sprites come from (anim_player.h AtlasSet), in lookup order. JSON:
     // "atlases": ["path", {"id": "...", "path": "..."}, ...] -- a plain path's id is its file name
     // without ".atlas"; an older file's single "atlas": "path" reads as a one-entry list.
-    std::vector<AtlasRef> m_vAtlases;
-    std::vector<Clip> m_vClips;
+    std::vector<sAtlasRef> m_vAtlases;
+    std::vector<sClip> m_vClips;
 
-    const Clip* f_Find(const std::string& l_strName) const;
+    const sClip* f_Find(const std::string& l_strName) const;
 
-    bool operator==(const AnimFile& l_oO) const { return m_vAtlases == l_oO.m_vAtlases && m_vClips == l_oO.m_vClips; }   // not the version
-    bool operator!=(const AnimFile& l_oO) const { return !(*this == l_oO); }
+    bool operator==(const sAnimFile& l_oO) const { return m_vAtlases == l_oO.m_vAtlases && m_vClips == l_oO.m_vClips; }   // not the version
+    bool operator!=(const sAnimFile& l_oO) const { return !(*this == l_oO); }
 };
 
-bool f_ParseAnim(const std::string& l_strJson, AnimFile& l_oOut, std::string* l_pErr = nullptr);
-std::string f_AnimToJson(const AnimFile& l_oF);
+bool f_ParseAnim(const std::string& l_strJson, sAnimFile& l_oOut, std::string* l_pErr = nullptr);
+std::string f_AnimToJson(const sAnimFile& l_oF);
 // One node and its subtree in the file's node format (what the editor's Copy puts on the clipboard).
-std::string f_NodeToJsonText(const Node& l_oN);
-bool f_ParseNodeJson(const std::string& l_strJson, Node& l_oOut, std::string* l_pErr = nullptr);
+std::string f_NodeToJsonText(const sNode& l_oN);
+bool f_ParseNodeJson(const std::string& l_strJson, sNode& l_oOut, std::string* l_pErr = nullptr);
 
 // ---- characters ---------------------------------------------------------------------------------
 //
@@ -268,18 +268,18 @@ bool f_ParseNodeJson(const std::string& l_strJson, Node& l_oOut, std::string* l_
 // visible body (head to feet) and its x its distance from the body's right edge -- both measured from the sprites'
 // visible pixels (boxOf: a sprite reference -> its SpriteBox; false = unknown, the hand is not moved). `extra` is added
 // on top (a per-character nudge, assets/data/character_fit.json). The clip itself is not changed.
-glm::vec2 f_CharacterHandOffset(const glm::vec2& l_v2HandRest, const toms::SpriteBox& l_oFrom, const toms::SpriteBox& l_oTo);
-Clip f_FitCharacter(const Clip& l_oC, const std::string& l_strSprite,
-                  const std::function<bool(const std::string& l_strRef, toms::SpriteBox& l_oOut)>& l_fnBoxOf,
+glm::vec2 f_CharacterHandOffset(const glm::vec2& l_v2HandRest, const toms::sSpriteBox& l_oFrom, const toms::sSpriteBox& l_oTo);
+sClip f_FitCharacter(const sClip& l_oC, const std::string& l_strSprite,
+                  const std::function<bool(const std::string& l_strRef, toms::sSpriteBox& l_oOut)>& l_fnBoxOf,
                   const glm::vec2& l_v2Extra = glm::vec2(0.0f));
 // The first node with this name (depth first), or nullptr.
-const Node* f_FindNode(const Node& l_oRoot, const std::string& l_strName);
+const sNode* f_FindNode(const sNode& l_oRoot, const std::string& l_strName);
 
 // ---- evaluation --------------------------------------------------------------------------------
 
 // One node at one time, in draw order.
-struct NodePose {
-    const Node* m_pNode = nullptr;
+struct sNodePose {
+    const sNode* m_pNode = nullptr;
     int m_iDepth = 0;
     glm::mat4 m_mat4World{1.0f};             // node space -> clip space (pixels, y down, z into the screen)
     glm::vec4 m_v4Color{1, 1, 1, 1};       // with the parents' colour when inherited
@@ -293,19 +293,19 @@ struct NodePose {
 // The time a node's tracks (and its children) see when its parent's time is t, with its key range
 // first..last: wraps into the range for a looping node. `ended` (optional) is set when a
 // stayAtLastFrame=false node is past its range (hidden).
-float f_NodeTime(const Node& l_oN, float l_fT, float l_fFirst, float l_fLast, bool* l_pEnded = nullptr);
+float f_NodeTime(const sNode& l_oN, float l_fT, float l_fFirst, float l_fLast, bool* l_pEnded = nullptr);
 // Any node in the clip loops (the clip keeps moving after its timeline ends).
-bool f_HasLoopingNodes(const Clip& l_oC);
+bool f_HasLoopingNodes(const sClip& l_oC);
 
 // The local transform of a node at time t: T(pos) * R(rot) * S(scale), R = Rx * Ry * Rz.
-glm::mat4 f_LocalTransform(const Node& l_oN, float l_fT);
+glm::mat4 f_LocalTransform(const sNode& l_oN, float l_fT);
 glm::mat4 f_Compose(const glm::vec3& l_v3Pos, const glm::vec3& l_v3RotDegrees, const glm::vec3& l_v3Scale);
 // A 3D transform seen by the orthographic screen camera (looking down +z): the 2D affine map of the
 // xy plane (z = 0) onto the screen. What the sprites are drawn with today.
 glm::mat3 f_Flatten(const glm::mat4& l_mat4M);
 // Every node of the clip at time t (clip time, 0..duration), in draw order (see the top). Hidden
 // nodes are included with visible = false so an editor can still show them.
-void f_Evaluate(const Clip& l_oC, float l_fT, std::vector<NodePose>& l_vOut);
+void f_Evaluate(const sClip& l_oC, float l_fT, std::vector<sNodePose>& l_vOut);
 // The poses of one clip kept from frame to frame (what AnimPlayer uses; evaluate() is the stateless
 // reference with the same results). Each node holds its current position, rotation, scale, colour,
 // sprite and visibility, starting at its rest values, and each of its key tracks a cursor. A seek
@@ -313,12 +313,12 @@ void f_Evaluate(const Clip& l_oC, float l_fT, std::vector<NodePose>& l_vOut);
 // touches its transform, a node without keys is never updated after the first seek, a track holding
 // a value (before its first key, after its last, a stepped segment) costs a compare, and a world
 // transform / colour is only rebuilt when its own values or a parent's changed.
-class PoseCache {
+class cPoseCache {
 public:
-    void f_Bind(const Clip* l_pClip);       // the rest pose; nullptr = nothing. The clip must outlive the binding.
-    const Clip* f_Clip() const { return m_pClip; }
+    void f_Bind(const sClip* l_pClip);       // the rest pose; nullptr = nothing. The clip must outlive the binding.
+    const sClip* f_Clip() const { return m_pClip; }
     void f_Seek(float l_fT);                // clip time (0..duration); any direction, any step
-    const std::vector<NodePose>& f_Poses() const { return m_vPoses; }   // draw order, as evaluate()
+    const std::vector<sNodePose>& f_Poses() const { return m_vPoses; }   // draw order, as evaluate()
     // Pose i changed (world, colour, visibility or sprite) in the last seek.
     bool f_Changed(size_t l_nI) const { return l_nI < m_vChanged.size() && m_vChanged[l_nI]; }
     int f_ChangedCount() const { return m_iChangedCount; }
@@ -326,8 +326,8 @@ public:
 
 private:
     enum { kPos, kRot, kScale, kColor, kSprite, kVisible, kTracks };
-    struct Item {
-        const Node* m_pNode = nullptr;
+    struct sItem {
+        const sNode* m_pNode = nullptr;
         int m_iParent = -1;               // index in items_ (parents come first)
         size_t m_nPose = 0;               // index in poses_
         bool m_bAnimated = false;
@@ -343,11 +343,11 @@ private:
         glm::mat4 m_mat4Local{1.0f};
         bool m_bWorldChanged = false, m_bColorChanged = false, m_bVisibleChanged = false;   // in this seek
     };
-    int f_AddItems(const Node& l_oN, int l_iParent, int l_iDepth);
+    int f_AddItems(const sNode& l_oN, int l_iParent, int l_iDepth);
 
-    const Clip* m_pClip = nullptr;
-    std::vector<Item> m_vItems;
-    std::vector<NodePose> m_vPoses;
+    const sClip* m_pClip = nullptr;
+    std::vector<sItem> m_vItems;
+    std::vector<sNodePose> m_vPoses;
     std::vector<unsigned char> m_vChanged;
     int m_iChangedCount = 0;
     int m_iAnimated = 0;
@@ -356,21 +356,21 @@ private:
 
 // Event names whose key time lies in (t0, t1], in time order. For a clip that wrapped around,
 // call it for each part.
-void f_EventsBetween(const Clip& l_oC, float l_fT0, float l_fT1, std::vector<std::string>& l_vOut);
+void f_EventsBetween(const sClip& l_oC, float l_fT0, float l_fT1, std::vector<std::string>& l_vOut);
 
 // Channel values at time t (rest value when the track is empty).
-glm::vec3 f_PositionAt(const Node& l_oN, float l_fT);
-glm::vec3 f_RotationAt(const Node& l_oN, float l_fT);
-glm::vec3 f_ScaleAt(const Node& l_oN, float l_fT);
-glm::vec4 f_ColorAt(const Node& l_oN, float l_fT);
-std::string f_SpriteAt(const Node& l_oN, float l_fT);
-bool f_VisibleAt(const Node& l_oN, float l_fT);
+glm::vec3 f_PositionAt(const sNode& l_oN, float l_fT);
+glm::vec3 f_RotationAt(const sNode& l_oN, float l_fT);
+glm::vec3 f_ScaleAt(const sNode& l_oN, float l_fT);
+glm::vec4 f_ColorAt(const sNode& l_oN, float l_fT);
+std::string f_SpriteAt(const sNode& l_oN, float l_fT);
+bool f_VisibleAt(const sNode& l_oN, float l_fT);
 // An effect's params at time t (fx keys; the rest params without keys) and a trail's strength (0..1; 1 without keys).
-glm::vec4 f_FxParamsAt(const Node& l_oN, float l_fT);
-float f_TrailAt(const Node& l_oN, float l_fT);
+glm::vec4 f_FxParamsAt(const sNode& l_oN, float l_fT);
+float f_TrailAt(const sNode& l_oN, float l_fT);
 // Any node of the clip has an effect or a trail.
-bool f_HasEffects(const Clip& l_oC);
+bool f_HasEffects(const sClip& l_oC);
 // The lattice's offsets at time t: every point (latticeCols() * latticeRows(), row major), eased between keys.
-std::vector<glm::vec2> f_DeformAt(const Node& l_oN, float l_fT);
+std::vector<glm::vec2> f_DeformAt(const sNode& l_oN, float l_fT);
 
 }  // namespace toms::anim

@@ -8,8 +8,8 @@ static int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s\n", msg); g_iFail++; } } while (0)
 
 int main() {
-    struct Case { const char* m_pszIn; const char* m_pszMd5; };
-    const Case l_arrCases[] = {   // RFC 1321 appendix A.5
+    struct sCase { const char* m_pszIn; const char* m_pszMd5; };
+    const sCase l_arrCases[] = {   // RFC 1321 appendix A.5
         {"", "d41d8cd98f00b204e9800998ecf8427e"},
         {"a", "0cc175b9c0f1b6a831c399e269772661"},
         {"abc", "900150983cd24fb0d6963f7d28e17f72"},
@@ -18,7 +18,7 @@ int main() {
         {"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", "d174ab98d277d9f5a5611c2c9f419d9f"},
         {"12345678901234567890123456789012345678901234567890123456789012345678901234567890", "57edf4a22be3c955ac49da2e2107b67a"},
     };
-    for (const Case& l_oC : l_arrCases) {
+    for (const sCase& l_oC : l_arrCases) {
         const std::string l_strGot = toms::f_Md5Hex(std::string(l_oC.m_pszIn));
         if (l_strGot != l_oC.m_pszMd5) std::printf("  md5(\"%s\") = %s, want %s\n", l_oC.m_pszIn, l_strGot.c_str(), l_oC.m_pszMd5);
         CHECK(l_strGot == l_oC.m_pszMd5, "RFC 1321 test value");

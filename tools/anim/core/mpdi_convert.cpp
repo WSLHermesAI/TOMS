@@ -90,7 +90,7 @@ template <class T> std::vector<T> f_Chaikin(const std::vector<T>& l_vIn) {
 }
 
 // The P0, P1, ... attributes of an element, in index order.
-std::vector<std::string> f_IndexedAttrs(const atlas::XmlNode& l_oN) {
+std::vector<std::string> f_IndexedAttrs(const atlas::sXmlNode& l_oN) {
     std::vector<std::pair<int, std::string>> l_vV;
     for (const auto& [l_strK, l_strVal] : l_oN.m_vAttrs)
         if (l_strK.size() > 1 && l_strK[0] == 'P' && std::isdigit((unsigned char)l_strK[1])) l_vV.push_back({std::atoi(l_strK.c_str() + 1), l_strVal});
@@ -100,7 +100,7 @@ std::vector<std::string> f_IndexedAttrs(const atlas::XmlNode& l_oN) {
     return l_vOut;
 }
 
-struct Point {
+struct sPoint {
     glm::vec3 m_v3Pos{0.0f};
     float m_fT = 0.0f;
     glm::vec2 m_v2Size{0.0f};
@@ -112,27 +112,27 @@ struct Point {
     bool m_bMirror = false;
 };
 
-struct Path {
+struct sPath {
     std::string m_strName;
     float m_fStart = 0.0f;
     bool m_bBehavior = false, m_bLoop = false, m_bBlending = false;
     int m_iSrc = -1, m_iDst = -1;
     glm::vec3 m_v3RotOffset{0.0f};
     int m_iLod = 1;
-    std::vector<Point> m_vPoints;
+    std::vector<sPoint> m_vPoints;
     std::vector<std::pair<int, std::string>> m_vHints;   // point index, event
 };
 
-struct PiEntry {
+struct sPiEntry {
     std::string m_strId;          // the atlas id in the .anim (the .pi's name)
     std::string m_strAtlasPath;   // the converted .atlas, absolute
-    atlas::BuildResult m_oSrc;  // the .pi as it was (sizes the MPDI's numbers are relative to)
+    atlas::sBuildResult m_oSrc;  // the .pi as it was (sizes the MPDI's numbers are relative to)
     bool m_bOk = false;
 };
 
-struct Ctx {
-    MpdiConvertReport& m_oReport;
-    std::map<std::string, PiEntry> m_mapPis;   // key: the .pi's absolute path + the output folder
+struct sCtx {
+    sMpdiConvertReport& m_oReport;
+    std::map<std::string, sPiEntry> m_mapPis;   // key: the .pi's absolute path + the output folder
 };
 
 // A .pi named in the file: next to the .mpdi, with or without ".pi", any letter case.
@@ -148,11 +148,11 @@ fs::path f_FindPi(const fs::path& l_oDir, const std::string& l_strName) {
     return {};
 }
 
-PiEntry* f_PiFor(Ctx& l_oCtx, const fs::path& l_oPiPath, const fs::path& l_oOutDir) {
+sPiEntry* f_PiFor(sCtx& l_oCtx, const fs::path& l_oPiPath, const fs::path& l_oOutDir) {
     const std::string l_strKey = f_U8(fs::absolute(l_oPiPath)) + "|" + f_U8(fs::absolute(l_oOutDir));
     auto l_itIt = l_oCtx.m_mapPis.find(l_strKey);
     if (l_itIt != l_oCtx.m_mapPis.end()) return l_itIt->second.m_bOk ? &l_itIt->second : nullptr;
-    PiEntry& l_oE = l_oCtx.m_mapPis[l_strKey];
+    sPiEntry& l_oE = l_oCtx.m_mapPis[l_strKey];
     l_oE.m_strId = fs::u8path(l_oPiPath.filename().u8string()).stem().u8string();
     std::string l_strErr;
     if (!atlas::f_ImportPi(f_U8(l_oPiPath), l_oE.m_oSrc, &l_strErr)) {
@@ -166,8 +166,8 @@ PiEntry* f_PiFor(Ctx& l_oCtx, const fs::path& l_oPiPath, const fs::path& l_oOutD
 
 }  // namespace
 
-std::string f_ConvertPi(const std::string& l_strPiPath, const std::string& l_strOutDir, MpdiConvertReport& l_oReport) {
-    atlas::BuildResult l_oIn;
+std::string f_ConvertPi(const std::string& l_strPiPath, const std::string& l_strOutDir, sMpdiConvertReport& l_oReport) {
+    atlas::sBuildResult l_oIn;
     std::string l_strErr;
     if (!atlas::f_ImportPi(l_strPiPath, l_oIn, &l_strErr)) {
         l_oReport.m_vErrors.push_back(l_strPiPath + ": " + l_strErr);
@@ -178,13 +178,13 @@ std::string f_ConvertPi(const std::string& l_strPiPath, const std::string& l_str
     fs::create_directories(l_oDir, l_oEc);
     const std::string l_strStem = fs::u8path(l_strPiPath).stem().u8string();
     const fs::path l_oProj = l_oDir / fs::u8path(l_strStem + ".atlasproj");
-    atlas::Project l_oP;
+    atlas::sProject l_oP;
     if (!atlas::f_ImportToProject(l_oIn, f_U8(l_oProj), "", l_oP, &l_strErr)) {
         l_oReport.m_vErrors.push_back(l_strPiPath + ": " + l_strErr);
         return {};
     }
     l_oP.m_oOutput.m_vFormats = {"atlas", "plist"};
-    atlas::SaveResult l_oSr;
+    atlas::sSaveResult l_oSr;
     if (!atlas::f_SaveProjectAll(f_U8(l_oProj), l_oP, {"plist"}, &l_oSr, &l_strErr)) {
         l_oReport.m_vErrors.push_back(l_strPiPath + ": " + l_strErr);
         return {};
@@ -192,21 +192,21 @@ std::string f_ConvertPi(const std::string& l_strPiPath, const std::string& l_str
     l_oReport.m_iPiFiles++;
     l_oReport.m_vWritten.push_back(f_U8(l_oProj));
     for (const std::string& l_strW : l_oSr.m_vWritten) l_oReport.m_vWritten.push_back(l_strW);
-    for (const atlas::Diagnostic& l_oD : l_oSr.m_vDiagnostics)
-        if (l_oD.m_eLevel != atlas::Diagnostic::Info) l_oReport.m_vWarnings.push_back(l_strPiPath + ": " + l_oD.m_strSprite + ": " + l_oD.m_strMessage);
+    for (const atlas::sDiagnostic& l_oD : l_oSr.m_vDiagnostics)
+        if (l_oD.m_eLevel != atlas::sDiagnostic::Info) l_oReport.m_vWarnings.push_back(l_strPiPath + ": " + l_oD.m_strSprite + ": " + l_oD.m_strMessage);
     const std::string l_strName = l_oP.m_oOutput.m_strName.empty() ? l_oP.m_strName : l_oP.m_oOutput.m_strName;
     return f_U8((l_oProj.parent_path() / fs::u8path(l_oP.m_oOutput.m_strDir) / fs::u8path(l_strName + ".atlas")).lexically_normal());
 }
 
-static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, const std::string& l_strOutDirIn);
+static bool f_ConvertMpdiWith(sCtx& l_oCtx, const std::string& l_strMpdiPath, const std::string& l_strOutDirIn);
 
-bool f_ConvertMpdiFile(const std::string& l_strMpdiPath, const std::string& l_strOutDir, MpdiConvertReport& l_oReport) {
-    Ctx l_oCtx{l_oReport, {}};   // one call, one cache of converted sheets (convertMpdiFolder shares one across files)
+bool f_ConvertMpdiFile(const std::string& l_strMpdiPath, const std::string& l_strOutDir, sMpdiConvertReport& l_oReport) {
+    sCtx l_oCtx{l_oReport, {}};   // one call, one cache of converted sheets (convertMpdiFolder shares one across files)
     return f_ConvertMpdiWith(l_oCtx, l_strMpdiPath, l_strOutDir);
 }
 
-static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, const std::string& l_strOutDirIn) {
-    MpdiConvertReport& l_oReport = l_oCtx.m_oReport;
+static bool f_ConvertMpdiWith(sCtx& l_oCtx, const std::string& l_strMpdiPath, const std::string& l_strOutDirIn) {
+    sMpdiConvertReport& l_oReport = l_oCtx.m_oReport;
     const fs::path l_oSrc = fs::u8path(l_strMpdiPath);
     const fs::path l_oOutDir = l_strOutDirIn.empty() ? l_oSrc.parent_path() : fs::u8path(l_strOutDirIn);
     const std::string l_strWhere = f_U8(l_oSrc);
@@ -217,8 +217,8 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
     std::string l_strText;
     if (!f_ReadFile(l_oSrc, l_strText)) { l_oReport.m_vErrors.push_back(l_strWhere + ": cannot read the file"); return false; }
     std::string l_strErr;
-    std::unique_ptr<atlas::XmlNode> l_upDoc = atlas::f_ParseXml(l_strText, &l_strErr);
-    const atlas::XmlNode* l_pRoot = l_upDoc.get();
+    std::unique_ptr<atlas::sXmlNode> l_upDoc = atlas::f_ParseXml(l_strText, &l_strErr);
+    const atlas::sXmlNode* l_pRoot = l_upDoc.get();
     std::string l_strVersionText;
     if (!l_pRoot || l_pRoot->m_strName != "MPDIList") {
         // MPDI 1.0 files start with <Version MPDIVersion="1.0" /> and then <MPDIList>: two top-level elements, which
@@ -248,32 +248,32 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
     // The sprite sheets.
     std::vector<std::string> l_vPiNames;
     for (const std::string& l_strN : f_Fields(l_pRoot->f_AttrOr("ImageName"))) if (!l_strN.empty()) l_vPiNames.push_back(l_strN);
-    std::map<std::string, PiEntry*> l_mapPiById;   // lower-case id -> entry
-    PiEntry* l_pFirstPi = nullptr;
+    std::map<std::string, sPiEntry*> l_mapPiById;   // lower-case id -> entry
+    sPiEntry* l_pFirstPi = nullptr;
     for (const std::string& l_strN : l_vPiNames) {
         const fs::path l_oPp = f_FindPi(l_oSrc.parent_path(), l_strN);
         if (l_oPp.empty()) { l_oReport.m_vErrors.push_back(l_strWhere + ": the sprite sheet " + l_strN + " is not next to it"); return false; }
-        PiEntry* l_pE = f_PiFor(l_oCtx, l_oPp, l_oOutDir);
+        sPiEntry* l_pE = f_PiFor(l_oCtx, l_oPp, l_oOutDir);
         if (!l_pE) { l_oReport.m_vErrors.push_back(l_strWhere + ": " + l_strN + " could not be converted"); return false; }
         l_mapPiById[f_Lower(l_pE->m_strId)] = l_pE;
         if (!l_pFirstPi) l_pFirstPi = l_pE;
     }
     if (!l_pFirstPi) { l_oReport.m_vErrors.push_back(l_strWhere + ": no sprite sheet (ImageName) named"); return false; }
-    auto l_fnPick = [&](const std::string& l_strPiName) -> PiEntry* {
+    auto l_fnPick = [&](const std::string& l_strPiName) -> sPiEntry* {
         if (l_strPiName.empty()) return l_pFirstPi;
         auto l_itIt = l_mapPiById.find(f_Lower(fs::u8path(f_Trim(l_strPiName)).stem().u8string()));
         if (l_itIt != l_mapPiById.end()) return l_itIt->second;
         // a sheet used by a point but not listed in ImageName: next to the .mpdi
         const fs::path l_oPp = f_FindPi(l_oSrc.parent_path(), l_strPiName);
         if (!l_oPp.empty())
-            if (PiEntry* l_pE = f_PiFor(l_oCtx, l_oPp, l_oOutDir)) { l_mapPiById[f_Lower(l_pE->m_strId)] = l_pE; return l_pE; }
+            if (sPiEntry* l_pE = f_PiFor(l_oCtx, l_oPp, l_oOutDir)) { l_mapPiById[f_Lower(l_pE->m_strId)] = l_pE; return l_pE; }
         l_fnWarn("the sprite sheet " + l_strPiName + " is missing; the first sheet is used");
         return l_pFirstPi;
     };
 
-    AnimFile l_oFile;
+    sAnimFile l_oFile;
     std::set<std::string> l_setAtlasIds;
-    auto l_fnUseAtlas = [&](PiEntry* l_pE) {
+    auto l_fnUseAtlas = [&](sPiEntry* l_pE) {
         if (l_setAtlasIds.insert(l_pE->m_strId).second) {
             std::error_code l_oEc;
             fs::path l_oRel = fs::relative(fs::u8path(l_pE->m_strAtlasPath), l_oOutDir, l_oEc);
@@ -284,7 +284,7 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
 
     for (const auto& l_upClipNode : l_pRoot->m_vChildren) {
         if (l_upClipNode->m_strName != "MultiPathDynamicImage") continue;
-        Clip l_oClip;
+        sClip l_oClip;
         l_oClip.m_strName = l_upClipNode->f_AttrOr("Name", "clip" + std::to_string(l_oFile.m_vClips.size()));
         l_oClip.m_fLength = (float)std::atof(l_upClipNode->f_AttrOr("TotalPlayTime", "0").c_str());
         const int l_iPc = std::atoi(l_upClipNode->f_AttrOr("PlayCount", "1").c_str());
@@ -302,7 +302,7 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
 
         for (const auto& l_upPn : l_upClipNode->m_vChildren) {
             if (l_upPn->m_strName != "CueToStartCurvesWithTime" && l_upPn->m_strName != "CueToStart2DCurvesWithTime") continue;
-            Path l_oPath;
+            sPath l_oPath;
             l_oPath.m_strName = l_upPn->f_AttrOr("Name", "path" + std::to_string(l_oClip.m_oRoot.m_vChildren.size()));
             l_oPath.m_fStart = (float)std::atof(l_upPn->f_AttrOr("StartTime", "0").c_str());
             l_oPath.m_bBehavior = l_upPn->f_Attr("BehaviorUpdate") != nullptr;
@@ -334,7 +334,7 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
                     for (const std::string& l_strV : f_IndexedAttrs(*l_upC)) l_vOldTime.push_back((float)std::atof(l_strV.c_str()));
                 } else if (l_upC->m_strName == "PointDataList") {
                     if (l_bElementPoints) {
-                        Point l_oP;
+                        sPoint l_oP;
                         const std::vector<float> l_vPos = f_Numbers(l_upC->f_AttrOr("Position", "0,0,0"));
                         l_oP.m_v3Pos = {l_vPos.size() > 0 ? l_vPos[0] : 0.0f, l_vPos.size() > 1 ? l_vPos[1] : 0.0f, l_vPos.size() > 2 ? l_vPos[2] : 0.0f};
                         l_oP.m_fT = (float)std::atof(l_upC->f_AttrOr("Time", "0").c_str());
@@ -360,7 +360,7 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
                     } else {   // the oldest format: "w,h,angle,r,g,b,a,image[,mirror]" per point, positions elsewhere
                         for (const std::string& l_strV : f_IndexedAttrs(*l_upC)) {
                             const std::vector<std::string> l_vF = f_Fields(l_strV);
-                            Point l_oP;
+                            sPoint l_oP;
                             if (l_vF.size() >= 8) {
                                 l_oP.m_v2Size = {(float)std::atof(l_vF[0].c_str()), (float)std::atof(l_vF[1].c_str())};
                                 l_oP.m_v3Angle.z = (float)std::atof(l_vF[2].c_str());
@@ -387,14 +387,14 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
             if (l_oPath.m_vPoints.empty()) { l_fnWarn("path " + l_oPath.m_strName + ": no points (skipped)"); continue; }
 
             // Each point's sprite: its sheet's region gives the trimmed size (what Size scales) and the original size.
-            struct Resolved { std::string m_strRef; glm::vec2 m_v2Frame{1.0f}, m_v2Orig{1.0f}, m_v2Trim{0.0f}; };
-            std::vector<Resolved> l_vRes;
-            for (const Point& l_oP : l_oPath.m_vPoints) {
-                PiEntry* l_pE = l_fnPick(l_oP.m_strPi);
+            struct sResolved { std::string m_strRef; glm::vec2 m_v2Frame{1.0f}, m_v2Orig{1.0f}, m_v2Trim{0.0f}; };
+            std::vector<sResolved> l_vRes;
+            for (const sPoint& l_oP : l_oPath.m_vPoints) {
+                sPiEntry* l_pE = l_fnPick(l_oP.m_strPi);
                 l_fnUseAtlas(l_pE);
-                Resolved l_oR;
+                sResolved l_oR;
                 l_oR.m_strRef = f_SpriteRef(l_pE->m_strId, l_oP.m_strImage);
-                if (const atlas::Region* l_pG = l_pE->m_oSrc.f_Find(l_oP.m_strImage)) {
+                if (const atlas::sRegion* l_pG = l_pE->m_oSrc.f_Find(l_oP.m_strImage)) {
                     l_oR.m_v2Frame = {std::max(1, l_pG->m_oFrame.m_iW), std::max(1, l_pG->m_oFrame.m_iH)};
                     l_oR.m_v2Orig = {std::max(1, l_pG->m_iOrigW), std::max(1, l_pG->m_iOrigH)};
                     l_oR.m_v2Trim = {l_pG->m_iOffsetX, l_pG->m_iOffsetY};
@@ -408,7 +408,7 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
             // ---- the node(s) ----
             std::string l_strNodeName = l_oPath.m_strName;
             for (int l_iK = 2; !l_setNames.insert(l_strNodeName).second; l_iK++) l_strNodeName = l_oPath.m_strName + "_" + std::to_string(l_iK);
-            Node l_oImage;
+            sNode l_oImage;
             l_oImage.m_strName = l_strNodeName;
             l_oImage.m_strSprite = l_vRes[0].m_strRef;
             l_oImage.m_bLoop = l_oPath.m_bLoop;
@@ -420,14 +420,14 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
                                                         : l_oPath.m_iDst;
                 const bool l_bAdd = l_iDst == 1 || l_iDst == 772;
                 const bool l_bNormal = l_iDst == 771 || l_oPath.m_iDst < 0;
-                if (l_bAdd) l_oImage.m_eBlend = Blend::Add;
+                if (l_bAdd) l_oImage.m_eBlend = eBlend::Add;
                 else if (!l_bNormal) l_fnWarn("path " + l_oPath.m_strName + ": blending " + std::to_string(l_oPath.m_iSrc) + "/" + std::to_string(l_oPath.m_iDst) +
                                        " is drawn as normal alpha blending");
             }
-            Ease l_oLinear, l_oStepped;
+            sEase l_oLinear, l_oStepped;
             f_ParseEase("linear", l_oLinear);
             f_ParseEase("stepped", l_oStepped);
-            const Ease& l_oDataEase = l_oPath.m_bBehavior ? l_oLinear : l_oStepped;
+            const sEase& l_oDataEase = l_oPath.m_bBehavior ? l_oLinear : l_oStepped;
             const size_t l_nN = l_oPath.m_vPoints.size();
             std::vector<float> l_vTimes(l_nN);
             std::vector<glm::vec2> l_vCentres(l_nN);
@@ -443,14 +443,14 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
                 l_vLodPos = f_Chaikin(l_vLodPos);
                 l_vLodTime = f_Chaikin(l_vLodTime);
             }
-            std::vector<Key<glm::vec3>> l_vPosKeys;
+            std::vector<sKey<glm::vec3>> l_vPosKeys;
             for (size_t l_nI = 0; l_nI < l_vLodPos.size(); l_nI++) l_vPosKeys.push_back({l_vLodTime[l_nI], glm::vec3(l_vLodPos[l_nI], 0.0f), l_oLinear});
-            std::vector<Key<glm::vec3>> l_vRotKeys;
-            std::vector<Key<glm::vec3>> l_vScaleKeys;
-            std::vector<Key<glm::vec4>> l_vColorKeys;
+            std::vector<sKey<glm::vec3>> l_vRotKeys;
+            std::vector<sKey<glm::vec3>> l_vScaleKeys;
+            std::vector<sKey<glm::vec4>> l_vColorKeys;
             bool l_bAnyRot = false, l_bAnyScale = false, l_bAnyColor = false;
             for (size_t l_nI = 0; l_nI < l_nN; l_nI++) {
-                const Point& l_oP = l_oPath.m_vPoints[l_nI];
+                const sPoint& l_oP = l_oPath.m_vPoints[l_nI];
                 glm::vec2 l_v2S = l_oP.m_bHasScale ? l_oP.m_v2Scale : l_oP.m_v2Size / l_vRes[l_nI].m_v2Frame;
                 if (l_oP.m_bMirror) l_v2S.x = -l_v2S.x;
                 // x, y, z as they are: the runtime's rotation order is the engine's (Rx * Ry * Rz)
@@ -464,7 +464,7 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
             if (l_bAnyScale) l_oImage.m_vScaleKeys = l_vScaleKeys;
             if (l_bAnyColor) l_oImage.m_vColorKeys = l_vColorKeys;
             for (size_t l_nI = 0; l_nI < l_nN; l_nI++)
-                if (l_nI == 0 ? l_vRes.size() > 1 && std::any_of(l_vRes.begin(), l_vRes.end(), [&](const Resolved& l_oR) { return l_oR.m_strRef != l_vRes[0].m_strRef; })
+                if (l_nI == 0 ? l_vRes.size() > 1 && std::any_of(l_vRes.begin(), l_vRes.end(), [&](const sResolved& l_oR) { return l_oR.m_strRef != l_vRes[0].m_strRef; })
                            : l_vRes[l_nI].m_strRef != l_vRes[l_nI - 1].m_strRef)
                     l_oImage.m_vSpriteKeys.push_back({l_vTimes[l_nI], l_vRes[l_nI].m_strRef, l_oStepped});
             for (const auto& [l_iIndex, l_strEvent] : l_oPath.m_vHints)
@@ -474,10 +474,10 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
             // rectangle of the drawn size, moved by the trim offset from the image centre (unscaled there), about the
             // point it turns around. Our sprite draws its whole original image centred and scaled, so the image sits
             // at anchorRect.xy + centreToTrim * (1 - scale) from that point.
-            std::vector<Key<glm::vec3>> l_vImageOffsetKeys;
+            std::vector<sKey<glm::vec3>> l_vImageOffsetKeys;
             if (l_iAnchorIndex != 4) {
                 for (size_t l_nI = 0; l_nI < l_nN; l_nI++) {
-                    const Point& l_oP = l_oPath.m_vPoints[l_nI];
+                    const sPoint& l_oP = l_oPath.m_vPoints[l_nI];
                     const glm::vec2 l_v2Drawn = l_oP.m_bHasScale ? l_oP.m_v2Scale * l_vRes[l_nI].m_v2Frame : l_oP.m_v2Size;
                     const glm::vec2 l_v2Sc = l_v2Drawn / l_vRes[l_nI].m_v2Frame;
                     const int l_iAx = l_iAnchorIndex % 3, l_iAy = l_iAnchorIndex / 3;   // 0 left / up, 1 centre, 2 right / down
@@ -489,14 +489,14 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
                     l_vImageOffsetKeys.push_back({l_vTimes[l_nI], glm::vec3(l_v2Offset, 0.0f) + glm::vec3(l_oPath.m_v3RotOffset), l_oDataEase});
                 }
             }
-            Node l_oResult;
+            sNode l_oResult;
             if (l_oPath.m_v3RotOffset == glm::vec3(0.0f) && l_vImageOffsetKeys.empty()) {
                 l_oImage.m_vPosKeys = l_vPosKeys;
                 if (l_bAnyRot) l_oImage.m_vRotKeys = l_vRotKeys;
                 l_oImage.m_v3Pos = l_vPosKeys.front().m_oV;
                 l_oResult = l_oImage;
             } else {   // the image sits rotOffset from the point it turns about: a turning group with the image inside
-                Node l_oGroup;
+                sNode l_oGroup;
                 l_oGroup.m_strName = l_strNodeName + "_pivot";
                 l_oGroup.m_vPosKeys = l_vPosKeys;
                 if (l_bAnyRot) l_oGroup.m_vRotKeys = l_vRotKeys;
@@ -514,7 +514,7 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
             }
             if (l_oPath.m_fStart > 0.0f) {   // nothing shows before the path starts
                 if (l_oResult.m_bLoop) {     // looping from its start, not from 0: a group holds the delay
-                    Node l_oGate;
+                    sNode l_oGate;
                     l_oGate.m_strName = l_strNodeName + "_start";
                     l_oGate.m_vVisibleKeys = {{0.0f, false, l_oStepped}, {l_oPath.m_fStart, true, l_oStepped}};
                     l_oGate.m_vChildren.push_back(l_oResult);
@@ -543,9 +543,9 @@ static bool f_ConvertMpdiWith(Ctx& l_oCtx, const std::string& l_strMpdiPath, con
     return true;
 }
 
-MpdiConvertReport f_ConvertMpdiFolder(const std::string& l_strFolder, const std::string& l_strOutDir) {
-    MpdiConvertReport l_oReport;
-    Ctx l_oCtx{l_oReport, {}};
+sMpdiConvertReport f_ConvertMpdiFolder(const std::string& l_strFolder, const std::string& l_strOutDir) {
+    sMpdiConvertReport l_oReport;
+    sCtx l_oCtx{l_oReport, {}};
     std::error_code l_oEc;
     std::vector<fs::path> l_vFiles;
     for (auto l_oIt = fs::recursive_directory_iterator(fs::u8path(l_strFolder), l_oEc); !l_oEc && l_oIt != fs::recursive_directory_iterator(); l_oIt.increment(l_oEc))

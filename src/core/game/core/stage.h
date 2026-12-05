@@ -12,7 +12,7 @@
 #include "footprint.h"      // toms::Footprint -- S1: 1/2/4-grid entities (doc section 1.7)
 #include "stair_links.h"    // toms::StairLink -- the floor's stairs, some locked by an event (Q7)
 
-struct Entity {
+struct sEntity {
     int m_iX, m_iY;
     std::string m_strKind;   // from legend: monster:slime, npc:villager, item:gem_atk, stairs_up...
     std::string m_strId;     // resolved id (slime, villager, gem_atk, ...)
@@ -28,7 +28,7 @@ struct Entity {
     // Parsed from the stage JSON's optional top-level "footprints" map (keyed by this tile's raw
     // char, same convention as encounter_overrides). Always 1x1 unless a stage says otherwise, so
     // every shipped stage file keeps parsing exactly as it did before S1 existed.
-    toms::Footprint m_oFp;                 // 1x1 / 2x1 / 1x2 / 2x2 tiles
+    toms::sFootprint m_oFp;                 // 1x1 / 2x1 / 1x2 / 2x2 tiles
     bool m_bRoamer = false;                // wanders the floor and chases the player (see roamer.h)
     std::string m_strDisplayName;            // banner text for 4-grid entities; empty -> use `id`
     bool m_bFpExplicit = false;            // true when THIS stage file named the footprint for this
@@ -50,14 +50,14 @@ struct Entity {
     int m_iHomeX = -1, m_iHomeY = -1;
 };
 
-struct Stage : public Trackable {
+struct sStage : public cTrackable {
     std::string m_strId, m_strName, m_strSubtitle;
     int m_iIndex = 0, m_iWidth = 0, m_iHeight = 0;
     std::vector<std::string> m_vTiles;        // rows of chars
     std::map<std::string,std::string> m_mapLegend;
-    std::vector<Entity> m_vEntities;
+    std::vector<sEntity> m_vEntities;
     std::string m_strUp, m_strDown;                  // connected stage ids (the first stair up / down)
-    std::vector<toms::StairLink> m_vStairs;   // every stair with its tile and lock (game_assets.cpp builds it)
+    std::vector<toms::sStairLink> m_vStairs;   // every stair with its tile and lock (game_assets.cpp builds it)
     int m_iStartX = -1, m_iStartY = -1;          // the '@' tile (player_start), -1 when the grid has none
     std::string m_strStoryNote;
     // The floor's tile theme (the stage file's "theme", e.g. "ice"): walls, floor and stairs are drawn with
@@ -77,26 +77,26 @@ struct Stage : public Trackable {
 // resolves `name`/`story_note` if they're multi-language {code:text} objects (plain strings
 // still work as-is); called fresh on every stage load, always during live gameplay after the
 // title phase has set the player's language, so this stays correctly reactive.
-inline Stage f_ParseStage(const std::string& l_strPath, const toms::Locale& l_oLocale) {
+inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_oLocale) {
     // Read the whole file into a string first, then json::parse. Using
     // operator>>(istream, json) directly is unreliable under Emscripten's libc++
     // (it can report "empty input" even though the file is present and non-empty).
     std::string l_strBuf;
     if (!toms::f_VfsReadAll(l_strPath, l_strBuf)) {
         fprintf(stderr, "[parseStage] FAILED to open %s\n", l_strPath.c_str());
-        Stage l_oS; l_oS.m_strId = l_strPath; return l_oS;
+        sStage l_oS; l_oS.m_strId = l_strPath; return l_oS;
     }
     if (l_strBuf.empty()) {
         fprintf(stderr, "[parseStage] EMPTY file %s\n", l_strPath.c_str());
-        Stage l_oS; l_oS.m_strId = l_strPath; return l_oS;
+        sStage l_oS; l_oS.m_strId = l_strPath; return l_oS;
     }
     nlohmann::json l_jJ;
     try { l_jJ = nlohmann::json::parse(l_strBuf); }
     catch (const std::exception& l_oE) {
         fprintf(stderr, "[parseStage] parse error in %s: %s\n", l_strPath.c_str(), l_oE.what());
-        Stage l_oS; l_oS.m_strId = l_strPath; return l_oS;
+        sStage l_oS; l_oS.m_strId = l_strPath; return l_oS;
     }
-    Stage l_oS;
+    sStage l_oS;
     l_oS.m_strId = l_jJ[toms::field::g_pszId]; l_oS.m_strName = l_oLocale.f_Field(l_jJ[toms::field::g_pszName]); l_oS.m_strSubtitle = l_jJ[toms::field::g_pszSubtitle];
     l_oS.m_iIndex = l_jJ[toms::field::g_pszIndex]; l_oS.m_iWidth = l_jJ[toms::field::g_pszWidth]; l_oS.m_iHeight = l_jJ[toms::field::g_pszHeight];
     l_oS.m_vTiles = l_jJ[toms::field::g_pszTiles].get<std::vector<std::string>>();
@@ -126,7 +126,7 @@ inline Stage f_ParseStage(const std::string& l_strPath, const toms::Locale& l_oL
             if (l_cC == '#' || l_cC == '.') continue;
             auto l_itIt = l_oS.m_mapLegend.find(std::string(1, l_cC));
             if (l_itIt == l_oS.m_mapLegend.end()) continue;
-            Entity l_oE; l_oE.m_iX = l_iX; l_oE.m_iY = l_iY; l_oE.m_strRaw = std::string(1,l_cC); l_oE.m_strKind = l_itIt->second;
+            sEntity l_oE; l_oE.m_iX = l_iX; l_oE.m_iY = l_iY; l_oE.m_strRaw = std::string(1,l_cC); l_oE.m_strKind = l_itIt->second;
             // resolve id: e.g. "monster:slime" -> "slime", "npc:villager" -> "villager", "item:gem_atk" -> "gem_atk"
             auto l_u64Pos = l_oE.m_strKind.find(':');
             l_oE.m_strId = (l_u64Pos == std::string::npos) ? l_oE.m_strKind : l_oE.m_strKind.substr(l_u64Pos+1);
@@ -137,7 +137,7 @@ inline Stage f_ParseStage(const std::string& l_strPath, const toms::Locale& l_oL
             if (l_pEncounterOverrides && l_pEncounterOverrides->contains(l_oE.m_strRaw) && (*l_pEncounterOverrides)[l_oE.m_strRaw].is_string())
                 l_oE.m_strEncounterOverride = (*l_pEncounterOverrides)[l_oE.m_strRaw].get<std::string>();
             if (l_pFootprints && l_pFootprints->contains(l_oE.m_strRaw)) {
-                toms::FootprintSpec l_oSpec = toms::f_FootprintSpecFromJson((*l_pFootprints)[l_oE.m_strRaw], l_oE.m_strRaw);
+                toms::sFootprintSpec l_oSpec = toms::f_FootprintSpecFromJson((*l_pFootprints)[l_oE.m_strRaw], l_oE.m_strRaw);
                 l_oE.m_oFp = l_oSpec.m_oFp;
                 l_oE.m_bRoamer = l_oSpec.m_bRoamer && l_oSpec.m_oFp.f_Big();   // a 1x1 "roamer" has nowhere to roam
                 l_oE.m_strDisplayName = l_oSpec.m_strName;

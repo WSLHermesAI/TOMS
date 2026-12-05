@@ -25,7 +25,7 @@ bool f_AllDown(const std::vector<int>& l_vHp) {
     return true;
 }
 
-std::string f_BattleEventLine(const BattleEvent& l_oE, const std::vector<std::string>& l_vFoeIds) {
+std::string f_BattleEventLine(const sBattleEvent& l_oE, const std::vector<std::string>& l_vFoeIds) {
     auto l_fnName = [&](int l_iI) {
         if (l_iI < 0) return std::string("player");
         return "foe " + std::to_string(l_iI) + (l_iI < (int)l_vFoeIds.size() ? " (" + l_vFoeIds[(size_t)l_iI] + ")" : std::string());

@@ -16,20 +16,20 @@ int f_To255(float l_fV) { return int(std::lround(std::clamp(l_fV, 0.0f, 1.0f) * 
 
 }  // namespace
 
-void SpriteImageCache::f_SetPages(const QVector<QImage>& l_oPages)
+void cSpriteImageCache::f_SetPages(const QVector<QImage>& l_oPages)
 {
     f_Clear();
     m_oPages.clear();
     for (const QImage& l_oP : l_oPages) m_oPages.push_back(l_oP.convertToFormat(QImage::Format_ARGB32_Premultiplied));
 }
 
-void SpriteImageCache::f_Clear()
+void cSpriteImageCache::f_Clear()
 {
     m_oCut.clear();
     m_oTinted.clear();
 }
 
-QImage SpriteImageCache::f_Cut(int l_iPage, const QRect& l_oRect) const
+QImage cSpriteImageCache::f_Cut(int l_iPage, const QRect& l_oRect) const
 {
     if (l_iPage < 0 || l_iPage >= m_oPages.size() || l_oRect.isEmpty()) return QImage();
     const QString l_oKey = f_RectKey(l_iPage, l_oRect);
@@ -38,7 +38,7 @@ QImage SpriteImageCache::f_Cut(int l_iPage, const QRect& l_oRect) const
     return *l_oIt;
 }
 
-QImage SpriteImageCache::f_Tinted(int l_iPage, const QRect& l_oRect, const float l_arrRgba[4]) const
+QImage cSpriteImageCache::f_Tinted(int l_iPage, const QRect& l_oRect, const float l_arrRgba[4]) const
 {
     const int l_iR = f_To255(l_arrRgba[0]), l_iG = f_To255(l_arrRgba[1]), l_iB = f_To255(l_arrRgba[2]), l_iA = f_To255(l_arrRgba[3]);
     if (l_iR == 255 && l_iG == 255 && l_iB == 255 && l_iA == 255) return f_Cut(l_iPage, l_oRect);
@@ -62,7 +62,7 @@ QImage SpriteImageCache::f_Tinted(int l_iPage, const QRect& l_oRect, const float
     return l_oImg;
 }
 
-QImage SpriteImageCache::f_Thumbnail(const QImage& l_oImage, int l_iSize)
+QImage cSpriteImageCache::f_Thumbnail(const QImage& l_oImage, int l_iSize)
 {
     if (l_oImage.isNull()) return l_oImage;
     const QSize l_oFit = l_oImage.size().scaled(l_iSize, l_iSize, Qt::KeepAspectRatio);

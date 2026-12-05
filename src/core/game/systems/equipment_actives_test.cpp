@@ -24,14 +24,14 @@ int main() {
     CHECK(l_mapDefs.count("a_qingxiao_edge") == 1, "a_qingxiao_edge must exist");
     CHECK(l_mapDefs.count("a_sanctuary_echo") == 1, "a_sanctuary_echo must exist");
     if (l_mapDefs.count("a_qingxiao_edge")) {
-        const ActiveDefinition& l_oD = l_mapDefs.at("a_qingxiao_edge");
+        const sActiveDefinition& l_oD = l_mapDefs.at("a_qingxiao_edge");
         CHECK(l_oD.m_strKind == "guaranteedCrit", "a_qingxiao_edge kind should be guaranteedCrit, got '%s'", l_oD.m_strKind.c_str());
         CHECK(l_oD.m_fDamageMultiplier > 1.79f && l_oD.m_fDamageMultiplier < 1.81f,
               "a_qingxiao_edge should be x1.8, got %.2f", l_oD.m_fDamageMultiplier);
         CHECK(l_oD.m_iUsesPerBattle == 1, "a_qingxiao_edge is once per battle");
     }
     if (l_mapDefs.count("a_sanctuary_echo")) {
-        const ActiveDefinition& l_oD = l_mapDefs.at("a_sanctuary_echo");
+        const sActiveDefinition& l_oD = l_mapDefs.at("a_sanctuary_echo");
         CHECK(l_oD.m_strKind == "surviveLethal", "a_sanctuary_echo kind should be surviveLethal, got '%s'", l_oD.m_strKind.c_str());
         CHECK(l_oD.m_iUsesPerBattle == 1, "a_sanctuary_echo is once per battle");
         CHECK(l_oD.m_iVfxFrames == 8, "the doc says the bell VFX is 8 frames, got %d", l_oD.m_iVfxFrames);
@@ -58,22 +58,22 @@ int main() {
 
     // --- runtime: per-battle uses ---
     auto l_mapRt = f_MakeBattleRuntime(l_mapDefs);
-    ActiveStatusEffects l_oSt;
+    sActiveStatusEffects l_oSt;
     CHECK(f_CanUseActive("a_qingxiao_edge", l_mapDefs, l_mapRt, l_oSt), "available at the start of a battle");
 
-    ActiveEffect l_oE1 = f_UseActive("a_qingxiao_edge", l_mapDefs, l_mapRt, l_oSt);
+    sActiveEffect l_oE1 = f_UseActive("a_qingxiao_edge", l_mapDefs, l_mapRt, l_oSt);
     CHECK(l_oE1.m_bFired, "the first use fires");
     CHECK(l_oE1.m_bGuaranteedCrit, "and it guarantees a crit");
     CHECK(l_oE1.m_fDamageMultiplier > 1.79f && l_oE1.m_fDamageMultiplier < 1.81f, "and deals x1.8");
     CHECK(!f_CanUseActive("a_qingxiao_edge", l_mapDefs, l_mapRt, l_oSt), "once per battle: spent");
     CHECK(!f_UseActive("a_qingxiao_edge", l_mapDefs, l_mapRt, l_oSt).m_bFired, "a spent active cannot fire again");
 
-    ActiveEffect l_oE2 = f_UseActive("a_sanctuary_echo", l_mapDefs, l_mapRt, l_oSt);
+    sActiveEffect l_oE2 = f_UseActive("a_sanctuary_echo", l_mapDefs, l_mapRt, l_oSt);
     CHECK(l_oE2.m_bFired && l_oE2.m_bSurviveLethal, "the bell keeps you at 1 HP");
     CHECK(!l_oE2.m_bGuaranteedCrit, "the bell is not a crit active");
 
     // --- st_silence blocks every active ---
-    ActiveStatusEffects l_oSilenced;
+    sActiveStatusEffects l_oSilenced;
     l_oSilenced.m_bSilence = true;
     CHECK(!f_CanUseActive("a_sanctuary_echo", l_mapDefs, l_mapRt, l_oSilenced), "st_silence blocks a spent... (uses gone)");
     auto l_mapRt2 = f_MakeBattleRuntime(l_mapDefs);
@@ -81,13 +81,13 @@ int main() {
     CHECK(!f_UseActive("a_sanctuary_echo", l_mapDefs, l_mapRt2, l_oSilenced).m_bFired, "and firing it does nothing");
 
     // --- cooldowns, and st_echo skipping one ---
-    std::map<std::string, ActiveDefinition> l_mapLocal;
-    ActiveDefinition l_oCool; l_oCool.m_strId = "a_cool"; l_oCool.m_strKind = "guaranteedCrit"; l_oCool.m_iUsesPerBattle = 3; l_oCool.m_fCooldownSeconds = 5.0f;
+    std::map<std::string, sActiveDefinition> l_mapLocal;
+    sActiveDefinition l_oCool; l_oCool.m_strId = "a_cool"; l_oCool.m_strKind = "guaranteedCrit"; l_oCool.m_iUsesPerBattle = 3; l_oCool.m_fCooldownSeconds = 5.0f;
     l_mapLocal["a_cool"] = l_oCool;
 
     auto l_mapRt3 = f_MakeBattleRuntime(l_mapLocal);
-    ActiveStatusEffects l_oPlain;
-    ActiveEffect l_oC1 = f_UseActive("a_cool", l_mapLocal, l_mapRt3, l_oPlain);
+    sActiveStatusEffects l_oPlain;
+    sActiveEffect l_oC1 = f_UseActive("a_cool", l_mapLocal, l_mapRt3, l_oPlain);
     CHECK(l_oC1.m_bFired && l_mapRt3["a_cool"].m_iUsesLeft == 2, "a cooldown active still spends a use");
     CHECK(l_mapRt3["a_cool"].m_fCooldownLeft > 4.9f, "and goes on cooldown (%.2f)", l_mapRt3["a_cool"].m_fCooldownLeft);
     CHECK(!f_CanUseActive("a_cool", l_mapLocal, l_mapRt3, l_oPlain), "and cannot be used while cooling");
@@ -98,13 +98,13 @@ int main() {
 
     // st_echo: "your next active does NOT go on cooldown", consumed by that one use
     auto l_mapRt4 = f_MakeBattleRuntime(l_mapLocal);
-    ActiveStatusEffects l_oEcho;
+    sActiveStatusEffects l_oEcho;
     l_oEcho.m_bEchoQueued = true;
-    ActiveEffect l_oC2 = f_UseActive("a_cool", l_mapLocal, l_mapRt4, l_oEcho);
+    sActiveEffect l_oC2 = f_UseActive("a_cool", l_mapLocal, l_mapRt4, l_oEcho);
     CHECK(l_oC2.m_bFired, "with st_echo it still fires");
     CHECK(l_mapRt4["a_cool"].m_fCooldownLeft == 0.0f, "st_echo kept it off cooldown (%.2f)", l_mapRt4["a_cool"].m_fCooldownLeft);
     CHECK(!l_oEcho.m_bEchoQueued, "and st_echo was consumed by that use");
-    ActiveEffect l_oC3 = f_UseActive("a_cool", l_mapLocal, l_mapRt4, l_oEcho);
+    sActiveEffect l_oC3 = f_UseActive("a_cool", l_mapLocal, l_mapRt4, l_oEcho);
     CHECK(l_mapRt4["a_cool"].m_fCooldownLeft > 4.9f, "the NEXT use does go on cooldown (%.2f)", l_mapRt4["a_cool"].m_fCooldownLeft);
 
     // --- unknown ids fail safe ---

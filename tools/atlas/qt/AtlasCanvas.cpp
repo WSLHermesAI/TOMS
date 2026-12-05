@@ -16,30 +16,30 @@
 
 namespace {
 
-QRectF f_FrameRect(const atlas::Region& l_oR) { return QRectF(l_oR.m_oFrame.m_iX, l_oR.m_oFrame.m_iY, l_oR.m_oFrame.m_iW, l_oR.m_oFrame.m_iH); }
+QRectF f_FrameRect(const atlas::sRegion& l_oR) { return QRectF(l_oR.m_oFrame.m_iX, l_oR.m_oFrame.m_iY, l_oR.m_oFrame.m_iW, l_oR.m_oFrame.m_iH); }
 
 QString f_Qs(const std::string& l_strS) { return QString::fromStdString(l_strS); }
 
-const std::vector<atlas::Region> g_vNoRegions;   // iterated when there is no build yet
+const std::vector<atlas::sRegion> g_vNoRegions;   // iterated when there is no build yet
 
 }  // namespace
 
-AtlasCanvas::AtlasCanvas(AtlasDocument* l_pDoc, QWidget* l_pParent)
+cAtlasCanvas::cAtlasCanvas(cAtlasDocument* l_pDoc, QWidget* l_pParent)
 #if TOMS_ATLAS_GAME_RENDERER
-    : GameCanvasView(GameCanvasView::f_GameRendererWanted(QStringLiteral("AtlasEditor")), l_pParent)
+    : cGameCanvasView(cGameCanvasView::f_GameRendererWanted(QStringLiteral("AtlasEditor")), l_pParent)
 #else
     : CanvasView(parent)
 #endif
     , m_pDoc(l_pDoc)
 {
-    connect(l_pDoc, &AtlasDocument::f_BuildFinished, this, &AtlasCanvas::f_OnBuildFinished);
-    connect(l_pDoc, &AtlasDocument::f_SelectionChanged, this, &AtlasCanvas::f_OnSelectionChanged);
-    connect(l_pDoc, &AtlasDocument::f_ProjectChanged, this, &AtlasCanvas::f_RefreshPinned);
+    connect(l_pDoc, &cAtlasDocument::f_BuildFinished, this, &cAtlasCanvas::f_OnBuildFinished);
+    connect(l_pDoc, &cAtlasDocument::f_SelectionChanged, this, &cAtlasCanvas::f_OnSelectionChanged);
+    connect(l_pDoc, &cAtlasDocument::f_ProjectChanged, this, &cAtlasCanvas::f_RefreshPinned);
     // A new project (or variant) shows its first page, fitted.
-    connect(l_pDoc, &AtlasDocument::f_ProjectReset, this, [this] { m_iPage = 0; f_RequestFit(); });
+    connect(l_pDoc, &cAtlasDocument::f_ProjectReset, this, [this] { m_iPage = 0; f_RequestFit(); });
 }
 
-void AtlasCanvas::f_SetPage(int l_iPage)
+void cAtlasCanvas::f_SetPage(int l_iPage)
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     const int l_iCount = l_spSnap ? int(l_spSnap->m_oPages.size()) : 0;
@@ -51,43 +51,43 @@ void AtlasCanvas::f_SetPage(int l_iPage)
     emit f_PageChanged(m_iPage);
 }
 
-void AtlasCanvas::f_SetShowOutlines(bool l_bShow)
+void cAtlasCanvas::f_SetShowOutlines(bool l_bShow)
 {
     m_bShowOutlines = l_bShow;
     update();
 }
 
-void AtlasCanvas::f_SetShowChildren(bool l_bShow)
+void cAtlasCanvas::f_SetShowChildren(bool l_bShow)
 {
     m_bShowChildren = l_bShow;
     update();
 }
 
-QSize AtlasCanvas::f_ContentSize() const
+QSize cAtlasCanvas::f_ContentSize() const
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     if (!l_spSnap || m_iPage >= l_spSnap->m_oPages.size()) return QSize();
     return l_spSnap->m_oPages[m_iPage].size();
 }
 
-void AtlasCanvas::f_OnBuildFinished()
+void cAtlasCanvas::f_OnBuildFinished()
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     const int l_iCount = int(l_spSnap->m_oPages.size());
     if (m_iPage >= l_iCount) f_SetPage(l_iCount - 1);
     // An in-progress drag refers to frames of the old layout; drop it rather than jump.
-    if (m_eDrag == Drag::Move) {
-        m_eDrag = Drag::None;
+    if (m_eDrag == eDrag::Move) {
+        m_eDrag = eDrag::None;
         m_oDragNames.clear();
     }
     update();
 }
 
-void AtlasCanvas::f_OnSelectionChanged()
+void cAtlasCanvas::f_OnSelectionChanged()
 {
     // Follow a selection made elsewhere (tree, problems) to its page and into view.
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
-    const atlas::Region* l_pR = l_spSnap ? l_spSnap->f_Region(m_pDoc->f_CurrentSprite()) : nullptr;
+    const atlas::sRegion* l_pR = l_spSnap ? l_spSnap->f_Region(m_pDoc->f_CurrentSprite()) : nullptr;
     if (l_pR && isVisibleTo(window())) {
         f_SetPage(l_pR->m_iPage);
         f_CenterOn(f_FrameRect(*l_pR));
@@ -95,37 +95,37 @@ void AtlasCanvas::f_OnSelectionChanged()
     update();
 }
 
-void AtlasCanvas::f_RefreshPinned()
+void cAtlasCanvas::f_RefreshPinned()
 {
     m_oPinned.clear();
-    for (const atlas::SpriteDef& l_oD : m_pDoc->f_Project().m_vSprites)
+    for (const atlas::sSpriteDef& l_oD : m_pDoc->f_Project().m_vSprites)
         if (l_oD.m_bPinned) m_oPinned.insert(f_Qs(l_oD.m_strName));
     update();
 }
 
-bool AtlasCanvas::f_IsVisible(const atlas::Region& l_oR) const
+bool cAtlasCanvas::f_IsVisible(const atlas::sRegion& l_oR) const
 {
     return l_oR.m_iPage == m_iPage && l_oR.m_strAliasOf.empty() && (m_bShowChildren || !l_oR.m_bChild || l_oR.m_bBaked);
 }
 
-bool AtlasCanvas::f_IsMovable(const atlas::Region& l_oR) const { return l_oR.m_strAliasOf.empty() && (!l_oR.m_bChild || l_oR.m_bBaked); }
+bool cAtlasCanvas::f_IsMovable(const atlas::sRegion& l_oR) const { return l_oR.m_strAliasOf.empty() && (!l_oR.m_bChild || l_oR.m_bBaked); }
 
-QString AtlasCanvas::f_HitTest(const QPointF& l_oContent) const
+QString cAtlasCanvas::f_HitTest(const QPointF& l_oContent) const
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     if (!l_spSnap) return QString();
-    const atlas::Region* l_pBest = nullptr;
-    for (const atlas::Region& l_oR : l_spSnap->m_oResult.m_vRegions) {
+    const atlas::sRegion* l_pBest = nullptr;
+    for (const atlas::sRegion& l_oR : l_spSnap->m_oResult.m_vRegions) {
         if (!f_IsVisible(l_oR) || !f_FrameRect(l_oR).contains(l_oContent)) continue;
         if (!l_pBest || l_oR.m_oFrame.m_iW * l_oR.m_oFrame.m_iH < l_pBest->m_oFrame.m_iW * l_pBest->m_oFrame.m_iH) l_pBest = &l_oR;
     }
     return l_pBest ? f_Qs(l_pBest->m_strName) : QString();
 }
 
-QString AtlasCanvas::f_TooltipFor(const QString& l_oName) const
+QString cAtlasCanvas::f_TooltipFor(const QString& l_oName) const
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
-    const atlas::Region* l_pR = l_spSnap ? l_spSnap->f_Region(l_oName) : nullptr;
+    const atlas::sRegion* l_pR = l_spSnap ? l_spSnap->f_Region(l_oName) : nullptr;
     if (!l_pR) return QString();
     QString l_oT = QStringLiteral("<b>%1</b><br>").arg(l_oName.toHtmlEscaped());
     l_oT += tr("frame %1, %2  %3×%4").arg(l_pR->m_oFrame.m_iX).arg(l_pR->m_oFrame.m_iY).arg(l_pR->m_oFrame.m_iW).arg(l_pR->m_oFrame.m_iH);
@@ -135,7 +135,7 @@ QString AtlasCanvas::f_TooltipFor(const QString& l_oName) const
         l_oT += QStringLiteral("<br>") + tr("child of %1 at %2, %3%4").arg(f_Qs(l_pR->m_strParent).toHtmlEscaped()).arg(l_pR->m_oLocal.m_iX)
                                          .arg(l_pR->m_oLocal.m_iY).arg(l_pR->m_bBaked ? tr(" (baked)") : QString());
     QStringList l_oAliases;
-    for (const atlas::Region& l_oA : l_spSnap->m_oResult.m_vRegions)
+    for (const atlas::sRegion& l_oA : l_spSnap->m_oResult.m_vRegions)
         if (f_Qs(l_oA.m_strAliasOf) == l_oName) l_oAliases << f_Qs(l_oA.m_strName).toHtmlEscaped();
     if (!l_oAliases.isEmpty()) l_oT += QStringLiteral("<br>") + tr("same pixels as: %1").arg(l_oAliases.join(QStringLiteral(", ")));
     if (m_oPinned.contains(l_oName)) l_oT += QStringLiteral("<br>") + tr("pinned");
@@ -145,9 +145,9 @@ QString AtlasCanvas::f_TooltipFor(const QString& l_oName) const
 }
 
 #if TOMS_ATLAS_GAME_RENDERER
-AtlasCanvas::~AtlasCanvas() { f_ReleaseGameRenderer(); }
+cAtlasCanvas::~cAtlasCanvas() { f_ReleaseGameRenderer(); }
 
-void AtlasCanvas::f_PaintGameScene(const GameScene& l_oS)
+void cAtlasCanvas::f_PaintGameScene(const sGameScene& l_oS)
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     if (!l_spSnap || l_spSnap->m_oPages.isEmpty()) return;
@@ -155,14 +155,14 @@ void AtlasCanvas::f_PaintGameScene(const GameScene& l_oS)
     l_oS.f_Image(m_oTex.f_Cached(QStringLiteral("page"), l_oPage), f_ToWidget(QRectF(QPointF(0, 0), QSizeF(l_oPage.size()))));
 }
 #else
-AtlasCanvas::~AtlasCanvas() = default;
+AtlasCanvas::~cAtlasCanvas() = default;
 static bool overGameScene() { return false; }
 #endif
 
-void AtlasCanvas::f_PaintContent(QPainter& l_oP)
+void cAtlasCanvas::f_PaintContent(QPainter& l_oP)
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     if (!l_spSnap || l_spSnap->m_oPages.isEmpty()) {
         l_oP.setPen(palette().color(QPalette::PlaceholderText));
         l_oP.drawText(rect().adjusted(20, 20, -20, -20), Qt::AlignCenter | Qt::TextWordWrap,
@@ -178,7 +178,7 @@ void AtlasCanvas::f_PaintContent(QPainter& l_oP)
 
     // Aliases share their owner's frame: count them for a badge on the owner.
     QHash<QString, int> l_oAliasCount;
-    for (const atlas::Region& l_oR : l_spSnap->m_oResult.m_vRegions)
+    for (const atlas::sRegion& l_oR : l_spSnap->m_oResult.m_vRegions)
         if (!l_oR.m_strAliasOf.empty() && l_oR.m_iPage == m_iPage) l_oAliasCount[f_Qs(l_oR.m_strAliasOf)]++;
 
     const QSet<QString> l_oSelected(m_pDoc->f_Selection().begin(), m_pDoc->f_Selection().end());
@@ -193,7 +193,7 @@ void AtlasCanvas::f_PaintContent(QPainter& l_oP)
         l_oDim.setAlpha(170);
         QColor l_oHatch = l_oTc.m_oLabel;
         l_oHatch.setAlpha(70);
-        for (const atlas::Region& l_oR : l_spSnap->m_oResult.m_vRegions) {
+        for (const atlas::sRegion& l_oR : l_spSnap->m_oResult.m_vRegions) {
             if (l_oR.m_iPage != m_iPage || !l_oR.m_strAliasOf.empty() || (l_oR.m_bChild && !l_oR.m_bBaked)) continue;   // own pixels only
             const QRectF l_oF = f_FrameRect(l_oR);
             const QRectF l_oG = l_oF.adjusted(-l_iEx, -l_iEx, l_iEx, l_iEx);
@@ -211,7 +211,7 @@ void AtlasCanvas::f_PaintContent(QPainter& l_oP)
         }
     }
 
-    for (const atlas::Region& l_oR : l_spSnap->m_oResult.m_vRegions) {
+    for (const atlas::sRegion& l_oR : l_spSnap->m_oResult.m_vRegions) {
         if (!f_IsVisible(l_oR)) continue;
         const QString l_oName = f_Qs(l_oR.m_strName);
         const QRectF l_oW = f_ToWidget(f_FrameRect(l_oR)).adjusted(0.5, 0.5, -0.5, -0.5);
@@ -242,14 +242,14 @@ void AtlasCanvas::f_PaintContent(QPainter& l_oP)
         }
         if (m_oPinned.contains(l_oName)) {
             const int l_iS = std::clamp(int(std::min(l_oW.width(), l_oW.height()) * 0.6), 10, 18);
-            Icons::f_Icon(Icons::Id::Pin).paint(&l_oP, QRect(int(l_oW.left()) - l_iS / 3, int(l_oW.top()) - l_iS / 3, l_iS, l_iS));
+            Icons::f_Icon(Icons::eId::Pin).paint(&l_oP, QRect(int(l_oW.left()) - l_iS / 3, int(l_oW.top()) - l_iS / 3, l_iS, l_iS));
         }
     }
 
     // Sprites being dragged: their pixels at the new place, the old place dashed.
-    if (m_eDrag == Drag::Move) {
+    if (m_eDrag == eDrag::Move) {
         for (const QString& l_oN : m_oDragNames) {
-            const atlas::Region* l_pR = l_spSnap->f_Region(l_oN);
+            const atlas::sRegion* l_pR = l_spSnap->f_Region(l_oN);
             if (!l_pR) continue;
             const QRectF l_oFrom = f_ToWidget(f_FrameRect(*l_pR));
             const QRectF l_oTo = f_ToWidget(f_FrameRect(*l_pR).translated(l_oDelta));
@@ -262,13 +262,13 @@ void AtlasCanvas::f_PaintContent(QPainter& l_oP)
             l_oP.setPen(QPen(l_oTc.m_oSelection, 2));
             l_oP.drawRect(l_oTo);
         }
-        if (const atlas::Region* l_pR = l_spSnap->f_Region(m_oDragNames.value(0))) {
+        if (const atlas::sRegion* l_pR = l_spSnap->f_Region(m_oDragNames.value(0))) {
             const QRectF l_oTo = f_ToWidget(f_FrameRect(*l_pR).translated(l_oDelta));
             f_DrawLabel(l_oP, l_oTo.bottomLeft() + QPointF(0, 4),
                       tr("pin at %1, %2").arg(l_pR->m_oFrame.m_iX + m_oMoveDelta.x()).arg(l_pR->m_oFrame.m_iY + m_oMoveDelta.y()));
         }
     }
-    if (m_eDrag == Drag::Rubber) {
+    if (m_eDrag == eDrag::Rubber) {
         QColor l_oFill = l_oTc.m_oSelection;
         l_oFill.setAlpha(30);
         l_oP.setPen(QPen(l_oTc.m_oSelection, 1, Qt::DashLine));
@@ -277,19 +277,19 @@ void AtlasCanvas::f_PaintContent(QPainter& l_oP)
     }
 }
 
-bool AtlasCanvas::event(QEvent* l_pE)
+bool cAtlasCanvas::event(QEvent* l_pE)
 {
     if (l_pE->type() == QEvent::ToolTip) {
         auto* l_pHe = static_cast<QHelpEvent*>(l_pE);
-        const QString l_oName = m_eDrag == Drag::None ? f_HitTest(f_ToContent(l_pHe->pos())) : QString();
+        const QString l_oName = m_eDrag == eDrag::None ? f_HitTest(f_ToContent(l_pHe->pos())) : QString();
         if (l_oName.isEmpty()) QToolTip::hideText();
         else QToolTip::showText(l_pHe->globalPos(), f_TooltipFor(l_oName), this);
         return true;
     }
-    return CanvasView::event(l_pE);
+    return cCanvasView::event(l_pE);
 }
 
-void AtlasCanvas::mousePressEvent(QMouseEvent* l_pE)
+void cAtlasCanvas::mousePressEvent(QMouseEvent* l_pE)
 {
     if (f_PanPress(l_pE)) return;
     if (l_pE->button() != Qt::LeftButton) return;
@@ -300,7 +300,7 @@ void AtlasCanvas::mousePressEvent(QMouseEvent* l_pE)
     const QString l_oHit = f_HitTest(m_oPressContent);
     const bool l_bToggle = l_pE->modifiers() & Qt::ControlModifier, l_bAdd = l_pE->modifiers() & Qt::ShiftModifier;
     if (l_oHit.isEmpty()) {
-        m_eDrag = Drag::Rubber;
+        m_eDrag = eDrag::Rubber;
         m_oRubber = QRectF(m_oPressContent, m_oPressContent);
         if (!l_bToggle && !l_bAdd) m_pDoc->f_SetSelection({});
         return;
@@ -310,7 +310,7 @@ void AtlasCanvas::mousePressEvent(QMouseEvent* l_pE)
         if (l_oSel.contains(l_oHit)) l_oSel.removeAll(l_oHit);
         else l_oSel << l_oHit;
         m_pDoc->f_SetSelection(l_oSel);
-        m_eDrag = Drag::None;
+        m_eDrag = eDrag::None;
         return;
     }
     if (!l_oSel.contains(l_oHit) && !l_bAdd) l_oSel.clear();
@@ -321,26 +321,26 @@ void AtlasCanvas::mousePressEvent(QMouseEvent* l_pE)
     m_oDragNames.clear();
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     for (const QString& l_oN : l_oSel)
-        if (const atlas::Region* l_pR = l_spSnap->f_Region(l_oN); l_pR && l_pR->m_iPage == m_iPage && f_IsMovable(*l_pR)) m_oDragNames << l_oN;
-    m_eDrag = m_oDragNames.contains(l_oHit) ? Drag::Pending : Drag::None;
+        if (const atlas::sRegion* l_pR = l_spSnap->f_Region(l_oN); l_pR && l_pR->m_iPage == m_iPage && f_IsMovable(*l_pR)) m_oDragNames << l_oN;
+    m_eDrag = m_oDragNames.contains(l_oHit) ? eDrag::Pending : eDrag::None;
 }
 
-void AtlasCanvas::mouseMoveEvent(QMouseEvent* l_pE)
+void cAtlasCanvas::mouseMoveEvent(QMouseEvent* l_pE)
 {
     if (f_PanMove(l_pE)) return;
     const QPointF l_oC = f_ToContent(l_pE->position());
     switch (m_eDrag) {
-    case Drag::Pending:
+    case eDrag::Pending:
         if ((l_pE->position() - m_oPressWidget).manhattanLength() < QApplication::startDragDistance()) break;
-        m_eDrag = Drag::Move;
+        m_eDrag = eDrag::Move;
         [[fallthrough]];
-    case Drag::Move: {
+    case eDrag::Move: {
         // Whole pixels, kept inside the page for the sprite under the cursor.
         QPoint l_oD(int(std::lround(l_oC.x() - m_oPressContent.x())), int(std::lround(l_oC.y() - m_oPressContent.y())));
         const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
         const QSize l_oPage = f_ContentSize();
         for (const QString& l_oN : m_oDragNames) {
-            const atlas::Region* l_pR = l_spSnap->f_Region(l_oN);
+            const atlas::sRegion* l_pR = l_spSnap->f_Region(l_oN);
             l_oD.setX(std::clamp(l_oD.x(), -l_pR->m_oFrame.m_iX, l_oPage.width() - l_pR->m_oFrame.f_Right()));
             l_oD.setY(std::clamp(l_oD.y(), -l_pR->m_oFrame.m_iY, l_oPage.height() - l_pR->m_oFrame.f_Bottom()));
         }
@@ -348,12 +348,12 @@ void AtlasCanvas::mouseMoveEvent(QMouseEvent* l_pE)
         update();
         break;
     }
-    case Drag::Rubber: {
+    case eDrag::Rubber: {
         m_oRubber.setBottomRight(l_oC);
         const QRectF l_oArea = m_oRubber.normalized();
         QStringList l_oSel = (l_pE->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier)) ? m_oSelectionAtPress : QStringList();
         const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
-        for (const atlas::Region& l_oR : l_spSnap ? l_spSnap->m_oResult.m_vRegions : g_vNoRegions) {
+        for (const atlas::sRegion& l_oR : l_spSnap ? l_spSnap->m_oResult.m_vRegions : g_vNoRegions) {
             if (!f_IsVisible(l_oR)) continue;
             // Children only when wholly inside: dragging across a sheet should pick the sheets.
             const bool l_bTake = l_oR.m_bChild && !l_oR.m_bBaked ? l_oArea.contains(f_FrameRect(l_oR)) : l_oArea.intersects(f_FrameRect(l_oR));
@@ -363,7 +363,7 @@ void AtlasCanvas::mouseMoveEvent(QMouseEvent* l_pE)
         update();
         break;
     }
-    case Drag::None: {
+    case eDrag::None: {
         const QString l_oHover = f_HitTest(l_oC);
         if (l_oHover != m_oHover) {
             m_oHover = l_oHover;
@@ -374,24 +374,24 @@ void AtlasCanvas::mouseMoveEvent(QMouseEvent* l_pE)
     }
 }
 
-void AtlasCanvas::mouseReleaseEvent(QMouseEvent* l_pE)
+void cAtlasCanvas::mouseReleaseEvent(QMouseEvent* l_pE)
 {
     if (f_PanRelease(l_pE)) return;
     if (l_pE->button() != Qt::LeftButton) return;
-    if (m_eDrag == Drag::Move && !m_oMoveDelta.isNull()) f_CommitMove();
-    m_eDrag = Drag::None;
+    if (m_eDrag == eDrag::Move && !m_oMoveDelta.isNull()) f_CommitMove();
+    m_eDrag = eDrag::None;
     m_oMoveDelta = QPoint();
     update();
 }
 
-void AtlasCanvas::f_CommitMove()
+void cAtlasCanvas::f_CommitMove()
 {
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
     const QPoint l_oD = m_oMoveDelta;
     const int l_iPage = m_iPage;
     m_pDoc->f_EditSprites(m_oDragNames, m_oDragNames.size() == 1 ? tr("Move %1").arg(m_oDragNames.first()) : tr("Move sprites"),
-                       [&](atlas::SpriteDef& l_oDef) {
-                           const atlas::Region* l_pR = l_spSnap->f_Region(QString::fromStdString(l_oDef.m_strName));
+                       [&](atlas::sSpriteDef& l_oDef) {
+                           const atlas::sRegion* l_pR = l_spSnap->f_Region(QString::fromStdString(l_oDef.m_strName));
                            if (!l_pR) return;
                            l_oDef.m_bPinned = true;
                            l_oDef.m_iPinPage = l_iPage;
@@ -400,23 +400,23 @@ void AtlasCanvas::f_CommitMove()
                        });
 }
 
-void AtlasCanvas::mouseDoubleClickEvent(QMouseEvent* l_pE)
+void cAtlasCanvas::mouseDoubleClickEvent(QMouseEvent* l_pE)
 {
     if (l_pE->button() != Qt::LeftButton) return;
     const QString l_oHit = f_HitTest(f_ToContent(l_pE->position()));
     if (!l_oHit.isEmpty()) emit f_EditSpriteRequested(l_oHit);
 }
 
-void AtlasCanvas::contextMenuEvent(QContextMenuEvent* l_pE)
+void cAtlasCanvas::contextMenuEvent(QContextMenuEvent* l_pE)
 {
     const QString l_oHit = f_HitTest(f_ToContent(l_pE->pos()));
     if (!l_oHit.isEmpty() && !m_pDoc->f_Selection().contains(l_oHit)) m_pDoc->f_SetSelection({l_oHit});
     emit f_ContextMenuRequested(l_pE->globalPos());
 }
 
-void AtlasCanvas::leaveEvent(QEvent* l_pE)
+void cAtlasCanvas::leaveEvent(QEvent* l_pE)
 {
     m_oHover.clear();
     update();
-    CanvasView::leaveEvent(l_pE);
+    cCanvasView::leaveEvent(l_pE);
 }

@@ -16,11 +16,11 @@
 #include <QTimer>
 #include <QWidget>
 
-class BgfxViewport : public QWidget {
+class cBgfxViewport : public QWidget {
     Q_OBJECT
 public:
-    explicit BgfxViewport(QWidget* l_pParent = nullptr);
-    ~BgfxViewport() override;
+    explicit cBgfxViewport(QWidget* l_pParent = nullptr);
+    ~cBgfxViewport() override;
 
     QPaintEngine* paintEngine() const override { return nullptr; }
 
@@ -41,7 +41,7 @@ public:
     int f_FrameCount() const { return m_iFrameCount; }   // frames drawn since the window opened (smoke tests)
     QString f_RendererName() const;
     QString f_AssetDir() const;
-    toms::next::GameSession& f_Session() { return m_oSession; }
+    toms::next::cGameSession& f_Session() { return m_oSession; }
 
 signals:
     void f_StatusMessage(const QString& l_oText);
@@ -74,8 +74,8 @@ private:
 
     QTimer m_oTimer;
     QElapsedTimer m_oClock;
-    toms::next::GameSession m_oSession;
-    toms::next::InputState m_oInput;
+    toms::next::cGameSession m_oSession;
+    toms::next::sInputState m_oInput;
     QString m_oPendingStage = QStringLiteral("stage01");
     QString m_oPendingScenario;   // startScenario before bgfx was up: started by showEvent
     bool m_bBgfxReady = false;

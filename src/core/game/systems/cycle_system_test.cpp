@@ -10,14 +10,14 @@ static int g_iChecks = 0, g_iFails = 0;
 
 int main() {
     // A missing file loads the documented bible defaults, never a crash or a refusal.
-    CyclesConfig l_oMissing = f_LoadCyclesConfig("data/does_not_exist.json");
+    sCyclesConfig l_oMissing = f_LoadCyclesConfig("data/does_not_exist.json");
     CHECK(l_oMissing.m_iMaxCycles == 9, "missing file: maxCycles defaults to 9");
     CHECK(l_oMissing.m_fSkillEffectScale == 0.5f, "missing file: skillEffectScale defaults to 0.5");
     CHECK(l_oMissing.m_fStatBonusScale == 0.5f, "missing file: statBonusScale defaults to 0.5");
 
     // The REAL data/story/cycles.json (run from the project root, matching every other data-file
     // test in this suite).
-    CyclesConfig l_oReal = f_LoadCyclesConfig("data/story/cycles.json");
+    sCyclesConfig l_oReal = f_LoadCyclesConfig("data/story/cycles.json");
     CHECK(l_oReal.m_iMaxCycles == 9, "data/story/cycles.json: maxCycles is 9, matching STORY_BIBLE.md §8's cap");
     CHECK(l_oReal.m_fSkillEffectScale == 0.5f, "data/story/cycles.json: skills carry at 0.5x effect");
     CHECK(l_oReal.m_fStatBonusScale == 0.5f, "data/story/cycles.json: atk/def bonus carries at 0.5x");

@@ -26,7 +26,7 @@
 #include <string>
 #include <vector>
 
-class FlowLayout;
+class cFlowLayout;
 class QDockWidget;
 class QAction;
 class QComboBox;
@@ -39,50 +39,50 @@ class QTimer;
 class QToolButton;
 class QTreeWidget;
 class QVBoxLayout;
-class StageCanvas;
+class cStageCanvas;
 
-class StageEditor : public QMainWindow {
+class cStageEditor : public QMainWindow {
     Q_OBJECT
 public:
-    enum Tool { Paint, Rect, Erase, Select, Edit };
-    struct PlaceMode {
+    enum eTool { Paint, Rect, Erase, Select, Edit };
+    struct sPlaceMode {
         std::string m_strId;
         std::vector<std::string> m_vFloors;
     };
-    struct View {
-        Tool m_eTool = Paint;
+    struct sView {
+        eTool m_eTool = Paint;
         std::string m_strBrush = "wall";
         bool m_bShowGrid = true, m_bGameView = false, m_bShowSafe = false;
-        std::optional<stage::Cell> m_optSel, m_optHover, m_optMoveFrom, m_optRectA, m_optRectB;
-        std::vector<stage::Cell> m_vFlash;
+        std::optional<stage::sCell> m_optSel, m_optHover, m_optMoveFrom, m_optRectA, m_optRectB;
+        std::vector<stage::sCell> m_vFlash;
         bool m_bPainting = false;
         int m_iPaintCount = 0;
-        std::optional<PlaceMode> m_optPlaceMode;
+        std::optional<sPlaceMode> m_optPlaceMode;
     };
 
-    explicit StageEditor(QWidget* l_pParent = nullptr);
-    ~StageEditor() override;
+    explicit cStageEditor(QWidget* l_pParent = nullptr);
+    ~cStageEditor() override;
 
     bool f_OpenProject(const QString& l_oTomsRoot, QString* l_pError);
     QString f_Root() const { return m_oRoot; }
-    stage::Project& f_Project() { return m_oP; }
-    SpriteBank& f_Bank() { return m_oBank; }
-    stage::StageDoc* f_CurDoc() { return m_strCur.empty() ? nullptr : &m_oP.f_Doc(m_strCur); }
+    stage::cProject& f_Project() { return m_oP; }
+    cSpriteBank& f_Bank() { return m_oBank; }
+    stage::sStageDoc* f_CurDoc() { return m_strCur.empty() ? nullptr : &m_oP.f_Doc(m_strCur); }
     const std::string& f_CurId() const { return m_strCur; }
-    const View& f_View() const { return m_oV; }
-    StageCanvas* f_Canvas() const { return m_pCanvas; }
+    const sView& f_View() const { return m_oV; }
+    cStageCanvas* f_Canvas() const { return m_pCanvas; }
 
     // the canvas
-    void f_CanvasPress(const stage::Cell& l_oC);
-    void f_CanvasHover(const std::optional<stage::Cell>& l_optC, bool l_bLeftDown);
+    void f_CanvasPress(const stage::sCell& l_oC);
+    void f_CanvasHover(const std::optional<stage::sCell>& l_optC, bool l_bLeftDown);
     void f_CanvasRelease();
-    void f_Eyedropper(const stage::Cell& l_oC);
-    void f_PlaceHint(const stage::PlaceCheck& l_oChk);
+    void f_Eyedropper(const stage::sCell& l_oC);
+    void f_PlaceHint(const stage::sPlaceCheck& l_oChk);
 
     // the shell / the event editor
     void f_OpenFloor(const std::string& l_strId);
     void f_ShowEventOnFloor(const std::string& l_strFloor, const std::string& l_strEventId);   // select and flash its cell
-    void f_SelectCell(const stage::Cell& l_oC);
+    void f_SelectCell(const stage::sCell& l_oC);
     void f_EnterPlaceMode(const std::string& l_strId, const std::string& l_strKind, const std::vector<std::string>& l_vFloors);
     bool f_HasUnsaved() const;
     // Every panel docked where it starts (Palette and Events left, Inspector right, Checks below) and shown -- also one
@@ -95,7 +95,7 @@ public:
     void f_ReloadEvents();              // the events / NPC files changed on disk
 
     // used by ObjectWindow
-    bool f_Edit(const QString& l_oLabel, const std::function<void(stage::StageDoc&)>& l_fnFn);
+    bool f_Edit(const QString& l_oLabel, const std::function<void(stage::sStageDoc&)>& l_fnFn);
     void f_TypesChanged();              // a type record changed: palette, map, inspector
     // The palette's own categories (Project::paletteGroups): add / rename / delete one, move a type into one ("" = back
     // to its usual group). False when the name is empty or taken. The ...Dialog ones ask first (the palette's buttons).
@@ -109,7 +109,7 @@ public:
     void f_SetBrush(const std::string& l_strSem);
     void f_RevealBrush();
     void f_SyncTheme();     // Project::theme from the open floor's stage file   // scrolls the palette to the brush's button (a type just made)
-    void f_SetTool(Tool l_eT);
+    void f_SetTool(eTool l_eT);
     void f_Toast(const QString& l_oMsg, bool l_bBad = false);
 
     // --selftest: paints, undoes, opens the windows, checks the save list; returns the failures (empty = passed)
@@ -130,7 +130,7 @@ private:
     void f_Undo();
     void f_Redo();
     void f_Step(int l_iDelta);
-    void f_PaintAt(const stage::Cell& l_oC);
+    void f_PaintAt(const stage::sCell& l_oC);
     void f_RenderAll();
     void f_RenderFloorSel();
     void f_RenderPalette();
@@ -142,23 +142,23 @@ private:
     void f_UpdateBrushInfo();
     void f_UpdateToolButtons();
     void f_UpdateTitle();
-    void f_FlashCells(const std::vector<stage::Cell>& l_vCells);
+    void f_FlashCells(const std::vector<stage::sCell>& l_vCells);
     void f_OpenAutoPlace();
-    void f_OpenObjectWindow(const stage::Cell& l_oC);
+    void f_OpenObjectWindow(const stage::sCell& l_oC);
     void f_OpenTypeWindow(const std::string& l_strSem);
     void f_OpenNewType(const std::string& l_strCat);
     void f_WatchFiles();
-    QWidget* f_FloorPanel(stage::StageDoc& l_oD);
+    QWidget* f_FloorPanel(stage::sStageDoc& l_oD);
     QWidget* f_NpcPanel(const std::string& l_strNpc);
-    QString f_HoverText(const stage::Cell& l_oC);
+    QString f_HoverText(const stage::sCell& l_oC);
 
     QString m_oRoot;
-    stage::Project m_oP;
-    SpriteBank m_oBank;
+    stage::cProject m_oP;
+    cSpriteBank m_oBank;
     std::string m_strCur;
-    View m_oV;
+    sView m_oV;
 
-    StageCanvas* m_pCanvas = nullptr;
+    cStageCanvas* m_pCanvas = nullptr;
     QComboBox* m_pFloorSel = nullptr;
     QAction *m_pUndoA = nullptr, *m_pRedoA = nullptr, *m_pSaveA = nullptr, *m_pToEventA = nullptr;
     QAction *m_pGridA = nullptr, *m_pGameA = nullptr, *m_pSafeA = nullptr;

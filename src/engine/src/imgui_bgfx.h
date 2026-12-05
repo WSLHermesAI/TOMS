@@ -8,9 +8,9 @@
 
 namespace toms::next {
 
-class ImGuiBgfx {
+class cImGuiBgfx {
 public:
-    struct Input {
+    struct sInput {
         float m_fMouseX = 0, m_fMouseY = 0;   // backbuffer pixels
         bool  m_arrMouseDown[3] = {false, false, false};
         float m_fWheel = 0;
@@ -19,7 +19,7 @@ public:
 
     bool f_Init();                        // creates the ImGui context, font texture and program
     void f_Shutdown();
-    void f_NewFrame(uint32_t l_uWidth, uint32_t l_uHeight, float l_fDtSeconds, const Input& l_oIn);
+    void f_NewFrame(uint32_t l_uWidth, uint32_t l_uHeight, float l_fDtSeconds, const sInput& l_oIn);
     void f_Render(uint16_t l_u16ViewId);       // ImGui::Render() + submit to viewId
     bool f_Ready() const { return m_bReady; }
 

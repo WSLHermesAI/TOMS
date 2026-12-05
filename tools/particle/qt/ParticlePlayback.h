@@ -7,21 +7,21 @@
 #include <QPointF>
 #include <QSet>
 
-class ParticleDocument;
+class cParticleDocument;
 class QTimer;
 
 // The preview: the current effect played with the game's EffectInstance, driven by a timer.
 // After every edit it plays again with the same seed up to the same time, so changing a value
 // shows its result at the same moment instead of starting over. Hidden emitters (the eye in the
 // Effects dock) emit nothing in the preview; the file is not changed.
-class ParticlePlayback : public QObject
+class cParticlePlayback : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit ParticlePlayback(ParticleDocument* l_pDoc, QObject* l_pParent = nullptr);
+    explicit cParticlePlayback(cParticleDocument* l_pDoc, QObject* l_pParent = nullptr);
 
-    const toms::fx::EffectInstance& f_Instance() const { return m_oFx; }
+    const toms::fx::cEffectInstance& f_Instance() const { return m_oFx; }
     bool f_Playing() const { return m_bPlaying; }
     float f_Time() const { return m_oFx.f_Time(); }
     float f_Speed() const { return m_fSpeed; }
@@ -48,10 +48,10 @@ public:
     // The game renderer the preview draws with (ParticleViewport's game-renderer mode): emitters set
     // to "gpu", or "auto" ones above `threshold`, are then simulated on the GPU as in the game.
     // nullptr: everything on the CPU (the QPainter preview).
-    void f_SetGpuRenderer(IRenderer* l_pRen, int l_iThreshold);
-    IRenderer* f_GpuRenderer() const { return m_pGpuRen; }
+    void f_SetGpuRenderer(cIRenderer* l_pRen, int l_iThreshold);
+    cIRenderer* f_GpuRenderer() const { return m_pGpuRen; }
     int f_GpuThreshold() const { return m_iGpuThreshold; }
-    toms::fx::EffectInstance& f_InstanceForDraw() { return m_oFx; }   // EffectInstance::draw is not const
+    toms::fx::cEffectInstance& f_InstanceForDraw() { return m_oFx; }   // EffectInstance::draw is not const
 
     bool f_IsHidden(int l_iEmitter) const { return m_oHidden.contains(l_iEmitter); }
     void f_SetHidden(int l_iEmitter, bool l_bHidden);
@@ -64,9 +64,9 @@ private:
     void f_Rebuild(bool l_bKeepTime);
     void f_Tick();
 
-    ParticleDocument* m_pDoc;
-    toms::fx::Effect m_oPreview;       // the current effect, hidden emitters muted
-    toms::fx::EffectInstance m_oFx;
+    cParticleDocument* m_pDoc;
+    toms::fx::sEffect m_oPreview;       // the current effect, hidden emitters muted
+    toms::fx::cEffectInstance m_oFx;
     QTimer* m_pTimer;
     QElapsedTimer m_oClock;
     QSet<int> m_oHidden;
@@ -78,6 +78,6 @@ private:
     bool m_bPlaying = true;
     bool m_bAutoRestart = true;
     double m_dLastStepMs = 0;
-    IRenderer* m_pGpuRen = nullptr;
+    cIRenderer* m_pGpuRen = nullptr;
     int m_iGpuThreshold = 5000;   // the desktop default of GameSettings::particleGpuThreshold
 };

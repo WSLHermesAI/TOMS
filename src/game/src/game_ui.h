@@ -14,15 +14,15 @@
 #include <utility>
 #include <vector>
 
-class Game;
+class cGame;
 namespace Rml { class Context; class ElementDocument; }
 
 namespace toms::next {
 
-class GameUi {
+class cGameUi {
 public:
     // Creates the data model and loads every document (hidden). uiDir = assets/media/ui.
-    bool f_Init(Rml::Context* l_pCtx, Game* l_pGame, const std::string& l_strUiDir, std::string& l_strError);
+    bool f_Init(Rml::Context* l_pCtx, cGame* l_pGame, const std::string& l_strUiDir, std::string& l_strError);
     void f_Shutdown();
 
     // Refreshes the model from the game and shows the documents the game state calls for.
@@ -42,12 +42,12 @@ private:
     // Hands RmlUi the game's sprite sheet ("_atlas.rcss", made from the atlas the map uses).
     void f_PublishSprites();
 
-    struct Doc { std::string m_strFile; Rml::ElementDocument* m_pDoc = nullptr; bool m_bShown = false; };
+    struct sDoc { std::string m_strFile; Rml::ElementDocument* m_pDoc = nullptr; bool m_bShown = false; };
     Rml::Context* m_pCtx = nullptr;
-    Game* m_pGame = nullptr;
+    cGame* m_pGame = nullptr;
     std::string m_strDir;
-    std::vector<Doc> m_vDocs;
-    toms::UiState m_oState;
+    std::vector<sDoc> m_vDocs;
+    toms::sUiState m_oState;
     bool m_bTitleScene = false;
     bool m_bModel = false;
     std::string m_strFamily = "toms";

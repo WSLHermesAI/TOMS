@@ -75,15 +75,15 @@ constexpr size_t g_nMaxTextureBytes = 48u * 1024 * 1024;   // then drop the cach
 
 namespace toms::next {
 
-void CanvasFontEngine::f_SetLanguage(const std::string& l_strLangTag, const std::string& l_strCssFonts) {
+void cCanvasFontEngine::f_SetLanguage(const std::string& l_strLangTag, const std::string& l_strCssFonts) {
     if (l_strLangTag == m_strLang && l_strCssFonts == m_strCssFonts) return;
     m_strLang = l_strLangTag;
     m_strCssFonts = l_strCssFonts;
-    for (Face& l_oF : m_vFaces) f_UpdateFace(l_oF);   // handles stay valid; their fonts and metrics change
+    for (sFace& l_oF : m_vFaces) f_UpdateFace(l_oF);   // handles stay valid; their fonts and metrics change
     f_ClearCaches();
 }
 
-void CanvasFontEngine::f_SetPixelScale(float l_fScale) {
+void cCanvasFontEngine::f_SetPixelScale(float l_fScale) {
     // Quarter steps, at least 1: a phone at 2.4x draws at 2.5x; a window drag doesn't re-render text
     // every frame.
     const float l_fS = std::max(1.0f, std::round(l_fScale * 4.0f) / 4.0f);
@@ -92,14 +92,14 @@ void CanvasFontEngine::f_SetPixelScale(float l_fScale) {
     f_ClearCaches();
 }
 
-void CanvasFontEngine::f_ClearCaches() {
+void cCanvasFontEngine::f_ClearCaches() {
     m_mapTexts.clear();
     m_mapWidths.clear();
     m_nTextureBytes = 0;
     ++m_iVersion;   // RmlUi regenerates every string's geometry
 }
 
-void CanvasFontEngine::f_UpdateFace(Face& l_oF) {
+void cCanvasFontEngine::f_UpdateFace(sFace& l_oF) {
     const std::string l_strStack = (l_oF.m_strFamily == "rmlui-debugger-font") ? std::string("sans-serif")
                             : (m_strCssFonts.empty() ? std::string("sans-serif") : m_strCssFonts);
     l_oF.m_strCss = std::string(l_oF.m_bItalic ? "italic " : "") + std::to_string(l_oF.m_iWeight) + " " + std::to_string(l_oF.m_iSize) + "px " + l_strStack;
@@ -115,15 +115,15 @@ void CanvasFontEngine::f_UpdateFace(Face& l_oF) {
     l_oF.m_oMetrics.has_ellipsis = l_arrM[3] > 0.5f;
 }
 
-Rml::FontFaceHandle CanvasFontEngine::GetFontFaceHandle(const Rml::String& l_strFamily, Rml::Style::FontStyle l_eStyle,
+Rml::FontFaceHandle cCanvasFontEngine::GetFontFaceHandle(const Rml::String& l_strFamily, Rml::Style::FontStyle l_eStyle,
                                                         Rml::Style::FontWeight l_eWeight, int l_iSize) {
     const bool l_bItalic = l_eStyle == Rml::Style::FontStyle::Italic;
     const int l_iW = l_eWeight == Rml::Style::FontWeight::Auto ? 400 : (int)l_eWeight;
     for (size_t l_nI = 0; l_nI < m_vFaces.size(); l_nI++) {
-        const Face& l_oF = m_vFaces[l_nI];
+        const sFace& l_oF = m_vFaces[l_nI];
         if (l_oF.m_strFamily == l_strFamily && l_oF.m_bItalic == l_bItalic && l_oF.m_iWeight == l_iW && l_oF.m_iSize == l_iSize) return (Rml::FontFaceHandle)(l_nI + 1);
     }
-    Face l_oF;
+    sFace l_oF;
     l_oF.m_strFamily = l_strFamily;
     l_oF.m_bItalic = l_bItalic;
     l_oF.m_iWeight = l_iW;
@@ -133,13 +133,13 @@ Rml::FontFaceHandle CanvasFontEngine::GetFontFaceHandle(const Rml::String& l_str
     return (Rml::FontFaceHandle)m_vFaces.size();
 }
 
-const Rml::FontMetrics& CanvasFontEngine::GetFontMetrics(Rml::FontFaceHandle l_u64Handle) {
+const Rml::FontMetrics& cCanvasFontEngine::GetFontMetrics(Rml::FontFaceHandle l_u64Handle) {
     static const Rml::FontMetrics l_oNone{};
     if (l_u64Handle == 0 || l_u64Handle > m_vFaces.size()) return l_oNone;
     return m_vFaces[l_u64Handle - 1].m_oMetrics;
 }
 
-float CanvasFontEngine::f_Measure(const Face& l_oF, const std::string& l_strS, float l_fLetterSpacing) {
+float cCanvasFontEngine::f_Measure(const sFace& l_oF, const std::string& l_strS, float l_fLetterSpacing) {
     std::string l_strKey = l_oF.m_strCss;
     l_strKey += '\x1f';
     l_strKey += std::to_string(l_fLetterSpacing);
@@ -152,17 +152,17 @@ float CanvasFontEngine::f_Measure(const Face& l_oF, const std::string& l_strS, f
     return l_fW;
 }
 
-int CanvasFontEngine::GetStringWidth(Rml::FontFaceHandle l_u64Handle, Rml::StringView l_oString, const Rml::TextShapingContext& l_oCtx,
+int cCanvasFontEngine::GetStringWidth(Rml::FontFaceHandle l_u64Handle, Rml::StringView l_oString, const Rml::TextShapingContext& l_oCtx,
                                      Rml::Character) {
     if (l_u64Handle == 0 || l_u64Handle > m_vFaces.size() || l_oString.begin() == l_oString.end()) return 0;
     return (int)std::lround(f_Measure(m_vFaces[l_u64Handle - 1], std::string(l_oString.begin(), l_oString.end()), l_oCtx.letter_spacing));
 }
 
-int CanvasFontEngine::GenerateString(Rml::RenderManager& l_oRenderManager, Rml::FontFaceHandle l_u64Handle, Rml::FontEffectsHandle,
+int cCanvasFontEngine::GenerateString(Rml::RenderManager& l_oRenderManager, Rml::FontFaceHandle l_u64Handle, Rml::FontEffectsHandle,
                                      Rml::StringView l_oString, Rml::Vector2f l_oPosition, Rml::ColourbPremultiplied l_oColour,
                                      float, const Rml::TextShapingContext& l_oCtx, Rml::TexturedMeshList& l_vMeshList) {
     if (l_u64Handle == 0 || l_u64Handle > m_vFaces.size() || l_oString.begin() == l_oString.end()) return 0;
-    const Face& l_oF = m_vFaces[l_u64Handle - 1];
+    const sFace& l_oF = m_vFaces[l_u64Handle - 1];
     const std::string l_strText(l_oString.begin(), l_oString.end());
     const bool l_bRtl = l_oCtx.text_direction == Rml::Style::Direction::Rtl;
     const float l_fPad = std::ceil(l_oF.m_iSize * 0.3f);   // room for overhangs, marks above/below the line
@@ -174,7 +174,7 @@ int CanvasFontEngine::GenerateString(Rml::RenderManager& l_oRenderManager, Rml::
     l_strKey += l_strText;
     auto l_itIt = m_mapTexts.find(l_strKey);
     if (l_itIt == m_mapTexts.end()) {
-        Text l_oT;
+        sText l_oT;
         l_oT.m_fWidth = f_Measure(l_oF, l_strText, l_oCtx.letter_spacing);
         l_oT.m_fBoxW = l_oT.m_fWidth + 2 * l_fPad;
         l_oT.m_fBoxH = l_oF.m_oMetrics.ascent + l_oF.m_oMetrics.descent + 2 * l_fPad;
@@ -197,7 +197,7 @@ int CanvasFontEngine::GenerateString(Rml::RenderManager& l_oRenderManager, Rml::
         });
         l_itIt = m_mapTexts.emplace(std::move(l_strKey), std::move(l_oT)).first;
     }
-    const Text& l_oT = l_itIt->second;
+    const sText& l_oT = l_itIt->second;
     Rml::TexturedMesh l_oTm;
     Rml::MeshUtilities::GenerateQuad(l_oTm.mesh, Rml::Vector2f(l_oPosition.x - l_fPad, l_oPosition.y - l_oF.m_oMetrics.ascent - l_fPad),
                                      Rml::Vector2f(l_oT.m_fBoxW, l_oT.m_fBoxH), l_oColour, Rml::Vector2f(0, 0), Rml::Vector2f(1, 1));

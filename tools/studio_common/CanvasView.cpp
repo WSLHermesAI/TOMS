@@ -32,7 +32,7 @@ QString f_CoordinateText(double l_dV, double l_dStep)
 }
 }
 
-double CanvasView::f_CoordinateStep(double l_dZoom)
+double cCanvasView::f_CoordinateStep(double l_dZoom)
 {
     // The smallest 1/2/5 x 10^n (at least one content pixel) that keeps the hints apart on screen.
     const double l_dWant = m_dCoordinateSpacing / std::max(l_dZoom, 1e-6);
@@ -43,17 +43,17 @@ double CanvasView::f_CoordinateStep(double l_dZoom)
     return l_dBase * 10;
 }
 
-bool CanvasView::f_CoordinatesShown() { return f_CoordinatesFlag(); }
+bool cCanvasView::f_CoordinatesShown() { return f_CoordinatesFlag(); }
 
-void CanvasView::f_SetCoordinatesShown(bool l_bOn)
+void cCanvasView::f_SetCoordinatesShown(bool l_bOn)
 {
     f_CoordinatesFlag() = l_bOn;
     QSettings().setValue(g_oCoordinatesKey, l_bOn);
     for (QWidget* l_pW : QApplication::allWidgets())
-        if (auto* l_pView = qobject_cast<CanvasView*>(l_pW)) l_pView->update();
+        if (auto* l_pView = qobject_cast<cCanvasView*>(l_pW)) l_pView->update();
 }
 
-QAction* CanvasView::f_AddCoordinatesAction(QMenu* l_pMenu)
+QAction* cCanvasView::f_AddCoordinatesAction(QMenu* l_pMenu)
 {
     QAction* l_pA = l_pMenu->addAction(tr("Show Coordinates"));
     l_pA->setCheckable(true);
@@ -63,10 +63,10 @@ QAction* CanvasView::f_AddCoordinatesAction(QMenu* l_pMenu)
     return l_pA;
 }
 
-void CanvasView::f_PaintCoordinates(QPainter& l_oP)
+void cCanvasView::f_PaintCoordinates(QPainter& l_oP)
 {
     if (!f_CoordinatesShown()) return;
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     const double l_dStep = f_CoordinateStep(m_dZoom);
     const QPointF l_oC0 = f_ToContent(QPointF(0, 0)), l_oC1 = f_ToContent(QPointF(width(), height()));
     l_oP.save();
@@ -138,7 +138,7 @@ void CanvasView::f_PaintCoordinates(QPainter& l_oP)
     l_oP.restore();
 }
 
-CanvasView::CanvasView(QWidget* l_pParent)
+cCanvasView::cCanvasView(QWidget* l_pParent)
     : QWidget(l_pParent)
 {
     setFocusPolicy(Qt::StrongFocus);
@@ -147,9 +147,9 @@ CanvasView::CanvasView(QWidget* l_pParent)
     setMinimumSize(200, 150);
 }
 
-void CanvasView::f_SetZoom(double l_dZoom) { f_ZoomAround(l_dZoom, QPointF(width() / 2.0, height() / 2.0)); }
+void cCanvasView::f_SetZoom(double l_dZoom) { f_ZoomAround(l_dZoom, QPointF(width() / 2.0, height() / 2.0)); }
 
-void CanvasView::f_ZoomAround(double l_dZoom, const QPointF& l_oAnchor)
+void cCanvasView::f_ZoomAround(double l_dZoom, const QPointF& l_oAnchor)
 {
     l_dZoom = std::clamp(l_dZoom, g_dMinZoom, g_dMaxZoom);
     if (l_dZoom == m_dZoom) return;
@@ -161,16 +161,16 @@ void CanvasView::f_ZoomAround(double l_dZoom, const QPointF& l_oAnchor)
 }
 
 // Zoom steps by powers of two (and halves between), so pixel art lands on whole multiples.
-void CanvasView::f_ZoomIn() { f_SetZoom(std::pow(2.0, std::floor(std::log2(m_dZoom) * 2 + 1.0001) / 2)); }
+void cCanvasView::f_ZoomIn() { f_SetZoom(std::pow(2.0, std::floor(std::log2(m_dZoom) * 2 + 1.0001) / 2)); }
 
-void CanvasView::f_ZoomOut() { f_SetZoom(std::pow(2.0, std::ceil(std::log2(m_dZoom) * 2 - 1.0001) / 2)); }
+void cCanvasView::f_ZoomOut() { f_SetZoom(std::pow(2.0, std::ceil(std::log2(m_dZoom) * 2 - 1.0001) / 2)); }
 
-QTransform CanvasView::f_ViewTransform() const
+QTransform cCanvasView::f_ViewTransform() const
 {
     return QTransform(m_dZoom, 0, 0, m_dZoom, m_oOffset.x(), m_oOffset.y());
 }
 
-void CanvasView::f_FitToView()
+void cCanvasView::f_FitToView()
 {
     const QRectF l_oCr = f_ContentRect();
     if (l_oCr.isEmpty() || width() < 40 || height() < 40) return;   // stays pending until it can fit
@@ -187,7 +187,7 @@ void CanvasView::f_FitToView()
     emit f_ZoomChanged(m_dZoom);
 }
 
-void CanvasView::f_CenterOn(const QRectF& l_oArea)
+void cCanvasView::f_CenterOn(const QRectF& l_oArea)
 {
     const QRectF l_oW = f_ToWidget(l_oArea);
     if (rect().contains(l_oW.toAlignedRect())) return;
@@ -195,15 +195,15 @@ void CanvasView::f_CenterOn(const QRectF& l_oArea)
     update();
 }
 
-QPoint CanvasView::f_PixelAt(const QPointF& l_oWidgetPos) const
+QPoint cCanvasView::f_PixelAt(const QPointF& l_oWidgetPos) const
 {
     const QPointF l_oC = f_ToContent(l_oWidgetPos);
     return QPoint(int(std::floor(l_oC.x())), int(std::floor(l_oC.y())));
 }
 
-void CanvasView::f_PaintBackground(QPainter& l_oP)
+void cCanvasView::f_PaintBackground(QPainter& l_oP)
 {
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     l_oP.fillRect(rect(), l_oTc.m_oCanvasBackground);
     const QRectF l_oCr = f_ContentRect();
     if (l_oCr.isEmpty()) return;
@@ -221,9 +221,9 @@ void CanvasView::f_PaintBackground(QPainter& l_oP)
     l_oP.drawRect(l_oArea.adjusted(-0.5, -0.5, 0.5, 0.5));
 }
 
-void CanvasView::f_DrawLabel(QPainter& l_oP, const QPointF& l_oAt, const QString& l_oText)
+void cCanvasView::f_DrawLabel(QPainter& l_oP, const QPointF& l_oAt, const QString& l_oText)
 {
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     const QFontMetrics l_oFm(l_oP.font());
     const QRectF l_oR(l_oAt, QSizeF(l_oFm.horizontalAdvance(l_oText) + 10, l_oFm.height() + 4));
     l_oP.setPen(Qt::NoPen);
@@ -233,7 +233,7 @@ void CanvasView::f_DrawLabel(QPainter& l_oP, const QPointF& l_oAt, const QString
     l_oP.drawText(l_oR, Qt::AlignCenter, l_oText);
 }
 
-bool CanvasView::f_PanPress(QMouseEvent* l_pE)
+bool cCanvasView::f_PanPress(QMouseEvent* l_pE)
 {
     if (l_pE->button() == Qt::RightButton) {   // a pan once it moves; a plain click stays a context menu
         m_bRightDown = true;
@@ -250,7 +250,7 @@ bool CanvasView::f_PanPress(QMouseEvent* l_pE)
     return false;
 }
 
-bool CanvasView::f_PanMove(QMouseEvent* l_pE)
+bool cCanvasView::f_PanMove(QMouseEvent* l_pE)
 {
     if (m_bRightDown && !m_bPanning && (l_pE->buttons() & Qt::RightButton)) {
         if ((l_pE->position() - m_oRightStart).manhattanLength() < 4) return true;
@@ -266,7 +266,7 @@ bool CanvasView::f_PanMove(QMouseEvent* l_pE)
     return true;
 }
 
-bool CanvasView::f_PanRelease(QMouseEvent* l_pE)
+bool cCanvasView::f_PanRelease(QMouseEvent* l_pE)
 {
     if (l_pE->button() == Qt::RightButton && m_bRightDown) {
         m_bRightDown = false;
@@ -281,7 +281,7 @@ bool CanvasView::f_PanRelease(QMouseEvent* l_pE)
     return true;
 }
 
-bool CanvasView::event(QEvent* l_pE)
+bool cCanvasView::event(QEvent* l_pE)
 {
     if (l_pE->type() == QEvent::MouseMove || l_pE->type() == QEvent::Leave) {   // the cursor readout (paintCoordinates)
         const bool l_bIn = l_pE->type() == QEvent::MouseMove;
@@ -299,7 +299,7 @@ bool CanvasView::event(QEvent* l_pE)
     return QWidget::event(l_pE);
 }
 
-void CanvasView::wheelEvent(QWheelEvent* l_pE)
+void cCanvasView::wheelEvent(QWheelEvent* l_pE)
 {
     const double l_dSteps = l_pE->angleDelta().y() / 120.0;
     if (l_dSteps == 0) return;
@@ -307,7 +307,7 @@ void CanvasView::wheelEvent(QWheelEvent* l_pE)
     l_pE->accept();
 }
 
-void CanvasView::keyPressEvent(QKeyEvent* l_pE)
+void cCanvasView::keyPressEvent(QKeyEvent* l_pE)
 {
     if (l_pE->key() == Qt::Key_Space && !l_pE->isAutoRepeat()) {
         m_bSpaceDown = true;
@@ -317,7 +317,7 @@ void CanvasView::keyPressEvent(QKeyEvent* l_pE)
     QWidget::keyPressEvent(l_pE);
 }
 
-void CanvasView::keyReleaseEvent(QKeyEvent* l_pE)
+void cCanvasView::keyReleaseEvent(QKeyEvent* l_pE)
 {
     if (l_pE->key() == Qt::Key_Space && !l_pE->isAutoRepeat()) {
         m_bSpaceDown = false;
@@ -327,13 +327,13 @@ void CanvasView::keyReleaseEvent(QKeyEvent* l_pE)
     QWidget::keyReleaseEvent(l_pE);
 }
 
-void CanvasView::resizeEvent(QResizeEvent* l_pE)
+void cCanvasView::resizeEvent(QResizeEvent* l_pE)
 {
     QWidget::resizeEvent(l_pE);
     if (m_bFitPending) f_FitToView();
 }
 
-void CanvasView::paintEvent(QPaintEvent*)
+void cCanvasView::paintEvent(QPaintEvent*)
 {
     if (m_bFitPending && !f_ContentRect().isEmpty()) f_FitToView();
     QPainter l_oP(this);

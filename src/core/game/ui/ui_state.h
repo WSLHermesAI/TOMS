@@ -17,7 +17,7 @@
 namespace toms {
 
 // One selectable row / button in a list (title pages, menus, dialogue choices, stage select).
-struct UiRow {
+struct sUiRow {
     std::string m_strLabel;
     std::string m_strSub;          // second, dimmer line ("" = none)
     bool m_bSelected = false;    // keyboard cursor / hover
@@ -27,19 +27,19 @@ struct UiRow {
 };
 
 // A world-anchored name plate over a boss or roaming monster (design-space position).
-struct UiBanner {
+struct sUiBanner {
     std::string m_strText;
     float m_fX = 0, m_fY = 0;       // centre of the plate's bottom edge
 };
 
-struct UiTitle {
+struct sUiTitle {
     bool m_bVisible = false;
     bool m_bScene = false;                // a 3D scene is drawn behind the title (the host's TitleScene): see-through body
     std::string m_strTitle, m_strSubtitle, m_strHint;
     std::string m_strVersion;             // "v12" in the corner ("": none; version_label.h)
     int m_iPage = 0;                      // 0 menu, 1 continue (save slots), 2 settings (languages)
     std::string m_strHeader, m_strSubheader;     // page heading ("" on the menu page)
-    std::vector<UiRow> m_vRows;           // the current page's rows
+    std::vector<sUiRow> m_vRows;           // the current page's rows
     bool m_bShowBack = false;
     std::string m_strBackLabel;
     bool m_bShowEmptyHint = false;      // continue page with no saves at all
@@ -50,7 +50,7 @@ struct UiTitle {
     bool m_bConfirmYes = true;           // which answer the keyboard cursor is on
 };
 
-struct UiHud {
+struct sUiHud {
     bool m_bVisible = false;              // the walking scene (map) is on screen
     std::string m_strTitleLine;            // "魔法塔 — <floor> (n/70)"
     float m_fHpPct = 0;                  // 0..100
@@ -61,39 +61,39 @@ struct UiHud {
     bool m_bChapterCard = false;
     std::string m_strChapterTitle, m_strChapterSub;
     float m_fChapterAlpha = 0;           // 0..1, fades out
-    std::vector<UiBanner> m_vBanners;
+    std::vector<sUiBanner> m_vBanners;
 };
 
-struct UiPowerBar {                    // a Battle v2 timing bar; zones and marker in percent
+struct sUiPowerBar {                    // a Battle v2 timing bar; zones and marker in percent
     std::string m_strPrompt, m_strButtonLabel;
     bool m_bCooling = false;
     float m_fRedL = 0, m_fBlueL = 0, m_fGreen = 0, m_fBlueR = 0, m_fRedR = 0;   // zone widths (sum 100)
     float m_fMarker = 0;                  // 0..100
 };
 
-struct UiComboPoint {                  // one point of the combo track
+struct sUiComboPoint {                  // one point of the combo track
     float m_fPos = 0;                     // 0..100
     bool m_bHit = false;
     bool m_bNear = false;                 // the marker is in its window: a tap now hits it (the hint)
 };
 
-struct UiCombo {                       // Battle v3's point play (docs/gameplay/07 phase 1): the charge, the track, its points
+struct sUiCombo {                       // Battle v3's point play (docs/gameplay/07 phase 1): the charge, the track, its points
     std::string m_strPrompt, m_strButtonLabel, m_strLevelText;
     bool m_bRunning = false, m_bCooling = false, m_bWaiting = false;
     float m_fChargePct = 0;              // 0..100
     float m_fMarker = 0;                  // 0..100
-    std::vector<UiComboPoint> m_vPoints;
+    std::vector<sUiComboPoint> m_vPoints;
 };
 
-struct UiMiniGame {                    // a reward event (docs/gameplay/07 phase 6): its text, the point track, the result
+struct sUiMiniGame {                    // a reward event (docs/gameplay/07 phase 6): its text, the point track, the result
     bool m_bVisible = false;
     std::string m_strTitle, m_strText, m_strPrompt, m_strButtonLabel, m_strResult, m_strCloseLabel;
     bool m_bRunning = false, m_bDone = false;
     float m_fMarker = 0;                  // 0..100
-    std::vector<UiComboPoint> m_vPoints;
+    std::vector<sUiComboPoint> m_vPoints;
 };
 
-struct UiPopup {                       // a damage number rising over a fighter (docs/gameplay/07_GAMEPLAY_PLAN.md phase 0)
+struct sUiPopup {                       // a damage number rising over a fighter (docs/gameplay/07_GAMEPLAY_PLAN.md phase 0)
     std::string m_strText;
     float m_fX = 0, m_fY = 0;                // design px: its box's left / top
     float m_fOpacity = 1;
@@ -101,7 +101,7 @@ struct UiPopup {                       // a damage number rising over a fighter 
                                        // parry block early chain move-<tier> (docs/gameplay/15 §3.8)
 };
 
-struct UiTouchItem {                   // one piece of a weapon's own play (touch_play.h): a target, the aim, an arrow, a circle
+struct sUiTouchItem {                   // one piece of a weapon's own play (touch_play.h): a target, the aim, an arrow, a circle
     std::string m_strCls;                   // battle.rcss .tp.<cls>
     float m_fX = 0, m_fY = 0, m_fW = 0, m_fH = 0;  // design px: its box (it turns about its middle)
     float m_fRot = 0;                     // degrees, clockwise
@@ -110,7 +110,7 @@ struct UiTouchItem {                   // one piece of a weapon's own play (touc
     std::string m_strText;
 };
 
-struct UiFoe {                         // one monster of the battle (docs/gameplay/13 §4.6)
+struct sUiFoe {                         // one monster of the battle (docs/gameplay/13 §4.6)
     std::string m_strSprite;                // its still picture (_atlas.rcss), when the game does not draw it
     bool m_bAnim = false;                 // the game draws it (monster_battle.anim): no picture
     float m_fHpPct = 0;
@@ -132,20 +132,20 @@ struct UiFoe {                         // one monster of the battle (docs/gamepl
     float m_fHeadX = 0, m_fHeadY = 0;
 };
 
-struct UiGauntletStep {                // one fight of a boss's sequence (battle.rml #gauntlet, docs/gameplay/25)
+struct sUiGauntletStep {                // one fight of a boss's sequence (battle.rml #gauntlet, docs/gameplay/25)
     std::string m_strSprite, m_strName;    // the monster's picture (_atlas.rcss); "?" / "BOSS" until it is reached
     std::string m_strState;                // done, now, next (black: not reached yet)
     bool m_bBoss = false;                  // the last: the boss
 };
 
-struct UiBattleCell {                  // one of the battle's cells (battle_cells.h)
+struct sUiBattleCell {                  // one of the battle's cells (battle_cells.h)
     float m_fX = 0, m_fY = 0, m_fW = 0, m_fH = 0;   // in #cells
     float m_fSkew = 0;                  // the outer columns lean in, as a floor seen in perspective
     bool m_bHere = false, m_bDanger = false;
     float m_fFill = 0;                  // how near the hit is, percent
 };
 
-struct UiBattle {
+struct sUiBattle {
     bool m_bVisible = false;
     bool m_bActive = false;               // fighting (false: won, showing "tap to continue")
     std::string m_strTitle, m_strPlayerSprite, m_strEnemySprite;   // sprite names (_atlas.rcss)
@@ -155,8 +155,8 @@ struct UiBattle {
     std::string m_strPlayerHpText, m_strEnemyHpText, m_strLog, m_strContinueHint;
     std::string m_strClockLabel;
     float m_fClockPct = 0;
-    UiPowerBar m_oAttack, m_oDefense;            // (attack: Battle v2's bar, no longer shown; combo replaced it)
-    UiCombo m_oCombo;
+    sUiPowerBar m_oAttack, m_oDefense;            // (attack: Battle v2's bar, no longer shown; combo replaced it)
+    sUiCombo m_oCombo;
     std::string m_strShieldText;
     bool m_bShieldArmed = false;
     bool m_bCritArmed = false;
@@ -167,7 +167,7 @@ struct UiBattle {
     std::string m_strSuperButton;
     bool m_bActiveReady = false;
     std::string m_strActiveButton;
-    std::vector<UiPopup> m_vPopups;
+    std::vector<sUiPopup> m_vPopups;
     std::string m_strTouchKind;            // the weapon's own play: bow, slice, circles ("" = the track; docs/gameplay/15 §3.3)
     bool m_bCellsOn = false;
     std::string m_strCellHint;
@@ -181,11 +181,11 @@ struct UiBattle {
     bool m_bHeroIntro = false;     // ...the hero's own (a move's "intro" beat): the same banner from the other side, his colours
     std::string m_strBossIntroLabel, m_strBossIntroName;
     float m_fBossIntroX = 0.0f;
-    std::vector<UiBattleCell> m_vCells;
-    std::vector<UiTouchItem> m_vTouch;    // what it draws over the monster
+    std::vector<sUiBattleCell> m_vCells;
+    std::vector<sUiTouchItem> m_vTouch;    // what it draws over the monster
     std::string m_strSkillPrompt, m_strSkillTime;   // a move's play: "Draw the pentagram!", its seconds left (16 §6)
-    std::vector<UiFoe> m_vFoes;           // 1..3; foes[0] is enemy_* above
-    std::vector<UiGauntletStep> m_vSteps; // a boss's sequence: every fight, top to bottom (empty: none)
+    std::vector<sUiFoe> m_vFoes;           // 1..3; foes[0] is enemy_* above
+    std::vector<sUiGauntletStep> m_vSteps; // a boss's sequence: every fight, top to bottom (empty: none)
     // ---- the revamp (docs/gameplay/15_BATTLE_REVAMP.md) ----
     std::string m_strBanner, m_strBannerKind;   // across the screen: break / line / ultimate
     float m_fBannerOpacity = 0, m_fBannerShift = 0;   // its slide in and out (px)
@@ -205,41 +205,41 @@ struct UiBattle {
     bool m_bAttackShort = false, m_bGuardShort = false;   // not enough stamina for it
 };
 
-struct UiDialogue {
+struct sUiDialogue {
     bool m_bVisible = false;
     std::string m_strSpeaker;               // the NPC's name (its NPC file); empty: no name line
     std::string m_strText;
-    std::vector<UiRow> m_vChoices;
+    std::vector<sUiRow> m_vChoices;
     float m_fScale = 1.0f;                // Game::setUiScale (phones)
     float m_fSide = 40.0f;                // the box's left/right margin in design px, so that scaled it still fits the screen
 };
 
 // ---- the player menu (player.rml): Status / Equipment / Items / Events / System ----
-struct UiTab {                         // a tab, or a filter chip
+struct sUiTab {                         // a tab, or a filter chip
     std::string m_strLabel;
     bool m_bActive = false;
     bool m_bNews = false;                 // a dot: something new on it
 };
 
-struct UiCell {                        // one cell of a 3-per-row grid (Items, Equipment)
+struct sUiCell {                        // one cell of a 3-per-row grid (Items, Equipment)
     std::string m_strIcon, m_strName, m_strBadge;     // icon: a sprite name; badge: "x2" / ""
     bool m_bSelected = false, m_bWorn = false, m_bLocked = false;   // locked: an important item (cannot be dropped)
 };
 
-struct UiLine {                        // "label  value" (and, comparing gear, "-> extra")
+struct sUiLine {                        // "label  value" (and, comparing gear, "-> extra")
     std::string m_strLabel, m_strValue, m_strExtra;
     int m_iTone = 0;                      // the comparison: 1 better, -1 worse, 0 the same / not compared
 };
 
-struct UiButton {
+struct sUiButton {
     std::string m_strLabel;
     bool m_bEnabled = true;
 };
 
-struct UiPlayer {
+struct sUiPlayer {
     bool m_bVisible = false;
     int m_iTab = 0;                       // 0 status, 1 equipment, 2 items, 3 events, 4 system
-    std::vector<UiTab> m_vTabs;
+    std::vector<sUiTab> m_vTabs;
     std::string m_strHint, m_strCloseLabel;
     // Status
     std::string m_strLevel, m_strHpText, m_strExpText;
@@ -252,33 +252,33 @@ struct UiPlayer {
     bool m_bAttrDraft = false;           // points placed, not confirmed: Confirm / Reset show
     std::string m_strAttrConfirm, m_strAttrReset;
     bool m_bAttrConfirmSel = false, m_bAttrResetSel = false;   // the keyboard cursor is on Confirm / Reset
-    std::vector<UiLine> m_vCombat;        // ATK, DEF, Gold, Keys, Floor, Chapter
-    std::vector<UiLine> m_vMore;          // Weapon, Armor, Skills, Memory shards, State of mind
-    std::vector<UiRow> m_vAttrs;          // label "STR  力量", sub = the value
+    std::vector<sUiLine> m_vCombat;        // ATK, DEF, Gold, Keys, Floor, Chapter
+    std::vector<sUiLine> m_vMore;          // Weapon, Armor, Skills, Memory shards, State of mind
+    std::vector<sUiRow> m_vAttrs;          // label "STR  力量", sub = the value
     // Equipment and Items: filter chips, the grid, the selected entry
-    std::vector<UiTab> m_vFilters;
+    std::vector<sUiTab> m_vFilters;
     std::string m_strWornTitle;
-    std::vector<UiLine> m_vWorn;          // Equipment: what each slot wears (click = that slot)
-    std::vector<UiCell> m_vCells;
+    std::vector<sUiLine> m_vWorn;          // Equipment: what each slot wears (click = that slot)
+    std::vector<sUiCell> m_vCells;
     std::string m_strEmptyText;            // the grid is empty
     bool m_bDetail = false;               // an entry is selected
     std::string m_strSelectHint;           // ... and when none is
     std::string m_strDIcon, m_strDName, m_strDDesc, m_strDNote;
-    std::vector<UiLine> m_vDLines;       // Effect, Price, You have
+    std::vector<sUiLine> m_vDLines;       // Effect, Price, You have
     std::string m_strDLevelsTitle;       // a weapon: each level, what it needs (label: Lv, value) and gives (extra);
-    std::vector<UiLine> m_vDLevels;      //   tone 1 reached, 2 the level now, 0 not yet (docs/gameplay/30 §1b)
+    std::vector<sUiLine> m_vDLevels;      //   tone 1 reached, 2 the level now, 0 not yet (docs/gameplay/30 §1b)
     bool m_bDCompare = false;            // gear: compared with what is worn now
     std::string m_strDNowLabel, m_strDWithLabel;
-    std::vector<UiLine> m_vDCompareLines;
-    std::vector<UiButton> m_vDButtons;   // Use / Equip / Unequip / Drop
+    std::vector<sUiLine> m_vDCompareLines;
+    std::vector<sUiButton> m_vDButtons;   // Use / Equip / Unequip / Drop
     // "Drop <item>?"
     bool m_bConfirmOpen = false;
     std::string m_strConfirmQuestion, m_strYesLabel, m_strNoLabel;
     bool m_bConfirmYes = false;
     // Events (its own lists: every tab's data is there every frame, so a hidden tab never reads a
     // list that another tab emptied)
-    std::vector<UiTab> m_vEvFilters;     // Unfinished (n) / All (n)
-    std::vector<UiRow> m_vEvRows;        // label: the mark and the title; sub: "done"; enabled=false: finished (greyed)
+    std::vector<sUiTab> m_vEvFilters;     // Unfinished (n) / All (n)
+    std::vector<sUiRow> m_vEvRows;        // label: the mark and the title; sub: "done"; enabled=false: finished (greyed)
     bool m_bEvDetail = false;
     std::string m_strEvEmpty, m_strEvHint;
     std::string m_strEvKind, m_strEvTitle, m_strEvDesc, m_strEvConnectedTitle;
@@ -288,7 +288,7 @@ struct UiPlayer {
 };
 
 // ---- Save / Load (saveload.rml), opened from the player menu's System tab ----
-struct UiSlot {
+struct sUiSlot {
     std::string m_strTitle;                 // "Slot 1"
     std::string m_strLine1, m_strLine2;          // floor, level, HP, gold / saved at, play time ("" when empty)
     std::string m_strTag;                   // "This run" on the run's own slot
@@ -296,72 +296,72 @@ struct UiSlot {
     bool m_bEmpty = true, m_bSelected = false, m_bEnabled = true;   // enabled=false: an empty slot on the Load tab
 };
 
-struct UiSaveLoad {
+struct sUiSaveLoad {
     bool m_bVisible = false;
     std::string m_strTitle, m_strHint, m_strCloseLabel;
-    std::vector<UiTab> m_vModes;          // Save / Load
-    std::vector<UiSlot> m_vCards;         // one per save slot (not "slots": a Qt macro in the editor build)
+    std::vector<sUiTab> m_vModes;          // Save / Load
+    std::vector<sUiSlot> m_vCards;         // one per save slot (not "slots": a Qt macro in the editor build)
     // "Save to slot 2?" / "Overwrite slot 2?" / "Load slot 2?"
     bool m_bConfirmOpen = false;
     std::string m_strConfirmQuestion, m_strConfirmBody, m_strYesLabel, m_strNoLabel;
     bool m_bConfirmYes = false;
 };
 
-struct UiStoreTab { std::string m_strLabel; bool m_bActive = false; };
-struct UiStoreItem {
+struct sUiStoreTab { std::string m_strLabel; bool m_bActive = false; };
+struct sUiStoreItem {
     std::string m_strIcon, m_strName, m_strDesc, m_strEffect, m_strStatus, m_strPrice;   // icon: a sprite name (_atlas.rcss)
     bool m_bSelected = false, m_bEquipped = false;
 };
 
-struct UiStore {
+struct sUiStore {
     bool m_bVisible = false;
     std::string m_strTitle, m_strHint, m_strGoldLabel, m_strCloseLabel, m_strEffectLabel, m_strPriceLabel, m_strBuyLabel;
     int m_iGold = 0;
-    std::vector<UiStoreTab> m_vTabs;
-    std::vector<UiStoreItem> m_vItems;
+    std::vector<sUiStoreTab> m_vTabs;
+    std::vector<sUiStoreItem> m_vItems;
     // "Store unlocked!" popup (shown once, when the store unlocks)
     bool m_bUnlockedDialog = false;
     std::string m_strUnlockedTitle, m_strUnlockedBody, m_strUnlockedOk;
 };
 
-struct UiMenu {                        // the player menu's System tab (the old in-game menu)
+struct sUiMenu {                        // the player menu's System tab (the old in-game menu)
     bool m_bVisible = false;
     int m_iPage = 0;                      // 0 main, 1 settings, 2 skills, 3 forge, 4 village
-    std::vector<UiRow> m_vMainRows;      // the left list: Store, Skills, ... Back to title (always)
+    std::vector<sUiRow> m_vMainRows;      // the left list: Store, Skills, ... Back to title (always)
     std::string m_strHeader, m_strSubheader;     // the open page (page != 0), shown on the right
-    std::vector<UiRow> m_vRows;           // its rows
+    std::vector<sUiRow> m_vRows;           // its rows
     std::string m_strCloseLabel;           // main page: Close; sub-pages: Back
     bool m_bConfirmOpen = false;         // "Switch to <language>?" / "Switch the art style to ...?"
     std::string m_strConfirmQuestion, m_strConfirmBody, m_strYesLabel, m_strNoLabel;
     bool m_bConfirmYes = true;
 };
 
-struct UiStairs {
+struct sUiStairs {
     bool m_bVisible = false;
     std::string m_strQuestion, m_strYesLabel, m_strNoLabel;
 };
 
 // Q7: an OK popup ("Stairs unlocked" ...), dialogs.rml.
-struct UiNotice {
+struct sUiNotice {
     bool m_bVisible = false;
     std::string m_strTitle, m_strBody, m_strOk;
 };
 
-struct UiStageSelect {
+struct sUiStageSelect {
     bool m_bVisible = false;
     std::string m_strTitle, m_strHint, m_strCloseLabel;
-    std::vector<UiRow> m_vRows;           // enabled=false: locked (sub = why / preview text)
+    std::vector<sUiRow> m_vRows;           // enabled=false: locked (sub = why / preview text)
 };
 
 // The main screen (the owner, 2026-11-28; docs/gameplay/27 §6): the tower of chapters, the hero, the money and stamina,
 // the buttons; its lists (stories, chapters, the village); a climb's tally; the "no stamina" box.
-struct UiTowerRow {
+struct sUiTowerRow {
     std::string m_strLabel, m_strSub;
     std::string m_strState;               // a band: "cleared", "next", "locked" (toms::tower_state); "" for a plain row
     std::string m_strValue;               // a tally row's number
     bool m_bEnabled = true;
 };
-struct UiMain {
+struct sUiMain {
     bool m_bVisible = false;              // the document: the screen, or only its tally / no-stamina box over the map
     bool m_bHome = false;                 // the main screen itself
     int m_iPanel = 0;                     // 0 none, 1 the stories, 2 a story's chapters, 3 the village, 4 the smith (docs/gameplay/30)
@@ -375,24 +375,24 @@ struct UiMain {
     float m_fHeroHpPct = 100.0f;
     std::string m_strGoldText, m_strCrystalsText, m_strStaminaText, m_strStaminaNext;
     std::string m_strClimbLabel, m_strVillageLabel, m_strBagLabel, m_strShopLabel, m_strQuestsLabel, m_strRankLabel, m_strHeroesLabel, m_strBackLabel;
-    std::vector<UiTowerRow> m_vTower;     // the current story's chapters as bands, the last on top
-    std::vector<UiTowerRow> m_vRows;      // the open panel's list
+    std::vector<sUiTowerRow> m_vTower;     // the current story's chapters as bands, the last on top
+    std::vector<sUiTowerRow> m_vRows;      // the open panel's list
     bool m_bTally = false, m_bTallyCleared = false;
     std::string m_strTallyTitle, m_strTallyRank, m_strTallyScore, m_strTallyNote;
-    std::vector<UiTowerRow> m_vTallyRows;
+    std::vector<sUiTowerRow> m_vTallyRows;
     std::string m_strContinueLabel, m_strHomeLabel;
     bool m_bNoStamina = false;
     std::string m_strNoStaminaText, m_strWaitLabel;
 };
 
-struct UiEnding {
+struct sUiEnding {
     bool m_bVisible = false;
     std::string m_strName, m_strText, m_strHint;
     bool m_bRebirth = false;              // two buttons instead of "tap to continue"
     std::string m_strRebirthLabel, m_strTitleLabel;
 };
 
-struct UiOverlay {                     // always on top
+struct sUiOverlay {                     // always on top
     bool m_bToast = false;                // store purchase / "not enough gold" / "saved"
     std::string m_strToastText;
     std::vector<std::string> m_vNotifications;   // level up, mission available, floor events, ...
@@ -405,22 +405,22 @@ struct UiOverlay {                     // always on top
     std::string m_strLoadError, m_strRetryLabel, m_strBackLabel;
 };
 
-struct UiState {
-    UiTitle m_oTitle;
-    UiHud m_oHud;
-    UiBattle m_oBattle;
-    UiDialogue m_oDialogue;
-    UiPlayer m_oPlayer;
-    UiSaveLoad m_oSaveload;
-    UiStore m_oStore;
-    UiMenu m_oMenu;
-    UiStairs m_oStairs;
-    UiNotice m_oNotice;
-    UiStageSelect m_oStageSelect;
-    UiMain m_oMain;
-    UiEnding m_oEnding;
-    UiMiniGame m_oMinigame;
-    UiOverlay m_oOverlay;
+struct sUiState {
+    sUiTitle m_oTitle;
+    sUiHud m_oHud;
+    sUiBattle m_oBattle;
+    sUiDialogue m_oDialogue;
+    sUiPlayer m_oPlayer;
+    sUiSaveLoad m_oSaveload;
+    sUiStore m_oStore;
+    sUiMenu m_oMenu;
+    sUiStairs m_oStairs;
+    sUiNotice m_oNotice;
+    sUiStageSelect m_oStageSelect;
+    sUiMain m_oMain;
+    sUiEnding m_oEnding;
+    sUiMiniGame m_oMinigame;
+    sUiOverlay m_oOverlay;
 };
 
 }  // namespace toms

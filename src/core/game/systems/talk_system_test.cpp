@@ -38,7 +38,7 @@ using nlohmann::json;
 using namespace toms::talk;
 
 // A run as the conditions see it: finished / started events, variables, counters, talk counts, the stage, choices.
-struct FakeRun : toms::ConditionContext, TalkQuery {
+struct sFakeRun : toms::cConditionContext, cTalkQuery {
     std::set<std::string> m_setStarted, m_setFinished, m_setCleared;
     std::map<std::string, int> m_mapVars, m_mapCounters, m_mapTalks, m_mapStats, m_mapCounts;
     std::map<std::string, std::string> m_mapChoices;
@@ -88,8 +88,8 @@ std::vector<std::string> f_JsonFiles(const std::string& l_strDir) {
     return l_vOut;
 }
 
-NpcDef f_NpcWith(std::vector<std::string> l_vLines, ChatOrder l_eOrder) {
-    NpcDef l_oN;
+sNpcDef f_NpcWith(std::vector<std::string> l_vLines, eChatOrder l_eOrder) {
+    sNpcDef l_oN;
     l_oN.m_strId = "npc";
     for (auto& l_strL : l_vLines) l_oN.m_vLines.push_back({l_strL, json(), json()});
     l_oN.m_eOrder = l_eOrder;
@@ -97,7 +97,7 @@ NpcDef f_NpcWith(std::vector<std::string> l_vLines, ChatOrder l_eOrder) {
 }
 
 // Plays `talks` chat lines and returns their dialogue ids.
-std::vector<std::string> f_Chat(const NpcDef& l_oNpc, toms::NpcTalkState& l_oSt, FakeRun& l_oRun, int l_iTalks) {
+std::vector<std::string> f_Chat(const sNpcDef& l_oNpc, toms::sNpcTalkState& l_oSt, sFakeRun& l_oRun, int l_iTalks) {
     std::vector<std::string> l_vOut;
     for (int l_iI = 0; l_iI < l_iTalks; ++l_iI) {
         const int l_iL = f_NextChatLine(l_oNpc, l_oSt, l_oRun);
@@ -112,37 +112,37 @@ std::string f_Joined(const std::vector<std::string>& l_vV) {
     return l_strS;
 }
 
-std::string f_MenuIds(const std::vector<MenuEntry>& l_vM) {
+std::string f_MenuIds(const std::vector<sMenuEntry>& l_vM) {
     std::string l_strS;
     for (auto& l_oE : l_vM) l_strS += (l_strS.empty() ? "" : " ") + l_oE.m_strEventId + (l_oE.m_bFinished ? "*" : "");
     return l_strS;
 }
 
 void f_TestChatLines() {
-    FakeRun l_oRun;
-    toms::NpcTalkState l_oSt;
-    CHECK(f_Joined(f_Chat(f_NpcWith({"A"}, ChatOrder::Loop), l_oSt, l_oRun, 4)) == "A A A A", "one line is always the first");
+    sFakeRun l_oRun;
+    toms::sNpcTalkState l_oSt;
+    CHECK(f_Joined(f_Chat(f_NpcWith({"A"}, eChatOrder::Loop), l_oSt, l_oRun, 4)) == "A A A A", "one line is always the first");
     l_oSt = {};
-    CHECK(f_Joined(f_Chat(f_NpcWith({"A", "B", "C"}, ChatOrder::Loop), l_oSt, l_oRun, 5)) == "A B C A B", "loop");
+    CHECK(f_Joined(f_Chat(f_NpcWith({"A", "B", "C"}, eChatOrder::Loop), l_oSt, l_oRun, 5)) == "A B C A B", "loop");
     l_oSt = {};
-    CHECK(f_Joined(f_Chat(f_NpcWith({"A", "B", "C"}, ChatOrder::Stay), l_oSt, l_oRun, 5)) == "A B C C C", "stay");
+    CHECK(f_Joined(f_Chat(f_NpcWith({"A", "B", "C"}, eChatOrder::Stay), l_oSt, l_oRun, 5)) == "A B C C C", "stay");
     l_oSt = {};
     l_oRun.m_vRolls = {1, 1, 0, 2, 2};   // B, then B again would repeat -> moved on
-    const std::vector<std::string> l_vR = f_Chat(f_NpcWith({"A", "B", "C"}, ChatOrder::Random), l_oSt, l_oRun, 5);
+    const std::vector<std::string> l_vR = f_Chat(f_NpcWith({"A", "B", "C"}, eChatOrder::Random), l_oSt, l_oRun, 5);
     bool l_bRepeat = false;
     for (size_t l_nI = 1; l_nI < l_vR.size(); ++l_nI) l_bRepeat |= l_vR[l_nI] == l_vR[l_nI - 1];
     CHECK(!l_bRepeat, "random never plays a line twice in a row: %s", f_Joined(l_vR).c_str());
 
     // A line that needs 3 talks joins the rotation; conditions see the talks before this one.
-    NpcDef l_oN = f_NpcWith({"A", "S"}, ChatOrder::Loop);
+    sNpcDef l_oN = f_NpcWith({"A", "S"}, eChatOrder::Loop);
     l_oN.m_vLines[1].m_jRequires = {{"type", "talkCountAtLeast"}, {"npc", "npc"}, {"value", 3}};
     l_oSt = {};
-    l_oRun = FakeRun{};
+    l_oRun = sFakeRun{};
     std::vector<std::string> l_vSeen;
     for (int l_iI = 0; l_iI < 6; ++l_iI) {
         l_oRun.m_mapTalks["npc"] = l_oSt.m_iCount;
-        const TalkPlan l_oP = f_PlanTalk(l_oN, {}, l_oSt, l_oRun);
-        l_vSeen.push_back(l_oP.m_eKind == TalkKind::Chat ? l_oN.m_vLines[l_oP.m_iChatLine].m_strDialogue : "?");
+        const sTalkPlan l_oP = f_PlanTalk(l_oN, {}, l_oSt, l_oRun);
+        l_vSeen.push_back(l_oP.m_eKind == eTalkKind::Chat ? l_oN.m_vLines[l_oP.m_iChatLine].m_strDialogue : "?");
     }
     CHECK(f_Joined(l_vSeen) == "A A A S A S", "a line needing 3 talks plays from the 4th talk: %s", f_Joined(l_vSeen).c_str());
     CHECK(l_oSt.m_iCount == 6, "every talk is counted (%d)", l_oSt.m_iCount);
@@ -169,7 +169,7 @@ void f_TestTopics() {
     CHECK(l_mapTopics.size() == 2 && l_mapTopics.at("v").size() == 5 && l_mapTopics.at("w").size() == 1, "topics grouped by NPC");
     CHECK(l_mapTopics.at("v")[1].m_bNeedsWake && !l_mapTopics.at("v")[0].m_bNeedsWake, "an event named in `next` waits to be woken");
 
-    FakeRun l_oRun;
+    sFakeRun l_oRun;
     l_oRun.m_mapCounters["insight"] = 1;
     l_oRun.m_setFinished = {"road"};
     CHECK(f_MenuIds(f_MenuTopics(l_mapTopics.at("v"), l_oRun)) == "well bell road*", "the example: %s", f_MenuIds(f_MenuTopics(l_mapTopics.at("v"), l_oRun)).c_str());
@@ -184,23 +184,23 @@ void f_TestTopics() {
     CHECK(l_mapOrdered.at("v")[0].m_strEventId == "b", "topicOrder first");
 
     // When the menu appears (decision 2).
-    NpcDef l_oNpc = f_NpcWith({"chat"}, ChatOrder::Loop);
+    sNpcDef l_oNpc = f_NpcWith({"chat"}, eChatOrder::Loop);
     l_oNpc.m_strId = "v";
-    toms::NpcTalkState l_oSt;
-    FakeRun l_oR2;
+    toms::sNpcTalkState l_oSt;
+    sFakeRun l_oR2;
     const auto l_mapOne = f_CollectTopics({json::array({f_Event("x", "v", {{"afterDialogue", "x_after"}}), f_Event("y", "v")})});
-    TalkPlan l_oP = f_PlanTalk(l_oNpc, l_mapOne.at("v"), l_oSt, l_oR2);
-    CHECK(l_oP.m_eKind == TalkKind::Menu && l_oP.m_vMenu.size() == 2, "two open topics: the menu");
+    sTalkPlan l_oP = f_PlanTalk(l_oNpc, l_mapOne.at("v"), l_oSt, l_oR2);
+    CHECK(l_oP.m_eKind == eTalkKind::Menu && l_oP.m_vMenu.size() == 2, "two open topics: the menu");
     l_oR2.m_setFinished = {"y"};
     l_oP = f_PlanTalk(l_oNpc, l_mapOne.at("v"), l_oSt, l_oR2);
-    CHECK(l_oP.m_eKind == TalkKind::Topic && l_oP.m_oTopic.m_strEventId == "x", "one open topic, the other finished and hidden: plays at once");
+    CHECK(l_oP.m_eKind == eTalkKind::Topic && l_oP.m_oTopic.m_strEventId == "x", "one open topic, the other finished and hidden: plays at once");
     l_oR2.m_setFinished = {"x"};
     l_oP = f_PlanTalk(l_oNpc, l_mapOne.at("v"), l_oSt, l_oR2);
-    CHECK(l_oP.m_eKind == TalkKind::Menu && f_MenuIds(l_oP.m_vMenu) == "y x*", "one open next to a finished one: the menu (%s)", f_MenuIds(l_oP.m_vMenu).c_str());
+    CHECK(l_oP.m_eKind == eTalkKind::Menu && f_MenuIds(l_oP.m_vMenu) == "y x*", "one open next to a finished one: the menu (%s)", f_MenuIds(l_oP.m_vMenu).c_str());
     // A repeatable topic ("once": false, maxTimes 2) is open again after finishing, until its runs are used up.
     const auto l_mapRep = f_CollectTopics({json::array({f_Event("r", "v", {{"once", false}, {"maxTimes", 2}, {"afterDialogue", "r_after"}}),
                                                  f_Event("u", "v", {{"once", false}})})});
-    FakeRun l_oR3;
+    sFakeRun l_oR3;
     l_oR3.m_setFinished = {"r", "u"};
     l_oR3.m_mapCounts = {{"r", 1}, {"u", 40}};
     CHECK(f_MenuIds(f_MenuTopics(l_mapRep.at("v"), l_oR3)) == "r u", "repeatable: open again after one run; no limit: always (%s)", f_MenuIds(f_MenuTopics(l_mapRep.at("v"), l_oR3)).c_str());
@@ -208,17 +208,17 @@ void f_TestTopics() {
     CHECK(f_MenuIds(f_MenuTopics(l_mapRep.at("v"), l_oR3)) == "u r*", "used up: listed as finished for its after-dialogue (%s)", f_MenuIds(f_MenuTopics(l_mapRep.at("v"), l_oR3)).c_str());
     l_oR2.m_setFinished = {"x", "y"};
     l_oP = f_PlanTalk(l_oNpc, l_mapOne.at("v"), l_oSt, l_oR2);
-    CHECK(l_oP.m_eKind == TalkKind::Menu && f_MenuIds(l_oP.m_vMenu) == "x*", "only a finished one with an after-dialogue: the menu");
+    CHECK(l_oP.m_eKind == eTalkKind::Menu && f_MenuIds(l_oP.m_vMenu) == "x*", "only a finished one with an after-dialogue: the menu");
     l_oP = f_PlanTalk(l_oNpc, {}, l_oSt, l_oR2);
-    CHECK(l_oP.m_eKind == TalkKind::Chat, "no topics: a chat line");
+    CHECK(l_oP.m_eKind == eTalkKind::Chat, "no topics: a chat line");
     l_oNpc.m_bMenuAlways = true;
     l_oR2.m_setFinished = {"y"};
     l_oP = f_PlanTalk(l_oNpc, l_mapOne.at("v"), l_oSt, l_oR2);
-    CHECK(l_oP.m_eKind == TalkKind::Menu, "menu \"always\"");
+    CHECK(l_oP.m_eKind == eTalkKind::Menu, "menu \"always\"");
 }
 
 void f_TestConditionsAndStart() {
-    FakeRun l_oRun;
+    sFakeRun l_oRun;
     l_oRun.m_mapVars["v"] = 1;
     l_oRun.m_mapTalks["elder"] = 8;
     l_oRun.m_strStage = "stage_11";
@@ -235,7 +235,7 @@ void f_TestConditionsAndStart() {
     CHECK(f_StartNode({{"start", "root"}}, l_oRun) == "root", "plain start");
 }
 
-struct Recorder : toms::story::StoryEffects {
+struct sRecorder : toms::story::cStoryEffects {
     std::vector<std::string> m_vLog;
     bool f_AddStat(const std::string& l_strS, int l_iD) override { m_vLog.push_back("addStat " + l_strS + " " + std::to_string(l_iD)); return l_strS != "nope"; }
     bool f_SetStat(const std::string& l_strS, int l_iV) override { m_vLog.push_back("setStat " + l_strS + " " + std::to_string(l_iV)); return true; }
@@ -251,7 +251,7 @@ struct Recorder : toms::story::StoryEffects {
 };
 
 void f_TestActions() {
-    Recorder l_oR;
+    sRecorder l_oR;
     const json l_jActs = json::parse(R"([
         {"type": "addStat", "stat": "str", "delta": 2}, {"type": "setStat", "stat": "hp", "value": 50},
         {"type": "give", "itemId": "gem_atk"}, {"type": "take", "itemId": "potion_red", "count": 2},
@@ -259,16 +259,16 @@ void f_TestActions() {
         {"type": "setFlag", "flag": "f"}, {"type": "setStoryFlag", "flag": "s"},
         {"type": "addCounter", "counter": "insight", "delta": -1}, {"type": "fireEvent", "eventId": "ev_x"},
         {"type": "message", "text": "k"}, {"type": "addStat", "stat": "nope", "delta": 1}, {"type": "dance"}])");
-    const toms::story::RunReport l_oRep = toms::story::f_RunActions(l_jActs, l_oR);
+    const toms::story::sRunReport l_oRep = toms::story::f_RunActions(l_jActs, l_oR);
     CHECK(f_Joined(l_oR.m_vLog) == "addStat str 2 setStat hp 50 give gem_atk 1 take potion_red 2 setVar seen 1 addVar n 3 setFlag f "
                            "setStoryFlag s addCounter insight -1 fireEvent ev_x message k addStat nope 1",
           "every verb in order: %s", f_Joined(l_oR.m_vLog).c_str());
     CHECK(l_oRep.m_iRan == 10 && l_oRep.m_vProblems.size() == 3, "ran %d, problems %zu (take, unknown stat, unknown verb)", l_oRep.m_iRan, l_oRep.m_vProblems.size());
-    Recorder l_oOne;
+    sRecorder l_oOne;
     toms::story::f_RunActions({{"type", "give"}, {"itemId", "a"}}, l_oOne);
     CHECK(l_oOne.m_vLog.size() == 1, "a single action object runs too");
 
-    toms::story::Catalog l_oCat;
+    toms::story::sCatalog l_oCat;
     l_oCat.m_setItems = {"gem_atk"};
     l_oCat.m_setVars = {"seen"};
     const auto l_vErrs = toms::story::f_CheckActions(json::parse(R"([
@@ -283,21 +283,21 @@ void f_TestActions() {
 }
 
 void f_TestSave() {
-    toms::RunStoryState l_oRun;
+    toms::cRunStoryState l_oRun;
     l_oRun.f_SetVarDecls({{"flag", {0, 0, 1}}, {"trust", {2, 0, 5}}});
     CHECK(l_oRun.f_Var("trust") == 2 && l_oRun.f_Var("unknown") == 0, "defaults");
     l_oRun.f_SetVar("flag", 7);
     l_oRun.f_AddVar("trust", 10);
     CHECK(l_oRun.f_Var("flag") == 1 && l_oRun.f_Var("trust") == 5, "clamped to the declared range");
     l_oRun.f_NpcTalk("villager") = {3, 9, 1};
-    toms::RunSaveData l_oD;
+    toms::sRunSaveData l_oD;
     l_oRun.f_WriteInto(l_oD);
-    const toms::RunSaveData l_oBack = toms::f_RunFromJson(toms::f_ToJson(l_oD));
-    toms::RunStoryState l_oR2;
+    const toms::sRunSaveData l_oBack = toms::f_RunFromJson(toms::f_ToJson(l_oD));
+    toms::cRunStoryState l_oR2;
     l_oR2.f_SetVarDecls(l_oRun.f_VarDecls());
     l_oR2.f_ReadFrom(l_oBack);
     CHECK(l_oR2.f_Var("flag") == 1 && l_oR2.f_Var("trust") == 5, "variables survive a save");
-    const toms::NpcTalkState l_oT = l_oR2.f_NpcTalk("villager");
+    const toms::sNpcTalkState l_oT = l_oR2.f_NpcTalk("villager");
     CHECK(l_oT.m_iIndex == 3 && l_oT.m_iCount == 9 && l_oT.m_iLastRandom == 1, "talk state survives a save");
     l_oR2.f_Reset();
     CHECK(l_oR2.f_Var("trust") == 2 && l_oR2.f_NpcTalk("villager").m_iCount == 0, "a new run starts over");
@@ -313,7 +313,7 @@ std::set<std::string> f_KeysOf(const json& l_jJ) {
 
 void f_TestData() {
     // the catalogue every action is checked against
-    toms::story::Catalog l_oCat;
+    toms::story::sCatalog l_oCat;
     l_oCat.m_setItems = f_KeysOf(f_ReadJson("data/items.json"));
     for (const char* l_pszK : {"key_yellow", "key_blue", "key_red"}) l_oCat.m_setItems.insert(l_pszK);
     l_oCat.m_setVars = f_KeysOf(f_ReadJson("data/story/vars.json"));
@@ -372,14 +372,14 @@ void f_TestData() {
     };
 
     // NPC files
-    std::map<std::string, NpcDef> l_mapNpcs;
+    std::map<std::string, sNpcDef> l_mapNpcs;
     for (const std::string& l_strN : f_JsonFiles("data/npcs/")) {
-        NpcDef l_oD;
+        sNpcDef l_oD;
         std::string l_strErr;
         CHECK(f_ParseNpc(f_ReadJson("data/npcs/" + l_strN), l_oD, &l_strErr), "npcs/%s: %s", l_strN.c_str(), l_strErr.c_str());
         CHECK(l_oD.m_strId + ".json" == l_strN, "npcs/%s: the file is named after its npcId", l_strN.c_str());
         l_mapNpcs[l_oD.m_strId] = l_oD;
-        for (const ChatLine& l_oL : l_oD.m_vLines) {
+        for (const sChatLine& l_oL : l_oD.m_vLines) {
             l_fnCheckDialogue(l_oL.m_strDialogue, "chat", false);
             for (const std::string& l_strP : toms::story::f_CheckActions(l_oL.m_jActions, l_oCat, l_strN)) CHECK(false, "%s", l_strP.c_str());
             CHECK(!toms::story::f_GrantsReward(l_oL.m_jActions), "npcs/%s: a chat line (repeatable) gives no reward", l_strN.c_str());
@@ -402,7 +402,7 @@ void f_TestData() {
     const auto l_mapTopics = f_CollectTopics(l_vPools);
     for (const auto& [l_strNpc, l_vList] : l_mapTopics) {
         CHECK(l_setPlaced.count(l_strNpc), "talk events' NPC %s is placed on a floor", l_strNpc.c_str());
-        for (const Topic& l_oT : l_vList) {
+        for (const sTopic& l_oT : l_vList) {
             if (!l_oT.m_strDialogue.empty()) {
                 const json l_jD = l_fnCheckDialogue(l_oT.m_strDialogue, "topic", false);
                 bool l_bFinishes = l_jD.is_object() && l_jD.value("finishOnClose", false);
@@ -419,12 +419,12 @@ void f_TestData() {
     CHECK(l_mapTopics.count("villager") && l_mapTopics.at("villager").size() == 6, "the elder has six topics: his five worries and the potion trade");
     if (!l_mapTopics.count("villager") || !l_mapNpcs.count("villager")) return;
     const auto& l_vElder = l_mapTopics.at("villager");
-    const NpcDef& l_oVillager = l_mapNpcs.at("villager");
-    FakeRun l_oRun;
-    toms::NpcTalkState l_oSt;
+    const sNpcDef& l_oVillager = l_mapNpcs.at("villager");
+    sFakeRun l_oRun;
+    toms::sNpcTalkState l_oSt;
     auto l_fnTalk = [&]() { l_oRun.m_mapTalks["villager"] = l_oSt.m_iCount; return f_PlanTalk(l_oVillager, l_vElder, l_oSt, l_oRun); };
-    TalkPlan l_oP = l_fnTalk();
-    CHECK(l_oP.m_eKind == TalkKind::Menu && f_MenuIds(l_oP.m_vMenu) == "ev_elder_north_road ev_elder_well_night", "start: two topics (%s)", f_MenuIds(l_oP.m_vMenu).c_str());
+    sTalkPlan l_oP = l_fnTalk();
+    CHECK(l_oP.m_eKind == eTalkKind::Menu && f_MenuIds(l_oP.m_vMenu) == "ev_elder_north_road ev_elder_well_night", "start: two topics (%s)", f_MenuIds(l_oP.m_vMenu).c_str());
     l_oRun.m_setFinished.insert("ev_elder_north_road");
     l_oRun.m_mapVars["elder_trust"] = 1;
     l_oRun.m_mapCounters["insight"] = 1;   // the bell chain's reward
@@ -455,13 +455,13 @@ void f_TestData() {
           "three potions bought: the trade is gone (%s)", f_MenuIds(l_oP.m_vMenu).c_str());
 
     // Chat lines: no topics -> the rotation; the secret joins after eight talks.
-    FakeRun l_oQuiet;
-    toms::NpcTalkState l_oCs;
+    sFakeRun l_oQuiet;
+    toms::sNpcTalkState l_oCs;
     std::vector<std::string> l_vLines;
     for (int l_iI = 0; l_iI < 10; ++l_iI) {
         l_oQuiet.m_mapTalks["villager"] = l_oCs.m_iCount;
-        const TalkPlan l_oC = f_PlanTalk(l_oVillager, {}, l_oCs, l_oQuiet);
-        l_vLines.push_back(l_oC.m_eKind == TalkKind::Chat ? l_oVillager.m_vLines[l_oC.m_iChatLine].m_strDialogue : "?");
+        const sTalkPlan l_oC = f_PlanTalk(l_oVillager, {}, l_oCs, l_oQuiet);
+        l_vLines.push_back(l_oC.m_eKind == eTalkKind::Chat ? l_oVillager.m_vLines[l_oC.m_iChatLine].m_strDialogue : "?");
     }
     CHECK(l_vLines[0] == "villager_elder" && l_vLines[1] == "elder_chat_weather" && l_vLines[2] == "villager_elder", "chat lines loop");
     CHECK(std::find(l_vLines.begin(), l_vLines.begin() + 8, "elder_secret_well") == l_vLines.begin() + 8 &&

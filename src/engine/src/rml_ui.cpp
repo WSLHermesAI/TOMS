@@ -45,12 +45,12 @@ bgfx::VertexLayout& f_RmlLayout() {
     return l_oLayout;
 }
 
-struct Geometry {
+struct sGeometry {
     bgfx::VertexBufferHandle m_oVbh = BGFX_INVALID_HANDLE;
     bgfx::IndexBufferHandle  m_oIbh = BGFX_INVALID_HANDLE;
 };
 
-class BgfxRenderInterface final : public Rml::RenderInterface {
+class cBgfxRenderInterface final : public Rml::RenderInterface {
 public:
     float m_fDesignW = 1024, m_fDesignH = 768;
     float m_fVpX = 0, m_fVpY = 0, m_fVpW = 1024, m_fVpH = 768;   // letterbox rect in device pixels
@@ -62,7 +62,7 @@ public:
 
     bool f_Create() {
         static_assert(sizeof(Rml::Vertex) == 20, "Rml::Vertex layout changed; update rmlLayout()");
-        m_oProgram = f_CreateEmbeddedProgram(ShaderProgram::RmlUi);
+        m_oProgram = f_CreateEmbeddedProgram(eShaderProgram::RmlUi);
         m_oSampler = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
         m_oParams = bgfx::createUniform("u_rmlParams", bgfx::UniformType::Vec4);
         const uint32_t l_uPx = 0xffffffff;
@@ -80,19 +80,19 @@ public:
 
     // ---- geometry ----
     Rml::CompiledGeometryHandle CompileGeometry(Rml::Span<const Rml::Vertex> l_oVertices, Rml::Span<const int> l_oIndices) override {
-        auto* l_pG = new Geometry();
+        auto* l_pG = new sGeometry();
         l_pG->m_oVbh = bgfx::createVertexBuffer(bgfx::copy(l_oVertices.data(), (uint32_t)(l_oVertices.size() * sizeof(Rml::Vertex))), f_RmlLayout());
         l_pG->m_oIbh = bgfx::createIndexBuffer(bgfx::copy(l_oIndices.data(), (uint32_t)(l_oIndices.size() * sizeof(int))), BGFX_BUFFER_INDEX32);
         return reinterpret_cast<Rml::CompiledGeometryHandle>(l_pG);
     }
     void ReleaseGeometry(Rml::CompiledGeometryHandle l_u64Handle) override {
-        auto* l_pG = reinterpret_cast<Geometry*>(l_u64Handle);
+        auto* l_pG = reinterpret_cast<sGeometry*>(l_u64Handle);
         if (bgfx::isValid(l_pG->m_oVbh)) bgfx::destroy(l_pG->m_oVbh);
         if (bgfx::isValid(l_pG->m_oIbh)) bgfx::destroy(l_pG->m_oIbh);
         delete l_pG;
     }
     void RenderGeometry(Rml::CompiledGeometryHandle l_u64Handle, Rml::Vector2f l_oTranslation, Rml::TextureHandle l_u64Texture) override {
-        auto* l_pG = reinterpret_cast<Geometry*>(l_u64Handle);
+        auto* l_pG = reinterpret_cast<sGeometry*>(l_u64Handle);
         float l_arrModel[16], l_arrMove[16];
         bx::mtxTranslate(l_arrMove, l_oTranslation.x, l_oTranslation.y, 0.0f);
         if (m_bHasTransform) bx::mtxMul(l_arrModel, l_arrMove, m_arrTransform);   // translate first, then the element transform
@@ -132,7 +132,7 @@ public:
     int m_iLentVersion = 0;   // lentTexturesVersion() when `borrowed` was last valid
 
     Rml::TextureHandle LoadTexture(Rml::Vector2i& l_oDimensions, const Rml::String& l_strSource) override {
-        if (const SharedTexture* l_pS = f_FindLentTexture(l_strSource)) {   // the sprite atlas: already on the GPU
+        if (const sSharedTexture* l_pS = f_FindLentTexture(l_strSource)) {   // the sprite atlas: already on the GPU
             l_oDimensions = {l_pS->m_iW, l_pS->m_iH};
             const Rml::TextureHandle l_u64T = (Rml::TextureHandle)l_pS->m_u16Handle + 1;
             if (m_setBorrowed.insert(l_u64T).second)
@@ -205,7 +205,7 @@ std::map<std::string, std::string>& f_VirtualFiles() {
 // RmlUi reads its documents (.rml/.rcss) and its fonts through this interface, on every platform:
 // vfsReadAll sees inside the APK on Android (RmlUi's default stdio reader cannot) and is plain C stdio
 // elsewhere, and the game's in-memory sprite sheet (virtualFiles) is served from here.
-class FileInterface final : public Rml::FileInterface {
+class cFileInterface final : public Rml::FileInterface {
 public:
     Rml::FileHandle Open(const Rml::String& l_strPath) override {
         std::string l_strBuf;
@@ -213,12 +213,12 @@ public:
         auto l_itV = f_VirtualFiles().find(l_nSlash == std::string::npos ? l_strPath : l_strPath.substr(l_nSlash + 1));
         if (l_itV != f_VirtualFiles().end()) l_strBuf = l_itV->second;
         else if (!toms::f_VfsReadAll(l_strPath, l_strBuf)) return 0;   // 0 == failed open, RmlUi's contract
-        return (Rml::FileHandle) new Entry{std::move(l_strBuf), 0};
+        return (Rml::FileHandle) new sEntry{std::move(l_strBuf), 0};
     }
-    void Close(Rml::FileHandle l_u64File) override { delete (Entry*)l_u64File; }
+    void Close(Rml::FileHandle l_u64File) override { delete (sEntry*)l_u64File; }
 
     size_t Read(void* l_pBuffer, size_t l_nSize, Rml::FileHandle l_u64File) override {
-        Entry* l_pE = (Entry*)l_u64File;
+        sEntry* l_pE = (sEntry*)l_u64File;
         if (!l_pE || l_pE->m_nPos >= l_pE->m_strData.size()) return 0;
         const size_t l_nN = l_nSize < (l_pE->m_strData.size() - l_pE->m_nPos) ? l_nSize : (l_pE->m_strData.size() - l_pE->m_nPos);
         std::memcpy(l_pBuffer, l_pE->m_strData.data() + l_pE->m_nPos, l_nN);
@@ -226,7 +226,7 @@ public:
         return l_nN;
     }
     bool Seek(Rml::FileHandle l_u64File, long l_iOffset, int l_iOrigin) override {
-        Entry* l_pE = (Entry*)l_u64File;
+        sEntry* l_pE = (sEntry*)l_u64File;
         if (!l_pE) return false;
         const long l_iBase = l_iOrigin == SEEK_SET ? 0L : l_iOrigin == SEEK_CUR ? (long)l_pE->m_nPos : (long)l_pE->m_strData.size();
         const long l_iTarget = l_iBase + l_iOffset;
@@ -234,13 +234,13 @@ public:
         l_pE->m_nPos = (size_t)l_iTarget;
         return true;
     }
-    size_t Tell(Rml::FileHandle l_u64File) override { Entry* l_pE = (Entry*)l_u64File; return l_pE ? l_pE->m_nPos : 0; }
+    size_t Tell(Rml::FileHandle l_u64File) override { sEntry* l_pE = (sEntry*)l_u64File; return l_pE ? l_pE->m_nPos : 0; }
 
 private:
-    struct Entry { std::string m_strData; size_t m_nPos = 0; };
+    struct sEntry { std::string m_strData; size_t m_nPos = 0; };
 };
 
-class SystemInterface final : public Rml::SystemInterface {
+class cSystemInterface final : public Rml::SystemInterface {
 public:
     double m_dNow = 0;
     double GetElapsedTime() override { return m_dNow; }
@@ -256,14 +256,14 @@ public:
 
 }  // namespace
 
-struct RmlUi::Impl {
-    BgfxRenderInterface m_oRender;
-    SystemInterface m_oSystem;
-    FileInterface m_oFile;
+struct cRmlUi::sImpl {
+    cBgfxRenderInterface m_oRender;
+    cSystemInterface m_oSystem;
+    cFileInterface m_oFile;
     Rml::Context* m_pContext = nullptr;
     bool m_bDebugger = false;
 #ifdef __EMSCRIPTEN__
-    CanvasFontEngine m_oCanvasFont;         // web: the browser draws the text (rml_canvas_font.h)
+    cCanvasFontEngine m_oCanvasFont;         // web: the browser draws the text (rml_canvas_font.h)
 #else
     std::set<std::string> m_setLoadedFamilies;   // desktop: language fonts already registered
     std::vector<Rml::byte> m_vSystemFont;      // the system fallback font's bytes: RmlUi reads them until Rml::Shutdown
@@ -277,10 +277,10 @@ namespace {
 // fallback faces in the order they were loaded, so the bundled font always wins and screenshots do not change.
 // Only one file is loaded (they are 10-25 MB, read into memory). TOMS_SYSTEM_FONT=<path>[#face] picks another file,
 // TOMS_SYSTEM_FONT=none turns it off. Never shipped: it is read from the player's own system.
-struct SystemFontFile { std::string m_strPath; int m_iFace; };
+struct sSystemFontFile { std::string m_strPath; int m_iFace; };
 
-std::vector<SystemFontFile> f_SystemFontCandidates() {
-    std::vector<SystemFontFile> l_vOut;
+std::vector<sSystemFontFile> f_SystemFontCandidates() {
+    std::vector<sSystemFontFile> l_vOut;
     if (const char* l_pszEnv = std::getenv("TOMS_SYSTEM_FONT"); l_pszEnv && *l_pszEnv) {
         std::string l_strS = l_pszEnv;
         if (l_strS == "none") return l_vOut;
@@ -309,7 +309,7 @@ std::vector<SystemFontFile> f_SystemFontCandidates() {
 
 // Loads the first candidate that exists and that RmlUi accepts. Returns false (and keeps nothing) when none does.
 bool f_LoadSystemFallbackFont(std::vector<Rml::byte>& l_vKeep) {
-    for (const SystemFontFile& l_oF : f_SystemFontCandidates()) {
+    for (const sSystemFontFile& l_oF : f_SystemFontCandidates()) {
         std::FILE* l_pFp = std::fopen(l_oF.m_strPath.c_str(), "rb");   // an absolute system path: not through the APK file interface
         if (!l_pFp) continue;
         std::vector<Rml::byte> l_vBytes;
@@ -337,12 +337,12 @@ bool f_LoadSystemFallbackFont(std::vector<Rml::byte>& l_vKeep) {
 }  // namespace
 #endif
 
-RmlUi::RmlUi() = default;
-RmlUi::~RmlUi() { f_Shutdown(); }
+cRmlUi::cRmlUi() = default;
+cRmlUi::~cRmlUi() { f_Shutdown(); }
 
-bool RmlUi::f_Init(int l_iDesignW, int l_iDesignH, const std::string& l_strDefaultFont, std::string& l_strError) {
+bool cRmlUi::f_Init(int l_iDesignW, int l_iDesignH, const std::string& l_strDefaultFont, std::string& l_strError) {
     f_Shutdown();
-    m_upImpl = std::make_unique<Impl>();
+    m_upImpl = std::make_unique<sImpl>();
     m_upImpl->m_oRender.m_fDesignW = (float)l_iDesignW;
     m_upImpl->m_oRender.m_fDesignH = (float)l_iDesignH;
     if (!m_upImpl->m_oRender.f_Create()) { l_strError = "RmlUi: shader program missing for this renderer"; m_upImpl.reset(); return false; }
@@ -372,7 +372,7 @@ bool RmlUi::f_Init(int l_iDesignW, int l_iDesignH, const std::string& l_strDefau
     return true;
 }
 
-void RmlUi::f_Shutdown() {
+void cRmlUi::f_Shutdown() {
     if (!m_upImpl) return;
     if (m_upImpl->m_pContext) {
         Rml::Debugger::Shutdown();
@@ -385,10 +385,10 @@ void RmlUi::f_Shutdown() {
     std::map<std::string, std::string>().swap(f_VirtualFiles());   // the in-memory documents go with RmlUi
 }
 
-bool RmlUi::f_Ready() const { return m_upImpl && m_upImpl->m_pContext; }
-Rml::Context* RmlUi::f_Context() { return m_upImpl ? m_upImpl->m_pContext : nullptr; }
+bool cRmlUi::f_Ready() const { return m_upImpl && m_upImpl->m_pContext; }
+Rml::Context* cRmlUi::f_Context() { return m_upImpl ? m_upImpl->m_pContext : nullptr; }
 
-std::string RmlUi::f_LanguageFont(const std::string& l_strCode, const std::string& l_strFontFile, const std::string& l_strWebFonts) {
+std::string cRmlUi::f_LanguageFont(const std::string& l_strCode, const std::string& l_strFontFile, const std::string& l_strWebFonts) {
     if (!m_upImpl) return "toms";
 #ifdef __EMSCRIPTEN__
     (void)l_strFontFile;
@@ -415,7 +415,7 @@ std::string RmlUi::f_LanguageFont(const std::string& l_strCode, const std::strin
 #endif
 }
 
-void RmlUi::f_SetViewport(float l_fX, float l_fY, float l_fW, float l_fH) {
+void cRmlUi::f_SetViewport(float l_fX, float l_fY, float l_fW, float l_fH) {
     if (!m_upImpl) return;
     m_upImpl->m_oRender.m_fVpX = l_fX; m_upImpl->m_oRender.m_fVpY = l_fY; m_upImpl->m_oRender.m_fVpW = l_fW; m_upImpl->m_oRender.m_fVpH = l_fH;
 #ifdef __EMSCRIPTEN__
@@ -423,7 +423,7 @@ void RmlUi::f_SetViewport(float l_fX, float l_fY, float l_fW, float l_fH) {
 #endif
 }
 
-void RmlUi::f_SetDesignSize(int l_iDesignW, int l_iDesignH) {
+void cRmlUi::f_SetDesignSize(int l_iDesignW, int l_iDesignH) {
     if (!m_upImpl || l_iDesignW <= 0 || l_iDesignH <= 0) return;
     if ((float)l_iDesignW == m_upImpl->m_oRender.m_fDesignW && (float)l_iDesignH == m_upImpl->m_oRender.m_fDesignH) return;
     m_upImpl->m_oRender.m_fDesignW = (float)l_iDesignW;
@@ -431,7 +431,7 @@ void RmlUi::f_SetDesignSize(int l_iDesignW, int l_iDesignH) {
     if (m_upImpl->m_pContext) m_upImpl->m_pContext->SetDimensions(Rml::Vector2i(l_iDesignW, l_iDesignH));
 }
 
-void RmlUi::f_Update(double l_dTimeSeconds) {
+void cRmlUi::f_Update(double l_dTimeSeconds) {
     if (!f_Ready()) return;
     // The map renderer lent another texture (art style switch): drop every texture RmlUi holds so
     // nothing draws with the old one; they reload, from the new loan, when next needed.
@@ -444,7 +444,7 @@ void RmlUi::f_Update(double l_dTimeSeconds) {
     m_upImpl->m_pContext->Update();
 }
 
-void RmlUi::f_Render(uint16_t l_u16ViewId) {
+void cRmlUi::f_Render(uint16_t l_u16ViewId) {
     if (!f_Ready()) return;
     auto& l_oR = m_upImpl->m_oRender;
     l_oR.m_u16View = l_u16ViewId;
@@ -458,15 +458,15 @@ void RmlUi::f_Render(uint16_t l_u16ViewId) {
     m_upImpl->m_pContext->Render();
 }
 
-void RmlUi::f_SetVirtualFile(const std::string& l_strFileName, const std::string& l_strText) { f_VirtualFiles()[l_strFileName] = l_strText; }
-void RmlUi::f_ClearVirtualFile(const std::string& l_strFileName) { f_VirtualFiles().erase(l_strFileName); }
-void RmlUi::f_SetLogListener(std::function<void(int, const std::string&)> l_fnListener) { f_LogListener() = std::move(l_fnListener); }
+void cRmlUi::f_SetVirtualFile(const std::string& l_strFileName, const std::string& l_strText) { f_VirtualFiles()[l_strFileName] = l_strText; }
+void cRmlUi::f_ClearVirtualFile(const std::string& l_strFileName) { f_VirtualFiles().erase(l_strFileName); }
+void cRmlUi::f_SetLogListener(std::function<void(int, const std::string&)> l_fnListener) { f_LogListener() = std::move(l_fnListener); }
 
-void RmlUi::f_ToggleDebugger() {
+void cRmlUi::f_ToggleDebugger() {
     if (!f_Ready()) return;
     m_upImpl->m_bDebugger = !m_upImpl->m_bDebugger;
     Rml::Debugger::SetVisible(m_upImpl->m_bDebugger);
 }
-bool RmlUi::f_DebuggerVisible() const { return m_upImpl && m_upImpl->m_bDebugger; }
+bool cRmlUi::f_DebuggerVisible() const { return m_upImpl && m_upImpl->m_bDebugger; }
 
 }  // namespace toms::next

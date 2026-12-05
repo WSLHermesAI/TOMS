@@ -12,10 +12,10 @@ static int g_iFail = 0;
 
 namespace {
 // '#' wall, '.' floor, 'P' the player's tile (blocks the monster), anything else floor.
-struct Maze : toms::BehaviorGrid {
+struct sMaze : toms::cBehaviorGrid {
     std::vector<std::string> m_vRows;
     int m_iPx = -1, m_iPy = -1;
-    explicit Maze(std::vector<std::string> l_vRows) : m_vRows(std::move(l_vRows)) {}
+    explicit sMaze(std::vector<std::string> l_vRows) : m_vRows(std::move(l_vRows)) {}
     int f_Width() const override { return (int)m_vRows[0].size(); }
     int f_Height() const override { return (int)m_vRows.size(); }
     bool f_Open(int l_iX, int l_iY) const override {
@@ -49,29 +49,29 @@ int main() {
             "_note": {"type": "runAway"}}})");
         const auto l_mapB = toms::f_RunAwayBehaviorsFromJson(l_jJ);
         CHECK(l_mapB.size() == 2, "two behaviours read (an unknown type and a _note skipped)");
-        const toms::RunAwayParams& l_oP = l_mapB.at("runAway");
+        const toms::sRunAwayParams& l_oP = l_mapB.at("runAway");
         CHECK(l_oP.m_iAreaRadius == 2 && l_oP.m_iWanderStepMs == 500 && l_oP.m_iPauseMinMs == 100 && l_oP.m_iPauseMaxMs == 200,
               "areaRadius, wanderStepMs, pauseMs");
         CHECK(l_oP.m_iFleeWithin == 3 && l_oP.m_iFleeStepMs == 150 && l_oP.m_iFleeAtLeastMs == 900 && l_oP.m_iCalmBeyond == 6,
               "fleeWithin, fleeStepMs, fleeAtLeastMs, calmBeyond");
         CHECK(l_oP.m_iTiredAfterMs == 2000 && l_oP.m_iRestMs == 700 && !l_oP.m_bNewHome && !l_oP.m_bMiniMapAlways &&
               l_oP.m_strCarry == "chest" && l_oP.m_fHop > 0.19f, "tiredAfterMs, restMs, newHome, miniMap, carry, hop");
-        const toms::RunAwayParams& l_oS = l_mapB.at("slowOne");
+        const toms::sRunAwayParams& l_oS = l_mapB.at("slowOne");
         CHECK(l_oS.m_iFleeStepMs == 400 && l_oS.m_iPauseMinMs == 300 && l_oS.m_iPauseMaxMs == 300, "a type left out is runAway; one pause number");
         CHECK(l_oS.m_iCalmBeyond == 5, "calmBeyond is never nearer than fleeWithin");
-        CHECK(l_oS.m_bMiniMapAlways && l_oS.m_iRestMs == toms::RunAwayParams{}.m_iRestMs, "what is not given keeps its default");
+        CHECK(l_oS.m_bMiniMapAlways && l_oS.m_iRestMs == toms::sRunAwayParams{}.m_iRestMs, "what is not given keeps its default");
     }
 
-    toms::RunAwayParams l_oP;
+    toms::sRunAwayParams l_oP;
     l_oP.m_iAreaRadius = 2; l_oP.m_iWanderStepMs = 400; l_oP.m_iPauseMinMs = 100; l_oP.m_iPauseMaxMs = 300;
     l_oP.m_iFleeWithin = 3; l_oP.m_iFleeStepMs = 150; l_oP.m_iFleeAtLeastMs = 600; l_oP.m_iCalmBeyond = 6;
     l_oP.m_iTiredAfterMs = 0; l_oP.m_iRestMs = 500; l_oP.m_bNewHome = false;
 
     // ---- wandering: from A to B round its area, never on a wall, never out of the area, at its pace ----
     {
-        Maze l_oM(g_vRoom);
+        sMaze l_oM(g_vRoom);
         l_oM.m_iPx = 1; l_oM.m_iPy = 1;   // the player far away in the corner
-        toms::RunAway l_oR(12, 4, l_oP, 7u);
+        toms::cRunAway l_oR(12, 4, l_oP, 7u);
         bool l_bInArea = true, l_bWall = false, l_bFled = false;
         int l_iMoves = 0, l_iLastMoveMs = -100000, l_iShortest = 100000;
         for (int l_iMs = 0; l_iMs < 30000; l_iMs += 16) {
@@ -82,7 +82,7 @@ int main() {
             }
             if (std::abs(l_oR.f_X() - 12) > 2 || std::abs(l_oR.f_Y() - 4) > 2) l_bInArea = false;
             if (!l_oM.f_Open(l_oR.f_X(), l_oR.f_Y())) l_bWall = true;
-            if (l_oR.f_Mode() == toms::RunAway::Mode::Flee) l_bFled = true;
+            if (l_oR.f_Mode() == toms::cRunAway::eMode::Flee) l_bFled = true;
         }
         CHECK(l_iMoves >= 10, "it walks round its area now and then (" + std::to_string(l_iMoves) + " steps in 30 s)");
         CHECK(l_bInArea, "it stays inside its area (areaRadius 2 round its home)");
@@ -93,8 +93,8 @@ int main() {
 
     // ---- the draw position eases from the tile it left to the tile it is on ----
     {
-        Maze l_oM(g_vRoom);
-        toms::RunAway l_oR(10, 4, l_oP, 3u);
+        sMaze l_oM(g_vRoom);
+        toms::cRunAway l_oR(10, 4, l_oP, 3u);
         int l_iMs = 0;
         while (!l_oR.f_Update(16, l_oM, 1, 1) && l_iMs < 10000) l_iMs += 16;
         CHECK(l_oR.f_StepT() < 0.2f, "a step just started: near its start");
@@ -107,30 +107,30 @@ int main() {
 
     // ---- the player comes near: it runs away from him, faster, and keeps away ----
     {
-        Maze l_oM(g_vRoom);
-        toms::RunAway l_oR(10, 4, l_oP, 11u);
+        sMaze l_oM(g_vRoom);
+        toms::cRunAway l_oR(10, 4, l_oP, 11u);
         l_oM.m_iPx = 8; l_oM.m_iPy = 4;   // two steps from it
         bool l_bRan = false;
         int l_iStepsAtStart = l_oR.f_Steps();
         for (int l_iMs = 0; l_iMs < 600; l_iMs += 16) l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy);
-        l_bRan = l_oR.f_Mode() == toms::RunAway::Mode::Flee;
+        l_bRan = l_oR.f_Mode() == toms::cRunAway::eMode::Flee;
         CHECK(l_bRan, "the player two steps away: it runs");
         CHECK(l_oR.f_Steps() - l_iStepsAtStart >= 3, "in 600 ms it ran 3 tiles or more (fleeStepMs 150)");
         CHECK(std::abs(l_oR.f_X() - 8) + std::abs(l_oR.f_Y() - 4) > 2, "and it is farther from him than it was");
         // he stands still: once more than calmBeyond away and fleeAtLeastMs over, it calms down
         for (int l_iMs = 0; l_iMs < 4000; l_iMs += 16) l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy);
-        CHECK(l_oR.f_Mode() != toms::RunAway::Mode::Flee, "far enough and long enough: it stops running");
+        CHECK(l_oR.f_Mode() != toms::cRunAway::eMode::Flee, "far enough and long enough: it stops running");
         CHECK(l_oR.f_PlayerSteps() > 3, "it stays out of his reach (" + std::to_string(l_oR.f_PlayerSteps()) + " steps)");
     }
 
     // ---- a chase: it never steps toward the player; cornered in a dead end it stays and can be caught ----
     {
-        Maze l_oM({
+        sMaze l_oM({
             "#########",
             "#.......#",
             "#########",
         });
-        toms::RunAway l_oR(4, 1, l_oP, 5u);
+        toms::cRunAway l_oR(4, 1, l_oP, 5u);
         int l_iPx = 1;   // he walks east along the corridor, one tile every 110 ms (the held key's pace)
         bool l_bTowardHim = false, l_bCaught = false;
         int l_iPrevDist = l_oR.f_X() - l_iPx;
@@ -154,16 +154,16 @@ int main() {
 
     // ---- it tires: after tiredAfterMs of running it rests restMs, standing still ----
     {
-        toms::RunAwayParams l_oT = l_oP;
+        toms::sRunAwayParams l_oT = l_oP;
         l_oT.m_iTiredAfterMs = 900; l_oT.m_iRestMs = 600; l_oT.m_iCalmBeyond = 30; l_oT.m_iFleeWithin = 30;
-        Maze l_oM(g_vRoom);
-        toms::RunAway l_oR(10, 4, l_oT, 9u);
+        sMaze l_oM(g_vRoom);
+        toms::cRunAway l_oR(10, 4, l_oT, 9u);
         l_oM.m_iPx = 9; l_oM.m_iPy = 4;
         bool l_bRested = false, l_bWasResting = false, l_bMovedResting = false;
         int l_iRestStart = -1, l_iStepsAtRest = 0, l_iRestMs = 0, l_iRests = 0;
         for (int l_iMs = 0; l_iMs < 3000; l_iMs += 16) {
             l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy);
-            const bool l_bResting = l_oR.f_Mode() == toms::RunAway::Mode::Rest;
+            const bool l_bResting = l_oR.f_Mode() == toms::cRunAway::eMode::Rest;
             if (l_bResting && !l_bWasResting) {   // a rest starts (it can rest more than once in 3 s)
                 ++l_iRests;
                 l_iStepsAtRest = l_oR.f_Steps();
@@ -183,8 +183,8 @@ int main() {
 
     // ---- the same seed walks the same way (a floor reloaded, a test) ----
     {
-        Maze l_oM(g_vRoom);
-        toms::RunAway l_oA(10, 4, l_oP, 42u), l_oB(10, 4, l_oP, 42u);
+        sMaze l_oM(g_vRoom);
+        toms::cRunAway l_oA(10, 4, l_oP, 42u), l_oB(10, 4, l_oP, 42u);
         bool l_bSame = true;
         for (int l_iMs = 0; l_iMs < 10000; l_iMs += 16) {
             l_oA.f_Update(16, l_oM, 1, 1); l_oB.f_Update(16, l_oM, 1, 1);

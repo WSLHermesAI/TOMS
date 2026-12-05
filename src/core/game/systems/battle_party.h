@@ -17,7 +17,7 @@ int f_NextStanding(const std::vector<int>& l_vHp, int l_iFrom, int l_iDir);
 bool f_AllDown(const std::vector<int>& l_vHp);
 
 // One thing that happened in a battle. `who` / `whom`: -1 the player, 0.. a foe (by its place in the battle).
-struct BattleEvent {
+struct sBattleEvent {
     int m_iMs = 0;               // battle time
     std::string m_strType;         // start | combo | hit | guard | down | target | super | active | win | lose
     int m_iWho = -1, m_iWhom = -1;
@@ -26,6 +26,6 @@ struct BattleEvent {
 };
 
 // The battle's log as text, one line an event: "  2.40  player -> foe 1 (bat): hit 12".
-std::string f_BattleEventLine(const BattleEvent& l_oE, const std::vector<std::string>& l_vFoeIds);
+std::string f_BattleEventLine(const sBattleEvent& l_oE, const std::vector<std::string>& l_vFoeIds);
 
 } // namespace toms

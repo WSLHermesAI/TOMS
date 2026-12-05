@@ -10,24 +10,24 @@
 
 namespace toms::ocean {
 
-struct Cx {
+struct sCx {
     float m_fR = 0.0f, m_fI = 0.0f;
 };
 
 // An inverse FFT without scaling, h(x) = sum of H(k) e^(ikx). The size must be a power of two.
-class Fft {
+class cFft {
 public:
-    explicit Fft(int l_iN = 0);
-    void f_Inverse(Cx* l_pData) const;   // in place
+    explicit cFft(int l_iN = 0);
+    void f_Inverse(sCx* l_pData) const;   // in place
     int f_N() const { return m_iN; }
 
 private:
     int m_iN = 0;
     std::vector<int> m_vReversed;
-    std::vector<Cx> m_vTwiddles;
+    std::vector<sCx> m_vTwiddles;
 };
 
-struct WaveSettings {
+struct sWaveSettings {
     float m_fWindSpeed = 14.0f;     // m/s, 10 m above the sea
     float m_fWindDirDeg = 35.0f;    // the way the waves go, degrees from +X toward +Z
     float m_fFetchKm = 300.0f;      // how far the wind has blown over open water: longer = bigger waves
@@ -39,12 +39,12 @@ struct WaveSettings {
 };
 
 // S(w): the JONSWAP energy at angular frequency w (m^2 s). Public for the test, which integrates it.
-float f_Jonswap(float l_fOmega, const WaveSettings& l_oW);
+float f_Jonswap(float l_fOmega, const sWaveSettings& l_oW);
 
-class Cascade {
+class cCascade {
 public:
     // N: a power of two. l_fSize: the patch's side, metres. Only waves of l_fKMin <= |k| < l_fKMax are in this patch.
-    void f_Init(int l_iN, float l_fSize, float l_fKMin, float l_fKMax, const WaveSettings& l_oW, uint32_t l_uSeed);
+    void f_Init(int l_iN, float l_fSize, float l_fKMin, float l_fKMax, const sWaveSettings& l_oW, uint32_t l_uSeed);
     // The sea at this time. l_fDt only ages the foam (0 = paused). Runs on the job system.
     void f_Step(double l_dTime, float l_fDt);
 
@@ -57,10 +57,10 @@ public:
 private:
     int m_iN = 0;
     float m_fSize = 0.0f, m_fChoppy = 1.0f, m_fFoamStart = 0.5f, m_fFoamFade = 2.5f;
-    Fft m_oFft;
-    std::vector<Cx> m_vH0;              // the starting spectrum h0(k)
+    cFft m_oFft;
+    std::vector<sCx> m_vH0;              // the starting spectrum h0(k)
     std::vector<float> m_vOmega, m_vKx, m_vKz, m_vKInv;
-    std::vector<Cx> m_arrPack[4];        // four FFTs, each carrying two real fields (see ocean_sim.cpp)
+    std::vector<sCx> m_arrPack[4];        // four FFTs, each carrying two real fields (see ocean_sim.cpp)
     std::vector<float> m_vDisp, m_vSlope, m_vFoam;
 };
 

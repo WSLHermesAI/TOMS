@@ -22,12 +22,12 @@ int f_LineOfId(const QString& l_oRmlText, const QString& l_oId);
 int f_LineOfTagWithClasses(const QString& l_oRmlText, const QString& l_oTag, const QStringList& l_oClasses);
 
 // A style rule whose selector names an element's id, one of its classes or its tag.
-struct RuleHit {
+struct sRuleHit {
     QString m_oFile;   // the style sheet's file name
     int m_iLine = 0;   // 1-based, the line of the selector
     QString m_oText;   // the rule's selector line, trimmed
 };
-QList<RuleHit> f_RulesFor(const QString& l_oFile, const QString& l_oRcssText, const QString& l_oId, const QStringList& l_oClasses,
+QList<sRuleHit> f_RulesFor(const QString& l_oFile, const QString& l_oRcssText, const QString& l_oId, const QStringList& l_oClasses,
                         const QString& l_oTag);
 
 // What the text cursor is on, as RmlUi selectors for the elements to glow in the game (the editor's hint):
@@ -49,12 +49,12 @@ QJsonObject f_ReadScenario(const QString& l_oFile);
 QString f_PreviewLabel(const QJsonObject& l_oScenario, const QString& l_oFolder, int* l_pOrder = nullptr);
 
 // What an RmlUi log message points at: a .rml / .rcss file name and a line, when it says them.
-struct Problem {
+struct sProblem {
     int m_iLevel = 0;       // 0 info, 1 warning, 2 error
     QString m_oFile;        // "battle.rcss", or empty
     int m_iLine = 0;        // 1-based, 0 = not said
     QString m_oText;
 };
-Problem f_ParseProblem(int l_iLevel, const QString& l_oMessage);
+sProblem f_ParseProblem(int l_iLevel, const QString& l_oMessage);
 
 }  // namespace uied

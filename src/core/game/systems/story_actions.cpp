@@ -37,8 +37,8 @@ const std::vector<std::string>& f_KnownStats() {
     return l_vS;
 }
 
-RunReport f_RunActions(const nlohmann::json& l_jActions, StoryEffects& l_oFx) {
-    RunReport l_oRep;
+sRunReport f_RunActions(const nlohmann::json& l_jActions, cStoryEffects& l_oFx) {
+    sRunReport l_oRep;
     f_ForEach(l_jActions, [&](const nlohmann::json& l_jA) {
         if (!l_jA.is_object()) { l_oRep.m_vProblems.push_back("an action that is not an object"); return; }
         const std::string l_strType = f_Str(l_jA, toms::field::g_pszType);
@@ -61,7 +61,7 @@ RunReport f_RunActions(const nlohmann::json& l_jActions, StoryEffects& l_oFx) {
     return l_oRep;
 }
 
-std::vector<std::string> f_CheckActions(const nlohmann::json& l_jActions, const Catalog& l_oCat, const std::string& l_strWhere) {
+std::vector<std::string> f_CheckActions(const nlohmann::json& l_jActions, const sCatalog& l_oCat, const std::string& l_strWhere) {
     std::vector<std::string> l_vOut;
     auto l_fnBad = [&](const std::string& l_strMsg) { l_vOut.push_back(l_strWhere + ": " + l_strMsg); };
     auto l_fnKnown = [&](const std::set<std::string>& l_setSet, const std::string& l_strName, const char* l_pszWhat) {

@@ -28,8 +28,8 @@ NodePath f_PathFromString(const QString& l_oS);
 // Everything one undo step restores: the file, which clip and node were current, and the atlases
 // (absolute, in lookup order, with their ids; the file's relative "atlases" are derived from them
 // and the current file path -- an untitled file holds them absolute, in memory only).
-struct AnimState {
-    toms::anim::AnimFile m_oFile;
+struct sAnimState {
+    toms::anim::sAnimFile m_oFile;
     QStringList m_oAtlasesAbs;
     QStringList m_oAtlasIds;      // = atlasesAbs: the ids "id:name" sprite references use
     int m_iClip = 0;
@@ -42,15 +42,15 @@ struct AnimState {
 // that has it -- the game's AtlasSet. Every sprite the editor writes names its atlas. Widgets never
 // change the file directly: they call edit() or one of the operations below, each one undo step.
 // Phase 2 (one plugin-based studio app) keeps this as the anim plugin's document.
-class AnimDocument : public QObject
+class cAnimDocument : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit AnimDocument(QObject* l_pParent = nullptr);
+    explicit cAnimDocument(QObject* l_pParent = nullptr);
 
-    const toms::anim::AnimFile& f_File() const { return m_oState.m_oFile; }
-    const AnimState& f_State() const { return m_oState; }
+    const toms::anim::sAnimFile& f_File() const { return m_oState.m_oFile; }
+    const sAnimState& f_State() const { return m_oState; }
     QString f_FilePath() const { return m_oFilePath; }
     QString f_DisplayName() const;
     bool f_IsDirty() const;
@@ -68,23 +68,23 @@ public:
     bool f_WriteBackup(const QString& l_oPath, QString* l_pError) const;
     // The atlas paths relative to an .anim at `animPath`; false (and `error`) when one can only
     // be absolute.
-    bool f_RelativeAtlases(const QString& l_oAnimPath, std::vector<toms::anim::AtlasRef>& l_vOut, QString* l_pError) const;
+    bool f_RelativeAtlases(const QString& l_oAnimPath, std::vector<toms::anim::sAtlasRef>& l_vOut, QString* l_pError) const;
 
     // ---- atlases ----
-    struct LoadedAtlas {
+    struct sLoadedAtlas {
         QString m_oPath;              // absolute
-        toms::AtlasFile m_oAtlas;
+        toms::sAtlasFile m_oAtlas;
         std::vector<QImage> m_vRgba;   // its pages as RGBA8888, what meshes are cut from (docs/engine/16)
         // Its mesh file (<atlas>.mesh.json beside it, shared by every clip using the atlas): as on disk, and with the
         // meshes this file's clips need added (what is drawn, and merged into the file on save).
-        toms::SpriteMeshFile m_oMeshesOnDisk, m_oMeshes;
+        toms::sSpriteMeshFile m_oMeshesOnDisk, m_oMeshes;
         bool m_bMeshesBinary = true;                     // the mesh file's form: kept; a new one binary
         QString m_oMeshWarning;                          // its mesh file could not be read (cut again)
         std::set<std::string> m_setNeededKeys;             // the keys this file's clips need now
-        std::map<std::string, toms::SpriteMesh> m_mapCut;  // meshes cut from its pixels, by key
+        std::map<std::string, toms::sSpriteMesh> m_mapCut;  // meshes cut from its pixels, by key
         bool m_bOk = false;
         QString m_oError;
-        SpriteImageCache m_oImages;
+        cSpriteImageCache m_oImages;
         QStringList m_oSpriteNames;   // sorted
     };
     QStringList f_AtlasPaths() const { return m_oState.m_oAtlasesAbs; }   // absolute, lookup order
@@ -92,19 +92,19 @@ public:
     QString f_AtlasId(int l_iI) const { return m_oState.m_oAtlasIds.value(l_iI); }
     int f_AtlasIndexOf(const QString& l_oId) const { return int(m_oState.m_oAtlasIds.indexOf(l_oId)); }   // -1: none
     int f_AtlasCount() const { return int(m_vAtlases.size()); }
-    const LoadedAtlas& f_AtlasAt(int l_iI) const { return *m_vAtlases[size_t(l_iI)]; }
+    const sLoadedAtlas& f_AtlasAt(int l_iI) const { return *m_vAtlases[size_t(l_iI)]; }
     QString f_StoredAtlasPath(int l_iI) const;      // as the file stores it (relative when titled)
     bool f_AtlasPathIsAbsoluteInFile(int l_iI) const;   // the opened file named it with an absolute path
     bool f_AtlasLoaded() const;                  // at least one, and every one loaded
     // The game's lookup over the loaded atlases; each page's texture id maps back with pageImages().
-    const toms::anim::AtlasSet& f_AtlasSet() const { return m_oAtlasSet; }
-    const SpriteImageCache* f_PageImages(uint16_t l_u16Texture, int* l_pPage) const;
-    std::vector<animed::CheckAtlas> f_CheckAtlases() const;   // for checkAnim
+    const toms::anim::sAtlasSet& f_AtlasSet() const { return m_oAtlasSet; }
+    const cSpriteImageCache* f_PageImages(uint16_t l_u16Texture, int* l_pPage) const;
+    std::vector<animed::sCheckAtlas> f_CheckAtlases() const;   // for checkAnim
     // The region a sprite reference resolves to (AtlasSet::find over the loaded atlases, as the
     // game does) and which atlas that is.
-    const toms::AtlasRegion* f_FindSprite(const std::string& l_strRef, int* l_pAtlasIndex = nullptr) const;
+    const toms::sAtlasRegion* f_FindSprite(const std::string& l_strRef, int* l_pAtlasIndex = nullptr) const;
     QStringList f_SpriteNames() const { return m_oSpriteNames; }   // every atlas, unique, sorted
-    QRect f_RegionRect(int l_iAtlasIndex, const toms::AtlasRegion& l_oR) const;   // its pixels on its page
+    QRect f_RegionRect(int l_iAtlasIndex, const toms::sAtlasRegion& l_oR) const;   // its pixels on its page
     QImage f_SpriteImage(const QString& l_oRef) const;                          // as it resolves
     QImage f_SpriteImage(int l_iAtlasIndex, const QString& l_oName) const;         // from that atlas
 
@@ -145,7 +145,7 @@ public:
 
     // ---- current clip / node / time ----
     int f_ClipIndex() const { return m_oState.m_iClip; }
-    const toms::anim::Clip* f_Clip() const;
+    const toms::anim::sClip* f_Clip() const;
     // ---- a character clip shown as another character (docs/engine/05_ANIMATION.md "Characters"; View > Preview as Character).
     // Only the view changes: edits still go to clip(). The fitted copy is kept until the clip or the character changes,
     // so poses made from it stay valid.
@@ -154,16 +154,16 @@ public:
     // The sprites the clip's `body` can be shown as: its own sprite and the atlas's sprites named like it
     // ("player" -> "player", "player_mage", ...). Empty: the clip has no `body` / `hand` nodes.
     QStringList f_CharacterChoices() const;
-    const toms::anim::Clip* f_DrawClip() const;           // clip(), or it fitted to previewCharacter()
+    const toms::anim::sClip* f_DrawClip() const;           // clip(), or it fitted to previewCharacter()
     // ---- a held thing (View > Held Clip; docs/engine/05_ANIMATION.md "Characters", anim_player.h CharacterRig): another
     // .anim file (a weapon) whose clip named like clip() is drawn at the `hand` node, at the same time. The view only;
     // its sprites are looked up in this file's atlases (by id, else by name).
     bool f_SetHeldFile(const QString& l_oPath, QString* l_pError = nullptr);   // "" = none
     QString f_HeldFile() const { return m_oHeldPath; }
-    const toms::anim::AnimFile& f_HeldFileData() const { return m_oHeld; }
-    const toms::anim::Clip* f_HeldClip() const;           // nullptr: no held file, or it has no clip of this name
+    const toms::anim::sAnimFile& f_HeldFileData() const { return m_oHeld; }
+    const toms::anim::sClip* f_HeldClip() const;           // nullptr: no held file, or it has no clip of this name
     // The node of drawClip() at the same place as `n` of clip() (the same node when not previewing).
-    const toms::anim::Node* f_DrawNode(const toms::anim::Node* l_pN) const;
+    const toms::anim::sNode* f_DrawNode(const toms::anim::sNode* l_pN) const;
     void f_SetClipIndex(int l_iIndex);
     // The current clip differs from how it was when it became current (or when the file was last
     // saved, if later).
@@ -171,7 +171,7 @@ public:
     // Puts the current clip back to that state (one undo step). False when it is not modified.
     bool f_DiscardClipChanges();
     const NodePath& f_SelectedPath() const { return m_oState.m_vNode; }
-    const toms::anim::Node* f_SelectedNode() const;
+    const toms::anim::sNode* f_SelectedNode() const;
     void f_SelectNode(const NodePath& l_vPath);
     bool f_SelectNodeByName(const QString& l_oName);   // first match, depth first
     float f_Time() const { return m_fTime; }
@@ -184,7 +184,7 @@ public:
     const std::optional<NodePath>& f_Solo() const { return m_optSolo; }
     void f_SetSolo(const std::optional<NodePath>& l_optPath);
     // The nodes the viewport draws under the solo (null when there is no solo: all of them).
-    bool f_SoloShows(const toms::anim::Node* l_pN) const;   // n: a node of clip() or of drawClip()
+    bool f_SoloShows(const toms::anim::sNode* l_pN) const;   // n: a node of clip() or of drawClip()
     void f_SetPreviewTime(float l_fT);   // < 0 = back to time()
     float f_Duration() const;
     bool f_AutoKey() const { return m_bAutoKey; }
@@ -196,18 +196,18 @@ public:
     // `change` edits a copy of the whole state (file, current clip and node) and returns false to
     // cancel. mergeKey: consecutive edits with the same key fold into one step (spin box arrows,
     // typing within a short time; a key starting with '#' -- one viewport drag -- always folds).
-    bool f_Edit(const QString& l_oText, const std::function<bool(AnimState&)>& l_fnChange, const QString& l_oMergeKey = QString());
-    bool f_EditClip(const QString& l_oText, const std::function<void(toms::anim::Clip&)>& l_fnChange, const QString& l_oMergeKey = QString());
-    bool f_EditNode(const NodePath& l_vPath, const QString& l_oText, const std::function<void(toms::anim::Node&)>& l_fnChange,
+    bool f_Edit(const QString& l_oText, const std::function<bool(sAnimState&)>& l_fnChange, const QString& l_oMergeKey = QString());
+    bool f_EditClip(const QString& l_oText, const std::function<void(toms::anim::sClip&)>& l_fnChange, const QString& l_oMergeKey = QString());
+    bool f_EditNode(const NodePath& l_vPath, const QString& l_oText, const std::function<void(toms::anim::sNode&)>& l_fnChange,
                   const QString& l_oMergeKey = QString());
-    bool f_EditSelected(const QString& l_oText, const std::function<void(toms::anim::Node&)>& l_fnChange, const QString& l_oMergeKey = QString());
+    bool f_EditSelected(const QString& l_oText, const std::function<void(toms::anim::sNode&)>& l_fnChange, const QString& l_oMergeKey = QString());
 
     // A channel of the selected node at the playhead: auto-key on writes a key at the playhead;
     // off, it updates a key that is exactly at the playhead, else the rest value.
-    bool f_SetChannel(animed::Channel l_eC, const animed::Value& l_oV, const QString& l_oMergeKey = QString());
-    bool f_AddKeyHere(animed::Channel l_eC);      // a key at the playhead with the value shown now
-    bool f_RemoveKeyHere(animed::Channel l_eC);
-    bool f_SetEaseHere(animed::Channel l_eC, const toms::anim::Ease& l_oE);   // key at/before the playhead
+    bool f_SetChannel(animed::eChannel l_eC, const animed::sValue& l_oV, const QString& l_oMergeKey = QString());
+    bool f_AddKeyHere(animed::eChannel l_eC);      // a key at the playhead with the value shown now
+    bool f_RemoveKeyHere(animed::eChannel l_eC);
+    bool f_SetEaseHere(animed::eChannel l_eC, const toms::anim::sEase& l_oE);   // key at/before the playhead
     // A sprite picked in the Sprites dock ("id:name"): rest sprite, or a sprite key at the playhead (auto-key).
     bool f_AssignSprite(const QString& l_oRef);
 
@@ -216,23 +216,23 @@ public:
     // when it animates none; never a new track), else that one.
     bool f_InsertKeys(float l_fT, int l_iChannel);
     bool f_DeleteKeys(const std::vector<float>& l_vTimes, int l_iChannel);   // channel < 0 = all channels
-    bool f_SetCell(float l_fT, animed::Channel l_eC, const animed::Value& l_oV, bool l_bTogether);
-    bool f_RemoveCell(float l_fT, animed::Channel l_eC);
+    bool f_SetCell(float l_fT, animed::eChannel l_eC, const animed::sValue& l_oV, bool l_bTogether);
+    bool f_RemoveCell(float l_fT, animed::eChannel l_eC);
     // Moves whole rows; on a clash nothing changes and `conflict` says where.
     bool f_MoveRows(const std::vector<float>& l_vFrom, const std::vector<float>& l_vTo, QString* l_pConflict, const QString& l_oText = QString());
-    bool f_MoveChannelKey(animed::Channel l_eC, float l_fFrom, float l_fTo, QString* l_pConflict);
+    bool f_MoveChannelKey(animed::eChannel l_eC, float l_fFrom, float l_fTo, QString* l_pConflict);
     bool f_Rescale(float l_fNewDuration, bool l_bWholeClip, QString* l_pError);
     // channel Color with alphaOnly: only alpha ramps, the colour keeps what it shows.
-    bool f_Ramp(const std::vector<float>& l_vTimes, animed::Channel l_eC, const animed::Value& l_oFirst, const animed::Value& l_oLast, bool l_bAlphaOnly);
+    bool f_Ramp(const std::vector<float>& l_vTimes, animed::eChannel l_eC, const animed::sValue& l_oFirst, const animed::sValue& l_oLast, bool l_bAlphaOnly);
     bool f_Fade(const std::vector<float>& l_vTimes, bool l_bIn);
     bool f_SpriteSequence(const std::vector<float>& l_vTimes, const QStringList& l_oSprites);
     // One sprite key per reference on the selected node, at start, start + gap, ... (keys already
     // at those times are replaced). extendClip: a fixed clip length grows to the last key.
     bool f_InsertSpriteSequence(float l_fStart, float l_fGap, const QStringList& l_oSprites, bool l_bExtendClip);
-    bool f_SetEaseRows(const std::vector<float>& l_vTimes, const toms::anim::Ease& l_oE);
+    bool f_SetEaseRows(const std::vector<float>& l_vTimes, const toms::anim::sEase& l_oE);
 
     // ---- structure ----
-    bool f_AddNode(const NodePath& l_vParent, toms::anim::Node l_oNode, const QString& l_oText);   // selects it
+    bool f_AddNode(const NodePath& l_vParent, toms::anim::sNode l_oNode, const QString& l_oText);   // selects it
     bool f_AddSpriteNode(const NodePath& l_vParent, const QString& l_oSprite, const glm::vec2& l_v2Pos);
     bool f_DeleteNode(const NodePath& l_vPath);
     bool f_DuplicateNode(const NodePath& l_vPath);   // the copy's names made unique, its skins pointed at its own bones
@@ -258,10 +258,10 @@ public:
     bool f_SetLatticeSize(int l_iCols, int l_iRows);
     // The grid a node's sprite (the one at the playhead) is cut on: its meshGrid, or the cells 8-pixel cells make.
     // False when no atlas has the sprite.
-    bool f_MeshGridOf(const toms::anim::Node& l_oN, int& l_iCols, int& l_iRows) const;
+    bool f_MeshGridOf(const toms::anim::sNode& l_oN, int& l_iCols, int& l_iRows) const;
     // Atlas i's meshes: its mesh file with every mesh this file's clips need (each skinned or deformed node's sprite on
     // its grid, cut from the atlas's pixels as the clips change). Saving adds those to the atlas's mesh file.
-    const toms::SpriteMeshFile& f_AtlasMeshes(int l_iI) const { return m_vAtlases[size_t(l_iI)]->m_oMeshes; }
+    const toms::sSpriteMeshFile& f_AtlasMeshes(int l_iI) const { return m_vAtlases[size_t(l_iI)]->m_oMeshes; }
     bool f_PasteNode(const NodePath& l_vParent, int l_iIndex, const QString& l_oText);
     bool f_RenameNode(const NodePath& l_vPath, const QString& l_oName);
     bool f_MoveNode(const NodePath& l_vFrom, const NodePath& l_vToParent, int l_iIndex);   // reparent / reorder
@@ -288,36 +288,36 @@ signals:
     void f_Message(const QString& l_oText);
 
 private:
-    friend class AnimCommand;
-    void f_RestoreState(const AnimState& l_oS);   // undo / redo
-    void f_Reset(AnimState l_oS, const QString& l_oPath);
+    friend class cAnimCommand;
+    void f_RestoreState(const sAnimState& l_oS);   // undo / redo
+    void f_Reset(sAnimState l_oS, const QString& l_oPath);
     void f_LoadAtlases(bool l_bForce);
-    static std::vector<toms::anim::AtlasRef> f_StoredAtlases(const AnimState& l_oS, const QString& l_oFilePath);
-    void f_FixSelection(AnimState& l_oS) const;
-    bool f_EditNodeIf(const NodePath& l_vPath, const QString& l_oText, const std::function<bool(toms::anim::Node&)>& l_fnChange,
+    static std::vector<toms::anim::sAtlasRef> f_StoredAtlases(const sAnimState& l_oS, const QString& l_oFilePath);
+    void f_FixSelection(sAnimState& l_oS) const;
+    bool f_EditNodeIf(const NodePath& l_vPath, const QString& l_oText, const std::function<bool(toms::anim::sNode&)>& l_fnChange,
                     const QString& l_oMergeKey = QString());
 
-    AnimState m_oState;
+    sAnimState m_oState;
     QString m_oFilePath;
     QUndoStack* m_pUndo;
     float m_fTime = 0;
-    toms::anim::Clip m_oClipBase;     // see clipModified()
+    toms::anim::sClip m_oClipBase;     // see clipModified()
     int m_iClipBaseIndex = -1;
     void f_MarkClipBase();
     float m_fPreview = -1;   // see previewTime()
     std::optional<NodePath> m_optSolo;
     QString m_oPreviewCharacter;                       // setPreviewCharacter
     QString m_oHeldPath;                               // setHeldFile
-    toms::anim::AnimFile m_oHeld;
-    mutable toms::anim::Clip m_oFitSource, m_oFitted;   // drawClip's cache: the clip it was made from, and the copy
+    toms::anim::sAnimFile m_oHeld;
+    mutable toms::anim::sClip m_oFitSource, m_oFitted;   // drawClip's cache: the clip it was made from, and the copy
     mutable QString m_oFitFor;
     mutable bool m_bFitValid = false;
-    mutable std::map<std::string, toms::SpriteBox> m_mapBoxes;   // sprites' visible pixels, by reference (fitting)
+    mutable std::map<std::string, toms::sSpriteBox> m_mapBoxes;   // sprites' visible pixels, by reference (fitting)
     bool m_bAutoKey = true;
     bool m_bKeyTogether = false;
 
-    std::vector<std::shared_ptr<LoadedAtlas>> m_vAtlases;   // = m_state.atlasesAbs
-    toms::anim::AtlasSet m_oAtlasSet;
+    std::vector<std::shared_ptr<sLoadedAtlas>> m_vAtlases;   // = m_state.atlasesAbs
+    toms::anim::sAtlasSet m_oAtlasSet;
     void f_UpdateMeshes();                    // each atlas's meshes for the current file
     bool f_SaveMeshes(QString* l_pError);        // adds this file's meshes to its atlases' mesh files
     std::vector<std::pair<int, int>> m_vTextures;           // texture id -> (atlas, page)
@@ -329,10 +329,10 @@ private:
 
 // The one undo command: the whole state before and after an edit (an .anim is small; snapshots
 // are simpler to get right than one inverse per kind of edit).
-class AnimCommand : public QUndoCommand
+class cAnimCommand : public QUndoCommand
 {
 public:
-    AnimCommand(AnimDocument* l_pDoc, const QString& l_oText, AnimState l_oBefore, AnimState l_oAfter, const QString& l_oMergeKey);
+    cAnimCommand(cAnimDocument* l_pDoc, const QString& l_oText, sAnimState l_oBefore, sAnimState l_oAfter, const QString& l_oMergeKey);
     void undo() override;
     void redo() override;
     int id() const override { return m_iId; }
@@ -340,8 +340,8 @@ public:
 
 private:
     static constexpr qint64 m_i64MergeWindowMs = 1500;
-    AnimDocument* m_pDoc;
-    AnimState m_oBefore, m_oAfter;
+    cAnimDocument* m_pDoc;
+    sAnimState m_oBefore, m_oAfter;
     QString m_oMergeKey;
     int m_iId = -1;
     qint64 m_i64Time = 0;

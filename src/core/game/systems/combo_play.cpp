@@ -6,8 +6,8 @@
 
 namespace toms {
 
-ComboSettings f_ComboSettings(const WeaponPlay& l_oW, int l_iWeaponLevel) {
-    ComboSettings l_oS;
+sComboSettings f_ComboSettings(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
+    sComboSettings l_oS;
     l_oS.m_iPoints = std::max(1, f_WeaponLevelEntry(l_oW, l_iWeaponLevel).m_iPoints);
     l_oS.m_bTurnBack = l_oW.m_bTurnBack;
     l_oS.m_iSweepMs = l_oW.m_iSweepMs;
@@ -21,7 +21,7 @@ ComboSettings f_ComboSettings(const WeaponPlay& l_oW, int l_iWeaponLevel) {
     return l_oS;
 }
 
-void ComboPlay::f_Start(const ComboSettings& l_oS, float l_fCharge) {
+void cComboPlay::f_Start(const sComboSettings& l_oS, float l_fCharge) {
     m_oS = l_oS;
     m_oS.m_iPoints = std::max(1, m_oS.m_iPoints);
     m_fCharge = std::clamp(l_fCharge, 0.0f, 1.0f);
@@ -37,14 +37,14 @@ void ComboPlay::f_Start(const ComboSettings& l_oS, float l_fCharge) {
     m_vOrder.clear();
     m_iLastNear = -1;
     m_vEntered.clear();
-    m_oResult = ComboResult();
+    m_oResult = sComboResult();
     m_bRunning = true;
     m_bDone = false;
 }
 
-int ComboPlay::f_Hits() const { return (int)std::count(m_vHit.begin(), m_vHit.end(), true); }
+int cComboPlay::f_Hits() const { return (int)std::count(m_vHit.begin(), m_vHit.end(), true); }
 
-void ComboPlay::f_Finish(bool l_bFailed) {
+void cComboPlay::f_Finish(bool l_bFailed) {
     m_bRunning = false;
     m_bDone = true;
     m_oResult.m_iHits = l_bFailed ? 0 : f_Hits();
@@ -53,7 +53,7 @@ void ComboPlay::f_Finish(bool l_bFailed) {
     m_oResult.m_bFailed = l_bFailed;
 }
 
-void ComboPlay::f_Update(int l_iDtMs) {
+void cComboPlay::f_Update(int l_iDtMs) {
     if (!m_bRunning || l_iDtMs <= 0) return;
     m_iWaitMs = std::max(0, m_iWaitMs - l_iDtMs);
     m_fPos += float(m_iDir) * m_fSpeed * float(l_iDtMs);
@@ -71,12 +71,12 @@ void ComboPlay::f_Update(int l_iDtMs) {
     m_iLastNear = l_iNear;
 }
 
-float ComboPlay::f_Window() const {
+float cComboPlay::f_Window() const {
     const float l_fGap = 1.0f / float(m_oS.m_iPoints + 1);   // between two points (and from an end to the first)
     return std::min(std::max(m_oS.m_fHitWindow, m_fSpeed * float(m_oS.m_iHitWindowMs)), 0.45f * l_fGap);
 }
 
-int ComboPlay::f_NearPoint() const {
+int cComboPlay::f_NearPoint() const {
     if (!m_bRunning) return -1;
     const float l_fW = f_Window();
     int l_iBest = -1;
@@ -88,14 +88,14 @@ int ComboPlay::f_NearPoint() const {
     return l_iBest;
 }
 
-std::vector<int> ComboPlay::f_TakeEntered() {
+std::vector<int> cComboPlay::f_TakeEntered() {
     std::vector<int> l_vOut;
     l_vOut.swap(m_vEntered);
     return l_vOut;
 }
 
-ComboPlay::Tap ComboPlay::f_Tap() {
-    if (!m_bRunning || m_iWaitMs > 0) return Tap::Ignored;
+cComboPlay::eTap cComboPlay::f_Tap() {
+    if (!m_bRunning || m_iWaitMs > 0) return eTap::Ignored;
     // The nearest point not hit yet, within its window -- or passed a moment ago (lateMs).
     const float l_fW = f_Window(), l_fLate = l_fW + m_fSpeed * float(m_oS.m_iLateMs);
     int l_iBest = -1;
@@ -114,12 +114,12 @@ ComboPlay::Tap ComboPlay::f_Tap() {
         m_vOrder.push_back(l_iBest);
         m_iMissesInRow = 0;
         if (f_Hits() == m_oS.m_iPoints) f_Finish(false);
-        return Tap::Hit;
+        return eTap::Hit;
     }
     m_iMissesInRow++;
     if (m_iMissesInRow >= 2) {   // two misses in a row: a fail
         f_Finish(true);
-        return Tap::Miss;
+        return eTap::Miss;
     }
     // The combo goes back: the newest hits are lost (all of them for "to the start").
     int l_iBack = m_oS.m_iMissBack < 0 ? (int)m_vOrder.size() : std::min(m_oS.m_iMissBack, (int)m_vOrder.size());
@@ -128,7 +128,7 @@ ComboPlay::Tap ComboPlay::f_Tap() {
         m_vOrder.pop_back();
     }
     m_iWaitMs = m_oS.m_iMissWaitMs;
-    return Tap::Miss;
+    return eTap::Miss;
 }
 
 } // namespace toms

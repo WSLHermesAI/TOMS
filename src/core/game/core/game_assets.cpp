@@ -16,19 +16,19 @@ using namespace toms::game_detail;
 // itself): media/atlas/game.atlas + game.png for the original art, media/styles/<id>/atlas/ for each art style.
 // Sprites keep their own sizes; the .atlas carries child sprites, pivots, 9-slices and tags (spriteAtlas_). Every
 // sprite in SPRITE_ORDER must be in it, on its first page.
-bool Game::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
-    const std::string l_strDir = toms::res::ResourceManager::f_DirOf(l_iStyle > 0 ? f_PathFor(toms::pattern::g_pszStyleAtlas, m_vArtStyles[l_iStyle].m_strId)
+bool cGame::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
+    const std::string l_strDir = toms::res::cResourceManager::f_DirOf(l_iStyle > 0 ? f_PathFor(toms::pattern::g_pszStyleAtlas, m_vArtStyles[l_iStyle].m_strId)
                                                                    : f_PathOf(toms::key::g_pszAtlasGame));
     std::string l_strText;
     if (!toms::f_VfsReadAll(l_strDir + "game.atlas", l_strText)) return false;
-    toms::AtlasFile l_oAtlas;
+    toms::sAtlasFile l_oAtlas;
     std::string l_strErr;
     if (!toms::f_ParseAtlas(l_strText, l_oAtlas, &l_strErr) || l_oAtlas.m_vPages.empty()) {
         std::fprintf(stderr, "[assets] %sgame.atlas: %s\n", l_strDir.c_str(), l_strErr.empty() ? "no pages" : l_strErr.c_str());
         return false;
     }
     for (int l_iI = 0; l_iI < g_iNSPRITES; l_iI++) {
-        const toms::AtlasRegion* l_pR = l_oAtlas.f_Find(g_arrSPRITEORDER[l_iI]);
+        const toms::sAtlasRegion* l_pR = l_oAtlas.f_Find(g_arrSPRITEORDER[l_iI]);
         if (!l_pR || l_pR->m_iPage != 0) {
             std::fprintf(stderr, "[assets] %sgame.atlas has no sprite '%s'%s\n", l_strDir.c_str(),
                          g_arrSPRITEORDER[l_iI], l_pR ? " on its first page" : "");
@@ -57,7 +57,7 @@ bool Game::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
     m_vSpriteUVs.assign(g_iNSPRITES, {});
     m_vSpriteTrim.assign(g_iNSPRITES, {0.0f, 0.0f, 1.0f, 1.0f});
     for (int l_iI = 0; l_iI < g_iNSPRITES; l_iI++) {
-        const toms::AtlasRegion* l_pR = l_oAtlas.f_Find(g_arrSPRITEORDER[l_iI]);
+        const toms::sAtlasRegion* l_pR = l_oAtlas.f_Find(g_arrSPRITEORDER[l_iI]);
         std::copy(l_pR->m_arrUv, l_pR->m_arrUv + 4, m_vSpriteUVs[l_iI].begin());
         if (l_pR->m_iOrigW > 0 && l_pR->m_iOrigH > 0)
             m_vSpriteTrim[l_iI] = {(float)l_pR->m_iOffX / l_pR->m_iOrigW, (float)l_pR->m_iOffY / l_pR->m_iOrigH, (float)l_pR->m_iW / l_pR->m_iOrigW, (float)l_pR->m_iH / l_pR->m_iOrigH};
@@ -66,7 +66,7 @@ bool Game::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
     // Every sprite's visible box (its pixels with alpha): how character clips are fitted to a character
     // (anim_clip.h fitCharacter, docs/engine/05_ANIMATION.md "Characters").
     m_mapSpriteBoxes.clear();
-    for (const toms::AtlasRegion& l_oR : l_oAtlas.m_vRegions) {
+    for (const toms::sAtlasRegion& l_oR : l_oAtlas.m_vRegions) {
         if (l_oR.m_iPage != 0 || l_oR.m_bChild || l_oR.m_bRotated || l_oR.m_iX < 0 || l_oR.m_iY < 0 || l_oR.m_iX + l_oR.m_iW > l_iW || l_oR.m_iY + l_oR.m_iH > l_iH) continue;
         m_mapSpriteBoxes[l_oR.m_strName] = toms::f_VisibleBox(l_vPx.data() + ((size_t)l_oR.m_iY * l_iW + l_oR.m_iX) * 4, l_iW, l_oR.m_iW, l_oR.m_iH, l_oR.m_iOffX, l_oR.m_iOffY,
                                                 l_oR.m_iOrigW, l_oR.m_iOrigH);
@@ -74,7 +74,7 @@ bool Game::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
     // Every other sprite on the page (the new monsters, NPCs, items, doors, floor themes ...) is drawable by its name
     // too: a type's or an object's "sprite" can be any of them (docs/engine/14_AI_SPRITES.md). Only the first page is the
     // renderer's sprite texture, so sprites on a further page are not.
-    for (const toms::AtlasRegion& l_oR : l_oAtlas.m_vRegions) {
+    for (const toms::sAtlasRegion& l_oR : l_oAtlas.m_vRegions) {
         if (l_oR.m_iPage != 0 || m_mapIdToLayer.count(l_oR.m_strName)) continue;
         m_mapIdToLayer[l_oR.m_strName] = (int)m_vSpriteUVs.size();
         m_vSpriteUVs.push_back({l_oR.m_arrUv[0], l_oR.m_arrUv[1], l_oR.m_arrUv[2], l_oR.m_arrUv[3]});
@@ -108,7 +108,7 @@ bool Game::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
 // (refreshArtStyle). The atlases are cooked from art_raw/ by tools/atlas (art_raw/atlas/game.atlasproj); the game
 // ships only them, never the raw PNGs. A style whose atlas is missing falls back to the original art. On failure
 // the previous atlas and loadedArtStyle_ stay as they were.
-bool Game::f_LoadSpriteAtlas(int l_iStyle) {
+bool cGame::f_LoadSpriteAtlas(int l_iStyle) {
     if (l_iStyle < 0 || l_iStyle >= (int)m_vArtStyles.size()) l_iStyle = 0;
     if (f_LoadPrebuiltSpriteAtlas(l_iStyle)) return true;
     if (l_iStyle > 0) {
@@ -123,13 +123,13 @@ bool Game::f_LoadSpriteAtlas(int l_iStyle) {
 // The chosen style (Settings) takes effect only while the title screen is up -- nothing from a run
 // is on screen then. Called when the title reopens (returnToTitle) and right after the choice was
 // made on the title's own Settings page (applyArtStyle). Restarting the game also applies it.
-void Game::f_RefreshArtStyle() {
+void cGame::f_RefreshArtStyle() {
     if (!m_pRen || !m_oTitle.f_IsOpen()) return;
     const int l_iChosen = f_ChosenArtStyle();
     if (l_iChosen != m_iLoadedArtStyle) f_LoadSpriteAtlas(l_iChosen);
 }
 
-bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
+bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_strDataDir = l_strAssetDir;
     // Create the renderer: bgfx on every platform (src/game/compat/renderer.h). The host
     // (GameSession) owns the window and frees the renderer.
@@ -137,7 +137,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
     m_pRen->f_Init(1280, 720);   // size ignored by the bgfx renderer: the host sets the backbuffer size
     // The resource cache (docs/engine/12_RESOURCE_MANAGER.md). Any ".../atlas/game.atlas" a clip or effect names -- the
     // original art's or a style's -- is the sprite atlas loaded now (provideSpriteAtlas), so they follow the art style.
-    m_upRes = std::make_unique<toms::res::ResourceManager>(m_pRen);
+    m_upRes = std::make_unique<toms::res::cResourceManager>(m_pRen);
     // Every file the game needs by key (assets/media/resources.json); a key or a path under assets/media is how code
     // asks for one (res_->get<T>). A missing one is said on screen.
     m_upRes->f_SetRoot(l_strAssetDir);
@@ -149,7 +149,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
         const std::string l_strName = l_strPath.substr(l_nSlash == std::string::npos ? 0 : l_nSlash + 1);
         const std::string l_strParent = l_nSlash == std::string::npos ? std::string() : l_strPath.substr(0, l_nSlash);
         if (l_strName == "game.atlas" && l_strParent.size() >= 5 && l_strParent.compare(l_strParent.size() - 5, 5, "atlas") == 0)
-            return std::string(toms::res::ResourceManager::m_pszSpriteAtlas);
+            return std::string(toms::res::cResourceManager::m_pszSpriteAtlas);
         return l_strPath;
     });
     // Art styles (Settings > art style; art_styles.h): start with the one settings.json names.
@@ -189,7 +189,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
         if (l_jBj.is_object()) {
             m_fBarSlowScale = std::max(0.0f, l_jBj.value(toms::field::g_pszBarSlowSpeedScale, 1.0f));
             m_fBarFastScale = std::max(0.05f, l_jBj.value(toms::field::g_pszBarFastSpeedScale, 1.0f));
-            m_iBarCooldownMs = std::max(0, l_jBj.value(toms::field::g_pszBarCooldownMs, (int)CombatState::m_iBarCooldownMs));
+            m_iBarCooldownMs = std::max(0, l_jBj.value(toms::field::g_pszBarCooldownMs, (int)sCombatState::m_iBarCooldownMs));
             m_oCombat.m_oRules = toms::f_CombatRulesFromJson(l_jBj, m_oCombat.m_oRules);   // attack_pause_ms, attack_holds_foe_fire, combo_holds_monsters
             m_iHitNumberDelayMs = std::max(0, l_jBj.value(toms::field::g_pszHitNumberDelayMs, m_iHitNumberDelayMs));
             m_jBattleJson = l_jBj;
@@ -202,7 +202,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
             }
             m_oCellRules = toms::f_CellRulesFromJson(l_jBj);
             m_oMonsterMp = toms::f_MonsterMpFromJson(l_jBj);   // a monster's MP (its special attacks cost it)
-            m_oRun.f_SetBaseSuperMax(l_jBj.value(toms::field::g_pszSuperPoints, toms::RunStoryState::m_iDefaultSuperMax));   // the ultimate's points
+            m_oRun.f_SetBaseSuperMax(l_jBj.value(toms::field::g_pszSuperPoints, toms::cRunStoryState::m_iDefaultSuperMax));   // the ultimate's points
             m_oTutorial = toms::f_TutorialFromJson(l_jBj);     // the new game's trial fight (docs/gameplay/19 B6)
             f_LoadTowerRules();                                // data/tower_run.json, the stamina file (docs/gameplay/27 §3)
             m_oTouchSettings = toms::f_TouchPlayFromJson(l_jBj);   // the plays' numbers (docs/gameplay/16 §3)
@@ -249,7 +249,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
         if (l_strK.empty() || l_strK[0] == '_' || !l_jV.is_object()) continue;
         m_mapItemDefs[l_strK] = l_jV;
         if (f_IsGearType(l_jV.value(toms::field::g_pszType, std::string()))) {
-            toms::EquipmentDefinition l_oD = toms::f_EquipmentFromJson(l_jV);
+            toms::sEquipmentDefinition l_oD = toms::f_EquipmentFromJson(l_jV);
             l_oD.m_strId = l_strK;
             m_mapEquipmentDefs[l_strK] = l_oD;
         }
@@ -271,7 +271,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
         nlohmann::json l_jSj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStats));
         if (l_jSj.contains(toms::field::g_pszAttributes) && l_jSj[toms::field::g_pszAttributes].is_array())
             for (const auto& l_jA : l_jSj[toms::field::g_pszAttributes]) {
-                AttrDef l_oD;
+                sAttrDef l_oD;
                 l_oD.m_strId = l_jA.value(toms::field::g_pszId, std::string());
                 if (l_oD.m_strId.empty()) continue;
                 l_oD.m_strShortName = l_jA.value(toms::field::g_pszShort, l_oD.m_strId);
@@ -326,7 +326,7 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
     // S3.5: the 70-floor tower (data/story/floors/*.json) as the run's progression source. Loaded
     // once here; empty when the data is absent, and every use is guarded, so such a checkout plays
     // the eleven hand-authored stages exactly as before.
-    m_oFloors = toms::FloorTable::f_LoadFromDirectory(f_PathOf(toms::key::g_pszFolderFloors));
+    m_oFloors = toms::cFloorTable::f_LoadFromDirectory(f_PathOf(toms::key::g_pszFolderFloors));
     f_LoadStairLocks();   // Q7: the stairs the floors lock behind events (needs the event pools, loaded above)
     if (m_oFloors.f_Empty()) {
         fprintf(stderr, "[assets] floor table: absent -- playing the hand-authored stages only\n");
@@ -370,21 +370,21 @@ bool Game::f_LoadAssets(const std::string& l_strAssetDir) {
     return true;
 }
 
-void Game::f_ResourceMissing(const std::string& l_strName, const std::string& l_strPath, const std::string& l_strError) {
+void cGame::f_ResourceMissing(const std::string& l_strName, const std::string& l_strPath, const std::string& l_strError) {
     std::fprintf(stderr, "[res] missing: %s (%s): %s\n", l_strName.c_str(), l_strPath.c_str(), l_strError.c_str());
     std::string l_strMsg = m_oLocale.f_Tr(toms::text::g_pszResMissing);
     l_strMsg = l_strMsg == toms::text::g_pszResMissing || l_strMsg.empty() ? "Missing file: " + l_strName : toms::f_FillText(l_strMsg, {{toms::field::g_pszFile, l_strName}});
     if (std::find(m_vResourceMessages.begin(), m_vResourceMessages.end(), l_strMsg) == m_vResourceMessages.end()) m_vResourceMessages.push_back(l_strMsg);
 }
 
-int Game::f_SpriteLayer(const std::string& l_strId) const {
+int cGame::f_SpriteLayer(const std::string& l_strId) const {
     auto l_itIt = m_mapIdToLayer.find(l_strId);
     if (l_itIt == m_mapIdToLayer.end()) l_itIt = m_mapIdToLayer.find("floor");   // a sprite the atlas lacks draws as floor, as before
     return l_itIt == m_mapIdToLayer.end() ? 0 : l_itIt->second;
 }
 
 // UV rect for a sprite: from the prebuilt atlas, or its cell in the uniform grid atlas.
-void Game::f_SpriteUV(int l_iLayer, float l_arrUv[4]) const {
+void cGame::f_SpriteUV(int l_iLayer, float l_arrUv[4]) const {
     if (l_iLayer >= 0 && l_iLayer < (int)m_vSpriteUVs.size()) {
         std::copy(m_vSpriteUVs[l_iLayer].begin(), m_vSpriteUVs[l_iLayer].end(), l_arrUv);
         return;
@@ -396,18 +396,18 @@ void Game::f_SpriteUV(int l_iLayer, float l_arrUv[4]) const {
     l_arrUv[0]=l_fU0; l_arrUv[1]=l_fV0; l_arrUv[2]=l_fU1; l_arrUv[3]=l_fV1;
 }
 
-std::string Game::f_StatusKeyAt(int l_iX, int l_iY) const {
-    for (const Entity& l_oE : m_oSt.m_vEntities)
+std::string cGame::f_StatusKeyAt(int l_iX, int l_iY) const {
+    for (const sEntity& l_oE : m_oSt.m_vEntities)
         if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && !l_oE.m_strUid.empty()) return toms::f_EntityStatusKey(m_oSt.m_strId, l_iX, l_iY, l_oE.m_strUid);
     // a monster that moved (docs/gameplay/31): its status stays at the tile the stage file put it on
-    for (const Entity& l_oE : m_oSt.m_vEntities)
+    for (const sEntity& l_oE : m_oSt.m_vEntities)
         if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && !l_oE.m_bConsumed && l_oE.m_iHomeX >= 0 && (l_oE.m_iHomeX != l_iX || l_oE.m_iHomeY != l_iY))
             return toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iHomeX, l_oE.m_iHomeY);
     return toms::f_EntityStatusKey(m_oSt.m_strId, l_iX, l_iY);
 }
 
-void Game::f_MigrateStatusKeys() {
-    for (const Entity& l_oE : m_oSt.m_vEntities) {
+void cGame::f_MigrateStatusKeys() {
+    for (const sEntity& l_oE : m_oSt.m_vEntities) {
         const std::string l_strNow = toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iX, l_oE.m_iY, l_oE.m_strUid);
         if (m_mapEntityStatus.count(l_strNow)) continue;
         // the keys this object may have been saved under: its position, by the floor id or by the stage file's name
@@ -422,14 +422,14 @@ void Game::f_MigrateStatusKeys() {
     }
 }
 
-void Game::f_LoadStage(const std::string& l_strId, StageArrival l_eArrival) {
+void cGame::f_LoadStage(const std::string& l_strId, eStageArrival l_eArrival) {
     f_LoadStageNow(l_strId, l_eArrival);
     // The web (docs/engine/26 §4.2): every floor change checks the floor's files, "讀取資料中…請稍候", and downloads
     // what is missing before the floor shows.
     f_GateOn(f_FloorParts(m_oSt), false);
 }
 
-std::string Game::f_StagePathFor(const std::string& l_strId) const {
+std::string cGame::f_StagePathFor(const std::string& l_strId) const {
     // Resolve the stage JSON. Data ids in connect.up/down use "stage_02" (underscore)
     // while the shipped files are named "stage02.json" (no underscore) — and the
     // initial load uses "stage01". Normalize so both forms resolve instead of
@@ -466,13 +466,13 @@ std::string Game::f_StagePathFor(const std::string& l_strId) const {
     return l_strPath;
 }
 
-void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
+void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival) {
     const std::string l_strFromStage = m_oSt.m_strId;   // the floor being left: arriving by stairs lands on the stair back to it
     m_oFloor.f_Clear();   // the objects of the floor being left (a door opening on it stops)
     f_CancelWalk();   // a click-to-move route belongs to the old floor
     m_strCurStage = l_strId;
     const std::string l_strPath = f_StagePathFor(l_strId);
-    const toms::FloorInfo* l_pFloor = m_oFloors.f_Find(l_strId);
+    const toms::sFloorInfo* l_pFloor = m_oFloors.f_Find(l_strId);
     const bool l_bIsFloor = (l_pFloor != nullptr);
     m_oSt = f_ParseStage(l_strPath, m_oLocale);
     m_strCurFloorId = l_bIsFloor ? l_strId : std::string();
@@ -525,7 +525,7 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
         m_oSt.m_vStairs = l_pFloor->m_vStairs;
         m_oSt.m_strUp.clear();
         m_oSt.m_strDown.clear();
-        for (const toms::StairLink& l_oS : m_oSt.m_vStairs) {
+        for (const toms::sStairLink& l_oS : m_oSt.m_vStairs) {
             std::string& l_strFirst = l_oS.m_bUp ? m_oSt.m_strUp : m_oSt.m_strDown;
             if (l_strFirst.empty()) l_strFirst = l_oS.m_strTo;
         }
@@ -533,7 +533,7 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
         m_oSt.m_vStairs = toms::f_DefaultStairLinks(m_oSt.m_strUp, m_oSt.m_strDown);
     }
     toms::f_PlaceStairLinks(m_oSt.m_vStairs, m_oSt.m_vTiles, m_oSt.m_mapLegend);
-    for (const toms::StairLink& l_oS : m_oSt.m_vStairs)   // W38: remembered, so the Events tab can say where a stair is from any floor
+    for (const toms::sStairLink& l_oS : m_oSt.m_vStairs)   // W38: remembered, so the Events tab can say where a stair is from any floor
         if (l_oS.m_iX >= 0) m_mapStairSpots[m_oSt.m_strId + ">" + l_oS.m_strTo] = {l_oS.m_iX, l_oS.m_iY};
     for (auto& l_oE : m_oSt.m_vEntities)   // a "stairs_up:F96" tile is a plain stair tile now
         for (const char* l_pszK : {toms::field::g_pszStairsUp, toms::field::g_pszStairsDown})
@@ -549,7 +549,7 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
         for (int l_iX = 0; l_iX < (int)m_oSt.m_vTiles[l_iY].size(); ++l_iX) {
             const char l_cC = m_oSt.m_vTiles[l_iY][l_iX];
             if ((l_cC == 'y' || l_cC == 'b' || l_cC == 'r') &&
-                toms::f_GetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iX, l_iY)) == toms::EntityStatus::Opened) {
+                toms::f_GetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iX, l_iY)) == toms::eEntityStatus::Opened) {
                 m_oSt.m_vTiles[l_iY][l_iX] = '.';
                 for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind("door:", 0) == 0) l_oE.m_bConsumed = true;
             }
@@ -561,9 +561,9 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
         bool l_bIsItem = l_oE.m_strKind.rfind("item:", 0) == 0 || l_oE.m_strKind.rfind("event:", 0) == 0;
         const bool l_bIsGate = l_oE.m_strKind.rfind("gate:", 0) == 0;   // a gate opened with its key stays open
         if (!l_bIsMonster && !l_bIsItem && !l_bIsGate) continue;
-        toms::EntityStatus l_eWant = l_bIsMonster ? toms::EntityStatus::Defeated : l_bIsGate ? toms::EntityStatus::Opened
-                                                                                     : toms::EntityStatus::Collected;
-        toms::EntityStatus l_eHave = toms::f_GetEntityStatus(m_mapEntityStatus, toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iX, l_oE.m_iY, l_oE.m_strUid));
+        toms::eEntityStatus l_eWant = l_bIsMonster ? toms::eEntityStatus::Defeated : l_bIsGate ? toms::eEntityStatus::Opened
+                                                                                     : toms::eEntityStatus::Collected;
+        toms::eEntityStatus l_eHave = toms::f_GetEntityStatus(m_mapEntityStatus, toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iX, l_oE.m_iY, l_oE.m_strUid));
         if (l_eHave == l_eWant) {
             l_oE.m_bConsumed = true;
             m_oSt.m_vTiles[l_oE.m_iY][l_oE.m_iX] = '.';
@@ -577,9 +577,9 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
     int l_iBigCount = 0;
     for (auto& l_oE : m_oSt.m_vEntities) {
         auto l_itIt = m_mapTypeFootprints.find(l_oE.m_strKind);
-        toms::FootprintSpec l_oTypeSpec = (l_itIt == m_mapTypeFootprints.end()) ? toms::FootprintSpec{} : l_itIt->second;
-        toms::FootprintSpec l_oSpec = toms::f_ResolveFootprint(
-            toms::FootprintSpec{l_oE.m_oFp, l_oE.m_bRoamer, l_oE.m_strDisplayName}, l_oE.m_bFpExplicit, l_oTypeSpec);
+        toms::sFootprintSpec l_oTypeSpec = (l_itIt == m_mapTypeFootprints.end()) ? toms::sFootprintSpec{} : l_itIt->second;
+        toms::sFootprintSpec l_oSpec = toms::f_ResolveFootprint(
+            toms::sFootprintSpec{l_oE.m_oFp, l_oE.m_bRoamer, l_oE.m_strDisplayName}, l_oE.m_bFpExplicit, l_oTypeSpec);
         l_oE.m_oFp = l_oSpec.m_oFp;
         l_oE.m_bRoamer = l_oSpec.m_bRoamer;
         l_oE.m_strDisplayName = l_oSpec.m_strName;
@@ -594,11 +594,11 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
     // Select) reproduces the same wander, so a chase stays reproducible instead of being noise.
     m_vRoamers.clear();
     for (int l_iI = 0; l_iI < (int)m_oSt.m_vEntities.size(); ++l_iI) {
-        const Entity& l_oE = m_oSt.m_vEntities[l_iI];
+        const sEntity& l_oE = m_oSt.m_vEntities[l_iI];
         if (!l_oE.m_bRoamer || l_oE.m_bConsumed) continue;
         uint32_t l_uH = 2166136261u;   // FNV-1a over the stage id
         for (char l_cCh : m_oSt.m_strId) { l_uH ^= (unsigned char)l_cCh; l_uH *= 16777619u; }
-        m_vRoamers.emplace_back(l_iI, toms::Roamer(l_oE.m_iX, l_oE.m_iY, l_oE.m_oFp, l_uH ^ (uint32_t)(l_iI * 2654435761u)));
+        m_vRoamers.emplace_back(l_iI, toms::cRoamer(l_oE.m_iX, l_oE.m_iY, l_oE.m_oFp, l_uH ^ (uint32_t)(l_iI * 2654435761u)));
         fprintf(stderr, "[stage] roamer '%s' (%dx%d) at (%d,%d) on %s\n",
                 l_oE.m_strId.c_str(), l_oE.m_oFp.m_iW, l_oE.m_oFp.m_iH, l_oE.m_iX, l_oE.m_iY, m_oSt.m_strId.c_str());
     }
@@ -646,11 +646,11 @@ void Game::f_LoadStageNow(const std::string& l_strId, StageArrival l_eArrival) {
     // '@'-or-default behavior -- falling back to whichever stair the floor does have if it has
     // no '@' (true for every floor except F01, the chain's head).
     m_oPl.m_iX = 1; m_oPl.m_iY = (int)m_oSt.m_iHeight - 2;
-    const char* l_pszWantKind = (l_eArrival == StageArrival::FromBelow) ? "stairs_down"
-                         : (l_eArrival == StageArrival::FromAbove) ? "stairs_up" : nullptr;
+    const char* l_pszWantKind = (l_eArrival == eStageArrival::FromBelow) ? "stairs_down"
+                         : (l_eArrival == eStageArrival::FromAbove) ? "stairs_up" : nullptr;
     bool l_bPlaced = false;
-    if (l_eArrival != StageArrival::Fresh) {   // the stair that leads back to the floor just left (05 section 3.3)
-        const int l_iI = toms::f_ArrivalStair(m_oSt.m_vStairs, l_strFromStage, l_eArrival == StageArrival::FromBelow);
+    if (l_eArrival != eStageArrival::Fresh) {   // the stair that leads back to the floor just left (05 section 3.3)
+        const int l_iI = toms::f_ArrivalStair(m_oSt.m_vStairs, l_strFromStage, l_eArrival == eStageArrival::FromBelow);
         if (l_iI >= 0) { m_oPl.m_iX = m_oSt.m_vStairs[l_iI].m_iX; m_oPl.m_iY = m_oSt.m_vStairs[l_iI].m_iY; l_bPlaced = true; }
     }
     if (!l_bPlaced && l_pszWantKind) {

@@ -16,14 +16,14 @@ class QToolBar;
 // removes it). Tools work on the selected rows: insert, delete, set time, even spacing, rescale,
 // ramp (MPDI AverageAssign), fade in / out, sprite sequence, set ease. "Key all channels together"
 // (MPDI rows): inserting or editing an interpolated cell keys every interpolated channel there.
-class AnimKeyListDock : public QDockWidget
+class cAnimKeyListDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    enum Column { ColIndex, ColTime, ColPos, ColRot, ColScale, ColColor, ColSprite, ColVisible, ColEvent, ColDeform, ColFx, ColTrail, ColEase, ColCount };
+    enum eColumn { ColIndex, ColTime, ColPos, ColRot, ColScale, ColColor, ColSprite, ColVisible, ColEvent, ColDeform, ColFx, ColTrail, ColEase, ColCount };
 
-    explicit AnimKeyListDock(AnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cAnimKeyListDock(cAnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
     // Where the sprite sequence comes from (the Sprites dock's selection).
     void f_SetSpriteSource(std::function<QStringList()> l_fnF) { m_fnSpriteSource = std::move(l_fnF); }
@@ -56,7 +56,7 @@ private:
     bool f_MoveWithShift(const std::vector<float>& l_vFrom, float l_fDelta, const QString& l_oText);
     void f_Warn(const QString& l_oText);
 
-    AnimDocument* m_pDoc;
+    cAnimDocument* m_pDoc;
     QTableWidget* m_pTable;
     QToolBar* m_pToolBar;
     QCheckBox* m_pTogether;
@@ -66,17 +66,17 @@ private:
 };
 
 // Event keys of the selected node: time + name, add / remove / edit inline.
-class AnimEventsDock : public QDockWidget
+class cAnimEventsDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    explicit AnimEventsDock(AnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cAnimEventsDock(cAnimDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
 private:
     void f_Rebuild();
 
-    AnimDocument* m_pDoc;
+    cAnimDocument* m_pDoc;
     QTableWidget* m_pTable;
     std::vector<float> m_vTimes;
     bool m_bUpdating = false;

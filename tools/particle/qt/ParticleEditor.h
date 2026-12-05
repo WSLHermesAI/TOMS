@@ -3,12 +3,12 @@
 #include <QObject>
 #include <QSettings>
 
-class EffectsDock;
-class FxSpritesDock;
-class InspectorDock;
-class ParticleDocument;
-class ParticlePlayback;
-class ParticleViewport;
+class cEffectsDock;
+class cFxSpritesDock;
+class cInspectorDock;
+class cParticleDocument;
+class cParticlePlayback;
+class cParticleViewport;
 class QAction;
 class QComboBox;
 class QDockWidget;
@@ -17,29 +17,29 @@ class QMainWindow;
 class QMenu;
 class QSpinBox;
 class QToolBar;
-class TimelineDock;
+class cTimelineDock;
 
 // The particle editor as a unit a host window installs (like AnimEditor): it owns the document
 // and the preview, and creates the viewport, the docks, the menus and the toolbars. The host
 // (ParticleMainWindow today, the studio app later) provides the QMainWindow, the theme and the
 // window settings, and asks maybeSave() before closing.
-class ParticleEditor : public QObject
+class cParticleEditor : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit ParticleEditor(QMainWindow* l_pHost);
+    explicit cParticleEditor(QMainWindow* l_pHost);
     void f_Install();
 
     QString f_Title() const;
     QMenu* f_ViewMenu() const { return m_pViewMenu; }
-    ParticleDocument* f_Document() const { return m_pDoc; }
-    ParticlePlayback* f_Playback() const { return m_pPlay; }
-    ParticleViewport* f_Viewport() const { return m_pViewport; }
-    EffectsDock* f_EffectsDock() const { return m_pEffects; }
-    InspectorDock* f_Inspector() const { return m_pInspector; }
-    TimelineDock* f_Timeline() const { return m_pTimeline; }
-    FxSpritesDock* f_SpritesDock() const { return m_pSprites; }
+    cParticleDocument* f_Document() const { return m_pDoc; }
+    cParticlePlayback* f_Playback() const { return m_pPlay; }
+    cParticleViewport* f_Viewport() const { return m_pViewport; }
+    cEffectsDock* f_EffectsDock() const { return m_pEffects; }
+    cInspectorDock* f_Inspector() const { return m_pInspector; }
+    cTimelineDock* f_Timeline() const { return m_pTimeline; }
+    cFxSpritesDock* f_SpritesDock() const { return m_pSprites; }
     QListWidget* f_ProblemsList() const { return m_pProblems; }
 
     bool f_OpenFile(const QString& l_oPath);
@@ -78,15 +78,15 @@ private:
     void f_UpdatePlayButton();
 
     QMainWindow* m_pHost;
-    ParticleDocument* m_pDoc;
-    class AutoBackup* m_pBackup = nullptr;
+    cParticleDocument* m_pDoc;
+    class cAutoBackup* m_pBackup = nullptr;
     QDockWidget* m_pHistory = nullptr;
-    ParticlePlayback* m_pPlay;
-    ParticleViewport* m_pViewport;
-    EffectsDock* m_pEffects = nullptr;
-    InspectorDock* m_pInspector = nullptr;
-    TimelineDock* m_pTimeline = nullptr;
-    FxSpritesDock* m_pSprites = nullptr;
+    cParticlePlayback* m_pPlay;
+    cParticleViewport* m_pViewport;
+    cEffectsDock* m_pEffects = nullptr;
+    cInspectorDock* m_pInspector = nullptr;
+    cTimelineDock* m_pTimeline = nullptr;
+    cFxSpritesDock* m_pSprites = nullptr;
     QDockWidget* m_pProblemsDock = nullptr;
     QListWidget* m_pProblems = nullptr;
 

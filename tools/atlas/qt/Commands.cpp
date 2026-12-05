@@ -7,7 +7,7 @@
 
 #include <climits>
 
-bool f_SameProjectState(const atlas::Project& l_oA, const atlas::Project& l_oB)
+bool f_SameProjectState(const atlas::sProject& l_oA, const atlas::sProject& l_oB)
 {
     if (l_oA.m_mapImages != l_oB.m_mapImages || l_oA.m_vVariants.size() != l_oB.m_vVariants.size()) return false;
     for (size_t l_nI = 0; l_nI < l_oA.m_vVariants.size(); l_nI++)
@@ -15,7 +15,7 @@ bool f_SameProjectState(const atlas::Project& l_oA, const atlas::Project& l_oB)
     return atlas::f_ProjectToJson(l_oA) == atlas::f_ProjectToJson(l_oB);
 }
 
-ProjectCommand::ProjectCommand(AtlasDocument* l_pDoc, const QString& l_oText, atlas::Project l_oBefore, atlas::Project l_oAfter,
+cProjectCommand::cProjectCommand(cAtlasDocument* l_pDoc, const QString& l_oText, atlas::sProject l_oBefore, atlas::sProject l_oAfter,
                                QStringList l_oSelectionBefore, QStringList l_oSelectionAfter, const QString& l_oMergeKey)
     : QUndoCommand(l_oText)
     , m_pDoc(l_pDoc)
@@ -29,13 +29,13 @@ ProjectCommand::ProjectCommand(AtlasDocument* l_pDoc, const QString& l_oText, at
 {
 }
 
-void ProjectCommand::undo() { m_pDoc->f_RestoreState(m_oBefore, m_oSelectionBefore); }
+void cProjectCommand::undo() { m_pDoc->f_RestoreState(m_oBefore, m_oSelectionBefore); }
 
-void ProjectCommand::redo() { m_pDoc->f_RestoreState(m_oAfter, m_oSelectionAfter); }
+void cProjectCommand::redo() { m_pDoc->f_RestoreState(m_oAfter, m_oSelectionAfter); }
 
-bool ProjectCommand::mergeWith(const QUndoCommand* l_pOther)
+bool cProjectCommand::mergeWith(const QUndoCommand* l_pOther)
 {
-    const auto* l_pO = static_cast<const ProjectCommand*>(l_pOther);   // same id() => same class
+    const auto* l_pO = static_cast<const cProjectCommand*>(l_pOther);   // same id() => same class
     // Two different keys can share a hash; the selection check keeps "padding of A" and
     // "padding of B" apart.
     if (l_pO->m_oMergeKey != m_oMergeKey || l_pO->m_oSelectionBefore != m_oSelectionAfter || l_pO->m_i64Time - m_i64Time > m_i64MergeWindowMs)

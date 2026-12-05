@@ -55,29 +55,29 @@ bool f_Contains(const std::vector<std::string>& l_vV, const std::string& l_strS)
 
 }  // namespace
 
-std::vector<ChangedFile> f_ChangedFiles(const Project& l_oP) {
-    std::vector<ChangedFile> l_vOut;
-    for (const Floor& l_oF : l_oP.m_vFloors) {
+std::vector<sChangedFile> f_ChangedFiles(const cProject& l_oP) {
+    std::vector<sChangedFile> l_vOut;
+    for (const sFloor& l_oF : l_oP.m_vFloors) {
         if (!l_oP.f_HasDoc(l_oF.m_strId)) continue;
-        const StageDoc& l_oD = const_cast<Project&>(l_oP).f_Doc(l_oF.m_strId);
+        const sStageDoc& l_oD = const_cast<cProject&>(l_oP).f_Doc(l_oF.m_strId);
         const std::string l_strSt = l_oP.f_StageText(l_oD), l_strSp = l_oP.f_SpecText(l_oD);
-        if (l_strSt != l_oD.m_strOrigStage) l_vOut.push_back({ChangedFile::Stage, l_oF.m_strStagePath, l_strSt, l_oD.m_strOrigStage, l_oF.m_strId});
-        if (l_strSp != l_oD.m_strOrigSpec) l_vOut.push_back({ChangedFile::Spec, l_oF.m_strSpecPath, l_strSp, l_oD.m_strOrigSpec, l_oF.m_strId});
+        if (l_strSt != l_oD.m_strOrigStage) l_vOut.push_back({sChangedFile::Stage, l_oF.m_strStagePath, l_strSt, l_oD.m_strOrigStage, l_oF.m_strId});
+        if (l_strSp != l_oD.m_strOrigSpec) l_vOut.push_back({sChangedFile::Spec, l_oF.m_strSpecPath, l_strSp, l_oD.m_strOrigSpec, l_oF.m_strId});
     }
     for (const auto& [l_strPath, l_oDf] : l_oP.m_mapDataFiles) {
         auto l_itOrig = l_oP.m_mapDataOrig.find(l_strPath);
         if (l_oDf.m_bDeleted) {
-            if (l_itOrig != l_oP.m_mapDataOrig.end()) l_vOut.push_back({ChangedFile::Delete, l_strPath, std::string(), l_itOrig->second, std::string()});
+            if (l_itOrig != l_oP.m_mapDataOrig.end()) l_vOut.push_back({sChangedFile::Delete, l_strPath, std::string(), l_itOrig->second, std::string()});
             continue;
         }
         const std::string l_strText = f_FmtJson(l_oDf.m_jObj, l_oDf.m_oEol);
         if (l_itOrig == l_oP.m_mapDataOrig.end() || l_strText != l_itOrig->second)
-            l_vOut.push_back({ChangedFile::Data, l_strPath, l_strText, l_itOrig == l_oP.m_mapDataOrig.end() ? std::string() : l_itOrig->second, std::string()});
+            l_vOut.push_back({sChangedFile::Data, l_strPath, l_strText, l_itOrig == l_oP.m_mapDataOrig.end() ? std::string() : l_itOrig->second, std::string()});
     }
     if (!l_oP.m_mapTextEdits.empty()) {
         std::string l_strLines;
         for (const auto& [l_strK, l_jV] : l_oP.m_mapTextEdits) l_strLines += (l_strLines.empty() ? "" : "\n") + Json(l_strK).dump() + ": " + l_jV.dump();
-        l_vOut.push_back({ChangedFile::Text, "assets/data/text.json", l_strLines, std::string(), std::string()});
+        l_vOut.push_back({sChangedFile::Text, "assets/data/text.json", l_strLines, std::string(), std::string()});
     }
     return l_vOut;
 }
@@ -119,13 +119,13 @@ std::string f_TimeStamp() {
     return l_pszBuf;
 }
 
-bool f_WriteFiles(Project& l_oP, const std::string& l_strStamp, std::vector<std::string>& l_vWritten, std::string& l_strErr) {
-    std::vector<ChangedFile> l_vFiles = f_ChangedFiles(l_oP);
+bool f_WriteFiles(cProject& l_oP, const std::string& l_strStamp, std::vector<std::string>& l_vWritten, std::string& l_strErr) {
+    std::vector<sChangedFile> l_vFiles = f_ChangedFiles(l_oP);
     // a floor spec on disk may have changed since it was read (the event editor saves floors' events lists too): this
     // editor's change to the events list is applied to the file as it is now
-    for (ChangedFile& l_oF : l_vFiles) {
-        if (l_oF.m_eKind == ChangedFile::Spec) {
-            StageDoc& l_oD = l_oP.f_Doc(l_oF.m_strFloorId);
+    for (sChangedFile& l_oF : l_vFiles) {
+        if (l_oF.m_eKind == sChangedFile::Spec) {
+            sStageDoc& l_oD = l_oP.f_Doc(l_oF.m_strFloorId);
             std::string l_strNow;
             if (!f_ReadText(l_oP.f_Abs(l_oF.m_strPath), l_strNow) || l_strNow == l_oD.m_strOrigSpec) continue;
             Json l_jDisk = Json::parse(l_strNow, nullptr, false);
@@ -139,7 +139,7 @@ bool f_WriteFiles(Project& l_oP, const std::string& l_strStamp, std::vector<std:
             l_oD.m_jSpec = l_jDisk;
             l_oF.m_strText = l_oP.f_SpecText(l_oD);
             l_oF.m_strBefore = l_strNow;
-        } else if (l_oF.m_eKind == ChangedFile::Text) {   // text.json as it is now, with this editor's keys
+        } else if (l_oF.m_eKind == sChangedFile::Text) {   // text.json as it is now, with this editor's keys
             std::string l_strRaw;
             if (!f_ReadText(l_oP.f_Abs(l_oF.m_strPath), l_strRaw)) { l_strErr = l_oF.m_strPath + ": cannot read"; return false; }
             Json l_jObj = Json::parse(l_strRaw, nullptr, false);
@@ -149,22 +149,22 @@ bool f_WriteFiles(Project& l_oP, const std::string& l_strStamp, std::vector<std:
                 if (!l_jS.is_object()) l_jS = Json::object();
                 for (auto& [l_strL, l_jT] : l_jV.items()) l_jS[l_strL] = l_jT;
             }
-            Eol l_oEol;
+            sEol l_oEol;
             l_oEol.m_bCrlf = l_strRaw.find("\r\n") != std::string::npos;
             l_oEol.m_bFinalNewline = !l_strRaw.empty() && l_strRaw.back() == '\n';
             l_oF.m_strText = f_FmtJson(l_jObj, l_oEol);
             l_oF.m_strBefore = l_strRaw;
         }
     }
-    for (const ChangedFile& l_oF : l_vFiles) {   // every file is backed up first
+    for (const sChangedFile& l_oF : l_vFiles) {   // every file is backed up first
         std::string l_strOld;
         if (f_ReadText(l_oP.f_Abs(l_oF.m_strPath), l_strOld) && !f_WriteText(l_oP.f_Abs("Build/editor_backups/" + l_strStamp + "/" + l_oF.m_strPath), l_strOld)) {
             l_strErr = "Build/editor_backups/" + l_strStamp + "/" + l_oF.m_strPath + ": cannot write the backup";
             return false;
         }
     }
-    for (const ChangedFile& l_oF : l_vFiles) {
-        if (l_oF.m_eKind == ChangedFile::Delete) {
+    for (const sChangedFile& l_oF : l_vFiles) {
+        if (l_oF.m_eKind == sChangedFile::Delete) {
             std::error_code l_oEc;
             fs::remove(fs::u8path(l_oP.f_Abs(l_oF.m_strPath)), l_oEc);
         } else if (!f_WriteText(l_oP.f_Abs(l_oF.m_strPath), l_oF.m_strText)) {
@@ -174,13 +174,13 @@ bool f_WriteFiles(Project& l_oP, const std::string& l_strStamp, std::vector<std:
         l_vWritten.push_back(l_oF.m_strPath);
     }
     // what is on disk now is what this editor has
-    for (const ChangedFile& l_oF : l_vFiles) {
+    for (const sChangedFile& l_oF : l_vFiles) {
         switch (l_oF.m_eKind) {
-        case ChangedFile::Stage: l_oP.f_Doc(l_oF.m_strFloorId).m_strOrigStage = l_oF.m_strText; l_oP.f_Doc(l_oF.m_strFloorId).m_iVer++; break;
-        case ChangedFile::Spec: l_oP.f_Doc(l_oF.m_strFloorId).m_strOrigSpec = l_oF.m_strText; l_oP.f_Doc(l_oF.m_strFloorId).m_iVer++; break;
-        case ChangedFile::Data: l_oP.m_mapDataOrig[l_oF.m_strPath] = l_oF.m_strText; l_oP.m_iDataVer++; break;
-        case ChangedFile::Delete: l_oP.m_mapDataOrig.erase(l_oF.m_strPath); l_oP.m_mapDataFiles.erase(l_oF.m_strPath); l_oP.m_iDataVer++; break;
-        case ChangedFile::Text:
+        case sChangedFile::Stage: l_oP.f_Doc(l_oF.m_strFloorId).m_strOrigStage = l_oF.m_strText; l_oP.f_Doc(l_oF.m_strFloorId).m_iVer++; break;
+        case sChangedFile::Spec: l_oP.f_Doc(l_oF.m_strFloorId).m_strOrigSpec = l_oF.m_strText; l_oP.f_Doc(l_oF.m_strFloorId).m_iVer++; break;
+        case sChangedFile::Data: l_oP.m_mapDataOrig[l_oF.m_strPath] = l_oF.m_strText; l_oP.m_iDataVer++; break;
+        case sChangedFile::Delete: l_oP.m_mapDataOrig.erase(l_oF.m_strPath); l_oP.m_mapDataFiles.erase(l_oF.m_strPath); l_oP.m_iDataVer++; break;
+        case sChangedFile::Text:
             for (const auto& [l_strK, l_jV] : l_oP.m_mapTextEdits) {
                 Json& l_jS = l_oP.m_jStrings[l_strK];
                 if (!l_jS.is_object()) l_jS = Json::object();

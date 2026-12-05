@@ -3,20 +3,20 @@
 
 #include <QWidget>
 
-FlowLayout::FlowLayout(QWidget* l_pParent, int l_iSpacing) : QLayout(l_pParent), m_iSpacing(l_iSpacing) { setContentsMargins(0, 0, 0, 0); }
+cFlowLayout::cFlowLayout(QWidget* l_pParent, int l_iSpacing) : QLayout(l_pParent), m_iSpacing(l_iSpacing) { setContentsMargins(0, 0, 0, 0); }
 
-FlowLayout::~FlowLayout() {
+cFlowLayout::~cFlowLayout() {
     while (QLayoutItem* l_pItem = takeAt(0)) delete l_pItem;
 }
 
-QSize FlowLayout::minimumSize() const {
+QSize cFlowLayout::minimumSize() const {
     QSize l_oSize;
     for (const QLayoutItem* l_pItem : m_oItems) l_oSize = l_oSize.expandedTo(l_pItem->minimumSize());
     const QMargins l_oM = contentsMargins();
     return l_oSize + QSize(l_oM.left() + l_oM.right(), l_oM.top() + l_oM.bottom());
 }
 
-int FlowLayout::f_DoLayout(const QRect& l_oRect, bool l_bTestOnly) const {
+int cFlowLayout::f_DoLayout(const QRect& l_oRect, bool l_bTestOnly) const {
     const QMargins l_oM = contentsMargins();
     const QRect l_oArea = l_oRect.adjusted(l_oM.left(), l_oM.top(), -l_oM.right(), -l_oM.bottom());
     int l_iX = l_oArea.x(), l_iY = l_oArea.y(), l_iLineHeight = 0;

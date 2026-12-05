@@ -21,39 +21,39 @@ using toms::f_GridMove;
 
 // ---------- opening, closing, tabs ----------
 
-void Game::f_OpenPlayerMenu(int l_iTab) {
+void cGame::f_OpenPlayerMenu(int l_iTab) {
     if (!m_bInGameMenuOpen) {
         m_bInGameMenuOpen = true;
-        m_eInGameMenuPage = InGameMenuPage::Main;
+        m_eInGameMenuPage = eInGameMenuPage::Main;
         m_iInGameMenuSel = 0;
         m_bInGameLangConfirmOpen = false;
         m_bDropConfirmOpen = false;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     }
-    if (l_iTab >= 0 && l_iTab < m_iMenuTabs) { m_eMenuTab = (MenuTab)l_iTab; m_bSaveLoadOpen = m_bSaveLoadConfirm = false; }
+    if (l_iTab >= 0 && l_iTab < m_iMenuTabs) { m_eMenuTab = (eMenuTab)l_iTab; m_bSaveLoadOpen = m_bSaveLoadConfirm = false; }
     f_PlayerMenuTab(0);   // marks the tab's news as seen
 }
 
-void Game::f_ClosePlayerMenu() {
+void cGame::f_ClosePlayerMenu() {
     if (!m_bInGameMenuOpen) return;
     m_bInGameMenuOpen = false;
     m_bSaveLoadOpen = m_bSaveLoadConfirm = false;
-    m_eInGameMenuPage = InGameMenuPage::Main;
+    m_eInGameMenuPage = eInGameMenuPage::Main;
     m_bInGameLangConfirmOpen = false;
     m_bDropConfirmOpen = false;
     m_mapAttrDraft.clear();   // points not confirmed are not kept
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
 }
 
-void Game::f_ToggleInventory() {
-    if (m_bInGameMenuOpen && m_eMenuTab == MenuTab::Items) { f_ClosePlayerMenu(); return; }
-    if (m_bInGameMenuOpen) { m_eMenuTab = MenuTab::Items; m_bSaveLoadOpen = m_bSaveLoadConfirm = false; f_PlayerMenuTab(0); return; }
+void cGame::f_ToggleInventory() {
+    if (m_bInGameMenuOpen && m_eMenuTab == eMenuTab::Items) { f_ClosePlayerMenu(); return; }
+    if (m_bInGameMenuOpen) { m_eMenuTab = eMenuTab::Items; m_bSaveLoadOpen = m_bSaveLoadConfirm = false; f_PlayerMenuTab(0); return; }
     if (f_ModalActive()) return;
     f_CancelWalk();
-    f_OpenPlayerMenu((int)MenuTab::Items);
+    f_OpenPlayerMenu((int)eMenuTab::Items);
 }
 
-void Game::f_PlayerMenuTab(int l_iDelta) {
+void cGame::f_PlayerMenuTab(int l_iDelta) {
     if (!m_bInGameMenuOpen) return;
     if (m_bSaveLoadOpen) {   // Q / E / Tab: Save <-> Load
         const int l_iModes = f_DebugOn(toms::field::g_pszSaveDebugTab) ? 3 : 2;   // Save, Load (, Debug: debug.json)
@@ -64,35 +64,35 @@ void Game::f_PlayerMenuTab(int l_iDelta) {
         return;
     }
     if (l_iDelta != 0) {
-        m_eMenuTab = (MenuTab)((((int)m_eMenuTab + l_iDelta) % m_iMenuTabs + m_iMenuTabs) % m_iMenuTabs);
+        m_eMenuTab = (eMenuTab)((((int)m_eMenuTab + l_iDelta) % m_iMenuTabs + m_iMenuTabs) % m_iMenuTabs);
         m_bDropConfirmOpen = false;
         m_bInGameLangConfirmOpen = false;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     }
-    if (m_eMenuTab == MenuTab::Gear) m_bNewsGear = false;
-    if (m_eMenuTab == MenuTab::Events) m_bNewsEvents = false;
-    if (m_eMenuTab == MenuTab::Cards) m_bNewsCards = false;
+    if (m_eMenuTab == eMenuTab::Gear) m_bNewsGear = false;
+    if (m_eMenuTab == eMenuTab::Events) m_bNewsEvents = false;
+    if (m_eMenuTab == eMenuTab::Cards) m_bNewsCards = false;
 }
 
 // ---------- the Items and Equipment grids ----------
 
-std::vector<Game::ItemCell> Game::f_ItemCells() const {
-    std::vector<ItemCell> l_vOut;
+std::vector<cGame::sItemCell> cGame::f_ItemCells() const {
+    std::vector<sItemCell> l_vOut;
     const bool l_bAll = m_iItemFilter == 0;
     if (l_bAll || m_iItemFilter == 1)                       // the backpack, copies stacked
-        for (const toms::StackedItem& l_oS : toms::f_StackItems(m_oPl.m_vInv)) l_vOut.push_back({ItemCell::Inv, l_oS.m_strId, l_oS.m_iCount});
+        for (const toms::sStackedItem& l_oS : toms::f_StackItems(m_oPl.m_vInv)) l_vOut.push_back({sItemCell::Inv, l_oS.m_strId, l_oS.m_iCount});
     if (l_bAll || m_iItemFilter == 3) {                     // keys are counters on the player, not backpack items
         const std::pair<const char*, int> l_arrKeys[] = {{toms::field::g_pszKeyYellow, m_oPl.m_iKeyYellow}, {toms::field::g_pszKeyBlue, m_oPl.m_iKeyBlue}, {toms::field::g_pszKeyRed, m_oPl.m_iKeyRed}};
         for (const auto& l_pairK : l_arrKeys)
-            if (l_pairK.second > 0) l_vOut.push_back({ItemCell::Key, l_pairK.first, l_pairK.second});
+            if (l_pairK.second > 0) l_vOut.push_back({sItemCell::Key, l_pairK.first, l_pairK.second});
     }
     if (l_bAll || m_iItemFilter == 2)                       // owned weapons, armor, talents
-        for (const std::string& l_strId : m_vGearOwned) l_vOut.push_back({ItemCell::Gear, l_strId, 1});
+        for (const std::string& l_strId : m_vGearOwned) l_vOut.push_back({sItemCell::Gear, l_strId, 1});
     return l_vOut;
 }
 
-std::vector<std::string> Game::f_GearCells() const {
-    const toms::EquipmentSlot l_eWant = m_iGearSlot == 0 ? toms::EquipmentSlot::Weapon : m_iGearSlot == 1 ? toms::EquipmentSlot::Armor : toms::EquipmentSlot::Talent;
+std::vector<std::string> cGame::f_GearCells() const {
+    const toms::eEquipmentSlot l_eWant = m_iGearSlot == 0 ? toms::eEquipmentSlot::Weapon : m_iGearSlot == 1 ? toms::eEquipmentSlot::Armor : toms::eEquipmentSlot::Talent;
     std::vector<std::string> l_vOut;
     for (const std::string& l_strId : m_vGearOwned) {
         auto l_itIt = m_mapEquipmentDefs.find(l_strId);
@@ -101,35 +101,35 @@ std::vector<std::string> Game::f_GearCells() const {
     return l_vOut;
 }
 
-static bool f_Worn(const toms::EquippedSet& l_oEq, const std::string& l_strId) {
+static bool f_Worn(const toms::sEquippedSet& l_oEq, const std::string& l_strId) {
     return !l_strId.empty() && (l_strId == l_oEq.m_strWeaponId || l_strId == l_oEq.m_strArmorId || l_strId == l_oEq.m_strTalentId);
 }
 
-std::vector<Game::ItemButton> Game::f_ItemButtons(const ItemCell& l_oC) const {
-    std::vector<ItemButton> l_vOut;
-    const bool l_bImportant = f_ItemImportant(l_oC.m_strId) || l_oC.m_eKind == ItemCell::Key;
-    if (l_oC.m_eKind == ItemCell::Inv) {
+std::vector<cGame::sItemButton> cGame::f_ItemButtons(const sItemCell& l_oC) const {
+    std::vector<sItemButton> l_vOut;
+    const bool l_bImportant = f_ItemImportant(l_oC.m_strId) || l_oC.m_eKind == sItemCell::Key;
+    if (l_oC.m_eKind == sItemCell::Inv) {
         // a story item (a gate's key) has nothing to use: using it would only lose it
         // (a material or junk neither: the smith or the store takes it; docs/gameplay/30)
         const std::string l_strType = f_ItemType(l_oC.m_strId);
-        l_vOut.push_back({ItemAction::Use, l_strType != toms::item_type::g_pszStory && l_strType != toms::item_type::g_pszMaterial && l_strType != toms::item_type::g_pszJunk});
-        l_vOut.push_back({ItemAction::Drop, toms::f_CanDrop(l_bImportant, false)});
-    } else if (l_oC.m_eKind == ItemCell::Key) {
-        l_vOut.push_back({ItemAction::Drop, false});
+        l_vOut.push_back({eItemAction::Use, l_strType != toms::item_type::g_pszStory && l_strType != toms::item_type::g_pszMaterial && l_strType != toms::item_type::g_pszJunk});
+        l_vOut.push_back({eItemAction::Drop, toms::f_CanDrop(l_bImportant, false)});
+    } else if (l_oC.m_eKind == sItemCell::Key) {
+        l_vOut.push_back({eItemAction::Drop, false});
     } else {
         const bool l_bIsWorn = f_Worn(m_oEquipped, l_oC.m_strId);
         auto l_itIt = m_mapEquipmentDefs.find(l_oC.m_strId);
-        const bool l_bWeapon = l_itIt != m_mapEquipmentDefs.end() && l_itIt->second.m_eSlot == toms::EquipmentSlot::Weapon;
-        if (!l_bIsWorn) l_vOut.push_back({ItemAction::Equip, true});
-        else if (!l_bWeapon) l_vOut.push_back({ItemAction::Unequip, true});   // a weapon is swapped, never taken off
-        l_vOut.push_back({ItemAction::Drop, toms::f_CanDrop(l_bImportant, l_bIsWorn)});
+        const bool l_bWeapon = l_itIt != m_mapEquipmentDefs.end() && l_itIt->second.m_eSlot == toms::eEquipmentSlot::Weapon;
+        if (!l_bIsWorn) l_vOut.push_back({eItemAction::Equip, true});
+        else if (!l_bWeapon) l_vOut.push_back({eItemAction::Unequip, true});   // a weapon is swapped, never taken off
+        l_vOut.push_back({eItemAction::Drop, toms::f_CanDrop(l_bImportant, l_bIsWorn)});
     }
     return l_vOut;
 }
 
-void Game::f_RunItemAction(const ItemCell& l_oC, ItemAction l_eA) {
+void cGame::f_RunItemAction(const sItemCell& l_oC, eItemAction l_eA) {
     switch (l_eA) {
-        case ItemAction::Use: {
+        case eItemAction::Use: {
             // The last copy goes, so the stack keeps its place in the grid (cells follow first pickups).
             auto l_itIt = std::find(m_oPl.m_vInv.rbegin(), m_oPl.m_vInv.rend(), l_oC.m_strId);
             if (l_itIt == m_oPl.m_vInv.rend()) return;
@@ -140,22 +140,22 @@ void Game::f_RunItemAction(const ItemCell& l_oC, ItemAction l_eA) {
             if (m_strCurStage != l_strStage) f_ClosePlayerMenu();   // a scroll took the player to another floor
             break;
         }
-        case ItemAction::Equip:
+        case eItemAction::Equip:
             f_EquipGear(l_oC.m_strId);
             m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
             break;
-        case ItemAction::Unequip: {
+        case eItemAction::Unequip: {
             if (m_oEquipped.m_strArmorId == l_oC.m_strId) m_oEquipped.m_strArmorId.clear();
             if (m_oEquipped.m_strTalentId == l_oC.m_strId) m_oEquipped.m_strTalentId.clear();
             f_MarkProgressDirty();
             m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
             break;
         }
-        case ItemAction::Drop: {
-            if (l_oC.m_eKind == ItemCell::Inv) {
+        case eItemAction::Drop: {
+            if (l_oC.m_eKind == sItemCell::Inv) {
                 auto l_itIt = std::find(m_oPl.m_vInv.rbegin(), m_oPl.m_vInv.rend(), l_oC.m_strId);
                 if (l_itIt != m_oPl.m_vInv.rend()) m_oPl.m_vInv.erase(std::next(l_itIt).base());
-            } else if (l_oC.m_eKind == ItemCell::Gear && !f_Worn(m_oEquipped, l_oC.m_strId)) {
+            } else if (l_oC.m_eKind == sItemCell::Gear && !f_Worn(m_oEquipped, l_oC.m_strId)) {
                 m_vGearOwned.erase(std::remove(m_vGearOwned.begin(), m_vGearOwned.end(), l_oC.m_strId), m_vGearOwned.end());
             }
             f_MarkProgressDirty();
@@ -167,8 +167,8 @@ void Game::f_RunItemAction(const ItemCell& l_oC, ItemAction l_eA) {
 
 // ---------- the Events tab ----------
 
-std::vector<Game::LogEntry> Game::f_EventLog(bool l_bAll) const {
-    std::vector<LogEntry> l_vOpen, l_vDone;
+std::vector<cGame::sLogEntry> cGame::f_EventLog(bool l_bAll) const {
+    std::vector<sLogEntry> l_vOpen, l_vDone;
     auto l_fnText = [&](const std::string& l_strKey) {
         const std::string l_strT = m_oLocale.f_Tr(l_strKey);
         return l_strT == l_strKey ? std::string() : l_strT;
@@ -178,18 +178,18 @@ std::vector<Game::LogEntry> Game::f_EventLog(bool l_bAll) const {
     if (f_FloorMode()) {
         const std::string l_strHere = m_strCurFloorId.empty() ? m_oRun.f_Floor() : m_strCurFloorId;
         std::vector<std::string> l_vActs;
-        for (const toms::FloorInfo& l_oF : m_oFloors.f_All())
+        for (const toms::sFloorInfo& l_oF : m_oFloors.f_All())
             if (std::find(l_vActs.begin(), l_vActs.end(), l_oF.m_strAct) == l_vActs.end()) l_vActs.push_back(l_oF.m_strAct);
         for (const std::string& l_strAct : l_vActs) {
             bool l_bReached = false;
             std::string l_strLast, l_strKey;
-            for (const toms::FloorInfo& l_oF : m_oFloors.f_All()) {
+            for (const toms::sFloorInfo& l_oF : m_oFloors.f_All()) {
                 if (l_oF.m_strAct != l_strAct) continue;
                 l_strLast = l_oF.m_strId; l_strKey = l_oF.m_strActKey;
                 if (l_oF.m_strId == l_strHere || m_oRun.f_FloorCleared(l_oF.m_strId)) l_bReached = true;
             }
             if (!l_bReached) continue;
-            LogEntry l_oE;
+            sLogEntry l_oE;
             l_oE.m_iKind = 0;
             l_oE.m_strId = l_strAct;
             l_oE.m_strTitle = l_fnText(toms::key_prefix::g_pszStory + l_strKey + ".title");
@@ -218,15 +218,15 @@ std::vector<Game::LogEntry> Game::f_EventLog(bool l_bAll) const {
         }
         return l_vOut;
     };
-    for (LogEntry& l_oE : l_vOpen) if (l_oE.m_iKind == 0) l_oE.m_vConnected = l_fnConnectedNames(m_mapChapterEvents.count(l_oE.m_strId) ? m_mapChapterEvents.at(l_oE.m_strId) : std::vector<std::string>{});
-    for (LogEntry& l_oE : l_vDone) if (l_oE.m_iKind == 0) l_oE.m_vConnected = l_fnConnectedNames(m_mapChapterEvents.count(l_oE.m_strId) ? m_mapChapterEvents.at(l_oE.m_strId) : std::vector<std::string>{});
-    std::vector<LogEntry> l_vEventsDone;
+    for (sLogEntry& l_oE : l_vOpen) if (l_oE.m_iKind == 0) l_oE.m_vConnected = l_fnConnectedNames(m_mapChapterEvents.count(l_oE.m_strId) ? m_mapChapterEvents.at(l_oE.m_strId) : std::vector<std::string>{});
+    for (sLogEntry& l_oE : l_vDone) if (l_oE.m_iKind == 0) l_oE.m_vConnected = l_fnConnectedNames(m_mapChapterEvents.count(l_oE.m_strId) ? m_mapChapterEvents.at(l_oE.m_strId) : std::vector<std::string>{});
+    std::vector<sLogEntry> l_vEventsDone;
     auto l_fnEventEntry = [&](const std::string& l_strId, bool l_bIsDone) {
-        LogEntry l_oE;
+        sLogEntry l_oE;
         l_oE.m_iKind = 2;
         l_oE.m_strId = l_strId;
         l_oE.m_strTitle = l_fnEventName(l_strId);
-        const EventDef& l_oDef = m_mapEventDefs.at(l_strId);
+        const sEventDef& l_oDef = m_mapEventDefs.at(l_strId);
         if (!l_oDef.m_strStairsFrom.empty()) {
             l_oE.m_strDesc = toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszStairsGoDesc), {{toms::field::g_pszFrom, toms::f_FloorLabel(l_oDef.m_strStairsFrom)},
                                                                    {toms::field::g_pszTo, toms::f_FloorLabel(l_oDef.m_strStairsTo)}});
@@ -245,12 +245,12 @@ std::vector<Game::LogEntry> Game::f_EventLog(bool l_bAll) const {
             l_oE.m_strDesc = l_fnText(l_oDef.m_strDescKey);
         // Q7: an event that opens stairs says so in its description.
         if (auto l_itU = m_mapStairUnlocks.find(l_strId); l_itU != m_mapStairUnlocks.end())
-            for (const StairUnlock& l_oS : l_itU->second)
+            for (const sStairUnlock& l_oS : l_itU->second)
             {
                 l_oE.m_strDesc += (l_oE.m_strDesc.empty() ? "" : " ") +
                           toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszStairsUnlocks), {{toms::field::g_pszFrom, toms::f_FloorLabel(l_oS.m_strFloor)}, {toms::field::g_pszTo, toms::f_FloorLabel(l_oS.m_strTo)}});
                 // W38: a stair that waits for several events says how many are done
-                if (const toms::StairLink* l_pLink = f_FindStair(l_oS.m_strFloor, l_oS.m_strTo); l_pLink && l_pLink->m_vUnlockEvents.size() > 1) {
+                if (const toms::sStairLink* l_pLink = f_FindStair(l_oS.m_strFloor, l_oS.m_strTo); l_pLink && l_pLink->m_vUnlockEvents.size() > 1) {
                     int l_iDone = 0;
                     for (const std::string& l_strEv : l_pLink->m_vUnlockEvents) if (m_oRun.f_EventFinished(l_strEv)) l_iDone++;
                     l_oE.m_strDesc += " " + toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszStairsUnlocksCount), {{toms::field::g_pszDone, std::to_string(l_iDone)},
@@ -273,15 +273,15 @@ std::vector<Game::LogEntry> Game::f_EventLog(bool l_bAll) const {
     }
     // Missions: listed once accepted; finished once the reward is claimed.
     for (const auto& [l_strId, l_oT] : m_mapMissionTrackers) {
-        if (l_oT.m_eState != toms::MissionState::Active && l_oT.m_eState != toms::MissionState::Completed &&
-            l_oT.m_eState != toms::MissionState::Claimed) continue;
-        LogEntry l_oE;
+        if (l_oT.m_eState != toms::eMissionState::Active && l_oT.m_eState != toms::eMissionState::Completed &&
+            l_oT.m_eState != toms::eMissionState::Claimed) continue;
+        sLogEntry l_oE;
         l_oE.m_iKind = 1;
         l_oE.m_strId = l_strId;
         l_oE.m_strTitle = l_fnText(toms::key_prefix::g_pszMission + l_strId + ".title");
         if (l_oE.m_strTitle.empty()) l_oE.m_strTitle = l_strId;
         l_oE.m_strDesc = l_fnText(toms::key_prefix::g_pszMission + l_strId + ".desc");
-        l_oE.m_bDone = l_oT.m_eState == toms::MissionState::Claimed;
+        l_oE.m_bDone = l_oT.m_eState == toms::eMissionState::Claimed;
         (l_oE.m_bDone ? l_vDone : l_vOpen).push_back(l_oE);
     }
     l_vDone.insert(l_vDone.end(), l_vEventsDone.begin(), l_vEventsDone.end());
@@ -290,17 +290,17 @@ std::vector<Game::LogEntry> Game::f_EventLog(bool l_bAll) const {
 }
 
 // f_EventLog's entries counted, the same ones by the same rules, with none of their texts made.
-size_t Game::f_EventLogSignature() const {
+size_t cGame::f_EventLogSignature() const {
     size_t l_nSig = 0;
     if (f_FloorMode()) {   // the chapters reached; finished when their last floor is cleared
         const std::string l_strHere = m_strCurFloorId.empty() ? m_oRun.f_Floor() : m_strCurFloorId;
         std::vector<std::string> l_vActs;
-        for (const toms::FloorInfo& l_oF : m_oFloors.f_All())
+        for (const toms::sFloorInfo& l_oF : m_oFloors.f_All())
             if (std::find(l_vActs.begin(), l_vActs.end(), l_oF.m_strAct) == l_vActs.end()) l_vActs.push_back(l_oF.m_strAct);
         for (const std::string& l_strAct : l_vActs) {
             bool l_bReached = false;
             std::string l_strLast;
-            for (const toms::FloorInfo& l_oF : m_oFloors.f_All()) {
+            for (const toms::sFloorInfo& l_oF : m_oFloors.f_All()) {
                 if (l_oF.m_strAct != l_strAct) continue;
                 l_strLast = l_oF.m_strId;
                 if (l_oF.m_strId == l_strHere || m_oRun.f_FloorCleared(l_oF.m_strId)) l_bReached = true;
@@ -317,8 +317,8 @@ size_t Game::f_EventLogSignature() const {
         if (l_itD != m_mapEventDefs.end() && l_itD->second.m_bInLog) l_nSig += 1000;
     }
     for (const auto& [l_strId, l_oT] : m_mapMissionTrackers) {   // the missions taken, finished once claimed
-        if (l_oT.m_eState == toms::MissionState::Claimed) l_nSig += 1000;
-        else if (l_oT.m_eState == toms::MissionState::Active || l_oT.m_eState == toms::MissionState::Completed) l_nSig += 1;
+        if (l_oT.m_eState == toms::eMissionState::Claimed) l_nSig += 1000;
+        else if (l_oT.m_eState == toms::eMissionState::Active || l_oT.m_eState == toms::eMissionState::Completed) l_nSig += 1;
     }
     return l_nSig;
 }
@@ -334,7 +334,7 @@ static void f_EventsWaitedFor(const nlohmann::json& l_jJ, std::vector<std::strin
     if (l_jJ.contains(toms::field::g_pszEventDone) && l_jJ[toms::field::g_pszEventDone].is_string()) l_vOut.push_back(l_jJ[toms::field::g_pszEventDone].get<std::string>());
 }
 
-std::vector<std::string> Game::f_ConnectedEvents(const std::string& l_strEventId) const {
+std::vector<std::string> cGame::f_ConnectedEvents(const std::string& l_strEventId) const {
     std::vector<std::string> l_vOut;
     auto l_fnAdd = [&](const std::string& l_strId) {
         if (!l_strId.empty() && l_strId != l_strEventId && m_mapEventDefs.count(l_strId) && std::find(l_vOut.begin(), l_vOut.end(), l_strId) == l_vOut.end()) l_vOut.push_back(l_strId);
@@ -347,7 +347,7 @@ std::vector<std::string> Game::f_ConnectedEvents(const std::string& l_strEventId
         for (const std::string& l_strW : l_vWaits) l_fnAdd(l_strW);
     }
     for (const auto& [l_strEv, l_vList] : m_mapStairUnlocks)                            // Q7: the stairs an event opens
-        for (const StairUnlock& l_oS : l_vList) {
+        for (const sStairUnlock& l_oS : l_vList) {
             const std::string l_strGo = toms::f_GoStairsEventId(l_oS.m_strFloor, l_oS.m_strTo);
             if (l_strEv == l_strEventId) l_fnAdd(l_strGo);
             if (l_strGo == l_strEventId) l_fnAdd(l_strEv);
@@ -361,7 +361,7 @@ std::vector<std::string> Game::f_ConnectedEvents(const std::string& l_strEventId
     return l_vOut;
 }
 
-void Game::f_LoadEventDefs() {
+void cGame::f_LoadEventDefs() {
     const std::string l_strDir = f_PathOf(toms::key::g_pszFolderEvents) + "/";
     // kinds.json (written by the event editor's Kinds tab): "inLog": false keeps a kind out of the log.
     std::map<std::string, bool> l_mapKindInLog;
@@ -380,7 +380,7 @@ void Game::f_LoadEventDefs() {
         for (const auto& l_jE : l_jPool[toms::field::g_pszEvents]) {
             const std::string l_strId = l_jE.value(toms::field::g_pszEventId, std::string());
             if (l_strId.empty()) continue;
-            EventDef l_oD;
+            sEventDef l_oD;
             l_oD.m_strKind = l_jE.value(toms::field::g_pszKind, std::string());
             l_oD.m_strTitleKey = l_jE.value(toms::field::g_pszTitle, l_strId + ".title");
             l_oD.m_strDescKey = l_jE.value(toms::field::g_pszDesc, l_strId + ".desc");
@@ -417,7 +417,7 @@ void Game::f_LoadEventDefs() {
 
 // ---------- keyboard ----------
 
-void Game::f_PlayerMenuMove(int l_iDx, int l_iDy) {
+void cGame::f_PlayerMenuMove(int l_iDx, int l_iDy) {
     if (!m_bInGameMenuOpen) return;
     if (m_bSaveLoadOpen) {
         if (m_bSaveLoadConfirm) { if (l_iDx != 0 || l_iDy != 0) m_bSaveLoadConfirmYes = !m_bSaveLoadConfirmYes; return; }
@@ -428,75 +428,75 @@ void Game::f_PlayerMenuMove(int l_iDx, int l_iDy) {
     }
     if (m_bDropConfirmOpen) { if (l_iDx != 0 || l_iDy != 0) m_bDropConfirmYes = !m_bDropConfirmYes; return; }
     switch (m_eMenuTab) {
-        case MenuTab::Status: {
+        case eMenuTab::Status: {
             // the attributes, then (with a draft) Confirm and Reset as two more stops, so a keyboard can reach them
             const int l_iN = (int)m_vAttrDefs.size() + (m_mapAttrDraft.empty() ? 0 : 2);
             if (l_iDy != 0 && l_iN > 0) m_iAttrSel = m_iAttrSel < 0 ? 0 : ((m_iAttrSel + l_iDy) % l_iN + l_iN) % l_iN;
             break;
         }
-        case MenuTab::Gear: {
+        case eMenuTab::Gear: {
             const int l_iN = (int)f_GearCells().size();
             m_iGearSel = f_ClampSel(m_iGearSel, l_iN);
             if (!f_GridMove(m_iGearSel, l_iN, l_iDx, l_iDy)) { m_iGearSlot = (m_iGearSlot + (l_iDx > 0 || l_iDy > 0 ? 1 : 2)) % 3; m_iGearSel = 0; }
             break;
         }
-        case MenuTab::Items: {
+        case eMenuTab::Items: {
             const int l_iN = (int)f_ItemCells().size();
             m_iItemSel = f_ClampSel(m_iItemSel, l_iN);
             if (!f_GridMove(m_iItemSel, l_iN, l_iDx, l_iDy)) { m_iItemFilter = ((m_iItemFilter + (l_iDx > 0 ? 1 : -1)) % 4 + 4) % 4; m_iItemSel = 0; }
             break;
         }
-        case MenuTab::Cards: {
+        case eMenuTab::Cards: {
             const int l_iN = (int)f_CardCells().size();
             m_iCardSel = f_ClampSel(m_iCardSel, l_iN);
             f_GridMove(m_iCardSel, l_iN, l_iDx, l_iDy);
             break;
         }
-        case MenuTab::Events: {
+        case eMenuTab::Events: {
             if (l_iDx != 0) { m_iEventFilter = 1 - m_iEventFilter; m_iEventSel = 0; break; }
             const int l_iN = (int)f_EventLog(m_iEventFilter == 1).size();
             if (l_iN > 0) m_iEventSel = ((f_ClampSel(m_iEventSel, l_iN) + l_iDy) % l_iN + l_iN) % l_iN;
             break;
         }
-        case MenuTab::System:
+        case eMenuTab::System:
             if (l_iDy != 0) f_InGameMenuMove(l_iDy);
             else if (l_iDx != 0 && m_bInGameLangConfirmOpen) f_InGameMenuMove(l_iDx);
             break;
     }
 }
 
-void Game::f_PlayerMenuActivate() {
+void cGame::f_PlayerMenuActivate() {
     if (!m_bInGameMenuOpen) return;
     if (m_bSaveLoadOpen) { if (m_bSaveLoadConfirm) f_SaveLoadAnswer(m_bSaveLoadConfirmYes); else f_SaveLoadAsk(m_iSaveLoadSel); return; }
     if (m_bDropConfirmOpen) { f_PlayerMenuEvent(toms::ui::g_pszPmConfirm, m_bDropConfirmYes ? 1 : 0); return; }
     switch (m_eMenuTab) {
-        case MenuTab::Status:   // Enter places a point on the selected attribute (in the draft: Confirm keeps it)
+        case eMenuTab::Status:   // Enter places a point on the selected attribute (in the draft: Confirm keeps it)
             if (m_iAttrSel == (int)m_vAttrDefs.size() && !m_mapAttrDraft.empty()) f_ConfirmAttrPoints();
             else if (m_iAttrSel == (int)m_vAttrDefs.size() + 1 && !m_mapAttrDraft.empty()) f_ResetAttrDraft();
             else if (m_oPl.m_iAttrPoints - f_AttrDraftTotal() > 0 && m_iAttrSel >= 0) f_SpendAttrPoint(m_iAttrSel);
             if (m_iAttrSel >= (int)m_vAttrDefs.size() && m_mapAttrDraft.empty()) m_iAttrSel = (int)m_vAttrDefs.size() - 1;   // the stops went
             return;
-        case MenuTab::Gear: {
+        case eMenuTab::Gear: {
             const auto l_vCells = f_GearCells();
             if (l_vCells.empty()) return;
-            const ItemCell l_oC{ItemCell::Gear, l_vCells[f_ClampSel(m_iGearSel, (int)l_vCells.size())], 1};
-            for (const ItemButton& l_oB : f_ItemButtons(l_oC))
-                if (l_oB.m_bEnabled && l_oB.m_eAction != ItemAction::Drop) { f_RunItemAction(l_oC, l_oB.m_eAction); return; }
+            const sItemCell l_oC{sItemCell::Gear, l_vCells[f_ClampSel(m_iGearSel, (int)l_vCells.size())], 1};
+            for (const sItemButton& l_oB : f_ItemButtons(l_oC))
+                if (l_oB.m_bEnabled && l_oB.m_eAction != eItemAction::Drop) { f_RunItemAction(l_oC, l_oB.m_eAction); return; }
             return;
         }
-        case MenuTab::Items: {
+        case eMenuTab::Items: {
             const auto l_vCells = f_ItemCells();
             if (l_vCells.empty()) return;
-            const ItemCell l_oC = l_vCells[f_ClampSel(m_iItemSel, (int)l_vCells.size())];
+            const sItemCell l_oC = l_vCells[f_ClampSel(m_iItemSel, (int)l_vCells.size())];
             const auto l_vButtons = f_ItemButtons(l_oC);
             for (size_t l_nI = 0; l_nI < l_vButtons.size(); l_nI++)
                 if (l_vButtons[l_nI].m_bEnabled) { f_PlayerMenuEvent(toms::ui::g_pszPmBtn, (int)l_nI); return; }
             return;
         }
-        case MenuTab::Cards:   // Enter: Train with the selected card (docs/gameplay/16 §5)
+        case eMenuTab::Cards:   // Enter: Train with the selected card (docs/gameplay/16 §5)
             f_PlayerMenuEvent(toms::ui::g_pszPmBtn, 0);
             return;
-        case MenuTab::System:
+        case eMenuTab::System:
             f_InGameMenuActivate();
             return;
         default:
@@ -504,7 +504,7 @@ void Game::f_PlayerMenuActivate() {
     }
 }
 
-void Game::f_PlayerMenuBack() {
+void cGame::f_PlayerMenuBack() {
     if (!m_bInGameMenuOpen) return;
     if (m_bSaveLoadOpen) {
         if (m_bSaveLoadConfirm) m_bSaveLoadConfirm = false;
@@ -513,13 +513,13 @@ void Game::f_PlayerMenuBack() {
         return;
     }
     if (m_bDropConfirmOpen) { m_bDropConfirmOpen = false; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
-    if (m_eMenuTab == MenuTab::System) { f_InGameMenuBack(); return; }   // confirm -> page -> close
+    if (m_eMenuTab == eMenuTab::System) { f_InGameMenuBack(); return; }   // confirm -> page -> close
     f_ClosePlayerMenu();
 }
 
 // ---------- mouse / touch (the pm_* buttons of player.rml) ----------
 
-void Game::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
+void cGame::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
     if (!m_bInGameMenuOpen) return;
     if (l_strName == toms::ui::g_pszPmClose) { f_ClosePlayerMenu(); return; }
     // ---- Save / Load ----
@@ -536,12 +536,12 @@ void Game::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszPmConfirm) {
         if (!m_bDropConfirmOpen) return;
         m_bDropConfirmOpen = false;
-        if (l_iArg && m_eMenuTab == MenuTab::Items) {
+        if (l_iArg && m_eMenuTab == eMenuTab::Items) {
             const auto l_vCells = f_ItemCells();
             if (!l_vCells.empty()) {
-                const ItemCell l_oC = l_vCells[f_ClampSel(m_iItemSel, (int)l_vCells.size())];
-                for (const ItemButton& l_oB : f_ItemButtons(l_oC))
-                    if (l_oB.m_eAction == ItemAction::Drop && l_oB.m_bEnabled) { f_RunItemAction(l_oC, ItemAction::Drop); break; }
+                const sItemCell l_oC = l_vCells[f_ClampSel(m_iItemSel, (int)l_vCells.size())];
+                for (const sItemButton& l_oB : f_ItemButtons(l_oC))
+                    if (l_oB.m_eAction == eItemAction::Drop && l_oB.m_bEnabled) { f_RunItemAction(l_oC, eItemAction::Drop); break; }
                 m_iItemSel = f_ClampSel(m_iItemSel, (int)f_ItemCells().size());
             }
         } else {
@@ -551,7 +551,7 @@ void Game::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
     }
     if (m_bDropConfirmOpen) return;   // the dialog is modal
     if (l_strName == toms::ui::g_pszPmTab) {
-        if (l_iArg >= 0 && l_iArg < m_iMenuTabs && l_iArg != (int)m_eMenuTab) { m_eMenuTab = (MenuTab)l_iArg; f_PlayerMenuTab(0); m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+        if (l_iArg >= 0 && l_iArg < m_iMenuTabs && l_iArg != (int)m_eMenuTab) { m_eMenuTab = (eMenuTab)l_iArg; f_PlayerMenuTab(0); m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
         return;
     }
     if (l_strName == toms::ui::g_pszPmAttr) { if (l_iArg >= 0 && l_iArg < (int)m_vAttrDefs.size()) m_iAttrSel = l_iArg; return; }
@@ -561,28 +561,28 @@ void Game::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszPmAttrReset) { f_ResetAttrDraft(); return; }
     if (l_strName == toms::ui::g_pszPmSlot) { if (l_iArg >= 0 && l_iArg <= 2 && l_iArg != m_iGearSlot) { m_iGearSlot = l_iArg; m_iGearSel = 0; } return; }
     if (l_strName == toms::ui::g_pszPmFilter) {
-        if (m_eMenuTab == MenuTab::Items && l_iArg >= 0 && l_iArg < 4 && l_iArg != m_iItemFilter) { m_iItemFilter = l_iArg; m_iItemSel = 0; }
-        if (m_eMenuTab == MenuTab::Gear && l_iArg >= 0 && l_iArg <= 2 && l_iArg != m_iGearSlot) { m_iGearSlot = l_iArg; m_iGearSel = 0; }
-        if (m_eMenuTab == MenuTab::Events && (l_iArg == 0 || l_iArg == 1) && l_iArg != m_iEventFilter) { m_iEventFilter = l_iArg; m_iEventSel = 0; }
+        if (m_eMenuTab == eMenuTab::Items && l_iArg >= 0 && l_iArg < 4 && l_iArg != m_iItemFilter) { m_iItemFilter = l_iArg; m_iItemSel = 0; }
+        if (m_eMenuTab == eMenuTab::Gear && l_iArg >= 0 && l_iArg <= 2 && l_iArg != m_iGearSlot) { m_iGearSlot = l_iArg; m_iGearSel = 0; }
+        if (m_eMenuTab == eMenuTab::Events && (l_iArg == 0 || l_iArg == 1) && l_iArg != m_iEventFilter) { m_iEventFilter = l_iArg; m_iEventSel = 0; }
         return;
     }
     if (l_strName == toms::ui::g_pszPmCell) {
-        if (m_eMenuTab == MenuTab::Items) m_iItemSel = f_ClampSel(l_iArg, (int)f_ItemCells().size());
-        if (m_eMenuTab == MenuTab::Gear) m_iGearSel = f_ClampSel(l_iArg, (int)f_GearCells().size());
-        if (m_eMenuTab == MenuTab::Cards) m_iCardSel = f_ClampSel(l_iArg, (int)f_CardCells().size());
+        if (m_eMenuTab == eMenuTab::Items) m_iItemSel = f_ClampSel(l_iArg, (int)f_ItemCells().size());
+        if (m_eMenuTab == eMenuTab::Gear) m_iGearSel = f_ClampSel(l_iArg, (int)f_GearCells().size());
+        if (m_eMenuTab == eMenuTab::Cards) m_iCardSel = f_ClampSel(l_iArg, (int)f_CardCells().size());
         return;
     }
     if (l_strName == toms::ui::g_pszPmBtn) {
-        ItemCell l_oC;
-        if (m_eMenuTab == MenuTab::Items) {
+        sItemCell l_oC;
+        if (m_eMenuTab == eMenuTab::Items) {
             const auto l_vCells = f_ItemCells();
             if (l_vCells.empty()) return;
             l_oC = l_vCells[f_ClampSel(m_iItemSel, (int)l_vCells.size())];
-        } else if (m_eMenuTab == MenuTab::Gear) {
+        } else if (m_eMenuTab == eMenuTab::Gear) {
             const auto l_vCells = f_GearCells();
             if (l_vCells.empty()) return;
-            l_oC = {ItemCell::Gear, l_vCells[f_ClampSel(m_iGearSel, (int)l_vCells.size())], 1};
-        } else if (m_eMenuTab == MenuTab::Cards) {   // Train: the training ground with the selected monster (16 §5)
+            l_oC = {sItemCell::Gear, l_vCells[f_ClampSel(m_iGearSel, (int)l_vCells.size())], 1};
+        } else if (m_eMenuTab == eMenuTab::Cards) {   // Train: the training ground with the selected monster (16 §5)
             const auto l_vCells = f_CardCells();
             if (!l_vCells.empty() && l_iArg == 0) f_StartTraining(l_vCells[(size_t)f_ClampSel(m_iCardSel, (int)l_vCells.size())]);
             return;
@@ -591,27 +591,27 @@ void Game::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
         }
         const auto l_vButtons = f_ItemButtons(l_oC);
         if (l_iArg < 0 || l_iArg >= (int)l_vButtons.size() || !l_vButtons[l_iArg].m_bEnabled) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
-        if (l_vButtons[l_iArg].m_eAction == ItemAction::Drop) { m_bDropConfirmOpen = true; m_bDropConfirmYes = false; return; }
+        if (l_vButtons[l_iArg].m_eAction == eItemAction::Drop) { m_bDropConfirmOpen = true; m_bDropConfirmYes = false; return; }
         f_RunItemAction(l_oC, l_vButtons[l_iArg].m_eAction);
-        if (m_eMenuTab == MenuTab::Items) m_iItemSel = f_ClampSel(m_iItemSel, (int)f_ItemCells().size());
+        if (m_eMenuTab == eMenuTab::Items) m_iItemSel = f_ClampSel(m_iItemSel, (int)f_ItemCells().size());
         return;
     }
     if (l_strName == toms::ui::g_pszPmEvent) { m_iEventSel = f_ClampSel(l_iArg, (int)f_EventLog(m_iEventFilter == 1).size()); return; }
     if (l_strName == toms::ui::g_pszPmSys) {   // a row of the System tab's left list (a page may be open on the right)
         if (m_bInGameLangConfirmOpen) return;
-        m_eInGameMenuPage = InGameMenuPage::Main;
+        m_eInGameMenuPage = eInGameMenuPage::Main;
         m_iInGameMenuSel = l_iArg;
         f_InGameMenuActivate();
         return;
     }
-    if (l_strName == toms::ui::g_pszPmSysHover) { if (m_eInGameMenuPage == InGameMenuPage::Main && !m_bInGameLangConfirmOpen) m_iInGameMenuSel = l_iArg; return; }
+    if (l_strName == toms::ui::g_pszPmSysHover) { if (m_eInGameMenuPage == eInGameMenuPage::Main && !m_bInGameLangConfirmOpen) m_iInGameMenuSel = l_iArg; return; }
 }
 
 // ---------- the UI ----------
 
-void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
-    const toms::Locale& l_oL = m_oLocale;
-    toms::UiPlayer& l_oP = l_oU.m_oPlayer;
+void cGame::f_BuildPlayerUi(toms::sUiState& l_oU) const {
+    const toms::cLocale& l_oL = m_oLocale;
+    toms::sUiPlayer& l_oP = l_oU.m_oPlayer;
     l_oP.m_bVisible = true;
     l_oP.m_iTab = (int)m_eMenuTab;
     l_oP.m_strHint = l_oL.f_Tr(toms::text::g_pszPlayerHint);
@@ -626,11 +626,11 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
     // The gear comparison: a piece against what its slot wears now.
     auto l_fnCompare = [&](const std::string& l_strId) {
         auto l_itIt = m_mapEquipmentDefs.find(l_strId);
-        if (l_itIt == m_mapEquipmentDefs.end() || l_itIt->second.m_eSlot == toms::EquipmentSlot::Talent) return;
-        const toms::EquipmentDefinition& l_oD = l_itIt->second;
-        const bool l_bWeapon = l_oD.m_eSlot == toms::EquipmentSlot::Weapon;
+        if (l_itIt == m_mapEquipmentDefs.end() || l_itIt->second.m_eSlot == toms::eEquipmentSlot::Talent) return;
+        const toms::sEquipmentDefinition& l_oD = l_itIt->second;
+        const bool l_bWeapon = l_oD.m_eSlot == toms::eEquipmentSlot::Weapon;
         const std::string& l_strWornId = l_bWeapon ? m_oEquipped.m_strWeaponId : m_oEquipped.m_strArmorId;
-        const toms::EquipmentDefinition* l_pCur = nullptr;
+        const toms::sEquipmentDefinition* l_pCur = nullptr;
         if (auto l_itW = m_mapEquipmentDefs.find(l_strWornId); l_itW != m_mapEquipmentDefs.end()) l_pCur = &l_itW->second;
         l_oP.m_bDCompare = true;
         l_oP.m_strDNowLabel = l_oL.f_Tr(toms::text::g_pszGearNow);
@@ -651,18 +651,18 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             const int l_iBase = f_EffectiveDef() - (l_pCur ? l_pCur->m_iStatDef : 0);
             l_fnLine("DEF", f_EffectiveDef(), l_iBase + l_oD.m_iStatDef, true, 0, "");
         }
-        const toms::PowerBarParams l_oNowBar = l_pCur ? l_pCur->m_oBar : toms::PowerBarParams{};
+        const toms::sPowerBarParams l_oNowBar = l_pCur ? l_pCur->m_oBar : toms::sPowerBarParams{};
         l_fnLine(l_oL.f_Tr(toms::text::g_pszGearRamp), l_oNowBar.m_fRampTime, l_oD.m_oBar.m_fRampTime, false, 1, "s");
         l_fnLine(l_oL.f_Tr(toms::text::g_pszGearZone), l_oNowBar.m_fGreenHalf, l_oD.m_oBar.m_fGreenHalf, true, 0, "");
         if (l_bWeapon) l_fnLine(l_oL.f_Tr(toms::text::g_pszGearMult), l_pCur ? l_pCur->m_fMaxMult : 2.0f, l_oD.m_fMaxMult, true, 1, "x");   // name-ok ("x3": shown text)
-        for (const AttrDef& l_oA : m_vAttrDefs) {
+        for (const sAttrDef& l_oA : m_vAttrDefs) {
             const int l_iNowBonus = l_pCur && l_pCur->m_mapStats.count(l_oA.m_strId) ? l_pCur->m_mapStats.at(l_oA.m_strId) : 0;
             const int l_iNewBonus = l_oD.m_mapStats.count(l_oA.m_strId) ? l_oD.m_mapStats.at(l_oA.m_strId) : 0;
             if (l_iNowBonus == 0 && l_iNewBonus == 0) continue;
             const int l_iV = f_AttrValue(l_oA.m_strId);
             l_fnLine(l_oA.m_strShortName, l_iV, l_iV - l_iNowBonus + l_iNewBonus, true, 0, "");
         }
-        auto l_fnActiveNames = [&](const toms::EquipmentDefinition* l_pE) {
+        auto l_fnActiveNames = [&](const toms::sEquipmentDefinition* l_pE) {
             std::string l_strS;
             if (l_pE) for (const std::string& l_strA : l_pE->m_vActives) l_strS += (l_strS.empty() ? "" : ", ") + l_strA;
             return l_strS.empty() ? l_strNone : l_strS;
@@ -673,8 +673,8 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
     // A weapon's detail (docs/gameplay/17 I6): its level, its combo, the EXP to the next level, how it plays.
     auto l_fnWeaponLines = [&](const std::string& l_strId) {
         auto l_itIt = m_mapEquipmentDefs.find(l_strId);
-        if (l_itIt == m_mapEquipmentDefs.end() || l_itIt->second.m_eSlot != toms::EquipmentSlot::Weapon) return;
-        const toms::WeaponPlay& l_oWp = f_WeaponPlayOf(l_strId);
+        if (l_itIt == m_mapEquipmentDefs.end() || l_itIt->second.m_eSlot != toms::eEquipmentSlot::Weapon) return;
+        const toms::sWeaponPlay& l_oWp = f_WeaponPlayOf(l_strId);
         const int l_iLv = f_WeaponLevel(l_strId), l_iNext = toms::f_ExpToNextLevel(l_oWp, l_iLv);
         auto l_itExp = m_mapWeaponExp.find(l_strId);
         const int l_iLeft = std::max(0, toms::f_WeaponExpForLevel(l_oWp, l_iLv + 1) - (l_itExp == m_mapWeaponExp.end() ? 0 : l_itExp->second));
@@ -688,19 +688,19 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
         l_oP.m_strDLevelsTitle = l_oL.f_Tr(toms::text::g_pszGearLevelsTitle);
         const int l_iMax = toms::f_WeaponMaxLevel(l_oWp);
         for (int l_iK = 1; l_iK <= l_iMax; l_iK++) {
-            toms::UiLine l_oLine;
+            toms::sUiLine l_oLine;
             l_oLine.m_strLabel = f_TrParam(l_oL.f_Tr(l_iK == l_iLv ? toms::text::g_pszGearLevelNow : toms::text::g_pszGearLevelRow), toms::field::g_pszN, std::to_string(l_iK));
             l_oLine.m_iTone = l_iK == l_iLv ? 2 : l_iK < l_iLv ? 1 : 0;
             if (l_iK == 1) l_oLine.m_strValue = l_oL.f_Tr(toms::text::g_pszGearLevelStart);
             else {
-                const toms::UpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strId, l_iK);
+                const toms::sUpgradeCost l_oC = toms::f_UpgradeCost(m_oUpgrade, l_strId, l_iK);
                 l_oLine.m_strValue = f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelNeed), toms::field::g_pszN, std::to_string(toms::f_WeaponExpForLevel(l_oWp, l_iK))) +
                                      "  ·  " + f_TrParam(l_oL.f_Tr(toms::text::g_pszTowerSmithCost), toms::field::g_pszGold, std::to_string(l_oC.m_iGold));
                 for (const auto& [l_strMat, l_iN] : l_oC.m_vItems)
                     l_oLine.m_strValue += "  ·  " + f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelItem), toms::field::g_pszName, f_ItemName(l_strMat)),
                                                               toms::field::g_pszN, std::to_string(l_iN));
             }
-            const toms::WeaponLevel& l_oE = toms::f_WeaponLevelEntry(l_oWp, l_iK);
+            const toms::sWeaponLevel& l_oE = toms::f_WeaponLevelEntry(l_oWp, l_iK);
             std::string l_strGives = f_TrParam(l_oL.f_Tr(toms::text::g_pszGearLevelPoints), toms::field::g_pszN, std::to_string(l_oE.m_iPoints));
             for (const auto& [l_strStat, l_iV] : l_oE.m_mapStats) {
                 std::string l_strUp = l_strStat;
@@ -714,18 +714,18 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             l_oLine.m_strExtra = l_strGives;
             l_oP.m_vDLevels.push_back(l_oLine);
         }
-        const toms::PlayType l_eType = toms::f_PlayTypeFromString(l_oWp.m_strPlay);
-        const std::string l_strHint = l_oL.f_Tr(l_eType == toms::PlayType::eTRACK ? std::string(toms::text::g_pszBattleAttackReadyHint) : std::string(toms::key_prefix::g_pszBattlePlayHint) + toms::f_PlayTypeName(l_eType));
+        const toms::ePlayType l_eType = toms::f_PlayTypeFromString(l_oWp.m_strPlay);
+        const std::string l_strHint = l_oL.f_Tr(l_eType == toms::ePlayType::eTRACK ? std::string(toms::text::g_pszBattleAttackReadyHint) : std::string(toms::key_prefix::g_pszBattlePlayHint) + toms::f_PlayTypeName(l_eType));
         l_oP.m_strDNote = (l_oP.m_strDNote.empty() ? std::string() : l_oP.m_strDNote + "  ·  ") + l_oL.f_Tr(toms::text::g_pszGearPlay) + l_strHint;
     };
-    auto l_fnButtonsUi = [&](const std::vector<ItemButton>& l_vBs) {
-        for (const ItemButton& l_oB : l_vBs) {
-            const char* l_pszKey = l_oB.m_eAction == ItemAction::Use ? toms::text::g_pszInventoryUse : l_oB.m_eAction == ItemAction::Equip ? toms::text::g_pszGearEquip
-                            : l_oB.m_eAction == ItemAction::Unequip ? toms::text::g_pszGearUnequip : toms::text::g_pszInventoryDrop;
+    auto l_fnButtonsUi = [&](const std::vector<sItemButton>& l_vBs) {
+        for (const sItemButton& l_oB : l_vBs) {
+            const char* l_pszKey = l_oB.m_eAction == eItemAction::Use ? toms::text::g_pszInventoryUse : l_oB.m_eAction == eItemAction::Equip ? toms::text::g_pszGearEquip
+                            : l_oB.m_eAction == eItemAction::Unequip ? toms::text::g_pszGearUnequip : toms::text::g_pszInventoryDrop;
             l_oP.m_vDButtons.push_back({l_oL.f_Tr(l_pszKey), l_oB.m_bEnabled});
         }
     };
-    auto l_fnItemDetail = [&](const ItemCell& l_oC) {
+    auto l_fnItemDetail = [&](const sItemCell& l_oC) {
         l_oP.m_bDetail = true;
         l_oP.m_strDIcon = f_ItemSprite(l_oC.m_strId);
         l_oP.m_strDName = f_ItemName(l_oC.m_strId);
@@ -735,11 +735,11 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
         l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::text::g_pszStorePriceLabel),
                              l_iPrice >= 0 ? f_TrParam(l_oL.f_Tr(toms::text::g_pszItemsPriceValue), toms::field::g_pszN, std::to_string(l_iPrice)) : l_oL.f_Tr(toms::text::g_pszItemsNotSold), "", 0});
         l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::text::g_pszItemsHave), std::to_string(l_oC.m_iCount), "", 0});
-        if (l_oC.m_eKind == ItemCell::Gear && !f_Worn(m_oEquipped, l_oC.m_strId)) l_fnCompare(l_oC.m_strId);
+        if (l_oC.m_eKind == sItemCell::Gear && !f_Worn(m_oEquipped, l_oC.m_strId)) l_fnCompare(l_oC.m_strId);
         l_fnButtonsUi(f_ItemButtons(l_oC));
-        if (l_oC.m_eKind == ItemCell::Key || f_ItemImportant(l_oC.m_strId)) l_oP.m_strDNote = l_oL.f_Tr(toms::text::g_pszItemsImportant);
-        else if (l_oC.m_eKind == ItemCell::Gear && f_Worn(m_oEquipped, l_oC.m_strId)) l_oP.m_strDNote = l_oL.f_Tr(toms::text::g_pszItemsWorn);
-        if (l_oC.m_eKind == ItemCell::Gear) l_fnWeaponLines(l_oC.m_strId);
+        if (l_oC.m_eKind == sItemCell::Key || f_ItemImportant(l_oC.m_strId)) l_oP.m_strDNote = l_oL.f_Tr(toms::text::g_pszItemsImportant);
+        else if (l_oC.m_eKind == sItemCell::Gear && f_Worn(m_oEquipped, l_oC.m_strId)) l_oP.m_strDNote = l_oL.f_Tr(toms::text::g_pszItemsWorn);
+        if (l_oC.m_eKind == sItemCell::Gear) l_fnWeaponLines(l_oC.m_strId);
     };
 
     // Status, Events and System are filled every frame whichever tab shows: their lists sit in
@@ -761,7 +761,7 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             l_oP.m_vCombat.push_back({l_oL.f_Tr(toms::text::g_pszHudKeys), "Y " + std::to_string(m_oPl.m_iKeyYellow) + "   B " + std::to_string(m_oPl.m_iKeyBlue) +
                                 "   R " + std::to_string(m_oPl.m_iKeyRed), "", 0});
             l_oP.m_vCombat.push_back({l_oL.f_Tr(toms::text::g_pszStatusFloor), m_oSt.m_strName + " (" + std::to_string(m_oSt.m_iIndex) + "/" + std::to_string(m_iTotalStages) + ")", "", 0});
-            for (const LogEntry& l_oE : f_EventLog(false))
+            for (const sLogEntry& l_oE : f_EventLog(false))
                 if (l_oE.m_iKind == 0) { l_oP.m_vCombat.push_back({l_oL.f_Tr(toms::text::g_pszStatusChapter), l_oE.m_strTitle, "", 0}); break; }
             auto l_fnGearName = [&](const std::string& l_strId) { return l_strId.empty() ? l_strNone : f_ItemName(l_strId); };
             l_oP.m_vMore.push_back({l_oL.f_Tr(toms::text::g_pszStatusWeapon), l_fnGearName(m_oEquipped.m_strWeaponId), "", 0});
@@ -779,10 +779,10 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             if (!l_strMind.empty()) l_oP.m_vMore.push_back({l_oL.f_Tr(toms::text::g_pszStatusStory), l_strMind, "", 0});
             l_oP.m_strAttrTitle = l_oL.f_Tr(toms::text::g_pszStatusAttributes);
             for (size_t l_nI = 0; l_nI < m_vAttrDefs.size(); l_nI++) {
-                const AttrDef& l_oA = m_vAttrDefs[l_nI];
+                const sAttrDef& l_oA = m_vAttrDefs[l_nI];
                 const int l_iBase = m_oPl.m_mapAttrs.count(l_oA.m_strId) ? m_oPl.m_mapAttrs.at(l_oA.m_strId) : 0, l_iV = f_AttrValue(l_oA.m_strId);
                 const int l_iDraft = m_mapAttrDraft.count(l_oA.m_strId) ? m_mapAttrDraft.at(l_oA.m_strId) : 0;
-                toms::UiRow l_oR;
+                toms::sUiRow l_oR;
                 l_oR.m_strLabel = l_oA.m_strShortName + "   " + l_oL.f_Tr(l_oA.m_strNameKey);
                 l_oR.m_strSub = std::to_string(l_iV) + (l_iV != l_iBase ? "  (" + l_fnSignedNum(l_iV - l_iBase) + ")" : "") +
                         (l_iDraft > 0 ? "  → " + std::to_string(l_iV + l_iDraft) : "");   // what Confirm makes it
@@ -792,7 +792,7 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             }
             l_oP.m_strAttrDesc = (m_iAttrSel >= 0 && m_iAttrSel < (int)m_vAttrDefs.size()) ? l_oL.f_Tr(m_vAttrDefs[m_iAttrSel].m_strDescKey) : l_oL.f_Tr(toms::text::g_pszStatusAttrHint);
             if (m_iAttrSel >= 0 && m_iAttrSel < (int)m_vAttrDefs.size()) {   // what it does: per point, and in total now
-                const AttrDef& l_oA = m_vAttrDefs[m_iAttrSel];
+                const sAttrDef& l_oA = m_vAttrDefs[m_iAttrSel];
                 auto l_fnFmt = [&](const std::string& l_strStat, float l_fV, bool l_bTotal) {
                     char l_pszB[32];
                     const bool l_bPct = l_strStat == "skillPower" || l_strStat == "goldGain";
@@ -831,8 +831,8 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             const auto& l_vLog = m_iEventFilter == 1 ? l_vAll : l_vUnfinished;
             const int l_iSel = f_ClampSel(m_iEventSel, (int)l_vLog.size());
             for (size_t l_nI = 0; l_nI < l_vLog.size(); l_nI++) {
-                const LogEntry& l_oE = l_vLog[l_nI];
-                toms::UiRow l_oR;
+                const sLogEntry& l_oE = l_vLog[l_nI];
+                toms::sUiRow l_oR;
                 l_oR.m_strLabel = std::string(l_oE.m_bDone ? "✓ " : (l_oE.m_iKind == 0 ? "★ " : l_oE.m_iKind == 1 ? "◆ " : "● ")) + l_oE.m_strTitle;
                 l_oR.m_strSub = l_oE.m_bDone ? l_oL.f_Tr(toms::text::g_pszEventsDone) : l_oL.f_Tr(l_fnKindKey(l_oE.m_iKind));
                 l_oR.m_bEnabled = !l_oE.m_bDone;
@@ -842,7 +842,7 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             l_oP.m_strEvEmpty = l_oL.f_Tr(m_iEventFilter == 1 ? toms::text::g_pszEventsEmptyAll : toms::text::g_pszEventsEmptyUnfinished);
             l_oP.m_strEvHint = l_oL.f_Tr(toms::text::g_pszEventsSelect);
             if (!l_vLog.empty()) {
-                const LogEntry& l_oE = l_vLog[l_iSel];
+                const sLogEntry& l_oE = l_vLog[l_iSel];
                 l_oP.m_bEvDetail = true;
                 l_oP.m_strEvKind = l_oL.f_Tr(l_fnKindKey(l_oE.m_iKind)) + (l_oE.m_bDone ? "  ·  " + l_oL.f_Tr(toms::text::g_pszEventsDone) : "");
                 l_oP.m_strEvTitle = l_oE.m_strTitle;
@@ -856,7 +856,7 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
         if (m_bSaveLoadOpen) f_BuildSaveLoadUi(l_oU.m_oSaveload);
     }
     switch (m_eMenuTab) {
-        case MenuTab::Gear: {
+        case eMenuTab::Gear: {
             l_oP.m_vFilters.push_back({l_oL.f_Tr(toms::text::g_pszStatusWeapon), m_iGearSlot == 0, false});
             l_oP.m_vFilters.push_back({l_oL.f_Tr(toms::text::g_pszStatusArmor), m_iGearSlot == 1, false});
             l_oP.m_vFilters.push_back({l_oL.f_Tr(toms::text::g_pszStoreTabTalent), m_iGearSlot == 2, false});
@@ -871,7 +871,7 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             if (l_vCells.empty()) l_oP.m_strEmptyText = f_TrParam(l_oL.f_Tr(toms::text::g_pszGearEmpty), toms::field::g_pszSlot, l_oL.f_Tr(m_iGearSlot == 0 ? toms::text::g_pszStatusWeapon : m_iGearSlot == 1 ? toms::text::g_pszStatusArmor : toms::text::g_pszStoreTabTalent));
             l_oP.m_strSelectHint = l_oL.f_Tr(toms::text::g_pszGearSelect);
             if (!l_vCells.empty()) {
-                const ItemCell l_oC{ItemCell::Gear, l_vCells[l_iSel], 1};
+                const sItemCell l_oC{sItemCell::Gear, l_vCells[l_iSel], 1};
                 l_oP.m_bDetail = true;
                 l_oP.m_strDIcon = f_ItemSprite(l_oC.m_strId);
                 l_oP.m_strDName = f_ItemName(l_oC.m_strId);
@@ -879,21 +879,21 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
                 if (!f_Worn(m_oEquipped, l_oC.m_strId)) l_fnCompare(l_oC.m_strId);
                 else l_oP.m_strDNote = l_oL.f_Tr(toms::text::g_pszGearWorn);
                 l_fnWeaponLines(l_oC.m_strId);
-                std::vector<ItemButton> l_vBs;
-                for (const ItemButton& l_oB : f_ItemButtons(l_oC)) if (l_oB.m_eAction != ItemAction::Drop) l_vBs.push_back(l_oB);
+                std::vector<sItemButton> l_vBs;
+                for (const sItemButton& l_oB : f_ItemButtons(l_oC)) if (l_oB.m_eAction != eItemAction::Drop) l_vBs.push_back(l_oB);
                 l_fnButtonsUi(l_vBs);
             }
             break;
         }
-        case MenuTab::Items: {
+        case eMenuTab::Items: {
             static const char* l_arrFilters[4] = {toms::text::g_pszItemsAll, toms::text::g_pszItemsUse, toms::text::g_pszPlayerTabGear, toms::text::g_pszHudKeys};
             for (int l_iI = 0; l_iI < 4; l_iI++) l_oP.m_vFilters.push_back({l_oL.f_Tr(l_arrFilters[l_iI]), l_iI == m_iItemFilter, false});
             const auto l_vCells = f_ItemCells();
             const int l_iSel = f_ClampSel(m_iItemSel, (int)l_vCells.size());
             for (size_t l_nI = 0; l_nI < l_vCells.size(); l_nI++) {
-                const ItemCell& l_oC = l_vCells[l_nI];
+                const sItemCell& l_oC = l_vCells[l_nI];
                 l_oP.m_vCells.push_back({f_ItemSprite(l_oC.m_strId), f_ItemName(l_oC.m_strId), l_oC.m_iCount > 1 ? "x" + std::to_string(l_oC.m_iCount) : "", (int)l_nI == l_iSel,   // name-ok ("x3": shown text)
-                                   l_oC.m_eKind == ItemCell::Gear && f_Worn(m_oEquipped, l_oC.m_strId), l_oC.m_eKind == ItemCell::Key || f_ItemImportant(l_oC.m_strId)});
+                                   l_oC.m_eKind == sItemCell::Gear && f_Worn(m_oEquipped, l_oC.m_strId), l_oC.m_eKind == sItemCell::Key || f_ItemImportant(l_oC.m_strId)});
             }
             if (l_vCells.empty()) l_oP.m_strEmptyText = l_oL.f_Tr(toms::text::g_pszInventoryEmptyTitle);
             l_oP.m_strSelectHint = l_oL.f_Tr(toms::text::g_pszItemsSelect);
@@ -907,14 +907,14 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             }
             break;
         }
-        case MenuTab::Cards: {   // monster cards (docs/gameplay/07_GAMEPLAY_PLAN.md §3): a grid of the monsters met | the record
+        case eMenuTab::Cards: {   // monster cards (docs/gameplay/07_GAMEPLAY_PLAN.md §3): a grid of the monsters met | the record
             const auto l_vCells = f_CardCells();
             const int l_iSel = f_ClampSel(m_iCardSel, (int)l_vCells.size());
             int l_iHeld = 0;
             for (const auto& [l_strId, l_oR] : m_oMeta.m_mapCards) if (l_oR.m_iCopies > 0 && m_mapEnemyTpl.count(l_strId)) l_iHeld++;
             l_oP.m_strWornTitle = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszCardsCount), toms::field::g_pszN, std::to_string(l_iHeld)), toms::field::g_pszAll, std::to_string(m_mapEnemyTpl.size()));
             for (size_t l_nI = 0; l_nI < l_vCells.size(); l_nI++) {
-                const toms::CardRecord& l_oR = m_oMeta.m_mapCards.at(l_vCells[l_nI]);
+                const toms::sCardRecord& l_oR = m_oMeta.m_mapCards.at(l_vCells[l_nI]);
                 const auto& l_jT = m_mapEnemyTpl.at(l_vCells[l_nI]);
                 l_oP.m_vCells.push_back({f_UiSprite(f_TypeSprite("monster", l_vCells[l_nI])), m_oLocale.f_Field(l_jT[toms::field::g_pszName]),
                                    l_oR.m_iCopies > 1 ? "x" + std::to_string(l_oR.m_iCopies) : "", (int)l_nI == l_iSel, false, l_oR.m_iCopies == 0});   // name-ok ("x3": shown text)
@@ -923,7 +923,7 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
             l_oP.m_strSelectHint = l_oL.f_Tr(toms::text::g_pszCardsSelect);
             if (!l_vCells.empty()) {
                 const std::string& l_strId = l_vCells[l_iSel];
-                const toms::CardRecord& l_oR = m_oMeta.m_mapCards.at(l_strId);
+                const toms::sCardRecord& l_oR = m_oMeta.m_mapCards.at(l_strId);
                 const auto& l_jT = m_mapEnemyTpl.at(l_strId);
                 l_oP.m_bDetail = true;
                 l_oP.m_strDIcon = f_UiSprite(f_TypeSprite("monster", l_strId));
@@ -948,7 +948,7 @@ void Game::f_BuildPlayerUi(toms::UiState& l_oU) const {
 }
 
 // The Cards tab's monsters: those with a record (met in a battle), the easiest first (HP, then attack, then id).
-std::vector<std::string> Game::f_CardCells() const {
+std::vector<std::string> cGame::f_CardCells() const {
     std::vector<std::string> l_vOut;
     for (const auto& [l_strId, l_oR] : m_oMeta.m_mapCards) if (m_mapEnemyTpl.count(l_strId)) l_vOut.push_back(l_strId);
     auto l_fnKey = [&](const std::string& l_strId) {
@@ -964,7 +964,7 @@ std::vector<std::string> Game::f_CardCells() const {
 // opens a confirmation; nothing is written or loaded until the player says yes. Saving into a slot makes
 // it the run's slot (autosave writes there from then on), as loading one does.
 
-void Game::f_OpenSaveLoad(int l_iMode) {
+void cGame::f_OpenSaveLoad(int l_iMode) {
     m_bSaveLoadOpen = true;
     m_iSaveLoadMode = (l_iMode == 2 && f_DebugOn(toms::field::g_pszSaveDebugTab)) ? 2 : l_iMode == 1 ? 1 : 0;   // 2: Debug (debug.json)
     m_bSaveLoadConfirm = false;
@@ -975,7 +975,7 @@ void Game::f_OpenSaveLoad(int l_iMode) {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void Game::f_SaveLoadAsk(int l_iIndex) {
+void cGame::f_SaveLoadAsk(int l_iIndex) {
     if (l_iIndex < 0 || l_iIndex >= (int)m_vSaveLoadSlots.size()) return;
     m_iSaveLoadSel = l_iIndex;
     const bool l_bExists = m_vSaveLoadSlots[l_iIndex].m_bExists;
@@ -994,7 +994,7 @@ void Game::f_SaveLoadAsk(int l_iIndex) {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void Game::f_SaveLoadAnswer(bool l_bYes) {
+void cGame::f_SaveLoadAnswer(bool l_bYes) {
     if (!m_bSaveLoadConfirm) return;
     m_bSaveLoadConfirm = false;
     if (!l_bYes) { m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
@@ -1021,8 +1021,8 @@ void Game::f_SaveLoadAnswer(bool l_bYes) {
     }
 }
 
-void Game::f_BuildSaveLoadUi(toms::UiSaveLoad& l_oV) const {
-    const toms::Locale& l_oL = m_oLocale;
+void cGame::f_BuildSaveLoadUi(toms::sUiSaveLoad& l_oV) const {
+    const toms::cLocale& l_oL = m_oLocale;
     l_oV.m_bVisible = true;
     l_oV.m_strTitle = l_oL.f_Tr(toms::text::g_pszSaveloadTitle);
     l_oV.m_strHint = l_oL.f_Tr(toms::text::g_pszSaveloadHint);
@@ -1033,8 +1033,8 @@ void Game::f_BuildSaveLoadUi(toms::UiSaveLoad& l_oV) const {
     if (f_DebugOn(toms::field::g_pszSaveDebugTab)) l_oV.m_vModes.push_back({l_oL.f_Tr(toms::text::g_pszSaveloadDebug), l_bDebug, false});
     if (l_bDebug) l_oV.m_strHint = l_oL.f_Tr(toms::text::g_pszSaveloadDebugHint);
     for (size_t l_nI = 0; l_nI < m_vSaveLoadSlots.size(); l_nI++) {
-        const toms::SlotSummary& l_oS = m_vSaveLoadSlots[l_nI];
-        toms::UiSlot l_oC;
+        const toms::sSlotSummary& l_oS = m_vSaveLoadSlots[l_nI];
+        toms::sUiSlot l_oC;
         l_oC.m_strTitle = l_oL.f_Tr(toms::text::g_pszContinueSlot) + " " + std::to_string(l_nI + 1);
         l_oC.m_bEmpty = !l_oS.m_bExists;
         if (l_oS.m_bExists) {

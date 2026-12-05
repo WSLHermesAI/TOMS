@@ -15,9 +15,9 @@
 static int g_iChecks = 0, g_iFailed = 0;
 #define CHECK(cond, msg) do { ++g_iChecks; if (!(cond)) { ++g_iFailed; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, msg); } } while (0)
 
-class TestCanvas : public CanvasView {
+class cTestCanvas : public cCanvasView {
 public:
-    using CanvasView::CanvasView;
+    using cCanvasView::cCanvasView;
 protected:
     QSize f_ContentSize() const override { return QSize(200, 150); }
     void f_PaintContent(QPainter& l_oP) override { f_PaintBackground(l_oP); }
@@ -40,9 +40,9 @@ int main(int l_iArgc, char** l_pArgv) {
     QApplication l_oApp(l_iArgc, l_pArgv);
     QApplication::setOrganizationName(QStringLiteral("TOMS-tests"));
     QApplication::setApplicationName(QStringLiteral("canvas_view_test"));
-    CanvasView::f_SetCoordinatesShown(true);
+    cCanvasView::f_SetCoordinatesShown(true);
 
-    TestCanvas l_oView;
+    cTestCanvas l_oView;
     l_oView.resize(400, 300);
     l_oView.show();
     QApplication::processEvents();
@@ -69,9 +69,9 @@ int main(int l_iArgc, char** l_pArgv) {
     CHECK(f_CountColour(l_fnRender(), QRect(0, 280, 400, 20), l_oMark) == 0, "the tags go when the mouse leaves");
 
     QApplication::sendEvent(&l_oView, &l_oMove);
-    CanvasView::f_SetCoordinatesShown(false);
+    cCanvasView::f_SetCoordinatesShown(false);
     CHECK(f_CountColour(l_fnRender(), QRect(0, 280, 400, 20), l_oMark) == 0, "nothing with Show Coordinates off");
-    CanvasView::f_SetCoordinatesShown(true);
+    cCanvasView::f_SetCoordinatesShown(true);
 
     std::printf("canvas_view_test: %d checks, %d failed\n", g_iChecks, g_iFailed);
     return g_iFailed == 0 ? 0 : 1;

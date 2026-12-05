@@ -26,7 +26,7 @@ namespace game_detail {
 // see docs/architecture/GAME_LOGIC_AND_RENDERING_ARCHITECTURE.md §9). Built from already-public Player
 // fields + a MetaSaveData reference passed in by the Game methods that use it (movePlayer,
 // enterNode), so it needs no friendship/new public API on Game.
-class GameConditionContext : public toms::ConditionContext {
+class cGameConditionContext : public toms::cConditionContext {
 public:
     // `run` is REQUIRED, not defaulted: a default empty run state would silently answer "no choice
     // made yet" at any call site that forgot to pass it, which is exactly the kind of bug S3 exists
@@ -36,9 +36,9 @@ public:
     // Game::tryCraft() -- equipment is its own registry, not an inventory item), so `itemHeld`
     // must also recognize the currently equipped weapon/armor/talent or it could never be true for
     // those ids no matter what the player actually has equipped.
-    GameConditionContext(const Player& l_oP, const toms::MetaSaveData& l_oMeta,
-                          const std::map<std::string, toms::MissionTracker>& l_mapMissions,
-                          const toms::RunStoryState& l_oRun, const toms::EquippedSet& l_oEquipped,
+    cGameConditionContext(const sPlayer& l_oP, const toms::sMetaSaveData& l_oMeta,
+                          const std::map<std::string, toms::sMissionTracker>& l_mapMissions,
+                          const toms::cRunStoryState& l_oRun, const toms::sEquippedSet& l_oEquipped,
                           const std::string* l_pStage = nullptr)
         : m_oP(l_oP), m_oMeta(l_oMeta), m_mapMissions(l_mapMissions), m_oRun(l_oRun), m_oEq(l_oEquipped), m_pStage(l_pStage) {}
     bool f_StoryFlagSet(const std::string& l_strFlag) const override { return toms::f_HasStoryFlag(m_oMeta, l_strFlag); }
@@ -70,11 +70,11 @@ public:
     bool f_MissionComplete(const std::string& l_strMissionId) const override {
         auto l_itIt = m_mapMissions.find(l_strMissionId);
         return l_itIt != m_mapMissions.end() &&
-               (l_itIt->second.m_eState == toms::MissionState::Completed || l_itIt->second.m_eState == toms::MissionState::Claimed);
+               (l_itIt->second.m_eState == toms::eMissionState::Completed || l_itIt->second.m_eState == toms::eMissionState::Claimed);
     }
     bool f_MissionActive(const std::string& l_strMissionId) const override {
         auto l_itIt = m_mapMissions.find(l_strMissionId);
-        return l_itIt != m_mapMissions.end() && l_itIt->second.m_eState == toms::MissionState::Active;
+        return l_itIt != m_mapMissions.end() && l_itIt->second.m_eState == toms::eMissionState::Active;
     }
     // Milestone 5: a stage counts as "cleared" once the player has reached it at least once
     // (see Game::loadStage's meta_.unlockedStages tracking) -- the simplest sensible definition
@@ -105,11 +105,11 @@ public:
     int f_TalkCount(const std::string& l_strNpc) const override { return m_oRun.f_NpcTalk(l_strNpc).m_iCount; }
     std::string f_CurrentStage() const override { return m_pStage ? *m_pStage : std::string(); }
 private:
-    const Player& m_oP;
-    const toms::MetaSaveData& m_oMeta;
-    const std::map<std::string, toms::MissionTracker>& m_mapMissions;
-    const toms::RunStoryState& m_oRun;
-    const toms::EquippedSet& m_oEq;
+    const sPlayer& m_oP;
+    const toms::sMetaSaveData& m_oMeta;
+    const std::map<std::string, toms::sMissionTracker>& m_mapMissions;
+    const toms::cRunStoryState& m_oRun;
+    const toms::sEquippedSet& m_oEq;
     const std::string* m_pStage;
 };
 

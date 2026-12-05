@@ -9,12 +9,12 @@ namespace StageText {
 
 namespace {
 QString f_Tr(const char* l_pszS) { return QCoreApplication::translate("StageEditor", l_pszS); }
-QString f_A(const stage::Issue& l_oI, size_t l_nN) { return l_nN < l_oI.m_vArgs.size() ? f_Q(l_oI.m_vArgs[l_nN]) : QString(); }
+QString f_A(const stage::sIssue& l_oI, size_t l_nN) { return l_nN < l_oI.m_vArgs.size() ? f_Q(l_oI.m_vArgs[l_nN]) : QString(); }
 }  // namespace
 
 QString f_Q(const std::string& l_strS) { return QString::fromStdString(l_strS); }
 
-std::string f_Lang() { return Language::f_Current() == Language::Lang::Chinese ? "zh_TW" : "en"; }
+std::string f_Lang() { return Language::f_Current() == Language::eLang::Chinese ? "zh_TW" : "en"; }
 
 QString f_KeyColor(const std::string& l_strC) {
     if (l_strC == "yellow") return f_Tr("yellow");
@@ -23,7 +23,7 @@ QString f_KeyColor(const std::string& l_strC) {
     return f_Q(l_strC);
 }
 
-QString f_Issue(const stage::Issue& l_oI) {
+QString f_Issue(const stage::sIssue& l_oI) {
     const std::string& l_strC = l_oI.m_strCode;
     if (l_strC == "pNoStart") return f_Tr("No stairs and no player start: the player would appear at the bottom-left corner.");
     if (l_strC == "pManyStart") return f_Tr("%1 player starts (@); only one is used.").arg(f_A(l_oI, 0));

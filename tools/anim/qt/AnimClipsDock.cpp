@@ -13,11 +13,11 @@
 #include <QToolBar>
 #include <QVBoxLayout>
 
-using toms::anim::Clip;
+using toms::anim::sClip;
 
-ClipFields ClipFields::f_Create(AnimDocument* l_pDoc, QWidget* l_pParent, bool* l_pUpdating)
+sClipFields sClipFields::f_Create(cAnimDocument* l_pDoc, QWidget* l_pParent, bool* l_pUpdating)
 {
-    ClipFields l_oF;
+    sClipFields l_oF;
     l_oF.m_pLength = new QDoubleSpinBox(l_pParent);
     l_oF.m_pLength->setRange(0, 3600);
     l_oF.m_pLength->setDecimals(3);
@@ -35,22 +35,22 @@ ClipFields ClipFields::f_Create(AnimDocument* l_pDoc, QWidget* l_pParent, bool* 
     l_oF.m_pStay->setToolTip(QObject::tr("After the last play keep showing the end (else the clip disappears)"));
     QObject::connect(l_oF.m_pLength, &QDoubleSpinBox::valueChanged, l_pParent, [l_pDoc, l_pUpdating](double l_dV) {
         if (*l_pUpdating) return;
-        l_pDoc->f_EditClip(QObject::tr("Clip length"), [l_dV](Clip& l_oC) { l_oC.m_fLength = float(l_dV); }, QStringLiteral("clip.length"));
+        l_pDoc->f_EditClip(QObject::tr("Clip length"), [l_dV](sClip& l_oC) { l_oC.m_fLength = float(l_dV); }, QStringLiteral("clip.length"));
     });
     QObject::connect(l_oF.m_pPlayCount, &QSpinBox::valueChanged, l_pParent, [l_pDoc, l_pUpdating](int l_iV) {
         if (*l_pUpdating) return;
-        l_pDoc->f_EditClip(QObject::tr("Play count"), [l_iV](Clip& l_oC) { l_oC.m_iPlayCount = l_iV; }, QStringLiteral("clip.playCount"));
+        l_pDoc->f_EditClip(QObject::tr("Play count"), [l_iV](sClip& l_oC) { l_oC.m_iPlayCount = l_iV; }, QStringLiteral("clip.playCount"));
     });
     QObject::connect(l_oF.m_pStay, &QCheckBox::toggled, l_pParent, [l_pDoc, l_pUpdating](bool l_bOn) {
         if (*l_pUpdating) return;
-        l_pDoc->f_EditClip(QObject::tr("Stay at last frame"), [l_bOn](Clip& l_oC) { l_oC.m_bStayAtLastFrame = l_bOn; });
+        l_pDoc->f_EditClip(QObject::tr("Stay at last frame"), [l_bOn](sClip& l_oC) { l_oC.m_bStayAtLastFrame = l_bOn; });
     });
     return l_oF;
 }
 
-void ClipFields::f_Refresh(const AnimDocument* l_pDoc) const
+void sClipFields::f_Refresh(const cAnimDocument* l_pDoc) const
 {
-    const Clip* l_pC = l_pDoc->f_Clip();
+    const sClip* l_pC = l_pDoc->f_Clip();
     for (QWidget* l_pW : std::initializer_list<QWidget*>{m_pLength, m_pPlayCount, m_pStay}) l_pW->setEnabled(l_pC != nullptr);
     if (!l_pC) return;
     const QSignalBlocker l_oB1(m_pLength), l_oB2(m_pPlayCount), l_oB3(m_pStay);
@@ -59,7 +59,7 @@ void ClipFields::f_Refresh(const AnimDocument* l_pDoc) const
     m_pStay->setChecked(l_pC->m_bStayAtLastFrame);
 }
 
-AnimClipsDock::AnimClipsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
+cAnimClipsDock::cAnimClipsDock(cAnimDocument* l_pDoc, QWidget* l_pParent)
     : QDockWidget(tr("Clips"), l_pParent)
     , m_pDoc(l_pDoc)
     , m_pList(new QListWidget(this))
@@ -68,19 +68,19 @@ AnimClipsDock::AnimClipsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     auto* l_pBody = new QWidget(this);
     auto* l_pTb = new QToolBar(l_pBody);
     l_pTb->setIconSize(QSize(16, 16));
-    QAction* l_pAdd = l_pTb->addAction(Icons::f_Icon(Icons::Id::Add), tr("Add clip"));
-    QAction* l_pDup = l_pTb->addAction(Icons::f_Icon(Icons::Id::Duplicate), tr("Duplicate clip"));
-    QAction* l_pRen = l_pTb->addAction(Icons::f_Icon(Icons::Id::Rename), tr("Rename clip"));
-    QAction* l_pDel = l_pTb->addAction(Icons::f_Icon(Icons::Id::Remove), tr("Delete clip"));
+    QAction* l_pAdd = l_pTb->addAction(Icons::f_Icon(Icons::eId::Add), tr("Add clip"));
+    QAction* l_pDup = l_pTb->addAction(Icons::f_Icon(Icons::eId::Duplicate), tr("Duplicate clip"));
+    QAction* l_pRen = l_pTb->addAction(Icons::f_Icon(Icons::eId::Rename), tr("Rename clip"));
+    QAction* l_pDel = l_pTb->addAction(Icons::f_Icon(Icons::eId::Remove), tr("Delete clip"));
     connect(l_pAdd, &QAction::triggered, this, [this] { m_pDoc->f_AddClip(QStringLiteral("clip")); });
     // The toolbar acts on the highlighted row (a single click), which need not be the open clip.
     auto l_fnRow = [this] { return m_pList->currentRow() >= 0 ? m_pList->currentRow() : m_pDoc->f_ClipIndex(); };
     connect(l_pDup, &QAction::triggered, this, [this, l_fnRow] { m_pDoc->f_DuplicateClip(l_fnRow()); });
-    connect(l_pRen, &QAction::triggered, this, &AnimClipsDock::f_BeginRename);
+    connect(l_pRen, &QAction::triggered, this, &cAnimClipsDock::f_BeginRename);
     connect(l_pDel, &QAction::triggered, this, [this, l_fnRow] { m_pDoc->f_DeleteClip(l_fnRow()); });
     l_pRen->setToolTip(tr("Rename clip (F2)"));
 
-    const ClipFields l_oF = ClipFields::f_Create(l_pDoc, l_pBody, &m_bUpdating);
+    const sClipFields l_oF = sClipFields::f_Create(l_pDoc, l_pBody, &m_bUpdating);
     m_pLength = l_oF.m_pLength;
     m_pPlayCount = l_oF.m_pPlayCount;
     m_pStay = l_oF.m_pStay;
@@ -101,8 +101,8 @@ AnimClipsDock::AnimClipsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     l_pL->addLayout(l_pForm);
     setWidget(l_pBody);
 
-    connect(l_pDoc, &AnimDocument::f_FileChanged, this, &AnimClipsDock::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_ClipChanged, this, &AnimClipsDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_FileChanged, this, &cAnimClipsDock::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_ClipChanged, this, &cAnimClipsDock::f_Rebuild);
     connect(m_pList, &QListWidget::itemActivated, this, [this](QListWidgetItem* l_pIt) {
         const int l_iRow = m_pList->row(l_pIt);
         if (f_OpenClip(l_iRow)) emit f_ClipActivated(l_iRow);
@@ -118,7 +118,7 @@ AnimClipsDock::AnimClipsDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     f_Rebuild();
 }
 
-bool AnimClipsDock::f_OpenClip(int l_iRow, int l_iDiscard)
+bool cAnimClipsDock::f_OpenClip(int l_iRow, int l_iDiscard)
 {
     const auto& l_vClips = m_pDoc->f_File().m_vClips;
     if (l_iRow < 0 || l_iRow >= int(l_vClips.size())) return false;
@@ -142,12 +142,12 @@ bool AnimClipsDock::f_OpenClip(int l_iRow, int l_iDiscard)
     return true;
 }
 
-void AnimClipsDock::f_BeginRename()
+void cAnimClipsDock::f_BeginRename()
 {
     if (QListWidgetItem* l_pIt = m_pList->currentItem()) m_pList->editItem(l_pIt);
 }
 
-void AnimClipsDock::f_Rebuild()
+void cAnimClipsDock::f_Rebuild()
 {
     m_bUpdating = true;
     const auto& l_vClips = m_pDoc->f_File().m_vClips;
@@ -159,14 +159,14 @@ void AnimClipsDock::f_Rebuild()
         QListWidgetItem* l_pIt = m_pList->item(int(l_nI));
         l_pIt->setText(QString::fromStdString(l_vClips[l_nI].m_strName));
         l_pIt->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable);
-        const Clip& l_oC = l_vClips[l_nI];
+        const sClip& l_oC = l_vClips[l_nI];
         l_pIt->setToolTip(tr("%1 s, %2").arg(l_oC.f_Duration(), 0, 'f', 3).arg(l_oC.m_iPlayCount < 0 ? tr("loops") : tr("plays %1×").arg(l_oC.m_iPlayCount)));
-        l_pIt->setIcon(Icons::f_Icon(l_oC.m_iPlayCount < 0 ? Icons::Id::Loop : Icons::Id::Play));
+        l_pIt->setIcon(Icons::f_Icon(l_oC.m_iPlayCount < 0 ? Icons::eId::Loop : Icons::eId::Play));
         QFont l_oFont = m_pList->font();
         l_oFont.setBold(int(l_nI) == m_pDoc->f_ClipIndex());   // the open clip
         l_pIt->setFont(l_oFont);
     }
     m_pList->setCurrentRow(m_pDoc->f_ClipIndex());
-    ClipFields{m_pLength, m_pPlayCount, m_pStay}.f_Refresh(m_pDoc);
+    sClipFields{m_pLength, m_pPlayCount, m_pStay}.f_Refresh(m_pDoc);
     m_bUpdating = false;
 }

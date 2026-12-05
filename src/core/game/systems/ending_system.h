@@ -16,7 +16,7 @@
 
 namespace toms {
 
-struct EndingDefinition {
+struct sEndingDefinition {
     std::string m_strId;
     std::string m_strNameKey, m_strTextKey;   // data/text.json keys (narrative content, not inline i18n --
                                      // matches every other story.* key's convention, unlike the
@@ -27,17 +27,17 @@ struct EndingDefinition {
     nlohmann::json m_jRequires;       // a condition.h tree, evaluated via toms::evaluate()
 };
 
-nlohmann::json f_ToJson(const EndingDefinition& l_oD);
-EndingDefinition f_EndingFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sEndingDefinition& l_oD);
+sEndingDefinition f_EndingFromJson(const nlohmann::json& l_jJ);
 
-struct EndingsTable {
-    std::vector<EndingDefinition> m_vEndings;   // resolutionOrder == this array's own order
+struct sEndingsTable {
+    std::vector<sEndingDefinition> m_vEndings;   // resolutionOrder == this array's own order
     std::string m_strFallback;                    // MUST name an id present in `endings`
 };
 
 // Loads data/story/endings.json. Missing/malformed file -> an empty table (never throws),
 // matching readJsonFileSafe's fail-soft convention used everywhere else.
-EndingsTable f_LoadEndings(const std::string& l_strPath);
+sEndingsTable f_LoadEndings(const std::string& l_strPath);
 
 // docs/story/STORY_DATA_SCHEMA.md §7.2: walks `table.endings` in order and returns the first whose
 // `requires` is satisfied; if none match, returns the ending named by `table.fallback` (or nullptr
@@ -45,7 +45,7 @@ EndingsTable f_LoadEndings(const std::string& l_strPath);
 // validation is the tool's job, not this function's). This is the F70-completion judge -- nothing
 // in the shipped 21 floors of content can reach F70 yet, so this path is authored and tested, not
 // yet exercised by real play.
-const EndingDefinition* f_JudgeEnding(const EndingsTable& l_oTable, const ConditionContext& l_oCtx);
+const sEndingDefinition* f_JudgeEnding(const sEndingsTable& l_oTable, const cConditionContext& l_oCtx);
 
 // docs/story/STORY_DATA_SCHEMA.md §7.3's non-F70 trigger rows (a party wipe, a specific F69
 // choice, ...): checks ONLY the ids named in `order`, in that exact sequence -- never the general
@@ -53,7 +53,7 @@ const EndingDefinition* f_JudgeEnding(const EndingsTable& l_oTable, const Condit
 // condition is unconditionally true, so running the FULL resolver on a plain wipe would wrongly
 // end the run on literally every death. Returns nullptr if none of `order` match, meaning "not an
 // ending -- whatever ordinary consequence the caller already had (e.g. respawn) still applies."
-const EndingDefinition* f_CheckNamedEndings(const EndingsTable& l_oTable, const std::vector<std::string>& l_vOrder,
-                                           const ConditionContext& l_oCtx);
+const sEndingDefinition* f_CheckNamedEndings(const sEndingsTable& l_oTable, const std::vector<std::string>& l_vOrder,
+                                           const cConditionContext& l_oCtx);
 
 } // namespace toms

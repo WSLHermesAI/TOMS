@@ -34,7 +34,7 @@ const char* const g_arrFallbackKeys[][3] = {
 
 } // namespace
 
-Locale::Locale() {
+cLocale::cLocale() {
     m_vLangs = { {toms::field::g_pszZhTW, "繁體中文"}, {toms::field::g_pszEn, "English"} };
     m_iIdx = 1;   // English is the default language
     for (auto& l_arrRow : g_arrFallbackKeys) {
@@ -43,15 +43,15 @@ Locale::Locale() {
     }
 }
 
-bool Locale::f_LoadFromJson(const nlohmann::json& l_jJ) {
+bool cLocale::f_LoadFromJson(const nlohmann::json& l_jJ) {
     if (!l_jJ.is_object()) return false;
     bool l_bOk = false;
 
     if (l_jJ.contains(toms::field::g_pszLanguages) && l_jJ[toms::field::g_pszLanguages].is_array()) {
-        std::vector<LanguageInfo> l_vLangs;
+        std::vector<sLanguageInfo> l_vLangs;
         for (auto& l_jE : l_jJ[toms::field::g_pszLanguages]) {
             if (!l_jE.is_object()) continue;
-            LanguageInfo l_oLi;
+            sLanguageInfo l_oLi;
             l_oLi.m_strCode = l_jE.value(toms::field::g_pszCode, std::string());
             l_oLi.m_strName = l_jE.value(toms::field::g_pszName, std::string());
             l_oLi.m_strFont = l_jE.value(toms::field::g_pszFont, std::string());
@@ -61,8 +61,8 @@ bool Locale::f_LoadFromJson(const nlohmann::json& l_jJ) {
         // "offered": the languages the player can pick (the owner, 2026-11-02: Traditional Chinese and English for now;
         // the others keep their strings for later). Missing: every language listed.
         if (l_jJ.contains(toms::field::g_pszOffered) && l_jJ[toms::field::g_pszOffered].is_array()) {
-            std::vector<LanguageInfo> l_vKept;
-            for (const LanguageInfo& l_oLi : l_vLangs)
+            std::vector<sLanguageInfo> l_vKept;
+            for (const sLanguageInfo& l_oLi : l_vLangs)
                 for (const auto& l_jO : l_jJ[toms::field::g_pszOffered])
                     if (l_jO.is_string() && l_jO.get<std::string>() == l_oLi.m_strCode) { l_vKept.push_back(l_oLi); break; }
             if (!l_vKept.empty()) l_vLangs = l_vKept;
@@ -93,7 +93,7 @@ bool Locale::f_LoadFromJson(const nlohmann::json& l_jJ) {
     return l_bOk;
 }
 
-bool Locale::f_LoadFromFile(const std::string& l_strPath) {
+bool cLocale::f_LoadFromFile(const std::string& l_strPath) {
     std::string l_strBuf;
     if (!toms::f_VfsReadAll(l_strPath, l_strBuf)) { fprintf(stderr, "[locale] cannot open %s (using built-in strings)\n", l_strPath.c_str()); return false; }
     if (l_strBuf.empty()) { fprintf(stderr, "[locale] empty %s (using built-in strings)\n", l_strPath.c_str()); return false; }
@@ -105,32 +105,32 @@ bool Locale::f_LoadFromFile(const std::string& l_strPath) {
     }
 }
 
-const std::string& Locale::f_LanguageCode() const {
+const std::string& cLocale::f_LanguageCode() const {
     static const std::string l_strEmpty;
     if (m_iIdx < 0 || m_iIdx >= (int)m_vLangs.size()) return l_strEmpty;
     return m_vLangs[m_iIdx].m_strCode;
 }
 
-std::string Locale::f_LanguageName() const {
+std::string cLocale::f_LanguageName() const {
     if (m_iIdx < 0 || m_iIdx >= (int)m_vLangs.size()) return std::string();
     return m_vLangs[m_iIdx].m_strName;
 }
 
-bool Locale::f_SetLanguage(const std::string& l_strCode) {
+bool cLocale::f_SetLanguage(const std::string& l_strCode) {
     for (size_t l_nI = 0; l_nI < m_vLangs.size(); l_nI++)
         if (m_vLangs[l_nI].m_strCode == l_strCode) { m_iIdx = (int)l_nI; return true; }
     return false;
 }
 
-bool Locale::f_SetLanguageIndex(int l_iI) {
+bool cLocale::f_SetLanguageIndex(int l_iI) {
     if (l_iI < 0 || l_iI >= (int)m_vLangs.size()) return false;
     m_iIdx = l_iI;
     return true;
 }
 
-bool Locale::f_Has(const std::string& l_strKey) const { return m_mapStrings.find(l_strKey) != m_mapStrings.end(); }
+bool cLocale::f_Has(const std::string& l_strKey) const { return m_mapStrings.find(l_strKey) != m_mapStrings.end(); }
 
-std::string Locale::f_Tr(const std::string& l_strKey) const {
+std::string cLocale::f_Tr(const std::string& l_strKey) const {
     auto l_itIt = m_mapStrings.find(l_strKey);
     if (l_itIt == m_mapStrings.end()) return l_strKey;
     const std::string& l_strCode = f_LanguageCode();
@@ -143,7 +143,7 @@ std::string Locale::f_Tr(const std::string& l_strKey) const {
     return l_strKey;
 }
 
-std::string Locale::f_Field(const nlohmann::json& l_jJ) const {
+std::string cLocale::f_Field(const nlohmann::json& l_jJ) const {
     if (l_jJ.is_string()) return l_jJ.get<std::string>();
     if (!l_jJ.is_object()) return std::string();
     const std::string& l_strCode = f_LanguageCode();

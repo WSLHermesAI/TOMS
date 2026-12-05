@@ -2,7 +2,7 @@
 
 namespace toms {
 
-bool f_Evaluate(const nlohmann::json& l_jExpr, const ConditionContext& l_oCtx) {
+bool f_Evaluate(const nlohmann::json& l_jExpr, const cConditionContext& l_oCtx) {
     if (l_jExpr.is_null()) return true;      // no requirement -> always available
     if (!l_jExpr.is_object()) return false;  // malformed -> fail closed
 

@@ -66,26 +66,26 @@ int f_NextTitleBackground() {
 #endif
 }
 
-struct ListDrag {   // a press on a scrollable list, which may become a drag (Session::f_Frame)
+struct sListDrag {   // a press on a scrollable list, which may become a drag (Session::f_Frame)
     Rml::ObserverPtr<Rml::Element> m_oList;
     float m_fFromY = 0.0f, m_fFromScroll = 0.0f;
     bool m_bMoved = false;
 };
-ListDrag g_oListDrag;
+sListDrag g_oListDrag;
 
 // Settings > Graphics (docs/engine/27) on a 3D camera: the picture's size, the light, the moon's shadows.
-void f_ApplyGfx(const ::Game& l_oG, uint32_t l_uW, uint32_t l_uH, BattleStage::Camera& l_oCam) {
-    const toms::gfx::Resolved l_oGfx = l_oG.f_Gfx();
+void f_ApplyGfx(const ::cGame& l_oG, uint32_t l_uW, uint32_t l_uH, cBattleStage::sCamera& l_oCam) {
+    const toms::gfx::sResolved l_oGfx = l_oG.f_Gfx();
     l_oG.f_Gfx3DSize(l_uW, l_uH, l_oCam.m_uTargetW, l_oCam.m_uTargetH);
     l_oCam.m_bSimpleLight = l_oGfx.m_bSimpleLight;
     l_oCam.m_bShadows = l_oGfx.m_bShadows;
 }
 }  // namespace
 
-GameSession::GameSession() = default;
-GameSession::~GameSession() { f_Stop(); }
+cGameSession::cGameSession() = default;
+cGameSession::~cGameSession() { f_Stop(); }
 
-std::string GameSession::f_DefaultAssetDir() {
+std::string cGameSession::f_DefaultAssetDir() {
     if (const char* l_pszEnv = std::getenv("ASSET_DIR")) return l_pszEnv;
 #ifdef TOMS_DEFAULT_ASSET_DIR
     return TOMS_DEFAULT_ASSET_DIR;
@@ -94,14 +94,14 @@ std::string GameSession::f_DefaultAssetDir() {
 #endif
 }
 
-bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError) {
+bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strError) {
     f_Stop();
     m_bDebugUi = l_oOpts.m_bEnableDebugUi;
     m_strAssetDir = l_oOpts.m_strAssetDir.empty() ? f_DefaultAssetDir() : l_oOpts.m_strAssetDir;
     m_uPinW = l_oOpts.m_uDesignW;
     m_uPinH = l_oOpts.m_uDesignH;
-    m_oCanvas = m_uPinW && m_uPinH ? toms::Canvas{m_uPinW, m_uPinH} : toms::Canvas{};   // the screen's own on the first frame
-    BgfxRenderer::f_SetDesignSizeExact(m_oCanvas.m_uW, m_oCanvas.m_uH);
+    m_oCanvas = m_uPinW && m_uPinH ? toms::sCanvas{m_uPinW, m_uPinH} : toms::sCanvas{};   // the screen's own on the first frame
+    cBgfxRenderer::f_SetDesignSizeExact(m_oCanvas.m_uW, m_oCanvas.m_uH);
 
     // vfs, not std::filesystem: on Android these are entries inside the APK (folders via vfsListDir).
     if (toms::f_VfsListDir(m_strAssetDir + "/atlas").empty()) {
@@ -131,25 +131,25 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
         return false;
     }
 
-    toms::JobSystem::f_Start();   // worker threads for parallel work (once; none in the single-threaded web build)
+    toms::cJobSystem::f_Start();   // worker threads for parallel work (once; none in the single-threaded web build)
     {   // the log in log/ (with the perf dumps, log/perf_dumps): a folder git ignores wherever the game runs from
         std::error_code l_oEc;
         std::filesystem::create_directories("log", l_oEc);
-        toms::Logger::f_Instance().f_SetFile("log/toms.log");
+        toms::cLogger::f_Instance().f_SetFile("log/toms.log");
     }
-    toms::Logger::f_Instance().f_SetLevel(toms::LogLevel::Info);
+    toms::cLogger::f_Instance().f_SetLevel(toms::eLogLevel::Info);
     TOMS_LOG_INFO("TOMS start (bgfx host, C++{})", __cplusplus / 100);
 
-    m_upGame = std::make_unique<Game>();
+    m_upGame = std::make_unique<cGame>();
     if (l_oOpts.m_fUiScale != 1.0f) m_upGame->f_SetUiScale(l_oOpts.m_fUiScale);
     m_upGame->f_SetPhone(l_oOpts.m_bPhone);
     if (!m_upGame->f_LoadAssets(m_strAssetDir)) {   // creates the renderer: `new Renderer()` = BgfxRenderer
         l_strError = "Game::loadAssets failed for\n  " + m_strAssetDir + "\nSee the console / log/toms.log for the file that failed.";
-        m_pRenderer = dynamic_cast<BgfxRenderer*>(m_upGame->f_Renderer());
+        m_pRenderer = dynamic_cast<cBgfxRenderer*>(m_upGame->f_Renderer());
         f_Stop();
         return false;
     }
-    m_pRenderer = dynamic_cast<BgfxRenderer*>(m_upGame->f_Renderer());
+    m_pRenderer = dynamic_cast<cBgfxRenderer*>(m_upGame->f_Renderer());
     f_StartDownloads(l_oOpts);   // before the first floor: its files are checked (the web, --stream-test)
     f_NameViews();   // the GPU's time per view, by name (the performance checker, F4)
     m_upGame->f_SetHotReload(l_oOpts.m_bHotReload);
@@ -173,7 +173,7 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
     bool l_bOcean = l_oOpts.m_strTitleScene == "ocean";
     if (l_oOpts.m_bTitleSceneInTurns && l_oOpts.m_strTitleScene.empty()) l_bOcean = f_NextTitleBackground() % 2 == 0;
     if (l_bOcean) {
-        m_upTitleScene = std::make_unique<TitleScene>();
+        m_upTitleScene = std::make_unique<cTitleScene>();
         std::string l_strWhy;
         if (!m_upTitleScene->f_LoadOcean(l_strWhy)) {
             std::fprintf(stderr, "[title] no ocean: %s\n", l_strWhy.c_str());
@@ -185,7 +185,7 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
         const bool l_bDefault = l_oOpts.m_strTitleScene.empty() || l_oOpts.m_strTitleScene == "ocean";
         const std::string l_strPath = l_bDefault ? m_strAssetDir + "/models/VirtualCity.glb" : l_oOpts.m_strTitleScene;
         if (!l_bDefault || toms::f_VfsExists(l_strPath)) {
-            m_upTitleScene = std::make_unique<TitleScene>();
+            m_upTitleScene = std::make_unique<cTitleScene>();
             std::string l_strWhy;
             if (!m_upTitleScene->f_Load(l_strPath, l_strWhy)) {
                 std::fprintf(stderr, "[title] no 3D scene: %s\n", l_strWhy.c_str());
@@ -196,11 +196,11 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
     }
     f_BgfxHostSetHud(m_bShowHud);
     if (l_oOpts.m_strSpritePath != "auto") {   // --sprite-path / --no-instancing
-        using P = BgfxRenderer::SpritePath;
+        using P = cBgfxRenderer::eSpritePath;
         const P l_eP = l_oOpts.m_strSpritePath == "compute" ? P::Compute : l_oOpts.m_strSpritePath == "instancing" ? P::Instancing
                   : l_oOpts.m_strSpritePath == "cpu"     ? P::Cpu     : P::Auto;
         m_pRenderer->f_SetSpritePath(l_eP);
-        std::fprintf(stderr, "[toms] sprite batch: %s (asked for %s)\n", BgfxRenderer::f_SpritePathName(m_pRenderer->f_SpritePath()),
+        std::fprintf(stderr, "[toms] sprite batch: %s (asked for %s)\n", cBgfxRenderer::f_SpritePathName(m_pRenderer->f_SpritePath()),
                      l_oOpts.m_strSpritePath.c_str());
     }
     m_upGame->f_LoadStage(l_oOpts.m_strStartStage);
@@ -231,9 +231,9 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
     }
 
     // The UI: RmlUi on bgfx (view kViewUi), every screen bound to the game (game_ui.h).
-    m_upRml = std::make_unique<RmlUi>();
-    m_upUi = std::make_unique<GameUi>();
-    if (!m_upRml->f_Init((int)BgfxRenderer::m_uDesignW, (int)BgfxRenderer::m_uDesignH, f_UiFontPath(m_strAssetDir), l_strError) ||
+    m_upRml = std::make_unique<cRmlUi>();
+    m_upUi = std::make_unique<cGameUi>();
+    if (!m_upRml->f_Init((int)cBgfxRenderer::m_uDesignW, (int)cBgfxRenderer::m_uDesignH, f_UiFontPath(m_strAssetDir), l_strError) ||
         !m_upUi->f_Init(m_upRml->f_Context(), m_upGame.get(), (fs::path(m_strAssetDir) / "ui").string(), l_strError)) {
         l_strError = "The game UI could not start:\n" + l_strError;
         f_Stop();
@@ -244,16 +244,16 @@ bool GameSession::f_Start(const SessionOptions& l_oOpts, std::string& l_strError
     return true;
 }
 
-void GameSession::f_ReloadUi() {
+void cGameSession::f_ReloadUi() {
     if (m_upUi) m_upUi->f_Reload();
 }
 
 // The UI font follows the game's language (text.json: "font" on desktop, "web_font" on the web).
-void GameSession::f_ApplyLanguageFont() {
-    const toms::Locale& l_oL = m_upGame->f_Locale();
+void cGameSession::f_ApplyLanguageFont() {
+    const toms::cLocale& l_oL = m_upGame->f_Locale();
     if (l_oL.f_LanguageCode() == m_strUiLanguage) return;
     m_strUiLanguage = l_oL.f_LanguageCode();
-    const toms::LanguageInfo* l_pInfo = nullptr;
+    const toms::sLanguageInfo* l_pInfo = nullptr;
     for (const auto& l_oLi : l_oL.f_Languages()) if (l_oLi.m_strCode == m_strUiLanguage) l_pInfo = &l_oLi;
     std::string l_strFile;
     if (l_pInfo && !l_pInfo->m_strFont.empty()) {
@@ -263,12 +263,12 @@ void GameSession::f_ApplyLanguageFont() {
     m_upUi->f_SetFontFamily(m_upRml->f_LanguageFont(m_strUiLanguage, l_strFile, l_pInfo ? l_pInfo->m_strWebFont : std::string()));
 }
 
-void GameSession::f_StartDownloads(const SessionOptions& l_oOpts) {
+void cGameSession::f_StartDownloads(const sSessionOptions& l_oOpts) {
 #if defined(__EMSCRIPTEN__)
     // the web package's list (the core holds it); IndexedDB at /dlcache (main_sdl.cpp) keeps what was downloaded
     const std::string l_strListPath = m_upGame ? m_upGame->f_PathOf(toms::key::g_pszWebFiles) : std::string();
     const std::string l_strCache = "/dlcache";
-    auto l_upSource = std::make_unique<toms::dl::WebSource>();
+    auto l_upSource = std::make_unique<toms::dl::cWebSource>();
     const bool l_bMaterialize = true;
     (void)l_oOpts;
 #else
@@ -280,7 +280,7 @@ void GameSession::f_StartDownloads(const SessionOptions& l_oOpts) {
     { std::error_code l_oEc; std::filesystem::remove_all(toms::f_VfsPath(l_strCache), l_oEc); }
     // a slow line, so the boxes show: 40 ms a file plus 2 MB a second (--stream-speed)
     const double l_dMbps = l_oOpts.m_dStreamMbPerSec > 0.0 ? l_oOpts.m_dStreamMbPerSec : 2.0;
-    auto l_upSource = std::make_unique<toms::dl::FolderSource>(l_oOpts.m_strStreamTest, l_dMbps >= 50.0 ? 0 : 40, l_dMbps * 1024 * 1024);
+    auto l_upSource = std::make_unique<toms::dl::cFolderSource>(l_oOpts.m_strStreamTest, l_dMbps >= 50.0 ? 0 : 40, l_dMbps * 1024 * 1024);
     const bool l_bMaterialize = false;   // the files are on disk already: only their arrival is waited for
 #endif
     std::string l_strText;
@@ -288,13 +288,13 @@ void GameSession::f_StartDownloads(const SessionOptions& l_oOpts) {
         std::fprintf(stderr, "[download] no file list at %s: every file is read from the package\n", l_strListPath.c_str());
         return;
     }
-    toms::dl::FileList l_oList;
+    toms::dl::sFileList l_oList;
     std::string l_strWhy;
     if (!l_oList.f_Parse(l_strText, &l_strWhy)) {
         std::fprintf(stderr, "[download] %s: %s\n", l_strListPath.c_str(), l_strWhy.c_str());
         return;
     }
-    m_upDownloads = std::make_unique<toms::dl::Downloads>();
+    m_upDownloads = std::make_unique<toms::dl::cDownloads>();
     m_upDownloads->f_Start(std::move(l_oList), m_strAssetDir, l_strCache, std::move(l_upSource), l_bMaterialize);
     // Settings > Download format (docs/engine/26 §4.6): the pages in the saved format, when this GPU can use it
     const std::string& l_strFormat = m_upGame->f_Settings().m_strDownloadFormat;
@@ -313,16 +313,16 @@ void GameSession::f_StartDownloads(const SessionOptions& l_oOpts) {
     m_upGame->f_SetDownloads(m_upDownloads.get());
 }
 
-void GameSession::f_DownloadsCacheReady() {
+void cGameSession::f_DownloadsCacheReady() {
     m_bDlCacheReady = true;
     if (m_upDownloads && !m_upDownloads->f_Ready()) m_upDownloads->f_LoadCache();
 }
 
-std::string GameSession::f_UiFontPath(const std::string& l_strAssetDir) {
+std::string cGameSession::f_UiFontPath(const std::string& l_strAssetDir) {
     return (fs::path(l_strAssetDir) / "fonts" / "NotoSansCJKtc-TOMS.otf").generic_string();
 }
 
-void GameSession::f_Stop() {
+void cGameSession::f_Stop() {
     // Game never deletes its renderer (the old main called Renderer::destroy() by hand), so the
     // session frees it. Order: the UI (it points at Game and owns bgfx handles), Game, then the
     // renderer's GPU handles.
@@ -348,19 +348,19 @@ void GameSession::f_Stop() {
     if (m_oImgui.f_Ready()) m_oImgui.f_Shutdown();
 }
 
-bool f_KeyFromName(const std::string& l_strN, Key& l_eOut) {
-    static const struct { const char* m_pszName; Key m_eKey; } l_arrTable[] = {
-        {toms::field::g_pszUp, Key::Up}, {toms::field::g_pszDown, Key::Down}, {toms::field::g_pszLeft, Key::Left}, {toms::field::g_pszRight, Key::Right},
-        {toms::field::g_pszW, Key::W}, {toms::field::g_pszA, Key::A}, {toms::field::g_pszS, Key::S}, {toms::field::g_pszD, Key::D},
-        {toms::field::g_pszEnter, Key::Enter}, {toms::field::g_pszSpace, Key::Space}, {toms::field::g_pszEsc, Key::Escape}, {toms::field::g_pszTab, Key::Tab},
-        {toms::field::g_pszF1, Key::F1}, {toms::field::g_pszF2, Key::F2}, {toms::field::g_pszF4, Key::F4}, {toms::field::g_pszCtrl, Key::Ctrl}, {toms::field::g_pszPlus, Key::Plus}, {toms::field::g_pszMinus, Key::Minus}, {toms::field::g_pszF5, Key::F5}, {toms::field::g_pszF8, Key::F8},
-        {toms::field::g_pszI, Key::I}, {toms::field::g_pszB, Key::B}, {toms::field::g_pszC, Key::C}, {toms::field::g_pszQ, Key::Q}, {toms::field::g_pszE, Key::E},
-        {toms::field::g_pszF, Key::F}, {toms::field::g_pszG, Key::G}, {toms::field::g_pszH, Key::H},   // the battle: guard, super, the active
-        {"1", Key::Num1}, {"2", Key::Num2}, {"3", Key::Num3}, {"4", Key::Num4}, {"5", Key::Num5}, {"6", Key::Num6},   // the top row
-        {"7", Key::Num7}, {"8", Key::Num8}, {"9", Key::Num9},
-        {toms::field::g_pszKp1, Key::Kp1}, {toms::field::g_pszKp2, Key::Kp2}, {toms::field::g_pszKp3, Key::Kp3},   // the numpad (docs/gameplay/29)
-        {toms::field::g_pszKp4, Key::Kp4}, {toms::field::g_pszKp5, Key::Kp5}, {toms::field::g_pszKp6, Key::Kp6},
-        {toms::field::g_pszKp7, Key::Kp7}, {toms::field::g_pszKp8, Key::Kp8}, {toms::field::g_pszKp9, Key::Kp9},
+bool f_KeyFromName(const std::string& l_strN, eKey& l_eOut) {
+    static const struct { const char* m_pszName; eKey m_eKey; } l_arrTable[] = {
+        {toms::field::g_pszUp, eKey::Up}, {toms::field::g_pszDown, eKey::Down}, {toms::field::g_pszLeft, eKey::Left}, {toms::field::g_pszRight, eKey::Right},
+        {toms::field::g_pszW, eKey::W}, {toms::field::g_pszA, eKey::A}, {toms::field::g_pszS, eKey::S}, {toms::field::g_pszD, eKey::D},
+        {toms::field::g_pszEnter, eKey::Enter}, {toms::field::g_pszSpace, eKey::Space}, {toms::field::g_pszEsc, eKey::Escape}, {toms::field::g_pszTab, eKey::Tab},
+        {toms::field::g_pszF1, eKey::F1}, {toms::field::g_pszF2, eKey::F2}, {toms::field::g_pszF4, eKey::F4}, {toms::field::g_pszCtrl, eKey::Ctrl}, {toms::field::g_pszPlus, eKey::Plus}, {toms::field::g_pszMinus, eKey::Minus}, {toms::field::g_pszF5, eKey::F5}, {toms::field::g_pszF8, eKey::F8},
+        {toms::field::g_pszI, eKey::I}, {toms::field::g_pszB, eKey::B}, {toms::field::g_pszC, eKey::C}, {toms::field::g_pszQ, eKey::Q}, {toms::field::g_pszE, eKey::E},
+        {toms::field::g_pszF, eKey::F}, {toms::field::g_pszG, eKey::G}, {toms::field::g_pszH, eKey::H},   // the battle: guard, super, the active
+        {"1", eKey::Num1}, {"2", eKey::Num2}, {"3", eKey::Num3}, {"4", eKey::Num4}, {"5", eKey::Num5}, {"6", eKey::Num6},   // the top row
+        {"7", eKey::Num7}, {"8", eKey::Num8}, {"9", eKey::Num9},
+        {toms::field::g_pszKp1, eKey::Kp1}, {toms::field::g_pszKp2, eKey::Kp2}, {toms::field::g_pszKp3, eKey::Kp3},   // the numpad (docs/gameplay/29)
+        {toms::field::g_pszKp4, eKey::Kp4}, {toms::field::g_pszKp5, eKey::Kp5}, {toms::field::g_pszKp6, eKey::Kp6},
+        {toms::field::g_pszKp7, eKey::Kp7}, {toms::field::g_pszKp8, eKey::Kp8}, {toms::field::g_pszKp9, eKey::Kp9},
     };
     for (auto& l_oE : l_arrTable) if (l_strN == l_oE.m_pszName) { l_eOut = l_oE.m_eKey; return true; }
     return false;
@@ -368,11 +368,11 @@ bool f_KeyFromName(const std::string& l_strN, Key& l_eOut) {
 
 // data/keymap.json "walk" -> each walking action's keys (the owner, 2026-12-02: "not hard code key to game UI button, make
 // a key map file"). A name the table does not know is said once and left out.
-void GameSession::f_LoadKeyMap() {
+void cGameSession::f_LoadKeyMap() {
     for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
         m_arrWalkKeys[(size_t)l_iA].clear();
         for (const std::string& l_strName : m_upGame->f_KeysOf(toms::field::g_pszWalk, toms::walk_action::g_arrAll[l_iA])) {
-            Key l_eK = Key::Count;
+            eKey l_eK = eKey::Count;
             if (f_KeyFromName(l_strName, l_eK)) m_arrWalkKeys[(size_t)l_iA].push_back(l_eK);
             else std::fprintf(stderr, "[keymap] walk %s: no key named \"%s\" (data/keymap.json)\n", toms::walk_action::g_arrAll[l_iA], l_strName.c_str());
         }
@@ -381,7 +381,7 @@ void GameSession::f_LoadKeyMap() {
     }
 }
 
-bool GameSession::f_KeyPressed(const InputState& l_oIn, Key l_eK) {
+bool cGameSession::f_KeyPressed(const sInputState& l_oIn, eKey l_eK) {
     const bool l_bNow = l_oIn.f_IsDown(l_eK);
     const bool l_bFired = l_bNow && !m_arrKeyWas[(size_t)l_eK];
     m_arrKeyWas[(size_t)l_eK] = l_bNow;
@@ -390,19 +390,19 @@ bool GameSession::f_KeyPressed(const InputState& l_oIn, Key l_eK) {
 
 // The design canvas for the screen (canvas.h): when the screen turns or the window changes shape, the renderer, the UI
 // (its documents lay out again and match their @media rules) and the game (the camera) move to the new one at once.
-void GameSession::f_FitCanvas(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
-    const toms::Canvas l_oWant = m_uPinW && m_uPinH ? toms::Canvas{m_uPinW, m_uPinH} : toms::f_CanvasFor(l_uDeviceW, l_uDeviceH);
+void cGameSession::f_FitCanvas(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    const toms::sCanvas l_oWant = m_uPinW && m_uPinH ? toms::sCanvas{m_uPinW, m_uPinH} : toms::f_CanvasFor(l_uDeviceW, l_uDeviceH);
     if (l_oWant == m_oCanvas) return;
     m_oCanvas = l_oWant;
-    BgfxRenderer::f_SetDesignSizeExact(l_oWant.m_uW, l_oWant.m_uH);
+    cBgfxRenderer::f_SetDesignSizeExact(l_oWant.m_uW, l_oWant.m_uH);
     if (m_upRml) m_upRml->f_SetDesignSize((int)l_oWant.m_uW, (int)l_oWant.m_uH);
     if (m_upGame) m_upGame->f_CanvasChanged();
     std::fprintf(stderr, "[toms] canvas %ux%u (%s)\n", l_oWant.m_uW, l_oWant.m_uH, l_oWant.f_Portrait() ? "portrait" : "landscape");
 }
 
-bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     if (!m_upGame) return true;
-    Game& l_oG = *m_upGame;
+    cGame& l_oG = *m_upGame;
     m_pRenderer->f_SetDeviceSize(l_uDeviceW, l_uDeviceH);
     f_FitCanvas(l_uDeviceW, l_uDeviceH);
     if (l_iDtMs > 0) l_oG.f_Update(l_iDtMs);
@@ -411,29 +411,29 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     // "(Press any key to continue)" after a win means any key: one that just went down, read before the edge
     // triggers below take their state (it changes none of it).
     bool l_bAnyKeyPressed = false;
-    for (size_t l_nK = 0; l_nK < (size_t)Key::Count; l_nK++)
-        if (l_oIn.f_IsDown((Key)l_nK) && !m_arrKeyWas[l_nK] && (Key)l_nK != Key::F3 && (Key)l_nK != Key::F4 &&
-            (Key)l_nK != Key::Ctrl && (Key)l_nK != Key::Plus && (Key)l_nK != Key::Minus) l_bAnyKeyPressed = true;
+    for (size_t l_nK = 0; l_nK < (size_t)eKey::Count; l_nK++)
+        if (l_oIn.f_IsDown((eKey)l_nK) && !m_arrKeyWas[l_nK] && (eKey)l_nK != eKey::F3 && (eKey)l_nK != eKey::F4 &&
+            (eKey)l_nK != eKey::Ctrl && (eKey)l_nK != eKey::Plus && (eKey)l_nK != eKey::Minus) l_bAnyKeyPressed = true;
     // Query each key exactly once per frame (keyPressed is an edge trigger with state).
-    const bool l_bUpPressed    = f_KeyPressed(l_oIn, Key::Up)    || f_KeyPressed(l_oIn, Key::W);
-    const bool l_bDownPressed  = f_KeyPressed(l_oIn, Key::Down)  || f_KeyPressed(l_oIn, Key::S);
-    const bool l_bLeftPressed  = f_KeyPressed(l_oIn, Key::Left)  || f_KeyPressed(l_oIn, Key::A);
-    const bool l_bRightPressed = f_KeyPressed(l_oIn, Key::Right) || f_KeyPressed(l_oIn, Key::D);
-    const bool l_bEnterPressed = f_KeyPressed(l_oIn, Key::Enter);
-    const bool l_bSpacePressed = f_KeyPressed(l_oIn, Key::Space);
-    const bool l_bEscPressed   = f_KeyPressed(l_oIn, Key::Escape);
+    const bool l_bUpPressed    = f_KeyPressed(l_oIn, eKey::Up)    || f_KeyPressed(l_oIn, eKey::W);
+    const bool l_bDownPressed  = f_KeyPressed(l_oIn, eKey::Down)  || f_KeyPressed(l_oIn, eKey::S);
+    const bool l_bLeftPressed  = f_KeyPressed(l_oIn, eKey::Left)  || f_KeyPressed(l_oIn, eKey::A);
+    const bool l_bRightPressed = f_KeyPressed(l_oIn, eKey::Right) || f_KeyPressed(l_oIn, eKey::D);
+    const bool l_bEnterPressed = f_KeyPressed(l_oIn, eKey::Enter);
+    const bool l_bSpacePressed = f_KeyPressed(l_oIn, eKey::Space);
+    const bool l_bEscPressed   = f_KeyPressed(l_oIn, eKey::Escape);
 
-    if (f_KeyPressed(l_oIn, Key::F5) && l_oG.f_DebugOn(toms::field::g_pszF5UiReload)) m_upUi->f_Reload();              // re-read assets/media/ui/*.rml/.rcss
+    if (f_KeyPressed(l_oIn, eKey::F5) && l_oG.f_DebugOn(toms::field::g_pszF5UiReload)) m_upUi->f_Reload();              // re-read assets/media/ui/*.rml/.rcss
     if (m_bWatchUi && (m_iUiWatchMs += std::max(l_iDtMs, 1)) >= 500) {   // hot reload: a saved .rml / .rcss shows at once
         m_iUiWatchMs = 0;
         const std::string l_strChanged = m_upUi->f_ReloadIfChanged();
         if (!l_strChanged.empty()) l_oG.f_ShowNotice("UI reloaded: " + l_strChanged);
     }
-    if (f_KeyPressed(l_oIn, Key::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
-    if (f_KeyPressed(l_oIn, Key::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker: anywhere, title included
+    if (f_KeyPressed(l_oIn, eKey::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
+    if (f_KeyPressed(l_oIn, eKey::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker: anywhere, title included
     {   // Ctrl + / Ctrl -: its text larger / smaller (each key read once a frame: f_KeyPressed is an edge)
-        const bool l_bPlus = f_KeyPressed(l_oIn, Key::Plus), l_bMinus = f_KeyPressed(l_oIn, Key::Minus);
-        if (l_oG.f_PerfShown() && l_oIn.f_IsDown(Key::Ctrl) && (l_bPlus || l_bMinus)) f_StepPerfFont(l_bPlus ? 1 : -1);
+        const bool l_bPlus = f_KeyPressed(l_oIn, eKey::Plus), l_bMinus = f_KeyPressed(l_oIn, eKey::Minus);
+        if (l_oG.f_PerfShown() && l_oIn.f_IsDown(eKey::Ctrl) && (l_bPlus || l_bMinus)) f_StepPerfFont(l_bPlus ? 1 : -1);
     }
     if (l_oG.f_TitleOpen()) {
         if (l_bUpPressed)    l_oG.f_TitleMove(0, -1);
@@ -442,7 +442,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
         if (l_bRightPressed) l_oG.f_TitleMove( 1, 0);
         if (l_bEnterPressed || l_bSpacePressed) l_oG.f_TitleConfirm();
         if (l_bEscPressed) {
-            if (l_oG.f_Title().f_Page() == toms::TitlePage::Menu) l_bKeepRunning = false;
+            if (l_oG.f_Title().f_Page() == toms::eTitlePage::Menu) l_bKeepRunning = false;
             else l_oG.f_TitleCancel();
         }
     }
@@ -452,8 +452,8 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
     // buttons (Retry / Back to the title), through the UI.
     if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn()) {
-        if (f_KeyPressed(l_oIn, Key::F1) && l_oG.f_DebugOn(toms::field::g_pszF1DebugWindow)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
-        if (f_KeyPressed(l_oIn, Key::F2) && l_oG.f_DebugOn(toms::field::g_pszF2StylingSpike)) m_bShowStylingSpike = !m_bShowStylingSpike;
+        if (f_KeyPressed(l_oIn, eKey::F1) && l_oG.f_DebugOn(toms::field::g_pszF1DebugWindow)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
+        if (f_KeyPressed(l_oIn, eKey::F2) && l_oG.f_DebugOn(toms::field::g_pszF2StylingSpike)) m_bShowStylingSpike = !m_bShowStylingSpike;
         if (l_bEscPressed) {
             if (l_oG.f_MiniGameOpen()) l_oG.f_CloseMiniGame();
             else if (l_oG.f_EndingActive()) l_oG.f_DismissEndingScreen();
@@ -464,15 +464,15 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuBack();
             else if (!l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu(); }
         }
-        if (f_KeyPressed(l_oIn, Key::Tab)) {
+        if (f_KeyPressed(l_oIn, eKey::Tab)) {
             if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuTab(1);
             else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
             else if (!l_oG.f_ModalActive()) l_oG.f_OpenStageSelect();
         }
-        if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, Key::Q)) l_oG.f_PlayerMenuTab(-1);
-        if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, Key::E)) l_oG.f_PlayerMenuTab(1);
-        if (f_KeyPressed(l_oIn, Key::C)) {   // the Status tab (closes the menu when it is already there)
-            using Tab = ::Game::MenuTab;
+        if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::Q)) l_oG.f_PlayerMenuTab(-1);
+        if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::E)) l_oG.f_PlayerMenuTab(1);
+        if (f_KeyPressed(l_oIn, eKey::C)) {   // the Status tab (closes the menu when it is already there)
+            using Tab = ::cGame::eMenuTab;
             if (l_oG.f_PlayerMenuOpen() && l_oG.f_PlayerMenuTab() == Tab::Status) l_oG.f_ClosePlayerMenu();
             else if (l_oG.f_PlayerMenuOpen() || !l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu((int)Tab::Status); }
         }
@@ -482,7 +482,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             // (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
             enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT };
             auto l_fnHeld = [&](int l_iA) {
-                for (Key l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
+                for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
                 return false;
             };
             int l_iPadDx = 0, l_iPadDy = 0;   // a step arrow on the screen held down counts as its key (phones)
@@ -494,7 +494,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             if (!l_oG.f_PlayerMenuOpen() && !l_oG.f_ModalActive())
                 for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
                     bool l_bPressed = false;
-                    for (Key l_eK : m_arrWalkKeys[(size_t)l_iA]) l_bPressed = l_bPressed || f_KeyPressed(l_oIn, l_eK);
+                    for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) l_bPressed = l_bPressed || f_KeyPressed(l_oIn, l_eK);
                     if (l_bPressed) l_oG.f_FpPadAction(toms::walk_action::g_arrAll[l_iA]);
                 }
         }
@@ -514,16 +514,16 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             else if (l_oG.f_InDialogueFlag()) l_oG.f_ChooseDialogue(l_oG.f_DialogueSel());
             else l_oG.f_Interact();
         }
-        if (f_KeyPressed(l_oIn, Key::F) && l_oG.f_CombatActive()) l_oG.f_BattleTapDefense();
+        if (f_KeyPressed(l_oIn, eKey::F) && l_oG.f_CombatActive()) l_oG.f_BattleTapDefense();
         if (l_oG.f_BattleCellsOn()) {   // the arrows move the hero between the cells (docs/gameplay/19 §2.1); a monster is targeted by tapping it
             if (l_bLeftPressed || l_bRightPressed) l_oG.f_BattleStepCell(l_bLeftPressed ? -1 : 1, 0);
             if (l_bUpPressed || l_bDownPressed) l_oG.f_BattleStepCell(0, l_bUpPressed ? -1 : 1);
         } else
             if (l_oG.f_CombatActive() && (l_bLeftPressed || l_bRightPressed)) l_oG.f_BattleCycleTarget(l_bLeftPressed ? -1 : 1);   // the target
-        if (f_KeyPressed(l_oIn, Key::G) && l_oG.f_CombatActive()) l_oG.f_BattleTapSuper();
-        if (f_KeyPressed(l_oIn, Key::H) && l_oG.f_CombatActive()) l_oG.f_BattleTapActive();
-        if (f_KeyPressed(l_oIn, Key::I)) l_oG.f_ToggleInventory();
-        if (f_KeyPressed(l_oIn, Key::B) && !l_oG.f_ModalActive()) l_oG.f_OpenStore();
+        if (f_KeyPressed(l_oIn, eKey::G) && l_oG.f_CombatActive()) l_oG.f_BattleTapSuper();
+        if (f_KeyPressed(l_oIn, eKey::H) && l_oG.f_CombatActive()) l_oG.f_BattleTapActive();
+        if (f_KeyPressed(l_oIn, eKey::I)) l_oG.f_ToggleInventory();
+        if (f_KeyPressed(l_oIn, eKey::B) && !l_oG.f_ModalActive()) l_oG.f_OpenStore();
         if (l_oG.f_PlayerMenuOpen()) {
             if (l_bUpPressed)    l_oG.f_PlayerMenuMove(0, -1);
             if (l_bDownPressed)  l_oG.f_PlayerMenuMove(0,  1);
@@ -532,7 +532,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
         }
         if (l_oG.f_StoreModal() && l_bStoreWasOpen) {
             for (int l_iK = 0; l_iK < 9; ++l_iK)
-                if (f_KeyPressed(l_oIn, (Key)((int)Key::Num1 + l_iK))) l_oG.f_StoreKey((char)('1' + l_iK));
+                if (f_KeyPressed(l_oIn, (eKey)((int)eKey::Num1 + l_iK))) l_oG.f_StoreKey((char)('1' + l_iK));
             if (l_bEnterPressed) l_oG.f_StoreKey(13);
             if (l_bLeftPressed)  l_oG.f_StoreKey(263);
             if (l_bRightPressed) l_oG.f_StoreKey(262);
@@ -561,7 +561,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
         // A list follows a drag (RmlUi scrolls by the wheel and the scrollbar only; a finger has neither; 17 I4). A press
         // on a scrollable list may become a drag; once it moved, the list follows and the press is no click on a row.
         if (l_oIn.m_bMouseLeft && !m_bMouseWasDown) {
-            g_oListDrag = ListDrag{};
+            g_oListDrag = sListDrag{};
             Rml::Element* l_pHover = l_bOnGame ? l_pCtx->GetHoverElement() : nullptr;
             bool l_bOnBar = false;
             for (Rml::Element* l_pE = l_pHover; l_pE; l_pE = l_pE->GetParentNode()) l_bOnBar = l_bOnBar || l_pE->GetTagName().rfind("scrollbar", 0) == 0;
@@ -606,7 +606,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
 
     // Same order as the old main: ImGui frame, dev windows, ImGui render, then the game draw.
     if (m_bDebugUi) {
-        ImGuiBgfx::Input l_oMi;
+        cImGuiBgfx::sInput l_oMi;
         l_oMi.m_fMouseX = l_oIn.m_fMouseX; l_oMi.m_fMouseY = l_oIn.m_fMouseY; l_oMi.m_bHasMouse = l_oIn.m_bHasMouse;
         l_oMi.m_arrMouseDown[0] = l_oIn.m_bMouseLeft; l_oMi.m_arrMouseDown[1] = l_oIn.m_bMouseRight; l_oMi.m_arrMouseDown[2] = l_oIn.m_bMouseMiddle;
         l_oMi.m_fWheel = l_oIn.m_fWheel;
@@ -618,10 +618,10 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
         if (m_bShowStylingSpike) l_oG.f_DrawStylingSpike();
         if (l_oG.f_PerfShown()) f_DrawPerfWindow();
     }
-    toms::perf::Profiler::f_Get().f_SetShown(l_oG.f_PerfShown());
+    toms::perf::cProfiler::f_Get().f_SetShown(l_oG.f_PerfShown());
     // The title's 3D scene: its own views, run between the screen clear and the sprites.
     const bool l_bScene = m_upTitleScene && l_oG.f_TitleOpen();
-    if (l_bScene) { toms::perf::Scope l_oP(toms::perf::section::g_pszRenderTitleScene); m_upTitleScene->f_Draw(l_iDtMs / 1000.0, l_uDeviceW, l_uDeviceH); }
+    if (l_bScene) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderTitleScene); m_upTitleScene->f_Draw(l_iDtMs / 1000.0, l_uDeviceW, l_uDeviceH); }
     // The battle's 3D stage (battle_stage.h, docs/gameplay/21): in the same views; the game stands its 2D fighters on it.
     // It is loaded in the background as soon as the floor is entered (BattleStage::f_Request), so a battle opens at once;
     // a battle before it is ready keeps the painted backdrop until it is.
@@ -629,22 +629,22 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     const nlohmann::json* l_pStage = l_bScene ? nullptr : l_oG.f_Battle3DStage();
     const nlohmann::json l_jFloorStage = l_oG.f_Battle3DStageForFloor();
     if (l_pStage || !l_jFloorStage.is_null()) {
-        toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateStage3D);
-        if (!m_upBattleStage) m_upBattleStage = std::make_unique<BattleStage>();
+        toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
+        if (!m_upBattleStage) m_upBattleStage = std::make_unique<cBattleStage>();
         m_upBattleStage->f_Request(l_pStage ? *l_pStage : l_jFloorStage, m_strAssetDir, m_bBattle3DWait);
     }
     if (m_upBattleStage) {
-        toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateStage3D);
+        toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
         std::string l_strWhy;
         if (!m_upBattleStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (the painted backdrop): %s\n", l_strWhy.c_str());
     }
     if (l_pStage && l_uDeviceW > 0 && l_uDeviceH > 0) {
         if (m_upBattleStage->f_ReadyFor(l_pStage->dump())) {
-            toms::perf::Scope l_oP(toms::perf::section::g_pszRenderStageBattle);
-            const auto l_oCanvas = BgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
-            const Game::Battle3DCamera l_oGc = l_oG.f_Battle3DCamera(glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),
+            toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageBattle);
+            const auto l_oCanvas = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
+            const cGame::sBattle3DCamera l_oGc = l_oG.f_Battle3DCamera(glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),
                                                                      glm::vec4(l_oCanvas.m_fX, l_oCanvas.m_fY, l_oCanvas.m_fWidth, l_oCanvas.m_fHeight));
-            BattleStage::Camera l_oCam;
+            cBattleStage::sCamera l_oCam;
             l_oCam.m_v3Eye = l_oGc.m_v3Eye;
             l_oCam.m_v3Look = l_oGc.m_v3Look;
             l_oCam.m_fFovYDeg = l_oGc.m_fFovYDeg;
@@ -652,10 +652,10 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             l_oCam.m_fMoon = l_oGc.m_fMoon;
             l_oCam.m_bLight = l_oG.f_Battle3DLight();
             f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);   // Settings > Graphics (docs/engine/27)
-            for (const Game::Battle3DLight& l_oL : l_oG.f_Battle3DLights())
+            for (const cGame::sBattle3DLight& l_oL : l_oG.f_Battle3DLights())
                 l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
             const glm::mat4 l_mat4Vp = m_upBattleStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Battle3DShadows());
-            const auto l_oFit = BgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
+            const auto l_oFit = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
             l_oG.f_SetBattle3DView(true, l_mat4Vp, glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),
                                    glm::vec4(l_oFit.m_fX, l_oFit.m_fY, l_oFit.m_fWidth, l_oFit.m_fHeight));
             l_bStage = true;
@@ -677,17 +677,17 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
     const nlohmann::json& l_jWalk = l_bScene ? l_jNoWalk : l_oG.f_Walk3DStage();
     const std::string& l_strWalkKey = l_oG.f_Walk3DStageKey();
     if (!l_jWalk.is_null()) {
-        if (!m_upWalkStage) m_upWalkStage = std::make_unique<BattleStage>();
+        if (!m_upWalkStage) m_upWalkStage = std::make_unique<cBattleStage>();
         {
-            toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateStage3D);
+            toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
             m_upWalkStage->f_Request(l_jWalk, l_strWalkKey, m_strAssetDir, m_bBattle3DWait);
         }
         std::string l_strWhy;
         if (!m_upWalkStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[walk3d] the floor cannot load: %s\n", l_strWhy.c_str());
         if (!l_bStage && l_uDeviceW > 0 && l_uDeviceH > 0 && l_oG.f_WalkSceneShown() && m_upWalkStage->f_ReadyFor(l_strWalkKey)) {
-            toms::perf::Scope l_oP(toms::perf::section::g_pszRenderStageWalk);
-            const Game::Walk3DCamera l_oWc = l_oG.f_Walk3DCamera(l_iDtMs / 1000.0f);
-            BattleStage::Camera l_oCam;
+            toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageWalk);
+            const cGame::sWalk3DCamera l_oWc = l_oG.f_Walk3DCamera(l_iDtMs / 1000.0f);
+            cBattleStage::sCamera l_oCam;
             l_oCam.m_v3Eye = l_oWc.m_v3Eye;
             l_oCam.m_v3Look = l_oWc.m_v3Look;
             l_oCam.m_fFovYDeg = l_oWc.m_fFovYDeg;
@@ -695,14 +695,14 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
             l_oCam.m_fSeeThroughAlpha = l_oWc.m_fSeeThroughAlpha;
             l_oCam.m_bLight = l_oG.f_Battle3DLight();   // Settings > 3D battle: light: no point lights here either
             f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);   // Settings > Graphics (docs/engine/27)
-            const toms::gfx::Resolved l_oGfx = l_oG.f_Gfx();
-            for (const Game::Battle3DLight& l_oL : l_oG.f_Walk3DLights()) {   // the stairs' lights, the nearest first
+            const toms::gfx::sResolved l_oGfx = l_oG.f_Gfx();
+            for (const cGame::sBattle3DLight& l_oL : l_oG.f_Walk3DLights()) {   // the stairs' lights, the nearest first
                 if ((int)l_oCam.m_vPoints.size() >= l_oGfx.m_iStairLights) break;   // Settings > Graphics > Stair lights
                 l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
             }
             {   // the floor's fog (docs/gameplay/28_STAGE_FOG.md)
-                const Game::Walk3DFog l_oWf = l_oG.f_Walk3DFog(l_iDtMs / 1000.0f);
-                BattleStage::Camera::Fog& l_oFog = l_oCam.m_oFog;
+                const cGame::sWalk3DFog l_oWf = l_oG.f_Walk3DFog(l_iDtMs / 1000.0f);
+                cBattleStage::sCamera::sFog& l_oFog = l_oCam.m_oFog;
                 l_oFog.m_bOn = l_oWf.m_bOn;
                 l_oFog.m_bCheap = l_oWf.m_bCheap || l_oGfx.m_bSimpleFog;   // Settings > Graphics > Fog: simple
                 l_oFog.m_v2Center = l_oWf.m_v2Center;
@@ -719,12 +719,12 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
                 // window changes, for where the camera is and where it is easing to (a little wider: the path between)
                 const uint64_t l_u64Key = (l_oWc.m_u64PoseKey ^ ((uint64_t)l_uDeviceW << 40) ^ ((uint64_t)l_uDeviceH << 20)) | 1u;
                 if (m_upWalkStage->f_WallsNeedCull(l_u64Key)) {
-                    BattleStage::Camera l_oGo = l_oCam;
+                    cBattleStage::sCamera l_oGo = l_oCam;
                     l_oGo.m_v3Eye = l_oWc.m_v3EyeTarget;
                     l_oGo.m_v3Look = l_oWc.m_v3LookTarget;
                     std::vector<glm::mat4> l_vViews;   // (stage3d.json "cull" "view" off: every wall)
                     if (l_oG.f_Walk3DCullView())
-                        l_vViews = {BattleStage::f_ViewProj(l_oCam, l_uDeviceW, l_uDeviceH, 8.0f), BattleStage::f_ViewProj(l_oGo, l_uDeviceW, l_uDeviceH, 8.0f)};
+                        l_vViews = {cBattleStage::f_ViewProj(l_oCam, l_uDeviceW, l_uDeviceH, 8.0f), cBattleStage::f_ViewProj(l_oGo, l_uDeviceW, l_uDeviceH, 8.0f)};
                     m_upWalkStage->f_CullWalls(l_u64Key, l_vViews);
                     toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallCulls, 1);
                 }
@@ -732,7 +732,7 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
                     toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallPieces, m_upWalkStage->f_WallPiecesShown());
             }
             const glm::mat4 l_mat4Vp = m_upWalkStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Walk3DShadows());
-            const auto l_oFit = BgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
+            const auto l_oFit = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
             l_oG.f_SetWalk3DView(true, l_mat4Vp, glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),
                                  glm::vec4(l_oFit.m_fX, l_oFit.m_fY, l_oFit.m_fWidth, l_oFit.m_fHeight));
             l_bWalk = true;
@@ -744,30 +744,30 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
                                !(m_upWalkStage && m_upWalkStage->f_Failed(l_strWalkKey));
     const bool l_bBattleComing = l_pStage && !l_bStage && !(m_upBattleStage && m_upBattleStage->f_Failed(l_pStage->dump()));
     l_oG.f_SetSceneLoading(l_bWalkComing || l_bBattleComing, l_iDtMs);
-    m_pRenderer->f_SetSceneViews(TitleScene::m_u16FirstView, l_bScene ? m_upTitleScene->f_ViewCount() : l_bStage ? m_upBattleStage->f_ViewCount() : l_bWalk ? m_upWalkStage->f_ViewCount() : 0);
+    m_pRenderer->f_SetSceneViews(cTitleScene::m_u16FirstView, l_bScene ? m_upTitleScene->f_ViewCount() : l_bStage ? m_upBattleStage->f_ViewCount() : l_bWalk ? m_upWalkStage->f_ViewCount() : 0);
     if (m_upUi) m_upUi->f_SetTitleScene(l_bScene);
     l_oG.f_Draw();   // the world -> BgfxRenderer::end(): views kViewClear + kViewGame
     {
-        toms::perf::Scope l_oP(toms::perf::section::g_pszRenderStageSprites);
+        toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageSprites);
         if (l_bStage) m_upBattleStage->f_DrawSprites(m_pRenderer->f_WorldGroups());   // the fighters' sprites, in the 3D scene
         if (l_bWalk) m_upWalkStage->f_DrawSprites(m_pRenderer->f_WorldGroups());      // the map's sprites, standing on the floor
     }
     {           // the UI over it, under ImGui
-        const auto l_oVp = BgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, BgfxRenderer::m_uDesignW, BgfxRenderer::m_uDesignH);
+        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
         m_upRml->f_SetViewport(l_oVp.m_fX, l_oVp.m_fY, l_oVp.m_fWidth, l_oVp.m_fHeight);
         {
-            toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateUi);
+            toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateUi);
             f_ApplyLanguageFont();
             m_upUi->f_Sync();
             m_dUiTime += l_iDtMs / 1000.0;
-            toms::perf::Scope l_oPr(toms::perf::section::g_pszUpdateUiRml);
+            toms::perf::cScope l_oPr(toms::perf::section::g_pszUpdateUiRml);
             m_upRml->f_Update(m_dUiTime);
         }
-        toms::perf::Scope l_oP(toms::perf::section::g_pszRenderUi);
-        m_upRml->f_Render(BgfxRenderer::m_u16ViewUi);
+        toms::perf::cScope l_oP(toms::perf::section::g_pszRenderUi);
+        m_upRml->f_Render(cBgfxRenderer::m_u16ViewUi);
     }
-    if (m_bDebugUi) { toms::perf::Scope l_oP(toms::perf::section::g_pszRenderImgui); m_oImgui.f_Render(BgfxRenderer::m_u16ViewOverlay); }
-    if (f_KeyPressed(l_oIn, Key::F3) && l_oG.f_DebugOn(toms::field::g_pszF3Hud)) {   // anywhere, title included
+    if (m_bDebugUi) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderImgui); m_oImgui.f_Render(cBgfxRenderer::m_u16ViewOverlay); }
+    if (f_KeyPressed(l_oIn, eKey::F3) && l_oG.f_DebugOn(toms::field::g_pszF3Hud)) {   // anywhere, title included
         m_bShowHud = !m_bShowHud;
         f_BgfxHostSetHud(m_bShowHud);
     }
@@ -777,53 +777,53 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
 
 // ---- the performance checker (docs/engine/25_PERFORMANCE.md) ----
 
-void GameSession::f_NameViews() {
+void cGameSession::f_NameViews() {
     using namespace toms::perf::view;
-    f_BgfxHostSetViewName(BgfxRenderer::m_u16ViewClear, g_pszClear);
-    f_BgfxHostSetViewName(BgfxRenderer::m_u16ViewGame, g_pszGame);
-    f_BgfxHostSetViewName(BgfxRenderer::m_u16ViewUi, g_pszUi);
-    f_BgfxHostSetViewName(BgfxRenderer::m_u16ViewTop, g_pszTop);
-    f_BgfxHostSetViewName(BgfxRenderer::m_u16ViewOverlay, g_pszImgui);
-    f_BgfxHostSetViewName(BgfxRenderer::m_u16ViewCapture, g_pszCapture);
-    for (int l_iI = 0; l_iI < GltfRenderer::m_iMaxShadowTiles; l_iI++)   // the 3D scene's views (title, battle, floor)
-        f_BgfxHostSetViewName((uint16_t)(TitleScene::m_u16FirstView + l_iI), g_pszShadow);
-    f_BgfxHostSetViewName((uint16_t)(TitleScene::m_u16FirstView + GltfRenderer::m_iMaxShadowTiles), g_pszOpaque);
-    f_BgfxHostSetViewName((uint16_t)(TitleScene::m_u16FirstView + GltfRenderer::m_iMaxShadowTiles + 1), g_pszBlended);
-    for (uint16_t l_u16I = BgfxRenderer::m_u16ViewLayerFirst; l_u16I < BgfxRenderer::m_u16ViewLayerFirst + 16; l_u16I++)
+    f_BgfxHostSetViewName(cBgfxRenderer::m_u16ViewClear, g_pszClear);
+    f_BgfxHostSetViewName(cBgfxRenderer::m_u16ViewGame, g_pszGame);
+    f_BgfxHostSetViewName(cBgfxRenderer::m_u16ViewUi, g_pszUi);
+    f_BgfxHostSetViewName(cBgfxRenderer::m_u16ViewTop, g_pszTop);
+    f_BgfxHostSetViewName(cBgfxRenderer::m_u16ViewOverlay, g_pszImgui);
+    f_BgfxHostSetViewName(cBgfxRenderer::m_u16ViewCapture, g_pszCapture);
+    for (int l_iI = 0; l_iI < cGltfRenderer::m_iMaxShadowTiles; l_iI++)   // the 3D scene's views (title, battle, floor)
+        f_BgfxHostSetViewName((uint16_t)(cTitleScene::m_u16FirstView + l_iI), g_pszShadow);
+    f_BgfxHostSetViewName((uint16_t)(cTitleScene::m_u16FirstView + cGltfRenderer::m_iMaxShadowTiles), g_pszOpaque);
+    f_BgfxHostSetViewName((uint16_t)(cTitleScene::m_u16FirstView + cGltfRenderer::m_iMaxShadowTiles + 1), g_pszBlended);
+    for (uint16_t l_u16I = cBgfxRenderer::m_u16ViewLayerFirst; l_u16I < cBgfxRenderer::m_u16ViewLayerFirst + 16; l_u16I++)
         f_BgfxHostSetViewName(l_u16I, g_pszLayer);
 }
 
 // The F4 window's text: a step (10%) larger or smaller, 50% .. 300%.
-void GameSession::f_StepPerfFont(int l_iSteps) {
+void cGameSession::f_StepPerfFont(int l_iSteps) {
     m_fPerfFontScale = std::clamp(std::round((m_fPerfFontScale + 0.1f * (float)l_iSteps) * 10.0f) / 10.0f, 0.5f, 3.0f);
 }
 
-void GameSession::f_EndPerfFrame() {
-    toms::perf::Profiler& l_oP = toms::perf::Profiler::f_Get();
+void cGameSession::f_EndPerfFrame() {
+    toms::perf::cProfiler& l_oP = toms::perf::cProfiler::f_Get();
     if (m_pRenderer) toms::perf::f_Count(toms::perf::counter::g_pszSpriteQuads, (int64_t)m_pRenderer->f_LastDrawnQuads());
     if (m_upGame) l_oP.f_SetContext(f_BgfxHostRendererName() + ", " + toms::f_ToString(m_upGame->f_CurrentState()) + ", stage " + m_upGame->f_CurrentStageId());
-    BgfxFrameStats l_oS;
+    sBgfxFrameStats l_oS;
     f_BgfxHostFrameStats(l_oS);
-    toms::perf::GpuFrame l_oGpu;
+    toms::perf::sGpuFrame l_oGpu;
     l_oGpu.m_dGpuMs = l_oS.m_dGpuMs;
     l_oGpu.m_uDrawCalls = l_oS.m_uDrawCalls;
     l_oGpu.m_uComputeCalls = l_oS.m_uComputeCalls;
     l_oGpu.m_u64Triangles = l_oS.m_u64Triangles;
-    for (const BgfxViewStats& l_oV : l_oS.m_vViews) l_oGpu.m_vViews.push_back({l_oV.m_pszName ? l_oV.m_pszName : "", l_oV.m_u16Id, l_oV.m_dGpuMs, l_oV.m_dCpuMs});
+    for (const sBgfxViewStats& l_oV : l_oS.m_vViews) l_oGpu.m_vViews.push_back({l_oV.m_pszName ? l_oV.m_pszName : "", l_oV.m_u16Id, l_oV.m_dGpuMs, l_oV.m_dCpuMs});
     l_oP.f_EndFrame(l_oGpu);
     f_BgfxHostSetProfiler(l_oP.f_WantGpuViews());
 }
 
 // F4: this second's frame rate and frame time, the GPU's draws and triangles, each section's time (update, render), the
 // counters, the GPU's time per view, the last frames as a graph; a dump on demand.
-void GameSession::f_DrawPerfWindow() {
-    toms::perf::Profiler& l_oP = toms::perf::Profiler::f_Get();
+void cGameSession::f_DrawPerfWindow() {
+    toms::perf::cProfiler& l_oP = toms::perf::cProfiler::f_Get();
     const auto& l_vHist = l_oP.f_History();
     if (l_vHist.empty()) return;
-    const std::vector<const toms::perf::FrameRecord*> l_vSecond = l_oP.f_Recent(1.0);
+    const std::vector<const toms::perf::sFrameRecord*> l_vSecond = l_oP.f_Recent(1.0);
     double l_dSum = 0, l_dWorst = 0;
-    for (const toms::perf::FrameRecord* l_pR : l_vSecond) { l_dSum += l_pR->m_dFrameMs; l_dWorst = std::max(l_dWorst, l_pR->m_dFrameMs); }
-    const toms::perf::FrameRecord& l_oLast = l_vHist.back();
+    for (const toms::perf::sFrameRecord* l_pR : l_vSecond) { l_dSum += l_pR->m_dFrameMs; l_dWorst = std::max(l_dWorst, l_pR->m_dFrameMs); }
+    const toms::perf::sFrameRecord& l_oLast = l_vHist.back();
     ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
     // the window's size follows its text size when that changes (Ctrl + / Ctrl -); in between, drag it to any size
     if (m_fPerfWindowScale != m_fPerfFontScale) {
@@ -840,20 +840,20 @@ void GameSession::f_DrawPerfWindow() {
     ImGui::SameLine();
     ImGui::TextDisabled("text %.0f%%  (Ctrl + / Ctrl -)", m_fPerfFontScale * 100.0f);
     const double l_dFps = l_dSum > 0 ? 1000.0 * (double)l_vSecond.size() / l_dSum : 0.0;
-    ImGui::TextColored(l_dFps < toms::perf::Profiler::m_iSlowFps ? ImVec4(1, 0.4f, 0.4f, 1) : ImVec4(0.6f, 1, 0.6f, 1),
+    ImGui::TextColored(l_dFps < toms::perf::cProfiler::m_iSlowFps ? ImVec4(1, 0.4f, 0.4f, 1) : ImVec4(0.6f, 1, 0.6f, 1),
                        "%.1f fps   %.2f ms a frame (worst %.1f)   GPU %.2f ms", l_dFps,
                        l_vSecond.empty() ? 0.0 : l_dSum / (double)l_vSecond.size(), l_dWorst, l_oLast.m_oGpu.m_dGpuMs);
     ImGui::Text("draw calls %u   triangles %llu   compute %u", l_oLast.m_oGpu.m_uDrawCalls,
                 (unsigned long long)l_oLast.m_oGpu.m_u64Triangles, l_oLast.m_oGpu.m_uComputeCalls);
-    float l_arrGraph[toms::perf::Profiler::m_nHistory];
+    float l_arrGraph[toms::perf::cProfiler::m_nHistory];
     int l_iN = 0;
-    for (const toms::perf::FrameRecord& l_oR : l_vHist) l_arrGraph[l_iN++] = (float)l_oR.m_dFrameMs;
-    constexpr int l_iSlow = toms::perf::Profiler::m_iSlowFps;
+    for (const toms::perf::sFrameRecord& l_oR : l_vHist) l_arrGraph[l_iN++] = (float)l_oR.m_dFrameMs;
+    constexpr int l_iSlow = toms::perf::cProfiler::m_iSlowFps;
     char l_pszLine[96];
     std::snprintf(l_pszLine, sizeof l_pszLine, "%.0f ms = %d fps", 1000.0 / l_iSlow, l_iSlow);
     ImGui::PlotLines("frame ms", l_arrGraph, l_iN, 0, l_pszLine, 0.0f, 2000.0f / l_iSlow, ImVec2(0, 70 * m_fPerfFontScale));
     bool l_bAuto = l_oP.f_AutoDump();
-    std::snprintf(l_pszLine, sizeof l_pszLine, "dump when under %d fps for 1 s (then %.0f s quiet)", l_iSlow, toms::perf::Profiler::m_dCooldownS);
+    std::snprintf(l_pszLine, sizeof l_pszLine, "dump when under %d fps for 1 s (then %.0f s quiet)", l_iSlow, toms::perf::cProfiler::m_dCooldownS);
     if (ImGui::Checkbox(l_pszLine, &l_bAuto)) l_oP.f_SetAutoDump(l_bAuto);
     ImGui::SameLine();
     if (ImGui::Button("Dump now")) {
@@ -866,7 +866,7 @@ void GameSession::f_DrawPerfWindow() {
         if (!ImGui::BeginTable(l_pszTitle, 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) return;
         ImGui::TableSetupColumn("section"); ImGui::TableSetupColumn("avg ms"); ImGui::TableSetupColumn("max ms"); ImGui::TableSetupColumn("calls");
         ImGui::TableHeadersRow();
-        for (const auto& l_oS : toms::perf::Profiler::f_Summarize(l_vSecond)) {
+        for (const auto& l_oS : toms::perf::cProfiler::f_Summarize(l_vSecond)) {
             if (std::strncmp(l_oS.m_pszName, l_pszPrefix, std::strlen(l_pszPrefix)) != 0) continue;
             ImGui::TableNextRow();
             ImGui::TableNextColumn(); ImGui::TextUnformatted(l_oS.m_pszName + std::strlen(l_pszPrefix));
@@ -880,10 +880,10 @@ void GameSession::f_DrawPerfWindow() {
     l_fnSections("Render (CPU, the last second)", "render.");
     l_fnSections("Frame (CPU, the last second)", "frame.");
     if (ImGui::CollapsingHeader("Counters (a frame)", ImGuiTreeNodeFlags_DefaultOpen))
-        for (const auto& l_oC : toms::perf::Profiler::f_SummarizeCounters(l_vSecond))
+        for (const auto& l_oC : toms::perf::cProfiler::f_SummarizeCounters(l_vSecond))
             ImGui::Text("%-24s avg %8.1f   max %lld", l_oC.m_pszName, l_oC.m_dAvg, (long long)l_oC.m_i64Max);
     if (ImGui::CollapsingHeader("GPU views (the last frame)")) {
-        for (const toms::perf::GpuView& l_oV : l_oLast.m_oGpu.m_vViews)
+        for (const toms::perf::sGpuView& l_oV : l_oLast.m_oGpu.m_vViews)
             ImGui::Text("%3u %-14s gpu %7.3f ms   cpu %7.3f ms", (unsigned)l_oV.m_u16Id, l_oV.m_strName.c_str(), l_oV.m_dGpuMs, l_oV.m_dCpuMs);
     }
     ImGui::TextDisabled("Sections nest: render.particles is inside render.game / render.battle.");
@@ -891,7 +891,7 @@ void GameSession::f_DrawPerfWindow() {
 }
 
 // FPS 60.0 (16.7 ms) | Direct3D 11 | sprites: GPU instancing | compute: yes | 1234 quads, 3 draws
-void GameSession::f_DrawHud() {
+void cGameSession::f_DrawHud() {
     const double l_dNow = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
     if (m_dHudClock < 0) m_dHudClock = l_dNow;
     m_iHudFrames++;
@@ -907,7 +907,7 @@ void GameSession::f_DrawHud() {
     std::snprintf(l_pszLine, sizeof l_pszLine,
                   "FPS %5.1f (%5.2f ms) | %s | sprites: %s | compute: %s | %zu/%zu quads, %u draws | fx %d alive, GPU %d/%d emitters (>%d)",
                   m_dHudFps, m_dHudMs, f_BgfxHostRendererName().c_str(),
-                  BgfxRenderer::f_SpritePathName(m_pRenderer->f_SpritePath()),
+                  cBgfxRenderer::f_SpritePathName(m_pRenderer->f_SpritePath()),
                   f_BgfxHostSupportsCompute() ? "yes" : "no", m_pRenderer->f_LastDrawnQuads(), m_pRenderer->f_LastQuadCount(),
                   m_pRenderer->f_LastDrawCalls(), m_upGame ? m_upGame->f_PreviewFxLive() : 0, m_upGame ? m_upGame->f_PreviewFxGpuEmitters() : 0,
                   m_upGame ? m_upGame->f_PreviewFxEmitters() : 0, m_upGame ? m_upGame->f_ParticleGpuThreshold() : 0);

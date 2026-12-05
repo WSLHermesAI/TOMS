@@ -11,8 +11,8 @@ namespace toms {
 
 namespace {
 
-ShowBeat f_BeatFromJson(const nlohmann::json& l_jJ) {
-    ShowBeat l_oB;
+sShowBeat f_BeatFromJson(const nlohmann::json& l_jJ) {
+    sShowBeat l_oB;
     l_oB.m_iAtMs = std::max(0, l_jJ.value(toms::field::g_pszAt, 0));
     l_oB.m_strWhat = l_jJ.value(toms::field::g_pszDo, std::string());
     l_oB.m_strFx = l_jJ.value(toms::field::g_pszFx, std::string());
@@ -37,34 +37,34 @@ ShowBeat f_BeatFromJson(const nlohmann::json& l_jJ) {
     return l_oB;
 }
 
-std::vector<ShowBeat> f_BeatsFromJson(const nlohmann::json& l_jJ, const char* l_pszKey) {
-    std::vector<ShowBeat> l_vV;
+std::vector<sShowBeat> f_BeatsFromJson(const nlohmann::json& l_jJ, const char* l_pszKey) {
+    std::vector<sShowBeat> l_vV;
     if (l_jJ.contains(l_pszKey) && l_jJ[l_pszKey].is_array())
         for (const auto& l_jB : l_jJ[l_pszKey]) if (l_jB.is_object()) l_vV.push_back(f_BeatFromJson(l_jB));
-    std::stable_sort(l_vV.begin(), l_vV.end(), [](const ShowBeat& l_oA, const ShowBeat& l_oB) { return l_oA.m_iAtMs < l_oB.m_iAtMs; });
+    std::stable_sort(l_vV.begin(), l_vV.end(), [](const sShowBeat& l_oA, const sShowBeat& l_oB) { return l_oA.m_iAtMs < l_oB.m_iAtMs; });
     return l_vV;
 }
 
 }  // namespace
 
-const SpecialMove* SpecialMoveTable::f_Find(const std::string& l_strId) const {
+const sSpecialMove* sSpecialMoveTable::f_Find(const std::string& l_strId) const {
     auto l_itIt = m_mapSkills.find(l_strId);
     return l_itIt == m_mapSkills.end() ? nullptr : &l_itIt->second;
 }
 
-const SpecialMove* SpecialMoveTable::f_ForWeapon(const std::string& l_strWeapon, const std::string& l_strUse) const {
+const sSpecialMove* sSpecialMoveTable::f_ForWeapon(const std::string& l_strWeapon, const std::string& l_strUse) const {
     for (const auto& [l_strId, l_oS] : m_mapSkills)
         if (l_oS.m_strWeapon == l_strWeapon && l_oS.m_strUse == l_strUse) return &l_oS;
     return nullptr;
 }
 
-SpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ) {
-    SpecialMoveTable l_oT;
+sSpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ) {
+    sSpecialMoveTable l_oT;
     if (!l_jJ.is_object()) return l_oT;
     for (auto l_oIt = l_jJ.begin(); l_oIt != l_jJ.end(); ++l_oIt) {
         if (l_oIt.key().empty() || l_oIt.key()[0] == '_' || !l_oIt.value().is_object()) continue;
         const nlohmann::json& l_jE = l_oIt.value();
-        SpecialMove l_oS;
+        sSpecialMove l_oS;
         l_oS.m_strId = l_oIt.key();
         l_oS.m_strName = l_jE.value(toms::field::g_pszName, std::string());
         l_oS.m_strWeapon = l_jE.value(toms::field::g_pszWeapon, std::string());
@@ -96,11 +96,11 @@ SpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ) {
             if (l_jP.contains(toms::field::g_pszCues) && l_jP[toms::field::g_pszCues].is_array())
                 for (const auto& l_jC : l_jP[toms::field::g_pszCues]) if (l_jC.is_string()) l_oS.m_oPlay.m_vCues.push_back(l_jC.get<std::string>());
         }
-        if (l_oS.m_oPlay.m_eType == PlayType::eDRAW_SHAPE) {   // a shape's steps: its corners after the first (a pentagram: 5)
+        if (l_oS.m_oPlay.m_eType == ePlayType::eDRAW_SHAPE) {   // a shape's steps: its corners after the first (a pentagram: 5)
             const int l_iN = (int)f_ShapeCorners(l_oS.m_oPlay.m_strShape).size();
             if (l_iN > 1) l_oS.m_oPlay.m_iPoints = l_iN - 1;
         }
-        if ((f_IsSwipePlay(l_oS.m_oPlay.m_eType) || l_oS.m_oPlay.m_eType == PlayType::eSPIN_CIRCLE) && !l_oS.m_oPlay.m_vCues.empty()) l_oS.m_oPlay.m_iPoints = (int)l_oS.m_oPlay.m_vCues.size();
+        if ((f_IsSwipePlay(l_oS.m_oPlay.m_eType) || l_oS.m_oPlay.m_eType == ePlayType::eSPIN_CIRCLE) && !l_oS.m_oPlay.m_vCues.empty()) l_oS.m_oPlay.m_iPoints = (int)l_oS.m_oPlay.m_vCues.size();
         l_oS.m_vDemo = f_BeatsFromJson(l_jE, toms::field::g_pszDemo);
         l_oS.m_vStep = f_BeatsFromJson(l_jE, toms::field::g_pszStep);
         l_oS.m_vFinish = f_BeatsFromJson(l_jE, toms::field::g_pszFinish);
@@ -109,9 +109,9 @@ SpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ) {
     return l_oT;
 }
 
-int f_ShowLength(const std::vector<ShowBeat>& l_vBeats) {
+int f_ShowLength(const std::vector<sShowBeat>& l_vBeats) {
     int l_iEnd = 0;
-    for (const ShowBeat& l_oB : l_vBeats) {
+    for (const sShowBeat& l_oB : l_vBeats) {
         int l_iLen = l_oB.m_iMs;
         if (l_oB.m_strWhat == "hits") l_iLen = std::max(l_iLen, l_oB.m_iCount * l_oB.m_iGapMs);
         l_iEnd = std::max(l_iEnd, l_oB.m_iAtMs + l_iLen);
@@ -119,22 +119,22 @@ int f_ShowLength(const std::vector<ShowBeat>& l_vBeats) {
     return l_iEnd;
 }
 
-bool f_BeatOn(const ShowBeat& l_oB, bool l_bFull, bool l_bLanded) {
+bool f_BeatOn(const sShowBeat& l_oB, bool l_bFull, bool l_bLanded) {
     if (l_oB.m_strWhen.empty()) return true;
     if (l_oB.m_strWhen == "full") return l_bFull;
     if (l_oB.m_strWhen == "landed") return l_bLanded || l_bFull;
     return !l_bFull && l_bLanded;   // "partial": it landed, not in full (a fizzle shows only its miss word)
 }
 
-int f_ShowLength(const std::vector<ShowBeat>& l_vBeats, bool l_bFull, bool l_bLanded) {
-    std::vector<ShowBeat> l_vOn;
-    for (const ShowBeat& l_oB : l_vBeats) if (f_BeatOn(l_oB, l_bFull, l_bLanded)) l_vOn.push_back(l_oB);
+int f_ShowLength(const std::vector<sShowBeat>& l_vBeats, bool l_bFull, bool l_bLanded) {
+    std::vector<sShowBeat> l_vOn;
+    for (const sShowBeat& l_oB : l_vBeats) if (f_BeatOn(l_oB, l_bFull, l_bLanded)) l_vOn.push_back(l_oB);
     return f_ShowLength(l_vOn);
 }
 
-std::vector<const ShowBeat*> f_BeatsDue(const std::vector<ShowBeat>& l_vBeats, int l_iFromMs, int l_iToMs) {
-    std::vector<const ShowBeat*> l_vV;
-    for (const ShowBeat& l_oB : l_vBeats)
+std::vector<const sShowBeat*> f_BeatsDue(const std::vector<sShowBeat>& l_vBeats, int l_iFromMs, int l_iToMs) {
+    std::vector<const sShowBeat*> l_vV;
+    for (const sShowBeat& l_oB : l_vBeats)
         if (l_oB.m_iAtMs > l_iFromMs && l_oB.m_iAtMs <= l_iToMs) l_vV.push_back(&l_oB);
     return l_vV;
 }

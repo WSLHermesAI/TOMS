@@ -16,26 +16,26 @@ namespace toms {
 // shape the slow->speeding-up->Boost speed curve; greenHalf/blueOuter/redOuter are the three
 // zone radii from the bar's center, and redOuter also defines the bar's own edge/length
 // (the marker bounces within [0, 2*redOuter]).
-struct PowerBarParams {
+struct sPowerBarParams {
     float m_fV0 = 15.0f, m_fVmax = 200.0f, m_fRampTime = 1.8f;
     float m_fGreenHalf = 15.0f, m_fBlueOuter = 35.0f, m_fRedOuter = 60.0f;
 };
 
-enum class PowerZone { Red, Blue, Green };
+enum class ePowerZone { Red, Blue, Green };
 
 // Simulates where the marker is after being held for `heldSeconds`, starting from position 0
 // moving in the +direction, bouncing between 0 and 2*redOuter. `stepSeconds` is the internal
 // integration step (not the caller's frame dt) -- smaller is more precise but slower; the
 // default (1ms) is precise enough that visually-relevant rounding never differs from a much
 // smaller step.
-float f_SimulatePosition(const PowerBarParams& l_oP, float l_fHeldSeconds, float l_fStepSeconds = 0.001f);
+float f_SimulatePosition(const sPowerBarParams& l_oP, float l_fHeldSeconds, float l_fStepSeconds = 0.001f);
 
 // Distance-from-center -> power 0..100, piecewise-linear so that whatever the three radii are,
 // green always means power 71-100, blue always 31-70, red always 0-30 (docs/design/FIGHT_SCENE_DESIGN.md §2).
-float f_PowerFromPosition(const PowerBarParams& l_oP, float l_fPosition);
+float f_PowerFromPosition(const sPowerBarParams& l_oP, float l_fPosition);
 
 // Which of the three bands `position` falls in.
-PowerZone f_ZoneFromPosition(const PowerBarParams& l_oP, float l_fPosition);
+ePowerZone f_ZoneFromPosition(const sPowerBarParams& l_oP, float l_fPosition);
 
 // Attack Bar -> damage dealt (docs/design/FIGHT_SCENE_DESIGN.md §4). `baseHit` is the unchanged
 // max(1, attacker.atk - target.def) formula, computed by the caller. `maxMult` is the power

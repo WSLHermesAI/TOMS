@@ -33,15 +33,15 @@
 
 namespace animexport {
 
-using toms::anim::Clip;
-using toms::anim::NodePose;
+using toms::anim::sClip;
+using toms::anim::sNodePose;
 
 namespace {
 
 // ---- framing ----------------------------------------------------------------------------------------------------
 
 // The frames' times: a looping clip one loop (its end is its start again), a clip that plays once up to its last frame.
-std::vector<float> f_FrameTimes(const Clip& l_oClip, int l_iFps) {
+std::vector<float> f_FrameTimes(const sClip& l_oClip, int l_iFps) {
     const float l_fD = l_oClip.f_Duration();
     std::vector<float> l_vOut;
     if (l_fD <= 0 || l_iFps <= 0) return {0.0f};
@@ -52,15 +52,15 @@ std::vector<float> f_FrameTimes(const Clip& l_oClip, int l_iFps) {
 }
 
 // What every frame draws, in clip pixels (quads' corners, meshes' vertices; the held clip at `hand`).
-bool f_ClipBounds(const Clip& l_oClip, const Clip* l_pHeld, const toms::anim::AtlasSet& l_oAtlases, const std::vector<float>& l_vTimes,
+bool f_ClipBounds(const sClip& l_oClip, const sClip* l_pHeld, const toms::anim::sAtlasSet& l_oAtlases, const std::vector<float>& l_vTimes,
                 float& l_fX0, float& l_fY0, float& l_fX1, float& l_fY1) {
     bool l_bAny = false;
     auto l_fnGrow = [&](float l_fX, float l_fY) {
         if (!l_bAny) { l_fX0 = l_fX1 = l_fX; l_fY0 = l_fY1 = l_fY; l_bAny = true; return; }
         l_fX0 = std::min(l_fX0, l_fX); l_fX1 = std::max(l_fX1, l_fX); l_fY0 = std::min(l_fY0, l_fY); l_fY1 = std::max(l_fY1, l_fY);
     };
-    std::vector<NodePose> l_vPoses, l_vHeldPoses;
-    toms::anim::DrawList l_oD;
+    std::vector<sNodePose> l_vPoses, l_vHeldPoses;
+    toms::anim::sDrawList l_oD;
     for (float l_fT : l_vTimes) {
         l_oD.f_Clear();
         toms::anim::f_Evaluate(l_oClip, l_fT, l_vPoses);
@@ -70,11 +70,11 @@ bool f_ClipBounds(const Clip& l_oClip, const Clip* l_pHeld, const toms::anim::At
             toms::anim::f_Evaluate(*l_pHeld, std::min(l_fT, l_pHeld->f_Duration()), l_vHeldPoses);
             toms::anim::f_AppendDraws(*l_pHeld, l_vHeldPoses, l_oAtlases, l_mat3Hand, nullptr, l_oD);
         }
-        for (const Quad& l_oQ : l_oD.m_vQuads) {
+        for (const sQuad& l_oQ : l_oD.m_vQuads) {
             if (l_oQ.m_arrTint[3] <= 0.0f || l_oQ.m_arrRect[2] > 1500.0f || l_oQ.m_arrRect[3] > 1500.0f) continue;   // a screen-sized backdrop
             for (int l_iK = 0; l_iK < 4; l_iK++) l_fnGrow(l_oQ.m_arrCorners[2 * l_iK], l_oQ.m_arrCorners[2 * l_iK + 1]);
         }
-        for (const toms::anim::DrawList::MeshItem& l_oM : l_oD.m_vMeshes) {
+        for (const toms::anim::sDrawList::sMeshItem& l_oM : l_oD.m_vMeshes) {
             if (l_oM.m_arrTint[3] <= 0.0f) continue;
             for (uint32_t l_uV = l_oM.m_uFirstVertex; l_uV < l_oM.m_uFirstVertex + l_oM.m_uVertexCount; l_uV++) l_fnGrow(l_oD.m_vVertices[l_uV].m_fX, l_oD.m_vVertices[l_uV].m_fY);
         }
@@ -94,8 +94,8 @@ std::vector<std::array<uint8_t, 3>> f_GifPalette(const std::vector<QImage>& l_vF
             for (int l_iX = 0; l_iX < l_oF.width(); l_iX++, l_pP += 4)
                 if (l_pP[3] >= 128) l_vHist[size_t((l_pP[0] >> 3) << 10 | (l_pP[1] >> 3) << 5 | (l_pP[2] >> 3))]++;
         }
-    struct Box { std::vector<uint16_t> m_vCells; };
-    std::vector<Box> l_vBoxes(1);
+    struct sBox { std::vector<uint16_t> m_vCells; };
+    std::vector<sBox> l_vBoxes(1);
     for (uint16_t l_u16C = 0; l_u16C < 32768; l_u16C++) if (l_vHist[l_u16C]) l_vBoxes[0].m_vCells.push_back(l_u16C);
     if (l_vBoxes[0].m_vCells.empty()) return {{0, 0, 0}};
     auto l_fnChannel = [](uint16_t l_u16C, int l_iK) { return int(l_iK == 0 ? l_u16C >> 10 : l_iK == 1 ? (l_u16C >> 5) & 31 : l_u16C & 31); };
@@ -110,7 +110,7 @@ std::vector<std::array<uint8_t, 3>> f_GifPalette(const std::vector<QImage>& l_vF
             if (l_u64N > l_u64BestCount) { l_u64BestCount = l_u64N; l_iBest = (int)l_nB; }
         }
         if (l_iBest < 0) break;
-        Box& l_oBox = l_vBoxes[(size_t)l_iBest];
+        sBox& l_oBox = l_vBoxes[(size_t)l_iBest];
         int l_arrLo[3] = {31, 31, 31}, l_arrHi[3] = {0, 0, 0};
         for (uint16_t l_u16C : l_oBox.m_vCells)
             for (int l_iK = 0; l_iK < 3; l_iK++) { l_arrLo[l_iK] = std::min(l_arrLo[l_iK], l_fnChannel(l_u16C, l_iK)); l_arrHi[l_iK] = std::max(l_arrHi[l_iK], l_fnChannel(l_u16C, l_iK)); }
@@ -124,13 +124,13 @@ std::vector<std::array<uint8_t, 3>> f_GifPalette(const std::vector<QImage>& l_vF
             l_nCut = l_nI + 1;
             if (l_u64Acc * 2 >= l_u64BestCount) break;
         }
-        Box l_oOther;
+        sBox l_oOther;
         l_oOther.m_vCells.assign(l_oBox.m_vCells.begin() + (long)l_nCut, l_oBox.m_vCells.end());
         l_oBox.m_vCells.resize(l_nCut);
         l_vBoxes.push_back(std::move(l_oOther));
     }
     std::vector<std::array<uint8_t, 3>> l_vPal;
-    for (const Box& l_oB : l_vBoxes) {   // each box's colour: its pixels' average
+    for (const sBox& l_oB : l_vBoxes) {   // each box's colour: its pixels' average
         uint64_t l_u64N = 0, l_arrS[3] = {0, 0, 0};
         for (uint16_t l_u16C : l_oB.m_vCells)
             for (int l_iK = 0; l_iK < 3; l_iK++) l_arrS[l_iK] += uint64_t(l_fnChannel(l_u16C, l_iK) * 8 + 4) * l_vHist[l_u16C];
@@ -237,15 +237,15 @@ QByteArray f_PngData(const QImage& l_oF) {
 
 // ---- frames ---------------------------------------------------------------------------------------------------------
 
-std::vector<QImage> f_RenderFrames(AnimViewport* l_pView, const AnimDocument& l_oDoc, const Clip& l_oClip, const Clip* l_pHeld,
-                                 const Options& l_oOpt, QString* l_pError, const std::function<bool(int, int)>& l_fnProgress) {
+std::vector<QImage> f_RenderFrames(cAnimViewport* l_pView, const cAnimDocument& l_oDoc, const sClip& l_oClip, const sClip* l_pHeld,
+                                 const sOptions& l_oOpt, QString* l_pError, const std::function<bool(int, int)>& l_fnProgress) {
     (void)l_oDoc;
     std::vector<QImage> l_vFrames;
     if (!l_pView || !l_pView->f_UsingGameRenderer()) {
         if (l_pError) *l_pError = QObject::tr("Exporting needs the game renderer (View > Preview with the Game Renderer).");
         return l_vFrames;
     }
-    const int l_iFps = l_oOpt.m_eFormat == Format::Gif ? std::clamp(l_oOpt.m_iFps, 1, 50) : std::clamp(l_oOpt.m_iFps, 1, 120);
+    const int l_iFps = l_oOpt.m_eFormat == eFormat::Gif ? std::clamp(l_oOpt.m_iFps, 1, 50) : std::clamp(l_oOpt.m_iFps, 1, 120);
     const std::vector<float> l_vTimes = f_FrameTimes(l_oClip, l_iFps);
     float l_fX0 = 0, l_fY0 = 0, l_fX1 = 0, l_fY1 = 0;
     // the first frame also uploads the atlases, so the bounds below see the same atlas set
@@ -394,26 +394,26 @@ bool f_WritePngFrames(const QString& l_oDir, const QString& l_oBase, const std::
     return true;
 }
 
-QString f_ExportClip(AnimViewport* l_pView, const AnimDocument& l_oDoc, const Clip& l_oClip, const Options& l_oOpt, const QString& l_oOutDir,
+QString f_ExportClip(cAnimViewport* l_pView, const cAnimDocument& l_oDoc, const sClip& l_oClip, const sOptions& l_oOpt, const QString& l_oOutDir,
                    QString* l_pError, const std::function<bool(int, int)>& l_fnProgress) {
-    const toms::anim::AnimFile& l_oHeld = l_oDoc.f_HeldFileData();
-    const Clip* l_pHeldClip = l_oDoc.f_HeldFile().isEmpty() ? nullptr : l_oHeld.f_Find(l_oClip.m_strName);
+    const toms::anim::sAnimFile& l_oHeld = l_oDoc.f_HeldFileData();
+    const sClip* l_pHeldClip = l_oDoc.f_HeldFile().isEmpty() ? nullptr : l_oHeld.f_Find(l_oClip.m_strName);
     const std::vector<QImage> l_vFrames = f_RenderFrames(l_pView, l_oDoc, l_oClip, l_pHeldClip, l_oOpt, l_pError, l_fnProgress);
     if (l_vFrames.empty()) return QString();
     const QString l_oStem = QFileInfo(l_oDoc.f_FilePath()).completeBaseName();
     const QString l_oBase = (l_oStem.isEmpty() ? QStringLiteral("clip") : l_oStem) + QLatin1Char('_') + QString::fromStdString(l_oClip.m_strName);
     QDir().mkpath(l_oOutDir);
-    const int l_iFps = l_oOpt.m_eFormat == Format::Gif ? std::clamp(l_oOpt.m_iFps, 1, 50) : std::clamp(l_oOpt.m_iFps, 1, 120);
+    const int l_iFps = l_oOpt.m_eFormat == eFormat::Gif ? std::clamp(l_oOpt.m_iFps, 1, 50) : std::clamp(l_oOpt.m_iFps, 1, 120);
     switch (l_oOpt.m_eFormat) {
-    case Format::Gif: {
+    case eFormat::Gif: {
         const QString l_oP = QDir(l_oOutDir).filePath(l_oBase + QStringLiteral(".gif"));
         return f_WriteGif(l_oP, l_vFrames, l_iFps, l_oOpt.m_bLoop, l_pError) ? l_oP : QString();
     }
-    case Format::Apng: {
+    case eFormat::Apng: {
         const QString l_oP = QDir(l_oOutDir).filePath(l_oBase + QStringLiteral(".png"));
         return f_WriteApng(l_oP, l_vFrames, l_iFps, l_oOpt.m_bLoop, l_pError) ? l_oP : QString();
     }
-    case Format::PngFrames:
+    case eFormat::PngFrames:
         return f_WritePngFrames(l_oOutDir, l_oBase, l_vFrames, l_pError) ? QDir(l_oOutDir).filePath(l_oBase + QStringLiteral("_000.png")) : QString();
     }
     return QString();
@@ -421,7 +421,7 @@ QString f_ExportClip(AnimViewport* l_pView, const AnimDocument& l_oDoc, const Cl
 
 // ---- the dialog -----------------------------------------------------------------------------------------------------
 
-ExportDialog::ExportDialog(AnimDocument* l_pDoc, AnimViewport* l_pView, QWidget* l_pParent)
+cExportDialog::cExportDialog(cAnimDocument* l_pDoc, cAnimViewport* l_pView, QWidget* l_pParent)
     : QDialog(l_pParent), m_pDoc(l_pDoc), m_pView(l_pView)
 {
     setWindowTitle(tr("Export Clips as Animation"));
@@ -429,8 +429,8 @@ ExportDialog::ExportDialog(AnimDocument* l_pDoc, AnimViewport* l_pView, QWidget*
     auto* l_pV = new QVBoxLayout(this);
     l_pV->addWidget(new QLabel(tr("Clips to export (each one file):"), this));
     m_pClips = new QListWidget(this);
-    const toms::anim::Clip* l_pCurrent = l_pDoc->f_Clip();
-    for (const toms::anim::Clip& l_oC : l_pDoc->f_File().m_vClips) {
+    const toms::anim::sClip* l_pCurrent = l_pDoc->f_Clip();
+    for (const toms::anim::sClip& l_oC : l_pDoc->f_File().m_vClips) {
         auto* l_pIt = new QListWidgetItem(QString::fromStdString(l_oC.m_strName), m_pClips);
         l_pIt->setFlags(l_pIt->flags() | Qt::ItemIsUserCheckable);
         l_pIt->setCheckState(l_pCurrent && l_pCurrent->m_strName == l_oC.m_strName ? Qt::Checked : Qt::Unchecked);
@@ -523,18 +523,18 @@ ExportDialog::ExportDialog(AnimDocument* l_pDoc, AnimViewport* l_pView, QWidget*
     resize(420, 520);
 }
 
-void ExportDialog::f_Run()
+void cExportDialog::f_Run()
 {
-    Options l_oOpt;
-    l_oOpt.m_eFormat = Format(m_pFormat->currentIndex());
+    sOptions l_oOpt;
+    l_oOpt.m_eFormat = eFormat(m_pFormat->currentIndex());
     l_oOpt.m_iFps = m_pFps->value();
     l_oOpt.m_dScale = m_pScale->value();
     l_oOpt.m_bLoop = m_pLoop->isChecked();
     if (!m_pTransparent->isChecked()) l_oOpt.m_oBackground = m_pBg->property("colour").value<QColor>();
-    std::vector<const toms::anim::Clip*> l_vClips;
+    std::vector<const toms::anim::sClip*> l_vClips;
     for (int l_iI = 0; l_iI < m_pClips->count(); l_iI++)
         if (m_pClips->item(l_iI)->checkState() == Qt::Checked)
-            if (const toms::anim::Clip* l_pC = m_pDoc->f_File().f_Find(m_pClips->item(l_iI)->text().toStdString())) l_vClips.push_back(l_pC);
+            if (const toms::anim::sClip* l_pC = m_pDoc->f_File().f_Find(m_pClips->item(l_iI)->text().toStdString())) l_vClips.push_back(l_pC);
     if (l_vClips.empty()) {
         QMessageBox::information(this, windowTitle(), tr("Check the clips to export."));
         return;

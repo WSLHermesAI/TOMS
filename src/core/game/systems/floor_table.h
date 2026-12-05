@@ -20,7 +20,7 @@
 
 namespace toms {
 
-struct FloorInfo {
+struct sFloorInfo {
     std::string m_strId;                  // "F07"  -- also the stage id the run carries while here
     std::string m_strAct;                 // "ch_01" (the raw chapter-file id)
     std::string m_strActKey;              // "ch01" -- the act's i18n key stem (story.ch01.title)
@@ -40,28 +40,28 @@ struct FloorInfo {
     std::vector<std::string> m_vEventIds;           // the floor's event slots, in spec order
     // The spec's `stairs` list (stair_links.h; docs/gameplay/event_editor/05_FLOOR_LINKS.md). hasStairs false: the floor
     // keeps the chain (up to nextFloor, down to the floor before it).
-    std::vector<StairLink> m_vStairs;
+    std::vector<sStairLink> m_vStairs;
     bool m_bHasStairs = false;
 
     bool f_IsBoss() const { return m_strRole == "boss-stage"; }
 };
 
-class FloorTable {
+class cFloorTable {
 public:
     // Parse the specs (not their *.stage.json grids -- those are the maps, these are the tower).
-    static FloorTable f_FromSpecs(const std::vector<nlohmann::json>& l_vSpecs);
+    static cFloorTable f_FromSpecs(const std::vector<nlohmann::json>& l_vSpecs);
 
     // Read every F*.json under `dir` (skipping F*.stage.json) and order them by the chain.
-    static FloorTable f_LoadFromDirectory(const std::string& l_strDir);
+    static cFloorTable f_LoadFromDirectory(const std::string& l_strDir);
 
     bool f_Empty() const { return m_vFloors.empty(); }
     int size() const { return (int)m_vFloors.size(); }
 
     // 1-based, like the counter: at(1) is the first floor. Out of range -> the last one / a throw-free
     // fallback, because every caller here is a draw or input path that must not abort mid-frame.
-    const FloorInfo& f_At(int l_iSeq) const;
-    const FloorInfo* f_Find(const std::string& l_strId) const;
-    FloorInfo* f_Edit(const std::string& l_strId);        // test hooks (toms_game --stair-lock=...)
+    const sFloorInfo& f_At(int l_iSeq) const;
+    const sFloorInfo* f_Find(const std::string& l_strId) const;
+    sFloorInfo* f_Edit(const std::string& l_strId);        // test hooks (toms_game --stair-lock=...)
 
     // Progression. next() is the spec's own `nextFloor` ("" at the top); prev() is derived from the
     // chain, so a spec can never disagree with the floor the player actually came from.
@@ -73,12 +73,12 @@ public:
     // map, the rest the generated grid. Empty when neither file is expected to exist.
     std::string f_MapRelPath(const std::string& l_strId) const;
 
-    const std::vector<FloorInfo>& f_All() const { return m_vFloors; }
+    const std::vector<sFloorInfo>& f_All() const { return m_vFloors; }
 
 private:
     // Sorted by seq (the chain order), which is also F01..F70 today; the chain -- not the file
     // names -- decides, so a future act merge/reorder only touches the data.
-    std::vector<FloorInfo> m_vFloors;
+    std::vector<sFloorInfo> m_vFloors;
 };
 
 // S3.5 (c): which of a floor's lines to show. The intro holds for a while, then the ambient lines

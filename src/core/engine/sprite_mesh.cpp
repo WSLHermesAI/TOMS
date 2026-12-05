@@ -21,7 +21,7 @@ std::string f_SpriteMeshPath(const std::string& l_strAtlasPath) {
 
 namespace {
 
-void f_CheckMesh(const SpriteMesh& l_oM, const std::string& l_strName) {
+void f_CheckMesh(const sSpriteMesh& l_oM, const std::string& l_strName) {
     if (l_oM.m_vVertices.size() % 2) throw std::runtime_error(l_strName + ": vertices must be x, y pairs");
     if (l_oM.f_VertexCount() > 65536u) throw std::runtime_error(l_strName + ": more than 65536 vertices");
     if (l_oM.m_vTriangles.size() % 3) throw std::runtime_error(l_strName + ": triangles must be three indices each");
@@ -43,7 +43,7 @@ std::vector<T> f_FromBuffer(const json& l_jView, size_t l_nCount, const std::vec
 }  // namespace
 
 bool f_ParseSpriteMeshes(const std::string& l_strText, const std::function<bool(const std::string&, std::string&)>& l_fnReadBuffer,
-                       SpriteMeshFile& l_oOut, std::string* l_pErr) {
+                       sSpriteMeshFile& l_oOut, std::string* l_pErr) {
     try {
         const json l_jJ = json::parse(l_strText);
         if (!l_jJ.is_object() || !l_jJ.contains("version") || !l_jJ["version"].is_number_integer())
@@ -60,12 +60,12 @@ bool f_ParseSpriteMeshes(const std::string& l_strText, const std::function<bool(
             if (l_jB.contains("byteLength") && l_strBytes.size() < l_jB["byteLength"].get<size_t>()) throw std::runtime_error(l_strUri + " is shorter than its byteLength");
             l_vBuffers.push_back(std::move(l_strBytes));
         }
-        SpriteMeshFile l_oF;
+        sSpriteMeshFile l_oF;
         const json l_jMeshes = l_jJ.value("meshes", json::object());
         for (auto l_oIt = l_jMeshes.begin(); l_oIt != l_jMeshes.end(); ++l_oIt) {
             const std::string& l_strName = l_oIt.key();
             const json& l_jM = l_oIt.value();
-            SpriteMesh l_oMesh;
+            sSpriteMesh l_oMesh;
             l_oMesh.m_strSource = l_jM.value("source", std::string("alpha"));
             if (l_jM.contains("cells")) {
                 const json& l_jC = l_jM["cells"];
@@ -91,7 +91,7 @@ bool f_ParseSpriteMeshes(const std::string& l_strText, const std::function<bool(
     }
 }
 
-std::string f_SpriteMeshesToJson(const SpriteMeshFile& l_oF, const std::string& l_strBinaryUri, std::string* l_pBinary) {
+std::string f_SpriteMeshesToJson(const sSpriteMeshFile& l_oF, const std::string& l_strBinaryUri, std::string* l_pBinary) {
     using ojson = nlohmann::ordered_json;   // keys in the order written: the version first, as a header
     const bool l_bBin = !l_strBinaryUri.empty() && l_pBinary;
     if (l_bBin) l_pBinary->clear();
@@ -134,9 +134,9 @@ std::string f_SpriteMeshesToJson(const SpriteMeshFile& l_oF, const std::string& 
 
 namespace {
 // The mesh on the grid whose column edges are xs (0 .. w) and row edges ys (0 .. h), in packed pixels.
-SpriteMesh f_CutOnGrid(const uint8_t* l_pRgba, int l_iStride, const std::vector<int>& l_vXs, const std::vector<int>& l_vYs, int l_iOffX, int l_iOffY,
+sSpriteMesh f_CutOnGrid(const uint8_t* l_pRgba, int l_iStride, const std::vector<int>& l_vXs, const std::vector<int>& l_vYs, int l_iOffX, int l_iOffY,
                      int l_iAlphaMin) {
-    SpriteMesh l_oM;
+    sSpriteMesh l_oM;
     const int l_iCols = (int)l_vXs.size() - 1, l_iRows = (int)l_vYs.size() - 1;
     auto l_fnFilled = [&](int l_iCx, int l_iCy) {
         for (int l_iY = l_vYs[(size_t)l_iCy]; l_iY < l_vYs[(size_t)l_iCy + 1]; l_iY++)
@@ -167,8 +167,8 @@ SpriteMesh f_CutOnGrid(const uint8_t* l_pRgba, int l_iStride, const std::vector<
 }
 }  // namespace
 
-SpriteMesh f_MeshFromAlpha(const uint8_t* l_pRgba, int l_iStride, int l_iW, int l_iH, int l_iOffX, int l_iOffY, int l_iCell, int l_iAlphaMin) {
-    if (!l_pRgba || l_iW <= 0 || l_iH <= 0) return SpriteMesh();
+sSpriteMesh f_MeshFromAlpha(const uint8_t* l_pRgba, int l_iStride, int l_iW, int l_iH, int l_iOffX, int l_iOffY, int l_iCell, int l_iAlphaMin) {
+    if (!l_pRgba || l_iW <= 0 || l_iH <= 0) return sSpriteMesh();
     if (l_iCell < 1) l_iCell = 1;
     std::vector<int> l_vXs, l_vYs;
     for (int l_iX = 0; l_iX < l_iW; l_iX += l_iCell) l_vXs.push_back(l_iX);
@@ -178,8 +178,8 @@ SpriteMesh f_MeshFromAlpha(const uint8_t* l_pRgba, int l_iStride, int l_iW, int 
     return f_CutOnGrid(l_pRgba, l_iStride, l_vXs, l_vYs, l_iOffX, l_iOffY, l_iAlphaMin);
 }
 
-SpriteBox f_VisibleBox(const uint8_t* l_pRgba, int l_iStride, int l_iW, int l_iH, int l_iOffX, int l_iOffY, int l_iOrigW, int l_iOrigH, int l_iAlphaMin) {
-    SpriteBox l_oB;
+sSpriteBox f_VisibleBox(const uint8_t* l_pRgba, int l_iStride, int l_iW, int l_iH, int l_iOffX, int l_iOffY, int l_iOrigW, int l_iOrigH, int l_iAlphaMin) {
+    sSpriteBox l_oB;
     l_oB.m_fOrigW = (float)l_iOrigW;
     l_oB.m_fOrigH = (float)l_iOrigH;
     if (!l_pRgba || l_iW <= 0 || l_iH <= 0) return l_oB;
@@ -198,14 +198,14 @@ SpriteBox f_VisibleBox(const uint8_t* l_pRgba, int l_iStride, int l_iW, int l_iH
     return l_oB;
 }
 
-SpriteMesh f_MeshFromAlphaGrid(const uint8_t* l_pRgba, int l_iStride, int l_iW, int l_iH, int l_iOffX, int l_iOffY, int l_iCols, int l_iRows, int l_iAlphaMin) {
-    if (!l_pRgba || l_iW <= 0 || l_iH <= 0) return SpriteMesh();
+sSpriteMesh f_MeshFromAlphaGrid(const uint8_t* l_pRgba, int l_iStride, int l_iW, int l_iH, int l_iOffX, int l_iOffY, int l_iCols, int l_iRows, int l_iAlphaMin) {
+    if (!l_pRgba || l_iW <= 0 || l_iH <= 0) return sSpriteMesh();
     l_iCols = std::clamp(l_iCols, 1, l_iW);
     l_iRows = std::clamp(l_iRows, 1, l_iH);
     std::vector<int> l_vXs, l_vYs;
     for (int l_iI = 0; l_iI <= l_iCols; l_iI++) l_vXs.push_back((int)((long long)l_iI * l_iW / l_iCols));
     for (int l_iI = 0; l_iI <= l_iRows; l_iI++) l_vYs.push_back((int)((long long)l_iI * l_iH / l_iRows));
-    SpriteMesh l_oM = f_CutOnGrid(l_pRgba, l_iStride, l_vXs, l_vYs, l_iOffX, l_iOffY, l_iAlphaMin);
+    sSpriteMesh l_oM = f_CutOnGrid(l_pRgba, l_iStride, l_vXs, l_vYs, l_iOffX, l_iOffY, l_iAlphaMin);
     l_oM.m_arrCells[0] = l_iCols;
     l_oM.m_arrCells[1] = l_iRows;
     return l_oM;

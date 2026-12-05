@@ -18,7 +18,7 @@ namespace toms::next {
 namespace {
 
 // pos2, uv2, tint4, solid1 -- the four corners of a quad are expanded on the CPU.
-struct SpriteVertex {
+struct sSpriteVertex {
     float m_fX, m_fY;
     float m_fU, m_fV;
     float m_fR, m_fG, m_fB, m_fA;
@@ -41,13 +41,13 @@ bgfx::VertexLayout& f_SpriteLayout() {
 }
 
 // One instance of the GPU path: what vs_sprite_inst.sc reads as i_data0..3.
-struct QuadInstance {
+struct sQuadInstance {
     float m_fC0x, m_fC0y, m_fC1x, m_fC1y;   // corners 0, 1
     float m_fC2x, m_fC2y, m_fC3x, m_fC3y;   // corners 2, 3
     float m_fU0, m_fV0, m_fU1, m_fV1;       // uv rect; u0 = -1: a solid quad (tint only)
     float m_fR, m_fG, m_fB, m_fA;
 };
-static_assert(sizeof(QuadInstance) == 64, "instance stride must be a multiple of 16 bytes");
+static_assert(sizeof(sQuadInstance) == 64, "instance stride must be a multiple of 16 bytes");
 
 // Compute path layouts: the input is 4 vec4 per quad, the output 3 vec4 per vertex.
 bgfx::VertexLayout& f_CsInLayout() {
@@ -109,9 +109,9 @@ uint32_t f_PackClearColor(const float l_arrC[4]) {
 
 }  // namespace
 
-BgfxRenderer::~BgfxRenderer() { f_Destroy(); }
+cBgfxRenderer::~cBgfxRenderer() { f_Destroy(); }
 
-BgfxRenderer::ViewportRect BgfxRenderer::f_ComputeAspectFitViewport(uint32_t l_uDeviceW, uint32_t l_uDeviceH,
+cBgfxRenderer::sViewportRect cBgfxRenderer::f_ComputeAspectFitViewport(uint32_t l_uDeviceW, uint32_t l_uDeviceH,
                                                                   uint32_t l_uTargetW, uint32_t l_uTargetH) {
     if (l_uDeviceW == 0 || l_uDeviceH == 0 || l_uTargetW == 0 || l_uTargetH == 0) return {0, 0, 0, 0};
     float l_fScale = std::min((float)l_uDeviceW / (float)l_uTargetW, (float)l_uDeviceH / (float)l_uTargetH);
@@ -119,8 +119,8 @@ BgfxRenderer::ViewportRect BgfxRenderer::f_ComputeAspectFitViewport(uint32_t l_u
     return {((float)l_uDeviceW - l_fVw) / 2.0f, ((float)l_uDeviceH - l_fVh) / 2.0f, l_fVw, l_fVh};
 }
 
-bool BgfxRenderer::f_DeviceToDesign(double l_dDeviceX, double l_dDeviceY, float& l_fOutX, float& l_fOutY) const {
-    ViewportRect l_oFit = f_ComputeAspectFitViewport(m_uDevW, m_uDevH, m_uDesignW, m_uDesignH);
+bool cBgfxRenderer::f_DeviceToDesign(double l_dDeviceX, double l_dDeviceY, float& l_fOutX, float& l_fOutY) const {
+    sViewportRect l_oFit = f_ComputeAspectFitViewport(m_uDevW, m_uDevH, m_uDesignW, m_uDesignH);
     if (l_oFit.m_fWidth <= 0.0f || l_oFit.m_fHeight <= 0.0f) return false;
     double l_dLx = l_dDeviceX - l_oFit.m_fX, l_dLy = l_dDeviceY - l_oFit.m_fY;
     if (l_dLx < 0 || l_dLy < 0 || l_dLx > l_oFit.m_fWidth || l_dLy > l_oFit.m_fHeight) return false;
@@ -129,8 +129,8 @@ bool BgfxRenderer::f_DeviceToDesign(double l_dDeviceX, double l_dDeviceY, float&
     return true;
 }
 
-void BgfxRenderer::f_Init(uint32_t, uint32_t) {
-    bgfx::ProgramHandle l_oProg = f_CreateEmbeddedProgram(ShaderProgram::Sprite);
+void cBgfxRenderer::f_Init(uint32_t, uint32_t) {
+    bgfx::ProgramHandle l_oProg = f_CreateEmbeddedProgram(eShaderProgram::Sprite);
     m_u16Program = l_oProg.idx;
     m_u16Sampler = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler).idx;
     if (m_u16Program == m_u16Invalid)
@@ -145,7 +145,7 @@ void BgfxRenderer::f_Init(uint32_t, uint32_t) {
     }
     // The GPU path (instancing): every backend this bgfx supports can instance, so it is on whenever
     // the instanced program exists for the active backend.
-    m_u16InstProgram = f_CreateEmbeddedProgram(ShaderProgram::SpriteInstanced).idx;
+    m_u16InstProgram = f_CreateEmbeddedProgram(eShaderProgram::SpriteInstanced).idx;
     if (m_u16InstProgram != m_u16Invalid) {
         static const float l_arrCorners[8] = {0, 0, 1, 0, 1, 1, 0, 1};
         static const uint16_t l_arrIndices[6] = {0, 1, 2, 0, 2, 3};
@@ -154,28 +154,28 @@ void BgfxRenderer::f_Init(uint32_t, uint32_t) {
     }
     // The compute path: only where the backend runs compute shaders and has the programs.
     if (bgfx::getCaps()->supported & BGFX_CAPS_COMPUTE) {
-        m_u16CsProgram = f_CreateEmbeddedProgram(ShaderProgram::SpriteCompute).idx;
-        m_u16CsDrawProgram = f_CreateEmbeddedProgram(ShaderProgram::SpriteFromCompute).idx;
+        m_u16CsProgram = f_CreateEmbeddedProgram(eShaderProgram::SpriteCompute).idx;
+        m_u16CsDrawProgram = f_CreateEmbeddedProgram(eShaderProgram::SpriteFromCompute).idx;
         if (m_u16CsProgram != m_u16Invalid && m_u16CsDrawProgram != m_u16Invalid) {
             m_u16CsParams = bgfx::createUniform("u_spriteParams", bgfx::UniformType::Vec4).idx;
             // GPU-simulated particles: the same compute support, two more programs.
-            m_u16FxSpawn = f_CreateEmbeddedProgram(ShaderProgram::FxSpawn).idx;
-            m_u16FxUpdate = f_CreateEmbeddedProgram(ShaderProgram::FxUpdate).idx;
+            m_u16FxSpawn = f_CreateEmbeddedProgram(eShaderProgram::FxSpawn).idx;
+            m_u16FxUpdate = f_CreateEmbeddedProgram(eShaderProgram::FxUpdate).idx;
             if (m_u16FxSpawn != m_u16Invalid && m_u16FxUpdate != m_u16Invalid) {
                 m_u16UFxSim = bgfx::createUniform("u_fxSim", bgfx::UniformType::Vec4).idx;
                 m_u16UFxForce = bgfx::createUniform("u_fxForce", bgfx::UniformType::Vec4).idx;
                 m_u16UFxOrigin = bgfx::createUniform("u_fxOrigin", bgfx::UniformType::Vec4).idx;
                 m_u16UFxXform = bgfx::createUniform("u_fxXform", bgfx::UniformType::Vec4, 2).idx;
                 m_u16UFxTint = bgfx::createUniform("u_fxTint", bgfx::UniformType::Vec4).idx;
-                m_u16UFxColorLut = bgfx::createUniform("u_fxColorLut", bgfx::UniformType::Vec4, GpuParticleFrame::m_uLut).idx;
-                m_u16UFxScalarLut = bgfx::createUniform("u_fxScalarLut", bgfx::UniformType::Vec4, GpuParticleFrame::m_uLut).idx;
-                m_u16UFxFrameUv = bgfx::createUniform("u_fxFrameUv", bgfx::UniformType::Vec4, GpuParticleFrame::m_uMaxFrames).idx;
-                m_u16UFxFrameRect = bgfx::createUniform("u_fxFrameRect", bgfx::UniformType::Vec4, GpuParticleFrame::m_uMaxFrames).idx;
+                m_u16UFxColorLut = bgfx::createUniform("u_fxColorLut", bgfx::UniformType::Vec4, sGpuParticleFrame::m_uLut).idx;
+                m_u16UFxScalarLut = bgfx::createUniform("u_fxScalarLut", bgfx::UniformType::Vec4, sGpuParticleFrame::m_uLut).idx;
+                m_u16UFxFrameUv = bgfx::createUniform("u_fxFrameUv", bgfx::UniformType::Vec4, sGpuParticleFrame::m_uMaxFrames).idx;
+                m_u16UFxFrameRect = bgfx::createUniform("u_fxFrameRect", bgfx::UniformType::Vec4, sGpuParticleFrame::m_uMaxFrames).idx;
             }
         }
     }
     // Layers (beginLayer): the composite program and its uniforms.
-    m_u16LayerProgram = f_CreateEmbeddedProgram(ShaderProgram::Layer).idx;
+    m_u16LayerProgram = f_CreateEmbeddedProgram(eShaderProgram::Layer).idx;
     if (m_u16LayerProgram != m_u16Invalid) {
         m_u16ULayerMode = bgfx::createUniform("u_layerMode", bgfx::UniformType::Vec4).idx;
         m_u16ULayerParams = bgfx::createUniform("u_layerParams", bgfx::UniformType::Vec4).idx;
@@ -187,39 +187,39 @@ void BgfxRenderer::f_Init(uint32_t, uint32_t) {
                  f_SupportsLayers() ? "yes" : "no");
 }
 
-BgfxRenderer::SpritePath BgfxRenderer::f_SpritePath() const {
+cBgfxRenderer::eSpritePath cBgfxRenderer::f_SpritePath() const {
     // Auto: instancing (measured fastest: 30000 particles, D3D11 -- instancing 1.37 ms per frame,
     // CPU vertices 1.70 ms, compute 1.76 ms: compute expansion adds a pass and removes no CPU work).
-    if (m_eWantPath == SpritePath::Auto) {
-        if (f_HasInstancingPath()) return SpritePath::Instancing;
-        if (f_HasComputePath()) return SpritePath::Compute;
-        return SpritePath::Cpu;
+    if (m_eWantPath == eSpritePath::Auto) {
+        if (f_HasInstancingPath()) return eSpritePath::Instancing;
+        if (f_HasComputePath()) return eSpritePath::Compute;
+        return eSpritePath::Cpu;
     }
     // A wanted path, else the next one down: compute -> instancing -> CPU.
     switch (m_eWantPath) {
-    case SpritePath::Auto:
-    case SpritePath::Compute:
-        if (f_HasComputePath()) return SpritePath::Compute;
+    case eSpritePath::Auto:
+    case eSpritePath::Compute:
+        if (f_HasComputePath()) return eSpritePath::Compute;
         [[fallthrough]];
-    case SpritePath::Instancing:
-        if (f_HasInstancingPath()) return SpritePath::Instancing;
+    case eSpritePath::Instancing:
+        if (f_HasInstancingPath()) return eSpritePath::Instancing;
         [[fallthrough]];
-    case SpritePath::Cpu: break;
+    case eSpritePath::Cpu: break;
     }
-    return SpritePath::Cpu;
+    return eSpritePath::Cpu;
 }
 
-const char* BgfxRenderer::f_SpritePathName(SpritePath l_eP) {
+const char* cBgfxRenderer::f_SpritePathName(eSpritePath l_eP) {
     switch (l_eP) {
-    case SpritePath::Compute: return "GPU compute";
-    case SpritePath::Instancing: return "GPU instancing";
-    case SpritePath::Cpu: return "CPU vertices";
-    case SpritePath::Auto: break;
+    case eSpritePath::Compute: return "GPU compute";
+    case eSpritePath::Instancing: return "GPU instancing";
+    case eSpritePath::Cpu: return "CPU vertices";
+    case eSpritePath::Auto: break;
     }
     return "auto";
 }
 
-void BgfxRenderer::f_Destroy() {
+void cBgfxRenderer::f_Destroy() {
     f_WithdrawAllTextures();
     f_DestroyTexture(m_u16SpriteTex);
     for (uint16_t& l_u16T : m_vExtraTex) f_DestroyTexture(l_u16T);
@@ -258,12 +258,12 @@ void BgfxRenderer::f_Destroy() {
     m_u16CaptureFbW = m_u16CaptureFbH = 0;
 }
 
-void BgfxRenderer::f_SetCapture(uint16_t l_u16W, uint16_t l_u16H) {
+void cBgfxRenderer::f_SetCapture(uint16_t l_u16W, uint16_t l_u16H) {
     m_u16CaptureW = l_u16W && l_u16H ? l_u16W : 0;
     m_u16CaptureH = l_u16W && l_u16H ? l_u16H : 0;
 }
 
-void BgfxRenderer::f_PrepareCapture() {
+void cBgfxRenderer::f_PrepareCapture() {
     m_uCaptureFrame = 0;
     if (!m_u16CaptureW) {
         bgfx::setViewFrameBuffer(m_u16ViewGame, BGFX_INVALID_HANDLE);   // the window again (kViewClear clears it)
@@ -302,11 +302,11 @@ void BgfxRenderer::f_PrepareCapture() {
     m_uCaptureFrame = bgfx::read(l_oAll, m_vCapturePx.data());
 }
 
-void BgfxRenderer::f_DestroyTexture(uint16_t& l_u16Handle) {
+void cBgfxRenderer::f_DestroyTexture(uint16_t& l_u16Handle) {
     if (l_u16Handle != m_u16Invalid) { bgfx::destroy(bgfx::TextureHandle{l_u16Handle}); l_u16Handle = m_u16Invalid; }
 }
 
-uint16_t BgfxRenderer::f_CreateAtlas(const std::vector<uint8_t>& l_vPx, uint32_t l_uW, uint32_t l_uH) {
+uint16_t cBgfxRenderer::f_CreateAtlas(const std::vector<uint8_t>& l_vPx, uint32_t l_uW, uint32_t l_uH) {
     if (l_uW == 0 || l_uH == 0 || l_vPx.size() < (size_t)l_uW * l_uH * 4) return m_u16Invalid;
     const uint32_t l_uMaxSize = bgfx::getCaps()->limits.maxTextureSize;
     if (l_uW > l_uMaxSize || l_uH > l_uMaxSize) {
@@ -324,7 +324,7 @@ uint16_t BgfxRenderer::f_CreateAtlas(const std::vector<uint8_t>& l_vPx, uint32_t
                                  bgfx::copy(l_vPx.data(), (uint32_t)((size_t)l_uW * l_uH * 4))).idx;
 }
 
-void BgfxRenderer::f_LoadSprites(const std::vector<std::vector<uint8_t>>& l_vLayers, uint32_t l_uSw, uint32_t l_uSh) {
+void cBgfxRenderer::f_LoadSprites(const std::vector<std::vector<uint8_t>>& l_vLayers, uint32_t l_uSw, uint32_t l_uSh) {
     uint32_t l_uAw = 0, l_uAh = 0;
     std::vector<uint8_t> l_vAtlas;
     if (!f_PackAtlas(l_vLayers, l_uSw, l_uSh, 9, l_vAtlas, l_uAw, l_uAh)) {
@@ -336,22 +336,22 @@ void BgfxRenderer::f_LoadSprites(const std::vector<std::vector<uint8_t>>& l_vLay
     m_u16SpriteTex = f_CreateAtlas(l_vAtlas, l_uAw, l_uAh);
 }
 
-void BgfxRenderer::f_LoadSpriteAtlas(const std::vector<uint8_t>& l_vRgba, uint32_t l_uW, uint32_t l_uH, const std::string& l_strFile) {
+void cBgfxRenderer::f_LoadSpriteAtlas(const std::vector<uint8_t>& l_vRgba, uint32_t l_uW, uint32_t l_uH, const std::string& l_strFile) {
     f_WithdrawAllTextures();   // before the old texture goes: the UI must not draw with it again
     f_DestroyTexture(m_u16SpriteTex);
     m_u16SpriteTex = f_CreateAtlas(l_vRgba, l_uW, l_uH);
     if (m_u16SpriteTex != m_u16Invalid && !l_strFile.empty())   // the UI's icons come from the same file (shared_textures.h)
-        f_LendTexture(l_strFile, SharedTexture{m_u16SpriteTex, (int)l_uW, (int)l_uH, true});
+        f_LendTexture(l_strFile, sSharedTexture{m_u16SpriteTex, (int)l_uW, (int)l_uH, true});
 }
 
-uint16_t BgfxRenderer::f_LoadTexture(const std::vector<uint8_t>& l_vRgba, uint32_t l_uW, uint32_t l_uH) {
+uint16_t cBgfxRenderer::f_LoadTexture(const std::vector<uint8_t>& l_vRgba, uint32_t l_uW, uint32_t l_uH) {
     const uint16_t l_u16T = f_CreateAtlas(l_vRgba, l_uW, l_uH);   // same sampling as the sprite atlas
     if (l_u16T == m_u16Invalid) return g_u16SpriteAtlasTexture;
     m_vExtraTex.push_back(l_u16T);
     return l_u16T;
 }
 
-uint16_t BgfxRenderer::f_LoadTextureFile(const std::string& l_strBytes, uint32_t& l_uW, uint32_t& l_uH) {
+uint16_t cBgfxRenderer::f_LoadTextureFile(const std::string& l_strBytes, uint32_t& l_uW, uint32_t& l_uH) {
     l_uW = l_uH = 0;
 #if TOMS_GAMMA_SPACE
     const uint64_t l_u64Flags = BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP;   // as f_CreateAtlas
@@ -368,7 +368,7 @@ uint16_t BgfxRenderer::f_LoadTextureFile(const std::string& l_strBytes, uint32_t
     return l_oT.idx;
 }
 
-bool BgfxRenderer::f_SupportsTextureFormat(const std::string& l_strFormat, bool l_bAllowEmulated) const {
+bool cBgfxRenderer::f_SupportsTextureFormat(const std::string& l_strFormat, bool l_bAllowEmulated) const {
     bgfx::TextureFormat::Enum l_eF = bgfx::TextureFormat::Count;
     if (l_strFormat == "astc6x6") l_eF = bgfx::TextureFormat::ASTC6x6;
     else if (l_strFormat == "astc8x8") l_eF = bgfx::TextureFormat::ASTC8x8;
@@ -378,7 +378,7 @@ bool BgfxRenderer::f_SupportsTextureFormat(const std::string& l_strFormat, bool 
     return l_pCaps && (l_pCaps->formats[l_eF] & l_uWant) != 0;
 }
 
-uint16_t BgfxRenderer::f_CreateDynamicTexture(uint32_t l_uW, uint32_t l_uH) {
+uint16_t cBgfxRenderer::f_CreateDynamicTexture(uint32_t l_uW, uint32_t l_uH) {
     if (l_uW == 0 || l_uH == 0) return g_u16SpriteAtlasTexture;
 #if TOMS_GAMMA_SPACE
     const uint64_t l_u64Flags = BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP;
@@ -392,12 +392,12 @@ uint16_t BgfxRenderer::f_CreateDynamicTexture(uint32_t l_uW, uint32_t l_uH) {
     return l_u16T;
 }
 
-void BgfxRenderer::f_UpdateTexture(uint16_t l_u16Texture, const uint8_t* l_pRgba, uint32_t l_uW, uint32_t l_uH) {
+void cBgfxRenderer::f_UpdateTexture(uint16_t l_u16Texture, const uint8_t* l_pRgba, uint32_t l_uW, uint32_t l_uH) {
     if (l_u16Texture == m_u16Invalid || l_u16Texture == g_u16SpriteAtlasTexture || !l_pRgba) return;
     bgfx::updateTexture2D(bgfx::TextureHandle{l_u16Texture}, 0, 0, 0, 0, (uint16_t)l_uW, (uint16_t)l_uH, bgfx::copy(l_pRgba, l_uW * l_uH * 4));
 }
 
-void BgfxRenderer::f_ReleaseTexture(uint16_t l_u16Texture) {
+void cBgfxRenderer::f_ReleaseTexture(uint16_t l_u16Texture) {
     auto l_itIt = std::find(m_vExtraTex.begin(), m_vExtraTex.end(), l_u16Texture);
     if (l_itIt == m_vExtraTex.end()) return;   // not ours (or the sprite atlas): nothing to free
     m_vLinearTex.erase(std::remove(m_vLinearTex.begin(), m_vLinearTex.end(), l_u16Texture), m_vLinearTex.end());
@@ -405,20 +405,20 @@ void BgfxRenderer::f_ReleaseTexture(uint16_t l_u16Texture) {
     m_vExtraTex.erase(l_itIt);
 }
 
-void BgfxRenderer::f_SetTextureFilter(uint16_t l_u16Texture, bool l_bLinear) {
+void cBgfxRenderer::f_SetTextureFilter(uint16_t l_u16Texture, bool l_bLinear) {
     if (l_u16Texture == m_u16Invalid) return;
     m_vLinearTex.erase(std::remove(m_vLinearTex.begin(), m_vLinearTex.end(), l_u16Texture), m_vLinearTex.end());
     if (l_bLinear) m_vLinearTex.push_back(l_u16Texture);
 }
 
-void BgfxRenderer::f_BindTexture(uint16_t l_u16Texture) {
+void cBgfxRenderer::f_BindTexture(uint16_t l_u16Texture) {
     if (l_u16Texture == m_u16Invalid) return;
     // A linear texture: this draw's sampler flags replace the texture's point sampling (sRGB belongs to the texture).
     const bool l_bLinear = std::find(m_vLinearTex.begin(), m_vLinearTex.end(), l_u16Texture) != m_vLinearTex.end();
     bgfx::setTexture(0, bgfx::UniformHandle{m_u16Sampler}, bgfx::TextureHandle{l_u16Texture}, l_bLinear ? BGFX_SAMPLER_UVW_CLAMP : UINT32_MAX);
 }
 
-void BgfxRenderer::begin() {
+void cBgfxRenderer::begin() {
     m_vSprites.clear();
     m_vTopSprites.clear();
     m_iLayer = 0;
@@ -433,10 +433,10 @@ void BgfxRenderer::begin() {
     m_iWorldDepth = 0;
     m_iLayersInWorld = 0;
 }
-void BgfxRenderer::f_SetNode(uint8_t l_u8N) { m_u8Node = l_u8N; }
-void BgfxRenderer::f_SetNodeFilter(uint8_t l_u8N) { m_u8NodeFilter = l_u8N; }
+void cBgfxRenderer::f_SetNode(uint8_t l_u8N) { m_u8Node = l_u8N; }
+void cBgfxRenderer::f_SetNodeFilter(uint8_t l_u8N) { m_u8NodeFilter = l_u8N; }
 
-void BgfxRenderer::f_DrawSprite(const Quad& l_oQ) {
+void cBgfxRenderer::f_DrawSprite(const sQuad& l_oQ) {
     if (m_u8NodeFilter && m_u8Node != m_u8NodeFilter) return;
     if (m_iWorldOpen >= 0 && m_iLayer != 1) {   // a world group: two triangles in the 3D scene
         const float l_fX0 = l_oQ.m_arrRect[0], l_fY0 = l_oQ.m_arrRect[1], l_fX1 = l_fX0 + l_oQ.m_arrRect[2], l_fY1 = l_fY0 + l_oQ.m_arrRect[3];
@@ -450,18 +450,18 @@ void BgfxRenderer::f_DrawSprite(const Quad& l_oQ) {
         f_WorldTriangles(l_pC, l_arrUv, l_arrRgba, 4, l_arrIdx, 6, l_oQ.m_u16Texture, l_oQ.m_bAdditive, l_oQ.m_bSolid);
         return;
     }
-    std::vector<Quad>& l_vList = m_iLayer == 1 ? m_vTopSprites : f_CurrentQuads();
+    std::vector<sQuad>& l_vList = m_iLayer == 1 ? m_vTopSprites : f_CurrentQuads();
     l_vList.push_back(l_oQ);
     l_vList.back().m_u8Node = m_u8Node;
 }
 
-void BgfxRenderer::f_DrawMesh(const Mesh& l_oM) {
+void cBgfxRenderer::f_DrawMesh(const sMesh& l_oM) {
     if (m_u8NodeFilter && m_u8Node != m_u8NodeFilter) return;
     if (!f_ValidMesh(l_oM)) return;
     if (m_iWorldOpen >= 0) {   // a world group: its triangles in the 3D scene
         std::vector<float> l_vXy(size_t(l_oM.m_uVertexCount) * 2), l_vUv(size_t(l_oM.m_uVertexCount) * 2), l_vRgba(size_t(l_oM.m_uVertexCount) * 4);
         for (uint32_t l_uI = 0; l_uI < l_oM.m_uVertexCount; l_uI++) {
-            const MeshVertex& l_oV = l_oM.m_pVertices[l_uI];
+            const sMeshVertex& l_oV = l_oM.m_pVertices[l_uI];
             l_vXy[l_uI * 2] = l_oV.m_fX; l_vXy[l_uI * 2 + 1] = l_oV.m_fY;
             l_vUv[l_uI * 2] = l_oV.m_fU; l_vUv[l_uI * 2 + 1] = l_oV.m_fV;
             for (int l_iK = 0; l_iK < 4; l_iK++) l_vRgba[l_uI * 4 + l_iK] = l_oM.m_arrTint[l_iK] * (l_oM.m_pColors ? l_oM.m_pColors[4 * l_uI + l_iK] : 1.0f);
@@ -472,16 +472,16 @@ void BgfxRenderer::f_DrawMesh(const Mesh& l_oM) {
     const uint32_t l_uFirst = (uint32_t)(m_vMeshVerts.size() / 9);
     // The CPU path's vertex (SpriteVertex): position, uv, the mesh's tint (times the vertex's colour), not solid.
     for (uint32_t l_uI = 0; l_uI < l_oM.m_uVertexCount; l_uI++) {
-        const MeshVertex& l_oV = l_oM.m_pVertices[l_uI];
+        const sMeshVertex& l_oV = l_oM.m_pVertices[l_uI];
         const float* l_pC = l_oM.m_pColors ? l_oM.m_pColors + 4 * l_uI : nullptr;
         m_vMeshVerts.insert(m_vMeshVerts.end(), {l_oV.m_fX, l_oV.m_fY, l_oV.m_fU, l_oV.m_fV, l_oM.m_arrTint[0] * (l_pC ? l_pC[0] : 1.0f), l_oM.m_arrTint[1] * (l_pC ? l_pC[1] : 1.0f),
                                              l_oM.m_arrTint[2] * (l_pC ? l_pC[2] : 1.0f), l_oM.m_arrTint[3] * (l_pC ? l_pC[3] : 1.0f), 0.0f});
     }
     // Right after another mesh with the same texture and blending (no quad, particles or layer between): one draw for
     // both -- its indices then count from that mesh's first vertex. A crowd of skinned characters is a few draws.
-    std::vector<GpuDraw>& l_vDraws = f_CurrentDraws();
+    std::vector<sGpuDraw>& l_vDraws = f_CurrentDraws();
     if (!l_vDraws.empty()) {
-        GpuDraw& l_oPrev = l_vDraws.back();
+        sGpuDraw& l_oPrev = l_vDraws.back();
         if (l_oPrev.m_uEmitter == 0 && l_oPrev.m_iLayer < 0 && l_oPrev.m_nAt == f_CurrentQuads().size() && l_oPrev.m_u16Texture == l_oM.m_u16Texture &&
             l_oPrev.m_bAdditive == l_oM.m_bAdditive && l_oPrev.m_uFirstIndex + l_oPrev.m_uIndexCount == m_vMeshIdx.size() &&
             (l_uFirst - l_oPrev.m_uFirstVertex) + l_oM.m_uVertexCount <= 65536u) {
@@ -492,7 +492,7 @@ void BgfxRenderer::f_DrawMesh(const Mesh& l_oM) {
             return;
         }
     }
-    GpuDraw l_oD{f_CurrentQuads().size(), 0, l_oM.m_u16Texture, l_oM.m_bAdditive};
+    sGpuDraw l_oD{f_CurrentQuads().size(), 0, l_oM.m_u16Texture, l_oM.m_bAdditive};
     l_oD.m_uFirstVertex = l_uFirst;
     l_oD.m_uVertexCount = l_oM.m_uVertexCount;
     l_oD.m_uFirstIndex = (uint32_t)m_vMeshIdx.size();
@@ -502,7 +502,7 @@ void BgfxRenderer::f_DrawMesh(const Mesh& l_oM) {
 }
 
 // This frame's meshes into their buffers, once (end(), before any path draws).
-void BgfxRenderer::f_UploadMeshes() {
+void cBgfxRenderer::f_UploadMeshes() {
     if (m_vMeshIdx.empty()) return;
     const uint32_t l_uVerts = (uint32_t)(m_vMeshVerts.size() / 9), l_uIndices = (uint32_t)m_vMeshIdx.size();
     auto l_fnGrow = [](uint32_t l_uCap, uint32_t l_uNeed) { l_uCap = std::max(l_uCap, 1024u); while (l_uCap < l_uNeed) l_uCap *= 2; return l_uCap; };
@@ -525,14 +525,14 @@ void BgfxRenderer::f_UploadMeshes() {
     bgfx::update(bgfx::DynamicIndexBufferHandle{m_u16MeshIb}, 0, bgfx::copy(m_vMeshIdx.data(), l_uIndices * (uint32_t)sizeof(uint16_t)));
 }
 
-void BgfxRenderer::end() {
+void cBgfxRenderer::end() {
     m_uLastDrawCalls = 0;
     m_nLastDrawnQuads = 0;
     m_uLastGpuEmitters = 0;
     m_nLastMeshCount = 0;
     m_nLastQuadCount = m_vSprites.size();
     while (!m_vLayerStack.empty()) f_EndLayer();   // a layer left open ends with the frame
-    for (const LayerDraw& l_oL : m_vLayers) m_nLastQuadCount += l_oL.m_vQuads.size();
+    for (const sLayerDraw& l_oL : m_vLayers) m_nLastQuadCount += l_oL.m_vQuads.size();
 
     // View 0: clear the whole backbuffer (letterbox bars included) to the background colour.
     bgfx::setViewRect(m_u16ViewClear, 0, 0, (uint16_t)m_uDevW, (uint16_t)m_uDevH);
@@ -540,7 +540,7 @@ void BgfxRenderer::end() {
     bgfx::touch(m_u16ViewClear);
 
     // View 1: the fixed design resolution, scaled and centred into the backbuffer.
-    ViewportRect l_oFit = f_ComputeAspectFitViewport(m_uDevW, m_uDevH, m_uDesignW, m_uDesignH);
+    sViewportRect l_oFit = f_ComputeAspectFitViewport(m_uDevW, m_uDevH, m_uDesignW, m_uDesignH);
     bgfx::setViewRect(m_u16ViewGame, (uint16_t)std::lround(l_oFit.m_fX), (uint16_t)std::lround(l_oFit.m_fY),
                       (uint16_t)std::lround(l_oFit.m_fWidth), (uint16_t)std::lround(l_oFit.m_fHeight));
     bgfx::setViewMode(m_u16ViewGame, bgfx::ViewMode::Sequential);   // keep submission order
@@ -566,9 +566,9 @@ void BgfxRenderer::end() {
         f_DrawGpuAt(SIZE_MAX, l_nNext, m_u16SpriteTex);
         return;
     }
-    const SpritePath l_ePath = f_SpritePath();
-    if (l_ePath == SpritePath::Compute && f_SubmitQuadsCompute(m_vSprites, m_u16SpriteTex)) return;
-    if (l_ePath != SpritePath::Cpu && f_SubmitQuadsInstanced(m_vSprites, m_u16SpriteTex)) return;
+    const eSpritePath l_ePath = f_SpritePath();
+    if (l_ePath == eSpritePath::Compute && f_SubmitQuadsCompute(m_vSprites, m_u16SpriteTex)) return;
+    if (l_ePath != eSpritePath::Cpu && f_SubmitQuadsInstanced(m_vSprites, m_u16SpriteTex)) return;
     f_SubmitQuads(m_vSprites, m_u16SpriteTex);
 }
 
@@ -585,7 +585,7 @@ bool f_EnsureBuffer(uint16_t& l_u16Handle, uint32_t& l_uCapacity, uint32_t l_uNe
 }
 }  // namespace
 
-bool BgfxRenderer::f_SubmitQuadsCompute(const std::vector<Quad>& l_vQuads, uint16_t l_u16Texture) {
+bool cBgfxRenderer::f_SubmitQuadsCompute(const std::vector<sQuad>& l_vQuads, uint16_t l_u16Texture) {
     const uint32_t l_uN = (uint32_t)l_vQuads.size();
     if (l_uN == 0) return true;
     uint32_t l_uOutCap = m_uCsOutCap;
@@ -596,7 +596,7 @@ bool BgfxRenderer::f_SubmitQuadsCompute(const std::vector<Quad>& l_vQuads, uint1
     // The quads in, as m_pParticleInSSO was filled: corners, uv rect (u0 = -1: solid), tint.
     m_vCsScratch.resize((size_t)l_uN * 16);
     float* l_pD = m_vCsScratch.data();
-    for (const Quad& l_oQ : l_vQuads) {
+    for (const sQuad& l_oQ : l_vQuads) {
         const float l_fX0 = l_oQ.m_arrRect[0], l_fY0 = l_oQ.m_arrRect[1], l_fX1 = l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2], l_fY1 = l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3];
         const float l_arrRectCorners[8] = {l_fX0, l_fY0, l_fX1, l_fY0, l_fX1, l_fY1, l_fX0, l_fY1};
         const float* l_pC = l_oQ.m_bHasCorners ? l_oQ.m_arrCorners : l_arrRectCorners;
@@ -637,7 +637,7 @@ bool BgfxRenderer::f_SubmitQuadsCompute(const std::vector<Quad>& l_vQuads, uint1
     return true;
 }
 
-uint64_t BgfxRenderer::f_BlendState(bool l_bAdditive) const {
+uint64_t cBgfxRenderer::f_BlendState(bool l_bAdditive) const {
     if (m_u16CaptureW) return f_LayerBlendState(l_bAdditive);   // a capture keeps its alpha: premultiplied, as a layer
     // Straight alpha: additive scales the colour by its alpha and adds it.
     return BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A |
@@ -647,14 +647,14 @@ uint64_t BgfxRenderer::f_BlendState(bool l_bAdditive) const {
 // Grows a persistent dynamic vertex buffer to hold `need` vertices (powers of two: few regrowths).
 // Persistent buffers instead of bgfx's per-frame transient ones: those are a few MB per frame, so
 // 300000 quads did not fit and most were dropped.
-bool BgfxRenderer::f_SubmitQuadsInstanced(const std::vector<Quad>& l_vQuads, uint16_t l_u16Texture) {
+bool cBgfxRenderer::f_SubmitQuadsInstanced(const std::vector<sQuad>& l_vQuads, uint16_t l_u16Texture) {
     const uint32_t l_uTotal = (uint32_t)l_vQuads.size();
     if (l_uTotal == 0) return true;
     if (!f_EnsureBuffer(m_u16InstVb, m_uInstCap, l_uTotal, f_InstanceLayout(), BGFX_BUFFER_NONE)) return false;
     m_vInstScratch.resize((size_t)l_uTotal * 16);
-    auto* l_pInst = reinterpret_cast<QuadInstance*>(m_vInstScratch.data());
+    auto* l_pInst = reinterpret_cast<sQuadInstance*>(m_vInstScratch.data());
     for (uint32_t l_uI = 0; l_uI < l_uTotal; ++l_uI) {
-        const Quad& l_oQ = l_vQuads[l_uI];
+        const sQuad& l_oQ = l_vQuads[l_uI];
         const float l_fX0 = l_oQ.m_arrRect[0], l_fY0 = l_oQ.m_arrRect[1], l_fX1 = l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2], l_fY1 = l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3];
         const float l_arrRectCorners[8] = {l_fX0, l_fY0, l_fX1, l_fY0, l_fX1, l_fY1, l_fX0, l_fY1};
         const float* l_pC = l_oQ.m_bHasCorners ? l_oQ.m_arrCorners : l_arrRectCorners;
@@ -662,7 +662,7 @@ bool BgfxRenderer::f_SubmitQuadsInstanced(const std::vector<Quad>& l_vQuads, uin
                            l_oQ.m_bSolid ? -1.0f : l_oQ.m_arrUv[0], l_oQ.m_arrUv[1], l_oQ.m_arrUv[2], l_oQ.m_arrUv[3],
                            l_oQ.m_arrTint[0], l_oQ.m_arrTint[1], l_oQ.m_arrTint[2], l_oQ.m_arrTint[3]};
     }
-    bgfx::update(bgfx::DynamicVertexBufferHandle{m_u16InstVb}, 0, bgfx::copy(l_pInst, l_uTotal * (uint32_t)sizeof(QuadInstance)));
+    bgfx::update(bgfx::DynamicVertexBufferHandle{m_u16InstVb}, 0, bgfx::copy(l_pInst, l_uTotal * (uint32_t)sizeof(sQuadInstance)));
     size_t l_nFirst = 0, l_nNextGpu = 0;
     while (l_nFirst < l_uTotal) {
         const size_t l_nLimit = f_DrawGpuAt(l_nFirst, l_nNextGpu, l_u16Texture);   // GPU particles placed before quad `first`
@@ -686,18 +686,18 @@ bool BgfxRenderer::f_SubmitQuadsInstanced(const std::vector<Quad>& l_vQuads, uin
     return true;
 }
 
-void BgfxRenderer::f_SubmitQuads(const std::vector<Quad>& l_vQuads, uint16_t l_u16Texture) {
+void cBgfxRenderer::f_SubmitQuads(const std::vector<sQuad>& l_vQuads, uint16_t l_u16Texture) {
     const uint32_t l_uTotal = (uint32_t)l_vQuads.size();
     if (l_uTotal == 0) return;
     if (!f_EnsureBuffer(m_u16CpuVb, m_uCpuCap, l_uTotal * 4, f_SpriteLayout(), BGFX_BUFFER_NONE)) {
         std::fprintf(stderr, "[toms] sprite batch: no vertex buffer for %u quads\n", l_uTotal);
         return;
     }
-    static_assert(sizeof(SpriteVertex) == 9 * sizeof(float), "SpriteVertex is packed floats");
+    static_assert(sizeof(sSpriteVertex) == 9 * sizeof(float), "SpriteVertex is packed floats");
     m_vCpuScratch.resize((size_t)l_uTotal * 4 * 9);
-    auto* l_pV = reinterpret_cast<SpriteVertex*>(m_vCpuScratch.data());
+    auto* l_pV = reinterpret_cast<sSpriteVertex*>(m_vCpuScratch.data());
     for (uint32_t l_uI = 0; l_uI < l_uTotal; ++l_uI) {
-        const Quad& l_oQ = l_vQuads[l_uI];
+        const sQuad& l_oQ = l_vQuads[l_uI];
         const float l_fX0 = l_oQ.m_arrRect[0], l_fY0 = l_oQ.m_arrRect[1], l_fX1 = l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2], l_fY1 = l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3];
         const float l_arrRectCorners[8] = {l_fX0, l_fY0, l_fX1, l_fY0, l_fX1, l_fY1, l_fX0, l_fY1};
         const float* l_pC = l_oQ.m_bHasCorners ? l_oQ.m_arrCorners : l_arrRectCorners;
@@ -709,7 +709,7 @@ void BgfxRenderer::f_SubmitQuads(const std::vector<Quad>& l_vQuads, uint16_t l_u
         l_pV[l_uI * 4 + 2] = {l_pC[4], l_pC[5], l_fU1, l_fV1, l_pT[0], l_pT[1], l_pT[2], l_pT[3], l_fS};
         l_pV[l_uI * 4 + 3] = {l_pC[6], l_pC[7], l_fU0, l_fV1, l_pT[0], l_pT[1], l_pT[2], l_pT[3], l_fS};
     }
-    bgfx::update(bgfx::DynamicVertexBufferHandle{m_u16CpuVb}, 0, bgfx::copy(l_pV, l_uTotal * 4 * (uint32_t)sizeof(SpriteVertex)));
+    bgfx::update(bgfx::DynamicVertexBufferHandle{m_u16CpuVb}, 0, bgfx::copy(l_pV, l_uTotal * 4 * (uint32_t)sizeof(sSpriteVertex)));
     size_t l_nFirst = 0, l_nNextGpu = 0;
     while (l_nFirst < l_uTotal) {
         const size_t l_nLimit = f_DrawGpuAt(l_nFirst, l_nNextGpu, l_u16Texture);   // GPU particles placed before quad `first`
@@ -735,7 +735,7 @@ void BgfxRenderer::f_SubmitQuads(const std::vector<Quad>& l_vQuads, uint16_t l_u
     f_DrawGpuAt(SIZE_MAX, l_nNextGpu, l_u16Texture);   // GPU particles after the last quad
 }
 
-void BgfxRenderer::f_SubmitTop() {
+void cBgfxRenderer::f_SubmitTop() {
     const uint32_t l_uTotal = (uint32_t)m_vTopSprites.size();
     if (l_uTotal == 0) return;
     for (size_t l_nFirst = 0; l_nFirst < l_uTotal;) {
@@ -750,9 +750,9 @@ void BgfxRenderer::f_SubmitTop() {
         if (bgfx::getAvailTransientVertexBuffer(l_uCount * 4, f_SpriteLayout()) < l_uCount * 4) return;
         bgfx::TransientVertexBuffer l_oTvb;
         bgfx::allocTransientVertexBuffer(&l_oTvb, l_uCount * 4, f_SpriteLayout());
-        auto* l_pV = reinterpret_cast<SpriteVertex*>(l_oTvb.data);
+        auto* l_pV = reinterpret_cast<sSpriteVertex*>(l_oTvb.data);
         for (uint32_t l_uI = 0; l_uI < l_uCount; ++l_uI) {
-            const Quad& l_oQ = m_vTopSprites[l_nFirst + l_uI];
+            const sQuad& l_oQ = m_vTopSprites[l_nFirst + l_uI];
             const float l_fX0 = l_oQ.m_arrRect[0], l_fY0 = l_oQ.m_arrRect[1], l_fX1 = l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2], l_fY1 = l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3];
             const float l_arrRectCorners[8] = {l_fX0, l_fY0, l_fX1, l_fY0, l_fX1, l_fY1, l_fX0, l_fY1};
             const float* l_pC = l_oQ.m_bHasCorners ? l_oQ.m_arrCorners : l_arrRectCorners;
@@ -777,13 +777,13 @@ void BgfxRenderer::f_SubmitTop() {
 
 // ---- GPU-simulated particles --------------------------------------------------------------------
 
-bool BgfxRenderer::f_SupportsGpuParticles() const {
+bool cBgfxRenderer::f_SupportsGpuParticles() const {
     return m_u16FxSpawn != m_u16Invalid && m_u16FxUpdate != m_u16Invalid && m_u16CsDrawProgram != m_u16Invalid && m_u16ChunkIb != m_u16Invalid;
 }
 
-uint32_t BgfxRenderer::f_CreateGpuParticles(uint32_t l_uCapacity) {
+uint32_t cBgfxRenderer::f_CreateGpuParticles(uint32_t l_uCapacity) {
     if (!f_SupportsGpuParticles() || l_uCapacity == 0) return 0;
-    GpuEmitterBuffers l_oB;
+    sGpuEmitterBuffers l_oB;
     l_oB.m_uCapacity = l_uCapacity;
     // Every slot starts empty (life 0): zeroed memory.
     const bgfx::Memory* l_pZeros = bgfx::alloc(l_uCapacity * 4 * 16);
@@ -804,18 +804,18 @@ uint32_t BgfxRenderer::f_CreateGpuParticles(uint32_t l_uCapacity) {
     return uint32_t(m_vGpuEmitters.size());
 }
 
-void BgfxRenderer::f_ReleaseGpuParticles(uint32_t l_uId) {
+void cBgfxRenderer::f_ReleaseGpuParticles(uint32_t l_uId) {
     if (l_uId == 0 || l_uId > m_vGpuEmitters.size()) return;
-    GpuEmitterBuffers& l_oB = m_vGpuEmitters[l_uId - 1];
+    sGpuEmitterBuffers& l_oB = m_vGpuEmitters[l_uId - 1];
     for (uint16_t* l_pH : {&l_oB.m_u16State, &l_oB.m_u16Out, &l_oB.m_u16Spawn})
         if (*l_pH != m_u16Invalid) { bgfx::destroy(bgfx::DynamicVertexBufferHandle{*l_pH}); *l_pH = m_u16Invalid; }
     l_oB.m_uCapacity = l_oB.m_uSpawnCap = 0;
 }
 
-void BgfxRenderer::f_DrawGpuParticles(const GpuParticleFrame& l_oF) {
+void cBgfxRenderer::f_DrawGpuParticles(const sGpuParticleFrame& l_oF) {
     if (m_iWorldOpen >= 0) return;   // (a world group has no place for them: their quads are made on the GPU, on the screen)
     if (!f_SupportsGpuParticles() || l_oF.m_uEmitter == 0 || l_oF.m_uEmitter > m_vGpuEmitters.size()) return;
-    GpuEmitterBuffers& l_oB = m_vGpuEmitters[l_oF.m_uEmitter - 1];
+    sGpuEmitterBuffers& l_oB = m_vGpuEmitters[l_oF.m_uEmitter - 1];
     if (l_oB.m_u16State == m_u16Invalid) return;
     // The simulation runs in the clear view, in order (newborns before the update), so before kViewGame draws.
     bgfx::setViewMode(m_u16ViewClear, bgfx::ViewMode::Sequential);
@@ -836,8 +836,8 @@ void BgfxRenderer::f_DrawGpuParticles(const GpuParticleFrame& l_oF) {
     bgfx::setUniform(bgfx::UniformHandle{m_u16UFxOrigin}, l_arrOrigin);
     bgfx::setUniform(bgfx::UniformHandle{m_u16UFxXform}, l_arrXform, 2);
     bgfx::setUniform(bgfx::UniformHandle{m_u16UFxTint}, l_oF.m_arrTint);
-    bgfx::setUniform(bgfx::UniformHandle{m_u16UFxColorLut}, l_oF.m_pColorLut, GpuParticleFrame::m_uLut);
-    bgfx::setUniform(bgfx::UniformHandle{m_u16UFxScalarLut}, l_oF.m_pScalarLut, GpuParticleFrame::m_uLut);
+    bgfx::setUniform(bgfx::UniformHandle{m_u16UFxColorLut}, l_oF.m_pColorLut, sGpuParticleFrame::m_uLut);
+    bgfx::setUniform(bgfx::UniformHandle{m_u16UFxScalarLut}, l_oF.m_pScalarLut, sGpuParticleFrame::m_uLut);
     bgfx::setUniform(bgfx::UniformHandle{m_u16UFxFrameUv}, l_oF.m_pFrameUv, std::max(1u, l_oF.m_uFrameCount));
     bgfx::setUniform(bgfx::UniformHandle{m_u16UFxFrameRect}, l_oF.m_pFrameRect, std::max(1u, l_oF.m_uFrameCount));
     bgfx::setBuffer(0, bgfx::DynamicVertexBufferHandle{l_oB.m_u16State}, bgfx::Access::ReadWrite);
@@ -846,10 +846,10 @@ void BgfxRenderer::f_DrawGpuParticles(const GpuParticleFrame& l_oF) {
     f_CurrentDraws().push_back({f_CurrentQuads().size(), l_oF.m_uEmitter, l_oF.m_u16Texture, l_oF.m_bAdditive});
 }
 
-size_t BgfxRenderer::f_DrawMarkers(uint16_t l_u16View, const std::vector<GpuDraw>& l_vDraws, bool l_bInLayer, size_t l_nAt, size_t& l_nNext,
+size_t cBgfxRenderer::f_DrawMarkers(uint16_t l_u16View, const std::vector<sGpuDraw>& l_vDraws, bool l_bInLayer, size_t l_nAt, size_t& l_nNext,
                                  uint16_t l_u16Texture) {
     for (; l_nNext < l_vDraws.size() && l_vDraws[l_nNext].m_nAt <= l_nAt; l_nNext++) {
-        const GpuDraw& l_oD = l_vDraws[l_nNext];
+        const sGpuDraw& l_oD = l_vDraws[l_nNext];
         if (l_oD.m_iLayer >= 0) { f_SubmitComposite(l_oD.m_iLayer, l_u16View); continue; }
         const uint16_t l_u16Use = l_oD.m_u16Texture == g_u16SpriteAtlasTexture ? l_u16Texture : l_oD.m_u16Texture;
         const uint64_t l_u64State = l_bInLayer ? f_LayerBlendState(l_oD.m_bAdditive) : f_BlendState(l_oD.m_bAdditive);
@@ -864,7 +864,7 @@ size_t BgfxRenderer::f_DrawMarkers(uint16_t l_u16View, const std::vector<GpuDraw
             ++m_nLastMeshCount;
             continue;
         }
-        const GpuEmitterBuffers& l_oB = m_vGpuEmitters[l_oD.m_uEmitter - 1];
+        const sGpuEmitterBuffers& l_oB = m_vGpuEmitters[l_oD.m_uEmitter - 1];
         if (l_oB.m_u16Out == m_u16Invalid) continue;
         // Every slot's quad (empty slots are degenerate: nothing to rasterize), in chunks.
         for (uint32_t l_uFirst = 0; l_uFirst < l_oB.m_uCapacity; l_uFirst += g_uChunk) {
@@ -883,7 +883,7 @@ size_t BgfxRenderer::f_DrawMarkers(uint16_t l_u16View, const std::vector<GpuDraw
 
 // ---- layers -------------------------------------------------------------------------------------
 
-uint64_t BgfxRenderer::f_LayerBlendState(bool l_bAdditive) const {
+uint64_t cBgfxRenderer::f_LayerBlendState(bool l_bAdditive) const {
     // Into a layer's premultiplied picture: the colour blends as on screen, the alpha accumulates coverage (an additive
     // sprite adds light, no coverage).
     return BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A |
@@ -893,14 +893,14 @@ uint64_t BgfxRenderer::f_LayerBlendState(bool l_bAdditive) const {
                                                       BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_INV_SRC_ALPHA));
 }
 
-bool BgfxRenderer::f_SupportsLayers() const {
+bool cBgfxRenderer::f_SupportsLayers() const {
     if (m_u16LayerProgram == m_u16Invalid || m_u16Program == m_u16Invalid || m_u16ChunkIb == m_u16Invalid) return false;
     const auto* l_pCaps = bgfx::getCaps();
     return (l_pCaps->formats[bgfx::TextureFormat::RGBA16F] & BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER) != 0 ||
            (l_pCaps->formats[bgfx::TextureFormat::RGBA8] & BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER) != 0;
 }
 
-void BgfxRenderer::f_BeginLayer(const LayerEffect& l_oFx) {
+void cBgfxRenderer::f_BeginLayer(const sLayerEffect& l_oFx) {
     if (m_iWorldOpen >= 0) {   // in a world group: drawn straight through (its effect needs a screen picture)
         m_iLayersInWorld++;
         return;
@@ -910,13 +910,13 @@ void BgfxRenderer::f_BeginLayer(const LayerEffect& l_oFx) {
         m_vLayerStack.push_back(-1);
         return;
     }
-    LayerDraw l_oL;
+    sLayerDraw l_oL;
     l_oL.m_oFx = l_oFx;
     m_vLayers.push_back(std::move(l_oL));
     m_vLayerStack.push_back(int(m_vLayers.size() - 1));
 }
 
-void BgfxRenderer::f_EndLayer() {
+void cBgfxRenderer::f_EndLayer() {
     if (m_iLayersInWorld > 0) {
         m_iLayersInWorld--;
         return;
@@ -927,14 +927,14 @@ void BgfxRenderer::f_EndLayer() {
     if (l_iIdx < 0) return;
     m_vLayerClosed.push_back(l_iIdx);
     // Its picture goes where the layer began, among what is around it.
-    GpuDraw l_oD{f_CurrentQuads().size(), 0, g_u16SpriteAtlasTexture, false};
+    sGpuDraw l_oD{f_CurrentQuads().size(), 0, g_u16SpriteAtlasTexture, false};
     l_oD.m_iLayer = l_iIdx;
     f_CurrentDraws().push_back(l_oD);
 }
 
-void BgfxRenderer::f_BeginWorld(const float* l_pMat4, bool l_bLit) {
+void cBgfxRenderer::f_BeginWorld(const float* l_pMat4, bool l_bLit) {
     if (m_iWorldDepth++ > 0 || !l_pMat4 || !f_SupportsWorld()) return;   // (an inner one: its pixels join the outer group)
-    WorldGroup l_oG;
+    sWorldGroup l_oG;
     std::memcpy(l_oG.m_arrMat, l_pMat4, sizeof(l_oG.m_arrMat));
     l_oG.m_bLit = l_bLit;
     m_arrWorldTint[0] = m_arrWorldTint[1] = m_arrWorldTint[2] = m_arrWorldTint[3] = 1.0f;
@@ -942,15 +942,15 @@ void BgfxRenderer::f_BeginWorld(const float* l_pMat4, bool l_bLit) {
     m_iWorldOpen = int(m_vWorld.size() - 1);
 }
 
-void BgfxRenderer::f_SetWorldTint(const float* l_pRgba) {
+void cBgfxRenderer::f_SetWorldTint(const float* l_pRgba) {
     if (l_pRgba) for (int l_iC = 0; l_iC < 4; l_iC++) m_arrWorldTint[l_iC] = l_pRgba[l_iC];
 }
 
-void BgfxRenderer::f_SetWorldFog(int l_iKind) {
+void cBgfxRenderer::f_SetWorldFog(int l_iKind) {
     if (m_iWorldOpen >= 0) m_vWorld[(size_t)m_iWorldOpen].m_iFog = l_iKind;
 }
 
-void BgfxRenderer::f_EndWorld() {
+void cBgfxRenderer::f_EndWorld() {
     if (m_iWorldDepth == 0) return;
     if (--m_iWorldDepth == 0) {
         m_iWorldOpen = -1;
@@ -960,23 +960,23 @@ void BgfxRenderer::f_EndWorld() {
 
 // Triangles into the open world group: each corner from design pixels to world metres (the group's matrix), a new run
 // when the texture or the blending changes (past 16-bit indices: a new group with the same matrix).
-void BgfxRenderer::f_WorldTriangles(const float* l_pXy, const float* l_pUv, const float* l_pRgba, uint32_t l_uVerts, const uint16_t* l_pIdx,
+void cBgfxRenderer::f_WorldTriangles(const float* l_pXy, const float* l_pUv, const float* l_pRgba, uint32_t l_uVerts, const uint16_t* l_pIdx,
                                     uint32_t l_uIdx, uint16_t l_u16Texture, bool l_bAdditive, bool l_bSolid) {
     if (m_iWorldOpen < 0 || l_uVerts == 0 || l_uIdx == 0 || l_uVerts > 65535u) return;
     if (m_vWorld[(size_t)m_iWorldOpen].m_vVerts.size() + l_uVerts > 65535u) {
-        WorldGroup l_oNext;
+        sWorldGroup l_oNext;
         std::memcpy(l_oNext.m_arrMat, m_vWorld[(size_t)m_iWorldOpen].m_arrMat, sizeof(l_oNext.m_arrMat));
         l_oNext.m_bLit = m_vWorld[(size_t)m_iWorldOpen].m_bLit;
         l_oNext.m_iFog = m_vWorld[(size_t)m_iWorldOpen].m_iFog;
         m_vWorld.push_back(std::move(l_oNext));
         m_iWorldOpen = int(m_vWorld.size() - 1);
     }
-    WorldGroup& l_oG = m_vWorld[(size_t)m_iWorldOpen];
+    sWorldGroup& l_oG = m_vWorld[(size_t)m_iWorldOpen];
     const uint16_t l_u16Tex = l_bSolid ? m_u16Invalid : l_u16Texture == g_u16SpriteAtlasTexture ? m_u16SpriteTex : l_u16Texture;
     const bool l_bLinear = l_u16Tex != m_u16Invalid && std::find(m_vLinearTex.begin(), m_vLinearTex.end(), l_u16Tex) != m_vLinearTex.end();
     if (l_oG.m_vRuns.empty() || l_oG.m_vRuns.back().m_u16Texture != l_u16Tex || l_oG.m_vRuns.back().m_bAdditive != l_bAdditive ||
         l_oG.m_vRuns.back().m_bLinear != l_bLinear) {
-        WorldRun l_oR;
+        sWorldRun l_oR;
         l_oR.m_u16Texture = l_u16Tex;
         l_oR.m_bLinear = l_bLinear;
         l_oR.m_bAdditive = l_bAdditive;
@@ -987,7 +987,7 @@ void BgfxRenderer::f_WorldTriangles(const float* l_pXy, const float* l_pUv, cons
     const uint16_t l_u16Base = (uint16_t)l_oG.m_vVerts.size();
     for (uint32_t l_uI = 0; l_uI < l_uVerts; l_uI++) {
         const float l_fX = l_pXy[l_uI * 2], l_fY = l_pXy[l_uI * 2 + 1];
-        WorldVertex l_oV;
+        sWorldVertex l_oV;
         l_oV.m_fX = l_pM[0] * l_fX + l_pM[4] * l_fY + l_pM[12];
         l_oV.m_fY = l_pM[1] * l_fX + l_pM[5] * l_fY + l_pM[13];
         l_oV.m_fZ = l_pM[2] * l_fX + l_pM[6] * l_fY + l_pM[14];
@@ -1001,11 +1001,11 @@ void BgfxRenderer::f_WorldTriangles(const float* l_pXy, const float* l_pUv, cons
     l_oG.m_vRuns.back().m_uIndexCount += l_uIdx;
 }
 
-void BgfxRenderer::f_PrepareLayers() {
+void cBgfxRenderer::f_PrepareLayers() {
     m_nLastLayerCount = 0;
     if (m_vLayerClosed.empty()) return;
     // One picture per layer this frame, the game view's size in device pixels (a texel per screen pixel).
-    const ViewportRect l_oFit = f_ComputeAspectFitViewport(m_uDevW, m_uDevH, m_uDesignW, m_uDesignH);
+    const sViewportRect l_oFit = f_ComputeAspectFitViewport(m_uDevW, m_uDevH, m_uDesignW, m_uDesignH);
     const uint16_t l_u16W = (uint16_t)std::max(1L, std::lround(l_oFit.m_fWidth)), l_u16H = (uint16_t)std::max(1L, std::lround(l_oFit.m_fHeight));
     if (l_u16W != m_u16LayerW || l_u16H != m_u16LayerH) {
         for (uint16_t l_u16Fb : m_vLayerFb) bgfx::destroy(bgfx::FrameBufferHandle{l_u16Fb});
@@ -1025,17 +1025,17 @@ void BgfxRenderer::f_PrepareLayers() {
     // Inner layers close first: in closing order, every picture is drawn before the layer that uses it (and its bounds
     // are known when the layer around it is measured).
     for (size_t l_nK = 0; l_nK < m_vLayerClosed.size() && l_nK < m_vLayerFb.size(); l_nK++) {
-        LayerDraw& l_oL = m_vLayers[(size_t)m_vLayerClosed[l_nK]];
+        sLayerDraw& l_oL = m_vLayers[(size_t)m_vLayerClosed[l_nK]];
         // What it draws: its quads, its meshes' vertices, its inner layers' pictures; particles: anywhere
         l_oL.m_bAny = false;
         auto l_fnGrow = [&](float l_fX0, float l_fY0, float l_fX1, float l_fY1) {
             if (!l_oL.m_bAny) { l_oL.m_fX0 = l_fX0; l_oL.m_fY0 = l_fY0; l_oL.m_fX1 = l_fX1; l_oL.m_fY1 = l_fY1; l_oL.m_bAny = true; return; }
             l_oL.m_fX0 = std::min(l_oL.m_fX0, l_fX0); l_oL.m_fY0 = std::min(l_oL.m_fY0, l_fY0); l_oL.m_fX1 = std::max(l_oL.m_fX1, l_fX1); l_oL.m_fY1 = std::max(l_oL.m_fY1, l_fY1);
         };
-        for (const Quad& l_oQ : l_oL.m_vQuads) l_fnGrow(l_oQ.m_arrRect[0], l_oQ.m_arrRect[1], l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2], l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3]);
-        for (const GpuDraw& l_oD : l_oL.m_vDraws) {
+        for (const sQuad& l_oQ : l_oL.m_vQuads) l_fnGrow(l_oQ.m_arrRect[0], l_oQ.m_arrRect[1], l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2], l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3]);
+        for (const sGpuDraw& l_oD : l_oL.m_vDraws) {
             if (l_oD.m_iLayer >= 0) {
-                const LayerDraw& l_oIn = m_vLayers[(size_t)l_oD.m_iLayer];
+                const sLayerDraw& l_oIn = m_vLayers[(size_t)l_oD.m_iLayer];
                 if (l_oIn.m_bAny) l_fnGrow(l_oIn.m_fX0 - l_oIn.m_fReach, l_oIn.m_fY0 - l_oIn.m_fReach, l_oIn.m_fX1 + l_oIn.m_fReach, l_oIn.m_fY1 + l_oIn.m_fReach);
             } else if (l_oD.m_uEmitter == 0) {
                 for (uint32_t l_uV = l_oD.m_uFirstVertex; l_uV < l_oD.m_uFirstVertex + l_oD.m_uVertexCount; l_uV++)
@@ -1045,9 +1045,9 @@ void BgfxRenderer::f_PrepareLayers() {
             }
         }
         const float* l_pP = l_oL.m_oFx.m_arrParams;
-        l_oL.m_fReach = 2.0f + (l_oL.m_oFx.m_eKind == LayerEffect::MotionBlur ? 0.5f * std::max(std::fabs(l_pP[0]), std::fabs(l_pP[1]))
-                         : l_oL.m_oFx.m_eKind == LayerEffect::Glow    ? std::fabs(l_pP[1])
-                         : l_oL.m_oFx.m_eKind == LayerEffect::Outline ? std::fabs(l_pP[0]) : 0.0f);
+        l_oL.m_fReach = 2.0f + (l_oL.m_oFx.m_eKind == sLayerEffect::MotionBlur ? 0.5f * std::max(std::fabs(l_pP[0]), std::fabs(l_pP[1]))
+                         : l_oL.m_oFx.m_eKind == sLayerEffect::Glow    ? std::fabs(l_pP[1])
+                         : l_oL.m_oFx.m_eKind == sLayerEffect::Outline ? std::fabs(l_pP[0]) : 0.0f);
         if (!l_oL.m_bAny) continue;   // nothing drawn: no picture, no composite
         // the picture's part used: the content and twice the reach (a blur tap at the composite's edge reads cleared
         // pixels), whole device pixels, in the picture
@@ -1073,7 +1073,7 @@ void BgfxRenderer::f_PrepareLayers() {
         if (m_vLayers[(size_t)m_vLayerClosed[l_nK]].m_iSlot >= 0) f_SubmitLayer(m_vLayers[(size_t)m_vLayerClosed[l_nK]], uint16_t(m_u16ViewLayerFirst + l_nK));
 }
 
-void BgfxRenderer::f_SubmitLayer(const LayerDraw& l_oL, uint16_t l_u16View) {
+void cBgfxRenderer::f_SubmitLayer(const sLayerDraw& l_oL, uint16_t l_u16View) {
     // Its quads in transient buffers, one draw per run of texture and blending; its markers (meshes, particles, inner
     // layers' pictures) in their places.
     const size_t l_nTotal = l_oL.m_vQuads.size();
@@ -1090,9 +1090,9 @@ void BgfxRenderer::f_SubmitLayer(const LayerDraw& l_oL, uint16_t l_u16View) {
         if (bgfx::getAvailTransientVertexBuffer(l_uCount * 4, f_SpriteLayout()) < l_uCount * 4) break;
         bgfx::TransientVertexBuffer l_oTvb;
         bgfx::allocTransientVertexBuffer(&l_oTvb, l_uCount * 4, f_SpriteLayout());
-        auto* l_pV = reinterpret_cast<SpriteVertex*>(l_oTvb.data);
+        auto* l_pV = reinterpret_cast<sSpriteVertex*>(l_oTvb.data);
         for (uint32_t l_uI = 0; l_uI < l_uCount; ++l_uI) {
-            const Quad& l_oQ = l_oL.m_vQuads[l_nFirst + l_uI];
+            const sQuad& l_oQ = l_oL.m_vQuads[l_nFirst + l_uI];
             const float l_fX0 = l_oQ.m_arrRect[0], l_fY0 = l_oQ.m_arrRect[1], l_fX1 = l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2], l_fY1 = l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3];
             const float l_arrRectCorners[8] = {l_fX0, l_fY0, l_fX1, l_fY0, l_fX1, l_fY1, l_fX0, l_fY1};
             const float* l_pC = l_oQ.m_bHasCorners ? l_oQ.m_arrCorners : l_arrRectCorners;
@@ -1115,9 +1115,9 @@ void BgfxRenderer::f_SubmitLayer(const LayerDraw& l_oL, uint16_t l_u16View) {
     f_DrawMarkers(l_u16View, l_oL.m_vDraws, true, SIZE_MAX, l_nNext, m_u16SpriteTex);   // what was drawn after its last quad
 }
 
-void BgfxRenderer::f_SubmitComposite(int l_iLayer, uint16_t l_u16View) {
+void cBgfxRenderer::f_SubmitComposite(int l_iLayer, uint16_t l_u16View) {
     if (l_iLayer < 0 || (size_t)l_iLayer >= m_vLayers.size()) return;
-    const LayerDraw& l_oL = m_vLayers[(size_t)l_iLayer];
+    const sLayerDraw& l_oL = m_vLayers[(size_t)l_iLayer];
     if (l_oL.m_iSlot < 0 || (size_t)l_oL.m_iSlot >= m_vLayerFb.size()) return;
     if (bgfx::getAvailTransientVertexBuffer(4, f_SpriteLayout()) < 4) return;
     if (!l_oL.m_bAny) return;
@@ -1131,7 +1131,7 @@ void BgfxRenderer::f_SubmitComposite(int l_iLayer, uint16_t l_u16View) {
     auto l_fnVOf = [&](float l_fY) { return l_bFlip ? 1.0f - l_fY / l_fH : l_fY / l_fH; };
     bgfx::TransientVertexBuffer l_oTvb;
     bgfx::allocTransientVertexBuffer(&l_oTvb, 4, f_SpriteLayout());
-    auto* l_pV = reinterpret_cast<SpriteVertex*>(l_oTvb.data);
+    auto* l_pV = reinterpret_cast<sSpriteVertex*>(l_oTvb.data);
     l_pV[0] = {l_fX0, l_fY0, l_fX0 / l_fW, l_fnVOf(l_fY0), 1, 1, 1, 1, 0};
     l_pV[1] = {l_fX1, l_fY0, l_fX1 / l_fW, l_fnVOf(l_fY0), 1, 1, 1, 1, 0};
     l_pV[2] = {l_fX1, l_fY1, l_fX1 / l_fW, l_fnVOf(l_fY1), 1, 1, 1, 1, 0};
@@ -1152,7 +1152,7 @@ void BgfxRenderer::f_SubmitComposite(int l_iLayer, uint16_t l_u16View) {
     ++m_uLastDrawCalls;
 }
 
-void BgfxRenderer::f_ApplyViewOrder() {
+void cBgfxRenderer::f_ApplyViewOrder() {
     // Plain id order, unless a 3D scene (setSceneViews) or layer pictures must run right after the clear: then the clear,
     // the scene's views, the layers' views (inner first), and every other view in id order.
     const bool l_bScene = m_u16SceneCount > 0 && m_u16SceneFirst > m_u16ViewOverlay;
@@ -1177,7 +1177,7 @@ void BgfxRenderer::f_ApplyViewOrder() {
     m_bOrderApplied = true;
 }
 
-void BgfxRenderer::f_SavePNG(const std::string& l_strPath) {
+void cBgfxRenderer::f_SavePNG(const std::string& l_strPath) {
     // The host's bgfx callback (bgfx_host.cpp) writes the PNG a frame or two later.
     bgfx::requestScreenShot(BGFX_INVALID_HANDLE, l_strPath.c_str());
 }

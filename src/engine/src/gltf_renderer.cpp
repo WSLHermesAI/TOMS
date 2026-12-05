@@ -19,7 +19,7 @@ namespace {
 
 // One vertex layout for every primitive: what a file lacks gets a neutral value (white colour, no
 // skin, zero tangent -- the shader then derives a tangent frame).
-struct Vertex {
+struct sVertex {
     float m_arrPos[3];
     float m_arrNrm[3];
     float m_arrTan[4];
@@ -51,11 +51,11 @@ bgfx::VertexLayout f_LineLayout() {
     return l_oL;
 }
 
-void f_FillVertices(const gltf::Primitive& l_oP, const std::vector<glm::vec3>& l_vPos, const std::vector<glm::vec3>& l_vNrm,
-                  const std::vector<glm::vec4>& l_vTan, std::vector<Vertex>& l_vOut) {
+void f_FillVertices(const gltf::sPrimitive& l_oP, const std::vector<glm::vec3>& l_vPos, const std::vector<glm::vec3>& l_vNrm,
+                  const std::vector<glm::vec4>& l_vTan, std::vector<sVertex>& l_vOut) {
     l_vOut.resize(l_vPos.size());
     for (size_t l_nI = 0; l_nI < l_vPos.size(); l_nI++) {
-        Vertex& l_oV = l_vOut[l_nI];
+        sVertex& l_oV = l_vOut[l_nI];
         std::memset(&l_oV, 0, sizeof l_oV);
         std::memcpy(l_oV.m_arrPos, &l_vPos[l_nI], 12);
         const glm::vec3 l_v3N = l_nI < l_vNrm.size() ? l_vNrm[l_nI] : glm::vec3(0, 0, 1);
@@ -76,7 +76,7 @@ void f_FillVertices(const gltf::Primitive& l_oP, const std::vector<glm::vec3>& l
 }
 
 // RGBA8 with a box-filtered mip chain (bgfx does not make mips itself).
-bgfx::TextureHandle f_MakeTexture(const gltf::Image& l_oImg, const gltf::Texture& l_oTex) {
+bgfx::TextureHandle f_MakeTexture(const gltf::sImage& l_oImg, const gltf::sTexture& l_oTex) {
     if (l_oImg.m_vRgba.empty() || l_oImg.m_iWidth <= 0 || l_oImg.m_iHeight <= 0) return BGFX_INVALID_HANDLE;
     std::vector<uint8_t> l_vAll(l_oImg.m_vRgba);
     int l_iW = l_oImg.m_iWidth, l_iH = l_oImg.m_iHeight, l_iLevels = 1;
@@ -121,24 +121,24 @@ bgfx::TextureHandle f_SolidTexture(uint32_t l_uRgba) {
 
 // ---- GPU resources ------------------------------------------------------------------------------------
 
-struct GltfRenderer::GpuModel {
-    struct Prim {
+struct cGltfRenderer::sGpuModel {
+    struct sPrim {
         bgfx::VertexBufferHandle m_oVb = BGFX_INVALID_HANDLE;
         bgfx::DynamicVertexBufferHandle m_oDvb = BGFX_INVALID_HANDLE;   // morph targets: rewritten on change
         bgfx::IndexBufferHandle m_oIb = BGFX_INVALID_HANDLE;
         uint32_t m_uIndexCount = 0;
-        std::vector<Vertex> m_vVertices;            // morphed primitives only (the rest is uploaded once)
+        std::vector<sVertex> m_vVertices;            // morphed primitives only (the rest is uploaded once)
         std::vector<float> m_vLastWeights;
         bool m_bMorph = false;
     };
-    const gltf::Model* m_pModel = nullptr;
-    std::vector<std::vector<Prim>> m_vMeshes;
+    const gltf::sModel* m_pModel = nullptr;
+    std::vector<std::vector<sPrim>> m_vMeshes;
     std::vector<bgfx::TextureHandle> m_vTextures;
     std::vector<bool> m_vBorrowed;                    // a texture it does not own (f_DrawSprites'): not destroyed here
 
-    ~GpuModel() {
+    ~sGpuModel() {
         for (auto& l_vM : m_vMeshes)
-            for (Prim& l_oP : l_vM) {
+            for (sPrim& l_oP : l_vM) {
                 if (bgfx::isValid(l_oP.m_oVb)) bgfx::destroy(l_oP.m_oVb);
                 if (bgfx::isValid(l_oP.m_oDvb)) bgfx::destroy(l_oP.m_oDvb);
                 if (bgfx::isValid(l_oP.m_oIb)) bgfx::destroy(l_oP.m_oIb);
@@ -148,17 +148,17 @@ struct GltfRenderer::GpuModel {
     }
 };
 
-bool GltfRenderer::f_OriginBottomLeft() { return bgfx::getCaps()->originBottomLeft; }
+bool cGltfRenderer::f_OriginBottomLeft() { return bgfx::getCaps()->originBottomLeft; }
 
-struct GltfRenderer::AnimTextureGpu {
-    std::shared_ptr<const gltf::AnimTexture> m_spData;
+struct cGltfRenderer::sAnimTextureGpu {
+    std::shared_ptr<const gltf::sAnimTexture> m_spData;
     bgfx::TextureHandle m_oTex = BGFX_INVALID_HANDLE;
-    ~AnimTextureGpu() {
+    ~sAnimTextureGpu() {
         if (bgfx::isValid(m_oTex)) bgfx::destroy(m_oTex);
     }
 };
 
-struct GltfRenderer::Impl {
+struct cGltfRenderer::sImpl {
     bgfx::ProgramHandle m_oMesh = BGFX_INVALID_HANDLE, m_oMeshInst = BGFX_INVALID_HANDLE, m_oLine = BGFX_INVALID_HANDLE;
     bgfx::ProgramHandle m_oMeshAnimTex = BGFX_INVALID_HANDLE, m_oShadowAnimTex = BGFX_INVALID_HANDLE;   // crowds
     // Image-based lighting: the prefiltered cubemap (or a black 1 x 1 one, so the sampler is always bound), its
@@ -172,7 +172,7 @@ struct GltfRenderer::Impl {
     glm::vec4 m_v4EnvParams{0.0f};               // this frame: on, roughest mip, yaw, intensity
     bgfx::UniformHandle m_oSAnimTex = BGFX_INVALID_HANDLE;
     bool m_bCrowdCaps = false;
-    std::vector<gltf::CrowdGpuInstance> m_vCrowdScratch;
+    std::vector<gltf::sCrowdGpuInstance> m_vCrowdScratch;
     bgfx::ProgramHandle m_oShadow = BGFX_INVALID_HANDLE, m_oShadowInst = BGFX_INVALID_HANDLE;
     bgfx::VertexLayout m_oLayout, m_oLineLay;
     bgfx::UniformHandle m_oSBase, m_oSMR, m_oSNormal, m_oSOcc, m_oSEmissive, m_oSShadow, m_oSSpecular, m_oSSpecularColor;
@@ -190,10 +190,10 @@ struct GltfRenderer::Impl {
     bgfx::TextureHandle m_oWhite = BGFX_INVALID_HANDLE, m_oFlatNormal = BGFX_INVALID_HANDLE;
     bool m_bReady = false;
     uint16_t m_u16Base = 0, m_u16View = 0;             // first view id; the opaque view (base + kMaxShadowTiles)
-    Frame m_oFrame;
+    sFrame m_oFrame;
     std::vector<glm::mat4> m_vJoints;
     // f_DrawSprites: its texture (borrowed: a 2D atlas), and the sampling of the base colour / emissive stages meanwhile
-    GpuModel m_oSpriteGpu;
+    sGpuModel m_oSpriteGpu;
     uint32_t m_uSpriteSampler = UINT32_MAX;   // UINT32_MAX: the texture's own
 
     // Shadows.
@@ -264,35 +264,35 @@ struct GltfRenderer::Impl {
     }
 };
 
-std::vector<GltfRenderer::Light> GltfRenderer::f_DefaultLights() {
-    Light l_oKey;   // upper left-front, with shadows
+std::vector<cGltfRenderer::sLight> cGltfRenderer::f_DefaultLights() {
+    sLight l_oKey;   // upper left-front, with shadows
     l_oKey.m_v3Direction = glm::normalize(glm::vec3(0.45f, -0.75f, -0.5f));
     l_oKey.m_v3Color = glm::vec3(1.0f, 0.97f, 0.92f);
     l_oKey.m_fIntensity = 3.0f;
-    Light l_oFill = l_oKey;   // the other side, softer, no shadows
+    sLight l_oFill = l_oKey;   // the other side, softer, no shadows
     l_oFill.m_v3Direction = glm::normalize(glm::vec3(-0.45f, -0.35f, 0.5f));
     l_oFill.m_fIntensity = 0.75f;
     l_oFill.m_bCastShadows = false;
     return {l_oKey, l_oFill};
 }
 
-GltfRenderer::GltfRenderer() : m_upImpl(new Impl) {}
-GltfRenderer::~GltfRenderer() { f_Shutdown(); }
-bool GltfRenderer::f_Ready() const { return m_upImpl->m_bReady; }
-bool GltfRenderer::f_ShadowsSupported() const { return m_upImpl->m_bShadowCaps; }
+cGltfRenderer::cGltfRenderer() : m_upImpl(new sImpl) {}
+cGltfRenderer::~cGltfRenderer() { f_Shutdown(); }
+bool cGltfRenderer::f_Ready() const { return m_upImpl->m_bReady; }
+bool cGltfRenderer::f_ShadowsSupported() const { return m_upImpl->m_bShadowCaps; }
 
-bool GltfRenderer::f_Init() {
-    Impl& l_oR = *m_upImpl;
+bool cGltfRenderer::f_Init() {
+    sImpl& l_oR = *m_upImpl;
     if (l_oR.m_bReady) return true;
-    l_oR.m_oMesh = f_CreateEmbeddedProgram(ShaderProgram::Mesh);
-    l_oR.m_oMeshInst = f_CreateEmbeddedProgram(ShaderProgram::MeshInstanced);
-    l_oR.m_oLine = f_CreateEmbeddedProgram(ShaderProgram::Line);
-    l_oR.m_oShadow = f_CreateEmbeddedProgram(ShaderProgram::MeshShadow);
-    l_oR.m_oShadowInst = f_CreateEmbeddedProgram(ShaderProgram::MeshShadowInstanced);
-    l_oR.m_oMeshAnimTex = f_CreateEmbeddedProgram(ShaderProgram::MeshAnimTex);
-    l_oR.m_oShadowAnimTex = f_CreateEmbeddedProgram(ShaderProgram::MeshShadowAnimTex);
-    l_oR.m_oSky = f_CreateEmbeddedProgram(ShaderProgram::Sky);
-    l_oR.m_oCopy = f_CreateEmbeddedProgram(ShaderProgram::Layer);   // the smaller picture stretched onto the screen
+    l_oR.m_oMesh = f_CreateEmbeddedProgram(eShaderProgram::Mesh);
+    l_oR.m_oMeshInst = f_CreateEmbeddedProgram(eShaderProgram::MeshInstanced);
+    l_oR.m_oLine = f_CreateEmbeddedProgram(eShaderProgram::Line);
+    l_oR.m_oShadow = f_CreateEmbeddedProgram(eShaderProgram::MeshShadow);
+    l_oR.m_oShadowInst = f_CreateEmbeddedProgram(eShaderProgram::MeshShadowInstanced);
+    l_oR.m_oMeshAnimTex = f_CreateEmbeddedProgram(eShaderProgram::MeshAnimTex);
+    l_oR.m_oShadowAnimTex = f_CreateEmbeddedProgram(eShaderProgram::MeshShadowAnimTex);
+    l_oR.m_oSky = f_CreateEmbeddedProgram(eShaderProgram::Sky);
+    l_oR.m_oCopy = f_CreateEmbeddedProgram(eShaderProgram::Layer);   // the smaller picture stretched onto the screen
     l_oR.m_oSCopy = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
     l_oR.m_oUCopyMode = bgfx::createUniform("u_layerMode", bgfx::UniformType::Vec4);
     l_oR.m_oCopyLay.begin()   // (BgfxRenderer's sprite layout: what vs_sprite reads)
@@ -386,8 +386,8 @@ bool GltfRenderer::f_Init() {
     return true;
 }
 
-void GltfRenderer::f_Shutdown() {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::f_Shutdown() {
+    sImpl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady) return;
     l_oR.f_ReleaseAtlas();
     l_oR.f_ReleaseTarget();
@@ -423,22 +423,22 @@ void GltfRenderer::f_Shutdown() {
     l_oR.m_bReady = false;
 }
 
-std::shared_ptr<GltfRenderer::GpuModel> GltfRenderer::f_Upload(const gltf::Model& l_oModel) {
-    auto l_spGpu = std::make_shared<GpuModel>();
+std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sModel& l_oModel) {
+    auto l_spGpu = std::make_shared<sGpuModel>();
     l_spGpu->m_pModel = &l_oModel;
     for (size_t l_nI = 0; l_nI < l_oModel.m_vTextures.size(); l_nI++) {
-        const gltf::Texture& l_oT = l_oModel.m_vTextures[l_nI];
+        const gltf::sTexture& l_oT = l_oModel.m_vTextures[l_nI];
         l_spGpu->m_vTextures.push_back(l_oT.m_iImage >= 0 && l_oT.m_iImage < (int)l_oModel.m_vImages.size() ? f_MakeTexture(l_oModel.m_vImages[(size_t)l_oT.m_iImage], l_oT)
                                                                                    : bgfx::TextureHandle BGFX_INVALID_HANDLE);
     }
     l_spGpu->m_vMeshes.resize(l_oModel.m_vMeshes.size());
     for (size_t l_nM = 0; l_nM < l_oModel.m_vMeshes.size(); l_nM++)
-        for (const gltf::Primitive& l_oP : l_oModel.m_vMeshes[l_nM].m_vPrimitives) {
-            GpuModel::Prim l_oG;
-            std::vector<Vertex> l_vVerts;
+        for (const gltf::sPrimitive& l_oP : l_oModel.m_vMeshes[l_nM].m_vPrimitives) {
+            sGpuModel::sPrim l_oG;
+            std::vector<sVertex> l_vVerts;
             f_FillVertices(l_oP, l_oP.m_vPosition, l_oP.m_vNormal, l_oP.m_vTangent, l_vVerts);
             l_oG.m_bMorph = !l_oP.m_vTargets.empty();
-            const bgfx::Memory* l_pMem = bgfx::copy(l_vVerts.data(), uint32_t(l_vVerts.size() * sizeof(Vertex)));
+            const bgfx::Memory* l_pMem = bgfx::copy(l_vVerts.data(), uint32_t(l_vVerts.size() * sizeof(sVertex)));
             if (l_oG.m_bMorph) {
                 l_oG.m_oDvb = bgfx::createDynamicVertexBuffer(l_pMem, m_upImpl->m_oLayout);
                 l_oG.m_vVertices = std::move(l_vVerts);
@@ -458,8 +458,8 @@ std::shared_ptr<GltfRenderer::GpuModel> GltfRenderer::f_Upload(const gltf::Model
     return l_spGpu;
 }
 
-void GltfRenderer::f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion) {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion) {
+    sImpl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady || l_iW <= 0 || l_iH <= 0 || l_iW > 2000 || l_iH > 2000 || l_vSeen.size() < (size_t)l_iW * (size_t)l_iH) return;
     if (l_iVersion == l_oR.m_iFogVersion && l_iW == l_oR.m_iFogW && l_iH == l_oR.m_iFogH && bgfx::isValid(l_oR.m_oFogSeen)) return;
     // a border of one never-seen tile all round: past the map's edge is fog, and the bilinear blend fades into it
@@ -478,10 +478,10 @@ void GltfRenderer::f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& 
     l_oR.m_iFogVersion = l_iVersion;
 }
 
-bool GltfRenderer::f_CrowdsSupported() const { return m_upImpl->m_bReady && m_upImpl->m_bCrowdCaps; }
+bool cGltfRenderer::f_CrowdsSupported() const { return m_upImpl->m_bReady && m_upImpl->m_bCrowdCaps; }
 
-std::shared_ptr<GltfRenderer::AnimTextureGpu> GltfRenderer::f_UploadAnimTexture(std::shared_ptr<const gltf::AnimTexture> l_spAnim) {
-    Impl& l_oR = *m_upImpl;
+std::shared_ptr<cGltfRenderer::sAnimTextureGpu> cGltfRenderer::f_UploadAnimTexture(std::shared_ptr<const gltf::sAnimTexture> l_spAnim) {
+    sImpl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady || !l_oR.m_bCrowdCaps || !l_spAnim || l_spAnim->m_iRows <= 0 || l_spAnim->m_iWidth <= 0) return nullptr;
     const uint32_t l_uMaxSize = bgfx::getCaps()->limits.maxTextureSize;
     if ((uint32_t)l_spAnim->m_iWidth > l_uMaxSize || (uint32_t)l_spAnim->m_iRows > l_uMaxSize) {
@@ -489,7 +489,7 @@ std::shared_ptr<GltfRenderer::AnimTextureGpu> GltfRenderer::f_UploadAnimTexture(
                      l_spAnim->m_iRows, l_uMaxSize);
         return nullptr;
     }
-    auto l_spGpu = std::make_shared<AnimTextureGpu>();
+    auto l_spGpu = std::make_shared<sAnimTextureGpu>();
     l_spGpu->m_spData = l_spAnim;
     l_spGpu->m_oTex = bgfx::createTexture2D((uint16_t)l_spAnim->m_iWidth, (uint16_t)l_spAnim->m_iRows, false, 1, bgfx::TextureFormat::RGBA32F,
                                      BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(l_spAnim->m_vTexels.data(), (uint32_t)l_spAnim->f_Bytes()));
@@ -497,7 +497,7 @@ std::shared_ptr<GltfRenderer::AnimTextureGpu> GltfRenderer::f_UploadAnimTexture(
     return l_spGpu;
 }
 
-glm::mat4 GltfRenderer::f_Projection(float l_fFovYDegrees, float l_fAspect, float l_fZNear, float l_fZFar) {
+glm::mat4 cGltfRenderer::f_Projection(float l_fFovYDegrees, float l_fAspect, float l_fZNear, float l_fZFar) {
     const bool l_bGl = bgfx::getCaps() && bgfx::getCaps()->homogeneousDepth;
     return l_bGl ? glm::perspectiveRH_NO(glm::radians(l_fFovYDegrees), l_fAspect, l_fZNear, l_fZFar)
               : glm::perspectiveRH_ZO(glm::radians(l_fFovYDegrees), l_fAspect, l_fZNear, l_fZFar);
@@ -518,27 +518,27 @@ glm::mat4 f_LookAlong(const glm::vec3& l_v3Eye, const glm::vec3& l_v3Dir) {
 
 }  // namespace
 
-void GltfRenderer::begin(uint16_t l_u16ViewId, const Frame& l_oFrame, uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uClearRgba) {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::begin(uint16_t l_u16ViewId, const sFrame& l_oFrame, uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uClearRgba) {
+    sImpl& l_oR = *m_upImpl;
     l_oR.m_u16Base = l_u16ViewId;
     l_oR.m_u16View = uint16_t(l_u16ViewId + m_iMaxShadowTiles);
     l_oR.m_oFrame = l_oFrame;
-    m_oStats = Stats();
+    m_oStats = sStats();
 
     // ---- lights and their shadow tiles ----
     const bgfx::Caps* l_pCaps = bgfx::getCaps();
     const glm::vec3 l_v3C = (l_oFrame.m_v3BoundsMin + l_oFrame.m_v3BoundsMax) * 0.5f;
     const float l_fRadius = std::max(glm::length(l_oFrame.m_v3BoundsMax - l_oFrame.m_v3BoundsMin) * 0.5f, 1e-3f);
-    struct TileJob {
+    struct sTileJob {
         glm::mat4 m_mat4View, m_mat4Proj;
     };
-    std::vector<TileJob> l_vJobs;
+    std::vector<sTileJob> l_vJobs;
     const int l_iCount = std::min((int)l_oFrame.m_vLights.size(), m_iMaxLights);
     const bool l_bShadows = l_oFrame.m_bShadows && l_oR.m_bShadowCaps;
     // Tile size first: how many tiles the casting lights need.
     int l_iWanted = 0;
     for (int l_iI = 0; l_iI < l_iCount; l_iI++)
-        if (l_bShadows && l_oFrame.m_vLights[(size_t)l_iI].m_bCastShadows) l_iWanted += l_oFrame.m_vLights[(size_t)l_iI].m_eType == Light::Type::Point ? 6 : 1;
+        if (l_bShadows && l_oFrame.m_vLights[(size_t)l_iI].m_bCastShadows) l_iWanted += l_oFrame.m_vLights[(size_t)l_iI].m_eType == sLight::eType::Point ? 6 : 1;
     l_iWanted = std::min(l_iWanted, m_iMaxShadowTiles);
     const int l_iGrid = l_iWanted > 0 ? (int)std::ceil(std::sqrt((double)l_iWanted)) : 1;
     const int l_iSize = std::clamp(l_oFrame.m_iShadowMapSize, 256, 8192);
@@ -546,31 +546,31 @@ void GltfRenderer::begin(uint16_t l_u16ViewId, const Frame& l_oFrame, uint32_t l
     const float l_fTexelUv = 1.0f / (float)l_iSize;
 
     for (int l_iI = 0; l_iI < l_iCount; l_iI++) {
-        const Light& l_oL = l_oFrame.m_vLights[(size_t)l_iI];
+        const sLight& l_oL = l_oFrame.m_vLights[(size_t)l_iI];
         const glm::vec3 l_v3Dir = glm::length(l_oL.m_v3Direction) > 0 ? glm::normalize(l_oL.m_v3Direction) : glm::vec3(0, -1, 0);
-        const float l_fType = l_oL.m_eType == Light::Type::Directional ? 0.0f : l_oL.m_eType == Light::Type::Point ? 1.0f : 2.0f;
+        const float l_fType = l_oL.m_eType == sLight::eType::Directional ? 0.0f : l_oL.m_eType == sLight::eType::Point ? 1.0f : 2.0f;
         l_oR.m_arrLightPos[l_iI] = glm::vec4(l_oL.m_v3Position, l_fType);
         l_oR.m_arrLightDirs[l_iI] = glm::vec4(l_v3Dir, std::max(l_oL.m_fRange, 0.0f));
         const float l_fCosOuter = std::cos(std::clamp(l_oL.m_fOuterCone, 0.001f, 1.57f));
         const float l_fCosInner = std::cos(std::clamp(std::min(l_oL.m_fInnerCone, l_oL.m_fOuterCone), 0.0f, 1.57f));
         float l_fBias = 0.0f, l_fNormalOffset = 0.0f;
         int l_iFirst = -1;
-        const int l_iNeed = l_oL.m_eType == Light::Type::Point ? 6 : 1;
+        const int l_iNeed = l_oL.m_eType == sLight::eType::Point ? 6 : 1;
         if (l_bShadows && l_oL.m_bCastShadows && (int)l_vJobs.size() + l_iNeed <= m_iMaxShadowTiles) {
             l_iFirst = (int)l_vJobs.size();
             // How far the light reaches: its range, else the far side of the bounds.
             const float l_fReach = l_oL.m_fRange > 0 ? l_oL.m_fRange : glm::length(l_oL.m_v3Position - l_v3C) + l_fRadius;
-            if (l_oL.m_eType == Light::Type::Directional) {
+            if (l_oL.m_eType == sLight::eType::Directional) {
                 const glm::mat4 l_mat4V = f_LookAlong(l_v3C - l_v3Dir * l_fRadius * 2.0f, l_v3Dir);
                 l_vJobs.push_back({l_mat4V, f_OrthoFor(l_fRadius, 0.0f, l_fRadius * 4.0f)});
                 l_fNormalOffset = 2.0f * l_fRadius / (float)l_iTilePx * 2.5f;   // world size of a texel, x 2.5
                 l_fBias = 0.001f;   // orthographic: depth is linear, 0.1% of the 4 r depth range
             } else {
-                const float l_fFovY = l_oL.m_eType == Light::Type::Spot ? std::min(2.0f * std::clamp(l_oL.m_fOuterCone, 0.01f, 1.5f) + 0.1f, 3.0f)
+                const float l_fFovY = l_oL.m_eType == sLight::eType::Spot ? std::min(2.0f * std::clamp(l_oL.m_fOuterCone, 0.01f, 1.5f) + 0.1f, 3.0f)
                                                                : glm::radians(91.0f);   // a cube face (a hair wider: no seams)
                 const float l_fZf = std::max(l_fReach, 0.01f), l_fZn = std::max(l_fZf * 0.01f, 0.01f);   // near: depth precision
                 const glm::mat4 l_mat4Proj = f_Projection(glm::degrees(l_fFovY), 1.0f, l_fZn, l_fZf);
-                if (l_oL.m_eType == Light::Type::Spot) {
+                if (l_oL.m_eType == sLight::eType::Spot) {
                     l_vJobs.push_back({f_LookAlong(l_oL.m_v3Position, l_v3Dir), l_mat4Proj});
                 } else {   // faces in the shader's order: +X -X +Y -Y +Z -Z
                     const glm::vec3 l_arrAxes[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
@@ -646,13 +646,13 @@ void GltfRenderer::begin(uint16_t l_u16ViewId, const Frame& l_oFrame, uint32_t l
         const glm::mat4 l_mat4Ortho = l_pCaps->homogeneousDepth ? glm::orthoRH_NO(0.0f, l_fW, l_fH, 0.0f, -1.0f, 1.0f)
                                                                 : glm::orthoRH_ZO(0.0f, l_fW, l_fH, 0.0f, -1.0f, 1.0f);
         bgfx::setViewTransform(l_u16Copy, nullptr, glm::value_ptr(l_mat4Ortho));
-        struct CopyVertex { float m_fX, m_fY, m_fU, m_fV, m_fR, m_fG, m_fB, m_fA, m_fSolid; };
+        struct sCopyVertex { float m_fX, m_fY, m_fU, m_fV, m_fR, m_fG, m_fB, m_fA, m_fSolid; };
         bgfx::TransientVertexBuffer l_oTvb;
         bgfx::allocTransientVertexBuffer(&l_oTvb, 6, l_oR.m_oCopyLay);
-        CopyVertex* l_pV = reinterpret_cast<CopyVertex*>(l_oTvb.data);
+        sCopyVertex* l_pV = reinterpret_cast<sCopyVertex*>(l_oTvb.data);
         const float l_fV0 = l_pCaps->originBottomLeft ? 1.0f : 0.0f, l_fV1 = 1.0f - l_fV0;
-        const CopyVertex l_oA{0, 0, 0, l_fV0, 1, 1, 1, 1, 0}, l_oB{l_fW, 0, 1, l_fV0, 1, 1, 1, 1, 0};
-        const CopyVertex l_oC{l_fW, l_fH, 1, l_fV1, 1, 1, 1, 1, 0}, l_oD{0, l_fH, 0, l_fV1, 1, 1, 1, 1, 0};
+        const sCopyVertex l_oA{0, 0, 0, l_fV0, 1, 1, 1, 1, 0}, l_oB{l_fW, 0, 1, l_fV0, 1, 1, 1, 1, 0};
+        const sCopyVertex l_oC{l_fW, l_fH, 1, l_fV1, 1, 1, 1, 1, 0}, l_oD{0, l_fH, 0, l_fV1, 1, 1, 1, 1, 0};
         l_pV[0] = l_oA; l_pV[1] = l_oB; l_pV[2] = l_oC; l_pV[3] = l_oA; l_pV[4] = l_oC; l_pV[5] = l_oD;
         const glm::vec4 l_v4Mode(0.0f, 1.0f, 0.0f, 0.0f);   // a plain copy, opacity 1
         bgfx::setUniform(l_oR.m_oUCopyMode, &l_v4Mode);
@@ -665,7 +665,7 @@ void GltfRenderer::begin(uint16_t l_u16ViewId, const Frame& l_oFrame, uint32_t l
 
     // ---- the environment: this frame's settings, and the picture behind everything ----
     const bool l_bEnv = l_oFrame.m_bEnvironment && bgfx::isValid(l_oR.m_oEnvTex);
-    l_oR.m_v4EnvParams = glm::vec4(l_bEnv ? 1.0f : 0.0f, float(gltf::Environment::m_iRoughLevels - 1), l_oFrame.m_fEnvironmentYaw,
+    l_oR.m_v4EnvParams = glm::vec4(l_bEnv ? 1.0f : 0.0f, float(gltf::sEnvironment::m_iRoughLevels - 1), l_oFrame.m_fEnvironmentYaw,
                             l_oFrame.m_fEnvironmentIntensity);
     if (l_bEnv && l_oFrame.m_bBackground && bgfx::isValid(l_oR.m_oSky)) {
         const glm::mat4 l_mat4Inv = glm::inverse(l_oFrame.m_mat4Proj * l_oFrame.m_mat4View);
@@ -685,8 +685,8 @@ void GltfRenderer::begin(uint16_t l_u16ViewId, const Frame& l_oFrame, uint32_t l
     }
 }
 
-bool GltfRenderer::f_SetEnvironment(const gltf::Environment& l_oEnv, std::string* l_pError) {
-    Impl& l_oR = *m_upImpl;
+bool cGltfRenderer::f_SetEnvironment(const gltf::sEnvironment& l_oEnv, std::string* l_pError) {
+    sImpl& l_oR = *m_upImpl;
     auto l_fnFail = [&](const char* l_pszWhy) {
         if (l_pError) *l_pError = l_pszWhy;
         std::fprintf(stderr, "[gltf] environment: %s\n", l_pszWhy);
@@ -726,49 +726,49 @@ bool GltfRenderer::f_SetEnvironment(const gltf::Environment& l_oEnv, std::string
     return true;
 }
 
-void GltfRenderer::f_ClearEnvironment() {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::f_ClearEnvironment() {
+    sImpl& l_oR = *m_upImpl;
     if (bgfx::isValid(l_oR.m_oEnvTex)) bgfx::destroy(l_oR.m_oEnvTex);
     l_oR.m_oEnvTex = BGFX_INVALID_HANDLE;
 }
 
-bool GltfRenderer::f_HasEnvironment() const { return bgfx::isValid(m_upImpl->m_oEnvTex); }
+bool cGltfRenderer::f_HasEnvironment() const { return bgfx::isValid(m_upImpl->m_oEnvTex); }
 
-void GltfRenderer::f_DrawSize(uint32_t& l_uW, uint32_t& l_uH) const {
+void cGltfRenderer::f_DrawSize(uint32_t& l_uW, uint32_t& l_uH) const {
     l_uW = m_upImpl->m_uDrawW;
     l_uH = m_upImpl->m_uDrawH;
 }
 
-void GltfRenderer::f_DrawSeeThrough(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement) {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::f_DrawSeeThrough(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement) {
+    sImpl& l_oR = *m_upImpl;
     if (l_oR.m_oFrame.m_v4SeeThrough.w <= 0.0f) return;
     l_oR.m_bSeeThroughPass = true;
     f_Draw(l_oGpu, l_oPose, l_mat4Placement, false);
     l_oR.m_bSeeThroughPass = false;
 }
 
-void GltfRenderer::f_Draw(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm::mat4& l_mat4Placement, bool l_bCastShadows) {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, bool l_bCastShadows) {
+    sImpl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady || !l_oGpu.m_pModel || l_oPose.f_Worlds().size() != l_oGpu.m_pModel->m_vNodes.size()) return;
-    const gltf::Model& l_oModel = *l_oGpu.m_pModel;
-    const Frame& l_oF = l_oR.m_oFrame;
-    static const gltf::Material l_oDefault = [] {
-        gltf::Material l_oM;
+    const gltf::sModel& l_oModel = *l_oGpu.m_pModel;
+    const sFrame& l_oF = l_oR.m_oFrame;
+    static const gltf::sMaterial l_oDefault = [] {
+        gltf::sMaterial l_oM;
         l_oM.m_fMetallic = 0.0f;
         l_oM.m_fRoughness = 0.6f;
         return l_oM;
     }();
 
     if (l_oModel.m_vScenes.empty()) return;
-    const gltf::Scene& l_oScene = l_oModel.m_vScenes[(size_t)std::clamp(l_oModel.m_iScene, 0, (int)l_oModel.m_vScenes.size() - 1)];
+    const gltf::sScene& l_oScene = l_oModel.m_vScenes[(size_t)std::clamp(l_oModel.m_iScene, 0, (int)l_oModel.m_vScenes.size() - 1)];
     std::vector<int> l_vStack(l_oScene.m_vRoots.rbegin(), l_oScene.m_vRoots.rend());
     while (!l_vStack.empty()) {
         const int l_iNi = l_vStack.back();
         l_vStack.pop_back();
-        const gltf::Node& l_oNode = l_oModel.m_vNodes[(size_t)l_iNi];
+        const gltf::sNode& l_oNode = l_oModel.m_vNodes[(size_t)l_iNi];
         for (auto l_itIt = l_oNode.m_vChildren.rbegin(); l_itIt != l_oNode.m_vChildren.rend(); ++l_itIt) l_vStack.push_back(*l_itIt);
         if (l_oNode.m_iMesh < 0 || l_oNode.m_iMesh >= (int)l_oGpu.m_vMeshes.size()) continue;
-        const gltf::Mesh& l_oMesh = l_oModel.m_vMeshes[(size_t)l_oNode.m_iMesh];
+        const gltf::sMesh& l_oMesh = l_oModel.m_vMeshes[(size_t)l_oNode.m_iMesh];
         const glm::mat4 l_mat4World = l_mat4Placement * l_oPose.f_World(l_iNi);
         const float l_fDet = glm::determinant(glm::mat3(l_mat4World));
         const bool l_bMirrored = l_fDet < 0.0f;
@@ -781,9 +781,9 @@ void GltfRenderer::f_Draw(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm
             if (l_oR.m_vJoints.empty()) l_oR.m_vJoints.assign(1, glm::mat4(1.0f));
         }
         for (size_t l_nPi = 0; l_nPi < l_oMesh.m_vPrimitives.size() && l_nPi < l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh].size(); l_nPi++) {
-            const gltf::Primitive& l_oP = l_oMesh.m_vPrimitives[l_nPi];
-            GpuModel::Prim& l_oG = l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh][l_nPi];
-            const gltf::Material& l_oMat = l_oP.m_iMaterial >= 0 && l_oP.m_iMaterial < (int)l_oModel.m_vMaterials.size() ? l_oModel.m_vMaterials[(size_t)l_oP.m_iMaterial] : l_oDefault;
+            const gltf::sPrimitive& l_oP = l_oMesh.m_vPrimitives[l_nPi];
+            sGpuModel::sPrim& l_oG = l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh][l_nPi];
+            const gltf::sMaterial& l_oMat = l_oP.m_iMaterial >= 0 && l_oP.m_iMaterial < (int)l_oModel.m_vMaterials.size() ? l_oModel.m_vMaterials[(size_t)l_oP.m_iMaterial] : l_oDefault;
 
             // Morph targets: CPU morph when this node's weights differ from the last upload.
             if (l_oG.m_bMorph) {
@@ -793,7 +793,7 @@ void GltfRenderer::f_Draw(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm
                     std::vector<glm::vec4> l_vTan;
                     gltf::f_Morph(l_oP, l_vW, l_vPos, l_vNrm, l_vTan);
                     f_FillVertices(l_oP, l_vPos, l_vNrm, l_vTan, l_oG.m_vVertices);
-                    bgfx::update(l_oG.m_oDvb, 0, bgfx::copy(l_oG.m_vVertices.data(), uint32_t(l_oG.m_vVertices.size() * sizeof(Vertex))));
+                    bgfx::update(l_oG.m_oDvb, 0, bgfx::copy(l_oG.m_vVertices.data(), uint32_t(l_oG.m_vVertices.size() * sizeof(sVertex))));
                     l_oG.m_vLastWeights = l_vW;
                     m_oStats.m_iMorphUploads++;
                 }
@@ -832,16 +832,16 @@ void GltfRenderer::f_Draw(GpuModel& l_oGpu, const gltf::Pose& l_oPose, const glm
 
 // One primitive's shadow casts (into every tile) and its colour draw: the material, the lights and the state.
 // `geometry` binds what the draws share (vertex / index buffers, the transform or the instance data, joints).
-void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_oP, const gltf::Material& l_oMat, const std::function<void()>& l_fnGeometry,
+void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive& l_oP, const gltf::sMaterial& l_oMat, const std::function<void()>& l_fnGeometry,
                                    bgfx::ProgramHandle l_oColourProg, bgfx::ProgramHandle l_oShadowProg, const glm::mat4& l_mat4SortBase,
                                    bool l_bMirrored, bool l_bCastShadows, bool l_bSkinned, float l_fSortDistance) {
-    Impl& l_oR = *m_upImpl;
-    const Frame& l_oF = l_oR.m_oFrame;
+    sImpl& l_oR = *m_upImpl;
+    const sFrame& l_oF = l_oR.m_oFrame;
     const bool l_bGlass = l_oMat.m_fTransmission > 0.0f;
-    const bool l_bBlend = l_oR.m_bSeeThroughPass || l_bGlass || l_oMat.m_bAdditive || l_oMat.m_eAlphaMode == gltf::AlphaMode::Blend;
+    const bool l_bBlend = l_oR.m_bSeeThroughPass || l_bGlass || l_oMat.m_bAdditive || l_oMat.m_eAlphaMode == gltf::eAlphaMode::Blend;
 
     // Shadow casters: opaque and masked triangles, into every tile.
-    if (l_bCastShadows && l_oR.m_iTiles > 0 && !l_bBlend && l_oP.m_eTopology == gltf::Topology::Triangles) {
+    if (l_bCastShadows && l_oR.m_iTiles > 0 && !l_bBlend && l_oP.m_eTopology == gltf::eTopology::Triangles) {
         const bgfx::ProgramHandle l_oSp = l_oShadowProg;
         for (int l_iK = 0; l_iK < l_oR.m_iTiles; l_iK++) {
             l_fnGeometry();
@@ -855,7 +855,7 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     if (l_bSkinned) m_oStats.m_iSkinnedDraws++;
 
     // Material.
-    auto l_fnSlot = [&](const gltf::TextureRef& l_oRef, uint8_t l_u8Stage, bgfx::UniformHandle l_oSampler, bgfx::TextureHandle l_oFallback) {
+    auto l_fnSlot = [&](const gltf::sTextureRef& l_oRef, uint8_t l_u8Stage, bgfx::UniformHandle l_oSampler, bgfx::TextureHandle l_oFallback) {
         bgfx::TextureHandle l_oT = l_oRef.f_Valid() && l_oRef.m_iTexture < (int)l_oGpu.m_vTextures.size() ? l_oGpu.m_vTextures[(size_t)l_oRef.m_iTexture]
                                                                                      : bgfx::TextureHandle BGFX_INVALID_HANDLE;
         const bool l_bUse = bgfx::isValid(l_oT);
@@ -864,18 +864,18 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     };
     // Frame m_bSimpleLight (Settings > Graphics > Lighting: simple): the detail textures (metal/rough, normal, occlusion,
     // specular) are left out -- their factors stay -- so each pixel reads the base colour and the emissive only.
-    static const gltf::TextureRef l_oNoTex;
-    auto l_fnDetail = [&](const gltf::TextureRef& l_oRef) -> const gltf::TextureRef& { return l_oF.m_bSimpleLight ? l_oNoTex : l_oRef; };
+    static const gltf::sTextureRef l_oNoTex;
+    auto l_fnDetail = [&](const gltf::sTextureRef& l_oRef) -> const gltf::sTextureRef& { return l_oF.m_bSimpleLight ? l_oNoTex : l_oRef; };
     const glm::vec4 l_v4TexSet(l_fnSlot(l_oMat.m_oBaseColorTex, 0, l_oR.m_oSBase, l_oR.m_oWhite), l_fnSlot(l_fnDetail(l_oMat.m_oMetalRoughTex), 1, l_oR.m_oSMR, l_oR.m_oWhite),
                            l_fnSlot(l_fnDetail(l_oMat.m_oNormalTex), 2, l_oR.m_oSNormal, l_oR.m_oFlatNormal),
                            l_fnSlot(l_fnDetail(l_oMat.m_oOcclusionTex), 3, l_oR.m_oSOcc, l_oR.m_oWhite));
     const glm::vec4 l_v4TexSet2(l_fnSlot(l_oMat.m_oEmissiveTex, 4, l_oR.m_oSEmissive, l_oR.m_oWhite), l_oMat.m_bUnlit ? 1.0f : 0.0f,
                             l_oP.m_vTangent.empty() ? 0.0f : 1.0f, float(l_oF.m_iDebug));
     bgfx::setTexture(5, l_oR.m_oSShadow, l_oR.m_iTiles > 0 ? l_oR.m_oAtlas : l_oR.m_oDummyShadow);
-    const gltf::TextureRef& l_oXf = l_oMat.m_oBaseColorTex.f_Valid() ? l_oMat.m_oBaseColorTex : l_oMat.m_oNormalTex;
+    const gltf::sTextureRef& l_oXf = l_oMat.m_oBaseColorTex.f_Valid() ? l_oMat.m_oBaseColorTex : l_oMat.m_oNormalTex;
     const glm::vec4 l_v4UvT(l_oXf.m_v2Offset, l_oXf.m_v2Scale), l_v4UvR(l_oXf.m_fRotation, 0, 0, 0);
     const glm::vec4 l_v4Pbr(l_oMat.m_fMetallic, l_oMat.m_fRoughness, l_oMat.m_fNormalScale, l_oMat.m_fOcclusionStrength);
-    const glm::vec4 l_v4Emc(l_oMat.m_v3Emissive, l_oMat.m_eAlphaMode == gltf::AlphaMode::Mask ? l_oMat.m_fAlphaCutoff : -1.0f);
+    const glm::vec4 l_v4Emc(l_oMat.m_v3Emissive, l_oMat.m_eAlphaMode == gltf::eAlphaMode::Mask ? l_oMat.m_fAlphaCutoff : -1.0f);
     bgfx::setUniform(l_oR.m_oUBaseColor, &l_oMat.m_v4BaseColor);
     bgfx::setUniform(l_oR.m_oUPbr, &l_v4Pbr);
     bgfx::setUniform(l_oR.m_oUEmissiveCutoff, &l_v4Emc);
@@ -930,8 +930,8 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     // round under a mirroring transform).
     uint64_t l_u64State = BGFX_STATE_WRITE_RGB | BGFX_STATE_DEPTH_TEST_LESS | BGFX_STATE_MSAA;
     if (!l_oMat.m_bDoubleSided) l_u64State |= l_bMirrored ? BGFX_STATE_CULL_CCW : BGFX_STATE_CULL_CW;
-    if (l_oP.m_eTopology == gltf::Topology::Lines) l_u64State |= BGFX_STATE_PT_LINES;
-    else if (l_oP.m_eTopology == gltf::Topology::Points) l_u64State |= BGFX_STATE_PT_POINTS;
+    if (l_oP.m_eTopology == gltf::eTopology::Lines) l_u64State |= BGFX_STATE_PT_LINES;
+    else if (l_oP.m_eTopology == gltf::eTopology::Points) l_u64State |= BGFX_STATE_PT_POINTS;
     // Glass (transmission): premultiplied, so its reflections stay bright over what is behind.
     if (l_bGlass) l_u64State |= BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_INV_SRC_ALPHA);
     else if (l_oMat.m_bAdditive) l_u64State |= BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA, BGFX_STATE_BLEND_ONE);   // light added (depth tested, not written)
@@ -951,20 +951,20 @@ void GltfRenderer::f_SubmitPrimitive(GpuModel& l_oGpu, const gltf::Primitive& l_
     m_oStats.m_iDrawCalls++;
 }
 
-void GltfRenderer::f_DrawCrowd(GpuModel& l_oGpu, const AnimTextureGpu& l_oAnim, const gltf::Crowd& l_oCrowd, bool l_bCastShadows) {
+void cGltfRenderer::f_DrawCrowd(sGpuModel& l_oGpu, const sAnimTextureGpu& l_oAnim, const gltf::cCrowd& l_oCrowd, bool l_bCastShadows) {
     l_oCrowd.f_GpuInstances(m_upImpl->m_vCrowdScratch);
     f_DrawCrowd(l_oGpu, l_oAnim, m_upImpl->m_vCrowdScratch, l_bCastShadows);
 }
 
-void GltfRenderer::f_DrawCrowd(GpuModel& l_oGpu, const AnimTextureGpu& l_oAnim, const std::vector<gltf::CrowdGpuInstance>& l_vInstances,
+void cGltfRenderer::f_DrawCrowd(sGpuModel& l_oGpu, const sAnimTextureGpu& l_oAnim, const std::vector<gltf::sCrowdGpuInstance>& l_vInstances,
                              bool l_bCastShadows) {
-    Impl& l_oR = *m_upImpl;
+    sImpl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady || !l_oR.m_bCrowdCaps || !l_oGpu.m_pModel || !l_oAnim.m_spData || !bgfx::isValid(l_oAnim.m_oTex) || l_vInstances.empty()) return;
-    const gltf::Model& l_oModel = *l_oGpu.m_pModel;
+    const gltf::sModel& l_oModel = *l_oGpu.m_pModel;
     const int l_iSkin = l_oAnim.m_spData->m_iSkin;
     if (l_oModel.m_vScenes.empty() || l_iSkin < 0) return;
-    static const gltf::Material l_oDefault = [] {
-        gltf::Material l_oM;
+    static const gltf::sMaterial l_oDefault = [] {
+        gltf::sMaterial l_oM;
         l_oM.m_fMetallic = 0.0f;
         l_oM.m_fRoughness = 0.6f;
         return l_oM;
@@ -974,24 +974,24 @@ void GltfRenderer::f_DrawCrowd(GpuModel& l_oGpu, const AnimTextureGpu& l_oAnim, 
     glm::mat4 l_mat4SortBase(1.0f);
     for (int l_iC = 0; l_iC < 4; l_iC++)
         for (int l_iK = 0; l_iK < 3; l_iK++) l_mat4SortBase[l_iC][l_iK] = l_vInstances[0].m_arrRows[l_iK][l_iC];
-    const gltf::Scene& l_oScene = l_oModel.m_vScenes[(size_t)std::clamp(l_oModel.m_iScene, 0, (int)l_oModel.m_vScenes.size() - 1)];
+    const gltf::sScene& l_oScene = l_oModel.m_vScenes[(size_t)std::clamp(l_oModel.m_iScene, 0, (int)l_oModel.m_vScenes.size() - 1)];
     std::vector<int> l_vStack(l_oScene.m_vRoots.rbegin(), l_oScene.m_vRoots.rend());
     while (!l_vStack.empty()) {
         const int l_iNi = l_vStack.back();
         l_vStack.pop_back();
-        const gltf::Node& l_oNode = l_oModel.m_vNodes[(size_t)l_iNi];
+        const gltf::sNode& l_oNode = l_oModel.m_vNodes[(size_t)l_iNi];
         for (auto l_itIt = l_oNode.m_vChildren.rbegin(); l_itIt != l_oNode.m_vChildren.rend(); ++l_itIt) l_vStack.push_back(*l_itIt);
         if (l_oNode.m_iMesh < 0 || l_oNode.m_iMesh >= (int)l_oGpu.m_vMeshes.size() || l_oNode.m_iSkin != l_iSkin) continue;
-        const gltf::Mesh& l_oMesh = l_oModel.m_vMeshes[(size_t)l_oNode.m_iMesh];
+        const gltf::sMesh& l_oMesh = l_oModel.m_vMeshes[(size_t)l_oNode.m_iMesh];
         for (size_t l_nPi = 0; l_nPi < l_oMesh.m_vPrimitives.size() && l_nPi < l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh].size(); l_nPi++) {
-            const gltf::Primitive& l_oP = l_oMesh.m_vPrimitives[l_nPi];
+            const gltf::sPrimitive& l_oP = l_oMesh.m_vPrimitives[l_nPi];
             if (!l_oP.f_Skinned()) continue;
-            GpuModel::Prim& l_oG = l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh][l_nPi];
-            const gltf::Material& l_oMat = l_oP.m_iMaterial >= 0 && l_oP.m_iMaterial < (int)l_oModel.m_vMaterials.size() ? l_oModel.m_vMaterials[(size_t)l_oP.m_iMaterial] : l_oDefault;
-            if (bgfx::getAvailInstanceDataBuffer(l_uCount, sizeof(gltf::CrowdGpuInstance)) < l_uCount) continue;
+            sGpuModel::sPrim& l_oG = l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh][l_nPi];
+            const gltf::sMaterial& l_oMat = l_oP.m_iMaterial >= 0 && l_oP.m_iMaterial < (int)l_oModel.m_vMaterials.size() ? l_oModel.m_vMaterials[(size_t)l_oP.m_iMaterial] : l_oDefault;
+            if (bgfx::getAvailInstanceDataBuffer(l_uCount, sizeof(gltf::sCrowdGpuInstance)) < l_uCount) continue;
             bgfx::InstanceDataBuffer l_oIdb;
-            bgfx::allocInstanceDataBuffer(&l_oIdb, l_uCount, sizeof(gltf::CrowdGpuInstance));
-            std::memcpy(l_oIdb.data, l_vInstances.data(), l_uCount * sizeof(gltf::CrowdGpuInstance));
+            bgfx::allocInstanceDataBuffer(&l_oIdb, l_uCount, sizeof(gltf::sCrowdGpuInstance));
+            std::memcpy(l_oIdb.data, l_vInstances.data(), l_uCount * sizeof(gltf::sCrowdGpuInstance));
             auto l_fnGeometry = [&] {
                 bgfx::setInstanceDataBuffer(&l_oIdb);
                 bgfx::setTexture(6, l_oR.m_oSAnimTex, l_oAnim.m_oTex);
@@ -1006,14 +1006,14 @@ void GltfRenderer::f_DrawCrowd(GpuModel& l_oGpu, const AnimTextureGpu& l_oAnim, 
     }
 }
 
-void GltfRenderer::f_Lines(const std::vector<LinePoint>& l_vPoints, bool l_bDepthTest) {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::f_Lines(const std::vector<sLinePoint>& l_vPoints, bool l_bDepthTest) {
+    sImpl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady || l_vPoints.size() < 2) return;
     const uint32_t l_uN = (uint32_t)(l_vPoints.size() & ~size_t(1));
     if (bgfx::getAvailTransientVertexBuffer(l_uN, l_oR.m_oLineLay) < l_uN) return;
     bgfx::TransientVertexBuffer l_oTvb;
     bgfx::allocTransientVertexBuffer(&l_oTvb, l_uN, l_oR.m_oLineLay);
-    std::memcpy(l_oTvb.data, l_vPoints.data(), l_uN * sizeof(LinePoint));
+    std::memcpy(l_oTvb.data, l_vPoints.data(), l_uN * sizeof(sLinePoint));
     bgfx::setVertexBuffer(0, &l_oTvb);
     uint64_t l_u64State = BGFX_STATE_WRITE_RGB | BGFX_STATE_PT_LINES | BGFX_STATE_BLEND_ALPHA | BGFX_STATE_LINEAA;
     if (l_bDepthTest) l_u64State |= BGFX_STATE_DEPTH_TEST_LESS;
@@ -1022,18 +1022,18 @@ void GltfRenderer::f_Lines(const std::vector<LinePoint>& l_vPoints, bool l_bDept
     m_oStats.m_iDrawCalls++;
 }
 
-void GltfRenderer::f_DrawSprites(const Sprites& l_oS) {
-    Impl& l_oR = *m_upImpl;
+void cGltfRenderer::f_DrawSprites(const sSprites& l_oS) {
+    sImpl& l_oR = *m_upImpl;
     if (!l_oR.m_bReady || !l_oS.m_pVerts || !l_oS.m_pIdx || l_oS.m_uVertexCount == 0 || l_oS.m_uIndexCount < 3) return;
     const uint32_t l_uV = l_oS.m_uVertexCount, l_uI = l_oS.m_uIndexCount - l_oS.m_uIndexCount % 3;
     if (bgfx::getAvailTransientVertexBuffer(l_uV, l_oR.m_oLayout) < l_uV || bgfx::getAvailTransientIndexBuffer(l_uI) < l_uI) return;
     bgfx::TransientVertexBuffer l_oTvb;
     bgfx::allocTransientVertexBuffer(&l_oTvb, l_uV, l_oR.m_oLayout);
-    Vertex* l_pOut = reinterpret_cast<Vertex*>(l_oTvb.data);
+    sVertex* l_pOut = reinterpret_cast<sVertex*>(l_oTvb.data);
     for (uint32_t l_uK = 0; l_uK < l_uV; l_uK++) {
-        const SpriteVertex& l_oIn = l_oS.m_pVerts[l_uK];
-        Vertex& l_oV = l_pOut[l_uK];
-        std::memset(&l_oV, 0, sizeof(Vertex));
+        const sSpriteVertex& l_oIn = l_oS.m_pVerts[l_uK];
+        sVertex& l_oV = l_pOut[l_uK];
+        std::memset(&l_oV, 0, sizeof(sVertex));
         l_oV.m_arrPos[0] = l_oIn.m_v3Pos.x; l_oV.m_arrPos[1] = l_oIn.m_v3Pos.y; l_oV.m_arrPos[2] = l_oIn.m_v3Pos.z;
         l_oV.m_arrNrm[0] = l_oS.m_v3Normal.x; l_oV.m_arrNrm[1] = l_oS.m_v3Normal.y; l_oV.m_arrNrm[2] = l_oS.m_v3Normal.z;
         l_oV.m_arrTan[0] = 1.0f; l_oV.m_arrTan[3] = 1.0f;
@@ -1048,14 +1048,14 @@ void GltfRenderer::f_DrawSprites(const Sprites& l_oS) {
 
     // A material like a glTF one: matte, double sided, blended; its texture the 2D atlas (borrowed, not freed here).
     const bool l_bTex = l_oS.m_u16Texture != UINT16_MAX;
-    GpuModel& l_oGpu = l_oR.m_oSpriteGpu;
+    sGpuModel& l_oGpu = l_oR.m_oSpriteGpu;
     l_oGpu.m_vTextures.assign(1, bgfx::TextureHandle{l_bTex ? l_oS.m_u16Texture : bgfx::kInvalidHandle});
     l_oGpu.m_vBorrowed.assign(1, true);
-    gltf::Material l_oMat;
+    gltf::sMaterial l_oMat;
     l_oMat.m_fMetallic = 0.0f;
     l_oMat.m_fRoughness = 1.0f;
     l_oMat.m_bDoubleSided = true;
-    l_oMat.m_eAlphaMode = gltf::AlphaMode::Blend;
+    l_oMat.m_eAlphaMode = gltf::eAlphaMode::Blend;
     l_oMat.m_bAdditive = l_oS.m_bAdditive;
     // flat-colour shapes (a 2D "solid" quad, no texture) are drawn in their own colour: lit, the sprites' glow (an
     // emissive with no texture to shape it) washed them all to one grey (docs/gameplay/31: a monster's treasure box)
@@ -1065,7 +1065,7 @@ void GltfRenderer::f_DrawSprites(const Sprites& l_oS) {
         l_oMat.m_v3Emissive = l_oS.m_v3Emissive;
         if (l_bTex) l_oMat.m_oEmissiveTex.m_iTexture = 0;
     }
-    gltf::Primitive l_oP;   // triangles, no tangents (no normal map: the plane's normal)
+    gltf::sPrimitive l_oP;   // triangles, no tangents (no normal map: the plane's normal)
     const glm::mat4 l_mat4I(1.0f);
     const glm::vec4 l_v4MeshFlags(0.0f);
     auto l_fnGeometry = [&] {

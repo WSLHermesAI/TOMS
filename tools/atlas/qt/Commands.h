@@ -5,22 +5,22 @@
 #include <QStringList>
 #include <QUndoCommand>
 
-class AtlasDocument;
+class cAtlasDocument;
 
 // True when two project states are the same: the JSON and the images (compared by pointer --
 // images are never changed in place, a changed image is a new one).
-bool f_SameProjectState(const atlas::Project& l_oA, const atlas::Project& l_oB);
+bool f_SameProjectState(const atlas::sProject& l_oA, const atlas::sProject& l_oB);
 
 // The one undo command: the whole project before and after the edit, plus the selection on both
 // sides. Copying a Project is cheap (images are shared pointers), so snapshots are simpler to get
 // right than one hand-written inverse per kind of edit, and every edit -- images included -- is
 // undoable by construction.
-class ProjectCommand : public QUndoCommand
+class cProjectCommand : public QUndoCommand
 {
 public:
     // mergeKey: non-empty to let the next edit with the same key (and selection) fold into this
     // command when it comes within kMergeWindowMs -- one undo step per spin box drag or typing burst.
-    ProjectCommand(AtlasDocument* l_pDoc, const QString& l_oText, atlas::Project l_oBefore, atlas::Project l_oAfter,
+    cProjectCommand(cAtlasDocument* l_pDoc, const QString& l_oText, atlas::sProject l_oBefore, atlas::sProject l_oAfter,
                    QStringList l_oSelectionBefore, QStringList l_oSelectionAfter, const QString& l_oMergeKey);
 
     void undo() override;
@@ -31,8 +31,8 @@ public:
 private:
     static constexpr qint64 m_i64MergeWindowMs = 1500;
 
-    AtlasDocument* m_pDoc;
-    atlas::Project m_oBefore, m_oAfter;
+    cAtlasDocument* m_pDoc;
+    atlas::sProject m_oBefore, m_oAfter;
     QStringList m_oSelectionBefore, m_oSelectionAfter;
     QString m_oMergeKey;
     int m_iId = -1;

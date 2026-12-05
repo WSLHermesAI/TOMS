@@ -10,9 +10,9 @@
 
 namespace animed {
 
-struct Problem {
-    enum Level { Error, Warning, Info };
-    Level m_eLevel = Warning;
+struct sProblem {
+    enum eLevel { Error, Warning, Info };
+    eLevel m_eLevel = Warning;
     int m_iClip = -1;                 // -1 = the file
     std::vector<int> m_vPath;         // node path in the clip (empty = root or n/a)
     std::string m_strWhere;             // "clip/node/child"
@@ -20,13 +20,13 @@ struct Problem {
 };
 
 // One of the file's atlases, in lookup order (AnimFile::atlases, anim_player.h AtlasSet).
-struct CheckAtlas {
+struct sCheckAtlas {
     std::string m_strId;                          // what "id:name" sprite references name it by
     std::string m_strPath;                        // as shown in messages (the file's relative path)
-    const toms::AtlasFile* m_pAtlas = nullptr;  // nullptr: it could not be loaded
+    const toms::sAtlasFile* m_pAtlas = nullptr;  // nullptr: it could not be loaded
     std::string m_strError;                       // why not (optional)
     bool m_bAbsolute = false;                   // the file names it with an absolute path
-    const toms::SpriteMeshFile* m_pMeshes = nullptr;   // <atlas>.mesh.json beside it; nullptr: it has none
+    const toms::sSpriteMeshFile* m_pMeshes = nullptr;   // <atlas>.mesh.json beside it; nullptr: it has none
 };
 
 // Problems of the file against its atlases: an error per atlas that could not be loaded; per sprite
@@ -35,10 +35,10 @@ struct CheckAtlas {
 // loaded), a warning when it is in more than one (the first wins; storing the atlas fixes it); a
 // warning per absolute atlas path; an error per skinned node's sprite that has no mesh in its atlas's mesh file (it
 // would be drawn as a flat quad, unbent; docs/engine/16_MESH_ANIMATION.md).
-std::vector<Problem> f_CheckAnim(const toms::anim::AnimFile& l_oF, const std::vector<CheckAtlas>& l_vAtlases);
+std::vector<sProblem> f_CheckAnim(const toms::anim::sAnimFile& l_oF, const std::vector<sCheckAtlas>& l_vAtlases);
 
-const char* f_LevelName(Problem::Level l_eL);
-int f_CountLevel(const std::vector<Problem>& l_vP, Problem::Level l_eL);
+const char* f_LevelName(sProblem::eLevel l_eL);
+int f_CountLevel(const std::vector<sProblem>& l_vP, sProblem::eLevel l_eL);
 
 // Reads a whole file (UTF-8 path); false when it cannot be opened.
 bool f_ReadTextFile(const std::string& l_strPath, std::string& l_strOut);

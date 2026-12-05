@@ -120,13 +120,13 @@ glm::vec2 f_ShapePoint(const std::string& l_strName, glm::vec2 l_v2Centre, float
     return l_fnAt(l_vC.back());
 }
 
-void ShapeTrace::f_Start(const std::string& l_strShape, glm::vec2 l_v2Centre, float l_fSize, float l_fCornerRadius) {
-    *this = ShapeTrace{};
+void cShapeTrace::f_Start(const std::string& l_strShape, glm::vec2 l_v2Centre, float l_fSize, float l_fCornerRadius) {
+    *this = cShapeTrace{};
     for (glm::vec2 l_v2P : f_ShapeCorners(l_strShape)) m_vPts.push_back(l_v2Centre + (l_v2P - glm::vec2(0.5f)) * l_fSize);
     m_fRadius = l_fCornerRadius;
 }
 
-int ShapeTrace::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
+int cShapeTrace::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     if (l_iPhase == 0) m_bDown = true;
     if (!m_bDown) return 0;
     if (l_iPhase == 2) m_bDown = false;

@@ -3,10 +3,10 @@
 #include <QDockWidget>
 #include <QElapsedTimer>
 
-class ColorButton;
-class CurveEdit;
-class GradientEdit;
-class ParticleDocument;
+class cColorButton;
+class cCurveEdit;
+class cGradientEdit;
+class cParticleDocument;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -18,24 +18,24 @@ class QSpinBox;
 class QTableWidget;
 class QToolButton;
 class QVBoxLayout;
-class RangeEdit;
-class Vec2Edit;
+class cRangeEdit;
+class cVec2Edit;
 
 // Every setting of the selected effect and emitter, one collapsible section per module:
 // Effect, Emitter, Emission, Shape, Start values, Over life, Forces, Flipbook, Render. Each change
 // is one undo step (changes to the same field within a second merge, e.g. a held spin arrow).
-class InspectorDock : public QDockWidget
+class cInspectorDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    explicit InspectorDock(ParticleDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cInspectorDock(cParticleDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
     // For the selftest and the editor.
     QDoubleSpinBox* f_RateSpin() const { return m_pRate; }
-    RangeEdit* f_SizeEdit() const { return m_pSize; }
-    CurveEdit* f_SizeCurve() const { return m_pSizeCurve; }
-    GradientEdit* f_ColorCurve() const { return m_pColorCurve; }
+    cRangeEdit* f_SizeEdit() const { return m_pSize; }
+    cCurveEdit* f_SizeCurve() const { return m_pSizeCurve; }
+    cGradientEdit* f_ColorCurve() const { return m_pColorCurve; }
     QComboBox* f_BlendCombo() const { return m_pBlend; }
     QComboBox* f_ShapeCombo() const { return m_pShapeType; }
     QListWidget* f_FramesList() const { return m_pFrames; }
@@ -52,7 +52,7 @@ private:
     void f_CommitBursts();
     void f_CommitFrames();
 
-    ParticleDocument* m_pDoc;
+    cParticleDocument* m_pDoc;
     bool m_bUpdating = false;
     QString m_oLastField;
     int m_iSerial = 0;
@@ -67,7 +67,7 @@ private:
     QSpinBox* m_pSeed;
     // emitter
     QLineEdit* m_pEmitterName;
-    Vec2Edit* m_pOffset;
+    cVec2Edit* m_pOffset;
     QDoubleSpinBox *m_pStart, *m_pStop;
     QComboBox* m_pSpace;
     QSpinBox* m_pMax;
@@ -80,18 +80,18 @@ private:
     QDoubleSpinBox *m_pLength, *m_pAngle, *m_pWidth, *m_pHeight, *m_pRadius, *m_pThickness, *m_pArcFrom, *m_pArcTo;
     QCheckBox *m_pEdge, *m_pOutward;
     // start values
-    RangeEdit *m_pLife, *m_pSpeed, *m_pSize, *m_pRotation, *m_pSpin;
+    cRangeEdit *m_pLife, *m_pSpeed, *m_pSize, *m_pRotation, *m_pSpin;
     QDoubleSpinBox *m_pDirection, *m_pSpread;
-    ColorButton *m_pColor, *m_pColor2;
+    cColorButton *m_pColor, *m_pColor2;
     QCheckBox* m_pRandomColor;
     QComboBox* m_pSprite;
     // over life
-    GradientEdit* m_pColorCurve;
-    CurveEdit *m_pSizeCurve, *m_pSpeedCurve, *m_pSpinCurve;
+    cGradientEdit* m_pColorCurve;
+    cCurveEdit *m_pSizeCurve, *m_pSpeedCurve, *m_pSpinCurve;
     // forces
-    Vec2Edit* m_pGravity;
+    cVec2Edit* m_pGravity;
     QDoubleSpinBox* m_pDrag;
-    RangeEdit *m_pRadial, *m_pTangential;
+    cRangeEdit *m_pRadial, *m_pTangential;
     // flipbook
     QListWidget* m_pFrames;
     QComboBox* m_pFrameMode;

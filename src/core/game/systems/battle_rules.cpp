@@ -11,7 +11,7 @@ namespace toms {
 
 // ---- looks ----
 
-const LookState* LooksTable::f_Find(const std::string& l_strLook, const std::string& l_strState, const std::string& l_strFallback) const {
+const sLookState* sLooksTable::f_Find(const std::string& l_strLook, const std::string& l_strState, const std::string& l_strFallback) const {
     std::string l_strId = m_mapLooks.count(l_strLook) ? l_strLook : l_strFallback;
     for (int l_iStep = 0; l_iStep < 8 && !l_strId.empty(); l_iStep++) {
         auto l_itIt = m_mapLooks.find(l_strId);
@@ -23,12 +23,12 @@ const LookState* LooksTable::f_Find(const std::string& l_strLook, const std::str
     return nullptr;
 }
 
-LooksTable f_LooksFromJson(const nlohmann::json& l_jJ) {
-    LooksTable l_oT;
+sLooksTable f_LooksFromJson(const nlohmann::json& l_jJ) {
+    sLooksTable l_oT;
     if (!l_jJ.is_object()) return l_oT;
     for (auto l_oIt = l_jJ.begin(); l_oIt != l_jJ.end(); ++l_oIt) {
         if (l_oIt.key().empty() || l_oIt.key()[0] == '_' || !l_oIt.value().is_object()) continue;
-        Look l_oL;
+        sLook l_oL;
         l_oL.m_strBase = l_oIt.value().value(toms::field::g_pszBase, std::string());
         l_oL.m_strRender = l_oIt.value().value(toms::field::g_pszRender, std::string());
         l_oL.m_strCharacter = l_oIt.value().value(toms::field::g_pszCharacter, std::string());
@@ -36,7 +36,7 @@ LooksTable f_LooksFromJson(const nlohmann::json& l_jJ) {
         const nlohmann::json l_jSt = l_oIt.value().value(toms::field::g_pszStates, nlohmann::json::object());
         for (auto l_oS = l_jSt.begin(); l_oS != l_jSt.end(); ++l_oS) {
             if (!l_oS.value().is_object()) continue;
-            LookState l_oLs;
+            sLookState l_oLs;
             l_oLs.m_strClip = l_oS.value().value(toms::field::g_pszClip, std::string());
             l_oLs.m_strSound = l_oS.value().value(toms::field::g_pszSound, std::string());
             l_oLs.m_strFx = l_oS.value().value(toms::field::g_pszFx, std::string());
@@ -49,12 +49,12 @@ LooksTable f_LooksFromJson(const nlohmann::json& l_jJ) {
 
 // ---- monster events ----
 
-std::vector<MonsterEvent> f_MonsterEventsFromJson(const nlohmann::json& l_jJ) {
-    std::vector<MonsterEvent> l_vOut;
+std::vector<sMonsterEvent> f_MonsterEventsFromJson(const nlohmann::json& l_jJ) {
+    std::vector<sMonsterEvent> l_vOut;
     if (!l_jJ.is_array()) return l_vOut;
     for (const auto& l_jE : l_jJ) {
         if (!l_jE.is_object()) continue;
-        MonsterEvent l_oM;
+        sMonsterEvent l_oM;
         l_oM.m_strOn = l_jE.value(toms::field::g_pszOn, std::string());
         l_oM.m_fValue = l_jE.value(toms::field::g_pszValue, 0.0f);
         l_oM.m_bOnce = l_jE.value(toms::field::g_pszOnce, l_oM.m_strOn != "everyMs" && l_oM.m_strOn != "perfectHit");
@@ -64,10 +64,10 @@ std::vector<MonsterEvent> f_MonsterEventsFromJson(const nlohmann::json& l_jJ) {
     return l_vOut;
 }
 
-std::vector<int> f_FireMonsterEvents(std::vector<MonsterEvent>& l_vEvents, const EventCheck& l_oC) {
+std::vector<int> f_FireMonsterEvents(std::vector<sMonsterEvent>& l_vEvents, const sEventCheck& l_oC) {
     std::vector<int> l_vOut;
     for (size_t l_nI = 0; l_nI < l_vEvents.size(); l_nI++) {
-        MonsterEvent& l_oE = l_vEvents[l_nI];
+        sMonsterEvent& l_oE = l_vEvents[l_nI];
         if (l_oE.m_strOn != l_oC.m_strOn || (l_oE.m_bOnce && l_oE.m_iFired > 0)) continue;
         bool l_bFire = false;
         if (l_oC.m_strOn == "hpBelow" || l_oC.m_strOn == "playerHpBelow")   // crossing the line, not every hit below it
@@ -89,37 +89,37 @@ std::vector<int> f_FireMonsterEvents(std::vector<MonsterEvent>& l_vEvents, const
 
 // ---- moves ----
 
-const MoveDef& MovesTable::f_Get(const std::string& l_strId) const {
-    static const MoveDef l_oStrike = [] { MoveDef l_oM; l_oM.m_strId = toms::move_kind::g_pszStrike; l_oM.m_strText = toms::text::g_pszBattleIntentStrike; return l_oM; }();
+const sMoveDef& sMovesTable::f_Get(const std::string& l_strId) const {
+    static const sMoveDef l_oStrike = [] { sMoveDef l_oM; l_oM.m_strId = toms::move_kind::g_pszStrike; l_oM.m_strText = toms::text::g_pszBattleIntentStrike; return l_oM; }();
     auto l_itIt = m_mapMoves.find(l_strId);
     return l_itIt != m_mapMoves.end() ? l_itIt->second : l_oStrike;
 }
 
-MoveKind f_MoveKindFromString(const std::string& l_strS) {
-    if (l_strS == toms::move_kind::g_pszHeavy) return MoveKind::Heavy;
-    if (l_strS == toms::move_kind::g_pszJabs) return MoveKind::Jabs;
-    if (l_strS == toms::move_kind::g_pszSpell) return MoveKind::Spell;
-    if (l_strS == toms::move_kind::g_pszGuard) return MoveKind::Guard;
-    return MoveKind::Strike;
+eMoveKind f_MoveKindFromString(const std::string& l_strS) {
+    if (l_strS == toms::move_kind::g_pszHeavy) return eMoveKind::Heavy;
+    if (l_strS == toms::move_kind::g_pszJabs) return eMoveKind::Jabs;
+    if (l_strS == toms::move_kind::g_pszSpell) return eMoveKind::Spell;
+    if (l_strS == toms::move_kind::g_pszGuard) return eMoveKind::Guard;
+    return eMoveKind::Strike;
 }
 
-const char* f_MoveKindName(MoveKind l_eK) {
+const char* f_MoveKindName(eMoveKind l_eK) {
     switch (l_eK) {
-    case MoveKind::Heavy: return toms::move_kind::g_pszHeavy;
-    case MoveKind::Jabs: return toms::move_kind::g_pszJabs;
-    case MoveKind::Spell: return toms::move_kind::g_pszSpell;
-    case MoveKind::Guard: return toms::move_kind::g_pszGuard;
+    case eMoveKind::Heavy: return toms::move_kind::g_pszHeavy;
+    case eMoveKind::Jabs: return toms::move_kind::g_pszJabs;
+    case eMoveKind::Spell: return toms::move_kind::g_pszSpell;
+    case eMoveKind::Guard: return toms::move_kind::g_pszGuard;
     default: return toms::move_kind::g_pszStrike;
     }
 }
 
-MovesTable f_MovesFromJson(const nlohmann::json& l_jJ) {
-    MovesTable l_oT;
+sMovesTable f_MovesFromJson(const nlohmann::json& l_jJ) {
+    sMovesTable l_oT;
     if (!l_jJ.is_object()) return l_oT;
     for (auto l_oIt = l_jJ.begin(); l_oIt != l_jJ.end(); ++l_oIt) {
         if (l_oIt.key().empty() || l_oIt.key()[0] == '_' || !l_oIt.value().is_object()) continue;
         const nlohmann::json& l_jV = l_oIt.value();
-        MoveDef l_oM;
+        sMoveDef l_oM;
         l_oM.m_strId = l_oIt.key();
         l_oM.m_eKind = f_MoveKindFromString(l_jV.value(toms::field::g_pszKind, l_oIt.key()));
         l_oM.m_fDamage = std::max(0.0f, l_jV.value(toms::field::g_pszDamage, 1.0f));
@@ -145,11 +145,11 @@ MovesTable f_MovesFromJson(const nlohmann::json& l_jJ) {
     return l_oT;
 }
 
-std::vector<MoveChoice> f_MoveChoicesFromJson(const nlohmann::json& l_jJ) {
-    std::vector<MoveChoice> l_vOut;
+std::vector<sMoveChoice> f_MoveChoicesFromJson(const nlohmann::json& l_jJ) {
+    std::vector<sMoveChoice> l_vOut;
     if (!l_jJ.is_array()) return l_vOut;
     for (const auto& l_jM : l_jJ) {
-        MoveChoice l_oC;
+        sMoveChoice l_oC;
         if (l_jM.is_string()) l_oC.m_strId = l_jM.get<std::string>();
         else if (l_jM.is_object()) {
             l_oC.m_strId = l_jM.value(toms::field::g_pszId, std::string());
@@ -160,7 +160,7 @@ std::vector<MoveChoice> f_MoveChoicesFromJson(const nlohmann::json& l_jJ) {
     return l_vOut;
 }
 
-std::string f_PickMove(const std::vector<MoveChoice>& l_vChoices, float l_fRoll, const std::vector<bool>* l_pAllowed) {
+std::string f_PickMove(const std::vector<sMoveChoice>& l_vChoices, float l_fRoll, const std::vector<bool>* l_pAllowed) {
     const auto l_fnIn = [&](size_t l_nI) { return !l_pAllowed || l_nI >= l_pAllowed->size() || (*l_pAllowed)[l_nI]; };
     int l_iTotal = 0;
     for (size_t l_nI = 0; l_nI < l_vChoices.size(); l_nI++) if (l_fnIn(l_nI)) l_iTotal += l_vChoices[l_nI].m_iWeight;
@@ -176,8 +176,8 @@ std::string f_PickMove(const std::vector<MoveChoice>& l_vChoices, float l_fRoll,
     return l_strLast;
 }
 
-MonsterMpRules f_MonsterMpFor(const MonsterMpRules& l_oDefaults, const nlohmann::json& l_jMp) {
-    MonsterMpRules l_oR = l_oDefaults;
+sMonsterMpRules f_MonsterMpFor(const sMonsterMpRules& l_oDefaults, const nlohmann::json& l_jMp) {
+    sMonsterMpRules l_oR = l_oDefaults;
     if (l_jMp.is_number()) {
         l_oR.m_iMax = std::max(0, l_jMp.get<int>());
         l_oR.m_iStart = std::min(l_oR.m_iStart, l_oR.m_iMax);
@@ -190,25 +190,25 @@ MonsterMpRules f_MonsterMpFor(const MonsterMpRules& l_oDefaults, const nlohmann:
     return l_oR;
 }
 
-MonsterMpRules f_MonsterMpFromJson(const nlohmann::json& l_jBattle) {
-    if (!l_jBattle.is_object() || !l_jBattle.contains(toms::field::g_pszMonsterMp)) return MonsterMpRules{};
-    return f_MonsterMpFor(MonsterMpRules{}, l_jBattle[toms::field::g_pszMonsterMp]);
+sMonsterMpRules f_MonsterMpFromJson(const nlohmann::json& l_jBattle) {
+    if (!l_jBattle.is_object() || !l_jBattle.contains(toms::field::g_pszMonsterMp)) return sMonsterMpRules{};
+    return f_MonsterMpFor(sMonsterMpRules{}, l_jBattle[toms::field::g_pszMonsterMp]);
 }
 
 // ---- the pace ----
 
-Pace f_PaceFromString(const std::string& l_strS, Pace l_eFallback) {
-    if (l_strS == toms::pace::g_pszStamina) return Pace::Stamina;
-    if (l_strS == toms::pace::g_pszCooldown) return Pace::Cooldown;
+ePace f_PaceFromString(const std::string& l_strS, ePace l_eFallback) {
+    if (l_strS == toms::pace::g_pszStamina) return ePace::Stamina;
+    if (l_strS == toms::pace::g_pszCooldown) return ePace::Cooldown;
     return l_eFallback;
 }
 
-const char* f_PaceName(Pace l_eP) { return l_eP == Pace::Stamina ? toms::pace::g_pszStamina : toms::pace::g_pszCooldown; }
+const char* f_PaceName(ePace l_eP) { return l_eP == ePace::Stamina ? toms::pace::g_pszStamina : toms::pace::g_pszCooldown; }
 
-PaceSettings f_PaceFromJson(const nlohmann::json& l_jB) {
-    PaceSettings l_oP;
+sPaceSettings f_PaceFromJson(const nlohmann::json& l_jB) {
+    sPaceSettings l_oP;
     if (!l_jB.is_object()) return l_oP;
-    l_oP.m_ePace = f_PaceFromString(l_jB.value(toms::field::g_pszPace, std::string()), Pace::Cooldown);
+    l_oP.m_ePace = f_PaceFromString(l_jB.value(toms::field::g_pszPace, std::string()), ePace::Cooldown);
     const nlohmann::json l_jS = l_jB.value(toms::field::g_pszStamina, nlohmann::json::object());
     l_oP.m_iStaminaMax = std::max(1, l_jS.value(toms::field::g_pszMax, l_oP.m_iStaminaMax));
     l_oP.m_fStaminaRegenPerS = std::max(0.0f, l_jS.value(toms::field::g_pszRegenPerS, l_oP.m_fStaminaRegenPerS));
@@ -219,8 +219,8 @@ PaceSettings f_PaceFromJson(const nlohmann::json& l_jB) {
 
 // ---- break ----
 
-BreakSettings f_BreakFromJson(const nlohmann::json& l_jB) {
-    BreakSettings l_oS;
+sBreakSettings f_BreakFromJson(const nlohmann::json& l_jB) {
+    sBreakSettings l_oS;
     if (!l_jB.is_object()) return l_oS;
     const nlohmann::json l_jJ = l_jB.value(toms::field::g_pszBreak, nlohmann::json::object());
     l_oS.m_iPoints = std::max(1, l_jJ.value(toms::field::g_pszPoints, l_oS.m_iPoints));
@@ -243,25 +243,25 @@ bool f_AddBreak(float& l_fGauge, float l_fAdd, int l_iPoints) {
 
 // ---- the revamp ----
 
-int FeelSettings::f_Stop(const std::string& l_strM, bool l_bReduced) const {
+int sFeelSettings::f_Stop(const std::string& l_strM, bool l_bReduced) const {
     auto l_itIt = m_mapStopMs.find(l_strM);
     if (l_itIt == m_mapStopMs.end()) return 0;
     return std::max(0, (int)std::lround(l_itIt->second * m_fStrength * (l_bReduced ? m_fReducedScale : 1.0f)));
 }
 
-float FeelSettings::f_Shake(const std::string& l_strM, bool l_bReduced) const {
+float sFeelSettings::f_Shake(const std::string& l_strM, bool l_bReduced) const {
     auto l_itIt = m_mapShakePx.find(l_strM);
     if (l_itIt == m_mapShakePx.end()) return 0.0f;
     return std::max(0.0f, l_itIt->second * m_fStrength * (l_bReduced ? m_fReducedScale : 1.0f));
 }
 
-std::string FeelSettings::f_Sound(const std::string& l_strM) const {
+std::string sFeelSettings::f_Sound(const std::string& l_strM) const {
     auto l_itIt = m_mapSounds.find(l_strM);
     return l_itIt != m_mapSounds.end() ? l_itIt->second : std::string();
 }
 
-FeelSettings f_FeelFromJson(const nlohmann::json& l_jB) {
-    FeelSettings l_oF;
+sFeelSettings f_FeelFromJson(const nlohmann::json& l_jB) {
+    sFeelSettings l_oF;
     l_oF.m_mapStopMs = {{toms::moment::g_pszHit, 25}, {toms::moment::g_pszGreat, 50}, {toms::moment::g_pszPerfect, 80}, {toms::moment::g_pszParry, 90}, {toms::moment::g_pszBreak, 120}, {toms::moment::g_pszHurt, 30},
                 {toms::moment::g_pszHeavyHurt, 60}, {toms::moment::g_pszUltimate, 120}};
     l_oF.m_mapShakePx = {{toms::moment::g_pszHit, 2}, {toms::moment::g_pszGreat, 4}, {toms::moment::g_pszPerfect, 7}, {toms::moment::g_pszParry, 4}, {toms::moment::g_pszBreak, 9}, {toms::moment::g_pszHurt, 4},
@@ -291,8 +291,8 @@ FeelSettings f_FeelFromJson(const nlohmann::json& l_jB) {
     return l_oF;
 }
 
-GradeSettings f_GradeFromJson(const nlohmann::json& l_jB) {
-    GradeSettings l_oG;
+sGradeSettings f_GradeFromJson(const nlohmann::json& l_jB) {
+    sGradeSettings l_oG;
     if (!l_jB.is_object() || !l_jB.contains(toms::field::g_pszGrade) || !l_jB[toms::field::g_pszGrade].is_object()) return l_oG;
     const nlohmann::json& l_jJ = l_jB[toms::field::g_pszGrade];
     l_oG.m_fParSeconds = l_jJ.value(toms::field::g_pszParSeconds, l_oG.m_fParSeconds);
@@ -308,7 +308,7 @@ GradeSettings f_GradeFromJson(const nlohmann::json& l_jB) {
     return l_oG;
 }
 
-std::string f_BattleGrade(const GradeInput& l_oIn, const GradeSettings& l_oG, int* l_pScore) {
+std::string f_BattleGrade(const sGradeInput& l_oIn, const sGradeSettings& l_oG, int* l_pScore) {
     const float l_fSc = 100.0f - std::max(0.0f, l_oIn.m_fSeconds - l_oG.m_fParSeconds) * l_oG.m_fTimePenalty -
                      std::clamp(l_oIn.m_fLostShare, 0.0f, 1.0f) * l_oG.m_fDamagePenalty +
                      std::clamp(l_oIn.m_fPerfectRate, 0.0f, 1.0f) * l_oG.m_fPerfectBonus + (float)std::max(0, l_oIn.m_iBestChain) * l_oG.m_fChainBonus;
@@ -316,8 +316,8 @@ std::string f_BattleGrade(const GradeInput& l_oIn, const GradeSettings& l_oG, in
     return l_fSc >= l_oG.m_fS ? "S" : l_fSc >= l_oG.m_fA ? "A" : l_fSc >= l_oG.m_fB ? "B" : "C";
 }
 
-GuardSettings f_GuardFromJson(const nlohmann::json& l_jB) {
-    GuardSettings l_oG;
+sGuardSettings f_GuardFromJson(const nlohmann::json& l_jB) {
+    sGuardSettings l_oG;
     if (!l_jB.is_object() || !l_jB.contains(toms::field::g_pszGuard) || !l_jB[toms::field::g_pszGuard].is_object()) return l_oG;
     const nlohmann::json& l_jJ = l_jB[toms::field::g_pszGuard];
     const std::string l_strMode = l_jJ.value(toms::field::g_pszMode, l_oG.m_strMode);
@@ -333,31 +333,31 @@ GuardSettings f_GuardFromJson(const nlohmann::json& l_jB) {
     return l_oG;
 }
 
-GuardTiming f_GuardWarn(int l_iSinceMs, int l_iWarnMs, const GuardSettings& l_oG) {
-    if (l_iSinceMs < 0 || l_iSinceMs > l_iWarnMs) return GuardTiming::None;
-    return (float)l_iSinceMs >= (float)l_iWarnMs * (1.0f - l_oG.m_fParryShare) ? GuardTiming::Parry : GuardTiming::Block;
+eGuardTiming f_GuardWarn(int l_iSinceMs, int l_iWarnMs, const sGuardSettings& l_oG) {
+    if (l_iSinceMs < 0 || l_iSinceMs > l_iWarnMs) return eGuardTiming::None;
+    return (float)l_iSinceMs >= (float)l_iWarnMs * (1.0f - l_oG.m_fParryShare) ? eGuardTiming::Parry : eGuardTiming::Block;
 }
 
-int MoveDef::f_GapBefore(int l_iHit) const {
+int sMoveDef::f_GapBefore(int l_iHit) const {
     if (l_iHit <= 0 || m_vGapsMs.empty()) return 0;
     return m_vGapsMs[(size_t)std::min(l_iHit - 1, (int)m_vGapsMs.size() - 1)];
 }
 
-GuardTiming f_GuardTiming(int l_iSinceMs, const GuardSettings& l_oG) {
-    if (l_iSinceMs < 0) return GuardTiming::None;
-    if (l_iSinceMs <= l_oG.m_iParryMs) return GuardTiming::Parry;
-    if (l_iSinceMs <= l_oG.m_iBlockMs) return GuardTiming::Block;
-    if (l_iSinceMs <= l_oG.m_iEarlyMs) return GuardTiming::Early;
-    return GuardTiming::None;
+eGuardTiming f_GuardTiming(int l_iSinceMs, const sGuardSettings& l_oG) {
+    if (l_iSinceMs < 0) return eGuardTiming::None;
+    if (l_iSinceMs <= l_oG.m_iParryMs) return eGuardTiming::Parry;
+    if (l_iSinceMs <= l_oG.m_iBlockMs) return eGuardTiming::Block;
+    if (l_iSinceMs <= l_oG.m_iEarlyMs) return eGuardTiming::Early;
+    return eGuardTiming::None;
 }
 
-BattleTutorial f_TutorialFromJson(const nlohmann::json& l_jBattle) {
-    BattleTutorial l_oT;
+sBattleTutorial f_TutorialFromJson(const nlohmann::json& l_jBattle) {
+    sBattleTutorial l_oT;
     const nlohmann::json l_jT = l_jBattle.value(toms::field::g_pszTutorial, nlohmann::json::object());
     l_oT.m_strEnemy = l_jT.value(toms::field::g_pszEnemy, std::string());
     l_oT.m_jOverrides = l_jT.value(toms::field::g_pszOverrides, nlohmann::json::object());
     for (const nlohmann::json& l_jS : l_jT.value(toms::field::g_pszSteps, nlohmann::json::array())) {
-        TutorialStep l_oS;
+        sTutorialStep l_oS;
         l_oS.m_strText = l_jS.value(toms::field::g_pszText, std::string());
         l_oS.m_strMark = l_jS.value(toms::field::g_pszMark, std::string());
         l_oS.m_strDoneOn = l_jS.value(toms::field::g_pszDoneOn, std::string());

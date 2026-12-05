@@ -9,8 +9,8 @@
 
 namespace toms {
 
-std::map<std::string, ActiveDefinition> f_LoadActiveDefinitions(const std::string& l_strPath) {
-    std::map<std::string, ActiveDefinition> l_mapOut;
+std::map<std::string, sActiveDefinition> f_LoadActiveDefinitions(const std::string& l_strPath) {
+    std::map<std::string, sActiveDefinition> l_mapOut;
     std::string l_strText;
     if (!f_VfsReadAll(l_strPath, l_strText)) return l_mapOut;       // absent table = no actives, not a crash
     try {
@@ -18,7 +18,7 @@ std::map<std::string, ActiveDefinition> f_LoadActiveDefinitions(const std::strin
         if (!l_jJ.is_object()) return l_mapOut;
         for (auto l_oIt = l_jJ.begin(); l_oIt != l_jJ.end(); ++l_oIt) {
             const nlohmann::json& l_jV = l_oIt.value();
-            ActiveDefinition l_oD;
+            sActiveDefinition l_oD;
             l_oD.m_strId = l_jV.value(toms::field::g_pszId, l_oIt.key());
             l_oD.m_strKind = l_jV.value(toms::field::g_pszKind, std::string());
             l_oD.m_fDamageMultiplier = l_jV.value(toms::field::g_pszDamageMultiplier, 1.0f);
@@ -69,10 +69,10 @@ std::vector<std::string> f_ActivesForSet(const std::string& l_strWeaponId,
     return l_vOut;
 }
 
-std::map<std::string, ActiveRuntime> f_MakeBattleRuntime(const std::map<std::string, ActiveDefinition>& l_mapDefs) {
-    std::map<std::string, ActiveRuntime> l_mapRt;
+std::map<std::string, sActiveRuntime> f_MakeBattleRuntime(const std::map<std::string, sActiveDefinition>& l_mapDefs) {
+    std::map<std::string, sActiveRuntime> l_mapRt;
     for (const auto& l_pairKv : l_mapDefs) {
-        ActiveRuntime l_oR;
+        sActiveRuntime l_oR;
         l_oR.m_iUsesLeft = l_pairKv.second.m_iUsesPerBattle;
         l_oR.m_fCooldownLeft = 0.0f;
         l_mapRt[l_pairKv.first] = l_oR;
@@ -80,11 +80,11 @@ std::map<std::string, ActiveRuntime> f_MakeBattleRuntime(const std::map<std::str
     return l_mapRt;
 }
 
-int f_TickActives(std::map<std::string, ActiveRuntime>& l_mapRt, float l_fDt) {
+int f_TickActives(std::map<std::string, sActiveRuntime>& l_mapRt, float l_fDt) {
     if (l_fDt <= 0.0f) return 0;
     int l_iReady = 0;
     for (auto& l_pairKv : l_mapRt) {
-        ActiveRuntime& l_oR = l_pairKv.second;
+        sActiveRuntime& l_oR = l_pairKv.second;
         if (l_oR.m_fCooldownLeft <= 0.0f) continue;
         l_oR.m_fCooldownLeft -= l_fDt;
         if (l_oR.m_fCooldownLeft <= 0.0f) { l_oR.m_fCooldownLeft = 0.0f; ++l_iReady; }
@@ -93,9 +93,9 @@ int f_TickActives(std::map<std::string, ActiveRuntime>& l_mapRt, float l_fDt) {
 }
 
 bool f_CanUseActive(const std::string& l_strId,
-                  const std::map<std::string, ActiveDefinition>& l_mapDefs,
-                  const std::map<std::string, ActiveRuntime>& l_mapRt,
-                  const ActiveStatusEffects& l_oSt) {
+                  const std::map<std::string, sActiveDefinition>& l_mapDefs,
+                  const std::map<std::string, sActiveRuntime>& l_mapRt,
+                  const sActiveStatusEffects& l_oSt) {
     if (l_oSt.m_bSilence) return false;                       // st_silence blocks every active
     if (l_mapDefs.find(l_strId) == l_mapDefs.end()) return false;      // not a real active
     auto l_itIt = l_mapRt.find(l_strId);
@@ -105,15 +105,15 @@ bool f_CanUseActive(const std::string& l_strId,
     return true;
 }
 
-ActiveEffect f_UseActive(const std::string& l_strId,
-                       const std::map<std::string, ActiveDefinition>& l_mapDefs,
-                       std::map<std::string, ActiveRuntime>& l_mapRt,
-                       ActiveStatusEffects& l_oSt) {
-    ActiveEffect l_oEff;
+sActiveEffect f_UseActive(const std::string& l_strId,
+                       const std::map<std::string, sActiveDefinition>& l_mapDefs,
+                       std::map<std::string, sActiveRuntime>& l_mapRt,
+                       sActiveStatusEffects& l_oSt) {
+    sActiveEffect l_oEff;
     if (!f_CanUseActive(l_strId, l_mapDefs, l_mapRt, l_oSt)) return l_oEff;
 
-    const ActiveDefinition& l_oD = l_mapDefs.at(l_strId);
-    ActiveRuntime& l_oR = l_mapRt.at(l_strId);
+    const sActiveDefinition& l_oD = l_mapDefs.at(l_strId);
+    sActiveRuntime& l_oR = l_mapRt.at(l_strId);
     l_oR.m_iUsesLeft -= 1;
     // st_echo: "your next active does NOT go on cooldown" -- consumed by this use.
     if (l_oSt.m_bEchoQueued) l_oSt.m_bEchoQueued = false;

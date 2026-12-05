@@ -31,12 +31,12 @@ inline constexpr const char g_pszWallNode[] = "walls";
 inline constexpr const char g_pszTopNode[] = "tops";
 
 // One wall face or top: where its node's piece goes (its instance matrix) and its box in the world.
-struct WallPiece {
+struct sWallPiece {
     glm::mat4 m_mat4Place{1.0f};
     glm::vec3 m_v3Min{0.0f}, m_v3Max{0.0f};
     bool m_bTop = false;
 };
 // Every face (only where the cell beside is open) and every top of the floor's walls: the merged model's own.
-std::vector<WallPiece> f_FloorWallPieces(const std::vector<std::string>& l_vWalls, float l_fWallHeight);
+std::vector<sWallPiece> f_FloorWallPieces(const std::vector<std::string>& l_vWalls, float l_fWallHeight);
 
 }  // namespace toms::next

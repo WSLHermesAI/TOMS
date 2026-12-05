@@ -31,26 +31,26 @@
 #include <unordered_map>
 #include <vector>
 
-class IRenderer;
+class cIRenderer;
 
 namespace toms::res {
 
-class ResourceManager;
+class cResourceManager;
 
 // The renderer textures are released through. The manager clears it when the renderer goes (detachRenderer), so a
 // texture that outlives it never calls into a dead renderer.
-struct GpuLink {
-    IRenderer* m_pRen = nullptr;
+struct sGpuLink {
+    cIRenderer* m_pRen = nullptr;
 };
 
-class Resource : public Object {
+class cResource : public cObject {
     TOMS_OBJECT(Resource)
 public:
-    enum class State { Ready, Failed };
+    enum class eState { Ready, Failed };
 
     const std::string& f_Path() const { return m_strPath; }      // as asked for, '/' separators and ".." folded
-    State f_State() const { return m_eState; }
-    bool f_Ok() const { return m_eState == State::Ready; }
+    eState f_State() const { return m_eState; }
+    bool f_Ok() const { return m_eState == eState::Ready; }
     const std::string& f_Error() const { return m_strError; }    // why it failed (reported once, kept)
     int f_Version() const { return m_iVersion; }               // +1 per reload
     // version() plus the versions of what it depends on: changes when anything it draws with changed
@@ -58,37 +58,37 @@ public:
     size_t f_Bytes() const { return m_nBytes; }                 // its own CPU + GPU size (not its dependencies')
 
 protected:
-    friend class ResourceManager;
+    friend class cResourceManager;
     // Reads path() (again, on a reload). Must leave the old contents as they were when it fails, so a half-saved file
     // never blanks what is on screen.
-    virtual bool f_Load(ResourceManager& l_oRm, std::string& l_strError) = 0;
+    virtual bool f_Load(cResourceManager& l_oRm, std::string& l_strError) = 0;
     size_t m_nBytes = 0;
 
 private:
     std::string m_strPath, m_strError;
-    State m_eState = State::Failed;
+    eState m_eState = eState::Failed;
     int m_iVersion = 0;
 };
 
-class ResourceManager {
+class cResourceManager {
 public:
     // The virtual path of the game's own sprite atlas: Game provide()s it (the renderer's sprite texture); a clip or
     // effect that names no atlas draws from it.
     static constexpr const char* m_pszSpriteAtlas = "@sprite-atlas";
 
-    explicit ResourceManager(IRenderer* l_pRen = nullptr);    // nullptr: CPU only (tests, QPainter tools)
-    ~ResourceManager();
-    ResourceManager(const ResourceManager&) = delete;
-    ResourceManager& operator=(const ResourceManager&) = delete;
+    explicit cResourceManager(cIRenderer* l_pRen = nullptr);    // nullptr: CPU only (tests, QPainter tools)
+    ~cResourceManager();
+    cResourceManager(const cResourceManager&) = delete;
+    cResourceManager& operator=(const cResourceManager&) = delete;
 
-    IRenderer* f_Renderer() const { return m_spLink->m_pRen; }
-    const std::shared_ptr<GpuLink>& f_GpuLink() const { return m_spLink; }
+    cIRenderer* f_Renderer() const { return m_spLink->m_pRen; }
+    const std::shared_ptr<sGpuLink>& f_GpuLink() const { return m_spLink; }
     void f_DetachRenderer();                                  // frees every texture now; later frees do nothing
 
     // The resource of type T for this file: cached, or loaded now. Never null -- a file that cannot be loaded gives a
     // Failed resource (ok() false, error() says why), reported once and cached, so it is not read again every frame.
     template <class T> std::shared_ptr<T> f_Get(const std::string& l_strPath) {
-        static_assert(std::is_base_of_v<Resource, T>, "T must derive from toms::res::Resource");
+        static_assert(std::is_base_of_v<cResource, T>, "T must derive from toms::res::Resource");
         return std::static_pointer_cast<T>(f_GetImpl(T::f_StaticType(), l_strPath, [] { return std::make_shared<T>(); }));
     }
     // Only when already cached (no load); null otherwise.
@@ -120,13 +120,13 @@ public:
     // read file by file) -- only named, resolve() gives their path. "optional": true = the file may not be there. "patterns": {"<name>": "../data/stages/{id}.json"}
     // name families of files (pathFor). False (and why) when it cannot be read; keys already known stay.
     bool f_LoadManifest(const std::string& l_strPath, std::string* l_pError = nullptr);
-    struct ManifestEntry {
+    struct sManifestEntry {
         std::string m_strType, m_strPath;   // path: as read (relative to the root when the manifest is in it)
         bool m_bPreload = false;
         bool m_bOptional = false;   // may be missing (a file an editor makes when it is first needed)
     };
     bool f_Has(const std::string& l_strKey) const { return m_mapManifest.count(l_strKey) != 0; }
-    const ManifestEntry* f_Entry(const std::string& l_strKey) const;
+    const sManifestEntry* f_Entry(const std::string& l_strKey) const;
     std::vector<std::string> f_Keys() const;
     // Loads every manifest entry marked "preload" now (startup); returns how many failed. resource_types.cpp (it knows
     // the types).
@@ -161,26 +161,26 @@ public:
     void f_PopStamp(int l_iStamp);
     int f_CurrentStamp() const { return m_vStamps.empty() ? 0 : m_vStamps.back().m_iId; }
     // Keeps r past the current stamp ("remove it from m_Stamp2Data"): it moves to the base.
-    void f_Keep(const std::shared_ptr<Resource>& l_spR);
+    void f_Keep(const std::shared_ptr<cResource>& l_spR);
 
     // ---- reloading ----------------------------------------------------------------------------------------------
     // Reloads every cached file whose time or size changed on disk; returns how many. Editors and debug builds call it
     // about once a second.
     int f_CheckFiles();
-    bool f_Refresh(const std::shared_ptr<Resource>& l_spR);       // that one, if its file changed; true when reloaded
+    bool f_Refresh(const std::shared_ptr<cResource>& l_spR);       // that one, if its file changed; true when reloaded
     // Loads again, in place, every cached resource that failed: its file may be there now (the web's downloads,
     // docs/engine/26 §4.4). Returns how many now loaded.
     int f_RetryFailed();
 
     // ---- what is loaded -----------------------------------------------------------------------------------------
-    struct Info {
+    struct sInfo {
         std::string m_strType, m_strPath, m_strError;
         size_t m_nBytes = 0;
         long m_iUsers = 0;          // holders besides the cache
         int m_iStamp = 0, m_iVersion = 0;
         bool m_bOk = true, m_bProvided = false;
     };
-    std::vector<Info> f_Report() const;                       // by path
+    std::vector<sInfo> f_Report() const;                       // by path
     size_t size() const { return m_mapCache.size(); }
 
     // The lookup key of a path: '/' separators, "." and ".." folded, lower case (Windows and the VFS disagree on case).
@@ -191,56 +191,56 @@ public:
     static std::string f_Join(const std::string& l_strDir, const std::string& l_strRel);   // rel when it is absolute
 
 private:
-    struct FileStamp {
+    struct sFileStamp {
         long long m_i64Time = 0, m_i64Size = -1;
-        bool operator==(const FileStamp& l_oO) const { return m_i64Time == l_oO.m_i64Time && m_i64Size == l_oO.m_i64Size; }
+        bool operator==(const sFileStamp& l_oO) const { return m_i64Time == l_oO.m_i64Time && m_i64Size == l_oO.m_i64Size; }
     };
-    struct Entry {
-        std::shared_ptr<Resource> m_spRes;
+    struct sEntry {
+        std::shared_ptr<cResource> m_spRes;
         int m_iStamp = 0;
         uint64_t m_u64LastUse = 0;
-        FileStamp m_oFile;
+        sFileStamp m_oFile;
         bool m_bProvided = false;   // provide(): never freed, never reloaded
     };
-    struct Stamp {
+    struct sStamp {
         int m_iId;
         std::string m_strLabel;
     };
 
-    std::shared_ptr<Resource> f_GetImpl(const char* l_pszType, const std::string& l_strName,
-                                      const std::function<std::shared_ptr<Resource>()>& l_fnMake);
-    std::shared_ptr<Resource> f_FindImpl(const char* l_pszType, const std::string& l_strPath) const;
-    void f_ProvideImpl(const std::shared_ptr<Resource>& l_spR, const std::string& l_strPath, bool l_bFresh);
+    std::shared_ptr<cResource> f_GetImpl(const char* l_pszType, const std::string& l_strName,
+                                      const std::function<std::shared_ptr<cResource>()>& l_fnMake);
+    std::shared_ptr<cResource> f_FindImpl(const char* l_pszType, const std::string& l_strPath) const;
+    void f_ProvideImpl(const std::shared_ptr<cResource>& l_spR, const std::string& l_strPath, bool l_bFresh);
     std::string f_Mapped(const std::string& l_strPath) const { return m_fnMapper ? m_fnMapper(l_strPath) : l_strPath; }
-    static FileStamp f_StatFile(const std::string& l_strPath);
+    static sFileStamp f_StatFile(const std::string& l_strPath);
     static std::string f_CacheKey(const char* l_pszType, const std::string& l_strPath);
-    bool f_Reload(Entry& l_oE);
+    bool f_Reload(sEntry& l_oE);
     void f_Trim();
 
-    std::shared_ptr<GpuLink> m_spLink;
+    std::shared_ptr<sGpuLink> m_spLink;
     std::string m_strRoot;                                  // ends with '/' (or empty)
-    std::unordered_map<std::string, ManifestEntry> m_mapManifest;
+    std::unordered_map<std::string, sManifestEntry> m_mapManifest;
     std::unordered_map<std::string, std::string> m_mapPatterns;   // name -> path with "{id}", relative like the entries
     std::function<void(const std::string&, const std::string&, const std::string&)> m_fnOnMissing;
-    std::unordered_map<std::string, Entry> m_mapCache;   // "<type>|<key>"
+    std::unordered_map<std::string, sEntry> m_mapCache;   // "<type>|<key>"
     std::function<std::string(const std::string&)> m_fnMapper;
-    std::vector<Stamp> m_vStamps;
+    std::vector<sStamp> m_vStamps;
     int m_iNextStamp = 1;
     uint64_t m_u64Clock = 0;
     size_t m_nBudget = 64u * 1024u * 1024u;
 };
 
 // A stamp for one scope: pushed when made, popped when destroyed (a preview, a loading screen, an editor document).
-class ResourceStamp {
+class cResourceStamp {
 public:
-    ResourceStamp(ResourceManager& l_oRm, const std::string& l_strLabel) : m_pRm(&l_oRm), m_iId(l_oRm.f_PushStamp(l_strLabel)) {}
-    ~ResourceStamp() { if (m_pRm) m_pRm->f_PopStamp(m_iId); }
-    ResourceStamp(const ResourceStamp&) = delete;
-    ResourceStamp& operator=(const ResourceStamp&) = delete;
+    cResourceStamp(cResourceManager& l_oRm, const std::string& l_strLabel) : m_pRm(&l_oRm), m_iId(l_oRm.f_PushStamp(l_strLabel)) {}
+    ~cResourceStamp() { if (m_pRm) m_pRm->f_PopStamp(m_iId); }
+    cResourceStamp(const cResourceStamp&) = delete;
+    cResourceStamp& operator=(const cResourceStamp&) = delete;
     int f_Id() const { return m_iId; }
 
 private:
-    ResourceManager* m_pRm;
+    cResourceManager* m_pRm;
     int m_iId;
 };
 

@@ -11,7 +11,7 @@
 
 namespace toms::gfx {
 
-enum Option : int {
+enum eOption : int {
     g_iRes3D = 0,     // the 3D view's resolution: its short side (the screen's, 1080, 720, 540)
     g_iLighting,      // full / simple (no normal maps, no reflections)
     g_iStairLights,   // the stairs' point lights on the walking floor: 3, 1, 0
@@ -60,7 +60,7 @@ inline int f_Next(int l_iOption, int l_iChosen) {
 }
 
 // What the choices mean, resolved.
-struct Resolved {
+struct sResolved {
     int m_iRes3DShort = 0;       // the 3D view's short side in pixels (0: the screen's own)
     bool m_bSimpleLight = false;
     int m_iStairLights = 3;
@@ -69,9 +69,9 @@ struct Resolved {
     bool m_bShadows = true;
 };
 
-inline Resolved f_Resolve(const int* l_pChosen, bool l_bPhone) {
+inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone) {
     auto l_fnC = [&](int l_iO) { return f_Choice(l_iO, l_pChosen ? l_pChosen[l_iO] : -1, l_bPhone); };
-    Resolved l_oR;
+    sResolved l_oR;
     l_oR.m_iRes3DShort = g_arrRes3D[l_fnC(g_iRes3D)];
     l_oR.m_bSimpleLight = l_fnC(g_iLighting) == 1;
     l_oR.m_iStairLights = g_arrStairLights[l_fnC(g_iStairLights)];

@@ -18,7 +18,7 @@ static int g_iFail = 0;
 int main() {
     // ---------------------------------------------------------------- localization
     {
-        Locale l_oLoc;
+        cLocale l_oLoc;
         CHECK(l_oLoc.f_LanguageCount() == 2, "Locale starts with 2 built-in languages");
         CHECK(l_oLoc.f_LanguageCode() == "en", "Locale defaults to English");
         CHECK(l_oLoc.f_Tr("menu.new_game") == "New Game", "built-in fallback: menu.new_game in English");
@@ -44,19 +44,19 @@ int main() {
 
     // ---------------------------------------------------------------- settings persistence
     {
-        GameSettings l_oS;
+        sGameSettings l_oS;
         l_oS.m_strLanguage = "en";
         l_oS.m_iSlotCount = 4;
         l_oS.m_fUiFontScale = 1.75f;
         auto l_jJ = f_ToJson(l_oS);
-        GameSettings l_oS2 = f_GameSettingsFromJson(l_jJ);
+        sGameSettings l_oS2 = f_GameSettingsFromJson(l_jJ);
         CHECK(l_oS2.m_strLanguage == "en" && l_oS2.m_iSlotCount == 4, "settings JSON round-trip");
 
         // Out-of-range values are clamped, not accepted blindly.
         nlohmann::json l_jBad;
         l_jBad["slotCount"] = 99;
         l_jBad["uiFontScale"] = 100.0f;
-        GameSettings l_oS3 = f_GameSettingsFromJson(l_jBad);
+        sGameSettings l_oS3 = f_GameSettingsFromJson(l_jBad);
         CHECK(l_oS3.m_iSlotCount <= 8, "slotCount is clamped to the layout maximum");
         CHECK(l_oS3.m_fUiFontScale <= 4.0f, "uiFontScale is clamped to a sane range");
 
@@ -65,7 +65,7 @@ int main() {
         std::error_code l_oEc;
         std::filesystem::remove(l_strPath, l_oEc);
         bool l_bFound = true;
-        GameSettings l_oMissing = f_LoadGameSettings(l_strPath, &l_bFound);
+        sGameSettings l_oMissing = f_LoadGameSettings(l_strPath, &l_bFound);
         CHECK(!l_bFound, "a missing settings file reports found=false");
         CHECK(l_oMissing.m_strLanguage == "zh_TW", "a missing settings file falls back to defaults (Traditional Chinese)");
         nlohmann::json l_jV1;
@@ -77,7 +77,7 @@ int main() {
 
         CHECK(f_SaveGameSettings(l_strPath, l_oS), "saveGameSettings writes the file");
         bool l_bFound2 = false;
-        GameSettings l_oS4 = f_LoadGameSettings(l_strPath, &l_bFound2);
+        sGameSettings l_oS4 = f_LoadGameSettings(l_strPath, &l_bFound2);
         CHECK(l_bFound2, "saved settings file is found on reload");
         CHECK(l_oS4.m_strLanguage == "en" && l_oS4.m_iSlotCount == 4, "settings survive a file round-trip");
         std::filesystem::remove(l_strPath, l_oEc);
@@ -93,11 +93,11 @@ int main() {
         CHECK(f_NewestSlot(l_strDir, 3) == -1, "with no files, there is no newest slot");
         CHECK(!f_SlotExists(l_strDir, 2), "slot 2 reports as absent before it is written");
 
-        MetaSaveData l_oMeta;
+        sMetaSaveData l_oMeta;
         l_oMeta.m_iCurrentBeat = 3;
         l_oMeta.m_setStoryFlags = {"beat_02_tutorial_done"};
         l_oMeta.m_vUnlockedStages = {"stage_01", "stage_02"};
-        RunSaveData l_oRun;
+        sRunSaveData l_oRun;
         l_oRun.m_strCurrentStageId = "stage_02";
         l_oRun.m_oPlayer.m_iHp = 77; l_oRun.m_oPlayer.m_iMaxhp = 130; l_oRun.m_oPlayer.m_iGold = 55; l_oRun.m_oPlayer.m_iLv = 3;
         l_oRun.m_oPlayer.m_vInv = {"potion_red", "gem_atk"};
@@ -108,7 +108,7 @@ int main() {
         CHECK(f_SlotExists(l_strDir, 1), "slot 1 exists after writing");
         CHECK(f_FirstEmptySlot(l_strDir, 3) == 2, "the next empty slot advances to 2");
 
-        SlotSummary l_oSum = f_SummarizeSlot(l_strDir, 1);
+        sSlotSummary l_oSum = f_SummarizeSlot(l_strDir, 1);
         CHECK(l_oSum.m_bExists, "summarizeSlot reports the slot as occupied");
         CHECK(l_oSum.m_iLv == 3 && l_oSum.m_iGold == 55 && l_oSum.m_iHp == 77,
               "summary carries the player's level/gold/hp for the Continue row");
@@ -118,7 +118,7 @@ int main() {
         CHECK(l_oSum.m_strSavedAt == "2026-09-10 12:00:00", "summary carries the saved-at stamp");
         CHECK(f_SummarizeSlot(l_strDir, 2).m_bExists == false, "an unwritten slot summarizes as empty");
 
-        MetaSaveData l_oMeta2; RunSaveData l_oRun2; int l_iPlaySec = 0; std::string l_strStamp;
+        sMetaSaveData l_oMeta2; sRunSaveData l_oRun2; int l_iPlaySec = 0; std::string l_strStamp;
         CHECK(f_ReadSlotSave(l_strDir, 1, l_oMeta2, l_oRun2, &l_iPlaySec, &l_strStamp), "readSlotSave succeeds");
         CHECK(l_oMeta2.m_vUnlockedStages.size() == 2 && l_oMeta2.m_iCurrentBeat == 3,
               "meta progress (story flags/stages) survives the slot round-trip");
@@ -140,10 +140,10 @@ int main() {
 
     // ---------------------------------------------------------------- title state machine
     {
-        TitleScreen l_oT;
+        cTitleScreen l_oT;
         l_oT.f_Open();
         CHECK(l_oT.f_IsOpen(), "open() shows the title");
-        CHECK(l_oT.f_Page() == TitlePage::Menu, "the title opens on the Menu page");
+        CHECK(l_oT.f_Page() == eTitlePage::Menu, "the title opens on the Menu page");
         CHECK(l_oT.f_MenuSelection() == 0, "the Menu starts on New Game");
 
         // Menu navigation wraps (3 items: New Game / Continue / Settings).
@@ -154,21 +154,21 @@ int main() {
         CHECK(l_oT.f_MenuSelection() == 0, "menu selection wraps past the last item");
 
         // Continue page: parks the cursor on the first slot that actually has a save.
-        std::vector<SlotSummary> l_vSums(3);
+        std::vector<sSlotSummary> l_vSums(3);
         for (int l_iI = 0; l_iI < 3; l_iI++) { l_vSums[l_iI].m_iSlot = l_iI + 1; l_vSums[l_iI].m_bExists = false; }
         l_vSums[1].m_bExists = true;      // slot 2 exists
         l_oT.f_SetSummaries(l_vSums);
         l_oT.f_SetSlotCount(3);
-        TitleAction l_eA = l_oT.f_Activate();          // menuSel == 0 -> New Game
-        CHECK(l_eA == TitleAction::NewGame, "activating the first Menu row asks for New Game");
+        eTitleAction l_eA = l_oT.f_Activate();          // menuSel == 0 -> New Game
+        CHECK(l_eA == eTitleAction::NewGame, "activating the first Menu row asks for New Game");
 
-        l_oT.f_SetPage(TitlePage::Continue);
-        CHECK(l_oT.f_Page() == TitlePage::Continue, "setPage switches to Continue");
+        l_oT.f_SetPage(eTitlePage::Continue);
+        CHECK(l_oT.f_Page() == eTitlePage::Continue, "setPage switches to Continue");
         CHECK(l_oT.f_SlotSelection() == 1, "Continue parks on the first slot that has a save (slot 2)");
         CHECK(l_oT.f_SelectedSlotNumber() == 2, "selectedSlotNumber is 1-based");
         CHECK(l_oT.f_SelectedSlotExists(), "the parked slot is reported as playable");
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::LoadSlot, "activating a Continue row asks to load that slot");
+        CHECK(l_eA == eTitleAction::LoadSlot, "activating a Continue row asks to load that slot");
         CHECK(l_oT.f_PendingSlot() == 2, "pendingSlot carries the highlighted slot number");
 
         // Vertical navigation clamps inside the list (no wrap).
@@ -180,46 +180,46 @@ int main() {
         CHECK(l_oT.f_SlotSelection() == 0, "slot selection clamps at the first slot");
 
         // Nothing to load: the Game is expected to keep the title open (empty slot).
-        l_oT.f_SetSummaries(std::vector<SlotSummary>(3));
+        l_oT.f_SetSummaries(std::vector<sSlotSummary>(3));
         CHECK(l_oT.f_FirstPlayableSlot() == -1, "with no saves there is no playable slot");
         CHECK(!l_oT.f_SelectedSlotExists(), "an empty slot is not reported as playable");
 
         // Settings page: language rows. Moving only changes the highlight -- activate()/tap is
         // needed to open the "switch to XXX?" dialog, and only confirming it actually applies
         // the language (see the dedicated confirm-dialog test block below for the full flow).
-        l_oT.f_SetPage(TitlePage::Settings);
-        CHECK(l_oT.f_Page() == TitlePage::Settings, "setPage switches to Settings");
+        l_oT.f_SetPage(eTitlePage::Settings);
+        CHECK(l_oT.f_Page() == eTitlePage::Settings, "setPage switches to Settings");
         l_oT.f_SetLanguageCount(2);
         l_oT.f_SetLanguageIndex(0);
         l_eA = l_oT.f_MoveVertical(1);
-        CHECK(l_eA == TitleAction::None, "moving the highlight alone does not apply the language");
+        CHECK(l_eA == eTitleAction::None, "moving the highlight alone does not apply the language");
         CHECK(l_oT.f_SettingsSelection() == 1, "the highlighted row follows the move");
         CHECK(l_oT.f_LanguageIndex() == 0, "the active language is unchanged until confirmed");
         l_eA = l_oT.f_MoveHorizontal(1);
-        CHECK(l_eA == TitleAction::None, "left/right also just moves the highlight");
+        CHECK(l_eA == eTitleAction::None, "left/right also just moves the highlight");
         CHECK(l_oT.f_SettingsSelection() == 0, "the highlight wraps with left/right");
 
         // Esc goes Back to the Menu from a sub-page.
         l_eA = l_oT.f_Cancel();
-        CHECK(l_eA == TitleAction::Back && l_oT.f_Page() == TitlePage::Menu, "cancel returns to the Menu");
+        CHECK(l_eA == eTitleAction::Back && l_oT.f_Page() == eTitlePage::Menu, "cancel returns to the Menu");
         l_eA = l_oT.f_Cancel();
-        CHECK(l_eA == TitleAction::None, "cancel on the Menu itself is left to the caller");
+        CHECK(l_eA == eTitleAction::None, "cancel on the Menu itself is left to the caller");
 
         // Clicks by row (the UI lists rows in keyboard-cursor order; -1 = Back).
-        CHECK(l_oT.f_ClickRow(7) == TitleAction::None, "a row past the menu does nothing");
+        CHECK(l_oT.f_ClickRow(7) == eTitleAction::None, "a row past the menu does nothing");
         l_oT.f_HoverRow(2);
         CHECK(l_oT.f_MenuSelection() == 2, "hovering moves the highlight only");
         l_eA = l_oT.f_ClickRow(1);
-        CHECK(l_eA == TitleAction::OpenContinue, "tapping Continue opens the Continue page");
-        CHECK(l_oT.f_Page() == TitlePage::Continue, "the tap actually changed the page");
+        CHECK(l_eA == eTitleAction::OpenContinue, "tapping Continue opens the Continue page");
+        CHECK(l_oT.f_Page() == eTitlePage::Continue, "the tap actually changed the page");
         l_eA = l_oT.f_ClickRow(-1);
-        CHECK(l_eA == TitleAction::Back, "tapping Back returns to the Menu");
+        CHECK(l_eA == eTitleAction::Back, "tapping Back returns to the Menu");
 
         // Settings tap opens the "switch to XXX?" dialog rather than applying instantly.
-        l_oT.f_SetPage(TitlePage::Settings);
+        l_oT.f_SetPage(eTitlePage::Settings);
         l_oT.f_SetLanguageCount(2);
         l_eA = l_oT.f_ClickRow(1);
-        CHECK(l_eA == TitleAction::AskLanguageChange && l_oT.f_LanguageConfirmOpen(),
+        CHECK(l_eA == eTitleAction::AskLanguageChange && l_oT.f_LanguageConfirmOpen(),
               "tapping a language row opens the confirm dialog instead of applying it");
         CHECK(l_oT.f_LanguageIndex() == 0, "the active language has not changed yet");
         CHECK(l_oT.f_LanguageConfirmIndex() == 1, "the dialog names the tapped row");
@@ -227,52 +227,52 @@ int main() {
 
         // Slot count is clamped to what the Continue page lists (8 rows).
         l_oT.f_SetSlotCount(99);
-        CHECK(l_oT.f_SlotCount() == TitleScreen::m_iMaxSlots, "slotCount clamps to the page max");
+        CHECK(l_oT.f_SlotCount() == cTitleScreen::m_iMaxSlots, "slotCount clamps to the page max");
     }
 
     // ------------------------------------------------- empty-slot "start a new game?" prompt
     // (owner's report: activating an empty Continue slot used to do nothing at all)
     {
-        TitleScreen l_oT;
+        cTitleScreen l_oT;
         l_oT.f_Open();
         l_oT.f_SetSlotCount(3);
-        std::vector<SlotSummary> l_vSums(3);
+        std::vector<sSlotSummary> l_vSums(3);
         for (int l_iI = 0; l_iI < 3; l_iI++) { l_vSums[l_iI].m_iSlot = l_iI + 1; l_vSums[l_iI].m_bExists = false; }
         l_vSums[0].m_bExists = true;                  // slot 1 filled, slots 2-3 empty
         l_oT.f_SetSummaries(l_vSums);
-        l_oT.f_SetPage(TitlePage::Continue);
+        l_oT.f_SetPage(eTitlePage::Continue);
         CHECK(l_oT.f_SlotSelection() == 0, "Continue parks on the filled slot 1");
 
-        TitleAction l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::LoadSlot, "a FILLED slot still loads directly");
+        eTitleAction l_eA = l_oT.f_Activate();
+        CHECK(l_eA == eTitleAction::LoadSlot, "a FILLED slot still loads directly");
         CHECK(!l_oT.f_NewGameConfirmOpen(), "no prompt for a filled slot");
 
         l_oT.f_MoveVertical(1);                      // -> slot 2 (empty)
         CHECK(l_oT.f_SelectedSlotNumber() == 2, "cursor moved to empty slot 2");
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::AskNewGameInSlot, "activating an EMPTY slot asks for confirmation");
+        CHECK(l_eA == eTitleAction::AskNewGameInSlot, "activating an EMPTY slot asks for confirmation");
         CHECK(l_oT.f_NewGameConfirmOpen(), "the confirm prompt is open");
         CHECK(l_oT.f_NewGameConfirmSlot() == 2, "the prompt names the slot the player picked");
         CHECK(l_oT.f_NewGameConfirmYesSelected(), "Yes is armed by default");
         CHECK(l_oT.f_PendingSlot() == 2, "pendingSlot points at the chosen slot");
 
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::StartNewGameInSlot, "Yes asks to start a new game in that slot");
+        CHECK(l_eA == eTitleAction::StartNewGameInSlot, "Yes asks to start a new game in that slot");
         CHECK(!l_oT.f_NewGameConfirmOpen(), "answering closes the prompt");
         CHECK(l_oT.f_PendingSlot() == 2, "pendingSlot survives the answer");
 
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::AskNewGameInSlot, "the prompt re-opens for the next attempt");
+        CHECK(l_eA == eTitleAction::AskNewGameInSlot, "the prompt re-opens for the next attempt");
         l_oT.f_SetNewGameConfirmYesSelected(false);
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::DismissNewGameConfirm, "No dismisses the prompt");
+        CHECK(l_eA == eTitleAction::DismissNewGameConfirm, "No dismisses the prompt");
         CHECK(!l_oT.f_NewGameConfirmOpen(), "No closes the prompt");
 
         l_oT.f_Activate();                           // re-open, then leave with Esc
         l_eA = l_oT.f_Cancel();
-        CHECK(l_eA == TitleAction::DismissNewGameConfirm, "Esc dismisses the prompt");
+        CHECK(l_eA == eTitleAction::DismissNewGameConfirm, "Esc dismisses the prompt");
         CHECK(!l_oT.f_NewGameConfirmOpen(), "Esc closes the prompt");
-        CHECK(l_oT.f_Page() == TitlePage::Continue, "Esc on the prompt does not leave the Continue page");
+        CHECK(l_oT.f_Page() == eTitlePage::Continue, "Esc on the prompt does not leave the Continue page");
 
         l_oT.f_Activate();
         const bool l_bArmed = l_oT.f_NewGameConfirmYesSelected();
@@ -284,15 +284,15 @@ int main() {
         // Taps: only the two answers are live while the prompt is up.
         l_oT.f_SetNewGameConfirmYesSelected(true);
         l_eA = l_oT.f_AnswerConfirm(false);
-        CHECK(l_eA == TitleAction::DismissNewGameConfirm, "tapping No dismisses the prompt");
+        CHECK(l_eA == eTitleAction::DismissNewGameConfirm, "tapping No dismisses the prompt");
         l_oT.f_Activate();                           // re-open
         l_eA = l_oT.f_AnswerConfirm(true);
-        CHECK(l_eA == TitleAction::StartNewGameInSlot, "tapping Yes starts the new game");
+        CHECK(l_eA == eTitleAction::StartNewGameInSlot, "tapping Yes starts the new game");
         l_oT.f_Activate();                           // re-open
         l_eA = l_oT.f_ClickRow(-1);
-        CHECK(l_eA == TitleAction::None, "taps outside the prompt are ignored while it is open");
+        CHECK(l_eA == eTitleAction::None, "taps outside the prompt are ignored while it is open");
         CHECK(l_oT.f_NewGameConfirmOpen(), "the prompt survives a stray tap");
-        CHECK(l_oT.f_ClickRow(0) == TitleAction::None && l_oT.f_NewGameConfirmOpen(),
+        CHECK(l_oT.f_ClickRow(0) == eTitleAction::None && l_oT.f_NewGameConfirmOpen(),
               "a tap on a row behind the prompt does not start a game");
     }
 
@@ -300,43 +300,43 @@ int main() {
     // (a single tap/Enter used to apply a language instantly -- one wrong tap away from
     // stranding a touch/mobile player with no keyboard/Esc to undo it)
     {
-        TitleScreen l_oT;
+        cTitleScreen l_oT;
         l_oT.f_Open();
         l_oT.f_SetLanguageCount(3);
         l_oT.f_SetLanguageIndex(0);
-        l_oT.f_SetPage(TitlePage::Settings);
+        l_oT.f_SetPage(eTitlePage::Settings);
 
         // Keyboard: move the highlight, then Enter opens the dialog (does not apply yet).
         l_oT.f_MoveVertical(1);
         CHECK(l_oT.f_SettingsSelection() == 1, "cursor moved to row 1");
-        TitleAction l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::AskLanguageChange, "Enter on a language row asks for confirmation");
+        eTitleAction l_eA = l_oT.f_Activate();
+        CHECK(l_eA == eTitleAction::AskLanguageChange, "Enter on a language row asks for confirmation");
         CHECK(l_oT.f_LanguageConfirmOpen(), "the confirm prompt is open");
         CHECK(l_oT.f_LanguageConfirmIndex() == 1, "the prompt names the row the player picked");
         CHECK(l_oT.f_LanguageConfirmYesSelected(), "Yes is armed by default");
         CHECK(l_oT.f_LanguageIndex() == 0, "the active language has not changed yet");
 
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::SetLanguage, "Yes asks the caller to apply + persist the language");
+        CHECK(l_eA == eTitleAction::SetLanguage, "Yes asks the caller to apply + persist the language");
         CHECK(!l_oT.f_LanguageConfirmOpen(), "answering closes the prompt");
         CHECK(l_oT.f_LanguageIndex() == 1, "the language index now follows the confirmed row");
 
         // No leaves the active language untouched.
         l_oT.f_MoveVertical(1);                      // -> row 2
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::AskLanguageChange, "the prompt re-opens for the next row");
+        CHECK(l_eA == eTitleAction::AskLanguageChange, "the prompt re-opens for the next row");
         l_oT.f_SetLanguageConfirmYesSelected(false);
         l_eA = l_oT.f_Activate();
-        CHECK(l_eA == TitleAction::DismissLanguageConfirm, "No dismisses the prompt");
+        CHECK(l_eA == eTitleAction::DismissLanguageConfirm, "No dismisses the prompt");
         CHECK(!l_oT.f_LanguageConfirmOpen(), "No closes the prompt");
         CHECK(l_oT.f_LanguageIndex() == 1, "declining leaves the previously-applied language alone");
 
         // Esc (no keyboard on web/touch, but still must work on desktop) also dismisses it.
         l_oT.f_Activate();                            // re-open (row 2, Yes armed again by default)
         l_eA = l_oT.f_Cancel();
-        CHECK(l_eA == TitleAction::DismissLanguageConfirm, "Esc dismisses the prompt");
+        CHECK(l_eA == eTitleAction::DismissLanguageConfirm, "Esc dismisses the prompt");
         CHECK(!l_oT.f_LanguageConfirmOpen(), "Esc closes the prompt");
-        CHECK(l_oT.f_Page() == TitlePage::Settings, "Esc on the prompt does not leave the Settings page");
+        CHECK(l_oT.f_Page() == eTitlePage::Settings, "Esc on the prompt does not leave the Settings page");
         CHECK(l_oT.f_LanguageIndex() == 1, "Esc does not apply the pending language");
 
         // Left/right and up/down both toggle the armed answer while the prompt is open.
@@ -351,18 +351,18 @@ int main() {
         // testable "No" button so a touch player (no keyboard, no Esc) is never stuck on it.
         l_oT.f_SetLanguageConfirmYesSelected(true);
         l_eA = l_oT.f_AnswerConfirm(false);
-        CHECK(l_eA == TitleAction::DismissLanguageConfirm, "tapping No dismisses the prompt");
+        CHECK(l_eA == eTitleAction::DismissLanguageConfirm, "tapping No dismisses the prompt");
         CHECK(!l_oT.f_LanguageConfirmOpen(), "tapping No actually closed it (mobile is not stuck)");
         CHECK(l_oT.f_LanguageIndex() == 1, "tapping No did not change the language");
 
         l_oT.f_MoveVertical(1); l_oT.f_Activate();         // re-open on a different row
         l_eA = l_oT.f_AnswerConfirm(true);
-        CHECK(l_eA == TitleAction::SetLanguage, "tapping Yes applies the language");
+        CHECK(l_eA == eTitleAction::SetLanguage, "tapping Yes applies the language");
         CHECK(l_oT.f_LanguageIndex() == l_oT.f_SettingsSelection(), "the confirmed row is now active");
 
         // Settings itself also has a touch-reachable way out (title.rml's Back button).
         l_eA = l_oT.f_ClickRow(-1);
-        CHECK(l_eA == TitleAction::Back && l_oT.f_Page() == TitlePage::Menu,
+        CHECK(l_eA == eTitleAction::Back && l_oT.f_Page() == eTitlePage::Menu,
               "tapping Back on Settings returns to the Menu");
     }
 
@@ -389,74 +389,74 @@ int main() {
         }
 
         // Settings persistence round trip.
-        GameSettings l_oS;
+        sGameSettings l_oS;
         l_oS.m_strArtStyle = "dark16";
         CHECK(f_GameSettingsFromJson(f_ToJson(l_oS)).m_strArtStyle == "dark16", "artStyle survives settings.json");
         CHECK(f_GameSettingsFromJson(nlohmann::json::object()).m_strArtStyle.empty(), "a missing artStyle = original");
         // System > Debug: gameplay's settings (docs/gameplay/29 §2): kept as written; none written when nothing changed
         l_oS.m_jGameplayDebug = {{"viewMode", "firstPerson"}, {"camera", {{"eyeHeight", 2.5}, {"back", 1.75}}}};   // name-ok: the file's own words
         CHECK(f_GameSettingsFromJson(f_ToJson(l_oS)).m_jGameplayDebug == l_oS.m_jGameplayDebug, "gameplayDebug survives settings.json");
-        CHECK(!f_ToJson(GameSettings{}).contains("gameplayDebug"), "no gameplayDebug written while nothing changed");   // name-ok
+        CHECK(!f_ToJson(sGameSettings{}).contains("gameplayDebug"), "no gameplayDebug written while nothing changed");   // name-ok
         CHECK(f_GameSettingsFromJson(nlohmann::json::object()).m_jGameplayDebug.empty(), "a missing gameplayDebug = stage3d.json's");
 
-        TitleScreen l_oT;
+        cTitleScreen l_oT;
         l_oT.f_SetLanguageCount(2);
         l_oT.f_SetStyleCount(1);
         CHECK(l_oT.f_SettingsRowCount() == 2, "only the original style: no style rows on Settings");
         l_oT.f_SetStyleCount(3);
         CHECK(l_oT.f_SettingsRowCount() == 5, "3 styles: 2 language rows + 3 style rows");
         l_oT.f_Open();
-        l_oT.f_SetPage(TitlePage::Settings);
+        l_oT.f_SetPage(eTitlePage::Settings);
 
         // A style row (row 2+ = style index row-2) asks first, with no change yet.
-        TitleAction l_eA = l_oT.f_ClickRow(3);
-        CHECK(l_eA == TitleAction::AskStyleChange && l_oT.f_StyleConfirmOpen() && l_oT.f_StyleConfirmIndex() == 1,
+        eTitleAction l_eA = l_oT.f_ClickRow(3);
+        CHECK(l_eA == eTitleAction::AskStyleChange && l_oT.f_StyleConfirmOpen() && l_oT.f_StyleConfirmIndex() == 1,
               "tapping a style row opens the restart prompt for that style");
         CHECK(l_oT.f_StyleIndex() == 0 && !l_oT.f_LanguageConfirmOpen(), "nothing changes while the prompt is up");
-        CHECK(l_oT.f_ClickRow(0) == TitleAction::None, "rows ignore taps while the prompt is up");
+        CHECK(l_oT.f_ClickRow(0) == eTitleAction::None, "rows ignore taps while the prompt is up");
         l_eA = l_oT.f_AnswerConfirm(false);
-        CHECK(l_eA == TitleAction::DismissStyleConfirm && l_oT.f_StyleIndex() == 0, "No keeps the current style");
+        CHECK(l_eA == eTitleAction::DismissStyleConfirm && l_oT.f_StyleIndex() == 0, "No keeps the current style");
 
         l_oT.f_ClickRow(4);
         l_eA = l_oT.f_Cancel();
-        CHECK(l_eA == TitleAction::DismissStyleConfirm && !l_oT.f_StyleConfirmOpen() && l_oT.f_Page() == TitlePage::Settings,
+        CHECK(l_eA == eTitleAction::DismissStyleConfirm && !l_oT.f_StyleConfirmOpen() && l_oT.f_Page() == eTitlePage::Settings,
               "Esc closes the prompt and stays on Settings");
 
         l_oT.f_ClickRow(4);
         l_eA = l_oT.f_AnswerConfirm(true);
-        CHECK(l_eA == TitleAction::SetArtStyle && l_oT.f_StyleIndex() == 2, "Yes chooses the style (caller persists it)");
+        CHECK(l_eA == eTitleAction::SetArtStyle && l_oT.f_StyleIndex() == 2, "Yes chooses the style (caller persists it)");
 
         // The web's Download format rows (docs/engine/26 §4.6) come after the styles; one format alone = no rows.
         l_oT.f_SetFormatRows(1, 0);
         CHECK(l_oT.f_FormatCount() == 0 && l_oT.f_SettingsRowCount() == 5, "WebP alone: no format rows");
         l_oT.f_SetFormatRows(3, 0);
         CHECK(l_oT.f_SettingsRowCount() == 8, "3 formats: 2 language + 3 style + 3 format rows");
-        CHECK(l_oT.f_ClickRow(5) == TitleAction::None && !l_oT.f_FormatConfirmOpen(), "the format in use: nothing to ask");
+        CHECK(l_oT.f_ClickRow(5) == eTitleAction::None && !l_oT.f_FormatConfirmOpen(), "the format in use: nothing to ask");
         l_eA = l_oT.f_ClickRow(7);
-        CHECK(l_eA == TitleAction::AskFormatChange && l_oT.f_FormatConfirmOpen() && l_oT.f_FormatConfirmRow() == 2,
+        CHECK(l_eA == eTitleAction::AskFormatChange && l_oT.f_FormatConfirmOpen() && l_oT.f_FormatConfirmRow() == 2,
               "another format asks first (the game restarts)");
-        CHECK(l_oT.f_AnswerConfirm(false) == TitleAction::DismissFormatConfirm && l_oT.f_FormatRow() == 0, "No keeps the format");
+        CHECK(l_oT.f_AnswerConfirm(false) == eTitleAction::DismissFormatConfirm && l_oT.f_FormatRow() == 0, "No keeps the format");
         l_oT.f_ClickRow(6);
-        CHECK(l_oT.f_Cancel() == TitleAction::DismissFormatConfirm && l_oT.f_Page() == TitlePage::Settings, "Esc closes it, stays on Settings");
+        CHECK(l_oT.f_Cancel() == eTitleAction::DismissFormatConfirm && l_oT.f_Page() == eTitlePage::Settings, "Esc closes it, stays on Settings");
         l_oT.f_ClickRow(6);
-        CHECK(l_oT.f_AnswerConfirm(true) == TitleAction::SetDownloadFormat && l_oT.f_FormatRow() == 1, "Yes chooses it (caller saves, relaunches)");
+        CHECK(l_oT.f_AnswerConfirm(true) == eTitleAction::SetDownloadFormat && l_oT.f_FormatRow() == 1, "Yes chooses it (caller saves, relaunches)");
         // Settings > Graphics (docs/engine/27): rows after the formats; each one acts at once (no prompt).
         l_oT.f_SetGraphicsRows(6);
         CHECK(l_oT.f_SettingsRowCount() == 14, "2 language + 3 style + 3 format + 6 graphics rows");
-        CHECK(l_oT.f_ClickRow(9) == TitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 1 && !l_oT.f_AnyConfirmOpen(),
+        CHECK(l_oT.f_ClickRow(9) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 1 && !l_oT.f_AnyConfirmOpen(),
               "a graphics row: its option's next choice, no prompt");
-        CHECK(l_oT.f_ClickRow(7) == TitleAction::AskFormatChange, "the last format row is still a format row");
+        CHECK(l_oT.f_ClickRow(7) == eTitleAction::AskFormatChange, "the last format row is still a format row");
         l_oT.f_Cancel();
         l_oT.f_SetGraphicsRows(0);
         l_oT.f_SetFormatRows(0, 0);
 
         // A language row still opens the language prompt, not the style one.
         l_eA = l_oT.f_ClickRow(1);
-        CHECK(l_eA == TitleAction::AskLanguageChange && !l_oT.f_StyleConfirmOpen(), "language rows are unaffected");
+        CHECK(l_eA == eTitleAction::AskLanguageChange && !l_oT.f_StyleConfirmOpen(), "language rows are unaffected");
         l_oT.f_Cancel();
 
         // Keyboard: the cursor walks languages then styles, and wraps.
-        l_oT.f_SetPage(TitlePage::Settings);
+        l_oT.f_SetPage(eTitlePage::Settings);
         for (int l_iI = 0; l_iI < 4; l_iI++) l_oT.f_MoveVertical(1);
         CHECK(l_oT.f_SettingsSelection() == (l_oT.f_LanguageIndex() + 4) % 5, "the cursor reaches the style rows");
         l_oT.f_SetStyleIndex(7);

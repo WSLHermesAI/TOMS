@@ -8,10 +8,10 @@
 
 namespace atlas {
 
-struct XmlNode {
+struct sXmlNode {
     std::string m_strName;
     std::vector<std::pair<std::string, std::string>> m_vAttrs;
-    std::vector<std::unique_ptr<XmlNode>> m_vChildren;
+    std::vector<std::unique_ptr<sXmlNode>> m_vChildren;
     std::string m_strText;
 
     const std::string* f_Attr(const std::string& l_strKey) const {
@@ -25,7 +25,7 @@ struct XmlNode {
 };
 
 // Returns the root element, or null with *err set.
-std::unique_ptr<XmlNode> f_ParseXml(const std::string& l_strBytes, std::string* l_pErr = nullptr);
+std::unique_ptr<sXmlNode> f_ParseXml(const std::string& l_strBytes, std::string* l_pErr = nullptr);
 std::string f_XmlEscape(const std::string& l_strS);
 
 }  // namespace atlas

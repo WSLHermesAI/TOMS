@@ -5,7 +5,7 @@
 // paints with QPainter (CanvasView).
 #if TOMS_ATLAS_GAME_RENDERER
 #include "GameCanvasView.h"
-using AtlasCanvasBase = GameCanvasView;
+using AtlasCanvasBase = cGameCanvasView;
 #else
 #include "CanvasView.h"
 using AtlasCanvasBase = CanvasView;
@@ -15,7 +15,7 @@ using AtlasCanvasBase = CanvasView;
 #include <QRect>
 #include <QVector>
 
-class AtlasDocument;
+class cAtlasDocument;
 
 // Sprite edit mode: one sprite alone at its original size, with its child sprites.
 //   - drag on empty pixels: draw a new child rect (asks for the name)
@@ -25,14 +25,14 @@ class AtlasDocument;
 //     Esc goes back up to the parent, and from an image sprite back to the atlas
 // Every coordinate snaps to whole pixels (the pivot to half pixels) and is committed on release
 // as one undo step.
-class SpriteEditCanvas : public AtlasCanvasBase
+class cSpriteEditCanvas : public AtlasCanvasBase
 {
     Q_OBJECT
 
 public:
     // Drawn with the game's renderer (GameCanvasView) unless the setting "preview/gameRenderer" is off.
-    explicit SpriteEditCanvas(AtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
-    ~SpriteEditCanvas() override;
+    explicit cSpriteEditCanvas(cAtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    ~cSpriteEditCanvas() override;
 
     QString f_Target() const { return m_oTarget; }
     void f_SetTarget(const QString& l_oName);
@@ -46,8 +46,8 @@ protected:
     QSize f_ContentSize() const override { return m_oImage.size(); }
     void f_PaintContent(QPainter& l_oP) override;
 #if TOMS_ATLAS_GAME_RENDERER
-    void f_PaintGameScene(const GameScene& l_oS) override;   // the image, as the game samples it
-    void f_GameRendererChanged(toms::next::BgfxRenderer* l_pRen) override { m_oTex.f_Attach(l_pRen); }
+    void f_PaintGameScene(const sGameScene& l_oS) override;   // the image, as the game samples it
+    void f_GameRendererChanged(toms::next::cBgfxRenderer* l_pRen) override { m_oTex.f_Attach(l_pRen); }
 #endif
     void mousePressEvent(QMouseEvent* l_pE) override;
     void mouseMoveEvent(QMouseEvent* l_pE) override;
@@ -57,18 +57,18 @@ protected:
     void contextMenuEvent(QContextMenuEvent* l_pE) override;
 
 private:
-    struct Child {
+    struct sChild {
         QString m_oName;
         QRect m_oRect;   // in the target's pixels
     };
 
     void f_Reload();
-    QVector<Child> f_Children() const;
+    QVector<sChild> f_Children() const;
     // The sprite whose pivot and 9-slice are shown: the current child, or the target itself.
     QString f_Focus() const;
     QRect f_FocusRect() const;
     QPointF f_PivotPoint(const QString& l_oName, const QRect& l_oR) const;   // content coordinates
-    int f_ChildAt(const QVector<Child>& l_oKids, const QPointF& l_oC) const;
+    int f_ChildAt(const QVector<sChild>& l_oKids, const QPointF& l_oC) const;
     int f_HandleAt(const QRect& l_oR, const QPointF& l_oWidgetPos) const;     // 0..7 clockwise from top-left, -1
     int f_SplitAt(const QPointF& l_oWidgetPos) const;                       // 0 left, 1 right, 2 top, 3 bottom, -1
     QPointF f_HandlePos(const QRect& l_oR, int l_iHandle) const;              // widget coordinates
@@ -77,13 +77,13 @@ private:
     void f_CommitDrag();
     void f_Nudge(int l_iDx, int l_iDy);
 
-    enum class Drag { None, Create, Move, Resize, Pivot, Split };
+    enum class eDrag { None, Create, Move, Resize, Pivot, Split };
 
-    AtlasDocument* m_pDoc;
+    cAtlasDocument* m_pDoc;
     QString m_oTarget;
     QImage m_oImage;
 
-    Drag m_eDrag = Drag::None;
+    eDrag m_eDrag = eDrag::None;
     QString m_oDragName;
     QPointF m_oPressContent;
     QRect m_oStartRect, m_oLiveRect;
@@ -92,6 +92,6 @@ private:
     int m_arrLiveSplit[4] = {0, 0, 0, 0};
     QPointF m_oLivePivot;   // 0..1 of the focus rect
 #if TOMS_ATLAS_GAME_RENDERER
-    GameTextures m_oTex;   // the image as a game-renderer texture
+    cGameTextures m_oTex;   // the image as a game-renderer texture
 #endif
 };

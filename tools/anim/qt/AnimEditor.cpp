@@ -59,7 +59,7 @@
 #include <cmath>
 #include <functional>
 
-using toms::anim::Node;
+using toms::anim::sNode;
 
 namespace {
 
@@ -69,7 +69,7 @@ QAction* f_MakeAction(QObject* l_pParent, const QString& l_oText, const QKeySequ
 {
     auto* l_pA = new QAction(l_oText, l_pParent);
     if (!l_oKey.isEmpty()) l_pA->setShortcut(l_oKey);
-    if (l_iIcon >= 0) l_pA->setIcon(Icons::f_Icon(Icons::Id(l_iIcon)));
+    if (l_iIcon >= 0) l_pA->setIcon(Icons::f_Icon(Icons::eId(l_iIcon)));
     return l_pA;
 }
 
@@ -77,28 +77,28 @@ bool f_SelftestRunning() { return qApp && qApp->property("toms.selftest").toBool
 
 }  // namespace
 
-QSettings AnimEditor::f_Settings() { return QSettings(QStringLiteral("TOMS"), QStringLiteral("AnimEditor")); }
+QSettings cAnimEditor::f_Settings() { return QSettings(QStringLiteral("TOMS"), QStringLiteral("AnimEditor")); }
 
-AnimEditor::AnimEditor(QMainWindow* l_pHost)
+cAnimEditor::cAnimEditor(QMainWindow* l_pHost)
     : QObject(l_pHost)
     , m_pHost(l_pHost)
-    , m_pDoc(new AnimDocument(this))
-    , m_pViewport(new AnimViewport(m_pDoc, GameCanvasView::f_GameRendererWanted(QStringLiteral("AnimEditor")), l_pHost))
+    , m_pDoc(new cAnimDocument(this))
+    , m_pViewport(new cAnimViewport(m_pDoc, cGameCanvasView::f_GameRendererWanted(QStringLiteral("AnimEditor")), l_pHost))
 {
-    m_pTransport = new AnimTransport(m_pDoc, l_pHost);
+    m_pTransport = new cAnimTransport(m_pDoc, l_pHost);
     f_CreateActions();
     f_CreateDocks();
     f_CreateMenus();
     f_CreateToolBars();
     m_pKeys->f_SetSpriteSource([this] { return m_pSprites->f_SelectedSprites(); });
 
-    connect(m_pDoc, &AnimDocument::f_DirtyChanged, this, &AnimEditor::f_TitleChanged);
-    connect(m_pDoc, &AnimDocument::f_FilePathChanged, this, &AnimEditor::f_TitleChanged);
-    connect(m_pDoc, &AnimDocument::f_SelectionChanged, this, &AnimEditor::f_UpdateActions);
-    connect(m_pDoc, &AnimDocument::f_FileChanged, this, &AnimEditor::f_UpdateActions);
-    connect(m_pDoc, &AnimDocument::f_AtlasChanged, this, &AnimEditor::f_UpdateActions);
-    connect(m_pDoc, &AnimDocument::f_Message, this, [this](const QString& l_oM) { m_pHost->statusBar()->showMessage(l_oM, 6000); });
-    connect(m_pTransport, &AnimTransport::f_EventsFired, this, [this](const QStringList& l_oNames, float l_fT) {
+    connect(m_pDoc, &cAnimDocument::f_DirtyChanged, this, &cAnimEditor::f_TitleChanged);
+    connect(m_pDoc, &cAnimDocument::f_FilePathChanged, this, &cAnimEditor::f_TitleChanged);
+    connect(m_pDoc, &cAnimDocument::f_SelectionChanged, this, &cAnimEditor::f_UpdateActions);
+    connect(m_pDoc, &cAnimDocument::f_FileChanged, this, &cAnimEditor::f_UpdateActions);
+    connect(m_pDoc, &cAnimDocument::f_AtlasChanged, this, &cAnimEditor::f_UpdateActions);
+    connect(m_pDoc, &cAnimDocument::f_Message, this, [this](const QString& l_oM) { m_pHost->statusBar()->showMessage(l_oM, 6000); });
+    connect(m_pTransport, &cAnimTransport::f_EventsFired, this, [this](const QStringList& l_oNames, float l_fT) {
         const QString l_oText = tr("event %1 at %2 s").arg(l_oNames.join(QStringLiteral(", "))).arg(l_fT, 0, 'f', 3);
         m_pHost->statusBar()->showMessage(l_oText, 3000);
         m_pProblems->f_AppendLog(l_oText);
@@ -110,27 +110,27 @@ AnimEditor::AnimEditor(QMainWindow* l_pHost)
         m_pTransport->f_Pause();
         m_pHost->statusBar()->showMessage(tr("Playback paused for the edit: keys go to the frame on screen"), 4000);
     };
-    connect(m_pViewport, &AnimViewport::f_DragStarted, this, l_fnPauseForEdit);
-    connect(m_pDoc, &AnimDocument::f_AboutToEdit, this, l_fnPauseForEdit);
-    connect(m_pViewport, &AnimViewport::f_ToolChanged, this, [this](AnimViewport::Tool l_eT) {
-        (l_eT == AnimViewport::Tool::Move ? m_pMoveAct : l_eT == AnimViewport::Tool::Rotate ? m_pRotateAct : m_pScaleAct)->setChecked(true);
+    connect(m_pViewport, &cAnimViewport::f_DragStarted, this, l_fnPauseForEdit);
+    connect(m_pDoc, &cAnimDocument::f_AboutToEdit, this, l_fnPauseForEdit);
+    connect(m_pViewport, &cAnimViewport::f_ToolChanged, this, [this](cAnimViewport::eTool l_eT) {
+        (l_eT == cAnimViewport::eTool::Move ? m_pMoveAct : l_eT == cAnimViewport::eTool::Rotate ? m_pRotateAct : m_pScaleAct)->setChecked(true);
     });
-    connect(m_pDoc, &AnimDocument::f_AutoKeyChanged, m_pAutoKeyAct, &QAction::setChecked);
+    connect(m_pDoc, &cAnimDocument::f_AutoKeyChanged, m_pAutoKeyAct, &QAction::setChecked);
     f_UpdateActions();
 }
 
-QString AnimEditor::f_Title() const { return m_pDoc->f_DisplayName() + QStringLiteral("[*]"); }
+QString cAnimEditor::f_Title() const { return m_pDoc->f_DisplayName() + QStringLiteral("[*]"); }
 
-QList<QDockWidget*> AnimEditor::f_Docks() const
+QList<QDockWidget*> cAnimEditor::f_Docks() const
 {
     return {m_pClips, m_pNodes, m_pSprites, m_pProps, m_pHistory, m_pKeys, m_pEvents, m_pTimeline, m_pProblems};
 }
 
 // ---- construction -------------------------------------------------------------------------------
 
-void AnimEditor::f_CreateActions()
+void cAnimEditor::f_CreateActions()
 {
-    using Id = Icons::Id;
+    using Id = Icons::eId;
     m_pNewAct = f_MakeAction(this, tr("&New"), QKeySequence::New, int(Id::New));
     m_pOpenAct = f_MakeAction(this, tr("&Open…"), QKeySequence::Open, int(Id::Open));
     m_pSaveAct = f_MakeAction(this, tr("&Save"), QKeySequence::Save, int(Id::Save));
@@ -147,10 +147,10 @@ void AnimEditor::f_CreateActions()
         const QString l_oPath = QFileDialog::getOpenFileName(m_pHost, tr("Open Animation"), f_LastDir(), tr("Animations (*.anim);;All files (*)"));
         if (!l_oPath.isEmpty()) f_OpenFile(l_oPath);
     });
-    connect(m_pSaveAct, &QAction::triggered, this, &AnimEditor::f_Save);
+    connect(m_pSaveAct, &QAction::triggered, this, &cAnimEditor::f_Save);
     connect(m_pSaveAsAct, &QAction::triggered, this, [this] { f_SaveAs(); });
-    connect(m_pAddAtlasAct, &QAction::triggered, this, &AnimEditor::f_OnAddAtlas);
-    connect(m_pReloadAtlasAct, &QAction::triggered, m_pDoc, &AnimDocument::f_ReloadAtlases);
+    connect(m_pAddAtlasAct, &QAction::triggered, this, &cAnimEditor::f_OnAddAtlas);
+    connect(m_pReloadAtlasAct, &QAction::triggered, m_pDoc, &cAnimDocument::f_ReloadAtlases);
     connect(m_pQuitAct, &QAction::triggered, m_pHost, &QWidget::close);
 
     m_pUndoAct = m_pDoc->f_UndoStack()->createUndoAction(this, tr("&Undo"));
@@ -171,18 +171,18 @@ void AnimEditor::f_CreateActions()
     m_pUpAct = f_MakeAction(this, tr("Move &Up"), QKeySequence(tr("Ctrl+Up")), int(Id::Up));
     m_pDownAct = f_MakeAction(this, tr("Move Do&wn"), QKeySequence(tr("Ctrl+Down")), int(Id::Down));
     connect(m_pAddChildAct, &QAction::triggered, this, [this] {
-        Node l_oN;
+        sNode l_oN;
         l_oN.m_strName = "node";
         m_pDoc->f_AddNode(m_pDoc->f_SelectedPath(), l_oN, tr("Add node"));
     });
     connect(m_pAddSiblingAct, &QAction::triggered, this, [this] {
         NodePath l_vP = m_pDoc->f_SelectedPath();
         if (!l_vP.empty()) l_vP.pop_back();
-        Node l_oN;
+        sNode l_oN;
         l_oN.m_strName = "node";
         m_pDoc->f_AddNode(l_vP, l_oN, tr("Add node"));
     });
-    connect(m_pAddSpriteAct, &QAction::triggered, this, &AnimEditor::f_AddSpriteNode);
+    connect(m_pAddSpriteAct, &QAction::triggered, this, &cAnimEditor::f_AddSpriteNode);
     connect(m_pDupAct, &QAction::triggered, this, [this] { m_pDoc->f_DuplicateNode(m_pDoc->f_SelectedPath()); });
     // Copy / paste nodes: the subtree as text on the system clipboard (another editor window or a text file can take it).
     m_pCutAct = f_MakeAction(this, tr("Cu&t Node"), QKeySequence::Cut, int(Id::Remove));
@@ -214,24 +214,24 @@ void AnimEditor::f_CreateActions()
     m_pMoveAct->setToolTip(tr("Move (W): drag the arrows, the centre box or a sprite; Ctrl snaps to pixels"));
     m_pRotateAct->setToolTip(tr("Rotate (E): drag the ring; Shift snaps to 15°"));
     m_pScaleAct->setToolTip(tr("Scale (R): drag the axis handles (Shift keeps proportions) or the centre box"));
-    connect(m_pMoveAct, &QAction::triggered, this, [this] { m_pViewport->f_SetTool(AnimViewport::Tool::Move); });
-    connect(m_pRotateAct, &QAction::triggered, this, [this] { m_pViewport->f_SetTool(AnimViewport::Tool::Rotate); });
-    connect(m_pScaleAct, &QAction::triggered, this, [this] { m_pViewport->f_SetTool(AnimViewport::Tool::Scale); });
+    connect(m_pMoveAct, &QAction::triggered, this, [this] { m_pViewport->f_SetTool(cAnimViewport::eTool::Move); });
+    connect(m_pRotateAct, &QAction::triggered, this, [this] { m_pViewport->f_SetTool(cAnimViewport::eTool::Rotate); });
+    connect(m_pScaleAct, &QAction::triggered, this, [this] { m_pViewport->f_SetTool(cAnimViewport::eTool::Scale); });
     m_pAutoKeyAct = f_MakeAction(this, tr("&Auto-Key"), QKeySequence(Qt::Key_N), int(Id::AutoKey));
     m_pAutoKeyAct->setCheckable(true);
     m_pAutoKeyAct->setChecked(m_pDoc->f_AutoKey());
     m_pAutoKeyAct->setToolTip(tr("Auto-key (N): edits write a key at the playhead; off, they change the rest values"));
-    connect(m_pAutoKeyAct, &QAction::toggled, m_pDoc, &AnimDocument::f_SetAutoKey);
+    connect(m_pAutoKeyAct, &QAction::toggled, m_pDoc, &cAnimDocument::f_SetAutoKey);
     m_pSnapAct = f_MakeAction(this, tr("Pixel S&nap"), QKeySequence(), int(Id::Snap));
     m_pSnapAct->setCheckable(true);
     m_pSnapAct->setToolTip(tr("Snap moves to whole pixels, rotation to degrees, scale to 0.05"));
-    connect(m_pSnapAct, &QAction::toggled, m_pViewport, &AnimViewport::f_SetSnap);
+    connect(m_pSnapAct, &QAction::toggled, m_pViewport, &cAnimViewport::f_SetSnap);
     m_pShowSkinAct = new QAction(tr("Show &Skin"), this);
     m_pShowSkinAct->setCheckable(true);
     m_pShowSkinAct->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_K));
     m_pShowSkinAct->setToolTip(tr("Over every skinned node: its mesh, its points coloured by the bones they follow, and its "
                                  "bones. Select a bone to see how much each point follows it (bright = fully, dark = not)."));
-    connect(m_pShowSkinAct, &QAction::toggled, m_pViewport, &AnimViewport::f_SetShowSkin);
+    connect(m_pShowSkinAct, &QAction::toggled, m_pViewport, &cAnimViewport::f_SetShowSkin);
     // Object / Bones: what a click in the viewport picks (docs/engine/16_MESH_ANIMATION.md).
     m_pObjectModeAct = f_MakeAction(this, tr("&Object Mode"), QKeySequence(Qt::Key_O), int(Id::SpriteNode));
     m_pObjectModeAct->setToolTip(tr("Object mode (O): a click picks a sprite; moving a skinned sprite moves its mesh and the "
@@ -253,7 +253,7 @@ void AnimEditor::f_CreateActions()
     m_pAutoWeightsAct = f_MakeAction(this, tr("Reset to &Automatic Weights"));
     m_pAutoWeightsAct->setToolTip(tr("Drop the painted weights of the selected skinned sprite (or of the skins the selected "
                                     "bone is in): the weights are made from the bones' rest positions again"));
-    connect(m_pAutoWeightsAct, &QAction::triggered, this, &AnimEditor::f_ResetWeights);
+    connect(m_pAutoWeightsAct, &QAction::triggered, this, &cAnimEditor::f_ResetWeights);
     {
         auto* l_pGroup = new QActionGroup(this);
         for (QAction* l_pA : {m_pObjectModeAct, m_pBoneModeAct, m_pLatticeModeAct, m_pWeightModeAct}) {
@@ -262,16 +262,16 @@ void AnimEditor::f_CreateActions()
         }
         m_pObjectModeAct->setChecked(true);
         connect(m_pObjectModeAct, &QAction::toggled, this, [this](bool l_bOn) {
-            if (l_bOn) m_pViewport->f_SetEditMode(AnimViewport::EditMode::Object);
+            if (l_bOn) m_pViewport->f_SetEditMode(cAnimViewport::eEditMode::Object);
         });
         connect(m_pBoneModeAct, &QAction::toggled, this, [this](bool l_bOn) {
-            if (l_bOn) m_pViewport->f_SetEditMode(AnimViewport::EditMode::Bones);
+            if (l_bOn) m_pViewport->f_SetEditMode(cAnimViewport::eEditMode::Bones);
         });
         connect(m_pLatticeModeAct, &QAction::toggled, this, [this](bool l_bOn) {
-            if (l_bOn) m_pViewport->f_SetEditMode(AnimViewport::EditMode::Lattice);
+            if (l_bOn) m_pViewport->f_SetEditMode(cAnimViewport::eEditMode::Lattice);
         });
         connect(m_pWeightModeAct, &QAction::toggled, this, [this](bool l_bOn) {
-            if (l_bOn) m_pViewport->f_SetEditMode(AnimViewport::EditMode::Weights);
+            if (l_bOn) m_pViewport->f_SetEditMode(cAnimViewport::eEditMode::Weights);
             for (QAction* l_pA : m_oBrushBarActions) l_pA->setVisible(l_bOn);
         });
     }
@@ -279,17 +279,17 @@ void AnimEditor::f_CreateActions()
     m_pQualifyAct = f_MakeAction(this, tr("&Qualify Sprite References"));
     m_pQualifyAct->setToolTip(tr("Every bare sprite name in the file (every clip) -> id:name with the atlas the lookup picks now"));
     m_pQualifyAct->setStatusTip(m_pQualifyAct->toolTip());
-    connect(m_pQualifyAct, &QAction::triggered, m_pDoc, &AnimDocument::f_QualifySpriteReferences);
+    connect(m_pQualifyAct, &QAction::triggered, m_pDoc, &cAnimDocument::f_QualifySpriteReferences);
 
     m_pFitAct = f_MakeAction(this, tr("&Fit"), QKeySequence(Qt::Key_F), int(Id::Fit));
     m_pZoomInAct = f_MakeAction(this, tr("Zoom &In"), QKeySequence::ZoomIn, int(Id::ZoomIn));
     m_pZoomOutAct = f_MakeAction(this, tr("Zoom &Out"), QKeySequence::ZoomOut, int(Id::ZoomOut));
     m_pFrameAct = f_MakeAction(this, tr("Frame &Clip"), QKeySequence(tr("Shift+F")));
     m_pFrameAct->setToolTip(tr("Fit every pose of the clip"));
-    connect(m_pFitAct, &QAction::triggered, m_pViewport, &CanvasView::f_FitToView);
-    connect(m_pZoomInAct, &QAction::triggered, m_pViewport, &CanvasView::f_ZoomIn);
-    connect(m_pZoomOutAct, &QAction::triggered, m_pViewport, &CanvasView::f_ZoomOut);
-    connect(m_pFrameAct, &QAction::triggered, m_pViewport, &AnimViewport::f_FrameClip);
+    connect(m_pFitAct, &QAction::triggered, m_pViewport, &cCanvasView::f_FitToView);
+    connect(m_pZoomInAct, &QAction::triggered, m_pViewport, &cCanvasView::f_ZoomIn);
+    connect(m_pZoomOutAct, &QAction::triggered, m_pViewport, &cCanvasView::f_ZoomOut);
+    connect(m_pFrameAct, &QAction::triggered, m_pViewport, &cAnimViewport::f_FrameClip);
 
     m_pHelpCliAct = f_MakeAction(this, tr("&Command Line"));
     m_pAboutAct = f_MakeAction(this, tr("&About Anim Editor"));
@@ -302,7 +302,7 @@ void AnimEditor::f_CreateActions()
     m_pTutorialDoneAct = f_MakeAction(this, tr("Open Tutorial &Finished File"));
     m_pTutorialDoneAct->setToolTip(tr("The golem as the tutorial ends: bones, skin, painted weights, sway, nod and breath"));
     connect(m_pTutorialAct, &QAction::triggered, this, [this] {
-        const QString l_oDoc = f_RepoFile(Language::f_Current() == Language::Lang::Chinese ? QStringLiteral("docs/engine/zh_TW/17_SKINNING_TUTORIAL.md")
+        const QString l_oDoc = f_RepoFile(Language::f_Current() == Language::eLang::Chinese ? QStringLiteral("docs/engine/zh_TW/17_SKINNING_TUTORIAL.md")
                                                                                      : QStringLiteral("docs/engine/17_SKINNING_TUTORIAL.md"));
         if (l_oDoc.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(l_oDoc)))
             QMessageBox::information(m_pHost, tr("Skinning Tutorial"),
@@ -340,25 +340,25 @@ void AnimEditor::f_CreateActions()
     });
 }
 
-void AnimEditor::f_CreateDocks()
+void cAnimEditor::f_CreateDocks()
 {
-    m_pClips = new AnimClipsDock(m_pDoc, m_pHost);
-    connect(m_pClips, &AnimClipsDock::f_ClipActivated, this, [this] {   // double-click: play the clip from its start
+    m_pClips = new cAnimClipsDock(m_pDoc, m_pHost);
+    connect(m_pClips, &cAnimClipsDock::f_ClipActivated, this, [this] {   // double-click: play the clip from its start
         m_pTransport->f_Stop();
         m_pTransport->f_Play();
     });
-    m_pNodes = new AnimNodesDock(m_pDoc, m_pHost);
+    m_pNodes = new cAnimNodesDock(m_pDoc, m_pHost);
     m_pNodes->f_SetContextActions({m_pCutAct, m_pCopyAct, m_pPasteAct, m_pPasteSiblingAct, nullptr, m_pDupAct, m_pRenameAct,
                                 nullptr, m_pDeleteAct});
-    m_pSprites = new AnimSpritesDock(m_pDoc, m_pHost);
-    m_pProps = new AnimPropertiesDock(m_pDoc, m_pHost);
-    m_pKeys = new AnimKeyListDock(m_pDoc, m_pHost);
-    m_pEvents = new AnimEventsDock(m_pDoc, m_pHost);
-    m_pProblems = new AnimProblemsDock(m_pDoc, m_pHost);
+    m_pSprites = new cAnimSpritesDock(m_pDoc, m_pHost);
+    m_pProps = new cAnimPropertiesDock(m_pDoc, m_pHost);
+    m_pKeys = new cAnimKeyListDock(m_pDoc, m_pHost);
+    m_pEvents = new cAnimEventsDock(m_pDoc, m_pHost);
+    m_pProblems = new cAnimProblemsDock(m_pDoc, m_pHost);
     m_pHistory = f_CreateHistoryDock(m_pDoc->f_UndoStack(), m_pHost);
-    m_pBackup = new AutoBackup(m_pDoc->f_UndoStack(), QStringLiteral(".anim"), [this] { return m_pDoc->f_FilePath(); },
+    m_pBackup = new cAutoBackup(m_pDoc->f_UndoStack(), QStringLiteral(".anim"), [this] { return m_pDoc->f_FilePath(); },
                               [this](const QString& l_oP, QString* l_pE) { return m_pDoc->f_WriteBackup(l_oP, l_pE); }, this);
-    connect(m_pBackup, &AutoBackup::f_Message, this, [this](const QString& l_oT) { m_pHost->statusBar()->showMessage(l_oT, 5000); });
+    connect(m_pBackup, &cAutoBackup::f_Message, this, [this](const QString& l_oT) { m_pHost->statusBar()->showMessage(l_oT, 5000); });
     m_pTimeline = new QDockWidget(tr("Timeline"), m_pHost);
     m_pTimeline->setObjectName(QStringLiteral("AnimTimelineDock"));
     auto* l_pPlaceholder = new QLabel(tr("The multi-track timeline comes in Phase 4.\n"
@@ -372,25 +372,25 @@ void AnimEditor::f_CreateDocks()
 
     // Several sprites dragged onto a time area: a sprite sequence (MPDI style).
     const auto l_fnOnDrop = [this](const QStringList& l_oRefs, float l_fT) { f_InsertSpriteKeys(l_oRefs, l_fT); };
-    connect(new AnimSpriteDrop(l_pPlaceholder, [this](const QPoint&) { return m_pDoc->f_Time(); }),
-            &AnimSpriteDrop::f_Dropped, this, l_fnOnDrop);
-    AnimScrubber* l_pScrubber = m_pTransport->f_Scrubber();
-    connect(new AnimSpriteDrop(l_pScrubber, [l_pScrubber](const QPoint& l_oP) { return l_pScrubber->f_TimeAt(l_oP.x()); }),
-            &AnimSpriteDrop::f_Dropped, this, l_fnOnDrop);
+    connect(new cAnimSpriteDrop(l_pPlaceholder, [this](const QPoint&) { return m_pDoc->f_Time(); }),
+            &cAnimSpriteDrop::f_Dropped, this, l_fnOnDrop);
+    cAnimScrubber* l_pScrubber = m_pTransport->f_Scrubber();
+    connect(new cAnimSpriteDrop(l_pScrubber, [l_pScrubber](const QPoint& l_oP) { return l_pScrubber->f_TimeAt(l_oP.x()); }),
+            &cAnimSpriteDrop::f_Dropped, this, l_fnOnDrop);
     QTableWidget* l_pKeyTable = m_pKeys->f_Table();
-    connect(new AnimSpriteDrop(l_pKeyTable->viewport(), [this, l_pKeyTable](const QPoint& l_oP) {
+    connect(new cAnimSpriteDrop(l_pKeyTable->viewport(), [this, l_pKeyTable](const QPoint& l_oP) {
                 const int l_iRow = l_pKeyTable->rowAt(l_oP.y());
                 const std::vector<float> l_vTimes = m_pKeys->f_RowTimes();
                 return l_iRow >= 0 && l_iRow < int(l_vTimes.size()) ? l_vTimes[size_t(l_iRow)] : m_pDoc->f_Time();
             }),
-            &AnimSpriteDrop::f_Dropped, this, l_fnOnDrop);
+            &cAnimSpriteDrop::f_Dropped, this, l_fnOnDrop);
 
     QToolBar* l_pNt = m_pNodes->f_ToolBar();
     for (QAction* l_pA : {m_pAddChildAct, m_pAddSpriteAct, m_pDupAct, m_pDeleteAct, m_pUpAct, m_pDownAct}) l_pNt->addAction(l_pA);
-    connect(m_pNodes, &AnimNodesDock::f_AddSpriteNodeRequested, this, &AnimEditor::f_AddSpriteNode);
-    connect(m_pProps->f_AtlasesPanel(), &AnimAtlasesPanel::f_AddRequested, this, &AnimEditor::f_OnAddAtlas);
-    connect(m_pRenameAct, &QAction::triggered, m_pNodes, &AnimNodesDock::f_BeginRename);
-    connect(m_pInsertKeyAct, &QAction::triggered, m_pKeys, &AnimKeyListDock::f_InsertKey);
+    connect(m_pNodes, &cAnimNodesDock::f_AddSpriteNodeRequested, this, &cAnimEditor::f_AddSpriteNode);
+    connect(m_pProps->f_AtlasesPanel(), &cAnimAtlasesPanel::f_AddRequested, this, &cAnimEditor::f_OnAddAtlas);
+    connect(m_pRenameAct, &QAction::triggered, m_pNodes, &cAnimNodesDock::f_BeginRename);
+    connect(m_pInsertKeyAct, &QAction::triggered, m_pKeys, &cAnimKeyListDock::f_InsertKey);
     // Delete / F2 mean "this node" only where nodes have the focus; the key list has its own Delete.
     for (QAction* l_pA : {m_pDeleteAct, m_pRenameAct}) {
         l_pA->setShortcutContext(Qt::WidgetWithChildrenShortcut);
@@ -404,13 +404,13 @@ void AnimEditor::f_CreateDocks()
     m_pKeys->addAction(l_pDelKeys);
 }
 
-void AnimEditor::f_CreateMenus()
+void cAnimEditor::f_CreateMenus()
 {
     QMenu* l_pFile = new QMenu(tr("&File"), m_pHost);
     l_pFile->addAction(m_pNewAct);
     l_pFile->addAction(m_pOpenAct);
     m_pRecentMenu = l_pFile->addMenu(tr("Open &Recent"));
-    connect(m_pRecentMenu, &QMenu::aboutToShow, this, &AnimEditor::f_RebuildRecentMenu);
+    connect(m_pRecentMenu, &QMenu::aboutToShow, this, &cAnimEditor::f_RebuildRecentMenu);
     l_pFile->addAction(m_pSaveAct);
     l_pFile->addAction(m_pSaveAsAct);
     {   // clips as GIF / animated PNG / PNG frames, drawn by the game renderer (AnimExport.h)
@@ -421,7 +421,7 @@ void AnimEditor::f_CreateMenus()
                 QMessageBox::information(m_pHost, tr("Export Clips as Animation"), tr("This file has no clips."));
                 return;
             }
-            animexport::ExportDialog l_oDlg(m_pDoc, m_pViewport, m_pHost);
+            animexport::cExportDialog l_oDlg(m_pDoc, m_pViewport, m_pHost);
             l_oDlg.exec();
         });
     }
@@ -469,15 +469,15 @@ void AnimEditor::f_CreateMenus()
     l_pKey->addAction(tr("Delete Selected Rows"), m_pKeys, [this] { m_pKeys->f_DeleteRows(false); });
     l_pKey->addAction(tr("Delete Current Column's Keys"), m_pKeys, [this] { m_pKeys->f_DeleteRows(true); });
     l_pKey->addSeparator();
-    l_pKey->addAction(tr("Set Time…"), m_pKeys, &AnimKeyListDock::f_SetTimeDialog);
-    l_pKey->addAction(tr("Even Spacing"), m_pKeys, &AnimKeyListDock::f_EvenSpacing);
-    l_pKey->addAction(tr("Rescale…"), m_pKeys, &AnimKeyListDock::f_RescaleDialog);
-    l_pKey->addAction(tr("Ramp…"), m_pKeys, &AnimKeyListDock::f_RampDialog);
-    l_pKey->addAction(tr("Fade In"), m_pKeys, &AnimKeyListDock::f_FadeIn);
-    l_pKey->addAction(tr("Fade Out"), m_pKeys, &AnimKeyListDock::f_FadeOut);
-    l_pKey->addAction(tr("Apply Sprite Sequence"), m_pKeys, &AnimKeyListDock::f_SpriteSequence);
-    l_pKey->addAction(tr("Set Ease…"), m_pKeys, &AnimKeyListDock::f_SetEaseDialog);
-    l_pKey->addAction(tr("Motion Recipe…"), this, &AnimEditor::f_MotionRecipeDialog);
+    l_pKey->addAction(tr("Set Time…"), m_pKeys, &cAnimKeyListDock::f_SetTimeDialog);
+    l_pKey->addAction(tr("Even Spacing"), m_pKeys, &cAnimKeyListDock::f_EvenSpacing);
+    l_pKey->addAction(tr("Rescale…"), m_pKeys, &cAnimKeyListDock::f_RescaleDialog);
+    l_pKey->addAction(tr("Ramp…"), m_pKeys, &cAnimKeyListDock::f_RampDialog);
+    l_pKey->addAction(tr("Fade In"), m_pKeys, &cAnimKeyListDock::f_FadeIn);
+    l_pKey->addAction(tr("Fade Out"), m_pKeys, &cAnimKeyListDock::f_FadeOut);
+    l_pKey->addAction(tr("Apply Sprite Sequence"), m_pKeys, &cAnimKeyListDock::f_SpriteSequence);
+    l_pKey->addAction(tr("Set Ease…"), m_pKeys, &cAnimKeyListDock::f_SetEaseDialog);
+    l_pKey->addAction(tr("Motion Recipe…"), this, &cAnimEditor::f_MotionRecipeDialog);
     l_pKey->addSeparator();
     l_pKey->addAction(m_pQualifyAct);
 
@@ -555,7 +555,7 @@ void AnimEditor::f_CreateMenus()
     m_pViewMenu->addAction(m_pFrameAct);
     m_pViewMenu->addAction(m_pZoomInAct);
     m_pViewMenu->addAction(m_pZoomOutAct);
-    CanvasView::f_AddCoordinatesAction(m_pViewMenu);
+    cCanvasView::f_AddCoordinatesAction(m_pViewMenu);
     m_pViewMenu->addSeparator();
     for (QDockWidget* l_pD : f_Docks()) m_pViewMenu->addAction(l_pD->toggleViewAction());
     m_pViewMenu->addSeparator();
@@ -566,7 +566,7 @@ void AnimEditor::f_CreateMenus()
         l_pA->setToolTip(tr("Convert every .mpdi under a folder (the old engine's animations) to .anim, and the .pi sprite "
                          "sheets they use to atlases (.atlasproj + .atlas + .png)"));
         l_pA->setStatusTip(l_pA->toolTip());
-        connect(l_pA, &QAction::triggered, this, &AnimEditor::f_ConvertMpdiFolder);
+        connect(l_pA, &QAction::triggered, this, &cAnimEditor::f_ConvertMpdiFolder);
     }
 
     QMenu* l_pHelp = new QMenu(tr("&Help"), m_pHost);
@@ -579,7 +579,7 @@ void AnimEditor::f_CreateMenus()
     m_oMenus = {l_pFile, l_pEdit, l_pNode, l_pKey, l_pPlay, m_pViewMenu, l_pConvert, l_pHelp};
 }
 
-void AnimEditor::f_CreateToolBars()
+void cAnimEditor::f_CreateToolBars()
 {
     m_pMainBar = new QToolBar(tr("Main"), m_pHost);
     m_pMainBar->setObjectName(QStringLiteral("AnimMainToolBar"));
@@ -612,7 +612,7 @@ void AnimEditor::f_CreateToolBars()
         l_pStrength->setValue(m_pViewport->f_BrushStrength());
         connect(l_pRadius, qOverload<int>(&QSpinBox::valueChanged), this, [this](int l_iV) { m_pViewport->f_SetBrushRadius(l_iV); });
         connect(l_pStrength, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this](double l_dV) { m_pViewport->f_SetBrushStrength(l_dV); });
-        connect(m_pViewport, &AnimViewport::f_BrushChanged, this, [this, l_pRadius, l_pStrength] {
+        connect(m_pViewport, &cAnimViewport::f_BrushChanged, this, [this, l_pRadius, l_pStrength] {
             const QSignalBlocker l_oB1(l_pRadius), l_oB2(l_pStrength);
             l_pRadius->setValue(int(std::lround(m_pViewport->f_BrushRadius())));
             l_pStrength->setValue(m_pViewport->f_BrushStrength());
@@ -641,7 +641,7 @@ void AnimEditor::f_CreateToolBars()
     m_pMainBar->addAction(m_pAddAtlasAct);
 }
 
-void AnimEditor::f_Install()
+void cAnimEditor::f_Install()
 {
     m_pHost->setCentralWidget(m_pViewport);
     m_pHost->setDockNestingEnabled(true);
@@ -669,7 +669,7 @@ void AnimEditor::f_Install()
 
 // ---- settings / recent files --------------------------------------------------------------------
 
-void AnimEditor::f_ReadSettings()
+void cAnimEditor::f_ReadSettings()
 {
     QSettings l_oS = f_Settings();
     m_pDoc->f_SetAutoKey(l_oS.value(QStringLiteral("autoKey"), true).toBool());
@@ -687,7 +687,7 @@ void AnimEditor::f_ReadSettings()
     m_pTransport->f_LoopAction()->setChecked(l_oS.value(QStringLiteral("loopPreview"), false).toBool());
 }
 
-QString AnimEditor::f_RepoFile(const QString& l_oRelative)
+QString cAnimEditor::f_RepoFile(const QString& l_oRelative)
 {
     QDir l_oDir(QCoreApplication::applicationDirPath());
     for (int l_iUp = 0; l_iUp < 6; l_iUp++) {   // Build/<preset>/bin -> the repo is 3 up; Editor/bin -> 2 up
@@ -699,14 +699,14 @@ QString AnimEditor::f_RepoFile(const QString& l_oRelative)
 }
 
 // Edit > Reset to Automatic Weights: the selected skinned node, and every skin the selected node is a bone of.
-void AnimEditor::f_ResetWeights()
+void cAnimEditor::f_ResetWeights()
 {
-    const toms::anim::Clip* l_pClip = m_pDoc->f_Clip();
-    const toms::anim::Node* l_pSel = m_pDoc->f_SelectedNode();
+    const toms::anim::sClip* l_pClip = m_pDoc->f_Clip();
+    const toms::anim::sNode* l_pSel = m_pDoc->f_SelectedNode();
     if (!l_pClip || !l_pSel) return;
     std::vector<NodePath> l_vPaths;
     NodePath l_vPath;
-    std::function<void(const toms::anim::Node&)> l_fnWalk = [&](const toms::anim::Node& l_oN) {
+    std::function<void(const toms::anim::sNode&)> l_fnWalk = [&](const toms::anim::sNode& l_oN) {
         const bool l_bMine = &l_oN == l_pSel || std::find(l_oN.m_vSkinBones.begin(), l_oN.m_vSkinBones.end(), l_pSel->m_strName) != l_oN.m_vSkinBones.end();
         if (l_oN.f_Skinned() && !l_oN.m_vSkinWeights.empty() && l_bMine) l_vPaths.push_back(l_vPath);
         for (size_t l_nI = 0; l_nI < l_oN.m_vChildren.size(); l_nI++) {
@@ -722,10 +722,10 @@ void AnimEditor::f_ResetWeights()
     }
     const QString l_oKey = QStringLiteral("autoWeights%1").arg(QDateTime::currentMSecsSinceEpoch());   // one undo step
     for (const NodePath& l_vP : l_vPaths)
-        m_pDoc->f_EditNode(l_vP, tr("Automatic Weights"), [](toms::anim::Node& l_oN) { l_oN.m_vSkinWeights.clear(); }, l_oKey);
+        m_pDoc->f_EditNode(l_vP, tr("Automatic Weights"), [](toms::anim::sNode& l_oN) { l_oN.m_vSkinWeights.clear(); }, l_oKey);
 }
 
-void AnimEditor::f_WriteSettings() const
+void cAnimEditor::f_WriteSettings() const
 {
     QSettings l_oS = f_Settings();
     l_oS.setValue(QStringLiteral("autoKey"), m_pDoc->f_AutoKey());
@@ -740,13 +740,13 @@ void AnimEditor::f_WriteSettings() const
     l_oS.setValue(QStringLiteral("loopPreview"), m_pTransport->f_LoopAction()->isChecked());
 }
 
-QString AnimEditor::f_LastDir() const
+QString cAnimEditor::f_LastDir() const
 {
     if (!m_pDoc->f_FilePath().isEmpty()) return QFileInfo(m_pDoc->f_FilePath()).absolutePath();
     return f_Settings().value(QStringLiteral("lastDir"), QDir::homePath()).toString();
 }
 
-void AnimEditor::f_AddRecentFile(const QString& l_oPath)
+void cAnimEditor::f_AddRecentFile(const QString& l_oPath)
 {
     if (f_SelftestRunning()) return;   // the selftest's scratch files do not belong in the list
     QSettings l_oS = f_Settings();
@@ -759,7 +759,7 @@ void AnimEditor::f_AddRecentFile(const QString& l_oPath)
     l_oS.setValue(QStringLiteral("lastDir"), QFileInfo(l_oAbs).absolutePath());
 }
 
-void AnimEditor::f_RebuildRecentMenu()
+void cAnimEditor::f_RebuildRecentMenu()
 {
     m_pRecentMenu->clear();
     const QStringList l_oRecent = f_Settings().value(QStringLiteral("recentFiles")).toStringList();
@@ -779,7 +779,7 @@ void AnimEditor::f_RebuildRecentMenu()
 
 // ---- files --------------------------------------------------------------------------------------
 
-bool AnimEditor::f_OpenFile(const QString& l_oPath, bool l_bAskForAtlas)
+bool cAnimEditor::f_OpenFile(const QString& l_oPath, bool l_bAskForAtlas)
 {
     QString l_oErr;
     if (!m_pDoc->f_Open(l_oPath, &l_oErr)) {
@@ -813,7 +813,7 @@ bool AnimEditor::f_OpenFile(const QString& l_oPath, bool l_bAskForAtlas)
     return true;
 }
 
-bool AnimEditor::f_MaybeSave()
+bool cAnimEditor::f_MaybeSave()
 {
     if (!m_pDoc->f_IsDirty()) return true;
     const auto l_eR = QMessageBox::warning(m_pHost, tr("Unsaved Changes"), tr("%1 has unsaved changes. Save them?").arg(m_pDoc->f_DisplayName()),
@@ -822,13 +822,13 @@ bool AnimEditor::f_MaybeSave()
     return l_eR == QMessageBox::Discard;
 }
 
-bool AnimEditor::f_Save()
+bool cAnimEditor::f_Save()
 {
     if (m_pDoc->f_FilePath().isEmpty()) return f_SaveAs();
     return f_SaveTo(m_pDoc->f_FilePath());
 }
 
-bool AnimEditor::f_SaveAs(const QString& l_oStartDir)
+bool cAnimEditor::f_SaveAs(const QString& l_oStartDir)
 {
     QString l_oStart = m_pDoc->f_FilePath().isEmpty() ? QDir(f_LastDir()).filePath(QStringLiteral("untitled.anim")) : m_pDoc->f_FilePath();
     if (!l_oStartDir.isEmpty()) l_oStart = QDir(l_oStartDir).filePath(QFileInfo(l_oStart).fileName());
@@ -838,7 +838,7 @@ bool AnimEditor::f_SaveAs(const QString& l_oStartDir)
     return f_SaveTo(l_oPath);
 }
 
-bool AnimEditor::f_SaveTo(const QString& l_oPath)
+bool cAnimEditor::f_SaveTo(const QString& l_oPath)
 {
     QString l_oErr;
     if (!m_pDoc->f_Save(l_oPath, &l_oErr)) {
@@ -850,7 +850,7 @@ bool AnimEditor::f_SaveTo(const QString& l_oPath)
     return true;
 }
 
-void AnimEditor::f_OnAddAtlas()
+void cAnimEditor::f_OnAddAtlas()
 {
     const QString l_oStart = m_pDoc->f_AtlasCount() ? m_pDoc->f_AtlasAt(m_pDoc->f_AtlasCount() - 1).m_oPath : f_LastDir();
     const QStringList l_oPaths =
@@ -869,11 +869,11 @@ void AnimEditor::f_OnAddAtlas()
     }
 }
 
-bool AnimEditor::f_InsertSpriteKeys(const QStringList& l_oRefs, float l_fTime)
+bool cAnimEditor::f_InsertSpriteKeys(const QStringList& l_oRefs, float l_fTime)
 {
     if (l_oRefs.isEmpty()) return false;
-    const toms::anim::Clip* l_pClip = m_pDoc->f_Clip();
-    const Node* l_pNode = m_pDoc->f_SelectedNode();
+    const toms::anim::sClip* l_pClip = m_pDoc->f_Clip();
+    const sNode* l_pNode = m_pDoc->f_SelectedNode();
     if (!l_pClip || !l_pNode) {
         m_pDoc->f_Message(tr("Select a node first: dropped sprites become sprite keys of the selected node."));
         return false;
@@ -906,7 +906,7 @@ bool AnimEditor::f_InsertSpriteKeys(const QStringList& l_oRefs, float l_fTime)
             const double l_dFirst = l_pStartSpin->value(), l_dStep = l_pGapSpin->value();
             const double l_dLast = l_dFirst + l_dStep * double(l_oRefs.size() - 1);
             int l_iReplaced = 0;
-            for (float l_fK : animed::f_KeyTimes(*l_pNode, animed::Channel::Sprite))
+            for (float l_fK : animed::f_KeyTimes(*l_pNode, animed::eChannel::Sprite))
                 for (int l_iI = 0; l_iI < l_oRefs.size(); l_iI++)
                     if (std::fabs(l_fK - (l_dFirst + l_dStep * l_iI)) < 1e-4) l_iReplaced++;
             QString l_oText = tr("Keys at %1 ... %2 s (%3 per second).")
@@ -947,7 +947,7 @@ bool AnimEditor::f_InsertSpriteKeys(const QStringList& l_oRefs, float l_fTime)
     return true;
 }
 
-bool AnimEditor::f_AddAtlasFile(const QString& l_oPath)
+bool cAnimEditor::f_AddAtlasFile(const QString& l_oPath)
 {
     if (m_pDoc->f_FilePath().isEmpty()) {
         // Atlas paths are stored relative to the .anim: it needs a place first.
@@ -994,7 +994,7 @@ bool AnimEditor::f_AddAtlasFile(const QString& l_oPath)
 
 // ---- node helpers -------------------------------------------------------------------------------
 
-void AnimEditor::f_AddSpriteNode()
+void cAnimEditor::f_AddSpriteNode()
 {
     QString l_oSprite = m_pSprites->f_CurrentSprite();   // "id:name"
     if (l_oSprite.isEmpty()) {
@@ -1010,7 +1010,7 @@ void AnimEditor::f_AddSpriteNode()
     m_pDoc->f_AddSpriteNode(m_pDoc->f_SelectedNode() ? m_pDoc->f_SelectedPath() : NodePath(), l_oSprite, glm::vec2(0, 0));
 }
 
-void AnimEditor::f_MoveSelected(int l_iDelta)
+void cAnimEditor::f_MoveSelected(int l_iDelta)
 {
     const NodePath l_vP = m_pDoc->f_SelectedPath();
     if (l_vP.empty()) return;
@@ -1021,7 +1021,7 @@ void AnimEditor::f_MoveSelected(int l_iDelta)
     m_pDoc->f_MoveNode(l_vP, l_vParent, l_iIndex);
 }
 
-void AnimEditor::f_UpdateActions()
+void cAnimEditor::f_UpdateActions()
 {
     const bool l_bNode = m_pDoc->f_SelectedNode() != nullptr;
     const bool l_bChild = l_bNode && !m_pDoc->f_SelectedPath().empty();
@@ -1032,7 +1032,7 @@ void AnimEditor::f_UpdateActions()
     m_pPasteSiblingAct->setEnabled(l_bChild);
 }
 
-void AnimEditor::f_CopyNode(bool l_bCut)
+void cAnimEditor::f_CopyNode(bool l_bCut)
 {
     const NodePath l_vP = m_pDoc->f_SelectedPath();
     const QString l_oText = m_pDoc->f_CopyNodeText(l_vP);
@@ -1041,12 +1041,12 @@ void AnimEditor::f_CopyNode(bool l_bCut)
     l_pMime->setText(l_oText);
     l_pMime->setData(QStringLiteral("application/x-toms-anim-node"), l_oText.toUtf8());
     QGuiApplication::clipboard()->setMimeData(l_pMime);
-    const Node* l_pN = m_pDoc->f_SelectedNode();
+    const sNode* l_pN = m_pDoc->f_SelectedNode();
     m_pHost->statusBar()->showMessage(tr("Copied node '%1'").arg(l_pN ? QString::fromStdString(l_pN->m_strName) : QString()), 4000);
     if (l_bCut && !l_vP.empty()) m_pDoc->f_DeleteNode(l_vP);
 }
 
-void AnimEditor::f_PasteNode(bool l_bSibling)
+void cAnimEditor::f_PasteNode(bool l_bSibling)
 {
     const QMimeData* l_pMime = QGuiApplication::clipboard()->mimeData();
     const QString l_oText = !l_pMime ? QString()
@@ -1059,7 +1059,7 @@ void AnimEditor::f_PasteNode(bool l_bSibling)
     else m_pDoc->f_PasteNode(l_vSel, -1, l_oText);
 }
 
-void AnimEditor::f_ConvertMpdiFolder()
+void cAnimEditor::f_ConvertMpdiFolder()
 {
     const QString l_oFolder = QFileDialog::getExistingDirectory(m_pHost, tr("Convert MPDI: the folder with the .mpdi and .pi files"),
                                                              f_Settings().value(QStringLiteral("convert/mpdiFolder")).toString());
@@ -1083,7 +1083,7 @@ void AnimEditor::f_ConvertMpdiFolder()
         return;
     }
     QApplication::setOverrideCursor(Qt::WaitCursor);
-    const animed::MpdiConvertReport l_oR = animed::f_ConvertMpdiFolder(l_oFolder.toStdString(), l_oOut.toStdString());
+    const animed::sMpdiConvertReport l_oR = animed::f_ConvertMpdiFolder(l_oFolder.toStdString(), l_oOut.toStdString());
     QApplication::restoreOverrideCursor();
 
     QString l_oSummary = tr("%1 .mpdi found: %2 .anim written (%3 clips, %4 nodes), %5 .pi converted to atlases.")
@@ -1107,9 +1107,9 @@ void AnimEditor::f_ConvertMpdiFolder()
     m_pHost->statusBar()->showMessage(l_oSummary.section(QLatin1Char('\n'), 0, 0), 10000);
 }
 
-void AnimEditor::f_MotionRecipeDialog()
+void cAnimEditor::f_MotionRecipeDialog()
 {
-    const toms::anim::Node* l_pN = m_pDoc->f_SelectedNode();
+    const toms::anim::sNode* l_pN = m_pDoc->f_SelectedNode();
     if (!l_pN) {
         QMessageBox::information(m_pHost, tr("Motion Recipe"), tr("Select the node the motion is for first."));
         return;
@@ -1118,7 +1118,7 @@ void AnimEditor::f_MotionRecipeDialog()
     l_oDlg.setWindowTitle(tr("Motion Recipe: %1").arg(QString::fromStdString(l_pN->m_strName)));
     auto* l_pForm = new QFormLayout(&l_oDlg);
     auto* l_pRecipe = new QComboBox(&l_oDlg);
-    for (const animed::MotionRecipe& l_oR : animed::f_MotionRecipes()) {
+    for (const animed::sMotionRecipe& l_oR : animed::f_MotionRecipes()) {
         const QString l_oTitle = tr(l_oR.m_strTitle.c_str()), l_oDescription = tr(l_oR.m_strDescription.c_str());   // anim.json has them
         l_pRecipe->addItem(l_oR.m_bBones ? tr("%1 (bones)").arg(l_oTitle) : l_oTitle, QString::fromStdString(l_oR.m_strId));
         l_pRecipe->setItemData(l_pRecipe->count() - 1, l_oDescription, Qt::ToolTipRole);
@@ -1145,7 +1145,7 @@ void AnimEditor::f_MotionRecipeDialog()
     l_pStrength->setToolTip(tr("1 = the recipe's normal size; 0.5 subtle, 2 strong"));
     auto* l_pButtons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &l_oDlg);
     auto l_fnUpdate = [&] {
-        const animed::MotionRecipe* l_pR = animed::f_FindMotionRecipe(l_pRecipe->currentData().toString().toStdString());
+        const animed::sMotionRecipe* l_pR = animed::f_FindMotionRecipe(l_pRecipe->currentData().toString().toStdString());
         if (!l_pR) return;
         l_pPeriod->setValue(l_pR->m_fPeriod);
         const bool l_bFits = !l_pR->m_bBones || l_pN->f_Skinned();

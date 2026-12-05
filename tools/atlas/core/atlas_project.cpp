@@ -54,14 +54,14 @@ std::string f_FileStem(const std::string& l_strP) {
     return l_nD == std::string::npos || l_nD == 0 ? l_strF : l_strF.substr(0, l_nD);
 }
 
-std::string Project::f_BaseDir() const { return m_strFilePath.empty() ? "." : f_ParentDir(m_strFilePath); }
+std::string sProject::f_BaseDir() const { return m_strFilePath.empty() ? "." : f_ParentDir(m_strFilePath); }
 
-std::string Project::f_Resolve(const std::string& l_strRel) const {
+std::string sProject::f_Resolve(const std::string& l_strRel) const {
     if (l_strRel.empty()) return l_strRel;
     return f_U8str(f_U8path(f_JoinPath(f_BaseDir(), l_strRel)).lexically_normal());
 }
 
-std::string Project::f_Relativize(const std::string& l_strPath) const {
+std::string sProject::f_Relativize(const std::string& l_strPath) const {
     std::error_code l_oEc;
     const fs::path l_oBase = fs::absolute(f_U8path(f_BaseDir()), l_oEc).lexically_normal();
     const fs::path l_oAbs = fs::absolute(f_U8path(l_strPath), l_oEc).lexically_normal();
@@ -70,36 +70,36 @@ std::string Project::f_Relativize(const std::string& l_strPath) const {
     return f_U8str(l_oRel);
 }
 
-SpriteDef* Project::f_FindSprite(const std::string& l_strN) {
-    for (SpriteDef& l_oS : m_vSprites) if (l_oS.m_strName == l_strN) return &l_oS;
+sSpriteDef* sProject::f_FindSprite(const std::string& l_strN) {
+    for (sSpriteDef& l_oS : m_vSprites) if (l_oS.m_strName == l_strN) return &l_oS;
     return nullptr;
 }
-const SpriteDef* Project::f_FindSprite(const std::string& l_strN) const {
-    for (const SpriteDef& l_oS : m_vSprites) if (l_oS.m_strName == l_strN) return &l_oS;
+const sSpriteDef* sProject::f_FindSprite(const std::string& l_strN) const {
+    for (const sSpriteDef& l_oS : m_vSprites) if (l_oS.m_strName == l_strN) return &l_oS;
     return nullptr;
 }
-const Variant* Project::f_FindVariant(const std::string& l_strId) const {
-    for (const Variant& l_oV : m_vVariants) if (l_oV.m_strId == l_strId) return &l_oV;
+const sVariant* sProject::f_FindVariant(const std::string& l_strId) const {
+    for (const sVariant& l_oV : m_vVariants) if (l_oV.m_strId == l_strId) return &l_oV;
     return nullptr;
 }
 
 // ---- JSON --------------------------------------------------------------------------------------
 
-static void f_OutputToJson(json& l_jJ, const Output& l_oO) {
+static void f_OutputToJson(json& l_jJ, const sOutput& l_oO) {
     l_jJ["dir"] = l_oO.m_strDir;
     if (!l_oO.m_strName.empty()) l_jJ["name"] = l_oO.m_strName;
     l_jJ["formats"] = l_oO.m_vFormats;
 }
 
-static void f_OutputFromJson(const json& l_jJ, Output& l_oO) {
+static void f_OutputFromJson(const json& l_jJ, sOutput& l_oO) {
     if (!l_jJ.is_object()) return;
     l_oO.m_strDir = l_jJ.value("dir", l_oO.m_strDir);
     l_oO.m_strName = l_jJ.value("name", l_oO.m_strName);
     if (l_jJ.contains("formats") && l_jJ["formats"].is_array()) l_oO.m_vFormats = l_jJ["formats"].get<std::vector<std::string>>();
 }
 
-std::string f_ProjectToJson(const Project& l_oP) {
-    const Settings& l_oS = l_oP.m_oSettings;
+std::string f_ProjectToJson(const sProject& l_oP) {
+    const sSettings& l_oS = l_oP.m_oSettings;
     json l_jJ;
     l_jJ["version"] = l_oP.m_iVersion;
     l_jJ["name"] = l_oP.m_strName;
@@ -112,9 +112,9 @@ std::string f_ProjectToJson(const Project& l_oP) {
         {"heuristic", f_HeuristicName(l_oS.m_eHeuristic)},
         {"defaultPivot", {l_oS.m_arrDefaultPivot[0], l_oS.m_arrDefaultPivot[1]}}};
     f_OutputToJson(l_jJ["output"], l_oP.m_oOutput);
-    auto l_fnFolders = [](const std::vector<SourceFolder>& l_vV) {
+    auto l_fnFolders = [](const std::vector<sSourceFolder>& l_vV) {
         json l_jA = json::array();
-        for (const SourceFolder& l_oF : l_vV) l_jA.push_back({{"path", l_oF.m_strPath}, {"recursive", l_oF.m_bRecursive}, {"prefix", l_oF.m_strPrefix}});
+        for (const sSourceFolder& l_oF : l_vV) l_jA.push_back({{"path", l_oF.m_strPath}, {"recursive", l_oF.m_bRecursive}, {"prefix", l_oF.m_strPrefix}});
         return l_jA;
     };
     if (l_oP.m_bEmbedded) {
@@ -123,7 +123,7 @@ std::string f_ProjectToJson(const Project& l_oP) {
     }
     if (!l_oP.m_bEmbedded || !l_oP.m_vSources.empty()) l_jJ["sources"] = l_fnFolders(l_oP.m_vSources);
     l_jJ["sprites"] = json::array();
-    for (const SpriteDef& l_oD : l_oP.m_vSprites) {
+    for (const sSpriteDef& l_oD : l_oP.m_vSprites) {
         json l_jE;
         l_jE["name"] = l_oD.m_strName;
         if (!l_oD.m_strFile.empty()) l_jE["file"] = l_oD.m_strFile;
@@ -141,13 +141,13 @@ std::string f_ProjectToJson(const Project& l_oP) {
         l_jJ["sprites"].push_back(l_jE);
     }
     l_jJ["animations"] = json::array();
-    for (const Animation& l_oA : l_oP.m_vAnimations) {
+    for (const sAnimation& l_oA : l_oP.m_vAnimations) {
         json l_jFrames = json::array();
-        for (const AnimFrame& l_oF : l_oA.m_vFrames) l_jFrames.push_back({{"sprite", l_oF.m_strSprite}, {"time", l_oF.m_fTime}});
+        for (const sAnimFrame& l_oF : l_oA.m_vFrames) l_jFrames.push_back({{"sprite", l_oF.m_strSprite}, {"time", l_oF.m_fTime}});
         l_jJ["animations"].push_back({{"name", l_oA.m_strName}, {"loop", l_oA.m_bLoop}, {"frames", l_jFrames}});
     }
     l_jJ["variants"] = json::array();
-    for (const Variant& l_oV : l_oP.m_vVariants) {
+    for (const sVariant& l_oV : l_oP.m_vVariants) {
         json l_jE{{"id", l_oV.m_strId}};
         if (!l_oV.m_strOverrideDir.empty()) l_jE["overrides"] = l_oV.m_strOverrideDir;
         if (!l_oV.m_strReference.empty()) l_jE["reference"] = l_oV.m_strReference;
@@ -167,7 +167,7 @@ template <class T> static void f_ReadArr(const json& l_jJ, const char* l_pszKey,
     for (size_t l_nI = 0; l_nI < l_nN; l_nI++) l_pOut[l_nI] = l_jJ[l_pszKey][l_nI].get<T>();
 }
 
-bool f_ProjectFromJson(const std::string& l_strText, Project& l_oP, std::string* l_pErr) {
+bool f_ProjectFromJson(const std::string& l_strText, sProject& l_oP, std::string* l_pErr) {
     json l_jJ;
     try {
         l_jJ = json::parse(l_strText);
@@ -181,7 +181,7 @@ bool f_ProjectFromJson(const std::string& l_strText, Project& l_oP, std::string*
         l_oP.m_strName = l_jJ.value("name", l_oP.m_strName);
         if (l_jJ.contains("settings")) {
             const json& l_jSj = l_jJ["settings"];
-            Settings& l_oS = l_oP.m_oSettings;
+            sSettings& l_oS = l_oP.m_oSettings;
             l_oS.m_iMaxWidth = l_jSj.value("maxWidth", l_oS.m_iMaxWidth);
             l_oS.m_iMaxHeight = l_jSj.value("maxHeight", l_oS.m_iMaxHeight);
             l_oS.m_iMinWidth = l_jSj.value("minWidth", l_oS.m_iMinWidth);
@@ -204,9 +204,9 @@ bool f_ProjectFromJson(const std::string& l_strText, Project& l_oP, std::string*
         if (l_jJ.contains("output")) f_OutputFromJson(l_jJ["output"], l_oP.m_oOutput);
         l_oP.m_bEmbedded = l_jJ.value("embedded", false);
         auto l_fnFolders = [](const json& l_jA) {
-            std::vector<SourceFolder> l_vV;
+            std::vector<sSourceFolder> l_vV;
             for (const json& l_jF : l_jA) {
-                SourceFolder l_oSf;
+                sSourceFolder l_oSf;
                 l_oSf.m_strPath = f_NormalizePath(l_jF.value("path", std::string()));
                 l_oSf.m_bRecursive = l_jF.value("recursive", true);
                 l_oSf.m_strPrefix = l_jF.value("prefix", std::string());
@@ -219,7 +219,7 @@ bool f_ProjectFromJson(const std::string& l_strText, Project& l_oP, std::string*
         l_oP.m_mapImages.clear();
         l_oP.m_vSprites.clear();
         for (const json& l_jE : l_jJ.value("sprites", json::array())) {
-            SpriteDef l_oD;
+            sSpriteDef l_oD;
             l_oD.m_strName = l_jE.value("name", std::string());
             l_oD.m_strFile = f_NormalizePath(l_jE.value("file", std::string()));
             l_oD.m_strParent = l_jE.value("parent", std::string());
@@ -243,7 +243,7 @@ bool f_ProjectFromJson(const std::string& l_strText, Project& l_oP, std::string*
         }
         l_oP.m_vAnimations.clear();
         for (const json& l_jA : l_jJ.value("animations", json::array())) {
-            Animation l_oAn;
+            sAnimation l_oAn;
             l_oAn.m_strName = l_jA.value("name", std::string());
             l_oAn.m_bLoop = l_jA.value("loop", true);
             for (const json& l_jF : l_jA.value("frames", json::array()))
@@ -252,7 +252,7 @@ bool f_ProjectFromJson(const std::string& l_strText, Project& l_oP, std::string*
         }
         l_oP.m_vVariants.clear();
         for (const json& l_jV : l_jJ.value("variants", json::array())) {
-            Variant l_oVr;
+            sVariant l_oVr;
             l_oVr.m_strId = l_jV.value("id", std::string());
             l_oVr.m_strOverrideDir = f_NormalizePath(l_jV.value("overrides", std::string()));
             l_oVr.m_strReference = f_NormalizePath(l_jV.value("reference", std::string()));
@@ -268,19 +268,19 @@ bool f_ProjectFromJson(const std::string& l_strText, Project& l_oP, std::string*
     return true;
 }
 
-bool f_LoadProject(const std::string& l_strPath, Project& l_oOut, std::string* l_pErr) {
+bool f_LoadProject(const std::string& l_strPath, sProject& l_oOut, std::string* l_pErr) {
     std::ifstream l_oF(f_U8path(l_strPath), std::ios::binary);
     if (!l_oF) { if (l_pErr) *l_pErr = "cannot open " + l_strPath; return false; }
     std::stringstream l_oSs;
     l_oSs << l_oF.rdbuf();
-    Project l_oP;
+    sProject l_oP;
     if (!f_ProjectFromJson(l_oSs.str(), l_oP, l_pErr)) { if (l_pErr) *l_pErr = l_strPath + ": " + *l_pErr; return false; }
     l_oP.m_strFilePath = f_NormalizePath(l_strPath);
     l_oOut = std::move(l_oP);
     return true;
 }
 
-bool f_SaveProject(const std::string& l_strPath, Project& l_oP, std::string* l_pErr) {
+bool f_SaveProject(const std::string& l_strPath, sProject& l_oP, std::string* l_pErr) {
     std::ofstream l_oF(f_U8path(l_strPath), std::ios::binary);
     if (!l_oF) { if (l_pErr) *l_pErr = "cannot write " + l_strPath; return false; }
     l_oF << f_ProjectToJson(l_oP);

@@ -61,14 +61,14 @@ void f_LogicTests(const QString& l_oDataDir) {
     f_Check(bed::f_MovesToText(bed::f_MovesFromText("strike, heavy:2 , guard")) == "strike, heavy:2, guard", "moves text both ways");
     // the staff's symbols: the curve as the FM79979 engine has it, the sampling, the times, the file written back
     {
-        const std::vector<bed::SymPoint> l_vC = {{0, 0}, {1, 0}, {1, 1}};
+        const std::vector<bed::sSymPoint> l_vC = {{0, 0}, {1, 0}, {1, 1}};
         f_Check(bed::f_CurveLod(l_vC, 1).size() == 3 && bed::f_CurveLod(l_vC, 2).size() == 6 && bed::f_CurveLod(l_vC, 3).size() == 12,
                 "LOD: the points, then each pass two a segment between the kept ends");
-        const std::vector<bed::SymPoint> l_vL2 = bed::f_CurveLod(l_vC, 2);
+        const std::vector<bed::sSymPoint> l_vL2 = bed::f_CurveLod(l_vC, 2);
         f_Check(std::abs(l_vL2[1].m_dX - 0.25) < 1e-9 && std::abs(l_vL2[2].m_dX - 0.75) < 1e-9 && l_vL2.back().m_dY == 1.0, "corners cut at a quarter and three quarters");
-        const bed::SymPoint l_oMid = bed::f_CurveAt(l_vC, {0, 100, 300}, 200);
+        const bed::sSymPoint l_oMid = bed::f_CurveAt(l_vC, {0, 100, 300}, 200);
         f_Check(std::abs(l_oMid.m_dX - 1.0) < 1e-9 && std::abs(l_oMid.m_dY - 0.5) < 1e-9, "the place at a time: between its two points");
-        std::vector<bed::SymPoint> l_vP;
+        std::vector<bed::sSymPoint> l_vP;
         std::vector<double> l_vT;
         bed::f_CurveSample(l_vC, {0, 100, 300}, 5, l_vP, l_vT);
         f_Check(l_vP.size() == 5 && std::abs(l_vP[2].m_dX - 1.0) < 1e-9 && std::abs(l_vT[2] - 100.0) < 1e-9 && std::abs(l_vT[4] - 300.0) < 1e-9,
@@ -81,7 +81,7 @@ void f_LogicTests(const QString& l_oDataDir) {
                 "circle_symbols.json written in its layout, read back the same");
     }
     // a setup as a scenario and back
-    bed::Setup l_oS;
+    bed::sSetup l_oS;
     l_oS.m_strName = "two bats";
     l_oS.m_vFoes = {{"bat", ojson::parse(R"({ "hp": 30 })")}, {"bat", ojson::object()}};
     l_oS.m_oPlayer.m_iLv = 5;
@@ -92,7 +92,7 @@ void f_LogicTests(const QString& l_oDataDir) {
     f_Check(l_jSc["scene"] == "battle" && l_jSc["battle"]["enemy"] == "bat" && l_jSc["battle"]["hp"] == 30 &&
               l_jSc["battle"]["party"].size() == 1 && l_jSc["battle"]["pace"] == "stamina" && l_jSc["player"]["equip"][0] == "sword" &&
               l_jSc["player"]["weaponLevel"]["sword"] == 4, "a setup is a battle scenario");
-    bed::Setup l_oBack;
+    bed::sSetup l_oBack;
     f_Check(bed::f_SetupFromScenario(l_jSc, l_oBack) && l_oBack.m_strName == "two bats" && l_oBack.m_vFoes.size() == 2 && l_oBack.m_oPlayer.m_iLv == 5 &&
               l_oBack.m_strPace == "stamina", "and loads back");
     // the data files written back in their own layout: enemies.json unchanged by a round trip
@@ -124,7 +124,7 @@ int main(int l_iArgc, char** l_pArgv) {
             else if (l_oA.startsWith(QStringLiteral("--grab-weapon="))) l_oGrabWeapon = l_oA.mid(14);   // <weapon>:<png>; with -platform offscreen: no window
         }
 
-        BattleEditorWindow l_oW;
+        cBattleEditorWindow l_oW;
         if (l_bSelftest) {
             l_oW.f_SetQuiet(true);
             f_LogicTests(l_oW.f_DataDir());
@@ -140,7 +140,7 @@ int main(int l_iArgc, char** l_pArgv) {
                       !l_oW.f_SetInBattle(QStringLiteral("wraith"), true) && l_oW.f_InBattle().size() == 3, "up to three in the battle");
             f_Check(l_oW.f_SelectMonster(QStringLiteral("bat")), "a monster selected");
             l_oW.f_SetMonsterNumber(QStringLiteral("hp"), 77);
-            const bed::Setup l_oS = l_oW.f_CurrentSetup();
+            const bed::sSetup l_oS = l_oW.f_CurrentSetup();
             f_Check(l_oS.m_vFoes.size() == 3 && l_oS.m_vFoes[1].m_strId == "bat" && l_oS.m_vFoes[1].m_jOverrides.value("hp", 0) == 77,
                   "an edit not saved goes into the battle as an override");
             f_Check(l_oW.f_IsDirty(), "and marks the monsters changed");
@@ -185,11 +185,11 @@ int main(int l_iArgc, char** l_pArgv) {
             l_oW.f_SetInBattle(QStringLiteral("bat"), true);
             l_oW.f_SetInBattle(QStringLiteral("golem"), true);
             f_Check(l_oW.f_StartBattle(), "▶ Battle starts the battle");
-            BgfxViewport* l_pView = l_oW.f_Viewport();
+            cBgfxViewport* l_pView = l_oW.f_Viewport();
             QTimer::singleShot(4000, &l_oW, [&l_oW, l_pView, l_oSmoke] {
                 l_oW.f_RefreshLog();
                 f_Check(l_oW.f_LogText().contains(QStringLiteral("start (slime + bat + golem")), "the log shows the battle's start");
-                Game* l_pG = l_pView->f_Session().f_Game();
+                cGame* l_pG = l_pView->f_Session().f_Game();
                 f_Check(l_pG && l_pG->f_BattleFoeCount() == 3, "three monsters in the battle");
                 // an edit while it fights: the bat (the second) attacks every 1.5 s from now on (its move's wind-up)
                 const int l_iBefore = l_pG ? l_pG->f_BattleFoeMoveMs(1) : 0;
@@ -200,16 +200,16 @@ int main(int l_iArgc, char** l_pArgv) {
                       "an attack interval typed in the form changes the running battle at once");
                 l_pView->f_RunSmokeTest(l_pView->f_FrameCount() + 10, l_oSmoke);
             });
-            QObject::connect(l_pView, &BgfxViewport::f_SmokeTestDone, &l_oW, [&l_oW, l_pView, l_oSmoke] {
+            QObject::connect(l_pView, &cBgfxViewport::f_SmokeTestDone, &l_oW, [&l_oW, l_pView, l_oSmoke] {
                 l_oW.grab().save(QString(l_oSmoke).replace(QStringLiteral(".png"), QStringLiteral("_window.png")));
-                if (Game* l_pG = l_pView->f_Session().f_Game()) l_pG->f_DebugForceWin();
+                if (cGame* l_pG = l_pView->f_Session().f_Game()) l_pG->f_DebugForceWin();
                 QTimer::singleShot(500, &l_oW, [&l_oW] {
                     l_oW.f_RefreshLog();
                     f_Check(l_oW.f_LogText().contains(QStringLiteral(": win")), "Win now wins (the log)");
                     // auto restart: the same three monsters again, a moment later
-                    QTimer::singleShot(BattleEditorWindow::m_iAutoRestartMs + 2500, &l_oW, [&l_oW] {
+                    QTimer::singleShot(cBattleEditorWindow::m_iAutoRestartMs + 2500, &l_oW, [&l_oW] {
                         l_oW.f_RefreshLog();
-                        Game* l_pG = l_oW.f_Viewport()->f_Session().f_Game();
+                        cGame* l_pG = l_oW.f_Viewport()->f_Session().f_Game();
                         f_Check(l_pG && l_pG->f_BattleFoeCount() == 3 && !l_oW.f_LogText().contains(QStringLiteral(": win")),
                               "the battle starts again by itself (auto restart)");
                         std::printf(g_iFailed ? "battle_editor smoke: %d failed\n" : "battle_editor smoke: all passed\n", g_iFailed);
@@ -226,6 +226,6 @@ int main(int l_iArgc, char** l_pArgv) {
         Language::f_Shutdown();
     }
     toms::f_ReleaseSingletons();
-    Object::f_DumpLeaks();
+    cObject::f_DumpLeaks();
     return l_iRc;
 }

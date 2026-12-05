@@ -22,9 +22,9 @@ static int g_iChecks = 0, g_iFails = 0;
 
 // A ConditionContext backed by the real RunStoryState -- the same relationship GameConditionContext
 // has to the live game, minus the renderer. This is what makes the S3 leaves testable end to end.
-class TestContext : public toms::ConditionContext {
+class cTestContext : public toms::cConditionContext {
 public:
-    TestContext(const toms::RunStoryState& l_oRs, int l_iCycle, int l_iBeat)
+    cTestContext(const toms::cRunStoryState& l_oRs, int l_iCycle, int l_iBeat)
         : m_oRs(l_oRs), m_iCycle(l_iCycle), m_iBeat(l_iBeat) {}
 
     bool f_StoryFlagSet(const std::string& l_strF) const override { return m_oRs.f_Flag(l_strF); }
@@ -41,12 +41,12 @@ public:
     int f_CycleIndex() const override { return m_iCycle; }
 
 private:
-    const toms::RunStoryState& m_oRs;
+    const toms::cRunStoryState& m_oRs;
     int m_iCycle, m_iBeat;
 };
 
 static void f_TestRunState() {
-    toms::RunStoryState l_oRs;
+    toms::cRunStoryState l_oRs;
     CHECK(l_oRs.f_Floor() == "F01", "a fresh run starts on F01");
     CHECK(l_oRs.f_ShardCount() == 0 && l_oRs.f_DeathsTotal() == 0, "a fresh run has no shards/deaths");
 
@@ -62,8 +62,8 @@ static void f_TestRunState() {
     CHECK(!l_oRs.f_ChoiceMade("c_never", "opt_x"), "an unmade choice is false");
 
     // counters: clamped to the declared range (so section 8's rebirth maths can't go negative)
-    std::map<std::string, toms::CounterDecl> l_mapDecls;
-    l_mapDecls["insight"] = toms::CounterDecl{-20, 20, 6};
+    std::map<std::string, toms::sCounterDecl> l_mapDecls;
+    l_mapDecls["insight"] = toms::sCounterDecl{-20, 20, 6};
     l_oRs.f_SetCounterDecls(l_mapDecls);
     l_oRs.f_AddCounter("insight", 4);
     CHECK(l_oRs.f_Counter("insight") == 4, "counters accumulate");
@@ -113,19 +113,19 @@ static void f_TestRunState() {
     // M8: superMax defaults to kDefaultSuperMax, is clamped to >=1, and rides along with the rest
     // of a fresh run's wipe -- see Game::rebirth() (game_story.cpp) for who re-applies it at half
     // power afterward; that carry-over logic doesn't live here.
-    CHECK(l_oRs.f_SuperMax() == toms::RunStoryState::m_iDefaultSuperMax, "a fresh run's superMax is the default");
+    CHECK(l_oRs.f_SuperMax() == toms::cRunStoryState::m_iDefaultSuperMax, "a fresh run's superMax is the default");
     l_oRs.f_SetSuperMax(2);
     CHECK(l_oRs.f_SuperMax() == 2, "setSuperMax sets it");
     l_oRs.f_SetSuperMax(0);
     CHECK(l_oRs.f_SuperMax() == 1, "setSuperMax clamps to a minimum of 1");
     // the points come from battle.json "superPoints" (setBaseSuperMax); a save never goes above them
     {
-        toms::RunStoryState l_oData;
+        toms::cRunStoryState l_oData;
         l_oData.f_SetBaseSuperMax(4);
         CHECK(l_oData.f_SuperMax() == 4 && l_oData.f_BaseSuperMax() == 4, "a fresh run follows the data's points");
         l_oData.f_Reset();
         CHECK(l_oData.f_SuperMax() == 4, "and keeps them through reset()");
-        toms::RunSaveData l_oOld;
+        toms::sRunSaveData l_oOld;
         l_oOld.m_iSuperMax = 5;
         l_oData.f_ReadFrom(l_oOld);
         CHECK(l_oData.f_SuperMax() == 4, "a saved 5 loads as the data's 4");
@@ -149,22 +149,22 @@ static void f_TestRunState() {
           && l_oRs.f_SideStoryState("ss_01").empty() && l_oRs.f_ClearedFloors().empty()
           && l_oRs.f_DeathsTotal() == 0 && l_oRs.f_Floor() == "F01"
           && l_oRs.f_SkillPoints() == 0 && l_oRs.f_SkillsOwned().empty()
-          && l_oRs.f_SuperMax() == toms::RunStoryState::m_iDefaultSuperMax,
+          && l_oRs.f_SuperMax() == toms::cRunStoryState::m_iDefaultSuperMax,
           "reset(keepShards=true) alone wipes choices/counters/side stories/floors/deaths/skills/superMax too");
     l_oRs.f_Reset();
     CHECK(l_oRs.f_ShardCount() == 0, "a fresh new game clears the shards too");
 }
 
 static void f_TestConditionLeaves() {
-    toms::RunStoryState l_oRs;
+    toms::cRunStoryState l_oRs;
     l_oRs.f_MakeChoice("c_motive", "opt_know_self");
-    l_oRs.f_SetCounterDecls({{"insight", toms::CounterDecl{-20, 20, 6}}});
+    l_oRs.f_SetCounterDecls({{"insight", toms::sCounterDecl{-20, 20, 6}}});
     l_oRs.f_AddCounter("insight", 6);
     l_oRs.f_SetSideStoryState("ss_08", "completed");
     l_oRs.f_MarkFloorCleared("F05");
 
-    TestContext l_oCtx1(l_oRs, /*cycle=*/1, /*beat=*/3);
-    TestContext l_oCtx2(l_oRs, /*cycle=*/2, /*beat=*/3);
+    cTestContext l_oCtx1(l_oRs, /*cycle=*/1, /*beat=*/3);
+    cTestContext l_oCtx2(l_oRs, /*cycle=*/2, /*beat=*/3);
 
     // choiceMade
     CHECK(toms::f_Evaluate({{"type", "choiceMade"}, {"choiceId", "c_motive"}, {"optionId", "opt_know_self"}}, l_oCtx1),
@@ -199,12 +199,12 @@ static void f_TestConditionLeaves() {
 
 static void f_TestSaveV3() {
     // ---- round trip ----
-    toms::RunSaveData l_oR;
+    toms::sRunSaveData l_oR;
     l_oR.m_iSchemaVersion = toms::g_iRunSaveSchemaVersion;
     CHECK(l_oR.m_iSchemaVersion == 3, "the run schema is version 3");
     l_oR.m_strCurrentStageId = "F33";
     l_oR.m_oPlayer.m_iGold = 77;
-    toms::RunStoryState l_oRs;
+    toms::cRunStoryState l_oRs;
     l_oRs.f_MakeChoice("c_gate_seal", "opt_unseal");
     l_oRs.f_AddCounter("humanity", 3);
     l_oRs.f_SetSideStoryState("ss_03", "accepted");
@@ -225,9 +225,9 @@ static void f_TestSaveV3() {
           "the v3 run file carries the story state");
 
     bool l_bMismatch = false;
-    toms::RunSaveData l_oBack = toms::f_RunFromJson(l_jJ, &l_bMismatch);
+    toms::sRunSaveData l_oBack = toms::f_RunFromJson(l_jJ, &l_bMismatch);
     CHECK(!l_bMismatch, "a current-version file is not a version mismatch");
-    toms::RunStoryState l_oRs2;
+    toms::cRunStoryState l_oRs2;
     l_oRs2.f_ReadFrom(l_oBack);
     CHECK(l_oRs2.f_ChoiceMade("c_gate_seal", "opt_unseal"), "choices survive the round trip");
     CHECK(l_oRs2.f_Counter("humanity") == 3 && l_oRs2.f_SideStoryState("ss_03") == "accepted",
@@ -251,7 +251,7 @@ static void f_TestSaveV3() {
         {"entityStatus", {{"stage_03|4,5", "Defeated"}}}
     };
     l_bMismatch = false;
-    toms::RunSaveData l_oMigrated = toms::f_RunFromJson(l_jOld, &l_bMismatch);
+    toms::sRunSaveData l_oMigrated = toms::f_RunFromJson(l_jOld, &l_bMismatch);
     CHECK(l_bMismatch, "the older version is reported as a mismatch (for logging)");
     CHECK(l_oMigrated.m_strCurrentStageId == "stage03" && l_oMigrated.m_oPlayer.m_iGold == 12
           && l_oMigrated.m_mapEntityStatus.size() == 1,
@@ -264,19 +264,19 @@ static void f_TestSaveV3() {
           "pre-v3 story state loads as the documented defaults, never a refusal");
 
     // meta: cycleIndex survives, defaults to 1 for old files
-    toms::MetaSaveData l_oM;
+    toms::sMetaSaveData l_oM;
     l_oM.m_iCycleIndex = 3;
     l_oM.m_vEndingsSeen = {"e_04"};
     l_oM.m_vHintsUnlocked = {"hint_shards"};
     l_oM.m_vForgeRecipesKnown = {"fr_gatewarden"};
     nlohmann::json l_jMj = toms::f_ToJson(l_oM);
-    toms::MetaSaveData l_oM2 = toms::f_MetaFromJson(l_jMj);
+    toms::sMetaSaveData l_oM2 = toms::f_MetaFromJson(l_jMj);
     CHECK(l_oM2.m_iCycleIndex == 3 && l_oM2.m_vEndingsSeen.size() == 1 && l_oM2.m_vHintsUnlocked.size() == 1,
           "meta keeps the rebirth record");
     CHECK(l_oM2.m_vForgeRecipesKnown.size() == 1 && l_oM2.m_vForgeRecipesKnown[0] == "fr_gatewarden",
           "S5: forge blueprints known survive the round trip (meta scope, not run scope)");
     nlohmann::json l_jOldMeta = {{"schemaVersion", 1}, {"currentBeat", 2}};
-    toms::MetaSaveData l_oM3 = toms::f_MetaFromJson(l_jOldMeta);
+    toms::sMetaSaveData l_oM3 = toms::f_MetaFromJson(l_jOldMeta);
     CHECK(l_oM3.m_iCycleIndex == 1 && l_oM3.m_vEndingsSeen.empty(),
           "an old meta file loads with cycleIndex 1 (section 9's compatibility rule)");
     CHECK(l_oM3.m_vForgeRecipesKnown.empty(), "a pre-S5 meta file loads with no known recipes, never a refusal");

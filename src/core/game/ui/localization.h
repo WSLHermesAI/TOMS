@@ -19,7 +19,7 @@
 
 namespace toms {
 
-struct LanguageInfo {
+struct sLanguageInfo {
     std::string m_strCode;   // "zh_TW", "en"
     std::string m_strName;   // endonym shown in Settings: 繁體中文 / English
     // UI font for this language (docs/gameplay/01_RMLUI.md, "Fonts"). Desktop: `font` is a .ttf/.otf/.ttc
@@ -30,9 +30,9 @@ struct LanguageInfo {
     std::string m_strWebFont;
 };
 
-class Locale {
+class cLocale {
 public:
-    Locale();
+    cLocale();
 
     // Replaces the string table from a parsed data/text.json. Returns false (leaving the
     // previous table + built-in fallbacks intact) if j is not an object with a "strings" map.
@@ -41,7 +41,7 @@ public:
     // Convenience wrapper: reads `path` (silently keeping the current table when unreadable).
     bool f_LoadFromFile(const std::string& l_strPath);
 
-    const std::vector<LanguageInfo>& f_Languages() const { return m_vLangs; }
+    const std::vector<sLanguageInfo>& f_Languages() const { return m_vLangs; }
     int f_LanguageCount() const { return (int)m_vLangs.size(); }
     int f_LanguageIndex() const { return m_iIdx; }
     const std::string& f_LanguageCode() const;
@@ -66,7 +66,7 @@ public:
     std::string f_Field(const nlohmann::json& l_jJ) const;
 
 private:
-    std::vector<LanguageInfo> m_vLangs;
+    std::vector<sLanguageInfo> m_vLangs;
     // key -> (language code -> text)
     std::map<std::string, std::map<std::string, std::string>> m_mapStrings;
     int m_iIdx = 0;

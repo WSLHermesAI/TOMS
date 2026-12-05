@@ -6,7 +6,7 @@
 
 namespace toms {
 
-bool StaminaClock::f_Catch(const StaminaRules& l_oR, long long l_llNow) {
+bool sStaminaClock::f_Catch(const sStaminaRules& l_oR, long long l_llNow) {
     const int l_iEvery = std::max(1, l_oR.m_iEverySec);
     bool l_bChanged = false;
     if (m_iNow > l_oR.m_iMax) { m_iNow = l_oR.m_iMax; l_bChanged = true; }
@@ -24,7 +24,7 @@ bool StaminaClock::f_Catch(const StaminaRules& l_oR, long long l_llNow) {
     return l_bChanged;
 }
 
-bool StaminaClock::f_Spend(const StaminaRules& l_oR, long long l_llNow, int l_iCost) {
+bool sStaminaClock::f_Spend(const sStaminaRules& l_oR, long long l_llNow, int l_iCost) {
     f_Catch(l_oR, l_llNow);
     if (l_iCost <= 0) return true;
     if (m_iNow < l_iCost) return false;
@@ -34,12 +34,12 @@ bool StaminaClock::f_Spend(const StaminaRules& l_oR, long long l_llNow, int l_iC
     return true;
 }
 
-nlohmann::json f_StaminaToJson(const StaminaClock& l_oC) {
+nlohmann::json f_StaminaToJson(const sStaminaClock& l_oC) {
     return nlohmann::json{{field::g_pszStamina, l_oC.m_iNow}, {field::g_pszNextAt, l_oC.m_llNextAt}};
 }
 
-StaminaClock f_StaminaFromJson(const nlohmann::json& l_jJ, const StaminaRules& l_oR) {
-    StaminaClock l_oC;
+sStaminaClock f_StaminaFromJson(const nlohmann::json& l_jJ, const sStaminaRules& l_oR) {
+    sStaminaClock l_oC;
     l_oC.m_iNow = l_oR.m_iMax;
     if (!l_jJ.is_object()) return l_oC;
     l_oC.m_iNow = std::clamp(l_jJ.value(field::g_pszStamina, l_oR.m_iMax), 0, std::max(0, l_oR.m_iMax));
@@ -47,8 +47,8 @@ StaminaClock f_StaminaFromJson(const nlohmann::json& l_jJ, const StaminaRules& l
     return l_oC;
 }
 
-TowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
-    TowerRunRules l_oR;
+sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
+    sTowerRunRules l_oR;
     if (!l_jJ.is_object()) return l_oR;
     l_oR.m_bOn = l_jJ.value(field::g_pszOn, true);
     const nlohmann::json l_jS = l_jJ.value(field::g_pszStamina, nlohmann::json::object());
@@ -67,22 +67,22 @@ TowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
     l_oR.m_fPerSecond = l_jSc.value(field::g_pszSecond, 0.05f);
     for (const auto& l_jRk : l_jJ.value(field::g_pszRanks, nlohmann::json::array())) {
         if (!l_jRk.is_object()) continue;
-        RankRule l_oRk;
+        sRankRule l_oRk;
         l_oRk.m_strRank = l_jRk.value(field::g_pszRank, std::string());
         l_oRk.m_iMinScore = l_jRk.value(field::g_pszMin, 0);
         l_oRk.m_iCrystals = std::max(0, l_jRk.value(field::g_pszCrystals, 0));
         l_oR.m_vRanks.push_back(l_oRk);
     }
-    std::sort(l_oR.m_vRanks.begin(), l_oR.m_vRanks.end(), [](const RankRule& l_oA, const RankRule& l_oB) { return l_oA.m_iMinScore > l_oB.m_iMinScore; });
+    std::sort(l_oR.m_vRanks.begin(), l_oR.m_vRanks.end(), [](const sRankRule& l_oA, const sRankRule& l_oB) { return l_oA.m_iMinScore > l_oB.m_iMinScore; });
     for (const auto& l_jSt : l_jJ.value(field::g_pszStories, nlohmann::json::array())) {
         if (!l_jSt.is_object()) continue;
-        TowerStory l_oSt;
+        sTowerStory l_oSt;
         l_oSt.m_strId = l_jSt.value(field::g_pszId, std::string());
         l_oSt.m_strTitle = l_jSt.value(field::g_pszTitle, std::string());
         l_oSt.m_bChallenge = l_jSt.value(field::g_pszChallenge, false);
         std::string l_strPrev;
         for (const auto& l_jC : l_jSt.value(field::g_pszChapters, nlohmann::json::array())) {
-            TowerChapter l_oC;
+            sTowerChapter l_oC;
             if (l_jC.is_string()) l_oC.m_strId = l_jC.get<std::string>();   // a story chapter by its id: after the one before it
             else if (l_jC.is_object()) {
                 l_oC.m_strId = l_jC.value(field::g_pszId, std::string());
@@ -105,21 +105,21 @@ TowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
     return l_oR;
 }
 
-int f_ClimbScore(const ClimbStats& l_oS, const TowerRunRules& l_oR) {
+int f_ClimbScore(const sClimbStats& l_oS, const sTowerRunRules& l_oR) {
     const float l_fScore = (float)(l_oS.m_iFloors * l_oR.m_iPerFloor + l_oS.m_iMonsters * l_oR.m_iPerMonster + l_oS.m_iBestCombo * l_oR.m_iPerCombo +
                                    l_oS.m_iPerfects * l_oR.m_iPerPerfect) -
                            (float)l_oS.m_iDamageTaken * l_oR.m_fPerDamage - (float)l_oS.m_iSeconds * l_oR.m_fPerSecond;
     return std::max(0, (int)std::lround(l_fScore));
 }
 
-const RankRule* f_RankFor(int l_iScore, const TowerRunRules& l_oR) {
-    for (const RankRule& l_oRk : l_oR.m_vRanks) if (l_iScore >= l_oRk.m_iMinScore) return &l_oRk;
+const sRankRule* f_RankFor(int l_iScore, const sTowerRunRules& l_oR) {
+    for (const sRankRule& l_oRk : l_oR.m_vRanks) if (l_iScore >= l_oRk.m_iMinScore) return &l_oRk;
     return l_oR.m_vRanks.empty() ? nullptr : &l_oR.m_vRanks.back();
 }
 
-const TowerChapter* f_FindChapter(const TowerRunRules& l_oR, const std::string& l_strId, const TowerStory** l_ppStory) {
-    for (const TowerStory& l_oSt : l_oR.m_vStories)
-        for (const TowerChapter& l_oC : l_oSt.m_vChapters)
+const sTowerChapter* f_FindChapter(const sTowerRunRules& l_oR, const std::string& l_strId, const sTowerStory** l_ppStory) {
+    for (const sTowerStory& l_oSt : l_oR.m_vStories)
+        for (const sTowerChapter& l_oC : l_oSt.m_vChapters)
             if (l_oC.m_strId == l_strId) { if (l_ppStory) *l_ppStory = &l_oSt; return &l_oC; }
     return nullptr;
 }

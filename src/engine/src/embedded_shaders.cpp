@@ -176,43 +176,43 @@
 namespace toms::next {
 namespace {
 
-struct Blob { const uint8_t* m_pData; uint32_t m_uSize; };
+struct sBlob { const uint8_t* m_pData; uint32_t m_uSize; };
 
-#define TOMS_BLOB(name) Blob{ name, (uint32_t)sizeof(name) }
+#define TOMS_BLOB(name) sBlob{ name, (uint32_t)sizeof(name) }
 
-struct ProgramBlobs { Blob m_oVs, m_oFs; };
+struct sProgramBlobs { sBlob m_oVs, m_oFs; };
 
 // One profile's programs.
 #define TOMS_PROGRAMS(ext)                                                                          \
     switch (l_eWhich) {                                                                                \
-    case ShaderProgram::Sprite: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_sprite_##ext) }; break; \
-    case ShaderProgram::SpriteInstanced: l_oOut = { TOMS_BLOB(vs_sprite_inst_##ext), TOMS_BLOB(fs_sprite_##ext) }; break; \
-    case ShaderProgram::Layer:  l_oOut = { TOMS_BLOB(vs_sprite_##ext),  TOMS_BLOB(fs_layer_##ext) };  break; \
-    case ShaderProgram::ImGui:  l_oOut = { TOMS_BLOB(vs_imgui_##ext),  TOMS_BLOB(fs_imgui_##ext) };  break; \
-    case ShaderProgram::RmlUi:  l_oOut = { TOMS_BLOB(vs_rml_##ext),    TOMS_BLOB(fs_rml_##ext) };    break;\
-    case ShaderProgram::Mesh:   l_oOut = { TOMS_BLOB(vs_mesh_##ext),   TOMS_BLOB(fs_mesh_##ext) };   break;\
-    case ShaderProgram::MeshInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_mesh_##ext) }; break;\
-    case ShaderProgram::Line:   l_oOut = { TOMS_BLOB(vs_line_##ext),   TOMS_BLOB(fs_line_##ext) };   break;\
-    case ShaderProgram::MeshShadow: l_oOut = { TOMS_BLOB(vs_mesh_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
-    case ShaderProgram::MeshShadowInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
-    case ShaderProgram::MeshAnimTex: l_oOut = { TOMS_BLOB(vs_mesh_animtex_##ext), TOMS_BLOB(fs_mesh_##ext) }; break;\
-    case ShaderProgram::MeshShadowAnimTex: l_oOut = { TOMS_BLOB(vs_mesh_animtex_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
-    case ShaderProgram::Sky:    l_oOut = { TOMS_BLOB(vs_sky_##ext),    TOMS_BLOB(fs_sky_##ext) };    break;\
-    case ShaderProgram::OceanWater: l_oOut = { TOMS_BLOB(vs_ocean_water_##ext), TOMS_BLOB(fs_ocean_water_##ext) }; break;\
-    case ShaderProgram::OceanSky: l_oOut = { TOMS_BLOB(vs_ocean_sky_##ext), TOMS_BLOB(fs_ocean_sky_##ext) }; break;\
+    case eShaderProgram::Sprite: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_sprite_##ext) }; break; \
+    case eShaderProgram::SpriteInstanced: l_oOut = { TOMS_BLOB(vs_sprite_inst_##ext), TOMS_BLOB(fs_sprite_##ext) }; break; \
+    case eShaderProgram::Layer:  l_oOut = { TOMS_BLOB(vs_sprite_##ext),  TOMS_BLOB(fs_layer_##ext) };  break; \
+    case eShaderProgram::ImGui:  l_oOut = { TOMS_BLOB(vs_imgui_##ext),  TOMS_BLOB(fs_imgui_##ext) };  break; \
+    case eShaderProgram::RmlUi:  l_oOut = { TOMS_BLOB(vs_rml_##ext),    TOMS_BLOB(fs_rml_##ext) };    break;\
+    case eShaderProgram::Mesh:   l_oOut = { TOMS_BLOB(vs_mesh_##ext),   TOMS_BLOB(fs_mesh_##ext) };   break;\
+    case eShaderProgram::MeshInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_mesh_##ext) }; break;\
+    case eShaderProgram::Line:   l_oOut = { TOMS_BLOB(vs_line_##ext),   TOMS_BLOB(fs_line_##ext) };   break;\
+    case eShaderProgram::MeshShadow: l_oOut = { TOMS_BLOB(vs_mesh_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
+    case eShaderProgram::MeshShadowInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
+    case eShaderProgram::MeshAnimTex: l_oOut = { TOMS_BLOB(vs_mesh_animtex_##ext), TOMS_BLOB(fs_mesh_##ext) }; break;\
+    case eShaderProgram::MeshShadowAnimTex: l_oOut = { TOMS_BLOB(vs_mesh_animtex_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
+    case eShaderProgram::Sky:    l_oOut = { TOMS_BLOB(vs_sky_##ext),    TOMS_BLOB(fs_sky_##ext) };    break;\
+    case eShaderProgram::OceanWater: l_oOut = { TOMS_BLOB(vs_ocean_water_##ext), TOMS_BLOB(fs_ocean_water_##ext) }; break;\
+    case eShaderProgram::OceanSky: l_oOut = { TOMS_BLOB(vs_ocean_sky_##ext), TOMS_BLOB(fs_ocean_sky_##ext) }; break;\
     default: return false;                                                                         \
     }                                                                                               \
     return true
 
 // The compute path's two programs; false = this backend has none (the batch uses instancing).
-bool f_PickCompute(ShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, ProgramBlobs& l_oOut) {
+bool f_PickCompute(eShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, sProgramBlobs& l_oOut) {
 #if defined(TOMS_SHADER_HAS_COMPUTE)
 #define TOMS_COMPUTE(ext)                                                                           \
     switch (l_eWhich) {                                                                                \
-    case ShaderProgram::SpriteCompute: l_oOut = ProgramBlobs{TOMS_BLOB(cs_sprite_##ext), {}}; break;   \
-    case ShaderProgram::FxSpawn:       l_oOut = ProgramBlobs{TOMS_BLOB(cs_fx_spawn_##ext), {}}; break; \
-    case ShaderProgram::FxUpdate:      l_oOut = ProgramBlobs{TOMS_BLOB(cs_fx_update_##ext), {}}; break;\
-    default: l_oOut = ProgramBlobs{TOMS_BLOB(vs_sprite_cs_##ext), TOMS_BLOB(fs_sprite_##ext)}; break;  \
+    case eShaderProgram::SpriteCompute: l_oOut = sProgramBlobs{TOMS_BLOB(cs_sprite_##ext), {}}; break;   \
+    case eShaderProgram::FxSpawn:       l_oOut = sProgramBlobs{TOMS_BLOB(cs_fx_spawn_##ext), {}}; break; \
+    case eShaderProgram::FxUpdate:      l_oOut = sProgramBlobs{TOMS_BLOB(cs_fx_update_##ext), {}}; break;\
+    default: l_oOut = sProgramBlobs{TOMS_BLOB(vs_sprite_cs_##ext), TOMS_BLOB(fs_sprite_##ext)}; break;  \
     }                                                                                               \
     return true
     switch (l_eType) {
@@ -235,9 +235,9 @@ bool f_PickCompute(ShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, Pro
 #endif
 }
 
-bool f_Pick(ShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, ProgramBlobs& l_oOut) {
-    if (l_eWhich == ShaderProgram::SpriteCompute || l_eWhich == ShaderProgram::SpriteFromCompute || l_eWhich == ShaderProgram::FxSpawn ||
-        l_eWhich == ShaderProgram::FxUpdate)
+bool f_Pick(eShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, sProgramBlobs& l_oOut) {
+    if (l_eWhich == eShaderProgram::SpriteCompute || l_eWhich == eShaderProgram::SpriteFromCompute || l_eWhich == eShaderProgram::FxSpawn ||
+        l_eWhich == eShaderProgram::FxUpdate)
         return f_PickCompute(l_eWhich, l_eType, l_oOut);
     switch (l_eType) {
 #ifdef TOMS_SHADERS_DESKTOP
@@ -268,10 +268,10 @@ bool f_Pick(ShaderProgram l_eWhich, bgfx::RendererType::Enum l_eType, ProgramBlo
 
 }  // namespace
 
-bgfx::ProgramHandle f_CreateEmbeddedProgram(ShaderProgram l_eWhich) {
-    ProgramBlobs l_oB{};
+bgfx::ProgramHandle f_CreateEmbeddedProgram(eShaderProgram l_eWhich) {
+    sProgramBlobs l_oB{};
     if (!f_Pick(l_eWhich, bgfx::getRendererType(), l_oB)) {
-        if (l_eWhich != ShaderProgram::Sprite && l_eWhich != ShaderProgram::ImGui && l_eWhich != ShaderProgram::RmlUi)
+        if (l_eWhich != eShaderProgram::Sprite && l_eWhich != eShaderProgram::ImGui && l_eWhich != eShaderProgram::RmlUi)
             return BGFX_INVALID_HANDLE;   // optional programs: the caller falls back
         std::fprintf(stderr, "[toms] no embedded shaders for renderer '%s'\n",
                      bgfx::getRendererName(bgfx::getRendererType()));

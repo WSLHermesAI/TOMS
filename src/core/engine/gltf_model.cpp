@@ -119,7 +119,7 @@ std::string f_DirOf(const std::string& l_strPath) {
     return l_nS == std::string::npos ? std::string(".") : l_strPath.substr(0, l_nS);
 }
 
-void f_DecodeImage(const cgltf_image& l_oSrc, const std::string& l_strBaseDir, Image& l_oOut, std::vector<std::string>& l_vWarnings) {
+void f_DecodeImage(const cgltf_image& l_oSrc, const std::string& l_strBaseDir, sImage& l_oOut, std::vector<std::string>& l_vWarnings) {
     l_oOut.m_strName = l_oSrc.name ? l_oSrc.name : "";
     std::vector<uint8_t> l_vBytes;
     if (l_oSrc.buffer_view && l_oSrc.buffer_view->buffer && l_oSrc.buffer_view->buffer->data) {
@@ -148,8 +148,8 @@ void f_DecodeImage(const cgltf_image& l_oSrc, const std::string& l_strBaseDir, I
     stbi_image_free(l_pPx);
 }
 
-TextureRef f_TextureRef(const cgltf_data* l_pD, const cgltf_texture_view& l_oV) {
-    TextureRef l_oR;
+sTextureRef f_TextureRef(const cgltf_data* l_pD, const cgltf_texture_view& l_oV) {
+    sTextureRef l_oR;
     l_oR.m_iTexture = f_IndexOf(l_oV.texture, l_pD->textures);
     l_oR.m_iUvSet = (int)l_oV.texcoord;
     if (l_oV.has_transform) {
@@ -162,29 +162,29 @@ TextureRef f_TextureRef(const cgltf_data* l_pD, const cgltf_texture_view& l_oV) 
 }
 
 // Strips and fans to lists.
-std::vector<uint32_t> f_ToList(cgltf_primitive_type l_eType, const std::vector<uint32_t>& l_vIn, Topology& l_eTopo) {
+std::vector<uint32_t> f_ToList(cgltf_primitive_type l_eType, const std::vector<uint32_t>& l_vIn, eTopology& l_eTopo) {
     std::vector<uint32_t> l_vOut;
     switch (l_eType) {
     case cgltf_primitive_type_triangle_strip:
-        l_eTopo = Topology::Triangles;
+        l_eTopo = eTopology::Triangles;
         for (size_t l_nI = 2; l_nI < l_vIn.size(); l_nI++) {
             if (l_nI % 2 == 0) l_vOut.insert(l_vOut.end(), {l_vIn[l_nI - 2], l_vIn[l_nI - 1], l_vIn[l_nI]});
             else l_vOut.insert(l_vOut.end(), {l_vIn[l_nI - 1], l_vIn[l_nI - 2], l_vIn[l_nI]});
         }
         return l_vOut;
     case cgltf_primitive_type_triangle_fan:
-        l_eTopo = Topology::Triangles;
+        l_eTopo = eTopology::Triangles;
         for (size_t l_nI = 2; l_nI < l_vIn.size(); l_nI++) l_vOut.insert(l_vOut.end(), {l_vIn[0], l_vIn[l_nI - 1], l_vIn[l_nI]});
         return l_vOut;
     case cgltf_primitive_type_line_strip:
     case cgltf_primitive_type_line_loop:
-        l_eTopo = Topology::Lines;
+        l_eTopo = eTopology::Lines;
         for (size_t l_nI = 1; l_nI < l_vIn.size(); l_nI++) l_vOut.insert(l_vOut.end(), {l_vIn[l_nI - 1], l_vIn[l_nI]});
         if (l_eType == cgltf_primitive_type_line_loop && l_vIn.size() > 2) l_vOut.insert(l_vOut.end(), {l_vIn.back(), l_vIn.front()});
         return l_vOut;
-    case cgltf_primitive_type_lines: l_eTopo = Topology::Lines; return l_vIn;
-    case cgltf_primitive_type_points: l_eTopo = Topology::Points; return l_vIn;
-    default: l_eTopo = Topology::Triangles; return l_vIn;
+    case cgltf_primitive_type_lines: l_eTopo = eTopology::Lines; return l_vIn;
+    case cgltf_primitive_type_points: l_eTopo = eTopology::Points; return l_vIn;
+    default: l_eTopo = eTopology::Triangles; return l_vIn;
     }
 }
 
@@ -195,7 +195,7 @@ template <class T> void f_Expand(std::vector<T>& l_vV, const std::vector<uint32_
     for (size_t l_nI = 0; l_nI < l_vIdx.size(); l_nI++) l_vOut[l_nI] = l_vV[l_vIdx[l_nI]];
     l_vV.swap(l_vOut);
 }
-void f_FlatNormals(Primitive& l_oP) {
+void f_FlatNormals(sPrimitive& l_oP) {
     f_Expand(l_oP.m_vPosition, l_oP.m_vIndices);
     f_Expand(l_oP.m_vTangent, l_oP.m_vIndices);
     f_Expand(l_oP.m_vUv0, l_oP.m_vIndices);
@@ -203,7 +203,7 @@ void f_FlatNormals(Primitive& l_oP) {
     f_Expand(l_oP.m_vColor, l_oP.m_vIndices);
     f_Expand(l_oP.m_vJoints, l_oP.m_vIndices);
     f_Expand(l_oP.m_vWeights, l_oP.m_vIndices);
-    for (MorphTarget& l_oT : l_oP.m_vTargets) {
+    for (sMorphTarget& l_oT : l_oP.m_vTargets) {
         f_Expand(l_oT.m_vPosition, l_oP.m_vIndices);
         f_Expand(l_oT.m_vNormal, l_oP.m_vIndices);
         f_Expand(l_oT.m_vTangent, l_oP.m_vIndices);
@@ -218,7 +218,7 @@ void f_FlatNormals(Primitive& l_oP) {
     for (uint32_t l_uI = 0; l_uI < (uint32_t)l_oP.m_vIndices.size(); l_uI++) l_oP.m_vIndices[l_uI] = l_uI;
 }
 
-void f_ReadAttribute(const cgltf_attribute& l_oA, Primitive& l_oP) {
+void f_ReadAttribute(const cgltf_attribute& l_oA, sPrimitive& l_oP) {
     switch (l_oA.type) {
     case cgltf_attribute_type_position: l_oP.m_vPosition = f_Vectors<glm::vec3>(l_oA.data, 3); break;
     case cgltf_attribute_type_normal: l_oP.m_vNormal = f_Vectors<glm::vec3>(l_oA.data, 3); break;
@@ -254,10 +254,10 @@ glm::vec3 f_Vec3Of(const nlohmann::json& l_jJ, const char* l_pszKey, glm::vec3 l
     return {l_jJ[l_pszKey][0].get<float>(), l_jJ[l_pszKey][1].get<float>(), l_jJ[l_pszKey][2].get<float>()};
 }
 
-PhysicsCombine f_CombineOf(const nlohmann::json& l_jJ, const char* l_pszKey) {
+ePhysicsCombine f_CombineOf(const nlohmann::json& l_jJ, const char* l_pszKey) {
     const std::string l_strV = l_jJ.value(l_pszKey, std::string());
-    return l_strV == "average" ? PhysicsCombine::Average : l_strV == "minimum" ? PhysicsCombine::Minimum
-         : l_strV == "maximum" ? PhysicsCombine::Maximum : l_strV == "multiply" ? PhysicsCombine::Multiply : PhysicsCombine::Unset;
+    return l_strV == "average" ? ePhysicsCombine::Average : l_strV == "minimum" ? ePhysicsCombine::Minimum
+         : l_strV == "maximum" ? ePhysicsCombine::Maximum : l_strV == "multiply" ? ePhysicsCombine::Multiply : ePhysicsCombine::Unset;
 }
 
 std::vector<std::string> f_StringsOf(const nlohmann::json& l_jJ, const char* l_pszKey) {
@@ -274,8 +274,8 @@ std::vector<int> f_IntsOf(const nlohmann::json& l_jJ, const char* l_pszKey) {
     return l_vOut;
 }
 
-PhysicsGeometry f_GeometryOf(const nlohmann::json& l_jJ) {
-    PhysicsGeometry l_oG;
+sPhysicsGeometry f_GeometryOf(const nlohmann::json& l_jJ) {
+    sPhysicsGeometry l_oG;
     if (!l_jJ.is_object()) return l_oG;
     l_oG.m_iShape = l_jJ.value("shape", -1);
     l_oG.m_iMesh = l_jJ.value("mesh", -1);
@@ -284,24 +284,24 @@ PhysicsGeometry f_GeometryOf(const nlohmann::json& l_jJ) {
 }
 
 // Reads the two extensions into m.physics. Indices are checked here, so the simulation can trust them.
-void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
+void f_ReadPhysics(const cgltf_data* l_pD, sModel& l_oM) {
     const nlohmann::json l_jShapes = f_ExtensionJson(l_pD->data_extensions, l_pD->data_extensions_count, "KHR_implicit_shapes");
     const nlohmann::json l_jDoc = f_ExtensionJson(l_pD->data_extensions, l_pD->data_extensions_count, "KHR_physics_rigid_bodies");
-    Physics& l_oPh = l_oM.m_oPhysics;
+    sPhysics& l_oPh = l_oM.m_oPhysics;
     if (l_jShapes.is_object() && l_jShapes.contains("shapes") && l_jShapes["shapes"].is_array())
         for (const auto& l_jJ : l_jShapes["shapes"]) {
-            PhysicsShape l_oS;
+            sPhysicsShape l_oS;
             const std::string l_strType = l_jJ.value("type", std::string());
             const nlohmann::json l_jBody = l_jJ.contains(l_strType) ? l_jJ[l_strType] : nlohmann::json::object();
-            if (l_strType == "sphere") { l_oS.m_eType = PhysicsShape::Type::Sphere; l_oS.m_fRadius = l_jBody.value("radius", 0.5f); }
-            else if (l_strType == "box") { l_oS.m_eType = PhysicsShape::Type::Box; l_oS.m_v3Size = f_Vec3Of(l_jBody, "size", glm::vec3(1.0f)); }
+            if (l_strType == "sphere") { l_oS.m_eType = sPhysicsShape::eType::Sphere; l_oS.m_fRadius = l_jBody.value("radius", 0.5f); }
+            else if (l_strType == "box") { l_oS.m_eType = sPhysicsShape::eType::Box; l_oS.m_v3Size = f_Vec3Of(l_jBody, "size", glm::vec3(1.0f)); }
             else if (l_strType == "capsule" || l_strType == "cylinder") {
-                l_oS.m_eType = l_strType == "capsule" ? PhysicsShape::Type::Capsule : PhysicsShape::Type::Cylinder;
+                l_oS.m_eType = l_strType == "capsule" ? sPhysicsShape::eType::Capsule : sPhysicsShape::eType::Cylinder;
                 l_oS.m_fHeight = l_jBody.value("height", 0.5f);
                 l_oS.m_fRadiusTop = l_jBody.value("radiusTop", 0.25f);
                 l_oS.m_fRadiusBottom = l_jBody.value("radiusBottom", 0.25f);
             } else if (l_strType == "plane") {
-                l_oS.m_eType = PhysicsShape::Type::Plane;
+                l_oS.m_eType = sPhysicsShape::eType::Plane;
                 l_oS.m_fSizeX = l_jBody.value("sizeX", 0.0f);
                 l_oS.m_fSizeZ = l_jBody.value("sizeZ", 0.0f);
                 l_oS.m_bDoubleSided = l_jBody.value("doubleSided", false);
@@ -313,7 +313,7 @@ void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
     if (l_jDoc.is_object()) {
         if (l_jDoc.contains("physicsMaterials") && l_jDoc["physicsMaterials"].is_array())
             for (const auto& l_jJ : l_jDoc["physicsMaterials"]) {
-                PhysicsMaterial l_oPm;
+                sPhysicsMaterial l_oPm;
                 l_oPm.m_fStaticFriction = l_jJ.value("staticFriction", 0.6f);
                 l_oPm.m_fDynamicFriction = l_jJ.value("dynamicFriction", 0.6f);
                 l_oPm.m_fRestitution = l_jJ.value("restitution", 0.0f);
@@ -323,7 +323,7 @@ void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
             }
         if (l_jDoc.contains("collisionFilters") && l_jDoc["collisionFilters"].is_array())
             for (const auto& l_jJ : l_jDoc["collisionFilters"]) {
-                PhysicsFilter l_oF;
+                sPhysicsFilter l_oF;
                 l_oF.m_vSystems = f_StringsOf(l_jJ, "collisionSystems");
                 l_oF.m_vCollideWith = f_StringsOf(l_jJ, "collideWithSystems");
                 l_oF.m_vNotCollideWith = f_StringsOf(l_jJ, "notCollideWithSystems");
@@ -331,10 +331,10 @@ void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
             }
         if (l_jDoc.contains("physicsJoints") && l_jDoc["physicsJoints"].is_array())
             for (const auto& l_jJ : l_jDoc["physicsJoints"]) {
-                PhysicsJoint l_oPj;
+                sPhysicsJoint l_oPj;
                 if (l_jJ.contains("limits") && l_jJ["limits"].is_array())
                     for (const auto& l_jL : l_jJ["limits"]) {
-                        PhysicsJointLimit l_oO;
+                        sPhysicsJointLimit l_oO;
                         l_oO.m_vLinearAxes = f_IntsOf(l_jL, "linearAxes");
                         l_oO.m_vAngularAxes = f_IntsOf(l_jL, "angularAxes");
                         l_oO.m_bHasMin = l_jL.contains("min");
@@ -347,7 +347,7 @@ void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
                     }
                 if (l_jJ.contains("drives") && l_jJ["drives"].is_array())
                     for (const auto& l_jDr : l_jJ["drives"]) {
-                        PhysicsJointDrive l_oO;
+                        sPhysicsJointDrive l_oO;
                         l_oO.m_bAngular = l_jDr.value("type", std::string()) == "angular";
                         l_oO.m_bAcceleration = l_jDr.value("mode", std::string()) == "acceleration";
                         l_oO.m_iAxis = std::clamp(l_jDr.value("axis", 0), 0, 2);
@@ -364,8 +364,8 @@ void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
             }
     }
     bool l_bAnyNode = false;
-    std::vector<NodePhysics> l_vNodes(l_pD->nodes_count);
-    auto l_fnCheckGeometry = [&](PhysicsGeometry& l_oG, const std::string& l_strWhere) {
+    std::vector<sNodePhysics> l_vNodes(l_pD->nodes_count);
+    auto l_fnCheckGeometry = [&](sPhysicsGeometry& l_oG, const std::string& l_strWhere) {
         if (l_oG.m_iShape >= (int)l_oPh.m_vShapes.size()) { l_oM.m_vWarnings.push_back(l_strWhere + ": shape " + std::to_string(l_oG.m_iShape) + " does not exist"); l_oG.m_iShape = -1; }
         if (l_oG.m_iMesh >= (int)l_oM.m_vMeshes.size()) { l_oM.m_vWarnings.push_back(l_strWhere + ": mesh " + std::to_string(l_oG.m_iMesh) + " does not exist"); l_oG.m_iMesh = -1; }
     };
@@ -373,7 +373,7 @@ void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
         const nlohmann::json l_jJ = f_ExtensionJson(l_pD->nodes[l_nI].extensions, l_pD->nodes[l_nI].extensions_count, "KHR_physics_rigid_bodies");
         if (!l_jJ.is_object()) continue;
         l_bAnyNode = true;
-        NodePhysics& l_oN = l_vNodes[l_nI];
+        sNodePhysics& l_oN = l_vNodes[l_nI];
         const std::string l_strWhere = "physics, node '" + l_oM.m_vNodes[l_nI].m_strName + "'";
         if (l_jJ.contains("motion") && l_jJ["motion"].is_object()) {
             const auto& l_jMo = l_jJ["motion"];
@@ -423,7 +423,7 @@ void f_ReadPhysics(const cgltf_data* l_pD, Model& l_oM) {
     if (l_bAnyNode) l_oPh.m_vNodes = std::move(l_vNodes);
 }
 
-bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l_oM, std::string* l_pError) {
+bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, sModel& l_oM, std::string* l_pError) {
     l_oM.m_strGenerator = l_pD->asset.generator ? l_pD->asset.generator : "";
     for (size_t l_nI = 0; l_nI < l_pD->extensions_used_count; l_nI++) {
         const std::string l_strE = l_pD->extensions_used[l_nI];
@@ -445,7 +445,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vTextures.resize(l_pD->textures_count);
     for (size_t l_nI = 0; l_nI < l_pD->textures_count; l_nI++) {
         const cgltf_texture& l_oT = l_pD->textures[l_nI];
-        Texture& l_oO = l_oM.m_vTextures[l_nI];
+        sTexture& l_oO = l_oM.m_vTextures[l_nI];
         l_oO.m_iImage = f_IndexOf(l_oT.image, l_pD->images);
         if (const cgltf_sampler* l_pS = l_oT.sampler) {
             l_oO.m_bRepeatS = (int)l_pS->wrap_s == 10497;
@@ -460,7 +460,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vMaterials.resize(l_pD->materials_count);
     for (size_t l_nI = 0; l_nI < l_pD->materials_count; l_nI++) {
         const cgltf_material& l_oS = l_pD->materials[l_nI];
-        Material& l_oO = l_oM.m_vMaterials[l_nI];
+        sMaterial& l_oO = l_oM.m_vMaterials[l_nI];
         l_oO.m_strName = l_oS.name ? l_oS.name : "";
         if (l_oS.has_pbr_metallic_roughness) {
             const auto& l_oPbr = l_oS.pbr_metallic_roughness;
@@ -482,8 +482,8 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
         l_oO.m_fOcclusionStrength = l_oS.occlusion_texture.texture ? l_oS.occlusion_texture.scale : 1.0f;
         l_oO.m_oEmissiveTex = f_TextureRef(l_pD, l_oS.emissive_texture);
         l_oO.m_v3Emissive = glm::make_vec3(l_oS.emissive_factor) * (l_oS.has_emissive_strength ? l_oS.emissive_strength.emissive_strength : 1.0f);
-        l_oO.m_eAlphaMode = l_oS.alpha_mode == cgltf_alpha_mode_mask ? AlphaMode::Mask
-                    : l_oS.alpha_mode == cgltf_alpha_mode_blend ? AlphaMode::Blend : AlphaMode::Opaque;
+        l_oO.m_eAlphaMode = l_oS.alpha_mode == cgltf_alpha_mode_mask ? eAlphaMode::Mask
+                    : l_oS.alpha_mode == cgltf_alpha_mode_blend ? eAlphaMode::Blend : eAlphaMode::Opaque;
         l_oO.m_fAlphaCutoff = l_oS.alpha_cutoff;
         l_oO.m_bDoubleSided = l_oS.double_sided;
         l_oO.m_bUnlit = l_oS.unlit;
@@ -496,7 +496,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
             l_oO.m_oSpecularColorTex = f_TextureRef(l_pD, l_oS.specular.specular_color_texture);
         }
         if (l_oS.has_ior) l_oO.m_fIor = l_oS.ior.ior;
-        for (const TextureRef* l_pR : {&l_oO.m_oBaseColorTex, &l_oO.m_oEmissiveTex, &l_oO.m_oSpecularColorTex})   // colour data: sRGB
+        for (const sTextureRef* l_pR : {&l_oO.m_oBaseColorTex, &l_oO.m_oEmissiveTex, &l_oO.m_oSpecularColorTex})   // colour data: sRGB
             if (l_pR->f_Valid()) l_oM.m_vTextures[(size_t)l_pR->m_iTexture].m_bSrgb = true;
     }
 
@@ -504,7 +504,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vMeshes.resize(l_pD->meshes_count);
     for (size_t l_nI = 0; l_nI < l_pD->meshes_count; l_nI++) {
         const cgltf_mesh& l_oS = l_pD->meshes[l_nI];
-        Mesh& l_oO = l_oM.m_vMeshes[l_nI];
+        sMesh& l_oO = l_oM.m_vMeshes[l_nI];
         l_oO.m_strName = l_oS.name ? l_oS.name : "";
         l_oO.m_vWeights.assign(l_oS.weights, l_oS.weights + l_oS.weights_count);
         for (size_t l_nT = 0; l_nT < l_oS.target_names_count; l_nT++) l_oO.m_vTargetNames.push_back(l_oS.target_names[l_nT]);
@@ -514,7 +514,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
                 l_oM.m_vWarnings.push_back("mesh '" + l_oO.m_strName + "': a Draco-compressed primitive is skipped");
                 continue;
             }
-            Primitive l_oP;
+            sPrimitive l_oP;
             l_oP.m_iMaterial = f_IndexOf(l_oSp.material, l_pD->materials);
             for (size_t l_nA = 0; l_nA < l_oSp.attributes_count; l_nA++) f_ReadAttribute(l_oSp.attributes[l_nA], l_oP);
             if (l_oP.m_vPosition.empty()) continue;
@@ -528,7 +528,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
             }
             l_oP.m_vIndices = f_ToList(l_oSp.type, l_vIdx, l_oP.m_eTopology);
             for (size_t l_nT = 0; l_nT < l_oSp.targets_count; l_nT++) {
-                MorphTarget l_oMt;
+                sMorphTarget l_oMt;
                 for (size_t l_nA = 0; l_nA < l_oSp.targets[l_nT].attributes_count; l_nA++) {
                     const cgltf_attribute& l_oTa = l_oSp.targets[l_nT].attributes[l_nA];
                     if (l_oTa.type == cgltf_attribute_type_position) l_oMt.m_vPosition = f_Vectors<glm::vec3>(l_oTa.data, 3);
@@ -537,7 +537,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
                 }
                 l_oP.m_vTargets.push_back(std::move(l_oMt));
             }
-            if (l_oP.m_vNormal.empty() && l_oP.m_eTopology == Topology::Triangles) f_FlatNormals(l_oP);
+            if (l_oP.m_vNormal.empty() && l_oP.m_eTopology == eTopology::Triangles) f_FlatNormals(l_oP);
             l_oP.m_v3BoundsMin = l_oP.m_v3BoundsMax = l_oP.m_vPosition[0];
             for (const glm::vec3& l_v3V : l_oP.m_vPosition) {
                 l_oP.m_v3BoundsMin = glm::min(l_oP.m_v3BoundsMin, l_v3V);
@@ -546,7 +546,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
             l_oO.m_vPrimitives.push_back(std::move(l_oP));
         }
         size_t l_nTargets = 0;
-        for (const Primitive& l_oP : l_oO.m_vPrimitives) l_nTargets = std::max(l_nTargets, l_oP.m_vTargets.size());
+        for (const sPrimitive& l_oP : l_oO.m_vPrimitives) l_nTargets = std::max(l_nTargets, l_oP.m_vTargets.size());
         l_oO.m_vWeights.resize(l_nTargets, 0.0f);
     }
 
@@ -554,7 +554,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vNodes.resize(l_pD->nodes_count);
     for (size_t l_nI = 0; l_nI < l_pD->nodes_count; l_nI++) {
         const cgltf_node& l_oS = l_pD->nodes[l_nI];
-        Node& l_oO = l_oM.m_vNodes[l_nI];
+        sNode& l_oO = l_oM.m_vNodes[l_nI];
         l_oO.m_strName = l_oS.name ? l_oS.name : "";
         l_oO.m_iParent = f_IndexOf(l_oS.parent, l_pD->nodes);
         for (size_t l_nC = 0; l_nC < l_oS.children_count; l_nC++) l_oO.m_vChildren.push_back(f_IndexOf(l_oS.children[l_nC], l_pD->nodes));
@@ -600,7 +600,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vCameras.resize(l_pD->cameras_count);
     for (size_t l_nI = 0; l_nI < l_pD->cameras_count; l_nI++) {
         const cgltf_camera& l_oS = l_pD->cameras[l_nI];
-        Camera& l_oO = l_oM.m_vCameras[l_nI];
+        sCamera& l_oO = l_oM.m_vCameras[l_nI];
         l_oO.m_strName = l_oS.name ? l_oS.name : "";
         if (l_oS.type == cgltf_camera_type_orthographic) {
             l_oO.m_bPerspective = false;
@@ -630,10 +630,10 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vLights.resize(l_pD->lights_count);
     for (size_t l_nI = 0; l_nI < l_pD->lights_count; l_nI++) {
         const cgltf_light& l_oS = l_pD->lights[l_nI];
-        Light& l_oO = l_oM.m_vLights[l_nI];
+        sLight& l_oO = l_oM.m_vLights[l_nI];
         l_oO.m_strName = l_oS.name ? l_oS.name : "";
-        l_oO.m_eType = l_oS.type == cgltf_light_type_directional ? Light::Type::Directional
-               : l_oS.type == cgltf_light_type_spot ? Light::Type::Spot : Light::Type::Point;
+        l_oO.m_eType = l_oS.type == cgltf_light_type_directional ? sLight::eType::Directional
+               : l_oS.type == cgltf_light_type_spot ? sLight::eType::Spot : sLight::eType::Point;
         l_oO.m_v3Color = glm::make_vec3(l_oS.color);
         l_oO.m_fIntensity = l_oS.intensity;
         l_oO.m_fRange = l_oS.range;
@@ -646,7 +646,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vSkins.resize(l_pD->skins_count);
     for (size_t l_nI = 0; l_nI < l_pD->skins_count; l_nI++) {
         const cgltf_skin& l_oS = l_pD->skins[l_nI];
-        Skin& l_oO = l_oM.m_vSkins[l_nI];
+        sSkin& l_oO = l_oM.m_vSkins[l_nI];
         l_oO.m_strName = l_oS.name ? l_oS.name : "";
         for (size_t l_nJ = 0; l_nJ < l_oS.joints_count; l_nJ++) l_oO.m_vJoints.push_back(f_IndexOf(l_oS.joints[l_nJ], l_pD->nodes));
         l_oO.m_vInverseBind.assign(l_oO.m_vJoints.size(), glm::mat4(1.0f));
@@ -663,33 +663,33 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
     l_oM.m_vAnimations.resize(l_pD->animations_count);
     for (size_t l_nI = 0; l_nI < l_pD->animations_count; l_nI++) {
         const cgltf_animation& l_oS = l_pD->animations[l_nI];
-        Animation& l_oO = l_oM.m_vAnimations[l_nI];
+        sAnimation& l_oO = l_oM.m_vAnimations[l_nI];
         l_oO.m_strName = l_oS.name ? l_oS.name : "animation " + std::to_string(l_nI);
         l_oO.m_vSamplers.resize(l_oS.samplers_count);
         for (size_t l_nK = 0; l_nK < l_oS.samplers_count; l_nK++) {
             const cgltf_animation_sampler& l_oSs = l_oS.samplers[l_nK];
-            Sampler& l_oSo = l_oO.m_vSamplers[l_nK];
+            sSampler& l_oSo = l_oO.m_vSamplers[l_nK];
             l_oSo.m_vInput = f_Floats(l_oSs.input);
             l_oSo.m_vOutput = f_Floats(l_oSs.output);
-            l_oSo.m_eInterpolation = l_oSs.interpolation == cgltf_interpolation_type_step ? Interpolation::Step
-                             : l_oSs.interpolation == cgltf_interpolation_type_cubic_spline ? Interpolation::CubicSpline
-                                                                                         : Interpolation::Linear;
+            l_oSo.m_eInterpolation = l_oSs.interpolation == cgltf_interpolation_type_step ? eInterpolation::Step
+                             : l_oSs.interpolation == cgltf_interpolation_type_cubic_spline ? eInterpolation::CubicSpline
+                                                                                         : eInterpolation::Linear;
             const size_t l_nKeys = l_oSo.m_vInput.size();
-            const size_t l_nPer = l_oSo.m_eInterpolation == Interpolation::CubicSpline ? 3 : 1;
+            const size_t l_nPer = l_oSo.m_eInterpolation == eInterpolation::CubicSpline ? 3 : 1;
             l_oSo.m_iComponents = l_nKeys ? int(l_oSo.m_vOutput.size() / (l_nKeys * l_nPer)) : 0;
             if (!l_oSo.m_vInput.empty()) l_oO.m_fDuration = std::max(l_oO.m_fDuration, l_oSo.m_vInput.back());
         }
         for (size_t l_nK = 0; l_nK < l_oS.channels_count; l_nK++) {
             const cgltf_animation_channel& l_oC = l_oS.channels[l_nK];
             if (!l_oC.target_node || !l_oC.sampler) continue;
-            Channel l_oCo;
+            sChannel l_oCo;
             l_oCo.m_iSampler = f_IndexOf(l_oC.sampler, l_oS.samplers);
             l_oCo.m_iNode = f_IndexOf(l_oC.target_node, l_pD->nodes);
             switch (l_oC.target_path) {
-            case cgltf_animation_path_type_translation: l_oCo.m_ePath = Path::Translation; break;
-            case cgltf_animation_path_type_rotation: l_oCo.m_ePath = Path::Rotation; break;
-            case cgltf_animation_path_type_scale: l_oCo.m_ePath = Path::Scale; break;
-            case cgltf_animation_path_type_weights: l_oCo.m_ePath = Path::Weights; break;
+            case cgltf_animation_path_type_translation: l_oCo.m_ePath = ePath::Translation; break;
+            case cgltf_animation_path_type_rotation: l_oCo.m_ePath = ePath::Rotation; break;
+            case cgltf_animation_path_type_scale: l_oCo.m_ePath = ePath::Scale; break;
+            case cgltf_animation_path_type_weights: l_oCo.m_ePath = ePath::Weights; break;
             default: continue;
             }
             l_oO.m_vChannels.push_back(l_oCo);
@@ -698,13 +698,13 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
 
     // Scenes (a file without one: every root node).
     for (size_t l_nI = 0; l_nI < l_pD->scenes_count; l_nI++) {
-        Scene l_oSc;
+        sScene l_oSc;
         l_oSc.m_strName = l_pD->scenes[l_nI].name ? l_pD->scenes[l_nI].name : "";
         for (size_t l_nK = 0; l_nK < l_pD->scenes[l_nI].nodes_count; l_nK++) l_oSc.m_vRoots.push_back(f_IndexOf(l_pD->scenes[l_nI].nodes[l_nK], l_pD->nodes));
         l_oM.m_vScenes.push_back(l_oSc);
     }
     if (l_oM.m_vScenes.empty()) {
-        Scene l_oSc;
+        sScene l_oSc;
         for (size_t l_nI = 0; l_nI < l_oM.m_vNodes.size(); l_nI++)
             if (l_oM.m_vNodes[l_nI].m_iParent < 0) l_oSc.m_vRoots.push_back((int)l_nI);
         l_oM.m_vScenes.push_back(l_oSc);
@@ -715,7 +715,7 @@ bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, Model& l
 }
 
 bool f_Finish(cgltf_result l_eR, cgltf_data* l_pD, const cgltf_options& l_oOpt, const std::string& l_strGltfPath, const std::string& l_strBaseDir,
-            Model& l_oOut, std::string* l_pError) {
+            sModel& l_oOut, std::string* l_pError) {
     if (l_eR != cgltf_result_success) {
         if (l_pError) *l_pError = "not a valid glTF file (cgltf error " + std::to_string((int)l_eR) + ")";
         return false;
@@ -731,7 +731,7 @@ bool f_Finish(cgltf_result l_eR, cgltf_data* l_pD, const cgltf_options& l_oOpt, 
         if (l_pError) *l_pError = "the file does not validate (an accessor or buffer is out of range)";
         return false;
     }
-    l_oOut = Model();
+    l_oOut = sModel();
     l_oOut.m_strPath = l_strGltfPath;
     const bool l_bOk = f_Convert(l_pD, l_strBaseDir, l_oOut, l_pError);
     cgltf_free(l_pD);
@@ -757,7 +757,7 @@ void f_Locate(const std::vector<float>& l_vIn, float l_fT, size_t& l_nI, float& 
     l_fS = l_fDt > 0 ? (l_fT - l_vIn[l_nI]) / l_fDt : 0.0f;
 }
 
-void f_SampleValue(const Sampler& l_oSm, float l_fT, bool l_bIsRotation, std::vector<float>& l_vOut) {
+void f_SampleValue(const sSampler& l_oSm, float l_fT, bool l_bIsRotation, std::vector<float>& l_vOut) {
     const size_t l_nN = (size_t)l_oSm.m_iComponents;
     l_vOut.assign(l_nN, 0.0f);
     if (l_oSm.m_vInput.empty() || l_nN == 0) return;
@@ -765,7 +765,7 @@ void f_SampleValue(const Sampler& l_oSm, float l_fT, bool l_bIsRotation, std::ve
     float l_fS;
     f_Locate(l_oSm.m_vInput, l_fT, l_nI, l_fS);
     const bool l_bLast = l_nI + 1 >= l_oSm.m_vInput.size();
-    if (l_oSm.m_eInterpolation == Interpolation::CubicSpline) {
+    if (l_oSm.m_eInterpolation == eInterpolation::CubicSpline) {
         auto l_fnAt = [&](size_t l_nKey, int l_iPart) { return &l_oSm.m_vOutput[(l_nKey * 3 + (size_t)l_iPart) * l_nN]; };   // 0 in, 1 value, 2 out
         if (l_bLast || l_fS == 0) {
             for (size_t l_nC = 0; l_nC < l_nN; l_nC++) l_vOut[l_nC] = l_fnAt(l_nI, 1)[l_nC];
@@ -776,7 +776,7 @@ void f_SampleValue(const Sampler& l_oSm, float l_fT, bool l_bIsRotation, std::ve
             for (size_t l_nC = 0; l_nC < l_nN; l_nC++)
                 l_vOut[l_nC] = l_fH00 * l_fnAt(l_nI, 1)[l_nC] + l_fH10 * l_fDt * l_fnAt(l_nI, 2)[l_nC] + l_fH01 * l_fnAt(l_nI + 1, 1)[l_nC] + l_fH11 * l_fDt * l_fnAt(l_nI + 1, 0)[l_nC];
         }
-    } else if (l_oSm.m_eInterpolation == Interpolation::Step || l_bLast || l_fS == 0) {
+    } else if (l_oSm.m_eInterpolation == eInterpolation::Step || l_bLast || l_fS == 0) {
         for (size_t l_nC = 0; l_nC < l_nN; l_nC++) l_vOut[l_nC] = l_oSm.m_vOutput[l_nI * l_nN + l_nC];
     } else if (l_bIsRotation) {
         const float* l_pA = &l_oSm.m_vOutput[l_nI * l_nN];
@@ -792,34 +792,34 @@ void f_SampleValue(const Sampler& l_oSm, float l_fT, bool l_bIsRotation, std::ve
 
 // ---- Model ------------------------------------------------------------------------------------------
 
-size_t Model::f_VertexCount() const {
+size_t sModel::f_VertexCount() const {
     size_t l_nN = 0;
-    for (const Mesh& l_oM : m_vMeshes)
-        for (const Primitive& l_oP : l_oM.m_vPrimitives) l_nN += l_oP.m_vPosition.size();
+    for (const sMesh& l_oM : m_vMeshes)
+        for (const sPrimitive& l_oP : l_oM.m_vPrimitives) l_nN += l_oP.m_vPosition.size();
     return l_nN;
 }
 
-size_t Model::f_TriangleCount() const {
+size_t sModel::f_TriangleCount() const {
     size_t l_nN = 0;
-    for (const Mesh& l_oM : m_vMeshes)
-        for (const Primitive& l_oP : l_oM.m_vPrimitives)
-            if (l_oP.m_eTopology == Topology::Triangles) l_nN += l_oP.m_vIndices.size() / 3;
+    for (const sMesh& l_oM : m_vMeshes)
+        for (const sPrimitive& l_oP : l_oM.m_vPrimitives)
+            if (l_oP.m_eTopology == eTopology::Triangles) l_nN += l_oP.m_vIndices.size() / 3;
     return l_nN;
 }
 
-size_t Model::f_MorphTargetCount() const {
+size_t sModel::f_MorphTargetCount() const {
     size_t l_nN = 0;
-    for (const Mesh& l_oM : m_vMeshes) l_nN += l_oM.m_vWeights.size();
+    for (const sMesh& l_oM : m_vMeshes) l_nN += l_oM.m_vWeights.size();
     return l_nN;
 }
 
-size_t Model::f_InstanceCount() const {
+size_t sModel::f_InstanceCount() const {
     size_t l_nN = 0;
-    for (const Node& l_oNode : m_vNodes) l_nN += l_oNode.m_vInstances.size();
+    for (const sNode& l_oNode : m_vNodes) l_nN += l_oNode.m_vInstances.size();
     return l_nN;
 }
 
-bool f_LoadModel(const std::string& l_strPath, Model& l_oOut, std::string* l_pError) {
+bool f_LoadModel(const std::string& l_strPath, sModel& l_oOut, std::string* l_pError) {
     cgltf_options l_oOpt = f_CgltfOptions();
     cgltf_data* l_pD = nullptr;
     const cgltf_result l_eR = cgltf_parse_file(&l_oOpt, l_strPath.c_str(), &l_pD);
@@ -830,7 +830,7 @@ bool f_LoadModel(const std::string& l_strPath, Model& l_oOut, std::string* l_pEr
     return f_Finish(l_eR, l_pD, l_oOpt, l_strPath, f_DirOf(l_strPath), l_oOut, l_pError);
 }
 
-bool f_LoadModelFromMemory(const void* l_pData, size_t l_nSize, const std::string& l_strBaseDir, Model& l_oOut, std::string* l_pError) {
+bool f_LoadModelFromMemory(const void* l_pData, size_t l_nSize, const std::string& l_strBaseDir, sModel& l_oOut, std::string* l_pError) {
     cgltf_options l_oOpt = f_CgltfOptions();
     cgltf_data* l_pD = nullptr;
     const cgltf_result l_eR = cgltf_parse(&l_oOpt, l_pData, l_nSize, &l_pD);
@@ -846,7 +846,7 @@ glm::mat4 f_ComposeTRS(const glm::vec3& l_v3T, const glm::quat& l_qR, const glm:
     return l_mat4M;
 }
 
-void f_Morph(const Primitive& l_oP, const std::vector<float>& l_vWeights, std::vector<glm::vec3>& l_vPosition,
+void f_Morph(const sPrimitive& l_oP, const std::vector<float>& l_vWeights, std::vector<glm::vec3>& l_vPosition,
            std::vector<glm::vec3>& l_vNormal, std::vector<glm::vec4>& l_vTangent) {
     l_vPosition = l_oP.m_vPosition;
     l_vNormal = l_oP.m_vNormal;
@@ -854,7 +854,7 @@ void f_Morph(const Primitive& l_oP, const std::vector<float>& l_vWeights, std::v
     for (size_t l_nT = 0; l_nT < l_oP.m_vTargets.size() && l_nT < l_vWeights.size(); l_nT++) {
         const float l_fW = l_vWeights[l_nT];
         if (l_fW == 0.0f) continue;
-        const MorphTarget& l_oMt = l_oP.m_vTargets[l_nT];
+        const sMorphTarget& l_oMt = l_oP.m_vTargets[l_nT];
         for (size_t l_nI = 0; l_nI < l_oMt.m_vPosition.size() && l_nI < l_vPosition.size(); l_nI++) l_vPosition[l_nI] += l_fW * l_oMt.m_vPosition[l_nI];
         for (size_t l_nI = 0; l_nI < l_oMt.m_vNormal.size() && l_nI < l_vNormal.size(); l_nI++) l_vNormal[l_nI] += l_fW * l_oMt.m_vNormal[l_nI];
         for (size_t l_nI = 0; l_nI < l_oMt.m_vTangent.size() && l_nI < l_vTangent.size(); l_nI++) l_vTangent[l_nI] += glm::vec4(l_fW * l_oMt.m_vTangent[l_nI], 0.0f);
@@ -867,12 +867,12 @@ void f_Morph(const Primitive& l_oP, const std::vector<float>& l_vWeights, std::v
 
 // ---- Pose -------------------------------------------------------------------------------------------
 
-void Pose::f_Bind(const Model* l_pModel) {
+void cPose::f_Bind(const sModel* l_pModel) {
     m_pModel = l_pModel;
     f_Reset();
 }
 
-void Pose::f_Reset() {
+void cPose::f_Reset() {
     if (!m_pModel) return;
     const size_t l_nN = m_pModel->m_vNodes.size();
     m_vT.resize(l_nN);
@@ -880,12 +880,12 @@ void Pose::f_Reset() {
     m_vS.resize(l_nN);
     m_vWeights.assign(l_nN, {});
     for (size_t l_nI = 0; l_nI < l_nN; l_nI++) {
-        const Node& l_oNode = m_pModel->m_vNodes[l_nI];
+        const sNode& l_oNode = m_pModel->m_vNodes[l_nI];
         m_vT[l_nI] = l_oNode.m_v3Translation;
         m_vR[l_nI] = l_oNode.m_qRotation;
         m_vS[l_nI] = l_oNode.m_v3Scale;
         if (l_oNode.m_iMesh >= 0) {
-            const Mesh& l_oMesh = m_pModel->m_vMeshes[(size_t)l_oNode.m_iMesh];
+            const sMesh& l_oMesh = m_pModel->m_vMeshes[(size_t)l_oNode.m_iMesh];
             m_vWeights[l_nI] = l_oNode.m_vWeights.empty() ? l_oMesh.m_vWeights : l_oNode.m_vWeights;
             m_vWeights[l_nI].resize(l_oMesh.m_vWeights.size(), 0.0f);
         }
@@ -893,40 +893,40 @@ void Pose::f_Reset() {
     f_UpdateWorld();
 }
 
-void Pose::f_Apply(int l_iIndex, float l_fT) { f_Sample(l_iIndex, l_fT, 1.0f); }
+void cPose::f_Apply(int l_iIndex, float l_fT) { f_Sample(l_iIndex, l_fT, 1.0f); }
 
-void Pose::f_Blend(int l_iIndex, float l_fT, float l_fW) { f_Sample(l_iIndex, l_fT, std::clamp(l_fW, 0.0f, 1.0f)); }
+void cPose::f_Blend(int l_iIndex, float l_fT, float l_fW) { f_Sample(l_iIndex, l_fT, std::clamp(l_fW, 0.0f, 1.0f)); }
 
-void Pose::f_Sample(int l_iIndex, float l_fT, float l_fW) {
+void cPose::f_Sample(int l_iIndex, float l_fT, float l_fW) {
     if (!m_pModel || l_iIndex < 0 || l_iIndex >= (int)m_pModel->m_vAnimations.size() || l_fW <= 0.0f) return;
-    const Animation& l_oA = m_pModel->m_vAnimations[(size_t)l_iIndex];
+    const sAnimation& l_oA = m_pModel->m_vAnimations[(size_t)l_iIndex];
     l_fT = std::clamp(l_fT, 0.0f, l_oA.m_fDuration);
     std::vector<float> l_vV;
-    for (const Channel& l_oC : l_oA.m_vChannels) {
+    for (const sChannel& l_oC : l_oA.m_vChannels) {
         if (l_oC.m_iNode < 0 || l_oC.m_iNode >= (int)m_vT.size() || l_oC.m_iSampler < 0 || l_oC.m_iSampler >= (int)l_oA.m_vSamplers.size()) continue;
         const size_t l_nN = (size_t)l_oC.m_iNode;
-        f_SampleValue(l_oA.m_vSamplers[(size_t)l_oC.m_iSampler], l_fT, l_oC.m_ePath == Path::Rotation, l_vV);
+        f_SampleValue(l_oA.m_vSamplers[(size_t)l_oC.m_iSampler], l_fT, l_oC.m_ePath == ePath::Rotation, l_vV);
         switch (l_oC.m_ePath) {
-        case Path::Translation:
+        case ePath::Translation:
             if (l_vV.size() >= 3) m_vT[l_nN] = glm::mix(m_vT[l_nN], glm::vec3(l_vV[0], l_vV[1], l_vV[2]), l_fW);
             break;
-        case Path::Scale:
+        case ePath::Scale:
             if (l_vV.size() >= 3) m_vS[l_nN] = glm::mix(m_vS[l_nN], glm::vec3(l_vV[0], l_vV[1], l_vV[2]), l_fW);
             break;
-        case Path::Rotation:
+        case ePath::Rotation:
             if (l_vV.size() >= 4) {
                 const glm::quat l_qQ = glm::normalize(glm::quat(l_vV[3], l_vV[0], l_vV[1], l_vV[2]));
                 m_vR[l_nN] = l_fW >= 1.0f ? l_qQ : glm::normalize(glm::slerp(m_vR[l_nN], l_qQ, l_fW));
             }
             break;
-        case Path::Weights:
+        case ePath::Weights:
             for (size_t l_nK = 0; l_nK < l_vV.size() && l_nK < m_vWeights[l_nN].size(); l_nK++) m_vWeights[l_nN][l_nK] = m_vWeights[l_nN][l_nK] * (1 - l_fW) + l_vV[l_nK] * l_fW;
             break;
         }
     }
 }
 
-void Pose::f_UpdateWorld() {
+void cPose::f_UpdateWorld() {
     if (!m_pModel) return;
     const size_t l_nN = m_pModel->m_vNodes.size();
     m_vWorld.assign(l_nN, glm::mat4(1.0f));
@@ -937,28 +937,28 @@ void Pose::f_UpdateWorld() {
     while (!l_vStack.empty()) {
         const int l_iI = l_vStack.back();
         l_vStack.pop_back();
-        const Node& l_oNode = m_pModel->m_vNodes[(size_t)l_iI];
+        const sNode& l_oNode = m_pModel->m_vNodes[(size_t)l_iI];
         const glm::mat4 l_mat4Local = f_ComposeTRS(m_vT[(size_t)l_iI], m_vR[(size_t)l_iI], m_vS[(size_t)l_iI]);
         m_vWorld[(size_t)l_iI] = l_oNode.m_iParent >= 0 ? m_vWorld[(size_t)l_oNode.m_iParent] * l_mat4Local : l_mat4Local;
         for (int l_iC : l_oNode.m_vChildren) l_vStack.push_back(l_iC);
     }
 }
 
-void Pose::f_JointMatrices(int l_iSkin, std::vector<glm::mat4>& l_vOut) const {
+void cPose::f_JointMatrices(int l_iSkin, std::vector<glm::mat4>& l_vOut) const {
     l_vOut.clear();
     if (!m_pModel || l_iSkin < 0 || l_iSkin >= (int)m_pModel->m_vSkins.size()) return;
-    const Skin& l_oS = m_pModel->m_vSkins[(size_t)l_iSkin];
+    const sSkin& l_oS = m_pModel->m_vSkins[(size_t)l_iSkin];
     l_vOut.resize(std::min(l_oS.m_vJoints.size(), (size_t)g_iMaxJoints));
     for (size_t l_nJ = 0; l_nJ < l_vOut.size(); l_nJ++) l_vOut[l_nJ] = m_vWorld[(size_t)l_oS.m_vJoints[l_nJ]] * l_oS.m_vInverseBind[l_nJ];
 }
 
-std::vector<PlacedCamera> Pose::f_Cameras() const {
-    std::vector<PlacedCamera> l_vOut;
+std::vector<sPlacedCamera> cPose::f_Cameras() const {
+    std::vector<sPlacedCamera> l_vOut;
     if (!m_pModel) return l_vOut;
     for (size_t l_nI = 0; l_nI < m_pModel->m_vNodes.size() && l_nI < m_vWorld.size(); l_nI++) {
         const int l_iCam = m_pModel->m_vNodes[l_nI].m_iCamera;
         if (l_iCam < 0 || l_iCam >= (int)m_pModel->m_vCameras.size()) continue;
-        PlacedCamera l_oP;
+        sPlacedCamera l_oP;
         l_oP.m_iCamera = l_iCam;
         l_oP.m_iNode = (int)l_nI;
         const glm::mat4& l_mat4W = m_vWorld[l_nI];
@@ -974,13 +974,13 @@ std::vector<PlacedCamera> Pose::f_Cameras() const {
     return l_vOut;
 }
 
-std::vector<PlacedLight> Pose::f_Lights() const {
-    std::vector<PlacedLight> l_vOut;
+std::vector<sPlacedLight> cPose::f_Lights() const {
+    std::vector<sPlacedLight> l_vOut;
     if (!m_pModel) return l_vOut;
     for (size_t l_nI = 0; l_nI < m_pModel->m_vNodes.size() && l_nI < m_vWorld.size(); l_nI++) {
         const int l_iL = m_pModel->m_vNodes[l_nI].m_iLight;
         if (l_iL < 0 || l_iL >= (int)m_pModel->m_vLights.size()) continue;
-        PlacedLight l_oP;
+        sPlacedLight l_oP;
         l_oP.m_iLight = l_iL;
         l_oP.m_v3Position = glm::vec3(m_vWorld[l_nI][3]);
         const glm::vec3 l_v3D = -glm::vec3(m_vWorld[l_nI][2]);
@@ -990,7 +990,7 @@ std::vector<PlacedLight> Pose::f_Lights() const {
     return l_vOut;
 }
 
-bool Pose::f_Bounds(glm::vec3& l_v3Mn, glm::vec3& l_v3Mx) const {
+bool cPose::f_Bounds(glm::vec3& l_v3Mn, glm::vec3& l_v3Mx) const {
     if (!m_pModel || m_pModel->m_vScenes.empty()) return false;
     bool l_bAny = false;
     auto l_fnAdd = [&](const glm::vec3& l_v3P) {
@@ -999,19 +999,19 @@ bool Pose::f_Bounds(glm::vec3& l_v3Mn, glm::vec3& l_v3Mx) const {
         l_v3Mx = glm::max(l_v3Mx, l_v3P);
         l_bAny = true;
     };
-    const Scene& l_oSc = m_pModel->m_vScenes[(size_t)std::clamp(m_pModel->m_iScene, 0, (int)m_pModel->m_vScenes.size() - 1)];
+    const sScene& l_oSc = m_pModel->m_vScenes[(size_t)std::clamp(m_pModel->m_iScene, 0, (int)m_pModel->m_vScenes.size() - 1)];
     std::vector<int> l_vStack(l_oSc.m_vRoots.begin(), l_oSc.m_vRoots.end());
     std::vector<glm::mat4> l_vJoints;
     while (!l_vStack.empty()) {
         const int l_iI = l_vStack.back();
         l_vStack.pop_back();
-        const Node& l_oNode = m_pModel->m_vNodes[(size_t)l_iI];
+        const sNode& l_oNode = m_pModel->m_vNodes[(size_t)l_iI];
         for (int l_iC : l_oNode.m_vChildren) l_vStack.push_back(l_iC);
         if (l_oNode.m_iMesh < 0) continue;
-        const Mesh& l_oMesh = m_pModel->m_vMeshes[(size_t)l_oNode.m_iMesh];
+        const sMesh& l_oMesh = m_pModel->m_vMeshes[(size_t)l_oNode.m_iMesh];
         if (l_oNode.m_iSkin >= 0) {   // skinned on the CPU: the bind pose box can be far off
             f_JointMatrices(l_oNode.m_iSkin, l_vJoints);
-            for (const Primitive& l_oP : l_oMesh.m_vPrimitives) {
+            for (const sPrimitive& l_oP : l_oMesh.m_vPrimitives) {
                 if (!l_oP.f_Skinned()) continue;
                 for (size_t l_nV = 0; l_nV < l_oP.m_vPosition.size(); l_nV++) {
                     glm::mat4 l_mat4SkinM(0.0f);
@@ -1026,7 +1026,7 @@ bool Pose::f_Bounds(glm::vec3& l_v3Mn, glm::vec3& l_v3Mx) const {
         }
         const std::vector<glm::mat4> l_vOne{glm::mat4(1.0f)};
         const std::vector<glm::mat4>& l_vInst = l_oNode.m_vInstances.empty() ? l_vOne : l_oNode.m_vInstances;
-        for (const Primitive& l_oP : l_oMesh.m_vPrimitives) {
+        for (const sPrimitive& l_oP : l_oMesh.m_vPrimitives) {
             glm::vec3 l_v3Bmin = l_oP.m_v3BoundsMin, l_v3Bmax = l_oP.m_v3BoundsMax;
             if (!l_oP.m_vTargets.empty()) {   // morphed: the box of the morphed positions
                 std::vector<glm::vec3> l_vMp, l_vMn2;

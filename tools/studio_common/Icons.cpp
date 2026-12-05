@@ -51,22 +51,22 @@ void f_DrawArrow(QPainter& l_oP, QPointF l_oFrom, QPointF l_oTo)
     l_oP.drawLine(l_oTo, l_oTo - l_oD * 6 - l_oN * 6);
 }
 
-void f_DrawLevel(QPainter& l_oP, Id l_eId)
+void f_DrawLevel(QPainter& l_oP, eId l_eId)
 {
-    const QColor l_oC = l_eId == Id::Error ? g_oRed : l_eId == Id::Warning ? g_oYellow : g_oBlue;
+    const QColor l_oC = l_eId == eId::Error ? g_oRed : l_eId == eId::Warning ? g_oYellow : g_oBlue;
     l_oP.setPen(Qt::NoPen);
     l_oP.setBrush(l_oC);
-    if (l_eId == Id::Warning) {
+    if (l_eId == eId::Warning) {
         QPolygonF l_oTri({QPointF(16, 3), QPointF(30, 28), QPointF(2, 28)});
         l_oP.drawPolygon(l_oTri);
     } else {
         l_oP.drawEllipse(QRectF(3, 3, 26, 26));
     }
-    l_oP.setPen(f_Ink(l_eId == Id::Warning ? QColor(0x20, 0x20, 0x20) : Qt::white, 3.2));
-    if (l_eId == Id::Error) {
+    l_oP.setPen(f_Ink(l_eId == eId::Warning ? QColor(0x20, 0x20, 0x20) : Qt::white, 3.2));
+    if (l_eId == eId::Error) {
         l_oP.drawLine(QPointF(11, 11), QPointF(21, 21));
         l_oP.drawLine(QPointF(21, 11), QPointF(11, 21));
-    } else if (l_eId == Id::Warning) {
+    } else if (l_eId == eId::Warning) {
         l_oP.drawLine(QPointF(16, 11), QPointF(16, 19));
         l_oP.drawPoint(QPointF(16, 24));
     } else {
@@ -75,7 +75,7 @@ void f_DrawLevel(QPainter& l_oP, Id l_eId)
     }
 }
 
-QPixmap f_Render(Id l_eId)
+QPixmap f_Render(eId l_eId)
 {
     QPixmap l_oPm(g_iSize, g_iSize);
     l_oPm.fill(Qt::transparent);
@@ -85,15 +85,15 @@ QPixmap f_Render(Id l_eId)
     l_oP.setBrush(Qt::NoBrush);
     l_oP.setPen(f_Ink(g_oInk));
     switch (l_eId) {
-    case Id::New:
+    case eId::New:
         l_oP.drawPolygon(QPolygonF({QPointF(8, 4), QPointF(19, 4), QPointF(25, 10), QPointF(25, 28), QPointF(8, 28)}));
         l_oP.drawPolyline(QPolygonF({QPointF(19, 4), QPointF(19, 10), QPointF(25, 10)}));
         l_oP.setPen(f_Ink(g_oGreen, 3));
         l_oP.drawLine(QPointF(16, 15), QPointF(16, 23));
         l_oP.drawLine(QPointF(12, 19), QPointF(20, 19));
         break;
-    case Id::Open:
-    case Id::Folder: {
+    case eId::Open:
+    case eId::Folder: {
         QPainterPath l_oPath;
         l_oPath.moveTo(3, 8);
         l_oPath.lineTo(12, 8);
@@ -102,26 +102,26 @@ QPixmap f_Render(Id l_eId)
         l_oPath.lineTo(29, 26);
         l_oPath.lineTo(3, 26);
         l_oPath.closeSubpath();
-        l_oP.setBrush(QColor(0xe0, 0xb0, 0x50, l_eId == Id::Folder ? 230 : 160));
+        l_oP.setBrush(QColor(0xe0, 0xb0, 0x50, l_eId == eId::Folder ? 230 : 160));
         l_oP.setPen(f_Ink(QColor(0xc0, 0x90, 0x30), 2));
         l_oP.drawPath(l_oPath);
         break;
     }
-    case Id::Save:
+    case eId::Save:
         l_oP.drawRoundedRect(QRectF(5, 5, 22, 22), 3, 3);
         l_oP.drawRect(QRectF(10, 5, 12, 7));
         l_oP.setBrush(g_oBlue);
         l_oP.setPen(Qt::NoPen);
         l_oP.drawRect(QRectF(9, 17, 14, 8));
         break;
-    case Id::Import:
-    case Id::Export:
+    case eId::Import:
+    case eId::Export:
         l_oP.drawRoundedRect(QRectF(4, 14, 24, 14), 2, 2);
-        l_oP.setPen(f_Ink(l_eId == Id::Import ? g_oBlue : g_oGreen, 3));
-        if (l_eId == Id::Import) f_DrawArrow(l_oP, QPointF(16, 2), QPointF(16, 20));
+        l_oP.setPen(f_Ink(l_eId == eId::Import ? g_oBlue : g_oGreen, 3));
+        if (l_eId == eId::Import) f_DrawArrow(l_oP, QPointF(16, 2), QPointF(16, 20));
         else f_DrawArrow(l_oP, QPointF(16, 21), QPointF(16, 3));
         break;
-    case Id::EditMode:
+    case eId::EditMode:
         l_oP.setPen(QPen(g_oOrange, 2, Qt::DashLine));
         l_oP.drawRect(QRectF(4, 4, 18, 18));
         l_oP.setPen(f_Ink(g_oInk));
@@ -129,16 +129,16 @@ QPixmap f_Render(Id l_eId)
         l_oP.drawPolygon(QPolygonF({QPointF(16, 14), QPointF(29, 22), QPointF(23, 23), QPointF(26, 29), QPointF(23, 30),
                                  QPointF(20, 25), QPointF(16, 28)}));
         break;
-    case Id::ZoomIn:
-    case Id::ZoomOut:
+    case eId::ZoomIn:
+    case eId::ZoomOut:
         l_oP.drawEllipse(QRectF(4, 4, 18, 18));
         l_oP.setPen(f_Ink(g_oInk, 4));
         l_oP.drawLine(QPointF(20, 20), QPointF(28, 28));
         l_oP.setPen(f_Ink(g_oInk, 2.5));
         l_oP.drawLine(QPointF(9, 13), QPointF(17, 13));
-        if (l_eId == Id::ZoomIn) l_oP.drawLine(QPointF(13, 9), QPointF(13, 17));
+        if (l_eId == eId::ZoomIn) l_oP.drawLine(QPointF(13, 9), QPointF(13, 17));
         break;
-    case Id::Fit:
+    case eId::Fit:
         l_oP.drawPolyline(QPolygonF({QPointF(4, 11), QPointF(4, 4), QPointF(11, 4)}));
         l_oP.drawPolyline(QPolygonF({QPointF(21, 4), QPointF(28, 4), QPointF(28, 11)}));
         l_oP.drawPolyline(QPolygonF({QPointF(28, 21), QPointF(28, 28), QPointF(21, 28)}));
@@ -147,7 +147,7 @@ QPixmap f_Render(Id l_eId)
         l_oP.setPen(Qt::NoPen);
         l_oP.drawRect(QRectF(10, 10, 12, 12));
         break;
-    case Id::Image:
+    case eId::Image:
         l_oP.drawRoundedRect(QRectF(4, 6, 24, 20), 2, 2);
         l_oP.setBrush(g_oBlue);
         l_oP.setPen(Qt::NoPen);
@@ -155,17 +155,17 @@ QPixmap f_Render(Id l_eId)
         l_oP.setBrush(g_oYellow);
         l_oP.drawEllipse(QRectF(19, 9, 5, 5));
         break;
-    case Id::Child:
+    case eId::Child:
         l_oP.setPen(QPen(g_oOrange, 2.5, Qt::DashLine));
         l_oP.drawRect(QRectF(5, 5, 22, 22));
         l_oP.setBrush(QColor(g_oOrange.red(), g_oOrange.green(), g_oOrange.blue(), 90));
         l_oP.setPen(Qt::NoPen);
         l_oP.drawRect(QRectF(10, 10, 12, 12));
         break;
-    case Id::Pin:
+    case eId::Pin:
         f_DrawPin(l_oP, QPointF(16, 29), 11);
         break;
-    case Id::Grid:
+    case eId::Grid:
         l_oP.drawRect(QRectF(4, 4, 24, 24));
         l_oP.setPen(QPen(g_oOrange, 2, Qt::DashLine));
         l_oP.drawLine(QPointF(12, 5), QPointF(12, 27));
@@ -173,53 +173,53 @@ QPixmap f_Render(Id l_eId)
         l_oP.drawLine(QPointF(5, 12), QPointF(27, 12));
         l_oP.drawLine(QPointF(5, 20), QPointF(27, 20));
         break;
-    case Id::Bake:
+    case eId::Bake:
         l_oP.setPen(QPen(g_oOrange, 2.5, Qt::DashLine));
         l_oP.drawRect(QRectF(3, 3, 16, 16));
         l_oP.setPen(f_Ink(g_oBlue));
         l_oP.setBrush(QColor(g_oBlue.red(), g_oBlue.green(), g_oBlue.blue(), 90));
         l_oP.drawRect(QRectF(13, 13, 16, 16));
         break;
-    case Id::Exclude:
+    case eId::Exclude:
         l_oP.setPen(f_Ink(g_oRed, 3));
         l_oP.drawEllipse(QRectF(5, 5, 22, 22));
         l_oP.drawLine(QPointF(9, 23), QPointF(23, 9));
         break;
-    case Id::Add:
+    case eId::Add:
         l_oP.setPen(f_Ink(g_oGreen, 3.5));
         l_oP.drawLine(QPointF(16, 6), QPointF(16, 26));
         l_oP.drawLine(QPointF(6, 16), QPointF(26, 16));
         break;
-    case Id::Remove:
+    case eId::Remove:
         l_oP.setPen(f_Ink(g_oRed, 3.5));
         l_oP.drawLine(QPointF(6, 16), QPointF(26, 16));
         break;
-    case Id::Up:
-    case Id::Down:
+    case eId::Up:
+    case eId::Down:
         l_oP.setPen(f_Ink(g_oInk, 3));
-        if (l_eId == Id::Up) f_DrawArrow(l_oP, QPointF(16, 27), QPointF(16, 5));
+        if (l_eId == eId::Up) f_DrawArrow(l_oP, QPointF(16, 27), QPointF(16, 5));
         else f_DrawArrow(l_oP, QPointF(16, 5), QPointF(16, 27));
         break;
-    case Id::Play:
+    case eId::Play:
         l_oP.setBrush(g_oGreen);
         l_oP.setPen(Qt::NoPen);
         l_oP.drawPolygon(QPolygonF({QPointF(8, 5), QPointF(27, 16), QPointF(8, 27)}));
         break;
-    case Id::Pause:
+    case eId::Pause:
         l_oP.setBrush(g_oInk);
         l_oP.setPen(Qt::NoPen);
         l_oP.drawRect(QRectF(8, 6, 6, 20));
         l_oP.drawRect(QRectF(18, 6, 6, 20));
         break;
-    case Id::Back:
+    case eId::Back:
         l_oP.setPen(f_Ink(g_oInk, 3));
         f_DrawArrow(l_oP, QPointF(26, 16), QPointF(6, 16));
         break;
-    case Id::Forward:
+    case eId::Forward:
         l_oP.setPen(f_Ink(g_oInk, 3));
         f_DrawArrow(l_oP, QPointF(6, 16), QPointF(26, 16));
         break;
-    case Id::Brush: {   // a paint brush: weight painting
+    case eId::Brush: {   // a paint brush: weight painting
         l_oP.setPen(Qt::NoPen);
         l_oP.setBrush(g_oOrange);
         l_oP.drawEllipse(QPointF(9, 23), 6, 6);
@@ -228,7 +228,7 @@ QPixmap f_Render(Id l_eId)
         l_oP.drawLine(QPointF(13, 19), QPointF(27, 5));
         break;
     }
-    case Id::Solo:   // a target: show only this
+    case eId::Solo:   // a target: show only this
         l_oP.setPen(f_Ink(g_oOrange, 2.5));
         l_oP.setBrush(Qt::NoBrush);
         l_oP.drawEllipse(QPointF(16, 16), 11, 11);
@@ -236,19 +236,19 @@ QPixmap f_Render(Id l_eId)
         l_oP.setBrush(g_oOrange);
         l_oP.drawEllipse(QPointF(16, 16), 5, 5);
         break;
-    case Id::Error:
-    case Id::Warning:
-    case Id::Info:
+    case eId::Error:
+    case eId::Warning:
+    case eId::Info:
         f_DrawLevel(l_oP, l_eId);
         break;
-    case Id::Move:
+    case eId::Move:
         l_oP.setPen(f_Ink(g_oInk, 2.5));
         f_DrawArrow(l_oP, QPointF(16, 16), QPointF(16, 3));
         f_DrawArrow(l_oP, QPointF(16, 16), QPointF(16, 29));
         f_DrawArrow(l_oP, QPointF(16, 16), QPointF(3, 16));
         f_DrawArrow(l_oP, QPointF(16, 16), QPointF(29, 16));
         break;
-    case Id::Rotate: {
+    case eId::Rotate: {
         l_oP.setPen(f_Ink(g_oBlue, 3));
         l_oP.drawArc(QRectF(5, 5, 22, 22), 100 * 16, 280 * 16);
         l_oP.setBrush(g_oBlue);
@@ -256,49 +256,49 @@ QPixmap f_Render(Id l_eId)
         l_oP.drawPolygon(QPolygonF({QPointF(13, 1), QPointF(20, 6), QPointF(13, 11)}));
         break;
     }
-    case Id::Scale:
+    case eId::Scale:
         l_oP.drawRect(QRectF(4, 12, 16, 16));
         l_oP.setPen(f_Ink(g_oOrange, 3));
         f_DrawArrow(l_oP, QPointF(14, 18), QPointF(28, 4));
         break;
-    case Id::KeyOn:
-    case Id::KeyOff: {
+    case eId::KeyOn:
+    case eId::KeyOff: {
         const QPolygonF l_oDiamond({QPointF(16, 4), QPointF(28, 16), QPointF(16, 28), QPointF(4, 16)});
         l_oP.setPen(f_Ink(g_oYellow, 3));
-        l_oP.setBrush(l_eId == Id::KeyOn ? QBrush(g_oYellow) : QBrush(Qt::NoBrush));
+        l_oP.setBrush(l_eId == eId::KeyOn ? QBrush(g_oYellow) : QBrush(Qt::NoBrush));
         l_oP.drawPolygon(l_oDiamond);
         break;
     }
-    case Id::KeyNone: {
+    case eId::KeyNone: {
         QColor l_oC = g_oInk;
         l_oC.setAlpha(110);
         l_oP.setPen(QPen(l_oC, 2, Qt::DotLine));
         l_oP.drawPolygon(QPolygonF({QPointF(16, 6), QPointF(26, 16), QPointF(16, 26), QPointF(6, 16)}));
         break;
     }
-    case Id::Eye:
-    case Id::EyeOff: {
+    case eId::Eye:
+    case eId::EyeOff: {
         QPainterPath l_oEye;
         l_oEye.moveTo(3, 16);
         l_oEye.quadTo(16, 3, 29, 16);
         l_oEye.quadTo(16, 29, 3, 16);
-        QColor l_oC = l_eId == Id::Eye ? g_oInk : QColor(g_oInk.red(), g_oInk.green(), g_oInk.blue(), 90);
+        QColor l_oC = l_eId == eId::Eye ? g_oInk : QColor(g_oInk.red(), g_oInk.green(), g_oInk.blue(), 90);
         l_oP.setPen(f_Ink(l_oC, 2.5));
         l_oP.drawPath(l_oEye);
         l_oP.setBrush(l_oC);
         l_oP.drawEllipse(QPointF(16, 16), 4, 4);
-        if (l_eId == Id::EyeOff) {
+        if (l_eId == eId::EyeOff) {
             l_oP.setPen(f_Ink(g_oRed, 3));
             l_oP.drawLine(QPointF(6, 27), QPointF(26, 5));
         }
         break;
     }
-    case Id::Stop:
+    case eId::Stop:
         l_oP.setBrush(g_oInk);
         l_oP.setPen(Qt::NoPen);
         l_oP.drawRect(QRectF(8, 8, 16, 16));
         break;
-    case Id::Loop: {
+    case eId::Loop: {
         l_oP.setPen(f_Ink(g_oInk, 2.8));
         l_oP.drawArc(QRectF(4, 7, 24, 18), 30 * 16, 300 * 16);
         l_oP.setBrush(g_oInk);
@@ -306,7 +306,7 @@ QPixmap f_Render(Id l_eId)
         l_oP.drawPolygon(QPolygonF({QPointF(22, 3), QPointF(30, 9), QPointF(21, 12)}));
         break;
     }
-    case Id::Node:
+    case eId::Node:
         l_oP.drawEllipse(QRectF(11, 3, 10, 10));
         l_oP.drawLine(QPointF(16, 13), QPointF(16, 18));
         l_oP.drawLine(QPointF(7, 18), QPointF(25, 18));
@@ -316,40 +316,40 @@ QPixmap f_Render(Id l_eId)
         l_oP.drawEllipse(QRectF(3, 22, 8, 8));
         l_oP.drawEllipse(QRectF(21, 22, 8, 8));
         break;
-    case Id::SpriteNode:
+    case eId::SpriteNode:
         l_oP.drawRoundedRect(QRectF(4, 6, 24, 20), 2, 2);
         l_oP.setBrush(g_oGreen);
         l_oP.setPen(Qt::NoPen);
         l_oP.drawPolygon(QPolygonF({QPointF(6, 24), QPointF(13, 14), QPointF(18, 20), QPointF(21, 17), QPointF(26, 24)}));
         break;
-    case Id::Duplicate:
+    case eId::Duplicate:
         l_oP.drawRoundedRect(QRectF(4, 4, 16, 16), 2, 2);
         l_oP.setBrush(QColor(g_oBlue.red(), g_oBlue.green(), g_oBlue.blue(), 90));
         l_oP.setPen(f_Ink(g_oBlue));
         l_oP.drawRoundedRect(QRectF(12, 12, 16, 16), 2, 2);
         break;
-    case Id::Event:
+    case eId::Event:
         l_oP.setPen(f_Ink(g_oOrange, 3));
         l_oP.drawLine(QPointF(8, 4), QPointF(8, 29));
         l_oP.setBrush(g_oOrange);
         l_oP.setPen(Qt::NoPen);
         l_oP.drawPolygon(QPolygonF({QPointF(9, 4), QPointF(27, 10), QPointF(9, 16)}));
         break;
-    case Id::Rename:
+    case eId::Rename:
         l_oP.drawRect(QRectF(3, 10, 26, 13));
         l_oP.setPen(f_Ink(g_oBlue, 2.5));
         l_oP.drawLine(QPointF(20, 6), QPointF(20, 27));
         l_oP.drawLine(QPointF(17, 6), QPointF(23, 6));
         l_oP.drawLine(QPointF(17, 27), QPointF(23, 27));
         break;
-    case Id::AutoKey:
+    case eId::AutoKey:
         l_oP.setBrush(g_oRed);
         l_oP.setPen(Qt::NoPen);
         l_oP.drawEllipse(QRectF(4, 4, 24, 24));
         l_oP.setBrush(Qt::white);
         l_oP.drawPolygon(QPolygonF({QPointF(16, 9), QPointF(23, 16), QPointF(16, 23), QPointF(9, 16)}));
         break;
-    case Id::Snap:
+    case eId::Snap:
         l_oP.setPen(QPen(g_oInk, 1.5, Qt::DotLine));
         for (int l_iI = 6; l_iI <= 26; l_iI += 10) {
             l_oP.drawLine(QPointF(l_iI, 3), QPointF(l_iI, 29));
@@ -365,7 +365,7 @@ QPixmap f_Render(Id l_eId)
 
 }  // namespace
 
-QIcon f_Icon(Id l_eId)
+QIcon f_Icon(eId l_eId)
 {
     static QHash<int, QIcon> l_oCache;
     auto l_oIt = l_oCache.find(int(l_eId));

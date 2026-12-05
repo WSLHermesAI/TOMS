@@ -22,7 +22,7 @@ int main() {
     std::vector<uint8_t> l_vPx(16 * 8 * 4, 0);
     for (int l_iY = 0; l_iY < 8; l_iY++)
         for (int l_iX = 0; l_iX < 8; l_iX++) l_vPx[((size_t)l_iY * 16 + l_iX) * 4 + 3] = 255;
-    toms::SpriteMesh l_oM = toms::f_MeshFromAlpha(l_vPx.data(), 16, 16, 8, 5, 7, 4);
+    toms::sSpriteMesh l_oM = toms::f_MeshFromAlpha(l_vPx.data(), 16, 16, 8, 5, 7, 4);
     CHECK(l_oM.f_VertexCount() == 9, "2 x 2 filled cells share their corners: 9 vertices");
     CHECK(l_oM.m_vTriangles.size() == 8 * 3, "two triangles per filled cell");
     float l_fMinX = 1e9f, l_fMaxX = -1e9f, l_fMinY = 1e9f, l_fMaxY = -1e9f;
@@ -33,35 +33,35 @@ int main() {
     CHECK(l_fMinX == 5 && l_fMaxX == 13 && l_fMinY == 7 && l_fMaxY == 15, "vertices in original pixels: the packed rect moved by the trim offset");
     CHECK(toms::f_MeshFromAlpha(l_vPx.data(), 16, 16, 8, 0, 0, 4, 256).m_vTriangles.empty(), "nothing at or above the threshold: no mesh");
     // A cell size that does not divide the sprite: the last cells are cut at its edge.
-    const toms::SpriteMesh l_oEdge = toms::f_MeshFromAlpha(l_vPx.data(), 16, 6, 6, 0, 0, 4);
+    const toms::sSpriteMesh l_oEdge = toms::f_MeshFromAlpha(l_vPx.data(), 16, 6, 6, 0, 0, 4);
     bool l_bInside = true;
     for (float l_fV : l_oEdge.m_vVertices) l_bInside = l_bInside && l_fV >= 0 && l_fV <= 6;
     CHECK(l_bInside && l_oEdge.m_vTriangles.size() == 4 * 6, "a partial last cell ends at the sprite's edge");
 
     // ---- cut on a grid (the anim editor's Mesh grid) ----
     // The opaque left 8 x 8 of the 16 x 8 sprite on 4 x 2 cells (4 x 4 pixels each): 2 x 2 filled cells, as above.
-    const toms::SpriteMesh l_oG = toms::f_MeshFromAlphaGrid(l_vPx.data(), 16, 16, 8, 0, 0, 4, 2);
+    const toms::sSpriteMesh l_oG = toms::f_MeshFromAlphaGrid(l_vPx.data(), 16, 16, 8, 0, 0, 4, 2);
     CHECK(l_oG.f_VertexCount() == 9 && l_oG.m_vTriangles.size() == 8 * 3 && l_oG.m_arrCells[0] == 4 && l_oG.m_arrCells[1] == 2,
           "a 4 x 2 grid: 2 x 2 filled cells, the grid remembered");
-    const toms::SpriteMesh l_oFine = toms::f_MeshFromAlphaGrid(l_vPx.data(), 16, 16, 8, 0, 0, 64, 64);
+    const toms::sSpriteMesh l_oFine = toms::f_MeshFromAlphaGrid(l_vPx.data(), 16, 16, 8, 0, 0, 64, 64);
     CHECK(l_oFine.m_arrCells[0] == 16 && l_oFine.m_arrCells[1] == 8 && l_oFine.m_vTriangles.size() == 8 * 8 * 6,
           "a grid finer than the sprite is cut to its pixels");
-    const toms::SpriteMesh l_oOdd = toms::f_MeshFromAlphaGrid(l_vPx.data(), 16, 16, 8, 0, 0, 3, 3);
+    const toms::sSpriteMesh l_oOdd = toms::f_MeshFromAlphaGrid(l_vPx.data(), 16, 16, 8, 0, 0, 3, 3);
     bool l_bWhole = true;
     for (float l_fV : l_oOdd.m_vVertices) l_bWhole = l_bWhole && l_fV == (float)(int)l_fV;
     CHECK(l_bWhole, "an uneven grid still puts its corners on whole pixels");
 
     // ---- the file: text and binary read back the same ----
-    toms::SpriteMeshFile l_oF;
+    toms::sSpriteMeshFile l_oF;
     l_oF.m_mapMeshes["box"] = l_oM;
-    toms::SpriteMesh l_oHand;
+    toms::sSpriteMesh l_oHand;
     l_oHand.m_strSource = "hand";
     l_oHand.m_vVertices = {0.5f, 0, 10, 0, 10, 10.25f};
     l_oHand.m_vTriangles = {0, 1, 2};
     l_oF.m_mapMeshes["tri"] = l_oHand;
     l_oF.m_mapMeshes["grid"] = l_oG;   // "cells" goes into the file and back
     const std::string l_strText = toms::f_SpriteMeshesToJson(l_oF);
-    toms::SpriteMeshFile l_oBack;
+    toms::sSpriteMeshFile l_oBack;
     std::string l_strErr;
     CHECK(toms::f_ParseSpriteMeshes(l_strText, f_NoBuffer, l_oBack, &l_strErr), "the text form parses");
     CHECK(l_oBack.m_mapMeshes == l_oF.m_mapMeshes, "the text form reads back the same");
@@ -74,10 +74,10 @@ int main() {
     CHECK(!l_strBin.empty() && l_strBin.size() % 4 == 0, "the binary buffer is padded to 4 bytes");
     CHECK(l_strWithBin.rfind("{\"version\":1,", 0) == 0, "the binary form's JSON starts with its version too");
     auto l_fnReadBin = [&](const std::string& l_strUri, std::string& l_strBytes) { if (l_strUri != "x.mesh.bin") return false; l_strBytes = l_strBin; return true; };
-    toms::SpriteMeshFile l_oBackBin;
+    toms::sSpriteMeshFile l_oBackBin;
     CHECK(toms::f_ParseSpriteMeshes(l_strWithBin, l_fnReadBin, l_oBackBin, &l_strErr), "the binary form parses");
     CHECK(l_oBackBin.m_mapMeshes == l_oF.m_mapMeshes, "the binary form reads back the same");
-    toms::SpriteMeshFile l_oNone;
+    toms::sSpriteMeshFile l_oNone;
     CHECK(!toms::f_ParseSpriteMeshes(l_strWithBin, f_NoBuffer, l_oNone, &l_strErr), "a missing buffer is an error");
     std::string l_strShortBin = l_strBin.substr(0, l_strBin.size() / 2);
     auto l_fnReadShort = [&](const std::string&, std::string& l_strBytes) { l_strBytes = l_strShortBin; return true; };

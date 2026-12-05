@@ -7,7 +7,7 @@
 
 // Pixels of sprites packed into atlas pages, for editors that draw sprites with QPainter
 // (tools/studio_common). Pages are kept premultiplied; cut-outs and tinted copies are cached.
-class SpriteImageCache
+class cSpriteImageCache
 {
 public:
     void f_SetPages(const QVector<QImage>& l_oPages);   // converted to ARGB32_Premultiplied

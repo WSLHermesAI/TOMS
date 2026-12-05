@@ -15,17 +15,17 @@
 
 namespace toms {
 
-struct Canvas {
+struct sCanvas {
     uint32_t m_uW = 1024, m_uH = 768;
     bool f_Portrait() const { return m_uH > m_uW; }
-    bool operator==(const Canvas& l_oO) const { return m_uW == l_oO.m_uW && m_uH == l_oO.m_uH; }
-    bool operator!=(const Canvas& l_oO) const { return !(*this == l_oO); }
+    bool operator==(const sCanvas& l_oO) const { return m_uW == l_oO.m_uW && m_uH == l_oO.m_uH; }
+    bool operator!=(const sCanvas& l_oO) const { return !(*this == l_oO); }
 };
 
 constexpr uint32_t g_uShortSide = 768, g_uMinLongSide = 1024, g_uMaxLongSide = 2048;
 
-inline Canvas f_CanvasFor(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
-    Canvas l_oC;
+inline sCanvas f_CanvasFor(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    sCanvas l_oC;
     if (l_uDeviceW == 0 || l_uDeviceH == 0) return l_oC;   // no screen yet: the landscape default
     const bool l_bPortrait = l_uDeviceH > l_uDeviceW;
     const double l_dRatio = l_bPortrait ? double(l_uDeviceH) / double(l_uDeviceW) : double(l_uDeviceW) / double(l_uDeviceH);

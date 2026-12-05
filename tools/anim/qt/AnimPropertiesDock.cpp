@@ -22,7 +22,7 @@
 #include <QVBoxLayout>
 
 using namespace animed;
-using toms::anim::Node;
+using toms::anim::sNode;
 
 namespace {
 
@@ -60,7 +60,7 @@ QWidget* f_Row(QWidget* l_pParent, const QList<QPair<QString, QWidget*>>& l_oFie
 
 }  // namespace
 
-AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
+cAnimPropertiesDock::cAnimPropertiesDock(cAnimDocument* l_pDoc, QWidget* l_pParent)
     : QDockWidget(tr("Properties"), l_pParent)
     , m_pDoc(l_pDoc)
 {
@@ -75,7 +75,7 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
 
     // ---- clip ----
     auto* l_pClipBox = new QGroupBox(tr("Clip"), l_pBody);
-    m_oClip = ClipFields::f_Create(l_pDoc, l_pClipBox, &m_bUpdating);
+    m_oClip = sClipFields::f_Create(l_pDoc, l_pClipBox, &m_bUpdating);
     auto* l_pCf = new QFormLayout(l_pClipBox);
     l_pCf->addRow(tr("Length"), m_oClip.m_pLength);
     l_pCf->addRow(tr("Plays"), m_oClip.m_pPlayCount);
@@ -84,7 +84,7 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
 
     // ---- atlases (the file's, in lookup order) ----
     auto* l_pAtlasBox = new QGroupBox(tr("Atlases"), l_pBody);
-    m_pAtlases = new AnimAtlasesPanel(l_pDoc, l_pAtlasBox);
+    m_pAtlases = new cAnimAtlasesPanel(l_pDoc, l_pAtlasBox);
     auto* l_pAl = new QVBoxLayout(l_pAtlasBox);
     l_pAl->addWidget(m_pAtlases);
     l_pLayout->addWidget(l_pAtlasBox);
@@ -187,7 +187,7 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
                               "this shader. Nodes outside the subtree are not touched; effects nest. "
                               "docs/engine/18_NODE_EFFECTS.md"));
     connect(m_pFxShader, &QComboBox::currentIndexChanged, this, [this](int l_iI) {
-        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Effect"), [l_iI](Node& l_oN) { l_oN.m_oFx.m_eShader = toms::anim::FxShader(l_iI); });
+        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Effect"), [l_iI](sNode& l_oN) { l_oN.m_oFx.m_eShader = toms::anim::eFxShader(l_iI); });
     });
     l_pFf->addRow(tr("Shader"), m_pFxShader);
     QWidget* l_pParams = new QWidget(m_pFxBox);
@@ -200,18 +200,18 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
         l_pPg->addWidget(m_arrFxParam[l_iI], l_iI / 2, (l_iI % 2) * 2 + 1);
         connect(m_arrFxParam[l_iI], &QDoubleSpinBox::valueChanged, this, [this] {
             if (m_bUpdating || !m_pDoc->f_SelectedNode()) return;
-            Value l_oV;
+            sValue l_oV;
             l_oV.m_v4V = {float(m_arrFxParam[0]->value()), float(m_arrFxParam[1]->value()), float(m_arrFxParam[2]->value()), float(m_arrFxParam[3]->value())};
-            m_pDoc->f_SetChannel(Channel::Fx, l_oV, QStringLiteral("prop.fx.") + f_PathToString(m_pDoc->f_SelectedPath()));
+            m_pDoc->f_SetChannel(eChannel::Fx, l_oV, QStringLiteral("prop.fx.") + f_PathToString(m_pDoc->f_SelectedPath()));
         });
     }
-    l_pFf->addRow(tr("Params"), f_Row(m_pFxBox, {{QString(), l_pParams}}, f_MakeKeyButton(Channel::Fx, m_pFxBox)));
+    l_pFf->addRow(tr("Params"), f_Row(m_pFxBox, {{QString(), l_pParams}}, f_MakeKeyButton(eChannel::Fx, m_pFxBox)));
     for (int l_iI = 0; l_iI < 4; l_iI++) {
         m_arrFxColor[l_iI] = f_Dspin(0, 8, 3, 0.05, m_pFxBox);
         connect(m_arrFxColor[l_iI], &QDoubleSpinBox::valueChanged, this, [this] {
             if (m_bUpdating) return;
             const glm::vec4 l_v4C(float(m_arrFxColor[0]->value()), float(m_arrFxColor[1]->value()), float(m_arrFxColor[2]->value()), float(m_arrFxColor[3]->value()));
-            m_pDoc->f_EditSelected(tr("Effect colour"), [l_v4C](Node& l_oN) { l_oN.m_oFx.m_v4Color = l_v4C; },
+            m_pDoc->f_EditSelected(tr("Effect colour"), [l_v4C](sNode& l_oN) { l_oN.m_oFx.m_v4Color = l_v4C; },
                                 QStringLiteral("prop.fxcolor") + f_PathToString(m_pDoc->f_SelectedPath()));
         });
     }
@@ -227,12 +227,12 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     m_pTrailAdd->setToolTip(tr("Additive afterimages (light) instead of normal blending"));
     auto l_fnTrailEdit = [this] {
         if (m_bUpdating) return;
-        toms::anim::NodeTrail l_oT;
+        toms::anim::sNodeTrail l_oT;
         l_oT.m_iCount = m_pTrailCount->value();
         l_oT.m_fGap = float(m_pTrailGap->value());
         l_oT.m_v4Color = {float(m_arrTrailColor[0]->value()), float(m_arrTrailColor[1]->value()), float(m_arrTrailColor[2]->value()), float(m_arrTrailColor[3]->value())};
         l_oT.m_bAdditive = m_pTrailAdd->isChecked();
-        m_pDoc->f_EditSelected(tr("Trail"), [l_oT](Node& l_oN) { l_oN.m_oTrail = l_oT; }, QStringLiteral("prop.trail") + f_PathToString(m_pDoc->f_SelectedPath()));
+        m_pDoc->f_EditSelected(tr("Trail"), [l_oT](sNode& l_oN) { l_oN.m_oTrail = l_oT; }, QStringLiteral("prop.trail") + f_PathToString(m_pDoc->f_SelectedPath()));
     };
     for (int l_iI = 0; l_iI < 4; l_iI++) {
         m_arrTrailColor[l_iI] = f_Dspin(0, 1, 3, 0.05, m_pFxBox);
@@ -248,11 +248,11 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     m_pTrailStrength->setToolTip(tr("The afterimages' strength at the playhead (0..1; keyed like the other channels)"));
     connect(m_pTrailStrength, &QDoubleSpinBox::valueChanged, this, [this] {
         if (m_bUpdating || !m_pDoc->f_SelectedNode()) return;
-        Value l_oV;
+        sValue l_oV;
         l_oV.m_v4V = {float(m_pTrailStrength->value()), 0, 0, 0};
-        m_pDoc->f_SetChannel(Channel::Trail, l_oV, QStringLiteral("prop.trailkey.") + f_PathToString(m_pDoc->f_SelectedPath()));
+        m_pDoc->f_SetChannel(eChannel::Trail, l_oV, QStringLiteral("prop.trailkey.") + f_PathToString(m_pDoc->f_SelectedPath()));
     });
-    l_pFf->addRow(tr("Strength"), f_Row(m_pFxBox, {{QString(), m_pTrailStrength}}, f_MakeKeyButton(Channel::Trail, m_pFxBox)));
+    l_pFf->addRow(tr("Strength"), f_Row(m_pFxBox, {{QString(), m_pTrailStrength}}, f_MakeKeyButton(eChannel::Trail, m_pFxBox)));
     l_pLayout->addWidget(m_pFxBox);
 
     // ---- at the playhead ----
@@ -278,14 +278,14 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     auto l_fnXyz = [](QDoubleSpinBox* const l_arrS[3]) -> QList<QPair<QString, QWidget*>> {
         return {{QStringLiteral("x"), l_arrS[0]}, {QStringLiteral("y"), l_arrS[1]}, {QStringLiteral("z"), l_arrS[2]}};
     };
-    l_pPf->addRow(tr("Pos"), f_Row(m_pPlayBox, l_fnXyz(m_arrPos), f_MakeKeyButton(Channel::Pos, m_pPlayBox)));
-    l_pPf->addRow(tr("Rot"), f_Row(m_pPlayBox, l_fnXyz(m_arrRot), f_MakeKeyButton(Channel::Rot, m_pPlayBox)));
-    l_pPf->addRow(tr("Scale"), f_Row(m_pPlayBox, l_fnXyz(m_arrScale), f_MakeKeyButton(Channel::Scale, m_pPlayBox)));
+    l_pPf->addRow(tr("Pos"), f_Row(m_pPlayBox, l_fnXyz(m_arrPos), f_MakeKeyButton(eChannel::Pos, m_pPlayBox)));
+    l_pPf->addRow(tr("Rot"), f_Row(m_pPlayBox, l_fnXyz(m_arrRot), f_MakeKeyButton(eChannel::Rot, m_pPlayBox)));
+    l_pPf->addRow(tr("Scale"), f_Row(m_pPlayBox, l_fnXyz(m_arrScale), f_MakeKeyButton(eChannel::Scale, m_pPlayBox)));
     l_pPf->addRow(tr("Colour"), f_Row(m_pPlayBox, {{QString(), m_arrColor[0]}, {QString(), m_arrColor[1]}, {QString(), m_arrColor[2]}},
-                                 f_MakeKeyButton(Channel::Color, m_pPlayBox)));
+                                 f_MakeKeyButton(eChannel::Color, m_pPlayBox)));
     l_pPf->addRow(tr("Alpha"), f_Row(m_pPlayBox, {{QString(), m_arrColor[3]}}));
-    l_pPf->addRow(tr("Sprite"), f_Row(m_pPlayBox, {{QString(), m_pSpriteHere}}, f_MakeKeyButton(Channel::Sprite, m_pPlayBox)));
-    l_pPf->addRow(tr("Visible"), f_Row(m_pPlayBox, {{QString(), m_pVisibleHere}}, f_MakeKeyButton(Channel::Visible, m_pPlayBox)));
+    l_pPf->addRow(tr("Sprite"), f_Row(m_pPlayBox, {{QString(), m_pSpriteHere}}, f_MakeKeyButton(eChannel::Sprite, m_pPlayBox)));
+    l_pPf->addRow(tr("Visible"), f_Row(m_pPlayBox, {{QString(), m_pVisibleHere}}, f_MakeKeyButton(eChannel::Visible, m_pPlayBox)));
     m_arrColor[0]->setToolTip(tr("red"));
     m_arrColor[1]->setToolTip(tr("green"));
     m_arrColor[2]->setToolTip(tr("blue"));
@@ -296,7 +296,7 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     auto* l_pEg = new QGridLayout(m_pEaseBox);
     l_pEg->setColumnStretch(1, 1);
     for (int l_iI = 0; l_iI < 4; l_iI++) {
-        const Channel l_eC = g_arrInterpolated[l_iI];
+        const eChannel l_eC = g_arrInterpolated[l_iI];
         auto* l_pLab = new QLabel(QLatin1String(f_ChannelName(l_eC)), m_pEaseBox);
         m_arrEase[l_iI] = new QComboBox(m_pEaseBox);
         EaseUi::f_Fill(m_arrEase[l_iI]);
@@ -307,9 +307,9 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
         l_pEg->addWidget(m_arrEase[l_iI], l_iI, 1);
         l_pEg->addWidget(m_arrEaseAt[l_iI], l_iI, 2);
         connect(m_arrEase[l_iI], &QComboBox::activated, this, [this, l_iI, l_eC](int l_iIndex) {
-            const Node* l_pN = m_pDoc->f_SelectedNode();
+            const sNode* l_pN = m_pDoc->f_SelectedNode();
             if (!l_pN) return;
-            toms::anim::Ease l_oCur, l_oChosen;
+            toms::anim::sEase l_oCur, l_oChosen;
             if (!f_EaseAtOrBefore(*l_pN, l_eC, m_pDoc->f_Time(), l_oCur) && f_KeyCount(*l_pN, l_eC) > 0) f_EaseAt(*l_pN, l_eC, f_KeyTimes(*l_pN, l_eC).front(), l_oCur);
             if (EaseUi::f_Picked(m_arrEase[l_iI], l_iIndex, l_oCur, this, l_oChosen)) m_pDoc->f_SetEaseHere(l_eC, l_oChosen);
             f_RefreshPlayhead();
@@ -331,16 +331,16 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
         if (l_oText == m_oSpriteShown) return;   // untouched (a bare legacy name stays as it is)
         const std::string l_strS = m_pDoc->f_SpriteFromText(l_oText);
         if (l_strS == m_pDoc->f_SelectedNode()->m_strSprite) return;
-        m_pDoc->f_EditSelected(tr("Set sprite"), [l_strS](Node& l_oN) { l_oN.m_strSprite = l_strS; });
+        m_pDoc->f_EditSelected(tr("Set sprite"), [l_strS](sNode& l_oN) { l_oN.m_strSprite = l_strS; });
     };
     connect(m_pSprite, &QComboBox::activated, this, l_fnCommitSprite);
     connect(m_pSprite->lineEdit(), &QLineEdit::editingFinished, this, l_fnCommitSprite);
     connect(m_pAtlasPivot, &QCheckBox::toggled, this, [this](bool l_bAtlas) {
         if (m_bUpdating) return;
         glm::vec2 l_v2Start(0.5f, 0.5f);
-        if (const Node* l_pN = m_pDoc->f_SelectedNode())
-            if (const toms::AtlasRegion* l_pR = m_pDoc->f_FindSprite(f_SpriteAt(*l_pN, m_pDoc->f_Time()))) l_v2Start = {l_pR->m_arrPivot[0], l_pR->m_arrPivot[1]};
-        m_pDoc->f_EditSelected(tr("Pivot"), [l_bAtlas, l_v2Start](Node& l_oN) {
+        if (const sNode* l_pN = m_pDoc->f_SelectedNode())
+            if (const toms::sAtlasRegion* l_pR = m_pDoc->f_FindSprite(f_SpriteAt(*l_pN, m_pDoc->f_Time()))) l_v2Start = {l_pR->m_arrPivot[0], l_pR->m_arrPivot[1]};
+        m_pDoc->f_EditSelected(tr("Pivot"), [l_bAtlas, l_v2Start](sNode& l_oN) {
             l_oN.m_bHasPivot = !l_bAtlas;
             if (!l_bAtlas) l_oN.m_v2Pivot = l_v2Start;
         });
@@ -348,7 +348,7 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     auto l_fnCommitPivot = [this] {
         if (m_bUpdating) return;
         const glm::vec2 l_v2P(float(m_pPivotX->value()), float(m_pPivotY->value()));
-        m_pDoc->f_EditSelected(tr("Pivot"), [l_v2P](Node& l_oN) {
+        m_pDoc->f_EditSelected(tr("Pivot"), [l_v2P](sNode& l_oN) {
             l_oN.m_bHasPivot = true;
             l_oN.m_v2Pivot = l_v2P;
         }, QStringLiteral("prop.pivot") + f_PathToString(m_pDoc->f_SelectedPath()));
@@ -356,47 +356,47 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     connect(m_pPivotX, &QDoubleSpinBox::valueChanged, this, l_fnCommitPivot);
     connect(m_pPivotY, &QDoubleSpinBox::valueChanged, this, l_fnCommitPivot);
     connect(m_pOrder, &QSpinBox::valueChanged, this, [this](int l_iV) {
-        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Order"), [l_iV](Node& l_oN) { l_oN.m_iOrder = l_iV; }, QStringLiteral("prop.order") + f_PathToString(m_pDoc->f_SelectedPath()));
+        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Order"), [l_iV](sNode& l_oN) { l_oN.m_iOrder = l_iV; }, QStringLiteral("prop.order") + f_PathToString(m_pDoc->f_SelectedPath()));
     });
     connect(m_pBlend, &QComboBox::activated, this, [this](int l_iI) {
-        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Blend"), [l_iI](Node& l_oN) { l_oN.m_eBlend = l_iI == 1 ? toms::anim::Blend::Add : toms::anim::Blend::Normal; });
+        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Blend"), [l_iI](sNode& l_oN) { l_oN.m_eBlend = l_iI == 1 ? toms::anim::eBlend::Add : toms::anim::eBlend::Normal; });
     });
     connect(m_pSkin, &QLineEdit::editingFinished, this, [this] {
         if (m_bUpdating) return;
         std::vector<std::string> l_vBones;
         for (const QString& l_oB : m_pSkin->text().split(QLatin1Char(','), Qt::SkipEmptyParts))
             if (!l_oB.trimmed().isEmpty()) l_vBones.push_back(l_oB.trimmed().toStdString());
-        m_pDoc->f_EditSelected(tr("Skin"), [l_vBones](Node& l_oN) {
+        m_pDoc->f_EditSelected(tr("Skin"), [l_vBones](sNode& l_oN) {
             if (l_oN.m_vSkinBones != l_vBones) l_oN.m_vSkinWeights.clear();   // other bones: the weights are made again
             l_oN.m_vSkinBones = l_vBones;
         });
     });
     connect(m_pInheritColor, &QCheckBox::toggled, this, [this](bool l_bOn) {
-        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Inherit colour"), [l_bOn](Node& l_oN) { l_oN.m_bInheritColor = l_bOn; });
+        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Inherit colour"), [l_bOn](sNode& l_oN) { l_oN.m_bInheritColor = l_bOn; });
     });
     connect(m_pRestVisible, &QCheckBox::toggled, this, [this](bool l_bOn) {
-        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Visible"), [l_bOn](Node& l_oN) { l_oN.m_bVisible = l_bOn; });
+        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Visible"), [l_bOn](sNode& l_oN) { l_oN.m_bVisible = l_bOn; });
     });
     connect(m_pPlayback, &QComboBox::activated, this, [this](int l_iI) {
-        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Playback"), [l_iI](Node& l_oN) {
+        if (!m_bUpdating) m_pDoc->f_EditSelected(tr("Playback"), [l_iI](sNode& l_oN) {
             l_oN.m_bLoop = l_iI == 2;
             l_oN.m_bStayAtLastFrame = l_iI != 1;
         });
     });
     for (int l_iI = 0; l_iI < 3; l_iI++) {
-        connect(m_arrPos[l_iI], &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(Channel::Pos); });
-        connect(m_arrRot[l_iI], &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(Channel::Rot); });
-        connect(m_arrScale[l_iI], &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(Channel::Scale); });
+        connect(m_arrPos[l_iI], &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(eChannel::Pos); });
+        connect(m_arrRot[l_iI], &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(eChannel::Rot); });
+        connect(m_arrScale[l_iI], &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(eChannel::Scale); });
     }
-    for (QDoubleSpinBox* l_pS : m_arrColor) connect(l_pS, &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(Channel::Color); });
-    connect(m_pVisibleHere, &QCheckBox::toggled, this, [this] { f_CommitChannel(Channel::Visible); });
+    for (QDoubleSpinBox* l_pS : m_arrColor) connect(l_pS, &QDoubleSpinBox::valueChanged, this, [this] { f_CommitChannel(eChannel::Color); });
+    connect(m_pVisibleHere, &QCheckBox::toggled, this, [this] { f_CommitChannel(eChannel::Visible); });
 
-    connect(l_pDoc, &AnimDocument::f_FileChanged, this, &AnimPropertiesDock::f_Refresh);
-    connect(l_pDoc, &AnimDocument::f_SelectionChanged, this, &AnimPropertiesDock::f_Refresh);
-    connect(l_pDoc, &AnimDocument::f_ClipChanged, this, &AnimPropertiesDock::f_Refresh);
-    connect(l_pDoc, &AnimDocument::f_TimeChanged, this, &AnimPropertiesDock::f_RefreshPlayhead);
-    connect(l_pDoc, &AnimDocument::f_AutoKeyChanged, this, &AnimPropertiesDock::f_RefreshPlayhead);
-    connect(l_pDoc, &AnimDocument::f_AtlasChanged, this, [this] {
+    connect(l_pDoc, &cAnimDocument::f_FileChanged, this, &cAnimPropertiesDock::f_Refresh);
+    connect(l_pDoc, &cAnimDocument::f_SelectionChanged, this, &cAnimPropertiesDock::f_Refresh);
+    connect(l_pDoc, &cAnimDocument::f_ClipChanged, this, &cAnimPropertiesDock::f_Refresh);
+    connect(l_pDoc, &cAnimDocument::f_TimeChanged, this, &cAnimPropertiesDock::f_RefreshPlayhead);
+    connect(l_pDoc, &cAnimDocument::f_AutoKeyChanged, this, &cAnimPropertiesDock::f_RefreshPlayhead);
+    connect(l_pDoc, &cAnimDocument::f_AtlasChanged, this, [this] {
         const QSignalBlocker l_oB(m_pSprite);
         m_pSprite->clear();
         m_pSprite->addItem(tr("(none)"));
@@ -410,14 +410,14 @@ AnimPropertiesDock::AnimPropertiesDock(AnimDocument* l_pDoc, QWidget* l_pParent)
     f_Refresh();
 }
 
-QToolButton* AnimPropertiesDock::f_MakeKeyButton(Channel l_eC, QWidget* l_pParent)
+QToolButton* cAnimPropertiesDock::f_MakeKeyButton(eChannel l_eC, QWidget* l_pParent)
 {
     auto* l_pB = new QToolButton(l_pParent);
     l_pB->setAutoRaise(true);
     l_pB->setIconSize(QSize(16, 16));
     m_arrKey[int(l_eC)] = l_pB;
     connect(l_pB, &QToolButton::clicked, this, [this, l_eC] {
-        const Node* l_pN = m_pDoc->f_SelectedNode();
+        const sNode* l_pN = m_pDoc->f_SelectedNode();
         if (!l_pN) return;
         if (f_HasKeyAt(*l_pN, l_eC, m_pDoc->f_Time())) m_pDoc->f_RemoveKeyHere(l_eC);
         else m_pDoc->f_AddKeyHere(l_eC);
@@ -425,25 +425,25 @@ QToolButton* AnimPropertiesDock::f_MakeKeyButton(Channel l_eC, QWidget* l_pParen
     return l_pB;
 }
 
-void AnimPropertiesDock::f_CommitChannel(Channel l_eC)
+void cAnimPropertiesDock::f_CommitChannel(eChannel l_eC)
 {
     if (m_bUpdating || !m_pDoc->f_SelectedNode()) return;
-    Value l_oV;
+    sValue l_oV;
     switch (l_eC) {
-    case Channel::Pos: l_oV.m_v4V = {float(m_arrPos[0]->value()), float(m_arrPos[1]->value()), float(m_arrPos[2]->value()), 0}; break;
-    case Channel::Rot: l_oV.m_v4V = {float(m_arrRot[0]->value()), float(m_arrRot[1]->value()), float(m_arrRot[2]->value()), 0}; break;
-    case Channel::Scale: l_oV.m_v4V = {float(m_arrScale[0]->value()), float(m_arrScale[1]->value()), float(m_arrScale[2]->value()), 0}; break;
-    case Channel::Color:
+    case eChannel::Pos: l_oV.m_v4V = {float(m_arrPos[0]->value()), float(m_arrPos[1]->value()), float(m_arrPos[2]->value()), 0}; break;
+    case eChannel::Rot: l_oV.m_v4V = {float(m_arrRot[0]->value()), float(m_arrRot[1]->value()), float(m_arrRot[2]->value()), 0}; break;
+    case eChannel::Scale: l_oV.m_v4V = {float(m_arrScale[0]->value()), float(m_arrScale[1]->value()), float(m_arrScale[2]->value()), 0}; break;
+    case eChannel::Color:
         l_oV.m_v4V = {float(m_arrColor[0]->value()), float(m_arrColor[1]->value()), float(m_arrColor[2]->value()), float(m_arrColor[3]->value())};
         break;
-    case Channel::Visible: l_oV.m_bB = m_pVisibleHere->isChecked(); break;
+    case eChannel::Visible: l_oV.m_bB = m_pVisibleHere->isChecked(); break;
     default: return;
     }
     m_pDoc->f_SetChannel(l_eC, l_oV, QStringLiteral("prop.%1.%2").arg(QLatin1String(f_ChannelName(l_eC)), f_PathToString(m_pDoc->f_SelectedPath())));
 }
 
 // The effect's params and the trail's strength at the playhead; the params' names follow the shader.
-void AnimPropertiesDock::f_RefreshEffect(const Node* l_pN)
+void cAnimPropertiesDock::f_RefreshEffect(const sNode* l_pN)
 {
     m_pFxBox->setEnabled(l_pN != nullptr);
     const int l_iShader = l_pN ? int(l_pN->m_oFx.m_eShader) : 0;
@@ -469,28 +469,28 @@ void AnimPropertiesDock::f_RefreshEffect(const Node* l_pN)
     m_pTrailStrength->setValue(toms::anim::f_TrailAt(*l_pN, m_pDoc->f_Time()));
 }
 
-bool AnimPropertiesDock::f_BonesOutsideShown() const { return m_pBonesOutside->isVisibleTo(m_pNodeBox); }
+bool cAnimPropertiesDock::f_BonesOutsideShown() const { return m_pBonesOutside->isVisibleTo(m_pNodeBox); }
 
-QString AnimPropertiesDock::f_SkinInfoText() const { return m_pSkinInfo->isVisibleTo(m_pNodeBox) ? m_pSkinInfo->text() : QString(); }
+QString cAnimPropertiesDock::f_SkinInfoText() const { return m_pSkinInfo->isVisibleTo(m_pNodeBox) ? m_pSkinInfo->text() : QString(); }
 
 // What the selected node's skin is: its mesh, bones and weights (as the game bends it at the playhead), or why it
 // draws as a plain quad.
-QString AnimPropertiesDock::f_SkinInfo(const Node& l_oN) const
+QString cAnimPropertiesDock::f_SkinInfo(const sNode& l_oN) const
 {
-    const toms::anim::Clip* l_pClip = m_pDoc->f_Clip();
+    const toms::anim::sClip* l_pClip = m_pDoc->f_Clip();
     if (!l_pClip) return QString();
-    std::vector<toms::anim::NodePose> l_vPoses;
+    std::vector<toms::anim::sNodePose> l_vPoses;
     toms::anim::f_Evaluate(*l_pClip, m_pDoc->f_Time(), l_vPoses);
     size_t l_nI = 0;
     while (l_nI < l_vPoses.size() && l_vPoses[l_nI].m_pNode != &l_oN) l_nI++;
-    toms::anim::SkinView l_oSv;
+    toms::anim::sSkinView l_oSv;
     switch (toms::anim::f_SkinView(*l_pClip, l_vPoses, l_nI, m_pDoc->f_AtlasSet(), toms::anim::f_Placement(0, 0), &l_oSv)) {
-    case toms::anim::SkinState::NotSkinned: return QString();
-    case toms::anim::SkinState::NoSprite: return tr("No sprite to bend.");
-    case toms::anim::SkinState::Rotated: return tr("The sprite is rotated in its atlas: it has no mesh and draws as a quad.");
-    case toms::anim::SkinState::NoMesh:
+    case toms::anim::eSkinState::NotSkinned: return QString();
+    case toms::anim::eSkinState::NoSprite: return tr("No sprite to bend.");
+    case toms::anim::eSkinState::Rotated: return tr("The sprite is rotated in its atlas: it has no mesh and draws as a quad.");
+    case toms::anim::eSkinState::NoMesh:
         return tr("No mesh for this sprite (a child sprite, or no visible pixels): it draws as a quad.");
-    case toms::anim::SkinState::Ok: break;
+    case toms::anim::eSkinState::Ok: break;
     }
     QString l_oText = tr("Mesh: %1 points, %2 triangles. %3 bone(s), weights %4. View > Show Skin shows them.")
                        .arg(l_oSv.m_vVertices.size()).arg(l_oSv.m_vTriangles.size() / 3).arg(l_oSv.m_vBones.size())
@@ -502,11 +502,11 @@ QString AnimPropertiesDock::f_SkinInfo(const Node& l_oN) const
     return l_oText;
 }
 
-void AnimPropertiesDock::f_Refresh()
+void cAnimPropertiesDock::f_Refresh()
 {
     m_bUpdating = true;
     m_oClip.f_Refresh(m_pDoc);
-    const Node* l_pN = m_pDoc->f_SelectedNode();
+    const sNode* l_pN = m_pDoc->f_SelectedNode();
     m_pNodeBox->setEnabled(l_pN != nullptr);
     if (l_pN) {
         m_pNodeBox->setTitle(tr("Node: %1").arg(f_Qs(l_pN->m_strName)));
@@ -519,13 +519,13 @@ void AnimPropertiesDock::f_Refresh()
         m_pAtlasPivot->setChecked(!l_pN->m_bHasPivot);
         glm::vec2 l_v2Pv = l_pN->m_v2Pivot;
         if (!l_pN->m_bHasPivot)
-            if (const toms::AtlasRegion* l_pR = m_pDoc->f_FindSprite(f_SpriteAt(*l_pN, m_pDoc->f_Time()))) l_v2Pv = {l_pR->m_arrPivot[0], l_pR->m_arrPivot[1]};
+            if (const toms::sAtlasRegion* l_pR = m_pDoc->f_FindSprite(f_SpriteAt(*l_pN, m_pDoc->f_Time()))) l_v2Pv = {l_pR->m_arrPivot[0], l_pR->m_arrPivot[1]};
         m_pPivotX->setValue(l_v2Pv.x);
         m_pPivotY->setValue(l_v2Pv.y);
         m_pPivotX->setEnabled(l_pN->m_bHasPivot);
         m_pPivotY->setEnabled(l_pN->m_bHasPivot);
         m_pOrder->setValue(l_pN->m_iOrder);
-        m_pBlend->setCurrentIndex(l_pN->m_eBlend == toms::anim::Blend::Add ? 1 : 0);
+        m_pBlend->setCurrentIndex(l_pN->m_eBlend == toms::anim::eBlend::Add ? 1 : 0);
         m_pInheritColor->setChecked(l_pN->m_bInheritColor);
         m_pRestVisible->setChecked(l_pN->m_bVisible);
         m_pPlayback->setCurrentIndex(l_pN->m_bLoop ? 2 : l_pN->m_bStayAtLastFrame ? 0 : 1);
@@ -564,10 +564,10 @@ void AnimPropertiesDock::f_Refresh()
     f_RefreshPlayhead();
 }
 
-void AnimPropertiesDock::f_RefreshPlayhead()
+void cAnimPropertiesDock::f_RefreshPlayhead()
 {
     m_bUpdating = true;
-    const Node* l_pN = m_pDoc->f_SelectedNode();
+    const sNode* l_pN = m_pDoc->f_SelectedNode();
     const float l_fT = m_pDoc->f_Time();
     m_pPlayBox->setEnabled(l_pN != nullptr);
     m_pEaseBox->setEnabled(l_pN != nullptr);
@@ -593,18 +593,18 @@ void AnimPropertiesDock::f_RefreshPlayhead()
             const QSignalBlocker l_oB(m_pVisibleHere);
             m_pVisibleHere->setChecked(toms::anim::f_VisibleAt(*l_pN, l_fT));
         }
-        for (Channel l_eCh : g_arrAllChannels) {
+        for (eChannel l_eCh : g_arrAllChannels) {
             QToolButton* l_pB = m_arrKey[int(l_eCh)];
             if (!l_pB) continue;
             const bool l_bHere = f_HasKeyAt(*l_pN, l_eCh, l_fT), l_bTrack = f_KeyCount(*l_pN, l_eCh) > 0;
-            l_pB->setIcon(Icons::f_Icon(l_bHere ? Icons::Id::KeyOn : l_bTrack ? Icons::Id::KeyOff : Icons::Id::KeyNone));
+            l_pB->setIcon(Icons::f_Icon(l_bHere ? Icons::eId::KeyOn : l_bTrack ? Icons::eId::KeyOff : Icons::eId::KeyNone));
             l_pB->setToolTip(l_bHere ? tr("Key at the playhead: click to remove it")
                                : l_bTrack ? tr("Animated, no key here: click to key the current value")
                                        : tr("No keys: click to start a track with the current value"));
         }
         for (int l_iI = 0; l_iI < 4; l_iI++) {
-            const Channel l_eCh = g_arrInterpolated[l_iI];
-            toms::anim::Ease l_oE;
+            const eChannel l_eCh = g_arrInterpolated[l_iI];
+            toms::anim::sEase l_oE;
             float l_fKt = 0;
             bool l_bHave = f_EaseAtOrBefore(*l_pN, l_eCh, l_fT, l_oE, &l_fKt);
             if (!l_bHave && f_KeyCount(*l_pN, l_eCh) > 0) {

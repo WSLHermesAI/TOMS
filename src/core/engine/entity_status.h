@@ -11,7 +11,7 @@
 
 namespace toms {
 
-enum class EntityStatus {
+enum class eEntityStatus {
     Untouched,   // default: renders normally, fully interactive
     Engaged,     // combat or dialogue currently open on this instance
     Defeated,    // enemy killed; tile permanently cleared
@@ -20,9 +20,9 @@ enum class EntityStatus {
     Hidden,      // not yet visible/interactive -- gated behind a story flag or mission state
 };
 
-const char* f_ToString(EntityStatus l_eS);
+const char* f_ToString(eEntityStatus l_eS);
 // Unrecognized/garbage strings map to Untouched -- fail-safe default, never fail-locked-out.
-EntityStatus f_FromString(const std::string& l_strS);
+eEntityStatus f_FromString(const std::string& l_strS);
 
 // key format: "<stageId>|<x>,<y>" -- matches the convention already used by save_test.cpp and
 // architecture-doc §5.2.
@@ -32,7 +32,7 @@ std::string f_EntityStatusKey(const std::string& l_strStageId, int l_iX, int l_i
 std::string f_EntityStatusKey(const std::string& l_strStageId, int l_iX, int l_iY, const std::string& l_strUid);
 
 // Convenience accessors over the plain map RunSaveData::entityStatus already stores.
-EntityStatus f_GetEntityStatus(const std::map<std::string, std::string>& l_mapStatusMap, const std::string& l_strKey);
-void f_SetEntityStatus(std::map<std::string, std::string>& l_mapStatusMap, const std::string& l_strKey, EntityStatus l_eS);
+eEntityStatus f_GetEntityStatus(const std::map<std::string, std::string>& l_mapStatusMap, const std::string& l_strKey);
+void f_SetEntityStatus(std::map<std::string, std::string>& l_mapStatusMap, const std::string& l_strKey, eEntityStatus l_eS);
 
 } // namespace toms

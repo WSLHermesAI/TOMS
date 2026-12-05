@@ -25,11 +25,11 @@ namespace toms {
 
 #ifdef TOMS_NO_THREADS
 
-void JobSystem::f_Start(int) {}
-void JobSystem::f_Stop() {}
-int JobSystem::f_Workers() { return 0; }
-bool JobSystem::f_ThreadsAvailable() { return false; }
-void JobSystem::f_ParallelFor(int l_iCount, const std::function<void(int)>& l_fnBody) {
+void cJobSystem::f_Start(int) {}
+void cJobSystem::f_Stop() {}
+int cJobSystem::f_Workers() { return 0; }
+bool cJobSystem::f_ThreadsAvailable() { return false; }
+void cJobSystem::f_ParallelFor(int l_iCount, const std::function<void(int)>& l_fnBody) {
     for (int l_iI = 0; l_iI < l_iCount; ++l_iI) l_fnBody(l_iI);
 }
 
@@ -37,26 +37,26 @@ void JobSystem::f_ParallelFor(int l_iCount, const std::function<void(int)>& l_fn
 
 namespace {
 
-struct Job {
+struct sJob {
     const std::function<void(int)>* m_pBody = nullptr;
     int m_iCount = 0;
     std::atomic<int> m_oNext{0};    // next index to take
     std::atomic<int> m_oDone{0};    // indices finished
 };
 
-struct Pool {
+struct sPool {
     std::vector<std::thread> m_vThreads;
     std::mutex m_oM;                // guards job, generation, active, stopping
     std::condition_variable m_oWake;      // workers: a new job (or stop)
     std::condition_variable m_oFinished;  // caller: the last worker left the job
-    Job m_oJob;
+    sJob m_oJob;
     unsigned m_uGeneration = 0;
     int m_iActive = 0;              // workers currently inside the job
     bool m_bStopping = false;
     std::mutex m_oCallMutex;        // one parallelFor at a time
     // Still-running std::threads abort the program when destroyed, so a pool left running until
     // exit is stopped here.
-    ~Pool() {
+    ~sPool() {
         {
             std::lock_guard<std::mutex> l_oLk(m_oM);
             m_bStopping = true;
@@ -66,10 +66,10 @@ struct Pool {
     }
 };
 
-Pool& f_Pool() { static Pool l_oP; return l_oP; }
+sPool& f_Pool() { static sPool l_oP; return l_oP; }
 thread_local bool g_bTInJob = false;   // nested parallelFor runs inline
 
-void f_RunIndices(Job& l_oJob) {
+void f_RunIndices(sJob& l_oJob) {
     for (int l_iI; (l_iI = l_oJob.m_oNext.fetch_add(1)) < l_oJob.m_iCount;) {
         (*l_oJob.m_pBody)(l_iI);
         l_oJob.m_oDone.fetch_add(1);
@@ -77,7 +77,7 @@ void f_RunIndices(Job& l_oJob) {
 }
 
 void f_WorkerMain(unsigned l_uSeen) {
-    Pool& l_oP = f_Pool();
+    sPool& l_oP = f_Pool();
     std::unique_lock<std::mutex> l_oLk(l_oP.m_oM);
     for (;;) {
         l_oP.m_oWake.wait(l_oLk, [&] { return l_oP.m_bStopping || l_oP.m_uGeneration != l_uSeen; });
@@ -95,8 +95,8 @@ void f_WorkerMain(unsigned l_uSeen) {
 
 }  // namespace
 
-void JobSystem::f_Start(int l_iWorkers) {
-    Pool& l_oP = f_Pool();
+void cJobSystem::f_Start(int l_iWorkers) {
+    sPool& l_oP = f_Pool();
     std::lock_guard<std::mutex> l_oCall(l_oP.m_oCallMutex);
     if (!l_oP.m_vThreads.empty()) return;
     if (l_iWorkers < 0) {
@@ -116,13 +116,13 @@ void JobSystem::f_Start(int l_iWorkers) {
     std::fprintf(stderr, "[jobs] %d worker thread(s)\n", l_iWorkers);
     // A singleton with threads: stopped (and its thread list freed) by releaseSingletons() at the end of main()
     if (l_iWorkers > 0) f_OnReleaseSingletons("job system", [] {
-        JobSystem::f_Stop();
+        cJobSystem::f_Stop();
         std::vector<std::thread>().swap(f_Pool().m_vThreads);
     });
 }
 
-void JobSystem::f_Stop() {
-    Pool& l_oP = f_Pool();
+void cJobSystem::f_Stop() {
+    sPool& l_oP = f_Pool();
     std::lock_guard<std::mutex> l_oCall(l_oP.m_oCallMutex);
     {
         std::lock_guard<std::mutex> l_oLk(l_oP.m_oM);
@@ -133,12 +133,12 @@ void JobSystem::f_Stop() {
     l_oP.m_vThreads.clear();
 }
 
-int JobSystem::f_Workers() { return (int)f_Pool().m_vThreads.size(); }
-bool JobSystem::f_ThreadsAvailable() { return true; }
+int cJobSystem::f_Workers() { return (int)f_Pool().m_vThreads.size(); }
+bool cJobSystem::f_ThreadsAvailable() { return true; }
 
-void JobSystem::f_ParallelFor(int l_iCount, const std::function<void(int)>& l_fnBody) {
+void cJobSystem::f_ParallelFor(int l_iCount, const std::function<void(int)>& l_fnBody) {
     if (l_iCount <= 0) return;
-    Pool& l_oP = f_Pool();
+    sPool& l_oP = f_Pool();
     if (g_bTInJob || l_iCount == 1) {           // nested, or nothing to share
         for (int l_iI = 0; l_iI < l_iCount; ++l_iI) l_fnBody(l_iI);
         return;

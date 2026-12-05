@@ -41,13 +41,13 @@
 namespace {
 
 // Waits (running the event loop) until the document has no build pending.
-void f_WaitForBuild(AtlasDocument* l_pDoc, int l_iTimeoutMs = 30000)
+void f_WaitForBuild(cAtlasDocument* l_pDoc, int l_iTimeoutMs = 30000)
 {
     QEventLoop l_oLoop;
     QTimer l_oTimeout;
     l_oTimeout.setSingleShot(true);
     QObject::connect(&l_oTimeout, &QTimer::timeout, &l_oLoop, &QEventLoop::quit);
-    QObject::connect(l_pDoc, &AtlasDocument::f_BuildFinished, &l_oLoop, [&] {
+    QObject::connect(l_pDoc, &cAtlasDocument::f_BuildFinished, &l_oLoop, [&] {
         if (!l_pDoc->f_IsBuilding()) l_oLoop.quit();
     });
     l_oTimeout.start(l_iTimeoutMs);
@@ -58,9 +58,9 @@ void f_WaitForBuild(AtlasDocument* l_pDoc, int l_iTimeoutMs = 30000)
 // Hidden switch for automated checks (run with -platform offscreen): opens a project, waits for
 // the build, exercises edits / images / undo / Export Copy / Save As (all into outDir, never next
 // to the project) and saves screenshots of the atlas view, sprite edit mode and the light theme.
-int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_oOutDir)
+int f_RunSelfTest(cMainWindow& l_oW, const QString& l_oProject, const QString& l_oOutDir)
 {
-    AtlasDocument* l_pDoc = l_oW.f_Document();
+    cAtlasDocument* l_pDoc = l_oW.f_Document();
     QString l_oErr;
     if (!l_pDoc->f_Open(l_oProject, &l_oErr)) {
         std::fprintf(stderr, "selftest: %s\n", l_oErr.toUtf8().constData());
@@ -74,7 +74,7 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
     if (!l_spSnap) return 2;
     // Show off a sprite with children when there is one.
     QString l_oPick = l_spSnap->m_vSprites.empty() ? QString() : l_spSnap->m_vSprites.front().m_oName;
-    for (const SpriteInfo& l_oS : l_spSnap->m_vSprites)
+    for (const sSpriteInfo& l_oS : l_spSnap->m_vSprites)
         if (l_oS.m_bChild) {
             l_oPick = l_oS.m_oParent;
             break;
@@ -86,7 +86,7 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
 
     // An edit goes through the undo stack and the background build, and undoes cleanly.
     const QString l_oProbe = l_pDoc->f_UniqueName(l_oPick + QStringLiteral("_selftest"));
-    l_pDoc->f_AddChildren(l_oPick, {{l_oProbe, atlas::IRect{0, 0, 2, 2}}}, QStringLiteral("selftest"));
+    l_pDoc->f_AddChildren(l_oPick, {{l_oProbe, atlas::sIRect{0, 0, 2, 2}}}, QStringLiteral("selftest"));
     f_WaitForBuild(l_pDoc);
     bool l_bOkEdits = l_pDoc->f_IsDirty() && l_pDoc->f_Snapshot()->f_Region(l_oProbe);
     l_pDoc->f_UndoStack()->undo();
@@ -122,7 +122,7 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
     bool l_bExportOk = false;
     {
         QEventLoop l_oLoop;
-        QObject::connect(l_pDoc, &AtlasDocument::f_ExportFinished, &l_oLoop, [&](bool l_bOk, const QString&) { l_bExportOk = l_bOk; l_oLoop.quit(); });
+        QObject::connect(l_pDoc, &cAtlasDocument::f_ExportFinished, &l_oLoop, [&](bool l_bOk, const QString&) { l_bExportOk = l_bOk; l_oLoop.quit(); });
         QTimer::singleShot(30000, &l_oLoop, &QEventLoop::quit);
         l_pDoc->f_ExportCopy(l_oExportDir, true);
         l_oLoop.exec();
@@ -130,7 +130,7 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
     const QString l_oBase = QString::fromStdString(l_pDoc->f_Project().f_OutputName(l_pDoc->f_Project().m_oOutput));
     bool l_bOkExport = l_bExportOk && QFileInfo::exists(QDir(l_oExportDir).filePath(l_oBase + QStringLiteral(".plist"))) &&
                     QFileInfo::exists(QDir(l_oExportDir).filePath(l_oBase + QStringLiteral(".png")));
-    for (const atlas::Variant& l_oV : l_pDoc->f_Project().m_vVariants) {
+    for (const atlas::sVariant& l_oV : l_pDoc->f_Project().m_vVariants) {
         const QString l_oVdir = QDir(l_oExportDir).filePath(QString::fromStdString(l_oV.m_strId));
         const QString l_oVname = QString::fromStdString(l_pDoc->f_Project().f_OutputName(l_oV.m_oOutput));
         l_bOkExport = l_bOkExport && QFileInfo::exists(QDir(l_oVdir).filePath(l_oVname + QStringLiteral(".plist")));
@@ -141,25 +141,25 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
     // first (in memory only), so the test never writes next to the original project.
     const QString l_oSaveDir = QDir(l_oOutDir).filePath(QStringLiteral("saveas"));
     QDir(l_oSaveDir).removeRecursively();
-    l_pDoc->f_Edit(QStringLiteral("selftest variant outputs"), [&](atlas::Project& l_oP) {
-        for (atlas::Variant& l_oV : l_oP.m_vVariants)
+    l_pDoc->f_Edit(QStringLiteral("selftest variant outputs"), [&](atlas::sProject& l_oP) {
+        for (atlas::sVariant& l_oV : l_oP.m_vVariants)
             l_oV.m_oOutput.m_strDir = QDir(l_oSaveDir).filePath(QStringLiteral("variants/") + QString::fromStdString(l_oV.m_strId)).toStdString();
     });
     const QString l_oSavePath = QDir(l_oSaveDir).filePath(QString::fromStdString(l_pDoc->f_Project().m_strName) + QStringLiteral(".atlasproj"));
     const size_t l_nImageCount = l_pDoc->f_Project().m_mapImages.size();
     std::vector<size_t> l_vVariantCounts;
-    for (const atlas::Variant& l_oV : l_pDoc->f_Project().m_vVariants) l_vVariantCounts.push_back(l_oV.m_mapImages.size());
+    for (const atlas::sVariant& l_oV : l_pDoc->f_Project().m_vVariants) l_vVariantCounts.push_back(l_oV.m_mapImages.size());
     // Reference folders must still point at the same places after the move.
     auto l_fnExistingRefs = [l_pDoc] {
         QStringList l_oOut;
-        for (const atlas::SourceFolder& l_oF : l_pDoc->f_Project().m_vReferences) {
+        for (const atlas::sSourceFolder& l_oF : l_pDoc->f_Project().m_vReferences) {
             const QFileInfo l_oFi(l_pDoc->f_ResolvePath(QString::fromStdString(l_oF.m_strPath)));
             if (l_oFi.isDir()) l_oOut << l_oFi.canonicalFilePath();
         }
         return l_oOut;
     };
     const QStringList l_oRefsBefore = l_fnExistingRefs();
-    SaveReport l_oReport;
+    sSaveReport l_oReport;
     QString l_oSaveErr;
     bool l_bOkSave = l_pDoc->f_Save(l_oSavePath, &l_oReport, &l_oSaveErr);
     if (!l_bOkSave) std::fprintf(stderr, "selftest: save: %s\n", l_oSaveErr.toUtf8().constData());
@@ -175,10 +175,10 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
              QFileInfo::exists(QDir(QFileInfo(l_oStore).absolutePath()).filePath(l_oStoreBase + QStringLiteral(".png"))) &&
              QFileInfo::exists(QDir(QFileInfo(l_oStore).absolutePath()).filePath(l_oStoreBase + QStringLiteral(".plist"))) &&
              QFileInfo(l_oStore).absolutePath() == QFileInfo(l_oSavePath).absolutePath();
-    for (const atlas::Variant& l_oV : l_pDoc->f_Project().m_vVariants)
+    for (const atlas::sVariant& l_oV : l_pDoc->f_Project().m_vVariants)
         l_bOkSave = l_bOkSave && QFileInfo::exists(l_pDoc->f_StoreFile(QString::fromStdString(l_oV.m_strId)));
     // Reopen what was saved: every image comes back out of the packed atlas.
-    atlas::Project l_oReopened;
+    atlas::sProject l_oReopened;
     std::string l_strOpenErr;
     l_bOkSave = l_bOkSave && atlas::f_OpenProject(l_oSavePath.toStdString(), l_oReopened, &l_strOpenErr) && l_oReopened.m_bEmbedded &&
              l_oReopened.m_mapImages.size() == l_nImageCount && l_oReopened.m_vVariants.size() == l_vVariantCounts.size();
@@ -198,14 +198,14 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
         l_bOkBackup = l_pDoc->f_WriteBackup(QDir(l_oBdir).filePath(QStringLiteral("proj_1.atlasproj")), &l_oBerr);
         const QString l_oBproj = QDir(QDir(l_oBdir).filePath(QStringLiteral("proj_1"))).filePath(QString::fromStdString(l_pDoc->f_Project().m_strName) +
                                                                                            QStringLiteral(".atlasproj"));
-        atlas::Project l_oBack;
+        atlas::sProject l_oBack;
         QElapsedTimer l_oT;
         l_oT.start();
         bool l_bLoaded = false;
         while (l_bOkBackup && !l_bLoaded && l_oT.elapsed() < 30000) {
             QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
             QThread::msleep(50);
-            atlas::Project l_oP;
+            atlas::sProject l_oP;
             std::string l_strE;
             l_bLoaded = QFileInfo::exists(l_oBproj) && atlas::f_OpenProject(l_oBproj.toStdString(), l_oP, &l_strE) && l_oP.m_mapImages.size() == l_nImageCount;
             if (l_bLoaded) l_oBack = std::move(l_oP);
@@ -218,7 +218,7 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
 
     l_oW.f_CanvasPanel()->f_EnterEditMode(l_oPick);
     f_WaitForBuild(l_pDoc);
-    for (const SpriteInfo& l_oS : l_spSnap->m_vSprites)
+    for (const sSpriteInfo& l_oS : l_spSnap->m_vSprites)
         if (l_oS.m_bChild && l_oS.m_oParent == l_oPick) {
             l_pDoc->f_SetSelection({l_oS.m_oName});
             break;
@@ -249,14 +249,14 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
 
     // Light theme, with the Animations dock in front.
     if (auto* l_pAnim = l_oW.findChild<QDockWidget*>(QStringLiteral("AnimationsDock"))) l_pAnim->raise();
-    Theme::f_Apply(Theme::Mode::Light);
+    Theme::f_Apply(Theme::eMode::Light);
     QCoreApplication::processEvents();
     const bool l_bOkLight = l_oW.grab().save(QDir(l_oOutDir).filePath(QStringLiteral("light.png")));
-    Theme::f_Apply(Theme::Mode::Dark);
+    Theme::f_Apply(Theme::eMode::Dark);
 
     // The Import From References dialog over the window.
     {
-        ReferencesDialog l_oDlg(l_pDoc, &l_oW);
+        cReferencesDialog l_oDlg(l_pDoc, &l_oW);
         l_oDlg.show();
         QCoreApplication::processEvents();
         l_oDlg.grab().save(QDir(l_oOutDir).filePath(QStringLiteral("references.png")));
@@ -275,12 +275,12 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
             if (l_pD->windowTitle() == QString::fromUtf8(l_pszName)) return true;
         return false;
     };
-    Language::f_Set(Language::Lang::Chinese);
+    Language::f_Set(Language::eLang::Chinese);
     QCoreApplication::processEvents();
     const bool l_bOkZh = l_fnMenuTitle(0) == QStringLiteral("檔案(&F)") && l_fnMenuTitle(1) == QStringLiteral("編輯(&E)") &&
                       l_fnDockTitle("精靈圖") && l_fnDockTitle("屬性");
     l_oW.grab().save(QDir(l_oOutDir).filePath(QStringLiteral("chinese.png")));
-    Language::f_Set(Language::Lang::English);
+    Language::f_Set(Language::eLang::English);
     QCoreApplication::processEvents();
     const bool l_bOkEn = l_fnMenuTitle(0) == QStringLiteral("&File") && l_fnDockTitle("Sprites") && l_fnDockTitle("Properties");
     std::printf("selftest: language 中文 %s, back to English %s\n", l_bOkZh ? "ok" : "FAILED", l_bOkEn ? "ok" : "FAILED");
@@ -298,7 +298,7 @@ int f_RunSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_
 
 #if TOMS_ATLAS_GAME_RENDERER
 // Right-drag on a canvas: it must pan (the content moves with the mouse), as middle-drag does.
-static bool f_RightDragPans(CanvasView* l_pView)
+static bool f_RightDragPans(cCanvasView* l_pView)
 {
     const QPointF l_oBefore = l_pView->f_ContentToWidget(QPointF(0, 0));
     const QPointF l_oA(l_pView->width() / 2.0, l_pView->height() / 2.0), l_oB = l_oA + QPointF(60, 25);
@@ -316,10 +316,10 @@ static bool f_RightDragPans(CanvasView* l_pView)
 
 // The canvases with the game renderer (on screen): the page, then sprite edit mode (bgfx moves to
 // the other canvas of the stack), then the page again; a bgfx screenshot of each.
-int f_RunGpuSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString& l_oOutDir)
+int f_RunGpuSelfTest(cMainWindow& l_oW, const QString& l_oProject, const QString& l_oOutDir)
 {
     QDir().mkpath(l_oOutDir);
-    AtlasDocument* l_pDoc = l_oW.f_Document();
+    cAtlasDocument* l_pDoc = l_oW.f_Document();
     QString l_oErr;
     if (!l_pDoc->f_Open(l_oProject, &l_oErr)) {
         std::fprintf(stderr, "selftest: %s\n", l_oErr.toUtf8().constData());
@@ -331,7 +331,7 @@ int f_RunGpuSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString&
         l_oT.start();
         while (l_oT.elapsed() < l_iMs) QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
     };
-    auto l_fnShot = [&](GameCanvasView* l_pView, const char* l_pszName) {
+    auto l_fnShot = [&](cGameCanvasView* l_pView, const char* l_pszName) {
         const int l_iBefore = toms::next::f_BgfxHostScreenshotsWritten();
         l_pView->f_SaveGameRendererShot(QDir(l_oOutDir).filePath(QString::fromLatin1(l_pszName)));
         QElapsedTimer l_oT;
@@ -344,7 +344,7 @@ int f_RunGpuSelfTest(MainWindow& l_oW, const QString& l_oProject, const QString&
         std::printf("selftest: %-60s %s\n", l_pszWhat, l_bGood ? "ok" : "FAILED");
         l_bOk &= l_bGood;
     };
-    CanvasPanel* l_pPanel = l_oW.f_CanvasPanel();
+    cCanvasPanel* l_pPanel = l_oW.f_CanvasPanel();
     l_fnPump(600);
     l_fnCheck(l_pPanel->f_AtlasCanvas()->f_UsingGameRenderer(), "the atlas canvas runs on the game renderer");
     std::printf("selftest:   %s\n", l_pPanel->f_AtlasCanvas()->f_RendererName().toUtf8().constData());
@@ -383,11 +383,11 @@ int main(int l_iArgc, char** l_pArgv)
     QApplication::setOrganizationName(QStringLiteral("TOMS"));
     QApplication::setApplicationName(QStringLiteral("AtlasEditor"));
     QApplication::setApplicationDisplayName(QStringLiteral("Atlas Editor"));
-    QApplication::setWindowIcon(Icons::f_Icon(Icons::Id::Grid));
-    Theme::f_Apply(Theme::Mode::Dark);
+    QApplication::setWindowIcon(Icons::f_Icon(Icons::eId::Grid));
+    Theme::f_Apply(Theme::eMode::Dark);
     Language::f_Init();   // English / 中文 (tools/studio_common/Language.h), before any window
 
-    MainWindow l_oW;
+    cMainWindow l_oW;
     // QApplication has removed its own options (-platform ...) from arguments().
     const QStringList l_oQargs = QCoreApplication::arguments().mid(1);
 #if TOMS_ATLAS_GAME_RENDERER
@@ -400,7 +400,7 @@ int main(int l_iArgc, char** l_pArgv)
     if (l_oQargs.size() == 3 && l_oQargs[0] == QLatin1String("--selftest")) {
         l_oW.resize(1440, 900);
         l_oW.show();
-        Theme::f_Apply(Theme::Mode::Dark);
+        Theme::f_Apply(Theme::eMode::Dark);
         return f_RunSelfTest(l_oW, l_oQargs[1], l_oQargs[2]);
     }
     l_oW.show();

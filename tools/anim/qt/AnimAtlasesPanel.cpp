@@ -15,7 +15,7 @@
 
 namespace {
 
-QToolButton* f_ToolButton(QWidget* l_pParent, Icons::Id l_eIcon, const QString& l_oTip)
+QToolButton* f_ToolButton(QWidget* l_pParent, Icons::eId l_eIcon, const QString& l_oTip)
 {
     auto* l_pB = new QToolButton(l_pParent);
     l_pB->setIcon(Icons::f_Icon(l_eIcon));
@@ -30,7 +30,7 @@ bool f_SelftestRunning() { return qApp && qApp->property("toms.selftest").toBool
 
 }  // namespace
 
-AnimAtlasesPanel::AnimAtlasesPanel(AnimDocument* l_pDoc, QWidget* l_pParent)
+cAnimAtlasesPanel::cAnimAtlasesPanel(cAnimDocument* l_pDoc, QWidget* l_pParent)
     : QWidget(l_pParent)
     , m_pDoc(l_pDoc)
 {
@@ -52,16 +52,16 @@ AnimAtlasesPanel::AnimAtlasesPanel(AnimDocument* l_pDoc, QWidget* l_pParent)
     m_pList->header()->setSectionResizeMode(ColCount, QHeaderView::ResizeToContents);
     m_pList->setToolTip(tr("Sprite references name an atlas by its id (id:name); a bare name is looked up in each atlas in this "
                           "order, the first that has it wins"));
-    m_pAdd = f_ToolButton(this, Icons::Id::Add, tr("Add an atlas (stored relative to the .anim)"));
-    m_pRemove = f_ToolButton(this, Icons::Id::Remove, tr("Remove the selected atlas from the list"));
-    m_pUp = f_ToolButton(this, Icons::Id::Up, tr("Look the selected atlas up earlier"));
-    m_pDown = f_ToolButton(this, Icons::Id::Down, tr("Look the selected atlas up later"));
+    m_pAdd = f_ToolButton(this, Icons::eId::Add, tr("Add an atlas (stored relative to the .anim)"));
+    m_pRemove = f_ToolButton(this, Icons::eId::Remove, tr("Remove the selected atlas from the list"));
+    m_pUp = f_ToolButton(this, Icons::eId::Up, tr("Look the selected atlas up earlier"));
+    m_pDown = f_ToolButton(this, Icons::eId::Down, tr("Look the selected atlas up later"));
     m_pQualify = new QToolButton(this);
     m_pQualify->setText(tr("Qualify"));
     m_pQualify->setAutoRaise(true);
     m_pQualify->setToolTip(tr("Qualify sprite references: store the atlas with every bare sprite name (name -> id:name), "
                              "using the atlas the lookup picks now"));
-    m_pReload = f_ToolButton(this, Icons::Id::Loop, tr("Reload every atlas from disk (Ctrl+Shift+R)"));
+    m_pReload = f_ToolButton(this, Icons::eId::Loop, tr("Reload every atlas from disk (Ctrl+Shift+R)"));
 
     auto* l_pButtons = new QHBoxLayout;
     l_pButtons->setContentsMargins(0, 0, 0, 0);
@@ -75,7 +75,7 @@ AnimAtlasesPanel::AnimAtlasesPanel(AnimDocument* l_pDoc, QWidget* l_pParent)
     l_pL->addWidget(m_pList);
     l_pL->addLayout(l_pButtons);
 
-    connect(m_pAdd, &QToolButton::clicked, this, &AnimAtlasesPanel::f_AddRequested);
+    connect(m_pAdd, &QToolButton::clicked, this, &cAnimAtlasesPanel::f_AddRequested);
     connect(m_pRemove, &QToolButton::clicked, this, [this] { f_RemoveAtlas(f_CurrentIndex()); });
     connect(m_pUp, &QToolButton::clicked, this, [this] {
         const int l_iI = f_CurrentIndex();
@@ -85,9 +85,9 @@ AnimAtlasesPanel::AnimAtlasesPanel(AnimDocument* l_pDoc, QWidget* l_pParent)
         const int l_iI = f_CurrentIndex();
         if (m_pDoc->f_MoveAtlas(l_iI, 1)) f_SetCurrentIndex(l_iI + 1);
     });
-    connect(m_pQualify, &QToolButton::clicked, m_pDoc, &AnimDocument::f_QualifySpriteReferences);
-    connect(m_pReload, &QToolButton::clicked, m_pDoc, &AnimDocument::f_ReloadAtlases);
-    connect(m_pList, &QTreeWidget::currentItemChanged, this, &AnimAtlasesPanel::f_UpdateButtons);
+    connect(m_pQualify, &QToolButton::clicked, m_pDoc, &cAnimDocument::f_QualifySpriteReferences);
+    connect(m_pReload, &QToolButton::clicked, m_pDoc, &cAnimDocument::f_ReloadAtlases);
+    connect(m_pList, &QTreeWidget::currentItemChanged, this, &cAnimAtlasesPanel::f_UpdateButtons);
     connect(m_pList, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem* l_pIt, int) {
         if (l_pIt->flags() & Qt::ItemIsEditable) m_pList->editItem(l_pIt, ColId);
     });
@@ -100,30 +100,30 @@ AnimAtlasesPanel::AnimAtlasesPanel(AnimDocument* l_pDoc, QWidget* l_pParent)
             if (!f_RenameId(l_iRow, l_oId)) f_Rebuild();   // refused or unchanged: show the old id again
         }, Qt::QueuedConnection);
     });
-    connect(l_pDoc, &AnimDocument::f_AtlasChanged, this, &AnimAtlasesPanel::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_FilePathChanged, this, &AnimAtlasesPanel::f_Rebuild);
-    connect(l_pDoc, &AnimDocument::f_FileChanged, this, &AnimAtlasesPanel::f_UpdateButtons);
+    connect(l_pDoc, &cAnimDocument::f_AtlasChanged, this, &cAnimAtlasesPanel::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_FilePathChanged, this, &cAnimAtlasesPanel::f_Rebuild);
+    connect(l_pDoc, &cAnimDocument::f_FileChanged, this, &cAnimAtlasesPanel::f_UpdateButtons);
     f_Rebuild();
 }
 
-int AnimAtlasesPanel::f_CurrentIndex() const
+int cAnimAtlasesPanel::f_CurrentIndex() const
 {
     const int l_iRow = m_pList->indexOfTopLevelItem(m_pList->currentItem());
     return l_iRow >= 0 && l_iRow < m_pDoc->f_AtlasCount() ? l_iRow : -1;
 }
 
-void AnimAtlasesPanel::f_SetCurrentIndex(int l_iIndex)
+void cAnimAtlasesPanel::f_SetCurrentIndex(int l_iIndex)
 {
     if (l_iIndex >= 0 && l_iIndex < m_pDoc->f_AtlasCount()) m_pList->setCurrentItem(m_pList->topLevelItem(l_iIndex));
 }
 
-void AnimAtlasesPanel::f_Warn(const QString& l_oTitle, const QString& l_oText)
+void cAnimAtlasesPanel::f_Warn(const QString& l_oTitle, const QString& l_oText)
 {
     emit m_pDoc->f_Message(l_oText);
     if (!f_SelftestRunning()) QMessageBox::warning(this, l_oTitle, l_oText);
 }
 
-bool AnimAtlasesPanel::f_RenameId(int l_iIndex, const QString& l_oId)
+bool cAnimAtlasesPanel::f_RenameId(int l_iIndex, const QString& l_oId)
 {
     if (l_iIndex < 0 || l_iIndex >= m_pDoc->f_AtlasCount() || l_oId == m_pDoc->f_AtlasId(l_iIndex)) return false;
     QString l_oErr;
@@ -132,7 +132,7 @@ bool AnimAtlasesPanel::f_RenameId(int l_iIndex, const QString& l_oId)
     return false;
 }
 
-bool AnimAtlasesPanel::f_RemoveAtlas(int l_iIndex)
+bool cAnimAtlasesPanel::f_RemoveAtlas(int l_iIndex)
 {
     if (l_iIndex < 0 || l_iIndex >= m_pDoc->f_AtlasCount()) return false;
     const int l_iRefs = m_pDoc->f_AtlasReferenceCount(l_iIndex);
@@ -149,7 +149,7 @@ bool AnimAtlasesPanel::f_RemoveAtlas(int l_iIndex)
     return true;
 }
 
-void AnimAtlasesPanel::f_Rebuild()
+void cAnimAtlasesPanel::f_Rebuild()
 {
     const int l_iKeep = f_CurrentIndex();
     m_bUpdating = true;
@@ -158,7 +158,7 @@ void AnimAtlasesPanel::f_Rebuild()
     QFont l_oIdFont = m_pList->font();
     l_oIdFont.setBold(true);
     for (int l_iI = 0; l_iI < m_pDoc->f_AtlasCount(); l_iI++) {
-        const AnimDocument::LoadedAtlas& l_oA = m_pDoc->f_AtlasAt(l_iI);
+        const cAnimDocument::sLoadedAtlas& l_oA = m_pDoc->f_AtlasAt(l_iI);
         auto* l_pIt = new QTreeWidgetItem(m_pList);
         l_pIt->setFlags(l_pIt->flags() | Qt::ItemIsEditable);
         l_pIt->setText(ColId, m_pDoc->f_AtlasId(l_iI));
@@ -166,10 +166,10 @@ void AnimAtlasesPanel::f_Rebuild()
         l_pIt->setText(ColPath, m_pDoc->f_StoredAtlasPath(l_iI));
         QString l_oTip = QDir::toNativeSeparators(l_oA.m_oPath);
         if (l_oA.m_bOk) {
-            l_pIt->setIcon(ColId, Icons::f_Icon(Icons::Id::Grid));
+            l_pIt->setIcon(ColId, Icons::f_Icon(Icons::eId::Grid));
             l_pIt->setText(ColCount, l_oA.m_oSpriteNames.size() == 1 ? tr("1 sprite") : tr("%1 sprites").arg(l_oA.m_oSpriteNames.size()));
         } else {
-            l_pIt->setIcon(ColId, Icons::f_Icon(Icons::Id::Error));
+            l_pIt->setIcon(ColId, Icons::f_Icon(Icons::eId::Error));
             l_pIt->setText(ColCount, tr("not loaded"));
             for (int l_iC = 0; l_iC < 3; l_iC++) l_pIt->setForeground(l_iC, l_oBad);
             l_oTip += QStringLiteral("\n") + l_oA.m_oError;
@@ -197,7 +197,7 @@ void AnimAtlasesPanel::f_Rebuild()
     f_UpdateButtons();
 }
 
-void AnimAtlasesPanel::f_UpdateButtons()
+void cAnimAtlasesPanel::f_UpdateButtons()
 {
     const int l_iI = f_CurrentIndex();
     m_pRemove->setEnabled(l_iI >= 0);

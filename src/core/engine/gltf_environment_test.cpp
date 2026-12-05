@@ -20,15 +20,15 @@ namespace {
 bool f_Near3(const glm::vec3& l_v3A, const glm::vec3& l_v3B, float l_fEps) { return glm::all(glm::lessThan(glm::abs(l_v3A - l_v3B), glm::vec3(l_fEps))); }
 
 // The colour at the centre of a face of a mip.
-glm::vec3 f_Centre(const Environment& l_oEnv, int l_iMip, int l_iFace) {
+glm::vec3 f_Centre(const sEnvironment& l_oEnv, int l_iMip, int l_iFace) {
     const int l_iS = l_oEnv.m_iFaceSize >> l_iMip;
     const std::vector<float>& l_vPx = l_oEnv.m_vFaces[(size_t)(l_iMip * 6 + l_iFace)];
     const size_t l_nI = ((size_t)(l_iS / 2) * l_iS + (size_t)(l_iS / 2)) * 3;
     return glm::vec3(l_vPx[l_nI], l_vPx[l_nI + 1], l_vPx[l_nI + 2]);
 }
 
-Equirect f_Picture(int l_iW, int l_iH, glm::vec3 (*l_fnColour)(float l_fU, float l_fV)) {
-    Equirect l_oP;
+sEquirect f_Picture(int l_iW, int l_iH, glm::vec3 (*l_fnColour)(float l_fU, float l_fV)) {
+    sEquirect l_oP;
     l_oP.m_iWidth = l_iW;
     l_oP.m_iHeight = l_iH;
     l_oP.m_vRgb.resize((size_t)l_iW * l_iH * 3);
@@ -46,7 +46,7 @@ Equirect f_Picture(int l_iW, int l_iH, glm::vec3 (*l_fnColour)(float l_fU, float
 }  // namespace
 
 static void f_TestUniform() {
-    const Environment l_oEnv = f_PrefilterEnvironment(f_Picture(64, 32, [](float, float) { return glm::vec3(0.5f, 1.0f, 2.0f); }), 16, 16);
+    const sEnvironment l_oEnv = f_PrefilterEnvironment(f_Picture(64, 32, [](float, float) { return glm::vec3(0.5f, 1.0f, 2.0f); }), 16, 16);
     CHECK(l_oEnv.f_Valid() && l_oEnv.m_iFaceSize == 16 && l_oEnv.f_Mips() == 5, "16 px faces: mips 16, 8, 4, 2, 1 (%d)", l_oEnv.f_Mips());
     bool l_bFlat = true;
     for (int l_iM = 0; l_iM < l_oEnv.f_Mips(); l_iM++)
@@ -60,7 +60,7 @@ static void f_TestUniform() {
 
 static void f_TestOrientation() {
     // Left half of the picture red, right half blue; the top half bright.
-    const Environment l_oEnv = f_PrefilterEnvironment(f_Picture(64, 32, [](float l_fU, float l_fV) {
+    const sEnvironment l_oEnv = f_PrefilterEnvironment(f_Picture(64, 32, [](float l_fU, float l_fV) {
         return (l_fU < 0.5f ? glm::vec3(1, 0, 0) : glm::vec3(0, 0, 1)) * (l_fV < 0.5f ? 2.0f : 1.0f);
     }), 16, 16);
     CHECK(f_Centre(l_oEnv, 0, 0).r > 0.9f && f_Centre(l_oEnv, 0, 0).b < 0.1f, "+X shows the picture's left half (u 0.25)");
@@ -77,7 +77,7 @@ static void f_TestFaces() {
 }
 
 static void f_TestShipped() {
-    Equirect l_oP;
+    sEquirect l_oP;
     std::string l_strErr;
     bool l_bOk = false;
     for (const char* l_pszPath : {"media/env/artist_workshop_1k.hdr", "assets/media/env/artist_workshop_1k.hdr",
@@ -85,7 +85,7 @@ static void f_TestShipped() {
         if ((l_bOk = f_LoadEquirect(l_pszPath, l_oP, &l_strErr))) break;
     CHECK(l_bOk && l_oP.m_iWidth == 1024 && l_oP.m_iHeight == 512, "the shipped HDRI loads, 1024 x 512 (%s)", l_strErr.c_str());
     if (!l_bOk) return;
-    const Environment l_oEnv = f_PrefilterEnvironment(l_oP, 32, 16);
+    const sEnvironment l_oEnv = f_PrefilterEnvironment(l_oP, 32, 16);
     const glm::vec3 l_v3Up = f_EvalSH(l_oEnv.m_arrSh, glm::vec3(0, 1, 0));
     CHECK(l_oEnv.f_Valid() && l_v3Up.r > 0.0f && std::isfinite(l_v3Up.r), "it prefilters, with light in it");
 }

@@ -21,11 +21,11 @@ int main() {
     // 2. All down.
     CHECK(f_AllDown({0, -3, 0}) && !f_AllDown({0, 1}) && f_AllDown({}), "allDown");
     // 3. The log line.
-    BattleEvent l_oHit;
+    sBattleEvent l_oHit;
     l_oHit.m_iMs = 2400; l_oHit.m_strType = "hit"; l_oHit.m_iWho = -1; l_oHit.m_iWhom = 1; l_oHit.m_iValue = 12;
     const std::string l_strLine = f_BattleEventLine(l_oHit, {"slime", "bat"});
     CHECK(l_strLine == "  2.40  player -> foe 1 (bat): hit 12", l_strLine.c_str());
-    BattleEvent l_oDown;
+    sBattleEvent l_oDown;
     l_oDown.m_iMs = 3000; l_oDown.m_strType = "down"; l_oDown.m_iWho = 0;
     CHECK(f_BattleEventLine(l_oDown, {"slime"}) == "  3.00  foe 0 (slime): down", f_BattleEventLine(l_oDown, {"slime"}).c_str());
     if (g_iFail) { std::printf("battle_party_test: %d failure(s)\n", g_iFail); return 1; }

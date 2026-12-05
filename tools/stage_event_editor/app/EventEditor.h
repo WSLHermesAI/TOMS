@@ -33,13 +33,13 @@ class QTreeWidget;
 class QVBoxLayout;
 class QWidget;
 
-class EventEditor : public QMainWindow {
+class cEventEditor : public QMainWindow {
     Q_OBJECT
 public:
-    explicit EventEditor(QWidget* l_pParent = nullptr);
+    explicit cEventEditor(QWidget* l_pParent = nullptr);
 
     bool f_OpenProject(const QString& l_oTomsRoot, QString* l_pError);
-    stage::EventProject& f_Project() { return m_oP; }
+    stage::cEventProject& f_Project() { return m_oP; }
     bool f_HasUnsaved() const { return m_oP.f_Dirty(); }
     bool f_Save();                           // the Save dialog; true when written or nothing to save
     void f_ReloadFromDisk();                 // the stage editor saved: reread (only when nothing is unsaved here)
@@ -108,12 +108,12 @@ private:
     QWidget* f_DialoguesPane();
     void f_OpenValue(const std::string& l_strRef);
     void f_CloseValue(const std::string& l_strRef);
-    QString f_ProblemText(const stage::EvProblem& l_oP) const;
+    QString f_ProblemText(const stage::sEvProblem& l_oP) const;
     QString f_RuleName(const std::string& l_strRule) const;
-    void f_RunFix(const stage::EvProblem& l_oP, const QString& l_oFix);
+    void f_RunFix(const stage::sEvProblem& l_oP, const QString& l_oFix);
 
     QString m_oRoot;
-    stage::EventProject m_oP;
+    stage::cEventProject m_oP;
     QString m_oTab = QStringLiteral("problems");
     QStringList m_oOpenVals;
     bool m_bRenderQueued = false;
@@ -131,9 +131,9 @@ private:
     std::set<std::string> m_setVarSel;
     std::map<std::string, std::set<std::string>> m_mapKindSel;
     std::string m_strNpcSel, m_strDlgSel;
-    stage::TalkPreview m_oPv;
-    LogicGraphState m_oGraph;                    // the logic graph's pan, zoom, positions, selection
-    LogicGraph* m_pGraphView = nullptr;          // the logic graph while its tab is shown
+    stage::sTalkPreview m_oPv;
+    sLogicGraphState m_oGraph;                    // the logic graph's pan, zoom, positions, selection
+    cLogicGraph* m_pGraphView = nullptr;          // the logic graph while its tab is shown
     int m_iPaneScroll = 0;
 
     // widgets

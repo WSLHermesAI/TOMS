@@ -35,9 +35,9 @@ int main() {
     const nlohmann::json& l_jFloors = l_jIndex["floors"];
     const nlohmann::json& l_jByEvent = l_jIndex["events"];
 
-    const FloorTable l_oTable = FloorTable::f_LoadFromDirectory("data/story/floors");
+    const cFloorTable l_oTable = cFloorTable::f_LoadFromDirectory("data/story/floors");
     CHECK(l_oTable.size() == 70 && (int)l_jFloors.size() == l_oTable.size(), "one entry per floor (%d floors, %zu entries)", l_oTable.size(), l_jFloors.size());
-    for (const FloorInfo& l_oF : l_oTable.f_All()) {
+    for (const sFloorInfo& l_oF : l_oTable.f_All()) {
         CHECK(l_jFloors.contains(l_oF.m_strId), "%s has an entry", l_oF.m_strId.c_str());
         if (!l_jFloors.contains(l_oF.m_strId)) continue;
         const nlohmann::json& l_jEntry = l_jFloors[l_oF.m_strId];

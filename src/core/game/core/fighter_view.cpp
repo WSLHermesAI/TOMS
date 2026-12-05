@@ -4,19 +4,19 @@
 
 namespace toms {
 
-AnimFighterView::AnimFighterView(std::shared_ptr<res::AnimRes> l_spCharacter, std::shared_ptr<res::AnimRes> l_spHeld,
+cAnimFighterView::cAnimFighterView(std::shared_ptr<res::cAnimRes> l_spCharacter, std::shared_ptr<res::cAnimRes> l_spHeld,
                                  Fit l_fnFit, float l_fUnitsTall, bool l_bBoxSide)
     : m_spCharacter(std::move(l_spCharacter)), m_spHeld(std::move(l_spHeld)), m_fnFit(std::move(l_fnFit)),
       m_fUnits(l_fUnitsTall > 0.0f ? l_fUnitsTall : 32.0f), m_bBoxSide(l_bBoxSide) {}
 
-bool AnimFighterView::f_Has(const std::string& l_strClip) const {
+bool cAnimFighterView::f_Has(const std::string& l_strClip) const {
     return (m_spCharacter && m_spCharacter->f_Find(l_strClip)) || (m_spHeld && m_spHeld->f_Find(l_strClip));
 }
 
-bool AnimFighterView::f_Play(const std::string& l_strClip, bool l_bRestart) {
+bool cAnimFighterView::f_Play(const std::string& l_strClip, bool l_bRestart) {
     if (!f_Has(l_strClip)) return false;
     if (l_strClip == m_strClip && !l_bRestart) return true;
-    const anim::Clip* l_pBody = m_spCharacter ? m_spCharacter->f_Find(l_strClip) : nullptr;
+    const anim::sClip* l_pBody = m_spCharacter ? m_spCharacter->f_Find(l_strClip) : nullptr;
     if (l_pBody) {
         m_oFitted = m_fnFit ? m_fnFit(*l_pBody) : *l_pBody;
         l_pBody = &m_oFitted;
@@ -26,18 +26,18 @@ bool AnimFighterView::f_Play(const std::string& l_strClip, bool l_bRestart) {
     return true;
 }
 
-void AnimFighterView::f_Stop() {
+void cAnimFighterView::f_Stop() {
     m_oRig.f_Stop();
     m_strClip.clear();
 }
 
-void AnimFighterView::f_Update(int l_iDtMs) {
+void cAnimFighterView::f_Update(int l_iDtMs) {
     m_oRig.f_Update(l_iDtMs);
     m_oRig.f_TakeEvents();   // (release / hit / miss: the battle's own timers place the numbers)
 }
 
-void AnimFighterView::f_Draw(IRenderer* l_pRen, const glm::vec4& l_v4Box) const {
-    static const anim::AtlasSet l_oNone;
+void cAnimFighterView::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Box) const {
+    static const anim::sAtlasSet l_oNone;
     if (m_strClip.empty()) return;
     const float l_fFill = m_bBoxSide ? std::min(l_v4Box.z, l_v4Box.w) : l_v4Box.w;
     m_oRig.f_Draw(l_pRen, m_spCharacter ? m_spCharacter->f_Atlases() : l_oNone, m_spHeld ? m_spHeld->f_Atlases() : l_oNone,

@@ -10,27 +10,27 @@
 
 // Colours for RmlUi's two languages: tags, attributes, strings, comments and data bindings ({{...}}) in .rml;
 // selectors, properties, values and colours (#rrggbb) in .rcss. Readable on the dark and the light theme.
-class UiHighlighter : public QSyntaxHighlighter {
+class cUiHighlighter : public QSyntaxHighlighter {
     Q_OBJECT
 public:
-    enum class Kind { Rml, Rcss };
-    UiHighlighter(QTextDocument* l_pDoc, Kind l_eKind);
-    Kind f_Kind() const { return m_eKind; }
+    enum class eKind { Rml, Rcss };
+    cUiHighlighter(QTextDocument* l_pDoc, eKind l_eKind);
+    eKind f_Kind() const { return m_eKind; }
 
 protected:
     void highlightBlock(const QString& l_oText) override;
 
 private:
-    struct Rule { QRegularExpression m_oRe; QTextCharFormat m_oFmt; int m_iGroup = 0; };
-    Kind m_eKind;
-    std::vector<Rule> m_vRules;
+    struct sRule { QRegularExpression m_oRe; QTextCharFormat m_oFmt; int m_iGroup = 0; };
+    eKind m_eKind;
+    std::vector<sRule> m_vRules;
     QTextCharFormat m_oComment;
 };
 
-class UiCodeEdit : public QPlainTextEdit {
+class cUiCodeEdit : public QPlainTextEdit {
     Q_OBJECT
 public:
-    explicit UiCodeEdit(QWidget* l_pParent = nullptr);
+    explicit cUiCodeEdit(QWidget* l_pParent = nullptr);
     void f_GoToLine(int l_iLine);   // 1-based; selects the line and scrolls it to the middle
     int f_LineNumberWidth() const;
     void f_PaintLineNumbers(QPaintEvent* l_pE);

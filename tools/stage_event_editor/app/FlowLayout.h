@@ -5,10 +5,10 @@
 #include <QLayout>
 #include <QList>
 
-class FlowLayout : public QLayout {
+class cFlowLayout : public QLayout {
 public:
-    explicit FlowLayout(QWidget* l_pParent = nullptr, int l_iSpacing = 4);
-    ~FlowLayout() override;
+    explicit cFlowLayout(QWidget* l_pParent = nullptr, int l_iSpacing = 4);
+    ~cFlowLayout() override;
 
     void addItem(QLayoutItem* l_pItem) override { m_oItems.append(l_pItem); }
     int count() const override { return int(m_oItems.size()); }

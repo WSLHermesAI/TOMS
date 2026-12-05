@@ -13,18 +13,18 @@
 
 namespace toms {
 
-enum class Ease { Linear, InQuad, OutQuad, InOutQuad, InCubic, OutCubic, InOutCubic, OutBack, OutBounce };
+enum class eEase { Linear, InQuad, OutQuad, InOutQuad, InCubic, OutCubic, InOutCubic, OutBack, OutBounce };
 
 // t in [0, 1] -> eased [0, 1] (OutBack overshoots a little past 1 on the way).
-float f_Ease(Ease l_eE, float l_fT);
+float f_Ease(eEase l_eE, float l_fT);
 // "linear", "inQuad", "outBack" ... (as in data files); unknown names give Linear.
-Ease f_EaseFromName(const std::string& l_strName);
+eEase f_EaseFromName(const std::string& l_strName);
 
-class Tween {
+class cTween {
 public:
-    enum class Loop { Once, Repeat, PingPong };
-    Tween() = default;
-    Tween(float l_fFrom, float l_fTo, int l_iDurationMs, Ease l_eE = Ease::Linear, Loop l_eLoop = Loop::Once)
+    enum class eLoop { Once, Repeat, PingPong };
+    cTween() = default;
+    cTween(float l_fFrom, float l_fTo, int l_iDurationMs, eEase l_eE = eEase::Linear, eLoop l_eLoop = eLoop::Once)
         : m_fFrom(l_fFrom), m_fTo(l_fTo), m_iDurationMs(l_iDurationMs > 0 ? l_iDurationMs : 1), m_eEase(l_eE), m_eLoop(l_eLoop) {}
 
     void f_Update(int l_iDtMs);
@@ -34,15 +34,15 @@ public:
 
     float f_Value() const;
     float f_Progress() const;      // 0..1 along the current pass (before easing)
-    bool f_Done() const { return m_eLoop == Loop::Once && m_iElapsedMs >= m_iDurationMs; }
+    bool f_Done() const { return m_eLoop == eLoop::Once && m_iElapsedMs >= m_iDurationMs; }
     bool f_Forward() const { return m_bForward; }   // PingPong: going from -> to
     int f_DurationMs() const { return m_iDurationMs; }
 
 private:
     float m_fFrom = 0, m_fTo = 1;
     int m_iDurationMs = 1;
-    Ease m_eEase = Ease::Linear;
-    Loop m_eLoop = Loop::Once;
+    eEase m_eEase = eEase::Linear;
+    eLoop m_eLoop = eLoop::Once;
     int m_iElapsedMs = 0;          // within the current pass
     bool m_bForward = true;
 };

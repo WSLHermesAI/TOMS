@@ -9,30 +9,30 @@
 
 namespace toms {
 
-const ComboTier* WeaponPlay::f_ComboTierAt(int l_iCount) const {
-    const ComboTier* l_pBest = nullptr;
-    for (const ComboTier& l_oT : m_vComboTiers) if (l_oT.m_iFrom <= l_iCount) l_pBest = &l_oT;
+const sComboTier* sWeaponPlay::f_ComboTierAt(int l_iCount) const {
+    const sComboTier* l_pBest = nullptr;
+    for (const sComboTier& l_oT : m_vComboTiers) if (l_oT.m_iFrom <= l_iCount) l_pBest = &l_oT;
     return l_pBest;
 }
 
-std::vector<std::string> WeaponPlay::f_SwipeCuesAt(int l_iLv) const {
+std::vector<std::string> sWeaponPlay::f_SwipeCuesAt(int l_iLv) const {
     std::vector<std::string> l_vOut;
-    for (const SwipeCues& l_oC : m_vSwipeCues) if (l_oC.m_iLv <= l_iLv) l_vOut = l_oC.m_vCues;
+    for (const sSwipeCues& l_oC : m_vSwipeCues) if (l_oC.m_iLv <= l_iLv) l_vOut = l_oC.m_vCues;
     return l_vOut;
 }
 
-float WeaponPlay::f_AimGrowAt(int l_iLv) const {
+float sWeaponPlay::f_AimGrowAt(int l_iLv) const {
     float l_fOut = 0.0f;
-    for (const AimGrow& l_oR : m_vAimGrow) {
+    for (const sAimGrow& l_oR : m_vAimGrow) {
         if (l_oR.m_iLv > l_iLv) break;
         l_fOut = l_oR.m_fPerSec;
     }
     return l_fOut;
 }
 
-WeaponPlay::Recall WeaponPlay::f_RecallAt(int l_iLv) const {
-    Recall l_oOut;
-    for (const Recall& l_oR : m_vRecall) {
+sWeaponPlay::sRecall sWeaponPlay::f_RecallAt(int l_iLv) const {
+    sRecall l_oOut;
+    for (const sRecall& l_oR : m_vRecall) {
         if (l_oR.m_iLv > l_iLv) break;
         l_oOut.m_iLv = l_oR.m_iLv;
         if (l_oR.m_iShowMs >= 0) l_oOut.m_iShowMs = l_oR.m_iShowMs;
@@ -43,27 +43,27 @@ WeaponPlay::Recall WeaponPlay::f_RecallAt(int l_iLv) const {
     return l_oOut;
 }
 
-WeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json& l_jJ) {
-    WeaponPlay l_oW;
+sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json& l_jJ) {
+    sWeaponPlay l_oW;
     l_oW.m_strId = l_strId;
     if (!l_jJ.is_object()) return l_oW;
     l_oW.m_iMissWaitMs = std::max(0, l_jJ.value(toms::field::g_pszMissWaitMs, 0));
     if (l_jJ.contains(toms::field::g_pszMissBack) && l_jJ[toms::field::g_pszMissBack].is_array()) {
         for (const auto& l_jR : l_jJ[toms::field::g_pszMissBack]) {
             if (!l_jR.is_object()) continue;
-            MissBackRule l_oRule;
+            sMissBackRule l_oRule;
             l_oRule.m_iLv = std::max(1, l_jR.value(toms::field::g_pszLv, 1));
             const auto& l_jB = l_jR.contains(toms::field::g_pszBack) ? l_jR[toms::field::g_pszBack] : nlohmann::json(toms::place::g_pszStart);
             l_oRule.m_iBack = l_jB.is_number_integer() ? std::max(0, l_jB.get<int>()) : -1;   // "start" (or anything else): -1
             l_oW.m_vMissBack.push_back(l_oRule);
         }
         std::stable_sort(l_oW.m_vMissBack.begin(), l_oW.m_vMissBack.end(),
-                         [](const MissBackRule& l_oA, const MissBackRule& l_oB) { return l_oA.m_iLv < l_oB.m_iLv; });
+                         [](const sMissBackRule& l_oA, const sMissBackRule& l_oB) { return l_oA.m_iLv < l_oB.m_iLv; });
     }
     if (l_jJ.contains(toms::field::g_pszLevels) && l_jJ[toms::field::g_pszLevels].is_array()) {
         for (const auto& l_jL : l_jJ[toms::field::g_pszLevels]) {
             if (!l_jL.is_object()) continue;
-            WeaponLevel l_oLv;
+            sWeaponLevel l_oLv;
             l_oLv.m_iLv = std::max(1, l_jL.value(toms::field::g_pszLv, 1));
             l_oLv.m_iPoints = std::max(1, l_jL.value(toms::field::g_pszPoints, 3));
             if (l_jL.contains(toms::field::g_pszStats) && l_jL[toms::field::g_pszStats].is_object())
@@ -71,7 +71,7 @@ WeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json
                     if (l_oS.value().is_number_integer()) l_oLv.m_mapStats[l_oS.key()] = l_oS.value().get<int>();
             l_oW.m_vLevels.push_back(l_oLv);
         }
-        std::stable_sort(l_oW.m_vLevels.begin(), l_oW.m_vLevels.end(), [](const WeaponLevel& l_oA, const WeaponLevel& l_oB) { return l_oA.m_iLv < l_oB.m_iLv; });
+        std::stable_sort(l_oW.m_vLevels.begin(), l_oW.m_vLevels.end(), [](const sWeaponLevel& l_oA, const sWeaponLevel& l_oB) { return l_oA.m_iLv < l_oB.m_iLv; });
     }
     if (l_jJ.contains(toms::field::g_pszLevelExp) && l_jJ[toms::field::g_pszLevelExp].is_object()) {
         l_oW.m_iLevelExpFirst = std::max(1, l_jJ[toms::field::g_pszLevelExp].value(toms::field::g_pszFirst, l_oW.m_iLevelExpFirst));
@@ -89,18 +89,18 @@ WeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json
     if (l_jJ.contains(toms::field::g_pszFx) && l_jJ[toms::field::g_pszFx].is_array()) {
         for (const auto& l_jF : l_jJ[toms::field::g_pszFx]) {
             if (!l_jF.is_object()) continue;
-            WeaponFx l_oFx;
+            sWeaponFx l_oFx;
             l_oFx.m_iLv = std::max(1, l_jF.value(toms::field::g_pszLv, 1));
             l_oFx.m_strRelease = l_jF.value(toms::field::g_pszRelease, std::string());
             l_oFx.m_strHit = l_jF.value(toms::field::g_pszHit, std::string());
             l_oW.m_vFx.push_back(l_oFx);
         }
-        std::stable_sort(l_oW.m_vFx.begin(), l_oW.m_vFx.end(), [](const WeaponFx& l_oA, const WeaponFx& l_oB) { return l_oA.m_iLv < l_oB.m_iLv; });
+        std::stable_sort(l_oW.m_vFx.begin(), l_oW.m_vFx.end(), [](const sWeaponFx& l_oA, const sWeaponFx& l_oB) { return l_oA.m_iLv < l_oB.m_iLv; });
     }
     if (l_jJ.contains(toms::field::g_pszResults) && l_jJ[toms::field::g_pszResults].is_array()) {
         for (const auto& l_jR : l_jJ[toms::field::g_pszResults]) {
             if (!l_jR.is_object()) continue;
-            WeaponResult l_oX;
+            sWeaponResult l_oX;
             const nlohmann::json l_jH = l_jR.value(toms::field::g_pszHits, nlohmann::json(0));
             l_oX.m_iHits = l_jH.is_string() ? (l_jH.get<std::string>() == "all" ? -1 : 0) : std::max(0, l_jH.get<int>());
             l_oX.m_strName = l_jR.value(toms::field::g_pszName, std::string());
@@ -123,19 +123,19 @@ WeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json
     if (l_jJ.contains(toms::field::g_pszComboTiers) && l_jJ[toms::field::g_pszComboTiers].is_array()) {
         for (const auto& l_jE : l_jJ[toms::field::g_pszComboTiers]) {
             if (!l_jE.is_object()) continue;
-            ComboTier l_oT;
+            sComboTier l_oT;
             l_oT.m_iFrom = std::max(1, l_jE.value(toms::field::g_pszFrom, 1));
             l_oT.m_strClip = l_jE.value(toms::field::g_pszClip, std::string());
             l_oT.m_strFx = l_jE.value(toms::field::g_pszFx, std::string());
             l_oT.m_strFeel = l_jE.value(toms::field::g_pszFeel, std::string());
             l_oW.m_vComboTiers.push_back(l_oT);
         }
-        std::sort(l_oW.m_vComboTiers.begin(), l_oW.m_vComboTiers.end(), [](const ComboTier& l_oA, const ComboTier& l_oB) { return l_oA.m_iFrom < l_oB.m_iFrom; });
+        std::sort(l_oW.m_vComboTiers.begin(), l_oW.m_vComboTiers.end(), [](const sComboTier& l_oA, const sComboTier& l_oB) { return l_oA.m_iFrom < l_oB.m_iFrom; });
     }
     if (l_jJ.contains(toms::field::g_pszSwipeCues) && l_jJ[toms::field::g_pszSwipeCues].is_array()) {
         for (const auto& l_jE : l_jJ[toms::field::g_pszSwipeCues]) {
             if (!l_jE.is_object()) continue;
-            WeaponPlay::SwipeCues l_oC;
+            sWeaponPlay::sSwipeCues l_oC;
             l_oC.m_iLv = std::max(1, l_jE.value(toms::field::g_pszLv, 1));
             if (l_jE.contains(toms::field::g_pszCues) && l_jE[toms::field::g_pszCues].is_array())
                 for (const auto& l_jS : l_jE[toms::field::g_pszCues]) if (l_jS.is_string()) l_oC.m_vCues.push_back(l_jS.get<std::string>());
@@ -157,7 +157,7 @@ WeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json
     if (l_jJ.contains(toms::field::g_pszRecall) && l_jJ[toms::field::g_pszRecall].is_array()) {
         for (const auto& l_jE : l_jJ[toms::field::g_pszRecall]) {
             if (!l_jE.is_object()) continue;
-            WeaponPlay::Recall l_oR;
+            sWeaponPlay::sRecall l_oR;
             l_oR.m_iLv = std::max(1, l_jE.value(toms::field::g_pszLv, 1));
             if (l_jE.contains(toms::field::g_pszShowMs)) l_oR.m_iShowMs = std::max(100, l_jE.value(toms::field::g_pszShowMs, 500));
             if (l_jE.contains(toms::field::g_pszAnswerMs)) l_oR.m_iAnswerMs = std::max(200, l_jE.value(toms::field::g_pszAnswerMs, 1000));
@@ -170,40 +170,40 @@ WeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json
     return l_oW;
 }
 
-const WeaponResult* f_WeaponResultFor(const WeaponPlay& l_oW, int l_iHits, int l_iPoints, bool l_bFailed) {
+const sWeaponResult* f_WeaponResultFor(const sWeaponPlay& l_oW, int l_iHits, int l_iPoints, bool l_bFailed) {
     if (l_bFailed) l_iHits = 0;
-    const WeaponResult* l_pBest = nullptr;
+    const sWeaponResult* l_pBest = nullptr;
     int l_iBestNeed = -1;
-    for (const WeaponResult& l_oR : l_oW.m_vResults) {
+    for (const sWeaponResult& l_oR : l_oW.m_vResults) {
         const int l_iNeed = l_oR.m_iHits < 0 ? std::max(1, l_iPoints) : l_oR.m_iHits;   // "all": every point
         if (l_iHits >= l_iNeed && l_iNeed > l_iBestNeed) { l_pBest = &l_oR; l_iBestNeed = l_iNeed; }
     }
     return l_pBest;
 }
 
-const WeaponFx* f_WeaponFxEntry(const WeaponPlay& l_oW, int l_iWeaponLevel) {
-    const WeaponFx* l_pBest = nullptr;
-    for (const WeaponFx& l_oF : l_oW.m_vFx)
+const sWeaponFx* f_WeaponFxEntry(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
+    const sWeaponFx* l_pBest = nullptr;
+    for (const sWeaponFx& l_oF : l_oW.m_vFx)
         if (l_oF.m_iLv <= l_iWeaponLevel) l_pBest = &l_oF;
     return l_pBest ? l_pBest : (l_oW.m_vFx.empty() ? nullptr : &l_oW.m_vFx.front());
 }
 
-const WeaponLevel& f_WeaponLevelEntry(const WeaponPlay& l_oW, int l_iWeaponLevel) {
-    static const WeaponLevel l_oBuiltIn;
-    const WeaponLevel* l_pBest = nullptr;
-    for (const WeaponLevel& l_oL : l_oW.m_vLevels)
+const sWeaponLevel& f_WeaponLevelEntry(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
+    static const sWeaponLevel l_oBuiltIn;
+    const sWeaponLevel* l_pBest = nullptr;
+    for (const sWeaponLevel& l_oL : l_oW.m_vLevels)
         if (l_oL.m_iLv <= l_iWeaponLevel) l_pBest = &l_oL;
     return l_pBest ? *l_pBest : (l_oW.m_vLevels.empty() ? l_oBuiltIn : l_oW.m_vLevels.front());
 }
 
-int f_WeaponMaxLevel(const WeaponPlay& l_oW) { return l_oW.m_vLevels.empty() ? 1 : std::max(1, l_oW.m_vLevels.back().m_iLv); }
+int f_WeaponMaxLevel(const sWeaponPlay& l_oW) { return l_oW.m_vLevels.empty() ? 1 : std::max(1, l_oW.m_vLevels.back().m_iLv); }
 
-int f_ExpToNextLevel(const WeaponPlay& l_oW, int l_iWeaponLevel) {
+int f_ExpToNextLevel(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
     if (l_iWeaponLevel < 1 || l_iWeaponLevel >= f_WeaponMaxLevel(l_oW)) return 0;
     return std::max(1, (int)std::lround((float)l_oW.m_iLevelExpFirst * std::pow(l_oW.m_fLevelExpScale, (float)(l_iWeaponLevel - 1))));
 }
 
-int f_WeaponLevelFromExp(const WeaponPlay& l_oW, int l_iExp) {
+int f_WeaponLevelFromExp(const sWeaponPlay& l_oW, int l_iExp) {
     int l_iLv = 1;
     for (int l_iNeed = f_ExpToNextLevel(l_oW, l_iLv); l_iNeed > 0 && l_iExp >= l_iNeed; l_iNeed = f_ExpToNextLevel(l_oW, l_iLv)) {
         l_iExp -= l_iNeed;
@@ -212,14 +212,14 @@ int f_WeaponLevelFromExp(const WeaponPlay& l_oW, int l_iExp) {
     return l_iLv;
 }
 
-int f_WeaponExpForLevel(const WeaponPlay& l_oW, int l_iWeaponLevel) {
+int f_WeaponExpForLevel(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
     int l_iAll = 0;
     for (int l_iLv = 1; l_iLv < l_iWeaponLevel; l_iLv++) l_iAll += f_ExpToNextLevel(l_oW, l_iLv);
     return l_iAll;
 }
 
-WeaponPlayTable f_LoadWeaponPlay(const std::string& l_strPath) {
-    WeaponPlayTable l_oT;
+sWeaponPlayTable f_LoadWeaponPlay(const std::string& l_strPath) {
+    sWeaponPlayTable l_oT;
     const nlohmann::json l_jJ = f_ReadJsonFileSafe(l_strPath);
     if (!l_jJ.is_object()) return l_oT;
     for (auto l_oIt = l_jJ.begin(); l_oIt != l_jJ.end(); ++l_oIt) {
@@ -229,22 +229,22 @@ WeaponPlayTable f_LoadWeaponPlay(const std::string& l_strPath) {
     return l_oT;
 }
 
-const WeaponPlay& WeaponPlayTable::f_Get(const std::string& l_strWeaponId) const {
-    static const WeaponPlay l_oBuiltIn = [] { WeaponPlay l_oW; l_oW.m_strId = "builtin"; return l_oW; }();
+const sWeaponPlay& sWeaponPlayTable::f_Get(const std::string& l_strWeaponId) const {
+    static const sWeaponPlay l_oBuiltIn = [] { sWeaponPlay l_oW; l_oW.m_strId = "builtin"; return l_oW; }();
     auto l_itIt = m_mapWeapons.find(l_strWeaponId);
     if (l_itIt != m_mapWeapons.end()) return l_itIt->second;
     l_itIt = m_mapWeapons.find("default");
     return l_itIt != m_mapWeapons.end() ? l_itIt->second : l_oBuiltIn;
 }
 
-int f_MissBackPoints(const WeaponPlay& l_oW, int l_iWeaponLevel) {
+int f_MissBackPoints(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
     int l_iBack = -1;   // no rule reaches this level: back to the start
-    for (const MissBackRule& l_oR : l_oW.m_vMissBack)
+    for (const sMissBackRule& l_oR : l_oW.m_vMissBack)
         if (l_oR.m_iLv <= l_iWeaponLevel) l_iBack = l_oR.m_iBack;
     return l_iBack;
 }
 
-int f_StepAfterMiss(const WeaponPlay& l_oW, int l_iWeaponLevel, int l_iStep) {
+int f_StepAfterMiss(const sWeaponPlay& l_oW, int l_iWeaponLevel, int l_iStep) {
     const int l_iBack = f_MissBackPoints(l_oW, l_iWeaponLevel);
     if (l_iBack < 0) return 0;
     return std::max(0, l_iStep - l_iBack);

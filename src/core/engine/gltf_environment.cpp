@@ -18,18 +18,18 @@ constexpr float g_fPi = 3.14159265358979f;
 
 // The picture and its halvings (box-filtered; the columns wrap): sampled at a level that matches how much of the
 // sphere a sample stands for, so a blurred level does not alias.
-struct Pyramid {
-    struct Level {
+struct sPyramid {
+    struct sLevel {
         int m_iW = 0, m_iH = 0;
         std::vector<float> m_vRgb;
     };
-    std::vector<Level> m_vLevels;
+    std::vector<sLevel> m_vLevels;
 
-    explicit Pyramid(const Equirect& l_oP) {
+    explicit sPyramid(const sEquirect& l_oP) {
         m_vLevels.push_back({l_oP.m_iWidth, l_oP.m_iHeight, l_oP.m_vRgb});
         while (m_vLevels.back().m_iW > 8 && m_vLevels.back().m_iH > 4) {
-            const Level& l_oA = m_vLevels.back();
-            Level l_oB{l_oA.m_iW / 2, l_oA.m_iH / 2, {}};
+            const sLevel& l_oA = m_vLevels.back();
+            sLevel l_oB{l_oA.m_iW / 2, l_oA.m_iH / 2, {}};
             l_oB.m_vRgb.resize((size_t)l_oB.m_iW * l_oB.m_iH * 3);
             for (int l_iY = 0; l_iY < l_oB.m_iH; l_iY++)
                 for (int l_iX = 0; l_iX < l_oB.m_iW; l_iX++)
@@ -46,7 +46,7 @@ struct Pyramid {
 
     // Bilinear at (u, v) of one level: u wraps, v clamps.
     glm::vec3 f_Fetch(int l_iLevel, float l_fU, float l_fV) const {
-        const Level& l_oL = m_vLevels[(size_t)std::clamp(l_iLevel, 0, (int)m_vLevels.size() - 1)];
+        const sLevel& l_oL = m_vLevels[(size_t)std::clamp(l_iLevel, 0, (int)m_vLevels.size() - 1)];
         const float l_fFx = l_fU * l_oL.m_iW - 0.5f, l_fFy = std::clamp(l_fV * l_oL.m_iH - 0.5f, 0.0f, (float)(l_oL.m_iH - 1));
         const int l_iX0 = (int)std::floor(l_fFx), l_iY0 = (int)l_fFy;
         const float l_fTx = l_fFx - (float)l_iX0, l_fTy = l_fFy - (float)l_iY0;
@@ -116,7 +116,7 @@ glm::vec3 f_EvalSH(const glm::vec3 l_arrSh[9], const glm::vec3& l_v3N) {
     return glm::max(l_v3C, glm::vec3(0.0f));
 }
 
-bool f_LoadEquirectFromMemory(const void* l_pData, size_t l_nSize, Equirect& l_oOut, std::string* l_pError) {
+bool f_LoadEquirectFromMemory(const void* l_pData, size_t l_nSize, sEquirect& l_oOut, std::string* l_pError) {
     int l_iW = 0, l_iH = 0, l_iN = 0;
     float* l_pPx = stbi_loadf_from_memory((const stbi_uc*)l_pData, (int)l_nSize, &l_iW, &l_iH, &l_iN, 3);
     if (!l_pPx) {
@@ -135,7 +135,7 @@ bool f_LoadEquirectFromMemory(const void* l_pData, size_t l_nSize, Equirect& l_o
     return true;
 }
 
-bool f_LoadEquirect(const std::string& l_strPath, Equirect& l_oOut, std::string* l_pError) {
+bool f_LoadEquirect(const std::string& l_strPath, sEquirect& l_oOut, std::string* l_pError) {
     std::string l_strBytes;
     if (!f_VfsReadAll(l_strPath, l_strBytes)) {
         if (l_pError) *l_pError = "cannot read " + l_strPath;
@@ -164,7 +164,7 @@ uint16_t f_HalfFromFloat(float l_fV) {
     return (uint16_t)std::min<uint32_t>(l_uH, 0x7bff);
 }
 
-void f_PackHalf(Environment& l_oEnv) {
+void f_PackHalf(sEnvironment& l_oEnv) {
     const uint16_t l_u16One = 0x3c00;
     l_oEnv.m_vHalfFaces.assign(l_oEnv.m_vFaces.size(), {});
     for (size_t l_nF = 0; l_nF < l_oEnv.m_vFaces.size(); l_nF++) {
@@ -181,27 +181,27 @@ void f_PackHalf(Environment& l_oEnv) {
     }
 }
 
-Environment f_PrefilterEnvironment(const Equirect& l_oPicture, int l_iFaceSize, int l_iSamples) {
-    Environment l_oEnv;
+sEnvironment f_PrefilterEnvironment(const sEquirect& l_oPicture, int l_iFaceSize, int l_iSamples) {
+    sEnvironment l_oEnv;
     if (l_oPicture.m_iWidth <= 0 || l_oPicture.m_iHeight <= 0 || l_oPicture.m_vRgb.size() < (size_t)l_oPicture.m_iWidth * l_oPicture.m_iHeight * 3) return l_oEnv;
     int l_iSize = 1;
     while (l_iSize < l_iFaceSize) l_iSize <<= 1;
     l_oEnv.m_iFaceSize = l_iSize;
-    const Pyramid l_oPyr(l_oPicture);
+    const sPyramid l_oPyr(l_oPicture);
     // How much of the sphere one pixel of the picture covers (at the equator); a sample covering more reads a
     // smaller level.
     const float l_fTexelP = (2.0f * g_fPi / l_oPicture.m_iWidth) * (g_fPi / l_oPicture.m_iHeight);
 
     for (int l_iMip = 0, l_iS = l_iSize; l_iS >= 1; l_iMip++, l_iS >>= 1) {
-        const float l_fRough = std::min((float)l_iMip / (float)(Environment::m_iRoughLevels - 1), 1.0f);
+        const float l_fRough = std::min((float)l_iMip / (float)(sEnvironment::m_iRoughLevels - 1), 1.0f);
         const float l_fA = l_fRough * l_fRough, l_fA2 = l_fA * l_fA;   // GGX alpha, as fs_mesh.sc (a = rough^2)
         // The GGX lobe around +Z (the normal = the view = the reflection), the same for every texel of this level:
         // each sample's direction, weight and pyramid level.
-        struct Tap {
+        struct sTap {
             glm::vec3 m_v3L;
             float m_fWeight, m_fLod;
         };
-        std::vector<Tap> l_vTaps;
+        std::vector<sTap> l_vTaps;
         const float l_fTexelCube = (g_fPi * 0.5f / (float)l_iS) * (g_fPi * 0.5f / (float)l_iS);
         if (l_iMip == 0 || l_fRough <= 0.0f) {
             l_vTaps.push_back({glm::vec3(0, 0, 1), 1.0f, std::max(0.5f * std::log2(l_fTexelCube / l_fTexelP), 0.0f)});
@@ -231,7 +231,7 @@ Environment f_PrefilterEnvironment(const Equirect& l_oPicture, int l_iFaceSize, 
                     const glm::vec3 l_v3Tx = glm::normalize(glm::cross(l_v3Up, l_v3N)), l_v3Ty = glm::cross(l_v3N, l_v3Tx);
                     glm::vec3 l_v3Sum(0.0f);
                     float l_fWsum = 0.0f;
-                    for (const Tap& l_oT : l_vTaps) {
+                    for (const sTap& l_oT : l_vTaps) {
                         l_v3Sum += l_oPyr.f_Sample(l_v3Tx * l_oT.m_v3L.x + l_v3Ty * l_oT.m_v3L.y + l_v3N * l_oT.m_v3L.z, l_oT.m_fLod) * l_oT.m_fWeight;
                         l_fWsum += l_oT.m_fWeight;
                     }
@@ -249,7 +249,7 @@ Environment f_PrefilterEnvironment(const Equirect& l_oPicture, int l_iFaceSize, 
     // angle it covers), then convolve with the cosine lobe and divide by pi (bands x 1, 2/3, 1/4).
     size_t l_nLi = 0;
     while (l_nLi + 1 < l_oPyr.m_vLevels.size() && l_oPyr.m_vLevels[l_nLi].m_iW > 128) l_nLi++;
-    const Pyramid::Level& l_oL = l_oPyr.m_vLevels[l_nLi];
+    const sPyramid::sLevel& l_oL = l_oPyr.m_vLevels[l_nLi];
     glm::vec3 l_arrSh[9] = {};
     for (int l_iY = 0; l_iY < l_oL.m_iH; l_iY++) {
         const float l_fTheta = g_fPi * (l_iY + 0.5f) / l_oL.m_iH;

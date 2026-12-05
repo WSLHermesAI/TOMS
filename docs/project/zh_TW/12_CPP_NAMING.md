@@ -1,6 +1,6 @@
 > 英文原文：[12_CPP_NAMING.md](../12_CPP_NAMING.md)
 
-# 12 — C++ 命名：每個變數的名稱都標明範圍與型別，每個函式以 `f_` 開頭
+# 12 — C++ 命名：每個變數的名稱都標明範圍與型別，每個函式以 `f_` 開頭，每個型別以 `c`/`s`/`e` 開頭
 
 擁有者（2026-11-02）：每個變數的名稱都說明它在哪裡、是什麼型別。
 
@@ -13,19 +13,20 @@
 - **名稱：** 名稱本身，以大寫字母開頭（UpperCamelCase）。
 
 ```cpp
-struct Look {
+struct sLook {                              // struct：s（§3b）
     std::string m_strBase;                  // 成員，string
-    std::map<std::string, LookState> m_mapStates;
+    std::map<std::string, sLookState> m_mapStates;
     const LookState* f_Find(const std::string& l_strState) const;   // 函式：f_
 };
 int g_iFrameNo = 0;                         // 全域，int
-void Game::f_PopDamage(int l_iDmg, int l_iWho) {
+void cGame::f_PopDamage(int l_iDmg, int l_iWho) {
     const bool l_bBig = l_iDmg > 100;       // 區域，bool
     auto l_fnShow = [this, l_iDmg](float l_fDelay) { /* ... */ };
 }
 ```
 
-函式（§3）以 `f_` 開頭，接著是大寫開頭的名稱：`f_PopDamage`、`f_LoadBattleRig`。
+函式（§3）以 `f_` 開頭，接著是大寫開頭的名稱：`f_PopDamage`、`f_LoadBattleRig`。型別（§3b）以 `c`（class）、`s`（struct）
+或 `e`（列舉）開頭：`cGame`、`sLook`、`eKey`。
 
 ## 1. 範圍
 
@@ -86,7 +87,7 @@ void Game::f_PopDamage(int l_iDmg, int l_iWho) {
 | 種類 | 範例 |
 |---|---|
 | 自由函式 | `toms::anim::f_Placement(...)` |
-| 成員函式，不論 static 或 virtual 與否 | `Game::f_LoadBattleRig()`、`FighterView::f_Play(...)` |
+| 成員函式，不論 static 或 virtual 與否 | `cGame::f_LoadBattleRig()`、`cFighterView::f_Play(...)` |
 | 匿名命名空間或 `static` 的函式 | `f_DropCrumbs(...)` |
 
 不加型別前綴：`f_` 已表示它是函式（**存放**函式的變數是 `l_fn...` / `m_fn...`）。
@@ -98,13 +99,36 @@ void Game::f_PopDamage(int l_iDmg, int l_iWho) {
 - 依名稱尋找的函式：`to_json` / `from_json`（nlohmann::json）、`begin` / `end` / `size`（range-for 與標準函式庫）、`swap`、
   `hash` 特化。
 
+## 3b. 型別：`c`、`s`、`e`
+
+擁有者（2026-12-05，第三條規則）：每個型別的名稱以代表其種類的小寫字母開頭，接著是大寫開頭的名稱。
+
+| 種類 | 前綴 | 範例 |
+|---|---|---|
+| `class`（含 class 樣板） | `c` | `class CueTrack` → `cCueTrack`、`cGame`、`cFighterView` |
+| `struct`（含 struct 樣板） | `s` | `struct CueTiming` → `sCueTiming`、`sLook`、`sCombatState` |
+| `enum` / `enum class` | `e` | `enum class Key` → `eKey`、`enum MyEnum` → `eMyEnum` |
+
+- **由關鍵字決定**，不看型別內容：有成員函式的 `struct` 仍是 `s`。
+- **巢狀型別也一樣：** `cGame::sLogEntry`、`sCombatState::sFoe`、`sCombatState::sSkillRun::ePhase`。
+- **snake_case 的名稱**在前綴之後改成 UpperCamelCase：`struct ma_engine_wrapper` → `sMaEngineWrapper`。
+- **已符合的名稱不變**（`c`/`s`/`e` 後接大寫字母或數字）。
+- **以下保留原名：**
+  - 型別別名（`using Json = ...;`、`typedef`）、union、樣板參數（`template <class T>`）、命名空間；
+  - 列舉值（`eKey::Up`），依列舉自己的風格；
+  - 第三方型別，以及函式庫依名稱尋找的：`std::hash<...>` 特化、Qt 的基底類別（`QWidget`）、函式庫型別的前置宣告
+    （`namespace Rml { class Context; }`）。
+- **寫出型別名稱的字串跟著改：** Qt 樣式表以 C++ 類別名稱選取（`"cFloatTitle, QWidget { ... }"`）。物件名稱
+  （`setObjectName("AnimProblemsDock")`）不是型別名稱，保留不變，因為存下的視窗配置使用它們。
+- **變數不採用型別的前綴：** 物件仍是 `o`（`sLook l_oLook`），列舉值是 `e`（`eKey l_eKey`），見 §2。
+
 ## 4. 這些規則不改變的東西
 
 - **絕不更動第三方程式碼：**
   - `src/third_party/`（json、miniaudio、stb、tweeny）；
   - CMake 下載的函式庫（`cmake/TomsDependencies.cmake`：bgfx、SDL3、glm、imgui、RmlUi、cgltf、freetype、JoltPhysics）；
   - `AIGamestyle` 子模組。
-- **既不是變數也不是函式的名稱：** class、struct、列舉與其值、命名空間、巨集與樣板參數維持目前的風格。
+- **不是變數、函式或型別的名稱：** 列舉值、命名空間、巨集、型別別名與樣板參數維持目前的風格。
 - **由外部決定的名稱：** JSON 檔中的鍵與資料使用的名稱維持不變（只改存放它們的 C++ 變數名）。第三方型別的成員（例如
   `bgfx::Init`）保留原名。
 - **其他語言：** Python 腳本與 shader 維持各自的風格。工具產生的程式碼（例如 `tools/make_res_keys.py` 產生的 `res_keys.h`）
@@ -122,6 +146,12 @@ void Game::f_PopDamage(int l_iDmg, int l_iWho) {
   呼叫的 `extern "C"` 函式（`jsFlushSave`……），以及巨集宣告的（單元測試的 `TOMS_TEST` 函式、Qt 的 moc 程式碼）。改名工具的
   報告列出全部（`Build/naming/report.txt`）。
 - **沒有改的：** 提到舊名稱的註解與文件（註解中的 `loadBattleRig` 現在是 `f_LoadBattleRig`）。
+- 2026-12-05：**專案所有型別已改名**（§3b；擁有者：「only apply to game/editor generated code nothing about third party」）：
+  869 個型別（205 個 class、568 個 struct、96 個列舉），約 450 個檔案，用 `tools/naming/rename_types.py` 完成，包含 Qt 編輯器
+  的類別。保留：專案只宣告的 45 個名稱（Qt 的類別、`Rml::Context`……）。工具之後手動修正（libclang 沒有給出型別參照）：
+  解構式名稱（`~cNode`）、`using` 宣告（`using toms::anim::sNode;`）、成員指標的類別（`std::string sUiBattle::*`）、樣板的
+  前置宣告（`sConv`）、只在 Debug 編譯的 `leak_check.cpp` 中的建構式樣板與 `alignas(...)`，以及一個 Qt 樣式表選擇器。
+  Release 與 Debug 建置沒有錯誤。註解與文件保留舊的型別名稱。
 
 ## 6. 工具：tools/naming/rename_cpp.py
 
@@ -151,6 +181,20 @@ python tools/naming/rename_cpp.py apply                套用計畫
   `f_StaticType`），以及少數經由泛型 lambda 存取的成員。
 - **只差大小寫的兩個名稱**會變成同一個（`setName` 與 `SetName` 都是 `f_SetName`）。`Node` 的 `name()`/`setName()` 原本只呼叫
   `Object` 的 `Name()`/`SetName()`，改名後會呼叫自己；已刪除。報告的衝突段落只檢查同一個範圍；類別與其基底類別要手動檢查。
+
+### 6b. 型別：tools/naming/rename_types.py
+
+```
+python tools/naming/rename_types.py plan [--only <路徑的一部分>]   Build/naming/types_plan.json + types_report.txt
+python tools/naming/rename_types.py apply                          套用計畫
+```
+
+- 與 `rename_cpp.py` 相同的 libclang 設定（它的編譯資料庫、專案與第三方的劃分）。專案**定義**的型別依 §3b 改名，連同每個
+  參照（型別參照、樣板參照、建構式與解構式名稱）；只有宣告的型別（函式庫型別的前置宣告）保留。
+- 報告列出改名、保留的名稱與原因、衝突（同一範圍內兩個型別變成同一名稱：沒有），以及沒有任何建置解析的專案檔案。
+- **當作檢查器：** 程式碼符合 §3b 時，`plan` 不會改任何名稱。新增型別之後執行；Debug 專用的程式碼加上
+  `TOMS_NAMING_WIN_DB=windows-debug`。
+- **`apply` 之後要建置檢查：** §5 列出的情況（解構式、`using` 宣告、成員指標、樣板的前置宣告、字串）工具不處理，由編譯器找出。
 
 ## 7. 不寫死名稱：用常數，或由資料提供
 

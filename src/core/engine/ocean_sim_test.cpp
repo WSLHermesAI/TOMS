@@ -24,9 +24,9 @@ constexpr float g_fPi = 3.14159265f;
 
 void f_TestFft() {
     const int l_iN = 16;
-    Fft l_oFft(l_iN);
+    cFft l_oFft(l_iN);
     // One frequency, k = 3: e^(i 2 pi 3 x / N).
-    std::vector<Cx> l_vData((size_t)l_iN);
+    std::vector<sCx> l_vData((size_t)l_iN);
     l_vData[3] = {1.0f, 0.0f};
     l_oFft.f_Inverse(l_vData.data());
     double l_dWorst = 0.0;
@@ -39,8 +39,8 @@ void f_TestFft() {
 
 // The mean of the squared heights: the integral of the spectrum, up to what the patch can hold.
 void f_TestEnergy() {
-    WaveSettings l_oW;
-    Cascade l_oC;
+    sWaveSettings l_oW;
+    cCascade l_oC;
     const int l_iN = 256;
     const float l_fSize = 1200.0f;
     l_oC.f_Init(l_iN, l_fSize, 0.0f, 1e9f, l_oW, 7u);
@@ -76,9 +76,9 @@ void f_TestEnergy() {
 
 // A real field: a texture from the imaginary part would show as a wrong slope; compare the slope with the height itself.
 void f_TestSlopes() {
-    WaveSettings l_oW;
+    sWaveSettings l_oW;
     l_oW.m_fChoppy = 0.0f;   // straight up and down: the slope is the height's own gradient
-    Cascade l_oC;
+    cCascade l_oC;
     const int l_iN = 256;
     const float l_fSize = 400.0f;
     l_oC.f_Init(l_iN, l_fSize, 0.0f, 0.3f, l_oW, 3u);   // long waves only: a finite difference can follow them
@@ -103,8 +103,8 @@ void f_TestSlopes() {
 }
 
 void f_TestRepeatable() {
-    WaveSettings l_oW;
-    Cascade l_oA, l_oB;
+    sWaveSettings l_oW;
+    cCascade l_oA, l_oB;
     l_oA.f_Init(64, 100.0f, 0.0f, 1e9f, l_oW, 11u);
     l_oB.f_Init(64, 100.0f, 0.0f, 1e9f, l_oW, 11u);
     for (int l_iI = 0; l_iI < 5; l_iI++) {
@@ -118,10 +118,10 @@ void f_TestRepeatable() {
 }
 
 void f_TestFoam() {
-    WaveSettings l_oW;
+    sWaveSettings l_oW;
     l_oW.m_fWindSpeed = 25.0f;
     l_oW.m_fChoppy = 1.5f;
-    Cascade l_oC;
+    cCascade l_oC;
     l_oC.f_Init(128, 200.0f, 0.0f, 1e9f, l_oW, 5u);
     float l_fMax = 0.0f, l_fMin = 1.0f;
     for (int l_iI = 0; l_iI < 30; l_iI++) {
@@ -135,10 +135,10 @@ void f_TestFoam() {
     f_Check(l_fMin >= 0.0f && l_fMax <= 1.0f, "foam stays in 0..1", l_fMax);
     f_Check(l_fMax > 0.2f, "a storm makes foam", l_fMax);
     // Calm water: nothing folds.
-    WaveSettings l_oCalm;
+    sWaveSettings l_oCalm;
     l_oCalm.m_fWindSpeed = 2.0f;
     l_oCalm.m_fFetchKm = 5.0f;
-    Cascade l_oD;
+    cCascade l_oD;
     l_oD.f_Init(128, 200.0f, 0.0f, 1e9f, l_oCalm, 5u);
     l_oD.f_Step(3.0, 0.1f);
     float l_fCalmMax = 0.0f;

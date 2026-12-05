@@ -72,7 +72,7 @@ int main() {
     }
     // ---- attribute points by level (stats.json levelUp.points) ----
     {
-        const std::vector<LevelPoints> l_vT = {{20, 4}, {2, 3}, {50, 5}};
+        const std::vector<sLevelPoints> l_vT = {{20, 4}, {2, 3}, {50, 5}};
         CHECK(f_PointsForLevel(l_vT, 2, 0) == 3 && f_PointsForLevel(l_vT, 19, 0) == 3, "Lv 2-19: 3 points");
         CHECK(f_PointsForLevel(l_vT, 20, 0) == 4 && f_PointsForLevel(l_vT, 49, 0) == 4, "Lv 20-49: 4 points (rows in any order)");
         CHECK(f_PointsForLevel(l_vT, 99, 0) == 5, "Lv 50+: 5 points");
@@ -139,14 +139,14 @@ int main() {
         if (l_strType == "key") CHECK(l_jD.value("important", false), "key '%s' is important (never dropped)", l_strId.c_str());
         if (l_strType == "weapon" || l_strType == "armor" || l_strType == "talent") {
             ++l_iGear;
-            const EquipmentDefinition l_oE = f_EquipmentFromJson(l_jD);
-            const EquipmentSlot l_eWant = l_strType == "weapon" ? EquipmentSlot::Weapon : l_strType == "armor" ? EquipmentSlot::Armor : EquipmentSlot::Talent;
+            const sEquipmentDefinition l_oE = f_EquipmentFromJson(l_jD);
+            const eEquipmentSlot l_eWant = l_strType == "weapon" ? eEquipmentSlot::Weapon : l_strType == "armor" ? eEquipmentSlot::Armor : eEquipmentSlot::Talent;
             CHECK(l_oE.m_eSlot == l_eWant, "gear '%s' reads as its own slot", l_strId.c_str());
         }
     }
     CHECK(l_iGear >= 9, "the weapons, armor and talents of the old equipment.json are in items.json (%d)", l_iGear);
     {
-        const EquipmentDefinition l_oD = f_EquipmentFromJson(l_jItems.value("war_hammer", nlohmann::json()));
+        const sEquipmentDefinition l_oD = f_EquipmentFromJson(l_jItems.value("war_hammer", nlohmann::json()));
         CHECK(l_oD.m_iStatAtk == 8, "war_hammer still gives ATK +8, got %d", l_oD.m_iStatAtk);
     }
 
@@ -172,7 +172,7 @@ int main() {
 
     // ---- P2: the event log's run state (started / finished, in order, saved with the run) ----
     {
-        RunStoryState l_oRun;
+        cRunStoryState l_oRun;
         l_oRun.f_MarkEventStarted("ev_a");
         l_oRun.f_MarkEventFinished("ev_b");                 // finishing also starts
         l_oRun.f_MarkEventFinished("ev_a");
@@ -181,15 +181,15 @@ int main() {
         CHECK(l_oRun.f_EventsStarted().size() == 2 && l_oRun.f_EventsStarted()[0] == "ev_a", "started keeps the order and no duplicates");
         CHECK(l_oRun.f_EventsFinished().size() == 2 && l_oRun.f_EventsFinished()[0] == "ev_b" && l_oRun.f_EventsFinished()[1] == "ev_a",
               "finished keeps the order events fired in");
-        RunSaveData l_oR;
+        sRunSaveData l_oR;
         l_oRun.f_WriteInto(l_oR);
-        RunStoryState l_oLoaded;
+        cRunStoryState l_oLoaded;
         l_oLoaded.f_ReadFrom(f_RunFromJson(f_ToJson(l_oR)));
         CHECK(l_oLoaded.f_EventFinished("ev_a") && l_oLoaded.f_EventFinished("ev_b") && l_oLoaded.f_EventsFinished()[0] == "ev_b",
               "the event log survives a save and load");
         nlohmann::json l_jOld = f_ToJson(l_oR);
         l_jOld.erase("eventsStarted");                    // a save made before the event log kept "started"
-        RunStoryState l_oOlder;
+        cRunStoryState l_oOlder;
         l_oOlder.f_ReadFrom(f_RunFromJson(l_jOld));
         CHECK(l_oOlder.f_EventStarted("ev_a") && l_oOlder.f_EventStarted("ev_b"), "finished events count as started in an older save");
         l_oLoaded.f_Reset();

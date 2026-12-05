@@ -2,8 +2,8 @@
 
 #include <QDockWidget>
 
-class ParticleDocument;
-class ParticlePlayback;
+class cParticleDocument;
+class cParticlePlayback;
 class QToolBar;
 class QTreeWidget;
 class QTreeWidgetItem;
@@ -12,12 +12,12 @@ class QTreeWidgetItem;
 // hides an emitter in the preview only (the file is not changed); double-click / F2 renames.
 // The toolbar adds effects and emitters, duplicates, deletes and moves emitters (list order =
 // draw order among equal "order").
-class EffectsDock : public QDockWidget
+class cEffectsDock : public QDockWidget
 {
     Q_OBJECT
 
 public:
-    EffectsDock(ParticleDocument* l_pDoc, ParticlePlayback* l_pPlayback, QWidget* l_pParent = nullptr);
+    cEffectsDock(cParticleDocument* l_pDoc, cParticlePlayback* l_pPlayback, QWidget* l_pParent = nullptr);
     QTreeWidget* f_Tree() const { return m_pTree; }
     QToolBar* f_ToolBar() const { return m_pBar; }
 
@@ -31,8 +31,8 @@ private:
     void f_ScheduleRebuild();
     void f_SyncSelection();
 
-    ParticleDocument* m_pDoc;
-    ParticlePlayback* m_pPlay;
+    cParticleDocument* m_pDoc;
+    cParticlePlayback* m_pPlay;
     QTreeWidget* m_pTree;
     QToolBar* m_pBar;
     bool m_bRebuilding = false;

@@ -5,30 +5,30 @@
 
 namespace toms {
 
-TimerQueue::Id TimerQueue::f_After(const TimerOwner& l_oOwner, int l_iDelayMs, std::function<void()> l_fnFn) {
+cTimerQueue::Id cTimerQueue::f_After(const cTimerOwner& l_oOwner, int l_iDelayMs, std::function<void()> l_fnFn) {
     const Id l_uId = m_uNextId++;
     m_vTimers.push_back({l_uId, m_i64NowMs + std::max(0, l_iDelayMs), 0, m_u64NextOrder++, l_oOwner.f_Token(), std::move(l_fnFn)});
     return l_uId;
 }
 
-TimerQueue::Id TimerQueue::f_Every(const TimerOwner& l_oOwner, int l_iPeriodMs, std::function<void()> l_fnFn) {
+cTimerQueue::Id cTimerQueue::f_Every(const cTimerOwner& l_oOwner, int l_iPeriodMs, std::function<void()> l_fnFn) {
     const Id l_uId = m_uNextId++;
     const int l_iP = std::max(1, l_iPeriodMs);
     m_vTimers.push_back({l_uId, m_i64NowMs + l_iP, l_iP, m_u64NextOrder++, l_oOwner.f_Token(), std::move(l_fnFn)});
     return l_uId;
 }
 
-void TimerQueue::f_Cancel(Id l_uId) {
-    m_vTimers.erase(std::remove_if(m_vTimers.begin(), m_vTimers.end(), [l_uId](const Timer& l_oT) { return l_oT.m_uId == l_uId; }),
+void cTimerQueue::f_Cancel(Id l_uId) {
+    m_vTimers.erase(std::remove_if(m_vTimers.begin(), m_vTimers.end(), [l_uId](const sTimer& l_oT) { return l_oT.m_uId == l_uId; }),
                   m_vTimers.end());
 }
 
-void TimerQueue::f_Update(int l_iDtMs) {
+void cTimerQueue::f_Update(int l_iDtMs) {
     m_i64NowMs += std::max(0, l_iDtMs);
     const uint64_t l_u64Cutoff = m_u64NextOrder;   // calls scheduled from inside a call wait for the next update
     for (;;) {
         // the earliest due call that existed when this update began, and whose owner is still there
-        m_vTimers.erase(std::remove_if(m_vTimers.begin(), m_vTimers.end(), [](const Timer& l_oT) { return l_oT.m_wpOwner.expired(); }),
+        m_vTimers.erase(std::remove_if(m_vTimers.begin(), m_vTimers.end(), [](const sTimer& l_oT) { return l_oT.m_wpOwner.expired(); }),
                       m_vTimers.end());
         auto l_itIt = m_vTimers.end();
         for (auto l_itI = m_vTimers.begin(); l_itI != m_vTimers.end(); ++l_itI) {
@@ -48,8 +48,8 @@ void TimerQueue::f_Update(int l_iDtMs) {
     }
 }
 
-size_t TimerQueue::f_Pending() const {
-    return (size_t)std::count_if(m_vTimers.begin(), m_vTimers.end(), [](const Timer& l_oT) { return !l_oT.m_wpOwner.expired(); });
+size_t cTimerQueue::f_Pending() const {
+    return (size_t)std::count_if(m_vTimers.begin(), m_vTimers.end(), [](const sTimer& l_oT) { return !l_oT.m_wpOwner.expired(); });
 }
 
 } // namespace toms

@@ -18,15 +18,15 @@ class QWidget;
 // i18n/i18n_check.py lists tr() strings that have no translation yet (CTest studio.i18n_complete).
 namespace Language {
 
-enum class Lang { English, Chinese };
+enum class eLang { English, Chinese };
 
 // Once, after QApplication and before any window is made: the saved choice, its translator.
 void f_Init();
 // Before QApplication goes (end of main): the translators and the English <-> 中文 tables are freed (docs/engine/15).
 void f_Shutdown();
-Lang f_Current();
+eLang f_Current();
 // Switches, saves the choice and re-translates every open window.
-void f_Set(Lang l_eLang);
+void f_Set(eLang l_eLang);
 void f_Toggle();
 
 // The EN / 中文 toggle button in the menu bar's top-right corner (QMenuBar::setCornerWidget).
@@ -41,10 +41,10 @@ int f_DictionarySize();
 void f_Retranslate(QWidget* l_pRoot);
 
 // Emits changed() after set(): for windows that rebuild text with numbers in it.
-class Notifier : public QObject {
+class cNotifier : public QObject {
     Q_OBJECT
 public:
-    static Notifier* f_Instance();
+    static cNotifier* f_Instance();
 signals:
     void f_Changed();
 };

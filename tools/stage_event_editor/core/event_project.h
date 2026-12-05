@@ -21,7 +21,7 @@ namespace stage {
 extern const char* const g_arrLangs[6];   // zh_TW, en, zh_CN, ja, ko, es: the event text languages
 
 // One problem of the validator (the HTML editor's RULES): where is a message code + arguments ("" code = args[0] as is)
-struct EvProblem {
+struct sEvProblem {
     std::string m_strRule, m_strId, m_strAct, m_strTo;
     std::string m_strWhereCode;
     std::vector<std::string> m_vWhereArgs;
@@ -31,18 +31,18 @@ int f_RuleSev(const std::string& l_strRule);
 
 // A condition row (condition.cpp leaf): subject "var:x" / "counter:x" / "flag:x" / "event:x" / "talks:npc" / "stat:s" /
 // "floor:F05" / "item:id" / "stage:id" / "choice:eventId", an operator, a value.
-struct CondRow {
+struct sCondRow {
     std::string m_strSubj, m_strOp;
     Json m_jVal;
 };
-struct CondRows {
+struct sCondRows {
     std::string m_strMode = "all";   // "all" | "any"
     std::vector<Json> m_vRows;     // leaves
     bool m_bRaw = false;           // nested logic: shown as JSON
 };
-CondRow f_LeafToRow(const Json& l_jLeaf);
+sCondRow f_LeafToRow(const Json& l_jLeaf);
 Json f_RowToLeaf(const std::string& l_strSubj, const std::string& l_strOp, const Json& l_jVal);
-CondRows f_CondToRows(const Json& l_jC);
+sCondRows f_CondToRows(const Json& l_jC);
 Json f_RowsToCond(const std::string& l_strMode, const std::vector<Json>& l_vRows);
 std::vector<std::pair<std::string, std::string>> f_OpsFor(const std::string& l_strKind);   // (op, label key)
 Json f_MakeAction(const std::string& l_strType, const std::string& l_strTarget, const Json& l_jVal);
@@ -53,7 +53,7 @@ std::string f_ActRef(const Json& l_jA);
 bool f_NameOk(const std::string& l_strS, bool l_bFile = false);
 bool f_IdOk(const std::string& l_strS);       // letters, digits, _ and - (NPC, dialogue and node ids)
 
-class EventProject {
+class cEventProject {
 public:
     std::string m_strRoot;
     Json m_jS, m_jBase;                      // the working state and what is on disk
@@ -62,8 +62,8 @@ public:
     std::vector<std::string> m_vItems, m_vStats, m_vSprites;
     std::map<std::string, Json> m_mapOrigTexts;                       // (not used for saving: texts compare with base)
 
-    struct Step { Json m_jS; std::string m_strSel, m_strLabel; };
-    std::vector<Step> m_vUndoStack;
+    struct sStep { Json m_jS; std::string m_strSel, m_strLabel; };
+    std::vector<sStep> m_vUndoStack;
     std::string m_strSelected;              // an event id, a missing id or a floor id
 
     bool f_Load(const std::string& l_strTomsRoot, std::string& l_strErr);
@@ -75,9 +75,9 @@ public:
 
     // lookups
     Json* f_Ev(const std::string& l_strId);
-    const Json* f_Ev(const std::string& l_strId) const { return const_cast<EventProject*>(this)->f_Ev(l_strId); }
+    const Json* f_Ev(const std::string& l_strId) const { return const_cast<cEventProject*>(this)->f_Ev(l_strId); }
     Json* f_Flo(const std::string& l_strId);
-    const Json* f_Flo(const std::string& l_strId) const { return const_cast<EventProject*>(this)->f_Flo(l_strId); }
+    const Json* f_Flo(const std::string& l_strId) const { return const_cast<cEventProject*>(this)->f_Flo(l_strId); }
     std::vector<const Json*> f_FloorsOf(const std::string& l_strEvId) const;
     bool f_IsMissing(const std::string& l_strId) const;
     bool f_IsNewEvent(const std::string& l_strId) const;
@@ -110,7 +110,7 @@ public:
     void f_SetTalkFloor(Json& l_jE, const std::string& l_strFloor);
     std::string f_GuessKind(const std::string& l_strId) const;
     std::vector<std::string> f_ChoiceIdsOf(const std::string& l_strEvId) const;
-    std::vector<EvProblem> f_Problems() const;
+    std::vector<sEvProblem> f_Problems() const;
 
     // event actions (call inside edit())
     std::string f_NewEventId();
@@ -120,33 +120,33 @@ public:
     std::string f_IdError(const std::string& l_strId, const Json* l_pSelf) const;   // "" ok, "format", "dup:<pool>"
 
     // save
-    struct FileWrite { std::string m_strPath, m_strBefore, m_strText; bool m_bExisted = false; };
-    std::vector<FileWrite> f_LiveWrites(const std::map<std::string, std::string>& l_mapComments) const;
+    struct sFileWrite { std::string m_strPath, m_strBefore, m_strText; bool m_bExisted = false; };
+    std::vector<sFileWrite> f_LiveWrites(const std::map<std::string, std::string>& l_mapComments) const;
     // backs up and writes; base = S. `written` gets the paths.
-    bool f_WriteAll(const std::vector<FileWrite>& l_vFiles, const std::string& l_strStamp, std::string& l_strErr);
+    bool f_WriteAll(const std::vector<sFileWrite>& l_vFiles, const std::string& l_strStamp, std::string& l_strErr);
 };
 
 // The talk preview (docs/gameplay/event_editor/08_NPC_DIALOGUE.md): the game's rules (talk_system.cpp, condition.cpp) on a
 // pretend run.
-struct TalkPreview {
+struct sTalkPreview {
     std::string m_strNpc, m_strStage;
     std::set<std::string> m_setFinished, m_setStarted, m_setCleared;
     std::map<std::string, double> m_mapVars, m_mapCounters, m_mapStats;
     std::map<std::string, int> m_mapCounts;
-    struct TalkState { int m_iIndex = 0, m_iCount = 0, m_iLast = -1; };
-    std::map<std::string, TalkState> m_mapTalks;
-    struct MenuItem { std::string m_strId; bool m_bFinished = false; };
-    struct Entry { int m_iN = 0; std::string m_strKind, m_strDialogue, m_strText; std::vector<MenuItem> m_vMenu; };   // kind: chat | topic | menu
-    std::vector<Entry> m_vLog;   // newest first
+    struct sTalkState { int m_iIndex = 0, m_iCount = 0, m_iLast = -1; };
+    std::map<std::string, sTalkState> m_mapTalks;
+    struct sMenuItem { std::string m_strId; bool m_bFinished = false; };
+    struct sEntry { int m_iN = 0; std::string m_strKind, m_strDialogue, m_strText; std::vector<sMenuItem> m_vMenu; };   // kind: chat | topic | menu
+    std::vector<sEntry> m_vLog;   // newest first
 
-    void f_Reset(EventProject& l_oP, const std::string& l_strNpc);
+    void f_Reset(cEventProject& l_oP, const std::string& l_strNpc);
     bool f_Eval(const Json& l_jC) const;
-    std::vector<MenuItem> f_Menu(EventProject& l_oP, const std::string& l_strNpc);
+    std::vector<sMenuItem> f_Menu(cEventProject& l_oP, const std::string& l_strNpc);
     int f_Chat(const Json& l_jNpcFile);                 // nextChatLine: the line index, -1 = none
-    std::string f_FirstText(const EventProject& l_oP, const std::string& l_strDlg, const std::string& l_strLang, bool* l_pMissing = nullptr) const;
-    void f_Talk(EventProject& l_oP, const std::string& l_strNpc, const std::string& l_strLang);
-    void f_Finish(EventProject& l_oP, const std::string& l_strId);
-    void f_Tick(EventProject& l_oP, const std::string& l_strId, bool l_bOn);   // a "finished events" box
+    std::string f_FirstText(const cEventProject& l_oP, const std::string& l_strDlg, const std::string& l_strLang, bool* l_pMissing = nullptr) const;
+    void f_Talk(cEventProject& l_oP, const std::string& l_strNpc, const std::string& l_strLang);
+    void f_Finish(cEventProject& l_oP, const std::string& l_strId);
+    void f_Tick(cEventProject& l_oP, const std::string& l_strId, bool l_bOn);   // a "finished events" box
 };
 
 }  // namespace stage

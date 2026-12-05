@@ -22,7 +22,7 @@ class QUndoStack;
 inline constexpr const char* g_pszAlwaysExported = "plist";
 
 // One sprite as the editor lists it (atlas::resolveSprites() of the shown variant).
-struct SpriteInfo {
+struct sSpriteInfo {
     QString m_oName;
     QString m_oParent;          // child sprites: the parent's name
     bool m_bChild = false;
@@ -31,31 +31,31 @@ struct SpriteInfo {
 
 // Everything one background build produced, ready for the GUI thread. Immutable once published,
 // so widgets may keep a shared_ptr to it while a newer build runs.
-struct BuildSnapshot {
+struct sBuildSnapshot {
     quint64 m_u64Generation = 0;
     QString m_oVariant;
-    atlas::BuildResult m_oResult;
-    std::vector<SpriteInfo> m_vSprites;     // sorted by name
+    atlas::sBuildResult m_oResult;
+    std::vector<sSpriteInfo> m_vSprites;     // sorted by name
     QHash<QString, int> m_oSpriteIndex;     // name -> index in sprites
     QVector<QImage> m_oPages;               // premultiplied, ready to paint
     QHash<QString, QImage> m_oThumbnails;   // name -> small image (at most 64 px)
     qint64 m_i64ElapsedMs = 0;
 
-    const SpriteInfo* f_Sprite(const QString& l_oName) const;
-    const atlas::Region* f_Region(const QString& l_oName) const;
+    const sSpriteInfo* f_Sprite(const QString& l_oName) const;
+    const atlas::sRegion* f_Region(const QString& l_oName) const;
 };
-using BuildSnapshotPtr = std::shared_ptr<const BuildSnapshot>;
+using BuildSnapshotPtr = std::shared_ptr<const sBuildSnapshot>;
 
 // A PNG to bring into the project and the sprite name it gets.
-struct ImageFile {
+struct sImageFile {
     QString m_oName;
     QString m_oPath;
 };
 
 // What a save wrote, for the log.
-struct SaveReport {
+struct sSaveReport {
     QStringList m_oWritten;
-    std::vector<atlas::Diagnostic> m_vDiagnostics;
+    std::vector<atlas::sDiagnostic> m_vDiagnostics;
 };
 
 // The open .atlasproj and everything around it: undo stack, selection, current variant, the
@@ -63,15 +63,15 @@ struct SaveReport {
 // in memory (atlas::Project::images) and in the packed atlas Save writes next to the project.
 // Widgets never change the Project directly; they call edit()/editSprites() (or one of the
 // higher level operations), which records an undo step and schedules a rebuild.
-class AtlasDocument : public QObject
+class cAtlasDocument : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit AtlasDocument(QObject* l_pParent = nullptr);
-    ~AtlasDocument() override;
+    explicit cAtlasDocument(QObject* l_pParent = nullptr);
+    ~cAtlasDocument() override;
 
-    const atlas::Project& f_Project() const { return m_oProject; }
+    const atlas::sProject& f_Project() const { return m_oProject; }
     QString f_FilePath() const;
     QString f_DisplayName() const;   // file name, or "Untitled"
     bool f_IsDirty() const;
@@ -85,11 +85,11 @@ public:
     // Opens a project; a folder project is converted to an embedded one (and left dirty).
     bool f_Open(const QString& l_oPath, QString* l_pError);
     // Takes a project made elsewhere (e.g. imported); it starts out dirty.
-    void f_Adopt(const atlas::Project& l_oP);
+    void f_Adopt(const atlas::sProject& l_oP);
     // Writes the project, its packed atlas and output formats (plus kAlwaysExported) on a worker
     // thread, waiting with a local event loop. Also plain Save (same path). On failure nothing
     // was written and the document stays dirty.
-    bool f_Save(const QString& l_oPath, SaveReport* l_pReport, QString* l_pError);
+    bool f_Save(const QString& l_oPath, sSaveReport* l_pReport, QString* l_pError);
     bool f_IsSaving() const { return m_bSaving; }
     QString f_StoreFile(const QString& l_oVariant = QString()) const;   // the packed atlas Save writes
 
@@ -101,14 +101,14 @@ public:
     // Which art the canvas shows: "" = base, otherwise a variant id.
     QString f_Variant() const { return m_oVariant; }
     void f_SetVariant(const QString& l_oId);
-    const atlas::Variant* f_CurrentVariant() const;
+    const atlas::sVariant* f_CurrentVariant() const;
 
     BuildSnapshotPtr f_Snapshot() const { return m_spSnapshot; }
     bool f_IsBuilding() const;
     // The sprite at its original size (transparent where trimmed), from the current build.
     QImage f_SpriteImage(const QString& l_oName) const;
     // The sprite's entry, or a default one when an image has none yet.
-    atlas::SpriteDef f_SpriteDef(const QString& l_oName) const;
+    atlas::sSpriteDef f_SpriteDef(const QString& l_oName) const;
     bool f_IsImage(const QString& l_oName) const;                         // has pixels of its own
     bool f_HasVariantArt(const QString& l_oName, const QString& l_oVariant) const;
     bool f_SpriteExists(const QString& l_oName) const;
@@ -122,14 +122,14 @@ public:
     // ---- editing (each call is one undo step) ----
     // mergeKey: consecutive edits with the same key and selection within a short time collapse
     // into one undo step (spin box arrows, typing).
-    bool f_Edit(const QString& l_oText, const std::function<void(atlas::Project&)>& l_fnChange,
+    bool f_Edit(const QString& l_oText, const std::function<void(atlas::sProject&)>& l_fnChange,
               const QString& l_oMergeKey = QString(), const QStringList* l_pSelectionAfter = nullptr);
     // Applies `change` to the entries of `names`, creating entries for images as needed and
     // dropping entries that end up holding nothing but defaults.
     bool f_EditSprites(const QStringList& l_oNames, const QString& l_oText,
-                     const std::function<void(atlas::SpriteDef&)>& l_fnChange, const QString& l_oMergeKey = QString());
+                     const std::function<void(atlas::sSpriteDef&)>& l_fnChange, const QString& l_oMergeKey = QString());
     // Child sprites inside `parent` (rects in the parent's original pixels); selects them.
-    bool f_AddChildren(const QString& l_oParent, const std::vector<std::pair<QString, atlas::IRect>>& l_vChildren,
+    bool f_AddChildren(const QString& l_oParent, const std::vector<std::pair<QString, atlas::sIRect>>& l_vChildren,
                      const QString& l_oText);
     // Renames a sprite: its image and variant art, its entry, children's parent, animation frames.
     bool f_RenameSprite(const QString& l_oFrom, const QString& l_oTo, QString* l_pError);
@@ -140,10 +140,10 @@ public:
     // ---- images ----
     // PNG files (named by their file name) and folders (every PNG below, named by its path in
     // the folder), in order, without duplicate names.
-    static QList<ImageFile> f_CollectPngs(const QStringList& l_oPaths);
+    static QList<sImageFile> f_CollectPngs(const QStringList& l_oPaths);
     // Copies the pixels in as one undo step: base art, or a variant's replacement art. Existing
     // images of the same name are replaced. Returns how many went in; `errors` gets the rest.
-    int f_SetImages(const QList<ImageFile>& l_oFiles, const QString& l_oVariant, const QString& l_oText, QStringList* l_pErrors);
+    int f_SetImages(const QList<sImageFile>& l_oFiles, const QString& l_oVariant, const QString& l_oText, QStringList* l_pErrors);
     bool f_RemoveVariantArt(const QStringList& l_oNames, const QString& l_oVariant);
     bool f_SaveSpriteImage(const QString& l_oName, const QString& l_oFile, QString* l_pError) const;
     bool f_ExtractImages(const QString& l_oDir, bool l_bChildren, int* l_pCount, QString* l_pError) const;
@@ -174,17 +174,17 @@ signals:
     void f_Message(const QString& l_oText);
 
 private:
-    friend class ProjectCommand;
+    friend class cProjectCommand;
     // Called by ProjectCommand on redo/undo.
-    void f_RestoreState(const atlas::Project& l_oP, const QStringList& l_oSelection);
+    void f_RestoreState(const atlas::sProject& l_oP, const QStringList& l_oSelection);
 
-    void f_Reset(const atlas::Project& l_oP, bool l_bDirty);
+    void f_Reset(const atlas::sProject& l_oP, bool l_bDirty);
     void f_SetForcedDirty(bool l_bOn);
     void f_ScheduleRebuild();
     void f_StartBuild();
     void f_OnBuildDone();
 
-    atlas::Project m_oProject;
+    atlas::sProject m_oProject;
     QUndoStack* m_pUndo;
     QStringList m_oSelection;
     QString m_oVariant;

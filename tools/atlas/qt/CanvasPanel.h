@@ -2,26 +2,26 @@
 
 #include <QWidget>
 
-class AtlasCanvas;
-class AtlasDocument;
-class CanvasView;
+class cAtlasCanvas;
+class cAtlasDocument;
+class cCanvasView;
 class QLabel;
 class QStackedWidget;
 class QTabBar;
-class SpriteEditCanvas;
+class cSpriteEditCanvas;
 
 // The central area: page tabs + the atlas canvas, or (in sprite edit mode) a breadcrumb bar +
 // the sprite edit canvas.
-class CanvasPanel : public QWidget
+class cCanvasPanel : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit CanvasPanel(AtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    explicit cCanvasPanel(cAtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
 
-    AtlasCanvas* f_AtlasCanvas() const { return m_pAtlas; }
-    SpriteEditCanvas* f_EditCanvas() const { return m_pEdit; }
-    CanvasView* f_CurrentView() const;
+    cAtlasCanvas* f_AtlasCanvas() const { return m_pAtlas; }
+    cSpriteEditCanvas* f_EditCanvas() const { return m_pEdit; }
+    cCanvasView* f_CurrentView() const;
     bool f_IsEditMode() const;
 
 public slots:
@@ -36,11 +36,11 @@ private:
     void f_RefreshTabs();
     void f_RefreshBreadcrumb();
 
-    AtlasDocument* m_pDoc;
+    cAtlasDocument* m_pDoc;
     QTabBar* m_pTabs;
     QWidget* m_pEditBar;
     QLabel* m_pBreadcrumb;
     QStackedWidget* m_pStack;
-    AtlasCanvas* m_pAtlas;
-    SpriteEditCanvas* m_pEdit;
+    cAtlasCanvas* m_pAtlas;
+    cSpriteEditCanvas* m_pEdit;
 };

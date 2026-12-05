@@ -26,32 +26,32 @@ namespace toms {
 
 constexpr float g_fNODEDIRTYWORLDCACHE = 1e10f;  // sentinel: world cache invalid
 
-class Node : public Object {
+class cNode : public cObject {
 public:
-    Node() { f_ResetCache(); }
-    explicit Node(const std::string& l_strName) { f_SetName(l_strName); f_ResetCache(); }
-    virtual ~Node() { f_SetParent(nullptr); }
+    cNode() { f_ResetCache(); }
+    explicit cNode(const std::string& l_strName) { f_SetName(l_strName); f_ResetCache(); }
+    virtual ~cNode() { f_SetParent(nullptr); }
 
     // ---- hierarchy ----
-    void f_AddChild(Node* l_pChild, bool l_bUpdateRelatedPosition = true);
-    void f_AddChildToLast(Node* l_pChild, bool l_bUpdateRelatedPosition = true);
-    void f_SetParent(Node* l_pParent, bool l_bUpdateRelatedPosition = true);  // nullptr = unparent
-    void f_SetNextSibling(Node* l_pSib);
-    Node* f_GetParent() const { return m_pParent; }
-    Node* f_GetFirstChild() const { return m_pFirstChild; }
-    Node* f_GetNextSibling() const { return m_pNextSibling; }
+    void f_AddChild(cNode* l_pChild, bool l_bUpdateRelatedPosition = true);
+    void f_AddChildToLast(cNode* l_pChild, bool l_bUpdateRelatedPosition = true);
+    void f_SetParent(cNode* l_pParent, bool l_bUpdateRelatedPosition = true);  // nullptr = unparent
+    void f_SetNextSibling(cNode* l_pSib);
+    cNode* f_GetParent() const { return m_pParent; }
+    cNode* f_GetFirstChild() const { return m_pFirstChild; }
+    cNode* f_GetNextSibling() const { return m_pNextSibling; }
     int f_GetChildCount() const {
-        int l_iC = 0; for (Node* l_pP = m_pFirstChild; l_pP; l_pP = l_pP->m_pNextSibling) ++l_iC; return l_iC;
+        int l_iC = 0; for (cNode* l_pP = m_pFirstChild; l_pP; l_pP = l_pP->m_pNextSibling) ++l_iC; return l_iC;
     }
-    bool f_IsChild(Node* l_pOther) const {
+    bool f_IsChild(cNode* l_pOther) const {
         if (!l_pOther) return false;
-        for (Node* l_pP = m_pFirstChild; l_pP; l_pP = l_pP->m_pNextSibling) if (l_pP == l_pOther) return true;
+        for (cNode* l_pP = m_pFirstChild; l_pP; l_pP = l_pP->m_pNextSibling) if (l_pP == l_pOther) return true;
         return false;
     }
-    bool f_IsAncestor(Node* l_pOther) const {
+    bool f_IsAncestor(cNode* l_pOther) const {
         if (!l_pOther) return true;
         if (l_pOther == this) return false;
-        for (Node* l_pP = m_pParent; l_pP; l_pP = l_pP->m_pParent) if (l_pP == l_pOther) return true;
+        for (cNode* l_pP = m_pParent; l_pP; l_pP = l_pP->m_pParent) if (l_pP == l_pOther) return true;
         return false;
     }
 
@@ -116,7 +116,7 @@ public:
                          std::abs(l_v2B.x - l_v2A.x), std::abs(l_v2B.y - l_v2A.y));
     }
 
-    void f_Visit(const std::function<void(Node*)>& l_fnFn);
+    void f_Visit(const std::function<void(cNode*)>& l_fnFn);
 
     // ---- visibility ----
     bool f_IsVisible() const { return m_bVisible; }
@@ -124,7 +124,7 @@ public:
 
     // shared_ptr convenience: make a shared Node-derived object
     template <class T, class... Args>
-    static std::shared_ptr<T> f_Make(Args&&... l_oArgs) { return Object::f_Make<T>(std::forward<Args>(l_oArgs)...); }
+    static std::shared_ptr<T> f_Make(Args&&... l_oArgs) { return cObject::f_Make<T>(std::forward<Args>(l_oArgs)...); }
 
 protected:
     void f_UpdateCachedWorldTransformIfNeeded();
@@ -140,13 +140,13 @@ protected:
     glm::mat3   m_mat3World;     // cached; [0][0]==1e10 means dirty
     bool        m_bVisible;
 
-    Node* m_pParent = nullptr;
-    Node* m_pFirstChild = nullptr;
-    Node* m_pNextSibling = nullptr;
+    cNode* m_pParent = nullptr;
+    cNode* m_pFirstChild = nullptr;
+    cNode* m_pNextSibling = nullptr;
 };
 
 // ---- free traversal helpers ----
-inline void f_ForEachNode(Node* l_pRoot, const std::function<void(Node*)>& l_fnFn) {
+inline void f_ForEachNode(cNode* l_pRoot, const std::function<void(cNode*)>& l_fnFn) {
     if (l_pRoot) l_pRoot->f_Visit(l_fnFn);
 }
 

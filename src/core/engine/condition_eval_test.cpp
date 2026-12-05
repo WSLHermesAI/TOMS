@@ -11,7 +11,7 @@ static int g_iFail = 0;
 #define CHECK(cond, msg) do { if(!(cond)){ printf("FAIL: %s\n", msg); g_iFail++; } } while(0)
 
 namespace {   // test-local: toms_tests links every test into one program
-struct MockContext : ConditionContext {
+struct sMockContext : cConditionContext {
     std::set<std::string> m_setFlags;
     int m_iBeat = 0;
     std::map<std::string, int> m_mapItems;
@@ -58,7 +58,7 @@ struct MockContext : ConditionContext {
 }  // namespace
 
 int main() {
-    MockContext l_oCtx;
+    sMockContext l_oCtx;
     l_oCtx.m_iBeat = 4;
     l_oCtx.m_setFlags = {"beat_04_scholar_hint_given"};
     l_oCtx.m_mapItems = {{"key_blue", 1}, {"gem_atk", 3}};

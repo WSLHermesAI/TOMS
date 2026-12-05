@@ -11,7 +11,7 @@ using namespace toms::game_detail;
 // Title phase — New Game / Continue / Settings (see src/game/title_screen.h)
 // =====================================================================================
 
-std::string Game::f_StageDisplayName(const std::string& l_strId) const {
+std::string cGame::f_StageDisplayName(const std::string& l_strId) const {
     // Match either identifier: the game loads stages by FILE STEM ("stage01"), while the id
     // inside the JSON is "stage_01" -- so a pure id comparison silently missed and the Continue
     // list showed the raw stem instead of the stage's real name.
@@ -21,8 +21,8 @@ std::string Game::f_StageDisplayName(const std::string& l_strId) const {
 }
 
 // Snapshots the live game state into the Run-save schema (save_system.h) for writing to a slot.
-toms::RunSaveData Game::f_RunSaveFromState() const {
-    toms::RunSaveData l_oR;
+toms::sRunSaveData cGame::f_RunSaveFromState() const {
+    toms::sRunSaveData l_oR;
     l_oR.m_strCurrentStageId = m_strCurStage;
     l_oR.m_oPlayer.m_iHp = m_oPl.m_iHp; l_oR.m_oPlayer.m_iMaxhp = m_oPl.m_iMaxhp;
     l_oR.m_oPlayer.m_iAtk = m_oPl.m_iAtk; l_oR.m_oPlayer.m_iDef = m_oPl.m_iDef;
@@ -53,7 +53,7 @@ toms::RunSaveData Game::f_RunSaveFromState() const {
     return l_oR;
 }
 
-void Game::f_SaveCurrentRun() {
+void cGame::f_SaveCurrentRun() {
     if (m_iActiveSlot <= 0) return;          // no slot chosen yet (title still up at boot)
     if (m_bSlotReadOnly) { m_bSaveDirty = false; return; }   // a newer game's save: never written over
     f_EnsureStageListLoaded();
@@ -65,14 +65,14 @@ void Game::f_SaveCurrentRun() {
     if (m_oTitle.f_IsOpen()) f_RefreshSlots();
 }
 
-void Game::f_RefreshSlots() {
-    std::vector<toms::SlotSummary> l_vV;
+void cGame::f_RefreshSlots() {
+    std::vector<toms::sSlotSummary> l_vV;
     const std::string l_strDir = toms::f_DefaultSaveDir();
     for (int l_iI = 1; l_iI <= m_oTitle.f_SlotCount(); l_iI++) l_vV.push_back(toms::f_SummarizeSlot(l_strDir, l_iI));
     m_oTitle.f_SetSummaries(std::move(l_vV));
 }
 
-void Game::f_ApplyLanguage() {
+void cGame::f_ApplyLanguage() {
     // The Settings page owns the selection -- mirror it into the persisted preference. Reading
     // it back from title_ (rather than re-applying the old settings_.language) is what makes
     // the choice actually stick: without this the freshly-picked language was overwritten by
@@ -87,7 +87,7 @@ void Game::f_ApplyLanguage() {
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
 }
 
-void Game::f_ApplyArtStyle(int l_iIdx) {
+void cGame::f_ApplyArtStyle(int l_iIdx) {
     // Persisted, then loaded at once if the title screen is up; chosen during a run it waits for
     // the way back to the title (returnToTitle -> refreshArtStyle), so a run never changes look
     // under the player. The confirm dialog that led here says which of the two happens.
@@ -99,7 +99,7 @@ void Game::f_ApplyArtStyle(int l_iIdx) {
     f_RefreshArtStyle();
 }
 
-void Game::f_ApplyLoadedRun(const toms::MetaSaveData& l_oM, const toms::RunSaveData& l_oR,
+void cGame::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR,
                           int l_iSlot, int l_iPlaySec) {
     m_oMeta = l_oM;
     m_mapEntityStatus = l_oR.m_mapEntityStatus;
@@ -123,12 +123,12 @@ void Game::f_ApplyLoadedRun(const toms::MetaSaveData& l_oM, const toms::RunSaveD
     m_mapMissionTrackers.clear();
     if (l_oR.m_jMissions.is_object())   // the run's quests come back (23 §7); an unknown one is kept, as it was saved
         for (auto& [l_strId, l_jT] : l_oR.m_jMissions.items()) {
-            toms::MissionTracker l_oT = toms::f_MissionTrackerFromJson(l_jT);
+            toms::sMissionTracker l_oT = toms::f_MissionTrackerFromJson(l_jT);
             if (l_oT.m_strMissionId.empty()) l_oT.m_strMissionId = l_strId;
             m_mapMissionTrackers[l_strId] = l_oT;
         }
     m_vNotifications.clear();
-    m_oCs = CombatState{};
+    m_oCs = sCombatState{};
     m_bInDialogue = false; m_vDlgChoices.clear(); m_strDlgNode = "root";
     if (m_bInGameMenuOpen) f_ClosePlayerMenu();
     m_bStoreOpen = false; m_bStoreUnlockDlg = false; m_bStoreFromMenu = false;
@@ -145,7 +145,7 @@ void Game::f_ApplyLoadedRun(const toms::MetaSaveData& l_oM, const toms::RunSaveD
     m_mapAttrDraft.clear();   // a draft belongs to the run it was made in
     m_vGearOwned.clear();
     for (const std::string& l_strG : l_oR.m_oPlayer.m_vGear) if (m_mapEquipmentDefs.count(l_strG)) m_vGearOwned.push_back(l_strG);
-    m_oEquipped = toms::EquippedSet{};
+    m_oEquipped = toms::sEquippedSet{};
     m_mapWeaponExp = l_oR.m_oPlayer.m_mapWeaponExp;
     m_mapWeaponLevel = l_oR.m_oPlayer.m_mapWeaponLevel;
     if (!l_oR.m_oPlayer.m_bHasWeaponLevel)   // a save from before the smith: the levels its EXP had reached stay (docs/gameplay/30)
@@ -159,16 +159,16 @@ void Game::f_ApplyLoadedRun(const toms::MetaSaveData& l_oM, const toms::RunSaveD
     f_LoadStage(l_oR.m_strCurrentStageId.empty() ? std::string("stage01") : l_oR.m_strCurrentStageId);
     m_oTitle.f_Close();
     m_oTitle.f_SetRunInProgress(true);
-    m_oClimb = Climb{}; m_oTally = Tally{}; m_bNoStamina = false;
+    m_oClimb = sClimb{}; m_oTally = sTally{}; m_bNoStamina = false;
     if (m_oTowerRules.m_bOn) f_OpenMainScreen();   // back from the title: the main screen (docs/gameplay/27 §6)
 }
 
-bool Game::f_ContinueFromSlot(int l_iSlot) {
+bool cGame::f_ContinueFromSlot(int l_iSlot) {
     if (l_iSlot <= 0) return false;
-    toms::MetaSaveData l_oM;
-    toms::RunSaveData l_oR;
+    toms::sMetaSaveData l_oM;
+    toms::sRunSaveData l_oR;
     int l_iPlaySec = 0;
-    toms::SlotLoadInfo l_oInfo;
+    toms::sSlotLoadInfo l_oInfo;
     if (!toms::f_ReadSlotSave(toms::f_DefaultSaveDir(), l_iSlot, l_oM, l_oR, &l_iPlaySec, nullptr, &l_oInfo)) {
         // Deliberately silent: the Continue row already reads "[空]/[Empty]" and the page shows
         // "no saves yet -- start a new game first", and the toast path draws with ImGui's
@@ -184,59 +184,59 @@ bool Game::f_ContinueFromSlot(int l_iSlot) {
     return true;
 }
 
-void Game::f_NewGame() { f_NewGame(0); }
+void cGame::f_NewGame() { f_NewGame(0); }
 
-void Game::f_HandleTitleAction(toms::TitleAction l_eA) {
+void cGame::f_HandleTitleAction(toms::eTitleAction l_eA) {
     switch (l_eA) {
-        case toms::TitleAction::NewGame:             // then the start story (docs/gameplay/07 phase 3)
+        case toms::eTitleAction::NewGame:             // then the start story (docs/gameplay/07 phase 3)
             f_NewGame();   // the tower on: the main screen; the start story comes with chapter 1's first climb (game_tower.cpp)
             if (!m_bSkipStartStory && !m_oTowerRules.m_bOn) f_StartWeaponTrial();
             break;
-        case toms::TitleAction::StartNewGameInSlot:
+        case toms::eTitleAction::StartNewGameInSlot:
             f_NewGame(m_oTitle.f_PendingSlot());
             if (!m_bSkipStartStory && !m_oTowerRules.m_bOn) f_StartWeaponTrial();
             break;
-        case toms::TitleAction::LoadSlot:            f_ContinueFromSlot(m_oTitle.f_PendingSlot()); break;
-        case toms::TitleAction::OpenContinue:        f_RefreshSlots(); break;   // always show current files
-        case toms::TitleAction::SetLanguage:         f_ApplyLanguage(); break;
-        case toms::TitleAction::SetArtStyle:         f_ApplyArtStyle(m_oTitle.f_StyleIndex()); break;
-        case toms::TitleAction::SetDownloadFormat: {   // the web (docs/engine/26 §4.6): saved, then the game relaunches
+        case toms::eTitleAction::LoadSlot:            f_ContinueFromSlot(m_oTitle.f_PendingSlot()); break;
+        case toms::eTitleAction::OpenContinue:        f_RefreshSlots(); break;   // always show current files
+        case toms::eTitleAction::SetLanguage:         f_ApplyLanguage(); break;
+        case toms::eTitleAction::SetArtStyle:         f_ApplyArtStyle(m_oTitle.f_StyleIndex()); break;
+        case toms::eTitleAction::SetDownloadFormat: {   // the web (docs/engine/26 §4.6): saved, then the game relaunches
             const std::vector<int> l_vRows = f_DownloadRows();
             const int l_iRow = m_oTitle.f_FormatRow();
             if (l_iRow >= 0 && l_iRow < (int)l_vRows.size()) f_ApplyDownloadFormat(l_vRows[(size_t)l_iRow]);
             break;
         }
-        case toms::TitleAction::CycleGraphics:       f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
+        case toms::eTitleAction::CycleGraphics:       f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
-        case toms::TitleAction::AskNewGameInSlot:
-        case toms::TitleAction::DismissNewGameConfirm:
-        case toms::TitleAction::AskLanguageChange:
-        case toms::TitleAction::DismissLanguageConfirm:
-        case toms::TitleAction::AskStyleChange:
-        case toms::TitleAction::DismissStyleConfirm:
-        case toms::TitleAction::AskFormatChange:
-        case toms::TitleAction::DismissFormatConfirm:
-        case toms::TitleAction::OpenSettings:
-        case toms::TitleAction::Back:
-        case toms::TitleAction::None:                break;
+        case toms::eTitleAction::AskNewGameInSlot:
+        case toms::eTitleAction::DismissNewGameConfirm:
+        case toms::eTitleAction::AskLanguageChange:
+        case toms::eTitleAction::DismissLanguageConfirm:
+        case toms::eTitleAction::AskStyleChange:
+        case toms::eTitleAction::DismissStyleConfirm:
+        case toms::eTitleAction::AskFormatChange:
+        case toms::eTitleAction::DismissFormatConfirm:
+        case toms::eTitleAction::OpenSettings:
+        case toms::eTitleAction::Back:
+        case toms::eTitleAction::None:                break;
     }
 }
 
-void Game::f_TitleMove(int l_iDx, int l_iDy) {
+void cGame::f_TitleMove(int l_iDx, int l_iDy) {
     if (!m_oTitle.f_IsOpen()) return;
-    toms::TitleAction l_eA = toms::TitleAction::None;
+    toms::eTitleAction l_eA = toms::eTitleAction::None;
     if (l_iDy != 0) l_eA = m_oTitle.f_MoveVertical(l_iDy);
     if (l_iDx != 0) {
-        toms::TitleAction l_eH = m_oTitle.f_MoveHorizontal(l_iDx);   // Settings: left/right switches language
-        if (l_eA == toms::TitleAction::None) l_eA = l_eH;
+        toms::eTitleAction l_eH = m_oTitle.f_MoveHorizontal(l_iDx);   // Settings: left/right switches language
+        if (l_eA == toms::eTitleAction::None) l_eA = l_eH;
     }
     f_HandleTitleAction(l_eA);
 }
 
-void Game::f_TitleConfirm() {
+void cGame::f_TitleConfirm() {
     if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_Activate());
 }
 
-void Game::f_TitleCancel() {
+void cGame::f_TitleCancel() {
     if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_Cancel());
 }

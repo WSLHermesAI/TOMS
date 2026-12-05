@@ -10,7 +10,7 @@
 namespace {
 
 // key=value pairs of one line; a value may be quoted (letter=" ", file="a b.png").
-struct Fields {
+struct sFields {
     std::string m_strTag;
     std::vector<std::pair<std::string, std::string>> m_vKv;
 
@@ -29,8 +29,8 @@ struct Fields {
     }
 };
 
-Fields f_SplitLine(std::string_view l_svLine) {
-    Fields l_oF;
+sFields f_SplitLine(std::string_view l_svLine) {
+    sFields l_oF;
     size_t l_nI = 0;
     auto l_fnSkipSpace = [&] { while (l_nI < l_svLine.size() && (l_svLine[l_nI] == ' ' || l_svLine[l_nI] == '\t')) l_nI++; };
     l_fnSkipSpace();
@@ -83,8 +83,8 @@ uint32_t f_Utf8Next(std::string_view l_svS, size_t& l_nI) {
     return l_uCp;
 }
 
-bool BitmapFont::f_Parse(std::string_view l_svText, std::string* l_pErr) {
-    *this = BitmapFont();
+bool cBitmapFont::f_Parse(std::string_view l_svText, std::string* l_pErr) {
+    *this = cBitmapFont();
     bool l_bHaveCommon = false;
     size_t l_nPos = 0;
     while (l_nPos < l_svText.size()) {
@@ -93,7 +93,7 @@ bool BitmapFont::f_Parse(std::string_view l_svText, std::string* l_pErr) {
         std::string_view l_svLine = l_svText.substr(l_nPos, l_nEnd - l_nPos);
         l_nPos = l_nEnd + 1;
         if (!l_svLine.empty() && l_svLine.back() == '\r') l_svLine.remove_suffix(1);
-        const Fields l_oF = f_SplitLine(l_svLine);
+        const sFields l_oF = f_SplitLine(l_svLine);
         if (l_oF.m_strTag == "info") {
             m_strFace = l_oF.f_Str("face");
             m_iSize = std::abs(l_oF.f_Num("size"));
@@ -110,7 +110,7 @@ bool BitmapFont::f_Parse(std::string_view l_svText, std::string* l_pErr) {
                 m_vPages[l_iId] = l_oF.f_Str("file");
             }
         } else if (l_oF.m_strTag == "char") {
-            BitmapGlyph l_oG;
+            sBitmapGlyph l_oG;
             l_oG.m_uId = (uint32_t)l_oF.f_Num("id");
             l_oG.m_iX = l_oF.f_Num("x");
             l_oG.m_iY = l_oF.f_Num("y");
@@ -132,11 +132,11 @@ bool BitmapFont::f_Parse(std::string_view l_svText, std::string* l_pErr) {
         return false;
     }
     if (m_iLineHeight <= 0)
-        for (const BitmapGlyph& l_oG : m_vGlyphs) m_iLineHeight = std::max(m_iLineHeight, l_oG.m_iYoffset + l_oG.m_iH);
+        for (const sBitmapGlyph& l_oG : m_vGlyphs) m_iLineHeight = std::max(m_iLineHeight, l_oG.m_iYoffset + l_oG.m_iH);
     return true;
 }
 
-const BitmapGlyph* BitmapFont::f_Glyph(uint32_t l_uCp) const {
+const sBitmapGlyph* cBitmapFont::f_Glyph(uint32_t l_uCp) const {
     auto l_itIt = m_mapIndex.find(l_uCp);
     if (l_itIt == m_mapIndex.end()) {
         const uint32_t l_uAlt = f_OtherCase(l_uCp);
@@ -145,15 +145,15 @@ const BitmapGlyph* BitmapFont::f_Glyph(uint32_t l_uCp) const {
     return l_itIt == m_mapIndex.end() ? nullptr : &m_vGlyphs[l_itIt->second];
 }
 
-int BitmapFont::f_Kerning(uint32_t l_uFirst, uint32_t l_uSecond) const {
+int cBitmapFont::f_Kerning(uint32_t l_uFirst, uint32_t l_uSecond) const {
     if (m_mapKern.empty()) return 0;
     auto l_itIt = m_mapKern.find(f_KernKey(l_uFirst, l_uSecond));
     return l_itIt == m_mapKern.end() ? 0 : l_itIt->second;
 }
 
-std::vector<BitmapFont::Placed> BitmapFont::f_Layout(std::string_view l_svUtf8, float l_fX, float l_fY, float l_fScale,
-                                                   Align l_eAlign, int* l_pMissing) const {
-    std::vector<Placed> l_vOut;
+std::vector<cBitmapFont::sPlaced> cBitmapFont::f_Layout(std::string_view l_svUtf8, float l_fX, float l_fY, float l_fScale,
+                                                   eAlign l_eAlign, int* l_pMissing) const {
+    std::vector<sPlaced> l_vOut;
     if (l_pMissing) *l_pMissing = 0;
     size_t l_nI = 0;
     float l_fLineY = l_fY;
@@ -166,7 +166,7 @@ std::vector<BitmapFont::Placed> BitmapFont::f_Layout(std::string_view l_svUtf8, 
             const uint32_t l_uCp = f_Utf8Next(l_svUtf8, l_nI);
             if (l_uCp == '\n') break;
             if (l_uCp == '\r') continue;
-            const BitmapGlyph* l_pG = f_Glyph(l_uCp);
+            const sBitmapGlyph* l_pG = f_Glyph(l_uCp);
             if (!l_pG) {
                 if (l_pMissing) ++*l_pMissing;
                 continue;
@@ -177,7 +177,7 @@ std::vector<BitmapFont::Placed> BitmapFont::f_Layout(std::string_view l_svUtf8, 
             l_fPen += l_pG->m_iXadvance * l_fScale;
             l_uPrev = l_pG->m_uId;
         }
-        const float l_fShift = l_eAlign == Align::Left ? l_fX : l_eAlign == Align::Center ? l_fX - l_fPen * 0.5f : l_fX - l_fPen;
+        const float l_fShift = l_eAlign == eAlign::Left ? l_fX : l_eAlign == eAlign::Center ? l_fX - l_fPen * 0.5f : l_fX - l_fPen;
         for (size_t l_nK = l_nFirst; l_nK < l_vOut.size(); l_nK++) l_vOut[l_nK].m_fX += l_fShift;
         l_fLineY += m_iLineHeight * l_fScale;
         if (l_nI >= l_svUtf8.size()) break;
@@ -185,7 +185,7 @@ std::vector<BitmapFont::Placed> BitmapFont::f_Layout(std::string_view l_svUtf8, 
     return l_vOut;
 }
 
-void BitmapFont::f_Measure(std::string_view l_svUtf8, float l_fScale, float& l_fW, float& l_fH) const {
+void cBitmapFont::f_Measure(std::string_view l_svUtf8, float l_fScale, float& l_fW, float& l_fH) const {
     l_fW = 0;
     int l_iLines = 1;
     float l_fPen = 0;
@@ -194,7 +194,7 @@ void BitmapFont::f_Measure(std::string_view l_svUtf8, float l_fScale, float& l_f
     while (l_nI < l_svUtf8.size()) {
         const uint32_t l_uCp = f_Utf8Next(l_svUtf8, l_nI);
         if (l_uCp == '\n') { l_fW = std::max(l_fW, l_fPen); l_fPen = 0; l_uPrev = 0; l_iLines++; continue; }
-        const BitmapGlyph* l_pG = f_Glyph(l_uCp);
+        const sBitmapGlyph* l_pG = f_Glyph(l_uCp);
         if (!l_pG) continue;
         if (l_uPrev) l_fPen += f_Kerning(l_uPrev, l_pG->m_uId) * l_fScale;
         l_fPen += l_pG->m_iXadvance * l_fScale;
@@ -204,12 +204,12 @@ void BitmapFont::f_Measure(std::string_view l_svUtf8, float l_fScale, float& l_f
     l_fH = (float)l_iLines * m_iLineHeight * l_fScale;
 }
 
-void BitmapFont::f_AppendQuads(std::string_view l_svUtf8, float l_fX, float l_fY, float l_fScale, Align l_eAlign, const float l_arrTint[4],
-                             uint16_t l_u16Texture, std::vector<Quad>& l_vOut, int* l_pMissing) const {
+void cBitmapFont::f_AppendQuads(std::string_view l_svUtf8, float l_fX, float l_fY, float l_fScale, eAlign l_eAlign, const float l_arrTint[4],
+                             uint16_t l_u16Texture, std::vector<sQuad>& l_vOut, int* l_pMissing) const {
     if (l_pMissing) *l_pMissing = 0;
     if (m_iScaleW <= 0 || m_iScaleH <= 0) return;
-    for (const Placed& l_oP : f_Layout(l_svUtf8, l_fX, l_fY, l_fScale, l_eAlign, l_pMissing)) {
-        Quad l_oQ;
+    for (const sPlaced& l_oP : f_Layout(l_svUtf8, l_fX, l_fY, l_fScale, l_eAlign, l_pMissing)) {
+        sQuad l_oQ;
         l_oQ.m_arrRect[0] = l_oP.m_fX; l_oQ.m_arrRect[1] = l_oP.m_fY; l_oQ.m_arrRect[2] = l_oP.m_fW; l_oQ.m_arrRect[3] = l_oP.m_fH;
         l_oQ.m_arrUv[0] = (float)l_oP.m_pGlyph->m_iX / m_iScaleW;
         l_oQ.m_arrUv[1] = (float)l_oP.m_pGlyph->m_iY / m_iScaleH;
@@ -223,14 +223,14 @@ void BitmapFont::f_AppendQuads(std::string_view l_svUtf8, float l_fX, float l_fY
 
 // ---- FontText ----
 
-bool FontText::f_Load(IRenderer& l_oRenderer, const std::string& l_strFntPath, std::string* l_pErr) {
+bool cFontText::f_Load(cIRenderer& l_oRenderer, const std::string& l_strFntPath, std::string* l_pErr) {
     auto l_fnFail = [&](const std::string& l_strWhy) {
         if (l_pErr) *l_pErr = l_strFntPath + ": " + l_strWhy;
         return false;
     };
     std::string l_strText;
     if (!toms::f_VfsReadAll(l_strFntPath, l_strText)) return l_fnFail("cannot read");
-    BitmapFont l_oFont;
+    cBitmapFont l_oFont;
     std::string l_strWhy;
     if (!l_oFont.f_Parse(l_strText, &l_strWhy)) return l_fnFail(l_strWhy);
     if (l_oFont.m_vPages.empty() || l_oFont.m_vPages[0].empty()) return l_fnFail("no page file");
@@ -251,46 +251,46 @@ bool FontText::f_Load(IRenderer& l_oRenderer, const std::string& l_strFntPath, s
     return true;
 }
 
-void FontText::f_Release() {
+void cFontText::f_Release() {
     if (m_pRenderer && m_u16Texture != g_u16SpriteAtlasTexture) m_pRenderer->f_ReleaseTexture(m_u16Texture);
     m_pRenderer = nullptr;
     m_u16Texture = g_u16SpriteAtlasTexture;
     m_vQuads.clear();
 }
 
-void FontText::f_SetText(std::string_view l_svUtf8) {
+void cFontText::f_SetText(std::string_view l_svUtf8) {
     if (m_strText == l_svUtf8) return;
     m_strText.assign(l_svUtf8.data(), l_svUtf8.size());
     m_bDirty = true;
 }
 
-void FontText::f_SetPosition(float l_fX, float l_fY) {
+void cFontText::f_SetPosition(float l_fX, float l_fY) {
     if (l_fX == m_fX && l_fY == m_fY) return;
     m_fX = l_fX;
     m_fY = l_fY;
     m_bDirty = true;
 }
 
-void FontText::f_SetAlign(BitmapFont::Align l_eAlign) {
+void cFontText::f_SetAlign(cBitmapFont::eAlign l_eAlign) {
     if (l_eAlign == m_eAlign) return;
     m_eAlign = l_eAlign;
     m_bDirty = true;
 }
 
-void FontText::f_SetScale(float l_fScale) {
+void cFontText::f_SetScale(float l_fScale) {
     if (l_fScale == m_fScale) return;
     m_fScale = l_fScale;
     m_bDirty = true;
 }
 
-void FontText::f_SetColor(float l_fR, float l_fG, float l_fB, float l_fA) {
+void cFontText::f_SetColor(float l_fR, float l_fG, float l_fB, float l_fA) {
     m_arrColor[0] = l_fR; m_arrColor[1] = l_fG; m_arrColor[2] = l_fB; m_arrColor[3] = l_fA;
     m_bDirty = true;
 }
 
-void FontText::f_SetVisible(bool l_bVisible) { m_bVisible = l_bVisible; }
+void cFontText::f_SetVisible(bool l_bVisible) { m_bVisible = l_bVisible; }
 
-void FontText::f_Relayout() const {
+void cFontText::f_Relayout() const {
     if (!m_bDirty) return;
     m_vQuads.clear();
     m_oFont.f_AppendQuads(m_strText, m_fX, m_fY, m_fScale, m_eAlign, m_arrColor, m_u16Texture, m_vQuads, &m_iMissing);
@@ -298,12 +298,12 @@ void FontText::f_Relayout() const {
     m_bDirty = false;
 }
 
-void FontText::f_Render() {
+void cFontText::f_Render() {
     if (!m_pRenderer || !m_bVisible || m_strText.empty()) return;
     f_Relayout();
-    for (const Quad& l_oQ : m_vQuads) m_pRenderer->f_DrawSprite(l_oQ);
+    for (const sQuad& l_oQ : m_vQuads) m_pRenderer->f_DrawSprite(l_oQ);
 }
 
-float FontText::f_Width() const { f_Relayout(); return m_fW; }
-float FontText::f_Height() const { f_Relayout(); return m_fH; }
-int FontText::f_MissingChars() const { f_Relayout(); return m_iMissing; }
+float cFontText::f_Width() const { f_Relayout(); return m_fW; }
+float cFontText::f_Height() const { f_Relayout(); return m_fH; }
+int cFontText::f_MissingChars() const { f_Relayout(); return m_iMissing; }

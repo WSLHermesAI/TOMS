@@ -9,41 +9,41 @@
 
 using namespace toms::game_detail;
 
-void Game::f_FoeLook(int l_iFoe, const std::string& l_strState) {
+void cGame::f_FoeLook(int l_iFoe, const std::string& l_strState) {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
-    if (const toms::LookState* l_pLs = m_oLooks.f_Find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook, l_strState)) {
+    if (const toms::sLookState* l_pLs = m_oLooks.f_Find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook, l_strState)) {
         f_PlayFoeSound(l_iFoe, l_pLs->m_strSound);   // (bound to it, as its particles)
         if (!l_pLs->m_strFx.empty()) f_PlayBattleFx(l_pLs->m_strFx, l_iFoe);
     }
     if (l_strState != toms::state::g_pszIdle && l_iFoe < (int)m_vFoeRigs.size()) m_vFoeRigs[(size_t)l_iFoe].m_strRequest = l_strState;
 }
 
-void Game::f_PlayerLook(const std::string& l_strState) {
-    if (const toms::LookState* l_pLs = m_oLooks.f_Find("player", l_strState, "player")) {
+void cGame::f_PlayerLook(const std::string& l_strState) {
+    if (const toms::sLookState* l_pLs = m_oLooks.f_Find("player", l_strState, "player")) {
         if (!l_pLs->m_strSound.empty()) m_oAudio.f_Play(l_pLs->m_strSound);
         if (!l_pLs->m_strFx.empty()) f_PlayBattleFx(l_pLs->m_strFx, -1);
     }
 }
 
-void Game::f_LoadBattleRig() {
+void cGame::f_LoadBattleRig() {
     if (m_strBattleRigWeapon == m_oEquipped.m_strWeaponId && (m_upPlayerView || m_strBattleRigWeapon.empty())) return;
     m_strBattleRigWeapon = m_oEquipped.m_strWeaponId;
     m_upPlayerView.reset();
     m_strBattleRigState.clear();
     auto l_itIt = m_mapEquipmentDefs.find(m_oEquipped.m_strWeaponId);
     if (l_itIt == m_mapEquipmentDefs.end() || !m_upRes) return;
-    toms::FighterLook l_oLook;
+    toms::sFighterLook l_oLook;
     l_oLook.m_strRender = l_itIt->second.m_strBattleRender;
     l_oLook.m_strCharacter = l_itIt->second.m_strBattleCharacterAnim;
     l_oLook.m_strHeld = l_itIt->second.m_strBattleHeldAnim;
     l_oLook.m_strModel = l_itIt->second.m_strBattleModel;
-    m_upPlayerView = f_MakeFighterView(l_oLook, [this](const toms::anim::Clip& l_oC) { return f_FitClipToCharacter(l_oC, f_PlayerSprite()); },
+    m_upPlayerView = f_MakeFighterView(l_oLook, [this](const toms::anim::sClip& l_oC) { return f_FitClipToCharacter(l_oC, f_PlayerSprite()); },
                                   32.0f, false);
 }
 
-bool Game::f_BattleRigReady() const { return m_upPlayerView != nullptr; }
+bool cGame::f_BattleRigReady() const { return m_upPlayerView != nullptr; }
 
-std::unique_ptr<toms::FighterView> Game::f_MakeFighterView(const toms::FighterLook& l_oLook, toms::AnimFighterView::Fit l_fnFit,
+std::unique_ptr<toms::cFighterView> cGame::f_MakeFighterView(const toms::sFighterLook& l_oLook, toms::cAnimFighterView::Fit l_fnFit,
                                                          float l_fUnitsTall, bool l_bBoxSide) {
     if (!m_upRes) return nullptr;
     if (l_oLook.f_Is3d()) {   // the switch is in the data; the 3D view is not built yet (docs/gameplay/18)
@@ -52,18 +52,18 @@ std::unique_ptr<toms::FighterView> Game::f_MakeFighterView(const toms::FighterLo
                                 l_oLook.m_strModel.c_str());
         l_bSaid = true;
     }
-    auto l_fnLoad = [this](const std::string& l_strPath) -> std::shared_ptr<toms::res::AnimRes> {
+    auto l_fnLoad = [this](const std::string& l_strPath) -> std::shared_ptr<toms::res::cAnimRes> {
         if (l_strPath.empty()) return nullptr;
-        auto l_spA = m_upRes->f_Get<toms::res::AnimRes>(l_strPath);
+        auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(l_strPath);
         if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", l_strPath.c_str(), l_spA->f_Error().c_str()); return nullptr; }
         return l_spA;
     };
     auto l_spCharacter = l_fnLoad(l_oLook.m_strCharacter), l_spHeld = l_fnLoad(l_oLook.m_strHeld);
     if (!l_spCharacter && !l_spHeld) return nullptr;
-    return std::make_unique<toms::AnimFighterView>(l_spCharacter, l_spHeld, std::move(l_fnFit), l_fUnitsTall, l_bBoxSide);
+    return std::make_unique<toms::cAnimFighterView>(l_spCharacter, l_spHeld, std::move(l_fnFit), l_fUnitsTall, l_bBoxSide);
 }
 
-void Game::f_SetBattleRigState(const std::string& l_strState, bool l_bRestart, const std::string& l_strClip, float l_fSpeed) {
+void cGame::f_SetBattleRigState(const std::string& l_strState, bool l_bRestart, const std::string& l_strClip, float l_fSpeed) {
     if (l_strState == m_strBattleRigState && !l_bRestart) return;
     m_strBattleRigState = l_strState;
     m_fBattleRigSpeed = std::max(0.1f, l_fSpeed);
@@ -75,7 +75,7 @@ void Game::f_SetBattleRigState(const std::string& l_strState, bool l_bRestart, c
     m_strBattleRigClip = l_bFound ? l_strClipName : std::string();   // what plays (a test scenario checks it)
 }
 
-void Game::f_UpdateBattleRig(int l_iDtMs) {
+void cGame::f_UpdateBattleRig(int l_iDtMs) {
     const bool l_bShown = m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0;
     if (!l_bShown) {
         if (!m_strBattleRigState.empty()) {
@@ -106,13 +106,13 @@ void Game::f_UpdateBattleRig(int l_iDtMs) {
     m_upPlayerView->f_Update((int)std::lround((float)l_iDtMs * m_fBattleRigSpeed));   // (its events: the battle's own timers place the numbers)
 }
 
-void Game::f_DrawBattleRig() {
+void cGame::f_DrawBattleRig() {
     // The battle screen's backdrop (common.rcss .focus: black at 80%). The UI draws over the game, so with the backdrop
     // in battle.rml the player and the monster would sit under it, drawn at a fifth of their brightness; it is drawn
     // here instead, under them (battle.rml has none).
     // a 3D stage is the backdrop (the host drew it); while it is still loading, darkness, not the painted one
     const bool l_bBackdrop = m_bBattle3DOn || (!m_bBattle3DComing && f_DrawBattleBackdrop());
-    Quad l_oBackdrop;
+    sQuad l_oBackdrop;
     l_oBackdrop.m_arrRect[0] = -4096.0f; l_oBackdrop.m_arrRect[1] = -4096.0f; l_oBackdrop.m_arrRect[2] = 16384.0f; l_oBackdrop.m_arrRect[3] = 16384.0f;
     l_oBackdrop.m_arrUv[0] = 0; l_oBackdrop.m_arrUv[1] = 0; l_oBackdrop.m_arrUv[2] = 1; l_oBackdrop.m_arrUv[3] = 1;
     l_oBackdrop.m_bSolid = true;
@@ -157,7 +157,7 @@ void Game::f_DrawBattleRig() {
     } else {
         if (!l_bFocus && f_BattleRigReady() && !m_strBattleRigState.empty()) m_upPlayerView->f_Draw(m_pRen, l_fnZoomed(m_v4PlayerBox + glm::vec4(m_v2HeroShift.x, m_v2HeroShift.y, 0.0f, 0.0f)));
         for (size_t l_nI = 0; l_nI < m_vFoeRigs.size() && l_nI < m_oCs.m_vFoes.size(); l_nI++) {
-            const FoeRig& l_oFr = m_vFoeRigs[l_nI];
+            const sFoeRig& l_oFr = m_vFoeRigs[l_nI];
             if (!l_oFr.m_upView || l_oFr.m_strState.empty()) continue;
             glm::vec4 l_v4Box = f_FighterBox((int)l_nI);
             const glm::vec4 l_v4Pose = f_MomentPose((int)l_nI);   // its attack beat's pose (docs/gameplay/27 §2.6): feet kept on the ground
@@ -169,18 +169,18 @@ void Game::f_DrawBattleRig() {
         glm::mat3 l_mat3Shake(1.0f);   // (and the close-up's scale)
         l_mat3Shake[0][0] = l_mat3Shake[1][1] = l_fZoom;
         l_mat3Shake[2][0] = l_v2Focus.x * (1.0f - l_fZoom) + l_fOx; l_mat3Shake[2][1] = l_v2Focus.y * (1.0f - l_fZoom) + l_fOy;
-        for (BattleFx& l_oB : m_vBattleFx)
+        for (sBattleFx& l_oB : m_vBattleFx)
             if (!l_oB.m_bOverUi) l_oB.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3Shake, nullptr);
-        for (CombatState::Foe& l_oF : m_oCs.m_vFoes)   // each foe's own (f_PlayBattleFx on it)
-            for (CombatState::Foe::OwnedFx& l_oO : l_oF.m_vFx) l_oO.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3Shake, nullptr);
+        for (sCombatState::sFoe& l_oF : m_oCs.m_vFoes)   // each foe's own (f_PlayBattleFx on it)
+            for (sCombatState::sFoe::sOwnedFx& l_oO : l_oF.m_vFx) l_oO.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3Shake, nullptr);
         m_pRen->f_SetLayer(1);   // the track's hints: over the battle screen's UI
-        for (BattleFx& l_oB : m_vBattleFx)
+        for (sBattleFx& l_oB : m_vBattleFx)
             if (l_oB.m_bOverUi) l_oB.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), glm::mat3(1.0f), nullptr);
         m_pRen->f_SetLayer(0);
     }
 }
 
-void Game::f_UpdateBattleBackdrop(int l_iDtMs) {
+void cGame::f_UpdateBattleBackdrop(int l_iDtMs) {
     if (!(m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0)) {
         // no battle: walking on a stage plays the stage's music (battle.json "music" "stage", the owner, 2026-11-14);
         // anywhere else (the title, a preview) the battle's music fades out
@@ -200,13 +200,13 @@ void Game::f_UpdateBattleBackdrop(int l_iDtMs) {
         return;
     }
     m_iBattle3DTimeMs += l_iDtMs;
-    for (toms::fx::EffectInstance& l_oFx : m_vStageFireFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
-    for (Battle3DFlash& l_oF : m_vBattle3DFlashes) {
+    for (toms::fx::cEffectInstance& l_oFx : m_vStageFireFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
+    for (sBattle3DFlash& l_oF : m_vBattle3DFlashes) {
         if (l_oF.m_iDelayMs > 0) l_oF.m_iDelayMs -= l_iDtMs;
         else l_oF.m_iMs -= l_iDtMs;
     }
     m_vBattle3DFlashes.erase(std::remove_if(m_vBattle3DFlashes.begin(), m_vBattle3DFlashes.end(),
-                                            [](const Battle3DFlash& l_oF) { return l_oF.m_iDelayMs <= 0 && l_oF.m_iMs <= 0; }),
+                                            [](const sBattle3DFlash& l_oF) { return l_oF.m_iDelayMs <= 0 && l_oF.m_iMs <= 0; }),
                              m_vBattle3DFlashes.end());
     if (m_strBackdropAnim.empty() && m_upRes) {   // this floor's row: the first whose floors hold it, else the first
         const nlohmann::json l_jRows = m_jBattleJson.value(toms::field::g_pszBackdrops, nlohmann::json::array());
@@ -219,7 +219,7 @@ void Game::f_UpdateBattleBackdrop(int l_iDtMs) {
         if (m_jBattle3DStage.is_object()) {   // the braziers' fire: already burning when the battle opens
             f_LoadBattleFxFile();
             for (const auto& l_jF : m_jBattle3DStage.value(toms::field::g_pszFires, nlohmann::json::array()))
-                if (const toms::fx::Effect* l_pE = m_spBattleFxFile ? m_spBattleFxFile->f_Find(l_jF.value(toms::field::g_pszFx, std::string("stage_fire"))) : nullptr) {
+                if (const toms::fx::sEffect* l_pE = m_spBattleFxFile ? m_spBattleFxFile->f_Find(l_jF.value(toms::field::g_pszFx, std::string("stage_fire"))) : nullptr) {
                     m_vStageFireFx.emplace_back();
                     m_vStageFireFx.back().f_Play(l_pE, (uint32_t)(m_vStageFireFx.size() * 7919));
                     for (int l_iK = 0; l_iK < 30; l_iK++) m_vStageFireFx.back().f_Update(0.1f);
@@ -233,7 +233,7 @@ void Game::f_UpdateBattleBackdrop(int l_iDtMs) {
         const nlohmann::json l_jMusic = m_jBattleJson.value(toms::field::g_pszMusic, nlohmann::json::object());
         std::string l_strMusic;
         int l_iTierRank = 0;
-        for (const CombatState::Foe& l_oF : m_oCs.m_vFoes) {
+        for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
             const auto l_itT = m_mapEnemyTpl.find(l_oF.m_oEnemy.m_strId);
             const std::string l_strTier = l_itT != m_mapEnemyTpl.end() ? l_itT->second.value(toms::field::g_pszBossTier, std::string()) : std::string();
             const int l_iRank = l_strTier == "final" ? 3 : l_strTier == "stage" ? 2 : l_strTier == "mini" ? 1 : 0;
@@ -245,7 +245,7 @@ void Game::f_UpdateBattleBackdrop(int l_iDtMs) {
         const std::string l_strAnim = l_jRow.value(toms::field::g_pszAnim, std::string());
         if (l_strAnim.empty()) return;
         m_strBackdropAnim = l_strAnim;
-        auto l_spA = m_upRes->f_Get<toms::res::AnimRes>(l_strAnim);
+        auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(l_strAnim);
         if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", l_strAnim.c_str(), l_spA->f_Error().c_str()); return; }
         m_spBackdrop = l_spA;
         m_oBackdrop.f_Play(l_spA->f_Find(l_jRow.value(toms::field::g_pszClip, std::string(toms::state::g_pszIdle))));
@@ -256,7 +256,7 @@ void Game::f_UpdateBattleBackdrop(int l_iDtMs) {
         m_vBackdropFx.clear();
         if (m_spBattleFxFile)
             for (const auto& l_jFx : l_jRow.value(toms::field::g_pszFx, nlohmann::json::array()))
-                if (const toms::fx::Effect* l_pE = m_spBattleFxFile->f_Find(l_jFx.get<std::string>())) {
+                if (const toms::fx::sEffect* l_pE = m_spBattleFxFile->f_Find(l_jFx.get<std::string>())) {
                     m_vBackdropFx.emplace_back();
                     m_vBackdropFx.back().f_Play(l_pE, (uint32_t)m_vBackdropFx.size());
                     for (int l_iK = 0; l_iK < 60; l_iK++) m_vBackdropFx.back().f_Update(0.1f);   // already in the air when the battle opens
@@ -271,29 +271,29 @@ void Game::f_UpdateBattleBackdrop(int l_iDtMs) {
         m_v2HeroShift += (f_MomentHeroStep() - m_v2HeroShift) * std::min(1.0f, (float)l_iDtMs * 0.03f);
     }
     m_oBackdrop.f_Update(l_iDtMs);
-    for (toms::fx::EffectInstance& l_oFx : m_vBackdropFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
+    for (toms::fx::cEffectInstance& l_oFx : m_vBackdropFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
 }
 
-bool Game::f_DrawBattleBackdrop() {
+bool cGame::f_DrawBattleBackdrop() {
     if (!m_pRen || !m_spBackdrop || !m_oBackdrop.f_Clip()) return false;
     const float l_fW = (float)m_pRen->f_Width(), l_fH = (float)m_pRen->f_Height();
     const float l_fScale = std::max(l_fW / m_fBackdropW, l_fH / m_fBackdropH);   // it covers the screen, any shape, cut at the sides or top and bottom
     const glm::mat3 l_mat3At = toms::anim::f_Placement(l_fW * 0.5f, l_fH * 0.5f, l_fScale);
     m_oBackdrop.f_Draw(m_pRen, m_spBackdrop->f_Atlases(), l_mat3At);
     if (m_spBattleFxFile)
-        for (toms::fx::EffectInstance& l_oFx : m_vBackdropFx) l_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3At, nullptr);
+        for (toms::fx::cEffectInstance& l_oFx : m_vBackdropFx) l_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3At, nullptr);
     return true;
 }
 
-std::string Game::f_MonsterSprite(int l_iFoe) const {
+std::string cGame::f_MonsterSprite(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return std::string();
-    const EnemyInst& l_oE = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy;
+    const sEnemyInst& l_oE = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy;
     return l_oE.m_bBoss ? std::string("boss_demonlord") : f_TypeSprite("monster", l_oE.m_strId);
 }
 
-toms::FighterLook Game::f_MonsterLook(int l_iFoe) const {
+toms::sFighterLook cGame::f_MonsterLook(int l_iFoe) const {
     // The look's (looks.json "render" / "character" / "model", following "base"), else the shared monster clips.
-    toms::FighterLook l_oLook;
+    toms::sFighterLook l_oLook;
     l_oLook.m_strCharacter = m_pszMonsterBattleAnim;
     const std::string& l_strOwn = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook;
     std::string l_strName = l_strOwn.empty() ? std::string("monster") : l_strOwn;
@@ -301,7 +301,7 @@ toms::FighterLook Game::f_MonsterLook(int l_iFoe) const {
     for (int l_iStep = 0; l_iStep < 6 && !l_strName.empty(); l_iStep++) {
         auto l_itIt = m_oLooks.m_mapLooks.find(l_strName);
         if (l_itIt == m_oLooks.m_mapLooks.end()) break;
-        const toms::Look& l_oL = l_itIt->second;
+        const toms::sLook& l_oL = l_itIt->second;
         if (!l_bCharacter && !l_oL.m_strCharacter.empty()) { l_oLook.m_strCharacter = l_oL.m_strCharacter; l_bCharacter = true; }
         if (!l_bRender && !l_oL.m_strRender.empty()) { l_oLook.m_strRender = l_oL.m_strRender; l_bRender = true; }
         if (!l_bModel && !l_oL.m_strModel.empty()) { l_oLook.m_strModel = l_oL.m_strModel; l_bModel = true; }
@@ -310,25 +310,25 @@ toms::FighterLook Game::f_MonsterLook(int l_iFoe) const {
     return l_oLook;
 }
 
-void Game::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
-    FoeRig& l_oFr = m_vFoeRigs[(size_t)l_iFoe];
+void cGame::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
+    sFoeRig& l_oFr = m_vFoeRigs[(size_t)l_iFoe];
     l_oFr.m_strState = l_strState;
     // the view, made again when the monster changed (transformInto): its sprite's longer side fills the box (a 2-wide
     // golem as wide as the box), as the picture it replaces
     const std::string l_strSprite = f_MonsterSprite(l_iFoe);
     if (!l_oFr.m_upView || l_oFr.m_strSprite != l_strSprite) {
         l_oFr.m_strSprite = l_strSprite;
-        const toms::AtlasRegion* l_pR = m_oSpriteAtlas.f_Find(l_strSprite);
+        const toms::sAtlasRegion* l_pR = m_oSpriteAtlas.f_Find(l_strSprite);
         const float l_fLonger = l_pR ? (float)std::max(std::max(l_pR->m_iOrigW, l_pR->m_iOrigH), 1) : 32.0f;
         l_oFr.m_upView = f_MakeFighterView(f_MonsterLook(l_iFoe),
-                                  [this, l_strSprite](const toms::anim::Clip& l_oC) { return f_FitClipToCharacter(l_oC, l_strSprite); },
+                                  [this, l_strSprite](const toms::anim::sClip& l_oC) { return f_FitClipToCharacter(l_oC, l_strSprite); },
                                   l_fLonger, true);
     }
     l_oFr.m_strClip.clear();
     if (!l_oFr.m_upView) return;
     // the look's clip for this status (data/looks.json), the monster's own version of it first, else the shared one
     const std::string& l_strId = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId;
-    const toms::LookState* l_pLs = m_oLooks.f_Find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook, l_strState);
+    const toms::sLookState* l_pLs = m_oLooks.f_Find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook, l_strState);
     const std::string l_strClip = l_pLs && !l_pLs->m_strClip.empty() ? l_pLs->m_strClip : l_strState;
     // a look without the special attack's clips: "power" plays its "special", "charge" its idle
     const std::string l_strFallback = l_strState == toms::state::g_pszPower ? toms::state::g_pszSpecial : l_strState == toms::state::g_pszCharge ? toms::state::g_pszIdle : std::string();
@@ -346,10 +346,10 @@ void Game::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
         l_oFr.m_upView->f_Stop();
 }
 
-void Game::f_UpdateMonsterRig(int l_iDtMs) {
+void cGame::f_UpdateMonsterRig(int l_iDtMs) {
     const bool l_bShown = m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0;
     if (!l_bShown) {
-        for (FoeRig& l_oFr : m_vFoeRigs) {
+        for (sFoeRig& l_oFr : m_vFoeRigs) {
             if (l_oFr.m_upView) l_oFr.m_upView->f_Stop();
             l_oFr.m_strState.clear(); l_oFr.m_strClip.clear(); l_oFr.m_strRequest.clear();
         }
@@ -357,7 +357,7 @@ void Game::f_UpdateMonsterRig(int l_iDtMs) {
     }
     if (m_vFoeRigs.size() != m_oCs.m_vFoes.size()) m_vFoeRigs.resize(m_oCs.m_vFoes.size());
     for (size_t l_nI = 0; l_nI < m_vFoeRigs.size(); l_nI++) {
-        FoeRig& l_oFr = m_vFoeRigs[l_nI];
+        sFoeRig& l_oFr = m_vFoeRigs[l_nI];
         const int l_iFoe = (int)l_nI;
         if (!l_oFr.m_strRequest.empty() && l_oFr.m_strState != toms::state::g_pszDie) {   // an attack, a hit or its fall: from the start
             const std::string l_strReq = l_oFr.m_strRequest;
@@ -379,7 +379,7 @@ void Game::f_UpdateMonsterRig(int l_iDtMs) {
 
 // A boss before its banner (the owner, 2026-11-23: "half black, then turn to colored, then the Mega Man effect"): dark
 // while its introduction waits to start (bossIntro "dark"), then its colours come in over revealMs, then the banner.
-float Game::f_FoeDarkness(int l_iFoe) const {
+float cGame::f_FoeDarkness(int l_iFoe) const {
     const float l_fDark = std::clamp(f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object()).value(toms::field::g_pszDark, 0.85f), 0.0f, 1.0f);
     if (m_oCs.m_iBossIntroFoe == l_iFoe) return l_fDark;
     if (m_oCs.m_iRevealFoe == l_iFoe && m_oCs.m_iRevealMsMax > 0) {

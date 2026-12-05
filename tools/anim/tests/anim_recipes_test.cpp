@@ -12,19 +12,19 @@ int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s  (line %d)\n", msg, __LINE__); ++g_iFail; } } while (0)
 
 // root > slime (a sprite, 32 x 32) and root > body (skinned to hip > chest > head).
-Clip f_Sample() {
-    Clip l_oC;
+sClip f_Sample() {
+    sClip l_oC;
     l_oC.m_strName = "idle";
     l_oC.m_fLength = 1;
     l_oC.m_oRoot.m_strName = "root";
-    Node l_oSlime;
+    sNode l_oSlime;
     l_oSlime.m_strName = "slime";
     l_oSlime.m_strSprite = "slime";
-    Node l_oBody;
+    sNode l_oBody;
     l_oBody.m_strName = "body";
     l_oBody.m_strSprite = "golem";
     l_oBody.m_vSkinBones = {"hip", "chest", "head"};
-    Node l_oHip, l_oChest, l_oHead;
+    sNode l_oHip, l_oChest, l_oHead;
     l_oHip.m_strName = "hip";
     l_oChest.m_strName = "chest";
     l_oHead.m_strName = "head";
@@ -40,14 +40,14 @@ Clip f_Sample() {
 int main() {
     CHECK(animed::f_MotionRecipes().size() == 7 && animed::f_FindMotionRecipe("breathe") && !animed::f_FindMotionRecipe("nope"),
           "seven recipes, found by id");
-    animed::RecipeParams l_oP;
+    animed::sRecipeParams l_oP;
     l_oP.m_fSpriteW = 32;
     l_oP.m_fSpriteH = 32;
     std::string l_strErr;
 
     // ---- breathe on the lattice ----
-    Clip l_oC = f_Sample();
-    Key<Deform> l_oBefore, l_oAfter;
+    sClip l_oC = f_Sample();
+    sKey<Deform> l_oBefore, l_oAfter;
     l_oBefore.m_fT = 0.5f;   // inside the range: replaced
     l_oAfter.m_fT = 5;       // outside: kept
     l_oC.m_oRoot.m_vChildren[0].m_vDeformKeys = {l_oBefore, l_oAfter};
@@ -81,8 +81,8 @@ int main() {
     // ---- bone recipes ----
     l_oC = f_Sample();
     CHECK(animed::f_ApplyMotionRecipe(l_oC, {1}, "bone_sway", l_oP, &l_strErr), "bone_sway on the skinned body");
-    const Node* l_pHip = f_FindNode(l_oC.m_oRoot, "hip");
-    const Node* l_pHead = f_FindNode(l_oC.m_oRoot, "head");
+    const sNode* l_pHip = f_FindNode(l_oC.m_oRoot, "hip");
+    const sNode* l_pHead = f_FindNode(l_oC.m_oRoot, "head");
     CHECK(l_pHip && l_pHead && l_pHip->m_vRotKeys.size() == 4 && l_pHead->m_vRotKeys.size() == 4, "every bone keyed");
     CHECK(std::fabs(l_pHead->m_vRotKeys[1].m_oV.z - (5 + 8)) < 0.05f && std::fabs(l_pHip->m_vRotKeys[1].m_oV.z - 8.0f / 3) < 0.05f,
           "the tip turns the most; from the bone's own rest angle");
@@ -94,7 +94,7 @@ int main() {
     // ---- refused ----
     l_oC = f_Sample();
     CHECK(!animed::f_ApplyMotionRecipe(l_oC, {0}, "swing", l_oP, &l_strErr) && l_strErr.find("skinned") != std::string::npos, "a bone recipe needs a skin");
-    animed::RecipeParams l_oNoSize;
+    animed::sRecipeParams l_oNoSize;
     CHECK(!animed::f_ApplyMotionRecipe(l_oC, {0}, "breathe", l_oNoSize, &l_strErr), "a lattice recipe needs the sprite's size");
     CHECK(!animed::f_ApplyMotionRecipe(l_oC, {0}, "dance", l_oP, &l_strErr), "an unknown recipe");
     CHECK(!animed::f_ApplyMotionRecipe(l_oC, {7}, "breathe", l_oP, &l_strErr), "no such node");
@@ -103,9 +103,9 @@ int main() {
     l_oC = f_Sample();
     animed::f_ApplyMotionRecipe(l_oC, {0}, "jelly", l_oP, &l_strErr);
     animed::f_ApplyMotionRecipe(l_oC, {1}, "swing", l_oP, &l_strErr);
-    AnimFile l_oF;
+    sAnimFile l_oF;
     l_oF.m_vClips.push_back(l_oC);
-    AnimFile l_oBack;
+    sAnimFile l_oBack;
     CHECK(f_ParseAnim(f_AnimToJson(l_oF), l_oBack, &l_strErr) && l_oBack == l_oF, "the keys written read back the same");
 
     if (g_iFail) { std::printf("anim_recipes_test: %d failure(s)\n", g_iFail); return 1; }

@@ -3,22 +3,22 @@
 
 namespace toms {
 
-const char* f_ToString(EquipmentSlot l_eS) {
+const char* f_ToString(eEquipmentSlot l_eS) {
     switch (l_eS) {
-        case EquipmentSlot::Weapon: return "weapon";
-        case EquipmentSlot::Armor:  return "armor";
-        case EquipmentSlot::Talent: return "talent";
+        case eEquipmentSlot::Weapon: return "weapon";
+        case eEquipmentSlot::Armor:  return "armor";
+        case eEquipmentSlot::Talent: return "talent";
     }
     return "weapon";
 }
 
-EquipmentSlot f_EquipmentSlotFromString(const std::string& l_strS) {
-    if (l_strS == "armor")  return EquipmentSlot::Armor;
-    if (l_strS == "talent") return EquipmentSlot::Talent;
-    return EquipmentSlot::Weapon;
+eEquipmentSlot f_EquipmentSlotFromString(const std::string& l_strS) {
+    if (l_strS == "armor")  return eEquipmentSlot::Armor;
+    if (l_strS == "talent") return eEquipmentSlot::Talent;
+    return eEquipmentSlot::Weapon;
 }
 
-nlohmann::json f_ToJson(const EquipmentDefinition& l_oD) {
+nlohmann::json f_ToJson(const sEquipmentDefinition& l_oD) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszId] = l_oD.m_strId; l_jJ[toms::field::g_pszName] = l_oD.m_jName; l_jJ[toms::field::g_pszSprite] = l_oD.m_strSprite; l_jJ[toms::field::g_pszDesc] = l_oD.m_jDesc;
     l_jJ[toms::field::g_pszSlot] = f_ToString(l_oD.m_eSlot);
@@ -39,8 +39,8 @@ nlohmann::json f_ToJson(const EquipmentDefinition& l_oD) {
     return l_jJ;
 }
 
-EquipmentDefinition f_EquipmentFromJson(const nlohmann::json& l_jJ) {
-    EquipmentDefinition l_oD;
+sEquipmentDefinition f_EquipmentFromJson(const nlohmann::json& l_jJ) {
+    sEquipmentDefinition l_oD;
     if (!l_jJ.is_object()) return l_oD;
     l_oD.m_strId = l_jJ.value(toms::field::g_pszId, std::string());
     l_oD.m_jName = l_jJ.contains(toms::field::g_pszName) ? l_jJ[toms::field::g_pszName] : nlohmann::json(l_oD.m_strId);
@@ -81,20 +81,20 @@ EquipmentDefinition f_EquipmentFromJson(const nlohmann::json& l_jJ) {
     return l_oD;
 }
 
-static const EquipmentDefinition* f_FindEquipped(const std::string& l_strId,
-                                                const std::map<std::string, EquipmentDefinition>& l_mapDefs) {
+static const sEquipmentDefinition* f_FindEquipped(const std::string& l_strId,
+                                                const std::map<std::string, sEquipmentDefinition>& l_mapDefs) {
     if (l_strId.empty()) return nullptr;
     auto l_itIt = l_mapDefs.find(l_strId);
     return l_itIt == l_mapDefs.end() ? nullptr : &l_itIt->second;
 }
 
-void f_ApplyEquipmentStats(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs,
+void f_ApplyEquipmentStats(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs,
                           int& l_iAtk, int& l_iDef) {
     if (const auto* l_pW = f_FindEquipped(l_oEq.m_strWeaponId, l_mapDefs)) l_iAtk += l_pW->m_iStatAtk;
     if (const auto* l_pA = f_FindEquipped(l_oEq.m_strArmorId, l_mapDefs))  l_iDef += l_pA->m_iStatDef;
 }
 
-std::vector<std::string> f_EquippedActives(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs) {
+std::vector<std::string> f_EquippedActives(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs) {
     std::vector<std::string> l_vOut;
     for (const std::string& l_strId : {l_oEq.m_strWeaponId, l_oEq.m_strArmorId, l_oEq.m_strTalentId}) {
         if (const auto* l_pD = f_FindEquipped(l_strId, l_mapDefs))
@@ -103,21 +103,21 @@ std::vector<std::string> f_EquippedActives(const EquippedSet& l_oEq, const std::
     return l_vOut;
 }
 
-PowerBarParams f_EffectiveAttackBar(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs) {
-    PowerBarParams l_oBar;   // baseline geometry if nothing equipped
+sPowerBarParams f_EffectiveAttackBar(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs) {
+    sPowerBarParams l_oBar;   // baseline geometry if nothing equipped
     if (const auto* l_pW = f_FindEquipped(l_oEq.m_strWeaponId, l_mapDefs)) l_oBar = l_pW->m_oBar;
     l_oBar.m_fRampTime *= f_TalentRampTimeMultiplier(l_oEq.m_strTalentId);
     return l_oBar;
 }
 
-PowerBarParams f_EffectiveDefenseBar(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs) {
-    PowerBarParams l_oBar;
+sPowerBarParams f_EffectiveDefenseBar(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs) {
+    sPowerBarParams l_oBar;
     if (const auto* l_pA = f_FindEquipped(l_oEq.m_strArmorId, l_mapDefs)) l_oBar = l_pA->m_oBar;
     l_oBar.m_fRampTime *= f_TalentRampTimeMultiplier(l_oEq.m_strTalentId);
     return l_oBar;
 }
 
-float f_EffectiveMaxMult(const EquippedSet& l_oEq, const std::map<std::string, EquipmentDefinition>& l_mapDefs) {
+float f_EffectiveMaxMult(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs) {
     float l_fMaxMult = 2.0f;
     if (const auto* l_pW = f_FindEquipped(l_oEq.m_strWeaponId, l_mapDefs)) l_fMaxMult = l_pW->m_fMaxMult;
     return l_fMaxMult + f_TalentMaxMultBonus(l_oEq.m_strTalentId);

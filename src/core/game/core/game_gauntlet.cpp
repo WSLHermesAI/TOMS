@@ -14,12 +14,12 @@
 
 using namespace toms::game_detail;
 
-bool Game::f_IsGauntletBoss(const std::string& l_strId) const {
+bool cGame::f_IsGauntletBoss(const std::string& l_strId) const {
     const auto l_itT = m_mapEnemyTpl.find(l_strId);
     return l_itT != m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszIntro, false);
 }
 
-std::vector<EnemyInst> Game::f_GauntletGuards(const EnemyInst& l_oBoss, const std::vector<std::string>& l_vStageList) {
+std::vector<sEnemyInst> cGame::f_GauntletGuards(const sEnemyInst& l_oBoss, const std::vector<std::string>& l_vStageList) {
     const nlohmann::json l_jG = m_jBattleJson.value(toms::field::g_pszGauntlet, nlohmann::json::object());
     std::vector<std::string> l_vIds = l_vStageList;
     const auto l_itT = m_mapEnemyTpl.find(l_oBoss.m_strId);
@@ -30,22 +30,22 @@ std::vector<EnemyInst> Game::f_GauntletGuards(const EnemyInst& l_oBoss, const st
         }
     if (l_vIds.empty() && l_jG.value(toms::field::g_pszFromFloor, true)) {   // the floor's other monsters, each kind once, in the map's order
         const int l_iCount = std::clamp(l_jG.value(toms::field::g_pszCount, 3), 0, 8);
-        for (const Entity& l_oE : m_oSt.m_vEntities) {
+        for (const sEntity& l_oE : m_oSt.m_vEntities) {
             if ((int)l_vIds.size() >= l_iCount) break;
             if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0 || l_oE.m_strId == l_oBoss.m_strId || f_IsGauntletBoss(l_oE.m_strId)) continue;
             if (std::find(l_vIds.begin(), l_vIds.end(), l_oE.m_strId) == l_vIds.end()) l_vIds.push_back(l_oE.m_strId);
         }
     }
-    std::vector<EnemyInst> l_vOut;
+    std::vector<sEnemyInst> l_vOut;
     for (const std::string& l_strId : l_vIds) {
-        EnemyInst l_oM;
+        sEnemyInst l_oM;
         if (f_EnemyFromData(l_strId, nlohmann::json::object(), l_oM)) l_vOut.push_back(l_oM);   // (not on the map: x, y -1)
     }
     return l_vOut;
 }
 
-void Game::f_StartGauntlet(const EnemyInst& l_oBoss, const std::vector<EnemyInst>& l_vGuards) {
-    m_oGauntlet = Gauntlet{};
+void cGame::f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards) {
+    m_oGauntlet = sGauntlet{};
     m_oGauntlet.m_bOn = true;
     // the rounds (the owner, 2026-11-28; docs/gameplay/27 §3.3): battle.json "gauntlet" "rounds" [1, 2, 4]: one monster, then
     // two together, then four, taken from the guards' kinds in turn. No "rounds": each guard alone, as before (doc 25).
@@ -55,16 +55,16 @@ void Game::f_StartGauntlet(const EnemyInst& l_oBoss, const std::vector<EnemyInst
         for (const auto& l_jN : l_jRounds) {
             const int l_iN = std::clamp(l_jN.is_number() ? l_jN.get<int>() : 1, 1, toms::g_iMaxFoes);
             m_oGauntlet.m_vSteps.push_back(l_vGuards[l_nNext++ % l_vGuards.size()]);
-            std::vector<EnemyInst> l_vParty;
+            std::vector<sEnemyInst> l_vParty;
             for (int l_iK = 1; l_iK < l_iN; l_iK++) l_vParty.push_back(l_vGuards[l_nNext++ % l_vGuards.size()]);
             m_oGauntlet.m_vParties.push_back(l_vParty);
         }
     } else {
         m_oGauntlet.m_vSteps = l_vGuards;
-        m_oGauntlet.m_vParties.assign(l_vGuards.size(), std::vector<EnemyInst>{});
+        m_oGauntlet.m_vParties.assign(l_vGuards.size(), std::vector<sEnemyInst>{});
     }
     m_oGauntlet.m_vSteps.push_back(l_oBoss);   // the last: the boss (on the map: winning it clears its tile)
-    m_oGauntlet.m_vParties.push_back(std::vector<EnemyInst>{});
+    m_oGauntlet.m_vParties.push_back(std::vector<sEnemyInst>{});
     m_v3BattleTravel = glm::vec3(0.0f);
     f_BattleEvent(toms::battle_event::g_pszGauntlet, -1, -1, (int)m_oGauntlet.m_vSteps.size());
     f_StartCombat(m_oGauntlet.m_vSteps[0], m_oGauntlet.m_vParties[0]);
@@ -72,7 +72,7 @@ void Game::f_StartGauntlet(const EnemyInst& l_oBoss, const std::vector<EnemyInst
 
 // The result screen closed: a sequence goes on to its next monster -- the stage travels there (everything waits), then it
 // fights; after the boss, or with no sequence, back to the map.
-void Game::f_DismissVictory() {
+void cGame::f_DismissVictory() {
     m_oCs.m_bWon = false;
     m_oCs.m_strLog.clear();
     if (!m_oGauntlet.m_bOn) return;
@@ -93,13 +93,13 @@ void Game::f_DismissVictory() {
     f_BattleEvent(toms::battle_event::g_pszTravel, m_oGauntlet.m_iStep, -1, (int)m_oGauntlet.m_vSteps.size());
 }
 
-void Game::f_EndGauntlet() {
-    m_oGauntlet = Gauntlet{};
+void cGame::f_EndGauntlet() {
+    m_oGauntlet = sGauntlet{};
     m_v3BattleTravel = m_v3TravelFrom = m_v3TravelTo = glm::vec3(0.0f);
 }
 
 // Each battle step while travelling: the stage's offset eases from the last monster's place to the next one's.
-void Game::f_StepGauntletTravel(int l_iDtMs) {
+void cGame::f_StepGauntletTravel(int l_iDtMs) {
     m_oCs.m_iTravelMs = std::max(0, m_oCs.m_iTravelMs - l_iDtMs);
     const float l_fP = 1.0f - (float)m_oCs.m_iTravelMs / (float)std::max(1, m_oCs.m_iTravelMsMax);
     const float l_fK = l_fP * l_fP * (3.0f - 2.0f * l_fP);
@@ -107,12 +107,12 @@ void Game::f_StepGauntletTravel(int l_iDtMs) {
 }
 
 // The ladder (battle.rml #gauntlet): one block a fight, top to bottom; the boss's last.
-void Game::f_FillGauntletUi(toms::UiBattle& l_oB) const {
+void cGame::f_FillGauntletUi(toms::sUiBattle& l_oB) const {
     l_oB.m_vSteps.clear();
     if (!m_oGauntlet.m_bOn) return;
     for (size_t l_nI = 0; l_nI < m_oGauntlet.m_vSteps.size(); l_nI++) {
-        const EnemyInst& l_oE = m_oGauntlet.m_vSteps[l_nI];
-        toms::UiGauntletStep l_oS;
+        const sEnemyInst& l_oE = m_oGauntlet.m_vSteps[l_nI];
+        toms::sUiGauntletStep l_oS;
         l_oS.m_bBoss = l_nI + 1 == m_oGauntlet.m_vSteps.size();
         l_oS.m_strSprite = f_UiSprite(l_oE.m_bBoss ? std::string("boss_demonlord") : f_TypeSprite("monster", l_oE.m_strId));
         const int l_iI = (int)l_nI;
@@ -124,7 +124,7 @@ void Game::f_FillGauntletUi(toms::UiBattle& l_oB) const {
     }
 }
 
-glm::vec3 Game::f_GauntletStepVec() const {
+glm::vec3 cGame::f_GauntletStepVec() const {
     const nlohmann::json l_jStep = m_jBattleJson.value(toms::field::g_pszGauntlet, nlohmann::json::object()).value(toms::field::g_pszStep, nlohmann::json::array({0.0, 0.0, -3.5}));
     return l_jStep.is_array() && l_jStep.size() >= 3 ? glm::vec3(l_jStep[0].get<float>(), l_jStep[1].get<float>(), l_jStep[2].get<float>())
                                                      : glm::vec3(0.0f, 0.0f, -3.5f);
@@ -132,7 +132,7 @@ glm::vec3 Game::f_GauntletStepVec() const {
 
 // The monsters still to come (the owner, 2026-11-22, Q126: "show them in the distance"): each standing at its own place
 // further on, as a dark shape -- who it is shows when it is reached (the ladder keeps it black too). On the 3D stage only.
-void Game::f_DrawGauntletWaiting() {
+void cGame::f_DrawGauntletWaiting() {
     if (!m_oGauntlet.m_bOn || !f_Battle3DSpritesOn() || m_oCs.m_vFoes.empty()) return;
     const glm::vec3 l_v3Base = f_Battle3DMark(0) - m_v3TravelTo;   // the first monster's place
     const nlohmann::json l_jH = m_jBattle3DStage.value(toms::field::g_pszHeights, nlohmann::json::object());
@@ -140,7 +140,7 @@ void Game::f_DrawGauntletWaiting() {
     const float l_fShade = l_jG.value(toms::field::g_pszWaitingShade, 0.0f);
     const float l_arrTint[4] = {l_fShade, l_fShade * 0.9f, l_fShade * 1.2f, l_jG.value(toms::field::g_pszWaitingAlpha, 0.85f)};
     for (size_t l_nK = (size_t)m_oGauntlet.m_iStep + 1; l_nK < m_oGauntlet.m_vSteps.size(); l_nK++) {
-        const EnemyInst& l_oE = m_oGauntlet.m_vSteps[l_nK];
+        const sEnemyInst& l_oE = m_oGauntlet.m_vSteps[l_nK];
         const std::string l_strSprite = l_oE.m_bBoss ? std::string("boss_demonlord") : f_TypeSprite("monster", l_oE.m_strId);
         const auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
         const bool l_bBig = l_oE.m_bBoss || (l_itT != m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszBig, false));

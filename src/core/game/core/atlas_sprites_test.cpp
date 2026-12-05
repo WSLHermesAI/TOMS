@@ -86,7 +86,7 @@ std::map<std::string, std::string> f_UsedSprites() {
 }
 
 void f_CheckAtlas(const std::string& l_strPath, const std::map<std::string, std::string>& l_mapUsed) {
-    toms::AtlasFile l_oA;
+    toms::sAtlasFile l_oA;
     std::string l_strErr;
     const std::string l_strText = f_ReadFile(l_strPath);
     CHECK(!l_strText.empty(), "%s is missing", l_strPath.c_str());

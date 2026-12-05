@@ -34,10 +34,10 @@
 
 namespace toms::next {
 
-class BattleStage {
+class cBattleStage {
 public:
     static constexpr uint16_t m_u16FirstView = 16;   // = TitleScene's
-    ~BattleStage();
+    ~cBattleStage();
     // Starts loading this row's stage (nothing when it is the one loaded or loading). wait: finish it now (tests).
     void f_Request(const nlohmann::json& l_jRow, const std::string& l_strAssetDir, bool l_bWait);
     // The same with its key (the row as text) made already: the walking floor's, kept by the game (Game::f_Walk3DStageKey).
@@ -47,17 +47,17 @@ public:
     void f_Shutdown();
     // The stage of this row is on the GPU, ready to draw.
     bool f_ReadyFor(const std::string& l_strRowKey) const { return m_bReady && m_strRowKey == l_strRowKey; }
-    uint16_t f_ViewCount() const { return GltfRenderer::m_u16Views; }
+    uint16_t f_ViewCount() const { return cGltfRenderer::m_u16Views; }
 
-    struct Camera {
+    struct sCamera {
         glm::vec3 m_v3Eye{0.0f}, m_v3Look{0.0f, 0.0f, -1.0f};
         float m_fFovYDeg = 45.0f;
         float m_fDim = 0.0f;   // 0..1: darker (a special move); never black, the stage stays faintly there
         glm::vec4 m_v4SeeThrough{0.0f};   // walls between the eye and xyz, within w metres of that line, drawn half (GltfRenderer::Frame)
         float m_fSeeThroughAlpha = 0.5f;  // how much of those walls stays
         float m_fMoon = 1.0f;  // the moonlight's share now (clouds passing)
-        struct Point { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fIntensity = 1.0f, m_fRange = 6.0f; };
-        std::vector<Point> m_vPoints;   // fires, flashes: strongest first; the renderer takes up to 3 beside the moon
+        struct sPoint { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fIntensity = 1.0f, m_fRange = 6.0f; };
+        std::vector<sPoint> m_vPoints;   // fires, flashes: strongest first; the renderer takes up to 3 beside the moon
         bool m_bLight = false;          // Settings > 3D battle: light (Q95): no shadows, no point lights (the moon and the sky only)
         // Settings > Graphics (docs/engine/27): the picture's size (0: the screen's; else drawn this big, stretched onto it),
         // simple light (no detail textures), the moon's shadows.
@@ -65,7 +65,7 @@ public:
         bool m_bSimpleLight = false, m_bShadows = true;
         // The walking floor's fog (docs/gameplay/28_STAGE_FOG.md; the battle has none): clear around m_v2Center (x, z),
         // gone into m_v3Color by m_fFade metres; the seen map (one byte a tile, w x h) uploaded when its version changes.
-        struct Fog {
+        struct sFog {
             bool m_bOn = false, m_bCheap = false;
             glm::vec2 m_v2Center{0.0f};
             float m_fClear = 4.0f, m_fFade = 6.0f, m_fSeenBright = 0.45f;
@@ -77,10 +77,10 @@ public:
     // Queues the stage for this frame (the whole backbuffer) and returns its view-projection, for placing the 2D
     // fighters on it. shadows: x, y, z the feet, w the radius (metres).
     // dt: the fade in from black when the stage comes on (f_HiddenFrame starts it again).
-    glm::mat4 f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_uHeight, const Camera& l_oCam, const std::vector<glm::vec4>& l_vShadows);
+    glm::mat4 f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_uHeight, const sCamera& l_oCam, const std::vector<glm::vec4>& l_vShadows);
     // After the game has drawn (the same frame, after f_Draw): its world groups -- the fighters' and the fires' 2D sprites
     // placed in metres (docs/gameplay/21 §4.3) -- in this frame's scene, lit by its lights, depth tested.
-    void f_DrawSprites(const std::vector<BgfxRenderer::WorldGroup>& l_vGroups);
+    void f_DrawSprites(const std::vector<cBgfxRenderer::sWorldGroup>& l_vGroups);
     void f_HiddenFrame() { m_fShown = 0.0f; }   // a frame without the stage: the next battle fades in again
     // This row cannot load (it failed): the battle keeps its painted backdrop.
     bool f_Failed(const std::string& l_strRowKey) const { return m_strFailedKey == l_strRowKey; }
@@ -95,58 +95,58 @@ public:
     int f_WallPiecesAll() const { return (int)m_vWallPieces.size(); }
     int f_WallCulls() const { return m_iWallCulls; }   // how many times f_CullWalls ran (a count since the start)
     // A camera's view-projection, as f_Draw makes it (wider by l_fMoreFovDeg: a margin for culling).
-    static glm::mat4 f_ViewProj(const Camera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg = 0.0f);
+    static glm::mat4 f_ViewProj(const sCamera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg = 0.0f);
 
 private:
-    struct Model {
-        gltf::Model m_oModel;
-        gltf::Pose m_oPose;
-        std::shared_ptr<GltfRenderer::GpuModel> m_spGpu;
+    struct sModel {
+        gltf::sModel m_oModel;
+        gltf::cPose m_oPose;
+        std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu;
     };
-    struct Prop {
-        std::shared_ptr<Model> m_spModel;
-        std::shared_ptr<gltf::Pose> m_spPose;   // a "node" prop: its own pose, only that node shown
+    struct sProp {
+        std::shared_ptr<sModel> m_spModel;
+        std::shared_ptr<gltf::cPose> m_spPose;   // a "node" prop: its own pose, only that node shown
         glm::mat4 m_mat4Place{1.0f};
     };
     // What the worker thread makes (no GPU): everything but the uploads.
-    struct Loaded {
+    struct sLoaded {
         std::string m_strRowKey, m_strError;
-        std::map<std::string, std::shared_ptr<Model>> m_mapModels;
-        std::shared_ptr<Model> m_spGround, m_spShadow;
-        std::vector<Prop> m_vProps;
+        std::map<std::string, std::shared_ptr<sModel>> m_mapModels;
+        std::shared_ptr<sModel> m_spGround, m_spShadow;
+        std::vector<sProp> m_vProps;
         float m_fSpriteGlow = 0.6f;
         bool m_bSky = false, m_bSkyCached = false;
-        gltf::Environment m_oEnv;
-        GltfRenderer::Frame m_oLook;
+        gltf::sEnvironment m_oEnv;
+        cGltfRenderer::sFrame m_oLook;
         glm::vec3 m_v3BoundsMin{-10.0f, 0.0f, -10.0f}, m_v3BoundsMax{10.0f, 8.0f, 10.0f};
         double m_dCpuMs = 0.0;
-        std::shared_ptr<Model> m_spWallModel;   // the floor with instanced walls (else none)
-        std::vector<WallPiece> m_vWallPieces;
+        std::shared_ptr<sModel> m_spWallModel;   // the floor with instanced walls (else none)
+        std::vector<sWallPiece> m_vWallPieces;
         int m_iWallNode = -1, m_iTopNode = -1;
     };
-    static std::shared_ptr<Loaded> f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir);
-    bool f_Upload(Loaded& l_oL, std::string& l_strError);
+    static std::shared_ptr<sLoaded> f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir);
+    bool f_Upload(sLoaded& l_oL, std::string& l_strError);
 
-    GltfRenderer m_oRenderer;
+    cGltfRenderer m_oRenderer;
     bool m_bInit = false, m_bReady = false;
     std::string m_strRowKey;                    // the stage on the GPU
     std::string m_strLoadingKey;                // the one the worker is making
     std::string m_strFailedKey;                 // a row that would not load (not tried again)
-    std::future<std::shared_ptr<Loaded>> m_oPending;
+    std::future<std::shared_ptr<sLoaded>> m_oPending;
     nlohmann::json m_jNext;                     // asked for while another was loading: started after it
     std::string m_strNextDir;
-    std::map<std::string, std::shared_ptr<Model>> m_mapModels;
-    std::shared_ptr<Model> m_spGround, m_spShadow;
-    std::vector<Prop> m_vProps;
+    std::map<std::string, std::shared_ptr<sModel>> m_mapModels;
+    std::shared_ptr<sModel> m_spGround, m_spShadow;
+    std::vector<sProp> m_vProps;
     float m_fSpriteGlow = 0.6f;                 // battle.json stage "sprites" "glow": the fighters' own light (x 1 / exposure)
     glm::vec3 m_v3Eye{0.0f};                    // this frame's (f_Draw), for f_DrawSprites
     float m_fExposure = 1.0f;
-    GltfRenderer::Frame m_oLook;                // the light, the sky's settings, exposure
+    cGltfRenderer::sFrame m_oLook;                // the light, the sky's settings, exposure
     glm::vec3 m_v3BoundsMin{-10.0f, 0.0f, -10.0f}, m_v3BoundsMax{10.0f, 8.0f, 10.0f};
     float m_fShown = 0.0f;                      // the fade in: 0 dark .. 1 as lit
     int m_iFramesDrawn = 0;                     // (the log's one line of draw counts)
-    std::shared_ptr<Model> m_spWallModel;       // instanced walls (f_CullWalls)
-    std::vector<WallPiece> m_vWallPieces;
+    std::shared_ptr<sModel> m_spWallModel;       // instanced walls (f_CullWalls)
+    std::vector<sWallPiece> m_vWallPieces;
     int m_iWallNode = -1, m_iTopNode = -1, m_iWallShown = 0, m_iWallCulls = 0;
     uint64_t m_u64WallKey = 0;                  // the key of the last cull (0: none yet)
     double m_dWallCullUs = 0.0;                 // the culls' time, summed (their log line)

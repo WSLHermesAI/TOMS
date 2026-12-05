@@ -5,8 +5,8 @@
 
 namespace toms {
 
-void CueTrack::f_Start(int l_iCount, const CueTiming& l_oT, const std::vector<int>& l_vExtraMs) {
-    *this = CueTrack{};
+void cCueTrack::f_Start(int l_iCount, const sCueTiming& l_oT, const std::vector<int>& l_vExtraMs) {
+    *this = cCueTrack{};
     m_oT = l_oT;
     m_oT.m_iCueMs = std::max(1, m_oT.m_iCueMs);
     m_oT.m_iInputMs = std::clamp(m_oT.m_iInputMs, 1, m_oT.m_iCueMs);
@@ -14,20 +14,20 @@ void CueTrack::f_Start(int l_iCount, const CueTiming& l_oT, const std::vector<in
     m_vExtraMs = l_vExtraMs;
 }
 
-bool CueTrack::f_Open() const {
+bool cCueTrack::f_Open() const {
     return !f_Done() && m_iGapLeft <= 0 && m_iAgeMs >= f_WindowFrom() && m_iAgeMs < f_WindowTo();
 }
 
-bool CueTrack::f_Warning() const {
+bool cCueTrack::f_Warning() const {
     return m_oT.m_iWarnMs > 0 && !f_Done() && m_iGapLeft <= 0 && m_iAgeMs >= f_WindowFrom() - m_oT.m_iWarnMs && m_iAgeMs < f_WindowTo();
 }
 
-float CueTrack::f_TimeLeft() const {
+float cCueTrack::f_TimeLeft() const {
     if (f_Done() || m_iGapLeft > 0) return 0.0f;
     return std::clamp(1.0f - (float)m_iAgeMs / (float)std::max(1, f_WindowTo()), 0.0f, 1.0f);
 }
 
-int CueTrack::f_Update(int l_iDtMs) {
+int cCueTrack::f_Update(int l_iDtMs) {
     int l_iMissed = 0;
     while (l_iDtMs > 0 && !f_Done()) {
         if (m_iGapLeft > 0) {   // between an answer and the next cue
@@ -48,7 +48,7 @@ int CueTrack::f_Update(int l_iDtMs) {
     return l_iMissed;
 }
 
-bool CueTrack::f_Answer(bool l_bOk) {
+bool cCueTrack::f_Answer(bool l_bOk) {
     if (!f_Open()) return false;
     m_vStates[(size_t)m_iIndex] = l_bOk ? Answered : Missed;
     m_iIndex++;

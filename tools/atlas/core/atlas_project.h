@@ -37,9 +37,9 @@ std::string f_U8str(const std::filesystem::path& l_oP);   // UTF-8 with '/' sepa
 
 // Images are shared and never changed in place, so copying a project (undo snapshots, background
 // builds) copies pointers, not pixels.
-using ImagePtr = std::shared_ptr<const Image>;
+using ImagePtr = std::shared_ptr<const sImage>;
 
-struct Settings {
+struct sSettings {
     int m_iMaxWidth = 2048, m_iMaxHeight = 2048;
     int m_iMinWidth = 16, m_iMinHeight = 16;
     bool m_bPowerOfTwo = false;
@@ -53,11 +53,11 @@ struct Settings {
     bool m_bDedupe = true;         // identical images share one place in the atlas
     bool m_bPremultiplyAlpha = false;
     std::string m_strFilter = "Nearest";   // written to the atlas: Nearest or Linear
-    Heuristic m_eHeuristic = Heuristic::Auto;
+    eHeuristic m_eHeuristic = eHeuristic::Auto;
     float m_arrDefaultPivot[2] = {0.5f, 0.5f};
 };
 
-struct Output {
+struct sOutput {
     std::string m_strDir = ".";              // relative to the project file
     std::string m_strName;                   // base file name; empty = project name
     // atlas (libGDX/Spine 4 + x_ extensions), atlas-spine3 (strict legacy), plist (Cocos),
@@ -65,17 +65,17 @@ struct Output {
     std::vector<std::string> m_vFormats = {"atlas"};
 };
 
-struct SourceFolder {
+struct sSourceFolder {
     std::string m_strPath;
     bool m_bRecursive = true;
     std::string m_strPrefix;                 // prepended to the names found here
 };
 
-struct SpriteDef {
+struct sSpriteDef {
     std::string m_strName;
     std::string m_strFile;                   // image sprite added by hand (relative path)
     std::string m_strParent;                 // child sprite: the parent's name
-    IRect m_oRect;                         // child sprite: rect in the parent's original pixels
+    sIRect m_oRect;                         // child sprite: rect in the parent's original pixels
     bool m_bBake = false;                  // child sprite: copy its pixels and pack them separately
     bool m_bExclude = false;               // a scanned sprite left out of the atlas
     bool m_bHasPivot = false;
@@ -90,53 +90,53 @@ struct SpriteDef {
     bool f_IsChild() const { return !m_strParent.empty(); }
 };
 
-struct AnimFrame { std::string m_strSprite; float m_fTime = 0.1f; };
-struct Animation {
+struct sAnimFrame { std::string m_strSprite; float m_fTime = 0.1f; };
+struct sAnimation {
     std::string m_strName;
     bool m_bLoop = true;
-    std::vector<AnimFrame> m_vFrames;
+    std::vector<sAnimFrame> m_vFrames;
 };
 
-struct Variant {
+struct sVariant {
     std::string m_strId;
     std::string m_strOverrideDir;            // folder project: <overrideDir>/<sprite name>.png replaces that sprite
     std::string m_strReference;              // embedded project: a folder to import replacement art from
-    Output m_oOutput;
+    sOutput m_oOutput;
     // Embedded project: replacement art by sprite name, stored in the variant's own packed atlas.
     // The JSON lists the names; openProject() fills in the pixels.
     std::map<std::string, ImagePtr> m_mapImages;
 };
 
-struct Project {
+struct sProject {
     int m_iVersion = 1;
     std::string m_strName = "atlas";
-    Settings m_oSettings;
-    Output m_oOutput;
+    sSettings m_oSettings;
+    sOutput m_oOutput;
     bool m_bEmbedded = false;                      // images live in the packed atlas (see the top)
     std::map<std::string, ImagePtr> m_mapImages;     // embedded images by sprite name (not in the JSON)
-    std::vector<SourceFolder> m_vReferences;       // embedded: folders to import art from
-    std::vector<SourceFolder> m_vSources;          // folder project: scanned at every build
-    std::vector<SpriteDef> m_vSprites;
-    std::vector<Animation> m_vAnimations;
-    std::vector<Variant> m_vVariants;
+    std::vector<sSourceFolder> m_vReferences;       // embedded: folders to import art from
+    std::vector<sSourceFolder> m_vSources;          // folder project: scanned at every build
+    std::vector<sSpriteDef> m_vSprites;
+    std::vector<sAnimation> m_vAnimations;
+    std::vector<sVariant> m_vVariants;
 
     std::string m_strFilePath;               // where it was loaded from / saved to (not stored)
 
     std::string f_BaseDir() const;        // folder of filePath ("." when unsaved)
     std::string f_Resolve(const std::string& l_strRel) const;   // project-relative -> usable path
     std::string f_Relativize(const std::string& l_strPath) const;
-    SpriteDef* f_FindSprite(const std::string& l_strName);
-    const SpriteDef* f_FindSprite(const std::string& l_strName) const;
-    const Variant* f_FindVariant(const std::string& l_strId) const;
-    std::string f_OutputName(const Output& l_oO) const { return l_oO.m_strName.empty() ? m_strName : l_oO.m_strName; }
+    sSpriteDef* f_FindSprite(const std::string& l_strName);
+    const sSpriteDef* f_FindSprite(const std::string& l_strName) const;
+    const sVariant* f_FindVariant(const std::string& l_strId) const;
+    std::string f_OutputName(const sOutput& l_oO) const { return l_oO.m_strName.empty() ? m_strName : l_oO.m_strName; }
 };
 
 // The JSON only. An embedded project also needs its images: use openProject() and
 // saveProjectAll() (atlas_store.h), which read and write the packed atlas too.
-bool f_LoadProject(const std::string& l_strPath, Project& l_oOut, std::string* l_pErr = nullptr);
-bool f_SaveProject(const std::string& l_strPath, Project& l_oP, std::string* l_pErr = nullptr);   // sets p.filePath
-bool f_ProjectFromJson(const std::string& l_strText, Project& l_oOut, std::string* l_pErr = nullptr);
-std::string f_ProjectToJson(const Project& l_oP);
+bool f_LoadProject(const std::string& l_strPath, sProject& l_oOut, std::string* l_pErr = nullptr);
+bool f_SaveProject(const std::string& l_strPath, sProject& l_oP, std::string* l_pErr = nullptr);   // sets p.filePath
+bool f_ProjectFromJson(const std::string& l_strText, sProject& l_oOut, std::string* l_pErr = nullptr);
+std::string f_ProjectToJson(const sProject& l_oP);
 
 // Path helpers ('/' separators everywhere).
 std::string f_NormalizePath(std::string l_strP);

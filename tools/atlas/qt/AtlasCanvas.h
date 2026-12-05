@@ -5,7 +5,7 @@
 // paints with QPainter (CanvasView).
 #if TOMS_ATLAS_GAME_RENDERER
 #include "GameCanvasView.h"
-using AtlasCanvasBase = GameCanvasView;
+using AtlasCanvasBase = cGameCanvasView;
 #else
 #include "CanvasView.h"
 using AtlasCanvasBase = CanvasView;
@@ -14,21 +14,21 @@ using AtlasCanvasBase = CanvasView;
 #include <QSet>
 #include <QStringList>
 
-class AtlasDocument;
-namespace atlas { struct Region; }
+class cAtlasDocument;
+namespace atlas { struct sRegion; }
 
 // One atlas page as the last build laid it out: page pixels on a checkerboard, image sprites
 // outlined solid, child sprites dashed, dedupe aliases badged, pinned sprites marked.
 // Click/rubber-band selects (kept in sync with the Sprites dock through the document); dragging
 // an image sprite moves it and pins it there; double-click opens it in sprite edit mode.
-class AtlasCanvas : public AtlasCanvasBase
+class cAtlasCanvas : public AtlasCanvasBase
 {
     Q_OBJECT
 
 public:
     // Drawn with the game's renderer (GameCanvasView) unless the setting "preview/gameRenderer" is off.
-    explicit AtlasCanvas(AtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
-    ~AtlasCanvas() override;
+    explicit cAtlasCanvas(cAtlasDocument* l_pDoc, QWidget* l_pParent = nullptr);
+    ~cAtlasCanvas() override;
 
     int f_Page() const { return m_iPage; }
     void f_SetPage(int l_iPage);
@@ -44,8 +44,8 @@ protected:
     QSize f_ContentSize() const override;
     void f_PaintContent(QPainter& l_oP) override;
 #if TOMS_ATLAS_GAME_RENDERER
-    void f_PaintGameScene(const GameScene& l_oS) override;   // the image, as the game samples it
-    void f_GameRendererChanged(toms::next::BgfxRenderer* l_pRen) override { m_oTex.f_Attach(l_pRen); }
+    void f_PaintGameScene(const sGameScene& l_oS) override;   // the image, as the game samples it
+    void f_GameRendererChanged(toms::next::cBgfxRenderer* l_pRen) override { m_oTex.f_Attach(l_pRen); }
 #endif
     bool event(QEvent* l_pE) override;   // tooltips
     void mousePressEvent(QMouseEvent* l_pE) override;
@@ -62,21 +62,21 @@ private:
     // The sprite under a content point: aliases resolve to the region that owns the pixels, and
     // the smallest rect wins so children can be picked inside their parent.
     QString f_HitTest(const QPointF& l_oContent) const;
-    bool f_IsVisible(const atlas::Region& l_oR) const;
-    bool f_IsMovable(const atlas::Region& l_oR) const;   // has its own place in the atlas
+    bool f_IsVisible(const atlas::sRegion& l_oR) const;
+    bool f_IsMovable(const atlas::sRegion& l_oR) const;   // has its own place in the atlas
     QString f_TooltipFor(const QString& l_oName) const;
     void f_CommitMove();
 
-    enum class Drag { None, Pending, Move, Rubber };
+    enum class eDrag { None, Pending, Move, Rubber };
 
-    AtlasDocument* m_pDoc;
+    cAtlasDocument* m_pDoc;
     int m_iPage = 0;
     bool m_bShowOutlines = true;
     bool m_bShowChildren = true;
     QSet<QString> m_oPinned;
     QString m_oHover;
 
-    Drag m_eDrag = Drag::None;
+    eDrag m_eDrag = eDrag::None;
     QPointF m_oPressWidget;          // where the button went down (widget)
     QPointF m_oPressContent;
     QPoint m_oMoveDelta;             // whole pixels
@@ -84,6 +84,6 @@ private:
     QRectF m_oRubber;                // content
     QStringList m_oSelectionAtPress;
 #if TOMS_ATLAS_GAME_RENDERER
-    GameTextures m_oTex;   // the image as a game-renderer texture
+    cGameTextures m_oTex;   // the image as a game-renderer texture
 #endif
 };

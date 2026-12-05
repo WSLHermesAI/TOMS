@@ -31,9 +31,9 @@
 
 namespace {
 
-enum Column { ColPicture, ColChar, ColCode, ColSize, ColSource, ColCount };
+enum eColumn { ColPicture, ColChar, ColCode, ColSize, ColSource, ColCount };
 
-QImage f_ToQImage(const atlas::Image& l_oImg) {
+QImage f_ToQImage(const atlas::sImage& l_oImg) {
     if (!l_oImg.f_Valid()) return QImage();
     return QImage(l_oImg.m_vPx.data(), l_oImg.m_iW, l_oImg.m_iH, l_oImg.m_iW * 4, QImage::Format_RGBA8888).copy();
 }
@@ -48,7 +48,7 @@ QString f_CharText(uint32_t l_uCp) {
     return f_Qstr(fonttool::f_Utf8Encode(l_uCp));
 }
 
-QPixmap f_Thumbnail(const atlas::Image& l_oImg, int l_iSize) {
+QPixmap f_Thumbnail(const atlas::sImage& l_oImg, int l_iSize) {
     QPixmap l_oPm(l_iSize, l_iSize);
     l_oPm.fill(Qt::transparent);
     const QImage l_oQ = f_ToQImage(l_oImg);
@@ -62,16 +62,16 @@ QPixmap f_Thumbnail(const atlas::Image& l_oImg, int l_iSize) {
 
 }  // namespace
 
-FontWindow::FontWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
+cFontWindow::cFontWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
     setWindowTitle(tr("TOMS Font Tool"));
     resize(1180, 760);
     setAcceptDrops(true);
 
     QMenu* l_pFile = menuBar()->addMenu(tr("&File"));
-    l_pFile->addAction(tr("&New"), this, &FontWindow::f_ClearPictures)->setShortcut(QKeySequence::New);
-    l_pFile->addAction(tr("&Add pictures..."), this, &FontWindow::f_BrowseAdd)->setShortcut(QKeySequence(tr("Ctrl+O")));
-    l_pFile->addAction(tr("Open &font (.fnt)..."), this, &FontWindow::f_BrowseOpen);
-    l_pFile->addAction(tr("&Save font as..."), this, &FontWindow::f_BrowseSave)->setShortcut(QKeySequence::Save);
+    l_pFile->addAction(tr("&New"), this, &cFontWindow::f_ClearPictures)->setShortcut(QKeySequence::New);
+    l_pFile->addAction(tr("&Add pictures..."), this, &cFontWindow::f_BrowseAdd)->setShortcut(QKeySequence(tr("Ctrl+O")));
+    l_pFile->addAction(tr("Open &font (.fnt)..."), this, &cFontWindow::f_BrowseOpen);
+    l_pFile->addAction(tr("&Save font as..."), this, &cFontWindow::f_BrowseSave)->setShortcut(QKeySequence::Save);
     l_pFile->addSeparator();
     l_pFile->addAction(tr("E&xit"), this, &QWidget::close);
 
@@ -115,9 +115,9 @@ FontWindow::FontWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
     m_pFaceEdit->setToolTip(tr("The font's name, written into the .fnt (info face=\"...\"). A label only: the game and "
                              "the tools do not read it."));
     m_pLayoutCombo = new QComboBox;
-    m_pLayoutCombo->addItem(tr("One row (as convert2fnt-web)"), (int)fonttool::PageLayout::Row);
-    m_pLayoutCombo->addItem(tr("Tight (atlas packer)"), (int)fonttool::PageLayout::Tight);
-    m_pLayoutCombo->addItem(tr("Tight, power of 2 (atlas packer)"), (int)fonttool::PageLayout::TightPow2);
+    m_pLayoutCombo->addItem(tr("One row (as convert2fnt-web)"), (int)fonttool::ePageLayout::Row);
+    m_pLayoutCombo->addItem(tr("Tight (atlas packer)"), (int)fonttool::ePageLayout::Tight);
+    m_pLayoutCombo->addItem(tr("Tight, power of 2 (atlas packer)"), (int)fonttool::ePageLayout::TightPow2);
     m_pLayoutCombo->setToolTip(tr("How the pictures are combined into the page. Tight uses the atlas editor's packer "
                                 "for the smallest page; power of 2 makes its width and height 64, 128, 256, ..."));
     m_pSpaceSpin = new QSpinBox;
@@ -186,7 +186,7 @@ FontWindow::FontWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
     l_pPageLayout->setContentsMargins(0, 0, 0, 0);
     m_pPageLabel = new QLabel;
     l_pPageLayout->addWidget(m_pPageLabel);
-    m_pPageView = new PageView;
+    m_pPageView = new cPageView;
     l_pPageLayout->addWidget(m_pPageView, 1);
 
     m_pLog = new QPlainTextEdit;
@@ -206,48 +206,48 @@ FontWindow::FontWindow(QWidget* l_pParent) : QMainWindow(l_pParent) {
     l_pSplit->setSizes({460, 720});
     setCentralWidget(l_pSplit);
 
-    connect(l_pAddBtn, &QPushButton::clicked, this, &FontWindow::f_BrowseAdd);
+    connect(l_pAddBtn, &QPushButton::clicked, this, &cFontWindow::f_BrowseAdd);
     connect(l_pRemoveBtn, &QPushButton::clicked, this, [this] { f_RemovePicture(f_SelectedRow()); });
     connect(l_pUpBtn, &QPushButton::clicked, this, [this] { f_MovePicture(f_SelectedRow(), -1); });
     connect(l_pDownBtn, &QPushButton::clicked, this, [this] { f_MovePicture(f_SelectedRow(), +1); });
-    connect(l_pSave, &QPushButton::clicked, this, &FontWindow::f_BrowseSave);
+    connect(l_pSave, &QPushButton::clicked, this, &cFontWindow::f_BrowseSave);
     connect(m_pTable, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* l_pItem) {
         if (!m_bFilling && l_pItem->column() == ColChar) f_SetCharacter(l_pItem->row(), l_pItem->text());
     });
-    connect(m_pTable, &QTableWidget::itemSelectionChanged, this, &FontWindow::f_ShowSelection);
-    connect(m_pPageView, &PageView::f_GlyphClicked, this, [this](int l_iG) {
+    connect(m_pTable, &QTableWidget::itemSelectionChanged, this, &cFontWindow::f_ShowSelection);
+    connect(m_pPageView, &cPageView::f_GlyphClicked, this, [this](int l_iG) {
         if (l_iG >= 0 && l_iG < (int)m_vGlyphRow.size() && m_vGlyphRow[l_iG] >= 0) f_SelectRow(m_vGlyphRow[l_iG]);
     });
-    connect(m_pFaceEdit, &QLineEdit::editingFinished, this, &FontWindow::f_Rebuild);
-    connect(m_pLayoutCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, &FontWindow::f_Rebuild);
-    connect(m_pSpaceSpin, qOverload<int>(&QSpinBox::valueChanged), this, &FontWindow::f_Rebuild);
-    connect(m_pLineSpin, qOverload<int>(&QSpinBox::valueChanged), this, &FontWindow::f_Rebuild);
-    connect(m_pPadSpin, qOverload<int>(&QSpinBox::valueChanged), this, &FontWindow::f_Rebuild);
-    connect(m_pMaxWidthSpin, qOverload<int>(&QSpinBox::valueChanged), this, &FontWindow::f_Rebuild);
-    connect(m_pTextEdit, &QPlainTextEdit::textChanged, this, &FontWindow::f_UpdatePreview);
-    connect(m_pScaleSpin, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &FontWindow::f_UpdatePreview);
-    connect(m_pBgCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, &FontWindow::f_UpdatePreview);
+    connect(m_pFaceEdit, &QLineEdit::editingFinished, this, &cFontWindow::f_Rebuild);
+    connect(m_pLayoutCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, &cFontWindow::f_Rebuild);
+    connect(m_pSpaceSpin, qOverload<int>(&QSpinBox::valueChanged), this, &cFontWindow::f_Rebuild);
+    connect(m_pLineSpin, qOverload<int>(&QSpinBox::valueChanged), this, &cFontWindow::f_Rebuild);
+    connect(m_pPadSpin, qOverload<int>(&QSpinBox::valueChanged), this, &cFontWindow::f_Rebuild);
+    connect(m_pMaxWidthSpin, qOverload<int>(&QSpinBox::valueChanged), this, &cFontWindow::f_Rebuild);
+    connect(m_pTextEdit, &QPlainTextEdit::textChanged, this, &cFontWindow::f_UpdatePreview);
+    connect(m_pScaleSpin, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &cFontWindow::f_UpdatePreview);
+    connect(m_pBgCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, &cFontWindow::f_UpdatePreview);
 
     f_Message(tr("Add pictures (File > Add pictures, or drop PNG files here), type each one's character, then "
                "Save font as. Open font (.fnt) loads a finished font to change it."));
     f_Rebuild();
 }
 
-QString FontWindow::f_Log() const { return m_pLog->toPlainText(); }
-void FontWindow::f_SetTestText(const QString& l_oText) { m_pTextEdit->setPlainText(l_oText); }
-QString FontWindow::f_TestText() const { return m_pTextEdit->toPlainText(); }
-void FontWindow::f_SetScale(double l_dScale) { m_pScaleSpin->setValue(l_dScale); }
-void FontWindow::f_Message(const QString& l_oLine) { m_pLog->appendPlainText(l_oLine); }
+QString cFontWindow::f_Log() const { return m_pLog->toPlainText(); }
+void cFontWindow::f_SetTestText(const QString& l_oText) { m_pTextEdit->setPlainText(l_oText); }
+QString cFontWindow::f_TestText() const { return m_pTextEdit->toPlainText(); }
+void cFontWindow::f_SetScale(double l_dScale) { m_pScaleSpin->setValue(l_dScale); }
+void cFontWindow::f_Message(const QString& l_oLine) { m_pLog->appendPlainText(l_oLine); }
 
-void FontWindow::f_SetLayout(fonttool::PageLayout l_eLayout) {
+void cFontWindow::f_SetLayout(fonttool::ePageLayout l_eLayout) {
     const int l_iI = m_pLayoutCombo->findData((int)l_eLayout);
     if (l_iI >= 0) m_pLayoutCombo->setCurrentIndex(l_iI);
 }
 
-fonttool::BuildOptions FontWindow::f_Options(const QString& l_oFace) const {
-    fonttool::BuildOptions l_oOpt;
+fonttool::sBuildOptions cFontWindow::f_Options(const QString& l_oFace) const {
+    fonttool::sBuildOptions l_oOpt;
     l_oOpt.m_strFace = f_Str(m_pFaceEdit->text().isEmpty() ? l_oFace : m_pFaceEdit->text());
-    l_oOpt.m_eLayout = (fonttool::PageLayout)m_pLayoutCombo->currentData().toInt();
+    l_oOpt.m_eLayout = (fonttool::ePageLayout)m_pLayoutCombo->currentData().toInt();
     l_oOpt.m_iSpaceAdvance = m_pSpaceSpin->value();
     l_oOpt.m_iLineHeight = m_pLineSpin->value() > 0 ? m_pLineSpin->value() : -1;
     l_oOpt.m_iAdvancePad = m_pPadSpin->value();
@@ -255,34 +255,34 @@ fonttool::BuildOptions FontWindow::f_Options(const QString& l_oFace) const {
     return l_oOpt;
 }
 
-void FontWindow::f_SetSpaceAdvance(int l_iPx) { m_pSpaceSpin->setValue(l_iPx < 0 ? -1 : l_iPx); }
-void FontWindow::f_SetLineHeight(int l_iPx) { m_pLineSpin->setValue(l_iPx <= 0 ? -1 : l_iPx); }
+void cFontWindow::f_SetSpaceAdvance(int l_iPx) { m_pSpaceSpin->setValue(l_iPx < 0 ? -1 : l_iPx); }
+void cFontWindow::f_SetLineHeight(int l_iPx) { m_pLineSpin->setValue(l_iPx <= 0 ? -1 : l_iPx); }
 
-int FontWindow::f_SelectedRow() const {
+int cFontWindow::f_SelectedRow() const {
     const QList<QTableWidgetItem*> l_oSel = m_pTable->selectedItems();
     return l_oSel.isEmpty() ? -1 : l_oSel.first()->row();
 }
 
-void FontWindow::f_SelectRow(int l_iRow) {
+void cFontWindow::f_SelectRow(int l_iRow) {
     if (l_iRow < 0 || l_iRow >= m_pTable->rowCount()) return;
     m_pTable->selectRow(l_iRow);
     m_pTable->scrollToItem(m_pTable->item(l_iRow, ColPicture));
     f_ShowSelection();
 }
 
-void FontWindow::f_ShowSelection() {
+void cFontWindow::f_ShowSelection() {
     const int l_iRow = f_SelectedRow();
     m_pPageView->f_SetHighlight(l_iRow >= 0 && l_iRow < (int)m_vRowGlyph.size() ? m_vRowGlyph[l_iRow] : -1);
 }
 
-void FontWindow::f_ClickPage(const QPoint& l_oPagePos) {
+void cFontWindow::f_ClickPage(const QPoint& l_oPagePos) {
     const int l_iG = m_pPageView->f_GlyphAt(l_oPagePos);
     if (l_iG >= 0 && l_iG < (int)m_vGlyphRow.size() && m_vGlyphRow[l_iG] >= 0) f_SelectRow(m_vGlyphRow[l_iG]);
 }
 
-int FontWindow::f_HighlightedGlyph() const { return m_pPageView->f_Highlight(); }
+int cFontWindow::f_HighlightedGlyph() const { return m_pPageView->f_Highlight(); }
 
-void FontWindow::f_BrowseAdd() {
+void cFontWindow::f_BrowseAdd() {
     QSettings l_oS;
     const QStringList l_oFiles = QFileDialog::getOpenFileNames(this, tr("Add pictures"), l_oS.value("font/lastPictures").toString(),
                                                             tr("PNG pictures (*.png)"));
@@ -291,7 +291,7 @@ void FontWindow::f_BrowseAdd() {
     f_AddPictures(l_oFiles);
 }
 
-void FontWindow::f_BrowseOpen() {
+void cFontWindow::f_BrowseOpen() {
     QSettings l_oS;
     const QString l_oF = QFileDialog::getOpenFileName(this, tr("Open font"), l_oS.value("font/lastFont").toString(),
                                                    tr("BMFont text (*.fnt)"));
@@ -300,7 +300,7 @@ void FontWindow::f_BrowseOpen() {
     f_OpenFont(l_oF);
 }
 
-void FontWindow::f_BrowseSave() {
+void cFontWindow::f_BrowseSave() {
     if (m_vPics.empty()) {
         f_Message(tr("Nothing to save: add pictures first."));
         return;
@@ -313,11 +313,11 @@ void FontWindow::f_BrowseSave() {
     f_SaveFont(l_oF);
 }
 
-void FontWindow::dragEnterEvent(QDragEnterEvent* l_pE) {
+void cFontWindow::dragEnterEvent(QDragEnterEvent* l_pE) {
     if (l_pE->mimeData()->hasUrls()) l_pE->acceptProposedAction();
 }
 
-void FontWindow::dropEvent(QDropEvent* l_pE) {
+void cFontWindow::dropEvent(QDropEvent* l_pE) {
     QStringList l_oPngs;
     for (const QUrl& l_oU : l_pE->mimeData()->urls()) {
         const QString l_oF = l_oU.toLocalFile();
@@ -327,10 +327,10 @@ void FontWindow::dropEvent(QDropEvent* l_pE) {
     if (!l_oPngs.isEmpty()) f_AddPictures(l_oPngs);
 }
 
-int FontWindow::f_AddPictures(const QStringList& l_oFiles) {
+int cFontWindow::f_AddPictures(const QStringList& l_oFiles) {
     int l_iAdded = 0;
     for (const QString& l_oF : l_oFiles) {
-        fonttool::GlyphPicture l_oG;
+        fonttool::sGlyphPicture l_oG;
         std::string l_strErr;
         if (!fonttool::f_LoadPicture(f_Str(l_oF), l_oG, l_strErr)) {
             f_Message(tr("error: %1: %2").arg(l_oF, f_Qstr(l_strErr)));
@@ -345,7 +345,7 @@ int FontWindow::f_AddPictures(const QStringList& l_oFiles) {
     return l_iAdded;
 }
 
-void FontWindow::f_SetCharacter(int l_iRow, const QString& l_oText) {
+void cFontWindow::f_SetCharacter(int l_iRow, const QString& l_oText) {
     if (l_iRow < 0 || l_iRow >= (int)m_vPics.size()) return;
     const QString l_oT = l_oText.trimmed().isEmpty() && !l_oText.isEmpty() ? QStringLiteral(" ") : l_oText.trimmed();
     const uint32_t l_uCp = l_oT.isEmpty() ? 0 : fonttool::f_CharFromName(f_Str(l_oT));
@@ -355,14 +355,14 @@ void FontWindow::f_SetCharacter(int l_iRow, const QString& l_oText) {
     f_Rebuild();
 }
 
-void FontWindow::f_RemovePicture(int l_iRow) {
+void cFontWindow::f_RemovePicture(int l_iRow) {
     if (l_iRow < 0 || l_iRow >= (int)m_vPics.size()) return;
     m_vPics.erase(m_vPics.begin() + l_iRow);
     f_FillTable();
     f_Rebuild();
 }
 
-void FontWindow::f_MovePicture(int l_iRow, int l_iDelta) {
+void cFontWindow::f_MovePicture(int l_iRow, int l_iDelta) {
     const int l_iTo = l_iRow + l_iDelta;
     if (l_iRow < 0 || l_iRow >= (int)m_vPics.size() || l_iTo < 0 || l_iTo >= (int)m_vPics.size()) return;
     std::swap(m_vPics[l_iRow], m_vPics[l_iTo]);
@@ -371,7 +371,7 @@ void FontWindow::f_MovePicture(int l_iRow, int l_iDelta) {
     f_Rebuild();
 }
 
-void FontWindow::f_ClearPictures() {
+void cFontWindow::f_ClearPictures() {
     m_vPics.clear();
     m_pFaceEdit->clear();
     f_SetSpaceAdvance(-1);
@@ -380,16 +380,16 @@ void FontWindow::f_ClearPictures() {
     f_Rebuild();
 }
 
-bool FontWindow::f_OpenFont(const QString& l_oFntPath) {
-    std::vector<fonttool::GlyphPicture> l_vGlyphs;
+bool cFontWindow::f_OpenFont(const QString& l_oFntPath) {
+    std::vector<fonttool::sGlyphPicture> l_vGlyphs;
     std::string l_strErr;
     if (!fonttool::f_GlyphsFromFont(f_Str(l_oFntPath), l_vGlyphs, l_strErr)) {
         f_Message(tr("error: ") + f_Qstr(l_strErr));
         return false;
     }
     m_vPics = std::move(l_vGlyphs);
-    BitmapFont l_oF;
-    atlas::Image l_oPage;
+    cBitmapFont l_oF;
+    atlas::sImage l_oPage;
     if (fonttool::f_LoadFont(f_Str(l_oFntPath), l_oF, l_oPage, l_strErr)) {
         m_pFaceEdit->setText(f_Qstr(l_oF.m_strFace));
         // the space comes back as a blank picture of its width; a line height other than the tallest
@@ -403,15 +403,15 @@ bool FontWindow::f_OpenFont(const QString& l_oFntPath) {
     return true;
 }
 
-bool FontWindow::f_SaveFont(const QString& l_oFntPath) {
+bool cFontWindow::f_SaveFont(const QString& l_oFntPath) {
     if (m_vPics.empty()) return false;
     const std::vector<std::string> l_vProblems = fonttool::f_CheckGlyphs(m_vPics);
     if (!l_vProblems.empty()) {
         f_Message(tr("not saved: %1").arg(f_Qstr(l_vProblems[0])));
         return false;
     }
-    const fonttool::BuildOptions l_oOpt = f_Options(QFileInfo(l_oFntPath).completeBaseName());
-    fonttool::BuiltFont l_oOut;
+    const fonttool::sBuildOptions l_oOpt = f_Options(QFileInfo(l_oFntPath).completeBaseName());
+    fonttool::sBuiltFont l_oOut;
     std::string l_strErr;
     const QString l_oPng = QFileInfo(l_oFntPath).completeBaseName() + ".png";
     if (!fonttool::f_BuildFont(m_vPics, l_oOpt, f_Str(l_oPng), l_oOut, l_strErr) || !fonttool::f_WriteFont(l_oOut, f_Str(l_oFntPath), l_strErr)) {
@@ -423,11 +423,11 @@ bool FontWindow::f_SaveFont(const QString& l_oFntPath) {
     return true;
 }
 
-void FontWindow::f_FillTable() {
+void cFontWindow::f_FillTable() {
     m_bFilling = true;
     m_pTable->setRowCount((int)m_vPics.size());
     for (int l_iR = 0; l_iR < (int)m_vPics.size(); l_iR++) {
-        const fonttool::GlyphPicture& l_oG = m_vPics[l_iR];
+        const fonttool::sGlyphPicture& l_oG = m_vPics[l_iR];
         auto* l_pPic = new QTableWidgetItem(QIcon(f_Thumbnail(l_oG.m_oImg, 48)), QString());
         l_pPic->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
         auto* l_pCh = new QTableWidgetItem(f_CharText(l_oG.m_uCp));
@@ -450,10 +450,10 @@ void FontWindow::f_FillTable() {
     m_bFilling = false;
 }
 
-void FontWindow::f_Rebuild() {
+void cFontWindow::f_Rebuild() {
     // mark the rows that cannot build: no character, or one an earlier row already has
     m_vProblems = fonttool::f_CheckGlyphs(m_vPics);
-    std::vector<fonttool::GlyphPicture> l_vUsable;
+    std::vector<fonttool::sGlyphPicture> l_vUsable;
     std::set<uint32_t> l_setSeen;
     m_vRowGlyph.assign(m_vPics.size(), -1);
     m_vGlyphRow.clear();
@@ -478,10 +478,10 @@ void FontWindow::f_Rebuild() {
     m_pSpaceSpin->setSpecialValueText(l_vUsable.empty() ? tr("auto") : tr("auto (%1 px)").arg(fonttool::f_DefaultSpaceAdvance(l_vUsable)));
     m_pLineSpin->setSpecialValueText(l_vUsable.empty() ? tr("auto") : tr("auto (%1 px, the tallest)").arg(fonttool::f_DefaultLineHeight(l_vUsable)));
 
-    m_oFont = BitmapFont();
-    m_oPage = atlas::Image();
+    m_oFont = cBitmapFont();
+    m_oPage = atlas::sImage();
     if (!l_vUsable.empty()) {
-        fonttool::BuiltFont l_oBuilt;
+        fonttool::sBuiltFont l_oBuilt;
         std::string l_strErr;
         if (fonttool::f_BuildFont(l_vUsable, f_Options(QStringLiteral("font")), "font.png", l_oBuilt, l_strErr)) {
             m_oFont = l_oBuilt.m_oFont;
@@ -494,7 +494,7 @@ void FontWindow::f_Rebuild() {
 
     // the combined picture, every glyph's rect on it
     QVector<QRect> l_oRects;
-    for (const BitmapGlyph& l_oG : m_oFont.m_vGlyphs) l_oRects.push_back(QRect(l_oG.m_iX, l_oG.m_iY, l_oG.m_iW, l_oG.m_iH));
+    for (const sBitmapGlyph& l_oG : m_oFont.m_vGlyphs) l_oRects.push_back(QRect(l_oG.m_iX, l_oG.m_iY, l_oG.m_iW, l_oG.m_iH));
     m_pPageView->f_SetPage(f_ToQImage(m_oPage), l_oRects);
     if (m_oPage.f_Valid()) {
         const bool l_bPot = (m_oPage.m_iW & (m_oPage.m_iW - 1)) == 0 && (m_oPage.m_iH & (m_oPage.m_iH - 1)) == 0;
@@ -507,7 +507,7 @@ void FontWindow::f_Rebuild() {
     f_UpdatePreview();
 }
 
-void FontWindow::f_UpdatePreview() {
+void cFontWindow::f_UpdatePreview() {
     if (m_oFont.m_vGlyphs.empty()) {
         m_oPreview = QImage();
         m_pPreviewLabel->clear();
@@ -515,7 +515,7 @@ void FontWindow::f_UpdatePreview() {
         return;
     }
     const std::string l_strText = f_Str(m_pTextEdit->toPlainText());
-    const atlas::Image l_oImg = fonttool::f_RenderText(m_oFont, m_oPage, l_strText, (float)m_pScaleSpin->value(), 8, nullptr, &m_iMissing);
+    const atlas::sImage l_oImg = fonttool::f_RenderText(m_oFont, m_oPage, l_strText, (float)m_pScaleSpin->value(), 8, nullptr, &m_iMissing);
     const QImage l_oTextImg = f_ToQImage(l_oImg);
     const int l_iW = l_oTextImg.width(), l_iH = l_oTextImg.height();
     m_oPreview = QImage(l_iW, l_iH, QImage::Format_ARGB32_Premultiplied);

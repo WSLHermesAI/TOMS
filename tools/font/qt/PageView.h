@@ -7,10 +7,10 @@
 
 // The built page (the combined picture) of font_editor: drawn to fit, every glyph outlined, the
 // selected one highlighted. A click on a glyph reports its index (glyphClicked).
-class PageView : public QWidget {
+class cPageView : public QWidget {
     Q_OBJECT
 public:
-    explicit PageView(QWidget* l_pParent = nullptr);
+    explicit cPageView(QWidget* l_pParent = nullptr);
 
     // rects: one per glyph, in page pixels (an empty rect for a glyph with no picture, a space).
     void f_SetPage(const QImage& l_oPage, const QVector<QRect>& l_oRects);

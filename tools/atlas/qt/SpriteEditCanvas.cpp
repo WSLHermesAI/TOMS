@@ -19,34 +19,34 @@ constexpr double g_dHandleRadius = 5.0;   // screen pixels
 constexpr double g_dGrabDistance = 6.0;
 
 QString f_Qs(const std::string& l_strS) { return QString::fromStdString(l_strS); }
-QRect f_ToQRect(const atlas::IRect& l_oR) { return QRect(l_oR.m_iX, l_oR.m_iY, l_oR.m_iW, l_oR.m_iH); }
-atlas::IRect f_ToIRect(const QRect& l_oR) { return atlas::IRect{l_oR.x(), l_oR.y(), l_oR.width(), l_oR.height()}; }
+QRect f_ToQRect(const atlas::sIRect& l_oR) { return QRect(l_oR.m_iX, l_oR.m_iY, l_oR.m_iW, l_oR.m_iH); }
+atlas::sIRect f_ToIRect(const QRect& l_oR) { return atlas::sIRect{l_oR.x(), l_oR.y(), l_oR.width(), l_oR.height()}; }
 
 }  // namespace
 
-SpriteEditCanvas::SpriteEditCanvas(AtlasDocument* l_pDoc, QWidget* l_pParent)
+cSpriteEditCanvas::cSpriteEditCanvas(cAtlasDocument* l_pDoc, QWidget* l_pParent)
 #if TOMS_ATLAS_GAME_RENDERER
-    : GameCanvasView(GameCanvasView::f_GameRendererWanted(QStringLiteral("AtlasEditor")), l_pParent)
+    : cGameCanvasView(cGameCanvasView::f_GameRendererWanted(QStringLiteral("AtlasEditor")), l_pParent)
 #else
     : CanvasView(parent)
 #endif
     , m_pDoc(l_pDoc)
 {
-    connect(l_pDoc, &AtlasDocument::f_BuildFinished, this, &SpriteEditCanvas::f_Reload);
-    connect(l_pDoc, &AtlasDocument::f_ProjectChanged, this, qOverload<>(&QWidget::update));
-    connect(l_pDoc, &AtlasDocument::f_SelectionChanged, this, qOverload<>(&QWidget::update));
+    connect(l_pDoc, &cAtlasDocument::f_BuildFinished, this, &cSpriteEditCanvas::f_Reload);
+    connect(l_pDoc, &cAtlasDocument::f_ProjectChanged, this, qOverload<>(&QWidget::update));
+    connect(l_pDoc, &cAtlasDocument::f_SelectionChanged, this, qOverload<>(&QWidget::update));
 }
 
-void SpriteEditCanvas::f_SetTarget(const QString& l_oName)
+void cSpriteEditCanvas::f_SetTarget(const QString& l_oName)
 {
     m_oTarget = l_oName;
-    m_eDrag = Drag::None;
+    m_eDrag = eDrag::None;
     f_Reload();
     f_RequestFit();
     emit f_TargetChanged(m_oTarget);
 }
 
-void SpriteEditCanvas::f_Reload()
+void cSpriteEditCanvas::f_Reload()
 {
     if (m_oTarget.isEmpty()) return;
     const BuildSnapshotPtr l_spSnap = m_pDoc->f_Snapshot();
@@ -61,38 +61,38 @@ void SpriteEditCanvas::f_Reload()
     update();
 }
 
-QVector<SpriteEditCanvas::Child> SpriteEditCanvas::f_Children() const
+QVector<cSpriteEditCanvas::sChild> cSpriteEditCanvas::f_Children() const
 {
-    QVector<Child> l_oOut;
+    QVector<sChild> l_oOut;
     const std::string l_strT = m_oTarget.toStdString();
-    for (const atlas::SpriteDef& l_oD : m_pDoc->f_Project().m_vSprites)
+    for (const atlas::sSpriteDef& l_oD : m_pDoc->f_Project().m_vSprites)
         if (l_oD.m_strParent == l_strT) l_oOut.push_back({f_Qs(l_oD.m_strName), f_ToQRect(l_oD.m_oRect)});
     return l_oOut;
 }
 
-QString SpriteEditCanvas::f_Focus() const
+QString cSpriteEditCanvas::f_Focus() const
 {
     const QString l_oCur = m_pDoc->f_CurrentSprite();
-    for (const Child& l_oC : f_Children())
+    for (const sChild& l_oC : f_Children())
         if (l_oC.m_oName == l_oCur) return l_oCur;
     return m_oTarget;
 }
 
-QRect SpriteEditCanvas::f_FocusRect() const
+QRect cSpriteEditCanvas::f_FocusRect() const
 {
     const QString l_oF = f_Focus();
     if (l_oF == m_oTarget) return QRect(QPoint(0, 0), m_oImage.size());
     return f_ToQRect(m_pDoc->f_SpriteDef(l_oF).m_oRect);
 }
 
-QPointF SpriteEditCanvas::f_PivotPoint(const QString& l_oName, const QRect& l_oR) const
+QPointF cSpriteEditCanvas::f_PivotPoint(const QString& l_oName, const QRect& l_oR) const
 {
-    const atlas::SpriteDef l_oD = m_pDoc->f_SpriteDef(l_oName);
+    const atlas::sSpriteDef l_oD = m_pDoc->f_SpriteDef(l_oName);
     const float* l_pPv = l_oD.m_bHasPivot ? l_oD.m_arrPivot : m_pDoc->f_Project().m_oSettings.m_arrDefaultPivot;
     return QPointF(l_oR.x() + l_pPv[0] * l_oR.width(), l_oR.y() + l_pPv[1] * l_oR.height());
 }
 
-int SpriteEditCanvas::f_ChildAt(const QVector<Child>& l_oKids, const QPointF& l_oC) const
+int cSpriteEditCanvas::f_ChildAt(const QVector<sChild>& l_oKids, const QPointF& l_oC) const
 {
     int l_iBest = -1;
     for (int l_iI = 0; l_iI < l_oKids.size(); l_iI++) {
@@ -102,7 +102,7 @@ int SpriteEditCanvas::f_ChildAt(const QVector<Child>& l_oKids, const QPointF& l_
     return l_iBest;
 }
 
-QPointF SpriteEditCanvas::f_HandlePos(const QRect& l_oR, int l_iHandle) const
+QPointF cSpriteEditCanvas::f_HandlePos(const QRect& l_oR, int l_iHandle) const
 {
     const QRectF l_oW = f_ToWidget(QRectF(l_oR));
     switch (l_iHandle) {
@@ -117,16 +117,16 @@ QPointF SpriteEditCanvas::f_HandlePos(const QRect& l_oR, int l_iHandle) const
     }
 }
 
-int SpriteEditCanvas::f_HandleAt(const QRect& l_oR, const QPointF& l_oPos) const
+int cSpriteEditCanvas::f_HandleAt(const QRect& l_oR, const QPointF& l_oPos) const
 {
     for (int l_iH = 0; l_iH < 8; l_iH++)
         if ((f_HandlePos(l_oR, l_iH) - l_oPos).manhattanLength() <= g_dGrabDistance * 1.5) return l_iH;
     return -1;
 }
 
-int SpriteEditCanvas::f_SplitAt(const QPointF& l_oPos) const
+int cSpriteEditCanvas::f_SplitAt(const QPointF& l_oPos) const
 {
-    const atlas::SpriteDef l_oD = m_pDoc->f_SpriteDef(f_Focus());
+    const atlas::sSpriteDef l_oD = m_pDoc->f_SpriteDef(f_Focus());
     if (!l_oD.m_bHasSplit) return -1;
     const QRectF l_oFr = f_ToWidget(QRectF(f_FocusRect()));
     if (!l_oFr.adjusted(-g_dGrabDistance, -g_dGrabDistance, g_dGrabDistance, g_dGrabDistance).contains(l_oPos)) return -1;
@@ -140,7 +140,7 @@ int SpriteEditCanvas::f_SplitAt(const QPointF& l_oPos) const
     return -1;
 }
 
-QRect SpriteEditCanvas::f_ClampToImage(QRect l_oR) const
+QRect cSpriteEditCanvas::f_ClampToImage(QRect l_oR) const
 {
     l_oR = l_oR.normalized();
     l_oR = l_oR.intersected(QRect(QPoint(0, 0), m_oImage.size()));
@@ -150,21 +150,21 @@ QRect SpriteEditCanvas::f_ClampToImage(QRect l_oR) const
 // ---- painting -----------------------------------------------------------------------------------
 
 #if TOMS_ATLAS_GAME_RENDERER
-SpriteEditCanvas::~SpriteEditCanvas() { f_ReleaseGameRenderer(); }
+cSpriteEditCanvas::~cSpriteEditCanvas() { f_ReleaseGameRenderer(); }
 
-void SpriteEditCanvas::f_PaintGameScene(const GameScene& l_oS)
+void cSpriteEditCanvas::f_PaintGameScene(const sGameScene& l_oS)
 {
     if (m_oImage.isNull()) return;
     l_oS.f_Image(m_oTex.f_Cached(QStringLiteral("sprite"), m_oImage), f_ToWidget(QRectF(QPointF(0, 0), QSizeF(m_oImage.size()))));
 }
 #else
-SpriteEditCanvas::~SpriteEditCanvas() = default;
+SpriteEditCanvas::~cSpriteEditCanvas() = default;
 static bool overGameScene() { return false; }
 #endif
 
-void SpriteEditCanvas::f_PaintContent(QPainter& l_oP)
+void cSpriteEditCanvas::f_PaintContent(QPainter& l_oP)
 {
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     if (m_oImage.isNull()) {
         l_oP.setPen(palette().color(QPalette::PlaceholderText));
         l_oP.drawText(rect(), Qt::AlignCenter, m_oTarget.isEmpty() ? tr("Select a sprite to edit") : tr("Building…"));
@@ -187,11 +187,11 @@ void SpriteEditCanvas::f_PaintContent(QPainter& l_oP)
 
     const QStringList& l_oSelection = m_pDoc->f_Selection();
     const QString l_oCur = f_Focus();
-    const QVector<Child> l_oKids = f_Children();
+    const QVector<sChild> l_oKids = f_Children();
     const QFontMetrics l_oFm(font());
-    for (const Child& l_oC : l_oKids) {
+    for (const sChild& l_oC : l_oKids) {
         QRect l_oR = l_oC.m_oRect;
-        if ((m_eDrag == Drag::Move || m_eDrag == Drag::Resize) && l_oC.m_oName == m_oDragName) l_oR = m_oLiveRect;
+        if ((m_eDrag == eDrag::Move || m_eDrag == eDrag::Resize) && l_oC.m_oName == m_oDragName) l_oR = m_oLiveRect;
         const QRectF l_oW = f_ToWidget(QRectF(l_oR));
         const bool l_bSel = l_oSelection.contains(l_oC.m_oName);
         l_oP.setBrush(Qt::NoBrush);
@@ -213,11 +213,11 @@ void SpriteEditCanvas::f_PaintContent(QPainter& l_oP)
     }
 
     // 9-slice guides of the focus sprite.
-    const atlas::SpriteDef l_oFd = m_pDoc->f_SpriteDef(l_oCur);
-    const QRect l_oFr = (m_eDrag == Drag::Move || m_eDrag == Drag::Resize) && m_oDragName == l_oCur ? m_oLiveRect : f_FocusRect();
+    const atlas::sSpriteDef l_oFd = m_pDoc->f_SpriteDef(l_oCur);
+    const QRect l_oFr = (m_eDrag == eDrag::Move || m_eDrag == eDrag::Resize) && m_oDragName == l_oCur ? m_oLiveRect : f_FocusRect();
     if (l_oFd.m_bHasSplit) {
         int l_arrS[4];
-        for (int l_iI = 0; l_iI < 4; l_iI++) l_arrS[l_iI] = m_eDrag == Drag::Split ? m_arrLiveSplit[l_iI] : l_oFd.m_arrSplit[l_iI];
+        for (int l_iI = 0; l_iI < 4; l_iI++) l_arrS[l_iI] = m_eDrag == eDrag::Split ? m_arrLiveSplit[l_iI] : l_oFd.m_arrSplit[l_iI];
         const QRectF l_oW = f_ToWidget(QRectF(l_oFr));
         const double l_dZ = f_Zoom();
         l_oP.setPen(QPen(l_oTc.m_oSlice, 1, Qt::DashLine));
@@ -227,7 +227,7 @@ void SpriteEditCanvas::f_PaintContent(QPainter& l_oP)
         l_oP.drawLine(QLineF(l_dXr, l_oW.top(), l_dXr, l_oW.bottom()));
         l_oP.drawLine(QLineF(l_oW.left(), l_dYt, l_oW.right(), l_dYt));
         l_oP.drawLine(QLineF(l_oW.left(), l_dYb, l_oW.right(), l_dYb));
-        if (m_eDrag == Drag::Split)
+        if (m_eDrag == eDrag::Split)
             f_DrawLabel(l_oP, l_oW.bottomLeft() + QPointF(0, 6), tr("9-slice  L %1  R %2  T %3  B %4").arg(l_arrS[0]).arg(l_arrS[1]).arg(l_arrS[2]).arg(l_arrS[3]));
     }
 
@@ -246,7 +246,7 @@ void SpriteEditCanvas::f_PaintContent(QPainter& l_oP)
     // Pivot of the focus sprite.
     {
         QPointF l_oPv = f_PivotPoint(l_oCur, l_oFr);
-        if (m_eDrag == Drag::Pivot) l_oPv = QPointF(l_oFr.x() + m_oLivePivot.x() * l_oFr.width(), l_oFr.y() + m_oLivePivot.y() * l_oFr.height());
+        if (m_eDrag == eDrag::Pivot) l_oPv = QPointF(l_oFr.x() + m_oLivePivot.x() * l_oFr.width(), l_oFr.y() + m_oLivePivot.y() * l_oFr.height());
         const QPointF l_oW = f_ToWidget(l_oPv);
         l_oP.setRenderHint(QPainter::Antialiasing);
         l_oP.setPen(QPen(QColor(0, 0, 0, 160), 3));
@@ -257,14 +257,14 @@ void SpriteEditCanvas::f_PaintContent(QPainter& l_oP)
         l_oP.drawLine(QLineF(l_oW.x() - 10, l_oW.y(), l_oW.x() + 10, l_oW.y()));
         l_oP.drawLine(QLineF(l_oW.x(), l_oW.y() - 10, l_oW.x(), l_oW.y() + 10));
         l_oP.setRenderHint(QPainter::Antialiasing, false);
-        if (m_eDrag == Drag::Pivot)
+        if (m_eDrag == eDrag::Pivot)
             f_DrawLabel(l_oP, l_oW + QPointF(12, 8), tr("pivot %1, %2").arg(m_oLivePivot.x(), 0, 'f', 3).arg(m_oLivePivot.y(), 0, 'f', 3));
     }
 
     // The rect being drawn or changed, with its numbers.
-    if (m_eDrag == Drag::Create || m_eDrag == Drag::Move || m_eDrag == Drag::Resize) {
+    if (m_eDrag == eDrag::Create || m_eDrag == eDrag::Move || m_eDrag == eDrag::Resize) {
         const QRectF l_oW = f_ToWidget(QRectF(m_oLiveRect));
-        if (m_eDrag == Drag::Create) {
+        if (m_eDrag == eDrag::Create) {
             l_oP.setPen(QPen(l_oTc.m_oSelection, 1, Qt::DashLine));
             l_oP.setBrush(Qt::NoBrush);
             l_oP.drawRect(l_oW);
@@ -283,7 +283,7 @@ void SpriteEditCanvas::f_PaintContent(QPainter& l_oP)
 
 // ---- mouse --------------------------------------------------------------------------------------
 
-void SpriteEditCanvas::f_UpdateCursor(const QPointF& l_oPos)
+void cSpriteEditCanvas::f_UpdateCursor(const QPointF& l_oPos)
 {
     if (f_IsPanning()) return;
     const QString l_oCur = f_Focus();
@@ -299,7 +299,7 @@ void SpriteEditCanvas::f_UpdateCursor(const QPointF& l_oPos)
     else setCursor(Qt::CrossCursor);
 }
 
-void SpriteEditCanvas::mousePressEvent(QMouseEvent* l_pE)
+void cSpriteEditCanvas::mousePressEvent(QMouseEvent* l_pE)
 {
     if (f_PanPress(l_pE)) return;
     if (l_pE->button() != Qt::LeftButton || m_oImage.isNull()) return;
@@ -309,30 +309,30 @@ void SpriteEditCanvas::mousePressEvent(QMouseEvent* l_pE)
     const QRect l_oFr = f_FocusRect();
 
     if ((f_ToWidget(f_PivotPoint(l_oCur, l_oFr)) - l_oPos).manhattanLength() <= g_dGrabDistance * 1.5) {
-        m_eDrag = Drag::Pivot;
+        m_eDrag = eDrag::Pivot;
         m_oDragName = l_oCur;
         const QPointF l_oPv = f_PivotPoint(l_oCur, l_oFr);
         m_oLivePivot = QPointF((l_oPv.x() - l_oFr.x()) / std::max(1, l_oFr.width()), (l_oPv.y() - l_oFr.y()) / std::max(1, l_oFr.height()));
         return;
     }
     if (const int l_iS = f_SplitAt(l_oPos); l_iS >= 0) {
-        m_eDrag = Drag::Split;
+        m_eDrag = eDrag::Split;
         m_oDragName = l_oCur;
         m_iSplitSide = l_iS;
-        const atlas::SpriteDef l_oD = m_pDoc->f_SpriteDef(l_oCur);
+        const atlas::sSpriteDef l_oD = m_pDoc->f_SpriteDef(l_oCur);
         std::copy(l_oD.m_arrSplit, l_oD.m_arrSplit + 4, m_arrLiveSplit);
         return;
     }
     if (l_oCur != m_oTarget) {
         if (const int l_iH = f_HandleAt(l_oFr, l_oPos); l_iH >= 0) {
-            m_eDrag = Drag::Resize;
+            m_eDrag = eDrag::Resize;
             m_oDragName = l_oCur;
             m_iHandle = l_iH;
             m_oStartRect = m_oLiveRect = l_oFr;
             return;
         }
     }
-    const QVector<Child> l_oKids = f_Children();
+    const QVector<sChild> l_oKids = f_Children();
     const int l_iHit = f_ChildAt(l_oKids, m_oPressContent);
     if (l_iHit >= 0) {
         const QString l_oName = l_oKids[l_iHit].m_oName;
@@ -344,42 +344,42 @@ void SpriteEditCanvas::mousePressEvent(QMouseEvent* l_pE)
             return;
         }
         m_pDoc->f_SetSelection({l_oName});
-        m_eDrag = Drag::Move;
+        m_eDrag = eDrag::Move;
         m_oDragName = l_oName;
         m_oStartRect = m_oLiveRect = l_oKids[l_iHit].m_oRect;
         return;
     }
     // Empty pixels: start a new child rect (and leave the target as the current sprite).
     m_pDoc->f_SetSelection({m_oTarget});
-    m_eDrag = Drag::Create;
+    m_eDrag = eDrag::Create;
     const QPoint l_oP0(int(std::lround(m_oPressContent.x())), int(std::lround(m_oPressContent.y())));
     m_oStartRect = QRect(l_oP0, QSize(0, 0));
     m_oLiveRect = QRect();
 }
 
-void SpriteEditCanvas::mouseMoveEvent(QMouseEvent* l_pE)
+void cSpriteEditCanvas::mouseMoveEvent(QMouseEvent* l_pE)
 {
     if (f_PanMove(l_pE)) return;
     const QPointF l_oC = f_ToContent(l_pE->position());
     const QPoint l_oG(int(std::lround(l_oC.x())), int(std::lround(l_oC.y())));   // nearest pixel edge
     const QSize l_oImg = m_oImage.size();
     switch (m_eDrag) {
-    case Drag::None:
+    case eDrag::None:
         f_UpdateCursor(l_pE->position());
         return;
-    case Drag::Create: {
+    case eDrag::Create: {
         const QPoint l_oA = m_oStartRect.topLeft();
         m_oLiveRect = f_ClampToImage(QRect(QPoint(std::min(l_oA.x(), l_oG.x()), std::min(l_oA.y(), l_oG.y())),
                                         QPoint(std::max(l_oA.x(), l_oG.x()) - 1, std::max(l_oA.y(), l_oG.y()) - 1)));
         break;
     }
-    case Drag::Move: {
+    case eDrag::Move: {
         const int l_iDx = std::clamp(int(std::lround(l_oC.x() - m_oPressContent.x())), -m_oStartRect.x(), l_oImg.width() - m_oStartRect.right() - 1);
         const int l_iDy = std::clamp(int(std::lround(l_oC.y() - m_oPressContent.y())), -m_oStartRect.y(), l_oImg.height() - m_oStartRect.bottom() - 1);
         m_oLiveRect = m_oStartRect.translated(l_iDx, l_iDy);
         break;
     }
-    case Drag::Resize: {
+    case eDrag::Resize: {
         // Edges as exclusive coordinates, so a rect can never collapse below one pixel.
         int l_iL = m_oStartRect.x(), l_iT = m_oStartRect.y(), l_iR = m_oStartRect.x() + m_oStartRect.width(), l_iB = m_oStartRect.y() + m_oStartRect.height();
         const int l_iGx = std::clamp(l_oG.x(), 0, l_oImg.width()), l_iGy = std::clamp(l_oG.y(), 0, l_oImg.height());
@@ -390,14 +390,14 @@ void SpriteEditCanvas::mouseMoveEvent(QMouseEvent* l_pE)
         m_oLiveRect = QRect(l_iL, l_iT, l_iR - l_iL, l_iB - l_iT);
         break;
     }
-    case Drag::Pivot: {
+    case eDrag::Pivot: {
         const QRect l_oFr = f_FocusRect();
         // Half-pixel steps: the centre of an odd-sized sprite stays reachable.
         const double l_dPx = std::round(l_oC.x() * 2) / 2, l_dPy = std::round(l_oC.y() * 2) / 2;
         m_oLivePivot = QPointF((l_dPx - l_oFr.x()) / std::max(1, l_oFr.width()), (l_dPy - l_oFr.y()) / std::max(1, l_oFr.height()));
         break;
     }
-    case Drag::Split: {
+    case eDrag::Split: {
         const QRect l_oFr = f_FocusRect();
         int* l_pS = m_arrLiveSplit;
         switch (m_iSplitSide) {
@@ -412,7 +412,7 @@ void SpriteEditCanvas::mouseMoveEvent(QMouseEvent* l_pE)
     update();
 }
 
-void SpriteEditCanvas::mouseReleaseEvent(QMouseEvent* l_pE)
+void cSpriteEditCanvas::mouseReleaseEvent(QMouseEvent* l_pE)
 {
     if (f_PanRelease(l_pE)) {
         f_UpdateCursor(l_pE->position());
@@ -420,19 +420,19 @@ void SpriteEditCanvas::mouseReleaseEvent(QMouseEvent* l_pE)
     }
     if (l_pE->button() != Qt::LeftButton) return;
     f_CommitDrag();
-    m_eDrag = Drag::None;
+    m_eDrag = eDrag::None;
     update();
 }
 
-void SpriteEditCanvas::f_CommitDrag()
+void cSpriteEditCanvas::f_CommitDrag()
 {
     switch (m_eDrag) {
-    case Drag::None:
+    case eDrag::None:
         break;
-    case Drag::Create: {
+    case eDrag::Create: {
         if (m_oLiveRect.width() < 1 || m_oLiveRect.height() < 1) break;
         const QRect l_oR = m_oLiveRect;
-        m_eDrag = Drag::None;   // the dialog below runs an event loop: no live drag meanwhile
+        m_eDrag = eDrag::None;   // the dialog below runs an event loop: no live drag meanwhile
         QString l_oBase = m_oTarget + QStringLiteral("_%1").arg(f_Children().size());
         bool l_bOk = false;
         const QString l_oName = QInputDialog::getText(this, tr("New Child Sprite"),
@@ -446,41 +446,41 @@ void SpriteEditCanvas::f_CommitDrag()
         m_pDoc->f_AddChildren(m_oTarget, {{l_oName, f_ToIRect(l_oR)}}, tr("New child %1").arg(l_oName));
         break;
     }
-    case Drag::Move:
-    case Drag::Resize:
+    case eDrag::Move:
+    case eDrag::Resize:
         if (m_oLiveRect != m_oStartRect) {
-            const atlas::IRect l_oR = f_ToIRect(m_oLiveRect);
-            m_pDoc->f_EditSprites({m_oDragName}, m_eDrag == Drag::Move ? tr("Move %1").arg(m_oDragName) : tr("Resize %1").arg(m_oDragName),
-                               [&](atlas::SpriteDef& l_oD) { l_oD.m_oRect = l_oR; });
+            const atlas::sIRect l_oR = f_ToIRect(m_oLiveRect);
+            m_pDoc->f_EditSprites({m_oDragName}, m_eDrag == eDrag::Move ? tr("Move %1").arg(m_oDragName) : tr("Resize %1").arg(m_oDragName),
+                               [&](atlas::sSpriteDef& l_oD) { l_oD.m_oRect = l_oR; });
         }
         break;
-    case Drag::Pivot: {
+    case eDrag::Pivot: {
         const QPointF l_oPv = m_oLivePivot;
-        m_pDoc->f_EditSprites({m_oDragName}, tr("Move pivot of %1").arg(m_oDragName), [&](atlas::SpriteDef& l_oD) {
+        m_pDoc->f_EditSprites({m_oDragName}, tr("Move pivot of %1").arg(m_oDragName), [&](atlas::sSpriteDef& l_oD) {
             l_oD.m_bHasPivot = true;
             l_oD.m_arrPivot[0] = float(l_oPv.x());
             l_oD.m_arrPivot[1] = float(l_oPv.y());
         });
         break;
     }
-    case Drag::Split: {
+    case eDrag::Split: {
         const int* l_pS = m_arrLiveSplit;
         m_pDoc->f_EditSprites({m_oDragName}, tr("9-slice of %1").arg(m_oDragName),
-                           [&](atlas::SpriteDef& l_oD) { std::copy(l_pS, l_pS + 4, l_oD.m_arrSplit); });
+                           [&](atlas::sSpriteDef& l_oD) { std::copy(l_pS, l_pS + 4, l_oD.m_arrSplit); });
         break;
     }
     }
 }
 
-void SpriteEditCanvas::mouseDoubleClickEvent(QMouseEvent* l_pE)
+void cSpriteEditCanvas::mouseDoubleClickEvent(QMouseEvent* l_pE)
 {
     if (l_pE->button() != Qt::LeftButton) return;
-    const QVector<Child> l_oKids = f_Children();
+    const QVector<sChild> l_oKids = f_Children();
     const int l_iHit = f_ChildAt(l_oKids, f_ToContent(l_pE->position()));
     if (l_iHit >= 0) f_SetTarget(l_oKids[l_iHit].m_oName);   // edit inside the child
 }
 
-void SpriteEditCanvas::f_Nudge(int l_iDx, int l_iDy)
+void cSpriteEditCanvas::f_Nudge(int l_iDx, int l_iDy)
 {
     const QString l_oCur = f_Focus();
     if (l_oCur == m_oTarget) return;
@@ -488,19 +488,19 @@ void SpriteEditCanvas::f_Nudge(int l_iDx, int l_iDy)
     const QRect l_oMoved = l_oR.translated(std::clamp(l_iDx, -l_oR.x(), m_oImage.width() - l_oR.right() - 1),
                                      std::clamp(l_iDy, -l_oR.y(), m_oImage.height() - l_oR.bottom() - 1));
     if (l_oMoved == l_oR) return;
-    m_pDoc->f_EditSprites({l_oCur}, tr("Move %1").arg(l_oCur), [&](atlas::SpriteDef& l_oD) { l_oD.m_oRect = f_ToIRect(l_oMoved); },
+    m_pDoc->f_EditSprites({l_oCur}, tr("Move %1").arg(l_oCur), [&](atlas::sSpriteDef& l_oD) { l_oD.m_oRect = f_ToIRect(l_oMoved); },
                        QStringLiteral("nudge"));
 }
 
-void SpriteEditCanvas::keyPressEvent(QKeyEvent* l_pE)
+void cSpriteEditCanvas::keyPressEvent(QKeyEvent* l_pE)
 {
     const int l_iStep = (l_pE->modifiers() & Qt::ShiftModifier) ? 10 : 1;
     switch (l_pE->key()) {
     case Qt::Key_Escape:
-        if (m_eDrag != Drag::None) {
-            m_eDrag = Drag::None;
+        if (m_eDrag != eDrag::None) {
+            m_eDrag = eDrag::None;
             update();
-        } else if (const atlas::SpriteDef l_oD = m_pDoc->f_SpriteDef(m_oTarget); l_oD.f_IsChild()) {
+        } else if (const atlas::sSpriteDef l_oD = m_pDoc->f_SpriteDef(m_oTarget); l_oD.f_IsChild()) {
             const QString l_oChild = m_oTarget;
             f_SetTarget(f_Qs(l_oD.m_strParent));
             m_pDoc->f_SetSelection({l_oChild});
@@ -513,13 +513,13 @@ void SpriteEditCanvas::keyPressEvent(QKeyEvent* l_pE)
     case Qt::Key_Up: f_Nudge(0, -l_iStep); return;
     case Qt::Key_Down: f_Nudge(0, l_iStep); return;
     default:
-        CanvasView::keyPressEvent(l_pE);
+        cCanvasView::keyPressEvent(l_pE);
     }
 }
 
-void SpriteEditCanvas::contextMenuEvent(QContextMenuEvent* l_pE)
+void cSpriteEditCanvas::contextMenuEvent(QContextMenuEvent* l_pE)
 {
-    const QVector<Child> l_oKids = f_Children();
+    const QVector<sChild> l_oKids = f_Children();
     const int l_iHit = f_ChildAt(l_oKids, f_ToContent(l_pE->pos()));
     if (l_iHit >= 0 && !m_pDoc->f_Selection().contains(l_oKids[l_iHit].m_oName)) m_pDoc->f_SetSelection({l_oKids[l_iHit].m_oName});
     else if (l_iHit < 0) m_pDoc->f_SetSelection({m_oTarget});

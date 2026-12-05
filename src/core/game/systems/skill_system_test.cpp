@@ -11,13 +11,13 @@ static int g_iChecks = 0, g_iFails = 0;
 int main() {
     // 1. SkillDefinition JSON round-trip.
     {
-        SkillDefinition l_oD;
+        sSkillDefinition l_oD;
         l_oD.m_strId = "s_yinqi_1"; l_oD.m_strLineage = "yinqi"; l_oD.m_iTier = 1; l_oD.m_iCost = 1;
         l_oD.m_vRequires = {"s_yinqi"};
         l_oD.m_jName = "Qi Drawing: Piercing"; l_oD.m_jDesc = "deepens it";
         l_oD.m_iStatAtk = 2; l_oD.m_iStatDef = 0;
         auto l_jJ = f_ToJson(l_oD);
-        SkillDefinition l_oD2 = f_SkillFromJson(l_jJ);
+        sSkillDefinition l_oD2 = f_SkillFromJson(l_jJ);
         CHECK(l_oD2.m_strId == "s_yinqi_1" && l_oD2.m_strLineage == "yinqi", "round-trip: id/lineage");
         CHECK(l_oD2.m_iTier == 1 && l_oD2.m_iCost == 1, "round-trip: tier/cost");
         CHECK(l_oD2.m_vRequires.size() == 1 && l_oD2.m_vRequires[0] == "s_yinqi", "round-trip: requires");
@@ -26,7 +26,7 @@ int main() {
     // A file that keys by id but doesn't repeat "id" inside the object still gets one (loadSkillDefs).
     {
         nlohmann::json l_jNoId = { {"lineage","yuqi"}, {"tier",0}, {"cost",0} };
-        SkillDefinition l_oD = f_SkillFromJson(l_jNoId);
+        sSkillDefinition l_oD = f_SkillFromJson(l_jNoId);
         CHECK(l_oD.m_strId.empty(), "skillFromJson alone leaves a missing id empty -- loadSkillDefs is what backfills it");
     }
     // Malformed input never throws / crashes -- fail-soft like every other *FromJson in this project.

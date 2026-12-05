@@ -18,7 +18,7 @@
 
 namespace toms::gltf {
 
-struct Environment {
+struct sEnvironment {
     static constexpr int m_iRoughLevels = 6;   // mips 0..5: roughness 0, 0.2, .. 1
     int m_iFaceSize = 0;                        // mip 0's face edge (a power of two)
     // faces[mip * 6 + face]: (faceSize >> mip)^2 linear RGB floats, rows top first. Every mip down to 1 x 1.
@@ -32,20 +32,20 @@ struct Environment {
 };
 
 // An equirectangular picture, 3 floats (linear RGB) a pixel, rows top first (what stbi_loadf gives).
-struct Equirect {
+struct sEquirect {
     int m_iWidth = 0, m_iHeight = 0;
     std::vector<float> m_vRgb;
 };
 
 // Reads a Radiance .hdr (through the vfs, so any file name works). False and why.
-bool f_LoadEquirect(const std::string& l_strPath, Equirect& l_oOut, std::string* l_pError = nullptr);
-bool f_LoadEquirectFromMemory(const void* l_pData, size_t l_nSize, Equirect& l_oOut, std::string* l_pError = nullptr);
+bool f_LoadEquirect(const std::string& l_strPath, sEquirect& l_oOut, std::string* l_pError = nullptr);
+bool f_LoadEquirectFromMemory(const void* l_pData, size_t l_nSize, sEquirect& l_oOut, std::string* l_pError = nullptr);
 
 // The prefiltered cubemap and the diffuse terms. samples: GGX samples per texel of the blurred levels.
-Environment f_PrefilterEnvironment(const Equirect& l_oPicture, int l_iFaceSize = 256, int l_iSamples = 48);
+sEnvironment f_PrefilterEnvironment(const sEquirect& l_oPicture, int l_iFaceSize = 256, int l_iSamples = 48);
 
 // Fills env.m_vHalfFaces from m_vFaces (values clamped to 0 .. 60000, NaN -> 0).
-void f_PackHalf(Environment& l_oEnv);
+void f_PackHalf(sEnvironment& l_oEnv);
 uint16_t f_HalfFromFloat(float l_fV);
 
 // The direction of a point of a cube face; s, t in -1..1 (t = -1: the face's top row).

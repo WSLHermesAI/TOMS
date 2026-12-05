@@ -20,18 +20,18 @@
 #include "render_iface.h"
 
 namespace toms {
-namespace res { class AnimRes; }
+namespace res { class cAnimRes; }
 
-struct FighterLook {
+struct sFighterLook {
     std::string m_strRender = "2d";           // "2d" | "3d"
     std::string m_strCharacter, m_strHeld;    // 2d: the .anim files (paths under assets/media)
     std::string m_strModel;                   // 3d: the .glb
     bool f_Is3d() const { return m_strRender == "3d"; }
 };
 
-class FighterView {
+class cFighterView {
 public:
-    virtual ~FighterView() = default;
+    virtual ~cFighterView() = default;
     virtual bool f_Has(const std::string& l_strClip) const = 0;
     // Plays the clip (from the start when `l_bRestart` or when another clip is playing). False: no such clip (the view
     // keeps what it was playing).
@@ -41,17 +41,17 @@ public:
     virtual bool f_Finished() const = 0;             // a one-shot clip played out (a loop never is)
     virtual void f_Update(int l_iDtMs) = 0;
     // In the fighter's box (x, y, w, h: screen pixels), the feet at its bottom centre.
-    virtual void f_Draw(IRenderer* l_pRen, const glm::vec4& l_v4Box) const = 0;
+    virtual void f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Box) const = 0;
 };
 
 // 2D: a character clip (+ a held clip at its hand) from .anim files, the anim editor's (CharacterRig).
-class AnimFighterView : public FighterView {
+class cAnimFighterView : public cFighterView {
 public:
     // l_fnFit: the clip made for any character, fitted to this one (Game::fitClipToCharacter: its sprite in the "body"
     // node); none = as drawn. l_fUnitsTall: the clip units drawn at the box's height (the player's clips: 32); the
     // monsters' instead fill the box with their sprite's longer side (l_bBoxSide).
-    using Fit = std::function<anim::Clip(const anim::Clip&)>;
-    AnimFighterView(std::shared_ptr<res::AnimRes> l_spCharacter, std::shared_ptr<res::AnimRes> l_spHeld, Fit l_fnFit,
+    using Fit = std::function<anim::sClip(const anim::sClip&)>;
+    cAnimFighterView(std::shared_ptr<res::cAnimRes> l_spCharacter, std::shared_ptr<res::cAnimRes> l_spHeld, Fit l_fnFit,
                     float l_fUnitsTall, bool l_bBoxSide = false);
     bool f_Has(const std::string& l_strClip) const override;
     bool f_Play(const std::string& l_strClip, bool l_bRestart) override;
@@ -59,15 +59,15 @@ public:
     const std::string& f_Clip() const override { return m_strClip; }
     bool f_Finished() const override { return m_oRig.f_Finished(); }
     void f_Update(int l_iDtMs) override;
-    void f_Draw(IRenderer* l_pRen, const glm::vec4& l_v4Box) const override;
+    void f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Box) const override;
 
 private:
-    std::shared_ptr<res::AnimRes> m_spCharacter, m_spHeld;
+    std::shared_ptr<res::cAnimRes> m_spCharacter, m_spHeld;
     Fit m_fnFit;
     float m_fUnits;
     bool m_bBoxSide;
-    anim::Clip m_oFitted;
-    anim::CharacterRig m_oRig;
+    anim::sClip m_oFitted;
+    anim::cCharacterRig m_oRig;
     std::string m_strClip;
 };
 

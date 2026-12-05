@@ -19,24 +19,24 @@
 
 namespace toms {
 
-class TimedTrack {
+class cTimedTrack {
 public:
-    enum class Grade { None, Perfect, Good, Miss };
-    struct Point { int m_iAppearMs = 0, m_iDueMs = 0; Grade m_eResult = Grade::None; int m_iOffsetMs = 0; };
-    struct Tap { Grade m_eGrade = Grade::Miss; int m_iIndex = -1; int m_iOffsetMs = 0; };   // offset: tap time - due (+ late)
+    enum class eGrade { None, Perfect, Good, Miss };
+    struct sPoint { int m_iAppearMs = 0, m_iDueMs = 0; eGrade m_eResult = eGrade::None; int m_iOffsetMs = 0; };
+    struct sTap { eGrade m_eGrade = eGrade::Miss; int m_iIndex = -1; int m_iOffsetMs = 0; };   // offset: tap time - due (+ late)
 
     // perfectMs / goodMs: how far from the due time a tap still counts (each side). DEX widens them (the caller).
-    TimedTrack(int l_iPerfectMs = 40, int l_iGoodMs = 110, bool l_bOrdered = true)
+    cTimedTrack(int l_iPerfectMs = 40, int l_iGoodMs = 110, bool l_bOrdered = true)
         : m_iPerfectMs(l_iPerfectMs), m_iGoodMs(l_iGoodMs < l_iPerfectMs ? l_iPerfectMs : l_iGoodMs), m_bOrdered(l_bOrdered) {}
 
     int f_Add(int l_iAppearMs, int l_iDueMs);           // returns the point's index
     void f_Clear() { m_vPoints.clear(); m_iNowMs = 0; m_vMissedQueue.clear(); }
     void f_Update(int l_iDtMs);                      // advances the clock; points past their window become missed
-    Tap f_Tap();                                  // a tap now: the nearest open point within the good window
+    sTap f_Tap();                                  // a tap now: the nearest open point within the good window
     std::vector<int> f_TakeMissed();              // points that became missed since the last call
 
     int f_Now() const { return m_iNowMs; }
-    const std::vector<Point>& f_Points() const { return m_vPoints; }
+    const std::vector<sPoint>& f_Points() const { return m_vPoints; }
     // How far point i has grown: 0 before it appears, 1 at its due time (more after, until it is judged).
     float f_Growth(int l_iI) const;
     bool f_Finished() const;                      // every point judged
@@ -44,9 +44,9 @@ public:
     int f_Perfects() const;
 
 private:
-    bool f_Open(const Point& l_oP) const { return l_oP.m_eResult == Grade::None; }
+    bool f_Open(const sPoint& l_oP) const { return l_oP.m_eResult == eGrade::None; }
     int f_NextOpen() const;
-    std::vector<Point> m_vPoints;
+    std::vector<sPoint> m_vPoints;
     std::vector<int> m_vMissedQueue;
     int m_iNowMs = 0;
     int m_iPerfectMs, m_iGoodMs;

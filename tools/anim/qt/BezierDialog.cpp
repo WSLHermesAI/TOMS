@@ -23,18 +23,18 @@ namespace {
 // y may overshoot (back-like curves), so the box shows -1..2.
 constexpr double g_dYMin = -1.0, g_dYMax = 2.0;
 
-struct Preset {
+struct sPreset {
     const char* m_pszName;
     float m_arrB[4];
 };
-const Preset g_arrPresets[] = {
+const sPreset g_arrPresets[] = {
     {"ease", {0.25f, 0.1f, 0.25f, 1.0f}},       {"ease-in", {0.42f, 0.0f, 1.0f, 1.0f}},
     {"ease-out", {0.0f, 0.0f, 0.58f, 1.0f}},    {"ease-in-out", {0.42f, 0.0f, 0.58f, 1.0f}},
     {"overshoot", {0.34f, 1.56f, 0.64f, 1.0f}}, {"anticipate", {0.36f, -0.4f, 0.6f, 1.0f}},
 };
 }  // namespace
 
-BezierCurveEdit::BezierCurveEdit(QWidget* l_pParent)
+cBezierCurveEdit::cBezierCurveEdit(QWidget* l_pParent)
     : QWidget(l_pParent)
     , m_pTimer(new QTimer(this))
 {
@@ -47,33 +47,33 @@ BezierCurveEdit::BezierCurveEdit(QWidget* l_pParent)
     m_pTimer->start(16);
 }
 
-void BezierCurveEdit::f_SetBezier(const float l_arrB[4])
+void cBezierCurveEdit::f_SetBezier(const float l_arrB[4])
 {
     std::copy(l_arrB, l_arrB + 4, m_arrB);
     update();
 }
 
-QRectF BezierCurveEdit::f_Box() const
+QRectF cBezierCurveEdit::f_Box() const
 {
     const double l_dS = std::min(width(), height()) - 24;
     return QRectF((width() - l_dS) / 2, (height() - l_dS) / 2, l_dS, l_dS);
 }
 
-QPointF BezierCurveEdit::f_ToWidget(double l_dX, double l_dY) const
+QPointF cBezierCurveEdit::f_ToWidget(double l_dX, double l_dY) const
 {
     const QRectF l_oB = f_Box();
     return QPointF(l_oB.left() + l_dX * l_oB.width(), l_oB.bottom() - (l_dY - g_dYMin) / (g_dYMax - g_dYMin) * l_oB.height());
 }
 
-QPointF BezierCurveEdit::f_FromWidget(const QPointF& l_oW) const
+QPointF cBezierCurveEdit::f_FromWidget(const QPointF& l_oW) const
 {
     const QRectF l_oB = f_Box();
     return QPointF((l_oW.x() - l_oB.left()) / l_oB.width(), g_dYMin + (l_oB.bottom() - l_oW.y()) / l_oB.height() * (g_dYMax - g_dYMin));
 }
 
-void BezierCurveEdit::paintEvent(QPaintEvent*)
+void cBezierCurveEdit::paintEvent(QPaintEvent*)
 {
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     QPainter l_oP(this);
     l_oP.setRenderHint(QPainter::Antialiasing);
     l_oP.fillRect(rect(), palette().color(QPalette::Base));
@@ -88,8 +88,8 @@ void BezierCurveEdit::paintEvent(QPaintEvent*)
     l_oP.drawLine(l_oP0, l_oH1);
     l_oP.drawLine(l_oP3, l_oH2);
     // The curve as the runtime evaluates it.
-    toms::anim::Ease l_oE;
-    l_oE.m_iKind = toms::anim::Ease::m_iBezier;
+    toms::anim::sEase l_oE;
+    l_oE.m_iKind = toms::anim::sEase::m_iBezier;
     std::copy(m_arrB, m_arrB + 4, l_oE.m_arrBezier);
     QPainterPath l_oPath(l_oP0);
     for (int l_iI = 1; l_iI <= 100; l_iI++) l_oPath.lineTo(f_ToWidget(l_iI / 100.0, l_oE.f_Apply(float(l_iI / 100.0))));
@@ -111,7 +111,7 @@ void BezierCurveEdit::paintEvent(QPaintEvent*)
     l_oP.drawEllipse(f_ToWidget(l_dT, l_dV), 3.5, 3.5);
 }
 
-void BezierCurveEdit::mousePressEvent(QMouseEvent* l_pE)
+void cBezierCurveEdit::mousePressEvent(QMouseEvent* l_pE)
 {
     const QPointF l_arrH[2] = {f_ToWidget(m_arrB[0], m_arrB[1]), f_ToWidget(m_arrB[2], m_arrB[3])};
     m_iDrag = -1;
@@ -119,7 +119,7 @@ void BezierCurveEdit::mousePressEvent(QMouseEvent* l_pE)
         if (std::hypot(l_pE->position().x() - l_arrH[l_iI].x(), l_pE->position().y() - l_arrH[l_iI].y()) < 10) m_iDrag = l_iI;
 }
 
-void BezierCurveEdit::mouseMoveEvent(QMouseEvent* l_pE)
+void cBezierCurveEdit::mouseMoveEvent(QMouseEvent* l_pE)
 {
     if (m_iDrag < 0) return;
     const QPointF l_oC = f_FromWidget(l_pE->position());
@@ -129,17 +129,17 @@ void BezierCurveEdit::mouseMoveEvent(QMouseEvent* l_pE)
     emit f_Changed();
 }
 
-void BezierCurveEdit::mouseReleaseEvent(QMouseEvent*) { m_iDrag = -1; }
+void cBezierCurveEdit::mouseReleaseEvent(QMouseEvent*) { m_iDrag = -1; }
 
-BezierDialog::BezierDialog(const toms::anim::Ease& l_oStart, QWidget* l_pParent)
+cBezierDialog::cBezierDialog(const toms::anim::sEase& l_oStart, QWidget* l_pParent)
     : QDialog(l_pParent)
-    , m_pCurve(new BezierCurveEdit(this))
+    , m_pCurve(new cBezierCurveEdit(this))
 {
     setWindowTitle(tr("Bezier Ease"));
-    if (l_oStart.m_iKind == toms::anim::Ease::m_iBezier) m_pCurve->f_SetBezier(l_oStart.m_arrBezier);
+    if (l_oStart.m_iKind == toms::anim::sEase::m_iBezier) m_pCurve->f_SetBezier(l_oStart.m_arrBezier);
     m_pPresets = new QComboBox(this);
     m_pPresets->addItem(tr("Presets…"));
-    for (const Preset& l_oPr : g_arrPresets) m_pPresets->addItem(QString::fromLatin1(l_oPr.m_pszName));
+    for (const sPreset& l_oPr : g_arrPresets) m_pPresets->addItem(QString::fromLatin1(l_oPr.m_pszName));
     connect(m_pPresets, &QComboBox::activated, this, [this](int l_iI) {
         if (l_iI <= 0) return;
         m_pCurve->f_SetBezier(g_arrPresets[l_iI - 1].m_arrB);
@@ -164,7 +164,7 @@ BezierDialog::BezierDialog(const toms::anim::Ease& l_oStart, QWidget* l_pParent)
             m_pCurve->f_SetBezier(l_arrB);
         });
     }
-    connect(m_pCurve, &BezierCurveEdit::f_Changed, this, &BezierDialog::f_SyncSpins);
+    connect(m_pCurve, &cBezierCurveEdit::f_Changed, this, &cBezierDialog::f_SyncSpins);
     auto* l_pButtons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(l_pButtons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(l_pButtons, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -180,17 +180,17 @@ BezierDialog::BezierDialog(const toms::anim::Ease& l_oStart, QWidget* l_pParent)
     f_SyncSpins();
 }
 
-void BezierDialog::f_SyncSpins()
+void cBezierDialog::f_SyncSpins()
 {
     m_bUpdating = true;
     for (int l_iI = 0; l_iI < 4; l_iI++) m_arrSpin[l_iI]->setValue(m_pCurve->f_Bezier()[l_iI]);
     m_bUpdating = false;
 }
 
-toms::anim::Ease BezierDialog::f_Ease() const
+toms::anim::sEase cBezierDialog::f_Ease() const
 {
-    toms::anim::Ease l_oE;
-    l_oE.m_iKind = toms::anim::Ease::m_iBezier;
+    toms::anim::sEase l_oE;
+    l_oE.m_iKind = toms::anim::sEase::m_iBezier;
     std::copy(m_pCurve->f_Bezier(), m_pCurve->f_Bezier() + 4, l_oE.m_arrBezier);
     return l_oE;
 }
@@ -205,7 +205,7 @@ void f_Fill(QComboBox* l_pCombo)
     l_pCombo->setMaxVisibleItems(20);
 }
 
-void f_Show(QComboBox* l_pCombo, const toms::anim::Ease* l_pE)
+void f_Show(QComboBox* l_pCombo, const toms::anim::sEase* l_pE)
 {
     const QSignalBlocker l_oBlock(l_pCombo);
     const int l_iBezierItem = l_pCombo->count() - 1;
@@ -215,7 +215,7 @@ void f_Show(QComboBox* l_pCombo, const toms::anim::Ease* l_pE)
         l_pCombo->setItemText(l_iBezierItem, QObject::tr("Bezier…"));
         return;
     }
-    if (l_pE->m_iKind == toms::anim::Ease::m_iBezier) {
+    if (l_pE->m_iKind == toms::anim::sEase::m_iBezier) {
         l_pCombo->setItemText(l_iBezierItem, QString::fromStdString(animed::f_FormatEase(*l_pE)));
         l_pCombo->setCurrentIndex(l_iBezierItem);
     } else {
@@ -224,11 +224,11 @@ void f_Show(QComboBox* l_pCombo, const toms::anim::Ease* l_pE)
     }
 }
 
-bool f_Picked(QComboBox* l_pCombo, int l_iIndex, const toms::anim::Ease& l_oCurrent, QWidget* l_pParent, toms::anim::Ease& l_oOut)
+bool f_Picked(QComboBox* l_pCombo, int l_iIndex, const toms::anim::sEase& l_oCurrent, QWidget* l_pParent, toms::anim::sEase& l_oOut)
 {
     if (l_iIndex < 0) return false;
     if (l_iIndex == l_pCombo->count() - 1) {
-        BezierDialog l_oDlg(l_oCurrent, l_pParent);
+        cBezierDialog l_oDlg(l_oCurrent, l_pParent);
         if (l_oDlg.exec() != QDialog::Accepted) {
             f_Show(l_pCombo, &l_oCurrent);
             return false;
@@ -236,7 +236,7 @@ bool f_Picked(QComboBox* l_pCombo, int l_iIndex, const toms::anim::Ease& l_oCurr
         l_oOut = l_oDlg.f_Ease();
         return true;
     }
-    l_oOut = toms::anim::Ease();
+    l_oOut = toms::anim::sEase();
     l_oOut.m_iKind = l_iIndex;
     return true;
 }

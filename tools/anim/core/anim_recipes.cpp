@@ -15,14 +15,14 @@
 namespace animed {
 
 namespace fs = std::filesystem;
-using toms::anim::Clip;
+using toms::anim::sClip;
 using toms::anim::Deform;
-using toms::anim::Ease;
-using toms::anim::Key;
-using toms::anim::Node;
+using toms::anim::sEase;
+using toms::anim::sKey;
+using toms::anim::sNode;
 
-const std::vector<MotionRecipe>& f_MotionRecipes() {
-    static const std::vector<MotionRecipe> l_vAll = {
+const std::vector<sMotionRecipe>& f_MotionRecipes() {
+    static const std::vector<sMotionRecipe> l_vAll = {
         {"breathe", "Breathe", "the top rises and widens a little, then settles (loop it for an idle)", false, 2.0f},
         {"sway", "Sway", "the top leans left and right, the feet stay (wind, a slow idle)", false, 2.0f},
         {"squash", "Squash", "squashed down and wide, then a stretch and a settle (a hit, a landing, a jump start)", false, 0.6f},
@@ -34,27 +34,27 @@ const std::vector<MotionRecipe>& f_MotionRecipes() {
     return l_vAll;
 }
 
-const MotionRecipe* f_FindMotionRecipe(const std::string& l_strId) {
-    for (const MotionRecipe& l_oR : f_MotionRecipes())
+const sMotionRecipe* f_FindMotionRecipe(const std::string& l_strId) {
+    for (const sMotionRecipe& l_oR : f_MotionRecipes())
         if (l_oR.m_strId == l_strId) return &l_oR;
     return nullptr;
 }
 
 namespace {
 
-Ease f_Ease(const char* l_pszName) {
-    Ease l_oE;
+sEase f_Ease(const char* l_pszName) {
+    sEase l_oE;
     toms::anim::f_ParseEase(l_pszName, l_oE);
     return l_oE;
 }
 
 // The keys between t0 and t1 replaced by `add` (sorted by time).
-template <class T> void f_PutKeys(std::vector<Key<T>>& l_vKeys, float l_fT0, float l_fT1, std::vector<Key<T>> l_vAdd) {
+template <class T> void f_PutKeys(std::vector<sKey<T>>& l_vKeys, float l_fT0, float l_fT1, std::vector<sKey<T>> l_vAdd) {
     constexpr float l_fEps = 1e-4f;
-    l_vKeys.erase(std::remove_if(l_vKeys.begin(), l_vKeys.end(), [&](const Key<T>& l_oK) { return l_oK.m_fT >= l_fT0 - l_fEps && l_oK.m_fT <= l_fT1 + l_fEps; }),
+    l_vKeys.erase(std::remove_if(l_vKeys.begin(), l_vKeys.end(), [&](const sKey<T>& l_oK) { return l_oK.m_fT >= l_fT0 - l_fEps && l_oK.m_fT <= l_fT1 + l_fEps; }),
                l_vKeys.end());
     l_vKeys.insert(l_vKeys.end(), l_vAdd.begin(), l_vAdd.end());
-    std::sort(l_vKeys.begin(), l_vKeys.end(), [](const Key<T>& l_oA, const Key<T>& l_oB) { return l_oA.m_fT < l_oB.m_fT; });
+    std::sort(l_vKeys.begin(), l_vKeys.end(), [](const sKey<T>& l_oA, const sKey<T>& l_oB) { return l_oA.m_fT < l_oB.m_fT; });
 }
 
 // A lattice pose: every point's offset for "amount" v of the recipe's shape (0 = at rest). Points that do not move are
@@ -104,39 +104,39 @@ std::vector<std::pair<float, float>> f_BoneCurve(const std::string& l_strId, boo
     return {};
 }
 
-Node* f_FindNodeMut(Node& l_oN, const std::string& l_strName) {
+sNode* f_FindNodeMut(sNode& l_oN, const std::string& l_strName) {
     if (l_oN.m_strName == l_strName) return &l_oN;
-    for (Node& l_oC : l_oN.m_vChildren)
-        if (Node* l_pF = f_FindNodeMut(l_oC, l_strName)) return l_pF;
+    for (sNode& l_oC : l_oN.m_vChildren)
+        if (sNode* l_pF = f_FindNodeMut(l_oC, l_strName)) return l_pF;
     return nullptr;
 }
 
 }  // namespace
 
-bool f_ApplyMotionRecipe(Clip& l_oClip, const std::vector<int>& l_vNodePath, const std::string& l_strId, const RecipeParams& l_oParams,
+bool f_ApplyMotionRecipe(sClip& l_oClip, const std::vector<int>& l_vNodePath, const std::string& l_strId, const sRecipeParams& l_oParams,
                        std::string* l_pErr) {
-    const MotionRecipe* l_pRecipe = f_FindMotionRecipe(l_strId);
+    const sMotionRecipe* l_pRecipe = f_FindMotionRecipe(l_strId);
     if (!l_pRecipe) {
         if (l_pErr) *l_pErr = "no recipe '" + l_strId + "'";
         return false;
     }
-    Node* l_pNode = f_NodeAt(l_oClip.m_oRoot, l_vNodePath);
+    sNode* l_pNode = f_NodeAt(l_oClip.m_oRoot, l_vNodePath);
     if (!l_pNode) {
         if (l_pErr) *l_pErr = "no such node";
         return false;
     }
     const float l_fPeriod = l_oParams.m_fPeriod > 0 ? l_oParams.m_fPeriod : l_pRecipe->m_fPeriod;
     const float l_fK = l_oParams.m_fStrength, l_fT0 = std::max(0.0f, l_oParams.m_fStart), l_fT1 = l_fT0 + l_fPeriod;
-    const Ease l_oSmooth = f_Ease("sinusoidalInOut");
+    const sEase l_oSmooth = f_Ease("sinusoidalInOut");
     if (!l_pRecipe->m_bBones) {
         if (l_oParams.m_fSpriteW <= 0 || l_oParams.m_fSpriteH <= 0) {
             if (l_pErr) *l_pErr = "the node's sprite size is not known (no sprite, or it is in no atlas)";
             return false;
         }
         Shape l_fnShape = l_strId == "breathe" ? f_BreatheShape : l_strId == "sway" ? f_SwayShape : f_SquashShape;   // squash and jelly share it
-        std::vector<Key<Deform>> l_vAdd;
+        std::vector<sKey<Deform>> l_vAdd;
         for (const auto& [l_fF, l_fV] : f_LatticeCurve(l_strId)) {
-            Key<Deform> l_oKey;
+            sKey<Deform> l_oKey;
             l_oKey.m_fT = l_fT0 + l_fF * l_fPeriod;
             l_oKey.m_oV = f_LatticePose(l_pNode->f_LatticeCols(), l_pNode->f_LatticeRows(), l_fnShape, l_fV * l_fK, l_oParams.m_fSpriteW, l_oParams.m_fSpriteH);
             l_oKey.m_oEase = l_oSmooth;
@@ -148,9 +148,9 @@ bool f_ApplyMotionRecipe(Clip& l_oClip, const std::vector<int>& l_vNodePath, con
             if (l_pErr) *l_pErr = "'" + l_pRecipe->m_strTitle + "' needs a skinned node (Properties > Skin)";
             return false;
         }
-        std::vector<Node*> l_vBones;
+        std::vector<sNode*> l_vBones;
         for (const std::string& l_strB : l_pNode->m_vSkinBones)
-            if (Node* l_pBn = f_FindNodeMut(l_oClip.m_oRoot, l_strB)) l_vBones.push_back(l_pBn);
+            if (sNode* l_pBn = f_FindNodeMut(l_oClip.m_oRoot, l_strB)) l_vBones.push_back(l_pBn);
         if (l_vBones.empty()) {
             if (l_pErr) *l_pErr = "none of the skin's bones is a node of this clip";
             return false;
@@ -160,10 +160,10 @@ bool f_ApplyMotionRecipe(Clip& l_oClip, const std::vector<int>& l_vNodePath, con
         for (size_t l_nI = 0; l_nI < l_vBones.size(); l_nI++) {
             if (l_bTipOnly && l_nI + 1 != l_vBones.size()) continue;
             const float l_fShare = l_bTipOnly ? 1.0f : float(l_nI + 1) / float(l_vBones.size());   // more toward the tip
-            Node& l_oB = *l_vBones[l_nI];
-            std::vector<Key<glm::vec3>> l_vAdd;
+            sNode& l_oB = *l_vBones[l_nI];
+            std::vector<sKey<glm::vec3>> l_vAdd;
             for (const auto& [l_fF, l_fDeg] : l_vCurve) {
-                Key<glm::vec3> l_oKey;
+                sKey<glm::vec3> l_oKey;
                 l_oKey.m_fT = l_fT0 + l_fF * l_fPeriod;
                 l_oKey.m_oV = l_oB.m_v3Rot + glm::vec3(0, 0, std::round(l_fDeg * l_fK * l_fShare * 10.0f) / 10.0f);
                 l_oKey.m_oEase = l_oSmooth;
@@ -179,12 +179,12 @@ bool f_ApplyMotionRecipe(Clip& l_oClip, const std::vector<int>& l_vNodePath, con
 int f_HeadlessRecipe(const std::vector<std::string>& l_vArgs) {
     // args: "recipe" ...
     if (l_vArgs.size() >= 2 && l_vArgs[1] == "--list") {
-        for (const MotionRecipe& l_oR : f_MotionRecipes())
+        for (const sMotionRecipe& l_oR : f_MotionRecipes())
             std::printf("%-10s %-7s %4.1f s  %s\n", l_oR.m_strId.c_str(), l_oR.m_bBones ? "bones" : "lattice", l_oR.m_fPeriod, l_oR.m_strDescription.c_str());
         return 0;
     }
     std::string l_strFile, l_strOut, l_strClipName, l_strNodeName, l_strId;
-    RecipeParams l_oP;
+    sRecipeParams l_oP;
     for (size_t l_nI = 1; l_nI < l_vArgs.size(); l_nI++) {
         const bool l_bMore = l_nI + 1 < l_vArgs.size();
         if (l_vArgs[l_nI] == "--node" && l_bMore) l_strNodeName = l_vArgs[++l_nI];
@@ -206,18 +206,18 @@ int f_HeadlessRecipe(const std::vector<std::string>& l_vArgs) {
         return 3;
     }
     std::string l_strText, l_strErr;
-    toms::anim::AnimFile l_oF;
+    toms::anim::sAnimFile l_oF;
     if (!f_ReadTextFile(l_strFile, l_strText) || !toms::anim::f_ParseAnim(l_strText, l_oF, &l_strErr)) {
         std::fprintf(stderr, "%s: error: %s\n", l_strFile.c_str(), l_strErr.empty() ? "cannot read the file" : l_strErr.c_str());
         return 2;
     }
-    Clip* l_pClip = nullptr;
-    for (Clip& l_oC : l_oF.m_vClips)
+    sClip* l_pClip = nullptr;
+    for (sClip& l_oC : l_oF.m_vClips)
         if (l_strClipName.empty() ? !l_pClip : l_oC.m_strName == l_strClipName) l_pClip = &l_oC;
     if (!l_pClip) { std::fprintf(stderr, "%s: error: no clip '%s'\n", l_strFile.c_str(), l_strClipName.c_str()); return 2; }
     // The node's path, and its sprite's original size from the file's atlases.
     std::vector<int> l_vPath;
-    std::function<bool(const Node&)> l_fnFind = [&](const Node& l_oN) {
+    std::function<bool(const sNode&)> l_fnFind = [&](const sNode& l_oN) {
         if (l_oN.m_strName == l_strNodeName) return true;
         for (size_t l_nI = 0; l_nI < l_oN.m_vChildren.size(); l_nI++) {
             l_vPath.push_back((int)l_nI);
@@ -227,9 +227,9 @@ int f_HeadlessRecipe(const std::vector<std::string>& l_vArgs) {
         return false;
     };
     if (!l_fnFind(l_pClip->m_oRoot)) { std::fprintf(stderr, "%s: error: clip '%s' has no node '%s'\n", l_strFile.c_str(), l_pClip->m_strName.c_str(), l_strNodeName.c_str()); return 2; }
-    const Node* l_pNode = f_NodeAt(l_pClip->m_oRoot, l_vPath);
-    std::vector<toms::AtlasFile> l_vAtlases(l_oF.m_vAtlases.size());
-    toms::anim::AtlasSet l_oSet;
+    const sNode* l_pNode = f_NodeAt(l_pClip->m_oRoot, l_vPath);
+    std::vector<toms::sAtlasFile> l_vAtlases(l_oF.m_vAtlases.size());
+    toms::anim::sAtlasSet l_oSet;
     for (size_t l_nI = 0; l_nI < l_oF.m_vAtlases.size(); l_nI++) {
         const fs::path l_oAp = f_IsAbsoluteAtlasPath(l_oF.m_vAtlases[l_nI].m_strPath) ? fs::u8path(l_oF.m_vAtlases[l_nI].m_strPath)
                                                                    : fs::u8path(l_strFile).parent_path() / fs::u8path(l_oF.m_vAtlases[l_nI].m_strPath);
@@ -237,7 +237,7 @@ int f_HeadlessRecipe(const std::vector<std::string>& l_vArgs) {
         if (f_ReadTextFile(l_oAp.u8string(), l_strAtext) && toms::f_ParseAtlas(l_strAtext, l_vAtlases[l_nI], nullptr)) l_oSet.f_Add(l_vAtlases[l_nI], l_oF.m_vAtlases[l_nI].m_strId);
     }
     const std::string l_strSprite = toms::anim::f_SpriteAt(*l_pNode, l_oP.m_fStart);
-    if (const toms::AtlasRegion* l_pR = l_strSprite.empty() ? nullptr : l_oSet.f_Find(l_strSprite)) {
+    if (const toms::sAtlasRegion* l_pR = l_strSprite.empty() ? nullptr : l_oSet.f_Find(l_strSprite)) {
         l_oP.m_fSpriteW = (float)l_pR->m_iOrigW;
         l_oP.m_fSpriteH = (float)l_pR->m_iOrigH;
     }

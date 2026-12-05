@@ -19,14 +19,14 @@ int g_iFail = 0;
 int main() {
     // 1. Rows by level: each sets only what it has; a level takes the rows up to it.
     {
-        const CircleSymbolTable l_oT = f_CircleSymbolsFromJson(nlohmann::json::parse(R"({
+        const sCircleSymbolTable l_oT = f_CircleSymbolsFromJson(nlohmann::json::parse(R"({
             "symbols": { "tri": { "points": [[0, 0], [1, 0], [0.5, 1]], "rotate": true, "reverse": true },
                          "row": { "points": [[0, 0.5], [0.5, 0.5], [1, 0.5]] } },
             "weapons": { "staff": [ { "_comment": "skipped" },
                                     { "lv": 4, "chance": 60, "symbols": { "row": 1 } },
                                     { "lv": 1, "chance": 100, "symbols": { "tri": 1 } } ] } })"));
         CHECK(l_oT.m_mapSymbols.size() == 2 && l_oT.m_mapWeapons.at("staff").size() == 2, "two symbols, two rows (the comment row skipped)");
-        const CircleSymbolRow l_oLv1 = l_oT.f_At("staff", 1), l_oLv5 = l_oT.f_At("staff", 5);
+        const sCircleSymbolRow l_oLv1 = l_oT.f_At("staff", 1), l_oLv5 = l_oT.f_At("staff", 5);
         CHECK(l_oLv1.m_fChance == 100.0f && l_oLv1.m_mapWeights.count("tri"), "Lv 1: its row");
         CHECK(l_oLv5.m_fChance == 60.0f && l_oLv5.m_mapWeights.count("row") && !l_oLv5.m_mapWeights.count("tri"), "Lv 5: Lv 4's chance and symbols");
         CHECK(l_oT.f_At("sword", 9).m_fChance == 0.0f, "a weapon with no rows: never");
@@ -44,45 +44,45 @@ int main() {
     }
     // 2. The play puts the circles on the symbol's places, inside the area by the circle's radius.
     {
-        TouchPlaySettings l_oS;
+        sTouchPlaySettings l_oS;
         l_oS.m_vCircleSymbol = {{0, 0}, {1, 0}, {0.5f, 1}};
-        TouchPlay l_oP;
+        cTouchPlay l_oP;
         const glm::vec4 l_v4Area(100, 100, 500, 300);
-        l_oP.f_Start(PlayType::eSEQUENCE_CLICK, 3, false, l_v4Area, 1, l_oS);
+        l_oP.f_Start(ePlayType::eSEQUENCE_CLICK, 3, false, l_v4Area, 1, l_oS);
         const auto& l_vC = l_oP.f_Circles();
         const float l_fM = l_oS.m_fCircleRadius;
         CHECK(l_oP.f_CircleSymbol() && l_vC.size() == 3, "laid out as the symbol");
         CHECK(l_vC.size() == 3 && std::fabs(l_vC[0].m_fX - (100 + l_fM)) < 0.01f && std::fabs(l_vC[1].m_fX - (600 - l_fM)) < 0.01f &&
                   std::fabs(l_vC[2].m_fY - (400 - l_fM)) < 0.01f, "0..1 across the area, inside its edge");
         l_oS.m_vCircleSymbol.clear();
-        TouchPlay l_oQ;
-        l_oQ.f_Start(PlayType::eSEQUENCE_CLICK, 3, false, l_v4Area, 1, l_oS);
+        cTouchPlay l_oQ;
+        l_oQ.f_Start(ePlayType::eSEQUENCE_CLICK, 3, false, l_v4Area, 1, l_oS);
         CHECK(!l_oQ.f_CircleSymbol() && l_oQ.f_Circles().size() == 3, "no symbol: anywhere");
         // a symbol's own rhythm ("times"): lit at 0, 500 and 1500 ms, then counting ends circleCountMs after the last
-        TouchPlaySettings l_oT;
+        sTouchPlaySettings l_oT;
         l_oT.m_vCircleSymbol = {{0, 0}, {1, 0}, {0.5f, 1}};
         l_oT.m_vCircleTimesMs = {0, 500, 1500};
-        TouchPlay l_oR;
-        l_oR.f_Start(PlayType::eSEQUENCE_CLICK, 3, false, l_v4Area, 1, l_oT);
+        cTouchPlay l_oR;
+        l_oR.f_Start(ePlayType::eSEQUENCE_CLICK, 3, false, l_v4Area, 1, l_oT);
         CHECK(l_oR.f_CirclesLit() == 1, "at 0 ms: the first lit");
         l_oR.f_Update(499);
         CHECK(l_oR.f_CirclesLit() == 1, "at 499 ms: still one");
         l_oR.f_Update(1);
         CHECK(l_oR.f_CirclesLit() == 2, "at 500 ms: the second");
         l_oR.f_Update(1000);
-        CHECK(l_oR.f_CirclesLit() == 3 && l_oR.f_CirclePhase() == TouchPlay::CirclePhase::Count, "at 1500 ms: all three, still counting");
+        CHECK(l_oR.f_CirclesLit() == 3 && l_oR.f_CirclePhase() == cTouchPlay::eCirclePhase::Count, "at 1500 ms: all three, still counting");
         l_oR.f_Update(l_oT.m_iCircleCountMs);
-        CHECK(l_oR.f_CirclePhase() != TouchPlay::CirclePhase::Count, "then counting ends");
+        CHECK(l_oR.f_CirclePhase() != cTouchPlay::eCirclePhase::Count, "then counting ends");
     }
     // 3. The shipped file: every symbol has points, every weight names a symbol, the staff's rows pick for its circles.
     {
-        const CircleSymbolTable l_oT = f_LoadCircleSymbols("data/circle_symbols.json");
+        const sCircleSymbolTable l_oT = f_LoadCircleSymbols("data/circle_symbols.json");
         CHECK(!l_oT.m_mapSymbols.empty() && l_oT.m_mapWeapons.count("staff"), "data/circle_symbols.json read, with the staff's rows");
         for (const auto& [l_strW, l_vRows] : l_oT.m_mapWeapons)
-            for (const CircleSymbolRow& l_oR : l_vRows)
+            for (const sCircleSymbolRow& l_oR : l_vRows)
                 for (const auto& l_pairW : l_oR.m_mapWeights)
                     if (!l_oT.m_mapSymbols.count(l_pairW.first)) { std::printf("FAIL: %s Lv %d names \"%s\", no such symbol\n", l_strW.c_str(), l_oR.m_iLv, l_pairW.first.c_str()); g_iFail++; }
-        const WeaponPlayTable l_oWp = f_LoadWeaponPlay("data/weapon_play.json");
+        const sWeaponPlayTable l_oWp = f_LoadWeaponPlay("data/weapon_play.json");
         std::mt19937 l_oRng(11);
         for (int l_iLv = 1; l_iLv <= 10; l_iLv++) {   // each level's circle count has a symbol it can show
             const int l_iPoints = f_ComboSettings(l_oWp.f_Get("staff"), l_iLv).m_iPoints;

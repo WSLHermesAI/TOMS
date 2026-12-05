@@ -13,17 +13,17 @@ class QDoubleSpinBox;
 // drag or a held spin arrow can become one undo step.
 
 // A start value: min and max. Linked (the chain button) = one value, no randomness.
-class RangeEdit : public QWidget
+class cRangeEdit : public QWidget
 {
     Q_OBJECT
 public:
-    RangeEdit(double l_dLo, double l_dHi, int l_iDecimals, double l_dStep, const QString& l_oSuffix, QWidget* l_pParent = nullptr);
-    void f_SetValue(const toms::fx::Range& l_oR);
-    toms::fx::Range f_Value() const;
+    cRangeEdit(double l_dLo, double l_dHi, int l_iDecimals, double l_dStep, const QString& l_oSuffix, QWidget* l_pParent = nullptr);
+    void f_SetValue(const toms::fx::sRange& l_oR);
+    toms::fx::sRange f_Value() const;
     QDoubleSpinBox* f_MinSpin() const { return m_pMin; }
     QDoubleSpinBox* f_MaxSpin() const { return m_pMax; }
 signals:
-    void f_Changed(const toms::fx::Range& l_oR);
+    void f_Changed(const toms::fx::sRange& l_oR);
 private:
     void f_EmitChanged();
     QDoubleSpinBox *m_pMin, *m_pMax;
@@ -31,11 +31,11 @@ private:
     bool m_bSetting = false;
 };
 
-class Vec2Edit : public QWidget
+class cVec2Edit : public QWidget
 {
     Q_OBJECT
 public:
-    Vec2Edit(double l_dLo, double l_dHi, int l_iDecimals, QWidget* l_pParent = nullptr);
+    cVec2Edit(double l_dLo, double l_dHi, int l_iDecimals, QWidget* l_pParent = nullptr);
     void f_SetValue(const glm::vec2& l_v2V);
     glm::vec2 f_Value() const;
 signals:
@@ -46,11 +46,11 @@ private:
 };
 
 // A colour swatch (over a checkerboard, so alpha shows); click = colour dialog with alpha.
-class ColorButton : public QToolButton
+class cColorButton : public QToolButton
 {
     Q_OBJECT
 public:
-    explicit ColorButton(QWidget* l_pParent = nullptr);
+    explicit cColorButton(QWidget* l_pParent = nullptr);
     void f_SetColor(const glm::vec4& l_v4C);
     glm::vec4 f_Color() const { return m_v4Color; }
     static QColor f_ToQColor(const glm::vec4& l_v4C);
@@ -64,36 +64,36 @@ private:
 };
 
 // The .anim ease names (linear, stepped, quadraticIn, ...); a Bezier shows as "bezier" and is kept.
-class EaseCombo : public QComboBox
+class cEaseCombo : public QComboBox
 {
     Q_OBJECT
 public:
-    explicit EaseCombo(QWidget* l_pParent = nullptr);
-    void f_SetEase(const toms::fx::Ease& l_oE);
-    toms::fx::Ease f_Ease() const;
+    explicit cEaseCombo(QWidget* l_pParent = nullptr);
+    void f_SetEase(const toms::fx::sEase& l_oE);
+    toms::fx::sEase f_Ease() const;
 signals:
-    void f_EaseChanged(const toms::fx::Ease& l_oE);
+    void f_EaseChanged(const toms::fx::sEase& l_oE);
 private:
-    toms::fx::Ease m_oBezier;
+    toms::fx::sEase m_oBezier;
     bool m_bSetting = false;
 };
 
 // A curve over the particle's life (x = 0..1) of a multiplier (size, speed, spin). Drag a key to
 // move it; double-click adds one; right-click deletes. The selected key's value and ease are
 // edited below the graph. No keys = x1 (dashed).
-class CurveEdit : public QWidget
+class cCurveEdit : public QWidget
 {
     Q_OBJECT
 public:
-    explicit CurveEdit(QWidget* l_pParent = nullptr);
-    void f_SetCurve(const toms::fx::Curve<float>& l_oC);
-    const toms::fx::Curve<float>& f_Curve() const { return m_oCurve; }
+    explicit cCurveEdit(QWidget* l_pParent = nullptr);
+    void f_SetCurve(const toms::fx::sCurve<float>& l_oC);
+    const toms::fx::sCurve<float>& f_Curve() const { return m_oCurve; }
     int f_Gesture() const { return m_iGesture; }
     int f_Selected() const { return m_iSel; }
     // For the selftest: a key added at (t, v) as a double-click would.
     void f_AddKey(float l_fT, float l_fV);
 signals:
-    void f_Changed(const toms::fx::Curve<float>& l_oC);
+    void f_Changed(const toms::fx::sCurve<float>& l_oC);
 protected:
     void paintEvent(QPaintEvent* l_pE) override;
     void mousePressEvent(QMouseEvent* l_pE) override;
@@ -110,13 +110,13 @@ private:
     void f_Commit();
     void f_SyncRow();
 
-    toms::fx::Curve<float> m_oCurve;
+    toms::fx::sCurve<float> m_oCurve;
     int m_iSel = -1;
     bool m_bDragging = false;
     int m_iGesture = 0;
     float m_fLo = 0, m_fHi = 2;    // the value range shown, fixed during a drag
     QDoubleSpinBox* m_pValue;
-    EaseCombo* m_pEase;
+    cEaseCombo* m_pEase;
     QToolButton* m_pClear;
     bool m_bSetting = false;
 };
@@ -124,17 +124,17 @@ private:
 // Colour (and alpha) over the particle's life, as stops on a bar. Click a stop to select it, drag
 // to move it, double-click it to pick its colour; double-click the bar to add one; right-click
 // deletes. The colour multiplies the emitter's start colour. No stops = white (no change).
-class GradientEdit : public QWidget
+class cGradientEdit : public QWidget
 {
     Q_OBJECT
 public:
-    explicit GradientEdit(QWidget* l_pParent = nullptr);
-    void f_SetCurve(const toms::fx::Curve<glm::vec4>& l_oC);
-    const toms::fx::Curve<glm::vec4>& f_Curve() const { return m_oCurve; }
+    explicit cGradientEdit(QWidget* l_pParent = nullptr);
+    void f_SetCurve(const toms::fx::sCurve<glm::vec4>& l_oC);
+    const toms::fx::sCurve<glm::vec4>& f_Curve() const { return m_oCurve; }
     int f_Gesture() const { return m_iGesture; }
     void f_AddStop(float l_fT);   // for the selftest: as a double-click on the bar
 signals:
-    void f_Changed(const toms::fx::Curve<glm::vec4>& l_oC);
+    void f_Changed(const toms::fx::sCurve<glm::vec4>& l_oC);
 protected:
     void paintEvent(QPaintEvent* l_pE) override;
     void mousePressEvent(QMouseEvent* l_pE) override;
@@ -149,12 +149,12 @@ private:
     void f_Commit();
     void f_SyncRow();
 
-    toms::fx::Curve<glm::vec4> m_oCurve;
+    toms::fx::sCurve<glm::vec4> m_oCurve;
     int m_iSel = -1;
     bool m_bDragging = false;
     int m_iGesture = 0;
-    ColorButton* m_pColor;
-    EaseCombo* m_pEase;
+    cColorButton* m_pColor;
+    cEaseCombo* m_pEase;
     QToolButton* m_pClear;
     bool m_bSetting = false;
 };

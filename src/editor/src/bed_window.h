@@ -13,7 +13,7 @@
 #include <QStringList>
 #include <QTimer>
 
-class BgfxViewport;
+class cBgfxViewport;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -27,14 +27,14 @@ class QSpinBox;
 class QTableWidget;
 class QTabWidget;
 class QTreeWidget;
-class AspectBox;
+class cAspectBox;
 
-namespace bed { class SymbolEditor; }
+namespace bed { class cSymbolEditor; }
 
-class BattleEditorWindow : public QMainWindow {
+class cBattleEditorWindow : public QMainWindow {
     Q_OBJECT
 public:
-    BattleEditorWindow();
+    cBattleEditorWindow();
 
     // ---- for the self-test and the smoke test ----
     void f_SetQuiet(bool l_bQ) { m_bQuiet = l_bQ; }          // no message boxes
@@ -52,9 +52,9 @@ public:
     bool f_GrabWeaponTab(const QString& l_oPng);                                      // a picture of the tab (no window needed)
     QString f_CurrentMonster() const { return m_oCurrent; }
     void f_SetMonsterNumber(const QString& l_oKey, int l_iValue);   // hp, atk, def, ... as typed in the form
-    bed::Setup f_CurrentSetup() const;
+    bed::sSetup f_CurrentSetup() const;
     bool f_StartBattle();                             // ▶ Battle (and Restart)
-    BgfxViewport* f_Viewport() const { return m_pView; }
+    cBgfxViewport* f_Viewport() const { return m_pView; }
     void f_RefreshLog();
     QString f_LogText() const;
     bool f_SaveSetupAs(const QString& l_oName);
@@ -124,13 +124,13 @@ private:
     int m_iLogShown = -1;
 
     // widgets
-    BgfxViewport* m_pView = nullptr;
-    AspectBox* m_pViewBox = nullptr;
+    cBgfxViewport* m_pView = nullptr;
+    cAspectBox* m_pViewBox = nullptr;
     QLineEdit* m_pSearch = nullptr;
     QListWidget* m_pMonsters = nullptr;
     QLabel* m_pInBattleLabel = nullptr;
     QTabWidget* m_pTabs = nullptr;
-    bed::SymbolEditor* m_pSymbols = nullptr;
+    bed::cSymbolEditor* m_pSymbols = nullptr;
     QTreeWidget* m_pScenarioList = nullptr;
     QLineEdit* m_pScenarioFilter = nullptr;
     QLabel* m_pScenarioCount = nullptr;

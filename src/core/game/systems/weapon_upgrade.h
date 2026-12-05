@@ -15,25 +15,25 @@
 
 namespace toms {
 
-struct UpgradeCost {
+struct sUpgradeCost {
     int m_iGold = 0;
     std::vector<std::pair<std::string, int>> m_vItems;   // item id, how many
 };
 
-struct WeaponUpgradeRules {
+struct sWeaponUpgradeRules {
     int m_iGoldPerLevel = 30;
     bool m_bKeepExtraExp = false;
-    struct Family { std::vector<std::string> m_vWeapons; std::string m_strCommon, m_strRare; };
-    std::map<std::string, Family> m_mapFamilies;                  // "bow" -> its weapons, its two materials
+    struct sFamily { std::vector<std::string> m_vWeapons; std::string m_strCommon, m_strRare; };
+    std::map<std::string, sFamily> m_mapFamilies;                  // "bow" -> its weapons, its two materials
     std::map<int, std::pair<int, int>> m_mapNeeds;               // level reached -> (common count, rare count)
 };
 
 // data/weapon_upgrade.json: {"goldPerLevel", "keepExtraExp", "families": {name: {"weapons", "common", "rare"}},
 // "needs": {"3": {"common": 1}, ...}}. Keys passed in: the json's field names (toms::field, the caller's).
-inline WeaponUpgradeRules f_UpgradeRulesFromJson(const nlohmann::json& l_jJ, const char* l_pszGoldPerLevel, const char* l_pszKeepExtraExp,
+inline sWeaponUpgradeRules f_UpgradeRulesFromJson(const nlohmann::json& l_jJ, const char* l_pszGoldPerLevel, const char* l_pszKeepExtraExp,
                                                  const char* l_pszFamilies, const char* l_pszWeapons, const char* l_pszCommon,
                                                  const char* l_pszRare, const char* l_pszNeeds) {
-    WeaponUpgradeRules l_oR;
+    sWeaponUpgradeRules l_oR;
     if (!l_jJ.is_object()) return l_oR;
     l_oR.m_iGoldPerLevel = std::max(0, l_jJ.value(l_pszGoldPerLevel, 30));
     l_oR.m_bKeepExtraExp = l_jJ.value(l_pszKeepExtraExp, false);
@@ -41,7 +41,7 @@ inline WeaponUpgradeRules f_UpgradeRulesFromJson(const nlohmann::json& l_jJ, con
     if (l_oItF != l_jJ.end() && l_oItF->is_object())
         for (auto l_oIt = l_oItF->begin(); l_oIt != l_oItF->end(); ++l_oIt) {
             if (!l_oIt->is_object()) continue;
-            WeaponUpgradeRules::Family l_oF;
+            sWeaponUpgradeRules::sFamily l_oF;
             const auto l_oItW = l_oIt->find(l_pszWeapons);
             if (l_oItW != l_oIt->end() && l_oItW->is_array())
                 for (const auto& l_jW : *l_oItW) if (l_jW.is_string()) l_oF.m_vWeapons.push_back(l_jW.get<std::string>());
@@ -60,18 +60,18 @@ inline WeaponUpgradeRules f_UpgradeRulesFromJson(const nlohmann::json& l_jJ, con
 }
 
 // The family a weapon belongs to (null: none, it needs no materials).
-inline const WeaponUpgradeRules::Family* f_UpgradeFamily(const WeaponUpgradeRules& l_oR, const std::string& l_strWeapon) {
+inline const sWeaponUpgradeRules::sFamily* f_UpgradeFamily(const sWeaponUpgradeRules& l_oR, const std::string& l_strWeapon) {
     for (const auto& [l_strName, l_oF] : l_oR.m_mapFamilies)
         if (std::find(l_oF.m_vWeapons.begin(), l_oF.m_vWeapons.end(), l_strWeapon) != l_oF.m_vWeapons.end()) return &l_oF;
     return nullptr;
 }
 
 // What raising this weapon to that level costs: gold, and its family's materials where that level needs them.
-inline UpgradeCost f_UpgradeCost(const WeaponUpgradeRules& l_oR, const std::string& l_strWeapon, int l_iToLevel) {
-    UpgradeCost l_oC;
+inline sUpgradeCost f_UpgradeCost(const sWeaponUpgradeRules& l_oR, const std::string& l_strWeapon, int l_iToLevel) {
+    sUpgradeCost l_oC;
     l_oC.m_iGold = l_oR.m_iGoldPerLevel * std::max(0, l_iToLevel);
     const auto l_itN = l_oR.m_mapNeeds.find(l_iToLevel);
-    const WeaponUpgradeRules::Family* l_pF = f_UpgradeFamily(l_oR, l_strWeapon);
+    const sWeaponUpgradeRules::sFamily* l_pF = f_UpgradeFamily(l_oR, l_strWeapon);
     if (l_itN == l_oR.m_mapNeeds.end() || !l_pF) return l_oC;
     if (l_itN->second.first > 0 && !l_pF->m_strCommon.empty()) l_oC.m_vItems.push_back({l_pF->m_strCommon, l_itN->second.first});
     if (l_itN->second.second > 0 && !l_pF->m_strRare.empty()) l_oC.m_vItems.push_back({l_pF->m_strRare, l_itN->second.second});
@@ -83,9 +83,9 @@ inline int f_CountItem(const std::vector<std::string>& l_vInv, const std::string
 }
 
 // What is missing to pay it: gold short (0: enough) and the materials short (id, how many more).
-struct UpgradeShort { int m_iGold = 0; std::vector<std::pair<std::string, int>> m_vItems; bool f_None() const { return m_iGold == 0 && m_vItems.empty(); } };
-inline UpgradeShort f_UpgradeShort(const UpgradeCost& l_oC, int l_iGold, const std::vector<std::string>& l_vInv) {
-    UpgradeShort l_oS;
+struct sUpgradeShort { int m_iGold = 0; std::vector<std::pair<std::string, int>> m_vItems; bool f_None() const { return m_iGold == 0 && m_vItems.empty(); } };
+inline sUpgradeShort f_UpgradeShort(const sUpgradeCost& l_oC, int l_iGold, const std::vector<std::string>& l_vInv) {
+    sUpgradeShort l_oS;
     l_oS.m_iGold = std::max(0, l_oC.m_iGold - l_iGold);
     for (const auto& [l_strId, l_iN] : l_oC.m_vItems) {
         const int l_iHave = f_CountItem(l_vInv, l_strId);
@@ -95,7 +95,7 @@ inline UpgradeShort f_UpgradeShort(const UpgradeCost& l_oC, int l_iGold, const s
 }
 
 // Pays it (call only when f_UpgradeShort is none): the gold, and each material from the inventory.
-inline void f_PayUpgrade(const UpgradeCost& l_oC, int& l_iGold, std::vector<std::string>& l_vInv) {
+inline void f_PayUpgrade(const sUpgradeCost& l_oC, int& l_iGold, std::vector<std::string>& l_vInv) {
     l_iGold -= l_oC.m_iGold;
     for (const auto& [l_strId, l_iN] : l_oC.m_vItems)
         for (int l_iK = 0; l_iK < l_iN; l_iK++) {
@@ -112,14 +112,14 @@ inline int f_GainWeaponExp(int l_iExp, int l_iGain, int l_iCap) {
 }
 
 // ---- drops ----
-struct DropEntry { std::string m_strItem; float m_fChance = 0.0f; };
+struct sDropEntry { std::string m_strItem; float m_fChance = 0.0f; };
 
-inline std::vector<DropEntry> f_DropsFromJson(const nlohmann::json& l_jDrops, const char* l_pszItem, const char* l_pszChance) {
-    std::vector<DropEntry> l_vOut;
+inline std::vector<sDropEntry> f_DropsFromJson(const nlohmann::json& l_jDrops, const char* l_pszItem, const char* l_pszChance) {
+    std::vector<sDropEntry> l_vOut;
     if (!l_jDrops.is_array()) return l_vOut;
     for (const auto& l_jD : l_jDrops) {
         if (!l_jD.is_object()) continue;
-        DropEntry l_oD{l_jD.value(l_pszItem, std::string()), std::clamp(l_jD.value(l_pszChance, 0.0f), 0.0f, 1.0f)};
+        sDropEntry l_oD{l_jD.value(l_pszItem, std::string()), std::clamp(l_jD.value(l_pszChance, 0.0f), 0.0f, 1.0f)};
         if (!l_oD.m_strItem.empty() && l_oD.m_fChance > 0.0f) l_vOut.push_back(l_oD);
     }
     return l_vOut;
@@ -127,9 +127,9 @@ inline std::vector<DropEntry> f_DropsFromJson(const nlohmann::json& l_jDrops, co
 
 // Each entry rolled on its own (l_oFnRoll: 0..1, the caller's random numbers): the items that dropped.
 template <class Roll>
-std::vector<std::string> f_RollDrops(const std::vector<DropEntry>& l_vDrops, Roll&& l_oFnRoll) {
+std::vector<std::string> f_RollDrops(const std::vector<sDropEntry>& l_vDrops, Roll&& l_oFnRoll) {
     std::vector<std::string> l_vOut;
-    for (const DropEntry& l_oD : l_vDrops) if (l_oFnRoll() < l_oD.m_fChance) l_vOut.push_back(l_oD.m_strItem);
+    for (const sDropEntry& l_oD : l_vDrops) if (l_oFnRoll() < l_oD.m_fChance) l_vOut.push_back(l_oD.m_strItem);
     return l_vOut;
 }
 

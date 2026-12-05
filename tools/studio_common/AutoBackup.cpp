@@ -24,17 +24,17 @@
 #include <algorithm>
 
 namespace {
-QList<AutoBackup*>& f_Instances()
+QList<cAutoBackup*>& f_Instances()
 {
-    static QList<AutoBackup*> l_oList;
+    static QList<cAutoBackup*> l_oList;
     return l_oList;
 }
 }  // namespace
 
-AutoBackup::Settings AutoBackup::f_Settings()
+cAutoBackup::sSettings cAutoBackup::f_Settings()
 {
     const QSettings l_oQ;
-    Settings l_oS;
+    sSettings l_oS;
     l_oS.m_bEnabled = l_oQ.value(QStringLiteral("backup/enabled"), l_oS.m_bEnabled).toBool();
     l_oS.m_iMinutes = std::clamp(l_oQ.value(QStringLiteral("backup/minutes"), l_oS.m_iMinutes).toInt(), 1, 240);
     l_oS.m_iEdits = std::clamp(l_oQ.value(QStringLiteral("backup/edits"), l_oS.m_iEdits).toInt(), 1, 1000);
@@ -42,17 +42,17 @@ AutoBackup::Settings AutoBackup::f_Settings()
     return l_oS;
 }
 
-void AutoBackup::f_SetSettings(const Settings& l_oS)
+void cAutoBackup::f_SetSettings(const sSettings& l_oS)
 {
     QSettings l_oQ;
     l_oQ.setValue(QStringLiteral("backup/enabled"), l_oS.m_bEnabled);
     l_oQ.setValue(QStringLiteral("backup/minutes"), l_oS.m_iMinutes);
     l_oQ.setValue(QStringLiteral("backup/edits"), l_oS.m_iEdits);
     l_oQ.setValue(QStringLiteral("backup/keep"), l_oS.m_iKeep);
-    for (AutoBackup* l_pB : f_Instances()) l_pB->f_ApplySettings();
+    for (cAutoBackup* l_pB : f_Instances()) l_pB->f_ApplySettings();
 }
 
-AutoBackup::AutoBackup(QUndoStack* l_pStack, const QString& l_oExtension, std::function<QString()> l_fnCurrentFile, Writer l_fnWrite,
+cAutoBackup::cAutoBackup(QUndoStack* l_pStack, const QString& l_oExtension, std::function<QString()> l_fnCurrentFile, Writer l_fnWrite,
                        QObject* l_pParent)
     : QObject(l_pParent)
     , m_pStack(l_pStack)
@@ -61,7 +61,7 @@ AutoBackup::AutoBackup(QUndoStack* l_pStack, const QString& l_oExtension, std::f
     , m_fnWrite(std::move(l_fnWrite))
 {
     f_Instances().append(this);
-    connect(l_pStack, &QUndoStack::indexChanged, this, &AutoBackup::f_Edited);
+    connect(l_pStack, &QUndoStack::indexChanged, this, &cAutoBackup::f_Edited);
     connect(l_pStack, &QUndoStack::cleanChanged, this, [this](bool l_bClean) {
         if (l_bClean) m_iPending = 0;   // saved (or opened): the file on disk has it all
     });
@@ -71,33 +71,33 @@ AutoBackup::AutoBackup(QUndoStack* l_pStack, const QString& l_oExtension, std::f
     f_ApplySettings();
 }
 
-AutoBackup::~AutoBackup() { f_Instances().removeAll(this); }
+cAutoBackup::~cAutoBackup() { f_Instances().removeAll(this); }
 
-void AutoBackup::f_ApplySettings()
+void cAutoBackup::f_ApplySettings()
 {
-    const Settings l_oS = f_Settings();
+    const sSettings l_oS = f_Settings();
     m_oTimer.setInterval(l_oS.m_iMinutes * 60 * 1000);
     if (l_oS.m_bEnabled) m_oTimer.start();
     else m_oTimer.stop();
 }
 
-void AutoBackup::f_Edited()
+void cAutoBackup::f_Edited()
 {
     if (m_pStack->isClean()) {
         m_iPending = 0;
         return;
     }
     m_iPending++;
-    const Settings l_oS = f_Settings();
+    const sSettings l_oS = f_Settings();
     if (l_oS.m_bEnabled && m_iPending >= l_oS.m_iEdits) f_BackupNow();
 }
 
-QString AutoBackup::f_Folder()
+QString cAutoBackup::f_Folder()
 {
     return QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath(QStringLiteral("backups"));
 }
 
-QString AutoBackup::f_BackupNow(QString* l_pError)
+QString cAutoBackup::f_BackupNow(QString* l_pError)
 {
     const QString l_oFile = m_fnFile();
     QString l_oStem = l_oFile.isEmpty() ? QStringLiteral("untitled") : QFileInfo(l_oFile).completeBaseName();
@@ -122,7 +122,7 @@ QString AutoBackup::f_BackupNow(QString* l_pError)
     return l_oPath;
 }
 
-void AutoBackup::f_Prune(const QString& l_oDir, const QString& l_oStem) const
+void cAutoBackup::f_Prune(const QString& l_oDir, const QString& l_oStem) const
 {
     // Names end in a sortable time: the oldest come first.
     QDir l_oD(l_oDir);
@@ -134,16 +134,16 @@ void AutoBackup::f_Prune(const QString& l_oDir, const QString& l_oStem) const
     }
 }
 
-QMenu* AutoBackup::f_AddMenu(QMenu* l_pFileMenu, QWidget* l_pDialogParent)
+QMenu* cAutoBackup::f_AddMenu(QMenu* l_pFileMenu, QWidget* l_pDialogParent)
 {
     QMenu* l_pM = l_pFileMenu->addMenu(tr("Back&ups"));
-    l_pM->addAction(Icons::f_Icon(Icons::Id::Save), tr("Back Up &Now"), this, [this] { f_BackupNow(); });
-    l_pM->addAction(Icons::f_Icon(Icons::Id::Folder), tr("&Open Backup Folder"), this, [] {
+    l_pM->addAction(Icons::f_Icon(Icons::eId::Save), tr("Back Up &Now"), this, [this] { f_BackupNow(); });
+    l_pM->addAction(Icons::f_Icon(Icons::eId::Folder), tr("&Open Backup Folder"), this, [] {
         QDir().mkpath(f_Folder());
         QDesktopServices::openUrl(QUrl::fromLocalFile(f_Folder()));
     });
     l_pM->addAction(tr("&Settings..."), this, [l_pDialogParent] {
-        Settings l_oS = f_Settings();
+        sSettings l_oS = f_Settings();
         QDialog l_oDlg(l_pDialogParent);
         l_oDlg.setWindowTitle(tr("Backup Settings"));
         auto* l_pForm = new QFormLayout(&l_oDlg);

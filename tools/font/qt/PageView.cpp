@@ -6,30 +6,30 @@
 
 #include <algorithm>
 
-PageView::PageView(QWidget* l_pParent) : QWidget(l_pParent) {
+cPageView::cPageView(QWidget* l_pParent) : QWidget(l_pParent) {
     setMinimumHeight(120);
     setCursor(Qt::PointingHandCursor);
 }
 
-void PageView::f_SetPage(const QImage& l_oPage, const QVector<QRect>& l_oRects) {
+void cPageView::f_SetPage(const QImage& l_oPage, const QVector<QRect>& l_oRects) {
     m_oPage = l_oPage;
     m_oRects = l_oRects;
     if (m_iHighlight >= m_oRects.size()) m_iHighlight = -1;
     update();
 }
 
-void PageView::f_SetHighlight(int l_iGlyph) {
+void cPageView::f_SetHighlight(int l_iGlyph) {
     m_iHighlight = l_iGlyph >= 0 && l_iGlyph < m_oRects.size() && !m_oRects[l_iGlyph].isEmpty() ? l_iGlyph : -1;
     update();
 }
 
-int PageView::f_GlyphAt(const QPoint& l_oPagePos) const {
+int cPageView::f_GlyphAt(const QPoint& l_oPagePos) const {
     for (int l_iI = 0; l_iI < m_oRects.size(); l_iI++)
         if (!m_oRects[l_iI].isEmpty() && m_oRects[l_iI].contains(l_oPagePos)) return l_iI;
     return -1;
 }
 
-QRectF PageView::f_Target() const {
+QRectF cPageView::f_Target() const {
     if (m_oPage.isNull()) return {};
     const double l_dMargin = 8;
     const double l_dSx = (width() - 2 * l_dMargin) / m_oPage.width(), l_dSy = (height() - 2 * l_dMargin) / m_oPage.height();
@@ -38,7 +38,7 @@ QRectF PageView::f_Target() const {
     return {l_dMargin, l_dMargin, l_dW, l_dH};
 }
 
-void PageView::paintEvent(QPaintEvent*) {
+void cPageView::paintEvent(QPaintEvent*) {
     QPainter l_oP(this);
     l_oP.fillRect(rect(), QColor(40, 40, 44));
     if (m_oPage.isNull()) {
@@ -78,7 +78,7 @@ void PageView::paintEvent(QPaintEvent*) {
     }
 }
 
-void PageView::mousePressEvent(QMouseEvent* l_pE) {
+void cPageView::mousePressEvent(QMouseEvent* l_pE) {
     const QRectF l_oT = f_Target();
     if (l_oT.isEmpty()) return;
     const double l_dS = l_oT.width() / m_oPage.width();

@@ -9,7 +9,7 @@
 
 using namespace toms::game_detail;
 
-void Game::f_FeelMoment(const std::string& l_strM) {
+void cGame::f_FeelMoment(const std::string& l_strM) {
     const bool l_bReduced = m_oSettings.m_bReduceEffects;
     m_oCs.m_iHitStopMs = std::max(m_oCs.m_iHitStopMs, m_oFeel.f_Stop(l_strM, l_bReduced));
     const float l_fPx = m_oFeel.f_Shake(l_strM, l_bReduced);
@@ -19,49 +19,49 @@ void Game::f_FeelMoment(const std::string& l_strM) {
     if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
 }
 
-void Game::f_PopWord(const std::string& l_strText, int l_iWho, const std::string& l_strStyle) {
-    CombatState::Popup l_oP;
+void cGame::f_PopWord(const std::string& l_strText, int l_iWho, const std::string& l_strStyle) {
+    sCombatState::sPopup l_oP;
     l_oP.m_strText = l_strText; l_oP.m_iWho = l_iWho; l_oP.m_strStyle = l_strStyle; l_oP.m_iLift = 46;
-    l_oP.m_oRise = toms::Tween(0.0f, 1.0f, 1100, toms::Ease::OutCubic);
+    l_oP.m_oRise = toms::cTween(0.0f, 1.0f, 1100, toms::eEase::OutCubic);
     m_oCs.m_vPopups.push_back(l_oP);
 }
 
-void Game::f_ShowBanner(const std::string& l_strText, const std::string& l_strKind, int l_iMs) {
+void cGame::f_ShowBanner(const std::string& l_strText, const std::string& l_strKind, int l_iMs) {
     m_oCs.m_strBanner = l_strText; m_oCs.m_strBannerKind = l_strKind;
     m_oCs.m_iBannerMs = m_oCs.m_iBannerMsMax = std::max(1, l_iMs);
 }
 
-void Game::f_LoadBattleFxFile() {
+void cGame::f_LoadBattleFxFile() {
     if (!m_spBattleFxFile && !m_bBattleFxTried && m_upRes) {   // once: without the file the battle has no particles
         m_bBattleFxTried = true;
-        auto l_spF = m_upRes->f_Get<toms::res::ParticleRes>(m_pszBattleFxFile);
+        auto l_spF = m_upRes->f_Get<toms::res::cParticleRes>(m_pszBattleFxFile);
         if (l_spF->f_Ok()) m_spBattleFxFile = l_spF;
         else std::fprintf(stderr, "[battle] %s: %s\n", m_pszBattleFxFile, l_spF->f_Error().c_str());
     }
 }
 
-const toms::WeaponFx* Game::f_BattleWeaponFx(bool l_bTop) const {
+const toms::sWeaponFx* cGame::f_BattleWeaponFx(bool l_bTop) const {
     const std::string l_strKey = f_WeaponKey();
     const int l_iLv = l_bTop ? std::numeric_limits<int>::max() : f_WeaponLevel(l_strKey);
-    if (const toms::WeaponFx* l_pF = toms::f_WeaponFxEntry(f_WeaponPlayOf(l_strKey), l_iLv)) return l_pF;
+    if (const toms::sWeaponFx* l_pF = toms::f_WeaponFxEntry(f_WeaponPlayOf(l_strKey), l_iLv)) return l_pF;
     return toms::f_WeaponFxEntry(m_oWeaponPlay.f_Get("default"), l_iLv);   // a weapon without its own: the default's
 }
 
 // One-shot, at the player's weapon (a little ahead of the character, in its box) or a monster's middle.
-void Game::f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs) {
+void cGame::f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs) {
     const glm::vec4 l_v4B = f_FighterBox(l_iWho);
     if (l_iWho < 0) { f_PlayBattleFxAt(l_strEffect, l_v4B.x + l_v4B.z * 0.731f, l_v4B.y + l_v4B.w * 0.493f, false, l_iDelayMs); return; }
     // a foe's: into its own emitters (CombatState::Foe::m_vFx), which go when it falls
     if (l_strEffect.empty() || l_iWho >= (int)m_oCs.m_vFoes.size()) return;
     f_LoadBattleFxFile();
     if (!m_spBattleFxFile) return;
-    const toms::fx::Effect* l_pE = m_spBattleFxFile->f_Find(l_strEffect);
+    const toms::fx::sEffect* l_pE = m_spBattleFxFile->f_Find(l_strEffect);
     if (!l_pE) { std::fprintf(stderr, "[battle] %s has no effect '%s'\n", m_pszBattleFxFile, l_strEffect.c_str()); return; }
     if (m_bBattle3DOn) f_AddBattle3DFlash(l_iWho, l_iDelayMs);   // on a 3D stage it lights the stage at the foe
     const float l_fX = l_v4B.x + l_v4B.z * 0.5f, l_fY = l_v4B.y + l_v4B.w * 0.5f;
     auto l_fnStart = [this, l_pE, l_iWho, l_fX, l_fY] {
         if (l_iWho >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iWho].f_Down()) return;   // (fell before it started)
-        toms::fx::EffectInstance l_oFx;
+        toms::fx::cEffectInstance l_oFx;
         l_oFx.f_SetTransform(toms::anim::f_Placement(l_fX, l_fY, 1.0f, 0.0f));
         l_oFx.f_SetGpuSimulation(m_pRen, f_ParticleGpuThreshold());
         l_oFx.f_Play(l_pE, ++m_uBattleFxSeed);
@@ -75,23 +75,23 @@ void Game::f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDel
 // battle.json "onFoeDeath" ("fxRules" / "soundRules": its name -> "stop" at once, "fade": no more particles and those out finish /
 // the sound fades out, "keep": it plays to its end, no longer the foe's; "default" for the rest). Its power-up and
 // charge stop: no more charge particles, no release, no knock-down.
-void Game::f_FoeEffectsOnDeath(int l_iFoe) {
+void cGame::f_FoeEffectsOnDeath(int l_iFoe) {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
-    CombatState::Foe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
+    sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     auto l_fnRule = [this](const char* l_pszKind, const std::string& l_strName) {
         const nlohmann::json l_jK = m_jOnFoeDeath.value(l_pszKind, nlohmann::json::object());
         return l_jK.value(l_strName, l_jK.value(toms::field::g_pszDefault, std::string("stop")));
     };
-    for (CombatState::Foe::OwnedFx& l_oO : l_oF.m_vFx) {
+    for (sCombatState::sFoe::sOwnedFx& l_oO : l_oF.m_vFx) {
         const std::string l_strRule = l_fnRule("fxRules", l_oO.m_strName);
         if (l_strRule == "stop") continue;   // goes with the list
         if (l_strRule == "fade") l_oO.m_oFx.f_Stop(false);
-        BattleFx l_oB;   // no longer the foe's: the battle's, to its end
+        sBattleFx l_oB;   // no longer the foe's: the battle's, to its end
         l_oB.m_oFx = std::move(l_oO.m_oFx);
         m_vBattleFx.push_back(std::move(l_oB));
     }
     l_oF.m_vFx.clear();
-    for (const CombatState::Foe::OwnedSound& l_oS : l_oF.m_vSounds) {
+    for (const sCombatState::sFoe::sOwnedSound& l_oS : l_oF.m_vSounds) {
         const std::string l_strRule = l_fnRule("soundRules", l_oS.m_strKey);
         if (l_strRule == "stop") m_oAudio.f_StopOwned(l_oS.m_uId, 60);
         else if (l_strRule == "fade") m_oAudio.f_StopOwned(l_oS.m_uId, std::max(60, m_jOnFoeDeath.value(toms::field::g_pszFadeMs, 400)));
@@ -101,17 +101,17 @@ void Game::f_FoeEffectsOnDeath(int l_iFoe) {
     l_oF.m_iPowerMs = 0;
 }
 
-void Game::f_PlayFoeSound(int l_iFoe, const std::string& l_strKey, float l_fPitch) {
+void cGame::f_PlayFoeSound(int l_iFoe, const std::string& l_strKey, float l_fPitch) {
     if (l_strKey.empty()) return;
     const uint32_t l_uId = m_oAudio.f_PlayOwned(l_strKey, l_fPitch);
     if (l_uId && l_iFoe >= 0 && l_iFoe < (int)m_oCs.m_vFoes.size()) m_oCs.m_vFoes[(size_t)l_iFoe].m_vSounds.push_back({l_uId, l_strKey});
 }
 
-void Game::f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l_fY, bool l_bOverUi, int l_iDelayMs, float l_fScale, float l_fRotationDeg) {
+void cGame::f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l_fY, bool l_bOverUi, int l_iDelayMs, float l_fScale, float l_fRotationDeg) {
     if (l_strEffect.empty()) return;
     f_LoadBattleFxFile();
     if (!m_spBattleFxFile) return;
-    const toms::fx::Effect* l_pE = m_spBattleFxFile->f_Find(l_strEffect);
+    const toms::fx::sEffect* l_pE = m_spBattleFxFile->f_Find(l_strEffect);
     if (!l_pE) { std::fprintf(stderr, "[battle] %s has no effect '%s'\n", m_pszBattleFxFile, l_strEffect.c_str()); return; }
     if (m_bBattle3DOn && !l_bOverUi) {   // on a 3D stage an effect in the scene also lights it, at the fighter nearest to it
         int l_iNear = -1;
@@ -124,7 +124,7 @@ void Game::f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l_
         f_AddBattle3DFlash(l_iNear, l_iDelayMs);
     }
     auto l_fnStart = [this, l_pE, l_fX, l_fY, l_bOverUi, l_fScale, l_fRotationDeg] {
-        BattleFx l_oB;
+        sBattleFx l_oB;
         l_oB.m_bOverUi = l_bOverUi;
         l_oB.m_oFx.f_SetTransform(toms::anim::f_Placement(l_fX, l_fY, l_fScale, l_fRotationDeg));
         if (!l_bOverUi) l_oB.m_oFx.f_SetGpuSimulation(m_pRen, f_ParticleGpuThreshold());   // the top layer draws quads only
@@ -135,13 +135,13 @@ void Game::f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l_
     else l_fnStart();
 }
 
-void Game::f_LaunchBattleFx(const std::string& l_strEffect, glm::vec2 l_v2From, glm::vec2 l_v2To, int l_iFlightMs, const std::string& l_strImpact,
+void cGame::f_LaunchBattleFx(const std::string& l_strEffect, glm::vec2 l_v2From, glm::vec2 l_v2To, int l_iFlightMs, const std::string& l_strImpact,
                             const std::string& l_strImpactSound) {
     f_LoadBattleFxFile();
     if (!m_spBattleFxFile) return;
-    const toms::fx::Effect* l_pE = m_spBattleFxFile->f_Find(l_strEffect);
+    const toms::fx::sEffect* l_pE = m_spBattleFxFile->f_Find(l_strEffect);
     if (!l_pE) { std::fprintf(stderr, "[battle] %s has no effect '%s'\n", m_pszBattleFxFile, l_strEffect.c_str()); return; }
-    BattleFx l_oB;
+    sBattleFx l_oB;
     l_oB.m_bFlying = true;
     l_oB.m_v2From = l_v2From;
     l_oB.m_v2To = l_v2To;
@@ -155,9 +155,9 @@ void Game::f_LaunchBattleFx(const std::string& l_strEffect, glm::vec2 l_v2From, 
     m_vBattleFx.push_back(std::move(l_oB));
 }
 
-bool Game::f_FoeIsBig(int l_iFoe) const {
+bool cGame::f_FoeIsBig(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return false;
-    const EnemyInst& l_oE = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy;
+    const sEnemyInst& l_oE = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy;
     if (l_oE.m_bBoss) return true;
     const auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
     return l_itT != m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszBig, false);
@@ -166,11 +166,11 @@ bool Game::f_FoeIsBig(int l_iFoe) const {
 // A monster's attack (docs/gameplay/20 §5): data/battle.json "feelFx" "foeAttack", by kind. A spell, and any attack of a big
 // monster, flies at the hero; a heavy blow or a special guard's attack is "special"; the rest strike where the hero stands.
 // reaches: false when the hero stood clear (the projectile flies on and fades; no impact).
-void Game::f_FoeAttackFx(int l_iFoe, const toms::MoveDef& l_oMove, bool l_bReaches) {
+void cGame::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches) {
     const nlohmann::json l_jAll = f_FeelFx().value(toms::field::g_pszFoeAttack, nlohmann::json::object());
     std::string l_strKind = toms::foe_attack::g_pszStrike;
-    if (l_oMove.m_eKind == toms::MoveKind::Spell) l_strKind = toms::foe_attack::g_pszSpell;
-    else if (l_oMove.m_eKind == toms::MoveKind::Heavy || !l_oMove.m_strGuardPlay.empty()) l_strKind = f_FoeIsBig(l_iFoe) ? toms::foe_attack::g_pszBigSpecial : toms::foe_attack::g_pszSpecial;
+    if (l_oMove.m_eKind == toms::eMoveKind::Spell) l_strKind = toms::foe_attack::g_pszSpell;
+    else if (l_oMove.m_eKind == toms::eMoveKind::Heavy || !l_oMove.m_strGuardPlay.empty()) l_strKind = f_FoeIsBig(l_iFoe) ? toms::foe_attack::g_pszBigSpecial : toms::foe_attack::g_pszSpecial;
     else if (f_FoeIsBig(l_iFoe)) l_strKind = toms::foe_attack::g_pszBig;
     const nlohmann::json l_jK = l_jAll.value(l_strKind, nlohmann::json::object());
     // the hero's chest: a third down the box (the box reaches below the drawn feet, so its middle is at the hips)
@@ -194,10 +194,10 @@ void Game::f_FoeAttackFx(int l_iFoe, const toms::MoveDef& l_oMove, bool l_bReach
     }
 }
 
-void Game::f_UpdateBattleFx(int l_iDtMs) {
+void cGame::f_UpdateBattleFx(int l_iDtMs) {
     if (!(m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0)) { m_vBattleFx.clear(); return; }
     std::vector<std::pair<glm::vec2, std::pair<std::string, std::string>>> l_vLanded;   // (played after: a push_back moves the list)
-    for (BattleFx& l_oB : m_vBattleFx) {
+    for (sBattleFx& l_oB : m_vBattleFx) {
         if (!l_oB.m_bFlying) continue;
         l_oB.m_iAgeMs += l_iDtMs;
         const float l_fT = std::min(1.0f, (float)l_oB.m_iAgeMs / (float)l_oB.m_iFlightMs);
@@ -215,29 +215,29 @@ void Game::f_UpdateBattleFx(int l_iDtMs) {
         f_PlayBattleFxAt(l_pairLanded.second.first, l_pairLanded.first.x, l_pairLanded.first.y, false);
         if (!l_pairLanded.second.second.empty()) m_oAudio.f_Play(l_pairLanded.second.second);
     }
-    for (BattleFx& l_oB : m_vBattleFx) l_oB.m_oFx.f_Update(l_iDtMs / 1000.0f);
+    for (sBattleFx& l_oB : m_vBattleFx) l_oB.m_oFx.f_Update(l_iDtMs / 1000.0f);
     for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) {
-        CombatState::Foe& l_oF = m_oCs.m_vFoes[l_nI];
+        sCombatState::sFoe& l_oF = m_oCs.m_vFoes[l_nI];
         if (l_oF.f_Down()) { if (!l_oF.m_vFx.empty() || !l_oF.m_vSounds.empty()) f_FoeEffectsOnDeath((int)l_nI); continue; }
         // its effects follow it (the camera moves, a close-up, a step): new particles come from where it stands now
         const glm::vec4 l_v4Box = f_FighterBox((int)l_nI);
-        for (CombatState::Foe::OwnedFx& l_oO : l_oF.m_vFx) {
+        for (sCombatState::sFoe::sOwnedFx& l_oO : l_oF.m_vFx) {
             l_oO.m_oFx.f_SetTransform(toms::anim::f_Placement(l_v4Box.x + l_v4Box.z * 0.5f, l_v4Box.y + l_v4Box.w * 0.5f, 1.0f, 0.0f));
             l_oO.m_oFx.f_Update(l_iDtMs / 1000.0f);
         }
-        l_oF.m_vFx.erase(std::remove_if(l_oF.m_vFx.begin(), l_oF.m_vFx.end(), [](const CombatState::Foe::OwnedFx& l_oO) { return l_oO.m_oFx.f_Finished(); }),
+        l_oF.m_vFx.erase(std::remove_if(l_oF.m_vFx.begin(), l_oF.m_vFx.end(), [](const sCombatState::sFoe::sOwnedFx& l_oO) { return l_oO.m_oFx.f_Finished(); }),
                          l_oF.m_vFx.end());
         l_oF.m_vSounds.erase(std::remove_if(l_oF.m_vSounds.begin(), l_oF.m_vSounds.end(),
-                                            [this](const CombatState::Foe::OwnedSound& l_oS) { return !m_oAudio.f_OwnedPlaying(l_oS.m_uId); }),
+                                            [this](const sCombatState::sFoe::sOwnedSound& l_oS) { return !m_oAudio.f_OwnedPlaying(l_oS.m_uId); }),
                              l_oF.m_vSounds.end());
     }
-    m_vBattleFx.erase(std::remove_if(m_vBattleFx.begin(), m_vBattleFx.end(), [](const BattleFx& l_oB) { return l_oB.m_oFx.f_Finished(); }),
+    m_vBattleFx.erase(std::remove_if(m_vBattleFx.begin(), m_vBattleFx.end(), [](const sBattleFx& l_oB) { return l_oB.m_oFx.f_Finished(); }),
                     m_vBattleFx.end());
 }
 
 // The marker came into a point's window (hit = false): a sound and a flash on the point, "tap now". A point hit: a
 // burst on it. On the track's points as the UI laid them out (setComboPointsOnScreen).
-void Game::f_ComboHint(int l_iPoint, bool l_bHit) {
+void cGame::f_ComboHint(int l_iPoint, bool l_bHit) {
     if (!l_bHit) m_oAudio.f_Play(toms::key::g_pszSfxComboReady);
     if (l_iPoint < 0 || l_iPoint >= (int)m_vComboPointsOnScreen.size()) return;
     const glm::vec2 l_v2P = m_vComboPointsOnScreen[(size_t)l_iPoint];
@@ -245,13 +245,13 @@ void Game::f_ComboHint(int l_iPoint, bool l_bHit) {
 }
 
 // The number appears when the swing lands, not when the button is pressed: a safe timer owned by this battle.
-void Game::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle) {
+void cGame::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle) {
     m_oTimers.f_After(m_oBattleTimers, m_iHitNumberDelayMs, [this, l_iDmg, l_iWho, l_strStyle] {
-        CombatState::Popup l_oP;
+        sCombatState::sPopup l_oP;
         l_oP.m_strText = l_iDmg > 0 ? std::to_string(l_iDmg) : m_oLocale.f_Tr(toms::text::g_pszBattlePopupGuard);
         l_oP.m_iWho = l_iWho;
         l_oP.m_strStyle = l_iDmg > 0 ? l_strStyle : toms::pop_style::g_pszGuard;
-        l_oP.m_oRise = toms::Tween(0.0f, 1.0f, 900, toms::Ease::OutCubic);
+        l_oP.m_oRise = toms::cTween(0.0f, 1.0f, 900, toms::eEase::OutCubic);
         m_oCs.m_vPopups.push_back(l_oP);
         // the monster flinches as the number appears (a fallen one keeps falling)
         if (l_iWho >= 0 && l_iWho < (int)m_vFoeRigs.size() && l_iWho < (int)m_oCs.m_vFoes.size() && l_iDmg > 0 &&

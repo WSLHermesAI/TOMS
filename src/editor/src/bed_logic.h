@@ -26,12 +26,12 @@ int f_PointsAt(const ojson& l_jRows, int l_iLevel);
 
 // ---- the test setup (13 §2): a battle scenario (docs/gameplay/08_TEST_SCENARIOS.md) ----
 
-struct SetupFoe {
+struct sSetupFoe {
     std::string m_strId;           // enemies.json id
     ojson m_jOverrides = ojson::object();   // hp, atk, def, atk_interval_ms, moves, look, break, events (the editor's edits)
 };
 
-struct TestPlayer {
+struct sTestPlayer {
     int m_iLv = 1, m_iHp = 120, m_iMaxhp = 120;
     std::string m_strWeapon = "bow";          // items.json id; "" = unarmed
     int m_iWeaponLevel = 1;                 // its level
@@ -40,19 +40,19 @@ struct TestPlayer {
     bool m_bUltimateReady = false;          // the battle starts with the ultimate's charge full (scenario "super")
 };
 
-struct Setup {
+struct sSetup {
     std::string m_strName;
-    std::vector<SetupFoe> m_vFoes;          // 1..3 (the "+ Battle" ticks, in order)
-    TestPlayer m_oPlayer;
+    std::vector<sSetupFoe> m_vFoes;          // 1..3 (the "+ Battle" ticks, in order)
+    sTestPlayer m_oPlayer;
     std::string m_strPace;                    // "cooldown" / "stamina" / "" (the data's)
 };
 
 // The scenario a setup runs as (scene "battle"); the setup itself is kept under "_editor" so it loads back exactly.
-ojson f_SetupToScenario(const Setup& l_oS);
+ojson f_SetupToScenario(const sSetup& l_oS);
 // A saved setup (a scenario written by setupToScenario). False when it is not one.
-bool f_SetupFromScenario(const ojson& l_jJ, Setup& l_oOut);
+bool f_SetupFromScenario(const ojson& l_jJ, sSetup& l_oOut);
 // The words a setup is found by: its name, its weapon (id and words, "memory_blade" -> "memory blade"), its monsters, its pace.
-std::string f_SetupSearchText(const std::string& l_strName, const Setup& l_oS);
+std::string f_SetupSearchText(const std::string& l_strName, const sSetup& l_oS);
 // The setups filter: every word of `filter` (spaces between) is in `text`, any case. An empty filter matches all.
 bool f_FilterMatches(const std::string& l_strText, const std::string& l_strFilter);
 
@@ -78,19 +78,19 @@ std::string f_IdsToText(const ojson& l_jIds);
 // pass cuts every corner at a quarter and three quarters of its segments, keeping the two ends), a position found at a
 // time between the two points around it. Points are 0..1 across and down the play's area.
 
-struct SymPoint { double m_dX = 0.0, m_dY = 0.0; };
+struct sSymPoint { double m_dX = 0.0, m_dY = 0.0; };
 
 // LOD 1: the points as they are; each more: one corner-cutting pass ((n-1)*2^(L-1)+1 points). The times the same way.
-std::vector<SymPoint> f_CurveLod(const std::vector<SymPoint>& l_vPoints, int l_iLod);
+std::vector<sSymPoint> f_CurveLod(const std::vector<sSymPoint>& l_vPoints, int l_iLod);
 std::vector<double> f_CurveLodTimes(const std::vector<double>& l_vTimes, int l_iLod);
-double f_CurveLength(const std::vector<SymPoint>& l_vPoints);
+double f_CurveLength(const std::vector<sSymPoint>& l_vPoints);
 // The place at time t along points with their times (before the first: the first; after the last: the last).
-SymPoint f_CurveAt(const std::vector<SymPoint>& l_vPoints, const std::vector<double>& l_vTimes, double l_dT);
+sSymPoint f_CurveAt(const std::vector<sSymPoint>& l_vPoints, const std::vector<double>& l_vTimes, double l_dT);
 // n places evenly by distance along the points (the first and last included), with the time there (from l_vTimes).
-void f_CurveSample(const std::vector<SymPoint>& l_vPoints, const std::vector<double>& l_vTimes, int l_iN,
-                   std::vector<SymPoint>& l_vOutPoints, std::vector<double>& l_vOutTimes);
+void f_CurveSample(const std::vector<sSymPoint>& l_vPoints, const std::vector<double>& l_vTimes, int l_iN,
+                   std::vector<sSymPoint>& l_vOutPoints, std::vector<double>& l_vOutTimes);
 // Times from 0 to total: by distance along the points (an even speed), or by index (each step the same time).
-std::vector<double> f_TimesByDistance(const std::vector<SymPoint>& l_vPoints, double l_dTotal);
+std::vector<double> f_TimesByDistance(const std::vector<sSymPoint>& l_vPoints, double l_dTotal);
 std::vector<double> f_TimesByIndex(size_t l_nCount, double l_dTotal);
 
 // circle_symbols.json written in its own layout: a symbol's keys one a line, its points as [x, y] pairs; a weapon's

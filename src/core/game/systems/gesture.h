@@ -26,7 +26,7 @@ bool f_ShapeClosed(const std::string& l_strName);   // it ends where it began (i
 glm::vec2 f_ShapePoint(const std::string& l_strName, glm::vec2 l_v2Centre, float l_fSize, float l_fT);
 
 // A shape on the screen, traced corner by corner.
-class ShapeTrace {
+class cShapeTrace {
 public:
     void f_Start(const std::string& l_strShape, glm::vec2 l_v2Centre, float l_fSize, float l_fCornerRadius);
     // The pointer (0 down, 1 held, 2 up). Returns how many steps it made with this move (0 or more). The first corner

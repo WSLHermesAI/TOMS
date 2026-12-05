@@ -4,7 +4,7 @@
 
 namespace toms {
 
-nlohmann::json f_ToJson(const EndingDefinition& l_oD) {
+nlohmann::json f_ToJson(const sEndingDefinition& l_oD) {
     nlohmann::json l_jJ;
     l_jJ[toms::field::g_pszId] = l_oD.m_strId; l_jJ[toms::field::g_pszName] = l_oD.m_strNameKey; l_jJ[toms::field::g_pszText] = l_oD.m_strTextKey; l_jJ[toms::field::g_pszTone] = l_oD.m_strTone;
     l_jJ[toms::field::g_pszUnlocksHint] = l_oD.m_strUnlocksHint; l_jJ[toms::field::g_pszAllowsRebirth] = l_oD.m_bAllowsRebirth;
@@ -12,8 +12,8 @@ nlohmann::json f_ToJson(const EndingDefinition& l_oD) {
     return l_jJ;
 }
 
-EndingDefinition f_EndingFromJson(const nlohmann::json& l_jJ) {
-    EndingDefinition l_oD;
+sEndingDefinition f_EndingFromJson(const nlohmann::json& l_jJ) {
+    sEndingDefinition l_oD;
     if (!l_jJ.is_object()) return l_oD;
     l_oD.m_strId = l_jJ.value(toms::field::g_pszId, std::string());
     l_oD.m_strNameKey = l_jJ.value(toms::field::g_pszName, std::string());
@@ -25,34 +25,34 @@ EndingDefinition f_EndingFromJson(const nlohmann::json& l_jJ) {
     return l_oD;
 }
 
-EndingsTable f_LoadEndings(const std::string& l_strPath) {
-    EndingsTable l_oT;
+sEndingsTable f_LoadEndings(const std::string& l_strPath) {
+    sEndingsTable l_oT;
     nlohmann::json l_jJ = f_ReadJsonFileSafe(l_strPath);
     if (!l_jJ.is_object()) return l_oT;
     l_oT.m_strFallback = l_jJ.value(toms::field::g_pszFallback, std::string());
     if (l_jJ.contains(toms::field::g_pszEndings) && l_jJ[toms::field::g_pszEndings].is_array())
         for (auto& l_jE : l_jJ[toms::field::g_pszEndings]) {
-            EndingDefinition l_oD = f_EndingFromJson(l_jE);
+            sEndingDefinition l_oD = f_EndingFromJson(l_jE);
             if (!l_oD.m_strId.empty()) l_oT.m_vEndings.push_back(l_oD);
         }
     return l_oT;
 }
 
-static const EndingDefinition* f_FindEnding(const EndingsTable& l_oTable, const std::string& l_strId) {
+static const sEndingDefinition* f_FindEnding(const sEndingsTable& l_oTable, const std::string& l_strId) {
     for (auto& l_oE : l_oTable.m_vEndings) if (l_oE.m_strId == l_strId) return &l_oE;
     return nullptr;
 }
 
-const EndingDefinition* f_JudgeEnding(const EndingsTable& l_oTable, const ConditionContext& l_oCtx) {
+const sEndingDefinition* f_JudgeEnding(const sEndingsTable& l_oTable, const cConditionContext& l_oCtx) {
     for (auto& l_oE : l_oTable.m_vEndings)
         if (f_Evaluate(l_oE.m_jRequires, l_oCtx)) return &l_oE;
     return f_FindEnding(l_oTable, l_oTable.m_strFallback);
 }
 
-const EndingDefinition* f_CheckNamedEndings(const EndingsTable& l_oTable, const std::vector<std::string>& l_vOrder,
-                                           const ConditionContext& l_oCtx) {
+const sEndingDefinition* f_CheckNamedEndings(const sEndingsTable& l_oTable, const std::vector<std::string>& l_vOrder,
+                                           const cConditionContext& l_oCtx) {
     for (auto& l_strId : l_vOrder) {
-        const EndingDefinition* l_pE = f_FindEnding(l_oTable, l_strId);
+        const sEndingDefinition* l_pE = f_FindEnding(l_oTable, l_strId);
         if (l_pE && f_Evaluate(l_pE->m_jRequires, l_oCtx)) return l_pE;
     }
     return nullptr;

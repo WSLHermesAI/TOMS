@@ -4,8 +4,8 @@
 
 namespace toms {
 
-CyclesConfig f_LoadCyclesConfig(const std::string& l_strPath) {
-    CyclesConfig l_oC;   // documented defaults if the file is missing/malformed
+sCyclesConfig f_LoadCyclesConfig(const std::string& l_strPath) {
+    sCyclesConfig l_oC;   // documented defaults if the file is missing/malformed
     nlohmann::json l_jJ = f_ReadJsonFileSafe(l_strPath);
     if (!l_jJ.is_object()) return l_oC;
     l_oC.m_iMaxCycles = l_jJ.value(toms::field::g_pszMaxCycles, l_oC.m_iMaxCycles);

@@ -59,7 +59,7 @@ QSpinBox* f_Spin(int l_iV, int l_iLo = -999999, int l_iHi = 999999) {
 }
 }  // namespace
 
-QString EventEditor::f_CatOf(const std::string& l_strRef) {
+QString cEventEditor::f_CatOf(const std::string& l_strRef) {
     const Json* l_pR = m_oP.f_RecOf(l_strRef);
     if (l_pR && l_pR->contains("category") && (*l_pR)["category"].is_string() && !(*l_pR)["category"].get<std::string>().empty()) return f_Q((*l_pR)["category"].get<std::string>());
     const std::string l_strK = f_KindOf(l_strRef);
@@ -71,7 +71,7 @@ QString EventEditor::f_CatOf(const std::string& l_strRef) {
     return l_strK == "counter" ? tr("Story counters") : tr("Uncategorized");
 }
 
-QStringList EventEditor::f_ActionTargets(const std::string& l_strType) const {
+QStringList cEventEditor::f_ActionTargets(const std::string& l_strType) const {
     QStringList l_oOut;
     const Json& l_jS = m_oP.m_jS;
     auto l_fnKeys = [&](const char* l_pszK) { for (auto& [l_strN, l_jV] : l_jS[l_pszK].items()) { (void)l_jV; l_oOut << f_Q(l_strN); } };
@@ -83,7 +83,7 @@ QStringList EventEditor::f_ActionTargets(const std::string& l_strType) const {
     return l_oOut;
 }
 
-QComboBox* EventEditor::f_SubjectCombo(const std::string& l_strCur) {
+QComboBox* cEventEditor::f_SubjectCombo(const std::string& l_strCur) {
     auto* l_pC = new QComboBox;
     l_pC->setMaxVisibleItems(24);
     auto l_fnAdd = [&](const std::string& l_strV, const QString& l_oLabel) { l_pC->addItem(l_oLabel, f_Q(l_strV)); if (l_strV == l_strCur) l_pC->setCurrentIndex(l_pC->count() - 1); };
@@ -118,19 +118,19 @@ QComboBox* EventEditor::f_SubjectCombo(const std::string& l_strCur) {
 
 // ---- the condition editor ------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_CondBox(const QString& l_oKey, const std::function<Json()>& l_fnGet, const std::function<void(const Json&)>& l_fnSet,
+QWidget* cEventEditor::f_CondBox(const QString& l_oKey, const std::function<Json()>& l_fnGet, const std::function<void(const Json&)>& l_fnSet,
                               const QString& l_oLabel, const QString& l_oNone) {
     auto* l_pBox = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pBox);
     l_pV->setContentsMargins(0, 0, 0, 0);
     l_pV->setSpacing(3);
     const Json l_jCond = l_fnGet();
-    const stage::CondRows l_oCr = stage::f_CondToRows(l_jCond);
+    const stage::sCondRows l_oCr = stage::f_CondToRows(l_jCond);
     const std::string l_strK = l_oKey.toStdString();
     if (l_oCr.m_bRaw || m_setCondJson.count(l_strK)) {   // nested logic, or the user's choice: JSON
         if (l_oCr.m_bRaw) l_pV->addWidget(f_Muted(tr("A condition the editor cannot show as rows (kept as written):")));
         auto* l_pH = f_Row();
-        auto* l_pLine = new CommitLine(l_jCond.is_null() ? QString() : f_Q(l_jCond.dump()));
+        auto* l_pLine = new cCommitLine(l_jCond.is_null() ? QString() : f_Q(l_jCond.dump()));
         l_pLine->setPlaceholderText(tr("JSON condition, e.g. {\"type\": \"talkCountAtLeast\", \"npc\": \"villager\", \"value\": 8} (empty = always)"));
         l_pLine->m_fnOnCommit = [this, l_fnSet, l_oLabel](const QString& l_oS) {
             if (l_oS.trimmed().isEmpty()) { f_Edit(l_oLabel, [l_fnSet] { l_fnSet(Json()); }); return; }
@@ -152,7 +152,7 @@ QWidget* EventEditor::f_CondBox(const QString& l_oKey, const std::function<Json(
     const std::string l_strMode = l_oCr.m_strMode;
     auto l_fnWrite = [this, l_fnSet, l_oLabel](const std::string& l_strM, const std::vector<Json>& l_vRs) { f_Edit(l_oLabel, [l_fnSet, l_strM, l_vRs] { l_fnSet(stage::f_RowsToCond(l_strM, l_vRs)); }); };
     for (size_t l_nI = 0; l_nI < l_vRows.size(); l_nI++) {
-        const stage::CondRow l_oR = stage::f_LeafToRow(l_vRows[l_nI]);
+        const stage::sCondRow l_oR = stage::f_LeafToRow(l_vRows[l_nI]);
         const std::string l_strKk = f_KindOf(l_oR.m_strSubj);
         auto* l_pH = f_Row();
         QComboBox* l_pSubj = f_SubjectCombo(l_oR.m_strSubj);
@@ -234,7 +234,7 @@ QWidget* EventEditor::f_CondBox(const QString& l_oKey, const std::function<Json(
 
 // ---- action rows -------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_ActsBox(const QString& l_oKey, const std::function<Json()>& l_fnGet, const std::function<Json*()>& l_fnList, const QString& l_oLabel) {
+QWidget* cEventEditor::f_ActsBox(const QString& l_oKey, const std::function<Json()>& l_fnGet, const std::function<Json*()>& l_fnList, const QString& l_oLabel) {
     (void)l_oKey;
     auto* l_pBox = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pBox);
@@ -312,7 +312,7 @@ QWidget* EventEditor::f_ActsBox(const QString& l_oKey, const std::function<Json(
 
 // ---- an event ------------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_LogicBox(Json& l_jE) {
+QWidget* cEventEditor::f_LogicBox(Json& l_jE) {
     const std::string l_strId = l_jE["id"].get<std::string>();
     auto* l_pG = new QGroupBox(tr("Logic"));
     auto* l_pV = new QVBoxLayout(l_pG);
@@ -410,7 +410,7 @@ QWidget* EventEditor::f_LogicBox(Json& l_jE) {
             }
             l_pV->addLayout(l_pH3);
             auto* l_pH4 = f_Row(new QLabel(tr("Menu order")));
-            auto* l_pOrder = new CommitLine(l_jE["topicOrder"].is_number() ? QString::number(l_jE["topicOrder"].get<int>()) : QString());
+            auto* l_pOrder = new cCommitLine(l_jE["topicOrder"].is_number() ? QString::number(l_jE["topicOrder"].get<int>()) : QString());
             l_pOrder->setPlaceholderText(tr("auto"));
             l_pOrder->setMaximumWidth(80);
             l_pOrder->m_fnOnCommit = [=](const QString& l_oS) {
@@ -452,7 +452,7 @@ QWidget* EventEditor::f_LogicBox(Json& l_jE) {
     l_pV->addWidget(f_Heading(tr("Then fire (direct link)")));
     {
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         for (const Json& l_jN : l_jE["next"]) {
             const std::string l_strNx = l_jN.get<std::string>();
             auto* l_pC = f_Chip(f_Q(l_strNx) + QStringLiteral("  ✕"), m_oP.f_Ev(l_strNx) ? QColor() : QColor("#ff5d5d"), tr("Click: open it · ✕: remove the link (click its right edge)"));
@@ -480,7 +480,7 @@ QWidget* EventEditor::f_LogicBox(Json& l_jE) {
     {
         auto* l_pH = f_Row(new QLabel(tr("Fired by")));
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         int l_iN = 0;
         for (const Json& l_jO : m_oP.m_jS["events"])
             if (std::find(l_jO["next"].begin(), l_jO["next"].end(), Json(l_strId)) != l_jO["next"].end()) {
@@ -500,7 +500,7 @@ QWidget* EventEditor::f_LogicBox(Json& l_jE) {
     return l_pG;
 }
 
-QWidget* EventEditor::f_EventForm(Json& l_jE) {
+QWidget* cEventEditor::f_EventForm(Json& l_jE) {
     const std::string l_strId = l_jE["id"].get<std::string>();
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
@@ -531,7 +531,7 @@ QWidget* EventEditor::f_EventForm(Json& l_jE) {
         l_pGrid->addWidget(f_Heading(tr("kind")), 0, 1);
         l_pGrid->addWidget(f_Heading(tr("pool")), 0, 2);
         l_pGrid->addWidget(f_Heading(tr("text key")), 0, 3);
-        auto* l_pIdEd = new CommitLine(f_Q(l_strId));
+        auto* l_pIdEd = new cCommitLine(f_Q(l_strId));
         auto* l_pIdErr = new QLabel;
         l_pIdErr->setStyleSheet(QStringLiteral("color:#ff5d5d"));
         l_pIdErr->setWordWrap(true);
@@ -591,7 +591,7 @@ QWidget* EventEditor::f_EventForm(Json& l_jE) {
     l_pV->addWidget(f_Heading(tr("Floors that can roll it (%1)").arg(l_vFl.size())));
     {
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         for (const Json* l_pF : l_vFl) {
             const std::string l_strFid = (*l_pF)["id"].get<std::string>();
             auto* l_pBox = new QWidget;
@@ -634,7 +634,7 @@ QWidget* EventEditor::f_EventForm(Json& l_jE) {
                           .arg(tr("Text"), l_bPh ? QStringLiteral("<span style='color:#ff9f43'>%1</span>").arg(tr("⚠ placeholder: write the real line")) : QString(),
                                f_Esc(tr("Enter = new line (saved as \\n)")))));
     QLabel* l_pPreview = nullptr;
-    CommitText* l_pZhBox = nullptr;
+    cCommitText* l_pZhBox = nullptr;
     const QString l_oKindLbl = l_jE["kind"].get<std::string>().empty() ? tr("kind?") : f_Q(l_jE["kind"].get<std::string>());
     auto l_fnPreviewHtml = [l_oKindLbl](const QString& l_oZh) {
         return QStringLiteral("<small style='color:#c9a85a'>%1</small><br>%2").arg(f_Esc(l_oKindLbl),
@@ -643,7 +643,7 @@ QWidget* EventEditor::f_EventForm(Json& l_jE) {
     for (const char* l_pszL : stage::g_arrLangs) {
         auto* l_pH = f_Row(new QLabel(QString::fromLatin1(l_pszL)));
         l_pH->itemAt(0)->widget()->setMinimumWidth(50);
-        auto* l_pT = new CommitText(l_jTx.contains(l_pszL) && l_jTx[l_pszL].is_string() ? f_Q(l_jTx[l_pszL].get<std::string>()) : QString());
+        auto* l_pT = new cCommitText(l_jTx.contains(l_pszL) && l_jTx[l_pszL].is_string() ? f_Q(l_jTx[l_pszL].get<std::string>()) : QString());
         l_pT->setPlaceholderText(std::string(l_pszL) == "zh_TW" ? tr("The line the player reads") : tr("untranslated"));
         const std::string l_strLang = l_pszL;
         l_pT->m_fnOnCommit = [=](const QString& l_oS) {
@@ -675,7 +675,7 @@ QWidget* EventEditor::f_EventForm(Json& l_jE) {
     for (const char* l_pszL : stage::g_arrLangs) {
         auto* l_pH = f_Row(new QLabel(QString::fromLatin1(l_pszL)));
         l_pH->itemAt(0)->widget()->setMinimumWidth(50);
-        auto* l_pT = new CommitLine(l_jTi.contains(l_pszL) && l_jTi[l_pszL].is_string() ? f_Q(l_jTi[l_pszL].get<std::string>()) : QString());
+        auto* l_pT = new cCommitLine(l_jTi.contains(l_pszL) && l_jTi[l_pszL].is_string() ? f_Q(l_jTi[l_pszL].get<std::string>()) : QString());
         const std::string l_strLang = l_pszL;
         l_pT->m_fnOnCommit = [=](const QString& l_oS) { l_fnSetKeyText("title", l_strLang, l_oS, tr("Title %1 [%2]").arg(f_Q(l_strId), f_Q(l_strLang))); };
         l_pH->addWidget(l_pT, 1);
@@ -685,7 +685,7 @@ QWidget* EventEditor::f_EventForm(Json& l_jE) {
     for (const char* l_pszL : stage::g_arrLangs) {
         auto* l_pH = f_Row(new QLabel(QString::fromLatin1(l_pszL)));
         l_pH->itemAt(0)->widget()->setMinimumWidth(50);
-        auto* l_pT = new CommitText(l_jDe.contains(l_pszL) && l_jDe[l_pszL].is_string() ? f_Q(l_jDe[l_pszL].get<std::string>()) : QString());
+        auto* l_pT = new cCommitText(l_jDe.contains(l_pszL) && l_jDe[l_pszL].is_string() ? f_Q(l_jDe[l_pszL].get<std::string>()) : QString());
         const std::string l_strLang = l_pszL;
         l_pT->m_fnOnCommit = [=](const QString& l_oS) { l_fnSetKeyText("desc", l_strLang, l_oS, tr("Description %1 [%2]").arg(f_Q(l_strId), f_Q(l_strLang))); };
         l_pH->addWidget(l_pT, 1);
@@ -721,7 +721,7 @@ QWidget* EventEditor::f_EventForm(Json& l_jE) {
     return l_pW;
 }
 
-void EventEditor::f_AddFloorsDialog(const std::string& l_strEvId) {
+void cEventEditor::f_AddFloorsDialog(const std::string& l_strEvId) {
     const Json* l_pE = m_oP.f_Ev(l_strEvId);
     if (!l_pE) return;
     QDialog l_oDlg(this);
@@ -740,7 +740,7 @@ void EventEditor::f_AddFloorsDialog(const std::string& l_strEvId) {
     for (const std::string& l_strA : l_vActs) {
         l_pIv->addWidget(f_Heading(f_Q(l_strA)));
         auto* l_pGw = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pGw, 6);
+        auto* l_pFlow = new cFlowLayout(l_pGw, 6);
         for (const Json& l_jF : m_oP.m_jS["floors"]) {
             if (l_jF["act"] != l_strA) continue;
             auto* l_pC = new QCheckBox(f_Q(l_jF["id"].get<std::string>()));
@@ -775,7 +775,7 @@ void EventEditor::f_AddFloorsDialog(const std::string& l_strEvId) {
     if (l_pOpenStageC->isChecked()) Q_EMIT f_PlaceOnStage(f_Q(l_strEvId), l_oKind, l_oQids);
 }
 
-void EventEditor::f_CreateEvent(const std::string& l_strPoolIn) {
+void cEventEditor::f_CreateEvent(const std::string& l_strPoolIn) {
     std::string l_strPool = l_strPoolIn;
     if (l_strPool.empty()) { const Json* l_pS = m_oP.f_Ev(m_oP.m_strSelected); l_strPool = l_pS ? (*l_pS)["pool"].get<std::string>() : std::string("pool_act01"); }
     m_setCollapsed.erase(l_strPool);
@@ -792,7 +792,7 @@ void EventEditor::f_CreateEvent(const std::string& l_strPoolIn) {
     });
 }
 
-void EventEditor::f_CreateFloor(const std::string& l_strId, const std::string& l_strFromId) {
+void cEventEditor::f_CreateFloor(const std::string& l_strId, const std::string& l_strFromId) {
     const Json* l_pFrom = m_oP.f_Flo(l_strFromId);
     if (!l_pFrom || m_oP.f_Flo(l_strId)) return;
     const std::string l_strAct = (*l_pFrom)["act"].get<std::string>();
@@ -802,7 +802,7 @@ void EventEditor::f_CreateFloor(const std::string& l_strId, const std::string& l
     });
 }
 
-void EventEditor::f_CreateChapter(const std::string& l_strAct) {
+void cEventEditor::f_CreateChapter(const std::string& l_strAct) {
     std::vector<std::string> l_vIds;
     for (const auto& l_oP : m_oP.f_Problems()) if (l_oP.m_strRule == "missing_event" && l_oP.m_strAct == l_strAct) l_vIds.push_back(l_oP.m_strId);
     if (l_vIds.empty()) return;
@@ -813,7 +813,7 @@ void EventEditor::f_CreateChapter(const std::string& l_strAct) {
 
 // ---- a floor -------------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_FloorForm(Json& l_jF) {
+QWidget* cEventEditor::f_FloorForm(Json& l_jF) {
     const std::string l_strFid = l_jF["id"].get<std::string>();
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
@@ -959,7 +959,7 @@ QWidget* EventEditor::f_FloorForm(Json& l_jF) {
     l_pV->addWidget(f_Heading(tr("Reached from")));
     {
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         int l_iN = 0;
         for (const Json& l_jO : m_oP.m_jS["floors"])
             for (const Json& l_jSt : l_jO["stairs"])
@@ -979,7 +979,7 @@ QWidget* EventEditor::f_FloorForm(Json& l_jF) {
     l_pV->addWidget(f_Heading(tr("Events it can roll (%1)").arg(l_jF["events"].size())));
     {
         auto* l_pChips = new QWidget;
-        auto* l_pFlow = new FlowLayout(l_pChips, 4);
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
         for (const Json& l_jX : l_jF["events"]) {
             const std::string l_strId = l_jX.get<std::string>();
             auto* l_pC = f_Chip(f_Q(l_strId), m_oP.f_Ev(l_strId) ? QColor() : QColor("#ff5d5d"));
@@ -995,7 +995,7 @@ QWidget* EventEditor::f_FloorForm(Json& l_jF) {
 
 // ---- a missing id --------------------------------------------------------------------------------------------------
 
-QWidget* EventEditor::f_MissingForm(const std::string& l_strId) {
+QWidget* cEventEditor::f_MissingForm(const std::string& l_strId) {
     auto* l_pW = new QWidget;
     auto* l_pV = new QVBoxLayout(l_pW);
     l_pV->setContentsMargins(10, 8, 10, 10);
@@ -1006,7 +1006,7 @@ QWidget* EventEditor::f_MissingForm(const std::string& l_strId) {
                         tr("%1 floor(s) list this id, but no pool defines it. When one of these floors rolls it, there is no event to show.").arg(l_vFl.size())), true));
     l_pV->addWidget(f_Heading(tr("Listed by")));
     auto* l_pChips = new QWidget;
-    auto* l_pFlow = new FlowLayout(l_pChips, 4);
+    auto* l_pFlow = new cFlowLayout(l_pChips, 4);
     for (const Json* l_pF : l_vFl) {
         const std::string l_strFid = (*l_pF)["id"].get<std::string>();
         auto* l_pC = f_Chip(f_Q(l_strFid) + QStringLiteral(" ") + f_Q((*l_pF)["act"].get<std::string>()));

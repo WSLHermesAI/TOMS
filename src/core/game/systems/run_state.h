@@ -30,7 +30,7 @@ namespace toms {
 // maths in section 8 can never produce a negative or absurd value.
 // An event variable from story/vars.json (docs/gameplay/event_editor/08_NPC_DIALOGUE.md section 8): its value before anything
 // sets it, and its range ("bool" variables are 0..1).
-struct VarDecl {
+struct sVarDecl {
     int m_iDef = 0;
     int m_iLo = -1000000;
     int m_iHi = 1000000;
@@ -38,19 +38,19 @@ struct VarDecl {
 
 // One NPC's talk state this run (section 4): which chat line plays next, how many times the player has talked to
 // it, and the last line a "random" rotation played (-1 = none).
-struct NpcTalkState {
+struct sNpcTalkState {
     int m_iIndex = 0;
     int m_iCount = 0;
     int m_iLastRandom = -1;
 };
 
-struct CounterDecl {
+struct sCounterDecl {
     int m_iLo = -20;
     int m_iHi = 20;
     int m_iDisplayAt = 6;
 };
 
-class RunStoryState {
+class cRunStoryState {
 public:
     // ---- main-line choices (docs section 4.1) -------------------------------------------------
     // `reversible: false` (every main-line choice) means the FIRST answer sticks: a later dialogue
@@ -63,7 +63,7 @@ public:
     int f_Counter(const std::string& l_strName) const;
     void f_SetCounter(const std::string& l_strName, int l_iValue);
     void f_AddCounter(const std::string& l_strName, int l_iDelta);
-    void f_SetCounterDecls(const std::map<std::string, CounterDecl>& l_mapDecls) { m_mapDecls = l_mapDecls; }
+    void f_SetCounterDecls(const std::map<std::string, sCounterDecl>& l_mapDecls) { m_mapDecls = l_mapDecls; }
     // True when the counter has reached its declared display threshold -- the HUD then shows the
     // state word from counters.json, not the value (section 2.3).
     bool f_CounterVisible(const std::string& l_strName) const;
@@ -130,14 +130,14 @@ public:
     int f_Var(const std::string& l_strName) const;
     void f_SetVar(const std::string& l_strName, int l_iValue);
     void f_AddVar(const std::string& l_strName, int l_iDelta) { f_SetVar(l_strName, f_Var(l_strName) + l_iDelta); }
-    void f_SetVarDecls(const std::map<std::string, VarDecl>& l_mapDecls) { m_mapVarDecls = l_mapDecls; }
-    const std::map<std::string, VarDecl>& f_VarDecls() const { return m_mapVarDecls; }
+    void f_SetVarDecls(const std::map<std::string, sVarDecl>& l_mapDecls) { m_mapVarDecls = l_mapDecls; }
+    const std::map<std::string, sVarDecl>& f_VarDecls() const { return m_mapVarDecls; }
     const std::map<std::string, int>& f_Vars() const { return m_mapVars; }
-    NpcTalkState& f_NpcTalk(const std::string& l_strNpc) { return m_mapNpcTalk[l_strNpc]; }
+    sNpcTalkState& f_NpcTalk(const std::string& l_strNpc) { return m_mapNpcTalk[l_strNpc]; }
     // How many times each event ran (repeatable events, "maxTimes"). A finished event counts at least once.
     int f_EventCount(const std::string& l_strEventId) const;
     void f_CountEvent(const std::string& l_strEventId) { ++m_mapEventCounts[l_strEventId]; }
-    NpcTalkState f_NpcTalk(const std::string& l_strNpc) const;
+    sNpcTalkState f_NpcTalk(const std::string& l_strNpc) const;
 
     // ---- deaths (ending e_13) ------------------------------------------------------------------
     void f_NoteDeath(bool l_bBoss);
@@ -150,8 +150,8 @@ public:
     void f_Reset(bool l_bKeepShards = false);
 
     // ---- persistence: RunSaveData is this data (section 9) -------------------------------------
-    void f_WriteInto(RunSaveData& l_oR) const;
-    void f_ReadFrom(const RunSaveData& l_oR);
+    void f_WriteInto(sRunSaveData& l_oR) const;
+    void f_ReadFrom(const sRunSaveData& l_oR);
 
     // Convenience for tests/debug output.
     std::string f_DebugSummary() const;
@@ -175,11 +175,11 @@ private:
     std::vector<std::string>           m_vClearedFloors;
     std::vector<std::string>           m_vEventsStarted, m_vEventsFinished;
     std::map<std::string, int>         m_mapVars;
-    std::map<std::string, VarDecl>     m_mapVarDecls;
-    std::map<std::string, NpcTalkState> m_mapNpcTalk;
+    std::map<std::string, sVarDecl>     m_mapVarDecls;
+    std::map<std::string, sNpcTalkState> m_mapNpcTalk;
     std::map<std::string, int>         m_mapEventCounts;
     int m_iDeathsTotal = 0, m_iDeathsNonBoss = 0;
-    std::map<std::string, CounterDecl> m_mapDecls;
+    std::map<std::string, sCounterDecl> m_mapDecls;
 };
 
 } // namespace toms

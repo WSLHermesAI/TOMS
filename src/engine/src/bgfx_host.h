@@ -13,7 +13,7 @@
 
 namespace toms::next {
 
-struct BgfxHostConfig {
+struct sBgfxHostConfig {
     void*       m_pNativeWindow  = nullptr;   // HWND on Windows
     void*       m_pNativeDisplay = nullptr;   // X11 Display* / wl_display* on Linux, else null
     // Vulkan needs a SURFACE, not just a window: the Android path creates it with
@@ -36,7 +36,7 @@ struct BgfxHostConfig {
 
 // Initializes bgfx in single-threaded mode (bgfx::renderFrame() before bgfx::init), which is what
 // both the SDL loop and the Qt timer expect. On failure, `error` says why and what to try.
-bool f_BgfxHostInit(const BgfxHostConfig& l_oCfg, std::string& l_strError);
+bool f_BgfxHostInit(const sBgfxHostConfig& l_oCfg, std::string& l_strError);
 void f_BgfxHostReset(uint32_t l_uWidth, uint32_t l_uHeight);
 // The window's surface was recreated (Android, back from the background): draw on `nativeWindow` now.
 void f_BgfxHostSetWindow(void* l_pNativeWindow, uint32_t l_uWidth, uint32_t l_uHeight);
@@ -53,14 +53,14 @@ void f_BgfxHostHudText(const char* l_pszText);   // several lines: a newline bet
 bool f_BgfxHostSupportsCompute();          // BGFX_CAPS_COMPUTE on the active backend
 
 // The performance checker (docs/engine/25_PERFORMANCE.md): what the GPU did in the last frame bgfx finished.
-struct BgfxViewStats { const char* m_pszName = ""; uint16_t m_u16Id = 0; double m_dGpuMs = 0, m_dCpuMs = 0; };
-struct BgfxFrameStats {
+struct sBgfxViewStats { const char* m_pszName = ""; uint16_t m_u16Id = 0; double m_dGpuMs = 0, m_dCpuMs = 0; };
+struct sBgfxFrameStats {
     double m_dGpuMs = 0;
     uint32_t m_uDrawCalls = 0, m_uComputeCalls = 0;
     uint64_t m_u64Triangles = 0;                 // triangle lists and strips
-    std::vector<BgfxViewStats> m_vViews;         // per view: only while the profiler is on (f_BgfxHostSetProfiler)
+    std::vector<sBgfxViewStats> m_vViews;         // per view: only while the profiler is on (f_BgfxHostSetProfiler)
 };
-void f_BgfxHostFrameStats(BgfxFrameStats& l_oOut);
+void f_BgfxHostFrameStats(sBgfxFrameStats& l_oOut);
 void f_BgfxHostSetProfiler(bool l_bOn);        // BGFX_DEBUG_PROFILER: each view's GPU and CPU time
 void f_BgfxHostSetViewName(uint16_t l_u16View, const char* l_pszName);
 

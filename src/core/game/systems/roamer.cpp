@@ -3,7 +3,7 @@
 
 namespace toms {
 
-bool Roamer::f_CanStand(const GridQuery& l_oG, int l_iNx, int l_iNy, int l_iGw, int l_iGh) const {
+bool cRoamer::f_CanStand(const cGridQuery& l_oG, int l_iNx, int l_iNy, int l_iGw, int l_iGh) const {
     if (l_iNx < 0 || l_iNy < 0 || l_iNx + m_oFp.m_iW > l_iGw || l_iNy + m_oFp.m_iH > l_iGh) return false;   // stay inside the maze
     for (int l_iDy = 0; l_iDy < m_oFp.m_iH; ++l_iDy)
         for (int l_iDx = 0; l_iDx < m_oFp.m_iW; ++l_iDx)
@@ -11,13 +11,13 @@ bool Roamer::f_CanStand(const GridQuery& l_oG, int l_iNx, int l_iNy, int l_iGw, 
     return true;
 }
 
-bool Roamer::f_TryMove(const GridQuery& l_oG, int l_iNx, int l_iNy, int l_iGw, int l_iGh) {
+bool cRoamer::f_TryMove(const cGridQuery& l_oG, int l_iNx, int l_iNy, int l_iGw, int l_iGh) {
     if (!f_CanStand(l_oG, l_iNx, l_iNy, l_iGw, l_iGh)) return false;
     m_iX = l_iNx; m_iY = l_iNy;
     return true;
 }
 
-bool Roamer::f_ChaseStep(const GridQuery& l_oG, int l_iPx, int l_iPy, int l_iGw, int l_iGh) {
+bool cRoamer::f_ChaseStep(const cGridQuery& l_oG, int l_iPx, int l_iPy, int l_iGw, int l_iGh) {
     const int l_iDx = l_iPx - m_iX, l_iDy = l_iPy - m_iY;
     // Greedy: close the larger gap first, then the smaller one. If the preferred axis is blocked
     // (a wall, or the whole footprint doesn't fit) fall back to the other axis -- that is what lets
@@ -36,7 +36,7 @@ bool Roamer::f_ChaseStep(const GridQuery& l_oG, int l_iPx, int l_iPy, int l_iGw,
     return f_WanderStep(l_oG, l_iGw, l_iGh);
 }
 
-bool Roamer::f_WanderStep(const GridQuery& l_oG, int l_iGw, int l_iGh) {
+bool cRoamer::f_WanderStep(const cGridQuery& l_oG, int l_iGw, int l_iGh) {
     static const int l_arrDirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     // Prefer going straight: a roamer that keeps its heading reads as patrolling a corridor instead
     // of twitching, and it makes a chase predictable enough for the player to break line of sight.
@@ -56,15 +56,15 @@ bool Roamer::f_WanderStep(const GridQuery& l_oG, int l_iGw, int l_iGh) {
     return false;
 }
 
-bool Roamer::f_Step(const GridQuery& l_oGrid, int l_iPlayerX, int l_iPlayerY, int l_iGridW, int l_iGridH) {
+bool cRoamer::f_Step(const cGridQuery& l_oGrid, int l_iPlayerX, int l_iPlayerY, int l_iGridW, int l_iGridH) {
     ++m_iTurns;
     const int l_iDist = f_Manhattan(m_iX, m_iY, l_iPlayerX, l_iPlayerY);
     // Hysteresis: start chasing inside the detect radius, but only give up past the lose radius, so
     // a player skating along the edge of the radius isn't treated to on/off toggling every turn.
-    if (m_eMode == Mode::Wander && l_iDist <= m_iDetectRadius) m_eMode = Mode::Chase;
-    else if (m_eMode == Mode::Chase && l_iDist > m_iLoseRadius) m_eMode = Mode::Wander;
+    if (m_eMode == eMode::Wander && l_iDist <= m_iDetectRadius) m_eMode = eMode::Chase;
+    else if (m_eMode == eMode::Chase && l_iDist > m_iLoseRadius) m_eMode = eMode::Wander;
 
-    if (m_eMode == Mode::Chase) {
+    if (m_eMode == eMode::Chase) {
         if (f_ChaseStep(l_oGrid, l_iPlayerX, l_iPlayerY, l_iGridW, l_iGridH)) return true;
         return false;
     }

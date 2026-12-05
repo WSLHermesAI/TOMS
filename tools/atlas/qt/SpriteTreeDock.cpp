@@ -18,14 +18,14 @@
 namespace {
 
 // Draws the child-count badge at the right end of sprite rows that have child sprites.
-class SpriteItemDelegate : public QStyledItemDelegate
+class cSpriteItemDelegate : public QStyledItemDelegate
 {
 public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
     void paint(QPainter* l_pP, const QStyleOptionViewItem& l_oOption, const QModelIndex& l_oIndex) const override
     {
-        const int l_iCount = l_oIndex.data(SpriteTreeModel::ChildCountRole).toInt();
+        const int l_iCount = l_oIndex.data(cSpriteTreeModel::ChildCountRole).toInt();
         QStyleOptionViewItem l_oOpt = l_oOption;
         QRect l_oBadge;
         if (l_iCount > 0) {
@@ -51,10 +51,10 @@ public:
 
 }  // namespace
 
-SpriteTreeDock::SpriteTreeDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
+cSpriteTreeDock::cSpriteTreeDock(cAtlasDocument* l_pDoc, QWidget* l_pParent)
     : QDockWidget(tr("Sprites"), l_pParent)
     , m_pDoc(l_pDoc)
-    , m_pModel(new SpriteTreeModel(l_pDoc, this))
+    , m_pModel(new cSpriteTreeModel(l_pDoc, this))
     , m_pProxy(new QSortFilterProxyModel(this))
 {
     setObjectName(QStringLiteral("SpritesDock"));
@@ -64,7 +64,7 @@ SpriteTreeDock::SpriteTreeDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
     m_pFilter->setClearButtonEnabled(true);
 
     m_pProxy->setSourceModel(m_pModel);
-    m_pProxy->setFilterRole(SpriteTreeModel::FilterTextRole);
+    m_pProxy->setFilterRole(cSpriteTreeModel::FilterTextRole);
     m_pProxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
     m_pProxy->setRecursiveFilteringEnabled(true);   // a match keeps its folders/parents visible
 
@@ -76,7 +76,7 @@ SpriteTreeDock::SpriteTreeDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
     m_pTree->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_pTree->setEditTriggers(QAbstractItemView::NoEditTriggers);   // F2 goes through beginRename()
     m_pTree->setContextMenuPolicy(Qt::CustomContextMenu);
-    m_pTree->setItemDelegate(new SpriteItemDelegate(m_pTree));
+    m_pTree->setItemDelegate(new cSpriteItemDelegate(m_pTree));
     m_pTree->setExpandsOnDoubleClick(false);
     m_pTree->header()->setStretchLastSection(true);
 
@@ -87,17 +87,17 @@ SpriteTreeDock::SpriteTreeDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
     l_pLayout->addWidget(m_pTree, 1);
     setWidget(l_pBody);
 
-    connect(m_pFilter, &QLineEdit::textChanged, this, &SpriteTreeDock::f_OnFilterChanged);
-    connect(m_pTree->selectionModel(), &QItemSelectionModel::selectionChanged, this, &SpriteTreeDock::f_OnTreeSelectionChanged);
-    connect(m_pDoc, &AtlasDocument::f_SelectionChanged, this, &SpriteTreeDock::f_OnDocSelectionChanged);
-    connect(m_pModel, &SpriteTreeModel::f_RenameRequested, this, &SpriteTreeDock::f_OnRenameRequested);
-    connect(m_pModel, &QAbstractItemModel::modelAboutToBeReset, this, &SpriteTreeDock::f_SaveExpansion);
+    connect(m_pFilter, &QLineEdit::textChanged, this, &cSpriteTreeDock::f_OnFilterChanged);
+    connect(m_pTree->selectionModel(), &QItemSelectionModel::selectionChanged, this, &cSpriteTreeDock::f_OnTreeSelectionChanged);
+    connect(m_pDoc, &cAtlasDocument::f_SelectionChanged, this, &cSpriteTreeDock::f_OnDocSelectionChanged);
+    connect(m_pModel, &cSpriteTreeModel::f_RenameRequested, this, &cSpriteTreeDock::f_OnRenameRequested);
+    connect(m_pModel, &QAbstractItemModel::modelAboutToBeReset, this, &cSpriteTreeDock::f_SaveExpansion);
     connect(m_pModel, &QAbstractItemModel::modelReset, this, [this] {
         f_RestoreExpansion();
         f_OnDocSelectionChanged();
     });
     connect(m_pTree, &QTreeView::doubleClicked, this, [this](const QModelIndex& l_oIdx) {
-        const QString l_oName = l_oIdx.data(SpriteTreeModel::SpriteNameRole).toString();
+        const QString l_oName = l_oIdx.data(cSpriteTreeModel::SpriteNameRole).toString();
         if (l_oName.isEmpty()) m_pTree->setExpanded(l_oIdx, !m_pTree->isExpanded(l_oIdx));
         else emit f_EditSpriteRequested(l_oName);
     });
@@ -106,13 +106,13 @@ SpriteTreeDock::SpriteTreeDock(AtlasDocument* l_pDoc, QWidget* l_pParent)
     });
 }
 
-void SpriteTreeDock::f_FocusFilter()
+void cSpriteTreeDock::f_FocusFilter()
 {
     m_pFilter->setFocus();
     m_pFilter->selectAll();
 }
 
-void SpriteTreeDock::f_BeginRename()
+void cSpriteTreeDock::f_BeginRename()
 {
     const QString l_oName = m_pDoc->f_CurrentSprite();
     if (l_oName.isEmpty()) return;
@@ -122,25 +122,25 @@ void SpriteTreeDock::f_BeginRename()
     m_pTree->edit(l_oIdx);
 }
 
-void SpriteTreeDock::f_OnRenameRequested(const QString& l_oFrom, const QString& l_oTo)
+void cSpriteTreeDock::f_OnRenameRequested(const QString& l_oFrom, const QString& l_oTo)
 {
     QString l_oErr;
     if (!m_pDoc->f_RenameSprite(l_oFrom, l_oTo, &l_oErr)) QMessageBox::warning(this, tr("Rename"), l_oErr);
 }
 
-void SpriteTreeDock::f_OnTreeSelectionChanged()
+void cSpriteTreeDock::f_OnTreeSelectionChanged()
 {
     if (m_bSyncing) return;
     // Keep the document's order (the last one is the current sprite) and append new picks.
     QStringList l_oPicked;
     for (const QModelIndex& l_oIdx : m_pTree->selectionModel()->selectedIndexes()) {
-        const QString l_oN = l_oIdx.data(SpriteTreeModel::SpriteNameRole).toString();
+        const QString l_oN = l_oIdx.data(cSpriteTreeModel::SpriteNameRole).toString();
         if (!l_oN.isEmpty()) l_oPicked << l_oN;
     }
     QStringList l_oSel;
     for (const QString& l_oN : m_pDoc->f_Selection())
         if (l_oPicked.contains(l_oN)) l_oSel << l_oN;
-    const QString l_oCurrent = m_pTree->currentIndex().data(SpriteTreeModel::SpriteNameRole).toString();
+    const QString l_oCurrent = m_pTree->currentIndex().data(cSpriteTreeModel::SpriteNameRole).toString();
     for (const QString& l_oN : l_oPicked)
         if (!l_oSel.contains(l_oN) && l_oN != l_oCurrent) l_oSel << l_oN;
     if (l_oPicked.contains(l_oCurrent)) {
@@ -152,7 +152,7 @@ void SpriteTreeDock::f_OnTreeSelectionChanged()
     m_bSyncing = false;
 }
 
-void SpriteTreeDock::f_OnDocSelectionChanged()
+void cSpriteTreeDock::f_OnDocSelectionChanged()
 {
     if (m_bSyncing) return;
     m_bSyncing = true;
@@ -173,23 +173,23 @@ void SpriteTreeDock::f_OnDocSelectionChanged()
     m_bSyncing = false;
 }
 
-void SpriteTreeDock::f_OnFilterChanged(const QString& l_oText)
+void cSpriteTreeDock::f_OnFilterChanged(const QString& l_oText)
 {
     if (!f_IsFiltering() && !l_oText.isEmpty()) f_SaveExpansion();   // remember the user's layout first
     m_pProxy->setFilterFixedString(l_oText);
     f_RestoreExpansion();
 }
 
-bool SpriteTreeDock::f_IsFiltering() const { return !m_pProxy->filterRegularExpression().pattern().isEmpty(); }
+bool cSpriteTreeDock::f_IsFiltering() const { return !m_pProxy->filterRegularExpression().pattern().isEmpty(); }
 
-void SpriteTreeDock::f_SaveExpansion()
+void cSpriteTreeDock::f_SaveExpansion()
 {
     if (f_IsFiltering()) return;   // filtering expands everything temporarily
     m_oExpanded.clear();
     std::function<void(const QModelIndex&)> l_fnWalk = [&](const QModelIndex& l_oParent) {
         for (int l_iR = 0; l_iR < m_pProxy->rowCount(l_oParent); l_iR++) {
             const QModelIndex l_oIdx = m_pProxy->index(l_iR, 0, l_oParent);
-            const QString l_oKey = l_oIdx.data(SpriteTreeModel::NodeKeyRole).toString();
+            const QString l_oKey = l_oIdx.data(cSpriteTreeModel::NodeKeyRole).toString();
             m_oKnown.insert(l_oKey);
             if (m_pTree->isExpanded(l_oIdx)) m_oExpanded.insert(l_oKey);
             l_fnWalk(l_oIdx);
@@ -198,7 +198,7 @@ void SpriteTreeDock::f_SaveExpansion()
     l_fnWalk(QModelIndex());
 }
 
-void SpriteTreeDock::f_RestoreExpansion()
+void cSpriteTreeDock::f_RestoreExpansion()
 {
     if (f_IsFiltering()) {
         m_pTree->expandAll();
@@ -207,9 +207,9 @@ void SpriteTreeDock::f_RestoreExpansion()
     std::function<void(const QModelIndex&)> l_fnWalk = [&](const QModelIndex& l_oParent) {
         for (int l_iR = 0; l_iR < m_pProxy->rowCount(l_oParent); l_iR++) {
             const QModelIndex l_oIdx = m_pProxy->index(l_iR, 0, l_oParent);
-            const QString l_oKey = l_oIdx.data(SpriteTreeModel::NodeKeyRole).toString();
+            const QString l_oKey = l_oIdx.data(cSpriteTreeModel::NodeKeyRole).toString();
             // Folders open the first time they appear; sprites with children start closed.
-            const bool l_bFolder = l_oIdx.data(SpriteTreeModel::SpriteNameRole).toString().isEmpty();
+            const bool l_bFolder = l_oIdx.data(cSpriteTreeModel::SpriteNameRole).toString().isEmpty();
             const bool l_bExpand = m_oKnown.contains(l_oKey) ? m_oExpanded.contains(l_oKey) : l_bFolder;
             m_pTree->setExpanded(l_oIdx, l_bExpand);
             m_oKnown.insert(l_oKey);

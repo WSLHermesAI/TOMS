@@ -12,12 +12,12 @@
 
 #include <cmath>
 
-ParticleViewport::~ParticleViewport()
+cParticleViewport::~cParticleViewport()
 {
     f_ReleaseGameRenderer();   // GPU emitters and textures go while the renderer is there
 }
 
-void ParticleViewport::f_GameRendererChanged(toms::next::BgfxRenderer* l_pRen)
+void cParticleViewport::f_GameRendererChanged(toms::next::cBgfxRenderer* l_pRen)
 {
     m_oTex.f_Attach(l_pRen);
     m_bAtlasDirty = true;
@@ -27,12 +27,12 @@ void ParticleViewport::f_GameRendererChanged(toms::next::BgfxRenderer* l_pRen)
     m_oFpsClock.start();
 }
 
-void ParticleViewport::f_PaintGameScene(const GameScene& l_oS)
+void cParticleViewport::f_PaintGameScene(const sGameScene& l_oS)
 {
-    const Theme::Colors& l_oTc = Theme::f_Colors();
+    const Theme::sColors& l_oTc = Theme::f_Colors();
     if (m_bAtlasDirty) {
         m_bAtlasDirty = false;
-        std::vector<std::tuple<std::string, std::string, const toms::AtlasFile*>> l_vAtlases;
+        std::vector<std::tuple<std::string, std::string, const toms::sAtlasFile*>> l_vAtlases;
         for (int l_iI = 0; l_iI < m_pDoc->f_AtlasCount(); l_iI++)
             if (m_pDoc->f_AtlasAt(l_iI).m_bOk)
                 l_vAtlases.emplace_back(m_pDoc->f_AtlasId(l_iI).toStdString(), m_pDoc->f_AtlasAt(l_iI).m_oPath.toStdString(), &m_pDoc->f_AtlasAt(l_iI).m_oAtlas);
@@ -40,9 +40,9 @@ void ParticleViewport::f_PaintGameScene(const GameScene& l_oS)
     }
     // The stage's background (the checkerboard is the base's).
     const QRectF l_oArea = f_ToWidget(f_ContentRect());
-    if (m_eBackground == Background::Dark) l_oS.f_Rect(l_oArea, QColor(24, 24, 30));
-    else if (m_eBackground == Background::Light) l_oS.f_Rect(l_oArea, QColor(225, 225, 230));
-    else if (m_eBackground == Background::Image && !m_oBgImage.isNull())
+    if (m_eBackground == eBackground::Dark) l_oS.f_Rect(l_oArea, QColor(24, 24, 30));
+    else if (m_eBackground == eBackground::Light) l_oS.f_Rect(l_oArea, QColor(225, 225, 230));
+    else if (m_eBackground == eBackground::Image && !m_oBgImage.isNull())
         l_oS.f_Image(m_oTex.f_Cached(QStringLiteral("background"), m_oBgImage),
                 f_ToWidget(QRectF(-m_oBgImage.width() / 2.0, -m_oBgImage.height() / 2.0, m_oBgImage.width(), m_oBgImage.height())));
     if (m_bGrid && f_Zoom() * 32 >= 8) {
@@ -62,7 +62,7 @@ void ParticleViewport::f_PaintGameScene(const GameScene& l_oS)
 
     // The effect, as the game draws it (CPU emitters as quads, GPU ones simulated by compute shaders).
     std::vector<std::string> l_vMissing;
-    m_pPlay->f_InstanceForDraw().f_Draw(&l_oS.m_oRen, m_oTex.f_AtlasSet(), GameScene::f_Placement(f_ViewTransform()), nullptr, &l_vMissing);
+    m_pPlay->f_InstanceForDraw().f_Draw(&l_oS.m_oRen, m_oTex.f_AtlasSet(), sGameScene::f_Placement(f_ViewTransform()), nullptr, &l_vMissing);
 
     m_iFpsFrames++;
     if (m_oFpsClock.elapsed() >= 500) {

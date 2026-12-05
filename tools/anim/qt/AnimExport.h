@@ -13,8 +13,8 @@
 #include <functional>
 #include <vector>
 
-class AnimDocument;
-class AnimViewport;
+class cAnimDocument;
+class cAnimViewport;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -25,10 +25,10 @@ class QSpinBox;
 
 namespace animexport {
 
-enum class Format { Gif, Apng, PngFrames };
+enum class eFormat { Gif, Apng, PngFrames };
 
-struct Options {
-    Format m_eFormat = Format::Gif;
+struct sOptions {
+    eFormat m_eFormat = eFormat::Gif;
     int m_iFps = 30;                 // GIF: at most 50 (its delays are hundredths of a second)
     double m_dScale = 0.5;           // of the clip's pixels
     QColor m_oBackground = QColor(0, 0, 0, 0);   // alpha 0: transparent (GIF: 1-bit, edges hard)
@@ -39,8 +39,8 @@ struct Options {
 // The frames of a clip: one picture per 1/fps second over its length (one loop of a looping clip; a clip that plays
 // once also gets its last frame). Its frame: what every frame draws, with the held clip at `hand` (a node bigger than
 // 1500 px -- a screen-sized backdrop -- is left out of the framing, not of the pictures).
-std::vector<QImage> f_RenderFrames(AnimViewport* l_pView, const AnimDocument& l_oDoc, const toms::anim::Clip& l_oClip,
-                                 const toms::anim::Clip* l_pHeld, const Options& l_oOpt, QString* l_pError,
+std::vector<QImage> f_RenderFrames(cAnimViewport* l_pView, const cAnimDocument& l_oDoc, const toms::anim::sClip& l_oClip,
+                                 const toms::anim::sClip* l_pHeld, const sOptions& l_oOpt, QString* l_pError,
                                  const std::function<bool(int l_iDone, int l_iTotal)>& l_fnProgress = {});
 
 // Writers. false and `error` on failure.
@@ -49,20 +49,20 @@ bool f_WriteApng(const QString& l_oPath, const std::vector<QImage>& l_vFrames, i
 bool f_WritePngFrames(const QString& l_oDir, const QString& l_oBase, const std::vector<QImage>& l_vFrames, QString* l_pError);
 
 // One clip into outDir: <file>_<clip>.gif / .png / <file>_<clip>_NNN.png. Returns the path written ("" on failure).
-QString f_ExportClip(AnimViewport* l_pView, const AnimDocument& l_oDoc, const toms::anim::Clip& l_oClip, const Options& l_oOpt,
+QString f_ExportClip(cAnimViewport* l_pView, const cAnimDocument& l_oDoc, const toms::anim::sClip& l_oClip, const sOptions& l_oOpt,
                    const QString& l_oOutDir, QString* l_pError, const std::function<bool(int, int)>& l_fnProgress = {});
 
 // File > Export Clips as Animation: which clips (checked), the format, frame rate, scale, background, loop, the folder.
-class ExportDialog : public QDialog
+class cExportDialog : public QDialog
 {
     Q_OBJECT
 public:
-    ExportDialog(AnimDocument* l_pDoc, AnimViewport* l_pView, QWidget* l_pParent = nullptr);
+    cExportDialog(cAnimDocument* l_pDoc, cAnimViewport* l_pView, QWidget* l_pParent = nullptr);
 
 private:
     void f_Run();
-    AnimDocument* m_pDoc;
-    AnimViewport* m_pView;
+    cAnimDocument* m_pDoc;
+    cAnimViewport* m_pView;
     QListWidget* m_pClips;
     QComboBox* m_pFormat;
     QSpinBox* m_pFps;

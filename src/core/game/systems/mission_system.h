@@ -12,59 +12,59 @@
 
 namespace toms {
 
-enum class MissionKind { Side, Daily, Once };
-const char* f_ToString(MissionKind l_eK);
-MissionKind f_MissionKindFromString(const std::string& l_strS);   // unrecognized -> Side (fail-safe default)
+enum class eMissionKind { Side, Daily, Once };
+const char* f_ToString(eMissionKind l_eK);
+eMissionKind f_MissionKindFromString(const std::string& l_strS);   // unrecognized -> Side (fail-safe default)
 
-enum class MissionState { Locked, Available, Active, Completed, Claimed };
-const char* f_ToString(MissionState l_eS);
-MissionState f_MissionStateFromString(const std::string& l_strS); // unrecognized -> Locked (fail-safe default)
+enum class eMissionState { Locked, Available, Active, Completed, Claimed };
+const char* f_ToString(eMissionState l_eS);
+eMissionState f_MissionStateFromString(const std::string& l_strS); // unrecognized -> Locked (fail-safe default)
 
 // "defeat" (targetId = enemyId) or "collect" (targetId = itemId), per architecture-doc §8.1.
-struct MissionObjective {
+struct sMissionObjective {
     std::string m_strType;
     std::string m_strTargetId;
     int m_iCount = 1;
 };
 
 // Static content (would be loaded from data/missions.json once Milestone 8 authors it).
-struct MissionDefinition {
+struct sMissionDefinition {
     std::string m_strMissionId;
-    MissionKind m_eKind = MissionKind::Side;
+    eMissionKind m_eKind = eMissionKind::Side;
     std::string m_strGiver;              // NPC id or stageId that surfaces it
     nlohmann::json m_jPrerequisites;   // a Condition Evaluator expression (see condition.h) — null = none
-    MissionObjective m_oObjective;
+    sMissionObjective m_oObjective;
     int m_iRewardExp = 0;
     int m_iRewardGold = 0;
     std::string m_strRewardItemId;       // optional, empty = no item reward
 };
 
 // Per-save runtime progress for one mission.
-struct MissionTracker {
+struct sMissionTracker {
     std::string m_strMissionId;
-    MissionState m_eState = MissionState::Locked;
+    eMissionState m_eState = eMissionState::Locked;
     int m_iProgress = 0;
     std::string m_strLastResetDate;      // "YYYY-MM-DD"; empty = never reset yet (daily missions only)
 };
 
-nlohmann::json f_ToJson(const MissionDefinition& l_oD);
-MissionDefinition f_MissionDefinitionFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sMissionDefinition& l_oD);
+sMissionDefinition f_MissionDefinitionFromJson(const nlohmann::json& l_jJ);
 
-nlohmann::json f_ToJson(const MissionTracker& l_oT);
-MissionTracker f_MissionTrackerFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sMissionTracker& l_oT);
+sMissionTracker f_MissionTrackerFromJson(const nlohmann::json& l_jJ);
 
 // Daily-reset rollover (architecture-doc §8.3): if `def.kind == Daily` and `today` ("YYYY-MM-DD")
 // differs from `tracker.lastResetDate`, resets progress to 0, sets state to Available, and
 // stamps lastResetDate = today. No-op for Side/Once missions (they never reset) and a no-op if
 // `today` matches the already-recorded lastResetDate (already rolled for today).
-void f_RollDailyReset(MissionTracker& l_oTracker, const MissionDefinition& l_oDef, const std::string& l_strToday);
+void f_RollDailyReset(sMissionTracker& l_oTracker, const sMissionDefinition& l_oDef, const std::string& l_strToday);
 
 // Progress-event hook, meant to be called from an EventBus subscriber (see event_bus.h's
 // EnemyDefeated/ItemCollected). Increments tracker.progress (capped at objective.count) and
 // flips state to Completed on reaching it, but ONLY when tracker.state == Active and
 // (eventType, targetId) matches def.objective — a Locked/Available/Completed/Claimed mission
 // never silently gains progress, and a non-matching event is always a no-op.
-void f_ApplyProgressEvent(MissionTracker& l_oTracker, const MissionDefinition& l_oDef,
+void f_ApplyProgressEvent(sMissionTracker& l_oTracker, const sMissionDefinition& l_oDef,
                          const std::string& l_strEventType, const std::string& l_strTargetId);
 
 } // namespace toms

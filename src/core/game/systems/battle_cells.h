@@ -27,7 +27,7 @@ namespace toms {
 
 constexpr int g_iCellMaxCount = 32;   // the danger is a 32-bit mask
 
-struct CellRules {
+struct sCellRules {
     int m_iWarnMs = 1400;   // the cells light up this long before the hit
     int m_iCols = 3, m_iRows = 2;   // the grid; a monster's "cellGrid" replaces it for its fight
     int m_iStart = -1;      // where the hero starts (-1: the far row's middle, on any grid)
@@ -44,8 +44,8 @@ struct CellRules {
     std::map<std::string, nlohmann::json> m_mapShapes;   // a shape: its variants, each the cells it covers
 };
 
-inline CellRules f_CellRulesFromJson(const nlohmann::json& l_jBattle) {
-    CellRules l_oR;
+inline sCellRules f_CellRulesFromJson(const nlohmann::json& l_jBattle) {
+    sCellRules l_oR;
     if (!l_jBattle.is_object() || !l_jBattle.contains(toms::field::g_pszCells) || !l_jBattle[toms::field::g_pszCells].is_object()) return l_oR;
     const nlohmann::json& l_jC = l_jBattle[toms::field::g_pszCells];
     l_oR.m_iWarnMs = std::max(100, l_jC.value(toms::field::g_pszWarnMs, l_oR.m_iWarnMs));
@@ -78,13 +78,13 @@ inline CellRules f_CellRulesFromJson(const nlohmann::json& l_jBattle) {
 }
 
 // Where the hero starts on this grid: the data's cell if it fits, else the far row's middle.
-inline int f_CellStart(const CellRules& l_oR, int l_iCols, int l_iRows) {
+inline int f_CellStart(const sCellRules& l_oR, int l_iCols, int l_iRows) {
     if (l_oR.m_iStart >= 0 && l_oR.m_iStart < l_iCols * l_iRows) return l_oR.m_iStart;
     return (l_iRows - 1) * l_iCols + l_iCols / 2;
 }
 
 // A shape's variants on this grid, as cell numbers (the forms: the top of this file). Cells off the grid are dropped.
-inline std::vector<std::vector<int>> f_ShapeVariants(const CellRules& l_oR, const std::string& l_strShape, int l_iCols, int l_iRows) {
+inline std::vector<std::vector<int>> f_ShapeVariants(const sCellRules& l_oR, const std::string& l_strShape, int l_iCols, int l_iRows) {
     std::vector<std::vector<int>> l_vOut;
     auto l_itIt = l_oR.m_mapShapes.find(l_strShape);
     if (l_itIt == l_oR.m_mapShapes.end()) return l_vOut;
@@ -120,7 +120,7 @@ inline std::vector<std::vector<int>> f_ShapeVariants(const CellRules& l_oR, cons
 
 // Which cells a move covers: a variant reaching the hero if there is one (roll 0..1 picks among them), so a threat is
 // always real. Unknown shape: none.
-inline uint32_t f_PickDanger(const CellRules& l_oR, const std::string& l_strShape, int l_iHeroCell, float l_fRoll, int l_iCols = 0, int l_iRows = 0) {
+inline uint32_t f_PickDanger(const sCellRules& l_oR, const std::string& l_strShape, int l_iHeroCell, float l_fRoll, int l_iCols = 0, int l_iRows = 0) {
     if (l_iCols <= 0 || l_iRows <= 0) { l_iCols = l_oR.m_iCols; l_iRows = l_oR.m_iRows; }
     const std::vector<std::vector<int>> l_vVariants = f_ShapeVariants(l_oR, l_strShape, l_iCols, l_iRows);
     if (l_vVariants.empty()) return 0u;

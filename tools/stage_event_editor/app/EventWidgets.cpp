@@ -10,26 +10,26 @@
 #include <cmath>
 #include <set>
 
-CommitText::CommitText(const QString& l_oText, QWidget* l_pParent) : QPlainTextEdit(l_oText, l_pParent), m_oOrig(l_oText) {
+cCommitText::cCommitText(const QString& l_oText, QWidget* l_pParent) : QPlainTextEdit(l_oText, l_pParent), m_oOrig(l_oText) {
     setTabChangesFocus(true);
     setLineWrapMode(QPlainTextEdit::WidgetWidth);
     connect(this, &QPlainTextEdit::textChanged, this, [this] { f_Fit(); if (m_fnOnEdit) m_fnOnEdit(toPlainText()); });
     f_Fit();
 }
 
-void CommitText::f_Fit() {
+void cCommitText::f_Fit() {
     const int l_iLines = std::max(1, int(toPlainText().count(QLatin1Char('\n'))) + 1);
     const int l_iH = fontMetrics().lineSpacing() * std::min(l_iLines, 12) + int(2 * document()->documentMargin()) + 2 * frameWidth() + 4;
     setFixedHeight(l_iH);
 }
 
-void CommitText::focusOutEvent(QFocusEvent* l_pE) {
+void cCommitText::focusOutEvent(QFocusEvent* l_pE) {
     QPlainTextEdit::focusOutEvent(l_pE);
     const QString l_oNow = toPlainText();
     if (l_oNow != m_oOrig && m_fnOnCommit) { m_oOrig = l_oNow; m_fnOnCommit(l_oNow); }
 }
 
-CommitLine::CommitLine(const QString& l_oInitial, QWidget* l_pParent) : QLineEdit(l_oInitial, l_pParent), m_oOrig(l_oInitial) {
+cCommitLine::cCommitLine(const QString& l_oInitial, QWidget* l_pParent) : QLineEdit(l_oInitial, l_pParent), m_oOrig(l_oInitial) {
     connect(this, &QLineEdit::editingFinished, this, [this] {
         if (text() == m_oOrig || !m_fnOnCommit) return;
         m_oOrig = text();
@@ -83,33 +83,33 @@ QWidget* f_Banner(const QString& l_oHtml, bool l_bBad) {
 
 // ---- the floor map ---------------------------------------------------------------------------------------------------
 
-void FloorMapView::f_SetGraph(std::vector<Node> l_vNodes, std::vector<Edge> l_vEdges, std::vector<std::pair<QString, double>> l_vRows, const QString& l_oSel) {
+void cFloorMapView::f_SetGraph(std::vector<sNode> l_vNodes, std::vector<sEdge> l_vEdges, std::vector<std::pair<QString, double>> l_vRows, const QString& l_oSel) {
     m_vNodes = std::move(l_vNodes);
     m_vEdges = std::move(l_vEdges);
     m_vRows = std::move(l_vRows);
     m_oSel = l_oSel;
     QRectF l_oAll;
-    for (const Node& l_oN : m_vNodes) l_oAll |= l_oN.m_oR;
+    for (const sNode& l_oN : m_vNodes) l_oAll |= l_oN.m_oR;
     m_oSize = QSize(int(l_oAll.right() + 40), int(l_oAll.bottom() + 20));
     setMinimumSize(m_oSize);
     update();
 }
 
-void FloorMapView::paintEvent(QPaintEvent*) {
+void cFloorMapView::paintEvent(QPaintEvent*) {
     QPainter l_oG(this);
     l_oG.setRenderHint(QPainter::Antialiasing, true);
-    std::map<QString, const Node*> l_mapPos;
-    for (const Node& l_oN : m_vNodes) l_mapPos[l_oN.m_oId] = &l_oN;
+    std::map<QString, const sNode*> l_mapPos;
+    for (const sNode& l_oN : m_vNodes) l_mapPos[l_oN.m_oId] = &l_oN;
     std::set<QString> l_setNear;
     if (!m_oSel.isEmpty()) {
         l_setNear.insert(m_oSel);
-        for (const Edge& l_oE : m_vEdges) { if (l_oE.m_oFrom == m_oSel) l_setNear.insert(l_oE.m_oTo); if (l_oE.m_oTo == m_oSel) l_setNear.insert(l_oE.m_oFrom); }
+        for (const sEdge& l_oE : m_vEdges) { if (l_oE.m_oFrom == m_oSel) l_setNear.insert(l_oE.m_oTo); if (l_oE.m_oTo == m_oSel) l_setNear.insert(l_oE.m_oFrom); }
     }
     l_oG.setPen(QColor("#8b929c"));
     for (const auto& [l_oLbl, l_dY] : m_vRows) l_oG.drawText(QPointF(6, l_dY + 16), l_oLbl);
     QFont l_oSmall = font();
     l_oSmall.setPointSizeF(std::max(7.0, l_oSmall.pointSizeF() - 1));
-    for (const Edge& l_oE : m_vEdges) {
+    for (const sEdge& l_oE : m_vEdges) {
         auto l_itA = l_mapPos.find(l_oE.m_oFrom), l_itB = l_mapPos.find(l_oE.m_oTo);
         if (l_itA == l_mapPos.end() || l_itB == l_mapPos.end()) continue;
         const QRectF l_oRa = l_itA->second->m_oR, l_oRb = l_itB->second->m_oR;
@@ -144,7 +144,7 @@ void FloorMapView::paintEvent(QPaintEvent*) {
             l_oG.setFont(font());
         }
     }
-    for (const Node& l_oN : m_vNodes) {
+    for (const sNode& l_oN : m_vNodes) {
         const bool l_bFaded = !m_oSel.isEmpty() && !l_setNear.count(l_oN.m_oId);
         QColor l_oFill = l_oN.m_bGhost ? QColor("#4a2222") : l_oN.m_bBoss ? QColor("#5a3a3a") : QColor("#2c3036");
         QColor l_oStroke = l_oN.m_bGhost ? QColor("#ff5d5d") : l_oN.m_bWarn ? QColor("#ff9f43") : l_oN.m_oId == m_oSel ? QColor("#ffd24c") : QColor("#7a828d");
@@ -160,7 +160,7 @@ void FloorMapView::paintEvent(QPaintEvent*) {
     }
 }
 
-void FloorMapView::mousePressEvent(QMouseEvent* l_pE) {
-    for (const Node& l_oN : m_vNodes)
+void cFloorMapView::mousePressEvent(QMouseEvent* l_pE) {
+    for (const sNode& l_oN : m_vNodes)
         if (l_oN.m_oR.contains(l_pE->position())) { Q_EMIT f_Clicked(l_oN.m_oId); return; }
 }

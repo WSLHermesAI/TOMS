@@ -31,7 +31,7 @@ QByteArray f_ReadAll(const QString& l_oPath) {
     return l_oF.open(QIODevice::ReadOnly) ? l_oF.readAll() : QByteArray();
 }
 
-int f_RunSelfTest(FontWindow& l_oW, const QString& l_oFolder, const QString& l_oOutDir) {
+int f_RunSelfTest(cFontWindow& l_oW, const QString& l_oFolder, const QString& l_oOutDir) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     QDir().mkpath(l_oOutDir);
     QDir l_oOut(l_oOutDir);
@@ -69,7 +69,7 @@ int f_RunSelfTest(FontWindow& l_oW, const QString& l_oFolder, const QString& l_o
     // (h) the combined picture: a selected row's glyph is highlighted; a click on a glyph selects its row
     l_oW.f_SelectRow(3);
     l_bOk &= f_Check(l_oW.f_HighlightedGlyph() == 3, "(h) select row 3: glyph 3 is highlighted on the combined picture");
-    const BitmapGlyph& l_oG5 = l_oW.f_Font().m_vGlyphs.at(5);
+    const sBitmapGlyph& l_oG5 = l_oW.f_Font().m_vGlyphs.at(5);
     l_oW.f_ClickPage(QPoint(l_oG5.m_iX + l_oG5.m_iW / 2, l_oG5.m_iY + l_oG5.m_iH / 2));
     l_bOk &= f_Check(l_oW.f_SelectedRow() == 5 && l_oW.f_HighlightedGlyph() == 5, "(h) click glyph 5 on the picture: row 5 selected");
     l_oW.f_ClickPage(QPoint(0, 0));
@@ -78,21 +78,21 @@ int f_RunSelfTest(FontWindow& l_oW, const QString& l_oFolder, const QString& l_o
     // (i) page layouts: tight + power of 2 (the atlas packer); the text draws the same
     l_oW.f_SetTestText(QStringLiteral("12,345.6K"));
     const QImage l_oRowPreview = l_oW.f_PreviewImage();
-    l_oW.f_SetLayout(fonttool::PageLayout::TightPow2);
-    const atlas::Image& l_oPg = l_oW.f_Page();
+    l_oW.f_SetLayout(fonttool::ePageLayout::TightPow2);
+    const atlas::sImage& l_oPg = l_oW.f_Page();
     l_bOk &= f_Check(l_oPg.f_Valid() && (l_oPg.m_iW & (l_oPg.m_iW - 1)) == 0 && (l_oPg.m_iH & (l_oPg.m_iH - 1)) == 0,
                 "(i) Tight, power of 2: the combined picture's sides are powers of 2");
     l_bOk &= f_Check(l_oW.f_PreviewImage() == l_oRowPreview, "(i) the test text draws the same as with one row");
     l_oW.f_SelectRow(5);
     l_bOk &= f_Check(l_oW.f_HighlightedGlyph() == 5, "(i) the highlight follows the glyph to its new place");
     l_bOk &= f_Check(l_oW.f_SaveFont(l_oOut.filePath("pot_font.fnt")), "(i) save the power-of-2 font");
-    BitmapFont l_oPotFont;
-    atlas::Image l_oPotPage;
+    cBitmapFont l_oPotFont;
+    atlas::sImage l_oPotPage;
     std::string l_strPotErr;
     l_bOk &= f_Check(fonttool::f_LoadFont(QDir(l_oOutDir).filePath("pot_font.fnt").toUtf8().toStdString(), l_oPotFont, l_oPotPage, l_strPotErr) &&
                     l_oPotPage.m_iW == l_oPg.m_iW && l_oPotPage.m_iH == l_oPg.m_iH,
                 "(i) the saved page has the same power-of-2 size");
-    l_oW.f_SetLayout(fonttool::PageLayout::Row);
+    l_oW.f_SetLayout(fonttool::ePageLayout::Row);
 
     // (j) space width and line height: auto values, then set by hand
     const QString l_oFntBefore = l_oOut.filePath("before_lines.fnt");
@@ -162,9 +162,9 @@ int main(int l_iArgc, char** l_pArgv) {
     QApplication l_oApp(l_iArgc, l_pArgv);
     QApplication::setOrganizationName("TOMS");
     QApplication::setApplicationName("font_editor");
-    Theme::f_Apply(Theme::Mode::Dark);
+    Theme::f_Apply(Theme::eMode::Dark);
     Language::f_Init();   // English / 中文 (tools/studio_common/Language.h), before any window
-    FontWindow l_oW;
+    cFontWindow l_oW;
 
     const QStringList l_oQargs = l_oApp.arguments();   // Qt removed its own options (-platform ...)
     const int l_iSt = l_oQargs.indexOf("--selftest");

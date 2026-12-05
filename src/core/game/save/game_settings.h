@@ -26,7 +26,7 @@ constexpr int g_iDefaultParticleGpuThreshold = 3000;
 constexpr int g_iDefaultParticleGpuThreshold = 5000;
 #endif
 
-struct GameSettings {
+struct sGameSettings {
     int m_iSchemaVersion = g_iGameSettingsSchemaVersion;
     // Language code into data/text.json's "languages" list. Traditional Chinese is the default (the owner,
     // 2026-11-02); only it and English are offered for now (text.json "offered"), and a saved language that is not
@@ -69,10 +69,10 @@ struct GameSettings {
 // Settings > Graphics: an option's name under "graphics" in settings.json ("res3d", "lighting", ...).
 const char* f_GfxKey(int l_iOption);
 
-nlohmann::json f_ToJson(const GameSettings& l_oS);
-GameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ);
+nlohmann::json f_ToJson(const sGameSettings& l_oS);
+sGameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ);
 // Reads `path`; missing/unreadable file yields defaults and sets *found=false (not an error).
-GameSettings f_LoadGameSettings(const std::string& l_strPath, bool* l_pFound = nullptr);
-bool f_SaveGameSettings(const std::string& l_strPath, const GameSettings& l_oS);
+sGameSettings f_LoadGameSettings(const std::string& l_strPath, bool* l_pFound = nullptr);
+bool f_SaveGameSettings(const std::string& l_strPath, const sGameSettings& l_oS);
 
 } // namespace toms

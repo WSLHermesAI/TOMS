@@ -30,26 +30,26 @@
 
 namespace toms {
 
-enum class LogLevel : int { Trace = 0, Debug = 1, Info = 2, Warn = 3, Error = 4, Fatal = 5 };
+enum class eLogLevel : int { Trace = 0, Debug = 1, Info = 2, Warn = 3, Error = 4, Fatal = 5 };
 
-constexpr const char* f_LogLevelName(LogLevel l_eL) {
+constexpr const char* f_LogLevelName(eLogLevel l_eL) {
     switch (l_eL) {
-        case LogLevel::Trace: return "TRACE";
-        case LogLevel::Debug: return "DEBUG";
-        case LogLevel::Info:  return "INFO";
-        case LogLevel::Warn:  return "WARN";
-        case LogLevel::Error: return "ERROR";
-        case LogLevel::Fatal: return "FATAL";
+        case eLogLevel::Trace: return "TRACE";
+        case eLogLevel::Debug: return "DEBUG";
+        case eLogLevel::Info:  return "INFO";
+        case eLogLevel::Warn:  return "WARN";
+        case eLogLevel::Error: return "ERROR";
+        case eLogLevel::Fatal: return "FATAL";
     }
     return "?";
 }
 
-class Logger {
+class cLogger {
 public:
-    static Logger& f_Instance() { static Logger l_oL; return l_oL; }
+    static cLogger& f_Instance() { static cLogger l_oL; return l_oL; }
 
-    void f_SetLevel(LogLevel l_eL) { m_eMinLevel = l_eL; }
-    LogLevel f_Level() const { return m_eMinLevel; }
+    void f_SetLevel(eLogLevel l_eL) { m_eMinLevel = l_eL; }
+    eLogLevel f_Level() const { return m_eMinLevel; }
 
     // empty path disables the file sink
     void f_SetFile(const std::string& l_strPath) {
@@ -62,22 +62,22 @@ public:
 
     // ---- "{}" format API ----
     template <class... Args>
-    void f_Log(LogLevel l_eLvl, const char* l_pszFile, int l_iLine, std::string_view l_svFmt, Args&&... l_oArgs) {
+    void f_Log(eLogLevel l_eLvl, const char* l_pszFile, int l_iLine, std::string_view l_svFmt, Args&&... l_oArgs) {
         if (l_eLvl < m_eMinLevel) return;
         std::string l_strMsg = f_FormatImpl(l_svFmt, std::forward<Args>(l_oArgs)...);
         f_Emit(l_eLvl, l_pszFile, l_iLine, l_strMsg);
     }
 
     // ---- streaming API:  TOMS_LOG(LogLevel::Warn) << "hp=" << hp; ----
-    struct Stream {
-        LogLevel m_eLvl; const char* m_pszFile; int m_iLine; bool m_bEnabled; std::ostringstream m_oOss;
-        ~Stream() { if (m_bEnabled) Logger::f_Instance().f_Emit(m_eLvl, m_pszFile, m_iLine, m_oOss.str()); }
-        template <class T> Stream& operator<<(T&& l_oV) { m_oOss << std::forward<T>(l_oV); return *this; }
+    struct sStream {
+        eLogLevel m_eLvl; const char* m_pszFile; int m_iLine; bool m_bEnabled; std::ostringstream m_oOss;
+        ~sStream() { if (m_bEnabled) cLogger::f_Instance().f_Emit(m_eLvl, m_pszFile, m_iLine, m_oOss.str()); }
+        template <class T> sStream& operator<<(T&& l_oV) { m_oOss << std::forward<T>(l_oV); return *this; }
     };
 
 private:
-    Logger() = default;
-    ~Logger() { if (m_oFile.is_open()) m_oFile.close(); }
+    cLogger() = default;
+    ~cLogger() { if (m_oFile.is_open()) m_oFile.close(); }
 
     // stringify one argument (numbers / strings / string_view / const char*)
     template <class T>
@@ -113,7 +113,7 @@ private:
         return l_strOut;
     }
 
-    void f_Emit(LogLevel l_eLvl, const char* l_pszFile, int l_iLine, const std::string& l_strMsg) {
+    void f_Emit(eLogLevel l_eLvl, const char* l_pszFile, int l_iLine, const std::string& l_strMsg) {
         std::lock_guard<std::mutex> l_oLk(m_oMutex);
         // timestamp
         auto l_oNow = std::chrono::system_clock::now();
@@ -139,10 +139,10 @@ private:
             // without the trailing newline, because logcat appends its own per entry -- lineStr itself
             // is left untouched so the stream and the file sink still see exactly the same text.
             static const char* l_pszTag = "toms";
-            const int l_iPrio = l_eLvl == LogLevel::Fatal ? ANDROID_LOG_FATAL
-                           : l_eLvl == LogLevel::Error ? ANDROID_LOG_ERROR
-                           : l_eLvl == LogLevel::Warn  ? ANDROID_LOG_WARN
-                           : l_eLvl == LogLevel::Info  ? ANDROID_LOG_INFO
+            const int l_iPrio = l_eLvl == eLogLevel::Fatal ? ANDROID_LOG_FATAL
+                           : l_eLvl == eLogLevel::Error ? ANDROID_LOG_ERROR
+                           : l_eLvl == eLogLevel::Warn  ? ANDROID_LOG_WARN
+                           : l_eLvl == eLogLevel::Info  ? ANDROID_LOG_INFO
                                                     : ANDROID_LOG_DEBUG;
             if (!l_strLineStr.empty() && l_strLineStr.back() == '\n') __android_log_print(l_iPrio, l_pszTag, "%s", l_strLineStr.substr(0, l_strLineStr.size() - 1).c_str());
             else                                             __android_log_print(l_iPrio, l_pszTag, "%s", l_strLineStr.c_str());
@@ -151,7 +151,7 @@ private:
         if (m_oFile.is_open()) m_oFile << l_strLineStr;
     }
 
-    LogLevel        m_eMinLevel = LogLevel::Info;
+    eLogLevel        m_eMinLevel = eLogLevel::Info;
     std::mutex      m_oMutex;
     std::ofstream   m_oFile;
 
@@ -167,11 +167,11 @@ public:
 
 // ---- convenience macros (FTM: file/line injected automatically) ----
 #define TOMS_LOG(lvl) \
-    toms::Logger::Stream{ (lvl), __FILE__, __LINE__, \
-        (toms::Logger::f_Instance().f_Level() <= (lvl)), std::ostringstream{} }
-#define TOMS_LOG_TRACE(...) toms::Logger::instance().log(toms::LogLevel::Trace, __FILE__, __LINE__, __VA_ARGS__)
-#define TOMS_LOG_DEBUG(...) toms::Logger::instance().log(toms::LogLevel::Debug, __FILE__, __LINE__, __VA_ARGS__)
-#define TOMS_LOG_INFO(...)  toms::Logger::f_Instance().f_Log(toms::LogLevel::Info,  __FILE__, __LINE__, __VA_ARGS__)
-#define TOMS_LOG_WARN(...)  toms::Logger::instance().log(toms::LogLevel::Warn,  __FILE__, __LINE__, __VA_ARGS__)
-#define TOMS_LOG_ERROR(...) toms::Logger::f_Instance().f_Log(toms::LogLevel::Error, __FILE__, __LINE__, __VA_ARGS__)
-#define TOMS_LOG_FATAL(...) toms::Logger::instance().log(toms::LogLevel::Fatal, __FILE__, __LINE__, __VA_ARGS__)
+    toms::cLogger::sStream{ (lvl), __FILE__, __LINE__, \
+        (toms::cLogger::f_Instance().f_Level() <= (lvl)), std::ostringstream{} }
+#define TOMS_LOG_TRACE(...) toms::cLogger::f_Instance().f_Log(toms::eLogLevel::Trace, __FILE__, __LINE__, __VA_ARGS__)
+#define TOMS_LOG_DEBUG(...) toms::cLogger::f_Instance().f_Log(toms::eLogLevel::Debug, __FILE__, __LINE__, __VA_ARGS__)
+#define TOMS_LOG_INFO(...)  toms::cLogger::f_Instance().f_Log(toms::eLogLevel::Info,  __FILE__, __LINE__, __VA_ARGS__)
+#define TOMS_LOG_WARN(...)  toms::cLogger::f_Instance().f_Log(toms::eLogLevel::Warn,  __FILE__, __LINE__, __VA_ARGS__)
+#define TOMS_LOG_ERROR(...) toms::cLogger::f_Instance().f_Log(toms::eLogLevel::Error, __FILE__, __LINE__, __VA_ARGS__)
+#define TOMS_LOG_FATAL(...) toms::cLogger::f_Instance().f_Log(toms::eLogLevel::Fatal, __FILE__, __LINE__, __VA_ARGS__)

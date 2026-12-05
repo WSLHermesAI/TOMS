@@ -4,17 +4,17 @@
 #include <QObject>
 #include <QSettings>
 
-class AnimClipsDock;
-class AutoBackup;
-class AnimDocument;
-class AnimEventsDock;
-class AnimKeyListDock;
-class AnimNodesDock;
-class AnimProblemsDock;
-class AnimPropertiesDock;
-class AnimSpritesDock;
-class AnimTransport;
-class AnimViewport;
+class cAnimClipsDock;
+class cAutoBackup;
+class cAnimDocument;
+class cAnimEventsDock;
+class cAnimKeyListDock;
+class cAnimNodesDock;
+class cAnimProblemsDock;
+class cAnimPropertiesDock;
+class cAnimSpritesDock;
+class cAnimTransport;
+class cAnimViewport;
 class QAction;
 class QActionGroup;
 class QDockWidget;
@@ -26,12 +26,12 @@ class QToolBar;
 // central viewport, the docks, the menus / actions and the toolbars. The host (AnimMainWindow
 // today, the studio app's plugin host in Phase 2) only provides the QMainWindow, the theme and
 // window settings, and asks maybeSave() before closing.
-class AnimEditor : public QObject
+class cAnimEditor : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit AnimEditor(QMainWindow* l_pHost);
+    explicit cAnimEditor(QMainWindow* l_pHost);
 
     // Puts the viewport, docks, menus and toolbars on the host.
     void f_Install();
@@ -41,8 +41,8 @@ public:
     QMenu* f_ViewMenu() const { return m_pViewMenu; }
     QList<QDockWidget*> f_Docks() const;
 
-    AnimDocument* f_Document() const { return m_pDoc; }
-    AnimViewport* f_Viewport() const { return m_pViewport; }
+    cAnimDocument* f_Document() const { return m_pDoc; }
+    cAnimViewport* f_Viewport() const { return m_pViewport; }
     QAction* f_ShowSkinAction() const { return m_pShowSkinAct; }
     // Edit > Cut / Copy / Paste / Paste as Sibling (nodes; the selftest).
     QList<QAction*> f_NodeClipboardActions() const { return {m_pCutAct, m_pCopyAct, m_pPasteAct, m_pPasteSiblingAct}; }
@@ -55,14 +55,14 @@ public:
     // A file of the TOMS repo the editor runs from (Build/<preset>/bin or Editor/bin, a few folders up), "" = not
     // found (this copy of the editor is outside the repo).
     static QString f_RepoFile(const QString& l_oRelative);
-    AnimNodesDock* f_NodesDock() const { return m_pNodes; }
-    AnimSpritesDock* f_SpritesDock() const { return m_pSprites; }
-    AnimPropertiesDock* f_PropertiesDock() const { return m_pProps; }
-    AnimKeyListDock* f_KeyListDock() const { return m_pKeys; }
-    AnimEventsDock* f_EventsDock() const { return m_pEvents; }
-    AnimProblemsDock* f_ProblemsDock() const { return m_pProblems; }
-    AnimTransport* f_Transport() const { return m_pTransport; }
-    AnimClipsDock* f_ClipsDock() const { return m_pClips; }
+    cAnimNodesDock* f_NodesDock() const { return m_pNodes; }
+    cAnimSpritesDock* f_SpritesDock() const { return m_pSprites; }
+    cAnimPropertiesDock* f_PropertiesDock() const { return m_pProps; }
+    cAnimKeyListDock* f_KeyListDock() const { return m_pKeys; }
+    cAnimEventsDock* f_EventsDock() const { return m_pEvents; }
+    cAnimProblemsDock* f_ProblemsDock() const { return m_pProblems; }
+    cAnimTransport* f_Transport() const { return m_pTransport; }
+    cAnimClipsDock* f_ClipsDock() const { return m_pClips; }
 
     bool f_OpenFile(const QString& l_oPath, bool l_bAskForAtlas = true);
     bool f_MaybeSave();
@@ -101,19 +101,19 @@ private:
     void f_UpdateActions();
 
     QMainWindow* m_pHost;
-    AnimDocument* m_pDoc;
-    AnimViewport* m_pViewport;
-    AnimClipsDock* m_pClips = nullptr;
+    cAnimDocument* m_pDoc;
+    cAnimViewport* m_pViewport;
+    cAnimClipsDock* m_pClips = nullptr;
     QDockWidget* m_pHistory = nullptr;
-    AutoBackup* m_pBackup = nullptr;
-    AnimNodesDock* m_pNodes = nullptr;
-    AnimSpritesDock* m_pSprites = nullptr;
-    AnimPropertiesDock* m_pProps = nullptr;
-    AnimKeyListDock* m_pKeys = nullptr;
-    AnimEventsDock* m_pEvents = nullptr;
-    AnimProblemsDock* m_pProblems = nullptr;
+    cAutoBackup* m_pBackup = nullptr;
+    cAnimNodesDock* m_pNodes = nullptr;
+    cAnimSpritesDock* m_pSprites = nullptr;
+    cAnimPropertiesDock* m_pProps = nullptr;
+    cAnimKeyListDock* m_pKeys = nullptr;
+    cAnimEventsDock* m_pEvents = nullptr;
+    cAnimProblemsDock* m_pProblems = nullptr;
     QDockWidget* m_pTimeline = nullptr;
-    AnimTransport* m_pTransport = nullptr;
+    cAnimTransport* m_pTransport = nullptr;
 
     QList<QMenu*> m_oMenus;
     QMenu* m_pRecentMenu = nullptr;

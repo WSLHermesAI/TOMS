@@ -15,12 +15,12 @@ namespace toms::res {
 
 // ---- TextureRes --------------------------------------------------------------------------------------------------
 
-void TextureRes::f_ReleaseGpu() {
+void cTextureRes::f_ReleaseGpu() {
     if (m_spLink && m_spLink->m_pRen && m_u16Tex != g_u16SpriteAtlasTexture) m_spLink->m_pRen->f_ReleaseTexture(m_u16Tex);
     m_u16Tex = g_u16SpriteAtlasTexture;
 }
 
-bool TextureRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
+bool cTextureRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     std::string l_strPng;
     if (!toms::f_VfsReadAll(f_Path(), l_strPng)) { l_strError = "cannot read"; return false; }
     // An atlas page in another format (Settings > Download format, docs/engine/26 §4.6): "TOMSZ1", the KTX's size
@@ -37,7 +37,7 @@ bool TextureRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
         stbi_image_free(l_pRaw);
     }
     if (l_strPng.size() > 4 && std::memcmp(l_strPng.data(), l_arrKtx, 4) == 0) {
-        IRenderer* l_pRen = l_oRm.f_Renderer();
+        cIRenderer* l_pRen = l_oRm.f_Renderer();
         if (!l_pRen) { l_strError = "a GPU texture file needs the renderer"; return false; }
         uint32_t l_uW = 0, l_uH = 0;
         const uint16_t l_u16Tex = l_pRen->f_LoadTextureFile(l_strPng, l_uW, l_uH);
@@ -54,7 +54,7 @@ bool TextureRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
     unsigned char* l_pPx = toms::f_DecodeImageRgba(l_strPng.data(), l_strPng.size(), &l_iW, &l_iH);   // PNG, or WebP on the web
     if (!l_pPx) { l_strError = "cannot decode the image"; return false; }
     uint16_t l_u16Tex = g_u16SpriteAtlasTexture;
-    if (IRenderer* l_pRen = l_oRm.f_Renderer()) l_u16Tex = l_pRen->f_LoadTexture(std::vector<uint8_t>(l_pPx, l_pPx + (size_t)l_iW * l_iH * 4), (uint32_t)l_iW, (uint32_t)l_iH);
+    if (cIRenderer* l_pRen = l_oRm.f_Renderer()) l_u16Tex = l_pRen->f_LoadTexture(std::vector<uint8_t>(l_pPx, l_pPx + (size_t)l_iW * l_iH * 4), (uint32_t)l_iW, (uint32_t)l_iH);
     toms::f_ImageFree(l_pPx);
     f_ReleaseGpu();   // a reload: the old texture goes once the new one is up
     m_spLink = l_oRm.f_GpuLink();
@@ -67,76 +67,76 @@ bool TextureRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
 
 // ---- AtlasRes ----------------------------------------------------------------------------------------------------
 
-bool f_ReadMeshFile(const std::string& l_strPath, toms::SpriteMeshFile& l_oOut, std::string& l_strError) {
-    l_oOut = toms::SpriteMeshFile();
+bool f_ReadMeshFile(const std::string& l_strPath, toms::sSpriteMeshFile& l_oOut, std::string& l_strError) {
+    l_oOut = toms::sSpriteMeshFile();
     std::string l_strText;
     if (!toms::f_VfsExists(l_strPath) || !toms::f_VfsReadAll(l_strPath, l_strText)) return true;
-    const std::string l_strDir = ResourceManager::f_DirOf(l_strPath);
-    auto l_fnReadBuffer = [&](const std::string& l_strUri, std::string& l_strBytes) { return toms::f_VfsReadAll(ResourceManager::f_Join(l_strDir, l_strUri), l_strBytes); };
+    const std::string l_strDir = cResourceManager::f_DirOf(l_strPath);
+    auto l_fnReadBuffer = [&](const std::string& l_strUri, std::string& l_strBytes) { return toms::f_VfsReadAll(cResourceManager::f_Join(l_strDir, l_strUri), l_strBytes); };
     if (toms::f_ParseSpriteMeshes(l_strText, l_fnReadBuffer, l_oOut, &l_strError)) return true;
     l_strError = l_strPath + ": " + l_strError;
     return false;
 }
 
-int AtlasRes::f_ContentVersion() const {
+int cAtlasRes::f_ContentVersion() const {
     int l_iV = f_Version();
     for (const auto& l_spP : m_vPages) l_iV += l_spP->f_Version();
     return l_iV;
 }
 
-bool AtlasRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
+bool cAtlasRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     std::string l_strText;
     if (!toms::f_VfsReadAll(f_Path(), l_strText)) { l_strError = "cannot read"; return false; }
-    toms::AtlasFile l_oAtlas;
+    toms::sAtlasFile l_oAtlas;
     if (!toms::f_ParseAtlas(l_strText, l_oAtlas, &l_strError)) return false;
-    const std::string l_strDir = ResourceManager::f_DirOf(f_Path());
-    std::vector<std::shared_ptr<TextureRes>> l_vPages;
+    const std::string l_strDir = cResourceManager::f_DirOf(f_Path());
+    std::vector<std::shared_ptr<cTextureRes>> l_vPages;
     std::vector<uint16_t> l_vPageTex;
-    for (toms::AtlasPage& l_oPg : l_oAtlas.m_vPages) {
-        std::shared_ptr<TextureRes> l_spT = l_oRm.f_Get<TextureRes>(l_strDir + l_oPg.m_strFile);
+    for (toms::sAtlasPage& l_oPg : l_oAtlas.m_vPages) {
+        std::shared_ptr<cTextureRes> l_spT = l_oRm.f_Get<cTextureRes>(l_strDir + l_oPg.m_strFile);
         if (l_spT->f_Ok()) { l_oPg.m_iW = l_spT->f_Width(); l_oPg.m_iH = l_spT->f_Height(); }   // the image wins; UVs follow it
-        if (IRenderer* l_pRen = l_oRm.f_Renderer(); l_pRen && l_oPg.m_strFilter.rfind("Linear", 0) == 0) l_pRen->f_SetTextureFilter(l_spT->f_Texture(), true);
+        if (cIRenderer* l_pRen = l_oRm.f_Renderer(); l_pRen && l_oPg.m_strFilter.rfind("Linear", 0) == 0) l_pRen->f_SetTextureFilter(l_spT->f_Texture(), true);
         l_vPageTex.push_back(l_spT->f_Texture());
         l_vPages.push_back(std::move(l_spT));
     }
     l_oAtlas.f_ComputeUVs();
-    toms::SpriteMeshFile l_oMeshes;   // its meshes (docs/engine/16_MESH_ANIMATION.md): skinned and deformed nodes bend them
+    toms::sSpriteMeshFile l_oMeshes;   // its meshes (docs/engine/16_MESH_ANIMATION.md): skinned and deformed nodes bend them
     std::string l_strMeshError;
     if (!f_ReadMeshFile(toms::f_SpriteMeshPath(f_Path()), l_oMeshes, l_strMeshError)) std::fprintf(stderr, "[res] %s\n", l_strMeshError.c_str());
     m_oMeshes = std::move(l_oMeshes);
     m_oAtlas = std::move(l_oAtlas);
     m_vPages = std::move(l_vPages);
     m_vPageTex = std::move(l_vPageTex);
-    m_nBytes = m_oAtlas.m_vRegions.size() * sizeof(toms::AtlasRegion);
+    m_nBytes = m_oAtlas.m_vRegions.size() * sizeof(toms::sAtlasRegion);
     return true;
 }
 
 // ---- AtlasList ---------------------------------------------------------------------------------------------------
 
-void AtlasList::f_Resolve(ResourceManager& l_oRm, const std::string& l_strFile, const std::vector<toms::anim::AtlasRef>& l_vRefs) {
-    std::vector<Item> l_vItems;
-    const std::string l_strDir = ResourceManager::f_DirOf(l_strFile);
-    for (const toms::anim::AtlasRef& l_oRef : l_vRefs) {
-        std::shared_ptr<AtlasRes> l_spA = l_oRm.f_Get<AtlasRes>(ResourceManager::f_Join(l_strDir, l_oRef.m_strPath));
+void cAtlasList::f_Resolve(cResourceManager& l_oRm, const std::string& l_strFile, const std::vector<toms::anim::sAtlasRef>& l_vRefs) {
+    std::vector<sItem> l_vItems;
+    const std::string l_strDir = cResourceManager::f_DirOf(l_strFile);
+    for (const toms::anim::sAtlasRef& l_oRef : l_vRefs) {
+        std::shared_ptr<cAtlasRes> l_spA = l_oRm.f_Get<cAtlasRes>(cResourceManager::f_Join(l_strDir, l_oRef.m_strPath));
         if (l_spA->f_Ok()) l_vItems.push_back({l_oRef.m_strId, std::move(l_spA)});
     }
     if (l_vRefs.empty())
-        if (std::shared_ptr<AtlasRes> l_spGame = l_oRm.f_Find<AtlasRes>(ResourceManager::m_pszSpriteAtlas)) l_vItems.push_back({std::string(), std::move(l_spGame)});
+        if (std::shared_ptr<cAtlasRes> l_spGame = l_oRm.f_Find<cAtlasRes>(cResourceManager::m_pszSpriteAtlas)) l_vItems.push_back({std::string(), std::move(l_spGame)});
     m_vItems = std::move(l_vItems);
     m_iBuiltAt = -1;
 }
 
-int AtlasList::f_ContentVersion() const {
+int cAtlasList::f_ContentVersion() const {
     int l_iV = 0;
-    for (const Item& l_oI : m_vItems) l_iV += l_oI.m_spAtlas->f_ContentVersion() + 1;   // +1: a list of atlases at version 0 is not "unbuilt"
+    for (const sItem& l_oI : m_vItems) l_iV += l_oI.m_spAtlas->f_ContentVersion() + 1;   // +1: a list of atlases at version 0 is not "unbuilt"
     return l_iV;
 }
 
-const toms::anim::AtlasSet& AtlasList::f_Set() const {
+const toms::anim::sAtlasSet& cAtlasList::f_Set() const {
     const int l_iV = f_ContentVersion();
     if (l_iV != m_iBuiltAt) {
-        m_oSet = toms::anim::AtlasSet();
-        for (const Item& l_oI : m_vItems) {
+        m_oSet = toms::anim::sAtlasSet();
+        for (const sItem& l_oI : m_vItems) {
             m_oSet.f_Add(l_oI.m_spAtlas->f_Atlas(), l_oI.m_strId, l_oI.m_spAtlas->f_PageTextures());
             if (!l_oI.m_spAtlas->f_Meshes().m_mapMeshes.empty()) m_oSet.m_vEntries.back().m_pMeshes = &l_oI.m_spAtlas->f_Meshes();
         }
@@ -147,16 +147,16 @@ const toms::anim::AtlasSet& AtlasList::f_Set() const {
 
 // ---- AnimRes / ParticleRes ---------------------------------------------------------------------------------------
 
-bool AnimRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
+bool cAnimRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     std::string l_strText;
     if (!toms::f_VfsReadAll(f_Path(), l_strText)) { l_strError = "cannot read"; return false; }
-    toms::anim::AnimFile l_oF;
+    toms::anim::sAnimFile l_oF;
     if (!toms::anim::f_ParseAnim(l_strText, l_oF, &l_strError)) return false;
     m_oFile = std::move(l_oF);
     m_oAtlases.f_Resolve(l_oRm, f_Path(), m_oFile.m_vAtlases);
     // A skinned sprite without a mesh still draws, as a flat quad: say so (docs/engine/16_MESH_ANIMATION.md).
-    for (const toms::anim::Clip& l_oC : m_oFile.m_vClips)
-        for (const toms::anim::MissingMesh& l_oM : toms::anim::f_SkinnedWithoutMesh(l_oC, m_oAtlases.f_Set()))
+    for (const toms::anim::sClip& l_oC : m_oFile.m_vClips)
+        for (const toms::anim::sMissingMesh& l_oM : toms::anim::f_SkinnedWithoutMesh(l_oC, m_oAtlases.f_Set()))
             std::fprintf(stderr, "[res] %s: clip '%s', node %s: the skinned sprite '%s' has no mesh, so it is drawn unbent "
                                  "(open and save the clip in the anim editor, or anim_editor --headless meshes)\n",
                          f_Path().c_str(), l_oC.m_strName.c_str(), l_oM.m_strNode.c_str(), l_oM.m_strSprite.c_str());
@@ -164,12 +164,12 @@ bool AnimRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
     return true;
 }
 
-bool ParticleRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
+bool cParticleRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     std::string l_strText;
     if (!toms::f_VfsReadAll(f_Path(), l_strText)) { l_strError = "cannot read"; return false; }
-    toms::fx::ParticleFile l_oF;
+    toms::fx::sParticleFile l_oF;
     if (!toms::fx::f_ParseParticles(l_strText, l_oF, &l_strError)) return false;
-    AtlasList l_oAtlases;
+    cAtlasList l_oAtlases;
     l_oAtlases.f_Resolve(l_oRm, f_Path(), l_oF.m_vAtlases);
     m_oFile = std::move(l_oF);
     m_oAtlases = std::move(l_oAtlases);
@@ -179,22 +179,22 @@ bool ParticleRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
 
 // ---- FontRes / JsonRes -------------------------------------------------------------------------------------------
 
-bool FontRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
+bool cFontRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     std::string l_strText;
     if (!toms::f_VfsReadAll(f_Path(), l_strText)) { l_strError = "cannot read"; return false; }
-    ::BitmapFont l_oFont;
+    ::cBitmapFont l_oFont;
     if (!l_oFont.f_Parse(l_strText, &l_strError)) return false;
     if (l_oFont.m_vPages.empty() || l_oFont.m_vPages[0].empty()) { l_strError = "no page file"; return false; }
-    std::shared_ptr<TextureRes> l_spPage = l_oRm.f_Get<TextureRes>(ResourceManager::f_DirOf(f_Path()) + l_oFont.m_vPages[0]);
+    std::shared_ptr<cTextureRes> l_spPage = l_oRm.f_Get<cTextureRes>(cResourceManager::f_DirOf(f_Path()) + l_oFont.m_vPages[0]);
     if (!l_spPage->f_Ok()) { l_strError = "cannot load its page " + l_spPage->f_Path(); return false; }
     if (l_oFont.m_iScaleW <= 0 || l_oFont.m_iScaleH <= 0) { l_oFont.m_iScaleW = l_spPage->f_Width(); l_oFont.m_iScaleH = l_spPage->f_Height(); }
     m_oFont = std::move(l_oFont);
     m_spPage = std::move(l_spPage);
-    m_nBytes = m_oFont.m_vGlyphs.size() * sizeof(BitmapGlyph);
+    m_nBytes = m_oFont.m_vGlyphs.size() * sizeof(sBitmapGlyph);
     return true;
 }
 
-bool JsonRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
+bool cJsonRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     (void)l_oRm;
     std::string l_strText;
     if (!toms::f_VfsReadAll(f_Path(), l_strText)) { l_strError = "cannot read"; return false; }
@@ -211,18 +211,18 @@ bool JsonRes::f_Load(ResourceManager& l_oRm, std::string& l_strError) {
 
 namespace toms::res {
 
-int ResourceManager::f_Preload() {
+int cResourceManager::f_Preload() {
     int l_iFailed = 0;
     for (const std::string& l_strK : f_Keys()) {
-        const ManifestEntry& l_oE = m_mapManifest.at(l_strK);
+        const sManifestEntry& l_oE = m_mapManifest.at(l_strK);
         if (!l_oE.m_bPreload) continue;
         bool l_bOk = false;
-        if (l_oE.m_strType == "texture") l_bOk = f_Get<TextureRes>(l_strK)->f_Ok();
-        else if (l_oE.m_strType == "atlas") l_bOk = f_Get<AtlasRes>(l_strK)->f_Ok();
-        else if (l_oE.m_strType == "anim") l_bOk = f_Get<AnimRes>(l_strK)->f_Ok();
-        else if (l_oE.m_strType == "particle") l_bOk = f_Get<ParticleRes>(l_strK)->f_Ok();
-        else if (l_oE.m_strType == "font") l_bOk = f_Get<FontRes>(l_strK)->f_Ok();
-        else if (l_oE.m_strType == "json") l_bOk = f_Get<JsonRes>(l_strK)->f_Ok();
+        if (l_oE.m_strType == "texture") l_bOk = f_Get<cTextureRes>(l_strK)->f_Ok();
+        else if (l_oE.m_strType == "atlas") l_bOk = f_Get<cAtlasRes>(l_strK)->f_Ok();
+        else if (l_oE.m_strType == "anim") l_bOk = f_Get<cAnimRes>(l_strK)->f_Ok();
+        else if (l_oE.m_strType == "particle") l_bOk = f_Get<cParticleRes>(l_strK)->f_Ok();
+        else if (l_oE.m_strType == "font") l_bOk = f_Get<cFontRes>(l_strK)->f_Ok();
+        else if (l_oE.m_strType == "json") l_bOk = f_Get<cJsonRes>(l_strK)->f_Ok();
         else if (m_fnOnMissing) m_fnOnMissing(l_strK, f_Resolve(l_strK), "unknown type '" + l_oE.m_strType + "'");
         if (!l_bOk) l_iFailed++;
     }

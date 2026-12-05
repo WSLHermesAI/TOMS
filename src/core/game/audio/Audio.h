@@ -12,7 +12,7 @@
 #include <vector>
 #include "object.h"   // Trackable base (Audio is leak-tracked)
 
-struct Audio : public Trackable {
+struct sAudio : public cTrackable {
     using PathOfKey = std::function<std::string(const std::string&)>;
     bool f_Init(PathOfKey l_fnPathOf);
     void f_Play(const std::string& l_strKey);    // a key: toms::key::g_pszSfxWalk, or "sfx.walk" from data
@@ -36,7 +36,7 @@ struct Audio : public Trackable {
     // SDL main loop and the editors' viewport. It keeps the master volume for when the run comes back.
     static void f_SetBackgroundMuted(bool l_bMuted);
     static bool f_BackgroundMuted();
-    ~Audio();
+    ~sAudio();
 private:
     void f_ApplyVolume();
     void f_ReapMusic(bool l_bAll);

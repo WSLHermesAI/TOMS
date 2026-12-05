@@ -38,14 +38,14 @@ static void f_TestRandom() {
     CHECK(f_Near(l_fnR2(), 0.28418486448936164), "mulberry(42:F10)");
 }
 
-static void f_TestLoad(Project& l_oP) {
+static void f_TestLoad(cProject& l_oP) {
     CHECK(l_oP.m_vFloors.size() == 70, "70 floors (%zu)", l_oP.m_vFloors.size());
     CHECK(!l_oP.m_vEvents.empty() && l_oP.f_Event("ev_village_well"), "events loaded, ev_village_well defined");
     CHECK(!l_oP.m_vSprites.empty(), "sprite names loaded");
     CHECK(l_oP.f_TypeRec("monster:slime") && l_oP.f_TypeRec("item:potion_red"), "type records: slime, potion_red");
     int l_iSame = 0;
-    for (const Floor& l_oF : l_oP.m_vFloors) {
-        StageDoc& l_oD = l_oP.f_Doc(l_oF.m_strId);
+    for (const sFloor& l_oF : l_oP.m_vFloors) {
+        sStageDoc& l_oD = l_oP.f_Doc(l_oF.m_strId);
         if (!l_oP.f_IsDirty(l_oF.m_strId)) l_iSame++;
         else std::printf("  note: %s reads back changed (stage %s, spec %s)\n", l_oF.m_strId.c_str(),
                          l_oP.f_StageText(l_oD) == l_oD.m_strOrigStage ? "same" : "differs", l_oP.f_SpecText(l_oD) == l_oD.m_strOrigSpec ? "same" : "differs");
@@ -58,8 +58,8 @@ static void f_TestLoad(Project& l_oP) {
     CHECK(f_ChangedFiles(l_oP).empty(), "nothing to save after loading (%zu)", f_ChangedFiles(l_oP).size());
 }
 
-static void f_TestEdits(Project& l_oP) {
-    StageDoc& l_oD = l_oP.f_Doc("F02");
+static void f_TestEdits(cProject& l_oP) {
+    sStageDoc& l_oD = l_oP.f_Doc("F02");
     // a free floor cell
     int l_iFx = -1, l_iFy = -1;
     for (int l_iY = 1; l_iY < l_oD.f_Height() - 1 && l_iFx < 0; l_iY++)
@@ -75,9 +75,9 @@ static void f_TestEdits(Project& l_oP) {
     l_oP.f_Undo(l_oD);
 
     // an object needs free floor; a monster's footprint; the same object again does nothing
-    const PlaceCheck l_oOnWall = l_oP.f_PlaceCheck(l_oD, 0, 0, "monster:slime");
-    CHECK(!l_oOnWall.m_bOk && l_oOnWall.m_eWhy == PlaceCheck::Wall, "nothing goes on a wall");
-    const PlaceCheck l_oOnFree = l_oP.f_PlaceCheck(l_oD, l_iFx, l_iFy, "item:coin");
+    const sPlaceCheck l_oOnWall = l_oP.f_PlaceCheck(l_oD, 0, 0, "monster:slime");
+    CHECK(!l_oOnWall.m_bOk && l_oOnWall.m_eWhy == sPlaceCheck::Wall, "nothing goes on a wall");
+    const sPlaceCheck l_oOnFree = l_oP.f_PlaceCheck(l_oD, l_iFx, l_iFy, "item:coin");
     CHECK(l_oOnFree.m_bOk, "an item on free floor");
 
     // an event the floor does not list is added to its spec
@@ -90,7 +90,7 @@ static void f_TestEdits(Project& l_oP) {
     CHECK(!l_oP.f_IsDirty("F02"), "undo removes the listed event too");
 
     // the reserved chars: a door always gets 'y'; whatever used 'y' moves to a free char
-    StageDoc& l_oD3 = l_oP.f_Doc("F03");
+    sStageDoc& l_oD3 = l_oP.f_Doc("F03");
     l_oP.f_BeginEdit(l_oD3);
     l_oD3.m_jSt["legend"]["y"] = "item:coin";
     const char l_cYc = l_oP.f_CharFor(l_oD3, "door:yellow");
@@ -108,9 +108,9 @@ static void f_TestEdits(Project& l_oP) {
     if (l_optVillager) {
         l_oP.f_BeginEdit(l_oD);
         l_oD.m_jSt["objects"][std::to_string(l_optVillager->m_iX) + "," + std::to_string(l_optVillager->m_iY)] = Json{{"events", Json::array({"ev_village_well"})}};
-        CHECK(Project::f_ObjOf(l_oD, l_optVillager->m_iX, l_optVillager->m_iY) != nullptr, "object settings set");
+        CHECK(cProject::f_ObjOf(l_oD, l_optVillager->m_iX, l_optVillager->m_iY) != nullptr, "object settings set");
         l_oP.f_PutSem(l_oD, l_optVillager->m_iX, l_optVillager->m_iY, "floor");
-        CHECK(Project::f_ObjOf(l_oD, l_optVillager->m_iX, l_optVillager->m_iY) == nullptr, "painting over drops them");
+        CHECK(cProject::f_ObjOf(l_oD, l_optVillager->m_iX, l_optVillager->m_iY) == nullptr, "painting over drops them");
         l_oP.f_CommitEdit(l_oD, "objects");
         l_oP.f_Undo(l_oD);
         CHECK(!l_oP.f_IsDirty("F02"), "undo restores the cell");
@@ -119,7 +119,7 @@ static void f_TestEdits(Project& l_oP) {
     // stable object ids (docs/gameplay/05_SAVE_SYSTEM.md): every saved-state object has a uid, which moves with it; a new object
     // gets a fresh one and a copied (duplicate) uid is replaced
     if (const auto l_optMon = l_oP.f_Find(l_oD, "monster:slime")) {
-        const Json* l_pO = Project::f_ObjOf(l_oD, l_optMon->m_iX, l_optMon->m_iY);
+        const Json* l_pO = cProject::f_ObjOf(l_oD, l_optMon->m_iX, l_optMon->m_iY);
         CHECK(l_pO && l_pO->contains("uid"), "a shipped monster has a uid");
         const std::string l_strUid = l_pO ? l_pO->value("uid", std::string()) : std::string();
         int l_iFx = -1, l_iFy = -1;
@@ -130,24 +130,24 @@ static void f_TestEdits(Project& l_oP) {
         const char l_cCh = l_oD.m_vGrid[(size_t)l_optMon->m_iY][(size_t)l_optMon->m_iX];
         l_oD.m_vGrid[(size_t)l_optMon->m_iY][(size_t)l_optMon->m_iX] = '.';
         l_oD.m_vGrid[(size_t)l_iFy][(size_t)l_iFx] = l_cCh;
-        const Json l_jKeep = *Project::f_ObjOf(l_oD, l_optMon->m_iX, l_optMon->m_iY);
-        Project::f_DropObj(l_oD, l_optMon->m_iX, l_optMon->m_iY);
+        const Json l_jKeep = *cProject::f_ObjOf(l_oD, l_optMon->m_iX, l_optMon->m_iY);
+        cProject::f_DropObj(l_oD, l_optMon->m_iX, l_optMon->m_iY);
         l_oD.m_jSt["objects"][std::to_string(l_iFx) + "," + std::to_string(l_iFy)] = l_jKeep;
         l_oP.f_CommitEdit(l_oD, "move");
-        const Json* l_pMoved = Project::f_ObjOf(l_oD, l_iFx, l_iFy);
+        const Json* l_pMoved = cProject::f_ObjOf(l_oD, l_iFx, l_iFy);
         CHECK(l_pMoved && l_pMoved->value("uid", std::string()) == l_strUid, "a moved object keeps its uid");
         l_oP.f_Undo(l_oD);
         l_oP.f_BeginEdit(l_oD);
         l_oP.f_PutSem(l_oD, l_iFx, l_iFy, "monster:bat");
         l_oP.f_CommitEdit(l_oD, "new");
-        const Json* l_pFresh = Project::f_ObjOf(l_oD, l_iFx, l_iFy);
+        const Json* l_pFresh = cProject::f_ObjOf(l_oD, l_iFx, l_iFy);
         CHECK(l_pFresh && !l_pFresh->value("uid", std::string()).empty() && l_pFresh->value("uid", std::string()) != l_strUid,
               "a new object gets its own uid");
         l_oP.f_BeginEdit(l_oD);
         l_oD.m_jSt["objects"][std::to_string(l_iFx) + "," + std::to_string(l_iFy)]["uid"] = l_strUid;   // as if its entry were copied
         l_oP.f_CommitEdit(l_oD, "dup");
-        const Json* l_pDup = Project::f_ObjOf(l_oD, l_iFx, l_iFy);
-        const Json* l_pOrig = Project::f_ObjOf(l_oD, l_optMon->m_iX, l_optMon->m_iY);
+        const Json* l_pDup = cProject::f_ObjOf(l_oD, l_iFx, l_iFy);
+        const Json* l_pOrig = cProject::f_ObjOf(l_oD, l_optMon->m_iX, l_optMon->m_iY);
         CHECK(l_pDup && l_pOrig && l_pDup->value("uid", std::string()) != l_pOrig->value("uid", std::string()), "a duplicate uid is replaced");
         l_oP.f_Undo(l_oD);
         l_oP.f_Undo(l_oD);
@@ -155,34 +155,34 @@ static void f_TestEdits(Project& l_oP) {
     }
 }
 
-static void f_TestChecks(Project& l_oP) {
+static void f_TestChecks(cProject& l_oP) {
     int l_iErrors = 0, l_iWarnings = 0;
-    for (const Floor& l_oF : l_oP.m_vFloors)
-        for (const Issue& l_oI : f_Problems(l_oP, l_oP.f_Doc(l_oF.m_strId))) (l_oI.m_eSev == Sev::Error ? l_iErrors : l_iWarnings)++;
+    for (const sFloor& l_oF : l_oP.m_vFloors)
+        for (const sIssue& l_oI : f_Problems(l_oP, l_oP.f_Doc(l_oF.m_strId))) (l_oI.m_eSev == eSev::Error ? l_iErrors : l_iWarnings)++;
     std::printf("  checks: %d errors, %d warnings/info on %zu floors\n", l_iErrors, l_iWarnings, l_oP.m_vFloors.size());
-    const std::vector<StoryRow>& l_vRows = f_StoryCheck(l_oP);
+    const std::vector<sStoryRow>& l_vRows = f_StoryCheck(l_oP);
     CHECK(l_vRows.size() == l_oP.m_vFloors.size(), "one story row per floor");
     CHECK(!l_vRows.empty() && l_vRows[0].m_strFid == "F01", "the story starts on F01");
     int l_iSe = 0, l_iSw = 0;
-    for (const StoryRow& l_oR : l_vRows) for (const Issue& l_oI : l_oR.m_vIssues) (l_oI.m_eSev == Sev::Error ? l_iSe : l_iSw)++;
+    for (const sStoryRow& l_oR : l_vRows) for (const sIssue& l_oI : l_oR.m_vIssues) (l_oI.m_eSev == eSev::Error ? l_iSe : l_iSw)++;
     std::printf("  story: %d blocking, %d warnings\n", l_iSe, l_iSw);
     CHECK(&f_StoryCheck(l_oP) == &l_vRows, "the story check is cached until an edit");
     CHECK(!f_SafeCells(l_oP, "F02").empty(), "F02 has safe cells");
 }
 
-static void f_TestAutoPlace(Project& l_oP) {
-    StageDoc& l_oD = l_oP.f_Doc("F02");
+static void f_TestAutoPlace(cProject& l_oP) {
+    sStageDoc& l_oD = l_oP.f_Doc("F02");
     const auto l_fnLabel = [](int l_iN) { return "Auto-place " + std::to_string(l_iN); };
-    const AutoPlaceResult l_oA = f_AutoPlace(l_oP, {"F02"}, "all", "7", l_fnLabel);
+    const sAutoPlaceResult l_oA = f_AutoPlace(l_oP, {"F02"}, "all", "7", l_fnLabel);
     const std::vector<std::string> l_vFirst = l_oD.m_vGrid;
     if (l_oA.m_iFloors) l_oP.f_Undo(l_oD);
     CHECK(!l_oP.f_IsDirty("F02"), "auto-place undoes in one step");
-    const AutoPlaceResult l_oB = f_AutoPlace(l_oP, {"F02"}, "all", "7", l_fnLabel);
+    const sAutoPlaceResult l_oB = f_AutoPlace(l_oP, {"F02"}, "all", "7", l_fnLabel);
     CHECK(l_oA.m_iPlaced == l_oB.m_iPlaced && l_oD.m_vGrid == l_vFirst, "the same seed places the same cells (%d placed)", l_oA.m_iPlaced);
     if (l_oB.m_iFloors) l_oP.f_Undo(l_oD);
 }
 
-static void f_TestFloorIndex(Project& l_oP) {
+static void f_TestFloorIndex(cProject& l_oP) {
     std::string l_strDisk;
     CHECK(f_ReadText(l_oP.f_Abs("assets/data/events/floor_index.json"), l_strDisk), "floor_index.json exists");
     const std::string l_strBuilt = f_BuildFloorIndex(l_oP.m_strRoot).dump(1, ' ', false, Json::error_handler_t::replace) + "\n";
@@ -198,7 +198,7 @@ static void f_TestFloorIndex(Project& l_oP) {
 // The event editor's model: loads unchanged, writes nothing until edited, and an edit writes only its file, in the
 // format the file already has (the HTML event editor wrote it: JSON.stringify with 2 spaces).
 static void f_TestEvents(const std::string& l_strRoot) {
-    EventProject l_oE;
+    cEventProject l_oE;
     std::string l_strErr;
     CHECK(l_oE.f_Load(l_strRoot, l_strErr), "the event project loads (%s)", l_strErr.c_str());
     CHECK(l_oE.m_jS["events"].size() > 100, "events loaded (%zu)", l_oE.m_jS["events"].size());
@@ -257,7 +257,7 @@ static void f_TestEvents(const std::string& l_strRoot) {
     // the validator and the talk preview
     const auto l_vProbs = l_oE.f_Problems();
     std::printf("  event problems: %zu\n", l_vProbs.size());
-    TalkPreview l_oPv;
+    sTalkPreview l_oPv;
     l_oPv.f_Reset(l_oE, "villager");
     l_oPv.f_Talk(l_oE, "villager", "en");
     CHECK(!l_oPv.m_vLog.empty(), "the talk preview talks to the villager");
@@ -265,16 +265,16 @@ static void f_TestEvents(const std::string& l_strRoot) {
 
 // --dump: per floor, the checks and the story issues by severity, and auto-place's cells for seed 7 on F02 -- the
 // same lines a script prints from the HTML editor, to compare the two ports.
-static int f_Dump(Project& l_oP) {
-    for (const StoryRow& l_oR : f_StoryCheck(l_oP)) {
+static int f_Dump(cProject& l_oP) {
+    for (const sStoryRow& l_oR : f_StoryCheck(l_oP)) {
         int l_arrPc[3] = {0, 0, 0}, l_arrSc[3] = {0, 0, 0};
-        for (const Issue& l_oI : f_Problems(l_oP, l_oP.f_Doc(l_oR.m_strFid))) l_arrPc[(int)l_oI.m_eSev]++;
-        for (const Issue& l_oI : l_oR.m_vIssues) l_arrSc[(int)l_oI.m_eSev]++;
+        for (const sIssue& l_oI : f_Problems(l_oP, l_oP.f_Doc(l_oR.m_strFid))) l_arrPc[(int)l_oI.m_eSev]++;
+        for (const sIssue& l_oI : l_oR.m_vIssues) l_arrSc[(int)l_oI.m_eSev]++;
         std::printf("%s checks %d/%d/%d story %d/%d/%d safe %zu\n", l_oR.m_strFid.c_str(), l_arrPc[0], l_arrPc[1], l_arrPc[2], l_arrSc[0], l_arrSc[1], l_arrSc[2],
                     f_SafeCells(l_oP, l_oR.m_strFid).size());
     }
     f_AutoPlace(l_oP, {"F02"}, "all", "7", [](int l_iN) { return std::to_string(l_iN); });
-    const StageDoc& l_oD = l_oP.f_Doc("F02");
+    const sStageDoc& l_oD = l_oP.f_Doc("F02");
     for (int l_iY = 0; l_iY < l_oD.f_Height(); l_iY++)
         for (int l_iX = 0; l_iX < l_oD.f_Width(); l_iX++)
             if (l_oP.f_SemAt(l_oD, l_iX, l_iY).rfind("event:", 0) == 0) std::printf("F02 %s %d,%d\n", l_oP.f_SemAt(l_oD, l_iX, l_iY).c_str(), l_iX, l_iY);
@@ -283,12 +283,12 @@ static int f_Dump(Project& l_oP) {
 
 int main(int l_iArgc, char** l_pArgv) {
     if (l_iArgc < 2) { std::printf("usage: stage_core_test <TOMS folder> [--dump]\n"); return 2; }
-    Project l_oP;
+    cProject l_oP;
     std::string l_strErr;
     if (!l_oP.f_Load(l_pArgv[1], l_strErr)) { std::printf("cannot load %s: %s\n", l_pArgv[1], l_strErr.c_str()); return 1; }
     if (l_iArgc > 2 && std::string(l_pArgv[2]) == "--dump") return f_Dump(l_oP);
     if (l_iArgc > 2 && std::string(l_pArgv[2]) == "--dump-write") {   // three edits, then what Save would write (vs the HTML editor)
-        EventProject l_oE;
+        cEventProject l_oE;
         if (!l_oE.f_Load(l_pArgv[1], l_strErr)) return 1;
         (*l_oE.f_Ev("ev_village_well"))["actions"].push_back(f_MakeAction("addCounter", "insight", 1));
         l_oE.m_jS["texts"][(*l_oE.f_Ev("ev_village_well"))["text"].get<std::string>()]["en"] = "port check";
@@ -297,10 +297,10 @@ int main(int l_iArgc, char** l_pArgv) {
         return 0;
     }
     if (l_iArgc > 2 && std::string(l_pArgv[2]) == "--dump-events") {   // one line per event problem, sorted (vs the HTML editor)
-        EventProject l_oE;
+        cEventProject l_oE;
         if (!l_oE.f_Load(l_pArgv[1], l_strErr)) return 1;
         std::vector<std::string> l_vLines;
-        for (const EvProblem& l_oX : l_oE.f_Problems()) l_vLines.push_back(l_oX.m_strRule + " " + l_oX.m_strId);
+        for (const sEvProblem& l_oX : l_oE.f_Problems()) l_vLines.push_back(l_oX.m_strRule + " " + l_oX.m_strId);
         std::sort(l_vLines.begin(), l_vLines.end());
         for (const std::string& l_strL : l_vLines) std::fputs((l_strL + "\n").c_str(), stdout);
         return 0;

@@ -64,7 +64,7 @@ std::string f_XmlEscape(const std::string& l_strS) {
 }
 
 namespace {
-struct Parser {
+struct sParser {
     const std::string& m_strS;
     size_t m_nI = 0;
     std::string m_strErr;
@@ -85,11 +85,11 @@ struct Parser {
         while (m_nI < m_strS.size() && !strchr(" \t\r\n/>=", m_strS[m_nI])) m_nI++;
         return m_strS.substr(l_nB, m_nI - l_nB);
     }
-    std::unique_ptr<XmlNode> f_Element(int l_iDepth) {
+    std::unique_ptr<sXmlNode> f_Element(int l_iDepth) {
         if (l_iDepth > 256) { m_strErr = "nesting too deep"; return nullptr; }
         if (m_nI >= m_strS.size() || m_strS[m_nI] != '<') { m_strErr = "expected '<' at byte " + std::to_string(m_nI); return nullptr; }
         m_nI++;
-        auto l_upN = std::make_unique<XmlNode>();
+        auto l_upN = std::make_unique<sXmlNode>();
         l_upN->m_strName = f_Name();
         for (;;) {
             f_Ws();
@@ -140,9 +140,9 @@ struct Parser {
 };
 }  // namespace
 
-std::unique_ptr<XmlNode> f_ParseXml(const std::string& l_strBytes, std::string* l_pErr) {
+std::unique_ptr<sXmlNode> f_ParseXml(const std::string& l_strBytes, std::string* l_pErr) {
     const std::string l_strText = f_ToUtf8(l_strBytes);
-    Parser l_oP{l_strText};
+    sParser l_oP{l_strText};
     if (!l_oP.f_SkipMisc()) { if (l_pErr) *l_pErr = "unterminated comment or declaration"; return nullptr; }
     auto l_upRoot = l_oP.f_Element(0);
     if (!l_upRoot && l_pErr) *l_pErr = l_oP.m_strErr;

@@ -9,8 +9,8 @@
 
 #include <vector>
 
-class ParticleDocument;
-class ParticlePlayback;
+class cParticleDocument;
+class cParticlePlayback;
 
 // The preview: the playing effect drawn by the game's own renderer (BgfxRenderer in a native window,
 // the same sprite batch, textures and GPU particle simulation as toms_game), over a checkerboard, a
@@ -25,19 +25,19 @@ class ParticlePlayback;
 // moves it while it plays (world-space particles stay behind); double-click puts it back at 0,0.
 // Right-drag / middle / Space+drag pans, the wheel zooms. Sprites dropped from the Sprites dock
 // become a new emitter there (several = a flipbook).
-class ParticleViewport : public GameCanvasView
+class cParticleViewport : public cGameCanvasView
 {
     Q_OBJECT
 
 public:
-    enum class Background { Checker, Dark, Light, Image };
+    enum class eBackground { Checker, Dark, Light, Image };
 
     // gameRenderer: draw with the game's renderer (bgfx); false = QPainter.
-    ParticleViewport(ParticleDocument* l_pDoc, ParticlePlayback* l_pPlayback, bool l_bGameRenderer, QWidget* l_pParent = nullptr);
-    ~ParticleViewport() override;
+    cParticleViewport(cParticleDocument* l_pDoc, cParticlePlayback* l_pPlayback, bool l_bGameRenderer, QWidget* l_pParent = nullptr);
+    ~cParticleViewport() override;
 
-    void f_SetBackground(Background l_eB);
-    Background f_Background() const { return m_eBackground; }
+    void f_SetBackground(eBackground l_eB);
+    eBackground f_Background() const { return m_eBackground; }
     bool f_SetBackgroundImage(const QString& l_oPath);   // also switches to Background::Image
     QString f_BackgroundImagePath() const { return m_oBgPath; }
     void f_SetGridVisible(bool l_bOn) { m_bGrid = l_bOn; update(); }
@@ -46,13 +46,13 @@ public:
 
     // Paints quads as the game would, `view` mapping content to the painter (the headless
     // renderer uses this too).
-    static void f_DrawQuads(QPainter& l_oP, const std::vector<Quad>& l_vQuads, const ParticleDocument& l_oDoc, const QTransform& l_oView);
-    static int f_Batches(const std::vector<Quad>& l_vQuads);   // texture / blend changes + 1
+    static void f_DrawQuads(QPainter& l_oP, const std::vector<sQuad>& l_vQuads, const cParticleDocument& l_oDoc, const QTransform& l_oView);
+    static int f_Batches(const std::vector<sQuad>& l_vQuads);   // texture / blend changes + 1
 
     // For the selftest: where a gizmo handle is now (widget coordinates; invalid = not shown).
-    enum class Handle { None, Move, Direction, SpreadA, SpreadB, Shape };
-    QPointF f_HandlePos(Handle l_eH) const;
-    const std::vector<Quad>& f_LastQuads() const { return m_vQuads; }
+    enum class eHandle { None, Move, Direction, SpreadA, SpreadB, Shape };
+    QPointF f_HandlePos(eHandle l_eH) const;
+    const std::vector<sQuad>& f_LastQuads() const { return m_vQuads; }
 
 signals:
     void f_SpritesDropped(const QStringList& l_oRefs, const QPointF& l_oEffectPos);
@@ -63,9 +63,9 @@ protected:
     QRectF f_ContentRect() const override { return QRectF(-160, -120, 320, 240); }
     void f_PaintContent(QPainter& l_oP) override;
     // The game renderer (ParticleViewportGpu.cpp): background, grid, origin and the effect, as the game draws it.
-    void f_PaintGameScene(const GameScene& l_oS) override;
-    void f_GameRendererChanged(toms::next::BgfxRenderer* l_pRen) override;
-    bool f_DrawCheckerboard() const override { return m_eBackground == Background::Checker; }
+    void f_PaintGameScene(const sGameScene& l_oS) override;
+    void f_GameRendererChanged(toms::next::cBgfxRenderer* l_pRen) override;
+    bool f_DrawCheckerboard() const override { return m_eBackground == eBackground::Checker; }
     void mousePressEvent(QMouseEvent* l_pE) override;
     void mouseMoveEvent(QMouseEvent* l_pE) override;
     void mouseReleaseEvent(QMouseEvent* l_pE) override;
@@ -76,31 +76,31 @@ protected:
 
 private:
     QPointF f_EmitterPos() const;          // content coordinates of the selected emitter
-    Handle f_HitHandle(const QPointF& l_oWidgetPos) const;
+    eHandle f_HitHandle(const QPointF& l_oWidgetPos) const;
     void f_DragTo(const QPointF& l_oContentPos, Qt::KeyboardModifiers l_oMods);
     void f_PaintGizmo(QPainter& l_oP);
     QString f_StatusText() const;
 
-    ParticleDocument* m_pDoc;
-    ParticlePlayback* m_pPlay;
-    std::vector<Quad> m_vQuads;
-    Background m_eBackground = Background::Checker;
+    cParticleDocument* m_pDoc;
+    cParticlePlayback* m_pPlay;
+    std::vector<sQuad> m_vQuads;
+    eBackground m_eBackground = eBackground::Checker;
     QImage m_oBgImage;
     QString m_oBgPath;
     bool m_bGrid = false;
     bool m_bGizmo = true;
 
-    Handle m_eDrag = Handle::None;
-    Handle m_eHover = Handle::None;
+    eHandle m_eDrag = eHandle::None;
+    eHandle m_eHover = eHandle::None;
     bool m_bMovingOrigin = false;
     bool m_bPressedEmpty = false;
     QPointF m_oPressWidget, m_oPressContent, m_oStartOffset, m_oStartOrigin;
     int m_iGesture = 0;                   // merge key serial: one undo step per drag
 
     // Game renderer mode.
-    GameTextures m_oTex;                  // the document's atlases and the background picture, as GPU textures
+    cGameTextures m_oTex;                  // the document's atlases and the background picture, as GPU textures
     bool m_bAtlasDirty = true;
-    QPointer<ParticlePlayback> m_oPlayGuard;   // the playback may go first at shutdown
+    QPointer<cParticlePlayback> m_oPlayGuard;   // the playback may go first at shutdown
     QElapsedTimer m_oFpsClock;
     int m_iFpsFrames = 0;
     double m_dFps = 0;

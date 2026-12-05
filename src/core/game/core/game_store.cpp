@@ -8,7 +8,7 @@
 using namespace toms::game_detail;
 
 // ---------- store system ----------
-void Game::f_LoadStore() {
+void cGame::f_LoadStore() {
     // What the store sells: ids into data/items.json, which holds every item's name, icon, stats and
     // price (loadAssets reads items.json first). An entry naming no known item is skipped.
     nlohmann::json l_jJ = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStore));
@@ -16,7 +16,7 @@ void Game::f_LoadStore() {
     if (l_jJ.contains(toms::field::g_pszStoreTitle)) m_jStoreTitle = l_jJ[toms::field::g_pszStoreTitle];
     if (l_jJ.contains(toms::field::g_pszUnlockstage)) m_iStoreUnlockStage = l_jJ[toms::field::g_pszUnlockstage].get<int>();
     for (auto& l_jIt : l_jJ[toms::field::g_pszItems]) {
-        StoreItemDef l_oD;
+        sStoreItemDef l_oD;
         l_oD.m_strId = l_jIt.value(toms::field::g_pszItem, std::string());
         if (!f_ItemDef(l_oD.m_strId)) { fprintf(stderr, "[store] '%s' is not in data/items.json, skipped\n", l_oD.m_strId.c_str()); continue; }
         l_oD.m_iPrice = std::max(0, f_ItemPrice(l_oD.m_strId));
@@ -26,7 +26,7 @@ void Game::f_LoadStore() {
     }
 }
 
-void Game::f_OpenStore() {
+void cGame::f_OpenStore() {
     if (!m_bStoreUnlocked) return;
     if (m_oClimb.m_bOn) {   // the shop is outside the tower (docs/gameplay/27 Q138)
         m_vNotifications.push_back({m_oLocale.f_Tr(toms::text::g_pszTowerNoStoreInTower), 2500});
@@ -39,15 +39,15 @@ void Game::f_OpenStore() {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void Game::f_CloseStore() {
+void cGame::f_CloseStore() {
     m_bStoreOpen = false;
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
-    if (m_bStoreFromMenu) { m_bStoreFromMenu = false; f_OpenPlayerMenu((int)MenuTab::System); }   // back where it was opened
+    if (m_bStoreFromMenu) { m_bStoreFromMenu = false; f_OpenPlayerMenu((int)eMenuTab::System); }   // back where it was opened
 }
 
 // Milestone 5: scans data/stages/ once for every stage's id/name/index, so the Stage Select hub
 // can list all of them (locked or not) without re-parsing JSON every frame.
-void Game::f_EnsureStageListLoaded() {
+void cGame::f_EnsureStageListLoaded() {
     if (m_bStageListLoaded) return;
     m_bStageListLoaded = true;
     // S3.5 (b): when the tower data is present the hub lists the 70 floors (seq order, names from
@@ -55,8 +55,8 @@ void Game::f_EnsureStageListLoaded() {
     // meta_.unlockedStages, and StageInfo::id is now a floor id, so loadStage() routes through the
     // floor table. The hand-authored stages stay on disk: they ARE the ten boss floors' maps.
     if (f_FloorMode()) {
-        for (const toms::FloorInfo& l_oF : m_oFloors.f_All()) {
-            StageInfo l_oInfo;
+        for (const toms::sFloorInfo& l_oF : m_oFloors.f_All()) {
+            sStageInfo l_oInfo;
             l_oInfo.m_strId = l_oF.m_strId;
             l_oInfo.m_iIndex = l_oF.m_iSeq;
             l_oInfo.m_strFileStem = l_oF.m_strId;
@@ -80,7 +80,7 @@ void Game::f_EnsureStageListLoaded() {
         try {
             nlohmann::json l_jJ = f_ReadJsonFile(l_strDir + l_strName);
             if (l_jJ.is_null() || !l_jJ.contains(toms::field::g_pszId)) continue;
-            StageInfo l_oInfo;
+            sStageInfo l_oInfo;
             l_oInfo.m_strId = l_jJ.value(toms::field::g_pszId, std::string());
             l_oInfo.m_strName = l_jJ.contains(toms::field::g_pszName) ? m_oLocale.f_Field(l_jJ[toms::field::g_pszName]) : l_oInfo.m_strId;
             l_oInfo.m_iIndex = l_jJ.value(toms::field::g_pszIndex, 0);
@@ -92,10 +92,10 @@ void Game::f_EnsureStageListLoaded() {
         } catch (...) {}
     }
     std::sort(m_vStageList.begin(), m_vStageList.end(),
-              [](const StageInfo& l_oA, const StageInfo& l_oB) { return l_oA.m_iIndex < l_oB.m_iIndex; });
+              [](const sStageInfo& l_oA, const sStageInfo& l_oB) { return l_oA.m_iIndex < l_oB.m_iIndex; });
 }
 
-void Game::f_OpenStageSelect() {
+void cGame::f_OpenStageSelect() {
     if (m_oClimb.m_bOn) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }   // a climb stays in its chapter (docs/gameplay/27 §3.2)
     f_EnsureStageListLoaded();
     m_bStageSelectOpen = true;
@@ -103,7 +103,7 @@ void Game::f_OpenStageSelect() {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void Game::f_OpenStageSelectTest() {
+void cGame::f_OpenStageSelectTest() {
     if (m_bInGameMenuOpen) f_CloseInGameMenu();
     f_EnsureStageListLoaded();
     m_bStageSelectOpen = true;
@@ -111,7 +111,7 @@ void Game::f_OpenStageSelectTest() {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void Game::f_CloseStageSelect() {
+void cGame::f_CloseStageSelect() {
     m_bStageSelectOpen = false;
     m_bStageSelectTest = false;
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
@@ -121,27 +121,27 @@ void Game::f_CloseStageSelect() {
 // Save / Settings (language) / Back to Title. A lighter-weight sibling of the title's own
 // Menu/Settings flow, built directly as Game state to match every other in-game modal here.
 
-void Game::f_OpenInGameMenu() {
-    f_OpenPlayerMenu((int)MenuTab::System);
+void cGame::f_OpenInGameMenu() {
+    f_OpenPlayerMenu((int)eMenuTab::System);
 }
 
-void Game::f_CloseInGameMenu() {
+void cGame::f_CloseInGameMenu() {
     f_ClosePlayerMenu();
 }
 
-void Game::f_InGameMenuMove(int l_iDelta) {
+void cGame::f_InGameMenuMove(int l_iDelta) {
     if (l_iDelta == 0 || !m_bInGameMenuOpen) return;
     if (m_bInGameLangConfirmOpen) { m_bInGameLangConfirmYes = !m_bInGameLangConfirmYes; return; }
-    if (m_eInGameMenuPage == InGameMenuPage::Main) {
+    if (m_eInGameMenuPage == eInGameMenuPage::Main) {
         int l_iN = std::max(1, (int)f_MainMenuOrder().size());
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
-    } else if (m_eInGameMenuPage == InGameMenuPage::Skills) {
+    } else if (m_eInGameMenuPage == eInGameMenuPage::Skills) {
         int l_iN = std::max(1, (int)f_SkillMenuOrder().size());
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
-    } else if (m_eInGameMenuPage == InGameMenuPage::Forge) {
+    } else if (m_eInGameMenuPage == eInGameMenuPage::Forge) {
         int l_iN = std::max(1, (int)f_ForgeMenuOrder().size());
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
-    } else if (m_eInGameMenuPage == InGameMenuPage::Hub) {
+    } else if (m_eInGameMenuPage == eInGameMenuPage::Hub) {
         int l_iN = std::max(1, (int)f_HubMenuOrder().size());
         m_iInGameMenuSel = ((m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else {
@@ -152,7 +152,7 @@ void Game::f_InGameMenuMove(int l_iDelta) {
     }
 }
 
-void Game::f_InGameMenuActivate() {
+void cGame::f_InGameMenuActivate() {
     if (!m_bInGameMenuOpen) return;
     if (m_bInGameLangConfirmOpen) {
         const bool l_bYes = m_bInGameLangConfirmYes;
@@ -167,52 +167,52 @@ void Game::f_InGameMenuActivate() {
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
     }
-    if (m_eInGameMenuPage == InGameMenuPage::Main) {
+    if (m_eInGameMenuPage == eInGameMenuPage::Main) {
         // S5/S6: row index -> page is resolved through mainMenuOrder() (see its declaration in
         // game.h), never a hardcoded case number -- Forge/Village are each independently
         // conditional, so which literal index means what shifts depending on which are unlocked.
         auto l_vOrder = f_MainMenuOrder();
         if (m_iInGameMenuSel < 0 || m_iInGameMenuSel >= (int)l_vOrder.size()) return;
         switch (l_vOrder[m_iInGameMenuSel]) {
-            case MainMenuRow::Store:
+            case eMainMenuRow::Store:
                 if (!m_bStoreUnlocked) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); break; }
                 f_ClosePlayerMenu();
                 m_bStoreFromMenu = true;
                 f_OpenStore();
                 break;
-            case MainMenuRow::Fullscreen:
+            case eMainMenuRow::Fullscreen:
                 m_bFullscreenRequest = true;   // the host switches (takeFullscreenRequest)
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
-            case MainMenuRow::Save:
+            case eMainMenuRow::Save:
                 f_OpenSaveLoad(0);   // Save / Load: the player picks the slot, and confirms
                 break;
-            case MainMenuRow::Settings:
-                m_eInGameMenuPage = InGameMenuPage::Settings;
+            case eMainMenuRow::Settings:
+                m_eInGameMenuPage = eInGameMenuPage::Settings;
                 m_iInGameMenuSel = m_oLocale.f_LanguageIndex();
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
-            case MainMenuRow::Debug:     // the gameplay test switches' window (docs/gameplay/29 §2): the menu closes so the game shows
+            case eMainMenuRow::Debug:     // the gameplay test switches' window (docs/gameplay/29 §2): the menu closes so the game shows
                 m_bGameplayDebugShown = !m_bGameplayDebugShown;
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 if (m_bGameplayDebugShown) f_ClosePlayerMenu();
                 break;
-            case MainMenuRow::Skills:
-                m_eInGameMenuPage = InGameMenuPage::Skills;
+            case eMainMenuRow::Skills:
+                m_eInGameMenuPage = eInGameMenuPage::Skills;
                 m_iInGameMenuSel = 0;
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
-            case MainMenuRow::Village:   // S6
-                m_eInGameMenuPage = InGameMenuPage::Hub;
+            case eMainMenuRow::Village:   // S6
+                m_eInGameMenuPage = eInGameMenuPage::Hub;
                 m_iInGameMenuSel = 0;
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
-            case MainMenuRow::Forge:     // S5
-                m_eInGameMenuPage = InGameMenuPage::Forge;
+            case eMainMenuRow::Forge:     // S5
+                m_eInGameMenuPage = eInGameMenuPage::Forge;
                 m_iInGameMenuSel = 0;
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
-            case MainMenuRow::GiveUp:    // "give up the climb?" (docs/gameplay/30 §5)
+            case eMainMenuRow::GiveUp:    // "give up the climb?" (docs/gameplay/30 §5)
                 if (!m_oClimb.m_bOn) break;
                 m_bInGameLangConfirmOpen = true;
                 m_bInGameConfirmIsGiveUp = true;
@@ -221,24 +221,24 @@ void Game::f_InGameMenuActivate() {
                 m_bInGameLangConfirmYes = true;
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
-            case MainMenuRow::BackToTitle:
+            case eMainMenuRow::BackToTitle:
                 f_ReturnToTitle();
                 break;
         }
-    } else if (m_eInGameMenuPage == InGameMenuPage::Skills) {
+    } else if (m_eInGameMenuPage == eInGameMenuPage::Skills) {
         // Activating a row tries to spend a point on it -- tryUnlockSkill re-validates everything
         // (owned/cost/prerequisites) itself, so an already-owned or still-locked row is a silent,
         // safe no-op rather than something this handler needs to pre-check.
         auto l_vOrder = f_SkillMenuOrder();
         if (m_iInGameMenuSel >= 0 && m_iInGameMenuSel < (int)l_vOrder.size())
             f_TryUnlockSkill(l_vOrder[m_iInGameMenuSel]);
-    } else if (m_eInGameMenuPage == InGameMenuPage::Forge) {
+    } else if (m_eInGameMenuPage == eInGameMenuPage::Forge) {
         // Same reasoning as Skills above: tryCraft re-validates canCraft itself, so activating an
         // unaffordable/unknown row is a silent no-op.
         auto l_vOrder = f_ForgeMenuOrder();
         if (m_iInGameMenuSel >= 0 && m_iInGameMenuSel < (int)l_vOrder.size())
             f_TryCraft(l_vOrder[m_iInGameMenuSel]);
-    } else if (m_eInGameMenuPage == InGameMenuPage::Hub) {
+    } else if (m_eInGameMenuPage == eInGameMenuPage::Hub) {
         // Same reasoning again: activateHubLocation re-checks hubLocationUnlocked itself. On
         // success it closes the whole in-game menu itself (see its own comment) since it opens a
         // dialogue, which was never designed to render underneath this menu.
@@ -294,18 +294,18 @@ void Game::f_InGameMenuActivate() {
     }
 }
 
-void Game::f_InGameMenuBack() {
+void cGame::f_InGameMenuBack() {
     if (!m_bInGameMenuOpen) return;
     if (m_bInGameLangConfirmOpen) { m_bInGameLangConfirmOpen = false; m_bInGameConfirmIsGiveUp = false; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
-    if (m_eInGameMenuPage != InGameMenuPage::Main) {
+    if (m_eInGameMenuPage != eInGameMenuPage::Main) {
         // Back to the list, on the row that opened the page (found by name: Forge and Village are
         // only there once unlocked, so the rows move).
-        MainMenuRow l_eFrom = MainMenuRow::Settings;
-        if (m_eInGameMenuPage == InGameMenuPage::Skills) l_eFrom = MainMenuRow::Skills;
-        if (m_eInGameMenuPage == InGameMenuPage::Forge)  l_eFrom = MainMenuRow::Forge;
-        if (m_eInGameMenuPage == InGameMenuPage::Hub)    l_eFrom = MainMenuRow::Village;
+        eMainMenuRow l_eFrom = eMainMenuRow::Settings;
+        if (m_eInGameMenuPage == eInGameMenuPage::Skills) l_eFrom = eMainMenuRow::Skills;
+        if (m_eInGameMenuPage == eInGameMenuPage::Forge)  l_eFrom = eMainMenuRow::Forge;
+        if (m_eInGameMenuPage == eInGameMenuPage::Hub)    l_eFrom = eMainMenuRow::Village;
         m_iInGameMenuSel = f_MainMenuRowIndex(l_eFrom);
-        m_eInGameMenuPage = InGameMenuPage::Main;
+        m_eInGameMenuPage = eInGameMenuPage::Main;
         m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
         return;
     }
@@ -316,9 +316,9 @@ void Game::f_InGameMenuBack() {
 // inverse of newGame()/applyLoadedRun() (see their resets for what this mirrors). Unlike
 // newGame(), this deliberately leaves pl/meta_/entityStatus_/activeSlot_/curStage alone: the
 // run is only SUSPENDED, not discarded, so Continue can pick it back up.
-void Game::f_ReturnToTitle() {
+void cGame::f_ReturnToTitle() {
     f_SaveCurrentRun();   // flush before leaving so nothing is lost
-    m_oCs = CombatState{};
+    m_oCs = sCombatState{};
     m_bInDialogue = false; m_vDlgChoices.clear(); m_strDlgNode = "root";
     m_bStoreOpen = false; m_bStoreUnlockDlg = false; m_bStoreFromMenu = false;
     m_bStageSelectOpen = false; m_bStairsConfirmOpen = false;
@@ -331,7 +331,7 @@ void Game::f_ReturnToTitle() {
     f_RefreshSlots();
 }
 
-void Game::f_StoreKey(int l_iKey) {
+void cGame::f_StoreKey(int l_iKey) {
     // unlock dialog: Enter/Esc/Space confirms
     if (m_bStoreUnlockDlg) {
         if (l_iKey == 13 || l_iKey == 27 || l_iKey == 32) { m_bStoreUnlockDlg = false; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
@@ -359,9 +359,9 @@ void Game::f_StoreKey(int l_iKey) {
     }
 }
 
-void Game::f_BuyStoreItem(int l_iIdx) {
+void cGame::f_BuyStoreItem(int l_iIdx) {
     if (l_iIdx < 0 || l_iIdx >= (int)m_vStoreItems.size()) return;
-    StoreItemDef& l_oD = m_vStoreItems[l_iIdx];
+    sStoreItemDef& l_oD = m_vStoreItems[l_iIdx];
     // Gear the player already owns is not bought twice: tapping it wears it.
     if (f_IsGearType(f_ItemType(l_oD.m_strId)) && std::find(m_vGearOwned.begin(), m_vGearOwned.end(), l_oD.m_strId) != m_vGearOwned.end()) {
         f_EquipGear(l_oD.m_strId);
@@ -396,23 +396,23 @@ void Game::f_BuyStoreItem(int l_iIdx) {
 
 // ---------- the Sell tab (docs/gameplay/30 §3): the materials and junk carried ----------
 
-std::vector<std::string> Game::f_SellRows() const {
+std::vector<std::string> cGame::f_SellRows() const {
     std::vector<std::string> l_vOut;
-    for (const toms::StackedItem& l_oS : toms::f_StackItems(m_oPl.m_vInv)) {
+    for (const toms::sStackedItem& l_oS : toms::f_StackItems(m_oPl.m_vInv)) {
         const std::string l_strType = f_ItemType(l_oS.m_strId);
         if (l_strType == toms::item_type::g_pszMaterial || l_strType == toms::item_type::g_pszJunk) l_vOut.push_back(l_oS.m_strId);
     }
     return l_vOut;
 }
 
-int Game::f_SellPrice(const std::string& l_strId) const {
+int cGame::f_SellPrice(const std::string& l_strId) const {
     const nlohmann::json* l_pD = f_ItemDef(l_strId);
     if (!l_pD) return 0;
     const int l_iSell = l_pD->value(toms::field::g_pszSell, -1);
     return l_iSell >= 0 ? l_iSell : std::max(0, l_pD->value(toms::field::g_pszPrice, 0) / 2);
 }
 
-void Game::f_SellItem(int l_iRow) {
+void cGame::f_SellItem(int l_iRow) {
     const std::vector<std::string> l_vRows = f_SellRows();
     if (l_iRow < 0 || l_iRow >= (int)l_vRows.size()) return;
     const std::string l_strId = l_vRows[(size_t)l_iRow];

@@ -14,14 +14,14 @@
 
 namespace toms {
 
-struct MissBackRule {
+struct sMissBackRule {
     int m_iLv = 1;           // applies from this weapon level up (the highest lv at or below the level wins)
     int m_iBack = -1;        // points the combo goes back; -1: to the start
 };
 
 // One weapon level (docs/gameplay/07 phase 1, the owner 2026-10-22): how many points the combo track has, and the attribute
 // bonuses the weapon gives at that level (data/stats.json ids: "str", "agi", ...).
-struct WeaponLevel {
+struct sWeaponLevel {
     int m_iLv = 1;
     int m_iPoints = 3;                       // the prompts or circles of an attack, at least 1 (from the file, no upper limit)
     std::map<std::string, int> m_mapStats;
@@ -29,7 +29,7 @@ struct WeaponLevel {
 
 // The battle's particles for a weapon level and up (the owner 2026-10-24: a higher level attacks with bigger effects).
 // Effect names in media/fx/battle.particle; "" = none at that moment.
-struct WeaponFx {
+struct sWeaponFx {
     int m_iLv = 1;
     std::string m_strRelease;   // at the player when the attack goes off
     std::string m_strHit;       // at the monster when the hit lands (with the damage number)
@@ -37,7 +37,7 @@ struct WeaponFx {
 
 // What an attack does by how many points it matched (docs/gameplay/13 §4.2, the owner 2026-10-25): the highest row the
 // result reaches applies. hits: the points matched (-1 = all of them).
-struct WeaponResult {
+struct sWeaponResult {
     int m_iHits = 0;
     std::string m_strName;            // "perfect", "great", ... (the log and the editor)
     float m_fDamage = 1.0f;         // times the hit's damage
@@ -51,14 +51,14 @@ struct WeaponResult {
 };
 
 // How the combo grows (docs/gameplay/17 §19): from this many hits in a row on, this clip, hit effect and feel.
-struct ComboTier { int m_iFrom = 1; std::string m_strClip, m_strFx, m_strFeel; };
+struct sComboTier { int m_iFrom = 1; std::string m_strClip, m_strFx, m_strFeel; };
 
-struct WeaponPlay {
+struct sWeaponPlay {
     std::string m_strId;                       // an items.json weapon id, "unarmed", or "default"
-    std::vector<MissBackRule> m_vMissBack;   // sorted by lv
+    std::vector<sMissBackRule> m_vMissBack;   // sorted by lv
     int m_iMissWaitMs = 0;                   // after a miss, the wait before the next tap counts (the sword's "put back")
     // Battle v3's point play (docs/gameplay/07 §4, §5.1): the marker sweeps a track with the level's points.
-    std::vector<WeaponLevel> m_vLevels;      // sorted by lv; empty: Lv 1 with 3 points, no bonus
+    std::vector<sWeaponLevel> m_vLevels;      // sorted by lv; empty: Lv 1 with 3 points, no bonus
     int m_iLevelExpFirst = 5;                // weapon EXP from Lv 1 to 2 ("levelExp"; monsters give it: enemies.json "weaponExp")
     float m_fLevelExpScale = 2.0f;           // each next level needs this many times the last; the level stops at levels.back()
     bool m_bTurnBack = true;                 // the marker turns back at the ends (a missed point can be saved); false: one sweep
@@ -70,18 +70,18 @@ struct WeaponPlay {
     float m_fHitWindow = 0.07f;              // how close (a fraction of the track) a tap must be to a point
     int m_iHitWindowMs = 140;                // ...but never shorter than this in time (the marker's speed; combo_play.h)
     int m_iLateMs = 80;                      // a tap this long after the marker passed a point still hits it
-    std::vector<WeaponFx> m_vFx;             // sorted by lv; empty: the "default" entry's
-    std::vector<WeaponResult> m_vResults;    // by points matched (13 §4.2); empty: the "default" entry's, else none
+    std::vector<sWeaponFx> m_vFx;             // sorted by lv; empty: the "default" entry's
+    std::vector<sWeaponResult> m_vResults;    // by points matched (13 §4.2); empty: the "default" entry's, else none
     std::string m_strPace;                     // "cooldown" / "stamina": this weapon's pace ("" = the battle's; 13 §6.3)
     std::string m_strPlay = "track";           // its attack: a play type's data name (play_type.h, docs/gameplay/17 §4.1)
     std::string m_strAround = "hero";          // where its play shows: "hero" (over his head), "between" (him and the monster), "monster" (round it), "center" (the screen's middle: the staff, 2026-11-27)
-    std::vector<ComboTier> m_vComboTiers;      // sorted by from; empty: the plain attack clip
+    std::vector<sComboTier> m_vComboTiers;      // sorted by from; empty: the plain attack clip
     bool m_bComboKeep = false;                 // the count goes on from attack to attack until a miss (the bow: one arrow an attack)
-    const ComboTier* f_ComboTierAt(int l_iCount) const;   // the highest reached; null: none
+    const sComboTier* f_ComboTierAt(int l_iCount) const;   // the highest reached; null: none
     std::string m_strUltimate;                 // its ultimate: a special_moves.json id (17 §16 Q49); "": the move naming this weapon, else a harder play
     // the swipe prompts by level (docs/gameplay/17 §4.2): from `lv` on, its last prompts ask for these gestures
-    struct SwipeCues { int m_iLv = 1; std::vector<std::string> m_vCues; };
-    std::vector<SwipeCues> m_vSwipeCues;     // sorted by lv
+    struct sSwipeCues { int m_iLv = 1; std::vector<std::string> m_vCues; };
+    std::vector<sSwipeCues> m_vSwipeCues;     // sorted by lv
     std::vector<std::string> f_SwipeCuesAt(int l_iLv) const;
     // what each kind of command is worth when cut (the memory blade, the owner 2026-11-27: "harder object to draw get higher
     // damage"): "way", "circle", "square" ... times its share; unlisted: 1
@@ -92,45 +92,45 @@ struct WeaponPlay {
     float f_CueDamage(const std::string& l_strKind) const { const auto l_it = m_mapCueDamage.find(l_strKind); return l_it == m_mapCueDamage.end() ? 1.0f : l_it->second; }
     // the memory blade's timing by level (docs/gameplay/22 §2, play "swipeRecall"): each row from `lv` on sets the keys it
     // has, the rows below it the rest; a key no row sets keeps data/battle.json "plays" (-1 here)
-    struct Recall { int m_iLv = 1; int m_iShowMs = -1, m_iAnswerMs = -1, m_iPerCueMs = -1; float m_fReverse = -1.0f; };
-    std::vector<Recall> m_vRecall;           // sorted by lv
-    Recall f_RecallAt(int l_iLv) const;
+    struct sRecall { int m_iLv = 1; int m_iShowMs = -1, m_iAnswerMs = -1, m_iPerCueMs = -1; float m_fReverse = -1.0f; };
+    std::vector<sRecall> m_vRecall;           // sorted by lv
+    sRecall f_RecallAt(int l_iLv) const;
     // the long bow (docs/gameplay/26): its aim line grows this share of the target's distance a second, by level
-    struct AimGrow { int m_iLv = 1; float m_fPerSec = 0.0f; };
-    std::vector<AimGrow> m_vAimGrow;           // sorted by lv; empty: the bow's classic pull
+    struct sAimGrow { int m_iLv = 1; float m_fPerSec = 0.0f; };
+    std::vector<sAimGrow> m_vAimGrow;           // sorted by lv; empty: the bow's classic pull
     float f_AimGrowAt(int l_iLv) const;        // the row at or under that level (0: none)
 };
 
-struct WeaponPlayTable {
-    std::map<std::string, WeaponPlay> m_mapWeapons;
+struct sWeaponPlayTable {
+    std::map<std::string, sWeaponPlay> m_mapWeapons;
     // The weapon's settings: its own entry, else "default", else built-in (a miss goes back to the start).
-    const WeaponPlay& f_Get(const std::string& l_strWeaponId) const;
+    const sWeaponPlay& f_Get(const std::string& l_strWeaponId) const;
 };
 
-WeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json& l_jJ);
+sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json& l_jJ);
 // data/weapon_play.json; a missing or broken file gives an empty table (every weapon on the built-in rule).
-WeaponPlayTable f_LoadWeaponPlay(const std::string& l_strPath);
+sWeaponPlayTable f_LoadWeaponPlay(const std::string& l_strPath);
 
 // The level entry for a weapon level: the highest at or below it (a built-in Lv 1, 3 points, when none).
-const WeaponLevel& f_WeaponLevelEntry(const WeaponPlay& l_oW, int l_iWeaponLevel);
+const sWeaponLevel& f_WeaponLevelEntry(const sWeaponPlay& l_oW, int l_iWeaponLevel);
 // The weapon level reached with this much weapon EXP (Lv 1 at 0; capped at the last level entry).
-int f_WeaponLevelFromExp(const WeaponPlay& l_oW, int l_iExp);
+int f_WeaponLevelFromExp(const sWeaponPlay& l_oW, int l_iExp);
 // The weapon EXP from `weaponLevel` to the next level; 0 at the top.
-int f_ExpToNextLevel(const WeaponPlay& l_oW, int l_iWeaponLevel);
+int f_ExpToNextLevel(const sWeaponPlay& l_oW, int l_iWeaponLevel);
 // The whole weapon EXP that reaches this level (Lv 1: 0).
-int f_WeaponExpForLevel(const WeaponPlay& l_oW, int l_iWeaponLevel);
+int f_WeaponExpForLevel(const sWeaponPlay& l_oW, int l_iWeaponLevel);
 // The highest level the weapon can reach.
-int f_WeaponMaxLevel(const WeaponPlay& l_oW);
+int f_WeaponMaxLevel(const sWeaponPlay& l_oW);
 
 // The battle particles for a weapon level: the highest fx entry at or below it (null: none; below every entry: the first).
-const WeaponFx* f_WeaponFxEntry(const WeaponPlay& l_oW, int l_iWeaponLevel);
+const sWeaponFx* f_WeaponFxEntry(const sWeaponPlay& l_oW, int l_iWeaponLevel);
 
 // The result row for a combo that matched `hits` of `points` (failed: none); null when no row is reached.
-const WeaponResult* f_WeaponResultFor(const WeaponPlay& l_oW, int l_iHits, int l_iPoints, bool l_bFailed);
+const sWeaponResult* f_WeaponResultFor(const sWeaponPlay& l_oW, int l_iHits, int l_iPoints, bool l_bFailed);
 
 // The rule for a weapon level: how many points a miss goes back (-1: to the start).
-int f_MissBackPoints(const WeaponPlay& l_oW, int l_iWeaponLevel);
+int f_MissBackPoints(const sWeaponPlay& l_oW, int l_iWeaponLevel);
 // The combo step after a miss at `step` (0 = the start): never below the start.
-int f_StepAfterMiss(const WeaponPlay& l_oW, int l_iWeaponLevel, int l_iStep);
+int f_StepAfterMiss(const sWeaponPlay& l_oW, int l_iWeaponLevel, int l_iStep);
 
 } // namespace toms
