@@ -876,6 +876,9 @@ public:
     // A walking action's key pressed (data/keymap.json "walk", toms::walk_action): the turns turn (first person), and its
     // button on the screen lights. The steps themselves go f_SetMoveHeldX / Y (the host), so they repeat when held.
     void f_FpPadAction(const std::string& l_strAction);
+    // The step arrow on the screen held down (a finger, the mouse): its way (dx, dy), or 0, 0. The host adds it to the held
+    // keys (f_SetMoveHeldX / Y), so a held arrow keeps walking as a held key does (the owner, 2026-12-05: phones).
+    void f_FpPadHeldDir(int& l_iDx, int& l_iDy) const;
     // data/keymap.json: the key names of one action of a section ("walk", "forward" -> "up", "w", "kp8").
     std::vector<std::string> f_KeysOf(const char* l_pszSection, const char* l_pszAction) const;
     // The design canvas changed (the screen turned, canvas.h): the camera fits the new one at once, without easing.
@@ -1316,6 +1319,9 @@ private:
     // kind 0 chapter, 1 mission, 2 event. connected: the names of linked events ("？？？" for one not met yet).
     struct LogEntry { int m_iKind = 0; std::string m_strId, m_strTitle, m_strDesc; bool m_bDone = false; std::vector<std::string> m_vConnected; };
     std::vector<LogEntry> f_EventLog(bool l_bAll) const;
+    // The same entries counted, without making them (no texts): an open one 1, a finished one 1000. The Events tab's news
+    // dot compares it (Game::f_Update); making the whole log for it was a 20 ms frame on a phone (the owner, 2026-12-05).
+    size_t f_EventLogSignature() const;
     // store system
     void f_LoadStore();   // parse data/store.json
     // Milestone 8: the store's items are split into tabs of <=3 cards each. Returns the indices
@@ -1601,7 +1607,7 @@ private:
         float m_fStairLightIntensity = 6.0f, m_fStairLightRange = 3.0f;
         float m_fStairSignSize = 1.0f, m_fStairSignSpeed = 0.8f;
         bool m_bFpDefault = false;                       // firstPerson "default": the view a player starts in (2026-12-02)
-        float m_fFpWallHeight = 2.0f, m_fFpFollow = 12.0f, m_fFpTurn = 12.0f, m_fFpPadSize = 64.0f, m_fFpSeeThroughAlpha = 0.5f;
+        float m_fFpWallHeight = 2.0f, m_fFpFollow = 12.0f, m_fFpTurn = 12.0f, m_fFpPadSize = 64.0f, m_fFpPadPhoneSize = 120.0f, m_fFpSeeThroughAlpha = 0.5f;
         bool m_bMiniMapOn = true;                        // "miniMap": the mini map (docs/gameplay/29 §3b)
         bool m_bCullView = true, m_bCullFog = true;      // "cull": leave out what the camera / the fog cannot show (docs/gameplay/24 §8)
         bool m_bInstancedWalls = false;                  // "cull" "instancedWalls": the walls as instances, culled when the hero moves (§8.2)
@@ -1689,6 +1695,7 @@ private:
     glm::vec2 m_v2FpPos{0.0f};
     std::string m_strFpFloor;
     int m_iFpPadLit = -1, m_iFpPadLitMs = 0;
+    int m_iFpPadHeld = -1;   // the step arrow a finger (or the mouse) holds down: it repeats as a held key (-1: none)
     nlohmann::json f_FirstPersonJson() const;            // stage3d.json "firstPerson"
     float f_Walk3DWallHeight() const;                    // the walls' height: the first-person view's own, taller
     void f_MoveByArrow(int l_iDx, int l_iDy);            // an arrow (key or screen): a step on the map, or forward / back / aside
@@ -1726,6 +1733,7 @@ private:
     int m_iMiniMapLit = -1, m_iMiniMapLitMs = 0;
     std::vector<FpPadButton> f_FpPadButtons() const;     // the arrows on the screen: four steps, two turns (design pixels)
     bool f_FpPadPress(float l_fPx, float l_fPy);         // a press on one of them: its move (true: it took the press)
+    void f_FpPadRelease();                               // the press let go: a held step arrow stops repeating
     void f_DrawFpPad();
     float f_Walk3DHeight(const std::string& l_strKind) const;   // a one-tile sprite's height in metres (stage3d.json sprites heights)
     // A door the player walks into with its key: the key is used, the door opens (its clip plays), the tile becomes

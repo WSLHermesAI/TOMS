@@ -16,7 +16,9 @@ looking is new.
 | Turn (Q / E, the screen's ↶ ↷ buttons) | (nothing) | a **quarter turn** left / right (no step) |
 | A click on the floor | walk there | walk there; the camera keeps its way (it may step aside or back) |
 
-- Held, an arrow repeats as before.
+- Held, an arrow repeats as before. **A screen arrow too** (the owner, 2026-12-05: on a phone, "pressed to move not every
+  click"): a step at the press, then again every 110 ms after 220 ms, as a held key, until the finger lets go
+  (`Game::f_FpPadHeldDir`, added to the held keys by the host). The turns stay one quarter a press. `scenario.walk_pad_hold`.
 - **Only the player turns the camera** (the owner, 2026-11-30: "while player is moving please do not rotate the camera,
   only let player rotate the camera"), with **Q / E** or the two turn buttons. Every step (forward, back, aside, a
   click-to-move walk) keeps it facing the same way. Left / right were turns at first; the owner, the same day: "add 2
@@ -142,6 +144,7 @@ adjustable". In the walking scene, from above and in first person, a square at t
 | `turn` | how fast a turn is (1/s) | 12 |
 | `heights` | a one-tile sprite's height by kind, in place of `sprites` `heights` | monster 1.4, npc 1.6, item 0.6, door 1.9, event 1.0, other 1.2 |
 | `pad` `size` | an arrow button's size (design pixels) | 64 |
+| `pad` `phoneSize` | the same on a phone (2026-12-05; [12](12_UI_LAYOUT.md) §4.1) | 120 |
 
 **The camera** (the owner, 2026-11-30: the first one, 1.15 m up and 0.35 m back, was "too close, [it] makes the player
 feel so bad"; "make camera higher and back … adjustable"):
@@ -180,5 +183,5 @@ without turning. The floor is drawn in 3D, a click on a tile ahead finds it, he 
 ## 7. Later (not asked yet)
 
 - A ceiling over the corridors (today the dark above the walls is the fog's colour).
-- The arrows in the view from above too (for a phone), and a held screen arrow repeating as a held key does.
+- The arrows in the view from above too (for a phone). (A held screen arrow repeating: built 2026-12-05, §1.)
 - First person as a player's setting, saved (today a test switch).

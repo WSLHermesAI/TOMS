@@ -72,3 +72,13 @@ body.scene { background-color: transparent; }
 #confirm.with-body { margin-top: -130px; height: 260px; }   /* a two-line question + the body line still clear the answers */
 .answer   { display: inline-block; width: 160px; min-height: 56px; margin: 0 20px; }
 .answer .label { padding-top: 12px; text-align: center; }
+
+/* ---- a phone (body.phone, GameUi): the confirm box about 1.35 times bigger, its answers big enough for a thumb
+   (the owner, 2026-12-05). Fits a portrait 768. ---- */
+body.phone #confirm { margin-left: -370px; margin-top: -150px; width: 740px; height: 300px; }
+body.phone #confirm.with-body { margin-top: -180px; height: 360px; }
+body.phone #question { margin-top: 48px; font-size: 40px; }
+body.phone #body { font-size: 28px; }
+body.phone #answers { bottom: 34px; }
+body.phone #confirm .answer { width: 230px; min-height: 80px; margin: 0 24px; }
+body.phone #confirm .answer .label { padding-top: 18px; font-size: 32px; }

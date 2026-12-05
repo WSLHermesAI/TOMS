@@ -485,9 +485,11 @@ bool GameSession::f_Frame(int l_iDtMs, const InputState& l_oIn, uint32_t l_uDevi
                 for (Key l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
                 return false;
             };
-            const int l_iYdir = l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : 0;
+            int l_iPadDx = 0, l_iPadDy = 0;   // a step arrow on the screen held down counts as its key (phones)
+            l_oG.f_FpPadHeldDir(l_iPadDx, l_iPadDy);
+            const int l_iYdir = l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : l_iPadDy;
             l_oG.f_SetMoveHeldY(l_iYdir);
-            const int l_iXdir = l_fnHeld(eLEFT) ? -1 : l_fnHeld(eRIGHT) ? 1 : 0;
+            const int l_iXdir = l_fnHeld(eLEFT) ? -1 : l_fnHeld(eRIGHT) ? 1 : l_iPadDx;
             l_oG.f_SetMoveHeldX(l_iXdir);
             if (!l_oG.f_PlayerMenuOpen() && !l_oG.f_ModalActive())
                 for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {

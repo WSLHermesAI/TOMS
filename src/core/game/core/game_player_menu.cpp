@@ -289,6 +289,40 @@ std::vector<Game::LogEntry> Game::f_EventLog(bool l_bAll) const {
     return l_vOpen;
 }
 
+// f_EventLog's entries counted, the same ones by the same rules, with none of their texts made.
+size_t Game::f_EventLogSignature() const {
+    size_t l_nSig = 0;
+    if (f_FloorMode()) {   // the chapters reached; finished when their last floor is cleared
+        const std::string l_strHere = m_strCurFloorId.empty() ? m_oRun.f_Floor() : m_strCurFloorId;
+        std::vector<std::string> l_vActs;
+        for (const toms::FloorInfo& l_oF : m_oFloors.f_All())
+            if (std::find(l_vActs.begin(), l_vActs.end(), l_oF.m_strAct) == l_vActs.end()) l_vActs.push_back(l_oF.m_strAct);
+        for (const std::string& l_strAct : l_vActs) {
+            bool l_bReached = false;
+            std::string l_strLast;
+            for (const toms::FloorInfo& l_oF : m_oFloors.f_All()) {
+                if (l_oF.m_strAct != l_strAct) continue;
+                l_strLast = l_oF.m_strId;
+                if (l_oF.m_strId == l_strHere || m_oRun.f_FloorCleared(l_oF.m_strId)) l_bReached = true;
+            }
+            if (l_bReached) l_nSig += m_oRun.f_FloorCleared(l_strLast) ? 1000 : 1;
+        }
+    }
+    for (const std::string& l_strId : m_oRun.f_EventsStarted()) {   // the story events in the log, open
+        auto l_itD = m_mapEventDefs.find(l_strId);
+        if (l_itD != m_mapEventDefs.end() && l_itD->second.m_bInLog && !m_oRun.f_EventFinished(l_strId)) l_nSig += 1;
+    }
+    for (const std::string& l_strId : m_oRun.f_EventsFinished()) {   // ... and finished
+        auto l_itD = m_mapEventDefs.find(l_strId);
+        if (l_itD != m_mapEventDefs.end() && l_itD->second.m_bInLog) l_nSig += 1000;
+    }
+    for (const auto& [l_strId, l_oT] : m_mapMissionTrackers) {   // the missions taken, finished once claimed
+        if (l_oT.m_eState == toms::MissionState::Claimed) l_nSig += 1000;
+        else if (l_oT.m_eState == toms::MissionState::Active || l_oT.m_eState == toms::MissionState::Completed) l_nSig += 1;
+    }
+    return l_nSig;
+}
+
 // The event ids a `requires` waits for: runFlagSet "event_<id>" (set when an event fires) or eventDone "<id>".
 static void f_EventsWaitedFor(const nlohmann::json& l_jJ, std::vector<std::string>& l_vOut) {
     if (l_jJ.is_array()) { for (const auto& l_jX : l_jJ) f_EventsWaitedFor(l_jX, l_vOut); return; }

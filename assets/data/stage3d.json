@@ -34,7 +34,7 @@
     ],
     "camera": 1,
     "heights": { "monster": 1.4, "npc": 1.6, "item": 0.6, "door": 1.9, "event": 1.0, "other": 1.2 },
-    "pad": { "size": 64 }
+    "pad": { "size": 64, "phoneSize": 120 }
   },
   "cull": { "view": true, "fog": true, "instancedWalls": false, "_comment": "the floor's objects, doors, cages and stair signs: left out of a frame when wholly outside the camera's view (view) or, for monsters, people and things, wholly past the fog's faded-out radius (fog). instancedWalls: the walls drawn as instances of one face and one top, only those the camera can see, chosen again when the hero moves or turns (false: one merged model, every wall). docs/gameplay/24 §8" },
   "miniMap": { "on": true, "radius": 5, "size": 200, "x": 16, "y": 120, "alpha": 0.85, "walkedColor": [0.03, 0.24, 0.05] },

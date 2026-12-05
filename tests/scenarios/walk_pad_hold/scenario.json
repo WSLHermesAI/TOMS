@@ -1,0 +1,16 @@
+{
+  "_comment": "A held screen arrow keeps walking, as a held key does (the owner, 2026-12-05: on a phone, press and hold to move, not a tap for every step; docs/gameplay/29 §1). F01 in first person: E turns him east, then the screen's forward arrow (design 1024 x 768: its middle at 883, 530) is held down 18 frames (288 ms): a step at the press and one more after 220 ms. One tap would leave him at (3, 14); held, he stands at (4, 14), two tiles east of his start (2, 14).",
+  "scene": "stage",
+  "stage": "F01",
+  "viewMode": "firstPerson",
+  "test": {
+    "frames": 80,
+    "keys": "e@10",
+    "drags": "883:530:883:530:18@25"
+  },
+  "expect": {
+    "walk3d": true,
+    "facing": 1,
+    "at": [4, 14]
+  }
+}

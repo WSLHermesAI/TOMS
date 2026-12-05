@@ -78,6 +78,22 @@ Each `.rcss` keeps its landscape rules and adds `@media (orientation: portrait)`
 | Player menu (`player.rcss`) | the 992 × 744 panel, centred; the confirm dialogs centred on any canvas | the panel fills the screen less 12 px; each page's two columns stacked (the list above, the detail below); Status: the stats at their own height, then the attributes (a short 3:4 screen: the stats scroll in 360 px). The lists (grid, events, system rows) are flex columns filling the height under their filters, which also stopped the Cards grid running out of the panel | built (2026-10-25) |
 | Dialogue, store, stage select, save/load, dialogs, title, ending, mini-game | — | — | next |
 
+### 4.1 A phone: bigger, by the `phone` class (2026-12-05)
+
+The canvas is 768 on its short side on every device, so on a phone held sideways it is only about 7 cm tall: an 18 px
+line is under 2 mm. The owner, 2026-12-05: the confirm dialog and the main screen "in the mobile is too small". On a
+phone (Android, a phone's or tablet's browser, the desktop's `--phone`; `Game::f_IsPhone`) `GameUi` puts the class
+`phone` on every document's body, and `body.phone` rules at the end of a `.rcss` give real sizes (no `transform: scale`:
+scaled text is blurred). The desktop does not change.
+
+| Screen | On a phone |
+|---|---|
+| Confirm boxes (`dialogs.rcss`, `title.rcss`, `saveload.rcss`, `player.rcss`, `main.rcss`) | about 1.35–1.6 times bigger: the question 38–40 px, the answers 72–80 px high; still in the middle, and they fit a portrait 768 |
+| Main screen (`main.rcss`) | the hero, the money and the stamina 1.5 times; the buttons two columns down the right (portrait: two rows under the hero); the tower's bands wider (540 px) with 28 px names; "challenge the tower" 460 × 86; the subtitle hidden in landscape (room for the tower); the chapter list bigger, opaque, and it scrolls when it does not fit |
+| First person's arrows | `stage3d.json` `pad` `phoneSize` (120 design px, against `size` 64); a held arrow keeps walking ([29](29_FIRST_PERSON_VIEW.md) §1) |
+
+Seen on the desktop with `--phone --design=1707x768` (a 2400 × 1080 phone sideways) and `--design=768x1707`.
+
 ## 5. Next
 
 1. The owner reviews the battle, the HUD and the notices in both orientations and on a phone.

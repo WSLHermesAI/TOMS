@@ -287,6 +287,7 @@ inline constexpr const char g_pszOverlay[]            = "overlay";
 inline constexpr const char g_pszPage[]               = "page";
 inline constexpr const char g_pszPanel[]              = "panel";
 inline constexpr const char g_pszPanelTitle[]         = "panel_title";
+inline constexpr const char g_pszPhone[]              = "phone";   // class on every document's body on a phone (GameUi)
 inline constexpr const char g_pszPlayer[]             = "player";
 inline constexpr const char g_pszPlayerAnim[]         = "player_anim";
 inline constexpr const char g_pszPlayerHpPct[]        = "player_hp_pct";

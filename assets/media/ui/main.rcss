@@ -95,3 +95,56 @@ body.home { background-color: #16203a; }
     .sbtn { display: inline-block; width: 96px; margin-right: 6px; }
     #panel { top: 240px; }
 }
+
+/* ---- a phone (body.phone, GameUi; the owner, 2026-12-05: "MainUI should bigger in mobile is too small"). The canvas is
+   768 high on a landscape phone too: only a few centimetres, so the words and the buttons get about 1.5 times bigger.
+   Landscape first; the portrait changes follow. ---- */
+body.phone #subtitle { display: none; }   /* (room for the tower) */
+body.phone #hero { width: 330px; padding: 14px 18px; }
+body.phone #hero-level { font-size: 34px; margin-bottom: 8px; }
+body.phone #hero-hpbar { height: 32px; border-radius: 16px; margin-bottom: 10px; }
+body.phone #hero-hpfill { border-radius: 16px; }
+body.phone #hero-hptext { top: 2px; font-size: 22px; }
+body.phone .stat { font-size: 28px; height: 40px; }
+body.phone .stat .k { width: 170px; }
+body.phone .stat .v { width: 120px; }
+body.phone #money { width: 290px; }
+body.phone .coin { height: 52px; margin-bottom: 12px; font-size: 30px; padding: 6px 20px 0 60px; }
+body.phone .coin .ico { left: 16px; top: 12px; width: 30px; height: 30px; border-radius: 15px; }
+body.phone .coin.stamina { height: 82px; }
+body.phone #stamina-next { font-size: 22px; }
+/* the buttons: two columns down the right, under the money */
+body.phone #side { top: 262px; width: 360px; }
+body.phone .sbtn { display: inline-block; width: 150px; height: 64px; margin: 0 0 12px 12px; font-size: 30px; line-height: 64px; border-radius: 32px; }
+/* the tower: wider, its words bigger (its height is the canvas's: the bands only a little taller) */
+body.phone #tower { margin-left: -290px; top: 96px; width: 580px; }
+body.phone #spire { height: 0; }
+body.phone .band { height: 64px; width: 540px; padding: 4px 14px; }
+body.phone .blabel { font-size: 28px; }
+body.phone .bsub { font-size: 20px; }
+body.phone #climb { margin-left: -230px; bottom: 12px; width: 460px; height: 86px; line-height: 84px; font-size: 44px; }
+/* a list over the tower: bigger rows; it scrolls (a finger drags it) when they do not fit */
+body.phone #panel { margin-left: -350px; top: 24px; width: 700px; padding: 16px; max-height: 688px; overflow-y: auto;
+                    background-color: #141a2efc; }   /* (opaque: the tower's bands do not show through) */
+body.phone #ptitle { font-size: 32px; margin-bottom: 12px; }
+body.phone .prow { padding: 6px 14px; margin-bottom: 6px; }
+body.phone .plabel { font-size: 26px; }
+body.phone .psub { font-size: 20px; }
+body.phone #pback { width: 240px; height: 64px; line-height: 64px; font-size: 30px; }
+/* the confirm boxes ("challenge it?", no stamina) and the tally's buttons */
+body.phone #mconfirm, body.phone #nostam { margin-left: -350px; width: 700px; padding: 30px; }
+body.phone #ctext, body.phone #ntext { font-size: 38px; }
+body.phone #ctext { margin-bottom: 28px; }
+body.phone #nbtns { margin-top: 26px; }
+body.phone #tbtns .btn, body.phone #nbtns .btn, body.phone #cbtns .btn { min-width: 230px; height: 72px; line-height: 72px; margin: 0 14px; font-size: 32px; }
+
+/* a phone held tall: the hero and the money side by side at the top, the buttons in two rows under them, then the title
+   and the tower */
+@media (orientation: portrait) {
+    body.phone #side { left: 16px; right: 16px; top: 268px; width: auto; }
+    body.phone .sbtn { width: 168px; margin: 0 8px 12px 0; }
+    body.phone #title { top: 430px; }
+    body.phone #subtitle { display: block; top: 496px; font-size: 26px; }
+    body.phone #tower { top: 540px; }
+    body.phone #panel { top: 290px; max-height: 1180px; }
+}

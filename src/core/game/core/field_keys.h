@@ -616,6 +616,7 @@ inline constexpr const char g_pszPermanentDefBonus[]       = "permanentDefBonus"
 inline constexpr const char g_pszPermanentHpBonus[]        = "permanentHpBonus";
 inline constexpr const char g_pszPerSec[]                  = "perSec";
 inline constexpr const char g_pszPerspective[]             = "perspective";
+inline constexpr const char g_pszPhoneSize[]               = "phoneSize";
 inline constexpr const char g_pszPicture[]                 = "picture";
 inline constexpr const char g_pszPitch[]                   = "pitch";
 inline constexpr const char g_pszPitchStep[]               = "pitchStep";

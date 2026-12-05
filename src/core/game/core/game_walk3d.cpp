@@ -88,6 +88,7 @@ void Game::f_LoadStage3DView() {
     m_oS3.m_fMiniMapAlpha = std::clamp(l_jMm.value(toms::field::g_pszAlpha, 0.85f), 0.0f, 1.0f);
     l_fnColor(l_jMm, toms::field::g_pszWalkedColor, m_oS3.m_v3MiniMapWalked);
     m_oS3.m_fFpPadSize = std::max(24.0f, l_fnObj(l_jFp, toms::field::g_pszPad).value(toms::field::g_pszSize, 64.0f));
+    m_oS3.m_fFpPadPhoneSize = std::max(24.0f, l_fnObj(l_jFp, toms::field::g_pszPad).value(toms::field::g_pszPhoneSize, 120.0f));   // (a finger's size on a phone)
     l_fnHeights(l_fnObj(l_jFp, toms::field::g_pszHeights), m_oS3.m_mapFpHeights);
     const auto l_oItCams = l_jFp.find(toms::field::g_pszCameras);
     m_oS3.m_iFpCameraCount = l_oItCams != l_jFp.end() && l_oItCams->is_array() ? (int)l_oItCams->size() : 0;
@@ -865,7 +866,7 @@ void Game::f_FpRotate(int l_iQuarters) {
 std::vector<Game::FpPadButton> Game::f_FpPadButtons() const {
     std::vector<FpPadButton> l_vOut;
     if (!m_pRen) return l_vOut;
-    const float l_fS = m_oS3.m_fFpPadSize;
+    const float l_fS = m_bPhone ? m_oS3.m_fFpPadPhoneSize : m_oS3.m_fFpPadSize;   // stage3d.json pad: size, phoneSize
     const float l_fGap = l_fS * 0.12f;
     // a cross at the bottom right, its middle a little over two buttons in from the edges (clear of the footer line)
     const float l_fCx = (float)m_pRen->f_Width() - l_fS * 2.2f, l_fCy = (float)m_pRen->f_Height() - l_fS * 2.6f;
@@ -905,13 +906,28 @@ bool Game::f_FpPadPress(float l_fPx, float l_fPy) {
         const FpPadButton& l_oB = l_vB[l_nI];
         if (l_fPx < l_oB.m_fX || l_fPy < l_oB.m_fY || l_fPx > l_oB.m_fX + l_oB.m_fS || l_fPy > l_oB.m_fY + l_oB.m_fS) continue;
         f_CancelWalk();
-        if (l_oB.m_iTurn != 0) f_FpRotate(l_oB.m_iTurn);
-        else f_MoveByArrow(l_oB.m_iDx, l_oB.m_iDy);
+        if (l_oB.m_iTurn != 0) f_FpRotate(l_oB.m_iTurn);   // a turn: one quarter a press
+        else {   // a step: at once, then again and again while held, as a held key (the host keeps it held: f_FpPadHeldDir)
+            m_iFpPadHeld = (int)l_nI;
+            if (l_oB.m_iDy != 0) f_SetMoveHeldY(l_oB.m_iDy);
+            else f_SetMoveHeldX(l_oB.m_iDx);
+        }
         m_iFpPadLit = (int)l_nI;
         m_iFpPadLitMs = 160;
         return true;
     }
     return false;
+}
+
+void Game::f_FpPadRelease() { m_iFpPadHeld = -1; }
+
+void Game::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const {
+    l_iDx = l_iDy = 0;
+    if (m_iFpPadHeld < 0 || !m_bFirstPerson) return;
+    const std::vector<FpPadButton> l_vB = f_FpPadButtons();
+    if (m_iFpPadHeld >= (int)l_vB.size()) return;
+    l_iDx = l_vB[(size_t)m_iFpPadHeld].m_iDx;
+    l_iDy = l_vB[(size_t)m_iFpPadHeld].m_iDy;
 }
 
 // Each arrow: a dark plate with cut corners, its arrow head in light bars (as the stair badge's); the one pressed last
@@ -927,7 +943,7 @@ void Game::f_DrawFpPad() {
     const std::vector<FpPadButton> l_vB = f_FpPadButtons();
     for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
         const FpPadButton& l_oB = l_vB[l_nI];
-        const bool l_bLit = (int)l_nI == m_iFpPadLit && m_iFpPadLitMs > 0;
+        const bool l_bLit = ((int)l_nI == m_iFpPadLit && m_iFpPadLitMs > 0) || (int)l_nI == m_iFpPadHeld;   // (gold while held)
         const float l_fS = l_oB.m_fS, l_fR = l_fS * 0.12f;
         const float l_fPb = l_oB.m_iTurn != 0 ? 0.16f : 0.09f;   // (a turn's plate bluer: it does not move him)
         l_fnSolid(l_oB.m_fX + l_fR, l_oB.m_fY, l_fS - 2 * l_fR, l_fS, 0.05f, 0.06f, l_fPb, 0.62f);

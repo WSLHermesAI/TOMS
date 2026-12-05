@@ -22,3 +22,16 @@ body { z-index: 50; }
 #notice { left: 50%; top: 50%; margin-left: -230px; margin-top: -100px; width: 460px; height: 200px; }
 #notice .question { color: #fff3ba; }
 #notice-ok { position: absolute; right: 24px; bottom: 20px; width: 140px; }
+
+/* ---- a phone (body.phone, GameUi): every box about 1.6 times bigger, its words and buttons big enough for a thumb
+   (the owner, 2026-12-05: "confirm dialog ... in the mobile is too small"). Still in the middle; fits a portrait 768. ---- */
+body.phone .question { left: 44px; right: 44px; top: 40px; font-size: 40px; }
+body.phone .body     { left: 44px; right: 44px; top: 110px; font-size: 30px; }
+body.phone .btn      { height: 72px; line-height: 72px; font-size: 32px; }
+body.phone #stairs { margin-left: -310px; margin-top: -130px; width: 620px; height: 260px; }
+body.phone #stairs .answers { left: 70px; bottom: 36px; }
+body.phone #stairs .answers .btn { width: 210px; margin-right: 40px; }
+body.phone #unlock { margin-left: -340px; margin-top: -150px; width: 680px; height: 300px; }
+body.phone #unlock-ok { right: 36px; bottom: 32px; width: 200px; }
+body.phone #notice { margin-left: -370px; margin-top: -170px; width: 740px; height: 340px; }
+body.phone #notice-ok { right: 36px; bottom: 32px; width: 220px; }

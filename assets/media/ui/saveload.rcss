@@ -38,3 +38,13 @@ body { z-index: 50; }
 #body     { margin-top: 12px; padding: 0 20px; font-size: 18px; color: #cad0e1; }
 #answers  { position: absolute; left: 0; right: 0; bottom: 26px; }
 .answer   { display: inline-block; width: 160px; height: 52px; line-height: 52px; margin: 0 20px; text-align: center; font-size: 20px; color: #ffffff; }
+
+/* ---- a phone (body.phone, GameUi): the confirm box about 1.35 times bigger, its answers big enough for a thumb
+   (the owner, 2026-12-05). Fits a portrait 768. ---- */
+body.phone #confirm { margin-left: -370px; margin-top: -150px; width: 740px; height: 300px; }
+body.phone #confirm.with-body { margin-top: -180px; height: 360px; }
+body.phone #question { margin-top: 60px; font-size: 38px; }
+body.phone #confirm.with-body #question { margin-top: 40px; }
+body.phone #body { font-size: 28px; }
+body.phone #answers { bottom: 34px; }
+body.phone #confirm .answer { width: 230px; height: 76px; line-height: 76px; margin: 0 24px; font-size: 30px; }

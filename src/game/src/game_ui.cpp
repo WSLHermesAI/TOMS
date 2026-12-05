@@ -590,6 +590,9 @@ bool GameUi::f_LoadDocuments(std::string& l_strError) {
         l_oD.m_pDoc = m_pCtx->LoadDocument(l_oD.m_strFile);
         if (!l_oD.m_pDoc) { l_strError = "RmlUi could not load " + l_oD.m_strFile + " (see the console log)"; return false; }
         if (m_strFamily != "toms") l_oD.m_pDoc->SetProperty("font-family", m_strFamily);
+        // a phone (Android, a phone's browser, --phone): the .rcss "body.phone" rules make what is read and tapped bigger
+        // (the design canvas is 768 on its short side everywhere: only a few centimetres on a phone)
+        l_oD.m_pDoc->SetClass(toms::ui::g_pszPhone, m_pGame->f_IsPhone());
         m_vDocs.push_back(l_oD);
     }
     return true;

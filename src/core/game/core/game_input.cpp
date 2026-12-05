@@ -12,6 +12,7 @@ void Game::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     // so the one thing left is the map: click-to-move, or interact on the player's own tile.
     if (!(l_fPx == l_fPx) || !(l_fPy == l_fPy)) return;             // NaN (zero-size canvas)
     if (l_fPx < 0 || l_fPy < 0 || (m_pRen && (l_fPx > (float)m_pRen->f_Width() || l_fPy > (float)m_pRen->f_Height()))) return;   // on the canvas
+    if (l_iPhase == 2) f_FpPadRelease();   // let go: a held arrow stops (even if a fight or a box opened meanwhile)
     if (l_iPhase != 0 || f_ModalActive()) return;
     if (f_FpPadPress(l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29)
     if (f_MiniMapPress(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)

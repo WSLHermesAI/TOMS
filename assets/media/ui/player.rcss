@@ -192,3 +192,13 @@ body { z-index: 45; }
 @media (orientation: portrait) and (max-height: 1299px) {
     #st-left { flex: 0 0 auto; height: 360px; overflow-y: auto; }
 }
+
+/* ---- a phone (body.phone, GameUi): the confirm box about 1.35 times bigger, its answers big enough for a thumb
+   (the owner, 2026-12-05). Fits a portrait 768. ---- */
+body.phone .confirm { margin-left: -370px; margin-top: -150px; width: 740px; height: 300px; }
+body.phone .confirm.with-body { margin-top: -180px; height: 360px; }
+body.phone .confirm .question { margin-top: 60px; font-size: 38px; }
+body.phone .confirm.with-body .question { margin-top: 40px; }
+body.phone .confirm .body { font-size: 28px; }
+body.phone .confirm .answers { bottom: 34px; }
+body.phone .confirm .answer { width: 230px; height: 76px; line-height: 76px; margin: 0 24px; font-size: 30px; }

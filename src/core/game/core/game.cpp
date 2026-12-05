@@ -223,8 +223,11 @@ void Game::f_Update(int l_iDtMs) {
     if (!m_oTitle.f_IsOpen() && (m_nEventLogSeen == 0 || m_iEventLogCheckMs >= m_iEventLogCheckEveryMs)) {
         m_iEventLogCheckMs = 0;
         toms::perf::Scope l_oP(toms::perf::section::g_pszUpdateEventLog);
-        size_t l_nSig = 0;
-        for (const LogEntry& l_oE : f_EventLog(true)) l_nSig += l_oE.m_bDone ? 1000 : 1;
+        const size_t l_nSig = f_EventLogSignature();   // (counted, not made: f_EventLog made every text, 20 ms on a phone)
+#ifndef NDEBUG   // the Debug build checks the count against the log made in full
+        { size_t l_nFull = 0; for (const LogEntry& l_oE : f_EventLog(true)) l_nFull += l_oE.m_bDone ? 1000 : 1;
+          if (l_nFull != l_nSig) std::fprintf(stderr, "[events] the log's count %zu is not the full log's %zu (f_EventLogSignature)\n", l_nSig, l_nFull); }
+#endif
         if (m_nEventLogSeen == 0) m_nEventLogSeen = l_nSig + 1;
         else if (l_nSig + 1 != m_nEventLogSeen) {
             m_nEventLogSeen = l_nSig + 1;
