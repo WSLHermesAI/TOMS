@@ -104,6 +104,17 @@
   `python tools/naming/rename_types.py plan` report names that do not. Never touch third-party code
   (`src/third_party/`, the libraries CMake downloads, `AIGamestyle`).
 
+### C++: a feature is its own object, not more `cGame`
+
+- **A feature with its own state, settings or drawing, and any function over about 80 lines, is its own class**
+  (the owner, 2026-12-07; docs/project/12_CPP_NAMING.md §8), in its area's folder (`src/core/game/systems/`, ...), not
+  member functions of `cGame`. Example: `toms::cMiniMap` (`systems/mini_map.h`).
+- **Made once, its data handed in:** the game makes it one time and keeps it; each frame or change it is given its data
+  (a frame struct, settings, setters) and works at its own times (`f_Update`, `f_Build`, `f_Draw`).
+- **It never reaches into `cGame`:** it tells the game what happened through an event (a callback it is given, or
+  `cEventBus`); the game answers (saves, plays the sound). `cGame` only makes the objects, feeds them and answers.
+- **It gets a unit test** when it runs without the game, with its rule in `tools/test_select.py`.
+
 ### C++: no hard-coded name, a constant or the data
 
 - **The game's code never writes a name as a bare string** (the owner, 2026-11-26; docs/project/12_CPP_NAMING.md §7).

@@ -16,7 +16,7 @@
 
 - 武器的**等級**按武器各自儲存（`m_mapWeaponLevel`，存檔為 `player.weaponLevel`）；沒有記錄就是 Lv 1。等級決定連擊點、
   數值和特效，和以前一樣（`Game::f_WeaponLevel`）。
-- **經驗**仍來自打倒的怪物（`enemies.json` `weaponExp`）。經驗達到下一級所需時，武器變成**可升級**（`f_WeaponReady`）：
+- **經驗**仍來自打倒的怪物（`enemies.json` `weaponExp`）。經驗達到下一級所需時，武器變成**可升級**（`cWeaponLevels::f_Ready`）：
   結算畫面顯示「{name} 可以升到 Lv{n}：到鐵匠鋪升級」，裝備選單的「到下一級」也會顯示。
 - **超過下一級所需的經驗會丟掉**（`f_GainWeaponExp`；訓練也一樣）。`data/weapon_upgrade.json` 的 `"keepExtraExp": true`
   則保留。

@@ -1,0 +1,208 @@
+# 14. 遊戲是一棵節點樹
+
+> 英文原文：[14_GAME_NODES.md](../14_GAME_NODES.md)
+
+擁有者（2026-12-07）：「game.h 太長……讓每個物件控制自己的東西，例如 battle manager 裡面有 combat system 和畫面上顯示的資源……
+主 UI 是一個節點，這個節點要載入所有需要的資源，換節點之後，這個節點要知道丟掉所有資源，或者如果常常切換就保留；走樓層也
+應該是一個節點，這個節點有 2D 和 3D 的行為，2D 與 3D 視角共用玩家和怪物……戰鬥系統和 UI 系統都應該有自己的節點，節點可以
+是父或兄弟，依遊戲玩法而定。」
+
+這份文件是這次搬移的計畫與記錄。它延伸 [12_CPP_NAMING.md](12_CPP_NAMING.md) §8（功能是自己的物件）：一段玩法是一個
+**節點**，擁有自己的系統、狀態與資源。
+
+## 1. 樹
+
+```
+game                    cGame：根。玩家、這一輪、存檔、每個節點都會讀的資料表。
+  title                 標題畫面
+  main                  塔外的主畫面                                             cMainScreenNode（已完成）
+  stage                 走一層樓：樓層、主角、它的怪物，由 2D 視角與 3D 視角共用   cStageNode（它的狀態；程式碼仍在 cGame）
+    battle              這層樓上的一場戰鬥：combat system、戰鬥者、攻擊節拍、      cBattleNode（它的狀態與圖；程式碼仍在 cGame）
+                        戰鬥 UI 與圖
+    （選單、對話、商店：疊加層，是 battle 的兄弟）                               （之後）
+```
+
+- **父或兄弟：** battle 是 stage 的**子節點**：戰鬥時樓層仍載入在下面，戰鬥結束回到樓層。title、main 與 stage 是
+  **兄弟**：切換到其中一個會關掉其他的。疊加層（玩家選單、對話、商店）是 stage 底下 battle 的兄弟：兩者可同時開著。
+- **根是 cGame：** 每個節點都需要的東西（玩家數值、這一輪的旗標、音效、文字、道具與怪物資料表）留在那裡，交給節點。
+  所有節點都完成後，cGame 只負責建立它們、餵資料、回應它們。
+
+## 2. 節點的一生
+
+`toms::cGameNode`（`src/core/game/nodes/game_node.h`）；`toms::cNodeTree` 打開與關閉它們。
+
+| 步驟 | 發生什麼 |
+|---|---|
+| 建立 | 一次，跟著遊戲，由父節點建立；不會每層樓或每場戰鬥重建 |
+| 進入 | 第一次（或放掉資源之後）：`f_OnLoad` 取得它的資源並持有每一個（`f_Hold`）；然後 `f_OnEnter` |
+| 更新 | 每幀 `f_OnUpdate`，然後是每個開著的子節點 |
+| 離開 | 開著的子節點先離開；`f_OnLeave`；**Discard** 節點接著放掉資源，**Keep** 節點保留 |
+| 卸載 | 依要求（換樓層、記憶體不足），Keep 節點也放掉 |
+
+- **丟掉或保留：** 每個節點自己說明（`eNodeKeep`）。主畫面丟掉（整趟攀塔都不會回來）；stage 與 battle 保留（一層樓上
+  戰鬥會來來去去很多次）。
+- **資源是持有，不是複製：** 節點持有資源管理器的 `shared_ptr`（[engine 12](../../engine/zh_TW/12_RESOURCE_MANAGER.md)）。
+  節點放掉資源時，樹會呼叫遊戲的釋放（`cResourceManager::f_ReleaseUnused`）：沒有任何節點（或其他持有者）保留的，立刻
+  釋放。兩個節點共用的資源（主角的圖集，在 stage 與 battle 都用）只要有一方持有就留著。
+- **切換、打開、關閉：** `f_Switch(節點)` 只讓從根到該節點的那條線開著（title → main → stage）；`f_Open(節點)` 打開它
+  與它的父節點，兄弟不動（疊加層、戰鬥）；`f_Close(節點)` 關掉它與它底下的節點。
+
+## 3. 資料進，事件出
+
+節點不碰 cGame（12 §8）。它顯示與判斷所需的資料用參數傳入，玩家要求的事用事件傳出，由遊戲回應：
+
+```cpp
+m_oMain.f_Event(l_strName, l_iArg, f_MainFrame());   // 一個按鈕，加上畫面現在顯示的資料
+m_oMain.f_BuildUi(f_MainFrame(), l_oUi.m_oMain);
+// 它的動作：StartClimb(章節)、OpenBag、OpenQuests、OpenShop、Village(列)、Upgrade(列)、Notice、Sound
+m_oMain.f_SetOnAction([this](const toms::sMainAction& l_oA) { f_OnMainAction(l_oA); });
+```
+
+## 4. 已完成（2026-12-07）
+
+| 部分 | 位置 | 搬了什麼 |
+|---|---|---|
+| 節點與樹 | `nodes/game_node.h/.cpp`、`unit.game_node_test` | 進入／離開／更新、Discard 或 Keep、持有的資源、切換／打開／關閉、開著的路徑 |
+| 主畫面 | `nodes/main_screen_node.h/.cpp`、`unit.main_screen_node_test` | 它的面板（故事、章節、村莊、鐵匠）、顯示的故事、「挑戰這一章？」、按鈕、UI；移出 cGame 的：`m_bMainOpen`、`m_iMainPanel`、`m_strMainConfirm`、`m_strMainStory`、`f_MainStory`，以及 `f_MainEvent`／`f_FillMainUi` 的大部分 |
+| 戰鬥，第 1 步：狀態與圖 | `nodes/battle_node.h/.cpp`、`nodes/battle_state.h`、`unit.battle_node_test` | 節點擁有 `sCombatState`（以及 `sEnemyInst`，從 game.h 切到 battle_state.h）、combat system、攻擊節拍、特殊招式、格子規則、觸控設定；並持有它的圖：戰鬥的粒子檔（`f_LoadFx`：只要一次，下載後再要一次，`f_RetryFx`）與背景（`f_SetBackdrop`），卸載時放掉 |
+| 樓層，第 1 步：狀態 | `nodes/stage_node.h/.cpp`、`unit.stage_node_test` | 節點擁有樓層（`sStage`）、它的地圖物件（`cMapFloor`）、遊蕩與逃跑的怪物、這一輪每層樓的迷霧與走過的格子、3D 視角的設定（`sStage3DView`，原本是 `cGame::sStage3DView`）、小地圖與第一人稱方向鍵 |
+| cGame 裡的樹 | `game.h`（`m_oNodes`、`m_oTitleNode`、`m_oMain`、`m_oStage`、`m_oBattle`）、`game_tower.cpp` | 跟著遊戲建立，是 cGame 最前面的成員；`f_OpenMainScreen` 切換到主畫面；title、stage 與 battle 每幀跟著遊戲狀態開關（`f_SyncNodes`） |
+
+攀塔的結算與體力不足框留在攀塔（它們也會顯示在樓層上）。村莊與鐵匠的列由遊戲建立（`f_VillageRows`、`f_SmithRows`）
+再交給節點；鐵匠在下次修改時變成自己的物件。
+
+**第 1 步與第 2 步。** 第 1 步（已完成）由節點擁有狀態、系統與圖；cGame 對每一個保留一個沿用舊名的參考
+（`sCombatState& m_oCs = m_oBattle.f_State();`），所以 game_combat*.cpp 與 game_walk3d.cpp 裡戰鬥與樓層的函式不用改就能用。
+game.h 從 2,250 行變成 1,943 行。第 2 步（§5）把這些函式搬進節點，參考就拿掉。
+
+## 5. 接下來，依序
+
+第 1、2 項已做完它們的第 1 步（§4：狀態）；剩下的是它們的函式。每一步把一個節點的狀態與函式移出 cGame，附上單元測試並跑它的情境，建置成功後才做下一步。
+
+| # | 節點 | 搬進去的 | 目前在 cGame 的大小 |
+|---|---|---|---|
+| 1 | **battle**（`cBattleNode`） | `sCombatState`、combat system、攻擊節拍、戰鬥者（2D／3D）、戰鬥規則與圖（背景、怪物骨架：持有，戰鬥之間保留）、觸控操作、技能、戰鬥 UI（`f_TouchPlayUi`、`f_BuildUiState` 的戰鬥部分） | game_combat*.cpp、game_skills、game_moment、game_gauntlet：約 3,000 行 |
+| 2 | **stage**（`cStageNode`） | 樓層（`m_oSt`、它的地圖物件）、主角位置與怪物，由 2D 視角與 3D 視角共用（`cWalkView2D`、`cWalkView3D`）、迷霧、小地圖、行為、樓層的資源 | game_walk3d、game_scene_draw、game_behaviors、map_objects：約 1,700 行 |
+| 3 | **title**（`cTitleNode`） | `cTitleScreen` 與它的銜接 | game_title_glue：約 220 行 |
+| 4 | **疊加層** | 玩家選單、商店、對話：各是 stage 底下的節點 | game_player_menu、game_store、game_story：約 2,200 行 |
+| 5 | **UI** | 拆開 `f_BuildUiState`（677 行）：每個節點建立自己那部分的 `sUiState` | game_ui |
+
+樓層物件（`cMapObject` 與各種類）目前是 cGame 的 friend，會直接碰 cGame；第 2 步改為取得 stage 節點的資料。
+
+## 6. 問題
+
+| 問題 | 預設 | 我的建議 | 回答 |
+|---|---|---|---|
+| **搬移的順序（§5）：** 先 battle，再 stage？ | battle、stage、title、疊加層、UI | 先 battle：最大，也是你點名的；stage 第二，連同它的 2D 與 3D 視角 |  |
+| **立刻釋放或依預算：** Discard 節點的資源一離開就釋放（現在），或交給快取的預算（64 MB，滿了才釋放）？ | 立刻 | Discard 節點立刻；battle 與 stage 保留自己的，所以戰鬥不會重新載入 |  |
+
+## 7. 目前所有的節點與系統（2026-12-07）
+
+### 7.1 樹
+
+```
+game   （cGame：根，src/core/game/core/game.h）
+├── title    標題畫面：新遊戲／繼續／設定                    [只有名稱]
+├── main     塔外的主畫面                                   [真正的節點：cMainScreenNode]
+└── stage    走一層樓，2D 或 3D                              [cStageNode：擁有它的狀態]
+    └── battle   這層樓上的一場戰鬥                           [cBattleNode：擁有它的狀態與圖]
+```
+
+| 節點 | 用途 | 程式碼位置 | 離開時 |
+|---|---|---|---|
+| **game**（根） | 每個節點都需要的：玩家、這一輪、存檔、資料表、音效、文字；它建立節點、餵資料、回應它們 | [game.h](../../../src/core/game/core/game.h) | 一直開著 |
+| **title** | 第一個畫面 | 在 game.h 命名；程式碼在 `game_title_glue.cpp` | Discard |
+| **main** | 主角、金錢、體力、章節之塔、各面板（故事、章節、村莊、鐵匠） | [main_screen_node.h](../../../src/core/game/nodes/main_screen_node.h) | Discard（一趟攀塔很長） |
+| **stage** | 一層樓、它的主角與怪物，由 2D 與 3D 視角共用 | [stage_node.h](../../../src/core/game/nodes/stage_node.h)（它的狀態）；函式仍在 `game_walk3d.cpp`、`game_scene_draw.cpp`、`map_objects.cpp` | Keep |
+| **battle** | 一場戰鬥；是 stage 的子節點，所以戰鬥時樓層仍載入在下面 | [battle_node.h](../../../src/core/game/nodes/battle_node.h)、[battle_state.h](../../../src/core/game/nodes/battle_state.h)（它的狀態與圖）；函式仍在 `game_combat*.cpp` | Keep（戰鬥常常發生） |
+
+機制：`cGameNode` 與 `cNodeTree`，在 [game_node.h](../../../src/core/game/nodes/game_node.h)。
+
+### 7.2 它們如何一起運作
+
+1. **只建立一次：** 遊戲啟動時 `cGame` 建立整棵樹；節點不會重建。
+2. **切換／打開／關閉：** `f_Switch(main)` 關掉它的兄弟（title、stage 與它底下的 battle）再打開 main；`f_Open(battle)`
+   打開戰鬥，stage 在下面保持開著；`f_Close` 關掉一個節點與它底下的節點，子節點先關。
+3. **資源：** 節點進入時載入並持有它需要的。離開時，Discard 節點放掉，遊戲釋放沒人持有的；Keep 節點留著下次用。兩個
+   節點可以共用一個資源（主角的圖在 stage 與 battle）：只要有一方持有就留著。
+4. **資料進，事件出：** 遊戲用參數把資料交給節點（`m_oMain.f_Event(按鈕, 參數, f_MainFrame())`）；節點回一個動作（「開始
+   攀 ch1」、「打開商店」、「播這個音效」）；遊戲去做（載入樓層、播音效）。節點不碰 cGame。
+
+### 7.3 系統（`src/core/game/systems/` 共 42 個），依將來所屬的節點
+
+目前每個系統仍由 cGame 擁有。每個節點完成時（§5），它的系統就搬進去。
+
+**自己的物件（2026-12-07）：** 只建立一次，資料進、事件出，各有單元測試。
+
+| 系統 | 檔案 | 做什麼 |
+|---|---|---|
+| `cAttackMoment` | attack_moment.h | 怪物攻擊的節拍：鏡頭拉近、防禦或閃避、命中 |
+| `cMiniMap` | mini_map.h | 3D 樓層的小地圖 |
+| `cFpPad` | fp_pad.h | 第一人稱的畫面箭頭 |
+| `cGameplayDebug` | gameplay_debug.h | 系統 > Debug：gameplay 的設定視窗 |
+| `cItemBook` | item_book.h | 道具：種類、價格、數值、名稱 |
+| `cPlayerStats` | player_stats.h | 屬性、升級、狀態頁的點數 |
+| `cWeaponLevels` | weapon_levels.h | 每把武器的等級與經驗 |
+| `cOwnedGear` | owned_gear.h | 擁有與穿戴的裝備 |
+| `cPerfWindow` | `src/core/engine/perf_window.h` | F4 效能視窗（引擎的物件，不算在 42 個裡） |
+
+**battle：** 戰鬥的規則與操作
+
+| 系統 | 檔案 | 做什麼 |
+|---|---|---|
+| combat system | combat_system.h | 每隻怪物何時可以攻擊；攻擊的停頓 |
+| 戰鬥規則 | battle_rules.h | 外觀、招式、節奏、破防（battle.json） |
+| 戰鬥隊伍 | battle_party.h | 1 到 3 隻怪物、目標、戰鬥記錄 |
+| 戰鬥格子 | battle_cells.h | 主角的格子；閃避必殺技 |
+| 連擊操作 | combo_play.h | 以點為主的連擊操作 |
+| 觸控操作 | touch_play.h | 每種武器自己的操作（弓、斬、圓） |
+| 提示、手勢 | cue_track.h、gesture.h | 組成操作的積木：提示、畫的形狀 |
+| 特殊招式 | special_moves.h | 必殺技與特殊防禦，以資料表示 |
+| 圓的符號 | circle_symbols.h | 法杖的圓排成符號 |
+| 操作種類、武器操作 | play_type.h、weapon_play.h | 操作的種類；每把武器的操作設定 |
+| 技能、裝備主動技 | skill_system.h、equipment_actives.h | 技能樹；裝備的主動技能 |
+| 小遊戲 | mini_game.h | 給獎勵的短時機遊戲 |
+
+**stage：** 樓層
+
+| 系統 | 檔案 | 做什麼 |
+|---|---|---|
+| 樓層表 | floor_table.h | 70 層依序排列 |
+| 樓梯 | stair_links.h | 樓層的樓梯，有些被事件鎖住 |
+| 佔格 | footprint.h | 佔 2 或 4 格的怪物 |
+| 遊蕩、逃跑 | roamer.h、run_away.h | 怪物在樓層上的行為（追、逃） |
+| 對話、劇情動作 | talk_system.h、story_actions.h | NPC 的對話與它觸發的事 |
+
+**main：** 塔外
+
+| 系統 | 檔案 | 做什麼 |
+|---|---|---|
+| 攀塔 | tower_run.h | 攀塔、章節、體力、分數與評等 |
+| 武器升級 | weapon_upgrade.h | 鐵匠的升級、怪物的掉落 |
+| 村莊 | hub_system.h | 村莊的地點 |
+| 鍛造 | forge_system.h | 鍛造配方 |
+
+**game（根）：** 整輪遊戲
+
+| 系統 | 檔案 | 做什麼 |
+|---|---|---|
+| 這一輪、劇情 | run_state.h、story_controller.h | 這一輪的旗標、劇情進度與選擇 |
+| 任務 | mission_system.h | 支線、每日、一次性任務 |
+| 卡片 | card_collection.h | 怪物卡片 |
+| 結局、輪迴 | ending_system.h、cycle_system.h | 結局；新遊戲+ |
+| 裝備 | equipment_system.h | 裝備的定義與它對數值的加成 |
+| 玩家選單規則 | player_menu_rules.h | 玩家選單的小規則 |
+
+### 7.4 完成與未完成
+
+- **完成：** 節點機制、主畫面節點、上面 8 個物件（以及 F4 視窗）。
+- **完成，戰鬥與樓層的第 1 步（§4）：** `cBattleNode` 擁有戰鬥的狀態與系統（combat system、攻擊節拍、特殊招式、格子規則、
+  觸控設定），並在戰鬥之間持有粒子檔與背景；`cStageNode` 擁有樓層、它的物件與怪物、這一輪的迷霧與走過的格子、3D 視角的
+  設定、小地圖與第一人稱方向鍵。cGame 透過沿用舊名的參考使用它們。
+- **未完成：**
+  - 第 2 步：戰鬥的函式（game_combat*.cpp、game_skills、game_moment、game_gauntlet：約 3,000 行）搬進 `cBattleNode`，
+    走路的函式（game_walk3d、game_scene_draw、game_behaviors、map_objects：約 1,700 行）搬進 `cStageNode`，一層樓上有 2D
+    與 3D 兩個視角；怪物骨架由戰鬥節點持有；
+  - title 節點（`cTitleNode`，仍只有名稱）；
+  - 疊加層（選單、商店、對話）成為 stage 底下的節點；
+  - 拆開 `f_BuildUiState`，每個節點建立自己那部分（§5；順序在 doc 13 §1b）。

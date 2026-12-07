@@ -19,7 +19,7 @@ using namespace toms::game_detail;
 
 // stage3d.json's values, read once (m_oS3): what the walking scene used to look up in the json every frame, per sprite.
 void cGame::f_LoadStage3DView() {
-    m_oS3 = sStage3DView{};
+    m_oS3 = toms::sStage3DView{};
     m_strWalk3DStageFor.clear();   // (the floor's row is made again)
     if (!m_jStage3D.is_object()) return;
     const nlohmann::json& l_jJ = m_jStage3D;
@@ -75,24 +75,23 @@ void cGame::f_LoadStage3DView() {
     m_oS3.m_fFpFollow = l_jFp.value(toms::field::g_pszFollow, 12.0f);
     m_oS3.m_fFpTurn = l_jFp.value(toms::field::g_pszTurn, 12.0f);
     m_oS3.m_fFpSeeThroughAlpha = std::clamp(l_jFp.value(toms::field::g_pszSeeThroughAlpha, 0.5f), 0.0f, 1.0f);
-    m_oS3.m_bFpDefault = l_jFp.value(toms::field::g_pszDefault, false);
     const nlohmann::json l_jCull = l_fnObj(l_jJ, toms::field::g_pszCull);
     m_oS3.m_bCullView = l_jCull.value(toms::field::g_pszView, true);
     m_oS3.m_bCullFog = l_jCull.value(toms::field::g_pszFog, true);
     m_oS3.m_bInstancedWalls = l_jCull.value(toms::field::g_pszInstancedWalls, false);
-    const nlohmann::json l_jMm = l_fnObj(l_jJ, toms::field::g_pszMiniMap);
-    m_oS3.m_bMiniMapOn = l_jMm.value(toms::field::g_pszOn, true);
-    m_oS3.m_iMiniMapRadius = std::clamp(l_jMm.value(toms::field::g_pszRadius, 5), 1, 30);
-    m_oS3.m_fMiniMapSize = std::max(40.0f, l_jMm.value(toms::field::g_pszSize, 200.0f));
-    m_oS3.m_fMiniMapX = l_jMm.value(toms::field::g_pszX, 16.0f);
-    m_oS3.m_fMiniMapY = l_jMm.value(toms::field::g_pszY, 120.0f);
-    m_oS3.m_fMiniMapAlpha = std::clamp(l_jMm.value(toms::field::g_pszAlpha, 0.85f), 0.0f, 1.0f);
-    l_fnColor(l_jMm, toms::field::g_pszWalkedColor, m_oS3.m_v3MiniMapWalked);
-    m_oS3.m_fFpPadSize = std::max(24.0f, l_fnObj(l_jFp, toms::field::g_pszPad).value(toms::field::g_pszSize, 64.0f));
-    m_oS3.m_fFpPadPhoneSize = std::max(24.0f, l_fnObj(l_jFp, toms::field::g_pszPad).value(toms::field::g_pszPhoneSize, 120.0f));   // (a finger's size on a phone)
+    m_oMiniMap.f_LoadLook(l_fnObj(l_jJ, toms::field::g_pszMiniMap));   // the mini map's look (docs/gameplay/29 §3b)
+    m_oMiniMap.f_SetOnRangeChanged([this](int) {   // its - / + pressed: kept at once, and the click
+        m_oGameplayDebug.f_SaveMiniMapNow();
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    });
+    m_oFpPad.f_LoadLook(l_fnObj(l_jFp, toms::field::g_pszPad));   // the first-person arrows' size (docs/gameplay/29 §1)
+    m_oFpPad.f_SetOnStep([this](int l_iDx, int l_iDy) {   // a step arrow pressed: a step now, more while held (f_FpPadHeldDir)
+        f_CancelWalk();
+        if (l_iDy != 0) f_SetMoveHeldY(l_iDy);
+        else f_SetMoveHeldX(l_iDx);
+    });
+    m_oFpPad.f_SetOnTurn([this](int l_iQuarters) { f_FpRotate(l_iQuarters); });   // a turn arrow: a quarter
     l_fnHeights(l_fnObj(l_jFp, toms::field::g_pszHeights), m_oS3.m_mapFpHeights);
-    const auto l_oItCams = l_jFp.find(toms::field::g_pszCameras);
-    m_oS3.m_iFpCameraCount = l_oItCams != l_jFp.end() && l_oItCams->is_array() ? (int)l_oItCams->size() : 0;
     m_oS3.m_strDefaultLook = l_jJ.value(toms::field::g_pszDefaultLook, std::string("castle"));
     const nlohmann::json l_jLooks = l_fnObj(l_jJ, toms::field::g_pszLooks);
     for (auto l_oIt = l_jLooks.begin(); l_oIt != l_jLooks.end(); ++l_oIt) {
@@ -105,7 +104,7 @@ void cGame::f_LoadStage3DView() {
 const nlohmann::json& cGame::f_Walk3DStage() const {
     static const nlohmann::json l_jNone;
     if (!m_jStage3D.is_object() || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return l_jNone;
-    if (m_bMainOpen) return l_jNone;   // the main screen: outside the tower, no floor (docs/gameplay/27 §6)
+    if (f_MainOpen()) return l_jNone;   // the main screen: outside the tower, no floor (docs/gameplay/27 §6)
     if (m_oGate.m_bOn) return l_jNone;   // the web: its look's textures still on their way (docs/engine/26 §4.2)
     // the look: the floor's theme where data/stage3d.json has it (its painted textures, its light), else the default
     const std::string l_strLook = f_LookOf(m_oSt);
@@ -276,17 +275,17 @@ bool cGame::f_WalkSceneShown() const {
 }
 
 cGame::sWalk3DCamera cGame::f_Walk3DCamera(float l_fDtSeconds) {
-    if (m_iFpPadLitMs > 0) m_iFpPadLitMs = std::max(0, m_iFpPadLitMs - (int)(l_fDtSeconds * 1000.0f));
-    if (m_iMiniMapLitMs > 0) m_iMiniMapLitMs = std::max(0, m_iMiniMapLitMs - (int)(l_fDtSeconds * 1000.0f));
+    m_oFpPad.f_Update((int)(l_fDtSeconds * 1000.0f));
+    m_oMiniMap.f_Update((int)(l_fDtSeconds * 1000.0f));
     if (m_bFirstPerson) {   // at his eyes, facing his way; easing after a step and a turn (docs/gameplay/29)
         const glm::vec2 l_v2Hero(m_oPl.m_iX + 0.5f, m_oPl.m_iY + 0.5f);
         const float l_fDt = std::clamp(l_fDtSeconds, 0.0f, 0.25f);
         // how far back: as set, but never into a wall behind him (the tiles behind, one by one, while the eye is under the
         // walls' top); 0.4 m is the most a wall right behind him leaves
-        float l_fBackMax = std::max(0.0f, m_oFpCam.m_fBack);
+        float l_fBackMax = std::max(0.0f, m_oGameplayDebug.f_Camera().m_fBack);
         // (the hero shown with see-through walls: the camera keeps its place behind him, a wall there drawn half, so he is
         // never hidden by a wall right behind him, as on F01's first tile; the owner, 2026-12-05)
-        if (!(m_bFpShowHero && m_bFpSeeThrough) && m_oFpCam.m_fEye < f_Walk3DWallHeight() + 0.05f) {
+        if (!(m_oGameplayDebug.f_ShowHero() && m_oGameplayDebug.f_SeeThrough()) && m_oGameplayDebug.f_Camera().m_fEye < f_Walk3DWallHeight() + 0.05f) {
             static const int l_arrFx[4] = {0, 1, 0, -1}, l_arrFy[4] = {-1, 0, 1, 0};
             float l_fFree = 0.4f;
             for (int l_iK = 1; l_iK <= 4 && l_fFree < l_fBackMax; l_iK++) {
@@ -309,25 +308,25 @@ cGame::sWalk3DCamera cGame::f_Walk3DCamera(float l_fDtSeconds) {
         const float l_fYaw = glm::radians(m_fFpYaw);
         const glm::vec3 l_v3Dir(std::sin(l_fYaw), 0.0f, -std::cos(l_fYaw));   // 0 north (-z), 90 east (+x)
         sWalk3DCamera l_oC;
-        // behind the hero's tile middle and up (f_LoadFpCamera, F1 > View), looking down a little, so the tiles ahead show
-        l_oC.m_v3Eye = glm::vec3(m_v2FpPos.x, std::max(0.2f, m_oFpCam.m_fEye), m_v2FpPos.y) - l_v3Dir * m_fFpBackNow;
-        const float l_fPitch = glm::radians(std::clamp(m_oFpCam.m_fPitch, -30.0f, 80.0f));
+        // behind the hero's tile middle and up (m_oGameplayDebug, F1 > View), looking down a little, so the tiles ahead show
+        l_oC.m_v3Eye = glm::vec3(m_v2FpPos.x, std::max(0.2f, m_oGameplayDebug.f_Camera().m_fEye), m_v2FpPos.y) - l_v3Dir * m_fFpBackNow;
+        const float l_fPitch = glm::radians(std::clamp(m_oGameplayDebug.f_Camera().m_fPitch, -30.0f, 80.0f));
         l_oC.m_v3Look = l_oC.m_v3Eye + l_v3Dir * std::cos(l_fPitch) - glm::vec3(0.0f, std::sin(l_fPitch), 0.0f);
-        l_oC.m_fFovYDeg = std::clamp(m_oFpCam.m_fFov, 20.0f, 110.0f);
+        l_oC.m_fFovYDeg = std::clamp(m_oGameplayDebug.f_Camera().m_fFov, 20.0f, 110.0f);
         {   // where it is going: at his tile, facing his way, as far back as it may be (§8.2)
             const float l_fYawT = glm::radians(m_fFpYawTarget);
             const glm::vec3 l_v3DirT(std::sin(l_fYawT), 0.0f, -std::cos(l_fYawT));
-            l_oC.m_v3EyeTarget = glm::vec3(l_v2Hero.x, std::max(0.2f, m_oFpCam.m_fEye), l_v2Hero.y) - l_v3DirT * l_fBackMax;
+            l_oC.m_v3EyeTarget = glm::vec3(l_v2Hero.x, std::max(0.2f, m_oGameplayDebug.f_Camera().m_fEye), l_v2Hero.y) - l_v3DirT * l_fBackMax;
             l_oC.m_v3LookTarget = l_oC.m_v3EyeTarget + l_v3DirT * std::cos(l_fPitch) - glm::vec3(0.0f, std::sin(l_fPitch), 0.0f);
-            l_oC.m_u64PoseKey = f_Walk3DPoseKey(1, (int)std::lround(m_fFpYawTarget), l_fBackMax, m_oFpCam.m_fEye + m_oFpCam.m_fPitch * 7.0f + l_oC.m_fFovYDeg * 131.0f);
+            l_oC.m_u64PoseKey = f_Walk3DPoseKey(1, (int)std::lround(m_fFpYawTarget), l_fBackMax, m_oGameplayDebug.f_Camera().m_fEye + m_oGameplayDebug.f_Camera().m_fPitch * 7.0f + l_oC.m_fFovYDeg * 131.0f);
         }
         // the owner, 2026-12-02: "if [the] camera change[s] height or back … [and a] wall block[s] the vision to see the
         // character, make [the] wall half transparent": walls near the line from the eye to his middle, drawn half
-        if (m_bFpSeeThrough && m_bFpShowHero && m_fFpBackNow >= 0.8f) {
-            const glm::vec3 l_v3Hero(m_v2FpPos.x + l_v3Dir.x * m_oFpCam.m_fHeroAhead, std::max(0.1f, m_oFpCam.m_fHeroHeight) * 0.5f,
-                                     m_v2FpPos.y + l_v3Dir.z * m_oFpCam.m_fHeroAhead);
+        if (m_oGameplayDebug.f_SeeThrough() && m_oGameplayDebug.f_ShowHero() && m_fFpBackNow >= 0.8f) {
+            const glm::vec3 l_v3Hero(m_v2FpPos.x + l_v3Dir.x * m_oGameplayDebug.f_Camera().m_fHeroAhead, std::max(0.1f, m_oGameplayDebug.f_Camera().m_fHeroHeight) * 0.5f,
+                                     m_v2FpPos.y + l_v3Dir.z * m_oGameplayDebug.f_Camera().m_fHeroAhead);
             // (seeThroughSize: the owner, 2026-12-02, "make [it] bigger 2x")
-            l_oC.m_v4SeeThrough = glm::vec4(l_v3Hero, std::max(0.45f, m_oFpCam.m_fHeroHeight * 0.65f) * std::max(0.1f, m_oFpCam.m_fSeeThroughSize));
+            l_oC.m_v4SeeThrough = glm::vec4(l_v3Hero, std::max(0.45f, m_oGameplayDebug.f_Camera().m_fHeroHeight * 0.65f) * std::max(0.1f, m_oGameplayDebug.f_Camera().m_fSeeThroughSize));
             l_oC.m_fSeeThroughAlpha = m_oS3.m_fFpSeeThroughAlpha;   // (the owner, 2026-12-02: "set alpha to 0.5")
         }
         return l_oC;
@@ -381,10 +380,10 @@ std::vector<glm::vec4> cGame::f_Walk3DShadows() const {
     const float l_fR = m_jStage3D.is_object() ? m_oS3.m_fSpriteShadow : 0.0f;
     if (l_fR <= 0.0f) return l_vOut;
     if (!m_bFirstPerson) l_vOut.push_back(glm::vec4(m_oPl.m_iX + 0.5f, 0.0f, m_oPl.m_iY + 0.55f, l_fR));
-    else if (m_bFpShowHero && m_fFpBackNow >= 0.8f) {   // (first person: where he is drawn)
+    else if (m_oGameplayDebug.f_ShowHero() && m_fFpBackNow >= 0.8f) {   // (first person: where he is drawn)
         const float l_fYaw = glm::radians(m_fFpYaw);
-        l_vOut.push_back(glm::vec4(m_v2FpPos.x + std::sin(l_fYaw) * m_oFpCam.m_fHeroAhead, 0.0f, m_v2FpPos.y - std::cos(l_fYaw) * m_oFpCam.m_fHeroAhead,
-                                   l_fR * std::max(0.3f, m_oFpCam.m_fHeroHeight / 1.6f)));
+        l_vOut.push_back(glm::vec4(m_v2FpPos.x + std::sin(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead, 0.0f, m_v2FpPos.y - std::cos(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead,
+                                   l_fR * std::max(0.3f, m_oGameplayDebug.f_Camera().m_fHeroHeight / 1.6f)));
     }
     for (const sEntity& l_oE : m_oSt.m_vEntities) {
         if (l_oE.m_bConsumed) continue;
@@ -476,7 +475,7 @@ bool cGame::f_Walk3DWorthDrawing(const glm::vec3& l_v3Min, const glm::vec3& l_v3
     if (m_oS3.m_bCullView && !toms::f_BoxInView(m_mat4Walk3DViewProj, l_v3Min, l_v3Max)) l_bDraw = false;
     // past the fog: the shader's sight is 0 from the faded-out radius on (+0.75: the cheap fog takes a tile's middle)
     else if (m_oS3.m_bCullFog && l_bOnlyInSight && f_FogOn() &&
-             toms::f_RectBeyondFog(m_v2FogCenter, std::max(m_oFog.m_fFade, m_oFog.m_fClear) + 0.75f, l_v3Min.x, l_v3Min.z, l_v3Max.x, l_v3Max.z))
+             toms::f_RectBeyondFog(m_v2FogCenter, std::max(m_oGameplayDebug.f_Fog().m_fFade, m_oGameplayDebug.f_Fog().m_fClear) + 0.75f, l_v3Min.x, l_v3Min.z, l_v3Max.x, l_v3Max.z))
         l_bDraw = false;
     toms::perf::f_Count(l_bDraw ? toms::perf::counter::g_pszWalk3DDrawn : toms::perf::counter::g_pszWalk3DCulled, 1);
     return l_bDraw;
@@ -620,8 +619,8 @@ void cGame::f_DrawWalk3D() {
         m_pRen->f_EndWorld();
     }
     f_DrawWalk3DStairPointer();
-    if (m_bFirstPerson) f_DrawFpPad();   // the four arrows (docs/gameplay/29)
-    f_DrawMiniMap();                     // (docs/gameplay/29 §3b)
+    if (m_bFirstPerson) m_oFpPad.f_Draw(m_pRen, f_FpPadScreen());   // the six arrows (docs/gameplay/29 §1)
+    m_oMiniMap.f_Draw(m_pRen, f_MiniMapFrame());   // (docs/gameplay/29 §3b)
 }
 
 // A point of the screen (design pixels) -> the tile under it on the ground (the 3D floor's f_ScreenToTile).
@@ -647,15 +646,15 @@ bool cGame::f_DrawWalk3DHero() {
     // near camera, or a wall behind him). Off: he is the camera, not drawn.
     float l_fAlpha = 1.0f;
     if (m_bFirstPerson) {
-        if (!m_bFpShowHero) return true;
+        if (!m_oGameplayDebug.f_ShowHero()) return true;
         l_fAlpha = std::clamp((m_fFpBackNow - 0.45f) / (0.8f - 0.45f), 0.0f, 1.0f);
         if (l_fAlpha <= 0.01f) return true;
     }
     if (!m_oS3.m_bPaintedHero) return false;
-    auto l_itDef = m_mapEquipmentDefs.find(m_oEquipped.m_strWeaponId);
+    auto l_itDef = m_mapEquipmentDefs.find(m_oGear.f_Equipped().m_strWeaponId);
     if (l_itDef == m_mapEquipmentDefs.end()) return false;
-    if (!m_upWalkHeroView || m_strWalkHeroWeapon != m_oEquipped.m_strWeaponId) {   // the weapon's look, once per weapon
-        m_strWalkHeroWeapon = m_oEquipped.m_strWeaponId;
+    if (!m_upWalkHeroView || m_strWalkHeroWeapon != m_oGear.f_Equipped().m_strWeaponId) {   // the weapon's look, once per weapon
+        m_strWalkHeroWeapon = m_oGear.f_Equipped().m_strWeaponId;
         toms::sFighterLook l_oLook;
         l_oLook.m_strRender = l_itDef->second.m_strBattleRender;
         l_oLook.m_strCharacter = l_itDef->second.m_strBattleCharacterAnim;
@@ -677,9 +676,9 @@ bool cGame::f_DrawWalk3DHero() {
     // first person: smaller (heroHeight) and a little ahead (heroAhead) along the way the camera looks, so he is seen
     // whole in front of it; from above: as before
     const float l_fYaw = glm::radians(m_fFpYaw);
-    const glm::vec3 l_v3At = m_bFirstPerson ? glm::vec3(m_v2FpPos.x + std::sin(l_fYaw) * m_oFpCam.m_fHeroAhead, 0.0f, m_v2FpPos.y - std::cos(l_fYaw) * m_oFpCam.m_fHeroAhead)
+    const glm::vec3 l_v3At = m_bFirstPerson ? glm::vec3(m_v2FpPos.x + std::sin(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead, 0.0f, m_v2FpPos.y - std::cos(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead)
                                             : glm::vec3(m_oPl.m_iX + 0.5f, 0.0f, m_oPl.m_iY + 0.55f);
-    const float l_fTall = m_bFirstPerson ? std::max(0.1f, m_oFpCam.m_fHeroHeight) : m_oS3.m_fPaintedHeroHeight;
+    const float l_fTall = m_bFirstPerson ? std::max(0.1f, m_oGameplayDebug.f_Camera().m_fHeroHeight) : m_oS3.m_fPaintedHeroHeight;
     glm::mat4 l_mat4M = f_Walk3DSpriteMatrix(l_v2Feet, l_v3At, l_fTall / l_v4Box.w);
     if (m_iWalkHeroFacing < 0) {   // turned left: mirrored about his feet
         const glm::vec3 l_v3Feet = glm::vec3(l_mat4M * glm::vec4(l_v2Feet, 0.0f, 1.0f));
@@ -699,21 +698,8 @@ bool cGame::f_DrawWalk3DHero() {
 // its monsters and things not shown) for the run. The renderer draws it (fs_mesh.sc); the game keeps the seen tiles,
 // eases the clear point after the hero and says what hides (f_SetWorldFog, f_FogSight).
 
-void cGame::f_LoadFogSettings() {
-    m_oFog = sFogSettings{};
-    const nlohmann::json l_jF = m_jStage3D.is_object() ? m_jStage3D.value(toms::field::g_pszFog, nlohmann::json::object()) : nlohmann::json::object();
-    if (!l_jF.is_object()) return;
-    m_oFog.m_bOn = l_jF.value(toms::field::g_pszOn, true);
-    m_oFog.m_fClear = std::max(0.0f, l_jF.value(toms::field::g_pszClearRadius, 4.0f));
-    m_oFog.m_fFade = std::max(m_oFog.m_fClear, l_jF.value(toms::field::g_pszFadeRadius, 6.0f));
-    m_oFog.m_fSeenBright = std::clamp(l_jF.value(toms::field::g_pszSeenBright, 0.45f), 0.0f, 1.0f);
-    m_oFog.m_bCheap = l_jF.value(toms::field::g_pszMode, std::string(toms::fog_mode::g_pszSmooth)) == toms::fog_mode::g_pszCheap;
-    const nlohmann::json l_jC = l_jF.value(toms::field::g_pszColor, nlohmann::json());
-    if (l_jC.is_array() && l_jC.size() >= 3 && l_jC[0].is_number() && l_jC[1].is_number() && l_jC[2].is_number())
-        m_oFog.m_v3Color = glm::vec3(l_jC[0].get<float>(), l_jC[1].get<float>(), l_jC[2].get<float>());
-}
 
-bool cGame::f_FogOn() const { return m_oFog.m_bOn && m_oFog.m_fFade > 0.0f && m_oSt.m_iWidth > 0 && m_oSt.m_iHeight > 0; }
+bool cGame::f_FogOn() const { return m_oGameplayDebug.f_Fog().m_bOn && m_oGameplayDebug.f_Fog().m_fFade > 0.0f && m_oSt.m_iWidth > 0 && m_oSt.m_iHeight > 0; }
 
 std::vector<uint8_t>& cGame::f_FogSeenOfFloor() {
     std::vector<uint8_t>& l_vSeen = m_mapFogSeen[m_oSt.m_strId];
@@ -745,7 +731,7 @@ void cGame::f_MarkWalked() {
 
 float cGame::f_FogSight(float l_fX, float l_fZ) const {
     if (!f_FogOn()) return 1.0f;
-    return toms::f_FogSightAt(glm::length(glm::vec2(l_fX, l_fZ) - m_v2FogCenter), m_oFog.m_fClear, m_oFog.m_fFade);
+    return toms::f_FogSightAt(glm::length(glm::vec2(l_fX, l_fZ) - m_v2FogCenter), m_oGameplayDebug.f_Fog().m_fClear, m_oGameplayDebug.f_Fog().m_fFade);
 }
 
 void cGame::f_FogRevealFloor(bool l_bSeen) {
@@ -769,18 +755,18 @@ cGame::sWalk3DFog cGame::f_Walk3DFog(float l_fDtSeconds) {
         m_v2FogCenter += (l_v2Hero - m_v2FogCenter) * l_fK;
     }
     std::vector<uint8_t>& l_vSeen = f_FogSeenOfFloor();
-    if (toms::f_FogMarkSeen(l_vSeen, m_oSt.m_iWidth, m_oSt.m_iHeight, m_oPl.m_iX, m_oPl.m_iY, m_oFog.m_fClear)) {
+    if (toms::f_FogMarkSeen(l_vSeen, m_oSt.m_iWidth, m_oSt.m_iHeight, m_oPl.m_iX, m_oPl.m_iY, m_oGameplayDebug.f_Fog().m_fClear)) {
         m_iFogSeenVersion++;
         m_bSaveDirty = true;
     }
     l_oF.m_bOn = true;
-    l_oF.m_bCheap = m_oFog.m_bCheap;
+    l_oF.m_bCheap = m_oGameplayDebug.f_Fog().m_bCheap;
     l_oF.m_v2Center = m_v2FogCenter;
-    l_oF.m_fClear = m_oFog.m_fClear;
-    l_oF.m_fFade = std::max(m_oFog.m_fFade, m_oFog.m_fClear);
-    l_oF.m_fSeenBright = m_oFog.m_fSeenBright;
+    l_oF.m_fClear = m_oGameplayDebug.f_Fog().m_fClear;
+    l_oF.m_fFade = std::max(m_oGameplayDebug.f_Fog().m_fFade, m_oGameplayDebug.f_Fog().m_fClear);
+    l_oF.m_fSeenBright = m_oGameplayDebug.f_Fog().m_fSeenBright;
     // the look's own colour (its row's "fogColor"), else the fog's
-    l_oF.m_v3Color = m_oFog.m_v3Color;
+    l_oF.m_v3Color = m_oGameplayDebug.f_Fog().m_v3Color;
     const auto l_itFogColor = m_oS3.m_mapFogColors.find(f_LookOf(m_oSt));
     if (l_itFogColor != m_oS3.m_mapFogColors.end()) l_oF.m_v3Color = l_itFogColor->second;
     l_oF.m_iW = m_oSt.m_iWidth;
@@ -804,50 +790,14 @@ float cGame::f_Walk3DWallHeight() const {
     return m_bFirstPerson ? m_oS3.m_fFpWallHeight : m_oS3.m_fWallHeight;
 }
 
-// One of firstPerson "cameras" (its eyeHeight, back, pitch, fov; a missing one: firstPerson's own, then the defaults).
-// The values come from the data only (the owner, 2026-12-05: "a default setting file ... not hard code in the game"); a
-// value the file lacks keeps sFpCamera's own (a broken file still shows something) and says so in the log.
-cGame::sFpCamera cGame::f_FpCameraOfPreset(int l_iPreset, int* l_pResolved) const {
-    const nlohmann::json l_jFp = f_FirstPersonJson();
-    const nlohmann::json l_jList = l_jFp.value(toms::field::g_pszCameras, nlohmann::json::array());
-    if (l_iPreset < 0) l_iPreset = l_jFp.value(toms::field::g_pszCamera, 0);
-    const int l_iN = l_jList.is_array() ? (int)l_jList.size() : 0;
-    const int l_iP = l_iN > 0 ? std::clamp(l_iPreset, 0, l_iN - 1) : 0;
-    if (l_pResolved) *l_pResolved = l_iP;
-    const nlohmann::json l_jC = l_iN > 0 && l_jList[(size_t)l_iP].is_object() ? l_jList[(size_t)l_iP] : nlohmann::json::object();
-    sFpCamera l_oCam;
-    auto l_fnGet = [&](const char* l_pszKey, float& l_fOut) {
-        if (l_jC.contains(l_pszKey) && l_jC[l_pszKey].is_number()) l_fOut = l_jC[l_pszKey].get<float>();
-        else if (l_jFp.contains(l_pszKey) && l_jFp[l_pszKey].is_number()) l_fOut = l_jFp[l_pszKey].get<float>();
-        else if (m_jStage3D.is_object()) TOMS_LOG_WARN("stage3d.json firstPerson: camera {} has no \"{}\"", l_iP, l_pszKey);
-    };
-    l_fnGet(toms::field::g_pszEyeHeight, l_oCam.m_fEye);
-    l_fnGet(toms::field::g_pszBack, l_oCam.m_fBack);
-    l_fnGet(toms::field::g_pszPitch, l_oCam.m_fPitch);
-    l_fnGet(toms::field::g_pszFov, l_oCam.m_fFov);
-    l_fnGet(toms::field::g_pszHeroHeight, l_oCam.m_fHeroHeight);
-    l_fnGet(toms::field::g_pszHeroAhead, l_oCam.m_fHeroAhead);
-    l_fnGet(toms::field::g_pszSeeThroughSize, l_oCam.m_fSeeThroughSize);
-    return l_oCam;
-}
-
-void cGame::f_LoadFpCamera(int l_iPreset) {
-    m_oFpCam = f_FpCameraOfPreset(l_iPreset, &m_iFpCamPreset);
-}
-
-int cGame::f_FpCameraCount() const { return m_oS3.m_iFpCameraCount; }
-
-void cGame::f_CycleFpCamera() {
-    const int l_iN = std::max(1, f_FpCameraCount());
-    f_LoadFpCamera((m_iFpCamPreset + 1) % l_iN);
-}
 
 void cGame::f_SetFirstPerson(bool l_bOn) {
+    m_oGameplayDebug.f_NoteView(l_bOn);
     if (l_bOn == m_bFirstPerson) return;
     m_bFirstPerson = l_bOn;
     m_strFpFloor.clear();          // the camera straight at its place, no easing across the floor
     m_strWalk3DFloor.clear();
-    m_iFpPadLit = -1;
+    m_oFpPad.f_Reset();
     f_CancelWalk();
 }
 
@@ -879,30 +829,17 @@ void cGame::f_FpRotate(int l_iQuarters) {
     f_FpTurn(l_iQuarters > 0 ? 1 : -1);
 }
 
-std::vector<cGame::sFpPadButton> cGame::f_FpPadButtons() const {
-    std::vector<sFpPadButton> l_vOut;
-    if (!m_pRen) return l_vOut;
-    const float l_fS = m_bPhone ? m_oS3.m_fFpPadPhoneSize : m_oS3.m_fFpPadSize;   // stage3d.json pad: size, phoneSize
-    const float l_fGap = l_fS * 0.12f;
-    // a cross at the bottom right, its middle a little over two buttons in from the edges (clear of the footer line)
-    const float l_fCx = (float)m_pRen->f_Width() - l_fS * 2.2f, l_fCy = (float)m_pRen->f_Height() - l_fS * 2.6f;
-    l_vOut.push_back({l_fCx - l_fS * 0.5f, l_fCy - l_fS * 1.5f - l_fGap, l_fS, 0, -1, 0, toms::walk_action::g_pszForward});
-    l_vOut.push_back({l_fCx - l_fS * 0.5f, l_fCy + l_fS * 0.5f + l_fGap, l_fS, 0, 1, 0, toms::walk_action::g_pszBack});
-    l_vOut.push_back({l_fCx - l_fS * 1.5f - l_fGap, l_fCy - l_fS * 0.5f, l_fS, -1, 0, 0, toms::walk_action::g_pszLeft});    // a step aside
-    l_vOut.push_back({l_fCx + l_fS * 0.5f + l_fGap, l_fCy - l_fS * 0.5f, l_fS, 1, 0, 0, toms::walk_action::g_pszRight});
-    // the two turns in the cross's top corners, beside forward (as Q and E sit beside W)
-    l_vOut.push_back({l_fCx - l_fS * 1.5f - l_fGap, l_fCy - l_fS * 1.5f - l_fGap, l_fS, 0, 0, -1, toms::walk_action::g_pszTurnLeft});
-    l_vOut.push_back({l_fCx + l_fS * 0.5f + l_fGap, l_fCy - l_fS * 1.5f - l_fGap, l_fS, 0, 0, 1, toms::walk_action::g_pszTurnRight});
-    return l_vOut;
+toms::sFpPadScreen cGame::f_FpPadScreen() const {
+    toms::sFpPadScreen l_oScr;
+    if (m_pRen) { l_oScr.m_fWidth = (float)m_pRen->f_Width(); l_oScr.m_fHeight = (float)m_pRen->f_Height(); }
+    l_oScr.m_bPhone = m_bPhone;
+    return l_oScr;
 }
 
 void cGame::f_FpPadAction(const std::string& l_strAction) {
     if (l_strAction == toms::walk_action::g_pszTurnLeft) f_FpRotate(-1);
     else if (l_strAction == toms::walk_action::g_pszTurnRight) f_FpRotate(1);
-    if (!m_bFirstPerson) return;   // (from above: no buttons on the screen)
-    const std::vector<sFpPadButton> l_vB = f_FpPadButtons();
-    for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++)
-        if (l_strAction == l_vB[l_nI].m_pszAction) { m_iFpPadLit = (int)l_nI; m_iFpPadLitMs = 160; }
+    if (m_bFirstPerson) m_oFpPad.f_LightAction(f_FpPadScreen(), l_strAction);   // (from above: no buttons on the screen)
 }
 
 std::vector<std::string> cGame::f_KeysOf(const char* l_pszSection, const char* l_pszAction) const {
@@ -915,342 +852,47 @@ std::vector<std::string> cGame::f_KeysOf(const char* l_pszSection, const char* l
     return l_vOut;
 }
 
-bool cGame::f_FpPadPress(float l_fPx, float l_fPy) {
-    if (!m_bFirstPerson || !m_bWalk3DOn) return false;
-    const std::vector<sFpPadButton> l_vB = f_FpPadButtons();
-    for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
-        const sFpPadButton& l_oB = l_vB[l_nI];
-        if (l_fPx < l_oB.m_fX || l_fPy < l_oB.m_fY || l_fPx > l_oB.m_fX + l_oB.m_fS || l_fPy > l_oB.m_fY + l_oB.m_fS) continue;
-        f_CancelWalk();
-        if (l_oB.m_iTurn != 0) f_FpRotate(l_oB.m_iTurn);   // a turn: one quarter a press
-        else {   // a step: at once, then again and again while held, as a held key (the host keeps it held: f_FpPadHeldDir)
-            m_iFpPadHeld = (int)l_nI;
-            if (l_oB.m_iDy != 0) f_SetMoveHeldY(l_oB.m_iDy);
-            else f_SetMoveHeldX(l_oB.m_iDx);
-        }
-        m_iFpPadLit = (int)l_nI;
-        m_iFpPadLitMs = 160;
-        return true;
-    }
-    return false;
-}
-
-void cGame::f_FpPadRelease() { m_iFpPadHeld = -1; }
-
 void cGame::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const {
     l_iDx = l_iDy = 0;
-    if (m_iFpPadHeld < 0 || !m_bFirstPerson) return;
-    const std::vector<sFpPadButton> l_vB = f_FpPadButtons();
-    if (m_iFpPadHeld >= (int)l_vB.size()) return;
-    l_iDx = l_vB[(size_t)m_iFpPadHeld].m_iDx;
-    l_iDy = l_vB[(size_t)m_iFpPadHeld].m_iDy;
+    if (m_bFirstPerson) m_oFpPad.f_HeldDir(l_iDx, l_iDy);
 }
 
-// Each arrow: a dark plate with cut corners, its arrow head in light bars (as the stair badge's); the one pressed last
-// lit gold a moment. A step's arrow has a straight shaft, a turn's a tail curling down (its plate a little bluer).
-void cGame::f_DrawFpPad() {
-    if (!m_pRen) return;
-    auto l_fnSolid = [&](float l_fX, float l_fY, float l_fW, float l_fH, float l_fR, float l_fG, float l_fB, float l_fA) {
-        sQuad l_oQ; l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fH;
-        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
-        l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = l_fA;
-        m_pRen->f_DrawSprite(l_oQ);
+
+// ---- System > Debug: gameplay (docs/gameplay/29 §2): toms::cGameplayDebug (systems/gameplay_debug.h) -------------------
+// Made once with the game: its data and its events, set when stage3d.json is read (f_LoadAssets).
+void cGame::f_SetUpGameplayDebug() {
+    m_oGameplayDebug.f_Bind(&m_oSettings, &m_oMiniMap);
+    m_oGameplayDebug.f_LoadDefaults(m_jStage3D);
+    m_oGameplayDebug.f_SetOnView([this](bool l_bFirstPerson) { f_SetFirstPerson(l_bFirstPerson); });
+    m_oGameplayDebug.f_SetOnJumpToFloor([this]() { f_OpenStageSelectTest(); });
+    m_oGameplayDebug.f_SetOnFogReveal([this](bool l_bReveal) { f_FogRevealFloor(l_bReveal); });
+}
+
+void cGame::f_DrawGameplayDebug() {
+    toms::sGameplayDebugFrame l_oF;
+    l_oF.m_bFirstPerson = m_bFirstPerson;
+    l_oF.m_fBackNow = m_fFpBackNow;
+    l_oF.m_pPerfShown = &m_bPerfShown;
+    m_oGameplayDebug.f_DrawWindow(l_oF);
+}
+
+// ---- The mini map (docs/gameplay/29 §3b): toms::cMiniMap (systems/mini_map.h) -------------------------------------------
+// The game only hands it the floor as it is this frame, and keeps what the player changes on it.
+toms::sMiniMapFrame cGame::f_MiniMapFrame() {
+    toms::sMiniMapFrame l_oF;
+    l_oF.m_pStage = &m_oSt;
+    l_oF.m_iHeroX = m_oPl.m_iX;
+    l_oF.m_iHeroY = m_oPl.m_iY;
+    l_oF.m_bFirstPerson = m_bFirstPerson;
+    l_oF.m_iFacing = m_iFpFacing;
+    if (m_oSt.m_iWidth > 0 && m_oSt.m_iHeight > 0) {
+        l_oF.m_pSeen = f_FogOn() ? &f_FogSeenOfFloor() : nullptr;
+        l_oF.m_pWalked = &f_WalkedOfFloor();
+    }
+    l_oF.m_fnAlwaysShown = [this](int l_iEntity) {
+        const toms::cRunAway* l_pRun = f_RunAwayOf(l_iEntity);
+        return l_pRun && l_pRun->f_Params().m_bMiniMapAlways;
     };
-    const std::vector<sFpPadButton> l_vB = f_FpPadButtons();
-    for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
-        const sFpPadButton& l_oB = l_vB[l_nI];
-        const bool l_bLit = ((int)l_nI == m_iFpPadLit && m_iFpPadLitMs > 0) || (int)l_nI == m_iFpPadHeld;   // (gold while held)
-        const float l_fS = l_oB.m_fS, l_fR = l_fS * 0.12f;
-        const float l_fPb = l_oB.m_iTurn != 0 ? 0.16f : 0.09f;   // (a turn's plate bluer: it does not move him)
-        l_fnSolid(l_oB.m_fX + l_fR, l_oB.m_fY, l_fS - 2 * l_fR, l_fS, 0.05f, 0.06f, l_fPb, 0.62f);
-        l_fnSolid(l_oB.m_fX, l_oB.m_fY + l_fR, l_fR, l_fS - 2 * l_fR, 0.05f, 0.06f, l_fPb, 0.62f);
-        l_fnSolid(l_oB.m_fX + l_fS - l_fR, l_oB.m_fY + l_fR, l_fR, l_fS - 2 * l_fR, 0.05f, 0.06f, l_fPb, 0.62f);
-        const int l_iHx = l_oB.m_iTurn != 0 ? l_oB.m_iTurn : l_oB.m_iDx;   // the head's way: left / right (a step aside, a turn)
-        const float l_fCr = l_bLit ? 1.0f : 0.92f, l_fCg = l_bLit ? 0.82f : 0.92f, l_fCb = l_bLit ? 0.35f : 0.88f, l_fCa = l_bLit ? 1.0f : 0.85f;
-        const int l_iBars = 7;
-        const float l_fU = l_fS * 0.055f, l_fMid = l_fS * 0.5f;
-        for (int l_iK = 0; l_iK < l_iBars; l_iK++) {   // the head: bars narrowing toward its point
-            const float l_fLen = l_fS * 0.56f * (1.0f - (float)l_iK / (float)l_iBars);
-            const float l_fOff = l_fS * 0.30f + l_fU * (float)l_iK;
-            if (l_oB.m_iDy != 0) {
-                const float l_fY = l_oB.m_iDy < 0 ? l_oB.m_fY + l_fS - l_fOff - l_fU : l_oB.m_fY + l_fOff;
-                l_fnSolid(l_oB.m_fX + l_fMid - l_fLen * 0.5f, l_fY, l_fLen, l_fU, l_fCr, l_fCg, l_fCb, l_fCa);
-            } else {
-                const float l_fX = l_iHx < 0 ? l_oB.m_fX + l_fS - l_fOff - l_fU : l_oB.m_fX + l_fOff;
-                l_fnSolid(l_fX, l_oB.m_fY + l_fMid - l_fLen * 0.5f, l_fU, l_fLen, l_fCr, l_fCg, l_fCb, l_fCa);
-            }
-        }
-        if (l_oB.m_iDy != 0) {   // a step forward / back: a straight shaft behind the head
-            const float l_fY = l_oB.m_iDy < 0 ? l_oB.m_fY + l_fS * 0.70f - l_fU : l_oB.m_fY + l_fS * 0.12f;
-            l_fnSolid(l_oB.m_fX + l_fMid - l_fU, l_fY, l_fU * 2.0f, l_fS * 0.18f, l_fCr, l_fCg, l_fCb, l_fCa);
-        } else if (l_oB.m_iTurn == 0) {   // a step aside: the same, lying
-            const float l_fX = l_oB.m_iDx < 0 ? l_oB.m_fX + l_fS * 0.70f - l_fU : l_oB.m_fX + l_fS * 0.12f;
-            l_fnSolid(l_fX, l_oB.m_fY + l_fMid - l_fU, l_fS * 0.18f, l_fU * 2.0f, l_fCr, l_fCg, l_fCb, l_fCa);
-        } else {                 // a turn: a tail curling down behind the head
-            const float l_fSide = l_iHx < 0 ? 1.0f : -1.0f;
-            const float l_fX0 = l_iHx < 0 ? l_oB.m_fX + l_fS * 0.70f : l_oB.m_fX + l_fS * 0.30f - l_fU * 2.0f;
-            l_fnSolid(l_fX0, l_oB.m_fY + l_fMid - l_fU, l_fU * 2.0f, l_fU * 2.0f, l_fCr, l_fCg, l_fCb, l_fCa);
-            l_fnSolid(l_fX0 + l_fSide * l_fU * 1.5f, l_oB.m_fY + l_fMid + l_fU, l_fU * 2.0f, l_fU * 2.0f, l_fCr, l_fCg, l_fCb, l_fCa);
-            l_fnSolid(l_fX0 + l_fSide * l_fU * 2.5f, l_oB.m_fY + l_fMid + l_fU * 3.0f, l_fU * 2.0f, l_fU * 2.5f, l_fCr, l_fCg, l_fCb, l_fCa);
-        }
-    }
+    return l_oF;
 }
 
-// ---- System > Debug: gameplay, saved (docs/gameplay/29 §2) ----------------------------------------------------------
-// What the window changes (the view, the first-person camera, the fog) goes into settings.json "gameplayDebug" and is
-// put back when the game starts; Set all to default goes back to stage3d.json's. A scenario starts from stage3d.json's.
-
-nlohmann::json cGame::f_GameplayDebugToJson() const {
-    nlohmann::json l_jJ = nlohmann::json::object();
-    l_jJ[toms::field::g_pszViewMode] = m_bFirstPerson ? toms::view_mode::g_pszFirstPerson : toms::view_mode::g_pszAbove;
-    l_jJ[toms::field::g_pszCamera] = {{toms::field::g_pszCamera, m_iFpCamPreset}, {toms::field::g_pszEyeHeight, m_oFpCam.m_fEye}, {toms::field::g_pszBack, m_oFpCam.m_fBack},
-                                       {toms::field::g_pszPitch, m_oFpCam.m_fPitch}, {toms::field::g_pszFov, m_oFpCam.m_fFov},
-                                       {toms::field::g_pszShowHero, m_bFpShowHero}, {toms::field::g_pszHeroHeight, m_oFpCam.m_fHeroHeight},
-                                       {toms::field::g_pszHeroAhead, m_oFpCam.m_fHeroAhead}, {toms::field::g_pszSeeThrough, m_bFpSeeThrough},
-                                       {toms::field::g_pszSeeThroughSize, m_oFpCam.m_fSeeThroughSize}};
-    l_jJ[toms::field::g_pszMiniMap] = {{toms::field::g_pszOn, m_bMiniMapOn}, {toms::field::g_pszRadius, m_iMiniMapRadius}};
-    l_jJ[toms::field::g_pszFog] = {{toms::field::g_pszOn, m_oFog.m_bOn}, {toms::field::g_pszClearRadius, m_oFog.m_fClear}, {toms::field::g_pszFadeRadius, m_oFog.m_fFade},
-                                    {toms::field::g_pszSeenBright, m_oFog.m_fSeenBright},
-                                    {toms::field::g_pszMode, m_oFog.m_bCheap ? toms::fog_mode::g_pszCheap : toms::fog_mode::g_pszSmooth},
-                                    {toms::field::g_pszColor, {m_oFog.m_v3Color.r, m_oFog.m_v3Color.g, m_oFog.m_v3Color.b}}};
-    return l_jJ;
-}
-
-void cGame::f_ApplyGameplayDebug(const nlohmann::json& l_jJ) {
-    f_LoadFogSettings();   // stage3d.json's first: a value the file does not have stays at it
-    f_LoadFpCamera(-1);
-    f_SetFirstPerson(m_oS3.m_bFpDefault);   // the default view (stage3d.json firstPerson "default"; the owner, 2026-12-02: first person)
-    m_bFpShowHero = f_FirstPersonJson().value(toms::field::g_pszShowHero, true);
-    m_bFpSeeThrough = f_FirstPersonJson().value(toms::field::g_pszSeeThrough, true);
-    m_bMiniMapOn = m_oS3.m_bMiniMapOn;
-    m_iMiniMapRadius = m_oS3.m_iMiniMapRadius;
-    if (!l_jJ.is_object() || l_jJ.empty()) return;
-    if (l_jJ.contains(toms::field::g_pszViewMode))
-        f_SetFirstPerson(l_jJ.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);
-    const nlohmann::json l_jC = l_jJ.value(toms::field::g_pszCamera, nlohmann::json::object());
-    if (l_jC.is_object()) {
-        if (l_jC.contains(toms::field::g_pszCamera) && l_jC[toms::field::g_pszCamera].is_number_integer()) f_LoadFpCamera(l_jC[toms::field::g_pszCamera].get<int>());
-        m_oFpCam.m_fEye = std::clamp(l_jC.value(toms::field::g_pszEyeHeight, m_oFpCam.m_fEye), 0.2f, 8.0f);
-        m_oFpCam.m_fBack = std::clamp(l_jC.value(toms::field::g_pszBack, m_oFpCam.m_fBack), 0.0f, 6.0f);
-        m_oFpCam.m_fPitch = std::clamp(l_jC.value(toms::field::g_pszPitch, m_oFpCam.m_fPitch), -30.0f, 89.0f);
-        m_oFpCam.m_fFov = std::clamp(l_jC.value(toms::field::g_pszFov, m_oFpCam.m_fFov), 30.0f, 110.0f);
-        m_bFpShowHero = l_jC.value(toms::field::g_pszShowHero, m_bFpShowHero);
-        m_bFpSeeThrough = l_jC.value(toms::field::g_pszSeeThrough, m_bFpSeeThrough);
-        m_oFpCam.m_fSeeThroughSize = std::clamp(l_jC.value(toms::field::g_pszSeeThroughSize, m_oFpCam.m_fSeeThroughSize), 0.2f, 5.0f);
-        m_oFpCam.m_fHeroHeight = std::clamp(l_jC.value(toms::field::g_pszHeroHeight, m_oFpCam.m_fHeroHeight), 0.2f, 3.0f);
-        m_oFpCam.m_fHeroAhead = std::clamp(l_jC.value(toms::field::g_pszHeroAhead, m_oFpCam.m_fHeroAhead), -1.0f, 2.0f);
-    }
-    const nlohmann::json l_jMm = l_jJ.value(toms::field::g_pszMiniMap, nlohmann::json::object());
-    if (l_jMm.is_object()) {
-        m_bMiniMapOn = l_jMm.value(toms::field::g_pszOn, m_bMiniMapOn);
-        m_iMiniMapRadius = std::clamp(l_jMm.value(toms::field::g_pszRadius, m_iMiniMapRadius), 1, 30);
-    }
-    const nlohmann::json l_jF = l_jJ.value(toms::field::g_pszFog, nlohmann::json::object());
-    if (l_jF.is_object()) {
-        m_oFog.m_bOn = l_jF.value(toms::field::g_pszOn, m_oFog.m_bOn);
-        m_oFog.m_fClear = std::clamp(l_jF.value(toms::field::g_pszClearRadius, m_oFog.m_fClear), 0.0f, 50.0f);
-        m_oFog.m_fFade = std::max(m_oFog.m_fClear, std::min(60.0f, l_jF.value(toms::field::g_pszFadeRadius, m_oFog.m_fFade)));
-        m_oFog.m_fSeenBright = std::clamp(l_jF.value(toms::field::g_pszSeenBright, m_oFog.m_fSeenBright), 0.0f, 1.0f);
-        m_oFog.m_bCheap = l_jF.value(toms::field::g_pszMode, std::string(m_oFog.m_bCheap ? toms::fog_mode::g_pszCheap : toms::fog_mode::g_pszSmooth)) == toms::fog_mode::g_pszCheap;
-        const nlohmann::json l_jCol = l_jF.value(toms::field::g_pszColor, nlohmann::json());
-        if (l_jCol.is_array() && l_jCol.size() >= 3 && l_jCol[0].is_number() && l_jCol[1].is_number() && l_jCol[2].is_number())
-            m_oFog.m_v3Color = glm::vec3(l_jCol[0].get<float>(), l_jCol[1].get<float>(), l_jCol[2].get<float>());
-    }
-}
-
-void cGame::f_LoadGameplayDebugSettings() {
-    f_ApplyGameplayDebug(nlohmann::json::object());
-    m_jGameplayDebugDefaults = f_GameplayDebugToJson();
-    f_ApplyGameplayDebug(m_oSettings.m_jGameplayDebug);
-    m_jGameplayDebugSaved = f_GameplayDebugToJson();
-    m_fUiFontSaved = m_oSettings.m_fUiFontScale;
-}
-
-bool cGame::f_GameplayDebugUnsaved() const {
-    return f_GameplayDebugToJson() != m_jGameplayDebugSaved || std::fabs(m_oSettings.m_fUiFontScale - m_fUiFontSaved) > 1e-4f;
-}
-
-// Save (the owner, 2026-11-30: "add a save button in gameplay setting, while click save button save the settings")
-// Only what the player changed is kept (the owner, 2026-12-05: "a default setting file, and if [the] player change[s]
-// it, create a player current setting"): stage3d.json stays the defaults, and a later change to it reaches every player
-// for each value they never touched. A camera place other than the default one is compared with that place's values.
-void cGame::f_SaveGameplayDebug() {
-    const nlohmann::json l_jNow = f_GameplayDebugToJson();
-    nlohmann::json l_jBase = m_jGameplayDebugDefaults;
-    const nlohmann::json l_jCamNow = l_jNow.value(toms::field::g_pszCamera, nlohmann::json::object());
-    nlohmann::json& l_jCamBase = l_jBase[toms::field::g_pszCamera];
-    if (l_jCamNow.contains(toms::field::g_pszCamera) && l_jCamBase.is_object() && l_jCamNow[toms::field::g_pszCamera] != l_jCamBase.value(toms::field::g_pszCamera, nlohmann::json())) {
-        const sFpCamera l_oCam = f_FpCameraOfPreset(l_jCamNow[toms::field::g_pszCamera].get<int>());
-        l_jCamBase[toms::field::g_pszEyeHeight] = l_oCam.m_fEye;
-        l_jCamBase[toms::field::g_pszBack] = l_oCam.m_fBack;
-        l_jCamBase[toms::field::g_pszPitch] = l_oCam.m_fPitch;
-        l_jCamBase[toms::field::g_pszFov] = l_oCam.m_fFov;
-        l_jCamBase[toms::field::g_pszHeroHeight] = l_oCam.m_fHeroHeight;
-        l_jCamBase[toms::field::g_pszHeroAhead] = l_oCam.m_fHeroAhead;
-        l_jCamBase[toms::field::g_pszSeeThroughSize] = l_oCam.m_fSeeThroughSize;
-    }
-    std::function<nlohmann::json(const nlohmann::json&, const nlohmann::json&)> l_fnChanged =
-        [&](const nlohmann::json& l_jA, const nlohmann::json& l_jB) {
-            nlohmann::json l_jOut = nlohmann::json::object();
-            for (auto l_itIt = l_jA.begin(); l_itIt != l_jA.end(); ++l_itIt) {
-                const nlohmann::json l_jOld = l_jB.is_object() ? l_jB.value(l_itIt.key(), nlohmann::json()) : nlohmann::json();
-                if (l_itIt.value().is_object() && l_jOld.is_object()) {
-                    nlohmann::json l_jSub = l_fnChanged(l_itIt.value(), l_jOld);
-                    if (!l_jSub.empty()) l_jOut[l_itIt.key()] = std::move(l_jSub);
-                } else if (l_itIt.value() != l_jOld) {
-                    l_jOut[l_itIt.key()] = l_itIt.value();
-                }
-            }
-            return l_jOut;
-        };
-    m_oSettings.m_jGameplayDebug = l_fnChanged(l_jNow, l_jBase);
-    toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
-    toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
-    m_jGameplayDebugSaved = l_jNow;
-    m_fUiFontSaved = m_oSettings.m_fUiFontScale;
-}
-
-void cGame::f_ResetGameplayDebug() {
-    f_ApplyGameplayDebug(nlohmann::json::object());
-    m_oSettings.m_fUiFontScale = toms::sGameSettings{}.m_fUiFontScale;
-}
-
-// ---- The mini map (docs/gameplay/29 §3b) ----------------------------------------------------------------------------
-// The owner, 2026-12-02: "a mini map in [the] 3D view ... all monsters and items will become a question icon, and [its]
-// view range is adjustable". A square at the screen's top left (stage3d.json "miniMap": size, x, y, alpha), north up,
-// m_iMiniMapRadius tiles round the hero: the walls and the ground of the tiles seen (the fog's memory; all with no fog),
-// doors in their key's colour, stairs as a gold (up) or blue (down) triangle, the hero as an arrow (his way in first
-// person, a dot from above), and every monster, item, person and event as a question mark.
-void cGame::f_DrawMiniMap() {
-    m_iMiniMapMarks = 0;
-    if (!m_pRen || !m_bMiniMapOn || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return;
-    auto l_fnSolid = [&](float l_fX, float l_fY, float l_fW, float l_fH, float l_fR, float l_fG, float l_fB, float l_fA) {
-        sQuad l_oQ; l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fH;
-        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
-        l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = l_fA;
-        m_pRen->f_DrawSprite(l_oQ);
-    };
-    const int l_iR = std::clamp(m_iMiniMapRadius, 1, 30), l_iN = 2 * l_iR + 1;
-    const float l_fS = m_oS3.m_fMiniMapSize, l_fX0 = m_oS3.m_fMiniMapX, l_fY0 = m_oS3.m_fMiniMapY, l_fA = m_oS3.m_fMiniMapAlpha;
-    const float l_fC = l_fS / (float)l_iN;   // a tile's side
-    // the gold frame: four strips round it (one square under it would show through its see-through dark)
-    l_fnSolid(l_fX0 - 3.0f, l_fY0 - 3.0f, l_fS + 6.0f, 3.0f, 0.62f, 0.50f, 0.28f, l_fA);
-    l_fnSolid(l_fX0 - 3.0f, l_fY0 + l_fS, l_fS + 6.0f, 3.0f, 0.62f, 0.50f, 0.28f, l_fA);
-    l_fnSolid(l_fX0 - 3.0f, l_fY0, 3.0f, l_fS, 0.62f, 0.50f, 0.28f, l_fA);
-    l_fnSolid(l_fX0 + l_fS, l_fY0, 3.0f, l_fS, 0.62f, 0.50f, 0.28f, l_fA);
-    // (the colours are linear, as the sprites blend: 0.2 reads as about half grey on the screen)
-    l_fnSolid(l_fX0, l_fY0, l_fS, l_fS, 0.0f, 0.0f, 0.004f, l_fA);                                // never seen: dark
-    const std::vector<uint8_t>* l_pSeen = f_FogOn() ? &f_FogSeenOfFloor() : nullptr;
-    auto l_fnSeen = [&](int l_iX, int l_iY) {
-        return !l_pSeen || (*l_pSeen)[(size_t)l_iY * (size_t)m_oSt.m_iWidth + (size_t)l_iX] >= 128;
-    };
-    auto l_fnIn = [&](int l_iX, int l_iY) {   // on the map, in the range, seen
-        return l_iX >= 0 && l_iY >= 0 && l_iX < m_oSt.m_iWidth && l_iY < m_oSt.m_iHeight && std::abs(l_iX - m_oPl.m_iX) <= l_iR &&
-               std::abs(l_iY - m_oPl.m_iY) <= l_iR && l_fnSeen(l_iX, l_iY);
-    };
-    auto l_fnCellX = [&](int l_iX) { return l_fX0 + (float)(l_iX - m_oPl.m_iX + l_iR) * l_fC; };
-    auto l_fnCellY = [&](int l_iY) { return l_fY0 + (float)(l_iY - m_oPl.m_iY + l_iR) * l_fC; };
-    // a triangle of bars in a cell (a stair's way, the hero's arrow): way 0 north, 1 east, 2 south, 3 west
-    auto l_fnTriangle = [&](float l_fX, float l_fY, int l_iWay, float l_fR, float l_fG, float l_fB) {
-        const int l_iBars = 5;
-        const float l_fU = l_fC * 0.12f;
-        for (int l_iK = 0; l_iK < l_iBars; l_iK++) {
-            const float l_fLen = l_fC * 0.7f * (float)(l_iK + 1) / (float)l_iBars, l_fOff = l_fC * 0.2f + l_fU * (float)l_iK;
-            if (l_iWay == 0) l_fnSolid(l_fX + (l_fC - l_fLen) * 0.5f, l_fY + l_fOff, l_fLen, l_fU, l_fR, l_fG, l_fB, l_fA);
-            else if (l_iWay == 2) l_fnSolid(l_fX + (l_fC - l_fLen) * 0.5f, l_fY + l_fC - l_fOff - l_fU, l_fLen, l_fU, l_fR, l_fG, l_fB, l_fA);
-            else if (l_iWay == 3) l_fnSolid(l_fX + l_fOff, l_fY + (l_fC - l_fLen) * 0.5f, l_fU, l_fLen, l_fR, l_fG, l_fB, l_fA);
-            else l_fnSolid(l_fX + l_fC - l_fOff - l_fU, l_fY + (l_fC - l_fLen) * 0.5f, l_fU, l_fLen, l_fR, l_fG, l_fB, l_fA);
-        }
-    };
-    const std::vector<uint8_t>& l_vWalked = f_WalkedOfFloor();   // where he has been: green (the owner, 2026-12-02)
-    // the tiles
-    for (int l_iY = m_oPl.m_iY - l_iR; l_iY <= m_oPl.m_iY + l_iR; l_iY++)
-        for (int l_iX = m_oPl.m_iX - l_iR; l_iX <= m_oPl.m_iX + l_iR; l_iX++) {
-            if (!l_fnIn(l_iX, l_iY)) continue;
-            const char l_cC = m_oSt.f_At(l_iX, l_iY);
-            const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY);
-            if (l_cC == '#') { l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.30f, 0.25f, 0.19f, l_fA); continue; }   // a wall: light stone
-            if (l_vWalked[(size_t)l_iY * (size_t)m_oSt.m_iWidth + (size_t)l_iX] >= 128)
-                l_fnSolid(l_fX, l_fY, l_fC, l_fC, m_oS3.m_v3MiniMapWalked.r, m_oS3.m_v3MiniMapWalked.g, m_oS3.m_v3MiniMapWalked.b, l_fA);   // walked: green
-            else l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.035f, 0.028f, 0.022f, l_fA);                        // the ground: dark
-            if (l_cC == 'y' || l_cC == 'b' || l_cC == 'r') {   // a door: a bar in its key's colour
-                const float l_fDr = l_cC == 'b' ? 0.35f : 0.95f, l_fDg = l_cC == 'y' ? 0.80f : l_cC == 'b' ? 0.55f : 0.30f, l_fDb = l_cC == 'b' ? 1.0f : 0.25f;
-                l_fnSolid(l_fX + l_fC * 0.15f, l_fY + l_fC * 0.35f, l_fC * 0.7f, l_fC * 0.3f, l_fDr, l_fDg, l_fDb, l_fA);
-            } else if (l_cC == 'U') l_fnTriangle(l_fX, l_fY, 0, 1.0f, 0.82f, 0.3f);    // a stair up: gold
-            else if (l_cC == 'D') l_fnTriangle(l_fX, l_fY, 2, 0.45f, 0.75f, 1.0f);    // a stair down: blue
-        }
-    // every monster, item, person and event: a question mark (what it is stays to be found)
-    static const char* const l_arrQ[7] = {".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."};
-    for (const sEntity& l_oE : m_oSt.m_vEntities) {
-        if (l_oE.m_bConsumed) continue;
-        const std::string l_strK = l_oE.m_strKind.substr(0, l_oE.m_strKind.find(':'));
-        if (l_strK == toms::field::g_pszDoor) continue;   // (doors are drawn with the tiles)
-        if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszCage, 0) == 0) continue;   // (a cage's bars: its villager is the mark)
-        const int l_iX = l_oE.m_iX + (std::max(1, l_oE.m_oFp.m_iW) - 1) / 2, l_iY = l_oE.m_iY + (std::max(1, l_oE.m_oFp.m_iH) - 1) / 2;
-        // a monster whose behaviour says "miniMap": "always" (one carrying treasure, docs/gameplay/31): in range even unseen
-        const toms::cRunAway* l_pRun = f_RunAwayOf((int)(&l_oE - m_oSt.m_vEntities.data()));
-        if (l_pRun && l_pRun->f_Params().m_bMiniMapAlways) {
-            if (l_iX < 0 || l_iY < 0 || l_iX >= m_oSt.m_iWidth || l_iY >= m_oSt.m_iHeight || std::abs(l_iX - m_oPl.m_iX) > l_iR || std::abs(l_iY - m_oPl.m_iY) > l_iR) continue;
-        } else if (!l_fnIn(l_iX, l_iY)) continue;
-        const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY), l_fU = l_fC / 9.0f;
-        l_fnSolid(l_fX + l_fU, l_fY + l_fU, l_fC - 2.0f * l_fU, l_fC - 2.0f * l_fU, 0.02f, 0.012f, 0.004f, l_fA);   // its plate
-        for (int l_iRow = 0; l_iRow < 7; l_iRow++)
-            for (int l_iCol = 0; l_iCol < 5; l_iCol++)
-                if (l_arrQ[l_iRow][l_iCol] == '#')
-                    l_fnSolid(l_fX + (2.0f + (float)l_iCol) * l_fU, l_fY + (1.0f + (float)l_iRow) * l_fU, l_fU, l_fU, 1.0f, 0.85f, 0.35f, l_fA);
-        m_iMiniMapMarks++;
-    }
-    // the hero, in the middle: his way in first person, a dot from above
-    const float l_fHx = l_fnCellX(m_oPl.m_iX), l_fHy = l_fnCellY(m_oPl.m_iY);
-    if (m_bFirstPerson) l_fnTriangle(l_fHx, l_fHy, m_iFpFacing, 0.4f, 1.0f, 0.55f);
-    else l_fnSolid(l_fHx + l_fC * 0.25f, l_fHy + l_fC * 0.25f, l_fC * 0.5f, l_fC * 0.5f, 0.4f, 1.0f, 0.55f, l_fA);
-    // its - and + under it: a dark plate, a light bar (and a cross bar for +); the one pressed last lit gold a moment
-    const std::vector<sMiniMapButton> l_vB = f_MiniMapButtons();
-    for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
-        const sMiniMapButton& l_oB = l_vB[l_nI];
-        const bool l_bLit = (int)l_nI == m_iMiniMapLit && m_iMiniMapLitMs > 0;
-        const bool l_bEnd = (l_oB.m_iStep < 0 && m_iMiniMapRadius <= 1) || (l_oB.m_iStep > 0 && m_iMiniMapRadius >= 15);   // nothing more that way
-        l_fnSolid(l_oB.m_fX, l_oB.m_fY, l_oB.m_fS, l_oB.m_fS, 0.62f, 0.50f, 0.28f, l_fA);                                  // its gold edge
-        l_fnSolid(l_oB.m_fX + 2.0f, l_oB.m_fY + 2.0f, l_oB.m_fS - 4.0f, l_oB.m_fS - 4.0f, 0.01f, 0.01f, 0.015f, l_fA);   // its plate
-        const float l_fGr = l_bLit ? 1.0f : 0.85f, l_fGg = l_bLit ? 0.82f : 0.85f, l_fGb = l_bLit ? 0.35f : 0.82f, l_fGa = l_bEnd ? 0.3f : 1.0f;
-        const float l_fBar = l_oB.m_fS * 0.56f, l_fThick = std::max(2.0f, l_oB.m_fS * 0.14f);
-        l_fnSolid(l_oB.m_fX + (l_oB.m_fS - l_fBar) * 0.5f, l_oB.m_fY + (l_oB.m_fS - l_fThick) * 0.5f, l_fBar, l_fThick, l_fGr, l_fGg, l_fGb, l_fGa);
-        if (l_oB.m_iStep > 0) l_fnSolid(l_oB.m_fX + (l_oB.m_fS - l_fThick) * 0.5f, l_oB.m_fY + (l_oB.m_fS - l_fBar) * 0.5f, l_fThick, l_fBar, l_fGr, l_fGg, l_fGb, l_fGa);
-    }
-}
-
-std::vector<cGame::sMiniMapButton> cGame::f_MiniMapButtons() const {
-    // two squares under the map's right end: - then +
-    const float l_fS = std::max(24.0f, m_oS3.m_fMiniMapSize * 0.16f), l_fGap = 6.0f;
-    const float l_fY = m_oS3.m_fMiniMapY + m_oS3.m_fMiniMapSize + 3.0f + l_fGap;
-    const float l_fRight = m_oS3.m_fMiniMapX + m_oS3.m_fMiniMapSize + 3.0f;
-    return {{l_fRight - 2.0f * l_fS - l_fGap, l_fY, l_fS, -1}, {l_fRight - l_fS, l_fY, l_fS, 1}};
-}
-
-void cGame::f_SetMiniMapRadius(int l_iRadius) {
-    m_iMiniMapRadius = std::clamp(l_iRadius, 1, 15);
-    // kept at once, alone (the rest of Debug: gameplay waits for its Save): settings.json "gameplayDebug" "miniMap"
-    const nlohmann::json l_jMm = {{toms::field::g_pszOn, m_bMiniMapOn}, {toms::field::g_pszRadius, m_iMiniMapRadius}};
-    if (!m_oSettings.m_jGameplayDebug.is_object()) m_oSettings.m_jGameplayDebug = nlohmann::json::object();
-    m_oSettings.m_jGameplayDebug[toms::field::g_pszMiniMap] = l_jMm;
-    if (m_jGameplayDebugSaved.is_object()) m_jGameplayDebugSaved[toms::field::g_pszMiniMap] = l_jMm;
-    toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
-    toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
-}
-
-bool cGame::f_MiniMapPress(float l_fPx, float l_fPy) {
-    if (!m_bMiniMapOn || !m_bWalk3DOn) return false;
-    const std::vector<sMiniMapButton> l_vB = f_MiniMapButtons();
-    for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
-        const sMiniMapButton& l_oB = l_vB[l_nI];
-        if (l_fPx < l_oB.m_fX || l_fPy < l_oB.m_fY || l_fPx > l_oB.m_fX + l_oB.m_fS || l_fPy > l_oB.m_fY + l_oB.m_fS) continue;
-        f_SetMiniMapRadius(m_iMiniMapRadius + l_oB.m_iStep);
-        m_iMiniMapLit = (int)l_nI;
-        m_iMiniMapLitMs = 160;
-        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-        return true;
-    }
-    // on the map itself: taken, so a click there does not walk to the floor tile behind it
-    const float l_fX0 = m_oS3.m_fMiniMapX - 3.0f, l_fY0 = m_oS3.m_fMiniMapY - 3.0f, l_fS = m_oS3.m_fMiniMapSize + 6.0f;
-    return l_fPx >= l_fX0 && l_fPy >= l_fY0 && l_fPx <= l_fX0 + l_fS && l_fPy <= l_fY0 + l_fS;
-}

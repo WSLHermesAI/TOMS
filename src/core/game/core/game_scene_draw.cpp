@@ -25,7 +25,7 @@ void cGame::f_Draw() {
     // M7 (first slice): an active ending takes over the whole screen the same way the title does
     // -- nothing behind it is meaningful once a run has actually ended (see triggerEnding()).
     if (f_EndingActive()) { f_DrawPreviewAnim(); f_EndSprites(); return; }
-    if (m_bMainOpen) { f_EndSprites(); return; }   // the main screen (docs/gameplay/27 §6): outside the tower, no floor behind it
+    if (f_MainOpen()) { f_EndSprites(); return; }   // the main screen (docs/gameplay/27 §6): outside the tower, no floor behind it
     const bool l_bShowStore = f_StoreModal();
     // Milestone 7 bugfix (still relevant under Battle System v2): this used to fall back to
     // scanning cs.log for the substring "倒下" to keep the overlay open during the brief post-lose
@@ -247,7 +247,7 @@ nlohmann::json cGame::f_TypeLook(const std::string& l_strKind, const std::string
     const std::string l_strK = l_strKind.substr(0, l_strKind.find(':'));
     const nlohmann::json* l_pSrc = nullptr;
     if (l_strK == "monster") { auto l_itIt = m_mapEnemyTpl.find(l_strId); if (l_itIt != m_mapEnemyTpl.end()) l_pSrc = &l_itIt->second; }
-    else if (l_strK == "item") l_pSrc = f_ItemDef(l_strId);
+    else if (l_strK == "item") l_pSrc = m_oItems.f_Def(l_strId);
     else if (l_strK == "npc") {
         auto l_itIt = m_mapNpcDefs.find(l_strId);
         if (l_itIt != m_mapNpcDefs.end()) { nlohmann::json l_jL = l_itIt->second.m_jLook.is_object() ? l_itIt->second.m_jLook : nlohmann::json::object();
@@ -418,102 +418,18 @@ void cGame::f_DrawDebugOverlay() {
             m_pRen->f_SetNodeFilter((uint8_t)l_iNodeSel);
     }
     ImGui::Separator();
-    f_DrawGameplayControls();
+    {
+        toms::sGameplayDebugFrame l_oF;   // the view's settings (the same rows as System > Debug: gameplay)
+        l_oF.m_bFirstPerson = m_bFirstPerson;
+        l_oF.m_fBackNow = m_fFpBackNow;
+        m_oGameplayDebug.f_DrawControls(l_oF);
+    }
     ImGui::Separator();
     ImGui::TextWrapped("Last combat log: %s", m_oCs.m_strLog.empty() ? "(none)" : m_oCs.m_strLog.c_str());
     ImGui::Text("Inventory: %d item(s)", (int)m_oPl.m_vInv.size());
     ImGui::End();
 }
 
-// System > Debug: gameplay (docs/gameplay/29 §2): the gameplay test switches in a window over the game (the menu closes,
-// so what each does shows at once). Its X (or the System row again) closes it. English only: ImGui's font has no CJK.
-void cGame::f_DrawGameplayDebug() {
-    if (!m_bGameplayDebugShown) return;
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.45f, 60.0f), ImGuiCond_FirstUseEver);
-    // its size follows its rows (and the font size), its sliders a width in letters
-    // never past the screen (a phone with large text): it scrolls instead
-    ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(ImGui::GetIO().DisplaySize.x, ImGui::GetIO().DisplaySize.y - 20.0f));
-    if (!ImGui::Begin("Debug: gameplay", &m_bGameplayDebugShown, ImGuiWindowFlags_AlwaysAutoResize)) { ImGui::End(); return; }
-    {   // grown past the screen's edge (a larger text): slid back inside
-        const ImVec2 l_oV2D = ImGui::GetIO().DisplaySize, l_oV2P = ImGui::GetWindowPos(), l_oV2S = ImGui::GetWindowSize();
-        const ImVec2 l_oV2In(std::max(0.0f, std::min(l_oV2P.x, l_oV2D.x - l_oV2S.x)), std::max(0.0f, std::min(l_oV2P.y, l_oV2D.y - l_oV2S.y)));
-        if (l_oV2In.x != l_oV2P.x || l_oV2In.y != l_oV2P.y) ImGui::SetWindowPos(l_oV2In);
-    }
-    ImGui::PushItemWidth(ImGui::GetFontSize() * 11.0f);
-    if (ImGui::Button("Jump to any floor")) { m_bGameplayDebugShown = false; f_OpenStageSelectTest(); }
-    ImGui::SameLine();
-    ImGui::Checkbox("Perf checker (F4)", &m_bPerfShown);
-    ImGui::Separator();
-    f_DrawGameplayControls();
-    ImGui::PopItemWidth();
-    ImGui::End();
-}
-
-// The text size, the view, the first-person camera and the fog: changed live here, kept by Save (docs/gameplay/29 §2).
-void cGame::f_DrawGameplayControls() {
-    const bool l_bUnsaved = f_GameplayDebugUnsaved();
-    if (ImGui::Button("Save")) f_SaveGameplayDebug();
-    ImGui::SameLine();
-    if (ImGui::Button("Set all to default")) f_ResetGameplayDebug();
-    ImGui::SameLine();
-    if (l_bUnsaved) ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.35f, 1.0f), "(not saved)");
-    else ImGui::TextDisabled("(saved)");
-    // the windows' text (the owner, 2026-11-30: "the font is hard to see on mobile"); Ctrl + click to type
-    ImGui::SliderFloat("Font size", &m_oSettings.m_fUiFontScale, 0.75f, 4.0f, "x%.2f");
-    {   // how the floor is looked at (docs/gameplay/29): from above, or at the hero's eyes with the four arrows
-        int l_iView = m_bFirstPerson ? 1 : 0;
-        static const char* l_arrViews[] = {"From above", "First person"};
-        if (ImGui::Combo("View", &l_iView, l_arrViews, IM_ARRAYSIZE(l_arrViews))) f_SetFirstPerson(l_iView == 1);
-    }
-    // the mini map (docs/gameplay/29 §3b): on, and how many tiles round the hero it shows
-    ImGui::Checkbox("Mini map", &m_bMiniMapOn);
-    if (m_bMiniMapOn) {
-        ImGui::SameLine();
-        ImGui::SliderInt("Mini map range (tiles)", &m_iMiniMapRadius, 1, 15);
-    }
-    if (ImGui::CollapsingHeader("First-person camera (docs/gameplay/29)", ImGuiTreeNodeFlags_DefaultOpen)) {
-        // its places (firstPerson "cameras"), then any value between them with the sliders
-        static const char* l_arrPlaces[] = {"Near", "Far", "High"};
-        const int l_iN = std::max(1, f_FpCameraCount());
-        for (int l_iP = 0; l_iP < l_iN; l_iP++) {
-            if (l_iP > 0) ImGui::SameLine();
-            const std::string l_strLabel = (l_iP < IM_ARRAYSIZE(l_arrPlaces) ? std::string(l_arrPlaces[l_iP]) : "Camera " + std::to_string(l_iP + 1)) +
-                                           (l_iP == m_iFpCamPreset ? " *" : "");
-            if (ImGui::Button(l_strLabel.c_str())) f_LoadFpCamera(l_iP);
-        }
-        ImGui::Checkbox("Show hero (in front of the camera)", &m_bFpShowHero);
-        if (m_bFpShowHero) {
-            ImGui::SliderFloat("Hero height (m)", &m_oFpCam.m_fHeroHeight, 0.2f, 3.0f, "%.2f");
-            ImGui::SliderFloat("Hero ahead (m)", &m_oFpCam.m_fHeroAhead, -1.0f, 2.0f, "%.2f");
-            ImGui::Checkbox("See-through walls (in front of him)", &m_bFpSeeThrough);
-            if (m_bFpSeeThrough) ImGui::SliderFloat("See-through size (x)", &m_oFpCam.m_fSeeThroughSize, 0.2f, 5.0f, "%.2f");
-        }
-        ImGui::SliderFloat("Height (m)", &m_oFpCam.m_fEye, 0.2f, 8.0f, "%.2f");
-        ImGui::SliderFloat("Back (m)", &m_oFpCam.m_fBack, 0.0f, 6.0f, "%.2f");
-        ImGui::SliderFloat("Looks down (deg)", &m_oFpCam.m_fPitch, -30.0f, 89.0f, "%.0f");
-        ImGui::SliderFloat("Field of view (deg)", &m_oFpCam.m_fFov, 30.0f, 110.0f, "%.0f");
-        if (m_bFirstPerson && m_fFpBackNow + 0.05f < m_oFpCam.m_fBack)   // the wall behind him holds it closer
-            ImGui::TextDisabled("back now %.2f m: a wall behind him", m_fFpBackNow);
-        ImGui::TextDisabled("Ctrl + click a slider to type a value");
-        if (ImGui::Button("Camera back to stage3d.json")) f_LoadFpCamera(m_iFpCamPreset);
-    }
-    if (ImGui::CollapsingHeader("Fog (the floor, docs/gameplay/28)", ImGuiTreeNodeFlags_DefaultOpen)) {
-        // stage3d.json "fog" at start; changed here while the game runs (not saved)
-        ImGui::Checkbox("Fog on", &m_oFog.m_bOn);
-        ImGui::SliderFloat("Clear (tiles)", &m_oFog.m_fClear, 0.5f, 15.0f, "%.1f");
-        ImGui::SliderFloat("Faded out by (tiles)", &m_oFog.m_fFade, 0.5f, 20.0f, "%.1f");
-        if (m_oFog.m_fFade < m_oFog.m_fClear) m_oFog.m_fFade = m_oFog.m_fClear;
-        ImGui::SliderFloat("Seen tiles' brightness", &m_oFog.m_fSeenBright, 0.0f, 1.0f, "%.2f");
-        int l_iMode = m_oFog.m_bCheap ? 1 : 0;
-        static const char* l_arrModes[] = {"Smooth edge", "Cheap (a value a tile)"};
-        if (ImGui::Combo("Edge", &l_iMode, l_arrModes, IM_ARRAYSIZE(l_arrModes))) m_oFog.m_bCheap = l_iMode == 1;
-        ImGui::ColorEdit3("Fog colour (linear)", &m_oFog.m_v3Color.x);
-        if (ImGui::Button("Reveal this floor")) f_FogRevealFloor(true);
-        ImGui::SameLine();
-        if (ImGui::Button("Forget this floor")) f_FogRevealFloor(false);
-        if (ImGui::Button("Back to stage3d.json")) f_LoadFogSettings();
-    }
-}
 
 // M2 styling spike: an undecorated, transparent-background ImGui window positioned at the exact
 // same rect as a scene-graph-drawn backdrop (drawStylingSpikeBackdrop(), called from draw()).

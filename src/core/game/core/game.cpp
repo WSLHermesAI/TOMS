@@ -53,7 +53,7 @@ std::vector<int> cGame::f_StoreTabIndices() const {
     // The tab is the item's type (data/items.json): 0 consumables, 1 weapons, 2 armor, 3 talents.
     std::vector<int> l_vOut;
     for (int l_iI = 0; l_iI < (int)m_vStoreItems.size(); l_iI++) {
-        const std::string l_strType = f_ItemType(m_vStoreItems[l_iI].m_strId);
+        const std::string l_strType = m_oItems.f_Type(m_vStoreItems[l_iI].m_strId);
         const int l_iTab = l_strType == "weapon" ? 1 : l_strType == "armor" ? 2 : l_strType == "talent" ? 3 : 0;
         if (l_iTab == m_iStoreTab) l_vOut.push_back(l_iI);
     }
@@ -113,10 +113,10 @@ void cGame::f_NewGame(int l_iSlot) {
     m_oPl.m_iMaxhp = m_iStartingHp; m_oPl.m_iHp = m_iStartingHp; m_oPl.m_iAtk = m_iStartingAtk; m_oPl.m_iDef = m_iStartingDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1;
     m_oPl.m_vInv = {toms::field::g_pszPotionRed, toms::field::g_pszPotionBlue, toms::field::g_pszExpUp};
     f_ResetAttrs();
-    m_oEquipped = toms::sEquippedSet{};
-    m_vGearOwned.clear();
-    m_mapWeaponExp.clear();               // every weapon back to Lv 1
-    m_mapWeaponLevel.clear();
+    m_oGear.f_Equipped() = toms::sEquippedSet{};
+    m_oGear.f_Owned().clear();
+    m_oWeaponLevels.f_Exp().clear();               // every weapon back to Lv 1
+    m_oWeaponLevels.f_Levels().clear();
     f_OwnGear(m_pszStartingWeapon, true);   // the bow, worn from the start (not "new" in the gear menu)
     m_bNewsStore = m_bNewsGear = m_bNewsEvents = false;
     m_nEventLogSeen = 0;
@@ -165,6 +165,8 @@ void cGame::f_NewGame(int l_iSlot) {
 void cGame::f_Update(int l_iDtMs) {
     toms::perf::cScope l_oPerf(toms::perf::section::g_pszUpdateGame);
     if (f_UpdateFileGate(l_iDtMs)) return;   // the web: this floor's or battle's files still on their way (docs/engine/26 §4.2)
+    f_SyncNodes();               // the node tree follows the title, the floor, a battle (docs/project/14)
+    m_oNodes.f_Update(l_iDtMs);
     m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)
     f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)
     f_StepScenarioActs();        // a scenario's "acts": UI events by frame (docs/gameplay/30 §6)
@@ -325,8 +327,8 @@ void cGame::f_Update(int l_iDtMs) {
         } else if (f_AttackRunning()) {
             l_fnStepCombo();
         } else {
-            const std::string l_strKey = f_WeaponKey();
-            m_oCs.m_iChargeMs = std::min(m_oCs.m_iChargeMs + l_iDtMs, std::max(1, f_WeaponPlayOf(l_strKey).m_iChargeMs));
+            const std::string l_strKey = m_oGear.f_WeaponKey();
+            m_oCs.m_iChargeMs = std::min(m_oCs.m_iChargeMs + l_iDtMs, std::max(1, m_oWeaponPlay.f_Get(l_strKey).m_iChargeMs));
             // the weapon's own play: armed when the attack is ready (the bow waits over the target for its pull and
             // follows the target until then; the sword and the staff start at once, 16 §3)
             const bool l_bCanPay = m_oCs.m_ePace != toms::ePace::Stamina || m_oCs.m_fStamina >= (float)m_oPaceSettings.m_iAttackCost;
@@ -337,9 +339,9 @@ void cGame::f_Update(int l_iDtMs) {
             if (m_oCs.m_bActive && !m_oCs.m_bWinPending && l_bCanPay && m_bBattleBoxesKnown && !f_HeroDown() && !f_CellIntroOn() && f_BattlePlayType() != toms::ePlayType::eTRACK &&
                 !f_FoeReadyToFire() &&   // a monster held for the last attack strikes first (attack_holds_foe_fire)
                 (!m_oCs.m_oTouch.f_Running() || (!m_oCs.m_oTouch.f_Started() && l_bMoved)))
-                f_ArmTouchPlay(false, toms::f_ComboSettings(f_WeaponPlayOf(l_strKey), f_WeaponLevel(l_strKey)).m_iPoints);
+                f_ArmTouchPlay(false, toms::f_ComboSettings(m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)).m_iPoints);
         }
-        l_fnStepBar(m_oCs.m_oDefBar, toms::f_EffectiveDefenseBar(m_oEquipped, m_mapEquipmentDefs));
+        l_fnStepBar(m_oCs.m_oDefBar, toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_mapEquipmentDefs));
 
         // stamina refills while no attack runs (the stamina pace, docs/gameplay/13 §6.3)
         if (m_oCs.m_ePace == toms::ePace::Stamina && !f_AttackRunning())

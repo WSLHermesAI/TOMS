@@ -1,6 +1,7 @@
 // stage.h — stage data structures and JSON loader for Tower of the Sorcerer.
 #pragma once
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "game_names.h"    // toms::key_prefix: the key items' id prefix
 #include "../../engine/vfs.h"
 #include <string>
 #include <vector>
@@ -133,7 +134,7 @@ inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_
             // The generated floors and the stage editors write a key as "key:<colour>"; the game handles keys as the
             // items key_<colour> (data/items.json: +1 key on contact). Without this a "key:yellow" tile was neither
             // drawn nor picked up, so its door could never open.
-            if (l_oE.m_strKind.rfind("key:", 0) == 0) { l_oE.m_strId = "key_" + l_oE.m_strId; l_oE.m_strKind = "item:" + l_oE.m_strId; }
+            if (l_oE.m_strKind.rfind("key:", 0) == 0) { l_oE.m_strId = toms::key_prefix::g_pszKeyItem + l_oE.m_strId; l_oE.m_strKind = "item:" + l_oE.m_strId; }
             if (l_pEncounterOverrides && l_pEncounterOverrides->contains(l_oE.m_strRaw) && (*l_pEncounterOverrides)[l_oE.m_strRaw].is_string())
                 l_oE.m_strEncounterOverride = (*l_pEncounterOverrides)[l_oE.m_strRaw].get<std::string>();
             if (l_pFootprints && l_pFootprints->contains(l_oE.m_strRaw)) {

@@ -98,7 +98,7 @@ void cGame::f_ApplyDownloadFormat(int l_iIdx) {
     std::fprintf(stderr, "[download] download format set to %s: relaunching\n", m_oSettings.m_strDownloadFormat.c_str());
 }
 
-bool cGame::f_GateShown() const { return m_oGate.m_bOn && !m_oTitle.f_IsOpen() && !m_bMainOpen; }
+bool cGame::f_GateShown() const { return m_oGate.m_bOn && !m_oTitle.f_IsOpen() && !f_MainOpen(); }
 
 std::string cGame::f_LookOf(const sStage& l_oSt) const {
     return m_oS3.m_mapLooks.count(l_oSt.m_strTheme) ? l_oSt.m_strTheme : m_oS3.m_strDefaultLook;   // (stage3d.json, read once: f_LoadStage3DView)
@@ -107,7 +107,7 @@ std::string cGame::f_LookOf(const sStage& l_oSt) const {
 std::vector<std::string> cGame::f_FloorParts(const sStage& l_oSt) const {
     std::vector<std::string> l_vParts = {toms::download_part::g_pszWalk, toms::download_part::g_pszFight,
                                          std::string(toms::download_part::g_pszLook) + f_LookOf(l_oSt)};
-    if (!m_oEquipped.m_strWeaponId.empty()) l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oEquipped.m_strWeaponId);
+    if (!m_oGear.f_Equipped().m_strWeaponId.empty()) l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oGear.f_Equipped().m_strWeaponId);
     static const std::string l_strMonster = "monster:";   // name-ok: the map's kind prefix, as the stage loader reads it
     for (const auto& l_oE : l_oSt.m_vEntities)   // its monsters: their battle clips come before the floor shows (Q150)
         if (!l_oE.m_bConsumed && l_oE.m_strKind.rfind(l_strMonster, 0) == 0)
@@ -118,7 +118,7 @@ std::vector<std::string> cGame::f_FloorParts(const sStage& l_oSt) const {
 std::vector<std::string> cGame::f_CombatParts(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty) const {
     std::vector<std::string> l_vParts = {toms::download_part::g_pszFight, std::string(toms::download_part::g_pszFoe) + l_oE.m_strId};
     for (const sEnemyInst& l_oM : l_vParty) l_vParts.push_back(std::string(toms::download_part::g_pszFoe) + l_oM.m_strId);
-    if (!m_oEquipped.m_strWeaponId.empty()) l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oEquipped.m_strWeaponId);
+    if (!m_oGear.f_Equipped().m_strWeaponId.empty()) l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oGear.f_Equipped().m_strWeaponId);
     return l_vParts;
 }
 
@@ -165,7 +165,7 @@ bool cGame::f_UpdateFileGate(int l_iDtMs) {
 
 void cGame::f_AfterFilesArrived(bool l_bGateOpened) {
     if (m_upRes) m_upRes->f_RetryFailed();   // what was read before its file was here, loaded again in place
-    if (!m_spBattleFxFile) m_bBattleFxTried = false;
+    m_oBattle.f_RetryFx();
     if (!l_bGateOpened) return;
     // the battle's views were made (or tried) while the game waited: made again from the files now here
     m_strBattleRigWeapon.clear();
@@ -175,7 +175,7 @@ void cGame::f_AfterFilesArrived(bool l_bGateOpened) {
 
 void cGame::f_PrefetchNextFloor() {
     // Q153: once this floor's files are here, the next floor's (the first stair up) download in the background
-    if (m_oTitle.f_IsOpen() || m_bMainOpen || m_oSt.m_strId.empty() || m_strPrefetchedFor == m_oSt.m_strId) return;
+    if (m_oTitle.f_IsOpen() || f_MainOpen() || m_oSt.m_strId.empty() || m_strPrefetchedFor == m_oSt.m_strId) return;
     if (m_pDownloads->f_Busy()) return;
     m_strPrefetchedFor = m_oSt.m_strId;
     if (m_oSt.m_strUp.empty()) return;

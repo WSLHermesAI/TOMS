@@ -109,6 +109,7 @@ figure grows to fill the frame); the frame was CPU: `update.ui` 7.3 ms and `upda
 | What | Where |
 |---|---|
 | The checker (sections, counters, history, the dump) | `src/core/engine/perf.h` |
-| The window (F4), the view names, the frame's GPU numbers | `src/game/src/game_session.cpp` (`f_DrawPerfWindow`, `f_NameViews`, `f_EndPerfFrame`) |
+| The window (F4) | `src/core/engine/perf_window.h` (`toms::perf::cPerfWindow`, its own object: `f_Draw`, `f_StepFont`, `f_Summarize`; docs/project/12 §8) |
+| The view names, the frame's GPU numbers; the window made and drawn | `src/game/src/game_session.cpp` (`f_NameViews`, `f_EndPerfFrame`, `m_oPerfWindow`) |
 | bgfx's statistics | `src/engine/src/bgfx_host.cpp` (`f_BgfxHostFrameStats`, `f_BgfxHostSetProfiler`, `f_BgfxHostSetViewName`) |
 | The options, `frame.present`, the dump at exit | `src/game/src/main_sdl.cpp` |

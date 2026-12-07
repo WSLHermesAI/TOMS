@@ -404,7 +404,7 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
     // lists it as in progress (docs/gameplay/event_editor/06_EVENT_LOGIC.md section 7).
     auto l_itDef = l_oG.m_mapEventDefs.find(l_strEvId);
     if (l_itDef != l_oG.m_mapEventDefs.end() && !l_itDef->second.m_jRequires.is_null() &&
-        !toms::f_Evaluate(l_itDef->second.m_jRequires, cGameConditionContext(l_oG.m_oPl, l_oG.m_oMeta, l_oG.m_mapMissionTrackers, l_oG.m_oRun, l_oG.m_oEquipped))) {
+        !toms::f_Evaluate(l_itDef->second.m_jRequires, cGameConditionContext(l_oG.m_oPl, l_oG.m_oMeta, l_oG.m_mapMissionTrackers, l_oG.m_oRun, l_oG.m_oGear.f_Equipped()))) {
         if (!l_oG.m_oRun.f_EventStarted(l_strEvId)) {
             l_oG.m_oRun.f_MarkEventStarted(l_strEvId);
             const std::string l_strTitle = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
@@ -602,7 +602,7 @@ static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
     if (f_StartsWith(l_oE.m_strKind, "gate:")) {
         // a gate is a full-tile door with its key item's "tint" (data/items.json) washed over it, so it reads as no
         // colour of key door (yellow / blue / red)
-        const nlohmann::json* l_pD = l_oG.f_ItemDef(l_oE.m_strId);
+        const nlohmann::json* l_pD = l_oG.m_oItems.f_Def(l_oE.m_strId);
         const std::string l_strDoor = l_pD && l_pD->contains(toms::field::g_pszDoor) && (*l_pD)[toms::field::g_pszDoor].is_string() ? (*l_pD)[toms::field::g_pszDoor].get<std::string>() : std::string();
         if (!l_strDoor.empty() && l_oG.m_mapIdToLayer.count(l_strDoor)) {   // its own door picture (docs/engine/14_AI_SPRITES.md)
             l_strSprite = l_strDoor;
@@ -701,7 +701,7 @@ void map_detail::sBuilder::f_Build(cGame& l_oG, cMapFloor& l_oF, toms::cNode& l_
         } else {
             l_spO->f_SetLook(toms::state::g_pszIdle, f_LegacyIdleLook(l_oG, l_oE));
             // the yellow door's opening clip, for a gate drawn as the yellow door (one with its own door just opens)
-            const nlohmann::json* l_pKey = f_StartsWith(l_oE.m_strKind, "gate:") ? l_oG.f_ItemDef(l_oE.m_strId) : nullptr;
+            const nlohmann::json* l_pKey = f_StartsWith(l_oE.m_strKind, "gate:") ? l_oG.m_oItems.f_Def(l_oE.m_strId) : nullptr;
             if (l_pKey && !(l_pKey->contains(toms::field::g_pszDoor) && (*l_pKey)[toms::field::g_pszDoor].is_string())) l_spO->f_SetLook(toms::state::g_pszOpening, f_OpeningLook(l_oG, "yellow"));
         }
         // the data's own looks per status: the type's record, then the placed object's
@@ -709,7 +709,7 @@ void map_detail::sBuilder::f_Build(cGame& l_oG, cMapFloor& l_oF, toms::cNode& l_
         const std::string l_strCat = l_oE.m_strKind.substr(0, l_nColon);
         const nlohmann::json* l_pRec = nullptr;
         if (l_strCat == "monster") { auto l_itT = l_oG.m_mapEnemyTpl.find(l_oE.m_strId); if (l_itT != l_oG.m_mapEnemyTpl.end()) l_pRec = &l_itT->second; }
-        else if (l_strCat == "item") l_pRec = l_oG.f_ItemDef(l_oE.m_strId);
+        else if (l_strCat == "item") l_pRec = l_oG.m_oItems.f_Def(l_oE.m_strId);
         if (l_pRec && l_pRec->contains(toms::field::g_pszLooks)) f_TableLooks(l_oG, *l_spO, &(*l_pRec)[toms::field::g_pszLooks]);
         if (l_oE.m_jLook.is_object() && l_oE.m_jLook.contains(toms::field::g_pszLooks)) f_TableLooks(l_oG, *l_spO, &l_oE.m_jLook[toms::field::g_pszLooks]);
         l_oRoot.f_AddChildToLast(l_spO.get(), false);

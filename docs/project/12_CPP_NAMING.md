@@ -255,3 +255,57 @@ ui_names.h. A name in none of the headers is not caught: add it when the code fi
 besides "talk", condition types such as `"runFlagSet"`, the `".title"` / `".desc"` ends of built text keys), and the
 fallback numbers of a field (`0.85f` above): docs/project/13 asks about the numbers; the names move to `game_names.h`
 as each area is next changed.
+
+## 8. A feature is its own object, not more `cGame`
+
+The owner (2026-12-07): "make [the] mini map [have] its own object (class), not implement[ed] in cGame; make a rule:
+if [a] function is too big, make it an object, and most functions should [be] separate from cGame. It should be an
+independent object, but [it] can get/set data from [an] event or [at the] new object's timing (the object may only
+[be made] once, but [its data can be] dynamically assigned)."
+
+- **A feature gets its own class,** not member functions of `cGame`: anything with its own state, settings or drawing
+  (a panel, a map, a system, a brain), and **any function longer than about 80 lines**. It lives in its area's folder
+  (`src/core/game/systems/`, `.../ui/`, ...), named by §3b (`cMiniMap`), with its own `.h` / `.cpp`.
+- **Made once, its data handed in.** The game makes it one time (a `cGame` member, or one it owns) and never makes it
+  again per frame or per floor. What changes is assigned to it: a frame's data (`sMiniMapFrame`), its settings
+  (`f_LoadLook`, `f_ApplySaved`), setters. It does its work at its own times (`f_Update`, `f_Build`, `f_Draw`).
+- **It does not reach into `cGame`.** It reads only what it is handed, and tells the game what happened through an
+  event: a callback it is given (`f_SetOnRangeChanged`) or the event bus (`cEventBus`). The game answers (it saves,
+  plays a sound) unless that is the object's own job.
+- **`cGame` only glues:** it makes the objects, hands each one its data, and answers their events. Its functions that
+  remain stay short.
+- **A test without the game:** an object that runs without `cGame` gets a unit test (`unit.mini_map_test`) and a rule
+  in `tools/test_select.py`.
+- **The existing code:** `cGame` has 473 functions in its `.cpp` files (about 11,000 lines; 504 before the objects
+  below), 26 of them over 80 lines (the longest `f_BuildUiState`, 677 lines).
+  **They move out now, as nodes** (the owner, 2026-12-07: "game.h is too long ... make each object control its own
+  thing"): each part of play (title, main, stage, battle, the overlays) becomes a node that owns its systems, state and
+  resources ([14_GAME_NODES.md](14_GAME_NODES.md)); the main screen was the first.
+- **The first one:** the mini map, `toms::cMiniMap` (`src/core/game/systems/mini_map.h`, 2026-12-07; docs/gameplay/29
+  §3b). `cGame` keeps `m_oMiniMap`, `f_MiniMapFrame` (the floor it is handed) and `f_SaveMiniMapNow` (its range
+  event's answer).
+- **The second:** System > Debug: gameplay, `toms::cGameplayDebug` (`src/core/game/systems/gameplay_debug.h`,
+  2026-12-07): the view's settings (the first-person camera, the hero, the see-through walls, the fog), their
+  defaults from `stage3d.json`, Save (only the changes) and Set all to default, and its window. `cGame` reads the
+  settings from it, tells it when it switches the view (`f_NoteView`), and answers its events (the view chosen, jump to
+  a floor, reveal / forget the floor) in `f_SetUpGameplayDebug`. About 300 lines left `cGame`.
+- **The third:** the first-person view's arrows on the screen, `toms::cFpPad` (`src/core/game/systems/fp_pad.h`,
+  2026-12-07; docs/gameplay/29 §1): the six buttons, their light, the step arrow held down, and their drawing. `cGame`
+  hands it the screen (`f_FpPadScreen`) and answers its step and turn events (set in `f_LoadStage3D`); the host still
+  calls `f_FpPadAction` (a key lights its button) and `f_FpPadHeldDir`, now a few lines each.
+- **The fourth:** the performance checker's window (F4), `toms::perf::cPerfWindow` (`src/core/engine/perf_window.h`,
+  2026-12-07; docs/engine/25): its text size, its numbers and its drawing, out of `cGameSession`. The host hands it the
+  profiler each frame; its close button turns the game's setting off through its event (`f_SetOnClose`).
+- **The fifth:** a monster attack's beat, `toms::cAttackMoment` (`src/core/game/systems/attack_moment.h`, 2026-12-07;
+  docs/gameplay/27 §2): its state (out of `sCombatState`), its rules from `battle.json` `"attackMoment"`, its phases on
+  its own clock, the guard and the dodge swipe, the monster's pose, the hero's step and the marks on the screen. The
+  game hands it what it needs as parameters (`f_Start(foe, its attacks, rng, reduce effects)`, `f_Step(dt, the foe
+  gone, the foe down)`, `f_Guard(parry ms)`, `f_BuildUi(frame, ui)`) and answers its events (`f_SetOnEvent`: a sound,
+  a feel, the impact, the end) in `f_OnAttackMomentEvent`. game_moment.cpp went from 368 to 89 lines.
+- **The sixth:** the player's numbers, four objects (2026-12-07): `toms::cItemBook` (`item_book.h`, data/items.json:
+  an item's type, price, stats, name; what its stats change), `toms::cPlayerStats` (`player_stats.h`, data/stats.json:
+  the attributes, the level-ups, the Status tab's draft), `toms::cWeaponLevels` (`weapon_levels.h`: each weapon's level
+  and EXP) and `toms::cOwnedGear` (`owned_gear.h`: the gear owned and worn). Each is handed the player's numbers and
+  the definitions it works on (`m_oStats.f_GainExp(exp, m_iExp, m_iLv, attrs)`, `m_oGear.f_Equip(id, defs)`) and
+  returns what changed; `cGame` applies it, plays the sound and saves. game_inventory.cpp went from 250 to 134 lines,
+  one test for all four (`unit.inventory_objects_test`).

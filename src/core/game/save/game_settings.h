@@ -58,7 +58,7 @@ struct sGameSettings {
     std::string m_strDownloadFormat = toms::download_format::g_pszWebp;
     // System > Debug: gameplay (docs/gameplay/29 §2): what was changed there, kept from one run to the next: "viewMode",
     // "camera" (its place, "eyeHeight", "back", "pitch", "fov"), "fog" (stage3d.json's fog keys). Empty: stage3d.json's
-    // (Set all to default empties it). Game::f_GameplayDebugToJson writes it, f_ApplyGameplayDebug reads it.
+    // (Set all to default empties it). toms::cGameplayDebug (gameplay_debug.h) writes it (f_Save) and reads it (f_Apply).
     nlohmann::json m_jGameplayDebug = nlohmann::json::object();
     // Settings > Graphics (docs/engine/27): each option's chosen index (toms::gfx::Option), -1 = the device's default
     // (a phone's or a desktop's). Saved under "graphics", only the chosen ones.

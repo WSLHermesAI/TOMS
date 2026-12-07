@@ -25,7 +25,7 @@ nlohmann::json cGame::f_ReadDialogue(const std::string& l_strId) const {
 }
 
 bool cGame::f_Holds(const nlohmann::json& l_jCondition) const {
-    return toms::f_Evaluate(l_jCondition, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped, &m_strCurStage));
+    return toms::f_Evaluate(l_jCondition, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear.f_Equipped(), &m_strCurStage));
 }
 
 // The game's answers to talk_system's questions.
@@ -339,12 +339,12 @@ void cGame::f_RunStoryActions(const nlohmann::json& l_jActions) {
             if (l_strS == "def") return &l_oP.m_iDef;
             if (l_strS == "gold") return &l_oP.m_iGold;
             if (l_strS == "lv") return &l_oP.m_iLv;
-            for (const sAttrDef& l_oA : m_oG.m_vAttrDefs) if (l_oA.m_strId == l_strS) return &l_oP.m_mapAttrs[l_oA.m_strId];   // str, dex, ... (stats.json)
+            for (const sAttrDef& l_oA : m_oG.m_oStats.f_Defs()) if (l_oA.m_strId == l_strS) return &l_oP.m_mapAttrs[l_oA.m_strId];   // str, dex, ... (stats.json)
             return nullptr;
         }
         void f_Note(const std::string& l_strS, int l_iDelta) {
             std::string l_strName = l_strS;
-            for (const sAttrDef& l_oA : m_oG.m_vAttrDefs) if (l_oA.m_strId == l_strS && !l_oA.m_strShortName.empty()) l_strName = l_oA.m_strShortName;
+            for (const sAttrDef& l_oA : m_oG.m_oStats.f_Defs()) if (l_oA.m_strId == l_strS && !l_oA.m_strShortName.empty()) l_strName = l_oA.m_strShortName;
             if (l_strName == l_strS) { std::string l_strUp; for (char l_cC : l_strS) l_strUp += (char)std::toupper((unsigned char)l_cC); l_strName = l_strUp; }
             m_oG.m_vNotifications.push_back({l_strName + (l_iDelta >= 0 ? " +" : " ") + std::to_string(l_iDelta), 3200});
         }
@@ -368,7 +368,7 @@ void cGame::f_RunStoryActions(const nlohmann::json& l_jActions) {
         bool f_Give(const std::string& l_strItem, int l_iCount) override {
             if (l_strItem.empty()) return false;
             for (int l_iI = 0; l_iI < l_iCount; ++l_iI) m_oG.f_ReceiveItem(l_strItem);
-            std::string l_strName = m_oG.f_ItemName(l_strItem);
+            std::string l_strName = m_oG.m_oItems.f_Name(l_strItem, m_oG.m_oLocale);
             if (l_iCount > 1) l_strName += " x" + std::to_string(l_iCount);
             m_oG.m_vNotifications.push_back({toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::text::g_pszEventGotItem), {{toms::field::g_pszItem, l_strName}}), 3800});
             return true;
@@ -379,7 +379,7 @@ void cGame::f_RunStoryActions(const nlohmann::json& l_jActions) {
             if (l_pKey) { if (*l_pKey < l_iCount) return false; *l_pKey -= l_iCount; return true; }
             if ((int)std::count(l_oP.m_vInv.begin(), l_oP.m_vInv.end(), l_strItem) < l_iCount) return false;
             for (int l_iI = 0; l_iI < l_iCount; ++l_iI) l_oP.m_vInv.erase(std::find(l_oP.m_vInv.begin(), l_oP.m_vInv.end(), l_strItem));
-            m_oG.m_vNotifications.push_back({toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::text::g_pszEventGaveItem), {{toms::field::g_pszItem, m_oG.f_ItemName(l_strItem)}}), 3200});
+            m_oG.m_vNotifications.push_back({toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::text::g_pszEventGaveItem), {{toms::field::g_pszItem, m_oG.m_oItems.f_Name(l_strItem, m_oG.m_oLocale)}}), 3200});
             return true;
         }
         void f_SetVar(const std::string& l_strV, int l_iValue) override {
@@ -486,7 +486,7 @@ void cGame::f_StartWeaponTrial() {
 
 void cGame::f_TryWeapon(const std::string& l_strWeaponId) {
     if (!m_mapEquipmentDefs.count(l_strWeaponId)) return;
-    m_oEquipped.m_strWeaponId = l_strWeaponId;   // worn for the trial; owned only when chosen
+    m_oGear.f_Equipped().m_strWeaponId = l_strWeaponId;   // worn for the trial; owned only when chosen
     f_EndDialogue();
     m_oArena = sArena{};
     m_oArena.m_bOn = true;
@@ -507,13 +507,13 @@ void cGame::f_EndWeaponTrialFight() {
 }
 
 void cGame::f_ChooseWeapon() {
-    const std::string l_strChosen = m_oEquipped.m_strWeaponId.empty() ? std::string(m_pszStartingWeapon) : m_oEquipped.m_strWeaponId;
-    m_vGearOwned.clear();              // only the chosen weapon goes with the player
+    const std::string l_strChosen = m_oGear.f_Equipped().m_strWeaponId.empty() ? std::string(m_pszStartingWeapon) : m_oGear.f_Equipped().m_strWeaponId;
+    m_oGear.f_Owned().clear();              // only the chosen weapon goes with the player
     f_OwnGear(l_strChosen, true);
     m_bNewsGear = false;
     m_oRun.f_SetFlag("start.weapon." + l_strChosen);
     f_EndDialogue();
-    m_vNotifications.push_back({f_TrParam(m_oLocale.f_Tr(toms::text::g_pszTrialChosen), toms::field::g_pszName, f_ItemName(l_strChosen)), 3500});
+    m_vNotifications.push_back({f_TrParam(m_oLocale.f_Tr(toms::text::g_pszTrialChosen), toms::field::g_pszName, m_oItems.f_Name(l_strChosen, m_oLocale)), 3500});
     f_MarkProgressDirty();
 }
 
@@ -533,7 +533,7 @@ void cGame::f_RunDialogueAction(const nlohmann::json& l_jAction) {
     if (l_strType == toms::story_action::g_pszOpenStore) { f_EndDialogue(); f_OpenStore(); return; }   // a villager's shop (Pip's)
     if (l_strType == toms::story_action::g_pszOpenSmith) {   // the blacksmith's upgrades (docs/gameplay/30): the main screen's smith panel
         f_EndDialogue();
-        if (m_bMainOpen && f_SmithOpen()) { m_iMainPanel = 4; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+        if (f_MainOpen() && f_SmithOpen()) { m_oMain.f_ShowPanel(toms::eMainPanel::Smith); m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
         else m_vNotifications.push_back({m_oLocale.f_Tr(f_SmithOpen() ? toms::text::g_pszTowerSmithGoMain : toms::text::g_pszTowerSmithLocked), 2500});
         return;
     }
@@ -543,7 +543,7 @@ void cGame::f_RunDialogueAction(const nlohmann::json& l_jAction) {
             for (const auto& l_jId : l_jAction[toms::field::g_pszAmong]) if (l_jId.is_string()) l_vAmong.push_back(l_jId.get<std::string>());
         std::string l_strId = l_jAction.value(toms::field::g_pszId, std::string());
         if (l_strId.empty() && !l_vAmong.empty()) {
-            cGameConditionContext l_oCtx(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped);
+            cGameConditionContext l_oCtx(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear.f_Equipped());
             const toms::sEndingDefinition* l_pE = toms::f_CheckNamedEndings(m_oEndingsTable, l_vAmong, l_oCtx);
             if (l_pE) l_strId = l_pE->m_strId;
         }
@@ -963,10 +963,10 @@ bool cGame::f_Rebirth() {
     m_oPl.m_iKeyYellow = m_oPl.m_iKeyBlue = m_oPl.m_iKeyRed = 0;
     m_oPl.m_vInv.clear();
     f_ResetAttrs();
-    m_oEquipped = toms::sEquippedSet{};
-    m_vGearOwned.clear();
-    m_mapWeaponExp.clear();
-    m_mapWeaponLevel.clear();
+    m_oGear.f_Equipped() = toms::sEquippedSet{};
+    m_oGear.f_Owned().clear();
+    m_oWeaponLevels.f_Exp().clear();
+    m_oWeaponLevels.f_Levels().clear();
     f_OwnGear(m_pszStartingWeapon, true);
 
     m_strActiveEndingId.clear();

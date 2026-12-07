@@ -57,6 +57,14 @@ An empty **Answer** means not decided: nothing happens for that row, and its rec
 | **Q107** Keyboard for the direction plays on the desktop? | mouse only | arrow keys / WASD, diagonals with two keys |  | desktop input | [22](../gameplay/22_MEMORY_BLADE_AND_SIGIL_CHAIN.md) §6 |
 | **Hard-coded names: fallback numbers.** A field's fallback in code (`value(toms::field::g_pszDark, 0.85f)`: `0.85f` is used when battle.json has no `dark`). Make each one a named constant too, or put every default in the data file so the code has none? | Fallbacks stay numbers in the code | Put the defaults in the data files (battle.json already holds most); the code keeps one safe fallback per field |  | the no-hard-coded-names rule | [12](12_CPP_NAMING.md) §7 |
 
+## 1b. The code's structure
+
+| Question | Default | Yours | Answer | Waits on it | Where |
+|---|---|---|---|---|---|
+| **The nodes' order:** move battle first, then the stage (with its 2D and 3D views), then title, the overlays, the UI? | battle, stage, title, overlays, UI | battle first: the largest, and the one you named; the stage second |  | the next node | [14](14_GAME_NODES.md) §5 |
+| **A left node's resources:** freed as soon as a Discard node is left (now), or left to the cache's budget (64 MB)? | at once | at once for Discard nodes; the battle and the stage keep theirs, so a fight never reloads |  | the nodes' resources | [14](14_GAME_NODES.md) §2 |
+| **A render thread (desktop):** bgfx already records every draw call into its own command buffer, and `bgfx::frame()` hands it to the GPU; today it does that on the game's thread (`bgfx_host.cpp` calls `bgfx::renderFrame()` before `init`). Give bgfx its own render thread, so the GPU work of frame N overlaps the update of frame N+1? | one thread: no change | not yet: first see in F4 (`frame.present`, the render sections) whether the GPU submit is a real share of a frame on a phone-class PC; if it is, the main thread keeps SDL's window and `bgfx::renderFrame()`, a second thread runs `cGameSession::f_Frame` + `bgfx::frame()` (one frame more latency; the web stays one thread) |  | a slow frame on the desktop | [engine 25](../engine/25_PERFORMANCE.md) |
+
 ## 2. Already in the game with my proposal: answer only to change it
 
 These were not answered, so the proposal was built. Nothing waits on them.

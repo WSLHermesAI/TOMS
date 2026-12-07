@@ -31,12 +31,12 @@ toms::sRunSaveData cGame::f_RunSaveFromState() const {
     l_oR.m_oPlayer.m_vInv = m_oPl.m_vInv;
     l_oR.m_oPlayer.m_mapAttrs = m_oPl.m_mapAttrs;
     l_oR.m_oPlayer.m_iAttrPoints = m_oPl.m_iAttrPoints;
-    l_oR.m_oPlayer.m_vGear = m_vGearOwned;
-    l_oR.m_oPlayer.m_mapWeaponExp = m_mapWeaponExp;
-    l_oR.m_oPlayer.m_mapWeaponLevel = m_mapWeaponLevel;
+    l_oR.m_oPlayer.m_vGear = m_oGear.f_Owned();
+    l_oR.m_oPlayer.m_mapWeaponExp = m_oWeaponLevels.f_Exp();
+    l_oR.m_oPlayer.m_mapWeaponLevel = m_oWeaponLevels.f_Levels();
     l_oR.m_oPlayer.m_bHasWeaponLevel = true;
     l_oR.m_oPlayer.m_iCrystals = m_oPl.m_iCrystals;
-    l_oR.m_oPlayer.m_strWeapon = m_oEquipped.m_strWeaponId; l_oR.m_oPlayer.m_strArmor = m_oEquipped.m_strArmorId; l_oR.m_oPlayer.m_strTalent = m_oEquipped.m_strTalentId;
+    l_oR.m_oPlayer.m_strWeapon = m_oGear.f_Equipped().m_strWeaponId; l_oR.m_oPlayer.m_strArmor = m_oGear.f_Equipped().m_strArmorId; l_oR.m_oPlayer.m_strTalent = m_oGear.f_Equipped().m_strTalentId;
     l_oR.m_mapEntityStatus = m_mapEntityStatus;
     for (const auto& [l_strId, l_vSeen] : m_mapFogSeen) {   // the floors' fog (docs/gameplay/28)
         const int l_iW = f_FogSeenWidth(l_strId);
@@ -142,14 +142,14 @@ void cGame::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSa
     f_ResetAttrs();                                  // a save from before the attributes: base + levels
     for (const auto& [l_strK, l_iV] : l_oR.m_oPlayer.m_mapAttrs) m_oPl.m_mapAttrs[l_strK] = l_iV;
     m_oPl.m_iAttrPoints = std::max(0, l_oR.m_oPlayer.m_iAttrPoints);
-    m_mapAttrDraft.clear();   // a draft belongs to the run it was made in
-    m_vGearOwned.clear();
-    for (const std::string& l_strG : l_oR.m_oPlayer.m_vGear) if (m_mapEquipmentDefs.count(l_strG)) m_vGearOwned.push_back(l_strG);
-    m_oEquipped = toms::sEquippedSet{};
-    m_mapWeaponExp = l_oR.m_oPlayer.m_mapWeaponExp;
-    m_mapWeaponLevel = l_oR.m_oPlayer.m_mapWeaponLevel;
+    m_oStats.f_Draft().clear();   // a draft belongs to the run it was made in
+    m_oGear.f_Owned().clear();
+    for (const std::string& l_strG : l_oR.m_oPlayer.m_vGear) if (m_mapEquipmentDefs.count(l_strG)) m_oGear.f_Owned().push_back(l_strG);
+    m_oGear.f_Equipped() = toms::sEquippedSet{};
+    m_oWeaponLevels.f_Exp() = l_oR.m_oPlayer.m_mapWeaponExp;
+    m_oWeaponLevels.f_Levels() = l_oR.m_oPlayer.m_mapWeaponLevel;
     if (!l_oR.m_oPlayer.m_bHasWeaponLevel)   // a save from before the smith: the levels its EXP had reached stay (docs/gameplay/30)
-        for (const auto& [l_strK, l_iExp] : m_mapWeaponExp) m_mapWeaponLevel[l_strK] = f_WeaponExpLevel(l_strK);
+        for (const auto& [l_strK, l_iExp] : m_oWeaponLevels.f_Exp()) m_oWeaponLevels.f_Levels()[l_strK] = m_oWeaponLevels.f_ExpLevel(l_strK, m_oWeaponPlay.f_Get(l_strK));
     for (const std::string& l_strG : {l_oR.m_oPlayer.m_strWeapon, l_oR.m_oPlayer.m_strArmor, l_oR.m_oPlayer.m_strTalent})
         if (!l_strG.empty()) f_OwnGear(l_strG, true);          // worn gear is owned gear, even in a hand-edited save
     m_bNewsGear = m_bNewsEvents = false;

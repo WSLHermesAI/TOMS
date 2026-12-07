@@ -32,7 +32,7 @@
   （`scenario.walk_numpad`）。
 - **所有走路的按鍵都來自 `assets/data/keymap.json`**（擁有者 2026-12-02：「不要把按鍵寫死在遊戲 UI 按鈕上，做一個按鍵對應檔」），
   `"walk"` 區：每個動作（`forward`、`back`、`left`、`right`、`turnLeft`、`turnRight`；`toms::walk_action`）與它的按鍵名稱，目前是
-  `up w kp8`、`down s kp2`、`left a kp4`、`right d kp6`、`q kp7`、`e kp9`。每個畫面按鈕屬於一個動作（`FpPadButton::m_pszAction`）；
+  `up w kp8`、`down s kp2`、`left a kp4`、`right d kp6`、`q kp7`、`e kp9`。每個畫面按鈕屬於一個動作（`toms::sFpPadButton::m_pszAction`）；
   該動作的按鍵會讓它亮起（`Game::f_FpPadAction`）。主程式讀一次對應（`GameSession::f_LoadKeyMap`）；按鍵名稱是同一張表
   `f_KeyFromName`（game_session.cpp），和情境的 `"keys"` 共用；不認得的名稱會寫在 log（`[keymap] walk forward: no key named ...`）。
   選單自己的按鍵（方向鍵、Enter、切換分頁的 Q / E）不在其中。
@@ -48,7 +48,7 @@
 `"gameplayDebug"` 是玩家自己的：**Save 只保存與 `stage3d.json` 不同的數值**（擁有者，2026-12-05：「it should have a default
 setting file and if player change it create a player current setting not make hard code in the game」），所以之後
 `stage3d.json` 的改變，玩家沒改過的數值都會套用；全部是預設值時它是空的。選了非預設的鏡頭位置時，只保存與該位置不同的數值。
-鏡頭的數值只來自 `stage3d.json`（`cGame::f_FpCameraOfPreset`；缺少的會記錄在 log）。**Font size**（x0.75–x4；擁有者：「手機上字太小看不清楚」）
+鏡頭的數值只來自 `stage3d.json`（`toms::cGameplayDebug::f_CameraOfPlace`；缺少的會記錄在 log）。**Font size**（x0.75–x4；擁有者：「手機上字太小看不清楚」）
 調整 ImGui 視窗的文字大小：視窗跟著變大、保持在畫面內，比畫面高時可捲動。效能檢查不保留（F4）。情境不論存了什麼都從 `stage3d.json` 的數值開始；情境的 `"gameplayDebug"` 代表已存的設定
 （`scenario.walk_saved_debug`）。
 
@@ -100,12 +100,12 @@ setting file and if player change it create a player current setting not make ha
 - **北方朝上**，英雄在中間：第一人稱時是指向他面對方向的箭頭，俯視時是一個點。
 - **範圍：** 他四周各 `radius` 格（5：11 × 11）。**小地圖下方的 − 與 + 按鈕**（擁有者 2026-12-02）讓它小／大一格（1–15；
   按下的按鈕亮金色一下，到盡頭時變暗），立刻寫入 `settings.json`（`"gameplayDebug"` 的 `"miniMap"`，只有它：視窗的其他改變仍等 Save）。
-  也可用 **除錯：遊戲 > Mini map / Mini map range**。點小地圖或它的按鈕不會走到後面的地板（`Game::f_MiniMapPress`）。
+  也可用 **除錯：遊戲 > Mini map / Mini map range**。點小地圖或它的按鈕不會走到後面的地板（`toms::cMiniMap::f_Press`）。
 - **只顯示迷霧中看過的格子**（[28](28_STAGE_FOG.md)）：牆是淺石色、地面暗色，其餘暗色（沒有迷霧時全部顯示）。門是鑰匙顏色的橫條；
   樓梯是金色往上的三角形或藍色往下的三角形。
 - **所有怪物、物品、人物與事件都是問號**（大型怪物：在牠中間的格子）：只知道那裡有東西，不知道是什麼。門和格子一起畫。
 - `stage3d.json` 的 `"miniMap"`：`on`、`radius`、`size`（邊長，設計像素：200）、`x`、`y`（左上角：16、120）、`alpha`（0.85）。
-  由 `Game::f_DrawMiniMap`（game_walk3d.cpp）在樓層精靈之後畫出；顏色是線性值，和精靈的混色方式一致。
+  由 `toms::cMiniMap`（`systems/mini_map.h`，獨立的物件；docs/project/12 §8）在樓層精靈之後畫出；顏色是線性值，和精靈的混色方式一致。
 - `scenario.walk_minimap`：F01 第一人稱，轉向並走三步後；`"miniMapMarks": [3, 3]`，畫出的問號數。`scenario.walk_minimap_zoom`：按 + 兩次、− 一次：`"miniMapRadius": 6`，英雄仍在原地。
 
 - **走過的格子是綠色**（擁有者 2026-12-02：「小地圖把走過的格子標成綠色，讓玩家知道該往哪走」）：英雄站過的每一格，每層各自記錄
@@ -140,10 +140,12 @@ setting file and if player change it create a player current setting not make ha
 ## 5. 程式碼
 
 - `game_walk3d.cpp`：`f_Walk3DCamera`（第一人稱鏡頭）、`f_Walk3DWallHeight`、`f_MoveByArrow`、`f_FpTurn`，
-  箭頭 `f_FpPadButtons` / `f_FpPadPress` / `f_DrawFpPad`，`f_SetFirstPerson`。
+  `f_SetFirstPerson`。
+- `systems/fp_pad.h`（`toms::cFpPad`，獨立的物件；docs/project/12 §8）：畫面上的箭頭（`f_Buttons`、`f_Press`、
+  `f_HeldDir`、`f_LightAction`、`f_Draw`）；它透過事件告訴遊戲走一步或轉向。
 - `game_input.cpp`：按鍵、按住重複（`game.cpp`）與點擊移動都經過 `f_MoveByArrow`。畫面上的按壓先交給箭頭
   （`f_HandleTouch`）。
-- `game_walk3d.cpp`：`f_LoadFpCamera`、`f_CycleFpCamera`（鏡頭）；`f_Walk3DCamera` 中的背後牆壁處理。
+- `systems/gameplay_debug.h`（`toms::cGameplayDebug`，獨立的物件；docs/project/12 §8）：鏡頭（`f_LoadCamera`、`f_CameraOfPlace`）、迷霧設定、Save 與 Set all to default、視窗。`game_walk3d.cpp`：`f_Walk3DCamera` 中的背後牆壁處理。
 - `game_scene_draw.cpp`：F1 > View。`game_scenario.cpp`：`"viewMode"`，以及預期 `"facing"`（0 北 .. 3 西）與 `"at"`
   （[x, y]，英雄的格子）。第一人稱時，`"walk3d"` 檢查點擊他前方的一格。
 

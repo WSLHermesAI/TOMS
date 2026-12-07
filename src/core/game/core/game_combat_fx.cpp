@@ -32,18 +32,13 @@ void cGame::f_ShowBanner(const std::string& l_strText, const std::string& l_strK
 }
 
 void cGame::f_LoadBattleFxFile() {
-    if (!m_spBattleFxFile && !m_bBattleFxTried && m_upRes) {   // once: without the file the battle has no particles
-        m_bBattleFxTried = true;
-        auto l_spF = m_upRes->f_Get<toms::res::cParticleRes>(m_pszBattleFxFile);
-        if (l_spF->f_Ok()) m_spBattleFxFile = l_spF;
-        else std::fprintf(stderr, "[battle] %s: %s\n", m_pszBattleFxFile, l_spF->f_Error().c_str());
-    }
+    if (m_upRes) m_oBattle.f_LoadFx(*m_upRes, m_pszBattleFxFile);   // the battle node holds it (once; docs/project/14)
 }
 
 const toms::sWeaponFx* cGame::f_BattleWeaponFx(bool l_bTop) const {
-    const std::string l_strKey = f_WeaponKey();
-    const int l_iLv = l_bTop ? std::numeric_limits<int>::max() : f_WeaponLevel(l_strKey);
-    if (const toms::sWeaponFx* l_pF = toms::f_WeaponFxEntry(f_WeaponPlayOf(l_strKey), l_iLv)) return l_pF;
+    const std::string l_strKey = m_oGear.f_WeaponKey();
+    const int l_iLv = l_bTop ? std::numeric_limits<int>::max() : m_oWeaponLevels.f_Level(l_strKey);
+    if (const toms::sWeaponFx* l_pF = toms::f_WeaponFxEntry(m_oWeaponPlay.f_Get(l_strKey), l_iLv)) return l_pF;
     return toms::f_WeaponFxEntry(m_oWeaponPlay.f_Get("default"), l_iLv);   // a weapon without its own: the default's
 }
 

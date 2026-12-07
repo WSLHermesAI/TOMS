@@ -19,7 +19,7 @@ by chance**, each monster with its own list, some items for a weapon family's up
 - A weapon's **level** is stored per weapon (`m_mapWeaponLevel`, saved as `player.weaponLevel`); with no entry it is Lv 1.
   The level sets the combo points, the stats and the effects, as before (`Game::f_WeaponLevel`).
 - Its **EXP** still comes from the monsters beaten (`enemies.json` `weaponExp`). When the EXP reaches what the next
-  level needs, the weapon is **ready** (`f_WeaponReady`): the result screen says "{name} 可以升到 Lv{n}：到鐵匠鋪升級",
+  level needs, the weapon is **ready** (`cWeaponLevels::f_Ready`): the result screen says "{name} 可以升到 Lv{n}：到鐵匠鋪升級",
   and the gear menu shows it on the "to next" line.
 - **EXP past the next level's need is thrown away** (`f_GainWeaponExp`; training is capped too).
   `data/weapon_upgrade.json` `"keepExtraExp": true` keeps it instead.

@@ -134,6 +134,13 @@ inline constexpr const char g_pszGreat[]   = "great";
 inline constexpr const char g_pszPerfect[] = "perfect";
 }  // namespace tier
 
+// A boss's tier (enemies.json "bossTier"): picks the battle's music (battle.json "music" "boss"), the highest wins.
+namespace boss_tier {
+inline constexpr const char g_pszMini[]  = "mini";
+inline constexpr const char g_pszStage[] = "stage";
+inline constexpr const char g_pszFinal[] = "final";
+}  // namespace boss_tier
+
 // A banner's kind (f_ShowBanner).
 namespace banner {
 inline constexpr const char g_pszLine[]     = "line";
@@ -254,7 +261,11 @@ inline constexpr const char g_pszTalk[] = "talk";
 
 // A test scenario's scene (tests/scenarios/*/scenario.json "scene"; docs/gameplay/08).
 namespace scene {
-inline constexpr const char g_pszTalk[] = "talk";
+inline constexpr const char g_pszTalk[]      = "talk";
+inline constexpr const char g_pszTitle[]     = "title";       // the title screen as the game starts
+inline constexpr const char g_pszStage[]     = "stage";       // walking a floor (the default)
+inline constexpr const char g_pszBattle[]    = "battle";
+inline constexpr const char g_pszBattleWon[] = "battleWon";   // a battle, then won
 }  // namespace scene
 
 // A stair's direction (stair links "dir").
@@ -282,6 +293,7 @@ inline constexpr const char g_pszPool[]            = "pool_";
 inline constexpr const char g_pszCage[]            = "cage:";   // a floor's cage round a villager: "cage:blacksmith" (docs/gameplay/30 §2)
 inline constexpr const char g_pszNpc[]             = "npc:";
 inline constexpr const char g_pszMonster[]         = "monster:";   // a floor's monster: "monster:slime"
+inline constexpr const char g_pszKeyItem[]         = "key_";       // a key item's id: "key_yellow" (its type is "key" unless items.json says)
 }  // namespace key_prefix
 
 // A monster attack's beat (docs/gameplay/27 §2): what the player answers with, the monster's pose, a way.
@@ -313,6 +325,15 @@ inline constexpr const char g_pszCleared[] = "cleared";
 inline constexpr const char g_pszNext[]    = "next";
 inline constexpr const char g_pszLocked[]  = "locked";
 }  // namespace tower_state
+
+// The game's nodes (docs/project/14_GAME_NODES.md): each part of play, by name in the node tree.
+namespace node {
+inline constexpr const char g_pszGame[]   = "game";     // the root (cGame)
+inline constexpr const char g_pszTitle[]  = "title";
+inline constexpr const char g_pszMain[]   = "main";     // the main screen outside the tower (cMainScreenNode)
+inline constexpr const char g_pszStage[]  = "stage";    // walking a floor, 2D or 3D
+inline constexpr const char g_pszBattle[] = "battle";   // a fight on that floor (a child of the stage)
+}  // namespace node
 
 // A part of the game in the web's file list (files.json "needs", tools/web/file_plan.py; docs/engine/26 §3): the files
 // it needs, downloaded before it shows.
@@ -389,6 +410,8 @@ namespace item_type {
 inline constexpr const char g_pszStory[]    = "story";      // a gate's key: nothing to use
 inline constexpr const char g_pszMaterial[] = "material";   // the smith's upgrades need it; the store buys it
 inline constexpr const char g_pszJunk[]     = "junk";       // only for selling
+inline constexpr const char g_pszKey[]      = "key";        // a door key: used as soon as it is got
+inline constexpr const char g_pszConsumable[] = "consumable";   // the default: kept in the bag, used from it
 }  // namespace item_type
 
 }  // namespace toms

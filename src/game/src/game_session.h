@@ -7,6 +7,7 @@
 #pragma once
 #include "canvas.h"   // toms::Canvas -- the design canvas for the screen
 #include "imgui_bgfx.h"
+#include "perf_window.h"   // toms::perf::cPerfWindow -- the performance checker's window (F4)
 
 #include <chrono>
 #include <array>
@@ -108,7 +109,8 @@ public:
     void f_Stop();                       // frees the Game and every GPU handle it owns
     bool f_Running() const { return m_upGame != nullptr; }
 
-    // Advances and draws one frame into the bgfx views (does NOT call bgfx::frame()).
+    // One frame: update (the game's clocks, the keys, the pointer), then render (the 3D scene, the game, the UI, ImGui,
+    // the HUD), recorded into the bgfx views; the host's bgfx::frame() submits them (f_Frame does NOT call it).
     // Returns false when the game asks to quit (Escape on the title menu).
     bool f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
 
@@ -124,8 +126,6 @@ public:
 
     bool m_bShowDebugOverlay = false;     // F1
     bool m_bShowStylingSpike = false;     // F2
-    float m_fPerfFontScale = 1.0f;        // its text size: Ctrl + / Ctrl -, or its A- / A+ buttons
-    float m_fPerfWindowScale = 0.0f;      // the text size the window was last sized for (0: never)
     bool m_bShowHud = false;              // F3: FPS, backend, sprite batch path (--fps starts with it on)
 
     // Asset folder resolution: env ASSET_DIR, else assets/media (baked in at build time).
@@ -136,6 +136,30 @@ public:
 
 private:
     bool f_KeyPressed(const sInputState& l_oIn, eKey l_eK);
+    // ---- one frame (f_Frame): update, then render
+    struct sFrameKeys {   // this frame's edges of the keys most screens read (each key is read once a frame)
+        bool m_bUp = false, m_bDown = false, m_bLeft = false, m_bRight = false;   // the arrows or W A S D
+        bool m_bEnter = false, m_bSpace = false, m_bEsc = false;
+        bool m_bAny = false;   // any key just pressed (not F3, F4, Ctrl, + / -): "press any key" after a win
+    };
+    struct sSceneShown { bool m_bShown = false, m_bComing = false; };   // a 3D scene: drawn this frame; still loading
+    sFrameKeys f_FrameKeys(const sInputState& l_oIn);
+    bool f_ReadKeys(const sInputState& l_oIn, int l_iDtMs);                        // false: quit (Escape on the title)
+    void f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs);                    // F3, F4, F5, F8, Ctrl + / -
+    bool f_KeysTitle(const sFrameKeys& l_oK);
+    void f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK);            // F1, F2, Escape, Tab, Q / E, C
+    void f_KeysWalk(const sInputState& l_oIn);                                     // data/keymap.json "walk"
+    void f_KeysConfirm(const sFrameKeys& l_oK);                                    // Enter / Space, any key after a win
+    void f_KeysBattle(const sInputState& l_oIn, const sFrameKeys& l_oK);           // F, G, H, the arrows
+    void f_KeysScreens(const sInputState& l_oIn, const sFrameKeys& l_oK, bool l_bStoreWasOpen);   // I, B, the menu, the store
+    void f_ReadPointer(const sInputState& l_oIn);
+    void f_PointerToBattle(const sInputState& l_oIn, bool l_bOnGame, float l_fBx, float l_fBy);
+    void f_DragList(const sInputState& l_oIn, bool l_bOnGame, float l_fBy);
+    void f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    void f_BuildDebugWindows(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);   // ImGui
+    sSceneShown f_RenderBattleStage(bool l_bTitleScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    sSceneShown f_RenderWalkStage(bool l_bOtherScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    void f_RenderUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     // data/keymap.json "walk": each action's keys (toms::walk_action::g_arrAll's order), read when the game is loaded
     std::array<std::vector<eKey>, 6> m_arrWalkKeys;
     void f_LoadKeyMap();
@@ -149,8 +173,9 @@ private:
     double m_dHudClock = -1, m_dHudFps = 0, m_dHudMs = 0;
     int m_iHudFrames = 0;
     void f_DrawHud();
-    void f_DrawPerfWindow();              // F4 (ImGui)
-    void f_StepPerfFont(int l_iSteps);    // its text: +1 a step larger, -1 smaller
+    // The performance checker's window (F4; docs/engine/25): its own object, made once with the session; drawn when the
+    // game's setting shows it, handed the profiler each frame; its ✕ turns the setting off (set in f_Start).
+    toms::perf::cPerfWindow m_oPerfWindow;
     void f_NameViews();                   // bgfx view names, for the GPU's per-view times
 public:
     // The host, after bgfx::frame(): the frame's GPU numbers to the performance checker (docs/engine/25).

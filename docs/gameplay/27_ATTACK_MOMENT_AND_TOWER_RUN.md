@@ -97,7 +97,8 @@ the rules read from battle.json (`CombatRules`). The game asks it each frame and
 damage), split by area: `game_combat.cpp` (the fight's flow: start, frame, win/lose, target), `game_combat_foes.cpp`
 (the monsters: moves, clocks, attacks, events), `game_combat_hero.cpp` (the hero's attacks and hits),
 `game_combat_fx.cpp` (effects and sounds), `game_combat_rig.cpp` (the fighters' clips), `game_combat_3d.cpp` (the 3D
-stage), and `game_moment.cpp` (the attack beat).
+stage), and `game_moment.cpp` (the attack beat's glue; the beat itself is `toms::cAttackMoment`,
+`systems/attack_moment.h`).
 
 ### 2.3 The answers
 
@@ -284,11 +285,11 @@ The owner's answers (§5, §7: "all use yours") are built, all of §4's steps. W
 
 | What | Built | Where to change it |
 |---|---|---|
-| **The attack beat** (§2.1–2.2) | every monster attack except a special (cells), a guard move, a volley's next hit and the tutorial's lessons: the camera in (0.3 s), the monster's pose and the answer (0.5 s), the hit or dodge, the result (0.5 s; a dodge 0.25 s); everything else waits; a play running is cut off (its hits count), a held pull let go | `battle.json` `"attackMoment"` (`zoomMs`, `zoom`, `answerMs`, `shapeMs`, `tapsMs`, `waveMs`, `resultMs`, `dodgeResultMs`, `backMs`, `swipeMin`, `tapWindowMs`, `stepPx`, `default`, `off`); code: `game_moment.cpp` |
+| **The attack beat** (§2.1–2.2) | every monster attack except a special (cells), a guard move, a volley's next hit and the tutorial's lessons: the camera in (0.3 s), the monster's pose and the answer (0.5 s), the hit or dodge, the result (0.5 s; a dodge 0.25 s); everything else waits; a play running is cut off (its hits count), a held pull let go | `battle.json` `"attackMoment"` (`zoomMs`, `zoom`, `answerMs`, `shapeMs`, `tapsMs`, `waveMs`, `resultMs`, `dodgeResultMs`, `backMs`, `swipeMin`, `tapWindowMs`, `stepPx`, `default`, `off`); code: `toms::cAttackMoment` (`systems/attack_moment.h`), its glue `game_moment.cpp` |
 | **The gap between attacks** (Q127) | every monster's, times 2 (its specials keep theirs) | `battle.json` `"attackGapScale"` |
 | **The answers** (§2.3) | guard (a press in the window; in its last `parryMs` a parry), dodge (a swipe its way), tap (as the ring closes), taps (N), shape (a gesture), move (a swipe a wave; each wave not dodged its share of the damage); "can't dodge" and "can't guard" signs | each monster's `enemies.json` `"attacks"`: `answer`, `dodge`, `pose`, `tell`, `noDodge`, `noGuard`, `need`, `shape`, `waves`, `answerMs`, `chance` |
 | **Each monster's attacks** (§2.4) | 96 monsters: a small one (body 1) one fixed attack (a tap, or a lunge with its way shown); body 2–3 several at random with no way shown (lunge → swipe right, low sweep → up, high swing → down, slam → guard only), casters magic waves, body 3 also taps and a circle; bosses all of them, a slam that can't be dodged and a high swing that can't be guarded | `python tools/make_monster_attacks.py` writes them (re-run after changing its rules), or edit a monster's line by hand |
-| **The poses** (§2.6, Q131) | made in code from the monster's picture (2D and the 3D stage): lunge, slam, sweep_low, sweep_high, cast | `Game::f_MomentPose` (game_moment.cpp) |
+| **The poses** (§2.6, Q131) | made in code from the monster's picture (2D and the 3D stage): lunge, slam, sweep_low, sweep_high, cast | `cAttackMoment::f_Pose` (attack_moment.cpp) |
 | **Boss rounds** (§3.3, Q132) | 1, then 2 together, then 4 together (the floor's monster kinds in turn), then the boss; a fight now holds up to 4 (`g_iMaxFoes`), 4 in a row on the screen, closer on the 3D stage | `battle.json` `"gauntlet"` `"rounds"`; `"stages3d"` marks `spacingMany`, `shiftMany`; battle.rcss `.foe.n4` |
 | **The boss's opener** (Q133) | its first move is its first special, paid for, its cells lighting as its introduction ends | `battle.json` `"bossOpensWithSpecial"`, `"openerMs"` |
 | **The main screen** (§6) | after the title (New Game and Continue): the tower painting, the story's chapters as bands (cleared, ready, locked), the hero, crystals, gold, stamina and its next point, the buttons (ranking and heroes dimmed: "coming soon"), "challenge the tower" → the stories → a story's chapters → the climb; the village's open places | `ui/main.rml`, `ui/main.rcss`; the painting `ui/main/tower_bg.png` (`python tools/art/make_main_tower.py --paint 11,22 / --use 22`, ComfyUI) ; code: `game_tower.cpp` |

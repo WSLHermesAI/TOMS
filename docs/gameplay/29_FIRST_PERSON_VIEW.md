@@ -35,7 +35,7 @@ looking is new.
 - **Every walking key comes from `assets/data/keymap.json`** (the owner, 2026-12-02: "not hard code key to game UI button,
   make a key map file"), section `"walk"`: each action (`forward`, `back`, `left`, `right`, `turnLeft`, `turnRight`;
   `toms::walk_action`) with its key names, today `up w kp8`, `down s kp2`, `left a kp4`, `right d kp6`, `q kp7`, `e kp9`.
-  Each screen button belongs to an action (`FpPadButton::m_pszAction`); a key of that action lights it
+  Each screen button belongs to an action (`toms::sFpPadButton::m_pszAction`); a key of that action lights it
   (`Game::f_FpPadAction`). The host reads the map once (`GameSession::f_LoadKeyMap`); the key names are one table,
   `f_KeyFromName` (game_session.cpp), shared with the scenarios' `"keys"`; a name it does not know is said in the log
   (`[keymap] walk forward: no key named ...`). The menus' own keys (their arrows, Enter, Q / E for the tabs) are not in it.
@@ -54,7 +54,7 @@ player's own: **Save keeps only the values that differ from `stage3d.json`** (th
 file, and if [the] player change[s] it, create a player current setting, not hard code in the game"), so a later
 `stage3d.json` change reaches the player for every value they never changed; all at the defaults, it is empty. A camera
 place other than the default one is saved with only its values that differ from that place's. The camera's numbers come
-from `stage3d.json` only (`cGame::f_FpCameraOfPreset`; a missing one is logged). **Font size** (x0.75–x4; the owner: "the font
+from `stage3d.json` only (`toms::cGameplayDebug::f_CameraOfPlace`; a missing one is logged). **Font size** (x0.75–x4; the owner: "the font
 is hard to see on mobile") sizes the ImGui windows' text: the window grows with it, stays on the screen and scrolls when
 taller than it. The perf checker is not kept (F4). A
 scenario starts from `stage3d.json`'s whatever was saved; its `"gameplayDebug"` stands for a saved one
@@ -121,13 +121,13 @@ adjustable". In the walking scene, from above and in first person, a square at t
 - **Its range:** `radius` tiles round him each way (5: 11 × 11). **The − and + buttons under it** (the owner, 2026-12-02)
   make it a tile smaller / bigger (1–15; the button lit gold a moment, dimmed at the end), kept in `settings.json` at once
   (`"gameplayDebug"` `"miniMap"`, alone: the window's other changes still wait for Save). Also **Debug: gameplay > Mini
-  map / Mini map range**. A click on the map or its buttons never walks the floor behind them (`Game::f_MiniMapPress`).
+  map / Mini map range**. A click on the map or its buttons never walks the floor behind them (`toms::cMiniMap::f_Press`).
 - **Only the tiles seen** in the fog ([28](28_STAGE_FOG.md)): walls light stone, the ground dark, the rest dark (with no
   fog, all). Doors as a bar in their key's colour; stairs as a gold triangle up or a blue one down.
 - **Every monster, item, person and event is a question mark** (a big monster: on its middle tile): there is something,
   not what. Doors are drawn with the tiles.
 - `stage3d.json` `"miniMap"`: `on`, `radius`, `size` (its side, design pixels: 200), `x`, `y` (its top left: 16, 120),
-  `alpha` (0.85). Drawn by `Game::f_DrawMiniMap` (game_walk3d.cpp) after the floor's sprites; its colours are linear, as
+  `alpha` (0.85). Drawn by `toms::cMiniMap` (`systems/mini_map.h`, its own object; docs/project/12 §8) after the floor's sprites; its colours are linear, as
   the sprites blend.
 - `scenario.walk_minimap`: F01 in first person after a turn and three steps; `"miniMapMarks": [3, 3]`, the question marks
   it drew. `scenario.walk_minimap_zoom`: + twice and − once: `"miniMapRadius": 6`, the hero still on his tile.
@@ -169,10 +169,12 @@ feel so bad"; "make camera higher and back … adjustable"):
 ## 5. In the code
 
 - `game_walk3d.cpp`: `f_Walk3DCamera` (the first-person camera), `f_Walk3DWallHeight`, `f_MoveByArrow`, `f_FpTurn`,
-  the arrows `f_FpPadButtons` / `f_FpPadPress` / `f_DrawFpPad`, `f_SetFirstPerson`.
+  `f_SetFirstPerson`.
+- `systems/fp_pad.h` (`toms::cFpPad`, its own object; docs/project/12 §8): the arrows on the screen (`f_Buttons`,
+  `f_Press`, `f_HeldDir`, `f_LightAction`, `f_Draw`); it tells the game a step or a turn through its events.
 - `game_input.cpp`: the keys, the hold repeat (`game.cpp`) and click-to-move go through `f_MoveByArrow`. A
   screen press reaches the arrows first (`f_HandleTouch`).
-- `game_walk3d.cpp`: `f_LoadFpCamera`, `f_CycleFpCamera` (the cameras); the wall behind in `f_Walk3DCamera`.
+- `systems/gameplay_debug.h` (`toms::cGameplayDebug`, its own object; docs/project/12 §8): the cameras (`f_LoadCamera`, `f_CameraOfPlace`), the fog's settings, Save and Set all to default, the window. `game_walk3d.cpp`: the wall behind in `f_Walk3DCamera`.
 - `game_scene_draw.cpp`: F1 > View. `game_scenario.cpp`: `"viewMode"`, and the expectations `"facing"` (0 north .. 3 west)
   and `"at"` ([x, y], the hero's tile). In first person, `"walk3d"` checks a click on a tile ahead of him.
 

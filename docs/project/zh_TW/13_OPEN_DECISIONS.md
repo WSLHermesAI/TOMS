@@ -56,6 +56,14 @@
 | **Q107** 桌機的方向類玩法要支援鍵盤嗎？ | 只用滑鼠 | 方向鍵／WASD，斜向用兩個鍵 |  | 桌機操作 | [22](../../gameplay/zh_TW/22_MEMORY_BLADE_AND_SIGIL_CHAIN.md) §6 |
 | **不寫死名稱：預設數值。** 程式中欄位的預設值（`value(toms::field::g_pszDark, 0.85f)`：battle.json 沒有 `dark` 時用 `0.85f`）。每個也改成具名常數，還是把所有預設值放進資料檔、程式裡不留？ | 預設值仍是程式中的數字 | 預設值放進資料檔（battle.json 已有大部分）；程式每個欄位只留一個安全的備用值 |  | 不寫死名稱的規則 | [12](../12_CPP_NAMING.md) §7 |
 
+## 1b. 程式的結構
+
+| 問題 | 預設 | 建議 (Yours) | 回答 (Answer) | 等它的工作 | 位置 |
+|---|---|---|---|---|---|
+| **節點的順序：** 先搬 battle，再 stage（連同它的 2D 與 3D 視角），然後 title、疊加層、UI？ | battle、stage、title、疊加層、UI | 先 battle：最大，也是你點名的；stage 第二 |  | 下一個節點 | [14](../14_GAME_NODES.md) §5 |
+| **離開的節點的資源：** Discard 節點一離開就釋放（現在），或交給快取的預算（64 MB）？ | 立刻 | Discard 節點立刻；battle 與 stage 保留自己的，所以戰鬥不會重新載入 |  | 節點的資源 | [14](../14_GAME_NODES.md) §2 |
+| **渲染執行緒（桌面版）：** bgfx 已經把每個繪製呼叫記錄在它自己的命令緩衝區，由 `bgfx::frame()` 交給 GPU；目前這在遊戲的執行緒上完成（`bgfx_host.cpp` 在 `init` 之前呼叫 `bgfx::renderFrame()`）。要讓 bgfx 有自己的渲染執行緒，讓第 N 幀的 GPU 工作與第 N+1 幀的更新同時進行嗎？ | 單一執行緒：不變 | 暫時不要：先在 F4（`frame.present`、渲染各段）看 GPU 送出在手機等級的 PC 上是否佔一幀的明顯比例；若是，主執行緒保留 SDL 的視窗與 `bgfx::renderFrame()`，第二個執行緒執行 `cGameSession::f_Frame` + `bgfx::frame()`（多一幀延遲；網頁版維持單一執行緒） |  | 桌面版的慢幀 | [engine 25](../../engine/25_PERFORMANCE.md) |
+
 ## 2. 已用我的提案做進遊戲：要改才需回答
 
 這些沒有得到回答，所以照提案做了。沒有工作在等它們。

@@ -12,10 +12,10 @@ void cGame::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     // so the one thing left is the map: click-to-move, or interact on the player's own tile.
     if (!(l_fPx == l_fPx) || !(l_fPy == l_fPy)) return;             // NaN (zero-size canvas)
     if (l_fPx < 0 || l_fPy < 0 || (m_pRen && (l_fPx > (float)m_pRen->f_Width() || l_fPy > (float)m_pRen->f_Height()))) return;   // on the canvas
-    if (l_iPhase == 2) f_FpPadRelease();   // let go: a held arrow stops (even if a fight or a box opened meanwhile)
+    if (l_iPhase == 2) m_oFpPad.f_Release();   // let go: a held arrow stops (even if a fight or a box opened meanwhile)
     if (l_iPhase != 0 || f_ModalActive()) return;
-    if (f_FpPadPress(l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29)
-    if (f_MiniMapPress(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
+    if (m_bFirstPerson && m_bWalk3DOn && m_oFpPad.f_Press(f_FpPadScreen(), l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29 §1)
+    if (m_bWalk3DOn && m_oMiniMap.f_Press(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
     int l_iTx, l_iTy;
     if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) return;
     if (l_iTx == m_oPl.m_iX && l_iTy == m_oPl.m_iY) { f_CancelWalk(); f_Interact(); }
@@ -140,7 +140,7 @@ void cGame::f_MovePlayer(int l_iDx, int l_iDy) {
     };
     if (auto l_itDoorIt = l_mapDoorKeyItem.find(l_cC); l_itDoorIt != l_mapDoorKeyItem.end()) {
         nlohmann::json l_jReq = { {toms::field::g_pszType, "itemHeld"}, {toms::field::g_pszItemId, l_itDoorIt->second}, {toms::field::g_pszCount, 1} };
-        if (!toms::f_Evaluate(l_jReq, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped))) return;
+        if (!toms::f_Evaluate(l_jReq, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear.f_Equipped()))) return;
         f_OpenDoor(l_iNx, l_iNy, l_cC);   // uses the key; the door opens and vanishes; the player stays put this turn
         return;
     }
@@ -273,7 +273,7 @@ void cGame::f_FinishEvent(const std::string& l_strEvId, int l_iDepth) {
 void cGame::f_BumpGate(sEntity& l_oGate) {
     const std::string& l_strKeyId = l_oGate.m_strId;
     auto l_itIt = std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strKeyId);
-    const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszItem, f_ItemName(l_strKeyId)}};
+    const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszItem, m_oItems.f_Name(l_strKeyId, m_oLocale)}};
     if (l_itIt == m_oPl.m_vInv.end()) {
         const std::string l_strMsg = toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszGateLocked), l_mapVars);
         if (m_vNotifications.empty() || m_vNotifications.back().first != l_strMsg) m_vNotifications.push_back({l_strMsg, 3200});

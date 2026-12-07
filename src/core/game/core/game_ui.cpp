@@ -61,7 +61,7 @@ std::string cGame::f_UiSpritesheet() const {
 
 std::vector<std::string> cGame::f_MissingUiSprites() const {
     std::vector<std::string> l_vNames(g_arrSPRITEORDER, g_arrSPRITEORDER + g_iNSPRITES);
-    for (const auto& l_pairKv : m_mapItemDefs) l_vNames.push_back(l_pairKv.second.value(toms::field::g_pszSprite, std::string()));
+    for (const auto& l_pairKv : m_oItems.f_All()) l_vNames.push_back(l_pairKv.second.value(toms::field::g_pszSprite, std::string()));
 
     std::vector<std::string> l_vMissing;
     for (std::string l_strN : l_vNames) {
@@ -94,26 +94,26 @@ void cGame::f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSele
 }
 
 std::string cGame::f_ItemSprite(const std::string& l_strId) const {
-    auto l_itIt = m_mapItemDefs.find(l_strId);
-    return f_UiSprite(l_itIt == m_mapItemDefs.end() ? "coin" : l_itIt->second.value(toms::field::g_pszSprite, std::string("coin.png")));
+    auto l_itIt = m_oItems.f_All().find(l_strId);
+    return f_UiSprite(l_itIt == m_oItems.f_All().end() ? "coin" : l_itIt->second.value(toms::field::g_pszSprite, std::string("coin.png")));
 }
 
 std::string cGame::f_ItemEffectSummary(const std::string& l_strId) const {
     // "HP +40 • ATK +1 • STR +2": the item's stats (data/items.json), in a fixed order, then the
     // attributes of data/stats.json by their short names.
-    const nlohmann::json& l_jEff = f_ItemStats(l_strId);
+    const nlohmann::json& l_jEff = m_oItems.f_Stats(l_strId);
     std::vector<std::string> l_vParts;
     auto l_fnAdd = [&](const std::string& l_strKey, const std::string& l_strLabel) {
         if (l_jEff.contains(l_strKey) && l_jEff[l_strKey].is_number()) {
             int l_iV = l_jEff[l_strKey].get<int>();
-            if (l_iV == 0 && f_IsGearType(f_ItemType(l_strId))) return;   // a worn piece's "atk: 0" says nothing
+            if (l_iV == 0 && f_IsGearType(m_oItems.f_Type(l_strId))) return;   // a worn piece's "atk: 0" says nothing
             l_vParts.push_back(l_strLabel + (l_iV >= 0 ? " +" : " ") + std::to_string(l_iV));
         }
     };
     l_fnAdd(toms::field::g_pszHp, "HP"); l_fnAdd(toms::field::g_pszMaxhp, "Max HP"); l_fnAdd(toms::field::g_pszAtk, "ATK"); l_fnAdd(toms::field::g_pszDef, "DEF");
     l_fnAdd(toms::field::g_pszExp, "EXP"); l_fnAdd(toms::field::g_pszGold, m_oLocale.f_Tr(toms::text::g_pszStatusGold));
-    for (const char* l_pszK : {toms::field::g_pszKeyYellow, toms::field::g_pszKeyBlue, toms::field::g_pszKeyRed}) l_fnAdd(l_pszK, f_ItemName(l_pszK));
-    for (const sAttrDef& l_oA : m_vAttrDefs) l_fnAdd(l_oA.m_strId, l_oA.m_strShortName);
+    for (const char* l_pszK : {toms::field::g_pszKeyYellow, toms::field::g_pszKeyBlue, toms::field::g_pszKeyRed}) l_fnAdd(l_pszK, m_oItems.f_Name(l_pszK, m_oLocale));
+    for (const sAttrDef& l_oA : m_oStats.f_Defs()) l_fnAdd(l_oA.m_strId, l_oA.m_strShortName);
     if (l_jEff.contains(toms::field::g_pszWarp)) l_vParts.push_back("Warp");
     if (l_vParts.empty()) l_vParts.push_back(m_oLocale.f_Tr(toms::text::g_pszInventoryNoEffect));
     std::string l_strOut;
@@ -351,7 +351,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
         // drawBattleRig draws the player instead of battle.rml's pixel picture. The picture is only a fallback for a weapon
         // whose clips could not load: while they are still to load (a battle's first frame) nothing shows, never the
         // old picture for a moment (it flashed before the animated hero and the 3D stage, the owner 2026-11-11).
-        const bool l_bRigTried = m_strBattleRigWeapon == m_oEquipped.m_strWeaponId;
+        const bool l_bRigTried = m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId;
         l_oB.m_bPlayerAnim = !(l_bRigTried && !f_BattleRigReady());
         f_FillGauntletUi(l_oB);   // a boss's sequence: the ladder (battle.rml #gauntlet)
         for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) {   // the monsters (battle.rml .foe)
@@ -436,9 +436,9 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             }
             {   // Battle v3 (docs/gameplay/07 phase 1): the charge, the track with the weapon level's points, the marker
                 toms::sUiCombo& l_oC = l_oB.m_oCombo;
-                const std::string l_strKey = f_WeaponKey();
-                const int l_iLv = f_WeaponLevel(l_strKey);
-                const toms::sWeaponPlay& l_oWp = f_WeaponPlayOf(l_strKey);
+                const std::string l_strKey = m_oGear.f_WeaponKey();
+                const int l_iLv = m_oWeaponLevels.f_Level(l_strKey);
+                const toms::sWeaponPlay& l_oWp = m_oWeaponPlay.f_Get(l_strKey);
                 l_oC.m_bRunning = m_oCs.m_oCombo.f_Running();
                 l_oC.m_bCooling = m_oCs.m_oAtkBar.m_bCooling;
                 l_oC.m_bWaiting = m_oCs.m_oCombo.f_Waiting();
@@ -453,10 +453,10 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                     const int l_iN = toms::f_WeaponLevelEntry(l_oWp, l_iLv).m_iPoints;
                     for (int l_iI = 0; l_iI < l_iN; l_iI++) l_oC.m_vPoints.push_back({100.0f * float(l_iI + 1) / float(l_iN + 1), false});
                 }
-                const std::string l_strName = m_mapEquipmentDefs.count(l_strKey) ? f_ItemName(l_strKey) : l_oL.f_Tr(toms::text::g_pszBattleUnarmed);
+                const std::string l_strName = m_mapEquipmentDefs.count(l_strKey) ? m_oItems.f_Name(l_strKey, m_oLocale) : l_oL.f_Tr(toms::text::g_pszBattleUnarmed);
                 const int l_iNext = toms::f_ExpToNextLevel(l_oWp, l_iLv);
                 int l_iDone = 0;
-                if (auto l_itU = m_mapWeaponExp.find(l_strKey); l_itU != m_mapWeaponExp.end()) {
+                if (auto l_itU = m_oWeaponLevels.f_Exp().find(l_strKey); l_itU != m_oWeaponLevels.f_Exp().end()) {
                     l_iDone = l_itU->second - toms::f_WeaponExpForLevel(l_oWp, l_iLv);
                 }
                 l_oC.m_strLevelText = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleWeaponLevel), toms::field::g_pszName, l_strName), toms::field::g_pszLv, std::to_string(l_iLv)) +
@@ -464,7 +464,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                 l_oC.m_strPrompt = l_oL.f_Tr(l_oC.m_bRunning ? toms::text::g_pszBattleComboPromptRun : toms::text::g_pszBattleComboPrompt);
                 l_oC.m_strButtonLabel = l_oL.f_Tr(l_oC.m_bCooling ? toms::text::g_pszBattleBtnCharging : l_oC.m_bRunning ? toms::text::g_pszBattleComboTap : toms::text::g_pszBattleComboStart);
             }
-            l_oB.m_oDefense = f_PowerBar(toms::f_EffectiveDefenseBar(m_oEquipped, m_mapEquipmentDefs), m_oCs.m_oDefBar, l_oL.f_Tr(toms::text::g_pszBattleDefensePrompt),
+            l_oB.m_oDefense = f_PowerBar(toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_mapEquipmentDefs), m_oCs.m_oDefBar, l_oL.f_Tr(toms::text::g_pszBattleDefensePrompt),
                                  l_oL.f_Tr(m_oCs.m_oDefBar.m_bCooling ? toms::text::g_pszBattleBtnCharging : toms::text::g_pszBattleBtnHoldDefense));
             l_oB.m_bShieldArmed = m_oCs.m_bShieldBanked;
             l_oB.m_strShieldText = m_oCs.m_bShieldBanked
@@ -605,7 +605,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             }
             else if (l_ePlayType != toms::ePlayType::eTRACK || m_oCs.m_oSkill.m_bOn) f_TouchPlayUi(l_oB);
             if (m_oCs.m_iChain > 1) l_oB.m_strChainText = f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain));
-            auto l_vActiveIds = toms::f_EquippedActives(m_oEquipped, m_mapEquipmentDefs);
+            auto l_vActiveIds = toms::f_EquippedActives(m_oGear.f_Equipped(), m_mapEquipmentDefs);
             if (!l_vActiveIds.empty() && toms::f_CanUseActive(l_vActiveIds[0], m_mapActiveDefs, m_oCs.m_mapActiveRuntime, m_oCs.m_oActiveStatus)) {
                 l_oB.m_bActiveReady = true;   // (ActiveDefinition has no display name yet: the id is shown)
                 l_oB.m_strActiveButton = f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleActiveReady), toms::field::g_pszName, l_vActiveIds[0]);
@@ -633,8 +633,8 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             std::snprintf(l_pszSecs, sizeof l_pszSecs, "%.1f", l_oR.m_fSeconds);
             l_oB.m_strResultStats = f_TrParam(f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleResultStats), toms::field::g_pszT, l_pszSecs), toms::field::g_pszC, std::to_string(m_oCs.m_iBestChain)),
                                      "p", std::to_string(m_oCs.m_iPerfects));
-            const toms::sWeaponPlay& l_oWp = f_WeaponPlayOf(l_oR.m_strWeapon);
-            const std::string l_strName = m_mapEquipmentDefs.count(l_oR.m_strWeapon) ? f_ItemName(l_oR.m_strWeapon) : l_oL.f_Tr(toms::text::g_pszBattleUnarmed);
+            const toms::sWeaponPlay& l_oWp = m_oWeaponPlay.f_Get(l_oR.m_strWeapon);
+            const std::string l_strName = m_mapEquipmentDefs.count(l_oR.m_strWeapon) ? m_oItems.f_Name(l_oR.m_strWeapon, m_oLocale) : l_oL.f_Tr(toms::text::g_pszBattleUnarmed);
             l_oB.m_strResultWeapon = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleResultWeapon), toms::field::g_pszName, l_strName), toms::field::g_pszLv, std::to_string(l_oR.m_iLvAfter));
             const int l_iNeed = toms::f_ExpToNextLevel(l_oWp, l_oR.m_iLvAfter);
             const int l_iDone = l_oR.m_iWeaponExp - toms::f_WeaponExpForLevel(l_oWp, l_oR.m_iLvAfter);
@@ -668,7 +668,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                                                     std::to_string(l_oR.m_iLvAfter + 1));
             if (!l_oR.m_vDrops.empty()) {
                 std::string l_strWhat;
-                for (const std::string& l_strId : l_oR.m_vDrops) l_strWhat += (l_strWhat.empty() ? "" : ", ") + f_ItemName(l_strId);
+                for (const std::string& l_strId : l_oR.m_vDrops) l_strWhat += (l_strWhat.empty() ? "" : ", ") + m_oItems.f_Name(l_strId, m_oLocale);
                 l_oB.m_strResultDrops = f_TrParam(l_oL.f_Tr(toms::text::g_pszBattleResultDrops), toms::field::g_pszWhat, l_strWhat);
             }
         }
@@ -744,8 +744,8 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             for (size_t l_nI = 0; l_nI < l_vSell.size(); l_nI++) {
                 toms::sUiStoreItem l_oIt;
                 l_oIt.m_strIcon = f_ItemSprite(l_vSell[l_nI]);
-                l_oIt.m_strName = f_ItemName(l_vSell[l_nI]);
-                l_oIt.m_strDesc = f_ItemDesc(l_vSell[l_nI]);
+                l_oIt.m_strName = m_oItems.f_Name(l_vSell[l_nI], m_oLocale);
+                l_oIt.m_strDesc = m_oItems.f_Desc(l_vSell[l_nI], m_oLocale);
                 l_oIt.m_strStatus = f_TrParam(l_oL.f_Tr(toms::text::g_pszStoreOwned), toms::field::g_pszN, std::to_string(toms::f_CountItem(m_oPl.m_vInv, l_vSell[l_nI])));
                 l_oIt.m_strPrice = std::to_string(f_SellPrice(l_vSell[l_nI]));
                 l_oIt.m_bSelected = (int)l_nI == m_iStoreSel;
@@ -755,14 +755,14 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
         const std::vector<int> l_vIdx = f_StoreTabIndices();
         for (size_t l_nI = 0; l_nI < l_vIdx.size(); l_nI++) {
             const sStoreItemDef& l_oD = m_vStoreItems[l_vIdx[l_nI]];
-            const bool l_bGear = f_IsGearType(f_ItemType(l_oD.m_strId));
-            const bool l_bOwned = l_bGear && std::find(m_vGearOwned.begin(), m_vGearOwned.end(), l_oD.m_strId) != m_vGearOwned.end();
+            const bool l_bGear = f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
+            const bool l_bOwned = l_bGear && std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_oD.m_strId) != m_oGear.f_Owned().end();
             toms::sUiStoreItem l_oIt;
             l_oIt.m_strIcon = f_ItemSprite(l_oD.m_strId);
-            l_oIt.m_strName = f_ItemName(l_oD.m_strId);
-            l_oIt.m_strDesc = f_ItemDesc(l_oD.m_strId);
+            l_oIt.m_strName = m_oItems.f_Name(l_oD.m_strId, m_oLocale);
+            l_oIt.m_strDesc = m_oItems.f_Desc(l_oD.m_strId, m_oLocale);
             l_oIt.m_strEffect = f_ItemEffectSummary(l_oD.m_strId);
-            l_oIt.m_bEquipped = l_bGear && (l_oD.m_strId == m_oEquipped.m_strWeaponId || l_oD.m_strId == m_oEquipped.m_strArmorId || l_oD.m_strId == m_oEquipped.m_strTalentId);
+            l_oIt.m_bEquipped = l_bGear && (l_oD.m_strId == m_oGear.f_Equipped().m_strWeaponId || l_oD.m_strId == m_oGear.f_Equipped().m_strArmorId || l_oD.m_strId == m_oGear.f_Equipped().m_strTalentId);
             l_oIt.m_strStatus = l_bGear ? l_oL.f_Tr(l_oIt.m_bEquipped ? toms::text::g_pszStoreEquipped : toms::text::g_pszStoreTapToEquip)
                              : l_oL.f_Tr(toms::text::g_pszStorePurchasedLabel) + " x" + std::to_string(l_oD.m_iPurchases);
             l_oIt.m_strPrice = l_bOwned ? "-" : std::to_string(l_oD.f_LiveCost());
@@ -828,7 +828,7 @@ void cGame::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
                 case eMainMenuRow::Settings:    l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszMenuSettings); break;
                 case eMainMenuRow::Debug:   // its window over the game (docs/gameplay/29 §2): on / off
                     l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszMenuDebugGameplay);
-                    l_oR.m_strSub = l_oL.f_Tr(m_bGameplayDebugShown ? toms::text::g_pszSystemOn : toms::text::g_pszSystemOff);
+                    l_oR.m_strSub = l_oL.f_Tr(m_oGameplayDebug.f_Shown() ? toms::text::g_pszSystemOn : toms::text::g_pszSystemOff);
                     break;
                 case eMainMenuRow::Skills:
                     l_oR.m_strLabel = l_oL.f_Tr(toms::text::g_pszIngameMenuSkills);
@@ -1205,7 +1205,7 @@ void cGame::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
         const auto& l_vMarks = l_oP.f_Marks();   // one mark per answer, in order: what each came to
         // the weapon's own memory chain (the memory blade, the owner 2026-11-27): once the first is drawn the rest hide, an
         // empty slot each, the one due lit, "?" over the hero: drawn from memory
-        const bool l_bHidden = !m_oCs.m_oSkill.m_bOn && l_iNow >= 1 && f_WeaponPlayOf(f_WeaponKey()).m_bChainMemory;
+        const bool l_bHidden = !m_oCs.m_oSkill.m_bOn && l_iNow >= 1 && m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_bChainMemory;
         for (int l_iK = 0; l_iK < l_iN; l_iK++) {
             if (l_iK < l_iNow && !m_oCs.m_oSkill.m_bOn) continue;   // the weapon's own: a command drawn disappears (the memory blade, the owner 2026-11-27)
             if (l_bHidden) {
@@ -1325,7 +1325,7 @@ std::string cGame::f_TutorialText(const toms::sTutorialStep& l_oStep) const {
     const toms::ePlayType l_ePlayType = f_BattlePlayType();
     // the weapon's own how-to (data/weapon_trial.json), else the play's tutorial words, else its short hint
     const std::string l_strOwn = std::string(toms::key_prefix::g_pszTutorialPlay) + toms::f_PlayTypeName(l_ePlayType);
-    const std::string l_strTrial = f_TrialHowTo(f_WeaponKey());
+    const std::string l_strTrial = f_TrialHowTo(m_oGear.f_WeaponKey());
     const std::string l_strHow = !l_strTrial.empty() ? l_strTrial : l_oL.f_Has(l_strOwn) ? l_oL.f_Tr(l_strOwn) : f_PlayHint();
     return f_TrParam(l_oL.f_Tr(l_oStep.m_strText), toms::field::g_pszPlay, l_strHow);
 }
@@ -1334,7 +1334,7 @@ std::string cGame::f_TutorialText(const toms::sTutorialStep& l_oStep) const {
 // play's ("battle.play_hint_" + the play), else the point track's.
 std::string cGame::f_PlayHint() const {
     const toms::ePlayType l_ePlayType = f_BattlePlayType();
-    const std::string l_strOwn = std::string(toms::key_prefix::g_pszBattlePlayHint) + f_WeaponKey();
+    const std::string l_strOwn = std::string(toms::key_prefix::g_pszBattlePlayHint) + m_oGear.f_WeaponKey();
     if (m_oLocale.f_Has(l_strOwn)) return m_oLocale.f_Tr(l_strOwn);
     return m_oLocale.f_Tr(l_ePlayType == toms::ePlayType::eTRACK ? toms::text::g_pszBattleAttackReadyHint
                                                                 : std::string(toms::key_prefix::g_pszBattlePlayHint) + toms::f_PlayTypeName(l_ePlayType));

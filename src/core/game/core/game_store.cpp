@@ -18,8 +18,8 @@ void cGame::f_LoadStore() {
     for (auto& l_jIt : l_jJ[toms::field::g_pszItems]) {
         sStoreItemDef l_oD;
         l_oD.m_strId = l_jIt.value(toms::field::g_pszItem, std::string());
-        if (!f_ItemDef(l_oD.m_strId)) { fprintf(stderr, "[store] '%s' is not in data/items.json, skipped\n", l_oD.m_strId.c_str()); continue; }
-        l_oD.m_iPrice = std::max(0, f_ItemPrice(l_oD.m_strId));
+        if (!m_oItems.f_Def(l_oD.m_strId)) { fprintf(stderr, "[store] '%s' is not in data/items.json, skipped\n", l_oD.m_strId.c_str()); continue; }
+        l_oD.m_iPrice = std::max(0, m_oItems.f_Price(l_oD.m_strId));
         l_oD.m_iGrowth = std::max(1, l_jIt.value(toms::field::g_pszGrowth, 2));
         l_oD.m_iPurchases = 0;
         m_vStoreItems.push_back(l_oD);
@@ -193,9 +193,9 @@ void cGame::f_InGameMenuActivate() {
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
             case eMainMenuRow::Debug:     // the gameplay test switches' window (docs/gameplay/29 §2): the menu closes so the game shows
-                m_bGameplayDebugShown = !m_bGameplayDebugShown;
+                m_oGameplayDebug.f_SetShown(!m_oGameplayDebug.f_Shown());
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-                if (m_bGameplayDebugShown) f_ClosePlayerMenu();
+                if (m_oGameplayDebug.f_Shown()) f_ClosePlayerMenu();
                 break;
             case eMainMenuRow::Skills:
                 m_eInGameMenuPage = eInGameMenuPage::Skills;
@@ -363,9 +363,9 @@ void cGame::f_BuyStoreItem(int l_iIdx) {
     if (l_iIdx < 0 || l_iIdx >= (int)m_vStoreItems.size()) return;
     sStoreItemDef& l_oD = m_vStoreItems[l_iIdx];
     // Gear the player already owns is not bought twice: tapping it wears it.
-    if (f_IsGearType(f_ItemType(l_oD.m_strId)) && std::find(m_vGearOwned.begin(), m_vGearOwned.end(), l_oD.m_strId) != m_vGearOwned.end()) {
+    if (f_IsGearType(m_oItems.f_Type(l_oD.m_strId)) && std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_oD.m_strId) != m_oGear.f_Owned().end()) {
         f_EquipGear(l_oD.m_strId);
-        m_strToastMsg = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszStoreToastPurchaseSuccess), toms::field::g_pszName, f_ItemName(l_oD.m_strId));
+        m_strToastMsg = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszStoreToastPurchaseSuccess), toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale));
         m_iToastTimer = 1200;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         f_MarkProgressDirty();
@@ -383,12 +383,12 @@ void cGame::f_BuyStoreItem(int l_iIdx) {
     m_oPl.m_iGold -= l_iCost;
     // A weapon / armor / talent joins the owned gear and is worn at once (the Equipment tab swaps it
     // later); a consumable is used right away, as the store always did.
-    const bool l_bGear = f_IsGearType(f_ItemType(l_oD.m_strId));
+    const bool l_bGear = f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
     if (l_bGear) f_OwnGear(l_oD.m_strId, true);
-    else f_ApplyStats(l_oD.m_strId, f_ItemStats(l_oD.m_strId));
+    else f_ApplyStats(l_oD.m_strId, m_oItems.f_Stats(l_oD.m_strId));
     l_oD.m_iPurchases++;
     // gear is worn at once: say so, and where to change it (docs/gameplay/17 I7)
-    m_strToastMsg = f_TrParam(m_oLocale.f_Tr(l_bGear ? toms::text::g_pszStoreToastGearWorn : toms::text::g_pszStoreToastPurchaseSuccess), toms::field::g_pszName, f_ItemName(l_oD.m_strId));
+    m_strToastMsg = f_TrParam(m_oLocale.f_Tr(l_bGear ? toms::text::g_pszStoreToastGearWorn : toms::text::g_pszStoreToastPurchaseSuccess), toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale));
     m_iToastTimer = l_bGear ? 2600 : 1400;
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
     f_MarkProgressDirty();   // a purchase changes gold/stats/equipment: autosave will flush it
@@ -399,14 +399,14 @@ void cGame::f_BuyStoreItem(int l_iIdx) {
 std::vector<std::string> cGame::f_SellRows() const {
     std::vector<std::string> l_vOut;
     for (const toms::sStackedItem& l_oS : toms::f_StackItems(m_oPl.m_vInv)) {
-        const std::string l_strType = f_ItemType(l_oS.m_strId);
+        const std::string l_strType = m_oItems.f_Type(l_oS.m_strId);
         if (l_strType == toms::item_type::g_pszMaterial || l_strType == toms::item_type::g_pszJunk) l_vOut.push_back(l_oS.m_strId);
     }
     return l_vOut;
 }
 
 int cGame::f_SellPrice(const std::string& l_strId) const {
-    const nlohmann::json* l_pD = f_ItemDef(l_strId);
+    const nlohmann::json* l_pD = m_oItems.f_Def(l_strId);
     if (!l_pD) return 0;
     const int l_iSell = l_pD->value(toms::field::g_pszSell, -1);
     return l_iSell >= 0 ? l_iSell : std::max(0, l_pD->value(toms::field::g_pszPrice, 0) / 2);
@@ -421,7 +421,7 @@ void cGame::f_SellItem(int l_iRow) {
     m_oPl.m_vInv.erase(l_itIt);
     const int l_iGold = f_SellPrice(l_strId);
     m_oPl.m_iGold += l_iGold;
-    m_strToastMsg = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszStoreToastSold), toms::field::g_pszName, f_ItemName(l_strId)), toms::field::g_pszGold, std::to_string(l_iGold));
+    m_strToastMsg = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszStoreToastSold), toms::field::g_pszName, m_oItems.f_Name(l_strId, m_oLocale)), toms::field::g_pszGold, std::to_string(l_iGold));
     m_iToastTimer = 1400;
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
     const int l_iLeft = (int)f_SellRows().size();

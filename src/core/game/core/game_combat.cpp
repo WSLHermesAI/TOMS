@@ -53,7 +53,7 @@ void cGame::f_StartCombat(const sEnemyInst& l_oE, const std::vector<sEnemyInst>&
     m_oCs.m_fCamZoom = 1.0f; m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = 0; m_oCs.m_iCamOn = -1; m_oCs.m_strCamMove.clear(); m_oCs.m_fCamPan = 0.0f;
     m_oCs.m_iHeroDownMs = 0;
     m_oCs.m_iBossIntroMs = m_oCs.m_iBossIntroMsMax = 0;
-    m_oCs.m_iHeroIntroMs = m_oCs.m_iHeroIntroMsMax = 0; m_oCs.m_iIntroOwner = -1; m_oCs.m_iIntroFoeFire = -1; m_oCs.m_oMoment = sCombatState::sMoment{}; m_oCs.m_iMomentOutcome = -1; m_oCs.m_fMomentDamage = 1.0f;
+    m_oCs.m_iHeroIntroMs = m_oCs.m_iHeroIntroMsMax = 0; m_oCs.m_iIntroOwner = -1; m_oCs.m_iIntroFoeFire = -1; m_oAttackMoment.f_Clear(); m_oCs.m_iMomentOutcome = -1; m_oCs.m_fMomentDamage = 1.0f;
     m_oCs.m_iBossIntroFoe = -1; m_oCs.m_iBossIntroWaitMs = m_oCs.m_iBossIntroFrames = 0;
     m_oCs.m_iRevealMs = m_oCs.m_iRevealMsMax = 0; m_oCs.m_iRevealFoe = -1;
     m_oCs.m_oResult = sCombatState::sResult{};
@@ -314,7 +314,7 @@ void cGame::f_SetReduceEffects(bool l_bOn) {
 
 toms::ePace cGame::f_EffectivePace() const {
     toms::ePace l_eP = m_oPaceSettings.m_ePace;
-    l_eP = toms::f_PaceFromString(f_WeaponPlayOf(f_WeaponKey()).m_strPace, l_eP);
+    l_eP = toms::f_PaceFromString(m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strPace, l_eP);
     return toms::f_PaceFromString(m_strPaceOverride, l_eP);
 }
 
@@ -463,15 +463,15 @@ void cGame::f_FinishCombatWin() {
     }
     {   // the monsters beaten give the weapon EXP (docs/gameplay/17 §19): enough makes it READY for its next level, and the
         // smith raises it (docs/gameplay/30); EXP past that need is thrown away (weapon_upgrade.json "keepExtraExp")
-        const std::string l_strKey = f_WeaponKey();
-        const bool l_bWasReady = f_WeaponReady(l_strKey);
+        const std::string l_strKey = m_oGear.f_WeaponKey();
+        const bool l_bWasReady = m_oWeaponLevels.f_Ready(l_strKey, m_oWeaponPlay.f_Get(l_strKey));
         int l_iWeaponGain = 0;
         for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) if (!l_oF.m_bFled) l_iWeaponGain += l_oF.m_oEnemy.m_iWeaponExp;
         f_AddWeaponExp(l_strKey, l_iWeaponGain);
         l_oRes.m_iWeaponExpGained = l_iWeaponGain;
-        const int l_iLv = f_WeaponLevel(l_strKey);
-        l_oRes.m_strWeapon = l_strKey; l_oRes.m_iLvBefore = l_iLv; l_oRes.m_iLvAfter = l_iLv; l_oRes.m_iWeaponExp = m_mapWeaponExp[l_strKey];   // (the result shows it)
-        l_oRes.m_bReady = !l_bWasReady && f_WeaponReady(l_strKey);
+        const int l_iLv = m_oWeaponLevels.f_Level(l_strKey);
+        l_oRes.m_strWeapon = l_strKey; l_oRes.m_iLvBefore = l_iLv; l_oRes.m_iLvAfter = l_iLv; l_oRes.m_iWeaponExp = m_oWeaponLevels.f_Exp()[l_strKey];   // (the result shows it)
+        l_oRes.m_bReady = !l_bWasReady && m_oWeaponLevels.f_Ready(l_strKey, m_oWeaponPlay.f_Get(l_strKey));
     }
     // Drops (docs/gameplay/30 §2): each monster's "drops" (enemies.json), each item with its chance; into the bag
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
@@ -479,7 +479,7 @@ void cGame::f_FinishCombatWin() {
         if (l_itT == m_mapEnemyTpl.end() || l_oF.m_bFled || !l_itT->second.contains(toms::field::g_pszDrops)) continue;
         const std::vector<toms::sDropEntry> l_vD = toms::f_DropsFromJson(l_itT->second[toms::field::g_pszDrops], toms::field::g_pszItem, toms::field::g_pszChance);
         for (const std::string& l_strItem : toms::f_RollDrops(l_vD, [&] { return std::uniform_real_distribution<float>(0.0f, 1.0f)(m_oDropRng); })) {
-            if (!f_ItemDef(l_strItem)) continue;
+            if (!m_oItems.f_Def(l_strItem)) continue;
             m_oPl.m_vInv.push_back(l_strItem);
             l_oRes.m_vDrops.push_back(l_strItem);
         }
@@ -518,7 +518,7 @@ void cGame::f_FinishCombatLose() {
     // that M8's rebirth actually increments it) and e_13 (12 non-boss deaths) are ever checked on a
     // plain wipe -- never the full 15-ending resolver (see checkNamedEndings's own comment for why:
     // the guaranteed fallback ending would otherwise wrongly end the run on literally every death).
-    cGameConditionContext l_oEndingCtx(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oEquipped);
+    cGameConditionContext l_oEndingCtx(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear.f_Equipped());
     const toms::sEndingDefinition* l_pEnding = toms::f_CheckNamedEndings(m_oEndingsTable, {toms::field::g_pszE10, toms::field::g_pszE13}, l_oEndingCtx);
     if (l_pEnding) {
         f_TriggerEnding(l_pEnding->m_strId);

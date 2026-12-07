@@ -381,7 +381,7 @@ void cGame::f_DrawBattle3DFighter(int l_iWho) {
     glm::vec3 l_v3Feet = l_iWho < 0 ? f_Battle3DHeroFeet() : f_Battle3DMark(l_iWho);
     float l_fTall = f_Battle3DHeight(l_iWho);
     if (l_iWho >= 0) {   // its attack beat's pose (docs/gameplay/27 §2.6): moved across the screen and up, stretched
-        const glm::vec4 l_v4Pose = f_MomentPose(l_iWho);
+        const glm::vec4 l_v4Pose = m_oAttackMoment.f_Pose(l_iWho);
         if (l_v4Pose.x != 0.0f || l_v4Pose.y != 0.0f) {
             bool l_bOk = false;
             float l_fPx = 0.0f;

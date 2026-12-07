@@ -26,11 +26,11 @@ void cGame::f_PlayerLook(const std::string& l_strState) {
 }
 
 void cGame::f_LoadBattleRig() {
-    if (m_strBattleRigWeapon == m_oEquipped.m_strWeaponId && (m_upPlayerView || m_strBattleRigWeapon.empty())) return;
-    m_strBattleRigWeapon = m_oEquipped.m_strWeaponId;
+    if (m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId && (m_upPlayerView || m_strBattleRigWeapon.empty())) return;
+    m_strBattleRigWeapon = m_oGear.f_Equipped().m_strWeaponId;
     m_upPlayerView.reset();
     m_strBattleRigState.clear();
-    auto l_itIt = m_mapEquipmentDefs.find(m_oEquipped.m_strWeaponId);
+    auto l_itIt = m_mapEquipmentDefs.find(m_oGear.f_Equipped().m_strWeaponId);
     if (l_itIt == m_mapEquipmentDefs.end() || !m_upRes) return;
     toms::sFighterLook l_oLook;
     l_oLook.m_strRender = l_itIt->second.m_strBattleRender;
@@ -68,7 +68,7 @@ void cGame::f_SetBattleRigState(const std::string& l_strState, bool l_bRestart, 
     m_strBattleRigState = l_strState;
     m_fBattleRigSpeed = std::max(0.1f, l_fSpeed);
     // The weapon's clip for this status (items.json "battleAnim" "clips"; docs/gameplay/07 phase 2), else the status's own name.
-    auto l_itDef = m_mapEquipmentDefs.find(m_oEquipped.m_strWeaponId);
+    auto l_itDef = m_mapEquipmentDefs.find(m_oGear.f_Equipped().m_strWeaponId);
     const std::string l_strClipName = !l_strClip.empty() ? l_strClip : l_itDef != m_mapEquipmentDefs.end() ? l_itDef->second.f_BattleClip(l_strState) : l_strState;
     const bool l_bFound = m_upPlayerView && m_upPlayerView->f_Play(l_strClipName, true);
     if (!l_bFound && m_upPlayerView) m_upPlayerView->f_Stop();
@@ -160,7 +160,7 @@ void cGame::f_DrawBattleRig() {
             const sFoeRig& l_oFr = m_vFoeRigs[l_nI];
             if (!l_oFr.m_upView || l_oFr.m_strState.empty()) continue;
             glm::vec4 l_v4Box = f_FighterBox((int)l_nI);
-            const glm::vec4 l_v4Pose = f_MomentPose((int)l_nI);   // its attack beat's pose (docs/gameplay/27 §2.6): feet kept on the ground
+            const glm::vec4 l_v4Pose = m_oAttackMoment.f_Pose((int)l_nI);   // its attack beat's pose (docs/gameplay/27 §2.6): feet kept on the ground
             l_v4Box = glm::vec4(l_v4Box.x + l_v4Pose.x - l_v4Box.z * (l_v4Pose.z - 1.0f) * 0.5f, l_v4Box.y + l_v4Pose.y - l_v4Box.w * (l_v4Pose.w - 1.0f), l_v4Box.z * l_v4Pose.z, l_v4Box.w * l_v4Pose.w);
             l_oFr.m_upView->f_Draw(m_pRen, l_fnZoomed(l_v4Box));
         }
@@ -236,7 +236,7 @@ void cGame::f_UpdateBattleBackdrop(int l_iDtMs) {
         for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
             const auto l_itT = m_mapEnemyTpl.find(l_oF.m_oEnemy.m_strId);
             const std::string l_strTier = l_itT != m_mapEnemyTpl.end() ? l_itT->second.value(toms::field::g_pszBossTier, std::string()) : std::string();
-            const int l_iRank = l_strTier == "final" ? 3 : l_strTier == "stage" ? 2 : l_strTier == "mini" ? 1 : 0;
+            const int l_iRank = l_strTier == toms::boss_tier::g_pszFinal ? 3 : l_strTier == toms::boss_tier::g_pszStage ? 2 : l_strTier == toms::boss_tier::g_pszMini ? 1 : 0;
             const std::string l_strKey = l_jMusic.value(toms::field::g_pszBoss, nlohmann::json::object()).value(l_strTier, std::string());
             if (l_iRank > l_iTierRank && !l_strKey.empty()) { l_iTierRank = l_iRank; l_strMusic = l_strKey; }
         }
@@ -247,7 +247,7 @@ void cGame::f_UpdateBattleBackdrop(int l_iDtMs) {
         m_strBackdropAnim = l_strAnim;
         auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(l_strAnim);
         if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", l_strAnim.c_str(), l_spA->f_Error().c_str()); return; }
-        m_spBackdrop = l_spA;
+        m_oBattle.f_SetBackdrop(l_spA);   // held by the battle node
         m_oBackdrop.f_Play(l_spA->f_Find(l_jRow.value(toms::field::g_pszClip, std::string(toms::state::g_pszIdle))));
         const nlohmann::json l_jSize = l_jRow.value(toms::field::g_pszSize, nlohmann::json::array({1, 1}));
         m_fBackdropW = l_jSize[0].get<float>();
@@ -268,7 +268,7 @@ void cGame::f_UpdateBattleBackdrop(int l_iDtMs) {
         const glm::vec2 l_v2Want(((float)l_iCol - (float)(m_oCs.m_iCellCols - 1) * 0.5f) * m_oCellRules.m_fShiftX + l_fNear * m_oCellRules.m_fShiftNear, -l_fNear * m_oCellRules.m_fShiftY);
         m_v2HeroShift += (l_v2Want - m_v2HeroShift) * std::min(1.0f, (float)l_iDtMs * 0.015f);
     } else {   // a beat's dodge (docs/gameplay/27 §2.3): a quick step its way, then back
-        m_v2HeroShift += (f_MomentHeroStep() - m_v2HeroShift) * std::min(1.0f, (float)l_iDtMs * 0.03f);
+        m_v2HeroShift += (m_oAttackMoment.f_HeroStep() - m_v2HeroShift) * std::min(1.0f, (float)l_iDtMs * 0.03f);
     }
     m_oBackdrop.f_Update(l_iDtMs);
     for (toms::fx::cEffectInstance& l_oFx : m_vBackdropFx) l_oFx.f_Update(l_iDtMs / 1000.0f);

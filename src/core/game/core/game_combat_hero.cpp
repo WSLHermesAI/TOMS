@@ -34,12 +34,12 @@ void cGame::f_ResolveAttackTap() {
     // otherwise ever be "guaranteed").
     bool l_bActiveCrit = m_oCs.m_bNextAttackGuaranteedCrit;
     float l_fPower = l_bActiveCrit ? 100.0f : toms::f_PowerFromPosition(l_oBar, l_fPos);
-    float l_fMaxMult = toms::f_EffectiveMaxMult(m_oEquipped, m_mapEquipmentDefs);
+    float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_mapEquipmentDefs);
     const int l_iEffAtk = f_EffectiveAtk();   // equipment, skills (half after a rebirth), STR
     sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget];
     int l_iBaseHit = std::max(1, l_iEffAtk - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
     int l_iDmg = (int)std::lround(toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult) * l_oFoe.m_fStaggerDamage);
-    if (!l_bActiveCrit && toms::f_ZoneFromPosition(l_oBar, l_fPos) == toms::ePowerZone::Red && toms::f_TalentZerosRedZoneAttacks(m_oEquipped.m_strTalentId))
+    if (!l_bActiveCrit && toms::f_ZoneFromPosition(l_oBar, l_fPos) == toms::ePowerZone::Red && toms::f_TalentZerosRedZoneAttacks(m_oGear.f_Equipped().m_strTalentId))
         l_iDmg = 0;   // Berserker: a high ceiling, but Red-zone releases deal nothing
     if (l_bActiveCrit) {
         l_iDmg = (int)std::lround(l_iDmg * m_oCs.m_fNextAttackCritDamageMult);
@@ -83,7 +83,7 @@ bool cGame::f_AfterPlayerHit(const std::string& l_strHitLog, const std::string& 
 // resolveEnemyClockFire(), when that shield is actually spent). A second tap before the enemy's
 // clock fires simply overwrites the banked value -- most recent tap wins, no stacking.
 void cGame::f_ResolveDefenseTap() {
-    toms::sPowerBarParams l_oBar = toms::f_EffectiveDefenseBar(m_oEquipped, m_mapEquipmentDefs);
+    toms::sPowerBarParams l_oBar = toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_mapEquipmentDefs);
     float l_fPower = toms::f_PowerFromPosition(l_oBar, m_oCs.m_oDefBar.m_fPos);
     m_oCs.m_bShieldBanked = true;
     m_oCs.m_fShieldPower = l_fPower;
@@ -105,8 +105,8 @@ void cGame::f_BattleTapAttack() {
             }
             m_oCs.m_fStamina -= (float)m_oPaceSettings.m_iAttackCost;
         }
-        const std::string l_strKey = f_WeaponKey();
-        m_oCs.m_oCombo.f_Start(toms::f_ComboSettings(f_WeaponPlayOf(l_strKey), f_WeaponLevel(l_strKey)), f_ComboCharge());
+        const std::string l_strKey = m_oGear.f_WeaponKey();
+        m_oCs.m_oCombo.f_Start(toms::f_ComboSettings(m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)), f_ComboCharge());
         m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleComboGo);
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
@@ -130,15 +130,15 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     m_oCs.m_iChargeMs = 0;
     const bool l_bActiveCrit = m_oCs.m_bNextAttackGuaranteedCrit;   // a scripted perfect release: every point counts
     const float l_fPower = l_bActiveCrit ? 100.0f : l_oR.f_Power();
-    const float l_fMaxMult = toms::f_EffectiveMaxMult(m_oEquipped, m_mapEquipmentDefs);
+    const float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_mapEquipmentDefs);
     const int l_iT = m_oCs.m_iTarget;   // the player's attacks go to the target
     const sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)l_iT];
     const toms::sMoveDef& l_oFm = m_oMoves.f_Get(l_oFoe.m_strMove);
     const int l_iBaseHit = std::max(1, f_EffectiveAtk() - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
     int l_iDmg = toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult);
-    l_iDmg = (int)std::lround(l_iDmg * (1.0f + f_WeaponPlayOf(f_WeaponKey()).m_fChargeDamage * l_oR.m_fCharge));   // the charge
+    l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_fChargeDamage * l_oR.m_fCharge));   // the charge
     // the result by points matched (weapon_play.json "results", docs/gameplay/13 §4.2): the weapon's, else the default's
-    const toms::sWeaponPlay& l_oWp = f_WeaponPlayOf(f_WeaponKey());
+    const toms::sWeaponPlay& l_oWp = m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());
     // (a scripted perfect release counts every point)
     const toms::sWeaponResult* l_pRes = toms::f_WeaponResultFor(l_oWp.m_vResults.empty() ? m_oWeaponPlay.f_Get("default") : l_oWp,
                                                           l_bActiveCrit ? l_oR.m_iPoints : l_oR.m_iHits, l_oR.m_iPoints, l_bActiveCrit ? false : l_oR.m_bFailed);
@@ -156,7 +156,7 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const bool l_bSpellBroken = l_oFm.m_eKind == toms::eMoveKind::Spell && !l_oR.m_bFailed && l_oR.m_iHits >= l_oFm.m_iBreakHits;
     if (l_oFoe.m_iStaggerMs > 0) l_iDmg = (int)std::lround(l_iDmg * l_oFoe.m_fStaggerDamage);
     const bool l_bGuardedHit = l_oFm.m_eKind == toms::eMoveKind::Guard && !l_bGuardBroken && l_oFoe.m_iStaggerMs <= 0;
-    if (!l_bActiveCrit && l_oR.m_bFailed && toms::f_TalentZerosRedZoneAttacks(m_oEquipped.m_strTalentId)) l_iDmg = 0;   // Berserker: a fail deals nothing
+    if (!l_bActiveCrit && l_oR.m_bFailed && toms::f_TalentZerosRedZoneAttacks(m_oGear.f_Equipped().m_strTalentId)) l_iDmg = 0;   // Berserker: a fail deals nothing
     if (l_bActiveCrit) {
         l_iDmg = (int)std::lround(l_iDmg * m_oCs.m_fNextAttackCritDamageMult);
         m_oCs.m_bNextAttackGuaranteedCrit = false;
@@ -272,7 +272,7 @@ void cGame::f_BattleMoveToCell(int l_iCell) {
 void cGame::f_BattleStepCell(int l_iDx, int l_iDy) { f_BattleMoveToCell(toms::f_CellStep(m_oCs.m_iHeroCell, l_iDx, l_iDy, m_oCs.m_iCellCols, m_oCs.m_iCellRows)); }
 
 void cGame::f_BattleTapDefense() {
-    if (f_MomentOn()) { f_MomentGuard(); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
+    if (f_MomentOn()) { m_oAttackMoment.f_Guard(m_oGuard.m_iParryMs); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
     if (f_CellIntroOn()) return;
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn) return;
     if (m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // only while an "!" shows over a monster (16 §4.2); it stops the player's attack
@@ -333,9 +333,9 @@ void cGame::f_BattleTapSuper() {
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_iSuperCharge < m_oRun.f_SuperMax() || m_oCs.m_oCombo.f_Running() || m_oCs.m_oSkill.m_bOn) return;
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_bUltimate = true;
-    const std::string l_strKey = f_WeaponKey();
+    const std::string l_strKey = m_oGear.f_WeaponKey();
     // the move bound to the weapon in data (17 §16 Q49; a scenario may bind another), else one naming this weapon
-    const std::string l_strBound = !m_strUltimateOverride.empty() ? m_strUltimateOverride : f_WeaponPlayOf(l_strKey).m_strUltimate;
+    const std::string l_strBound = !m_strUltimateOverride.empty() ? m_strUltimateOverride : m_oWeaponPlay.f_Get(l_strKey).m_strUltimate;
     const toms::sSpecialMove* l_pBound = l_strBound.empty() ? nullptr : m_oSpecialMoves.f_Find(l_strBound);
     if (!l_strBound.empty() && !l_pBound) std::fprintf(stderr, "[battle] the ultimate '%s' is not in special_moves.json\n", l_strBound.c_str());
     if (const toms::sSpecialMove* l_pD = l_pBound ? l_pBound : m_oSpecialMoves.f_ForWeapon(l_strKey, toms::move_use::g_pszUltimate)) {   // the weapon's own move (16 §6): it cuts in
@@ -344,12 +344,12 @@ void cGame::f_BattleTapSuper() {
         f_StartSkill(*l_pD, -1);
         return;
     }
-    const std::string l_strName = m_mapEquipmentDefs.count(l_strKey) ? f_ItemName(l_strKey) : m_oLocale.f_Tr(toms::text::g_pszBattleUnarmed);
+    const std::string l_strName = m_mapEquipmentDefs.count(l_strKey) ? m_oItems.f_Name(l_strKey, m_oLocale) : m_oLocale.f_Tr(toms::text::g_pszBattleUnarmed);
     f_ShowBanner(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleWordUltimate), toms::field::g_pszName, l_strName), toms::banner::g_pszUltimate, 900);
     m_oCs.m_iHitStopMs = std::max(m_oCs.m_iHitStopMs, m_oSettings.m_bReduceEffects ? 200 : 600);   // the cut-in holds the fight
     const std::string l_strS = m_oFeel.f_Sound(toms::moment::g_pszUltimate);
     if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
-    toms::sComboSettings l_oCset = toms::f_ComboSettings(f_WeaponPlayOf(l_strKey), f_WeaponLevel(l_strKey));
+    toms::sComboSettings l_oCset = toms::f_ComboSettings(m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey));
     l_oCset.m_iPoints += 2;
     m_oCs.m_oAtkBar.m_bCooling = false;
     if (f_BattlePlayType() != toms::ePlayType::eTRACK) {   // the weapon's own play, harder (it cuts in over the normal one)
@@ -379,7 +379,7 @@ void cGame::f_BattleTapSuper() {
 void cGame::f_BattleTapActive() {
     if (f_CellIntroOn() || f_HeroDown()) return;
     if (!m_oCs.m_bActive) return;
-    auto l_vIds = toms::f_EquippedActives(m_oEquipped, m_mapEquipmentDefs);
+    auto l_vIds = toms::f_EquippedActives(m_oGear.f_Equipped(), m_mapEquipmentDefs);
     if (l_vIds.empty()) return;
     const std::string& l_strId = l_vIds[0];
     if (!toms::f_CanUseActive(l_strId, m_mapActiveDefs, m_oCs.m_mapActiveRuntime, m_oCs.m_oActiveStatus)) return;

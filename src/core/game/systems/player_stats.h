@@ -1,0 +1,73 @@
+// player_stats.h -- data/stats.json's attributes and level-ups, and the Status tab's points, as an object of its own
+// (the owner, 2026-12-07: "game_inventory.cpp ... should have its own class"; docs/project/12 §8).
+//
+// It keeps the attributes' definitions (str, dex, agi, ...: base, per level, what each point above the base does), the
+// level-up rule (EXP per level, what a level adds, the points it gives) and the points placed on the Status tab but not
+// confirmed yet (the owner 2026-10-24: + and - only move points in a draft; Confirm makes them the attributes).
+//
+// Made once with the game; stats.json fills it at load (f_Defs, f_LevelUp). The player's numbers are not its own: the
+// game hands them in (the attributes map, the level, the EXP, the points left) and gets the result back.
+#pragma once
+
+#include "player_menu_rules.h"   // toms::sLevelPoints
+
+#include <functional>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace toms {
+
+// One attribute of stats.json
+struct sAttrDef {
+    std::string m_strId, m_strShortName, m_strNameKey, m_strDescKey;
+    int m_iBase = 5, m_iPerLevel = 1;
+    std::vector<std::pair<std::string, float>> m_vEffects;   // (stat, per point above base)
+};
+
+// stats.json "levelUp". maxLevel: the top level; points: the attribute points each level gives (by level reached),
+// freePoints below them.
+struct sLevelUpRule {
+    int m_iExpPerLevel = 30, m_iAtk = 2, m_iDef = 1, m_iMaxhp = 10, m_iFreePoints = 0, m_iMaxLevel = 99;
+    std::vector<sLevelPoints> m_vPoints;
+};
+
+// What levels gained add (the attributes' own per-level part goes into the map handed in)
+struct sLevelGains {
+    int m_iLevels = 0;
+    int m_iAtk = 0, m_iDef = 0, m_iMaxhp = 0, m_iPoints = 0;
+};
+
+class cPlayerStats {
+public:
+    // ---- data (stats.json, at load)
+    std::vector<sAttrDef>& f_Defs() { return m_vDefs; }
+    const std::vector<sAttrDef>& f_Defs() const { return m_vDefs; }
+    std::vector<std::string> f_AttrIds() const;
+    sLevelUpRule& f_LevelUp() { return m_oLevelUp; }
+    const sLevelUpRule& f_LevelUp() const { return m_oLevelUp; }
+
+    // ---- levels: EXP gained; l_iExp and l_iLv go on, the attributes' per-level part is added to l_mapAttrs
+    sLevelGains f_GainExp(int l_iGain, int& l_iExp, int& l_iLv, std::map<std::string, int>& l_mapAttrs) const;
+    void f_ResetAttrs(std::map<std::string, int>& l_mapAttrs, int l_iLv) const;   // base + per level, for that level
+    // A stat's change from the attributes above their base (l_fnValue: an attribute's value now, gear included)
+    float f_Effect(const std::string& l_strStat, const std::function<int(const std::string&)>& l_fnValue) const;
+
+    // ---- the Status tab's points: a draft (+ / -) until Confirm. False: not done (the game plays the deny sound).
+    std::map<std::string, int>& f_Draft() { return m_mapDraft; }
+    const std::map<std::string, int>& f_Draft() const { return m_mapDraft; }
+    int f_DraftTotal() const;
+    bool f_Spend(int l_iIndex, int l_iPointsLeft);   // one point on that attribute (l_iPointsLeft: the player's not placed)
+    bool f_Unspend(int l_iIndex);                    // only a point placed in this draft comes back
+    // The draft made the attributes, the points taken (as many as there are); the number placed (0: nothing to place)
+    int f_Confirm(std::map<std::string, int>& l_mapAttrs, int& l_iPoints);
+    bool f_ResetDraft();                             // false: there was nothing to drop
+
+private:
+    std::vector<sAttrDef> m_vDefs;
+    sLevelUpRule m_oLevelUp;
+    std::map<std::string, int> m_mapDraft;
+};
+
+}  // namespace toms

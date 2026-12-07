@@ -9,6 +9,7 @@ add_library(toms_core STATIC
     ${L_ENGINE}/node.cpp ${L_ENGINE}/job_system.cpp ${L_ENGINE}/condition.cpp ${L_ENGINE}/entity_status.cpp
     ${L_ENGINE}/encounter.cpp ${L_ENGINE}/power_bar.cpp
     ${L_ENGINE}/safe_timer.cpp ${L_ENGINE}/tween.cpp ${L_ENGINE}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
+    ${L_ENGINE}/perf_window.cpp   # the performance checker's window (F4), its own object (docs/engine/25)
     ${L_ENGINE}/singletons.cpp   # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
     ${L_ENGINE}/anim_clip.cpp ${L_ENGINE}/anim_player.cpp ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/particle_fx.cpp ${L_ENGINE}/gltf_model.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_environment.cpp ${L_ENGINE}/ocean_sim.cpp ${L_ENGINE}/stb_image_impl.cpp
     ${L_ENGINE}/image_decode.cpp   # PNG/JPG (stb_image) and WebP (libwebp: the web build's atlas pages)
@@ -20,6 +21,7 @@ add_library(toms_core STATIC
     ${L_GAME}/core/game_player_menu.cpp
     ${L_GAME}/core/game_store.cpp ${L_GAME}/core/game_combat.cpp ${L_GAME}/core/game_combat_foes.cpp ${L_GAME}/core/game_combat_hero.cpp ${L_GAME}/core/game_combat_fx.cpp ${L_GAME}/core/game_combat_rig.cpp ${L_GAME}/core/game_combat_3d.cpp ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_skills.cpp ${L_GAME}/core/game_story.cpp
     ${L_GAME}/core/game_title_glue.cpp
+    ${L_GAME}/nodes/game_node.cpp ${L_GAME}/nodes/main_screen_node.cpp ${L_GAME}/nodes/battle_node.cpp ${L_GAME}/nodes/stage_node.cpp   # the game as a tree of nodes (docs/project/14)
     ${L_GAME}/core/game_downloads.cpp   # the web: the file gate, the download box, debug.json (docs/engine/26 §4)
     ${L_GAME}/core/game_scenario.cpp   # test scenarios: one scene from a setting file (docs/gameplay/08_TEST_SCENARIOS.md)
     ${L_GAME}/core/map_objects.cpp   # the floor's things, a class per kind (docs/engine/12 §4.10)
@@ -30,6 +32,11 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/skill_system.cpp ${L_GAME}/systems/forge_system.cpp ${L_GAME}/systems/hub_system.cpp
     ${L_GAME}/systems/equipment_actives.cpp ${L_GAME}/systems/ending_system.cpp
     ${L_GAME}/systems/cycle_system.cpp ${L_GAME}/systems/roamer.cpp ${L_GAME}/systems/run_away.cpp ${L_GAME}/systems/combat_system.cpp
+    ${L_GAME}/systems/gameplay_debug.cpp   # System > Debug: gameplay, its own object (docs/gameplay/29 §2)
+    ${L_GAME}/systems/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
+    ${L_GAME}/systems/item_book.cpp ${L_GAME}/systems/player_stats.cpp ${L_GAME}/systems/weapon_levels.cpp ${L_GAME}/systems/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
+    ${L_GAME}/systems/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
+    ${L_GAME}/systems/fp_pad.cpp     # the first-person view's arrows on the screen, its own object (docs/gameplay/29 §1)
     ${L_GAME}/systems/run_state.cpp ${L_GAME}/systems/floor_table.cpp
     ${L_GAME}/systems/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
     ${L_GAME}/systems/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)
@@ -49,7 +56,7 @@ toms_target_defaults(toms_core)
 # compat/renderer.h: `Renderer` = the bgfx renderer (see the header).
 target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/compat)
 target_include_directories(toms_core PUBLIC
-    ${L_GAME} ${L_GAME}/core ${L_GAME}/systems ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
+    ${L_GAME} ${L_GAME}/core ${L_GAME}/nodes ${L_GAME}/systems ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}
     ${TOMS_THIRD_PARTY_DIR}/stb ${TOMS_THIRD_PARTY_DIR}/json ${TOMS_THIRD_PARTY_DIR}/miniaudio
     ${TOMS_THIRD_PARTY_DIR}             # <tweeny/easing.h> (anim_clip.cpp)

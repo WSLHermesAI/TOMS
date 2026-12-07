@@ -233,3 +233,47 @@ if (l_strName == toms::ui::g_pszStagePick) { ... }           // .rml 仍寫 act(
 （約 320 個）、UI 名稱（約 350 個）、以字串寫出的音效鍵值。**尚未：** 少數資料與程式共用、仍以字串比對的名稱（`game_scenario.cpp`
 中 "talk" 以外的場景名稱、條件類型如 `"runFlagSet"`、組合文字鍵值時的 `".title"` / `".desc"` 結尾），以及欄位的預設數值
 （上例的 `0.85f`）：docs/project/13 詢問數值的部分；名稱在各區域下次變更時移入 `game_names.h`。
+
+## 8. 一個功能是獨立的物件，不再加進 `cGame`
+
+擁有者（2026-12-07）：「game_walk3d.cpp please make mini map has its own object(class) not implement in cGame, make a rule
+for if function is too big make it as a object and most function should seprate from cGame it should be a independ object
+but can get/set data from event or in new object timing(object may only new once by can dymanic assign data)」
+
+- **一個功能有自己的類別，** 不是 `cGame` 的成員函式：任何有自己的狀態、設定或繪製的東西（面板、地圖、系統、AI），以及
+  **任何超過約 80 行的函式**。它放在所屬區域的資料夾（`src/core/game/systems/`、`.../ui/`……），依 §3b 命名（`cMiniMap`），
+  有自己的 `.h` / `.cpp`。
+- **只建立一次，資料由外部給予。** 遊戲建立它一次（`cGame` 的成員，或由它擁有），不會每格或每層重新建立。會變的東西
+  指定給它：一格的資料（`sMiniMapFrame`）、它的設定（`f_LoadLook`、`f_ApplySaved`）、setter。它在自己的時機做事
+  （`f_Update`、`f_Build`、`f_Draw`）。
+- **它不直接存取 `cGame`。** 它只讀被給予的東西，並透過事件告訴遊戲發生了什麼：給它的回呼（`f_SetOnRangeChanged`）或
+  事件匯流排（`cEventBus`）。由遊戲回應（存檔、播放音效），除非那是物件自己的工作。
+- **`cGame` 只負責串接：** 建立物件、把資料交給各物件、回應它們的事件。剩下的函式保持簡短。
+- **不需要遊戲的測試：** 不靠 `cGame` 就能執行的物件要有單元測試（`unit.mini_map_test`），並在 `tools/test_select.py`
+  加一條規則。
+- **現有的程式碼：** `cGame` 在它的 `.cpp` 檔裡有 473 個函式（約 11,000 行；移出下面的物件之前是 504 個），其中 26 個超過
+  80 行（最長的 `f_BuildUiState`，677 行）。**現在就移出，
+  變成節點**（擁有者，2026-12-07：「game.h 太長……讓每個物件控制自己的東西」）：每段玩法（title、main、stage、battle、
+  疊加層）都變成一個節點，擁有自己的系統、狀態與資源（[14_GAME_NODES.md](14_GAME_NODES.md)）；主畫面是第一個。
+- **第一個：** 小地圖 `toms::cMiniMap`（`src/core/game/systems/mini_map.h`，2026-12-07；docs/gameplay/29 §3b）。`cGame`
+  保留 `m_oMiniMap`、`f_MiniMapFrame`（交給它的樓層資料）與 `f_SaveMiniMapNow`（回應它的範圍事件）。
+- **第二個：** 系統 > 除錯：遊戲，`toms::cGameplayDebug`（`src/core/game/systems/gameplay_debug.h`，2026-12-07）：視角的設定
+  （第一人稱鏡頭、主角、透視牆、迷霧）、來自 `stage3d.json` 的預設值、Save（只存改變的）與 Set all to default，以及它的視窗。
+  `cGame` 從它讀取設定、自己切換視角時告訴它（`f_NoteView`），並在 `f_SetUpGameplayDebug` 中回應它的事件（選擇的視角、跳到某層、
+  顯示 / 忘記這層）。約 300 行離開了 `cGame`。
+- **第三個：** 第一人稱視角的畫面箭頭 `toms::cFpPad`（`src/core/game/systems/fp_pad.h`，2026-12-07；docs/gameplay/29 §1）：
+  六個按鈕、它們的亮起、按住的步行箭頭，以及繪製。`cGame` 交給它畫面大小（`f_FpPadScreen`），並回應它的走一步與轉向事件
+  （在 `f_LoadStage3D` 中設定）；主程式仍呼叫 `f_FpPadAction`（按鍵讓它的按鈕亮起）與 `f_FpPadHeldDir`，現在各只有幾行。
+- **第四個：** 效能檢查器的視窗（F4）`toms::perf::cPerfWindow`（`src/core/engine/perf_window.h`，2026-12-07；docs/engine/25）：
+  它的文字大小、數字與繪製，移出了 `cGameSession`。主程式每幀交給它 profiler；它的關閉按鈕透過事件（`f_SetOnClose`）關掉遊戲的設定。
+- **第五個：** 怪物攻擊的節拍 `toms::cAttackMoment`（`src/core/game/systems/attack_moment.h`，2026-12-07；docs/gameplay/27
+  §2）：它的狀態（移出 `sCombatState`）、`battle.json` `"attackMoment"` 的規則、用自己的時鐘走的各階段、防禦與閃避滑動、
+  怪物的姿勢、主角的步伐與畫面上的提示。遊戲用參數交給它需要的東西（`f_Start(怪物, 它的攻擊, 亂數, 減少特效)`、
+  `f_Step(dt, 怪物已不在, 怪物倒下)`、`f_Guard(格擋毫秒)`、`f_BuildUi(畫面資料, ui)`），並在 `f_OnAttackMomentEvent` 回應它的
+  事件（`f_SetOnEvent`：音效、手感、命中、結束）。game_moment.cpp 從 368 行變成 89 行。
+- **第六個：** 玩家的數值，四個物件（2026-12-07）：`toms::cItemBook`（`item_book.h`，data/items.json：道具的種類、價格、
+  數值、名稱；它的數值改變什麼）、`toms::cPlayerStats`（`player_stats.h`，data/stats.json：屬性、升級、狀態頁的草稿）、
+  `toms::cWeaponLevels`（`weapon_levels.h`：每把武器的等級與經驗）與 `toms::cOwnedGear`（`owned_gear.h`：擁有與穿戴的裝備）。
+  每個都由外部交給它玩家的數值與要用的定義（`m_oStats.f_GainExp(exp, m_iExp, m_iLv, attrs)`、`m_oGear.f_Equip(id, defs)`），
+  並傳回改變了什麼；`cGame` 套用到玩家身上、播放音效並存檔。game_inventory.cpp 從 250 行變成 134 行，四個物件共用一個測試
+  （`unit.inventory_objects_test`）。

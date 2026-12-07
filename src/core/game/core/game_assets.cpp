@@ -130,6 +130,7 @@ void cGame::f_RefreshArtStyle() {
 }
 
 bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
+    f_SetUpNodes();   // the game as a tree of nodes (docs/project/14): their events answered
     m_strDataDir = l_strAssetDir;
     // Create the renderer: bgfx on every platform (src/game/compat/renderer.h). The host
     // (GameSession) owns the window and frees the renderer.
@@ -179,9 +180,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_jStage3D = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStage3d));
     m_jKeyMap = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
     f_LoadStage3DView();    // its values the walking scene reads every frame, read once
-    f_LoadFogSettings();   // its "fog" (docs/gameplay/28_STAGE_FOG.md)
+    f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
     f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
-    f_LoadFpCamera(-1);    // its first-person camera (docs/gameplay/29)
     m_jDebug = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
     // the battle scene's tuning (data/battle.json): bar speed and the wait after a tap
     {
@@ -193,6 +193,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
             m_oCombat.m_oRules = toms::f_CombatRulesFromJson(l_jBj, m_oCombat.m_oRules);   // attack_pause_ms, attack_holds_foe_fire, combo_holds_monsters
             m_iHitNumberDelayMs = std::max(0, l_jBj.value(toms::field::g_pszHitNumberDelayMs, m_iHitNumberDelayMs));
             m_jBattleJson = l_jBj;
+            f_SetUpAttackMoment(l_jBj);   // a monster attack's beat: its rules (docs/gameplay/27 §2)
             m_oPaceSettings = toms::f_PaceFromJson(l_jBj);     // docs/gameplay/13 §6.3
             m_oFeel = toms::f_FeelFromJson(l_jBj);             // docs/gameplay/15 §3.8
             if (l_jBj.contains(toms::field::g_pszBattleSpeeds) && l_jBj[toms::field::g_pszBattleSpeeds].is_array()) {
@@ -247,7 +248,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     nlohmann::json l_jIj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataItems));
     for (auto& [l_strK,l_jV] : l_jIj.items()) {
         if (l_strK.empty() || l_strK[0] == '_' || !l_jV.is_object()) continue;
-        m_mapItemDefs[l_strK] = l_jV;
+        m_oItems.f_Set(l_strK, l_jV);
         if (f_IsGearType(l_jV.value(toms::field::g_pszType, std::string()))) {
             toms::sEquipmentDefinition l_oD = toms::f_EquipmentFromJson(l_jV);
             l_oD.m_strId = l_strK;
@@ -282,19 +283,19 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
                 if (l_jA.contains(toms::field::g_pszEffects) && l_jA[toms::field::g_pszEffects].is_array())
                     for (const auto& l_jE : l_jA[toms::field::g_pszEffects])
                         if (l_jE.is_object() && l_jE.contains(toms::field::g_pszStat)) l_oD.m_vEffects.push_back({l_jE.value(toms::field::g_pszStat, std::string()), l_jE.value(toms::field::g_pszPer, 0.0f)});
-                m_vAttrDefs.push_back(l_oD);
+                m_oStats.f_Defs().push_back(l_oD);
             }
         if (l_jSj.contains(toms::field::g_pszLevelUp) && l_jSj[toms::field::g_pszLevelUp].is_object()) {
             const auto& l_jL = l_jSj[toms::field::g_pszLevelUp];
-            m_oLevelUp.m_iExpPerLevel = std::max(1, l_jL.value(toms::field::g_pszExpPerLevel, m_oLevelUp.m_iExpPerLevel));
-            m_oLevelUp.m_iAtk = l_jL.value(toms::field::g_pszAtk, m_oLevelUp.m_iAtk);
-            m_oLevelUp.m_iDef = l_jL.value(toms::field::g_pszDef, m_oLevelUp.m_iDef);
-            m_oLevelUp.m_iMaxhp = l_jL.value(toms::field::g_pszMaxhp, m_oLevelUp.m_iMaxhp);
-            m_oLevelUp.m_iFreePoints = l_jL.value(toms::field::g_pszFreePoints, m_oLevelUp.m_iFreePoints);
-            m_oLevelUp.m_iMaxLevel = std::max(1, l_jL.value(toms::field::g_pszMaxLevel, m_oLevelUp.m_iMaxLevel));
+            m_oStats.f_LevelUp().m_iExpPerLevel = std::max(1, l_jL.value(toms::field::g_pszExpPerLevel, m_oStats.f_LevelUp().m_iExpPerLevel));
+            m_oStats.f_LevelUp().m_iAtk = l_jL.value(toms::field::g_pszAtk, m_oStats.f_LevelUp().m_iAtk);
+            m_oStats.f_LevelUp().m_iDef = l_jL.value(toms::field::g_pszDef, m_oStats.f_LevelUp().m_iDef);
+            m_oStats.f_LevelUp().m_iMaxhp = l_jL.value(toms::field::g_pszMaxhp, m_oStats.f_LevelUp().m_iMaxhp);
+            m_oStats.f_LevelUp().m_iFreePoints = l_jL.value(toms::field::g_pszFreePoints, m_oStats.f_LevelUp().m_iFreePoints);
+            m_oStats.f_LevelUp().m_iMaxLevel = std::max(1, l_jL.value(toms::field::g_pszMaxLevel, m_oStats.f_LevelUp().m_iMaxLevel));
             if (l_jL.contains(toms::field::g_pszPoints) && l_jL[toms::field::g_pszPoints].is_array())
                 for (const auto& l_jR : l_jL[toms::field::g_pszPoints])
-                    if (l_jR.is_object()) m_oLevelUp.m_vPoints.push_back({std::max(2, l_jR.value(toms::field::g_pszFrom, 2)), l_jR.value(toms::field::g_pszPoints, 0)});
+                    if (l_jR.is_object()) m_oStats.f_LevelUp().m_vPoints.push_back({std::max(2, l_jR.value(toms::field::g_pszFrom, 2)), l_jR.value(toms::field::g_pszPoints, 0)});
         }
     }
     // Milestone 8: load the Mission System's content (schema/logic built in Milestone 4 --
@@ -346,7 +347,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
         bool l_bHaveSettings = false;
         m_oSettings = toms::f_LoadGameSettings(toms::f_SettingsPath(), &l_bHaveSettings);
-        f_LoadGameplayDebugSettings();   // System > Debug: gameplay's, saved (docs/gameplay/29 §2)
+        m_oGameplayDebug.f_LoadSaved();   // System > Debug: gameplay's, saved (docs/gameplay/29 §2)
         m_oLocale.f_LoadFromFile(f_PathOf(toms::key::g_pszDataText));
         // TOMS_LANGUAGE (the test runners: "en") picks the language without saving it; a saved language that is not
         // offered (text.json "offered") plays in English

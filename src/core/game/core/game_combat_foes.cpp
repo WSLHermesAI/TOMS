@@ -374,7 +374,7 @@ void cGame::f_ResolveEnemyClockFire(int l_iFoe) {
     const int l_iEffDef = f_EffectiveDef();   // equipment, skills (half after a rebirth), attributes
     const int l_iAtk = (int)std::lround(l_oF.m_oEnemy.m_iAtk * l_oF.m_fAtkMul * l_oM.m_fDamage);
     int l_iIncoming = std::max(1, l_iAtk - l_iEffDef);
-    float l_fFloorMitigation = toms::f_TalentDefenseMitigationFloor(m_oEquipped.m_strTalentId);
+    float l_fFloorMitigation = toms::f_TalentDefenseMitigationFloor(m_oGear.f_Equipped().m_strTalentId);
     float l_fPower = m_oCs.m_bShieldBanked ? m_oCs.m_fShieldPower : 0.0f;
     bool l_bGuarded = m_oCs.m_bShieldBanked;
     bool l_bParried = l_bGuarded && l_fPower >= (float)m_oBreakSettings.m_iParryPower;

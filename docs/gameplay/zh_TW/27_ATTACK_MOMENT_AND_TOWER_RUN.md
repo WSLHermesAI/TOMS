@@ -78,7 +78,7 @@
 命中後的停頓（`CombatTiming`），以及從 battle.json 讀的規則（`CombatRules`）。遊戲每幀問它，其餘（特效、音效、節拍、傷害）
 自己做，按區域分檔：`game_combat.cpp`（戰鬥流程：開始、每幀、勝負、目標）、`game_combat_foes.cpp`（怪物：招式、計時、攻擊、事件）、
 `game_combat_hero.cpp`（主角的攻擊和命中）、`game_combat_fx.cpp`（特效和音效）、`game_combat_rig.cpp`（戰鬥者的動作）、
-`game_combat_3d.cpp`（3D 舞台），以及 `game_moment.cpp`（攻擊節拍）。
+`game_combat_3d.cpp`（3D 舞台），以及 `game_moment.cpp`（攻擊節拍的銜接；節拍本身是 `toms::cAttackMoment`，`systems/attack_moment.h`）。
 
 ### 2.3 回應
 
@@ -252,11 +252,11 @@ A 部分與 B1 是戰鬥本身，可以先做；B2–B4 改變整個遊戲的流
 
 | 項目 | 做了什麼 | 在哪裡改 |
 |---|---|---|
-| **攻擊節拍**（2.1–2.2） | 怪物的每次攻擊，除了特殊攻擊（格子）、防禦招、連擊的下一下與教學：鏡頭拉近（0.3 秒）、怪物姿勢與回應（0.5 秒）、命中或閃開、結果（0.5 秒；閃避 0.25 秒）；其他全部等待；進行中的操作被打斷（已命中的照算），按住的拉弓放掉 | `battle.json` 的 `"attackMoment"`（`zoomMs`、`zoom`、`answerMs`、`shapeMs`、`tapsMs`、`waveMs`、`resultMs`、`dodgeResultMs`、`backMs`、`swipeMin`、`tapWindowMs`、`stepPx`、`default`、`off`）；程式：`game_moment.cpp` |
+| **攻擊節拍**（2.1–2.2） | 怪物的每次攻擊，除了特殊攻擊（格子）、防禦招、連擊的下一下與教學：鏡頭拉近（0.3 秒）、怪物姿勢與回應（0.5 秒）、命中或閃開、結果（0.5 秒；閃避 0.25 秒）；其他全部等待；進行中的操作被打斷（已命中的照算），按住的拉弓放掉 | `battle.json` 的 `"attackMoment"`（`zoomMs`、`zoom`、`answerMs`、`shapeMs`、`tapsMs`、`waveMs`、`resultMs`、`dodgeResultMs`、`backMs`、`swipeMin`、`tapWindowMs`、`stepPx`、`default`、`off`）；程式：`toms::cAttackMoment`（`systems/attack_moment.h`），銜接在 `game_moment.cpp` |
 | **攻擊間隔**（Q127） | 每隻怪 ×2（特殊攻擊不變） | `battle.json` 的 `"attackGapScale"` |
 | **回應**（2.3） | 防禦（時間內按；最後 `parryMs` 內是格擋）、閃避（照方向滑）、點擊（圈收縮時）、連點（N 下）、形狀（手勢）、位移（每波滑一次；沒躲開的波依比例受傷）；「無法閃避」「無法防禦」提示 | 每隻怪 `enemies.json` 的 `"attacks"`：`answer`、`dodge`、`pose`、`tell`、`noDodge`、`noGuard`、`need`、`shape`、`waves`、`answerMs`、`chance` |
 | **各怪物的攻擊**（2.4） | 96 隻：小怪（body 1）一種固定攻擊（點擊，或顯示方向的衝撞）；body 2–3 隨機多種、不顯示方向（衝撞→往右滑、低掃→往上、高揮→往下、重砸→只能防禦），法師類加魔法波，body 3 再加連點與畫圓；boss 全部都有，加上無法閃避的重砸與無法防禦的高揮 | `python tools/make_monster_attacks.py` 產生（改規則後重跑），或手改某隻的那一行 |
-| **姿勢**（2.6、Q131） | 用程式從怪物的圖做出（2D 與 3D 舞台）：lunge、slam、sweep_low、sweep_high、cast | `Game::f_MomentPose`（game_moment.cpp） |
+| **姿勢**（2.6、Q131） | 用程式從怪物的圖做出（2D 與 3D 舞台）：lunge、slam、sweep_low、sweep_high、cast | `cAttackMoment::f_Pose`（attack_moment.cpp） |
 | **boss 前的小關**（3.3、Q132） | 1 隻、2 隻一起、4 隻一起（輪流用該層的怪物種類），然後 boss；一場戰鬥最多 4 隻（`g_iMaxFoes`），畫面上 4 隻排一排，3D 舞台上靠近一點 | `battle.json` 的 `"gauntlet"` `"rounds"`；`"stages3d"` marks 的 `spacingMany`、`shiftMany`；battle.rcss `.foe.n4` |
 | **boss 開場**（Q133） | 第一招是它的第一個特殊攻擊（已付 MP），開場結束格子就亮起 | `battle.json` 的 `"bossOpensWithSpecial"`、`"openerMs"` |
 | **主畫面**（第 6 節） | 標題之後（新遊戲與繼續）：塔的畫、故事各章是塔上的段（通關、可挑戰、未開放）、主角、水晶、金幣、體力與下一點時間、按鈕（排行與英雄顯示為暗：「即將推出」）、「挑戰魔塔」→ 故事 → 章節 → 爬塔；村莊開放的地點 | `ui/main.rml`、`ui/main.rcss`；畫 `ui/main/tower_bg.png`（`python tools/art/make_main_tower.py --paint 11,22 / --use 22`，ComfyUI）；程式：`game_tower.cpp` |

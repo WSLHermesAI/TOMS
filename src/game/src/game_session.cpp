@@ -152,6 +152,7 @@ bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strErr
     m_pRenderer = dynamic_cast<cBgfxRenderer*>(m_upGame->f_Renderer());
     f_StartDownloads(l_oOpts);   // before the first floor: its files are checked (the web, --stream-test)
     f_NameViews();   // the GPU's time per view, by name (the performance checker, F4)
+    m_oPerfWindow.f_SetOnClose([this] { if (m_upGame) m_upGame->f_SetPerfShown(false); });   // its ✕: the game's setting off
     m_upGame->f_SetHotReload(l_oOpts.m_bHotReload);
     m_bWatchUi = l_oOpts.m_bHotReload;
     f_LoadKeyMap();   // which keys walk and turn (data/keymap.json)
@@ -400,29 +401,67 @@ void cGameSession::f_FitCanvas(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     std::fprintf(stderr, "[toms] canvas %ux%u (%s)\n", l_oWant.m_uW, l_oWant.m_uH, l_oWant.f_Portrait() ? "portrait" : "landscape");
 }
 
+// ---- one frame: update, then render -------------------------------------------------------------------------------
+// Update: the game's clocks, then what the player did (keys, the pointer). Render: the frame's draw calls, in bgfx's
+// views: they are only recorded here (bgfx's command buffer); the host's bgfx::frame() hands them to the GPU.
 bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     if (!m_upGame) return true;
-    cGame& l_oG = *m_upGame;
     m_pRenderer->f_SetDeviceSize(l_uDeviceW, l_uDeviceH);
     f_FitCanvas(l_uDeviceW, l_uDeviceH);
-    if (l_iDtMs > 0) l_oG.f_Update(l_iDtMs);
+    // ---- update
+    if (l_iDtMs > 0) m_upGame->f_Update(l_iDtMs);
+    const bool l_bKeepRunning = f_ReadKeys(l_oIn, l_iDtMs);
+    f_ReadPointer(l_oIn);
+    // ---- render
+    f_Render(l_iDtMs, l_oIn, l_uDeviceW, l_uDeviceH);
+    return l_bKeepRunning;
+}
 
-    bool l_bKeepRunning = true;
+// ---- update: the keys -------------------------------------------------------------------------------------------------
+// Each key is read once a frame at most: f_KeyPressed is an edge (it keeps the key's state), so the same key read twice
+// would only fire the first time. Which keys are read depends on the screen (the title, the game, a download's box).
+
+cGameSession::sFrameKeys cGameSession::f_FrameKeys(const sInputState& l_oIn) {
+    sFrameKeys l_oK;
     // "(Press any key to continue)" after a win means any key: one that just went down, read before the edge
     // triggers below take their state (it changes none of it).
-    bool l_bAnyKeyPressed = false;
     for (size_t l_nK = 0; l_nK < (size_t)eKey::Count; l_nK++)
         if (l_oIn.f_IsDown((eKey)l_nK) && !m_arrKeyWas[l_nK] && (eKey)l_nK != eKey::F3 && (eKey)l_nK != eKey::F4 &&
-            (eKey)l_nK != eKey::Ctrl && (eKey)l_nK != eKey::Plus && (eKey)l_nK != eKey::Minus) l_bAnyKeyPressed = true;
-    // Query each key exactly once per frame (keyPressed is an edge trigger with state).
-    const bool l_bUpPressed    = f_KeyPressed(l_oIn, eKey::Up)    || f_KeyPressed(l_oIn, eKey::W);
-    const bool l_bDownPressed  = f_KeyPressed(l_oIn, eKey::Down)  || f_KeyPressed(l_oIn, eKey::S);
-    const bool l_bLeftPressed  = f_KeyPressed(l_oIn, eKey::Left)  || f_KeyPressed(l_oIn, eKey::A);
-    const bool l_bRightPressed = f_KeyPressed(l_oIn, eKey::Right) || f_KeyPressed(l_oIn, eKey::D);
-    const bool l_bEnterPressed = f_KeyPressed(l_oIn, eKey::Enter);
-    const bool l_bSpacePressed = f_KeyPressed(l_oIn, eKey::Space);
-    const bool l_bEscPressed   = f_KeyPressed(l_oIn, eKey::Escape);
+            (eKey)l_nK != eKey::Ctrl && (eKey)l_nK != eKey::Plus && (eKey)l_nK != eKey::Minus) l_oK.m_bAny = true;
+    l_oK.m_bUp    = f_KeyPressed(l_oIn, eKey::Up)    || f_KeyPressed(l_oIn, eKey::W);
+    l_oK.m_bDown  = f_KeyPressed(l_oIn, eKey::Down)  || f_KeyPressed(l_oIn, eKey::S);
+    l_oK.m_bLeft  = f_KeyPressed(l_oIn, eKey::Left)  || f_KeyPressed(l_oIn, eKey::A);
+    l_oK.m_bRight = f_KeyPressed(l_oIn, eKey::Right) || f_KeyPressed(l_oIn, eKey::D);
+    l_oK.m_bEnter = f_KeyPressed(l_oIn, eKey::Enter);
+    l_oK.m_bSpace = f_KeyPressed(l_oIn, eKey::Space);
+    l_oK.m_bEsc   = f_KeyPressed(l_oIn, eKey::Escape);
+    return l_oK;
+}
 
+bool cGameSession::f_ReadKeys(const sInputState& l_oIn, int l_iDtMs) {
+    cGame& l_oG = *m_upGame;
+    const sFrameKeys l_oK = f_FrameKeys(l_oIn);
+    f_KeysAnywhere(l_oIn, l_iDtMs);
+    bool l_bKeepRunning = true;
+    if (l_oG.f_TitleOpen()) l_bKeepRunning = f_KeysTitle(l_oK);
+    // A screen opened by this frame's key (Enter on the System tab's Store row) does not also take
+    // that key: the store only reads keys when it was already open at the start of the frame.
+    const bool l_bStoreWasOpen = l_oG.f_StoreModal();
+    // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
+    // buttons (Retry / Back to the title), through the UI.
+    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn()) {
+        f_KeysMenus(l_oIn, l_oK);
+        f_KeysWalk(l_oIn);
+        f_KeysConfirm(l_oK);
+        f_KeysBattle(l_oIn, l_oK);
+        f_KeysScreens(l_oIn, l_oK, l_bStoreWasOpen);
+    }
+    return l_bKeepRunning;
+}
+
+// The debug keys, on every screen (each switched on in debug.json) and the UI files watched
+void cGameSession::f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs) {
+    cGame& l_oG = *m_upGame;
     if (f_KeyPressed(l_oIn, eKey::F5) && l_oG.f_DebugOn(toms::field::g_pszF5UiReload)) m_upUi->f_Reload();              // re-read assets/media/ui/*.rml/.rcss
     if (m_bWatchUi && (m_iUiWatchMs += std::max(l_iDtMs, 1)) >= 500) {   // hot reload: a saved .rml / .rcss shows at once
         m_iUiWatchMs = 0;
@@ -430,203 +469,333 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDe
         if (!l_strChanged.empty()) l_oG.f_ShowNotice("UI reloaded: " + l_strChanged);
     }
     if (f_KeyPressed(l_oIn, eKey::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
-    if (f_KeyPressed(l_oIn, eKey::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker: anywhere, title included
+    if (f_KeyPressed(l_oIn, eKey::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker
     {   // Ctrl + / Ctrl -: its text larger / smaller (each key read once a frame: f_KeyPressed is an edge)
         const bool l_bPlus = f_KeyPressed(l_oIn, eKey::Plus), l_bMinus = f_KeyPressed(l_oIn, eKey::Minus);
-        if (l_oG.f_PerfShown() && l_oIn.f_IsDown(eKey::Ctrl) && (l_bPlus || l_bMinus)) f_StepPerfFont(l_bPlus ? 1 : -1);
+        if (l_oG.f_PerfShown() && l_oIn.f_IsDown(eKey::Ctrl) && (l_bPlus || l_bMinus)) m_oPerfWindow.f_StepFont(l_bPlus ? 1 : -1);
     }
-    if (l_oG.f_TitleOpen()) {
-        if (l_bUpPressed)    l_oG.f_TitleMove(0, -1);
-        if (l_bDownPressed)  l_oG.f_TitleMove(0,  1);
-        if (l_bLeftPressed)  l_oG.f_TitleMove(-1, 0);
-        if (l_bRightPressed) l_oG.f_TitleMove( 1, 0);
-        if (l_bEnterPressed || l_bSpacePressed) l_oG.f_TitleConfirm();
-        if (l_bEscPressed) {
-            if (l_oG.f_Title().f_Page() == toms::eTitlePage::Menu) l_bKeepRunning = false;
-            else l_oG.f_TitleCancel();
-        }
+    if (f_KeyPressed(l_oIn, eKey::F3) && l_oG.f_DebugOn(toms::field::g_pszF3Hud)) {   // the HUD
+        m_bShowHud = !m_bShowHud;
+        f_BgfxHostSetHud(m_bShowHud);
     }
-    // A screen opened by this frame's key (Enter on the System tab's Store row) does not also take
-    // that key: the store only reads keys when it was already open at the start of the frame.
-    const bool l_bStoreWasOpen = l_oG.f_StoreModal();
-    // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
-    // buttons (Retry / Back to the title), through the UI.
-    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn()) {
-        if (f_KeyPressed(l_oIn, eKey::F1) && l_oG.f_DebugOn(toms::field::g_pszF1DebugWindow)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
-        if (f_KeyPressed(l_oIn, eKey::F2) && l_oG.f_DebugOn(toms::field::g_pszF2StylingSpike)) m_bShowStylingSpike = !m_bShowStylingSpike;
-        if (l_bEscPressed) {
-            if (l_oG.f_MiniGameOpen()) l_oG.f_CloseMiniGame();
-            else if (l_oG.f_EndingActive()) l_oG.f_DismissEndingScreen();
-            else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
-            else if (l_oG.f_StoreModal()) l_oG.f_StoreKey(27);
-            else if (l_oG.f_StairsConfirmOpen()) l_oG.f_CancelStageTransition();
-            else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
-            else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuBack();
-            else if (!l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu(); }
-        }
-        if (f_KeyPressed(l_oIn, eKey::Tab)) {
-            if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuTab(1);
-            else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
-            else if (!l_oG.f_ModalActive()) l_oG.f_OpenStageSelect();
-        }
-        if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::Q)) l_oG.f_PlayerMenuTab(-1);
-        if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::E)) l_oG.f_PlayerMenuTab(1);
-        if (f_KeyPressed(l_oIn, eKey::C)) {   // the Status tab (closes the menu when it is already there)
-            using Tab = ::cGame::eMenuTab;
-            if (l_oG.f_PlayerMenuOpen() && l_oG.f_PlayerMenuTab() == Tab::Status) l_oG.f_ClosePlayerMenu();
-            else if (l_oG.f_PlayerMenuOpen() || !l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu((int)Tab::Status); }
-        }
-        {   // held movement repeats (level state, not edge)
-            // the walking actions' keys: data/keymap.json "walk" (m_arrWalkKeys, toms::walk_action's order). The steps go
-            // f_SetMoveHeldX / Y (held: they repeat); a key just pressed lights its action's button and turns the turns.
-            // (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
-            enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT };
-            auto l_fnHeld = [&](int l_iA) {
-                for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
-                return false;
-            };
-            int l_iPadDx = 0, l_iPadDy = 0;   // a step arrow on the screen held down counts as its key (phones)
-            l_oG.f_FpPadHeldDir(l_iPadDx, l_iPadDy);
-            const int l_iYdir = l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : l_iPadDy;
-            l_oG.f_SetMoveHeldY(l_iYdir);
-            const int l_iXdir = l_fnHeld(eLEFT) ? -1 : l_fnHeld(eRIGHT) ? 1 : l_iPadDx;
-            l_oG.f_SetMoveHeldX(l_iXdir);
-            if (!l_oG.f_PlayerMenuOpen() && !l_oG.f_ModalActive())
-                for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
-                    bool l_bPressed = false;
-                    for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) l_bPressed = l_bPressed || f_KeyPressed(l_oIn, l_eK);
-                    if (l_bPressed) l_oG.f_FpPadAction(toms::walk_action::g_arrAll[l_iA]);
-                }
-        }
-        if (l_oG.f_InDialogueFlag()) {
-            if (l_bUpPressed)   l_oG.f_DlgMoveSel(-1);
-            if (l_bDownPressed) l_oG.f_DlgMoveSel(1);
-        }
-        if (l_oG.f_CombatWon() && l_bAnyKeyPressed && !(l_bEnterPressed || l_bSpacePressed)) l_oG.f_DismissVictory();   // any key, as it says
-        if (l_bEnterPressed || l_bSpacePressed) {
-            if (l_oG.f_EndingActive()) { if (!l_oG.f_Rebirth()) l_oG.f_DismissEndingScreen(); }
-            else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
-            else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuActivate();
-            else if (l_oG.f_StairsConfirmOpen()) l_oG.f_ConfirmStageTransition();
-            else if (l_oG.f_MiniGameOpen()) l_oG.f_MiniGameTap();
-            else if (l_oG.f_CombatWon()) l_oG.f_DismissVictory();
-            else if (l_oG.f_CombatActive()) l_oG.f_BattleTapAttack();
-            else if (l_oG.f_InDialogueFlag()) l_oG.f_ChooseDialogue(l_oG.f_DialogueSel());
-            else l_oG.f_Interact();
-        }
-        if (f_KeyPressed(l_oIn, eKey::F) && l_oG.f_CombatActive()) l_oG.f_BattleTapDefense();
-        if (l_oG.f_BattleCellsOn()) {   // the arrows move the hero between the cells (docs/gameplay/19 §2.1); a monster is targeted by tapping it
-            if (l_bLeftPressed || l_bRightPressed) l_oG.f_BattleStepCell(l_bLeftPressed ? -1 : 1, 0);
-            if (l_bUpPressed || l_bDownPressed) l_oG.f_BattleStepCell(0, l_bUpPressed ? -1 : 1);
-        } else
-            if (l_oG.f_CombatActive() && (l_bLeftPressed || l_bRightPressed)) l_oG.f_BattleCycleTarget(l_bLeftPressed ? -1 : 1);   // the target
-        if (f_KeyPressed(l_oIn, eKey::G) && l_oG.f_CombatActive()) l_oG.f_BattleTapSuper();
-        if (f_KeyPressed(l_oIn, eKey::H) && l_oG.f_CombatActive()) l_oG.f_BattleTapActive();
-        if (f_KeyPressed(l_oIn, eKey::I)) l_oG.f_ToggleInventory();
-        if (f_KeyPressed(l_oIn, eKey::B) && !l_oG.f_ModalActive()) l_oG.f_OpenStore();
-        if (l_oG.f_PlayerMenuOpen()) {
-            if (l_bUpPressed)    l_oG.f_PlayerMenuMove(0, -1);
-            if (l_bDownPressed)  l_oG.f_PlayerMenuMove(0,  1);
-            if (l_bLeftPressed)  l_oG.f_PlayerMenuMove(-1, 0);
-            if (l_bRightPressed) l_oG.f_PlayerMenuMove( 1, 0);
-        }
-        if (l_oG.f_StoreModal() && l_bStoreWasOpen) {
-            for (int l_iK = 0; l_iK < 9; ++l_iK)
-                if (f_KeyPressed(l_oIn, (eKey)((int)eKey::Num1 + l_iK))) l_oG.f_StoreKey((char)('1' + l_iK));
-            if (l_bEnterPressed) l_oG.f_StoreKey(13);
-            if (l_bLeftPressed)  l_oG.f_StoreKey(263);
-            if (l_bRightPressed) l_oG.f_StoreKey(262);
-        }
-    }
+}
 
-    // Mouse: the UI first (design space). A press that lands on no UI element -- the HUD is
-    // pointer-events: none except its buttons -- goes on to the map (Game::handleTouch).
-    {
-        Rml::Context* l_pCtx = m_upRml->f_Context();
-        float l_fBx = 0, l_fBy = 0;
-        const bool l_bOnGame = l_oIn.m_bHasMouse && m_pRenderer->f_DeviceToDesign(l_oIn.m_fMouseX, l_oIn.m_fMouseY, l_fBx, l_fBy);
-        if (l_bOnGame) l_pCtx->ProcessMouseMove((int)l_fBx, (int)l_fBy, 0);
-        if (l_bOnGame) {   // the battle's own plays read the pointer themselves (touch_play.h), but not a press on a button
-            int l_iPhase = l_oIn.m_bMouseLeft ? (m_bMouseWasDown ? 1 : 0) : (m_bMouseWasDown ? 2 : -1);
-            if (l_iPhase == 0 && !l_oG.f_FreePlayRunning())   // (a free mode's "anywhere" means a button too: 17 §5)
-                for (Rml::Element* l_pE = l_pCtx->GetHoverElement(); l_pE; l_pE = l_pE->GetParentNode())
-                    if (l_pE->IsClassSet(toms::ui::g_pszBtn)) { l_iPhase = -1; break; }
-            if (l_iPhase >= 0 && !l_oG.f_FileGateOn()) l_oG.f_BattlePointer(l_iPhase, l_fBx, l_fBy);
-            if (l_iPhase >= 0) { m_fLastBx = l_fBx; m_fLastBy = l_fBy; }
-        } else if (l_oIn.m_bHasMouse && m_bMouseWasDown && !l_oG.f_FileGateOn()) {
-            // a drag that left the game's picture (the bars beside it): its moves and its release still reach the battle,
-            // at the last point inside, so a swipe let go out there is not lost (the owner, 2026-12-03)
-            l_oG.f_BattlePointer(l_oIn.m_bMouseLeft ? 1 : 2, m_fLastBx, m_fLastBy);
-        }
-        // A list follows a drag (RmlUi scrolls by the wheel and the scrollbar only; a finger has neither; 17 I4). A press
-        // on a scrollable list may become a drag; once it moved, the list follows and the press is no click on a row.
-        if (l_oIn.m_bMouseLeft && !m_bMouseWasDown) {
-            g_oListDrag = sListDrag{};
-            Rml::Element* l_pHover = l_bOnGame ? l_pCtx->GetHoverElement() : nullptr;
-            bool l_bOnBar = false;
-            for (Rml::Element* l_pE = l_pHover; l_pE; l_pE = l_pE->GetParentNode()) l_bOnBar = l_bOnBar || l_pE->GetTagName().rfind("scrollbar", 0) == 0;
-            if (Rml::Element* l_pList = l_pHover && !l_bOnBar ? l_pHover->GetClosestScrollableContainer() : nullptr) {
-                g_oListDrag.m_oList = l_pList->GetObserverPtr();
-                g_oListDrag.m_fFromY = l_fBy;
-                g_oListDrag.m_fFromScroll = l_pList->GetScrollTop();
-            }
-        } else if (l_oIn.m_bMouseLeft && g_oListDrag.m_oList && l_bOnGame) {
-            const float l_fDy = l_fBy - g_oListDrag.m_fFromY;
-            if (std::fabs(l_fDy) >= 10.0f) g_oListDrag.m_bMoved = true;
-            if (g_oListDrag.m_bMoved) g_oListDrag.m_oList->SetScrollTop(g_oListDrag.m_fFromScroll - l_fDy);
-        } else if (!l_oIn.m_bMouseLeft && m_bMouseWasDown && g_oListDrag.m_bMoved) {
-            l_pCtx->ProcessMouseMove(-10000, -10000, 0);   // off everything, so letting go clicks nothing
-        }
-        // A won battle waiting for "(press any key or click anywhere)": any mouse button, anywhere in the window (the
-        // canvas, the bands beside it where the 3D stage is), goes on at once, before the UI sees the press; the UI
-        // gets neither that press nor its release, so letting go clicks nothing on the screen that comes next (the
-        // owner 2026-11-11: a click on the screen left it waiting).
-        const bool l_bAnyButton = l_oIn.m_bMouseLeft || l_oIn.m_bMouseRight || l_oIn.m_bMouseMiddle;
-        if (l_bAnyButton && !m_bAnyButtonWasDown && l_oG.f_CombatWon()) {
-            l_oG.f_DismissVictory();
-            m_bSwallowPress = true;
-        }
-        m_bAnyButtonWasDown = l_bAnyButton;
-        if (m_bSwallowPress) {
-            if (!l_bAnyButton) m_bSwallowPress = false;
-        } else if (l_oIn.m_bMouseLeft && !m_bMouseWasDown && m_bDebugUi && ImGui::GetIO().WantCaptureMouse) {
-            m_bMousePressFree = false;   // on an ImGui window (F1, Debug: gameplay): neither the UI nor the floor gets it
-        } else if (l_oIn.m_bMouseLeft && !m_bMouseWasDown) {
-            const bool l_bFree = l_pCtx->ProcessMouseButtonDown(0, 0);
-            m_bMousePressFree = l_bFree && l_bOnGame && !l_oG.f_FileGateOn();
-            if (m_bMousePressFree) l_oG.f_HandleTouch(l_fBx, l_fBy, 0);
-        } else if (!l_oIn.m_bMouseLeft && m_bMouseWasDown) {
-            l_pCtx->ProcessMouseButtonUp(0, 0);
-            if (m_bMousePressFree) l_oG.f_HandleTouch(l_fBx, l_fBy, 2);
-            m_bMousePressFree = false;
-        }
-        if (l_oIn.m_fWheel != 0) l_pCtx->ProcessMouseWheel(-l_oIn.m_fWheel, 0);
-        m_bMouseWasDown = l_oIn.m_bMouseLeft;
+// The title's menu. False: Escape on its first page (quit).
+bool cGameSession::f_KeysTitle(const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (l_oK.m_bUp)    l_oG.f_TitleMove(0, -1);
+    if (l_oK.m_bDown)  l_oG.f_TitleMove(0,  1);
+    if (l_oK.m_bLeft)  l_oG.f_TitleMove(-1, 0);
+    if (l_oK.m_bRight) l_oG.f_TitleMove( 1, 0);
+    if (l_oK.m_bEnter || l_oK.m_bSpace) l_oG.f_TitleConfirm();
+    if (l_oK.m_bEsc) {
+        if (l_oG.f_Title().f_Page() == toms::eTitlePage::Menu) return false;
+        l_oG.f_TitleCancel();
     }
+    return true;
+}
 
-    // Same order as the old main: ImGui frame, dev windows, ImGui render, then the game draw.
-    if (m_bDebugUi) {
-        cImGuiBgfx::sInput l_oMi;
-        l_oMi.m_fMouseX = l_oIn.m_fMouseX; l_oMi.m_fMouseY = l_oIn.m_fMouseY; l_oMi.m_bHasMouse = l_oIn.m_bHasMouse;
-        l_oMi.m_arrMouseDown[0] = l_oIn.m_bMouseLeft; l_oMi.m_arrMouseDown[1] = l_oIn.m_bMouseRight; l_oMi.m_arrMouseDown[2] = l_oIn.m_bMouseMiddle;
-        l_oMi.m_fWheel = l_oIn.m_fWheel;
-        m_oImgui.f_NewFrame(l_uDeviceW, l_uDeviceH, l_iDtMs / 1000.0f, l_oMi);
-        l_oG.f_ApplyUiSettings();
-        if (m_bShowDebugOverlay) l_oG.f_DrawDebugOverlay();
-        l_oG.f_DrawGameplayDebug();   // System > Debug: gameplay (docs/gameplay/29 §2)
-        l_oG.f_SetStylingSpikeVisible(false);
-        if (m_bShowStylingSpike) l_oG.f_DrawStylingSpike();
-        if (l_oG.f_PerfShown()) f_DrawPerfWindow();
+// The debug windows (F1, F2), Escape (back / the player menu), Tab (the stage list), the menu's tabs (Q / E, C)
+void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (f_KeyPressed(l_oIn, eKey::F1) && l_oG.f_DebugOn(toms::field::g_pszF1DebugWindow)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
+    if (f_KeyPressed(l_oIn, eKey::F2) && l_oG.f_DebugOn(toms::field::g_pszF2StylingSpike)) m_bShowStylingSpike = !m_bShowStylingSpike;
+    if (l_oK.m_bEsc) {
+        if (l_oG.f_MiniGameOpen()) l_oG.f_CloseMiniGame();
+        else if (l_oG.f_EndingActive()) l_oG.f_DismissEndingScreen();
+        else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
+        else if (l_oG.f_StoreModal()) l_oG.f_StoreKey(27);
+        else if (l_oG.f_StairsConfirmOpen()) l_oG.f_CancelStageTransition();
+        else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
+        else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuBack();
+        else if (!l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu(); }
     }
+    if (f_KeyPressed(l_oIn, eKey::Tab)) {
+        if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuTab(1);
+        else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
+        else if (!l_oG.f_ModalActive()) l_oG.f_OpenStageSelect();
+    }
+    if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::Q)) l_oG.f_PlayerMenuTab(-1);
+    if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::E)) l_oG.f_PlayerMenuTab(1);
+    if (f_KeyPressed(l_oIn, eKey::C)) {   // the Status tab (closes the menu when it is already there)
+        using Tab = ::cGame::eMenuTab;
+        if (l_oG.f_PlayerMenuOpen() && l_oG.f_PlayerMenuTab() == Tab::Status) l_oG.f_ClosePlayerMenu();
+        else if (l_oG.f_PlayerMenuOpen() || !l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu((int)Tab::Status); }
+    }
+}
+
+// The walking actions' keys: data/keymap.json "walk" (m_arrWalkKeys, toms::walk_action's order). The steps go
+// f_SetMoveHeldX / Y (held: they repeat, level state, not edge); a key just pressed lights its action's button and turns
+// the turns. (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
+void cGameSession::f_KeysWalk(const sInputState& l_oIn) {
+    cGame& l_oG = *m_upGame;
+    enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT };
+    auto l_fnHeld = [&](int l_iA) {
+        for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
+        return false;
+    };
+    int l_iPadDx = 0, l_iPadDy = 0;   // a step arrow on the screen held down counts as its key (phones)
+    l_oG.f_FpPadHeldDir(l_iPadDx, l_iPadDy);
+    l_oG.f_SetMoveHeldY(l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : l_iPadDy);
+    l_oG.f_SetMoveHeldX(l_fnHeld(eLEFT) ? -1 : l_fnHeld(eRIGHT) ? 1 : l_iPadDx);
+    if (l_oG.f_PlayerMenuOpen() || l_oG.f_ModalActive()) return;
+    for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
+        bool l_bPressed = false;
+        for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) l_bPressed = l_bPressed || f_KeyPressed(l_oIn, l_eK);
+        if (l_bPressed) l_oG.f_FpPadAction(toms::walk_action::g_arrAll[l_iA]);
+    }
+}
+
+// The talk's choices (up / down), "press any key" after a win, and Enter / Space: what it means on the screen now
+void cGameSession::f_KeysConfirm(const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (l_oG.f_InDialogueFlag()) {
+        if (l_oK.m_bUp)   l_oG.f_DlgMoveSel(-1);
+        if (l_oK.m_bDown) l_oG.f_DlgMoveSel(1);
+    }
+    if (l_oG.f_CombatWon() && l_oK.m_bAny && !(l_oK.m_bEnter || l_oK.m_bSpace)) l_oG.f_DismissVictory();   // any key, as it says
+    if (!(l_oK.m_bEnter || l_oK.m_bSpace)) return;
+    if (l_oG.f_EndingActive()) { if (!l_oG.f_Rebirth()) l_oG.f_DismissEndingScreen(); }
+    else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
+    else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuActivate();
+    else if (l_oG.f_StairsConfirmOpen()) l_oG.f_ConfirmStageTransition();
+    else if (l_oG.f_MiniGameOpen()) l_oG.f_MiniGameTap();
+    else if (l_oG.f_CombatWon()) l_oG.f_DismissVictory();
+    else if (l_oG.f_CombatActive()) l_oG.f_BattleTapAttack();
+    else if (l_oG.f_InDialogueFlag()) l_oG.f_ChooseDialogue(l_oG.f_DialogueSel());
+    else l_oG.f_Interact();
+}
+
+// The battle: guard (F), the cells or the target (the arrows), the super (G), the active (H)
+void cGameSession::f_KeysBattle(const sInputState& l_oIn, const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (f_KeyPressed(l_oIn, eKey::F) && l_oG.f_CombatActive()) l_oG.f_BattleTapDefense();
+    if (l_oG.f_BattleCellsOn()) {   // the arrows move the hero between the cells (docs/gameplay/19 §2.1); a monster is targeted by tapping it
+        if (l_oK.m_bLeft || l_oK.m_bRight) l_oG.f_BattleStepCell(l_oK.m_bLeft ? -1 : 1, 0);
+        if (l_oK.m_bUp || l_oK.m_bDown) l_oG.f_BattleStepCell(0, l_oK.m_bUp ? -1 : 1);
+    } else if (l_oG.f_CombatActive() && (l_oK.m_bLeft || l_oK.m_bRight)) {
+        l_oG.f_BattleCycleTarget(l_oK.m_bLeft ? -1 : 1);   // the target
+    }
+    if (f_KeyPressed(l_oIn, eKey::G) && l_oG.f_CombatActive()) l_oG.f_BattleTapSuper();
+    if (f_KeyPressed(l_oIn, eKey::H) && l_oG.f_CombatActive()) l_oG.f_BattleTapActive();
+}
+
+// The bag (I), the store (B), the player menu's arrows, the store's keys
+void cGameSession::f_KeysScreens(const sInputState& l_oIn, const sFrameKeys& l_oK, bool l_bStoreWasOpen) {
+    cGame& l_oG = *m_upGame;
+    if (f_KeyPressed(l_oIn, eKey::I)) l_oG.f_ToggleInventory();
+    if (f_KeyPressed(l_oIn, eKey::B) && !l_oG.f_ModalActive()) l_oG.f_OpenStore();
+    if (l_oG.f_PlayerMenuOpen()) {
+        if (l_oK.m_bUp)    l_oG.f_PlayerMenuMove(0, -1);
+        if (l_oK.m_bDown)  l_oG.f_PlayerMenuMove(0,  1);
+        if (l_oK.m_bLeft)  l_oG.f_PlayerMenuMove(-1, 0);
+        if (l_oK.m_bRight) l_oG.f_PlayerMenuMove( 1, 0);
+    }
+    if (l_oG.f_StoreModal() && l_bStoreWasOpen) {
+        for (int l_iK = 0; l_iK < 9; ++l_iK)
+            if (f_KeyPressed(l_oIn, (eKey)((int)eKey::Num1 + l_iK))) l_oG.f_StoreKey((char)('1' + l_iK));
+        if (l_oK.m_bEnter) l_oG.f_StoreKey(13);
+        if (l_oK.m_bLeft)  l_oG.f_StoreKey(263);
+        if (l_oK.m_bRight) l_oG.f_StoreKey(262);
+    }
+}
+
+// ---- update: the pointer ----------------------------------------------------------------------------------------------
+// The UI first (design space). A press that lands on no UI element -- the HUD is pointer-events: none except its
+// buttons -- goes on to the map (Game::f_HandleTouch).
+void cGameSession::f_ReadPointer(const sInputState& l_oIn) {
+    cGame& l_oG = *m_upGame;
+    Rml::Context* l_pCtx = m_upRml->f_Context();
+    float l_fBx = 0, l_fBy = 0;
+    const bool l_bOnGame = l_oIn.m_bHasMouse && m_pRenderer->f_DeviceToDesign(l_oIn.m_fMouseX, l_oIn.m_fMouseY, l_fBx, l_fBy);
+    if (l_bOnGame) l_pCtx->ProcessMouseMove((int)l_fBx, (int)l_fBy, 0);
+    f_PointerToBattle(l_oIn, l_bOnGame, l_fBx, l_fBy);
+    f_DragList(l_oIn, l_bOnGame, l_fBy);
+    // A won battle waiting for "(press any key or click anywhere)": any mouse button, anywhere in the window (the
+    // canvas, the bands beside it where the 3D stage is), goes on at once, before the UI sees the press; the UI
+    // gets neither that press nor its release, so letting go clicks nothing on the screen that comes next (the
+    // owner 2026-11-11: a click on the screen left it waiting).
+    const bool l_bAnyButton = l_oIn.m_bMouseLeft || l_oIn.m_bMouseRight || l_oIn.m_bMouseMiddle;
+    if (l_bAnyButton && !m_bAnyButtonWasDown && l_oG.f_CombatWon()) {
+        l_oG.f_DismissVictory();
+        m_bSwallowPress = true;
+    }
+    m_bAnyButtonWasDown = l_bAnyButton;
+    if (m_bSwallowPress) {
+        if (!l_bAnyButton) m_bSwallowPress = false;
+    } else if (l_oIn.m_bMouseLeft && !m_bMouseWasDown && m_bDebugUi && ImGui::GetIO().WantCaptureMouse) {
+        m_bMousePressFree = false;   // on an ImGui window (F1, Debug: gameplay): neither the UI nor the floor gets it
+    } else if (l_oIn.m_bMouseLeft && !m_bMouseWasDown) {
+        const bool l_bFree = l_pCtx->ProcessMouseButtonDown(0, 0);
+        m_bMousePressFree = l_bFree && l_bOnGame && !l_oG.f_FileGateOn();
+        if (m_bMousePressFree) l_oG.f_HandleTouch(l_fBx, l_fBy, 0);
+    } else if (!l_oIn.m_bMouseLeft && m_bMouseWasDown) {
+        l_pCtx->ProcessMouseButtonUp(0, 0);
+        if (m_bMousePressFree) l_oG.f_HandleTouch(l_fBx, l_fBy, 2);
+        m_bMousePressFree = false;
+    }
+    if (l_oIn.m_fWheel != 0) l_pCtx->ProcessMouseWheel(-l_oIn.m_fWheel, 0);
+    m_bMouseWasDown = l_oIn.m_bMouseLeft;
+}
+
+// The battle's own plays read the pointer themselves (touch_play.h), but not a press on a button
+void cGameSession::f_PointerToBattle(const sInputState& l_oIn, bool l_bOnGame, float l_fBx, float l_fBy) {
+    cGame& l_oG = *m_upGame;
+    if (l_bOnGame) {
+        int l_iPhase = l_oIn.m_bMouseLeft ? (m_bMouseWasDown ? 1 : 0) : (m_bMouseWasDown ? 2 : -1);
+        if (l_iPhase == 0 && !l_oG.f_FreePlayRunning())   // (a free mode's "anywhere" means a button too: 17 §5)
+            for (Rml::Element* l_pE = m_upRml->f_Context()->GetHoverElement(); l_pE; l_pE = l_pE->GetParentNode())
+                if (l_pE->IsClassSet(toms::ui::g_pszBtn)) { l_iPhase = -1; break; }
+        if (l_iPhase >= 0 && !l_oG.f_FileGateOn()) l_oG.f_BattlePointer(l_iPhase, l_fBx, l_fBy);
+        if (l_iPhase >= 0) { m_fLastBx = l_fBx; m_fLastBy = l_fBy; }
+    } else if (l_oIn.m_bHasMouse && m_bMouseWasDown && !l_oG.f_FileGateOn()) {
+        // a drag that left the game's picture (the bars beside it): its moves and its release still reach the battle,
+        // at the last point inside, so a swipe let go out there is not lost (the owner, 2026-12-03)
+        l_oG.f_BattlePointer(l_oIn.m_bMouseLeft ? 1 : 2, m_fLastBx, m_fLastBy);
+    }
+}
+
+// A list follows a drag (RmlUi scrolls by the wheel and the scrollbar only; a finger has neither; 17 I4). A press on a
+// scrollable list may become a drag; once it moved, the list follows and the press is no click on a row.
+void cGameSession::f_DragList(const sInputState& l_oIn, bool l_bOnGame, float l_fBy) {
+    Rml::Context* l_pCtx = m_upRml->f_Context();
+    if (l_oIn.m_bMouseLeft && !m_bMouseWasDown) {
+        g_oListDrag = sListDrag{};
+        Rml::Element* l_pHover = l_bOnGame ? l_pCtx->GetHoverElement() : nullptr;
+        bool l_bOnBar = false;
+        for (Rml::Element* l_pE = l_pHover; l_pE; l_pE = l_pE->GetParentNode()) l_bOnBar = l_bOnBar || l_pE->GetTagName().rfind("scrollbar", 0) == 0;
+        if (Rml::Element* l_pList = l_pHover && !l_bOnBar ? l_pHover->GetClosestScrollableContainer() : nullptr) {
+            g_oListDrag.m_oList = l_pList->GetObserverPtr();
+            g_oListDrag.m_fFromY = l_fBy;
+            g_oListDrag.m_fFromScroll = l_pList->GetScrollTop();
+        }
+    } else if (l_oIn.m_bMouseLeft && g_oListDrag.m_oList && l_bOnGame) {
+        const float l_fDy = l_fBy - g_oListDrag.m_fFromY;
+        if (std::fabs(l_fDy) >= 10.0f) g_oListDrag.m_bMoved = true;
+        if (g_oListDrag.m_bMoved) g_oListDrag.m_oList->SetScrollTop(g_oListDrag.m_fFromScroll - l_fDy);
+    } else if (!l_oIn.m_bMouseLeft && m_bMouseWasDown && g_oListDrag.m_bMoved) {
+        l_pCtx->ProcessMouseMove(-10000, -10000, 0);   // off everything, so letting go clicks nothing
+    }
+}
+
+namespace {
+
+// The design canvas inside the window (letterboxed): the device size and the canvas's rectangle in it
+struct sViewFit { glm::vec2 m_v2Device{0.0f}; glm::vec4 m_v4Canvas{0.0f}; };
+
+// The floor's camera for the 3D stage: the game's, its lights (the stairs', the nearest first) and its fog
+// (docs/gameplay/28_STAGE_FOG.md), with Settings > Graphics (docs/engine/27)
+cBattleStage::sCamera f_WalkCamera(cGame& l_oG, const cGame::sWalk3DCamera& l_oWc, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    cBattleStage::sCamera l_oCam;
+    l_oCam.m_v3Eye = l_oWc.m_v3Eye;
+    l_oCam.m_v3Look = l_oWc.m_v3Look;
+    l_oCam.m_fFovYDeg = l_oWc.m_fFovYDeg;
+    l_oCam.m_v4SeeThrough = l_oWc.m_v4SeeThrough;   // the walls hiding the first-person hero (docs/gameplay/29)
+    l_oCam.m_fSeeThroughAlpha = l_oWc.m_fSeeThroughAlpha;
+    l_oCam.m_bLight = l_oG.f_Battle3DLight();   // Settings > 3D battle: light: no point lights here either
+    f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);
+    const toms::gfx::sResolved l_oGfx = l_oG.f_Gfx();
+    for (const cGame::sBattle3DLight& l_oL : l_oG.f_Walk3DLights()) {
+        if ((int)l_oCam.m_vPoints.size() >= l_oGfx.m_iStairLights) break;   // Settings > Graphics > Stair lights
+        l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
+    }
+    const cGame::sWalk3DFog l_oWf = l_oG.f_Walk3DFog(l_iDtMs / 1000.0f);
+    cBattleStage::sCamera::sFog& l_oFog = l_oCam.m_oFog;
+    l_oFog.m_bOn = l_oWf.m_bOn;
+    l_oFog.m_bCheap = l_oWf.m_bCheap || l_oGfx.m_bSimpleFog;   // Settings > Graphics > Fog: simple
+    l_oFog.m_v2Center = l_oWf.m_v2Center;
+    l_oFog.m_fClear = l_oWf.m_fClear;
+    l_oFog.m_fFade = l_oWf.m_fFade;
+    l_oFog.m_fSeenBright = l_oWf.m_fSeenBright;
+    l_oFog.m_v3Color = l_oWf.m_v3Color;
+    l_oFog.m_iW = l_oWf.m_iW;
+    l_oFog.m_iH = l_oWf.m_iH;
+    l_oFog.m_iVersion = l_oWf.m_iVersion;
+    l_oFog.m_pSeen = l_oWf.m_pSeen;
+    return l_oCam;
+}
+
+// The instanced walls (docs/gameplay/24 §8.2): chosen again only when the hero moves, turns, or the view or the window
+// changes, for where the camera is and where it is easing to (a little wider: the path between)
+void f_CullWalkWalls(cBattleStage& l_oStage, cGame& l_oG, const cGame::sWalk3DCamera& l_oWc, const cBattleStage::sCamera& l_oCam,
+                     uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    const uint64_t l_u64Key = (l_oWc.m_u64PoseKey ^ ((uint64_t)l_uDeviceW << 40) ^ ((uint64_t)l_uDeviceH << 20)) | 1u;
+    if (l_oStage.f_WallsNeedCull(l_u64Key)) {
+        cBattleStage::sCamera l_oGo = l_oCam;
+        l_oGo.m_v3Eye = l_oWc.m_v3EyeTarget;
+        l_oGo.m_v3Look = l_oWc.m_v3LookTarget;
+        std::vector<glm::mat4> l_vViews;   // (stage3d.json "cull" "view" off: every wall)
+        if (l_oG.f_Walk3DCullView())
+            l_vViews = {cBattleStage::f_ViewProj(l_oCam, l_uDeviceW, l_uDeviceH, 8.0f), cBattleStage::f_ViewProj(l_oGo, l_uDeviceW, l_uDeviceH, 8.0f)};
+        l_oStage.f_CullWalls(l_u64Key, l_vViews);
+        toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallCulls, 1);
+    }
+    if (l_oStage.f_WallPiecesShown() >= 0)
+        toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallPieces, l_oStage.f_WallPiecesShown());
+}
+
+sViewFit f_Fit(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
+    sViewFit l_oFit;
+    l_oFit.m_v2Device = glm::vec2((float)l_uDeviceW, (float)l_uDeviceH);
+    l_oFit.m_v4Canvas = glm::vec4(l_oVp.m_fX, l_oVp.m_fY, l_oVp.m_fWidth, l_oVp.m_fHeight);
+    return l_oFit;
+}
+
+}  // namespace
+
+// ---- render -----------------------------------------------------------------------------------------------------------
+// In bgfx's views, back to front: the 3D scene of the screen (the title's, the battle's stage or the floor; one at most),
+// the game's sprites, the UI, ImGui, the HUD.
+void cGameSession::f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    cGame& l_oG = *m_upGame;
+    if (m_bDebugUi) f_BuildDebugWindows(l_iDtMs, l_oIn, l_uDeviceW, l_uDeviceH);   // built now, drawn over everything
     toms::perf::cProfiler::f_Get().f_SetShown(l_oG.f_PerfShown());
     // The title's 3D scene: its own views, run between the screen clear and the sprites.
     const bool l_bScene = m_upTitleScene && l_oG.f_TitleOpen();
     if (l_bScene) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderTitleScene); m_upTitleScene->f_Draw(l_iDtMs / 1000.0, l_uDeviceW, l_uDeviceH); }
-    // The battle's 3D stage (battle_stage.h, docs/gameplay/21): in the same views; the game stands its 2D fighters on it.
-    // It is loaded in the background as soon as the floor is entered (BattleStage::f_Request), so a battle opens at once;
-    // a battle before it is ready keeps the painted backdrop until it is.
-    bool l_bStage = false;
-    const nlohmann::json* l_pStage = l_bScene ? nullptr : l_oG.f_Battle3DStage();
+    const sSceneShown l_oBattle = f_RenderBattleStage(l_bScene, l_iDtMs, l_uDeviceW, l_uDeviceH);
+    const sSceneShown l_oWalk = f_RenderWalkStage(l_bScene || l_oBattle.m_bShown, l_iDtMs, l_uDeviceW, l_uDeviceH);
+    // the next scene still on its way (the floor's model, the battle's stage): after a moment, the loading circle
+    l_oG.f_SetSceneLoading(l_oWalk.m_bComing || l_oBattle.m_bComing, l_iDtMs);
+    m_pRenderer->f_SetSceneViews(cTitleScene::m_u16FirstView, l_bScene ? m_upTitleScene->f_ViewCount()
+                                 : l_oBattle.m_bShown ? m_upBattleStage->f_ViewCount() : l_oWalk.m_bShown ? m_upWalkStage->f_ViewCount() : 0);
+    if (m_upUi) m_upUi->f_SetTitleScene(l_bScene);
+    l_oG.f_Draw();   // the world -> BgfxRenderer::end(): views kViewClear + kViewGame
+    {
+        toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageSprites);
+        if (l_oBattle.m_bShown) m_upBattleStage->f_DrawSprites(m_pRenderer->f_WorldGroups());   // the fighters' sprites, in the 3D scene
+        if (l_oWalk.m_bShown) m_upWalkStage->f_DrawSprites(m_pRenderer->f_WorldGroups());       // the map's sprites, standing on the floor
+    }
+    f_RenderUi(l_iDtMs, l_uDeviceW, l_uDeviceH);   // the UI over it, under ImGui
+    if (m_bDebugUi) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderImgui); m_oImgui.f_Render(cBgfxRenderer::m_u16ViewOverlay); }
+    f_DrawHud();
+}
+
+// ImGui's windows this frame: F1, F2, System > Debug: gameplay, F4 (same order as the old main)
+void cGameSession::f_BuildDebugWindows(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    cGame& l_oG = *m_upGame;
+    cImGuiBgfx::sInput l_oMi;
+    l_oMi.m_fMouseX = l_oIn.m_fMouseX; l_oMi.m_fMouseY = l_oIn.m_fMouseY; l_oMi.m_bHasMouse = l_oIn.m_bHasMouse;
+    l_oMi.m_arrMouseDown[0] = l_oIn.m_bMouseLeft; l_oMi.m_arrMouseDown[1] = l_oIn.m_bMouseRight; l_oMi.m_arrMouseDown[2] = l_oIn.m_bMouseMiddle;
+    l_oMi.m_fWheel = l_oIn.m_fWheel;
+    m_oImgui.f_NewFrame(l_uDeviceW, l_uDeviceH, l_iDtMs / 1000.0f, l_oMi);
+    l_oG.f_ApplyUiSettings();
+    if (m_bShowDebugOverlay) l_oG.f_DrawDebugOverlay();
+    l_oG.f_DrawGameplayDebug();   // System > Debug: gameplay (docs/gameplay/29 §2)
+    l_oG.f_SetStylingSpikeVisible(false);
+    if (m_bShowStylingSpike) l_oG.f_DrawStylingSpike();
+    if (l_oG.f_PerfShown()) m_oPerfWindow.f_Draw(toms::perf::cProfiler::f_Get());   // F4 (perf_window.h)
+}
+
+// The battle's 3D stage (battle_stage.h, docs/gameplay/21), in the scene's views; the game stands its 2D fighters on it.
+// It is loaded in the background as soon as the floor is entered (cBattleStage::f_Request), so a battle opens at once;
+// a battle before it is ready keeps no backdrop until it is (m_bComing). A slow device keeps the 3D stage, slow (the
+// owner, 2026-11-14, Q94; Settings > 3D battle: light / off).
+cGameSession::sSceneShown cGameSession::f_RenderBattleStage(bool l_bTitleScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    cGame& l_oG = *m_upGame;
+    sSceneShown l_oOut;
+    const nlohmann::json* l_pStage = l_bTitleScene ? nullptr : l_oG.f_Battle3DStage();
     const nlohmann::json l_jFloorStage = l_oG.f_Battle3DStageForFloor();
     if (l_pStage || !l_jFloorStage.is_null()) {
         toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
@@ -638,43 +807,43 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDe
         std::string l_strWhy;
         if (!m_upBattleStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (the painted backdrop): %s\n", l_strWhy.c_str());
     }
-    if (l_pStage && l_uDeviceW > 0 && l_uDeviceH > 0) {
-        if (m_upBattleStage->f_ReadyFor(l_pStage->dump())) {
-            toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageBattle);
-            const auto l_oCanvas = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
-            const cGame::sBattle3DCamera l_oGc = l_oG.f_Battle3DCamera(glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),
-                                                                     glm::vec4(l_oCanvas.m_fX, l_oCanvas.m_fY, l_oCanvas.m_fWidth, l_oCanvas.m_fHeight));
-            cBattleStage::sCamera l_oCam;
-            l_oCam.m_v3Eye = l_oGc.m_v3Eye;
-            l_oCam.m_v3Look = l_oGc.m_v3Look;
-            l_oCam.m_fFovYDeg = l_oGc.m_fFovYDeg;
-            l_oCam.m_fDim = l_oGc.m_fDim;
-            l_oCam.m_fMoon = l_oGc.m_fMoon;
-            l_oCam.m_bLight = l_oG.f_Battle3DLight();
-            f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);   // Settings > Graphics (docs/engine/27)
-            for (const cGame::sBattle3DLight& l_oL : l_oG.f_Battle3DLights())
-                l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
-            const glm::mat4 l_mat4Vp = m_upBattleStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Battle3DShadows());
-            const auto l_oFit = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
-            l_oG.f_SetBattle3DView(true, l_mat4Vp, glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),
-                                   glm::vec4(l_oFit.m_fX, l_oFit.m_fY, l_oFit.m_fWidth, l_oFit.m_fHeight));
-            l_bStage = true;
-            // (a slow device keeps the 3D stage, slow: the owner, 2026-11-14, Q94; Settings > 3D battle: light / off)
-        }
-    }
-    if (!l_bStage) {
+    if (l_pStage && l_uDeviceW > 0 && l_uDeviceH > 0 && m_upBattleStage->f_ReadyFor(l_pStage->dump())) {
+        toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageBattle);
+        const sViewFit l_oFit = f_Fit(l_uDeviceW, l_uDeviceH);
+        const cGame::sBattle3DCamera l_oGc = l_oG.f_Battle3DCamera(l_oFit.m_v2Device, l_oFit.m_v4Canvas);
+        cBattleStage::sCamera l_oCam;
+        l_oCam.m_v3Eye = l_oGc.m_v3Eye;
+        l_oCam.m_v3Look = l_oGc.m_v3Look;
+        l_oCam.m_fFovYDeg = l_oGc.m_fFovYDeg;
+        l_oCam.m_fDim = l_oGc.m_fDim;
+        l_oCam.m_fMoon = l_oGc.m_fMoon;
+        l_oCam.m_bLight = l_oG.f_Battle3DLight();
+        f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);   // Settings > Graphics (docs/engine/27)
+        for (const cGame::sBattle3DLight& l_oL : l_oG.f_Battle3DLights())
+            l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
+        const glm::mat4 l_mat4Vp = m_upBattleStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Battle3DShadows());
+        l_oG.f_SetBattle3DView(true, l_mat4Vp, l_oFit.m_v2Device, l_oFit.m_v4Canvas);
+        l_oOut.m_bShown = true;
+    } else {
         l_oG.f_SetBattle3DView(false, glm::mat4(1.0f), glm::vec2(0.0f), glm::vec4(0.0f));
         if (m_upBattleStage) m_upBattleStage->f_HiddenFrame();
     }
     // A stage still on its way (loading): the battle shows no painted backdrop meanwhile (it would pop, then the stage).
-    l_oG.f_SetBattle3DComing(l_pStage && !l_bStage && !(m_upBattleStage && m_upBattleStage->f_Failed(l_pStage->dump())));
-    // Walking a floor in 3D (docs/gameplay/24; there is no 2D map): its model made and loaded as soon as the floor is
-    // entered, drawn while the walking scene is on the screen (the same views: never with the battle's stage or the
-    // title's scene). Scripted runs wait for it (their pictures never depend on the disk's speed).
-    bool l_bWalk = false;
+    l_oOut.m_bComing = l_pStage && !l_oOut.m_bShown && !(m_upBattleStage && m_upBattleStage->f_Failed(l_pStage->dump()));
+    l_oG.f_SetBattle3DComing(l_oOut.m_bComing);
+    return l_oOut;
+}
+
+// Walking a floor in 3D (docs/gameplay/24; there is no 2D map): its model made and loaded as soon as the floor is
+// entered, drawn while the walking scene is on the screen (the same views: never with the battle's stage or the
+// title's scene). Scripted runs wait for it (their pictures never depend on the disk's speed).
+cGameSession::sSceneShown cGameSession::f_RenderWalkStage(bool l_bOtherScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    cGame& l_oG = *m_upGame;
+    sSceneShown l_oOut;
     // (the game keeps the row and its key, made again only when the floor changes: no json made or turned to text a frame)
     static const nlohmann::json l_jNoWalk;
-    const nlohmann::json& l_jWalk = l_bScene ? l_jNoWalk : l_oG.f_Walk3DStage();
+    const bool l_bTitle = m_upTitleScene && l_oG.f_TitleOpen();
+    const nlohmann::json& l_jWalk = l_bTitle ? l_jNoWalk : l_oG.f_Walk3DStage();
     const std::string& l_strWalkKey = l_oG.f_Walk3DStageKey();
     if (!l_jWalk.is_null()) {
         if (!m_upWalkStage) m_upWalkStage = std::make_unique<cBattleStage>();
@@ -684,95 +853,37 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDe
         }
         std::string l_strWhy;
         if (!m_upWalkStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[walk3d] the floor cannot load: %s\n", l_strWhy.c_str());
-        if (!l_bStage && l_uDeviceW > 0 && l_uDeviceH > 0 && l_oG.f_WalkSceneShown() && m_upWalkStage->f_ReadyFor(l_strWalkKey)) {
+        if (!l_bOtherScene && l_uDeviceW > 0 && l_uDeviceH > 0 && l_oG.f_WalkSceneShown() && m_upWalkStage->f_ReadyFor(l_strWalkKey)) {
             toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageWalk);
             const cGame::sWalk3DCamera l_oWc = l_oG.f_Walk3DCamera(l_iDtMs / 1000.0f);
-            cBattleStage::sCamera l_oCam;
-            l_oCam.m_v3Eye = l_oWc.m_v3Eye;
-            l_oCam.m_v3Look = l_oWc.m_v3Look;
-            l_oCam.m_fFovYDeg = l_oWc.m_fFovYDeg;
-            l_oCam.m_v4SeeThrough = l_oWc.m_v4SeeThrough;   // the walls hiding the first-person hero (docs/gameplay/29)
-            l_oCam.m_fSeeThroughAlpha = l_oWc.m_fSeeThroughAlpha;
-            l_oCam.m_bLight = l_oG.f_Battle3DLight();   // Settings > 3D battle: light: no point lights here either
-            f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);   // Settings > Graphics (docs/engine/27)
-            const toms::gfx::sResolved l_oGfx = l_oG.f_Gfx();
-            for (const cGame::sBattle3DLight& l_oL : l_oG.f_Walk3DLights()) {   // the stairs' lights, the nearest first
-                if ((int)l_oCam.m_vPoints.size() >= l_oGfx.m_iStairLights) break;   // Settings > Graphics > Stair lights
-                l_oCam.m_vPoints.push_back({l_oL.m_v3Pos, l_oL.m_v3Color, l_oL.m_fIntensity, l_oL.m_fRange});
-            }
-            {   // the floor's fog (docs/gameplay/28_STAGE_FOG.md)
-                const cGame::sWalk3DFog l_oWf = l_oG.f_Walk3DFog(l_iDtMs / 1000.0f);
-                cBattleStage::sCamera::sFog& l_oFog = l_oCam.m_oFog;
-                l_oFog.m_bOn = l_oWf.m_bOn;
-                l_oFog.m_bCheap = l_oWf.m_bCheap || l_oGfx.m_bSimpleFog;   // Settings > Graphics > Fog: simple
-                l_oFog.m_v2Center = l_oWf.m_v2Center;
-                l_oFog.m_fClear = l_oWf.m_fClear;
-                l_oFog.m_fFade = l_oWf.m_fFade;
-                l_oFog.m_fSeenBright = l_oWf.m_fSeenBright;
-                l_oFog.m_v3Color = l_oWf.m_v3Color;
-                l_oFog.m_iW = l_oWf.m_iW;
-                l_oFog.m_iH = l_oWf.m_iH;
-                l_oFog.m_iVersion = l_oWf.m_iVersion;
-                l_oFog.m_pSeen = l_oWf.m_pSeen;
-            }
-            {   // the instanced walls (docs/gameplay/24 §8.2): chosen again only when the hero moves, turns, or the view or the
-                // window changes, for where the camera is and where it is easing to (a little wider: the path between)
-                const uint64_t l_u64Key = (l_oWc.m_u64PoseKey ^ ((uint64_t)l_uDeviceW << 40) ^ ((uint64_t)l_uDeviceH << 20)) | 1u;
-                if (m_upWalkStage->f_WallsNeedCull(l_u64Key)) {
-                    cBattleStage::sCamera l_oGo = l_oCam;
-                    l_oGo.m_v3Eye = l_oWc.m_v3EyeTarget;
-                    l_oGo.m_v3Look = l_oWc.m_v3LookTarget;
-                    std::vector<glm::mat4> l_vViews;   // (stage3d.json "cull" "view" off: every wall)
-                    if (l_oG.f_Walk3DCullView())
-                        l_vViews = {cBattleStage::f_ViewProj(l_oCam, l_uDeviceW, l_uDeviceH, 8.0f), cBattleStage::f_ViewProj(l_oGo, l_uDeviceW, l_uDeviceH, 8.0f)};
-                    m_upWalkStage->f_CullWalls(l_u64Key, l_vViews);
-                    toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallCulls, 1);
-                }
-                if (m_upWalkStage->f_WallPiecesShown() >= 0)
-                    toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallPieces, m_upWalkStage->f_WallPiecesShown());
-            }
+            const cBattleStage::sCamera l_oCam = f_WalkCamera(l_oG, l_oWc, l_iDtMs, l_uDeviceW, l_uDeviceH);
+            f_CullWalkWalls(*m_upWalkStage, l_oG, l_oWc, l_oCam, l_uDeviceW, l_uDeviceH);
             const glm::mat4 l_mat4Vp = m_upWalkStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Walk3DShadows());
-            const auto l_oFit = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
-            l_oG.f_SetWalk3DView(true, l_mat4Vp, glm::vec2((float)l_uDeviceW, (float)l_uDeviceH),
-                                 glm::vec4(l_oFit.m_fX, l_oFit.m_fY, l_oFit.m_fWidth, l_oFit.m_fHeight));
-            l_bWalk = true;
+            const sViewFit l_oFit = f_Fit(l_uDeviceW, l_uDeviceH);
+            l_oG.f_SetWalk3DView(true, l_mat4Vp, l_oFit.m_v2Device, l_oFit.m_v4Canvas);
+            l_oOut.m_bShown = true;
         }
     }
-    if (!l_bWalk) l_oG.f_SetWalk3DView(false, glm::mat4(1.0f), glm::vec2(0.0f), glm::vec4(0.0f));
-    // the next scene still on its way (the floor's model, the battle's stage): after a moment, the loading circle
-    const bool l_bWalkComing = !l_bScene && !l_bStage && !l_bWalk && !l_jWalk.is_null() && l_oG.f_WalkSceneShown() &&
-                               !(m_upWalkStage && m_upWalkStage->f_Failed(l_strWalkKey));
-    const bool l_bBattleComing = l_pStage && !l_bStage && !(m_upBattleStage && m_upBattleStage->f_Failed(l_pStage->dump()));
-    l_oG.f_SetSceneLoading(l_bWalkComing || l_bBattleComing, l_iDtMs);
-    m_pRenderer->f_SetSceneViews(cTitleScene::m_u16FirstView, l_bScene ? m_upTitleScene->f_ViewCount() : l_bStage ? m_upBattleStage->f_ViewCount() : l_bWalk ? m_upWalkStage->f_ViewCount() : 0);
-    if (m_upUi) m_upUi->f_SetTitleScene(l_bScene);
-    l_oG.f_Draw();   // the world -> BgfxRenderer::end(): views kViewClear + kViewGame
+    if (!l_oOut.m_bShown) l_oG.f_SetWalk3DView(false, glm::mat4(1.0f), glm::vec2(0.0f), glm::vec4(0.0f));
+    l_oOut.m_bComing = !l_bOtherScene && !l_oOut.m_bShown && !l_jWalk.is_null() && l_oG.f_WalkSceneShown() &&
+                       !(m_upWalkStage && m_upWalkStage->f_Failed(l_strWalkKey));
+    return l_oOut;
+}
+
+// The UI (RmlUi): its data from the game, its animations, then its draw calls in the UI's view
+void cGameSession::f_RenderUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    const sViewFit l_oFit = f_Fit(l_uDeviceW, l_uDeviceH);
+    m_upRml->f_SetViewport(l_oFit.m_v4Canvas.x, l_oFit.m_v4Canvas.y, l_oFit.m_v4Canvas.z, l_oFit.m_v4Canvas.w);
     {
-        toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageSprites);
-        if (l_bStage) m_upBattleStage->f_DrawSprites(m_pRenderer->f_WorldGroups());   // the fighters' sprites, in the 3D scene
-        if (l_bWalk) m_upWalkStage->f_DrawSprites(m_pRenderer->f_WorldGroups());      // the map's sprites, standing on the floor
+        toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateUi);
+        f_ApplyLanguageFont();
+        m_upUi->f_Sync();
+        m_dUiTime += l_iDtMs / 1000.0;
+        toms::perf::cScope l_oPr(toms::perf::section::g_pszUpdateUiRml);
+        m_upRml->f_Update(m_dUiTime);
     }
-    {           // the UI over it, under ImGui
-        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport(l_uDeviceW, l_uDeviceH, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
-        m_upRml->f_SetViewport(l_oVp.m_fX, l_oVp.m_fY, l_oVp.m_fWidth, l_oVp.m_fHeight);
-        {
-            toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateUi);
-            f_ApplyLanguageFont();
-            m_upUi->f_Sync();
-            m_dUiTime += l_iDtMs / 1000.0;
-            toms::perf::cScope l_oPr(toms::perf::section::g_pszUpdateUiRml);
-            m_upRml->f_Update(m_dUiTime);
-        }
-        toms::perf::cScope l_oP(toms::perf::section::g_pszRenderUi);
-        m_upRml->f_Render(cBgfxRenderer::m_u16ViewUi);
-    }
-    if (m_bDebugUi) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderImgui); m_oImgui.f_Render(cBgfxRenderer::m_u16ViewOverlay); }
-    if (f_KeyPressed(l_oIn, eKey::F3) && l_oG.f_DebugOn(toms::field::g_pszF3Hud)) {   // anywhere, title included
-        m_bShowHud = !m_bShowHud;
-        f_BgfxHostSetHud(m_bShowHud);
-    }
-    f_DrawHud();
-    return l_bKeepRunning;
+    toms::perf::cScope l_oP(toms::perf::section::g_pszRenderUi);
+    m_upRml->f_Render(cBgfxRenderer::m_u16ViewUi);
 }
 
 // ---- the performance checker (docs/engine/25_PERFORMANCE.md) ----
@@ -793,11 +904,6 @@ void cGameSession::f_NameViews() {
         f_BgfxHostSetViewName(l_u16I, g_pszLayer);
 }
 
-// The F4 window's text: a step (10%) larger or smaller, 50% .. 300%.
-void cGameSession::f_StepPerfFont(int l_iSteps) {
-    m_fPerfFontScale = std::clamp(std::round((m_fPerfFontScale + 0.1f * (float)l_iSteps) * 10.0f) / 10.0f, 0.5f, 3.0f);
-}
-
 void cGameSession::f_EndPerfFrame() {
     toms::perf::cProfiler& l_oP = toms::perf::cProfiler::f_Get();
     if (m_pRenderer) toms::perf::f_Count(toms::perf::counter::g_pszSpriteQuads, (int64_t)m_pRenderer->f_LastDrawnQuads());
@@ -812,82 +918,6 @@ void cGameSession::f_EndPerfFrame() {
     for (const sBgfxViewStats& l_oV : l_oS.m_vViews) l_oGpu.m_vViews.push_back({l_oV.m_pszName ? l_oV.m_pszName : "", l_oV.m_u16Id, l_oV.m_dGpuMs, l_oV.m_dCpuMs});
     l_oP.f_EndFrame(l_oGpu);
     f_BgfxHostSetProfiler(l_oP.f_WantGpuViews());
-}
-
-// F4: this second's frame rate and frame time, the GPU's draws and triangles, each section's time (update, render), the
-// counters, the GPU's time per view, the last frames as a graph; a dump on demand.
-void cGameSession::f_DrawPerfWindow() {
-    toms::perf::cProfiler& l_oP = toms::perf::cProfiler::f_Get();
-    const auto& l_vHist = l_oP.f_History();
-    if (l_vHist.empty()) return;
-    const std::vector<const toms::perf::sFrameRecord*> l_vSecond = l_oP.f_Recent(1.0);
-    double l_dSum = 0, l_dWorst = 0;
-    for (const toms::perf::sFrameRecord* l_pR : l_vSecond) { l_dSum += l_pR->m_dFrameMs; l_dWorst = std::max(l_dWorst, l_pR->m_dFrameMs); }
-    const toms::perf::sFrameRecord& l_oLast = l_vHist.back();
-    ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
-    // the window's size follows its text size when that changes (Ctrl + / Ctrl -); in between, drag it to any size
-    if (m_fPerfWindowScale != m_fPerfFontScale) {
-        ImGui::SetNextWindowSize(ImVec2(560.0f * m_fPerfFontScale, 640.0f * m_fPerfFontScale), m_fPerfWindowScale > 0.0f ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
-        m_fPerfWindowScale = m_fPerfFontScale;
-    }
-    bool l_bOpen = true;   // its ✕: a phone closes it there (or in Settings)
-    ImGui::Begin("Performance (F4)", &l_bOpen);
-    if (!l_bOpen && m_upGame) m_upGame->f_SetPerfShown(false);
-    ImGui::SetWindowFontScale(m_fPerfFontScale);
-    if (ImGui::SmallButton("A-")) f_StepPerfFont(-1);
-    ImGui::SameLine();
-    if (ImGui::SmallButton("A+")) f_StepPerfFont(1);
-    ImGui::SameLine();
-    ImGui::TextDisabled("text %.0f%%  (Ctrl + / Ctrl -)", m_fPerfFontScale * 100.0f);
-    const double l_dFps = l_dSum > 0 ? 1000.0 * (double)l_vSecond.size() / l_dSum : 0.0;
-    ImGui::TextColored(l_dFps < toms::perf::cProfiler::m_iSlowFps ? ImVec4(1, 0.4f, 0.4f, 1) : ImVec4(0.6f, 1, 0.6f, 1),
-                       "%.1f fps   %.2f ms a frame (worst %.1f)   GPU %.2f ms", l_dFps,
-                       l_vSecond.empty() ? 0.0 : l_dSum / (double)l_vSecond.size(), l_dWorst, l_oLast.m_oGpu.m_dGpuMs);
-    ImGui::Text("draw calls %u   triangles %llu   compute %u", l_oLast.m_oGpu.m_uDrawCalls,
-                (unsigned long long)l_oLast.m_oGpu.m_u64Triangles, l_oLast.m_oGpu.m_uComputeCalls);
-    float l_arrGraph[toms::perf::cProfiler::m_nHistory];
-    int l_iN = 0;
-    for (const toms::perf::sFrameRecord& l_oR : l_vHist) l_arrGraph[l_iN++] = (float)l_oR.m_dFrameMs;
-    constexpr int l_iSlow = toms::perf::cProfiler::m_iSlowFps;
-    char l_pszLine[96];
-    std::snprintf(l_pszLine, sizeof l_pszLine, "%.0f ms = %d fps", 1000.0 / l_iSlow, l_iSlow);
-    ImGui::PlotLines("frame ms", l_arrGraph, l_iN, 0, l_pszLine, 0.0f, 2000.0f / l_iSlow, ImVec2(0, 70 * m_fPerfFontScale));
-    bool l_bAuto = l_oP.f_AutoDump();
-    std::snprintf(l_pszLine, sizeof l_pszLine, "dump when under %d fps for 1 s (then %.0f s quiet)", l_iSlow, toms::perf::cProfiler::m_dCooldownS);
-    if (ImGui::Checkbox(l_pszLine, &l_bAuto)) l_oP.f_SetAutoDump(l_bAuto);
-    ImGui::SameLine();
-    if (ImGui::Button("Dump now")) {
-        const std::string l_strPath = l_oP.f_Dump("asked (F4 window)", 2.0);
-        std::fprintf(stderr, "[perf] dumped: %s\n", l_strPath.c_str());
-    }
-    if (!l_oP.f_LastDumpPath().empty()) ImGui::TextDisabled("last dump: %s", l_oP.f_LastDumpPath().c_str());
-    auto l_fnSections = [&](const char* l_pszTitle, const char* l_pszPrefix) {
-        if (!ImGui::CollapsingHeader(l_pszTitle, ImGuiTreeNodeFlags_DefaultOpen)) return;
-        if (!ImGui::BeginTable(l_pszTitle, 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) return;
-        ImGui::TableSetupColumn("section"); ImGui::TableSetupColumn("avg ms"); ImGui::TableSetupColumn("max ms"); ImGui::TableSetupColumn("calls");
-        ImGui::TableHeadersRow();
-        for (const auto& l_oS : toms::perf::cProfiler::f_Summarize(l_vSecond)) {
-            if (std::strncmp(l_oS.m_pszName, l_pszPrefix, std::strlen(l_pszPrefix)) != 0) continue;
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn(); ImGui::TextUnformatted(l_oS.m_pszName + std::strlen(l_pszPrefix));
-            ImGui::TableNextColumn(); ImGui::Text("%.3f", l_oS.m_dAvgMs);
-            ImGui::TableNextColumn(); ImGui::Text("%.3f", l_oS.m_dMaxMs);
-            ImGui::TableNextColumn(); ImGui::Text("%.1f", l_oS.m_dCallsPerFrame);
-        }
-        ImGui::EndTable();
-    };
-    l_fnSections("Update (CPU, the last second)", "update.");
-    l_fnSections("Render (CPU, the last second)", "render.");
-    l_fnSections("Frame (CPU, the last second)", "frame.");
-    if (ImGui::CollapsingHeader("Counters (a frame)", ImGuiTreeNodeFlags_DefaultOpen))
-        for (const auto& l_oC : toms::perf::cProfiler::f_SummarizeCounters(l_vSecond))
-            ImGui::Text("%-24s avg %8.1f   max %lld", l_oC.m_pszName, l_oC.m_dAvg, (long long)l_oC.m_i64Max);
-    if (ImGui::CollapsingHeader("GPU views (the last frame)")) {
-        for (const toms::perf::sGpuView& l_oV : l_oLast.m_oGpu.m_vViews)
-            ImGui::Text("%3u %-14s gpu %7.3f ms   cpu %7.3f ms", (unsigned)l_oV.m_u16Id, l_oV.m_strName.c_str(), l_oV.m_dGpuMs, l_oV.m_dCpuMs);
-    }
-    ImGui::TextDisabled("Sections nest: render.particles is inside render.game / render.battle.");
-    ImGui::End();
 }
 
 // FPS 60.0 (16.7 ms) | Direct3D 11 | sprites: GPU instancing | compute: yes | 1234 quads, 3 draws

@@ -15,6 +15,22 @@
 
 ## ▶ Next Step
 
+**Features as objects, not more `cGame`** (2026-12-07; [DAILY_2026-12-07.md](DAILY_2026-12-07.md); [project 12](../12_CPP_NAMING.md) §8):
+- A new CLAUDE.md rule: a feature (own state, settings or drawing, or a function over ~80 lines) is its own class, made
+  once, its data handed in as parameters, events out, a unit test.
+- Moved out: the mini map (`cMiniMap`), Debug: gameplay (`cGameplayDebug`), the first-person arrows (`cFpPad`), the F4
+  window (`cPerfWindow`), the attack beat (`cAttackMoment`), items / stats / weapon levels / gear (`cItemBook`,
+  `cPlayerStats`, `cWeaponLevels`, `cOwnedGear`). `cGameSession::f_Frame` is update, then render.
+- **The game as a tree of nodes** ([project 14](../14_GAME_NODES.md)): `cGameNode` / `cNodeTree` (Discard or Keep, held
+  resources freed when nobody holds them); the main screen node (`cMainScreenNode`); step 1 of the battle and the stage
+  (`cBattleNode` owns the fight's state, systems and art; `cStageNode` the floor, its monsters, fog, 3D view, mini map).
+  `game.h` 2,250 -> 1,943 lines. Next, step 2: the battle's ~3,000 and the walking's ~1,700 lines of functions into
+  their nodes; then title, overlays, the UI split.
+- `cGame` now: ~470 functions, ~11,000 lines (was 504); 26 over 80 lines (the UI builders the biggest).
+- Committed. Changed-only 16 of 411, all passed; Release and Debug build; 14 switched-off scenarios pass by hand.
+- **Owner:** project 13 §1b (a render thread? the order of the node moves? release at once or by budget?); the two old scenarios `battle_enemy_attack`
+  and `battle_parry`; the push of `3ef24db` + `20b70c1` (refused with 403, not pushed).
+
 **Type names, the hero in first person, default vs player settings** (2026-12-05; [DAILY_2026-12-05.md](DAILY_2026-12-05.md); [project 12](../12_CPP_NAMING.md) §3b, [gameplay 29](../../gameplay/29_FIRST_PERSON_VIEW.md)):
 - A new C++ rule: `c` class, `s` struct, `e` enum (nested too). 869 project types renamed by `tools/naming/rename_types.py`;
   third-party untouched; Release and Debug build. The stale log macros (`TOMS_LOG_WARN`, ...) fixed.

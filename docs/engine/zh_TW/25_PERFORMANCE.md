@@ -101,6 +101,7 @@ Release，第一人稱，不限幀：1.2 → 0.45 ms 一格。**請用 Release �
 | 內容 | 位置 |
 |---|---|
 | 檢查器（區段、計數器、歷史、紀錄檔） | `src/core/engine/perf.h` |
-| 視窗（F4）、view 名稱、每格的 GPU 數字 | `src/game/src/game_session.cpp`（`f_DrawPerfWindow`、`f_NameViews`、`f_EndPerfFrame`） |
+| 視窗（F4） | `src/core/engine/perf_window.h`（`toms::perf::cPerfWindow`，獨立的物件：`f_Draw`、`f_StepFont`、`f_Summarize`；docs/project/12 §8） |
+| view 名稱、每格的 GPU 數字；建立與繪製視窗 | `src/game/src/game_session.cpp`（`f_NameViews`、`f_EndPerfFrame`、`m_oPerfWindow`） |
 | bgfx 統計 | `src/engine/src/bgfx_host.cpp`（`f_BgfxHostFrameStats`、`f_BgfxHostSetProfiler`、`f_BgfxHostSetViewName`） |
 | 選項、`frame.present`、結束時的紀錄 | `src/game/src/main_sdl.cpp` |
