@@ -1,5 +1,5 @@
 // game_combat_rig.cpp -- the fighters as drawn: the hero's rig and the monsters' (their looks and clips), the backdrop.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/combat_system.h.)
+// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
 #include "text_keys.h"     // toms::text: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)

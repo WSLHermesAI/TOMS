@@ -203,7 +203,7 @@ What it changes in the game:
 **Built (2026-10-25):**
 
 - `CombatState::foes` (each its `EnemyInst`, HP and clock) and `cs.target`; `toms::nextStanding` / `allDown`
-  (`systems/battle_party.h`, tested by `unit.battle_party_test`). A fallen monster plays its die clip and stays down; the
+  (`systems/battle/battle_party.h`, tested by `unit.battle_party_test`). A fallen monster plays its die clip and stays down; the
   last one falling wins the battle. Gold and EXP are summed, each monster's card rolls on its own; the map tile of the
   lead (the monster walked into) is cleared.
 - Each monster has its own rig (`Game::foeRigs_`) and box. `battle.rml` repeats `.foe` per monster (`.n1`–`.n3`,
@@ -318,7 +318,7 @@ Steps 1–3 are built (2026-10-25, §9), except one `Combatant` for every side (
   `keepShare` / `full`), `heal`, `summon`, `flee` (no reward for it), `anim` (a look status), `fx`, `sound`, `flag`.
   Not yet: `dialogue` (a dialogue in the middle of a battle; use `say`). The golem and Vorkath have an example
   (`hpBelow` 50).
-- The pure rules are `src/core/game/systems/battle_rules.h` (tested by `unit.battle_rules_test`); `Game` runs them
+- The pure rules are `src/core/game/systems/battle/battle_rules.h` (tested by `unit.battle_rules_test`); `Game` runs them
   (`game_combat.cpp`: `stepFoes`, `damageFoe`, `runFoeEvents`, `runFoeActions`, `foeLook`).
 
 ### 9.2 Step 2: intent, answers, break, the pace

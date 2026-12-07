@@ -1,5 +1,5 @@
 // game_moment.cpp -- a monster attack's beat (docs/gameplay/27_ATTACK_MOMENT_AND_TOWER_RUN.md §2): the game's side.
-// The beat itself is toms::cAttackMoment (systems/attack_moment.h, m_oAttackMoment); here the game only hands it what it
+// The beat itself is toms::cAttackMoment (systems/battle/attack_moment.h, m_oAttackMoment); here the game only hands it what it
 // needs of the fight and answers its events: the player's attack stopped and the camera in when it starts, its sounds
 // and feels, the hit resolved with its answer, the camera back when it ends.
 #include "field_keys.h"    // toms::field: every data field by its constant

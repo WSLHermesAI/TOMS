@@ -362,7 +362,7 @@ ATK 和 DEF 顯示基礎值和裝備、功法的加成，`20 (+3)`（`effectiveA
 |---|---|
 | 選單的邏輯：分頁、按鍵、格子、按鈕、事件紀錄 | `src/core/game/core/game_player_menu.cpp` |
 | 道具、使用／撿取、升級、屬性、擁有的裝備 | `src/core/game/core/game_inventory.cpp` |
-| 它的規則寫成單純的函式（疊放、格子游標、丟棄、升級） | `src/core/game/systems/player_menu_rules.h`，由 `player_menu_test.cpp` 測試 |
+| 它的規則寫成單純的函式（疊放、格子游標、丟棄、升級） | `src/core/game/systems/ui/player_menu_rules.h`，由 `player_menu_test.cpp` 測試 |
 | 畫面 | `assets/media/ui/player.rml` + `player.rcss`（`inventory.rml` 和 `menu.rml` 已移除） |
 | 資料 | `assets/data/items.json`（所有道具；`equipment.json` 已移除）、`store.json`（`{ "item": id, "growth": n }` 項目）、`stats.json`（新增）、`missions.json` 和章節（`title`、`desc`）、`text.json` |
 | 存檔 | 這輪存檔保存屬性、擁有的裝備和穿戴中的裝備（`player.attrs`、`gear`、`weapon`、`armor`、`talent`；舊存檔仍可讀取：屬性由 `stats.json` 重建）。以前穿戴的裝備不會存檔 |

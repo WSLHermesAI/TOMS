@@ -255,7 +255,7 @@ symbol: their places and their tap order come from this file.
   it. Code: `src/editor/src/bed_symbols.{h,cpp}`, the curve math in `bed_logic` (`f_CurveLod`, `f_CurveAt`,
   `f_CurveSample`, `f_TimesByDistance`), checked by `battle_editor --selftest`.
 - **A new symbol:** add it under `symbols` with its points in order, and give it a weight in a level's `symbols`. No code.
-- Code: `src/core/game/systems/circle_symbols.{h,cpp}` (`CircleSymbolTable::f_Pick`, chosen in `Game::f_ArmTouchPlay`),
+- Code: `src/core/game/systems/plays/circle_symbols.{h,cpp}` (`CircleSymbolTable::f_Pick`, chosen in `Game::f_ArmTouchPlay`),
   placed by `TouchPlay::f_Start`; test `unit.circle_symbols_test` (the rules, the placing, and the shipped file: every
   weight names a symbol, every staff level can show one). The key `data.circle_symbols`. It replaces the 11-27
   `weapon_play.json` `"circleOrder"` and its built-in ring.

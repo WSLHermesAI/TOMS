@@ -1,5 +1,5 @@
 // game_combat_3d.cpp -- the battle in 3D (docs/gameplay/21): the stage by floor, the camera, the marks, the lights, the fighters as objects of the stage.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/combat_system.h.)
+// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
 #include "text_keys.h"     // toms::text: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)

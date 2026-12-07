@@ -396,7 +396,7 @@ entries with Connected) and P3 (attribute gameplay) are not started; upgrading g
 |---|---|
 | The menu's logic: tabs, keys, grids, buttons, the event log | `src/core/game/core/game_player_menu.cpp` |
 | Items, use / pickup, level-ups, attributes, owned gear | `src/core/game/core/game_inventory.cpp` |
-| Its rules as plain functions (stacking, the grid cursor, dropping, level-ups) | `src/core/game/systems/player_menu_rules.h`, tested by `player_menu_test.cpp` |
+| Its rules as plain functions (stacking, the grid cursor, dropping, level-ups) | `src/core/game/systems/ui/player_menu_rules.h`, tested by `player_menu_test.cpp` |
 | The screen | `assets/media/ui/player.rml` + `player.rcss` (`inventory.rml` and `menu.rml` are gone) |
 | Data | `assets/data/items.json` (all items; `equipment.json` is gone), `store.json` (`{ "item": id, "growth": n }` entries), `stats.json` (new), `missions.json` and the chapters (`title`, `desc`), `text.json` |
 | Saves | the run save keeps the attributes, the owned gear and what is worn (`player.attrs`, `gear`, `weapon`, `armor`, `talent`; older saves load: attributes are rebuilt from `stats.json`). Worn gear was not saved before |

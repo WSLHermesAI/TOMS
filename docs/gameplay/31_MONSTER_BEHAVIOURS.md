@@ -65,7 +65,7 @@ What it gives when caught is its `enemies.json` record's `drops` and `gold`, as 
 
 ## 3. The code
 
-- `src/core/game/systems/run_away.h/.cpp`: the brain, pure logic.
+- `src/core/game/systems/floor/run_away.h/.cpp`: the brain, pure logic.
   - `RunAwayParams` holds the numbers, and `f_RunAwayBehaviorsFromJson` reads the file.
   - `RunAway` is the brain: its modes are pause, wander, flee and rest. `f_Update(dt, grid, player)` runs it on the
     clock.

@@ -105,7 +105,7 @@ setting file and if player change it create a player current setting not make ha
   樓梯是金色往上的三角形或藍色往下的三角形。
 - **所有怪物、物品、人物與事件都是問號**（大型怪物：在牠中間的格子）：只知道那裡有東西，不知道是什麼。門和格子一起畫。
 - `stage3d.json` 的 `"miniMap"`：`on`、`radius`、`size`（邊長，設計像素：200）、`x`、`y`（左上角：16、120）、`alpha`（0.85）。
-  由 `toms::cMiniMap`（`systems/mini_map.h`，獨立的物件；docs/project/12 §8）在樓層精靈之後畫出；顏色是線性值，和精靈的混色方式一致。
+  由 `toms::cMiniMap`（`systems/ui/mini_map.h`，獨立的物件；docs/project/12 §8）在樓層精靈之後畫出；顏色是線性值，和精靈的混色方式一致。
 - `scenario.walk_minimap`：F01 第一人稱，轉向並走三步後；`"miniMapMarks": [3, 3]`，畫出的問號數。`scenario.walk_minimap_zoom`：按 + 兩次、− 一次：`"miniMapRadius": 6`，英雄仍在原地。
 
 - **走過的格子是綠色**（擁有者 2026-12-02：「小地圖把走過的格子標成綠色，讓玩家知道該往哪走」）：英雄站過的每一格，每層各自記錄
@@ -141,11 +141,11 @@ setting file and if player change it create a player current setting not make ha
 
 - `game_walk3d.cpp`：`f_Walk3DCamera`（第一人稱鏡頭）、`f_Walk3DWallHeight`、`f_MoveByArrow`、`f_FpTurn`，
   `f_SetFirstPerson`。
-- `systems/fp_pad.h`（`toms::cFpPad`，獨立的物件；docs/project/12 §8）：畫面上的箭頭（`f_Buttons`、`f_Press`、
+- `systems/ui/fp_pad.h`（`toms::cFpPad`，獨立的物件；docs/project/12 §8）：畫面上的箭頭（`f_Buttons`、`f_Press`、
   `f_HeldDir`、`f_LightAction`、`f_Draw`）；它透過事件告訴遊戲走一步或轉向。
 - `game_input.cpp`：按鍵、按住重複（`game.cpp`）與點擊移動都經過 `f_MoveByArrow`。畫面上的按壓先交給箭頭
   （`f_HandleTouch`）。
-- `systems/gameplay_debug.h`（`toms::cGameplayDebug`，獨立的物件；docs/project/12 §8）：鏡頭（`f_LoadCamera`、`f_CameraOfPlace`）、迷霧設定、Save 與 Set all to default、視窗。`game_walk3d.cpp`：`f_Walk3DCamera` 中的背後牆壁處理。
+- `systems/ui/gameplay_debug.h`（`toms::cGameplayDebug`，獨立的物件；docs/project/12 §8）：鏡頭（`f_LoadCamera`、`f_CameraOfPlace`）、迷霧設定、Save 與 Set all to default、視窗。`game_walk3d.cpp`：`f_Walk3DCamera` 中的背後牆壁處理。
 - `game_scene_draw.cpp`：F1 > View。`game_scenario.cpp`：`"viewMode"`，以及預期 `"facing"`（0 北 .. 3 西）與 `"at"`
   （[x, y]，英雄的格子）。第一人稱時，`"walk3d"` 檢查點擊他前方的一格。
 

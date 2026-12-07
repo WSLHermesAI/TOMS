@@ -113,7 +113,7 @@ In the mockup:
 
 | Where | Change | State |
 |---|---|---|
-| `systems/stair_links.h` (new) | `StairLink { up, to, unlockEvents, x, y }` (a list since W38); read the spec's list; give each stair its tile (`stairs_up:<to>` legend entries first, then the plain `U` / `D` in reading order); `arrivalStair`; `goStairsEventId` | done; `unit.stair_links_test` |
+| `systems/floor/stair_links.h` (new) | `StairLink { up, to, unlockEvents, x, y }` (a list since W38); read the spec's list; give each stair its tile (`stairs_up:<to>` legend entries first, then the plain `U` / `D` in reading order); `arrivalStair`; `goStairsEventId` | done; `unit.stair_links_test` |
 | `floor_table` | `FloorInfo::stairs` / `hasStairs` from the spec | done |
 | `stage.h` / `game_assets.cpp` | `Stage::stairs` from `stairs`, or from the chain when absent; `up` / `down` stay as the first stair each way | done |
 | `game_input.cpp` | The stair under the player (`stepOntoStairs`); a locked one stops the player with the hint (`bumpLockedStairs`). Every finished event goes through `Game::finishEvent` (flag, log, `next`, the stairs it opens) | done |

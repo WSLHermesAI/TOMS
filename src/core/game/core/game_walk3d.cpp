@@ -858,7 +858,7 @@ void cGame::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const {
 }
 
 
-// ---- System > Debug: gameplay (docs/gameplay/29 §2): toms::cGameplayDebug (systems/gameplay_debug.h) -------------------
+// ---- System > Debug: gameplay (docs/gameplay/29 §2): toms::cGameplayDebug (systems/ui/gameplay_debug.h) -------------------
 // Made once with the game: its data and its events, set when stage3d.json is read (f_LoadAssets).
 void cGame::f_SetUpGameplayDebug() {
     m_oGameplayDebug.f_Bind(&m_oSettings, &m_oMiniMap);
@@ -876,7 +876,7 @@ void cGame::f_DrawGameplayDebug() {
     m_oGameplayDebug.f_DrawWindow(l_oF);
 }
 
-// ---- The mini map (docs/gameplay/29 §3b): toms::cMiniMap (systems/mini_map.h) -------------------------------------------
+// ---- The mini map (docs/gameplay/29 §3b): toms::cMiniMap (systems/ui/mini_map.h) -------------------------------------------
 // The game only hands it the floor as it is this frame, and keeps what the player changes on it.
 toms::sMiniMapFrame cGame::f_MiniMapFrame() {
     toms::sMiniMapFrame l_oF;

@@ -145,6 +145,8 @@ The machinery: `cGameNode` and `cNodeTree` in [game_node.h](../../src/core/game/
 
 ### 7.3 The systems (42 in `src/core/game/systems/`), by the node each will belong to
 
+On disk they are sorted by kind: `battle/`, `plays/`, `hero/`, `floor/`, `story/`, `tower/`, `ui/` ([project 12](12_CPP_NAMING.md) §8).
+
 Today every system is still owned by cGame. As each node is built (§5), its systems move into it.
 
 **Objects of their own (2026-12-07):** made once, data in, events out, each with a unit test.

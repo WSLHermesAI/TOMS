@@ -73,12 +73,12 @@
 攻擊一結束就出手（它的節拍、特殊攻擊的開場、快速連打都一樣），而有怪物在等時不會開始新的攻擊（`Game::f_FoeReadyToFire`）。
 所以節拍不再打斷操作；上面的規則只在設為 `false` 時適用。主角的攻擊包括自己命中後的短暫停頓（`attack_pause_ms`）：怪物的計時條在這段時間也照樣累積（「玩家攻擊中，怪物仍然可以更新能量條，不停」）；只有怪物的命中會讓雙方都停。怪物一次一隻出手：一隻的節拍或特殊攻擊開場進行中時，其他滿了的怪物等自己的回合。還沒開始的拉弓不算攻擊進行中：節拍照樣讓它放掉。
 
-**程式位置（2026-12-03）：**這些時間規則是 `toms::CombatSystem` 裡的純邏輯（`src/core/game/systems/combat_system.h/.cpp`，
+**程式位置（2026-12-03）：**這些時間規則是 `toms::CombatSystem` 裡的純邏輯（`src/core/game/systems/battle/combat_system.h/.cpp`，
 測試 `unit.combat_system_test`）：怪物的計時（`FoeClock`：累積、暈眩、連續攻擊、蓄力）、滿了何時出手或等待（`f_FoeFire`）、
 命中後的停頓（`CombatTiming`），以及從 battle.json 讀的規則（`CombatRules`）。遊戲每幀問它，其餘（特效、音效、節拍、傷害）
 自己做，按區域分檔：`game_combat.cpp`（戰鬥流程：開始、每幀、勝負、目標）、`game_combat_foes.cpp`（怪物：招式、計時、攻擊、事件）、
 `game_combat_hero.cpp`（主角的攻擊和命中）、`game_combat_fx.cpp`（特效和音效）、`game_combat_rig.cpp`（戰鬥者的動作）、
-`game_combat_3d.cpp`（3D 舞台），以及 `game_moment.cpp`（攻擊節拍的銜接；節拍本身是 `toms::cAttackMoment`，`systems/attack_moment.h`）。
+`game_combat_3d.cpp`（3D 舞台），以及 `game_moment.cpp`（攻擊節拍的銜接；節拍本身是 `toms::cAttackMoment`，`systems/battle/attack_moment.h`）。
 
 ### 2.3 回應
 
@@ -252,7 +252,7 @@ A 部分與 B1 是戰鬥本身，可以先做；B2–B4 改變整個遊戲的流
 
 | 項目 | 做了什麼 | 在哪裡改 |
 |---|---|---|
-| **攻擊節拍**（2.1–2.2） | 怪物的每次攻擊，除了特殊攻擊（格子）、防禦招、連擊的下一下與教學：鏡頭拉近（0.3 秒）、怪物姿勢與回應（0.5 秒）、命中或閃開、結果（0.5 秒；閃避 0.25 秒）；其他全部等待；進行中的操作被打斷（已命中的照算），按住的拉弓放掉 | `battle.json` 的 `"attackMoment"`（`zoomMs`、`zoom`、`answerMs`、`shapeMs`、`tapsMs`、`waveMs`、`resultMs`、`dodgeResultMs`、`backMs`、`swipeMin`、`tapWindowMs`、`stepPx`、`default`、`off`）；程式：`toms::cAttackMoment`（`systems/attack_moment.h`），銜接在 `game_moment.cpp` |
+| **攻擊節拍**（2.1–2.2） | 怪物的每次攻擊，除了特殊攻擊（格子）、防禦招、連擊的下一下與教學：鏡頭拉近（0.3 秒）、怪物姿勢與回應（0.5 秒）、命中或閃開、結果（0.5 秒；閃避 0.25 秒）；其他全部等待；進行中的操作被打斷（已命中的照算），按住的拉弓放掉 | `battle.json` 的 `"attackMoment"`（`zoomMs`、`zoom`、`answerMs`、`shapeMs`、`tapsMs`、`waveMs`、`resultMs`、`dodgeResultMs`、`backMs`、`swipeMin`、`tapWindowMs`、`stepPx`、`default`、`off`）；程式：`toms::cAttackMoment`（`systems/battle/attack_moment.h`），銜接在 `game_moment.cpp` |
 | **攻擊間隔**（Q127） | 每隻怪 ×2（特殊攻擊不變） | `battle.json` 的 `"attackGapScale"` |
 | **回應**（2.3） | 防禦（時間內按；最後 `parryMs` 內是格擋）、閃避（照方向滑）、點擊（圈收縮時）、連點（N 下）、形狀（手勢）、位移（每波滑一次；沒躲開的波依比例受傷）；「無法閃避」「無法防禦」提示 | 每隻怪 `enemies.json` 的 `"attacks"`：`answer`、`dodge`、`pose`、`tell`、`noDodge`、`noGuard`、`need`、`shape`、`waves`、`answerMs`、`chance` |
 | **各怪物的攻擊**（2.4） | 96 隻：小怪（body 1）一種固定攻擊（點擊，或顯示方向的衝撞）；body 2–3 隨機多種、不顯示方向（衝撞→往右滑、低掃→往上、高揮→往下、重砸→只能防禦），法師類加魔法波，body 3 再加連點與畫圓；boss 全部都有，加上無法閃避的重砸與無法防禦的高揮 | `python tools/make_monster_attacks.py` 產生（改規則後重跑），或手改某隻的那一行 |

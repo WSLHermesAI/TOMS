@@ -28,35 +28,38 @@ add_library(toms_core STATIC
     ${L_GAME}/audio/Audio.cpp
     ${L_GAME}/save/save_system.cpp ${L_GAME}/save/save_slots.cpp ${L_GAME}/save/game_settings.cpp
     ${L_GAME}/ui/localization.cpp ${L_GAME}/ui/title_screen.cpp
-    ${L_GAME}/systems/mission_system.cpp ${L_GAME}/systems/equipment_system.cpp
-    ${L_GAME}/systems/skill_system.cpp ${L_GAME}/systems/forge_system.cpp ${L_GAME}/systems/hub_system.cpp
-    ${L_GAME}/systems/equipment_actives.cpp ${L_GAME}/systems/ending_system.cpp
-    ${L_GAME}/systems/cycle_system.cpp ${L_GAME}/systems/roamer.cpp ${L_GAME}/systems/run_away.cpp ${L_GAME}/systems/combat_system.cpp
-    ${L_GAME}/systems/gameplay_debug.cpp   # System > Debug: gameplay, its own object (docs/gameplay/29 §2)
-    ${L_GAME}/systems/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
-    ${L_GAME}/systems/item_book.cpp ${L_GAME}/systems/player_stats.cpp ${L_GAME}/systems/weapon_levels.cpp ${L_GAME}/systems/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
-    ${L_GAME}/systems/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
-    ${L_GAME}/systems/fp_pad.cpp     # the first-person view's arrows on the screen, its own object (docs/gameplay/29 §1)
-    ${L_GAME}/systems/run_state.cpp ${L_GAME}/systems/floor_table.cpp
-    ${L_GAME}/systems/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
-    ${L_GAME}/systems/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)
-    ${L_GAME}/systems/circle_symbols.cpp   # data/circle_symbols.json: the staff's circles as symbols (docs/gameplay/22 §5.1)
-    ${L_GAME}/systems/combo_play.cpp    # Battle v3 point play (docs/gameplay/07 §4, §5.1)
-    ${L_GAME}/systems/battle_party.cpp  # 1-3 monsters: targeting, the battle event log (docs/gameplay/13 §4.6)
-    ${L_GAME}/systems/battle_rules.cpp  # looks, monster events, moves, the pace, break (docs/gameplay/13)
-    ${L_GAME}/systems/touch_play.cpp    # each weapon's own play, a move's, a special guard's (docs/gameplay/15 §3.3, 16)
-    ${L_GAME}/systems/cue_track.cpp     # the reusable blocks of docs/gameplay/16 §2: cues, drawn shapes, skills
-    ${L_GAME}/systems/gesture.cpp
-    ${L_GAME}/systems/special_moves.cpp
-    ${L_GAME}/systems/mini_game.cpp     # reward events, data/minigames.json (docs/gameplay/07 phase 6)
-    ${L_GAME}/systems/card_collection.cpp   # monster cards (docs/gameplay/07 §3)
-    ${L_GAME}/systems/story_actions.cpp ${L_GAME}/systems/talk_system.cpp   # NPCs and their events (docs/gameplay/event_editor/08)
+    ${L_GAME}/systems/story/mission_system.cpp ${L_GAME}/systems/hero/equipment_system.cpp
+    ${L_GAME}/systems/hero/skill_system.cpp ${L_GAME}/systems/hero/forge_system.cpp ${L_GAME}/systems/tower/hub_system.cpp
+    ${L_GAME}/systems/hero/equipment_actives.cpp ${L_GAME}/systems/story/ending_system.cpp
+    ${L_GAME}/systems/story/cycle_system.cpp ${L_GAME}/systems/floor/roamer.cpp ${L_GAME}/systems/floor/run_away.cpp ${L_GAME}/systems/battle/combat_system.cpp
+    ${L_GAME}/systems/ui/gameplay_debug.cpp   # System > Debug: gameplay, its own object (docs/gameplay/29 §2)
+    ${L_GAME}/systems/ui/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
+    ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
+    ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
+    ${L_GAME}/systems/ui/fp_pad.cpp     # the first-person view's arrows on the screen, its own object (docs/gameplay/29 §1)
+    ${L_GAME}/systems/story/run_state.cpp ${L_GAME}/systems/tower/floor_table.cpp
+    ${L_GAME}/systems/plays/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
+    ${L_GAME}/systems/tower/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)
+    ${L_GAME}/systems/plays/circle_symbols.cpp   # data/circle_symbols.json: the staff's circles as symbols (docs/gameplay/22 §5.1)
+    ${L_GAME}/systems/plays/combo_play.cpp    # Battle v3 point play (docs/gameplay/07 §4, §5.1)
+    ${L_GAME}/systems/battle/battle_party.cpp  # 1-3 monsters: targeting, the battle event log (docs/gameplay/13 §4.6)
+    ${L_GAME}/systems/battle/battle_rules.cpp  # looks, monster events, moves, the pace, break (docs/gameplay/13)
+    ${L_GAME}/systems/plays/touch_play.cpp    # each weapon's own play, a move's, a special guard's (docs/gameplay/15 §3.3, 16)
+    ${L_GAME}/systems/plays/cue_track.cpp     # the reusable blocks of docs/gameplay/16 §2: cues, drawn shapes, skills
+    ${L_GAME}/systems/plays/gesture.cpp
+    ${L_GAME}/systems/battle/special_moves.cpp
+    ${L_GAME}/systems/floor/mini_game.cpp     # reward events, data/minigames.json (docs/gameplay/07 phase 6)
+    ${L_GAME}/systems/hero/card_collection.cpp   # monster cards (docs/gameplay/07 §3)
+    ${L_GAME}/systems/story/story_actions.cpp ${L_GAME}/systems/story/talk_system.cpp   # NPCs and their events (docs/gameplay/event_editor/08)
     compat/renderer.h)
 toms_target_defaults(toms_core)
 # compat/renderer.h: `Renderer` = the bgfx renderer (see the header).
 target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/compat)
 target_include_directories(toms_core PUBLIC
-    ${L_GAME} ${L_GAME}/core ${L_GAME}/nodes ${L_GAME}/systems ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
+    ${L_GAME} ${L_GAME}/core ${L_GAME}/nodes
+    ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor   # systems/, by kind
+    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/ui
+    ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}
     ${TOMS_THIRD_PARTY_DIR}/stb ${TOMS_THIRD_PARTY_DIR}/json ${TOMS_THIRD_PARTY_DIR}/miniaudio
     ${TOMS_THIRD_PARTY_DIR}             # <tweeny/easing.h> (anim_clip.cpp)

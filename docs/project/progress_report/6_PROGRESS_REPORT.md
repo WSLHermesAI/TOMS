@@ -428,7 +428,7 @@ layout is not built); Android; Fullscreen in Safari.
     and event.
   - Every text screenshot refreshed.
 - **Q7, locked stairs:**
-  - `systems/stair_links.h`: the list, tiles, arrival, the go-to-stairs id.
+  - `systems/floor/stair_links.h`: the list, tiles, arrival, the go-to-stairs id.
   - `FloorInfo::stairs`, `Stage::stairs`. `Game::finishEvent` is now the one path for a finished event.
   - `stepOntoStairs` / `bumpLockedStairs`, the padlock in `game_scene_draw.cpp`.
   - `notices_` and `dialogs.rml` `notice.*`: a queued OK popup.

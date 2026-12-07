@@ -1,5 +1,5 @@
 // game_combat_hero.cpp -- the hero's side of a fight: his attack (a tap, a combo, a weapon's play resolved), his guard, the super and the active item, moving between the cells, an attack cut off.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/combat_system.h.)
+// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
 #include "text_keys.h"     // toms::text: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)

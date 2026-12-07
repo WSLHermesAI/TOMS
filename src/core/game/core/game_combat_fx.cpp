@@ -1,5 +1,5 @@
 // game_combat_fx.cpp -- what a fight feels like: the moments' hit stop, shake and sound, the words and numbers rising, the banner, the particles (battle.particle, weapon fx, a monster's own), its sounds.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/combat_system.h.)
+// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
 #include "text_keys.h"     // toms::text: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)

@@ -19,8 +19,8 @@
 | 交談事件 | 事件池檔 `assets/data/events/pool_*.json`：`"trigger": {"on": "talk", "npc": "<id>"}`，加上 `dialogue`、`afterDialogue`、`topicOrder`（第 6 節） |
 | 對話 | `assets/data/dialogue/<id>.json`：有文字與選項的節點；選項帶有結果（第 6.2 節） |
 | 事件變數 | `assets/data/story/vars.json`（事件編輯器的變數分頁；第 8 節） |
-| 交談邏輯 | `src/core/game/systems/talk_system.h/.cpp`：NPC 檔、話題、閒聊輪替、是否顯示選單（純邏輯） |
-| 結果 | `src/core/game/systems/story_actions.h/.cpp`：所有劇情位置共用的一份動作清單（第 7 節） |
+| 交談邏輯 | `src/core/game/systems/story/talk_system.h/.cpp`：NPC 檔、話題、閒聊輪替、是否顯示選單（純邏輯） |
+| 結果 | `src/core/game/systems/story/story_actions.h/.cpp`：所有劇情位置共用的一份動作清單（第 7 節） |
 | 遊戲端 | `Game::talkTo`、`openTopic`、`openTopicMenu`、`chooseDialogue`、`wakeEvent`、`runStoryActions`（`game_story.cpp`） |
 | 條件 | `src/core/engine/condition.cpp`，新增 `varAtLeast`、`varEquals`、`talkCountAtLeast`、`onStage` |
 | 測試 | `unit.talk_system_test`（邏輯、存檔，以及所有附帶的 NPC 檔、對話與動作）；`smoke.talk_menu`、`smoke.talk_chain`（遊戲） |

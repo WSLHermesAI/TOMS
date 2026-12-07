@@ -265,7 +265,13 @@ independent object, but [it] can get/set data from [an] event or [at the] new ob
 
 - **A feature gets its own class,** not member functions of `cGame`: anything with its own state, settings or drawing
   (a panel, a map, a system, a brain), and **any function longer than about 80 lines**. It lives in its area's folder
-  (`src/core/game/systems/`, `.../ui/`, ...), named by §3b (`cMiniMap`), with its own `.h` / `.cpp`.
+  (`src/core/game/systems/<kind>/`, `.../ui/`, ...), named by §3b (`cMiniMap`), with its own `.h` / `.cpp`.
+- **`systems/` is sorted by kind** (the owner, 2026-12-07): `battle/` (a fight's rules and state), `plays/` (how an attack
+  is played: combos, touches, cues, shapes, weapon plays), `hero/` (the player's stats, items, gear, weapons, skills,
+  cards), `floor/` (walking a floor: wanderers, run-aways, stairs, footprints, reward games), `story/` (story, talk,
+  missions, endings, the run's state), `tower/` (climbs, chapters, the village), `ui/` (on-screen tools: the mini map,
+  the first-person arrows, Debug: gameplay, the player menu's rules). A file and its `_test.cpp` go in the same folder;
+  a new folder is added to `toms_core`'s include folders in `src/game/CMakeLists.txt`.
 - **Made once, its data handed in.** The game makes it one time (a `cGame` member, or one it owns) and never makes it
   again per frame or per floor. What changes is assigned to it: a frame's data (`sMiniMapFrame`), its settings
   (`f_LoadLook`, `f_ApplySaved`), setters. It does its work at its own times (`f_Update`, `f_Build`, `f_Draw`).
@@ -281,22 +287,22 @@ independent object, but [it] can get/set data from [an] event or [at the] new ob
   **They move out now, as nodes** (the owner, 2026-12-07: "game.h is too long ... make each object control its own
   thing"): each part of play (title, main, stage, battle, the overlays) becomes a node that owns its systems, state and
   resources ([14_GAME_NODES.md](14_GAME_NODES.md)); the main screen was the first.
-- **The first one:** the mini map, `toms::cMiniMap` (`src/core/game/systems/mini_map.h`, 2026-12-07; docs/gameplay/29
+- **The first one:** the mini map, `toms::cMiniMap` (`src/core/game/systems/ui/mini_map.h`, 2026-12-07; docs/gameplay/29
   §3b). `cGame` keeps `m_oMiniMap`, `f_MiniMapFrame` (the floor it is handed) and `f_SaveMiniMapNow` (its range
   event's answer).
-- **The second:** System > Debug: gameplay, `toms::cGameplayDebug` (`src/core/game/systems/gameplay_debug.h`,
+- **The second:** System > Debug: gameplay, `toms::cGameplayDebug` (`src/core/game/systems/ui/gameplay_debug.h`,
   2026-12-07): the view's settings (the first-person camera, the hero, the see-through walls, the fog), their
   defaults from `stage3d.json`, Save (only the changes) and Set all to default, and its window. `cGame` reads the
   settings from it, tells it when it switches the view (`f_NoteView`), and answers its events (the view chosen, jump to
   a floor, reveal / forget the floor) in `f_SetUpGameplayDebug`. About 300 lines left `cGame`.
-- **The third:** the first-person view's arrows on the screen, `toms::cFpPad` (`src/core/game/systems/fp_pad.h`,
+- **The third:** the first-person view's arrows on the screen, `toms::cFpPad` (`src/core/game/systems/ui/fp_pad.h`,
   2026-12-07; docs/gameplay/29 §1): the six buttons, their light, the step arrow held down, and their drawing. `cGame`
   hands it the screen (`f_FpPadScreen`) and answers its step and turn events (set in `f_LoadStage3D`); the host still
   calls `f_FpPadAction` (a key lights its button) and `f_FpPadHeldDir`, now a few lines each.
 - **The fourth:** the performance checker's window (F4), `toms::perf::cPerfWindow` (`src/core/engine/perf_window.h`,
   2026-12-07; docs/engine/25): its text size, its numbers and its drawing, out of `cGameSession`. The host hands it the
   profiler each frame; its close button turns the game's setting off through its event (`f_SetOnClose`).
-- **The fifth:** a monster attack's beat, `toms::cAttackMoment` (`src/core/game/systems/attack_moment.h`, 2026-12-07;
+- **The fifth:** a monster attack's beat, `toms::cAttackMoment` (`src/core/game/systems/battle/attack_moment.h`, 2026-12-07;
   docs/gameplay/27 §2): its state (out of `sCombatState`), its rules from `battle.json` `"attackMoment"`, its phases on
   its own clock, the guard and the dodge swipe, the monster's pose, the hero's step and the marks on the screen. The
   game hands it what it needs as parameters (`f_Start(foe, its attacks, rng, reduce effects)`, `f_Step(dt, the foe

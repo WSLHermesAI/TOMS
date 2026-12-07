@@ -23,8 +23,8 @@ stories (section 11):
 | Talk events | the pool files `assets/data/events/pool_*.json`: `"trigger": {"on": "talk", "npc": "<id>"}` plus `dialogue`, `afterDialogue`, `topicOrder` (section 6) |
 | Dialogues | `assets/data/dialogue/<id>.json`: nodes with text and choices; choices carry results (section 6.2) |
 | Event variables | `assets/data/story/vars.json` (the event editor's Variables tab; section 8) |
-| Talk logic | `src/core/game/systems/talk_system.h/.cpp`: NPC files, topics, the chat rotation, the menu decision (pure logic) |
-| Results | `src/core/game/systems/story_actions.h/.cpp`: the one action list every story place runs (section 7) |
+| Talk logic | `src/core/game/systems/story/talk_system.h/.cpp`: NPC files, topics, the chat rotation, the menu decision (pure logic) |
+| Results | `src/core/game/systems/story/story_actions.h/.cpp`: the one action list every story place runs (section 7) |
 | Game glue | `Game::talkTo`, `openTopic`, `openTopicMenu`, `chooseDialogue`, `wakeEvent`, `runStoryActions` (`game_story.cpp`) |
 | Conditions | `src/core/engine/condition.cpp`, with the new `varAtLeast`, `varEquals`, `talkCountAtLeast`, `onStage` |
 | Tests | `unit.talk_system_test` (logic, saves and every shipped NPC file, dialogue and action); `smoke.talk_menu`, `smoke.talk_chain` (the game) |

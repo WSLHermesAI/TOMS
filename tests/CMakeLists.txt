@@ -40,13 +40,13 @@ set(TOMS_UNIT_TESTS
     engine/perf_window_test   # the performance checker's window (docs/engine/25)
     game/core/atlas_sprites_test   game/core/res_keys_test   game/core/fog_seen_test   game/core/view_cull_test
     game/save/save_test   game/save/graphics_options_test
-    game/systems/cycle_system_test     game/systems/ending_system_test
-    game/systems/equipment_actives_test game/systems/equipment_test    game/systems/floor_table_test
-    game/systems/footprint_test   game/systems/run_away_test   game/systems/mini_map_test   game/systems/gameplay_debug_test   game/systems/fp_pad_test   game/systems/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/inventory_objects_test   game/systems/combat_system_test     game/systems/forge_system_test     game/systems/hub_system_test
-    game/systems/mission_test       game/systems/run_state_test        game/systems/skill_system_test
-    game/systems/player_menu_test   game/systems/stair_links_test  game/systems/floor_index_test
-    game/systems/story_controller_test   game/systems/event_chain_test   game/systems/talk_system_test
-    game/systems/weapon_play_test   game/systems/card_collection_test   game/systems/combo_play_test   game/systems/mini_game_test   game/systems/battle_party_test   game/systems/battle_rules_test   game/systems/touch_play_test   game/systems/play_blocks_test   game/systems/play_types_test   game/systems/circle_symbols_test   game/systems/tower_run_test   game/systems/weapon_upgrade_test
+    game/systems/story/cycle_system_test     game/systems/story/ending_system_test
+    game/systems/hero/equipment_actives_test game/systems/hero/equipment_test    game/systems/tower/floor_table_test
+    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
+    game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
+    game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
+    game/systems/story/story_controller_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
+    game/systems/plays/weapon_play_test   game/systems/hero/card_collection_test   game/systems/plays/combo_play_test   game/systems/floor/mini_game_test   game/systems/battle/battle_party_test   game/systems/battle/battle_rules_test   game/systems/plays/touch_play_test   game/systems/plays/play_blocks_test   game/systems/plays/play_types_test   game/systems/plays/circle_symbols_test   game/systems/tower/tower_run_test   game/systems/hero/weapon_upgrade_test
     game/ui/title_screen_test      game/ui/version_label_test   game/audio/audio_ogg_test)
 
 get_filename_component(_data_parent "${TOMS_DATA_DIR}" DIRECTORY)

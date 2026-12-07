@@ -127,7 +127,7 @@ adjustable". In the walking scene, from above and in first person, a square at t
 - **Every monster, item, person and event is a question mark** (a big monster: on its middle tile): there is something,
   not what. Doors are drawn with the tiles.
 - `stage3d.json` `"miniMap"`: `on`, `radius`, `size` (its side, design pixels: 200), `x`, `y` (its top left: 16, 120),
-  `alpha` (0.85). Drawn by `toms::cMiniMap` (`systems/mini_map.h`, its own object; docs/project/12 §8) after the floor's sprites; its colours are linear, as
+  `alpha` (0.85). Drawn by `toms::cMiniMap` (`systems/ui/mini_map.h`, its own object; docs/project/12 §8) after the floor's sprites; its colours are linear, as
   the sprites blend.
 - `scenario.walk_minimap`: F01 in first person after a turn and three steps; `"miniMapMarks": [3, 3]`, the question marks
   it drew. `scenario.walk_minimap_zoom`: + twice and − once: `"miniMapRadius": 6`, the hero still on his tile.
@@ -170,11 +170,11 @@ feel so bad"; "make camera higher and back … adjustable"):
 
 - `game_walk3d.cpp`: `f_Walk3DCamera` (the first-person camera), `f_Walk3DWallHeight`, `f_MoveByArrow`, `f_FpTurn`,
   `f_SetFirstPerson`.
-- `systems/fp_pad.h` (`toms::cFpPad`, its own object; docs/project/12 §8): the arrows on the screen (`f_Buttons`,
+- `systems/ui/fp_pad.h` (`toms::cFpPad`, its own object; docs/project/12 §8): the arrows on the screen (`f_Buttons`,
   `f_Press`, `f_HeldDir`, `f_LightAction`, `f_Draw`); it tells the game a step or a turn through its events.
 - `game_input.cpp`: the keys, the hold repeat (`game.cpp`) and click-to-move go through `f_MoveByArrow`. A
   screen press reaches the arrows first (`f_HandleTouch`).
-- `systems/gameplay_debug.h` (`toms::cGameplayDebug`, its own object; docs/project/12 §8): the cameras (`f_LoadCamera`, `f_CameraOfPlace`), the fog's settings, Save and Set all to default, the window. `game_walk3d.cpp`: the wall behind in `f_Walk3DCamera`.
+- `systems/ui/gameplay_debug.h` (`toms::cGameplayDebug`, its own object; docs/project/12 §8): the cameras (`f_LoadCamera`, `f_CameraOfPlace`), the fog's settings, Save and Set all to default, the window. `game_walk3d.cpp`: the wall behind in `f_Walk3DCamera`.
 - `game_scene_draw.cpp`: F1 > View. `game_scenario.cpp`: `"viewMode"`, and the expectations `"facing"` (0 north .. 3 west)
   and `"at"` ([x, y], the hero's tile). In first person, `"walk3d"` checks a click on a tile ahead of him.
 

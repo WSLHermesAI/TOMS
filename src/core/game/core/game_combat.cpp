@@ -1,5 +1,5 @@
 // game_combat.cpp -- the battle's flow: its start (and a boss's opener and introduction), each frame (who waits for what), the speed and the pace, the tutorial, the win and the loss, the event log and the target.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/combat_system.h.)
+// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
 #include "text_keys.h"     // toms::text: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)

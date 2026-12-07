@@ -57,7 +57,7 @@
 
 ## 3. 程式
 
-- `src/core/game/systems/run_away.h/.cpp`：大腦，純邏輯。
+- `src/core/game/systems/floor/run_away.h/.cpp`：大腦，純邏輯。
   - `RunAwayParams` 存數字，`f_RunAwayBehaviorsFromJson` 讀檔。
   - `RunAway` 是大腦：模式有等待、閒晃、逃跑、休息。`f_Update(dt, grid, player)` 依時間執行。
   - 樓層透過 `BehaviorGrid` 傳入：`f_Open` 是主角能走的格子（兩者之間的步數），`f_Free` 是怪物能踏的格子。

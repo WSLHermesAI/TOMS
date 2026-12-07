@@ -112,7 +112,7 @@
 
 | 位置 | 變更 | 狀態 |
 |---|---|---|
-| `systems/stair_links.h`（新） | `StairLink { up, to, unlockEvent, x, y }`；讀取規格的清單；替每座樓梯找格子（先找 `stairs_up:<to>` 圖例，再依閱讀順序分配一般的 `U` / `D`）；`arrivalStair`；`goStairsEventId` | 完成；`unit.stair_links_test` |
+| `systems/floor/stair_links.h`（新） | `StairLink { up, to, unlockEvent, x, y }`；讀取規格的清單；替每座樓梯找格子（先找 `stairs_up:<to>` 圖例，再依閱讀順序分配一般的 `U` / `D`）；`arrivalStair`；`goStairsEventId` | 完成；`unit.stair_links_test` |
 | `floor_table` | 由規格讀出 `FloorInfo::stairs` / `hasStairs` | 完成 |
 | `stage.h` / `game_assets.cpp` | `Stage::stairs` 來自 `stairs`，沒有時來自樓層鏈；`up` / `down` 保留為各方向的第一座樓梯 | 完成 |
 | `game_input.cpp` | 使用玩家腳下的樓梯（`stepOntoStairs`）；上鎖的樓梯擋住玩家並顯示提示（`bumpLockedStairs`）。每個完成的事件都經過 `Game::finishEvent`（旗標、紀錄、`next`、它打開的樓梯） | 完成 |

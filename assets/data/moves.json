@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "The monsters' moves (docs/gameplay/13_BATTLE_EDITOR.md §6.1, 6.2; src/core/game/systems/battle_rules.h). A monster",
+    "The monsters' moves (docs/gameplay/13_BATTLE_EDITOR.md §6.1, 6.2; src/core/game/systems/battle/battle_rules.h). A monster",
     "lists the ones it may use in enemies.json \"moves\" (an id, or {\"id\", \"weight\"}); without a list it only strikes.",
     "Its next move shows over it with the time left (its intent), so the player can answer it:",
     "  kind strike: a plain attack; guard to soften it.",

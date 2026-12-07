@@ -220,7 +220,7 @@ DEX 每點為回答時間加 `dexWindowMs`（10 毫秒），與所有玩法相�
   程式：`src/editor/src/bed_symbols.{h,cpp}`，曲線計算在 `bed_logic`（`f_CurveLod`、`f_CurveAt`、`f_CurveSample`、`f_TimesByDistance`），由
   `battle_editor --selftest` 檢查。
 - **新增符號：**在 `symbols` 下加入它（點依順序），並在某個等級的 `symbols` 給它權重。不用改程式。
-- 程式：`src/core/game/systems/circle_symbols.{h,cpp}`（`CircleSymbolTable::f_Pick`，在 `Game::f_ArmTouchPlay` 選），由 `TouchPlay::f_Start`
+- 程式：`src/core/game/systems/plays/circle_symbols.{h,cpp}`（`CircleSymbolTable::f_Pick`，在 `Game::f_ArmTouchPlay` 選），由 `TouchPlay::f_Start`
   放置；測試 `unit.circle_symbols_test`（規則、放置、以及內建檔案：每個權重都指向存在的符號，法杖每級都能顯示一個）。key `data.circle_symbols`。
   取代 11-27 的 `weapon_play.json` `"circleOrder"` 與它內建的環。
 

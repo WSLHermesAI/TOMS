@@ -107,7 +107,7 @@ button, 回主畫面 (`Game::f_ClimbGiveUp`).
 
 ## 6. Code, data, tests
 
-- Rules: `src/core/game/systems/weapon_upgrade.h` (costs, shortfall, paying, the EXP cap, drops), its test
+- Rules: `src/core/game/systems/hero/weapon_upgrade.h` (costs, shortfall, paying, the EXP cap, drops), its test
   `weapon_upgrade_test.cpp` (also checks the shipped data: levels 3/5/7/9/10, every material and drop is an item).
 - Data: `assets/data/weapon_upgrade.json` (`data.weaponUpgrade`), `items.json`, `enemies.json` `drops`, `text.json`.
 - Game: `game_tower.cpp` (smith panel, confirm, give up), `game_inventory.cpp` (levels, EXP cap), `game_combat.cpp`

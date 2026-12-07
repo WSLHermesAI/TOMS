@@ -130,6 +130,8 @@ game   （cGame：根，src/core/game/core/game.h）
 
 ### 7.3 系統（`src/core/game/systems/` 共 42 個），依將來所屬的節點
 
+在磁碟上依類別分資料夾：`battle/`、`plays/`、`hero/`、`floor/`、`story/`、`tower/`、`ui/`（[project 12](12_CPP_NAMING.md) §8）。
+
 目前每個系統仍由 cGame 擁有。每個節點完成時（§5），它的系統就搬進去。
 
 **自己的物件（2026-12-07）：** 只建立一次，資料進、事件出，各有單元測試。

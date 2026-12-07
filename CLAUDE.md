@@ -108,7 +108,7 @@
 
 - **A feature with its own state, settings or drawing, and any function over about 80 lines, is its own class**
   (the owner, 2026-12-07; docs/project/12_CPP_NAMING.md §8), in its area's folder (`src/core/game/systems/`, ...), not
-  member functions of `cGame`. Example: `toms::cMiniMap` (`systems/mini_map.h`).
+  member functions of `cGame`. Example: `toms::cMiniMap` (`systems/ui/mini_map.h`).
 - **Made once, its data handed in:** the game makes it one time and keeps it; each frame or change it is given its data
   (a frame struct, settings, setters) and works at its own times (`f_Update`, `f_Build`, `f_Draw`).
 - **It never reaches into `cGame`:** it tells the game what happened through an event (a callback it is given, or

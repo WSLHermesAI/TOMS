@@ -166,7 +166,7 @@
 **已實作（2026-10-25）：**
 
 - `CombatState::foes`（各自的 `EnemyInst`、HP 與時鐘）與 `cs.target`；`toms::nextStanding` / `allDown`
-  （`systems/battle_party.h`，由 `unit.battle_party_test` 測試）。倒下的怪物播放死亡動畫並維持倒下；最後一隻倒下即獲勝。金幣與經驗加總，
+  （`systems/battle/battle_party.h`，由 `unit.battle_party_test` 測試）。倒下的怪物播放死亡動畫並維持倒下；最後一隻倒下即獲勝。金幣與經驗加總，
   每隻怪物各自擲卡片；清除帶頭怪物（走進去的那隻）的地圖格。
 - 每隻怪物有自己的骨架（`Game::foeRigs_`）與框。`battle.rml` 為每隻怪物重複 `.foe`（`battle.rcss` 的 `.n1`–`.n3`、`.f1`/`.f2`，
   橫向與兩種直向版面）；`GameUi::sync` 依序讀取 `.foe .fbox` 的框。一隻怪物時位置完全不變（戰鬥截圖沒有改變）。
@@ -260,7 +260,7 @@
   `hpBelow`、`playerHpBelow`、`attacks`、`everyMs`、`perfectHit`、`falls`。已做的動作：`say`、`stat`（`atk` / `def` / `interval`，
   `mul` / `add`）、`transformInto`（`hp`：`keepShare` / `full`）、`heal`、`summon`、`flee`（逃走的沒有獎勵）、`anim`（外觀的狀態）、
   `fx`、`sound`、`flag`。還沒做：`dialogue`（戰鬥中途的對話；請用 `say`）。石巨人和 Vorkath 有範例（`hpBelow` 50）。
-- 純規則在 `src/core/game/systems/battle_rules.h`（由 `unit.battle_rules_test` 測試）；由 `Game` 執行（`game_combat.cpp`：
+- 純規則在 `src/core/game/systems/battle/battle_rules.h`（由 `unit.battle_rules_test` 測試）；由 `Game` 執行（`game_combat.cpp`：
   `stepFoes`、`damageFoe`、`runFoeEvents`、`runFoeActions`、`foeLook`）。
 
 ### 9.2 第 2 步：意圖、應對、破防、節奏

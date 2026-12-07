@@ -27,7 +27,9 @@
   `game.h` 2,250 -> 1,943 lines. Next, step 2: the battle's ~3,000 and the walking's ~1,700 lines of functions into
   their nodes; then title, overlays, the UI split.
 - `cGame` now: ~470 functions, ~11,000 lines (was 504); 26 over 80 lines (the UI builders the biggest).
-- Committed. Changed-only 16 of 411, all passed; Release and Debug build; 14 switched-off scenarios pass by hand.
+- `src/core/game/systems/` sorted by kind into `battle/`, `plays/`, `hero/`, `floor/`, `story/`, `tower/`, `ui/`
+  ([project 12](../12_CPP_NAMING.md) §8).
+- Committed. Changed-only 14 of 411 (the folders) and 16 of 411 (the nodes), all passed; Release and Debug build; 14 switched-off scenarios pass by hand.
 - **Owner:** project 13 §1b (a render thread? the order of the node moves? release at once or by budget?); the two old scenarios `battle_enemy_attack`
   and `battle_parry`; the push of `3ef24db` + `20b70c1` (refused with 403, not pushed).
 
@@ -54,7 +56,7 @@
 - A monster never cuts off the hero's attack: its bar fills on and waits full (`battle.json` `attack_holds_foe_fire`);
   the hero's own hit's pause lets the bars fill; one monster's attack at a time.
 - `game_combat.cpp` split into six files by area; the timing rules in `toms::CombatSystem`
-  (`src/core/game/systems/combat_system.h/.cpp`, `unit.combat_system_test`).
+  (`src/core/game/systems/battle/combat_system.h/.cpp`, `unit.combat_system_test`).
 - Committed with the whole day's work. Changed-only 6 of 400, all passed. **Owner:** try the staff and Capling in a fight.
 
 **A run-away treasure carrier, the attack beat's tap fixed** (2026-12-03, later; [DAILY_2026-12-03.md](DAILY_2026-12-03.md); [gameplay 31](../../gameplay/31_MONSTER_BEHAVIOURS.md), [gameplay 27](../../gameplay/27_ATTACK_MOMENT_AND_TOWER_RUN.md) §2.3):

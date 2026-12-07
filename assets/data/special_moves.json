@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Special moves and special guards as data (docs/gameplay/16_SKILLS_AND_PLAYS.md §6; src/core/game/systems/special_moves.h).",
+    "Special moves and special guards as data (docs/gameplay/16_SKILLS_AND_PLAYS.md §6; src/core/game/systems/battle/special_moves.h).",
     "A new move is a new entry: its name (a text.json key), its play, three shows and its damage.",
     "use: ultimate (a weapon's, when the super charge is full: weapon_play.json \"ultimate\" names the move), guard (a monster's move names it: moves.json guardPlay).",
     "play.kind, a play type (docs/gameplay/17 §4.1): drawShape (trace the shape shown), swipeWay (the sword's prompts: cues), pullRelease (aim `points` moving targets),",

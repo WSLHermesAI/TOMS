@@ -95,7 +95,7 @@
 
 ## 6. 程式、資料、測試
 
-- 規則：`src/core/game/systems/weapon_upgrade.h`（費用、不足、付款、經驗上限、掉落），測試 `weapon_upgrade_test.cpp`
+- 規則：`src/core/game/systems/hero/weapon_upgrade.h`（費用、不足、付款、經驗上限、掉落），測試 `weapon_upgrade_test.cpp`
   （也檢查正式資料：3/5/7/9/10 級、每種材料與掉落都是物品）。
 - 資料：`assets/data/weapon_upgrade.json`（`data.weaponUpgrade`）、`items.json`、`enemies.json` `drops`、`text.json`。
 - 遊戲：`game_tower.cpp`（鐵匠面板、確認、放棄）、`game_inventory.cpp`（等級、經驗上限）、`game_combat.cpp`（勝利：經驗、
