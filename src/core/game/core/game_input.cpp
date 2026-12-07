@@ -161,7 +161,7 @@ void cGame::f_MovePlayer(int l_iDx, int l_iDy) {
         f_BumpLockedStairs(*l_pS);
         return;
     }
-    // S1: a multi-grid monster is not walked into; it is fought from the adjacent tile (MonsterObject::bumpBig).
+    // A monster is not walked into; it is fought from the adjacent tile, big or not (cMonsterObject::f_BumpBig).
     for (const auto& l_spO : m_oFloor.f_Objects())
         if (l_spO->f_BumpBig(l_iNx, l_iNy)) return;
     m_oPl.m_iX = l_iNx; m_oPl.m_iY = l_iNy;
@@ -334,7 +334,7 @@ void cGame::f_DebugFinishEvent(const std::string& l_strEventId) {
 
 void cGame::f_Interact() {
     if (f_ModalActive()) return;   // any modal overlay blocks world interaction
-    // what can be talked to on the player's tile (an NPC)
+    // what can be talked to on the player's tile or beside it (an NPC)
     for (const auto& l_spO : m_oFloor.f_Objects())
         if (l_spO->f_OnInteract()) return;
 }

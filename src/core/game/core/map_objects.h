@@ -113,9 +113,9 @@ public:
     // ---- what the player does to it ----
     bool f_Covers(int l_iX, int l_iY) const;
     virtual bool f_BumpBeforeStep(int l_iX, int l_iY) { (void)l_iX; (void)l_iY; return false; }   // true: the step ends (a gate)
-    virtual bool f_BumpBig(int l_iX, int l_iY) { (void)l_iX; (void)l_iY; return false; }          // true: fought from beside it
+    virtual bool f_BumpBig(int l_iX, int l_iY) { (void)l_iX; (void)l_iY; return false; }          // true: fought from beside it (every monster)
     virtual eTouch f_OnTouch(int l_iX, int l_iY);                // the player stepped onto it
-    virtual bool f_OnInteract() { return false; }         // Enter on its tile
+    virtual bool f_OnInteract() { return false; }         // Enter on its tile (an NPC: or beside it)
 
     // For the hierarchy / details view: what it is, in a few fields.
     virtual nlohmann::json f_Details() const;
@@ -160,8 +160,12 @@ class cNpcObject : public cMapObject {
     TOMS_OBJECT(NpcObject)
 public:
     using cMapObject::cMapObject;
+    bool f_BumpBeforeStep(int l_iX, int l_iY) override;   // walked into: it talks, the player stays put
     eTouch f_OnTouch(int l_iX, int l_iY) override;
-    bool f_OnInteract() override;
+    bool f_OnInteract() override;                         // Enter on its tile or beside it
+private:
+    void f_Talk();          // its linked events, then its talk
+    bool f_Caged() const;   // in a cage (the cage answers for it)
 };
 
 class cGateObject : public cMapObject {

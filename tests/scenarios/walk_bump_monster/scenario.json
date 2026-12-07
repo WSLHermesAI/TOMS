@@ -1,0 +1,8 @@
+{
+  "_comment": "Walking into a monster starts its fight from the tile beside it; the hero stays on his own tile (the owner, 2026-12-07): F01's sprout imp at (14,11), the hero below it.",
+  "scene": "stage",
+  "stage": "F01",
+  "player": { "x": 14, "y": 12, "hp": 500, "maxhp": 500, "atk": 40, "def": 20 },
+  "test": { "frames": 40, "keys": "up@10" },
+  "expect": { "scene": "battle", "at": [14, 12] }
+}

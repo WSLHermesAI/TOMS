@@ -357,11 +357,13 @@ void cMonsterObject::f_Render(const sMapView& l_oV) {
     m_oPartyHint.f_Draw(m_oG, l_oV, l_oR, l_pE->m_iX, l_pE->m_iY, 0.0f);
 }
 
+// Every monster is fought from the tile beside it (the owner, 2026-12-07): the player stays on their own tile, so after a
+// fight, or a fight not started (no stamina), they are where they were. The bump takes the turn: the roamers step first.
 bool cMonsterObject::f_BumpBig(int l_iX, int l_iY) {
     const sEntity* l_pE = f_Entity();
-    if (!l_pE || l_pE->m_bConsumed || !l_pE->m_oFp.f_Big() || !f_Covers(l_iX, l_iY)) return false;
+    if (!l_pE || l_pE->m_bConsumed || !f_Covers(l_iX, l_iY)) return false;
     m_oG.f_AdvanceRoamers();
-    m_oG.f_EngageMonster(*f_Entity());
+    if (!m_oG.f_ModalActive() && f_Entity() && !f_Entity()->m_bConsumed) m_oG.f_EngageMonster(*f_Entity());   // a roamer's turn may start a fight first
     return true;
 }
 
@@ -445,18 +447,42 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
 
 // NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md): the linked events first (a linked talk event is then
 // one of this talk's topics), then its NPC file decides between a chat line, a topic and the topic menu.
-cMapObject::eTouch cNpcObject::f_OnTouch(int, int) {
-    m_oG.f_FireLinkedEvents(*f_Entity());
-    m_oG.f_TalkTo(f_Entity()->m_strId);
+// An NPC is not stepped onto (the owner, 2026-12-07): walking into it talks and the player stays on their own tile, so
+// walking into it again talks again. A caged one is the cage's (cCageObject).
+bool cNpcObject::f_BumpBeforeStep(int l_iX, int l_iY) {
+    const sEntity* l_pE = f_Entity();
+    if (!l_pE || l_pE->m_bConsumed || !f_Covers(l_iX, l_iY) || f_Caged()) return false;
+    f_Talk();
+    return true;
+}
+
+cMapObject::eTouch cNpcObject::f_OnTouch(int, int) {   // only if the player is put on its tile (a jump, a loaded save)
+    f_Talk();
     return eTouch::Pass;
 }
 
+// Enter: an NPC on the player's tile or on a tile beside it.
 bool cNpcObject::f_OnInteract() {
     const sEntity* l_pE = f_Entity();
-    if (!l_pE || l_pE->m_bConsumed || !f_Covers(m_oG.m_oPl.m_iX, m_oG.m_oPl.m_iY)) return false;
-    m_oG.f_FireLinkedEvents(*l_pE);
-    m_oG.f_TalkTo(l_pE->m_strId);
+    if (!l_pE || l_pE->m_bConsumed || f_Caged()) return false;
+    const int l_iPx = m_oG.m_oPl.m_iX, l_iPy = m_oG.m_oPl.m_iY;
+    if (!f_Covers(l_iPx, l_iPy) && !f_Covers(l_iPx + 1, l_iPy) && !f_Covers(l_iPx - 1, l_iPy) && !f_Covers(l_iPx, l_iPy + 1) && !f_Covers(l_iPx, l_iPy - 1))
+        return false;
+    f_Talk();
     return true;
+}
+
+void cNpcObject::f_Talk() {
+    m_oG.f_FireLinkedEvents(*f_Entity());
+    m_oG.f_TalkTo(f_Entity()->m_strId);
+}
+
+bool cNpcObject::f_Caged() const {
+    const sEntity* l_pE = f_Entity();
+    if (!l_pE) return false;
+    for (const sEntity& l_oO : m_oG.m_oSt.m_vEntities)
+        if (!l_oO.m_bConsumed && l_oO.m_strKind == std::string(toms::key_prefix::g_pszCage) + l_pE->m_strId) return true;
+    return false;
 }
 
 sMapRect cGateObject::f_Rect(const sMapView& l_oV) const {

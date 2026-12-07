@@ -29,7 +29,9 @@
 - `cGame` now: ~470 functions, ~11,000 lines (was 504); 26 over 80 lines (the UI builders the biggest).
 - `src/core/game/systems/` sorted by kind into `battle/`, `plays/`, `hero/`, `floor/`, `story/`, `tower/`, `ui/`
   ([project 12](../12_CPP_NAMING.md) §8).
-- Committed. Changed-only 14 of 411 (the folders) and 16 of 411 (the nodes), all passed; Release and Debug build; 14 switched-off scenarios pass by hand.
+- Walking into an NPC or a monster: the hero stays on his own tile (talk again by walking into it again; Enter talks
+  beside it; every monster fought from beside it). `scenario.walk_bump_npc`, `scenario.walk_bump_monster`.
+- Committed. Changed-only 3 of 413 (the bump), 14 of 411 (the folders) and 16 of 411 (the nodes), all passed; Release and Debug build; 14 switched-off scenarios pass by hand.
 - **Owner:** project 13 §1b (a render thread? the order of the node moves? release at once or by budget?); the two old scenarios `battle_enemy_attack`
   and `battle_parry`; the push of `3ef24db` + `20b70c1` (refused with 403, not pushed).
 

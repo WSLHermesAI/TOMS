@@ -1,0 +1,8 @@
+{
+  "_comment": "Walking into an NPC talks and the hero stays on his own tile (the owner, 2026-12-07), so walking into it again talks again: F01's village boy at (4,4), the hero below him.",
+  "scene": "stage",
+  "stage": "F01",
+  "player": { "x": 4, "y": 5 },
+  "test": { "frames": 40, "keys": "up@10" },
+  "expect": { "scene": "dialogue", "at": [4, 5] }
+}
