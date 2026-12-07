@@ -1,5 +1,5 @@
 // battle_rules.cpp -- see battle_rules.h.
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "battle_rules.h"
@@ -90,7 +90,7 @@ std::vector<int> f_FireMonsterEvents(std::vector<sMonsterEvent>& l_vEvents, cons
 // ---- moves ----
 
 const sMoveDef& sMovesTable::f_Get(const std::string& l_strId) const {
-    static const sMoveDef l_oStrike = [] { sMoveDef l_oM; l_oM.m_strId = toms::move_kind::g_pszStrike; l_oM.m_strText = toms::text::g_pszBattleIntentStrike; return l_oM; }();
+    static const sMoveDef l_oStrike = [] { sMoveDef l_oM; l_oM.m_strId = toms::move_kind::g_pszStrike; l_oM.m_strText = toms::BATTLE_TEXT::g_pszIntentStrike; return l_oM; }();
     auto l_itIt = m_mapMoves.find(l_strId);
     return l_itIt != m_mapMoves.end() ? l_itIt->second : l_oStrike;
 }

@@ -27,7 +27,7 @@ enum class eMainAction {
     OpenShop,
     Village,      // m_iIndex: a row of sMainFrame::m_vVillageRows
     Upgrade,      // m_iIndex: a row of sMainFrame::m_vSmithRows
-    Notice,       // m_pszKey: a line of text (toms::text), shown m_iMs
+    Notice,       // m_pszKey: a line of text (toms::<GROUP>_TEXT), shown m_iMs
     Sound,        // m_pszKey: a sound (toms::key)
 };
 

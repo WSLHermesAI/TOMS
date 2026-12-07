@@ -14,15 +14,15 @@
 using namespace toms::game_detail;
 
 void cGame::f_LoadBehaviors() {
-    m_mapRunAwayDefs = toms::f_RunAwayBehaviorsFromJson(toms::f_ReadJsonFileSafe(f_PathOf(toms::key::g_pszDataMonsterBehaviors)));
-    fprintf(stderr, "[assets] monster_behaviors.json: %d behaviour(s)\n", (int)m_mapRunAwayDefs.size());
+    m_oData.m_mapRunAwayDefs = toms::f_RunAwayBehaviorsFromJson(toms::f_ReadJsonFileSafe(f_PathOf(toms::key::g_pszDataMonsterBehaviors)));
+    fprintf(stderr, "[assets] monster_behaviors.json: %d behaviour(s)\n", (int)m_oData.m_mapRunAwayDefs.size());
 }
 
 std::string cGame::f_BehaviorOf(const sEntity& l_oE) const {
     if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) return std::string();
     if (!l_oE.m_strBehavior.empty()) return l_oE.m_strBehavior;   // the stage file's object wins
-    auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
-    if (l_itT == m_mapEnemyTpl.end() || !l_itT->second.is_object()) return std::string();
+    auto l_itT = m_oData.m_mapEnemyTpl.find(l_oE.m_strId);
+    if (l_itT == m_oData.m_mapEnemyTpl.end() || !l_itT->second.is_object()) return std::string();
     return l_itT->second.value(toms::field::g_pszBehavior, std::string());
 }
 
@@ -33,8 +33,8 @@ void cGame::f_StartBehaviors() {
         if (l_oE.m_bConsumed || l_oE.m_oFp.f_Big()) continue;   // (a big one is a roamer's, roamer.h)
         const std::string l_strB = f_BehaviorOf(l_oE);
         if (l_strB.empty()) continue;
-        auto l_itB = m_mapRunAwayDefs.find(l_strB);
-        if (l_itB == m_mapRunAwayDefs.end()) {
+        auto l_itB = m_oData.m_mapRunAwayDefs.find(l_strB);
+        if (l_itB == m_oData.m_mapRunAwayDefs.end()) {
             fprintf(stderr, "[behavior] %s at (%d,%d): no behaviour \"%s\" in monster_behaviors.json (it stands still)\n",
                     l_oE.m_strId.c_str(), l_oE.m_iX, l_oE.m_iY, l_strB.c_str());
             continue;

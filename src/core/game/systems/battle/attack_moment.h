@@ -82,7 +82,7 @@ struct sMomentStart {
 struct sMomentUiFrame {
     glm::vec4 m_v4FoeBox{0.0f};                           // the monster's box on the screen (x, y, w, h; design px)
     float m_fWidth = 1024.0f, m_fHeight = 768.0f;         // the screen
-    std::function<std::string(const char*)> m_fnTr;      // a line of text by its key (toms::text)
+    std::function<std::string(const char*)> m_fnTr;      // a line of text by its key (toms::<GROUP>_TEXT)
 };
 
 class cAttackMoment {

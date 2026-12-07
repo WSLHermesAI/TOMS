@@ -1,6 +1,6 @@
 // game_combat_hero.cpp -- the hero's side of a fight: his attack (a tap, a combo, a weapon's play resolved), his guard, the super and the active item, moving between the cells, an attack cut off.
 // (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include <algorithm>
@@ -16,7 +16,7 @@ void cGame::f_InterruptCombo(int l_iFoe) {
     m_oCs.m_iChargeMs = 0;
     if (m_oCs.m_ePace == toms::ePace::Cooldown) { m_oCs.m_oAtkBar.m_bCooling = true; m_oCs.m_oAtkBar.m_iCooldownMs = f_BarCooldownMs(); }
     if (f_BattleRigReady()) f_SetBattleRigState(toms::state::g_pszMiss, true);
-    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleInterrupted), toms::field::g_pszName, f_FoeLogName(l_iFoe));
+    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszInterrupted), toms::field::g_pszName, f_FoeLogName(l_iFoe));
     f_BattleEvent(toms::battle_event::g_pszInterrupt, l_iFoe, -1);
 }
 
@@ -34,7 +34,7 @@ void cGame::f_ResolveAttackTap() {
     // otherwise ever be "guaranteed").
     bool l_bActiveCrit = m_oCs.m_bNextAttackGuaranteedCrit;
     float l_fPower = l_bActiveCrit ? 100.0f : toms::f_PowerFromPosition(l_oBar, l_fPos);
-    float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_mapEquipmentDefs);
+    float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     const int l_iEffAtk = f_EffectiveAtk();   // equipment, skills (half after a rebirth), STR
     sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget];
     int l_iBaseHit = std::max(1, l_iEffAtk - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
@@ -49,12 +49,12 @@ void cGame::f_ResolveAttackTap() {
 
     f_BattleEvent(toms::battle_event::g_pszHit, -1, m_oCs.m_iTarget, l_iDmg);
     f_DamageFoe(m_oCs.m_iTarget, l_iDmg);
-    m_iLastAttackDamage = l_iDmg;   // the battle rig shows attack or miss
+    m_oBView.m_iLastAttackDamage = l_iDmg;   // the battle rig shows attack or miss
     if (l_iDmg > 0) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);   // M8: superMax is per-run, halved by rebirth()
     f_PlayerLook(toms::state::g_pszAttack);
     f_StartAttackPause(true);   // (the hero's own hit: the monsters fill on)
     f_PopDamage(l_iDmg, m_oCs.m_iTarget, toms::pop_style::g_pszHit);
-    f_AfterPlayerHit(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleHit), toms::field::g_pszDmg, std::to_string(l_iDmg)), f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg)));
+    f_AfterPlayerHit(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszHit), toms::field::g_pszDmg, std::to_string(l_iDmg)), f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg)));
 }
 
 // After the player's hit on the target: it may have fallen. The last one standing falling wins the battle (winLog);
@@ -73,7 +73,7 @@ bool cGame::f_AfterPlayerHit(const std::string& l_strHitLog, const std::string& 
     }
     const std::string l_strName = m_oCs.m_vFoes[(size_t)l_iT].m_oEnemy.m_strName;
     f_FoeDown(l_iT);
-    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleFoeDown), toms::field::g_pszName, l_strName);
+    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszFoeDown), toms::field::g_pszName, l_strName);
     return false;
 }
 
@@ -83,11 +83,11 @@ bool cGame::f_AfterPlayerHit(const std::string& l_strHitLog, const std::string& 
 // resolveEnemyClockFire(), when that shield is actually spent). A second tap before the enemy's
 // clock fires simply overwrites the banked value -- most recent tap wins, no stacking.
 void cGame::f_ResolveDefenseTap() {
-    toms::sPowerBarParams l_oBar = toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_mapEquipmentDefs);
+    toms::sPowerBarParams l_oBar = toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     float l_fPower = toms::f_PowerFromPosition(l_oBar, m_oCs.m_oDefBar.m_fPos);
     m_oCs.m_bShieldBanked = true;
     m_oCs.m_fShieldPower = l_fPower;
-    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleShieldLog), toms::field::g_pszPct, std::to_string((int)std::lround(l_fPower)));
+    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszShieldLog), toms::field::g_pszPct, std::to_string((int)std::lround(l_fPower)));
 }
 
 // Battle v3 (docs/gameplay/07 phase 1): the first tap starts the combo with the charge built so far; the next taps hit the
@@ -98,16 +98,16 @@ void cGame::f_BattleTapAttack() {
     if (f_BattlePlayType() != toms::ePlayType::eTRACK) return;   // the weapon's own play: by touch (battlePointer)
     if (!m_oCs.m_oCombo.f_Running()) {
         if (m_oCs.m_ePace == toms::ePace::Stamina) {   // the stamina pace: starting an attack costs it (docs/gameplay/13 §6.3)
-            if (m_oCs.m_fStamina < (float)m_oPaceSettings.m_iAttackCost) {
-                m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleNoStamina);
+            if (m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iAttackCost) {
+                m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszNoStamina);
                 m_oAudio.f_Play(toms::key::g_pszSfxDeny);
                 return;
             }
-            m_oCs.m_fStamina -= (float)m_oPaceSettings.m_iAttackCost;
+            m_oCs.m_fStamina -= (float)m_oTuning.m_oPaceSettings.m_iAttackCost;
         }
         const std::string l_strKey = m_oGear.f_WeaponKey();
-        m_oCs.m_oCombo.f_Start(toms::f_ComboSettings(m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)), f_ComboCharge());
-        m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleComboGo);
+        m_oCs.m_oCombo.f_Start(toms::f_ComboSettings(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)), f_ComboCharge());
+        m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszComboGo);
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
     }
@@ -130,17 +130,17 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     m_oCs.m_iChargeMs = 0;
     const bool l_bActiveCrit = m_oCs.m_bNextAttackGuaranteedCrit;   // a scripted perfect release: every point counts
     const float l_fPower = l_bActiveCrit ? 100.0f : l_oR.f_Power();
-    const float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_mapEquipmentDefs);
+    const float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     const int l_iT = m_oCs.m_iTarget;   // the player's attacks go to the target
     const sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)l_iT];
-    const toms::sMoveDef& l_oFm = m_oMoves.f_Get(l_oFoe.m_strMove);
+    const toms::sMoveDef& l_oFm = m_oTuning.m_oMoves.f_Get(l_oFoe.m_strMove);
     const int l_iBaseHit = std::max(1, f_EffectiveAtk() - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
     int l_iDmg = toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult);
-    l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_fChargeDamage * l_oR.m_fCharge));   // the charge
+    l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_fChargeDamage * l_oR.m_fCharge));   // the charge
     // the result by points matched (weapon_play.json "results", docs/gameplay/13 §4.2): the weapon's, else the default's
-    const toms::sWeaponPlay& l_oWp = m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());
+    const toms::sWeaponPlay& l_oWp = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());
     // (a scripted perfect release counts every point)
-    const toms::sWeaponResult* l_pRes = toms::f_WeaponResultFor(l_oWp.m_vResults.empty() ? m_oWeaponPlay.f_Get("default") : l_oWp,
+    const toms::sWeaponResult* l_pRes = toms::f_WeaponResultFor(l_oWp.m_vResults.empty() ? m_oTuning.m_oWeaponPlay.f_Get("default") : l_oWp,
                                                           l_bActiveCrit ? l_oR.m_iPoints : l_oR.m_iHits, l_oR.m_iPoints, l_bActiveCrit ? false : l_oR.m_bFailed);
     if (l_pRes) l_iDmg = (int)std::lround(l_iDmg * l_pRes->m_fDamage);
     if (l_oR.m_fShotMul >= 0.0f) l_iDmg = (int)std::lround(l_iDmg * l_oR.m_fShotMul);   // the long bow: its rings, DEX and STR (26 §3)
@@ -169,12 +169,12 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
                      : l_pRes && (l_pRes->m_strName == toms::tier::g_pszPerfect || l_pRes->m_strName == toms::tier::g_pszGreat) ? l_pRes->m_strName : toms::tier::g_pszHit;
     if (l_oR.m_iPerfects >= 0 && l_strTier != toms::tier::g_pszMiss)   // a touch play (16 §3): perfect when all hit and half were perfect
         l_strTier = l_oR.m_iHits >= l_oR.m_iPoints && l_oR.m_iPerfects * 2 >= l_oR.m_iPoints ? toms::tier::g_pszPerfect : l_oR.m_iHits >= l_oR.m_iPoints || l_oR.m_iHits * 5 >= l_oR.m_iPoints * 3 ? toms::tier::g_pszGreat : toms::tier::g_pszHit;
-    if (l_strTier == toms::tier::g_pszPerfect) m_oCs.m_iChain = std::min(m_oFeel.m_iChainMax, m_oCs.m_iChain + 1);
+    if (l_strTier == toms::tier::g_pszPerfect) m_oCs.m_iChain = std::min(m_oTuning.m_oFeel.m_iChainMax, m_oCs.m_iChain + 1);
     else if (l_strTier == toms::tier::g_pszMiss) m_oCs.m_iChain = 0;
     m_oCs.m_iBestChain = std::max(m_oCs.m_iBestChain, m_oCs.m_iChain);
     if (l_strTier == toms::tier::g_pszPerfect) m_oCs.m_iPerfects++;
     m_oCs.m_iAttacksDone++;
-    if (m_oCs.m_iChain > 1) l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oFeel.m_fChainStep * (float)(m_oCs.m_iChain - 1)));
+    if (m_oCs.m_iChain > 1) l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oTuning.m_oFeel.m_fChainStep * (float)(m_oCs.m_iChain - 1)));
     if (l_bUlt) l_iDmg = (int)std::lround(l_iDmg * (l_oFoe.m_iStaggerMs > 0 ? 4.0f : 2.0f));   // ×2, ×4 in a break
     f_BattleEvent(toms::battle_event::g_pszCombo, -1, l_iT, l_oR.m_iHits, std::to_string(l_oR.m_iHits) + "/" + std::to_string(l_oR.m_iPoints) + (l_oR.m_bFailed ? " failed" : "") +
                                           (l_pRes && !l_pRes->m_strName.empty() ? " " + l_pRes->m_strName : std::string()));
@@ -182,7 +182,7 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     m_oCs.m_iPlayDealt = 0;
     if (l_iDealt > 0) l_iDmg = std::max(0, l_iDmg - l_iDealt);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg);
-    m_iLastAttackDamage = l_oR.m_bFailed || l_oR.m_iHits == 0 ? 0 : std::max(l_iDmg, l_iDealt);   // the battle rig: attack, or miss for a fail
+    m_oBView.m_iLastAttackDamage = l_oR.m_bFailed || l_oR.m_iHits == 0 ? 0 : std::max(l_iDmg, l_iDealt);   // the battle rig: attack, or miss for a fail
     if (l_iDmg > 0 && !l_oR.m_bFailed) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);
     if (l_pRes && !l_pRes->m_strSound.empty()) m_oAudio.f_Play(l_pRes->m_strSound);
     else f_PlayerLook(toms::state::g_pszAttack);
@@ -196,40 +196,40 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     if (l_iDmg > 0 || l_iDealt == 0) f_PopDamage(l_iDmg, l_iT, l_bUlt ? toms::pop_style::g_pszPerfect : l_strTier);
     // its named move (07 §5.4): the result row's "move", over the monster; the chain by the player
     if (l_pRes && !l_pRes->m_strMove.empty() && m_oLocale.f_Has(l_pRes->m_strMove)) f_PopWord(m_oLocale.f_Tr(l_pRes->m_strMove), l_iT, toms::pop_style::g_pszMove + l_strTier);
-    if (m_oCs.m_iChain > 1) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain)), -1, toms::pop_style::g_pszChain);
-    if (m_iLastAttackDamage > 0) {   // the weapon's particles for its level (or the result's): off it now, on the monster with the number
+    if (m_oCs.m_iChain > 1) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain)), -1, toms::pop_style::g_pszChain);
+    if (m_oBView.m_iLastAttackDamage > 0) {   // the weapon's particles for its level (or the result's): off it now, on the monster with the number
         if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(l_bUlt)) {
             f_PlayBattleFx(l_pFx->m_strRelease, -1);
             const std::string& l_strHitFx = l_pComboTier && !l_pComboTier->m_strFx.empty() ? l_pComboTier->m_strFx : l_pRes && !l_pRes->m_strFx.empty() ? l_pRes->m_strFx : l_pFx->m_strHit;
-            f_PlayBattleFx(l_strHitFx, l_iT, m_iHitNumberDelayMs);
+            f_PlayBattleFx(l_strHitFx, l_iT, m_oTuning.m_iHitNumberDelayMs);
         }
     } else if (l_pRes && !l_pRes->m_strFx.empty()) {
         f_PlayBattleFx(l_pRes->m_strFx, -1);   // a miss: the result's effect at the player (weapon_play.json "miss_puff")
     }
     if (f_BattleRigReady()) {
         const std::string l_strBigClip = l_bUlt ? std::string(toms::state::g_pszAttackBig) : l_pComboTier ? l_pComboTier->m_strClip : l_pRes ? l_pRes->m_strAnim : std::string();   // the ultimate: the big clip
-        const bool l_bBig = m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_upPlayerView && m_upPlayerView->f_Has(l_strBigClip);
-        f_SetBattleRigState(m_iLastAttackDamage > 0 ? toms::state::g_pszAttack : toms::state::g_pszMiss, true, l_bBig ? l_strBigClip : std::string());
+        const bool l_bBig = m_oBView.m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_strBigClip);
+        f_SetBattleRigState(m_oBView.m_iLastAttackDamage > 0 ? toms::state::g_pszAttack : toms::state::g_pszMiss, true, l_bBig ? l_strBigClip : std::string());
     }
     f_DamageFoe(l_iT, l_iDmg);
-    const std::string l_strCombo = f_TrParam(f_TrParam(m_oLocale.f_Tr(l_oR.m_bFailed ? toms::text::g_pszBattleComboFail : toms::text::g_pszBattleComboHits), toms::field::g_pszHits,
+    const std::string l_strCombo = f_TrParam(f_TrParam(m_oLocale.f_Tr(l_oR.m_bFailed ? toms::BATTLE_TEXT::g_pszComboFail : toms::BATTLE_TEXT::g_pszComboHits), toms::field::g_pszHits,
                                               std::to_string(l_oR.m_iHits)), "n", std::to_string(l_oR.m_iPoints));
-    std::string l_strHitText = f_TrParam(m_oLocale.f_Tr(l_bGuardedHit ? toms::text::g_pszBattleGuarding : toms::text::g_pszBattleHit), toms::field::g_pszDmg, std::to_string(l_iDmg));
+    std::string l_strHitText = f_TrParam(m_oLocale.f_Tr(l_bGuardedHit ? toms::BATTLE_TEXT::g_pszGuarding : toms::BATTLE_TEXT::g_pszHit), toms::field::g_pszDmg, std::to_string(l_iDmg));
     l_strHitText = f_TrParam(l_strHitText, toms::field::g_pszName, f_FoeLogName(l_iT));
     if (l_pRes && !l_pRes->m_strName.empty() && m_oLocale.f_Has("battle.result." + l_pRes->m_strName))
         l_strHitText = m_oLocale.f_Tr("battle.result." + l_pRes->m_strName) + " " + l_strHitText;
-    if (f_AfterPlayerHit(l_strCombo + " " + l_strHitText, l_strCombo + " " + f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg))))
+    if (f_AfterPlayerHit(l_strCombo + " " + l_strHitText, l_strCombo + " " + f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg))))
         return;
     if (!m_oCs.m_vFoes[(size_t)l_iT].f_Down()) {
         sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iT];
         std::string l_strExtra;
         if (l_bGuardBroken) {
-            l_strExtra = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleGuardBroken), toms::field::g_pszName, l_oF.m_oEnemy.m_strName);
+            l_strExtra = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszGuardBroken), toms::field::g_pszName, l_oF.m_oEnemy.m_strName);
             f_BattleEvent(toms::battle_event::g_pszGuardBreak, -1, l_iT);
             l_oF.m_iClockMs = 0;
             f_ChooseFoeMove(l_iT);
         } else if (l_bSpellBroken) {
-            l_strExtra = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleSpellBroken), toms::field::g_pszName, l_oF.m_oEnemy.m_strName);
+            l_strExtra = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszSpellBroken), toms::field::g_pszName, l_oF.m_oEnemy.m_strName);
             f_BattleEvent(toms::battle_event::g_pszSpellBreak, -1, l_iT);
             l_oF.m_iClockMs = 0;
             f_ChooseFoeMove(l_iT);
@@ -240,11 +240,11 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
         }
         // the break gauge (13 §6.4): matched points fill it; full, the monster is stunned and takes more
         const float l_fAdd = l_oR.m_bFailed ? 0.0f : (float)l_oR.m_iHits + (l_pRes ? l_pRes->m_fBreakAdd : 0.0f) +
-                                                (l_bGuardBroken ? (float)m_oBreakSettings.m_iGuardBreak : 0.0f);
+                                                (l_bGuardBroken ? (float)m_oTuning.m_oBreakSettings.m_iGuardBreak : 0.0f);
         if (m_oCs.m_vFoes[(size_t)l_iT].m_iStaggerMs <= 0 || !m_oCs.m_vFoes[(size_t)l_iT].m_bBroken)
             if (toms::f_AddBreak(m_oCs.m_vFoes[(size_t)l_iT].m_fBreakGauge, l_fAdd, f_FoeBreakPoints(l_iT))) {
-                f_StunFoe(l_iT, m_oBreakSettings.m_iBrokenMs, m_oBreakSettings.m_fBrokenDamage, true);
-                l_strExtra = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleBreak), toms::field::g_pszName, m_oCs.m_vFoes[(size_t)l_iT].m_oEnemy.m_strName);
+                f_StunFoe(l_iT, m_oTuning.m_oBreakSettings.m_iBrokenMs, m_oTuning.m_oBreakSettings.m_fBrokenDamage, true);
+                l_strExtra = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszBreak), toms::field::g_pszName, m_oCs.m_vFoes[(size_t)l_iT].m_oEnemy.m_strName);
             }
         if (l_oR.m_iHits == l_oR.m_iPoints && !l_oR.m_bFailed) {
             toms::sEventCheck l_oC;
@@ -272,46 +272,46 @@ void cGame::f_BattleMoveToCell(int l_iCell) {
 void cGame::f_BattleStepCell(int l_iDx, int l_iDy) { f_BattleMoveToCell(toms::f_CellStep(m_oCs.m_iHeroCell, l_iDx, l_iDy, m_oCs.m_iCellCols, m_oCs.m_iCellRows)); }
 
 void cGame::f_BattleTapDefense() {
-    if (f_MomentOn()) { m_oAttackMoment.f_Guard(m_oGuard.m_iParryMs); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
+    if (f_MomentOn()) { m_oAttackMoment.f_Guard(m_oTuning.m_oGuard.m_iParryMs); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
     if (f_CellIntroOn()) return;
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn) return;
-    if (m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // only while an "!" shows over a monster (16 §4.2); it stops the player's attack
+    if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // only while an "!" shows over a monster (16 §4.2); it stops the player's attack
         if (m_oCs.m_iGuardLockMs > 0 || m_oCs.m_iGuardAtMs >= 0) return;
         f_StopOwnAttack();
         bool l_bWarned = false;
         for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) l_bWarned = l_bWarned || f_FoeWarning((int)l_nI);
         if (!l_bWarned) {   // no "!": too early; the guard locks a moment
-            f_PopWord(m_oLocale.f_Tr(toms::text::g_pszBattleWordEarly), -1, toms::pop_style::g_pszEarly);
-            m_oCs.m_iGuardLockMs = m_oGuard.m_iMissLockMs;
+            f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordEarly), -1, toms::pop_style::g_pszEarly);
+            m_oCs.m_iGuardLockMs = m_oTuning.m_oGuard.m_iMissLockMs;
             m_oAudio.f_Play(toms::key::g_pszSfxDeny);
             return;
         }
         if (m_oCs.m_ePace == toms::ePace::Stamina) {
-            if (m_oCs.m_fStamina < (float)m_oPaceSettings.m_iGuardCost) { m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleNoStamina); m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
-            m_oCs.m_fStamina -= (float)m_oPaceSettings.m_iGuardCost;
+            if (m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iGuardCost) { m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszNoStamina); m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
+            m_oCs.m_fStamina -= (float)m_oTuning.m_oPaceSettings.m_iGuardCost;
         }
         m_oCs.m_iGuardAtMs = m_oCs.m_iClockMs;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
     }
-    if (m_oGuard.m_strMode == toms::guard_mode::g_pszTiming) {   // one button (docs/gameplay/15 §3.2): it answers the next hit, judged when it lands
+    if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszTiming) {   // one button (docs/gameplay/15 §3.2): it answers the next hit, judged when it lands
         if (m_oCs.m_iGuardCdMs > 0) return;
         if (m_oCs.m_ePace == toms::ePace::Stamina) {
-            if (m_oCs.m_fStamina < (float)m_oPaceSettings.m_iGuardCost) { m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleNoStamina); m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
-            m_oCs.m_fStamina -= (float)m_oPaceSettings.m_iGuardCost;
+            if (m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iGuardCost) { m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszNoStamina); m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
+            m_oCs.m_fStamina -= (float)m_oTuning.m_oPaceSettings.m_iGuardCost;
         }
         m_oCs.m_iGuardAtMs = m_oCs.m_iClockMs;
-        m_oCs.m_iGuardCdMs = m_oGuard.m_iCooldownMs;
+        m_oCs.m_iGuardCdMs = m_oTuning.m_oGuard.m_iCooldownMs;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
     }
     if (m_oCs.m_ePace == toms::ePace::Stamina) {   // each guard tap costs stamina, no wait (docs/gameplay/13 §6.3)
-        if (m_oCs.m_fStamina < (float)m_oPaceSettings.m_iGuardCost) {
-            m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleNoStamina);
+        if (m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iGuardCost) {
+            m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszNoStamina);
             m_oAudio.f_Play(toms::key::g_pszSfxDeny);
             return;
         }
-        m_oCs.m_fStamina -= (float)m_oPaceSettings.m_iGuardCost;
+        m_oCs.m_fStamina -= (float)m_oTuning.m_oPaceSettings.m_iGuardCost;
         f_ResolveDefenseTap();
         return;
     }
@@ -335,21 +335,21 @@ void cGame::f_BattleTapSuper() {
     m_oCs.m_bUltimate = true;
     const std::string l_strKey = m_oGear.f_WeaponKey();
     // the move bound to the weapon in data (17 §16 Q49; a scenario may bind another), else one naming this weapon
-    const std::string l_strBound = !m_strUltimateOverride.empty() ? m_strUltimateOverride : m_oWeaponPlay.f_Get(l_strKey).m_strUltimate;
+    const std::string l_strBound = !m_oScenario.m_strUltimateOverride.empty() ? m_oScenario.m_strUltimateOverride : m_oTuning.m_oWeaponPlay.f_Get(l_strKey).m_strUltimate;
     const toms::sSpecialMove* l_pBound = l_strBound.empty() ? nullptr : m_oSpecialMoves.f_Find(l_strBound);
     if (!l_strBound.empty() && !l_pBound) std::fprintf(stderr, "[battle] the ultimate '%s' is not in special_moves.json\n", l_strBound.c_str());
     if (const toms::sSpecialMove* l_pD = l_pBound ? l_pBound : m_oSpecialMoves.f_ForWeapon(l_strKey, toms::move_use::g_pszUltimate)) {   // the weapon's own move (16 §6): it cuts in
-        const std::string l_strS = m_oFeel.f_Sound(toms::moment::g_pszUltimate);
+        const std::string l_strS = m_oTuning.m_oFeel.f_Sound(toms::moment::g_pszUltimate);
         if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
         f_StartSkill(*l_pD, -1);
         return;
     }
-    const std::string l_strName = m_mapEquipmentDefs.count(l_strKey) ? m_oItems.f_Name(l_strKey, m_oLocale) : m_oLocale.f_Tr(toms::text::g_pszBattleUnarmed);
-    f_ShowBanner(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleWordUltimate), toms::field::g_pszName, l_strName), toms::banner::g_pszUltimate, 900);
+    const std::string l_strName = m_oData.m_mapEquipmentDefs.count(l_strKey) ? m_oItems.f_Name(l_strKey, m_oLocale) : m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszUnarmed);
+    f_ShowBanner(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordUltimate), toms::field::g_pszName, l_strName), toms::banner::g_pszUltimate, 900);
     m_oCs.m_iHitStopMs = std::max(m_oCs.m_iHitStopMs, m_oSettings.m_bReduceEffects ? 200 : 600);   // the cut-in holds the fight
-    const std::string l_strS = m_oFeel.f_Sound(toms::moment::g_pszUltimate);
+    const std::string l_strS = m_oTuning.m_oFeel.f_Sound(toms::moment::g_pszUltimate);
     if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
-    toms::sComboSettings l_oCset = toms::f_ComboSettings(m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey));
+    toms::sComboSettings l_oCset = toms::f_ComboSettings(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey));
     l_oCset.m_iPoints += 2;
     m_oCs.m_oAtkBar.m_bCooling = false;
     if (f_BattlePlayType() != toms::ePlayType::eTRACK) {   // the weapon's own play, harder (it cuts in over the normal one)
@@ -361,7 +361,7 @@ void cGame::f_BattleTapSuper() {
         m_oCs.m_oCombo.f_Start(l_oCset, 1.0f);
     }
     f_BattleEvent(toms::battle_event::g_pszSuper, -1, m_oCs.m_iTarget, l_oCset.m_iPoints, toms::move_use::g_pszUltimate);
-    m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleComboGo);
+    m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszComboGo);
 }
 
 // (each weapon's own play, skills and the training ground: game_skills.cpp)
@@ -379,18 +379,18 @@ void cGame::f_BattleTapSuper() {
 void cGame::f_BattleTapActive() {
     if (f_CellIntroOn() || f_HeroDown()) return;
     if (!m_oCs.m_bActive) return;
-    auto l_vIds = toms::f_EquippedActives(m_oGear.f_Equipped(), m_mapEquipmentDefs);
+    auto l_vIds = toms::f_EquippedActives(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     if (l_vIds.empty()) return;
     const std::string& l_strId = l_vIds[0];
-    if (!toms::f_CanUseActive(l_strId, m_mapActiveDefs, m_oCs.m_mapActiveRuntime, m_oCs.m_oActiveStatus)) return;
-    toms::sActiveEffect l_oEff = toms::f_UseActive(l_strId, m_mapActiveDefs, m_oCs.m_mapActiveRuntime, m_oCs.m_oActiveStatus);
+    if (!toms::f_CanUseActive(l_strId, m_oData.m_mapActiveDefs, m_oCs.m_mapActiveRuntime, m_oCs.m_oActiveStatus)) return;
+    toms::sActiveEffect l_oEff = toms::f_UseActive(l_strId, m_oData.m_mapActiveDefs, m_oCs.m_mapActiveRuntime, m_oCs.m_oActiveStatus);
     if (!l_oEff.m_bFired) return;
     if (l_oEff.m_bGuaranteedCrit) {
         m_oCs.m_bNextAttackGuaranteedCrit = true;
         m_oCs.m_fNextAttackCritDamageMult = l_oEff.m_fDamageMultiplier;
     }
     if (l_oEff.m_bSurviveLethal) m_oCs.m_bSurvivalArmed = true;
-    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleActiveArmed), toms::field::g_pszName, l_strId);
+    m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszActiveArmed), toms::field::g_pszName, l_strId);
     f_BattleEvent(toms::battle_event::g_pszActive, -1, -1, 0, l_strId);
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }

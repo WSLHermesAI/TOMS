@@ -33,8 +33,8 @@ constexpr int g_iDefaultCheckMs = 300;   // stage3d.json "fileCheckMs" missing
 }  // namespace
 
 bool cGame::f_DebugOn(const char* l_pszSwitch) const {
-    if (!m_jDebug.is_object() || !m_jDebug.contains(l_pszSwitch)) return true;
-    const nlohmann::json& l_jV = m_jDebug[l_pszSwitch];
+    if (!m_oData.m_jDebug.is_object() || !m_oData.m_jDebug.contains(l_pszSwitch)) return true;
+    const nlohmann::json& l_jV = m_oData.m_jDebug[l_pszSwitch];
     return !l_jV.is_boolean() || l_jV.get<bool>();
 }
 
@@ -94,7 +94,7 @@ void cGame::f_ApplyDownloadFormat(int l_iIdx) {
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
     f_FlushSave();   // the run as it is now, before the game starts again
-    m_bRelaunchRequest = true;
+    m_oMenuState.m_bRelaunchRequest = true;
     std::fprintf(stderr, "[download] download format set to %s: relaunching\n", m_oSettings.m_strDownloadFormat.c_str());
 }
 
@@ -153,7 +153,7 @@ bool cGame::f_UpdateFileGate(int l_iDtMs) {
     const bool l_bShown = f_GateShown();
     if (l_bShown) m_oGate.m_iShownMs += std::max(0, l_iDtMs);
     const bool l_bHere = m_pDownloads->f_Ready() && m_pDownloads->f_Missing(m_oGate.m_vFiles).empty();
-    const int l_iMinMs = m_oGate.m_bBattle ? 0 : m_jStage3D.value(toms::field::g_pszFileCheckMs, g_iDefaultCheckMs);
+    const int l_iMinMs = m_oGate.m_bBattle ? 0 : m_oData.m_jStage3D.value(toms::field::g_pszFileCheckMs, g_iDefaultCheckMs);
     if (l_bHere && (!l_bShown || m_oGate.m_iShownMs >= l_iMinMs)) {
         m_oGate = sFileGate{};
         m_pDownloads->f_TakeArrived();
@@ -168,16 +168,16 @@ void cGame::f_AfterFilesArrived(bool l_bGateOpened) {
     m_oBattle.f_RetryFx();
     if (!l_bGateOpened) return;
     // the battle's views were made (or tried) while the game waited: made again from the files now here
-    m_strBattleRigWeapon.clear();
-    for (sFoeRig& l_oFr : m_vFoeRigs) l_oFr.m_upView.reset();
-    m_strBackdropAnim.clear();   // its backdrop, its music, its 3D stage picked again (f_UpdateBattleBackdrop)
+    m_oBView.m_strBattleRigWeapon.clear();
+    for (sFoeRig& l_oFr : m_oBView.m_vFoeRigs) l_oFr.m_upView.reset();
+    m_oBView.m_strBackdropAnim.clear();   // its backdrop, its music, its 3D stage picked again (f_UpdateBattleBackdrop)
 }
 
 void cGame::f_PrefetchNextFloor() {
     // Q153: once this floor's files are here, the next floor's (the first stair up) download in the background
-    if (m_oTitle.f_IsOpen() || f_MainOpen() || m_oSt.m_strId.empty() || m_strPrefetchedFor == m_oSt.m_strId) return;
+    if (m_oTitle.f_IsOpen() || f_MainOpen() || m_oSt.m_strId.empty() || m_oTravel.m_strPrefetchedFor == m_oSt.m_strId) return;
     if (m_pDownloads->f_Busy()) return;
-    m_strPrefetchedFor = m_oSt.m_strId;
+    m_oTravel.m_strPrefetchedFor = m_oSt.m_strId;
     if (m_oSt.m_strUp.empty()) return;
     const std::string l_strPath = f_StagePathFor(m_oSt.m_strUp);
     if (!toms::f_VfsExists(l_strPath)) return;
@@ -195,25 +195,25 @@ void cGame::f_BuildDownloadUi(toms::sUiOverlay& l_oO) const {
     const toms::dl::sProgress l_oP = m_pDownloads->f_Progress();
     const std::vector<std::string> l_vMissing = m_pDownloads->f_Missing(m_oGate.m_vFiles);
     if (l_vMissing.empty() || l_oP.m_iFiles == 0) {   // only checking: "讀取資料中…請稍候" (a battle: "準備戰鬥…")
-        l_oO.m_strLoadTitle = l_oL.f_Tr(m_oGate.m_bBattle ? toms::text::g_pszDownloadBattle : toms::text::g_pszDownloadChecking);
+        l_oO.m_strLoadTitle = l_oL.f_Tr(m_oGate.m_bBattle ? toms::DOWNLOAD_TEXT::g_pszBattle : toms::DOWNLOAD_TEXT::g_pszChecking);
         return;
     }
     // Q152: no question, the whole download and the file on its way
-    l_oO.m_strLoadTitle = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszDownloadFiles), toms::field::g_pszN, std::to_string(l_oP.m_iFiles)),
+    l_oO.m_strLoadTitle = f_TrParam(f_TrParam(l_oL.f_Tr(toms::DOWNLOAD_TEXT::g_pszFiles), toms::field::g_pszN, std::to_string(l_oP.m_iFiles)),
                                     toms::field::g_pszSize, f_Size(l_oP.m_u64Bytes));
     if (!l_oP.m_strCurrent.empty())
-        l_oO.m_strLoadFile = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszDownloadCurrent), toms::field::g_pszFile, f_FileName(l_oP.m_strCurrent)),
+        l_oO.m_strLoadFile = f_TrParam(f_TrParam(l_oL.f_Tr(toms::DOWNLOAD_TEXT::g_pszCurrent), toms::field::g_pszFile, f_FileName(l_oP.m_strCurrent)),
                                        toms::field::g_pszSize, f_Size(l_oP.m_u64CurrentBytes));
     const int l_iPercent = l_oP.m_u64Bytes ? (int)(l_oP.m_u64BytesDone * 100 / l_oP.m_u64Bytes) : 0;
-    l_oO.m_strLoadBytes = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszDownloadDone), toms::field::g_pszDone, f_Size(l_oP.m_u64BytesDone)),
+    l_oO.m_strLoadBytes = f_TrParam(f_TrParam(l_oL.f_Tr(toms::DOWNLOAD_TEXT::g_pszDone), toms::field::g_pszDone, f_Size(l_oP.m_u64BytesDone)),
                                     toms::field::g_pszTotal, f_Size(l_oP.m_u64Bytes)) + "   " + std::to_string(l_iPercent) + " %";
     l_oO.m_strLoadWidth = std::to_string(l_iPercent) + "%";
     if (l_oP.m_bFailed) {
         l_oO.m_bLoadFailed = true;
-        l_oO.m_strLoadError = f_TrParam(f_TrParam(l_oL.f_Tr(toms::text::g_pszDownloadFailed), toms::field::g_pszFile, f_FileName(l_oP.m_strFailedFile)),
+        l_oO.m_strLoadError = f_TrParam(f_TrParam(l_oL.f_Tr(toms::DOWNLOAD_TEXT::g_pszFailed), toms::field::g_pszFile, f_FileName(l_oP.m_strFailedFile)),
                                         toms::field::g_pszWhy, l_oP.m_strError);
-        l_oO.m_strRetryLabel = l_oL.f_Tr(toms::text::g_pszDownloadRetry);
-        l_oO.m_strBackLabel = l_oL.f_Tr(toms::text::g_pszDownloadBack);
+        l_oO.m_strRetryLabel = l_oL.f_Tr(toms::DOWNLOAD_TEXT::g_pszRetry);
+        l_oO.m_strBackLabel = l_oL.f_Tr(toms::DOWNLOAD_TEXT::g_pszBack);
     }
 }
 

@@ -204,7 +204,7 @@ python tools/naming/rename_types.py apply                          套用計畫
 | 標頭檔 | 內容 | 產生方式 | 例子 |
 |---|---|---|---|
 | [res_keys.h](../../../src/core/game/core/res_keys.h) | 檔案，依 `assets/media/resources.json` 的鍵值 | 自動產生：`python tools/make_res_keys.py` | `toms::key::g_pszSfxBossIntro`，不寫 `"sfx.boss_intro"` |
-| [text_keys.h](../../../src/core/game/core/text_keys.h) | 一行文字，依 `assets/data/text.json` `"strings"` 的鍵值 | 自動產生：`python tools/make_text_keys.py` | `f_Tr(toms::text::g_pszBattleWordParry)`，不寫 `f_Tr("battle.word_parry")` |
+| [text_keys.h](../../../src/core/game/core/text_keys.h) | 一行文字，依 `assets/data/text.json` `"strings"` 的鍵值 | 自動產生：`python tools/make_text_keys.py` | `f_Tr(toms::BATTLE_TEXT::g_pszWordParry)`，不寫 `f_Tr("battle.word_parry")` |
 | [field_keys.h](../../../src/core/game/core/field_keys.h) | 資料檔的欄位（battle.json、存檔、情境檔、遊戲寫出的 glTF、文字的 `{placeholder}`） | 手寫，依名稱排序 | `l_jJ.value(toms::field::g_pszDark, 0.85f)`，不寫 `value("dark", 0.85f)` |
 | [ui_names.h](../../../src/core/game/core/ui_names.h) | UI 檔使用的名稱：資料模型與綁定、.rml 以 `act('...')` 送出的事件、元素 id 與選擇器、程式加在繪製物上的 RCSS class | 手寫，依名稱排序 | `toms::ui::g_pszStagePick`，不寫 `"stage_pick"` |
 | [game_names.h](../../../src/core/game/core/game_names.h) | 程式使用的其他名稱，每類一個命名空間：`toms::state`（狀態與片段）、`battle_event`、`moment`、`pop_style`、`story_action`、`gesture`、`key_prefix`（`"story."` + id）…… | 手寫 | `toms::state::g_pszPower`，不寫 `"power"` |
@@ -213,9 +213,12 @@ python tools/naming/rename_types.py apply                          套用計畫
 （過期時 `unit.res_keys_test` 與 `data.text_keys_up_to_date` 會失敗）。被移除的鍵值，程式中用到它的地方就無法編譯。
 同一段文字屬於兩類就是兩個常數（跳字的 `"hit"` 樣式不是戰鬥事件 `"hit"`）。只有資料使用的名稱不需要常數（武器資料指定的片段）。
 
+text_keys.h 依鍵值的第一段分組，每組一個命名空間，讓 IDE 一次列出同組的文字：`battle.word_parry` 是
+`toms::BATTLE_TEXT::g_pszWordParry`，`item.potion_blue.name` 是 `toms::ITEM_TEXT::g_pszPotionBlueName`，所有 `ev_...` 鍵值（事件文字）都在 `toms::EV_TEXT`。
+
 ```cpp
 f_FoeLook(l_iFoe, toms::state::g_pszPower);                  // 不寫 f_FoeLook(l_iFoe, "power")
-f_PopWord(m_oLocale.f_Tr(toms::text::g_pszBattleWordParry), -1, toms::pop_style::g_pszParry);
+f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordParry), -1, toms::pop_style::g_pszParry);
 if (l_strName == toms::ui::g_pszStagePick) { ... }           // .rml 仍寫 act('stage_pick')
 ```
 

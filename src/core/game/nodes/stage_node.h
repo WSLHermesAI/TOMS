@@ -16,6 +16,7 @@
 #include "map_objects.h"    // cMapFloor
 #include "mini_map.h"       // toms::cMiniMap
 #include "fp_pad.h"         // toms::cFpPad
+#include "hero_mover.h"     // toms::cHeroMover
 #include "roamer.h"         // toms::cRoamer
 #include "run_away.h"       // toms::cRunAway
 
@@ -76,6 +77,8 @@ public:
     sStage3DView& f_View3D() { return m_oView3D; }
     cMiniMap& f_MiniMap() { return m_oMiniMap; }
     cFpPad& f_FpPad() { return m_oFpPad; }
+    // ---- the hero walked by the player: held arrows, click-to-move (hero_mover.h) ----
+    cHeroMover& f_Mover() { return m_oMover; }
 
 private:
     ::sStage m_oFloor;
@@ -87,6 +90,7 @@ private:
     sStage3DView m_oView3D;
     cMiniMap m_oMiniMap;
     cFpPad m_oFpPad;
+    cHeroMover m_oMover;
 };
 
 }  // namespace toms

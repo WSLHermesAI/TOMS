@@ -221,7 +221,7 @@ is a constant, from one of four headers in `src/core/game/core/`:
 | Header | Holds | Made | Example |
 |---|---|---|---|
 | [res_keys.h](../../src/core/game/core/res_keys.h) | a file, by its key in `assets/media/resources.json` | generated: `python tools/make_res_keys.py` | `toms::key::g_pszSfxBossIntro`, not `"sfx.boss_intro"` |
-| [text_keys.h](../../src/core/game/core/text_keys.h) | a line of text, by its key in `assets/data/text.json` `"strings"` | generated: `python tools/make_text_keys.py` | `f_Tr(toms::text::g_pszBattleWordParry)`, not `f_Tr("battle.word_parry")` |
+| [text_keys.h](../../src/core/game/core/text_keys.h) | a line of text, by its key in `assets/data/text.json` `"strings"` | generated: `python tools/make_text_keys.py` | `f_Tr(toms::BATTLE_TEXT::g_pszWordParry)`, not `f_Tr("battle.word_parry")` |
 | [field_keys.h](../../src/core/game/core/field_keys.h) | a data file's field (battle.json, a save, a scenario, the glTF the game writes, a text's `{placeholder}`) | by hand, sorted | `l_jJ.value(toms::field::g_pszDark, 0.85f)`, not `value("dark", 0.85f)` |
 | [ui_names.h](../../src/core/game/core/ui_names.h) | a name the UI files use: the data model and its bindings, the events the .rml sends with `act('...')`, element ids and selectors, the RCSS classes the code puts on what it draws | by hand, sorted | `toms::ui::g_pszStagePick`, not `"stage_pick"` |
 | [game_names.h](../../src/core/game/core/game_names.h) | every other name the code says, one namespace per kind: `toms::state` (statuses and clips), `battle_event`, `moment`, `pop_style`, `story_action`, `gesture`, `key_prefix` (`"story."` + an id), ... | by hand | `toms::state::g_pszPower`, not `"power"` |
@@ -231,9 +231,13 @@ run its script (`unit.res_keys_test` and `data.text_keys_up_to_date` fail while 
 then no longer compiles where the code used it. The same text in two kinds is two constants (a pop-up's `"hit"` style
 is not the battle event `"hit"`). A name that only data uses needs none (a clip a weapon names in its data).
 
+text_keys.h groups its lines by the key's first part, one namespace each, so the IDE lists a group together:
+`battle.word_parry` is `toms::BATTLE_TEXT::g_pszWordParry`, `item.potion_blue.name` is `toms::ITEM_TEXT::g_pszPotionBlueName`, and every
+`ev_...` key (the events' texts) is in `toms::EV_TEXT`.
+
 ```cpp
 f_FoeLook(l_iFoe, toms::state::g_pszPower);                  // not f_FoeLook(l_iFoe, "power")
-f_PopWord(m_oLocale.f_Tr(toms::text::g_pszBattleWordParry), -1, toms::pop_style::g_pszParry);
+f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordParry), -1, toms::pop_style::g_pszParry);
 if (l_strName == toms::ui::g_pszStagePick) { ... }           // the .rml keeps act('stage_pick')
 ```
 

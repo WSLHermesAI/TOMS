@@ -42,7 +42,7 @@ set(TOMS_UNIT_TESTS
     game/save/save_test   game/save/graphics_options_test
     game/systems/story/cycle_system_test     game/systems/story/ending_system_test
     game/systems/hero/equipment_actives_test game/systems/hero/equipment_test    game/systems/tower/floor_table_test
-    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
+    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
     game/systems/story/story_controller_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
@@ -115,7 +115,7 @@ if(Python3_Interpreter_FOUND)
     # (the owner, 2026-11-26; docs/project/12_CPP_NAMING.md §7).
     add_test(NAME lint.game_names COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/naming/check_names.py")
     set_tests_properties(lint.game_names PROPERTIES LABELS unit TIMEOUT 60)
-    # text_keys.h is text.json's (toms::text: every line of text by its key; run tools/make_text_keys.py after changing it)
+    # text_keys.h is text.json's (toms::<GROUP>_TEXT: every line of text by its key; run tools/make_text_keys.py after changing it)
     add_test(NAME data.text_keys_up_to_date COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/make_text_keys.py" --check)
     set_tests_properties(data.text_keys_up_to_date PROPERTIES LABELS unit TIMEOUT 60)
 endif()

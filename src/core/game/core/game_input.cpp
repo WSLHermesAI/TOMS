@@ -1,6 +1,6 @@
 // game_input.cpp — input: map clicks (click-to-move), held-direction
 // movement, world interaction, and bump-to-fight. Split out of game.cpp 2026-09-13.
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
@@ -14,36 +14,37 @@ void cGame::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     if (l_fPx < 0 || l_fPy < 0 || (m_pRen && (l_fPx > (float)m_pRen->f_Width() || l_fPy > (float)m_pRen->f_Height()))) return;   // on the canvas
     if (l_iPhase == 2) m_oFpPad.f_Release();   // let go: a held arrow stops (even if a fight or a box opened meanwhile)
     if (l_iPhase != 0 || f_ModalActive()) return;
-    if (m_bFirstPerson && m_bWalk3DOn && m_oFpPad.f_Press(f_FpPadScreen(), l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29 §1)
-    if (m_bWalk3DOn && m_oMiniMap.f_Press(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
+    if (m_oWalk.m_bFirstPerson && m_oWalk.m_bWalk3DOn && m_oFpPad.f_Press(f_FpPadScreen(), l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29 §1)
+    if (m_oWalk.m_bWalk3DOn && m_oMiniMap.f_Press(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
     int l_iTx, l_iTy;
     if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) return;
     if (l_iTx == m_oPl.m_iX && l_iTy == m_oPl.m_iY) { f_CancelWalk(); f_Interact(); }
     else f_WalkTo(l_iTx, l_iTy);
 }
 
-// Milestone 9 polish: see setMoveHeldX/Y's declaration in game.h. A fresh press (or switching
-// directions on the same axis) fires one immediate step, same feel as the old one-tap-one-tile
-// behavior; the repeat while still held is ticked in update().
-void cGame::f_SetMoveHeldX(int l_iDir) {
-    if (l_iDir != 0) f_CancelWalk();   // steering by hand takes over from click-to-move
-    if (l_iDir == m_oMoveHoldX.m_iDir) return;
-    m_oMoveHoldX.m_iDir = l_iDir; m_oMoveHoldX.m_iHoldMs = 0; m_oMoveHoldX.m_bRepeating = false;
-    if (l_iDir != 0) f_MoveByArrow(l_iDir, 0);
+// ---- Walking by the player's input: toms::cHeroMover (hero_mover.h) holds the arrows and the click-to-move route; the
+// game hands it the floor (f_MoveGrid) and moves the hero by its rules when it asks (its events) ----
+
+void cGame::f_SetUpMover() {
+    m_oMover.f_Connect(m_oBus);
+    m_oOnHeroStep = m_oBus.f_Listen<toms::sHeroStepAsked>([this](const toms::sHeroStepAsked& l_oE) {
+        if (l_oE.m_bArrow) f_MoveByArrow(l_oE.m_iDx, l_oE.m_iDy);   // an arrow: first person turns it
+        else f_MovePlayer(l_oE.m_iDx, l_oE.m_iDy);                  // a route's step: on the map
+    });
 }
 
-void cGame::f_SetMoveHeldY(int l_iDir) {
-    if (l_iDir != 0) f_CancelWalk();
-    if (l_iDir == m_oMoveHoldY.m_iDir) return;
-    m_oMoveHoldY.m_iDir = l_iDir; m_oMoveHoldY.m_iHoldMs = 0; m_oMoveHoldY.m_bRepeating = false;
-    if (l_iDir != 0) f_MoveByArrow(0, l_iDir);
+toms::sMoveGrid cGame::f_MoveGrid() const {
+    toms::sMoveGrid l_oG;
+    l_oG.m_iWidth = (int)m_oSt.m_iWidth; l_oG.m_iHeight = (int)m_oSt.m_iHeight;
+    l_oG.m_iHeroX = m_oPl.m_iX; l_oG.m_iHeroY = m_oPl.m_iY;
+    l_oG.m_fnWall = [this](int l_iX, int l_iY) { return m_oSt.f_At(l_iX, l_iY) == '#'; };
+    l_oG.m_fnPassable = [this](int l_iX, int l_iY) { return f_WalkPassable(l_iX, l_iY); };
+    return l_oG;
 }
-
-// ---- Click-to-move (see walkTo()'s declaration in game.h) ----
 
 bool cGame::f_ScreenToTile(float l_fPx, float l_fPy, int& l_iTx, int& l_iTy) const {
     // the 3D floor: the ground under the point (none while the floor is still loading)
-    return m_pRen && m_bWalk3DOn && f_Walk3DScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy);
+    return m_pRen && m_oWalk.m_bWalk3DOn && f_Walk3DScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy);
 }
 
 bool cGame::f_WalkPassable(int l_iX, int l_iY) const {
@@ -54,62 +55,10 @@ bool cGame::f_WalkPassable(int l_iX, int l_iY) const {
     return true;
 }
 
-// Breadth-first search from the player to (tx,ty): shortest in steps, 4-way like the arrows.
-bool cGame::f_PlanWalk(int l_iTx, int l_iTy, std::vector<std::pair<int, int>>& l_vOut) const {
-    l_vOut.clear();
-    const int l_iGw = (int)m_oSt.m_iWidth, l_iGh = (int)m_oSt.m_iHeight;
-    if (l_iTx < 0 || l_iTy < 0 || l_iTx >= l_iGw || l_iTy >= l_iGh || m_oSt.f_At(l_iTx, l_iTy) == '#') return false;
-    if (l_iTx == m_oPl.m_iX && l_iTy == m_oPl.m_iY) return false;
-    std::vector<int> l_vPrev((size_t)l_iGw * l_iGh, -1);
-    std::vector<int> l_vQueue;
-    const int l_iStart = m_oPl.m_iY * l_iGw + m_oPl.m_iX, l_iGoal = l_iTy * l_iGw + l_iTx;
-    l_vPrev[l_iStart] = l_iStart;
-    l_vQueue.push_back(l_iStart);
-    static const int l_arrDx[4] = {0, 0, -1, 1}, l_arrDy[4] = {-1, 1, 0, 0};
-    for (size_t l_nHead = 0; l_nHead < l_vQueue.size() && l_vPrev[l_iGoal] < 0; ++l_nHead) {
-        const int l_iCx = l_vQueue[l_nHead] % l_iGw, l_iCy = l_vQueue[l_nHead] / l_iGw;
-        for (int l_iD = 0; l_iD < 4; ++l_iD) {
-            const int l_iNx = l_iCx + l_arrDx[l_iD], l_iNy = l_iCy + l_arrDy[l_iD];
-            if (l_iNx < 0 || l_iNy < 0 || l_iNx >= l_iGw || l_iNy >= l_iGh) continue;
-            const int l_iN = l_iNy * l_iGw + l_iNx;
-            if (l_vPrev[l_iN] >= 0) continue;
-            if (l_iN != l_iGoal && !f_WalkPassable(l_iNx, l_iNy)) continue;   // the target itself may be anything
-            l_vPrev[l_iN] = l_vQueue[l_nHead];
-            l_vQueue.push_back(l_iN);
-        }
-    }
-    if (l_vPrev[l_iGoal] < 0) return false;
-    for (int l_iN = l_iGoal; l_iN != l_iStart; l_iN = l_vPrev[l_iN]) l_vOut.emplace_back(l_iN % l_iGw, l_iN / l_iGw);
-    std::reverse(l_vOut.begin(), l_vOut.end());
-    return true;
-}
-
 bool cGame::f_WalkTo(int l_iTx, int l_iTy) {
     f_CancelWalk();
     if (f_ModalActive()) return false;
-    std::vector<std::pair<int, int>> l_vPath;
-    if (!f_PlanWalk(l_iTx, l_iTy, l_vPath)) return false;
-    m_vWalkPath = std::move(l_vPath);
-    m_iWalkTargetX = l_iTx; m_iWalkTargetY = l_iTy;
-    f_WalkStep();   // first step right away, like a key press; update() paces the rest
-    return true;
-}
-
-void cGame::f_WalkStep() {
-    if (m_vWalkPath.empty()) return;
-    // The world moves between steps (roamers): if the next tile is no longer free, re-plan.
-    if (m_vWalkPath.size() > 1 && !f_WalkPassable(m_vWalkPath.front().first, m_vWalkPath.front().second)) {
-        std::vector<std::pair<int, int>> l_vPath;
-        if (!f_PlanWalk(m_iWalkTargetX, m_iWalkTargetY, l_vPath)) { f_CancelWalk(); return; }
-        m_vWalkPath = std::move(l_vPath);
-    }
-    const auto [l_iNx, l_iNy] = m_vWalkPath.front();
-    if (std::abs(l_iNx - m_oPl.m_iX) + std::abs(l_iNy - m_oPl.m_iY) != 1) { f_CancelWalk(); return; }
-    m_vWalkPath.erase(m_vWalkPath.begin());
-    f_MovePlayer(l_iNx - m_oPl.m_iX, l_iNy - m_oPl.m_iY);
-    // Didn't get there (a locked door, a bumped boss) or arrived: stop. A battle, dialogue or the
-    // stairs dialog it may have opened is caught by update()'s modal check.
-    if (m_oPl.m_iX != l_iNx || m_oPl.m_iY != l_iNy || m_vWalkPath.empty()) f_CancelWalk();
+    return m_oMover.f_WalkTo([this]() { return f_MoveGrid(); }, l_iTx, l_iTy);   // its first step at once
 }
 
 void cGame::f_OpenDoor(int l_iX, int l_iY, char l_cC) {
@@ -153,7 +102,7 @@ void cGame::f_MovePlayer(int l_iDx, int l_iDy) {
         bool l_bEventsDone = true;
         for (const std::string& l_strE : l_pS->m_vUnlockEvents) l_bEventsDone = l_bEventsDone && m_oRun.f_EventFinished(l_strE);
         if (!l_strGuard.empty() && l_bEventsDone) {   // its boss first (f_StairGuard)
-            const std::string l_strMsg = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszStairsGuarded), toms::field::g_pszName, f_EnemyDisplayName(l_strGuard));
+            const std::string l_strMsg = f_TrParam(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszGuarded), toms::field::g_pszName, f_EnemyDisplayName(l_strGuard));
             if (m_vNotifications.empty() || m_vNotifications.back().first != l_strMsg) m_vNotifications.push_back({l_strMsg, 3200});
             m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
             return;
@@ -179,7 +128,7 @@ void cGame::f_MovePlayer(int l_iDx, int l_iDy) {
         if (l_spO->f_OnTouch(l_iNx, l_iNy) == cMapObject::eTouch::Stop || m_oFloor.f_Generation() != l_iFloorGen) return;
     }
     // stairs check (cell char)
-    ++m_iStoryTurns;                 // S3.5 (c): the footer line rotates with movement, not with time
+    ++m_oTravel.m_iStoryTurns;                 // S3.5 (c): the footer line rotates with movement, not with time
     f_StepOntoStairs(l_iNx, l_iNy);
 }
 
@@ -189,22 +138,22 @@ bool cGame::f_StepOntoStairs(int l_iX, int l_iY) {
     const toms::sStairLink* l_pS = toms::f_StairAt(m_oSt.m_vStairs, l_iX, l_iY);
     if (!l_pS || l_pS->m_strTo.empty() || f_StairLocked(*l_pS)) return false;
     f_RequestStageTransition(l_pS->m_strTo, l_pS->m_bUp);
-    m_strStairsConfirmGoEvent = toms::f_GoStairsEventId(m_oSt.m_strId, l_pS->m_strTo);
+    m_oTravel.m_strStairsConfirmGoEvent = toms::f_GoStairsEventId(m_oSt.m_strId, l_pS->m_strTo);
     return true;
 }
 
 std::string cGame::f_StairGuard() const {
     for (const sEntity& l_oE : m_oSt.m_vEntities) {
         if (l_oE.m_bConsumed || l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;
-        const auto l_itT = m_mapEnemyTpl.find(l_oE.m_strId);
-        if (l_itT != m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszGuardsStairs, false)) return l_oE.m_strId;
+        const auto l_itT = m_oData.m_mapEnemyTpl.find(l_oE.m_strId);
+        if (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszGuardsStairs, false)) return l_oE.m_strId;
     }
     return std::string();
 }
 
 std::string cGame::f_EnemyDisplayName(const std::string& l_strId) const {
-    const auto l_itT = m_mapEnemyTpl.find(l_strId);
-    return l_itT != m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszName) ? m_oLocale.f_Field(l_itT->second[toms::field::g_pszName]) : l_strId;
+    const auto l_itT = m_oData.m_mapEnemyTpl.find(l_strId);
+    return l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszName) ? m_oLocale.f_Field(l_itT->second[toms::field::g_pszName]) : l_strId;
 }
 
 void cGame::f_BumpLockedStairs(const toms::sStairLink& l_oS) {
@@ -213,16 +162,16 @@ void cGame::f_BumpLockedStairs(const toms::sStairLink& l_oS) {
     int l_iLeft = 0;
     for (const std::string& l_strEv : l_oS.m_vUnlockEvents) {
         if (m_oRun.f_EventFinished(l_strEv)) continue;
-        auto l_itD = m_mapEventDefs.find(l_strEv);
-        std::string l_strName = l_itD == m_mapEventDefs.end() ? std::string() : m_oLocale.f_Tr(l_itD->second.m_strTitleKey);
-        if (l_strName.empty() || (l_itD != m_mapEventDefs.end() && l_strName == l_itD->second.m_strTitleKey)) l_strName = l_strEv;
-        if (!m_oRun.f_EventStarted(l_strEv)) l_strName = m_oLocale.f_Tr(toms::text::g_pszEventsUnknown);
+        auto l_itD = m_oData.m_mapEventDefs.find(l_strEv);
+        std::string l_strName = l_itD == m_oData.m_mapEventDefs.end() ? std::string() : m_oLocale.f_Tr(l_itD->second.m_strTitleKey);
+        if (l_strName.empty() || (l_itD != m_oData.m_mapEventDefs.end() && l_strName == l_itD->second.m_strTitleKey)) l_strName = l_strEv;
+        if (!m_oRun.f_EventStarted(l_strEv)) l_strName = m_oLocale.f_Tr(toms::EVENTS_TEXT::g_pszUnknown);
         l_strNames += (l_strNames.empty() ? "" : ", ") + ("\"" + l_strName + "\"");
         l_iLeft++;
     }
     const std::string l_strMsg = l_iLeft > 1
-        ? toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszStairsLockedMany), {{toms::field::g_pszEvents, l_strNames}, {toms::field::g_pszN, std::to_string(l_iLeft)}})
-        : toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszStairsLocked), {{toms::field::g_pszEvent, l_strNames.size() >= 2 ? l_strNames.substr(1, l_strNames.size() - 2) : l_strNames}});
+        ? toms::f_FillText(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszLockedMany), {{toms::field::g_pszEvents, l_strNames}, {toms::field::g_pszN, std::to_string(l_iLeft)}})
+        : toms::f_FillText(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszLocked), {{toms::field::g_pszEvent, l_strNames.size() >= 2 ? l_strNames.substr(1, l_strNames.size() - 2) : l_strNames}});
     if (m_vNotifications.empty() || m_vNotifications.back().first != l_strMsg) m_vNotifications.push_back({l_strMsg, 3200});
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
@@ -245,13 +194,13 @@ void cGame::f_FinishEvent(const std::string& l_strEvId, int l_iDepth) {
     const bool l_bAlready = m_oRun.f_EventFinished(l_strEvId);
     m_oRun.f_SetFlag(toms::key_prefix::g_pszEvent + l_strEvId, true);
     m_oRun.f_MarkEventFinished(l_strEvId);
-    auto l_itDef = m_mapEventDefs.find(l_strEvId);
-    if (l_itDef != m_mapEventDefs.end() && !l_bAlready)
+    auto l_itDef = m_oData.m_mapEventDefs.find(l_strEvId);
+    if (l_itDef != m_oData.m_mapEventDefs.end() && !l_bAlready)
         for (const std::string& l_strN : l_itDef->second.m_vNext) f_WakeEvent(l_strN, l_iDepth);   // started; a "chain" event runs now
     // Q7 / W38: the stairs this event helps open. When it was the last of a stair's events, a dialog names the stair
     // and where it is (an arrow marks it on the map), and its "go to the stairs" event starts. When others are still
     // to do, a short note says how many.
-    if (auto l_itU = m_mapStairUnlocks.find(l_strEvId); l_itU != m_mapStairUnlocks.end() && !l_bAlready)
+    if (auto l_itU = m_oData.m_mapStairUnlocks.find(l_strEvId); l_itU != m_oData.m_mapStairUnlocks.end() && !l_bAlready)
         for (const sStairUnlock& l_oS : l_itU->second) {
             const toms::sStairLink* l_pLink = f_FindStair(l_oS.m_strFloor, l_oS.m_strTo);
             int l_iLeft = 0;
@@ -259,13 +208,13 @@ void cGame::f_FinishEvent(const std::string& l_strEvId, int l_iDepth) {
             const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszFrom, toms::f_FloorLabel(l_oS.m_strFloor)}, {toms::field::g_pszTo, toms::f_FloorLabel(l_oS.m_strTo)},
                                                              {toms::field::g_pszN, std::to_string(l_iLeft)}};
             if (l_iLeft > 0) {
-                m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszStairsProgress), l_mapVars), 4000});
+                m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszProgress), l_mapVars), 4000});
                 continue;
             }
             m_oRun.f_MarkEventStarted(toms::f_GoStairsEventId(l_oS.m_strFloor, l_oS.m_strTo));
-            std::string l_strBody = toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszStairsUnlockedBody), l_mapVars);
-            l_strBody += " " + toms::f_FillText(m_oLocale.f_Tr(l_oS.m_strFloor == m_oSt.m_strId ? toms::text::g_pszStairsUnlockedHere : toms::text::g_pszStairsUnlockedThere), l_mapVars);
-            m_vNotices.push_back({m_oLocale.f_Tr(toms::text::g_pszStairsUnlockedTitle), l_strBody});
+            std::string l_strBody = toms::f_FillText(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszUnlockedBody), l_mapVars);
+            l_strBody += " " + toms::f_FillText(m_oLocale.f_Tr(l_oS.m_strFloor == m_oSt.m_strId ? toms::STAIRS_TEXT::g_pszUnlockedHere : toms::STAIRS_TEXT::g_pszUnlockedThere), l_mapVars);
+            m_oTravel.m_vNotices.push_back({m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszUnlockedTitle), l_strBody});
         }
     f_MarkProgressDirty();
 }
@@ -275,7 +224,7 @@ void cGame::f_BumpGate(sEntity& l_oGate) {
     auto l_itIt = std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strKeyId);
     const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszItem, m_oItems.f_Name(l_strKeyId, m_oLocale)}};
     if (l_itIt == m_oPl.m_vInv.end()) {
-        const std::string l_strMsg = toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszGateLocked), l_mapVars);
+        const std::string l_strMsg = toms::f_FillText(m_oLocale.f_Tr(toms::GATE_TEXT::g_pszLocked), l_mapVars);
         if (m_vNotifications.empty() || m_vNotifications.back().first != l_strMsg) m_vNotifications.push_back({l_strMsg, 3200});
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
@@ -285,30 +234,30 @@ void cGame::f_BumpGate(sEntity& l_oGate) {
     m_oSt.m_vTiles[l_oGate.m_iY][l_oGate.m_iX] = '.';
     toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oGate.m_iX, l_oGate.m_iY), toms::eEntityStatus::Opened);
     f_FireLinkedEvents(l_oGate);
-    m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::text::g_pszGateOpened), l_mapVars), 3200});
+    m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::GATE_TEXT::g_pszOpened), l_mapVars), 3200});
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     f_MarkProgressDirty();   // (GateObject plays its opening clip)
 }
 
 void cGame::f_DismissNotice() {
-    if (m_vNotices.empty()) return;
-    m_vNotices.erase(m_vNotices.begin());
+    if (m_oTravel.m_vNotices.empty()) return;
+    m_oTravel.m_vNotices.erase(m_oTravel.m_vNotices.begin());
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
 void cGame::f_LoadStairLocks() {
-    m_mapStairUnlocks.clear();
-    for (auto l_itIt = m_mapEventDefs.begin(); l_itIt != m_mapEventDefs.end();)
-        l_itIt = l_itIt->second.m_strStairsFrom.empty() ? std::next(l_itIt) : m_mapEventDefs.erase(l_itIt);
+    m_oData.m_mapStairUnlocks.clear();
+    for (auto l_itIt = m_oData.m_mapEventDefs.begin(); l_itIt != m_oData.m_mapEventDefs.end();)
+        l_itIt = l_itIt->second.m_strStairsFrom.empty() ? std::next(l_itIt) : m_oData.m_mapEventDefs.erase(l_itIt);
     for (const toms::sFloorInfo& l_oF : m_oFloors.f_All())
         for (const toms::sStairLink& l_oS : l_oF.m_vStairs) {
             if (l_oS.m_vUnlockEvents.empty()) continue;
-            for (const std::string& l_strEv : l_oS.m_vUnlockEvents) m_mapStairUnlocks[l_strEv].push_back({l_oF.m_strId, l_oS.m_strTo});
+            for (const std::string& l_strEv : l_oS.m_vUnlockEvents) m_oData.m_mapStairUnlocks[l_strEv].push_back({l_oF.m_strId, l_oS.m_strTo});
             sEventDef l_oD;
             l_oD.m_strKind = "stairs";
             l_oD.m_strStairsFrom = l_oF.m_strId;
             l_oD.m_strStairsTo = l_oS.m_strTo;
-            m_mapEventDefs[toms::f_GoStairsEventId(l_oF.m_strId, l_oS.m_strTo)] = l_oD;
+            m_oData.m_mapEventDefs[toms::f_GoStairsEventId(l_oF.m_strId, l_oS.m_strTo)] = l_oD;
         }
 }
 
@@ -390,8 +339,8 @@ void cGame::f_EngageMonster(const sEntity& l_oE) {
     if (l_eEk == toms::eEncounterKind::DialogueGate) {
         m_oPendingEncounterEnemy = l_oEn;
         m_bHasPendingEncounter = true;
-        m_strDlgNpc = "enemy_" + l_oE.m_strId;   // so ChoiceMade{dlgNpc,...} carries the right id
-        f_StartDialogue(m_strDlgNpc);
+        m_oDlg.m_strDlgNpc = "enemy_" + l_oE.m_strId;   // so ChoiceMade{dlgNpc,...} carries the right id
+        f_StartDialogue(m_oDlg.m_strDlgNpc);
     } else if (f_IsGauntletBoss(l_oEn.m_strId)) {   // a boss: its guards one at a time, then it (game_gauntlet.cpp)
         const std::vector<sEnemyInst> l_vGuards = f_GauntletGuards(l_oEn, l_oE.m_vGauntlet);
         if (l_vGuards.empty()) { f_EndGauntlet(); f_StartCombat(l_oEn); }
@@ -413,8 +362,8 @@ std::vector<sEnemyInst> cGame::f_PartyOf(const sEnemyInst& l_oLead) {
         }
         return l_vParty;
     }
-    auto l_itT = m_mapEnemyTpl.find(l_oLead.m_strId);
-    if (l_itT == m_mapEnemyTpl.end() || !l_itT->second.contains(toms::field::g_pszParty) || !l_itT->second[toms::field::g_pszParty].is_array()) return l_vParty;
+    auto l_itT = m_oData.m_mapEnemyTpl.find(l_oLead.m_strId);
+    if (l_itT == m_oData.m_mapEnemyTpl.end() || !l_itT->second.contains(toms::field::g_pszParty) || !l_itT->second[toms::field::g_pszParty].is_array()) return l_vParty;
     for (const auto& l_jId : l_itT->second[toms::field::g_pszParty]) {
         sEnemyInst l_oM;
         if (l_jId.is_string() && f_EnemyFromData(l_jId.get<std::string>(), nlohmann::json::object(), l_oM)) l_vParty.push_back(l_oM);
@@ -440,7 +389,7 @@ bool cGame::f_DebugStartNearestBattle() {
 }
 
 bool cGame::f_DebugEquip(const std::string& l_strEquipmentId) {
-    if (m_mapEquipmentDefs.find(l_strEquipmentId) == m_mapEquipmentDefs.end()) return false;
+    if (m_oData.m_mapEquipmentDefs.find(l_strEquipmentId) == m_oData.m_mapEquipmentDefs.end()) return false;
     f_OwnGear(l_strEquipmentId, true);
     return true;
 }

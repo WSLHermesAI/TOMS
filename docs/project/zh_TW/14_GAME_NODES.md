@@ -58,6 +58,27 @@ m_oMain.f_BuildUi(f_MainFrame(), l_oUi.m_oMain);
 m_oMain.f_SetOnAction([this](const toms::sMainAction& l_oA) { f_OnMainAction(l_oA); });
 ```
 
+### 3b. 遊戲匯流排上的訊號
+
+系統也可以等訊號，而不是被呼叫（擁有者，2026-12-07：「有些系統只需要等訊號再處理資料，不必把所有需要的目標物件設成
+friend class」）。遊戲有自己的匯流排 `cGame::m_oBus`（`toms::cEventBus`，`event_bus.h`），宣告在節點之前，所以比每個
+系統的訂閱活得久。它不是 `f_GlobalEventBus()`：編輯器會同時保留多個遊戲，一個遊戲的訊號不可傳到另一個遊戲的系統。遊戲
+本身的訊號放在 `src/core/game/core/game_events.h`；系統自己的訊號放在它的標頭檔。
+
+第一個這樣運作的系統是 `toms::cHeroMover`（`systems/floor/hero_mover.h`，由關卡節點擁有）。它依按住的方向鍵和點擊移動
+來移動主角：
+
+```cpp
+m_oMover.f_Connect(m_oBus);   // 它送出 sHeroStepAsked，並等待 sFloorLeft
+m_oOnHeroStep = m_oBus.f_Listen<toms::sHeroStepAsked>([this](const toms::sHeroStepAsked& l_oE) {
+    if (l_oE.m_bArrow) f_MoveByArrow(l_oE.m_iDx, l_oE.m_iDy); else f_MovePlayer(l_oE.m_iDx, l_oE.m_iDy);
+});
+m_oBus.f_Publish(toms::sFloorLeft{l_strFromStage});   // f_LoadStageNow：屬於舊樓層的東西都結束
+```
+
+監聽者保留它的 `cSubscription`，監聽者被銷毀時，它會從匯流排移除。移動器完全不認識 cGame。它的單元測試
+（`unit.hero_mover_test`）用自己的匯流排來驅動它。
+
 ## 4. 已完成（2026-12-07）
 
 | 部分 | 位置 | 搬了什麼 |
@@ -208,3 +229,63 @@ game   （cGame：根，src/core/game/core/game.h）
   - title 節點（`cTitleNode`，仍只有名稱）；
   - 疊加層（選單、商店、對話）成為 stage 底下的節點；
   - 拆開 `f_BuildUiState`，每個節點建立自己那部分（§5；順序在 doc 13 §1b）。
+## 8. cGame 的狀態，分組（2026-12-07）
+
+擁有者（2026-12-07）：「game.h is just too huge ... make same thing bind together」。在函式搬進節點（§5）之前，cGame
+中屬於同一區塊的零散成員，先各自收進一個 struct，每個一個標頭檔，放在
+[src/core/game/core/state/](../../../src/core/game/core/state/)。cGame 各擁有一個；程式用群組的名稱取用它們
+（`m_oShop.m_bStoreOpen`、`m_oData.m_mapEnemyTpl`、`m_oWalk.m_bFirstPerson`）。game.h 從 1,928 行減為約 1,580 行。
+
+| 成員 | Struct（標頭檔） | 內容 |
+|---|---|---|
+| `m_oData` | `sGameContent`（game_content.h） | 只讀一次的內容表：怪物、裝備、技能、鍛造、村莊、主動技、結局、輪迴、任務、行為、佔格、NPC、事件、樓梯鎖、塔的規則與章節、stage3d / keymap / debug / character_fit |
+| `m_oTuning` | `sBattleTuning`（battle_tuning.h） | data/battle.json 的調整與規則、looks、moves、武器玩法、法陣符號、武器試煉 |
+| `m_oBView` | `sBattleViewState`（battle_view_state.h） | 戰鬥畫面：3D 舞台的視角、戰鬥者的框、主角與怪物的骨架、背景、戰鬥粒子 |
+| `m_oWalk` | `sWalkState`（walk_state.h） | 走路：按住的方向鍵、點擊移動、3D 樓層的視角、迷霧的緩動、手繪主角、第一人稱、地圖上的動畫 |
+| `m_oTravel` | `sTravelState`（travel_state.h） | 樓層之間：故事文字、章節卡、關卡選擇、樓梯確認、通知 |
+| `m_oTower` | `sTowerState`（tower_state.h） | 爬塔：體力、這次爬塔、結算、掉落 |
+| `m_oDlg` | `sDialogueState`（dialogue_state.h） | 開著的對話（以及 `sDialogueChoice`） |
+| `m_oShop` | `sShopState`（shop_state.h） | 商店（以及 `sStoreItemDef`） |
+| `m_oMenuState` | `sMenuState`（menu_state.h） | 玩家選單的分頁、存檔 / 讀檔、系統分頁的頁面與對話框、新消息點、全螢幕 |
+| `m_oSave` | `sSaveState`（save_state.h） | 使用中的存檔格、遊玩時間、自動存檔 |
+| `m_oScenario` | `sScenarioState`（scenario_state.h） | 測試情境：它的預期與覆寫 |
+| `m_oPreviews` | `sPreviewState`（preview_state.h） | 開發用預覽（--anim、--fx、--mesh-test） |
+| `m_oSprites` | `sSpriteSheet`（sprite_sheet.h） | 圖層、預先打包的圖集、美術風格 |
+
+- **新的成員放進它的群組**，不要零散放進 cGame。新的區塊在這裡新增一個 struct。
+- 這些群組用到的型別在 cGame 內保留舊名（`using sFoeRig = toms::sFoeRig;`、`cGame::eMenuTab`）。
+- 這些只是狀態。第 2 步（§5）搬移函式：屆時 `m_oBView` 進 `cBattleNode`，`m_oWalk` 進 `cStageNode`。
+
+## 9. 把 game.h 拆成物件：未完成的工作（2026-12-07，尚未完成）
+
+擁有者，2026-12-07：「game.h 還是太大……UI、戰鬥、走路、事件和系統的東西不該全放在 game.h」。這是這項工作；它**尚未完成**，
+擁有者下次繼續。
+
+**現況：** game.h 有 1,584 行，約 645 個函式宣告。它的狀態已分組（§8），移動器已是遊戲匯流排上的獨立物件（§3b），節點也已
+存在（§4）。剩下的是函式：24 個 .cpp 檔中約 520 個 `cGame::f_...`（約 13,000 行）。
+
+**目標：** game.h 只保留建立物件、餵資料給它們、回應它們訊號的部分：節點、匯流排、宿主的進入點（`f_Update`、`f_Draw`、
+`f_HandleKey`、`f_UiEvent`……），以及各狀態群組（直到它們搬進各自的物件）。下面每個區塊都是獨立物件（12 §8）：只建立一次、
+資料傳入、訊號從 `m_oBus` 傳出（`game_events.h`），並有單元測試。
+
+| 區塊 | 會變成的物件 | 從 cGame 搬出（.cpp 檔） | 目前大小 |
+|---|---|---|---|
+| **戰鬥** | `cBattleNode` 擁有整場戰鬥：`cBattleFx`（綁定怪物的特效與音效）、`cFoeRigs`（怪物的骨架）、`cBattle3D`（舞台、鏡頭與閃光）、`cHeroAttack`（玩法、技能與絕招）、`cGauntlet`（頭目的護衛依序出場） | game_combat.cpp、_foes、_hero、_fx、_rig、_3d、game_skills、game_moment、game_gauntlet；狀態 `m_oBView`、`m_oTuning` | 約 3,600 行、約 160 個函式 |
+| **走路** | `cStageNode` 擁有樓層：`cHeroMover`（已完成）、`cWalkView2D` 與 `cWalkView3D`（畫樓層）、`cFog`、`cFloorBehaviors`（遊蕩者、逃跑者）；樓層物件改拿關卡的資料並送出訊號，不再是 cGame 的 friend | game_input、game_walk3d、game_scene_draw、game_behaviors、map_objects.cpp；狀態 `m_oWalk`、`m_oTravel` | 約 2,700 行、約 100 個函式 |
+| **UI** | 每個節點建立自己那部分的 `sUiState`；`cPlayerMenu`、`cStore`、`cDialogueBox` 成為關卡下的疊加節點；`cTitleNode`；`cDevWindows`（ImGui 視窗） | game_ui（`f_BuildUiState`，677 行）、game_player_menu、game_store、game_title_glue；狀態 `m_oMenuState`、`m_oShop`、`m_oDlg`、`m_oPreviews` | 約 3,100 行、約 70 個函式 |
+| **事件與劇情** | `cStoryEvents`（樓層的事件、旗標、任務、結局）、`cInventory`（道具、卡片、獎勵）、`cTowerClimbs`（爬塔、體力、主畫面的資料）；它們等待樓層的訊號（`sFloorLeft`、打倒怪物、拿到道具） | game_story、game_inventory、game_tower；狀態 `m_oData`（事件）、`m_oTower` | 約 1,600 行、約 105 個函式 |
+| **系統** | `cGameAssets`（載入資料與美術）、`cSaveSystem`（存檔與讀檔）、`cDownloads`（網頁版的隨需下載）、`cScenarioRunner`（測試情境） | game_assets、game_downloads、game_scenario、game.cpp 中的存檔部分；狀態 `m_oSave`、`m_oScenario`、`m_oSprites` | 約 1,700 行、約 50 個函式 |
+
+**每個區塊的搬法（每次相同的步驟）：**
+
+1. 在 `game_events.h` 給這個區塊它的訊號（它告訴遊戲什麼、它等待什麼）。
+2. 在它的資料夾（`systems/<區塊>/` 或 `nodes/`）建立物件，把該區塊的狀態群組當成它的成員。
+3. 把函式搬進去，名稱去掉 `cGame::`；它們從別的區塊讀的東西用資料傳入或透過訊號取得，絕不經過 `cGame`。
+4. cGame 只留下建立物件的那一行，以及回應它訊號的處理函式。
+5. 物件的單元測試與 `tools/test_select.py` 的規則；建置；執行該區塊的情境。
+
+**順序：** 先走路（移動器已經開頭，而樓層物件對 cGame 的 176 處使用是最大的 friend 問題），再來戰鬥、事件與劇情、UI、系統。
+順序與 friend 的問題列在 [13](13_OPEN_DECISIONS.md) §1b 待決定。
+
+**繼續搬之前：** 狀態分組（§8）與移動器（§3b）之後情境都還沒執行，因為它們被關閉了。先跑一次走路、戰鬥、選單與商店的情境，
+讓之後每一步都能與一個確定玩起來相同的遊戲比較。

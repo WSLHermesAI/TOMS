@@ -118,7 +118,7 @@
 ### C++: no hard-coded name, a constant or the data
 
 - **The game's code never writes a name as a bare string** (the owner, 2026-11-26; docs/project/12_CPP_NAMING.md §7).
-  Each is a constant from `src/core/game/core/`: a file `toms::key` (res_keys.h) and a line of text `toms::text`
+  Each is a constant from `src/core/game/core/`: a file `toms::key` (res_keys.h) and a line of text `toms::<GROUP>_TEXT`
   (text_keys.h), both **generated** (`tools/make_res_keys.py`, `tools/make_text_keys.py`: run after changing
   resources.json or text.json); a data field `toms::field` (field_keys.h); a UI name `toms::ui` (ui_names.h: bindings,
   `act('...')` events, ids, RCSS classes); every other name `toms::<kind>` (game_names.h: `toms::state::g_pszIdle`, ...).

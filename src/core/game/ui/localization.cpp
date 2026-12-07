@@ -1,4 +1,4 @@
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "../../engine/vfs.h"
 #include "localization.h"
@@ -14,22 +14,22 @@ namespace {
 // the strings this file's own UI needs, since content text lives in the JSON.
 const char* const g_arrFallbackKeys[][3] = {
     // key,          zh_TW,               en
-    {toms::text::g_pszGameTitle,          "魔法塔",                    "Tower of the Sorcerer"},
-    {toms::text::g_pszMenuNewGame,       "新遊戲",                    "New Game"},
-    {toms::text::g_pszMenuContinue,       "繼續遊戲",                  "Continue"},
-    {toms::text::g_pszMenuSettings,       "設定",                      "Settings"},
-    {toms::text::g_pszMenuBack,           "返回",                      "Back"},
-    {toms::text::g_pszContinueHeader,     "選擇存檔",                  "Select a Save File"},
-    {toms::text::g_pszContinueEmpty,      "空",                        "Empty"},
-    {toms::text::g_pszContinueHint,       "沒有存檔時請先開始新遊戲",   "No saves yet — start a new game first"},
-    {toms::text::g_pszContinueNewGameConfirm,      "要用存檔格 {slot} 開始新遊戲嗎？", "Use slot {slot} to start the game?"},
-    {toms::text::g_pszContinueNewGameConfirmBody, "這個存檔格是空的，選「是」會從第一層開始新遊戲。", "This slot is empty. Choosing Yes starts a new game from stage 1."},
-    {toms::text::g_pszMenuYes,            "是",                        "Yes"},
-    {toms::text::g_pszMenuNo,             "否",                        "No"},
-    {toms::text::g_pszSettingsHeader,     "設定",                      "Settings"},
-    {toms::text::g_pszSettingsLanguage,   "語言",                      "Language"},
-    {toms::text::g_pszSettingsHint,       "左右鍵切換  Esc 返回",        "Left/Right: change   Esc: back"},
-    {toms::text::g_pszMenuHint,           "上下鍵選擇  Enter 確定  Esc 返回", "Up/Down: select   Enter: confirm   Esc: back"},
+    {toms::GAME_TEXT::g_pszTitle,          "魔法塔",                    "Tower of the Sorcerer"},
+    {toms::MENU_TEXT::g_pszNewGame,       "新遊戲",                    "New Game"},
+    {toms::MENU_TEXT::g_pszContinue,       "繼續遊戲",                  "Continue"},
+    {toms::MENU_TEXT::g_pszSettings,       "設定",                      "Settings"},
+    {toms::MENU_TEXT::g_pszBack,           "返回",                      "Back"},
+    {toms::CONTINUE_TEXT::g_pszHeader,     "選擇存檔",                  "Select a Save File"},
+    {toms::CONTINUE_TEXT::g_pszEmpty,      "空",                        "Empty"},
+    {toms::CONTINUE_TEXT::g_pszHint,       "沒有存檔時請先開始新遊戲",   "No saves yet — start a new game first"},
+    {toms::CONTINUE_TEXT::g_pszNewGameConfirm,      "要用存檔格 {slot} 開始新遊戲嗎？", "Use slot {slot} to start the game?"},
+    {toms::CONTINUE_TEXT::g_pszNewGameConfirmBody, "這個存檔格是空的，選「是」會從第一層開始新遊戲。", "This slot is empty. Choosing Yes starts a new game from stage 1."},
+    {toms::MENU_TEXT::g_pszYes,            "是",                        "Yes"},
+    {toms::MENU_TEXT::g_pszNo,             "否",                        "No"},
+    {toms::SETTINGS_TEXT::g_pszHeader,     "設定",                      "Settings"},
+    {toms::SETTINGS_TEXT::g_pszLanguage,   "語言",                      "Language"},
+    {toms::SETTINGS_TEXT::g_pszHint,       "左右鍵切換  Esc 返回",        "Left/Right: change   Esc: back"},
+    {toms::MENU_TEXT::g_pszHint,           "上下鍵選擇  Enter 確定  Esc 返回", "Up/Down: select   Enter: confirm   Esc: back"},
 };
 
 } // namespace

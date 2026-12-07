@@ -4,7 +4,7 @@
 // Here the game only hands them the player's numbers and answers: it applies what they work out to the player, plays
 // the sounds, saves, and shows the notices. The screens that show them are the player menu's tabs (game_player_menu.cpp).
 #include "res_keys.h"
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_internal.h"
 
@@ -60,7 +60,7 @@ void cGame::f_GainExp(int l_iExp) {
     m_oPl.m_iDef += l_oG.m_iDef;
     m_oPl.m_iMaxhp += l_oG.m_iMaxhp;
     m_oPl.m_iAttrPoints += l_oG.m_iPoints;   // placed on the Status tab
-    if (l_oG.m_iLevels > 0) f_PushNotification(m_oLocale.f_Tr(toms::text::g_pszBattleLevelup) + std::to_string(m_oPl.m_iLv));
+    if (l_oG.m_iLevels > 0) f_PushNotification(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszLevelup) + std::to_string(m_oPl.m_iLv));
 }
 
 void cGame::f_ResetAttrs() { m_oStats.f_ResetAttrs(m_oPl.m_mapAttrs, m_oPl.m_iLv); }
@@ -68,9 +68,9 @@ void cGame::f_ResetAttrs() { m_oStats.f_ResetAttrs(m_oPl.m_mapAttrs, m_oPl.m_iLv
 // An attribute now: the player's own, the worn gear's, the equipped weapon's level (docs/gameplay/07 phase 1)
 int cGame::f_AttrValue(const std::string& l_strId) const {
     const auto l_itIt = m_oPl.m_mapAttrs.find(l_strId);
-    int l_iV = (l_itIt == m_oPl.m_mapAttrs.end() ? 0 : l_itIt->second) + m_oGear.f_AttrBonus(l_strId, m_mapEquipmentDefs);
+    int l_iV = (l_itIt == m_oPl.m_mapAttrs.end() ? 0 : l_itIt->second) + m_oGear.f_AttrBonus(l_strId, m_oData.m_mapEquipmentDefs);
     const std::string l_strKey = m_oGear.f_WeaponKey();
-    const auto& l_mapLvStats = toms::f_WeaponLevelEntry(m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)).m_mapStats;
+    const auto& l_mapLvStats = toms::f_WeaponLevelEntry(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)).m_mapStats;
     if (auto l_itS = l_mapLvStats.find(l_strId); l_itS != l_mapLvStats.end()) l_iV += l_itS->second;
     return l_iV;
 }
@@ -80,13 +80,13 @@ float cGame::f_AttrEffect(const std::string& l_strStat) const {
 }
 
 toms::sPowerBarParams cGame::f_AttackBarParams() const {
-    toms::sPowerBarParams l_oBar = toms::f_EffectiveAttackBar(m_oGear.f_Equipped(), m_mapEquipmentDefs);
+    toms::sPowerBarParams l_oBar = toms::f_EffectiveAttackBar(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     l_oBar.m_fGreenHalf = std::max(1.0f, std::min(l_oBar.m_fBlueOuter - 1.0f, l_oBar.m_fGreenHalf + f_AttrEffect("hitZone")));   // DEX
     return l_oBar;
 }
 
 int cGame::f_BarCooldownMs() const {
-    return std::max(200, m_iBarCooldownMs + (int)std::lround(f_AttrEffect("cooldownMs")));   // AGI (per is negative)
+    return std::max(200, m_oTuning.m_iBarCooldownMs + (int)std::lround(f_AttrEffect("cooldownMs")));   // AGI (per is negative)
 }
 
 // The Status tab's points (the owner 2026-10-24): + and - only move points in a draft, which the screen shows; Confirm
@@ -104,7 +104,7 @@ void cGame::f_ConfirmAttrPoints() {
     if (m_oStats.f_Confirm(m_oPl.m_mapAttrs, m_oPl.m_iAttrPoints) <= 0) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
     f_MarkProgressDirty();
     f_SaveCurrentRun();   // kept now, not at the next autosave
-    f_PushNotification(m_oLocale.f_Tr(toms::text::g_pszStatusPointsSaved));
+    f_PushNotification(m_oLocale.f_Tr(toms::STATUS_TEXT::g_pszPointsSaved));
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
 }
 
@@ -115,20 +115,20 @@ void cGame::f_ResetAttrDraft() {
 // ---------- weapons and gear (toms::cWeaponLevels, toms::cOwnedGear) ----------
 
 void cGame::f_AddWeaponExp(const std::string& l_strKey, int l_iGain) {
-    m_oWeaponLevels.f_AddExp(l_strKey, m_oWeaponPlay.f_Get(l_strKey), l_iGain, m_oUpgrade.m_bKeepExtraExp);
+    m_oWeaponLevels.f_AddExp(l_strKey, m_oTuning.m_oWeaponPlay.f_Get(l_strKey), l_iGain, m_oData.m_oUpgrade.m_bKeepExtraExp);
 }
 
 float cGame::f_ComboCharge() const {
-    const int l_iFull = std::max(1, m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_iChargeMs);
+    const int l_iFull = std::max(1, m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_iChargeMs);
     return std::min(1.0f, float(m_oCs.m_iChargeMs) / float(l_iFull));
 }
 
 void cGame::f_OwnGear(const std::string& l_strId, bool l_bEquip) {
-    if (m_mapEquipmentDefs.find(l_strId) == m_mapEquipmentDefs.end()) return;
-    if (m_oGear.f_Own(l_strId, m_mapEquipmentDefs)) m_bNewsGear = true;
+    if (m_oData.m_mapEquipmentDefs.find(l_strId) == m_oData.m_mapEquipmentDefs.end()) return;
+    if (m_oGear.f_Own(l_strId, m_oData.m_mapEquipmentDefs)) m_oMenuState.m_bNewsGear = true;
     if (l_bEquip) f_EquipGear(l_strId);
 }
 
 void cGame::f_EquipGear(const std::string& l_strId) {
-    if (m_oGear.f_Equip(l_strId, m_mapEquipmentDefs)) f_MarkProgressDirty();
+    if (m_oGear.f_Equip(l_strId, m_oData.m_mapEquipmentDefs)) f_MarkProgressDirty();
 }

@@ -7,7 +7,7 @@ The game code writes no name as a string. It reports, outside comments:
 - a UI name written as a string where the code hands one to RmlUi (RegisterMember("active", ...), Bind, GetElementById,
   ...): it is toms::ui::g_psz... (ui_names.h);
 - any other literal equal to a name the headers hold: game_names.h (a status, a clip, a battle event, ...: toms::state::
-  g_pszIdle, never "idle"), text_keys.h (a line of text: toms::text::g_pszBattleWordParry, never "battle.word_parry"),
+  g_pszIdle, never "idle"), text_keys.h (a line of text: toms::BATTLE_TEXT::g_pszWordParry, never "battle.word_parry"),
   res_keys.h (a file: toms::key::g_pszSfxBossIntro, never "sfx.boss_intro") and ui_names.h.
 Log and error text stay strings.
 

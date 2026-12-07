@@ -54,7 +54,7 @@ public:
     // as before. solid: one flat colour in its shape.
     static std::shared_ptr<toms::cRenderObject> f_SpriteObject(cGame& l_oG, std::string l_strName, const float l_arrTint[4], bool l_bSolid = false) {
         if (l_strName.size() > 4 && l_strName.compare(l_strName.size() - 4, 4, ".png") == 0) l_strName.resize(l_strName.size() - 4);
-        if (!l_oG.m_mapIdToLayer.count(l_strName)) l_strName = "floor";
+        if (!l_oG.m_oSprites.m_mapIdToLayer.count(l_strName)) l_strName = "floor";
         nlohmann::json l_jJ = {{toms::field::g_pszType, "sprite"}, {toms::field::g_pszName, l_strName}, {toms::field::g_pszTint, {l_arrTint[0], l_arrTint[1], l_arrTint[2], l_arrTint[3]}}};
         if (l_bSolid) l_jJ[toms::field::g_pszSolid] = true;
         return f_RenderObject(l_oG, l_jJ);
@@ -67,7 +67,7 @@ public:
     bool f_Draw(cGame& l_oG, const sMapView& l_oV, const sMapRect& l_oR, int l_iTileX, int l_iTileY, float l_fStatusMs) const override {
         // the first part decides whether there is anything to draw (a clip without its art: the next look is tried)
         if (m_vParts.empty() || !m_vParts.front().m_spObj->f_Ok()) return false;
-        if (m_vParts.front().m_pClip && l_oG.m_oSpriteAtlas.m_vPages.empty()) return false;
+        if (m_vParts.front().m_pClip && l_oG.m_oSprites.m_oSpriteAtlas.m_vPages.empty()) return false;
         // placed on the map (the rect without the camera), seen through the camera: an effect stays where it was born
         const glm::mat3 l_mat3Camera = toms::anim::f_Placement(l_oV.m_fOx, l_oV.m_fOy);
         for (const sPart& l_oP : m_vParts) {
@@ -87,7 +87,7 @@ public:
                 float l_fT;
                 if (m_eClock == eClock::Idle) {
                     const double l_dPhase = (double)(((unsigned)l_iTileX * 73856093u ^ (unsigned)l_iTileY * 19349663u) % 997u) / 997.0 * l_fLen;
-                    l_fT = l_fLen > 0 ? (float)std::fmod(l_oG.m_dIdleClockMs / 1000.0 + l_dPhase, (double)l_fLen) : 0.0f;
+                    l_fT = l_fLen > 0 ? (float)std::fmod(l_oG.m_oWalk.m_dIdleClockMs / 1000.0 + l_dPhase, (double)l_fLen) : 0.0f;
                 } else {
                     l_fT = std::min(l_fStatusMs / 1000.0f, l_fLen);
                 }
@@ -133,7 +133,7 @@ public:
         auto* l_pDot = dynamic_cast<toms::cSpriteObject*>(m_spDot.get());
         if (!l_pGlow || !l_pDot || !l_pGlow->f_Ok() || !l_pDot->f_Ok()) return false;
         const double l_dPhase = (double)(((unsigned)l_iTileX * 73856093u ^ (unsigned)l_iTileY * 19349663u) % 997u) / 997.0;
-        const float l_fT = (float)(l_oG.m_dIdleClockMs / 1000.0 + l_dPhase * 10.0);
+        const float l_fT = (float)(l_oG.m_oWalk.m_dIdleClockMs / 1000.0 + l_dPhase * 10.0);
         // the swirl's middle: the rect's middle, a little above (it floats); its size from the rect
         const float l_fCx = l_oR.m_fX + l_oR.m_fW * 0.5f, l_fCy = l_oR.m_fY + l_oR.m_fH * 0.5f + std::sin(l_fT * 1.7f) * l_oR.m_fH * 0.03f;
         const float l_fRad = std::min(l_oR.m_fW, l_oR.m_fH) * 0.75f;
@@ -339,8 +339,8 @@ void cMonsterObject::f_Render(const sMapView& l_oV) {
     }
     bool l_bParty = !l_pE->m_vParty.empty();
     if (!l_bParty) {
-        auto l_itT = m_oG.m_mapEnemyTpl.find(l_pE->m_strId);
-        l_bParty = l_itT != m_oG.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszParty) && l_itT->second[toms::field::g_pszParty].is_array() && !l_itT->second[toms::field::g_pszParty].empty();
+        auto l_itT = m_oG.m_oData.m_mapEnemyTpl.find(l_pE->m_strId);
+        l_bParty = l_itT != m_oG.m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszParty) && l_itT->second[toms::field::g_pszParty].is_array() && !l_itT->second[toms::field::g_pszParty].empty();
     }
     if (!l_bParty || !m_oG.m_upRes) return;
     if (!m_bPartyHintMade) {
@@ -375,8 +375,8 @@ cMapObject::eTouch cMonsterObject::f_OnTouch(int, int) {
 nlohmann::json cMonsterObject::f_Details() const {
     nlohmann::json l_jJ = cMapObject::f_Details();
     if (const sEntity* l_pE = f_Entity()) {
-        auto l_itT = m_oG.m_mapEnemyTpl.find(l_pE->m_strId);
-        if (l_itT != m_oG.m_mapEnemyTpl.end())
+        auto l_itT = m_oG.m_oData.m_mapEnemyTpl.find(l_pE->m_strId);
+        if (l_itT != m_oG.m_oData.m_mapEnemyTpl.end())
             for (const char* l_pszK : {toms::field::g_pszHp, toms::field::g_pszAtk, toms::field::g_pszDef, toms::field::g_pszExp, toms::field::g_pszGold})
                 if (l_itT->second.contains(l_pszK)) l_jJ[l_pszK] = l_itT->second[l_pszK];
     }
@@ -404,8 +404,8 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
     const std::string l_strEvId = l_oE.m_strId;
     // An event whose `requires` does not hold yet only becomes "started": it stays on its tile, and the event log
     // lists it as in progress (docs/gameplay/event_editor/06_EVENT_LOGIC.md section 7).
-    auto l_itDef = l_oG.m_mapEventDefs.find(l_strEvId);
-    if (l_itDef != l_oG.m_mapEventDefs.end() && !l_itDef->second.m_jRequires.is_null() &&
+    auto l_itDef = l_oG.m_oData.m_mapEventDefs.find(l_strEvId);
+    if (l_itDef != l_oG.m_oData.m_mapEventDefs.end() && !l_itDef->second.m_jRequires.is_null() &&
         !toms::f_Evaluate(l_itDef->second.m_jRequires, cGameConditionContext(l_oG.m_oPl, l_oG.m_oMeta, l_oG.m_mapMissionTrackers, l_oG.m_oRun, l_oG.m_oGear.f_Equipped()))) {
         if (!l_oG.m_oRun.f_EventStarted(l_strEvId)) {
             l_oG.m_oRun.f_MarkEventStarted(l_strEvId);
@@ -558,7 +558,7 @@ nlohmann::json cPlayerObject::f_Details() const {
 struct map_detail::sBuilder {
 // The original size of a game-atlas sprite (what a clip made around it is scaled by); 32 x 32 when unknown.
 static void f_SpriteSize(const cGame& l_oG, const std::string& l_strSprite, float& l_fW, float& l_fH) {
-    const toms::sAtlasRegion* l_pR = l_oG.m_oSpriteAtlas.f_Find(l_strSprite);
+    const toms::sAtlasRegion* l_pR = l_oG.m_oSprites.m_oSpriteAtlas.f_Find(l_strSprite);
     l_fW = l_pR && l_pR->m_iOrigW > 0 ? (float)l_pR->m_iOrigW : 32.0f;
     l_fH = l_pR && l_pR->m_iOrigH > 0 ? (float)l_pR->m_iOrigH : 32.0f;
 }
@@ -620,7 +620,7 @@ static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
         std::string l_strS = l_jLook[toms::field::g_pszSprite].get<std::string>();
         if (l_strS.size() > 4 && l_strS.compare(l_strS.size() - 4, 4, ".png") == 0) l_strS.resize(l_strS.size() - 4);
         // only a placed object's own sprite replaces the idle clip (a type's sprite is what its clip is made of)
-        if (l_oG.m_oSpriteAtlas.f_Find(l_strS)) { l_strSprite = l_strS; l_bOwnSprite = l_oE.m_jLook.is_object() && l_oE.m_jLook.contains(toms::field::g_pszSprite); }
+        if (l_oG.m_oSprites.m_oSpriteAtlas.f_Find(l_strS)) { l_strSprite = l_strS; l_bOwnSprite = l_oE.m_jLook.is_object() && l_oE.m_jLook.contains(toms::field::g_pszSprite); }
     }
     float l_arrTint[4] = {1, 1, 1, 1};
     f_ReadTint(l_jLook, l_arrTint);
@@ -630,7 +630,7 @@ static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
         // colour of key door (yellow / blue / red)
         const nlohmann::json* l_pD = l_oG.m_oItems.f_Def(l_oE.m_strId);
         const std::string l_strDoor = l_pD && l_pD->contains(toms::field::g_pszDoor) && (*l_pD)[toms::field::g_pszDoor].is_string() ? (*l_pD)[toms::field::g_pszDoor].get<std::string>() : std::string();
-        if (!l_strDoor.empty() && l_oG.m_mapIdToLayer.count(l_strDoor)) {   // its own door picture (docs/engine/14_AI_SPRITES.md)
+        if (!l_strDoor.empty() && l_oG.m_oSprites.m_mapIdToLayer.count(l_strDoor)) {   // its own door picture (docs/engine/14_AI_SPRITES.md)
             l_strSprite = l_strDoor;
         } else {
             l_strSprite = "door_yellow";
@@ -734,7 +734,7 @@ void map_detail::sBuilder::f_Build(cGame& l_oG, cMapFloor& l_oF, toms::cNode& l_
         const size_t l_nColon = l_oE.m_strKind.find(':');
         const std::string l_strCat = l_oE.m_strKind.substr(0, l_nColon);
         const nlohmann::json* l_pRec = nullptr;
-        if (l_strCat == "monster") { auto l_itT = l_oG.m_mapEnemyTpl.find(l_oE.m_strId); if (l_itT != l_oG.m_mapEnemyTpl.end()) l_pRec = &l_itT->second; }
+        if (l_strCat == "monster") { auto l_itT = l_oG.m_oData.m_mapEnemyTpl.find(l_oE.m_strId); if (l_itT != l_oG.m_oData.m_mapEnemyTpl.end()) l_pRec = &l_itT->second; }
         else if (l_strCat == "item") l_pRec = l_oG.m_oItems.f_Def(l_oE.m_strId);
         if (l_pRec && l_pRec->contains(toms::field::g_pszLooks)) f_TableLooks(l_oG, *l_spO, &(*l_pRec)[toms::field::g_pszLooks]);
         if (l_oE.m_jLook.is_object() && l_oE.m_jLook.contains(toms::field::g_pszLooks)) f_TableLooks(l_oG, *l_spO, &l_oE.m_jLook[toms::field::g_pszLooks]);

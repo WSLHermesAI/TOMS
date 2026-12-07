@@ -36,12 +36,12 @@ void cGame::f_Draw() {
     // resolved and needs its readability beat" -- see finishCombatLose() and update()'s own
     // comment on this countdown.
     const bool l_bShowBattle = !l_bShowStore && (m_iHideMask & 1) == 0 && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0);
-    const bool l_bShowTalk   = !l_bShowStore && !l_bShowBattle && (m_iHideMask & 2) == 0 && m_bInDialogue;
+    const bool l_bShowTalk   = !l_bShowStore && !l_bShowBattle && (m_iHideMask & 2) == 0 && m_oDlg.m_bInDialogue;
     const bool l_bShowWalk   = !l_bShowStore && !l_bShowBattle && !l_bShowTalk;   // the player menu draws over the map
 
     // ---- walking scene: the floor in 3D (game_walk3d.cpp, docs/gameplay/24): the host drew its walls and ground; its
     // objects stand on it (each draws itself by status: map_objects.h). Still loading: nothing, the loading circle ----
-    if (l_bShowWalk && m_bWalk3DOn) {
+    if (l_bShowWalk && m_oWalk.m_bWalk3DOn) {
         m_pRen->f_SetNode(NODE_STAGE);
         { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderWalk3D); f_DrawWalk3D(); }
         f_DrawStylingSpikeBackdrop();
@@ -72,14 +72,7 @@ void cGame::f_DrawGroundMarks(const sMapView& l_oV) {
         m_pRen->f_DrawSprite(f_SpriteQuad(l_fOx + l_iX * l_fTs, l_fOy + l_iY * l_fTs, l_fTs, l_fTs, l_iLayer, l_arrWhite));
     }
     // Click-to-move destination: a soft gold plate on the target tile while walking there.
-    if (f_Walking() && m_iWalkTargetX >= 0) {
-        const float l_fM = l_fTs * 0.12f;
-        sQuad l_oQ; l_oQ.m_arrRect[0] = l_fOx + m_iWalkTargetX * l_fTs + l_fM; l_oQ.m_arrRect[1] = l_fOy + m_iWalkTargetY * l_fTs + l_fM;
-        l_oQ.m_arrRect[2] = l_fTs - 2 * l_fM; l_oQ.m_arrRect[3] = l_fTs - 2 * l_fM;
-        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
-        l_oQ.m_arrTint[0] = 1.0f; l_oQ.m_arrTint[1] = 0.85f; l_oQ.m_arrTint[2] = 0.3f; l_oQ.m_arrTint[3] = 0.35f;
-        m_pRen->f_DrawSprite(l_oQ);
-    }
+    m_oMover.f_DrawTarget(m_pRen, l_fOx, l_fOy, l_fTs);
 }
 
 // A stair's sign, drawn in the square (x, y, size) that stands over it on the 3D floor (f_DrawWalk3D): Q7, a locked
@@ -106,8 +99,8 @@ bool cGame::f_DrawStairSign(const toms::sStairLink& l_oS, float l_fX0, float l_f
     // W38: a stair just opened shows them brighter, quicker and pulsing, until it is taken.
     const bool l_bOpened = f_StairJustOpened(m_oSt.m_strId, l_oS);
     const float l_fSpeed = m_oS3.m_fStairSignSpeed * (l_bOpened ? 1.6f : 1.0f);
-    const float l_fP = (float)std::fmod(m_dIdleClockMs / 1000.0 * l_fSpeed, 1.0);   // the chevrons' march, 0..1 a step
-    const float l_fPulse = l_bOpened ? 0.8f + 0.2f * std::sin((float)std::fmod(m_dIdleClockMs, 600.0) / 600.0f * 6.2831853f) : 1.0f;
+    const float l_fP = (float)std::fmod(m_oWalk.m_dIdleClockMs / 1000.0 * l_fSpeed, 1.0);   // the chevrons' march, 0..1 a step
+    const float l_fPulse = l_bOpened ? 0.8f + 0.2f * std::sin((float)std::fmod(m_oWalk.m_dIdleClockMs, 600.0) / 600.0f * 6.2831853f) : 1.0f;
     const float l_arrUp[3] = {1.0f, 0.85f, 0.3f}, l_arrDown[3] = {0.45f, 0.78f, 1.0f};
     const float* l_pC = l_oS.m_bUp ? l_arrUp : l_arrDown;
     const float l_fCx = l_fX0 + l_fTs * 0.5f, l_fSq = 1.7f * l_fU, l_fRim = 0.45f * l_fU;
@@ -154,52 +147,52 @@ bool cGame::f_PlayPreviewAnim(const std::string& l_strFile, const std::string& l
     m_upRes->f_Refresh(l_spA);   // the anim editor may have saved it since it was last played
     if (!l_spA->f_Ok()) { l_strError = f_ResourceError(l_strFile, *l_spA); return false; }
     if (!l_spA->f_Find(l_strClip)) { l_strError = l_strFile + " has no clip '" + l_strClip + "'"; return false; }
-    m_spPreviewAnim = l_spA;
-    m_strPreviewClip = l_strClip;
-    m_iPreviewAnimVer = l_spA->f_Version();
+    m_oPreviews.m_spPreviewAnim = l_spA;
+    m_oPreviews.m_strPreviewClip = l_strClip;
+    m_oPreviews.m_iPreviewAnimVer = l_spA->f_Version();
     f_StartPreviewClip();
-    m_vPreviewMissing.clear();
+    m_oPreviews.m_vPreviewMissing.clear();
     std::fprintf(stderr, "[anim] preview %s#%s (%.2fs, %zu atlas(es))\n", l_strFile.c_str(), l_strClip.c_str(),
                  l_spA->f_Find(l_strClip)->f_Duration(), l_spA->f_Atlases().m_vEntries.size());
     return true;
 }
 
 void cGame::f_StartPreviewClip() {
-    const toms::anim::sClip* l_pC = m_spPreviewAnim ? m_spPreviewAnim->f_Find(m_strPreviewClip) : nullptr;
-    if (l_pC && !m_strPreviewCharacter.empty()) {
-        m_oPreviewFitted = f_FitClipToCharacter(*l_pC, m_strPreviewCharacter);
-        l_pC = &m_oPreviewFitted;
+    const toms::anim::sClip* l_pC = m_oPreviews.m_spPreviewAnim ? m_oPreviews.m_spPreviewAnim->f_Find(m_oPreviews.m_strPreviewClip) : nullptr;
+    if (l_pC && !m_oPreviews.m_strPreviewCharacter.empty()) {
+        m_oPreviews.m_oPreviewFitted = f_FitClipToCharacter(*l_pC, m_oPreviews.m_strPreviewCharacter);
+        l_pC = &m_oPreviews.m_oPreviewFitted;
     }
     // A held thing (--held): its clip of the same name, bound at the character's hand; the two play as one.
-    if (!m_strPreviewHeldFile.empty() && m_upRes) {
-        m_spPreviewHeld = m_upRes->f_Get<toms::res::cAnimRes>(f_FromWorkingDir(m_strPreviewHeldFile));
-        m_upRes->f_Refresh(m_spPreviewHeld);
-        const toms::anim::sClip* l_pHeld = m_spPreviewHeld->f_Ok() ? m_spPreviewHeld->f_Find(m_strPreviewClip) : nullptr;
+    if (!m_oPreviews.m_strPreviewHeldFile.empty() && m_upRes) {
+        m_oPreviews.m_spPreviewHeld = m_upRes->f_Get<toms::res::cAnimRes>(f_FromWorkingDir(m_oPreviews.m_strPreviewHeldFile));
+        m_upRes->f_Refresh(m_oPreviews.m_spPreviewHeld);
+        const toms::anim::sClip* l_pHeld = m_oPreviews.m_spPreviewHeld->f_Ok() ? m_oPreviews.m_spPreviewHeld->f_Find(m_oPreviews.m_strPreviewClip) : nullptr;
         if (!l_pHeld)
-            std::fprintf(stderr, "[anim] --held=%s: %s\n", m_strPreviewHeldFile.c_str(),
-                         m_spPreviewHeld->f_Ok() ? ("no clip '" + m_strPreviewClip + "'").c_str() : m_spPreviewHeld->f_Error().c_str());
-        m_oPreviewRig.f_Play(l_pC, l_pHeld);
-        m_oPreviewPlayer.f_Stop();
+            std::fprintf(stderr, "[anim] --held=%s: %s\n", m_oPreviews.m_strPreviewHeldFile.c_str(),
+                         m_oPreviews.m_spPreviewHeld->f_Ok() ? ("no clip '" + m_oPreviews.m_strPreviewClip + "'").c_str() : m_oPreviews.m_spPreviewHeld->f_Error().c_str());
+        m_oPreviews.m_oPreviewRig.f_Play(l_pC, l_pHeld);
+        m_oPreviews.m_oPreviewPlayer.f_Stop();
         return;
     }
-    m_oPreviewPlayer.f_Play(l_pC);
-    m_vPreviewCrowd.assign(size_t(std::max(0, m_iPreviewCrowdN)), toms::anim::cAnimPlayer());
-    for (size_t l_nI = 0; l_nI < m_vPreviewCrowd.size(); l_nI++) {   // each a little later: the crowd is not in step
-        m_vPreviewCrowd[l_nI].f_Play(l_pC);
-        m_vPreviewCrowd[l_nI].f_Update(int(l_nI * 37));
+    m_oPreviews.m_oPreviewPlayer.f_Play(l_pC);
+    m_oPreviews.m_vPreviewCrowd.assign(size_t(std::max(0, m_oPreviews.m_iPreviewCrowdN)), toms::anim::cAnimPlayer());
+    for (size_t l_nI = 0; l_nI < m_oPreviews.m_vPreviewCrowd.size(); l_nI++) {   // each a little later: the crowd is not in step
+        m_oPreviews.m_vPreviewCrowd[l_nI].f_Play(l_pC);
+        m_oPreviews.m_vPreviewCrowd[l_nI].f_Update(int(l_nI * 37));
     }
 }
 
 toms::anim::sClip cGame::f_FitClipToCharacter(const toms::anim::sClip& l_oClip, const std::string& l_strSprite) const {
     auto l_fnBoxOf = [this](const std::string& l_strRef, toms::sSpriteBox& l_oOut) {
-        auto l_itIt = m_mapSpriteBoxes.find(toms::anim::f_ParseSpriteRef(l_strRef).m_strName);
-        if (l_itIt == m_mapSpriteBoxes.end()) return false;
+        auto l_itIt = m_oSprites.m_mapSpriteBoxes.find(toms::anim::f_ParseSpriteRef(l_strRef).m_strName);
+        if (l_itIt == m_oSprites.m_mapSpriteBoxes.end()) return false;
         l_oOut = l_itIt->second;
         return true;
     };
     glm::vec2 l_v2Nudge(0.0f);
-    if (m_jCharacterFit.is_object() && m_jCharacterFit.contains(l_strSprite)) {
-        const nlohmann::json& l_jHand = m_jCharacterFit[l_strSprite].value(toms::field::g_pszHand, nlohmann::json::array());
+    if (m_oData.m_jCharacterFit.is_object() && m_oData.m_jCharacterFit.contains(l_strSprite)) {
+        const nlohmann::json& l_jHand = m_oData.m_jCharacterFit[l_strSprite].value(toms::field::g_pszHand, nlohmann::json::array());
         if (l_jHand.is_array() && l_jHand.size() == 2) l_v2Nudge = {l_jHand[0].get<float>(), l_jHand[1].get<float>()};
     }
     return toms::anim::f_FitCharacter(l_oClip, l_strSprite, l_fnBoxOf, l_v2Nudge);
@@ -213,17 +206,17 @@ bool cGame::f_PlayPreviewFx(const std::string& l_strFile, const std::string& l_s
     if (!l_spF->f_Find(l_strEffect)) { l_strError = l_strFile + " has no effect '" + l_strEffect + "'"; return false; }
     for (const toms::fx::sProblem& l_oP : toms::fx::f_CheckParticles(l_spF->f_File(), &l_spF->f_Atlases()))
         std::fprintf(stderr, "[fx] %s %s: %s\n", l_oP.m_bWarning ? "warning" : "error", l_oP.m_strWhere.c_str(), l_oP.m_strText.c_str());
-    m_spPreviewFxFile = l_spF;
-    m_strPreviewFxName = l_strEffect;
-    m_iPreviewFxVer = l_spF->f_Version();
+    m_oPreviews.m_spPreviewFxFile = l_spF;
+    m_oPreviews.m_strPreviewFxName = l_strEffect;
+    m_oPreviews.m_iPreviewFxVer = l_spF->f_Version();
     const toms::fx::sEffect* l_pE = l_spF->f_Find(l_strEffect);
     // Placed before play(): the prewarm already makes world-space particles where the effect is.
-    m_oPreviewFx.f_SetTransform(toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f));
-    m_oPreviewFx.f_SetGpuSimulation(m_pRen, f_ParticleGpuThreshold());   // big emitters on the GPU (setting)
-    m_oPreviewFx.f_Play(l_pE, l_pE->m_uSeed ? l_pE->m_uSeed : 1u);
-    m_fPreviewFxIdle = 0;
+    m_oPreviews.m_oPreviewFx.f_SetTransform(toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f));
+    m_oPreviews.m_oPreviewFx.f_SetGpuSimulation(m_pRen, f_ParticleGpuThreshold());   // big emitters on the GPU (setting)
+    m_oPreviews.m_oPreviewFx.f_Play(l_pE, l_pE->m_uSeed ? l_pE->m_uSeed : 1u);
+    m_oPreviews.m_fPreviewFxIdle = 0;
     std::fprintf(stderr, "[fx] preview %s#%s (%zu emitter(s), %d on the GPU above %d particles, seed %u)\n", l_strFile.c_str(),
-                 l_strEffect.c_str(), l_pE->m_vEmitters.size(), m_oPreviewFx.f_GpuEmitters(), f_ParticleGpuThreshold(), m_oPreviewFx.f_Seed());
+                 l_strEffect.c_str(), l_pE->m_vEmitters.size(), m_oPreviews.m_oPreviewFx.f_GpuEmitters(), f_ParticleGpuThreshold(), m_oPreviews.m_oPreviewFx.f_Seed());
     return true;
 }
 
@@ -233,7 +226,7 @@ bool cGame::f_PlayPreviewFx(const std::string& l_strFile, const std::string& l_s
 void cGame::f_ProvideSpriteAtlas() {
     if (!m_upRes) return;
     m_upRes->f_Provide<toms::res::cAtlasRes>(toms::res::cResourceManager::m_pszSpriteAtlas,
-                                       [&](toms::res::cAtlasRes& l_oA) { l_oA.f_SetProvided(m_oSpriteAtlas, m_oSpriteMeshes); });
+                                       [&](toms::res::cAtlasRes& l_oA) { l_oA.f_SetProvided(m_oSprites.m_oSpriteAtlas, m_oSprites.m_oSpriteMeshes); });
 }
 
 // ---- monster idle animations ----
@@ -246,11 +239,11 @@ void cGame::f_ProvideSpriteAtlas() {
 nlohmann::json cGame::f_TypeLook(const std::string& l_strKind, const std::string& l_strId) const {
     const std::string l_strK = l_strKind.substr(0, l_strKind.find(':'));
     const nlohmann::json* l_pSrc = nullptr;
-    if (l_strK == "monster") { auto l_itIt = m_mapEnemyTpl.find(l_strId); if (l_itIt != m_mapEnemyTpl.end()) l_pSrc = &l_itIt->second; }
+    if (l_strK == "monster") { auto l_itIt = m_oData.m_mapEnemyTpl.find(l_strId); if (l_itIt != m_oData.m_mapEnemyTpl.end()) l_pSrc = &l_itIt->second; }
     else if (l_strK == "item") l_pSrc = m_oItems.f_Def(l_strId);
     else if (l_strK == "npc") {
-        auto l_itIt = m_mapNpcDefs.find(l_strId);
-        if (l_itIt != m_mapNpcDefs.end()) { nlohmann::json l_jL = l_itIt->second.m_jLook.is_object() ? l_itIt->second.m_jLook : nlohmann::json::object();
+        auto l_itIt = m_oData.m_mapNpcDefs.find(l_strId);
+        if (l_itIt != m_oData.m_mapNpcDefs.end()) { nlohmann::json l_jL = l_itIt->second.m_jLook.is_object() ? l_itIt->second.m_jLook : nlohmann::json::object();
             if (!l_jL.contains(toms::field::g_pszSprite) && !l_itIt->second.m_strSprite.empty()) l_jL[toms::field::g_pszSprite] = l_itIt->second.m_strSprite;
             return l_jL; }
     }
@@ -272,7 +265,7 @@ std::string cGame::f_TypeSprite(const std::string& l_strKind, const std::string&
     if (l_jL.contains(toms::field::g_pszSprite) && l_jL[toms::field::g_pszSprite].is_string()) {
         std::string l_strS = l_jL[toms::field::g_pszSprite].get<std::string>();
         if (l_strS.size() > 4 && l_strS.compare(l_strS.size() - 4, 4, ".png") == 0) l_strS.resize(l_strS.size() - 4);
-        if (m_oSpriteAtlas.f_Find(l_strS)) return l_strS;
+        if (m_oSprites.m_oSpriteAtlas.f_Find(l_strS)) return l_strS;
     }
     return l_strKind.rfind("npc", 0) == 0 ? f_NpcSprite(l_strId) : f_EntSprite(l_strId);
 }
@@ -285,23 +278,23 @@ bool cGame::f_DrawClipInRect(const toms::anim::sClip& l_oClip, float l_fT, const
 
 bool cGame::f_DrawClipInRect(const toms::anim::sClip& l_oClip, float l_fT, const toms::anim::sAtlasSet& l_oSet, float l_fX, float l_fY, float l_fW, float l_fH,
                           float l_fSpriteW, float l_fSpriteH, const float l_arrTint[4]) {
-    toms::anim::f_Evaluate(l_oClip, l_fT, m_vIdlePoses);
+    toms::anim::f_Evaluate(l_oClip, l_fT, m_oWalk.m_vIdlePoses);
     const glm::mat3 l_mat3Place =
         toms::anim::f_Flatten(toms::anim::f_Compose({l_fX + l_fW * 0.5f, l_fY + l_fH, 0}, glm::vec3(0), {l_fW / l_fSpriteW, l_fH / l_fSpriteH, 1}));
-    m_oIdleDraws.f_Clear();
+    m_oWalk.m_oIdleDraws.f_Clear();
     const bool l_bTinted = l_arrTint && (l_arrTint[0] != 1 || l_arrTint[1] != 1 || l_arrTint[2] != 1 || l_arrTint[3] != 1);
-    toms::anim::f_AppendDraws(l_oClip, m_vIdlePoses, l_oSet, l_mat3Place, l_bTinted ? l_arrTint : nullptr, m_oIdleDraws);
-    if (m_oIdleDraws.f_Empty()) return false;
-    m_oIdleDraws.f_Submit(m_pRen);
+    toms::anim::f_AppendDraws(l_oClip, m_oWalk.m_vIdlePoses, l_oSet, l_mat3Place, l_bTinted ? l_arrTint : nullptr, m_oWalk.m_oIdleDraws);
+    if (m_oWalk.m_oIdleDraws.f_Empty()) return false;
+    m_oWalk.m_oIdleDraws.f_Submit(m_pRen);
     return true;
 }
 
 bool cGame::f_PlayPreviewMesh(const std::string& l_strSprite, std::string& l_strError) {
-    const toms::sAtlasRegion* l_pR = m_oSpriteAtlas.f_Find(l_strSprite);
+    const toms::sAtlasRegion* l_pR = m_oSprites.m_oSpriteAtlas.f_Find(l_strSprite);
     if (!l_pR) { l_strError = "no sprite '" + l_strSprite + "' in the game atlas"; return false; }
     if (l_pR->m_bRotated) { l_strError = "sprite '" + l_strSprite + "' is rotated in the atlas"; return false; }
-    m_strPreviewMeshSprite = l_strSprite;
-    m_dPreviewMeshMs = 0;
+    m_oPreviews.m_strPreviewMeshSprite = l_strSprite;
+    m_oPreviews.m_dPreviewMeshMs = 0;
     std::fprintf(stderr, "[mesh] preview %s (%dx%d)\n", l_strSprite.c_str(), l_pR->m_iW, l_pR->m_iH);
     return true;
 }
@@ -310,35 +303,35 @@ bool cGame::f_PlayPreviewMesh(const std::string& l_strSprite, std::string& l_str
 // bottom row stays put), 4x its size left of the centre; the plain sprite at the same size right of it. Both sit
 // below the centre, clear of the floor-name banner.
 void cGame::f_DrawPreviewMesh() {
-    const toms::sAtlasRegion* l_pR = m_strPreviewMeshSprite.empty() ? nullptr : m_oSpriteAtlas.f_Find(m_strPreviewMeshSprite);
+    const toms::sAtlasRegion* l_pR = m_oPreviews.m_strPreviewMeshSprite.empty() ? nullptr : m_oSprites.m_oSpriteAtlas.f_Find(m_oPreviews.m_strPreviewMeshSprite);
     if (!l_pR || l_pR->m_bRotated) return;
     constexpr int l_iCells = 8;
     // The sprite's whole original frame is laid out (4x); a trimmed region's pixels sit at their offset inside it.
     const float l_fFw = l_pR->m_iOrigW * 4.0f, l_fFh = l_pR->m_iOrigH * 4.0f;
     const float l_fW = l_pR->m_iW * 4.0f, l_fH = l_pR->m_iH * 4.0f, l_fOx = l_pR->m_iOffX * 4.0f, l_fOy = l_pR->m_iOffY * 4.0f;
     const float l_fX0 = m_pRen->f_Width() / 2.0f - l_fFw - 16.0f, l_fY0 = m_pRen->f_Height() * 0.65f - l_fFh / 2.0f;
-    const float l_fT = (float)(m_dPreviewMeshMs / 1000.0);
-    m_vPreviewMeshVerts.clear();
+    const float l_fT = (float)(m_oPreviews.m_dPreviewMeshMs / 1000.0);
+    m_oPreviews.m_vPreviewMeshVerts.clear();
     for (int l_iJ = 0; l_iJ <= l_iCells; l_iJ++)
         for (int l_iI = 0; l_iI <= l_iCells; l_iI++) {
             const float l_fFx = (float)l_iI / l_iCells, l_fFy = (float)l_iJ / l_iCells;
             const float l_fDown = (l_fOy + l_fFy * l_fH) / l_fFh;   // 0 at the frame's top, 1 at its bottom: the feet stay put
             const float l_fSway = std::sin(l_fT * 4.0f + l_fDown * 3.0f) * l_fFw * 0.12f * (1.0f - l_fDown);
-            m_vPreviewMeshVerts.push_back({l_fX0 + l_fOx + l_fFx * l_fW + l_fSway, l_fY0 + l_fOy + l_fFy * l_fH,
+            m_oPreviews.m_vPreviewMeshVerts.push_back({l_fX0 + l_fOx + l_fFx * l_fW + l_fSway, l_fY0 + l_fOy + l_fFy * l_fH,
                                          l_pR->m_arrUv[0] + l_fFx * (l_pR->m_arrUv[2] - l_pR->m_arrUv[0]), l_pR->m_arrUv[1] + l_fFy * (l_pR->m_arrUv[3] - l_pR->m_arrUv[1])});
         }
-    m_vPreviewMeshIdx.clear();
+    m_oPreviews.m_vPreviewMeshIdx.clear();
     for (int l_iJ = 0; l_iJ < l_iCells; l_iJ++)
         for (int l_iI = 0; l_iI < l_iCells; l_iI++) {
             const uint16_t l_u16A = (uint16_t)(l_iJ * (l_iCells + 1) + l_iI), l_u16B = (uint16_t)(l_u16A + 1);
             const uint16_t l_u16C = (uint16_t)(l_u16A + l_iCells + 1), l_u16D = (uint16_t)(l_u16C + 1);
-            m_vPreviewMeshIdx.insert(m_vPreviewMeshIdx.end(), {l_u16A, l_u16B, l_u16D, l_u16A, l_u16D, l_u16C});
+            m_oPreviews.m_vPreviewMeshIdx.insert(m_oPreviews.m_vPreviewMeshIdx.end(), {l_u16A, l_u16B, l_u16D, l_u16A, l_u16D, l_u16C});
         }
     sMesh l_oM;
-    l_oM.m_pVertices = m_vPreviewMeshVerts.data();
-    l_oM.m_uVertexCount = (uint32_t)m_vPreviewMeshVerts.size();
-    l_oM.m_pIndices = m_vPreviewMeshIdx.data();
-    l_oM.m_uIndexCount = (uint32_t)m_vPreviewMeshIdx.size();
+    l_oM.m_pVertices = m_oPreviews.m_vPreviewMeshVerts.data();
+    l_oM.m_uVertexCount = (uint32_t)m_oPreviews.m_vPreviewMeshVerts.size();
+    l_oM.m_pIndices = m_oPreviews.m_vPreviewMeshIdx.data();
+    l_oM.m_uIndexCount = (uint32_t)m_oPreviews.m_vPreviewMeshIdx.size();
     m_pRen->f_DrawMesh(l_oM);
     sQuad l_oQ;
     l_oQ.m_arrRect[0] = m_pRen->f_Width() / 2.0f + 16.0f + l_fOx; l_oQ.m_arrRect[1] = l_fY0 + l_fOy; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fH;
@@ -350,40 +343,40 @@ void cGame::f_DrawPreviewMesh() {
 // The preview clip and/or effect, centred on the screen, over the world (before ren->end()).
 void cGame::f_DrawPreviewAnim() {
     f_DrawPreviewMesh();
-    if (m_oPreviewFx.f_Effect() && m_spPreviewFxFile) {
-        const size_t l_nKnown = m_vPreviewMissing.size();
-        m_oPreviewFx.f_SetTransform(toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f));
-        m_oPreviewFx.f_Draw(m_pRen, m_spPreviewFxFile->f_Atlases(), glm::mat3(1.0f), nullptr, &m_vPreviewMissing);   // CPU quads + GPU emitters
-        for (size_t l_nI = l_nKnown; l_nI < m_vPreviewMissing.size(); l_nI++)
-            std::fprintf(stderr, "[fx] sprite '%s' is not in the atlas\n", m_vPreviewMissing[l_nI].c_str());
+    if (m_oPreviews.m_oPreviewFx.f_Effect() && m_oPreviews.m_spPreviewFxFile) {
+        const size_t l_nKnown = m_oPreviews.m_vPreviewMissing.size();
+        m_oPreviews.m_oPreviewFx.f_SetTransform(toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f));
+        m_oPreviews.m_oPreviewFx.f_Draw(m_pRen, m_oPreviews.m_spPreviewFxFile->f_Atlases(), glm::mat3(1.0f), nullptr, &m_oPreviews.m_vPreviewMissing);   // CPU quads + GPU emitters
+        for (size_t l_nI = l_nKnown; l_nI < m_oPreviews.m_vPreviewMissing.size(); l_nI++)
+            std::fprintf(stderr, "[fx] sprite '%s' is not in the atlas\n", m_oPreviews.m_vPreviewMissing[l_nI].c_str());
     }
-    if (m_spPreviewAnim && (m_oPreviewRig.f_Character() || m_oPreviewRig.f_Held())) {   // --held: the character and what it holds
+    if (m_oPreviews.m_spPreviewAnim && (m_oPreviews.m_oPreviewRig.f_Character() || m_oPreviews.m_oPreviewRig.f_Held())) {   // --held: the character and what it holds
         static const toms::anim::sAtlasSet l_oNone;
-        m_oPreviewRig.f_Draw(m_pRen, m_spPreviewAnim->f_Atlases(), m_spPreviewHeld && m_spPreviewHeld->f_Ok() ? m_spPreviewHeld->f_Atlases() : l_oNone,
+        m_oPreviews.m_oPreviewRig.f_Draw(m_pRen, m_oPreviews.m_spPreviewAnim->f_Atlases(), m_oPreviews.m_spPreviewHeld && m_oPreviews.m_spPreviewHeld->f_Ok() ? m_oPreviews.m_spPreviewHeld->f_Atlases() : l_oNone,
                          toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f));
         return;
     }
-    if (!m_vPreviewCrowd.empty() && m_spPreviewAnim) {   // --anim-crowd: every one as the game draws a clip
+    if (!m_oPreviews.m_vPreviewCrowd.empty() && m_oPreviews.m_spPreviewAnim) {   // --anim-crowd: every one as the game draws a clip
         const auto l_oT0 = std::chrono::steady_clock::now();
-        const int l_iN = int(m_vPreviewCrowd.size()), l_iCols = std::max(1, int(std::ceil(std::sqrt(double(l_iN)))));
+        const int l_iN = int(m_oPreviews.m_vPreviewCrowd.size()), l_iCols = std::max(1, int(std::ceil(std::sqrt(double(l_iN)))));
         const int l_iRows = (l_iN + l_iCols - 1) / l_iCols;
         const float l_fCw = float(m_pRen->f_Width()) / float(l_iCols), l_fCh = float(m_pRen->f_Height()) / float(l_iRows);
         const float l_fS = std::min(l_fCw / 420.0f, l_fCh / 640.0f);
         for (int l_iI = 0; l_iI < l_iN; l_iI++)
-            m_vPreviewCrowd[size_t(l_iI)].f_Draw(m_pRen, m_spPreviewAnim->f_Atlases(),
+            m_oPreviews.m_vPreviewCrowd[size_t(l_iI)].f_Draw(m_pRen, m_oPreviews.m_spPreviewAnim->f_Atlases(),
                                           toms::anim::f_Placement(l_fCw * (float(l_iI % l_iCols) + 0.5f), l_fCh * float(l_iI / l_iCols + 1) - 8.0f, l_fS));
-        m_dPreviewDrawMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oT0).count();
+        m_oPreviews.m_dPreviewDrawMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oT0).count();
         return;
     }
-    if (!m_oPreviewPlayer.f_Showing() || !m_spPreviewAnim) return;
-    const size_t l_nKnown = m_vPreviewMissing.size();
-    toms::anim::f_Evaluate(*m_oPreviewPlayer.f_Clip(), m_oPreviewPlayer.f_PoseTime(), m_vPreviewPoses);
-    m_oPreviewDraws.f_Clear();
-    toms::anim::f_AppendDraws(*m_oPreviewPlayer.f_Clip(), m_vPreviewPoses, m_spPreviewAnim->f_Atlases(),
-                            toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f), nullptr, m_oPreviewDraws, &m_vPreviewMissing);
-    m_oPreviewDraws.f_Submit(m_pRen);
-    for (size_t l_nI = l_nKnown; l_nI < m_vPreviewMissing.size(); l_nI++)
-        std::fprintf(stderr, "[anim] sprite '%s' is not in the atlas\n", m_vPreviewMissing[l_nI].c_str());
+    if (!m_oPreviews.m_oPreviewPlayer.f_Showing() || !m_oPreviews.m_spPreviewAnim) return;
+    const size_t l_nKnown = m_oPreviews.m_vPreviewMissing.size();
+    toms::anim::f_Evaluate(*m_oPreviews.m_oPreviewPlayer.f_Clip(), m_oPreviews.m_oPreviewPlayer.f_PoseTime(), m_oPreviews.m_vPreviewPoses);
+    m_oPreviews.m_oPreviewDraws.f_Clear();
+    toms::anim::f_AppendDraws(*m_oPreviews.m_oPreviewPlayer.f_Clip(), m_oPreviews.m_vPreviewPoses, m_oPreviews.m_spPreviewAnim->f_Atlases(),
+                            toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f), nullptr, m_oPreviews.m_oPreviewDraws, &m_oPreviews.m_vPreviewMissing);
+    m_oPreviews.m_oPreviewDraws.f_Submit(m_pRen);
+    for (size_t l_nI = l_nKnown; l_nI < m_oPreviews.m_vPreviewMissing.size(); l_nI++)
+        std::fprintf(stderr, "[anim] sprite '%s' is not in the atlas\n", m_oPreviews.m_vPreviewMissing[l_nI].c_str());
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -420,8 +413,8 @@ void cGame::f_DrawDebugOverlay() {
     ImGui::Separator();
     {
         toms::sGameplayDebugFrame l_oF;   // the view's settings (the same rows as System > Debug: gameplay)
-        l_oF.m_bFirstPerson = m_bFirstPerson;
-        l_oF.m_fBackNow = m_fFpBackNow;
+        l_oF.m_bFirstPerson = m_oWalk.m_bFirstPerson;
+        l_oF.m_fBackNow = m_oWalk.m_fFpBackNow;
         m_oGameplayDebug.f_DrawControls(l_oF);
     }
     ImGui::Separator();

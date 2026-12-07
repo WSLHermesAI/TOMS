@@ -6,7 +6,7 @@
 //   - skills (special_moves.json): a weapon's ultimate or a monster's special guard play, run as demo -> play -> finish;
 //   - the training ground: a card spent for fights in a row with more EXP and weapon wins.
 #include "res_keys.h"
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
@@ -18,8 +18,8 @@ using namespace toms::game_detail;
 // ---- each weapon's own play ----
 
 toms::ePlayType cGame::f_BattlePlayType() const {
-    if (!m_strPlayOverride.empty() && m_strPlayOverride != "weapon") return toms::f_PlayTypeFromString(m_strPlayOverride);
-    return toms::f_PlayTypeFromString(m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strPlay);
+    if (!m_oScenario.m_strPlayOverride.empty() && m_oScenario.m_strPlayOverride != "weapon") return toms::f_PlayTypeFromString(m_oScenario.m_strPlayOverride);
+    return toms::f_PlayTypeFromString(m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strPlay);
 }
 
 glm::vec4 cGame::f_TouchArea() const {
@@ -34,7 +34,7 @@ glm::vec4 cGame::f_TouchArea() const {
     // the weapon's "around" (weapon_play.json): "between": halfway between the hero and the monster he aims at, over their
     // heads (the bow, the owner 2026-11-23: "around the center"); "monster": round the monster aimed at (the staff, the
     // owner 2026-11-23: "show around the monster, not above the player"); else over the hero's head
-    const std::string l_strAround = m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strAround;
+    const std::string l_strAround = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strAround;
     if (l_strAround == toms::around::g_pszCenter) {   // the middle of the screen, as wide as fits (the staff, the owner, 2026-11-27)
         const float l_fAw = std::min(560.0f, l_fW - 2.0f * l_fMargin);
         const float l_fAh = std::min(340.0f, std::max(120.0f, l_fH - 170.0f - 2.0f * l_fTop));
@@ -79,7 +79,7 @@ toms::sTouchPlaySettings cGame::f_TouchSettingsFor(toms::ePlayType l_eType) cons
     l_oS.m_iSpinTimeMs += l_iDex * l_oS.m_iDexWindowMs;     // a spin's time (22 §4)
     if (l_eType == toms::ePlayType::ePULL_RELEASE) {   // the long bow (docs/gameplay/26): its line's growth by level, DEX and STR into its rings
         const std::string l_strKey = m_oGear.f_WeaponKey();
-        l_oS.m_fBowGrowPerSec = m_oWeaponPlay.f_Get(l_strKey).f_AimGrowAt(m_oWeaponLevels.f_Level(l_strKey));
+        l_oS.m_fBowGrowPerSec = m_oTuning.m_oWeaponPlay.f_Get(l_strKey).f_AimGrowAt(m_oWeaponLevels.f_Level(l_strKey));
         if (l_oS.m_fBowGrowPerSec > 0.0f) {
             const float l_fDex = (float)std::max(0, f_AttrValue("dex")), l_fStr = (float)std::max(0, f_AttrValue("str"));
             l_oS.m_fBowRingScale = 1.0f + l_oS.m_v2BowDex.x * l_fDex / (l_fDex + l_oS.m_v2BowDex.y);
@@ -100,7 +100,7 @@ void cGame::f_ArmTouchPlay(bool l_bUltimate, int l_iPoints) {
     toms::sTouchPlaySettings l_oS = f_TouchSettingsFor(l_eType);
     if (toms::f_IsSwipePlay(l_eType)) {   // the level's gesture prompts take the last places (17 §4.2)
         const std::string l_strKey = m_oGear.f_WeaponKey();
-        const std::vector<std::string> l_vShapes = m_oWeaponPlay.f_Get(l_strKey).f_SwipeCuesAt(m_oWeaponLevels.f_Level(l_strKey));
+        const std::vector<std::string> l_vShapes = m_oTuning.m_oWeaponPlay.f_Get(l_strKey).f_SwipeCuesAt(m_oWeaponLevels.f_Level(l_strKey));
         l_oS.m_vSliceCues.assign((size_t)l_iPoints, l_eType == toms::ePlayType::eSWIPE_GESTURE ? toms::gesture::g_pszV : toms::gesture::g_pszWay);
         for (size_t l_nK = 0; l_nK < l_vShapes.size() && l_nK < l_oS.m_vSliceCues.size(); l_nK++) l_oS.m_vSliceCues[l_oS.m_vSliceCues.size() - l_vShapes.size() + l_nK] = l_vShapes[l_nK];
         if (l_eType == toms::ePlayType::eSWIPE_CHAIN)   // all shown at once (the memory blade): each shape adds its drawing time
@@ -109,7 +109,7 @@ void cGame::f_ArmTouchPlay(bool l_bUltimate, int l_iPoints) {
                 if (l_it != l_oS.m_mapCueExtraMs.end()) l_oS.m_iChainTimeMs += l_it->second;
             }
         if (l_eType == toms::ePlayType::eSWIPE_RECALL) {   // the memory blade's timing by its level (weapon_play.json "recall", 22 §2)
-            const toms::sWeaponPlay::sRecall l_oR = m_oWeaponPlay.f_Get(l_strKey).f_RecallAt(m_oWeaponLevels.f_Level(l_strKey));
+            const toms::sWeaponPlay::sRecall l_oR = m_oTuning.m_oWeaponPlay.f_Get(l_strKey).f_RecallAt(m_oWeaponLevels.f_Level(l_strKey));
             const int l_iDexMs = l_oS.m_iRecallAnswerMs - m_oTouchSettings.m_iRecallAnswerMs;   // (what DEX added above)
             if (l_oR.m_iShowMs >= 0) l_oS.m_iRecallShowMs = l_oR.m_iShowMs;
             if (l_oR.m_iAnswerMs >= 0) l_oS.m_iRecallAnswerMs = l_oR.m_iAnswerMs + l_iDexMs;
@@ -120,49 +120,49 @@ void cGame::f_ArmTouchPlay(bool l_bUltimate, int l_iPoints) {
     if (l_eType == toms::ePlayType::eSEQUENCE_CLICK) {   // the circles as a symbol, by the weapon's level (data/circle_symbols.json)
         const std::string l_strKey = m_oGear.f_WeaponKey();
         const int l_iLv = m_oWeaponLevels.f_Level(l_strKey);
-        l_oS.m_vCircleSymbol = m_oCircleSymbols.f_Pick(l_strKey, l_iLv, l_iPoints, m_oPlayRng, nullptr, &l_oS.m_vCircleTimesMs);
+        l_oS.m_vCircleSymbol = m_oTuning.m_oCircleSymbols.f_Pick(l_strKey, l_iLv, l_iPoints, m_oPlayRng, nullptr, &l_oS.m_vCircleTimesMs);
         if (!m_vDebugSymbolPoints.empty()) {   // the battle editor's Try: its symbol, with as many circles as it has
             l_iPoints = (int)m_vDebugSymbolPoints.size();
             l_oS.m_vCircleSymbol = m_vDebugSymbolPoints;
             l_oS.m_vCircleTimesMs = m_vDebugSymbolTimesMs.size() == m_vDebugSymbolPoints.size() ? m_vDebugSymbolTimesMs : std::vector<int>();
         }
     }
-    m_v4TouchArmedArea = f_TouchArea();
-    m_oCs.m_oTouch.f_Start(l_eType, l_iPoints, l_bUltimate, m_v4TouchArmedArea, (uint32_t)m_oPlayRng(), l_oS);   // new places and order each attack
+    m_oBView.m_v4TouchArmedArea = f_TouchArea();
+    m_oCs.m_oTouch.f_Start(l_eType, l_iPoints, l_bUltimate, m_oBView.m_v4TouchArmedArea, (uint32_t)m_oPlayRng(), l_oS);   // new places and order each attack
     m_oCs.m_iPlayDealt = 0;
-    if (!m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_bComboKeep) m_oCs.m_iComboCount = 0;   // a new attack, a new combo (the bow's goes on)
+    if (!m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_bComboKeep) m_oCs.m_iComboCount = 0;   // a new attack, a new combo (the bow's goes on)
     m_oCs.m_bTouchPaid = l_bUltimate;   // the ultimate costs no stamina and runs at once with a full charge
     m_oCs.m_fTouchCharge = l_bUltimate ? 1.0f : 0.0f;
     if (!l_bUltimate && m_oCs.m_oTouch.f_Started()) {   // the sword and the staff start by themselves: the attack starts now
         m_oCs.m_bTouchPaid = true;
         m_oCs.m_fTouchCharge = f_ComboCharge();
-        if (m_oCs.m_ePace == toms::ePace::Stamina) m_oCs.m_fStamina = std::max(0.0f, m_oCs.m_fStamina - (float)m_oPaceSettings.m_iAttackCost);
+        if (m_oCs.m_ePace == toms::ePace::Stamina) m_oCs.m_fStamina = std::max(0.0f, m_oCs.m_fStamina - (float)m_oTuning.m_oPaceSettings.m_iAttackCost);
     }
-    m_bTouchHeld = false;
+    m_oBView.m_bTouchHeld = false;
 }
 
 void cGame::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) {
-    if (f_MomentOn()) { m_bTouchHeld = false; m_oAttackMoment.f_Pointer(l_iPhase, l_fX, l_fY); return; }   // a monster attack's beat: the finger answers it, no attack (27 §2.2)
-    if (m_oCs.m_iIntroFoeFire >= 0) { m_bTouchHeld = false; return; }   // a monster is about to attack: no attack now (the owner, 2026-11-27)
+    if (f_MomentOn()) { m_oBView.m_bTouchHeld = false; m_oAttackMoment.f_Pointer(l_iPhase, l_fX, l_fY); return; }   // a monster attack's beat: the finger answers it, no attack (27 §2.2)
+    if (m_oCs.m_iIntroFoeFire >= 0) { m_oBView.m_bTouchHeld = false; return; }   // a monster is about to attack: no attack now (the owner, 2026-11-27)
     if (l_iPhase == 0 && f_CellIntroOn()) return;   // no new press while everything waits; a pull already held can still let go
-    if (f_HeroDown()) { m_bTouchHeld = false; return; }   // knocked down (f_KnockDownHero): his play was stopped, nothing new
-    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || !m_oCs.m_oTouch.f_Running()) { m_bTouchHeld = false; return; }
+    if (f_HeroDown()) { m_oBView.m_bTouchHeld = false; return; }   // knocked down (f_KnockDownHero): his play was stopped, nothing new
+    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || !m_oCs.m_oTouch.f_Running()) { m_oBView.m_bTouchHeld = false; return; }
     if (m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_ePhase != sCombatState::sSkillRun::ePhase::Play) return;   // a move's show: watch it
-    if (l_iPhase == 0 && !m_oCs.m_oTouch.f_Started() && m_oCs.m_ePace == toms::ePace::Stamina && m_oCs.m_fStamina < (float)m_oPaceSettings.m_iAttackCost) {
-        m_oCs.m_strLog = m_oLocale.f_Tr(toms::text::g_pszBattleNoStamina);   // the stamina pace: starting an attack costs it (13 §6.3)
+    if (l_iPhase == 0 && !m_oCs.m_oTouch.f_Started() && m_oCs.m_ePace == toms::ePace::Stamina && m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iAttackCost) {
+        m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszNoStamina);   // the stamina pace: starting an attack costs it (13 §6.3)
         m_oAudio.f_Play(toms::key::g_pszSfxDeny);
         return;
     }
-    if (l_iPhase == 0) m_bTouchHeld = true;
-    else if (!m_bTouchHeld) return;   // a press that began on a button, or before the play
-    if (l_iPhase == 2) m_bTouchHeld = false;
+    if (l_iPhase == 0) m_oBView.m_bTouchHeld = true;
+    else if (!m_oBView.m_bTouchHeld) return;   // a press that began on a button, or before the play
+    if (l_iPhase == 2) m_oBView.m_bTouchHeld = false;
     const int l_iIndex = m_oCs.m_oTouch.f_Index(), l_iHits = m_oCs.m_oTouch.f_Result().m_iHits;
     const bool l_bWasStarted = m_oCs.m_oTouch.f_Started();
     m_oCs.m_oTouch.f_Pointer(l_iPhase, l_fX, l_fY);
     if (m_oCs.m_oTouch.f_Started() && !l_bWasStarted && !m_oCs.m_bTouchPaid) {   // the bow's first pull: the attack starts (07 §4)
         m_oCs.m_bTouchPaid = true;
         m_oCs.m_fTouchCharge = f_ComboCharge();
-        if (m_oCs.m_ePace == toms::ePace::Stamina) m_oCs.m_fStamina = std::max(0.0f, m_oCs.m_fStamina - (float)m_oPaceSettings.m_iAttackCost);
+        if (m_oCs.m_ePace == toms::ePace::Stamina) m_oCs.m_fStamina = std::max(0.0f, m_oCs.m_fStamina - (float)m_oTuning.m_oPaceSettings.m_iAttackCost);
     }
     f_TouchPlayed(l_iIndex, l_iHits);
 }
@@ -172,11 +172,11 @@ void cGame::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) {
 // 2026-11-27: "the red target and the aim line become weird ... make the aim line to the red target still attackable").
 void cGame::f_FollowBowPlay() {
     toms::cTouchPlay& l_oP = m_oCs.m_oTouch;
-    if (!m_oCs.m_bActive || !l_oP.f_Running() || l_oP.f_Type() != toms::ePlayType::ePULL_RELEASE || m_oCs.m_oSkill.m_bOn || !m_bBattleBoxesKnown) return;
+    if (!m_oCs.m_bActive || !l_oP.f_Running() || l_oP.f_Type() != toms::ePlayType::ePULL_RELEASE || m_oCs.m_oSkill.m_bOn || !m_oBView.m_bBattleBoxesKnown) return;
     const glm::vec4 l_v4A = f_TouchArea();
-    if (std::fabs(l_v4A.x - m_v4TouchArmedArea.x) + std::fabs(l_v4A.y - m_v4TouchArmedArea.y) + std::fabs(l_v4A.z - m_v4TouchArmedArea.z) + std::fabs(l_v4A.w - m_v4TouchArmedArea.w) > 0.5f) {
+    if (std::fabs(l_v4A.x - m_oBView.m_v4TouchArmedArea.x) + std::fabs(l_v4A.y - m_oBView.m_v4TouchArmedArea.y) + std::fabs(l_v4A.z - m_oBView.m_v4TouchArmedArea.z) + std::fabs(l_v4A.w - m_oBView.m_v4TouchArmedArea.w) > 0.5f) {
         l_oP.f_FollowArea(l_v4A);
-        m_v4TouchArmedArea = l_v4A;
+        m_oBView.m_v4TouchArmedArea = l_v4A;
     }
     if (l_oP.f_GrowMode()) l_oP.f_SetBowOrigin(f_WeaponPoint());
 }
@@ -187,8 +187,8 @@ void cGame::f_StepTouchPlay(int l_iDtMs) {
     m_oCs.m_oTouch.f_Update(l_iDtMs);
     {   // the long bow's line has reached the target's distance: a click, steer now (26 §4)
         const bool l_bStopped = m_oCs.m_oTouch.f_GrowMode() && m_oCs.m_oTouch.f_Aiming() && m_oCs.m_oTouch.f_AimStopped();
-        if (l_bStopped && !m_bBowStopHeard) m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick, 1.4f, 0.6f);
-        m_bBowStopHeard = l_bStopped;
+        if (l_bStopped && !m_oBView.m_bBowStopHeard) m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick, 1.4f, 0.6f);
+        m_oBView.m_bBowStopHeard = l_bStopped;
     }
     f_BowGather(l_iDtMs);
     f_TouchPlayed(l_iIndex, l_iHits);
@@ -198,9 +198,9 @@ void cGame::f_StepTouchPlay(int l_iDtMs) {
 // pop; then they come back one by one, each with a soft note.
 void cGame::f_WandCues() {
     const toms::cTouchPlay& l_oP = m_oCs.m_oTouch;
-    if (l_oP.f_Type() != toms::ePlayType::eSEQUENCE_CLICK || !l_oP.f_Running() || m_oCs.m_oSkill.m_bOn) { m_oWandSeen = sWandSeen{}; return; }
-    if (l_oP.f_ClockMs() < m_oWandSeen.m_iClockMs) m_oWandSeen = sWandSeen{};   // a new play
-    m_oWandSeen.m_iClockMs = l_oP.f_ClockMs();
+    if (l_oP.f_Type() != toms::ePlayType::eSEQUENCE_CLICK || !l_oP.f_Running() || m_oCs.m_oSkill.m_bOn) { m_oBView.m_oWandSeen = sWandSeen{}; return; }
+    if (l_oP.f_ClockMs() < m_oBView.m_oWandSeen.m_iClockMs) m_oBView.m_oWandSeen = sWandSeen{};   // a new play
+    m_oBView.m_oWandSeen.m_iClockMs = l_oP.f_ClockMs();
     const auto& l_vC = l_oP.f_Circles();
     const int l_iN = (int)l_vC.size();
     const nlohmann::json l_jW = f_FeelFx().value(toms::field::g_pszWand, nlohmann::json::object());
@@ -210,41 +210,41 @@ void cGame::f_WandCues() {
     const int l_iPhase = (int)l_oP.f_CirclePhase();
     if (l_oP.f_CirclePhase() == toms::cTouchPlay::eCirclePhase::Count) {
         const int l_iLit = l_oP.f_CirclesLit();
-        for (int l_iK = m_oWandSeen.m_iLit; l_iK < l_iLit && l_iK < l_iN; l_iK++) {
+        for (int l_iK = m_oBView.m_oWandSeen.m_iLit; l_iK < l_iLit && l_iK < l_iN; l_iK++) {
             const int l_iTier = 1 + (l_iN > 1 ? l_iK * (l_iTiers - 1) / (l_iN - 1) : 0);
             f_PlayBattleFxAt("wand_hint_" + std::to_string(l_iTier), l_vC[(size_t)l_iK].m_fX, l_vC[(size_t)l_iK].m_fY, true, 0, 1.0f + 0.08f * (float)l_iK);
             m_oAudio.f_Play(l_jW.value(toms::field::g_pszHintSound, std::string(toms::key::g_pszSfxWandHint)), l_fnPitch(l_iK), 0.8f);
         }
-        m_oWandSeen.m_iLit = std::max(m_oWandSeen.m_iLit, l_iLit);
-    } else if (m_oWandSeen.m_iPhase == (int)toms::cTouchPlay::eCirclePhase::Count) {   // the count is over: all go at once
+        m_oBView.m_oWandSeen.m_iLit = std::max(m_oBView.m_oWandSeen.m_iLit, l_iLit);
+    } else if (m_oBView.m_oWandSeen.m_iPhase == (int)toms::cTouchPlay::eCirclePhase::Count) {   // the count is over: all go at once
         for (const toms::cTouchPlay::sCircle& l_oC : l_vC) f_PlayBattleFxAt("wand_vanish", l_oC.m_fX, l_oC.m_fY, true);
         m_oAudio.f_Play(l_jW.value(toms::field::g_pszVanishSound, std::string(toms::key::g_pszSfxWandVanish)));
     }
     if (l_oP.f_CirclePhase() == toms::cTouchPlay::eCirclePhase::Tap) {
         const int l_iShown = l_oP.f_CirclesShown();
-        for (int l_iK = m_oWandSeen.m_iShown; l_iK < l_iShown && l_iK < l_iN; l_iK++) {
+        for (int l_iK = m_oBView.m_oWandSeen.m_iShown; l_iK < l_iShown && l_iK < l_iN; l_iK++) {
             f_PlayBattleFxAt("wand_return", l_vC[(size_t)l_iK].m_fX, l_vC[(size_t)l_iK].m_fY, true);
             m_oAudio.f_Play(l_jW.value(toms::field::g_pszHintSound, std::string(toms::key::g_pszSfxWandHint)), l_fnPitch(l_iK) * 2.0f, 0.35f);
         }
-        m_oWandSeen.m_iShown = std::max(m_oWandSeen.m_iShown, l_iShown);
+        m_oBView.m_oWandSeen.m_iShown = std::max(m_oBView.m_oWandSeen.m_iShown, l_iShown);
     }
-    m_oWandSeen.m_iPhase = l_iPhase;
+    m_oBView.m_oWandSeen.m_iPhase = l_iPhase;
 }
 
 // The bow's pull (docs/gameplay/20 §4): particles drawn into the arrow, more and faster as the charge grows, with a rising hum.
 void cGame::f_BowGather(int l_iDtMs) {
     const toms::cTouchPlay& l_oP = m_oCs.m_oTouch;
-    if (l_oP.f_Type() != toms::ePlayType::ePULL_RELEASE || !l_oP.f_Aiming() || m_oCs.m_oSkill.m_bOn) { m_iBowGatherMs = 0; m_iBowGatherBeats = 0; return; }
+    if (l_oP.f_Type() != toms::ePlayType::ePULL_RELEASE || !l_oP.f_Aiming() || m_oCs.m_oSkill.m_bOn) { m_oBView.m_iBowGatherMs = 0; m_oBView.m_iBowGatherBeats = 0; return; }
     const nlohmann::json l_jB = f_FeelFx().value(toms::field::g_pszBow, nlohmann::json::object());
     const int l_iEvery = std::max(30, l_jB.value(toms::field::g_pszGatherEveryMs, 90));
-    m_iBowGatherMs += l_iDtMs;
-    while (m_iBowGatherMs >= l_iEvery) {
-        m_iBowGatherMs -= l_iEvery;
+    m_oBView.m_iBowGatherMs += l_iDtMs;
+    while (m_oBView.m_iBowGatherMs >= l_iEvery) {
+        m_oBView.m_iBowGatherMs -= l_iEvery;
         const float l_fCh = l_oP.f_Charge();
         const int l_iTier = l_fCh < 0.34f ? 1 : l_fCh < 0.67f ? 2 : 3;
         const glm::vec2 l_v2W = f_WeaponPoint();
         f_PlayBattleFxAt("bow_gather_" + std::to_string(l_iTier), l_v2W.x, l_v2W.y, false, 0, 0.8f + 0.6f * l_fCh);
-        if (m_iBowGatherBeats++ % 3 == 0) m_oAudio.f_Play(l_jB.value(toms::field::g_pszChargeSound, std::string(toms::key::g_pszSfxBowCharge)), 0.8f + 0.9f * l_fCh, 0.5f);
+        if (m_oBView.m_iBowGatherBeats++ % 3 == 0) m_oAudio.f_Play(l_jB.value(toms::field::g_pszChargeSound, std::string(toms::key::g_pszSfxBowCharge)), 0.8f + 0.9f * l_fCh, 0.5f);
     }
 }
 
@@ -307,7 +307,7 @@ void cGame::f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore) {
     l_oR.m_fCharge = l_eType == toms::ePlayType::ePULL_RELEASE ? m_oCs.m_oTouch.f_ShotCharge() : m_oCs.m_fTouchCharge;   // the bow: its pull's charge
     if (l_eType == toms::ePlayType::ePULL_RELEASE) l_oR.m_fShotMul = m_oCs.m_oTouch.f_ShotMul();   // the long bow: how close to the middle
     if (toms::f_IsSwipePlay(l_eType)) {   // the commands cut: their kinds' worth on average (the memory blade's circles and squares)
-        const toms::sWeaponPlay& l_oWp = m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());
+        const toms::sWeaponPlay& l_oWp = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());
         const auto& l_vMarks = m_oCs.m_oTouch.f_Marks();
         float l_fSum = 0.0f;
         int l_iCut = 0;
@@ -321,21 +321,21 @@ void cGame::f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore) {
 int cGame::f_NormalHitDamage(int l_iFoe) const {
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)std::clamp(l_iFoe, 0, (int)m_oCs.m_vFoes.size() - 1)];
     const int l_iBaseHit = std::max(1, f_EffectiveAtk() - (int)std::lround(l_oF.m_oEnemy.m_iDef * l_oF.m_fDefMul));
-    return toms::f_ComputeAttackDamage(l_iBaseHit, 100.0f, toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_mapEquipmentDefs));
+    return toms::f_ComputeAttackDamage(l_iBaseHit, 100.0f, toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs));
 }
 
 // An answer's attack clip, started again each time, so every cut and every spell shows (17 I1); the play's end keeps its big clip.
 void cGame::f_PlayAnswerClip() {
     if (!f_BattleRigReady()) return;
     const toms::sComboTier* l_pTier = f_ComboTier();
-    const bool l_bHas = l_pTier && m_upPlayerView && !l_pTier->m_strClip.empty() && m_upPlayerView->f_Has(l_pTier->m_strClip);
+    const bool l_bHas = l_pTier && m_oBView.m_upPlayerView && !l_pTier->m_strClip.empty() && m_oBView.m_upPlayerView->f_Has(l_pTier->m_strClip);
     f_SetBattleRigState(toms::state::g_pszAttack, true, l_bHas ? l_pTier->m_strClip : std::string());
 }
 
-const toms::sComboTier* cGame::f_ComboTier() const { return m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_ComboTierAt(m_oCs.m_iComboCount); }
+const toms::sComboTier* cGame::f_ComboTier() const { return m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_ComboTierAt(m_oCs.m_iComboCount); }
 
 void cGame::f_ComboWord() {
-    if (m_oCs.m_iComboCount >= 2) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleWordCombo), toms::field::g_pszN, std::to_string(m_oCs.m_iComboCount)), -1, toms::pop_style::g_pszChain);
+    if (m_oCs.m_iComboCount >= 2) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordCombo), toms::field::g_pszN, std::to_string(m_oCs.m_iComboCount)), -1, toms::pop_style::g_pszChain);
 }
 
 // One swipe or tap of a free mode (17 §5): a hit at once, of the move's hitDamage times a normal attack. True: the fight is won.
@@ -352,7 +352,7 @@ bool cGame::f_FreeHit(const toms::cTouchPlay::sHit& l_oH) {
     f_DamageFoe(l_iT, l_iDmg);
     if (!m_oCs.m_bActive) return true;
     if (!m_oCs.m_vFoes[(size_t)l_iT].f_Down()) return false;
-    const std::string l_strWin = f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg));
+    const std::string l_strWin = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg));
     if (!toms::f_AllDown(m_oCs.f_FoeHp())) {   // another stands: the target moves on and the move goes on
         f_AfterPlayerHit(std::string(), l_strWin);
         return false;
@@ -381,14 +381,14 @@ void cGame::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     }
     float l_fCueX = 1.0f;   // a harder command hits harder (weapon_play.json cueDamage)
     if (toms::f_IsSwipePlay(m_oCs.m_oTouch.f_Type()) && l_oH.m_iOrder >= 0 && l_oH.m_iOrder < m_oCs.m_oTouch.f_Points())
-        l_fCueX = m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_CueDamage(m_oCs.m_oTouch.f_CueKind(l_oH.m_iOrder));
+        l_fCueX = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_CueDamage(m_oCs.m_oTouch.f_CueKind(l_oH.m_iOrder));
     int l_iDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * 0.5f * l_fShare * l_fCueX * (l_oH.m_bPerfect ? 1.3f : 1.0f) * l_oF.m_fStaggerDamage);
     l_iDmg = std::max(1, l_iDmg);
     m_oCs.m_iPlayDealt += l_iDmg;
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "answer");
     if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx()) {
         if (m_oCs.m_oTouch.f_Type() == toms::ePlayType::eSEQUENCE_CLICK) f_PlayBattleFxAt(l_pFx->m_strRelease, l_oH.m_fX, l_oH.m_fY, true);   // the spell leaves the circle
-        const toms::sComboTier* l_pHitTier = m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_ComboTierAt(m_oCs.m_iComboCount + 1);
+        const toms::sComboTier* l_pHitTier = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_ComboTierAt(m_oCs.m_iComboCount + 1);
         f_PlayBattleFx(l_pHitTier && !l_pHitTier->m_strFx.empty() ? l_pHitTier->m_strFx : l_pFx->m_strHit, l_iT);
     }
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -418,13 +418,13 @@ void cGame::f_StopOwnAttack() {
 
 // ---- the monsters' rhythm and the "!" (16 §4) ----
 
-int cGame::f_MoveWarnMs(const toms::sMoveDef& l_oM) const { return l_oM.m_iWarnMs >= 0 ? l_oM.m_iWarnMs : m_oGuard.m_iWarnMs; }
+int cGame::f_MoveWarnMs(const toms::sMoveDef& l_oM) const { return l_oM.m_iWarnMs >= 0 ? l_oM.m_iWarnMs : m_oTuning.m_oGuard.m_iWarnMs; }
 
 bool cGame::f_FoeWarning(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return false;
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     if (!m_oCs.m_bActive || l_oF.f_Down() || l_oF.m_iStaggerMs > 0) return false;
-    const toms::sMoveDef& l_oM = m_oMoves.f_Get(l_oF.m_strMove);
+    const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
     if (l_oM.m_eKind == toms::eMoveKind::Guard) return false;
     const int l_iWarn = f_MoveWarnMs(l_oM);
     if (l_oF.m_iVolleyHit > 0) return l_oF.m_iVolleyMs <= l_iWarn;
@@ -434,7 +434,7 @@ bool cGame::f_FoeWarning(int l_iFoe) const {
 // ---- skills (16 §6; special_moves.json) ----
 
 glm::vec2 cGame::f_SkillCentre() const {
-    const glm::vec4 l_v4P = m_v4PlayerBox, l_v4F = f_FighterBox(std::clamp(m_oCs.m_iTarget, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1)));
+    const glm::vec4 l_v4P = m_oBView.m_v4PlayerBox, l_v4F = f_FighterBox(std::clamp(m_oCs.m_iTarget, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1)));
     return {(l_v4P.x + l_v4P.z * 0.5f + l_v4F.x + l_v4F.z * 0.5f) * 0.5f, std::max(l_v4P.y + l_v4P.w, l_v4F.y + l_v4F.w) - 10.0f};
 }
 
@@ -505,7 +505,7 @@ void cGame::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v2At) {
     } else if (l_oB.m_strWhat == "intro") {   // the special attack's introduction (22 §4.2): its maker's banner, the label, the name typed in
         m_oCs.m_iHeroIntroMs = m_oCs.m_iHeroIntroMsMax = l_oB.m_iMs > 0 ? l_oB.m_iMs : 1600;
         m_oCs.m_iIntroOwner = m_oCs.m_oSkill.m_iOwner;
-        m_oCs.m_strHeroIntroLabel = !l_oB.m_strText.empty() ? l_oB.m_strText : m_oCs.m_oSkill.m_iOwner < 0 ? std::string(toms::text::g_pszBattleUltimateLabel) : std::string(toms::text::g_pszBattleFoeSpecialLabel);
+        m_oCs.m_strHeroIntroLabel = !l_oB.m_strText.empty() ? l_oB.m_strText : m_oCs.m_oSkill.m_iOwner < 0 ? std::string(toms::BATTLE_TEXT::g_pszUltimateLabel) : std::string(toms::BATTLE_TEXT::g_pszFoeSpecialLabel);
         m_oCs.m_strIntroName = f_SkillName();
     } else if (l_oB.m_strWhat == "name") {
         f_ShowBanner(f_SkillName(), toms::banner::g_pszUltimate, l_oB.m_iMs > 0 ? l_oB.m_iMs : 1400);
@@ -523,7 +523,7 @@ void cGame::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v2At) {
     } else if (l_oB.m_strWhat == "clip") {
         if (m_oCs.m_oSkill.m_iOwner >= 0) f_FoeLook(l_iT, l_oB.m_strClip);   // a monster's move: its own look's state (its clip, else the shared one)
         else if (f_BattleRigReady()) {
-            const bool l_bHas = m_upPlayerView && !l_oB.m_strClip.empty() && m_upPlayerView->f_Has(l_oB.m_strClip);
+            const bool l_bHas = m_oBView.m_upPlayerView && !l_oB.m_strClip.empty() && m_oBView.m_upPlayerView->f_Has(l_oB.m_strClip);
             f_SetBattleRigState(toms::state::g_pszAttack, true, l_bHas ? l_oB.m_strClip : std::string(), l_oB.m_fSpeed);
         }
     } else if (l_oB.m_strWhat == "hits") {   // the finish's hits share the move's damage (set when the finish began)
@@ -582,7 +582,7 @@ void cGame::f_UpdateSkill(int l_iDtMs) {
             l_v4Area = glm::vec4(l_v2C.x - l_oTs.m_fSpinRadius, l_v2C.y - l_oTs.m_fSpinRadius, 2.0f * l_oTs.m_fSpinRadius, 2.0f * l_oTs.m_fSpinRadius);
         }
         m_oCs.m_oTouch.f_Start(l_eType, l_oD.m_oPlay.m_iPoints, true, l_v4Area, (uint32_t)m_oPlayRng(), l_oTs);
-        m_bTouchHeld = false;
+        m_oBView.m_bTouchHeld = false;
         l_oS.m_ePhase = P::Play;
         l_oS.m_iPhaseMs = 0;
         return;
@@ -617,7 +617,7 @@ void cGame::f_UpdateSkill(int l_iDtMs) {
             const float l_fMoveX = l_oD.m_oPlay.m_vTurnDamage.empty() ? l_oD.m_fDamage   // the Taichi: x by the turns done
                                                                          : toms::f_TurnDamage(l_oD.m_oPlay, m_oCs.m_oTouch.f_Result().m_iHits);
             l_oS.m_iHitDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fMoveX * l_oS.m_fShare * l_fStagger);
-            if (l_oS.m_fShare <= 0.0f) f_PopWord(m_oLocale.f_Tr(toms::text::g_pszBattleMoveDefaultMiss), -1, toms::pop_style::g_pszMoveMiss);
+            if (l_oS.m_fShare <= 0.0f) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszMoveDefaultMiss), -1, toms::pop_style::g_pszMoveMiss);
         }
         const bool l_bFull0 = l_oS.m_fShare >= 1.0f;   // a finish beat may be for the full play only, or the partial one (22 §3)
         if (l_oS.m_iOwner < 0) f_HeroShout(l_bFull0 ? "full" : l_oS.m_fShare > 0.0f ? "partial" : "fizzle");
@@ -630,7 +630,7 @@ void cGame::f_UpdateSkill(int l_iDtMs) {
     if (l_oS.m_pRain && l_oS.m_iRainLeft > 0) {   // a shot goes up, its projectile falls on the monster (the bow's meteors)
         for (l_oS.m_iRainMs -= l_iDtMs; l_oS.m_iRainMs <= 0 && l_oS.m_iRainLeft > 0; l_oS.m_iRainMs += std::max(30, l_oS.m_iHitGapMs)) {
             l_oS.m_iRainLeft--;
-            if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_upPlayerView && m_upPlayerView->f_Has(l_oS.m_strHitClip))
+            if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_oS.m_strHitClip))
                 f_SetBattleRigState(toms::state::g_pszAttack, true, l_oS.m_strHitClip, l_oS.m_fHitClipSpeed);
             if (!l_oS.m_strHitFx.empty()) f_PlayBattleFx(l_oS.m_strHitFx, -1);
             f_LaunchRain(*l_oS.m_pRain, m_oCs.m_iTarget);
@@ -644,7 +644,7 @@ void cGame::f_UpdateSkill(int l_iDtMs) {
             const int l_iT = m_oCs.m_iTarget;
             if (l_iT < 0 || l_iT >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iT].f_Down()) { l_oS.m_iHitsLeft = 0; break; }
             if (!l_oS.m_pRain) {   // (with projectiles, the shot went up at its launch)
-                if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_upPlayerView && m_upPlayerView->f_Has(l_oS.m_strHitClip))
+                if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_oS.m_strHitClip))
                     f_SetBattleRigState(toms::state::g_pszAttack, true, l_oS.m_strHitClip, l_oS.m_fHitClipSpeed);   // a shot per hit, from its start
                 if (!l_oS.m_strHitFx.empty()) f_PlayBattleFx(l_oS.m_strHitFx, -1);
             }
@@ -656,7 +656,7 @@ void cGame::f_UpdateSkill(int l_iDtMs) {
             if (m_oCs.m_vFoes[(size_t)l_iT].f_Down()) {   // it fell: the rest of the show is cut short
                 const int l_iDmg = l_oS.m_iHitDmg;
                 f_EndSkill();   // (resets cs.skill, so s with it)
-                f_AfterPlayerHit(std::string(), f_TrParam(m_oLocale.f_Tr(toms::text::g_pszBattleCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg)));
+                f_AfterPlayerHit(std::string(), f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg)));
                 return;
             }
         }
@@ -668,7 +668,7 @@ void cGame::f_UpdateSkill(int l_iDtMs) {
 // this, See my power ... more excited when it succeeds; when not all match a meme sound"): one line at random from
 // battle.json "heroVoice" "full" / "partial" / "fizzle" (sound keys, resources.json), at its "volume".
 void cGame::f_HeroShout(const std::string& l_strOutcome) {
-    const nlohmann::json l_jV = m_jBattleJson.value(toms::field::g_pszHeroVoice, nlohmann::json::object());
+    const nlohmann::json l_jV = m_oTuning.m_jBattleJson.value(toms::field::g_pszHeroVoice, nlohmann::json::object());
     if (l_jV.value(toms::field::g_pszOff, false)) return;
     const nlohmann::json l_jPool = l_jV.value(l_strOutcome, nlohmann::json::array());
     if (!l_jPool.is_array() || l_jPool.empty()) return;
@@ -707,13 +707,13 @@ void cGame::f_EndSkill() {
     if (l_oS.m_iOwner < 0) {   // the player's move: counted like an attack (the grade, the chain), then the cooldown
         m_oCs.m_bUltimate = false;
         m_oCs.m_iAttacksDone++;
-        if (l_oS.m_fShare >= 1.0f) { m_oCs.m_iPerfects++; m_oCs.m_iChain = std::min(m_oFeel.m_iChainMax, m_oCs.m_iChain + 1); }
+        if (l_oS.m_fShare >= 1.0f) { m_oCs.m_iPerfects++; m_oCs.m_iChain = std::min(m_oTuning.m_oFeel.m_iChainMax, m_oCs.m_iChain + 1); }
         else if (l_oS.m_fShare <= 0.0f) m_oCs.m_iChain = 0;
         m_oCs.m_iBestChain = std::max(m_oCs.m_iBestChain, m_oCs.m_iChain);
         const int l_iT = m_oCs.m_iTarget;
         if (m_oCs.m_bActive && l_iT < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)l_iT].f_Down() && m_oCs.m_vFoes[(size_t)l_iT].m_iStaggerMs <= 0)
             if (toms::f_AddBreak(m_oCs.m_vFoes[(size_t)l_iT].m_fBreakGauge, (float)l_oS.m_iSteps, f_FoeBreakPoints(l_iT)))
-                f_StunFoe(l_iT, m_oBreakSettings.m_iBrokenMs, m_oBreakSettings.m_fBrokenDamage, true);
+                f_StunFoe(l_iT, m_oTuning.m_oBreakSettings.m_iBrokenMs, m_oTuning.m_oBreakSettings.m_fBrokenDamage, true);
         if (m_oCs.m_bActive && m_oCs.m_ePace == toms::ePace::Cooldown) { m_oCs.m_oAtkBar.m_bCooling = true; m_oCs.m_oAtkBar.m_iCooldownMs = f_BarCooldownMs(); }
         return;
     }
@@ -742,14 +742,14 @@ std::string f_TodayString() {
 }  // namespace
 
 int cGame::f_TrainingRunsLeft() const {
-    const nlohmann::json l_jTr = m_jBattleJson.value(toms::field::g_pszTraining, nlohmann::json::object());
+    const nlohmann::json l_jTr = m_oTuning.m_jBattleJson.value(toms::field::g_pszTraining, nlohmann::json::object());
     const int l_iPerDay = std::max(0, l_jTr.value(toms::field::g_pszRunsPerDay, 3));
     const int l_iUsed = m_oMeta.m_strTrainDay == f_TodayString() ? m_oMeta.m_iTrainRuns : 0;
     return std::max(0, l_iPerDay - l_iUsed);
 }
 
 bool cGame::f_StartTraining(const std::string& l_strMonster) {
-    const nlohmann::json l_jTr = m_jBattleJson.value(toms::field::g_pszTraining, nlohmann::json::object());
+    const nlohmann::json l_jTr = m_oTuning.m_jBattleJson.value(toms::field::g_pszTraining, nlohmann::json::object());
     const int l_iCost = std::max(0, l_jTr.value(toms::field::g_pszCards, 1));
     auto l_itIt = m_oMeta.m_mapCards.find(l_strMonster);
     sEnemyInst l_oProbe;
@@ -763,7 +763,7 @@ bool cGame::f_StartTraining(const std::string& l_strMonster) {
     if (m_oMeta.m_strTrainDay != l_strToday) { m_oMeta.m_strTrainDay = l_strToday; m_oMeta.m_iTrainRuns = 0; }
     m_oMeta.m_iTrainRuns++;
     f_MarkProgressDirty();
-    if (m_bInGameMenuOpen) f_ClosePlayerMenu();
+    if (m_oMenuState.m_bInGameMenuOpen) f_ClosePlayerMenu();
     const int l_iHp = m_oPl.m_iHp;
     m_oArena = sArena{};
     m_oArena.m_bOn = true;
@@ -773,7 +773,7 @@ bool cGame::f_StartTraining(const std::string& l_strMonster) {
     m_oArena.m_iFightsMax = std::max(1, l_jTr.value(toms::field::g_pszFights, 3));
     m_oArena.m_iHpBefore = l_iHp;
     f_ArenaNextFight();
-    m_oCs.m_strLog = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszTrainingStart), toms::field::g_pszName, l_oProbe.m_strName), toms::field::g_pszN, std::to_string(m_oArena.m_iFightsMax));
+    m_oCs.m_strLog = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::TRAINING_TEXT::g_pszStart), toms::field::g_pszName, l_oProbe.m_strName), toms::field::g_pszN, std::to_string(m_oArena.m_iFightsMax));
     return true;
 }
 
@@ -782,7 +782,7 @@ void cGame::f_EndTraining() {
     m_oArena = sArena{};
     m_oCs = sCombatState{};
     m_oPl.m_iHp = l_oA.m_iHpBefore;
-    f_ShowNotice(f_TrParam(f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::text::g_pszTrainingDone), toms::field::g_pszW, std::to_string(l_oA.m_iWins)), toms::field::g_pszExp, std::to_string(l_oA.m_iExpGained)),
+    f_ShowNotice(f_TrParam(f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::TRAINING_TEXT::g_pszDone), toms::field::g_pszW, std::to_string(l_oA.m_iWins)), toms::field::g_pszExp, std::to_string(l_oA.m_iExpGained)),
                        "uses", std::to_string(l_oA.m_iWeaponExpGained)));
     f_MarkProgressDirty();
 }

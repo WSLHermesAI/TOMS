@@ -1,5 +1,5 @@
 #include "perf.h"   // toms::perf: the performance checker (F4)
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 // game.cpp — implementation of Game.
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game.h"
@@ -36,8 +36,8 @@ sQuad cGame::f_SpriteQuad(float l_fX, float l_fY, float l_fW, float l_fH, int l_
     sQuad l_oQ; l_oQ.m_arrRect[0]=l_fX; l_oQ.m_arrRect[1]=l_fY; l_oQ.m_arrRect[2]=l_fW; l_oQ.m_arrRect[3]=l_fH;
     f_SpriteUV(l_iLayer, l_oQ.m_arrUv);
     // A trimmed sprite in the prebuilt atlas covers only part of its tile: shrink the quad to match.
-    if (l_iLayer >= 0 && l_iLayer < (int)m_vSpriteTrim.size()) {
-        const std::array<float, 4>& l_arrT = m_vSpriteTrim[l_iLayer];
+    if (l_iLayer >= 0 && l_iLayer < (int)m_oSprites.m_vSpriteTrim.size()) {
+        const std::array<float, 4>& l_arrT = m_oSprites.m_vSpriteTrim[l_iLayer];
         l_oQ.m_arrRect[0] = l_fX + l_arrT[0] * l_fW; l_oQ.m_arrRect[1] = l_fY + l_arrT[1] * l_fH; l_oQ.m_arrRect[2] = l_arrT[2] * l_fW; l_oQ.m_arrRect[3] = l_arrT[3] * l_fH;
     }
     l_oQ.m_arrTint[0]=l_arrTint[0]; l_oQ.m_arrTint[1]=l_arrTint[1]; l_oQ.m_arrTint[2]=l_arrTint[2]; l_oQ.m_arrTint[3]=l_arrTint[3];
@@ -52,10 +52,10 @@ void cGame::f_CanvasChanged() {}
 std::vector<int> cGame::f_StoreTabIndices() const {
     // The tab is the item's type (data/items.json): 0 consumables, 1 weapons, 2 armor, 3 talents.
     std::vector<int> l_vOut;
-    for (int l_iI = 0; l_iI < (int)m_vStoreItems.size(); l_iI++) {
-        const std::string l_strType = m_oItems.f_Type(m_vStoreItems[l_iI].m_strId);
+    for (int l_iI = 0; l_iI < (int)m_oShop.m_vStoreItems.size(); l_iI++) {
+        const std::string l_strType = m_oItems.f_Type(m_oShop.m_vStoreItems[l_iI].m_strId);
         const int l_iTab = l_strType == "weapon" ? 1 : l_strType == "armor" ? 2 : l_strType == "talent" ? 3 : 0;
-        if (l_iTab == m_iStoreTab) l_vOut.push_back(l_iI);
+        if (l_iTab == m_oShop.m_iStoreTab) l_vOut.push_back(l_iI);
     }
     return l_vOut;
 }
@@ -64,24 +64,24 @@ std::vector<int> cGame::f_StoreTabIndices() const {
 // Milestone 9: opens the Yes/No confirm instead of transitioning immediately -- see
 // stairsConfirmOpen_'s declaration in game.h for why.
 void cGame::f_RequestStageTransition(const std::string& l_strTarget, bool l_bIsUp) {
-    m_strStairsConfirmGoEvent.clear();
-    m_bStairsConfirmOpen = true;
-    m_bStairsConfirmIsUp = l_bIsUp;
-    m_strStairsConfirmTarget = l_strTarget;
+    m_oTravel.m_strStairsConfirmGoEvent.clear();
+    m_oTravel.m_bStairsConfirmOpen = true;
+    m_oTravel.m_bStairsConfirmIsUp = l_bIsUp;
+    m_oTravel.m_strStairsConfirmTarget = l_strTarget;
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
 void cGame::f_ConfirmStageTransition() {
-    if (!m_bStairsConfirmOpen) return;
-    std::string l_strTarget = m_strStairsConfirmTarget;
-    bool l_bIsUp = m_bStairsConfirmIsUp;
-    m_bStairsConfirmOpen = false;
-    m_strStairsConfirmTarget.clear();
+    if (!m_oTravel.m_bStairsConfirmOpen) return;
+    std::string l_strTarget = m_oTravel.m_strStairsConfirmTarget;
+    bool l_bIsUp = m_oTravel.m_bStairsConfirmIsUp;
+    m_oTravel.m_bStairsConfirmOpen = false;
+    m_oTravel.m_strStairsConfirmTarget.clear();
     if (f_ClimbStairs(l_strTarget, l_bIsUp)) return;   // a climb: its last floor's stairs up clear the chapter (docs/gameplay/27 §3.1)
-    if (m_oClimb.m_bOn) m_oClimb.m_setFloors.insert(l_strTarget);
+    if (m_oTower.m_oClimb.m_bOn) m_oTower.m_oClimb.m_setFloors.insert(l_strTarget);
     // Q7: taking stairs a finished event opened finishes their "go to the stairs" event.
-    const std::string l_strGo = m_strStairsConfirmGoEvent;
-    m_strStairsConfirmGoEvent.clear();
+    const std::string l_strGo = m_oTravel.m_strStairsConfirmGoEvent;
+    m_oTravel.m_strStairsConfirmGoEvent.clear();
     if (!l_strGo.empty() && m_oRun.f_EventStarted(l_strGo) && !m_oRun.f_EventFinished(l_strGo)) f_FinishEvent(l_strGo);
     // M9 (stair alignment): climbing up lands on the new floor's OWN stairs_down (the matching
     // physical stairwell coming from below); going down lands on its stairs_up (arriving from
@@ -93,8 +93,8 @@ void cGame::f_ConfirmStageTransition() {
 }
 
 void cGame::f_CancelStageTransition() {
-    m_bStairsConfirmOpen = false;
-    m_strStairsConfirmTarget.clear();
+    m_oTravel.m_bStairsConfirmOpen = false;
+    m_oTravel.m_strStairsConfirmTarget.clear();
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
 }
 
@@ -118,38 +118,38 @@ void cGame::f_NewGame(int l_iSlot) {
     m_oWeaponLevels.f_Exp().clear();               // every weapon back to Lv 1
     m_oWeaponLevels.f_Levels().clear();
     f_OwnGear(m_pszStartingWeapon, true);   // the bow, worn from the start (not "new" in the gear menu)
-    m_bNewsStore = m_bNewsGear = m_bNewsEvents = false;
-    m_nEventLogSeen = 0;
+    m_oMenuState.m_bNewsStore = m_oMenuState.m_bNewsGear = m_oMenuState.m_bNewsEvents = false;
+    m_oMenuState.m_nEventLogSeen = 0;
     m_oPl.m_iX = 1; m_oPl.m_iY = 1;
     m_mapEntityStatus.clear();
     m_mapFogSeen.clear();   // a new run: every floor in the fog again
     m_mapWalked.clear();
     m_mapWalkedWidth.clear();
     m_mapFogSeenWidth.clear();
-    m_iFogSeenVersion++;
+    m_oWalk.m_iFogSeenVersion++;
     m_oRun.f_Reset();   // S3: a new game is a fresh run -- choices/counters/side stories/floors/deaths
     m_mapMissionTrackers.clear();
     m_oMeta = toms::sMetaSaveData{};
     m_vNotifications.clear();
     m_oCs = sCombatState{};
-    m_bInDialogue = false; m_vDlgChoices.clear(); m_strDlgNode = "root";
-    if (m_bInGameMenuOpen) f_ClosePlayerMenu();
-    m_bStoreOpen = false; m_bStoreUnlockDlg = false; m_bStoreFromMenu = false;
-    m_bStageSelectOpen = false; m_bStairsConfirmOpen = false;
-    m_iPlayTimeSec = 0;
-    m_bSlotReadOnly = false;
+    m_oDlg.m_bInDialogue = false; m_oDlg.m_vDlgChoices.clear(); m_oDlg.m_strDlgNode = "root";
+    if (m_oMenuState.m_bInGameMenuOpen) f_ClosePlayerMenu();
+    m_oShop.m_bStoreOpen = false; m_oShop.m_bStoreUnlockDlg = false; m_oShop.m_bStoreFromMenu = false;
+    m_oTravel.m_bStageSelectOpen = false; m_oTravel.m_bStairsConfirmOpen = false;
+    m_oSave.m_iPlayTimeSec = 0;
+    m_oSave.m_bSlotReadOnly = false;
     if (l_iSlot < 0) {
         // A test scenario (docs/gameplay/08_TEST_SCENARIOS.md): no slot, and nothing is ever written.
-        m_iActiveSlot = 0;
-        m_bSlotReadOnly = true;
+        m_oSave.m_iActiveSlot = 0;
+        m_oSave.m_bSlotReadOnly = true;
     } else if (l_iSlot > 0) {
         // Explicit slot (the Continue page's "start a new game in this empty slot?" answer).
-        m_iActiveSlot = l_iSlot;
+        m_oSave.m_iActiveSlot = l_iSlot;
     } else {
         // Prefer a free slot; when every slot is taken, reuse slot 1 rather than refusing to
         // start (the Continue page still lists all of them, so nothing is silently destroyed).
         int l_iFree = toms::f_FirstEmptySlot(toms::f_DefaultSaveDir(), m_oTitle.f_SlotCount());
-        m_iActiveSlot = (l_iFree > 0) ? l_iFree : 1;
+        m_oSave.m_iActiveSlot = (l_iFree > 0) ? l_iFree : 1;
     }
     // S3.5: with the tower data present the run starts on its first floor (F01), so progression,
     // the counter and the save all speak floor ids; otherwise the historical starting stage.
@@ -157,8 +157,8 @@ void cGame::f_NewGame(int l_iSlot) {
     if (l_iSlot >= 0) f_SaveCurrentRun();
     m_oTitle.f_Close();
     m_oTitle.f_SetRunInProgress(true);
-    m_oClimb = sClimb{}; m_oTally = sTally{}; m_bNoStamina = false;
-    if (l_iSlot >= 0 && m_oTowerRules.m_bOn) f_OpenMainScreen();   // the main screen first; chapter 1 is the tutorial (docs/gameplay/27 §6)
+    m_oTower.m_oClimb = sClimb{}; m_oTower.m_oTally = sTally{}; m_oTower.m_bNoStamina = false;
+    if (l_iSlot >= 0 && m_oData.m_oTowerRules.m_bOn) f_OpenMainScreen();   // the main screen first; chapter 1 is the tutorial (docs/gameplay/27 §6)
 }
 
 
@@ -167,7 +167,7 @@ void cGame::f_Update(int l_iDtMs) {
     if (f_UpdateFileGate(l_iDtMs)) return;   // the web: this floor's or battle's files still on their way (docs/engine/26 §4.2)
     f_SyncNodes();               // the node tree follows the title, the floor, a battle (docs/project/14)
     m_oNodes.f_Update(l_iDtMs);
-    m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)
+    m_oWalk.m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)
     f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)
     f_StepScenarioActs();        // a scenario's "acts": UI events by frame (docs/gameplay/30 §6)
     f_MarkWalked();              // the tiles walked, for the mini map (docs/gameplay/29 §3b)
@@ -177,14 +177,14 @@ void cGame::f_Update(int l_iDtMs) {
         m_iHotReloadMs = 0;
         m_upRes->f_CheckFiles();
     }
-    if (m_spPreviewAnim && m_spPreviewAnim->f_Version() != m_iPreviewAnimVer) {
-        m_iPreviewAnimVer = m_spPreviewAnim->f_Version();
+    if (m_oPreviews.m_spPreviewAnim && m_oPreviews.m_spPreviewAnim->f_Version() != m_oPreviews.m_iPreviewAnimVer) {
+        m_oPreviews.m_iPreviewAnimVer = m_oPreviews.m_spPreviewAnim->f_Version();
         f_StartPreviewClip();
     }
-    if (m_spPreviewFxFile && m_spPreviewFxFile->f_Version() != m_iPreviewFxVer) {
-        m_iPreviewFxVer = m_spPreviewFxFile->f_Version();
-        if (const toms::fx::sEffect* l_pE = m_spPreviewFxFile->f_Find(m_strPreviewFxName)) m_oPreviewFx.f_Play(l_pE, l_pE->m_uSeed ? l_pE->m_uSeed : 1u);
-        else m_oPreviewFx.f_Stop(true);
+    if (m_oPreviews.m_spPreviewFxFile && m_oPreviews.m_spPreviewFxFile->f_Version() != m_oPreviews.m_iPreviewFxVer) {
+        m_oPreviews.m_iPreviewFxVer = m_oPreviews.m_spPreviewFxFile->f_Version();
+        if (const toms::fx::sEffect* l_pE = m_oPreviews.m_spPreviewFxFile->f_Find(m_oPreviews.m_strPreviewFxName)) m_oPreviews.m_oPreviewFx.f_Play(l_pE, l_pE->m_uSeed ? l_pE->m_uSeed : 1u);
+        else m_oPreviews.m_oPreviewFx.f_Stop(true);
     }
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateMapObjects); m_oFloor.f_Update(l_iDtMs); }   // the floor's objects: a door's opening clip plays out, ...
     f_UpdateBehaviors(l_iDtMs);   // the monsters that move by a behaviour (docs/gameplay/31)
@@ -192,49 +192,49 @@ void cGame::f_Update(int l_iDtMs) {
         for (const std::string& l_strM : m_vResourceMessages) m_vNotifications.push_back({l_strM, 6000});
         m_vResourceMessages.clear();
     }
-    if (!m_strPreviewMeshSprite.empty()) m_dPreviewMeshMs += l_iDtMs;   // --mesh-test: the wave's clock
+    if (!m_oPreviews.m_strPreviewMeshSprite.empty()) m_oPreviews.m_dPreviewMeshMs += l_iDtMs;   // --mesh-test: the wave's clock
     const int l_iBattleDt = f_BattleFrame(l_iDtMs);   // the battle's time: 0 in a hit stop, slower in slow motion (docs/gameplay/15)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBattleRig); f_UpdateBattleRig(l_iBattleDt); }   // the bow and the player's character on the battle screen (battleRigState)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateMonsterRig); f_UpdateMonsterRig(f_CellIntroOn() ? l_iDtMs : l_iBattleDt); }  // the monster (alone in the first danger's moment): idle, attack, hurt, die (monster_battle.anim)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBattleFx); f_UpdateBattleFx(l_iDtMs); }    // the weapon's particles (battle.particle)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBackdrop); f_UpdateBattleBackdrop(l_iDtMs); }   // the battle's background keeps moving through a hit stop
-    if (m_oPreviewRig.f_Character() || m_oPreviewRig.f_Held()) {   // --anim with --held: both clips, one clock
-        m_oPreviewRig.f_Update(l_iDtMs);
-        for (const std::string& l_strE : m_oPreviewRig.f_TakeEvents()) std::fprintf(stderr, "[anim] event %s\n", l_strE.c_str());
+    if (m_oPreviews.m_oPreviewRig.f_Character() || m_oPreviews.m_oPreviewRig.f_Held()) {   // --anim with --held: both clips, one clock
+        m_oPreviews.m_oPreviewRig.f_Update(l_iDtMs);
+        for (const std::string& l_strE : m_oPreviews.m_oPreviewRig.f_TakeEvents()) std::fprintf(stderr, "[anim] event %s\n", l_strE.c_str());
     }
-    for (toms::anim::cAnimPlayer& l_oP : m_vPreviewCrowd) { l_oP.f_Update(l_iDtMs); l_oP.f_TakeEvents(); }   // --anim-crowd
-    if (m_oPreviewPlayer.f_Clip()) {   // --anim preview: advances with the game clock, logs its events
-        m_oPreviewPlayer.f_Update(l_iDtMs);
-        for (const std::string& l_strE : m_oPreviewPlayer.f_TakeEvents()) std::fprintf(stderr, "[anim] event %s\n", l_strE.c_str());
+    for (toms::anim::cAnimPlayer& l_oP : m_oPreviews.m_vPreviewCrowd) { l_oP.f_Update(l_iDtMs); l_oP.f_TakeEvents(); }   // --anim-crowd
+    if (m_oPreviews.m_oPreviewPlayer.f_Clip()) {   // --anim preview: advances with the game clock, logs its events
+        m_oPreviews.m_oPreviewPlayer.f_Update(l_iDtMs);
+        for (const std::string& l_strE : m_oPreviews.m_oPreviewPlayer.f_TakeEvents()) std::fprintf(stderr, "[anim] event %s\n", l_strE.c_str());
     }
-    if (m_oPreviewFx.f_Effect()) {     // --fx preview: a one-shot effect plays again after a short pause
-        m_oPreviewFx.f_Update(l_iDtMs / 1000.0f);
-        if (m_oPreviewFx.f_Finished() && (m_fPreviewFxIdle += l_iDtMs / 1000.0f) >= 0.5f) {
-            m_oPreviewFx.f_Play(m_oPreviewFx.f_Effect(), m_oPreviewFx.f_Seed());
-            m_fPreviewFxIdle = 0;
+    if (m_oPreviews.m_oPreviewFx.f_Effect()) {     // --fx preview: a one-shot effect plays again after a short pause
+        m_oPreviews.m_oPreviewFx.f_Update(l_iDtMs / 1000.0f);
+        if (m_oPreviews.m_oPreviewFx.f_Finished() && (m_oPreviews.m_fPreviewFxIdle += l_iDtMs / 1000.0f) >= 0.5f) {
+            m_oPreviews.m_oPreviewFx.f_Play(m_oPreviews.m_oPreviewFx.f_Effect(), m_oPreviews.m_oPreviewFx.f_Seed());
+            m_oPreviews.m_fPreviewFxIdle = 0;
         }
     }
     // S3.5 (c): the act card fades out on its own; everything it shows is also on screen elsewhere
     // (the HUD carries the floor), so a player who ignores it loses nothing.
-    if (m_fChapterCardMs > 0.0f) m_fChapterCardMs = std::max(0.0f, m_fChapterCardMs - (float)l_iDtMs);
+    if (m_oTravel.m_fChapterCardMs > 0.0f) m_oTravel.m_fChapterCardMs = std::max(0.0f, m_oTravel.m_fChapterCardMs - (float)l_iDtMs);
     // The player menu's Events tab: an entry that appears or finishes lights a dot on ≡ (and on the
     // tab) and says so once. A load or a new game only takes the count (eventLogSeen_ = 0 there).
     // Looked at twice a second, not every frame: the log is made in full (every chapter and event with its texts), 5.6 ms a
     // frame in the debug build with a save well into the story (docs/engine/25 §4b); a dot half a second later is the same.
-    m_iEventLogCheckMs += l_iDtMs;
-    if (!m_oTitle.f_IsOpen() && (m_nEventLogSeen == 0 || m_iEventLogCheckMs >= m_iEventLogCheckEveryMs)) {
-        m_iEventLogCheckMs = 0;
+    m_oMenuState.m_iEventLogCheckMs += l_iDtMs;
+    if (!m_oTitle.f_IsOpen() && (m_oMenuState.m_nEventLogSeen == 0 || m_oMenuState.m_iEventLogCheckMs >= m_iEventLogCheckEveryMs)) {
+        m_oMenuState.m_iEventLogCheckMs = 0;
         toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateEventLog);
         const size_t l_nSig = f_EventLogSignature();   // (counted, not made: f_EventLog made every text, 20 ms on a phone)
 #ifndef NDEBUG   // the Debug build checks the count against the log made in full
         { size_t l_nFull = 0; for (const sLogEntry& l_oE : f_EventLog(true)) l_nFull += l_oE.m_bDone ? 1000 : 1;
           if (l_nFull != l_nSig) std::fprintf(stderr, "[events] the log's count %zu is not the full log's %zu (f_EventLogSignature)\n", l_nSig, l_nFull); }
 #endif
-        if (m_nEventLogSeen == 0) m_nEventLogSeen = l_nSig + 1;
-        else if (l_nSig + 1 != m_nEventLogSeen) {
-            m_nEventLogSeen = l_nSig + 1;
-            if (!(m_bInGameMenuOpen && m_eMenuTab == eMenuTab::Events)) m_bNewsEvents = true;
-            const std::string l_strMsg = m_oLocale.f_Tr(toms::text::g_pszEventsUpdated);   // once, however many entries changed together
+        if (m_oMenuState.m_nEventLogSeen == 0) m_oMenuState.m_nEventLogSeen = l_nSig + 1;
+        else if (l_nSig + 1 != m_oMenuState.m_nEventLogSeen) {
+            m_oMenuState.m_nEventLogSeen = l_nSig + 1;
+            if (!(m_oMenuState.m_bInGameMenuOpen && m_oMenuState.m_eMenuTab == eMenuTab::Events)) m_oMenuState.m_bNewsEvents = true;
+            const std::string l_strMsg = m_oLocale.f_Tr(toms::EVENTS_TEXT::g_pszUpdated);   // once, however many entries changed together
             if (std::none_of(m_vNotifications.begin(), m_vNotifications.end(), [&](const auto& l_oN) { return l_oN.first == l_strMsg; }))
                 f_PushNotification(l_strMsg);
         }
@@ -243,14 +243,14 @@ void cGame::f_Update(int l_iDtMs) {
     // flushed to its slot on a throttle (see kAutosaveIntervalMs) rather than on every event --
     // one atomic write per few seconds instead of one per pickup.
     if (m_oTitle.f_IsOpen()) {
-        if (m_bSaveDirty && !m_oTitle.f_RunInProgress()) m_bSaveDirty = false;   // nothing to save yet
+        if (m_oSave.m_bSaveDirty && !m_oTitle.f_RunInProgress()) m_oSave.m_bSaveDirty = false;   // nothing to save yet
     } else {
-        m_iPlayTimeSec += l_iDtMs / 1000;
-        if (m_bSaveDirty) {
-            m_iSaveFlushMs += l_iDtMs;
-            if (m_iSaveFlushMs >= m_iAutosaveIntervalMs) { m_iSaveFlushMs = 0; f_SaveCurrentRun(); }
+        m_oSave.m_iPlayTimeSec += l_iDtMs / 1000;
+        if (m_oSave.m_bSaveDirty) {
+            m_oSave.m_iSaveFlushMs += l_iDtMs;
+            if (m_oSave.m_iSaveFlushMs >= m_iAutosaveIntervalMs) { m_oSave.m_iSaveFlushMs = 0; f_SaveCurrentRun(); }
         } else {
-            m_iSaveFlushMs = 0;
+            m_oSave.m_iSaveFlushMs = 0;
         }
     }
     // Battle System v2: both bars auto-move continuously and independently, and the enemy fires
@@ -285,7 +285,7 @@ void cGame::f_Update(int l_iDtMs) {
         m_oCs.m_iClockMs += l_iDtMs;
         f_UpdateSkill(l_iDtMs);
     } else {
-    if (l_bAttackPlaying && m_bComboRunsThroughAttacks && !m_oCs.m_oAtkBar.m_bCooling && f_AttackRunning()) l_fnStepCombo();
+    if (l_bAttackPlaying && m_oTuning.m_bComboRunsThroughAttacks && !m_oCs.m_oAtkBar.m_bCooling && f_AttackRunning()) l_fnStepCombo();
     if (m_oCs.m_bActive && l_bAttackPlaying) {   // a run of hits keeps its rhythm through the attack pause (docs/gameplay/16 §4.1)
         bool l_bVolley = false;
         for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) l_bVolley = l_bVolley || (l_oF.m_iVolleyHit > 0 && !l_oF.f_Down() && l_oF.m_iStaggerMs <= 0);
@@ -310,7 +310,7 @@ void cGame::f_Update(int l_iDtMs) {
             l_oBar.m_fLegMs += (float)l_iDtMs;
             float l_fT = l_oZ.m_fRampTime > 0.0f ? std::min(1.0f, l_oBar.m_fLegMs / 1000.0f / l_oZ.m_fRampTime) : 1.0f;
             // cubic ease-in, same curve as a manual charge; data/battle.json scales its slow start and its top speed apart
-            const float l_fV0 = l_oZ.m_fV0 * m_fBarSlowScale, l_fVmax = std::max(l_fV0, l_oZ.m_fVmax * m_fBarFastScale);
+            const float l_fV0 = l_oZ.m_fV0 * m_oTuning.m_fBarSlowScale, l_fVmax = std::max(l_fV0, l_oZ.m_fVmax * m_oTuning.m_fBarFastScale);
             float l_fSpeed = l_fV0 + (l_fVmax - l_fV0) * (l_fT * l_fT * l_fT);
             float l_fSpan = 2.0f * l_oZ.m_fRedOuter;
             l_oBar.m_fPos += (float)l_oBar.m_iDir * l_fSpeed * (l_iDtMs / 1000.0f);
@@ -328,24 +328,24 @@ void cGame::f_Update(int l_iDtMs) {
             l_fnStepCombo();
         } else {
             const std::string l_strKey = m_oGear.f_WeaponKey();
-            m_oCs.m_iChargeMs = std::min(m_oCs.m_iChargeMs + l_iDtMs, std::max(1, m_oWeaponPlay.f_Get(l_strKey).m_iChargeMs));
+            m_oCs.m_iChargeMs = std::min(m_oCs.m_iChargeMs + l_iDtMs, std::max(1, m_oTuning.m_oWeaponPlay.f_Get(l_strKey).m_iChargeMs));
             // the weapon's own play: armed when the attack is ready (the bow waits over the target for its pull and
             // follows the target until then; the sword and the staff start at once, 16 §3)
-            const bool l_bCanPay = m_oCs.m_ePace != toms::ePace::Stamina || m_oCs.m_fStamina >= (float)m_oPaceSettings.m_iAttackCost;
+            const bool l_bCanPay = m_oCs.m_ePace != toms::ePace::Stamina || m_oCs.m_fStamina >= (float)m_oTuning.m_oPaceSettings.m_iAttackCost;
             const glm::vec4 l_v4Area = f_TouchArea();
-            const bool l_bMoved = std::fabs(l_v4Area.x - m_v4TouchArmedArea.x) + std::fabs(l_v4Area.y - m_v4TouchArmedArea.y) > 4.0f;
+            const bool l_bMoved = std::fabs(l_v4Area.x - m_oBView.m_v4TouchArmedArea.x) + std::fabs(l_v4Area.y - m_oBView.m_v4TouchArmedArea.y) > 4.0f;
             // not before a boss's introduction is over (its arrival from the dark, its banner; the owner, 2026-11-25: the staff's
             // circles showed before it), nor while a sequence travels or a monster's special attack is introduced
-            if (m_oCs.m_bActive && !m_oCs.m_bWinPending && l_bCanPay && m_bBattleBoxesKnown && !f_HeroDown() && !f_CellIntroOn() && f_BattlePlayType() != toms::ePlayType::eTRACK &&
+            if (m_oCs.m_bActive && !m_oCs.m_bWinPending && l_bCanPay && m_oBView.m_bBattleBoxesKnown && !f_HeroDown() && !f_CellIntroOn() && f_BattlePlayType() != toms::ePlayType::eTRACK &&
                 !f_FoeReadyToFire() &&   // a monster held for the last attack strikes first (attack_holds_foe_fire)
                 (!m_oCs.m_oTouch.f_Running() || (!m_oCs.m_oTouch.f_Started() && l_bMoved)))
-                f_ArmTouchPlay(false, toms::f_ComboSettings(m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)).m_iPoints);
+                f_ArmTouchPlay(false, toms::f_ComboSettings(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)).m_iPoints);
         }
-        l_fnStepBar(m_oCs.m_oDefBar, toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_mapEquipmentDefs));
+        l_fnStepBar(m_oCs.m_oDefBar, toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs));
 
         // stamina refills while no attack runs (the stamina pace, docs/gameplay/13 §6.3)
         if (m_oCs.m_ePace == toms::ePace::Stamina && !f_AttackRunning())
-            m_oCs.m_fStamina = std::min((float)m_oPaceSettings.m_iStaminaMax, m_oCs.m_fStamina + m_oPaceSettings.m_fStaminaRegenPerS * l_iDtMs / 1000.0f);
+            m_oCs.m_fStamina = std::min((float)m_oTuning.m_oPaceSettings.m_iStaminaMax, m_oCs.m_fStamina + m_oTuning.m_oPaceSettings.m_fStaminaRegenPerS * l_iDtMs / 1000.0f);
         // each monster standing keeps its own clock to its next move (docs/gameplay/13 §4.6, §6.1)
         if (m_oCs.m_bActive) f_StepFoes(l_iDtMs);
     }
@@ -375,40 +375,17 @@ void cGame::f_Update(int l_iDtMs) {
         }
     }
     // store UI timers (toast / shake) tick down regardless of combat
-    if (m_iToastTimer > 0) { m_iToastTimer -= l_iDtMs; if (m_iToastTimer < 0) m_iToastTimer = 0; }
-    if (m_iShakeTimer > 0) { m_iShakeTimer -= l_iDtMs; if (m_iShakeTimer < 0) m_iShakeTimer = 0; }
+    if (m_oShop.m_iToastTimer > 0) { m_oShop.m_iToastTimer -= l_iDtMs; if (m_oShop.m_iToastTimer < 0) m_oShop.m_iToastTimer = 0; }
+    if (m_oShop.m_iShakeTimer > 0) { m_oShop.m_iShakeTimer -= l_iDtMs; if (m_oShop.m_iShakeTimer < 0) m_oShop.m_iShakeTimer = 0; }
     // Milestone 5: notification toasts tick down and expire.
     for (auto& l_pairN : m_vNotifications) l_pairN.second -= l_iDtMs;
     m_vNotifications.erase(
         std::remove_if(m_vNotifications.begin(), m_vNotifications.end(),
                         [](const std::pair<std::string,int>& l_pairN) { return l_pairN.second <= 0; }),
         m_vNotifications.end());
-    // Milestone 9 polish: "keep moving while held" -- the actual repeat timer, driven from
-    // here regardless of which input (keyboard or the virtual/touch d-pad) is holding a
-    // direction; see setMoveHeldX/Y's declaration in game.h. Each axis repeats independently
-    // so a held diagonal (e.g. up+right) keeps moving diagonally. movePlayer() is already a
-    // safe no-op while modalActive(), so ticking this even during a dialogue/battle/etc. that
-    // started mid-hold is harmless.
-    auto l_fnTickMoveAxis = [&](sMoveHoldAxis& l_oA, int l_iDx, int l_iDy) {
-        if (l_oA.m_iDir == 0) return;
-        l_oA.m_iHoldMs += l_iDtMs;
-        int l_iThreshold = l_oA.m_bRepeating ? m_iMoveRepeatMs : m_iMoveInitialDelayMs;
-        if (l_oA.m_iHoldMs >= l_iThreshold) {
-            f_MoveByArrow(l_iDx, l_iDy);
-            l_oA.m_iHoldMs -= l_iThreshold;
-            l_oA.m_bRepeating = true;
-        }
-    };
-    l_fnTickMoveAxis(m_oMoveHoldX, m_oMoveHoldX.m_iDir, 0);
-    l_fnTickMoveAxis(m_oMoveHoldY, 0, m_oMoveHoldY.m_iDir);
-    // Click-to-move (see walkTo()): one step per kMoveRepeatMs; anything modal ends the walk.
-    if (!m_vWalkPath.empty()) {
-        if (f_ModalActive()) f_CancelWalk();
-        else {
-            m_iWalkTimerMs += l_iDtMs;
-            if (m_iWalkTimerMs >= m_iMoveRepeatMs) { m_iWalkTimerMs -= m_iMoveRepeatMs; f_WalkStep(); }
-        }
-    }
+    // Walking by the player's input (toms::cHeroMover): the held arrows repeat, a click-to-move route takes its next
+    // step; anything modal ends a route. Its steps come back through its events (f_SetUpMover).
+    m_oMover.f_Update(l_iDtMs, f_ModalActive(), [this]() { return f_MoveGrid(); });
 
 }
 

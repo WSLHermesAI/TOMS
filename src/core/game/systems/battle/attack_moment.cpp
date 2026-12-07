@@ -5,7 +5,7 @@
 #include "game_names.h"    // toms::answer, toms::pose, toms::way4, toms::moment, toms::tier
 #include "gesture.h"       // toms::f_MatchGesture, toms::f_ShapeCorners, toms::gesture
 #include "res_keys.h"      // toms::key: the sounds
-#include "text_keys.h"     // toms::text
+#include "text_keys.h"     // toms::<GROUP>_TEXT
 #include "ui_names.h"      // toms::ui: the battle screen's classes
 
 #include <algorithm>
@@ -294,15 +294,15 @@ void cAttackMoment::f_BuildUi(const sMomentUiFrame& l_oF, sUiBattle& l_oB) const
     };
     std::string l_strWord;
     const std::string& l_strA = l_oMo.m_strAnswer;
-    if (l_strA == answer::g_pszGuard) l_strWord = l_fnTr(text::g_pszBattleMomentGuard);
-    else if (l_strA == answer::g_pszDodge) l_strWord = l_fnTr(text::g_pszBattleMomentDodge);
-    else if (l_strA == answer::g_pszTap) l_strWord = l_fnTr(text::g_pszBattleMomentTap);
-    else if (l_strA == answer::g_pszTaps) l_strWord = f_WithN(l_fnTr(text::g_pszBattleMomentTaps), std::to_string(std::max(0, l_oMo.m_iNeed - l_oMo.m_iDone)));
-    else if (l_strA == answer::g_pszShape) l_strWord = l_fnTr(text::g_pszBattleMomentShape);
-    else if (l_strA == answer::g_pszMove) l_strWord = l_fnTr(text::g_pszBattleMomentMove);
+    if (l_strA == answer::g_pszGuard) l_strWord = l_fnTr(BATTLE_TEXT::g_pszMomentGuard);
+    else if (l_strA == answer::g_pszDodge) l_strWord = l_fnTr(BATTLE_TEXT::g_pszMomentDodge);
+    else if (l_strA == answer::g_pszTap) l_strWord = l_fnTr(BATTLE_TEXT::g_pszMomentTap);
+    else if (l_strA == answer::g_pszTaps) l_strWord = f_WithN(l_fnTr(BATTLE_TEXT::g_pszMomentTaps), std::to_string(std::max(0, l_oMo.m_iNeed - l_oMo.m_iDone)));
+    else if (l_strA == answer::g_pszShape) l_strWord = l_fnTr(BATTLE_TEXT::g_pszMomentShape);
+    else if (l_strA == answer::g_pszMove) l_strWord = l_fnTr(BATTLE_TEXT::g_pszMomentMove);
     if (l_oMo.m_iOutcome < 0 && !l_oMo.m_bSpent) l_fnAdd(ui::g_pszMomentText, l_v2Mid.x, l_v2Mid.y, 260, 44, 0.0f, 0.0f, 1.0f, l_strWord);
-    if (l_oMo.m_bNoDodge) l_fnAdd(ui::g_pszMomentSign, l_v2Mid.x, l_v2Mid.y + 40.0f, 150, 34, 0.0f, 8.0f, 1.0f, l_fnTr(text::g_pszBattleMomentNoDodge));
-    if (l_oMo.m_bNoGuard) l_fnAdd(ui::g_pszMomentSign, l_v2Mid.x, l_v2Mid.y + 40.0f, 150, 34, 0.0f, 8.0f, 1.0f, l_fnTr(text::g_pszBattleMomentNoGuard));
+    if (l_oMo.m_bNoDodge) l_fnAdd(ui::g_pszMomentSign, l_v2Mid.x, l_v2Mid.y + 40.0f, 150, 34, 0.0f, 8.0f, 1.0f, l_fnTr(BATTLE_TEXT::g_pszMomentNoDodge));
+    if (l_oMo.m_bNoGuard) l_fnAdd(ui::g_pszMomentSign, l_v2Mid.x, l_v2Mid.y + 40.0f, 150, 34, 0.0f, 8.0f, 1.0f, l_fnTr(BATTLE_TEXT::g_pszMomentNoGuard));
     const glm::vec2 l_v2Foe(l_v4Fb.x + l_v4Fb.z * 0.5f, l_v4Fb.y + l_v4Fb.w * 0.45f);
     if (l_strA == answer::g_pszDodge && l_oMo.m_bTell && l_oMo.m_iOutcome < 0)   // a tell: the way to swipe (red once swiped wrong)
         l_fnArrow({l_v2Mid.x, l_v2Mid.y + 70.0f}, l_oMo.m_strDodge, 1.4f);
@@ -317,11 +317,11 @@ void cAttackMoment::f_BuildUi(const sMomentUiFrame& l_oF, sUiBattle& l_oB) const
             const float l_fR = 34.0f + 80.0f * f_Ease(l_fT);
             l_fnAdd(ui::g_pszMomentRingGood, l_v2Foe.x, l_v2Foe.y, 2 * l_fR, 2 * l_fR, 0.0f, l_fR, 1.0f - l_fT);
             l_fnAdd(ui::g_pszMomentTextGood, l_v2Foe.x, l_v2Foe.y - 130.0f - 20.0f * l_fT, 260, 44, 0.0f, 0.0f, 1.0f - l_fT * l_fT,
-                    l_fnTr(text::g_pszBattleResultPerfect));
+                    l_fnTr(BATTLE_TEXT::g_pszResultPerfect));
         } else if (l_oMo.m_iOutcome < 0) {   // off the beat: the ring closes on, red; the hit still comes
             const float l_fR = 34.0f + 90.0f * l_fLeft;
             l_fnAdd(ui::g_pszMomentRingBad, l_v2Foe.x, l_v2Foe.y, 2 * l_fR, 2 * l_fR, 0.0f, l_fR);
-            l_fnAdd(ui::g_pszMomentTextBad, l_v2Foe.x, l_v2Foe.y - 130.0f, 260, 44, 0.0f, 0.0f, 1.0f, l_fnTr(text::g_pszBattleWordEarly));
+            l_fnAdd(ui::g_pszMomentTextBad, l_v2Foe.x, l_v2Foe.y - 130.0f, 260, 44, 0.0f, 0.0f, 1.0f, l_fnTr(BATTLE_TEXT::g_pszWordEarly));
         }
     }
     if (l_strA == answer::g_pszTaps)

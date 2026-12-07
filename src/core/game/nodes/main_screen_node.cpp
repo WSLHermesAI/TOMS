@@ -1,7 +1,7 @@
 // main_screen_node.cpp -- see main_screen_node.h (docs/project/14_GAME_NODES.md; docs/gameplay/27 §6, 30 §4).
 #include "main_screen_node.h"
 
-#include "text_keys.h"    // toms::text
+#include "text_keys.h"    // toms::<GROUP>_TEXT
 #include "field_keys.h"   // toms::field
 #include "game_names.h"   // toms::tower_state, toms::node
 #include "ui_names.h"     // toms::ui: the main screen's events
@@ -74,7 +74,7 @@ bool cMainScreenNode::f_Event(const std::string& l_strName, int l_iArg, const sM
     const sTowerStory* l_pSt = f_Story(*l_oF.m_pRules);
     if (l_strName == ui::g_pszMainSmith) {   // the smith's panel (docs/gameplay/30): once the blacksmith is rescued
         if (l_oF.m_bSmithOn) { m_ePanel = eMainPanel::Smith; f_Act(eMainAction::Sound, key::g_pszSfxConfirmClick); }
-        else { f_Act(eMainAction::Notice, text::g_pszTowerSmithLocked, -1, std::string(), 2500); f_Act(eMainAction::Sound, key::g_pszSfxDeny); }
+        else { f_Act(eMainAction::Notice, TOWER_TEXT::g_pszSmithLocked, -1, std::string(), 2500); f_Act(eMainAction::Sound, key::g_pszSfxDeny); }
         return true;
     }
     if (l_strName == ui::g_pszMainClimb) { m_ePanel = eMainPanel::Stories; f_Act(eMainAction::Sound, key::g_pszSfxConfirmClick); return true; }
@@ -88,10 +88,10 @@ bool cMainScreenNode::f_Event(const std::string& l_strName, int l_iArg, const sM
     if (l_strName == ui::g_pszMainQuests) { f_Act(eMainAction::OpenQuests); return true; }
     if (l_strName == ui::g_pszMainShop) {
         if (l_oF.m_bShopOn) f_Act(eMainAction::OpenShop);
-        else { f_Act(eMainAction::Notice, text::g_pszTowerSoon, -1, std::string(), 2000); f_Act(eMainAction::Sound, key::g_pszSfxDeny); }
+        else { f_Act(eMainAction::Notice, TOWER_TEXT::g_pszSoon, -1, std::string(), 2000); f_Act(eMainAction::Sound, key::g_pszSfxDeny); }
         return true;
     }
-    if (l_strName == ui::g_pszMainSoon) { f_Act(eMainAction::Notice, text::g_pszTowerSoon, -1, std::string(), 2000); return true; }
+    if (l_strName == ui::g_pszMainSoon) { f_Act(eMainAction::Notice, TOWER_TEXT::g_pszSoon, -1, std::string(), 2000); return true; }
     if (l_strName == ui::g_pszMainChapter) {   // a band of the tower: that chapter of the story shown
         if (l_pSt && l_iArg >= 0 && l_iArg < (int)l_pSt->m_vChapters.size()) f_Ask(l_pSt->m_vChapters[(size_t)l_iArg].m_strId, l_oF);
         return true;
@@ -119,20 +119,20 @@ sUiTowerRow cMainScreenNode::f_ChapterRow(const sTowerChapter& l_oC, int l_iN, c
     sUiTowerRow l_oR;
     const std::vector<std::string> l_vF = l_oF.m_fnFloors(l_oC.m_strFloorsOf);
     const bool l_bChallenge = !l_oC.m_strTitle.empty();
-    l_oR.m_strLabel = (l_bChallenge ? std::string() : f_Param(l_oF.m_fnTr(text::g_pszTowerChapterN), field::g_pszN, std::to_string(l_iN)) + "  ") +
+    l_oR.m_strLabel = (l_bChallenge ? std::string() : f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszChapterN), field::g_pszN, std::to_string(l_iN)) + "  ") +
                       l_oF.m_fnChapterName(l_oC);
     const std::string l_strFloors = l_vF.empty() ? std::string() :
-        f_Param(f_Param(l_oF.m_fnTr(text::g_pszTowerFloors), field::g_pszFrom, l_vF.front()), field::g_pszTo, l_vF.back());
+        f_Param(f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszFloors), field::g_pszFrom, l_vF.front()), field::g_pszTo, l_vF.back());
     const bool l_bOpen = l_oF.m_fnOpen(l_oC), l_bDone = l_oF.m_fnCleared(l_oC.m_strId);
     l_oR.m_strState = l_bDone ? tower_state::g_pszCleared : l_bOpen ? tower_state::g_pszNext : tower_state::g_pszLocked;
     l_oR.m_bEnabled = l_bOpen;
     std::string l_strWhy;
-    if (l_bDone) l_strWhy = l_oF.m_fnTr(text::g_pszTowerCleared);
+    if (l_bDone) l_strWhy = l_oF.m_fnTr(TOWER_TEXT::g_pszCleared);
     else if (!l_bOpen) {
         const sTowerChapter* l_pA = f_FindChapter(*l_oF.m_pRules, l_oC.m_strAfter);
-        l_strWhy = l_pA && l_bChallenge ? f_Param(l_oF.m_fnTr(text::g_pszTowerLockedAfter), field::g_pszName, l_oF.m_fnChapterName(*l_pA))
-                                        : l_oF.m_fnTr(text::g_pszTowerLocked);
-    } else l_strWhy = l_oF.m_fnTr(text::g_pszTowerNext);
+        l_strWhy = l_pA && l_bChallenge ? f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszLockedAfter), field::g_pszName, l_oF.m_fnChapterName(*l_pA))
+                                        : l_oF.m_fnTr(TOWER_TEXT::g_pszLocked);
+    } else l_strWhy = l_oF.m_fnTr(TOWER_TEXT::g_pszNext);
     l_oR.m_strSub = l_strFloors + (l_strFloors.empty() ? "" : "  ·  ") + l_strWhy;
     return l_oR;
 }
@@ -142,45 +142,45 @@ void cMainScreenNode::f_BuildUi(const sMainFrame& l_oF, sUiMain& l_oM) const {
     if (!l_oM.m_bHome) return;
     l_oM.m_bVisible = true;
     const auto& l_fnTr = l_oF.m_fnTr;
-    l_oM.m_strTitle = l_fnTr(text::g_pszTowerTitle);
-    l_oM.m_strSubtitle = l_fnTr(text::g_pszTowerSubtitle);
-    l_oM.m_strHeroLevel = f_Param(l_fnTr(text::g_pszTowerLevel), field::g_pszN, std::to_string(l_oF.m_iLv));
+    l_oM.m_strTitle = l_fnTr(TOWER_TEXT::g_pszTitle);
+    l_oM.m_strSubtitle = l_fnTr(TOWER_TEXT::g_pszSubtitle);
+    l_oM.m_strHeroLevel = f_Param(l_fnTr(TOWER_TEXT::g_pszLevel), field::g_pszN, std::to_string(l_oF.m_iLv));
     const int l_iMax = std::max(1, l_oF.m_iMaxHp);
     l_oM.m_strHeroHp = "HP " + std::to_string(l_oF.m_iHp) + " / " + std::to_string(l_iMax);
     l_oM.m_fHeroHpPct = 100.0f * (float)std::clamp(l_oF.m_iHp, 0, l_iMax) / (float)l_iMax;
-    l_oM.m_strAtkLabel = l_fnTr(text::g_pszTowerAtk);
-    l_oM.m_strDefLabel = l_fnTr(text::g_pszTowerDef);
-    l_oM.m_strHpLabel = l_fnTr(text::g_pszTowerHp);
+    l_oM.m_strAtkLabel = l_fnTr(TOWER_TEXT::g_pszAtk);
+    l_oM.m_strDefLabel = l_fnTr(TOWER_TEXT::g_pszDef);
+    l_oM.m_strHpLabel = l_fnTr(TOWER_TEXT::g_pszHp);
     l_oM.m_strHeroAtk = std::to_string(l_oF.m_iAtk);
     l_oM.m_strHeroDef = std::to_string(l_oF.m_iDef);
     l_oM.m_strGoldText = std::to_string(l_oF.m_iGold);
     l_oM.m_strCrystalsText = std::to_string(l_oF.m_iCrystals);
     l_oM.m_strStaminaText = std::to_string(l_oF.m_iStamina) + " / " + std::to_string(l_oF.m_iStaminaMax);
-    l_oM.m_strStaminaNext = l_oF.m_iStaminaNextSec > 0 ? f_Param(l_fnTr(text::g_pszTowerStaminaNext), field::g_pszTime, f_MinSec(l_oF.m_iStaminaNextSec))
-                                                       : l_fnTr(text::g_pszTowerStaminaFull);
-    l_oM.m_strClimbLabel = l_fnTr(text::g_pszTowerClimb);
-    l_oM.m_strVillageLabel = l_fnTr(text::g_pszTowerVillage);
-    l_oM.m_strBagLabel = l_fnTr(text::g_pszTowerBag);
-    l_oM.m_strShopLabel = l_fnTr(text::g_pszTowerShop);
-    l_oM.m_strQuestsLabel = l_fnTr(text::g_pszTowerQuests);
-    l_oM.m_strRankLabel = l_fnTr(text::g_pszTowerRanking);
-    l_oM.m_strHeroesLabel = l_fnTr(text::g_pszTowerHeroes);
-    l_oM.m_strBackLabel = l_fnTr(text::g_pszTowerBack);
+    l_oM.m_strStaminaNext = l_oF.m_iStaminaNextSec > 0 ? f_Param(l_fnTr(TOWER_TEXT::g_pszStaminaNext), field::g_pszTime, f_MinSec(l_oF.m_iStaminaNextSec))
+                                                       : l_fnTr(TOWER_TEXT::g_pszStaminaFull);
+    l_oM.m_strClimbLabel = l_fnTr(TOWER_TEXT::g_pszClimb);
+    l_oM.m_strVillageLabel = l_fnTr(TOWER_TEXT::g_pszVillage);
+    l_oM.m_strBagLabel = l_fnTr(TOWER_TEXT::g_pszBag);
+    l_oM.m_strShopLabel = l_fnTr(TOWER_TEXT::g_pszShop);
+    l_oM.m_strQuestsLabel = l_fnTr(TOWER_TEXT::g_pszQuests);
+    l_oM.m_strRankLabel = l_fnTr(TOWER_TEXT::g_pszRanking);
+    l_oM.m_strHeroesLabel = l_fnTr(TOWER_TEXT::g_pszHeroes);
+    l_oM.m_strBackLabel = l_fnTr(TOWER_TEXT::g_pszBack);
     l_oM.m_bSmithOn = l_oF.m_bSmithOn;
-    l_oM.m_strSmithLabel = l_fnTr(text::g_pszTowerSmith);
-    l_oM.m_strYesLabel = l_fnTr(text::g_pszMenuYes);
-    l_oM.m_strNoLabel = l_fnTr(text::g_pszMenuNo);
+    l_oM.m_strSmithLabel = l_fnTr(TOWER_TEXT::g_pszSmith);
+    l_oM.m_strYesLabel = l_fnTr(MENU_TEXT::g_pszYes);
+    l_oM.m_strNoLabel = l_fnTr(MENU_TEXT::g_pszNo);
     if (!m_strConfirm.empty()) {   // "challenge it?" (docs/gameplay/30 §4)
         const sTowerChapter* l_pC = f_FindChapter(*l_oF.m_pRules, m_strConfirm);
         l_oM.m_bConfirm = true;
-        l_oM.m_strConfirmText = f_Param(l_fnTr(text::g_pszTowerConfirmChapter), field::g_pszName, l_pC ? l_oF.m_fnChapterName(*l_pC) : m_strConfirm);
+        l_oM.m_strConfirmText = f_Param(l_fnTr(TOWER_TEXT::g_pszConfirmChapter), field::g_pszName, l_pC ? l_oF.m_fnChapterName(*l_pC) : m_strConfirm);
     }
     const sTowerStory* l_pSt = f_Story(*l_oF.m_pRules);
     if (l_pSt)   // the tower: the story's chapters, the last on top
         for (int l_iK = (int)l_pSt->m_vChapters.size() - 1; l_iK >= 0; l_iK--) l_oM.m_vTower.push_back(f_ChapterRow(l_pSt->m_vChapters[(size_t)l_iK], l_iK + 1, l_oF));
     l_oM.m_iPanel = (int)m_ePanel;
     if (m_ePanel == eMainPanel::Stories) {
-        l_oM.m_strPanelTitle = l_fnTr(text::g_pszTowerPickStory);
+        l_oM.m_strPanelTitle = l_fnTr(TOWER_TEXT::g_pszPickStory);
         for (const sTowerStory& l_oSt : l_oF.m_pRules->m_vStories) {
             sUiTowerRow l_oR;
             l_oR.m_strLabel = l_fnTr(l_oSt.m_strTitle.c_str());
@@ -190,14 +190,14 @@ void cMainScreenNode::f_BuildUi(const sMainFrame& l_oF, sUiMain& l_oM) const {
             l_oM.m_vRows.push_back(l_oR);
         }
     } else if (m_ePanel == eMainPanel::Chapters && l_pSt) {
-        l_oM.m_strPanelTitle = l_fnTr(l_pSt->m_strTitle.c_str()) + " — " + l_fnTr(text::g_pszTowerPickChapter);
+        l_oM.m_strPanelTitle = l_fnTr(l_pSt->m_strTitle.c_str()) + " — " + l_fnTr(TOWER_TEXT::g_pszPickChapter);
         for (size_t l_nK = 0; l_nK < l_pSt->m_vChapters.size(); l_nK++) l_oM.m_vRows.push_back(f_ChapterRow(l_pSt->m_vChapters[l_nK], (int)l_nK + 1, l_oF));
     } else if (m_ePanel == eMainPanel::Village) {
-        l_oM.m_strPanelTitle = l_fnTr(text::g_pszTowerVillage);
+        l_oM.m_strPanelTitle = l_fnTr(TOWER_TEXT::g_pszVillage);
         l_oM.m_vRows = l_oF.m_vVillageRows;
-        if (l_oM.m_vRows.empty()) { sUiTowerRow l_oR; l_oR.m_strLabel = l_fnTr(text::g_pszTowerNoPlaces); l_oR.m_bEnabled = false; l_oM.m_vRows.push_back(l_oR); }
+        if (l_oM.m_vRows.empty()) { sUiTowerRow l_oR; l_oR.m_strLabel = l_fnTr(TOWER_TEXT::g_pszNoPlaces); l_oR.m_bEnabled = false; l_oM.m_vRows.push_back(l_oR); }
     } else if (m_ePanel == eMainPanel::Smith) {
-        l_oM.m_strPanelTitle = l_fnTr(text::g_pszTowerSmithTitle);
+        l_oM.m_strPanelTitle = l_fnTr(TOWER_TEXT::g_pszSmithTitle);
         l_oM.m_vRows = l_oF.m_vSmithRows;
     }
 }

@@ -5,7 +5,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
 #include "game_internal.h"
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 
 using namespace toms::game_detail;
 
@@ -20,15 +20,15 @@ bool cGame::f_UseAttackMoment(int l_iFoe) const {
     if (f_TutorialStepNow()) return false;   // the trial fight's lessons keep their own guard
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     if (l_oF.m_bPowered || l_oF.m_iVolleyHit > 0) return false;   // a special has its own rundown; a volley's next hit just lands
-    const toms::sMoveDef& l_oM = m_oMoves.f_Get(l_oF.m_strMove);
+    const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
     const bool l_bPlain = l_oM.m_eKind != toms::eMoveKind::Guard && l_oM.m_strShape.empty() && l_oM.m_strGuardPlay.empty();
     return m_oAttackMoment.f_Wanted(l_bPlain);
 }
 
 void cGame::f_StartAttackMoment(int l_iFoe) {
     const nlohmann::json* l_pAttacks = nullptr;   // the monster's enemies.json "attacks"
-    const auto l_itT = m_mapEnemyTpl.find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
-    if (l_itT != m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszAttacks)) l_pAttacks = &l_itT->second[toms::field::g_pszAttacks];
+    const auto l_itT = m_oData.m_mapEnemyTpl.find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
+    if (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszAttacks)) l_pAttacks = &l_itT->second[toms::field::g_pszAttacks];
     const toms::sMomentStart l_oS = m_oAttackMoment.f_Start(l_iFoe, l_pAttacks, m_oMoveRng, m_oSettings.m_bReduceEffects);
     // the player's attack stops: a play running is cut off, its hits so far counting (Q128); a held pull is let go
     if (m_oCs.m_oTouch.f_Running()) {
@@ -38,7 +38,7 @@ void cGame::f_StartAttackMoment(int l_iFoe) {
             f_TouchPlayed(l_iIndex, l_iHits);
         } else m_oCs.m_oTouch.f_CancelHold();
     } else if (f_AttackRunning()) f_InterruptCombo(l_iFoe);
-    m_bTouchHeld = false;
+    m_oBView.m_bTouchHeld = false;
     m_oCs.m_iGuardAtMs = -1;
     // the camera in on it, for the whole beat (it eases out over its last part)
     m_oCs.m_fCamZoom = l_oS.m_fCamZoom;
@@ -60,10 +60,10 @@ void cGame::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) {
         case toms::eMomentEvent::Sound: m_oAudio.f_Play(l_oE.m_pszName); break;
         case toms::eMomentEvent::Feel: f_FeelMoment(l_oE.m_pszName); break;
         case toms::eMomentEvent::Impact: {   // the hit lands (or is dodged): resolved with the answer
-            if (l_oE.m_iOutcome == 1) { f_PopWord(m_oLocale.f_Tr(toms::text::g_pszBattleWordBlock), -1, toms::pop_style::g_pszBlock); f_FeelMoment(toms::moment::g_pszBlock); }
-            if (l_oE.m_iOutcome == 2) { f_PopWord(m_oLocale.f_Tr(toms::text::g_pszBattleWordParry), -1, toms::pop_style::g_pszParry); f_FeelMoment(toms::moment::g_pszParry); }
+            if (l_oE.m_iOutcome == 1) { f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordBlock), -1, toms::pop_style::g_pszBlock); f_FeelMoment(toms::moment::g_pszBlock); }
+            if (l_oE.m_iOutcome == 2) { f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordParry), -1, toms::pop_style::g_pszParry); f_FeelMoment(toms::moment::g_pszParry); }
             if (l_oE.m_iOutcome == 1 || l_oE.m_iOutcome == 2) f_PlayerLook(toms::state::g_pszParry);
-            if (m_oClimb.m_bOn && (l_oE.m_iOutcome == 2 || l_oE.m_iOutcome == 3)) m_oClimb.m_iPerfects++;   // a climb's perfects (27 §3.1)
+            if (m_oTower.m_oClimb.m_bOn && (l_oE.m_iOutcome == 2 || l_oE.m_iOutcome == 3)) m_oTower.m_oClimb.m_iPerfects++;   // a climb's perfects (27 §3.1)
             m_oCs.m_iMomentOutcome = l_oE.m_iOutcome;
             m_oCs.m_fMomentDamage = l_oE.m_fShare;
             f_ResolveEnemyClockFire(l_oE.m_iFoe);   // its look, its effects, the damage (or "Dodged!"), its next move

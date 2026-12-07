@@ -66,6 +66,29 @@ m_oMain.f_BuildUi(f_MainFrame(), l_oUi.m_oMain);
 m_oMain.f_SetOnAction([this](const toms::sMainAction& l_oA) { f_OnMainAction(l_oA); });
 ```
 
+### 3b. Signals on the game's bus
+
+A system can also wait for a signal instead of being called (the owner, 2026-12-07: "some system just need to wait the
+signal then process data, not put all the necessary target object as a friend class"). The game has its own bus,
+`cGame::m_oBus` (a `toms::cEventBus`, `event_bus.h`), declared before the nodes so it outlives every system's
+subscription. It is not `f_GlobalEventBus()`: the editors keep more than one game alive, and one game's signals must not
+reach another game's systems. The game's own signals are in `src/core/game/core/game_events.h`; a system's own signals
+are in its header.
+
+The first system that works this way is `toms::cHeroMover` (`systems/floor/hero_mover.h`, owned by the stage node). It
+moves the hero by held arrows and by click-to-move:
+
+```cpp
+m_oMover.f_Connect(m_oBus);   // it sends sHeroStepAsked and listens for sFloorLeft
+m_oOnHeroStep = m_oBus.f_Listen<toms::sHeroStepAsked>([this](const toms::sHeroStepAsked& l_oE) {
+    if (l_oE.m_bArrow) f_MoveByArrow(l_oE.m_iDx, l_oE.m_iDy); else f_MovePlayer(l_oE.m_iDx, l_oE.m_iDy);
+});
+m_oBus.f_Publish(toms::sFloorLeft{l_strFromStage});   // f_LoadStageNow: whatever belonged to the old floor ends
+```
+
+A listener keeps its `cSubscription`, which removes it from the bus when the listener is destroyed. The mover knows
+nothing about cGame. Its unit test (`unit.hero_mover_test`) drives it with a bus of its own.
+
 ## 4. Built (2026-12-07)
 
 | Part | Where | What moved |
@@ -224,3 +247,70 @@ Today every system is still owned by cGame. As each node is built (§5), its sys
   - the title node (`cTitleNode`, still named only);
   - the overlays (menu, store, dialogue) as nodes under the stage;
   - `f_BuildUiState` split, each node building its own part (§5; the order is in doc 13 §1b).
+## 8. cGame's state, grouped (2026-12-07)
+
+The owner (2026-12-07): "game.h is just too huge ... make same thing bind together". Before the functions move into the
+nodes (§5), every loose member of cGame that belongs to one area is gathered into a struct of its own, one header each
+in [src/core/game/core/state/](../../src/core/game/core/state/). cGame owns one of each; its code reaches them by the
+group's name (`m_oShop.m_bStoreOpen`, `m_oData.m_mapEnemyTpl`, `m_oWalk.m_bFirstPerson`). game.h went from 1,928 to
+about 1,580 lines.
+
+| Member | Struct (header) | What it holds |
+|---|---|---|
+| `m_oData` | `sGameContent` (game_content.h) | the content tables read once: monsters, gear, skills, forge, village, actives, endings, rebirth, missions, behaviours, footprints, NPCs, events, stairs' locks, the tower's rules and chapters, stage3d / keymap / debug / character_fit |
+| `m_oTuning` | `sBattleTuning` (battle_tuning.h) | data/battle.json's tuning and rules, looks, moves, weapon plays, circle symbols, the weapon trial |
+| `m_oBView` | `sBattleViewState` (battle_view_state.h) | the battle screen: the 3D stage's view, the fighters' boxes, the hero's and the monsters' rigs, the backdrop, the battle's particles |
+| `m_oWalk` | `sWalkState` (walk_state.h) | walking: held arrows, click-to-move, the 3D floor's view, the fog's easing, the painted hero, first person, the map's clips |
+| `m_oTravel` | `sTravelState` (travel_state.h) | between floors: story lines, the act card, Stage Select, the stairs' confirm, notices |
+| `m_oTower` | `sTowerState` (tower_state.h) | climbs: stamina, the climb, its tally, drops |
+| `m_oDlg` | `sDialogueState` (dialogue_state.h) | the open dialogue (and `sDialogueChoice`) |
+| `m_oShop` | `sShopState` (shop_state.h) | the store (and `sStoreItemDef`) |
+| `m_oMenuState` | `sMenuState` (menu_state.h) | the player menu's tabs, Save / Load, the System tab's pages and dialogs, news dots, fullscreen |
+| `m_oSave` | `sSaveState` (save_state.h) | the slot in use, the play time, the autosave |
+| `m_oScenario` | `sScenarioState` (scenario_state.h) | a test scenario: what it expects, its overrides |
+| `m_oPreviews` | `sPreviewState` (preview_state.h) | the developer previews (--anim, --fx, --mesh-test) |
+| `m_oSprites` | `sSpriteSheet` (sprite_sheet.h) | the sprite layers, the prebuilt atlas, the art styles |
+
+- **A new member goes into its group**, not loose into cGame. A new area gets a new struct here.
+- The types these groups use keep their old names inside cGame (`using sFoeRig = toms::sFoeRig;`, `cGame::eMenuTab`).
+- These are state only. Step 2 (§5) moves the functions: `m_oBView` then goes into `cBattleNode`, and `m_oWalk` into
+  `cStageNode`.
+
+## 9. Splitting game.h into objects: the open job (2026-12-07, not finished)
+
+The owner, 2026-12-07: "game.h still too big ... UI and battle and walking and event and system thing should not put
+all in game.h". This is the job; it is **not finished**, and the owner continues it next time.
+
+**Where it stands:** game.h is 1,584 lines, with about 645 function declarations. Its state is grouped (§8), the mover is
+its own object on the game's bus (§3b), and the nodes exist (§4). What is left is the functions: about 520 `cGame::f_...`
+in 24 .cpp files (about 13,000 lines).
+
+**The goal:** game.h keeps only what makes the objects, feeds them and answers their signals: the nodes, the bus, the
+host's entry points (`f_Update`, `f_Draw`, `f_HandleKey`, `f_UiEvent`, ...), and the state groups until each moves into
+its object. Every area below is its own object (12 §8): made once, data in, signals out on `m_oBus`
+(`game_events.h`), and a unit test.
+
+| Area | The objects it becomes | Moves out of cGame (the .cpp files) | Size today |
+|---|---|---|---|
+| **Battle** | `cBattleNode` owns the fight: `cBattleFx` (effects and sounds bound to a foe), `cFoeRigs` (the monsters' rigs), `cBattle3D` (the stage, camera and flashes), `cHeroAttack` (the plays, skills and ultimates), `cGauntlet` (a boss's guards in turn) | game_combat.cpp, _foes, _hero, _fx, _rig, _3d, game_skills, game_moment, game_gauntlet; state `m_oBView`, `m_oTuning` | ~3,600 lines, ~160 functions |
+| **Walking** | `cStageNode` owns the floor: `cHeroMover` (built), `cWalkView2D` and `cWalkView3D` (drawing a floor), `cFog`, `cFloorBehaviors` (roamers, runners); the floor objects get the stage's data and send signals instead of being friends of cGame | game_input, game_walk3d, game_scene_draw, game_behaviors, map_objects.cpp; state `m_oWalk`, `m_oTravel` | ~2,700 lines, ~100 functions |
+| **UI** | each node builds its own part of `sUiState`; `cPlayerMenu`, `cStore`, `cDialogueBox` as overlay nodes under the stage; `cTitleNode`; `cDevWindows` (the ImGui windows) | game_ui (`f_BuildUiState`, 677 lines), game_player_menu, game_store, game_title_glue; state `m_oMenuState`, `m_oShop`, `m_oDlg`, `m_oPreviews` | ~3,100 lines, ~70 functions |
+| **Events and story** | `cStoryEvents` (a floor's events, flags, quests, endings), `cInventory` (items, cards, rewards), `cTowerClimbs` (climbs, stamina, the main screen's data); they listen for floor signals (`sFloorLeft`, a monster beaten, an item taken) | game_story, game_inventory, game_tower; state `m_oData` (events), `m_oTower` | ~1,600 lines, ~105 functions |
+| **Systems** | `cGameAssets` (loading data and art), `cSaveSystem` (save and load), `cDownloads` (the web's on-demand files), `cScenarioRunner` (test scenarios) | game_assets, game_downloads, game_scenario, the save part of game.cpp; state `m_oSave`, `m_oScenario`, `m_oSprites` | ~1,700 lines, ~50 functions |
+
+**How each area moves (the same steps every time):**
+
+1. Give the area its signals in `game_events.h` (what it tells the game, what it waits for).
+2. Make the object in its folder (`systems/<area>/` or `nodes/`), with the area's state group as its member.
+3. Move the functions in, with their names minus `cGame::`; whatever they read from another area comes in as data or
+   through a signal, never through `cGame`.
+4. Leave in cGame only the line that makes the object and the handlers that answer its signals.
+5. A unit test for the object and a rule in `tools/test_select.py`; build; run that area's scenarios.
+
+**The order:** walking first (the mover started it, and the floor objects' 176 uses of cGame are the largest friend
+problem), then battle, events and story, UI, systems. The order and the friend question are open in
+[13](13_OPEN_DECISIONS.md) §1b.
+
+**Before moving more:** the scenarios have not run since the state grouping (§8) and the mover (§3b), because they are
+switched off. Run walk, battle, menu and store scenarios once, so each later step is compared with a game that is known
+to play the same.

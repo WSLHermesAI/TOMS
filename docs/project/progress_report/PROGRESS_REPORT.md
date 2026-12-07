@@ -31,6 +31,14 @@
   ([project 12](../12_CPP_NAMING.md) §8).
 - Walking into an NPC or a monster: the hero stays on his own tile (talk again by walking into it again; Enter talks
   beside it; every monster fought from beside it). `scenario.walk_bump_npc`, `scenario.walk_bump_monster`.
+- **Later, not committed:** text keys in one namespace per group (`toms::BATTLE_TEXT::g_pszWordParry`; 44 groups,
+  `ev_...` in `EV_TEXT`; [project 12](../12_CPP_NAMING.md) §7); `cGame`'s loose members grouped into 13 structs in
+  `src/core/game/core/state/` (`m_oData`, `m_oTuning`, `m_oBView`, `m_oWalk`, `m_oTravel`, `m_oTower`, `m_oDlg`,
+  `m_oShop`, `m_oMenuState`, `m_oSave`, `m_oScenario`, `m_oPreviews`, `m_oSprites`; [project 14](../14_GAME_NODES.md) §8);
+  `game.h` 1,943 -> 1,579 lines. Release builds; **changed-only 0 of 413** (every selected test is switched off): run
+  the scenarios before committing.
+- **Later, not committed:** moving the hero is its own object, `cHeroMover`, talking on the game's own bus `cGame::m_oBus` (`sHeroStepAsked` out, `sFloorLeft` in; [project 14](../14_GAME_NODES.md) §3b); changed-only 1 of 414 passed.
+- **Open job, the owner continues it next time: split game.h into objects** ([project 14](../14_GAME_NODES.md) §9). About 520 `cGame` functions (~13,000 lines) go into five areas: battle, walking, UI, events and story, systems. Each area becomes objects that talk on `m_oBus`. Order: walking first. Run the walk, battle, menu and store scenarios once before the next move.
 - Committed. Changed-only 3 of 413 (the bump), 14 of 411 (the folders) and 16 of 411 (the nodes), all passed; Release and Debug build; 14 switched-off scenarios pass by hand.
 - **Owner:** project 13 §1b (a render thread? the order of the node moves? release at once or by budget?); the two old scenarios `battle_enemy_attack`
   and `battle_parry`; the push of `3ef24db` + `20b70c1` (refused with 403, not pushed).

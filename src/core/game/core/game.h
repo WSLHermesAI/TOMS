@@ -1,7 +1,7 @@
 // game.h — game logic: player, movement, auto combat, talking, stage flow, world drawing.
 // The UI (title, HUD, battle, menus, ...) is RmlUi: buildUiState()/uiEvent() below, ui/ui_state.h.
 #pragma once
-#include "text_keys.h"     // toms::text: every line of text by its key
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include <array>
 #include <memory>
@@ -39,7 +39,8 @@
 #include "title_screen.h"    // toms::TitleScreen/TitleAction — the title phase (New Game/Continue/Settings)
 #include "game_settings.h"   // toms::GameSettings — persisted preferences (language, slots)
 #include "fighter_view.h"     // toms::FighterView — a fighter on the battle screen, 2D or 3D (docs/gameplay/18)
-#include "event_bus.h"       // toms::Subscription -- Game::busSubs_
+#include "event_bus.h"       // toms::cEventBus, cSubscription -- cGame::m_oBus, m_vBusSubs
+#include "game_events.h"     // the signals on cGame::m_oBus (sFloorLeft)
 #include "safe_timer.h"      // toms::TimerQueue / TimerOwner -- delayed calls that die with their owner (battle numbers)
 #include "tween.h"           // toms::Tween -- the damage numbers' rise
 #include "player_menu_rules.h" // toms::LevelPoints -- attribute points by level (stats.json levelUp.points)
@@ -91,33 +92,20 @@ struct sPlayer : public cTrackable {
     TOMS_OBJECT(Player)
 };
 
-struct sDialogueNode : public cTrackable {
-    std::string m_strText; std::vector<std::pair<std::string,std::string>> m_vChoices;
-    TOMS_OBJECT(DialogueNode)
-};
-
-// Milestone 4: a parsed dialogue choice, now carrying its optional `action` alongside the
-// existing label/next — see Game::enterNode / Game::chooseDialogue / Game::runDialogueAction.
-struct sDialogueChoice {
-    std::string m_strLabel, m_strNext;
-    nlohmann::json m_jAction;   // null if the choice has no action (the common case today)
-    // NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md section 6.2): story actions (story_actions.h),
-    // whether picking it finishes the dialogue's event, the events it wakes, and its id for `choiceMade`.
-    nlohmann::json m_jActions;
-    bool m_bFinish = false;
-    std::vector<std::string> m_vFire;
-    std::string m_strId;
-};
-
-// A store entry, parsed from data/store.json: which item of data/items.json it sells and how its
-// price grows. cost = the item's "price" * growth^purchases (growth 2 doubles it each time, 1 keeps it).
-struct sStoreItemDef {
-    std::string m_strId;            // an id in data/items.json (a consumable, or a weapon/armor/talent)
-    int m_iPrice = 2;             // the item's "price", copied when the store loads
-    int m_iGrowth = 2;
-    int m_iPurchases = 0;         // how many times already bought (drives the price growth)
-    int f_LiveCost() const { int l_iC = m_iPrice; for (int l_iI = 0; l_iI < m_iPurchases; l_iI++) l_iC *= m_iGrowth; return l_iC; }
-};
+// cGame's state, grouped by what it is for (docs/project/14_GAME_NODES.md §8): each group a struct of its own, in state/
+#include "state/game_content.h"       // toms::sGameContent      m_oData      the content tables, read once
+#include "state/battle_tuning.h"      // toms::sBattleTuning     m_oTuning    battle.json and the battle's data files
+#include "state/battle_view_state.h"  // toms::sBattleViewState  m_oBView     the battle screen: 3D view, boxes, rigs, fx
+#include "state/walk_state.h"         // toms::sWalkState        m_oWalk      walking: held arrows, 3D view, fog, first person
+#include "state/travel_state.h"       // toms::sTravelState      m_oTravel    floors: story lines, Stage Select, stairs, notices
+#include "state/tower_state.h"        // toms::sTowerState       m_oTower     climbs: stamina, the climb, its tally
+#include "state/dialogue_state.h"     // toms::sDialogueState    m_oDlg       the open dialogue (sDialogueChoice)
+#include "state/shop_state.h"         // toms::sShopState        m_oShop      the store (sStoreItemDef)
+#include "state/menu_state.h"         // toms::sMenuState        m_oMenuState the player menu and its System tab
+#include "state/save_state.h"         // toms::sSaveState        m_oSave      the slot, the play time, the autosave
+#include "state/scenario_state.h"     // toms::sScenarioState    m_oScenario  a test scenario and its overrides
+#include "state/preview_state.h"      // toms::sPreviewState     m_oPreviews  --anim / --fx / --mesh-test previews
+#include "state/sprite_sheet.h"       // toms::sSpriteSheet      m_oSprites   sprite layers, the atlas, art styles
 
 // M9 (stair alignment): which tile a stage load should place the player on. Every floor's
 // stairs_down is now forced to sit exactly where the previous floor's stairs_up landed (see
@@ -144,6 +132,10 @@ class cGame : public cTrackable {
     friend class map_detail::cSwirlLook;
     friend struct map_detail::sBuilder;
 
+    // ---- the game's own bus (game_events.h): systems wait for its signals and send theirs (sHeroStepAsked), instead of
+    // the game calling them or handing them callbacks. Before the nodes, so it outlives every system's cSubscription.
+    toms::cEventBus m_oBus;
+
     // ---- the game as a tree of nodes (docs/project/14_GAME_NODES.md) ----
     // Made once with the game, entered and left as play moves on; first in the class, so the references below are made
     // after them. The main screen and the battle are nodes of their own; title and stage are named in the tree and follow
@@ -166,6 +158,7 @@ class cGame : public cTrackable {
     toms::sStage3DView& m_oS3 = m_oStage.f_View3D();       // stage3d.json, read once (f_LoadStage3DView)
     toms::cMiniMap& m_oMiniMap = m_oStage.f_MiniMap();     // docs/gameplay/29 §3b
     toms::cFpPad& m_oFpPad = m_oStage.f_FpPad();           // docs/gameplay/29 §1
+    toms::cHeroMover& m_oMover = m_oStage.f_Mover();       // the hero walked by the player: held arrows, click-to-move (hero_mover.h)
     // The battle node's state, systems and art: what the fight's code (game_combat*.cpp) still works on from cGame until it
     // moves into the node (step 2, docs/project/14 §5).
     sCombatState& m_oCs = m_oBattle.f_State();
@@ -176,7 +169,38 @@ class cGame : public cTrackable {
     toms::sTouchPlaySettings& m_oTouchSettings = m_oBattle.f_TouchSettings();   // battle.json "plays"
     const std::shared_ptr<toms::res::cParticleRes>& m_spBattleFxFile = m_oBattle.f_Fx();   // its particles
     const std::shared_ptr<toms::res::cAnimRes>& m_spBackdrop = m_oBattle.f_Backdrop();     // the floor's backdrop
+
+    // ---- the game's state, grouped (docs/project/14 §8): each group in its own header under state/ ----
+    toms::sGameContent m_oData;          // the content tables, read once (enemies, gear, skills, events, NPCs, ...)
+    toms::sBattleTuning m_oTuning;       // data/battle.json's tuning and rules, looks, moves, weapon plays, symbols
+    toms::sBattleViewState m_oBView;     // the battle screen: 3D view, the fighters' boxes and rigs, backdrop, particles
+    toms::sWalkState m_oWalk;            // walking a floor: held arrows, click-to-move, the 3D view, fog, first person
+    toms::sTravelState m_oTravel;        // between floors: story lines, Stage Select, the stairs' confirm, notices
+    toms::sTowerState m_oTower;          // the tower in climbs: stamina, the climb, its tally, drops
+    toms::sDialogueState m_oDlg;         // the open dialogue
+    toms::sShopState m_oShop;            // the store
+    toms::sMenuState m_oMenuState;       // the player menu, Save / Load, the System tab
+    toms::sSaveState m_oSave;            // the slot in use, the play time, the autosave
+    toms::sScenarioState m_oScenario;    // a test scenario: what it expects, its overrides
+    toms::sPreviewState m_oPreviews;     // the developer previews (--anim, --fx, --mesh-test)
+    toms::sSpriteSheet m_oSprites;       // the sprite layers, the prebuilt atlas, the art styles
+    // their types, by the names cGame's code has always used
+    using eDlgMode = toms::eDlgMode;
+    using eInGameMenuPage = toms::eInGameMenuPage;
+    using sEventDef = toms::sEventDef;
+    using sStairUnlock = toms::sStairUnlock;
+    using sTrialWeapon = toms::sTrialWeapon;
+    using sStageInfo = toms::sStageInfo;
+    using sNotice = toms::sNotice;
+    using sClimb = toms::sClimb;
+    using sTally = toms::sTally;
+    using sFoeRig = toms::sFoeRig;
+    using sBattleFx = toms::sBattleFx;
+    using sBattle3DFlash = toms::sBattle3DFlash;
+    using sWandSeen = toms::sWandSeen;
+    using sScenarioAct = toms::sScenarioAct;
 public:
+    using eMenuTab = toms::eMenuTab;   // player.rml shows them by number
     bool f_LoadAssets(const std::string& l_strAssetDir);
     void f_LoadStage(const std::string& l_strId, eStageArrival l_eArrival = eStageArrival::Fresh);
     // The stage file of a stage or floor id (the floor table, data/stages, data/story/floors).
@@ -204,27 +228,17 @@ public:
     void f_SaveFrame(const std::string& l_strPath);
     // input (scripted for headless)
     void f_MovePlayer(int l_iDx, int l_iDy);
-    // Milestone 9 polish: "keep moving while held" instead of exactly one tile per key
-    // press/tap -- classic dungeon-crawler feel. Call every frame with the currently-held
-    // direction on each axis (dir in {-1,0,1}, 0 = not held): GameSession does this for the
-    // keyboard (level state, not the edge-triggered up/down/left/rightPressed used for
-    // menu/inventory-cursor navigation, which should NOT auto-repeat), handleTouch() does it
-    // for the virtual/touch d-pad (0 on press-release). X and Y repeat independently -- both
-    // held at once keeps moving diagonally, same as the old one-tap version allowed. The
-    // actual repeat timer lives in update(); this only registers what's currently held and
-    // fires the immediate first step on a fresh press/direction-change.
-    void f_SetMoveHeldX(int l_iDir);
-    void f_SetMoveHeldY(int l_iDir);
-    void f_StopMoveHeld() { f_SetMoveHeldX(0); f_SetMoveHeldY(0); }
-    // Click-to-move: a tap/click on a map tile walks there (handleTouch). The route is a shortest
-    // path over plain floor only -- it never opens a door, fights, picks up, talks or takes stairs
-    // on the way -- while the clicked tile itself may be anything: the last step goes into it
-    // exactly like an arrow-key step would (a monster = fight, a door = open with a key, ...).
-    // One step every kMoveRepeatMs. Any key/d-pad move, a new click, a modal (battle, dialogue,
-    // stairs confirm) or a stage change cancels it. False when the tile can't be reached.
+    // Walking by the player's input: toms::cHeroMover (hero_mover.h) does it; these hand it over.
+    // The held arrows (every frame from the host; 0 = not held): a fresh press steps at once, a held one repeats.
+    void f_SetMoveHeldX(int l_iDir) { m_oMover.f_SetHeldX(l_iDir); }
+    void f_SetMoveHeldY(int l_iDir) { m_oMover.f_SetHeldY(l_iDir); }
+    void f_StopMoveHeld() { m_oMover.f_StopHeld(); }
+    // Click-to-move: a tap on a map tile walks there by the shortest route over plain floor; the tile itself may be
+    // anything (a monster = fight, a door = open with a key). A key, a new click, a modal or a new floor cancels it.
+    // False when the tile can't be reached.
     bool f_WalkTo(int l_iTx, int l_iTy);
-    void f_CancelWalk() { m_vWalkPath.clear(); m_iWalkTargetX = m_iWalkTargetY = -1; m_iWalkTimerMs = 0; }
-    bool f_Walking() const { return !m_vWalkPath.empty(); }
+    void f_CancelWalk() { m_oMover.f_Cancel(); }
+    bool f_Walking() const { return m_oMover.f_Walking(); }
     // Design-space point -> the map tile drawn there (same camera maths as draw()).
     bool f_ScreenToTile(float l_fPx, float l_fPy, int& l_iTx, int& l_iTy) const;
     void f_Interact();                       // talk to NPC / trigger dialogue on current cell
@@ -234,14 +248,14 @@ public:
     // unnoticed; now that real dialogue has 2-5 choices, the player had no way to
     // reach anything but choice 0. Wraps like invMoveSel's cursor.
     void f_DlgMoveSel(int l_iDelta) {
-        int l_iN = (int)m_vDlgChoices.size();
+        int l_iN = (int)m_oDlg.m_vDlgChoices.size();
         if (l_iN <= 0) return;
-        m_iDlgSel = ((m_iDlgSel + l_iDelta) % l_iN + l_iN) % l_iN;
+        m_oDlg.m_iDlgSel = ((m_oDlg.m_iDlgSel + l_iDelta) % l_iN + l_iN) % l_iN;
     }
     void f_StartDialogue(const std::string& l_strNpc);   // open a dialogue file by id (public for tests)
     // Talk to an NPC (docs/gameplay/event_editor/08_NPC_DIALOGUE.md): a chat line, one topic, or the topic menu.
     void f_TalkTo(const std::string& l_strNpcId);
-    std::string f_DialogueSpeaker() const { return m_strDlgSpeaker; }
+    std::string f_DialogueSpeaker() const { return m_oDlg.m_strDlgSpeaker; }
     void f_EnterNode(const std::string& l_strNode);      // jump to a dialogue node (public for tests)
     void f_StartCombat(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty = {});   // party: up to 2 more (kMaxFoes)
     // Verification hooks (debugStartNearestBattle .. debugWarpPlayer): the old web entry exposed
@@ -323,7 +337,7 @@ public:
     // editor"); G or its button then uses it. False: no battle running.
     // The battle editor's Symbols tab: its circle_symbols.json in use now (Save), and one symbol on every staff attack
     // (Try; empty points: back to the table's own picks).
-    void f_DebugSetCircleSymbols(const nlohmann::json& l_jFile) { m_oCircleSymbols = toms::f_CircleSymbolsFromJson(l_jFile); }
+    void f_DebugSetCircleSymbols(const nlohmann::json& l_jFile) { m_oTuning.m_oCircleSymbols = toms::f_CircleSymbolsFromJson(l_jFile); }
     void f_DebugForceCircleSymbol(const std::vector<glm::vec2>& l_vPoints, const std::vector<int>& l_vTimesMs) {
         m_vDebugSymbolPoints = l_vPoints; m_vDebugSymbolTimesMs = l_vTimesMs;
     }
@@ -345,10 +359,9 @@ public:
     // ---- the player menu (docs/gameplay/03_PLAYER_MENU.md): the walking scene's one button (≡, Esc) ----
     // Five tabs: Status, Equipment, Items, Events, System. Everything that was a button of its own
     // (the backpack, the store button, the old ≡ list, the web page's fullscreen button) is in here.
-    enum class eMenuTab { Status, Gear, Items, Events, Cards, System };   // player.rml shows them by number
     static constexpr int m_iMenuTabs = 6;
-    bool f_PlayerMenuOpen() const { return m_bInGameMenuOpen; }
-    eMenuTab f_PlayerMenuTab() const { return m_eMenuTab; }
+    bool f_PlayerMenuOpen() const { return m_oMenuState.m_bInGameMenuOpen; }
+    eMenuTab f_PlayerMenuTab() const { return m_oMenuState.m_eMenuTab; }
     void f_OpenPlayerMenu(int l_iTab = -1);     // -1: the last tab used
     void f_ClosePlayerMenu();
     void f_PlayerMenuTab(int l_iDelta);         // Q / E / Tab: the previous / next tab
@@ -357,25 +370,25 @@ public:
     void f_PlayerMenuBack();                 // Esc: confirm -> sub-page -> close
     // I: the Items tab (closes the menu when it is already on Items). The web harness calls it too.
     void f_ToggleInventory();
-    bool f_InventoryOpen() const { return m_bInGameMenuOpen && m_eMenuTab == eMenuTab::Items; }
+    bool f_InventoryOpen() const { return m_oMenuState.m_bInGameMenuOpen && m_oMenuState.m_eMenuTab == eMenuTab::Items; }
     // Save / Load: its own screen over the menu (System tab -> Save / Load). Every save and every load
     // asks first. While it is open the player menu's keys drive it (playerMenuMove/Activate/Back/Tab).
-    bool f_SaveLoadOpen() const { return m_bSaveLoadOpen; }
+    bool f_SaveLoadOpen() const { return m_oMenuState.m_bSaveLoadOpen; }
     const std::vector<std::string>& f_Inventory() const { return m_oPl.m_vInv; }
     // The player's attribute `id` (data/stats.json) with worn equipment included.
     int f_AttrValue(const std::string& l_strId) const;
     const std::vector<std::string>& f_GearOwned() const { return m_oGear.f_Owned(); }
     // Fullscreen lives on the host (an SDL window, the browser page): the host reports whether it
     // can and whether it is on, and takes the player's request from the System tab's row.
-    void f_SetFullscreenState(bool l_bAvailable, bool l_bOn) { m_bFullscreenAvailable = l_bAvailable; m_bFullscreenOn = l_bOn; }
-    bool f_TakeFullscreenRequest() { const bool l_bR = m_bFullscreenRequest; m_bFullscreenRequest = false; return l_bR; }
+    void f_SetFullscreenState(bool l_bAvailable, bool l_bOn) { m_oMenuState.m_bFullscreenAvailable = l_bAvailable; m_oMenuState.m_bFullscreenOn = l_bOn; }
+    bool f_TakeFullscreenRequest() { const bool l_bR = m_oMenuState.m_bFullscreenRequest; m_oMenuState.m_bFullscreenRequest = false; return l_bR; }
     // Settings > Download format was changed and saved: the host relaunches the game (the web: the page reloads).
-    bool f_TakeRelaunchRequest() { const bool l_bR = m_bRelaunchRequest; m_bRelaunchRequest = false; return l_bR; }
+    bool f_TakeRelaunchRequest() { const bool l_bR = m_oMenuState.m_bRelaunchRequest; m_oMenuState.m_bRelaunchRequest = false; return l_bR; }
     // Milestone 7 bugfix: cs.won (the post-victory "press any key to continue" pause) must count
     // as a modal overlay too, not just cs.active -- otherwise the world underneath (movement,
     // NPC interact, the store icon, Tab/B shortcuts) keeps responding to input while the victory
     // screen is still up. See docs/project/progress_report/PROGRESS_REPORT.md's Milestone 7 log for the report this fixes.
-    bool f_ModalActive() const { return m_oCs.m_bActive || m_oCs.m_bWon || m_oMiniGame.m_bOpen || m_bInDialogue || m_bStoreOpen || m_bStoreUnlockDlg || m_bStageSelectOpen || m_bStairsConfirmOpen || m_oTitle.f_IsOpen() || m_bInGameMenuOpen || f_EndingActive() || !m_vNotices.empty() || f_MainModal(); }  // any overlay open (combat/dialogue/inventory/store/stage-select/stairs-confirm/title/in-game menu/ending)
+    bool f_ModalActive() const { return m_oCs.m_bActive || m_oCs.m_bWon || m_oMiniGame.m_bOpen || m_oDlg.m_bInDialogue || m_oShop.m_bStoreOpen || m_oShop.m_bStoreUnlockDlg || m_oTravel.m_bStageSelectOpen || m_oTravel.m_bStairsConfirmOpen || m_oTitle.f_IsOpen() || m_oMenuState.m_bInGameMenuOpen || f_EndingActive() || !m_oTravel.m_vNotices.empty() || f_MainModal(); }  // any overlay open (combat/dialogue/inventory/store/stage-select/stairs-confirm/title/in-game menu/ending)
     bool f_CombatWon() const { return m_oCs.m_bWon; }
     bool f_CombatActive() const { return m_oCs.m_bActive; }
     // Dismisses the post-victory pause (mirrors handleTouch's existing tap-to-dismiss) -- the
@@ -383,28 +396,28 @@ public:
     // continue" never actually worked from a keyboard.
     // The result screen closed: back to the map, or a boss sequence's next fight (game_gauntlet.cpp)
     void f_DismissVictory();
-    bool f_InDialogueFlag() const { return m_bInDialogue; }
-    int f_DialogueSel() const { return m_iDlgSel; }
-    int f_DialogueChoiceCount() const { return (int)m_vDlgChoices.size(); }
-    std::string f_DialogueNode() const { return m_strDlgNode; }
-    bool f_StoreModal() const { return m_bStoreOpen || m_bStoreUnlockDlg; }  // store overlay (incl. unlock dialog) is the topmost modal
+    bool f_InDialogueFlag() const { return m_oDlg.m_bInDialogue; }
+    int f_DialogueSel() const { return m_oDlg.m_iDlgSel; }
+    int f_DialogueChoiceCount() const { return (int)m_oDlg.m_vDlgChoices.size(); }
+    std::string f_DialogueNode() const { return m_oDlg.m_strDlgNode; }
+    bool f_StoreModal() const { return m_oShop.m_bStoreOpen || m_oShop.m_bStoreUnlockDlg; }  // store overlay (incl. unlock dialog) is the topmost modal
     // store system
-    bool f_StoreUnlocked() const { return m_bStoreUnlocked; }
-    bool f_StoreOpenFlag() const { return m_bStoreOpen; }
-    const std::vector<sStoreItemDef>& f_StoreItems() const { return m_vStoreItems; }
-    int f_StoreSel() const { return m_iStoreSel; }
-    const std::string& f_ToastMsg() const { return m_strToastMsg; }
+    bool f_StoreUnlocked() const { return m_oShop.m_bStoreUnlocked; }
+    bool f_StoreOpenFlag() const { return m_oShop.m_bStoreOpen; }
+    const std::vector<sStoreItemDef>& f_StoreItems() const { return m_oShop.m_vStoreItems; }
+    int f_StoreSel() const { return m_oShop.m_iStoreSel; }
+    const std::string& f_ToastMsg() const { return m_oShop.m_strToastMsg; }
     void f_StoreKey(int l_iKey);                // keyboard nav/confirm inside the store (and its unlock popup)
     void f_OpenStore();                      // open the store overlay
     void f_CloseStore();                     // close the store overlay
     // Milestone 5: Stage Select hub -- every floor the player has ever reached becomes a
     // replayable, individually-selectable entry (architecture-doc §10). Purely additive: does
     // not change the existing boot flow (still auto-loads stage01), only adds an in-game hub.
-    bool f_StageSelectOpen() const { return m_bStageSelectOpen; }
+    bool f_StageSelectOpen() const { return m_oTravel.m_bStageSelectOpen; }
     void f_OpenStageSelect();
     // Settings > Test: jump to any floor: the same list with no locks (for testing; the owner, 2026-11-26)
     void f_OpenStageSelectTest();
-    bool f_StageSelectTest() const { return m_bStageSelectTest; }
+    bool f_StageSelectTest() const { return m_oTravel.m_bStageSelectTest; }
     void f_CloseStageSelect();
     // Milestone 9: a maze's dead ends force backtracking through the same corridor
     // (Wilson's algorithm produces a tree -- there's no alternate route around
@@ -412,20 +425,20 @@ public:
     // over by accident (owner report). Reaching 'U'/'D' now opens a Yes/No confirm
     // instead of transitioning immediately -- see movePlayer()'s call to
     // requestStageTransition() and confirmStageTransition()/cancelStageTransition().
-    bool f_StairsConfirmOpen() const { return m_bStairsConfirmOpen; }
+    bool f_StairsConfirmOpen() const { return m_oTravel.m_bStairsConfirmOpen; }
     // Q7: an OK popup ("Stairs unlocked: the stairs on floor 3 ..."), queued; Enter / Esc / its button close it.
-    bool f_NoticeOpen() const { return !m_vNotices.empty(); }
+    bool f_NoticeOpen() const { return !m_oTravel.m_vNotices.empty(); }
     void f_DismissNotice();
     // Test hooks (toms_game --stair-lock=F01:ev_x, --events-done=ev_a,ev_b): lock a floor's first stair up behind
     // an event; finish events as if the player had (the unlock dialog included).
     void f_DebugLockStairs(const std::string& l_strFloor, const std::string& l_strEventId);
     void f_DebugFinishEvent(const std::string& l_strEventId);
-    bool f_StairsConfirmIsUp() const { return m_bStairsConfirmIsUp; }
+    bool f_StairsConfirmIsUp() const { return m_oTravel.m_bStairsConfirmIsUp; }
     void f_ConfirmStageTransition();
     void f_CancelStageTransition();
     // The player menu's System tab (the old in-game menu): Store, Skills, Forge, Village, Save,
     // Settings, Fullscreen, Back to title. inGameMenuOpen() is true while the player menu is open.
-    bool f_InGameMenuOpen() const { return m_bInGameMenuOpen; }
+    bool f_InGameMenuOpen() const { return m_oMenuState.m_bInGameMenuOpen; }
     void f_OpenInGameMenu();             // the player menu on its System tab
     void f_InGameMenuMove(int l_iDelta);    // Up/Down or Left/Right
     void f_InGameMenuActivate();         // Enter/Space
@@ -471,10 +484,10 @@ public:
     // After the run: is the scene the scenario expects showing, and do its "expect" values hold? report says what failed.
     bool f_ScenarioCheck(std::string& l_strReport) const;
     // The scenario's "test" block: frames to run and scripted keys (toms_game --scenario-test), or 0 / "".
-    int f_ScenarioTestFrames() const { return m_iScenarioTestFrames; }
-    const std::string& f_ScenarioTestKeys() const { return m_strScenarioTestKeys; }
-    const std::string& f_ScenarioTestClicks() const { return m_strScenarioTestClicks; }
-    const std::string& f_ScenarioTestDrags() const { return m_strScenarioTestDrags; }
+    int f_ScenarioTestFrames() const { return m_oScenario.m_iScenarioTestFrames; }
+    const std::string& f_ScenarioTestKeys() const { return m_oScenario.m_strScenarioTestKeys; }
+    const std::string& f_ScenarioTestClicks() const { return m_oScenario.m_strScenarioTestClicks; }
+    const std::string& f_ScenarioTestDrags() const { return m_oScenario.m_strScenarioTestDrags; }
     // Resumes slot N (1-based). Returns false (and leaves the title open) when that slot has no
     // save, so the caller can show "no save here" instead of dropping the player into nothing.
     bool f_ContinueFromSlot(int l_iSlot);
@@ -490,33 +503,33 @@ public:
     // Loads the chosen style's sprites if they are not the ones in use -- only while the title
     // screen is up (returnToTitle and the title's Settings page call it).
     void f_RefreshArtStyle();
-    const std::vector<toms::sArtStyle>& f_ArtStyles() const { return m_vArtStyles; }
-    int f_LoadedArtStyle() const { return m_iLoadedArtStyle; }                  // in use since startup
+    const std::vector<toms::sArtStyle>& f_ArtStyles() const { return m_oSprites.m_vArtStyles; }
+    int f_LoadedArtStyle() const { return m_oSprites.m_iLoadedArtStyle; }                  // in use since startup
     // The prebuilt sprite atlas in use (tools/atlas): look a sprite up by name for its child rect,
     // pivot, 9-slice or tags. Empty when the game fell back to the runtime grid.
-    const toms::sAtlasFile& f_SpriteAtlas() const { return m_oSpriteAtlas; }
+    const toms::sAtlasFile& f_SpriteAtlas() const { return m_oSprites.m_oSpriteAtlas; }
     // Developer/test hook (toms_game --anim=<file>#<clip>): plays one clip of an .anim file over
     // whatever is on screen, centred, looping; its events are logged. Draws with the real
     // AnimPlayer through the sprite batch, so a screenshot shows exactly what the game would draw.
     bool f_PlayPreviewAnim(const std::string& l_strFile, const std::string& l_strClip, std::string& l_strError);
     // The character a character clip (docs/engine/05_ANIMATION.md "Characters": `body` / `hand` nodes) is shown with: a sprite
     // of the game atlas ("player_mage"; toms_game --character=). "" = the clip as made. Set before playPreviewAnim.
-    void f_SetPreviewCharacter(const std::string& l_strSprite) { m_strPreviewCharacter = l_strSprite; }
+    void f_SetPreviewCharacter(const std::string& l_strSprite) { m_oPreviews.m_strPreviewCharacter = l_strSprite; }
     // A held thing's clips (an .anim file, e.g. media/anim/weapon_bow.anim; toms_game --held=): its clip of the preview
     // clip's name is drawn at the character clip's `hand` (CharacterRig). "" = none. Set before playPreviewAnim.
-    void f_SetPreviewHeld(const std::string& l_strFile) { m_strPreviewHeldFile = l_strFile; }
+    void f_SetPreviewHeld(const std::string& l_strFile) { m_oPreviews.m_strPreviewHeldFile = l_strFile; }
     // A benchmark (toms_game --anim-crowd=N): the preview clip N times in a grid, each its own AnimPlayer started a little
     // later than the one before, drawn the way the game draws clips (AnimPlayer::draw). Set before playPreviewAnim.
-    void f_SetPreviewCrowd(int l_iN) { m_iPreviewCrowdN = l_iN; }
+    void f_SetPreviewCrowd(int l_iN) { m_oPreviews.m_iPreviewCrowdN = l_iN; }
     // The CPU time of the last frame's preview drawing (the crowd or the one clip), milliseconds.
-    double f_PreviewDrawMs() const { return m_dPreviewDrawMs; }
+    double f_PreviewDrawMs() const { return m_oPreviews.m_dPreviewDrawMs; }
     // The battle picture of a weapon with a "battleAnim" (equipment_system.h; docs/engine/05_ANIMATION.md "Characters"): the
     // player's character clip with the weapon's clip at its hand, both on the clip the battle's status picks --
     //   charge   the attack bar waits for the tap (held, shaking, for as long as it waits)
     //   attack   a tap that hit; miss: a tap that dealt nothing (played to its end)
     //   idle     the bar recovers for the next round (and after the fight)
     // It replaces the battle screen's player picture. battleRigState(): the status shown ("" = none: no such weapon).
-    const std::string& f_BattleRigState() const { return m_strBattleRigState; }
+    const std::string& f_BattleRigState() const { return m_oBView.m_strBattleRigState; }
     bool f_BattleRigReady() const;   // the equipped weapon has battle clips and they loaded
     // A character clip played by `sprite`: fitted to its visible pixels (fitCharacter), plus its nudge from
     // assets/data/character_fit.json ({"player_mage": {"hand": [x, y]}}, pixels; none = no nudge).
@@ -527,33 +540,33 @@ public:
     // The renderer's triangle meshes (IRenderer::drawMesh, docs/engine/16_MESH_ANIMATION.md; toms_game --mesh-test=<sprite>):
     // that sprite of the game atlas as an 8 x 8 grid mesh waving in time, the plain sprite beside it.
     bool f_PlayPreviewMesh(const std::string& l_strSprite, std::string& l_strError);
-    int f_PreviewFxLive() const { return m_oPreviewFx.f_LiveCount(); }   // the --fx effect's live particles (HUD)
-    int f_PreviewFxGpuEmitters() const { return m_oPreviewFx.f_GpuEmitters(); }
-    int f_PreviewFxEmitters() const { return m_oPreviewFx.f_Effect() ? (int)m_oPreviewFx.f_Effect()->m_vEmitters.size() : 0; }
+    int f_PreviewFxLive() const { return m_oPreviews.m_oPreviewFx.f_LiveCount(); }   // the --fx effect's live particles (HUD)
+    int f_PreviewFxGpuEmitters() const { return m_oPreviews.m_oPreviewFx.f_GpuEmitters(); }
+    int f_PreviewFxEmitters() const { return m_oPreviews.m_oPreviewFx.f_Effect() ? (int)m_oPreviews.m_oPreviewFx.f_Effect()->m_vEmitters.size() : 0; }
     // Particle emitters above this many particles run on the GPU (GameSettings::particleGpuThreshold;
     // `toms_game --fx-gpu-threshold=N` overrides it for this run without saving it).
     int f_ParticleGpuThreshold() const { return m_iFxGpuThresholdOverride >= 0 ? m_iFxGpuThresholdOverride : m_oSettings.m_iParticleGpuThreshold; }
     void f_OverrideParticleGpuThreshold(int l_iN) { m_iFxGpuThresholdOverride = l_iN; }
     // Tests (toms_game --battle-tuning=default): the battle bars' built-in values instead of data/battle.json, so a
     // screenshot of a fight does not change whenever the tuning does.
-    void f_UseDefaultBattleTuning() { m_fBarSlowScale = 1.0f; m_fBarFastScale = 1.0f; m_iBarCooldownMs = sCombatState::m_iBarCooldownMs;
-                                    m_oCombat.m_oRules.m_iAttackPauseMs = 450; m_iHitNumberDelayMs = 180; }
-    const toms::sWeaponPlayTable& f_WeaponPlay() const { return m_oWeaponPlay; }
+    void f_UseDefaultBattleTuning() { m_oTuning.m_fBarSlowScale = 1.0f; m_oTuning.m_fBarFastScale = 1.0f; m_oTuning.m_iBarCooldownMs = sCombatState::m_iBarCooldownMs;
+                                    m_oCombat.m_oRules.m_iAttackPauseMs = 450; m_oTuning.m_iHitNumberDelayMs = 180; }
+    const toms::sWeaponPlayTable& f_WeaponPlay() const { return m_oTuning.m_oWeaponPlay; }
     // Where the battle screen's attack track shows its points, in design pixels (GameUi reads its layout each frame), so
     // the track's hint particles land on them.
-    void f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_vComboPointsOnScreen = std::move(l_vPts); }
+    void f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_oBView.m_vComboPointsOnScreen = std::move(l_vPts); }
     // Where the battle screen laid out the player's and the monsters' boxes (battle.rcss #player / .foe .fbox: x, y, w, h in
     // design pixels; GameUi reads them each frame): the fighters, their particles and damage numbers are placed in them.
     void f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) {
-        m_bBattleBoxesKnown = m_oCs.m_bActive && l_vFoes.size() >= m_oCs.m_vFoes.size();   // this battle's layout (all its monsters) is in
-        m_v4PlayerBox = m_v4UiPlayerBox = l_v4Player;
-        for (size_t l_nI = 0; l_nI < l_vFoes.size() && l_nI < (size_t)toms::g_iMaxFoes; l_nI++) m_arrFoeBox[l_nI] = m_arrUiFoeBox[l_nI] = l_vFoes[l_nI];
-        if (m_bBattle3DOn) f_PlaceBattle3DBoxes();   // in 3D the boxes stand on the stage's marks (only their shape is the layout's)
+        m_oBView.m_bBattleBoxesKnown = m_oCs.m_bActive && l_vFoes.size() >= m_oCs.m_vFoes.size();   // this battle's layout (all its monsters) is in
+        m_oBView.m_v4PlayerBox = m_oBView.m_v4UiPlayerBox = l_v4Player;
+        for (size_t l_nI = 0; l_nI < l_vFoes.size() && l_nI < (size_t)toms::g_iMaxFoes; l_nI++) m_oBView.m_arrFoeBox[l_nI] = m_oBView.m_arrUiFoeBox[l_nI] = l_vFoes[l_nI];
+        if (m_oBView.m_bBattle3DOn) f_PlaceBattle3DBoxes();   // in 3D the boxes stand on the stage's marks (only their shape is the layout's)
     }
 
     // ---- the battle in 3D (docs/gameplay/21_BATTLE_3D.md): a 3D stage drawn by the host, the 2D fighters standing in it ----
     // The host can draw a 3D stage (mesh shaders, not --battle-3d=off): set once when it starts.
-    void f_SetBattle3DAllowed(bool l_bAllowed) { m_bBattle3DAllowed = l_bAllowed; }
+    void f_SetBattle3DAllowed(bool l_bAllowed) { m_oBView.m_bBattle3DAllowed = l_bAllowed; }
     // This battle's stage (battle.json "stages3d", chosen by floor like "backdrops") while a battle is shown and 3D is
     // allowed; null: none (the painted backdrop).
     const nlohmann::json* f_Battle3DStage() const;
@@ -586,9 +599,9 @@ public:
     // The host drew the stage this frame through viewProj into the whole device (its size in pixels); the design canvas
     // sits at designInDevice (x, y, w, h in device pixels). on = false: no stage this frame.
     void f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice);
-    bool f_Battle3DOn() const { return m_bBattle3DOn; }
+    bool f_Battle3DOn() const { return m_oBView.m_bBattle3DOn; }
     // The host is still loading this battle's stage: no painted backdrop meanwhile, only darkness (then the stage fades in).
-    void f_SetBattle3DComing(bool l_bComing) { m_bBattle3DComing = l_bComing; }
+    void f_SetBattle3DComing(bool l_bComing) { m_oBView.m_bBattle3DComing = l_bComing; }
     // Where the shown fighters stand: x, y, z their feet, w the shadow's radius (metres).
     std::vector<glm::vec4> f_Battle3DShadows() const;
     // ---- walking a floor in 3D (docs/gameplay/24_STAGE_3D.md): the floor's model (its walls and ground, made from the
@@ -620,7 +633,7 @@ public:
     bool f_Walk3DCullView() const { return m_oS3.m_bCullView; }   // stage3d.json "cull" "view" (the instanced walls too)
     // The host drew the floor this frame (as f_SetBattle3DView); on = false: not drawn this frame (still loading).
     void f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice);
-    bool f_Walk3DOn() const { return m_bWalk3DOn; }
+    bool f_Walk3DOn() const { return m_oWalk.m_bWalk3DOn; }
     // The soft discs under the hero, the monsters and the people: x, y, z their feet, w the radius (metres).
     std::vector<glm::vec4> f_Walk3DShadows() const;
     // The stairs' lights (stage3d.json "stairLights"): a warm one over each stair up, a cool one in each stair down's pit,
@@ -645,14 +658,14 @@ public:
     void f_FogRevealFloor(bool l_bSeen);     // F1 > Fog: this floor all seen / all forgotten
     // The first-person view (docs/gameplay/29_FIRST_PERSON_VIEW.md): the camera at the hero's eyes, facing one of the four
     // ways; up / down a tile forward / back, left / right a quarter turn; four arrows on the screen do the same. F1 > View.
-    bool f_FirstPerson() const { return m_bFirstPerson; }
+    bool f_FirstPerson() const { return m_oWalk.m_bFirstPerson; }
     void f_SetFirstPerson(bool l_bOn);
     // Its camera (stage3d.json firstPerson "cameras": near, far, high; Settings cycles them, F1 > View fine-tunes):
     // metres up, metres behind the hero, degrees looking down, degrees up and down.
     // (kept by m_oGameplayDebug, with its places: f_CameraPlace, f_LoadCamera)
     using sFpCamera = toms::sFpCamera;
     sFpCamera& f_FpCamera() { return m_oGameplayDebug.f_Camera(); }
-    int f_FirstPersonFacing() const { return m_iFpFacing; }   // 0 north, 1 east, 2 south, 3 west
+    int f_FirstPersonFacing() const { return m_oWalk.m_iFpFacing; }   // 0 north, 1 east, 2 south, 3 west
     void f_FpRotate(int l_iQuarters);        // the player turns the camera: Q / E, the screen's turn buttons (-1 left, +1 right)
     // A walking action's key pressed (data/keymap.json "walk", toms::walk_action): the turns turn (first person), and its
     // button on the screen lights. The steps themselves go f_SetMoveHeldX / Y (the host), so they repeat when held.
@@ -673,16 +686,16 @@ public:
     // "_atlas.rcss" -- so the UI draws from the same packed texture as the map. Empty without a
     // prebuilt atlas. The revision changes whenever another atlas is loaded (art style switch).
     std::string f_UiSpritesheet() const;
-    int f_SpriteAtlasRevision() const { return m_iSpriteAtlasRevision; }
+    int f_SpriteAtlasRevision() const { return m_oSprites.m_iSpriteAtlasRevision; }
     // Sprites the UI or the data (items, store) can ask for that the atlas lacks; empty = fine.
     std::vector<std::string> f_MissingUiSprites() const;
-    int f_ChosenArtStyle() const { return toms::f_ArtStyleIndex(m_vArtStyles, m_oSettings.m_strArtStyle); }
+    int f_ChosenArtStyle() const { return toms::f_ArtStyleIndex(m_oSprites.m_vArtStyles, m_oSettings.m_strArtStyle); }
     // The player's sprite: the setting's look when the atlas has it, else "player".
     std::string f_PlayerSprite() const {
-        return !m_oSettings.m_strPlayerLook.empty() && m_mapIdToLayer.count(m_oSettings.m_strPlayerLook) ? m_oSettings.m_strPlayerLook : std::string("player");
+        return !m_oSettings.m_strPlayerLook.empty() && m_oSprites.m_mapIdToLayer.count(m_oSettings.m_strPlayerLook) ? m_oSettings.m_strPlayerLook : std::string("player");
     }
-    int f_ActiveSlot() const { return m_iActiveSlot; }
-    int f_PlayTimeSec() const { return m_iPlayTimeSec; }
+    int f_ActiveSlot() const { return m_oSave.m_iActiveSlot; }
+    int f_PlayTimeSec() const { return m_oSave.m_iPlayTimeSec; }
     const toms::cLocale& f_Locale() const { return m_oLocale; }
     const toms::sGameSettings& f_Settings() const { return m_oSettings; }
     toms::sGameSettings& f_MutableSettings() { return m_oSettings; }
@@ -721,7 +734,7 @@ public:
     int m_iHideMask = 0;
     sCombatState& f_Combat() { return m_oCs; }
     sStage& f_Stage() { return m_oSt; }
-    const nlohmann::json& f_EnemyTemplate(const std::string& l_strId) const { return m_mapEnemyTpl.at(l_strId); }
+    const nlohmann::json& f_EnemyTemplate(const std::string& l_strId) const { return m_oData.m_mapEnemyTpl.at(l_strId); }
 private:
     sQuad f_SpriteQuad(float l_fX, float l_fY, float l_fW, float l_fH, int l_iLayer, const float l_arrTint[4]);
     void f_SpriteUV(int l_iLayer, float l_arrUv[4]) const;
@@ -746,19 +759,7 @@ private:
     glm::vec4 f_TouchArea() const;                    // where a touch play's targets go: over the hero's head (never over a monster)
     void f_ArmTouchPlay(bool l_bUltimate, int l_iPoints);   // a new touch play over the target (waits for its first touch)
     toms::sTouchPlaySettings f_TouchSettingsFor(toms::ePlayType l_eType) const;   // battle.json "plays", the weapon's, STR / DEX
-    glm::vec4 m_v4TouchArmedArea{0.0f};                // where the waiting play was armed (re-armed if the layout moves)
-    bool m_bBattleBoxesKnown = false;                 // the battle screen has laid out this battle's fighters (a play waits for it)
     int f_NormalHitDamage(int l_iFoe) const;             // a normal attack's full hit on the monster (the moves' unit)
-    glm::vec2 m_v2HeroShift{0.0f};                       // the hero's picture, easing toward its cell
-    // the battle in 3D (f_SetBattle3DView)
-    bool m_bBattle3DAllowed = false, m_bBattle3DOn = false, m_bBattle3DComing = false;
-    glm::mat4 m_mat4Battle3DViewProj{1.0f};
-    glm::vec4 m_v4Battle3DDesign{0.0f, 0.0f, 1.0f, 1.0f};
-    glm::vec2 m_v2Battle3DDevice{0.0f};
-    nlohmann::json m_jBattle3DStage;                     // this battle's "stages3d" row (null: none); chosen when it opens
-    int m_iBattle3DTimeMs = 0;                           // the camera's breathing
-    glm::vec4 m_v4UiPlayerBox{262, 84, 134, 134};        // the layout's boxes (their shape is kept in 3D)
-    glm::vec4 m_arrUiFoeBox[toms::g_iMaxFoes] = {{652, 84, 134, 134}, {652, 84, 134, 134}, {652, 84, 134, 134}, {652, 84, 134, 134}};
     void f_PlaceBattle3DBoxes();
     // Design pixels -> world metres for a 2D drawing standing in the scene: pixel `anchor` at `at`, `metresPerPx` a pixel,
     // upright, parallel to the screen (facing the camera). Column 2 is the plane's normal.
@@ -767,8 +768,6 @@ private:
     glm::vec3 f_Battle3DHeroFeet() const;               // the hero's mark and its move between the cells, in metres
     // A stage point in design pixels (ok = in front of the camera); pxPerMetre: how big a metre is there.
     glm::vec2 f_Battle3DToDesign(const glm::vec3& l_v3P, bool& l_bOk, float* l_pPxPerMetre = nullptr) const;
-    struct sBattle3DFlash { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fIntensity = 8.0f, m_fRange = 5.0f; int m_iDelayMs = 0, m_iMs = 0, m_iMsMax = 1; };
-    std::vector<sBattle3DFlash> m_vBattle3DFlashes;       // hits lighting the stage a moment
     void f_AddBattle3DFlash(int l_iWho, int l_iDelayMs);
     void f_Battle3DDangerShot(int l_iFoe, bool l_bIntro);   // a special attack coming: the low close-up on its monster
     void f_StartFoePower(int l_iFoe, bool l_bIntro);    // ...its power-up: the clip, the particles, the rumble, the clock waits
@@ -776,7 +775,6 @@ private:
     bool f_FoeCharging(int l_iFoe) const;               // powering up or charging (its rig holds "charge" between clips)
     void f_KnockDownHero();                             // ...its hit hurt the hero: hurt_big, and no attack until it ends
     bool f_HeroDown() const { return m_oCs.m_iHeroDownMs > 0; }
-    std::vector<toms::fx::cEffectInstance> m_vStageFireFx; // the braziers' fire (battle.json stage "fires"), one each
     void f_DrawBattle3DStageFx();                         // the fires' particles and the floor's ambient motes, on the stage
     glm::vec3 f_Battle3DMark(int l_iWho) const;          // a fighter's feet on the stage (-1: the hero)
     float f_Battle3DHeight(int l_iWho) const;            // its height (metres)
@@ -801,7 +799,6 @@ private:
     std::string f_TutorialText(const toms::sTutorialStep& l_oStep) const;
     std::string f_PlayHint() const;   // how the weapon attacks, in a few words (its own hint, else its play's)   // a tutorial step's words, its {play} filled in
     void f_HeroShout(const std::string& l_strOutcome);
-    bool m_bBowStopHeard = false;
     void f_FollowBowPlay();   // the bow's target and the long bow's line follow the camera, every frame   // the long bow's line stopped at the target's distance (its click played once)   // his voice when a move's play ends: "full", "partial", "fizzle" (battle.json heroVoice)
     glm::vec2 f_SkillShapeCentre(const toms::sSpecialMove& l_oD) const;   // a move's shape or ring: on the hero's head (ringY), on the screen
     std::string f_SkillName() const;                  // the running skill's name, in the language
@@ -813,7 +810,6 @@ private:
     void f_EndTraining();
     void f_StepTouchPlay(int l_iDtMs);                   // its time, while it runs
     void f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore);   // after its pointer or time: a sound per arrow, resolve when done
-    bool m_bTouchHeld = false;                        // the press that is held began on the play (not on a button)
     // Weapon levels (docs/gameplay/07 phase 1): the equipped weapon's key in weapon_play.json ("unarmed" for none), its level
     // from the wins with it, and its play settings.
     float f_ComboCharge() const;                      // 0 .. 1, the charge built while the attack waits
@@ -846,8 +842,6 @@ private:
         bool m_bAdvance = false;           // a guard just beaten: on to the next fight (no result screen)
     };
     sGauntlet m_oGauntlet;
-    glm::vec3 m_v3BattleTravel{0.0f}, m_v3TravelFrom{0.0f}, m_v3TravelTo{0.0f};
-    int m_iRunPuffStep = -1;                             // the hero running on: the last step that puffed dust   // the 3D stage's offset: the monster's place now
     bool f_IsGauntletBoss(const std::string& l_strId) const;   // enemies.json "intro": a boss
     std::vector<sEnemyInst> f_GauntletGuards(const sEnemyInst& l_oBoss, const std::vector<std::string>& l_vStageList);
     void f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards);
@@ -865,7 +859,7 @@ private:
     void f_CycleGfx(int l_iOption);                       // Settings > Graphics (docs/engine/27): the option's next choice, saved
     std::string f_GfxRowText(int l_iOption) const;        // its row: "3D resolution: Auto (720)"
     // the player's setting, or a scenario's ("viewScale", 1 by default: a test never depends on the setting)
-    float f_ViewScale() const { return m_fScenarioViewScale > 0.0f ? m_fScenarioViewScale : m_oSettings.m_fViewScale; }
+    float f_ViewScale() const { return m_oScenario.m_fScenarioViewScale > 0.0f ? m_oScenario.m_fScenarioViewScale : m_oSettings.m_fViewScale; }
     int f_BattleFrame(int l_iDtMs);                       // the battle's time this frame (hit stop, slow motion) and its effects
     void f_FeelMoment(const std::string& l_strMoment);      // a moment's hit stop, shake and sound (data/battle.json "feel")
     void f_PopWord(const std::string& l_strText, int l_iWho, const std::string& l_strStyle);   // a word over a fighter, now
@@ -899,7 +893,6 @@ private:
     // ---- monster behaviours on the floor (docs/gameplay/31, game_behaviors.cpp) ------------------------------------
     // data/monster_behaviors.json by name; one brain per monster on this floor that has a behaviour (entity index ->
     // brain, rebuilt by loadStage). They move on the clock, stopped while anything modal is open.
-    std::map<std::string, toms::sRunAwayParams> m_mapRunAwayDefs;
     void f_LoadBehaviors();                       // the data file (loadAssets)
     void f_StartBehaviors();                      // this floor's brains (loadStage)
     void f_UpdateBehaviors(int l_iDtMs);          // update(): each brain, its entity moved with it
@@ -910,9 +903,6 @@ private:
     float f_BehaviorHop(int l_iEntityIndex) const;
     // Its carried thing over its head (a treasure box), in the object's rect (map_objects.cpp MonsterObject::f_Render).
     void f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW, float l_fH);
-    // data/footprints.json -- character-level 佔格 (doc F8). Keyed by the legend kind, i.e.
-    // "monster:golem", so a floor file never has to repeat the same tier for every copy of a type.
-    std::map<std::string, toms::sFootprintSpec> m_mapTypeFootprints;
     // S3: the run's story state (choices, counters, side-story states, run flags, shards, floor
     // progress, deaths). GameConditionContext reads it, the run save persists it, and rebirth resets
     // it (docs/story/STORY_DATA_SCHEMA.md sections 8/9).
@@ -921,15 +911,6 @@ private:
     // absent, and every use is guarded -- so a checkout without the floors still plays the eleven
     // hand-authored stages exactly as before.
     toms::cFloorTable m_oFloors;
-    // S3.5 (c): what the footer says while the run is on a floor -- the floor's own intro line, which
-    // then rotates through its ambient lines as the player moves (storyLineIndex, floor_table.h).
-    std::string m_strStoryIntroKey;
-    std::vector<std::string> m_vStoryAmbientKeys;
-    int m_iStoryTurns = 0;
-    // S3.5 (c): the act card shown for a couple of seconds when a floor with indexInAct == 1 loads.
-    float m_fChapterCardMs = 0.0f;
-    std::string m_strChapterCardTitle;
-    std::string m_strCurFloorId;              // "F07" while the run is on a generated/boss floor, else ""
 public:
     // S3: read-only access for tests (run_state_test.cpp) and debug tools -- the run state itself
     // stays owned by Game.
@@ -938,7 +919,7 @@ public:
     // tryUnlockSkill() is the one path that can ever spend a point -- it re-checks
     // canUnlockSkill() itself rather than trusting the caller, so a UI bug (a stale/duplicate
     // click) can never double-spend or bypass a prerequisite.
-    const std::map<std::string, toms::sSkillDefinition>& f_SkillDefs() const { return m_mapSkillDefs; }
+    const std::map<std::string, toms::sSkillDefinition>& f_SkillDefs() const { return m_oData.m_mapSkillDefs; }
     bool f_TryUnlockSkill(const std::string& l_strSkillId);
     // The skill-tree menu's row order: grouped by lineage in story order (yinqi/yuqi/yuqi's
     // ch_01/02/03 sequence), root before its own deeper tiers within a lineage. A pure function of
@@ -951,13 +932,13 @@ public:
     // M8: after at least one rebirth (cycleIndex > 1), a tier>=1 skill's own bonus applies at half
     // effect (STORY_BIBLE.md §8) -- see applySkillEffects's own comment for the root-node carve-out.
     // INT (data/stats.json "skillPower") adds to what skills give, on top of the rebirth halving.
-    float f_SkillEffectScale() const { return (m_oMeta.m_iCycleIndex > 1 ? m_oCyclesConfig.m_fSkillEffectScale : 1.0f) * (1.0f + f_AttrEffect("skillPower") / 100.0f); }
+    float f_SkillEffectScale() const { return (m_oMeta.m_iCycleIndex > 1 ? m_oData.m_oCyclesConfig.m_fSkillEffectScale : 1.0f) * (1.0f + f_AttrEffect("skillPower") / 100.0f); }
     // M8 verification hook: read-only, matching runState()'s own "expose the meta save's public
     // facts for tests/harness probes" rule.
     int f_MetaCycleIndex() const { return m_oMeta.m_iCycleIndex; }
     // Base + equipment + skills + attributes (data/stats.json effects "atk" / "def", rounded down).
-    int f_EffectiveAtk() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iA + (int)std::floor(f_AttrEffect("atk")); }
-    int f_EffectiveDef() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iD + (int)std::floor(f_AttrEffect("def")); }
+    int f_EffectiveAtk() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iA + (int)std::floor(f_AttrEffect("atk")); }
+    int f_EffectiveDef() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iD + (int)std::floor(f_AttrEffect("def")); }
     // P3 (docs/gameplay/03_PLAYER_MENU.md section 12): what the attributes do. attrEffect(stat) sums, over every attribute,
     // (its value - its base) * per for the effects naming `stat`; so a Lv 1 character with no bonuses gets 0.
     float f_AttrEffect(const std::string& l_strStat) const;
@@ -971,7 +952,7 @@ public:
     // S5: forging. forgeDefs() is read-only content; tryCraft() re-checks canCraft() itself (same
     // "never trust the caller" rule as tryUnlockSkill) -- it deducts gold/materials and equips the
     // result in one atomic step, so a UI bug can never spend materials without getting the item.
-    const std::map<std::string, toms::sForgeRecipeDefinition>& f_ForgeDefs() const { return m_mapForgeDefs; }
+    const std::map<std::string, toms::sForgeRecipeDefinition>& f_ForgeDefs() const { return m_oData.m_mapForgeDefs; }
     bool f_TryCraft(const std::string& l_strRecipeId);
     // The forge menu's row order: plain id order (no lineage grouping concept for recipes) -- a
     // pure function of forgeDefs_, same reasoning as skillMenuOrder() above.
@@ -982,24 +963,24 @@ public:
     // S6: the village hub. hubDefs() is read-only content; activateHubLocation() re-checks
     // hubLocationUnlocked() itself (same "never trust the caller" rule as tryUnlockSkill/tryCraft)
     // before dispatching the location's action (today, only "talk" -> startDialogue() exists).
-    const std::map<std::string, toms::sHubLocationDefinition>& f_HubDefs() const { return m_mapHubDefs; }
+    const std::map<std::string, toms::sHubLocationDefinition>& f_HubDefs() const { return m_oData.m_mapHubDefs; }
     bool f_ActivateHubLocation(const std::string& l_strLocationId);
     // The hub menu's row order: plain id order (no lineage grouping concept, same reasoning as
     // forgeMenuOrder() above) -- a pure function of hubDefs_.
     std::vector<std::string> f_HubMenuOrder() const;
     // S7 (equipment actives, first slice): read-only content. battleTapActive() is the only path
     // that can spend one -- see its own declaration above.
-    const std::map<std::string, toms::sActiveDefinition>& f_ActiveDefs() const { return m_mapActiveDefs; }
+    const std::map<std::string, toms::sActiveDefinition>& f_ActiveDefs() const { return m_oData.m_mapActiveDefs; }
     // Which active id(s) the currently equipped gear grants (equipment_system.h's
     // equippedActives(), applied to the live equipped_/equipmentDefs_) -- exposed read-only so a
     // page harness (jsActiveInfo) can ask "what's granted right now" without a private-member
     // accessor for equipped_/equipmentDefs_ themselves.
-    std::vector<std::string> f_GrantedActiveIds() const { return toms::f_EquippedActives(m_oGear.f_Equipped(), m_mapEquipmentDefs); }
+    std::vector<std::string> f_GrantedActiveIds() const { return toms::f_EquippedActives(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs); }
     // M7 (first slice): the 15-ending table is read-only content; the only writer of
     // activeEndingId_ is Game::triggerEnding(), called from finishCombatLose() today (the only
     // trigger point this slice wires -- see its own comment for why F70/F69's rows aren't reachable
     // yet). An active ending takes over the whole screen (see modalActive()).
-    const toms::sEndingsTable& f_EndingsTable() const { return m_oEndingsTable; }
+    const toms::sEndingsTable& f_EndingsTable() const { return m_oData.m_oEndingsTable; }
     bool f_EndingActive() const { return !m_strActiveEndingId.empty(); }
     const std::string& f_ActiveEndingId() const { return m_strActiveEndingId; }
     // M8: whether the CURRENTLY showing ending offers 輪迴 at all (STORY_BIBLE.md §8.1: every
@@ -1019,11 +1000,11 @@ public:
     // data is missing; `totalStages`/the HUD counter/the hub all read the table when it is present.
     bool f_FloorMode() const { return !m_oFloors.f_Empty(); }
     const toms::cFloorTable& f_FloorTable() const { return m_oFloors; }
-    const std::string& f_CurrentFloorId() const { return m_strCurFloorId; }
+    const std::string& f_CurrentFloorId() const { return m_oTravel.m_strCurFloorId; }
     // S3.5 verification probes (also used by the browser harness): which story line is showing, and
     // whether the act card is up.
-    int f_StoryLineIndex() const { return toms::f_StoryLineIndex(m_iStoryTurns, (int)m_vStoryAmbientKeys.size()); }
-    bool f_ChapterCardVisible() const { return m_fChapterCardMs > 0.0f; }
+    int f_StoryLineIndex() const { return toms::f_StoryLineIndex(m_oTravel.m_iStoryTurns, (int)m_oTravel.m_vStoryAmbientKeys.size()); }
+    bool f_ChapterCardVisible() const { return m_oTravel.m_fChapterCardMs > 0.0f; }
     // Mobile: enlarge the on-screen pad (1.0 on desktop) and the dialogue box.
     void f_SetUiScale(float l_fS) { if (l_fS > 0.0f) m_fUiScale = l_fS; }
     // Settings > Graphics (docs/engine/27): a phone's defaults or a desktop's (the host says which), and what is in use.
@@ -1059,7 +1040,7 @@ private:
     std::string f_UiSprite(std::string l_strId) const;
     std::string f_ArtStyleName(int l_iIdx) const;                     // localized, "Original" for 0
     void f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSelected) const;   // Settings pages
-    int f_SettingsStyleRowCount() const { return m_vArtStyles.size() > 1 ? (int)m_vArtStyles.size() : 0; }
+    int f_SettingsStyleRowCount() const { return m_oSprites.m_vArtStyles.size() > 1 ? (int)m_oSprites.m_vArtStyles.size() : 0; }
     bool f_LoadSpriteAtlas(int l_iStyle);   // builds + uploads the atlas for one art style
     // The prebuilt atlas (<dir>/atlas/game.atlas from tools/atlas) for the style, if there is one.
     bool f_LoadPrebuiltSpriteAtlas(int l_iStyle);
@@ -1110,29 +1091,6 @@ private:
     int m_iHotReloadMs = 0;
     void f_ProvideSpriteAtlas();       // the loaded sprite atlas, as the cache's kSpriteAtlas
     sPlayer m_oPl;
-    // sprite layer registry (order matches loadAssets)
-    std::vector<std::string> m_vSpriteIds;
-    std::map<std::string,int> m_mapIdToLayer;
-    int m_iSpriteGridCols = 9;
-    // With a prebuilt atlas: every sprite's UVs by layer, and the whole atlas (child sprites,
-    // pivots, 9-slices and tags by name). Empty = the runtime grid (spriteGridCols).
-    std::vector<std::array<float, 4>> m_vSpriteUVs;
-    std::vector<std::array<float, 4>> m_vSpriteTrim;   // x, y, w, h of the kept pixels, as fractions of the original
-    toms::sAtlasFile m_oSpriteAtlas;
-    std::map<std::string, toms::sSpriteBox> m_mapSpriteBoxes;   // each sprite's visible pixels (fitCharacter)
-    toms::sSpriteMeshFile m_oSpriteMeshes;   // its meshes (game.mesh.json beside it, written by the anim tools; docs/engine/16)
-    nlohmann::json m_jCharacterFit;                          // assets/data/character_fit.json (read at startup)
-    std::string m_strBattleRigClip;   // the clip the battle picture plays for battleRigState_ ("" = none found)
-    float m_fBattleRigSpeed = 1.0f;   // ...this many times faster (a move's volley, special_moves.json "speed")
-    std::shared_ptr<toms::res::cAnimRes> m_spPreviewAnim;   // playPreviewAnim (its atlases come with it)
-    std::string m_strPreviewClip;
-    std::string m_strPreviewCharacter;                      // setPreviewCharacter
-    // The player on the battle screen (battleRigState above): the weapon its look was made for, and the view playing
-    // it (FighterView: 2D clips or 3D, the weapon's battleAnim decides).
-    std::string m_strBattleRigWeapon;
-    std::unique_ptr<toms::cFighterView> m_upPlayerView;
-    std::string m_strBattleRigState;
-    int m_iLastAttackDamage = 0;                          // the last attack tap's damage (attack or miss)
     void f_LoadBattleRig();                               // (re)loads the clips when the weapon changes
     // clip: plays that clip of the character's .anim for the status (a result's "anim"), else the weapon's for it
     void f_SetBattleRigState(const std::string& l_strState, bool l_bRestart = false, const std::string& l_strClip = std::string(), float l_fSpeed = 1.0f);
@@ -1145,14 +1103,7 @@ private:
     // won) -- with the enemy's own sprite in its `body` (fitCharacter). "<status>_<enemy id>" in the file wins over the
     // shared clip. monsterRigState(): the status shown ("" = none: the file did not load, the UI's picture is drawn).
     static constexpr const char* m_pszMonsterBattleAnim = toms::key::g_pszAnimMonsterBattle;
-    // One rig a foe (cs.foes, the same order).
-    struct sFoeRig {
-        std::unique_ptr<toms::cFighterView> m_upView;        // its look (looks.json: 2D clips or 3D), made on its first state
-        std::string m_strState, m_strClip;
-        std::string m_strSprite;                             // the sprite the view was made for (transformInto: a new one)
-        std::string m_strRequest;                            // attack / hurt / die: played from the start on the next update
-    };
-    std::vector<sFoeRig> m_vFoeRigs;
+    // (one rig a foe: m_oBView.m_vFoeRigs)
     std::string f_MonsterSprite(int l_iFoe) const;           // the foe's sprite (the boss's own; else its type's)
     void f_SetFoeRigState(int l_iFoe, const std::string& l_strState);
     toms::sFighterLook f_MonsterLook(int l_iFoe) const;       // its look's render / files (looks.json), else the shared clips
@@ -1164,31 +1115,14 @@ private:
     // The battle's particles (media/fx/battle.particle; weapon_play.json "fx" picks them by weapon level): one-shot
     // effects at the player's weapon or the monster, drawn over both. Cleared when a battle starts or the screen closes.
     static constexpr const char* m_pszBattleFxFile = toms::key::g_pszFxBattle;
-    // the battle's background (battle.json "backdrops", by floor; docs/gameplay/17 §19): an .anim covering the screen, particles over it
-    std::string m_strBackdropAnim;
-    toms::anim::cAnimPlayer m_oBackdrop;
-    std::vector<toms::fx::cEffectInstance> m_vBackdropFx;
-    float m_fBackdropW = 1.0f, m_fBackdropH = 1.0f;
+    // the battle's background (battle.json "backdrops", by floor; docs/gameplay/17 §19): m_oBView's backdrop
     void f_UpdateBattleBackdrop(int l_iDtMs);
     bool f_DrawBattleBackdrop();                          // false: none (the plain dark backdrop)
     void f_LoadBattleFxFile();
-    struct sBattleFx {
-        toms::fx::cEffectInstance m_oFx;
-        bool m_bOverUi = false;   // drawn over the UI (a track hint)
-        // A projectile (docs/gameplay/20 §5): it flies from `from` to `to` on a low arc; there it stops making particles (its
-        // trail fades) and its impact plays, with a sound.
-        bool m_bFlying = false;
-        glm::vec2 m_v2From{0.0f}, m_v2To{0.0f};
-        int m_iFlightMs = 0, m_iAgeMs = 0;
-        std::string m_strImpact, m_strImpactSound;
-    };
-    std::vector<sBattleFx> m_vBattleFx;
-    uint32_t m_uBattleFxSeed = 0;   // each effect of a battle its own seed, from 1 again each battle (the same fight looks the same)
     const toms::sWeaponFx* f_BattleWeaponFx(bool l_bTop = false) const;   // the worn weapon's at its level (top: its best)
     void f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs = 0);   // who: -1 the player's weapon, 0.. a foe (its own)
     void f_FoeEffectsOnDeath(int l_iFoe);            // a foe fell: each of its effects and sounds stopped, faded or kept ("onFoeDeath")
     void f_PlayFoeSound(int l_iFoe, const std::string& l_strKey, float l_fPitch = 1.0f);   // a sound of the foe's, bound to it
-    nlohmann::json m_jOnFoeDeath = nlohmann::json::object();   // battle.json "onFoeDeath": "fxRules" / "soundRules": name -> stop, fade, keep
     // At a point of the screen (design pixels); overUi: over the battle screen's UI (the attack track).
     void f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l_fY, bool l_bOverUi, int l_iDelayMs = 0, float l_fScale = 1.0f,
                           float l_fRotationDeg = 0.0f);
@@ -1196,31 +1130,7 @@ private:
     void f_LaunchRain(const toms::sShowBeat& l_oB, int l_iFoe);
     // A monster's special attack (a powered move, feelFx "specialAttack"): its introduction before it lands (22 §4.2).
     void f_StartFoeIntro(int l_iFoe);
-    // ---- the tower in climbs and the main screen (docs/gameplay/27 §3, §6; game_tower.cpp) ----
-    toms::sTowerRunRules m_oTowerRules;
-    toms::sStaminaClock m_oStamina;
-    int m_iStaminaLookMs = 0;
-    std::map<std::string, std::vector<std::string>> m_mapChapterFloors;   // a story chapter's floors (story/chapters/<id>.json)
-    std::map<std::string, std::string> m_mapChapterTitle;                 // ...and its title's text key
-    struct sClimb {
-        bool m_bOn = false;
-        std::string m_strChapter;
-        std::vector<std::string> m_vFloors;
-        bool m_bChallenge = false;
-        float m_fHpX = 1.0f, m_fAtkX = 1.0f, m_fGoldX = 1.0f;
-        int m_iGold0 = 0, m_iCrystals0 = 0;                             // what the hero had at its start
-        int m_iMonsters = 0, m_iBestCombo = 0, m_iPerfects = 0, m_iDamage = 0;
-        long long m_llStart = 0;
-        std::set<std::string> m_setFloors;
-    } m_oClimb;
-    struct sTally {
-        bool m_bOpen = false, m_bCleared = false, m_bGaveUp = false;   // gave up: from the menu (docs/gameplay/30 §5)
-        toms::sClimbStats m_oStats;
-        int m_iScore = 0;
-        std::string m_strRank;
-        int m_iGold = 0, m_iCrystals = 0, m_iLostGold = 0, m_iLostCrystals = 0, m_iBonus = 0;
-    } m_oTally;
-    bool m_bNoStamina = false;
+    // ---- the tower in climbs and the main screen (docs/gameplay/27 §3, §6; game_tower.cpp): m_oTower, m_oData ----
     // (the node tree: at the top of the class)
     void f_SetUpNodes();                          // their events answered, the tree's release (game_tower.cpp)
     void f_SyncNodes();                           // title / stage / battle by the game's state, each frame
@@ -1230,8 +1140,6 @@ private:
     std::vector<toms::sUiTowerRow> f_SmithRows() const;   // the smith's panel: each weapon, its next level's cost
     void f_ClimbGiveUp();                         // the menu's "give up": the tally (all kept), then home (docs/gameplay/30 §5)
     // ---- the smith (docs/gameplay/30): a weapon's EXP makes it ready, the smith raises it for gold and materials ----
-    toms::sWeaponUpgradeRules m_oUpgrade;          // data/weapon_upgrade.json
-    std::mt19937 m_oDropRng{20261202u};           // monster drops (fixed seed: scripted runs repeat)
     bool f_SmithOpen() const;                     // the blacksmith rescued
     std::vector<std::string> f_SmithWeapons() const;   // the panel's rows: the weapons owned (and the bare hands)
     void f_UpgradeWeapon(const std::string& l_strKey);
@@ -1258,9 +1166,9 @@ private:
     void f_MainEvent(const std::string& l_strName, int l_iArg);
     std::vector<std::string> f_VillagePlaces() const;
     void f_FillMainUi(toms::sUiMain& l_oM) const;
-    bool f_ClimbOn() const { return m_oClimb.m_bOn; }
+    bool f_ClimbOn() const { return m_oTower.m_oClimb.m_bOn; }
     bool f_MainOpen() const { return m_oMain.f_Active(); }
-    bool f_MainModal() const { return f_MainOpen() || m_oTally.m_bOpen || m_bNoStamina; }
+    bool f_MainModal() const { return f_MainOpen() || m_oTower.m_oTally.m_bOpen || m_oTower.m_bNoStamina; }
     void f_BossOpener(int l_iFoe);                 // a boss's first move: its special, at once after its introduction (27 §3.3, Q133)
     // a monster attack's beat (docs/gameplay/27 §2; game_moment.cpp)
     bool f_UseAttackMoment(int l_iFoe) const;     // this attack plays one (not a special, a guard, a volley's next hit, the tutorial)
@@ -1282,44 +1190,14 @@ private:
     void f_BowGather(int l_iDtMs);                  // the bow's pull: particles drawn in, more as it charges (§4)
     glm::vec2 f_FighterCentre(int l_iWho) const { const glm::vec4 l_v4B = f_FighterBox(l_iWho); return {l_v4B.x + l_v4B.z * 0.5f, l_v4B.y + l_v4B.w * 0.5f}; }
     glm::vec2 f_WeaponPoint() const { const glm::vec4 l_v4B = f_FighterBox(-1); return {l_v4B.x + l_v4B.z * 0.731f, l_v4B.y + l_v4B.w * 0.493f}; }
-    const nlohmann::json& f_FeelFx() const { return m_jFeelFx; }
-    // battle.json "bodyScale": a monster's body type (enemies.json "body", 1..5) -> how many times the stage's monster height
-    nlohmann::json m_jBodyScale = nlohmann::json::object();
-    nlohmann::json m_jFeelFx = nlohmann::json::object();   // data/battle.json "feelFx", as the battle's rules have it (a scenario patches them)
-    struct sWandSeen { int m_iClockMs = -1, m_iLit = 0, m_iShown = 0, m_iPhase = -1; } m_oWandSeen;   // what f_WandCues has played
-    int m_iBowGatherMs = 0, m_iBowGatherBeats = 0;
+    const nlohmann::json& f_FeelFx() const { return m_oTuning.m_jFeelFx; }
     // The attack track's hint (the owner 2026-10-24: the timing was hard): a point's window entered, or a point hit.
     void f_ComboHint(int l_iPoint, bool l_bHit);
-    std::vector<glm::vec2> m_vComboPointsOnScreen;   // where the UI drew the track's points (GameUi, a frame late)
-    // setBattleBoxes; the 1024 x 768 layout with one monster until told
-    glm::vec4 m_v4PlayerBox{262, 84, 134, 134};
-    glm::vec4 m_arrFoeBox[toms::g_iMaxFoes] = {{652, 84, 134, 134}, {652, 84, 134, 134}, {652, 84, 134, 134}, {652, 84, 134, 134}};
-    glm::vec4 f_FighterBox(int l_iWho) const { return l_iWho < 0 ? m_v4PlayerBox : m_arrFoeBox[std::min(l_iWho, toms::g_iMaxFoes - 1)]; }
+    glm::vec4 f_FighterBox(int l_iWho) const { return l_iWho < 0 ? m_oBView.m_v4PlayerBox : m_oBView.m_arrFoeBox[std::min(l_iWho, toms::g_iMaxFoes - 1)]; }
     void f_UpdateBattleFx(int l_iDtMs);                      // Game::update
-    std::string m_strPreviewHeldFile;                       // setPreviewHeld
-    std::shared_ptr<toms::res::cAnimRes> m_spPreviewHeld;   // its clips
-    toms::anim::cCharacterRig m_oPreviewRig;               // the preview clip with the held clip at its hand
-    toms::anim::sClip m_oPreviewFitted;                    // the preview clip fitted to previewCharacter_
     void f_StartPreviewClip();                            // (re)starts the preview clip, fitted when a character is set
-    int m_iPreviewAnimVer = -1;                           // previewAnim_'s version when the clip was started
-    toms::anim::cAnimPlayer m_oPreviewPlayer;
-    int m_iPreviewCrowdN = 0;                             // setPreviewCrowd
-    std::vector<toms::anim::cAnimPlayer> m_vPreviewCrowd;
-    double m_dPreviewDrawMs = 0;
-    std::vector<toms::anim::sNodePose> m_vPreviewPoses;   // per-frame scratch
-    toms::anim::sDrawList m_oPreviewDraws;
-    std::vector<std::string> m_vPreviewMissing;          // sprites already reported missing
-    std::string m_strPreviewMeshSprite;                    // playPreviewMesh
-    double m_dPreviewMeshMs = 0;
-    std::vector<sMeshVertex> m_vPreviewMeshVerts;         // per-frame scratch
-    std::vector<uint16_t> m_vPreviewMeshIdx;
     void f_DrawPreviewMesh();
     void f_DrawPreviewAnim();
-    // The looping clips on the map (a monster's idle clip "idle_<enemy id>" from the manifest's "anim.monster_idle",
-    // an object's own clip): one clock, each tile at its own phase (map_objects.cpp).
-    std::vector<toms::anim::sNodePose> m_vIdlePoses;   // per-frame scratch (drawClipInRect)
-    toms::anim::sDrawList m_oIdleDraws;
-    double m_dIdleClockMs = 0;
     // Objects' looks (docs/gameplay/02_STAGE_EDITOR.md): an object's own "look" over its type's ("look" in enemies.json /
     // items.json / its NPC file), field by field -- read once per floor, when its objects are made (map_objects.cpp).
     // typeSprite: the sprite a type is drawn with (its look, else the old table).
@@ -1343,28 +1221,15 @@ private:
     // The floor's things, a class per kind (map_objects.h), made when a floor loads; they draw themselves by status.
     // the ground's marks lying on the 3D floor: stairs, door tiles, locked stairs' padlocks, an opened stair's arrow, the walk target
     void f_DrawGroundMarks(const sMapView& l_oV);
-    // walking in 3D (f_SetWalk3DView)
-    bool m_bWalk3DOn = false;
-    glm::mat4 m_mat4Walk3DViewProj{1.0f};
-    glm::vec4 m_v4Walk3DDesign{0.0f, 0.0f, 1.0f, 1.0f};
-    glm::vec2 m_v2Walk3DDevice{0.0f};
-    glm::vec3 m_v3Walk3DLook{0.0f};                      // where the camera looks now (easing toward the hero)
-    std::string m_strWalk3DFloor;                        // the floor it looked at (another floor: no easing)
-    nlohmann::json m_jStage3D;                           // data/stage3d.json
-    nlohmann::json m_jKeyMap;                            // data/keymap.json: which keys do what (f_KeysOf)
+    // walking in 3D (f_SetWalk3DView): m_oWalk
     // stage3d.json's values the walking scene reads every frame, read once when it loads (f_LoadStage3DView): looking
     // into the json each frame copied whole objects for every sprite (docs/engine/25_PERFORMANCE.md)
     // (stage3d.json read once: toms::sStage3DView, the stage node's; m_oS3 below)
     void f_LoadStage3DView();
-    mutable nlohmann::json m_jWalk3DStage;               // f_Walk3DStage's row, its key, and what it was made for
-    mutable std::string m_strWalk3DStageKey, m_strWalk3DStageFor;
     int f_FogSeenWidth(const std::string& l_strId) const { auto l_itIt = m_mapFogSeenWidth.find(l_strId); return l_itIt == m_mapFogSeenWidth.end() ? 0 : l_itIt->second; }
-    int m_iFogSeenVersion = 0;                           // +1 at each change (the renderer uploads again)
     // The tiles the hero has stood on, a floor each (the mini map shows them green: where he has been; saved: "walked")
     std::vector<uint8_t>& f_WalkedOfFloor();             // this floor's (0 / 255 a tile, the floor's size)
     void f_MarkWalked();                                 // every frame: the hero's tile
-    glm::vec2 m_v2FogCenter{0.0f};                       // the fog's clear point now (easing after the hero)
-    std::string m_strFogFloor;                           // the floor it was on (another floor: no easing)
     std::vector<uint8_t>& f_FogSeenOfFloor();            // this floor's, made (never seen) when it has none or its size changed
     // ---- the web's downloads (game_downloads.cpp, docs/engine/26 §4) ----
     struct sFileGate {
@@ -1375,8 +1240,6 @@ private:
     };
     sFileGate m_oGate;
     toms::dl::cDownloads* m_pDownloads = nullptr;
-    std::string m_strPrefetchedFor;                      // the floor whose next floor was asked for ahead (Q153)
-    nlohmann::json m_jDebug;                             // data/debug.json
     void f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival);   // f_LoadStage without the file check
     std::string f_LookOf(const sStage& l_oSt) const;      // its 3D look: its theme where stage3d.json has it, else the default
     std::vector<std::string> f_FloorParts(const sStage& l_oSt) const;   // what a floor needs: walk, fight, its look, its monsters, the weapon
@@ -1393,7 +1256,6 @@ private:
     void f_DrawWalk3DDoors(const sMapView& l_oV);         // a key door: a panel standing across its passage
     bool f_IsDoorCell(char l_cC) const;                  // 'y' 'b' 'r'
     void f_DrawWalk3DCages();                            // a cage ("cage:<npc>" tiles): iron bars round them (docs/gameplay/30 §2)
-    std::map<std::string, double> m_mapCageLift;         // a cage just opened: when (m_dIdleClockMs), its bars rise away
     // Design pixels -> metres for a sprite standing at `at` (pixel `anchor` there), facing the camera, leaning back
     glm::mat4 f_Walk3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::vec3& l_v3At, float l_fMetresPerPx) const;
     bool f_Walk3DBeginObject(const cMapObject& l_oO, const sMapView& l_oV);   // MapFloor: an object's world group (false: nothing to draw)
@@ -1405,29 +1267,17 @@ private:
     // A point of the 3D floor -> design pixels (ok: in front of the camera)
     glm::vec2 f_Walk3DToDesign(const glm::vec3& l_v3P, bool& l_bOk) const;
     // The next scene is still loading (the host: the floor's or the battle's 3D stage): after a moment a circle turns
-    int m_iSceneLoadingMs = -1;                          // -1: not loading
     void f_DrawLoadingCircle();
     void f_DrawWalk3DStairPointer();
     bool f_DrawStairSign(const toms::sStairLink& l_oS, float l_fX0, float l_fY0, float l_fTs);   // a padlock / gold arrow in a square                     // an opened stair off the screen: a badge at the edge pointing to it
     // The hero as his painted battle character (stage3d.json sprites "paintedHero"), standing on his tile, turned the
     // way he last walked. False: not drawn so (the map's own sprite then).
     bool f_DrawWalk3DHero();
-    std::unique_ptr<toms::cFighterView> m_upWalkHeroView;   // the weapon's battle look, playing its idle clip on the map
-    std::string m_strWalkHeroWeapon;                       // the weapon it was made for
-    double m_dWalkHeroClockMs = -1.0;                      // the idle clock when it was last moved on
-    int m_iWalkHeroFacing = 1, m_iWalkHeroLastX = -1;      // +1 right, -1 left (the last step sideways)
-    // The first-person view (docs/gameplay/29): on (F1 > View, a scenario's "viewMode"), the way he faces, the camera
-    // easing after him (position, yaw in degrees: 0 north, 90 east), the arrow pressed last on the screen (lit a moment).
-    bool m_bFirstPerson = false;
-    int m_iFpFacing = 0;
-    float m_fFpYaw = 0.0f, m_fFpYawTarget = 0.0f;
-    glm::vec2 m_v2FpPos{0.0f};
-    std::string m_strFpFloor;
+    // The first-person view (docs/gameplay/29): its state in m_oWalk
     nlohmann::json f_FirstPersonJson() const;            // stage3d.json "firstPerson"
     float f_Walk3DWallHeight() const;                    // the walls' height: the first-person view's own, taller
     void f_MoveByArrow(int l_iDx, int l_iDy);            // an arrow (key or screen): a step on the map, or forward / back / aside
     void f_FpTurn(int l_iQuarters);                      // +1 a quarter right, -1 left
-    float m_fFpBackNow = 1.1f;                           // how far back it is this frame (closer where a wall is behind him)
     // The mini map (docs/gameplay/29 §3b): its own object, made once with the game (its look from stage3d.json "miniMap",
     // f_LoadStage3D); each frame it is handed the floor (f_MiniMapFrame). Its - / + tell the game through its range
     // event, which keeps the range in settings.json at once and plays the click (f_LoadStage3D sets it).
@@ -1446,16 +1296,7 @@ private:
     // A door the player walks into with its key: the key is used, the door opens (its clip plays), the tile becomes
     // floor and stays open on later visits (EntityStatus::Opened). The player stays where they were.
     void f_OpenDoor(int l_iX, int l_iY, char l_cC);
-    std::shared_ptr<toms::res::cParticleRes> m_spPreviewFxFile;   // playPreviewFx (its atlases come with it)
-    std::string m_strPreviewFxName;
-    int m_iPreviewFxVer = -1;
-    toms::fx::cEffectInstance m_oPreviewFx;
-    float m_fPreviewFxIdle = 0;                         // seconds since a one-shot effect finished
     int m_iFxGpuThresholdOverride = -1;                 // --fx-gpu-threshold (-1: the setting)
-    // art styles (assets/media/styles/styles.json); style 0 = the original art
-    std::vector<toms::sArtStyle> m_vArtStyles{toms::sArtStyle{}};
-    int m_iLoadedArtStyle = 0;                  // the one whose sprites were loaded at startup
-    int m_iSpriteAtlasRevision = 0;             // +1 per atlas load (uiSpritesheet changed)
     // Items, stats, weapon levels, gear: each its own object (docs/project/12 §8), made once with the game; their data from
     // the files at load and from the save. game_inventory.cpp hands them the player's numbers and answers.
     toms::cItemBook m_oItems;            // data/items.json, the all-item file
@@ -1465,58 +1306,14 @@ private:
     toms::cWeaponLevels m_oWeaponLevels; // each weapon's level (the smith's, docs/gameplay/30) and EXP
     toms::cOwnedGear m_oGear;            // the weapons / armor / talents owned (in the order got) and worn
     void f_AddWeaponExp(const std::string& l_strKey, int l_iGain);   // past the next level's need thrown away (unless keepExtraExp)
-    // ---- the player menu's state (inGameMenuOpen_ = it is open) ----
-    eMenuTab m_eMenuTab = eMenuTab::Status;
-    int m_iAttrSel = -1;          // Status: the attribute whose description shows (-1 none)
-    // (Status: the points placed with + / - but not confirmed yet: m_oStats.f_Draft())
-    int m_iGearSlot = 0;          // Equipment: 0 weapon, 1 armor
-    int m_iGearSel = 0;
-    int m_iItemFilter = 0;        // Items: 0 all, 1 consumables, 2 gear, 3 keys
-    int m_iItemSel = 0;
-    int m_iCardSel = 0;          // the Cards tab's selected card
-    bool m_bNewsCards = false;   // a dot on the Cards tab: a card was got since it was last opened
-    std::mt19937 m_oCardRng{20261021u};   // card drops (fixed seed: scripted test runs repeat)
+    // (the player menu's state: m_oMenuState)
     std::vector<std::string> f_CardCells() const;   // the monsters with a record, easiest first
-    int m_iEventFilter = 0;       // Events: 0 unfinished, 1 all
-    int m_iEventSel = 0;
-    bool m_bDropConfirmOpen = false;
-    bool m_bDropConfirmYes = false;
-    bool m_bStoreFromMenu = false;   // the store was opened from the System tab: closing it goes back there
-    bool m_bSaveLoadOpen = false;
-    int m_iSaveLoadMode = 0;         // 0 save, 1 load
-    int m_iSaveLoadSel = 0;          // the slot (0-based)
-    bool m_bSaveLoadConfirm = false, m_bSaveLoadConfirmYes = false;
-    std::vector<toms::sSlotSummary> m_vSaveLoadSlots;   // read from disk when the screen opens and after a save
-    // "Something new inside" dots on ≡ and on a tab.
-    bool m_bNewsStore = false, m_bNewsGear = false, m_bNewsEvents = false;
-    size_t m_nEventLogSeen = 0;      // the event log's last count (+1; 0 = take it without news), update()
-    // The event pools (data/events/pool_*.json), for the player's event log (docs/gameplay/event_editor/06_EVENT_LOGIC.md
-    // section 7): titles, descriptions, links, and whether the event is listed (its kind's "inLog" in
-    // events/kinds.json, or its own). Floor events with no pool record still fire; they are just not listed.
-    struct sEventDef {
-        std::string m_strKind, m_strTitleKey, m_strDescKey;
-        std::string m_strStairsFrom, m_strStairsTo;     // a "go to the stairs" event (Q7): its text is built from these
-        std::vector<std::string> m_vNext;
-        nlohmann::json m_jRequires;              // null = none
-        nlohmann::json m_jActions;               // null = none: story actions (story_actions.h), run once
-        std::string m_strTrigger = toms::event_trigger::g_pszStep;         // "step" / "talk" / "chain" / "varChanged" (06 section 1)
-        std::string m_strTriggerVar;               // "varChanged": the variable
-        bool m_bOnce = true;                     // false: repeatable, until maxTimes (0 = no limit); next wakes once
-        int m_iMaxTimes = 0;
-        std::string m_strTextKey;                  // "text"
-        bool m_bInLog = true;
-    };
     // A gate ("gate:<item id>" in a floor's legend): opens only for that item, which it takes; else says what
     // it needs. Opened gates stay open (entity status Opened).
     void f_BumpGate(sEntity& l_oGate);
-    std::map<std::string, sEventDef> m_mapEventDefs;
-    std::map<std::string, std::vector<std::string>> m_mapChapterEvents;   // chapter id -> its story events (beats)
     void f_LoadEventDefs();
-    // Q7: stairs locked by an event. stairUnlocks_: event id -> the stairs it opens (floor, target), from every
-    // floor spec's `stairs`; loadStairLocks also adds the "go to the stairs" events. finishEvent is every
-    // finished event (the run flag, the log, `next`, and the stairs it opens with their dialog).
-    struct sStairUnlock { std::string m_strFloor, m_strTo; };
-    std::map<std::string, std::vector<sStairUnlock>> m_mapStairUnlocks;
+    // Q7: stairs locked by an event (m_oData.m_mapStairUnlocks). finishEvent is every finished event (the run flag, the
+    // log, `next`, and the stairs it opens with their dialog).
     void f_LoadStairLocks();
     void f_FinishEvent(const std::string& l_strEvId, int l_iDepth = 0);
     // W38: a stair waits for all of its events. A boss guards this floor's up stair too (the owner, 2026-11-13): while a
@@ -1532,37 +1329,12 @@ private:
     // started, not finished): the map points at them with an arrow (W38).
     bool f_StairJustOpened(const std::string& l_strFloor, const toms::sStairLink& l_oS) const;
     const toms::sStairLink* f_FindStair(const std::string& l_strFloor, const std::string& l_strTo) const;
-    std::map<std::string, std::pair<int, int>> m_mapStairSpots;   // "F01>F02" -> the stair's tile, from floors loaded so far
     bool f_StepOntoStairs(int l_iX, int l_iY);       // the stair at (x, y), if open: ask to take it
     void f_BumpLockedStairs(const toms::sStairLink& l_oS);
-    std::string m_strStairsConfirmGoEvent;       // the "go to the stairs" event taking the asked stair finishes
-    struct sNotice { std::string m_strTitle, m_strBody; };
-    std::vector<sNotice> m_vNotices;
     // The ids an event is linked to: its `next`, the events whose `next` names it, and the events its
     // `requires` waits for (runFlagSet "event_<id>" / eventDone).
     std::vector<std::string> f_ConnectedEvents(const std::string& l_strEventId) const;
-    // data/story/counters.json's state words (insight, resolve, humanity), for the Status tab.
-    std::map<std::string, nlohmann::json> m_mapCounterLabels;
-    bool m_bFullscreenAvailable = false, m_bFullscreenOn = false, m_bFullscreenRequest = false;
-    // dialogue state
-    bool m_bInDialogue = false;
-    int m_iDlgSel = 0;                     // currently highlighted dialogue choice (gamepad nav)
-    std::string m_strDlgNpc;
-    std::string m_strDlgNode = "root";
-    nlohmann::json m_jDlgData;
-    std::vector<sDialogueChoice> m_vDlgChoices;
-    // NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md, talk_system.h): the NPC files, the events bound
-    // to each NPC (in menu order), and what the open dialogue is for: a plain dialogue, an NPC's chat line, an
-    // event's topic, a finished event's after-dialogue, or the topic menu.
-    enum class eDlgMode { Plain, Chat, Topic, After, Menu };
-    eDlgMode m_eDlgMode = eDlgMode::Plain;
-    std::string m_strDlgEvent;              // Topic / After: the event
-    std::string m_strDlgSpeaker;            // the name on the dialogue box (empty: none)
-    std::string m_strDlgTalkNpc;            // the NPC being talked to (the menu's "Just chat")
-    bool m_bDlgFinishOnClose = false;     // Topic: the file's "finishOnClose"
-    std::map<std::string, toms::talk::sNpcDef> m_mapNpcDefs;
-    std::map<std::string, std::vector<toms::talk::sTopic>> m_mapNpcTopics;
-    std::mt19937 m_oTalkRng{20261016u};   // "random" chat lines (fixed seed: scripted test runs repeat)
+    // the dialogue (m_oDlg); NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md, talk_system.h)
     void f_LoadNpcs();
     bool f_Holds(const nlohmann::json& l_jCondition) const;   // a `requires` against the run, with the current stage
     const toms::talk::sNpcDef& f_NpcDef(const std::string& l_strNpcId);
@@ -1585,49 +1357,20 @@ private:
     bool f_CanRepeat(const std::string& l_strEventId) const;
     // An event variable changed: the "varChanged" events on it whose `requires` holds run (with their title as a notice).
     void f_VarChanged(const std::string& l_strVar);
-    int m_iVarChangeDepth = 0;            // a variable changed by a varChanged event's own actions: at most 16 deep
     void f_NoticeEventTitle(const std::string& l_strEventId);   // an event with no tile and no NPC ran: its title as a notice
     std::string f_NpcSprite(const std::string& l_strNpcId) const;   // its NPC file's "sprite", else npc_<id>, else the old table
-    // enemy templates
-    std::map<std::string, nlohmann::json> m_mapEnemyTpl;
-    // The battle scene's tuning, from data/battle.json (loadAssets). Without the file or a key, the defaults below.
-    // A bar starts slow (v0) and speeds up to its top speed (vmax) on a cubic curve (power_bar.h); the two are scaled apart.
-    float m_fBarSlowScale = 1.0f;                           // "bar_slow_speed_scale": multiplies the slow start (v0)
-    float m_fBarFastScale = 1.0f;                           // "bar_fast_speed_scale": multiplies the top speed (vmax)
-    int m_iBarCooldownMs = sCombatState::m_iBarCooldownMs;     // "bar_cooldown_ms": the wait after a tap before a bar moves again
-    int m_iHitNumberDelayMs = 180;  // "hit_number_delay_ms": the damage number appears this long after the attack starts
+    // (the battle's tuning, data/battle.json: m_oTuning)
     // Delayed calls of the scenes (the battle's damage numbers). battleTimers_ owns the battle's: reset when a battle
     // starts, so a number from the last fight never lands in the next one.
     toms::cTimerQueue m_oTimers;
     toms::cTimerOwner m_oBattleTimers;
-    toms::sWeaponPlayTable m_oWeaponPlay;   // data/weapon_play.json
-    // data/weapon_trial.json: the weapons the weapon trial offers, in order, each with its choice, its line and how it plays
-    struct sTrialWeapon { std::string m_strId; nlohmann::json m_jLabel, m_jAbout, m_jHowTo; };
-    std::vector<sTrialWeapon> m_vTrialWeapons;
     std::string f_TrialHowTo(const std::string& l_strWeapon) const;   // how that weapon plays (weapon_trial.json howTo; "": none)
     std::string f_TrialWeaponsAbout() const;                          // each trial weapon's line, one after another
-    toms::sCircleSymbolTable m_oCircleSymbols;   // data/circle_symbols.json: the staff's circles as symbols, by level
     std::vector<glm::vec2> m_vDebugSymbolPoints;   // the battle editor's "Try": every staff attack shows this symbol
     std::vector<int> m_vDebugSymbolTimesMs;
-    toms::sLooksTable m_oLooks;             // data/looks.json: the status map (docs/gameplay/11 §4.2)
-    toms::sMovesTable m_oMoves;             // data/moves.json: the monsters' moves (docs/gameplay/13 §6.1)
-    toms::sPaceSettings m_oPaceSettings;    // data/battle.json "pace", "stamina"
-    toms::sBreakSettings m_oBreakSettings;  // data/battle.json "break"
-    toms::sMonsterMpRules m_oMonsterMp;     // data/battle.json "monsterMp": a monster's MP by default
     int f_FoeMoveMp(int l_iFoe, const std::string& l_strMove) const;   // the MP that move costs that monster
     void f_InitFoeMp(sCombatState::sFoe& l_oF) const;
-    toms::sFeelSettings m_oFeel;            // data/battle.json "feel" (docs/gameplay/15 §3.8)
-    toms::sGradeSettings m_oGrade;          // "grade" (§3.6)
-    toms::sGuardSettings m_oGuard;          // "guard" (§3.2): the timed button, or the bar
     std::mt19937 m_oShakeRng{20261031u};
-    std::string m_strUltimateOverride;       // a scenario's battle "ultimate": a move id instead of the weapon's
-    float m_fScenarioViewScale = 0.0f;       // a scenario's "viewScale" (1 unless it says); 0: the setting
-    float m_fScenarioBattleSpeed = 0.0f;     // a scenario's battle "speed" (a test keeps 1 whatever the player chose); 0: the setting
-    std::vector<float> m_vBattleSpeeds{0.75f, 1.0f, 1.25f, 1.5f};   // battle.json "battleSpeeds"
-    std::string m_strPlayOverride;           // a scenario's battle "play" ("" = the weapon's; scenarios: "track" unless set)
-    std::string m_strPaceOverride;           // setBattlePace / a scenario's "pace" ("" = the weapon's or the file's)
-    bool m_bComboRunsThroughAttacks = true;   // "combo_runs_through_attacks": a combo's marker keeps moving in an attack pause
-    nlohmann::json m_jBattleJson = nlohmann::json::object();   // data/battle.json as read (a scenario's "rules" patch it)
     std::mt19937 m_oMoveRng{20261025u};    // the monsters' next moves (reseeded each battle: the same fight goes the same way)
     // the plays' places and orders (the staff's circles, the sword's prompts, the bow's targets): new each battle and
     // each attack; a scenario test (its "test" frames) seeds it the same way every run, so its results repeat
@@ -1649,38 +1392,11 @@ private:
     // for now, same "persistence is later work" caveat as meta_ and missionTrackers_. An opened
     // door is recorded too (EntityStatus::Opened, see openDoor): it stays open, and costs its key once.
     std::map<std::string, std::string> m_mapEntityStatus;
-    // Milestone 6: equipment layer over the Power Bar/damage formulas (docs/design/MAIN_BATTLE_SCENE_DESIGN.md
-    // §4). equipmentDefs_ is intentionally empty until Milestone 8 loads data/equipment.json --
-    // equipped_ starts fully empty (nothing equipped), so effectiveAttackBar/effectiveDefenseBar/
-    // effectiveMaxMult all fall back to baseline geometry/2.0x until real items exist to equip.
-    // (worn: m_oGear.f_Equipped())
-    std::map<std::string, toms::sEquipmentDefinition> m_mapEquipmentDefs;
-    // S4: the skill tree's content (data/skills.json) -- loaded once at boot, mirroring
-    // equipmentDefs_ immediately above. What's actually OWNED lives on run_ (RunStoryState),
-    // not here, matching the same Game-owns-state/content-is-data split as equipped_/equipmentDefs_.
-    std::map<std::string, toms::sSkillDefinition> m_mapSkillDefs;
-    // S5: forging's content (data/forge.json) -- loaded once at boot, same shape as skillDefs_
-    // above. What's actually KNOWN lives on meta_ (MetaSaveData::forgeRecipesKnown, permanent,
-    // unlike skillsOwned() which is run-scoped) -- see forge_system.h's own comment for why.
-    std::map<std::string, toms::sForgeRecipeDefinition> m_mapForgeDefs;
-    // S6: the village hub's content (data/hub.json) -- loaded once at boot, same shape as
-    // skillDefs_/forgeDefs_ above. A hub location has no "owned" state of its own (see
-    // hub_system.h's own comment) -- unlocking is just reading the run flag its unlockFlag names.
-    std::map<std::string, toms::sHubLocationDefinition> m_mapHubDefs;
-    // S7 (equipment actives, first slice): content loaded once at boot, same shape as
-    // skillDefs_/forgeDefs_/hubDefs_ above. There is no separate "known" list yet (unlike
-    // forgeRecipesKnown) -- nothing in this slice's content grants an active independently of the
-    // equipment that carries it.
-    std::map<std::string, toms::sActiveDefinition> m_mapActiveDefs;
-    // M7 (first slice): content loaded once at boot, same shape as skillDefs_/forgeDefs_/hubDefs_/
-    // activeDefs_ above.
-    toms::sEndingsTable m_oEndingsTable;
+    // (the content: equipment, skills, forge, hub, actives, endings, rebirth -- m_oData)
     // Empty = no ending showing. The one writer is Game::triggerEnding() (game_combat.cpp);
     // dismissEndingScreen()/rebirth() (public, see their declarations above) both clear it.
     std::string m_strActiveEndingId;
     void f_TriggerEnding(const std::string& l_strEndingId);
-    // M8 (first slice): the rebirth config, same "load once at boot" shape as the above.
-    toms::sCyclesConfig m_oCyclesConfig;
     // The starting stats newGame() AND Game::rebirth() both need -- named once here instead of the
     // literals 12/4/120 living independently in two places (rebirth() computes a HALVED bonus
     // *over* these, so it needs the exact same baseline newGame() used, not just "looks about
@@ -1696,10 +1412,8 @@ private:
     // own `enemy` member convention — see startCombat()).
     sEnemyInst m_oPendingEncounterEnemy;
     bool m_bHasPendingEncounter = false;
-    // Milestone 4 (Mission System): missionDefs_ is intentionally empty until Milestone 8 loads
-    // data/missions.json -- the tracker map is still real, live state (a mission "started" by id
-    // is meaningful even before content defines what that id means).
-    std::map<std::string, toms::sMissionDefinition> m_mapMissionDefs;
+    // Milestone 4 (Mission System): the definitions are content (m_oData.m_mapMissionDefs); the tracker map is live state
+    // (a mission "started" by id is meaningful even before content defines what that id means).
     std::map<std::string, toms::sMissionTracker> m_mapMissionTrackers;
     void f_StartMission(const std::string& l_strId);
     // Every quest's progress for one happening ("defeat" a monster id, "collect" an item id, "flag" a flag set: a rescue's
@@ -1708,8 +1422,7 @@ private:
     std::string f_MissionTitle(const std::string& l_strId) const;   // its title in the player's language (the id if none)
     // A villager freed in the tower goes home (docs/gameplay/23 §5): the run flag "home.<npc>" (the village's places with
     // that unlockFlag open, hub.json), a notice, and the quests waiting for it.
-    void f_RescueNpc(const std::string& l_strNpc, const std::string& l_strTextKey = toms::text::g_pszVillageRescued);   // (its notice: a text key with {name})
-    bool m_bDlgReplaced = false;   // a choice's action opened another dialogue (startDialogue): the choice must not close it
+    void f_RescueNpc(const std::string& l_strNpc, const std::string& l_strTextKey = toms::VILLAGE_TEXT::g_pszRescued);   // (its notice: a text key with {name})
     // Milestone 8: grants a Completed mission's reward and flips it to Claimed. Idempotent --
     // a no-op unless the tracker's state is exactly Completed, so re-triggering this (e.g. the
     // dialogue choice that calls it stays visible after claiming) can never double-grant.
@@ -1725,6 +1438,7 @@ private:
     void f_WireMissionEvents();   // subscribes mission-progress handlers to the global EventBus once
     // This Game's handlers on the global EventBus: destroyed with the Game, which removes them (event_bus.h).
     std::vector<toms::cSubscription> m_vBusSubs;
+    toms::cSubscription m_oOnHeroStep;   // the mover's sHeroStepAsked on m_oBus (f_SetUpMover)
     // Milestone 5: daily-mission reset check (architecture-doc §8.3), run once per session start
     // (see loadAssets). Inert today since missionDefs_ is empty until Milestone 8, but pushes a
     // real notification the moment a tracked daily mission actually rolls to Available.
@@ -1732,41 +1446,14 @@ private:
     // Milestone 5: transient toast queue -- {message, remaining_ms}, decremented in update().
     std::vector<std::pair<std::string, int>> m_vNotifications;
     void f_PushNotification(const std::string& l_strMsg);
-    // Milestone 5: Stage Select hub state.
-    bool m_bStageSelectOpen = false;
     bool m_bPerfShown = false;          // the performance checker's window (the host draws it: game_session.cpp)
-    bool m_bStageSelectTest = false;   // opened from Settings > Test: every floor can be picked
-    // Milestone 8: `preview` is the recommended-stats blurb shown in Stage Select, authored per
-    // stage JSON's optional top-level "preview" string (empty for a file that doesn't set one).
-    struct sStageInfo { std::string m_strId; std::string m_strName; int m_iIndex = 0; std::string m_strPreview;
-                       std::string m_strFileStem; };   // filename stem, e.g. "stage01" (the id inside
-                                                  // the JSON is "stage_01" -- the game loads by
-                                                  // stem, so matching needs both)
-    std::vector<sStageInfo> m_vStageList;
-    bool m_bStageListLoaded = false;
-    void f_EnsureStageListLoaded();
-    // Milestone 9: stairs confirm-before-transition state (see stairsConfirmOpen()'s
-    // declaration above for why). requestStageTransition() is what movePlayer() now
-    // calls instead of loadStage() directly when the player steps onto 'U'/'D'.
-    bool m_bStairsConfirmOpen = false;
-    bool m_bStairsConfirmIsUp = false;
-    std::string m_strStairsConfirmTarget;
+    void f_EnsureStageListLoaded();   // Stage Select's list (m_oTravel)
+    // Milestone 9: stairs confirm-before-transition (m_oTravel). requestStageTransition() is what movePlayer() calls
+    // instead of loadStage() directly when the player steps onto 'U'/'D'.
     void f_RequestStageTransition(const std::string& l_strTarget, bool l_bIsUp);
-    // Milestone 9 polish: per-axis "held direction" state for setMoveHeldX/Y (declared
-    // above) -- holdMs/repeating are ticked in update(). kMoveInitialDelayMs is the pause
-    // after the immediate first step before repeating starts (long enough that a quick tap
-    // never double-steps); kMoveRepeatMs is the steady repeat rate once it's going.
-    struct sMoveHoldAxis { int m_iDir = 0; int m_iHoldMs = 0; bool m_bRepeating = false; };
-    sMoveHoldAxis m_oMoveHoldX, m_oMoveHoldY;
-    static constexpr int m_iMoveInitialDelayMs = 220;
-    static constexpr int m_iMoveRepeatMs = 110;
-    // Click-to-move state (see walkTo()): the remaining steps, first = next tile.
-    std::vector<std::pair<int, int>> m_vWalkPath;
-    int m_iWalkTargetX = -1, m_iWalkTargetY = -1;
-    int m_iWalkTimerMs = 0;
     bool f_WalkPassable(int l_iX, int l_iY) const;   // a tile the route may cross (plain floor, nothing on it)
-    bool f_PlanWalk(int l_iTx, int l_iTy, std::vector<std::pair<int, int>>& l_vOut) const;
-    void f_WalkStep();
+    toms::sMoveGrid f_MoveGrid() const;              // the floor as the mover needs it now (cHeroMover)
+    void f_SetUpMover();                             // its events: an arrow's step, a route's step
     // M2 styling spike backdrop state. Declared unguarded so Game::draw() — shared between the
     // desktop and web builds — can call drawStylingSpikeBackdrop() unconditionally; it is a no-op
     // whenever stylingSpikeVisible_ is false. GameSession drives it (F2) on desktop and web.
@@ -1775,37 +1462,7 @@ private:
     void f_DrawStylingSpikeBackdrop();
     int m_iTotalStages = 10;   // highest stage index (derived from data/stages at loadStage)
 
-    // store system state
-    std::vector<sStoreItemDef> m_vStoreItems;
-    int m_iStoreUnlockStage = 3;   // stage index at which the shop unlocks (from store.json)
-    bool m_bStoreUnlocked = false;
-    bool m_bStoreUnlockDlg = false; // "shop unlocked!" popup showing (with confirm button)
-    bool m_bStoreOpen = false;      // store overlay open
-    int m_iStoreSel = 0;           // selected card index (keyboard nav), local to the current tab
-    int m_iStoreTab = 0;           // 0=potions,1=weapons,2=armor,3=talents (see storeTabIndices())
-    std::string m_strToastMsg;        // transient message ("金錢不足")
-    int m_iToastTimer = 0;         // ms remaining for toast
-    int m_iShakeTimer = 0;         // ms remaining for "not enough gold" shake
-    // Raw json (string or {code:text}) from store.json, resolved via Locale::field() at draw
-    // time -- loadStore() runs before the title phase sets locale_ to the player's saved
-    // language, so resolving here (instead of once at load) is what makes it show correctly.
-    nlohmann::json m_jStoreTitle = "道具商店";
-
-    // ---- in-game menu (walking-phase HUD gear icon): Save / Settings (language) / Back to
-    // Title. Built directly as Game state (not a separate testable class, unlike TitleScreen)
-    // to match how every other in-game modal (store/inventory/stairs-confirm) already works in
-    // this file -- there's no headless-test need here the way the title phase has.
-    bool m_bInGameMenuOpen = false;
-    enum class eInGameMenuPage { Main, Settings, Skills, Forge, Hub };
-    eInGameMenuPage m_eInGameMenuPage = eInGameMenuPage::Main;
-    int m_iInGameMenuSel = 0;               // highlighted row on whichever page (keyboard nav)
-    bool m_bInGameLangConfirmOpen = false;  // "switch to XXX?" sub-dialog, mirrors the title's own
-    int m_iInGameLangConfirmIdx = 0;
-    bool m_bInGameLangConfirmYes = true;
-    bool m_bInGameConfirmIsStyle = false;   // that dialog is about an art style (idx = style index)
-    bool m_bInGameConfirmIsFormat = false;  // that dialog is about the download format (idx = f_DownloadFormats() index)
-    bool m_bInGameConfirmIsGiveUp = false;  // that dialog is "give up the climb?" (docs/gameplay/30 §5)
-    bool m_bRelaunchRequest = false;        // f_TakeRelaunchRequest
+    // (the store: m_oShop; the in-game menu, the player menu's System tab: m_oMenuState)
     bool m_bEmulatedFormats = false;        // f_SetEmulatedFormatsAllowed
     // Settings > Download format (the web, docs/engine/26 §4.6): its rows (none on the desktop), the formats in their
     // order, which one is on, whether this device's GPU can use one, choosing one (saved, then the game relaunches)
@@ -1849,15 +1506,10 @@ private:
     toms::cTitleScreen m_oTitle;
     toms::sGameSettings m_oSettings;
     toms::cLocale m_oLocale;
-    int m_iActiveSlot = 0;      // 0 = none chosen yet; set by newGame()/continueFromSlot()
-    bool m_bSlotReadOnly = false;   // the active slot holds a newer game's save: played, never written (docs/gameplay/05)
-    int m_iPlayTimeSec = 0;     // this run's accumulated play time (shown in the Continue list)
-    bool m_bSaveDirty = false;  // progress changed since the last slot write
-    int m_iEventLogCheckMs = 0;                 // since the Events tab's news dot last looked at the log (f_Update)
+    // (the slot, the play time, the autosave: m_oSave)
     static constexpr int m_iEventLogCheckEveryMs = 500;
-    int m_iSaveFlushMs = 0;     // countdown used to throttle autosave (see update())
     static constexpr int m_iAutosaveIntervalMs = 3000;   // flush at most this often, when dirty
-    void f_MarkProgressDirty() { m_bSaveDirty = true; }
+    void f_MarkProgressDirty() { m_oSave.m_bSaveDirty = true; }
     // The save key of the object at (x, y) on the open floor: by its stable uid when the stage file gives one, else
     // by its position (entity_status.h).
     std::string f_StatusKeyAt(int l_iX, int l_iY) const;
@@ -1867,7 +1519,7 @@ private:
 public:
     // Writes the run now if it has unsaved changes -- the host calls it when the window closes or the app goes to
     // the background, so the autosave's last few seconds are not lost (docs/gameplay/05_SAVE_SYSTEM.md).
-    void f_FlushSave() { if (m_bSaveDirty && !m_oTitle.f_IsOpen()) f_SaveCurrentRun(); }
+    void f_FlushSave() { if (m_oSave.m_bSaveDirty && !m_oTitle.f_IsOpen()) f_SaveCurrentRun(); }
 private:
     // Performs whatever the title phase asked for (see title_screen.h's TitleAction).
     void f_HandleTitleAction(toms::eTitleAction l_eA);
@@ -1877,18 +1529,8 @@ private:
     void f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR, int l_iSlot, int l_iPlayTimeSec);
     float m_fUiScale = 1.0f;    // setUiScale(): dialogue box size on phones
     bool m_bPhone = false;      // f_SetPhone: Settings > Graphics' defaults are a phone's
-    // Test scenarios (startScenario): what was asked for, checked by scenarioCheck.
-    std::string m_strScenarioName, m_strScenarioScene;
-    nlohmann::json m_jScenarioExpect;
-    int m_iScenarioTestFrames = 0;
-    std::string m_strScenarioTestKeys;
-    std::string m_strScenarioTestClicks;
-    // "acts": "main_smith@5,main_pick:0@10": a UI event (its name, its number) on that frame (docs/gameplay/30 §6)
-    struct sScenarioAct { std::string m_strName; int m_iArg = 0, m_iFrame = 0; };
-    std::vector<sScenarioAct> m_vScenarioActs;
-    int m_iScenarioFrame = 0;
+    // Test scenarios (startScenario): what was asked for, checked by scenarioCheck (m_oScenario).
     void f_StepScenarioActs();
-    std::string m_strScenarioTestDrags;
     // The weapon test arena (scene "arena", toms_game --arena; docs/gameplay/07_GAMEPLAY_PLAN.md phase 0): fight after fight
     // against the listed enemies in turn, full HP each time, no rewards and no story effects (no deaths counted).
     struct sArena {
@@ -1904,7 +1546,6 @@ private:
         int m_iTutorialPopMs = 0;        // how long since its box popped up
     };
     sArena m_oArena;
-    toms::sBattleTutorial m_oTutorial;      // battle.json "tutorial" (docs/gameplay/19 B6)
     std::set<int> m_setTutorialSeen;       // its "once" steps done since this new game began
     const toms::sTutorialStep* f_TutorialStepNow() const;
     void f_TutorialGoTo(int l_iStep);
