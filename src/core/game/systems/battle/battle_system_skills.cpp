@@ -344,7 +344,8 @@ void toms::cBattleSystem::f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore) {
 
 int toms::cBattleSystem::f_NormalHitDamage(int l_iFoe) const {
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)std::clamp(l_iFoe, 0, (int)m_oCs.m_vFoes.size() - 1)];
-    const int l_iBaseHit = std::max(1, m_oProgress.f_EffectiveAtk() - (int)std::lround(l_oF.m_oEnemy.m_iDef * l_oF.m_fDefMul));
+    // the expected base, no rolls (damage_formula.h): the unit the plays' many small hits share
+    const int l_iBaseHit = m_oDamage.f_ExpectedBase(m_oProgress.f_EffectiveAtk(), (int)std::lround(l_oF.m_oEnemy.m_iDef * l_oF.m_fDefMul));
     return toms::f_ComputeAttackDamage(l_iBaseHit, 100.0f, toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs));
 }
 
@@ -366,7 +367,7 @@ void toms::cBattleSystem::f_ComboWord() {
 bool toms::cBattleSystem::f_FreeHit(const toms::cTouchPlay::sHit& l_oH) {
     const int l_iT = m_oCs.m_iTarget;
     if (l_iT < 0 || l_iT >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iT].f_Down() || !m_oCs.m_oSkill.m_pDef) return false;
-    const int l_iDmg = std::max(1, (int)std::lround((float)f_NormalHitDamage(l_iT) * m_oCs.m_oSkill.m_pDef->m_oPlay.m_fHitDamage * m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage));
+    const int l_iDmg = f_MetalCap(l_iT, std::max(1, (int)std::lround((float)f_NormalHitDamage(l_iT) * m_oCs.m_oSkill.m_pDef->m_oPlay.m_fHitDamage * m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage)), false);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "free");
     const toms::sComboTier* l_pTier = f_ComboTier();
     if (l_pTier && !l_pTier->m_strFx.empty()) f_PlayBattleFx(l_pTier->m_strFx, l_iT);
@@ -407,7 +408,7 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     if (toms::f_IsSwipePlay(m_oCs.m_oTouch.f_Type()) && l_oH.m_iOrder >= 0 && l_oH.m_iOrder < m_oCs.m_oTouch.f_Points())
         l_fCueX = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_CueDamage(m_oCs.m_oTouch.f_CueKind(l_oH.m_iOrder));
     int l_iDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * 0.5f * l_fShare * l_fCueX * (l_oH.m_bPerfect ? 1.3f : 1.0f) * l_oF.m_fStaggerDamage);
-    l_iDmg = std::max(1, l_iDmg);
+    l_iDmg = f_MetalCap(l_iT, std::max(1, l_iDmg), false);   // a metal body: 0 or 1
     m_oCs.m_iPlayDealt += l_iDmg;
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "answer");
     if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx()) {
@@ -636,7 +637,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
             const float l_fStagger = l_iT < (int)m_oCs.m_vFoes.size() ? m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage : 1.0f;
             const float l_fMoveX = l_oD.m_oPlay.m_vTurnDamage.empty() ? l_oD.m_fDamage   // the Taichi: x by the turns done
                                                                          : toms::f_TurnDamage(l_oD.m_oPlay, m_oCs.m_oTouch.f_Result().m_iHits);
-            l_oS.m_iHitDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fMoveX * l_oS.m_fShare * l_fStagger);
+            l_oS.m_iHitDmg = f_MetalCap(l_iT, (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fMoveX * l_oS.m_fShare * l_fStagger), false);
             if (l_oS.m_fShare <= 0.0f) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszMoveDefaultMiss), -1, toms::pop_style::g_pszMoveMiss);
         }
         const bool l_bFull0 = l_oS.m_fShare >= 1.0f;   // a finish beat may be for the full play only, or the partial one (22 §3)

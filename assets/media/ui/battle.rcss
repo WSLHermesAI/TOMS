@@ -214,6 +214,7 @@ body { z-index: 30; }
 .popup.guard   { font-size: 28px; color: #9fd8ff; }
 .popup.hurt    { font-size: 32px; color: #ff8a8a; }
 .popup.parry   { font-size: 34px; color: #ffd54a; font-effect: outline(2px #3a2a00); }
+.popup.crit    { font-size: 36px; color: #ff6a3d; font-effect: outline(2px #3a0a00); }
 .popup.block   { font-size: 28px; color: #9fd8ff; }
 .popup.early   { font-size: 26px; color: #ffb070; }
 .popup.chain   { font-size: 26px; color: #ffd54a; }

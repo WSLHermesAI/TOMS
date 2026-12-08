@@ -17,7 +17,6 @@ An empty **Answer** means not decided: nothing happens for that row, and its rec
 
 | Question | Default | Yours | Answer | Waits on it | Where |
 |---|---|---|---|---|---|
-| **Battle formulas:** free expressions (`max(1, a.atk - t.def / 2)`) or fixed Dragon Quest-style formulas with numbers to tune? | Not built; waits for you | No preference |  | the shared combat rules (11 §4.5) | [11](../gameplay/11_BATTLE_DATA.md) §5 O1, O2 |
 | **Levels:** keep +1 to every stat per level as well as the points, or points only? | Not built; waits for you | keep both |  | balance | [11](../gameplay/11_BATTLE_DATA.md) §5 O3 |
 | **Q37 Skills:** two slots chosen before a fight, or today's one active button? Your note in doc 17 says each mastery has 5 moves chosen in the battle screen, which neither of these does. | Not built; waits for you | the 5 moves, chosen in battle, no slots (changed from "two slots" on 2026-11-04) |  | R6 | [15](../gameplay/15_BATTLE_REVAMP.md) §9, [17](../gameplay/17_WEAPONS_AND_PLAYS.md) §6 |
 | **Q31 Loot grind:** its own mode, or the tower below its last floor? Can it play itself? | Not built; waits for you | its own mode from the hub, auto-battle on/off |  | R7 | [14](../gameplay/14_WEAPON_PLAY_AND_LOOT.md) §5 |
@@ -65,6 +64,32 @@ An empty **Answer** means not decided: nothing happens for that row, and its rec
 | **A left node's resources:** freed as soon as a Discard node is left (now), or left to the cache's budget (64 MB)? | at once | at once for Discard nodes; the battle and the stage keep theirs, so a fight never reloads |  | the nodes' resources | [14](14_GAME_NODES.md) §2 |
 | **A render thread (desktop):** bgfx already records every draw call into its own command buffer, and `bgfx::frame()` hands it to the GPU; today it does that on the game's thread (`bgfx_host.cpp` calls `bgfx::renderFrame()` before `init`). Give bgfx its own render thread, so the GPU work of frame N overlaps the update of frame N+1? | one thread: no change | not yet: first see in F4 (`frame.present`, the render sections) whether the GPU submit is a real share of a frame on a phone-class PC; if it is, the main thread keeps SDL's window and `bgfx::renderFrame()`, a second thread runs `cGameSession::f_Frame` + `bgfx::frame()` (one frame more latency; the web stays one thread) |  | a slow frame on the desktop | [engine 25](../engine/25_PERFORMANCE.md) |
 | **The floor objects as friends of cGame:** `cMapObject` and its kinds reach into cGame 176 times. Make them send signals on `m_oBus` (a monster engaged, an item received, stairs stepped on) and take the stage's data instead? | they stay friends | yes, one kind at a time (items and stairs, then doors, NPCs, monsters), with the walk scenarios run after each |  | the walking step | [14](14_GAME_NODES.md) §9 |
+
+## 1c. Cards, skills and unlocks (doc 32, 2026-12-08)
+
+The owner's new ideas; nothing built yet. Each row waits on a step of [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §11.
+
+| Question | Default | Yours | Answer | Waits on it | Where |
+|---|---|---|---|---|---|
+| **Q158 Skills as group attacks:** all hit every monster, or some all, some a row, some one? | Not built; waits for you | each skill says (`targets`); most hit all, the strongest hit one |  | doc 32 C6 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §3.1 |
+| **Q159 "技能樹可以自訂技能？"** May the player build a skill of their own, or choose among branches? | Not built; waits for you | branches: 2–3 choices per skill in the tree, no free building |  | doc 32 C6 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §3.4 |
+| **Q160 Skill EXP:** from using it, from the monsters beaten (`skillExp`), or both? | Not built; waits for you | both: a little from use, more from the monsters that teach it |  | doc 32 C6 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §3.2 |
+| **Q161 Card copies 25 / 50 / 100:** copies of the same card? With 50 % repeats that is the long grind; meant so? | Not built; waits for you | yes, the same card; card training makes it reachable |  | doc 32 C4 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §4.3 |
+| **Q162 Card slots:** how many cards on each part (head, body, hands, feet)? | Not built; waits for you | 1 each, 2 at the 5-card milestone |  | doc 32 C4 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §4.3 |
+| **Q163 Unlocking a card for gold:** once per card or each time equipped? "升級才能": the hero's level or the card's? | Not built; waits for you | once per card; the hero's level |  | doc 32 C4 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §4.3 |
+| **Q164 Drops after the first:** today 50 %. Lower it so training matters? | 50 % | 20 % by default, set per monster |  | doc 32 C3 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §4.2 |
+| **Q165 Card training:** "3 a day" is 3 runs (of 5 fights?) or 3 fights? What else does a run give? | 3 runs of 3 fights, spends 1 card | 3 runs of 5 fights, a sure card each, no card spent, the rest as today |  | doc 32 C5 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §5 |
+| **Q166 Milestones 5 / 15 / 45 / 75 / 100** ("特赦能力" = 特殊能力?): which rewards? 100 needs more than today's 97 monsters | Not built; waits for you | §4.4's list; reach 100 with parts and new bosses |  | doc 32 C5 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §4.4 |
+| **Q167 Where the card book is:** your notes say both F03 (the boss beaten, the merchant found it, buy it in the store) and "F04 is the card book". Which? | Not built; waits for you | F03's boss tells of it; the store sells it once the merchant is rescued on F04 |  | doc 32 C2, C3 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §6 |
+| **Q168 "把商人的事件往後移一層":** which merchant (Pip on F07, or the blacksmith on F02), to which floor? Is the store closed until then? | smith F02, Pip F07 | the blacksmith F02 → F03; Pip stays on F07 |  | doc 32 C2 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §6 |
+| **Q169 The plain start:** what shows before anything opens? A closed part of the menu hidden or greyed? | everything open | HP, level, gold, EXP; closed parts hidden, a "new!" mark when opened |  | doc 32 C2 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §6 |
+| **Q170 Fights of up to 8:** fixed teams on the floor, or teams made from the budget at random? | `party` written in the data | written for bosses and set fights, random from the budget for the rest |  | doc 32 C7 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §2.1 |
+| **Q171 Start at an unfinished floor:** any floor not cleared, or only the highest reached? | the chapter's first floor | any floor reached in the chapter |  | doc 32 C8 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §7 |
+| **Q172 Parts bosses:** can a part (a hand) be targeted, and does beating it first change the fight? | Not built; waits for you | yes: each part a target; a hand down is one attack fewer |  | doc 32 C8 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §2.2 |
+| **Q173 Big bosses on the map (2 × 2, 1 × 2):** every chapter, also the floors already built? | one-tile bosses | all seven chapters; floors redrawn where the room is too small |  | doc 32 C8 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §2.3 |
+| **Q174 The colour mark:** by level (monsters get `lv`) or by the calculator's danger? | Not built; waits for you | by level, the numbers in data |  | doc 32 C7 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §2.4 |
+| **Q175 The formulas' form (11 O1):** decide before the calculator, or let it show today's and decide after? | open | the calculator first, on today's formulas; then decide |  | doc 32 C1 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9 |
+| **Q177 The rest of the reference:** the text stops at Step 1 (evasion). Send steps 2–5 and the UI part? | §9.3 holds what came | send them |  | doc 32 §9.3 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9.3 |
 
 ## 2. Already in the game with my proposal: answer only to change it
 

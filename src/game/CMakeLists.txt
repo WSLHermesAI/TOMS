@@ -29,7 +29,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/story/mission_system.cpp ${L_GAME}/systems/hero/equipment_system.cpp
     ${L_GAME}/systems/hero/skill_system.cpp ${L_GAME}/systems/hero/forge_system.cpp ${L_GAME}/systems/tower/hub_system.cpp
     ${L_GAME}/systems/hero/equipment_actives.cpp ${L_GAME}/systems/story/ending_system.cpp
-    ${L_GAME}/systems/story/cycle_system.cpp ${L_GAME}/systems/floor/roamer.cpp ${L_GAME}/systems/floor/run_away.cpp ${L_GAME}/systems/battle/combat_system.cpp
+    ${L_GAME}/systems/story/cycle_system.cpp ${L_GAME}/systems/floor/roamer.cpp ${L_GAME}/systems/floor/run_away.cpp ${L_GAME}/systems/battle/combat_system.cpp ${L_GAME}/systems/battle/damage_formula.cpp
     ${L_GAME}/systems/ui/gameplay_debug.cpp   # System > Debug: gameplay, its own object (docs/gameplay/29 §2)
     ${L_GAME}/systems/ui/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
     ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own

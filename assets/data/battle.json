@@ -54,6 +54,11 @@
   "combo_holds_monsters": false,
   "combo_runs_through_attacks": true,
   "attack_holds_foe_fire": true,
+  "damageFormula": {
+    "_comment": "A hit's damage before the play's multipliers (the owner 2026-12-08, Dragon Quest style; docs/gameplay/32 §9.4; damage_formula.h): a dodge (the monster's enemies.json eva, 0-1), a crit (critBase + DEX x critPerDex, at most critMax; foeCritBase for monsters, with their dex), base ATK / atkDiv - DEF / defDiv (a crit: ATK x critAtkMul, DEF skipped; under 1: 0 or 1), x random(1 - spread, 1 + spread). A monster with metal: true takes 0 or 1 unless critical. on: false = the old max(1, ATK - DEF), no rolls.",
+    "on": true, "atkDiv": 2, "defDiv": 4, "spread": 0.0625,
+    "critBase": 0.03125, "critPerDex": 0.01, "critMax": 0.5, "critAtkMul": 1.0, "foeCritBase": 0.03125
+  },
   "pace": "cooldown",
   "stamina": { "max": 100, "regenPerS": 30, "attack": 40, "guard": 20 },
   "break": { "points": 8, "brokenMs": 3000, "brokenDamage": 1.5, "parryMs": 1500, "parryDamage": 2.0, "parryPower": 85,

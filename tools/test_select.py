@@ -156,6 +156,7 @@ RULES = [
     (['tools/make_combo_sfx.py', 'tools/make_battle_sfx.py'], None,
      'writes sounds (assets/media/sfx: combo_ready, the battle_* moments of docs/gameplay/15): no automated test, listen to them'),
     # nothing
+    (['reference/*', 'tools/reference/*'], None, 'reference data (the Dragon Quest monster dictionary, never shipped) and its fetch tool: no test'),
     (['docs/*', '*.md', 'tools/web_editors/*', 'android/*', '.claude/*', '.gitignore', '.gitattributes', 'AIGamestyle*', 'launch.vs.json'],
      None, 'docs / HTML editors / Android: no test'),
     (['tools/release_*.cmd', 'tools/publish_web.cmd', 'setup_new_pc.bat', 'TOMS_Launcher.bat',
@@ -269,6 +270,8 @@ RULES = [
      "the smith's weapon upgrades, the drops, the Sell tab, the chapter's confirm, giving up (docs/gameplay/30): their tests"),
     (['src/core/game/systems/battle/combat_system*', 'src/core/game/systems/battle/battle_system*', 'src/core/game/systems/battle/battle_system*', 'src/core/game/core/game.cpp'],
      named('unit.combat_system_test'), "a fight's timing rules (combat_system.h; docs/gameplay/27 §2.2): its unit test"),
+    (['src/core/game/systems/battle/damage_formula*'],
+     named('unit.damage_formula_test'), "the hit pipeline (damage_formula.h; docs/gameplay/32 §9.4): its unit test"),
     (['src/core/game/systems/floor/run_away*', 'src/core/game/systems/floor/floor_rules*', 'assets/data/monster_behaviors.json',
       'tests/scenarios/walk_run_away/*'],
      named('unit.run_away_test', 'scenario.walk_run_away'), "monsters that move by a behaviour (docs/gameplay/31): the run-away brain, F02's loot runner"),

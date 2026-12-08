@@ -29,7 +29,7 @@
       "effects": [
         {
           "stat": "atk",
-          "per": 0.5
+          "per": 1
         }
       ]
     },

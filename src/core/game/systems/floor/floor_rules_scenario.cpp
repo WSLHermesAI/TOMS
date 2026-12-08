@@ -77,6 +77,9 @@ bool toms::cFloorRules::f_EnemyFromData(const std::string& l_strId, const nlohma
     l_oEn.m_iDef = l_jB.value(toms::field::g_pszDef, l_itT->second.value(toms::field::g_pszDef, 0));
     l_oEn.m_iExp = l_itT->second.value(toms::field::g_pszExp, 0); l_oEn.m_iGold = l_itT->second.value(toms::field::g_pszGold, 0);
     l_oEn.m_iWeaponExp = std::max(0, l_itT->second.value(toms::field::g_pszWeaponExp, 1));
+    l_oEn.m_fEva = std::clamp(l_jB.value(toms::field::g_pszEva, l_itT->second.value(toms::field::g_pszEva, 0.0f)), 0.0f, 1.0f);
+    l_oEn.m_iDex = std::max(0, l_jB.value(toms::field::g_pszDex, l_itT->second.value(toms::field::g_pszDex, 0)));
+    l_oEn.m_bMetal = l_jB.value(toms::field::g_pszMetal, l_itT->second.value(toms::field::g_pszMetal, false));
     l_oEn.m_iX = l_oEn.m_iY = -1;   // not on the map: winning removes nothing
     l_oEn.m_bBoss = l_itT->second.value(toms::field::g_pszBoss, false);
     l_oEn.m_iAtkIntervalMs = l_jB.value(toms::field::g_pszAtkIntervalMs, l_itT->second.value(toms::field::g_pszAtkIntervalMs, 4000));

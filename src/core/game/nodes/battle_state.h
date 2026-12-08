@@ -23,6 +23,10 @@
 struct sEnemyInst : public cTrackable {
     std::string m_strId; std::string m_strName; int m_iHp, m_iAtk, m_iDef, m_iExp, m_iGold; int m_iX, m_iY; bool m_bBoss=false;
     int m_iWeaponExp = 1;   // what beating it gives the weapon used (enemies.json "weaponExp")
+    // the damage pipeline (systems/battle/damage_formula.h; docs/gameplay/32 §9.4), enemies.json:
+    float m_fEva = 0.0f;    // "eva": its chance (0-1) to dodge the hero's attack
+    int m_iDex = 0;         // "dex": raises its crit chance
+    bool m_bMetal = false;  // "metal": a hit that is not critical does 0 or 1
     std::vector<std::string> m_vStageParty;   // the stage's own company for it (objects."x,y".party); empty: enemies.json "party"
     // Battle System v2 (docs/design/BATTLE_SYSTEM_V2_PROPOSALS.md): how often, in ms, this enemy attacks
     // on its own real-time clock -- independent of anything the player does. Read from

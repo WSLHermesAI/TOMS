@@ -11,6 +11,8 @@ Chinese copies in its own `zh_TW/` (中文版 in each row).
 
 `docs/examples/` holds example files the tests and the editors open (recipes, tutorials); it is not a document folder.
 
+[`reference/dq_monsters/`](../reference/dq_monsters/README.md) (outside docs/) is reference data, never shipped: every Dragon Quest Wiki monster's numbers per game (CC BY-SA 3.0, sprites as links only), with pages to browse and filter it (`dq_monsters.html` a table, `dq_monster_sprites.html` the sprites: categories, search, number ranges), for balancing ([gameplay/32](gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9); `tools/reference/fetch_dq_monsters.py` refreshes it.
+
 ## gameplay
 
 | Doc | Contents | 中文版 |
@@ -45,6 +47,7 @@ Chinese copies in its own `zh_TW/` (中文版 in each row).
 | [29_FIRST_PERSON_VIEW.md](gameplay/29_FIRST_PERSON_VIEW.md) | built 2026-11-30: the floor seen at the hero's eyes (F1 > View): up / down a tile forward / back, left / right a quarter turn, four arrows on the screen; taller walls, upright sprites; `stage3d.json` "firstPerson" | [zh_TW](gameplay/zh_TW/29_FIRST_PERSON_VIEW.md) |
 | [30_WEAPON_UPGRADES.md](gameplay/30_WEAPON_UPGRADES.md) | built 2026-12-02: weapon EXP only makes a weapon ready, the smith (freed on F05) raises it for gold and, at Lv 3/5/7/9/10, its family's materials; monster drops, the store's Sell tab; a chapter asks "challenge it?"; give up a climb from the menu | [zh_TW](gameplay/zh_TW/30_WEAPON_UPGRADES.md) |
 | [31_MONSTER_BEHAVIOURS.md](gameplay/31_MONSTER_BEHAVIOURS.md) | built 2026-12-03: monster behaviours on the floor by name (`data/monster_behaviors.json`, a monster's `"behavior"`); "runAway": wanders round its area, runs from the hero, tires; F02's loot runner carries a treasure box and shows on the mini map | [zh_TW](gameplay/zh_TW/31_MONSTER_BEHAVIOURS.md) |
+| [32_CARDS_SKILLS_AND_UNLOCKS.md](gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) | design 2026-12-08, not built: the collecting loop: fights of up to 8 monsters on a budget, bosses made of parts, 2 × 2 / 1 × 2 chapter bosses on the map, level colours; skills as group attacks with EXP and a progress line after each fight; numbered monsters and the card book ("?" until held), cards by slot (head INT, body DEF, hands STR/DEX, feet AGI) stronger at 25 / 50 / 100 copies, milestones 5 / 15 / 45 / 75 / 100, card training v2; every part opened by an event (the bag on F01, the card book); today's formulas, the owner's Dragon Quest formula reference and how it would fit, a calculator; the Dragon Quest damage pipeline built 2026-12-08 (§9.5); Q158–Q177 | [zh_TW](gameplay/zh_TW/32_CARDS_SKILLS_AND_UNLOCKS.md) |
 | [18_FIGHTER_VIEWS.md](gameplay/18_FIGHTER_VIEWS.md) | the player and the monsters behind one interface (FighterView): 2D clips or 3D switched in the data (items.json battleAnim, looks.json); recording frames without a window (`--record`, `tools/frames_to_gif.py`) | [zh_TW](gameplay/zh_TW/18_FIGHTER_VIEWS.md) |
 | [event_editor/](gameplay/event_editor/README.md) | the event editor: data model, design, user guide, tutorial, floor links, logic, key gates, NPC dialogue | [zh_TW](gameplay/zh_TW/event_editor/README.md) |
 

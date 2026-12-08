@@ -72,6 +72,8 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_fStamina = (float)m_oTuning.m_oPaceSettings.m_iStaminaMax;
     m_oMoveRng.seed(20261025u);   // the same battle goes the same way
     m_oPlayRng.seed(m_oScenario.m_iScenarioTestFrames > 0 ? 20261031u : std::random_device{}());   // the plays: different every battle
+    m_oDamage.m_oRules = toms::f_DamageRulesFromJson(m_oTuning.m_jBattleJson.value(toms::field::g_pszDamageFormula, nlohmann::json::object()));
+    m_oDamageRng.seed(m_oScenario.m_iScenarioTestFrames > 0 ? 20261208u : std::random_device{}());   // the rolls: as the plays
     m_oCs.m_iPlayerHP = m_oPl.m_iHp; m_oCs.m_bActive = true; m_oCs.m_bWon = false;
     m_oCs.m_oAtkBar = sCombatState::sAutoBar{};
     m_oCs.m_oDefBar = sCombatState::sAutoBar{};

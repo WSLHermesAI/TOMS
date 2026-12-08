@@ -1,3 +1,6 @@
 [submodule "AIGamestyle"]
 	path = AIGamestyle
 	url = https://github.com/fatmingwang/AIGamestyle.git
+[submodule "DQReference"]
+	path = DQReference
+	url = https://github.com/fatmingwang/DQReference.git

@@ -1791,6 +1791,14 @@
       "zh_TW": "閃開！",
       "en": "Dodged!"
     },
+    "battle.word_crit": {
+      "zh_TW": "會心一擊！",
+      "en": "Critical!"
+    },
+    "battle.word_miss": {
+      "zh_TW": "落空！",
+      "en": "Miss!"
+    },
     "battle.cell_intro": {
       "zh_TW": "{name}要使出特殊攻擊！",
       "en": "{name} is about to use a special attack!"

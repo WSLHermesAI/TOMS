@@ -20,6 +20,39 @@ using namespace toms::game_detail;
 
 // (each weapon's own play, skills and the training ground: game_skills.cpp)
 
+// The damage pipeline (damage_formula.h; docs/gameplay/32 §9.4, the owner 2026-12-08). The hero on a monster: its
+// evasion, his crit chance from DEX, his ATK against its DEF (with its events' multiplier).
+toms::sHitRoll toms::cBattleSystem::f_RollHeroHit(int l_iFoe) {
+    const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)std::clamp(l_iFoe, 0, (int)m_oCs.m_vFoes.size() - 1)];
+    toms::sHitInput l_oIn;
+    l_oIn.m_iAtk = m_oProgress.f_EffectiveAtk();
+    l_oIn.m_iDef = (int)std::lround(l_oF.m_oEnemy.m_iDef * l_oF.m_fDefMul);
+    l_oIn.m_fCritChance = m_oDamage.f_HeroCritChance(m_oProgress.f_AttrValue(toms::field::g_pszDex));
+    l_oIn.m_fEva = l_oF.m_oEnemy.m_fEva;
+    return m_oDamage.f_Roll(l_oIn, m_oDamageRng);
+}
+
+// A monster on the hero: no dodge roll (the player's guard, cells and beat answer it), its crit chance from its DEX.
+toms::sHitRoll toms::cBattleSystem::f_RollFoeHit(int l_iFoe, int l_iAtk) {
+    const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)std::clamp(l_iFoe, 0, (int)m_oCs.m_vFoes.size() - 1)];
+    toms::sHitInput l_oIn;
+    l_oIn.m_iAtk = l_iAtk;
+    l_oIn.m_iDef = m_oProgress.f_EffectiveDef();
+    l_oIn.m_fCritChance = m_oDamage.f_FoeCritChance(l_oF.m_oEnemy.m_iDex);
+    l_oIn.m_bNoDodge = true;
+    return m_oDamage.f_Roll(l_oIn, m_oDamageRng);
+}
+
+int toms::cBattleSystem::f_MetalCap(int l_iFoe, int l_iDmg, bool l_bCrit) {
+    if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size() || !m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_bMetal) return l_iDmg;
+    return toms::cDamageFormula::f_MetalHit(l_iDmg, l_bCrit, m_oDamageRng);
+}
+
+void toms::cBattleSystem::f_PopHitRoll(const toms::sHitRoll& l_oRoll, int l_iWho) {
+    if (l_oRoll.m_bMiss) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordMiss), l_iWho, toms::pop_style::g_pszMiss);
+    else if (l_oRoll.m_bCrit) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordCrit), l_iWho, toms::pop_style::g_pszCrit);
+}
+
 void toms::cBattleSystem::f_InterruptCombo(int l_iFoe) {
     if (!f_AttackRunning()) return;
     m_oCs.m_oCombo = toms::cComboPlay{};
@@ -48,7 +81,9 @@ void toms::cBattleSystem::f_ResolveAttackTap() {
     float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     const int l_iEffAtk = m_oProgress.f_EffectiveAtk();   // equipment, skills (half after a rebirth), STR
     sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget];
-    int l_iBaseHit = std::max(1, l_iEffAtk - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
+    (void)l_iEffAtk;
+    const toms::sHitRoll l_oRoll = f_RollHeroHit(m_oCs.m_iTarget);   // dodge, crit, ATK / 2 - DEF / 4, spread
+    int l_iBaseHit = l_oRoll.m_iBase;
     int l_iDmg = (int)std::lround(toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult) * l_oFoe.m_fStaggerDamage);
     if (!l_bActiveCrit && toms::f_ZoneFromPosition(l_oBar, l_fPos) == toms::ePowerZone::Red && toms::f_TalentZerosRedZoneAttacks(m_oGear.f_Equipped().m_strTalentId))
         l_iDmg = 0;   // Berserker: a high ceiling, but Red-zone releases deal nothing
@@ -58,6 +93,8 @@ void toms::cBattleSystem::f_ResolveAttackTap() {
         m_oCs.m_fNextAttackCritDamageMult = 1.0f;
     }
 
+    l_iDmg = f_MetalCap(m_oCs.m_iTarget, l_iDmg, l_oRoll.m_bCrit);
+    f_PopHitRoll(l_oRoll, m_oCs.m_iTarget);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, m_oCs.m_iTarget, l_iDmg);
     f_DamageFoe(m_oCs.m_iTarget, l_iDmg);
     m_oBView.m_iLastAttackDamage = l_iDmg;   // the battle rig shows attack or miss
@@ -145,7 +182,10 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const int l_iT = m_oCs.m_iTarget;   // the player's attacks go to the target
     const sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)l_iT];
     const toms::sMoveDef& l_oFm = m_oTuning.m_oMoves.f_Get(l_oFoe.m_strMove);
-    const int l_iBaseHit = std::max(1, m_oProgress.f_EffectiveAtk() - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
+    // the hit's roll (damage_formula.h): a dodge, a crit, ATK / 2 - DEF / 4 with its spread; a failed play rolls no crit
+    const toms::sHitRoll l_oRoll = l_oR.m_bFailed || l_oR.m_iHits == 0 ? toms::sHitRoll{false, false, m_oDamage.f_ExpectedBase(m_oProgress.f_EffectiveAtk(), (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul))}
+                                                                     : f_RollHeroHit(l_iT);
+    const int l_iBaseHit = l_oRoll.m_iBase;
     int l_iDmg = toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult);
     l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_fChargeDamage * l_oR.m_fCharge));   // the charge
     // the result by points matched (weapon_play.json "results", docs/gameplay/13 §4.2): the weapon's, else the default's
@@ -192,6 +232,8 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const int l_iDealt = m_oCs.m_iPlayDealt;   // the play's answers already hit (16 §3): this is the rest of the attack
     m_oCs.m_iPlayDealt = 0;
     if (l_iDealt > 0) l_iDmg = std::max(0, l_iDmg - l_iDealt);
+    l_iDmg = f_MetalCap(l_iT, l_iDmg, l_oRoll.m_bCrit);   // a metal body: 0 or 1 unless critical
+    f_PopHitRoll(l_oRoll, l_iT);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg);
     m_oBView.m_iLastAttackDamage = l_oR.m_bFailed || l_oR.m_iHits == 0 ? 0 : std::max(l_iDmg, l_iDealt);   // the battle rig: attack, or miss for a fail
     if (l_iDmg > 0 && !l_oR.m_bFailed) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);

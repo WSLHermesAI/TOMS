@@ -300,6 +300,9 @@ void toms::cBattleSystem::f_DebugUpdateMonster(const std::string& l_strId, const
         l_oE.m_iDef = l_jM.value(toms::field::g_pszDef, l_oE.m_iDef);
         l_oE.m_iExp = l_jM.value(toms::field::g_pszExp, l_oE.m_iExp);
         l_oE.m_iWeaponExp = std::max(0, l_jM.value(toms::field::g_pszWeaponExp, l_oE.m_iWeaponExp));
+        l_oE.m_fEva = std::clamp(l_jM.value(toms::field::g_pszEva, l_oE.m_fEva), 0.0f, 1.0f);
+        l_oE.m_iDex = std::max(0, l_jM.value(toms::field::g_pszDex, l_oE.m_iDex));
+        l_oE.m_bMetal = l_jM.value(toms::field::g_pszMetal, l_oE.m_bMetal);
         l_oE.m_iGold = l_jM.value(toms::field::g_pszGold, l_oE.m_iGold);
         l_oE.m_strLook = l_jM.value(toms::field::g_pszLook, std::string("monster"));
         l_oE.m_iBreakPoints = l_jM.value(toms::field::g_pszBreak, 0);
@@ -388,9 +391,11 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
         l_fnAfterMove();
         return;
     }
-    const int l_iEffDef = m_oProgress.f_EffectiveDef();   // equipment, skills (half after a rebirth), attributes
+    // its ATK against the hero's DEF (equipment, skills, attributes): the damage pipeline (damage_formula.h; docs/gameplay/32
+    // §9.4): a crit from its DEX, ATK / 2 - DEF / 4, the spread; no dodge roll, the player's answer decides that
     const int l_iAtk = (int)std::lround(l_oF.m_oEnemy.m_iAtk * l_oF.m_fAtkMul * l_oM.m_fDamage);
-    int l_iIncoming = std::max(1, l_iAtk - l_iEffDef);
+    const toms::sHitRoll l_oRoll = f_RollFoeHit(l_iFoe, l_iAtk);
+    int l_iIncoming = l_oRoll.m_iBase;
     float l_fFloorMitigation = toms::f_TalentDefenseMitigationFloor(m_oGear.f_Equipped().m_strTalentId);
     float l_fPower = m_oCs.m_bShieldBanked ? m_oCs.m_fShieldPower : 0.0f;
     bool l_bGuarded = m_oCs.m_bShieldBanked;
@@ -455,6 +460,7 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     f_FoeAttackFx(l_iFoe, l_oM, true);   // its strike, or what it throws (docs/gameplay/20 §5)
     f_StartAttackPause(false);   // (a monster's hit: both sides wait)
     f_PopDamage(l_iDmg, -1, toms::pop_style::g_pszHurt);
+    if (l_iDmg > 0) f_PopHitRoll(l_oRoll, -1);   // "Critical!" over the hero
     if (l_bPoweredHit && l_iDmg > 0 && m_oCs.m_iPlayerHP > 0) f_KnockDownHero();   // the special attack's big hurt
 
     if (m_oCs.m_iPlayerHP <= 0 && m_oCs.m_bSurvivalArmed) {

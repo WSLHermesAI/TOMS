@@ -8,6 +8,7 @@
 #include "game_art.h"
 #include "hero_progress.h"
 #include "floor_rules.h"   // sLinkedEventsAsked
+#include "damage_formula.h"   // the hit pipeline (docs/gameplay/32 §9.4)
 
 namespace toms {
 
@@ -233,6 +234,12 @@ public:
     bool f_HeroAttackBusy() const { return m_oCombat.f_HeroBusy(m_oCs, f_AttackRunning()); }
     // A monster's attack is on: the hero's attack bar cools down and charges on through it (combat_system.h)
     void f_StepHeroBarInFoeAttack(int l_iDtMs);
+    // The damage pipeline (damage_formula.h; the owner, 2026-12-08): the hero's hit on a monster and a monster's on the
+    // hero, steps 1-4 (dodge, crit, ATK / 2 - DEF / 4, spread); the metal body's cap; "Critical!" / "Miss" over l_iWho
+    toms::sHitRoll f_RollHeroHit(int l_iFoe);
+    toms::sHitRoll f_RollFoeHit(int l_iFoe, int l_iAtk);
+    int f_MetalCap(int l_iFoe, int l_iDmg, bool l_bCrit);
+    void f_PopHitRoll(const toms::sHitRoll& l_oRoll, int l_iWho);
     // The ultimate may be used now (its gauge full, the hero free to attack): its button is gray when not
     bool f_SuperUsable() const;
     bool f_AttackRunning() const { return m_oCs.m_oCombo.f_Running() || (m_oCs.m_oTouch.f_Running() && m_oCs.m_oTouch.f_Started()); }
@@ -406,6 +413,8 @@ private:
     bool& m_bBattleLogToStderr;
     sAudio& m_oAudio;
     toms::cCombatSystem& m_oCombat;
+    toms::cDamageFormula m_oDamage;           // its rules: battle.json "damageFormula", read as each fight starts
+    std::mt19937 m_oDamageRng{20261208u};     // the dodges, crits and spreads (fixed in scenario runs, as the plays')
     toms::sMenuState& m_oMenuState;
     toms::sMetaSaveData& m_oMeta;
     sStage& m_oSt;
