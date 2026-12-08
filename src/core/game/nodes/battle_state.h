@@ -163,6 +163,7 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
     std::vector<sPopup> m_vPopups;
     // ---- the revamp (docs/gameplay/15_BATTLE_REVAMP.md) ----
     int m_iFrameDt = 0;               // the battle's time this frame: 0 in a hit stop, slower in the last hit's slow motion
+    int m_iFoeAttackDt = 0;           // the time of a monster's attack beat this frame (the fight waits, the hero's attack bar fills on)
     int m_iHitStopMs = 0;             // both sides freeze (15 §3.8)
     int m_iCellIntroMs = 0;           // the first danger's moment: time left; everything waits, only the monster moves
     // A special attack's introduction (the owner, 2026-11-20: every special attack, the hero's or a monster's, has the same

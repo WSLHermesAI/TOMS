@@ -1,24 +1,27 @@
-// game_behaviors.cpp -- monsters that move on the floor by a behaviour (docs/gameplay/31_MONSTER_BEHAVIOURS.md).
-//
-// data/monster_behaviors.json names each behaviour and its numbers; a monster takes one by its "behavior" field
-// (enemies.json, or the stage file's object). Today there is one kind, "runAway" (run_away.h): it wanders round its
-// area, runs from the player once he is near, and carries a treasure box. The brain is pure logic; here the floor is
-// asked what is free, the entity follows its brain, and the drawing eases it between tiles.
+// floor_rules_behaviors.cpp -- game_behaviors.cpp's code, part of cFloorRules (see floor_rules.h).
+#include "floor_rules.h"
+#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
-#include "game_names.h"    // toms::behavior, toms::carry, ...
 #include "game_internal.h"
+#include "job_system.h"
+#include "version_label.h"
+#include "vfs.h"
+#include "image_decode.h"
+#include "game_names.h"    // toms::behavior, toms::carry, ...
 #include "map_objects.h"
-
 #include <cmath>
+#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
+#include <filesystem>
 
+// ---- from game_behaviors.cpp
 using namespace toms::game_detail;
 
-void cGame::f_LoadBehaviors() {
-    m_oData.m_mapRunAwayDefs = toms::f_RunAwayBehaviorsFromJson(toms::f_ReadJsonFileSafe(f_PathOf(toms::key::g_pszDataMonsterBehaviors)));
+void toms::cFloorRules::f_LoadBehaviors() {
+    m_oData.m_mapRunAwayDefs = toms::f_RunAwayBehaviorsFromJson(toms::f_ReadJsonFileSafe(m_oArt.f_PathOf(toms::key::g_pszDataMonsterBehaviors)));
     fprintf(stderr, "[assets] monster_behaviors.json: %d behaviour(s)\n", (int)m_oData.m_mapRunAwayDefs.size());
 }
 
-std::string cGame::f_BehaviorOf(const sEntity& l_oE) const {
+std::string toms::cFloorRules::f_BehaviorOf(const sEntity& l_oE) const {
     if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) return std::string();
     if (!l_oE.m_strBehavior.empty()) return l_oE.m_strBehavior;   // the stage file's object wins
     auto l_itT = m_oData.m_mapEnemyTpl.find(l_oE.m_strId);
@@ -26,7 +29,7 @@ std::string cGame::f_BehaviorOf(const sEntity& l_oE) const {
     return l_itT->second.value(toms::field::g_pszBehavior, std::string());
 }
 
-void cGame::f_StartBehaviors() {
+void toms::cFloorRules::f_StartBehaviors() {
     m_vRunAways.clear();
     for (int l_iI = 0; l_iI < (int)m_oSt.m_vEntities.size(); ++l_iI) {
         const sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iI];
@@ -47,24 +50,24 @@ void cGame::f_StartBehaviors() {
     }
 }
 
-void cGame::f_UpdateBehaviors(int l_iDtMs) {
-    if (m_vRunAways.empty() || f_ModalActive() || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return;   // a battle, a talk, a menu: it waits too
+void toms::cFloorRules::f_UpdateBehaviors(int l_iDtMs) {
+    if (m_vRunAways.empty() || m_oOverlays.f_ModalActive() || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return;   // a battle, a talk, a menu: it waits too
     struct sGrid : toms::cBehaviorGrid {
-        const cGame& m_oG; int m_iSelf;
-        sGrid(const cGame& l_oG, int l_iSelf) : m_oG(l_oG), m_iSelf(l_iSelf) {}
+        const toms::cFloorRules& m_oG; int m_iSelf;
+        sGrid(const toms::cFloorRules& l_oG, int l_iSelf) : m_oG(l_oG), m_iSelf(l_iSelf) {}
         int f_Width() const override { return m_oG.m_oSt.m_iWidth; }
         int f_Height() const override { return m_oG.m_oSt.m_iHeight; }
         bool f_Open(int l_iX, int l_iY) const override {
             const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
-            return l_cC != '#' && !m_oG.f_IsDoorCell(l_cC);
+            return l_cC != '#' && !f_IsDoorCell(l_cC);
         }
         bool f_Free(int l_iX, int l_iY) const override {
             if (l_iX == m_oG.m_oPl.m_iX && l_iY == m_oG.m_oPl.m_iY) return false;
             const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
-            if (l_cC == '#' || l_cC == 'U' || l_cC == 'D' || m_oG.f_IsDoorCell(l_cC)) return false;   // name-ok: the tile letters
+            if (l_cC == '#' || l_cC == 'U' || l_cC == 'D' || f_IsDoorCell(l_cC)) return false;   // name-ok: the tile letters
             for (int l_iI = 0; l_iI < (int)m_oG.m_oSt.m_vEntities.size(); ++l_iI) {   // anything else on it (itself aside)
                 const sEntity& l_oO = m_oG.m_oSt.m_vEntities[(size_t)l_iI];
-                if (l_iI != m_iSelf && !l_oO.m_bConsumed && m_oG.f_EntityCovers(l_oO, l_iX, l_iY)) return false;
+                if (l_iI != m_iSelf && !l_oO.m_bConsumed && f_EntityCovers(l_oO, l_iX, l_iY)) return false;
             }
             return true;
         }
@@ -80,19 +83,19 @@ void cGame::f_UpdateBehaviors(int l_iDtMs) {
     }
 }
 
-const toms::cRunAway* cGame::f_RunAwayOf(int l_iEntityIndex) const {
+const toms::cRunAway* toms::cFloorRules::f_RunAwayOf(int l_iEntityIndex) const {
     for (const auto& [l_iIdx, l_oBrain] : m_vRunAways)
         if (l_iIdx == l_iEntityIndex) return &l_oBrain;
     return nullptr;
 }
 
-glm::vec2 cGame::f_BehaviorDrawOffset(int l_iEntityIndex) const {
+glm::vec2 toms::cFloorRules::f_BehaviorDrawOffset(int l_iEntityIndex) const {
     const toms::cRunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
     if (!l_pB) return glm::vec2(0.0f);
     return glm::vec2(l_pB->f_DrawX() - (float)l_pB->f_X(), l_pB->f_DrawY() - (float)l_pB->f_Y());
 }
 
-float cGame::f_BehaviorHop(int l_iEntityIndex) const {
+float toms::cFloorRules::f_BehaviorHop(int l_iEntityIndex) const {
     const toms::cRunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
     if (!l_pB) return 0.0f;
     const float l_fT = l_pB->f_StepT();
@@ -100,7 +103,7 @@ float cGame::f_BehaviorHop(int l_iEntityIndex) const {
 }
 
 // A treasure box held over its head: flat colours in the object's rect (in 3D: standing with it, map pixels up).
-void cGame::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW, float l_fH) {
+void toms::cFloorRules::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW, float l_fH) {
     const toms::cRunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
     if (!l_pB || !m_pRen || l_pB->f_Params().m_strCarry != toms::carry::g_pszChest) return;
     (void)l_fH;
@@ -126,3 +129,4 @@ void cGame::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW
     l_fnSolid(l_fCx + (l_fCw - l_fLock) * 0.5f, l_fCy + l_fLid - l_fLock * 0.35f, l_fLock, l_fLock * 1.1f, 1.0f, 0.80f, 0.30f);   // the lock
     l_fnSolid(l_fCx + (l_fCw - l_fLock * 0.3f) * 0.5f, l_fCy + l_fLid + l_fLock * 0.2f, l_fLock * 0.3f, l_fLock * 0.4f, 0.05f, 0.02f, 0.0f);
 }
+

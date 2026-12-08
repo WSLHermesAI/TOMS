@@ -398,6 +398,7 @@ inline constexpr const char g_pszSubtitle[]           = "subtitle";
 inline constexpr const char g_pszSuperButton[]        = "super_button";
 inline constexpr const char g_pszSuperDots[]          = "super_dots";
 inline constexpr const char g_pszSuperLabel[]         = "super_label";
+inline constexpr const char g_pszSuperOff[]           = "super_off";
 inline constexpr const char g_pszSuperReady[]         = "super_ready";
 inline constexpr const char g_pszSwipe[]              = "swipe";
 inline constexpr const char g_pszSysHint[]            = "sys_hint";

@@ -42,7 +42,7 @@ set(TOMS_UNIT_TESTS
     game/save/save_test   game/save/graphics_options_test
     game/systems/story/cycle_system_test     game/systems/story/ending_system_test
     game/systems/hero/equipment_actives_test game/systems/hero/equipment_test    game/systems/tower/floor_table_test
-    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
+    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
     game/systems/story/story_controller_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test

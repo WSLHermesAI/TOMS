@@ -219,6 +219,7 @@ void f_RegisterTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszSuperLabel, &sUiBattle::m_strSuperLabel);
         l_oS.RegisterMember(toms::ui::g_pszSuperDots, &sUiBattle::m_vSuperDots);
         l_oS.RegisterMember(toms::ui::g_pszSuperReady, &sUiBattle::m_bSuperReady);
+        l_oS.RegisterMember(toms::ui::g_pszSuperOff, &sUiBattle::m_bSuperOff);
         l_oS.RegisterMember(toms::ui::g_pszSuperButton, &sUiBattle::m_strSuperButton);
         l_oS.RegisterMember(toms::ui::g_pszActiveReady, &sUiBattle::m_bActiveReady);
         l_oS.RegisterMember(toms::ui::g_pszActiveButton, &sUiBattle::m_strActiveButton);

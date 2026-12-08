@@ -15,4 +15,21 @@ namespace toms {
 // click-to-move route).
 struct sFloorLeft { std::string m_strFloor; };
 
+// The run changed in a way the save keeps (gold, an item, a flag ...): the game marks its save out of date (the autosave
+// writes it at the next quiet moment).
+struct sProgressChanged {};
+
+// A line at the top of the screen for a few seconds ("Level up! 5", "Skill unlocked: ...").
+struct sNotify { std::string m_strText; };
+
+// The run is written to its slot now (sSaveAsked), or only when something changed since (sFlushSaveAsked).
+struct sSaveAsked {};
+struct sFlushSaveAsked {};
+
+// Back to the title screen.
+struct sTitleAsked {};
+
+// A stage or floor id's file (the floor table, data/stages, data/story/floors): the game fills *m_pPath.
+struct sStagePathAsked { std::string m_strId; std::string* m_pPath = nullptr; };
+
 }  // namespace toms

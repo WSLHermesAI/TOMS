@@ -27,13 +27,14 @@ int cCombatSystem::f_MoveMs(int l_iChargeMs, int l_iAtkIntervalMs, float l_fMove
 
 void cCombatSystem::f_StartPause(sCombatTiming& l_oT, bool l_bHero) const {
     l_oT.m_iAttackPauseMs = std::max(l_oT.m_iAttackPauseMs, m_oRules.m_iAttackPauseMs);
-    l_oT.m_bHeroPause = l_bHero;   // (a monster's hit: both sides wait)
+    l_oT.m_bHeroPause = l_bHero;
+    l_oT.m_bFoePause = !l_bHero;
 }
 
 bool cCombatSystem::f_StepPause(sCombatTiming& l_oT, int l_iDtMs) const {
     const bool l_bPausing = l_oT.m_iAttackPauseMs > 0;
     if (l_bPausing) l_oT.m_iAttackPauseMs = std::max(0, l_oT.m_iAttackPauseMs - l_iDtMs);
-    if (l_oT.m_iAttackPauseMs <= 0) l_oT.m_bHeroPause = false;
+    if (l_oT.m_iAttackPauseMs <= 0) l_oT.m_bHeroPause = l_oT.m_bFoePause = false;
     return l_bPausing;
 }
 

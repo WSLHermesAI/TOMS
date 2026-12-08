@@ -164,6 +164,7 @@ struct sUiBattle {
     std::string m_strSuperLabel;
     std::vector<int> m_vSuperDots;       // 1 = charged
     bool m_bSuperReady = false;
+    bool m_bSuperOff = false;            // shown but not usable now (the hero may not attack): gray
     std::string m_strSuperButton;
     bool m_bActiveReady = false;
     std::string m_strActiveButton;

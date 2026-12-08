@@ -1,15 +1,24 @@
-// game_combat_rig.cpp -- the fighters as drawn: the hero's rig and the monsters' (their looks and clips), the backdrop.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
+// battle_system_rig.cpp -- game_combat_rig.cpp's code, part of cBattleSystem (see battle_system.h).
+#include "battle_system.h"
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include <algorithm>
 #include "game_internal.h"
 #include <limits>
+#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
+#include "downloads.h"
+#include "resource.h"
+#include "ui_names.h"
+#include <cstdio>
+#include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
+#include "res_keys.h"
+#include <ctime>
 
+// ---- from game_combat_rig.cpp
 using namespace toms::game_detail;
 
-void cGame::f_FoeLook(int l_iFoe, const std::string& l_strState) {
+void toms::cBattleSystem::f_FoeLook(int l_iFoe, const std::string& l_strState) {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
     if (const toms::sLookState* l_pLs = m_oTuning.m_oLooks.f_Find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook, l_strState)) {
         f_PlayFoeSound(l_iFoe, l_pLs->m_strSound);   // (bound to it, as its particles)
@@ -18,14 +27,14 @@ void cGame::f_FoeLook(int l_iFoe, const std::string& l_strState) {
     if (l_strState != toms::state::g_pszIdle && l_iFoe < (int)m_oBView.m_vFoeRigs.size()) m_oBView.m_vFoeRigs[(size_t)l_iFoe].m_strRequest = l_strState;
 }
 
-void cGame::f_PlayerLook(const std::string& l_strState) {
+void toms::cBattleSystem::f_PlayerLook(const std::string& l_strState) {
     if (const toms::sLookState* l_pLs = m_oTuning.m_oLooks.f_Find("player", l_strState, "player")) {
         if (!l_pLs->m_strSound.empty()) m_oAudio.f_Play(l_pLs->m_strSound);
         if (!l_pLs->m_strFx.empty()) f_PlayBattleFx(l_pLs->m_strFx, -1);
     }
 }
 
-void cGame::f_LoadBattleRig() {
+void toms::cBattleSystem::f_LoadBattleRig() {
     if (m_oBView.m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId && (m_oBView.m_upPlayerView || m_oBView.m_strBattleRigWeapon.empty())) return;
     m_oBView.m_strBattleRigWeapon = m_oGear.f_Equipped().m_strWeaponId;
     m_oBView.m_upPlayerView.reset();
@@ -37,33 +46,13 @@ void cGame::f_LoadBattleRig() {
     l_oLook.m_strCharacter = l_itIt->second.m_strBattleCharacterAnim;
     l_oLook.m_strHeld = l_itIt->second.m_strBattleHeldAnim;
     l_oLook.m_strModel = l_itIt->second.m_strBattleModel;
-    m_oBView.m_upPlayerView = f_MakeFighterView(l_oLook, [this](const toms::anim::sClip& l_oC) { return f_FitClipToCharacter(l_oC, f_PlayerSprite()); },
+    m_oBView.m_upPlayerView = m_oArt.f_MakeFighterView(l_oLook, [this](const toms::anim::sClip& l_oC) { return m_oArt.f_FitClipToCharacter(l_oC, m_oArt.f_PlayerSprite()); },
                                   32.0f, false);
 }
 
-bool cGame::f_BattleRigReady() const { return m_oBView.m_upPlayerView != nullptr; }
+bool toms::cBattleSystem::f_BattleRigReady() const { return m_oBView.m_upPlayerView != nullptr; }
 
-std::unique_ptr<toms::cFighterView> cGame::f_MakeFighterView(const toms::sFighterLook& l_oLook, toms::cAnimFighterView::Fit l_fnFit,
-                                                         float l_fUnitsTall, bool l_bBoxSide) {
-    if (!m_upRes) return nullptr;
-    if (l_oLook.f_Is3d()) {   // the switch is in the data; the 3D view is not built yet (docs/gameplay/18)
-        static bool l_bSaid = false;
-        if (!l_bSaid) std::fprintf(stderr, "[battle] %s: 3D fighters are not drawn yet; the look's 2D clips are used\n",
-                                l_oLook.m_strModel.c_str());
-        l_bSaid = true;
-    }
-    auto l_fnLoad = [this](const std::string& l_strPath) -> std::shared_ptr<toms::res::cAnimRes> {
-        if (l_strPath.empty()) return nullptr;
-        auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(l_strPath);
-        if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", l_strPath.c_str(), l_spA->f_Error().c_str()); return nullptr; }
-        return l_spA;
-    };
-    auto l_spCharacter = l_fnLoad(l_oLook.m_strCharacter), l_spHeld = l_fnLoad(l_oLook.m_strHeld);
-    if (!l_spCharacter && !l_spHeld) return nullptr;
-    return std::make_unique<toms::cAnimFighterView>(l_spCharacter, l_spHeld, std::move(l_fnFit), l_fUnitsTall, l_bBoxSide);
-}
-
-void cGame::f_SetBattleRigState(const std::string& l_strState, bool l_bRestart, const std::string& l_strClip, float l_fSpeed) {
+void toms::cBattleSystem::f_SetBattleRigState(const std::string& l_strState, bool l_bRestart, const std::string& l_strClip, float l_fSpeed) {
     if (l_strState == m_oBView.m_strBattleRigState && !l_bRestart) return;
     m_oBView.m_strBattleRigState = l_strState;
     m_oBView.m_fBattleRigSpeed = std::max(0.1f, l_fSpeed);
@@ -75,7 +64,7 @@ void cGame::f_SetBattleRigState(const std::string& l_strState, bool l_bRestart, 
     m_oBView.m_strBattleRigClip = l_bFound ? l_strClipName : std::string();   // what plays (a test scenario checks it)
 }
 
-void cGame::f_UpdateBattleRig(int l_iDtMs) {
+void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
     const bool l_bShown = m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0;
     if (!l_bShown) {
         if (!m_oBView.m_strBattleRigState.empty()) {
@@ -106,7 +95,7 @@ void cGame::f_UpdateBattleRig(int l_iDtMs) {
     m_oBView.m_upPlayerView->f_Update((int)std::lround((float)l_iDtMs * m_oBView.m_fBattleRigSpeed));   // (its events: the battle's own timers place the numbers)
 }
 
-void cGame::f_DrawBattleRig() {
+void toms::cBattleSystem::f_DrawBattleRig() {
     // The battle screen's backdrop (common.rcss .focus: black at 80%). The UI draws over the game, so with the backdrop
     // in battle.rml the player and the monster would sit under it, drawn at a fifth of their brightness; it is drawn
     // here instead, under them (battle.rml has none).
@@ -180,7 +169,7 @@ void cGame::f_DrawBattleRig() {
     }
 }
 
-void cGame::f_UpdateBattleBackdrop(int l_iDtMs) {
+void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
     if (!(m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0)) {
         // no battle: walking on a stage plays the stage's music (battle.json "music" "stage", the owner, 2026-11-14);
         // anywhere else (the title, a preview) the battle's music fades out
@@ -274,7 +263,7 @@ void cGame::f_UpdateBattleBackdrop(int l_iDtMs) {
     for (toms::fx::cEffectInstance& l_oFx : m_oBView.m_vBackdropFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
 }
 
-bool cGame::f_DrawBattleBackdrop() {
+bool toms::cBattleSystem::f_DrawBattleBackdrop() {
     if (!m_pRen || !m_spBackdrop || !m_oBView.m_oBackdrop.f_Clip()) return false;
     const float l_fW = (float)m_pRen->f_Width(), l_fH = (float)m_pRen->f_Height();
     const float l_fScale = std::max(l_fW / m_oBView.m_fBackdropW, l_fH / m_oBView.m_fBackdropH);   // it covers the screen, any shape, cut at the sides or top and bottom
@@ -285,13 +274,13 @@ bool cGame::f_DrawBattleBackdrop() {
     return true;
 }
 
-std::string cGame::f_MonsterSprite(int l_iFoe) const {
+std::string toms::cBattleSystem::f_MonsterSprite(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return std::string();
     const sEnemyInst& l_oE = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy;
-    return l_oE.m_bBoss ? std::string("boss_demonlord") : f_TypeSprite("monster", l_oE.m_strId);
+    return l_oE.m_bBoss ? std::string("boss_demonlord") : m_oArt.f_TypeSprite("monster", l_oE.m_strId);
 }
 
-toms::sFighterLook cGame::f_MonsterLook(int l_iFoe) const {
+toms::sFighterLook toms::cBattleSystem::f_MonsterLook(int l_iFoe) const {
     // The look's (looks.json "render" / "character" / "model", following "base"), else the shared monster clips.
     toms::sFighterLook l_oLook;
     l_oLook.m_strCharacter = m_pszMonsterBattleAnim;
@@ -310,7 +299,7 @@ toms::sFighterLook cGame::f_MonsterLook(int l_iFoe) const {
     return l_oLook;
 }
 
-void cGame::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
+void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
     sFoeRig& l_oFr = m_oBView.m_vFoeRigs[(size_t)l_iFoe];
     l_oFr.m_strState = l_strState;
     // the view, made again when the monster changed (transformInto): its sprite's longer side fills the box (a 2-wide
@@ -320,8 +309,8 @@ void cGame::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
         l_oFr.m_strSprite = l_strSprite;
         const toms::sAtlasRegion* l_pR = m_oSprites.m_oSpriteAtlas.f_Find(l_strSprite);
         const float l_fLonger = l_pR ? (float)std::max(std::max(l_pR->m_iOrigW, l_pR->m_iOrigH), 1) : 32.0f;
-        l_oFr.m_upView = f_MakeFighterView(f_MonsterLook(l_iFoe),
-                                  [this, l_strSprite](const toms::anim::sClip& l_oC) { return f_FitClipToCharacter(l_oC, l_strSprite); },
+        l_oFr.m_upView = m_oArt.f_MakeFighterView(f_MonsterLook(l_iFoe),
+                                  [this, l_strSprite](const toms::anim::sClip& l_oC) { return m_oArt.f_FitClipToCharacter(l_oC, l_strSprite); },
                                   l_fLonger, true);
     }
     l_oFr.m_strClip.clear();
@@ -346,7 +335,7 @@ void cGame::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
         l_oFr.m_upView->f_Stop();
 }
 
-void cGame::f_UpdateMonsterRig(int l_iDtMs) {
+void toms::cBattleSystem::f_UpdateMonsterRig(int l_iDtMs) {
     const bool l_bShown = m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0;
     if (!l_bShown) {
         for (sFoeRig& l_oFr : m_oBView.m_vFoeRigs) {
@@ -379,7 +368,7 @@ void cGame::f_UpdateMonsterRig(int l_iDtMs) {
 
 // A boss before its banner (the owner, 2026-11-23: "half black, then turn to colored, then the Mega Man effect"): dark
 // while its introduction waits to start (bossIntro "dark"), then its colours come in over revealMs, then the banner.
-float cGame::f_FoeDarkness(int l_iFoe) const {
+float toms::cBattleSystem::f_FoeDarkness(int l_iFoe) const {
     const float l_fDark = std::clamp(f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object()).value(toms::field::g_pszDark, 0.85f), 0.0f, 1.0f);
     if (m_oCs.m_iBossIntroFoe == l_iFoe) return l_fDark;
     if (m_oCs.m_iRevealFoe == l_iFoe && m_oCs.m_iRevealMsMax > 0) {
@@ -389,3 +378,4 @@ float cGame::f_FoeDarkness(int l_iFoe) const {
     }
     return 0.0f;
 }
+

@@ -1,17 +1,54 @@
-// game_store.cpp — the shop and the pause menu: store data/UI/purchase, stage select,
-// stairs confirm, and the in-game menu (save / settings / back to title). Split out of game.cpp 2026-09-13.
+// game_ui_system_store.cpp -- game_store.cpp's code, part of cGameUi (see game_ui_system.h).
+#include "game_ui_system.h"
+#include "perf.h"   // toms::perf: the performance checker (F4)
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "node.h"   // 2D scene-graph Node (parent/child + local/world transform)
+#include "scene.h"  // render binding: GameObject / SpriteNode / TextNode / FullScreenSplash
+#include "game_helpers.h"
+#include "game_condition.h"   // GameConditionContext (condition.h adapter)
+#include "renderer.h"   // Renderer = the bgfx renderer (src/game/compat/renderer.h), desktop and web
+#include "event_bus.h"   // toms::EventBus — see Game::resolveCombatRound / Game::movePlayer
+#include "condition.h"   // toms::evaluate / toms::ConditionContext — see GameConditionContext below
+#include "story_controller.h" // toms::advanceStoryBeat / setStoryFlag / hasStoryFlag
+#include "encounter.h"   // toms::resolveEncounterKind / toms::EncounterKind — see Game::movePlayer
+#include "imgui.h"       // core ImGui API only -- the bgfx backend is src/engine/src/imgui_bgfx.*
+#include <json.hpp>
+#include <fstream>
+#include <sstream>
+#include <cstdio>
+#include <ctime>
+#include "ui_names.h"     // toms::ui: the names the .rml / .rcss files use
+#include "res_keys.h"
+#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
+#include "player_menu_rules.h"   // stacking, the grid cursor, dropping (unit-tested)
 #include <algorithm>
+#include "stair_links.h"   // toms::fillText
+#include "story_actions.h"
+#include "talk_system.h"
+#include <functional>
+#include "fog_seen.h"       // the floors' fog: their seen tiles in the save (docs/gameplay/28)
+#include "game_names.h"    // toms::tower_state, toms::key_prefix, ... (no hard-coded name)
+#include "ui_names.h"      // toms::ui: the main screen's events
+#include "res_keys.h"      // toms::key, toms::pattern
+#include <chrono>
+#include <cmath>
 
+// ---- from game_store.cpp
 using namespace toms::game_detail;
 
+// ---------- in-game menu (walking-phase HUD gear icon) ----------
+// Save / Settings (language) / Back to Title. A lighter-weight sibling of the title's own
+// Menu/Settings flow, built directly as Game state to match every other in-game modal here.
+
+// ---------- the Sell tab (docs/gameplay/30 §3): the materials and junk carried ----------
+
 // ---------- store system ----------
-void cGame::f_LoadStore() {
+void toms::cGameUi::f_LoadStore() {
     // What the store sells: ids into data/items.json, which holds every item's name, icon, stats and
     // price (loadAssets reads items.json first). An entry naming no known item is skipped.
-    nlohmann::json l_jJ = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStore));
+    nlohmann::json l_jJ = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStore));
     if (l_jJ.is_null() || l_jJ.empty()) { return; }
     if (l_jJ.contains(toms::field::g_pszStoreTitle)) m_oShop.m_jStoreTitle = l_jJ[toms::field::g_pszStoreTitle];
     if (l_jJ.contains(toms::field::g_pszUnlockstage)) m_oShop.m_iStoreUnlockStage = l_jJ[toms::field::g_pszUnlockstage].get<int>();
@@ -26,7 +63,7 @@ void cGame::f_LoadStore() {
     }
 }
 
-void cGame::f_OpenStore() {
+void toms::cGameUi::f_OpenStore() {
     if (!m_oShop.m_bStoreUnlocked) return;
     if (m_oTower.m_oClimb.m_bOn) {   // the shop is outside the tower (docs/gameplay/27 Q138)
         m_vNotifications.push_back({m_oLocale.f_Tr(toms::TOWER_TEXT::g_pszNoStoreInTower), 2500});
@@ -39,7 +76,7 @@ void cGame::f_OpenStore() {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void cGame::f_CloseStore() {
+void toms::cGameUi::f_CloseStore() {
     m_oShop.m_bStoreOpen = false;
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
     if (m_oShop.m_bStoreFromMenu) { m_oShop.m_bStoreFromMenu = false; f_OpenPlayerMenu((int)eMenuTab::System); }   // back where it was opened
@@ -47,7 +84,7 @@ void cGame::f_CloseStore() {
 
 // Milestone 5: scans data/stages/ once for every stage's id/name/index, so the Stage Select hub
 // can list all of them (locked or not) without re-parsing JSON every frame.
-void cGame::f_EnsureStageListLoaded() {
+void toms::cGameUi::f_EnsureStageListLoaded() {
     if (m_oTravel.m_bStageListLoaded) return;
     m_oTravel.m_bStageListLoaded = true;
     // S3.5 (b): when the tower data is present the hub lists the 70 floors (seq order, names from
@@ -74,7 +111,7 @@ void cGame::f_EnsureStageListLoaded() {
         }
         return;
     }
-    std::string l_strDir = f_PathOf(toms::key::g_pszFolderStages) + "/";
+    std::string l_strDir = m_oArt.f_PathOf(toms::key::g_pszFolderStages) + "/";
     for (const std::string& l_strName : toms::f_VfsListDir(l_strDir)) {   // vfs: APK folders on Android
         if (l_strName.size() < 5 || l_strName.compare(l_strName.size() - 5, 5, ".json") != 0) continue;
         try {
@@ -95,7 +132,7 @@ void cGame::f_EnsureStageListLoaded() {
               [](const sStageInfo& l_oA, const sStageInfo& l_oB) { return l_oA.m_iIndex < l_oB.m_iIndex; });
 }
 
-void cGame::f_OpenStageSelect() {
+void toms::cGameUi::f_OpenStageSelect() {
     if (m_oTower.m_oClimb.m_bOn) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }   // a climb stays in its chapter (docs/gameplay/27 §3.2)
     f_EnsureStageListLoaded();
     m_oTravel.m_bStageSelectOpen = true;
@@ -103,7 +140,7 @@ void cGame::f_OpenStageSelect() {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void cGame::f_OpenStageSelectTest() {
+void toms::cGameUi::f_OpenStageSelectTest() {
     if (m_oMenuState.m_bInGameMenuOpen) f_CloseInGameMenu();
     f_EnsureStageListLoaded();
     m_oTravel.m_bStageSelectOpen = true;
@@ -111,48 +148,44 @@ void cGame::f_OpenStageSelectTest() {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void cGame::f_CloseStageSelect() {
+void toms::cGameUi::f_CloseStageSelect() {
     m_oTravel.m_bStageSelectOpen = false;
     m_oTravel.m_bStageSelectTest = false;
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
 }
 
-// ---------- in-game menu (walking-phase HUD gear icon) ----------
-// Save / Settings (language) / Back to Title. A lighter-weight sibling of the title's own
-// Menu/Settings flow, built directly as Game state to match every other in-game modal here.
-
-void cGame::f_OpenInGameMenu() {
+void toms::cGameUi::f_OpenInGameMenu() {
     f_OpenPlayerMenu((int)eMenuTab::System);
 }
 
-void cGame::f_CloseInGameMenu() {
+void toms::cGameUi::f_CloseInGameMenu() {
     f_ClosePlayerMenu();
 }
 
-void cGame::f_InGameMenuMove(int l_iDelta) {
+void toms::cGameUi::f_InGameMenuMove(int l_iDelta) {
     if (l_iDelta == 0 || !m_oMenuState.m_bInGameMenuOpen) return;
     if (m_oMenuState.m_bInGameLangConfirmOpen) { m_oMenuState.m_bInGameLangConfirmYes = !m_oMenuState.m_bInGameLangConfirmYes; return; }
     if (m_oMenuState.m_eInGameMenuPage == eInGameMenuPage::Main) {
         int l_iN = std::max(1, (int)f_MainMenuOrder().size());
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else if (m_oMenuState.m_eInGameMenuPage == eInGameMenuPage::Skills) {
-        int l_iN = std::max(1, (int)f_SkillMenuOrder().size());
+        int l_iN = std::max(1, (int)m_oStory.f_SkillMenuOrder().size());
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else if (m_oMenuState.m_eInGameMenuPage == eInGameMenuPage::Forge) {
-        int l_iN = std::max(1, (int)f_ForgeMenuOrder().size());
+        int l_iN = std::max(1, (int)m_oStory.f_ForgeMenuOrder().size());
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else if (m_oMenuState.m_eInGameMenuPage == eInGameMenuPage::Hub) {
-        int l_iN = std::max(1, (int)f_HubMenuOrder().size());
+        int l_iN = std::max(1, (int)m_oStory.f_HubMenuOrder().size());
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else {
         // languages, the art style rows (none when only the original exists), reduce effects, battle speed, 3D battle, view size,
         // the Graphics rows (docs/engine/27), the download formats
-        int l_iN = std::max(1, m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + f_SettingsDownloadRowCount());
+        int l_iN = std::max(1, m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + m_oFileGate.f_SettingsDownloadRowCount());
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     }
 }
 
-void cGame::f_InGameMenuActivate() {
+void toms::cGameUi::f_InGameMenuActivate() {
     if (!m_oMenuState.m_bInGameMenuOpen) return;
     if (m_oMenuState.m_bInGameLangConfirmOpen) {
         const bool l_bYes = m_oMenuState.m_bInGameLangConfirmYes;
@@ -160,8 +193,8 @@ void cGame::f_InGameMenuActivate() {
         m_oMenuState.m_bInGameLangConfirmOpen = false;
         const bool l_bGiveUp = m_oMenuState.m_bInGameConfirmIsGiveUp;
         m_oMenuState.m_bInGameConfirmIsGiveUp = false;
-        if (l_bGiveUp) { if (l_bYes) f_ClimbGiveUp(); else m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }   // docs/gameplay/30 §5
-        if (l_bYes && m_oMenuState.m_bInGameConfirmIsFormat) { m_oMenuState.m_bInGameConfirmIsFormat = false; f_ApplyDownloadFormat(l_iIdx); }
+        if (l_bGiveUp) { if (l_bYes) m_oStory.f_ClimbGiveUp(); else m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }   // docs/gameplay/30 §5
+        if (l_bYes && m_oMenuState.m_bInGameConfirmIsFormat) { m_oMenuState.m_bInGameConfirmIsFormat = false; m_oFileGate.f_ApplyDownloadFormat(l_iIdx); }
         else if (l_bYes && m_oMenuState.m_bInGameConfirmIsStyle) f_ApplyArtStyle(l_iIdx);
         else if (l_bYes) { m_oTitle.f_SetLanguageIndex(l_iIdx); f_ApplyLanguage(); }
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -229,22 +262,22 @@ void cGame::f_InGameMenuActivate() {
         // Activating a row tries to spend a point on it -- tryUnlockSkill re-validates everything
         // (owned/cost/prerequisites) itself, so an already-owned or still-locked row is a silent,
         // safe no-op rather than something this handler needs to pre-check.
-        auto l_vOrder = f_SkillMenuOrder();
+        auto l_vOrder = m_oStory.f_SkillMenuOrder();
         if (m_oMenuState.m_iInGameMenuSel >= 0 && m_oMenuState.m_iInGameMenuSel < (int)l_vOrder.size())
-            f_TryUnlockSkill(l_vOrder[m_oMenuState.m_iInGameMenuSel]);
+            m_oStory.f_TryUnlockSkill(l_vOrder[m_oMenuState.m_iInGameMenuSel]);
     } else if (m_oMenuState.m_eInGameMenuPage == eInGameMenuPage::Forge) {
         // Same reasoning as Skills above: tryCraft re-validates canCraft itself, so activating an
         // unaffordable/unknown row is a silent no-op.
-        auto l_vOrder = f_ForgeMenuOrder();
+        auto l_vOrder = m_oStory.f_ForgeMenuOrder();
         if (m_oMenuState.m_iInGameMenuSel >= 0 && m_oMenuState.m_iInGameMenuSel < (int)l_vOrder.size())
-            f_TryCraft(l_vOrder[m_oMenuState.m_iInGameMenuSel]);
+            m_oStory.f_TryCraft(l_vOrder[m_oMenuState.m_iInGameMenuSel]);
     } else if (m_oMenuState.m_eInGameMenuPage == eInGameMenuPage::Hub) {
         // Same reasoning again: activateHubLocation re-checks hubLocationUnlocked itself. On
         // success it closes the whole in-game menu itself (see its own comment) since it opens a
         // dialogue, which was never designed to render underneath this menu.
-        auto l_vOrder = f_HubMenuOrder();
+        auto l_vOrder = m_oStory.f_HubMenuOrder();
         if (m_oMenuState.m_iInGameMenuSel >= 0 && m_oMenuState.m_iInGameMenuSel < (int)l_vOrder.size())
-            f_ActivateHubLocation(l_vOrder[m_oMenuState.m_iInGameMenuSel]);
+            m_oStory.f_ActivateHubLocation(l_vOrder[m_oMenuState.m_iInGameMenuSel]);
     } else if (m_oMenuState.m_iInGameMenuSel >= 0 && m_oMenuState.m_iInGameMenuSel < m_oLocale.f_LanguageCount()) {
         // Settings page: activating a language row opens the "switch to XXX?" dialog,
         // mirroring the title screen's own confirm dialog (see AskLanguageChange).
@@ -264,27 +297,27 @@ void cGame::f_InGameMenuActivate() {
         m_oMenuState.m_bInGameLangConfirmYes = true;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount()) {
-        f_SetReduceEffects(!m_oSettings.m_bReduceEffects);   // "Reduce shaking and flashes" (docs/gameplay/15 §3.8)
+        m_oBattleSys.f_SetReduceEffects(!m_oSettings.m_bReduceEffects);   // "Reduce shaking and flashes" (docs/gameplay/15 §3.8)
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 1) {
-        f_CycleBattleSpeed();   // docs/gameplay/17 I10
+        m_oBattleSys.f_CycleBattleSpeed();   // docs/gameplay/17 I10
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 2) {
-        f_CycleBattle3DMode();   // Q95: full -> light -> off
+        m_oBattleSys.f_CycleBattle3DMode();   // Q95: full -> light -> off
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 3) {
-        f_CycleViewScale();      // docs/gameplay/24: x1 -> x1.5 -> x2 -> x3
+        m_oWalkView.f_CycleViewScale();      // docs/gameplay/24: x1 -> x1.5 -> x2 -> x3
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_oMenuState.m_iInGameMenuSel >= m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 &&
                m_oMenuState.m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount) {
-        f_CycleGfx(m_oMenuState.m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4));   // Settings > Graphics (docs/engine/27)
+        m_oWalkView.f_CycleGfx(m_oMenuState.m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4));   // Settings > Graphics (docs/engine/27)
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_oMenuState.m_iInGameMenuSel >= m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount &&
-               m_oMenuState.m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + f_SettingsDownloadRowCount()) {
+               m_oMenuState.m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + m_oFileGate.f_SettingsDownloadRowCount()) {
         // Download format (the web, docs/engine/26 §4.6): another one asks "relaunch?" first; one this GPU cannot use: no
-        const std::vector<int> l_vRows = f_DownloadRows();   // only the formats this GPU can use are rows
+        const std::vector<int> l_vRows = m_oFileGate.f_DownloadRows();   // only the formats this GPU can use are rows
         const int l_iIdx = l_vRows[(size_t)(m_oMenuState.m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount))];
-        if (l_iIdx == f_DownloadFormatIndex()) { m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
+        if (l_iIdx == m_oFileGate.f_DownloadFormatIndex()) { m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
         m_oMenuState.m_bInGameLangConfirmOpen = true;
         m_oMenuState.m_bInGameConfirmIsStyle = false;
         m_oMenuState.m_bInGameConfirmIsFormat = true;
@@ -294,7 +327,7 @@ void cGame::f_InGameMenuActivate() {
     }
 }
 
-void cGame::f_InGameMenuBack() {
+void toms::cGameUi::f_InGameMenuBack() {
     if (!m_oMenuState.m_bInGameMenuOpen) return;
     if (m_oMenuState.m_bInGameLangConfirmOpen) { m_oMenuState.m_bInGameLangConfirmOpen = false; m_oMenuState.m_bInGameConfirmIsGiveUp = false; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
     if (m_oMenuState.m_eInGameMenuPage != eInGameMenuPage::Main) {
@@ -316,7 +349,7 @@ void cGame::f_InGameMenuBack() {
 // inverse of newGame()/applyLoadedRun() (see their resets for what this mirrors). Unlike
 // newGame(), this deliberately leaves pl/meta_/entityStatus_/activeSlot_/curStage alone: the
 // run is only SUSPENDED, not discarded, so Continue can pick it back up.
-void cGame::f_ReturnToTitle() {
+void toms::cGameUi::f_ReturnToTitle() {
     f_SaveCurrentRun();   // flush before leaving so nothing is lost
     m_oCs = sCombatState{};
     m_oDlg.m_bInDialogue = false; m_oDlg.m_vDlgChoices.clear(); m_oDlg.m_strDlgNode = "root";
@@ -327,11 +360,11 @@ void cGame::f_ReturnToTitle() {
     m_vNotifications.clear();
     m_oTitle.f_SetRunInProgress(false);
     m_oTitle.f_Open();
-    f_RefreshArtStyle();   // a style chosen during the run applies now (nothing of the run is on screen)
+    m_oBus.f_Publish(sArtStyleAsked{});   // a style chosen during the run applies now (nothing of the run is on screen)
     f_RefreshSlots();
 }
 
-void cGame::f_StoreKey(int l_iKey) {
+void toms::cGameUi::f_StoreKey(int l_iKey) {
     // unlock dialog: Enter/Esc/Space confirms
     if (m_oShop.m_bStoreUnlockDlg) {
         if (l_iKey == 13 || l_iKey == 27 || l_iKey == 32) { m_oShop.m_bStoreUnlockDlg = false; m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
@@ -359,16 +392,16 @@ void cGame::f_StoreKey(int l_iKey) {
     }
 }
 
-void cGame::f_BuyStoreItem(int l_iIdx) {
+void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
     if (l_iIdx < 0 || l_iIdx >= (int)m_oShop.m_vStoreItems.size()) return;
     sStoreItemDef& l_oD = m_oShop.m_vStoreItems[l_iIdx];
     // Gear the player already owns is not bought twice: tapping it wears it.
-    if (f_IsGearType(m_oItems.f_Type(l_oD.m_strId)) && std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_oD.m_strId) != m_oGear.f_Owned().end()) {
-        f_EquipGear(l_oD.m_strId);
+    if (m_oProgress.f_IsGearType(m_oItems.f_Type(l_oD.m_strId)) && std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_oD.m_strId) != m_oGear.f_Owned().end()) {
+        m_oProgress.f_EquipGear(l_oD.m_strId);
         m_oShop.m_strToastMsg = f_TrParam(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszToastPurchaseSuccess), toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale));
         m_oShop.m_iToastTimer = 1200;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-        f_MarkProgressDirty();
+        m_oBus.f_Publish(toms::sProgressChanged{});
         return;
     }
     int l_iCost = l_oD.f_LiveCost();
@@ -383,20 +416,18 @@ void cGame::f_BuyStoreItem(int l_iIdx) {
     m_oPl.m_iGold -= l_iCost;
     // A weapon / armor / talent joins the owned gear and is worn at once (the Equipment tab swaps it
     // later); a consumable is used right away, as the store always did.
-    const bool l_bGear = f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
-    if (l_bGear) f_OwnGear(l_oD.m_strId, true);
-    else f_ApplyStats(l_oD.m_strId, m_oItems.f_Stats(l_oD.m_strId));
+    const bool l_bGear = m_oProgress.f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
+    if (l_bGear) m_oProgress.f_OwnGear(l_oD.m_strId, true);
+    else m_oStory.f_ApplyStats(l_oD.m_strId, m_oItems.f_Stats(l_oD.m_strId));
     l_oD.m_iPurchases++;
     // gear is worn at once: say so, and where to change it (docs/gameplay/17 I7)
     m_oShop.m_strToastMsg = f_TrParam(m_oLocale.f_Tr(l_bGear ? toms::STORE_TEXT::g_pszToastGearWorn : toms::STORE_TEXT::g_pszToastPurchaseSuccess), toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale));
     m_oShop.m_iToastTimer = l_bGear ? 2600 : 1400;
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
-    f_MarkProgressDirty();   // a purchase changes gold/stats/equipment: autosave will flush it
+    m_oBus.f_Publish(toms::sProgressChanged{});   // a purchase changes gold/stats/equipment: autosave will flush it
 }
 
-// ---------- the Sell tab (docs/gameplay/30 §3): the materials and junk carried ----------
-
-std::vector<std::string> cGame::f_SellRows() const {
+std::vector<std::string> toms::cGameUi::f_SellRows() const {
     std::vector<std::string> l_vOut;
     for (const toms::sStackedItem& l_oS : toms::f_StackItems(m_oPl.m_vInv)) {
         const std::string l_strType = m_oItems.f_Type(l_oS.m_strId);
@@ -405,14 +436,14 @@ std::vector<std::string> cGame::f_SellRows() const {
     return l_vOut;
 }
 
-int cGame::f_SellPrice(const std::string& l_strId) const {
+int toms::cGameUi::f_SellPrice(const std::string& l_strId) const {
     const nlohmann::json* l_pD = m_oItems.f_Def(l_strId);
     if (!l_pD) return 0;
     const int l_iSell = l_pD->value(toms::field::g_pszSell, -1);
     return l_iSell >= 0 ? l_iSell : std::max(0, l_pD->value(toms::field::g_pszPrice, 0) / 2);
 }
 
-void cGame::f_SellItem(int l_iRow) {
+void toms::cGameUi::f_SellItem(int l_iRow) {
     const std::vector<std::string> l_vRows = f_SellRows();
     if (l_iRow < 0 || l_iRow >= (int)l_vRows.size()) return;
     const std::string l_strId = l_vRows[(size_t)l_iRow];
@@ -426,5 +457,6 @@ void cGame::f_SellItem(int l_iRow) {
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
     const int l_iLeft = (int)f_SellRows().size();
     if (m_oShop.m_iStoreSel >= l_iLeft) m_oShop.m_iStoreSel = std::max(0, l_iLeft - 1);
-    f_MarkProgressDirty();
+    m_oBus.f_Publish(toms::sProgressChanged{});
 }
+

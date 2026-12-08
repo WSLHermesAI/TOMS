@@ -276,7 +276,7 @@ about 1,580 lines.
 - These are state only. Step 2 (§5) moves the functions: `m_oBView` then goes into `cBattleNode`, and `m_oWalk` into
   `cStageNode`.
 
-## 9. Splitting game.h into objects: the open job (2026-12-07, not finished)
+## 9. Splitting game.h into objects (planned 2026-12-07, built 2026-12-08: §9.1)
 
 The owner, 2026-12-07: "game.h still too big ... UI and battle and walking and event and system thing should not put
 all in game.h". This is the job; it is **not finished**, and the owner continues it next time.
@@ -314,3 +314,65 @@ problem), then battle, events and story, UI, systems. The order and the friend q
 **Before moving more:** the scenarios have not run since the state grouping (§8) and the mover (§3b), because they are
 switched off. Run walk, battle, menu and store scenarios once, so each later step is compared with a game that is known
 to play the same.
+
+### 9.1 Built (2026-12-08)
+
+The owner, 2026-12-08: "please implement the plan you made for game.h, make it has system not put all in one file".
+cGame's functions moved into ten systems. Each is its own class in `src/core/game/systems/<area>/`, made once with the
+game (a member at the end of cGame), and handed its data when it is made: `toms::cX::sData` lists references to the state
+it works on (the state groups of §8, the player, the run, the nodes' state, the systems below it). The function bodies
+kept their member names, so they read the same as before. No system includes game.h or knows cGame: they include
+`core/game_types.h` (everything game.h knew before class cGame, plus the types that were declared inside cGame).
+
+| Layer | System | Files | What it does |
+|---|---|---|---|
+| 1 | `cGameArt` | art/game_art.* | sprite layers and quads, each kind's look and sprite, clips fitted to a sprite, fighter views, a file's path by key |
+| 1 | `cHeroProgress` | hero/hero_progress.* | EXP and levels, weapon EXP, attributes with gear, effective HP / ATK / DEF, the attack bar's numbers, gear owned and worn |
+| 1 | `cOverlays` | ui/overlays.h | what is open over the world (`f_ModalActive`, `f_EndingActive`, `f_MainOpen`, ...) |
+| 1 | `cFileGate` | ui/file_gate.* | the web's downloads: the floor's and battle's file gate, the download box, Download format, debug.json switches |
+| 2 | `cFloorRules` | floor/floor_rules*.cpp | a step onto a tile, doors, stairs and their locks, gates, roamers, monster behaviours, a monster from its data |
+| 3 | `cBattleSystem` | battle/battle_system*.cpp | the whole fight: start, clock, bars, the hero's plays and skills, the monsters' moves, the attack beat, boss sequences, rigs, effects, the 3D stage |
+| 4 | `cWalkView3D` | floor/walk_view3d*.cpp | the 3D floor: its stage for the host, the camera, things standing in it, stair signs, fog, first person, the mini map's frame |
+| 5 | `cStorySystem` | story/story_system*.cpp | events and chains, dialogues, NPCs, quests, missions, endings, rebirth, items used and received, mini games, climbs and stamina |
+| 6 | `cGameUi` | ui/game_ui_system*.cpp | every RmlUi screen: `f_BuildUiState`, `f_UiEvent`, the player menu, the store, Stage Select, the title's pages, the main screen's rows |
+| - | `cPreviews` | art/previews.* | `--anim`, `--fx`, `--mesh-test`, the styling spike |
+
+A system may hold the systems in the layers below it (the battle is handed the floor rules, the progress and the art).
+What it needs from a layer above, or from cGame, is a **signal on `cGame::m_oBus`**: it publishes, and cGame answers.
+The shared signals are in `core/game_events.h` (`sProgressChanged`, `sNotify`, `sSaveAsked`, `sFlushSaveAsked`,
+`sTitleAsked`, `sStagePathAsked`, `sFloorLeft`); a system's own are in its header (floor_rules.h: `sFightAsked`,
+`sGauntletAsked`, `sStairsAsked`, `sLinkedEventsAsked`, `sDialogueAsked`, ...; battle_system.h: `sFilesNeeded`,
+`sClimbFightOver`, `sEndingAsked`, `sFloorAsked`, ...; story_system.h: `sStoreAsked`, `sMainScreenAsked`, ...;
+game_ui_system.h: `sArtStyleAsked`, `sStairsAnswered`). A signal that needs an answer carries a pointer for it
+(`sFightPayAsked{&l_bPaid}`, `sStagePathAsked{id, &l_strPath}`). cGame's answers are made with the game
+(`f_AnswerGame`, `f_AnswerFloor`, `f_AnswerBattle`, `f_AnswerStory` in game_input.cpp), so they are heard from the
+first frame.
+
+A big system keeps one class, its code split into a file per area it came from (battle_system.cpp, _foes, _hero, _fx,
+_rig, _3d, _skills, _moment, _gauntlet; game_ui_system.cpp, _menu, _store, _title, _tower; ...).
+
+**What cGame keeps:** the host's entry points (`f_Update`, `f_Draw`, `f_HandleTouch`, the forwarders the hosts and
+editors call: `f_BuildUiState`, `f_Battle3DCamera`, ...), loading (game_assets.cpp), test scenarios and the arena
+(game_scenario.cpp), the frame and the stairs' transition (game.cpp), the node tree and the main screen's opening, the
+signals' answers, the debug overlay. game.h: 1,584 lines at the last commit, now 822; cGame's .cpp code from about
+13,000 lines to 2,369 (48 functions).
+
+**How to add code now:**
+- New code of an area goes into its system (its header and the area's .cpp), never into cGame.
+- It needs state the system does not have: add a reference to its `sData` (and the line in game.h that makes it).
+- It needs something from a system above, or from cGame: add a signal (in the system's header, or game_events.h when
+  several send it) and its answer in cGame's `f_Answer...`.
+- A new area: a new system made the same way (the layer it sits in decides what it may hold).
+
+### 9.2 Left to do
+
+- **The floor objects are still friends of cGame** (`cMapObject` and its kinds reach into it; [13](13_OPEN_DECISIONS.md) §1b).
+- **The battle and the UI are one class each** (spread over files): their parts (`cBattleFx`, `cFoeRigs`, `cBattle3D`,
+  `cHeroAttack`, `cGauntlet`; the menu, the store, the title) can become objects of their own inside them.
+- **The systems are handed references to shared state**, not their own copies: two systems can still change the same
+  state (the battle and the story both write the player). Owning each state in one system is the next step.
+- **Only `cOverlays` has a unit test** (`unit.overlays_test`): the others need most of the game's state to be made. They are tested by the
+  scenarios.
+- **Loading, saving and the scenario runner are still cGame** (`cGameAssets`, `cSaveSystem`, `cScenarioRunner` in the plan).
+
+Tests: Release and Debug build; changed-only 2 of 415, both passed (one is `unit.overlays_test`; the other 267 selected tests are switched off in `tests/test_switches.json`). The walk, battle, menu, store, stage and stairs scenarios (120, run by hand) give the same result before and after the move: 77 pass, and the same 43 fail by name (40 battle, `stage_from_save`, `stairs_multi_arrow`, `stairs_multi_open`; they failed at the last commit too). `check_names.py` 0, `rename_types.py` 0.

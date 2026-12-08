@@ -17,8 +17,8 @@ using namespace toms::game_detail;
 // Sprites keep their own sizes; the .atlas carries child sprites, pivots, 9-slices and tags (spriteAtlas_). Every
 // sprite in SPRITE_ORDER must be in it, on its first page.
 bool cGame::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
-    const std::string l_strDir = toms::res::cResourceManager::f_DirOf(l_iStyle > 0 ? f_PathFor(toms::pattern::g_pszStyleAtlas, m_oSprites.m_vArtStyles[l_iStyle].m_strId)
-                                                                   : f_PathOf(toms::key::g_pszAtlasGame));
+    const std::string l_strDir = toms::res::cResourceManager::f_DirOf(l_iStyle > 0 ? m_oArt.f_PathFor(toms::pattern::g_pszStyleAtlas, m_oSprites.m_vArtStyles[l_iStyle].m_strId)
+                                                                   : m_oArt.f_PathOf(toms::key::g_pszAtlasGame));
     std::string l_strText;
     if (!toms::f_VfsReadAll(l_strDir + "game.atlas", l_strText)) return false;
     toms::sAtlasFile l_oAtlas;
@@ -89,14 +89,14 @@ bool cGame::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
     {   // its meshes (docs/engine/16_MESH_ANIMATION.md): beside the style's atlas, else the original art's (cut from the same
         // sprites; drawn inside each region, so a different packing only changes how closely they follow the shape)
         std::string l_strMeshError;
-        const std::string l_strBase = f_PathOf(toms::key::g_pszAtlasGame);
+        const std::string l_strBase = m_oArt.f_PathOf(toms::key::g_pszAtlasGame);
         const std::string l_strOwn = l_strDir + "game.atlas";
         if (!toms::res::f_ReadMeshFile(toms::f_SpriteMeshPath(l_strOwn), m_oSprites.m_oSpriteMeshes, l_strMeshError))
             std::fprintf(stderr, "[assets] %s\n", l_strMeshError.c_str());
         if (m_oSprites.m_oSpriteMeshes.m_mapMeshes.empty() && l_strOwn != l_strBase && !toms::res::f_ReadMeshFile(toms::f_SpriteMeshPath(l_strBase), m_oSprites.m_oSpriteMeshes, l_strMeshError))
             std::fprintf(stderr, "[assets] %s\n", l_strMeshError.c_str());
     }
-    f_ProvideSpriteAtlas();
+    m_oArt.f_ProvideSpriteAtlas();
     m_oSprites.m_iSpriteAtlasRevision++;   // the UI's sprite sheet (uiSpritesheet) follows from the next frame
     m_oSprites.m_iLoadedArtStyle = l_iStyle;
     return true;
@@ -125,7 +125,7 @@ bool cGame::f_LoadSpriteAtlas(int l_iStyle) {
 // made on the title's own Settings page (applyArtStyle). Restarting the game also applies it.
 void cGame::f_RefreshArtStyle() {
     if (!m_pRen || !m_oTitle.f_IsOpen()) return;
-    const int l_iChosen = f_ChosenArtStyle();
+    const int l_iChosen = m_oUi.f_ChosenArtStyle();
     if (l_iChosen != m_oSprites.m_iLoadedArtStyle) f_LoadSpriteAtlas(l_iChosen);
 }
 
@@ -155,7 +155,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         return l_strPath;
     });
     // Art styles (Settings > art style; art_styles.h): start with the one settings.json names.
-    m_oSprites.m_vArtStyles = toms::f_ArtStylesFromJson(f_ReadJsonFile(f_PathOf(toms::key::g_pszStylesIndex)));
+    m_oSprites.m_vArtStyles = toms::f_ArtStylesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszStylesIndex)));
     if (!f_LoadSpriteAtlas(toms::f_ArtStyleIndex(m_oSprites.m_vArtStyles,
             toms::f_LoadGameSettings(toms::f_SettingsPath()).m_strArtStyle)))
         return false;
@@ -166,7 +166,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // S1: character-level 佔格 table (docs/design/ART_AND_ABILITY_DESIGN.md F8). An absent file leaves
     // every entity at 1x1, i.e. exactly the pre-S1 behavior -- the table is purely additive.
     {
-        nlohmann::json l_jFpj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataFootprints));
+        nlohmann::json l_jFpj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataFootprints));
         if (l_jFpj.is_object()) {
             int l_iN = 0;
             for (auto l_oIt = l_jFpj.begin(); l_oIt != l_jFpj.end(); ++l_oIt) {
@@ -178,15 +178,15 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         }
     }
     // walking a floor in 3D (data/stage3d.json, docs/gameplay/24)
-    m_oData.m_jStage3D = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStage3d));
-    m_oData.m_jKeyMap = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
-    f_LoadStage3DView();    // its values the walking scene reads every frame, read once
+    m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
+    m_oData.m_jKeyMap = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
+    m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
-    f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
-    m_oData.m_jDebug = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
+    m_oFloorRules.f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
+    m_oData.m_jDebug = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
     // the battle scene's tuning (data/battle.json): bar speed and the wait after a tap
     {
-        nlohmann::json l_jBj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataBattle));
+        nlohmann::json l_jBj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataBattle));
         if (l_jBj.is_object()) {
             m_oTuning.m_fBarSlowScale = std::max(0.0f, l_jBj.value(toms::field::g_pszBarSlowSpeedScale, 1.0f));
             m_oTuning.m_fBarFastScale = std::max(0.05f, l_jBj.value(toms::field::g_pszBarFastSpeedScale, 1.0f));
@@ -194,7 +194,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
             m_oCombat.m_oRules = toms::f_CombatRulesFromJson(l_jBj, m_oCombat.m_oRules);   // attack_pause_ms, attack_holds_foe_fire, combo_holds_monsters
             m_oTuning.m_iHitNumberDelayMs = std::max(0, l_jBj.value(toms::field::g_pszHitNumberDelayMs, m_oTuning.m_iHitNumberDelayMs));
             m_oTuning.m_jBattleJson = l_jBj;
-            f_SetUpAttackMoment(l_jBj);   // a monster attack's beat: its rules (docs/gameplay/27 §2)
+            m_oBattleSys.f_SetUpAttackMoment(l_jBj);   // a monster attack's beat: its rules (docs/gameplay/27 §2)
             m_oTuning.m_oPaceSettings = toms::f_PaceFromJson(l_jBj);     // docs/gameplay/13 §6.3
             m_oTuning.m_oFeel = toms::f_FeelFromJson(l_jBj);             // docs/gameplay/15 §3.8
             if (l_jBj.contains(toms::field::g_pszBattleSpeeds) && l_jBj[toms::field::g_pszBattleSpeeds].is_array()) {
@@ -206,7 +206,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
             m_oTuning.m_oMonsterMp = toms::f_MonsterMpFromJson(l_jBj);   // a monster's MP (its special attacks cost it)
             m_oRun.f_SetBaseSuperMax(l_jBj.value(toms::field::g_pszSuperPoints, toms::cRunStoryState::m_iDefaultSuperMax));   // the ultimate's points
             m_oTuning.m_oTutorial = toms::f_TutorialFromJson(l_jBj);     // the new game's trial fight (docs/gameplay/19 B6)
-            f_LoadTowerRules();                                // data/tower_run.json, the stamina file (docs/gameplay/27 §3)
+            m_oStory.f_LoadTowerRules();                                // data/tower_run.json, the stamina file (docs/gameplay/27 §3)
             m_oTouchSettings = toms::f_TouchPlayFromJson(l_jBj);   // the plays' numbers (docs/gameplay/16 §3)
             m_oTuning.m_jFeelFx = l_jBj.value(toms::field::g_pszFeelFx, nlohmann::json::object());   // the attack feel (docs/gameplay/20)
             m_oTuning.m_jBodyScale = l_jBj.value(toms::field::g_pszBodyScale, nlohmann::json::object());   // a monster's body type -> its size
@@ -219,38 +219,38 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
                     m_oTuning.m_fBarFastScale, m_oTuning.m_iBarCooldownMs);
         }
     }
-    m_oTuning.m_oWeaponPlay = toms::f_LoadWeaponPlay(f_PathOf(toms::key::g_pszDataWeaponPlay));   // docs/gameplay/07_GAMEPLAY_PLAN.md §5.6
+    m_oTuning.m_oWeaponPlay = toms::f_LoadWeaponPlay(m_oArt.f_PathOf(toms::key::g_pszDataWeaponPlay));   // docs/gameplay/07_GAMEPLAY_PLAN.md §5.6
     {   // the smith's upgrades and the EXP cap (docs/gameplay/30)
         namespace f = toms::field;
-        m_oData.m_oUpgrade = toms::f_UpgradeRulesFromJson(f_ReadJsonFile(f_PathOf(toms::key::g_pszDataWeaponUpgrade)), f::g_pszGoldPerLevel, f::g_pszKeepExtraExp,
+        m_oData.m_oUpgrade = toms::f_UpgradeRulesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataWeaponUpgrade)), f::g_pszGoldPerLevel, f::g_pszKeepExtraExp,
                                                   f::g_pszFamilies, f::g_pszWeapons, f::g_pszCommon, f::g_pszRare, f::g_pszNeeds);
     }
-    m_oTuning.m_oCircleSymbols = toms::f_LoadCircleSymbols(f_PathOf(toms::key::g_pszDataCircleSymbols));
+    m_oTuning.m_oCircleSymbols = toms::f_LoadCircleSymbols(m_oArt.f_PathOf(toms::key::g_pszDataCircleSymbols));
     m_oTuning.m_vTrialWeapons.clear();   // the weapon trial's list (data/weapon_trial.json; the owner, 2026-11-27: from a file, not hard code)
-    for (const auto& l_jW : toms::f_ReadJsonFileSafe(f_PathOf(toms::key::g_pszDataWeaponTrial)).value(toms::field::g_pszWeapons, nlohmann::json::array()))
+    for (const auto& l_jW : toms::f_ReadJsonFileSafe(m_oArt.f_PathOf(toms::key::g_pszDataWeaponTrial)).value(toms::field::g_pszWeapons, nlohmann::json::array()))
         if (l_jW.is_object() && !l_jW.value(toms::field::g_pszId, std::string()).empty())
             m_oTuning.m_vTrialWeapons.push_back({l_jW[toms::field::g_pszId].get<std::string>(), l_jW.value(toms::field::g_pszLabel, nlohmann::json()),
                                        l_jW.value(toms::field::g_pszAbout, nlohmann::json()), l_jW.value(toms::field::g_pszHowTo, nlohmann::json())});   // the staff's symbols (22 §5.1)
-    m_oTuning.m_oLooks = toms::f_LooksFromJson(f_ReadJsonFile(f_PathOf(toms::key::g_pszDataLooks)));   // the status map (docs/gameplay/11 §4.2)
-    m_oTuning.m_oMoves = toms::f_MovesFromJson(f_ReadJsonFile(f_PathOf(toms::key::g_pszDataMoves)));   // the monsters' moves (docs/gameplay/13 §6.1)
-    m_oSpecialMoves = toms::f_SpecialMovesFromJson(f_ReadJsonFile(f_PathOf(toms::key::g_pszDataSpecialMoves)));   // moves and special guards (docs/gameplay/16 §6)
-    m_oMiniGames = toms::f_LoadMiniGames(f_PathOf(toms::key::g_pszDataMinigames));      // docs/gameplay/07 phase 6
+    m_oTuning.m_oLooks = toms::f_LooksFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataLooks)));   // the status map (docs/gameplay/11 §4.2)
+    m_oTuning.m_oMoves = toms::f_MovesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataMoves)));   // the monsters' moves (docs/gameplay/13 §6.1)
+    m_oSpecialMoves = toms::f_SpecialMovesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataSpecialMoves)));   // moves and special guards (docs/gameplay/16 §6)
+    m_oMiniGames = toms::f_LoadMiniGames(m_oArt.f_PathOf(toms::key::g_pszDataMinigames));      // docs/gameplay/07 phase 6
     {   // the published version: no file until the first web publish (tools\bump_version.ps1)
-        const std::string l_strVersionPath = f_PathOf(toms::key::g_pszDataVersion);
+        const std::string l_strVersionPath = m_oArt.f_PathOf(toms::key::g_pszDataVersion);
         if (toms::f_VfsExists(l_strVersionPath)) m_strVersionLabel = toms::f_VersionLabel(f_ReadJsonFile(l_strVersionPath));
     }
-    m_oData.m_jCharacterFit = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataCharacterFit));      // character clips' nudges (docs/engine/05)
+    m_oData.m_jCharacterFit = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataCharacterFit));      // character clips' nudges (docs/engine/05)
     fprintf(stderr, "[assets] weapon_play.json: %d weapon(s)\n", (int)m_oTuning.m_oWeaponPlay.m_mapWeapons.size());
     // load enemy templates
-    nlohmann::json l_jEj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataEnemies));
+    nlohmann::json l_jEj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataEnemies));
     for (auto& [l_strK,l_jV] : l_jEj.items()) m_oData.m_mapEnemyTpl[l_strK] = l_jV;
     // data/items.json: every item in the game, one record each ("_comment" and other "_" keys are notes).
     // Its weapons, armor and talents are also the Equipment System's content (equipment_system.h).
-    nlohmann::json l_jIj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataItems));
+    nlohmann::json l_jIj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataItems));
     for (auto& [l_strK,l_jV] : l_jIj.items()) {
         if (l_strK.empty() || l_strK[0] == '_' || !l_jV.is_object()) continue;
         m_oItems.f_Set(l_strK, l_jV);
-        if (f_IsGearType(l_jV.value(toms::field::g_pszType, std::string()))) {
+        if (m_oProgress.f_IsGearType(l_jV.value(toms::field::g_pszType, std::string()))) {
             toms::sEquipmentDefinition l_oD = toms::f_EquipmentFromJson(l_jV);
             l_oD.m_strId = l_strK;
             m_oData.m_mapEquipmentDefs[l_strK] = l_oD;
@@ -259,18 +259,18 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // data/story/counters.json: the story counters' state words, shown on the Status tab once a
     // counter reaches its displayAt (the run state keeps the numbers).
     {
-        nlohmann::json l_jCj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStoryCounters));
+        nlohmann::json l_jCj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStoryCounters));
         if (l_jCj.is_object())
             for (auto& [l_strK, l_jV] : l_jCj.items())
                 if (!l_strK.empty() && l_strK[0] != '_' && l_jV.is_object() && l_jV.contains(toms::field::g_pszLabel)) m_oData.m_mapCounterLabels[l_strK] = l_jV[toms::field::g_pszLabel];
     }
-    f_LoadEventDefs();
-    f_LoadNpcs();   // NPC files and event variables (docs/gameplay/event_editor/08_NPC_DIALOGUE.md)
+    m_oUi.f_LoadEventDefs();
+    m_oStory.f_LoadNpcs();   // NPC files and event variables (docs/gameplay/event_editor/08_NPC_DIALOGUE.md)
     // data/store.json: which of those items the store sells, and how prices grow
-    f_LoadStore();
+    m_oUi.f_LoadStore();
     // data/stats.json: the player's attributes and the level-up numbers (docs/gameplay/03_PLAYER_MENU.md section 3).
     {
-        nlohmann::json l_jSj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataStats));
+        nlohmann::json l_jSj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStats));
         if (l_jSj.contains(toms::field::g_pszAttributes) && l_jSj[toms::field::g_pszAttributes].is_array())
             for (const auto& l_jA : l_jSj[toms::field::g_pszAttributes]) {
                 sAttrDef l_oD;
@@ -302,34 +302,34 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // Milestone 8: load the Mission System's content (schema/logic built in Milestone 4 --
     // mission_system.h -- but missionDefs_ stayed empty until this content-authoring pass).
     {
-        nlohmann::json l_jMj = f_ReadJsonFile(f_PathOf(toms::key::g_pszDataMissions));
+        nlohmann::json l_jMj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataMissions));
         for (auto& [l_strK, l_jV] : l_jMj.items()) m_oData.m_mapMissionDefs[l_strK] = toms::f_MissionDefinitionFromJson(l_jV);
     }
     // S4: the skill tree's content (data/skills.json) -- same "load once at boot" shape as
     // equipment/missions above.
-    m_oData.m_mapSkillDefs = toms::f_LoadSkillDefs(f_PathOf(toms::key::g_pszDataSkills));
+    m_oData.m_mapSkillDefs = toms::f_LoadSkillDefs(m_oArt.f_PathOf(toms::key::g_pszDataSkills));
     // S5: the forge's content (data/forge.json) -- same "load once at boot" shape as skillDefs_.
-    m_oData.m_mapForgeDefs = toms::f_LoadForgeRecipes(f_PathOf(toms::key::g_pszDataForge));
+    m_oData.m_mapForgeDefs = toms::f_LoadForgeRecipes(m_oArt.f_PathOf(toms::key::g_pszDataForge));
     // S6: the village hub's content (data/hub.json) -- same "load once at boot" shape as skillDefs_/
     // forgeDefs_ above.
-    m_oData.m_mapHubDefs = toms::f_LoadHubLocations(f_PathOf(toms::key::g_pszDataHub));
+    m_oData.m_mapHubDefs = toms::f_LoadHubLocations(m_oArt.f_PathOf(toms::key::g_pszDataHub));
     // S7 (equipment actives, first slice): same "load once at boot" shape as skillDefs_/forgeDefs_/
     // hubDefs_ above.
-    m_oData.m_mapActiveDefs = toms::f_LoadActiveDefinitions(f_PathOf(toms::key::g_pszDataActives));
+    m_oData.m_mapActiveDefs = toms::f_LoadActiveDefinitions(m_oArt.f_PathOf(toms::key::g_pszDataActives));
     // M7 (first slice): the 15-ending table, same "load once at boot" shape as the above.
-    m_oData.m_oEndingsTable = toms::f_LoadEndings(f_PathOf(toms::key::g_pszDataStoryEndings));
+    m_oData.m_oEndingsTable = toms::f_LoadEndings(m_oArt.f_PathOf(toms::key::g_pszDataStoryEndings));
     // M8 (first slice): the rebirth config, same "load once at boot" shape as the above.
-    m_oData.m_oCyclesConfig = toms::f_LoadCyclesConfig(f_PathOf(toms::key::g_pszDataStoryCycles));
+    m_oData.m_oCyclesConfig = toms::f_LoadCyclesConfig(m_oArt.f_PathOf(toms::key::g_pszDataStoryCycles));
     // init player
     m_oPl.m_iMaxhp = m_iStartingHp; m_oPl.m_iHp = m_iStartingHp; m_oPl.m_iAtk = m_iStartingAtk; m_oPl.m_iDef = m_iStartingDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1;
     m_oPl.m_vInv = {toms::field::g_pszPotionRed, toms::field::g_pszPotionBlue, toms::field::g_pszExpUp};
-    f_ResetAttrs();
+    m_oStory.f_ResetAttrs();
 
     // S3.5: the 70-floor tower (data/story/floors/*.json) as the run's progression source. Loaded
     // once here; empty when the data is absent, and every use is guarded, so such a checkout plays
     // the eleven hand-authored stages exactly as before.
-    m_oFloors = toms::cFloorTable::f_LoadFromDirectory(f_PathOf(toms::key::g_pszFolderFloors));
-    f_LoadStairLocks();   // Q7: the stairs the floors lock behind events (needs the event pools, loaded above)
+    m_oFloors = toms::cFloorTable::f_LoadFromDirectory(m_oArt.f_PathOf(toms::key::g_pszFolderFloors));
+    m_oFloorRules.f_LoadStairLocks();   // Q7: the stairs the floors lock behind events (needs the event pools, loaded above)
     if (m_oFloors.f_Empty()) {
         fprintf(stderr, "[assets] floor table: absent -- playing the hand-authored stages only\n");
     } else {
@@ -349,7 +349,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         bool l_bHaveSettings = false;
         m_oSettings = toms::f_LoadGameSettings(toms::f_SettingsPath(), &l_bHaveSettings);
         m_oGameplayDebug.f_LoadSaved();   // System > Debug: gameplay's, saved (docs/gameplay/29 §2)
-        m_oLocale.f_LoadFromFile(f_PathOf(toms::key::g_pszDataText));
+        m_oLocale.f_LoadFromFile(m_oArt.f_PathOf(toms::key::g_pszDataText));
         // TOMS_LANGUAGE (the test runners: "en") picks the language without saving it; a saved language that is not
         // offered (text.json "offered") plays in English
         const char* l_pszForced = std::getenv("TOMS_LANGUAGE");
@@ -359,16 +359,16 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         m_oTitle.f_SetLanguageCount(m_oLocale.f_LanguageCount());
         m_oTitle.f_SetLanguageIndex(m_oLocale.f_LanguageIndex());
         m_oTitle.f_SetStyleCount((int)m_oSprites.m_vArtStyles.size());
-        m_oTitle.f_SetStyleIndex(f_ChosenArtStyle());
+        m_oTitle.f_SetStyleIndex(m_oUi.f_ChosenArtStyle());
         m_oTitle.f_SetGraphicsRows(toms::gfx::g_iCount);   // Settings > Graphics (docs/engine/27)
         m_oTitle.f_Open();
-        f_RefreshSlots();
-        if (!l_bHaveSettings) f_ApplyLanguage();   // write defaults once, so the file exists
+        m_oUi.f_RefreshSlots();
+        if (!l_bHaveSettings) m_oUi.f_ApplyLanguage();   // write defaults once, so the file exists
     }
     // init SFX subsystem (no-op if no audio device/context; headless-safe).
-    m_oAudio.f_Init([this](const std::string& l_strKey) { return f_PathOf(l_strKey.c_str()); });
+    m_oAudio.f_Init([this](const std::string& l_strKey) { return m_oArt.f_PathOf(l_strKey.c_str()); });
     f_WireMissionEvents(); // Milestone 4: subscribe mission-progress handlers once per session
-    f_RollDailyMissions(); // Milestone 5: daily-mission reset check, once per session start
+    m_oStory.f_RollDailyMissions(); // Milestone 5: daily-mission reset check, once per session start
     return true;
 }
 
@@ -379,34 +379,8 @@ void cGame::f_ResourceMissing(const std::string& l_strName, const std::string& l
     if (std::find(m_vResourceMessages.begin(), m_vResourceMessages.end(), l_strMsg) == m_vResourceMessages.end()) m_vResourceMessages.push_back(l_strMsg);
 }
 
-int cGame::f_SpriteLayer(const std::string& l_strId) const {
-    auto l_itIt = m_oSprites.m_mapIdToLayer.find(l_strId);
-    if (l_itIt == m_oSprites.m_mapIdToLayer.end()) l_itIt = m_oSprites.m_mapIdToLayer.find("floor");   // a sprite the atlas lacks draws as floor, as before
-    return l_itIt == m_oSprites.m_mapIdToLayer.end() ? 0 : l_itIt->second;
-}
 
-// UV rect for a sprite: from the prebuilt atlas, or its cell in the uniform grid atlas.
-void cGame::f_SpriteUV(int l_iLayer, float l_arrUv[4]) const {
-    if (l_iLayer >= 0 && l_iLayer < (int)m_oSprites.m_vSpriteUVs.size()) {
-        std::copy(m_oSprites.m_vSpriteUVs[l_iLayer].begin(), m_oSprites.m_vSpriteUVs[l_iLayer].end(), l_arrUv);
-        return;
-    }
-    int l_iCols = m_oSprites.m_iSpriteGridCols;
-    int l_iGx = l_iLayer % l_iCols, l_iGy = l_iLayer / l_iCols;
-    float l_fU0 = (float)l_iGx / l_iCols, l_fV0 = (float)l_iGy / (float)((g_iNSPRITES + l_iCols - 1) / l_iCols);
-    float l_fU1 = (float)(l_iGx + 1) / l_iCols, l_fV1 = (float)(l_iGy + 1) / (float)((g_iNSPRITES + l_iCols - 1) / l_iCols);
-    l_arrUv[0]=l_fU0; l_arrUv[1]=l_fV0; l_arrUv[2]=l_fU1; l_arrUv[3]=l_fV1;
-}
 
-std::string cGame::f_StatusKeyAt(int l_iX, int l_iY) const {
-    for (const sEntity& l_oE : m_oSt.m_vEntities)
-        if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && !l_oE.m_strUid.empty()) return toms::f_EntityStatusKey(m_oSt.m_strId, l_iX, l_iY, l_oE.m_strUid);
-    // a monster that moved (docs/gameplay/31): its status stays at the tile the stage file put it on
-    for (const sEntity& l_oE : m_oSt.m_vEntities)
-        if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && !l_oE.m_bConsumed && l_oE.m_iHomeX >= 0 && (l_oE.m_iHomeX != l_iX || l_oE.m_iHomeY != l_iY))
-            return toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iHomeX, l_oE.m_iHomeY);
-    return toms::f_EntityStatusKey(m_oSt.m_strId, l_iX, l_iY);
-}
 
 void cGame::f_MigrateStatusKeys() {
     for (const sEntity& l_oE : m_oSt.m_vEntities) {
@@ -428,7 +402,7 @@ void cGame::f_LoadStage(const std::string& l_strId, eStageArrival l_eArrival) {
     f_LoadStageNow(l_strId, l_eArrival);
     // The web (docs/engine/26 §4.2): every floor change checks the floor's files, "讀取資料中…請稍候", and downloads
     // what is missing before the floor shows.
-    f_GateOn(f_FloorParts(m_oSt), false);
+    m_oFileGate.f_GateOn(m_oFileGate.f_FloorParts(m_oSt), false);
 }
 
 std::string cGame::f_StagePathFor(const std::string& l_strId) const {
@@ -437,11 +411,11 @@ std::string cGame::f_StagePathFor(const std::string& l_strId) const {
     // initial load uses "stage01". Normalize so both forms resolve instead of
     // opening a non-existent path (which makes ifstream fail -> parse throw -> crash
     // when the player steps on stairs / a warp tile).
-    std::string l_strPath = f_PathFor(toms::pattern::g_pszStage, l_strId);
+    std::string l_strPath = m_oArt.f_PathFor(toms::pattern::g_pszStage, l_strId);
     if (!toms::f_VfsExists(l_strPath)) {
         std::string l_strNoUs = l_strId;
         l_strNoUs.erase(std::remove(l_strNoUs.begin(), l_strNoUs.end(), '_'), l_strNoUs.end());
-        std::string l_strAlt = f_PathFor(toms::pattern::g_pszStage, l_strNoUs);
+        std::string l_strAlt = m_oArt.f_PathFor(toms::pattern::g_pszStage, l_strNoUs);
         if (toms::f_VfsExists(l_strAlt)) l_strPath = l_strAlt;
     }
     // a stage file by its path (tests: toms_game --stage=tests/stage/objects.stage.json)
@@ -453,7 +427,7 @@ std::string cGame::f_StagePathFor(const std::string& l_strId) const {
     const bool l_bIsFloor = m_oFloors.f_Find(l_strId) != nullptr;
     if (l_bIsFloor) {
         std::string l_strRel = m_oFloors.f_MapRelPath(l_strId);
-        std::string l_strCandidate = f_PathOf(toms::key::g_pszFolderAssets) + "/" + l_strRel;   // rel is under assets/
+        std::string l_strCandidate = m_oArt.f_PathOf(toms::key::g_pszFolderAssets) + "/" + l_strRel;   // rel is under assets/
         if (toms::f_VfsExists(l_strCandidate)) l_strPath = l_strCandidate;
     }
     if (!l_bIsFloor) {
@@ -461,7 +435,7 @@ std::string cGame::f_StagePathFor(const std::string& l_strId) const {
         // layout docs/story/STORY_DATA_SCHEMA.md section 1.2 asks for); tried last so the hand-authored
         // data/stages/*.json files always win.
         if (!toms::f_VfsExists(l_strPath)) {
-            std::string l_strFloorPath = f_PathFor(toms::pattern::g_pszFloorStage, l_strId);
+            std::string l_strFloorPath = m_oArt.f_PathFor(toms::pattern::g_pszFloorStage, l_strId);
             if (toms::f_VfsExists(l_strFloorPath)) l_strPath = l_strFloorPath;
         }
     }
@@ -514,7 +488,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
         // "the first floor of an act". applyChapterGrants' own flag makes this a no-op once already
         // granted, so calling it on every floor of every chapter is correct, just occasionally
         // (once per chapter per run) does real work instead of none.
-        if (!l_pFloor->m_strAct.empty()) f_ApplyChapterGrants(l_pFloor->m_strAct);
+        if (!l_pFloor->m_strAct.empty()) m_oStory.f_ApplyChapterGrants(l_pFloor->m_strAct);
     } else {
         m_oTravel.m_strStoryIntroKey.clear();
         m_oTravel.m_vStoryAmbientKeys.clear();
@@ -551,7 +525,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
         for (int l_iX = 0; l_iX < (int)m_oSt.m_vTiles[l_iY].size(); ++l_iX) {
             const char l_cC = m_oSt.m_vTiles[l_iY][l_iX];
             if ((l_cC == 'y' || l_cC == 'b' || l_cC == 'r') &&
-                toms::f_GetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iX, l_iY)) == toms::eEntityStatus::Opened) {
+                toms::f_GetEntityStatus(m_mapEntityStatus, m_oFloorRules.f_StatusKeyAt(l_iX, l_iY)) == toms::eEntityStatus::Opened) {
                 m_oSt.m_vTiles[l_iY][l_iX] = '.';
                 for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind("door:", 0) == 0) l_oE.m_bConsumed = true;
             }
@@ -604,7 +578,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
         fprintf(stderr, "[stage] roamer '%s' (%dx%d) at (%d,%d) on %s\n",
                 l_oE.m_strId.c_str(), l_oE.m_oFp.m_iW, l_oE.m_oFp.m_iH, l_oE.m_iX, l_oE.m_iY, m_oSt.m_strId.c_str());
     }
-    f_StartBehaviors();   // the monsters that move by a behaviour (docs/gameplay/31): their brains, from where they stand
+    m_oFloorRules.f_StartBehaviors();   // the monsters that move by a behaviour (docs/gameplay/31): their brains, from where they stand
     // Milestone 3: entering a floor for the first time advances the main-story beat — this is
     // exactly what connect.up already does today (docs/design/GAME_DESIGN_DOCUMENT.md §5's 1:1 floor<->beat
     // mapping); now it's also written into persisted story state instead of being purely
@@ -618,11 +592,11 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
         m_oMeta.m_vUnlockedStages.push_back(m_oSt.m_strId);
     // derive total stage count: the 70-floor tower when its data is present (S3.5 b, so the HUD
     // counter is honest), else the historical max index over data/stages/.
-    if (f_FloorMode()) {
+    if (m_oUi.f_FloorMode()) {
         m_iTotalStages = m_oFloors.size();
     } else {
     m_iTotalStages = 1;
-    std::string l_strDir = f_PathOf(toms::key::g_pszFolderStages) + "/";
+    std::string l_strDir = m_oArt.f_PathOf(toms::key::g_pszFolderStages) + "/";
     {
         for (const std::string& l_strName : toms::f_VfsListDir(l_strDir)) {
             try {

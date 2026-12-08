@@ -124,7 +124,7 @@ private:
 class cSwirlLook : public cMapLook {
 public:
     explicit cSwirlLook(cGame& l_oG) {
-        const std::string l_strFx = l_oG.f_PathOf(toms::key::g_pszAtlasFx);   // the effects atlas, by its key
+        const std::string l_strFx = l_oG.m_oArt.f_PathOf(toms::key::g_pszAtlasFx);   // the effects atlas, by its key
         m_spGlow = cRenderLook::f_RenderObject(l_oG, {{toms::field::g_pszType, "sprite"}, {toms::field::g_pszAtlas, l_strFx}, {toms::field::g_pszName, "glow"}, {toms::field::g_pszBlend, "add"}});
         m_spDot = cRenderLook::f_RenderObject(l_oG, {{toms::field::g_pszType, "sprite"}, {toms::field::g_pszAtlas, l_strFx}, {toms::field::g_pszName, "dot"}, {toms::field::g_pszBlend, "add"}});
     }
@@ -289,7 +289,7 @@ bool cMapObject::f_Covers(int l_iX, int l_iY) const {
 }
 
 // Anything else on the tile (a stair, an unknown kind): only the stairs have something to say.
-cMapObject::eTouch cMapObject::f_OnTouch(int l_iX, int l_iY) { return m_oG.f_StepOntoStairs(l_iX, l_iY) ? eTouch::Stop : eTouch::Pass; }
+cMapObject::eTouch cMapObject::f_OnTouch(int l_iX, int l_iY) { return m_oG.m_oFloorRules.f_StepOntoStairs(l_iX, l_iY) ? eTouch::Stop : eTouch::Pass; }
 
 nlohmann::json cMapObject::f_Details() const {
     nlohmann::json l_jJ = nlohmann::json::object();
@@ -315,7 +315,7 @@ nlohmann::json cMapObject::f_Details() const {
 // A small star at the monster's shoulder: others fight beside it. The same star for any number: the player finds out how many in the fight (docs/gameplay/19 §2.0).
 sMapRect cMonsterObject::f_Rect(const sMapView& l_oV) const {
     sMapRect l_oR = cMapObject::f_Rect(l_oV);
-    const glm::vec2 l_v2Off = m_oG.f_BehaviorDrawOffset(m_iIndex);
+    const glm::vec2 l_v2Off = m_oG.m_oFloorRules.f_BehaviorDrawOffset(m_iIndex);
     l_oR.m_fX += l_v2Off.x * l_oV.m_fTs;
     l_oR.m_fY += l_v2Off.y * l_oV.m_fTs;
     return l_oR;
@@ -323,7 +323,7 @@ sMapRect cMonsterObject::f_Rect(const sMapView& l_oV) const {
 
 void cMonsterObject::f_Render(const sMapView& l_oV) {
     const sEntity* l_pE = f_Entity();
-    const float l_fHop = m_oG.f_BehaviorHop(m_iIndex) * l_oV.m_fTs;   // up from its feet, in map pixels (3D: straight up)
+    const float l_fHop = m_oG.m_oFloorRules.f_BehaviorHop(m_iIndex) * l_oV.m_fTs;   // up from its feet, in map pixels (3D: straight up)
     if (l_fHop <= 0.0f) cMapObject::f_Render(l_oV);
     else if (f_Status() != toms::state::g_pszGone) {
         const sLookChain* l_pC = f_Look(f_Status());
@@ -335,7 +335,7 @@ void cMonsterObject::f_Render(const sMapView& l_oV) {
     if (!l_pE || f_Status() == toms::state::g_pszGone) return;
     {   // what it carries over its head (a treasure box)
         const sMapRect l_oR = f_Rect(l_oV);
-        m_oG.f_DrawCarried(m_iIndex, l_oR.m_fX, l_oR.m_fY - l_fHop, l_oR.m_fW, l_oR.m_fH);
+        m_oG.m_oFloorRules.f_DrawCarried(m_iIndex, l_oR.m_fX, l_oR.m_fY - l_fHop, l_oR.m_fW, l_oR.m_fH);
     }
     bool l_bParty = !l_pE->m_vParty.empty();
     if (!l_bParty) {
@@ -362,13 +362,13 @@ void cMonsterObject::f_Render(const sMapView& l_oV) {
 bool cMonsterObject::f_BumpBig(int l_iX, int l_iY) {
     const sEntity* l_pE = f_Entity();
     if (!l_pE || l_pE->m_bConsumed || !f_Covers(l_iX, l_iY)) return false;
-    m_oG.f_AdvanceRoamers();
-    if (!m_oG.f_ModalActive() && f_Entity() && !f_Entity()->m_bConsumed) m_oG.f_EngageMonster(*f_Entity());   // a roamer's turn may start a fight first
+    m_oG.m_oFloorRules.f_AdvanceRoamers();
+    if (!m_oG.m_oOverlays.f_ModalActive() && f_Entity() && !f_Entity()->m_bConsumed) m_oG.m_oFloorRules.f_EngageMonster(*f_Entity());   // a roamer's turn may start a fight first
     return true;
 }
 
 cMapObject::eTouch cMonsterObject::f_OnTouch(int, int) {
-    m_oG.f_EngageMonster(*f_Entity());
+    m_oG.m_oFloorRules.f_EngageMonster(*f_Entity());
     return eTouch::Stop;
 }
 
@@ -386,13 +386,13 @@ nlohmann::json cMonsterObject::f_Details() const {
 // Keys and coins apply at once; usable items (gems, potions, scrolls) go into the inventory.
 cMapObject::eTouch cItemObject::f_OnTouch(int, int) {
     sEntity& l_oE = *f_Entity();
-    m_oG.f_ReceiveItem(l_oE.m_strId);
+    m_oG.m_oStory.f_ReceiveItem(l_oE.m_strId);
     l_oE.m_bConsumed = true;
     m_oG.m_oSt.m_vTiles[(size_t)l_oE.m_iY][(size_t)l_oE.m_iX] = '.';
     // Milestone 7: the clear survives a reload of this floor (entityStatus_).
-    toms::f_SetEntityStatus(m_oG.m_mapEntityStatus, m_oG.f_StatusKeyAt(l_oE.m_iX, l_oE.m_iY), toms::eEntityStatus::Collected);
+    toms::f_SetEntityStatus(m_oG.m_mapEntityStatus, m_oG.m_oFloorRules.f_StatusKeyAt(l_oE.m_iX, l_oE.m_iY), toms::eEntityStatus::Collected);
     toms::f_GlobalEventBus().f_Publish(toms::sItemCollected{l_oE.m_strId, m_oG.m_strCurStage});
-    m_oG.f_FireLinkedEvents(l_oE);
+    m_oG.m_oStory.f_FireLinkedEvents(l_oE);
     return eTouch::Pass;
 }
 
@@ -411,7 +411,7 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
             l_oG.m_oRun.f_MarkEventStarted(l_strEvId);
             const std::string l_strTitle = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
             l_oG.m_vNotifications.push_back({l_strTitle == l_itDef->second.m_strTitleKey ? l_strEvId : l_strTitle, 3000});
-            l_oG.f_MarkProgressDirty();
+            l_oG.m_oBus.f_Publish(toms::sProgressChanged{});
         }
         return eTouch::Stop;
     }
@@ -424,7 +424,7 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
         l_oG.m_oPl.m_iHp = std::max(1, l_oG.m_oPl.m_iHp - 8);
         l_oG.m_vNotifications.push_back({l_strText + "  [-8 HP]", 3800});
     } else if (l_strEvId.find("cache") != std::string::npos || l_strEvId.find("relic") != std::string::npos) {
-        l_oG.m_oPl.m_iHp = std::min(l_oG.f_EffectiveMaxHp(), l_oG.m_oPl.m_iHp + 10);
+        l_oG.m_oPl.m_iHp = std::min(l_oG.m_oProgress.f_EffectiveMaxHp(), l_oG.m_oPl.m_iHp + 10);
         l_oG.m_oPl.m_iGold += 12;
         l_oG.m_vNotifications.push_back({l_strText + "  [+10 HP, +12 GOLD]", 3800});
     } else {
@@ -433,15 +433,15 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
     // The record's `actions`, then finished the first time (06 section 6 item 2): the run flag, the event log, its
     // `next` events woken, and the stairs it opens say so (Q7).
     const int l_iGen = l_oG.m_oFloor.f_Generation();
-    l_oG.f_CompleteEvent(l_strEvId);
+    l_oG.m_oStory.f_CompleteEvent(l_strEvId);
     if (l_oG.m_oFloor.f_Generation() != l_iGen) return eTouch::Stop;   // its actions took the player to another floor
-    l_oG.f_FireLinkedEvents(*f_Entity());
+    l_oG.m_oStory.f_FireLinkedEvents(*f_Entity());
     // A repeatable event ("once": false) stays on its tile until its last run (08 section 11.1).
-    if (l_oG.f_CanRepeat(l_strEvId)) return eTouch::Stop;
+    if (l_oG.m_oStory.f_CanRepeat(l_strEvId)) return eTouch::Stop;
     sEntity& l_oDone = *f_Entity();
     l_oDone.m_bConsumed = true;
     l_oG.m_oSt.m_vTiles[(size_t)l_oDone.m_iY][(size_t)l_oDone.m_iX] = '.';
-    toms::f_SetEntityStatus(l_oG.m_mapEntityStatus, l_oG.f_StatusKeyAt(l_oDone.m_iX, l_oDone.m_iY), toms::eEntityStatus::Collected);
+    toms::f_SetEntityStatus(l_oG.m_mapEntityStatus, l_oG.m_oFloorRules.f_StatusKeyAt(l_oDone.m_iX, l_oDone.m_iY), toms::eEntityStatus::Collected);
     return eTouch::Stop;
 }
 
@@ -473,8 +473,8 @@ bool cNpcObject::f_OnInteract() {
 }
 
 void cNpcObject::f_Talk() {
-    m_oG.f_FireLinkedEvents(*f_Entity());
-    m_oG.f_TalkTo(f_Entity()->m_strId);
+    m_oG.m_oStory.f_FireLinkedEvents(*f_Entity());
+    m_oG.m_oStory.f_TalkTo(f_Entity()->m_strId);
 }
 
 bool cNpcObject::f_Caged() const {
@@ -496,7 +496,7 @@ sMapRect cGateObject::f_Rect(const sMapView& l_oV) const {
 bool cGateObject::f_BumpBeforeStep(int l_iX, int l_iY) {
     const sEntity* l_pE = f_Entity();
     if (!l_pE || l_pE->m_bConsumed || l_pE->m_iX != l_iX || l_pE->m_iY != l_iY) return false;
-    m_oG.f_BumpGate(*f_Entity());
+    m_oG.m_oFloorRules.f_BumpGate(*f_Entity());
     if (f_Entity()->m_bConsumed) f_Play(toms::state::g_pszOpening);   // the key went in: the door-opening clip plays on its tile
     return true;
 }
@@ -514,7 +514,7 @@ bool cCageObject::f_BumpBeforeStep(int l_iX, int l_iY) {
     for (const sEntity& l_oO : m_oG.m_oSt.m_vEntities)   // the villager inside
         l_bHit = l_bHit || (!l_oO.m_bConsumed && l_oO.m_iX == l_iX && l_oO.m_iY == l_iY && l_oO.m_strKind == toms::key_prefix::g_pszNpc + l_strNpc);
     if (!l_bHit) return false;
-    m_oG.f_TalkTo(l_strNpc);
+    m_oG.m_oStory.f_TalkTo(l_strNpc);
     return true;
 }
 
@@ -609,12 +609,12 @@ static sLookChain f_LookFromJson(cGame& l_oG, const nlohmann::json& l_jD) {
 static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
     sLookChain l_oC;
     const bool l_bNpc = f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszNpc);
-    std::string l_strSprite = l_bNpc ? l_oG.f_NpcSprite(l_oE.m_strId) : f_EntSprite(l_oE.m_strId);
+    std::string l_strSprite = l_bNpc ? l_oG.m_oArt.f_NpcSprite(l_oE.m_strId) : f_EntSprite(l_oE.m_strId);
     if (f_StartsWith(l_oE.m_strKind, "event:")) {   // an event: a swirl of light on its tile (SwirlLook)
         l_oC.m_vLooks.push_back(std::make_unique<cSwirlLook>(l_oG));
         return l_oC;
     }
-    const nlohmann::json l_jLook = l_oG.f_LookOf(l_oE);
+    const nlohmann::json l_jLook = l_oG.m_oArt.f_LookOf(l_oE);
     bool l_bOwnSprite = false;
     if (l_jLook.contains(toms::field::g_pszSprite) && l_jLook[toms::field::g_pszSprite].is_string()) {
         std::string l_strS = l_jLook[toms::field::g_pszSprite].get<std::string>();
@@ -663,7 +663,7 @@ static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
         std::shared_ptr<toms::res::cAnimRes> l_spIdle = l_oG.m_upRes->f_Get<toms::res::cAnimRes>(toms::key::g_pszAnimNpcIdle);
         if (l_spIdle->f_Ok() && l_spIdle->f_Find("idle_" + l_oE.m_strId)) {
             float l_fSw, l_fSh;
-            f_SpriteSize(l_oG, l_oG.f_NpcSprite(l_oE.m_strId), l_fSw, l_fSh);
+            f_SpriteSize(l_oG, l_oG.m_oArt.f_NpcSprite(l_oE.m_strId), l_fSw, l_fSh);
             auto l_upClip = std::make_unique<cRenderLook>();
             l_upClip->f_Add(cRenderLook::f_ClipObject(l_oG, toms::key::g_pszAnimNpcIdle, "idle_" + l_oE.m_strId, l_arrTint), l_fSw, l_fSh);
             if (!l_upClip->f_Empty()) l_oC.m_vLooks.push_back(std::move(l_upClip));
@@ -746,7 +746,7 @@ void map_detail::sBuilder::f_Build(cGame& l_oG, cMapFloor& l_oF, toms::cNode& l_
     {
         sLookChain l_oC;
         auto l_upStill = std::make_unique<cRenderLook>();
-        l_upStill->f_Add(cRenderLook::f_SpriteObject(l_oG, l_oG.f_PlayerSprite(), g_arrWhite));
+        l_upStill->f_Add(cRenderLook::f_SpriteObject(l_oG, l_oG.m_oArt.f_PlayerSprite(), g_arrWhite));
         l_oC.m_vLooks.push_back(std::move(l_upStill));
         l_spPlayer->f_SetLook(toms::state::g_pszIdle, std::move(l_oC));
     }
@@ -772,9 +772,9 @@ void cMapFloor::f_Render(const sMapView& l_oV) {
     // the floor in 3D (docs/gameplay/24): each object in its own world group, standing on its tile
     if (!m_pGame || !m_pGame->f_Walk3DOn()) return;
     for (const auto& l_spO : m_vObjects) {
-        if (!m_pGame->f_Walk3DBeginObject(*l_spO, l_oV)) continue;
+        if (!m_pGame->m_oWalkView.f_Walk3DBeginObject(*l_spO, l_oV)) continue;
         l_spO->f_RenderUnderlay(l_oV);
-        m_pGame->f_Walk3DEndObject();
+        m_pGame->m_oWalkView.f_Walk3DEndObject();
     }
     m_vDrawList.clear();
     for (const auto& l_spO : m_vObjects)
@@ -786,9 +786,9 @@ void cMapFloor::f_Render(const sMapView& l_oV) {
         return l_pA->f_TieX() < l_pB->f_TieX();
     });
     for (cMapObject* l_pO : m_vDrawList) {
-        if (l_pO == m_spPlayer.get() && m_pGame->f_DrawWalk3DHero()) continue;   // his painted battle character
-        if (!m_pGame->f_Walk3DBeginObject(*l_pO, l_oV)) continue;
+        if (l_pO == m_spPlayer.get() && m_pGame->m_oWalkView.f_DrawWalk3DHero()) continue;   // his painted battle character
+        if (!m_pGame->m_oWalkView.f_Walk3DBeginObject(*l_pO, l_oV)) continue;
         l_pO->f_Render(l_oV);
-        m_pGame->f_Walk3DEndObject();
+        m_pGame->m_oWalkView.f_Walk3DEndObject();
     }
 }

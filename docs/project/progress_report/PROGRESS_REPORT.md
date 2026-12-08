@@ -15,6 +15,19 @@
 
 ## ▶ Next Step
 
+**cGame made of systems** (2026-12-08; [DAILY_2026-12-08.md](DAILY_2026-12-08.md); [project 14](../14_GAME_NODES.md) §9.1):
+- cGame's functions moved into ten systems in `src/core/game/systems/<area>/`: `cGameArt`, `cHeroProgress`, `cOverlays`,
+  `cFileGate`, `cFloorRules`, `cBattleSystem`, `cWalkView3D`, `cStorySystem`, `cGameUi`, `cPreviews`. Each is made once with
+  the game and handed its data (`sData`); a call upward is a signal on `cGame::m_oBus` that cGame answers. A new CLAUDE.md bullet.
+- game.h 1,584 -> 822 lines; cGame's .cpp code ~13,000 -> 2,369 lines (48 functions); 15 files gone from `core/`.
+- Release and Debug build; changed-only 2 of 415 passed; 120 walk/battle/menu/store/stage/stairs scenarios: 77 pass, the same 43 fail as at the last commit.
+- **Next** ([project 14](../14_GAME_NODES.md) §9.2): the floor objects off cGame's friends (project 13 §1b); the battle and the UI
+  into smaller objects; each state owned by one system; loading, saving, the scenario runner out of cGame.
+- **Battle, the same day:** attacks take turns and the other side's bar fills on (the hero's attack bar now cools down and
+  charges through a monster's attack); a monster's special warning waits for the hero's attack (its clock counts on to
+  full, then warning, then the strike); the ultimate's button is gray when the hero may not attack. Not seen in a fight yet
+  (the battle tests are switched off).
+
 **Features as objects, not more `cGame`** (2026-12-07; [DAILY_2026-12-07.md](DAILY_2026-12-07.md); [project 12](../12_CPP_NAMING.md) §8):
 - A new CLAUDE.md rule: a feature (own state, settings or drawing, or a function over ~80 lines) is its own class, made
   once, its data handed in as parameters, events out, a unit test.

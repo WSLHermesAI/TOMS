@@ -1,20 +1,31 @@
-// game_combat_hero.cpp -- the hero's side of a fight: his attack (a tap, a combo, a weapon's play resolved), his guard, the super and the active item, moving between the cells, an attack cut off.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
+// battle_system_hero.cpp -- game_combat_hero.cpp's code, part of cBattleSystem (see battle_system.h).
+#include "battle_system.h"
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include <algorithm>
 #include "game_internal.h"
 #include <limits>
+#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
+#include "downloads.h"
+#include "resource.h"
+#include "ui_names.h"
+#include <cstdio>
+#include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
+#include "res_keys.h"
+#include <ctime>
 
+// ---- from game_combat_hero.cpp
 using namespace toms::game_detail;
 
-void cGame::f_InterruptCombo(int l_iFoe) {
+// (each weapon's own play, skills and the training ground: game_skills.cpp)
+
+void toms::cBattleSystem::f_InterruptCombo(int l_iFoe) {
     if (!f_AttackRunning()) return;
     m_oCs.m_oCombo = toms::cComboPlay{};
     m_oCs.m_oTouch.f_Stop();
     m_oCs.m_iChargeMs = 0;
-    if (m_oCs.m_ePace == toms::ePace::Cooldown) { m_oCs.m_oAtkBar.m_bCooling = true; m_oCs.m_oAtkBar.m_iCooldownMs = f_BarCooldownMs(); }
+    if (m_oCs.m_ePace == toms::ePace::Cooldown) { m_oCs.m_oAtkBar.m_bCooling = true; m_oCs.m_oAtkBar.m_iCooldownMs = m_oProgress.f_BarCooldownMs(); }
     if (f_BattleRigReady()) f_SetBattleRigState(toms::state::g_pszMiss, true);
     m_oCs.m_strLog = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszInterrupted), toms::field::g_pszName, f_FoeLogName(l_iFoe));
     f_BattleEvent(toms::battle_event::g_pszInterrupt, l_iFoe, -1);
@@ -25,8 +36,8 @@ void cGame::f_InterruptCombo(int l_iFoe) {
 // Berserker's Red-zone-deals-0 rule per docs/design/MAIN_BATTLE_SCENE_DESIGN.md §4.2). A kill ends the fight
 // immediately -- there's no "the enemy still gets to retaliate this round" any more, since the
 // enemy's own clock is what decides when it attacks, independent of this tap.
-void cGame::f_ResolveAttackTap() {
-    toms::sPowerBarParams l_oBar = f_AttackBarParams();   // DEX widens its hit zone
+void toms::cBattleSystem::f_ResolveAttackTap() {
+    toms::sPowerBarParams l_oBar = m_oProgress.f_AttackBarParams();   // DEX widens its hit zone
     float l_fPos = m_oCs.m_oAtkBar.m_fPos;
     // S7 (equipment actives): an armed "guaranteed_crit_next_attack" bypasses the real marker
     // position entirely -- it's a scripted perfect release, not a well-timed one, so it also
@@ -35,7 +46,7 @@ void cGame::f_ResolveAttackTap() {
     bool l_bActiveCrit = m_oCs.m_bNextAttackGuaranteedCrit;
     float l_fPower = l_bActiveCrit ? 100.0f : toms::f_PowerFromPosition(l_oBar, l_fPos);
     float l_fMaxMult = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
-    const int l_iEffAtk = f_EffectiveAtk();   // equipment, skills (half after a rebirth), STR
+    const int l_iEffAtk = m_oProgress.f_EffectiveAtk();   // equipment, skills (half after a rebirth), STR
     sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget];
     int l_iBaseHit = std::max(1, l_iEffAtk - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
     int l_iDmg = (int)std::lround(toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult) * l_oFoe.m_fStaggerDamage);
@@ -59,7 +70,7 @@ void cGame::f_ResolveAttackTap() {
 
 // After the player's hit on the target: it may have fallen. The last one standing falling wins the battle (winLog);
 // another falling moves the target on (the log says who fell); else the hit's own log.
-bool cGame::f_AfterPlayerHit(const std::string& l_strHitLog, const std::string& l_strWinLog) {
+bool toms::cBattleSystem::f_AfterPlayerHit(const std::string& l_strHitLog, const std::string& l_strWinLog) {
     if (!m_oCs.m_bActive) return true;   // a monster event already ended it (the last one fled)
     const int l_iT = m_oCs.m_iTarget;
     if (!m_oCs.m_vFoes[(size_t)l_iT].f_Down()) { m_oCs.m_strLog = l_strHitLog; return false; }
@@ -82,7 +93,7 @@ bool cGame::f_AfterPlayerHit(const std::string& l_strHitLog, const std::string& 
 // flat mitigation floor per docs/design/MAIN_BATTLE_SCENE_DESIGN.md §4.2 are all applied later, in
 // resolveEnemyClockFire(), when that shield is actually spent). A second tap before the enemy's
 // clock fires simply overwrites the banked value -- most recent tap wins, no stacking.
-void cGame::f_ResolveDefenseTap() {
+void toms::cBattleSystem::f_ResolveDefenseTap() {
     toms::sPowerBarParams l_oBar = toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     float l_fPower = toms::f_PowerFromPosition(l_oBar, m_oCs.m_oDefBar.m_fPos);
     m_oCs.m_bShieldBanked = true;
@@ -92,7 +103,7 @@ void cGame::f_ResolveDefenseTap() {
 
 // Battle v3 (docs/gameplay/07 phase 1): the first tap starts the combo with the charge built so far; the next taps hit the
 // points. The combo's end (all hit, the sweeps run out, or two misses) resolves the attack.
-void cGame::f_BattleTapAttack() {
+void toms::cBattleSystem::f_BattleTapAttack() {
     if (f_CellIntroOn() || f_HeroDown()) return;   // (knocked down: nothing until he is up)
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || (m_oCs.m_ePace == toms::ePace::Cooldown && m_oCs.m_oAtkBar.m_bCooling)) return;
     if (f_BattlePlayType() != toms::ePlayType::eTRACK) return;   // the weapon's own play: by touch (battlePointer)
@@ -106,7 +117,7 @@ void cGame::f_BattleTapAttack() {
             m_oCs.m_fStamina -= (float)m_oTuning.m_oPaceSettings.m_iAttackCost;
         }
         const std::string l_strKey = m_oGear.f_WeaponKey();
-        m_oCs.m_oCombo.f_Start(toms::f_ComboSettings(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)), f_ComboCharge());
+        m_oCs.m_oCombo.f_Start(toms::f_ComboSettings(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)), m_oProgress.f_ComboCharge());
         m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszComboGo);
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
@@ -124,7 +135,7 @@ void cGame::f_BattleTapAttack() {
     if (m_oCs.m_oCombo.f_Done()) f_ResolveCombo();
 }
 
-void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
+void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const toms::sComboResult l_oR = l_pPlayed ? *l_pPlayed : m_oCs.m_oCombo.f_Result();
     m_oCs.m_oCombo = toms::cComboPlay{};
     m_oCs.m_iChargeMs = 0;
@@ -134,7 +145,7 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const int l_iT = m_oCs.m_iTarget;   // the player's attacks go to the target
     const sCombatState::sFoe& l_oFoe = m_oCs.m_vFoes[(size_t)l_iT];
     const toms::sMoveDef& l_oFm = m_oTuning.m_oMoves.f_Get(l_oFoe.m_strMove);
-    const int l_iBaseHit = std::max(1, f_EffectiveAtk() - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
+    const int l_iBaseHit = std::max(1, m_oProgress.f_EffectiveAtk() - (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul));
     int l_iDmg = toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult);
     l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_fChargeDamage * l_oR.m_fCharge));   // the charge
     // the result by points matched (weapon_play.json "results", docs/gameplay/13 §4.2): the weapon's, else the default's
@@ -256,11 +267,11 @@ void cGame::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     if (!m_oCs.m_bActive) return;
     if (m_oCs.m_ePace == toms::ePace::Cooldown) {
         m_oCs.m_oAtkBar.m_bCooling = true;
-        m_oCs.m_oAtkBar.m_iCooldownMs = f_BarCooldownMs();   // AGI shortens it
+        m_oCs.m_oAtkBar.m_iCooldownMs = m_oProgress.f_BarCooldownMs();   // AGI shortens it
     }
 }
 
-void cGame::f_BattleMoveToCell(int l_iCell) {
+void toms::cBattleSystem::f_BattleMoveToCell(int l_iCell) {
     if (f_CellIntroOn()) return;
     if (!f_BattleCellsOn() || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn) return;
     if (l_iCell < 0 || l_iCell >= m_oCs.m_iCellCols * m_oCs.m_iCellRows || l_iCell == m_oCs.m_iHeroCell) return;
@@ -269,9 +280,9 @@ void cGame::f_BattleMoveToCell(int l_iCell) {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
 
-void cGame::f_BattleStepCell(int l_iDx, int l_iDy) { f_BattleMoveToCell(toms::f_CellStep(m_oCs.m_iHeroCell, l_iDx, l_iDy, m_oCs.m_iCellCols, m_oCs.m_iCellRows)); }
+void toms::cBattleSystem::f_BattleStepCell(int l_iDx, int l_iDy) { f_BattleMoveToCell(toms::f_CellStep(m_oCs.m_iHeroCell, l_iDx, l_iDy, m_oCs.m_iCellCols, m_oCs.m_iCellRows)); }
 
-void cGame::f_BattleTapDefense() {
+void toms::cBattleSystem::f_BattleTapDefense() {
     if (f_MomentOn()) { m_oAttackMoment.f_Guard(m_oTuning.m_oGuard.m_iParryMs); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
     if (f_CellIntroOn()) return;
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn) return;
@@ -318,7 +329,7 @@ void cGame::f_BattleTapDefense() {
     if (m_oCs.m_oDefBar.m_bCooling) return;
     f_ResolveDefenseTap();
     m_oCs.m_oDefBar.m_bCooling = true;
-    m_oCs.m_oDefBar.m_iCooldownMs = f_BarCooldownMs();
+    m_oCs.m_oDefBar.m_iCooldownMs = m_oProgress.f_BarCooldownMs();
 }
 
 // Super Attack: a guaranteed, no-timing-required strong hit once the gauge is full (§4 of
@@ -328,9 +339,19 @@ void cGame::f_BattleTapDefense() {
 // The ultimate (docs/gameplay/15 §3.4; 14's 絕招): when the super charge is full, the weapon's finisher. A cut-in holds the
 // fight a moment, then a harder play starts at once with a full charge (two more points); its hit does ×2, ×4 in a
 // break, with the weapon's best effects and its big clip (resolveCombo).
-void cGame::f_BattleTapSuper() {
-    if (f_CellIntroOn() || f_HeroDown()) return;
-    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_iSuperCharge < m_oRun.f_SuperMax() || m_oCs.m_oCombo.f_Running() || m_oCs.m_oSkill.m_bOn) return;
+// It may be used now: the gauge full, and the hero free to attack. Not in his own attack, nor in a monster's (its beat, its
+// hit's pause, its special's introduction), nor while everything waits or he is down; the button is gray then (the owner,
+// 2026-12-08: "while player not allow to attack special skill button should be gray").
+bool toms::cBattleSystem::f_SuperUsable() const {
+    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_iSuperCharge < m_oRun.f_SuperMax() || m_oCs.m_oSkill.m_bOn) return false;
+    if (f_CellIntroOn() || f_HeroDown() || f_MomentOn() || f_AttackRunning()) return false;
+    if (m_oCs.m_iAttackPauseMs > 0 && m_oCombat.f_HeroFillsInPause(m_oCs)) return false;   // a monster's hit: its attack is not over
+    if (f_FoeReadyToFire()) return false;   // a monster's time is up: it strikes first (its warning, then its attack)
+    return true;
+}
+
+void toms::cBattleSystem::f_BattleTapSuper() {
+    if (!f_SuperUsable()) return;
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_bUltimate = true;
     const std::string l_strKey = m_oGear.f_WeaponKey();
@@ -364,8 +385,6 @@ void cGame::f_BattleTapSuper() {
     m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszComboGo);
 }
 
-// (each weapon's own play, skills and the training ground: game_skills.cpp)
-
 // Equipment actives (2026-09-17, rewired onto equipment_actives.h -- see CombatState's own
 // comment for why): a no-op unless the currently equipped gear grants an active
 // (equippedActives()) and toms::canUseActive() says this battle still has a use of it, off
@@ -376,7 +395,7 @@ void cGame::f_BattleTapSuper() {
 // consumed by the next resolveEnemyClockFire() that would otherwise end the fight.
 // ActiveDefinition carries no display name yet (a real, still-open content gap) -- the log falls
 // back to the raw id rather than inventing a name lookup this rewire doesn't own.
-void cGame::f_BattleTapActive() {
+void toms::cBattleSystem::f_BattleTapActive() {
     if (f_CellIntroOn() || f_HeroDown()) return;
     if (!m_oCs.m_bActive) return;
     auto l_vIds = toms::f_EquippedActives(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
@@ -394,3 +413,4 @@ void cGame::f_BattleTapActive() {
     f_BattleEvent(toms::battle_event::g_pszActive, -1, -1, 0, l_strId);
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
 }
+

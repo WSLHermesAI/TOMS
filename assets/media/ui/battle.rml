@@ -105,7 +105,7 @@
             <span id="super-label">{{battle.super_label}}</span>
             <div class="dot-slot" data-for="d : battle.super_dots"><div class="dot" data-class-on="d == 1"></div></div>
         </div>
-        <div id="super-btn" class="btn" data-if="battle.super_ready"
+        <div id="super-btn" class="btn" data-if="battle.super_ready" data-class-off="battle.super_off"
              data-event-click="act('battle_super')">{{battle.super_button}}</div>
         <div id="active-btn" class="btn" data-if="battle.active_ready"
              data-event-click="act('battle_active')">{{battle.active_button}}</div>

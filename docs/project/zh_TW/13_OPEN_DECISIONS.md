@@ -63,7 +63,6 @@
 | **節點的順序：** 先搬 battle，再 stage（連同它的 2D 與 3D 視角），然後 title、疊加層、UI？ | battle、stage、title、疊加層、UI | 先 battle：最大，也是你點名的；stage 第二 |  | 下一個節點 | [14](../14_GAME_NODES.md) §5 |
 | **離開的節點的資源：** Discard 節點一離開就釋放（現在），或交給快取的預算（64 MB）？ | 立刻 | Discard 節點立刻；battle 與 stage 保留自己的，所以戰鬥不會重新載入 |  | 節點的資源 | [14](../14_GAME_NODES.md) §2 |
 | **渲染執行緒（桌面版）：** bgfx 已經把每個繪製呼叫記錄在它自己的命令緩衝區，由 `bgfx::frame()` 交給 GPU；目前這在遊戲的執行緒上完成（`bgfx_host.cpp` 在 `init` 之前呼叫 `bgfx::renderFrame()`）。要讓 bgfx 有自己的渲染執行緒，讓第 N 幀的 GPU 工作與第 N+1 幀的更新同時進行嗎？ | 單一執行緒：不變 | 暫時不要：先在 F4（`frame.present`、渲染各段）看 GPU 送出在手機等級的 PC 上是否佔一幀的明顯比例；若是，主執行緒保留 SDL 的視窗與 `bgfx::renderFrame()`，第二個執行緒執行 `cGameSession::f_Frame` + `bgfx::frame()`（多一幀延遲；網頁版維持單一執行緒） |  | 桌面版的慢幀 | [engine 25](../../engine/25_PERFORMANCE.md) |
-| **拆 game.h 的順序：** 走路、戰鬥、事件與劇情、UI、系統（14 §9）？這會改變上一列（先 battle），因為移動器已經開始了走路。 | 先走路，照 14 §9 | 先走路：移動器已經開頭，而樓層物件是最大的 friend 問題 |  | 拆分的下一步 | [14](../14_GAME_NODES.md) §9 |
 | **樓層物件是 cGame 的 friend：** `cMapObject` 與它的種類碰 cGame 176 次。改成在 `m_oBus` 上送訊號（接戰怪物、拿到道具、踏上樓梯），並改拿關卡的資料？ | 維持 friend | 是，一次一種（道具與樓梯，再來門、NPC、怪物），每種之後跑走路情境 |  | 走路這一步 | [14](../14_GAME_NODES.md) §9 |
 
 ## 2. 已用我的提案做進遊戲：要改才需回答

@@ -1,35 +1,22 @@
-// game_combat_3d.cpp -- the battle in 3D (docs/gameplay/21): the stage by floor, the camera, the marks, the lights, the fighters as objects of the stage.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
+// battle_system_3d.cpp -- game_combat_3d.cpp's code, part of cBattleSystem (see battle_system.h).
+#include "battle_system.h"
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include <algorithm>
 #include "game_internal.h"
 #include <limits>
+#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
+#include "downloads.h"
+#include "resource.h"
+#include "ui_names.h"
+#include <cstdio>
+#include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
+#include "res_keys.h"
+#include <ctime>
 
+// ---- from game_combat_3d.cpp
 using namespace toms::game_detail;
-
-int cGame::f_BattleFloorNumber() const {
-    const std::string& l_strHere = m_oTravel.m_strCurFloorId.empty() ? m_strCurStage : m_oTravel.m_strCurFloorId;
-    std::string l_strDigits;
-    for (char l_cC : l_strHere) if (l_cC >= '0' && l_cC <= '9') l_strDigits += l_cC;
-    return l_strDigits.empty() || l_strDigits.size() > 6 ? 1 : std::stoi(l_strDigits);
-}
-
-const nlohmann::json* cGame::f_Battle3DStage() const {
-    if (m_oGate.m_bOn) return nullptr;   // its files still on their way: the host must not try it (a failure is not tried again)
-    const bool l_bShown = m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0;
-    return m_oBView.m_bBattle3DAllowed && m_oSettings.m_iBattle3D != 2 && l_bShown && m_oBView.m_jBattle3DStage.is_object() ? &m_oBView.m_jBattle3DStage : nullptr;
-}
-
-nlohmann::json cGame::f_Battle3DStageForFloor() const {
-    if (m_oGate.m_bOn) return nullptr;
-    if (!m_oBView.m_bBattle3DAllowed || m_oSettings.m_iBattle3D == 2) return nullptr;   // (Settings > 3D battle: off)
-    const int l_iFloor = f_BattleFloorNumber();
-    for (const auto& l_jR : m_oTuning.m_jBattleJson.value(toms::field::g_pszStages3d, nlohmann::json::array()))
-        if (l_iFloor >= l_jR.value(toms::field::g_pszFrom, 1) && l_iFloor <= l_jR.value(toms::field::g_pszTo, 9999)) return l_jR;
-    return nullptr;
-}
 
 namespace {
 glm::vec3 f_Vec3Of(const nlohmann::json& l_jA, const glm::vec3& l_v3Default) {
@@ -38,7 +25,29 @@ glm::vec3 f_Vec3Of(const nlohmann::json& l_jA, const glm::vec3& l_v3Default) {
 }
 }  // namespace
 
-cGame::sBattle3DCamera cGame::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const {
+int toms::cBattleSystem::f_BattleFloorNumber() const {
+    const std::string& l_strHere = m_oTravel.m_strCurFloorId.empty() ? m_strCurStage : m_oTravel.m_strCurFloorId;
+    std::string l_strDigits;
+    for (char l_cC : l_strHere) if (l_cC >= '0' && l_cC <= '9') l_strDigits += l_cC;
+    return l_strDigits.empty() || l_strDigits.size() > 6 ? 1 : std::stoi(l_strDigits);
+}
+
+const nlohmann::json* toms::cBattleSystem::f_Battle3DStage() const {
+    if (m_oGate.m_bOn) return nullptr;   // its files still on their way: the host must not try it (a failure is not tried again)
+    const bool l_bShown = m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0;
+    return m_oBView.m_bBattle3DAllowed && m_oSettings.m_iBattle3D != 2 && l_bShown && m_oBView.m_jBattle3DStage.is_object() ? &m_oBView.m_jBattle3DStage : nullptr;
+}
+
+nlohmann::json toms::cBattleSystem::f_Battle3DStageForFloor() const {
+    if (m_oGate.m_bOn) return nullptr;
+    if (!m_oBView.m_bBattle3DAllowed || m_oSettings.m_iBattle3D == 2) return nullptr;   // (Settings > 3D battle: off)
+    const int l_iFloor = f_BattleFloorNumber();
+    for (const auto& l_jR : m_oTuning.m_jBattleJson.value(toms::field::g_pszStages3d, nlohmann::json::array()))
+        if (l_iFloor >= l_jR.value(toms::field::g_pszFrom, 1) && l_iFloor <= l_jR.value(toms::field::g_pszTo, 9999)) return l_jR;
+    return nullptr;
+}
+
+toms::sBattle3DCamera toms::cBattleSystem::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const {
     sBattle3DCamera l_oC;
     const nlohmann::json l_jCam = m_oBView.m_jBattle3DStage.is_object() ? m_oBView.m_jBattle3DStage.value(toms::field::g_pszCamera, nlohmann::json::object()) : nlohmann::json::object();
     l_oC.m_v3Eye = f_Vec3Of(l_jCam.value(toms::field::g_pszEye, nlohmann::json()), l_oC.m_v3Eye);
@@ -144,7 +153,7 @@ cGame::sBattle3DCamera cGame::f_Battle3DCamera(const glm::vec2& l_v2Device, cons
     return l_oC;
 }
 
-glm::vec3 cGame::f_Battle3DMark(int l_iWho) const {
+glm::vec3 toms::cBattleSystem::f_Battle3DMark(int l_iWho) const {
     const nlohmann::json l_jMarks = m_oBView.m_jBattle3DStage.is_object() ? m_oBView.m_jBattle3DStage.value(toms::field::g_pszMarks, nlohmann::json::object()) : nlohmann::json::object();
     // (a boss sequence: everyone moved on to the next monster's place, m_oBView.m_v3BattleTravel)
     if (l_iWho < 0) return f_Vec3Of(l_jMarks.value(toms::field::g_pszHero, nlohmann::json()), glm::vec3(-1.2f, 0.0f, 2.0f)) + m_oBView.m_v3BattleTravel;
@@ -159,7 +168,7 @@ glm::vec3 cGame::f_Battle3DMark(int l_iWho) const {
     return l_v3One + glm::vec3(((float)l_iWho - (float)(l_iCount - 1) * 0.5f) * l_fGap + l_fShift, 0.0f, 0.0f) + m_oBView.m_v3TravelTo;   // (its own place: the hero travels to it)
 }
 
-float cGame::f_Battle3DHeight(int l_iWho) const {
+float toms::cBattleSystem::f_Battle3DHeight(int l_iWho) const {
     const nlohmann::json l_jH = m_oBView.m_jBattle3DStage.is_object() ? m_oBView.m_jBattle3DStage.value(toms::field::g_pszHeights, nlohmann::json::object()) : nlohmann::json::object();
     if (l_iWho < 0) return l_jH.value(toms::field::g_pszHero, 1.8f);
     // Its body type (the owner, 2026-11-13: "5 body type values (1-5) ... the stronger monster should look bigger but some
@@ -179,7 +188,7 @@ float cGame::f_Battle3DHeight(int l_iWho) const {
     return l_fHeight * l_fScale;
 }
 
-void cGame::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {
+void toms::cBattleSystem::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {
     const bool l_bWas = m_oBView.m_bBattle3DOn;
     m_oBView.m_bBattle3DOn = l_bOn;
     if (!l_bOn) {
@@ -197,7 +206,7 @@ void cGame::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const
 
 // Each fighter's box from its mark: the feet and the head projected (device -> design pixels); the layout's box gives
 // only the shape (width / height). FighterView draws the feet at the box's bottom centre.
-void cGame::f_PlaceBattle3DBoxes() {
+void toms::cBattleSystem::f_PlaceBattle3DBoxes() {
     if (!m_pRen || m_oBView.m_v4Battle3DDesign.z <= 0.0f || m_oBView.m_v4Battle3DDesign.w <= 0.0f || m_oBView.m_v2Battle3DDevice.x <= 0.0f) return;
     const float l_fDw = (float)m_pRen->f_Width(), l_fDh = (float)m_pRen->f_Height();
     (void)l_fDw; (void)l_fDh;
@@ -219,7 +228,7 @@ void cGame::f_PlaceBattle3DBoxes() {
     for (int l_iI = 0; l_iI < toms::g_iMaxFoes; l_iI++) m_oBView.m_arrFoeBox[l_iI] = l_fnBox(l_iI, m_oBView.m_arrUiFoeBox[l_iI]);
 }
 
-std::vector<glm::vec4> cGame::f_Battle3DShadows() const {
+std::vector<glm::vec4> toms::cBattleSystem::f_Battle3DShadows() const {
     std::vector<glm::vec4> l_vOut;
     if (!m_oBView.m_jBattle3DStage.is_object()) return l_vOut;
     const bool l_bFocus = f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;   // the first danger's moment: only the monster (as drawn)
@@ -231,7 +240,7 @@ std::vector<glm::vec4> cGame::f_Battle3DShadows() const {
     return l_vOut;
 }
 
-glm::vec2 cGame::f_Battle3DToDesign(const glm::vec3& l_v3P, bool& l_bOk, float* l_pPxPerMetre) const {
+glm::vec2 toms::cBattleSystem::f_Battle3DToDesign(const glm::vec3& l_v3P, bool& l_bOk, float* l_pPxPerMetre) const {
     l_bOk = false;
     if (!m_pRen || m_oBView.m_v4Battle3DDesign.z <= 0.0f || m_oBView.m_v4Battle3DDesign.w <= 0.0f || m_oBView.m_v2Battle3DDevice.x <= 0.0f) return glm::vec2(0.0f);
     const float l_fDw = (float)m_pRen->f_Width(), l_fDh = (float)m_pRen->f_Height();
@@ -254,7 +263,7 @@ glm::vec2 cGame::f_Battle3DToDesign(const glm::vec3& l_v3P, bool& l_bOk, float* 
 
 // A hit, a spell, a monster's blow: the stage lit a moment where it lands (battle.json stage "flash": the colours for the
 // player's blows on a monster and a monster's on the player, the intensity, range and time).
-void cGame::f_AddBattle3DFlash(int l_iWho, int l_iDelayMs) {
+void toms::cBattleSystem::f_AddBattle3DFlash(int l_iWho, int l_iDelayMs) {
     if (!m_oBView.m_jBattle3DStage.is_object() || m_oSettings.m_bReduceEffects) return;
     const nlohmann::json l_jF = m_oBView.m_jBattle3DStage.value(toms::field::g_pszFlash, nlohmann::json::object());
     if (l_jF.value(toms::field::g_pszOff, false)) return;
@@ -273,7 +282,7 @@ void cGame::f_AddBattle3DFlash(int l_iWho, int l_iDelayMs) {
     m_oBView.m_vBattle3DFlashes.push_back(l_oF);
 }
 
-std::vector<cGame::sBattle3DLight> cGame::f_Battle3DLights() const {
+std::vector<toms::sBattle3DLight> toms::cBattleSystem::f_Battle3DLights() const {
     std::vector<sBattle3DLight> l_vOut;
     if (!m_oBView.m_jBattle3DStage.is_object()) return l_vOut;
     const float l_fT = (float)m_oBView.m_iBattle3DTimeMs / 1000.0f;
@@ -309,7 +318,7 @@ std::vector<cGame::sBattle3DLight> cGame::f_Battle3DLights() const {
 
 // The fires' particles at their places (scaled by the distance: the effect is made at 100 px a metre), and the floor's
 // ambient motes and fireflies (battle.json backdrops "fx") over the whole stage, as they were over the painted one.
-void cGame::f_DrawBattle3DStageFx() {
+void toms::cBattleSystem::f_DrawBattle3DStageFx() {
     if (!m_pRen || !m_spBattleFxFile) return;
     const nlohmann::json l_jFires = m_oBView.m_jBattle3DStage.is_object() ? m_oBView.m_jBattle3DStage.value(toms::field::g_pszFires, nlohmann::json::array()) : nlohmann::json::array();
     for (size_t l_nI = 0; l_nI < m_oBView.m_vStageFireFx.size() && l_nI < l_jFires.size(); l_nI++) {
@@ -340,7 +349,7 @@ void cGame::f_DrawBattle3DStageFx() {
 // and close, looking up at it, swinging a little to the side (the depth shows), with a rumble; it is back before the
 // hit, so the cells can be read. The fight's first danger (the cells' intro) holds it for the intro; the later ones for
 // battle.json stage camera "danger" "ms". Never with Reduce effects.
-void cGame::f_Battle3DDangerShot(int l_iFoe, bool l_bIntro) {
+void toms::cBattleSystem::f_Battle3DDangerShot(int l_iFoe, bool l_bIntro) {
     if (!m_oBView.m_bBattle3DOn || m_oSettings.m_bReduceEffects || !m_oBView.m_jBattle3DStage.is_object()) return;
     const nlohmann::json l_jD = m_oBView.m_jBattle3DStage.value(toms::field::g_pszCamera, nlohmann::json::object()).value(toms::field::g_pszDanger, nlohmann::json::object());
     if (l_jD.value(toms::field::g_pszOff, false)) return;
@@ -352,12 +361,12 @@ void cGame::f_Battle3DDangerShot(int l_iFoe, bool l_bIntro) {
     }
 }
 
-bool cGame::f_Battle3DSpritesOn() const {
+bool toms::cBattleSystem::f_Battle3DSpritesOn() const {
     if (!m_oBView.m_bBattle3DOn || !m_pRen || !m_pRen->f_SupportsWorld() || !m_oBView.m_jBattle3DStage.is_object()) return false;
     return !m_oBView.m_jBattle3DStage.value(toms::field::g_pszSprites, nlohmann::json::object()).value(toms::field::g_pszOff, false);
 }
 
-glm::mat4 cGame::f_Battle3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::vec3& l_v3At, float l_fMetresPerPx) const {
+glm::mat4 toms::cBattleSystem::f_Battle3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::vec3& l_v3At, float l_fMetresPerPx) const {
     // the camera's right on the ground (the view-projection's first row: where the screen's x grows), the plane's normal
     // toward the camera, up is up: a pixel down the screen is a metre down the world
     glm::vec3 l_v3Right(m_oBView.m_mat4Battle3DViewProj[0][0], 0.0f, m_oBView.m_mat4Battle3DViewProj[2][0]);
@@ -374,7 +383,7 @@ glm::mat4 cGame::f_Battle3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::
 // The fighter's view draws into its layout box as on the 2D screen (the same pixels, clips and weapons); the world group
 // stands that box on the fighter's feet, its height the fighter's height in metres. Whatever the clip draws outside the
 // box (a raised arm, the bow, a lunge) is placed the same way: nothing is cut.
-void cGame::f_DrawBattle3DFighter(int l_iWho) {
+void toms::cBattleSystem::f_DrawBattle3DFighter(int l_iWho) {
     glm::vec4 l_v4Box = l_iWho < 0 ? m_oBView.m_v4UiPlayerBox : m_oBView.m_arrUiFoeBox[std::min(std::max(l_iWho, 0), toms::g_iMaxFoes - 1)];
     if (l_v4Box.z <= 1.0f || l_v4Box.w <= 1.0f) l_v4Box = glm::vec4(0.0f, 0.0f, 240.0f, 320.0f);   // (no layout yet: any shape)
     const glm::vec2 l_v2Feet(l_v4Box.x + l_v4Box.z * 0.5f, l_v4Box.y + l_v4Box.w);
@@ -433,7 +442,7 @@ void cGame::f_DrawBattle3DFighter(int l_iWho) {
 }
 
 // The hero's feet: the mark, moved by its step between the cells (m_oBView.m_v2HeroShift, design pixels: made metres where it stands).
-glm::vec3 cGame::f_Battle3DHeroFeet() const {
+glm::vec3 toms::cBattleSystem::f_Battle3DHeroFeet() const {
     glm::vec3 l_v3Feet = f_Battle3DMark(-1);
     if (m_oBView.m_v2HeroShift.x == 0.0f && m_oBView.m_v2HeroShift.y == 0.0f) return l_v3Feet;
     bool l_bOk = false;
@@ -445,3 +454,4 @@ glm::vec3 cGame::f_Battle3DHeroFeet() const {
     const glm::vec3 l_v3Away(l_v3Right.z, 0.0f, -l_v3Right.x);   // (the camera looks along it: right x up, turned)
     return l_v3Feet + l_v3Right * (m_oBView.m_v2HeroShift.x / l_fPx) + l_v3Away * (-m_oBView.m_v2HeroShift.y / l_fPx * 2.0f);
 }
+

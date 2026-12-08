@@ -107,6 +107,8 @@ body { z-index: 30; }
 #super-btn  { position: absolute; left: 50%; margin-left: 100px; top: 438px; width: 210px; height: 50px; line-height: 50px;
               font-size: 21px; color: #2a1d00; text-align: center; background-color: #ffd54a; border-radius: 10px; }
 #super-btn:hover  { background-color: #ffe27a; }
+/* the hero may not attack now (his attack, a monster's, a wait): gray, like a switched-off button */
+#super-btn.off, #super-btn.off:hover { background-color: #6a6a6a; color: #b8b8b8; }
 #active-btn { position: absolute; left: 50%; margin-left: 320px; top: 438px; width: 130px; height: 50px; line-height: 50px;
               font-size: 17px; color: #ffffff; text-align: center; background-color: #88c2d2; border-radius: 10px; overflow: hidden; }
 #active-btn:hover { background-color: #9ad2e2; }

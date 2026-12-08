@@ -1,21 +1,30 @@
-// game_moment.cpp -- a monster attack's beat (docs/gameplay/27_ATTACK_MOMENT_AND_TOWER_RUN.md §2): the game's side.
-// The beat itself is toms::cAttackMoment (systems/battle/attack_moment.h, m_oAttackMoment); here the game only hands it what it
-// needs of the fight and answers its events: the player's attack stopped and the camera in when it starts, its sounds
-// and feels, the hit resolved with its answer, the camera back when it ends.
-#include "field_keys.h"    // toms::field: every data field by its constant
-#include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
-#include "game_internal.h"
+// battle_system_moment.cpp -- game_moment.cpp's code, part of cBattleSystem (see battle_system.h).
+#include "battle_system.h"
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
+#include "field_keys.h"    // toms::field: every data field by its constant
+#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
+#include <algorithm>
+#include "game_internal.h"
+#include <limits>
+#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
+#include "downloads.h"
+#include "resource.h"
+#include "ui_names.h"
+#include <cstdio>
+#include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
+#include "res_keys.h"
+#include <ctime>
 
+// ---- from game_moment.cpp
 using namespace toms::game_detail;
 
 // Set once (f_LoadAssets): the beat's rules and its events
-void cGame::f_SetUpAttackMoment(const nlohmann::json& l_jBattle) {
+void toms::cBattleSystem::f_SetUpAttackMoment(const nlohmann::json& l_jBattle) {
     m_oAttackMoment.f_LoadRules(l_jBattle.value(toms::field::g_pszAttackMoment, nlohmann::json::object()));
     m_oAttackMoment.f_SetOnEvent([this](const toms::sMomentEvent& l_oE) { f_OnAttackMomentEvent(l_oE); });
 }
 
-bool cGame::f_UseAttackMoment(int l_iFoe) const {
+bool toms::cBattleSystem::f_UseAttackMoment(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size() || m_oCs.m_oSkill.m_bOn) return false;
     if (f_TutorialStepNow()) return false;   // the trial fight's lessons keep their own guard
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
@@ -25,7 +34,7 @@ bool cGame::f_UseAttackMoment(int l_iFoe) const {
     return m_oAttackMoment.f_Wanted(l_bPlain);
 }
 
-void cGame::f_StartAttackMoment(int l_iFoe) {
+void toms::cBattleSystem::f_StartAttackMoment(int l_iFoe) {
     const nlohmann::json* l_pAttacks = nullptr;   // the monster's enemies.json "attacks"
     const auto l_itT = m_oData.m_mapEnemyTpl.find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
     if (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszAttacks)) l_pAttacks = &l_itT->second[toms::field::g_pszAttacks];
@@ -49,13 +58,13 @@ void cGame::f_StartAttackMoment(int l_iFoe) {
     f_BattleEvent(toms::battle_event::g_pszMoment, l_iFoe, -1, l_oS.m_iAnswerMs, m_oAttackMoment.f_State().m_strAnswer);
 }
 
-void cGame::f_StepAttackMoment(int l_iDtMs) {
+void toms::cBattleSystem::f_StepAttackMoment(int l_iDtMs) {
     const int l_iFoe = m_oAttackMoment.f_State().m_iFoe;
     const bool l_bGone = !m_oCs.m_bActive || l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size();
     m_oAttackMoment.f_Step(l_iDtMs, l_bGone, !l_bGone && m_oCs.m_vFoes[(size_t)l_iFoe].f_Down());
 }
 
-void cGame::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) {
+void toms::cBattleSystem::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) {
     switch (l_oE.m_eKind) {
         case toms::eMomentEvent::Sound: m_oAudio.f_Play(l_oE.m_pszName); break;
         case toms::eMomentEvent::Feel: f_FeelMoment(l_oE.m_pszName); break;
@@ -78,7 +87,7 @@ void cGame::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) {
     }
 }
 
-void cGame::f_MomentUi(toms::sUiBattle& l_oB) const {
+void toms::cBattleSystem::f_MomentUi(toms::sUiBattle& l_oB) const {
     if (!m_oAttackMoment.f_On()) return;
     toms::sMomentUiFrame l_oF;
     l_oF.m_v4FoeBox = f_FighterBox(m_oAttackMoment.f_State().m_iFoe);
@@ -87,3 +96,4 @@ void cGame::f_MomentUi(toms::sUiBattle& l_oB) const {
     l_oF.m_fnTr = [this](const char* l_pszKey) { return m_oLocale.f_Tr(l_pszKey); };
     m_oAttackMoment.f_BuildUi(l_oF, l_oB);
 }
+

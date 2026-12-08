@@ -1,16 +1,41 @@
-// game_ui.cpp -- the UI contract (see ui/ui_state.h): buildUiState() describes every screen as
-// plain data each frame, uiEvent() carries out what a button in assets/media/ui/*.rml asked for.
-// Replaced the hand-drawn UI (drawTitleScreen, drawInventory, drawStoreUI, ...) on 2026-09-27;
-// every rule still lives in the Game functions these call.
-#include "ui_names.h"     // toms::ui: the names the .rml / .rcss files use
-#include "res_keys.h"
+// game_ui_system.cpp -- game_ui.cpp, game_story.cpp's code, part of cGameUi (see game_ui_system.h).
+#include "game_ui_system.h"
+#include "perf.h"   // toms::perf: the performance checker (F4)
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "node.h"   // 2D scene-graph Node (parent/child + local/world transform)
+#include "scene.h"  // render binding: GameObject / SpriteNode / TextNode / FullScreenSplash
+#include "game_helpers.h"
+#include "game_condition.h"   // GameConditionContext (condition.h adapter)
+#include "renderer.h"   // Renderer = the bgfx renderer (src/game/compat/renderer.h), desktop and web
+#include "event_bus.h"   // toms::EventBus — see Game::resolveCombatRound / Game::movePlayer
+#include "condition.h"   // toms::evaluate / toms::ConditionContext — see GameConditionContext below
+#include "story_controller.h" // toms::advanceStoryBeat / setStoryFlag / hasStoryFlag
+#include "encounter.h"   // toms::resolveEncounterKind / toms::EncounterKind — see Game::movePlayer
+#include "imgui.h"       // core ImGui API only -- the bgfx backend is src/engine/src/imgui_bgfx.*
+#include <json.hpp>
+#include <fstream>
+#include <sstream>
+#include <cstdio>
+#include <ctime>
+#include "ui_names.h"     // toms::ui: the names the .rml / .rcss files use
+#include "res_keys.h"
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
-
+#include "player_menu_rules.h"   // stacking, the grid cursor, dropping (unit-tested)
+#include <algorithm>
+#include "stair_links.h"   // toms::fillText
+#include "story_actions.h"
+#include "talk_system.h"
+#include <functional>
+#include "fog_seen.h"       // the floors' fog: their seen tiles in the save (docs/gameplay/28)
+#include "game_names.h"    // toms::tower_state, toms::key_prefix, ... (no hard-coded name)
+#include "ui_names.h"      // toms::ui: the main screen's events
+#include "res_keys.h"      // toms::key, toms::pattern
+#include <chrono>
 #include <cmath>
 
+// ---- from game_ui.cpp
 using namespace toms::game_detail;
 
 namespace {
@@ -44,22 +69,62 @@ toms::sUiPowerBar f_PowerBar(const toms::sPowerBarParams& l_oP, const sCombatSta
 
 }  // namespace
 
-// atlas sprite id (or "<id>.png") -> the sprite name the .rml files use (uiSpritesheet). The art
-// style in use is the atlas loaded, so the UI matches the map without naming the style.
-std::string cGame::f_UiSprite(std::string l_strId) const {
-    if (l_strId.empty()) l_strId = "coin";
-    if (l_strId.size() > 4 && l_strId.compare(l_strId.size() - 4, 4, ".png") == 0) l_strId.resize(l_strId.size() - 4);
-    return toms::f_RmlSpriteName(l_strId);
+// ---- from game_story.cpp
+using namespace toms::game_detail;
+
+// The game's answers to talk_system's questions.
+namespace {
+class cGameTalkQuery : public toms::talk::cTalkQuery {
+public:
+    cGameTalkQuery(std::function<bool(const nlohmann::json&)> l_fnHolds, const toms::cRunStoryState& l_oRun, std::mt19937& l_oRng)
+        : m_fnHolds(std::move(l_fnHolds)), m_oRun(l_oRun), m_oRng(l_oRng) {}
+    bool f_Holds(const nlohmann::json& l_jC) const override { return m_fnHolds(l_jC); }
+    bool f_EventStarted(const std::string& l_strId) const override { return m_oRun.f_EventStarted(l_strId); }
+    bool f_EventFinished(const std::string& l_strId) const override { return m_oRun.f_EventFinished(l_strId); }
+    int f_EventCount(const std::string& l_strId) const override { return m_oRun.f_EventCount(l_strId); }
+    int f_Random(int l_iN) override { return l_iN <= 1 ? 0 : std::uniform_int_distribution<int>(0, l_iN - 1)(m_oRng); }
+private:
+    std::function<bool(const nlohmann::json&)> m_fnHolds;
+    const toms::cRunStoryState& m_oRun;
+    std::mt19937& m_oRng;
+};
+}  // namespace
+
+// ---------- NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md) ----------
+
+// Milestone 4: executes a dialogue choice's optional `action` verb. Kept as a small, explicit
+// enum-style switch rather than a scripting hook, matching this project's existing preference
+// (see docs/design/MAIN_BATTLE_SCENE_DESIGN.md §4.4's `talent` enum / dialogue's own `action.give`
+// precedent in the design docs).
+// ---- reward events (docs/gameplay/07 phase 6) ----
+
+// ---- the start story: the weapon trial (docs/gameplay/07 phase 3) ----
+
+// S5/S6: the Main page's row order/count, re-derived fresh every call from the two conditional
+// flags (see their declaration in game.h for why this replaced a hardcoded "forgeOn ? 5 : 4"
+// the moment a second conditional row existed) -- the one function draw and every input handler
+// below share, so they can never disagree about which row index opens which page.
+std::vector<cGame::eMainMenuRow> toms::cGameUi::f_MainMenuOrder() const {
+    std::vector<eMainMenuRow> l_vRows = { eMainMenuRow::Store, eMainMenuRow::Skills };
+    if (f_ForgeMenuUnlocked()) l_vRows.push_back(eMainMenuRow::Forge);
+    if (f_HubMenuUnlocked())   l_vRows.push_back(eMainMenuRow::Village);
+    l_vRows.push_back(eMainMenuRow::Save);
+    l_vRows.push_back(eMainMenuRow::Settings);
+    if (m_oFileGate.f_DebugOn(toms::field::g_pszSystemDebugPage)) l_vRows.push_back(eMainMenuRow::Debug);   // the gameplay test switches (debug.json)
+    if (m_oMenuState.m_bFullscreenAvailable) l_vRows.push_back(eMainMenuRow::Fullscreen);   // not on Android: always full screen
+    if (m_oTower.m_oClimb.m_bOn) l_vRows.push_back(eMainMenuRow::GiveUp);   // a climb: back to the main screen at any time (docs/gameplay/30 §5)
+    l_vRows.push_back(eMainMenuRow::BackToTitle);
+    return l_vRows;
 }
 
 // The page images are named as seen from assets/media/ui/, where the .rml documents are.
-std::string cGame::f_UiSpritesheet() const {
+std::string toms::cGameUi::f_UiSpritesheet() const {
     if (m_oSprites.m_oSpriteAtlas.m_vPages.empty()) return std::string();
     const std::string l_strDir = m_oSprites.m_iLoadedArtStyle > 0 ? "../styles/" + m_oSprites.m_vArtStyles[m_oSprites.m_iLoadedArtStyle].m_strId + "/atlas/" : "../atlas/";
     return toms::f_RmlSpritesheets(m_oSprites.m_oSpriteAtlas, l_strDir);
 }
 
-std::vector<std::string> cGame::f_MissingUiSprites() const {
+std::vector<std::string> toms::cGameUi::f_MissingUiSprites() const {
     std::vector<std::string> l_vNames(g_arrSPRITEORDER, g_arrSPRITEORDER + g_iNSPRITES);
     for (const auto& l_pairKv : m_oItems.f_All()) l_vNames.push_back(l_pairKv.second.value(toms::field::g_pszSprite, std::string()));
 
@@ -72,7 +137,7 @@ std::vector<std::string> cGame::f_MissingUiSprites() const {
     return l_vMissing;
 }
 
-std::string cGame::f_ArtStyleName(int l_iIdx) const {
+std::string toms::cGameUi::f_ArtStyleName(int l_iIdx) const {
     if (l_iIdx <= 0 || l_iIdx >= (int)m_oSprites.m_vArtStyles.size()) return m_oLocale.f_Tr(toms::SETTINGS_TEXT::g_pszStyleOriginal);
     return m_oLocale.f_Field(m_oSprites.m_vArtStyles[l_iIdx].m_jName);
 }
@@ -80,7 +145,7 @@ std::string cGame::f_ArtStyleName(int l_iIdx) const {
 // The Settings pages' art style section (none when only the original art exists). `selected` is
 // the highlighted style index (out of range = none). The chosen style is ticked; while it is not
 // the one in use (chosen during a run), its row says it applies back on the title screen.
-void cGame::f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSelected) const {
+void toms::cGameUi::f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSelected) const {
     if (m_oSprites.m_vArtStyles.size() < 2) return;
     const int l_iChosen = f_ChosenArtStyle();
     for (int l_iI = 0; l_iI < (int)m_oSprites.m_vArtStyles.size(); l_iI++) {
@@ -93,12 +158,12 @@ void cGame::f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSele
     }
 }
 
-std::string cGame::f_ItemSprite(const std::string& l_strId) const {
+std::string toms::cGameUi::f_ItemSprite(const std::string& l_strId) const {
     auto l_itIt = m_oItems.f_All().find(l_strId);
-    return f_UiSprite(l_itIt == m_oItems.f_All().end() ? "coin" : l_itIt->second.value(toms::field::g_pszSprite, std::string("coin.png")));
+    return m_oArt.f_UiSprite(l_itIt == m_oItems.f_All().end() ? "coin" : l_itIt->second.value(toms::field::g_pszSprite, std::string("coin.png")));
 }
 
-std::string cGame::f_ItemEffectSummary(const std::string& l_strId) const {
+std::string toms::cGameUi::f_ItemEffectSummary(const std::string& l_strId) const {
     // "HP +40 • ATK +1 • STR +2": the item's stats (data/items.json), in a fixed order, then the
     // attributes of data/stats.json by their short names.
     const nlohmann::json& l_jEff = m_oItems.f_Stats(l_strId);
@@ -106,7 +171,7 @@ std::string cGame::f_ItemEffectSummary(const std::string& l_strId) const {
     auto l_fnAdd = [&](const std::string& l_strKey, const std::string& l_strLabel) {
         if (l_jEff.contains(l_strKey) && l_jEff[l_strKey].is_number()) {
             int l_iV = l_jEff[l_strKey].get<int>();
-            if (l_iV == 0 && f_IsGearType(m_oItems.f_Type(l_strId))) return;   // a worn piece's "atk: 0" says nothing
+            if (l_iV == 0 && m_oProgress.f_IsGearType(m_oItems.f_Type(l_strId))) return;   // a worn piece's "atk: 0" says nothing
             l_vParts.push_back(l_strLabel + (l_iV >= 0 ? " +" : " ") + std::to_string(l_iV));
         }
     };
@@ -121,7 +186,7 @@ std::string cGame::f_ItemEffectSummary(const std::string& l_strId) const {
     return l_strOut;
 }
 
-void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
+void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
     l_oU = toms::sUiState{};
     const toms::cLocale& l_oL = m_oLocale;
 
@@ -193,7 +258,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                 static const char* const l_arrFormatNames[3] = {toms::SETTINGS_TEXT::g_pszDownloadWebp, toms::SETTINGS_TEXT::g_pszDownloadAstc8,
                                                                 toms::SETTINGS_TEXT::g_pszDownloadAstc6};
                 {   // section 3: the web's download format (docs/engine/26 §4.6), only the formats this device can use
-                    const std::vector<int> l_vFormats = f_DownloadRows();
+                    const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();
                     const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount();
                     const size_t l_nFirst = l_oT.m_vRows.size();
                     for (int l_iR = 0; l_iR < (int)l_vFormats.size(); l_iR++) {
@@ -207,13 +272,13 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                     const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount() + m_oTitle.f_FormatCount();
                     const size_t l_nFirst = l_oT.m_vRows.size();
                     for (int l_iO = 0; l_iO < m_oTitle.f_GraphicsCount(); l_iO++)
-                        l_oT.m_vRows.push_back({f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
+                        l_oT.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
                     if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGraphicsSection);
                 }
                 l_oT.m_bShowBack = true;
                 l_oT.m_strHint = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszHint);
                 if (m_oTitle.f_FormatConfirmOpen()) {   // "Download the pictures as ASTC 6x6?" -- the game restarts
-                    const std::vector<int> l_vFormats = f_DownloadRows();
+                    const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();
                     const int l_iRow = m_oTitle.f_FormatConfirmRow();
                     const int l_iF = (l_iRow >= 0 && l_iRow < (int)l_vFormats.size()) ? std::clamp(l_vFormats[(size_t)l_iRow], 0, 2) : 0;
                     l_oT.m_bConfirmOpen = true;
@@ -243,14 +308,14 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
     }
 
     // ---- ending (also takes the whole screen) ----
-    if (f_EndingActive()) {
+    if (m_oOverlays.f_EndingActive()) {
         toms::sUiEnding& l_oE = l_oU.m_oEnding;
         l_oE.m_bVisible = true;
         const toms::sEndingDefinition* l_pDef = nullptr;
         for (auto& l_oD : m_oData.m_oEndingsTable.m_vEndings) if (l_oD.m_strId == m_strActiveEndingId) { l_pDef = &l_oD; break; }
         l_oE.m_strName = l_pDef ? l_oL.f_Tr(l_pDef->m_strNameKey) : m_strActiveEndingId;
         l_oE.m_strText = l_pDef ? l_oL.f_Tr(l_pDef->m_strTextKey) : "";
-        l_oE.m_bRebirth = f_RebirthOffered();
+        l_oE.m_bRebirth = m_oStory.f_RebirthOffered();
         l_oE.m_strRebirthLabel = l_oL.f_Tr(toms::ENDING_TEXT::g_pszRebirthButton);
         l_oE.m_strTitleLabel = l_oL.f_Tr(toms::ENDING_TEXT::g_pszTitleButton);
         l_oE.m_strHint = l_oL.f_Tr(toms::ENDING_TEXT::g_pszDismissHint);
@@ -258,7 +323,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
     }
 
     // Which scene is up -- the same precedence Game::draw() uses for the world.
-    const bool l_bShowStore = f_StoreModal();
+    const bool l_bShowStore = m_oOverlays.f_StoreModal();
     const bool l_bShowBattle = !l_bShowStore && (m_iHideMask & 1) == 0 && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0);
     const bool l_bShowTalk = !l_bShowStore && !l_bShowBattle && (m_iHideMask & 2) == 0 && m_oDlg.m_bInDialogue;
     const bool l_bShowWalk = !l_bShowStore && !l_bShowBattle && !l_bShowTalk;
@@ -270,9 +335,9 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
         l_oH.m_bVisible = !m_oMenuState.m_bInGameMenuOpen;   // the player menu covers the screen
         l_oH.m_strTitleLine = l_oL.f_Tr(toms::GAME_TEXT::g_pszTitle) + " — " + m_oSt.m_strName + " (" + std::to_string(m_oSt.m_iIndex) + "/" +
                        std::to_string(m_iTotalStages) + ")";
-        l_oH.m_fHpPct = f_Pct((float)m_oPl.m_iHp, (float)f_EffectiveMaxHp());
-        l_oH.m_strHpText = "HP " + std::to_string(m_oPl.m_iHp) + "/" + std::to_string(f_EffectiveMaxHp());
-        l_oH.m_strStatsLine = "ATK " + std::to_string(f_EffectiveAtk()) + "   DEF " + std::to_string(f_EffectiveDef()) + "   LV " + std::to_string(m_oPl.m_iLv);
+        l_oH.m_fHpPct = f_Pct((float)m_oPl.m_iHp, (float)m_oProgress.f_EffectiveMaxHp());
+        l_oH.m_strHpText = "HP " + std::to_string(m_oPl.m_iHp) + "/" + std::to_string(m_oProgress.f_EffectiveMaxHp());
+        l_oH.m_strStatsLine = "ATK " + std::to_string(m_oProgress.f_EffectiveAtk()) + "   DEF " + std::to_string(m_oProgress.f_EffectiveDef()) + "   LV " + std::to_string(m_oPl.m_iLv);
         l_oH.m_strResLine = "GOLD " + std::to_string(m_oPl.m_iGold) + "   " + l_oL.f_Tr(toms::HUD_TEXT::g_pszCrystals) + " " + std::to_string(m_oPl.m_iCrystals) +
                      "   EXP " + std::to_string(m_oPl.m_iExp) + "   " + l_oL.f_Tr(toms::HUD_TEXT::g_pszKeys) +
                      " Y" + std::to_string(m_oPl.m_iKeyYellow) + " B" + std::to_string(m_oPl.m_iKeyBlue) + " R" +
@@ -298,14 +363,13 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
         const float l_fScreenW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fScreenH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
         for (const auto& l_oE : m_oSt.m_vEntities) {
             if (!m_oWalk.m_bWalk3DOn || l_oE.m_bConsumed || !(l_oE.m_oFp.f_BossTier() || l_oE.m_bRoamer)) continue;
-            if (f_FogSight(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_oE.m_iY + l_oE.m_oFp.m_iH * 0.5f) < 0.5f) continue;   // in the fog (docs/gameplay/28)
-            const float l_fTall = f_Walk3DHeight("monster") * (float)l_oE.m_oFp.m_iH + 0.1f;
+            if (m_oWalkView.f_FogSight(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_oE.m_iY + l_oE.m_oFp.m_iH * 0.5f) < 0.5f) continue;   // in the fog (docs/gameplay/28)
+            const float l_fTall = m_oWalkView.f_Walk3DHeight("monster") * (float)l_oE.m_oFp.m_iH + 0.1f;
             bool l_bOk = false;
-            const glm::vec2 l_v2P = f_Walk3DToDesign(glm::vec3(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_fTall, l_oE.m_iY + l_oE.m_oFp.m_iH - 0.45f), l_bOk);
+            const glm::vec2 l_v2P = m_oWalkView.f_Walk3DToDesign(glm::vec3(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_fTall, l_oE.m_iY + l_oE.m_oFp.m_iH - 0.45f), l_bOk);
             if (!l_bOk || l_v2P.x < 0 || l_v2P.x > l_fScreenW || l_v2P.y < 0 || l_v2P.y > l_fScreenH) continue;
             l_oH.m_vBanners.push_back({l_oE.m_strDisplayName.empty() ? l_oE.m_strId : l_oE.m_strDisplayName, l_v2P.x, l_v2P.y});
         }
-
 
         if (m_oTravel.m_bStairsConfirmOpen) {
             l_oU.m_oStairs.m_bVisible = true;
@@ -347,17 +411,17 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
         // "Slime", or "Slime +2" with a party (each name is under its monster)
         l_oB.m_strTitle = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszTitle) + " " + (m_oCs.m_vFoes.empty() ? std::string() : m_oCs.m_vFoes[0].m_oEnemy.m_strName) +
                   (m_oCs.m_vFoes.size() > 1 ? " +" + std::to_string(m_oCs.m_vFoes.size() - 1) : std::string());
-        l_oB.m_strPlayerSprite = f_UiSprite(f_PlayerSprite());
+        l_oB.m_strPlayerSprite = m_oArt.f_UiSprite(m_oArt.f_PlayerSprite());
         // drawBattleRig draws the player instead of battle.rml's pixel picture. The picture is only a fallback for a weapon
         // whose clips could not load: while they are still to load (a battle's first frame) nothing shows, never the
         // old picture for a moment (it flashed before the animated hero and the 3D stage, the owner 2026-11-11).
         const bool l_bRigTried = m_oBView.m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId;
-        l_oB.m_bPlayerAnim = !(l_bRigTried && !f_BattleRigReady());
-        f_FillGauntletUi(l_oB);   // a boss's sequence: the ladder (battle.rml #gauntlet)
+        l_oB.m_bPlayerAnim = !(l_bRigTried && !m_oBattleSys.f_BattleRigReady());
+        m_oBattleSys.f_FillGauntletUi(l_oB);   // a boss's sequence: the ladder (battle.rml #gauntlet)
         for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) {   // the monsters (battle.rml .foe)
             const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[l_nI];
             toms::sUiFoe l_oUf;
-            l_oUf.m_strSprite = f_UiSprite(f_MonsterSprite((int)l_nI));
+            l_oUf.m_strSprite = m_oArt.f_UiSprite(m_oBattleSys.f_MonsterSprite((int)l_nI));
             // drawBattleRig draws it; the pixel picture only when its clips were tried (a state) and could not load
             const bool l_bFoeTried = l_nI < m_oBView.m_vFoeRigs.size() && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty();
             l_oUf.m_bAnim = !(l_bFoeTried && !m_oBView.m_vFoeRigs[l_nI].m_upView);
@@ -368,7 +432,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             l_oUf.m_bTarget = m_oCs.m_bActive && m_oCs.m_vFoes.size() > 1 && (int)l_nI == m_oCs.m_iTarget && !l_oF.f_Down();
             l_oUf.m_bDown = l_oF.f_Down();
             {   // its head: where its name and HP go (kept on the screen, under the attack's band at the top)
-                const glm::vec4 l_v4Box = f_FighterBox((int)l_nI);
+                const glm::vec4 l_v4Box = m_oBattleSys.f_FighterBox((int)l_nI);
                 const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
                 l_oUf.m_fHeadX = std::clamp(l_v4Box.x + l_v4Box.z * 0.5f, 90.0f, std::max(90.0f, l_fW - 90.0f));
                 const float l_fMinY = 130.0f;   // its block (about 66 px high) stays under the title
@@ -388,22 +452,22 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                     l_oUf.m_strIntent = (l_oL.f_Has(l_oM.m_strText) ? l_oL.f_Tr(l_oM.m_strText) : l_oM.m_strText) + l_pszSecs;
                     l_oUf.m_fIntentPct = f_Pct((float)std::max(0, l_oF.m_iClockMs), (float)std::max(1, l_oF.m_iMoveMs));
                 }
-                if (const toms::sTutorialStep* l_pStep = f_TutorialStepNow(); l_pStep && l_pStep->m_bHold) { l_oUf.m_strIntent.clear(); l_oUf.m_fIntentPct = 0.0f; }   // it waits: no clock to read
-                l_oUf.m_fBreakPct = f_Pct(l_oF.m_fBreakGauge, (float)f_FoeBreakPoints((int)l_nI));
+                if (const toms::sTutorialStep* l_pStep = m_oBattleSys.f_TutorialStepNow(); l_pStep && l_pStep->m_bHold) { l_oUf.m_strIntent.clear(); l_oUf.m_fIntentPct = 0.0f; }   // it waits: no clock to read
+                l_oUf.m_fBreakPct = f_Pct(l_oF.m_fBreakGauge, (float)m_oBattleSys.f_FoeBreakPoints((int)l_nI));
                 {   // its MP (the owner, 2026-11-25): shown when a move of its costs MP; bright when its dearest can come
                     int l_iDearest = 0;
-                    for (const toms::sMoveChoice& l_oC : l_oF.m_oEnemy.m_vMoves) l_iDearest = std::max(l_iDearest, f_FoeMoveMp((int)l_nI, l_oC.m_strId));
+                    for (const toms::sMoveChoice& l_oC : l_oF.m_oEnemy.m_vMoves) l_iDearest = std::max(l_iDearest, m_oBattleSys.f_FoeMoveMp((int)l_nI, l_oC.m_strId));
                     l_oUf.m_bMpOn = l_iDearest > 0 && l_oF.m_oMp.m_iMax > 0;
                     l_oUf.m_fMpPct = f_Pct(l_oF.m_fMp, (float)std::max(1, l_oF.m_oMp.m_iMax));
                     l_oUf.m_bMpReady = l_oUf.m_bMpOn && l_oF.m_fMp + 0.001f >= (float)l_iDearest;
                 }
-                l_oUf.m_bWarn = f_FoeWarning((int)l_nI) && !m_oCs.m_oSkill.m_bOn;   // the "!" before its hit (docs/gameplay/16 §4)
+                l_oUf.m_bWarn = m_oBattleSys.f_FoeWarning((int)l_nI) && !m_oCs.m_oSkill.m_bOn;   // the "!" before its hit (docs/gameplay/16 §4)
             }
             l_oB.m_vFoes.push_back(l_oUf);
         }
         l_oB.m_strEnemySprite = l_oB.m_vFoes.empty() ? std::string() : l_oB.m_vFoes[0].m_strSprite;
         l_oB.m_bEnemyAnim = !l_oB.m_vFoes.empty() && l_oB.m_vFoes[0].m_bAnim;
-        l_oB.m_fPlayerHpPct = f_Pct((float)m_oCs.m_iPlayerHP, (float)f_EffectiveMaxHp());
+        l_oB.m_fPlayerHpPct = f_Pct((float)m_oCs.m_iPlayerHP, (float)m_oProgress.f_EffectiveMaxHp());
         l_oB.m_fEnemyHpPct = l_oB.m_vFoes.empty() ? 0.0f : l_oB.m_vFoes[0].m_fHpPct;
         l_oB.m_strPlayerHpText = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszYou) + " HP " + std::to_string(m_oCs.m_iPlayerHP);
         l_oB.m_strEnemyHpText = l_oB.m_vFoes.empty() ? std::string() : l_oB.m_vFoes[0].m_strHpText;
@@ -414,7 +478,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             l_oQ.m_strText = l_oP.m_strText;
             l_oQ.m_strStyle = l_oP.m_strStyle;
             const float l_fR = l_oP.m_oRise.f_Value();            // 0 -> 1 as it rises
-            const glm::vec4 l_v4Box = f_FighterBox(l_oP.m_iWho);
+            const glm::vec4 l_v4Box = m_oBattleSys.f_FighterBox(l_oP.m_iWho);
             l_oQ.m_fX = l_v4Box.x + l_v4Box.z * 0.5f - 150.0f;       // the 300 px box (a word is wider than a number), centred over it
             l_oQ.m_fY = l_v4Box.y + 26.0f - (float)l_oP.m_iLift - 70.0f * l_fR;
             l_oQ.m_fOpacity = l_fR < 0.6f ? 1.0f : std::max(0.0f, 1.0f - (l_fR - 0.6f) / 0.4f);
@@ -431,7 +495,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             if (l_oB.m_bStaminaPace) {
                 l_oB.m_strClockLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszStamina);
                 l_oB.m_fClockPct = f_Pct(m_oCs.m_fStamina, (float)m_oTuning.m_oPaceSettings.m_iStaminaMax);
-                l_oB.m_bAttackShort = !f_AttackRunning() && m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iAttackCost;
+                l_oB.m_bAttackShort = !m_oBattleSys.f_AttackRunning() && m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iAttackCost;
                 l_oB.m_bGuardShort = m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iGuardCost;
             }
             {   // Battle v3 (docs/gameplay/07 phase 1): the charge, the track with the weapon level's points, the marker
@@ -442,7 +506,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                 l_oC.m_bRunning = m_oCs.m_oCombo.f_Running();
                 l_oC.m_bCooling = m_oCs.m_oAtkBar.m_bCooling;
                 l_oC.m_bWaiting = m_oCs.m_oCombo.f_Waiting();
-                l_oC.m_fChargePct = l_oC.m_bRunning ? 100.0f * m_oCs.m_oCombo.f_Result().m_fCharge : 100.0f * f_ComboCharge();
+                l_oC.m_fChargePct = l_oC.m_bRunning ? 100.0f * m_oCs.m_oCombo.f_Result().m_fCharge : 100.0f * m_oProgress.f_ComboCharge();
                 if (l_oC.m_bRunning) {
                     l_oC.m_fChargePct = 0;   // spent on this combo
                     l_oC.m_fMarker = 100.0f * m_oCs.m_oCombo.f_Marker();
@@ -472,9 +536,9 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                 : l_oL.f_Tr(toms::BATTLE_TEXT::g_pszShieldNone);
             l_oB.m_bCritArmed = m_oCs.m_bNextAttackGuaranteedCrit;
             l_oB.m_strCritHint = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszActiveArmedHint);
-            l_oB.m_bFocus = f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;
+            l_oB.m_bFocus = m_oBattleSys.f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;
             if (m_oCs.m_iBossIntroMs > 0 && !m_oCs.m_vFoes.empty()) {   // a boss's introduction: the banner slides in, the name types in
-                const nlohmann::json l_jC = f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object());
+                const nlohmann::json l_jC = m_oBattleSys.f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object());
                 const int l_iT = m_oCs.m_iBossIntroMsMax - m_oCs.m_iBossIntroMs;
                 l_oB.m_bBossIntro = true;
                 l_oB.m_strBossIntroLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszBossLabel);
@@ -489,7 +553,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                 }
                 l_oB.m_strBossIntroName = l_iT < l_jC.value(toms::field::g_pszNameAtMs, 600) ? std::string() : l_strName.substr(0, std::min(l_nAt, l_strName.size()));
             } else if (m_oCs.m_iHeroIntroMs > 0) {   // a special attack's introduction (22 §4.2): the hero's from the right, a monster's from the left
-                const nlohmann::json l_jC = f_FeelFx().value(toms::field::g_pszHeroIntro, nlohmann::json::object());
+                const nlohmann::json l_jC = m_oBattleSys.f_FeelFx().value(toms::field::g_pszHeroIntro, nlohmann::json::object());
                 const int l_iT = m_oCs.m_iHeroIntroMsMax - m_oCs.m_iHeroIntroMs, l_iNameAt = l_jC.value(toms::field::g_pszNameAtMs, 350);
                 l_oB.m_bBossIntro = true;
                 l_oB.m_bHeroIntro = m_oCs.m_iIntroOwner < 0;
@@ -510,7 +574,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                 const float l_fK = std::clamp((float)l_iAgeMs / (float)m_oCellRules.m_iPopMs, 0.0f, 1.0f) - 1.0f;
                 return std::max(0.01f, 1.0f + 2.70158f * l_fK * l_fK * l_fK + 1.70158f * l_fK * l_fK);
             };
-            if (f_BattleCellsVisible()) {   // the six cells: where the hero stands, what is in danger and how soon (docs/gameplay/19 §2.1)
+            if (m_oBattleSys.f_BattleCellsVisible()) {   // the six cells: where the hero stands, what is in danger and how soon (docs/gameplay/19 §2.1)
                 l_oB.m_bCellsOn = true;
                 l_oB.m_fCellsScale = l_fnPop(m_oCs.m_iCellsPopMs);
                 const int l_iGoneMs = m_oCs.m_iCellsIdleMs - m_oCellRules.m_iHideAfterMs;   // no danger for a while: they shrink away
@@ -550,7 +614,8 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             }
             l_oB.m_strSuperLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperLabel);
             for (int l_iI = 0; l_iI < m_oRun.f_SuperMax(); l_iI++) l_oB.m_vSuperDots.push_back(l_iI < m_oCs.m_iSuperCharge ? 1 : 0);
-            l_oB.m_bSuperReady = m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax() && !m_oCs.m_oCombo.f_Running() && !m_oCs.m_oSkill.m_bOn && !m_oCs.m_bWinPending;
+            l_oB.m_bSuperReady = m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax() && !m_oCs.m_oSkill.m_bOn && !m_oCs.m_bWinPending;
+            l_oB.m_bSuperOff = l_oB.m_bSuperReady && !m_oBattleSys.f_SuperUsable();   // the hero may not attack now: gray
             l_oB.m_strSuperButton = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperReady);
             // the revamp (docs/gameplay/15): the attack is the play, its panel only says how it is; one guard button
             l_oB.m_bShowClock = m_oCs.m_ePace == toms::ePace::Stamina;
@@ -559,7 +624,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
             l_oB.m_bGuardCooling = m_oCs.m_iGuardCdMs > 0 || l_oB.m_bGuardShort;
             if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // lit while an "!" shows: now (16 §4.2)
                 l_oB.m_bGuardLit = false;
-                for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) l_oB.m_bGuardLit = l_oB.m_bGuardLit || f_FoeWarning((int)l_nI);
+                for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) l_oB.m_bGuardLit = l_oB.m_bGuardLit || m_oBattleSys.f_FoeWarning((int)l_nI);
                 l_oB.m_bGuardCooling = m_oCs.m_iGuardLockMs > 0 || l_oB.m_bGuardShort || m_oCs.m_oSkill.m_bOn;
             }
             l_oB.m_strGuardLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszGuardButton);
@@ -573,35 +638,35 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
                     l_oB.m_strSkillTime = l_pszT;
                 }
             }
-            const toms::ePlayType l_ePlayType = f_BattlePlayType();
-            if (f_HeroDown()) {   // knocked down by a special attack: no attack until he is up
+            const toms::ePlayType l_ePlayType = m_oBattleSys.f_BattlePlayType();
+            if (m_oBattleSys.f_HeroDown()) {   // knocked down by a special attack: no attack until he is up
                 l_oB.m_strAttackState = toms::ui::g_pszRecovering;
                 l_oB.m_strAttackLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszAttackDown);
-                const int l_iDownMs = std::max(1, f_FeelFx().value(toms::field::g_pszSpecialAttack, nlohmann::json::object()).value(toms::field::g_pszDownMs, 1600));
+                const int l_iDownMs = std::max(1, m_oBattleSys.f_FeelFx().value(toms::field::g_pszSpecialAttack, nlohmann::json::object()).value(toms::field::g_pszDownMs, 1600));
                 l_oB.m_fAttackPct = 100.0f * (1.0f - (float)m_oCs.m_iHeroDownMs / (float)l_iDownMs);
-            } else if (f_AttackRunning() || (m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_iOwner < 0)) { l_oB.m_strAttackState = toms::ui::g_pszRunning; /* (the hero's move: its whole show) */ l_oB.m_strAttackLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszAttackRunning); }
+            } else if (m_oBattleSys.f_AttackRunning() || (m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_iOwner < 0)) { l_oB.m_strAttackState = toms::ui::g_pszRunning; /* (the hero's move: its whole show) */ l_oB.m_strAttackLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszAttackRunning); }
             else if (m_oCs.m_ePace == toms::ePace::Cooldown && m_oCs.m_oAtkBar.m_bCooling) {
                 l_oB.m_strAttackState = toms::ui::g_pszRecovering;
                 l_oB.m_strAttackLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszAttackRecovering);
-                l_oB.m_fAttackPct = 100.0f * (1.0f - (float)m_oCs.m_oAtkBar.m_iCooldownMs / (float)std::max(1, f_BarCooldownMs()));
+                l_oB.m_fAttackPct = 100.0f * (1.0f - (float)m_oCs.m_oAtkBar.m_iCooldownMs / (float)std::max(1, m_oProgress.f_BarCooldownMs()));
             } else if (l_oB.m_bAttackShort) { l_oB.m_strAttackState = toms::ui::g_pszShort; l_oB.m_strAttackLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszNoStamina); }
             else {
                 l_oB.m_strAttackState = toms::ui::g_pszReady;
                 l_oB.m_strAttackLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszAttackReady);
                 l_oB.m_strAttackHint = f_PlayHint();
             }
-            if (const toms::sTutorialStep* l_pStep = f_TutorialStepNow()) {   // the new game's tutorial (docs/gameplay/19 B6)
+            if (const toms::sTutorialStep* l_pStep = m_oBattleSys.f_TutorialStepNow()) {   // the new game's tutorial (docs/gameplay/19 B6)
                 l_oB.m_strTutorial = f_TutorialText(*l_pStep);
                 l_oB.m_strTutorialMark = l_pStep->m_strMark;
                 l_oB.m_fTutorialScale = l_fnPop(m_oArena.m_iTutorialPopMs);
                 // a step with hideMs: its box goes away that long after it popped up (the owner, 2026-11-13: the red cells'
                 // hint "should auto disappear after 3 seconds"); its words stay set, so nothing else takes its place
                 l_oB.m_bTutorialHidden = l_pStep->m_iHideMs > 0 && m_oArena.m_iTutorialPopMs >= l_pStep->m_iHideMs;
-                if (l_pStep->m_strMark == toms::ui::g_pszCells && !f_BattleCellsVisible()) l_oB.m_strTutorial.clear();   // it comes with the cells
+                if (l_pStep->m_strMark == toms::ui::g_pszCells && !m_oBattleSys.f_BattleCellsVisible()) l_oB.m_strTutorial.clear();   // it comes with the cells
             }
-            if (f_MomentOn()) {   // a monster attack's beat: its answer; the player's play waits, unseen (27 §2)
-                l_oB.m_strTouchKind = toms::f_PlayTypeName(f_BattlePlayType());   // (so the old combo bar stays hidden)
-                f_MomentUi(l_oB);
+            if (m_oBattleSys.f_MomentOn()) {   // a monster attack's beat: its answer; the player's play waits, unseen (27 §2)
+                l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oBattleSys.f_BattlePlayType());   // (so the old combo bar stays hidden)
+                m_oBattleSys.f_MomentUi(l_oB);
             }
             else if (l_ePlayType != toms::ePlayType::eTRACK || m_oCs.m_oSkill.m_bOn) f_TouchPlayUi(l_oB);
             if (m_oCs.m_iChain > 1) l_oB.m_strChainText = f_TrParam(l_oL.f_Tr(toms::BATTLE_TEXT::g_pszWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain));
@@ -717,7 +782,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
         l_oD.m_strSpeaker = m_oDlg.m_strDlgSpeaker;
         if (m_oDlg.m_jDlgData.contains(toms::field::g_pszNodes) && m_oDlg.m_jDlgData[toms::field::g_pszNodes].contains(m_oDlg.m_strDlgNode) && m_oDlg.m_jDlgData[toms::field::g_pszNodes][m_oDlg.m_strDlgNode].contains(toms::field::g_pszText))
             l_oD.m_strText = f_TrParam(l_oL.f_Field(m_oDlg.m_jDlgData[toms::field::g_pszNodes][m_oDlg.m_strDlgNode][toms::field::g_pszText]),
-                                       toms::field::g_pszWeapons, f_TrialWeaponsAbout());   // {weapons}: the trial's weapons, one a line
+                                       toms::field::g_pszWeapons, m_oStory.f_TrialWeaponsAbout());   // {weapons}: the trial's weapons, one a line
         for (size_t l_nI = 0; l_nI < m_oDlg.m_vDlgChoices.size(); l_nI++)
             l_oD.m_vChoices.push_back({m_oDlg.m_vDlgChoices[l_nI].m_strLabel, "", (int)l_nI == m_oDlg.m_iDlgSel, true});
     }
@@ -755,7 +820,7 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
         const std::vector<int> l_vIdx = f_StoreTabIndices();
         for (size_t l_nI = 0; l_nI < l_vIdx.size(); l_nI++) {
             const sStoreItemDef& l_oD = m_oShop.m_vStoreItems[l_vIdx[l_nI]];
-            const bool l_bGear = f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
+            const bool l_bGear = m_oProgress.f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
             const bool l_bOwned = l_bGear && std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_oD.m_strId) != m_oGear.f_Owned().end();
             toms::sUiStoreItem l_oIt;
             l_oIt.m_strIcon = f_ItemSprite(l_oD.m_strId);
@@ -791,15 +856,15 @@ void cGame::f_BuildUiState(toms::sUiState& l_oU) const {
     if (!m_oMenuState.m_bInGameMenuOpen)
         for (const auto& l_pairN : m_vNotifications) l_oU.m_oOverlay.m_vNotifications.push_back(l_pairN.first);
     // the web: a floor or battle waiting for its files (docs/engine/26 §4.2): only the box, every other screen hidden
-    if (f_GateShown()) {
+    if (m_oFileGate.f_GateShown()) {
         toms::sUiOverlay l_oKeep;
-        f_BuildDownloadUi(l_oKeep);
+        m_oFileGate.f_BuildDownloadUi(l_oKeep);
         l_oU = toms::sUiState{};
         l_oU.m_oOverlay = l_oKeep;
     }
 }
 
-void cGame::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
+void toms::cGameUi::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
     const toms::cLocale& l_oL = m_oLocale;
     l_oM.m_bVisible = true;
     l_oM.m_strYesLabel = l_oL.f_Tr(toms::MENU_TEXT::g_pszYes);
@@ -882,18 +947,18 @@ void cGame::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
             {   // section: Graphics (docs/engine/27), each row takes its option's next choice
                 const size_t l_nFirst = l_oM.m_vRows.size();
                 for (int l_iO = 0; l_iO < toms::gfx::g_iCount; l_iO++)
-                    l_oM.m_vRows.push_back({f_GfxRowText(l_iO), "", l_fnSel(l_nCam + 5 + (size_t)l_iO), true});
+                    l_oM.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", l_fnSel(l_nCam + 5 + (size_t)l_iO), true});
                 l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGraphicsSection);
             }
             // (the gameplay test switches: System > Debug: gameplay, its window over the game: f_DrawGameplayDebug)
-            if (f_SettingsDownloadRowCount() > 0) {   // section: download format (the web, docs/engine/26 §4.6)
+            if (m_oFileGate.f_SettingsDownloadRowCount() > 0) {   // section: download format (the web, docs/engine/26 §4.6)
                 static const char* const l_arrNames[3] = {toms::SETTINGS_TEXT::g_pszDownloadWebp, toms::SETTINGS_TEXT::g_pszDownloadAstc8,
                                                           toms::SETTINGS_TEXT::g_pszDownloadAstc6};
                 const size_t l_nFirst = l_oM.m_vRows.size();
-                const std::vector<int> l_vFormats = f_DownloadRows();   // a format this GPU cannot use is not a row
+                const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();   // a format this GPU cannot use is not a row
                 for (size_t l_nR = 0; l_nR < l_vFormats.size(); l_nR++) {
                     const int l_iF = std::clamp(l_vFormats[l_nR], 0, 2);
-                    l_oM.m_vRows.push_back({std::string(l_iF == f_DownloadFormatIndex() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrNames[l_iF]),
+                    l_oM.m_vRows.push_back({std::string(l_iF == m_oFileGate.f_DownloadFormatIndex() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrNames[l_iF]),
                                             "", l_fnSel(l_nCam + 5 + toms::gfx::g_iCount + l_nR), true});
                 }
                 l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadSection);
@@ -904,7 +969,7 @@ void cGame::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
             l_oM.m_iPage = 2;
             l_oM.m_strHeader = l_oL.f_Tr(toms::INGAME_MENU_TEXT::g_pszSkills);
             l_oM.m_strSubheader = f_TrParam(l_oL.f_Tr(toms::SKILL_TEXT::g_pszPointsLabel), toms::field::g_pszN, std::to_string(m_oRun.f_SkillPoints()));
-            auto l_vOrder = f_SkillMenuOrder();
+            auto l_vOrder = m_oStory.f_SkillMenuOrder();
             for (size_t l_nI = 0; l_nI < l_vOrder.size(); l_nI++) {
                 const auto& l_oDef = m_oData.m_mapSkillDefs.at(l_vOrder[l_nI]);
                 const bool l_bOwned = m_oRun.f_HasSkill(l_vOrder[l_nI]);
@@ -921,7 +986,7 @@ void cGame::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
             l_oM.m_iPage = 3;
             l_oM.m_strHeader = l_oL.f_Tr(toms::INGAME_MENU_TEXT::g_pszForge);
             l_oM.m_strSubheader = f_TrParam(l_oL.f_Tr(toms::FORGE_TEXT::g_pszGoldLabel), toms::field::g_pszN, std::to_string(m_oPl.m_iGold));
-            auto l_vOrder = f_ForgeMenuOrder();
+            auto l_vOrder = m_oStory.f_ForgeMenuOrder();
             for (size_t l_nI = 0; l_nI < l_vOrder.size(); l_nI++) {
                 const auto& l_oDef = m_oData.m_mapForgeDefs.at(l_vOrder[l_nI]);
                 const bool l_bKnown = std::find(m_oMeta.m_vForgeRecipesKnown.begin(), m_oMeta.m_vForgeRecipesKnown.end(), l_vOrder[l_nI]) !=
@@ -937,7 +1002,7 @@ void cGame::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
         case eInGameMenuPage::Hub: {
             l_oM.m_iPage = 4;
             l_oM.m_strHeader = l_oL.f_Tr(toms::INGAME_MENU_TEXT::g_pszVillage);
-            auto l_vOrder = f_HubMenuOrder();
+            auto l_vOrder = m_oStory.f_HubMenuOrder();
             auto l_fnHasFlag = [this](const std::string& l_strF) { return m_oRun.f_Flag(l_strF); };
             for (size_t l_nI = 0; l_nI < l_vOrder.size(); l_nI++) {
                 const bool l_bUnlocked = toms::f_HubLocationUnlocked(m_oData.m_mapHubDefs, l_fnHasFlag, l_vOrder[l_nI]);
@@ -976,8 +1041,8 @@ void cGame::f_BuildMenuUi(toms::sUiMenu& l_oM) const {
     }
 }
 
-void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) {
-    if (f_FileGateEvent(l_strName)) return;   // the download box's Retry / Back to the title (docs/engine/26 §4.2)
+void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
+    if (m_oFileGate.f_FileGateEvent(l_strName)) return;   // the download box's Retry / Back to the title (docs/engine/26 §4.2)
     // ---- title ----
     if (l_strName == toms::ui::g_pszTitleRow)     { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_ClickRow(l_iArg)); return; }
     if (l_strName == toms::ui::g_pszTitleHover)   { if (m_oTitle.f_IsOpen()) m_oTitle.f_HoverRow(l_iArg); return; }
@@ -991,25 +1056,25 @@ void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) {
         l_strName == toms::ui::g_pszMainSoon || l_strName == toms::ui::g_pszMainPick || l_strName == toms::ui::g_pszTallyContinue ||
         l_strName == toms::ui::g_pszTallyHome || l_strName == toms::ui::g_pszStaminaHome || l_strName == toms::ui::g_pszStaminaWait) { f_MainEvent(l_strName, l_iArg); return; }
     // ---- ending ----
-    if (l_strName == toms::ui::g_pszEndingRebirth) { if (f_EndingActive()) f_Rebirth(); return; }
-    if (l_strName == toms::ui::g_pszEndingTitle)   { if (f_EndingActive()) f_DismissEndingScreen(); return; }
-    if (l_strName == toms::ui::g_pszEndingDismiss) { if (f_EndingActive() && !f_RebirthOffered()) f_DismissEndingScreen(); return; }
+    if (l_strName == toms::ui::g_pszEndingRebirth) { if (m_oOverlays.f_EndingActive()) m_oStory.f_Rebirth(); return; }
+    if (l_strName == toms::ui::g_pszEndingTitle)   { if (m_oOverlays.f_EndingActive()) m_oStory.f_DismissEndingScreen(); return; }
+    if (l_strName == toms::ui::g_pszEndingDismiss) { if (m_oOverlays.f_EndingActive() && !m_oStory.f_RebirthOffered()) m_oStory.f_DismissEndingScreen(); return; }
     // ---- HUD buttons ----
-    if (l_strName == toms::ui::g_pszHudMenu)      { if (!f_ModalActive()) { f_CancelWalk(); f_OpenPlayerMenu(); } return; }
+    if (l_strName == toms::ui::g_pszHudMenu)      { if (!m_oOverlays.f_ModalActive()) { m_oMover.f_Cancel(); f_OpenPlayerMenu(); } return; }
     // ---- battle ----
-    if (l_strName == toms::ui::g_pszBattleAttack)   { f_BattleTapAttack(); return; }
-    if (l_strName == toms::ui::g_pszMinigameTap)    { f_MiniGameTap(); return; }
-    if (l_strName == toms::ui::g_pszMinigameClose)  { f_CloseMiniGame(); return; }
-    if (l_strName == toms::ui::g_pszBattleDefend)   { f_BattleTapDefense(); return; }
-    if (l_strName == toms::ui::g_pszBattleSuper)    { f_BattleTapSuper(); return; }
-    if (l_strName == toms::ui::g_pszBattleActive)   { f_BattleTapActive(); return; }
-    if (l_strName == toms::ui::g_pszBattleTarget)   { f_BattleSetTarget(l_iArg); return; }
-    if (l_strName == toms::ui::g_pszBattleCell)     { f_BattleMoveToCell(l_iArg); return; }
-    if (l_strName == toms::ui::g_pszBattleContinue) { if (m_oCs.m_bWon) f_DismissVictory(); return; }
+    if (l_strName == toms::ui::g_pszBattleAttack)   { m_oBattleSys.f_BattleTapAttack(); return; }
+    if (l_strName == toms::ui::g_pszMinigameTap)    { m_oStory.f_MiniGameTap(); return; }
+    if (l_strName == toms::ui::g_pszMinigameClose)  { m_oStory.f_CloseMiniGame(); return; }
+    if (l_strName == toms::ui::g_pszBattleDefend)   { m_oBattleSys.f_BattleTapDefense(); return; }
+    if (l_strName == toms::ui::g_pszBattleSuper)    { m_oBattleSys.f_BattleTapSuper(); return; }
+    if (l_strName == toms::ui::g_pszBattleActive)   { m_oBattleSys.f_BattleTapActive(); return; }
+    if (l_strName == toms::ui::g_pszBattleTarget)   { m_oBattleSys.f_BattleSetTarget(l_iArg); return; }
+    if (l_strName == toms::ui::g_pszBattleCell)     { m_oBattleSys.f_BattleMoveToCell(l_iArg); return; }
+    if (l_strName == toms::ui::g_pszBattleContinue) { if (m_oCs.m_bWon) m_oBattleSys.f_DismissVictory(); return; }
     // ---- dialogue ----
-    if (l_strName == toms::ui::g_pszDlgChoose)  { if (m_oDlg.m_bInDialogue && l_iArg >= 0 && l_iArg < (int)m_oDlg.m_vDlgChoices.size()) { m_oDlg.m_iDlgSel = l_iArg; f_ChooseDialogue(l_iArg); } return; }
+    if (l_strName == toms::ui::g_pszDlgChoose)  { if (m_oDlg.m_bInDialogue && l_iArg >= 0 && l_iArg < (int)m_oDlg.m_vDlgChoices.size()) { m_oDlg.m_iDlgSel = l_iArg; m_oStory.f_ChooseDialogue(l_iArg); } return; }
     if (l_strName == toms::ui::g_pszDlgHover)   { if (m_oDlg.m_bInDialogue && l_iArg >= 0 && l_iArg < (int)m_oDlg.m_vDlgChoices.size()) m_oDlg.m_iDlgSel = l_iArg; return; }
-    if (l_strName == toms::ui::g_pszDlgAdvance) { if (m_oDlg.m_bInDialogue) f_ChooseDialogue(m_oDlg.m_iDlgSel); return; }
+    if (l_strName == toms::ui::g_pszDlgAdvance) { if (m_oDlg.m_bInDialogue) m_oStory.f_ChooseDialogue(m_oDlg.m_iDlgSel); return; }
     // ---- the player menu (game_player_menu.cpp) ----
     if (l_strName.rfind(toms::ui::g_pszPm, 0) == 0) { f_PlayerMenuEvent(l_strName, l_iArg); return; }
     // ---- store ----
@@ -1035,9 +1100,9 @@ void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszMenuHover)   { if (m_oMenuState.m_bInGameMenuOpen && !m_oMenuState.m_bInGameLangConfirmOpen) m_oMenuState.m_iInGameMenuSel = l_iArg; return; }
     if (l_strName == toms::ui::g_pszMenuClose)   { if (m_oMenuState.m_bInGameMenuOpen) f_InGameMenuBack(); return; }
     if (l_strName == toms::ui::g_pszMenuConfirm) { if (m_oMenuState.m_bInGameLangConfirmOpen) { m_oMenuState.m_bInGameLangConfirmYes = l_iArg != 0; f_InGameMenuActivate(); } return; }
-    if (l_strName == toms::ui::g_pszNoticeOk) { f_DismissNotice(); return; }
+    if (l_strName == toms::ui::g_pszNoticeOk) { m_oFloorRules.f_DismissNotice(); return; }
     // ---- stairs ----
-    if (l_strName == toms::ui::g_pszStairs) { if (m_oTravel.m_bStairsConfirmOpen) { if (l_iArg) f_ConfirmStageTransition(); else f_CancelStageTransition(); } return; }
+    if (l_strName == toms::ui::g_pszStairs) { if (m_oTravel.m_bStairsConfirmOpen) { m_oBus.f_Publish(sStairsAnswered{l_iArg != 0}); } return; }
     // ---- stage select ----
     if (l_strName == toms::ui::g_pszStagePick) {
         if (!m_oTravel.m_bStageSelectOpen || l_iArg < 0 || l_iArg >= (int)m_oTravel.m_vStageList.size()) return;
@@ -1045,7 +1110,7 @@ void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) {
         const bool l_bLocked = !m_oTravel.m_bStageSelectTest && l_oInfo.m_iIndex > 1 && l_iArg > 0 &&
             std::find(m_oMeta.m_vUnlockedStages.begin(), m_oMeta.m_vUnlockedStages.end(), m_oTravel.m_vStageList[l_iArg - 1].m_strId) == m_oMeta.m_vUnlockedStages.end();
         if (l_bLocked) return;
-        f_LoadStage(l_oInfo.m_strId);
+        m_oBus.f_Publish(sFloorAsked{l_oInfo.m_strId});
         f_CloseStageSelect();
         return;
     }
@@ -1056,9 +1121,9 @@ void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) {
 // plain boxes (battle.rcss .tp): the bow's moving target, its pull, charge and crosshair (and the first-pull tutorial);
 // the sword's prompt popping in (a way, or a shape) and its input window; the staff's circles counting, hiding, the
 // "!" and the taps; a move's shape and its corners; and where each answer landed (a ring, or a cross), fading.
-void cGame::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
+void toms::cGameUi::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
     const toms::cTouchPlay& l_oP = m_oCs.m_oTouch;
-    l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oCs.m_oSkill.m_bOn ? l_oP.f_Type() : f_BattlePlayType());   // (set first: '' shows the old combo bar)
+    l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oCs.m_oSkill.m_bOn ? l_oP.f_Type() : m_oBattleSys.f_BattlePlayType());   // (set first: '' shows the old combo bar)
     if (m_oCs.m_iIntroFoeFire >= 0 && !m_oCs.m_oSkill.m_bOn) return;   // a monster about to attack: the player's play waits, unseen
     auto l_fnAdd = [&](const std::string& l_strCls, float l_fCx, float l_fCy, float l_fW, float l_fH, float l_fRot = 0.0f, float l_fRadius = 0.0f,
                    float l_fOpacity = 1.0f, std::string l_strText = {}) {
@@ -1139,7 +1204,7 @@ void cGame::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
                 l_fnAdd(toms::ui::g_pszGhost, l_v2F.x, l_v2F.y, 34, 34, 0.0f, 17, l_fK < 0.15f ? l_fK / 0.15f : 1.0f);
             }
             if (l_oB.m_strTutorial.empty()) {   // its words along the top of the attack's area, over the hero (not on his face)
-                const glm::vec4 l_v4Band = f_TouchArea();
+                const glm::vec4 l_v4Band = m_oBattleSys.f_TouchArea();
                 l_fnAdd(toms::ui::g_pszTutorial, l_v4Band.x + l_v4Band.z * 0.5f, l_v4Band.y + 6.0f, 360, 28, 0.0f, 0.0f, 1.0f, m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszPlayHintPullRelease));
             }
         }
@@ -1148,7 +1213,7 @@ void cGame::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
     case toms::ePlayType::eFREE_SWIPE:
     case toms::ePlayType::eFREE_TAP:
     case toms::ePlayType::eFREE_SHOT: {   // the ultimates (17 §5): the time left, how many so far, the swipe's trail
-        const glm::vec4 l_v4A = f_TouchArea();
+        const glm::vec4 l_v4A = m_oBattleSys.f_TouchArea();
         const float l_fCx = l_v4A.x + l_v4A.z * 0.5f, l_fBase = l_v4A.y + l_v4A.w;
         l_fnAdd(toms::ui::g_pszCount, l_fCx, l_fBase - 24.0f, 120, 28, 0.0f, 0.0f, 1.0f, std::to_string(l_oP.f_Hits()));
         l_fnAdd(toms::ui::g_pszTimeOpen, l_fCx, l_fBase + 6.0f, 320.0f * l_oP.f_TimeLeft(), 8, 0.0f, 4.0f);
@@ -1246,7 +1311,7 @@ void cGame::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
             if (l_ePhase == toms::cTouchPlay::eCirclePhase::Warn) l_fnAdd(toms::ui::g_pszWarn, l_oC.m_fX, l_oC.m_fY - l_fR - 18.0f, 30, 34, 0.0f, 0.0f, 1.0f, "!");
         }
         if (l_ePhase == toms::cTouchPlay::eCirclePhase::Tap) {
-            const glm::vec4 l_v4A = f_TouchArea();
+            const glm::vec4 l_v4A = m_oBattleSys.f_TouchArea();
             l_fnAdd(toms::ui::g_pszTime, l_v4A.x + l_v4A.z * 0.5f, l_v4A.y + l_v4A.w + 6.0f, 200.0f * l_oP.f_TimeLeft(), 6, 0.0f, 3.0f);
         }
         break;
@@ -1308,7 +1373,7 @@ void cGame::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
         break;
     }
     case toms::ePlayType::eMASH: {
-        const glm::vec4 l_v4A = f_TouchArea();
+        const glm::vec4 l_v4A = m_oBattleSys.f_TouchArea();
         const float l_fPulse = 1.0f + 0.08f * std::sin((float)l_oP.f_ClockMs() * 0.025f);
         l_fnAdd(toms::ui::g_pszCircle, l_v4A.x + l_v4A.z * 0.5f, l_v4A.y + l_v4A.w * 0.5f, 110 * l_fPulse, 110 * l_fPulse, 0.0f, 55 * l_fPulse, 1.0f, l_strCount);
         break;
@@ -1320,22 +1385,29 @@ void cGame::f_TouchPlayUi(toms::sUiBattle& l_oB) const {
 
 // A tutorial step's words. "{play}": how this weapon attacks: the tutorial's own fuller words for it ("tutorial.play_" + the
 // play; the owner, 2026-11-27: the staff explained), else the battle's short hint.
-std::string cGame::f_TutorialText(const toms::sTutorialStep& l_oStep) const {
+std::string toms::cGameUi::f_TutorialText(const toms::sTutorialStep& l_oStep) const {
     const toms::cLocale& l_oL = m_oLocale;
-    const toms::ePlayType l_ePlayType = f_BattlePlayType();
+    const toms::ePlayType l_ePlayType = m_oBattleSys.f_BattlePlayType();
     // the weapon's own how-to (data/weapon_trial.json), else the play's tutorial words, else its short hint
     const std::string l_strOwn = std::string(toms::key_prefix::g_pszTutorialPlay) + toms::f_PlayTypeName(l_ePlayType);
-    const std::string l_strTrial = f_TrialHowTo(m_oGear.f_WeaponKey());
+    const std::string l_strTrial = m_oStory.f_TrialHowTo(m_oGear.f_WeaponKey());
     const std::string l_strHow = !l_strTrial.empty() ? l_strTrial : l_oL.f_Has(l_strOwn) ? l_oL.f_Tr(l_strOwn) : f_PlayHint();
     return f_TrParam(l_oL.f_Tr(l_oStep.m_strText), toms::field::g_pszPlay, l_strHow);
 }
 
 // How the weapon attacks, in a few words: the weapon's own hint ("battle.play_hint_" + the weapon: the long bow), else its
 // play's ("battle.play_hint_" + the play), else the point track's.
-std::string cGame::f_PlayHint() const {
-    const toms::ePlayType l_ePlayType = f_BattlePlayType();
+std::string toms::cGameUi::f_PlayHint() const {
+    const toms::ePlayType l_ePlayType = m_oBattleSys.f_BattlePlayType();
     const std::string l_strOwn = std::string(toms::key_prefix::g_pszBattlePlayHint) + m_oGear.f_WeaponKey();
     if (m_oLocale.f_Has(l_strOwn)) return m_oLocale.f_Tr(l_strOwn);
     return m_oLocale.f_Tr(l_ePlayType == toms::ePlayType::eTRACK ? toms::BATTLE_TEXT::g_pszAttackReadyHint
                                                                 : std::string(toms::key_prefix::g_pszBattlePlayHint) + toms::f_PlayTypeName(l_ePlayType));
 }
+
+int toms::cGameUi::f_MainMenuRowIndex(eMainMenuRow l_eR) const {
+    auto l_vOrder = f_MainMenuOrder();
+    auto l_itIt = std::find(l_vOrder.begin(), l_vOrder.end(), l_eR);
+    return l_itIt == l_vOrder.end() ? 0 : (int)std::distance(l_vOrder.begin(), l_itIt);
+}
+

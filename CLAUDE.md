@@ -114,6 +114,10 @@
 - **It never reaches into `cGame`:** it tells the game what happened through an event (a callback it is given, or
   `cEventBus`); the game answers (saves, plays the sound). `cGame` only makes the objects, feeds them and answers.
 - **It gets a unit test** when it runs without the game, with its rule in `tools/test_select.py`.
+- **cGame is made of systems** (the owner, 2026-12-08; docs/project/14 §9): `cBattleSystem`, `cFloorRules`, `cWalkView3D`,
+  `cStorySystem`, `cGameUi`, `cHeroProgress`, `cGameArt`, ... in `systems/<area>/`, each handed its data (`sData`) and
+  asking the game or a system above it by a signal on `cGame::m_oBus`. New code of an area goes into its system, never
+  back into cGame.
 
 ### C++: no hard-coded name, a constant or the data
 

@@ -102,10 +102,15 @@ int main() {
         CHECK(l_oSys.f_HeroBusy(l_oT, true), "an attack running: busy");
         l_oSys.f_StartPause(l_oT, true);
         l_oSys.f_StartPause(l_oT, false);
-        CHECK(!l_oT.m_bHeroPause && !l_oSys.f_FoesFillInPause(l_oT), "a monster's hit: both sides wait");
+        CHECK(!l_oT.m_bHeroPause && !l_oSys.f_FoesFillInPause(l_oT), "a monster's hit: the monsters wait");
+        CHECK(l_oT.m_bFoePause && l_oSys.f_HeroFillsInPause(l_oT) && !l_oSys.f_HeroBusy(l_oT, false), "a monster's hit: the hero's bar fills on");
         l_oT.m_iAttackPauseMs = 1200;
         l_oSys.f_StartPause(l_oT, false);
         CHECK(l_oT.m_iAttackPauseMs == 1200, "a longer pause running is kept");
+        CHECK(l_oSys.f_StepPause(l_oT, 1200) && !l_oT.m_bFoePause && !l_oSys.f_HeroFillsInPause(l_oT), "over: not the monster's any more");
+        toms::cCombatSystem l_oOld; l_oOld.m_oRules.m_bAttackHoldsFoeFire = false;
+        l_oOld.f_StartPause(l_oT, false);
+        CHECK(!l_oOld.f_HeroFillsInPause(l_oT), "attack_holds_foe_fire off: a monster's hit stops both sides, as before");
     }
 
     if (g_iFail == 0) std::printf("combat_system_test: all passed\n");

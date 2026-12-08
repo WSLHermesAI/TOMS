@@ -16,11 +16,9 @@ add_library(toms_core STATIC
     ${L_ENGINE}/bitmap_font.cpp   # picture fonts: FontText (docs/engine/09_FONT_TOOL.md)
     ${L_ENGINE}/resource.cpp ${L_ENGINE}/resource_types.cpp ${L_ENGINE}/render_object.cpp   # docs/engine/12_RESOURCE_MANAGER.md
     ${L_ENGINE}/md5.cpp ${L_ENGINE}/downloads.cpp   # the web's files downloaded when needed (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md)
-    ${L_GAME}/core/game.cpp ${L_GAME}/core/game_assets.cpp ${L_GAME}/core/game_ui.cpp
-    ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_behaviors.cpp ${L_GAME}/core/game_gauntlet.cpp ${L_GAME}/core/game_moment.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp ${L_GAME}/core/game_inventory.cpp
-    ${L_GAME}/core/game_player_menu.cpp
-    ${L_GAME}/core/game_store.cpp ${L_GAME}/core/game_combat.cpp ${L_GAME}/core/game_combat_foes.cpp ${L_GAME}/core/game_combat_hero.cpp ${L_GAME}/core/game_combat_fx.cpp ${L_GAME}/core/game_combat_rig.cpp ${L_GAME}/core/game_combat_3d.cpp ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_skills.cpp ${L_GAME}/core/game_story.cpp
-    ${L_GAME}/core/game_title_glue.cpp
+    ${L_GAME}/core/game.cpp ${L_GAME}/core/game_assets.cpp
+    ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp
+    ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_story.cpp
     ${L_GAME}/nodes/game_node.cpp ${L_GAME}/nodes/main_screen_node.cpp ${L_GAME}/nodes/battle_node.cpp ${L_GAME}/nodes/stage_node.cpp   # the game as a tree of nodes (docs/project/14)
     ${L_GAME}/core/game_downloads.cpp   # the web: the file gate, the download box, debug.json (docs/engine/26 §4)
     ${L_GAME}/core/game_scenario.cpp   # test scenarios: one scene from a setting file (docs/gameplay/08_TEST_SCENARIOS.md)
@@ -38,6 +36,34 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
     ${L_GAME}/systems/ui/fp_pad.cpp     # the first-person view's arrows on the screen, its own object (docs/gameplay/29 §1)
     ${L_GAME}/systems/floor/hero_mover.cpp   # walking by the player's input: held arrows, click-to-move, its own object
+    # the systems cGame is made of (docs/project/14 §9): each its own object, handed its data
+    ${L_GAME}/systems/art/game_art.cpp
+    ${L_GAME}/systems/hero/hero_progress.cpp
+    ${L_GAME}/systems/floor/floor_rules.cpp
+    ${L_GAME}/systems/battle/battle_system.cpp
+    ${L_GAME}/systems/floor/walk_view3d.cpp
+    ${L_GAME}/systems/story/story_system.cpp
+    ${L_GAME}/systems/ui/file_gate.cpp
+    ${L_GAME}/systems/ui/game_ui_system.cpp
+    ${L_GAME}/systems/art/previews.cpp
+    ${L_GAME}/systems/battle/battle_system_3d.cpp
+    ${L_GAME}/systems/battle/battle_system_foes.cpp
+    ${L_GAME}/systems/battle/battle_system_fx.cpp
+    ${L_GAME}/systems/battle/battle_system_gauntlet.cpp
+    ${L_GAME}/systems/battle/battle_system_hero.cpp
+    ${L_GAME}/systems/battle/battle_system_moment.cpp
+    ${L_GAME}/systems/battle/battle_system_rig.cpp
+    ${L_GAME}/systems/battle/battle_system_skills.cpp
+    ${L_GAME}/systems/ui/game_ui_system_game.cpp
+    ${L_GAME}/systems/ui/game_ui_system_menu.cpp
+    ${L_GAME}/systems/ui/game_ui_system_store.cpp
+    ${L_GAME}/systems/ui/game_ui_system_title.cpp
+    ${L_GAME}/systems/ui/game_ui_system_tower.cpp
+    ${L_GAME}/systems/story/story_system_items.cpp
+    ${L_GAME}/systems/story/story_system_tower.cpp
+    ${L_GAME}/systems/floor/walk_view3d_draw.cpp
+    ${L_GAME}/systems/floor/floor_rules_behaviors.cpp
+    ${L_GAME}/systems/floor/floor_rules_scenario.cpp
     ${L_GAME}/systems/story/run_state.cpp ${L_GAME}/systems/tower/floor_table.cpp
     ${L_GAME}/systems/plays/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
     ${L_GAME}/systems/tower/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)
@@ -58,7 +84,7 @@ toms_target_defaults(toms_core)
 target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/compat)
 target_include_directories(toms_core PUBLIC
     ${L_GAME} ${L_GAME}/core ${L_GAME}/nodes
-    ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor   # systems/, by kind
+    ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor ${L_GAME}/systems/art   # systems/, by kind
     ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/ui
     ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}

@@ -1,15 +1,24 @@
-// game_combat_fx.cpp -- what a fight feels like: the moments' hit stop, shake and sound, the words and numbers rising, the banner, the particles (battle.particle, weapon fx, a monster's own), its sounds.
-// (game_combat.cpp was split by area on 2026-12-03; the timing rules live in systems/battle/combat_system.h.)
+// battle_system_fx.cpp -- game_combat_fx.cpp's code, part of cBattleSystem (see battle_system.h).
+#include "battle_system.h"
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include <algorithm>
 #include "game_internal.h"
 #include <limits>
+#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
+#include "downloads.h"
+#include "resource.h"
+#include "ui_names.h"
+#include <cstdio>
+#include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
+#include "res_keys.h"
+#include <ctime>
 
+// ---- from game_combat_fx.cpp
 using namespace toms::game_detail;
 
-void cGame::f_FeelMoment(const std::string& l_strM) {
+void toms::cBattleSystem::f_FeelMoment(const std::string& l_strM) {
     const bool l_bReduced = m_oSettings.m_bReduceEffects;
     m_oCs.m_iHitStopMs = std::max(m_oCs.m_iHitStopMs, m_oTuning.m_oFeel.f_Stop(l_strM, l_bReduced));
     const float l_fPx = m_oTuning.m_oFeel.f_Shake(l_strM, l_bReduced);
@@ -19,23 +28,23 @@ void cGame::f_FeelMoment(const std::string& l_strM) {
     if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
 }
 
-void cGame::f_PopWord(const std::string& l_strText, int l_iWho, const std::string& l_strStyle) {
+void toms::cBattleSystem::f_PopWord(const std::string& l_strText, int l_iWho, const std::string& l_strStyle) {
     sCombatState::sPopup l_oP;
     l_oP.m_strText = l_strText; l_oP.m_iWho = l_iWho; l_oP.m_strStyle = l_strStyle; l_oP.m_iLift = 46;
     l_oP.m_oRise = toms::cTween(0.0f, 1.0f, 1100, toms::eEase::OutCubic);
     m_oCs.m_vPopups.push_back(l_oP);
 }
 
-void cGame::f_ShowBanner(const std::string& l_strText, const std::string& l_strKind, int l_iMs) {
+void toms::cBattleSystem::f_ShowBanner(const std::string& l_strText, const std::string& l_strKind, int l_iMs) {
     m_oCs.m_strBanner = l_strText; m_oCs.m_strBannerKind = l_strKind;
     m_oCs.m_iBannerMs = m_oCs.m_iBannerMsMax = std::max(1, l_iMs);
 }
 
-void cGame::f_LoadBattleFxFile() {
+void toms::cBattleSystem::f_LoadBattleFxFile() {
     if (m_upRes) m_oBattle.f_LoadFx(*m_upRes, m_pszBattleFxFile);   // the battle node holds it (once; docs/project/14)
 }
 
-const toms::sWeaponFx* cGame::f_BattleWeaponFx(bool l_bTop) const {
+const toms::sWeaponFx* toms::cBattleSystem::f_BattleWeaponFx(bool l_bTop) const {
     const std::string l_strKey = m_oGear.f_WeaponKey();
     const int l_iLv = l_bTop ? std::numeric_limits<int>::max() : m_oWeaponLevels.f_Level(l_strKey);
     if (const toms::sWeaponFx* l_pF = toms::f_WeaponFxEntry(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), l_iLv)) return l_pF;
@@ -43,7 +52,7 @@ const toms::sWeaponFx* cGame::f_BattleWeaponFx(bool l_bTop) const {
 }
 
 // One-shot, at the player's weapon (a little ahead of the character, in its box) or a monster's middle.
-void cGame::f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs) {
+void toms::cBattleSystem::f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs) {
     const glm::vec4 l_v4B = f_FighterBox(l_iWho);
     if (l_iWho < 0) { f_PlayBattleFxAt(l_strEffect, l_v4B.x + l_v4B.z * 0.731f, l_v4B.y + l_v4B.w * 0.493f, false, l_iDelayMs); return; }
     // a foe's: into its own emitters (CombatState::Foe::m_vFx), which go when it falls
@@ -70,7 +79,7 @@ void cGame::f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDe
 // battle.json "onFoeDeath" ("fxRules" / "soundRules": its name -> "stop" at once, "fade": no more particles and those out finish /
 // the sound fades out, "keep": it plays to its end, no longer the foe's; "default" for the rest). Its power-up and
 // charge stop: no more charge particles, no release, no knock-down.
-void cGame::f_FoeEffectsOnDeath(int l_iFoe) {
+void toms::cBattleSystem::f_FoeEffectsOnDeath(int l_iFoe) {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
     sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     auto l_fnRule = [this](const char* l_pszKind, const std::string& l_strName) {
@@ -96,13 +105,13 @@ void cGame::f_FoeEffectsOnDeath(int l_iFoe) {
     l_oF.m_iPowerMs = 0;
 }
 
-void cGame::f_PlayFoeSound(int l_iFoe, const std::string& l_strKey, float l_fPitch) {
+void toms::cBattleSystem::f_PlayFoeSound(int l_iFoe, const std::string& l_strKey, float l_fPitch) {
     if (l_strKey.empty()) return;
     const uint32_t l_uId = m_oAudio.f_PlayOwned(l_strKey, l_fPitch);
     if (l_uId && l_iFoe >= 0 && l_iFoe < (int)m_oCs.m_vFoes.size()) m_oCs.m_vFoes[(size_t)l_iFoe].m_vSounds.push_back({l_uId, l_strKey});
 }
 
-void cGame::f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l_fY, bool l_bOverUi, int l_iDelayMs, float l_fScale, float l_fRotationDeg) {
+void toms::cBattleSystem::f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l_fY, bool l_bOverUi, int l_iDelayMs, float l_fScale, float l_fRotationDeg) {
     if (l_strEffect.empty()) return;
     f_LoadBattleFxFile();
     if (!m_spBattleFxFile) return;
@@ -130,7 +139,7 @@ void cGame::f_PlayBattleFxAt(const std::string& l_strEffect, float l_fX, float l
     else l_fnStart();
 }
 
-void cGame::f_LaunchBattleFx(const std::string& l_strEffect, glm::vec2 l_v2From, glm::vec2 l_v2To, int l_iFlightMs, const std::string& l_strImpact,
+void toms::cBattleSystem::f_LaunchBattleFx(const std::string& l_strEffect, glm::vec2 l_v2From, glm::vec2 l_v2To, int l_iFlightMs, const std::string& l_strImpact,
                             const std::string& l_strImpactSound) {
     f_LoadBattleFxFile();
     if (!m_spBattleFxFile) return;
@@ -150,7 +159,7 @@ void cGame::f_LaunchBattleFx(const std::string& l_strEffect, glm::vec2 l_v2From,
     m_oBView.m_vBattleFx.push_back(std::move(l_oB));
 }
 
-bool cGame::f_FoeIsBig(int l_iFoe) const {
+bool toms::cBattleSystem::f_FoeIsBig(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return false;
     const sEnemyInst& l_oE = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy;
     if (l_oE.m_bBoss) return true;
@@ -161,7 +170,7 @@ bool cGame::f_FoeIsBig(int l_iFoe) const {
 // A monster's attack (docs/gameplay/20 §5): data/battle.json "feelFx" "foeAttack", by kind. A spell, and any attack of a big
 // monster, flies at the hero; a heavy blow or a special guard's attack is "special"; the rest strike where the hero stands.
 // reaches: false when the hero stood clear (the projectile flies on and fades; no impact).
-void cGame::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches) {
+void toms::cBattleSystem::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches) {
     const nlohmann::json l_jAll = f_FeelFx().value(toms::field::g_pszFoeAttack, nlohmann::json::object());
     std::string l_strKind = toms::foe_attack::g_pszStrike;
     if (l_oMove.m_eKind == toms::eMoveKind::Spell) l_strKind = toms::foe_attack::g_pszSpell;
@@ -189,7 +198,7 @@ void cGame::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bRea
     }
 }
 
-void cGame::f_UpdateBattleFx(int l_iDtMs) {
+void toms::cBattleSystem::f_UpdateBattleFx(int l_iDtMs) {
     if (!(m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0)) { m_oBView.m_vBattleFx.clear(); return; }
     std::vector<std::pair<glm::vec2, std::pair<std::string, std::string>>> l_vLanded;   // (played after: a push_back moves the list)
     for (sBattleFx& l_oB : m_oBView.m_vBattleFx) {
@@ -232,7 +241,7 @@ void cGame::f_UpdateBattleFx(int l_iDtMs) {
 
 // The marker came into a point's window (hit = false): a sound and a flash on the point, "tap now". A point hit: a
 // burst on it. On the track's points as the UI laid them out (setComboPointsOnScreen).
-void cGame::f_ComboHint(int l_iPoint, bool l_bHit) {
+void toms::cBattleSystem::f_ComboHint(int l_iPoint, bool l_bHit) {
     if (!l_bHit) m_oAudio.f_Play(toms::key::g_pszSfxComboReady);
     if (l_iPoint < 0 || l_iPoint >= (int)m_oBView.m_vComboPointsOnScreen.size()) return;
     const glm::vec2 l_v2P = m_oBView.m_vComboPointsOnScreen[(size_t)l_iPoint];
@@ -240,7 +249,7 @@ void cGame::f_ComboHint(int l_iPoint, bool l_bHit) {
 }
 
 // The number appears when the swing lands, not when the button is pressed: a safe timer owned by this battle.
-void cGame::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle) {
+void toms::cBattleSystem::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle) {
     m_oTimers.f_After(m_oBattleTimers, m_oTuning.m_iHitNumberDelayMs, [this, l_iDmg, l_iWho, l_strStyle] {
         sCombatState::sPopup l_oP;
         l_oP.m_strText = l_iDmg > 0 ? std::to_string(l_iDmg) : m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszPopupGuard);
@@ -254,3 +263,4 @@ void cGame::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle) {
             f_FoeLook(l_iWho, toms::state::g_pszHurt);
     });
 }
+

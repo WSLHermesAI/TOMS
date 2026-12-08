@@ -1,17 +1,48 @@
-// game_title_glue.cpp — title phase + save slots glue: title menu state, slot summaries,
-// new game / continue, autosave, language switching, and the title pages' drawing.
-// Split out of game.cpp 2026-09-13.
+// game_ui_system_title.cpp -- game_title_glue.cpp's code, part of cGameUi (see game_ui_system.h).
+#include "game_ui_system.h"
+#include "perf.h"   // toms::perf: the performance checker (F4)
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
+#include "field_keys.h"    // toms::field: every data field by its constant
+#include "node.h"   // 2D scene-graph Node (parent/child + local/world transform)
+#include "scene.h"  // render binding: GameObject / SpriteNode / TextNode / FullScreenSplash
+#include "game_helpers.h"
+#include "game_condition.h"   // GameConditionContext (condition.h adapter)
+#include "renderer.h"   // Renderer = the bgfx renderer (src/game/compat/renderer.h), desktop and web
+#include "event_bus.h"   // toms::EventBus — see Game::resolveCombatRound / Game::movePlayer
+#include "condition.h"   // toms::evaluate / toms::ConditionContext — see GameConditionContext below
+#include "story_controller.h" // toms::advanceStoryBeat / setStoryFlag / hasStoryFlag
+#include "encounter.h"   // toms::resolveEncounterKind / toms::EncounterKind — see Game::movePlayer
+#include "imgui.h"       // core ImGui API only -- the bgfx backend is src/engine/src/imgui_bgfx.*
+#include <json.hpp>
+#include <fstream>
+#include <sstream>
+#include <cstdio>
+#include <ctime>
+#include "ui_names.h"     // toms::ui: the names the .rml / .rcss files use
+#include "res_keys.h"
+#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
+#include "player_menu_rules.h"   // stacking, the grid cursor, dropping (unit-tested)
+#include <algorithm>
+#include "stair_links.h"   // toms::fillText
+#include "story_actions.h"
+#include "talk_system.h"
+#include <functional>
 #include "fog_seen.h"       // the floors' fog: their seen tiles in the save (docs/gameplay/28)
+#include "game_names.h"    // toms::tower_state, toms::key_prefix, ... (no hard-coded name)
+#include "ui_names.h"      // toms::ui: the main screen's events
+#include "res_keys.h"      // toms::key, toms::pattern
+#include <chrono>
+#include <cmath>
 
+// ---- from game_title_glue.cpp
 using namespace toms::game_detail;
 
 // =====================================================================================
 // Title phase — New Game / Continue / Settings (see src/game/title_screen.h)
 // =====================================================================================
 
-std::string cGame::f_StageDisplayName(const std::string& l_strId) const {
+std::string toms::cGameUi::f_StageDisplayName(const std::string& l_strId) const {
     // Match either identifier: the game loads stages by FILE STEM ("stage01"), while the id
     // inside the JSON is "stage_01" -- so a pure id comparison silently missed and the Continue
     // list showed the raw stem instead of the stage's real name.
@@ -21,7 +52,7 @@ std::string cGame::f_StageDisplayName(const std::string& l_strId) const {
 }
 
 // Snapshots the live game state into the Run-save schema (save_system.h) for writing to a slot.
-toms::sRunSaveData cGame::f_RunSaveFromState() const {
+toms::sRunSaveData toms::cGameUi::f_RunSaveFromState() const {
     toms::sRunSaveData l_oR;
     l_oR.m_strCurrentStageId = m_strCurStage;
     l_oR.m_oPlayer.m_iHp = m_oPl.m_iHp; l_oR.m_oPlayer.m_iMaxhp = m_oPl.m_iMaxhp;
@@ -39,7 +70,7 @@ toms::sRunSaveData cGame::f_RunSaveFromState() const {
     l_oR.m_oPlayer.m_strWeapon = m_oGear.f_Equipped().m_strWeaponId; l_oR.m_oPlayer.m_strArmor = m_oGear.f_Equipped().m_strArmorId; l_oR.m_oPlayer.m_strTalent = m_oGear.f_Equipped().m_strTalentId;
     l_oR.m_mapEntityStatus = m_mapEntityStatus;
     for (const auto& [l_strId, l_vSeen] : m_mapFogSeen) {   // the floors' fog (docs/gameplay/28)
-        const int l_iW = f_FogSeenWidth(l_strId);
+        const int l_iW = m_oWalkView.f_FogSeenWidth(l_strId);
         if (l_iW > 0) l_oR.m_mapFogSeen[l_strId] = toms::f_FogSeenToText(l_vSeen, l_iW);
     }
     for (const auto& [l_strId, l_vW] : m_mapWalked) {   // the tiles walked (the mini map)
@@ -53,7 +84,7 @@ toms::sRunSaveData cGame::f_RunSaveFromState() const {
     return l_oR;
 }
 
-void cGame::f_SaveCurrentRun() {
+void toms::cGameUi::f_SaveCurrentRun() {
     if (m_oSave.m_iActiveSlot <= 0) return;          // no slot chosen yet (title still up at boot)
     if (m_oSave.m_bSlotReadOnly) { m_oSave.m_bSaveDirty = false; return; }   // a newer game's save: never written over
     f_EnsureStageListLoaded();
@@ -65,14 +96,14 @@ void cGame::f_SaveCurrentRun() {
     if (m_oTitle.f_IsOpen()) f_RefreshSlots();
 }
 
-void cGame::f_RefreshSlots() {
+void toms::cGameUi::f_RefreshSlots() {
     std::vector<toms::sSlotSummary> l_vV;
     const std::string l_strDir = toms::f_DefaultSaveDir();
     for (int l_iI = 1; l_iI <= m_oTitle.f_SlotCount(); l_iI++) l_vV.push_back(toms::f_SummarizeSlot(l_strDir, l_iI));
     m_oTitle.f_SetSummaries(std::move(l_vV));
 }
 
-void cGame::f_ApplyLanguage() {
+void toms::cGameUi::f_ApplyLanguage() {
     // The Settings page owns the selection -- mirror it into the persisted preference. Reading
     // it back from title_ (rather than re-applying the old settings_.language) is what makes
     // the choice actually stick: without this the freshly-picked language was overwritten by
@@ -87,7 +118,7 @@ void cGame::f_ApplyLanguage() {
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
 }
 
-void cGame::f_ApplyArtStyle(int l_iIdx) {
+void toms::cGameUi::f_ApplyArtStyle(int l_iIdx) {
     // Persisted, then loaded at once if the title screen is up; chosen during a run it waits for
     // the way back to the title (returnToTitle -> refreshArtStyle), so a run never changes look
     // under the player. The confirm dialog that led here says which of the two happens.
@@ -96,10 +127,10 @@ void cGame::f_ApplyArtStyle(int l_iIdx) {
     m_oTitle.f_SetStyleIndex(l_iIdx);
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
-    f_RefreshArtStyle();
+    m_oBus.f_Publish(sArtStyleAsked{});
 }
 
-void cGame::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR,
+void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR,
                           int l_iSlot, int l_iPlaySec) {
     m_oMeta = l_oM;
     m_mapEntityStatus = l_oR.m_mapEntityStatus;
@@ -139,7 +170,7 @@ void cGame::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSa
     m_oPl.m_iCrystals = l_oR.m_oPlayer.m_iCrystals;
     m_oPl.m_iKeyYellow = l_oR.m_oPlayer.m_iKeyYellow; m_oPl.m_iKeyBlue = l_oR.m_oPlayer.m_iKeyBlue; m_oPl.m_iKeyRed = l_oR.m_oPlayer.m_iKeyRed;
     m_oPl.m_vInv = l_oR.m_oPlayer.m_vInv;
-    f_ResetAttrs();                                  // a save from before the attributes: base + levels
+    m_oStory.f_ResetAttrs();                                  // a save from before the attributes: base + levels
     for (const auto& [l_strK, l_iV] : l_oR.m_oPlayer.m_mapAttrs) m_oPl.m_mapAttrs[l_strK] = l_iV;
     m_oPl.m_iAttrPoints = std::max(0, l_oR.m_oPlayer.m_iAttrPoints);
     m_oStats.f_Draft().clear();   // a draft belongs to the run it was made in
@@ -151,19 +182,19 @@ void cGame::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSa
     if (!l_oR.m_oPlayer.m_bHasWeaponLevel)   // a save from before the smith: the levels its EXP had reached stay (docs/gameplay/30)
         for (const auto& [l_strK, l_iExp] : m_oWeaponLevels.f_Exp()) m_oWeaponLevels.f_Levels()[l_strK] = m_oWeaponLevels.f_ExpLevel(l_strK, m_oTuning.m_oWeaponPlay.f_Get(l_strK));
     for (const std::string& l_strG : {l_oR.m_oPlayer.m_strWeapon, l_oR.m_oPlayer.m_strArmor, l_oR.m_oPlayer.m_strTalent})
-        if (!l_strG.empty()) f_OwnGear(l_strG, true);          // worn gear is owned gear, even in a hand-edited save
+        if (!l_strG.empty()) m_oProgress.f_OwnGear(l_strG, true);          // worn gear is owned gear, even in a hand-edited save
     m_oMenuState.m_bNewsGear = m_oMenuState.m_bNewsEvents = false;
     m_oMenuState.m_nEventLogSeen = 0;
     m_oSave.m_iActiveSlot = l_iSlot;
     m_oSave.m_iPlayTimeSec = l_iPlaySec;
-    f_LoadStage(l_oR.m_strCurrentStageId.empty() ? std::string("stage01") : l_oR.m_strCurrentStageId);
+    m_oBus.f_Publish(sFloorAsked{l_oR.m_strCurrentStageId.empty() ? std::string("stage01") : l_oR.m_strCurrentStageId});
     m_oTitle.f_Close();
     m_oTitle.f_SetRunInProgress(true);
     m_oTower.m_oClimb = sClimb{}; m_oTower.m_oTally = sTally{}; m_oTower.m_bNoStamina = false;
-    if (m_oData.m_oTowerRules.m_bOn) f_OpenMainScreen();   // back from the title: the main screen (docs/gameplay/27 §6)
+    if (m_oData.m_oTowerRules.m_bOn) m_oBus.f_Publish(sMainScreenAsked{true});   // back from the title: the main screen (docs/gameplay/27 §6)
 }
 
-bool cGame::f_ContinueFromSlot(int l_iSlot) {
+bool toms::cGameUi::f_ContinueFromSlot(int l_iSlot) {
     if (l_iSlot <= 0) return false;
     toms::sMetaSaveData l_oM;
     toms::sRunSaveData l_oR;
@@ -184,29 +215,27 @@ bool cGame::f_ContinueFromSlot(int l_iSlot) {
     return true;
 }
 
-void cGame::f_NewGame() { f_NewGame(0); }
-
-void cGame::f_HandleTitleAction(toms::eTitleAction l_eA) {
+void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
     switch (l_eA) {
         case toms::eTitleAction::NewGame:             // then the start story (docs/gameplay/07 phase 3)
             f_NewGame();   // the tower on: the main screen; the start story comes with chapter 1's first climb (game_tower.cpp)
-            if (!m_bSkipStartStory && !m_oData.m_oTowerRules.m_bOn) f_StartWeaponTrial();
+            if (!m_bSkipStartStory && !m_oData.m_oTowerRules.m_bOn) m_oStory.f_StartWeaponTrial();
             break;
         case toms::eTitleAction::StartNewGameInSlot:
             f_NewGame(m_oTitle.f_PendingSlot());
-            if (!m_bSkipStartStory && !m_oData.m_oTowerRules.m_bOn) f_StartWeaponTrial();
+            if (!m_bSkipStartStory && !m_oData.m_oTowerRules.m_bOn) m_oStory.f_StartWeaponTrial();
             break;
         case toms::eTitleAction::LoadSlot:            f_ContinueFromSlot(m_oTitle.f_PendingSlot()); break;
         case toms::eTitleAction::OpenContinue:        f_RefreshSlots(); break;   // always show current files
         case toms::eTitleAction::SetLanguage:         f_ApplyLanguage(); break;
         case toms::eTitleAction::SetArtStyle:         f_ApplyArtStyle(m_oTitle.f_StyleIndex()); break;
         case toms::eTitleAction::SetDownloadFormat: {   // the web (docs/engine/26 §4.6): saved, then the game relaunches
-            const std::vector<int> l_vRows = f_DownloadRows();
+            const std::vector<int> l_vRows = m_oFileGate.f_DownloadRows();
             const int l_iRow = m_oTitle.f_FormatRow();
-            if (l_iRow >= 0 && l_iRow < (int)l_vRows.size()) f_ApplyDownloadFormat(l_vRows[(size_t)l_iRow]);
+            if (l_iRow >= 0 && l_iRow < (int)l_vRows.size()) m_oFileGate.f_ApplyDownloadFormat(l_vRows[(size_t)l_iRow]);
             break;
         }
-        case toms::eTitleAction::CycleGraphics:       f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
+        case toms::eTitleAction::CycleGraphics:       m_oWalkView.f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::eTitleAction::AskNewGameInSlot:
         case toms::eTitleAction::DismissNewGameConfirm:
@@ -222,7 +251,7 @@ void cGame::f_HandleTitleAction(toms::eTitleAction l_eA) {
     }
 }
 
-void cGame::f_TitleMove(int l_iDx, int l_iDy) {
+void toms::cGameUi::f_TitleMove(int l_iDx, int l_iDy) {
     if (!m_oTitle.f_IsOpen()) return;
     toms::eTitleAction l_eA = toms::eTitleAction::None;
     if (l_iDy != 0) l_eA = m_oTitle.f_MoveVertical(l_iDy);
@@ -233,10 +262,11 @@ void cGame::f_TitleMove(int l_iDx, int l_iDy) {
     f_HandleTitleAction(l_eA);
 }
 
-void cGame::f_TitleConfirm() {
+void toms::cGameUi::f_TitleConfirm() {
     if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_Activate());
 }
 
-void cGame::f_TitleCancel() {
+void toms::cGameUi::f_TitleCancel() {
     if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_Cancel());
 }
+

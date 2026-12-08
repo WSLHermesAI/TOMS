@@ -256,7 +256,7 @@ game   （cGame：根，src/core/game/core/game.h）
 - 這些群組用到的型別在 cGame 內保留舊名（`using sFoeRig = toms::sFoeRig;`、`cGame::eMenuTab`）。
 - 這些只是狀態。第 2 步（§5）搬移函式：屆時 `m_oBView` 進 `cBattleNode`，`m_oWalk` 進 `cStageNode`。
 
-## 9. 把 game.h 拆成物件：未完成的工作（2026-12-07，尚未完成）
+## 9. 把 game.h 拆成物件（2026-12-07 規劃，2026-12-08 完成：§9.1）
 
 擁有者，2026-12-07：「game.h 還是太大……UI、戰鬥、走路、事件和系統的東西不該全放在 game.h」。這是這項工作；它**尚未完成**，
 擁有者下次繼續。
@@ -289,3 +289,59 @@ game   （cGame：根，src/core/game/core/game.h）
 
 **繼續搬之前：** 狀態分組（§8）與移動器（§3b）之後情境都還沒執行，因為它們被關閉了。先跑一次走路、戰鬥、選單與商店的情境，
 讓之後每一步都能與一個確定玩起來相同的遊戲比較。
+
+### 9.1 已完成（2026-12-08）
+
+擁有者，2026-12-08：「請實作你為 game.h 做的計畫，讓它有系統，不要全部放在一個檔案」。cGame 的函式搬進十個系統。每個都是
+`src/core/game/systems/<區塊>/` 中的獨立類別，隨遊戲建立一次（cGame 最後的成員），建立時交給它資料：`toms::cX::sData` 列出它
+所用狀態的參考（§8 的狀態群組、玩家、本局、節點的狀態、它下層的系統）。函式內容保留原本的成員名稱，所以讀起來和以前一樣。
+沒有系統 include game.h 或認識 cGame：它們 include `core/game_types.h`（game.h 在 class cGame 之前的所有內容，加上原本宣告在
+cGame 內的型別）。
+
+| 層 | 系統 | 檔案 | 做什麼 |
+|---|---|---|---|
+| 1 | `cGameArt` | art/game_art.* | 精靈圖層與四邊形、各種類的外觀與精靈、配合精靈的片段、戰鬥者的視圖、依鍵值取得檔案路徑 |
+| 1 | `cHeroProgress` | hero/hero_progress.* | 經驗與等級、武器經驗、含裝備的屬性、實際 HP / ATK / DEF、攻擊條的數值、擁有與穿戴的裝備 |
+| 1 | `cOverlays` | ui/overlays.h | 世界上方開著什麼（`f_ModalActive`、`f_EndingActive`、`f_MainOpen`……） |
+| 1 | `cFileGate` | ui/file_gate.* | 網頁版的下載：樓層與戰鬥的檔案閘門、下載框、下載格式、debug.json 開關 |
+| 2 | `cFloorRules` | floor/floor_rules*.cpp | 踏上一格、門、樓梯與其鎖、閘門、遊蕩者、怪物行為、由資料建立怪物 |
+| 3 | `cBattleSystem` | battle/battle_system*.cpp | 整場戰鬥：開始、時鐘、條、主角的玩法與技能、怪物的招式、攻擊節拍、頭目連戰、骨架、特效、3D 舞台 |
+| 4 | `cWalkView3D` | floor/walk_view3d*.cpp | 3D 樓層：給宿主的舞台、鏡頭、站在其中的物件、樓梯標示、迷霧、第一人稱、小地圖的框 |
+| 5 | `cStorySystem` | story/story_system*.cpp | 事件與連鎖、對話、NPC、任務、每日任務、結局、轉生、使用與獲得道具、小遊戲、爬塔與體力 |
+| 6 | `cGameUi` | ui/game_ui_system*.cpp | 所有 RmlUi 畫面：`f_BuildUiState`、`f_UiEvent`、玩家選單、商店、關卡選擇、標題的頁面、主畫面的列 |
+| - | `cPreviews` | art/previews.* | `--anim`、`--fx`、`--mesh-test`、styling spike |
+
+系統可以持有下層的系統（戰鬥拿到樓層規則、成長與美術）。它需要上層或 cGame 做的事，是 **`cGame::m_oBus` 上的訊號**：它發出，
+cGame 回應。共用的訊號在 `core/game_events.h`（`sProgressChanged`、`sNotify`、`sSaveAsked`、`sFlushSaveAsked`、`sTitleAsked`、
+`sStagePathAsked`、`sFloorLeft`）；系統自己的在它的標頭檔（floor_rules.h：`sFightAsked`、`sGauntletAsked`、`sStairsAsked`、
+`sLinkedEventsAsked`、`sDialogueAsked`……；battle_system.h：`sFilesNeeded`、`sClimbFightOver`、`sEndingAsked`、`sFloorAsked`……；
+story_system.h：`sStoreAsked`、`sMainScreenAsked`……；game_ui_system.h：`sArtStyleAsked`、`sStairsAnswered`）。需要回答的訊號帶著
+放回答的指標（`sFightPayAsked{&l_bPaid}`、`sStagePathAsked{id, &l_strPath}`）。cGame 的回應隨遊戲建立（game_input.cpp 的
+`f_AnswerGame`、`f_AnswerFloor`、`f_AnswerBattle`、`f_AnswerStory`），所以從第一幀就聽得到。
+
+大的系統保持一個類別，程式碼依原本的區塊分成多個檔案（battle_system.cpp、_foes、_hero、_fx、_rig、_3d、_skills、_moment、
+_gauntlet；game_ui_system.cpp、_menu、_store、_title、_tower；……）。
+
+**cGame 保留的：** 宿主的進入點（`f_Update`、`f_Draw`、`f_HandleTouch`、宿主與編輯器呼叫的轉接函式：`f_BuildUiState`、
+`f_Battle3DCamera`……）、載入（game_assets.cpp）、測試情境與競技場（game_scenario.cpp）、每幀與樓梯的轉換（game.cpp）、節點樹與
+主畫面的開啟、訊號的回應、除錯覆蓋層。game.h：上次 commit 時 1,584 行，現在 822 行；cGame 的 .cpp 程式碼從約 13,000 行減為
+2,369 行（48 個函式）。
+
+**現在怎麼加程式碼：**
+- 某區塊的新程式碼放進它的系統（它的標頭檔與該區塊的 .cpp），絕不放進 cGame。
+- 需要系統沒有的狀態：在它的 `sData` 加一個參考（以及 game.h 中建立它的那一行）。
+- 需要上層系統或 cGame 做的事：加一個訊號（放在系統的標頭檔，多個系統都會發的就放 game_events.h），並在 cGame 的
+  `f_Answer...` 加上回應。
+- 新的區塊：用同樣方式建立新的系統（它所在的層決定它能持有什麼）。
+
+### 9.2 還沒做的
+
+- **樓層物件仍是 cGame 的 friend**（`cMapObject` 與它的種類會碰 cGame；[13](13_OPEN_DECISIONS.md) §1b）。
+- **戰鬥與 UI 各是一個類別**（分散在多個檔案）：它們的部分（`cBattleFx`、`cFoeRigs`、`cBattle3D`、`cHeroAttack`、`cGauntlet`；
+  選單、商店、標題）可以在其中變成各自的物件。
+- **系統拿到的是共用狀態的參考**，不是自己的一份：兩個系統仍可改同一個狀態（戰鬥與劇情都會寫玩家）。讓每個狀態只屬於一個
+  系統是下一步。
+- **只有 `cOverlays` 有單元測試**（`unit.overlays_test`）：其他系統都需要遊戲大部分的狀態才能建立。它們由情境測試。
+- **載入、存檔與情境執行器仍在 cGame**（計畫中的 `cGameAssets`、`cSaveSystem`、`cScenarioRunner`）。
+
+測試：Release 與 Debug 建置成功；changed-only 415 中選 2，全部通過（其一為 `unit.overlays_test`；其餘 267 個選中的測試在 `tests/test_switches.json` 中關閉）。walk、battle、menu、store、stage、stairs 情境（120 個，手動執行）搬移前後結果相同：77 通過，失敗的 43 個名稱完全相同（40 個 battle、`stage_from_save`、`stairs_multi_arrow`、`stairs_multi_open`；上一個 commit 時就已失敗）。`check_names.py` 0、`rename_types.py` 0。

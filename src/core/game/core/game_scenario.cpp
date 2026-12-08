@@ -75,50 +75,16 @@ bool cGame::f_StartScenario(const std::string& l_strPathIn, std::string& l_strEr
     return f_StartScenarioJson(l_jSc, l_oFile.parent_path().filename().string(), l_strError);
 }
 
-bool cGame::f_EnemyFromData(const std::string& l_strId, const nlohmann::json& l_jB, sEnemyInst& l_oEn) const {
-    auto l_itT = m_oData.m_mapEnemyTpl.find(l_strId);
-    if (l_itT == m_oData.m_mapEnemyTpl.end()) return false;
-    l_oEn = sEnemyInst{};
-    l_oEn.m_strId = l_strId; l_oEn.m_strName = m_oLocale.f_Field(l_itT->second[toms::field::g_pszName]);
-    l_oEn.m_iHp = l_jB.value(toms::field::g_pszHp, l_itT->second.value(toms::field::g_pszHp, 1)); l_oEn.m_iAtk = l_jB.value(toms::field::g_pszAtk, l_itT->second.value(toms::field::g_pszAtk, 0));
-    l_oEn.m_iDef = l_jB.value(toms::field::g_pszDef, l_itT->second.value(toms::field::g_pszDef, 0));
-    l_oEn.m_iExp = l_itT->second.value(toms::field::g_pszExp, 0); l_oEn.m_iGold = l_itT->second.value(toms::field::g_pszGold, 0);
-    l_oEn.m_iWeaponExp = std::max(0, l_itT->second.value(toms::field::g_pszWeaponExp, 1));
-    l_oEn.m_iX = l_oEn.m_iY = -1;   // not on the map: winning removes nothing
-    l_oEn.m_bBoss = l_itT->second.value(toms::field::g_pszBoss, false);
-    l_oEn.m_iAtkIntervalMs = l_jB.value(toms::field::g_pszAtkIntervalMs, l_itT->second.value(toms::field::g_pszAtkIntervalMs, 4000));
-    // the battle's rules for it (docs/gameplay/13), each overridable by the battle setup
-    const nlohmann::json& l_jTp = l_itT->second;
-    l_oEn.m_strMapId = l_strId;
-    {
-        const nlohmann::json l_jGrid = l_jB.value(toms::field::g_pszCellGrid, l_jTp.value(toms::field::g_pszCellGrid, nlohmann::json()));
-        if (l_jGrid.is_array() && l_jGrid.size() == 2 && l_jGrid[0].is_number_integer() && l_jGrid[1].is_number_integer()) {
-            l_oEn.m_iCellCols = std::clamp(l_jGrid[0].get<int>(), 1, toms::g_iCellMaxCount);
-            l_oEn.m_iCellRows = std::clamp(l_jGrid[1].get<int>(), 1, toms::g_iCellMaxCount / l_oEn.m_iCellCols);
-        }
-    }
-    l_oEn.m_strLook = l_jB.value(toms::field::g_pszLook, l_jTp.value(toms::field::g_pszLook, std::string("monster")));
-    l_oEn.m_vMoves = toms::f_MoveChoicesFromJson(l_jB.contains(toms::field::g_pszMoves) ? l_jB[toms::field::g_pszMoves] : l_jTp.value(toms::field::g_pszMoves, nlohmann::json::array()));
-    l_oEn.m_iBreakPoints = l_jB.value(toms::field::g_pszBreak, l_jTp.value(toms::field::g_pszBreak, 0));
-    l_oEn.m_jMp = l_jB.contains(toms::field::g_pszMp) ? l_jB[toms::field::g_pszMp] : l_jTp.value(toms::field::g_pszMp, nlohmann::json());
-    l_oEn.m_jEvents = l_jB.contains(toms::field::g_pszEvents) ? l_jB[toms::field::g_pszEvents] : l_jTp.value(toms::field::g_pszEvents, nlohmann::json::array());
-    if (m_oTower.m_oClimb.m_bOn && m_oTower.m_oClimb.m_bChallenge) {   // a challenge chapter: stronger monsters that pay more (docs/gameplay/27 §3.2)
-        l_oEn.m_iHp = std::max(1, (int)std::lround((float)l_oEn.m_iHp * m_oTower.m_oClimb.m_fHpX));
-        l_oEn.m_iAtk = (int)std::lround((float)l_oEn.m_iAtk * m_oTower.m_oClimb.m_fAtkX);
-        l_oEn.m_iGold = (int)std::lround((float)l_oEn.m_iGold * m_oTower.m_oClimb.m_fGoldX);
-    }
-    return true;
-}
 
 void cGame::f_ArenaNextFight() {
     if (m_oArena.m_vEnemies.empty()) { m_oArena.m_bOn = false; return; }
     sEnemyInst l_oEn;
     const std::string l_strId = m_oArena.m_vEnemies[m_oArena.m_nNext % m_oArena.m_vEnemies.size()];
     m_oArena.m_nNext++;
-    if (!f_EnemyFromData(l_strId, m_oArena.m_jOverrides, l_oEn)) { m_oArena.m_bOn = false; return; }
-    m_oPl.m_iHp = f_EffectiveMaxHp();   // every fight starts at full health
+    if (!m_oFloorRules.f_EnemyFromData(l_strId, m_oArena.m_jOverrides, l_oEn)) { m_oArena.m_bOn = false; return; }
+    m_oPl.m_iHp = m_oProgress.f_EffectiveMaxHp();   // every fight starts at full health
     m_oArena.m_iFights++;
-    f_StartCombat(l_oEn);
+    m_oBattleSys.f_StartCombat(l_oEn);
     m_oCs.m_strLog = f_TrParam(f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::ARENA_TEXT::g_pszSummary), toms::field::g_pszN, std::to_string(m_oArena.m_iFights)),
                              "w", std::to_string(m_oArena.m_iWins)), "l", std::to_string(m_oArena.m_iLosses));
 }
@@ -137,12 +103,12 @@ bool cGame::f_ArenaEndFight(bool l_bWon) {
         int l_iUses = 0;
         for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) l_iUses += l_oF.m_oEnemy.m_iWeaponExp;
         l_iUses = (int)std::lround(l_iUses * std::max(0.0f, l_jTr.value(toms::field::g_pszWeaponExp, 2.0f)));
-        f_GainExp(l_iExp);
-        f_AddWeaponExp(m_oGear.f_WeaponKey(), l_iUses);   // (past the next level: thrown away, docs/gameplay/30)
+        m_oProgress.f_GainExp(l_iExp);
+        m_oProgress.f_AddWeaponExp(m_oGear.f_WeaponKey(), l_iUses);   // (past the next level: thrown away, docs/gameplay/30)
         m_oArena.m_iExpGained += l_iExp;
         m_oArena.m_iWeaponExpGained += l_iUses;
         m_oCs.m_strLog = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::TRAINING_TEXT::g_pszWon), toms::field::g_pszExp, std::to_string(l_iExp)), toms::field::g_pszUses, std::to_string(l_iUses));
-        f_MarkProgressDirty();
+        m_oBus.f_Publish(toms::sProgressChanged{});
     }
     return true;
 }
@@ -160,9 +126,9 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
     // settings.json had saved it (docs/gameplay/29 §2), then its "viewMode" if it says one
     m_oGameplayDebug.f_Apply(l_jSc.value(toms::field::g_pszGameplayDebug, nlohmann::json::object()));
     if (!l_jSc.value(toms::field::g_pszGameplayDebug, nlohmann::json::object()).contains(toms::field::g_pszViewMode))
-        f_SetFirstPerson(false);   // a scenario is seen from above unless it says (the game's default is first person)
+        m_oWalkView.f_SetFirstPerson(false);   // a scenario is seen from above unless it says (the game's default is first person)
     if (l_jSc.contains(toms::field::g_pszViewMode))
-        f_SetFirstPerson(l_jSc.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);   // (docs/gameplay/29)
+        m_oWalkView.f_SetFirstPerson(l_jSc.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);   // (docs/gameplay/29)
     m_oScenario.m_fScenarioBattleSpeed = std::max(0.1f, l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszSpeed, 1.0f));
     if (l_jSc.value(toms::field::g_pszBattle3d, false)) m_oBView.m_bBattle3DAllowed = true;   // the battle on its 3D stage (docs/gameplay/21), as in normal play
     const nlohmann::json l_jTest = l_jSc.value(toms::field::g_pszTest, nlohmann::json::object());
@@ -201,10 +167,10 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
         int l_iPlaySec = 0;
         const fs::path l_oSave = l_jSc[toms::field::g_pszSave].get<std::string>();   // absolute (readScenarioJson)
         if (!toms::f_ReadSaveFile(l_oSave.string(), l_oM, l_oR, &l_iPlaySec)) return l_fnBad("cannot read the save " + l_oSave.string());
-        f_ApplyLoadedRun(l_oM, l_oR, /*slot=*/0, l_iPlaySec);
+        m_oUi.f_ApplyLoadedRun(l_oM, l_oR, /*slot=*/0, l_iPlaySec);
         m_oSave.m_bSlotReadOnly = true;
     } else {
-        f_NewGame(-1);
+        m_oUi.f_NewGame(-1);
     }
 
     // 2. The floor: a floor id (F04), a stage id, or a stage file next to the scenario.
@@ -241,7 +207,7 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
     // the starting weapon (the bow) equipped; "unarmed": true takes it off.
     const nlohmann::json l_jP = l_jSc.value(toms::field::g_pszPlayer, nlohmann::json::object());
     if (l_jP.value(toms::field::g_pszUnarmed, false)) m_oGear.f_Equipped().m_strWeaponId.clear();
-    for (const std::string& l_strId : f_Strings(l_jP, toms::field::g_pszGive)) f_DebugGive(l_strId);
+    for (const std::string& l_strId : f_Strings(l_jP, toms::field::g_pszGive)) m_oStory.f_DebugGive(l_strId);
     for (const std::string& l_strId : f_Strings(l_jP, toms::field::g_pszEquip))
         if (!f_DebugEquip(l_strId)) return l_fnBad("no equipment \"" + l_strId + "\" in data/items.json");
     if (l_jP.contains(toms::field::g_pszX)) m_oPl.m_iX = l_jP[toms::field::g_pszX].get<int>();
@@ -279,14 +245,14 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
         const nlohmann::json l_jB = l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object());
         const std::string l_strId = l_jB.value(toms::field::g_pszEnemy, std::string());
         sEnemyInst l_oEn;
-        if (!f_EnemyFromData(l_strId, l_jB, l_oEn)) return l_fnBad("no enemy \"" + l_strId + "\" in data/enemies.json");
+        if (!m_oFloorRules.f_EnemyFromData(l_strId, l_jB, l_oEn)) return l_fnBad("no enemy \"" + l_strId + "\" in data/enemies.json");
         // "party": the monsters beside it (ids, or {"enemy": id, ...overrides}; docs/gameplay/13 §4.6)
         std::vector<sEnemyInst> l_vParty;
         for (const auto& l_jM : l_jB.value(toms::field::g_pszParty, nlohmann::json::array())) {
             const nlohmann::json l_jO = l_jM.is_object() ? l_jM : nlohmann::json::object();
             const std::string l_strMid = l_jM.is_string() ? l_jM.get<std::string>() : l_jO.value(toms::field::g_pszEnemy, std::string());
             sEnemyInst l_oPm;
-            if (!f_EnemyFromData(l_strMid, l_jO, l_oPm)) return l_fnBad("no enemy \"" + l_strMid + "\" in data/enemies.json");
+            if (!m_oFloorRules.f_EnemyFromData(l_strMid, l_jO, l_oPm)) return l_fnBad("no enemy \"" + l_strMid + "\" in data/enemies.json");
             l_vParty.push_back(l_oPm);
         }
         m_oScenario.m_strPaceOverride = l_jB.value(toms::field::g_pszPace, std::string());   // "cooldown" / "stamina" (docs/gameplay/13 §6.3)
@@ -311,7 +277,7 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
         std::vector<sEnemyInst> l_vGuards;
         for (const std::string& l_strG : f_Strings(l_jB, toms::field::g_pszGauntlet)) {
             sEnemyInst l_oG;
-            if (f_EnemyFromData(l_strG, l_jB.value(toms::field::g_pszGuards, nlohmann::json::object()), l_oG)) l_vGuards.push_back(l_oG);
+            if (m_oFloorRules.f_EnemyFromData(l_strG, l_jB.value(toms::field::g_pszGuards, nlohmann::json::object()), l_oG)) l_vGuards.push_back(l_oG);
         }
         // "at": [x, y]: the fight is with the floor's monster on that tile (beaten: its tile clears, its linked events fire)
         if (l_jB.contains(toms::field::g_pszAt) && l_jB[toms::field::g_pszAt].is_array() && l_jB[toms::field::g_pszAt].size() == 2) {
@@ -320,10 +286,10 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
                 if (!l_oE.m_bConsumed && l_oE.m_iX == l_iAx && l_oE.m_iY == l_iAy) { l_oEn.m_iX = l_iAx; l_oEn.m_iY = l_iAy; l_oEn.m_strMapId = l_oE.m_strId; }
             if (l_oEn.m_strMapId.empty()) return l_fnBad("no monster on the tile \"at\"");
         }
-        if (!l_vGuards.empty()) f_StartGauntlet(l_oEn, l_vGuards);
-        else { f_EndGauntlet(); f_StartCombat(l_oEn, l_vParty); }
+        if (!l_vGuards.empty()) m_oBattleSys.f_StartGauntlet(l_oEn, l_vGuards);
+        else { m_oBattleSys.f_EndGauntlet(); m_oBattleSys.f_StartCombat(l_oEn, l_vParty); }
         if (l_jB.value(toms::field::g_pszSuper, false)) m_oCs.m_iSuperCharge = m_oRun.f_SuperMax();   // the ultimate ready (docs/gameplay/16 §6)
-        if (l_strS == toms::scene::g_pszBattleWon) f_FinishCombatWin();
+        if (l_strS == toms::scene::g_pszBattleWon) m_oBattleSys.f_FinishCombatWin();
     } else if (l_strS == "arena") {
         // the weapon test arena: "battle": { "enemies": [...] } (or "enemy"), fought in turn; the weapon is the
         // player's ("player": { "equip": [...] }; the starting bow unless "unarmed": true)
@@ -333,20 +299,20 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
         if (m_oArena.m_vEnemies.empty()) return l_fnBad("\"battle\": { \"enemies\": [...] } is missing");
         for (const std::string& l_strId : m_oArena.m_vEnemies) {
             sEnemyInst l_oProbe;
-            if (!f_EnemyFromData(l_strId, l_jB, l_oProbe)) return l_fnBad("no enemy \"" + l_strId + "\" in data/enemies.json");
+            if (!m_oFloorRules.f_EnemyFromData(l_strId, l_jB, l_oProbe)) return l_fnBad("no enemy \"" + l_strId + "\" in data/enemies.json");
         }
         m_oArena.m_jOverrides = l_jB;
         m_oArena.m_bOn = true;
         f_ArenaNextFight();
     } else if (l_strS == "miniGame") {   // a reward event (docs/gameplay/07 phase 6): "miniGame": "<id in data/minigames.json>"
-        f_OpenMiniGame(l_jSc.value(toms::field::g_pszMiniGame, std::string()));
+        m_oStory.f_OpenMiniGame(l_jSc.value(toms::field::g_pszMiniGame, std::string()));
         if (!m_oMiniGame.m_bOpen) return l_fnBad("no mini-game \"" + l_jSc.value(toms::field::g_pszMiniGame, std::string()) + "\" (data/minigames.json)");
     } else if (l_strS == "weaponTrial") {   // the start story (docs/gameplay/07 phase 3): the weapon master's dialogue
         if (l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).contains(toms::field::g_pszHp)) m_oTuning.m_oTutorial.m_jOverrides[toms::field::g_pszHp] = l_jSc[toms::field::g_pszBattle][toms::field::g_pszHp];   // a short tutorial fight
-        f_StartWeaponTrial();
+        m_oStory.f_StartWeaponTrial();
         // "tryWeapon": past the prologue and the weapon master, straight into the trial fight with that weapon
         const std::string l_strTry = l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszTryWeapon, std::string());
-        if (!l_strTry.empty()) f_TryWeapon(l_strTry);
+        if (!l_strTry.empty()) m_oStory.f_TryWeapon(l_strTry);
     } else if (l_strS == "dialogue") {
         const nlohmann::json l_jD = l_jSc.value(toms::field::g_pszDialogue, nlohmann::json::object());
         if (l_jD.contains(toms::field::g_pszFile)) {
@@ -355,41 +321,41 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
             if (!l_jData.is_object()) return l_fnBad("cannot read the dialogue " + l_oF.string());
             m_oDlg.m_strDlgNpc = l_jD.value(toms::field::g_pszId, l_oF.stem().string());
             m_oDlg.m_strDlgSpeaker.clear(); m_oDlg.m_strDlgTalkNpc.clear();
-            f_OpenDialogue(l_jData, eDlgMode::Plain);
+            m_oStory.f_OpenDialogue(l_jData, eDlgMode::Plain);
         } else {
             const std::string l_strId = l_jD.value(toms::field::g_pszId, std::string());
-            if (!f_ReadDialogue(l_strId).is_object()) return l_fnBad("no dialogue \"" + l_strId + "\" in data/dialogue/");
-            f_StartDialogue(l_strId);
+            if (!m_oStory.f_ReadDialogue(l_strId).is_object()) return l_fnBad("no dialogue \"" + l_strId + "\" in data/dialogue/");
+            m_oStory.f_StartDialogue(l_strId);
         }
-        if (l_jD.contains(toms::field::g_pszNode)) { m_oDlg.m_strDlgNode = l_jD[toms::field::g_pszNode].get<std::string>(); f_EnterNode(m_oDlg.m_strDlgNode); }   // its words too
+        if (l_jD.contains(toms::field::g_pszNode)) { m_oDlg.m_strDlgNode = l_jD[toms::field::g_pszNode].get<std::string>(); m_oStory.f_EnterNode(m_oDlg.m_strDlgNode); }   // its words too
     } else if (l_strS == toms::scene::g_pszTalk) {
         const std::string l_strNpc = l_jSc.value(toms::field::g_pszTalk, nlohmann::json::object()).value(toms::field::g_pszNpc, std::string());
         if (l_strNpc.empty()) return l_fnBad("\"talk\": { \"npc\": ... } is missing");
-        f_TalkTo(l_strNpc);
+        m_oStory.f_TalkTo(l_strNpc);
     } else if (l_strS == "store") {
         m_oShop.m_bStoreUnlocked = true;
         m_oShop.m_bStoreUnlockDlg = false;
-        f_OpenStore();
+        m_oUi.f_OpenStore();
     } else if (l_strS == "menu") {
         const nlohmann::json l_jMenu = l_jSc.value(toms::field::g_pszMenu, nlohmann::json::object());
         const std::string l_strTab = l_jMenu.value(toms::field::g_pszTab, std::string("status"));
         const int l_iI = f_MenuTabIndex(l_strTab);
         if (l_iI < 0) return l_fnBad("menu tab \"" + l_strTab + "\" (status, gear, items, events, cards, system)");
-        f_OpenPlayerMenu(l_iI);
+        m_oUi.f_OpenPlayerMenu(l_iI);
         // "page": "settings" opens the System tab's Settings page; "row": "downloadFormat" puts the cursor on its
         // first Download format row (the web, docs/engine/26 §4.6); "graphics" on the first Graphics row
         if (l_jMenu.value(toms::field::g_pszPage, std::string()) == "settings") {   // name-ok: the scenario's own word
             m_oMenuState.m_eInGameMenuPage = eInGameMenuPage::Settings;
             m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageIndex();
             if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDownloadFormat)
-                m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount;
+                m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageCount() + m_oUi.f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount;
             // "row": "graphics": the first Graphics row (docs/engine/27)
             if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszGraphics)
-                m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4;
+                m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageCount() + m_oUi.f_SettingsStyleRowCount() + 4;
         }
         // "row": "debug" (no page): the cursor on the System list's Debug: gameplay row (docs/gameplay/29 §2)
         if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDebug)
-            m_oMenuState.m_iInGameMenuSel = f_MainMenuRowIndex(eMainMenuRow::Debug);
+            m_oMenuState.m_iInGameMenuSel = m_oUi.f_MainMenuRowIndex(eMainMenuRow::Debug);
     } else if (l_strS == "saveLoad") {
         const nlohmann::json l_jSl = l_jSc.value(toms::field::g_pszSaveLoad, nlohmann::json::object());
         const std::string l_strMode = l_jSl.value(toms::field::g_pszMode, std::string("load"));
@@ -398,13 +364,13 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
             if (l_jN.is_number_integer()) {
                 m_oSave.m_iActiveSlot = l_jN.get<int>();
                 m_oSave.m_bSlotReadOnly = false;
-                f_SaveCurrentRun();
+                m_oUi.f_SaveCurrentRun();
             }
         m_oSave.m_iActiveSlot = 0;
-        f_OpenPlayerMenu((int)eMenuTab::System);
-        f_OpenSaveLoad(l_strMode == "save" ? 0 : l_strMode == "debug" ? 2 : 1);   // debug: the Debug tab (docs/engine/26 §4.5)
+        m_oUi.f_OpenPlayerMenu((int)eMenuTab::System);
+        m_oUi.f_OpenSaveLoad(l_strMode == "save" ? 0 : l_strMode == "debug" ? 2 : 1);   // debug: the Debug tab (docs/engine/26 §4.5)
     } else if (l_strS == "stageSelect") {
-        f_OpenStageSelect();
+        m_oUi.f_OpenStageSelect();
     } else if (l_strS == "stairsConfirm") {
         const nlohmann::json l_jC = l_jSc.value(toms::field::g_pszStairs, nlohmann::json::object());
         f_RequestStageTransition(l_jC.value(toms::field::g_pszTo, std::string("F02")), l_jC.value(toms::field::g_pszUp, true));
@@ -413,7 +379,7 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
     } else if (l_strS == "ending") {
         const std::string l_strId = l_jSc.value(toms::field::g_pszEnding, nlohmann::json::object()).value(toms::field::g_pszId, std::string());
         if (l_strId.empty()) return l_fnBad("\"ending\": { \"id\": ... } is missing");
-        f_TriggerEnding(l_strId);
+        m_oStory.f_TriggerEnding(l_strId);
     } else if (l_strS == toms::field::g_pszMain) {   // the main screen (docs/gameplay/27 §6)
         f_OpenMainScreen();
     } else if (l_strS == toms::field::g_pszClimb) {   // a climb: "climb": { "chapter", "stamina", "cleared": [ids before], "end": "died" | "cleared" }
@@ -421,15 +387,15 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
         for (const auto& l_jId : l_jC.value(toms::field::g_pszCleared, nlohmann::json::array()))
             if (l_jId.is_string()) m_oRun.f_SetFlag(std::string(toms::key_prefix::g_pszTowerCleared) + l_jId.get<std::string>());
         if (l_jC.contains(toms::field::g_pszStamina)) { m_oTower.m_oStamina.m_iNow = l_jC[toms::field::g_pszStamina].get<int>(); m_oTower.m_oStamina.m_llNextAt = 0; }
-        f_StartClimb(l_jC.value(toms::field::g_pszChapter, std::string("ch_01")));
+        m_oStory.f_StartClimb(l_jC.value(toms::field::g_pszChapter, std::string("ch_01")));
         if (!m_oTower.m_oClimb.m_bOn) return l_fnBad("the chapter could not be climbed (unknown, or not open yet)");
         const std::string l_strEnd = l_jC.value(toms::field::g_pszEnd, std::string());
-        if (l_strEnd == toms::field::g_pszCleared) f_ClimbCleared();
-        else if (l_strEnd == toms::field::g_pszGaveUp) f_ClimbGiveUp();   // the menu's "give up" (docs/gameplay/30 §5)
-        else if (!l_strEnd.empty()) f_ClimbDied();
+        if (l_strEnd == toms::field::g_pszCleared) m_oStory.f_ClimbCleared();
+        else if (l_strEnd == toms::field::g_pszGaveUp) m_oStory.f_ClimbGiveUp();   // the menu's "give up" (docs/gameplay/30 §5)
+        else if (!l_strEnd.empty()) m_oStory.f_ClimbDied();
     } else if (l_strS == "hub") {
         const std::string l_strLoc = l_jSc.value(toms::field::g_pszHub, nlohmann::json::object()).value(toms::field::g_pszLocation, std::string());
-        if (!f_ActivateHubLocation(l_strLoc)) return l_fnBad("hub location \"" + l_strLoc + "\" is unknown or locked");
+        if (!m_oStory.f_ActivateHubLocation(l_strLoc)) return l_fnBad("hub location \"" + l_strLoc + "\" is unknown or locked");
     } else {
         return l_fnBad("unknown scene \"" + l_strS + "\" (docs/gameplay/08_TEST_SCENARIOS.md lists them)");
     }
@@ -443,7 +409,7 @@ void cGame::f_StepScenarioActs() {
     for (const sScenarioAct& l_oA : m_oScenario.m_vScenarioActs)
         if (l_oA.m_iFrame == l_iFrame) {
             std::fprintf(stderr, "[scenario] act %s:%d @%d\n", l_oA.m_strName.c_str(), l_oA.m_iArg, l_iFrame);
-            f_UiEvent(l_oA.m_strName, l_oA.m_iArg);
+            m_oUi.f_UiEvent(l_oA.m_strName, l_oA.m_iArg);
         }
 }
 
@@ -454,7 +420,7 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
     auto l_fnFail = [&](const std::string& l_strWhy) { l_bOk = false; l_strOut += "\n  " + l_strWhy; };
     bool l_bShowing = false;
     if (l_strScene == toms::scene::g_pszTitle) l_bShowing = m_oTitle.f_IsOpen();
-    else if (l_strScene == toms::scene::g_pszStage) l_bShowing = !m_oTitle.f_IsOpen() && !f_ModalActive();
+    else if (l_strScene == toms::scene::g_pszStage) l_bShowing = !m_oTitle.f_IsOpen() && !m_oOverlays.f_ModalActive();
     else if (l_strScene == toms::scene::g_pszBattle) l_bShowing = m_oCs.m_bActive;
     else if (l_strScene == toms::scene::g_pszBattleWon) l_bShowing = m_oCs.m_bWon;
     else if (l_strScene == "arena") l_bShowing = m_oArena.m_bOn && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0);
@@ -466,9 +432,9 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
     else if (l_strScene == "stageSelect") l_bShowing = m_oTravel.m_bStageSelectOpen;
     else if (l_strScene == "stairsConfirm") l_bShowing = m_oTravel.m_bStairsConfirmOpen;
     else if (l_strScene == "notice") l_bShowing = !m_oTravel.m_vNotices.empty();
-    else if (l_strScene == "ending") l_bShowing = f_EndingActive();
+    else if (l_strScene == "ending") l_bShowing = m_oOverlays.f_EndingActive();
     else if (l_strScene == "hub") l_bShowing = m_oDlg.m_bInDialogue;
-    else if (l_strScene == toms::field::g_pszMain) l_bShowing = f_MainOpen();
+    else if (l_strScene == toms::field::g_pszMain) l_bShowing = m_oOverlays.f_MainOpen();
     else if (l_strScene == toms::field::g_pszClimb) l_bShowing = m_oTower.m_oClimb.m_bOn || m_oTower.m_oTally.m_bOpen;
     if (!l_bShowing) l_fnFail("the scene \"" + l_strScene + "\" is not showing");
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMenuTab)) {
@@ -482,8 +448,8 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
     l_fnNum("gold", m_oPl.m_iGold); l_fnNum("hp", m_oPl.m_iHp); l_fnNum("lv", m_oPl.m_iLv); l_fnNum("crystals", m_oPl.m_iCrystals);
     l_fnNum("arenaFights", m_oArena.m_iFights); l_fnNum("arenaWins", m_oArena.m_iWins);
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadRows) &&   // how many Download format rows Settings shows
-        m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>() != f_SettingsDownloadRowCount())
-        l_fnFail("Settings shows " + std::to_string(f_SettingsDownloadRowCount()) + " download format rows, expected " +
+        m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>() != m_oFileGate.f_SettingsDownloadRowCount())
+        l_fnFail("Settings shows " + std::to_string(m_oFileGate.f_SettingsDownloadRowCount()) + " download format rows, expected " +
                  std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>()));
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadFormat)) {   // the saved Settings > Download format
         const toms::sGameSettings l_oSaved = toms::f_LoadGameSettings(toms::f_SettingsPath());
@@ -523,9 +489,9 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
         for (const toms::sStairLink& l_oL : m_oSt.m_vStairs) if (l_oL.m_bUp) { l_pUp = &l_oL; break; }
         const bool l_bWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszStairUpLocked].get<bool>();
         if (!l_pUp) l_fnFail("the floor has no stair up");
-        else if (f_StairLocked(*l_pUp) != l_bWant) l_fnFail(std::string("the stair up is ") + (l_bWant ? "open, expected locked" : "locked, expected open"));
+        else if (m_oFloorRules.f_StairLocked(*l_pUp) != l_bWant) l_fnFail(std::string("the stair up is ") + (l_bWant ? "open, expected locked" : "locked, expected open"));
         if (l_pUp && m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszStairUpMarked) &&
-            f_StairJustOpened(m_oSt.m_strId, *l_pUp) != m_oScenario.m_jScenarioExpect[toms::field::g_pszStairUpMarked].get<bool>())
+            m_oFloorRules.f_StairJustOpened(m_oSt.m_strId, *l_pUp) != m_oScenario.m_jScenarioExpect[toms::field::g_pszStairUpMarked].get<bool>())
             l_fnFail(std::string("the stair up is ") + (m_oScenario.m_jScenarioExpect[toms::field::g_pszStairUpMarked].get<bool>() ? "not marked" : "marked") + " with the arrow");
     }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszEquipped) && m_oGear.f_Equipped().m_strWeaponId != m_oScenario.m_jScenarioExpect[toms::field::g_pszEquipped].get<std::string>())
@@ -548,16 +514,16 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszTutorialStep) && m_oArena.m_iTutorialStep != m_oScenario.m_jScenarioExpect[toms::field::g_pszTutorialStep].get<int>())
         l_fnFail("the tutorial is at step " + std::to_string(m_oArena.m_iTutorialStep) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszTutorialStep].get<int>()));
     if (m_oScenario.m_jScenarioExpect.value(toms::field::g_pszTutorialHowTo, false)) {   // the tutorial box teaches the weapon (weapon_trial.json howTo)
-        const toms::sTutorialStep* l_pStep = f_TutorialStepNow();
-        const std::string l_strHow = f_TrialHowTo(m_oGear.f_WeaponKey());
-        if (l_strHow.empty() || !l_pStep || f_TutorialText(*l_pStep).find(l_strHow) == std::string::npos)
+        const toms::sTutorialStep* l_pStep = m_oBattleSys.f_TutorialStepNow();
+        const std::string l_strHow = m_oStory.f_TrialHowTo(m_oGear.f_WeaponKey());
+        if (l_strHow.empty() || !l_pStep || m_oUi.f_TutorialText(*l_pStep).find(l_strHow) == std::string::npos)
             l_fnFail("the tutorial does not teach \"" + m_oGear.f_WeaponKey() + "\" (data/weapon_trial.json howTo)");
     }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszTutorialTextHas)) {   // the tutorial box's words hold this (a text key: its words now)
-        const toms::sTutorialStep* l_pStep = f_TutorialStepNow();
+        const toms::sTutorialStep* l_pStep = m_oBattleSys.f_TutorialStepNow();
         const std::string l_strGiven = m_oScenario.m_jScenarioExpect[toms::field::g_pszTutorialTextHas].get<std::string>();
         const std::string l_strWant = m_oLocale.f_Has(l_strGiven) ? m_oLocale.f_Tr(l_strGiven) : l_strGiven;
-        const std::string l_strText = l_pStep ? f_TutorialText(*l_pStep) : std::string();
+        const std::string l_strText = l_pStep ? m_oUi.f_TutorialText(*l_pStep) : std::string();
         if (l_strText.find(l_strWant) == std::string::npos) l_fnFail("the tutorial says \"" + l_strText + "\", not \"" + l_strWant + "\"");
     }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszEnding) && m_strActiveEndingId != m_oScenario.m_jScenarioExpect[toms::field::g_pszEnding].get<std::string>())   // the ending shown (23 §6)
@@ -590,7 +556,7 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszBackdrop) && !(m_spBackdrop && m_oBView.m_strBackdropAnim == m_oScenario.m_jScenarioExpect[toms::field::g_pszBackdrop].get<std::string>()))
         l_fnFail("the battle's background is \"" + m_oBView.m_strBackdropAnim + "\", expected " + m_oScenario.m_jScenarioExpect[toms::field::g_pszBackdrop].get<std::string>());
     if (m_oScenario.m_jScenarioExpect.value(toms::field::g_pszStage3d, false)) {   // the 3D stage is drawn and the fighters stand on it (docs/gameplay/21 §4.3)
-        const glm::vec4 l_v4H = f_FighterBox(-1), l_v4M = f_FighterBox(0);
+        const glm::vec4 l_v4H = m_oBattleSys.f_FighterBox(-1), l_v4M = m_oBattleSys.f_FighterBox(0);
         if (!m_oBView.m_bBattle3DOn) l_fnFail("no 3D stage (battle.json stages3d for this floor, mesh shaders, the files)");
         else if (!(l_v4H.w > l_v4M.w && l_v4H.y + l_v4H.w > l_v4M.y + l_v4M.w))
             l_fnFail("the hero should stand nearer than the monster: hero box " + std::to_string((int)l_v4H.w) + " px tall, feet at " +
@@ -715,8 +681,8 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
         const nlohmann::json& l_jT = m_oScenario.m_jScenarioExpect[toms::field::g_pszTower];
         if (l_jT.contains(toms::field::g_pszClimb) && l_jT[toms::field::g_pszClimb].get<bool>() != m_oTower.m_oClimb.m_bOn)
             l_fnFail(std::string("a climb is ") + (m_oTower.m_oClimb.m_bOn ? "on" : "off"));
-        if (l_jT.contains(toms::field::g_pszMain) && l_jT[toms::field::g_pszMain].get<bool>() != f_MainOpen())
-            l_fnFail(std::string("the main screen is ") + (f_MainOpen() ? "open" : "closed"));
+        if (l_jT.contains(toms::field::g_pszMain) && l_jT[toms::field::g_pszMain].get<bool>() != m_oOverlays.f_MainOpen())
+            l_fnFail(std::string("the main screen is ") + (m_oOverlays.f_MainOpen() ? "open" : "closed"));
         if (l_jT.contains(toms::field::g_pszEnd)) {
             const std::string l_strWant = l_jT[toms::field::g_pszEnd].get<std::string>();
             const std::string l_strHave = !m_oTower.m_oTally.m_bOpen ? std::string() : m_oTower.m_oTally.m_bCleared ? std::string(toms::field::g_pszCleared)
@@ -724,7 +690,7 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
             if (l_strHave != l_strWant) l_fnFail("the tally is \"" + l_strHave + "\", expected \"" + l_strWant + "\"");
         }
         for (const auto& l_jId : l_jT.value(toms::field::g_pszCleared, nlohmann::json::array()))
-            if (l_jId.is_string() && !f_ChapterCleared(l_jId.get<std::string>())) l_fnFail("chapter " + l_jId.get<std::string>() + " is not cleared");
+            if (l_jId.is_string() && !m_oStory.f_ChapterCleared(l_jId.get<std::string>())) l_fnFail("chapter " + l_jId.get<std::string>() + " is not cleared");
         if (l_jT.contains(toms::field::g_pszMainConfirm) && l_jT[toms::field::g_pszMainConfirm].get<bool>() != !m_oMain.f_Confirm().empty())   // "challenge it?" (30 §4)
             l_fnFail(std::string("the chapter's confirm is ") + (m_oMain.f_Confirm().empty() ? "closed" : "open"));
         if (l_jT.contains(toms::field::g_pszMainPanel) && l_jT[toms::field::g_pszMainPanel].get<int>() != (int)m_oMain.f_Panel())
@@ -742,13 +708,13 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszGrade) && (!m_oCs.m_oResult.m_bValid || m_oCs.m_oResult.m_strGrade != m_oScenario.m_jScenarioExpect[toms::field::g_pszGrade].get<std::string>()))
         l_fnFail("the result's grade is " + (m_oCs.m_oResult.m_bValid ? m_oCs.m_oResult.m_strGrade : std::string("(no result)")) + ", expected " +
              m_oScenario.m_jScenarioExpect[toms::field::g_pszGrade].get<std::string>());   // docs/gameplay/15 §3.6
-    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszPace) && f_BattlePace() != m_oScenario.m_jScenarioExpect[toms::field::g_pszPace].get<std::string>())
-        l_fnFail("the pace is " + f_BattlePace() + ", expected " + m_oScenario.m_jScenarioExpect[toms::field::g_pszPace].get<std::string>());
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszPace) && m_oBattleSys.f_BattlePace() != m_oScenario.m_jScenarioExpect[toms::field::g_pszPace].get<std::string>())
+        l_fnFail("the pace is " + m_oBattleSys.f_BattlePace() + ", expected " + m_oScenario.m_jScenarioExpect[toms::field::g_pszPace].get<std::string>());
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszTarget) && m_oCs.m_iTarget != m_oScenario.m_jScenarioExpect[toms::field::g_pszTarget].get<int>())
         l_fnFail("the target is monster " + std::to_string(m_oCs.m_iTarget) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszTarget].get<int>()));
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszBattleAnim) && m_oBView.m_strBattleRigState != m_oScenario.m_jScenarioExpect[toms::field::g_pszBattleAnim].get<std::string>())
         l_fnFail("the battle picture shows \"" + m_oBView.m_strBattleRigState + "\", expected \"" + m_oScenario.m_jScenarioExpect[toms::field::g_pszBattleAnim].get<std::string>() + "\"");
-    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszCondition) && !f_Holds(m_oScenario.m_jScenarioExpect[toms::field::g_pszCondition]))
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszCondition) && !m_oStory.f_Holds(m_oScenario.m_jScenarioExpect[toms::field::g_pszCondition]))
         l_fnFail("the condition " + m_oScenario.m_jScenarioExpect[toms::field::g_pszCondition].dump() + " does not hold");
     l_strReport = "[scenario] " + m_oScenario.m_strScenarioName + ": " + (l_bOk ? "ok (" + l_strScene + ")" : "FAILED" + l_strOut);
     return l_bOk;
