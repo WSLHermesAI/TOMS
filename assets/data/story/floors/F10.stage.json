@@ -10,7 +10,7 @@
   "height": 19,
   "legend": {
     "N": "monster:murkitten",
-    "X": "monster:chronoknight",
+    "X": "monster:thornveil",
     "#": "wall",
     ".": "floor",
     "@": "player_start",

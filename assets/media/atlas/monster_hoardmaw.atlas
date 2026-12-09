@@ -1,0 +1,9 @@
+monster_hoardmaw.png
+size: 2048, 339
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+hoardmaw_top
+  bounds: 2, 2, 620, 335
+hoardmaw_body
+  bounds: 624, 2, 620, 306

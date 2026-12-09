@@ -17,7 +17,7 @@
       "id": "b_ch_05_boss",
       "kind": "boss",
       "floor": "F25",
-      "enemyId": "grey_mask"
+      "enemyId": "hoardmaw"
     }
   ],
   "grants": {

@@ -32,5 +32,10 @@
   "ground_pound": { "kind": "heavy", "damage": 1.6, "chargeMs": 2200, "guardPlay": "guard_mash", "text": "battle.intent.ground_pound" },
   "boss_near": { "kind": "strike", "damage": 1.2, "chargeMs": 2800, "shape": "near", "text": "battle.intent.boss_near" },
   "boss_line": { "kind": "strike", "damage": 1.3, "chargeMs": 2400, "shape": "line", "text": "battle.intent.boss_line" },
-  "boss_fan":  { "kind": "strike", "damage": 1.5, "chargeMs": 3200, "shape": "fan", "text": "battle.intent.boss_fan" }
+  "boss_fan":  { "kind": "strike", "damage": 1.5, "chargeMs": 3200, "shape": "fan", "text": "battle.intent.boss_fan" },
+  "gearjaw_barrage": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "line", "text": "battle.intent.gearjaw_barrage" },
+  "thornveil_bramble": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.thornveil_bramble" },
+  "hexwhisker_masque": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "near", "text": "battle.intent.hexwhisker_masque" },
+  "cragmaul_quake": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.cragmaul_quake" },
+  "hoardmaw_avalanche": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "line", "text": "battle.intent.hoardmaw_avalanche" }
 }

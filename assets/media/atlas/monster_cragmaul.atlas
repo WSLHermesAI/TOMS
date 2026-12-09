@@ -1,0 +1,9 @@
+monster_cragmaul.png
+size: 2048, 378
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+cragmaul_top
+  bounds: 2, 2, 520, 304
+cragmaul_body
+  bounds: 524, 2, 520, 374

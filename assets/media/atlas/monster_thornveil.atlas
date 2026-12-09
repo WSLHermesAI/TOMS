@@ -1,0 +1,9 @@
+monster_thornveil.png
+size: 2048, 390
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+thornveil_top
+  bounds: 2, 2, 522, 292
+thornveil_body
+  bounds: 526, 2, 522, 386

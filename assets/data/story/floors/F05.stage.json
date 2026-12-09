@@ -10,7 +10,7 @@
   "height": 18,
   "legend": {
     "N": "monster:mittenpip",
-    "X": "monster:gravewarden",
+    "X": "monster:gearjaw",
     "#": "wall",
     ".": "floor",
     "@": "player_start",

@@ -19,11 +19,11 @@
     "why": "他是封印的源頭；不擊敗他，安穩之星永不重啟。但他也是師兄——十條結局取決於你如何面對這件事。"
   },
   "chapters": [
-    { "id": "ch_01", "title": "燃燒的村莊", "seal": "memory",   "floors": "F01-F05", "bossFloor": "F05", "bossStage": "stage01", "boss": "gravewarden" },
-    { "id": "ch_02", "title": "森林小徑", "seal": "qi",       "floors": "F06-F10", "bossFloor": "F10", "bossStage": "stage02", "boss": "chronoknight" },
-    { "id": "ch_03", "title": "謊言之門", "seal": "daoji",  "floors": "F11-F15", "bossFloor": "F15", "bossStage": "stage03", "boss": "grimoox_warden" },
-    { "id": "ch_04", "title": "沉睡者", "seal": "jindan", "floors": "F16-F20", "bossFloor": "F20", "bossStage": "stage04", "boss": "buried_colossus" },
-    { "id": "ch_05", "title": "收集者軍營", "seal": "soul",   "floors": "F21-F25", "bossFloor": "F25", "bossStage": "stage05", "boss": "grey_mask" },
+    { "id": "ch_01", "title": "燃燒的村莊", "seal": "memory",   "floors": "F01-F05", "bossFloor": "F05", "bossStage": "stage01", "boss": "gearjaw" },
+    { "id": "ch_02", "title": "森林小徑", "seal": "qi",       "floors": "F06-F10", "bossFloor": "F10", "bossStage": "stage02", "boss": "thornveil" },
+    { "id": "ch_03", "title": "謊言之門", "seal": "daoji",  "floors": "F11-F15", "bossFloor": "F15", "bossStage": "stage03", "boss": "hexwhisker" },
+    { "id": "ch_04", "title": "沉睡者", "seal": "jindan", "floors": "F16-F20", "bossFloor": "F20", "bossStage": "stage04", "boss": "cragmaul" },
+    { "id": "ch_05", "title": "收集者軍營", "seal": "soul",   "floors": "F21-F25", "bossFloor": "F25", "bossStage": "stage05", "boss": "hoardmaw" },
     { "id": "ch_06", "title": "神殿", "seal": "yuanying", "floors": "F26-F30", "bossFloor": "F30", "bossStage": "stage04", "boss": "sanctum_warden" },
     { "id": "ch_07", "title": "最後的抉擇", "seal": "fire", "floors": "F31-F35", "bossFloor": "F35", "bossStage": "stage05", "boss": "hollow_god" },
     { "id": "ch_08", "title": "第七次鐘聲", "seal": "shenshi",  "floors": "F50-F56", "bossFloor": "F56", "bossStage": "stage08", "boss": "bell_warden" },

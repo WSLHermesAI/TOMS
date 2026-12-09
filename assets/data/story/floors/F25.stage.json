@@ -28,7 +28,7 @@
     "A": "monster:mummy",
     "C": "monster:zombie",
     "H": "monster:grave_rat",
-    "X": "monster:grey_mask",
+    "X": "monster:hoardmaw",
     "R": "event:ev_c5_unmask"
   },
   "tiles": [

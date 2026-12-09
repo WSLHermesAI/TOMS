@@ -64,7 +64,7 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_fCamZoom = 1.0f; m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = 0; m_oCs.m_iCamOn = -1; m_oCs.m_strCamMove.clear(); m_oCs.m_fCamPan = 0.0f;
     m_oCs.m_iHeroDownMs = 0;
     m_oCs.m_iBossIntroMs = m_oCs.m_iBossIntroMsMax = 0;
-    m_oCs.m_iHeroIntroMs = m_oCs.m_iHeroIntroMsMax = 0; m_oCs.m_iIntroOwner = -1; m_oCs.m_iIntroFoeFire = -1; m_oAttackMoment.f_Clear(); m_oCs.m_iMomentOutcome = -1; m_oCs.m_fMomentDamage = 1.0f;
+    m_oCs.m_iHeroIntroMs = m_oCs.m_iHeroIntroMsMax = 0; m_oCs.m_iIntroOwner = -1; m_oCs.m_iIntroFoeFire = -1; m_oAttackMoment.f_Clear(); m_oCs.m_iMomentOutcome = -1; m_oCs.m_fMomentDamage = 1.0f; m_oCs.m_strMomentClip.clear();
     m_oCs.m_iBossIntroFoe = -1; m_oCs.m_iBossIntroWaitMs = m_oCs.m_iBossIntroFrames = 0;
     m_oCs.m_iRevealMs = m_oCs.m_iRevealMsMax = 0; m_oCs.m_iRevealFoe = -1;
     m_oCs.m_oResult = sCombatState::sResult{};

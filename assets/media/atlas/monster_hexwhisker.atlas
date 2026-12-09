@@ -1,0 +1,9 @@
+monster_hexwhisker.png
+size: 2048, 378
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+hexwhisker_top
+  bounds: 2, 2, 491, 304
+hexwhisker_body
+  bounds: 495, 2, 491, 374

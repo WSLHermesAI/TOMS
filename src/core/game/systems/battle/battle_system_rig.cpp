@@ -24,7 +24,9 @@ void toms::cBattleSystem::f_FoeLook(int l_iFoe, const std::string& l_strState) {
         f_PlayFoeSound(l_iFoe, l_pLs->m_strSound);   // (bound to it, as its particles)
         if (!l_pLs->m_strFx.empty()) f_PlayBattleFx(l_pLs->m_strFx, l_iFoe);
     }
-    if (l_strState != toms::state::g_pszIdle && l_iFoe < (int)m_oBView.m_vFoeRigs.size()) m_oBView.m_vFoeRigs[(size_t)l_iFoe].m_strRequest = l_strState;
+    // an attack in its beat with its own clip (enemies.json "attacks" "clip": a boss's three attacks, each its animation)
+    const std::string l_strRig = l_strState == toms::state::g_pszAttack && !m_oCs.m_strMomentClip.empty() ? m_oCs.m_strMomentClip : l_strState;
+    if (l_strState != toms::state::g_pszIdle && l_iFoe < (int)m_oBView.m_vFoeRigs.size()) m_oBView.m_vFoeRigs[(size_t)l_iFoe].m_strRequest = l_strRig;
 }
 
 void toms::cBattleSystem::f_PlayerLook(const std::string& l_strState) {
@@ -320,7 +322,10 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
     const toms::sLookState* l_pLs = m_oTuning.m_oLooks.f_Find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook, l_strState);
     const std::string l_strClip = l_pLs && !l_pLs->m_strClip.empty() ? l_pLs->m_strClip : l_strState;
     // a look without the special attack's clips: "power" plays its "special", "charge" its idle
-    const std::string l_strFallback = l_strState == toms::state::g_pszPower ? toms::state::g_pszSpecial : l_strState == toms::state::g_pszCharge ? toms::state::g_pszIdle : std::string();
+    // ...and an attack's own clip ("attack_slash") its shared "attack"
+    const bool l_bOwnAttack = l_strState != toms::state::g_pszAttack && l_strState.rfind(toms::state::g_pszAttack, 0) == 0;
+    const std::string l_strFallback = l_strState == toms::state::g_pszPower ? toms::state::g_pszSpecial : l_strState == toms::state::g_pszCharge ? toms::state::g_pszIdle
+                                    : l_bOwnAttack ? toms::state::g_pszAttack : std::string();
     // A monster borrowing another's look (enemies.json "look": "astrowl" on the sanctum_warden) finds the look's own
     // clips ("idle_astrowl"): without that it played nothing and stood invisible.
     const std::string& l_strLook = m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook;
@@ -329,7 +334,7 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
                (!l_strLook.empty() && l_strLook != l_strId && l_oFr.m_upView->f_Play(l_strName + "_" + l_strLook, true)) ||
                l_oFr.m_upView->f_Play(l_strName, true);
     };
-    if (l_fnPlay(l_strClip) || l_oFr.m_upView->f_Play(l_strState, true) || (!l_strFallback.empty() && l_fnPlay(l_strFallback)))
+    if (l_fnPlay(l_strClip) || (!l_bOwnAttack && l_oFr.m_upView->f_Play(l_strState, true)) || (!l_strFallback.empty() && l_fnPlay(l_strFallback)))
         l_oFr.m_strClip = l_oFr.m_upView->f_Clip();
     else
         l_oFr.m_upView->f_Stop();

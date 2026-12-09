@@ -183,6 +183,7 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
     // (a monster attack's beat: cGame::m_oAttackMoment, toms::cAttackMoment)
     int m_iMomentOutcome = -1;                       // f_ResolveEnemyClockFire: the beat's answer (as Moment::m_iOutcome)
     float m_fMomentDamage = 1.0f;                    // ...and its share of the damage (move: the waves not dodged)
+    std::string m_strMomentClip;                     // ...and its attack's own clip (enemies.json "attacks" "clip"; empty: "attack")
     int m_iRevealMs = 0, m_iRevealMsMax = 0, m_iRevealFoe = -1;   // a boss's arrival: dark, then its colours come, then its banner
     int m_iTravelMs = 0, m_iTravelMsMax = 0;   // a boss sequence: the stage travelling to the next monster (everything waits)
     int m_iBossIntroMs = 0, m_iBossIntroMsMax = 0;   // a boss's introduction (f_StartBossIntro): time left; everything waits the same way

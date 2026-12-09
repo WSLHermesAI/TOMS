@@ -1483,5 +1483,290 @@
     "intro": true,
     "big": true,
     "_boss": "chapter 5's boss, F25 (the story revamp, docs/gameplay/23 §4): the Collectors' captain, Bran; the Chronoknight's look for now"
+  },
+  "gearjaw": {
+    "attacks": [{"pose": "sweep_high", "answer": "dodge", "dodge": "down", "clip": "attack_slash", "chance": 35}, {"pose": "cast", "answer": "move", "waves": 3, "clip": "attack_bolt", "chance": 30}, {"pose": "slam", "answer": "guard", "noDodge": true, "clip": "attack_stomp", "chance": 35}],
+    "bossTier": "stage",
+    "name": {
+      "zh_TW": "齒顎哨兵",
+      "en": "Gearjaw Sentinel",
+      "zh_CN": "齿颚哨兵",
+      "ja": "ギアジョー・セントリー",
+      "ko": "기어조 파수기",
+      "es": "Centinela Engranaje"
+    },
+    "sprite": "m_gearjaw.png",
+    "look": "gearjaw",
+    "hp": 320,
+    "body": 4,
+    "atk": 28,
+    "def": 4,
+    "exp": 38,
+    "weaponExp": 5,
+    "drops": [
+      {
+        "item": "mat_bowstring",
+        "chance": 1.0
+      },
+      {
+        "item": "mat_eagle_feather",
+        "chance": 0.5
+      }
+    ],
+    "gold": 30,
+    "break": 12,
+    "atk_interval_ms": 2400,
+    "mp": {
+      "max": 100,
+      "start": 50,
+      "regen": 5,
+      "specialCost": 50
+    },
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "gearjaw_barrage",
+        "chance": 30
+      }
+    ],
+    "guardsStairs": true,
+    "intro": true,
+    "big": true,
+    "_boss": "F05's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of gravewarden): a war machine (the owner's reference: a golden war robot): cleavers, bolt launchers, a stomp; its own special gearjaw_barrage and three attacks, each its own clip (attack_<style>_gearjaw, tools/art/make_monster_rig.py)"
+  },
+  "thornveil": {
+    "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_thrust", "chance": 35}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "clip": "attack_sweep", "chance": 35}, {"pose": "slam", "answer": "guard", "noDodge": true, "clip": "attack_chop", "chance": 30}],
+    "bossTier": "stage",
+    "name": {
+      "zh_TW": "荊幕騎士",
+      "en": "Thornveil Knight",
+      "zh_CN": "荆幕骑士",
+      "ja": "ソーンヴェイル・ナイト",
+      "ko": "가시장막 기사",
+      "es": "Caballero Velo de Espinas"
+    },
+    "sprite": "m_thornveil.png",
+    "look": "thornveil",
+    "hp": 450,
+    "body": 4,
+    "atk": 35,
+    "def": 6,
+    "exp": 54,
+    "weaponExp": 6,
+    "drops": [
+      {
+        "item": "mat_bowstring",
+        "chance": 1.0
+      },
+      {
+        "item": "mat_eagle_feather",
+        "chance": 0.5
+      }
+    ],
+    "gold": 46,
+    "break": 13,
+    "atk_interval_ms": 2400,
+    "mp": {
+      "max": 110,
+      "start": 55,
+      "regen": 6,
+      "specialCost": 50
+    },
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "thornveil_bramble",
+        "chance": 30
+      }
+    ],
+    "guardsStairs": true,
+    "intro": true,
+    "big": true,
+    "_boss": "F10's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of chronoknight): a dark knight (the owner's reference: a caped knight with a polearm): a glaive thrust, a low sweep, an overhead chop; its own special thornveil_bramble and three attacks, each its own clip (attack_<style>_thornveil, tools/art/make_monster_rig.py)"
+  },
+  "hexwhisker": {
+    "attacks": [{"pose": "cast", "answer": "move", "waves": 4, "clip": "attack_cards", "chance": 35}, {"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_bonk", "chance": 35}, {"pose": "cast", "answer": "shape", "shape": "circle", "clip": "attack_hex", "chance": 30}],
+    "bossTier": "stage",
+    "name": {
+      "zh_TW": "咒鬚術士",
+      "en": "Hexwhisker",
+      "zh_CN": "咒须术士",
+      "ja": "ヘクスウィスカー",
+      "ko": "헥스위스커",
+      "es": "Bigotehechizo"
+    },
+    "sprite": "m_hexwhisker.png",
+    "look": "hexwhisker",
+    "hp": 500,
+    "body": 4,
+    "atk": 38,
+    "def": 6,
+    "exp": 56,
+    "weaponExp": 5,
+    "drops": [
+      {
+        "item": "mat_bowstring",
+        "chance": 1.0
+      },
+      {
+        "item": "mat_eagle_feather",
+        "chance": 0.5
+      }
+    ],
+    "gold": 48,
+    "break": 11,
+    "atk_interval_ms": 2400,
+    "mp": {
+      "max": 130,
+      "start": 70,
+      "regen": 8,
+      "specialCost": 50
+    },
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "hexwhisker_masque",
+        "chance": 30
+      }
+    ],
+    "guardsStairs": true,
+    "intro": true,
+    "big": true,
+    "_boss": "F15's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of grimoox_warden): a robed sorcerer (the owner's reference: a caped goblin sorcerer): thrown cards, a staff bonk, a hex to draw away; its own special hexwhisker_masque and three attacks, each its own clip (attack_<style>_hexwhisker, tools/art/make_monster_rig.py)"
+  },
+  "cragmaul": {
+    "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_punch", "chance": 35}, {"pose": "slam", "answer": "guard", "noDodge": true, "clip": "attack_smash", "chance": 35}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "clip": "attack_sweep", "chance": 30}],
+    "bossTier": "stage",
+    "name": {
+      "zh_TW": "碎岩巨鬼",
+      "en": "Cragmaul",
+      "zh_CN": "碎岩巨鬼",
+      "ja": "クラッグモール",
+      "ko": "크래그몰",
+      "es": "Machacarrocas"
+    },
+    "sprite": "m_cragmaul.png",
+    "look": "cragmaul",
+    "hp": 620,
+    "body": 5,
+    "atk": 43,
+    "def": 8,
+    "exp": 74,
+    "weaponExp": 5,
+    "drops": [
+      {
+        "item": "mat_bowstring",
+        "chance": 1.0
+      },
+      {
+        "item": "mat_eagle_feather",
+        "chance": 0.5
+      }
+    ],
+    "gold": 60,
+    "break": 11,
+    "atk_interval_ms": 2400,
+    "mp": {
+      "max": 130,
+      "start": 70,
+      "regen": 7,
+      "specialCost": 50
+    },
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "cragmaul_quake",
+        "chance": 30
+      }
+    ],
+    "guardsStairs": true,
+    "intro": true,
+    "big": true,
+    "_boss": "F20's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of buried_colossus): a horned brute (the owner's reference: a blue horned brawler): a punch, a two-fisted smash, a low sweep; its own special cragmaul_quake and three attacks, each its own clip (attack_<style>_cragmaul, tools/art/make_monster_rig.py)"
+  },
+  "hoardmaw": {
+    "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_chomp", "chance": 35}, {"pose": "cast", "answer": "move", "waves": 4, "clip": "attack_coins", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "clip": "attack_chain", "chance": 35}],
+    "bossTier": "stage",
+    "name": {
+      "zh_TW": "貪寶獸",
+      "en": "Hoardmaw",
+      "zh_CN": "贪宝兽",
+      "ja": "ホードモウ",
+      "ko": "호드모",
+      "es": "Fauces del Tesoro"
+    },
+    "sprite": "m_hoardmaw.png",
+    "look": "hoardmaw",
+    "hp": 720,
+    "body": 5,
+    "atk": 47,
+    "def": 9,
+    "exp": 92,
+    "weaponExp": 6,
+    "drops": [
+      {
+        "item": "mat_bowstring",
+        "chance": 1.0
+      },
+      {
+        "item": "mat_eagle_feather",
+        "chance": 0.5
+      }
+    ],
+    "gold": 120,
+    "break": 13,
+    "atk_interval_ms": 2400,
+    "mp": {
+      "max": 140,
+      "start": 80,
+      "regen": 8,
+      "specialCost": 50
+    },
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "hoardmaw_avalanche",
+        "chance": 30
+      }
+    ],
+    "guardsStairs": true,
+    "intro": true,
+    "big": true,
+    "_boss": "F25's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of grey_mask): a treasure mimic (the owner's reference: a treasure-chest mimic): a chomp, a spray of coins, a chain swing; its own special hoardmaw_avalanche and three attacks, each its own clip (attack_<style>_hoardmaw, tools/art/make_monster_rig.py)"
   }
 }

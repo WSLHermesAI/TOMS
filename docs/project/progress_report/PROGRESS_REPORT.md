@@ -15,6 +15,19 @@
 
 ## ▶ Next Step
 
+**Five chapter bosses, monsters by floor, the DQ formula** (2026-12-09; [DAILY_2026-12-09.md](DAILY_2026-12-09.md); [gameplay 27](../../gameplay/27_ATTACK_MOMENT_AND_TOWER_RUN.md), [gameplay 32](../../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9.5):
+- New harder bosses on F05/F10/F15/F20/F25: Gearjaw Sentinel, Thornveil Knight, Hexwhisker, Cragmaul, Hoardmaw (in place of
+  gravewarden, chronoknight, grimoox_warden, buried_colossus, grey_mask). About 30 % more HP, more ATK and DEF, an attack every 2.4 s; each has its own special
+  (cells, name in the banner) and three attacks with their own animation (`enemies.json` `"attacks"` `"clip"` →
+  `attack_<clip>_<id>` at the hit). Our own designs, painted from text; the owner's DQ pictures only set the kind.
+- `tools/make_monster_sheet.py` → `docs/gameplay/monsters/stage_monsters.html` (+ `_sprites`): every floor's monsters
+  with stats, attacks, specials, like `dq_monsters.html`. Local only.
+- Committed 12-08 evening (`02c3c6c`): the Dragon Quest damage pipeline (`cDamageFormula`), the DQ reference dictionary.
+- Release builds; changed-only 0 of 416 (all selected tests switched off); hidden scenario runs by hand: each boss's intro,
+  special and own attack clip seen. **Not committed.**
+- **Owner:** what happens to Bran (grey_mask) and `ev_c5_unmask` on F25; point the DQ page builder at `DQReference/`; the
+  8 missing bosses of the no-map floors. **Next:** play the bosses; balance them for the new formula (doc 32 §9.2 C1).
+
 **cGame made of systems** (2026-12-08; [DAILY_2026-12-08.md](DAILY_2026-12-08.md); [project 14](../14_GAME_NODES.md) §9.1):
 - cGame's functions moved into ten systems in `src/core/game/systems/<area>/`: `cGameArt`, `cHeroProgress`, `cOverlays`,
   `cFileGate`, `cFloorRules`, `cBattleSystem`, `cWalkView3D`, `cStorySystem`, `cGameUi`, `cPreviews`. Each is made once with

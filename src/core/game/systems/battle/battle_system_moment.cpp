@@ -75,9 +75,11 @@ void toms::cBattleSystem::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) 
             if (m_oTower.m_oClimb.m_bOn && (l_oE.m_iOutcome == 2 || l_oE.m_iOutcome == 3)) m_oTower.m_oClimb.m_iPerfects++;   // a climb's perfects (27 §3.1)
             m_oCs.m_iMomentOutcome = l_oE.m_iOutcome;
             m_oCs.m_fMomentDamage = l_oE.m_fShare;
+            m_oCs.m_strMomentClip = m_oAttackMoment.f_State().m_strClip;   // a boss's own animation for this attack
             f_ResolveEnemyClockFire(l_oE.m_iFoe);   // its look, its effects, the damage (or "Dodged!"), its next move
             m_oCs.m_iMomentOutcome = -1;
             m_oCs.m_fMomentDamage = 1.0f;
+            m_oCs.m_strMomentClip.clear();
             break;
         }
         case toms::eMomentEvent::End:   // the result shown: the camera goes back, the fight goes on

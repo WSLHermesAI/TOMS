@@ -1935,6 +1935,11 @@
       "ko": "돌진 (한 줄)",
       "es": "Embestida (una línea)"
     },
+    "battle.intent.gearjaw_barrage": { "zh_TW": "連弩掃射", "en": "Bolt Barrage", "zh_CN": "连弩扫射", "ja": "連弩掃射", "ko": "연노 소사", "es": "Ráfaga de virotes" },
+    "battle.intent.thornveil_bramble": { "zh_TW": "荊棘處刑", "en": "Bramble Verdict", "zh_CN": "荆棘处刑", "ja": "荊棘の断罪", "ko": "가시 처형", "es": "Veredicto de zarzas" },
+    "battle.intent.hexwhisker_masque": { "zh_TW": "謊言假面", "en": "Liar's Masque", "zh_CN": "谎言假面", "ja": "嘘つきの仮面", "ko": "거짓의 가면", "es": "Máscara del mentiroso" },
+    "battle.intent.cragmaul_quake": { "zh_TW": "崩岩震擊", "en": "Rockfall Quake", "zh_CN": "崩岩震击", "ja": "崩岩震撃", "ko": "붕암 진격", "es": "Terremoto de rocas" },
+    "battle.intent.hoardmaw_avalanche": { "zh_TW": "金幣雪崩", "en": "Gold Avalanche", "zh_CN": "金币雪崩", "ja": "金貨なだれ", "ko": "금화 눈사태", "es": "Avalancha de oro" },
     "battle.intent.boss_fan": {
       "zh_TW": "橫掃（大範圍）",
       "en": "Sweep (wide)",

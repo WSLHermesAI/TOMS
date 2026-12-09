@@ -70,7 +70,7 @@
   "vorkath": {
     "base": "monster",
     "character": "anim/monster_vorkath.anim"
-  },
+  }, "gearjaw": {"base": "monster", "character": "anim/monster_gearjaw.anim"}, "thornveil": {"base": "monster", "character": "anim/monster_thornveil.anim"}, "hexwhisker": {"base": "monster", "character": "anim/monster_hexwhisker.anim"}, "cragmaul": {"base": "monster", "character": "anim/monster_cragmaul.anim"}, "hoardmaw": {"base": "monster", "character": "anim/monster_hoardmaw.anim"},
   "player": {
     "states": {
       "attack": { "sound": "sfx.player_attack" },

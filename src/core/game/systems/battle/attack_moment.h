@@ -41,6 +41,7 @@ struct sAttackMomentState {
     bool f_Reading() const { return m_iPhase == 0 && m_iMs >= m_iZoomMs; }
     bool f_Answering() const { return m_iPhase == 1 || f_Reading(); }   // guard and dodge count from the read
     std::string m_strAnswer, m_strDodge, m_strPose, m_strShape;
+    std::string m_strClip;                     // the attack's own clip when the hit lands ("clip": "attack_slash" plays attack_slash_<id>); empty: "attack"
     bool m_bTell = false, m_bNoDodge = false, m_bNoGuard = false;
     int m_iNeed = 1, m_iDone = 0;              // taps: how many, how many done
     std::vector<std::string> m_vWaves;         // move: each wave's way

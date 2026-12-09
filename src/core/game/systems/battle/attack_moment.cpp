@@ -74,6 +74,7 @@ sMomentStart cAttackMoment::f_Start(int l_iFoe, const nlohmann::json* l_pAttacks
     l_oMo.m_strDodge = l_jA.value(field::g_pszDodge, std::string(way4::g_pszRight));
     l_oMo.m_strPose = l_jA.value(field::g_pszPose, std::string(pose::g_pszLunge));
     l_oMo.m_strShape = l_jA.value(field::g_pszShape, std::string(gesture::g_pszCircle));
+    l_oMo.m_strClip = l_jA.value(field::g_pszClip, std::string());
     l_oMo.m_bTell = l_jA.value(field::g_pszTell, false);
     l_oMo.m_bNoDodge = l_jA.value(field::g_pszNoDodge, false);
     l_oMo.m_bNoGuard = l_jA.value(field::g_pszNoGuard, false);

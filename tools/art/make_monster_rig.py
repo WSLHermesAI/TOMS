@@ -7,6 +7,8 @@ Reads Build/art_out/monster_concepts/cut/<concept>.png and writes, for each grou
     assets/media/atlas/<group>.atlas + .png
     assets/media/anim/<group>.anim         for each monster: idle_<id>, attack_<id>, hurt_<id>, die_<id>, special_<id>, transform_<id>,
                                            power_<id> (3.5 s: a special attack coming), charge_<id> (looping until its hit)
+The chapter bosses of floors 5-25 (gearjaw, thornveil, hexwhisker, cragmaul, hoardmaw; 2026-12-09) also get three attack
+clips each, attack_<style>_<id> (BOSS_ATTACKS), and their own colour on power_ and charge_.
 The groups: monster_moss, the moss team (the owner's pick, 2026-11-06: the three of the reference pictures); one group per
 floor boss (the owner, 2026-11-13: a boss beside the up stairs of floors F01-F10), each a team's third, biggest monster.
                                            (opens in the anim editor)
@@ -58,12 +60,29 @@ MONSTERS = {
     'murkitten': {'concept': 'night_2', 'cut': 0.46, 'turn': 4.0, 'sticker': False, 'longer': 400},
     # floor 10's demon lord, painted by tools/art/make_boss_concept.py (it was a 32 px pixel picture)
     'demonlord_vorkath': {'concept': 'vorkath', 'cut': 0.40, 'turn': 3.0, 'sticker': False},
+    # the chapter bosses of floors 5, 10, 15, 20, 25 (the owner, 2026-12-09), painted by make_boss_concept.py: each with its
+    # three attacks (BOSS_ATTACKS) and its own colour on its special's power-up and charge (tint)
+    'gearjaw': {'concept': 'gearjaw', 'cut': 0.46, 'turn': 3.0, 'sticker': False, 'tint': [1.7, 1.25, 0.55, 1]},
+    'thornveil': {'concept': 'thornveil', 'cut': 0.40, 'turn': 3.0, 'sticker': False, 'tint': [0.85, 1.6, 0.85, 1]},
+    'hexwhisker': {'concept': 'hexwhisker', 'cut': 0.42, 'turn': 3.5, 'sticker': True, 'tint': [1.35, 0.8, 1.75, 1]},
+    'cragmaul': {'concept': 'cragmaul', 'cut': 0.42, 'turn': 2.5, 'sticker': False, 'tint': [1.75, 1.15, 0.6, 1]},
+    'hoardmaw': {'concept': 'hoardmaw', 'cut': 0.50, 'turn': 4.0, 'sticker': False, 'tint': [1.7, 1.45, 0.6, 1]},
+}
+# Each chapter boss's three normal attacks: a clip "attack_<style>_<id>" each (enemies.json "attacks" "clip": "attack_<style>"
+# plays it when that attack's hit lands; docs/gameplay/27 §2)
+BOSS_ATTACKS = {
+    'gearjaw': ['slash', 'bolt', 'stomp'],
+    'thornveil': ['thrust', 'sweep', 'chop'],
+    'hexwhisker': ['cards', 'bonk', 'hex'],
+    'cragmaul': ['punch', 'smash', 'sweep'],
+    'hoardmaw': ['chomp', 'coins', 'chain'],
 }
 # an atlas and an .anim per group (one 2048 page holds the moss team; a boss alone)
 GROUPS = {'monster_moss': ['sproutle', 'mossbun', 'thicketoad']}
 GROUPS.update({f'monster_{b}': [b] for b in ('hivebear', 'fungolem', 'cragtortle', 'grimoox', 'gravewarden', 'hearthound',
                                               'sphinxie', 'glacibear', 'astrowl', 'chronoknight')})
 GROUPS['monster_vorkath'] = ['demonlord_vorkath']
+GROUPS.update({f'monster_{b}': [b] for b in BOSS_ATTACKS})
 GROUPS['monster_critters'] = ['capling', 'buzzlet', 'tartling', 'bubbloon', 'mittenpip', 'bonekit', 'geodillo', 'stormlet', 'tomebat',
                               'murkitten']
 
@@ -139,11 +158,72 @@ def clip(name, length, p, motion, head=None, color=None, loop=False):
     return c
 
 
-def clips_of(p, turn):
+def attack_style(style, t, tint):
+    """A boss's attack: (length, motion, head turn, colour). Positions in units (32 on the picture's longer side), the hero
+    to the left (negative x); the top part (head, lid, helm) turns on its own."""
+    white = [1, 1, 1, 1]
+    flash = [round(1 + (c - 1) * 0.6, 3) for c in tint[:3]] + [1]
+    if style in ('slash', 'chop'):   # rears up, then cuts down across (slash: twice, one blade then the other)
+        if style == 'slash':
+            return 0.75, {'pos': [(0, 0, 0), (0.12, 2, -2), (0.24, -10, 0), (0.36, -6, -1), (0.48, -12, 0), (0.75, 0, 0)],
+                          'rot': [(0, 0), (0.12, 8), (0.24, -12), (0.36, 6), (0.48, -14), (0.75, 0)]}, \
+                [(0, 0), (0.12, t), (0.24, -t * 2), (0.36, t), (0.48, -t * 2), (0.75, 0)], None
+        return 0.65, {'pos': [(0, 0, 0), (0.2, 3, -4), (0.32, -9, 1), (0.65, 0, 0)], 'rot': [(0, 0), (0.2, 12), (0.32, -16), (0.65, 0)],
+                      'scale': [(0, 1, 1), (0.2, 0.94, 1.12), (0.32, 1.1, 0.9), (0.65, 1, 1)]}, \
+            [(0, 0), (0.2, t * 1.5), (0.32, -t * 2.5), (0.65, 0)], None
+    if style in ('thrust', 'punch'):   # draws back, then one straight strike far forward
+        far = -18 if style == 'thrust' else -14
+        return 0.55, {'pos': [(0, 0, 0), (0.16, 4, 0), (0.26, far, -1), (0.36, far + 3, 0), (0.55, 0, 0)],
+                      'scale': [(0, 1, 1), (0.16, 0.92, 1.05), (0.26, 1.14, 0.94), (0.55, 1, 1)], 'rot': [(0, 0), (0.16, 4), (0.26, -6), (0.55, 0)]}, \
+            [(0, 0), (0.16, t * 0.8), (0.26, -t * 1.2), (0.55, 0)], None
+    if style == 'sweep':   # crouches low, then a wide sweep along the ground
+        return 0.7, {'pos': [(0, 0, 0), (0.18, 3, 1), (0.34, -12, 1), (0.48, -8, 0), (0.7, 0, 0)],
+                     'rot': [(0, 0), (0.18, 10), (0.34, -18), (0.48, -10), (0.7, 0)],
+                     'scale': [(0, 1, 1), (0.18, 1.1, 0.86), (0.34, 1.12, 0.9), (0.7, 1, 1)]}, \
+            [(0, 0), (0.18, t), (0.34, -t * 2), (0.7, 0)], None
+    if style in ('stomp', 'smash'):   # rises up, then comes down hard (squashed)
+        return 0.7, {'pos': [(0, 0, 0), (0.25, -1, -7), (0.36, -4, 0.5), (0.48, -3, 0), (0.7, 0, 0)],
+                     'scale': [(0, 1, 1), (0.25, 0.92, 1.14), (0.36, 1.22, 0.8), (0.5, 0.97, 1.04), (0.7, 1, 1)]}, \
+            [(0, 0), (0.25, -t * 1.5), (0.36, t * 2), (0.7, 0)], [(0, white), (0.34, white), (0.38, flash), (0.6, white)]
+    if style in ('bolt', 'coins', 'cards'):   # quick shots: a recoil and a glow each (three shots)
+        pos, rot, col = [(0, 0, 0)], [(0, 0)], [(0, white)]
+        for k in range(3):
+            t0 = 0.1 + k * 0.18
+            pos += [(t0, 0, 0), (t0 + 0.05, 3, -0.5), (t0 + 0.14, 0, 0)]
+            rot += [(t0, 0), (t0 + 0.05, 5), (t0 + 0.14, 0)]
+            col += [(t0, white), (t0 + 0.04, flash), (t0 + 0.12, white)]
+        return 0.75, {'pos': pos + [(0.75, 0, 0)], 'rot': rot + [(0.75, 0)]}, \
+            [(0, 0), (0.1, t), (0.28, -t), (0.46, t), (0.75, 0)], col + [(0.75, white)]
+    if style == 'hex':   # swells glowing, then throws its curse forward
+        return 0.8, {'pos': [(0, 0, 0), (0.4, 1, -2), (0.52, -8, 0), (0.8, 0, 0)],
+                     'scale': [(0, 1, 1), (0.4, 1.12, 1.12), (0.52, 0.95, 1.02), (0.8, 1, 1)]}, \
+            [(0, 0), (0.15, t), (0.3, -t), (0.4, t), (0.52, -t * 1.5), (0.8, 0)], [(0, white), (0.4, tint), (0.55, flash), (0.8, white)]
+    if style == 'bonk':   # hops forward and bonks with its staff (the top thrown down)
+        return 0.6, {'pos': [(0, 0, 0), (0.18, -6, -6), (0.3, -12, 0), (0.42, -9, 0), (0.6, 0, 0)],
+                     'scale': [(0, 1, 1), (0.18, 0.95, 1.08), (0.3, 1.12, 0.88), (0.6, 1, 1)]}, \
+            [(0, 0), (0.18, -t * 1.5), (0.3, t * 3), (0.6, 0)], None
+    if style == 'chomp':   # the lid (its top) opens wide, then snaps shut twice as it lunges
+        return 0.7, {'pos': [(0, 0, 0), (0.15, 2, 0), (0.3, -14, 0), (0.45, -12, 0), (0.7, 0, 0)],
+                     'scale': [(0, 1, 1), (0.15, 0.95, 1.06), (0.3, 1.1, 0.95), (0.7, 1, 1)]}, \
+            [(0, 0), (0.15, t * 4), (0.3, -t * 0.5), (0.38, t * 3.5), (0.46, -t * 0.5), (0.7, 0)], None
+    if style == 'chain':   # a high chain swing across
+        return 0.65, {'pos': [(0, 0, 0), (0.18, 3, -2), (0.32, -10, -1), (0.65, 0, 0)], 'rot': [(0, 0), (0.18, -10), (0.32, 16), (0.45, 6), (0.65, 0)]}, \
+            [(0, 0), (0.18, -t * 1.5), (0.32, t * 2.5), (0.65, 0)], None
+    raise SystemExit(f'unknown attack style {style}')
+
+
+def clips_of(p, turn, mid=None):
     t = turn
     white, red = [1, 1, 1, 1], [1, 0.45, 0.45, 1]
     glow = [1.5, 1.5, 1.2, 1]
-    return [
+    tint = MONSTERS.get(mid, {}).get('tint')
+    own = []
+    for style in BOSS_ATTACKS.get(mid, []):
+        length, motion, head, colour = attack_style(style, t, tint)
+        own.append(clip(f'attack_{style}', length, p, motion, head=head, color=colour))
+    charge_hot = [round(1 + (c - 1) * 0.7, 3) for c in tint[:3]] + [1] if tint else [1.35, 0.85, 0.7, 1]
+    charge_peak = tint if tint else [1.6, 0.95, 0.75, 1]
+    return own + [
         clip('idle', 1.6, p, {'scale': [(0, 1, 1), (0.8, 1.025, 0.97), (1.6, 1, 1)], 'pos': [(0, 0, 0), (1.6, 0, 0)]},
              head=[(0, -t * 0.5), (0.8, t * 0.5), (1.6, -t * 0.5)], loop=True),
         clip('attack', 0.55, p, {'pos': [(0, 0, 0), (0.12, 3, 0.4), (0.22, -13, -4), (0.32, -9, 0), (0.55, 0, 0)],
@@ -162,11 +242,11 @@ def clips_of(p, turn):
              head=[(0, 0), (0.4, t * 1.5), (0.7, -t * 1.5), (1.0, 0)], color=[(0, white), (0.45, [2, 2, 2, 1]), (1.0, white)]),
         # a special attack coming (battle.json "specialAttack"): crouch, tremble harder and harder while swelling and pulsing
         # red, rear up and roar (the top thrown back), settle swollen; then the charge loops until the hit
-        clip('power', 3.5, p, power_motion(), head=power_head(t), color=power_colour()),
+        clip('power', 3.5, p, power_motion(), head=power_head(t), color=power_colour(tint)),
         clip('charge', 0.5, p, {'pos': [(0, 0, 0)] + [(0.06 * (i + 1), 0.35 * (-1) ** i, 0) for i in range(7)] + [(0.5, 0, 0)],
                                 'scale': [(0, 1.12, 1.1), (0.25, 1.15, 1.07), (0.5, 1.12, 1.1)]},
              head=[(0, -t * 1.2), (0.25, -t * 1.6), (0.5, -t * 1.2)],
-             color=[(0, [1.35, 0.85, 0.7, 1]), (0.25, [1.6, 0.95, 0.75, 1]), (0.5, [1.35, 0.85, 0.7, 1])], loop=True),
+             color=[(0, charge_hot), (0.25, charge_peak), (0.5, charge_hot)], loop=True),
     ]
 
 
@@ -189,14 +269,17 @@ def power_head(t):
     return [(0, 0), (0.35, t)] + [(tt, -t * 0.5 + a) for tt, a in tremble(0.6, 2.9, 0.08, t * 0.4, t * 1.2)] +            [(3.05, -t * 3.5), (3.25, -t * 3.0), (3.5, -t * 1.2)]
 
 
-def power_colour():
+def power_colour(tint=None):
     white, hot, flare = [1, 1, 1, 1], [1.55, 0.8, 0.6, 1], [2.0, 1.45, 1.1, 1]
+    if tint:   # a boss's own colour (its special's power-up)
+        hot, flare = tint, [round(min(2.2, c * 1.25), 3) for c in tint[:3]] + [1]
     out, t, k = [(0, white)], 0.35, 0
     while t < 2.9:
         s = 0.4 + 0.6 * (t - 0.35) / 2.55
         out.append((t, [round(1 + (hot[i] - 1) * s, 3) for i in range(3)] + [1] if k % 2 == 0 else white))
         t, k = t + 0.35, k + 1
-    return out + [(3.05, flare), (3.25, hot), (3.5, [1.35, 0.85, 0.7, 1])]
+    settle = [round(1 + (c - 1) * 0.7, 3) for c in hot[:3]] + [1] if tint else [1.35, 0.85, 0.7, 1]
+    return out + [(3.05, flare), (3.25, hot), (3.5, settle)]
 
 
 def make_group(atlas, ids):
@@ -227,7 +310,7 @@ def make_group(atlas, ids):
     (ATLAS_DIR / f'{atlas}.atlas').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
     clips = []
     for mid, p in all_parts.items():
-        clips += clips_of(p, MONSTERS[mid]['turn'])
+        clips += clips_of(p, MONSTERS[mid]['turn'], mid)
     anim = ANIM_DIR / f'{atlas}.anim'
     anim.write_text(json.dumps({'version': 2, 'atlases': [f'../atlas/{atlas}.atlas'], 'clips': clips}, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(f'{ATLAS_DIR / atlas}.atlas; {anim}: {len(clips)} clips')

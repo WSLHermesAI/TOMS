@@ -9,6 +9,7 @@ The same pose always asks the same answer, so a player learns them once:
 Small monsters (body 1): one attack, always the same (a tap on the beat, or a swipe with its way shown).
 Stronger ones (body 2-3): several, at random, with no way shown: read the pose. Casters add magic waves.
 Bosses: all of them, plus a slam that can't be dodged and a high swing that can't be guarded, taps and a drawn circle.
+A monster whose attacks name their own clips ("clip": the chapter bosses of floors 5-25, 2026-12-09) keeps them.
 Re-running replaces the line."""
 import json
 import os
@@ -27,6 +28,9 @@ CAST = {'pose': 'cast', 'answer': 'move'}
 
 
 def attacks(mid, m):
+    own = m.get('attacks') or []
+    if any(isinstance(e, dict) and e.get('clip') for e in own):   # its own attacks, each with its animation (the chapter bosses): kept
+        return own
     body = m.get('body', 1) or 1
     boss = bool(m.get('bossTier')) or m.get('intro')
     if boss:

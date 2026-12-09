@@ -35,11 +35,20 @@ int main() {
     l_oM.f_Step(200, false, false);
     CHECK(!l_oM.f_On() && l_vE.back().m_eKind == toms::eMomentEvent::End && l_vE.back().m_iBackMs == 50, "the result shown: over, the camera back");
 
+    // a boss's attack with its own animation (enemies.json "attacks" "clip")
+    {
+        const nlohmann::json l_jOwn = nlohmann::json::array({{{"answer", "guard"}, {"pose", "slam"}, {"clip", "attack_stomp"}}});   // name-ok
+        l_oM.f_Start(0, &l_jOwn, l_oRng, false);
+        CHECK(l_oM.f_State().m_strClip == "attack_stomp", "its own clip, for the hit");   // name-ok
+        l_oM.f_Clear();
+        l_vE.clear();
+    }
     // a monster's own attack: a dodge to the right, swiped its way
     const nlohmann::json l_jAttacks = nlohmann::json::array({{{"answer", "dodge"}, {"dodge", "right"}, {"pose", "slam"}}});   // name-ok
     l_vE.clear();
     l_oM.f_Start(1, &l_jAttacks, l_oRng, false);
     CHECK(l_oM.f_State().m_strAnswer == "dodge" && l_oM.f_State().m_strPose == "slam", "its own attack");   // name-ok
+    CHECK(l_oM.f_State().m_strClip.empty(), "no clip named: the shared attack clip");
     l_oM.f_Step(100, false, false);
     l_oM.f_Pointer(0, 500, 300);
     l_oM.f_Pointer(1, 600, 300);   // 100 px right: judged on its way
