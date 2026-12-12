@@ -6,10 +6,11 @@
 
 Read (nothing typed in): assets/data/story/floors/Fnn.stage.json (the monsters on each floor's map, counted from its
 tiles) or Fnn.json "enemies" (a floor with no map: its random mix and boss), story.json and text.json (chapter and
-floor names), enemies.json (stats, attack beat, moves, MP, events, drops), moves.json (each move; a move with a
+floor names), enemies.json (stats, attack beat, moves, MP, magic, events, drops), magic.json (the spells, the
+elements, the INT rule; docs/gameplay/33), moves.json (each move; a move with a
 "shape" is a special attack: danger cells, MP, the intro), special_moves.json (special guard plays), items.json (drop
 names), battle.json (monsterMp defaults), art_raw/sprites (the map sprites, put in the page).
-Categories and filters (chapter, floor, role, how to answer its attacks, special shape, number ranges), sortable
+Categories and filters (chapter, floor, role, how to answer its attacks, special shape, magic, number ranges), sortable
 columns, a monster's full record on a click, 中文/English. One file each, no links outside: open from disk.
 Run again after a data change. Local only: never upload it (CLAUDE.md).
 """
@@ -40,6 +41,8 @@ ITEMS = f_Load('items.json')
 STORY = f_Load('story.json')
 TEXT = f_Load('text.json').get('strings', {})
 MP_DEFAULT = f_Load('battle.json').get('monsterMp', {})
+MAGIC = f_Load('magic.json')
+SPELL_BY_FOE_MOVE = {l_j.get('foeMove'): l_j for l_j in MAGIC.get('spells', {}).values()}
 CHAPTER_BOSSES = {l_j.get('boss') for l_j in STORY.get('chapters', []) if l_j.get('boss')}
 
 
@@ -109,11 +112,29 @@ def f_Event(l_jE):
     return {'zh': l_strWhenZh + '：' + '、'.join(l_vZh), 'en': l_strWhenEn + ': ' + ', '.join(l_vEn)}
 
 
+def f_Magic(l_jE):
+    """A monster's "magic" (docs/gameplay/33 §4, §6): its resistance to each element, its INT (and the cut it gives),
+    the spells it casts with their share of its picks."""
+    l_jM = l_jE.get('magic') or {}
+    l_jRes = l_jM.get('resist', {})
+    l_jG = MAGIC.get('intGuard', {})
+    l_iInt = l_jM.get('int', 0) or 0
+    l_iCut = round(100 * min(l_jG.get('max', 0.6), max(0, l_iInt - l_jG.get('from', 10)) * l_jG.get('per', 0.01)))
+    l_vSpells = []
+    for l_jS in l_jM.get('spells', []):
+        l_jD = SPELL_BY_FOE_MOVE.get(l_jS.get('id'), {})
+        l_vSpells.append({'id': l_jS.get('id'), 'name': f_Text(l_jD.get('name'), l_jS.get('id')), 'el': l_jD.get('element', ''),
+                          'lv': l_jD.get('level'), 'all': l_jD.get('all', False), 'power': l_jD.get('foePower'),
+                          'poison': l_jD.get('poison'), 'share': l_jS.get('chance', 0)})
+    return {'res': {l_jEl['id']: l_jRes.get(l_jEl['id'], 1) for l_jEl in MAGIC.get('elements', [])}, 'int': l_iInt,
+            'cut': l_iCut, 'spells': l_vSpells}
+
+
 def f_Monster(l_strId):
     l_jE = ENEMIES.get(l_strId)
     if not isinstance(l_jE, dict):
         return {'id': l_strId, 'missing': True, 'name': {'zh': l_strId, 'en': l_strId}, 'sprite': '', 'role': 'missing',
-                'attacks': [], 'moves': [], 'events': [], 'drops': [], 'flags': []}
+                'attacks': [], 'moves': [], 'events': [], 'drops': [], 'flags': [], 'magic': {'res': {}, 'int': 0, 'cut': 0, 'spells': []}}
     l_vA = l_jE.get('attacks', [])
     l_vAShare = f_Shares(l_vA, lambda l_j: l_j.get('chance', 100.0 / max(1, len(l_vA))))
     l_vAtt = []
@@ -126,9 +147,11 @@ def f_Monster(l_strId):
     l_vMShare = f_Shares(l_vM, lambda l_j: (l_j.get('chance', 0) if l_bChance else l_j.get('weight', 1))
                          if isinstance(l_j, dict) else (0 if l_bChance else 1))
     l_vMoves = []
+    l_jMagic = f_Magic(l_jE)
+    l_iSpellShare = min(100, sum(l_j['share'] for l_j in l_jMagic['spells']))   # its spells take their % of all picks first
     for l_j, l_i in zip(l_vM, l_vMShare):
         l_jMv = f_Move(l_j)
-        l_jMv['share'] = l_i
+        l_jMv['share'] = round(l_i * (100 - l_iSpellShare) / 100)
         l_vMoves.append(l_jMv)
     l_jMp = l_jE.get('mp')
     if isinstance(l_jMp, (int, float)):
@@ -157,7 +180,7 @@ def f_Monster(l_strId):
         'gold': l_jE.get('gold'), 'weaponExp': l_jE.get('weaponExp'), 'body': l_jE.get('body'),
         'break': l_jE.get('break'), 'interval': l_jE.get('atk_interval_ms', DEFAULT_INTERVAL_MS),
         'intervalDefault': 'atk_interval_ms' not in l_jE, 'mp': l_jMp, 'role': l_strRole, 'flags': l_vFlags,
-        'look': l_jE.get('look', ''), 'attacks': l_vAtt, 'moves': l_vMoves,
+        'look': l_jE.get('look', ''), 'attacks': l_vAtt, 'moves': l_vMoves, 'magic': l_jMagic,
         'events': [f_Event(l_j) for l_j in l_jE.get('events', [])], 'drops': l_vDrops,
         'note': l_jE.get('_boss') or l_jE.get('_what') or '',
     }
@@ -272,6 +295,14 @@ td.att { max-width:300px; overflow:hidden; text-overflow:ellipsis; }
 .role.mini { background:var(--mini); color:#fff; }
 .role.normal { background:var(--accent-soft); }
 .sp { color:var(--sp); font-weight:600; }
+.el { border-radius:4px; padding:0 4px; font-size:12px; margin-right:2px; white-space:nowrap; }
+.el.weak { background:#dc2626; color:#fff; }
+.el.resist { background:#2563eb; color:#fff; }
+.el.immune { background:#475569; color:#fff; }
+.el.cast { background:#7c3aed; color:#fff; }
+.restab { display:grid; grid-template-columns: repeat(4, 1fr); margin:6px 10px; gap:4px; text-align:center; }
+.restab div { background:var(--bg); border-radius:4px; padding:3px; }
+.restab b { display:block; font-size:11px; color:var(--dim); font-weight:normal; }
 .empty { color:var(--dim); padding:30px; text-align:center; }
 .detail { border-left:1px solid var(--line); overflow:auto; background:var(--panel); padding:14px 16px; }
 .detail .top { display:flex; gap:14px; align-items:center; }
@@ -320,14 +351,16 @@ td.att { max-width:300px; overflow:hidden; text-overflow:ellipsis; }
       <select id="fFloor"><option data-t="allFloors" value=""></option></select>
       <select id="fRole"><option data-t="allRoles" value=""></option></select>
       <select id="fAnswer"><option data-t="allAnswers" value=""></option></select>
+      <select id="fMagic"><option data-t="allMagic" value=""></option></select>
       <select id="fSpecial"><option data-t="allSpecial" value=""></option><option data-t="hasSpecial" value="1"></option><option data-t="noSpecial" value="0"></option></select>
       <span class="rng"><label>HP</label><input id="hpMin" type="number" data-tp="min"><input id="hpMax" type="number" data-tp="max"></span>
       <span class="rng"><label data-t="ATK"></label><input id="atkMin" type="number" data-tp="min"><input id="atkMax" type="number" data-tp="max"></span>
       <span class="rng"><label data-t="DEF"></label><input id="defMin" type="number" data-tp="min"><input id="defMax" type="number" data-tp="max"></span>
       <span class="rng"><label data-t="EXP"></label><input id="expMin" type="number" data-tp="min"><input id="expMax" type="number" data-tp="max"></span>
       <span class="rng"><label data-t="Gold"></label><input id="goldMin" type="number" data-tp="min"><input id="goldMax" type="number" data-tp="max"></span>
+      <span class="rng"><label data-t="INT"></label><input id="intMin" type="number" data-tp="min"><input id="intMax" type="number" data-tp="max"></span>
       <label><input type="checkbox" id="fOnce"> <span data-t="once"></span></label>
-      <select id="sortBy"><option data-t="sortFloor" value="floor,1"></option><option data-t="sortName" value="name,1"></option><option value="hp,-1">HP</option><option value="atk,-1" data-t="ATK"></option><option value="def,-1" data-t="DEF"></option><option value="exp,-1" data-t="EXP"></option><option value="gold,-1" data-t="Gold"></option></select>
+      <select id="sortBy"><option data-t="sortFloor" value="floor,1"></option><option data-t="sortName" value="name,1"></option><option value="hp,-1">HP</option><option value="atk,-1" data-t="ATK"></option><option value="def,-1" data-t="DEF"></option><option value="exp,-1" data-t="EXP"></option><option value="gold,-1" data-t="Gold"></option><option value="int,-1" data-t="INT"></option></select>
       <button id="reset" data-t="clear"></button>
       <button id="csv" data-t="csv"></button>
       <span class="count" id="count"></span>
@@ -366,7 +399,12 @@ const UI = {
         move: "Move", kind: "Kind", dmg: "Damage", windUp: "Wind-up", hits: "hits", cells: "Cells", guardPlay: "Guard play",
         spH: "Special attack", spHint: "A move with danger cells: it powers up (glow, its cells light), the fight waits for its intro (banner \"必殺技！\"), then it strikes; stand clear of the cells or guard.",
         noSp: "No special attack.", evH: "Battle events", dropH: "Drops", floorsH: "On floors", flags: { big: "big", intro: "boss intro", guardsStairs: "guards the stairs", draft: "draft stats" },
-        noteH: "Note", missing: "not in enemies.json!", times: "×ATK", sec: "s", look: "Look", shownShare: "Share of picks" },
+        noteH: "Note", missing: "not in enemies.json!", times: "×ATK", sec: "s", look: "Look", shownShare: "Share of picks",
+        Magic: "Magic", INT: "INT", magH: "Magic", magHint: "The hero's spells do this much to it, by element (×1 normal). INT above 10 takes 1% off every spell (at most 60%).",
+        intCut: "every spell", spellsH: "Spells it casts", spellHint: "A spell is picked for its share of all picks; the rest go to its moves. It is a monster move: wind-up, then the hit (a combo breaks it).",
+        noSpells: "Casts no spells.", lvl: "Lv", allTargets: "the hero (big)", power: "Damage", poisonT: "poison", ticks: "ticks", perTick: "max HP a tick", element: "Element",
+        Elements: "Magic", magCat: { weak: "weak to", resist: "resists", immune: "immune to", casts: "casts" }, normal: "normal", immuneW: "immune",
+        allMagic: "Magic: any" },
   zh: { title: "魔法塔 — 各樓層怪物一覽", navTable: "表格", navSprites: "圖鑑", lang: "EN",
         note: "讀自遊戲資料檔（enemies.json、moves.json、各樓層地圖）。產生於", search: "名字、id、招式、道具……",
         allChapters: "全部章節", allFloors: "全部樓層", allRoles: "全部角色", allAnswers: "全部應對", allSpecial: "必殺技：不限",
@@ -385,7 +423,12 @@ const UI = {
         move: "招式", kind: "種類", dmg: "傷害", windUp: "蓄力", hits: "段", cells: "範圍", guardPlay: "防禦玩法",
         spH: "必殺技", spHint: "有危險格的招式：牠先蓄力（發光、亮起危險格），整場戰鬥停下播放登場（「必殺技！」橫幅），然後出招；站出危險格或格擋。",
         noSp: "沒有必殺技。", evH: "戰鬥事件", dropH: "掉落", floorsH: "出現樓層", flags: { big: "大型", intro: "頭目登場", guardsStairs: "守樓梯", draft: "草稿數值" },
-        noteH: "備註", missing: "enemies.json 裡沒有！", times: "×攻擊", sec: "秒", look: "外觀", shownShare: "選中比例" } };
+        noteH: "備註", missing: "enemies.json 裡沒有！", times: "×攻擊", sec: "秒", look: "外觀", shownShare: "選中比例",
+        Magic: "魔法", INT: "智力", magH: "魔法", magHint: "主角的咒文依屬性對牠造成的倍率（×1 為一般）。智力超過 10 每點減少 1% 咒文傷害（最多 60%）。",
+        intCut: "所有咒文", spellsH: "會施放的咒文", spellHint: "咒文依它佔所有選招的比例被選中，其餘才輪到招式。它也是怪物招式：先蓄力再命中（連擊可打斷）。",
+        noSpells: "不會施法。", lvl: "Lv", allTargets: "主角（大招）", power: "傷害", poisonT: "中毒", ticks: "次", perTick: "最大 HP／次", element: "屬性",
+        Elements: "魔法", magCat: { weak: "怕", resist: "抗", immune: "無效", casts: "會施放" }, normal: "一般", immuneW: "無效",
+        allMagic: "魔法：不限" } };
 const POSE = { zh: { lunge: "突進", slam: "重擊", sweep_low: "低掃", sweep_high: "高掃", cast: "施法" },
                en: { lunge: "Lunge", slam: "Slam", sweep_low: "Low sweep", sweep_high: "High sweep", cast: "Cast" } };
 const ANSWER = { zh: { tap: "看準時機點擊", dodge: "閃避", guard: "格擋", move: "走位躲開", taps: "連打", shape: "畫出圖形" },
@@ -406,21 +449,31 @@ const answerText = a => W(ANSWER, a.answer) + (a.dodge ? " " + (DIR[a.dodge] || 
   (a.noDodge ? (LANG === "zh" ? "（不能閃）" : " (no dodge)") : "");
 const clipName = c => c ? c.replace(/^attack_/, "") : "";
 const specials = m => m.moves.filter(x => x.special);
+const EL = id => NM(D.elements[id]) || id;
+const resKind = v => v === 0 ? "immune" : v >= D.weakAt ? "weak" : v <= D.resistAt ? "resist" : (v > 1 ? "weak" : v < 1 ? "resist" : "");
+const magicTags = m => { const out = []; const g = m.magic || {res: {}, spells: []};
+  Object.entries(g.res).forEach(([e, v]) => { const k = resKind(v); if (k) out.push(k + ":" + e); });
+  [...new Set(g.spells.map(s => s.el))].forEach(e => out.push("casts:" + e)); return out; };
+const magicLabel = t => { const [k, e] = t.split(":"); return T("magCat")[k] + " " + EL(e); };
+const magicChips = m => magicTags(m).map(t => { const [k, e] = t.split(":"); return '<span class="el ' + (k === "casts" ? "cast" : k) + '" title="' + esc(magicLabel(t)) + '">' +
+  (k === "casts" ? "✦" : k === "weak" ? "▲" : k === "resist" ? "▼" : "✕") + esc(EL(e)) + "</span>"; }).join("");
 
 // rows: one per floor x monster
 const ROWS = D.rows.map((r, i) => {
   const m = D.monsters[r.m], f = FLOOR[r.f] || {id: r.f, n: 0, act: ""};
   return Object.assign({}, r, { i, m, f, floor: f.n, ch: f.act, role: m.role, hp: m.hp, atk: m.atk, def: m.def, exp: m.exp, gold: m.gold,
-    interval: m.interval, answers: [...new Set(m.attacks.map(a => a.answer))], shapes: [...new Set(specials(m).map(x => x.shape || "guard"))] });
+    interval: m.interval, answers: [...new Set(m.attacks.map(a => a.answer))], shapes: [...new Set(specials(m).map(x => x.shape || "guard"))],
+    int: (m.magic || {}).int || 0, mags: magicTags(m) });
 });
 const BYMON = {};
 ROWS.forEach(r => (BYMON[r.m.id] = BYMON[r.m.id] || []).push(r));
 const nameOf = r => NM(r.m.name);
 const text = r => [r.m.id, r.m.name.zh, r.m.name.en, r.f.id, NM(r.f.name), ...r.m.moves.map(x => x.id + " " + x.name.zh + " " + x.name.en),
-  ...r.m.drops.map(d => d.item + " " + d.name.zh + " " + d.name.en), ...r.m.attacks.map(a => (a.clip || "") + " " + a.pose)].join(" ").toLowerCase();
+  ...r.m.drops.map(d => d.item + " " + d.name.zh + " " + d.name.en), ...r.m.attacks.map(a => (a.clip || "") + " " + a.pose),
+  ...((r.m.magic || {}).spells || []).map(s => s.id + " " + s.name.zh + " " + s.name.en)].join(" ").toLowerCase();
 ROWS.forEach(r => r.text = text(r));
 
-const S = { q: "", ch: "", fl: "", role: "", ans: "", shape: "", sp: "", once: false, sort: "floor", dir: 1, sel: "" };
+const S = { q: "", ch: "", fl: "", role: "", ans: "", shape: "", mag: "", sp: "", once: false, sort: "floor", dir: 1, sel: "" };
 const chName = id => { const c = D.chapters[id]; return c ? (LANG === "zh" ? "第 " + c.n + " 章 " : "Ch. " + c.n + " ") + NM(c.name) : (id || "—"); };
 const floorName = id => { const f = FLOOR[id]; return f ? id + " " + NM(f.name) : id; };
 const cnt = f => { const c = new Map(); ROWS.forEach(r => f(r).forEach(v => v && c.set(v, (c.get(v) || 0) + 1))); return [...c.entries()]; };
@@ -431,15 +484,16 @@ const CAT = {
   role: cnt(r => [r.role]).sort((a, b) => ROLES.indexOf(a[0]) - ROLES.indexOf(b[0])),
   ans: cnt(r => r.answers).sort((a, b) => b[1] - a[1]),
   shape: cnt(r => r.shapes).sort((a, b) => b[1] - a[1]),
+  mag: cnt(r => r.mags).sort((a, b) => ["weak", "resist", "immune", "casts"].indexOf(a[0].split(":")[0]) - ["weak", "resist", "immune", "casts"].indexOf(b[0].split(":")[0]) || a[0].localeCompare(b[0])),
 };
-const LABEL = { ch: chName, fl: floorName, role: v => T("role")[v] || v, ans: v => W(ANSWER, v), shape: v => v === "guard" ? T("guardPlay") : W(SHAPE, v) };
+const LABEL = { ch: chName, fl: floorName, role: v => T("role")[v] || v, ans: v => W(ANSWER, v), shape: v => v === "guard" ? T("guardPlay") : W(SHAPE, v), mag: magicLabel };
 
 function fillSelect(id, list, name) {
   const el = document.getElementById(id);
   [...el.options].filter(o => !o.dataset.t).forEach(o => o.remove());
   list.forEach(([v, n]) => { if (!v) return; const o = document.createElement("option"); o.value = v; o.textContent = name(v) + " (" + n + ")"; el.appendChild(o); });
 }
-function fillSelects() { fillSelect("fChapter", CAT.ch, LABEL.ch); fillSelect("fFloor", CAT.fl, LABEL.fl); fillSelect("fRole", CAT.role, LABEL.role); fillSelect("fAnswer", CAT.ans, LABEL.ans); }
+function fillSelects() { fillSelect("fChapter", CAT.ch, LABEL.ch); fillSelect("fFloor", CAT.fl, LABEL.fl); fillSelect("fRole", CAT.role, LABEL.role); fillSelect("fAnswer", CAT.ans, LABEL.ans); fillSelect("fMagic", CAT.mag, LABEL.mag); }
 function applyLang() {
   document.documentElement.lang = LANG === "zh" ? "zh-Hant" : "en";
   document.title = T("title");
@@ -451,7 +505,7 @@ function applyLang() {
 function side() {
   const el = document.getElementById("side");
   el.innerHTML = "";
-  [["ch", "Chapters"], ["role", "Roles"], ["ans", "Answers"], ["shape", "Shapes"], ["fl", "Floors"]].forEach(([key, title]) => {
+  [["ch", "Chapters"], ["role", "Roles"], ["ans", "Answers"], ["shape", "Shapes"], ["mag", "Elements"], ["fl", "Floors"]].forEach(([key, title]) => {
     const h = document.createElement("h3"); h.textContent = T(title); el.appendChild(h);
     let box = null;
     if (key === "fl") { box = document.createElement("input"); box.className = "filterbox"; box.placeholder = T("findFloor"); el.appendChild(box); }
@@ -479,9 +533,10 @@ function match(r) {
   if (S.role && r.role !== S.role) return false;
   if (S.ans && !r.answers.includes(S.ans)) return false;
   if (S.shape && !r.shapes.includes(S.shape)) return false;
+  if (S.mag && !r.mags.includes(S.mag)) return false;
   if (S.sp === "1" && !r.shapes.length) return false;
   if (S.sp === "0" && r.shapes.length) return false;
-  for (const k of ["hp", "atk", "def", "exp", "gold"]) {
+  for (const k of ["hp", "atk", "def", "exp", "gold", "int"]) {
     const lo = val(k + "Min"), hi = val(k + "Max");
     if (lo !== null && !(r[k] >= lo)) return false;
     if (hi !== null && !(r[k] <= hi)) return false;
@@ -499,7 +554,8 @@ function cmp(a, b) {
 const COLS = [
   { k: "floor", t: "Floor" }, { k: "ch", t: "Chapter" }, { k: "name", t: "Monster" }, { k: "role", t: "Role" }, { k: "n", t: "Count", num: 1 },
   { k: "hp", t: "HP", num: 1 }, { k: "atk", t: "ATK", num: 1 }, { k: "def", t: "DEF", num: 1 }, { k: "exp", t: "EXP", num: 1 },
-  { k: "gold", t: "Gold", num: 1 }, { k: "interval", t: "Speed", num: 1 }, { k: "att", t: "Attacks" }, { k: "sp", t: "Special" }];
+  { k: "gold", t: "Gold", num: 1 }, { k: "int", t: "INT", num: 1 }, { k: "interval", t: "Speed", num: 1 }, { k: "att", t: "Attacks" }, { k: "sp", t: "Special" },
+  { k: "mag", t: "Magic" }];
 let LIST = [];
 function render() {
   LIST = ROWS.filter(match).sort(cmp);
@@ -514,7 +570,7 @@ function render() {
   COLS.forEach(c => {
     const th = document.createElement("th"); th.textContent = T(c.t) + (S.sort === c.k ? (S.dir > 0 ? " ▲" : " ▼") : "");
     if (c.num) th.className = "num"; if (S.sort === c.k) th.classList.add("sorted");
-    if (!["att", "sp"].includes(c.k)) th.onclick = () => { if (S.sort === c.k) S.dir = -S.dir; else { S.sort = c.k; S.dir = c.num && c.k !== "floor" ? -1 : 1; } render(); };
+    if (!["att", "sp", "mag"].includes(c.k)) th.onclick = () => { if (S.sort === c.k) S.dir = -S.dir; else { S.sort = c.k; S.dir = c.num && c.k !== "floor" ? -1 : 1; } render(); };
     head.appendChild(th);
   });
   const tb = document.getElementById("rows");
@@ -532,6 +588,8 @@ function render() {
       interval: m.interval ? (m.interval / 1000).toFixed(1) + T("sec") : "",
       att: esc(m.attacks.map(a => W(POSE, a.pose) + "→" + answerText(a)).join(" · ")),
       sp: sp.length ? '<span class="sp">' + esc(sp.map(x => NM(x.guardPlay ? x.guardName : x.name)).join(LANG === "zh" ? "、" : ", ")) + "</span>" : "",
+      int: (m.magic || {}).int || "",
+      mag: magicChips(m),
     };
     COLS.forEach(c => {
       const td = document.createElement("td"); if (c.num) td.className = "num";
@@ -558,7 +616,7 @@ function grid() {
     d.innerHTML = (m.sprite ? '<img src="' + m.sprite + '" alt="">' : '<div style="height:96px"></div>') +
       '<div class="nm">' + esc(NM(m.name)) + "</div>" + '<div class="gm"><span class="role ' + m.role + '">' + esc(T("role")[m.role]) + "</span></div>" +
       '<div class="gm">' + esc(floors.slice(0, 4).join(" ") + (floors.length > 4 ? " +" + (floors.length - 4) : "")) +
-      (S.sort !== "floor" && S.sort !== "name" && typeof m[S.sort] === "number" ? " · " + T({hp:"HP",atk:"ATK",def:"DEF",exp:"EXP",gold:"Gold"}[S.sort]) + " " + m[S.sort] : "") + "</div>";
+      (S.sort !== "floor" && S.sort !== "name" && typeof r[S.sort] === "number" ? " · " + T({hp:"HP",atk:"ATK",def:"DEF",exp:"EXP",gold:"Gold",int:"INT"}[S.sort]) + " " + r[S.sort] : "") + "</div>";
     d.title = NM(m.name) + " (" + m.id + ")";
     d.onclick = () => { S.sel = m.id; detail(m.id); el.querySelectorAll(".card.sel").forEach(x => x.classList.remove("sel")); d.classList.add("sel"); };
     frag.appendChild(d);
@@ -604,6 +662,20 @@ function detail(id) {
     h += "</dl>";
   } else h += '<div class="hint">' + T("noSp") + "</div>";
   h += "</section>";
+  // magic (docs/gameplay/33)
+  const g = m.magic || {res: {}, spells: [], int: 0, cut: 0};
+  h += "<section><h4>✦ " + T("magH") + '</h4><div class="hint">' + T("magHint") + '</div><div class="restab">' +
+    Object.entries(g.res).map(([e, v]) => { const k = resKind(v);
+      return "<div><b>" + esc(EL(e)) + "</b>" + (k ? '<span class="el ' + k + '">' : "") + (v === 0 ? T("immuneW") : "×" + v) + (k ? "</span>" : "") + "</div>"; }).join("") + "</div>";
+  h += "<dl><dt>" + T("INT") + "</dt><dd>" + g.int + (g.cut ? " → −" + g.cut + "% " + T("intCut") : "") + "</dd></dl>";
+  h += '<h4 style="border-radius:0">' + T("spellsH") + "</h4>";
+  if (g.spells.length) h += '<div class="hint">' + T("spellHint") + "</div><table><tr><th>" + T("move") + "</th><th>" + T("element") + "</th><th>" + T("power") +
+    "</th><th>" + T("share") + "</th></tr>" + g.spells.map(x => '<tr><td><span class="sp">' + esc(NM(x.name)) + '</span> <span class="dim">' + esc(x.id) + "</span></td><td>" +
+      '<span class="el cast">' + esc(EL(x.el)) + "</span> " + T("lvl") + " " + (x.lv ?? "") + "</td><td>" + (x.power ? x.power.join("–") : "") + (x.all ? ' <span class="dim">' + T("allTargets") + "</span>" : "") +
+      (x.poison ? '<br><span class="dim">' + T("poisonT") + " " + x.poison.pct + "% " + T("perTick") + " ×" + x.poison.ticks + " " + T("ticks") + "</span>" : "") +
+      "</td><td>" + bar(x.share) + "</td></tr>").join("") + "</table>";
+  else h += '<div class="hint">' + T("noSpells") + "</div>";
+  h += "</section>";
   // attack beat
   h += "<section><h4>" + T("attH") + '</h4><div class="hint">' + T("attHint") + "</div>";
   if (m.attacks.length) h += "<table><tr><th>" + T("pose") + "</th><th>" + T("answer") + "</th><th>" + T("clip") + "</th><th>" + T("share") + "</th></tr>" +
@@ -627,24 +699,26 @@ function detail(id) {
 
 function sync() {
   document.getElementById("fChapter").value = S.ch; document.getElementById("fFloor").value = S.fl;
-  document.getElementById("fRole").value = S.role; document.getElementById("fAnswer").value = S.ans; document.getElementById("fSpecial").value = S.sp;
+  document.getElementById("fRole").value = S.role; document.getElementById("fAnswer").value = S.ans; document.getElementById("fSpecial").value = S.sp; document.getElementById("fMagic").value = S.mag;
   side(); render();
 }
 document.getElementById("q").oninput = e => { S.q = e.target.value.trim().toLowerCase(); render(); };
-[["fChapter", "ch"], ["fFloor", "fl"], ["fRole", "role"], ["fAnswer", "ans"], ["fSpecial", "sp"]].forEach(([id, k]) => document.getElementById(id).onchange = e => { S[k] = e.target.value; sync(); });
+[["fChapter", "ch"], ["fFloor", "fl"], ["fRole", "role"], ["fAnswer", "ans"], ["fSpecial", "sp"], ["fMagic", "mag"]].forEach(([id, k]) => document.getElementById(id).onchange = e => { S[k] = e.target.value; sync(); });
 document.querySelectorAll(".rng input").forEach(i => i.oninput = render);
 document.getElementById("fOnce").onchange = e => { S.once = e.target.checked; render(); };
 document.getElementById("sortBy").onchange = e => { const [k, d] = e.target.value.split(","); S.sort = k; S.dir = Number(d); render(); };
 document.getElementById("reset").onclick = () => {
-  Object.assign(S, { q: "", ch: "", fl: "", role: "", ans: "", shape: "", sp: "", once: false });
+  Object.assign(S, { q: "", ch: "", fl: "", role: "", ans: "", shape: "", mag: "", sp: "", once: false });
   document.getElementById("q").value = ""; document.getElementById("fOnce").checked = false;
   document.querySelectorAll(".rng input").forEach(i => i.value = ""); sync();
 };
 document.getElementById("csv").onclick = () => {
   const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const head = ["floor", "chapter", "id", "name", "role", "count", "hp", "atk", "def", "exp", "gold", "interval_ms", "attacks", "special"];
+  const head = ["floor", "chapter", "id", "name", "role", "count", "hp", "atk", "def", "exp", "gold", "interval_ms", "attacks", "special", "int", "resist", "spells"];
   const lines = LIST.map(r => [r.f.id, r.ch, r.m.id, NM(r.m.name), r.m.role, r.n ?? "random", r.m.hp, r.m.atk, r.m.def, r.m.exp, r.m.gold, r.m.interval,
-    r.m.attacks.map(a => a.pose + ">" + a.answer + " " + a.share + "%").join("; "), specials(r.m).map(x => x.id).join("; ")].map(q).join(","));
+    r.m.attacks.map(a => a.pose + ">" + a.answer + " " + a.share + "%").join("; "), specials(r.m).map(x => x.id).join("; "), (r.m.magic || {}).int || 0,
+    Object.entries((r.m.magic || {}).res || {}).filter(([e, v]) => v !== 1).map(([e, v]) => e + " x" + v).join("; "),
+    ((r.m.magic || {}).spells || []).map(x => x.id + " " + x.share + "%").join("; ")].map(q).join(","));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + head.join(",") + "\n" + lines.join("\n")], {type: "text/csv"}));
   a.download = "stage_monsters.csv"; a.click();
 };
@@ -665,7 +739,9 @@ def main():
     for l_jR in l_vRows:
         if l_jR['m'] not in l_jMonsters:
             l_jMonsters[l_jR['m']] = f_Monster(l_jR['m'])
-    l_jData = {'chapters': l_jChapters, 'floors': l_vFloors, 'rows': l_vRows, 'monsters': l_jMonsters}
+    l_jElements = {l_jEl['id']: f_Text(l_jEl.get('name'), l_jEl['id']) for l_jEl in MAGIC.get('elements', [])}
+    l_jData = {'chapters': l_jChapters, 'floors': l_vFloors, 'rows': l_vRows, 'monsters': l_jMonsters, 'elements': l_jElements,
+               'weakAt': MAGIC.get('weakAt', 1.2), 'resistAt': MAGIC.get('resistAt', 0.6)}
     l_strData = json.dumps(l_jData, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     l_strMade = datetime.date.today().isoformat()
     os.makedirs(OUT, exist_ok=True)

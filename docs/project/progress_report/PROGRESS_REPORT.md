@@ -15,6 +15,10 @@
 
 ## ▶ Next Step
 
+**Magic on the monster pages** (2026-12-13; [DAILY_2026-12-13.md](DAILY_2026-12-13.md)): `tools/make_monster_sheet.py` reads
+`magic.json`: each monster's resistances, INT and spells in its record; INT and Magic columns, a 魔法 filter, CSV. Checked in
+headless Edge. **Next:** as below (magic).
+
 **Magic: four elements of five levels, MP** (2026-12-12; [DAILY_2026-12-12.md](DAILY_2026-12-12.md); [gameplay 33](../../gameplay/33_MAGIC.md)):
 - Thunder, light, dark and poison, 5 spells each, learned by hero level; cast from the Magic button (element, spell, then the
   sign drawn); the hero's MP bar; monsters' resistances and INT; 31 monsters cast spells; poison on both sides.
