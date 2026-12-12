@@ -826,7 +826,7 @@ void toms::cGameUi::f_BuildPlayerUi(toms::sUiState& l_oU) const {
                 const sAttrDef& l_oA = m_oStats.f_Defs()[m_oMenuState.m_iAttrSel];
                 auto l_fnFmt = [&](const std::string& l_strStat, float l_fV, bool l_bTotal) {
                     char l_pszB[32];
-                    const bool l_bPct = l_strStat == "skillPower" || l_strStat == "goldGain";
+                    const bool l_bPct = l_strStat == "skillPower" || l_strStat == "goldGain" || l_strStat == toms::stat_effect::g_pszMagicPower;
                     if (l_bTotal && (l_strStat == "atk" || l_strStat == "def" || l_strStat == "maxhp")) l_fV = std::floor(l_fV);
                     if (std::fabs(l_fV - std::round(l_fV)) < 0.001f) std::snprintf(l_pszB, sizeof l_pszB, "%+d", (int)std::lround(l_fV));
                     else std::snprintf(l_pszB, sizeof l_pszB, "%+.1f", l_fV);

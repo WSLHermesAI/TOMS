@@ -86,6 +86,8 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_iChargeMs = 0;
     m_oCs.m_bShieldBanked = false; m_oCs.m_fShieldPower = 0.0f;
     m_oCs.m_iSuperCharge = 0;
+    m_oCs.m_pHeroPoison = nullptr; m_oCs.m_iHeroPoisonTicks = m_oCs.m_iHeroPoisonMs = 0; m_oCs.m_iHeroPoisonFrom = -1;   // the magic (33)
+    m_oCs.m_bMagicOpen = false; m_oCs.m_strMagicElement.clear();
     m_oCs.m_mapActiveRuntime = toms::f_MakeBattleRuntime(m_oData.m_mapActiveDefs);
     m_oCs.m_oActiveStatus = toms::sActiveStatusEffects{};
     m_oCs.m_bNextAttackGuaranteedCrit = false;

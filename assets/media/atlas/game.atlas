@@ -1,5 +1,5 @@
 game.png
-size: 509, 541
+size: 509, 538
 format: RGBA8888
 filter: Nearest, Nearest
 repeat: none
@@ -9,52 +9,52 @@ bat
 boss_demonlord
   bounds: 1, 1, 32, 32
 coin
-  bounds: 485, 514, 23, 19
+  bounds: 328, 508, 23, 19
   offsets: 5, 6, 32, 32
 demon
   bounds: 1, 217, 29, 32
   offsets: 2, 0, 32, 32
 door_amethyst
-  bounds: 453, 492, 28, 28
+  bounds: 137, 383, 28, 28
   offsets: 2, 2, 32, 32
 door_blue
-  bounds: 399, 305, 28, 28
+  bounds: 235, 501, 28, 28
   offsets: 2, 2, 32, 32
 door_bone
-  bounds: 431, 305, 28, 28
+  bounds: 267, 501, 28, 28
   offsets: 2, 2, 32, 32
 door_bronze
-  bounds: 463, 305, 28, 28
+  bounds: 292, 407, 28, 28
   offsets: 2, 2, 32, 32
 door_emerald
-  bounds: 412, 337, 28, 28
+  bounds: 324, 413, 28, 28
   offsets: 2, 2, 32, 32
 door_flame
-  bounds: 444, 337, 28, 28
+  bounds: 277, 439, 28, 28
   offsets: 2, 2, 32, 32
 door_frost
-  bounds: 476, 337, 28, 28
+  bounds: 356, 402, 28, 28
   offsets: 2, 2, 32, 32
 door_obsidian
-  bounds: 433, 369, 28, 28
+  bounds: 388, 402, 28, 28
   offsets: 2, 2, 32, 32
 door_red
-  bounds: 465, 369, 28, 28
+  bounds: 309, 445, 28, 28
   offsets: 2, 2, 32, 32
 door_rune
-  bounds: 440, 401, 28, 28
+  bounds: 341, 445, 28, 28
   offsets: 2, 2, 32, 32
 door_silver
-  bounds: 472, 401, 28, 28
+  bounds: 373, 434, 28, 28
   offsets: 2, 2, 32, 32
 door_sun
-  bounds: 459, 433, 28, 28
+  bounds: 405, 434, 28, 28
   offsets: 2, 2, 32, 32
 door_yellow
-  bounds: 367, 123, 28, 28
+  bounds: 420, 402, 28, 28
   offsets: 2, 2, 32, 32
 exp_up
-  bounds: 387, 217, 27, 27
+  bounds: 328, 477, 27, 27
   offsets: 3, 2, 32, 32
 floor
   bounds: 37, 1, 32, 32
@@ -79,232 +79,232 @@ floor_shadow
 floor_wood
   bounds: 109, 37, 32, 32
 gem_atk
-  bounds: 406, 120, 23, 25
+  bounds: 198, 512, 23, 25
   offsets: 5, 3, 32, 32
 gem_def
-  bounds: 423, 156, 23, 25
+  bounds: 388, 466, 23, 25
   offsets: 5, 3, 32, 32
 golem
-  bounds: 362, 155, 28, 27
+  bounds: 452, 395, 28, 27
   offsets: 2, 0, 32, 32
 item_ancient_amulet
-  bounds: 145, 138, 30, 29
+  bounds: 101, 181, 30, 29
   offsets: 1, 2, 32, 32
 item_ancient_coin
-  bounds: 179, 145, 30, 29
+  bounds: 145, 138, 30, 29
   offsets: 1, 2, 32, 32
 item_antidote
-  bounds: 361, 427, 12, 30
+  bounds: 268, 349, 12, 30
   offsets: 10, 1, 32, 32
 item_bird_cage
-  bounds: 211, 315, 20, 30
+  bounds: 297, 211, 20, 30
   offsets: 6, 1, 32, 32
 item_bone_flute
-  bounds: 168, 245, 28, 30
+  bounds: 278, 141, 28, 30
   offsets: 2, 1, 32, 32
 item_bread_loaf
-  bounds: 269, 207, 30, 26
+  bounds: 376, 37, 30, 26
   offsets: 1, 3, 32, 32
 item_broken_sword
-  bounds: 213, 145, 29, 30
+  bounds: 179, 145, 29, 30
   offsets: 1, 1, 32, 32
 item_candle
-  bounds: 116, 248, 15, 30
+  bounds: 119, 349, 15, 30
   offsets: 8, 1, 32, 32
 item_cheese_wheel
-  bounds: 246, 141, 30, 29
-  offsets: 1, 2, 32, 32
-item_compass
   bounds: 135, 171, 30, 29
   offsets: 1, 2, 32, 32
+item_compass
+  bounds: 169, 179, 30, 29
+  offsets: 1, 2, 32, 32
 item_crystal_ball
-  bounds: 257, 383, 18, 30
+  bounds: 258, 315, 18, 30
   offsets: 7, 1, 32, 32
 item_crystal_shard
-  bounds: 169, 178, 30, 29
+  bounds: 135, 204, 30, 29
   offsets: 1, 2, 32, 32
 item_dragon_egg
-  bounds: 30, 395, 23, 30
+  bounds: 375, 97, 23, 30
   offsets: 4, 1, 32, 32
 item_emblem_shield
-  bounds: 407, 427, 29, 28
+  bounds: 300, 349, 29, 28
   offsets: 2, 2, 32, 32
 item_family_portrait
-  bounds: 203, 179, 29, 30
+  bounds: 169, 212, 29, 30
   offsets: 1, 1, 32, 32
 item_fishing_rod
-  bounds: 200, 247, 28, 30
+  bounds: 236, 179, 28, 30
   offsets: 2, 1, 32, 32
 item_flower_bouquet
-  bounds: 297, 241, 24, 30
+  bounds: 304, 71, 24, 30
   offsets: 4, 1, 32, 32
 item_golden_chalice
-  bounds: 258, 349, 18, 30
+  bounds: 281, 281, 18, 30
   offsets: 7, 1, 32, 32
 item_healing_herb
-  bounds: 275, 71, 26, 30
+  bounds: 410, 37, 26, 30
   offsets: 3, 1, 32, 32
 item_holy_water
-  bounds: 136, 306, 21, 30
+  bounds: 110, 247, 21, 30
   offsets: 5, 1, 32, 32
 item_hourglass
-  bounds: 169, 485, 15, 30
+  bounds: 118, 383, 15, 30
   offsets: 8, 1, 32, 32
 item_locket
-  bounds: 347, 37, 30, 27
+  bounds: 300, 175, 30, 27
   offsets: 1, 3, 32, 32
 item_lost_crown
-  bounds: 30, 429, 23, 30
+  bounds: 402, 105, 23, 30
   offsets: 4, 1, 32, 32
 item_lucky_clover
-  bounds: 280, 105, 26, 30
+  bounds: 440, 37, 26, 30
   offsets: 3, 1, 32, 32
 item_magic_mirror
-  bounds: 135, 204, 29, 30
+  bounds: 212, 145, 29, 30
   offsets: 1, 1, 32, 32
 item_moon_stone
-  bounds: 241, 73, 30, 30
+  bounds: 223, 109, 30, 30
   offsets: 1, 1, 32, 32
 item_mushroom_basket
-  bounds: 381, 37, 27, 30
+  bounds: 249, 37, 27, 30
   offsets: 2, 1, 32, 32
 item_music_box
-  bounds: 249, 37, 28, 30
+  bounds: 235, 213, 28, 30
   offsets: 2, 1, 32, 32
 item_old_key_ring
-  bounds: 352, 520, 23, 19
+  bounds: 355, 508, 23, 19
   offsets: 1, 2, 32, 32
 item_old_lantern
-  bounds: 167, 451, 16, 30
+  bounds: 492, 309, 16, 30
   offsets: 8, 1, 32, 32
 item_phoenix_feather
-  bounds: 412, 37, 30, 27
+  bounds: 280, 37, 30, 27
   offsets: 1, 3, 32, 32
 item_pickaxe
-  bounds: 367, 217, 16, 28
+  bounds: 308, 477, 16, 28
   offsets: 8, 3, 32, 32
 item_pocket_watch
-  bounds: 34, 217, 25, 30
+  bounds: 270, 247, 25, 30
   offsets: 3, 1, 32, 32
 item_poison_vial
-  bounds: 280, 139, 26, 30
+  bounds: 470, 37, 26, 30
   offsets: 3, 1, 32, 32
 item_prayer_beads
-  bounds: 344, 427, 13, 30
+  bounds: 251, 349, 13, 30
   offsets: 9, 1, 32, 32
 item_quill
-  bounds: 486, 123, 20, 29
+  bounds: 483, 343, 20, 29
   offsets: 6, 2, 32, 32
 item_red_apple
-  bounds: 168, 211, 29, 30
+  bounds: 203, 179, 29, 30
   offsets: 1, 1, 32, 32
 item_rope
-  bounds: 305, 71, 30, 26
+  bounds: 376, 67, 30, 26
   offsets: 1, 3, 32, 32
 item_rune_stone
-  bounds: 201, 213, 29, 30
+  bounds: 202, 213, 29, 30
   offsets: 1, 1, 32, 32
 item_sealed_letter
-  bounds: 236, 179, 29, 30
+  bounds: 245, 143, 29, 30
   offsets: 1, 1, 32, 32
 item_silver_bell
-  bounds: 30, 463, 23, 30
+  bounds: 108, 145, 23, 30
   offsets: 4, 1, 32, 32
 item_silver_ring
-  bounds: 381, 270, 14, 17
+  bounds: 91, 285, 14, 17
   offsets: 9, 8, 32, 32
 item_spectacles
-  bounds: 486, 288, 22, 10
+  bounds: 133, 521, 22, 10
   offsets: 9, 11, 32, 32
 item_spell_book
-  bounds: 63, 217, 25, 30
+  bounds: 34, 217, 25, 30
   offsets: 3, 1, 32, 32
 item_staff
-  bounds: 394, 155, 25, 27
+  bounds: 359, 477, 25, 27
   offsets: 4, 2, 32, 32
 item_star_fragment
-  bounds: 446, 37, 27, 30
+  bounds: 314, 37, 27, 30
   offsets: 2, 1, 32, 32
 item_sun_medallion
-  bounds: 234, 213, 30, 29
+  bounds: 101, 214, 30, 29
   offsets: 1, 2, 32, 32
 item_sword
-  bounds: 399, 186, 25, 25
+  bounds: 169, 512, 25, 25
   offsets: 3, 3, 32, 32
 item_treasure_map
-  bounds: 246, 107, 30, 30
+  bounds: 241, 73, 30, 30
   offsets: 1, 1, 32, 32
 item_war_horn
-  bounds: 57, 395, 22, 30
+  bounds: 420, 139, 22, 30
   offsets: 5, 1, 32, 32
 item_wine_bottle
-  bounds: 393, 427, 10, 30
+  bounds: 498, 134, 10, 30
   offsets: 11, 1, 32, 32
 item_wooden_doll
-  bounds: 187, 451, 16, 30
+  bounds: 98, 383, 16, 30
   offsets: 8, 1, 32, 32
 key_amethyst
-  bounds: 459, 465, 24, 18
+  bounds: 77, 519, 24, 18
   offsets: 5, 9, 32, 32
 key_blue
-  bounds: 418, 215, 24, 18
+  bounds: 105, 519, 24, 18
   offsets: 5, 9, 32, 32
 key_bone
-  bounds: 418, 237, 24, 18
+  bounds: 484, 376, 24, 18
   offsets: 5, 9, 32, 32
 key_bronze
-  bounds: 387, 248, 24, 18
+  bounds: 484, 398, 24, 18
   offsets: 5, 9, 32, 32
 key_emerald
-  bounds: 415, 259, 24, 18
+  bounds: 484, 420, 24, 18
   offsets: 5, 9, 32, 32
 key_flame
-  bounds: 399, 281, 24, 18
+  bounds: 415, 466, 24, 18
   offsets: 5, 9, 32, 32
 key_frost
-  bounds: 129, 519, 24, 18
+  bounds: 443, 465, 24, 18
   offsets: 5, 9, 32, 32
 key_obsidian
-  bounds: 157, 519, 24, 18
+  bounds: 299, 509, 24, 18
   offsets: 5, 9, 32, 32
 key_red
-  bounds: 185, 519, 24, 18
+  bounds: 388, 495, 24, 18
   offsets: 5, 9, 32, 32
 key_rune
-  bounds: 213, 519, 24, 18
+  bounds: 416, 488, 24, 18
   offsets: 5, 9, 32, 32
 key_silver
-  bounds: 241, 519, 24, 18
+  bounds: 444, 487, 24, 18
   offsets: 5, 9, 32, 32
 key_sun
-  bounds: 269, 519, 24, 18
+  bounds: 469, 442, 24, 18
   offsets: 5, 9, 32, 32
 key_yellow
-  bounds: 297, 520, 24, 18
+  bounds: 471, 464, 24, 18
   offsets: 5, 9, 32, 32
 m_armored_ogre
-  bounds: 310, 101, 26, 30
+  bounds: 410, 71, 26, 30
   offsets: 3, 0, 32, 32
 m_ash_wraith
-  bounds: 280, 343, 18, 30
+  bounds: 280, 315, 18, 30
   offsets: 7, 0, 32, 32
 m_astrowl
   bounds: 1, 361, 25, 32
   offsets: 3, 0, 32, 32
 m_bandit
-  bounds: 57, 429, 22, 30
+  bounds: 416, 173, 22, 30
   offsets: 5, 0, 32, 32
 m_banshee
-  bounds: 234, 383, 19, 30
+  bounds: 347, 241, 19, 30
   offsets: 6, 0, 32, 32
 m_bear_cub
-  bounds: 57, 463, 22, 30
+  bounds: 446, 130, 22, 30
   offsets: 5, 0, 32, 32
 m_blizzard_owl
-  bounds: 333, 165, 25, 30
+  bounds: 63, 217, 25, 30
   offsets: 3, 0, 32, 32
 m_bone_archer
-  bounds: 188, 485, 15, 30
+  bounds: 117, 417, 15, 30
   offsets: 8, 0, 32, 32
 m_bonekit
   bounds: 180, 73, 27, 32
@@ -319,16 +319,16 @@ m_capling
   bounds: 1, 397, 25, 32
   offsets: 3, 0, 32, 32
 m_cave_troll
-  bounds: 325, 257, 24, 30
+  bounds: 332, 71, 24, 30
   offsets: 4, 0, 32, 32
 m_chimera
-  bounds: 108, 145, 23, 30
+  bounds: 366, 139, 23, 30
   offsets: 4, 0, 32, 32
 m_chronoknight
-  bounds: 345, 1, 23, 32
+  bounds: 317, 1, 23, 32
   offsets: 4, 0, 32, 32
 m_cinder_beetle
-  bounds: 353, 257, 24, 30
+  bounds: 291, 105, 24, 30
   offsets: 4, 0, 32, 32
 m_cragmaul
   bounds: 1, 253, 27, 32
@@ -337,487 +337,493 @@ m_cragtortle
   bounds: 73, 145, 31, 32
   offsets: 0, 0, 32, 32
 m_crystal_serpent
-  bounds: 32, 253, 24, 30
+  bounds: 319, 105, 24, 30
   offsets: 4, 0, 32, 32
 m_crystal_spider
-  bounds: 281, 37, 30, 28
+  bounds: 236, 247, 30, 28
   offsets: 1, 0, 32, 32
 m_dark_knight
-  bounds: 279, 383, 18, 30
+  bounds: 303, 279, 18, 30
   offsets: 7, 0, 32, 32
 m_dark_mage
-  bounds: 207, 451, 16, 30
+  bounds: 77, 417, 16, 30
   offsets: 8, 0, 32, 32
 m_demon_general
-  bounds: 56, 497, 22, 30
+  bounds: 472, 134, 22, 30
   offsets: 5, 0, 32, 32
 m_demon_guard
-  bounds: 82, 497, 22, 30
+  bounds: 446, 164, 22, 30
   offsets: 5, 0, 32, 32
 m_demonlord_vorkath
-  bounds: 372, 1, 22, 32
+  bounds: 344, 1, 22, 32
   offsets: 5, 0, 32, 32
 m_ember_wolf
-  bounds: 302, 359, 18, 30
+  bounds: 325, 275, 18, 30
   offsets: 7, 0, 32, 32
 m_fire_drake
-  bounds: 333, 199, 30, 25
+  bounds: 440, 101, 30, 25
   offsets: 1, 0, 32, 32
 m_fire_imp
-  bounds: 324, 359, 18, 30
+  bounds: 347, 275, 18, 30
   offsets: 7, 0, 32, 32
 m_flame_spirit
-  bounds: 346, 359, 18, 30
+  bounds: 369, 275, 18, 30
   offsets: 7, 0, 32, 32
 m_forest_wolf
-  bounds: 186, 349, 20, 30
+  bounds: 299, 245, 20, 30
   offsets: 6, 0, 32, 32
 m_frost_fairy
-  bounds: 101, 181, 30, 30
+  bounds: 257, 107, 30, 30
   offsets: 1, 0, 32, 32
 m_frost_wolf
-  bounds: 83, 408, 17, 30
+  bounds: 101, 315, 17, 30
   offsets: 7, 0, 32, 32
 m_fungolem
-  bounds: 398, 1, 22, 32
+  bounds: 370, 1, 22, 32
   offsets: 5, 0, 32, 32
 m_gargoyle
-  bounds: 310, 135, 30, 26
+  bounds: 440, 71, 30, 26
   offsets: 1, 1, 32, 32
 m_gearjaw
   bounds: 1, 505, 24, 32
   offsets: 4, 0, 32, 32
 m_gem_slime
-  bounds: 477, 37, 27, 30
+  bounds: 345, 37, 27, 30
   offsets: 2, 0, 32, 32
 m_geodillo
   bounds: 211, 73, 26, 32
   offsets: 3, 0, 32, 32
 m_ghost_maiden
-  bounds: 227, 451, 16, 30
+  bounds: 97, 417, 16, 30
   offsets: 8, 0, 32, 32
 m_ghoul
-  bounds: 83, 442, 17, 30
+  bounds: 324, 313, 17, 30
   offsets: 7, 0, 32, 32
 m_glacibear
-  bounds: 424, 1, 22, 32
+  bounds: 396, 1, 22, 32
   offsets: 5, 0, 32, 32
 m_glow_worm
-  bounds: 29, 505, 23, 30
+  bounds: 362, 173, 23, 30
   offsets: 4, 0, 32, 32
 m_grave_rat
-  bounds: 315, 37, 28, 30
+  bounds: 268, 177, 28, 30
   offsets: 2, 0, 32, 32
 m_gravewarden
-  bounds: 181, 109, 19, 32
+  bounds: 474, 1, 19, 32
   offsets: 6, 0, 32, 32
 m_grimoox
-  bounds: 73, 181, 24, 32
+  bounds: 29, 505, 24, 32
   offsets: 4, 0, 32, 32
 m_hearthound
-  bounds: 450, 1, 22, 32
+  bounds: 422, 1, 22, 32
   offsets: 5, 0, 32, 32
 m_hellhound
-  bounds: 136, 340, 21, 30
+  bounds: 135, 270, 21, 30
   offsets: 5, 0, 32, 32
 m_hexwhisker
   bounds: 1, 433, 25, 32
   offsets: 3, 0, 32, 32
 m_hivebear
-  bounds: 289, 1, 24, 32
+  bounds: 73, 181, 24, 32
   offsets: 4, 0, 32, 32
 m_hoardmaw
   bounds: 37, 181, 32, 30
   offsets: 0, 0, 32, 32
 m_horn_beetle
-  bounds: 60, 251, 24, 30
+  bounds: 310, 139, 24, 30
   offsets: 4, 0, 32, 32
 m_ice_golem
-  bounds: 261, 271, 19, 30
+  bounds: 370, 241, 19, 30
   offsets: 6, 0, 32, 32
 m_ice_slime
-  bounds: 58, 291, 22, 30
+  bounds: 472, 168, 22, 30
   offsets: 5, 0, 32, 32
 m_ice_wraith
-  bounds: 284, 275, 19, 30
+  bounds: 393, 241, 19, 30
   offsets: 6, 0, 32, 32
 m_kobold
-  bounds: 162, 279, 21, 30
+  bounds: 110, 281, 21, 30
   offsets: 5, 0, 32, 32
 m_lava_golem
-  bounds: 161, 313, 21, 30
+  bounds: 160, 280, 21, 30
   offsets: 5, 0, 32, 32
 m_lich
-  bounds: 353, 461, 27, 29
+  bounds: 365, 343, 27, 29
   offsets: 2, 0, 32, 32
 m_magma_slime
-  bounds: 58, 325, 22, 30
+  bounds: 32, 253, 22, 30
   offsets: 5, 0, 32, 32
 m_mammoth
-  bounds: 58, 359, 22, 30
+  bounds: 58, 251, 22, 30
   offsets: 5, 0, 32, 32
 m_minotaur
-  bounds: 261, 305, 19, 30
+  bounds: 416, 241, 19, 30
   offsets: 6, 0, 32, 32
 m_mittenpip
   bounds: 217, 37, 28, 32
   offsets: 2, 0, 32, 32
 m_mole_miner
-  bounds: 210, 349, 20, 30
+  bounds: 321, 207, 20, 30
   offsets: 6, 0, 32, 32
 m_mossling
-  bounds: 284, 309, 19, 30
+  bounds: 439, 241, 19, 30
   offsets: 6, 0, 32, 32
 m_mummy
-  bounds: 247, 451, 16, 30
+  bounds: 77, 451, 16, 30
   offsets: 8, 0, 32, 32
 m_murkitten
-  bounds: 317, 1, 24, 32
+  bounds: 289, 1, 24, 32
   offsets: 4, 0, 32, 32
 m_ore_golem
-  bounds: 88, 251, 24, 30
+  bounds: 347, 105, 24, 30
   offsets: 4, 0, 32, 32
 m_penguin_knight
-  bounds: 161, 347, 21, 30
+  bounds: 185, 280, 21, 30
   offsets: 5, 0, 32, 32
 m_phoenix_chick
-  bounds: 237, 281, 20, 30
+  bounds: 345, 207, 20, 30
   offsets: 6, 0, 32, 32
 m_pixie
-  bounds: 31, 289, 23, 30
+  bounds: 393, 139, 23, 30
   offsets: 4, 0, 32, 32
 m_red_bat
-  bounds: 101, 215, 30, 29
+  bounds: 135, 237, 30, 29
   offsets: 1, 0, 32, 32
 m_rock_crab
-  bounds: 333, 228, 30, 25
+  bounds: 474, 105, 30, 25
   offsets: 1, 0, 32, 32
 m_salamander
-  bounds: 235, 315, 20, 30
+  bounds: 369, 207, 20, 30
   offsets: 6, 0, 32, 32
 m_shadow_assassin
-  bounds: 135, 238, 29, 30
+  bounds: 169, 246, 29, 30
   offsets: 1, 0, 32, 32
 m_skull_knight
-  bounds: 104, 387, 17, 30
+  bounds: 345, 309, 17, 30
   offsets: 7, 0, 32, 32
 m_sphinxie
   bounds: 1, 289, 26, 32
   offsets: 3, 0, 32, 32
 m_sprout_imp
-  bounds: 104, 421, 17, 30
+  bounds: 366, 309, 17, 30
   offsets: 7, 0, 32, 32
 m_stone_lizard
-  bounds: 232, 247, 24, 30
+  bounds: 338, 139, 24, 30
   offsets: 4, 0, 32, 32
 m_stormlet
   bounds: 1, 325, 26, 32
   offsets: 3, 0, 32, 32
 m_tartling
-  bounds: 476, 1, 22, 32
+  bounds: 448, 1, 22, 32
   offsets: 5, 0, 32, 32
 m_thorn_boar
-  bounds: 321, 461, 28, 29
+  bounds: 333, 347, 28, 29
   offsets: 2, 1, 32, 32
 m_thornveil
   bounds: 1, 469, 25, 32
   offsets: 3, 0, 32, 32
 m_toadstool
-  bounds: 384, 461, 23, 29
+  bounds: 396, 343, 23, 29
   offsets: 4, 1, 32, 32
 m_tomebat
   bounds: 253, 1, 32, 29
   offsets: 0, 0, 32, 32
 m_vampire_bat
-  bounds: 269, 174, 30, 29
+  bounds: 202, 247, 30, 29
   offsets: 1, 0, 32, 32
 m_vine_snake
-  bounds: 84, 285, 22, 30
+  bounds: 84, 251, 22, 30
   offsets: 5, 0, 32, 32
 m_yeti
-  bounds: 136, 374, 21, 30
+  bounds: 210, 280, 21, 30
   offsets: 5, 0, 32, 32
 m_zombie
-  bounds: 267, 451, 16, 30
+  bounds: 97, 451, 16, 30
   offsets: 8, 0, 32, 32
+mana_spring
+  bounds: 276, 471, 28, 26
+  offsets: 2, 3, 32, 32
 npc_advisor
-  bounds: 307, 291, 19, 30
+  bounds: 441, 207, 19, 30
   offsets: 6, 0, 32, 32
 npc_alchemist
-  bounds: 287, 451, 16, 30
+  bounds: 57, 493, 16, 30
   offsets: 8, 0, 32, 32
 npc_archer_scout
-  bounds: 161, 381, 21, 30
+  bounds: 135, 304, 21, 30
   offsets: 5, 0, 32, 32
 npc_armorer
-  bounds: 84, 319, 22, 30
+  bounds: 31, 289, 22, 30
   offsets: 5, 0, 32, 32
 npc_baker
-  bounds: 207, 485, 15, 30
+  bounds: 117, 451, 15, 30
   offsets: 8, 0, 32, 32
 npc_bard
-  bounds: 268, 237, 25, 30
+  bounds: 275, 71, 25, 30
   offsets: 3, 0, 32, 32
 npc_blacksmith
-  bounds: 368, 359, 18, 30
+  bounds: 391, 275, 18, 30
   offsets: 7, 0, 32, 32
 npc_cartographer
-  bounds: 226, 485, 15, 30
+  bounds: 117, 485, 15, 30
   offsets: 8, 0, 32, 32
 npc_duchess
-  bounds: 125, 408, 17, 30
+  bounds: 387, 309, 17, 30
   offsets: 7, 0, 32, 32
 npc_duke
-  bounds: 301, 393, 18, 30
+  bounds: 413, 275, 18, 30
   offsets: 7, 0, 32, 32
 npc_dwarf
-  bounds: 486, 156, 20, 29
+  bounds: 268, 383, 20, 29
   offsets: 6, 1, 32, 32
 npc_elf
-  bounds: 303, 173, 26, 30
+  bounds: 474, 71, 26, 30
   offsets: 3, 0, 32, 32
 npc_explorer
-  bounds: 104, 455, 17, 30
+  bounds: 408, 309, 17, 30
   offsets: 7, 0, 32, 32
 npc_farmer
-  bounds: 84, 353, 22, 30
+  bounds: 31, 323, 22, 30
   offsets: 5, 0, 32, 32
 npc_farmer_wife
-  bounds: 125, 442, 17, 30
+  bounds: 429, 309, 17, 30
   offsets: 7, 0, 32, 32
 npc_fisherman
-  bounds: 234, 349, 20, 30
+  bounds: 393, 207, 20, 30
   offsets: 6, 0, 32, 32
 npc_fletcher
-  bounds: 110, 285, 22, 30
+  bounds: 30, 361, 22, 30
   offsets: 5, 0, 32, 32
 npc_fortune_teller
-  bounds: 186, 383, 20, 30
+  bounds: 417, 207, 20, 30
   offsets: 6, 0, 32, 32
 npc_gatekeeper
-  bounds: 108, 489, 17, 30
+  bounds: 450, 309, 17, 30
   offsets: 7, 0, 32, 32
 npc_guard_captain
-  bounds: 245, 485, 15, 30
+  bounds: 138, 338, 15, 30
   offsets: 8, 0, 32, 32
 npc_handmaiden
-  bounds: 486, 189, 17, 29
+  bounds: 235, 435, 17, 29
   offsets: 8, 0, 32, 32
 npc_healer
-  bounds: 330, 291, 19, 30
+  bounds: 464, 202, 19, 30
   offsets: 6, 0, 32, 32
 npc_hunter
-  bounds: 326, 427, 14, 30
+  bounds: 233, 348, 14, 30
   offsets: 9, 0, 32, 32
 npc_innkeeper
-  bounds: 323, 393, 18, 30
+  bounds: 435, 275, 18, 30
   offsets: 7, 0, 32, 32
 npc_jester
-  bounds: 187, 281, 21, 30
+  bounds: 160, 314, 21, 30
   offsets: 5, 0, 32, 32
 npc_jeweler
-  bounds: 146, 415, 17, 30
+  bounds: 471, 309, 17, 30
   offsets: 7, 0, 32, 32
 npc_king
-  bounds: 204, 109, 17, 32
+  bounds: 181, 109, 17, 32
   offsets: 8, 0, 32, 32
 npc_knight_errant
-  bounds: 264, 485, 15, 30
+  bounds: 157, 348, 15, 30
   offsets: 8, 0, 32, 32
 npc_lumberjack
-  bounds: 129, 483, 16, 30
+  bounds: 77, 485, 16, 30
   offsets: 8, 0, 32, 32
 npc_merchant
-  bounds: 433, 123, 16, 29
+  bounds: 256, 468, 16, 29
   offsets: 8, 1, 32, 32
 npc_miller
-  bounds: 345, 393, 18, 30
+  bounds: 457, 275, 18, 30
   offsets: 7, 0, 32, 32
 npc_miner
-  bounds: 110, 319, 22, 30
+  bounds: 30, 395, 22, 30
   offsets: 5, 0, 32, 32
 npc_monk
-  bounds: 283, 485, 15, 30
+  bounds: 176, 348, 15, 30
   offsets: 8, 0, 32, 32
 npc_nun
-  bounds: 302, 485, 15, 30
+  bounds: 195, 348, 15, 30
   offsets: 8, 0, 32, 32
 npc_old_hero
-  bounds: 212, 281, 21, 30
+  bounds: 185, 314, 21, 30
   offsets: 5, 0, 32, 32
 npc_old_woman
-  bounds: 367, 393, 18, 30
+  bounds: 479, 275, 18, 30
   offsets: 7, 0, 32, 32
 npc_oracle
-  bounds: 146, 449, 17, 30
+  bounds: 56, 357, 17, 30
   offsets: 7, 0, 32, 32
 npc_peddler
-  bounds: 390, 359, 18, 30
+  bounds: 302, 315, 18, 30
   offsets: 7, 0, 32, 32
 npc_pilgrim
-  bounds: 389, 393, 18, 30
+  bounds: 57, 315, 18, 30
   offsets: 7, 0, 32, 32
 npc_potion_seller
-  bounds: 167, 417, 17, 30
+  bounds: 56, 391, 17, 30
   offsets: 7, 0, 32, 32
 npc_priest
-  bounds: 188, 417, 17, 30
+  bounds: 56, 425, 17, 30
   offsets: 7, 0, 32, 32
 npc_princess
-  bounds: 486, 222, 17, 29
+  bounds: 235, 468, 17, 29
   offsets: 8, 0, 32, 32
 npc_ranger
-  bounds: 31, 323, 23, 30
+  bounds: 389, 173, 23, 30
   offsets: 4, 0, 32, 32
 npc_sailor
-  bounds: 353, 291, 19, 30
+  bounds: 487, 202, 19, 30
   offsets: 6, 0, 32, 32
 npc_scholar
-  bounds: 209, 417, 17, 30
+  bounds: 56, 459, 17, 30
   offsets: 7, 0, 32, 32
 npc_shepherd_girl
-  bounds: 307, 325, 19, 30
+  bounds: 462, 241, 19, 30
   offsets: 6, 0, 32, 32
 npc_sorcerer
-  bounds: 225, 109, 17, 32
+  bounds: 202, 109, 17, 32
   offsets: 8, 0, 32, 32
 npc_tailor
-  bounds: 230, 417, 17, 30
+  bounds: 77, 349, 17, 30
   offsets: 7, 0, 32, 32
 npc_town_guard
-  bounds: 307, 427, 15, 30
+  bounds: 214, 348, 15, 30
   offsets: 8, 0, 32, 32
 npc_village_boy
-  bounds: 303, 207, 26, 30
+  bounds: 267, 213, 26, 30
   offsets: 3, 0, 32, 32
 npc_village_girl
-  bounds: 377, 427, 12, 30
+  bounds: 284, 349, 12, 30
   offsets: 10, 0, 32, 32
 npc_villager
-  bounds: 486, 255, 17, 29
+  bounds: 333, 380, 17, 29
   offsets: 8, 0, 32, 32
 npc_wandering_mage
-  bounds: 210, 383, 20, 30
+  bounds: 323, 241, 20, 30
   offsets: 6, 0, 32, 32
 npc_weaver
-  bounds: 330, 325, 19, 30
+  bounds: 485, 236, 19, 30
   offsets: 6, 0, 32, 32
 npc_young_lord
-  bounds: 411, 393, 18, 30
+  bounds: 79, 315, 18, 30
   offsets: 7, 0, 32, 32
 player
-  bounds: 438, 459, 17, 29
+  bounds: 256, 435, 17, 29
   offsets: 8, 0, 32, 32
 player_knight_girl
-  bounds: 30, 361, 24, 30
+  bounds: 334, 173, 24, 30
   offsets: 4, 0, 32, 32
 player_mage
-  bounds: 186, 315, 21, 30
+  bounds: 210, 314, 21, 30
   offsets: 5, 0, 32, 32
 player_monk
-  bounds: 251, 417, 17, 30
+  bounds: 98, 349, 17, 30
   offsets: 7, 0, 32, 32
 player_ninja
-  bounds: 353, 325, 19, 30
+  bounds: 235, 280, 19, 30
   offsets: 6, 0, 32, 32
 player_paladin
-  bounds: 272, 417, 17, 30
+  bounds: 77, 383, 17, 30
   offsets: 7, 0, 32, 32
 player_pirate
-  bounds: 110, 353, 22, 30
+  bounds: 30, 429, 22, 30
   offsets: 5, 0, 32, 32
 player_ranger
-  bounds: 149, 485, 16, 30
+  bounds: 97, 485, 16, 30
   offsets: 8, 0, 32, 32
 player_red
-  bounds: 136, 272, 22, 30
+  bounds: 30, 463, 22, 30
   offsets: 5, 0, 32, 32
 player_rogue
-  bounds: 376, 291, 19, 30
+  bounds: 235, 314, 19, 30
   offsets: 6, 0, 32, 32
 player_viking
-  bounds: 376, 325, 19, 30
+  bounds: 258, 281, 19, 30
   offsets: 6, 0, 32, 32
 potion_blue
-  bounds: 491, 433, 17, 24
+  bounds: 472, 486, 17, 24
+  offsets: 8, 3, 32, 32
+potion_mp
+  bounds: 416, 510, 17, 24
   offsets: 8, 3, 32, 32
 potion_red
-  bounds: 491, 461, 17, 24
+  bounds: 437, 510, 17, 24
   offsets: 8, 3, 32, 32
 scroll
-  bounds: 325, 520, 23, 20
+  bounds: 485, 514, 23, 20
   offsets: 5, 6, 32, 32
 skeleton
-  bounds: 367, 186, 28, 27
+  bounds: 437, 434, 28, 27
   offsets: 3, 3, 32, 32
 slime
-  bounds: 485, 489, 23, 21
+  bounds: 458, 514, 23, 21
   offsets: 5, 2, 32, 32
 stairs_down
-  bounds: 321, 494, 29, 22
+  bounds: 450, 343, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_castle
-  bounds: 354, 494, 29, 22
+  bounds: 450, 369, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_cave
-  bounds: 387, 494, 29, 22
+  bounds: 365, 376, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_crypt
-  bounds: 420, 492, 29, 22
+  bounds: 398, 376, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_crystal
-  bounds: 420, 518, 29, 22
+  bounds: 58, 285, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_forest
-  bounds: 347, 68, 29, 22
+  bounds: 300, 381, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_ice
-  bounds: 380, 71, 29, 22
+  bounds: 136, 417, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_lava
-  bounds: 413, 68, 29, 22
+  bounds: 136, 443, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_sand
-  bounds: 446, 71, 29, 22
+  bounds: 136, 469, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_shadow
-  bounds: 479, 71, 29, 22
+  bounds: 136, 495, 29, 22
   offsets: 2, 4, 32, 32
 stairs_down_wood
-  bounds: 340, 94, 29, 22
+  bounds: 169, 382, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up
-  bounds: 373, 97, 29, 22
+  bounds: 202, 382, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_castle
-  bounds: 413, 94, 29, 22
+  bounds: 169, 408, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_cave
-  bounds: 446, 97, 29, 22
+  bounds: 202, 408, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_crypt
-  bounds: 479, 97, 29, 22
+  bounds: 169, 434, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_crystal
-  bounds: 453, 123, 29, 22
+  bounds: 202, 434, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_forest
-  bounds: 453, 149, 29, 22
+  bounds: 169, 460, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_ice
-  bounds: 453, 175, 29, 22
+  bounds: 202, 460, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_lava
-  bounds: 453, 201, 29, 22
+  bounds: 169, 486, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_sand
-  bounds: 453, 227, 29, 22
+  bounds: 202, 486, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_shadow
-  bounds: 453, 253, 29, 22
+  bounds: 235, 383, 29, 22
   offsets: 2, 4, 32, 32
 stairs_up_wood
-  bounds: 453, 279, 29, 22
+  bounds: 235, 409, 29, 22
   offsets: 2, 4, 32, 32
 wall
   bounds: 73, 73, 32, 32
@@ -842,5 +848,5 @@ wall_shadow
 wall_wood
   bounds: 181, 37, 32, 32
 wraith
-  bounds: 411, 459, 23, 29
+  bounds: 423, 343, 23, 29
   offsets: 5, 0, 32, 32

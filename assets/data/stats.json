@@ -11,6 +11,8 @@
     "  cooldownMs      added to the bars' wait after a tap (battle.json bar_cooldown_ms; never below 200 ms)",
     "  skillPower      percent added to what skills (功法) give",
     "  goldGain        percent more gold from won battles",
+    "  maxmp           added to max MP (docs/gameplay/33)",
+    "  magicPower      percent more spell damage (docs/gameplay/33)",
     "An empty effects list (or per 0) turns an attribute's gameplay off.",
     "levelUp: EXP needed for the next level = lv * expPerLevel; atk/def/maxhp are what each level gives;",
     "maxLevel: the top level (the owner 2026-10-24: 99 for now).",
@@ -85,6 +87,14 @@
       "effects": [
         {
           "stat": "skillPower",
+          "per": 2
+        },
+        {
+          "stat": "maxmp",
+          "per": 1
+        },
+        {
+          "stat": "magicPower",
           "per": 2
         }
       ]

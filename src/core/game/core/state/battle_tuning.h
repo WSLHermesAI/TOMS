@@ -6,6 +6,7 @@
 #include "battle_state.h"     // sCombatState::m_iBarCooldownMs
 #include "battle_rules.h"     // toms::sLooksTable, sMovesTable, sPaceSettings, sBreakSettings, sMonsterMpRules, sFeelSettings, ...
 #include "weapon_play.h"      // toms::sWeaponPlayTable
+#include "magic_book.h"       // toms::cMagicBook
 #include "circle_symbols.h"   // toms::sCircleSymbolTable
 
 #include <string>
@@ -42,6 +43,7 @@ struct sBattleTuning {
     sLooksTable m_oLooks;             // data/looks.json: the status map (docs/gameplay/11 §4.2)
     sMovesTable m_oMoves;             // data/moves.json: the monsters' moves (docs/gameplay/13 §6.1)
     sWeaponPlayTable m_oWeaponPlay;   // data/weapon_play.json
+    cMagicBook m_oMagic;              // data/magic.json: the elements, the spells, MP, resistances (docs/gameplay/33)
     sCircleSymbolTable m_oCircleSymbols;   // data/circle_symbols.json: the staff's circles as symbols, by level
     std::vector<sTrialWeapon> m_vTrialWeapons;   // data/weapon_trial.json, in order
 };

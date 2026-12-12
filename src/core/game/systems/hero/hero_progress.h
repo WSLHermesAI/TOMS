@@ -58,6 +58,15 @@ public:
     // EXP, with as many level-ups as it pays for (data/stats.json "levelUp").
     void f_GainExp(int l_iExp);
     void f_AddWeaponExp(const std::string& l_strKey, int l_iGain);
+    // ---- MP (the magic, docs/gameplay/33 §2): its top from the level and INT ("maxmp"), data/magic.json "hero"
+    int f_MaxMp() const;
+    int f_Mp() const;                       // sPlayer::m_iMp, -1 (a new game, an older save) reading as full
+    void f_SetMp(int l_iMp);
+    bool f_SpendMp(int l_iMp);              // false: not enough, nothing spent
+    void f_GainMp(int l_iMp);               // a potion, a spring (Q181): up to the top, then "full" (-1)
+    void f_FillMp() { m_oPl.m_iMp = -1; }   // full again
+    float f_MagicPower() const { return f_AttrEffect(toms::stat_effect::g_pszMagicPower); }   // INT: % more spell damage
+    void f_StepMp();                        // a step on a floor: every walkRegen.steps steps, walkRegen.mp back
 
 private:
     toms::cPlayerStats& m_oStats;
@@ -72,6 +81,7 @@ private:
     toms::sMenuState& m_oMenuState;
     toms::sMetaSaveData& m_oMeta;
     toms::cRunStoryState& m_oRun;
+    int m_iMpSteps = 0;   // steps since the last MP given back by walking
 };
 
 }  // namespace toms

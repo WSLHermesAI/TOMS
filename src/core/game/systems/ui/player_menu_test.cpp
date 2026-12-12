@@ -104,7 +104,7 @@ int main() {
             CHECK(l_fnHasText(l_jA.value("name", std::string())) && l_fnHasText(l_jA.value("desc", std::string())),
                   "attribute '%s' has its name and description in text.json (English)", l_strId.c_str());
             // P3: what a point does -- only stats Game::attrEffect's callers read, each with its Status-tab label
-            static const std::set<std::string> l_setEffectStats = {"atk", "def", "maxhp", "hitZone", "cooldownMs", "skillPower", "goldGain"};
+            static const std::set<std::string> l_setEffectStats = {"atk", "def", "maxhp", "hitZone", "cooldownMs", "skillPower", "goldGain", "maxmp", "magicPower"};
             if (l_jA.contains("effects"))
                 for (const auto& l_jE : l_jA["effects"]) {
                     const std::string l_strStat = l_jE.value("stat", std::string());

@@ -307,6 +307,8 @@ void toms::cBattleSystem::f_DebugUpdateMonster(const std::string& l_strId, const
         l_oE.m_strLook = l_jM.value(toms::field::g_pszLook, std::string("monster"));
         l_oE.m_iBreakPoints = l_jM.value(toms::field::g_pszBreak, 0);
         l_oE.m_vMoves = toms::f_MoveChoicesFromJson(l_jM.value(toms::field::g_pszMoves, nlohmann::json::array()));   // from its next move on
+        l_oE.m_oMagic = toms::f_MagicResistFromJson(l_jM.value(toms::field::g_pszMagic, nlohmann::json()));   // its magic (docs/gameplay/33)
+        toms::f_AddSpellChoices(l_oE.m_vMoves, l_jM.value(toms::field::g_pszMagic, nlohmann::json()));
         if (l_jM.contains(toms::field::g_pszMp)) {   // its MP's rules; it keeps the MP it has (up to the new max)
             l_oE.m_jMp = l_jM[toms::field::g_pszMp];
             l_oF.m_oMp = toms::f_MonsterMpFor(m_oTuning.m_oMonsterMp, l_oE.m_jMp);
@@ -394,8 +396,11 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     // its ATK against the hero's DEF (equipment, skills, attributes): the damage pipeline (damage_formula.h; docs/gameplay/32
     // §9.4): a crit from its DEX, ATK / 2 - DEF / 4, the spread; no dodge roll, the player's answer decides that
     const int l_iAtk = (int)std::lround(l_oF.m_oEnemy.m_iAtk * l_oF.m_fAtkMul * l_oM.m_fDamage);
-    const toms::sHitRoll l_oRoll = f_RollFoeHit(l_iFoe, l_iAtk);
+    toms::sHitRoll l_oRoll = f_RollFoeHit(l_iFoe, l_iAtk);
     int l_iIncoming = l_oRoll.m_iBase;
+    // a spell (docs/gameplay/33 §6): the magic's own damage, not its ATK against the hero's DEF; no crit, no miss
+    const toms::sSpellDef* l_pSpell = m_oTuning.m_oMagic.f_ForFoeMove(l_oF.m_strMove);
+    if (l_pSpell) { l_oRoll = toms::sHitRoll{}; l_iIncoming = l_oRoll.m_iBase = f_FoeSpellRaw(l_iFoe, *l_pSpell); }
     float l_fFloorMitigation = toms::f_TalentDefenseMitigationFloor(m_oGear.f_Equipped().m_strTalentId);
     float l_fPower = m_oCs.m_bShieldBanked ? m_oCs.m_fShieldPower : 0.0f;
     bool l_bGuarded = m_oCs.m_bShieldBanked;
@@ -462,6 +467,7 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     f_PopDamage(l_iDmg, -1, toms::pop_style::g_pszHurt);
     if (l_iDmg > 0) f_PopHitRoll(l_oRoll, -1);   // "Critical!" over the hero
     if (l_bPoweredHit && l_iDmg > 0 && m_oCs.m_iPlayerHP > 0) f_KnockDownHero();   // the special attack's big hurt
+    if (l_pSpell && l_iDmg > 0 && m_oCs.m_iPlayerHP > 0) f_PoisonHero(l_iFoe, *l_pSpell);   // a poison spell leaves its sickness
 
     if (m_oCs.m_iPlayerHP <= 0 && m_oCs.m_bSurvivalArmed) {
         // a_sanctuary_echo: once per battle, a lethal hit leaves 1 HP instead of ending the fight.

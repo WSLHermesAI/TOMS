@@ -11596,6 +11596,406 @@
     "gear.weapon_ready": {
       "zh_TW": "可升到 Lv{n}：到鐵匠鋪升級",
       "en": "Ready for Lv{n}: upgrade it at the smith"
+    },
+    "magic.el.thunder": {
+      "zh_TW": "雷",
+      "en": "Thunder",
+      "zh_CN": "雷",
+      "ja": "雷",
+      "ko": "번개",
+      "es": "Trueno"
+    },
+    "magic.prompt.thunder": {
+      "zh_TW": "畫出閃電！",
+      "en": "Draw the lightning bolt!",
+      "zh_CN": "画出闪电！",
+      "ja": "稲妻を描け！",
+      "ko": "번개를 그려라!",
+      "es": "¡Dibuja el rayo!"
+    },
+    "magic.thunder_1": {
+      "zh_TW": "雷針",
+      "en": "Spark Needle",
+      "zh_CN": "雷针",
+      "ja": "いかずちの針",
+      "ko": "번개 바늘",
+      "es": "Aguja Chispa"
+    },
+    "magic.thunder_2": {
+      "zh_TW": "雷槍",
+      "en": "Thunder Lance",
+      "zh_CN": "雷枪",
+      "ja": "雷槍",
+      "ko": "뇌창",
+      "es": "Lanza Trueno"
+    },
+    "magic.thunder_3": {
+      "zh_TW": "鎖雷",
+      "en": "Chain Storm",
+      "zh_CN": "锁雷",
+      "ja": "鎖雷",
+      "ko": "연쇄 뇌우",
+      "es": "Tormenta Encadenada"
+    },
+    "magic.thunder_4": {
+      "zh_TW": "天雷鎚",
+      "en": "Sky Hammer",
+      "zh_CN": "天雷锤",
+      "ja": "天雷鎚",
+      "ko": "천뢰 망치",
+      "es": "Martillo Celeste"
+    },
+    "magic.thunder_5": {
+      "zh_TW": "萬雷審判",
+      "en": "Thousand-Bolt Verdict",
+      "zh_CN": "万雷审判",
+      "ja": "万雷の審判",
+      "ko": "만뢰의 심판",
+      "es": "Veredicto de Mil Rayos"
+    },
+    "magic.el.light": {
+      "zh_TW": "光",
+      "en": "Light",
+      "zh_CN": "光",
+      "ja": "光",
+      "ko": "빛",
+      "es": "Luz"
+    },
+    "magic.prompt.light": {
+      "zh_TW": "畫出菱晶！",
+      "en": "Draw the diamond!",
+      "zh_CN": "画出菱晶！",
+      "ja": "ひし形を描け！",
+      "ko": "마름모를 그려라!",
+      "es": "¡Dibuja el rombo!"
+    },
+    "magic.light_1": {
+      "zh_TW": "微光彈",
+      "en": "Glimmer Shot",
+      "zh_CN": "微光弹",
+      "ja": "微光弾",
+      "ko": "미광탄",
+      "es": "Disparo Tenue"
+    },
+    "magic.light_2": {
+      "zh_TW": "光矢",
+      "en": "Radiant Arrow",
+      "zh_CN": "光矢",
+      "ja": "光の矢",
+      "ko": "빛의 화살",
+      "es": "Flecha Radiante"
+    },
+    "magic.light_3": {
+      "zh_TW": "光環爆",
+      "en": "Halo Burst",
+      "zh_CN": "光环爆",
+      "ja": "光輪爆",
+      "ko": "광륜 폭발",
+      "es": "Estallido de Halo"
+    },
+    "magic.light_4": {
+      "zh_TW": "日輪槍",
+      "en": "Sunwheel Lance",
+      "zh_CN": "日轮枪",
+      "ja": "日輪槍",
+      "ko": "일륜창",
+      "es": "Lanza Solar"
+    },
+    "magic.light_5": {
+      "zh_TW": "曙光降臨",
+      "en": "Dawnfall",
+      "zh_CN": "曙光降临",
+      "ja": "曙光降臨",
+      "ko": "서광 강림",
+      "es": "Caída del Alba"
+    },
+    "magic.el.dark": {
+      "zh_TW": "暗",
+      "en": "Dark",
+      "zh_CN": "暗",
+      "ja": "闇",
+      "ko": "어둠",
+      "es": "Oscuridad"
+    },
+    "magic.prompt.dark": {
+      "zh_TW": "畫出新月！",
+      "en": "Draw the crescent moon!",
+      "zh_CN": "画出新月！",
+      "ja": "三日月を描け！",
+      "ko": "초승달을 그려라!",
+      "es": "¡Dibuja la luna creciente!"
+    },
+    "magic.dark_1": {
+      "zh_TW": "暗影彈",
+      "en": "Shade Bolt",
+      "zh_CN": "暗影弹",
+      "ja": "影弾",
+      "ko": "암영탄",
+      "es": "Saeta Sombría"
+    },
+    "magic.dark_2": {
+      "zh_TW": "夜牙",
+      "en": "Night Fang",
+      "zh_CN": "夜牙",
+      "ja": "夜牙",
+      "ko": "밤의 송곳니",
+      "es": "Colmillo Nocturno"
+    },
+    "magic.dark_3": {
+      "zh_TW": "虛空裂隙",
+      "en": "Void Rift",
+      "zh_CN": "虚空裂隙",
+      "ja": "虚空の裂け目",
+      "ko": "허공 균열",
+      "es": "Grieta del Vacío"
+    },
+    "magic.dark_4": {
+      "zh_TW": "深淵之口",
+      "en": "Abyss Maw",
+      "zh_CN": "深渊之口",
+      "ja": "深淵の顎",
+      "ko": "심연의 아가리",
+      "es": "Fauces del Abismo"
+    },
+    "magic.dark_5": {
+      "zh_TW": "日蝕",
+      "en": "Eclipse",
+      "zh_CN": "日蚀",
+      "ja": "日蝕",
+      "ko": "일식",
+      "es": "Eclipse"
+    },
+    "magic.el.poison": {
+      "zh_TW": "毒",
+      "en": "Poison",
+      "zh_CN": "毒",
+      "ja": "毒",
+      "ko": "독",
+      "es": "Veneno"
+    },
+    "magic.prompt.poison": {
+      "zh_TW": "畫出蛇形！",
+      "en": "Draw the serpent!",
+      "zh_CN": "画出蛇形！",
+      "ja": "蛇を描け！",
+      "ko": "뱀을 그려라!",
+      "es": "¡Dibuja la serpiente!"
+    },
+    "magic.poison_1": {
+      "zh_TW": "毒針",
+      "en": "Venom Needle",
+      "zh_CN": "毒针",
+      "ja": "毒針",
+      "ko": "독침",
+      "es": "Aguja Venenosa"
+    },
+    "magic.poison_2": {
+      "zh_TW": "毒霧",
+      "en": "Toxic Mist",
+      "zh_CN": "毒雾",
+      "ja": "毒霧",
+      "ko": "독안개",
+      "es": "Niebla Tóxica"
+    },
+    "magic.poison_3": {
+      "zh_TW": "腐花綻放",
+      "en": "Blight Bloom",
+      "zh_CN": "腐花绽放",
+      "ja": "腐花の開花",
+      "ko": "부패꽃 개화",
+      "es": "Flor Marchita"
+    },
+    "magic.poison_4": {
+      "zh_TW": "瘟蛇",
+      "en": "Plague Serpent",
+      "zh_CN": "瘟蛇",
+      "ja": "疫病の蛇",
+      "ko": "역병 뱀",
+      "es": "Serpiente de Plaga"
+    },
+    "magic.poison_5": {
+      "zh_TW": "瘴氣之海",
+      "en": "Miasma Sea",
+      "zh_CN": "瘴气之海",
+      "ja": "瘴気の海",
+      "ko": "독기의 바다",
+      "es": "Mar de Miasma"
+    },
+    "magic.button": {
+      "zh_TW": "魔法",
+      "en": "Magic",
+      "zh_CN": "魔法",
+      "ja": "魔法",
+      "ko": "마법",
+      "es": "Magia"
+    },
+    "magic.title": {
+      "zh_TW": "魔法書",
+      "en": "Spellbook",
+      "zh_CN": "魔法书",
+      "ja": "魔法書",
+      "ko": "마법서",
+      "es": "Libro de hechizos"
+    },
+    "magic.mp": {
+      "zh_TW": "MP",
+      "en": "MP",
+      "zh_CN": "MP",
+      "ja": "MP",
+      "ko": "MP",
+      "es": "MP"
+    },
+    "magic.mp_cost": {
+      "zh_TW": "MP {n}",
+      "en": "MP {n}",
+      "zh_CN": "MP {n}",
+      "ja": "MP {n}",
+      "ko": "MP {n}",
+      "es": "MP {n}"
+    },
+    "magic.learn_at": {
+      "zh_TW": "Lv{n} 學會",
+      "en": "Learned at Lv{n}",
+      "zh_CN": "Lv{n} 学会",
+      "ja": "Lv{n}で習得",
+      "ko": "Lv{n}에 습득",
+      "es": "Se aprende en Nv{n}"
+    },
+    "magic.not_enough": {
+      "zh_TW": "MP 不足",
+      "en": "Not enough MP",
+      "zh_CN": "MP 不足",
+      "ja": "MPが足りない",
+      "ko": "MP 부족",
+      "es": "MP insuficiente"
+    },
+    "magic.none": {
+      "zh_TW": "還沒學會魔法",
+      "en": "No spells learned yet",
+      "zh_CN": "还没学会魔法",
+      "ja": "まだ魔法を覚えていない",
+      "ko": "아직 배운 마법이 없다",
+      "es": "Aún no sabes hechizos"
+    },
+    "magic.intro_label": {
+      "zh_TW": "魔法詠唱！",
+      "en": "Spell cast!",
+      "zh_CN": "魔法咏唱！",
+      "ja": "魔法詠唱！",
+      "ko": "마법 영창!",
+      "es": "¡Conjuro!"
+    },
+    "magic.learned": {
+      "zh_TW": "學會了{name}！",
+      "en": "Learned {name}!",
+      "zh_CN": "学会了{name}！",
+      "ja": "{name}を覚えた！",
+      "ko": "{name}을(를) 배웠다!",
+      "es": "¡Aprendiste {name}!"
+    },
+    "magic.poisoned": {
+      "zh_TW": "中毒",
+      "en": "Poisoned",
+      "zh_CN": "中毒",
+      "ja": "どく",
+      "ko": "중독",
+      "es": "Envenenado"
+    },
+    "magic.weak": {
+      "zh_TW": "弱點！",
+      "en": "Weak!",
+      "zh_CN": "弱点！",
+      "ja": "弱点！",
+      "ko": "약점!",
+      "es": "¡Débil!"
+    },
+    "magic.resist": {
+      "zh_TW": "抵抗",
+      "en": "Resisted",
+      "zh_CN": "抵抗",
+      "ja": "耐性",
+      "ko": "저항",
+      "es": "Resiste"
+    },
+    "magic.immune": {
+      "zh_TW": "無效",
+      "en": "No effect",
+      "zh_CN": "无效",
+      "ja": "無効",
+      "ko": "무효",
+      "es": "Sin efecto"
+    },
+    "magic.close": {
+      "zh_TW": "返回",
+      "en": "Back",
+      "zh_CN": "返回",
+      "ja": "戻る",
+      "ko": "돌아가기",
+      "es": "Volver"
+    },
+    "magic.mpRestored": {
+      "zh_TW": "MP 回滿了！",
+      "en": "MP fully restored!",
+      "zh_CN": "MP 回满了！",
+      "ja": "MPが全回復した！",
+      "ko": "MP가 모두 회복되었다!",
+      "es": "¡MP restaurado!"
+    },
+    "magic.spring": {
+      "zh_TW": "魔力泉的光注滿了你的 MP！",
+      "en": "The mana spring fills your MP!",
+      "zh_CN": "魔力泉的光注满了你的 MP！",
+      "ja": "魔力の泉がMPを満たした！",
+      "ko": "마나의 샘이 MP를 채웠다!",
+      "es": "¡El manantial de maná llena tu MP!"
+    },
+    "item.potion_mp.name": {
+      "zh_TW": "魔力藥水",
+      "en": "Mana Potion",
+      "zh_CN": "魔力药水",
+      "ja": "魔力の薬",
+      "ko": "마나 포션",
+      "es": "Poción de maná"
+    },
+    "item.potion_mp.desc": {
+      "zh_TW": "恢復 30 MP。",
+      "en": "Restores 30 MP.",
+      "zh_CN": "恢复 30 MP。",
+      "ja": "MPを30回復する。",
+      "ko": "MP를 30 회복한다.",
+      "es": "Restaura 30 MP."
+    },
+    "item.mana_spring.name": {
+      "zh_TW": "魔力泉",
+      "en": "Mana Spring",
+      "zh_CN": "魔力泉",
+      "ja": "魔力の泉",
+      "ko": "마나의 샘",
+      "es": "Manantial de maná"
+    },
+    "item.mana_spring.desc": {
+      "zh_TW": "每次踩上去，MP 回滿。",
+      "en": "Each step on it fills your MP.",
+      "zh_CN": "每次踩上去，MP 回满。",
+      "ja": "踏むたびにMPが全回復する。",
+      "ko": "밟을 때마다 MP가 가득 찬다.",
+      "es": "Cada paso sobre él llena tu MP."
+    },
+    "stat.effect.maxmp": {
+      "zh_TW": "最大魔力",
+      "en": "Max MP",
+      "zh_CN": "最大魔力",
+      "ja": "最大MP",
+      "ko": "최대 MP",
+      "es": "MP máx."
+    },
+    "stat.effect.magicPower": {
+      "zh_TW": "魔法威力 %",
+      "en": "Spell power %",
+      "zh_CN": "魔法威力 %",
+      "ja": "魔法威力 %",
+      "ko": "마법 위력 %",
+      "es": "Poder mágico %"
     }
   }
 }

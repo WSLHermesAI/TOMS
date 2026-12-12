@@ -52,6 +52,7 @@ struct sMetaSaveData {
 // (not a reuse of Player) so save_system has zero dependency on game.h.
 struct sPlayerSaveData {
     int m_iHp = 120, m_iMaxhp = 120, m_iAtk = 12, m_iDef = 4, m_iGold = 0, m_iExp = 0, m_iLv = 1;
+    int m_iMp = -1;   // -1 = full (docs/gameplay/33)
     int m_iKeyYellow = 0, m_iKeyBlue = 0, m_iKeyRed = 0;
     std::vector<std::string> m_vInv;
     // 2026-10 (the player menu, docs/gameplay/03_PLAYER_MENU.md): optional, so an older save still loads --

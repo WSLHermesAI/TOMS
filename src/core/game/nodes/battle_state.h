@@ -11,6 +11,7 @@
 #include "touch_play.h"      // toms::cTouchPlay
 #include "equipment_actives.h"   // toms::sActiveRuntime, sActiveStatusEffects
 #include "special_moves.h"   // toms::sSpecialMove, sShowBeat
+#include "magic_book.h"      // toms::sSpellDef, sMagicResist (docs/gameplay/33)
 #include "particle_fx.h"     // toms::fx::cEffectInstance
 #include "tween.h"           // toms::cTween
 
@@ -27,6 +28,7 @@ struct sEnemyInst : public cTrackable {
     float m_fEva = 0.0f;    // "eva": its chance (0-1) to dodge the hero's attack
     int m_iDex = 0;         // "dex": raises its crit chance
     bool m_bMetal = false;  // "metal": a hit that is not critical does 0 or 1
+    toms::sMagicResist m_oMagic;   // "magic": its resistance to each element, its INT (magic_book.h; docs/gameplay/33)
     std::vector<std::string> m_vStageParty;   // the stage's own company for it (objects."x,y".party); empty: enemies.json "party"
     // Battle System v2 (docs/design/BATTLE_SYSTEM_V2_PROPOSALS.md): how often, in ms, this enemy attacks
     // on its own real-time clock -- independent of anything the player does. Read from
@@ -102,11 +104,20 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
         bool m_bFled = false;            // left the battle (no reward for it)
         std::vector<toms::sMonsterEvent> m_vEvents;
         float m_fGuardShare = -1.0f;     // a special guard play's result for the hit waiting on it (-1: none played)
+        // Poisoned by the hero's spell (docs/gameplay/33 §5): a tick every magic.json poison.tickMs, so many left
+        const toms::sSpellDef* m_pPoison = nullptr;
+        int m_iPoisonTicks = 0, m_iPoisonMs = 0;
         bool f_Down() const { return m_iHp <= 0; }
     };
     std::vector<sFoe> m_vFoes;
     int m_iTarget = 0;            // the foe the player's attacks go to (tap a monster, or Left / Right)
     int m_iPlayerHP = 0;
+    // The magic (docs/gameplay/33): the hero poisoned by a monster's spell (as a monster's m_pPoison), and the magic
+    // window: open, and the element chosen in it ("": its first page, the elements)
+    const toms::sSpellDef* m_pHeroPoison = nullptr;
+    int m_iHeroPoisonTicks = 0, m_iHeroPoisonMs = 0, m_iHeroPoisonFrom = -1;   // ...from: the monster that cast it
+    bool m_bMagicOpen = false;
+    std::string m_strMagicElement;
     sFoe& f_Lead() { return m_vFoes.front(); }
     const sFoe& f_Lead() const { return m_vFoes.front(); }
     std::vector<int> f_FoeHp() const { std::vector<int> l_vV; for (const sFoe& l_oF : m_vFoes) l_vV.push_back(l_oF.m_iHp); return l_vV; }
@@ -229,6 +240,8 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
         int m_iGuideMs = 0;                     // spin: since the last guide particles
         const toms::sShowBeat* m_pRain = nullptr;  // the "hits" beat whose projectiles fall (its projectile, impact, flight, extra)
         int m_iRainLeft = 0, m_iRainMs = 0;     // ...still to launch; until the next launch
+        const toms::sSpellDef* m_pSpell = nullptr;   // the hero's spell (docs/gameplay/33): its damage is the magic's, not the weapon's
+        int m_iSpellRaw = 0;                    // ...its power for this cast, times the share drawn, before each target's resistance
     } m_oSkill;
     // the battle camera's close-up (16 §6.1): zoom on a fighter, eased in and out
     float m_fCamZoom = 1.0f;

@@ -34,6 +34,7 @@ sShowBeat f_BeatFromJson(const nlohmann::json& l_jJ) {
     l_oB.m_strImpact = l_jJ.value(toms::field::g_pszImpact, std::string());
     l_oB.m_iFlightMs = std::max(1, l_jJ.value(toms::field::g_pszFlightMs, l_oB.m_iFlightMs));
     l_oB.m_iExtra = std::clamp(l_jJ.value(toms::field::g_pszExtra, 0), 0, 8);
+    l_oB.m_strFrom = l_jJ.value(toms::field::g_pszFrom, std::string());
     return l_oB;
 }
 

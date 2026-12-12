@@ -221,6 +221,16 @@ void f_RegisterTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszSuperReady, &sUiBattle::m_bSuperReady);
         l_oS.RegisterMember(toms::ui::g_pszSuperOff, &sUiBattle::m_bSuperOff);
         l_oS.RegisterMember(toms::ui::g_pszSuperButton, &sUiBattle::m_strSuperButton);
+        l_oS.RegisterMember(toms::ui::g_pszPlayerMpPct, &sUiBattle::m_fPlayerMpPct);
+        l_oS.RegisterMember(toms::ui::g_pszPlayerMpText, &sUiBattle::m_strPlayerMpText);
+        l_oS.RegisterMember(toms::ui::g_pszMagicShown, &sUiBattle::m_bMagicShown);
+        l_oS.RegisterMember(toms::ui::g_pszMagicOff, &sUiBattle::m_bMagicOff);
+        l_oS.RegisterMember(toms::ui::g_pszMagicButton, &sUiBattle::m_strMagicButton);
+        l_oS.RegisterMember(toms::ui::g_pszMagicOpen, &sUiBattle::m_bMagicOpen);
+        l_oS.RegisterMember(toms::ui::g_pszMagicTitle, &sUiBattle::m_strMagicTitle);
+        l_oS.RegisterMember(toms::ui::g_pszMagicHint, &sUiBattle::m_strMagicHint);
+        l_oS.RegisterMember(toms::ui::g_pszMagicBack, &sUiBattle::m_strMagicBack);
+        l_oS.RegisterMember(toms::ui::g_pszMagicRows, &sUiBattle::m_vMagicRows);
         l_oS.RegisterMember(toms::ui::g_pszActiveReady, &sUiBattle::m_bActiveReady);
         l_oS.RegisterMember(toms::ui::g_pszActiveButton, &sUiBattle::m_strActiveButton);
         l_oS.RegisterMember(toms::ui::g_pszPopups, &sUiBattle::m_vPopups);

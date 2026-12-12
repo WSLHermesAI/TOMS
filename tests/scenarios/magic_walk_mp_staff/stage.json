@@ -1,0 +1,23 @@
+{
+ "id": "test_walk_mp",
+ "name": {
+  "zh_TW": "測試",
+  "en": "Test"
+ },
+ "index": 0,
+ "width": 16,
+ "height": 3,
+ "legend": {
+  "#": "wall",
+  ".": "floor",
+  "@": "player_start"
+ },
+ "tiles": [
+  "################",
+  "#@.............#",
+  "################"
+ ],
+ "subtitle": "Magic test",
+ "story_note": null,
+ "connect": null
+}

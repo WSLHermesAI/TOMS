@@ -542,7 +542,7 @@ QWidget* cObjectWindow::f_DataTab() {
         l_fnText("name", tr("Name"));
         l_fnText("desc", tr("Description"));
         auto* l_pType = new QComboBox;
-        for (const char* l_pszT : {"consumable", "story", "key"}) l_pType->addItem(QString::fromLatin1(l_pszT));
+        for (const char* l_pszT : {"consumable", "story", "key", "spring"}) l_pType->addItem(QString::fromLatin1(l_pszT));
         l_pType->setCurrentText(f_Q(m_jW.value("type", std::string("consumable"))));
         connect(l_pType, &QComboBox::currentTextChanged, this, [this](const QString& l_oT) { m_jW["type"] = l_oT.toStdString(); });
         l_pForm->addRow(tr("Type"), l_pType);

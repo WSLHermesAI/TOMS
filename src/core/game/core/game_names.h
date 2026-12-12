@@ -85,6 +85,8 @@ inline constexpr const char g_pszUnleash[]    = "unleash";
 inline constexpr const char g_pszWin[]        = "win";
 inline constexpr const char g_pszClimbEnd[]   = "climbEnd";    // a climb ended: 1 cleared, 0 a death (27 §3.1)
 inline constexpr const char g_pszMoment[]     = "moment";      // a monster attack's beat began (27 §2)
+inline constexpr const char g_pszMagic[]      = "magic";       // the hero cast a spell (docs/gameplay/33); its id
+inline constexpr const char g_pszPoison[]     = "poison";      // a poison tick (docs/gameplay/33 §5): who, its damage
 }  // namespace battle_event
 
 // A feel moment (battle.json "feel": its hit stop, shake and sound; FeelSettings).
@@ -117,6 +119,9 @@ inline constexpr const char g_pszEarly[]    = "early";
 inline constexpr const char g_pszChain[]    = "chain";
 inline constexpr const char g_pszMove[]     = "move-";       // a move's name: "move-" + its tier ("move-hit")
 inline constexpr const char g_pszMoveMiss[] = "move-miss";
+inline constexpr const char g_pszWeak[]     = "weak";        // a spell on a weakness (docs/gameplay/33 §4)
+inline constexpr const char g_pszResist[]   = "resist";      // a spell resisted, or no effect
+inline constexpr const char g_pszPoison[]   = "poison";      // a poison tick, "Poisoned"
 }  // namespace pop_style
 
 // A monster attack's kind (battle.json "feelFx" "foeAttack").
@@ -236,6 +241,7 @@ inline constexpr const char g_pszRescue[]            = "rescue";
 inline constexpr const char g_pszStartDialogue[]     = "startDialogue";
 inline constexpr const char g_pszOpenStore[]         = "openStore";
 inline constexpr const char g_pszHeal[]              = "heal";
+inline constexpr const char g_pszRestoreMp[]         = "restoreMp";   // MP full again, for its "cost" in gold (docs/gameplay/33 §2)
 inline constexpr const char g_pszOpenSmith[]         = "openSmith";   // the smith's weapon upgrades (docs/gameplay/30)
 }  // namespace story_action
 
@@ -254,6 +260,11 @@ inline constexpr const char g_pszLine[] = "line";
 inline constexpr const char g_pszV[] = "v";
 inline constexpr const char g_pszM[] = "m";
 inline constexpr const char g_pszWay[] = "way";
+// the four magic elements' signs (docs/gameplay/33 §3)
+inline constexpr const char g_pszBolt[] = "bolt";       // thunder: a lightning bolt, top right to bottom left
+inline constexpr const char g_pszDiamond[] = "diamond";  // light: a diamond, closed
+inline constexpr const char g_pszMoon[] = "moon";        // dark: a crescent moon, closed
+inline constexpr const char g_pszSnake[] = "snake";      // poison: a serpent's S, top to bottom
 }  // namespace gesture
 
 // A hub location's action (hub.json "action" "kind").
@@ -414,6 +425,13 @@ inline constexpr const char g_pszMaterial[] = "material";   // the smith's upgra
 inline constexpr const char g_pszJunk[]     = "junk";       // only for selling
 inline constexpr const char g_pszKey[]      = "key";        // a door key: used as soon as it is got
 inline constexpr const char g_pszConsumable[] = "consumable";   // the default: kept in the bag, used from it
+inline constexpr const char g_pszSpring[]   = "spring";     // placed on a floor, never used up: each step on it gives its "stats" (a mana spring: MP full)
 }  // namespace item_type
+
+// An attribute's effect (data/stats.json "effects" stat) read by code (docs/gameplay/33 §2).
+namespace stat_effect {
+inline constexpr const char g_pszMaxMp[] = "maxmp";              // INT: more max MP
+inline constexpr const char g_pszMagicPower[] = "magicPower";    // INT: % more spell damage
+}  // namespace stat_effect
 
 }  // namespace toms

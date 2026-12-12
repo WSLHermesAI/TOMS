@@ -52,6 +52,27 @@
     "price": 6,
     "important": false
   },
+  "potion_mp": {
+    "type": "consumable",
+    "sprite": "potion_mp.png",
+    "name": "item.potion_mp.name",
+    "desc": "item.potion_mp.desc",
+    "stats": {
+      "mp": 30
+    },
+    "price": 5,
+    "important": false
+  },
+  "mana_spring": {
+    "type": "spring",
+    "sprite": "mana_spring.png",
+    "name": "item.mana_spring.name",
+    "desc": "item.mana_spring.desc",
+    "stats": {
+      "mp": 9999
+    },
+    "important": false
+  },
   "exp_up": {
     "type": "consumable",
     "sprite": "exp_up.png",

@@ -19,6 +19,10 @@
       "growth": 2
     },
     {
+      "item": "potion_mp",
+      "growth": 2
+    },
+    {
       "item": "potion_str",
       "growth": 2
     },

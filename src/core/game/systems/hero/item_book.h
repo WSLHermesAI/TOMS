@@ -19,7 +19,8 @@ namespace toms {
 
 // What an item's stats (items.json "stats") add to the player; each m_bHas* says whether the field is there
 struct sStatChange {
-    bool m_bHasHp = false, m_bHasMaxhp = false, m_bHasExp = false, m_bWarp = false;
+    bool m_bHasHp = false, m_bHasMaxhp = false, m_bHasExp = false, m_bWarp = false, m_bHasMp = false;
+    int m_iMp = 0;   // MP back (a magic potion, docs/gameplay/33 §2)
     int m_iHp = 0, m_iMaxhp = 0, m_iAtk = 0, m_iDef = 0, m_iGold = 0, m_iExp = 0;
     int m_iKeyYellow = 0, m_iKeyBlue = 0, m_iKeyRed = 0;
     std::map<std::string, int> m_mapAttrs;   // by attribute id (stats.json): only those the stats name

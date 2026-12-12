@@ -166,6 +166,15 @@ struct sUiBattle {
     bool m_bSuperReady = false;
     bool m_bSuperOff = false;            // shown but not usable now (the hero may not attack): gray
     std::string m_strSuperButton;
+    // the magic (docs/gameplay/33): the hero's MP under his HP, the Magic button, the spellbook (elements, then spells)
+    float m_fPlayerMpPct = 0;
+    std::string m_strPlayerMpText;
+    bool m_bMagicShown = false;          // a spell learned: the button and the MP bar show
+    bool m_bMagicOff = false;            // not now (the hero may not act): gray
+    std::string m_strMagicButton;
+    bool m_bMagicOpen = false;
+    std::string m_strMagicTitle, m_strMagicHint, m_strMagicBack;
+    std::vector<sUiRow> m_vMagicRows;    // an element each, or the element's spells (sub: its MP, or the level it comes at)
     bool m_bActiveReady = false;
     std::string m_strActiveButton;
     std::vector<sUiPopup> m_vPopups;

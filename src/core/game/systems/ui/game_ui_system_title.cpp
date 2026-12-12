@@ -57,7 +57,7 @@ toms::sRunSaveData toms::cGameUi::f_RunSaveFromState() const {
     l_oR.m_strCurrentStageId = m_strCurStage;
     l_oR.m_oPlayer.m_iHp = m_oPl.m_iHp; l_oR.m_oPlayer.m_iMaxhp = m_oPl.m_iMaxhp;
     l_oR.m_oPlayer.m_iAtk = m_oPl.m_iAtk; l_oR.m_oPlayer.m_iDef = m_oPl.m_iDef;
-    l_oR.m_oPlayer.m_iGold = m_oPl.m_iGold; l_oR.m_oPlayer.m_iExp = m_oPl.m_iExp; l_oR.m_oPlayer.m_iLv = m_oPl.m_iLv;
+    l_oR.m_oPlayer.m_iGold = m_oPl.m_iGold; l_oR.m_oPlayer.m_iExp = m_oPl.m_iExp; l_oR.m_oPlayer.m_iLv = m_oPl.m_iLv; l_oR.m_oPlayer.m_iMp = m_oPl.m_iMp;
     l_oR.m_oPlayer.m_iKeyYellow = m_oPl.m_iKeyYellow; l_oR.m_oPlayer.m_iKeyBlue = m_oPl.m_iKeyBlue; l_oR.m_oPlayer.m_iKeyRed = m_oPl.m_iKeyRed;
     l_oR.m_oPlayer.m_vInv = m_oPl.m_vInv;
     l_oR.m_oPlayer.m_mapAttrs = m_oPl.m_mapAttrs;
@@ -166,7 +166,7 @@ void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms
     m_oTravel.m_bStageSelectOpen = false; m_oTravel.m_bStairsConfirmOpen = false;
     m_oPl.m_iHp = l_oR.m_oPlayer.m_iHp; m_oPl.m_iMaxhp = l_oR.m_oPlayer.m_iMaxhp;
     m_oPl.m_iAtk = l_oR.m_oPlayer.m_iAtk; m_oPl.m_iDef = l_oR.m_oPlayer.m_iDef;
-    m_oPl.m_iGold = l_oR.m_oPlayer.m_iGold; m_oPl.m_iExp = l_oR.m_oPlayer.m_iExp; m_oPl.m_iLv = l_oR.m_oPlayer.m_iLv;
+    m_oPl.m_iGold = l_oR.m_oPlayer.m_iGold; m_oPl.m_iExp = l_oR.m_oPlayer.m_iExp; m_oPl.m_iLv = l_oR.m_oPlayer.m_iLv; m_oPl.m_iMp = l_oR.m_oPlayer.m_iMp;
     m_oPl.m_iCrystals = l_oR.m_oPlayer.m_iCrystals;
     m_oPl.m_iKeyYellow = l_oR.m_oPlayer.m_iKeyYellow; m_oPl.m_iKeyBlue = l_oR.m_oPlayer.m_iKeyBlue; m_oPl.m_iKeyRed = l_oR.m_oPlayer.m_iKeyRed;
     m_oPl.m_vInv = l_oR.m_oPlayer.m_vInv;

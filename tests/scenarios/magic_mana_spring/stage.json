@@ -1,0 +1,25 @@
+{
+ "id": "test_mana_spring",
+ "name": {
+  "zh_TW": "測試",
+  "en": "Test"
+ },
+ "index": 0,
+ "width": 6,
+ "height": 3,
+ "legend": {
+  "#": "wall",
+  ".": "floor",
+  "@": "player_start",
+  "P": "item:potion_mp",
+  "S": "item:mana_spring"
+ },
+ "tiles": [
+  "######",
+  "#@PS.#",
+  "######"
+ ],
+ "subtitle": "Magic test",
+ "story_note": null,
+ "connect": null
+}

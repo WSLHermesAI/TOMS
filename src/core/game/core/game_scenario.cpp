@@ -219,6 +219,7 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
     if (l_jP.contains(toms::field::g_pszGold)) m_oPl.m_iGold = l_jP[toms::field::g_pszGold].get<int>();
     if (l_jP.contains(toms::field::g_pszExp)) m_oPl.m_iExp = l_jP[toms::field::g_pszExp].get<int>();
     if (l_jP.contains(toms::field::g_pszLv)) m_oPl.m_iLv = l_jP[toms::field::g_pszLv].get<int>();
+    if (l_jP.contains(toms::field::g_pszMp)) m_oPl.m_iMp = l_jP[toms::field::g_pszMp].get<int>();   // the MP to start with (docs/gameplay/33)
     if (l_jP.contains(toms::field::g_pszAttrPoints)) m_oPl.m_iAttrPoints = std::max(0, l_jP[toms::field::g_pszAttrPoints].get<int>());   // to place on the Status tab
     if (l_jP.contains(toms::field::g_pszKeys)) {
         const nlohmann::json& l_jK = l_jP[toms::field::g_pszKeys];
@@ -445,7 +446,7 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
         if (m_oScenario.m_jScenarioExpect.contains(l_pszKey) && m_oScenario.m_jScenarioExpect[l_pszKey].get<int>() != l_iHave)
             l_fnFail(std::string(l_pszKey) + " is " + std::to_string(l_iHave) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[l_pszKey].get<int>()));
     };
-    l_fnNum("gold", m_oPl.m_iGold); l_fnNum("hp", m_oPl.m_iHp); l_fnNum("lv", m_oPl.m_iLv); l_fnNum("crystals", m_oPl.m_iCrystals);
+    l_fnNum("gold", m_oPl.m_iGold); l_fnNum("hp", m_oPl.m_iHp); l_fnNum("lv", m_oPl.m_iLv); l_fnNum("crystals", m_oPl.m_iCrystals); l_fnNum(toms::field::g_pszMp, m_oProgress.f_Mp());   // the MP left (docs/gameplay/33)
     l_fnNum("arenaFights", m_oArena.m_iFights); l_fnNum("arenaWins", m_oArena.m_iWins);
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadRows) &&   // how many Download format rows Settings shows
         m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>() != m_oFileGate.f_SettingsDownloadRowCount())

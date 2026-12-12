@@ -1,0 +1,22 @@
+{
+  "_comment": "A monster's spell (docs/gameplay/33 §6): a toadstool made to cast Blight Bloom (poison level 3) at almost every move; the hero does nothing. Its spell hits him by the magic's own damage (at 4.8 s) and leaves the poison: a tick a second (6 in all); the run ends after the third.",
+  "scene": "battle",
+  "player": {
+    "lv": 10,
+    "hp": 400
+  },
+  "battle": {
+    "enemy": "toadstool",
+    "hp": 9999,
+    "atk_interval_ms": 2000,
+    "magic": {"resist": {"poison": 0.25}, "spells": [{"id": "magic_poison_3", "chance": 95}]}
+  },
+  "test": {
+    "frames": 760
+  },
+  "expect": {
+    "battleEvents": {
+      "poison": 3
+    }
+  }
+}

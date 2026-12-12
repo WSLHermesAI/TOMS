@@ -617,6 +617,7 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
             l_oB.m_bSuperReady = m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax() && !m_oCs.m_oSkill.m_bOn && !m_oCs.m_bWinPending;
             l_oB.m_bSuperOff = l_oB.m_bSuperReady && !m_oBattleSys.f_SuperUsable();   // the hero may not attack now: gray
             l_oB.m_strSuperButton = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperReady);
+            f_FillMagicUi(l_oB);   // the MP, the Magic button, the spellbook (docs/gameplay/33)
             // the revamp (docs/gameplay/15): the attack is the play, its panel only says how it is; one guard button
             l_oB.m_bShowClock = m_oCs.m_ePace == toms::ePace::Stamina;
             l_oB.m_bGuardTiming = m_oTuning.m_oGuard.m_strMode != toms::guard_mode::g_pszBar;   // the one GUARD button ("timing" and "warn"); "bar": the five zones
@@ -1067,6 +1068,9 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszMinigameClose)  { m_oStory.f_CloseMiniGame(); return; }
     if (l_strName == toms::ui::g_pszBattleDefend)   { m_oBattleSys.f_BattleTapDefense(); return; }
     if (l_strName == toms::ui::g_pszBattleSuper)    { m_oBattleSys.f_BattleTapSuper(); return; }
+    if (l_strName == toms::ui::g_pszBattleMagic)    { if (m_oCs.m_bMagicOpen) m_oBattleSys.f_MagicClose(); else m_oBattleSys.f_MagicOpen(); return; }
+    if (l_strName == toms::ui::g_pszBattleMagicBack) { if (m_oCs.m_strMagicElement.empty()) m_oBattleSys.f_MagicClose(); else m_oBattleSys.f_MagicPickElement(std::string()); return; }
+    if (l_strName == toms::ui::g_pszBattleMagicPick) { f_MagicPick(l_iArg); return; }
     if (l_strName == toms::ui::g_pszBattleActive)   { m_oBattleSys.f_BattleTapActive(); return; }
     if (l_strName == toms::ui::g_pszBattleTarget)   { m_oBattleSys.f_BattleSetTarget(l_iArg); return; }
     if (l_strName == toms::ui::g_pszBattleCell)     { m_oBattleSys.f_BattleMoveToCell(l_iArg); return; }

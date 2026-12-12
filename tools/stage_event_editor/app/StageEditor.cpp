@@ -852,7 +852,7 @@ void cStageEditor::f_RenderPalette() {
         const std::string l_strT = m_oP.f_ItemType(l_strK);
         const stage::Json* l_pRec = m_oP.f_TypeRec("item:" + l_strK);
         const bool l_bGateKey = l_strT == "story" && l_pRec && l_pRec->contains("opens");
-        if ((l_strT == "consumable" && !f_StartsWith(l_strK, "key_")) || (l_strT == "story" && !l_bGateKey)) l_vItems.push_back(l_strK);   // event items too
+        if ((l_strT == "consumable" && !f_StartsWith(l_strK, "key_")) || (l_strT == "story" && !l_bGateKey) || l_strT == "spring") l_vItems.push_back(l_strK);   // event items and springs (a mana spring) too
         if (l_bGateKey) l_vStory.push_back(l_strK);   // a key that opens its own gate
     }
     auto l_fnPrefixed = [](const char* l_pszPre, const std::vector<std::string>& l_vIds) {

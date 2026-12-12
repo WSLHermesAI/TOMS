@@ -386,6 +386,17 @@ nlohmann::json cMonsterObject::f_Details() const {
 // Keys and coins apply at once; usable items (gems, potions, scrolls) go into the inventory.
 cMapObject::eTouch cItemObject::f_OnTouch(int, int) {
     sEntity& l_oE = *f_Entity();
+    if (m_oG.m_oItems.f_Type(l_oE.m_strId) == toms::item_type::g_pszSpring) {   // a spring stays: each step on it gives its stats
+        const int l_iMpBefore = m_oG.m_oProgress.f_Mp();
+        const int l_iHpBefore = m_oG.m_oPl.m_iHp;
+        m_oG.m_oStory.f_ApplyStats(l_oE.m_strId, m_oG.m_oItems.f_Stats(l_oE.m_strId));
+        if (m_oG.m_oProgress.f_Mp() != l_iMpBefore || m_oG.m_oPl.m_iHp != l_iHpBefore) {   // nothing to fill: no word
+            m_oG.m_vNotifications.push_back({m_oG.m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszSpring), 2600});
+            m_oG.m_oAudio.f_Play(toms::key::g_pszSfxMagicLightCast);
+        }
+        m_oG.m_oStory.f_FireLinkedEvents(l_oE);
+        return eTouch::Pass;
+    }
     m_oG.m_oStory.f_ReceiveItem(l_oE.m_strId);
     l_oE.m_bConsumed = true;
     m_oG.m_oSt.m_vTiles[(size_t)l_oE.m_iY][(size_t)l_oE.m_iX] = '.';

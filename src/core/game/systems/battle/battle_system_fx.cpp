@@ -171,6 +171,7 @@ bool toms::cBattleSystem::f_FoeIsBig(int l_iFoe) const {
 // monster, flies at the hero; a heavy blow or a special guard's attack is "special"; the rest strike where the hero stands.
 // reaches: false when the hero stood clear (the projectile flies on and fades; no impact).
 void toms::cBattleSystem::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches) {
+    if (const toms::sSpellDef* l_pS = m_oTuning.m_oMagic.f_ForFoeMove(l_oMove.m_strId)) { f_FoeSpellFx(l_iFoe, *l_pS, l_bReaches); return; }   // its spell's own looks (33 §6)
     const nlohmann::json l_jAll = f_FeelFx().value(toms::field::g_pszFoeAttack, nlohmann::json::object());
     std::string l_strKind = toms::foe_attack::g_pszStrike;
     if (l_oMove.m_eKind == toms::eMoveKind::Spell) l_strKind = toms::foe_attack::g_pszSpell;

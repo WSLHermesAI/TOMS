@@ -72,6 +72,8 @@ sStatChange cItemBook::f_StatChange(const nlohmann::json& l_jStats, const std::v
     l_oC.m_bHasExp = l_jStats.contains(field::g_pszExp);
     l_oC.m_bWarp = l_jStats.contains(field::g_pszWarp);
     l_oC.m_iHp = l_fnNum(field::g_pszHp);
+    l_oC.m_bHasMp = l_jStats.contains(field::g_pszMp);
+    l_oC.m_iMp = l_fnNum(field::g_pszMp);
     l_oC.m_iMaxhp = l_fnNum(field::g_pszMaxhp);
     l_oC.m_iAtk = l_fnNum(field::g_pszAtk);
     l_oC.m_iDef = l_fnNum(field::g_pszDef);

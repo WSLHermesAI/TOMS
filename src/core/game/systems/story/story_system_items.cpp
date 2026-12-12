@@ -28,6 +28,7 @@ using namespace toms::game_detail;
 void toms::cStorySystem::f_ApplyStats(const std::string& l_strId, const nlohmann::json& l_jEff) {
     const toms::sStatChange l_oC = toms::cItemBook::f_StatChange(l_jEff, m_oStats.f_AttrIds());
     if (l_oC.m_bHasHp)    m_oPl.m_iHp = std::min(m_oProgress.f_EffectiveMaxHp(), m_oPl.m_iHp + l_oC.m_iHp);
+    if (l_oC.m_bHasMp)    m_oProgress.f_GainMp(l_oC.m_iMp);
     if (l_oC.m_bHasMaxhp) { m_oPl.m_iMaxhp += l_oC.m_iMaxhp; m_oPl.m_iHp += l_oC.m_iMaxhp; }
     m_oPl.m_iAtk += l_oC.m_iAtk;
     m_oPl.m_iDef += l_oC.m_iDef;

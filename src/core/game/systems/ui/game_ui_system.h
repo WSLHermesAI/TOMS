@@ -256,6 +256,10 @@ public:
     void f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR, int l_iSlot, int l_iPlayTimeSec);
 
 private:
+    // the magic in the battle screen (docs/gameplay/33; game_ui_system_magic.cpp): the MP bar, the Magic button and the
+    // spellbook's rows; a row picked (an element, then a spell)
+    void f_FillMagicUi(toms::sUiBattle& l_oB) const;
+    void f_MagicPick(int l_iRow);
     toms::sShopState& m_oShop;
     toms::cItemBook& m_oItems;
     sPlayer& m_oPl;

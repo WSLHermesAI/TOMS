@@ -18,7 +18,8 @@
 namespace toms {
 
 // The named shapes: "pentagram" (a star in one stroke), "triangle", "square", "circle" (8 points), "line" (left to
-// right), "v" (a tick, like the Nike mark: a short arm, then a long one), "m". Unknown: empty. The corners are in [0, 1] x [0, 1], in drawing order.
+// right), "v" (a tick, like the Nike mark: a short arm, then a long one), "m"; the magic signs "bolt", "diamond", "moon",
+// "snake" (docs/gameplay/33 §3). Unknown: empty. The corners are in [0, 1] x [0, 1], in drawing order.
 std::vector<glm::vec2> f_ShapeCorners(const std::string& l_strName);
 bool f_ShapeClosed(const std::string& l_strName);   // it ends where it began (its last corner is its first again)
 

@@ -30,6 +30,11 @@ void f_TestItemBook() {
     const toms::sStatChange l_oC = toms::cItemBook::f_StatChange(l_oB.f_Stats("potion"), {"str", "dex"});   // name-ok
     CHECK(l_oC.m_bHasHp && l_oC.m_iHp == 50 && !l_oC.m_bHasMaxhp && !l_oC.m_bWarp, "the potion: 50 HP");
     CHECK(l_oC.m_mapAttrs.at("str") == 1 && l_oC.m_mapAttrs.at("dex") == 0, "its attributes");   // name-ok
+    CHECK(!l_oC.m_bHasMp && l_oC.m_iMp == 0, "the potion: no MP");
+    l_oB.f_Set("mana", {{"type", "spring"}, {"stats", {{"mp", 30}}}});   // name-ok: the file's own words
+    const toms::sStatChange l_oM = toms::cItemBook::f_StatChange(l_oB.f_Stats("mana"), {});   // name-ok
+    CHECK(l_oM.m_bHasMp && l_oM.m_iMp == 30 && !l_oM.m_bHasHp, "a magic potion / spring: 30 MP (docs/gameplay/33 Q181)");
+    CHECK(l_oB.f_Type("mana") == "spring", "a spring's type");   // name-ok
 }
 
 void f_TestPlayerStats() {

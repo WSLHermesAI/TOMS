@@ -211,6 +211,7 @@ void cGame::f_Update(int l_iDtMs) {
     } else if (m_oCs.m_bActive && m_oCs.m_oSkill.m_bOn) {   // a move or a special guard (docs/gameplay/16 §6): the fight waits for its show
         m_oCs.m_iClockMs += l_iDtMs;
         m_oBattleSys.f_UpdateSkill(l_iDtMs);
+    } else if (m_oCs.m_bActive && m_oCs.m_bMagicOpen) {   // the spellbook is open (docs/gameplay/33 §3): the fight waits for the choice
     } else {
     if (l_bAttackPlaying && m_oTuning.m_bComboRunsThroughAttacks && !m_oCs.m_oAtkBar.m_bCooling && m_oBattleSys.f_AttackRunning()) l_fnStepCombo();
     if (m_oCs.m_bActive && l_bAttackPlaying) {   // a run of hits keeps its rhythm through the attack pause (docs/gameplay/16 §4.1)
@@ -248,6 +249,7 @@ void cGame::f_Update(int l_iDtMs) {
             if (l_oBar.m_fPos < 0.0f)  { l_oBar.m_fPos = 0.0f;  l_oBar.m_iDir = 1;  l_oBar.m_fLegMs = 0.0f; }
         };
         if (m_oCs.m_bActive) m_oCs.m_iClockMs += l_iDtMs;   // the battle's own time (its event log)
+        m_oBattleSys.f_StepPoison(l_iDtMs);   // the poison ticks on the fight's own time (docs/gameplay/33 §5)
         // Battle v3 (docs/gameplay/07 phase 1): the attack side is the point play. Cooling after an attack; then charge builds up
         // while it waits; a running combo moves its marker, and the enemy waits for it (the owner's rule, §4).
         if (m_oCs.m_oAtkBar.m_bCooling) {

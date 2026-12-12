@@ -27,6 +27,9 @@
 
     <div id="player-hp" class="hp"><div class="fill-bar good" data-style-width="battle.player_hp_pct + '%'"></div></div>
     <div id="player-hp-text" class="hp-text">{{battle.player_hp_text}}</div>
+    <!-- the hero's MP (docs/gameplay/33): shown once a spell is learned -->
+    <div id="player-mp" class="hp" data-if="battle.magic_shown"><div class="fill-bar mp" data-style-width="battle.player_mp_pct + '%'"></div></div>
+    <div id="player-mp-text" class="hp-text" data-if="battle.magic_shown">{{battle.player_mp_text}}</div>
     <!-- the monsters, one to four (docs/gameplay/13 §4.6): each its box, HP and name; a tap makes it the target -->
     <!-- (each data-for sits on a wrapper, its bindings on the element inside: when a list shrinks, RmlUi removes the
          extra rows before it reads them -- see player.rml) -->
@@ -107,6 +110,16 @@
         </div>
         <div id="super-btn" class="btn" data-if="battle.super_ready" data-class-off="battle.super_off"
              data-event-click="act('battle_super')">{{battle.super_button}}</div>
+        <div id="magic-btn" class="btn" data-if="battle.magic_shown" data-class-off="battle.magic_off" data-class-open="battle.magic_open"
+             data-event-click="act('battle_magic')">{{battle.magic_button}}</div>
+        <!-- the spellbook (docs/gameplay/33 §3): the elements, then the element's spells; the fight waits while it is open -->
+        <div id="magic-book" data-if="battle.magic_open">
+            <div class="mb-title">{{battle.magic_title}}</div>
+            <div class="mb-hint">{{battle.magic_hint}}</div>
+            <div data-for="r, i : battle.magic_rows"><div class="mb-row btn" data-class-off="!r.enabled" data-event-click="act('battle_magic_pick', i)">
+                <span class="mb-name">{{r.label}}</span><span class="mb-sub">{{r.sub}}</span></div></div>
+            <div class="mb-back btn" data-event-click="act('battle_magic_back')">{{battle.magic_back}}</div>
+        </div>
         <div id="active-btn" class="btn" data-if="battle.active_ready"
              data-event-click="act('battle_active')">{{battle.active_button}}</div>
         <div id="crit" data-if="battle.crit_armed">{{battle.crit_hint}}</div>

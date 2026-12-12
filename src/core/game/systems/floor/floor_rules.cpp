@@ -73,6 +73,7 @@ void toms::cFloorRules::f_MovePlayer(int l_iDx, int l_iDy) {
         if (l_spO->f_BumpBig(l_iNx, l_iNy)) return;
     m_oPl.m_iX = l_iNx; m_oPl.m_iY = l_iNy;
     m_oAudio.f_Play(toms::key::g_pszSfxWalk);
+    m_oBus.f_Publish(sHeroStepped{});
     // The player acted -> the world takes its turn (roamers step once; S1).
     f_AdvanceRoamers();
     // What is on the new cell, in the stage file's order: each object does what its kind does (a monster's battle,

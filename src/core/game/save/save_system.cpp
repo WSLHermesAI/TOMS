@@ -101,7 +101,7 @@ nlohmann::json f_ToJson(const sRunSaveData& l_oR) {
     nlohmann::json l_jP;
     l_jP[toms::field::g_pszHp] = l_oR.m_oPlayer.m_iHp; l_jP[toms::field::g_pszMaxhp] = l_oR.m_oPlayer.m_iMaxhp;
     l_jP[toms::field::g_pszAtk] = l_oR.m_oPlayer.m_iAtk; l_jP[toms::field::g_pszDef] = l_oR.m_oPlayer.m_iDef;
-    l_jP[toms::field::g_pszGold] = l_oR.m_oPlayer.m_iGold; l_jP[toms::field::g_pszExp] = l_oR.m_oPlayer.m_iExp; l_jP[toms::field::g_pszLv] = l_oR.m_oPlayer.m_iLv;
+    l_jP[toms::field::g_pszGold] = l_oR.m_oPlayer.m_iGold; l_jP[toms::field::g_pszExp] = l_oR.m_oPlayer.m_iExp; l_jP[toms::field::g_pszLv] = l_oR.m_oPlayer.m_iLv; l_jP[toms::field::g_pszMp] = l_oR.m_oPlayer.m_iMp;
     l_jP[toms::field::g_pszKeyYellow] = l_oR.m_oPlayer.m_iKeyYellow; l_jP[toms::field::g_pszKeyBlue] = l_oR.m_oPlayer.m_iKeyBlue; l_jP[toms::field::g_pszKeyRed] = l_oR.m_oPlayer.m_iKeyRed;
     l_jP[toms::field::g_pszInv] = l_oR.m_oPlayer.m_vInv;
     l_jP[toms::field::g_pszAttrs] = l_oR.m_oPlayer.m_mapAttrs;
@@ -156,6 +156,7 @@ sRunSaveData f_RunFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatch
         l_oR.m_oPlayer.m_iGold = l_jP.value(toms::field::g_pszGold, 0);
         l_oR.m_oPlayer.m_iExp = l_jP.value(toms::field::g_pszExp, 0);
         l_oR.m_oPlayer.m_iLv = l_jP.value(toms::field::g_pszLv, 1);
+        l_oR.m_oPlayer.m_iMp = l_jP.value(toms::field::g_pszMp, -1);
         l_oR.m_oPlayer.m_iKeyYellow = l_jP.value(toms::field::g_pszKeyYellow, 0);
         l_oR.m_oPlayer.m_iKeyBlue = l_jP.value(toms::field::g_pszKeyBlue, 0);
         l_oR.m_oPlayer.m_iKeyRed = l_jP.value(toms::field::g_pszKeyRed, 0);

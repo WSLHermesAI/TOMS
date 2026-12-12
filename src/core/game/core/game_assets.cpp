@@ -234,6 +234,12 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oTuning.m_oLooks = toms::f_LooksFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataLooks)));   // the status map (docs/gameplay/11 §4.2)
     m_oTuning.m_oMoves = toms::f_MovesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataMoves)));   // the monsters' moves (docs/gameplay/13 §6.1)
     m_oSpecialMoves = toms::f_SpecialMovesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataSpecialMoves)));   // moves and special guards (docs/gameplay/16 §6)
+    {   // the magic (docs/gameplay/33): its spells' shows join the special moves, the monsters' spells their moves
+        m_oTuning.m_oMagic.f_Load(toms::f_ReadJsonFileSafe(m_oArt.f_PathOf(toms::key::g_pszDataMagic)));
+        for (const auto& [l_strId, l_oM] : toms::f_MovesFromJson(m_oTuning.m_oMagic.f_FoeMoves()).m_mapMoves) m_oTuning.m_oMoves.m_mapMoves[l_strId] = l_oM;
+        for (const auto& [l_strId, l_oS] : toms::f_SpecialMovesFromJson(m_oTuning.m_oMagic.f_Shows()).m_mapSkills) m_oSpecialMoves.m_mapSkills[l_strId] = l_oS;
+        fprintf(stderr, "[assets] magic.json: %d element(s)\n", (int)m_oTuning.m_oMagic.f_Elements().size());
+    }
     m_oMiniGames = toms::f_LoadMiniGames(m_oArt.f_PathOf(toms::key::g_pszDataMinigames));      // docs/gameplay/07 phase 6
     {   // the published version: no file until the first web publish (tools\bump_version.ps1)
         const std::string l_strVersionPath = m_oArt.f_PathOf(toms::key::g_pszDataVersion);
@@ -321,7 +327,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // M8 (first slice): the rebirth config, same "load once at boot" shape as the above.
     m_oData.m_oCyclesConfig = toms::f_LoadCyclesConfig(m_oArt.f_PathOf(toms::key::g_pszDataStoryCycles));
     // init player
-    m_oPl.m_iMaxhp = m_iStartingHp; m_oPl.m_iHp = m_iStartingHp; m_oPl.m_iAtk = m_iStartingAtk; m_oPl.m_iDef = m_iStartingDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1;
+    m_oPl.m_iMaxhp = m_iStartingHp; m_oPl.m_iHp = m_iStartingHp; m_oPl.m_iAtk = m_iStartingAtk; m_oPl.m_iDef = m_iStartingDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1; m_oPl.m_iMp = -1;
     m_oPl.m_vInv = {toms::field::g_pszPotionRed, toms::field::g_pszPotionBlue, toms::field::g_pszExpUp};
     m_oStory.f_ResetAttrs();
 

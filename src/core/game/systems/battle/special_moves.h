@@ -53,6 +53,7 @@ struct sShowBeat {
     // it is launched flightMs before its hit, and "extra" more fall round the monster for show (the bow's meteor shower)
     std::string m_strProjectile, m_strImpact;
     int m_iFlightMs = 400, m_iExtra = 0;
+    std::string m_strFrom;             // hits: "player": the projectiles fly from the hero (a dark or poison spell), "" from the sky
 };
 
 struct sSkillPlaySpec {

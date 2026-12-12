@@ -34,6 +34,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/ui/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
     ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
+    ${L_GAME}/systems/battle/magic_book.cpp   # the magic: elements, spells, MP, resistances, its own object (docs/gameplay/33)
     ${L_GAME}/systems/ui/fp_pad.cpp     # the first-person view's arrows on the screen, its own object (docs/gameplay/29 §1)
     ${L_GAME}/systems/floor/hero_mover.cpp   # walking by the player's input: held arrows, click-to-move, its own object
     # the systems cGame is made of (docs/project/14 §9): each its own object, handed its data
@@ -54,7 +55,9 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system_moment.cpp
     ${L_GAME}/systems/battle/battle_system_rig.cpp
     ${L_GAME}/systems/battle/battle_system_skills.cpp
+    ${L_GAME}/systems/battle/battle_system_magic.cpp   # the magic in a battle: the spellbook, spells, poison (docs/gameplay/33)
     ${L_GAME}/systems/ui/game_ui_system_game.cpp
+    ${L_GAME}/systems/ui/game_ui_system_magic.cpp   # the battle screen's magic: MP bar, Magic button, spellbook (docs/gameplay/33)
     ${L_GAME}/systems/ui/game_ui_system_menu.cpp
     ${L_GAME}/systems/ui/game_ui_system_store.cpp
     ${L_GAME}/systems/ui/game_ui_system_title.cpp

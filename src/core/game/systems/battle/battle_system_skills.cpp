@@ -638,6 +638,11 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
             const float l_fMoveX = l_oD.m_oPlay.m_vTurnDamage.empty() ? l_oD.m_fDamage   // the Taichi: x by the turns done
                                                                          : toms::f_TurnDamage(l_oD.m_oPlay, m_oCs.m_oTouch.f_Result().m_iHits);
             l_oS.m_iHitDmg = f_MetalCap(l_iT, (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fMoveX * l_oS.m_fShare * l_fStagger), false);
+            if (l_oS.m_pSpell && l_oS.m_fShare > 0.0f) {   // a spell (docs/gameplay/33 §4): the magic's own damage, INT's power on it, by the share drawn
+                std::uniform_real_distribution<float> l_oU(0.0f, 1.0f);
+                l_oS.m_iSpellRaw = m_oTuning.m_oMagic.f_HeroRaw(*l_oS.m_pSpell, l_oU(m_oPlayRng), m_oProgress.f_MagicPower());
+                l_oS.m_iHitDmg = std::max(1, (int)std::lround((float)l_oS.m_iSpellRaw * l_oS.m_fShare));
+            }
             if (l_oS.m_fShare <= 0.0f) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszMoveDefaultMiss), -1, toms::pop_style::g_pszMoveMiss);
         }
         const bool l_bFull0 = l_oS.m_fShare >= 1.0f;   // a finish beat may be for the full play only, or the partial one (22 §3)
@@ -664,6 +669,10 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
             l_oS.m_iHitMs += l_oS.m_iHitGapMs;
             const int l_iT = m_oCs.m_iTarget;
             if (l_iT < 0 || l_iT >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iT].f_Down()) { l_oS.m_iHitsLeft = 0; break; }
+            if (l_oS.m_pSpell) {   // a spell's hit: by each monster's resistance, maybe on all of them (battle_system_magic.cpp)
+                if (f_SpellHit(l_oS.m_iHitDmg)) return;
+                continue;
+            }
             if (!l_oS.m_pRain) {   // (with projectiles, the shot went up at its launch)
                 if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_oS.m_strHitClip))
                     f_SetBattleRigState(toms::state::g_pszAttack, true, l_oS.m_strHitClip, l_oS.m_fHitClipSpeed);   // a shot per hit, from its start
@@ -709,10 +718,12 @@ void toms::cBattleSystem::f_LaunchRain(const toms::sShowBeat& l_oB, int l_iFoe) 
         const bool l_bMain = l_iK == 0;
         const glm::vec2 l_v2To(l_v4F.x + l_v4F.z * (l_bMain ? 0.35f + 0.3f * l_oU(m_oPlayRng) : -0.2f + 1.4f * l_oU(m_oPlayRng)),
                                l_v4F.y + l_v4F.w * (l_bMain ? 0.35f + 0.25f * l_oU(m_oPlayRng) : 0.55f + 0.4f * l_oU(m_oPlayRng)));
-        const glm::vec2 l_v2From(l_v2To.x - 180.0f - 160.0f * l_oU(m_oPlayRng), -60.0f - 80.0f * l_oU(m_oPlayRng));
+        glm::vec2 l_v2From(l_v2To.x - 180.0f - 160.0f * l_oU(m_oPlayRng), -60.0f - 80.0f * l_oU(m_oPlayRng));
+        if (l_oB.m_strFrom == "player") l_v2From = f_WeaponPoint() + glm::vec2(0.0f, l_bMain ? 0.0f : -60.0f + 120.0f * l_oU(m_oPlayRng));   // a dark or poison spell: from the hero
         const int l_iFlight = l_bMain ? l_oB.m_iFlightMs : (int)((float)l_oB.m_iFlightMs * (0.8f + 0.5f * l_oU(m_oPlayRng)));
+        const std::string l_strSound = l_bMain && m_oCs.m_oSkill.m_pSpell ? m_oCs.m_oSkill.m_pSpell->m_oFx.m_strHitSound : std::string();
         f_LaunchBattleFx(l_bMain ? l_oB.m_strProjectile : l_oB.m_strProjectile + "_small", l_v2From, l_v2To, l_iFlight,
-                       l_bMain ? l_oB.m_strImpact : l_oB.m_strImpact + "_small", std::string());
+                       l_bMain ? l_oB.m_strImpact : l_oB.m_strImpact + "_small", l_strSound);
     }
 }
 

@@ -36,6 +36,7 @@ std::vector<toms::cSubscription> cGame::f_AnswerFloor() {
     l_vS.push_back(m_oBus.f_Listen<toms::sEventWakeAsked>([this](const toms::sEventWakeAsked& l_oE) { m_oStory.f_WakeEvent(l_oE.m_strEvent, l_oE.m_iDepth); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sDialogueAsked>([this](const toms::sDialogueAsked& l_oE) { m_oStory.f_StartDialogue(l_oE.m_strNpc); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sStairsAsked>([this](const toms::sStairsAsked& l_oE) { f_RequestStageTransition(l_oE.m_strTo, l_oE.m_bUp); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sHeroStepped>([this](const toms::sHeroStepped&) { m_oProgress.f_StepMp(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sFightPayAsked>([this](const toms::sFightPayAsked& l_oE) { if (l_oE.m_pPaid) *l_oE.m_pPaid = m_oStory.f_PayFight(); }));
     return l_vS;
 }

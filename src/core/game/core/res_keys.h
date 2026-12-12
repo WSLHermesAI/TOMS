@@ -29,6 +29,7 @@ inline constexpr const char g_pszDataHub[]              = "data.hub";           
 inline constexpr const char g_pszDataItems[]            = "data.items";              // json ../data/items.json
 inline constexpr const char g_pszDataKeymap[]           = "data.keymap";             // json ../data/keymap.json
 inline constexpr const char g_pszDataLooks[]            = "data.looks";              // json ../data/looks.json
+inline constexpr const char g_pszDataMagic[]            = "data.magic";              // json ../data/magic.json
 inline constexpr const char g_pszDataMinigames[]        = "data.minigames";          // json ../data/minigames.json
 inline constexpr const char g_pszDataMissions[]         = "data.missions";           // json ../data/missions.json
 inline constexpr const char g_pszDataMonsterBehaviors[] = "data.monster_behaviors";  // json ../data/monster_behaviors.json
@@ -83,6 +84,14 @@ inline constexpr const char g_pszSfxEnemyAttack[]       = "sfx.enemy_attack";   
 inline constexpr const char g_pszSfxExplosion[]         = "sfx.explosion";           // file sfx/explosion.ogg
 inline constexpr const char g_pszSfxGetItem[]           = "sfx.get_item";            // file sfx/get_item.ogg
 inline constexpr const char g_pszSfxMagicCast[]         = "sfx.magic_cast";          // file sfx/magic_cast.ogg
+inline constexpr const char g_pszSfxMagicDarkCast[]     = "sfx.magic_dark_cast";     // file sfx/magic_dark_cast.ogg
+inline constexpr const char g_pszSfxMagicDarkHit[]      = "sfx.magic_dark_hit";      // file sfx/magic_dark_hit.ogg
+inline constexpr const char g_pszSfxMagicLightCast[]    = "sfx.magic_light_cast";    // file sfx/magic_light_cast.ogg
+inline constexpr const char g_pszSfxMagicLightHit[]     = "sfx.magic_light_hit";     // file sfx/magic_light_hit.ogg
+inline constexpr const char g_pszSfxMagicPoisonCast[]   = "sfx.magic_poison_cast";   // file sfx/magic_poison_cast.ogg
+inline constexpr const char g_pszSfxMagicPoisonHit[]    = "sfx.magic_poison_hit";    // file sfx/magic_poison_hit.ogg
+inline constexpr const char g_pszSfxMagicThunderCast[]  = "sfx.magic_thunder_cast";  // file sfx/magic_thunder_cast.ogg
+inline constexpr const char g_pszSfxMagicThunderHit[]   = "sfx.magic_thunder_hit";   // file sfx/magic_thunder_hit.ogg
 inline constexpr const char g_pszSfxMonsterImpact[]     = "sfx.monster_impact";      // file sfx/monster_impact.ogg
 inline constexpr const char g_pszSfxMonsterLaunch[]     = "sfx.monster_launch";      // file sfx/monster_launch.ogg
 inline constexpr const char g_pszSfxMonsterPower[]      = "sfx.monster_power";       // file sfx/monster_power.ogg
@@ -138,6 +147,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataItems,
     g_pszDataKeymap,
     g_pszDataLooks,
+    g_pszDataMagic,
     g_pszDataMinigames,
     g_pszDataMissions,
     g_pszDataMonsterBehaviors,
@@ -192,6 +202,14 @@ inline constexpr const char* g_arrAll[] = {
     g_pszSfxExplosion,
     g_pszSfxGetItem,
     g_pszSfxMagicCast,
+    g_pszSfxMagicDarkCast,
+    g_pszSfxMagicDarkHit,
+    g_pszSfxMagicLightCast,
+    g_pszSfxMagicLightHit,
+    g_pszSfxMagicPoisonCast,
+    g_pszSfxMagicPoisonHit,
+    g_pszSfxMagicThunderCast,
+    g_pszSfxMagicThunderHit,
     g_pszSfxMonsterImpact,
     g_pszSfxMonsterLaunch,
     g_pszSfxMonsterPower,

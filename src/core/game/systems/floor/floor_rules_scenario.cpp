@@ -95,6 +95,11 @@ bool toms::cFloorRules::f_EnemyFromData(const std::string& l_strId, const nlohma
     }
     l_oEn.m_strLook = l_jB.value(toms::field::g_pszLook, l_jTp.value(toms::field::g_pszLook, std::string("monster")));
     l_oEn.m_vMoves = toms::f_MoveChoicesFromJson(l_jB.contains(toms::field::g_pszMoves) ? l_jB[toms::field::g_pszMoves] : l_jTp.value(toms::field::g_pszMoves, nlohmann::json::array()));
+    {   // its magic (docs/gameplay/33): its resistances and INT; its spells join its moves
+        const nlohmann::json l_jMagic = l_jB.contains(toms::field::g_pszMagic) ? l_jB[toms::field::g_pszMagic] : l_jTp.value(toms::field::g_pszMagic, nlohmann::json());
+        l_oEn.m_oMagic = toms::f_MagicResistFromJson(l_jMagic);
+        toms::f_AddSpellChoices(l_oEn.m_vMoves, l_jMagic);
+    }
     l_oEn.m_iBreakPoints = l_jB.value(toms::field::g_pszBreak, l_jTp.value(toms::field::g_pszBreak, 0));
     l_oEn.m_jMp = l_jB.contains(toms::field::g_pszMp) ? l_jB[toms::field::g_pszMp] : l_jTp.value(toms::field::g_pszMp, nlohmann::json());
     l_oEn.m_jEvents = l_jB.contains(toms::field::g_pszEvents) ? l_jB[toms::field::g_pszEvents] : l_jTp.value(toms::field::g_pszEvents, nlohmann::json::array());

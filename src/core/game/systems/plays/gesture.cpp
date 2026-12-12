@@ -67,6 +67,11 @@ std::vector<glm::vec2> f_ShapeCorners(const std::string& l_strName) {
     if (l_strName == toms::gesture::g_pszLine) return {{0.0f, 0.5f}, {1.0f, 0.5f}};
     if (l_strName == toms::gesture::g_pszV) return {{0.0f, 0.45f}, {0.35f, 1.0f}, {1.0f, 0.0f}};
     if (l_strName == toms::gesture::g_pszM) return {{0.0f, 1.0f}, {0.2f, 0.0f}, {0.5f, 0.7f}, {0.8f, 0.0f}, {1.0f, 1.0f}};
+    // the magic signs (docs/gameplay/33 §3): thunder, light, dark, poison
+    if (l_strName == toms::gesture::g_pszBolt) return {{0.7f, 0.0f}, {0.25f, 0.55f}, {0.7f, 0.45f}, {0.3f, 1.0f}};
+    if (l_strName == toms::gesture::g_pszDiamond) return {{0.5f, 0.0f}, {1.0f, 0.5f}, {0.5f, 1.0f}, {0.0f, 0.5f}, {0.5f, 0.0f}};
+    if (l_strName == toms::gesture::g_pszMoon) return {{0.6f, 0.0f}, {0.08f, 0.3f}, {0.08f, 0.7f}, {0.6f, 1.0f}, {0.35f, 0.5f}, {0.6f, 0.0f}};
+    if (l_strName == toms::gesture::g_pszSnake) return {{0.85f, 0.05f}, {0.15f, 0.3f}, {0.85f, 0.65f}, {0.15f, 0.95f}};
     return {};
 }
 
@@ -102,7 +107,8 @@ bool f_MatchGesture(const std::vector<glm::vec2>& l_vStroke, const std::string& 
     return false;
 }
 
-bool f_ShapeClosed(const std::string& l_strName) { return l_strName == toms::gesture::g_pszPentagram || l_strName == toms::gesture::g_pszTriangle || l_strName == toms::gesture::g_pszSquare || l_strName == toms::gesture::g_pszCircle; }
+bool f_ShapeClosed(const std::string& l_strName) { return l_strName == toms::gesture::g_pszPentagram || l_strName == toms::gesture::g_pszTriangle || l_strName == toms::gesture::g_pszSquare || l_strName == toms::gesture::g_pszCircle ||
+                                                       l_strName == toms::gesture::g_pszDiamond || l_strName == toms::gesture::g_pszMoon; }
 
 glm::vec2 f_ShapePoint(const std::string& l_strName, glm::vec2 l_v2Centre, float l_fSize, float l_fT) {
     const std::vector<glm::vec2> l_vC = f_ShapeCorners(l_strName);

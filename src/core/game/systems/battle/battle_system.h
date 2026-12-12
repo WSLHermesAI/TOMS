@@ -89,6 +89,15 @@ public:
     void f_BattleTapAttack();
     void f_BattleTapDefense();
     void f_BattleTapSuper();
+    // The magic (docs/gameplay/33; battle_system_magic.cpp): the Magic button opens the spellbook (the fight waits while it
+    // is open), an element, then a spell learned with the MP for it: its sign is drawn (a special move), then it lands.
+    bool f_MagicShown() const;      // the button: any spell learned
+    bool f_MagicUsable() const;     // ...not gray: the hero free to act (as the ultimate, without its gauge)
+    void f_MagicOpen();
+    void f_MagicClose();
+    void f_MagicPickElement(const std::string& l_strElement);   // "": back to the elements
+    bool f_MagicCast(const std::string& l_strSpellId);           // false: not learned, not enough MP or not now
+    void f_StepPoison(int l_iDtMs);  // the poison ticks, the monsters' and the hero's (the fight's own time)
     // The pointer over the battle (design pixels; 0 down, 1 held, 2 up), every frame: the weapon's own play
     // (touch_play.h) reads it. The session leaves out a press that lands on a button (battle.rml .btn).
     void f_BattlePointer(int l_iPhase, float l_fX, float l_fY);
@@ -355,6 +364,13 @@ public:
                           float l_fRotationDeg = 0.0f);
     // The attack feel (docs/gameplay/20; data/battle.json "feelFx").
     void f_LaunchRain(const toms::sShowBeat& l_oB, int l_iFoe);
+    // The magic's hits and looks (battle_system_magic.cpp): a hero spell's hit on its target (or every monster); true when
+    // the fight or the move ended with it. A monster's spell: its raw damage, its looks, its poison on the hero.
+    bool f_SpellHit(int l_iDmg);
+    void f_SpellFoeFell(int l_iFoe, bool l_bWasTarget);
+    int f_FoeSpellRaw(int l_iFoe, const toms::sSpellDef& l_oS);
+    void f_FoeSpellFx(int l_iFoe, const toms::sSpellDef& l_oS, bool l_bReaches);
+    void f_PoisonHero(int l_iFoe, const toms::sSpellDef& l_oS);
     // A monster's special attack (a powered move, feelFx "specialAttack"): its introduction before it lands (22 §4.2).
     void f_StartFoeIntro(int l_iFoe);
     void f_BossOpener(int l_iFoe);

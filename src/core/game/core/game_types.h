@@ -89,6 +89,7 @@ struct sPlayer : public cTrackable {
     // Worn equipment adds on top (Game::attrValue). Nothing in battle reads them yet.
     std::map<std::string, int> m_mapAttrs;
     int m_iAttrPoints = 0;   // attribute points not placed yet (stats.json levelUp.freePoints a level)
+    int m_iMp = -1;          // the magic points left (docs/gameplay/33 §2); -1 = full (the max is from the level and INT)
     sPlayer() : m_iHp(100), m_iMaxhp(100), m_iAtk(10), m_iDef(5), m_iGold(0), m_iExp(0), m_iLv(1) {}
     TOMS_OBJECT(Player)
 };

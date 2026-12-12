@@ -1,0 +1,21 @@
+{
+  "_comment": "Q181 (docs/gameplay/33 §2): the magic potion is picked up into the bag; the mana spring after it fills the MP (2 -> full, 37 at Lv 10) and stays on its tile.",
+  "scene": "stage",
+  "stage": "stage.json",
+  "player": {
+    "lv": 10,
+    "mp": 2
+  },
+  "test": {
+    "frames": 60,
+    "keys": "right@10,right@24"
+  },
+  "expect": {
+    "scene": "stage",
+    "at": [
+      3,
+      1
+    ],
+    "mp": 37
+  }
+}

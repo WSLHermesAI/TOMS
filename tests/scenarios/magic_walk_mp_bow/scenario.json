@@ -1,0 +1,21 @@
+{
+  "_comment": "Q181a (docs/gameplay/33 §2): with the bow (no staff or wand), walking gives no MP back.",
+  "scene": "stage",
+  "stage": "stage.json",
+  "player": {
+    "lv": 10,
+    "mp": 2
+  },
+  "test": {
+    "frames": 180,
+    "keys": "right@10,right@24,right@38,right@52,right@66,right@80,right@94,right@108,right@122,right@136,right@150"
+  },
+  "expect": {
+    "scene": "stage",
+    "at": [
+      12,
+      1
+    ],
+    "mp": 2
+  }
+}

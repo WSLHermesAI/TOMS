@@ -4,6 +4,7 @@
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_internal.h"
+#include <algorithm>
 
 // ---- from game_inventory.cpp
 using namespace toms::game_detail;
@@ -15,12 +16,47 @@ using namespace toms::game_detail;
 // ---------- weapons and gear (toms::cWeaponLevels, toms::cOwnedGear) ----------
 
 void toms::cHeroProgress::f_GainExp(int l_iExp) {
+    const int l_iLvBefore = m_oPl.m_iLv;
     const toms::sLevelGains l_oG = m_oStats.f_GainExp(l_iExp, m_oPl.m_iExp, m_oPl.m_iLv, m_oPl.m_mapAttrs);
     m_oPl.m_iAtk += l_oG.m_iAtk;
     m_oPl.m_iDef += l_oG.m_iDef;
     m_oPl.m_iMaxhp += l_oG.m_iMaxhp;
     m_oPl.m_iAttrPoints += l_oG.m_iPoints;   // placed on the Status tab
-    if (l_oG.m_iLevels > 0) m_oBus.f_Publish(toms::sNotify{m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszLevelup) + std::to_string(m_oPl.m_iLv)});
+    if (l_oG.m_iLevels > 0) {
+        m_oBus.f_Publish(toms::sNotify{m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszLevelup) + std::to_string(m_oPl.m_iLv)});
+        if (m_oTuning.m_oMagic.f_Rules().m_bLevelUpRefill) m_oPl.m_iMp = -1;   // the MP full again (docs/gameplay/33 §2)
+        for (int l_iLv = l_iLvBefore + 1; l_iLv <= m_oPl.m_iLv; l_iLv++)       // a spell learned at a level reached
+            for (const toms::sSpellDef* l_pS : m_oTuning.m_oMagic.f_NewAt(l_iLv))
+                m_oBus.f_Publish(toms::sNotify{f_TrParam(m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszLearned), toms::field::g_pszName, m_oLocale.f_Tr(l_pS->m_strNameKey))});
+    }
+}
+
+int toms::cHeroProgress::f_MaxMp() const { return m_oTuning.m_oMagic.f_MaxMp(m_oPl.m_iLv, f_AttrEffect(toms::stat_effect::g_pszMaxMp)); }
+
+int toms::cHeroProgress::f_Mp() const { return m_oPl.m_iMp < 0 ? f_MaxMp() : std::min(m_oPl.m_iMp, f_MaxMp()); }
+
+void toms::cHeroProgress::f_SetMp(int l_iMp) { m_oPl.m_iMp = std::clamp(l_iMp, 0, f_MaxMp()); }
+
+void toms::cHeroProgress::f_GainMp(int l_iMp) {
+    if (l_iMp <= 0 || m_oPl.m_iMp < 0) return;
+    f_SetMp(f_Mp() + l_iMp);
+    if (f_Mp() >= f_MaxMp()) m_oPl.m_iMp = -1;
+}
+
+bool toms::cHeroProgress::f_SpendMp(int l_iMp) {
+    if (l_iMp > f_Mp()) return false;
+    f_SetMp(f_Mp() - std::max(0, l_iMp));
+    return true;
+}
+
+void toms::cHeroProgress::f_StepMp() {
+    const toms::sMagicRules& l_oR = m_oTuning.m_oMagic.f_Rules();
+    if (m_oPl.m_iMp < 0) return;   // (full already: nothing to give)
+    if (!l_oR.m_vWalkWeapons.empty()   // Q181a: only a magic weapon in hand draws MP from walking
+        && std::find(l_oR.m_vWalkWeapons.begin(), l_oR.m_vWalkWeapons.end(), m_oGear.f_WeaponKey()) == l_oR.m_vWalkWeapons.end()) return;
+    if (++m_iMpSteps < l_oR.m_iWalkSteps) return;
+    m_iMpSteps = 0;
+    f_GainMp(l_oR.m_iWalkMp);
 }
 
 // An attribute now: the player's own, the worn gear's, the equipped weapon's level (docs/gameplay/07 phase 1)

@@ -561,6 +561,15 @@ void toms::cStorySystem::f_RunDialogueAction(const nlohmann::json& l_jAction) {
         m_oBus.f_Publish(toms::sProgressChanged{});
         return;
     }
+    if (l_strType == toms::story_action::g_pszRestoreMp) {   // an event's or a villager's MP refill (Q181)
+        const int l_iCost = std::max(0, l_jAction.value(toms::field::g_pszCost, 0));
+        if (m_oPl.m_iGold < l_iCost) { m_vNotifications.push_back({m_oLocale.f_Tr(toms::VILLAGE_TEXT::g_pszNoGold), 3200}); return; }
+        m_oPl.m_iGold -= l_iCost;
+        m_oProgress.f_FillMp();
+        m_vNotifications.push_back({m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszMpRestored), 3200});
+        m_oBus.f_Publish(toms::sProgressChanged{});
+        return;
+    }
     if (l_strType == toms::story_action::g_pszGive) {
         std::string l_strItemId = l_jAction.value(toms::field::g_pszItemId, std::string());
         if (!l_strItemId.empty()) f_ReceiveItem(l_strItemId);
