@@ -28,6 +28,10 @@
    "bytes": 47362,
    "md5": "4e1bbcd67b50361a2510ce6459003bfd"
   },
+  "anim/monster_cragmaul.anim": {
+   "bytes": 58522,
+   "md5": "d27f084d524890fec796d9f864938dad"
+  },
   "anim/monster_cragtortle.anim": {
    "bytes": 47201,
    "md5": "7bdeadbc34511763b22b21cd026218b7"
@@ -39,6 +43,10 @@
   "anim/monster_fungolem.anim": {
    "bytes": 47198,
    "md5": "a575986393210679c4da353555de8517"
+  },
+  "anim/monster_gearjaw.anim": {
+   "bytes": 63946,
+   "md5": "0b7320091d223ef3551c946358aa203d"
   },
   "anim/monster_glacibear.anim": {
    "bytes": 47160,
@@ -56,9 +64,17 @@
    "bytes": 47280,
    "md5": "fbd49d725f44845836d1d8b44fca8cd6"
   },
+  "anim/monster_hexwhisker.anim": {
+   "bytes": 63360,
+   "md5": "297bee7a57671b94d5fd2fd46205c212"
+  },
   "anim/monster_hivebear.anim": {
    "bytes": 47198,
    "md5": "8b1a347ff2e6c7b813b216ef6ca96343"
+  },
+  "anim/monster_hoardmaw.anim": {
+   "bytes": 61833,
+   "md5": "0eb301aa9280383218cd33b3d6e8a13f"
   },
   "anim/monster_moss.anim": {
    "bytes": 141230,
@@ -67,6 +83,10 @@
   "anim/monster_sphinxie.anim": {
    "bytes": 47198,
    "md5": "90fed2325ffe573fec1040fa55e282e1"
+  },
+  "anim/monster_thornveil.anim": {
+   "bytes": 57484,
+   "md5": "aa1c3e586b2fcf668219ea1708a4fcaf"
   },
   "anim/monster_vorkath.anim": {
    "bytes": 47397,
@@ -168,6 +188,22 @@
    "bytes": 97084,
    "md5": "babcd043b6f725fe4af7063de5c637b6"
   },
+  "atlas/monster_cragmaul.astc6x6.ktxz": {
+   "bytes": 108889,
+   "md5": "3fbfcfc84b5a93bcf398120104d8efa3"
+  },
+  "atlas/monster_cragmaul.astc8x8.ktxz": {
+   "bytes": 62645,
+   "md5": "8d024f26aaa1df00f6f203273b9d9a77"
+  },
+  "atlas/monster_cragmaul.atlas": {
+   "bytes": 169,
+   "md5": "f92b16c613c38ba2ab34d967d391bffe"
+  },
+  "atlas/monster_cragmaul.webp": {
+   "bytes": 109250,
+   "md5": "00afd5bdd0ee714bec45471a73526d54"
+  },
   "atlas/monster_cragtortle.astc6x6.ktxz": {
    "bytes": 136444,
    "md5": "64df3313dc96e72dc77bc92a5dec706e"
@@ -215,6 +251,22 @@
   "atlas/monster_fungolem.webp": {
    "bytes": 110912,
    "md5": "45db74555c9b6e41bcf4343af20c6cff"
+  },
+  "atlas/monster_gearjaw.astc6x6.ktxz": {
+   "bytes": 95169,
+   "md5": "8a3c06fc0249ca9d1a2357fabce35811"
+  },
+  "atlas/monster_gearjaw.astc8x8.ktxz": {
+   "bytes": 54768,
+   "md5": "371e7e2d7051a9b011bfd18afb810300"
+  },
+  "atlas/monster_gearjaw.atlas": {
+   "bytes": 166,
+   "md5": "17db47172b1a79d03b0a64fc88701b9b"
+  },
+  "atlas/monster_gearjaw.webp": {
+   "bytes": 95760,
+   "md5": "5e778162f2457346b42026fdb4da4377"
   },
   "atlas/monster_glacibear.astc6x6.ktxz": {
    "bytes": 103408,
@@ -280,6 +332,22 @@
    "bytes": 70354,
    "md5": "3bd45427f798802eca9b42cc24fa027b"
   },
+  "atlas/monster_hexwhisker.astc6x6.ktxz": {
+   "bytes": 91868,
+   "md5": "6c6165729a3ad7c5fdd3a3b28bea65e1"
+  },
+  "atlas/monster_hexwhisker.astc8x8.ktxz": {
+   "bytes": 52578,
+   "md5": "0e87742500ff521d4c8180cfa893daa1"
+  },
+  "atlas/monster_hexwhisker.atlas": {
+   "bytes": 175,
+   "md5": "3874f10a90ace8efbff11274256fa109"
+  },
+  "atlas/monster_hexwhisker.webp": {
+   "bytes": 84782,
+   "md5": "7592363920426ac2906f1f4f123d3598"
+  },
   "atlas/monster_hivebear.astc6x6.ktxz": {
    "bytes": 95967,
    "md5": "bb773f75b1d0e85e2935701b6558484d"
@@ -295,6 +363,22 @@
   "atlas/monster_hivebear.webp": {
    "bytes": 102632,
    "md5": "2c07d53eacc02d4396bf04f1e8a200f1"
+  },
+  "atlas/monster_hoardmaw.astc6x6.ktxz": {
+   "bytes": 132345,
+   "md5": "14c16889565798f1a0ae791a99f5df72"
+  },
+  "atlas/monster_hoardmaw.astc8x8.ktxz": {
+   "bytes": 74772,
+   "md5": "0c9c1c4692b390422971a1bd7bd3a042"
+  },
+  "atlas/monster_hoardmaw.atlas": {
+   "bytes": 169,
+   "md5": "349080ee839a569e81eab8110a487773"
+  },
+  "atlas/monster_hoardmaw.webp": {
+   "bytes": 112598,
+   "md5": "856a65ecb3a78a21145e45d19c19b0e3"
   },
   "atlas/monster_moss.astc6x6.ktxz": {
    "bytes": 362661,
@@ -327,6 +411,22 @@
   "atlas/monster_sphinxie.webp": {
    "bytes": 101134,
    "md5": "7fa9700d1c34df091eec10a32b71805e"
+  },
+  "atlas/monster_thornveil.astc6x6.ktxz": {
+   "bytes": 94802,
+   "md5": "631c47611c89cc860de30a5578b3c734"
+  },
+  "atlas/monster_thornveil.astc8x8.ktxz": {
+   "bytes": 54406,
+   "md5": "5190ba1376142d260d5aa70ffea88700"
+  },
+  "atlas/monster_thornveil.atlas": {
+   "bytes": 172,
+   "md5": "7073e240877cbd1ac6eb06ed15538ce0"
+  },
+  "atlas/monster_thornveil.webp": {
+   "bytes": 114878,
+   "md5": "7f4dd7f028270a3e7816129d292ef9dc"
   },
   "atlas/monster_vorkath.astc6x6.ktxz": {
    "bytes": 83663,
@@ -385,8 +485,8 @@
    "md5": "ce457b0b6244d7710abdbb20af3342b3"
   },
   "fx/battle.particle": {
-   "bytes": 379068,
-   "md5": "5645863389ab5f17bac38648028331a1"
+   "bytes": 938551,
+   "md5": "31c22303929a2fb912668a760733ce7d"
   },
   "music/battle_normal.ogg": {
    "bytes": 185725,
@@ -448,25 +548,9 @@
    "bytes": 7420,
    "md5": "aa050ab03df0ad86188f6571c3df5b83"
   },
-  "sfx/boss_intro.ogg": {
-   "bytes": 19330,
-   "md5": "4d8f147d75328a383eaf0d931b5a8bd3"
-  },
-  "sfx/bow_charge.ogg": {
-   "bytes": 4496,
-   "md5": "09814a172d45adcaadc6d3bc97d0c068"
-  },
-  "sfx/combo_ready.ogg": {
-   "bytes": 4730,
-   "md5": "e7717e5378c4e93569684f6d82018f25"
-  },
   "sfx/enemy_attack.ogg": {
    "bytes": 6000,
    "md5": "1ecd78c5565a5f24c4e58db0024de77c"
-  },
-  "sfx/explosion.ogg": {
-   "bytes": 12742,
-   "md5": "2a4ea89717119797f39bd154ff229de6"
   },
   "sfx/magic_cast.ogg": {
    "bytes": 6463,
@@ -479,18 +563,6 @@
   "sfx/monster_launch.ogg": {
    "bytes": 8266,
    "md5": "0c371bcfc85e59c9dbfc3ad6650fa88a"
-  },
-  "sfx/monster_power.ogg": {
-   "bytes": 36428,
-   "md5": "89d77f727027397283ad2c3dde86bd1b"
-  },
-  "sfx/monster_roar.ogg": {
-   "bytes": 14268,
-   "md5": "b3dbd19e2b4b7f5312003f0d589271d9"
-  },
-  "sfx/sword_slash.ogg": {
-   "bytes": 6875,
-   "md5": "b00989ffa12fa1a5401b920799336a3b"
   },
   "sfx/voice_argh.ogg": {
    "bytes": 12159,
@@ -523,18 +595,6 @@
   "sfx/voice_whoops.ogg": {
    "bytes": 9415,
    "md5": "733193aa7a496e9015af4e4a7a4efc2e"
-  },
-  "sfx/wand_cast.ogg": {
-   "bytes": 7503,
-   "md5": "a6abb42f3579421ccdaf3aa12f986546"
-  },
-  "sfx/wand_hint.ogg": {
-   "bytes": 6584,
-   "md5": "05f111929c056edfbdb817fd1cd44747"
-  },
-  "sfx/wand_vanish.ogg": {
-   "bytes": 8637,
-   "md5": "79d1c711f0070552e86b8b89b9974669"
   },
   "stage3d/looks/castle/ground_c.jpg": {
    "bytes": 70417,
@@ -809,17 +869,10 @@
    "sfx/battle_phase.ogg",
    "sfx/battle_ultimate.ogg",
    "sfx/battle_win.ogg",
-   "sfx/boss_intro.ogg",
-   "sfx/bow_charge.ogg",
-   "sfx/combo_ready.ogg",
    "sfx/enemy_attack.ogg",
-   "sfx/explosion.ogg",
    "sfx/magic_cast.ogg",
    "sfx/monster_impact.ogg",
    "sfx/monster_launch.ogg",
-   "sfx/monster_power.ogg",
-   "sfx/monster_roar.ogg",
-   "sfx/sword_slash.ogg",
    "sfx/voice_argh.ogg",
    "sfx/voice_aw_man.ogg",
    "sfx/voice_eat_this.ogg",
@@ -827,10 +880,7 @@
    "sfx/voice_see_my_power.ogg",
    "sfx/voice_take_that.ogg",
    "sfx/voice_this_ends_now.ogg",
-   "sfx/voice_whoops.ogg",
-   "sfx/wand_cast.ogg",
-   "sfx/wand_hint.ogg",
-   "sfx/wand_vanish.ogg"
+   "sfx/voice_whoops.ogg"
   ],
   "foe/armored_ogre": [
    "sfx/enemy_attack.ogg"
@@ -907,6 +957,12 @@
   "foe/cinder_beetle": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/cragmaul": [
+   "anim/monster_cragmaul.anim",
+   "atlas/monster_cragmaul.atlas",
+   "atlas/monster_cragmaul.webp",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/cragtortle": [
    "anim/monster_cragtortle.anim",
    "atlas/monster_cragtortle.atlas",
@@ -968,6 +1024,12 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/gargoyle": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/gearjaw": [
+   "anim/monster_gearjaw.anim",
+   "atlas/monster_gearjaw.atlas",
+   "atlas/monster_gearjaw.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/gem_slime": [
@@ -1033,10 +1095,22 @@
   "foe/hellhound": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/hexwhisker": [
+   "anim/monster_hexwhisker.anim",
+   "atlas/monster_hexwhisker.atlas",
+   "atlas/monster_hexwhisker.webp",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/hivebear": [
    "anim/monster_hivebear.anim",
    "atlas/monster_hivebear.atlas",
    "atlas/monster_hivebear.webp",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/hoardmaw": [
+   "anim/monster_hoardmaw.anim",
+   "atlas/monster_hoardmaw.atlas",
+   "atlas/monster_hoardmaw.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/hollow_god": [
@@ -1181,6 +1255,12 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/thorn_boar": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/thornveil": [
+   "anim/monster_thornveil.anim",
+   "atlas/monster_thornveil.atlas",
+   "atlas/monster_thornveil.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/toadstool": [
@@ -1341,16 +1421,21 @@
    "atlas/hero_sword.webp": "atlas/hero_sword.astc6x6.ktxz",
    "atlas/monster_astrowl.webp": "atlas/monster_astrowl.astc6x6.ktxz",
    "atlas/monster_chronoknight.webp": "atlas/monster_chronoknight.astc6x6.ktxz",
+   "atlas/monster_cragmaul.webp": "atlas/monster_cragmaul.astc6x6.ktxz",
    "atlas/monster_cragtortle.webp": "atlas/monster_cragtortle.astc6x6.ktxz",
    "atlas/monster_critters.webp": "atlas/monster_critters.astc6x6.ktxz",
    "atlas/monster_fungolem.webp": "atlas/monster_fungolem.astc6x6.ktxz",
+   "atlas/monster_gearjaw.webp": "atlas/monster_gearjaw.astc6x6.ktxz",
    "atlas/monster_glacibear.webp": "atlas/monster_glacibear.astc6x6.ktxz",
    "atlas/monster_gravewarden.webp": "atlas/monster_gravewarden.astc6x6.ktxz",
    "atlas/monster_grimoox.webp": "atlas/monster_grimoox.astc6x6.ktxz",
    "atlas/monster_hearthound.webp": "atlas/monster_hearthound.astc6x6.ktxz",
+   "atlas/monster_hexwhisker.webp": "atlas/monster_hexwhisker.astc6x6.ktxz",
    "atlas/monster_hivebear.webp": "atlas/monster_hivebear.astc6x6.ktxz",
+   "atlas/monster_hoardmaw.webp": "atlas/monster_hoardmaw.astc6x6.ktxz",
    "atlas/monster_moss.webp": "atlas/monster_moss.astc6x6.ktxz",
    "atlas/monster_sphinxie.webp": "atlas/monster_sphinxie.astc6x6.ktxz",
+   "atlas/monster_thornveil.webp": "atlas/monster_thornveil.astc6x6.ktxz",
    "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc6x6.ktxz"
   },
   "astc8x8": {
@@ -1360,18 +1445,23 @@
    "atlas/hero_sword.webp": "atlas/hero_sword.astc8x8.ktxz",
    "atlas/monster_astrowl.webp": "atlas/monster_astrowl.astc8x8.ktxz",
    "atlas/monster_chronoknight.webp": "atlas/monster_chronoknight.astc8x8.ktxz",
+   "atlas/monster_cragmaul.webp": "atlas/monster_cragmaul.astc8x8.ktxz",
    "atlas/monster_cragtortle.webp": "atlas/monster_cragtortle.astc8x8.ktxz",
    "atlas/monster_critters.webp": "atlas/monster_critters.astc8x8.ktxz",
    "atlas/monster_fungolem.webp": "atlas/monster_fungolem.astc8x8.ktxz",
+   "atlas/monster_gearjaw.webp": "atlas/monster_gearjaw.astc8x8.ktxz",
    "atlas/monster_glacibear.webp": "atlas/monster_glacibear.astc8x8.ktxz",
    "atlas/monster_gravewarden.webp": "atlas/monster_gravewarden.astc8x8.ktxz",
    "atlas/monster_grimoox.webp": "atlas/monster_grimoox.astc8x8.ktxz",
    "atlas/monster_hearthound.webp": "atlas/monster_hearthound.astc8x8.ktxz",
+   "atlas/monster_hexwhisker.webp": "atlas/monster_hexwhisker.astc8x8.ktxz",
    "atlas/monster_hivebear.webp": "atlas/monster_hivebear.astc8x8.ktxz",
+   "atlas/monster_hoardmaw.webp": "atlas/monster_hoardmaw.astc8x8.ktxz",
    "atlas/monster_moss.webp": "atlas/monster_moss.astc8x8.ktxz",
    "atlas/monster_sphinxie.webp": "atlas/monster_sphinxie.astc8x8.ktxz",
+   "atlas/monster_thornveil.webp": "atlas/monster_thornveil.astc8x8.ktxz",
    "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc8x8.ktxz"
   }
  },
- "version": 32
+ "version": 33
 }

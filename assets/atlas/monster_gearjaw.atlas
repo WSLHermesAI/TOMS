@@ -1,0 +1,9 @@
+monster_gearjaw.png
+size: 2048, 353
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+gearjaw_top
+  bounds: 2, 2, 501, 329
+gearjaw_body
+  bounds: 505, 2, 501, 349
