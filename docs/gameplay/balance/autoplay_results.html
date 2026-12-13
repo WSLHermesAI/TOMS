@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-play results 掛機結果</title>
+<!-- Reads the offscreen auto-play runs (docs/gameplay/34 §3.5): log/autoplay/<time>_<n>_<name>/result.json, profile.json,
+     run.txt. Local only: the files are read in the browser, nothing is sent anywhere. -->
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --line: #e2e2e0; --grid: #ececea;
+  --text-primary: #191919; --text-secondary: #666666; --accent: #257de0;
+  --diff: #fff1bf; --sel: #eaf3ff;
+  --good: #0aac23; --critical: #dc3c3d;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+  --seq: #84b9f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #101010; --surface-1: #191919; --line: #333; --grid: #2a2a2a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #338ced;
+    --diff: #4a3d10; --sel: #1b2a3d;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+    --seq: #1b64be;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #101010; --surface-1: #191919; --line: #333; --grid: #2a2a2a;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #338ced;
+  --diff: #4a3d10; --sel: #1b2a3d;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+  --seq: #1b64be;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { font: 14px/1.45 system-ui, "Microsoft JhengHei", sans-serif; color: var(--text-primary);
+  background: var(--surface-0); min-height: 100vh; padding: 20px 24px 60px; }
+h1 { font-size: 21px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 28px 0 8px; }
+h3 { font-size: 15px; margin: 18px 0 6px; }
+.note { color: var(--text-secondary); font-size: 13px; }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 8px 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+button, .btn { font: inherit; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-1);
+  color: var(--text-primary); cursor: pointer; }
+button:hover, .btn:hover { border-color: var(--accent); }
+input[type=text], select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-1); color: var(--text-primary); }
+#drop { border: 2px dashed var(--line); border-radius: 8px; padding: 18px; text-align: center; color: var(--text-secondary); }
+#drop.over { border-color: var(--accent); color: var(--text-primary); }
+table { border-collapse: collapse; background: var(--surface-1); font-variant-numeric: tabular-nums; }
+td, th { border-bottom: 1px solid var(--grid); padding: 3px 8px; text-align: right; white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--surface-1); }
+th.sort { cursor: pointer; } th.sort:hover { color: var(--text-primary); }
+td.l, th.l { text-align: left; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--sel); }
+tr.cur td { background: var(--sel); }
+td.diff { background: var(--diff); }
+td.diff::before { content: "≠ "; color: var(--text-secondary); }
+.scroll { overflow: auto; max-height: 460px; border: 1px solid var(--line); border-radius: 6px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.tile .k { font-size: 12px; color: var(--text-secondary); }
+.tile .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 12px; color: var(--text-secondary); }
+.status { font-weight: 600; }
+.status.bad::before { content: "✖ "; color: var(--critical); }
+.status.ok::before { content: "✔ "; color: var(--good); }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 10px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .title { font-weight: 600; font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-secondary); margin: 4px 0; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; z-index: 5; white-space: nowrap; }
+.bar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--seq); vertical-align: middle; margin-right: 6px; }
+pre.map { font: 14px/1.1 Consolas, monospace; background: var(--surface-1); border: 1px solid var(--line); border-radius: 6px;
+  padding: 8px; display: inline-block; margin: 4px 0; }
+pre.map .h { background: var(--accent); color: #fff; } pre.map .m { font-weight: 700; } pre.map .g { outline: 1px solid var(--text-primary); }
+#log { font: 12px/1.45 Consolas, monospace; white-space: pre; background: var(--surface-1); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px; max-height: 420px; overflow: auto; }
+#log .lost { color: var(--critical); font-weight: 700; }
+#log .lost::before { content: "✖ "; }
+#log .stop { font-weight: 700; }
+tr.st td { background: var(--surface-0); white-space: normal; }
+.up { color: var(--good); font-size: 11px; margin-left: 3px; }
+.st table td, .st table th { padding: 2px 8px; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="row" style="justify-content: space-between">
+  <div>
+    <h1 data-t="title"></h1>
+    <div class="note" data-t="sub"></div>
+  </div>
+  <div class="row">
+    <button id="lang" title="English / 中文"></button>
+    <button id="theme" data-t="theme"></button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <label class="btn"><span data-t="openDir"></span><input id="pickDir" type="file" webkitdirectory multiple hidden></label>
+    <label class="btn"><span data-t="openFiles"></span><input id="pickFiles" type="file" accept=".json,.txt" multiple hidden></label>
+    <button id="clear" data-t="clear"></button>
+    <span id="status" class="note"></span>
+  </div>
+  <div id="drop" style="margin-top:10px" data-t="drop"></div>
+  <details><summary data-t="where"></summary>
+    <div class="note" style="margin-top:6px" data-t="whereText"></div>
+  </details>
+</div>
+
+<div id="main" class="hidden">
+  <h2 data-t="runsH"></h2>
+  <div class="row" style="margin-bottom:6px">
+    <input id="runFilter" type="text" data-tp="runFilter" size="30">
+    <button id="tickAll" data-t="tickAll"></button><button id="tickNone" data-t="tickNone"></button>
+  </div>
+  <div class="scroll"><table id="runs"></table></div>
+
+  <div id="cmpBox" class="hidden">
+    <h2 data-t="cmpH"></h2>
+    <div class="charts" id="cmpCharts"></div>
+    <h3 data-t="cmpTabH"></h3>
+    <div class="scroll"><table id="cmpTable"></table></div>
+  </div>
+
+  <div id="detBox" class="hidden">
+    <h2 id="detTitle"></h2>
+    <div class="tiles" id="tiles"></div>
+    <h3 data-t="floorsH"></h3>
+    <div class="scroll"><table id="floors"></table></div>
+    <h3 data-t="monH"></h3>
+    <div class="scroll"><table id="monsters"></table></div>
+    <h3 data-t="fightsH"></h3>
+    <div class="row" style="margin-bottom:6px">
+      <select id="fFloor"></select>
+      <input id="fFoe" type="text" data-tp="foe" size="16">
+      <label><input id="fLost" type="checkbox"> <span data-t="lostOnly"></span></label>
+      <span id="fCount" class="note"></span>
+    </div>
+    <div class="scroll"><table id="fights"></table></div>
+    <div id="mapBox" class="hidden">
+      <h3 data-t="mapH"></h3>
+      <div class="note" data-t="mapKey"></div>
+      <pre class="map" id="map"></pre>
+    </div>
+    <div id="logBox" class="hidden">
+      <h3 data-t="logH"></h3>
+      <div class="row" style="margin-bottom:6px">
+        <input id="logFilter" type="text" data-tp="find" size="24">
+        <label><input type="checkbox" class="lk" value="go" checked> <span data-t="lkGo"></span></label>
+        <label><input type="checkbox" class="lk" value="fight" checked> <span data-t="lkFight"></span></label>
+        <label><input type="checkbox" class="lk" value="screen" checked> <span data-t="lkScreen"></span></label>
+        <label><input type="checkbox" class="lk" value="floor" checked> <span data-t="lkFloor"></span></label>
+        <label><input type="checkbox" class="lk" value="other" checked> <span data-t="lkOther"></span></label>
+        <span id="logCount" class="note"></span>
+      </div>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+'use strict';
+// ---------- the page's text in English and Traditional Chinese (the language button; remembered in this browser)
+const g_mapText = {
+  en: {
+    title: 'Auto-play results',
+    sub: 'Offscreen runs of the auto-player (docs/gameplay/34 §3.5). The files are read in this browser only; nothing is uploaded.',
+    theme: '◐ Theme', langBtn: '中文',
+    openDir: '📁 Open the folder log/autoplay', openFiles: '📄 Open result.json files', clear: 'Clear',
+    drop: '…or drop the <b>log/autoplay</b> folder, run folders or result.json files here',
+    where: 'Where are the files?',
+    whereText: 'Each offscreen run (F7 panel → <i>Run offscreen</i> / <i>Run every ready-made</i>) writes a folder ' +
+      '<code>log/autoplay/&lt;yyyymmdd_hhmmss&gt;_&lt;n&gt;_&lt;name&gt;/</code> in the TOMS folder:<br>' +
+      '<code>result.json</code> the settings (params), the totals (result), one row a floor (floors), one row a fight (fights) · ' +
+      '<code>profile.json</code> the settings it was started with · <code>run.txt</code> the readable log with the floor\'s map at the stop · ' +
+      '<code>run.log</code> the game\'s console · <code>save/</code> its own save folder (only settings: a run keeps no game save).',
+    runsH: 'Runs <span class="note">— tick runs to compare them; click a row for its details</span>',
+    runFilter: 'filter by name / stop…', tickAll: 'Tick shown (max 8)', tickNone: 'Untick all',
+    cmpH: 'Compare <span class="note">— ≠ marks a value that differs between the ticked runs</span>', cmpTabH: 'Settings and results',
+    floorsH: 'Floors <span class="note">— one row per visit (a floor is visited again when it goes back down); the hero\'s status kept for each; click a row for all of it</span>',
+    monH: 'Monsters <span class="note">— its fights summed by monster group; sort to find the hard ones</span>',
+    fightsH: 'Fights', foe: 'monster', lostOnly: 'lost / left only',
+    mapH: 'The floor at the stop',
+    mapKey: '# wall · @ hero · * goal · M monster · i item · k key · e event · n NPC · g gate · c cage · d door · U/D stairs (u/d locked) · x refused tile',
+    logH: 'Log (run.txt)', find: 'find…', lkGo: 'goals', lkFight: 'fights', lkScreen: 'screens', lkFloor: 'floors', lkOther: 'other',
+    loaded: (n) => `${n} run(s) loaded`, newRuns: (n) => `, ${n} new`, bad: (n) => `, ${n} file(s) not a run result`,
+    max8: 'At most 8 runs at once (8 colours).',
+    cRun: 'Run', cSuccess: 'success', cRamp: 'ramp', cThink: 'think ms', cPlay: 'play ms', cDetour: 'detour', cLoot: 'loot', cItems: 'item use',
+    cSeed: 'seed', cTime: 'game time', cTop: 'top floor', cLv: 'Lv', cFights: 'fights', cDeaths: 'deaths', cHpLost: 'HP lost', cUsed: 'items used',
+    cHits: 'tries right', cAnswers: 'answers', cStop: 'stop',
+    cHeroK: 'hero N/S/M', cFoeK: 'monsters N/S/M', kNormal: 'normal', kSpecial: 'special', kMagic: 'magic',
+    kHeroH: 'hero\'s attacks', kFoeH: 'monsters\' attacks', tHeroK: 'Hero attacks made', tFoeK: 'Monster attacks',
+    kNsm: (n, s, m) => `${n} normal · ${s} special · ${m} magic`, kOld: '(not in this file)',
+    chLv: 'Level over game time', chFloor: 'Highest floor over game time', chMin: 'Minutes on each floor', chHp: 'HP lost on each floor',
+    chFights: 'Fights on each floor', chGold: 'Gold over game time',
+    axMin: 'game minutes', axFloor: 'floor', axLv: 'Lv', axHp: 'HP', axFights: 'fights', axGold: 'gold (picked up)',
+    table: 'Table', noData: 'no data',
+    secParams: 'Settings (params)', secResult: 'Results', gameVer: 'game version',
+    runT: 'Run', game: 'game', fileVer: 'file version',
+    tStop: 'Stop', tTime: 'Game time', tReal: (t, x) => `${t} of it in fights · run at x${x}`, tTop: 'Highest floor', tEnded: (f) => `ended on ${f}`,
+    tLv: 'Level', tFights: 'Fights', tDeaths: (n) => `${n} death(s)`, tHp: 'HP lost', tPerFight: (v) => `${v} a fight`,
+    tHits: 'Attack tries right', tSuccess: (v) => `(success ${v})`, tAns: 'Answers right', tUsed: 'Items used', tItemUse: (v) => `item use: ${v}`,
+    tGold: 'Gold', tSteps: (n) => `steps ${n}`, tRetries: 'Retries', tDetour: (v) => `detour ${v}`,
+    fFloor: 'floor', fEntered: 'entered', fThere: 'time there', fExp: 'EXP', fGold: 'gold', fSteps: 'steps', fItems: 'items', back: '↓ back',
+    floorsGot: 'got here', floorsStatus: 'the hero on leaving (+ since entering)', sHp: 'HP', sMp: 'MP', sAtk: 'ATK', sDef: 'DEF', sGoldHave: 'gold held',
+    sKeys: 'keys Y/B/R', sCarry: 'carried', sGear: 'gear', sIn: 'on entering', sOut: 'on leaving', sNone: '(no status in this file: a run before 2026-12-13 evening)',
+    sItemsHead: 'items carried', sStat: 'status', chAtk: 'ATK on leaving each floor', chDef: 'DEF on leaving each floor', axAtk: 'ATK', axDef: 'DEF',
+    mMonsters: 'monsters', mLost: 'lost / left', mHeroLv: 'hero Lv', mAvgTime: 'avg time', mAvgHp: 'avg HP lost', mMaxHp: 'most HP lost',
+    everyFloor: 'every floor', of: (a, b) => `${a} of ${b}`, at: 'at', result: 'result', time: 'time', hpBefore: 'HP before',
+    attacksHit: 'tries right', answersRight: 'answers right', won: 'won', lostLeft: 'lost / left', lines: (a, b) => `${a} of ${b} lines`,
+    itemUse: { never: 'never', lowHp: 'lowHp', always: 'always' },
+    stop: (s) => s,
+    field: {},
+  },
+  zh: {
+    title: '掛機結果',
+    sub: '掛機程式在畫面外跑的結果（docs/gameplay/34 §3.5）。檔案只在這個瀏覽器裡讀取，不會上傳。',
+    theme: '◐ 深淺色', langBtn: 'English',
+    openDir: '📁 開啟資料夾 log/autoplay', openFiles: '📄 開啟 result.json 檔案', clear: '清除',
+    drop: '…或把 <b>log/autoplay</b> 資料夾、掛機資料夾或 result.json 檔案拖放到這裡',
+    where: '檔案在哪裡？',
+    whereText: '每次畫面外掛機（F7 面板 → <i>Run offscreen</i>／<i>Run every ready-made</i>）在 TOMS 資料夾寫出一個資料夾 ' +
+      '<code>log/autoplay/&lt;年月日_時分秒&gt;_&lt;n&gt;_&lt;名字&gt;/</code>：<br>' +
+      '<code>result.json</code> 設定（params）、總數（result）、每層一列（floors）、每場戰鬥一列（fights）· ' +
+      '<code>profile.json</code> 開始時的設定 · <code>run.txt</code> 看得懂的紀錄，最後有停下時的地圖 · ' +
+      '<code>run.log</code> 遊戲的主控台輸出 · <code>save/</code> 它自己的存檔資料夾（只有設定：掛機不留遊戲存檔）。',
+    runsH: '每次掛機 <span class="note">— 勾選來比較；點一列看細節</span>',
+    runFilter: '依名字／停下原因篩選…', tickAll: '勾選顯示的（最多 8 個）', tickNone: '全部取消',
+    cmpH: '比較 <span class="note">— ≠ 表示勾選的掛機之間不同的值</span>', cmpTabH: '設定和結果',
+    floorsH: '樓層 <span class="note">— 每次到一層一列（往回走時會再到同一層）；每層都保存主角的狀態，點一列看全部</span>',
+    monH: '怪物 <span class="note">— 依怪物組合加總戰鬥；排序找出難打的</span>',
+    fightsH: '戰鬥', foe: '怪物', lostOnly: '只看輸的／逃走的',
+    mapH: '停下時的樓層',
+    mapKey: '# 牆 · @ 主角 · * 目標 · M 怪物 · i 道具 · k 鑰匙 · e 事件 · n NPC · g 閘門 · c 籠子 · d 門 · U/D 樓梯（u/d 鎖著）· x 不能走的格子',
+    logH: '紀錄（run.txt）', find: '搜尋…', lkGo: '目標', lkFight: '戰鬥', lkScreen: '畫面', lkFloor: '樓層', lkOther: '其他',
+    loaded: (n) => `已讀入 ${n} 次掛機`, newRuns: (n) => `，新增 ${n} 次`, bad: (n) => `，${n} 個檔案不是掛機結果`,
+    max8: '一次最多 8 次掛機（8 種顏色）。',
+    cRun: '掛機', cSuccess: '成功率', cRamp: '成長', cThink: '反應 ms', cPlay: '操作 ms', cDetour: '繞路', cLoot: '拿道具', cItems: '用道具',
+    cSeed: '種子', cTime: '遊戲時間', cTop: '最高樓層', cLv: '等級', cFights: '戰鬥', cDeaths: '死亡', cHpLost: '損失 HP', cUsed: '用掉道具',
+    cHits: '嘗試成功', cAnswers: '回答', cStop: '停下',
+    cHeroK: '主角 普/特/魔', cFoeK: '怪物 普/特/魔', kNormal: '普通', kSpecial: '特殊', kMagic: '魔法',
+    kHeroH: '主角的攻擊', kFoeH: '怪物的攻擊', tHeroK: '主角出的攻擊', tFoeK: '怪物的攻擊',
+    kNsm: (n, s, m) => `普通 ${n} · 特殊 ${s} · 魔法 ${m}`, kOld: '（這個檔案沒有）',
+    chLv: '等級／遊戲時間', chFloor: '最高樓層／遊戲時間', chMin: '每層花的時間', chHp: '每層損失的 HP',
+    chFights: '每層戰鬥數', chGold: '金錢／遊戲時間',
+    axMin: '遊戲分鐘', axFloor: '樓層', axLv: '等級', axHp: 'HP', axFights: '戰鬥', axGold: '金錢（撿到的）',
+    table: '表格', noData: '沒有資料',
+    secParams: '設定（params）', secResult: '結果', gameVer: '遊戲版本',
+    runT: '掛機', game: '遊戲', fileVer: '檔案版本',
+    tStop: '停下', tTime: '遊戲時間', tReal: (t, x) => `其中戰鬥 ${t} · ${x} 倍速`, tTop: '最高樓層', tEnded: (f) => `停在 ${f}`,
+    tLv: '等級', tFights: '戰鬥', tDeaths: (n) => `死亡 ${n} 次`, tHp: '損失 HP', tPerFight: (v) => `每場 ${v}`,
+    tHits: '出招嘗試成功', tSuccess: (v) => `（成功率 ${v}）`, tAns: '回答正確', tUsed: '用掉道具', tItemUse: (v) => `用道具：${v}`,
+    tGold: '金錢', tSteps: (n) => `步數 ${n}`, tRetries: '重試', tDetour: (v) => `繞路 ${v}`,
+    fFloor: '樓層', fEntered: '進入', fThere: '停留時間', fExp: '經驗', fGold: '金錢', fSteps: '步數', fItems: '道具', back: '↓ 往回',
+    floorsGot: '這層得到', floorsStatus: '離開時的主角（+ 進入後增加）', sHp: 'HP', sMp: 'MP', sAtk: '攻擊', sDef: '防禦', sGoldHave: '持有金錢',
+    sKeys: '鑰匙 黃/藍/紅', sCarry: '攜帶', sGear: '裝備', sIn: '進入時', sOut: '離開時', sNone: '（這個檔案沒有狀態：2026-12-13 晚上之前的掛機）',
+    sItemsHead: '攜帶的道具', sStat: '狀態', chAtk: '每層離開時的攻擊', chDef: '每層離開時的防禦', axAtk: '攻擊', axDef: '防禦',
+    mMonsters: '怪物', mLost: '輸／逃走', mHeroLv: '主角等級', mAvgTime: '平均時間', mAvgHp: '平均損失 HP', mMaxHp: '最多損失 HP',
+    everyFloor: '全部樓層', of: (a, b) => `${a} / ${b}`, at: '時間', result: '結果', time: '用時', hpBefore: '戰前 HP',
+    attacksHit: '嘗試成功', answersRight: '回答正確', won: '贏', lostLeft: '輸／逃走', lines: (a, b) => `${a} / ${b} 行`,
+    itemUse: { never: '不用', lowHp: 'HP 低時', always: '總是' },
+    stop: (s) => {   // the game writes its stop reasons in English (auto_pilot.cpp)
+      let m;
+      if (s === 'an ending') return '結局';
+      if (s === 'stopped by hand') return '手動停止';
+      if (s === 'time limit') return '時間到';
+      if ((m = /^dead: (.+) on (\S+)$/.exec(s))) return `死亡：${m[1]}（${m[2]}）`;
+      if ((m = /^reached (\S+)$/.exec(s))) return `到達 ${m[1]}`;
+      if ((m = /^no way on from (\S+)/.exec(s))) return `無路可走（${m[1]}）`;
+      if (/^stuck: nothing new/.test(s)) return '卡住：10 分鐘沒有新進展';
+      if (/^stuck/.test(s)) return '卡住：' + s.slice(s.indexOf(':') + 1).trim();
+      return s;
+    },
+    field: {   // settings and result names in the compare table (the file's own name stays beside it)
+      success: '成功率', successRamp: '成長', thinkMs: '反應 ms', playMs: '操作 ms', stepMs: '走一步 ms', detour: '繞路', loot: '拿道具',
+      detourSteps: '繞路步數', retries: '重試次數', itemUse: '用道具', hpBelow: 'HP 低於', openGates: '閘門當作開著', stopOnDeath: '死亡就停',
+      maxMinutes: '最多分鐘', stopAt: '到這層停', seed: '種子', speed: '速度',
+      answers: '回答', answersOk: '回答正確', atk: '攻擊', def: '防禦', attacks: '出招', deaths: '死亡', fights: '戰鬥', floor: '停在',
+      heroOut: '停下時的主角', hero: '主角攻擊 普/特/魔', foes: '怪物攻擊 普/特/魔', gameMs: '遊戲時間', gold: '金錢', hits: '命中', hp: 'HP', hpLost: '損失 HP', itemsUsed: '用掉道具', lv: '等級', maxFloor: '最高樓層',
+      maxhp: '最大 HP', ms: '戰鬥時間', reason: '原因', steps: '步數', stop: '停下',
+    },
+  },
+};
+let g_strLang = localStorage.getItem('toms.autoplayResults.lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en');
+const T = (k, ...a) => { const v = g_mapText[g_strLang][k] ?? g_mapText.en[k]; return typeof v === 'function' ? v(...a) : v; };
+function f_ApplyLang() {
+  document.documentElement.lang = g_strLang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = g_strLang === 'zh' ? '掛機結果 Auto-play results' : 'Auto-play results 掛機結果';
+  document.querySelectorAll('[data-t]').forEach((e) => { e.innerHTML = T(e.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach((e) => { e.placeholder = T(e.dataset.tp); });
+  $('#lang').textContent = T('langBtn');
+}
+
+// ---------- data
+const g_vRuns = [];            // { key, folder, result, profile, log }
+let g_setTicked = new Set();   // keys, in tick order (a run keeps its colour while ticked)
+const g_mapColour = new Map(); // key -> slot 1..8
+let g_strCur = null;
+let g_oSort = { k: 'folder', d: -1 };
+let g_oCounts = null;          // the last load's numbers, for the status line in either language
+
+const $ = (s) => document.querySelector(s);
+const fmtHms = (ms) => { const s = Math.round((ms || 0) / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+const pct = (a, b) => b ? Math.round(100 * a / b) + ' %' : '—';
+const f_Round = (v) => typeof v === 'number' ? +v.toFixed(3) : Array.isArray(v) ? v.map(f_Round) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, f_Round(x)])) : v;   // a 32-bit float from the game: 0.6000000238 -> 0.6
+const num = (v, d = 2) => typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(+v.toFixed(d))) : (Array.isArray(v) ? (v.length ? JSON.stringify(f_Round(v)) : '—') : (v === undefined || v === '' ? '—' : String(v)));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const f_ItemUse = (v) => T('itemUse')[v] || v;
+const f_Nsm = (o) => o ? `${o.normal}/${o.special}/${o.magic}` : '—';   // a side's attacks by kind: normal / special / magic
+const f_StopHtml = (oRes) => {
+  const strCls = oRes.deaths ? 'bad' : (/ending|reached/.test(oRes.stop) ? 'ok' : '');
+  return `<span class="status ${strCls}" title="${esc(oRes.stop)}">${esc(T('stop', oRes.stop))}</span>`;
+};
+
+function f_DirOf(path) { const i = path.lastIndexOf('/'); return i < 0 ? '' : path.slice(0, i); }
+function f_BaseOf(path) { const i = path.lastIndexOf('/'); return i < 0 ? path : path.slice(i + 1); }
+
+// files: [{ path, file }] -> runs grouped by folder
+async function f_AddFiles(vFiles) {
+  const mapDirs = new Map();
+  for (const o of vFiles) {
+    const strName = f_BaseOf(o.path);
+    if (!['result.json', 'profile.json', 'run.txt'].includes(strName) && !/\.json$/i.test(strName)) continue;
+    const strDir = f_DirOf(o.path) || o.path;   // a loose result file: its own run
+    if (!mapDirs.has(strDir)) mapDirs.set(strDir, {});
+    mapDirs.get(strDir)[strName === 'result.json' || strName === 'profile.json' || strName === 'run.txt' ? strName : 'other:' + strName] = o.file;
+  }
+  let iNew = 0, iBad = 0;
+  for (const [strDir, oF] of mapDirs) {
+    let fResult = oF['result.json'];
+    if (!fResult) { const k = Object.keys(oF).find((k) => k.startsWith('other:')); if (k) fResult = oF[k]; }
+    if (!fResult) continue;
+    try {
+      const jR = JSON.parse(await fResult.text());
+      if (!jR.result || !jR.params) { iBad++; continue; }
+      const strFolder = f_BaseOf(strDir) || jR.params.name || 'run';
+      const strKey = strDir + '|' + (jR.result.ms || 0) + '|' + (jR.result.gameMs || 0);
+      if (g_vRuns.some((r) => r.key === strKey)) continue;
+      const oRun = { key: strKey, folder: strFolder, result: jR, profile: null, log: null };
+      if (oF['profile.json']) try { oRun.profile = JSON.parse(await oF['profile.json'].text()); } catch (e) {}
+      if (oF['run.txt']) oRun.log = await oF['run.txt'].text();
+      g_vRuns.push(oRun); iNew++;
+    } catch (e) { iBad++; }
+  }
+  g_oCounts = { iNew, iBad };
+  f_Render();
+}
+function f_RenderStatus() {
+  if (!g_vRuns.length) { $('#status').textContent = ''; return; }
+  const o = g_oCounts || { iNew: 0, iBad: 0 };
+  $('#status').textContent = T('loaded', g_vRuns.length) + (o.iNew ? T('newRuns', o.iNew) : '') + (o.iBad ? T('bad', o.iBad) : '');
+}
+
+$('#pickDir').addEventListener('change', (e) => { f_AddFiles([...e.target.files].map((f) => ({ path: f.webkitRelativePath || f.name, file: f }))); e.target.value = ''; });
+$('#pickFiles').addEventListener('change', (e) => { f_AddFiles([...e.target.files].map((f) => ({ path: f.name, file: f }))); e.target.value = ''; });
+$('#clear').addEventListener('click', () => { g_vRuns.length = 0; g_setTicked.clear(); g_mapColour.clear(); g_strCur = null; g_oCounts = null; f_Render(); });
+
+// drag and drop, folders included
+const g_eDrop = $('#drop');
+['dragenter', 'dragover'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); g_eDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === 'drop' || e.target === g_eDrop) g_eDrop.classList.remove('over'); }));
+document.addEventListener('drop', async (e) => {
+  const vOut = [];
+  const f_Walk = (oEntry, strPath) => new Promise((res) => {
+    if (oEntry.isFile) oEntry.file((f) => { vOut.push({ path: strPath + oEntry.name, file: f }); res(); }, () => res());
+    else if (oEntry.isDirectory) {
+      const oR = oEntry.createReader(); const vAll = [];
+      const f_Read = () => oR.readEntries(async (v) => {
+        if (v.length) { vAll.push(...v); f_Read(); }
+        else { for (const c of vAll) await f_Walk(c, strPath + oEntry.name + '/'); res(); }
+      }, () => res());
+      f_Read();
+    } else res();
+  });
+  const vItems = [...(e.dataTransfer.items || [])].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (vItems.length) { for (const oE of vItems) await f_Walk(oE, ''); }
+  else for (const f of e.dataTransfer.files) vOut.push({ path: f.name, file: f });
+  f_AddFiles(vOut);
+});
+
+$('#theme').addEventListener('click', () => {
+  const eR = document.documentElement;
+  const bDark = eR.dataset.theme ? eR.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  eR.dataset.theme = bDark ? 'light' : 'dark';
+  f_Render();
+});
+$('#lang').addEventListener('click', () => {
+  g_strLang = g_strLang === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem('toms.autoplayResults.lang', g_strLang); } catch (e) {}
+  f_ApplyLang();
+  f_Render();
+});
+
+// ---------- colours: a ticked run keeps its slot until unticked
+function f_Colour(strKey) { return `var(--series-${g_mapColour.get(strKey)})`; }
+function f_Tick(strKey, bOn) {
+  if (bOn) {
+    if (g_setTicked.size >= 8) { alert(T('max8')); return false; }
+    const setUsed = new Set(g_mapColour.values());
+    let i = 1; while (setUsed.has(i)) i++;
+    g_mapColour.set(strKey, i); g_setTicked.add(strKey);
+  } else { g_setTicked.delete(strKey); g_mapColour.delete(strKey); }
+  return true;
+}
+
+// ---------- runs table
+const g_vRunCols = [
+  ['folder', 'cRun', (r) => r.folder, 'l'],
+  ['success', 'cSuccess', (r) => r.result.params.success],
+  ['ramp', 'cRamp', (r) => (r.result.params.successRamp || []).map((o) => `F${o.floor}:${f_Round(o.success)}`).join(' ') || '—', 'l'],
+  ['think', 'cThink', (r) => r.result.params.thinkMs],
+  ['play', 'cPlay', (r) => r.result.params.playMs],
+  ['detour', 'cDetour', (r) => r.result.params.detour],
+  ['loot', 'cLoot', (r) => r.result.params.loot],
+  ['items', 'cItems', (r) => r.result.params.itemUse, 'l', f_ItemUse],
+  ['seed', 'cSeed', (r) => r.result.params.seed],
+  ['time', 'cTime', (r) => r.result.result.gameMs, '', fmtHms],
+  ['floor', 'cTop', (r) => r.result.result.maxFloor],
+  ['lv', 'cLv', (r) => r.result.result.lv],
+  ['fights', 'cFights', (r) => r.result.result.fights],
+  ['deaths', 'cDeaths', (r) => r.result.result.deaths],
+  ['hpLost', 'cHpLost', (r) => r.result.result.hpLost],
+  ['used', 'cUsed', (r) => r.result.result.itemsUsed],
+  ['hit', 'cHits', (r) => r.result.result.attacks ? r.result.result.hits / r.result.result.attacks : 0, '', (v) => Math.round(v * 100) + ' %'],
+  ['ans', 'cAnswers', (r) => r.result.result.answers ? r.result.result.answersOk / r.result.result.answers : 0, '', (v) => Math.round(v * 100) + ' %'],
+  ['heroK', 'cHeroK', (r) => r.result.result.hero ? r.result.result.hero.normal + r.result.result.hero.special + r.result.result.hero.magic : -1, '', (v, r) => f_Nsm(r.result.result.hero)],
+  ['foeK', 'cFoeK', (r) => r.result.result.foes ? r.result.result.foes.normal + r.result.result.foes.special + r.result.result.foes.magic : -1, '', (v, r) => f_Nsm(r.result.result.foes)],
+  ['stop', 'cStop', (r) => r.result.result.stop, 'l'],
+];
+function f_ShownRuns() {
+  const strF = $('#runFilter').value.trim().toLowerCase();
+  const c = g_vRunCols.find((c) => c[0] === g_oSort.k);
+  return g_vRuns.filter((r) => !strF || (r.folder + ' ' + r.result.result.stop + ' ' + T('stop', r.result.result.stop) + ' ' + r.result.params.name).toLowerCase().includes(strF))
+    .sort((a, b) => { const x = c[2](a), y = c[2](b); return (x < y ? -1 : x > y ? 1 : 0) * g_oSort.d; });
+}
+function f_RenderRuns() {
+  const vR = f_ShownRuns();
+  let s = '<tr><th></th>' + g_vRunCols.map((c) => `<th class="sort ${c[3] || ''}" data-k="${c[0]}">${T(c[1])}${g_oSort.k === c[0] ? (g_oSort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  for (const r of vR) {
+    const bT = g_setTicked.has(r.key);
+    s += `<tr class="click ${r.key === g_strCur ? 'cur' : ''}" data-key="${esc(r.key)}"><td><input type="checkbox" ${bT ? 'checked' : ''}>${bT ? `<span class="swatch" style="background:${f_Colour(r.key)}"></span>` : ''}</td>`;
+    for (const c of g_vRunCols) {
+      const v = c[2](r);
+      let t;
+      if (c[0] === 'stop') t = f_StopHtml(r.result.result) + (r.result.result.reason ? ` <span class="note">${esc(r.result.result.reason)}</span>` : '');
+      else t = esc(c[4] ? c[4](v, r) : num(v));
+      s += `<td class="${c[3] || ''}">${t}</td>`;
+    }
+    s += '</tr>';
+  }
+  $('#runs').innerHTML = s;
+}
+$('#runs').addEventListener('click', (e) => {
+  const eTh = e.target.closest('th.sort');
+  if (eTh) { const k = eTh.dataset.k; g_oSort = { k, d: g_oSort.k === k ? -g_oSort.d : 1 }; f_RenderRuns(); return; }
+  const eTr = e.target.closest('tr[data-key]'); if (!eTr) return;
+  const strKey = eTr.dataset.key;
+  if (e.target.matches('input[type=checkbox]')) { if (!f_Tick(strKey, e.target.checked)) e.target.checked = false; f_Render(); return; }
+  if (g_strCur !== strKey) g_iOpenFloor = -1;
+  g_strCur = strKey; f_Render();
+  $('#detBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#runFilter').addEventListener('input', f_RenderRuns);
+$('#tickAll').addEventListener('click', () => { for (const r of f_ShownRuns()) { if (g_setTicked.size >= 8) break; if (!g_setTicked.has(r.key)) f_Tick(r.key, true); } f_Render(); });
+$('#tickNone').addEventListener('click', () => { g_setTicked.clear(); g_mapColour.clear(); f_Render(); });
+
+// ---------- line chart (SVG): one y-axis, 2px lines, crosshair + tooltip, legend, end labels when <= 4 series, table view
+function f_LineChart(eHost, oC) {
+  // oC: { title, xLabel, yLabel, series: [{ name, colour, pts: [[x, y]] }], fmtX, fmtY, step, exact }
+  const W = 640, H = 270, L = 52, R = oC.series.length <= 4 ? 110 : 16, T_ = 14, B = 36;
+  const vAll = oC.series.flatMap((s) => s.pts);
+  const eWrap = document.createElement('div'); eWrap.className = 'card chart';
+  eHost.appendChild(eWrap);
+  if (!vAll.length) { eWrap.innerHTML = `<div class="title">${esc(oC.title)}</div><div class="note">${T('noData')}</div>`; return; }
+  const xMax = Math.max(...vAll.map((p) => p[0])) || 1, xMin = Math.min(0, ...vAll.map((p) => p[0]));
+  const yMax0 = Math.max(...vAll.map((p) => p[1])) || 1;
+  const f_Nice = (v) => { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+  const yStep = f_Nice(yMax0 / 4), yMax = Math.ceil(yMax0 / yStep) * yStep;
+  const xStep = f_Nice((xMax - xMin) / 6);
+  const X = (x) => L + (x - xMin) / (xMax - xMin) * (W - L - R), Y = (y) => T_ + (1 - y / yMax) * (H - T_ - B);
+  const fx = oC.fmtX || num, fy = oC.fmtY || num;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(oC.title)}">`;
+  for (let y = 0; y <= yMax + 1e-9; y += yStep)
+    s += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${fy(y)}</text>`;
+  for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-9; x += xStep)
+    s += `<text x="${X(x)}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${fx(x)}</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--text-secondary)" stroke-width="1"/>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${esc(oC.xLabel)}</text>`;
+  s += `<text x="12" y="${T_ + (H - T_ - B) / 2}" transform="rotate(-90 12 ${T_ + (H - T_ - B) / 2})" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${esc(oC.yLabel)}</text>`;
+  const vEnds = [];
+  for (const sr of oC.series) {
+    if (!sr.pts.length) continue;
+    let d = '';
+    sr.pts.forEach((p, i) => {
+      if (oC.step && i > 0) d += `H${X(p[0]).toFixed(1)}V${Y(p[1]).toFixed(1)}`;
+      else d += `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;
+    });
+    s += `<path d="${d}" fill="none" stroke="${sr.colour}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const pE = sr.pts[sr.pts.length - 1];
+    vEnds.push({ y: Y(pE[1]), x: X(pE[0]), name: sr.name, colour: sr.colour });
+  }
+  if (oC.series.length <= 4) {   // end labels, pushed apart so they never overlap
+    vEnds.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < vEnds.length; i++) if (vEnds[i].y - vEnds[i - 1].y < 13) vEnds[i].y = vEnds[i - 1].y + 13;
+    for (const e of vEnds) s += `<text x="${W - R + 6}" y="${e.y + 4}" font-size="11" fill="var(--text-primary)"><tspan fill="${e.colour}">■</tspan> ${esc(e.name.length > 15 ? e.name.slice(0, 14) + '…' : e.name)}</text>`;
+  }
+  s += `<line class="cross" x1="0" x2="0" y1="${T_}" y2="${H - B}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/><g class="dots"></g>`;
+  s += `<rect class="hit" x="${L}" y="${T_}" width="${W - L - R}" height="${H - T_ - B}" fill="transparent"/></svg>`;
+  const strLegend = oC.series.length >= 2 ? `<div class="legend">${oC.series.map((sr) => `<span><span class="swatch" style="background:${sr.colour}"></span>${esc(sr.name)}</span>`).join('')}</div>` : '';
+  // table view (relief for the low-contrast colours, and the exact numbers)
+  const vXs = [...new Set(vAll.map((p) => p[0]))].sort((a, b) => a - b);
+  let strTab = `<details><summary>${T('table')}</summary><div class="scroll" style="max-height:240px"><table><tr><th>${esc(oC.xLabel)}</th>${oC.series.map((sr) => `<th>${esc(sr.name)}</th>`).join('')}</tr>`;
+  for (const x of vXs.slice(0, 400)) strTab += `<tr><td>${fx(x)}</td>${oC.series.map((sr) => { const p = sr.pts.find((q) => q[0] === x); return `<td>${p ? fy(p[1]) : ''}</td>`; }).join('')}</tr>`;
+  strTab += '</table></div></details>';
+  eWrap.innerHTML = `<div class="title">${esc(oC.title)}</div>${strLegend}${s}<div class="tip"></div>${strTab}`;
+  // hover: the crosshair snaps to the nearest x; each series' value there (the last point at or before it)
+  const eSvg = eWrap.querySelector('svg'), eTip = eWrap.querySelector('.tip'), eCross = eSvg.querySelector('.cross'), eDots = eSvg.querySelector('.dots');
+  eSvg.querySelector('.hit').addEventListener('mousemove', (ev) => {
+    const r = eSvg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+    const x = xMin + (sx - L) / (W - L - R) * (xMax - xMin);
+    let xs = vXs[0]; for (const v of vXs) if (Math.abs(v - x) < Math.abs(xs - x)) xs = v;
+    eCross.setAttribute('x1', X(xs)); eCross.setAttribute('x2', X(xs)); eCross.setAttribute('visibility', 'visible');
+    let strDots = '', strRows = '';
+    for (const sr of oC.series) {
+      let p = null; for (const q of sr.pts) if (q[0] <= xs + 1e-9) p = q;
+      if (!p || (oC.exact && p[0] !== xs)) continue;
+      strDots += `<circle cx="${X(xs)}" cy="${Y(p[1])}" r="4" fill="${sr.colour}" stroke="var(--surface-1)" stroke-width="2"/>`;
+      strRows += `<div><span class="swatch" style="background:${sr.colour}"></span>${esc(sr.name)}: <b>${fy(p[1])}</b></div>`;
+    }
+    eDots.innerHTML = strDots;
+    eTip.innerHTML = `<div class="note">${esc(oC.xLabel)} ${fx(xs)}</div>${strRows || '<div class="note">—</div>'}`;
+    eTip.style.display = 'block';
+    const px = (X(xs) / W) * r.width, bR = px > r.width * 0.6;
+    eTip.style.left = (bR ? px - eTip.offsetWidth - 12 : px + 12) + 'px';
+    eTip.style.top = (eSvg.offsetTop + 20) + 'px';
+  });
+  eSvg.querySelector('.hit').addEventListener('mouseleave', () => { eTip.style.display = 'none'; eCross.setAttribute('visibility', 'hidden'); eDots.innerHTML = ''; });
+}
+
+// per-run series from its floors
+function f_FloorsSum(r, strField) {   // summed by floor number (a floor visited again adds up)
+  const m = new Map();
+  for (const f of r.result.floors) m.set(f.n, (m.get(f.n) || 0) + (f[strField] || 0));
+  return [...m.entries()].sort((a, b) => a[0] - b[0]);
+}
+function f_RenderCompare() {
+  const vT = g_vRuns.filter((r) => g_setTicked.has(r.key)).sort((a, b) => g_mapColour.get(a.key) - g_mapColour.get(b.key));
+  $('#cmpBox').classList.toggle('hidden', vT.length === 0);
+  if (!vT.length) return;
+  const eC = $('#cmpCharts'); eC.innerHTML = '';
+  const f_Name = (r) => r.folder.replace(/^\d{8}_\d{6}_/, '');
+  f_LineChart(eC, { title: T('chLv'), xLabel: T('axMin'), yLabel: T('axLv'), fmtX: (v) => Math.round(v), fmtY: (v) => Math.round(v), step: true,
+    series: vT.map((r) => ({ name: f_Name(r), colour: f_Colour(r.key), pts: [[0, (r.result.floors[0] || {}).lvStart || 1], ...r.result.floors.map((f) => [(f.start + f.ms) / 60000, f.lvEnd])] })) });
+  f_LineChart(eC, { title: T('chFloor'), xLabel: T('axMin'), yLabel: T('axFloor'), fmtX: (v) => Math.round(v), fmtY: (v) => 'F' + Math.round(v), step: true,
+    series: vT.map((r) => { let m = 0; return { name: f_Name(r), colour: f_Colour(r.key), pts: [[0, 0], ...r.result.floors.map((f) => [(f.start + f.ms) / 60000, (m = Math.max(m, f.n))])] }; }) });
+  f_LineChart(eC, { title: T('chMin'), xLabel: T('axFloor'), yLabel: T('axMin'), fmtX: (v) => 'F' + v, fmtY: (v) => (+v.toFixed(1)).toString(), exact: true,
+    series: vT.map((r) => ({ name: f_Name(r), colour: f_Colour(r.key), pts: f_FloorsSum(r, 'ms').map(([n, ms]) => [n, ms / 60000]) })) });
+  f_LineChart(eC, { title: T('chHp'), xLabel: T('axFloor'), yLabel: T('axHp'), fmtX: (v) => 'F' + v, fmtY: (v) => Math.round(v), exact: true,
+    series: vT.map((r) => ({ name: f_Name(r), colour: f_Colour(r.key), pts: f_FloorsSum(r, 'hpLost') })) });
+  f_LineChart(eC, { title: T('chFights'), xLabel: T('axFloor'), yLabel: T('axFights'), fmtX: (v) => 'F' + v, fmtY: (v) => Math.round(v), exact: true,
+    series: vT.map((r) => ({ name: f_Name(r), colour: f_Colour(r.key), pts: f_FloorsSum(r, 'fights') })) });
+  f_LineChart(eC, { title: T('chGold'), xLabel: T('axMin'), yLabel: T('axGold'), fmtX: (v) => Math.round(v), fmtY: (v) => Math.round(v), step: true,
+    series: vT.map((r) => { let g = 0; return { name: f_Name(r), colour: f_Colour(r.key), pts: [[0, 0], ...r.result.floors.map((f) => [(f.start + f.ms) / 60000, (g += f.gold || 0)])] }; }) });
+  const f_StatByFloor = (r, k) => { const m = new Map(); for (const f of r.result.floors) if (f.heroOut) m.set(f.n, Math.max(m.get(f.n) || 0, f.heroOut[k])); return [...m.entries()].sort((a, b) => a[0] - b[0]); };
+  if (vT.some((r) => r.result.floors.some((f) => f.heroOut))) {
+    f_LineChart(eC, { title: T('chAtk'), xLabel: T('axFloor'), yLabel: T('axAtk'), fmtX: (v) => 'F' + v, fmtY: (v) => Math.round(v), exact: true,
+      series: vT.map((r) => ({ name: f_Name(r), colour: f_Colour(r.key), pts: f_StatByFloor(r, 'atk') })) });
+    f_LineChart(eC, { title: T('chDef'), xLabel: T('axFloor'), yLabel: T('axDef'), fmtX: (v) => 'F' + v, fmtY: (v) => Math.round(v), exact: true,
+      series: vT.map((r) => ({ name: f_Name(r), colour: f_Colour(r.key), pts: f_StatByFloor(r, 'def') })) });
+  }
+  // settings and results, side by side
+  const vPk = [...new Set(vT.flatMap((r) => Object.keys(r.result.params)))].filter((k) => k !== 'name');
+  const vRk = [...new Set(vT.flatMap((r) => Object.keys(r.result.result)))];
+  const f_Disp = (k, v) => (v && typeof v === 'object' && 'normal' in v) ? f_Nsm(v) : (v && typeof v === 'object' && !Array.isArray(v)) ? `Lv ${v.lv} · HP ${v.hp}/${v.maxhp} · ATK ${v.atk} · DEF ${v.def} · ${v.weapon || ''}` : (k === 'gameMs' || k === 'ms') ? fmtHms(v) : k === 'itemUse' ? f_ItemUse(v) : k === 'stop' ? T('stop', v) : num(v);
+  const f_Field = (k) => { const z = T('field')[k]; return z ? `${esc(z)} <span class="note">${esc(k)}</span>` : esc(k); };
+  let s = `<tr><th class="l"></th>${vT.map((r) => `<th class="l"><span class="swatch" style="background:${f_Colour(r.key)}"></span>${esc(f_Name(r))}</th>`).join('')}</tr>`;
+  const f_Rows = (strHead, vK, strObj) => {
+    s += `<tr><th class="l" colspan="${vT.length + 1}">${strHead}</th></tr>`;
+    for (const k of vK) {
+      const vV = vT.map((r) => r.result[strObj][k]);
+      const bDiff = new Set(vV.map((v) => JSON.stringify(v))).size > 1;
+      s += `<tr><td class="l">${f_Field(k)}</td>${vV.map((v) => `<td class="${bDiff ? 'diff' : ''}">${esc(f_Disp(k, v))}</td>`).join('')}</tr>`;
+    }
+  };
+  f_Rows(T('secParams'), vPk, 'params');
+  f_Rows(T('secResult'), vRk, 'result');
+  s += `<tr><td class="l">${T('gameVer')}</td>${vT.map((r) => `<td>${esc(r.result.game || '—')}</td>`).join('')}</tr>`;
+  $('#cmpTable').innerHTML = s;
+}
+
+// ---------- one run
+function f_RenderDetail() {
+  const r = g_vRuns.find((x) => x.key === g_strCur);
+  $('#detBox').classList.toggle('hidden', !r);
+  if (!r) return;
+  const jR = r.result, oRes = jR.result, oP = jR.params;
+  $('#detTitle').innerHTML = `${T('runT')}: ${esc(r.folder)} <span class="note">${esc(oP.name || '')} · ${T('game')} ${esc(jR.game || '?')} · ${T('fileVer')} ${esc(jR.version ?? '?')}</span>`;
+  const vTiles = [
+    [T('tStop'), f_StopHtml(oRes), oRes.reason || ''],
+    [T('tTime'), fmtHms(oRes.gameMs), T('tReal', fmtHms(oRes.ms), num(oP.speed))],
+    [T('tTop'), 'F' + oRes.maxFloor, T('tEnded', oRes.floor)],
+    [T('tLv'), oRes.lv, `ATK ${oRes.atk} · DEF ${oRes.def} · HP ${oRes.hp}/${oRes.maxhp}`],
+    [T('tFights'), oRes.fights, T('tDeaths', oRes.deaths)],
+    [T('tHp'), oRes.hpLost, T('tPerFight', (oRes.hpLost / Math.max(1, oRes.fights)).toFixed(1))],
+    [T('tHits'), pct(oRes.hits, oRes.attacks), `${oRes.hits}/${oRes.attacks} ${T('tSuccess', num(oP.success))}`],
+    [T('tAns'), pct(oRes.answersOk, oRes.answers), `${oRes.answersOk}/${oRes.answers}`],
+    [T('tHeroK'), oRes.hero ? oRes.hero.normal + oRes.hero.special + oRes.hero.magic : '—', oRes.hero ? T('kNsm', oRes.hero.normal, oRes.hero.special, oRes.hero.magic) : T('kOld')],
+    [T('tFoeK'), oRes.foes ? oRes.foes.normal + oRes.foes.special + oRes.foes.magic : '—', oRes.foes ? T('kNsm', oRes.foes.normal, oRes.foes.special, oRes.foes.magic) : T('kOld')],
+    [T('tUsed'), oRes.itemsUsed, T('tItemUse', f_ItemUse(oP.itemUse))],
+    [T('tGold'), oRes.gold, T('tSteps', oRes.steps)],
+    [T('tRetries'), oRes.retries ?? 0, T('tDetour', JSON.stringify(oP.detourSteps))],
+  ];
+  $('#tiles').innerHTML = vTiles.map(([k, v, sub]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(sub)}</div></div>`).join('');
+  // floors, with the hero's status kept for each (heroIn / heroOut; older files have none)
+  const vFl = jR.floors;
+  const iMaxMs = Math.max(1, ...vFl.map((f) => f.ms));
+  const bSt = vFl.some((f) => f.heroOut);
+  const f_Up = (a, b) => (b > a ? `<span class="up">+${b - a}</span>` : '');
+  const f_Keys = (h) => { const i = h.items || {}; return `${i.key_yellow || 0}/${i.key_blue || 0}/${i.key_red || 0}`; };
+  const f_Carry = (h) => Object.entries(h.items || {}).filter(([k]) => !/^key_(yellow|blue|red)$/.test(k)).reduce((a, [, n]) => a + n, 0);
+  let s = `<tr><th class="l" rowspan="2">${T('fFloor')}</th><th rowspan="2">${T('fEntered')}</th><th class="l" rowspan="2">${T('fThere')}</th>` +
+    `<th colspan="7" class="l">${T('floorsGot')}</th>` + (bSt ? `<th colspan="8" class="l">${T('floorsStatus')}</th>` : '') + '</tr><tr>' +
+    `<th>${T('cFights')}</th><th>${T('fExp')}</th><th>${T('fGold')}</th><th>${T('cHpLost')}</th><th>${T('fSteps')}</th><th>${T('cUsed')}</th><th>${T('cDeaths')}</th>` +
+    (bSt ? `<th>${T('cLv')}</th><th>${T('sHp')}</th><th>${T('sMp')}</th><th>${T('sAtk')}</th><th>${T('sDef')}</th><th>${T('sGoldHave')}</th><th>${T('sKeys')}</th><th>${T('sCarry')}</th>` : '') + '</tr>';
+  let iPrevN = 0;
+  vFl.forEach((f, iRow) => {
+    const bDown = f.n < iPrevN; iPrevN = f.n;
+    const hI = f.heroIn, hO = f.heroOut;
+    s += `<tr class="${bSt ? 'click' : ''} ${g_iOpenFloor === iRow ? 'cur' : ''}" data-fl="${iRow}"><td class="l">${esc(f.floor)}${bDown ? ` <span class="note">${T('back')}</span>` : ''}</td><td>${fmtHms(f.start)}</td>` +
+      `<td class="l"><span class="bar" style="width:${Math.max(1, 120 * f.ms / iMaxMs)}px"></span>${fmtHms(f.ms)}</td>` +
+      `<td>${f.fights}</td><td>${f.exp}</td><td>${f.gold}</td><td>${f.hpLost}</td><td>${f.steps}</td><td>${f.itemsUsed}</td><td>${f.deaths ? `<span class="status bad">${f.deaths}</span>` : 0}</td>`;
+    if (bSt) s += hO ? `<td>${hO.lv}${f_Up(hI.lv, hO.lv)}</td><td>${hO.hp}/${hO.maxhp}${f_Up(hI.maxhp, hO.maxhp)}</td><td>${hO.mp}/${hO.maxmp}</td>` +
+      `<td>${hO.atk}${f_Up(hI.atk, hO.atk)}</td><td>${hO.def}${f_Up(hI.def, hO.def)}</td><td>${hO.gold}</td><td>${f_Keys(hO)}</td><td>${f_Carry(hO)}</td>`
+      : '<td colspan="8"></td>';
+    s += '</tr>';
+    if (bSt && g_iOpenFloor === iRow && hO) s += `<tr class="st"><td colspan="18">${f_StatusTable(hI, hO)}</td></tr>`;
+  });
+  if (!bSt) s += `<tr><td class="l note" colspan="10">${T('sNone')}</td></tr>`;
+  $('#floors').innerHTML = s;
+  // monsters
+  const mapM = new Map();
+  for (const f of jR.fights) {
+    const o = mapM.get(f.monsters) || { n: 0, won: 0, ms: 0, hp: 0, hpMax: 0, exp: 0, att: 0, hits: 0, ans: 0, ansOk: 0, floors: new Set(), lv: [],
+      hk: { normal: 0, special: 0, magic: 0 }, fk: { normal: 0, special: 0, magic: 0 }, bK: false };
+    if (f.hero) { o.bK = true; for (const k of ['normal', 'special', 'magic']) { o.hk[k] += f.hero[k]; o.fk[k] += f.foes[k]; } }
+    o.n++; if (f.won) o.won++; o.ms += f.ms; o.hp += f.hpLost; o.hpMax = Math.max(o.hpMax, f.hpLost); o.exp += f.exp;
+    o.att += f.attacks; o.hits += f.hits; o.ans += f.answers; o.ansOk += f.answersOk; o.floors.add(f.floor); o.lv.push(f.lv);
+    mapM.set(f.monsters, o);
+  }
+  g_vMonRows = [...mapM.entries()].map(([k, o]) => ({ name: k, ...o, avgMs: o.ms / o.n, avgHp: o.hp / o.n, lost: o.n - o.won,
+    floors: [...o.floors].join(' '), lvTxt: Math.min(...o.lv) === Math.max(...o.lv) ? String(o.lv[0]) : `${Math.min(...o.lv)}–${Math.max(...o.lv)}` }));
+  f_RenderMonsters();
+  // fights
+  const vFloors = [...new Set(jR.fights.map((f) => f.floor))];
+  const strKeep = $('#fFloor').value;
+  $('#fFloor').innerHTML = `<option value="">${T('everyFloor')}</option>` + vFloors.map((f) => `<option>${esc(f)}</option>`).join('');
+  if (vFloors.includes(strKeep)) $('#fFloor').value = strKeep;
+  f_RenderFights();
+  // map and log
+  const strLog = r.log || '';
+  $('#logBox').classList.toggle('hidden', !strLog);
+  $('#mapBox').classList.toggle('hidden', !/as it saw it last:/.test(strLog));
+  if (strLog) {
+    const vL = strLog.split(/\r?\n/);
+    const i = vL.findIndex((l) => /as it saw it last:/.test(l));
+    if (i >= 0) {
+      const vMap = []; for (let j = i + 1; j < vL.length && /^\s{2,}\S/.test(vL[j]); j++) vMap.push(vL[j].trim());
+      $('#map').innerHTML = vMap.map((row) => [...row].map((c) => c === '@' ? '<span class="h">@</span>' : c === '*' ? '<span class="g">*</span>' : 'MkUD'.includes(c) ? `<span class="m">${c}</span>` : esc(c)).join('')).join('\n');
+    }
+    f_RenderLog();
+  }
+}
+// the hero's whole status on entering and on leaving a floor, side by side
+let g_iOpenFloor = -1;
+function f_StatusTable(hI, hO) {
+  const bZh = g_strLang === 'zh';
+  const vRows = [[T('cLv'), 'lv'], [T('fExp'), 'exp'], ['HP', 'hp'], [bZh ? '最大 HP' : 'max HP', 'maxhp'], ['MP', 'mp'], [bZh ? '最大 MP' : 'max MP', 'maxmp'],
+    [T('sAtk'), 'atk'], [T('sDef'), 'def'], [T('sGoldHave'), 'gold'], [bZh ? '水晶' : 'crystals', 'crystals']];
+  let s = `<div class="row" style="align-items:flex-start;gap:24px"><table><tr><th class="l">${T('sStat')}</th><th>${T('sIn')}</th><th>${T('sOut')}</th></tr>`;
+  for (const [strL, f] of vRows) s += `<tr><td class="l">${strL}</td><td>${hI[f] ?? ''}</td><td>${hO[f] ?? ''}${typeof hI[f] === 'number' && hO[f] > hI[f] ? `<span class="up">+${hO[f] - hI[f]}</span>` : ''}</td></tr>`;
+  const vGear = bZh ? { weapon: '武器', armor: '防具', talent: '天賦' } : { weapon: 'weapon', armor: 'armor', talent: 'talent' };
+  for (const g of ['weapon', 'armor', 'talent']) s += `<tr><td class="l">${vGear[g]}</td><td class="l">${esc(hI[g] || '—')}</td><td class="l">${esc(hO[g] || '—')}</td></tr>`;
+  s += `</table><table><tr><th class="l">${T('sItemsHead')}</th><th>${T('sIn')}</th><th>${T('sOut')}</th></tr>`;
+  const vIds = [...new Set([...Object.keys(hI.items || {}), ...Object.keys(hO.items || {})])].sort();
+  for (const id of vIds) {
+    const a = (hI.items || {})[id] || 0, b = (hO.items || {})[id] || 0;
+    s += `<tr><td class="l">${esc(id)}</td><td>${a}</td><td>${b}${b > a ? `<span class="up">+${b - a}</span>` : b < a ? ` <span class="note">−${a - b}</span>` : ''}</td></tr>`;
+  }
+  if (!vIds.length) s += '<tr><td class="l note" colspan="3">—</td></tr>';
+  return s + '</table></div>';
+}
+$('#floors').addEventListener('click', (e) => {
+  const eTr = e.target.closest('tr[data-fl]'); if (!eTr || !eTr.classList.contains('click')) return;
+  const i = +eTr.dataset.fl; g_iOpenFloor = g_iOpenFloor === i ? -1 : i; f_RenderDetail();
+});
+let g_vMonRows = [], g_oMonSort = { k: 'avgHp', d: -1 };
+const g_vMonCols = [['name', 'mMonsters', 'l'], ['n', 'cFights'], ['lost', 'mLost'], ['lvTxt', 'mHeroLv'], ['avgMs', 'mAvgTime'], ['avgHp', 'mAvgHp'], ['hkSum', 'cHeroK'], ['fkSum', 'cFoeK'],
+  ['hpMax', 'mMaxHp'], ['exp', 'fExp'], ['hitP', 'cHits'], ['ansP', 'cAnswers'], ['floors', 'fFloor', 'l']];
+function f_RenderMonsters() {
+  const iMax = Math.max(1, ...g_vMonRows.map((o) => o.avgHp));
+  for (const o of g_vMonRows) { o.hitP = o.att ? o.hits / o.att : 0; o.ansP = o.ans ? o.ansOk / o.ans : -1; o.hkSum = o.hk.normal + o.hk.special + o.hk.magic; o.fkSum = o.fk.normal + o.fk.special + o.fk.magic; }
+  const v = [...g_vMonRows].sort((a, b) => (a[g_oMonSort.k] < b[g_oMonSort.k] ? -1 : a[g_oMonSort.k] > b[g_oMonSort.k] ? 1 : 0) * g_oMonSort.d);
+  let s = '<tr>' + g_vMonCols.map(([k, t, c]) => `<th class="sort ${c || ''}" data-k="${k}">${T(t)}${g_oMonSort.k === k ? (g_oMonSort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  for (const o of v) s += `<tr><td class="l">${esc(o.name)}</td><td>${o.n}</td><td>${o.lost ? `<span class="status bad">${o.lost}</span>` : 0}</td><td>${o.lvTxt}</td>` +
+    `<td>${(o.avgMs / 1000).toFixed(1)} s</td><td class="l"><span class="bar" style="width:${Math.max(1, 90 * o.avgHp / iMax)}px"></span>${o.avgHp.toFixed(1)}</td>` +
+    `<td>${o.bK ? f_Nsm(o.hk) : '—'}</td><td>${o.bK ? f_Nsm(o.fk) : '—'}</td>` +
+    `<td>${o.hpMax}</td><td>${o.exp}</td><td>${pct(o.hits, o.att)}</td><td>${pct(o.ansOk, o.ans)}</td><td class="l">${esc(o.floors)}</td></tr>`;
+  $('#monsters').innerHTML = s;
+}
+$('#monsters').addEventListener('click', (e) => { const eTh = e.target.closest('th.sort'); if (!eTh) return; const k = eTh.dataset.k; g_oMonSort = { k, d: g_oMonSort.k === k ? -g_oMonSort.d : -1 }; f_RenderMonsters(); });
+
+function f_RenderFights() {
+  const r = g_vRuns.find((x) => x.key === g_strCur); if (!r) return;
+  const strFl = $('#fFloor').value, strFoe = $('#fFoe').value.trim().toLowerCase(), bLost = $('#fLost').checked;
+  const v = r.result.fights.filter((f) => (!strFl || f.floor === strFl) && (!strFoe || f.monsters.toLowerCase().includes(strFoe)) && (!bLost || !f.won));
+  $('#fCount').textContent = T('of', v.length, r.result.fights.length);
+  let s = `<tr><th>#</th><th>${T('at')}</th><th class="l">${T('fFloor')}</th><th class="l">${T('mMonsters')}</th><th>${T('result')}</th><th>${T('time')}</th>` +
+    `<th>${T('mHeroLv')}</th><th>${T('hpBefore')}</th><th>${T('cHpLost')}</th><th>${T('fExp')}</th><th>${T('attacksHit')}</th><th>${T('answersRight')}</th>` +
+    `<th title="${T('kNormal')} / ${T('kSpecial')} / ${T('kMagic')}">${T('cHeroK')}</th><th title="${T('kNormal')} / ${T('kSpecial')} / ${T('kMagic')}">${T('cFoeK')}</th></tr>`;
+  v.slice(0, 1500).forEach((f) => {
+    const i = r.result.fights.indexOf(f) + 1;
+    s += `<tr><td>${i}</td><td>${fmtHms(f.start)}</td><td class="l">${esc(f.floor)}</td><td class="l">${esc(f.monsters)}</td>` +
+      `<td>${f.won ? `<span class="status ok">${T('won')}</span>` : `<span class="status bad">${T('lostLeft')}</span>`}</td><td>${(f.ms / 1000).toFixed(1)} s</td><td>${f.lv}</td>` +
+      `<td>${f.hp ?? ''}</td><td>${f.hpLost}</td><td>${f.exp}</td><td>${f.hits}/${f.attacks}</td><td>${f.answersOk}/${f.answers}</td>` +
+      `<td>${f_Nsm(f.hero)}</td><td>${f_Nsm(f.foes)}</td></tr>`;
+  });
+  $('#fights').innerHTML = s;
+}
+['#fFloor', '#fFoe', '#fLost'].forEach((q) => $(q).addEventListener('input', f_RenderFights));
+
+function f_LogKind(l) {
+  if (/ go: /.test(l)) return 'go';
+  if (/ fight /.test(l)) return 'fight';
+  if (/ screen: /.test(l)) return 'screen';
+  if (/ (enter|down to) \(Lv/.test(l)) return 'floor';
+  return 'other';
+}
+function f_RenderLog() {
+  const r = g_vRuns.find((x) => x.key === g_strCur); if (!r || !r.log) return;
+  const setK = new Set([...document.querySelectorAll('.lk:checked')].map((e) => e.value));
+  const strF = $('#logFilter').value.trim().toLowerCase();
+  const vL = r.log.split(/\r?\n/).filter((l) => l && !/^\s{2,}\S/.test(l));
+  const v = vL.filter((l) => setK.has(f_LogKind(l)) && (!strF || l.toLowerCase().includes(strF)));
+  $('#logCount').textContent = T('lines', v.length, vL.length);
+  $('#log').innerHTML = v.slice(0, 5000).map((l) => {
+    const c = /LOST|dead:|blocked:|given up/.test(l) ? 'lost' : / stop: /.test(l) ? 'stop' : '';
+    return c ? `<span class="${c}">${esc(l)}</span>` : esc(l);
+  }).join('\n');
+}
+$('#logFilter').addEventListener('input', f_RenderLog);
+document.querySelectorAll('.lk').forEach((e) => e.addEventListener('change', f_RenderLog));
+
+function f_Render() {
+  $('#main').classList.toggle('hidden', g_vRuns.length === 0);
+  for (const k of [...g_setTicked]) if (!g_vRuns.some((r) => r.key === k)) f_Tick(k, false);
+  f_RenderStatus(); f_RenderRuns(); f_RenderCompare(); f_RenderDetail();
+}
+f_ApplyLang();
+</script>
+</body>
+</html>

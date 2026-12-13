@@ -628,6 +628,28 @@ sTouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jB) {
     return l_oS;
 }
 
+void cTouchPlay::f_AutoPlay(int l_iHits, float l_fCharge, float l_fShotMul) {
+    if (!m_bRunning || m_bDone) return;
+    m_bStarted = true;
+    const int l_iFrom = m_iIndex;
+    l_iHits = std::clamp(l_iHits, 0, std::max(0, m_iPoints - l_iFrom));
+    for (int l_iK = l_iFrom; l_iK < m_iPoints; l_iK++) {
+        sHit l_oH;
+        l_oH.m_bOk = l_iK - l_iFrom < l_iHits;
+        l_oH.m_bPerfect = l_oH.m_bOk && l_iHits == m_iPoints - l_iFrom;
+        l_oH.m_iOrder = l_iK;
+        l_oH.m_fX = m_oTarget.m_fX; l_oH.m_fY = m_oTarget.m_fY;
+        if (l_oH.m_bOk) { m_iHitCount++; if (l_oH.m_bPerfect) m_iPerfects++; }
+        m_vHits.push_back(l_oH);
+    }
+    m_iIndex = m_iPoints;
+    m_iShots++;
+    m_fChargeSum += std::clamp(l_fCharge, 0.0f, 1.0f);
+    if (l_fShotMul >= 0.0f) { m_iMulShots++; m_fMulSum += l_fShotMul; }
+    m_bFailed = m_iHitCount == 0;
+    m_bDone = true;
+}
+
 sComboResult cTouchPlay::f_Result() const {
     sComboResult l_oR;
     l_oR.m_iPoints = m_iPoints;

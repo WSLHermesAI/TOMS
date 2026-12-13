@@ -2,6 +2,7 @@
 // player_menu_test.cpp can check them without a running game: stacking the backpack, the 3-per-row
 // grid cursor, what may be dropped, and level-ups by data/stats.json's "levelUp".
 #pragma once
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,22 @@ inline int f_LevelUps(int& l_iExp, int& l_iLv, int l_iExpPerLevel, int l_iMaxLev
     int l_iGained = 0;
     while ((l_iMaxLevel <= 0 || l_iLv < l_iMaxLevel) && l_iExp >= l_iLv * l_iExpPerLevel) {
         l_iExp -= l_iLv * l_iExpPerLevel;
+        l_iLv++;
+        l_iGained++;
+    }
+    return l_iGained;
+}
+
+// The same with a level table (stats.json levelUp.table, docs/gameplay/34 §2): level L needs l_vNext[L - 1] EXP to the
+// next; past the table's end, L * l_iExpPerLevel as above.
+inline int f_LevelUpsTable(int& l_iExp, int& l_iLv, const std::vector<int>& l_vNext, int l_iExpPerLevel, int l_iMaxLevel = 0) {
+    if (l_iExpPerLevel < 1) l_iExpPerLevel = 1;
+    int l_iGained = 0;
+    for (;;) {
+        if (l_iMaxLevel > 0 && l_iLv >= l_iMaxLevel) break;
+        const int l_iNeed = l_iLv - 1 < (int)l_vNext.size() ? std::max(1, l_vNext[(size_t)(l_iLv - 1)]) : l_iLv * l_iExpPerLevel;
+        if (l_iExp < l_iNeed) break;
+        l_iExp -= l_iNeed;
         l_iLv++;
         l_iGained++;
     }

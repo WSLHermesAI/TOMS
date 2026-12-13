@@ -112,6 +112,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <iterator>
 #include <string>
 #include <vector>
@@ -162,6 +163,11 @@ struct sArgs {
     std::string m_strScenario;              // --scenario=<folder|file>
     std::string m_strArena;                 // --arena=<enemy,...>[:<weapon>]
     bool m_bScenarioTest = false;         // --scenario-test
+    // Auto-play (docs/gameplay/34 §3, §8): --autoplay=<settings.json> plays a new game by itself; --autoplay-out=<folder>
+    // gets its result.json and run.txt; --sim runs it hidden and silent, as fast as it goes, and ends when it stops
+    // (the Auto-play panel's offscreen runs, auto_launch.h).
+    std::string m_strAutoplay, m_strAutoplayOut;
+    bool m_bSim = false;
 };
 
 // (f_KeyFromName: game_session.cpp, shared with data/keymap.json)
@@ -273,6 +279,9 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--scenario=")) l_oA.m_strScenario = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--arena=")) l_oA.m_strArena = l_pszV;
         else if (l_strS == "--scenario-test") l_oA.m_bScenarioTest = true;
+        else if (const char* l_pszV = l_fnValue(l_strS, "--autoplay=")) l_oA.m_strAutoplay = l_pszV;
+        else if (const char* l_pszV = l_fnValue(l_strS, "--autoplay-out=")) l_oA.m_strAutoplayOut = l_pszV;
+        else if (l_strS == "--sim") l_oA.m_bSim = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--events-done=")) {
             std::string l_strList = l_pszV;
             for (size_t l_nPos = 0; l_nPos <= l_strList.size();) {
@@ -289,6 +298,12 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
                 l_nPos = l_nComma + 1;
             }
         }
+    }
+    if (l_oA.m_bSim) {   // an offscreen run: a fixed step (no frame cap), no 3D battle stage, no opening story
+        if (l_oA.m_iFixedDtMs <= 0) l_oA.m_iFixedDtMs = 33;
+        if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = "off";
+        l_oA.m_bSkipStartStory = true;
+        l_oA.m_bVsync = false;
     }
     return l_oA;
 }
@@ -342,7 +357,7 @@ void f_ReadKeyboard(sInputState& l_oIn, const bool* l_pPressed) {
     l_oIn.m_arrDown[(size_t)eKey::Enter] = l_arrKs[SDL_SCANCODE_RETURN] || l_arrKs[SDL_SCANCODE_KP_ENTER];
     l_fnSet(eKey::Space, SDL_SCANCODE_SPACE); l_fnSet(eKey::Escape, SDL_SCANCODE_ESCAPE); l_fnSet(eKey::Tab, SDL_SCANCODE_TAB);
     l_fnSet(eKey::F1, SDL_SCANCODE_F1); l_fnSet(eKey::F2, SDL_SCANCODE_F2); l_fnSet(eKey::F3, SDL_SCANCODE_F3); l_fnSet(eKey::F4, SDL_SCANCODE_F4);
-    l_fnSet(eKey::F5, SDL_SCANCODE_F5); l_fnSet(eKey::F8, SDL_SCANCODE_F8);
+    l_fnSet(eKey::F5, SDL_SCANCODE_F5); l_fnSet(eKey::F7, SDL_SCANCODE_F7); l_fnSet(eKey::F8, SDL_SCANCODE_F8);
     l_oIn.m_arrDown[(size_t)eKey::Ctrl] = l_arrKs[SDL_SCANCODE_LCTRL] || l_arrKs[SDL_SCANCODE_RCTRL];
     l_oIn.m_arrDown[(size_t)eKey::Plus] = l_arrKs[SDL_SCANCODE_EQUALS] || l_arrKs[SDL_SCANCODE_KP_PLUS];   // the = / + key
     l_oIn.m_arrDown[(size_t)eKey::Minus] = l_arrKs[SDL_SCANCODE_MINUS] || l_arrKs[SDL_SCANCODE_KP_MINUS];
@@ -372,6 +387,7 @@ struct sApp {
     int m_iFrameNo = 0;
     bool m_bGave = false;          // --give applied
     bool m_bScenarioStarted = false;   // --scenario applied
+    bool m_bAutoStarted = false;       // --autoplay applied
     int m_iExitCode = 0;           // 3: --scenario-test found the scene it expected not showing
     int m_iBackW = 0, m_iBackH = 0;   // size bgfx was last initialized/reset with
     bool m_arrPressedKeys[SDL_SCANCODE_COUNT] = {};   // went down during this frame's events (readKeyboard)
@@ -403,7 +419,7 @@ bool f_AppInit(sApp& l_oApp) {
     SDL_WindowFlags l_u64Flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     // A run that only takes pictures draws into a hidden window: no window flashing open and shut on the desktop.
-    if (!l_oArgs.m_strScreenshot.empty() || !l_oArgs.m_strRecord.empty()) l_u64Flags |= SDL_WINDOW_HIDDEN;
+    if (!l_oArgs.m_strScreenshot.empty() || !l_oArgs.m_strRecord.empty() || l_oArgs.m_bSim) l_u64Flags |= SDL_WINDOW_HIDDEN;
 #endif
     l_oApp.m_pWindow = SDL_CreateWindow("Tower of the Sorcerer (bgfx)", l_oArgs.m_iWindowW, l_oArgs.m_iWindowH, l_u64Flags);
     if (!l_oApp.m_pWindow) {
@@ -745,6 +761,20 @@ bool f_AppFrame(sApp& l_oApp) {
             for (size_t l_nI = l_nClicksBefore; l_nI < l_oApp.m_oArgs.m_vClicks.size(); ++l_nI) l_oApp.m_oArgs.m_vClicks[l_nI].m_iFrame += l_oApp.m_iFrameNo;
         }
     }
+    // --autoplay: once the game is up, a new game played by itself (docs/gameplay/34 §3)
+    if (!l_oArgs.m_strAutoplay.empty() && !l_oApp.m_bAutoStarted && l_oApp.m_oSession.f_Game()) {
+        l_oApp.m_bAutoStarted = true;
+        nlohmann::json l_jP;
+        try { std::ifstream l_oF(l_oArgs.m_strAutoplay); l_jP = nlohmann::json::parse(l_oF); } catch (...) { l_jP = nlohmann::json(); }
+        if (!l_jP.is_object()) {
+            std::fprintf(stderr, "[autoplay] cannot read the settings %s\n", l_oArgs.m_strAutoplay.c_str());
+            l_oApp.m_iExitCode = 3;
+            l_bQuit = true;
+        } else {
+            l_oApp.m_oSession.f_Game()->f_AutoBegin(toms::f_AutoProfileFromJson(l_jP), l_oArgs.m_strAutoplayOut, true);
+        }
+    }
+    if (l_oApp.m_bAutoStarted && l_oArgs.m_bSim && l_oApp.m_oSession.f_Game() && l_oApp.m_oSession.f_Game()->f_AutoFinished()) l_bQuit = true;   // its result written
     if (!l_oApp.m_bGave && (!l_oArgs.m_vGive.empty() || !l_oArgs.m_strStairLock.empty() || !l_oArgs.m_vEventsDone.empty() || !l_oArgs.m_strGotoFloor.empty()) &&
         l_oApp.m_oSession.f_Game() &&
         !l_oApp.m_oSession.f_Game()->f_TitleOpen()) {

@@ -105,6 +105,9 @@ public:
     // Real time (everything else waits). l_bFoeGone: the fight ended or the monster left; l_bFoeDown: it was beaten.
     void f_Step(int l_iDtMs, bool l_bFoeGone, bool l_bFoeDown);
     void f_Guard(int l_iParryMs);                          // the guard button (just before it lands: a parry)
+    // Auto-play (auto_pilot.h): answered now, right (a block, or a dodge when it cannot be guarded) or wrong (spent)
+    void f_AutoAnswer(bool l_bOk);
+    bool f_WaitsAnswer() const { return f_On() && m_oS.f_Answering() && m_oS.m_iOutcome < 0 && !m_oS.m_bSpent; }
     void f_Pointer(int l_iPhase, float l_fX, float l_fY);  // a finger: 0 down, 1 moved, 2 up (design px)
 
     glm::vec4 f_Pose(int l_iFoe) const;                    // the monster's pose: dx, dy (design px), x and y scale

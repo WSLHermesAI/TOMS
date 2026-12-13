@@ -1,0 +1,25 @@
+{
+  "_doc": [
+    "autoplay.json: auto-play's ready-made settings (docs/gameplay/34 §3.1, §8). The Auto-play panel (F7) lists them; a run",
+    "offscreen writes the settings it used into its result, so different settings and their results can be compared.",
+    "name: the run's name. speed: game updates a frame (1 real time; offscreen runs use more). success: the chance each",
+    "battle command is done right (an attack's play, the answer to a monster's beat, a guard, a dodge). successRamp: [{floor,",
+    "success}] from that floor on. detour / loot: the chance it goes for a monster / an item it can reach. detourSteps: the",
+    "detour limit, then its larger tries when it finds no way on (Q188, Q189). retries: failed tries at each limit.",
+    "itemUse: never / lowHp / always (also a potion before a hard fight). hpBelow: lowHp's line. openGates: gates an event",
+    "opens count as open. stopOnDeath, maxMinutes (game time), stopAt (a floor id), seed, thinkMs (its reaction), playMs",
+    "(an attack's play: how long a person takes over it, after the reaction), stepMs (its walking pace)."
+  ],
+  "defaults": { "speed": 1, "thinkMs": 400, "playMs": 1000, "stepMs": 110, "detourSteps": [12, 20, 50], "retries": 5, "itemUse": "lowHp",
+                "hpBelow": 0.35, "openGates": false, "stopOnDeath": true, "maxMinutes": 600, "stopAt": "", "seed": 1 },
+  "offscreenSpeed": 8,
+  "profiles": [
+    { "name": "beginner_50", "success": 0.5, "detour": 0.9, "loot": 1.0, "thinkMs": 700, "playMs": 1400 },
+    { "name": "novice_60",   "success": 0.6, "detour": 0.8, "loot": 1.0, "thinkMs": 550, "playMs": 1200 },
+    { "name": "average_70",  "success": 0.7, "detour": 0.6, "loot": 0.9, "thinkMs": 400, "playMs": 1000 },
+    { "name": "skilled_80",  "success": 0.8, "detour": 0.5, "loot": 0.9, "thinkMs": 300, "playMs": 900 },
+    { "name": "expert_90",   "success": 0.9, "detour": 0.4, "loot": 0.8, "thinkMs": 250, "playMs": 800 },
+    { "name": "master_100",  "success": 1.0, "detour": 0.3, "loot": 0.8, "thinkMs": 200, "playMs": 700 },
+    { "name": "ramp_50_70",  "success": 0.5, "successRamp": [{ "floor": 8, "success": 0.6 }, { "floor": 16, "success": 0.7 }], "detour": 0.7, "loot": 0.9 }
+  ]
+}

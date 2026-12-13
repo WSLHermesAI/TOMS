@@ -369,7 +369,14 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     if (!l_bClear && !l_oM.m_strGuardPlay.empty() && l_oF.m_fGuardShare < 0.0f && l_oF.m_iVolleyHit == 0 && !m_oCs.m_oSkill.m_bOn)
         if (const toms::sSpecialMove* l_pD = m_oSpecialMoves.f_Find(l_oM.m_strGuardPlay)) { f_StartSkill(*l_pD, l_iFoe); return; }
     const bool l_bVolley = !l_oM.m_vGapsMs.empty() && l_oM.m_iHits > 1;   // its hits one by one, each with its "!" (16 §4.1)
-    if (l_oF.m_iVolleyHit == 0) l_oF.m_iAttacks++;
+    if (l_oF.m_iVolleyHit == 0) {
+        l_oF.m_iAttacks++;
+        if (l_oM.m_eKind != toms::eMoveKind::Guard) {   // a move, counted by its kind (once, at its first hit)
+            if (m_oTuning.m_oMagic.f_ForFoeMove(l_oM.m_strId)) m_oCs.m_iFoeMagic++;
+            else if (l_bPoweredHit || !l_oM.m_strGuardPlay.empty()) m_oCs.m_iFoeSpecial++;
+            else m_oCs.m_iFoeNormal++;
+        }
+    }
     auto l_fnAfterMove = [this, l_iFoe] {   // the next move, then its "attacks" events
         if (!m_oCs.m_bActive) return;
         f_ChooseFoeMove(l_iFoe);

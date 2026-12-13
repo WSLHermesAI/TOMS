@@ -57,6 +57,7 @@ bool toms::cBattleSystem::f_MagicCast(const std::string& l_strSpellId) {
     }
     f_MagicClose();
     f_BattleEvent(toms::battle_event::g_pszMagic, -1, m_oCs.m_iTarget, l_pS->m_iMp, l_pS->m_strId);
+    m_oCs.m_iHeroMagic++;
     f_StartSkill(*l_pShow, -1);
     m_oCs.m_oSkill.m_pSpell = l_pS;   // (after the start: it clears the run)
     return true;

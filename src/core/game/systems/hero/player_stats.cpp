@@ -14,16 +14,37 @@ std::vector<std::string> cPlayerStats::f_AttrIds() const {
 sLevelGains cPlayerStats::f_GainExp(int l_iGain, int& l_iExp, int& l_iLv, std::map<std::string, int>& l_mapAttrs) const {
     sLevelGains l_oG;
     l_iExp += l_iGain;
-    l_oG.m_iLevels = f_LevelUps(l_iExp, l_iLv, m_oLevelUp.m_iExpPerLevel, m_oLevelUp.m_iMaxLevel);
+    const std::vector<sLevelRow>& l_vT = m_oLevelUp.m_vTable;
+    if (l_vT.empty()) {
+        l_oG.m_iLevels = f_LevelUps(l_iExp, l_iLv, m_oLevelUp.m_iExpPerLevel, m_oLevelUp.m_iMaxLevel);
+    } else {
+        std::vector<int> l_vNext;
+        for (const sLevelRow& l_oR : l_vT) l_vNext.push_back(l_oR.m_iNext);
+        l_oG.m_iLevels = f_LevelUpsTable(l_iExp, l_iLv, l_vNext, m_oLevelUp.m_iExpPerLevel, m_oLevelUp.m_iMaxLevel);
+    }
     for (int l_iI = 0; l_iI < l_oG.m_iLevels; l_iI++) {
         const int l_iReached = l_iLv - l_oG.m_iLevels + 1 + l_iI;
-        l_oG.m_iAtk += m_oLevelUp.m_iAtk;
-        l_oG.m_iDef += m_oLevelUp.m_iDef;
-        l_oG.m_iMaxhp += m_oLevelUp.m_iMaxhp;
+        if (l_iReached - 1 < (int)l_vT.size()) {   // the table: what this level adds over the one before
+            const sLevelRow& l_oNow = l_vT[(size_t)(l_iReached - 1)];
+            const sLevelRow& l_oWas = l_vT[(size_t)(l_iReached - 2)];
+            l_oG.m_iAtk += l_oNow.m_iAtk - l_oWas.m_iAtk;
+            l_oG.m_iDef += l_oNow.m_iDef - l_oWas.m_iDef;
+            l_oG.m_iMaxhp += l_oNow.m_iMaxhp - l_oWas.m_iMaxhp;
+        } else {
+            l_oG.m_iAtk += m_oLevelUp.m_iAtk;
+            l_oG.m_iDef += m_oLevelUp.m_iDef;
+            l_oG.m_iMaxhp += m_oLevelUp.m_iMaxhp;
+        }
         for (const sAttrDef& l_oA : m_vDefs) l_mapAttrs[l_oA.m_strId] += l_oA.m_iPerLevel;
         l_oG.m_iPoints += f_PointsForLevel(m_oLevelUp.m_vPoints, l_iReached, m_oLevelUp.m_iFreePoints);   // placed on the Status tab
     }
     return l_oG;
+}
+
+sStartStats cPlayerStats::f_Start(const sStartStats& l_oDefaults) const {
+    if (m_oLevelUp.m_vTable.empty()) return l_oDefaults;
+    const sLevelRow& l_oR = m_oLevelUp.m_vTable.front();
+    return sStartStats{l_oR.m_iAtk, l_oR.m_iDef, l_oR.m_iMaxhp};
 }
 
 void cPlayerStats::f_ResetAttrs(std::map<std::string, int>& l_mapAttrs, int l_iLv) const {

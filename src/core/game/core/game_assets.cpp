@@ -181,6 +181,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
     m_oData.m_jKeyMap = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
+    f_SetUpAutoPanel();   // the Auto-play panel (F7): data/autoplay.json's settings (docs/gameplay/34 §3.5)
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
     m_oFloorRules.f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
     m_oData.m_jDebug = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
@@ -303,6 +304,10 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
             if (l_jL.contains(toms::field::g_pszPoints) && l_jL[toms::field::g_pszPoints].is_array())
                 for (const auto& l_jR : l_jL[toms::field::g_pszPoints])
                     if (l_jR.is_object()) m_oStats.f_LevelUp().m_vPoints.push_back({std::max(2, l_jR.value(toms::field::g_pszFrom, 2)), l_jR.value(toms::field::g_pszPoints, 0)});
+            if (l_jL.contains(toms::field::g_pszTable) && l_jL[toms::field::g_pszTable].is_array())   // the level table (docs/gameplay/34 §2)
+                for (const auto& l_jR : l_jL[toms::field::g_pszTable])
+                    if (l_jR.is_object()) m_oStats.f_LevelUp().m_vTable.push_back({l_jR.value(toms::field::g_pszNext, 0), l_jR.value(toms::field::g_pszAtk, 0),
+                                                                                   l_jR.value(toms::field::g_pszDef, 0), l_jR.value(toms::field::g_pszMaxhp, 0)});
         }
     }
     // Milestone 8: load the Mission System's content (schema/logic built in Milestone 4 --
@@ -327,7 +332,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // M8 (first slice): the rebirth config, same "load once at boot" shape as the above.
     m_oData.m_oCyclesConfig = toms::f_LoadCyclesConfig(m_oArt.f_PathOf(toms::key::g_pszDataStoryCycles));
     // init player
-    m_oPl.m_iMaxhp = m_iStartingHp; m_oPl.m_iHp = m_iStartingHp; m_oPl.m_iAtk = m_iStartingAtk; m_oPl.m_iDef = m_iStartingDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1; m_oPl.m_iMp = -1;
+    const toms::sStartStats l_oStart = m_oStats.f_Start({m_iStartingAtk, m_iStartingDef, m_iStartingHp});
+    m_oPl.m_iMaxhp = l_oStart.m_iMaxhp; m_oPl.m_iHp = l_oStart.m_iMaxhp; m_oPl.m_iAtk = l_oStart.m_iAtk; m_oPl.m_iDef = l_oStart.m_iDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1; m_oPl.m_iMp = -1;
     m_oPl.m_vInv = {toms::field::g_pszPotionRed, toms::field::g_pszPotionBlue, toms::field::g_pszExpUp};
     m_oStory.f_ResetAttrs();
 

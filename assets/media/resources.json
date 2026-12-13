@@ -119,6 +119,7 @@
     "data.event_kinds":    { "type": "json",     "path": "../data/events/kinds.json", "optional": true },
     "data.version":        { "type": "json",     "path": "../data/version.json", "optional": true },
     "data.debug":          { "type": "json",     "path": "../data/debug.json", "optional": true },
+    "data.autoplay":       { "type": "json",     "path": "../data/autoplay.json", "optional": true },
     "data.keymap":         { "type": "json",     "path": "../data/keymap.json" },
     "data.weaponUpgrade":  { "type": "json",     "path": "../data/weapon_upgrade.json" },
     "web.files":           { "type": "file",     "path": "web_files.json", "optional": true },

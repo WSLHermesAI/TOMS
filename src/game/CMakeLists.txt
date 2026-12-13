@@ -56,6 +56,9 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system_rig.cpp
     ${L_GAME}/systems/battle/battle_system_skills.cpp
     ${L_GAME}/systems/battle/battle_system_magic.cpp   # the magic in a battle: the spellbook, spells, poison (docs/gameplay/33)
+    ${L_GAME}/systems/battle/battle_system_auto.cpp   # auto-play in a battle: what it sees, its commands (docs/gameplay/34 §3)
+    ${L_GAME}/systems/auto/auto_pilot.cpp ${L_GAME}/systems/auto/auto_panel.cpp ${L_GAME}/systems/auto/auto_launch.cpp   # auto-play, its panel, its offscreen runs (docs/gameplay/34)
+    ${L_GAME}/core/game_auto.cpp   # the game feeds auto-play and carries out its commands
     ${L_GAME}/systems/ui/game_ui_system_game.cpp
     ${L_GAME}/systems/ui/game_ui_system_magic.cpp   # the battle screen's magic: MP bar, Magic button, spellbook (docs/gameplay/33)
     ${L_GAME}/systems/ui/game_ui_system_menu.cpp
@@ -88,7 +91,7 @@ target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/c
 target_include_directories(toms_core PUBLIC
     ${L_GAME} ${L_GAME}/core ${L_GAME}/nodes
     ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor ${L_GAME}/systems/art   # systems/, by kind
-    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/ui
+    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/ui ${L_GAME}/systems/auto
     ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}
     ${TOMS_THIRD_PARTY_DIR}/stb ${TOMS_THIRD_PARTY_DIR}/json ${TOMS_THIRD_PARTY_DIR}/miniaudio

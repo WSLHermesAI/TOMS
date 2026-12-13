@@ -29,7 +29,7 @@ class cGameUi;
 enum class eKey : uint8_t {
     Up, Down, Left, Right, W, A, S, D,
     Enter, Space, Escape, Tab, F1, F2, F3, F4,   // F4: the performance checker (docs/engine/25)
-    F5, F8,                                  // reload the UI files, RmlUi debugger
+    F5, F7, F8,                                  // reload the UI files, RmlUi debugger
     F, G, H, I, B,
     C, Q, E,                                 // the player menu: Status, previous / next tab
     Num1, Num2, Num3, Num4, Num5, Num6, Num7, Num8, Num9,

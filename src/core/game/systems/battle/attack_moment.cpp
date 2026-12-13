@@ -165,6 +165,15 @@ void cAttackMoment::f_Guard(int l_iParryMs) {
     f_Sound(key::g_pszSfxConfirmClick);
 }
 
+void cAttackMoment::f_AutoAnswer(bool l_bOk) {
+    sAttackMomentState& l_oMo = m_oS;
+    if (!f_WaitsAnswer()) return;
+    if (!l_bOk) { l_oMo.m_bSpent = true; return; }
+    if (!l_oMo.m_bNoGuard) l_oMo.m_iOutcome = 1;
+    else if (!l_oMo.m_bNoDodge) l_oMo.m_iOutcome = 3;
+    else l_oMo.m_bSpent = true;   // neither: it lands
+}
+
 void cAttackMoment::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     sAttackMomentState& l_oMo = m_oS;
     const glm::vec2 l_v2P(l_fX, l_fY);

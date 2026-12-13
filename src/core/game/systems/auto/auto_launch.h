@@ -1,0 +1,39 @@
+// auto_launch.h -- auto-play's offscreen runs (docs/gameplay/34 §3.5): the game itself started again, hidden and silent, with
+// one set of settings (`--autoplay=<profile.json> --sim --autoplay-out=<folder>`), its own save folder (TOMS_SAVE_DIR) so
+// the player's saves are never touched, its console into run.log. Each run writes result.json and run.txt in its folder
+// (cGame::f_AutoWriteResult); the Auto-play panel (auto_panel.h) reads them back.
+//
+// Its own object (docs/project/12 §8): the panel makes it once and asks it to start runs and how they are going. Windows
+// (the desktop first, CLAUDE.md); elsewhere f_Launch says it cannot.
+#pragma once
+#include <json.hpp>
+#include <string>
+#include <vector>
+
+namespace toms {
+
+struct sAutoJob {
+    std::string m_strName;     // the settings' name
+    std::string m_strDir;      // its folder: log/autoplay/<time>_<name>
+    void* m_pProcess = nullptr;   // (Windows: its process handle)
+    bool m_bDone = false;
+    int m_iExit = 0;
+};
+
+class cAutoLaunch {
+public:
+    ~cAutoLaunch();
+    // A new folder under l_strRoot for these settings (its profile.json written into it), and the game started on it.
+    // l_strAssets: the asset folder the game runs from ("" the default). False: l_strErr says why.
+    bool f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr);
+    void f_Poll();                                    // which runs ended (and how)
+    int f_Running() const;
+    const std::vector<sAutoJob>& f_Jobs() const { return m_vJobs; }
+    void f_StopAll();                                 // ends every run still going (the panel's Stop all)
+    static std::string f_FolderName(const std::string& l_strName, int l_iIndex);   // <yyyymmdd_hhmmss>_<n>_<name>
+private:
+    std::vector<sAutoJob> m_vJobs;
+    int m_iCount = 0;
+};
+
+}  // namespace toms

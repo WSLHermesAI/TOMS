@@ -1,0 +1,91 @@
+{
+  "_comment": "The smooth-run model of tools/balance (docs/gameplay/34 §2): what a fight and a floor cost when a player of a given command success plays them. Phase C's simulation measures the real numbers; until then these are the assumptions, each with where it comes from.",
+  "profiles": [
+    {
+      "id": "beginner_50",
+      "name": "菜鳥 Beginner",
+      "success": 0.5
+    },
+    {
+      "id": "novice_60",
+      "name": "新手 Novice",
+      "success": 0.6
+    },
+    {
+      "id": "average_70",
+      "name": "普通 Average",
+      "success": 0.7
+    },
+    {
+      "id": "skilled_80",
+      "name": "熟手 Skilled",
+      "success": 0.8
+    },
+    {
+      "id": "expert_90",
+      "name": "高手 Expert",
+      "success": 0.9
+    },
+    {
+      "id": "master_100",
+      "name": "強者 Master",
+      "success": 1.0
+    }
+  ],
+  "designProfile": "average_70",
+  "hero": {
+    "_cycleMs": "one attack: battle.json bar_cooldown_ms 1000 + the play itself (a bow pull and release, a swipe) about 1.4 s",
+    "cycleMs": 2400,
+    "_missMul": "a failed play still hits a little (a weak shot, a graze)",
+    "missMul": 0.35,
+    "_attrs": "stats.json: STR +1 ATK and VIT +3 max HP a point above base; each attribute +1 a level; the level's points spread evenly over the 6 attributes",
+    "pointsSpread": 6
+  },
+  "foe": {
+    "_intervalMs": "a monster's attack clock when enemies.json has no atk_interval_ms (battle_system_foes.cpp)",
+    "defaultIntervalMs": 4000,
+    "_guardMul": "an answered attack (a guard, a dodge, a tap in time): battle.json guard blockPower 70 -> 30 % gets through; a dodge takes none, so a little less on average",
+    "guardMul": 0.25
+  },
+  "fight": {
+    "_overheadMs": "the fight's start (the camera, the opener) and its end (the result, EXP, the walk back)",
+    "overheadMs": 3000
+  },
+  "walk": {
+    "_floorMs": "walking a floor, opening doors, picking items up, reading notices: about 45 s a floor at 4 steps a second",
+    "floorMs": 45000,
+    "_storyMs": "talks and story scenes over the whole climb",
+    "storyMs": 1200000,
+    "randomFloorFights": 6
+  },
+  "targets": {
+    "_hitsToKill": "a normal monster of the floor dies in this many attacks of the design player",
+    "hitsToKill": 3,
+    "_hitShare": "one hit of a normal monster of the floor takes this share of the hero's max HP from the design player",
+    "hitShare": 0.05,
+    "_level": "the hero's level at the end of floor f of 70: 1 + (end - 1) x (f / 70) ^ power",
+    "levelEnd": 50,
+    "levelPower": 0.75,
+    "_storyHours": "the owner (Q187): the whole current story in about 3 hours",
+    "storyHours": 3.0,
+    "startHp": 120,
+    "_defRatio": "the hero's DEF as a share of the floor's normal monster's ATK",
+    "defRatio": 0.9,
+    "_bossHitsToKill": "a boss dies in this many attacks of the design player",
+    "bossHitsToKill": 12,
+    "_atkPercentile": "the hero's ATK and DEF follow this share of the monsters met then (0.9: all but the toughest tenth; those few are brought down by maxHits)",
+    "atkPercentile": 0.9,
+    "_smoothLevels": "each stat of the table is averaged over this many levels each side",
+    "smoothLevels": 6,
+    "_maxHits": "a monster that takes more attacks than this of the design player when first met is an outlier (a thick hide for its place); its DEF, then its HP, is brought down to this (tools/balance/balance_lib.py f_Clamp)",
+    "maxHits": 8,
+    "maxBossHits": 30,
+    "_maxHpShare": "a monster that takes more than this share of the hero's max HP in one fight of the design player (with no item or heal) hits too hard for its place; its ATK comes down (f_Clamp)",
+    "maxHpShare": 0.6,
+    "maxBossHpShare": 0.85
+  },
+  "mapping": {
+    "_goldScale": "DQ3's gold x this keeps our economy: our monsters' total gold before the curve (2026-12-13) / DQ3's at their places. Fixed, so running the tool again gives the same numbers.",
+    "goldScale": 0.14869
+  }
+}

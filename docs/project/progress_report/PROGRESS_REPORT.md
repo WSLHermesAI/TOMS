@@ -15,6 +15,14 @@
 
 ## ▶ Next Step
 
+**Auto-play and tuning, doc 34 phases A and B** (2026-12-13 afternoon; [DAILY_2026-12-13.md](DAILY_2026-12-13.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md)):
+- A: DQ3 HD-2D numbers on 90 monsters and the hero level table (`tools/balance/`), every change in `adjustableParameters.json`.
+- B: `cAutoPilot` plays the game by a success rate; the F7 panel (settings, Start here, offscreen runs into `log/autoplay/`,
+  results side by side); `docs/gameplay/balance/autoplay_results.html` reads the runs.
+- 7 profiles: 70–100 % reach the F35 ending in 32–56 game minutes; 50 % and 60 % die on F07 and F15.
+- Release builds; changed-only 11 of 424 passed. Committed and pushed.
+- **Next:** Q195 (3-hour target) from the owner; then tune with the runs; phase C (seeded, no drawing), D (record + replay).
+
 **Magic on the monster pages** (2026-12-13; [DAILY_2026-12-13.md](DAILY_2026-12-13.md)): `tools/make_monster_sheet.py` reads
 `magic.json`: each monster's resistances, INT and spells in its record; INT and Magic columns, a 魔法 filter, CSV. Checked in
 headless Edge. **Next:** as below (magic).

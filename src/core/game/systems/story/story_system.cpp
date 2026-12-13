@@ -920,7 +920,8 @@ bool toms::cStorySystem::f_Rebirth() {
     std::vector<std::string> l_vKeptSkills = m_oRun.f_SkillsOwned();
     int l_iHalvedSkillPoints = m_oRun.f_SkillPoints() / 2;               // floor: non-negative int division
     int l_iHalvedSuperMax = std::max(1, m_oRun.f_SuperMax() / 2);
-    int l_iOldAtkBonus = m_oPl.m_iAtk - m_iStartingAtk, l_iOldDefBonus = m_oPl.m_iDef - m_iStartingDef;
+    const toms::sStartStats l_oStart = m_oStats.f_Start({m_iStartingAtk, m_iStartingDef, m_iStartingHp});   // the level table's Lv 1
+    int l_iOldAtkBonus = m_oPl.m_iAtk - l_oStart.m_iAtk, l_iOldDefBonus = m_oPl.m_iDef - l_oStart.m_iDef;
 
     m_oRun.f_Reset(/*keepShards=*/true);   // the full wipe (see its own comment); shards survive
     for (auto& l_strId : l_vKeptSkills) m_oRun.f_UnlockSkill(l_strId, 0);   // restore ownership at zero cost
@@ -929,9 +930,9 @@ bool toms::cStorySystem::f_Rebirth() {
 
     m_oMeta.m_iCycleIndex += 1;
 
-    m_oPl.m_iAtk = m_iStartingAtk + l_iOldAtkBonus / 2;
-    m_oPl.m_iDef = m_iStartingDef + l_iOldDefBonus / 2;
-    m_oPl.m_iMaxhp = m_iStartingHp; m_oPl.m_iHp = m_iStartingHp;
+    m_oPl.m_iAtk = l_oStart.m_iAtk + l_iOldAtkBonus / 2;
+    m_oPl.m_iDef = l_oStart.m_iDef + l_iOldDefBonus / 2;
+    m_oPl.m_iMaxhp = l_oStart.m_iMaxhp; m_oPl.m_iHp = l_oStart.m_iMaxhp;
     m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1;
     m_oPl.m_iCrystals = 0;
     m_oPl.m_iKeyYellow = m_oPl.m_iKeyBlue = m_oPl.m_iKeyRed = 0;

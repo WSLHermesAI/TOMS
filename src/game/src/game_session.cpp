@@ -354,7 +354,7 @@ bool f_KeyFromName(const std::string& l_strN, eKey& l_eOut) {
         {toms::field::g_pszUp, eKey::Up}, {toms::field::g_pszDown, eKey::Down}, {toms::field::g_pszLeft, eKey::Left}, {toms::field::g_pszRight, eKey::Right},
         {toms::field::g_pszW, eKey::W}, {toms::field::g_pszA, eKey::A}, {toms::field::g_pszS, eKey::S}, {toms::field::g_pszD, eKey::D},
         {toms::field::g_pszEnter, eKey::Enter}, {toms::field::g_pszSpace, eKey::Space}, {toms::field::g_pszEsc, eKey::Escape}, {toms::field::g_pszTab, eKey::Tab},
-        {toms::field::g_pszF1, eKey::F1}, {toms::field::g_pszF2, eKey::F2}, {toms::field::g_pszF4, eKey::F4}, {toms::field::g_pszCtrl, eKey::Ctrl}, {toms::field::g_pszPlus, eKey::Plus}, {toms::field::g_pszMinus, eKey::Minus}, {toms::field::g_pszF5, eKey::F5}, {toms::field::g_pszF8, eKey::F8},
+        {toms::field::g_pszF1, eKey::F1}, {toms::field::g_pszF2, eKey::F2}, {toms::field::g_pszF4, eKey::F4}, {toms::field::g_pszCtrl, eKey::Ctrl}, {toms::field::g_pszPlus, eKey::Plus}, {toms::field::g_pszMinus, eKey::Minus}, {toms::field::g_pszF5, eKey::F5}, {toms::field::g_pszF7, eKey::F7}, {toms::field::g_pszF8, eKey::F8},
         {toms::field::g_pszI, eKey::I}, {toms::field::g_pszB, eKey::B}, {toms::field::g_pszC, eKey::C}, {toms::field::g_pszQ, eKey::Q}, {toms::field::g_pszE, eKey::E},
         {toms::field::g_pszF, eKey::F}, {toms::field::g_pszG, eKey::G}, {toms::field::g_pszH, eKey::H},   // the battle: guard, super, the active
         {"1", eKey::Num1}, {"2", eKey::Num2}, {"3", eKey::Num3}, {"4", eKey::Num4}, {"5", eKey::Num5}, {"6", eKey::Num6},   // the top row
@@ -410,6 +410,8 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDe
     f_FitCanvas(l_uDeviceW, l_uDeviceH);
     // ---- update
     if (l_iDtMs > 0) m_upGame->f_Update(l_iDtMs);
+    // auto-play's speed (docs/gameplay/34 §3): more game updates a frame, drawn once
+    for (int l_iK = 1; l_iDtMs > 0 && m_upGame->f_AutoRunning() && l_iK < (int)std::lround(m_upGame->f_AutoSpeed()); l_iK++) m_upGame->f_Update(l_iDtMs);
     const bool l_bKeepRunning = f_ReadKeys(l_oIn, l_iDtMs);
     f_ReadPointer(l_oIn);
     // ---- render
@@ -469,6 +471,7 @@ void cGameSession::f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs) {
         if (!l_strChanged.empty()) l_oG.f_ShowNotice("UI reloaded: " + l_strChanged);
     }
     if (f_KeyPressed(l_oIn, eKey::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
+    if (f_KeyPressed(l_oIn, eKey::F7) && l_oG.f_DebugOn(toms::field::g_pszF7AutoPlay)) l_oG.f_AutoPanelShown() = !l_oG.f_AutoPanelShown();   // the Auto-play panel (docs/gameplay/34 §3.5)
     if (f_KeyPressed(l_oIn, eKey::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker
     {   // Ctrl + / Ctrl -: its text larger / smaller (each key read once a frame: f_KeyPressed is an edge)
         const bool l_bPlus = f_KeyPressed(l_oIn, eKey::Plus), l_bMinus = f_KeyPressed(l_oIn, eKey::Minus);
@@ -783,6 +786,7 @@ void cGameSession::f_BuildDebugWindows(int l_iDtMs, const sInputState& l_oIn, ui
     l_oG.f_ApplyUiSettings();
     if (m_bShowDebugOverlay) l_oG.f_DrawDebugOverlay();
     l_oG.f_DrawGameplayDebug();   // System > Debug: gameplay (docs/gameplay/29 §2)
+    l_oG.f_DrawAutoPanel();       // the Auto-play panel (F7; docs/gameplay/34 §3.5)
     l_oG.f_SetStylingSpikeVisible(false);
     if (m_bShowStylingSpike) l_oG.f_DrawStylingSpike();
     if (l_oG.f_PerfShown()) m_oPerfWindow.f_Draw(toms::perf::cProfiler::f_Get());   // F4 (perf_window.h)

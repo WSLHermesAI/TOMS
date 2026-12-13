@@ -1,0 +1,169 @@
+// auto_pilot_test.cpp -- auto-play's mind without the game (auto_pilot.h; docs/gameplay/34 §3): the floor's costs, a key
+// then the stairs, the tries at no way on (12 -> 20 -> 50, then a stop; Q188, Q189), a fight's commands on their rising
+// edges, the expected loss, the settings to JSON and back, and the panel's comparison (auto_panel.h). Exits 0 on success.
+#include "auto_panel.h"
+#include "auto_pilot.h"
+#include "field_keys.h"
+
+#include <cstdio>
+#include <string>
+
+static int g_iFail = 0;
+#define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s\n", std::string(msg).c_str()); g_iFail++; } } while (0)
+
+namespace {
+toms::sAutoFloor f_Floor(int l_iW, int l_iH) {
+    toms::sAutoFloor l_oF;
+    l_oF.m_strId = "F01"; l_oF.m_iN = 1; l_oF.m_iW = l_iW; l_oF.m_iH = l_iH;
+    l_oF.m_vWall.assign((size_t)(l_iW * l_iH), 0);
+    return l_oF;
+}
+toms::sAutoThing f_Thing(toms::eAutoThing l_eK, int l_iX, int l_iY, const std::string& l_strId) {
+    toms::sAutoThing l_oT;
+    l_oT.m_eKind = l_eK; l_oT.m_iX = l_iX; l_oT.m_iY = l_iY; l_oT.m_strId = l_strId;
+    return l_oT;
+}
+}  // namespace
+
+int main() {
+    {   // the costs: a wall cuts the corridor
+        toms::sAutoFloor l_oF = f_Floor(5, 1);
+        l_oF.m_vWall[2] = 1;
+        toms::sAutoHero l_oH;
+        const std::vector<int> l_vC = toms::cAutoPilot::f_Costs(l_oF, l_oH, {}, nullptr);
+        CHECK(l_vC[0] == 0 && l_vC[1] == 1, "next to the hero: 1 step");
+        CHECK(l_vC[3] == -1 && l_vC[4] == -1, "past the wall: not reached");
+        l_oF.m_vWall[2] = 0;
+        l_oF.m_vThings.push_back(f_Thing(toms::eAutoThing::Monster, 2, 0, "slime"));
+        CHECK(toms::cAutoPilot::f_Costs(l_oF, l_oH, {}, nullptr)[4] == -1, "a monster is not walked through");
+    }
+    {   // a key first, then the stairs up; Enter on the stairs' confirm
+        toms::sAutoProfile l_oP;
+        l_oP.m_strName = "test"; l_oP.m_iThinkMs = 0; l_oP.m_iStepMs = 10; l_oP.m_fLoot = 1.0f;
+        toms::cAutoPilot l_oA;
+        l_oA.f_Start(l_oP);
+        toms::sAutoView l_oV;
+        l_oV.m_oFloor = f_Floor(7, 3);
+        l_oV.m_oFloor.m_vThings.push_back(f_Thing(toms::eAutoThing::Key, 3, 2, "key_yellow"));
+        l_oV.m_oFloor.m_vThings.push_back(f_Thing(toms::eAutoThing::StairsUp, 6, 1, "F02"));
+        l_oV.m_oHero.m_iX = 0; l_oV.m_oHero.m_iY = 1; l_oV.m_oHero.m_iHp = l_oV.m_oHero.m_iMaxHp = 100;
+        bool l_bKey = false, l_bStairs = false;
+        for (int l_i = 0; l_i < 400 && !l_bStairs; l_i++) {
+            const toms::sAutoCmd l_oC = l_oA.f_Step(l_oV, 16);
+            if (l_oC.m_eKind != toms::eAutoCmd::Step) continue;
+            const int l_iNx = l_oV.m_oHero.m_iX + l_oC.m_iDx, l_iNy = l_oV.m_oHero.m_iY + l_oC.m_iDy;
+            if (l_iNx == 6 && l_iNy == 1) { l_bStairs = true; break; }   // bumped the stairs
+            l_oV.m_oHero.m_iX = l_iNx; l_oV.m_oHero.m_iY = l_iNy;
+            if (l_iNx == 3 && l_iNy == 2) {   // picked up
+                l_bKey = true;
+                l_oV.m_oFloor.m_vThings.erase(l_oV.m_oFloor.m_vThings.begin());
+                l_oV.m_oHero.m_vInv.push_back("key_yellow");
+            }
+        }
+        CHECK(l_bKey, "it took the key");
+        CHECK(l_bStairs, "it went to the stairs up");
+        l_oV.m_eScreen = toms::eAutoScreen::StairsConfirm;
+        l_oV.m_bStairsUp = true;
+        toms::sAutoCmd l_oC;
+        for (int l_i = 0; l_i < 5 && l_oC.m_eKind == toms::eAutoCmd::None; l_i++) l_oC = l_oA.f_Step(l_oV, 16);
+        CHECK(l_oC.m_eKind == toms::eAutoCmd::Confirm, "Enter on the stairs up");
+    }
+    {   // no way on: 12, then 20, then 50, then it stops with why (Q189)
+        toms::sAutoProfile l_oP;
+        l_oP.m_iThinkMs = 10;
+        toms::cAutoPilot l_oA;
+        l_oA.f_Start(l_oP);
+        toms::sAutoView l_oV;
+        l_oV.m_oFloor = f_Floor(3, 1);
+        l_oV.m_oFloor.m_vThings.push_back(f_Thing(toms::eAutoThing::Door, 1, 0, "key_red"));   // no key for it
+        l_oV.m_oFloor.m_vThings.push_back(f_Thing(toms::eAutoThing::StairsUp, 2, 0, "F02"));
+        l_oV.m_oHero.m_iHp = l_oV.m_oHero.m_iMaxHp = 100;
+        std::vector<int> l_vLimits{l_oA.f_DetourLimit()};
+        for (int l_i = 0; l_i < 5000 && l_oA.f_Running(); l_i++) {
+            l_oA.f_Step(l_oV, 16);
+            if (l_vLimits.empty() || l_vLimits.back() != l_oA.f_DetourLimit()) l_vLimits.push_back(l_oA.f_DetourLimit());
+        }
+        CHECK(!l_oA.f_Running(), "it stopped");
+        CHECK(l_oA.f_StopReason().find("no way on") != std::string::npos && l_oA.f_StopReason().find("key_red") != std::string::npos, "why: the door needs key_red (" + l_oA.f_StopReason() + ")");
+        CHECK(l_vLimits == std::vector<int>({12, 20, 50}), "the detour limit: 12, 20, 50");
+        CHECK(l_oA.f_ResultJson()[toms::field::g_pszResult].value(toms::field::g_pszRetries, 0) == 11, "11 tries: 1 at 12, 5 at 20, 5 at 50");
+    }
+    {   // a fight: the attack after its reaction, the beat answered once
+        toms::sAutoProfile l_oP;
+        l_oP.m_iThinkMs = 100; l_oP.m_iPlayMs = 0; l_oP.m_fSuccess = 1.0f;
+        toms::cAutoPilot l_oA;
+        l_oA.f_Start(l_oP);
+        toms::sAutoView l_oV;
+        l_oV.m_eScreen = toms::eAutoScreen::Battle;
+        l_oV.m_oFloor.m_strId = "F01";
+        l_oV.m_oHero.m_iAtk = 12; l_oV.m_oHero.m_strWeapon = "bow"; l_oV.m_oHero.m_vInv = {"potion_red", "potion_red"};
+        l_oV.m_oBattle.m_bCanAttack = true;
+        l_oV.m_oBattle.m_vFoes = {"slime"};
+        int l_iAttackAt = -1;
+        for (int l_i = 0; l_i < 20 && l_iAttackAt < 0; l_i++)
+            if (l_oA.f_Step(l_oV, 20).m_eKind == toms::eAutoCmd::Attack) l_iAttackAt = l_i;
+        CHECK(l_iAttackAt >= 4, "the attack waits its reaction (100 ms)");
+        l_oV.m_oBattle.m_bCanAttack = false;
+        l_oV.m_oBattle.m_bMomentAnswer = true;
+        const toms::sAutoCmd l_oC1 = l_oA.f_Step(l_oV, 20), l_oC2 = l_oA.f_Step(l_oV, 20);
+        CHECK(l_oC1.m_eKind == toms::eAutoCmd::Answer && l_oC1.m_bOk, "the beat: answered, right at success 1");
+        CHECK(l_oC2.m_eKind != toms::eAutoCmd::Answer, "...once");
+        l_oV.m_oBattle.m_bMomentAnswer = false;
+        l_oV.m_oBattle.m_iHeroNormal = 3; l_oV.m_oBattle.m_iHeroSpecial = 1; l_oV.m_oBattle.m_iHeroMagic = 2;   // as the battle counted them
+        l_oV.m_oBattle.m_iFoeNormal = 4; l_oV.m_oBattle.m_iFoeSpecial = 1;
+        l_oA.f_Step(l_oV, 20);
+        l_oV.m_eScreen = toms::eAutoScreen::Victory;
+        l_oV.m_bWon = true;
+        l_oA.f_Step(l_oV, 20);
+        CHECK(l_oA.f_Fights() == 1 && l_oA.f_ResultJson()[toms::field::g_pszFights][0].value(toms::field::g_pszWon, false), "the fight recorded as won");
+        {
+            const nlohmann::json l_jFi = l_oA.f_ResultJson()[toms::field::g_pszFights][0];
+            CHECK(l_jFi[toms::field::g_pszHero].value(toms::field::g_pszNormal, 0) == 3 && l_jFi[toms::field::g_pszHero].value(toms::field::g_pszSpecial, 0) == 1 &&
+                  l_jFi[toms::field::g_pszHero].value(toms::field::g_pszMagic, 0) == 2, "the fight keeps the hero's attacks by kind (3 normal, 1 special, 2 magic)");
+            CHECK(l_jFi[toms::field::g_pszFoes].value(toms::field::g_pszNormal, 0) == 4 && l_jFi[toms::field::g_pszFoes].value(toms::field::g_pszSpecial, 0) == 1,
+                  "...and the monsters' (4 normal, 1 special)");
+        }
+        l_oV.m_oHero.m_iAtk = 15;   // stronger by the end of the floor
+        l_oV.m_eScreen = toms::eAutoScreen::None; l_oV.m_bWon = false;
+        l_oA.f_Step(l_oV, 20);
+        const nlohmann::json l_jFl = l_oA.f_ResultJson()[toms::field::g_pszFloors][0];
+        CHECK(l_jFl[toms::field::g_pszHeroIn].value(toms::field::g_pszAtk, 0) == 12 && l_jFl[toms::field::g_pszHeroOut].value(toms::field::g_pszAtk, 0) == 15,
+              "the floor keeps the hero's status on entering (ATK 12) and on leaving (ATK 15)");
+        CHECK(l_jFl[toms::field::g_pszHeroOut][toms::field::g_pszItems].value("potion_red", 0) == 2 && l_jFl[toms::field::g_pszHeroOut].value(toms::field::g_pszWeapon, std::string()) == "bow",
+              "...with what it carries (by count) and its weapon");
+    }
+    {   // the expected loss: stronger monsters, worse play cost more
+        toms::sAutoHero l_oH;
+        l_oH.m_iAtk = 40; l_oH.m_iDef = 20; l_oH.m_iHp = l_oH.m_iMaxHp = 200;
+        toms::sAutoThing l_oWeak = f_Thing(toms::eAutoThing::Monster, 0, 0, "a"), l_oStrong = l_oWeak;
+        l_oWeak.m_iHp = 30; l_oWeak.m_iAtk = 30; l_oWeak.m_iDef = 4;
+        l_oStrong.m_iHp = 300; l_oStrong.m_iAtk = 90; l_oStrong.m_iDef = 10;
+        CHECK(toms::cAutoPilot::f_ExpectedLoss(l_oH, l_oWeak, 0.7f) < toms::cAutoPilot::f_ExpectedLoss(l_oH, l_oStrong, 0.7f), "a stronger monster costs more");
+        CHECK(toms::cAutoPilot::f_ExpectedLoss(l_oH, l_oStrong, 1.0f) < toms::cAutoPilot::f_ExpectedLoss(l_oH, l_oStrong, 0.5f), "worse play costs more");
+    }
+    {   // the settings to JSON and back; the success by floor
+        toms::sAutoProfile l_oP;
+        l_oP.m_strName = "ramp"; l_oP.m_fSuccess = 0.5f; l_oP.m_vSuccessRamp = {{8, 0.6f}, {16, 0.7f}}; l_oP.m_vDetourSteps = {10, 30};
+        const toms::sAutoProfile l_oBack = toms::f_AutoProfileFromJson(toms::f_AutoProfileToJson(l_oP));
+        CHECK(l_oBack.m_strName == "ramp" && l_oBack.m_vSuccessRamp.size() == 2 && l_oBack.m_vDetourSteps == std::vector<int>({10, 30}), "the settings come back");
+        CHECK(toms::f_AutoSuccessAt(l_oBack, 3) == 0.5f && toms::f_AutoSuccessAt(l_oBack, 8) == 0.6f && toms::f_AutoSuccessAt(l_oBack, 20) == 0.7f, "the success by floor");
+    }
+    {   // the panel's comparison: a line for each setting and result
+        toms::sAutoRunRow l_oA, l_oB;
+        l_oA.m_bFinished = l_oB.m_bFinished = true;
+        l_oA.m_jParams = {{toms::field::g_pszName, "a"}, {toms::field::g_pszSuccess, 0.5}};
+        l_oB.m_jParams = {{toms::field::g_pszName, "b"}, {toms::field::g_pszSuccess, 0.9}};
+        l_oA.m_jResult = {{toms::field::g_pszGameMs, 3600000}, {toms::field::g_pszMaxFloor, 12}};
+        l_oB.m_jResult = {{toms::field::g_pszGameMs, 1800000}, {toms::field::g_pszMaxFloor, 12}};
+        const auto l_vL = toms::cAutoPanel::f_CompareLines({&l_oA, &l_oB});
+        bool l_bSuccess = false, l_bTime = false, l_bFloor = false;
+        for (const auto& [l_strLabel, l_vV] : l_vL) {
+            if (l_strLabel == std::string("set: ") + toms::field::g_pszSuccess) l_bSuccess = l_vV == std::vector<std::string>({"0.50", "0.90"});
+            if (l_strLabel == "game time") l_bTime = l_vV == std::vector<std::string>({"1:00:00", "0:30:00"});
+            if (l_strLabel == "highest floor") l_bFloor = l_vV[0] == l_vV[1];
+        }
+        CHECK(l_bSuccess && l_bTime && l_bFloor, "the comparison's lines");
+    }
+    if (g_iFail == 0) std::printf("auto_pilot_test: all passed\n");
+    return g_iFail == 0 ? 0 : 1;
+}

@@ -9,6 +9,7 @@
 #include "hero_progress.h"
 #include "floor_rules.h"   // sLinkedEventsAsked
 #include "damage_formula.h"   // the hit pipeline (docs/gameplay/32 §9.4)
+#include "auto_pilot.h"   // toms::sAutoBattle (auto-play)
 
 namespace toms {
 
@@ -89,6 +90,12 @@ public:
     void f_BattleTapAttack();
     void f_BattleTapDefense();
     void f_BattleTapSuper();
+    // Auto-play (docs/gameplay/34 §3; auto_pilot.h; battle_system_auto.cpp): what a player would see of the fight, and its
+    // commands, each done right or wrong as the pilot rolled it, through the game's own rules (the damage, the beat, the guard)
+    void f_AutoView(toms::sAutoBattle& l_oB) const;
+    void f_AutoAttack(bool l_bOk);      // the attack's play: all its points, or a third
+    void f_AutoAnswer(bool l_bOk);      // a monster's attack beat
+    void f_AutoSkillPlay(bool l_bOk);   // a move's play (the hero's, or the answer to a monster's special guard)
     // The magic (docs/gameplay/33; battle_system_magic.cpp): the Magic button opens the spellbook (the fight waits while it
     // is open), an element, then a spell learned with the MP for it: its sign is drawn (a special move), then it lands.
     bool f_MagicShown() const;      // the button: any spell learned

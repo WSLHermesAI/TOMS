@@ -225,6 +225,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     m_oCs.m_iBestChain = std::max(m_oCs.m_iBestChain, m_oCs.m_iChain);
     if (l_strTier == toms::tier::g_pszPerfect) m_oCs.m_iPerfects++;
     m_oCs.m_iAttacksDone++;
+    if (!l_bUlt) m_oCs.m_iHeroNormal++;   // (an ultimate is counted when it starts)
     if (m_oCs.m_iChain > 1) l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oTuning.m_oFeel.m_fChainStep * (float)(m_oCs.m_iChain - 1)));
     if (l_bUlt) l_iDmg = (int)std::lround(l_iDmg * (l_oFoe.m_iStaggerMs > 0 ? 4.0f : 2.0f));   // ×2, ×4 in a break
     f_BattleEvent(toms::battle_event::g_pszCombo, -1, l_iT, l_oR.m_iHits, std::to_string(l_oR.m_iHits) + "/" + std::to_string(l_oR.m_iPoints) + (l_oR.m_bFailed ? " failed" : "") +
@@ -396,6 +397,7 @@ void toms::cBattleSystem::f_BattleTapSuper() {
     if (!f_SuperUsable()) return;
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_bUltimate = true;
+    m_oCs.m_iHeroSpecial++;
     const std::string l_strKey = m_oGear.f_WeaponKey();
     // the move bound to the weapon in data (17 §16 Q49; a scenario may bind another), else one naming this weapon
     const std::string l_strBound = !m_oScenario.m_strUltimateOverride.empty() ? m_oScenario.m_strUltimateOverride : m_oTuning.m_oWeaponPlay.f_Get(l_strKey).m_strUltimate;

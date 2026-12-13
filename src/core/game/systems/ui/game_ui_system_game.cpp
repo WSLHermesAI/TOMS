@@ -49,7 +49,8 @@ std::vector<int> toms::cGameUi::f_StoreTabIndices() const {
 void toms::cGameUi::f_NewGame(int l_iSlot) {
     // A new game is a genuinely fresh run: default stats and wiped story/entity/meta progress.
     m_oPl = sPlayer();
-    m_oPl.m_iMaxhp = m_iStartingHp; m_oPl.m_iHp = m_iStartingHp; m_oPl.m_iAtk = m_iStartingAtk; m_oPl.m_iDef = m_iStartingDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1; m_oPl.m_iMp = -1;
+    const toms::sStartStats l_oStart = m_oStats.f_Start({m_iStartingAtk, m_iStartingDef, m_iStartingHp});   // the level table's Lv 1
+    m_oPl.m_iMaxhp = l_oStart.m_iMaxhp; m_oPl.m_iHp = l_oStart.m_iMaxhp; m_oPl.m_iAtk = l_oStart.m_iAtk; m_oPl.m_iDef = l_oStart.m_iDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1; m_oPl.m_iMp = -1;
     m_oPl.m_vInv = {toms::field::g_pszPotionRed, toms::field::g_pszPotionBlue, toms::field::g_pszExpUp};
     m_oStory.f_ResetAttrs();
     m_oGear.f_Equipped() = toms::sEquippedSet{};

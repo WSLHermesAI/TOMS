@@ -91,6 +91,14 @@ The owner's new ideas; nothing built yet. Each row waits on a step of [32](../ga
 | **Q175 The formulas' form (11 O1):** decide before the calculator, or let it show today's and decide after? | open | the calculator first, on today's formulas; then decide |  | doc 32 C1 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9 |
 | **Q177 The rest of the reference:** the text stops at Step 1 (evasion). Send steps 2–5 and the UI part? | §9.3 holds what came | send them |  | doc 32 §9.3 | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9.3 |
 
+## 1d. Auto-play and balance (doc 34, 2026-12-13)
+
+Phase A (the DQ3 HD-2D numbers, the hero level table, the calculator page) is built; this decides the play time.
+
+| Question | Default | Yours | Answer | Waits on it | Where |
+|---|---|---|---|---|---|
+| **Q195 The 3-hour story (Q187):** the tower has 1,144 fights; a smooth run of the 70 % player is 4.8 h (fights 3.6 h). What gives: (a) quick battles (a monster that dies in one attack is won on the map), (b) about 600 monsters, (c) faster fights (attack cycle 2.4 → 1.5 s, opening and end 3 → 1.5 s), (d) accept 4.5–5 h? By the model: (a) 4.5 h, (c) 3.3 h, (a) + (c) 3.2 h | (d): about 4.8 h | (c) + (a): 3.2 h, the tower kept |  | doc 34 phase G (tuning) | [34](../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §11 |
+
 ## 2. Already in the game with my proposal: answer only to change it
 
 These were not answered, so the proposal was built. Nothing waits on them.

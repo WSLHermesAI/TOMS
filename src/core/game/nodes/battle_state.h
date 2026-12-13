@@ -220,6 +220,9 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
     int m_iComboCount = 0;   // hits in a row: which comboTiers row plays (docs/gameplay/17 §19)
     int m_iChain = 0, m_iBestChain = 0;  // perfects in a row (15 §3.4); a miss resets it
     int m_iPerfects = 0, m_iAttacksDone = 0, m_iDamageTaken = 0;   // for the grade
+    // the attacks made in this fight, by kind (the auto-play records, docs/gameplay/34 §3.3): the hero's weapon attacks, ultimates, spells;
+    // the monsters' moves: a plain hit, a special (powered up, or with a guard play), a spell
+    int m_iHeroNormal = 0, m_iHeroSpecial = 0, m_iHeroMagic = 0, m_iFoeNormal = 0, m_iFoeSpecial = 0, m_iFoeMagic = 0;
     int m_iGuardAtMs = -1;            // the timed guard: when it was pressed (battle time), -1 none
     int m_iGuardCdMs = 0;
     int m_iGuardLockMs = 0;           // the "warn" guard pressed with no "!": locked a moment (docs/gameplay/16 §4.2)

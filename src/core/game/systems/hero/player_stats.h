@@ -28,9 +28,21 @@ struct sAttrDef {
 
 // stats.json "levelUp". maxLevel: the top level; points: the attribute points each level gives (by level reached),
 // freePoints below them.
+// One row of stats.json levelUp.table (docs/gameplay/34 §2): the hero at that level (row 0 = Lv 1, the new game's
+// stats) and the EXP from it to the next level. Made by tools/balance/apply_dq3_curve.py.
+struct sLevelRow {
+    int m_iNext = 0, m_iAtk = 0, m_iDef = 0, m_iMaxhp = 0;
+};
+
 struct sLevelUpRule {
     int m_iExpPerLevel = 30, m_iAtk = 2, m_iDef = 1, m_iMaxhp = 10, m_iFreePoints = 0, m_iMaxLevel = 99;
     std::vector<sLevelPoints> m_vPoints;
+    std::vector<sLevelRow> m_vTable;   // empty: expPerLevel and the flat gains above
+};
+
+// A new game's hero: the table's first row, else the defaults handed in
+struct sStartStats {
+    int m_iAtk = 0, m_iDef = 0, m_iMaxhp = 0;
 };
 
 // What levels gained add (the attributes' own per-level part goes into the map handed in)
@@ -51,6 +63,7 @@ public:
     // ---- levels: EXP gained; l_iExp and l_iLv go on, the attributes' per-level part is added to l_mapAttrs
     sLevelGains f_GainExp(int l_iGain, int& l_iExp, int& l_iLv, std::map<std::string, int>& l_mapAttrs) const;
     void f_ResetAttrs(std::map<std::string, int>& l_mapAttrs, int l_iLv) const;   // base + per level, for that level
+    sStartStats f_Start(const sStartStats& l_oDefaults) const;   // the level table's Lv 1 row, else l_oDefaults
     // A stat's change from the attributes above their base (l_fnValue: an attribute's value now, gear included)
     float f_Effect(const std::string& l_strStat, const std::function<int(const std::string&)>& l_fnValue) const;
 

@@ -13,6 +13,8 @@
 #include "file_gate.h"   // toms::cFileGate
 #include "game_ui_system.h"   // toms::cGameUi
 #include "previews.h"   // toms::cPreviews
+#include "auto_pilot.h"   // toms::cAutoPilot (auto-play)
+#include "auto_panel.h"   // toms::cAutoPanel (F7)
 // (systems end)
 
 class cGame : public cTrackable {
@@ -204,6 +206,16 @@ public:
     void f_FpPadHeldDir(int& l_iDx, int& l_iDy) const { m_oWalkView.f_FpPadHeldDir(l_iDx, l_iDy); }
     std::vector<std::string> f_KeysOf(const char* l_pszSection, const char* l_pszAction) const { return m_oWalkView.f_KeysOf(l_pszSection, l_pszAction); }
     void f_DrawGameplayDebug() { m_oWalkView.f_DrawGameplayDebug(); }
+    // ---- auto-play (docs/gameplay/34 §3, §8; game_auto.cpp): cAutoPilot plays, fed what a player would see each update;
+    // its panel (F7) starts it here or offscreen and compares the runs. f_AutoBegin: a new game first when l_bNewGame (or
+    // from the title); l_strOutDir: where its result.json and run.txt go when it stops ("" none).
+    bool f_AutoBegin(const toms::sAutoProfile& l_oP, const std::string& l_strOutDir, bool l_bNewGame);
+    void f_AutoStop(const std::string& l_strReason) { m_oAutoPilot.f_Stop(l_strReason); }
+    bool f_AutoRunning() const { return m_oAutoPilot.f_Running(); }
+    bool f_AutoFinished() const { return m_oAutoPilot.f_Done() && m_bAutoWritten; }   // stopped and its result written
+    float f_AutoSpeed() const { return m_oAutoPilot.f_Running() ? m_oAutoPilot.f_Profile().m_fSpeed : 1.0f; }
+    bool& f_AutoPanelShown() { return m_oAutoPanel.f_Shown(); }
+    void f_DrawAutoPanel();
     // ---- cStorySystem (story_system.h): kept here for the callers outside the game
     void f_ChooseDialogue(int l_iIdx) { m_oStory.f_ChooseDialogue(l_iIdx); }
     void f_DebugGive(const std::string& l_strId) { m_oStory.f_DebugGive(l_strId); }
@@ -660,6 +672,18 @@ private:
     // chosen, jump to a floor, reveal / forget the floor), set in f_SetUpGameplayDebug.
     toms::cGameplayDebug m_oGameplayDebug;
     void f_SetUpGameplayDebug();
+    // Auto-play (docs/gameplay/34; game_auto.cpp): the pilot, its panel, and what the game keeps of the run here
+    toms::cAutoPilot m_oAutoPilot;
+    toms::cAutoPanel m_oAutoPanel;
+    std::string m_strAutoOut;           // its result's folder ("" none)
+    bool m_bAutoWritten = false, m_bAutoWasFighting = false, m_bAutoWasWon = false, m_bAutoPanelSet = false;
+    int m_iAutoFlushMs = 0;   // game time since its files were last written
+    int m_iAutoDeaths = 0;              // the run's deaths when last seen (a new one: a fight lost)
+    void f_SetUpAutoPanel();
+    void f_AutoUpdate(int l_iDtMs);     // in f_Update: the pilot's view, its command carried out
+    void f_AutoBuildView(toms::sAutoView& l_oV);
+    void f_AutoApply(const toms::sAutoCmd& l_oC);
+    void f_AutoWriteResult(bool l_bFinal = true);   // not final: the files so far (every game minute), so a run that hangs still shows where
    // a one-tile sprite's height in metres (stage3d.json sprites heights)
     int m_iFxGpuThresholdOverride = -1;                 // --fx-gpu-threshold (-1: the setting)
     // Items, stats, weapon levels, gear: each its own object (docs/project/12 §8), made once with the game; their data from

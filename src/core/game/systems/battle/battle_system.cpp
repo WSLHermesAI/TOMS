@@ -59,6 +59,7 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_iEndLeftMs = 0; m_oCs.m_bLosePending = m_oCs.m_bEndClipDone = false; m_oCs.m_fSlowScale = 1.0f; m_oCs.m_fSlowCarry = 0.0f; m_oCs.m_bWinPending = false; m_oCs.m_fShakePx = 0.0f;
     m_oCs.m_strBanner.clear(); m_oCs.m_strBannerKind.clear();
     m_oCs.m_iChain = m_oCs.m_iBestChain = m_oCs.m_iPerfects = m_oCs.m_iAttacksDone = m_oCs.m_iDamageTaken = 0;
+    m_oCs.m_iHeroNormal = m_oCs.m_iHeroSpecial = m_oCs.m_iHeroMagic = m_oCs.m_iFoeNormal = m_oCs.m_iFoeSpecial = m_oCs.m_iFoeMagic = 0;
     m_oCs.m_iGuardAtMs = -1; m_oCs.m_iGuardCdMs = 0; m_oCs.m_bUltimate = false;
     m_oCs.m_iGuardLockMs = 0; m_oCs.m_iPlayDealt = 0; m_oCs.m_oSkill = sCombatState::sSkillRun{};
     m_oCs.m_fCamZoom = 1.0f; m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = 0; m_oCs.m_iCamOn = -1; m_oCs.m_strCamMove.clear(); m_oCs.m_fCamPan = 0.0f;

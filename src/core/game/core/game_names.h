@@ -434,4 +434,11 @@ inline constexpr const char g_pszMaxMp[] = "maxmp";              // INT: more ma
 inline constexpr const char g_pszMagicPower[] = "magicPower";    // INT: % more spell damage
 }  // namespace stat_effect
 
+// Auto-play (docs/gameplay/34 §3): when it uses items (sAutoProfile::m_strItemUse)
+namespace item_use {
+inline constexpr const char g_pszNever[]  = "never";    // none
+inline constexpr const char g_pszLowHp[]  = "lowHp";    // a potion under hpBelow, gems at once
+inline constexpr const char g_pszAlways[] = "always";   // also a potion before a fight that would take more than it has
+}  // namespace item_use
+
 }  // namespace toms
