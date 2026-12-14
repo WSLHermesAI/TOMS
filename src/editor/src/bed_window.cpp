@@ -890,6 +890,13 @@ bool cBattleEditorWindow::f_GrabSymbolsTab(const QString& l_oPng, const QString&
     return m_pTabs->grab().save(l_oPng);
 }
 
+bool cBattleEditorWindow::f_GrabAutoPlayTab(const QString& l_oPng, int l_iMode) {
+    m_pTabs->setCurrentWidget(m_pAutoPlay);
+    if (l_iMode >= 0) m_pAutoPlay->f_SetModeForTest(l_iMode);
+    m_pTabs->resize(900, 1250);
+    return m_pTabs->grab().save(l_oPng);
+}
+
 bool cBattleEditorWindow::f_GrabWeaponTab(const QString& l_oPng) {
     resize(1500, 1000);
     m_pTabs->setCurrentIndex(1);

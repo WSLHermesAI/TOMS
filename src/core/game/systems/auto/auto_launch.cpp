@@ -65,19 +65,25 @@ void f_GameExe(wchar_t* l_pszOut, DWORD l_uSize) {
 
 void cAutoLaunch::f_SetGameExe(const std::string& l_strExe) { g_strGameExe = l_strExe; }
 
-bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr) {
+bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr,
+                           bool l_bShow) {
 #ifdef _WIN32
     namespace fs = std::filesystem;
     std::error_code l_oEc;
+    wchar_t l_pszExe[MAX_PATH * 2];
+    f_GameExe(l_pszExe, (DWORD)(sizeof l_pszExe / sizeof l_pszExe[0]));
+    if (!fs::is_regular_file(fs::path(l_pszExe), l_oEc)) {   // (an editor built alone, e.g. F5 on it in Visual Studio: build toms_game too)
+        l_strErr = "the game program is not there: " + fs::path(l_pszExe).u8string() + " (build toms_game)";
+        return false;
+    }
     const std::string l_strName = l_jProfile.is_object() ? l_jProfile.value(field::g_pszName, std::string()) : std::string();
     const fs::path l_oDir = fs::absolute(fs::path(l_strRoot) / f_FolderName(l_strName, ++m_iCount), l_oEc);
     fs::create_directories(l_oDir / "save", l_oEc);   // name-ok (the run's own save folder)
     if (l_oEc) { l_strErr = "cannot make " + l_oDir.string() + ": " + l_oEc.message(); return false; }
     const fs::path l_oProfile = l_oDir / "profile.json";   // name-ok (the run's settings, in its folder)
     { std::ofstream l_oF(l_oProfile); l_oF << l_jProfile.dump(2); }
-    wchar_t l_pszExe[MAX_PATH * 2];
-    f_GameExe(l_pszExe, (DWORD)(sizeof l_pszExe / sizeof l_pszExe[0]));
-    std::wstring l_wstrCmd = L"\"" + std::wstring(l_pszExe) + L"\" --sim --autoplay=\"" + l_oProfile.wstring() + L"\" --autoplay-out=\"" + l_oDir.wstring() + L"\"";
+    std::wstring l_wstrCmd = L"\"" + std::wstring(l_pszExe) + (l_bShow ? L"\" --autoplay-quit" : L"\" --sim") + L" --autoplay=\"" + l_oProfile.wstring() +
+                             L"\" --autoplay-out=\"" + l_oDir.wstring() + L"\"";
     if (!l_strAssets.empty()) l_wstrCmd += L" --assets=\"" + fs::absolute(fs::path(l_strAssets), l_oEc).wstring() + L"\"";
     // its console into run.log
     SECURITY_ATTRIBUTES l_oSa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
@@ -105,7 +111,7 @@ bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& 
     m_vJobs.push_back(l_oJ);
     return true;
 #else
-    (void)l_jProfile; (void)l_strRoot; (void)l_strAssets;
+    (void)l_jProfile; (void)l_strRoot; (void)l_strAssets; (void)l_bShow;
     l_strErr = "offscreen runs are made on Windows only";
     return false;
 #endif

@@ -15,6 +15,18 @@
 
 ## ▶ Next Step
 
+**Auto-play tab step by step, a Debug crash fixed** (2026-12-14 evening; [DAILY_2026-12-14.md](DAILY_2026-12-14.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.6):
+- The battle editor's Auto-play tab asks in 4 steps: what to do (watch one player here / many hidden runs / many runs in
+  windows / every ready-made player), which player, how fast or how many, and a Start button that says what it does.
+- Results: **Open folder**; runs that did not start or stopped are offered once (Run again / Delete / Keep).
+- Shown runs (`--autoplay-quit`), the **? How to use** page (`docs/gameplay/balance/autoplay_help.html`), the tab in
+  Chinese; a run's state is Done / Running / Did not start / Stopped.
+- Fixed: `f_TuneFrame` looped over a destroyed json temporary (Debug crash); an MSVC 14.52 miscompile crashed Release at
+  the first 3D fight; `crash_report.*` writes a crash's stack to `run.log` / `log/crash.log`.
+- Changed-only: 12 of 431 passed. Not committed.
+- **Next (the owner, not built):** Replay selected does nothing (W51); a report page from the ticked runs (W52); one
+  player choice per run (W53).
+
 **Replays: the browser, the battle-editor tools, quick jumps** (2026-12-14 afternoon; [DAILY_2026-12-14.md](DAILY_2026-12-14.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.5–§6.7):
 - The replay list (`tools\balance\replay.cmd`, `--replay`), a bar with a speed slider and a draggable timeline.
 - The battle editor has Replay, Tuning (F9) and Auto-play (F7) tabs; in `toms_game` F7 and F9 are off in `debug.json`.
@@ -913,6 +925,9 @@ the Visual Studio IDE (W1).
 | W47 | **Settings > Graphics on the slow phones** ([engine 27](../../engine/27_GRAPHICS_OPTIONS.md)) | built and tested on Windows only (`--phone` for the phone defaults); no phone measured; the web now needs WebGPU | the owner tries the options on the slow phones and says which defaults to keep |
 | W49 | **Replay mouse actions not tried by a test** ([gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.5–§6.6) | dragging the timeline, Runs... back to the list, the battle editor's Tuning Apply / Save in a live fight and its Auto-play Start here are mouse actions in the real window | try each by hand once in `toms_game --replay` and `battle_editor` |
 | W50 | **No auto-play runs on disk** (2026-12-14) | the old runs were deleted (no saved states); `log/autoplay/report.html` still shows them | `tools/balance/run_profiles.py --seeds 1-3` before the next tuning |
+| W51 | **Auto-play: Replay selected does nothing** (2026-12-14) | it acts only on a selected row (a tick is not a selection) and is silent otherwise; the table refills every 5 s while a run is fresh | use the selected or the only ticked run; say when there is none; keep the selection on refill |
+| W52 | **Auto-play: a report from the ticked runs** (2026-12-14) | the analysis page is built only by `make_autoplay_report.py` over the whole folder | a Results button: build the page from the ticked runs and open it |
+| W53 | **Auto-play: one player per run** (2026-12-14) | one player for all N runs | step 2 grows to N player choices when Runs = N |
 | W11 | **Web presets inside the VS IDE** | built only through `build_web.cmd` (which loads emsdk first) | select `web-release-windows` in VS after running `emsdk_env` in a developer prompt, or keep using the script |
 
 ---

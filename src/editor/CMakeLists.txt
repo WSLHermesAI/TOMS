@@ -44,6 +44,11 @@ set_source_files_properties(src/bed_main.cpp src/bed_window.cpp src/bed_symbols.
     TARGET_DIRECTORY battle_editor PROPERTIES COMPILE_DEFINITIONS QT_NO_EMIT)
 target_include_directories(battle_editor PRIVATE src ${CMAKE_SOURCE_DIR}/src/engine/src ${TOMS_THIRD_PARTY_DIR}/json)
 target_link_libraries(battle_editor PRIVATE Qt6::Widgets toms_game_host studio_common)
+# Its Auto-play tab starts toms_game.exe beside it (offscreen runs, replays): built with it, so F5 on battle_editor alone
+# has the game there too (2026-12-14: a Debug editor without it made empty run folders).
+if(TARGET toms_game)
+    add_dependencies(battle_editor toms_game)
+endif()
 set_target_properties(battle_editor PROPERTIES
     FOLDER "toms"
     VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin")

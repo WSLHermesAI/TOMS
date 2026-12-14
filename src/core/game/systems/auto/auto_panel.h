@@ -42,7 +42,12 @@ struct sAutoRunRow {
     std::string m_strDir, m_strFolder;
     nlohmann::json m_jParams, m_jResult, m_jFloors;
     bool m_bFinished = false;          // result.json there
+    bool m_bRecord = false;            // run.sqlite there (its game started)
+    long long m_llQuietS = -1;         // seconds since its folder's newest file was written (-1: none)
 };
+
+// A run with no result yet: still going, or why not (the owner, 2026-12-14: "(running)" on runs that never started)
+enum class eAutoRunState { Done, Running, NotStarted, Stopped };
 
 class cAutoPanel {
 public:
@@ -60,6 +65,12 @@ public:
 
     // ---- without ImGui (unit tests)
     static sAutoRunRow f_ReadRun(const std::string& l_strDir);
+    // Running: one of ours not ended (l_bOurs), or its record written in the last g_iQuietS seconds (a run started by
+    // another session); else NotStarted (no record: its game never began, see run.log) or Stopped (closed or crashed).
+    static constexpr int g_iQuietS = 30;
+    static eAutoRunState f_State(const sAutoRunRow& l_oR, bool l_bOurs);
+    static const char* f_StateShort(eAutoRunState l_eS);   // the time column: "(running)", "(did not start)", "(stopped)"
+    static const char* f_StateWhy(eAutoRunState l_eS);     // the "how it stopped" column
     // The settings' and results' lines of a comparison: [label, value per run]; what differs is marked by the caller
     static std::vector<std::pair<std::string, std::vector<std::string>>> f_CompareLines(const std::vector<const sAutoRunRow*>& l_vRuns);
     static std::string f_Hms(int l_iMs);

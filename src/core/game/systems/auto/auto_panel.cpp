@@ -6,6 +6,7 @@
 #include <imgui.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -129,7 +130,37 @@ sAutoRunRow cAutoPanel::f_ReadRun(const std::string& l_strDir) {
     } else {
         l_oR.m_jParams = f_ReadJson(fs::path(l_strDir) / "profile.json");   // name-ok (auto_launch.cpp's file): still running
     }
+    std::error_code l_oEc;
+    l_oR.m_bRecord = fs::is_regular_file(fs::path(l_strDir) / "run.sqlite", l_oEc);   // name-ok (cRunRecord's file)
+    fs::file_time_type l_oNewest = fs::file_time_type::min();
+    for (const fs::directory_entry& l_oE : fs::directory_iterator(fs::path(l_strDir), l_oEc))
+        if (l_oE.is_regular_file(l_oEc)) l_oNewest = std::max(l_oNewest, l_oE.last_write_time(l_oEc));
+    if (l_oNewest != fs::file_time_type::min())
+        l_oR.m_llQuietS = std::chrono::duration_cast<std::chrono::seconds>(fs::file_time_type::clock::now() - l_oNewest).count();
     return l_oR;
+}
+
+eAutoRunState cAutoPanel::f_State(const sAutoRunRow& l_oR, bool l_bOurs) {
+    if (l_oR.m_bFinished) return eAutoRunState::Done;
+    if (l_bOurs || (l_oR.m_llQuietS >= 0 && l_oR.m_llQuietS < g_iQuietS)) return eAutoRunState::Running;
+    return l_oR.m_bRecord ? eAutoRunState::Stopped : eAutoRunState::NotStarted;
+}
+
+const char* cAutoPanel::f_StateShort(eAutoRunState l_eS) {
+    switch (l_eS) {
+        case eAutoRunState::Running: return "(running)";
+        case eAutoRunState::NotStarted: return "(did not start)";
+        case eAutoRunState::Stopped: return "(stopped)";
+        default: return "";
+    }
+}
+
+const char* cAutoPanel::f_StateWhy(eAutoRunState l_eS) {
+    switch (l_eS) {
+        case eAutoRunState::NotStarted: return "its game never started (see run.log in its folder)";
+        case eAutoRunState::Stopped: return "ended with no result: closed, stopped or crashed (see run.log in its folder)";
+        default: return "";
+    }
 }
 
 void cAutoPanel::f_Rescan() {
@@ -156,7 +187,7 @@ std::vector<std::pair<std::string, std::vector<std::string>>> cAutoPanel::f_Comp
                                field::g_pszOpenGates, field::g_pszStopOnDeath, field::g_pszMaxMinutes, field::g_pszStopAt, field::g_pszSeed})
         l_fnLine(std::string("set: ") + l_pszK, [l_pszK](const sAutoRunRow& l_oR) { return f_Num(l_oR.m_jParams, l_pszK, 2); });
     // what happened
-    l_fnLine("game time", [](const sAutoRunRow& l_oR) { return l_oR.m_bFinished ? f_Hms(l_oR.m_jResult.value(field::g_pszGameMs, 0)) : std::string("(running)"); });
+    l_fnLine("game time", [](const sAutoRunRow& l_oR) { return l_oR.m_bFinished ? f_Hms(l_oR.m_jResult.value(field::g_pszGameMs, 0)) : std::string(f_StateShort(f_State(l_oR, false))); });
     l_fnLine("highest floor", [](const sAutoRunRow& l_oR) { return f_Num(l_oR.m_jResult, field::g_pszMaxFloor); });
     l_fnLine("last floor", [](const sAutoRunRow& l_oR) { return f_Num(l_oR.m_jResult, field::g_pszFloor); });
     l_fnLine("Lv", [](const sAutoRunRow& l_oR) { return f_Num(l_oR.m_jResult, field::g_pszLv); });
@@ -347,9 +378,12 @@ void cAutoPanel::f_DrawResults() {
                 ImGui::TextUnformatted(l_strV.c_str());
             }
             ImGui::TableNextColumn();
-            ImGui::TextUnformatted(l_oR.m_bFinished ? f_Hms(l_jR.value(field::g_pszGameMs, 0)).c_str() : "(running)");
+            bool l_bOurs = false;
+            for (const sAutoJob& l_oJ : m_oLaunch.f_Jobs()) l_bOurs = l_bOurs || (!l_oJ.m_bDone && std::filesystem::path(l_oJ.m_strDir).filename().string() == l_oR.m_strFolder);
+            const eAutoRunState l_eState = f_State(l_oR, l_bOurs);
+            ImGui::TextUnformatted(l_oR.m_bFinished ? f_Hms(l_jR.value(field::g_pszGameMs, 0)).c_str() : f_StateShort(l_eState));
             for (const std::string& l_strV : {f_Num(l_jR, field::g_pszMaxFloor), f_Num(l_jR, field::g_pszLv), f_Num(l_jR, field::g_pszFights), f_Num(l_jR, field::g_pszDeaths),
-                                             f_Pct(l_jR, field::g_pszAnswersOk, field::g_pszAnswers), f_Num(l_jR, field::g_pszStop)}) {
+                                             f_Pct(l_jR, field::g_pszAnswersOk, field::g_pszAnswers), l_oR.m_bFinished ? f_Num(l_jR, field::g_pszStop) : std::string(f_StateWhy(l_eState))}) {
                 ImGui::TableNextColumn();
                 ImGui::TextUnformatted(l_strV.c_str());
             }

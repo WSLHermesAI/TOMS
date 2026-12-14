@@ -334,9 +334,12 @@ toms::sTuneFrame cGame::f_TuneFrame() {
         for (const auto& [l_strEl, l_fMul] : l_oE.m_oMagic.m_mapMul) l_vEl.push_back(l_strEl);
         const auto l_it = m_oData.m_mapEnemyTpl.find(l_oE.m_strId);
         const nlohmann::json l_jFile = l_it != m_oData.m_mapEnemyTpl.end() ? l_it->second : nlohmann::json::object();
-        if (l_jFile.is_object() && l_jFile.contains(toms::field::g_pszMagic) && l_jFile[toms::field::g_pszMagic].is_object())
-            for (const auto& [l_strEl, l_jV] : l_jFile[toms::field::g_pszMagic].value(toms::field::g_pszResist, nlohmann::json::object()).items())
+        if (l_jFile.is_object() && l_jFile.contains(toms::field::g_pszMagic) && l_jFile[toms::field::g_pszMagic].is_object()) {
+            // (kept in a local: in a range-for, .items() of value()'s temporary walked a destroyed object, 2026-12-14 crash)
+            const nlohmann::json l_jResist = l_jFile[toms::field::g_pszMagic].value(toms::field::g_pszResist, nlohmann::json::object());
+            for (const auto& [l_strEl, l_jV] : l_jResist.items())
                 if (std::find(l_vEl.begin(), l_vEl.end(), l_strEl) == l_vEl.end()) l_vEl.push_back(l_strEl);
+        }
         l_oT.m_mapFile = toms::cMonsterTuner::f_ValuesOf(l_jFile, l_vEl);
         nlohmann::json l_jFight = {{toms::field::g_pszHp, l_oE.m_iHp}, {toms::field::g_pszAtk, l_oE.m_iAtk}, {toms::field::g_pszDef, l_oE.m_iDef},
                                    {toms::field::g_pszExp, l_oE.m_iExp}, {toms::field::g_pszGold, l_oE.m_iGold}, {toms::field::g_pszAtkIntervalMs, l_oE.m_iAtkIntervalMs},

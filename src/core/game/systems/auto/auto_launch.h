@@ -24,8 +24,11 @@ class cAutoLaunch {
 public:
     ~cAutoLaunch();
     // A new folder under l_strRoot for these settings (its profile.json written into it), and the game started on it.
-    // l_strAssets: the asset folder the game runs from ("" the default). False: l_strErr says why.
-    bool f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr);
+    // l_strAssets: the asset folder the game runs from ("" the default). l_bShow: the run in its own game window, drawn
+    // (silent, closed at its end: `--autoplay-quit`), not hidden (`--sim`). False: l_strErr says why (the game program
+    // missing: no folder made).
+    bool f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr,
+                  bool l_bShow = false);
     // A run's record played back (docs/gameplay/34 §6): the game started again, in its own window, on `--replay=<folder>`
     // (its own save folder: <folder>/replay_save). It is not one of the jobs: it closes when the person closes it.
     // A folder of runs (no run.sqlite in it): the game opens the list of its runs (cReplayBrowser, §6.5).

@@ -370,10 +370,17 @@
   - **Apply to this fight**、**Save to enemies.json**（寫調整紀錄，附「為什麼」）、**Reset**。
   - Save 之後 Monster 分頁會重讀 `enemies.json`，除非它自己有沒存的修改。
 - **Auto-play (F7)**
-  - 設定：`autoplay.json` 的現成設定，每個欄位都在表單裡。
-  - **▶ Start here**（在遊戲畫面開新遊戲，×1–×16）、**Stop**、正在做什麼和它的紀錄。
-  - **Run offscreen**（連續 N 個種子）和 **Run every ready-made**：隱藏執行 `toms_game.exe`，結果寫到 `log/autoplay`。
-  - 結果：勾選後按 **Compare ticked**（不同的地方標黃）。**Replay selected** 或雙擊，就在 Replay 分頁播放那次掛機。
+  - **一步一步問**（擁有者，2026-12-14：舊的按鈕讓人搞不清楚；「Start here」沒說明它只是一個遊戲）：
+    1. **你想做什麼？** 在這裡看一個玩家玩（遊戲畫面裡的一個遊戲，不存檔）／量測：多次掛機，隱藏執行（預設，`toms_game --sim`）／看多次掛機，每個在自己的視窗（有畫面、沒聲音、結束時自己關：`toms_game --autoplay-quit`）／比較所有現成的玩家，各跑一次。每項都有灰色說明。
+    2. **哪一種玩家？** `autoplay.json` 的現成玩家，下面一行說明它的意思；**修改這個玩家的設定...** 顯示表單（只用於下一次開始，不改檔案）。
+    3. **多快？**（在這裡看：x1–x16，玩的時候也能改）／**跑幾次？**（附上會用的種子）／**哪些玩家？**（所有現成玩家：不用選）。
+    4. **開始**：按鈕寫出它要做的事（「▶ 開始隱藏跑 average_70 共 3 次（種子 1-3）」、「▶ 開始：在這裡看 average_70 玩」），以及 **■ 停止觀看**／**■ 停止所有掛機**；下面寫有幾次掛機在跑。
+  - **? 使用說明** 在瀏覽器打開 `docs/gameplay/balance/autoplay_help.html`（EN / 中文）：怎麼用自動掛機、多次掛機、重播、調整、分析網頁、命令列，以及出問題時怎麼辦。
+  - 戰鬥編輯器會一起建置 `toms_game`（CMake `add_dependencies`），所以在 Visual Studio 只對 `battle_editor` 按 F5 時，遊戲也在它旁邊。遊戲不在時，掛機會說「the game program is not there … (build toms_game)」，不會建資料夾（2026-12-14：沒有遊戲的 Debug 編輯器做出了空的掛機資料夾）。
+  - **結果（已存的掛機）**：勾選後按**比較勾選的**（不同的地方標黃）；**重播選取的**或雙擊，就在重播分頁播放那次掛機；**開啟資料夾**打開選取的掛機的資料夾（沒選就打開所有掛機的資料夾）。掛機的狀態是完成、執行中（是我們開的且還在跑，或檔案在 30 秒內寫過）、沒有開始或已中止（`cAutoPanel::f_State`）。
+  - **沒跑完的掛機**（擁有者，2026-12-14）：分頁顯示時，每個沒有開始或已中止的掛機每次啟動問一次：**重新跑**（隱藏、用它自己的 `profile.json` 和種子，所以玩同樣的遊戲到結束；舊資料夾刪除）、**刪除**或**保留**。
+  - 編輯器是中文時這個分頁也是中文（`tools/studio_common/i18n/zh_TW/battle_editor.json`）。
+  - `battle_editor -platform offscreen --auto-tab-shot=[<mode>:]<png>` 存下分頁的圖（mode 0–3 = 步驟 1 的選項）。
 
 **遊戲本身：** 在編輯器裡，遊戲不畫自己的工具（`cGame::f_SetHostTools(false)`）。`toms_game` 裡的 F7 和 F9 在 `debug.json` 關掉了（`f7AutoPlay`、`f9TunePause`：false）。程式碼還在，要的話可以再打開。`toms_game --replay` 和 `replay.cmd` 保留自己的清單和重播列。
 

@@ -90,6 +90,7 @@
 #include "game_session.h"
 #include "downloads.h"   // the stream test's check (--stream-test, docs/engine/26 §6.2)
 #include "leak_check.h"
+#include "crash_report.h"   // Windows: a crash's call stack into the log (a hidden run's run.log)
 #include "singletons.h"    // releaseSingletons() at the end of main    // Windows Debug builds: what is still allocated at exit (docs/engine/15)
 #include "game.h"
 #include "job_system.h"
@@ -169,6 +170,7 @@ struct sArgs {
     std::string m_strAutoplay, m_strAutoplayOut;
     bool m_bSim = false;
     bool m_bSimDraw = false;     // --sim-draw: an offscreen run that still draws each frame (as before 2026-12-14; to compare)
+    bool m_bAutoplayQuit = false;   // --autoplay-quit: a shown auto-play run (the battle editor's "Show the runs") closes at its end
     long long m_llSimSeed = -1;  // --sim-seed=N: the run's seed (the profile's otherwise)
     std::string m_strReplay;     // --replay=<run folder>: the run's record played back, drawn, with its bar (docs/gameplay/34 §6.2);
                                  // --replay alone, or a folder of runs: the list of runs to pick from (§6.5)
@@ -291,6 +293,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--autoplay-out=")) l_oA.m_strAutoplayOut = l_pszV;
         else if (l_strS == "--sim") l_oA.m_bSim = true;
         else if (l_strS == "--sim-draw") { l_oA.m_bSim = true; l_oA.m_bSimDraw = true; }
+        else if (l_strS == "--autoplay-quit") l_oA.m_bAutoplayQuit = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--sim-seed=")) l_oA.m_llSimSeed = std::atoll(l_pszV);
         else if (const char* l_pszV = l_fnValue(l_strS, "--replay=")) l_oA.m_strReplay = l_pszV;
         else if (l_strS == "--replay-check") l_oA.m_bReplayCheck = true;
@@ -660,7 +663,7 @@ bool f_AppFrame(sApp& l_oApp) {
         const SDL_WindowFlags l_u64Window = SDL_GetWindowFlags(l_oApp.m_pWindow);
         bool l_bBackground = l_oApp.m_bSuspended || (l_u64Window & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED)) != 0 ||
                              l_oArgs.m_iFixedDtMs > 0 || l_oArgs.m_iFrames > 0 || l_oArgs.m_bScenarioTest || l_oArgs.m_bBench ||
-                             l_oArgs.m_bSim || l_oArgs.m_bReplayCheck;   // (an auto-play run, a replay's check: scripted too)
+                             l_oArgs.m_bSim || l_oArgs.m_bReplayCheck || l_oArgs.m_bAutoplayQuit;   // (an auto-play run, a replay's check: scripted too)
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
         l_bBackground = l_bBackground || (l_u64Window & SDL_WINDOW_INPUT_FOCUS) == 0;   // alt-tabbed away (a page or a phone: the flags above)
 #endif
@@ -813,7 +816,8 @@ bool f_AppFrame(sApp& l_oApp) {
             l_oApp.m_oSession.f_Game()->f_AutoBegin(toms::f_AutoProfileFromJson(l_jP), l_oArgs.m_strAutoplayOut, true);
         }
     }
-    if (l_oApp.m_bAutoStarted && l_oArgs.m_bSim && l_oApp.m_oSession.f_Game() && l_oApp.m_oSession.f_Game()->f_AutoFinished()) l_bQuit = true;   // its result written
+    if (l_oApp.m_bAutoStarted && (l_oArgs.m_bSim || l_oArgs.m_bAutoplayQuit) && l_oApp.m_oSession.f_Game() && l_oApp.m_oSession.f_Game()->f_AutoFinished())
+        l_bQuit = true;   // its result written
     // --replay: once the game is up, the run played back (docs/gameplay/34 §6.2)
     if (!l_oArgs.m_strReplay.empty() && !l_oApp.m_bAutoStarted && l_oApp.m_oSession.f_Game()) {
         l_oApp.m_bAutoStarted = true;
@@ -1030,6 +1034,13 @@ int main(int l_iArgc, char** l_pArgv) {
     f_PipeStderrToLogcat();
 #endif
     std::vector<std::string> l_vArgList(l_pArgv + 1, l_pArgv + l_iArgc);
+    {   // a hidden or scripted run: a Debug build's failed assert goes to the log, no box waits for a click
+        bool l_bQuiet = false;
+        for (const std::string& l_strA : l_vArgList)
+            for (const char* l_pszQuiet : {"--sim", "--autoplay-quit", "--replay-check", "--scenario-test", "--frames=", "--fixed-dt=", "--screenshot=", "--record=", "--bench"})
+                l_bQuiet = l_bQuiet || l_strA.rfind(l_pszQuiet, 0) == 0;   // name-ok (command-line options)
+        toms::f_CrashReportInstall(l_bQuiet);
+    }
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     // Windows Debug builds: track every heap block from here; the report is written when the game exits.
     long l_iLeakBreak = 0;

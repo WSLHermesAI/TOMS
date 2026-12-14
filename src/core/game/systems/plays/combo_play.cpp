@@ -73,7 +73,7 @@ void cComboPlay::f_Update(int l_iDtMs) {
 
 float cComboPlay::f_Window() const {
     const float l_fGap = 1.0f / float(m_oS.m_iPoints + 1);   // between two points (and from an end to the first)
-    return std::min(std::max(m_oS.m_fHitWindow, m_fSpeed * float(m_oS.m_iHitWindowMs)), 0.45f * l_fGap);
+    return std::min({std::max({m_oS.m_fHitWindow, m_fSpeed * float(m_oS.m_iHitWindowMs)}), 0.45f * l_fGap});   // (by value: battle_system_3d.cpp f_DrawBattle3DFighter)
 }
 
 int cComboPlay::f_NearPoint() const {

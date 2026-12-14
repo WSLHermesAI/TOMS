@@ -27,12 +27,17 @@
 
 #include <json.hpp>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
 class cBgfxViewport;
 class cGame;
+class QButtonGroup;
 class QCheckBox;
+class QGroupBox;
+class QPushButton;
+class QShowEvent;
 class QComboBox;
 class QDoubleSpinBox;
 class QFormLayout;
@@ -174,6 +179,7 @@ public:
     bool f_SelectPreset(const QString& l_oName);
     nlohmann::json f_ProfileJson() const;   // the settings as the form has them
     int f_ResultCount() const { return (int)m_vRuns.size(); }
+    void f_SetModeForTest(int l_iMode);   // step 1's choice, as a click (0 here, 1 hidden, 2 shown, 3 every)
     void f_Rescan();
 signals:
     void f_ReplayRequest(const QString& l_oDir);
@@ -182,8 +188,18 @@ private:
     void f_Tick();
     void f_FillResults();
     void f_Compare();
-    void f_LaunchOne(nlohmann::json l_jP);
+    bool f_LaunchOne(nlohmann::json l_jP, bool l_bShow);   // false: m_oOffErr says why
+    void f_OpenHelp();   // "? How to use": docs/gameplay/balance/autoplay_help.html in the browser
+    void f_UpdateSteps();   // the steps' words and parts for what is chosen
+    void f_Start();
+    void f_AskUnfinished();   // runs that did not finish: run again, delete or keep (when the tab is shown)
+    bool f_IsOurs(const std::string& l_strFolder) const;   // a run this editor started, still going
     cGame* f_Game() const;
+protected:
+    void showEvent(QShowEvent* l_pEvent) override;
+private:
+    // step 1's choices
+    static constexpr int g_iModeHere = 0, g_iModeHidden = 1, g_iModeShown = 2, g_iModeEvery = 3;
     cBgfxViewport* m_pView = nullptr;
     QString m_oDataDir, m_oRoot;
     nlohmann::json m_jDefaults = nlohmann::json::object(), m_jPresets = nlohmann::json::array();
@@ -192,16 +208,29 @@ private:
     QFormLayout* m_pForm = nullptr;
     std::vector<std::pair<std::string, QWidget*>> m_vFields;
     nlohmann::json m_jShown = nlohmann::json::object();   // the profile the form was filled from (its value kinds)
+    QButtonGroup* m_pModes = nullptr;   // step 1
+    QGroupBox* m_pWho = nullptr;        // step 2
+    QLabel* m_pPresetNote = nullptr;
+    QPushButton* m_pEdit = nullptr;
+    QWidget* m_pFormBox = nullptr;
+    QGroupBox* m_pHow = nullptr;        // step 3
+    QLabel* m_pRunsLabel = nullptr;
+    QLabel* m_pSpeedLabel = nullptr;
+    QLabel* m_pHowNote = nullptr;
+    QPushButton* m_pStart = nullptr;    // step 4
+    QPushButton* m_pStop = nullptr;
     QComboBox* m_pHereSpeed = nullptr;
     QLabel* m_pHere = nullptr;
     QPlainTextEdit* m_pLog = nullptr;
     QSpinBox* m_pRuns = nullptr;
     QLabel* m_pOff = nullptr;
+    std::set<std::string> m_setAsked;   // unfinished runs already asked about this session
     QString m_oOffErr;   // the last launch's trouble (or a word to the person)
     QTableWidget* m_pResults = nullptr;
     toms::cAutoLaunch m_oLaunch;
     std::vector<toms::sAutoRunRow> m_vRuns;
     int m_iLastRunning = 0;
+    int m_iRescanTicks = 0;   // (f_Tick's half seconds since the last look at the runs)
     QTimer m_oTimer;
 };
 

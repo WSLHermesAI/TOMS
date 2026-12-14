@@ -119,7 +119,7 @@ int main(int l_iArgc, char** l_pArgv) {
         QApplication::setOrganizationName(QStringLiteral("TOMS"));
         Language::f_Init();
         bool l_bSelftest = false, l_bMuted = false;
-        QString l_oSmoke, l_oGrabWeapon, l_oGrabSymbols, l_oReplayCheck, l_oReplay, l_oReplayShot;
+        QString l_oSmoke, l_oGrabWeapon, l_oGrabSymbols, l_oReplayCheck, l_oReplay, l_oReplayShot, l_oAutoTabShot;
         for (const QString& l_oA : QApplication::arguments()) {
             if (l_oA == QStringLiteral("--selftest")) l_bSelftest = true;
             else if (l_oA.startsWith(QStringLiteral("--smoke="))) l_oSmoke = l_oA.mid(8);
@@ -133,6 +133,8 @@ int main(int l_iArgc, char** l_pArgv) {
             else if (l_oA.startsWith(QStringLiteral("--replay-shot="))) l_oReplayShot = l_oA.mid(14);
             else if (l_oA.startsWith(QStringLiteral("--grab-symbols="))) l_oGrabSymbols = l_oA.mid(15);   // <symbol>:<png>
             else if (l_oA.startsWith(QStringLiteral("--grab-weapon="))) l_oGrabWeapon = l_oA.mid(14);   // <weapon>:<png>; with -platform offscreen: no window
+            // the Auto-play tab's picture: [<mode 0-3>:]<png>; with -platform offscreen: no window
+            else if (l_oA.startsWith(QStringLiteral("--auto-tab-shot="))) l_oAutoTabShot = l_oA.mid(16);
         }
 
         cBattleEditorWindow l_oW;
@@ -239,6 +241,10 @@ int main(int l_iArgc, char** l_pArgv) {
         } else if (!l_oGrabSymbols.isEmpty()) {
             l_oW.f_SetQuiet(true);
             l_iRc = l_oW.f_GrabSymbolsTab(l_oGrabSymbols.section(QLatin1Char(':'), 1), l_oGrabSymbols.section(QLatin1Char(':'), 0, 0)) ? 0 : 1;
+        } else if (!l_oAutoTabShot.isEmpty()) {
+            l_oW.f_SetQuiet(true);
+            const bool l_bMode = l_oAutoTabShot.size() > 2 && l_oAutoTabShot[1] == QLatin1Char(':') && l_oAutoTabShot[0].isDigit();
+            l_iRc = l_oW.f_GrabAutoPlayTab(l_bMode ? l_oAutoTabShot.mid(2) : l_oAutoTabShot, l_bMode ? l_oAutoTabShot[0].digitValue() : -1) ? 0 : 1;
         } else if (!l_oGrabWeapon.isEmpty()) {
             l_oW.f_SetQuiet(true);
             const QString l_oKey = l_oGrabWeapon.section(QLatin1Char(':'), 0, 0), l_oPng = l_oGrabWeapon.section(QLatin1Char(':'), 1);

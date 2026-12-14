@@ -6,15 +6,21 @@
 #include "replay_browser.h"   // toms::cReplayBrowser::f_Scan (the runs of a folder)
 
 #include <QApplication>
+#include <QButtonGroup>
+#include <QGuiApplication>
+#include <QMessageBox>
+#include <QRadioButton>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDialog>
+#include <QDesktopServices>
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QUrl>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -603,78 +609,156 @@ void cTuningTab::f_FillTable() {
 
 cAutoPlayTab::cAutoPlayTab(cBgfxViewport* l_pView, const QString& l_oDataDir, const QString& l_oRoot, QWidget* l_pParent)
     : QWidget(l_pParent), m_pView(l_pView), m_oDataDir(l_oDataDir), m_oRoot(l_oRoot) {
-    // its offscreen runs are the game itself: toms_game.exe beside this program
+    // its runs are the game itself: toms_game.exe beside this program
     toms::cAutoLaunch::f_SetGameExe(QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("toms_game.exe")).toStdString());
     auto* l_pSplit = new QSplitter(Qt::Vertical);
     auto* l_pV = new QVBoxLayout(this);
     l_pV->setContentsMargins(0, 0, 0, 0);
     l_pV->addWidget(l_pSplit);
 
-    // ---- the settings
-    auto* l_pSet = new QGroupBox(tr("Settings (data/autoplay.json)"));
-    auto* l_pSetV = new QVBoxLayout(l_pSet);
+    // ---- the steps (the owner, 2026-12-14: "use step by step to ask what want to test"): what, who, how many, start
+    auto* l_pSteps = new QWidget();
+    auto* l_pStepsV = new QVBoxLayout(l_pSteps);
+    auto* l_pStepsScroll = new QScrollArea();
+    l_pStepsScroll->setWidgetResizable(true);
+    l_pStepsScroll->setWidget(l_pSteps);
+    l_pSplit->addWidget(l_pStepsScroll);
+    const QString l_oNoteStyle = QStringLiteral("color: palette(mid); margin-left: 26px;");
+
+    // 1. what to do
+    auto* l_pWhat = new QGroupBox(tr("1. What do you want to do?"));
+    auto* l_pWhatV = new QVBoxLayout(l_pWhat);
+    auto* l_pHelpRow = new QHBoxLayout();
+    l_pHelpRow->addWidget(new QLabel(tr("Pick one; the steps below follow it.")));
+    l_pHelpRow->addStretch(1);
+    auto* l_pHelp = new QPushButton(tr("? How to use"));
+    l_pHelp->setToolTip(tr("How to use auto-play, the runs and replays (a page in your browser)"));
+    connect(l_pHelp, &QPushButton::clicked, this, &cAutoPlayTab::f_OpenHelp);
+    l_pHelpRow->addWidget(l_pHelp);
+    l_pWhatV->addLayout(l_pHelpRow);
+    m_pModes = new QButtonGroup(this);
+    const struct { int m_iMode; QString m_oTitle, m_oNote; } l_arrModes[] = {
+        {g_iModeHere, tr("Watch one player play, here"),
+         tr("A new game in the game view on the left, played by auto-play. Watch it, change its speed, stop it. Nothing is saved: "
+            "use it to see how the player behaves.")},
+        {g_iModeHidden, tr("Measure: many runs, hidden (fastest)"),
+         tr("Several games at once, each a different seed, nothing drawn (about 10-20 s a climb). Each is saved in the results below, "
+            "with its numbers and a replay.")},
+        {g_iModeShown, tr("Watch many runs, each in its own window"),
+         tr("The same as Measure, but each game plays in its own window, silent, and closes at its end. Slower; saved the same way.")},
+        {g_iModeEvery, tr("Compare every ready-made player, once each"),
+         tr("One hidden run of each player in data/autoplay.json (beginner to master). Saved; then tick them in the results and "
+            "Compare.")}};
+    for (const auto& l_oM : l_arrModes) {
+        auto* l_pR = new QRadioButton(l_oM.m_oTitle);
+        QFont l_oBold = l_pR->font();
+        l_oBold.setBold(true);
+        l_pR->setFont(l_oBold);
+        m_pModes->addButton(l_pR, l_oM.m_iMode);
+        l_pWhatV->addWidget(l_pR);
+        auto* l_pNote = new QLabel(l_oM.m_oNote);
+        l_pNote->setWordWrap(true);
+        l_pNote->setStyleSheet(l_oNoteStyle);
+        l_pWhatV->addWidget(l_pNote);
+    }
+    m_pModes->button(g_iModeHidden)->setChecked(true);
+    l_pStepsV->addWidget(l_pWhat);
+
+    // 2. which player
+    m_pWho = new QGroupBox(tr("2. Which player?"));
+    auto* l_pWhoV = new QVBoxLayout(m_pWho);
     m_pPreset = new QComboBox();
-    l_pSetV->addWidget(m_pPreset);
+    l_pWhoV->addWidget(m_pPreset);
+    m_pPresetNote = new QLabel();
+    m_pPresetNote->setWordWrap(true);
+    l_pWhoV->addWidget(m_pPresetNote);
+    m_pEdit = new QPushButton(tr("Change this player's settings..."));
+    m_pEdit->setCheckable(true);
+    l_pWhoV->addWidget(m_pEdit, 0, Qt::AlignLeft);
     auto* l_pFormW = new QWidget();
     m_pForm = new QFormLayout(l_pFormW);
+    m_pFormBox = new QWidget();
+    auto* l_pFormBoxV = new QVBoxLayout(m_pFormBox);
+    l_pFormBoxV->setContentsMargins(0, 0, 0, 0);
+    auto* l_pFormNote = new QLabel(tr("Used for the next start only: data/autoplay.json is not changed. What each setting means: ? How to use."));
+    l_pFormNote->setWordWrap(true);
+    l_pFormBoxV->addWidget(l_pFormNote);
     auto* l_pScroll = new QScrollArea();
     l_pScroll->setWidgetResizable(true);
     l_pScroll->setWidget(l_pFormW);
-    l_pSetV->addWidget(l_pScroll, 1);
-    l_pSplit->addWidget(l_pSet);
+    l_pScroll->setMinimumHeight(240);
+    l_pFormBoxV->addWidget(l_pScroll);
+    m_pFormBox->setVisible(false);
+    l_pWhoV->addWidget(m_pFormBox);
+    connect(m_pEdit, &QPushButton::toggled, this, [this](bool l_bOn) {
+        m_pFormBox->setVisible(l_bOn);
+        m_pEdit->setText(l_bOn ? tr("Hide the settings") : tr("Change this player's settings..."));
+    });
+    l_pStepsV->addWidget(m_pWho);
 
-    // ---- here, and offscreen
-    auto* l_pRun = new QGroupBox(tr("Run"));
-    auto* l_pRunV = new QVBoxLayout(l_pRun);
-    auto* l_pHereRow = new QHBoxLayout();
-    auto* l_pStart = new QPushButton(tr("▶ Start here"));
-    l_pStart->setToolTip(tr("A new game in the game view, played by auto-play with these settings"));
-    auto* l_pStop = new QPushButton(tr("Stop"));
+    // 3. how many (or how fast)
+    m_pHow = new QGroupBox();
+    auto* l_pHowV = new QVBoxLayout(m_pHow);
+    auto* l_pHowRow = new QHBoxLayout();
+    m_pRuns = new QSpinBox();
+    m_pRuns->setRange(1, 20);
+    m_pRuns->setValue(3);
+    m_pRunsLabel = new QLabel(tr("Runs:"));
     m_pHereSpeed = new QComboBox();
     for (int l_iS : {1, 2, 4, 8, 16}) m_pHereSpeed->addItem(QStringLiteral("x%1").arg(l_iS), l_iS);
-    l_pHereRow->addWidget(l_pStart);
-    l_pHereRow->addWidget(l_pStop);
-    l_pHereRow->addWidget(new QLabel(tr("Speed")));
-    l_pHereRow->addWidget(m_pHereSpeed);
-    l_pHereRow->addStretch(1);
-    l_pRunV->addLayout(l_pHereRow);
+    m_pSpeedLabel = new QLabel(tr("Game speed:"));
+    l_pHowRow->addWidget(m_pRunsLabel);
+    l_pHowRow->addWidget(m_pRuns);
+    l_pHowRow->addWidget(m_pSpeedLabel);
+    l_pHowRow->addWidget(m_pHereSpeed);
+    l_pHowRow->addStretch(1);
+    l_pHowV->addLayout(l_pHowRow);
+    m_pHowNote = new QLabel();
+    m_pHowNote->setWordWrap(true);
+    l_pHowV->addWidget(m_pHowNote);
+    l_pStepsV->addWidget(m_pHow);
+
+    // 4. start
+    auto* l_pGo = new QGroupBox(tr("4. Start"));
+    auto* l_pGoV = new QVBoxLayout(l_pGo);
+    auto* l_pGoRow = new QHBoxLayout();
+    m_pStart = new QPushButton();
+    m_pStart->setMinimumHeight(34);
+    QFont l_oBig = m_pStart->font();
+    l_oBig.setBold(true);
+    m_pStart->setFont(l_oBig);
+    m_pStop = new QPushButton();
+    m_pStop->setMinimumHeight(34);
+    l_pGoRow->addWidget(m_pStart, 1);
+    l_pGoRow->addWidget(m_pStop);
+    l_pGoV->addLayout(l_pGoRow);
     m_pHere = new QLabel();
     m_pHere->setWordWrap(true);
-    l_pRunV->addWidget(m_pHere);
+    l_pGoV->addWidget(m_pHere);
     m_pLog = new QPlainTextEdit();
     m_pLog->setReadOnly(true);
     m_pLog->setMaximumBlockCount(400);
-    m_pLog->setMinimumHeight(60);
-    l_pRunV->addWidget(m_pLog, 1);
-    auto* l_pOffRow = new QHBoxLayout();
-    m_pRuns = new QSpinBox();
-    m_pRuns->setRange(1, 20);
-    m_pRuns->setPrefix(tr("runs: "));
-    m_pRuns->setToolTip(tr("This many runs of the settings, seeds seed, seed+1, ..."));
-    auto* l_pOff = new QPushButton(tr("Run offscreen"));
-    auto* l_pEvery = new QPushButton(tr("Run every ready-made"));
-    auto* l_pStopAll = new QPushButton(tr("Stop all"));
-    l_pOffRow->addWidget(m_pRuns);
-    l_pOffRow->addWidget(l_pOff);
-    l_pOffRow->addWidget(l_pEvery);
-    l_pOffRow->addWidget(l_pStopAll);
-    l_pOffRow->addStretch(1);
-    l_pRunV->addLayout(l_pOffRow);
+    m_pLog->setMinimumHeight(80);
+    l_pGoV->addWidget(m_pLog, 1);
     m_pOff = new QLabel();
     m_pOff->setWordWrap(true);
-    l_pRunV->addWidget(m_pOff);
-    l_pSplit->addWidget(l_pRun);
+    l_pGoV->addWidget(m_pOff);
+    l_pStepsV->addWidget(l_pGo);
+    l_pStepsV->addStretch(1);
 
     // ---- the results
-    auto* l_pRes = new QGroupBox(tr("Results"));
+    auto* l_pRes = new QGroupBox(tr("Results (saved runs)"));
     auto* l_pResV = new QVBoxLayout(l_pRes);
     auto* l_pResRow = new QHBoxLayout();
     auto* l_pAgain = new QPushButton(tr("Read again"));
     auto* l_pCompare = new QPushButton(tr("Compare ticked"));
     auto* l_pReplay = new QPushButton(tr("Replay selected"));
+    auto* l_pFolder = new QPushButton(tr("Open folder"));
+    l_pFolder->setToolTip(tr("The selected run's folder (its record, result and logs), or the folder of all runs"));
     l_pResRow->addWidget(l_pAgain);
     l_pResRow->addWidget(l_pCompare);
     l_pResRow->addWidget(l_pReplay);
+    l_pResRow->addWidget(l_pFolder);
     l_pResRow->addStretch(1);
     l_pResV->addLayout(l_pResRow);
     m_pResults = new QTableWidget(0, 10);
@@ -685,7 +769,7 @@ cAutoPlayTab::cAutoPlayTab(cBgfxViewport* l_pView, const QString& l_oDataDir, co
     m_pResults->setSelectionMode(QAbstractItemView::SingleSelection);
     l_pResV->addWidget(m_pResults, 1);
     l_pSplit->addWidget(l_pRes);
-    l_pSplit->setSizes({360, 260, 320});
+    l_pSplit->setSizes({560, 360});
 
     // ---- the ready-made settings
     const QString l_oPath = QDir(m_oDataDir).filePath(QStringLiteral("autoplay.json"));
@@ -701,41 +785,35 @@ cAutoPlayTab::cAutoPlayTab(cBgfxViewport* l_pView, const QString& l_oDataDir, co
     connect(m_pPreset, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int l_iAt) {
         const toms::sAutoProfile l_oBase = toms::f_AutoProfileFromJson(m_jDefaults);
         f_ShowProfile(l_iAt <= 0 ? m_jDefaults : toms::f_AutoProfileToJson(toms::f_AutoProfileFromJson(m_jPresets[(size_t)(l_iAt - 1)], l_oBase)));
+        f_UpdateSteps();
     });
     m_pPreset->setCurrentIndex(std::min(3, (int)m_jPresets.size()));   // the average player first
     if (m_pPreset->currentIndex() == 0) f_ShowProfile(m_jDefaults);
 
-    connect(l_pStart, &QPushButton::clicked, this, [this] {
-        cGame* l_pG = f_Game();
-        if (!l_pG) return;
-        toms::sAutoProfile l_oP = toms::f_AutoProfileFromJson(f_ProfileJson(), toms::f_AutoProfileFromJson(m_jDefaults));
-        l_oP.m_fSpeed = (float)m_pHereSpeed->currentData().toInt();
-        l_pG->f_AutoBegin(l_oP, std::string(), true);
-        m_pView->setFocus();
+    connect(m_pModes, &QButtonGroup::idClicked, this, [this](int) { f_UpdateSteps(); });
+    connect(m_pRuns, qOverload<int>(&QSpinBox::valueChanged), this, [this](int) { f_UpdateSteps(); });
+    connect(m_pStart, &QPushButton::clicked, this, &cAutoPlayTab::f_Start);
+    connect(m_pStop, &QPushButton::clicked, this, [this] {
+        if (m_pModes->checkedId() == g_iModeHere) { if (cGame* l_pG = f_Game()) l_pG->f_AutoStop("stopped by hand"); }
+        else m_oLaunch.f_StopAll();
     });
-    connect(l_pStop, &QPushButton::clicked, this, [this] { if (cGame* l_pG = f_Game()) l_pG->f_AutoStop("stopped by hand"); });
     connect(m_pHereSpeed, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { if (cGame* l_pG = f_Game()) l_pG->f_AutoSetSpeed((float)m_pHereSpeed->currentData().toInt()); });
-    connect(l_pOff, &QPushButton::clicked, this, [this] {
-        nlohmann::json l_jP = f_ProfileJson();
-        const uint32_t l_uSeed = l_jP.value(toms::field::g_pszSeed, 1u);
-        m_oOffErr.clear();
-        for (int l_i = 0; l_i < m_pRuns->value(); l_i++) { l_jP[toms::field::g_pszSeed] = l_uSeed + (uint32_t)l_i; f_LaunchOne(l_jP); }
-    });
-    connect(l_pEvery, &QPushButton::clicked, this, [this] {
-        m_oOffErr.clear();
-        const toms::sAutoProfile l_oBase = toms::f_AutoProfileFromJson(m_jDefaults);
-        for (const auto& l_jP : m_jPresets) f_LaunchOne(toms::f_AutoProfileToJson(toms::f_AutoProfileFromJson(l_jP, l_oBase)));
-    });
-    connect(l_pStopAll, &QPushButton::clicked, this, [this] { m_oLaunch.f_StopAll(); });
     connect(l_pAgain, &QPushButton::clicked, this, &cAutoPlayTab::f_Rescan);
     connect(l_pCompare, &QPushButton::clicked, this, &cAutoPlayTab::f_Compare);
     connect(l_pReplay, &QPushButton::clicked, this, [this] {
         const int l_iRow = m_pResults->currentRow();
         if (l_iRow >= 0 && l_iRow < (int)m_vRuns.size()) Q_EMIT f_ReplayRequest(f_Q(m_vRuns[(size_t)l_iRow].m_strDir));
     });
+    connect(l_pFolder, &QPushButton::clicked, this, [this] {
+        const int l_iRow = m_pResults->currentRow();
+        const QString l_oDir = l_iRow >= 0 && l_iRow < (int)m_vRuns.size() ? f_Q(m_vRuns[(size_t)l_iRow].m_strDir) : m_oRoot;
+        QDir().mkpath(l_oDir);
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::cleanPath(l_oDir)))) m_oOffErr = tr("The folder could not be opened: %1").arg(l_oDir);
+    });
     connect(m_pResults, &QTableWidget::cellDoubleClicked, this, [this](int l_iRow, int) {
         if (l_iRow >= 0 && l_iRow < (int)m_vRuns.size()) Q_EMIT f_ReplayRequest(f_Q(m_vRuns[(size_t)l_iRow].m_strDir));
     });
+    f_UpdateSteps();
     m_oTimer.setInterval(500);
     connect(&m_oTimer, &QTimer::timeout, this, &cAutoPlayTab::f_Tick);
     m_oTimer.start();
@@ -782,26 +860,160 @@ nlohmann::json cAutoPlayTab::f_ProfileJson() const {
     return l_jP;
 }
 
-void cAutoPlayTab::f_LaunchOne(nlohmann::json l_jP) {
+bool cAutoPlayTab::f_LaunchOne(nlohmann::json l_jP, bool l_bShow) {
     l_jP[toms::field::g_pszSpeed] = m_fOffscreenSpeed;
     std::string l_strErr;
-    if (!m_oLaunch.f_Launch(l_jP, m_oRoot.toStdString(), m_pView->f_AssetDir().toStdString(), l_strErr)) m_oOffErr = f_Q(l_strErr);
+    if (m_oLaunch.f_Launch(l_jP, m_oRoot.toStdString(), m_pView->f_AssetDir().toStdString(), l_strErr, l_bShow)) return true;
+    m_oOffErr = f_Q(l_strErr);
+    return false;
+}
+
+// The steps' words follow what is chosen: step 2 and 3's parts, the Start button saying exactly what it will do.
+void cAutoPlayTab::f_UpdateSteps() {
+    const int l_iMode = m_pModes->checkedId();
+    const nlohmann::json l_jP = f_ProfileJson();
+    const QString l_oName = f_Q(l_jP.value(toms::field::g_pszName, std::string("?")));
+    const int l_iSeed = (int)l_jP.value(toms::field::g_pszSeed, 1u);
+    const int l_iN = m_pRuns->value();
+    const QString l_oSeeds = l_iN <= 1 ? QString::number(l_iSeed) : QStringLiteral("%1-%2").arg(l_iSeed).arg(l_iSeed + l_iN - 1);
+    m_pPresetNote->setText(tr("Gets each battle command right %1 % of the time; goes for %2 % of the monsters it can reach safely.")
+                               .arg((int)std::lround(l_jP.value(toms::field::g_pszSuccess, 0.0) * 100.0))
+                               .arg((int)std::lround(l_jP.value(toms::field::g_pszDetour, 0.0) * 100.0)));
+    m_pWho->setVisible(l_iMode != g_iModeEvery);
+    const bool l_bHere = l_iMode == g_iModeHere, l_bMany = l_iMode == g_iModeHidden || l_iMode == g_iModeShown;
+    m_pHow->setTitle(l_bHere ? tr("3. How fast?") : l_bMany ? tr("3. How many runs?") : tr("3. Which players?"));
+    m_pRunsLabel->setVisible(l_bMany);
+    m_pRuns->setVisible(l_bMany);
+    m_pSpeedLabel->setVisible(l_bHere);
+    m_pHereSpeed->setVisible(l_bHere);
+    m_pHowNote->setText(l_bHere ? tr("x1 is a player's real pace; change it while it plays.")
+                        : l_bMany ? tr("Seeds %1: each run is a different game; the same seed and settings always play the same game.").arg(l_oSeeds)
+                                  : tr("All %1 ready-made players, one hidden run each.").arg(m_jPresets.size()));
+    if (l_iMode == g_iModeHere) m_pStart->setText(tr("▶ Start: watch %1 play here").arg(l_oName));
+    else if (l_iMode == g_iModeHidden) m_pStart->setText(tr("▶ Start %1 hidden run(s) of %2 (seeds %3)").arg(l_iN).arg(l_oName, l_oSeeds));
+    else if (l_iMode == g_iModeShown) m_pStart->setText(tr("▶ Start %1 run(s) of %2 in their own windows (seeds %3)").arg(l_iN).arg(l_oName, l_oSeeds));
+    else m_pStart->setText(tr("▶ Start every ready-made player (%1 hidden runs)").arg(m_jPresets.size()));
+    m_pStop->setText(l_bHere ? tr("■ Stop watching") : tr("■ Stop all runs"));
+    m_pHere->setVisible(l_bHere);
+    m_pLog->setVisible(l_bHere);
+}
+
+void cAutoPlayTab::f_SetModeForTest(int l_iMode) {
+    if (QAbstractButton* l_pB = m_pModes->button(l_iMode)) l_pB->setChecked(true);
+    f_UpdateSteps();
+}
+
+void cAutoPlayTab::f_Start() {
+    m_oOffErr.clear();
+    const int l_iMode = m_pModes->checkedId();
+    if (l_iMode == g_iModeHere) {
+        cGame* l_pG = f_Game();
+        if (!l_pG) return;
+        toms::sAutoProfile l_oP = toms::f_AutoProfileFromJson(f_ProfileJson(), toms::f_AutoProfileFromJson(m_jDefaults));
+        l_oP.m_fSpeed = (float)m_pHereSpeed->currentData().toInt();
+        l_pG->f_AutoBegin(l_oP, std::string(), true);
+        m_pView->setFocus();
+        return;
+    }
+    int l_iStarted = 0;
+    if (l_iMode == g_iModeEvery) {
+        const toms::sAutoProfile l_oBase = toms::f_AutoProfileFromJson(m_jDefaults);
+        for (const auto& l_jP : m_jPresets) l_iStarted += f_LaunchOne(toms::f_AutoProfileToJson(toms::f_AutoProfileFromJson(l_jP, l_oBase)), false) ? 1 : 0;
+    } else {
+        nlohmann::json l_jP = f_ProfileJson();
+        const uint32_t l_uSeed = l_jP.value(toms::field::g_pszSeed, 1u);
+        for (int l_i = 0; l_i < m_pRuns->value(); l_i++) {
+            l_jP[toms::field::g_pszSeed] = l_uSeed + (uint32_t)l_i;
+            l_iStarted += f_LaunchOne(l_jP, l_iMode == g_iModeShown) ? 1 : 0;
+        }
+    }
+    if (l_iStarted > 0 && m_oOffErr.isEmpty()) m_oOffErr = tr("%1 run(s) started: each appears in the results below when it ends.").arg(l_iStarted);
+    f_Rescan();
+}
+
+bool cAutoPlayTab::f_IsOurs(const std::string& l_strFolder) const {
+    for (const toms::sAutoJob& l_oJ : m_oLaunch.f_Jobs())
+        if (!l_oJ.m_bDone && std::filesystem::u8path(l_oJ.m_strDir).filename().u8string() == l_strFolder) return true;
+    return false;
+}
+
+void cAutoPlayTab::showEvent(QShowEvent* l_pEvent) {
+    QWidget::showEvent(l_pEvent);
+    QTimer::singleShot(0, this, &cAutoPlayTab::f_AskUnfinished);   // (once the tab is on screen)
+}
+
+// The owner, 2026-12-14: "some test not finish will ask continue or delete by click tabpage". A run with no result that
+// is not going any more (did not start, or stopped): run it again (its own settings and seed: the same game, to its end;
+// the old folder removed), delete it, or keep it. Each run is asked about once a session.
+void cAutoPlayTab::f_AskUnfinished() {
+    if (!isVisible() || QGuiApplication::platformName() == QStringLiteral("offscreen")) return;   // (the self-test: nobody to answer)
+    f_Rescan();
+    std::vector<const toms::sAutoRunRow*> l_vLeft;
+    for (const toms::sAutoRunRow& l_oR : m_vRuns) {
+        const toms::eAutoRunState l_eS = toms::cAutoPanel::f_State(l_oR, f_IsOurs(l_oR.m_strFolder));
+        if ((l_eS == toms::eAutoRunState::NotStarted || l_eS == toms::eAutoRunState::Stopped) && !m_setAsked.count(l_oR.m_strFolder)) l_vLeft.push_back(&l_oR);
+    }
+    if (l_vLeft.empty()) return;
+    QString l_oList;
+    for (size_t l_nI = 0; l_nI < l_vLeft.size() && l_nI < 12; l_nI++) {
+        const bool l_bNever = toms::cAutoPanel::f_State(*l_vLeft[l_nI], false) == toms::eAutoRunState::NotStarted;
+        l_oList += QStringLiteral("  %1  %2\n").arg(f_Q(l_vLeft[l_nI]->m_strFolder), l_bNever ? tr("(did not start)") : tr("(stopped)"));
+    }
+    if (l_vLeft.size() > 12) l_oList += tr("  ... and %1 more\n").arg(l_vLeft.size() - 12);
+    QMessageBox l_oBox(this);
+    l_oBox.setIcon(QMessageBox::Question);
+    l_oBox.setWindowTitle(tr("Unfinished runs"));
+    l_oBox.setText(tr("%1 run(s) did not finish:").arg(l_vLeft.size()) + QStringLiteral("\n\n") + l_oList);
+    l_oBox.setInformativeText(tr("Run again: each starts again, hidden, with its own settings and seed, so it plays the same game to its "
+                                 "end; its old folder is removed.\nDelete: their folders are removed.\nKeep: nothing changes."));
+    QPushButton* l_pAgain = l_oBox.addButton(tr("Run again"), QMessageBox::AcceptRole);
+    QPushButton* l_pDelete = l_oBox.addButton(tr("Delete"), QMessageBox::DestructiveRole);
+    QPushButton* l_pKeep = l_oBox.addButton(tr("Keep"), QMessageBox::RejectRole);
+    l_oBox.setDefaultButton(l_pKeep);
+    l_oBox.exec();
+    std::vector<std::pair<std::string, nlohmann::json>> l_vDirs;   // (copied: the rescan below replaces m_vRuns)
+    for (const toms::sAutoRunRow* l_pR : l_vLeft) { m_setAsked.insert(l_pR->m_strFolder); l_vDirs.emplace_back(l_pR->m_strDir, l_pR->m_jParams); }
+    if (l_oBox.clickedButton() != l_pAgain && l_oBox.clickedButton() != l_pDelete) return;
+    const bool l_bAgain = l_oBox.clickedButton() == l_pAgain;
+    m_oOffErr.clear();
+    int l_iDone = 0;
+    for (const auto& [l_strDir, l_jParams] : l_vDirs) {
+        if (l_bAgain && (!l_jParams.is_object() || l_jParams.empty())) { m_oOffErr = tr("%1 has no settings to run again; it is kept.").arg(f_Q(l_strDir)); continue; }
+        if (l_bAgain && !f_LaunchOne(l_jParams, false)) break;   // (no game program: m_oOffErr says so; the rest kept)
+        std::error_code l_oEc;
+        std::filesystem::remove_all(std::filesystem::u8path(l_strDir), l_oEc);
+        l_iDone++;
+    }
+    if (m_oOffErr.isEmpty()) m_oOffErr = l_bAgain ? tr("%1 run(s) started again.").arg(l_iDone) : tr("%1 run folder(s) deleted.").arg(l_iDone);
+    f_Rescan();
+}
+
+void cAutoPlayTab::f_OpenHelp() {
+    const QString l_oPage = QDir::cleanPath(QDir(m_oDataDir).filePath(QStringLiteral("../../docs/gameplay/balance/autoplay_help.html")));   // name-ok (the help page)
+    if (!QFileInfo::exists(l_oPage) || !QDesktopServices::openUrl(QUrl::fromLocalFile(l_oPage)))
+        m_oOffErr = tr("The help is docs/gameplay/balance/autoplay_help.html in the TOMS folder; it could not be opened from here.");
 }
 
 void cAutoPlayTab::f_Tick() {
     m_oLaunch.f_Poll();
     const int l_iRunning = m_oLaunch.f_Running();
-    QString l_oOff = tr("%1 running, %2 started here; results go to %3").arg(l_iRunning).arg(m_oLaunch.f_Jobs().size()).arg(m_oRoot);
+    QString l_oOff = l_iRunning > 0 ? tr("%1 run(s) going now. Saved to %2").arg(l_iRunning).arg(m_oRoot) : tr("No runs going now. Runs are saved to %1").arg(m_oRoot);
     for (const toms::sAutoJob& l_oJ : m_oLaunch.f_Jobs())
         if (l_oJ.m_bDone && l_oJ.m_iExit != 0) l_oOff += tr("\n%1 ended with %2 (see run.log in its folder)").arg(f_Q(l_oJ.m_strName)).arg(l_oJ.m_iExit);
     m_pOff->setText(m_oOffErr.isEmpty() ? l_oOff : l_oOff + QLatin1Char('\n') + m_oOffErr);
     if (l_iRunning != m_iLastRunning) { m_iLastRunning = l_iRunning; f_Rescan(); }   // a run ended: its result
+    else if (++m_iRescanTicks >= 10) {   // every 5 s while a row shows "(running)": a run of another session ends too
+        m_iRescanTicks = 0;
+        bool l_bAny = false;
+        for (const toms::sAutoRunRow& l_oR : m_vRuns) l_bAny = l_bAny || (!l_oR.m_bFinished && l_oR.m_llQuietS >= 0 && l_oR.m_llQuietS < toms::cAutoPanel::g_iQuietS + 10);
+        if (l_bAny) f_Rescan();
+    }
     cGame* l_pG = f_Game();
     if (!l_pG || !isVisible()) return;
     const toms::sAutoPanelFrame l_oF = l_pG->f_AutoPanelFrame();
     m_pHere->setText(l_oF.m_bRunning ? tr("Running on %1: %2 fights, highest F%3, %4 game time; going for: %5")
                                            .arg(f_Q(l_oF.m_strFloor)).arg(l_oF.m_iFights).arg(l_oF.m_iMaxFloor).arg(f_Clock(l_oF.m_iGameMs)).arg(f_Q(l_oF.m_strGoal))
-                                     : l_oF.m_strStop.empty() ? tr("Not running.") : tr("Stopped: %1").arg(f_Q(l_oF.m_strStop)));
+                                     : l_oF.m_strStop.empty() ? tr("Not playing here yet: press Start.") : tr("Stopped: %1").arg(f_Q(l_oF.m_strStop)));
     if (l_oF.m_pLog) {
         QString l_oText;
         for (const std::string& l_strL : *l_oF.m_pLog) l_oText += f_Q(l_strL) + QLatin1Char('\n');
@@ -831,9 +1043,15 @@ void cAutoPlayTab::f_FillResults() {
         m_pResults->setItem(l_iRow, 0, l_pTick);
         const nlohmann::json& l_jP = l_oR.m_jParams;
         const nlohmann::json& l_jRes = l_oR.m_jResult;
+        // no result yet: still running (one of ours not ended, or its record just written), else why not
+        const toms::eAutoRunState l_eState = toms::cAutoPanel::f_State(l_oR, f_IsOurs(l_oR.m_strFolder));
+        const QString l_oTime = l_eState == toms::eAutoRunState::Running ? tr("(running)") : l_eState == toms::eAutoRunState::NotStarted ? tr("(did not start)") : tr("(stopped)");
+        const QString l_oWhy = l_eState == toms::eAutoRunState::NotStarted ? tr("its game never started (see run.log in its folder)")
+                                                                            : tr("ended with no result: closed, stopped or crashed (see run.log in its folder)");
         const QStringList l_oCells = {f_Q(l_oR.m_strFolder), f_Val(l_jP, toms::field::g_pszSuccess, 2), f_Val(l_jP, toms::field::g_pszDetour, 2),
-                                      l_oR.m_bFinished ? f_Clock(l_jRes.value(toms::field::g_pszGameMs, 0)) : tr("(running)"), f_Val(l_jRes, toms::field::g_pszMaxFloor),
-                                      f_Val(l_jRes, toms::field::g_pszLv), f_Val(l_jRes, toms::field::g_pszFights), f_Val(l_jRes, toms::field::g_pszDeaths), f_Val(l_jRes, toms::field::g_pszStop)};
+                                      l_oR.m_bFinished ? f_Clock(l_jRes.value(toms::field::g_pszGameMs, 0)) : l_oTime, f_Val(l_jRes, toms::field::g_pszMaxFloor),
+                                      f_Val(l_jRes, toms::field::g_pszLv), f_Val(l_jRes, toms::field::g_pszFights), f_Val(l_jRes, toms::field::g_pszDeaths),
+                                      l_oR.m_bFinished || l_eState == toms::eAutoRunState::Running ? f_Val(l_jRes, toms::field::g_pszStop) : l_oWhy};
         for (int l_iC = 0; l_iC < l_oCells.size(); l_iC++) m_pResults->setItem(l_iRow, l_iC + 1, f_Cell(l_oCells[l_iC]));
     }
     m_pResults->resizeColumnsToContents();

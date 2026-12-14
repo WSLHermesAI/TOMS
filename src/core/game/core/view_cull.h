@@ -30,8 +30,8 @@ inline bool f_BoxInView(const glm::mat4& l_mat4ViewProj, const glm::vec3& l_v3Mi
 
 inline bool f_RectBeyondFog(const glm::vec2& l_v2Center, float l_fFade, float l_fX0, float l_fZ0, float l_fX1, float l_fZ1) {
     if (l_fFade <= 0.0f) return false;   // no fog
-    const float l_fDx = std::max(std::max(l_fX0 - l_v2Center.x, 0.0f), l_v2Center.x - l_fX1);
-    const float l_fDz = std::max(std::max(l_fZ0 - l_v2Center.y, 0.0f), l_v2Center.y - l_fZ1);
+    const float l_fDx = std::max({l_fX0 - l_v2Center.x, 0.0f, l_v2Center.x - l_fX1});   // (by value: battle_system_3d.cpp f_DrawBattle3DFighter)
+    const float l_fDz = std::max({l_fZ0 - l_v2Center.y, 0.0f, l_v2Center.y - l_fZ1});
     return l_fDx * l_fDx + l_fDz * l_fDz >= l_fFade * l_fFade;
 }
 

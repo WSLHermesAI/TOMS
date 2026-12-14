@@ -73,6 +73,7 @@ public:
     bed::cReplayTab* f_ReplayTab() const { return m_pReplay; }
     bed::cTuningTab* f_TuningTab() const { return m_pTuning; }
     bed::cAutoPlayTab* f_AutoPlayTab() const { return m_pAutoPlay; }
+    bool f_GrabAutoPlayTab(const QString& l_oPng, int l_iMode);   // --auto-tab-shot: the Auto-play tab's picture (mode -1: as it opens)
     void f_OpenReplay(const QString& l_oPath);   // --replay=: the Replay tab, on a folder of runs or playing a run
     int f_ScenarioCount() const;                  // all listed, the filter or not
     void f_SetScenarioFilter(const QString& l_oText);  // the Scenarios tab's filter box

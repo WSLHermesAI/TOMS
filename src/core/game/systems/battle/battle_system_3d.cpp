@@ -384,7 +384,10 @@ glm::mat4 toms::cBattleSystem::f_Battle3DSpriteMatrix(const glm::vec2& l_v2Ancho
 // stands that box on the fighter's feet, its height the fighter's height in metres. Whatever the clip draws outside the
 // box (a raised arm, the bow, a lunge) is placed the same way: nothing is cut.
 void toms::cBattleSystem::f_DrawBattle3DFighter(int l_iWho) {
-    glm::vec4 l_v4Box = l_iWho < 0 ? m_oBView.m_v4UiPlayerBox : m_oBView.m_arrUiFoeBox[std::min(std::max(l_iWho, 0), toms::g_iMaxFoes - 1)];
+    // (the slot by plain values: MSVC 14.52's optimizer read std::min(std::max(l_iWho, 0), ...)'s reference from a stack
+    // slot it never wrote, and a Release build crashed at the first 3D fight's monster, 2026-12-14)
+    const int l_iSlot = l_iWho < 0 ? 0 : (l_iWho >= toms::g_iMaxFoes ? toms::g_iMaxFoes - 1 : l_iWho);
+    glm::vec4 l_v4Box = l_iWho < 0 ? m_oBView.m_v4UiPlayerBox : m_oBView.m_arrUiFoeBox[l_iSlot];
     if (l_v4Box.z <= 1.0f || l_v4Box.w <= 1.0f) l_v4Box = glm::vec4(0.0f, 0.0f, 240.0f, 320.0f);   // (no layout yet: any shape)
     const glm::vec2 l_v2Feet(l_v4Box.x + l_v4Box.z * 0.5f, l_v4Box.y + l_v4Box.w);
     glm::vec3 l_v3Feet = l_iWho < 0 ? f_Battle3DHeroFeet() : f_Battle3DMark(l_iWho);

@@ -5,8 +5,12 @@
 #include "auto_pilot.h"
 #include "field_keys.h"
 
+#include <chrono>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <string>
+#include <vector>
 
 static int g_iFail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::printf("FAIL: %s\n", std::string(msg).c_str()); g_iFail++; } } while (0)
@@ -199,6 +203,32 @@ int main() {
             if (l_strLabel == "highest floor") l_bFloor = l_vV[0] == l_vV[1];
         }
         CHECK(l_bSuccess && l_bTime && l_bFloor, "the comparison's lines");
+    }
+    {   // a run with no result: running, never started, or stopped (the owner, 2026-12-14)
+        namespace fs = std::filesystem;
+        const fs::path l_oRoot = fs::temp_directory_path() / "toms_auto_panel_rows";   // name-ok (the test's own folder)
+        std::error_code l_oEc;
+        fs::remove_all(l_oRoot, l_oEc);
+        auto l_fnRun = [&](const char* l_pszName, bool l_bRecord, bool l_bOld) {
+            const fs::path l_oDir = l_oRoot / l_pszName;
+            fs::create_directories(l_oDir, l_oEc);
+            std::vector<fs::path> l_vFiles = {l_oDir / "profile.json"};   // name-ok (auto_launch.cpp's files)
+            if (l_bRecord) l_vFiles.push_back(l_oDir / "run.sqlite");   // name-ok
+            for (const fs::path& l_oF : l_vFiles) {
+                std::ofstream(l_oF) << "{}";
+                if (l_bOld) fs::last_write_time(l_oF, fs::file_time_type::clock::now() - std::chrono::minutes(10), l_oEc);
+            }
+            return toms::cAutoPanel::f_ReadRun(l_oDir.string());
+        };
+        const toms::sAutoRunRow l_oNever = l_fnRun("never", false, true), l_oDied = l_fnRun("died", true, true), l_oNow = l_fnRun("now", true, false);
+        CHECK(toms::cAutoPanel::f_State(l_oNever, false) == toms::eAutoRunState::NotStarted, "no record, quiet: did not start");
+        CHECK(toms::cAutoPanel::f_State(l_oDied, false) == toms::eAutoRunState::Stopped, "a record, quiet: stopped");
+        CHECK(toms::cAutoPanel::f_State(l_oNow, false) == toms::eAutoRunState::Running, "a record just written: running");
+        CHECK(toms::cAutoPanel::f_State(l_oNever, true) == toms::eAutoRunState::Running, "one of ours not ended: running");
+        toms::sAutoRunRow l_oDone = l_oDied;
+        l_oDone.m_bFinished = true;
+        CHECK(toms::cAutoPanel::f_State(l_oDone, true) == toms::eAutoRunState::Done, "a result: done");
+        fs::remove_all(l_oRoot, l_oEc);
     }
     if (g_iFail == 0) std::printf("auto_pilot_test: all passed\n");
     return g_iFail == 0 ? 0 : 1;

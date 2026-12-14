@@ -316,7 +316,7 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
     if (!l_oFr.m_upView || l_oFr.m_strSprite != l_strSprite) {
         l_oFr.m_strSprite = l_strSprite;
         const toms::sAtlasRegion* l_pR = m_oSprites.m_oSpriteAtlas.f_Find(l_strSprite);
-        const float l_fLonger = l_pR ? (float)std::max(std::max(l_pR->m_iOrigW, l_pR->m_iOrigH), 1) : 32.0f;
+        const float l_fLonger = l_pR ? (float)std::max({l_pR->m_iOrigW, l_pR->m_iOrigH, 1}) : 32.0f;
         l_oFr.m_upView = m_oArt.f_MakeFighterView(f_MonsterLook(l_iFoe),
                                   [this, l_strSprite](const toms::anim::sClip& l_oC) { return m_oArt.f_FitClipToCharacter(l_oC, l_strSprite); },
                                   l_fLonger, true);

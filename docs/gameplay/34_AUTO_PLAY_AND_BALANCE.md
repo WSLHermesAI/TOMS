@@ -480,11 +480,30 @@ The owner's decisions (2026-12-14):
   - **Apply to this fight**, **Save to enemies.json** (with the tuning log line and a "why"), **Reset**.
   - After a Save the Monster tab reads `enemies.json` again, unless it has unsaved changes of its own.
 - **Auto-play (F7)**
-  - The settings: a ready-made one from `autoplay.json`, every field in a form.
-  - **▶ Start here** (a new game in the game view, at ×1–×16), **Stop**, what it is doing, and its log.
-  - **Run offscreen** (N seeds in a row) and **Run every ready-made**: `toms_game.exe` hidden, results into `log/autoplay`.
-  - The results: tick and **Compare ticked** (what differs in yellow). **Replay selected**, or a double-click, plays a
-    run on the Replay tab.
+  - **Step by step** (the owner, 2026-12-14: the old buttons were confusing; "Start here" did not say it is one game):
+    1. **What do you want to do?** Watch one player play, here (one game in the game view, not saved) / Measure: many
+       runs, hidden (the default, `toms_game --sim`) / Watch many runs, each in its own window (drawn, silent, closes at
+       its end: `toms_game --autoplay-quit`) / Compare every ready-made player, once each. Each has a grey note.
+    2. **Which player?** a ready-made one from `autoplay.json` with a line on what it means; **Change this player's
+       settings...** shows the form (used for the next start only, the file is not changed).
+    3. **How fast?** (watch here: x1–x16, also while it plays) / **How many runs?** (with the seeds it will use) /
+       **Which players?** (every ready-made: nothing to choose).
+    4. **Start**: the button says what it does ("▶ Start 3 hidden run(s) of average_70 (seeds 1-3)", "▶ Start: watch
+       average_70 play here"), and **■ Stop watching** / **■ Stop all runs**; under it, how many runs are going.
+  - **? How to use** opens `docs/gameplay/balance/autoplay_help.html` (EN / 中文) in the browser: how to use auto-play, the
+    runs, replays, tuning, the analysis page, the command lines, and what to do when something is wrong.
+  - The battle editor builds `toms_game` with it (CMake `add_dependencies`), so F5 on `battle_editor` alone in Visual
+    Studio has the game beside it. When it is missing, a run says "the game program is not there … (build toms_game)"
+    and makes no folder (2026-12-14: a Debug editor without it made empty run folders).
+  - **Results (saved runs)**: tick and **Compare ticked** (what differs in yellow); **Replay selected**, or a double-click,
+    plays a run on the Replay tab; **Open folder** opens the selected run's folder (else the folder of all runs). A run's
+    state is Done, Running (its game is ours and going, or its files changed in the last 30 s), Did not start, or Stopped
+    (`cAutoPanel::f_State`).
+  - **Unfinished runs** (the owner, 2026-12-14): when the tab is shown, each run that did not start or stopped is offered
+    once a session: **Run again** (hidden, with its own `profile.json` and seed, so the same game to its end; the old
+    folder is removed), **Delete**, or **Keep**.
+  - The tab is in Chinese when the editor is (`tools/studio_common/i18n/zh_TW/battle_editor.json`).
+  - `battle_editor -platform offscreen --auto-tab-shot=[<mode>:]<png>` saves a picture of the tab (mode 0–3 = step 1).
 
 **In the game:** in the editor the game draws none of its own tools (`cGame::f_SetHostTools(false)`). In `toms_game`,
 F7 and F9 are switched off in `debug.json` (`f7AutoPlay`, `f9TunePause`: false). The code stays, so they can be switched

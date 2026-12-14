@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS auto-play: how to use it</title>
+<!-- Opened by the "?" button in the battle editor's Auto-play tab. Local only (docs/gameplay/34_AUTO_PLAY_AND_BALANCE.md). -->
+<style>
+  :root { --ink:#1d2330; --soft:#5a6474; --line:#d9dee6; --bg:#fbfcfd; --card:#ffffff; --accent:#2f6fd0; --code:#eef2f8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e4e8ef; --soft:#9aa5b5; --line:#343b48; --bg:#15181e; --card:#1c2028; --accent:#7aa7f0; --code:#262c37; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif; }
+  header { position:sticky; top:0; background:var(--card); border-bottom:1px solid var(--line); padding:10px 24px; display:flex; gap:16px; align-items:center; z-index:2; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  header button { border:1px solid var(--line); background:var(--bg); color:var(--ink); padding:4px 12px; border-radius:6px; cursor:pointer; font:inherit; }
+  header button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .wrap { display:flex; max-width:1180px; margin:0 auto; }
+  nav { width:230px; flex:none; padding:20px 0 20px 24px; position:sticky; top:52px; align-self:flex-start; max-height:calc(100vh - 52px); overflow:auto; }
+  nav a { display:block; color:var(--soft); text-decoration:none; padding:3px 0; font-size:14px; }
+  nav a:hover { color:var(--accent); }
+  main { flex:1; min-width:0; padding:8px 28px 60px; }
+  h2 { margin:34px 0 8px; font-size:20px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  h3 { margin:22px 0 6px; font-size:16px; }
+  p, li { max-width:820px; }
+  code, kbd { background:var(--code); border-radius:4px; padding:1px 5px; font:13px Consolas,monospace; }
+  kbd { border:1px solid var(--line); }
+  pre { background:var(--code); border-radius:6px; padding:10px 14px; overflow:auto; font:13px/1.5 Consolas,monospace; max-width:860px; }
+  table { border-collapse:collapse; margin:8px 0 14px; max-width:900px; }
+  th, td { border:1px solid var(--line); padding:5px 10px; text-align:left; vertical-align:top; font-size:14px; }
+  th { background:var(--code); }
+  .note { border-left:3px solid var(--accent); background:var(--card); padding:8px 14px; margin:12px 0; max-width:820px; }
+  .steps li { margin:4px 0; }
+  [data-lang] { display:none; }
+  body.en [data-lang="en"], body.zh [data-lang="zh"] { display:revert; }
+  @media (max-width:800px) { nav { display:none; } main { padding:8px 16px 40px; } }
+</style>
+</head>
+<body class="en">
+<header>
+  <h1><span data-lang="en">TOMS auto-play: how to use it</span><span data-lang="zh">TOMS 自動掛機：使用說明</span></h1>
+  <button id="b-en" onclick="f_Lang('en')">English</button>
+  <button id="b-zh" onclick="f_Lang('zh')">中文</button>
+</header>
+<div class="wrap">
+<nav>
+  <a href="#what"><span data-lang="en">1. What it is for</span><span data-lang="zh">1. 用途</span></a>
+  <a href="#quick"><span data-lang="en">2. Quick start</span><span data-lang="zh">2. 快速開始</span></a>
+  <a href="#settings"><span data-lang="en">3. The settings</span><span data-lang="zh">3. 設定</span></a>
+  <a href="#here"><span data-lang="en">4. Watch one player, here</span><span data-lang="zh">4. 在這裡看一個玩家</span></a>
+  <a href="#runs"><span data-lang="en">5. Many runs: hidden or in windows</span><span data-lang="zh">5. 多次掛機：隱藏或視窗</span></a>
+  <a href="#results"><span data-lang="en">6. Results and Compare</span><span data-lang="zh">6. 結果與比較</span></a>
+  <a href="#replay"><span data-lang="en">7. Replays</span><span data-lang="zh">7. 重播</span></a>
+  <a href="#tuning"><span data-lang="en">8. Tuning a monster</span><span data-lang="zh">8. 調整怪物</span></a>
+  <a href="#report"><span data-lang="en">9. The analysis page</span><span data-lang="zh">9. 分析網頁</span></a>
+  <a href="#cmd"><span data-lang="en">10. Command lines</span><span data-lang="zh">10. 命令列</span></a>
+  <a href="#trouble"><span data-lang="en">11. When something is wrong</span><span data-lang="zh">11. 出問題時</span></a>
+</nav>
+<main>
+
+<!-- ============================================================ 1 -->
+<h2 id="what"><span data-lang="en">1. What it is for</span><span data-lang="zh">1. 用途</span></h2>
+<div data-lang="en">
+<p>Auto-play lets the game play itself like a player of a chosen skill, so you can see how long the tower takes, where
+players die and which monsters are too hard, <b>before</b> anyone plays it. It is a tool for adjusting the game's
+numbers. Each run is recorded, so you can replay it, jump to any moment and look at a fight.</p>
+<p>Everything here is in the <b>battle editor</b> (<code>battle_editor.exe</code>): the <b>Auto-play</b>, <b>Replay</b>
+and <b>Tuning</b> tabs. Full design: <code>docs/gameplay/34_AUTO_PLAY_AND_BALANCE.md</code>.</p>
+</div>
+<div data-lang="zh">
+<p>自動掛機讓遊戲照某種程度的玩家自己玩，讓你在<b>真人玩之前</b>就看到：爬塔要多久、玩家會死在哪裡、哪些怪物太難。它是用來調整遊戲數值的工具。每次掛機都會被記錄，可以重播、跳到任何時間點、看任何一場戰鬥。</p>
+<p>這些都在<b>戰鬥編輯器</b>（<code>battle_editor.exe</code>）裡：<b>Auto-play</b>、<b>Replay</b> 和 <b>Tuning</b> 分頁。完整設計：<code>docs/gameplay/zh_TW/34_AUTO_PLAY_AND_BALANCE.md</code>。</p>
+</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="quick"><span data-lang="en">2. Quick start</span><span data-lang="zh">2. 快速開始</span></h2>
+<div data-lang="en">
+<p>The <b>Auto-play (F7)</b> tab asks four questions, top to bottom. Each answer changes the steps under it, and the
+Start button says exactly what it will do.</p>
+<table>
+<tr><th>Step</th><th>What you choose</th></tr>
+<tr><td><b>1. What do you want to do?</b></td><td>one of four (below)</td></tr>
+<tr><td><b>2. Which player?</b></td><td>a ready-made player, e.g. <code>average_70</code>; the line under it says what it means. <b>Change this player's settings...</b> opens its form (section 3).</td></tr>
+<tr><td><b>3. How fast? / How many runs? / Which players?</b></td><td>the game speed (watch here), the number of runs (many runs), or nothing to choose (every ready-made player)</td></tr>
+<tr><td><b>4. Start</b></td><td>the <b>▶ Start …</b> button, and <b>■ Stop</b></td></tr>
+</table>
+<table>
+<tr><th>Step 1 choice</th><th>What happens</th><th>Saved?</th></tr>
+<tr><td><b>Watch one player play, here</b></td><td><b>one</b> game in the editor's game view on the left (section 4)</td><td>no</td></tr>
+<tr><td><b>Measure: many runs, hidden (fastest)</b> (the default)</td><td>N games at once, each a separate hidden program with its own seed, nothing drawn (section 5)</td><td>yes, in Results</td></tr>
+<tr><td><b>Watch many runs, each in its own window</b></td><td>the same, but each game in its own silent window that closes at its end</td><td>yes, in Results</td></tr>
+<tr><td><b>Compare every ready-made player, once each</b></td><td>one hidden run of each player in <code>autoplay.json</code></td><td>yes, in Results</td></tr>
+</table>
+<p>A first try: choose <b>Measure</b>, player <code>average_70</code>, <b>Runs: 3</b>, press <b>▶ Start 3 hidden run(s) of
+average_70 (seeds 1-3)</b>. Wait about 10–20 s (the line under Start counts the runs still going). They appear in
+<b>Results</b>: tick two or more and press <b>Compare ticked</b>, or double-click one to replay it.</p>
+</div>
+<div data-lang="zh">
+<p><b>自動掛機 (F7)</b> 分頁由上而下問四個問題。每個答案會改變它下面的步驟，「開始」按鈕會寫清楚它要做什麼。</p>
+<table>
+<tr><th>步驟</th><th>你要選的</th></tr>
+<tr><td><b>1. 你想做什麼？</b></td><td>四選一（見下表）</td></tr>
+<tr><td><b>2. 哪一種玩家？</b></td><td>一個現成的玩家，例如 <code>average_70</code>；下面那行說明它的意思。<b>修改這個玩家的設定...</b> 打開它的表格（第 3 節）。</td></tr>
+<tr><td><b>3. 多快？／跑幾次？／哪些玩家？</b></td><td>遊戲速度（在這裡看）、掛機次數（多次掛機），或不用選（所有現成玩家）</td></tr>
+<tr><td><b>4. 開始</b></td><td><b>▶ 開始…</b> 按鈕和 <b>■ 停止</b></td></tr>
+</table>
+<table>
+<tr><th>步驟 1 的選項</th><th>會怎樣</th><th>會存起來？</th></tr>
+<tr><td><b>在這裡看一個玩家玩</b></td><td>在左邊編輯器的遊戲畫面跑<b>一個</b>遊戲（第 4 節）</td><td>不會</td></tr>
+<tr><td><b>量測：多次掛機，隱藏執行（最快）</b>（預設）</td><td>同時跑 N 個遊戲，每個是獨立的隱藏程式、用自己的種子，不畫畫面（第 5 節）</td><td>會，在結果裡</td></tr>
+<tr><td><b>看多次掛機，每個在自己的視窗</b></td><td>一樣，但每個遊戲在自己的無聲視窗裡，結束時自己關閉</td><td>會，在結果裡</td></tr>
+<tr><td><b>比較所有現成的玩家，各跑一次</b></td><td><code>autoplay.json</code> 裡每個玩家各隱藏跑一次</td><td>會，在結果裡</td></tr>
+</table>
+<p>第一次試用：選<b>量測</b>，玩家 <code>average_70</code>，<b>次數：3</b>，按 <b>▶ 開始隱藏跑 average_70 共 3 次（種子 1-3）</b>。等大約 10–20 秒（「開始」下面那行會數還有幾個在跑）。它們會出現在<b>結果</b>裡：勾兩個以上按<b>比較勾選的</b>，或雙擊一個來重播。</p>
+</div>
+
+<!-- ============================================================ 3 -->
+<h2 id="settings"><span data-lang="en">3. The settings</span><span data-lang="zh">3. 設定</span></h2>
+<div data-lang="en">
+<p>Step 2's list holds <b>(the defaults)</b> and the ready-made players from <code>assets/data/autoplay.json</code>:
+<code>beginner_50</code>, <code>novice_60</code>, <code>average_70</code>, <code>skilled_80</code>, <code>expert_90</code>,
+<code>master_100</code> and <code>ramp_50_70</code> (starts at 50 % and gets better). <b>Change this player's
+settings...</b> shows the form: a change is used for the next start only; the file is not changed. Each run writes the
+settings it used into its folder.</p>
+</div>
+<div data-lang="zh">
+<p>步驟 2 的清單有<b>（預設值）</b>和 <code>assets/data/autoplay.json</code> 裡現成的玩家：<code>beginner_50</code>、<code>novice_60</code>、<code>average_70</code>、<code>skilled_80</code>、<code>expert_90</code>、<code>master_100</code> 和 <code>ramp_50_70</code>（從 50% 開始越玩越好）。<b>修改這個玩家的設定...</b> 顯示表格：修改只用於下一次開始；檔案本身不會被改。每次掛機會把它用的設定寫進自己的資料夾。</p>
+</div>
+<table data-lang="en">
+<tr><th>Field</th><th>Meaning</th><th>Default</th></tr>
+<tr><td><code>success</code></td><td>the chance each battle command is done right (an attack's play, a guard, a dodge)</td><td>0.7</td></tr>
+<tr><td><code>successRamp</code></td><td><code>[{"floor": 8, "success": 0.6}, ...]</code>: the success from that floor on</td><td>—</td></tr>
+<tr><td><code>thinkMs</code></td><td>its reaction time before each decision, answer and attack</td><td>400</td></tr>
+<tr><td><code>playMs</code></td><td>how long an attack's play takes (a bow's pull, the sword's cuts); the monsters' clocks run meanwhile</td><td>1000</td></tr>
+<tr><td><code>stepMs</code></td><td>walking pace per tile</td><td>110</td></tr>
+<tr><td><code>detour</code></td><td>the chance it goes for a monster it can reach safely (0 = only those in its way)</td><td>0.6</td></tr>
+<tr><td><code>loot</code></td><td>the same for an item</td><td>0.9</td></tr>
+<tr><td><code>detourSteps</code></td><td>how far it walks for one, then its larger tries when stuck</td><td>12, 20, 50</td></tr>
+<tr><td><code>retries</code></td><td>failed tries at each limit before the next</td><td>5</td></tr>
+<tr><td><code>itemUse</code></td><td><code>never</code>; <code>lowHp</code> (a potion under <code>hpBelow</code>); <code>always</code> (also before a hard fight)</td><td>lowHp</td></tr>
+<tr><td><code>hpBelow</code></td><td>the <code>lowHp</code> line, a share of max HP</td><td>0.35</td></tr>
+<tr><td><code>openGates</code></td><td>gates an event opens count as open</td><td>false</td></tr>
+<tr><td><code>grant</code></td><td><code>{"flags": [...], "items": [...]}</code> given at the start</td><td>{}</td></tr>
+<tr><td><code>stopOnDeath</code></td><td>a lost fight ends the run</td><td>true</td></tr>
+<tr><td><code>maxMinutes</code></td><td>the most game time</td><td>600</td></tr>
+<tr><td><code>stopAt</code></td><td>a floor id: stop on reaching it (e.g. <code>F06</code>)</td><td>—</td></tr>
+<tr><td><code>seed</code></td><td>the dice: the same seed and settings give the same run</td><td>1</td></tr>
+<tr><td><code>speed</code></td><td>game updates per frame when watching here (step 3's <b>Game speed</b>; hidden runs use 8)</td><td>1</td></tr>
+</table>
+<table data-lang="zh">
+<tr><th>欄位</th><th>意思</th><th>預設</th></tr>
+<tr><td><code>success</code></td><td>每個戰鬥指令做對的機率（攻擊的操作、防禦、閃避）</td><td>0.7</td></tr>
+<tr><td><code>successRamp</code></td><td><code>[{"floor": 8, "success": 0.6}, ...]</code>：從那層起的成功率</td><td>—</td></tr>
+<tr><td><code>thinkMs</code></td><td>每次決定、回答和攻擊前的反應時間</td><td>400</td></tr>
+<tr><td><code>playMs</code></td><td>攻擊操作花的時間（拉弓、揮劍）；這段時間怪物的計時照跑</td><td>1000</td></tr>
+<tr><td><code>stepMs</code></td><td>每格的走路速度</td><td>110</td></tr>
+<tr><td><code>detour</code></td><td>去打一隻能安全到達的怪物的機率（0 = 只打擋路的）</td><td>0.6</td></tr>
+<tr><td><code>loot</code></td><td>撿道具的同樣機率</td><td>0.9</td></tr>
+<tr><td><code>detourSteps</code></td><td>為一個目標願意走多遠，卡住時再放寬</td><td>12, 20, 50</td></tr>
+<tr><td><code>retries</code></td><td>每個距離失敗幾次後換下一個</td><td>5</td></tr>
+<tr><td><code>itemUse</code></td><td><code>never</code>；<code>lowHp</code>（低於 <code>hpBelow</code> 喝藥）；<code>always</code>（難的戰鬥前也喝）</td><td>lowHp</td></tr>
+<tr><td><code>hpBelow</code></td><td><code>lowHp</code> 的線，最大 HP 的比例</td><td>0.35</td></tr>
+<tr><td><code>openGates</code></td><td>事件才會開的門當作已開</td><td>false</td></tr>
+<tr><td><code>grant</code></td><td>開始時給的 <code>{"flags": [...], "items": [...]}</code></td><td>{}</td></tr>
+<tr><td><code>stopOnDeath</code></td><td>輸一場戰鬥就結束</td><td>true</td></tr>
+<tr><td><code>maxMinutes</code></td><td>最多的遊戲時間</td><td>600</td></tr>
+<tr><td><code>stopAt</code></td><td>樓層 id：到達就停（例如 <code>F06</code>）</td><td>—</td></tr>
+<tr><td><code>seed</code></td><td>骰子：同樣的種子和設定跑出同樣的結果</td><td>1</td></tr>
+<tr><td><code>speed</code></td><td>在這裡看時每格跑幾次遊戲更新（步驟 3 的<b>遊戲速度</b>；隱藏掛機用 8）</td><td>1</td></tr>
+</table>
+
+<!-- ============================================================ 4 -->
+<h2 id="here"><span data-lang="en">4. Watch one player play, here</span><span data-lang="zh">4. 在這裡看一個玩家玩</span></h2>
+<div data-lang="en">
+<p>Step 1 <b>Watch one player play, here</b>, then <b>▶ Start: watch &lt;player&gt; play here</b>: a new game in the
+editor's game view (on the left), played by auto-play with step 2's settings. It is always <b>one</b> game: there is no
+number of runs in this mode. Step 3's <b>Game speed</b> (x1–x16) can change while it plays; <b>■ Stop watching</b> ends
+it. The line under Start shows the floor, fights, highest floor, game time and what it is going for; the box below is
+its log. Nothing is saved: use it to see how the player behaves.</p>
+</div>
+<div data-lang="zh">
+<p>步驟 1 選<b>在這裡看一個玩家玩</b>，再按 <b>▶ 開始：在這裡看 &lt;玩家&gt; 玩</b>：在編輯器左邊的遊戲畫面開一個新遊戲，用步驟 2 的設定自動玩。永遠只有<b>一個</b>遊戲：這個模式沒有次數。步驟 3 的<b>遊戲速度</b>（x1–x16）玩的時候可以改；<b>■ 停止觀看</b> 結束。「開始」下面那行顯示所在樓層、戰鬥數、最高樓層、遊戲時間和它正要做什麼；下面的框是它的紀錄。不會存檔：用來看玩家怎麼行動。</p>
+</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="runs"><span data-lang="en">5. Many runs: hidden or in windows</span><span data-lang="zh">5. 多次掛機：隱藏或視窗</span></h2>
+<div data-lang="en">
+<p>Step 3's <b>Runs</b> sets how many runs one Start makes. They all start at once, each its own game program, with seeds
+<code>seed</code>, <code>seed+1</code>, … so they differ (the line under it lists the seeds).</p>
+<table>
+<tr><th>Step 1</th><th>What happens</th><th>Use it for</th></tr>
+<tr><td><b>Measure: many runs, hidden</b></td><td>each run is hidden and draws nothing: the fastest (a climb in about 10–20 s)</td><td>numbers: many runs, many seeds</td></tr>
+<tr><td><b>Watch many runs, each in its own window</b></td><td>each run plays in its own game window, drawn, silent, and closes itself at the end; slower</td><td>seeing several players at once</td></tr>
+<tr><td><b>Compare every ready-made player</b></td><td>one hidden run of each ready-made player</td><td>the skill levels side by side</td></tr>
+</table>
+<p><b>■ Stop all runs</b> ends every run still going. The editor can be closed while hidden runs go on; they still finish and are saved.
+Each run gets a folder in <code>log/autoplay/</code> named <code>&lt;date_time&gt;_&lt;n&gt;_&lt;name&gt;</code> with
+<code>run.sqlite</code> (the record), <code>result.json</code>, <code>run.txt</code> (readable log) and <code>run.log</code>
+(the program's console). Its game uses its own save folder: your saves are never touched.</p>
+<div class="note">The record also holds a <b>saved state every 5 game minutes</b>, so replays can jump anywhere quickly (section 7).</div>
+</div>
+<div data-lang="zh">
+<p>步驟 3 的<b>次數</b>設定按一次「開始」開幾個掛機。它們同時開始，每個是自己的遊戲程式，種子是 <code>seed</code>、<code>seed+1</code>……所以結果不同（下面那行列出種子）。</p>
+<table>
+<tr><th>步驟 1</th><th>會怎樣</th><th>用途</th></tr>
+<tr><td><b>量測：多次掛機，隱藏執行</b></td><td>每個掛機隱藏、不畫任何東西：最快（爬塔約 10–20 秒）</td><td>看數字：很多次、很多種子</td></tr>
+<tr><td><b>看多次掛機，每個在自己的視窗</b></td><td>每個掛機在自己的遊戲視窗裡玩，有畫面、沒聲音，結束時自己關；比較慢</td><td>同時看好幾個玩家</td></tr>
+<tr><td><b>比較所有現成的玩家</b></td><td>每個現成玩家各隱藏跑一次</td><td>並排看各種程度</td></tr>
+</table>
+<p><b>■ 停止所有掛機</b> 停掉所有還在跑的。隱藏掛機在跑時可以關掉編輯器；它們照樣會跑完並存起來。每次掛機在 <code>log/autoplay/</code> 有一個資料夾 <code>&lt;日期_時間&gt;_&lt;n&gt;_&lt;名字&gt;</code>，裡面有 <code>run.sqlite</code>（紀錄）、<code>result.json</code>、<code>run.txt</code>（可讀的紀錄）和 <code>run.log</code>（程式的輸出）。它的遊戲用自己的存檔資料夾：你的存檔不會被動到。</p>
+<div class="note">紀錄裡也有<b>每 5 分鐘遊戲時間存一次的狀態</b>，所以重播能快速跳到任何地方（第 7 節）。</div>
+</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="results"><span data-lang="en">6. Results and Compare</span><span data-lang="zh">6. 結果與比較</span></h2>
+<div data-lang="en">
+<p>The <b>Results</b> table lists every run folder, newest first: its success and detour, game time, top floor, level,
+fights, deaths and how it stopped (an ending, dead on a floor, stuck, a time limit, reached <code>stopAt</code>, stopped
+by hand). It reads the folder again when a run ends; <b>Read again</b> does it by hand.</p>
+<ul>
+  <li><b>Compare ticked</b>: tick two or more runs; a table shows them side by side, what differs in yellow.</li>
+  <li><b>Replay selected</b> or a double-click: plays that run in the <b>Replay</b> tab.</li>
+  <li><b>Open folder</b>: opens the selected run's folder in Explorer (its record, result and logs), or the folder of all runs when none is selected.</li>
+</ul>
+<h3>Runs that did not finish</h3>
+<p>When you open the tab, each run that is "(did not start)" or "(stopped)" is offered once in a box:
+<b>Run again</b> starts each again, hidden, with its own settings and seed, so it plays the same game to its end, and
+removes its old folder; <b>Delete</b> removes their folders; <b>Keep</b> changes nothing (you are not asked about them
+again until the editor starts again). A run that is still going is never offered.</p>
+</div>
+<div data-lang="zh">
+<p><b>Results</b> 表列出所有掛機資料夾，新的在上面：成功率和繞路率、遊戲時間、最高樓層、等級、戰鬥數、死亡數，以及怎麼停的（結局、死在某層、卡住、時間到、到達 <code>stopAt</code>、手動停止）。掛機結束時會重新讀取；<b>Read again</b> 手動重讀。</p>
+<ul>
+  <li><b>Compare ticked</b>：勾兩個以上的掛機；表格並排顯示，不同的地方是黃色。</li>
+  <li><b>Replay selected</b> 或雙擊：在 <b>Replay</b> 分頁播放那次掛機。</li>
+  <li><b>開啟資料夾</b>：用檔案總管打開選取的掛機的資料夾（紀錄、結果和記錄檔）；沒選的話打開所有掛機的資料夾。</li>
+</ul>
+<h3>沒跑完的掛機</h3>
+<p>打開這個分頁時，每個「（沒有開始）」或「（已中止）」的掛機會在一個對話框裡問一次：<b>重新跑</b>讓每個用自己的設定和種子重新隱藏執行，所以會玩出同樣的遊戲並跑到結束，並刪掉舊資料夾；<b>刪除</b>刪掉它們的資料夾；<b>保留</b>什麼都不改（直到編輯器下次啟動前不會再問）。還在跑的掛機不會被問。</p>
+</div>
+
+<!-- ============================================================ 7 -->
+<h2 id="replay"><span data-lang="en">7. Replays</span><span data-lang="zh">7. 重播</span></h2>
+<div data-lang="en">
+<p>The <b>Replay</b> tab lists the runs of a folder (<b>Choose folder...</b>; <b>Read again</b>). Double-click one or press
+<b>▶ Play</b>. The game view plays the run again exactly as it went, with a bar under it:</p>
+<ul>
+  <li><b>Play / pause</b>, a <b>speed</b> slider (x0.5 to x16) and its buttons, <b>Stop replay</b>.</li>
+  <li><b>The timeline</b>: floor names and marks (fights, deaths, floors). Click or drag the playhead and let go to jump there.</li>
+  <li><b>A jump</b> runs off screen behind a waiting circle, without sound or drawing. It starts from the last saved state
+    before the moment you picked, so any jump takes well under a second. An old record without saved states makes
+    its own as it plays, so after the first long jump the others are quick too.</li>
+  <li>If the game goes another way than the record (the data changed since the run), the bar says where, and offers
+    <b>Go on with the record anyway</b> or <b>The pilot plays on from here</b>.</li>
+</ul>
+<p>In the game itself (<code>toms_game</code>): <code>tools\balance\replay.cmd</code> opens the same list.
+Keys there: <kbd>Space</kbd> play/pause, <kbd>←</kbd>/<kbd>→</kbd> previous/next floor, <kbd>+</kbd>/<kbd>−</kbd> speed.</p>
+<div class="note">The sound and music during a replay may not match the moment after a jump. That is expected: replays are for adjusting the numbers.</div>
+</div>
+<div data-lang="zh">
+<p><b>Replay</b> 分頁列出一個資料夾裡的掛機（<b>Choose folder...</b>；<b>Read again</b>）。雙擊一個或按 <b>▶ Play</b>。遊戲畫面照紀錄一模一樣地重播，下方有一條控制列：</p>
+<ul>
+  <li><b>播放 / 暫停</b>、<b>速度</b>滑桿（x0.5 到 x16）和按鈕、<b>Stop replay</b>。</li>
+  <li><b>時間軸</b>：樓層名和標記（戰鬥、死亡、樓層）。點或拖動播放頭，放開就跳過去。</li>
+  <li><b>跳轉</b>在畫面外、等待圓圈後面完成，沒有聲音也不畫。它從你選的時間之前最近的存好狀態開始，所以任何跳轉都不到一秒。沒有存好狀態的舊紀錄會邊播邊自己做，所以第一次長跳轉之後，其他的也很快。</li>
+  <li>如果遊戲走得和紀錄不一樣（掛機之後資料改過），控制列會說在哪裡，並提供 <b>Go on with the record anyway</b>（照紀錄繼續）或 <b>The pilot plays on from here</b>（從這裡由自動玩家接手）。</li>
+</ul>
+<p>在遊戲本身（<code>toms_game</code>）：<code>tools\balance\replay.cmd</code> 打開同樣的清單。按鍵：<kbd>Space</kbd> 播放/暫停，<kbd>←</kbd>/<kbd>→</kbd> 上一層/下一層，<kbd>+</kbd>/<kbd>−</kbd> 速度。</p>
+<div class="note">跳轉之後，重播時的聲音和音樂可能和當下不符。這是正常的：重播是用來調數值的。</div>
+</div>
+
+<!-- ============================================================ 8 -->
+<h2 id="tuning"><span data-lang="en">8. Tuning a monster</span><span data-lang="zh">8. 調整怪物</span></h2>
+<div data-lang="en">
+<p>During any fight in the game view (a replay, watching one player here, or your own play), the <b>Tuning</b> tab (<kbd>F9</kbd>)
+shows the fight's monsters: HP, ATK, DEF, EXP, gold, attack interval, evasion, DEX, INT and resistances.
+<b>Pause the fight</b> stops it while you edit. <b>Apply to this fight</b> tries the numbers now;
+<b>Save to enemies.json</b> writes them into the game data (its layout kept) and adds a line to
+<code>docs/gameplay/balance/adjustableParameters.json</code>; <b>Reset</b> takes back what is not saved.</p>
+</div>
+<div data-lang="zh">
+<p>遊戲畫面中的任何戰鬥（重播、在這裡看一個玩家玩，或你自己玩），<b>Tuning</b> 分頁（<kbd>F9</kbd>）顯示這場戰鬥的怪物：HP、ATK、DEF、EXP、金幣、攻擊間隔、閃避、DEX、INT 和抗性。<b>Pause the fight</b> 讓戰鬥在你修改時停住。<b>Apply to this fight</b> 立刻試用數值；<b>Save to enemies.json</b> 寫進遊戲資料（保留排版）並在 <code>docs/gameplay/balance/adjustableParameters.json</code> 加一行；<b>Reset</b> 取消還沒存的修改。</p>
+</div>
+
+<!-- ============================================================ 9 -->
+<h2 id="report"><span data-lang="en">9. The analysis page</span><span data-lang="zh">9. 分析網頁</span></h2>
+<div data-lang="en">
+<p>For the whole picture over many runs, run every ready-made player with several seeds and build the page:</p>
+<pre>python tools/balance/run_profiles.py --seeds 1-3
+python tools/balance/make_autoplay_report.py</pre>
+<p>(or double-click <code>tools\balance\run_profiles.cmd</code>). Open <code>log/autoplay/report.html</code>: time per
+floor, level against the target line, deaths, every monster with flags when it is over its target
+(<code>assets/data/balance_targets.json</code>), and each run's log with a filter. English / 中文 at the top.</p>
+</div>
+<div data-lang="zh">
+<p>要看很多次掛機的整體情況，就用幾個種子跑全部現成玩家，再做網頁：</p>
+<pre>python tools/balance/run_profiles.py --seeds 1-3
+python tools/balance/make_autoplay_report.py</pre>
+<p>（或雙擊 <code>tools\balance\run_profiles.cmd</code>）。打開 <code>log/autoplay/report.html</code>：每層的時間、等級和目標線的比較、死亡、每隻怪物（超過 <code>assets/data/balance_targets.json</code> 目標時會標出），以及每次掛機可篩選的紀錄。上方可切換 English / 中文。</p>
+</div>
+
+<!-- ============================================================ 10 -->
+<h2 id="cmd"><span data-lang="en">10. Command lines</span><span data-lang="zh">10. 命令列</span></h2>
+<table data-lang="en">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>toms_game --sim --autoplay=&lt;profile.json&gt; --autoplay-out=&lt;folder&gt;</code></td><td>one hidden run (<code>--sim-seed=N</code> for another seed)</td></tr>
+<tr><td><code>toms_game --autoplay-quit --autoplay=… --autoplay-out=…</code></td><td>one shown run that closes at its end</td></tr>
+<tr><td><code>toms_game --replay=&lt;run folder&gt;</code></td><td>replay a run (a folder of runs: the list)</td></tr>
+<tr><td><code>toms_game --replay=&lt;run&gt; --replay-at=45:00</code></td><td>replay, starting with a jump (a list such as <code>45:00,20:00</code>: one jump after another)</td></tr>
+<tr><td><code>toms_game --replay-check=&lt;run&gt;</code></td><td>check the game still goes the same way as the record, its saved states included (exit 4 if not)</td></tr>
+<tr><td><code>toms_game --replay-check-states=&lt;run&gt;</code></td><td>the same from each saved state in turn</td></tr>
+<tr><td><code>battle_editor --replay=&lt;run&gt;</code></td><td>open the editor on a replay</td></tr>
+</table>
+<table data-lang="zh">
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>toms_game --sim --autoplay=&lt;profile.json&gt; --autoplay-out=&lt;資料夾&gt;</code></td><td>隱藏跑一次（<code>--sim-seed=N</code> 換種子）</td></tr>
+<tr><td><code>toms_game --autoplay-quit --autoplay=… --autoplay-out=…</code></td><td>顯示跑一次，結束時關閉</td></tr>
+<tr><td><code>toms_game --replay=&lt;掛機資料夾&gt;</code></td><td>重播一次掛機（給一個放掛機的資料夾：顯示清單）</td></tr>
+<tr><td><code>toms_game --replay=&lt;掛機&gt; --replay-at=45:00</code></td><td>重播並先跳到那裡（像 <code>45:00,20:00</code> 的清單：一個接一個跳）</td></tr>
+<tr><td><code>toms_game --replay-check=&lt;掛機&gt;</code></td><td>檢查遊戲是否仍和紀錄走得一樣，包括存好的狀態（不一樣就 exit 4）</td></tr>
+<tr><td><code>toms_game --replay-check-states=&lt;掛機&gt;</code></td><td>從每個存好的狀態各檢查一次</td></tr>
+<tr><td><code>battle_editor --replay=&lt;掛機&gt;</code></td><td>用重播打開編輯器</td></tr>
+</table>
+
+<!-- ============================================================ 11 -->
+<h2 id="trouble"><span data-lang="en">11. When something is wrong</span><span data-lang="zh">11. 出問題時</span></h2>
+<table data-lang="en">
+<tr><th>You see</th><th>Why, and what to do</th></tr>
+<tr><td>"the game program is not there … (build toms_game)"</td><td>the editor starts <code>toms_game.exe</code> from its own folder. Build the whole project (<code>tools\build.cmd</code>), or build <code>toms_game</code> in the same Visual Studio configuration.</td></tr>
+<tr><td>"… ended with N (see run.log in its folder)"</td><td>the run's game stopped with an error: read <code>run.log</code> in that run's folder.</td></tr>
+<tr><td>"(did not start)"</td><td>its game never began (for example no <code>toms_game.exe</code> beside the editor): read <code>run.log</code> in its folder. Opening the tab offers <b>Run again</b>, <b>Delete</b> or <b>Keep</b> for it.</td></tr>
+<tr><td>"(stopped)"</td><td>its game ended without a result: closed, <b>■ Stop all runs</b>, or a crash (its <code>run.log</code> then shows <code>[crash]</code> lines with where). Opening the tab offers to run it again or delete it.</td></tr>
+<tr><td>A run stays "(running)" for minutes</td><td>"(running)" means its game is still going (or its record was written in the last 30 s). A long climb at low success takes a while; <b>■ Stop all runs</b> ends it. <code>maxMinutes</code> and <code>stopAt</code> make runs shorter.</td></tr>
+<tr><td>"stuck: nothing new for 10 minutes"</td><td>the player found no way on; replay it and jump to the end to see where.</td></tr>
+<tr><td>The replay "went another way"</td><td>the data changed since the run was made; make new runs for the new numbers.</td></tr>
+</table>
+<table data-lang="zh">
+<tr><th>你看到</th><th>原因和做法</th></tr>
+<tr><td>「the game program is not there … (build toms_game)」</td><td>編輯器從自己的資料夾啟動 <code>toms_game.exe</code>。建置整個專案（<code>tools\build.cmd</code>），或在同一個 Visual Studio 設定裡建置 <code>toms_game</code>。</td></tr>
+<tr><td>「… ended with N (see run.log in its folder)」</td><td>那次掛機的遊戲出錯停了：看那個資料夾裡的 <code>run.log</code>。</td></tr>
+<tr><td>「（沒有開始）」</td><td>它的遊戲根本沒開始（例如編輯器旁邊沒有 <code>toms_game.exe</code>）：看它資料夾裡的 <code>run.log</code>。打開分頁時會問要<b>重新跑</b>、<b>刪除</b>還是<b>保留</b>。</td></tr>
+<tr><td>「（已中止）」</td><td>它的遊戲沒有結果就結束了：被關掉、按了 <b>■ 停止所有掛機</b>，或當機（這時 <code>run.log</code> 會有寫出位置的 <code>[crash]</code> 行）。打開分頁時會問要重新跑還是刪除。</td></tr>
+<tr><td>某次掛機好幾分鐘都是「（執行中）」</td><td>「（執行中）」表示它的遊戲還在跑（或紀錄在 30 秒內寫過）。低成功率的長爬塔要一陣子；<b>■ 停止所有掛機</b> 停掉。<code>maxMinutes</code> 和 <code>stopAt</code> 讓掛機短一點。</td></tr>
+<tr><td>「stuck: nothing new for 10 minutes」</td><td>玩家找不到路繼續；重播並跳到最後看在哪裡。</td></tr>
+<tr><td>重播「went another way」</td><td>掛機之後資料改過；為新的數值跑新的掛機。</td></tr>
+</table>
+
+</main>
+</div>
+<script>
+function f_Lang(l_strLang) {
+  document.body.className = l_strLang;
+  document.documentElement.lang = l_strLang === 'zh' ? 'zh-Hant' : 'en';
+  document.getElementById('b-en').classList.toggle('on', l_strLang === 'en');
+  document.getElementById('b-zh').classList.toggle('on', l_strLang === 'zh');
+  try { localStorage.setItem('toms_help_lang', l_strLang); } catch (e) {}
+}
+(function () {
+  let l_strLang = null;
+  try { l_strLang = localStorage.getItem('toms_help_lang'); } catch (e) {}
+  if (!l_strLang) l_strLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  f_Lang(l_strLang);
+})();
+</script>
+</body>
+</html>
