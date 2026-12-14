@@ -79,6 +79,7 @@ void cMiniMap::f_Draw(cIRenderer* l_pRen, const sMiniMapFrame& l_oF) {
 void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
     l_vOut.clear();
     m_iMarks = 0;
+    m_iQuestMarks = 0;
     const sStage* l_pSt = l_oF.m_pStage;
     if (!m_bOn || !l_pSt || l_pSt->m_iWidth <= 0 || l_pSt->m_iHeight <= 0) return;
     const sStage& l_oSt = *l_pSt;
@@ -142,6 +143,7 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
         }
     // every monster, item, person and event: a question mark (what it is stays to be found)
     static const char* const l_arrQ[7] = {".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."};
+    static const char* const l_arrBang[7] = {"..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."};
     for (size_t l_nE = 0; l_nE < l_oSt.m_vEntities.size(); l_nE++) {
         const sEntity& l_oE = l_oSt.m_vEntities[l_nE];
         if (l_oE.m_bConsumed) continue;
@@ -150,15 +152,18 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
         if (l_oE.m_strKind.rfind(key_prefix::g_pszCage, 0) == 0) continue;   // (a cage's bars: its villager is the mark)
         const int l_iX = l_oE.m_iX + (std::max(1, l_oE.m_oFp.m_iW) - 1) / 2, l_iY = l_oE.m_iY + (std::max(1, l_oE.m_oFp.m_iH) - 1) / 2;
         // a monster whose behaviour says "miniMap": "always" (one carrying treasure, docs/gameplay/31): in range even unseen
-        const bool l_bAlways = l_oF.m_fnAlwaysShown && l_oF.m_fnAlwaysShown((int)l_nE);
+        const bool l_bQuest = l_oF.m_fnQuestTarget && l_oF.m_fnQuestTarget((int)l_nE);
+        const bool l_bAlways = l_bQuest || (l_oF.m_fnAlwaysShown && l_oF.m_fnAlwaysShown((int)l_nE));
         if (!(l_bAlways ? l_fnOnMap(l_iX, l_iY) : l_fnIn(l_iX, l_iY))) continue;
         const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY), l_fU = l_fC / 9.0f;
         l_fnSolid(l_fX + l_fU, l_fY + l_fU, l_fC - 2.0f * l_fU, l_fC - 2.0f * l_fU, 0.02f, 0.012f, 0.004f, l_fA);   // its plate
+        const char* const* l_pMark = l_bQuest ? l_arrBang : l_arrQ;   // a quest's monster: "!" in red gold
         for (int l_iRow = 0; l_iRow < 7; l_iRow++)
             for (int l_iCol = 0; l_iCol < 5; l_iCol++)
-                if (l_arrQ[l_iRow][l_iCol] == '#')
-                    l_fnSolid(l_fX + (2.0f + (float)l_iCol) * l_fU, l_fY + (1.0f + (float)l_iRow) * l_fU, l_fU, l_fU, 1.0f, 0.85f, 0.35f, l_fA);
+                if (l_pMark[l_iRow][l_iCol] == '#')
+                    l_fnSolid(l_fX + (2.0f + (float)l_iCol) * l_fU, l_fY + (1.0f + (float)l_iRow) * l_fU, l_fU, l_fU, 1.0f, l_bQuest ? 0.45f : 0.85f, l_bQuest ? 0.2f : 0.35f, l_fA);
         m_iMarks++;
+        if (l_bQuest) m_iQuestMarks++;
     }
     // the hero, in the middle: his way in first person, a dot from above
     const float l_fHx = l_fnCellX(l_iHx), l_fHy = l_fnCellY(l_iHy);

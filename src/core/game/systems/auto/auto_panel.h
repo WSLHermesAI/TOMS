@@ -84,6 +84,8 @@ private:
     std::vector<sAutoRunRow> m_vRuns;
     std::set<std::string> m_setTicked;   // folders ticked for the comparison
     std::string m_strOpen;               // the folder whose floors show
+    std::string m_strAssets;             // the frame's asset folder (a replay is started on it too)
+    std::string m_strReplayMsg;          // the Replay button's answer
     int m_iLastRunning = 0;
     bool m_bScanned = false;
     std::function<void(const sAutoProfile&)> m_fnStart;

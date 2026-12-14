@@ -17,6 +17,23 @@
       "miniMap": "always",
       "carry": "chest",
       "hop": 0.12
+    },
+    "treasureRun": {
+      "type": "runAway",
+      "_what": "The treasure monster (docs/gameplay/34 §8): runAway over the whole floor, quicker to flee and slower to tire; shown on the mini map always.",
+      "areaRadius": 12,
+      "wanderStepMs": 520,
+      "pauseMs": [600, 1800],
+      "fleeWithin": 5,
+      "fleeStepMs": 170,
+      "fleeAtLeastMs": 1800,
+      "calmBeyond": 8,
+      "tiredAfterMs": 6500,
+      "restMs": 1600,
+      "newHome": true,
+      "miniMap": "always",
+      "carry": "chest",
+      "hop": 0.14
     }
   }
 }

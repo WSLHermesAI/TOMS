@@ -93,11 +93,12 @@ void cGame::f_WireMissionEvents() {
     // listen(), not subscribe(): the global bus outlives this Game (the editor restarts the game for every scenario),
     // so the handlers must go with it -- busSubs_ removes them when the Game is destroyed.
     m_vBusSubs.clear();   // loadAssets again on the same Game: never twice
+    m_oWalkView.f_SetQuestTargetAsk([this](const std::string& l_strEnemy) { return m_oStory.f_QuestTarget(l_strEnemy); });   // the mini map's "!"
     m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sEnemyDefeated>([this](const toms::sEnemyDefeated& l_oE) {
-        m_oStory.f_MissionProgress("defeat", l_oE.m_strEnemyId);
+        m_oStory.f_MissionProgress(toms::mission::g_pszDefeat, l_oE.m_strEnemyId);
     }));
     m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sItemCollected>([this](const toms::sItemCollected& l_oE) {
-        m_oStory.f_MissionProgress("collect", l_oE.m_strItemId);
+        m_oStory.f_MissionProgress(toms::mission::g_pszCollect, l_oE.m_strItemId);
     }));
 }
 

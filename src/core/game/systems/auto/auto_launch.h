@@ -26,6 +26,12 @@ public:
     // A new folder under l_strRoot for these settings (its profile.json written into it), and the game started on it.
     // l_strAssets: the asset folder the game runs from ("" the default). False: l_strErr says why.
     bool f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr);
+    // A run's record played back (docs/gameplay/34 §6): the game started again, in its own window, on `--replay=<folder>`
+    // (its own save folder: <folder>/replay_save). It is not one of the jobs: it closes when the person closes it.
+    // A folder of runs (no run.sqlite in it): the game opens the list of its runs (cReplayBrowser, §6.5).
+    static bool f_LaunchReplay(const std::string& l_strRunDir, const std::string& l_strAssets, std::string& l_strErr);
+    // The game program the runs start ("" this program: the game itself). The battle editor names toms_game.exe.
+    static void f_SetGameExe(const std::string& l_strExe);
     void f_Poll();                                    // which runs ended (and how)
     int f_Running() const;
     const std::vector<sAutoJob>& f_Jobs() const { return m_vJobs; }

@@ -49,6 +49,7 @@ struct sEntity {
     // stage file's) for its saved status, so a monster beaten after running away stays beaten.
     std::string m_strBehavior;
     int m_iHomeX = -1, m_iHomeY = -1;
+    bool m_bChallenge = false;             // the stage object's "challenge": true (docs/gameplay/34 §8): placed to be hard on purpose
 };
 
 struct sStage : public cTrackable {
@@ -156,6 +157,7 @@ inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_
                     if (l_oO->contains(toms::field::g_pszEvents) && (*l_oO)[toms::field::g_pszEvents].is_array())
                         for (const auto& l_jId : (*l_oO)[toms::field::g_pszEvents]) if (l_jId.is_string()) l_oE.m_vLinks.push_back(l_jId.get<std::string>());
                     if (l_oO->contains(toms::field::g_pszBehavior) && (*l_oO)[toms::field::g_pszBehavior].is_string()) l_oE.m_strBehavior = (*l_oO)[toms::field::g_pszBehavior].get<std::string>();
+                    if (l_oO->contains(toms::field::g_pszChallenge) && (*l_oO)[toms::field::g_pszChallenge].is_boolean()) l_oE.m_bChallenge = (*l_oO)[toms::field::g_pszChallenge].get<bool>();
                 }
             }
             l_oE.m_iHomeX = l_iX; l_oE.m_iHomeY = l_iY;

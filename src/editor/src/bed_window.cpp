@@ -1,6 +1,7 @@
 // bed_window.cpp -- see bed_window.h.
 #include "bed_window.h"
 #include "bed_symbols.h"
+#include "bed_play_tools.h"
 
 #include "battle_party.h"
 #include "bgfx_viewport.h"
@@ -36,6 +37,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QResizeEvent>
+#include <QShortcut>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QStandardPaths>
@@ -47,6 +49,8 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <functional>
+#include <vector>
 
 using bed::ojson;
 
@@ -116,6 +120,12 @@ cBattleEditorWindow::cBattleEditorWindow() {
     QDir().mkpath(m_oSetupsDir);
     f_LoadData();
 
+    // the auto-play runs' folder: the repo's log/autoplay (the game's offscreen runs write there)
+    const QString l_oAutoRoot = QDir::cleanPath(QDir(m_pView->f_AssetDir()).filePath(QStringLiteral("../../log/autoplay")));
+    m_pReplay = new bed::cReplayTab(m_pView, l_oAutoRoot);   // (before the centre: its bar goes under the game view)
+    m_pTuning = new bed::cTuningTab(m_pView);
+    m_pAutoPlay = new bed::cAutoPlayTab(m_pView, m_oDataDir, l_oAutoRoot);
+
     auto* l_pSplit = new QSplitter(Qt::Horizontal);
     l_pSplit->addWidget(f_BuildMonsterList());
     l_pSplit->addWidget(f_BuildCentre());
@@ -127,6 +137,10 @@ cBattleEditorWindow::cBattleEditorWindow() {
     m_pTabs->addTab(f_BuildLogTab(), tr("Log"));
     m_pTabs->addTab(f_BuildScenariosTab(), tr("Scenarios"));
     m_pTabs->addTab(f_BuildSymbolsTab(), tr("Symbols"));
+    m_pTabs->addTab(m_pReplay, tr("Replay"));
+    m_pTabs->addTab(m_pTuning, tr("Tuning (F9)"));
+    m_pTabs->addTab(m_pAutoPlay, tr("Auto-play (F7)"));
+    f_BuildPlayTools();
     l_pSplit->addWidget(m_pTabs);
     l_pSplit->setStretchFactor(0, 0);
     l_pSplit->setStretchFactor(1, 1);
@@ -152,6 +166,62 @@ cBattleEditorWindow::cBattleEditorWindow() {
     m_oLogTimer.setInterval(250);
     connect(&m_oLogTimer, &QTimer::timeout, this, &cBattleEditorWindow::f_RefreshLog);
     m_oLogTimer.start();
+}
+
+// ---------------------------------------------------------------- the auto-play tools (docs/gameplay/34 §6.6)
+
+void cBattleEditorWindow::f_BuildPlayTools() {
+    // a replay pins the view to 16:9 (the run's 1280 x 720 canvas, letterboxed in any shape) and gives it back after
+    connect(m_pReplay, &bed::cReplayTab::f_ReplayMode, this, [this](bool l_bOn) {
+        if (l_bOn) {
+            if (m_iShapeBeforeReplay < 0) m_iShapeBeforeReplay = m_pShape->currentIndex();
+            m_pShape->setCurrentIndex(m_pShape->findData(16.0 / 9.0));
+            f_Say(tr("Replay mode: the game at 1280 x 720, as the run was made. Space play / pause, Left / Right floors, + / - speed."));
+        } else {
+            if (m_iShapeBeforeReplay >= 0) m_pShape->setCurrentIndex(m_iShapeBeforeReplay);
+            m_iShapeBeforeReplay = -1;
+            f_Say(tr("Replay mode off."));
+        }
+    });
+    connect(m_pAutoPlay, &bed::cAutoPlayTab::f_ReplayRequest, this, [this](const QString& l_oDir) {
+        m_pTabs->setCurrentWidget(m_pReplay);
+        QString l_oErr;
+        if (!m_pReplay->f_Play(l_oDir, l_oErr)) f_Warn(tr("Replay"), l_oErr);
+    });
+    connect(m_pTuning, &bed::cTuningTab::f_Saved, this, &cBattleEditorWindow::f_EnemiesChangedOnDisk);
+    // the replay's keys, while one plays (a text box keeps its own: Qt gives it Space and the arrows first)
+    struct sKey { QKeySequence m_oKey; std::function<void()> m_fn; };
+    const std::vector<sKey> l_vKeys = {
+        {QKeySequence(Qt::Key_Space), [this] { m_pReplay->f_TogglePause(); }},
+        {QKeySequence(Qt::Key_Left), [this] { m_pReplay->f_JumpFloor(false); }},
+        {QKeySequence(Qt::Key_Right), [this] { m_pReplay->f_JumpFloor(true); }},
+        {QKeySequence(Qt::Key_Plus), [this] { m_pReplay->f_SpeedStep(true); }},
+        {QKeySequence(Qt::Key_Equal), [this] { m_pReplay->f_SpeedStep(true); }},
+        {QKeySequence(Qt::Key_Minus), [this] { m_pReplay->f_SpeedStep(false); }}};
+    for (const sKey& l_oK : l_vKeys) {
+        auto* l_pS = new QShortcut(l_oK.m_oKey, this);
+        l_pS->setEnabled(false);
+        connect(l_pS, &QShortcut::activated, this, l_oK.m_fn);
+        connect(m_pReplay, &bed::cReplayTab::f_ReplayMode, l_pS, &QShortcut::setEnabled);
+    }
+}
+
+void cBattleEditorWindow::f_OpenReplay(const QString& l_oPath) {
+    m_pTabs->setCurrentWidget(m_pReplay);
+    if (!QFileInfo::exists(QDir(l_oPath).filePath(QStringLiteral("run.sqlite")))) { m_pReplay->f_SetRoot(l_oPath); return; }
+    QString l_oErr;
+    if (!m_pReplay->f_Play(l_oPath, l_oErr)) f_Warn(tr("Replay"), l_oErr);
+}
+
+void cBattleEditorWindow::f_EnemiesChangedOnDisk(const QString& l_oId) {
+    if (m_bMonstersDirty) {   // the form's own changes are not thrown away
+        f_Say(tr("%1 saved to enemies.json by the Tuning tab; the Monster tab has unsaved changes, so it was not read again.").arg(l_oId));
+        return;
+    }
+    f_LoadData();
+    f_FillMonsterList();
+    if (!m_oCurrent.isEmpty()) f_SelectMonster(m_oCurrent);
+    f_Say(tr("%1 saved to enemies.json (and the tuning log); the Monster tab read it again.").arg(l_oId));
 }
 
 // ---------------------------------------------------------------- the data files
@@ -436,6 +506,7 @@ QWidget* cBattleEditorWindow::f_BuildCentre() {
     m_pViewBox = new cAspectBox();
     m_pViewBox->f_SetChild(m_pView);
     l_pV->addWidget(m_pViewBox, 1);
+    l_pV->addWidget(m_pReplay->f_Bar());   // a replay's bar (shown while one plays)
 
     connect(l_pBattle, &QPushButton::clicked, this, [this] { f_StartBattle(); });
     connect(m_pPause, &QPushButton::toggled, this, [this](bool l_bOn) {
@@ -1274,7 +1345,8 @@ void cBattleEditorWindow::f_RefreshLog() {
     if (!l_pG || !m_pLog) return;
     // the battle ended (won or lost): start it again, after a moment to see how it ended
     const bool l_bRunning = l_pG->f_BattleFoeCount() > 0;
-    if (m_bBattleRunning && !l_bRunning && m_pAutoRestart && m_pAutoRestart->isChecked() && !m_bRestartPending) {
+    if (m_bBattleRunning && !l_bRunning && m_pAutoRestart && m_pAutoRestart->isChecked() && !m_bRestartPending && !m_pView->f_ReplayMode() &&
+        !l_pG->f_AutoRunning()) {   // (never in a replay or auto-play: their fights are theirs)
         m_bRestartPending = true;
         f_Say(tr("The battle is over -- again in %1 s (auto restart)").arg(m_iAutoRestartMs / 1000.0));
         QTimer::singleShot(m_iAutoRestartMs, this, [this] {

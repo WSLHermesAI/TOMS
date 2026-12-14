@@ -48,6 +48,8 @@ nlohmann::json f_ToJson(const sMissionDefinition& l_oD) {
     l_jJ[toms::field::g_pszRewardExp] = l_oD.m_iRewardExp;
     l_jJ[toms::field::g_pszRewardGold] = l_oD.m_iRewardGold;
     l_jJ[toms::field::g_pszRewardItemId] = l_oD.m_strRewardItemId;
+    if (!l_oD.m_strStartOnFloor.empty()) l_jJ[toms::field::g_pszStartOnFloor] = l_oD.m_strStartOnFloor;
+    if (l_oD.m_bAutoClaim) l_jJ[toms::field::g_pszAutoClaim] = true;
     return l_jJ;
 }
 
@@ -67,6 +69,8 @@ sMissionDefinition f_MissionDefinitionFromJson(const nlohmann::json& l_jJ) {
     l_oD.m_iRewardExp = l_jJ.value(toms::field::g_pszRewardExp, 0);
     l_oD.m_iRewardGold = l_jJ.value(toms::field::g_pszRewardGold, 0);
     l_oD.m_strRewardItemId = l_jJ.value(toms::field::g_pszRewardItemId, std::string());
+    l_oD.m_strStartOnFloor = l_jJ.value(toms::field::g_pszStartOnFloor, std::string());
+    l_oD.m_bAutoClaim = l_jJ.value(toms::field::g_pszAutoClaim, false);
     return l_oD;
 }
 

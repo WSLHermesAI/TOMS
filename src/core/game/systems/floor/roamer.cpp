@@ -1,5 +1,6 @@
 // roamer.cpp — see roamer.h. S1's floor-wanderer AI.
 #include "roamer.h"
+#include "game_names.h"   // toms::state_key
 
 namespace toms {
 
@@ -69,6 +70,21 @@ bool cRoamer::f_Step(const cGridQuery& l_oGrid, int l_iPlayerX, int l_iPlayerY, 
         return false;
     }
     return f_WanderStep(l_oGrid, l_iGridW, l_iGridH);
+}
+
+nlohmann::json cRoamer::f_StateJson() const {
+    return {{state_key::g_pszX, m_iX}, {state_key::g_pszY, m_iY}, {state_key::g_pszMode, (int)m_eMode}, {state_key::g_pszRng, m_uRng},
+            {state_key::g_pszLastDir, m_iLastDir}, {state_key::g_pszTurns, m_iTurns}};
+}
+
+void cRoamer::f_SetState(const nlohmann::json& l_jS) {
+    if (!l_jS.is_object()) return;
+    m_iX = l_jS.value(state_key::g_pszX, m_iX);
+    m_iY = l_jS.value(state_key::g_pszY, m_iY);
+    m_eMode = (eMode)l_jS.value(state_key::g_pszMode, (int)m_eMode);
+    m_uRng = l_jS.value(state_key::g_pszRng, m_uRng);
+    m_iLastDir = l_jS.value(state_key::g_pszLastDir, m_iLastDir);
+    m_iTurns = l_jS.value(state_key::g_pszTurns, m_iTurns);
 }
 
 } // namespace toms

@@ -29,7 +29,7 @@ class cGameUi;
 enum class eKey : uint8_t {
     Up, Down, Left, Right, W, A, S, D,
     Enter, Space, Escape, Tab, F1, F2, F3, F4,   // F4: the performance checker (docs/engine/25)
-    F5, F7, F8,                                  // reload the UI files, RmlUi debugger
+    F5, F7, F8, F9,                              // reload the UI files, RmlUi debugger, the tuning pause (docs/gameplay/34 §6.3)
     F, G, H, I, B,
     C, Q, E,                                 // the player menu: Status, previous / next tab
     Num1, Num2, Num3, Num4, Num5, Num6, Num7, Num8, Num9,
@@ -92,6 +92,9 @@ struct sSessionOptions {
     std::string m_strStreamTest;
     double m_dStreamMbPerSec = 2.0;   // --stream-speed=<MB/s>: how fast the stream test "downloads" (tests: fast)
     bool m_bStreamAstc = true;        // --stream-astc=off: the stream test as a device without ASTC (no emulated ASTC)
+    // An offscreen auto-play run (--sim; docs/gameplay/34 §4): game updates only, as many a frame as fit in about 30 ms;
+    // the UI is laid out (the battle reads its layout) but nothing is drawn.
+    bool m_bNoDraw = false;
 };
 
 class cTitleScene;
@@ -160,6 +163,17 @@ private:
     sSceneShown f_RenderBattleStage(bool l_bTitleScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     sSceneShown f_RenderWalkStage(bool l_bOtherScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     void f_RenderUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    void f_LayoutUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);   // the UI's data and layout, nothing drawn
+    // a replay's jump (docs/gameplay/34 §6.2): the screen cleared, the waiting circle and the replay's bar only
+    void f_RenderJumping(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    // the jump's time, said in the log when it ends ("[replay] jumped N updates in X ms")
+    bool m_bJumpTimed = false;
+    std::chrono::steady_clock::time_point m_oJumpT0;
+    int m_iJumpUpdates = 0;
+    // In an auto-play run: the update that began a fight has its layout at once (twice: the boxes are read from the last
+    // layout), so the run is the same however many updates a frame has (docs/gameplay/34 §4)
+    void f_UpdateGame(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    bool m_bNoDraw = false;               // sSessionOptions::m_bNoDraw
     // data/keymap.json "walk": each action's keys (toms::walk_action::g_arrAll's order), read when the game is loaded
     std::array<std::vector<eKey>, 6> m_arrWalkKeys;
     void f_LoadKeyMap();

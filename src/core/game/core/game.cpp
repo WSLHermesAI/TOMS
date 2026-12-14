@@ -91,6 +91,7 @@ void cGame::f_CancelStageTransition() {
 void cGame::f_Update(int l_iDtMs) {
     toms::perf::cScope l_oPerf(toms::perf::section::g_pszUpdateGame);
     if (m_oFileGate.f_UpdateFileGate(l_iDtMs)) return;   // the web: this floor's or battle's files still on their way (docs/engine/26 §4.2)
+    if (m_bTunePaused) return;   // F9: the fight waits while its monsters are tuned (docs/gameplay/34 §6.3)
     f_AutoUpdate(l_iDtMs);       // auto-play: what it sees, its command carried out as a player's (game_auto.cpp; docs/gameplay/34 §3)
     f_SyncNodes();               // the node tree follows the title, the floor, a battle (docs/project/14)
     m_oNodes.f_Update(l_iDtMs);

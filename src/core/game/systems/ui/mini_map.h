@@ -40,6 +40,8 @@ struct sMiniMapFrame {
     const std::vector<uint8_t>* m_pWalked = nullptr;   // the tiles walked (>= 128); null: none
     // a monster that shows in range even on a tile not seen yet (its behaviour's "miniMap": "always"); by entity index
     std::function<bool(int)> m_fnAlwaysShown;
+    // a monster a taken quest wants beaten (docs/gameplay/34 §8): a "!" in place of the "?", in range even unseen
+    std::function<bool(int)> m_fnQuestTarget;
 };
 
 class cMiniMap {
@@ -75,12 +77,13 @@ public:
     void f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut);
     void f_Draw(cIRenderer* l_pRen, const sMiniMapFrame& l_oF);
     int f_Marks() const { return m_iMarks; }           // question marks drawn last frame (the scenarios' check)
+    int f_QuestMarks() const { return m_iQuestMarks; } // of them, a quest's monster's "!"
 
 private:
     sMiniMapLook m_oLook;
     bool m_bOn = true;
     int m_iRange = 5;
-    int m_iMarks = 0;
+    int m_iMarks = 0, m_iQuestMarks = 0;
     int m_iLit = -1, m_iLitMs = 0;                     // the button pressed last, lit gold a moment
     std::function<void(int)> m_fnRangeChanged;
     std::vector<sQuad> m_vQuads;                       // f_Draw's, kept between frames

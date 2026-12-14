@@ -15,6 +15,24 @@
 
 ## ▶ Next Step
 
+**Replays: the browser, the battle-editor tools, quick jumps** (2026-12-14 afternoon; [DAILY_2026-12-14.md](DAILY_2026-12-14.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.5–§6.7):
+- The replay list (`tools\balance\replay.cmd`, `--replay`), a bar with a speed slider and a draggable timeline.
+- The battle editor has Replay, Tuning (F9) and Auto-play (F7) tabs; in `toms_game` F7 and F9 are off in `debug.json`.
+- Jumps run off screen behind a waiting circle. Q202 answered "B, then A, then C", all built: B, no sound or visuals in a
+  jump (45 min in 0.66 s); A, a saved state every 5 game minutes in `run.sqlite` (that jump now 118 ms); C, states made
+  while replaying an older record. `--replay-check` and the new `--replay-check-states`: 9 runs, 0 problems.
+- Old runs in `log\autoplay` deleted (none could jump quickly). Changed-only: 18 of 431 passed. Not committed.
+- **Next:** new runs (`tools/balance/run_profiles.py --seeds 1-3`) once Q195–Q197 and Q199–Q201 are answered; then tune.
+
+**Auto-play doc 34 phases C–G** (2026-12-14; [DAILY_2026-12-14.md](DAILY_2026-12-14.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md)):
+- Q198 done: the 8 missing bosses are on the DQ3 boss curve; the pages were made again.
+- C: a seeded `--sim` with no drawing, and `tools/balance/run_profiles.py` (a climb in 12–17 s).
+- D: `run.sqlite`, `--replay` with its bar and jumps, `--replay-check`, F9 "Monster tuning" with Save.
+- E: `make_autoplay_report.py` writes `log/autoplay/report.html`, against `balance_targets.json`.
+- F: `"challenge": true`; quests with `startOnFloor` / `autoClaim`; the Treasure Imp on F12 with a "!" on the mini map.
+- G: 21 runs; no number changed. Changed-only: 16 of 429 passed. Not committed.
+- **Next:** the owner's answers to Q195–Q197 and Q199–Q201, then tune and run again.
+
 **Auto-play and tuning, doc 34 phases A and B** (2026-12-13 afternoon; [DAILY_2026-12-13.md](DAILY_2026-12-13.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md)):
 - A: DQ3 HD-2D numbers on 90 monsters and the hero level table (`tools/balance/`), every change in `adjustableParameters.json`.
 - B: `cAutoPilot` plays the game by a success rate; the F7 panel (settings, Start here, offscreen runs into `log/autoplay/`,
@@ -893,6 +911,8 @@ the Visual Studio IDE (W1).
 | W46 | **F01's `ev_打到第一層Boss` and the floor index** | the owner's event on F01 (tile 5, 10) has no content; `events/floor_index.json` (the HTML editors') is out of date and lacks `ev_c1_smith_news` | the owner says what the event does; the index made again from the HTML editors |
 | W48 | **Loot runners on more floors** ([gameplay 31](../../gameplay/31_MONSTER_BEHAVIOURS.md) §5) | only F02 has one; it borrows the sprout imp's sprite | the owner says which floors, and whether to make its own sprite |
 | W47 | **Settings > Graphics on the slow phones** ([engine 27](../../engine/27_GRAPHICS_OPTIONS.md)) | built and tested on Windows only (`--phone` for the phone defaults); no phone measured; the web now needs WebGPU | the owner tries the options on the slow phones and says which defaults to keep |
+| W49 | **Replay mouse actions not tried by a test** ([gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.5–§6.6) | dragging the timeline, Runs... back to the list, the battle editor's Tuning Apply / Save in a live fight and its Auto-play Start here are mouse actions in the real window | try each by hand once in `toms_game --replay` and `battle_editor` |
+| W50 | **No auto-play runs on disk** (2026-12-14) | the old runs were deleted (no saved states); `log/autoplay/report.html` still shows them | `tools/balance/run_profiles.py --seeds 1-3` before the next tuning |
 | W11 | **Web presets inside the VS IDE** | built only through `build_web.cmd` (which loads emsdk first) | select `web-release-windows` in VS after running `emsdk_env` in a developer prompt, or keep using the script |
 
 ---

@@ -37,6 +37,24 @@
     "rewardGold": 10,
     "rewardItemId": ""
   },
+  "m_treasure_imp": {
+    "missionId": "m_treasure_imp",
+    "title": "mission.m_treasure_imp.title",
+    "desc": "mission.m_treasure_imp.desc",
+    "kind": "once",
+    "giver": "",
+    "prerequisites": null,
+    "objective": {
+      "type": "defeat",
+      "targetId": "treasure_imp",
+      "count": 1
+    },
+    "rewardExp": 0,
+    "rewardGold": 200,
+    "rewardItemId": "potion_blue",
+    "startOnFloor": "F12",
+    "autoClaim": true
+  },
   "m_wraith_purge": {
     "missionId": "m_wraith_purge",
     "title": "mission.m_wraith_purge.title",

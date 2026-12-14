@@ -208,6 +208,8 @@ inline constexpr const char g_pszActive[]    = "active";
 inline constexpr const char g_pszCompleted[] = "completed";
 inline constexpr const char g_pszClaimed[]   = "claimed";
 inline constexpr const char g_pszFlag[]      = "flag";      // an objective: a flag set
+inline constexpr const char g_pszDefeat[]    = "defeat";    // an objective: a monster beaten (targetId: its id)
+inline constexpr const char g_pszCollect[]   = "collect";   // an objective: an item picked up
 }  // namespace mission
 
 // An event's trigger (events "trigger"; 06 section 1).
@@ -440,5 +442,72 @@ inline constexpr const char g_pszNever[]  = "never";    // none
 inline constexpr const char g_pszLowHp[]  = "lowHp";    // a potion under hpBelow, gems at once
 inline constexpr const char g_pszAlways[] = "always";   // also a potion before a fight that would take more than it has
 }  // namespace item_use
+
+// Auto-play's saved states (run_states.h, game_states.cpp; docs/gameplay/34 §6.7): the fields of a state's JSON
+namespace state_key {
+inline constexpr const char g_pszVersion[] = "v";                // the state's own format
+inline constexpr const char g_pszRun[] = "runSave";                  // the run's save (save_system.h)
+inline constexpr const char g_pszMeta[] = "metaSave";                // the meta save
+inline constexpr const char g_pszX[] = "tileX";
+inline constexpr const char g_pszY[] = "tileY";
+inline constexpr const char g_pszStage[] = "stage";              // the floor's id, and the stage asked for
+inline constexpr const char g_pszCurStage[] = "curStage";
+inline constexpr const char g_pszTiles[] = "tiles";
+inline constexpr const char g_pszEntities[] = "ents";            // each thing on the floor: [x, y, consumed, kind, id]
+inline constexpr const char g_pszRoamers[] = "roamers";          // [entity index, its brain]
+inline constexpr const char g_pszRunAways[] = "runAways";
+inline constexpr const char g_pszRng[] = "rng";                  // the dice, each by its name below
+inline constexpr const char g_pszShake[] = "shakeRng";
+inline constexpr const char g_pszMove[] = "moveRng";
+inline constexpr const char g_pszPlay[] = "playRng";
+inline constexpr const char g_pszDamage[] = "damageRng";
+inline constexpr const char g_pszDrop[] = "dropRng";
+inline constexpr const char g_pszCard[] = "cardRng";
+inline constexpr const char g_pszTalk[] = "talkRng";
+inline constexpr const char g_pszRollSeed[] = "rollSeed";
+inline constexpr const char g_pszRollFights[] = "rollFights";
+inline constexpr const char g_pszMpSteps[] = "mpSteps";
+inline constexpr const char g_pszComboCount[] = "bowCombo";      // a weapon's combo that goes on from fight to fight (the bow's)
+inline constexpr const char g_pszTravel[] = "travel";
+inline constexpr const char g_pszStoryTurns[] = "storyTurns";
+inline constexpr const char g_pszCurFloorId[] = "curFloorId";
+inline constexpr const char g_pszStairSpots[] = "stairSpots";
+inline constexpr const char g_pszTower[] = "tower";
+inline constexpr const char g_pszStamina[] = "stamina";          // (wall-clock time: not compared by the check)
+inline constexpr const char g_pszLookMs[] = "lookMs";
+inline constexpr const char g_pszNoStamina[] = "noStamina";
+inline constexpr const char g_pszClimb[] = "climb";
+inline constexpr const char g_pszOn[] = "climbOn";
+inline constexpr const char g_pszChapter[] = "chapter";
+inline constexpr const char g_pszFloors[] = "floors";
+inline constexpr const char g_pszChallenge[] = "challenge";
+inline constexpr const char g_pszMul[] = "mul";                  // hp, atk, gold
+inline constexpr const char g_pszCounts[] = "counts";            // gold0, crystals0, monsters, bestCombo, perfects, damage
+inline constexpr const char g_pszStart[] = "start";
+inline constexpr const char g_pszSeen[] = "seen";
+inline constexpr const char g_pszMenu[] = "menuState";
+inline constexpr const char g_pszLogSeen[] = "logSeen";
+inline constexpr const char g_pszLogCheckMs[] = "logCheckMs";
+inline constexpr const char g_pszNews[] = "news";                // cards, store, gear, events
+inline constexpr const char g_pszStoreUnlocked[] = "storeUnlocked";
+inline constexpr const char g_pszTutorialSeen[] = "tutorialSeen";
+inline constexpr const char g_pszArena[] = "arenaState";
+inline constexpr const char g_pszNotes[] = "notes";              // the notifications on the screen: [text, ms]
+inline constexpr const char g_pszPlaySec[] = "playSec";          // (not compared by the check)
+inline constexpr const char g_pszTrack[] = "recordSeen";              // what the record has seen so far (game_auto.cpp f_AutoTrack)
+// a monster's brain (roamer.h, run_away.h)
+inline constexpr const char g_pszMode[] = "mode";
+inline constexpr const char g_pszLastDir[] = "lastDir";
+inline constexpr const char g_pszTurns[] = "turns";
+inline constexpr const char g_pszFrom[] = "from";
+inline constexpr const char g_pszHome[] = "home";
+inline constexpr const char g_pszClocks[] = "clocks";            // stepMs, stepLeftMs, waitMs, fleeMs, runMs
+inline constexpr const char g_pszFaceX[] = "faceX";
+inline constexpr const char g_pszSteps[] = "stepsTaken";
+inline constexpr const char g_pszLastDist[] = "lastDist";
+inline constexpr const char g_pszPath[] = "path";
+}  // namespace state_key
+
+
 
 }  // namespace toms

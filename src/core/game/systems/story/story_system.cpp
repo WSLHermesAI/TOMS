@@ -801,17 +801,40 @@ void toms::cStorySystem::f_StartMission(const std::string& l_strId) {
     m_oBus.f_Publish(toms::sProgressChanged{});
 }
 
+void toms::cStorySystem::f_StartFloorMissions(const std::string& l_strFloor) {
+    if (l_strFloor.empty()) return;
+    for (const auto& [l_strId, l_oDef] : m_oData.m_mapMissionDefs) {
+        if (l_oDef.m_strStartOnFloor != l_strFloor) continue;
+        const auto l_it = m_mapMissionTrackers.find(l_strId);
+        if (l_it != m_mapMissionTrackers.end() && l_it->second.m_eState != toms::eMissionState::Locked && l_it->second.m_eState != toms::eMissionState::Available) continue;
+        f_StartMission(l_strId);
+    }
+}
+
+bool toms::cStorySystem::f_QuestTarget(const std::string& l_strEnemyId) const {
+    for (const auto& [l_strId, l_oT] : m_mapMissionTrackers) {
+        if (l_oT.m_eState != toms::eMissionState::Active) continue;
+        const auto l_it = m_oData.m_mapMissionDefs.find(l_strId);
+        if (l_it != m_oData.m_mapMissionDefs.end() && l_it->second.m_oObjective.m_strType == toms::mission::g_pszDefeat &&
+            l_it->second.m_oObjective.m_strTargetId == l_strEnemyId) return true;
+    }
+    return false;
+}
+
 void toms::cStorySystem::f_MissionProgress(const std::string& l_strType, const std::string& l_strTarget) {
+    std::vector<std::string> l_vClaim;   // done quests with no giver: their reward at once (after the loop: claiming changes trackers)
     for (auto& [l_strId, l_oTracker] : m_mapMissionTrackers) {
         auto l_itIt = m_oData.m_mapMissionDefs.find(l_strId);
         if (l_itIt == m_oData.m_mapMissionDefs.end()) continue;
         const toms::eMissionState l_eBefore = l_oTracker.m_eState;
         toms::f_ApplyProgressEvent(l_oTracker, l_itIt->second, l_strType, l_strTarget);
         if (l_eBefore != toms::eMissionState::Completed && l_oTracker.m_eState == toms::eMissionState::Completed) {   // done: go back to its giver
+            if (l_itIt->second.m_bAutoClaim) { l_vClaim.push_back(l_strId); continue; }
             m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszReady), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}}), 4200});
             m_oBus.f_Publish(toms::sProgressChanged{});
         }
     }
+    for (const std::string& l_strId : l_vClaim) f_ClaimMission(l_strId);
 }
 
 std::string toms::cStorySystem::f_MissionTitle(const std::string& l_strId) const {

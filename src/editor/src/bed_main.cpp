@@ -1,10 +1,13 @@
 // bed_main.cpp -- battle_editor: tune the battle beside the running game (docs/gameplay/13_BATTLE_EDITOR.md).
 //   battle_editor                  the editor
 //   battle_editor --selftest       -platform offscreen: the logic and the files, no GPU (exit 0 = ok)
-//   battle_editor --smoke=<png>    with a GPU: three monsters ticked, ▶ Battle, the log fills, an edit reaches the running
+//   battle_editor --smoke=<png>    with a GPU: three monsters ticked, â–¶ Battle, the log fills, an edit reaches the running
 //                                  battle, Win now wins, and the battle starts again by itself (exit 0 = ok)
 #include "bed_logic.h"
 #include "bed_window.h"
+#include "bed_play_tools.h"
+#include "bgfx_renderer.h"
+#include <QStandardPaths>
 #include "bgfx_viewport.h"
 #include "game.h"
 #include "Language.h"
@@ -35,7 +38,7 @@ QString f_ReadFile(const QString& l_oPath) {
 
 void f_LogicTests(const QString& l_oDataDir) {
     using bed::ojson;
-    // the growth calculator: the doc's example (13 §4.3)
+    // the growth calculator: the doc's example (13 Â§4.3)
     const std::vector<int> l_vP = bed::f_LevelPoints(100, 20, 1.3);
     const std::vector<int> l_vWant = {2, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7};
     f_Check(l_vP == l_vWant, "T 100 by Lv 20, k 1.3: the doc's 2, 3, 4, 4, 4, 5, ... 7");
@@ -115,11 +118,19 @@ int main(int l_iArgc, char** l_pArgv) {
         QApplication::setApplicationName(QStringLiteral("TOMS Battle Editor"));
         QApplication::setOrganizationName(QStringLiteral("TOMS"));
         Language::f_Init();
-        bool l_bSelftest = false;
-        QString l_oSmoke, l_oGrabWeapon, l_oGrabSymbols;
+        bool l_bSelftest = false, l_bMuted = false;
+        QString l_oSmoke, l_oGrabWeapon, l_oGrabSymbols, l_oReplayCheck, l_oReplay, l_oReplayShot;
         for (const QString& l_oA : QApplication::arguments()) {
             if (l_oA == QStringLiteral("--selftest")) l_bSelftest = true;
             else if (l_oA.startsWith(QStringLiteral("--smoke="))) l_oSmoke = l_oA.mid(8);
+            // a run's record played to its end in the editor's game view (replay mode: 1280 x 720, as it was made); exit 0 when
+            // the game went the same way, 4 when not, 3 when it could not start (docs/gameplay/34 Â§6.6)
+            else if (l_oA.startsWith(QStringLiteral("--replay-check="))) l_oReplayCheck = l_oA.mid(15);
+            // the editor opened on the Replay tab: a run's folder plays it, a folder of runs lists them
+            else if (l_oA.startsWith(QStringLiteral("--replay="))) l_oReplay = l_oA.mid(9);
+            else if (l_oA == QStringLiteral("--muted")) l_bMuted = true;   // a scripted look at it: no sound (CLAUDE.md)
+            // with --replay=<run>: after 8 s, <prefix>_window.png (the editor, by Qt) and <prefix>_game.png (the game view), then quit
+            else if (l_oA.startsWith(QStringLiteral("--replay-shot="))) l_oReplayShot = l_oA.mid(14);
             else if (l_oA.startsWith(QStringLiteral("--grab-symbols="))) l_oGrabSymbols = l_oA.mid(15);   // <symbol>:<png>
             else if (l_oA.startsWith(QStringLiteral("--grab-weapon="))) l_oGrabWeapon = l_oA.mid(14);   // <weapon>:<png>; with -platform offscreen: no window
         }
@@ -167,8 +178,64 @@ int main(int l_iArgc, char** l_pArgv) {
                       l_oMem.contains(QStringLiteral("slime Lv1 memory blade")), "the Scenarios filter: the memory blade's scenarios, not the sword's");
             l_oW.f_SetScenarioFilter(QString());
             f_Check(l_oW.f_ShownScenarios().size() == l_oW.f_ScenarioCount(), "an empty filter shows them all");
+            // the auto-play tools (docs/gameplay/34 Â§6.6): Replay, Tuning (F9), Auto-play (F7)
+            f_Check(bed::f_SliderOfSpeed(1.0f) == 40 && bed::f_SliderOfSpeed(32.0f) == 140 && std::abs(bed::f_SpeedOfSlider(60) - 2.0f) < 1e-4f &&
+                      bed::f_SliderOfSpeed(bed::f_SpeedOfSlider(17)) == 17, "the speed slider: x0.25 to x32, x2 every 20 steps");
+            f_Check(bed::f_Clock(3723000) == QStringLiteral("1:02:03") && bed::f_Clock(125000) == QStringLiteral("2:05"), "the replay's clock");
+            {   // the Replay tab lists a folder of runs: one with a record, one without
+                const QString l_oTmp = QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath(QStringLiteral("toms_bed_replay_test"));
+                QDir(l_oTmp).removeRecursively();
+                const QString l_oA = QDir(l_oTmp).filePath(QStringLiteral("20261214_101500_1_average_70_s3")), l_oB = QDir(l_oTmp).filePath(QStringLiteral("20261214_101500_2_novice_60_s1"));
+                QDir().mkpath(l_oA);
+                QDir().mkpath(l_oB);
+                auto l_fnWrite = [](const QString& l_oPath, const QByteArray& l_oText) { QFile l_oF(l_oPath); if (l_oF.open(QIODevice::WriteOnly)) l_oF.write(l_oText); };
+                l_fnWrite(QDir(l_oA).filePath(QStringLiteral("result.json")), R"({"params":{"name":"average_70","seed":3},"result":{"gameMs":61000,"maxFloor":4,"lv":3,"stop":"stopAt F04"}})");
+                l_fnWrite(QDir(l_oA).filePath(QStringLiteral("run.sqlite")), "x");
+                l_fnWrite(QDir(l_oB).filePath(QStringLiteral("result.json")), R"({"params":{"name":"novice_60","seed":1},"result":{"gameMs":1000,"maxFloor":1,"lv":1,"stop":"dead"}})");
+                l_oW.f_ReplayTab()->f_SetRoot(l_oTmp);
+                f_Check(l_oW.f_ReplayTab()->f_RowCount() == 2, "the Replay tab lists the folder's runs");
+                QString l_oErr;
+                f_Check(!l_oW.f_ReplayTab()->f_Play(l_oB, l_oErr) && l_oErr.contains(QStringLiteral("run.sqlite")), "a run with no record is not played (and it says why)");
+                QDir(l_oTmp).removeRecursively();
+            }
+            {   // the timeline: x to update, both ends
+                bed::cReplayTimeline l_oT;
+                l_oT.resize(612, 64);
+                l_oT.f_SetRun({}, 1000, 33);
+                f_Check(l_oT.f_UpdateAtX(6.0) == 0 && l_oT.f_UpdateAtX(606.0) == 1000 && l_oT.f_UpdateAtX(306.0) == 500 && l_oT.f_UpdateAtX(-50.0) == 0,
+                      "the timeline: a place on it is a moment of the run");
+            }
+            f_Check(l_oW.f_TuningTab()->f_FoeCount() == 0, "the Tuning tab: no fight, no monsters");
+            f_Check(l_oW.f_AutoPlayTab()->f_PresetCount() >= 7 && l_oW.f_AutoPlayTab()->f_SelectPreset(QStringLiteral("average_70")) &&
+                      std::abs(l_oW.f_AutoPlayTab()->f_ProfileJson().value("success", 0.0) - 0.7) < 1e-6, "the Auto-play tab: autoplay.json's settings in its form");
             std::printf(g_iFailed ? "battle_editor selftest: %d failed\n" : "battle_editor selftest: all passed\n", g_iFailed);
             l_iRc = g_iFailed ? 1 : 0;
+        } else if (!l_oReplayCheck.isEmpty()) {
+            l_oW.f_SetQuiet(true);
+            l_oW.f_Viewport()->f_SetScripted(true);
+            l_oW.show();
+            QTimer l_oPoll;
+            QTimer::singleShot(500, &l_oW, [&l_oW, &l_oPoll, &l_iRc, l_oReplayCheck] {
+                QString l_oErr;
+                if (!l_oW.f_ReplayTab()->f_Play(l_oReplayCheck, l_oErr)) {
+                    std::printf("[replay] %s\n", l_oErr.toStdString().c_str());
+                    l_iRc = 3;
+                    QApplication::quit();
+                    return;
+                }
+                cGame* l_pG = l_oW.f_Viewport()->f_Session().f_Game();
+                l_pG->f_ReplayCheckStart();
+                QObject::connect(&l_oPoll, &QTimer::timeout, &l_oW, [&l_oW, &l_iRc] {
+                    cGame* l_pG = l_oW.f_Viewport()->f_Session().f_Game();
+                    if (!l_pG || !l_pG->f_ReplayCheckStep()) return;
+                    const std::string l_strWhy = l_pG->f_ReplayCheckResult();
+                    std::printf("[replay] %s\n", l_strWhy.empty() ? "the game went the same way to the end (in the battle editor)" : ("the game went another way: " + l_strWhy).c_str());
+                    l_iRc = l_strWhy.empty() ? 0 : 4;
+                    QApplication::quit();
+                });
+                l_oPoll.start(200);
+            });
+            QApplication::exec();
         } else if (!l_oGrabSymbols.isEmpty()) {
             l_oW.f_SetQuiet(true);
             l_iRc = l_oW.f_GrabSymbolsTab(l_oGrabSymbols.section(QLatin1Char(':'), 1), l_oGrabSymbols.section(QLatin1Char(':'), 0, 0)) ? 0 : 1;
@@ -184,7 +251,7 @@ int main(int l_iArgc, char** l_pArgv) {
             l_oW.show();
             l_oW.f_SetInBattle(QStringLiteral("bat"), true);
             l_oW.f_SetInBattle(QStringLiteral("golem"), true);
-            f_Check(l_oW.f_StartBattle(), "▶ Battle starts the battle");
+            f_Check(l_oW.f_StartBattle(), "â–¶ Battle starts the battle");
             cBgfxViewport* l_pView = l_oW.f_Viewport();
             QTimer::singleShot(4000, &l_oW, [&l_oW, l_pView, l_oSmoke] {
                 l_oW.f_RefreshLog();
@@ -220,7 +287,17 @@ int main(int l_iArgc, char** l_pArgv) {
             QTimer::singleShot(60000, &l_oW, [] { f_Check(false, "finished within 60 s"); QApplication::exit(1); });
             l_iRc = l_oApp.exec();
         } else {
+            l_oW.f_Viewport()->f_SetScripted(l_bMuted);
             l_oW.show();
+            if (!l_oReplay.isEmpty()) QTimer::singleShot(300, &l_oW, [&l_oW, l_oReplay] { l_oW.f_OpenReplay(l_oReplay); });
+            if (!l_oReplayShot.isEmpty()) {
+                l_oW.f_Viewport()->f_SetScripted(true);
+                QTimer::singleShot(8000, &l_oW, [&l_oW, l_oReplayShot] {
+                    l_oW.grab().save(l_oReplayShot + QStringLiteral("_window.png"));
+                    if (auto* l_pR = l_oW.f_Viewport()->f_Session().f_Renderer()) l_pR->f_SavePNG((l_oReplayShot + QStringLiteral("_game.png")).toStdString());
+                    QTimer::singleShot(1500, &l_oW, [] { QApplication::quit(); });
+                });
+            }
             l_iRc = l_oApp.exec();
         }
         Language::f_Shutdown();

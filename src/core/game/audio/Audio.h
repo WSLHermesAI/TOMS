@@ -36,6 +36,11 @@ struct sAudio : public cTrackable {
     // SDL main loop and the editors' viewport. It keeps the master volume for when the run comes back.
     static void f_SetBackgroundMuted(bool l_bMuted);
     static bool f_BackgroundMuted();
+    // A run nobody hears or sees (a replay's jump, an offscreen auto-play run; docs/gameplay/34 §6.7): no sound is started
+    // at all (f_Play, f_PlayOwned: 0). Starting one costs about 0.2 ms, muted or not. The music is followed by key only (its
+    // file is read and decoded when the skip ends, the last one asked for).
+    static void f_SetSkipSounds(bool l_bSkip);
+    static bool f_SkipSounds();
     ~sAudio();
 private:
     void f_ApplyVolume();
@@ -46,6 +51,8 @@ private:
     void* m_pMusic = nullptr;                // the track playing
     std::vector<void*> m_vFadingMusic;       // tracks fading out
     float m_fMaster = 1.0f;
+    bool m_bMusicWaiting = false;            // asked for while sounds were skipped: started when the skip ends
+    float m_fMusicWaitingVolume = 1.0f;
     void* m_pEngine = nullptr;               // ma_engine* (opaque to avoid pulling the 4MB header into every TU)
     TOMS_OBJECT(Audio)
 };

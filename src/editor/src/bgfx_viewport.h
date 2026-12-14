@@ -25,6 +25,13 @@ public:
     QPaintEngine* paintEngine() const override { return nullptr; }
 
     bool f_RestartGame(const QString& l_oStage = QStringLiteral("stage01"));
+    // Replay mode (the battle editor's Replay tab; docs/gameplay/34 §6.6): the game started again as a replay is played,
+    // the way the run was made (toms_game --replay): the design canvas pinned at 1280 x 720 (the battle reads the UI's
+    // layout), no 3D battle stage, no opening story. Off: the game started again as usual.
+    bool f_SetReplayMode(bool l_bOn);
+    bool f_ReplayMode() const { return m_bReplayMode; }
+    static constexpr uint32_t m_uReplayW = 1280, m_uReplayH = 720;
+    void f_SetScripted(bool l_bOn) { m_bScripted = l_bOn; }   // a scripted run (--replay-check): no sound (CLAUDE.md)
     void f_LoadStage(const QString& l_oId);
     // A test scenario (docs/gameplay/08_TEST_SCENARIOS.md): a fresh game, straight in the scenario's scene. When the view is not
     // up yet the scenario waits and starts with the game. False (with the reason) when the scenario cannot start.
@@ -80,6 +87,8 @@ private:
     QString m_oPendingScenario;   // startScenario before bgfx was up: started by showEvent
     bool m_bBgfxReady = false;
     bool m_bInspectMode = false;
+    bool m_bReplayMode = false;
+    bool m_bScripted = false;
     double m_dTimeScale = 1.0;
     double m_dTimeCarry = 0.0;   // the part of a millisecond a scaled frame left over
     bool m_bFailed = false;

@@ -41,6 +41,7 @@ sAutoProfile f_AutoProfileFromJson(const nlohmann::json& l_jJ, const sAutoProfil
     l_oP.m_bOpenGates = l_jJ.value(field::g_pszOpenGates, l_oP.m_bOpenGates);
     l_oP.m_bStopOnDeath = l_jJ.value(field::g_pszStopOnDeath, l_oP.m_bStopOnDeath);
     l_oP.m_iMaxMinutes = std::max(1, l_jJ.value(field::g_pszMaxMinutes, l_oP.m_iMaxMinutes));
+    if (l_jJ.contains(field::g_pszGrant) && l_jJ[field::g_pszGrant].is_object()) l_oP.m_jGrant = l_jJ[field::g_pszGrant];
     l_oP.m_strStopAt = l_jJ.value(field::g_pszStopAt, l_oP.m_strStopAt);
     l_oP.m_uSeed = l_jJ.value(field::g_pszSeed, l_oP.m_uSeed);
     l_oP.m_iStepMs = std::max(10, l_jJ.value(field::g_pszStepMs, l_oP.m_iStepMs));
@@ -55,7 +56,8 @@ nlohmann::json f_AutoProfileToJson(const sAutoProfile& l_oP) {
             {field::g_pszLoot, l_oP.m_fLoot}, {field::g_pszDetourSteps, l_oP.m_vDetourSteps}, {field::g_pszRetries, l_oP.m_iRetries},
             {field::g_pszItemUse, l_oP.m_strItemUse}, {field::g_pszHpBelow, l_oP.m_fHpBelow}, {field::g_pszOpenGates, l_oP.m_bOpenGates},
             {field::g_pszStopOnDeath, l_oP.m_bStopOnDeath}, {field::g_pszMaxMinutes, l_oP.m_iMaxMinutes}, {field::g_pszStopAt, l_oP.m_strStopAt},
-            {field::g_pszSeed, l_oP.m_uSeed}, {field::g_pszStepMs, l_oP.m_iStepMs}};
+            {field::g_pszSeed, l_oP.m_uSeed}, {field::g_pszStepMs, l_oP.m_iStepMs},
+            {field::g_pszGrant, l_oP.m_jGrant.is_object() ? l_oP.m_jGrant : nlohmann::json::object()}};
 }
 
 float f_AutoSuccessAt(const sAutoProfile& l_oP, int l_iFloorN) {
@@ -159,6 +161,17 @@ void cAutoPilot::f_Start(const sAutoProfile& l_oP) {
 }
 
 void cAutoPilot::f_Stop(const std::string& l_strReason) { if (m_bRunning) f_Finish(l_strReason); }
+
+void cAutoPilot::f_ChallengeSkipped(const sAutoThing& l_oT, const sAutoHero& l_oH, int l_iTile, int l_iLoss) {
+    if (!m_setChallengeSeen.insert(m_strFloor + "@" + std::to_string(l_iTile)).second) return;   // once a tile
+    sChallengeRecord l_oR;
+    l_oR.m_strKind = l_oT.m_eKind == eAutoThing::Event ? auto_challenge::g_pszEvent : auto_challenge::g_pszMonster;
+    l_oR.m_strId = l_oT.m_strId; l_oR.m_strFloor = m_strFloor; l_oR.m_iX = l_oT.m_iX; l_oR.m_iY = l_oT.m_iY;
+    l_oR.m_iMs = m_iGameMs; l_oR.m_iLv = l_oH.m_iLv; l_oR.m_iHp = l_oH.m_iHp; l_oR.m_iLoss = l_iLoss;
+    l_oR.m_strOutcome = auto_challenge::g_pszSkipped;
+    m_vChallenges.push_back(l_oR);
+    f_Line("challenge " + l_oR.m_strKind + " " + l_oT.m_strId + ": left" + (l_iLoss > 0 ? " (about " + std::to_string(l_iLoss) + " HP lost, HP " + std::to_string(l_oH.m_iHp) + ")" : std::string()));
+}
 
 void cAutoPilot::f_Finish(const std::string& l_strReason) {
     m_bRunning = false;
@@ -276,6 +289,8 @@ void cAutoPilot::f_Record(const sAutoView& l_oV, int l_iDtMs) {
         l_oF.m_iLv = l_oH.m_iLv;
         l_oF.m_iExp = l_oV.m_oBattle.m_iExpAll;
         m_iFightGold0 = l_oH.m_iGold;
+        l_oF.m_bChallenge = !m_strGoalChallenge.empty() &&
+            std::find(l_oV.m_oBattle.m_vFoes.begin(), l_oV.m_oBattle.m_vFoes.end(), m_strGoalChallenge) != l_oV.m_oBattle.m_vFoes.end();
         m_vFights.push_back(l_oF);
         m_bWasMoment = m_bWasWarn = m_bWasSkill = false;
         m_uWasDanger = 0;
@@ -310,6 +325,15 @@ void cAutoPilot::f_Record(const sAutoView& l_oV, int l_iDtMs) {
                       l_oF.m_bWon ? "won" : "LOST", l_oF.m_iMs / 1000.0, l_oF.m_iAttacksOk, l_oF.m_iAttacks, l_oF.m_iAnswersOk, l_oF.m_iAnswers,
                       std::max(0, l_oF.m_iHpBefore - l_oF.m_iHpLow), l_oF.m_iExp);
         f_Line(l_oV.m_bWon || l_oV.m_bLost ? std::string(l_pszL) : "fight " + l_oF.m_strFoes + ": over (the monster left)");
+        if (l_oF.m_bChallenge) {
+            sChallengeRecord l_oR;
+            l_oR.m_strKind = auto_challenge::g_pszMonster; l_oR.m_strId = m_strGoalChallenge; l_oR.m_strFloor = l_oF.m_strFloor;
+            l_oR.m_iMs = l_oF.m_iStartMs; l_oR.m_iLv = l_oF.m_iLv; l_oR.m_iHp = l_oF.m_iHpBefore;
+            l_oR.m_iLoss = std::max(0, l_oF.m_iHpBefore - l_oF.m_iHpLow);
+            l_oR.m_strOutcome = l_oV.m_bWon ? auto_challenge::g_pszWon : l_oV.m_bLost ? auto_challenge::g_pszLost : auto_challenge::g_pszLeft;
+            m_vChallenges.push_back(l_oR);
+            f_Line("challenge " + l_oR.m_strId + ": " + l_oR.m_strOutcome);
+        }
         if (!m_vFloors.empty()) {
             m_vFloors.back().m_iExp += l_oF.m_iExp;
             m_vFloors.back().m_iGold += std::max(0, l_oH.m_iGold - m_iFightGold0);
@@ -465,6 +489,10 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
                 if (l_oC.m_iCost <= l_iLimit && l_fnRoll(l_iTile, m_oP.m_fLoot)) l_vWant.push_back(l_oC); else l_iLeft++;
                 break;
             case eAutoThing::Event:
+                if (l_oT.m_bChallenge) {   // a challenge event: its cost cannot be told beforehand; left, and written
+                    if (l_oC.m_iCost >= 0) f_ChallengeSkipped(l_oT, l_oH, l_iTile, 0);
+                    break;
+                }
                 if (l_oC.m_iCost >= 0 && !l_oMem.m_setSeenEvents.count(l_iTile)) l_vWant.push_back(l_oC);
                 break;
             case eAutoThing::Npc: case eAutoThing::Cage:
@@ -486,6 +514,11 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
                 const float l_fLoss = f_ExpectedLoss(l_oH, l_oT, l_fP);
                 const float l_fRoom = (float)l_oH.m_iHp * (m_iTries > m_oP.m_iRetries ? 1.0f : 0.8f);   // later tries: a closer fight
                 const bool l_bSafe = l_fLoss < l_fRoom;
+                if (l_oT.m_bChallenge) {   // never needed: fought only when safe and within the detour, else left (and written)
+                    if (!l_bSafe || l_fLoss >= (float)l_oH.m_iHp) { f_ChallengeSkipped(l_oT, l_oH, l_iTile, (int)l_fLoss); break; }
+                    if (l_oC.m_iCost <= l_iLimit && l_fnRoll(l_iTile, m_oP.m_fDetour)) l_vWant.push_back(l_oC);
+                    break;
+                }
                 if (!l_bSafe) {
                     // a potion first, when it would make the fight safe
                     if (l_bItems && !l_oH.m_mapHeal.empty() && l_oH.m_iHp < l_oH.m_iMaxHp && l_fLoss < (float)l_oH.m_iMaxHp * 0.8f && l_oC.m_iCost <= l_iLimit &&
@@ -573,6 +606,8 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
         l_iX = l_iNx; l_iY = l_iNy;
     }
     m_iGoalTile = l_oGo.m_iTarget;
+    m_strGoalChallenge.clear();
+    if (l_oGo.m_iThing >= 0 && l_oF.m_vThings[(size_t)l_oGo.m_iThing].m_bChallenge) m_strGoalChallenge = l_oF.m_vThings[(size_t)l_oGo.m_iThing].m_strId;
     if (l_oGo.m_iThing >= 0) {
         const sAutoThing& l_oT = l_oF.m_vThings[(size_t)l_oGo.m_iThing];
         static const char* const l_arrKind[] = {"monster", "item", "key", "NPC", "event", "gate", "cage", "stairs up", "stairs down", "door"};   // name-ok (log text)
@@ -730,7 +765,13 @@ nlohmann::json cAutoPilot::f_ResultJson() const {
                              {field::g_pszHits, l_oF.m_iAttacksOk}, {field::g_pszAnswers, l_oF.m_iAnswers}, {field::g_pszAnswersOk, l_oF.m_iAnswersOk},
                              {field::g_pszWon, l_oF.m_bWon}, {field::g_pszHero, f_KindsJson(l_oF.m_iHeroNormal, l_oF.m_iHeroSpecial, l_oF.m_iHeroMagic)},
                              {field::g_pszFoes, f_KindsJson(l_oF.m_iFoeNormal, l_oF.m_iFoeSpecial, l_oF.m_iFoeMagic)}});
+        if (l_oF.m_bChallenge) l_jFights.back()[field::g_pszChallenge] = true;
     }
+    nlohmann::json l_jChal = nlohmann::json::array();
+    for (const sChallengeRecord& l_oR : m_vChallenges)
+        l_jChal.push_back({{field::g_pszKind, l_oR.m_strKind}, {field::g_pszId, l_oR.m_strId}, {field::g_pszFloor, l_oR.m_strFloor},
+                           {field::g_pszX, l_oR.m_iX}, {field::g_pszY, l_oR.m_iY}, {field::g_pszStart, l_oR.m_iMs}, {field::g_pszLv, l_oR.m_iLv},
+                           {field::g_pszHp, l_oR.m_iHp}, {field::g_pszHpLost, l_oR.m_iLoss}, {field::g_pszOutcome, l_oR.m_strOutcome}});
     const sAutoHero& l_oH = m_oLastHero;
     nlohmann::json l_jR = {{field::g_pszStop, m_strStop}, {field::g_pszGameMs, m_iGameMs}, {field::g_pszMaxFloor, m_iMaxFloorN},
                            {field::g_pszFloor, m_strFloor}, {field::g_pszLv, l_oH.m_iLv}, {field::g_pszAtk, l_oH.m_iAtk}, {field::g_pszDef, l_oH.m_iDef},
@@ -742,7 +783,8 @@ nlohmann::json cAutoPilot::f_ResultJson() const {
     l_jR[field::g_pszHeroOut] = f_HeroJson(l_oH);   // the hero at the stop
     l_jR[field::g_pszHero] = f_KindsJson(l_vKinds[0], l_vKinds[1], l_vKinds[2]);   // every fight's attacks by kind, added up
     l_jR[field::g_pszFoes] = f_KindsJson(l_vKinds[3], l_vKinds[4], l_vKinds[5]);
-    return {{field::g_pszParams, f_AutoProfileToJson(m_oP)}, {field::g_pszResult, l_jR}, {field::g_pszFloors, l_jFloors}, {field::g_pszFights, l_jFights}};
+    return {{field::g_pszParams, f_AutoProfileToJson(m_oP)}, {field::g_pszResult, l_jR}, {field::g_pszFloors, l_jFloors}, {field::g_pszFights, l_jFights},
+            {field::g_pszChallenges, l_jChal}};
 }
 
 }  // namespace toms

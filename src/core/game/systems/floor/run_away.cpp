@@ -240,4 +240,38 @@ void cRunAway::f_StartPause() {
     m_iWaitMs = f_RndRange(m_oP.m_iPauseMinMs, m_oP.m_iPauseMaxMs);
 }
 
+nlohmann::json cRunAway::f_StateJson() const {
+    nlohmann::json l_jPath = nlohmann::json::array();
+    for (const auto& [l_iX, l_iY] : m_vPath) l_jPath.push_back({l_iX, l_iY});
+    return {{state_key::g_pszX, m_iX}, {state_key::g_pszY, m_iY}, {state_key::g_pszFrom, {m_iFromX, m_iFromY}}, {state_key::g_pszHome, {m_iHomeX, m_iHomeY}},
+            {state_key::g_pszMode, (int)m_eMode}, {state_key::g_pszClocks, {m_iStepMs, m_iStepLeftMs, m_iWaitMs, m_iFleeMs, m_iRunMs}},
+            {state_key::g_pszLastDir, m_iLastDir}, {state_key::g_pszFaceX, m_iFaceX}, {state_key::g_pszSteps, m_iSteps},
+            {state_key::g_pszLastDist, m_iLastDist}, {state_key::g_pszPath, l_jPath}, {state_key::g_pszRng, m_uRng}};
+}
+
+void cRunAway::f_SetState(const nlohmann::json& l_jS) {
+    if (!l_jS.is_object()) return;
+    auto f_Pair = [&](const char* l_pszK, int& l_iA, int& l_iB) {
+        const auto l_it = l_jS.find(l_pszK);
+        if (l_it != l_jS.end() && l_it->is_array() && l_it->size() == 2) { l_iA = (*l_it)[0].get<int>(); l_iB = (*l_it)[1].get<int>(); }
+    };
+    m_iX = l_jS.value(state_key::g_pszX, m_iX);
+    m_iY = l_jS.value(state_key::g_pszY, m_iY);
+    f_Pair(state_key::g_pszFrom, m_iFromX, m_iFromY);
+    f_Pair(state_key::g_pszHome, m_iHomeX, m_iHomeY);
+    m_eMode = (eMode)l_jS.value(state_key::g_pszMode, (int)m_eMode);
+    if (const auto l_it = l_jS.find(state_key::g_pszClocks); l_it != l_jS.end() && l_it->is_array() && l_it->size() == 5) {
+        m_iStepMs = (*l_it)[0].get<int>(); m_iStepLeftMs = (*l_it)[1].get<int>(); m_iWaitMs = (*l_it)[2].get<int>();
+        m_iFleeMs = (*l_it)[3].get<int>(); m_iRunMs = (*l_it)[4].get<int>();
+    }
+    m_iLastDir = l_jS.value(state_key::g_pszLastDir, m_iLastDir);
+    m_iFaceX = l_jS.value(state_key::g_pszFaceX, m_iFaceX);
+    m_iSteps = l_jS.value(state_key::g_pszSteps, m_iSteps);
+    m_iLastDist = l_jS.value(state_key::g_pszLastDist, m_iLastDist);
+    m_vPath.clear();
+    if (const auto l_it = l_jS.find(state_key::g_pszPath); l_it != l_jS.end() && l_it->is_array())
+        for (const nlohmann::json& l_jP : *l_it) if (l_jP.is_array() && l_jP.size() == 2) m_vPath.emplace_back(l_jP[0].get<int>(), l_jP[1].get<int>());
+    m_uRng = l_jS.value(state_key::g_pszRng, m_uRng);
+}
+
 }  // namespace toms

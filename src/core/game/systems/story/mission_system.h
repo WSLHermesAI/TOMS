@@ -37,6 +37,10 @@ struct sMissionDefinition {
     int m_iRewardExp = 0;
     int m_iRewardGold = 0;
     std::string m_strRewardItemId;       // optional, empty = no item reward
+    // A quest with no giver (docs/gameplay/34 §8, the treasure monster): it starts when the player enters this floor
+    // ("startOnFloor"), and its reward is given the moment it is done ("autoClaim"), with no one to go back to.
+    std::string m_strStartOnFloor;
+    bool m_bAutoClaim = false;
 };
 
 // Per-save runtime progress for one mission.

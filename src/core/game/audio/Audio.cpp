@@ -14,6 +14,7 @@ struct sMaEngineWrapper { ma_engine m_oE; };
 namespace {
 void* g_pLastSound = nullptr;    // the ma_sound f_Play made last (f_PlayOwned takes it)
 bool g_bBackgroundMuted = false;
+bool g_bSkipSounds = false;      // f_SetSkipSounds
 sAudio* g_pLiveAudio = nullptr;   // the engine now in use (a session that restarts makes a new one)
 }
 
@@ -29,6 +30,18 @@ void sAudio::f_SetBackgroundMuted(bool l_bMuted) {
 }
 
 bool sAudio::f_BackgroundMuted() { return g_bBackgroundMuted; }
+
+void sAudio::f_SetSkipSounds(bool l_bSkip) {
+    if (l_bSkip == g_bSkipSounds) return;
+    g_bSkipSounds = l_bSkip;
+    if (!l_bSkip && g_pLiveAudio && g_pLiveAudio->m_bMusicWaiting) {   // the music the skipped run ended on
+        const std::string l_strKey = g_pLiveAudio->m_strMusicKey;
+        g_pLiveAudio->m_strMusicKey.clear();
+        g_pLiveAudio->m_bMusicWaiting = false;
+        g_pLiveAudio->f_PlayMusic(l_strKey, g_pLiveAudio->m_fMusicWaitingVolume, 400);
+    }
+}
+bool sAudio::f_SkipSounds() { return g_bSkipSounds; }
 
 namespace {
 // A music track: its file's bytes, read through the VFS as every platform can, decoded while it plays.
@@ -115,7 +128,7 @@ uint32_t g_uNextOwned = 0;
 }
 
 uint32_t sAudio::f_PlayOwned(const std::string& l_strKey, float l_fPitch, float l_fVolume) {
-    if (!m_bOk || !m_pEngine) return 0;
+    if (!m_bOk || !m_pEngine || g_bSkipSounds) return 0;
     // its own ma_sound (never the engine's fire-and-forget one, which cannot be stopped): f_Play notes the one it made
     g_pLastSound = nullptr;
 #if defined(__ANDROID__)
@@ -142,7 +155,7 @@ bool sAudio::f_OwnedPlaying(uint32_t l_uId) const {
 }
 
 void sAudio::f_Play(const std::string& l_strKey, float l_fPitch, float l_fVolume) {
-    if (!m_bOk || !m_pEngine) return;
+    if (!m_bOk || !m_pEngine || g_bSkipSounds) return;
     ma_engine* l_pE = &((sMaEngineWrapper*)m_pEngine)->m_oE;
     const std::string l_strPath = m_fnPathOf(l_strKey);
 #if defined(__ANDROID__)
@@ -195,6 +208,7 @@ void sAudio::f_ReapMusic(bool l_bAll) {
 
 void sAudio::f_StopMusic(int l_iFadeOutMs) {
     m_strMusicKey.clear();
+    m_bMusicWaiting = false;
     if (!m_pMusic) return;
     sMusicTrack* l_pT = (sMusicTrack*)m_pMusic;
     if (l_iFadeOutMs > 0) ma_sound_stop_with_fade_in_milliseconds(&l_pT->m_oSound, (ma_uint64)l_iFadeOutMs);
@@ -208,6 +222,7 @@ void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFa
     f_StopMusic(l_iFadeInMs);
     m_strMusicKey = l_strKey;
     if (!m_bOk || !m_pEngine) return;
+    if (g_bSkipSounds) { m_bMusicWaiting = true; m_fMusicWaitingVolume = l_fVolume; return; }   // (f_SetSkipSounds starts it)
     f_ReapMusic(false);
     const std::string l_strPath = m_fnPathOf(l_strKey);
     sMusicTrack* l_pT = new sMusicTrack();

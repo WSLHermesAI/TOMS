@@ -501,6 +501,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
         // granted, so calling it on every floor of every chapter is correct, just occasionally
         // (once per chapter per run) does real work instead of none.
         if (!l_pFloor->m_strAct.empty()) m_oStory.f_ApplyChapterGrants(l_pFloor->m_strAct);
+        m_oStory.f_StartFloorMissions(l_pFloor->m_strId);   // a quest that starts here (the treasure monster's, docs/gameplay/34 §8)
     } else {
         m_oTravel.m_strStoryIntroKey.clear();
         m_oTravel.m_vStoryAmbientKeys.clear();

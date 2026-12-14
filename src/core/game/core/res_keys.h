@@ -16,6 +16,7 @@ inline constexpr const char g_pszAnimMonsterIdle[]      = "anim.monster_idle";  
 inline constexpr const char g_pszAnimNpcIdle[]          = "anim.npc_idle";           // anim anim/npc_idle.anim
 inline constexpr const char g_pszAtlasFx[]              = "atlas.fx";                // atlas atlas/fx.atlas
 inline constexpr const char g_pszAtlasGame[]            = "atlas.game";              // atlas atlas/game.atlas
+inline constexpr const char g_pszBalanceAdjustable[]    = "balance.adjustable";      // file ../../docs/gameplay/balance/adjustableParameters.json
 inline constexpr const char g_pszDataActives[]          = "data.actives";            // json ../data/actives.json
 inline constexpr const char g_pszDataAutoplay[]         = "data.autoplay";           // json ../data/autoplay.json
 inline constexpr const char g_pszDataBattle[]           = "data.battle";             // json ../data/battle.json
@@ -135,6 +136,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszAnimNpcIdle,
     g_pszAtlasFx,
     g_pszAtlasGame,
+    g_pszBalanceAdjustable,
     g_pszDataActives,
     g_pszDataAutoplay,
     g_pszDataBattle,

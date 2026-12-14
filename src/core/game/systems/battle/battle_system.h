@@ -197,6 +197,19 @@ public:
     void f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_oBView.m_vComboPointsOnScreen = std::move(l_vPts); }
     // Where the battle screen laid out the player's and the monsters' boxes (battle.rcss #player / .foe .fbox: x, y, w, h in
     // design pixels; GameUi reads them each frame): the fighters, their particles and damage numbers are placed in them.
+    // An auto-play run's seed (docs/gameplay/34 §4): each fight's plays and dice come from it and the fight's number, so the
+    // same run goes the same way. 0: as before (fixed in scenario tests, else new every fight).
+    void f_SetRollSeed(uint32_t l_uSeed) { m_uRollSeed = l_uSeed; m_uRollFights = 0; }
+    // an auto-play run's saved state (run_states.h): the dice of the fights and how many fights were rolled
+    uint32_t f_RollSeed() const { return m_uRollSeed; }
+    uint32_t f_RollFights() const { return m_uRollFights; }
+    void f_SetRollFights(uint32_t l_uN) { m_uRollFights = l_uN; }
+    std::mt19937& f_DamageRng() { return m_oDamageRng; }
+    // Nothing shown (a replay's jump, an offscreen auto-play run; docs/gameplay/34 §6.7): what only draws is not kept up (the
+    // backdrop, its effects, the braziers, the camera's breathing). What decides the fight (its clips' events) still runs.
+    void f_SetNoVisuals(bool l_bOn) { m_bNoVisuals = l_bOn; }
+    // Whether the battle screen still has to lay this fight out (the plays wait for it): the host lays the UI out at once
+    bool f_WantsLayout() const { return m_oCs.m_bActive && !m_oBView.m_bBattleBoxesKnown; }
     void f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) {
         m_oBView.m_bBattleBoxesKnown = m_oCs.m_bActive && l_vFoes.size() >= m_oCs.m_vFoes.size();   // this battle's layout (all its monsters) is in
         m_oBView.m_v4PlayerBox = m_oBView.m_v4UiPlayerBox = l_v4Player;
@@ -438,6 +451,9 @@ private:
     toms::cCombatSystem& m_oCombat;
     toms::cDamageFormula m_oDamage;           // its rules: battle.json "damageFormula", read as each fight starts
     std::mt19937 m_oDamageRng{20261208u};     // the dodges, crits and spreads (fixed in scenario runs, as the plays')
+    bool m_bNoVisuals = false;                // f_SetNoVisuals
+    uint32_t m_uRollSeed = 0;                 // an auto-play run's seed (0: none): each fight's plays and rolls from it (docs/gameplay/34 §4)
+    uint32_t m_uRollFights = 0;               // fights begun since the seed was set
     toms::sMenuState& m_oMenuState;
     toms::sMetaSaveData& m_oMeta;
     sStage& m_oSt;

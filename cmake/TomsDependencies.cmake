@@ -270,6 +270,29 @@ foreach(_t webpdecoder webp sharpyuv)
     endif()
 endforeach()
 
+# ---- SQLite (public domain): auto-play's play record, one run.sqlite a run (docs/gameplay/34 §6, Q192). The official
+# amalgamation (sqlite3.c + sqlite3.h), pinned by its hash; downloaded once into TOMS_DEPS_DIR like the others.
+set(_toms_sqlite_url "https://www.sqlite.org/2025/sqlite-amalgamation-3500400.zip")
+set(_toms_sqlite_dir "${TOMS_DEPS_DIR}/sqlite3")
+if(EXISTS "${_toms_sqlite_dir}/sqlite3.c")
+    set(FETCHCONTENT_SOURCE_DIR_SQLITE3 "${_toms_sqlite_dir}")
+endif()
+FetchContent_Declare(sqlite3
+    URL      ${_toms_sqlite_url}
+    URL_HASH SHA256=1d3049dd0f830a025a53105fc79fd2ab9431aea99e137809d064d8ee8356b032
+    SOURCE_DIR "${_toms_sqlite_dir}"
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_MakeAvailable(sqlite3)
+add_library(toms_sqlite STATIC "${_toms_sqlite_dir}/sqlite3.c")
+target_include_directories(toms_sqlite PUBLIC "${_toms_sqlite_dir}")
+target_compile_definitions(toms_sqlite PRIVATE SQLITE_OMIT_LOAD_EXTENSION SQLITE_DQS=0 SQLITE_DEFAULT_MEMSTATUS=0)
+if(MSVC)
+    target_compile_options(toms_sqlite PRIVATE /w)   # third-party code: its warnings are not ours
+else()
+    target_compile_options(toms_sqlite PRIVATE -w)
+endif()
+set_target_properties(toms_sqlite PROPERTIES FOLDER "third_party/sqlite")
+
 file(LOCK "${TOMS_DEPS_DIR}/.lock" RELEASE)   # downloads done: other configures may go on
 foreach(_t freetype rmlui rmlui_core rmlui_debugger)
     if(TARGET ${_t})
@@ -297,6 +320,12 @@ endif()
 # runtime: keep it out of the default build. A target that really needs it still pulls it in.
 if(TARGET bimg_encode)
     set_target_properties(bimg_encode PROPERTIES EXCLUDE_FROM_ALL TRUE)
+endif()
+
+# MSVC 14.52 (VS 2026, 2026-12) stops on dav1d's stdatomic.h shim (`__has_include_next` undefined, error C7780): its C
+# files get a forced include that defines it as 0 (cmake/msvc_has_include_next.h; the third-party file is not touched).
+if(MSVC AND TARGET bimg_decode)
+    target_compile_options(bimg_decode PRIVATE "$<$<COMPILE_LANGUAGE:C>:/FI${CMAKE_SOURCE_DIR}/cmake/msvc_has_include_next.h>")
 endif()
 
 if(TARGET SDL3::SDL3-static)

@@ -42,7 +42,7 @@ set(TOMS_UNIT_TESTS
     game/save/save_test   game/save/graphics_options_test
     game/systems/story/cycle_system_test     game/systems/story/ending_system_test
     game/systems/hero/equipment_actives_test game/systems/hero/equipment_test    game/systems/tower/floor_table_test
-    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
+    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test   game/systems/auto/run_record_test   game/systems/auto/run_states_test   game/systems/auto/monster_tuner_test   game/systems/auto/replay_browser_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
     game/systems/story/story_controller_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
@@ -262,6 +262,13 @@ endforeach()
 # (toms_game --stream-test): a file read before the file list asked for it fails the test. stream.download_box stops
 # while the floor's files are still on their way, to look at the box (test-run/stream/download_box/download_box.png).
 if(Python3_Interpreter_FOUND)
+    # an offscreen auto-play run is repeatable: the same seed twice, and drawn, give the same run (docs/gameplay/34 §4)
+    add_test(NAME sim.autoplay_repeat COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/sim/autoplay_repeat.py"
+             $<TARGET_FILE:toms_game> "${CMAKE_BINARY_DIR}/test-run/sim/autoplay_repeat")
+    set_tests_properties(sim.autoplay_repeat PROPERTIES LABELS sim TIMEOUT 600)
+    # the analysis page of the auto-play runs, from made-up runs: its batch, flags and challenges (docs/gameplay/34 §7)
+    add_test(NAME tools.autoplay_report COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/balance/make_autoplay_report_test.py")
+    set_tests_properties(tools.autoplay_report PROPERTIES LABELS unit TIMEOUT 120)
     add_test(NAME tools.file_plan COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/web/file_plan_test.py")
     set_tests_properties(tools.file_plan PROPERTIES LABELS unit TIMEOUT 60)
     # (scenario: a folder under tests/; frames: a number, or "scenario" for its own; any more arguments: -D options)

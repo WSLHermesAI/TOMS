@@ -253,7 +253,8 @@ public:
     std::string f_StageDisplayName(const std::string& l_strId) const;
     toms::sRunSaveData f_RunSaveFromState() const;
     // Applies a loaded slot to the live game state, then loads its stage.
-    void f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR, int l_iSlot, int l_iPlayTimeSec);
+    // l_bGoToFloor false: the run's state only, no floor loaded and no main screen (an auto-play state restored, game_states.cpp)
+    void f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR, int l_iSlot, int l_iPlayTimeSec, bool l_bGoToFloor = true);
 
 private:
     // the magic in the battle screen (docs/gameplay/33; game_ui_system_magic.cpp): the MP bar, the Magic button and the

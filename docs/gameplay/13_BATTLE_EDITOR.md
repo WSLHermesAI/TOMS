@@ -179,6 +179,9 @@ Sigil Chain, staff: Star Seal).
 **The Symbols tab** (2026-11-27): the staff's circles as symbols (`data/circle_symbols.json`): draw circles or a curve
 with a time on each point, play them, set the chances by level, save, and try one in the test battle. Doc
 [22 §5.1](22_MEMORY_BLADE_AND_SIGIL_CHAIN.md).
+**The Replay, Tuning (F9) and Auto-play (F7) tabs** (2026-12-14): auto-play runs played back in the game view (pinned
+at 1280 × 720, with a bar and a draggable timeline under it), the fight's monsters tuned and saved, and auto-play here
+or offscreen with its results compared. Doc [34 §6.6](34_AUTO_PLAY_AND_BALANCE.md).
 
 ### 4.6 Several monsters in one battle (now: the owner, 2026-10-25)
 

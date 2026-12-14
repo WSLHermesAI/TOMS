@@ -67,6 +67,8 @@ public:
     void f_FillMp() { m_oPl.m_iMp = -1; }   // full again
     float f_MagicPower() const { return f_AttrEffect(toms::stat_effect::g_pszMagicPower); }   // INT: % more spell damage
     void f_StepMp();                        // a step on a floor: every walkRegen.steps steps, walkRegen.mp back
+    int f_MpSteps() const { return m_iMpSteps; }            // (an auto-play run's saved state, run_states.h)
+    void f_SetMpSteps(int l_iN) { m_iMpSteps = l_iN; }
 
 private:
     toms::cPlayerStats& m_oStats;

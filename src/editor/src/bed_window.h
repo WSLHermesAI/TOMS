@@ -2,7 +2,8 @@
 //   left:   the monsters (search; tick "+ Battle" for up to three; New, Duplicate, Delete)
 //   middle: the battle bar (Battle / Restart, Pause, speed, the pace, Win / Lose now, the view's shape) over the game
 //   right:  Monster | Weapon | Player (with the growth calculator) | Events | Log | Scenarios (every test scenario,
-//           double-click to play it in the game view; docs/gameplay/08)
+//           double-click to play it in the game view; docs/gameplay/08) | Symbols | Replay | Tuning (F9) | Auto-play (F7)
+//           (bed_play_tools.h; docs/gameplay/34 §6.6: a replay's bar goes under the game view)
 //   bottom: the test setups (tools/battle_editor/setups/<name>.json: editor files, not tests)
 // Saving writes the game's own files: data/enemies.json, data/weapon_play.json, data/stats.json.
 #pragma once
@@ -29,7 +30,7 @@ class QTabWidget;
 class QTreeWidget;
 class cAspectBox;
 
-namespace bed { class cSymbolEditor; }
+namespace bed { class cSymbolEditor; class cReplayTab; class cTuningTab; class cAutoPlayTab; }
 
 class cBattleEditorWindow : public QMainWindow {
     Q_OBJECT
@@ -68,6 +69,11 @@ public:
     std::vector<int> f_Calculate(int l_iTotal, int l_iLevel, double l_dK);
     // the Scenarios tab: start a scenario (a folder with scenario.json, or the file) in the game view; how many are listed
     bool f_PlayScenario(const QString& l_oPath);
+    // the auto-play tools (bed_play_tools.h; docs/gameplay/34 §6.6): Replay, Tuning (F9), Auto-play (F7)
+    bed::cReplayTab* f_ReplayTab() const { return m_pReplay; }
+    bed::cTuningTab* f_TuningTab() const { return m_pTuning; }
+    bed::cAutoPlayTab* f_AutoPlayTab() const { return m_pAutoPlay; }
+    void f_OpenReplay(const QString& l_oPath);   // --replay=: the Replay tab, on a folder of runs or playing a run
     int f_ScenarioCount() const;                  // all listed, the filter or not
     void f_SetScenarioFilter(const QString& l_oText);  // the Scenarios tab's filter box
     QStringList f_ShownScenarios() const;         // the scenario rows the filter leaves
@@ -131,6 +137,12 @@ private:
     QLabel* m_pInBattleLabel = nullptr;
     QTabWidget* m_pTabs = nullptr;
     bed::cSymbolEditor* m_pSymbols = nullptr;
+    bed::cReplayTab* m_pReplay = nullptr;
+    bed::cTuningTab* m_pTuning = nullptr;
+    bed::cAutoPlayTab* m_pAutoPlay = nullptr;
+    int m_iShapeBeforeReplay = -1;         // the view's shape before a replay pinned it to 16:9
+    void f_BuildPlayTools();               // the three tabs' wiring (after the tabs exist)
+    void f_EnemiesChangedOnDisk(const QString& l_oId);   // the Tuning tab saved: enemies.json again
     QTreeWidget* m_pScenarioList = nullptr;
     QLineEdit* m_pScenarioFilter = nullptr;
     QLabel* m_pScenarioCount = nullptr;

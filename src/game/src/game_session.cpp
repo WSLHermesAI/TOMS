@@ -97,6 +97,7 @@ std::string cGameSession::f_DefaultAssetDir() {
 bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strError) {
     f_Stop();
     m_bDebugUi = l_oOpts.m_bEnableDebugUi;
+    m_bNoDraw = l_oOpts.m_bNoDraw;
     m_strAssetDir = l_oOpts.m_strAssetDir.empty() ? f_DefaultAssetDir() : l_oOpts.m_strAssetDir;
     m_uPinW = l_oOpts.m_uDesignW;
     m_uPinH = l_oOpts.m_uDesignH;
@@ -354,7 +355,7 @@ bool f_KeyFromName(const std::string& l_strN, eKey& l_eOut) {
         {toms::field::g_pszUp, eKey::Up}, {toms::field::g_pszDown, eKey::Down}, {toms::field::g_pszLeft, eKey::Left}, {toms::field::g_pszRight, eKey::Right},
         {toms::field::g_pszW, eKey::W}, {toms::field::g_pszA, eKey::A}, {toms::field::g_pszS, eKey::S}, {toms::field::g_pszD, eKey::D},
         {toms::field::g_pszEnter, eKey::Enter}, {toms::field::g_pszSpace, eKey::Space}, {toms::field::g_pszEsc, eKey::Escape}, {toms::field::g_pszTab, eKey::Tab},
-        {toms::field::g_pszF1, eKey::F1}, {toms::field::g_pszF2, eKey::F2}, {toms::field::g_pszF4, eKey::F4}, {toms::field::g_pszCtrl, eKey::Ctrl}, {toms::field::g_pszPlus, eKey::Plus}, {toms::field::g_pszMinus, eKey::Minus}, {toms::field::g_pszF5, eKey::F5}, {toms::field::g_pszF7, eKey::F7}, {toms::field::g_pszF8, eKey::F8},
+        {toms::field::g_pszF1, eKey::F1}, {toms::field::g_pszF2, eKey::F2}, {toms::field::g_pszF4, eKey::F4}, {toms::field::g_pszCtrl, eKey::Ctrl}, {toms::field::g_pszPlus, eKey::Plus}, {toms::field::g_pszMinus, eKey::Minus}, {toms::field::g_pszF5, eKey::F5}, {toms::field::g_pszF7, eKey::F7}, {toms::field::g_pszF8, eKey::F8}, {toms::field::g_pszF9, eKey::F9},
         {toms::field::g_pszI, eKey::I}, {toms::field::g_pszB, eKey::B}, {toms::field::g_pszC, eKey::C}, {toms::field::g_pszQ, eKey::Q}, {toms::field::g_pszE, eKey::E},
         {toms::field::g_pszF, eKey::F}, {toms::field::g_pszG, eKey::G}, {toms::field::g_pszH, eKey::H},   // the battle: guard, super, the active
         {"1", eKey::Num1}, {"2", eKey::Num2}, {"3", eKey::Num3}, {"4", eKey::Num4}, {"5", eKey::Num5}, {"6", eKey::Num6},   // the top row
@@ -409,11 +410,43 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDe
     m_pRenderer->f_SetDeviceSize(l_uDeviceW, l_uDeviceH);
     f_FitCanvas(l_uDeviceW, l_uDeviceH);
     // ---- update
-    if (l_iDtMs > 0) m_upGame->f_Update(l_iDtMs);
-    // auto-play's speed (docs/gameplay/34 §3): more game updates a frame, drawn once
-    for (int l_iK = 1; l_iDtMs > 0 && m_upGame->f_AutoRunning() && l_iK < (int)std::lround(m_upGame->f_AutoSpeed()); l_iK++) m_upGame->f_Update(l_iDtMs);
+    const auto l_oT0 = std::chrono::steady_clock::now();
+    sAudio::f_SetSkipSounds(m_bNoDraw || m_upGame->f_ReplayJumping());   // no sound started where none is heard (Audio.h)
+    m_upGame->f_SetNoVisuals(m_bNoDraw || m_upGame->f_ReplayJumping());  // nor what only draws (cBattleSystem::f_SetNoVisuals)
+    if (m_upGame->f_Replaying()) {   // a run played back (docs/gameplay/34 §6.2): its own step, as many as its speed asks
+        // A jump runs off screen: nothing drawn, no sound started (above), as many updates as fit in about 100 ms a frame,
+        // with a waiting circle (f_RenderJumping). Playing: what fits in 30 ms.
+        const bool l_bJump = m_upGame->f_ReplayJumping();
+        const auto l_oBudget = std::chrono::milliseconds(l_bJump ? 100 : 30);
+        if (l_bJump && !m_bJumpTimed) { m_bJumpTimed = true; m_oJumpT0 = l_oT0; m_iJumpUpdates = 0; }
+        const int l_iWant = m_upGame->f_ReplayUpdatesWanted(l_iDtMs);
+        for (int l_iK = 0; l_iK < l_iWant && m_upGame->f_Replaying() && (l_iK == 0 || std::chrono::steady_clock::now() - l_oT0 < l_oBudget); l_iK++) {
+            f_UpdateGame(m_upGame->f_ReplayDtMs(), l_uDeviceW, l_uDeviceH);
+            if (l_bJump) m_iJumpUpdates++;
+        }
+        if (m_bJumpTimed && !m_upGame->f_ReplayJumping()) {
+            m_bJumpTimed = false;
+            const long long l_llMs = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - m_oJumpT0).count();
+            std::fprintf(stderr, "[replay] jumped %d updates in %lld ms\n", m_iJumpUpdates, l_llMs);
+        }
+    } else if (l_iDtMs > 0) f_UpdateGame(l_iDtMs, l_uDeviceW, l_uDeviceH);
+    // auto-play's speed (docs/gameplay/34 §3): more game updates a frame, drawn once; an offscreen run (--sim, nothing
+    // drawn) as many as fit in about 30 ms, so the window still answers
+    for (int l_iK = 1; l_iDtMs > 0 && m_upGame->f_AutoRunning() &&
+                       (m_bNoDraw ? std::chrono::steady_clock::now() - l_oT0 < std::chrono::milliseconds(30) : l_iK < (int)std::lround(m_upGame->f_AutoSpeed()));
+         l_iK++)
+        f_UpdateGame(l_iDtMs, l_uDeviceW, l_uDeviceH);
     const bool l_bKeepRunning = f_ReadKeys(l_oIn, l_iDtMs);
-    f_ReadPointer(l_oIn);
+    if (!m_upGame->f_Replaying()) f_ReadPointer(l_oIn);   // (a replay's game is not the player's)
+    if (m_bNoDraw) {   // an offscreen run: the UI laid out, nothing drawn
+        f_LayoutUi(l_iDtMs, l_uDeviceW, l_uDeviceH);
+        return l_bKeepRunning;
+    }
+    if (m_upGame->f_ReplayJumping()) {   // a replay's jump, off screen: the waiting circle only
+        f_LayoutUi(l_iDtMs, l_uDeviceW, l_uDeviceH);
+        f_RenderJumping(l_iDtMs, l_oIn, l_uDeviceW, l_uDeviceH);
+        return l_bKeepRunning;
+    }
     // ---- render
     f_Render(l_iDtMs, l_oIn, l_uDeviceW, l_uDeviceH);
     return l_bKeepRunning;
@@ -445,13 +478,14 @@ bool cGameSession::f_ReadKeys(const sInputState& l_oIn, int l_iDtMs) {
     const sFrameKeys l_oK = f_FrameKeys(l_oIn);
     f_KeysAnywhere(l_oIn, l_iDtMs);
     bool l_bKeepRunning = true;
-    if (l_oG.f_TitleOpen()) l_bKeepRunning = f_KeysTitle(l_oK);
+    if (l_oG.f_TitleOpen() && !l_oG.f_ReplayBrowsing()) l_bKeepRunning = f_KeysTitle(l_oK);   // (the list of runs: its own keys)
     // A screen opened by this frame's key (Enter on the System tab's Store row) does not also take
     // that key: the store only reads keys when it was already open at the start of the frame.
     const bool l_bStoreWasOpen = l_oG.f_StoreModal();
     // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
     // buttons (Retry / Back to the title), through the UI.
-    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn()) {
+    // a replay or the tuning pause: the game is not the player's (only the keys above: F9, F7, ...)
+    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused()) {
         f_KeysMenus(l_oIn, l_oK);
         f_KeysWalk(l_oIn);
         f_KeysConfirm(l_oK);
@@ -472,6 +506,7 @@ void cGameSession::f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs) {
     }
     if (f_KeyPressed(l_oIn, eKey::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
     if (f_KeyPressed(l_oIn, eKey::F7) && l_oG.f_DebugOn(toms::field::g_pszF7AutoPlay)) l_oG.f_AutoPanelShown() = !l_oG.f_AutoPanelShown();   // the Auto-play panel (docs/gameplay/34 §3.5)
+    if (f_KeyPressed(l_oIn, eKey::F9) && l_oG.f_DebugOn(toms::field::g_pszF9TunePause)) l_oG.f_ToggleTunePause();   // the fight paused, its monsters tuned (34 §6.3)
     if (f_KeyPressed(l_oIn, eKey::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker
     {   // Ctrl + / Ctrl -: its text larger / smaller (each key read once a frame: f_KeyPressed is an edge)
         const bool l_bPlus = f_KeyPressed(l_oIn, eKey::Plus), l_bMinus = f_KeyPressed(l_oIn, eKey::Minus);
@@ -775,6 +810,20 @@ void cGameSession::f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uD
     f_DrawHud();
 }
 
+void cGameSession::f_RenderJumping(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    m_pRenderer->begin();   // nothing in it: the screen cleared
+    m_pRenderer->end();
+    if (!m_bDebugUi) return;
+    cImGuiBgfx::sInput l_oMi;
+    l_oMi.m_fMouseX = l_oIn.m_fMouseX; l_oMi.m_fMouseY = l_oIn.m_fMouseY; l_oMi.m_bHasMouse = l_oIn.m_bHasMouse;
+    l_oMi.m_arrMouseDown[0] = l_oIn.m_bMouseLeft; l_oMi.m_arrMouseDown[1] = l_oIn.m_bMouseRight; l_oMi.m_arrMouseDown[2] = l_oIn.m_bMouseMiddle;
+    m_oImgui.f_NewFrame(l_uDeviceW, l_uDeviceH, l_iDtMs / 1000.0f, l_oMi);
+    m_upGame->f_ApplyUiSettings();   // (ImGui's size and style, as every frame)
+    m_upGame->f_DrawReplayBar((float)l_uDeviceW, (float)l_uDeviceH);   // (the game's own bar; the battle editor has its own)
+    m_upGame->f_DrawReplayJumping((float)l_uDeviceW, (float)l_uDeviceH);
+    m_oImgui.f_Render(cBgfxRenderer::m_u16ViewOverlay);
+}
+
 // ImGui's windows this frame: F1, F2, System > Debug: gameplay, F4 (same order as the old main)
 void cGameSession::f_BuildDebugWindows(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     cGame& l_oG = *m_upGame;
@@ -787,6 +836,8 @@ void cGameSession::f_BuildDebugWindows(int l_iDtMs, const sInputState& l_oIn, ui
     if (m_bShowDebugOverlay) l_oG.f_DrawDebugOverlay();
     l_oG.f_DrawGameplayDebug();   // System > Debug: gameplay (docs/gameplay/29 §2)
     l_oG.f_DrawAutoPanel();       // the Auto-play panel (F7; docs/gameplay/34 §3.5)
+    l_oG.f_DrawReplayBar((float)l_uDeviceW, (float)l_uDeviceH);   // a run played back: its bar (34 §6.2)
+    l_oG.f_DrawTuner();           // paused in a fight: its monsters tuned (34 §6.3)
     l_oG.f_SetStylingSpikeVisible(false);
     if (m_bShowStylingSpike) l_oG.f_DrawStylingSpike();
     if (l_oG.f_PerfShown()) m_oPerfWindow.f_Draw(toms::perf::cProfiler::f_Get());   // F4 (perf_window.h)
@@ -875,17 +926,24 @@ cGameSession::sSceneShown cGameSession::f_RenderWalkStage(bool l_bOtherScene, in
 }
 
 // The UI (RmlUi): its data from the game, its animations, then its draw calls in the UI's view
-void cGameSession::f_RenderUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+void cGameSession::f_UpdateGame(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    m_upGame->f_Update(l_iDtMs);
+    for (int l_iPass = 0; l_iPass < 3 && m_upGame->f_AutoDriving() && m_upGame->f_WantsUiLayout(); l_iPass++) f_LayoutUi(0, l_uDeviceW, l_uDeviceH);
+}
+
+void cGameSession::f_LayoutUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     const sViewFit l_oFit = f_Fit(l_uDeviceW, l_uDeviceH);
     m_upRml->f_SetViewport(l_oFit.m_v4Canvas.x, l_oFit.m_v4Canvas.y, l_oFit.m_v4Canvas.z, l_oFit.m_v4Canvas.w);
-    {
-        toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateUi);
-        f_ApplyLanguageFont();
-        m_upUi->f_Sync();
-        m_dUiTime += l_iDtMs / 1000.0;
-        toms::perf::cScope l_oPr(toms::perf::section::g_pszUpdateUiRml);
-        m_upRml->f_Update(m_dUiTime);
-    }
+    toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateUi);
+    f_ApplyLanguageFont();
+    m_upUi->f_Sync();
+    m_dUiTime += l_iDtMs / 1000.0;
+    toms::perf::cScope l_oPr(toms::perf::section::g_pszUpdateUiRml);
+    m_upRml->f_Update(m_dUiTime);
+}
+
+void cGameSession::f_RenderUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+    f_LayoutUi(l_iDtMs, l_uDeviceW, l_uDeviceH);
     toms::perf::cScope l_oP(toms::perf::section::g_pszRenderUi);
     m_upRml->f_Render(cBgfxRenderer::m_u16ViewUi);
 }

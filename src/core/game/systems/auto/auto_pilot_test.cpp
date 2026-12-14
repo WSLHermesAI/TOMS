@@ -68,6 +68,42 @@ int main() {
         for (int l_i = 0; l_i < 5 && l_oC.m_eKind == toms::eAutoCmd::None; l_i++) l_oC = l_oA.f_Step(l_oV, 16);
         CHECK(l_oC.m_eKind == toms::eAutoCmd::Confirm, "Enter on the stairs up");
     }
+    {   // challenges (docs/gameplay/34 §8): one too strong and a challenge event are left (and written); the stairs taken
+        toms::sAutoProfile l_oP;
+        l_oP.m_strName = "test"; l_oP.m_iThinkMs = 0; l_oP.m_iStepMs = 10; l_oP.m_fDetour = 1.0f;
+        toms::cAutoPilot l_oA;
+        l_oA.f_Start(l_oP);
+        toms::sAutoView l_oV;
+        l_oV.m_oFloor = f_Floor(7, 3);
+        toms::sAutoThing l_oBig = f_Thing(toms::eAutoThing::Monster, 3, 0, "dragon");
+        l_oBig.m_bChallenge = true; l_oBig.m_iHp = 5000; l_oBig.m_iAtk = 400; l_oBig.m_iDef = 300;
+        l_oV.m_oFloor.m_vThings.push_back(l_oBig);
+        toms::sAutoThing l_oEv = f_Thing(toms::eAutoThing::Event, 2, 2, "ev_trial");
+        l_oEv.m_bChallenge = true;
+        l_oV.m_oFloor.m_vThings.push_back(l_oEv);
+        l_oV.m_oFloor.m_vThings.push_back(f_Thing(toms::eAutoThing::StairsUp, 6, 1, "F02"));
+        l_oV.m_oHero.m_iX = 0; l_oV.m_oHero.m_iY = 1; l_oV.m_oHero.m_iHp = l_oV.m_oHero.m_iMaxHp = 100;
+        l_oV.m_oHero.m_iAtk = 20; l_oV.m_oHero.m_iDef = 10;
+        bool l_bStairs = false, l_bTouched = false;
+        for (int l_i = 0; l_i < 400 && !l_bStairs; l_i++) {
+            const toms::sAutoCmd l_oC = l_oA.f_Step(l_oV, 16);
+            if (l_oC.m_eKind != toms::eAutoCmd::Step) continue;
+            const int l_iNx = l_oV.m_oHero.m_iX + l_oC.m_iDx, l_iNy = l_oV.m_oHero.m_iY + l_oC.m_iDy;
+            if (l_iNx == 6 && l_iNy == 1) { l_bStairs = true; break; }
+            if ((l_iNx == 3 && l_iNy == 0) || (l_iNx == 2 && l_iNy == 2)) l_bTouched = true;
+            l_oV.m_oHero.m_iX = l_iNx; l_oV.m_oHero.m_iY = l_iNy;
+        }
+        CHECK(l_bStairs && !l_bTouched, "it went on to the stairs, leaving the challenges alone");
+        const nlohmann::json l_jR = l_oA.f_ResultJson();
+        const nlohmann::json l_jC = l_jR.value(toms::field::g_pszChallenges, nlohmann::json::array());
+        int l_iMon = 0, l_iEv = 0;
+        for (const auto& l_j : l_jC) {
+            if (l_j.value(toms::field::g_pszOutcome, std::string()) != toms::auto_challenge::g_pszSkipped) continue;
+            if (l_j.value(toms::field::g_pszKind, std::string()) == toms::auto_challenge::g_pszMonster) l_iMon++;
+            if (l_j.value(toms::field::g_pszKind, std::string()) == toms::auto_challenge::g_pszEvent) l_iEv++;
+        }
+        CHECK(l_iMon == 1 && l_iEv == 1, "each challenge written once as skipped: got " + l_jC.dump());
+    }
     {   // no way on: 12, then 20, then 50, then it stops with why (Q189)
         toms::sAutoProfile l_oP;
         l_oP.m_iThinkMs = 10;

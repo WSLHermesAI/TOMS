@@ -72,9 +72,17 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_ePace = f_EffectivePace();
     m_oCs.m_fStamina = (float)m_oTuning.m_oPaceSettings.m_iStaminaMax;
     m_oMoveRng.seed(20261025u);   // the same battle goes the same way
-    m_oPlayRng.seed(m_oScenario.m_iScenarioTestFrames > 0 ? 20261031u : std::random_device{}());   // the plays: different every battle
+    if (m_uRollSeed != 0) {   // an auto-play run: from its seed and the fight's number (the same run goes the same way)
+        std::seed_seq l_oSeq{m_uRollSeed, m_uRollFights++, 20261214u};
+        uint32_t l_arrS[2];
+        l_oSeq.generate(l_arrS, l_arrS + 2);
+        m_oPlayRng.seed(l_arrS[0]);
+        m_oDamageRng.seed(l_arrS[1]);
+    } else {
+        m_oPlayRng.seed(m_oScenario.m_iScenarioTestFrames > 0 ? 20261031u : std::random_device{}());   // the plays: different every battle
+    }
     m_oDamage.m_oRules = toms::f_DamageRulesFromJson(m_oTuning.m_jBattleJson.value(toms::field::g_pszDamageFormula, nlohmann::json::object()));
-    m_oDamageRng.seed(m_oScenario.m_iScenarioTestFrames > 0 ? 20261208u : std::random_device{}());   // the rolls: as the plays
+    if (m_uRollSeed == 0) m_oDamageRng.seed(m_oScenario.m_iScenarioTestFrames > 0 ? 20261208u : std::random_device{}());   // the rolls: as the plays
     m_oCs.m_iPlayerHP = m_oPl.m_iHp; m_oCs.m_bActive = true; m_oCs.m_bWon = false;
     m_oCs.m_oAtkBar = sCombatState::sAutoBar{};
     m_oCs.m_oDefBar = sCombatState::sAutoBar{};

@@ -175,9 +175,14 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
     if (!(m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0)) {
         // no battle: walking on a stage plays the stage's music (battle.json "music" "stage", the owner, 2026-11-14);
         // anywhere else (the title, a preview) the battle's music fades out
-        const nlohmann::json l_jMusic = m_oTuning.m_jBattleJson.value(toms::field::g_pszMusic, nlohmann::json::object());
-        const std::string l_strStageMusic = l_jMusic.value(toms::field::g_pszStage, std::string());
-        if (!m_strCurStage.empty() && !m_oTitle.f_IsOpen() && !l_strStageMusic.empty()) {
+        // (read in place, every update: a copy of battle.json's "music" each time was a fifth of a replay's jump, docs/gameplay/34 §6.7)
+        static const nlohmann::json l_jNone = nlohmann::json::object();
+        const auto l_itMusic = m_oTuning.m_jBattleJson.find(toms::field::g_pszMusic);
+        const nlohmann::json& l_jMusic = l_itMusic != m_oTuning.m_jBattleJson.end() && l_itMusic->is_object() ? *l_itMusic : l_jNone;
+        const auto l_itStage = l_jMusic.find(toms::field::g_pszStage);
+        const bool l_bStageMusic = l_itStage != l_jMusic.end() && l_itStage->is_string() && !l_itStage->get_ref<const std::string&>().empty();
+        if (!m_strCurStage.empty() && !m_oTitle.f_IsOpen() && l_bStageMusic) {
+            const std::string& l_strStageMusic = l_itStage->get_ref<const std::string&>();
             if (m_oAudio.f_MusicKey() != l_strStageMusic)
                 m_oAudio.f_PlayMusic(l_strStageMusic, l_jMusic.value(toms::field::g_pszStageVolume, 0.35f), l_jMusic.value(toms::field::g_pszStageFadeInMs, 1200));
         } else if (!m_oAudio.f_MusicKey().empty()) {
@@ -186,10 +191,11 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
         m_oBView.m_strBackdropAnim.clear();
         m_oBView.m_oBackdrop.f_Stop();
         m_oBView.m_vBackdropFx.clear();
-        m_oBView.m_jBattle3DStage = nullptr;
+        if (!m_oBView.m_jBattle3DStage.is_null()) m_oBView.m_jBattle3DStage = nullptr;
         m_oBView.m_iBattle3DTimeMs = 0;
         return;
     }
+    if (m_bNoVisuals) return;   // nothing shown: the backdrop is made when it is (its row, its effects, the battle's music)
     m_oBView.m_iBattle3DTimeMs += l_iDtMs;
     for (toms::fx::cEffectInstance& l_oFx : m_oBView.m_vStageFireFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
     for (sBattle3DFlash& l_oF : m_oBView.m_vBattle3DFlashes) {

@@ -58,7 +58,11 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system_magic.cpp   # the magic in a battle: the spellbook, spells, poison (docs/gameplay/33)
     ${L_GAME}/systems/battle/battle_system_auto.cpp   # auto-play in a battle: what it sees, its commands (docs/gameplay/34 §3)
     ${L_GAME}/systems/auto/auto_pilot.cpp ${L_GAME}/systems/auto/auto_panel.cpp ${L_GAME}/systems/auto/auto_launch.cpp   # auto-play, its panel, its offscreen runs (docs/gameplay/34)
+    ${L_GAME}/systems/auto/run_record.cpp ${L_GAME}/systems/auto/run_replay.cpp ${L_GAME}/systems/auto/monster_tuner.cpp   # its record, a replay, the tuning pause (34 §6)
+    ${L_GAME}/systems/auto/replay_browser.cpp   # the runs to play back (34 §6.5)
+    ${L_GAME}/systems/auto/run_states.cpp   # a run's saved states, where a replay's jump starts (34 §6.7)
     ${L_GAME}/core/game_auto.cpp   # the game feeds auto-play and carries out its commands
+    ${L_GAME}/core/game_states.cpp   # a saved state made and restored, and checked (34 §6.7)
     ${L_GAME}/systems/ui/game_ui_system_game.cpp
     ${L_GAME}/systems/ui/game_ui_system_magic.cpp   # the battle screen's magic: MP bar, Magic button, spellbook (docs/gameplay/33)
     ${L_GAME}/systems/ui/game_ui_system_menu.cpp
@@ -100,6 +104,10 @@ target_include_directories(toms_core PUBLIC
 # Only ImGui is linked here; bgfx itself stays out of the core code's compile settings.
 target_link_libraries(toms_core PUBLIC toms_imgui glm::glm)
 target_link_libraries(toms_core PRIVATE webpdecoder)   # image_decode.cpp
+target_link_libraries(toms_core PUBLIC toms_sqlite)    # auto-play's play record (run_record.cpp; docs/gameplay/34 §6)
+if(WIN32)
+    target_link_libraries(toms_core PRIVATE ole32 shell32 uuid)   # the replay browser's folder dialog (replay_browser.cpp)
+endif()
 target_include_directories(toms_core PRIVATE ${libwebp_SOURCE_DIR}/src)   # <webp/decode.h>
 if(NOT EMSCRIPTEN)   # the job system's worker threads (the web gets -pthread from the root CMakeLists)
     find_package(Threads REQUIRED)

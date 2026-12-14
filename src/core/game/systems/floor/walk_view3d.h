@@ -151,6 +151,8 @@ public:
     // f_LoadStage3D); each frame it is handed the floor (f_MiniMapFrame). Its - / + tell the game through its range
     // event, which keeps the range in settings.json at once and plays the click (f_LoadStage3D sets it).
     toms::sMiniMapFrame f_MiniMapFrame();
+    // A monster a taken quest wants beaten ("defeat", docs/gameplay/34 §8): asked of the story system, given by the game
+    void f_SetQuestTargetAsk(std::function<bool(const std::string&)> l_fn) { m_fnQuestTarget = std::move(l_fn); }
     // The first-person view's arrows on the screen (docs/gameplay/29 §1): its own object, made once with the game (its
     // size from stage3d.json "firstPerson" "pad", f_LoadStage3D, which also sets its step and turn events). The game
     // hands it the screen (f_FpPadScreen) with each press and draw.
@@ -158,6 +160,7 @@ public:
     float f_Walk3DHeight(const std::string& l_strKind) const;
 
 private:
+    std::function<bool(const std::string&)> m_fnQuestTarget;
     sStage& m_oSt;
     toms::cGameArt& m_oArt;
     cIRenderer*& m_pRen;

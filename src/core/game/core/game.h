@@ -15,6 +15,10 @@
 #include "previews.h"   // toms::cPreviews
 #include "auto_pilot.h"   // toms::cAutoPilot (auto-play)
 #include "auto_panel.h"   // toms::cAutoPanel (F7)
+#include "run_record.h"   // toms::cRunRecord (auto-play's record, run.sqlite)
+#include "run_replay.h"   // toms::cRunReplay (a run played back)
+#include "replay_browser.h"   // toms::cReplayBrowser (the runs to play back)
+#include "monster_tuner.h"   // toms::cMonsterTuner (a paused fight's monsters tuned)
 // (systems end)
 
 class cGame : public cTrackable {
@@ -214,8 +218,54 @@ public:
     bool f_AutoRunning() const { return m_oAutoPilot.f_Running(); }
     bool f_AutoFinished() const { return m_oAutoPilot.f_Done() && m_bAutoWritten; }   // stopped and its result written
     float f_AutoSpeed() const { return m_oAutoPilot.f_Running() ? m_oAutoPilot.f_Profile().m_fSpeed : 1.0f; }
+    // The battle screen has not laid this fight out yet (its plays wait): in an auto-play run the host lays the UI out
+    // at once after the update, so the run does not depend on how many updates a frame has (docs/gameplay/34 §4).
+    bool f_WantsUiLayout() const { return m_oBattleSys.f_WantsLayout(); }
+    // the game is driven by a run: the pilot plays, or a record is played back
+    bool f_AutoDriving() const { return m_oAutoPilot.f_Running() || m_oReplay.f_Active(); }
+    // ---- a run played back (docs/gameplay/34 §6.2; run_replay.h): --replay=<run folder>, or the F7 panel's Replay.
+    // The host runs f_ReplayUpdatesWanted updates a frame, each f_ReplayDtMs long, and draws the bar (f_DrawReplayBar).
+    bool f_ReplayBegin(const std::string& l_strFolder, std::string& l_strErr);
+    // a replay, or the list of runs (the game is not the player's then)
+    bool f_Replaying() const { return m_oReplay.f_Active() || m_oReplayBrowser.f_Shown(); }
+    // The runs to play back (docs/gameplay/34 §6.5): --replay with no run, or a folder of runs. A double-click plays one
+    // at the speed chosen; the bar's "Runs..." comes back to the list.
+    void f_ReplayBrowserOpen(const std::string& l_strRoot);
+    bool f_ReplayBrowsing() const { return m_oReplayBrowser.f_Shown(); }
+    int f_ReplayUpdatesWanted(int l_iFrameMs) { return m_oReplay.f_UpdatesWanted(l_iFrameMs); }
+    int f_ReplayDtMs() const { return m_oReplay.f_DtMs(); }
+    void f_DrawReplayBar(float l_fW, float l_fH);
+    // --replay-check: the whole record played at once, nothing drawn; done when it reaches the end or goes another way
+    // (the record's saved states compared as they come, game_states.cpp). l_bFromEachState (--replay-check-states): each
+    // saved state restored in turn and the record played from there to its end
+    void f_ReplayCheckStart(bool l_bFromEachState = false);
+    bool f_ReplayCheckStep();                   // each frame: true when the check is done
+    std::string f_ReplayCheckResult() const;    // "": the game went the same way; else where it did not
+    std::string f_ReplayDivergedWhy() const { return m_oReplay.f_DivergedWhy(); }
+    // ---- the fight paused and its monsters tuned (docs/gameplay/34 §6.3; monster_tuner.h): F9 (debug.json
+    // "f9TunePause") in a battle, auto-play or a replay; the replay's own pause shows the panel too
+    void f_ToggleTunePause();
+    bool f_TunePaused() const { return m_bTunePaused; }
+    void f_DrawTuner();
     bool& f_AutoPanelShown() { return m_oAutoPanel.f_Shown(); }
     void f_DrawAutoPanel();
+    // ---- the same tools driven from outside (the battle editor's Replay, Tuning and Auto-play tabs; docs/gameplay/34 §6.6)
+    // The host draws none of its own then: no F7 panel, no tuning panel, no replay list or bar (f_SetHostTools(false)).
+    void f_SetHostTools(bool l_bOn) { m_bHostTools = l_bOn; }
+    bool f_HostTools() const { return m_bHostTools; }
+    toms::sTuneFrame f_TuneFrame();                         // the fight's monsters: their numbers now and in enemies.json
+    void f_TuneApply(int l_iFoe, const toms::tTuneValues& l_mapV);   // to this fight
+    void f_TuneSave(const std::string& l_strId, const toms::tTuneValues& l_mapV, const std::string& l_strWhy);   // enemies.json + the log
+    const std::string& f_TuneLastSave() const { return m_strTuneLastSave; }
+    void f_SetTunePaused(bool l_bOn) { m_bTunePaused = l_bOn; }
+    toms::sAutoPanelFrame f_AutoPanelFrame() const;         // what auto-play is doing here
+    void f_AutoSetSpeed(float l_fSpeed) { m_oAutoPilot.f_MutableProfile().m_fSpeed = l_fSpeed; }
+    toms::cRunReplay& f_ReplayCtl() { return m_oReplay; }   // the replay's own controls (play, speed, seek, its marks)
+    // a replay's jump: made off screen, behind a waiting circle (the session draws nothing else then; any host)
+    bool f_ReplayJumping() const { return m_oReplay.f_Active() && m_oReplay.f_Seeking(); }
+    // nothing shown (a replay's jump, an offscreen run): what only draws is skipped (docs/gameplay/34 §6.7)
+    void f_SetNoVisuals(bool l_bOn) { m_oBattleSys.f_SetNoVisuals(l_bOn); }
+    void f_DrawReplayJumping(float l_fW, float l_fH) const { m_oReplay.f_DrawJumping(l_fW, l_fH, 2.0f); }
     // ---- cStorySystem (story_system.h): kept here for the callers outside the game
     void f_ChooseDialogue(int l_iIdx) { m_oStory.f_ChooseDialogue(l_iIdx); }
     void f_DebugGive(const std::string& l_strId) { m_oStory.f_DebugGive(l_strId); }
@@ -684,6 +734,47 @@ private:
     void f_AutoBuildView(toms::sAutoView& l_oV);
     void f_AutoApply(const toms::sAutoCmd& l_oC);
     void f_AutoWriteResult(bool l_bFinal = true);   // not final: the files so far (every game minute), so a run that hangs still shows where
+    void f_AutoSeed(uint32_t l_uSeed);  // every random source of the game from the run's seed (the same run goes the same way)
+    // The record (docs/gameplay/34 §6.1): run.sqlite in the run's folder; what happened each update, seen by f_AutoTrack
+    toms::cRunRecord m_oAutoRecord;
+    toms::sAutoProfile m_oAutoRunProfile;   // the run's settings (the pilot's, or the run played back)
+    int m_iAutoUpdate = 0, m_iAutoGameMs = 0, m_iAutoSnapMs = 0;   // updates and game time since the run began; to the next snapshot
+    std::string m_strAutoFloorSeen;
+    bool m_bAutoFightSeen = false, m_bAutoTalkSeen = false;
+    size_t m_nAutoBattleEvents = 0;
+    int m_iAutoLvSeen = 0, m_iAutoFightHp0 = 0, m_iAutoFightExp0 = 0;
+    void f_AutoTrackReset();
+    void f_AutoTrack();                 // what happened in the last update, as record events
+    void f_AutoEmit(const toms::sRecEvent& l_oE);   // into the record (a run) or checked against it (a replay)
+    void f_AutoSnapshot();
+    nlohmann::json f_AutoDataHashes() const;        // the data files a run depends on, by their MD5
+    // the replay
+    toms::cRunReplay m_oReplay;
+    toms::cReplayBrowser m_oReplayBrowser;
+    bool m_bReplayBrowserSet = false, m_bReplayFromBrowser = false;
+    bool m_bReplaySet = false;
+    void f_ReplayRestart();             // the run from its start again (a jump back)
+    void f_ReplayStep();                // an update of a replay: the record's commands carried out
+    // Saved states (docs/gameplay/34 §6.7; run_states.h, game_states.cpp): the whole game at a quiet moment, every 5 game
+    // minutes into the record; a replay's jump starts from the last one before where it goes
+    toms::cRunStates m_oAutoStates;     // a run's: when the next is due
+    bool f_StateQuiet() const;          // nothing half done: a state can be made
+    nlohmann::json f_StateCapture();
+    bool f_StateRestore(const toms::sRecState& l_oState);   // false: it could not (nothing is promised of the game then)
+    void f_StateMaybeMake();            // in f_AutoUpdate, before the update: one every 5 game minutes, at a quiet moment
+    void f_StateMaybeKeep();            // a replay of a record with none: the same, kept in memory for its later jumps (C)
+    void f_StateCheckAt();              // the check: the record's state at this update against the game's
+    void f_StateCheckFrom(size_t l_nI); // --replay-check-states: the record played from its state l_nI
+    bool m_bStateChecking = false, m_bStateCheckEach = false;
+    size_t m_nStateCheckAt = 0;
+    int m_iStateChecks = 0;
+    std::vector<std::string> m_vStateCheckFails;
+    // the tuning pause
+    toms::cMonsterTuner m_oTuner;
+    bool m_bTunePaused = false, m_bTunerSet = false;
+    std::string m_strTuneLastSave;
+    bool m_bHostTools = true;
+    void f_AutoGrant(const nlohmann::json& l_jGrant);   // a profile's "grant": run flags and items given at the start
    // a one-tile sprite's height in metres (stage3d.json sprites heights)
     int m_iFxGpuThresholdOverride = -1;                 // --fx-gpu-threshold (-1: the setting)
     // Items, stats, weapon levels, gear: each its own object (docs/project/12 §8), made once with the game; their data from

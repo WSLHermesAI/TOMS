@@ -31,6 +31,16 @@
 
 namespace toms {
 
+// A challenge the auto-player met (docs/gameplay/34 §8): its kind and outcome in result.json "challenges"
+namespace auto_challenge {
+inline constexpr const char g_pszMonster[] = "monster";
+inline constexpr const char g_pszEvent[]   = "event";   // name-ok
+inline constexpr const char g_pszSkipped[] = "skipped";   // name-ok; left: its expected loss over the hero's HP (an event: always)
+inline constexpr const char g_pszWon[]     = "won";
+inline constexpr const char g_pszLost[]    = "lost";
+inline constexpr const char g_pszLeft[]    = "left";      // name-ok; the monster ran
+}  // namespace auto_challenge
+
 // ---- the settings (assets/data/autoplay.json "profiles"; the panel's fields; docs/gameplay/34 §3.1)
 struct sAutoProfile {
     std::string m_strName;                    // assets/data/autoplay.json "profiles" "name"
@@ -51,6 +61,9 @@ struct sAutoProfile {
     std::string m_strStopAt;                  // a floor id: stop on reaching it ("" the top)
     uint32_t m_uSeed = 1;
     int m_iStepMs = 110;                      // its walking pace (a held arrow's: cHeroMover::m_iRepeatMs)
+    // given at the run's start (docs/gameplay/34 §4): {"flags": [run flags], "items": [item ids]}, so a sim that is not
+    // about the story is not stopped by it
+    nlohmann::json m_jGrant;
 };
 sAutoProfile f_AutoProfileFromJson(const nlohmann::json& l_jJ, const sAutoProfile& l_oBase = sAutoProfile{});
 nlohmann::json f_AutoProfileToJson(const sAutoProfile& l_oP);
@@ -70,6 +83,8 @@ struct sAutoThing {
     int m_iHp = 0, m_iAtk = 0, m_iDef = 0, m_iExp = 0, m_iIntervalMs = 4000;   // a monster's numbers
     int m_iHeal = 0;                           // an item: the HP it gives
     bool m_bStatItem = false;                  // an item that raises a stat (a gem): used at once
+    bool m_bChallenge = false;                 // "challenge": true (the stage's object or the monster's record): placed to be
+                                               // beaten later or with every command right; never needed (docs/gameplay/34 §8)
 };
 struct sAutoFloor {
     std::string m_strId;                       // "F03"
@@ -174,6 +189,12 @@ private:
         int m_iAttacks = 0, m_iAttacksOk = 0, m_iAnswers = 0, m_iAnswersOk = 0;
         int m_iHeroNormal = 0, m_iHeroSpecial = 0, m_iHeroMagic = 0, m_iFoeNormal = 0, m_iFoeSpecial = 0, m_iFoeMagic = 0;   // as the battle counted them
         bool m_bWon = false;
+        bool m_bChallenge = false;             // the fight was a challenge monster's
+    };
+    // A challenge met (docs/gameplay/34 §8): skipped (its expected loss over the hero's HP; an event: always), fought, its outcome
+    struct sChallengeRecord {
+        std::string m_strKind, m_strId, m_strFloor, m_strOutcome;
+        int m_iX = 0, m_iY = 0, m_iMs = 0, m_iLv = 1, m_iHp = 0, m_iLoss = 0;
     };
     sAutoCmd f_Walk(const sAutoView& l_oV);
     sAutoCmd f_Fight(const sAutoView& l_oV);
@@ -181,6 +202,7 @@ private:
     bool f_Roll(float l_fChance);
     float f_Success() const;
     void f_Record(const sAutoView& l_oV, int l_iDtMs);
+    void f_ChallengeSkipped(const sAutoThing& l_oT, const sAutoHero& l_oH, int l_iTile, int l_iLoss);
     void f_Finish(const std::string& l_strReason);
     void f_Line(const std::string& l_strText);
     sFloorMemory& f_Mem() { return m_mapMem[m_strFloor]; }
@@ -213,6 +235,9 @@ private:
     // records
     std::vector<sFloorRecord> m_vFloors;
     std::vector<sFightRecord> m_vFights;
+    std::vector<sChallengeRecord> m_vChallenges;
+    std::set<std::string> m_setChallengeSeen;  // "<floor>@<tile>": a skipped challenge is written once
+    std::string m_strGoalChallenge;            // the goal is this challenge monster (its fight is marked)
     bool m_bInFight = false;
     int m_iFightGold0 = 0;                     // the hero's gold when the fight began
     int m_iDeaths = 0, m_iItemsUsed = 0, m_iSteps = 0;

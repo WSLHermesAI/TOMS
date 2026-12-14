@@ -64,17 +64,29 @@ bool cBgfxViewport::f_RestartGame(const QString& l_oStage) {
     l_oOpts.m_strAssetDir = cGameSession::f_DefaultAssetDir();
     l_oOpts.m_strStartStage = l_oStage.toStdString();
     l_oOpts.m_bHotReload = true;   // art, clips and effects saved in the tools show up in the running game
+    if (m_bReplayMode) { l_oOpts.m_uDesignW = m_uReplayW; l_oOpts.m_uDesignH = m_uReplayH; l_oOpts.m_bBattle3D = false; }
     std::string l_strErr;
     if (!m_oSession.f_Start(l_oOpts, l_strErr)) {
         m_oTimer.stop();
         Q_EMIT f_StartFailed(tr("The game could not start"), QString::fromStdString(l_strErr));
         return false;
     }
+    if (cGame* l_pG = m_oSession.f_Game()) {
+        l_pG->f_SetHostTools(false);   // the editor's tabs are its auto-play, tuning and replay tools (docs/gameplay/34 §6.6)
+        if (m_bReplayMode) l_pG->f_SetSkipStartStory(true);
+    }
     m_oInput = sInputState{};
     m_oClock.start();
     m_oTimer.start(0);   // as fast as vsync allows; bgfx::frame() blocks on present
     Q_EMIT f_StatusMessage(tr("Playing %1 on %2").arg(l_oStage, f_RendererName()));
     return true;
+}
+
+bool cBgfxViewport::f_SetReplayMode(bool l_bOn) {
+    if (m_bReplayMode == l_bOn && m_oSession.f_Running()) return true;
+    m_bReplayMode = l_bOn;
+    m_dTimeScale = 1.0;   // (a replay has its own speed)
+    return f_RestartGame(m_oPendingStage);
 }
 
 void cBgfxViewport::f_LoadStage(const QString& l_oId) {
@@ -131,7 +143,7 @@ void cBgfxViewport::resizeEvent(QResizeEvent* l_pE) {
 
 void cBgfxViewport::f_Tick() {
     // A project rule (CLAUDE.md): nothing is heard from a run in the background, or from an editor's self-test.
-    sAudio::f_SetBackgroundMuted(QGuiApplication::applicationState() != Qt::ApplicationActive || !isVisible() || m_iSmokeFrames > 0);
+    sAudio::f_SetBackgroundMuted(QGuiApplication::applicationState() != Qt::ApplicationActive || !isVisible() || m_iSmokeFrames > 0 || m_bScripted);
     if (!m_bBgfxReady || !m_oSession.f_Running() || !isVisible()) return;
     const qint64 l_i64Dt = m_oClock.restart();
     const double l_dScaled = l_i64Dt * m_dTimeScale + m_dTimeCarry;   // setTimeScale (1: as is)

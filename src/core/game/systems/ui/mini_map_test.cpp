@@ -55,6 +55,12 @@ int main() {
     l_oMap.f_Build(l_oF, l_vQ);
     CHECK(l_oMap.f_Marks() == 2, "two question marks (the seen monster, the runner): got " + std::to_string(l_oMap.f_Marks()));
     CHECK(!l_vQ.empty(), "something to draw");
+    CHECK(l_oMap.f_QuestMarks() == 0, "no quest: no \"!\"");
+    // a taken "defeat" quest names the unseen item's tile entity: it shows (a "!") although not seen (docs/gameplay/34 §8)
+    l_oF.m_fnQuestTarget = [](int l_iE) { return l_iE == 1; };
+    l_oMap.f_Build(l_oF, l_vQ);
+    CHECK(l_oMap.f_Marks() == 3 && l_oMap.f_QuestMarks() == 1, "a quest's monster: a \"!\", shown unseen: got " + std::to_string(l_oMap.f_Marks()) + "/" + std::to_string(l_oMap.f_QuestMarks()));
+    l_oF.m_fnQuestTarget = nullptr;
     l_oMap.f_SetOn(false);
     l_oMap.f_Build(l_oF, l_vQ);
     CHECK(l_vQ.empty() && l_oMap.f_Marks() == 0, "off: nothing");

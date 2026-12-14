@@ -623,6 +623,13 @@ bool cGame::f_ScenarioCheck(std::string& l_strReport) const {
             l_fnFail("the mini map shows " + std::to_string(m_oMiniMap.f_Marks()) + " question marks, expected " + std::to_string(l_iMin) + " to " + std::to_string(l_iMax));
         else std::fprintf(stderr, "[scenario] the mini map: %d question marks\n", m_oMiniMap.f_Marks());
     }
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapQuestMarks) && m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapQuestMarks].is_number_integer()) {
+        // a taken "defeat" quest's monster on the mini map: its "!" (docs/gameplay/34 §8)
+        const int l_iWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapQuestMarks].get<int>();
+        if (m_oMiniMap.f_QuestMarks() != l_iWant)
+            l_fnFail("the mini map shows " + std::to_string(m_oMiniMap.f_QuestMarks()) + " quest marks (!), expected " + std::to_string(l_iWant));
+        else std::fprintf(stderr, "[scenario] the mini map: %d quest marks\n", m_oMiniMap.f_QuestMarks());
+    }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszRunAway) && m_oScenario.m_jScenarioExpect[toms::field::g_pszRunAway].is_object()) {
         // the floor's first monster that runs away (docs/gameplay/31): what it is doing, how far it went, how far he is
         const nlohmann::json& l_jR = m_oScenario.m_jScenarioExpect[toms::field::g_pszRunAway];

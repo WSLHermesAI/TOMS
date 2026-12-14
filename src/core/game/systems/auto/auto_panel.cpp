@@ -186,6 +186,7 @@ void cAutoPanel::f_Draw(const sAutoPanelFrame& l_oF) {
     if (ImGui::CollapsingHeader("Settings", ImGuiTreeNodeFlags_DefaultOpen)) f_DrawSettings();
     if (ImGui::CollapsingHeader("Here (on screen)", ImGuiTreeNodeFlags_DefaultOpen)) f_DrawHere(l_oF);
     if (ImGui::CollapsingHeader("Offscreen runs", ImGuiTreeNodeFlags_DefaultOpen)) f_DrawOffscreen(l_oF);
+    m_strAssets = l_oF.m_strAssetDir;
     if (ImGui::CollapsingHeader("Results", ImGuiTreeNodeFlags_DefaultOpen)) f_DrawResults();
     ImGui::End();
 }
@@ -317,6 +318,11 @@ void cAutoPanel::f_DrawResults() {
     ImGui::SameLine();
     if (ImGui::Button("Untick all")) m_setTicked.clear();
     ImGui::SameLine();
+    if (ImGui::Button("Replays...")) {   // the list of runs to play back, in its own window (docs/gameplay/34 §6.5)
+        std::string l_strErr;
+        m_strReplayMsg = cAutoLaunch::f_LaunchReplay(m_strRoot, m_strAssets, l_strErr) ? "the list of runs opens in its own window" : l_strErr;
+    }
+    ImGui::SameLine();
     ImGui::TextDisabled("%d runs; tick two or more to compare them", (int)m_vRuns.size());
     const ImGuiTableFlags l_eFlags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_ScrollX | ImGuiTableFlags_Resizable | ImGuiTableFlags_SizingFixedFit;
     if (ImGui::BeginTable("autoruns", 16, l_eFlags, ImVec2(0, 220))) {
@@ -355,6 +361,12 @@ void cAutoPanel::f_DrawResults() {
     for (const sAutoRunRow& l_oR : m_vRuns) {
         if (l_oR.m_strFolder != m_strOpen) continue;
         ImGui::Text("%s: its floors", l_oR.m_strFolder.c_str());
+        ImGui::SameLine();
+        if (ImGui::Button("Replay")) {   // its record played back, in its own window (docs/gameplay/34 §6)
+            std::string l_strErr;
+            m_strReplayMsg = cAutoLaunch::f_LaunchReplay(l_oR.m_strDir, m_strAssets, l_strErr) ? "the replay starts in its own window" : l_strErr;
+        }
+        if (!m_strReplayMsg.empty()) { ImGui::SameLine(); ImGui::TextDisabled("%s", m_strReplayMsg.c_str()); }
         if (ImGui::BeginTable("autofloors", 9, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(0, 180))) {
             for (const char* l_pszH : {"floor", "time", "fights", "EXP", "gold", "Lv", "HP lost", "items", "deaths"}) ImGui::TableSetupColumn(l_pszH);
             ImGui::TableHeadersRow();

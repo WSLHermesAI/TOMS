@@ -168,6 +168,14 @@ struct sArgs {
     // (the Auto-play panel's offscreen runs, auto_launch.h).
     std::string m_strAutoplay, m_strAutoplayOut;
     bool m_bSim = false;
+    bool m_bSimDraw = false;     // --sim-draw: an offscreen run that still draws each frame (as before 2026-12-14; to compare)
+    long long m_llSimSeed = -1;  // --sim-seed=N: the run's seed (the profile's otherwise)
+    std::string m_strReplay;     // --replay=<run folder>: the run's record played back, drawn, with its bar (docs/gameplay/34 §6.2);
+                                 // --replay alone, or a folder of runs: the list of runs to pick from (§6.5)
+    std::vector<int> m_vReplayAtMs;   // --replay-at=<m:ss or h:mm:ss>[,...]: the replay starts with a jump to that moment of the
+                                      // run; more, comma-separated: each jump after the one before it ends (to try jumps, §6.7)
+    bool m_bReplayCheck = false; // --replay-check: hidden, nothing drawn, the whole record at once; exit 4 when the game went another way
+    bool m_bReplayCheckStates = false;   // --replay-check-states: the same from each of the record's saved states in turn (docs/gameplay/34 §6.7)
 };
 
 // (f_KeyFromName: game_session.cpp, shared with data/keymap.json)
@@ -282,6 +290,26 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--autoplay=")) l_oA.m_strAutoplay = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--autoplay-out=")) l_oA.m_strAutoplayOut = l_pszV;
         else if (l_strS == "--sim") l_oA.m_bSim = true;
+        else if (l_strS == "--sim-draw") { l_oA.m_bSim = true; l_oA.m_bSimDraw = true; }
+        else if (const char* l_pszV = l_fnValue(l_strS, "--sim-seed=")) l_oA.m_llSimSeed = std::atoll(l_pszV);
+        else if (const char* l_pszV = l_fnValue(l_strS, "--replay=")) l_oA.m_strReplay = l_pszV;
+        else if (l_strS == "--replay-check") l_oA.m_bReplayCheck = true;
+        else if (const char* l_pszV = l_fnValue(l_strS, "--replay-check=")) { l_oA.m_strReplay = l_pszV; l_oA.m_bReplayCheck = true; }   // the same, the run named
+    else if (l_strS == "--replay-check-states") l_oA.m_bReplayCheck = l_oA.m_bReplayCheckStates = true;
+    else if (const char* l_pszV = l_fnValue(l_strS, "--replay-check-states=")) { l_oA.m_strReplay = l_pszV; l_oA.m_bReplayCheck = l_oA.m_bReplayCheckStates = true; }
+        else if (const char* l_pszV = l_fnValue(l_strS, "--replay-at=")) {   // 23:10 or 1:02:03, or a list: 45:00,20:00
+            std::string l_strList = l_pszV;
+            for (size_t l_nAt = 0; l_nAt <= l_strList.size();) {
+                size_t l_nEnd = l_strList.find(',', l_nAt);
+                if (l_nEnd == std::string::npos) l_nEnd = l_strList.size();
+                int l_iA = 0, l_iB = 0, l_iC = 0;
+                const int l_iN = std::sscanf(l_strList.substr(l_nAt, l_nEnd - l_nAt).c_str(), "%d:%d:%d", &l_iA, &l_iB, &l_iC);
+                const int l_iMs = 1000 * (l_iN == 3 ? l_iA * 3600 + l_iB * 60 + l_iC : l_iN == 2 ? l_iA * 60 + l_iB : l_iA);
+                if (l_iN > 0 && l_iMs >= 0) l_oA.m_vReplayAtMs.push_back(l_iMs);
+                l_nAt = l_nEnd + 1;
+            }
+        }
+        else if (l_strS == "--replay") l_oA.m_strReplay = "log/autoplay";   // name-ok (the auto-play runs' folder)
         else if (const char* l_pszV = l_fnValue(l_strS, "--events-done=")) {
             std::string l_strList = l_pszV;
             for (size_t l_nPos = 0; l_nPos <= l_strList.size();) {
@@ -299,11 +327,19 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
             }
         }
     }
+    if (!l_oA.m_strReplay.empty()) {   // a replay is set up as its run was (below): no 3D battle stage, no opening story, its canvas
+        if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = "off";
+        l_oA.m_bSkipStartStory = true;
+        if (l_oA.m_uDesignW == 0) { l_oA.m_uDesignW = 1280; l_oA.m_uDesignH = 720; }
+        if (l_oA.m_bReplayCheck) l_oA.m_bVsync = false;
+    }
     if (l_oA.m_bSim) {   // an offscreen run: a fixed step (no frame cap), no 3D battle stage, no opening story
         if (l_oA.m_iFixedDtMs <= 0) l_oA.m_iFixedDtMs = 33;
         if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = "off";
         l_oA.m_bSkipStartStory = true;
         l_oA.m_bVsync = false;
+        // one design canvas for every run and its replay: the battle reads the UI's layout (docs/gameplay/34 §4)
+        if (l_oA.m_uDesignW == 0) { l_oA.m_uDesignW = 1280; l_oA.m_uDesignH = 720; }
     }
     return l_oA;
 }
@@ -357,7 +393,7 @@ void f_ReadKeyboard(sInputState& l_oIn, const bool* l_pPressed) {
     l_oIn.m_arrDown[(size_t)eKey::Enter] = l_arrKs[SDL_SCANCODE_RETURN] || l_arrKs[SDL_SCANCODE_KP_ENTER];
     l_fnSet(eKey::Space, SDL_SCANCODE_SPACE); l_fnSet(eKey::Escape, SDL_SCANCODE_ESCAPE); l_fnSet(eKey::Tab, SDL_SCANCODE_TAB);
     l_fnSet(eKey::F1, SDL_SCANCODE_F1); l_fnSet(eKey::F2, SDL_SCANCODE_F2); l_fnSet(eKey::F3, SDL_SCANCODE_F3); l_fnSet(eKey::F4, SDL_SCANCODE_F4);
-    l_fnSet(eKey::F5, SDL_SCANCODE_F5); l_fnSet(eKey::F7, SDL_SCANCODE_F7); l_fnSet(eKey::F8, SDL_SCANCODE_F8);
+    l_fnSet(eKey::F5, SDL_SCANCODE_F5); l_fnSet(eKey::F7, SDL_SCANCODE_F7); l_fnSet(eKey::F8, SDL_SCANCODE_F8); l_fnSet(eKey::F9, SDL_SCANCODE_F9);
     l_oIn.m_arrDown[(size_t)eKey::Ctrl] = l_arrKs[SDL_SCANCODE_LCTRL] || l_arrKs[SDL_SCANCODE_RCTRL];
     l_oIn.m_arrDown[(size_t)eKey::Plus] = l_arrKs[SDL_SCANCODE_EQUALS] || l_arrKs[SDL_SCANCODE_KP_PLUS];   // the = / + key
     l_oIn.m_arrDown[(size_t)eKey::Minus] = l_arrKs[SDL_SCANCODE_MINUS] || l_arrKs[SDL_SCANCODE_KP_MINUS];
@@ -419,7 +455,7 @@ bool f_AppInit(sApp& l_oApp) {
     SDL_WindowFlags l_u64Flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     // A run that only takes pictures draws into a hidden window: no window flashing open and shut on the desktop.
-    if (!l_oArgs.m_strScreenshot.empty() || !l_oArgs.m_strRecord.empty() || l_oArgs.m_bSim) l_u64Flags |= SDL_WINDOW_HIDDEN;
+    if (!l_oArgs.m_strScreenshot.empty() || !l_oArgs.m_strRecord.empty() || l_oArgs.m_bSim || l_oArgs.m_bReplayCheck) l_u64Flags |= SDL_WINDOW_HIDDEN;
 #endif
     l_oApp.m_pWindow = SDL_CreateWindow("Tower of the Sorcerer (bgfx)", l_oArgs.m_iWindowW, l_oArgs.m_iWindowH, l_u64Flags);
     if (!l_oApp.m_pWindow) {
@@ -517,6 +553,7 @@ bool f_AppInit(sApp& l_oApp) {
     l_oOpts.m_strStreamTest = l_oArgs.m_strStreamTest;
     l_oOpts.m_dStreamMbPerSec = l_oArgs.m_dStreamMbPerSec;
     l_oOpts.m_bStreamAstc = l_oArgs.m_bStreamAstc;
+    l_oOpts.m_bNoDraw = (l_oArgs.m_bSim && !l_oArgs.m_bSimDraw) || l_oArgs.m_bReplayCheck;   // an offscreen auto-play run: updates only (docs/gameplay/34 §4)
 #ifdef __EMSCRIPTEN__
     // the web's title is the sea only (the owner, 2026-11-30, Q151b): the city model is not in the web package
     if (l_oOpts.m_strTitleScene.empty()) l_oOpts.m_strTitleScene = "ocean";
@@ -622,7 +659,8 @@ bool f_AppFrame(sApp& l_oApp) {
     {   // A project rule (CLAUDE.md): nothing is heard from a run in the background, or from a scripted run.
         const SDL_WindowFlags l_u64Window = SDL_GetWindowFlags(l_oApp.m_pWindow);
         bool l_bBackground = l_oApp.m_bSuspended || (l_u64Window & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED)) != 0 ||
-                             l_oArgs.m_iFixedDtMs > 0 || l_oArgs.m_iFrames > 0 || l_oArgs.m_bScenarioTest || l_oArgs.m_bBench;
+                             l_oArgs.m_iFixedDtMs > 0 || l_oArgs.m_iFrames > 0 || l_oArgs.m_bScenarioTest || l_oArgs.m_bBench ||
+                             l_oArgs.m_bSim || l_oArgs.m_bReplayCheck;   // (an auto-play run, a replay's check: scripted too)
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
         l_bBackground = l_bBackground || (l_u64Window & SDL_WINDOW_INPUT_FOCUS) == 0;   // alt-tabbed away (a page or a phone: the flags above)
 #endif
@@ -771,10 +809,39 @@ bool f_AppFrame(sApp& l_oApp) {
             l_oApp.m_iExitCode = 3;
             l_bQuit = true;
         } else {
+            if (l_oArgs.m_llSimSeed >= 0) l_jP[toms::field::g_pszSeed] = (uint32_t)l_oArgs.m_llSimSeed;   // --sim-seed
             l_oApp.m_oSession.f_Game()->f_AutoBegin(toms::f_AutoProfileFromJson(l_jP), l_oArgs.m_strAutoplayOut, true);
         }
     }
     if (l_oApp.m_bAutoStarted && l_oArgs.m_bSim && l_oApp.m_oSession.f_Game() && l_oApp.m_oSession.f_Game()->f_AutoFinished()) l_bQuit = true;   // its result written
+    // --replay: once the game is up, the run played back (docs/gameplay/34 §6.2)
+    if (!l_oArgs.m_strReplay.empty() && !l_oApp.m_bAutoStarted && l_oApp.m_oSession.f_Game()) {
+        l_oApp.m_bAutoStarted = true;
+        std::string l_strErr;
+        std::error_code l_oEc;
+        const bool l_bOneRun = std::filesystem::exists(std::filesystem::u8path(l_oArgs.m_strReplay) / "run.sqlite", l_oEc);   // name-ok (a run's record)
+        if (!l_bOneRun && !l_oArgs.m_bReplayCheck) l_oApp.m_oSession.f_Game()->f_ReplayBrowserOpen(l_oArgs.m_strReplay);   // a folder of runs: the list
+        else if (!l_oApp.m_oSession.f_Game()->f_ReplayBegin(l_oArgs.m_strReplay, l_strErr)) {
+            std::fprintf(stderr, "[replay] %s\n", l_strErr.c_str());
+            if (!l_oArgs.m_bReplayCheck) f_FatalBox(l_oApp.m_pWindow, "TOMS: the replay cannot start", l_strErr);
+            l_oApp.m_iExitCode = 3;
+            l_bQuit = true;
+        } else if (l_oArgs.m_bReplayCheck) l_oApp.m_oSession.f_Game()->f_ReplayCheckStart(l_oArgs.m_bReplayCheckStates);
+        else if (!l_bOneRun) l_oApp.m_oArgs.m_vReplayAtMs.clear();
+    } else if (!l_oArgs.m_strReplay.empty() && !l_oArgs.m_bReplayCheck && !l_oArgs.m_vReplayAtMs.empty() && l_oApp.m_oSession.f_Game()) {
+        // --replay-at: each jump in turn (off screen, the waiting circle), the next once the one before has ended; then paused
+        toms::cRunReplay& l_oR = l_oApp.m_oSession.f_Game()->f_ReplayCtl();
+        if (l_oR.f_Active() && !l_oR.f_Seeking()) {
+            l_oR.f_SeekTo(l_oArgs.m_vReplayAtMs.front() / std::max(1, l_oR.f_DtMs()));
+            l_oApp.m_oArgs.m_vReplayAtMs.erase(l_oApp.m_oArgs.m_vReplayAtMs.begin());
+        }
+    }
+    if (l_oArgs.m_bReplayCheck && l_oApp.m_bAutoStarted && l_oApp.m_iExitCode == 0 && l_oApp.m_oSession.f_Game() && l_oApp.m_oSession.f_Game()->f_ReplayCheckStep()) {
+        const std::string l_strWhy = l_oApp.m_oSession.f_Game()->f_ReplayCheckResult();
+        std::fprintf(stderr, "[replay] %s\n", l_strWhy.empty() ? "the game went the same way to the end" : ("the game went another way: " + l_strWhy).c_str());
+        if (!l_strWhy.empty()) l_oApp.m_iExitCode = 4;
+        l_bQuit = true;
+    }
     if (!l_oApp.m_bGave && (!l_oArgs.m_vGive.empty() || !l_oArgs.m_strStairLock.empty() || !l_oArgs.m_vEventsDone.empty() || !l_oArgs.m_strGotoFloor.empty()) &&
         l_oApp.m_oSession.f_Game() &&
         !l_oApp.m_oSession.f_Game()->f_TitleOpen()) {

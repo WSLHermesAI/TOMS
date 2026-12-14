@@ -108,8 +108,18 @@ int main() {
         f_ApplyProgressEvent(l_oActive, l_oDef, "defeat", "golem_stone");
         CHECK(l_oActive.m_iProgress == 2, "applyProgressEvent: progress never over-increments past objective.count");
     }
+    {   // a quest with no giver (docs/gameplay/34 section 8): startOnFloor and autoClaim read, written, and left out when unset
+        nlohmann::json l_jJ = {{"missionId", "m_treasure"}, {"objective", {{"type", "defeat"}, {"targetId", "treasure_imp"}}},   // name-ok
+                               {"startOnFloor", "F12"}, {"autoClaim", true}};   // name-ok
+        const sMissionDefinition l_oD = f_MissionDefinitionFromJson(l_jJ);
+        CHECK(l_oD.m_strStartOnFloor == "F12" && l_oD.m_bAutoClaim, "startOnFloor and autoClaim read");
+        const nlohmann::json l_jBack = f_ToJson(l_oD);
+        CHECK(l_jBack.value("startOnFloor", std::string()) == "F12" && l_jBack.value("autoClaim", false), "startOnFloor and autoClaim written");   // name-ok
+        const nlohmann::json l_jPlain = f_ToJson(f_MissionDefinitionFromJson(nlohmann::json{{"missionId", "m_plain"}}));   // name-ok
+        CHECK(!l_jPlain.contains("startOnFloor") && !l_jPlain.contains("autoClaim"), "a quest with a giver writes neither");   // name-ok
+    }
 
-    if (g_iFail == 0) { printf("mission_test: ALL PASS (28 checks)\n"); return 0; }
+    if (g_iFail == 0) { printf("mission_test: ALL PASS (31 checks)\n"); return 0; }
     printf("mission_test: %d CHECK(s) FAILED\n", g_iFail);
     return 1;
 }

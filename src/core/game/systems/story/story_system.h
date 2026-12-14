@@ -174,6 +174,8 @@ public:
     std::string f_TrialWeaponsAbout() const;
     void f_TriggerEnding(const std::string& l_strEndingId);
     void f_StartMission(const std::string& l_strId);
+    void f_StartFloorMissions(const std::string& l_strFloor);   // quests with "startOnFloor" this floor (not taken yet)
+    bool f_QuestTarget(const std::string& l_strEnemyId) const;  // a taken "defeat" quest not done yet names this monster
     // Every quest's progress for one happening ("defeat" a monster id, "collect" an item id, "flag" a flag set: a rescue's
     // "home.<npc>", a choice's flag); a quest that is done says so (docs/gameplay/23 §7).
     void f_MissionProgress(const std::string& l_strType, const std::string& l_strTarget);

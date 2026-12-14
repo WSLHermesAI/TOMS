@@ -131,7 +131,7 @@ void toms::cGameUi::f_ApplyArtStyle(int l_iIdx) {
 }
 
 void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR,
-                          int l_iSlot, int l_iPlaySec) {
+                          int l_iSlot, int l_iPlaySec, bool l_bGoToFloor) {
     m_oMeta = l_oM;
     m_mapEntityStatus = l_oR.m_mapEntityStatus;
     m_mapFogSeen.clear();
@@ -187,11 +187,11 @@ void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms
     m_oMenuState.m_nEventLogSeen = 0;
     m_oSave.m_iActiveSlot = l_iSlot;
     m_oSave.m_iPlayTimeSec = l_iPlaySec;
-    m_oBus.f_Publish(sFloorAsked{l_oR.m_strCurrentStageId.empty() ? std::string("stage01") : l_oR.m_strCurrentStageId});
+    if (l_bGoToFloor) m_oBus.f_Publish(sFloorAsked{l_oR.m_strCurrentStageId.empty() ? std::string("stage01") : l_oR.m_strCurrentStageId});
     m_oTitle.f_Close();
     m_oTitle.f_SetRunInProgress(true);
     m_oTower.m_oClimb = sClimb{}; m_oTower.m_oTally = sTally{}; m_oTower.m_bNoStamina = false;
-    if (m_oData.m_oTowerRules.m_bOn) m_oBus.f_Publish(sMainScreenAsked{true});   // back from the title: the main screen (docs/gameplay/27 §6)
+    if (l_bGoToFloor && m_oData.m_oTowerRules.m_bOn) m_oBus.f_Publish(sMainScreenAsked{true});   // back from the title: the main screen (docs/gameplay/27 §6)
 }
 
 bool toms::cGameUi::f_ContinueFromSlot(int l_iSlot) {

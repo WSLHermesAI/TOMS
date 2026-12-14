@@ -81,6 +81,10 @@ public:
 
     static const char* f_ModeName(eMode l_eM);
 
+    // Where it is and what it does, for an auto-play run's saved state (run_states.h): its params stay the behaviour's
+    nlohmann::json f_StateJson() const;
+    void f_SetState(const nlohmann::json& l_jS);
+
 private:
     bool f_Decide(const cBehaviorGrid& l_oGrid, int l_iPx, int l_iPy);   // a step done (or standing): what next
     bool f_FleeStep(const cBehaviorGrid& l_oGrid, const std::vector<int>& l_vDist);

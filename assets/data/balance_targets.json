@@ -1,0 +1,19 @@
+{
+  "_doc": [
+    "balance_targets.json: what the auto-play runs are measured against (docs/gameplay/34 §7). Read by",
+    "tools/balance/make_autoplay_report.py only (the game does not read it); log/autoplay/report.html marks each profile",
+    "against these lines. Change them here; the numbers below start from the owner's answers and tools/balance/model.json.",
+    "profile: the profile the targets are for (the design player). story.hours: the whole story for that player (Q187).",
+    "level: the hero's level at the end of floor f of floors: 1 + (end - 1) x (f / floors) ^ power, +-band (model.json",
+    "targets). floors: lines for single floors that override it: { floor, lv: [low, high], minutes: [low, high] } (minutes:",
+    "the game time when the floor is left, from the start). monsters: a fight of the design player is flagged when it takes",
+    "more attacks than maxAttacks (a boss: maxBossAttacks) or more of the hero's max HP than maxHpShare (maxBossHpShare),",
+    "as model.json's maxHits / maxHpShare. deaths: the most deaths a run of each profile may have."
+  ],
+  "profile": "average_70",
+  "story": { "hours": 3.0 },
+  "level": { "end": 50, "power": 0.75, "floors": 70, "band": 2 },
+  "floors": [],
+  "monsters": { "maxAttacks": 8, "maxBossAttacks": 30, "maxHpShare": 0.6, "maxBossHpShare": 0.85 },
+  "deaths": { "average_70": 0, "skilled_80": 0, "expert_90": 0, "master_100": 0 }
+}

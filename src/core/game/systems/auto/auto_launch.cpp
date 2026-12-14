@@ -52,6 +52,19 @@ std::string cAutoLaunch::f_FolderName(const std::string& l_strName, int l_iIndex
     return std::string(l_pszT) + "_" + std::to_string(l_iIndex) + "_" + l_strSafe;
 }
 
+namespace {
+std::string g_strGameExe;   // cAutoLaunch::f_SetGameExe ("" this program)
+#ifdef _WIN32
+void f_GameExe(wchar_t* l_pszOut, DWORD l_uSize) {
+    if (g_strGameExe.empty()) { GetModuleFileNameW(nullptr, l_pszOut, l_uSize); return; }
+    const std::wstring l_wstrExe = std::filesystem::u8path(g_strGameExe).wstring();
+    wcsncpy_s(l_pszOut, l_uSize, l_wstrExe.c_str(), _TRUNCATE);
+}
+#endif
+}  // namespace
+
+void cAutoLaunch::f_SetGameExe(const std::string& l_strExe) { g_strGameExe = l_strExe; }
+
 bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr) {
 #ifdef _WIN32
     namespace fs = std::filesystem;
@@ -63,7 +76,7 @@ bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& 
     const fs::path l_oProfile = l_oDir / "profile.json";   // name-ok (the run's settings, in its folder)
     { std::ofstream l_oF(l_oProfile); l_oF << l_jProfile.dump(2); }
     wchar_t l_pszExe[MAX_PATH * 2];
-    GetModuleFileNameW(nullptr, l_pszExe, (DWORD)(sizeof l_pszExe / sizeof l_pszExe[0]));
+    f_GameExe(l_pszExe, (DWORD)(sizeof l_pszExe / sizeof l_pszExe[0]));
     std::wstring l_wstrCmd = L"\"" + std::wstring(l_pszExe) + L"\" --sim --autoplay=\"" + l_oProfile.wstring() + L"\" --autoplay-out=\"" + l_oDir.wstring() + L"\"";
     if (!l_strAssets.empty()) l_wstrCmd += L" --assets=\"" + fs::absolute(fs::path(l_strAssets), l_oEc).wstring() + L"\"";
     // its console into run.log
@@ -94,6 +107,41 @@ bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& 
 #else
     (void)l_jProfile; (void)l_strRoot; (void)l_strAssets;
     l_strErr = "offscreen runs are made on Windows only";
+    return false;
+#endif
+}
+
+bool cAutoLaunch::f_LaunchReplay(const std::string& l_strRunDir, const std::string& l_strAssets, std::string& l_strErr) {
+#ifdef _WIN32
+    namespace fs = std::filesystem;
+    std::error_code l_oEc;
+    const fs::path l_oDir = fs::absolute(fs::path(l_strRunDir), l_oEc);
+    // a run (its run.sqlite), or a folder of runs: the game opens its list (cReplayBrowser)
+    if (!fs::is_regular_file(l_oDir / "run.sqlite", l_oEc) && !fs::is_directory(l_oDir, l_oEc)) { l_strErr = "no such run or folder"; return false; }   // name-ok (cRunRecord's file)
+    const fs::path l_oSave = l_oDir / "replay_save";   // name-ok (the replay's own save folder)
+    fs::create_directories(l_oSave, l_oEc);
+    wchar_t l_pszExe[MAX_PATH * 2];
+    f_GameExe(l_pszExe, (DWORD)(sizeof l_pszExe / sizeof l_pszExe[0]));
+    std::wstring l_wstrCmd = L"\"" + std::wstring(l_pszExe) + L"\" --replay=\"" + l_oDir.wstring() + L"\"";
+    if (!l_strAssets.empty()) l_wstrCmd += L" --assets=\"" + fs::absolute(fs::path(l_strAssets), l_oEc).wstring() + L"\"";
+    const wchar_t* l_pszVar = L"TOMS_SAVE_DIR";   // name-ok (save_slots.cpp reads it)
+    wchar_t l_pszOld[MAX_PATH * 2];
+    const DWORD l_uOld = GetEnvironmentVariableW(l_pszVar, l_pszOld, (DWORD)(sizeof l_pszOld / sizeof l_pszOld[0]));
+    SetEnvironmentVariableW(l_pszVar, l_oSave.wstring().c_str());
+    STARTUPINFOW l_oSi{};
+    l_oSi.cb = sizeof l_oSi;
+    PROCESS_INFORMATION l_oPi{};
+    std::vector<wchar_t> l_vCmd(l_wstrCmd.begin(), l_wstrCmd.end());
+    l_vCmd.push_back(L'\0');
+    const BOOL l_bOk = CreateProcessW(nullptr, l_vCmd.data(), nullptr, nullptr, FALSE, 0, nullptr, l_oDir.wstring().c_str(), &l_oSi, &l_oPi);
+    SetEnvironmentVariableW(l_pszVar, l_uOld > 0 ? l_pszOld : nullptr);
+    if (!l_bOk) { l_strErr = "the game could not be started (error " + std::to_string(GetLastError()) + ")"; return false; }
+    CloseHandle(l_oPi.hThread);
+    CloseHandle(l_oPi.hProcess);
+    return true;
+#else
+    (void)l_strRunDir; (void)l_strAssets;
+    l_strErr = "replays are started from here on Windows only";
     return false;
 #endif
 }

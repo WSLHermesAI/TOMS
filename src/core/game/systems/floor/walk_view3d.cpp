@@ -874,6 +874,12 @@ toms::sMiniMapFrame toms::cWalkView3D::f_MiniMapFrame() {
         const toms::cRunAway* l_pRun = m_oFloorRules.f_RunAwayOf(l_iEntity);
         return l_pRun && l_pRun->f_Params().m_bMiniMapAlways;
     };
+    if (m_fnQuestTarget)
+        l_oF.m_fnQuestTarget = [this](int l_iEntity) {
+            if (l_iEntity < 0 || l_iEntity >= (int)m_oSt.m_vEntities.size()) return false;
+            const sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iEntity];
+            return l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) == 0 && m_fnQuestTarget(l_oE.m_strId);
+        };
     return l_oF;
 }
 

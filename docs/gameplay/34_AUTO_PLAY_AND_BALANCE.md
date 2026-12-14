@@ -49,8 +49,9 @@ The owner's request (2026-12-13), in short:
     - the run as plain text, to read or reproduce a run quickly.
 - **A new quest:** defeat a named monster for items and gold, for example a treasure monster that runs about at random.
 
-This document is the plan. **Phases A and B are built (2026-12-13: §2.1, §3); C onwards are not.** The owner's answers are in §10;
-one question is still open (Q195, §11).
+This document is the plan and its record. **Phases A–F are built** (A and B 2026-12-13: §2.1, §3; C–F 2026-12-14:
+§4, §6.4, §7, §8). **Phase G has its first runs (§12)** and changes no number until the owner decides. The owner's
+answers are in §10; Q195–Q197 and Q199–Q201 are open (§11).
 
 ## 1. What is there today
 
@@ -125,15 +126,18 @@ DEF, AGI, EXP and gold grow from the first area to the last (the `DQReference` R
   boss) when first met loses DEF, then HP; one that takes more than 60 % of the hero's HP in a fight (85 % for a boss)
   loses ATK. 8 monsters were capped (tartling, salamander, demon_general; the bosses sanctum_warden, vorkath_king,
   cragmaul, hexwhisker, hoardmaw); the reason is in the change log.
-- **The smooth run** (1,144 fights, every monster on the maps once; 45 s of walking a floor; 20 min of story):
+- **The smooth run** (1,151 fights since Q198 (2026-12-14), before it 1,144, every monster on the maps once; 45 s of walking a floor; 20 min of story):
 
   | Profile | Total | Per fight | End Lv |
   |---|---|---|---|
-  | beginner 50 % | 5.2 h | 12.6 s | 48 |
-  | average 70 % | 4.8 h | 11.2 s | 48 |
-  | master 100 % | 4.4 h | 9.9 s | 48 |
+  | beginner 50 % | 4.5 h | 10.4 s | 49 |
+  | average 70 % | 4.2 h | 9.4 s | 49 |
+  | master 100 % | 3.9 h | 8.4 s | 49 |
 
-  **Over the 3 hours asked (Q187):** 1,144 fights at about 11 s are 3.6 h alone. See Q195 (§11).
+  Before Q198 (8 floor bosses with no numbers, so left out) it was 5.2 h, 4.8 h and 4.4 h at Lv 48: the 8 bosses give
+  much EXP, so the hero's table was refit and the fights got shorter.
+
+  **Over the 3 hours asked (Q187):** 1,151 fights at about 9.4 s are 3.0 h alone. See Q195 (§11).
 - **Data gaps found:** floors F43–F56 bring no new monster (their random mixes reuse old ones), so the monsters' needs
   stand still there and then jump with DQ3's last monsters; the smoothing hides it in the hero's table, but those floors
   want monsters of their own.
@@ -325,22 +329,25 @@ These are the 7 ready-made profiles, run offscreen side by side in 40 seconds of
 - Game time is the pilot's. It reads no dialogue and walks at the held-arrow pace, so a person takes longer. Q195 (the
   3-hour target) should be read against these numbers with that in mind.
 
-## 4. Simulation with no drawing (phase C)
+## 4. Simulation with no drawing (phase C, built 2026-12-14)
 
-- **`toms_game --sim=<profile> --sim-out=<folder> [--sim-floors=1-25] [--sim-seed=N]`:**
-  - a hidden window, as `--screenshot` already uses: the resources and UI still load;
-  - **`f_Update` only, never `f_Draw`**;
-  - a fixed step of 16 ms, as fast as the CPU allows;
+- **`toms_game --autoplay=<profile.json> --autoplay-out=<folder> --sim [--sim-seed=N] [--sim-draw]`** (the plan's
+  `--sim=` and `--sim-out=` became these):
+  - a hidden window: the resources and the UI load as usual, and the UI is laid out each frame (the battle reads its
+    boxes from it), but nothing is drawn; `--sim-draw` draws, to check that drawing changes nothing;
+  - a fixed step of 33 ms, as many updates a frame as fit in 30 ms of real time, no vsync;
   - **silent** (CLAUDE.md: a run in the background has every sound at 0).
-- **Repeatable:** the run's `seed` seeds every random source: the monsters' moves, the plays, the damage rolls, the
-  pilot's choices. The same profile and seed give the same run (the wall clock is not read in a sim).
-- **Several runs:** `tools/balance/run_profiles.cmd` runs every profile (and several seeds) one after another, then
-  makes the analysis page (§7).
-- **Floors that need an event:** the profile can list conditions to grant at the start (`"grant": { "flags": [...],
-  "items": [...] }`), so a sim that is not about the story is not stopped by it. Without them, the pilot tries the
-  required NPC itself (§5).
-- **Speed:** in a hidden fixed-step run a scenario takes about 12 frames a second; with no drawing the target is over
-  1,000, so a whole 25-floor climb takes about a minute (to be measured in phase C).
+- **Repeatable:** the profile's `seed` (or `--sim-seed`) seeds every random source: each fight's plays and damage
+  rolls (the seed and the fight's number), the drops, the cards, the talk lines, the monsters' moves and the pilot. The
+  same profile and seed give the same run, drawn or not: `sim.autoplay_repeat` checks it (two runs, a drawn one,
+  another seed, and the record played back, §6.4).
+- **Several runs:** `tools/balance/run_profiles.py` (`run_profiles.cmd` to double-click): `--profiles`, `--seeds 1-5`,
+  `--jobs`, `--stop-at`, `--max-minutes`, `--grant-flags`, `--grant-items`. The runs go side by side, then the analysis
+  page is made (§7). Each run has its folder `log/autoplay/<time>_<n>_<profile>_s<seed>/`.
+- **Floors that need an event:** a profile's `"grant": { "flags": [...], "items": [...] }` is given at the start. The
+  required-NPC effect (§5) is still not built.
+- **Speed (measured):** the 70 % profile climbs to F35 (50–65 game minutes) in 12–17 s of real time, about 250 times
+  real time. All 7 profiles with 3 seeds take 21 s, 12 at a time.
 
 ## 5. Required NPCs and events (phase B, not built yet)
 
@@ -377,9 +384,9 @@ still written beside it as text:
   - since the run is repeatable (§4), it goes exactly the same way.
 - **A replay bar** at the bottom has:
   - play / pause;
-  - speed ×0.5 / 1 / 2 / 4 / 8 / 16;
+  - speed ×0.25–×32 (a slider and its steps);
   - a timeline with marks for floors, fights, talks and stops;
-  - a click on the timeline jumps there (load the snapshot before it, then run fast with no drawing up to that moment).
+  - a click on the timeline, or dragging its playhead, jumps there (§6.5) (load the snapshot before it, then run fast with no drawing up to that moment).
 - **Changed data:** if the data changed since the run (a monster tuned), the replay says so. From the changed point the
   run goes its own way, which is how a tuning is tried.
 
@@ -391,8 +398,156 @@ still written beside it as text:
   - sliders and boxes to change them, applied to the fight at once;
   - **Save** writes them to `enemies.json` (only those fields; the file's layout kept), with a line in a tuning log.
 - The pause works on the game's own clocks (doc 22's wait), so nothing moves while paused.
+### 6.4 Built (2026-12-14)
 
-## 7. The analysis page (phase E)
+- **The record:** `run.sqlite` (the SQLite amalgamation, built in as `toms_sqlite`) has the tables `run` (the game's
+  version, the format version 1, the profile, the seed, and the MD5 of enemies, stats, battle, items and magic),
+  `inputs` (each pilot command by update), `events` (`floor`, `fight`, `hit`, `battle`, `fightEnd`, `levelUp`, `item`,
+  `talk`, `stop`), `snapshots` (every 30 s and each floor: the hero's state, for looking at) and `summary` (per floor).
+  `result.json` and `run.txt` are written beside it.
+- **Replay:** `toms_game --replay=<folder>`, or **Replay** on a result in the F7 panel (its own window). It starts a new
+  game with the run's seed and grants and feeds the recorded commands update by update. It starts paused, with its
+  warnings first (another game version, changed data). The bar has play / pause, ×0.5–×16, the timeline with its marks,
+  and a click to jump:
+  - forward: fast updates with nothing drawn;
+  - back: the run starts again and runs fast to there. The snapshots are for looking: the game's state is the whole
+    game, so a jump plays it again rather than loading one.
+- **When the game goes another way** (a fight the record won and the game did not, because data changed), the bar says
+  where and offers "The pilot plays on from here" or going on with the record anyway.
+- **`--replay-check`:** hidden, the whole record at once. It exits 0 when the game went the same way to the end, 4 when
+  it did not. `sim.autoplay_repeat` uses it.
+- **Pause and tune:** F9 (debug.json `"f9TunePause"`) pauses any battle; the replay's own pause shows the same panel.
+  "Monster tuning" has, for each monster in the fight: hp, atk, def, exp, gold, atk_interval_ms, eva, dex, magic.int
+  and magic.resist.<element>, a "why" line, **Apply** (this fight), **Save** and **Reset**. Save writes those fields
+  into `enemies.json` (its layout kept) and a line into `adjustableParameters.json` (Q193).
+
+### 6.5 The replay browser (built 2026-12-14)
+
+The owner asked for a UI to pick a run and play it: choose a folder, double-click a run, play it at a chosen speed, with
+a timeline you can drag.
+
+- **Open it:**
+  - `tools\balance\replay.cmd` (double-click): the runs in `log\autoplay`;
+  - `replay.cmd <folder>`: the runs in another folder; `replay.cmd <run folder>`: that run at once;
+  - `toms_game --replay` (no folder), or `--replay=<a folder of runs>`;
+  - **Replays...** in the F7 panel's results (its own window).
+  - Its saves go to `log\autoplay\replay_save`, never the player's.
+- **The list** (`cReplayBrowser`, `systems/auto/replay_browser.h`):
+  - **Folder:** type a folder and press Enter, or **Choose folder...** (the Windows folder dialog); **Read again**.
+  - **Filter:** by profile, how it stopped, or folder name.
+  - **Game speed:** a slider from ×0.25 to ×32, plus ×1 / ×4 / ×16.
+  - One row a run, newest first: when, profile, seed, game time, highest floor, level, how it stopped. A run with no
+    record (no `run.sqlite`) is grey and cannot be played.
+  - **Double-click** a row (or select it and press **Play**) and the run plays at once, at the speed chosen.
+- **The bar** (`cRunReplay`):
+  - Play / Pause; a speed slider (×0.25–×32) and ×0.5 / 1 / 2 / 4 / 8 / 16.
+  - The timeline has the floors named above it (blue), the fights (red), the talks (green) and the stop (white).
+  - **Drag** the yellow playhead (or anywhere on the timeline). A tooltip shows the time, the update and the mark under
+    the pointer, and the head snaps to a mark when it is close. The jump happens when you let go. A click jumps too.
+  - Keys: **Space** play / pause, **Left / Right** the floor before / after, **+ / −** the speed doubled / halved.
+  - **Runs...** (in place of Close when it came from the list) goes back to the list.
+- **Size:** the owner found the text and buttons too small, so both windows draw at **×2**: text, padding, scroll
+  bars, the timeline and the tooltips (`replay_ui_scale.h`; `f_SetUiScale` on each). At ×2 the bar has two rows:
+  Play, the clock and Close; then the speed.
+
+### 6.6 In the battle editor (built 2026-12-14)
+
+The owner's decisions (2026-12-14):
+- The replay controls go into the battle editor (Qt).
+- The game keeps its own replay list and bar too, because a replay may later become a tutorial or a game feature.
+- F9 (monster tuning) and F7 (auto-play) move into the battle editor.
+- In replay mode the battle editor runs the game at the same resolution the run was made at.
+
+**`battle_editor.exe`** now has three more tabs on the right (`src/editor/src/bed_play_tools.*`):
+
+- **Replay**
+  - The list of runs, as in §6.5: Folder (typed, or **Choose folder...**), Filter, Start speed (×0.25–×32). Double-click
+    a run, or **▶ Play**.
+  - The game view starts again in **replay mode**: the design canvas is fixed at **1280 × 720**, with no 3D battle stage
+    and no opening story, the way `toms_game --replay` and the offscreen runs make it. The view's shape becomes 16:9, and
+    goes back when the replay stops. Auto restart of battles is off during it.
+  - **The bar under the game view:**
+    - Play / Pause, the clock, a speed slider and ×0.5–×16, and **Stop replay**;
+    - the timeline with the floors named. Drag the yellow playhead: a tooltip shows the moment and the mark, it snaps
+      to a near mark, and it jumps when you let go. A click jumps too;
+    - warnings (another game version, changed data);
+    - where the game went another way, with "The pilot plays on from here" and "Go on with the record anyway".
+  - Keys during a replay: Space, Left / Right (floors), + / −.
+- **Tuning (F9)**
+  - The current fight's monsters, in an editor battle, auto-play or a replay. **Pause the fight** (in a replay: its own
+    pause).
+  - For the chosen monster, each number in the fight, in `enemies.json`, and a **New** column to type in.
+  - **Apply to this fight**, **Save to enemies.json** (with the tuning log line and a "why"), **Reset**.
+  - After a Save the Monster tab reads `enemies.json` again, unless it has unsaved changes of its own.
+- **Auto-play (F7)**
+  - The settings: a ready-made one from `autoplay.json`, every field in a form.
+  - **▶ Start here** (a new game in the game view, at ×1–×16), **Stop**, what it is doing, and its log.
+  - **Run offscreen** (N seeds in a row) and **Run every ready-made**: `toms_game.exe` hidden, results into `log/autoplay`.
+  - The results: tick and **Compare ticked** (what differs in yellow). **Replay selected**, or a double-click, plays a
+    run on the Replay tab.
+
+**In the game:** in the editor the game draws none of its own tools (`cGame::f_SetHostTools(false)`). In `toms_game`,
+F7 and F9 are switched off in `debug.json` (`f7AutoPlay`, `f9TunePause`: false). The code stays, so they can be switched
+back on. `toms_game --replay` and `replay.cmd` keep their own list and bar.
+
+**Checks:** `battle_editor --selftest` covers the speed slider, the clock, the list of a folder, a run with no record,
+the timeline's mapping, the Tuning tab with no fight, and the Auto-play tab's settings.
+`battle_editor --replay-check=<run folder>` plays a run to its end in the editor's game view (exit 0: the same way; 4:
+another way).
+
+### 6.7 Jumps are made off screen (2026-12-14)
+
+The owner: a click or drag on the timeline should not play the run fast on screen up to that point.
+- **During a jump** the game draws nothing and starts no sound. The screen shows a waiting circle with "Jumping to
+  <time>" and how far it has come, and the bar shows "(jumping...)". Each frame runs as many game updates as fit in about
+  100 ms. The same applies in `toms_game` and in the battle editor. Speed (the owner chose "B, then A, then C"; B built
+  the same day): **45 minutes of game in 0.66 s** (81,818 updates; it was 2.77 s), about 70 minutes of game per second.
+  `[replay] jumped N updates in X ms` in the log says each one.
+- **What a jump skips (B)**, nothing that decides the game: no sound is started (`sAudio::f_SetSkipSounds`; starting one
+  cost about 0.2 ms even muted, a third of the jump), the music is only noted (read and started when the jump ends), and
+  the battle's backdrop, its effects, the braziers and the camera's breathing are not kept up
+  (`cBattleSystem::f_SetNoVisuals`). The fighters' clips still run: their ends decide when a fight is over. The
+  offscreen auto-play runs and `--replay-check` skip the same. Outside battle each update also copied battle.json's
+  "music" to read one name (a fifth of the jump); it is read in place now, in every game.
+- **Checked:** `--replay-check` on 3 runs recorded before these changes (with sound and visuals) still goes the same way
+  to the end; it checks a 1:30:48 run in about 1 s now. `toms_game --replay-check=<run>` is the same as
+  `--replay=<run> --replay-check`.
+- **Back** (for example from 4:16 to 0:10): the run starts again (a new game with the same seed and starting items) and
+  runs off screen to the target. A jump back costs as much as a jump from the start to the target, so back to 0:10 is
+  instant. It stays exact: `--replay-check` goes the same way through the same restart.
+- **Saved states (A, then C; Q202 answered 2026-12-14: "B then A then C").** A save slot is not the whole game: it has
+  no fight in progress, no random-number state, no monster timers, not even the hero's tile, so a replay loaded from one
+  would drift. A: every 5 minutes of game time, outside a fight, the auto-play run writes a full state into its record; a
+  jump starts from the last one before its target and runs at most 5 minutes off screen. C: the same states, made while
+  a replay plays, kept in memory. **Both built 2026-12-14** (below). The owner chose A over a faster B alone because a
+  jump from a state needs little work, which suits a slow computer.
+- **A: saved states in the record (built 2026-12-14).** The auto-play run makes one every 5 game minutes
+  (`cRunStates::g_iEveryMs`), at the first quiet moment after that: no fight (nor one starting or ending), no dialogue,
+  menu, notice, mini-game, gate, gauntlet, arena or ending, no timer waiting, the hero not walking, and the floor already
+  logged. It goes into the record's new `states` table (update, game time, floor, the state as JSON, about 53–88 KB
+  each; a 91-minute run has 17). The format stays 1: an older record has no table and jumps the old way.
+  - **A state** (`core/game_states.cpp`, `f_StateCapture` / `f_StateRestore`) is the save slot's run and progress, plus
+    what a save slot leaves out: the hero's tile, the floor's tiles and objects (taken, moved), the roamers and the
+    run-away brains, the 7 random-number generators, the fight roll's seed and count, the MP steps, the bow's combo count
+    (it carries over between fights and changes how long a killing hit stops the fight), the travel, tower, menu, arena
+    and tutorial fields, and the record's own tracking. A restore takes 2–3 ms.
+  - **A jump** (`cRunReplay::f_SeekTo`) restores the last state at or before its target when it goes back, or forward
+    past a state, and runs the rest off screen. 45:00 in a 1:30:48 run: the state at 43:29 restored in 3 ms, then 2,745
+    updates in 118 ms (the whole 45 minutes from the start took 643 ms).
+  - **Checks:** `--replay-check` also compares each stored state with the game's own at that update.
+    `--replay-check-states[=<run>]` restores each state in turn and plays to the end from it, comparing all later states
+    and events. 9 runs (all 8 profiles, 2–17 states each): 0 problems both ways. `sim.autoplay_repeat` runs both on its
+    runs (to F06), and `unit.run_states_test` and `unit.run_record_test` cover the schedule, the table and the jumps.
+- **C: states made in the replay (built 2026-12-14).** Replaying a record that has no states (one made before A), the
+  game makes them itself, by the same rule, as it plays and as it jumps, and keeps them in memory for the rest of the
+  session (`cGame::f_StateMaybeKeep`). The first long jump costs what it did; later ones start from a state. In a 1:30:48
+  record without states: 45:00 took 580 ms, then back to 20:00 26 ms (from 16:44), then 44:00 7 ms (from 43:29). The
+  picture after them is the same, pixel for pixel, as one direct jump to 44:00. A record with states keeps only its own,
+  and the checks never make any.
+- `toms_game --replay=<run> --replay-at=<m:ss | h:mm:ss>[,...]` starts a replay with a jump to that moment; with more,
+  each jump starts when the one before has ended (to try a series of jumps).
+
+## 7. The analysis page (phase E, built 2026-12-14)
 
 `tools/balance/make_autoplay_report.py` reads every run in `log/autoplay/` and writes one local page,
 `log/autoplay/report.html`, like the monster pages: one file, opened from disk, never uploaded.
@@ -410,7 +565,26 @@ still written beside it as text:
 - **Targets:** each floor can have a target (for example "an average 70 % player clears F05 at Lv 6–8 in 8–12
   minutes"), and the page marks each profile against it. Targets live in `assets/data/balance_targets.json` (Q187).
 
-## 8. Content (phase F)
+**Built (2026-12-14):** `python tools/balance/make_autoplay_report.py [--batch <time> | all]` writes
+`log/autoplay/report.html`, with an English / 中文 button. It reads the latest batch by default.
+
+- **What the page has:**
+  - the profiles compared (the mean over the seeds, and the lowest–highest);
+  - charts over game time of the level, the highest floor and the HP lost a fight (each profile's first seed);
+  - per floor: a value to pick, and a click opens the floor's lines from `run.txt`;
+  - per monster, or the kinds met together in one fight;
+  - the challenges, apart;
+  - `run.txt` with a filter.
+- **Findings** are printed as text too.
+- **Targets** (`assets/data/balance_targets.json`), for the 70 % profile:
+  - the story in 3 h, scaled by the floors the story has today;
+  - model.json's level line, ±2 levels;
+  - a fight at most 8 attacks (a boss 30), and at most 60 % of the hero's HP (a boss 85 %);
+  - no deaths at 70 % and above.
+- **Not on the page yet:** points spent and upgrades (the pilot spends none yet), and each fight's hits (they are in
+  `run.sqlite`'s events).
+
+## 8. Content (phase F, built 2026-12-14)
 
 - **Challenge monsters and events:** a monster or event marked `"challenge": true` is placed to be beaten only at a
   higher level or with every command right. The pilot skips one when its expected loss is over its HP, and the report
@@ -420,17 +594,37 @@ still written beside it as text:
   rich reward; it uses the runAway behaviour (doc 31) and the F02 loot runner as its start.
   - Shown in the quest list, with a "!" on its floor in the map.
 
+**Built (2026-12-14):**
+
+- **Challenges:** `"challenge": true` on a stage object (`objects."x,y"`) or on an `enemies.json` record.
+  - The pilot fights a challenge monster only when it is safe and within the detour; otherwise it leaves it.
+  - It always leaves a challenge event (its cost cannot be told beforehand).
+  - Each challenge is written once in `result.json` `"challenges"`, and its fight is marked. The report lists
+    challenges apart and keeps them out of the monster table.
+  - None is placed in the data yet.
+- **The defeat quest:** the `"defeat"` objective already existed (`missions.json`; each monster beaten counts). New is a
+  quest with no giver: `"startOnFloor"` starts it when the player enters that floor, and `"autoClaim"` gives its reward
+  the moment it is done.
+- **The Treasure Imp** (`treasure_imp`, F12 at 6,16):
+  - its behaviour `treasureRun`: runAway over the whole floor (`areaRadius` 12), quicker, always on the mini map;
+  - HP 90, 150 EXP, 300 gold; drops gem_atk, gem_def, a blue potion and star dust;
+  - its quest `m_treasure_imp` gives 200 gold and a blue potion more;
+  - the quest list shows the quest;
+  - the mini map shows a taken quest's monster as a red "!", even on a tile not seen yet;
+  - the scenario `walk_treasure_quest` checks it.
+- **Not built:** the "!" is on the mini map, the floor's own map. The tower's floor list has no marks yet.
+
 ## 9. Order of work
 
 | Phase | What | Gives |
 |---|---|---|
 | **A** | DQ3 curve onto the monsters, the hero's level table, the smooth-run calculator page | numbers to start from, checked by formula |
 | **B** | `cAutoPilot`: walking, fighting by success rate, Stop, stop reasons; required-NPC effect | auto-play in the game. **Built 2026-12-13** with the F7 panel and offscreen runs (§3), except the required-NPC effect (§5) |
-| **C** | `--sim`: no drawing, seeded, fast; profiles; `run_profiles.cmd` | data from many runs. Part of it is built with B: `--sim` (hidden, fixed step, x8), the profiles, the panel's "Run every ready-made". It still draws each frame; the hero's own rolls are not yet seeded |
-| **D** | records, `--replay` with its bar and seeking, the battle pause panel with Save | watch and tune |
-| **E** | the analysis page | compare profiles, find the outliers |
-| **F** | challenge monsters, the defeat quest, the treasure monster | the content side |
-| **G** | tuning: run, look, change, run again; the success ramp profiles | the game's balance |
+| **C** | `--sim`: no drawing, seeded, fast; profiles; `run_profiles.cmd` | data from many runs. **Built 2026-12-14** (§4) |
+| **D** | records, `--replay` with its bar and seeking, the battle pause panel with Save | watch and tune. **Built 2026-12-14** (§6.4) |
+| **E** | the analysis page | compare profiles, find the outliers. **Built 2026-12-14** (§7) |
+| **F** | challenge monsters, the defeat quest, the treasure monster | the content side. **Built 2026-12-14** (§8) |
+| **G** | tuning: run, look, change, run again; the success ramp profiles | the game's balance. **First runs 2026-12-14 (§12)**; no number changed: Q195–Q197 and Q199–Q201 wait for the owner |
 
 Each phase is tested on Windows desktop only, with a unit test for each new object and a scenario where it shows in
 play (for example, the pilot clears a small test floor; a stop reason shows on a floor with no key).
@@ -453,9 +647,57 @@ play (for example, the pilot clears a small test floor; a stop reason shows on a
 - **Q193:** tuned numbers are saved straight into `enemies.json`, **and every change also goes into
   `adjustableParameters.json`** (what, old → new, when, by which tool), for the progress reports.
 - **Q194:** the order is **A → B → C**.
+- **Q198 (2026-12-14):** the 8 monsters on the floors with no numbers are now in `enemies.json` as stage bosses, their
+  numbers set by `tools/balance/apply_dq3_curve.py` (the DQ3 boss curve, Q190) and logged in `adjustableParameters.json`:
+  slime_king F07, bat_matron F14, skeleton_scholar_boss F28, wraith_choir F35, twin_golem F42, traitor_captain F49,
+  bell_warden F56, inner_qingxiao F63. Each borrows a monster's sprite for now (as grey_mask does) with the common boss
+  attacks and moves. Adding them moved the boss ranks (sanctum_warden, vorkath_king, demon_general, salamander changed)
+  and refit the hero's level table; the monster pages, the calculator page and doc 35 were made again.
 
-## 11. Open question
+## 11. Open questions
 
 | # | Question | Default | Yours | Answer |
 |---|---|---|---|---|
-| Q195 | **The 3-hour story (Q187) against the tower as it is.** The tower has 1,144 fights on its maps; a smooth run of the 70 % player is 4.8 h (fights 3.6 h, walking 0.9 h, story 0.3 h); 50 % 5.2 h, 100 % 4.4 h. What gives? (a) **quick battles**: a monster much weaker than the hero (it dies in one attack) is won at once on the map, with no battle scene, as in a classic magic tower; (b) **fewer monsters** on the maps, about 600; (c) **faster fights**: the attack cycle 2.4 s → 1.5 s, the opening and end 3 s → 1.5 s; (d) **accept 4.5–5 h**. By the model: (a) alone 4.5 h, (c) alone 3.3 h, (a) + (c) 3.2 h. | (d) nothing changes: about 4.8 h | (c) + (a): 3.2 h with the tower and its monsters kept; (c) does most of it, (a) takes away the fights that no longer matter | |
+| Q195 | **The 3-hour story (Q187) against the tower as it is.** The tower has 1,151 fights on its maps; a smooth run of the 70 % player is 4.2 h (fights 3.0 h, walking 0.9 h, story 0.3 h); 50 % 4.5 h, 100 % 3.9 h (since Q198; the estimates below were made before it, at 4.8 h). What gives? (a) **quick battles**: a monster much weaker than the hero (it dies in one attack) is won at once on the map, with no battle scene, as in a classic magic tower; (b) **fewer monsters** on the maps, about 600; (c) **faster fights**: the attack cycle 2.4 s → 1.5 s, the opening and end 3 s → 1.5 s; (d) **accept 4.5–5 h**. By the model: (a) alone 4.5 h, (c) alone 3.3 h, (a) + (c) 3.2 h. | (d) nothing changes: about 4.2 h | (c) + (a): 3.2 h with the tower and its monsters kept; (c) does most of it, (a) takes away the fights that no longer matter | |
+| Q196 | **The auto-player before a fight it cannot take safely** (a boss): today only item use `always` drinks a potion first. A 60 % run stopped at F33 with HP 172 / 391 in front of Vorkath King (about 139 HP lost), because `lowHp` drinks only under 35 %. Should `lowHp` also drink first when a potion makes that fight safe? | only `always` drinks first | yes: `lowHp` drinks first too; `never` never does | |
+| Q197 | **The auto-player's attacks:** it makes only normal attacks. Should it use the ultimate when charged and spells (MP, a monster's weakness), rolled with `success` like the rest, so the runs and the new attack counts show them? | normal attacks only | yes: the ultimate when charged; a spell when a monster is weak to it or the hero is low on HP and has MP; a profile switch to turn each off | |
+| Q199 | **Which play time Q195 is read against.** The runs (§12) are much faster than the model: the 70 % player reaches F35 in 0.94 h (1.9 h pro rata for 70 floors) where the model says 4.2 h. A fight is 8.2 s and 2.1 attacks in the game, 10.2 s and 3 attacks in the model, and the pilot reads no dialogue. | Q195 stays on the model's 4.2 h | read Q195 against the runs: fit model.json's fight time and story time to them (the calculator page then shows both), and add the dialogue's reading time to the runs' time before choosing (a)–(d) | |
+| Q200 | **The learning player (50 → 60 → 70 %)** dies in 2 runs of 3 (a slime on F08, a vampire bat on F33). The 50 % player dying on F07 is as meant. Should the ramp player get through? | nothing changes | yes, but measure again first with Q196 (a potion before a hard fight) and Q197 (the ultimate and spells); if it still dies before F10, soften F07–F09 for it (bat, slime, thorn boar ATK about −15 %) | |
+| Q201 | **The 70 % hero's level** is on the line up to F13, then 1–3 levels under it (F35: Lv 27 against 28–32). Raise the EXP, or let the line come down? | nothing changes | neither yet: the pilot skips fights (detour 0.6); run with detour 1.0, and with Q197, before touching EXP | |
+
+## 12. First tuning runs (phase G, 2026-12-14)
+
+All 7 profiles with seeds 1–3, the whole climb (`run_profiles.py --seeds 1-3`, 21 runs in 21 s), after Q198 and the
+Treasure Imp. **No number was changed:** Q195–Q197 are open, and the findings below raise Q199–Q201 (§11).
+
+| Profile | Game time | Highest floor | Lv | Fights | A fight | How the 3 runs stopped |
+|---|---|---|---|---|---|---|
+| `beginner_50` | 0:23 | F05–F07 | 7–9 | 37 | 24.5 s, 3.9 attacks | dead: bat on F07 ×2; no way on from F05 (a gate needs key_orchard; gearjaw too strong) ×1 |
+| `novice_60` | 1:04 | F09–F35 | 11–28 | 235 | 9.7 s, 2.2 | an ending; stuck on F33 (nothing new for 10 minutes); dead: thorn_boar on F09 |
+| `average_70` | 0:56 | F35 | 27–28 | 265 | 8.2 s, 2.1 | an ending ×3 |
+| `skilled_80` | 0:40 | F35 | 27 | 196 | 7.9 s, 2.2 | an ending ×3 |
+| `expert_90` | 0:34 | F35 | 27 | 177 | 7.1 s, 2.0 | an ending ×3 |
+| `master_100` | 0:30 | F35 | 26 | 146 | 6.9 s, 2.0 | an ending ×3 |
+| `ramp_50_70` | 0:44 | F08–F35 | 9–27 | 177 | 10.2 s, 2.5 | an ending; dead: slime on F08; dead: vampire_bat on F33 |
+
+(Game time, fights and a fight: the mean of the 3 runs; F35 is the story's last floor in the data today.)
+
+- **Time:** the 70 % player reaches the story's end (F35) in 0.94 h: 36 min of fights and 20 min of walking. Pro rata
+  that is 1.9 h for 70 floors, against the 3 h target (Q187) and the model's 4.2 h (Q195).
+  - A fight takes 8.2 s and 2.1 attacks; the model counts 3 attacks of 2.4 s plus 3 s (10.2 s).
+  - The pilot reads no dialogue (the model's 0.3 h of story) and plays at its own `thinkMs` and `playMs`.
+- **Level:** the 70 % hero is on the level line (±2) up to F13, then 1–3 levels under it:
+  - F20: Lv 17.3 (the line 18–22);
+  - F25: Lv 20.7 (22–26);
+  - F35: Lv 27.3 (28–32).
+
+  The pilot skips some fights (detour 0.6), and the master skips more (Lv 26).
+- **Low success:**
+  - 50 % dies on F07 (a bat) in 2 runs of 3. "A 50 % player must not pass easily" holds.
+  - The learning player (50 → 60 → 70 %) dies in 2 of 3: a slime on F08 and a vampire bat on F33.
+  - 60 % dies on F09 in 1 of 3.
+- **Monsters:** only one is off its target for the 70 % player: capling on F01 takes 9 attacks (the target is 8). No
+  monster takes over 60 % of the hero's HP, and none was lost at 70 %.
+- **The Treasure Imp:** caught in 9 of the 13 runs that reached F12, always in one attack (it is weak on purpose); the
+  others gave up after it ran away 3 times.
+- **A pilot issue (not balance):** one 60 % run stopped on F33 with "nothing new for 10 minutes".

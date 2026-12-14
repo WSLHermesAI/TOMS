@@ -8270,6 +8270,16 @@
       "en": "Defeat three slimes. Resets every day.",
       "zh_CN": "击败三只史莱姆。每天重置。"
     },
+    "mission.m_treasure_imp.title": {
+      "zh_TW": "抓住寶箱小妖",
+      "en": "Catch the Treasure Imp",
+      "zh_CN": "抓住宝箱小妖"
+    },
+    "mission.m_treasure_imp.desc": {
+      "zh_TW": "一隻寶箱小妖帶著寶箱在第 12 層亂跑。追上牠、打倒牠，寶物和金幣就是你的。",
+      "en": "A Treasure Imp is running all over floor 12 with a treasure chest. Catch it and beat it: the treasure and its gold are yours.",
+      "zh_CN": "一只宝箱小妖带着宝箱在第 12 层乱跑。追上它、打倒它，宝物和金币就是你的。"
+    },
     "mission.m_wraith_purge.title": {
       "zh_TW": "驅除怨靈",
       "en": "Wraith Purge",

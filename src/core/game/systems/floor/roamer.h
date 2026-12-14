@@ -19,6 +19,7 @@
 #include <cstdint>
 
 #include "footprint.h"
+#include <json.hpp>
 
 namespace toms {
 
@@ -52,6 +53,10 @@ public:
     // (the game is turn-based: one step per player step), which keeps chases deterministic and
     // therefore testable and reproducible from a save.
     bool f_Step(const cGridQuery& l_oGrid, int l_iPlayerX, int l_iPlayerY, int l_iGridW, int l_iGridH);
+
+    // Where it is and what it does, for an auto-play run's saved state (run_states.h): the footprint stays the floor's
+    nlohmann::json f_StateJson() const;
+    void f_SetState(const nlohmann::json& l_jS);
 
 private:
     bool f_CanStand(const cGridQuery& l_oG, int l_iNx, int l_iNy, int l_iGw, int l_iGh) const;
