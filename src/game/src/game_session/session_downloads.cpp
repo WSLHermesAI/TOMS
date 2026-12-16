@@ -6,11 +6,15 @@
 #include "downloads.h"
 #include "game.h"
 #include "log.h"
+#include "res_keys.h"   // toms::key (the web's file list)
 #include "vfs.h"
 
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <memory>
+#include <string>
 #include <vector>
 
 namespace fs = std::filesystem;
