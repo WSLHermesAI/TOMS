@@ -497,15 +497,15 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
 // this frame's scene: each run a draw, lit by the stage's lights (a lit group) with a little of its own light, sorted
 // among the blended draws by its distance -- a bit nearer than its middle, so the shadow disc under it goes first, and
 // each run after the one before (the order it was drawn in 2D).
-void cBattleStage::f_DrawSprites(const std::vector<cBgfxRenderer::sWorldGroup>& l_vGroups) {
+void cBattleStage::f_DrawSprites(const std::vector<sWorldGroup>& l_vGroups) {
     if (!m_bReady) return;
     std::vector<cGltfRenderer::sSpriteVertex> l_vV;
-    for (const cBgfxRenderer::sWorldGroup& l_oG : l_vGroups) {
+    for (const sWorldGroup& l_oG : l_vGroups) {
         if (l_oG.m_vVerts.empty() || l_oG.m_vRuns.empty()) continue;
         l_vV.resize(l_oG.m_vVerts.size());
         glm::vec3 l_v3Min(1e30f), l_v3Max(-1e30f);
         for (size_t l_nI = 0; l_nI < l_oG.m_vVerts.size(); l_nI++) {
-            const cBgfxRenderer::sWorldVertex& l_oW = l_oG.m_vVerts[l_nI];
+            const sWorldVertex& l_oW = l_oG.m_vVerts[l_nI];
             l_vV[l_nI].m_v3Pos = glm::vec3(l_oW.m_fX, l_oW.m_fY, l_oW.m_fZ);
             l_vV[l_nI].m_v2Uv = glm::vec2(l_oW.m_fU, l_oW.m_fV);
             l_vV[l_nI].m_v4Color = glm::vec4(l_oW.m_fR, l_oW.m_fG, l_oW.m_fB, l_oW.m_fA);
@@ -515,7 +515,7 @@ void cBattleStage::f_DrawSprites(const std::vector<cBgfxRenderer::sWorldGroup>& 
         const glm::vec3 l_v3N(l_oG.m_arrMat[8], l_oG.m_arrMat[9], l_oG.m_arrMat[10]);   // the matrix's third column: the plane's normal
         const float l_fDist = std::max(0.0f, glm::length((l_v3Min + l_v3Max) * 0.5f - m_v3Eye) - 0.3f);
         for (size_t l_nR = 0; l_nR < l_oG.m_vRuns.size(); l_nR++) {
-            const cBgfxRenderer::sWorldRun& l_oR = l_oG.m_vRuns[l_nR];
+            const sWorldRun& l_oR = l_oG.m_vRuns[l_nR];
             if (l_oR.m_uIndexCount < 3) continue;
             cGltfRenderer::sSprites l_oS;
             l_oS.m_pVerts = l_vV.data();

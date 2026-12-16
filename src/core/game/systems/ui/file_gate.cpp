@@ -1,12 +1,43 @@
 // file_gate.cpp -- see file_gate.h.
 #include "file_gate.h"
-#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
-#include "downloads.h"
-#include "resource.h"
-#include "ui_names.h"
-#include <cstdio>
 
-// ---- from game_downloads.cpp
+#include "Audio.h"
+#include "battle_node.h"
+#include "battle_view_state.h"
+#include "downloads.h"
+#include "event_bus.h"
+#include "field_keys.h"
+#include "file_gate_state.h"
+#include "game_art.h"
+#include "game_content.h"
+#include "game_events.h"
+#include "game_helpers.h"
+#include "game_names.h"
+#include "game_settings.h"
+#include "localization.h"
+#include "menu_state.h"
+#include "overlays.h"
+#include "owned_gear.h"
+#include "render_iface.h"
+#include "res_keys.h"
+#include "resource.h"
+#include "save_slots.h"
+#include "stage.h"
+#include "text_keys.h"
+#include "title_screen.h"
+#include "travel_state.h"
+#include "ui_names.h"
+#include "ui_state.h"
+#include "vfs.h"
+
+#include <json.hpp>
+
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <string>
+#include <vector>
+
 using namespace toms::game_detail;
 
 namespace {

@@ -1,6 +1,6 @@
 # tools/anim -- node animation tooling (docs/engine/05_ANIMATION.md).
 #
-#   toms_anim       the runtime (src/core/engine/anim_clip.cpp, anim_player.cpp) on its own, without
+#   toms_anim       the runtime (src/core/engine/anim/) on its own, without
 #                   the game: what the tools evaluate and draw clips with, so they match the game
 #   anim_tools      editor logic without Qt: channel-generic key editing, checks (core/)
 #   anim_editor     Qt 6 editor for .anim files (qt/); `anim_editor --headless check x.anim`,
@@ -8,10 +8,10 @@
 #
 # Added from the root CMakeLists.txt (desktop builds); the editor needs Qt 6 Widgets.
 set(ANIM_ENGINE_DIR "${TOMS_CORE_SRC}/engine")
+include("${TOMS_CORE_SRC}/engine_sources.cmake")   # TOMS_ANIM_SOURCES
 
 add_library(toms_anim STATIC
-    "${ANIM_ENGINE_DIR}/anim_clip.h"   "${ANIM_ENGINE_DIR}/anim_clip.cpp"
-    "${ANIM_ENGINE_DIR}/anim_player.h" "${ANIM_ENGINE_DIR}/anim_player.cpp"
+    "${ANIM_ENGINE_DIR}/anim_clip.h" "${ANIM_ENGINE_DIR}/anim_player.h" ${TOMS_ANIM_SOURCES}
     "${ANIM_ENGINE_DIR}/sprite_mesh.h" "${ANIM_ENGINE_DIR}/sprite_mesh.cpp")   # meshes of skinned sprites (docs/engine/16)
 toms_target_defaults(toms_anim)
 target_include_directories(toms_anim PUBLIC

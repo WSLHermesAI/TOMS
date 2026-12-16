@@ -1,0 +1,125 @@
+// auto_play_tab.h -- the battle editor's Auto-play tab (F7): the steps (what, how many, which player, start), the started
+// runs live, and the saved runs' results (docs/gameplay/34 §6.6).
+#pragma once
+#include "auto_launch.h"   // toms::cAutoLaunch
+#include "auto_panel.h"    // toms::sAutoRunRow
+
+#include <QString>
+#include <QTimer>
+#include <QWidget>
+
+#include <json.hpp>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+class cBgfxViewport;
+class cGame;
+class QButtonGroup;
+class QComboBox;
+class QFormLayout;
+class QGroupBox;
+class QLabel;
+class QPlainTextEdit;
+class QPushButton;
+class QShowEvent;
+class QSpinBox;
+class QSplitter;
+class QTableWidget;
+class QVBoxLayout;
+
+namespace bed {
+
+class cRunLogs;      // bed_run_logs.h
+class cRunPlayers;   // bed_auto_parts.h
+class cRunReport;
+
+class cAutoPlayTab : public QWidget {
+    Q_OBJECT
+public:
+    cAutoPlayTab(cBgfxViewport* l_pView, const QString& l_oDataDir, const QString& l_oRoot, QWidget* l_pParent = nullptr);
+    int f_PresetCount() const { return (int)m_jPresets.size(); }
+    bool f_SelectPreset(const QString& l_oName);
+    nlohmann::json f_ProfileJson() const;   // the settings as the form has them
+    int f_ResultCount() const { return (int)m_vRuns.size(); }
+    std::vector<nlohmann::json> f_RunProfiles() const;   // the settings Start gives each run (its player, its seed)
+    void f_SetModeForTest(int l_iMode);   // step 1's choice, as a click (0 here, 1 hidden, 2 shown, 3 every)
+    void f_Rescan();
+signals:
+    void f_ReplayRequest(const QString& l_oDir);
+private:
+    // the tab, part by part (auto_play_steps.cpp)
+    void f_BuildWhat(QVBoxLayout* l_pSteps);      // step 1
+    void f_BuildHow(QVBoxLayout* l_pSteps);       // step 2
+    void f_BuildWho(QVBoxLayout* l_pSteps);       // step 3
+    void f_BuildGo(QVBoxLayout* l_pSteps);        // the last step
+    void f_BuildRunLogs();                        // the started runs, live
+    void f_BuildResults();                        // (auto_play_results.cpp)
+    void f_LoadPresets();                         // data/autoplay.json
+    void f_ShowProfile(const nlohmann::json& l_jP);
+    void f_Tick();
+    void f_FillResults();
+    void f_Compare();
+    bool f_LaunchOne(nlohmann::json l_jP, bool l_bShow);   // false: m_oOffErr says why
+    void f_OpenHelp();   // "? How to use": docs/gameplay/balance/autoplay_help.html in the browser
+    void f_UpdateSteps();   // the steps' words and parts for what is chosen
+    void f_Start();
+    void f_ShowRunLogs();
+    nlohmann::json f_PresetJson(int l_iAt) const;   // the player list's entry (0: the defaults)
+    std::vector<int> f_TickedRows() const;
+    int f_PickedRow() const;   // the selected row, else the only ticked one, else -1
+    void f_ReplayPicked();
+    void f_ReportTicked();
+    void f_AskUnfinished();   // runs that did not finish: run again, delete or keep (when the tab is shown)
+    bool f_IsOurs(const std::string& l_strFolder) const;   // a run this editor started, still going
+    cGame* f_Game() const;
+protected:
+    void showEvent(QShowEvent* l_pEvent) override;
+private:
+    // step 1's choices
+    static constexpr int g_iModeHere = 0, g_iModeHidden = 1, g_iModeShown = 2, g_iModeEvery = 3;
+    cBgfxViewport* m_pView = nullptr;
+    QString m_oDataDir, m_oRoot;
+    nlohmann::json m_jDefaults = nlohmann::json::object(), m_jPresets = nlohmann::json::array();
+    float m_fOffscreenSpeed = 8.0f;
+    QComboBox* m_pPreset = nullptr;
+    QFormLayout* m_pForm = nullptr;
+    std::vector<std::pair<std::string, QWidget*>> m_vFields;
+    nlohmann::json m_jShown = nlohmann::json::object();   // the profile the form was filled from (its value kinds)
+    QButtonGroup* m_pModes = nullptr;   // step 1
+    QGroupBox* m_pWho = nullptr;        // step 3
+    QLabel* m_pFirstLabel = nullptr;    // "Run 1:" when each run has its own player
+    cRunPlayers* m_pRunPlayers = nullptr;
+    QLabel* m_pPresetNote = nullptr;
+    QPushButton* m_pEdit = nullptr;
+    QWidget* m_pFormBox = nullptr;
+    QGroupBox* m_pHow = nullptr;        // step 2
+    QLabel* m_pRunsLabel = nullptr;
+    QLabel* m_pSpeedLabel = nullptr;
+    QLabel* m_pHowNote = nullptr;
+    QGroupBox* m_pGo = nullptr;         // the last step
+    QPushButton* m_pStart = nullptr;
+    QPushButton* m_pStop = nullptr;
+    QComboBox* m_pHereSpeed = nullptr;
+    QLabel* m_pHere = nullptr;
+    QPlainTextEdit* m_pLog = nullptr;
+    QSpinBox* m_pRuns = nullptr;
+    QLabel* m_pOff = nullptr;
+    std::set<std::string> m_setAsked;   // unfinished runs already asked about this session
+    QString m_oOffErr;   // the last launch's trouble (or a word to the person)
+    QGroupBox* m_pLogsBox = nullptr;    // the started runs: what each is doing (hidden until the first start)
+    cRunLogs* m_pRunLogs = nullptr;
+    QSplitter* m_pSplit = nullptr;
+    QTableWidget* m_pResults = nullptr;
+    QLabel* m_pResSay = nullptr;        // what the results' buttons did, or need
+    QPushButton* m_pReportBtn = nullptr;
+    cRunReport* m_pReport = nullptr;
+    toms::cAutoLaunch m_oLaunch;
+    std::vector<toms::sAutoRunRow> m_vRuns;
+    int m_iLastRunning = 0;
+    int m_iRescanTicks = 0;   // (f_Tick's half seconds since the last look at the runs)
+    QTimer m_oTimer;
+};
+
+}  // namespace bed

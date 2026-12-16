@@ -54,6 +54,13 @@ def main():
             l_strHtml = l_oF.read()
         f_Check('"challenges":[{' in l_strHtml and '"master_100"' in l_strHtml, 'the page holds the challenges and both profiles')
         f_Check('/*DATA*/' not in l_strHtml, 'the data is in the page')
+        # --runs: only those, from any batch
+        l_oP = subprocess.run([sys.executable, os.path.join(HERE, 'make_autoplay_report.py'), '--root', l_strRoot, '--out', l_strOut,
+                               '--runs', '20260101_000000_1_average_70_s1', '20260102_000000_2_master_100_s1'], capture_output=True, text=True, encoding='utf-8')
+        with open(l_strOut, encoding='utf-8') as l_oF:
+            l_strHtml = l_oF.read()
+        f_Check(l_oP.returncode == 0 and '2 runs of 2 profiles (batch ticked)' in l_oP.stdout, '--runs: the two named runs')
+        f_Check('20260101_000000_1_average_70_s1' in l_strHtml and '20260102_000000_1_average_70_s1' not in l_strHtml, '--runs: no other run')
     print('make_autoplay_report_test: %s' % ('ok' if l_iFail == 0 else '%d failed' % l_iFail))
     return 1 if l_iFail else 0
 

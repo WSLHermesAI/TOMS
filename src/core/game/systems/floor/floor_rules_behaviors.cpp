@@ -1,20 +1,25 @@
 // floor_rules_behaviors.cpp -- game_behaviors.cpp's code, part of cFloorRules (see floor_rules.h).
 #include "floor_rules.h"
-#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
-#include "field_keys.h"    // toms::field: every data field by its constant
-#include "game_internal.h"
-#include "job_system.h"
-#include "version_label.h"
-#include "vfs.h"
-#include "image_decode.h"
-#include "game_names.h"    // toms::behavior, toms::carry, ...
-#include "map_objects.h"
-#include <cmath>
-#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
-#include <filesystem>
 
-// ---- from game_behaviors.cpp
-using namespace toms::game_detail;
+#include "field_keys.h"   // toms::field: every data field by its constant
+#include "game_art.h"
+#include "game_content.h"
+#include "game_names.h"   // toms::behavior, toms::carry, ...
+#include "overlays.h"
+#include "player.h"
+#include "render_iface.h"
+#include "res_keys.h"
+#include "run_away.h"
+#include "save_system.h"
+#include "stage.h"
+
+#include <glm/glm.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <string>
 
 void toms::cFloorRules::f_LoadBehaviors() {
     m_oData.m_mapRunAwayDefs = toms::f_RunAwayBehaviorsFromJson(toms::f_ReadJsonFileSafe(m_oArt.f_PathOf(toms::key::g_pszDataMonsterBehaviors)));
@@ -129,4 +134,3 @@ void toms::cFloorRules::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY
     l_fnSolid(l_fCx + (l_fCw - l_fLock) * 0.5f, l_fCy + l_fLid - l_fLock * 0.35f, l_fLock, l_fLock * 1.1f, 1.0f, 0.80f, 0.30f);   // the lock
     l_fnSolid(l_fCx + (l_fCw - l_fLock * 0.3f) * 0.5f, l_fCy + l_fLid + l_fLock * 0.2f, l_fLock * 0.3f, l_fLock * 0.4f, 0.05f, 0.02f, 0.0f);
 }
-

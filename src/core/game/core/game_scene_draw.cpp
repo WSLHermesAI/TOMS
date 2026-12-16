@@ -4,6 +4,11 @@
 #include "perf.h"   // toms::perf: the performance checker (F4)
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_internal.h"
+#include "file_gate.h"
+#include "overlays.h"
+#include "previews.h"
+#include "walk_view3d.h"
+#include "battle_system.h"
 
 #include <stb_image.h>   // declarations only (game_assets.cpp has the implementation)
 #include <algorithm>
@@ -59,38 +64,6 @@ void cGame::f_EndSprites() {
     m_pRen->end();
 }
 
-
-
-// The cache's error for a file, worded as the previews always reported it.
-static std::string f_ResourceError(const std::string& l_strFile, const toms::res::cResource& l_oR) {
-    return l_oR.f_Error() == "cannot read" ? "cannot read " + l_strFile : l_strFile + ": " + l_oR.f_Error();
-}
-
-// A preview's file comes from the command line: relative to the working folder, not to assets/media (the cache's root).
-static std::string f_FromWorkingDir(const std::string& l_strFile) {
-#if !defined(__ANDROID__)
-    if (!l_strFile.empty() && l_strFile[0] != '/' && l_strFile[0] != '\\' && !(l_strFile.size() > 1 && l_strFile[1] == ':')) {
-        std::error_code l_oEc;
-        const std::filesystem::path l_oAbs = std::filesystem::absolute(toms::f_VfsPath(l_strFile), l_oEc);
-        if (!l_oEc) return toms::f_VfsUtf8(l_oAbs);
-    }
-#endif
-    return l_strFile;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ---------------------------------------------------------------------------------------------
 // ImGui developer tools -- compiled on BOTH desktop and web: the font-scale setter, the F1 debug
 // overlay and the F2 styling spike. The ImGui backend is bgfx (src/engine/src/imgui_bgfx.*),
@@ -134,6 +107,3 @@ void cGame::f_DrawDebugOverlay() {
     ImGui::Text("Inventory: %d item(s)", (int)m_oPl.m_vInv.size());
     ImGui::End();
 }
-
-
-

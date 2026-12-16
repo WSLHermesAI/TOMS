@@ -2,6 +2,11 @@
 // is shown what a player would see (the screen, the floor, the hero, the battle) and its one command is carried out by
 // the game's own rules, as a player's input; when it stops, its result is written. The Auto-play panel's events.
 #include "game.h"
+#include "floor_rules.h"
+#include "game_art.h"
+#include "hero_progress.h"
+#include "story_system.h"
+#include "battle_system.h"
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"    // toms::item_type, toms::key_prefix
 #include "game_internal.h"
@@ -73,6 +78,7 @@ bool cGame::f_AutoBegin(const toms::sAutoProfile& l_oP, const std::string& l_str
     f_AutoSeed(l_oP.m_uSeed);
     f_AutoGrant(l_oP.m_jGrant);
     m_oAutoPilot.f_Start(l_oP);
+    m_oAutoProgress.f_Open(l_strOutDir);   // its simple log, read by the battle editor while it plays
     return true;
 }
 
@@ -117,6 +123,7 @@ void cGame::f_AutoUpdate(int l_iDtMs) {
     toms::sAutoView l_oV;
     f_AutoBuildView(l_oV);
     const toms::sAutoCmd l_oC = m_oAutoPilot.f_Step(l_oV, l_iDtMs);
+    m_oAutoProgress.f_Follow(m_oAutoPilot.f_Progress());
     if (m_oAutoPilot.f_Running()) {
         if (l_oC.m_eKind != toms::eAutoCmd::None) m_oAutoRecord.f_Input(m_iAutoUpdate, m_iAutoGameMs, l_oC);
         f_AutoApply(l_oC);
@@ -414,7 +421,7 @@ void cGame::f_TuneSave(const std::string& l_strId, const toms::tTuneValues& l_ma
 
 void cGame::f_AutoBuildView(toms::sAutoView& l_oV) {
     using toms::eAutoScreen;
-    // the screen (in the order Enter answers them: game_session.cpp f_KeysConfirm)
+    // the screen (in the order Enter answers them: session_keys.cpp f_KeysConfirm)
     if (f_EndingActive()) l_oV.m_eScreen = eAutoScreen::Ending;
     else if (m_oTitle.f_IsOpen()) l_oV.m_eScreen = eAutoScreen::Title;
     else if (f_NoticeOpen()) l_oV.m_eScreen = eAutoScreen::Notice;
@@ -545,7 +552,7 @@ void cGame::f_AutoApply(const toms::sAutoCmd& l_oC) {
         case eAutoCmd::Choose:
             if (m_oDlg.m_bInDialogue) f_ChooseDialogue(l_oC.m_iArg);
             break;
-        case eAutoCmd::UseItem: {   // as the bag's Use (game_ui_system_menu.cpp): its last copy
+        case eAutoCmd::UseItem: {   // as the bag's Use (player_menu.cpp): its last copy
             auto l_it = std::find(m_oPl.m_vInv.rbegin(), m_oPl.m_vInv.rend(), l_oC.m_strItem);
             if (l_it == m_oPl.m_vInv.rend()) break;
             m_oPl.m_vInv.erase(std::next(l_it).base());
@@ -567,7 +574,11 @@ void cGame::f_AutoApply(const toms::sAutoCmd& l_oC) {
 
 // ---- the result (docs/gameplay/34 §6.1): result.json (the settings it ran with and what happened) and run.txt
 void cGame::f_AutoWriteResult(bool l_bFinal) {
-    if (l_bFinal) m_bAutoWritten = true;
+    if (l_bFinal) {
+        m_bAutoWritten = true;
+        m_oAutoProgress.f_Follow(m_oAutoPilot.f_Progress());   // (stopped from outside: its last line)
+        m_oAutoProgress.f_Close();
+    }
     m_iAutoFlushMs = 0;
     if (m_strAutoOut.empty()) return;
     namespace fs = std::filesystem;

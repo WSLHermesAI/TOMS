@@ -8,7 +8,7 @@
     "keys": "down@10,down@20,down@30,down@40,down@50"
   },
   "expect": {
-    "walk3d": true,
+    "walk3d": true, "drawn": { "monster": 1, "item": 1 },
     "fogSeen": [70, 90]
   }
 }

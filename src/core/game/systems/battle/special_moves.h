@@ -26,7 +26,7 @@
 // Pure: data and functions only; no Game dependency.
 #pragma once
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
-#include <json.hpp>
+#include "json_fwd.h"
 
 #include "play_type.h"
 

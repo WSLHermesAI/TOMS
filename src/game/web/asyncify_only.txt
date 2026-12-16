@@ -1,6 +1,7 @@
 main
 *f_AppInit*
 *f_WebFrame*
+*f_AppFrame*
 bgfx::init*
 bgfx::Context::init*
 bgfx::frame*

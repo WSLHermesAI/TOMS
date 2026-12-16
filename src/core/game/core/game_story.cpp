@@ -4,6 +4,8 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
+#include "story_system.h"
+#include "walk_view3d.h"
 #include "stair_links.h"   // toms::fillText
 #include "story_actions.h"
 #include "talk_system.h"
@@ -12,82 +14,15 @@
 
 using namespace toms::game_detail;
 
-
-
-
 // The game's answers to talk_system's questions.
-namespace {
-class cGameTalkQuery : public toms::talk::cTalkQuery {
-public:
-    cGameTalkQuery(std::function<bool(const nlohmann::json&)> l_fnHolds, const toms::cRunStoryState& l_oRun, std::mt19937& l_oRng)
-        : m_fnHolds(std::move(l_fnHolds)), m_oRun(l_oRun), m_oRng(l_oRng) {}
-    bool f_Holds(const nlohmann::json& l_jC) const override { return m_fnHolds(l_jC); }
-    bool f_EventStarted(const std::string& l_strId) const override { return m_oRun.f_EventStarted(l_strId); }
-    bool f_EventFinished(const std::string& l_strId) const override { return m_oRun.f_EventFinished(l_strId); }
-    int f_EventCount(const std::string& l_strId) const override { return m_oRun.f_EventCount(l_strId); }
-    int f_Random(int l_iN) override { return l_iN <= 1 ? 0 : std::uniform_int_distribution<int>(0, l_iN - 1)(m_oRng); }
-private:
-    std::function<bool(const nlohmann::json&)> m_fnHolds;
-    const toms::cRunStoryState& m_oRun;
-    std::mt19937& m_oRng;
-};
-}  // namespace
-
-
-
-
 
 // ---------- NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md) ----------
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // Milestone 4: executes a dialogue choice's optional `action` verb. Kept as a small, explicit
 // enum-style switch rather than a scripting hook, matching this project's existing preference
 // (see docs/design/MAIN_BATTLE_SCENE_DESIGN.md §4.4's `talent` enum / dialogue's own `action.give`
 // precedent in the design docs).
-// ---- reward events (docs/gameplay/07 phase 6) ----
-
-
-
-
-
 // ---- the start story: the weapon trial (docs/gameplay/07 phase 3) ----
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void cGame::f_WireMissionEvents() {
     // listen(), not subscribe(): the global bus outlives this Game (the editor restarts the game for every scenario),
@@ -101,10 +36,6 @@ void cGame::f_WireMissionEvents() {
         m_oStory.f_MissionProgress(toms::mission::g_pszCollect, l_oE.m_strItemId);
     }));
 }
-
-
-
-
 
 toms::eGameState cGame::f_CurrentState() const {
     using toms::eGameState;

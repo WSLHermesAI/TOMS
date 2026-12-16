@@ -2,6 +2,7 @@
 // (docs/gameplay/31_MONSTER_BEHAVIOURS.md). Hand-written mazes, no game. Exits 0 on success.
 #include "run_away.h"
 
+#include <json.hpp>
 #include <cstdio>
 #include <cstdlib>
 #include <string>

@@ -605,7 +605,7 @@ test yet, since no shipped data uses it.
 ### 4.11 Floors drawn in batches (owner's requirement, 2026-10-17)
 
 How a frame is drawn today: every quad goes into one list, and the renderer
-([bgfx_renderer.cpp](../../src/engine/src/bgfx_renderer.cpp)) makes one draw call for each run of quads with the same
+([bgfx_renderer.cpp](../../src/engine/src/bgfx_renderer/bgfx_renderer.cpp)) makes one draw call for each run of quads with the same
 texture and blending. The F3 HUD shows the count. So the number of draw calls is the number of times the texture or
 the blending changes, in drawing order. On a floor today:
 - **Two textures take turns.** The game atlas (214×178) and `fx.atlas` (126×170) are separate textures. The monster

@@ -10,7 +10,7 @@
 // content. This file only holds the handful of actual NUMBERS a rewrite of `data/story/cycles.json`
 // could tune (maxCycles, the two halving scales) without touching code.
 #pragma once
-#include <json.hpp>
+#include "json_fwd.h"
 #include <string>
 
 namespace toms {

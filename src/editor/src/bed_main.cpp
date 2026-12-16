@@ -6,6 +6,10 @@
 #include "bed_logic.h"
 #include "bed_window.h"
 #include "bed_play_tools.h"
+#include "bed_play_tools/replay_bar.h"
+#include "bed_play_tools/replay_tab.h"
+#include "bed_play_tools/tuning_tab.h"
+#include "bed_play_tools/auto_play_tab.h"
 #include "bgfx_renderer.h"
 #include <QStandardPaths>
 #include "bgfx_viewport.h"
@@ -17,6 +21,8 @@
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QPushButton>
+#include <QEventLoop>
 #include <QTimer>
 
 #include <cmath>
@@ -111,6 +117,8 @@ void f_LogicTests(const QString& l_oDataDir) {
 
 }  // namespace
 
+namespace bed { int f_AutoTabTest(cBgfxViewport* l_pView, const QString& l_oDataDir); }   // bed_auto_tab_test.cpp
+
 int main(int l_iArgc, char** l_pArgv) {
     int l_iRc = 0;
     {
@@ -118,7 +126,7 @@ int main(int l_iArgc, char** l_pArgv) {
         QApplication::setApplicationName(QStringLiteral("TOMS Battle Editor"));
         QApplication::setOrganizationName(QStringLiteral("TOMS"));
         Language::f_Init();
-        bool l_bSelftest = false, l_bMuted = false;
+        bool l_bSelftest = false, l_bMuted = false, l_bAutoTabTest = false;
         QString l_oSmoke, l_oGrabWeapon, l_oGrabSymbols, l_oReplayCheck, l_oReplay, l_oReplayShot, l_oAutoTabShot;
         for (const QString& l_oA : QApplication::arguments()) {
             if (l_oA == QStringLiteral("--selftest")) l_bSelftest = true;
@@ -134,6 +142,7 @@ int main(int l_iArgc, char** l_pArgv) {
             else if (l_oA.startsWith(QStringLiteral("--grab-symbols="))) l_oGrabSymbols = l_oA.mid(15);   // <symbol>:<png>
             else if (l_oA.startsWith(QStringLiteral("--grab-weapon="))) l_oGrabWeapon = l_oA.mid(14);   // <weapon>:<png>; with -platform offscreen: no window
             // the Auto-play tab's picture: [<mode 0-3>:]<png>; with -platform offscreen: no window
+            else if (l_oA == QStringLiteral("--auto-tab-test")) l_bAutoTabTest = true;   // bed_auto_tab_test.cpp
             else if (l_oA.startsWith(QStringLiteral("--auto-tab-shot="))) l_oAutoTabShot = l_oA.mid(16);
         }
 
@@ -212,6 +221,9 @@ int main(int l_iArgc, char** l_pArgv) {
                       std::abs(l_oW.f_AutoPlayTab()->f_ProfileJson().value("success", 0.0) - 0.7) < 1e-6, "the Auto-play tab: autoplay.json's settings in its form");
             std::printf(g_iFailed ? "battle_editor selftest: %d failed\n" : "battle_editor selftest: all passed\n", g_iFailed);
             l_iRc = g_iFailed ? 1 : 0;
+        } else if (l_bAutoTabTest) {
+            l_oW.f_SetQuiet(true);
+            l_iRc = bed::f_AutoTabTest(l_oW.f_Viewport(), l_oW.f_DataDir());
         } else if (!l_oReplayCheck.isEmpty()) {
             l_oW.f_SetQuiet(true);
             l_oW.f_Viewport()->f_SetScripted(true);
@@ -243,6 +255,12 @@ int main(int l_iArgc, char** l_pArgv) {
             l_iRc = l_oW.f_GrabSymbolsTab(l_oGrabSymbols.section(QLatin1Char(':'), 1), l_oGrabSymbols.section(QLatin1Char(':'), 0, 0)) ? 0 : 1;
         } else if (!l_oAutoTabShot.isEmpty()) {
             l_oW.f_SetQuiet(true);
+            if (QApplication::arguments().contains(QStringLiteral("--auto-tab-go"))) {   // Start pressed first (real hidden runs): the picture 3 s later
+                l_oW.f_AutoPlayTab()->findChild<QPushButton*>(QStringLiteral("autoStart"))->click();
+                QEventLoop l_oWait;
+                QTimer::singleShot(3000, &l_oWait, &QEventLoop::quit);
+                l_oWait.exec();
+            }
             const bool l_bMode = l_oAutoTabShot.size() > 2 && l_oAutoTabShot[1] == QLatin1Char(':') && l_oAutoTabShot[0].isDigit();
             l_iRc = l_oW.f_GrabAutoPlayTab(l_bMode ? l_oAutoTabShot.mid(2) : l_oAutoTabShot, l_bMode ? l_oAutoTabShot[0].digitValue() : -1) ? 0 : 1;
         } else if (!l_oGrabWeapon.isEmpty()) {

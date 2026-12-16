@@ -8,6 +8,7 @@ struct sSaveState {
     int m_iActiveSlot = 0;          // 0 = none chosen yet; set by newGame()/continueFromSlot()
     bool m_bSlotReadOnly = false;   // the active slot holds a newer game's save: played, never written (docs/gameplay/05)
     int m_iPlayTimeSec = 0;         // this run's accumulated play time (shown in the Continue list)
+    int m_iPlayTimeMs = 0;          // the part of a second not counted in it yet
     bool m_bSaveDirty = false;      // progress changed since the last slot write
     int m_iSaveFlushMs = 0;         // countdown used to throttle autosave (see update())
 };

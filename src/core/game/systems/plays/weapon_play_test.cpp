@@ -4,6 +4,7 @@
 #include "combo_play.h"
 #include "play_type.h"
 
+#include <json.hpp>
 #include <cmath>
 #include <cstdio>
 #include <fstream>

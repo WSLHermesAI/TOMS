@@ -2,7 +2,15 @@
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 // game.cpp — implementation of Game.
 #include "field_keys.h"    // toms::field: every data field by its constant
-#include "game.h"
+#include "game_internal.h"
+#include "file_gate.h"
+#include "floor_rules.h"
+#include "game_ui_system.h"
+#include "overlays.h"
+#include "previews.h"
+#include "story_system.h"
+#include "walk_view3d.h"
+#include "battle_system.h"
 #include "node.h"   // 2D scene-graph Node (parent/child + local/world transform)
 #include "scene.h"  // render binding: GameObject / SpriteNode / TextNode / FullScreenSplash
 
@@ -31,14 +39,9 @@ namespace toms { cTextNode::DrawFn cTextNode::m_fnDraw = nullptr; }
 #include <cstdio>
 #include <ctime>
 
-
-
-
 // The design canvas changed (the screen turned): the floor's 3D camera fits the new shape by itself (the host's
 // projection), nothing to move here.
 void cGame::f_CanvasChanged() {}
-
-
 
 // Milestone 9: opens the Yes/No confirm instead of transitioning immediately -- see
 // stairsConfirmOpen_'s declaration in game.h for why.
@@ -77,16 +80,9 @@ void cGame::f_CancelStageTransition() {
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
 }
 
-
-
-
 #ifndef __EMSCRIPTEN__
 
-
 #endif
-
-
-
 
 void cGame::f_Update(int l_iDtMs) {
     toms::perf::cScope l_oPerf(toms::perf::section::g_pszUpdateGame);
@@ -173,7 +169,9 @@ void cGame::f_Update(int l_iDtMs) {
     if (m_oTitle.f_IsOpen()) {
         if (m_oSave.m_bSaveDirty && !m_oTitle.f_RunInProgress()) m_oSave.m_bSaveDirty = false;   // nothing to save yet
     } else {
-        m_oSave.m_iPlayTimeSec += l_iDtMs / 1000;
+        m_oSave.m_iPlayTimeMs += l_iDtMs;   // a frame is far under a second: the rest is kept for the next one
+        m_oSave.m_iPlayTimeSec += m_oSave.m_iPlayTimeMs / 1000;
+        m_oSave.m_iPlayTimeMs %= 1000;
         if (m_oSave.m_bSaveDirty) {
             m_oSave.m_iSaveFlushMs += l_iDtMs;
             if (m_oSave.m_iSaveFlushMs >= m_iAutosaveIntervalMs) { m_oSave.m_iSaveFlushMs = 0; m_oUi.f_SaveCurrentRun(); }

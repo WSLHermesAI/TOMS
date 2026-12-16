@@ -29,6 +29,7 @@ class QListWidget;
 class QTextDocument;
 class cUiCodeEdit;
 class cUiHighlighter;
+class cUiHint;
 
 class cUiEditorWindow : public QMainWindow {
     Q_OBJECT
@@ -62,8 +63,8 @@ public:
     void f_OpenPracticeScreen();
     bool f_PracticeShown() const { return m_pPracticeDoc != nullptr; }
     // The hint: the selectors the text cursor is on, and how many elements on screen glow for them.
-    QStringList f_HintSelectors() const { return m_oHintSelectors; }
-    int f_HintCount() const { return m_iHintCount; }
+    QStringList f_HintSelectors() const;
+    int f_HintCount() const;
     void f_UpdateHint();                                  // places the glow (a timer does it while the cursor is on something)
     void f_PlaceCursor(int l_iPos);                          // the text cursor at this offset of the open file (as a click there)
     // The files of what the game shows now: each shown .rml, then the .rcss files it links (the file list's top group).
@@ -81,7 +82,12 @@ private:
         bool m_bCrlf = false;   // the file's line ends, kept on save
     };
 
+    struct sActions;   // (window_build.cpp)
     void f_BuildUi();
+    void f_BuildPanels(sActions& l_oA);          // files | text | game, Problems and Inspector below
+    void f_BuildActions(sActions& l_oA);
+    void f_BuildMenus(const sActions& l_oA);
+    void f_BuildToolBar(const sActions& l_oA);   // with the Preview and Language lists
     void f_FillPreviewList();
     void f_FillLanguages();
     void f_StartPreview(int l_iIndex);
@@ -113,16 +119,8 @@ private:
     QStringList m_oRelated;       // relatedFiles()
     QMap<QString, QString> m_oRelatedWhy;   // file -> "shown" or the .rml that links it (the tooltip)
     QTimer m_oRelatedTimer;
-    // the hint (updateHint): a document of our own over the game's, a frame per element
+    cUiHint* m_pHint = nullptr;   // what the text cursor is on glows in the game (uied_window/cursor_hint.h)
     void f_CursorMoved();
-    void f_DropHint();                                    // closes it (before a reload; a new context)
-    QStringList m_oHintSelectors;
-    QString m_oHintFile;                                  // an .rml hint looks only in documents loaded from this file
-    bool m_bHintOn = true;
-    int m_iHintCount = 0;
-    Rml::ElementDocument* m_pHintDoc = nullptr;
-    Rml::Context* m_pHintCtx = nullptr;
-    QTimer m_oHintTimer;
     bool m_bOpenRelated = false;  // a new preview: open its first document once it shows
     QStringList m_oRuleTargets;   // the Inspector rows: "file:line"
     QStringList m_oProblemTargets;

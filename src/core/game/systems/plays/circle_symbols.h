@@ -12,7 +12,7 @@
 // weights. The circles are always numbered 1, 2, 3 in their order; a symbol may itself be a letter (A5, B6, C5 ...). A row sets only what it has; a level takes the rows up to it.
 #pragma once
 #include <glm/glm.hpp>
-#include <json.hpp>
+#include "json_fwd.h"
 
 #include <map>
 #include <random>

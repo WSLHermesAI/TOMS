@@ -27,7 +27,7 @@ FIELDS = os.path.join(CORE, 'field_keys.h')
 NAME_HEADERS = [HEADER, os.path.join(CORE, 'text_keys.h'), os.path.join(CORE, 'res_keys.h')]
 UI_HEADER = os.path.join(CORE, 'ui_names.h')
 # the files that speak to the UI: there a literal equal to a UI name is one (elsewhere "player" or "gold" is something else)
-UI_FILES = {'game_ui.cpp', 'game_player_menu.cpp'}
+UI_FILES = {'game_ui.cpp', 'ui_model_battle.cpp', 'ui_model_menus.cpp'}
 DIRS = [os.path.join(ROOT, 'src', 'core', 'game'), os.path.join(ROOT, 'src', 'game', 'src')]
 SKIP = {'game_names.h', 'field_keys.h', 'res_keys.h', 'text_keys.h', 'ui_names.h'}
 CONST = re.compile(r'\s*inline constexpr const char (\w+)\[\]\s*=\s*"([^"]*)"')

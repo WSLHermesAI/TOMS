@@ -19,7 +19,7 @@
 #include <cstdint>
 
 #include "footprint.h"
-#include <json.hpp>
+#include "json_fwd.h"
 
 namespace toms {
 

@@ -4,6 +4,14 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
+#include "file_gate.h"
+#include "floor_rules.h"
+#include "game_ui_system.h"
+#include "hero_progress.h"
+#include "overlays.h"
+#include "story_system.h"
+#include "walk_view3d.h"
+#include "battle_system.h"
 
 using namespace toms::game_detail;
 
@@ -112,18 +120,6 @@ bool cGame::f_WalkTo(int l_iTx, int l_iTy) {
     return m_oMover.f_WalkTo([this]() { return f_MoveGrid(); }, l_iTx, l_iTy);   // its first step at once
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 void cGame::f_DebugLockStairs(const std::string& l_strFloor, const std::string& l_strEventId) {
     toms::sFloorInfo* l_pF = m_oFloors.f_Edit(l_strFloor);
     if (!l_pF || l_strEventId.empty()) return;
@@ -142,11 +138,6 @@ void cGame::f_DebugLockStairs(const std::string& l_strFloor, const std::string& 
 void cGame::f_DebugFinishEvent(const std::string& l_strEventId) {
     if (!l_strEventId.empty()) m_oFloorRules.f_FinishEvent(l_strEventId);
 }
-
-
-
-
-
 
 // Verification hook (see game.h; no host calls it at the moment): start a fight with the nearest un-consumed monster so the battle scene and
 // its input can be driven without walking the maze first. Returns true when a fight is running.

@@ -1,0 +1,121 @@
+// game_calls.cpp -- the calls cGame hands to its systems for the hosts (the window, the editors). Here and not in game.h, so
+// a file that includes game.h does not compile these systems' headers too (docs/project/15 §3).
+#include "game.h"
+
+#include "battle_system.h"
+#include "file_gate.h"
+#include "floor_rules.h"
+#include "game_art.h"
+#include "game_ui_system.h"
+#include "hero_progress.h"
+#include "overlays.h"
+#include "previews.h"
+#include "story_system.h"
+#include "walk_view3d.h"
+
+toms::cSubscription cGame::f_AnswerNotify() {
+    return m_oBus.f_Listen<toms::sNotify>([this](const toms::sNotify& l_oE) { m_oStory.f_PushNotification(l_oE.m_strText); });
+}
+std::string cGame::f_PathOf(const char* l_pszKey) const { return m_oArt.f_PathOf(l_pszKey); }
+std::string cGame::f_PathFor(const char* l_pszPattern, const std::string& l_strId) const { return m_oArt.f_PathFor(l_pszPattern, l_strId); }
+bool cGame::f_ModalActive() const { return m_oOverlays.f_ModalActive(); }
+bool cGame::f_StoreModal() const { return m_oOverlays.f_StoreModal(); }
+bool cGame::f_EndingActive() const { return m_oOverlays.f_EndingActive(); }
+void cGame::f_Interact() { m_oFloorRules.f_Interact(); }
+void cGame::f_DismissNotice() { m_oFloorRules.f_DismissNotice(); }
+void cGame::f_BattleTapAttack() { m_oBattleSys.f_BattleTapAttack(); }
+void cGame::f_BattleTapDefense() { m_oBattleSys.f_BattleTapDefense(); }
+void cGame::f_BattleTapSuper() { m_oBattleSys.f_BattleTapSuper(); }
+void cGame::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) { m_oBattleSys.f_BattlePointer(l_iPhase, l_fX, l_fY); }
+void cGame::f_BattleTapActive() { m_oBattleSys.f_BattleTapActive(); }
+void cGame::f_BattleCycleTarget(int l_iDir) { m_oBattleSys.f_BattleCycleTarget(l_iDir); }
+const std::vector<toms::sBattleEvent>& cGame::f_BattleEvents() const { return m_oBattleSys.f_BattleEvents(); }
+void cGame::f_SetBattlePace(const std::string& l_strPace) { m_oBattleSys.f_SetBattlePace(l_strPace); }
+void cGame::f_DebugForceWin() { m_oBattleSys.f_DebugForceWin(); }
+bool cGame::f_BattleCellsOn() const { return m_oBattleSys.f_BattleCellsOn(); }
+void cGame::f_BattleStepCell(int l_iDx, int l_iDy) { m_oBattleSys.f_BattleStepCell(l_iDx, l_iDy); }
+bool cGame::f_FreePlayRunning() const { return m_oBattleSys.f_FreePlayRunning(); }
+bool cGame::f_Battle3DLight() const { return m_oBattleSys.f_Battle3DLight(); }
+void cGame::f_DebugFireFoeEvent(int l_iFoe, int l_iEvent) { m_oBattleSys.f_DebugFireFoeEvent(l_iFoe, l_iEvent); }
+void cGame::f_DebugSetCircleSymbols(const nlohmann::json& l_jFile) { m_oBattleSys.f_DebugSetCircleSymbols(l_jFile); }
+void cGame::f_DebugForceCircleSymbol(const std::vector<glm::vec2>& l_vPoints, const std::vector<int>& l_vTimesMs) { m_oBattleSys.f_DebugForceCircleSymbol(l_vPoints, l_vTimesMs); }
+bool cGame::f_DebugFillUltimate() { return m_oBattleSys.f_DebugFillUltimate(); }
+int cGame::f_BattleFoeCount() const { return m_oBattleSys.f_BattleFoeCount(); }
+void cGame::f_DebugUpdateMonster(const std::string& l_strId, const nlohmann::json& l_jRecord) { m_oBattleSys.f_DebugUpdateMonster(l_strId, l_jRecord); }
+int cGame::f_BattleFoeMoveMs(int l_iFoe) const { return m_oBattleSys.f_BattleFoeMoveMs(l_iFoe); }
+std::vector<std::string> cGame::f_BattleFoeIds() const { return m_oBattleSys.f_BattleFoeIds(); }
+void cGame::f_SetBattleLogToStderr(bool l_bOn) { m_oBattleSys.f_SetBattleLogToStderr(l_bOn); }
+bool cGame::f_CombatWon() const { return m_oBattleSys.f_CombatWon(); }
+bool cGame::f_CombatActive() const { return m_oBattleSys.f_CombatActive(); }
+void cGame::f_DismissVictory() { m_oBattleSys.f_DismissVictory(); }
+int cGame::f_ParticleGpuThreshold() const { return m_oBattleSys.f_ParticleGpuThreshold(); }
+void cGame::f_OverrideParticleGpuThreshold(int l_iN) { m_oBattleSys.f_OverrideParticleGpuThreshold(l_iN); }
+void cGame::f_UseDefaultBattleTuning() { m_oBattleSys.f_UseDefaultBattleTuning(); }
+void cGame::f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_oBattleSys.f_SetComboPointsOnScreen(l_vPts); }
+void cGame::f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) { m_oBattleSys.f_SetBattleBoxes(l_v4Player, l_vFoes); }
+void cGame::f_SetBattle3DAllowed(bool l_bAllowed) { m_oBattleSys.f_SetBattle3DAllowed(l_bAllowed); }
+const nlohmann::json* cGame::f_Battle3DStage() const { return m_oBattleSys.f_Battle3DStage(); }
+nlohmann::json cGame::f_Battle3DStageForFloor() const { return m_oBattleSys.f_Battle3DStageForFloor(); }
+std::vector<toms::sBattle3DLight> cGame::f_Battle3DLights() const { return m_oBattleSys.f_Battle3DLights(); }
+toms::sBattle3DCamera cGame::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const { return m_oBattleSys.f_Battle3DCamera(l_v2Device, l_v4Canvas); }
+void cGame::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) { m_oBattleSys.f_SetBattle3DView(l_bOn, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice); }
+void cGame::f_SetBattle3DComing(bool l_bComing) { m_oBattleSys.f_SetBattle3DComing(l_bComing); }
+std::vector<glm::vec4> cGame::f_Battle3DShadows() const { return m_oBattleSys.f_Battle3DShadows(); }
+const nlohmann::json& cGame::f_Walk3DStage() const { return m_oWalkView.f_Walk3DStage(); }
+const std::string& cGame::f_Walk3DStageKey() const { return m_oWalkView.f_Walk3DStageKey(); }
+void cGame::f_SetSceneLoading(bool l_bLoading, int l_iDtMs) { m_oWalkView.f_SetSceneLoading(l_bLoading, l_iDtMs); }
+bool cGame::f_WalkSceneShown() const { return m_oWalkView.f_WalkSceneShown(); }
+toms::sWalk3DCamera cGame::f_Walk3DCamera(float l_fDtSeconds) { return m_oWalkView.f_Walk3DCamera(l_fDtSeconds); }
+void cGame::f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) { m_oWalkView.f_SetWalk3DView(l_bOn, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice); }
+std::vector<glm::vec4> cGame::f_Walk3DShadows() const { return m_oWalkView.f_Walk3DShadows(); }
+std::vector<toms::sBattle3DLight> cGame::f_Walk3DLights() const { return m_oWalkView.f_Walk3DLights(); }
+toms::sWalk3DFog cGame::f_Walk3DFog(float l_fDtSeconds) { return m_oWalkView.f_Walk3DFog(l_fDtSeconds); }
+void cGame::f_FpPadAction(const std::string& l_strAction) { m_oWalkView.f_FpPadAction(l_strAction); }
+void cGame::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const { m_oWalkView.f_FpPadHeldDir(l_iDx, l_iDy); }
+std::vector<std::string> cGame::f_KeysOf(const char* l_pszSection, const char* l_pszAction) const { return m_oWalkView.f_KeysOf(l_pszSection, l_pszAction); }
+void cGame::f_DrawGameplayDebug() { m_oWalkView.f_DrawGameplayDebug(); }
+bool cGame::f_WantsUiLayout() const { return m_oBattleSys.f_WantsLayout(); }
+void cGame::f_SetNoVisuals(bool l_bOn) { m_oBattleSys.f_SetNoVisuals(l_bOn); }
+void cGame::f_ChooseDialogue(int l_iIdx) { m_oStory.f_ChooseDialogue(l_iIdx); }
+void cGame::f_DebugGive(const std::string& l_strId) { m_oStory.f_DebugGive(l_strId); }
+void cGame::f_DismissEndingScreen() { m_oStory.f_DismissEndingScreen(); }
+bool cGame::f_Rebirth() { return m_oStory.f_Rebirth(); }
+void cGame::f_MiniGameTap() { m_oStory.f_MiniGameTap(); }
+void cGame::f_CloseMiniGame() { m_oStory.f_CloseMiniGame(); }
+bool cGame::f_FileGateOn() const { return m_oFileGate.f_FileGateOn(); }
+bool cGame::f_DebugOn(const char* l_pszSwitch) const { return m_oFileGate.f_DebugOn(l_pszSwitch); }
+void cGame::f_BuildUiState(toms::sUiState& l_oOut) const { m_oUi.f_BuildUiState(l_oOut); }
+void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) { m_oUi.f_UiEvent(l_strName, l_iArg); }
+toms::eMenuTab cGame::f_PlayerMenuTab() const { return m_oUi.f_PlayerMenuTab(); }
+void cGame::f_OpenPlayerMenu(int l_iTab) { m_oUi.f_OpenPlayerMenu(l_iTab); }
+void cGame::f_ClosePlayerMenu() { m_oUi.f_ClosePlayerMenu(); }
+void cGame::f_PlayerMenuTab(int l_iDelta) { m_oUi.f_PlayerMenuTab(l_iDelta); }
+void cGame::f_PlayerMenuMove(int l_iDx, int l_iDy) { m_oUi.f_PlayerMenuMove(l_iDx, l_iDy); }
+void cGame::f_PlayerMenuActivate() { m_oUi.f_PlayerMenuActivate(); }
+void cGame::f_PlayerMenuBack() { m_oUi.f_PlayerMenuBack(); }
+void cGame::f_ToggleInventory() { m_oUi.f_ToggleInventory(); }
+void cGame::f_StoreKey(int l_iKey) { m_oUi.f_StoreKey(l_iKey); }
+void cGame::f_OpenStore() { m_oUi.f_OpenStore(); }
+void cGame::f_OpenStageSelect() { m_oUi.f_OpenStageSelect(); }
+void cGame::f_CloseStageSelect() { m_oUi.f_CloseStageSelect(); }
+void cGame::f_TitleMove(int l_iDx, int l_iDy) { m_oUi.f_TitleMove(l_iDx, l_iDy); }
+void cGame::f_TitleConfirm() { m_oUi.f_TitleConfirm(); }
+void cGame::f_TitleCancel() { m_oUi.f_TitleCancel(); }
+void cGame::f_RefreshSlots() { m_oUi.f_RefreshSlots(); }
+std::string cGame::f_UiSpritesheet() const { return m_oUi.f_UiSpritesheet(); }
+std::vector<std::string> cGame::f_MissingUiSprites() const { return m_oUi.f_MissingUiSprites(); }
+bool cGame::f_PlayPreviewAnim(const std::string& l_strFile, const std::string& l_strClip, std::string& l_strError) { return m_oPreviewSys.f_PlayPreviewAnim(l_strFile, l_strClip, l_strError); }
+void cGame::f_SetPreviewCharacter(const std::string& l_strSprite) { m_oPreviewSys.f_SetPreviewCharacter(l_strSprite); }
+void cGame::f_SetPreviewHeld(const std::string& l_strFile) { m_oPreviewSys.f_SetPreviewHeld(l_strFile); }
+void cGame::f_SetPreviewCrowd(int l_iN) { m_oPreviewSys.f_SetPreviewCrowd(l_iN); }
+double cGame::f_PreviewDrawMs() const { return m_oPreviewSys.f_PreviewDrawMs(); }
+bool cGame::f_PlayPreviewFx(const std::string& l_strFile, const std::string& l_strEffect, std::string& l_strError) { return m_oPreviewSys.f_PlayPreviewFx(l_strFile, l_strEffect, l_strError); }
+bool cGame::f_PlayPreviewMesh(const std::string& l_strSprite, std::string& l_strError) { return m_oPreviewSys.f_PlayPreviewMesh(l_strSprite, l_strError); }
+int cGame::f_PreviewFxLive() const { return m_oPreviewSys.f_PreviewFxLive(); }
+int cGame::f_PreviewFxGpuEmitters() const { return m_oPreviewSys.f_PreviewFxGpuEmitters(); }
+int cGame::f_PreviewFxEmitters() const { return m_oPreviewSys.f_PreviewFxEmitters(); }
+void cGame::f_DrawStylingSpike() { m_oPreviewSys.f_DrawStylingSpike(); }
+void cGame::f_ShowNotice(const std::string& l_strMsg) { m_oStory.f_PushNotification(l_strMsg); }
+void cGame::f_SaveRunNow() { m_oUi.f_SaveCurrentRun(); }
+void cGame::f_FlushSave() { if (m_oSave.m_bSaveDirty && !m_oTitle.f_IsOpen()) m_oUi.f_SaveCurrentRun(); }
+bool cGame::f_EntityCovers(const sEntity& l_oE, int l_iX, int l_iY) { return toms::cFloorRules::f_EntityCovers(l_oE, l_iX, l_iY); }

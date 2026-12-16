@@ -12,7 +12,7 @@
 //  - Missing keys return the key itself (visible in-game as "menu.new_game"), which makes an
 //    untranslated string obvious rather than silently empty.
 #pragma once
-#include <json.hpp>
+#include "json_fwd.h"
 #include <map>
 #include <string>
 #include <vector>

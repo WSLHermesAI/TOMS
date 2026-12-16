@@ -2,6 +2,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "card_collection.h"
 
+#include <json.hpp>
 #include <algorithm>
 
 namespace toms {

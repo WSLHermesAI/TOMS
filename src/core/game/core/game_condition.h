@@ -7,13 +7,14 @@
 // (game_input.cpp, game_story.cpp) into their own translation units.
 #pragma once
 
-#include "game.h"
+#include "state/player.h"       // sPlayer
 #include "condition.h"         // toms::ConditionContext (the interface implemented here)
 #include "story_controller.h"  // toms::hasStoryFlag / storyBeat
 #include "mission_system.h"    // toms::MissionTracker
 #include "save_system.h"       // toms::MetaSaveData (story flags / cleared stages)
 #include "run_state.h"         // toms::RunStoryState (S3: choices/counters/side stories/floors)
 #include "equipment_system.h"  // toms::EquippedSet (M7: itemHeld() also checks equipped gear)
+#include <algorithm>
 #include <map>
 #include <string>
 

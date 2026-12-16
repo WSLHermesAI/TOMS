@@ -25,6 +25,7 @@ class QPushButton;
 class QSpinBox;
 class QTableWidget;
 class QTimer;
+class QVBoxLayout;
 
 namespace bed {
 
@@ -63,6 +64,16 @@ public:
 
 private:
     void f_BuildUi();
+    void f_BuildList(QVBoxLayout* l_pV);         // the symbols, and the canvas
+    void f_BuildPoints(QVBoxLayout* l_pV);       // the points' table and the tools
+    void f_BuildRows(QVBoxLayout* l_pV);         // the staff's level rows, Save and Try
+    void f_NewSymbol();
+    void f_DuplicateSymbol();
+    void f_DeleteSymbol();
+    void f_RenameSymbol();                       // the name typed: the list and the level rows follow
+    void f_TableEdited(int l_iRow, int l_iCol);  // a cell of the points' table typed in
+    void f_CirclesFromCurve();
+    void f_Try();
     void f_FillList();
     void f_SelectSymbol(const QString& l_oId);
     void f_Commit();                             // the current symbol's state into m_jFile

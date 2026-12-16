@@ -322,7 +322,8 @@ cGame's functions moved into ten systems. Each is its own class in `src/core/gam
 game (a member at the end of cGame), and handed its data when it is made: `toms::cX::sData` lists references to the state
 it works on (the state groups of §8, the player, the run, the nodes' state, the systems below it). The function bodies
 kept their member names, so they read the same as before. No system includes game.h or knows cGame: they include
-`core/game_types.h` (everything game.h knew before class cGame, plus the types that were declared inside cGame).
+the headers of the types they use (since 2026-12-16; before that one `core/game_types.h` brought everything;
+[15_FILE_SIZE_AND_HEADERS.md](15_FILE_SIZE_AND_HEADERS.md)).
 
 | Layer | System | Files | What it does |
 |---|---|---|---|

@@ -132,6 +132,13 @@ def folder_pred(entries, f):
     return any_of(*preds)
 
 
+# Besides a file's own rule (only the first that matches counts): whatever draws a floor's things also runs the walking
+# scenes that count what was drawn ("drawn" in their scenario.json).
+FLOOR_DRAWING = ['src/core/game/core/map_objects*', 'src/core/game/core/game_parts*', 'src/core/game/core/view_cull*',
+                 'src/core/game/core/game_scene_draw.cpp', 'src/core/game/core/game_walk3d.cpp', 'src/core/game/systems/floor/walk_view3d*',
+                 'src/core/game/systems/art/game_art*', 'src/core/game/core/game_scenario/scenario_check.cpp']
+FLOOR_DRAWN = named('scenario.walk_3d', 'scenario.walk_minimap', 'scenario.walk_fog')
+
 # (glob patterns, tests, why); the first rule a file matches decides. Paths are repo-relative with '/'.
 RULES = [
     # files other rules would take for the wrong area
@@ -256,7 +263,7 @@ RULES = [
     (['tools/stage3d/*', 'assets/media/stage3d/*', 'assets/data/stage3d.json', 'src/core/game/core/game_walk3d.cpp', 'src/core/game/systems/floor/walk_view3d*', 'src/game/src/floor_mesh.*'], named('scenario.walk_3d', 'scenario.walk_3d_far'), 'walking the floors in 3D (docs/gameplay/24): the 3D floor tests'),
     (['assets/data/dialogue/c1_smith_news.json', 'assets/data/dialogue/c1_sir_wobbles.json', 'assets/data/dialogue/c2_blacksmith.json',
       'assets/data/events/pool_ch01.json', 'assets/data/story/floors/F01.stage.json', 'assets/data/story/floors/F02.stage.json',
-      'src/core/game/core/map_objects.*', 'src/core/game/core/game_story.cpp', 'src/core/game/systems/story/story_system*'],
+      'src/core/game/core/map_objects*', 'src/core/game/core/game_story.cpp', 'src/core/game/systems/story/story_system*'],
      named('scenario.story_c1_smith_news', 'scenario.story_c1_smith_news_end', 'scenario.story_c1_wobbles_key', 'scenario.smith_cage_locked',
            'scenario.smith_cage_open'),
      "the blacksmith's cage on F02 and its key (docs/gameplay/30 §2): the chain's tests"),
@@ -265,7 +272,7 @@ RULES = [
      'the 3D floor: the standing doors, the cage, the first-person default (docs/gameplay/29, 30)'),
     (['src/core/game/systems/hero/weapon_upgrade*', 'assets/data/weapon_upgrade.json', 'assets/data/items.json', 'assets/data/enemies.json',
       'assets/data/dialogue/blacksmith.json', 'src/core/game/core/game_tower.cpp', 'src/core/game/systems/story/story_system*', 'src/core/game/systems/ui/game_ui_system*', 'src/core/game/systems/hero/hero_progress*',
-      'src/core/game/systems/battle/battle_system*', 'src/core/game/save/save_system.*', 'src/core/game/systems/ui/game_ui_system*', 'src/core/game/systems/ui/game_ui_system*',
+      'src/core/game/systems/battle/battle_system*', 'src/core/game/save/save_system.*', 'src/core/game/systems/ui/game_ui_system*',
       'assets/data/story/floors/F05.stage.json', 'assets/data/story/floors/F08.stage.json'],
      named('unit.weapon_upgrade_test', 'scenario.smith_*', 'scenario.battle_drops', 'scenario.store_sell', 'scenario.store_buy', 'scenario.battle_weapon_exp',
            'scenario.battle_weapon_level', 'scenario.climb_give_up', 'scenario.main_chapter_confirm', 'scenario.main_pick_chapter'),
@@ -274,29 +281,30 @@ RULES = [
      named('unit.combat_system_test'), "a fight's timing rules (combat_system.h; docs/gameplay/27 §2.2): its unit test"),
     (['src/core/game/systems/battle/damage_formula*'],
      named('unit.damage_formula_test'), "the hit pipeline (damage_formula.h; docs/gameplay/32 §9.4): its unit test"),
-    (['src/core/game/systems/battle/magic_book*', 'src/core/game/systems/battle/battle_system_magic*', 'src/core/game/systems/ui/game_ui_system_magic*',
+    (['src/core/game/systems/battle/magic_book*', 'src/core/game/systems/battle/battle_system/battle_system_magic*', 'src/core/game/systems/ui/game_ui_system/battle_ui_controls*',
       'assets/data/magic.json', 'tools/make_magic.py', 'tests/scenarios/magic_*/*'],
      named('unit.magic_book_test', 'scenario.magic_*'),
      "the magic, its own object (magic_book.h; docs/gameplay/33): its unit test, a spell drawn and cast, a monster's poison spell, MP back (potion, spring, walking)"),
-    (['src/core/game/systems/hero/hero_progress*', 'src/core/game/systems/hero/item_book*', 'src/core/game/core/map_objects.*',
+    (['src/core/game/systems/hero/hero_progress*', 'src/core/game/systems/hero/item_book*', 'src/core/game/core/map_objects*',
       'src/core/game/systems/story/story_system*', 'assets/data/items.json', 'assets/data/store.json', 'art_raw/sprites/potion_mp.png',
       'art_raw/sprites/mana_spring.png'],
      named('unit.inventory_objects_test', 'scenario.magic_mana_spring', 'scenario.magic_walk_mp_*'),
      "MP back (docs/gameplay/33 §2, Q181): the potion's and the spring's MP, walking with a staff or wand"),
+    (['tools/balance/make_autoplay_report*', 'assets/data/balance_targets.json'],
+     named('tools.autoplay_report', 'battle_editor.auto_tab'), "the auto-play analysis page and its targets (docs/gameplay/34 §7): made from made-up runs"),
     (['src/core/game/systems/hero/player_stats*', 'src/core/game/systems/hero/level_table_test.cpp', 'src/core/game/systems/ui/player_menu_rules.h',
       'assets/data/stats.json', 'tools/balance/*'],
      named('unit.level_table_test'),
      "the hero's level table (stats.json levelUp.table, docs/gameplay/34 §2): its unit test"),
-    (['src/core/game/systems/auto/*', 'src/core/game/core/game_auto.cpp', 'assets/data/autoplay.json', 'src/core/game/systems/battle/battle_system_auto.cpp',
+    (['src/core/game/systems/auto/*', 'src/core/game/core/game_auto.cpp', 'assets/data/autoplay.json', 'src/core/game/systems/battle/battle_system/battle_system_auto.cpp',
       'src/core/game/systems/plays/touch_play*', 'src/core/game/systems/battle/attack_moment*', 'src/core/game/core/game_states.cpp'],
-     named('unit.auto_pilot_test', 'unit.run_record_test', 'unit.run_states_test', 'unit.monster_tuner_test', 'unit.replay_browser_test', 'sim.autoplay_repeat'),
+     named('unit.auto_pilot_test', 'unit.run_record_test', 'unit.run_states_test', 'unit.run_progress_test', 'unit.monster_tuner_test', 'unit.replay_browser_test', 'sim.autoplay_repeat',
+           'battle_editor.auto_tab'),
      "auto-play, its panel, its offscreen runs, record, replay, saved states and tuning (docs/gameplay/34 §3-§8): unit tests, a run repeated and replayed"),
-    (['tests/sim/*', 'src/game/src/game_session.*', 'src/game/src/main_sdl.cpp', 'src/core/game/systems/battle/battle_system.*',
+    (['tests/sim/*', 'src/game/src/game_session*', 'src/game/src/main_sdl*', 'src/core/game/systems/battle/battle_system.*',
       'tools/balance/run_profiles*', 'cmake/TomsDependencies.cmake'],
      named('sim.autoplay_repeat'),
      "the offscreen run (--sim: updates only, seeded; docs/gameplay/34 §4): the same seed twice, and drawn, give the same run; its replay goes the same way"),
-    (['tools/balance/make_autoplay_report*', 'assets/data/balance_targets.json'],
-     named('tools.autoplay_report'), "the auto-play analysis page and its targets (docs/gameplay/34 §7): made from made-up runs"),
     (['src/core/game/systems/story/mission_system*', 'src/core/game/systems/story/story_system.*', 'src/core/game/systems/ui/mini_map*',
       'assets/data/missions.json', 'tests/scenarios/walk_treasure_quest/*', 'assets/data/story/floors/F12.stage.json'],
      named('unit.mission_test', 'unit.mini_map_test', 'scenario.walk_treasure_quest'),
@@ -325,7 +333,7 @@ RULES = [
     (['src/core/engine/perf_window*', 'src/core/engine/perf.h'],
      named('unit.perf_window_test'),
      "the performance checker's window (F4), its own object (perf_window.h; docs/engine/25): its unit test"),
-    (['src/core/game/core/map_objects.*', 'src/core/game/core/game_input.cpp', 'src/core/game/systems/floor/floor_rules*', 'tests/scenarios/walk_bump_*'],
+    (['src/core/game/core/map_objects*', 'src/core/game/core/game_input.cpp', 'src/core/game/systems/floor/floor_rules*', 'tests/scenarios/walk_bump_*'],
      named('scenario.walk_bump_npc', 'scenario.walk_bump_monster'),
      'walking into an NPC or a monster: it talks or fights, the hero stays on his own tile (the owner, 2026-12-07)'),
     (['src/core/game/systems/ui/overlays*'], named('unit.overlays_test'), 'what is open over the world (docs/project/14 §9): its unit test'),
@@ -341,12 +349,12 @@ RULES = [
     (['src/core/game/core/fog_seen*', 'tests/scenarios/walk_fog/*', 'assets/data/stage3d.json', 'src/core/game/core/game_walk3d.cpp', 'src/core/game/systems/floor/walk_view3d*'],
      named('unit.fog_seen_test', 'scenario.walk_fog'), "the floor's fog (docs/gameplay/28): its seen tiles, the fog scenario"),
     (['src/core/game/core/game_walk3d.cpp', 'src/core/game/systems/floor/walk_view3d*', 'src/core/game/core/game_input.cpp', 'src/core/game/systems/floor/floor_rules*', 'assets/data/stage3d.json', 'tests/scenarios/walk_first_person/*', 'tests/scenarios/walk_numpad/*',
-      'tests/scenarios/walk_pad_hold/*', 'src/game/src/game_session.*', 'src/game/src/main_sdl.cpp'],
+      'tests/scenarios/walk_pad_hold/*', 'src/game/src/game_session*', 'src/game/src/main_sdl*'],
      named('scenario.walk_first_person', 'scenario.walk_numpad', 'scenario.walk_pad_hold', 'scenario.walk_minimap', 'scenario.walk_minimap_zoom', 'scenario.walk_minimap_walked'), 'the first-person view (docs/gameplay/29): its scenarios (a held screen arrow: walk_pad_hold)'),
-    (['src/core/game/systems/ui/game_ui_system*', 'src/core/game/systems/ui/game_ui_system*', 'src/core/game/core/game_scene_draw.cpp', 'src/core/game/systems/floor/walk_view3d*', 'tests/scenarios/menu_debug_gameplay/*', 'tests/scenarios/walk_saved_debug/*', 'src/core/game/save/game_settings.*'],
+    (['src/core/game/systems/ui/game_ui_system*', 'src/core/game/core/game_scene_draw.cpp', 'src/core/game/systems/floor/walk_view3d*', 'tests/scenarios/menu_debug_gameplay/*', 'tests/scenarios/walk_saved_debug/*', 'src/core/game/save/game_settings.*'],
      named('scenario.menu_debug_gameplay', 'scenario.walk_saved_debug'), "Settings' view row (docs/gameplay/29): its scenario"),
     (['src/core/game/save/graphics_options*', 'src/core/game/save/game_settings.*', 'tests/scenarios/menu_settings_graphics/*',
-      'src/core/game/systems/ui/game_ui_system*', 'src/core/game/systems/ui/game_ui_system*', 'src/core/game/core/game_scenario.cpp'],
+      'src/core/game/systems/ui/game_ui_system*', 'src/core/game/core/game_scenario*'],
      named('unit.graphics_options_test', 'unit.save_test', 'scenario.menu_settings_graphics'),
      "Settings > Graphics (docs/engine/27): the choices, the device defaults, settings.json, the Settings rows"),
     (['src/core/game/ui/title_screen.*', 'src/core/game/systems/ui/game_ui_system*', 'src/core/game/core/game_assets.cpp'],
@@ -362,8 +370,8 @@ RULES = [
     (['docs/examples/ui_tutorial/*', 'docs/gameplay/10_UI_EDITOR.md', 'docs/gameplay/zh_TW/10_UI_EDITOR.md'], named('ui_editor.selftest', 'smoke.ui_editor'),
      "the UI editor's tutorial and its practice screen (the editor opens them from Help)"),
     (['src/editor/src/uied_*'], named('ui_editor.selftest', 'smoke.ui_editor'), 'the UI editor (ui_editor)'),
-    (['src/editor/src/bed_*', 'tools/battle_editor/*'], named('battle_editor.selftest', 'smoke.battle_editor'),
-     'the battle editor (battle_editor, docs/gameplay/13) and its test setups'),
+    (['src/editor/src/bed_*', 'tools/battle_editor/*'], named('battle_editor.selftest', 'smoke.battle_editor', 'battle_editor.auto_tab'),
+     'the battle editor (battle_editor, docs/gameplay/13), its test setups, its Auto-play tab by clicks (docs/gameplay/34 §6.6)'),
     (['src/editor/src/bgfx_viewport*'],
      named('ui_editor.selftest', 'smoke.ui_editor', 'battle_editor.selftest', 'smoke.battle_editor'),
      'the game viewport ui_editor and battle_editor share'),
@@ -380,7 +388,7 @@ RULES = [
      'the resource cache and render objects: engine unit tests + the clip / effect previews + the game'),
     (['src/core/engine/*'], 'ENGINE', 'engine core: the engine unit tests + the game'),
     # tools/add_stage_uids.py writes the stage files' object ids (docs/gameplay/05_SAVE_SYSTEM.md)
-    (['src/core/game/*', 'src/game/*', 'assets/*', 'src/core/CMakeLists.txt', 'tools/add_stage_uids.py',
+    (['src/core/game/*', 'src/game/*', 'assets/*', 'src/core/CMakeLists.txt', 'src/core/engine_sources.cmake', 'tools/add_stage_uids.py',
       'tools/redesign_floors.py'], 'GAME',
      'the game: its unit tests + its screenshots (D3D11)'),
 ]
@@ -492,6 +500,8 @@ def select(files, tests, since):
                 if top not in not_test_data:
                     not_test_data.append(top)
             continue
+        if any(fnmatch.fnmatch(f, p) for p in FLOOR_DRAWING):
+            take(FLOOR_DRAWN, f + ": draws the floor's monsters and items: are they drawn (docs/gameplay/24 §8)")
         for patterns, what, why in RULES:
             if not any(fnmatch.fnmatch(f, p) for p in patterns):
                 continue

@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-#include <json.hpp>   // vendored single header (external/json), the repo-wide include form
+#include "json_fwd.h"   // vendored single header (external/json), the repo-wide include form
 #include "stair_links.h"   // StairLink: a floor's stairs list (Q7)
 
 namespace toms {

@@ -1,0 +1,178 @@
+// gltf_gpu.cpp -- what cGltfRenderer puts on the GPU: a model's vertices and textures, a crowd's animation, the fog's map.
+#include "gltf_renderer_parts.h"
+
+#include <cstdio>
+#include <cstring>
+
+namespace toms::next {
+
+bgfx::VertexLayout f_MeshLayout() {
+    bgfx::VertexLayout l_oL;
+    l_oL.begin()
+        .add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::Normal, 3, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::Tangent, 4, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::TexCoord0, 2, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::TexCoord1, 2, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::Color0, 4, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::Indices, 4, bgfx::AttribType::Float)
+        .add(bgfx::Attrib::Weight, 4, bgfx::AttribType::Float)
+        .end();
+    return l_oL;
+}
+
+bgfx::VertexLayout f_LineLayout() {
+    bgfx::VertexLayout l_oL;
+    l_oL.begin().add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float).add(bgfx::Attrib::Color0, 4, bgfx::AttribType::Uint8, true).end();
+    return l_oL;
+}
+
+void f_FillVertices(const gltf::sPrimitive& l_oP, const std::vector<glm::vec3>& l_vPos, const std::vector<glm::vec3>& l_vNrm,
+                  const std::vector<glm::vec4>& l_vTan, std::vector<sVertex>& l_vOut) {
+    l_vOut.resize(l_vPos.size());
+    for (size_t l_nI = 0; l_nI < l_vPos.size(); l_nI++) {
+        sVertex& l_oV = l_vOut[l_nI];
+        std::memset(&l_oV, 0, sizeof l_oV);
+        std::memcpy(l_oV.m_arrPos, &l_vPos[l_nI], 12);
+        const glm::vec3 l_v3N = l_nI < l_vNrm.size() ? l_vNrm[l_nI] : glm::vec3(0, 0, 1);
+        std::memcpy(l_oV.m_arrNrm, &l_v3N, 12);
+        if (l_nI < l_vTan.size()) std::memcpy(l_oV.m_arrTan, &l_vTan[l_nI], 16);
+        if (l_nI < l_oP.m_vUv0.size()) std::memcpy(l_oV.m_arrUv0, &l_oP.m_vUv0[l_nI], 8);
+        if (l_nI < l_oP.m_vUv1.size()) std::memcpy(l_oV.m_arrUv1, &l_oP.m_vUv1[l_nI], 8);
+        const glm::vec4 l_v4C = l_nI < l_oP.m_vColor.size() ? l_oP.m_vColor[l_nI] : glm::vec4(1.0f);
+        std::memcpy(l_oV.m_arrColor, &l_v4C, 16);
+        if (l_oP.f_Skinned()) {
+            std::memcpy(l_oV.m_arrJoints, &l_oP.m_vJoints[l_nI], 16);
+            glm::vec4 l_v4W = l_oP.m_vWeights[l_nI];
+            const float l_fSum = l_v4W.x + l_v4W.y + l_v4W.z + l_v4W.w;
+            if (l_fSum > 0) l_v4W /= l_fSum;   // exporters do not always normalize
+            std::memcpy(l_oV.m_arrWeights, &l_v4W, 16);
+        }
+    }
+}
+
+// RGBA8 with a box-filtered mip chain (bgfx does not make mips itself).
+bgfx::TextureHandle f_MakeTexture(const gltf::sImage& l_oImg, const gltf::sTexture& l_oTex) {
+    if (l_oImg.m_vRgba.empty() || l_oImg.m_iWidth <= 0 || l_oImg.m_iHeight <= 0) return BGFX_INVALID_HANDLE;
+    std::vector<uint8_t> l_vAll(l_oImg.m_vRgba);
+    int l_iW = l_oImg.m_iWidth, l_iH = l_oImg.m_iHeight, l_iLevels = 1;
+    std::vector<uint8_t> l_vPrev = l_oImg.m_vRgba;
+    while (l_iW > 1 || l_iH > 1) {
+        const int l_iNw = std::max(1, l_iW / 2), l_iNh = std::max(1, l_iH / 2);
+        std::vector<uint8_t> l_vNext((size_t)l_iNw * l_iNh * 4);
+        for (int l_iY = 0; l_iY < l_iNh; l_iY++)
+            for (int l_iX = 0; l_iX < l_iNw; l_iX++)
+                for (int l_iC = 0; l_iC < 4; l_iC++) {
+                    int l_iSum = 0, l_iN = 0;
+                    for (int l_iDy = 0; l_iDy < 2; l_iDy++)
+                        for (int l_iDx = 0; l_iDx < 2; l_iDx++) {
+                            const int l_iSx = std::min(l_iW - 1, l_iX * 2 + l_iDx), l_iSy = std::min(l_iH - 1, l_iY * 2 + l_iDy);
+                            l_iSum += l_vPrev[((size_t)l_iSy * l_iW + l_iSx) * 4 + l_iC];
+                            l_iN++;
+                        }
+                    l_vNext[((size_t)l_iY * l_iNw + l_iX) * 4 + l_iC] = uint8_t(l_iSum / l_iN);
+                }
+        l_vAll.insert(l_vAll.end(), l_vNext.begin(), l_vNext.end());
+        l_vPrev.swap(l_vNext);
+        l_iW = l_iNw;
+        l_iH = l_iNh;
+        l_iLevels++;
+    }
+    uint64_t l_u64Flags = 0;
+    if (l_oTex.m_bSrgb) l_u64Flags |= BGFX_TEXTURE_SRGB;
+    if (!l_oTex.m_bRepeatS) l_u64Flags |= l_oTex.m_bMirrorS ? BGFX_SAMPLER_U_MIRROR : BGFX_SAMPLER_U_CLAMP;
+    if (!l_oTex.m_bRepeatT) l_u64Flags |= l_oTex.m_bMirrorT ? BGFX_SAMPLER_V_MIRROR : BGFX_SAMPLER_V_CLAMP;
+    if (l_oTex.m_bNearest) l_u64Flags |= BGFX_SAMPLER_MAG_POINT;
+    else l_u64Flags |= BGFX_SAMPLER_MIN_ANISOTROPIC | BGFX_SAMPLER_MAG_ANISOTROPIC;
+    return bgfx::createTexture2D((uint16_t)l_oImg.m_iWidth, (uint16_t)l_oImg.m_iHeight, l_iLevels > 1, 1, bgfx::TextureFormat::RGBA8, l_u64Flags,
+                                 bgfx::copy(l_vAll.data(), (uint32_t)l_vAll.size()));
+}
+
+bgfx::TextureHandle f_SolidTexture(uint32_t l_uRgba) {
+    const uint8_t l_arrPx[4] = {uint8_t(l_uRgba >> 24), uint8_t(l_uRgba >> 16), uint8_t(l_uRgba >> 8), uint8_t(l_uRgba)};
+    return bgfx::createTexture2D(1, 1, false, 1, bgfx::TextureFormat::RGBA8, 0, bgfx::copy(l_arrPx, 4));
+}
+
+const gltf::sMaterial& f_DefaultMaterial() {
+    static const gltf::sMaterial l_oDefault = [] {
+        gltf::sMaterial l_oM;
+        l_oM.m_fMetallic = 0.0f;
+        l_oM.m_fRoughness = 0.6f;
+        return l_oM;
+    }();
+    return l_oDefault;
+}
+
+std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sModel& l_oModel) {
+    auto l_spGpu = std::make_shared<sGpuModel>();
+    l_spGpu->m_pModel = &l_oModel;
+    for (size_t l_nI = 0; l_nI < l_oModel.m_vTextures.size(); l_nI++) {
+        const gltf::sTexture& l_oT = l_oModel.m_vTextures[l_nI];
+        l_spGpu->m_vTextures.push_back(l_oT.m_iImage >= 0 && l_oT.m_iImage < (int)l_oModel.m_vImages.size() ? f_MakeTexture(l_oModel.m_vImages[(size_t)l_oT.m_iImage], l_oT)
+                                                                                   : bgfx::TextureHandle BGFX_INVALID_HANDLE);
+    }
+    l_spGpu->m_vMeshes.resize(l_oModel.m_vMeshes.size());
+    for (size_t l_nM = 0; l_nM < l_oModel.m_vMeshes.size(); l_nM++)
+        for (const gltf::sPrimitive& l_oP : l_oModel.m_vMeshes[l_nM].m_vPrimitives) {
+            sGpuModel::sPrim l_oG;
+            std::vector<sVertex> l_vVerts;
+            f_FillVertices(l_oP, l_oP.m_vPosition, l_oP.m_vNormal, l_oP.m_vTangent, l_vVerts);
+            l_oG.m_bMorph = !l_oP.m_vTargets.empty();
+            const bgfx::Memory* l_pMem = bgfx::copy(l_vVerts.data(), uint32_t(l_vVerts.size() * sizeof(sVertex)));
+            if (l_oG.m_bMorph) {
+                l_oG.m_oDvb = bgfx::createDynamicVertexBuffer(l_pMem, m_upImpl->m_oLayout);
+                l_oG.m_vVertices = std::move(l_vVerts);
+            } else {
+                l_oG.m_oVb = bgfx::createVertexBuffer(l_pMem, m_upImpl->m_oLayout);
+            }
+            const bool l_bBig = l_oP.m_vPosition.size() > 65535;
+            if (l_bBig) {
+                l_oG.m_oIb = bgfx::createIndexBuffer(bgfx::copy(l_oP.m_vIndices.data(), uint32_t(l_oP.m_vIndices.size() * 4)), BGFX_BUFFER_INDEX32);
+            } else {
+                std::vector<uint16_t> l_vI16(l_oP.m_vIndices.begin(), l_oP.m_vIndices.end());
+                l_oG.m_oIb = bgfx::createIndexBuffer(bgfx::copy(l_vI16.data(), uint32_t(l_vI16.size() * 2)));
+            }
+            l_oG.m_uIndexCount = (uint32_t)l_oP.m_vIndices.size();
+            l_spGpu->m_vMeshes[l_nM].push_back(std::move(l_oG));
+        }
+    return l_spGpu;
+}
+
+void cGltfRenderer::f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion) {
+    sImpl& l_oR = *m_upImpl;
+    if (!l_oR.m_bReady || l_iW <= 0 || l_iH <= 0 || l_iW > 2000 || l_iH > 2000 || l_vSeen.size() < (size_t)l_iW * (size_t)l_iH) return;
+    if (l_iVersion == l_oR.m_iFogVersion && l_iW == l_oR.m_iFogW && l_iH == l_oR.m_iFogH && bgfx::isValid(l_oR.m_oFogSeen)) return;
+    // a border of one never-seen tile all round: past the map's edge is fog, and the bilinear blend fades into it
+    const int l_iTw = l_iW + 2, l_iTh = l_iH + 2;
+    std::vector<uint8_t> l_vTex((size_t)l_iTw * (size_t)l_iTh, 0);
+    for (int l_iY = 0; l_iY < l_iH; l_iY++)
+        std::memcpy(&l_vTex[(size_t)(l_iY + 1) * (size_t)l_iTw + 1], &l_vSeen[(size_t)l_iY * (size_t)l_iW], (size_t)l_iW);
+    if (!bgfx::isValid(l_oR.m_oFogSeen) || l_iW != l_oR.m_iFogW || l_iH != l_oR.m_iFogH) {
+        if (bgfx::isValid(l_oR.m_oFogSeen)) bgfx::destroy(l_oR.m_oFogSeen);
+        l_oR.m_oFogSeen = bgfx::createTexture2D((uint16_t)l_iTw, (uint16_t)l_iTh, false, 1, bgfx::TextureFormat::R8, BGFX_SAMPLER_UVW_CLAMP);
+    }
+    if (!bgfx::isValid(l_oR.m_oFogSeen)) return;
+    bgfx::updateTexture2D(l_oR.m_oFogSeen, 0, 0, 0, 0, (uint16_t)l_iTw, (uint16_t)l_iTh, bgfx::copy(l_vTex.data(), (uint32_t)l_vTex.size()));
+    l_oR.m_iFogW = l_iW;
+    l_oR.m_iFogH = l_iH;
+    l_oR.m_iFogVersion = l_iVersion;
+}
+
+std::shared_ptr<cGltfRenderer::sAnimTextureGpu> cGltfRenderer::f_UploadAnimTexture(std::shared_ptr<const gltf::sAnimTexture> l_spAnim) {
+    sImpl& l_oR = *m_upImpl;
+    if (!l_oR.m_bReady || !l_oR.m_bCrowdCaps || !l_spAnim || l_spAnim->m_iRows <= 0 || l_spAnim->m_iWidth <= 0) return nullptr;
+    const uint32_t l_uMaxSize = bgfx::getCaps()->limits.maxTextureSize;
+    if ((uint32_t)l_spAnim->m_iWidth > l_uMaxSize || (uint32_t)l_spAnim->m_iRows > l_uMaxSize) {
+        std::fprintf(stderr, "[gltf] animation texture %dx%d is larger than this GPU allows (%u): bake at a lower fps\n", l_spAnim->m_iWidth,
+                     l_spAnim->m_iRows, l_uMaxSize);
+        return nullptr;
+    }
+    auto l_spGpu = std::make_shared<sAnimTextureGpu>();
+    l_spGpu->m_spData = l_spAnim;
+    l_spGpu->m_oTex = bgfx::createTexture2D((uint16_t)l_spAnim->m_iWidth, (uint16_t)l_spAnim->m_iRows, false, 1, bgfx::TextureFormat::RGBA32F,
+                                     BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(l_spAnim->m_vTexels.data(), (uint32_t)l_spAnim->f_Bytes()));
+    if (!bgfx::isValid(l_spGpu->m_oTex)) return nullptr;
+    return l_spGpu;
+}
+
+}  // namespace toms::next

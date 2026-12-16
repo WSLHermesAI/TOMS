@@ -2,6 +2,7 @@
 // score and rank. Exits 0 on success. Runs in assets/ (tests/CMakeLists.txt), so the shipped data is "data/...".
 #include "tower_run.h"
 
+#include <json.hpp>
 #include <cstdio>
 #include <fstream>
 

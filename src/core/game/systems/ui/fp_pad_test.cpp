@@ -4,6 +4,7 @@
 
 #include "game_names.h"   // toms::walk_action
 
+#include <json.hpp>
 #include <cstdio>
 #include <string>
 #include <vector>

@@ -1,70 +1,25 @@
 // floor_rules_scenario.cpp -- game_scenario.cpp's code, part of cFloorRules (see floor_rules.h).
 #include "floor_rules.h"
-#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
-#include "field_keys.h"    // toms::field: every data field by its constant
-#include "game_internal.h"
-#include "job_system.h"
-#include "version_label.h"
-#include "vfs.h"
-#include "image_decode.h"
-#include "game_names.h"    // toms::behavior, toms::carry, ...
-#include "map_objects.h"
-#include <cmath>
-#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
-#include <filesystem>
 
-// ---- from game_scenario.cpp
-using namespace toms::game_detail;   // trParam
+#include "battle_cells.h"
+#include "battle_rules.h"
+#include "battle_state.h"
+#include "field_keys.h"   // toms::field: every data field by its constant
+#include "game_content.h"
+#include "localization.h"
+#include "magic_book.h"
+#include "tower_state.h"
+
+#include <json.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <string>
 
 namespace {
 
 namespace fs = std::filesystem;
-
-// "include" files first (each may include others), then this file's own fields on top: objects merge key by key,
-// anything else is replaced. Paths are relative to the file that names them.
-bool f_ReadScenarioJson(const fs::path& l_oFile, nlohmann::json& l_jOut, std::string& l_strError, int l_iDepth = 0) {
-    if (l_iDepth > 8) { l_strError = "include nested too deep at " + l_oFile.string(); return false; }
-    nlohmann::json l_jJ = toms::f_ReadJsonFileSafe(l_oFile.string());
-    if (!l_jJ.is_object()) { l_strError = "cannot read " + l_oFile.string() + " (missing, or not a JSON object)"; return false; }
-    // file names in this file are relative to it: made absolute here, so an included file's save or dialogue is
-    // found next to that file, not next to the scenario that includes it
-    auto l_fnAbsolute = [&](nlohmann::json& l_jV) { if (l_jV.is_string()) l_jV = (l_oFile.parent_path() / l_jV.get<std::string>()).string(); };
-    if (l_jJ.contains(toms::field::g_pszSave)) l_fnAbsolute(l_jJ[toms::field::g_pszSave]);
-    if (l_jJ.contains(toms::field::g_pszDialogue) && l_jJ[toms::field::g_pszDialogue].is_object() && l_jJ[toms::field::g_pszDialogue].contains(toms::field::g_pszFile)) l_fnAbsolute(l_jJ[toms::field::g_pszDialogue][toms::field::g_pszFile]);
-    if (l_jJ.contains(toms::field::g_pszStage) && l_jJ[toms::field::g_pszStage].is_string()) {
-        const std::string l_strSt = l_jJ[toms::field::g_pszStage].get<std::string>();
-        if (l_strSt.size() > 5 && l_strSt.compare(l_strSt.size() - 5, 5, ".json") == 0) l_fnAbsolute(l_jJ[toms::field::g_pszStage]);
-    }
-    nlohmann::json l_jBase = nlohmann::json::object();
-    if (l_jJ.contains(toms::field::g_pszInclude)) {
-        const nlohmann::json l_jInc = l_jJ[toms::field::g_pszInclude].is_array() ? l_jJ[toms::field::g_pszInclude] : nlohmann::json::array({l_jJ[toms::field::g_pszInclude]});
-        for (const auto& l_jName : l_jInc) {
-            if (!l_jName.is_string()) continue;
-            nlohmann::json l_jPart;
-            if (!f_ReadScenarioJson(l_oFile.parent_path() / l_jName.get<std::string>(), l_jPart, l_strError, l_iDepth + 1)) return false;
-            l_jBase.merge_patch(l_jPart);
-        }
-        l_jJ.erase(toms::field::g_pszInclude);
-    }
-    l_jBase.merge_patch(l_jJ);
-    l_jOut = std::move(l_jBase);
-    return true;
-}
-
-std::vector<std::string> f_Strings(const nlohmann::json& l_jJ, const char* l_pszKey) {
-    std::vector<std::string> l_vOut;
-    if (!l_jJ.contains(l_pszKey)) return l_vOut;
-    const nlohmann::json& l_jV = l_jJ[l_pszKey];
-    if (l_jV.is_string()) l_vOut.push_back(l_jV.get<std::string>());
-    else if (l_jV.is_array()) for (const auto& l_jS : l_jV) if (l_jS.is_string()) l_vOut.push_back(l_jS.get<std::string>());
-    return l_vOut;
-}
-
-int f_MenuTabIndex(const std::string& l_strName) {
-    static const char* l_arrTabs[] = {"status", "gear", "items", "events", "cards", "system"};   // Game::MenuTab order
-    for (int l_iI = 0; l_iI < 6; ++l_iI) if (l_strName == l_arrTabs[l_iI]) return l_iI;
-    return -1;
-}
 
 } // namespace
 
@@ -110,4 +65,3 @@ bool toms::cFloorRules::f_EnemyFromData(const std::string& l_strId, const nlohma
     }
     return true;
 }
-

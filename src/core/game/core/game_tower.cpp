@@ -17,34 +17,14 @@
 #include "ui_names.h"      // toms::ui: the main screen's events
 #include "res_keys.h"      // toms::key, toms::pattern
 #include "game_internal.h"
+#include "game_ui_system.h"
+#include "overlays.h"
 
 #include <chrono>
 #include <ctime>
 #include <fstream>
 
 using namespace toms::game_detail;
-
-namespace {
-long long f_WallSeconds() { return (long long)std::time(nullptr); }
-std::string f_MinSec(int l_iSec) {
-    l_iSec = std::max(0, l_iSec);
-    char l_arrB[16];
-    std::snprintf(l_arrB, sizeof(l_arrB), "%d:%02d", l_iSec / 60, l_iSec % 60);
-    return l_arrB;
-}
-}  // namespace
-
-// ---- the rules, the chapters' floors, the stamina file ----
-
-
-   // name-ok: the stamina file in the save folder
-
-
-
-
-
-
-
 
 // ---- the main screen ----
 
@@ -57,18 +37,6 @@ void cGame::f_OpenMainScreen() {
 }
 
 void cGame::f_CloseMainScreen() { m_oNodes.f_Close(m_oMain); }
-
-
-
-
-
-
-
-
-
-
-// ---- the main screen's buttons ----
-
 
 // ---- the main screen as a node (docs/project/14_GAME_NODES.md) ----
 
@@ -89,17 +57,3 @@ void cGame::f_SyncNodes() {
     if (l_bStage && !m_oStage.f_Active()) m_oNodes.f_Open(m_oStage);
     else if (!l_bStage && m_oStage.f_Active()) m_oNodes.f_Close(m_oStage);
 }
-
-
-
-// ---- the smith (docs/gameplay/30) ----
-
-
-
-
-
-
-// ---- the main screen, drawn ----
-
-
-

@@ -123,9 +123,9 @@ sAutoRunRow cAutoPanel::f_ReadRun(const std::string& l_strDir) {
     l_oR.m_strFolder = fs::path(l_strDir).filename().string();
     const nlohmann::json l_jRes = f_ReadJson(fs::path(l_strDir) / "result.json");   // name-ok (cGame::f_AutoWriteResult's file)
     if (l_jRes.is_object()) {
-        l_oR.m_bFinished = true;
         l_oR.m_jParams = l_jRes.value(field::g_pszParams, nlohmann::json::object());
         l_oR.m_jResult = l_jRes.value(field::g_pszResult, nlohmann::json::object());
+        l_oR.m_bFinished = !l_oR.m_jResult.value(field::g_pszStop, std::string()).empty();   // (written each game minute too: no stop yet)
         l_oR.m_jFloors = l_jRes.value(field::g_pszFloors, nlohmann::json::array());
     } else {
         l_oR.m_jParams = f_ReadJson(fs::path(l_strDir) / "profile.json");   // name-ok (auto_launch.cpp's file): still running

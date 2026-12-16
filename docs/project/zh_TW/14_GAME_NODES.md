@@ -295,8 +295,8 @@ game   （cGame：根，src/core/game/core/game.h）
 擁有者，2026-12-08：「請實作你為 game.h 做的計畫，讓它有系統，不要全部放在一個檔案」。cGame 的函式搬進十個系統。每個都是
 `src/core/game/systems/<區塊>/` 中的獨立類別，隨遊戲建立一次（cGame 最後的成員），建立時交給它資料：`toms::cX::sData` 列出它
 所用狀態的參考（§8 的狀態群組、玩家、本局、節點的狀態、它下層的系統）。函式內容保留原本的成員名稱，所以讀起來和以前一樣。
-沒有系統 include game.h 或認識 cGame：它們 include `core/game_types.h`（game.h 在 class cGame 之前的所有內容，加上原本宣告在
-cGame 內的型別）。
+沒有系統 include game.h 或認識 cGame：它們只 include 自己用到的型別的標頭檔
+（2026-12-16 起；之前由一個 `core/game_types.h` 帶來全部；[15_FILE_SIZE_AND_HEADERS.md](15_FILE_SIZE_AND_HEADERS.md)）。
 
 | 層 | 系統 | 檔案 | 做什麼 |
 |---|---|---|---|

@@ -1,24 +1,66 @@
 // battle_system.cpp -- game_combat.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
-#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
-#include "field_keys.h"    // toms::field: every data field by its constant
+
+#include "Audio.h"
+#include "arena_state.h"
+#include "attack_moment.h"
+#include "battle_cells.h"
+#include "battle_party.h"
+#include "battle_rules.h"
+#include "battle_signals.h"
+#include "battle_state.h"
+#include "battle_tuning.h"
+#include "battle_view_state.h"
+#include "card_collection.h"
+#include "combat_system.h"
+#include "combo_play.h"
+#include "damage_formula.h"
+#include "ending_system.h"
+#include "entity_status.h"
+#include "equipment_actives.h"
+#include "event_bus.h"
+#include "field_keys.h"   // toms::field: every data field by its constant
+#include "floor_rules.h"
+#include "floor_signals.h"
+#include "game_condition.h"
+#include "game_content.h"
+#include "game_events.h"
+#include "game_helpers.h"
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
-#include <algorithm>
-#include "game_internal.h"
-#include <limits>
-#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
-#include "downloads.h"
-#include "resource.h"
-#include "ui_names.h"
-#include <cstdio>
-#include "game_names.h"    // toms::state, toms::pop_style, toms::moment, toms::battle_event
+#include "game_settings.h"
+#include "gauntlet_state.h"
+#include "hero_progress.h"
+#include "item_book.h"
+#include "localization.h"
+#include "menu_state.h"
+#include "mission_system.h"
+#include "owned_gear.h"
+#include "player.h"
 #include "res_keys.h"
-#include <ctime>
+#include "run_state.h"
+#include "safe_timer.h"
+#include "save_slots.h"
+#include "save_system.h"
+#include "scenario_state.h"
+#include "stage.h"
+#include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
+#include "touch_play.h"
+#include "tower_state.h"
+#include "weapon_levels.h"
+#include "weapon_upgrade.h"
 
-// ---- from game_combat.cpp
+#include <json.hpp>
+#include <glm/glm.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <random>
+#include <string>
+#include <vector>
+
 using namespace toms::game_detail;
-
-   // (combat_system.h)
 
 void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty) {
     // the web: a battle whose files are not here yet waits for them, its clocks stopped (docs/engine/26 §4.3)
@@ -572,27 +614,6 @@ void toms::cBattleSystem::f_FinishCombatLose() {
     m_oBus.f_Publish(sFloorAsked{m_strCurStage}); // reset monsters/items
     m_oBus.f_Publish(toms::sProgressChanged{});
 }
-
-// ---- from game_downloads.cpp
-using namespace toms::game_detail;
-
-namespace {
-
-std::string f_Size(uint64_t l_u64Bytes) {
-    char l_pszBuf[32];
-    if (l_u64Bytes >= 1024ull * 1024ull) std::snprintf(l_pszBuf, sizeof l_pszBuf, "%.1f MB", l_u64Bytes / (1024.0 * 1024.0));
-    else std::snprintf(l_pszBuf, sizeof l_pszBuf, "%d KB", (int)((l_u64Bytes + 1023) / 1024));
-    return l_pszBuf;
-}
-
-std::string f_FileName(const std::string& l_strRel) {
-    const size_t l_nSlash = l_strRel.find_last_of('/');
-    return l_nSlash == std::string::npos ? l_strRel : l_strRel.substr(l_nSlash + 1);
-}
-
-constexpr int g_iDefaultCheckMs = 300;   // stage3d.json "fileCheckMs" missing
-
-}  // namespace
 
 // ---- Settings > Download format (docs/engine/26 §4.6) ----
 

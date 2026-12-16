@@ -16,8 +16,6 @@
 #include <json.hpp>
 #include <ctime>
 
-#include "game.h"
-
 namespace toms {
 namespace game_detail {
 

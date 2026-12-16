@@ -4,43 +4,46 @@
 // desktop), the gate's state and the settings; it asks the game for the rest on the bus.
 #pragma once
 
-#include "game_types.h"   // the game's types (everything game.h knew before cGame)
-#include "game_art.h"
-#include "overlays.h"
+#include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
+
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace toms {
 
-class cFileGate {
+// The data cFileGate works on, owned by the game (or its nodes): handed in once, when the game makes it.
+struct sFileGateData {
+    toms::sGameContent& m_oData;
+    toms::cTitleScreen& m_oTitle;
+    toms::dl::cDownloads*& m_pDownloads;
+    toms::sGameSettings& m_oSettings;
+    cIRenderer*& m_pRen;
+    bool& m_bEmulatedFormats;
+    toms::sMenuState& m_oMenuState;
+    sFileGate& m_oGate;
+    toms::cOverlays& m_oOverlays;
+    toms::cGameArt& m_oArt;
+    toms::cOwnedGear& m_oGear;
+    sStage& m_oSt;
+    std::unique_ptr<toms::res::cResourceManager>& m_upRes;
+    toms::cBattleNode& m_oBattle;
+    toms::sBattleViewState& m_oBView;
+    toms::sTravelState& m_oTravel;
+    toms::cLocale& m_oLocale;
+    sAudio& m_oAudio;
+    toms::cEventBus& m_oBus;
+
+};
+
+class cFileGate : private sFileGateData {
 public:
-    // The data it works on, owned by the game (or its nodes): handed in once, when the game makes it.
-    struct sData {
-        toms::sGameContent& m_oData;
-        toms::cTitleScreen& m_oTitle;
-        toms::dl::cDownloads*& m_pDownloads;
-        toms::sGameSettings& m_oSettings;
-        cIRenderer*& m_pRen;
-        bool& m_bEmulatedFormats;
-        toms::sMenuState& m_oMenuState;
-        sFileGate& m_oGate;
-        toms::cOverlays& m_oOverlays;
-        toms::cGameArt& m_oArt;
-        toms::cOwnedGear& m_oGear;
-        sStage& m_oSt;
-        std::unique_ptr<toms::res::cResourceManager>& m_upRes;
-        toms::cBattleNode& m_oBattle;
-        toms::sBattleViewState& m_oBView;
-        toms::sTravelState& m_oTravel;
-        toms::cLocale& m_oLocale;
-        sAudio& m_oAudio;
-        toms::cEventBus& m_oBus;
-    };
-    explicit cFileGate(const sData& l_oD)
-        : m_oData(l_oD.m_oData), m_oTitle(l_oD.m_oTitle), m_pDownloads(l_oD.m_pDownloads), m_oSettings(l_oD.m_oSettings), m_pRen(l_oD.m_pRen), m_bEmulatedFormats(l_oD.m_bEmulatedFormats), m_oMenuState(l_oD.m_oMenuState), m_oGate(l_oD.m_oGate), m_oOverlays(l_oD.m_oOverlays), m_oArt(l_oD.m_oArt), m_oGear(l_oD.m_oGear), m_oSt(l_oD.m_oSt), m_upRes(l_oD.m_upRes), m_oBattle(l_oD.m_oBattle), m_oBView(l_oD.m_oBView), m_oTravel(l_oD.m_oTravel), m_oLocale(l_oD.m_oLocale), m_oAudio(l_oD.m_oAudio), m_oBus(l_oD.m_oBus) {}
+    using sData = sFileGateData;
+    explicit cFileGate(const sData& l_oD) : sFileGateData(l_oD) {}
 
     bool f_FileGateOn() const;
     // debug.json: is this debug tool on (toms::field::g_pszF4Perf, ...; a switch missing there is on)
     bool f_DebugOn(const char* l_pszSwitch) const;
-      // its 3D look: its theme where stage3d.json has it, else the default
     std::vector<std::string> f_FloorParts(const sStage& l_oSt) const;
     void f_GateOn(const std::vector<std::string>& l_vParts, bool l_bBattle);
     bool f_GateShown() const;
@@ -61,26 +64,6 @@ public:
     void f_ApplyDownloadFormat(int l_iIdx);
     void f_RefreshTitleFormats();
 
-private:
-    toms::sGameContent& m_oData;
-    toms::cTitleScreen& m_oTitle;
-    toms::dl::cDownloads*& m_pDownloads;
-    toms::sGameSettings& m_oSettings;
-    cIRenderer*& m_pRen;
-    bool& m_bEmulatedFormats;
-    toms::sMenuState& m_oMenuState;
-    sFileGate& m_oGate;
-    toms::cOverlays& m_oOverlays;
-    toms::cGameArt& m_oArt;
-    toms::cOwnedGear& m_oGear;
-    sStage& m_oSt;
-    std::unique_ptr<toms::res::cResourceManager>& m_upRes;
-    toms::cBattleNode& m_oBattle;
-    toms::sBattleViewState& m_oBView;
-    toms::sTravelState& m_oTravel;
-    toms::cLocale& m_oLocale;
-    sAudio& m_oAudio;
-    toms::cEventBus& m_oBus;
 };
 
 }  // namespace toms

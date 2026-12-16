@@ -22,7 +22,7 @@
 #include "resource_types.h"
 #include "scene.h"
 
-#include <json.hpp>
+#include "json_fwd.h"
 
 #include <map>
 #include <memory>

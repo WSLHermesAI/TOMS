@@ -1,6 +1,7 @@
 // tower_run.cpp -- see tower_run.h (docs/gameplay/27 §3).
 #include "tower_run.h"
 #include "field_keys.h"
+#include <json.hpp>
 #include <algorithm>
 #include <cmath>
 

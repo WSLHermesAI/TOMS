@@ -4,29 +4,33 @@
 // are handed this object. It tells the game through the bus: sProgressChanged (save), sNotify ("Level up!").
 #pragma once
 
-#include "game_types.h"   // the game's types (everything game.h knew before cGame)
+#include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
+
+#include <string>
 
 namespace toms {
 
-class cHeroProgress {
+// The data cHeroProgress works on, owned by the game (or its nodes): handed in once, when the game makes it.
+struct sHeroProgressData {
+    toms::cPlayerStats& m_oStats;
+    sPlayer& m_oPl;
+    toms::cEventBus& m_oBus;
+    toms::cLocale& m_oLocale;
+    toms::cOwnedGear& m_oGear;
+    toms::sGameContent& m_oData;
+    toms::sBattleTuning& m_oTuning;
+    toms::cWeaponLevels& m_oWeaponLevels;
+    sCombatState& m_oCs;
+    toms::sMenuState& m_oMenuState;
+    toms::sMetaSaveData& m_oMeta;
+    toms::cRunStoryState& m_oRun;
+
+};
+
+class cHeroProgress : private sHeroProgressData {
 public:
-    // The data it works on, owned by the game (or its nodes): handed in once, when the game makes it.
-    struct sData {
-        toms::cPlayerStats& m_oStats;
-        sPlayer& m_oPl;
-        toms::cEventBus& m_oBus;
-        toms::cLocale& m_oLocale;
-        toms::cOwnedGear& m_oGear;
-        toms::sGameContent& m_oData;
-        toms::sBattleTuning& m_oTuning;
-        toms::cWeaponLevels& m_oWeaponLevels;
-        sCombatState& m_oCs;
-        toms::sMenuState& m_oMenuState;
-        toms::sMetaSaveData& m_oMeta;
-        toms::cRunStoryState& m_oRun;
-    };
-    explicit cHeroProgress(const sData& l_oD)
-        : m_oStats(l_oD.m_oStats), m_oPl(l_oD.m_oPl), m_oBus(l_oD.m_oBus), m_oLocale(l_oD.m_oLocale), m_oGear(l_oD.m_oGear), m_oData(l_oD.m_oData), m_oTuning(l_oD.m_oTuning), m_oWeaponLevels(l_oD.m_oWeaponLevels), m_oCs(l_oD.m_oCs), m_oMenuState(l_oD.m_oMenuState), m_oMeta(l_oD.m_oMeta), m_oRun(l_oD.m_oRun) {}
+    using sData = sHeroProgressData;
+    explicit cHeroProgress(const sData& l_oD) : sHeroProgressData(l_oD) {}
 
     // The player's attribute `id` (data/stats.json) with worn equipment included.
     int f_AttrValue(const std::string& l_strId) const;
@@ -39,14 +43,14 @@ public:
     // M8: after at least one rebirth (cycleIndex > 1), a tier>=1 skill's own bonus applies at half
     // effect (STORY_BIBLE.md §8) -- see applySkillEffects's own comment for the root-node carve-out.
     // INT (data/stats.json "skillPower") adds to what skills give, on top of the rebirth halving.
-    float f_SkillEffectScale() const { return (m_oMeta.m_iCycleIndex > 1 ? m_oData.m_oCyclesConfig.m_fSkillEffectScale : 1.0f) * (1.0f + f_AttrEffect("skillPower") / 100.0f); }
+    float f_SkillEffectScale() const;
     // Base + equipment + skills + attributes (data/stats.json effects "atk" / "def", rounded down).
-    int f_EffectiveAtk() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iA + (int)std::floor(f_AttrEffect("atk")); }
-    int f_EffectiveDef() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iD + (int)std::floor(f_AttrEffect("def")); }
+    int f_EffectiveAtk() const;
+    int f_EffectiveDef() const;
     // P3 (docs/gameplay/03_PLAYER_MENU.md section 12): what the attributes do. attrEffect(stat) sums, over every attribute,
     // (its value - its base) * per for the effects naming `stat`; so a Lv 1 character with no bonuses gets 0.
     float f_AttrEffect(const std::string& l_strStat) const;
-    int f_EffectiveMaxHp() const { return std::max(1, m_oPl.m_iMaxhp + (int)std::floor(f_AttrEffect("maxhp"))); }
+    int f_EffectiveMaxHp() const;
     toms::sPowerBarParams f_AttackBarParams() const;
     int f_BarCooldownMs() const;
     // data/items.json lookups. txt(): a text.json key (the all-item file's name/desc) or an inline
@@ -64,25 +68,13 @@ public:
     void f_SetMp(int l_iMp);
     bool f_SpendMp(int l_iMp);              // false: not enough, nothing spent
     void f_GainMp(int l_iMp);               // a potion, a spring (Q181): up to the top, then "full" (-1)
-    void f_FillMp() { m_oPl.m_iMp = -1; }   // full again
-    float f_MagicPower() const { return f_AttrEffect(toms::stat_effect::g_pszMagicPower); }   // INT: % more spell damage
+    void f_FillMp();   // full again
+    float f_MagicPower() const;   // INT: % more spell damage
     void f_StepMp();                        // a step on a floor: every walkRegen.steps steps, walkRegen.mp back
-    int f_MpSteps() const { return m_iMpSteps; }            // (an auto-play run's saved state, run_states.h)
-    void f_SetMpSteps(int l_iN) { m_iMpSteps = l_iN; }
+    int f_MpSteps() const;            // (an auto-play run's saved state, run_states.h)
+    void f_SetMpSteps(int l_iN);
 
 private:
-    toms::cPlayerStats& m_oStats;
-    sPlayer& m_oPl;
-    toms::cEventBus& m_oBus;
-    toms::cLocale& m_oLocale;
-    toms::cOwnedGear& m_oGear;
-    toms::sGameContent& m_oData;
-    toms::sBattleTuning& m_oTuning;
-    toms::cWeaponLevels& m_oWeaponLevels;
-    sCombatState& m_oCs;
-    toms::sMenuState& m_oMenuState;
-    toms::sMetaSaveData& m_oMeta;
-    toms::cRunStoryState& m_oRun;
     int m_iMpSteps = 0;   // steps since the last MP given back by walking
 };
 

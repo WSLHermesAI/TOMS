@@ -1,17 +1,34 @@
 // hero_progress.cpp -- see hero_progress.h.
 #include "hero_progress.h"
-#include "res_keys.h"
-#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
-#include "field_keys.h"    // toms::field: every data field by its constant
-#include "game_internal.h"
+
+#include "battle_state.h"
+#include "battle_tuning.h"
+#include "equipment_system.h"
+#include "event_bus.h"
+#include "field_keys.h"   // toms::field: every data field by its constant
+#include "game_content.h"
+#include "game_events.h"
+#include "game_helpers.h"
+#include "game_names.h"
+#include "localization.h"
+#include "magic_book.h"
+#include "menu_state.h"
+#include "owned_gear.h"
+#include "player.h"
+#include "player_stats.h"
+#include "power_bar.h"
+#include "run_state.h"
+#include "save_system.h"
+#include "skill_system.h"
+#include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
+#include "weapon_levels.h"
+#include "weapon_play.h"
+
 #include <algorithm>
+#include <cmath>
+#include <string>
 
-// ---- from game_inventory.cpp
 using namespace toms::game_detail;
-
-// ---------- items: what one does to the player ----------
-
-// ---------- levels and attributes (toms::cPlayerStats) ----------
 
 // ---------- weapons and gear (toms::cWeaponLevels, toms::cOwnedGear) ----------
 
@@ -101,3 +118,21 @@ void toms::cHeroProgress::f_OwnGear(const std::string& l_strId, bool l_bEquip) {
 void toms::cHeroProgress::f_EquipGear(const std::string& l_strId) {
     if (m_oGear.f_Equip(l_strId, m_oData.m_mapEquipmentDefs)) m_oBus.f_Publish(toms::sProgressChanged{});
 }
+
+// ---- short answers (the header has only their lines: it names the types, it does not read them) ----
+
+float toms::cHeroProgress::f_SkillEffectScale() const { return (m_oMeta.m_iCycleIndex > 1 ? m_oData.m_oCyclesConfig.m_fSkillEffectScale : 1.0f) * (1.0f + f_AttrEffect("skillPower") / 100.0f); }
+
+int toms::cHeroProgress::f_EffectiveAtk() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iA + (int)std::floor(f_AttrEffect("atk")); }
+
+int toms::cHeroProgress::f_EffectiveDef() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iD + (int)std::floor(f_AttrEffect("def")); }
+
+int toms::cHeroProgress::f_EffectiveMaxHp() const { return std::max(1, m_oPl.m_iMaxhp + (int)std::floor(f_AttrEffect("maxhp"))); }
+
+void toms::cHeroProgress::f_FillMp() { m_oPl.m_iMp = -1; }
+
+float toms::cHeroProgress::f_MagicPower() const { return f_AttrEffect(toms::stat_effect::g_pszMagicPower); }
+
+int toms::cHeroProgress::f_MpSteps() const { return m_iMpSteps; }
+
+void toms::cHeroProgress::f_SetMpSteps(int l_iN) { m_iMpSteps = l_iN; }

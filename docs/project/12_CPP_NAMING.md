@@ -250,7 +250,7 @@ the comment `// name-ok`.
 C++ change) reports, outside comments: a field written as a string where a field is read or written (`.value("k"`,
 `["k"]`, `->contains("k")`, `f_Str(l_jA, "k")`, a `{"k", v}` pair, `f_TrParam(text, "k", v)`); a string handed to RmlUi
 (`RegisterMember`, `Bind`, `GetElementById`, `IsClassSet`, ...); any literal equal to a name in game_names.h, text_keys.h
-or res_keys.h (its `key` namespace); and, in the UI code (`game_ui.cpp`, `game_player_menu.cpp`), one equal to a name in
+or res_keys.h (its `key` namespace); and, in the UI code (`game_ui.cpp`, `game_ui/ui_model_*.cpp`), one equal to a name in
 ui_names.h. A name in none of the headers is not caught: add it when the code first needs it.
 
 **Done (2026-11-26):** the battle, the map objects, missions, events, stairs, story actions, gestures; every data field
@@ -319,3 +319,8 @@ independent object, but [it] can get/set data from [an] event or [at the] new ob
   the definitions it works on (`m_oStats.f_GainExp(exp, m_iExp, m_iLv, attrs)`, `m_oGear.f_Equip(id, defs)`) and
   returns what changed; `cGame` applies it, plays the sound and saves. game_inventory.cpp went from 250 to 134 lines,
   one test for all four (`unit.inventory_objects_test`).
+
+## 9. File size and headers
+
+Files of about 650 lines, and headers that only name types: the rule is in
+[15_FILE_SIZE_AND_HEADERS.md](15_FILE_SIZE_AND_HEADERS.md).

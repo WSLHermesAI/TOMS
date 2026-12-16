@@ -5,6 +5,7 @@
 #include "weapon_play.h"
 #include "combo_play.h"
 
+#include <json.hpp>
 #include <cmath>
 #include <cstdio>
 #include <set>

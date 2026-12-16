@@ -6,6 +6,7 @@
 #include "game_names.h"   // toms::tower_state, toms::node
 #include "ui_names.h"     // toms::ui: the main screen's events
 #include "res_keys.h"     // toms::key: its sounds
+#include "time_text.h"    // toms::f_MinSec
 
 #include <algorithm>
 #include <cstdio>
@@ -19,12 +20,6 @@ std::string f_Param(std::string l_strS, const char* l_pszKey, const std::string&
     const size_t l_nP = l_strS.find(l_strToken);
     if (l_nP != std::string::npos) l_strS.replace(l_nP, l_strToken.size(), l_strVal);
     return l_strS;
-}
-std::string f_MinSec(int l_iSec) {
-    l_iSec = std::max(0, l_iSec);
-    char l_pszB[16];
-    std::snprintf(l_pszB, sizeof(l_pszB), "%d:%02d", l_iSec / 60, l_iSec % 60);
-    return l_pszB;
 }
 }  // namespace
 

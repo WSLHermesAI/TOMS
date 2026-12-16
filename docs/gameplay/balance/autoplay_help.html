@@ -81,8 +81,8 @@ Start button says exactly what it will do.</p>
 <table>
 <tr><th>Step</th><th>What you choose</th></tr>
 <tr><td><b>1. What do you want to do?</b></td><td>one of four (below)</td></tr>
-<tr><td><b>2. Which player?</b></td><td>a ready-made player, e.g. <code>average_70</code>; the line under it says what it means. <b>Change this player's settings...</b> opens its form (section 3).</td></tr>
-<tr><td><b>3. How fast? / How many runs? / Which players?</b></td><td>the game speed (watch here), the number of runs (many runs), or nothing to choose (every ready-made player)</td></tr>
+<tr><td><b>2. How fast? / How many runs? / Which players?</b></td><td>the game speed (watch here), the number of runs (many runs), or nothing to choose (every ready-made player)</td></tr>
+<tr><td><b>3. Which player?</b> / <b>Which player for each run?</b></td><td>a ready-made player, e.g. <code>average_70</code>; the line under it says what it means. <b>Change this player's settings...</b> opens its form (section 3). With 2 or more runs there is a choice <b>for each run</b>: run 2, 3, ... are "the same as run 1" until you pick another player.</td></tr>
 <tr><td><b>4. Start</b></td><td>the <b>▶ Start …</b> button, and <b>■ Stop</b></td></tr>
 </table>
 <table>
@@ -101,8 +101,8 @@ average_70 (seeds 1-3)</b>. Wait about 10–20 s (the line under Start counts th
 <table>
 <tr><th>步驟</th><th>你要選的</th></tr>
 <tr><td><b>1. 你想做什麼？</b></td><td>四選一（見下表）</td></tr>
-<tr><td><b>2. 哪一種玩家？</b></td><td>一個現成的玩家，例如 <code>average_70</code>；下面那行說明它的意思。<b>修改這個玩家的設定...</b> 打開它的表格（第 3 節）。</td></tr>
-<tr><td><b>3. 多快？／跑幾次？／哪些玩家？</b></td><td>遊戲速度（在這裡看）、掛機次數（多次掛機），或不用選（所有現成玩家）</td></tr>
+<tr><td><b>2. 多快？／跑幾次？／哪些玩家？</b></td><td>遊戲速度（在這裡看）、掛機次數（多次掛機），或不用選（所有現成玩家）</td></tr>
+<tr><td><b>3. 哪一種玩家？</b>／<b>每次掛機各用哪一種玩家？</b></td><td>一個現成的玩家，例如 <code>average_70</code>；下面那行說明它的意思。<b>修改這個玩家的設定...</b> 打開它的表格（第 3 節）。跑 2 次以上時<b>每次掛機都有一個選單</b>：第 2、3……次預設「和第 1 次一樣」，可以改選別的玩家。</td></tr>
 <tr><td><b>4. 開始</b></td><td><b>▶ 開始…</b> 按鈕和 <b>■ 停止</b></td></tr>
 </table>
 <table>
@@ -118,14 +118,14 @@ average_70 (seeds 1-3)</b>. Wait about 10–20 s (the line under Start counts th
 <!-- ============================================================ 3 -->
 <h2 id="settings"><span data-lang="en">3. The settings</span><span data-lang="zh">3. 設定</span></h2>
 <div data-lang="en">
-<p>Step 2's list holds <b>(the defaults)</b> and the ready-made players from <code>assets/data/autoplay.json</code>:
+<p>Step 3's list holds <b>(the defaults)</b> and the ready-made players from <code>assets/data/autoplay.json</code>:
 <code>beginner_50</code>, <code>novice_60</code>, <code>average_70</code>, <code>skilled_80</code>, <code>expert_90</code>,
 <code>master_100</code> and <code>ramp_50_70</code> (starts at 50 % and gets better). <b>Change this player's
-settings...</b> shows the form: a change is used for the next start only; the file is not changed. Each run writes the
+settings...</b> shows the form: a change is used for the next start only, by run 1 and every run that is "the same as run 1"; the file is not changed. Each run writes the
 settings it used into its folder.</p>
 </div>
 <div data-lang="zh">
-<p>步驟 2 的清單有<b>（預設值）</b>和 <code>assets/data/autoplay.json</code> 裡現成的玩家：<code>beginner_50</code>、<code>novice_60</code>、<code>average_70</code>、<code>skilled_80</code>、<code>expert_90</code>、<code>master_100</code> 和 <code>ramp_50_70</code>（從 50% 開始越玩越好）。<b>修改這個玩家的設定...</b> 顯示表格：修改只用於下一次開始；檔案本身不會被改。每次掛機會把它用的設定寫進自己的資料夾。</p>
+<p>步驟 3 的清單有<b>（預設值）</b>和 <code>assets/data/autoplay.json</code> 裡現成的玩家：<code>beginner_50</code>、<code>novice_60</code>、<code>average_70</code>、<code>skilled_80</code>、<code>expert_90</code>、<code>master_100</code> 和 <code>ramp_50_70</code>（從 50% 開始越玩越好）。<b>修改這個玩家的設定...</b> 顯示表格：修改只用於下一次開始，用在第 1 次和所有「和第 1 次一樣」的掛機；檔案本身不會被改。每次掛機會把它用的設定寫進自己的資料夾。</p>
 </div>
 <table data-lang="en">
 <tr><th>Field</th><th>Meaning</th><th>Default</th></tr>
@@ -146,7 +146,7 @@ settings it used into its folder.</p>
 <tr><td><code>maxMinutes</code></td><td>the most game time</td><td>600</td></tr>
 <tr><td><code>stopAt</code></td><td>a floor id: stop on reaching it (e.g. <code>F06</code>)</td><td>—</td></tr>
 <tr><td><code>seed</code></td><td>the dice: the same seed and settings give the same run</td><td>1</td></tr>
-<tr><td><code>speed</code></td><td>game updates per frame when watching here (step 3's <b>Game speed</b>; hidden runs use 8)</td><td>1</td></tr>
+<tr><td><code>speed</code></td><td>game updates per frame when watching here (step 2's <b>Game speed</b>; hidden runs use 8)</td><td>1</td></tr>
 </table>
 <table data-lang="zh">
 <tr><th>欄位</th><th>意思</th><th>預設</th></tr>
@@ -167,26 +167,26 @@ settings it used into its folder.</p>
 <tr><td><code>maxMinutes</code></td><td>最多的遊戲時間</td><td>600</td></tr>
 <tr><td><code>stopAt</code></td><td>樓層 id：到達就停（例如 <code>F06</code>）</td><td>—</td></tr>
 <tr><td><code>seed</code></td><td>骰子：同樣的種子和設定跑出同樣的結果</td><td>1</td></tr>
-<tr><td><code>speed</code></td><td>在這裡看時每格跑幾次遊戲更新（步驟 3 的<b>遊戲速度</b>；隱藏掛機用 8）</td><td>1</td></tr>
+<tr><td><code>speed</code></td><td>在這裡看時每格跑幾次遊戲更新（步驟 2 的<b>遊戲速度</b>；隱藏掛機用 8）</td><td>1</td></tr>
 </table>
 
 <!-- ============================================================ 4 -->
 <h2 id="here"><span data-lang="en">4. Watch one player play, here</span><span data-lang="zh">4. 在這裡看一個玩家玩</span></h2>
 <div data-lang="en">
 <p>Step 1 <b>Watch one player play, here</b>, then <b>▶ Start: watch &lt;player&gt; play here</b>: a new game in the
-editor's game view (on the left), played by auto-play with step 2's settings. It is always <b>one</b> game: there is no
-number of runs in this mode. Step 3's <b>Game speed</b> (x1–x16) can change while it plays; <b>■ Stop watching</b> ends
+editor's game view (on the left), played by auto-play with step 3's settings. It is always <b>one</b> game: there is no
+number of runs in this mode. Step 2's <b>Game speed</b> (x1–x16) can change while it plays; <b>■ Stop watching</b> ends
 it. The line under Start shows the floor, fights, highest floor, game time and what it is going for; the box below is
 its log. Nothing is saved: use it to see how the player behaves.</p>
 </div>
 <div data-lang="zh">
-<p>步驟 1 選<b>在這裡看一個玩家玩</b>，再按 <b>▶ 開始：在這裡看 &lt;玩家&gt; 玩</b>：在編輯器左邊的遊戲畫面開一個新遊戲，用步驟 2 的設定自動玩。永遠只有<b>一個</b>遊戲：這個模式沒有次數。步驟 3 的<b>遊戲速度</b>（x1–x16）玩的時候可以改；<b>■ 停止觀看</b> 結束。「開始」下面那行顯示所在樓層、戰鬥數、最高樓層、遊戲時間和它正要做什麼；下面的框是它的紀錄。不會存檔：用來看玩家怎麼行動。</p>
+<p>步驟 1 選<b>在這裡看一個玩家玩</b>，再按 <b>▶ 開始：在這裡看 &lt;玩家&gt; 玩</b>：在編輯器左邊的遊戲畫面開一個新遊戲，用步驟 3 的設定自動玩。永遠只有<b>一個</b>遊戲：這個模式沒有次數。步驟 2 的<b>遊戲速度</b>（x1–x16）玩的時候可以改；<b>■ 停止觀看</b> 結束。「開始」下面那行顯示所在樓層、戰鬥數、最高樓層、遊戲時間和它正要做什麼；下面的框是它的紀錄。不會存檔：用來看玩家怎麼行動。</p>
 </div>
 
 <!-- ============================================================ 5 -->
 <h2 id="runs"><span data-lang="en">5. Many runs: hidden or in windows</span><span data-lang="zh">5. 多次掛機：隱藏或視窗</span></h2>
 <div data-lang="en">
-<p>Step 3's <b>Runs</b> sets how many runs one Start makes. They all start at once, each its own game program, with seeds
+<p>Step 2's <b>Runs</b> sets how many runs one Start makes. They all start at once, each its own game program, with seeds
 <code>seed</code>, <code>seed+1</code>, … so they differ (the line under it lists the seeds).</p>
 <table>
 <tr><th>Step 1</th><th>What happens</th><th>Use it for</th></tr>
@@ -194,6 +194,7 @@ its log. Nothing is saved: use it to see how the player behaves.</p>
 <tr><td><b>Watch many runs, each in its own window</b></td><td>each run plays in its own game window, drawn, silent, and closes itself at the end; slower</td><td>seeing several players at once</td></tr>
 <tr><td><b>Compare every ready-made player</b></td><td>one hidden run of each ready-made player</td><td>the skill levels side by side</td></tr>
 </table>
+<p><b>While they play</b>, the box <b>Runs of the last start</b> opens between the steps and the results: one line a run (its player, floor, monsters cleared, running or how it ended). Click a run to read its simple log on the right: only the floors it entered and the monsters it cleared, with the game time.</p>
 <p><b>■ Stop all runs</b> ends every run still going. The editor can be closed while hidden runs go on; they still finish and are saved.
 Each run gets a folder in <code>log/autoplay/</code> named <code>&lt;date_time&gt;_&lt;n&gt;_&lt;name&gt;</code> with
 <code>run.sqlite</code> (the record), <code>result.json</code>, <code>run.txt</code> (readable log) and <code>run.log</code>
@@ -201,13 +202,14 @@ Each run gets a folder in <code>log/autoplay/</code> named <code>&lt;date_time&g
 <div class="note">The record also holds a <b>saved state every 5 game minutes</b>, so replays can jump anywhere quickly (section 7).</div>
 </div>
 <div data-lang="zh">
-<p>步驟 3 的<b>次數</b>設定按一次「開始」開幾個掛機。它們同時開始，每個是自己的遊戲程式，種子是 <code>seed</code>、<code>seed+1</code>……所以結果不同（下面那行列出種子）。</p>
+<p>步驟 2 的<b>次數</b>設定按一次「開始」開幾個掛機。它們同時開始，每個是自己的遊戲程式，種子是 <code>seed</code>、<code>seed+1</code>……所以結果不同（下面那行列出種子）。</p>
 <table>
 <tr><th>步驟 1</th><th>會怎樣</th><th>用途</th></tr>
 <tr><td><b>量測：多次掛機，隱藏執行</b></td><td>每個掛機隱藏、不畫任何東西：最快（爬塔約 10–20 秒）</td><td>看數字：很多次、很多種子</td></tr>
 <tr><td><b>看多次掛機，每個在自己的視窗</b></td><td>每個掛機在自己的遊戲視窗裡玩，有畫面、沒聲音，結束時自己關；比較慢</td><td>同時看好幾個玩家</td></tr>
 <tr><td><b>比較所有現成的玩家</b></td><td>每個現成玩家各隱藏跑一次</td><td>並排看各種程度</td></tr>
 </table>
+<p><b>在跑的時候</b>，步驟和結果之間會打開<b>「這次開始的掛機」</b>：每次掛機一行（玩家、樓層、打倒的怪物數、執行中或怎麼結束的）。點一行，右邊就是它的簡單紀錄：只有進入的樓層和打倒的怪物，附遊戲時間。</p>
 <p><b>■ 停止所有掛機</b> 停掉所有還在跑的。隱藏掛機在跑時可以關掉編輯器；它們照樣會跑完並存起來。每次掛機在 <code>log/autoplay/</code> 有一個資料夾 <code>&lt;日期_時間&gt;_&lt;n&gt;_&lt;名字&gt;</code>，裡面有 <code>run.sqlite</code>（紀錄）、<code>result.json</code>、<code>run.txt</code>（可讀的紀錄）和 <code>run.log</code>（程式的輸出）。它的遊戲用自己的存檔資料夾：你的存檔不會被動到。</p>
 <div class="note">紀錄裡也有<b>每 5 分鐘遊戲時間存一次的狀態</b>，所以重播能快速跳到任何地方（第 7 節）。</div>
 </div>
@@ -220,7 +222,8 @@ fights, deaths and how it stopped (an ending, dead on a floor, stuck, a time lim
 by hand). It reads the folder again when a run ends; <b>Read again</b> does it by hand.</p>
 <ul>
   <li><b>Compare ticked</b>: tick two or more runs; a table shows them side by side, what differs in yellow.</li>
-  <li><b>Replay selected</b> or a double-click: plays that run in the <b>Replay</b> tab.</li>
+  <li><b>Replay selected</b> or a double-click: plays that run in the <b>Replay</b> tab. Click a run to select it; with none selected, the only ticked run is used. The line above the table says what is missing.</li>
+  <li><b>Report of ticked</b>: makes the analysis page (section 9) from the ticked runs only, <code>log/autoplay/report_ticked.html</code>, and opens it. It needs Python 3; runs without a result are left out.</li>
   <li><b>Open folder</b>: opens the selected run's folder in Explorer (its record, result and logs), or the folder of all runs when none is selected.</li>
 </ul>
 <h3>Runs that did not finish</h3>
@@ -233,7 +236,8 @@ again until the editor starts again). A run that is still going is never offered
 <p><b>Results</b> 表列出所有掛機資料夾，新的在上面：成功率和繞路率、遊戲時間、最高樓層、等級、戰鬥數、死亡數，以及怎麼停的（結局、死在某層、卡住、時間到、到達 <code>stopAt</code>、手動停止）。掛機結束時會重新讀取；<b>Read again</b> 手動重讀。</p>
 <ul>
   <li><b>Compare ticked</b>：勾兩個以上的掛機；表格並排顯示，不同的地方是黃色。</li>
-  <li><b>Replay selected</b> 或雙擊：在 <b>Replay</b> 分頁播放那次掛機。</li>
+  <li><b>重播選取的</b>或雙擊：在<b>重播</b>分頁播放那次掛機。點一次掛機來選取；沒有選取時用唯一勾選的那次。表格上面那行會說缺什麼。</li>
+  <li><b>勾選的做成報告</b>：只用勾選的掛機做分析網頁（第 9 節），<code>log/autoplay/report_ticked.html</code>，並打開它。需要 Python 3；沒有結果的掛機不放進去。</li>
   <li><b>開啟資料夾</b>：用檔案總管打開選取的掛機的資料夾（紀錄、結果和記錄檔）；沒選的話打開所有掛機的資料夾。</li>
 </ul>
 <h3>沒跑完的掛機</h3>

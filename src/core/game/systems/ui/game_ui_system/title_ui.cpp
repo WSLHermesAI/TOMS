@@ -1,0 +1,139 @@
+// title_ui.cpp -- see title_ui.h.
+#include "title_ui.h"
+
+#include "field_keys.h"
+#include "file_gate.h"
+#include "game_helpers.h"
+#include "localization.h"
+#include "save_slots.h"
+#include "text_keys.h"
+#include "time_text.h"
+#include "title_screen.h"
+#include "ui_state.h"
+#include "walk_view3d.h"
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+using namespace toms::game_detail;
+
+void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
+    const toms::cLocale& l_oL = m_oLocale;
+    l_oT.m_bVisible = true;
+    l_oT.m_strTitle = l_oL.f_Tr(toms::GAME_TEXT::g_pszTitle);
+    l_oT.m_strSubtitle = l_oL.f_Tr(toms::GAME_TEXT::g_pszSubtitle);
+    l_oT.m_strVersion = m_bShowVersion ? m_strVersionLabel : std::string();
+    l_oT.m_iPage = (int)m_oTitle.f_Page();
+    l_oT.m_strBackLabel = l_oL.f_Tr(toms::MENU_TEXT::g_pszBack);
+    l_oT.m_strYesLabel = l_oL.f_Tr(toms::MENU_TEXT::g_pszYes);
+    l_oT.m_strNoLabel = l_oL.f_Tr(toms::MENU_TEXT::g_pszNo);
+    switch (m_oTitle.f_Page()) {
+        case toms::eTitlePage::Menu: {
+            static const char* l_arrKeys[3] = {toms::MENU_TEXT::g_pszNewGame, toms::MENU_TEXT::g_pszContinue, toms::MENU_TEXT::g_pszSettings};
+            for (int l_iI = 0; l_iI < 3; l_iI++)
+                l_oT.m_vRows.push_back({l_oL.f_Tr(l_arrKeys[l_iI]), l_oL.f_Tr(std::string(l_arrKeys[l_iI]) + ".desc"), m_oTitle.f_MenuSelection() == l_iI, true});
+            l_oT.m_strHint = l_oL.f_Tr(toms::MENU_TEXT::g_pszHint);
+            break;
+        }
+        case toms::eTitlePage::Continue: f_Continue(l_oT); break;
+        case toms::eTitlePage::Settings: f_Settings(l_oT); break;
+    }
+
+}
+
+void toms::cTitleUi::f_Continue(toms::sUiTitle& l_oT) const {
+    const toms::cLocale& l_oL = m_oLocale;
+    l_oT.m_strHeader = l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszHeader);
+    const auto& l_vSums = m_oTitle.f_Summaries();
+    bool l_bAny = false;
+    for (int l_iI = 0; l_iI < m_oTitle.f_SlotCount(); l_iI++) {
+        toms::sUiRow l_oR;
+        l_oR.m_strLabel = l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszSlot) + " " + std::to_string(l_iI + 1);
+        if (l_iI < (int)l_vSums.size() && l_vSums[l_iI].m_bExists) {
+            const toms::sSlotSummary& l_oS = l_vSums[l_iI];
+            l_bAny = true;
+            l_oR.m_strLabel += "   " + (l_oS.m_strStageName.empty() ? l_oS.m_strStageId : l_oS.m_strStageName) + "   " + l_oL.f_Tr(toms::HUD_TEXT::g_pszLevel) +
+                       " " + std::to_string(l_oS.m_iLv) + "   HP " + std::to_string(l_oS.m_iHp) + "/" +
+                       std::to_string(l_oS.m_iMaxhp) + "   " + std::to_string(l_oS.m_iGold) + "G";
+            l_oR.m_strSub = l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszSavedAt) + " " + l_oS.m_strSavedAt + "    " + l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszPlayTime) +
+                    " " + toms::f_HourMinSec(l_oS.m_iPlayTimeSec);
+            if (l_oS.m_bFromBackup) l_oR.m_strSub += "    [" + l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszFromBackup) + "]";
+            if (l_oS.m_bNewer) l_oR.m_strSub += "    [" + l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszNewer) + "]";
+        } else if (l_iI < (int)l_vSums.size() && l_vSums[l_iI].m_bDamaged) {
+            l_oR.m_strLabel += "   [" + l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszDamaged) + "]";
+        } else {
+            l_oR.m_strLabel += "   [" + l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszEmpty) + "]";
+        }
+        l_oR.m_bSelected = m_oTitle.f_SlotSelection() == l_iI;
+        l_oT.m_vRows.push_back(l_oR);
+    }
+    l_oT.m_bShowBack = true;
+    l_oT.m_bShowEmptyHint = !l_bAny;
+    l_oT.m_strEmptyHint = l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszHint);
+    l_oT.m_strHint = l_oL.f_Tr(toms::MENU_TEXT::g_pszHint);
+    if (m_oTitle.f_NewGameConfirmOpen()) {
+        l_oT.m_bConfirmOpen = true;
+        l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszNewGameConfirm), toms::field::g_pszSlot,
+                                     std::to_string(m_oTitle.f_NewGameConfirmSlot()));
+        l_oT.m_strConfirmBody = l_oL.f_Tr(toms::CONTINUE_TEXT::g_pszNewGameConfirmBody);
+        l_oT.m_bConfirmYes = m_oTitle.f_NewGameConfirmYesSelected();
+    }
+}
+
+void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
+    const toms::cLocale& l_oL = m_oLocale;
+    l_oT.m_strHeader = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszHeader);
+    const auto& l_vLangs = l_oL.f_Languages();
+    for (int l_iI = 0; l_iI < (int)l_vLangs.size(); l_iI++)
+        l_oT.m_vRows.push_back({std::string(l_iI == l_oL.f_LanguageIndex() ? "[x] " : "[ ] ") + l_vLangs[l_iI].m_strName, "",
+                          m_oTitle.f_SettingsSelection() == l_iI, true});
+    if (!l_oT.m_vRows.empty()) l_oT.m_vRows[0].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszLanguage);   // section 1: language
+    m_oUi.f_AppendArtStyleRows(l_oT.m_vRows, m_oTitle.f_SettingsSelection() - (int)l_vLangs.size());   // section 2: art style
+    static const char* const l_arrFormatNames[3] = {toms::SETTINGS_TEXT::g_pszDownloadWebp, toms::SETTINGS_TEXT::g_pszDownloadAstc8,
+                                                    toms::SETTINGS_TEXT::g_pszDownloadAstc6};
+    {   // section 3: the web's download format (docs/engine/26 §4.6), only the formats this device can use
+        const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();
+        const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount();
+        const size_t l_nFirst = l_oT.m_vRows.size();
+        for (int l_iR = 0; l_iR < (int)l_vFormats.size(); l_iR++) {
+            const int l_iF = std::clamp(l_vFormats[(size_t)l_iR], 0, 2);
+            l_oT.m_vRows.push_back({std::string(l_iR == m_oTitle.f_FormatRow() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrFormatNames[l_iF]), "",
+                                    m_oTitle.f_SettingsSelection() == l_iBase + l_iR, true});
+        }
+        if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadSection);
+    }
+    {   // section 4: Graphics (docs/engine/27), each row takes its option's next choice
+        const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount() + m_oTitle.f_FormatCount();
+        const size_t l_nFirst = l_oT.m_vRows.size();
+        for (int l_iO = 0; l_iO < m_oTitle.f_GraphicsCount(); l_iO++)
+            l_oT.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
+        if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGraphicsSection);
+    }
+    l_oT.m_bShowBack = true;
+    l_oT.m_strHint = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszHint);
+    if (m_oTitle.f_FormatConfirmOpen()) {   // "Download the pictures as ASTC 6x6?" -- the game restarts
+        const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();
+        const int l_iRow = m_oTitle.f_FormatConfirmRow();
+        const int l_iF = (l_iRow >= 0 && l_iRow < (int)l_vFormats.size()) ? std::clamp(l_vFormats[(size_t)l_iRow], 0, 2) : 0;
+        l_oT.m_bConfirmOpen = true;
+        l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszFormat,
+                                              l_oL.f_Tr(l_arrFormatNames[l_iF]));
+        l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadRelaunch);
+        l_oT.m_bConfirmYes = m_oTitle.f_FormatConfirmYesSelected();
+    }
+    if (m_oTitle.f_StyleConfirmOpen()) {
+        l_oT.m_bConfirmOpen = true;
+        l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszStyleConfirm), toms::field::g_pszStyle,
+                                     m_oUi.f_ArtStyleName(m_oTitle.f_StyleConfirmIndex()));
+        l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszStyleApplyNow);   // the title reloads the images at once
+        l_oT.m_bConfirmYes = m_oTitle.f_StyleConfirmYesSelected();
+    }
+    if (m_oTitle.f_LanguageConfirmOpen()) {
+        const int l_iIdx = m_oTitle.f_LanguageConfirmIndex();
+        l_oT.m_bConfirmOpen = true;
+        l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszLanguageConfirm), toms::field::g_pszLang,
+                                     (l_iIdx >= 0 && l_iIdx < (int)l_vLangs.size()) ? l_vLangs[l_iIdx].m_strName : "");
+        l_oT.m_bConfirmYes = m_oTitle.f_LanguageConfirmYesSelected();
+    }
+}

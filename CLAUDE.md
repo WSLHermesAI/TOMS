@@ -119,6 +119,15 @@
   asking the game or a system above it by a signal on `cGame::m_oBus`. New code of an area goes into its system, never
   back into cGame.
 
+### C++: files of about 650 lines, headers that only name types
+
+- **A source file or header stays at about 650 lines or fewer** (the owner, 2026-12-16; docs/project/15_FILE_SIZE_AND_HEADERS.md).
+  A bigger one is split into objects, in a new folder named after it: the public header and main `.cpp` stay beside the
+  folder, the other `.cpp` files and private headers go inside (`systems/story/story_system/story_talk.cpp`). Lists of
+  names (`text_keys.h`, `field_keys.h`) and third-party code are exempt.
+- **A header says `class cX;` / `struct sY;` and does not include what it only names**; the `.cpp` includes the real
+  header (`core/game_fwd.h`, `engine/json_fwd.h`).
+
 ### C++: no hard-coded name, a constant or the data
 
 - **The game's code never writes a name as a bare string** (the owner, 2026-11-26; docs/project/12_CPP_NAMING.md §7).

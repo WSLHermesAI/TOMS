@@ -2,6 +2,7 @@
 set(L        ${TOMS_CORE_SRC})
 set(L_ENGINE ${L}/engine)
 set(L_GAME   ${L}/game)
+include(${L}/engine_sources.cmake)   # TOMS_ANIM_SOURCES, TOMS_PARTICLE_SOURCES
 
 # ---- toms_core: the game code in src/core (every non-test source there) ----
 # The *_test.cpp files are not built yet (CTest, migration phase 2).
@@ -11,7 +12,10 @@ add_library(toms_core STATIC
     ${L_ENGINE}/safe_timer.cpp ${L_ENGINE}/tween.cpp ${L_ENGINE}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
     ${L_ENGINE}/perf_window.cpp   # the performance checker's window (F4), its own object (docs/engine/25)
     ${L_ENGINE}/singletons.cpp   # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
-    ${L_ENGINE}/anim_clip.cpp ${L_ENGINE}/anim_player.cpp ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/particle_fx.cpp ${L_ENGINE}/gltf_model.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_environment.cpp ${L_ENGINE}/ocean_sim.cpp ${L_ENGINE}/stb_image_impl.cpp
+    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_environment.cpp ${L_ENGINE}/ocean_sim.cpp ${L_ENGINE}/stb_image_impl.cpp
+    ${L_ENGINE}/gltf/gltf_model.cpp ${L_ENGINE}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
+    ${L_ENGINE}/gltf/gltf_file.cpp ${L_ENGINE}/gltf/gltf_material_read.cpp ${L_ENGINE}/gltf/gltf_mesh_read.cpp   # reading one, a part each
+    ${L_ENGINE}/gltf/gltf_scene_read.cpp ${L_ENGINE}/gltf/gltf_physics_read.cpp
     ${L_ENGINE}/image_decode.cpp   # PNG/JPG (stb_image) and WebP (libwebp: the web build's atlas pages)
     ${L_ENGINE}/bitmap_font.cpp   # picture fonts: FontText (docs/engine/09_FONT_TOOL.md)
     ${L_ENGINE}/resource.cpp ${L_ENGINE}/resource_types.cpp ${L_ENGINE}/render_object.cpp   # docs/engine/12_RESOURCE_MANAGER.md
@@ -21,8 +25,9 @@ add_library(toms_core STATIC
     ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_story.cpp
     ${L_GAME}/nodes/game_node.cpp ${L_GAME}/nodes/main_screen_node.cpp ${L_GAME}/nodes/battle_node.cpp ${L_GAME}/nodes/stage_node.cpp   # the game as a tree of nodes (docs/project/14)
     ${L_GAME}/core/game_downloads.cpp   # the web: the file gate, the download box, debug.json (docs/engine/26 §4)
-    ${L_GAME}/core/game_scenario.cpp   # test scenarios: one scene from a setting file (docs/gameplay/08_TEST_SCENARIOS.md)
-    ${L_GAME}/core/map_objects.cpp   # the floor's things, a class per kind (docs/engine/12 §4.10)
+    ${L_GAME}/core/game_scenario.cpp ${L_GAME}/core/game_scenario/scenario_scenes.cpp
+    ${L_GAME}/core/game_scenario/scenario_arena.cpp ${L_GAME}/core/game_scenario/scenario_check.cpp   # test scenarios: one scene from a setting file (docs/gameplay/08_TEST_SCENARIOS.md)
+    ${L_GAME}/core/map_objects.cpp ${L_GAME}/core/map_objects/map_kinds.cpp ${L_GAME}/core/map_objects/map_builder.cpp   # the floor's things, a class per kind (docs/engine/12 §4.10)
     ${L_GAME}/audio/Audio.cpp
     ${L_GAME}/save/save_system.cpp ${L_GAME}/save/save_slots.cpp ${L_GAME}/save/game_settings.cpp
     ${L_GAME}/ui/localization.cpp ${L_GAME}/ui/title_screen.cpp
@@ -45,33 +50,49 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/walk_view3d.cpp
     ${L_GAME}/systems/story/story_system.cpp
     ${L_GAME}/systems/ui/file_gate.cpp
-    ${L_GAME}/systems/ui/game_ui_system.cpp
+    ${L_GAME}/systems/ui/game_ui_system.cpp   # the screens: game_ui_system/*_ui.cpp
+    ${L_GAME}/systems/ui/game_ui_system/battle_ui.cpp ${L_GAME}/systems/ui/game_ui_system/battle_ui_controls.cpp
+    ${L_GAME}/systems/ui/game_ui_system/event_log.cpp ${L_GAME}/systems/ui/game_ui_system/item_detail_ui.cpp
+    ${L_GAME}/systems/ui/game_ui_system/main_screen.cpp ${L_GAME}/systems/ui/game_ui_system/new_run_ui.cpp
+    ${L_GAME}/systems/ui/game_ui_system/player_menu.cpp ${L_GAME}/systems/ui/game_ui_system/player_menu_ui.cpp
+    ${L_GAME}/systems/ui/game_ui_system/save_load_ui.cpp ${L_GAME}/systems/ui/game_ui_system/screens_ui.cpp
+    ${L_GAME}/systems/ui/game_ui_system/store.cpp ${L_GAME}/systems/ui/game_ui_system/system_page_ui.cpp
+    ${L_GAME}/systems/ui/game_ui_system/title.cpp ${L_GAME}/systems/ui/game_ui_system/title_ui.cpp
+    ${L_GAME}/systems/ui/game_ui_system/touch_play_ui.cpp
     ${L_GAME}/systems/art/previews.cpp
-    ${L_GAME}/systems/battle/battle_system_3d.cpp
-    ${L_GAME}/systems/battle/battle_system_foes.cpp
-    ${L_GAME}/systems/battle/battle_system_fx.cpp
-    ${L_GAME}/systems/battle/battle_system_gauntlet.cpp
-    ${L_GAME}/systems/battle/battle_system_hero.cpp
-    ${L_GAME}/systems/battle/battle_system_moment.cpp
-    ${L_GAME}/systems/battle/battle_system_rig.cpp
-    ${L_GAME}/systems/battle/battle_system_skills.cpp
-    ${L_GAME}/systems/battle/battle_system_magic.cpp   # the magic in a battle: the spellbook, spells, poison (docs/gameplay/33)
-    ${L_GAME}/systems/battle/battle_system_auto.cpp   # auto-play in a battle: what it sees, its commands (docs/gameplay/34 §3)
-    ${L_GAME}/systems/auto/auto_pilot.cpp ${L_GAME}/systems/auto/auto_panel.cpp ${L_GAME}/systems/auto/auto_launch.cpp   # auto-play, its panel, its offscreen runs (docs/gameplay/34)
+    ${L_GAME}/systems/battle/battle_system/battle_system_info.cpp
+    ${L_GAME}/systems/ui/overlays.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_3d.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_foes.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_fx.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_gauntlet.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_hero.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_moment.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_rig.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_play.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_skills.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_magic.cpp   # the magic in a battle: the spellbook, spells, poison (docs/gameplay/33)
+    ${L_GAME}/systems/battle/battle_system/battle_system_auto.cpp   # auto-play in a battle: what it sees, its commands (docs/gameplay/34 §3)
+    ${L_GAME}/systems/auto/auto_pilot.cpp ${L_GAME}/systems/auto/auto_pilot/auto_profile.cpp
+    ${L_GAME}/systems/auto/auto_pilot/auto_pilot_walk.cpp ${L_GAME}/systems/auto/auto_pilot/auto_pilot_result.cpp
+    ${L_GAME}/systems/auto/auto_panel.cpp ${L_GAME}/systems/auto/auto_launch.cpp   # auto-play, its panel, its offscreen runs (docs/gameplay/34)
     ${L_GAME}/systems/auto/run_record.cpp ${L_GAME}/systems/auto/run_replay.cpp ${L_GAME}/systems/auto/monster_tuner.cpp   # its record, a replay, the tuning pause (34 §6)
     ${L_GAME}/systems/auto/replay_browser.cpp   # the runs to play back (34 §6.5)
+    ${L_GAME}/systems/auto/run_progress.cpp   # a run's simple log, followed live by the battle editor (34 §6.6)
     ${L_GAME}/systems/auto/run_states.cpp   # a run's saved states, where a replay's jump starts (34 §6.7)
     ${L_GAME}/core/game_auto.cpp   # the game feeds auto-play and carries out its commands
+    ${L_GAME}/core/game_parts.cpp   # makes the systems cGame holds by pointer
+    ${L_GAME}/core/game_calls.cpp   # the calls cGame hands to them
     ${L_GAME}/core/game_states.cpp   # a saved state made and restored, and checked (34 §6.7)
-    ${L_GAME}/systems/ui/game_ui_system_game.cpp
-    ${L_GAME}/systems/ui/game_ui_system_magic.cpp   # the battle screen's magic: MP bar, Magic button, spellbook (docs/gameplay/33)
-    ${L_GAME}/systems/ui/game_ui_system_menu.cpp
-    ${L_GAME}/systems/ui/game_ui_system_store.cpp
-    ${L_GAME}/systems/ui/game_ui_system_title.cpp
-    ${L_GAME}/systems/ui/game_ui_system_tower.cpp
-    ${L_GAME}/systems/story/story_system_items.cpp
-    ${L_GAME}/systems/story/story_system_tower.cpp
-    ${L_GAME}/systems/floor/walk_view3d_draw.cpp
+    ${L_GAME}/systems/story/story_system/story_missions.cpp
+    ${L_GAME}/systems/story/story_system/story_system_items.cpp
+    ${L_GAME}/systems/story/story_system/story_system_tower.cpp
+    ${L_GAME}/systems/story/story_system/story_talk.cpp
+    ${L_GAME}/systems/story/story_system/story_trial.cpp
+    ${L_GAME}/systems/story/story_system/story_village.cpp
+    ${L_GAME}/systems/floor/walk_view3d/walk_view3d_draw.cpp
+    ${L_GAME}/systems/floor/walk_view3d/walk_view3d_fog.cpp
+    ${L_GAME}/systems/floor/walk_view3d/walk_view3d_objects.cpp
     ${L_GAME}/systems/floor/floor_rules_behaviors.cpp
     ${L_GAME}/systems/floor/floor_rules_scenario.cpp
     ${L_GAME}/systems/story/run_state.cpp ${L_GAME}/systems/tower/floor_table.cpp
@@ -93,13 +114,13 @@ toms_target_defaults(toms_core)
 # compat/renderer.h: `Renderer` = the bgfx renderer (see the header).
 target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/compat)
 target_include_directories(toms_core PUBLIC
-    ${L_GAME} ${L_GAME}/core ${L_GAME}/nodes
+    ${L_GAME} ${L_GAME}/core ${L_GAME}/core/state ${L_GAME}/nodes
     ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor ${L_GAME}/systems/art   # systems/, by kind
     ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/ui ${L_GAME}/systems/auto
     ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}
     ${TOMS_THIRD_PARTY_DIR}/stb ${TOMS_THIRD_PARTY_DIR}/json ${TOMS_THIRD_PARTY_DIR}/miniaudio
-    ${TOMS_THIRD_PARTY_DIR}             # <tweeny/easing.h> (anim_clip.cpp)
+    ${TOMS_THIRD_PARTY_DIR}             # <tweeny/easing.h> (anim/anim_clip.cpp)
     ${TOMS_SRC_DIR}/engine/src)          # bgfx_renderer.h (through compat/renderer.h), no bgfx headers
 # Only ImGui is linked here; bgfx itself stays out of the core code's compile settings.
 target_link_libraries(toms_core PUBLIC toms_imgui glm::glm)
@@ -114,12 +135,13 @@ if(NOT EMSCRIPTEN)   # the job system's worker threads (the web gets -pthread fr
     target_link_libraries(toms_core PUBLIC Threads::Threads)
 endif()
 set_target_properties(toms_core PROPERTIES FOLDER "toms")
-# cgltf (gltf_model.cpp): one header, fetched by cmake/TomsDependencies.cmake.
+# cgltf (gltf/gltf_read.h): one header, fetched by cmake/TomsDependencies.cmake.
 target_include_directories(toms_core PRIVATE ${cgltf_SOURCE_DIR})
 
 # ---- toms_physics: glTF physics (KHR_physics_rigid_bodies) on Jolt Physics, docs/engine/08_GLTF.md §7 ----
 # Its own library so only what simulates links Jolt (gltf_viewer, the tests); the game does not, yet.
-add_library(toms_physics STATIC ${L_ENGINE}/gltf_physics.cpp ${L_ENGINE}/gltf_physics.h)
+add_library(toms_physics STATIC ${L_ENGINE}/gltf_physics.h ${L_ENGINE}/gltf/physics_world.h ${L_ENGINE}/gltf/gltf_physics.cpp
+            ${L_ENGINE}/gltf/physics_build.cpp ${L_ENGINE}/gltf/physics_shapes.cpp)
 toms_target_defaults(toms_physics)
 target_link_libraries(toms_physics PUBLIC toms_core PRIVATE Jolt)
 # Jolt is built without RTTI; with clang / GCC (the web) a class derived from one of its classes then needs a typeinfo
@@ -130,7 +152,10 @@ endif()
 set_target_properties(toms_physics PROPERTIES FOLDER "toms")
 
 # ---- toms_game_host: GameSession, shared by the SDL game and the Qt editor ----
-add_library(toms_game_host STATIC src/game_session.h src/game_session.cpp src/game_ui.h src/game_ui.cpp
+add_library(toms_game_host STATIC src/game_session.h
+            src/game_session/session_start.cpp src/game_session/session_downloads.cpp src/game_session/session_frame.cpp
+            src/game_session/session_keys.cpp src/game_session/session_pointer.cpp src/game_session/session_render.cpp
+            src/game_ui.h src/game_ui.cpp src/game_ui/ui_model.h src/game_ui/ui_model_battle.cpp src/game_ui/ui_model_menus.cpp
             src/title_scene.h src/title_scene.cpp
             src/battle_stage.h src/battle_stage.cpp src/floor_mesh.h src/floor_mesh.cpp)
 toms_target_defaults(toms_game_host)
@@ -148,18 +173,21 @@ else()
 endif()
 set_target_properties(toms_game_host PROPERTIES FOLDER "toms")
 
+set(_toms_game_sources src/main_sdl.cpp
+    src/main_sdl/launch_args.h src/main_sdl/launch_args.cpp src/main_sdl/app.h src/main_sdl/app_start.cpp
+    src/main_sdl/app_frame.cpp src/main_sdl/app_input.cpp src/main_sdl/app_run_options.cpp
+    src/leak_check.h src/leak_check.cpp       # Windows Debug: memory still allocated at exit (docs/engine/15_LEAK_CHECK.md)
+    src/crash_report.h src/crash_report.cpp)  # Windows: a crash's call stack into the log (elsewhere both are empty)
+
 # ---- toms_game: SDL3 + bgfx, what ships (no Qt). Desktop: toms_game.exe. Web: toms_game.html ----
 if(ANDROID)
     # SDLActivity loads libmain.so and calls SDL_main (main() renamed by SDL_main.h). SDL3 is static, so
     # its JNI code lives in this library too; keep JNI_OnLoad (it registers SDL's native methods).
-    add_library(toms_game SHARED src/main_sdl.cpp
-        src/leak_check.h src/leak_check.cpp src/crash_report.h src/crash_report.cpp)   # (Android: the empty versions; main_sdl.cpp calls them on every platform)
+    add_library(toms_game SHARED ${_toms_game_sources})
     set_target_properties(toms_game PROPERTIES OUTPUT_NAME main)
     target_link_options(toms_game PRIVATE "-Wl,--undefined=JNI_OnLoad" "-Wl,-z,max-page-size=16384")
 else()
-    add_executable(toms_game src/main_sdl.cpp
-        src/leak_check.h src/leak_check.cpp   # Windows Debug: memory still allocated at exit (docs/engine/15_LEAK_CHECK.md)
-        src/crash_report.h src/crash_report.cpp)   # Windows: a crash's call stack into the log
+    add_executable(toms_game ${_toms_game_sources})
 endif()
 toms_target_defaults(toms_game)
 target_link_libraries(toms_game PRIVATE toms_game_host ${TOMS_SDL3_TARGET})

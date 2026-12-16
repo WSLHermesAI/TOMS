@@ -2,7 +2,7 @@
 // the stamina a fight costs and its real-time clock, the stories and their chapters on the main screen, and a climb's
 // score and rank. Pure logic: no Game, so it is unit-tested (tower_run_test.cpp). data/tower_run.json.
 #pragma once
-#include <json.hpp>
+#include "json_fwd.h"
 #include <algorithm>
 #include <string>
 #include <vector>

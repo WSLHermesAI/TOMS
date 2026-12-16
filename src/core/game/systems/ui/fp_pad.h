@@ -14,7 +14,7 @@
 #include "render_iface.h"   // sQuad, cIRenderer
 
 #include <functional>
-#include <json.hpp>
+#include "json_fwd.h"
 #include <string>
 #include <vector>
 

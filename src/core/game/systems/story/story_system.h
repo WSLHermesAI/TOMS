@@ -4,70 +4,67 @@
 // (progress, floor, battle); what it asks of the screens and the game goes on the bus.
 #pragma once
 
-#include "game_types.h"   // the game's types (everything game.h knew before cGame)
-#include "game_art.h"
-#include "hero_progress.h"
-#include "overlays.h"
-#include "floor_rules.h"
-#include "battle_system.h"
+#include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
+
+#include <map>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace toms {
 
-// The story's signals on the game's bus (game_events.h): what it asks of the screens and the game; the game answers each.
-struct sStoreAsked {};                         // open the store
-struct sInGameMenuCloseAsked {};               // close the pause menu
-struct sMainScreenAsked { bool m_bOpen = true; };   // the main screen opens / closes (docs/gameplay/27 §6)
+// The data cStorySystem works on, owned by the game (or its nodes): handed in once, when the game makes it.
+struct sStorySystemData {
+    toms::cPlayerStats& m_oStats;
+    sPlayer& m_oPl;
+    toms::cHeroProgress& m_oProgress;
+    toms::cItemBook& m_oItems;
+    toms::cGameArt& m_oArt;
+    sAudio& m_oAudio;
+    toms::cEventBus& m_oBus;
+    toms::cLocale& m_oLocale;
+    toms::sDialogueState& m_oDlg;
+    toms::sMetaSaveData& m_oMeta;
+    std::map<std::string, toms::sMissionTracker>& m_mapMissionTrackers;
+    toms::cRunStoryState& m_oRun;
+    toms::cOwnedGear& m_oGear;
+    std::string& m_strCurStage;
+    toms::sBattleTuning& m_oTuning;
+    toms::sGameContent& m_oData;
+    toms::cOverlays& m_oOverlays;
+    toms::cFloorRules& m_oFloorRules;
+    std::vector<std::pair<std::string, int>>& m_vNotifications;
+    toms::sMiniGameTable& m_oMiniGames;
+    sMiniGameState& m_oMiniGame;
+    std::set<int>& m_setTutorialSeen;
+    sArena& m_oArena;
+    toms::cBattleSystem& m_oBattleSys;
+    sCombatState& m_oCs;
+    toms::sMenuState& m_oMenuState;
+    toms::cMainScreenNode& m_oMain;
+    bool& m_bHasPendingEncounter;
+    sEnemyInst& m_oPendingEncounterEnemy;
+    sStage& m_oSt;
+    toms::sWalkState& m_oWalk;
+    std::map<std::string, std::string>& m_mapEntityStatus;
+    std::string& m_strActiveEndingId;
+    toms::cWeaponLevels& m_oWeaponLevels;
+    toms::tSeenTiles& m_mapFogSeen;
+    toms::tSeenTiles& m_mapWalked;
+    toms::tSeenWidths& m_mapWalkedWidth;
+    toms::tSeenWidths& m_mapFogSeenWidth;
+    toms::sTowerState& m_oTower;
+    bool& m_bSkipStartStory;
+    toms::sSaveState& m_oSave;
 
-class cStorySystem {
+};
+
+class cStorySystem : private sStorySystemData {
 public:
-    // The data it works on, owned by the game (or its nodes): handed in once, when the game makes it.
-    struct sData {
-        toms::cPlayerStats& m_oStats;
-        sPlayer& m_oPl;
-        toms::cHeroProgress& m_oProgress;
-        toms::cItemBook& m_oItems;
-        toms::cGameArt& m_oArt;
-        sAudio& m_oAudio;
-        toms::cEventBus& m_oBus;
-        toms::cLocale& m_oLocale;
-        toms::sDialogueState& m_oDlg;
-        toms::sMetaSaveData& m_oMeta;
-        std::map<std::string, toms::sMissionTracker>& m_mapMissionTrackers;
-        toms::cRunStoryState& m_oRun;
-        toms::cOwnedGear& m_oGear;
-        std::string& m_strCurStage;
-        toms::sBattleTuning& m_oTuning;
-        toms::sGameContent& m_oData;
-        toms::cOverlays& m_oOverlays;
-        toms::cFloorRules& m_oFloorRules;
-        std::vector<std::pair<std::string, int>>& m_vNotifications;
-        toms::sMiniGameTable& m_oMiniGames;
-        sMiniGameState& m_oMiniGame;
-        std::set<int>& m_setTutorialSeen;
-        sArena& m_oArena;
-        toms::cBattleSystem& m_oBattleSys;
-        sCombatState& m_oCs;
-        toms::sMenuState& m_oMenuState;
-        toms::cMainScreenNode& m_oMain;
-        bool& m_bHasPendingEncounter;
-        sEnemyInst& m_oPendingEncounterEnemy;
-        sStage& m_oSt;
-        toms::sWalkState& m_oWalk;
-        std::map<std::string, std::string>& m_mapEntityStatus;
-        std::string& m_strActiveEndingId;
-        toms::cWeaponLevels& m_oWeaponLevels;
-        toms::cStageNode::tSeen& m_mapFogSeen;
-        toms::cStageNode::tSeen& m_mapWalked;
-        toms::cStageNode::tWidths& m_mapWalkedWidth;
-        toms::cStageNode::tWidths& m_mapFogSeenWidth;
-        toms::sTowerState& m_oTower;
-        bool& m_bSkipStartStory;
-        toms::sSaveState& m_oSave;
-    };
-    explicit cStorySystem(const sData& l_oD)
-        : m_oStats(l_oD.m_oStats), m_oPl(l_oD.m_oPl), m_oProgress(l_oD.m_oProgress), m_oItems(l_oD.m_oItems), m_oArt(l_oD.m_oArt), m_oAudio(l_oD.m_oAudio), m_oBus(l_oD.m_oBus), m_oLocale(l_oD.m_oLocale), m_oDlg(l_oD.m_oDlg), m_oMeta(l_oD.m_oMeta), m_mapMissionTrackers(l_oD.m_mapMissionTrackers), m_oRun(l_oD.m_oRun), m_oGear(l_oD.m_oGear), m_strCurStage(l_oD.m_strCurStage), m_oTuning(l_oD.m_oTuning), m_oData(l_oD.m_oData), m_oOverlays(l_oD.m_oOverlays), m_oFloorRules(l_oD.m_oFloorRules), m_vNotifications(l_oD.m_vNotifications), m_oMiniGames(l_oD.m_oMiniGames), m_oMiniGame(l_oD.m_oMiniGame), m_setTutorialSeen(l_oD.m_setTutorialSeen), m_oArena(l_oD.m_oArena), m_oBattleSys(l_oD.m_oBattleSys), m_oCs(l_oD.m_oCs), m_oMenuState(l_oD.m_oMenuState), m_oMain(l_oD.m_oMain), m_bHasPendingEncounter(l_oD.m_bHasPendingEncounter), m_oPendingEncounterEnemy(l_oD.m_oPendingEncounterEnemy), m_oSt(l_oD.m_oSt), m_oWalk(l_oD.m_oWalk), m_mapEntityStatus(l_oD.m_mapEntityStatus), m_strActiveEndingId(l_oD.m_strActiveEndingId), m_oWeaponLevels(l_oD.m_oWeaponLevels), m_mapFogSeen(l_oD.m_mapFogSeen), m_mapWalked(l_oD.m_mapWalked), m_mapWalkedWidth(l_oD.m_mapWalkedWidth), m_mapFogSeenWidth(l_oD.m_mapFogSeenWidth), m_oTower(l_oD.m_oTower), m_bSkipStartStory(l_oD.m_bSkipStartStory), m_oSave(l_oD.m_oSave) {}
+    using sData = sStorySystemData;
+    explicit cStorySystem(const sData& l_oD) : sStorySystemData(l_oD) {}
 
-                       // talk to NPC / trigger dialogue on current cell
     void f_ChooseDialogue(int l_iIdx);
     void f_StartDialogue(const std::string& l_strNpc);
     // Talk to an NPC (docs/gameplay/event_editor/08_NPC_DIALOGUE.md): a chat line, one topic, or the topic menu.
@@ -75,7 +72,6 @@ public:
     void f_EnterNode(const std::string& l_strNode);
     // Test hook (toms_game --give=...): an item reaches the player as if picked up (receiveItem); "gold:<n>" adds gold, "exp:<n>" EXP (with its level-ups), "points:<n>" attribute points to place.
     void f_DebugGive(const std::string& l_strId);
- // index into sprite grid
     void f_ApplyItem(const std::string& l_strId);
     bool f_TryUnlockSkill(const std::string& l_strSkillId);
     // The skill-tree menu's row order: grouped by lineage in story order (yinqi/yuqi/yuqi's
@@ -83,9 +79,6 @@ public:
     // skillDefs_ (which never changes after loadAssets), so the in-game menu's draw code and its
     // input handlers can both call it and never disagree about which id is at which row.
     std::vector<std::string> f_SkillMenuOrder() const;
-   // VIT
-   // the worn weapon's bar, its hit zone widened by DEX
-                      // battle.json's wait after a tap, shortened by AGI
     void f_SpendAttrPoint(int l_iIndex);
     void f_UnspendAttrPoint(int l_iIndex);
     void f_ConfirmAttrPoints();
@@ -182,7 +175,8 @@ public:
     std::string f_MissionTitle(const std::string& l_strId) const;
     // A villager freed in the tower goes home (docs/gameplay/23 §5): the run flag "home.<npc>" (the village's places with
     // that unlockFlag open, hub.json), a notice, and the quests waiting for it.
-    void f_RescueNpc(const std::string& l_strNpc, const std::string& l_strTextKey = toms::VILLAGE_TEXT::g_pszRescued);
+    void f_RescueNpc(const std::string& l_strNpc);   // with the notice most get (VILLAGE_TEXT rescued)
+    void f_RescueNpc(const std::string& l_strNpc, const std::string& l_strTextKey);
     // Milestone 8: grants a Completed mission's reward and flips it to Claimed. Idempotent --
     // a no-op unless the tracker's state is exactly Completed, so re-triggering this (e.g. the
     // dialogue choice that calls it stays visible after claiming) can never double-grant.
@@ -211,50 +205,6 @@ public:
     void f_ChooseWeapon();
     void f_EndWeaponTrialFight();
 
-private:
-    toms::cPlayerStats& m_oStats;
-    sPlayer& m_oPl;
-    toms::cHeroProgress& m_oProgress;
-    toms::cItemBook& m_oItems;
-    toms::cGameArt& m_oArt;
-    sAudio& m_oAudio;
-    toms::cEventBus& m_oBus;
-    toms::cLocale& m_oLocale;
-    toms::sDialogueState& m_oDlg;
-    toms::sMetaSaveData& m_oMeta;
-    std::map<std::string, toms::sMissionTracker>& m_mapMissionTrackers;
-    toms::cRunStoryState& m_oRun;
-    toms::cOwnedGear& m_oGear;
-    std::string& m_strCurStage;
-    toms::sBattleTuning& m_oTuning;
-    toms::sGameContent& m_oData;
-    toms::cOverlays& m_oOverlays;
-    toms::cFloorRules& m_oFloorRules;
-    std::vector<std::pair<std::string, int>>& m_vNotifications;
-    toms::sMiniGameTable& m_oMiniGames;
-    sMiniGameState& m_oMiniGame;
-    std::set<int>& m_setTutorialSeen;
-    sArena& m_oArena;
-    toms::cBattleSystem& m_oBattleSys;
-    sCombatState& m_oCs;
-    static constexpr const char* m_pszStartingWeapon = "bow";
-    toms::sMenuState& m_oMenuState;
-    toms::cMainScreenNode& m_oMain;
-    bool& m_bHasPendingEncounter;
-    sEnemyInst& m_oPendingEncounterEnemy;
-    sStage& m_oSt;
-    toms::sWalkState& m_oWalk;
-    std::map<std::string, std::string>& m_mapEntityStatus;
-    std::string& m_strActiveEndingId;
-    static constexpr int m_iStartingAtk = 12, m_iStartingDef = 4, m_iStartingHp = 120;   // a new run's hero
-    toms::cWeaponLevels& m_oWeaponLevels;
-    toms::cStageNode::tSeen& m_mapFogSeen;
-    toms::cStageNode::tSeen& m_mapWalked;
-    toms::cStageNode::tWidths& m_mapWalkedWidth;
-    toms::cStageNode::tWidths& m_mapFogSeenWidth;
-    toms::sTowerState& m_oTower;
-    bool& m_bSkipStartStory;
-    toms::sSaveState& m_oSave;
 };
 
 }  // namespace toms

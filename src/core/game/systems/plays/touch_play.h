@@ -30,7 +30,7 @@
 #include "play_type.h"
 
 #include <glm/glm.hpp>
-#include <json.hpp>
+#include "json_fwd.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -125,14 +125,16 @@ struct sTouchPlaySettings {
 // data/battle.json "plays" (anything missing keeps its default above).
 sTouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jBattleJson);
 
+// One answer, as it happens: which one (0 = the first) and, for a swipe, the way it went (degrees, 0 = right, clockwise).
+struct sTouchHit { bool m_bOk = false, m_bPerfect = false; float m_fX = 0, m_fY = 0; int m_iOrder = 0; float m_fAngle = 0;
+             float m_fMul = -1.0f; };   // m_fMul: the long bow's damage multiplier for this shot (-1: not judged so)
+
 class cTouchPlay {
 public:
     struct sTarget { float m_fX = 0, m_fY = 0, m_fR = 0; };
     struct sCircle { float m_fX = 0, m_fY = 0; int m_iState = 0; };   // 0 wait 1 hit 2 perfect 3 missed
     struct sMark { float m_fX = 0, m_fY = 0; bool m_bOk = false; int m_iAgeMs = 0; };
-    // One answer, as it happens: which one (0 = the first) and, for a swipe, the way it went (degrees, 0 = right, clockwise).
-    struct sHit { bool m_bOk = false, m_bPerfect = false; float m_fX = 0, m_fY = 0; int m_iOrder = 0; float m_fAngle = 0;
-                 float m_fMul = -1.0f; };   // m_fMul: the long bow's damage multiplier for this shot (-1: not judged so)
+    using sHit = sTouchHit;   // one answer (above)
     enum class eCirclePhase { Count, Hide, Warn, Tap };
     enum class eRecallPhase { Show, Ready, Answer };   // recall: shown one by one, "Go!", the answers (chain: always Answer)
 

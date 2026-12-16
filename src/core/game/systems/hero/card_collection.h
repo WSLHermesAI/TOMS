@@ -9,7 +9,7 @@
 // The records live in the meta save, so they survive runs and rebirths. Merging cards is a later idea (§3.1).
 // Pure data + pure functions, no Game dependency (the same shape as skill_system.h / weapon_play.h).
 #pragma once
-#include <json.hpp>
+#include "json_fwd.h"
 #include <map>
 #include <string>
 

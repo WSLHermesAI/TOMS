@@ -230,7 +230,7 @@ if (l_strName == toms::ui::g_pszStagePick) { ... }           // .rml 仍寫 act(
 列出（註解除外）：在讀寫欄位處以字串寫出的欄位（`.value("k"`、`["k"]`、`->contains("k")`、`f_Str(l_jA, "k")`、
 `{"k", v}` 配對、`f_TrParam(text, "k", v)`）；交給 RmlUi 的字串（`RegisterMember`、`Bind`、`GetElementById`、
 `IsClassSet`……）；等於 game_names.h、text_keys.h 或 res_keys.h（其 `key` 命名空間）中名稱的字面值；以及在 UI 程式
-（`game_ui.cpp`、`game_player_menu.cpp`）中等於 ui_names.h 名稱的字面值。不在任何標頭檔裡的名稱抓不到：程式第一次需要時就加進去。
+（`game_ui.cpp`、`game_ui/ui_model_*.cpp`）中等於 ui_names.h 名稱的字面值。不在任何標頭檔裡的名稱抓不到：程式第一次需要時就加進去。
 
 **已完成（2026-11-26）：** 戰鬥、地圖物件、任務、事件、樓梯、劇情動作、手勢；所有資料欄位（約 770 個）、程式指定的所有文字鍵值
 （約 320 個）、UI 名稱（約 350 個）、以字串寫出的音效鍵值。**尚未：** 少數資料與程式共用、仍以字串比對的名稱（`game_scenario.cpp`
@@ -285,3 +285,7 @@ but can get/set data from event or in new object timing(object may only new once
   每個都由外部交給它玩家的數值與要用的定義（`m_oStats.f_GainExp(exp, m_iExp, m_iLv, attrs)`、`m_oGear.f_Equip(id, defs)`），
   並傳回改變了什麼；`cGame` 套用到玩家身上、播放音效並存檔。game_inventory.cpp 從 250 行變成 134 行，四個物件共用一個測試
   （`unit.inventory_objects_test`）。
+
+## 9. 檔案大小與標頭檔
+
+檔案約 650 行、標頭檔只宣告型別名稱：規則在 [15_FILE_SIZE_AND_HEADERS.md](15_FILE_SIZE_AND_HEADERS.md)。

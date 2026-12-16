@@ -6,7 +6,7 @@
 // Its own object (docs/project/12 §8): the panel makes it once and asks it to start runs and how they are going. Windows
 // (the desktop first, CLAUDE.md); elsewhere f_Launch says it cannot.
 #pragma once
-#include <json.hpp>
+#include "json_fwd.h"
 #include <string>
 #include <vector>
 

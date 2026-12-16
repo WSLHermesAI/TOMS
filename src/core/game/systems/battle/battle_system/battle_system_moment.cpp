@@ -1,0 +1,103 @@
+// battle_system_moment.cpp -- game_moment.cpp's code, part of cBattleSystem (see battle_system.h).
+#include "battle_system.h"
+
+#include "Audio.h"
+#include "attack_moment.h"
+#include "battle_rules.h"
+#include "battle_state.h"
+#include "battle_tuning.h"
+#include "battle_view_state.h"
+#include "field_keys.h"   // toms::field: every data field by its constant
+#include "game_content.h"
+#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
+#include "game_settings.h"
+#include "localization.h"
+#include "render_iface.h"
+#include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
+#include "tower_state.h"
+#include "ui_state.h"
+
+#include <json.hpp>
+
+#include <algorithm>
+
+// Set once (f_LoadAssets): the beat's rules and its events
+void toms::cBattleSystem::f_SetUpAttackMoment(const nlohmann::json& l_jBattle) {
+    m_oAttackMoment.f_LoadRules(l_jBattle.value(toms::field::g_pszAttackMoment, nlohmann::json::object()));
+    m_oAttackMoment.f_SetOnEvent([this](const toms::sMomentEvent& l_oE) { f_OnAttackMomentEvent(l_oE); });
+}
+
+bool toms::cBattleSystem::f_UseAttackMoment(int l_iFoe) const {
+    if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size() || m_oCs.m_oSkill.m_bOn) return false;
+    if (f_TutorialStepNow()) return false;   // the trial fight's lessons keep their own guard
+    const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
+    if (l_oF.m_bPowered || l_oF.m_iVolleyHit > 0) return false;   // a special has its own rundown; a volley's next hit just lands
+    const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
+    const bool l_bPlain = l_oM.m_eKind != toms::eMoveKind::Guard && l_oM.m_strShape.empty() && l_oM.m_strGuardPlay.empty();
+    return m_oAttackMoment.f_Wanted(l_bPlain);
+}
+
+void toms::cBattleSystem::f_StartAttackMoment(int l_iFoe) {
+    const nlohmann::json* l_pAttacks = nullptr;   // the monster's enemies.json "attacks"
+    const auto l_itT = m_oData.m_mapEnemyTpl.find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
+    if (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszAttacks)) l_pAttacks = &l_itT->second[toms::field::g_pszAttacks];
+    const toms::sMomentStart l_oS = m_oAttackMoment.f_Start(l_iFoe, l_pAttacks, m_oMoveRng, m_oSettings.m_bReduceEffects);
+    // the player's attack stops: a play running is cut off, its hits so far counting (Q128); a held pull is let go
+    if (m_oCs.m_oTouch.f_Running()) {
+        if (m_oCs.m_bTouchPaid) {
+            const int l_iIndex = m_oCs.m_oTouch.f_Index(), l_iHits = m_oCs.m_oTouch.f_Result().m_iHits;
+            m_oCs.m_oTouch.f_EndNow();
+            f_TouchPlayed(l_iIndex, l_iHits);
+        } else m_oCs.m_oTouch.f_CancelHold();
+    } else if (f_AttackRunning()) f_InterruptCombo(l_iFoe);
+    m_oBView.m_bTouchHeld = false;
+    m_oCs.m_iGuardAtMs = -1;
+    // the camera in on it, for the whole beat (it eases out over its last part)
+    m_oCs.m_fCamZoom = l_oS.m_fCamZoom;
+    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = l_oS.m_iCamMs;
+    m_oCs.m_iCamOn = l_iFoe;
+    m_oCs.m_strCamMove.clear();
+    m_oCs.m_fCamPan = 0.0f;
+    f_BattleEvent(toms::battle_event::g_pszMoment, l_iFoe, -1, l_oS.m_iAnswerMs, m_oAttackMoment.f_State().m_strAnswer);
+}
+
+void toms::cBattleSystem::f_StepAttackMoment(int l_iDtMs) {
+    const int l_iFoe = m_oAttackMoment.f_State().m_iFoe;
+    const bool l_bGone = !m_oCs.m_bActive || l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size();
+    m_oAttackMoment.f_Step(l_iDtMs, l_bGone, !l_bGone && m_oCs.m_vFoes[(size_t)l_iFoe].f_Down());
+}
+
+void toms::cBattleSystem::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) {
+    switch (l_oE.m_eKind) {
+        case toms::eMomentEvent::Sound: m_oAudio.f_Play(l_oE.m_pszName); break;
+        case toms::eMomentEvent::Feel: f_FeelMoment(l_oE.m_pszName); break;
+        case toms::eMomentEvent::Impact: {   // the hit lands (or is dodged): resolved with the answer
+            if (l_oE.m_iOutcome == 1) { f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordBlock), -1, toms::pop_style::g_pszBlock); f_FeelMoment(toms::moment::g_pszBlock); }
+            if (l_oE.m_iOutcome == 2) { f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordParry), -1, toms::pop_style::g_pszParry); f_FeelMoment(toms::moment::g_pszParry); }
+            if (l_oE.m_iOutcome == 1 || l_oE.m_iOutcome == 2) f_PlayerLook(toms::state::g_pszParry);
+            if (m_oTower.m_oClimb.m_bOn && (l_oE.m_iOutcome == 2 || l_oE.m_iOutcome == 3)) m_oTower.m_oClimb.m_iPerfects++;   // a climb's perfects (27 §3.1)
+            m_oCs.m_iMomentOutcome = l_oE.m_iOutcome;
+            m_oCs.m_fMomentDamage = l_oE.m_fShare;
+            m_oCs.m_strMomentClip = m_oAttackMoment.f_State().m_strClip;   // a boss's own animation for this attack
+            f_ResolveEnemyClockFire(l_oE.m_iFoe);   // its look, its effects, the damage (or "Dodged!"), its next move
+            m_oCs.m_iMomentOutcome = -1;
+            m_oCs.m_fMomentDamage = 1.0f;
+            m_oCs.m_strMomentClip.clear();
+            break;
+        }
+        case toms::eMomentEvent::End:   // the result shown: the camera goes back, the fight goes on
+            m_oCs.m_iCamMs = std::min(m_oCs.m_iCamMs, l_oE.m_iBackMs);
+            m_oCs.m_iCamMsMax = std::max(m_oCs.m_iCamMsMax, m_oCs.m_iCamMs);
+            break;
+    }
+}
+
+void toms::cBattleSystem::f_MomentUi(toms::sUiBattle& l_oB) const {
+    if (!m_oAttackMoment.f_On()) return;
+    toms::sMomentUiFrame l_oF;
+    l_oF.m_v4FoeBox = f_FighterBox(m_oAttackMoment.f_State().m_iFoe);
+    l_oF.m_fWidth = m_pRen ? (float)m_pRen->f_Width() : 1024.0f;
+    l_oF.m_fHeight = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
+    l_oF.m_fnTr = [this](const char* l_pszKey) { return m_oLocale.f_Tr(l_pszKey); };
+    m_oAttackMoment.f_BuildUi(l_oF, l_oB);
+}

@@ -2,6 +2,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "../../engine/vfs.h"
 #include "localization.h"
+#include <json.hpp>
 #include <cstdio>
 #include <fstream>
 

@@ -1,117 +1,39 @@
 // game_art.cpp -- see game_art.h.
 #include "game_art.h"
-#include "perf.h"   // toms::perf: the performance checker (F4)
-#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
-#include "field_keys.h"    // toms::field: every data field by its constant
-#include "node.h"   // 2D scene-graph Node (parent/child + local/world transform)
-#include "scene.h"  // render binding: GameObject / SpriteNode / TextNode / FullScreenSplash
-#include "game_helpers.h"
-#include "game_condition.h"   // GameConditionContext (condition.h adapter)
-#include "renderer.h"   // Renderer = the bgfx renderer (src/game/compat/renderer.h), desktop and web
-#include "event_bus.h"   // toms::EventBus — see Game::resolveCombatRound / Game::movePlayer
-#include "condition.h"   // toms::evaluate / toms::ConditionContext — see GameConditionContext below
-#include "story_controller.h" // toms::advanceStoryBeat / setStoryFlag / hasStoryFlag
-#include "encounter.h"   // toms::resolveEncounterKind / toms::EncounterKind — see Game::movePlayer
-#include "imgui.h"       // core ImGui API only -- the bgfx backend is src/engine/src/imgui_bgfx.*
-#include <json.hpp>
-#include <fstream>
-#include <sstream>
-#include <cstdio>
-#include <ctime>
-#include "game_internal.h"
-#include "job_system.h"
-#include "version_label.h"
-#include "vfs.h"
-#include "image_decode.h"
-#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
-#include <algorithm>
-#include <limits>
-#include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
-#include "downloads.h"
-#include "resource.h"
-#include "ui_names.h"
-#include <stb_image.h>   // declarations only (game_assets.cpp has the implementation)
-#include <chrono>
-#include <cmath>
-#include <memory>
-#include "stair_links.h"   // toms::fillText
-#include "story_actions.h"
-#include "talk_system.h"
-#include <functional>
-#include "ui_names.h"     // toms::ui: the names the .rml / .rcss files use
-#include "res_keys.h"
 
-// ---- from game_assets.cpp
+#include "anim_clip.h"
+#include "atlas_file.h"
+#include "field_keys.h"   // toms::field: every data field by its constant
+#include "fighter_view.h"
+#include "game_content.h"
+#include "game_helpers.h"
+#include "game_settings.h"
+#include "item_book.h"
+#include "render_iface.h"
+#include "resource.h"
+#include "resource_types.h"
+#include "sprite_mesh.h"
+#include "sprite_sheet.h"
+#include "stage.h"
+#include "stage_node.h"
+
+#include <json.hpp>
+#include <glm/glm.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <utility>
+
 // The stb_image implementation is in engine/stb_image_impl.cpp.
 
 using namespace toms::game_detail;
 
-// ---- from game_combat_rig.cpp
-using namespace toms::game_detail;
-
-// ---- from game_downloads.cpp
-using namespace toms::game_detail;
-
-namespace {
-
-std::string f_Size(uint64_t l_u64Bytes) {
-    char l_pszBuf[32];
-    if (l_u64Bytes >= 1024ull * 1024ull) std::snprintf(l_pszBuf, sizeof l_pszBuf, "%.1f MB", l_u64Bytes / (1024.0 * 1024.0));
-    else std::snprintf(l_pszBuf, sizeof l_pszBuf, "%d KB", (int)((l_u64Bytes + 1023) / 1024));
-    return l_pszBuf;
-}
-
-std::string f_FileName(const std::string& l_strRel) {
-    const size_t l_nSlash = l_strRel.find_last_of('/');
-    return l_nSlash == std::string::npos ? l_strRel : l_strRel.substr(l_nSlash + 1);
-}
-
-constexpr int g_iDefaultCheckMs = 300;   // stage3d.json "fileCheckMs" missing
-
-}  // namespace
-
 // ---- Settings > Download format (docs/engine/26 §4.6) ----
 
-// ---- from game_scene_draw.cpp
-using namespace toms::game_detail;
-
-// The cache's error for a file, worded as the previews always reported it.
-static std::string f_ResourceError(const std::string& l_strFile, const toms::res::cResource& l_oR) {
-    return l_oR.f_Error() == "cannot read" ? "cannot read " + l_strFile : l_strFile + ": " + l_oR.f_Error();
-}
-
-// A preview's file comes from the command line: relative to the working folder, not to assets/media (the cache's root).
-static std::string f_FromWorkingDir(const std::string& l_strFile) {
-#if !defined(__ANDROID__)
-    if (!l_strFile.empty() && l_strFile[0] != '/' && l_strFile[0] != '\\' && !(l_strFile.size() > 1 && l_strFile[1] == ':')) {
-        std::error_code l_oEc;
-        const std::filesystem::path l_oAbs = std::filesystem::absolute(toms::f_VfsPath(l_strFile), l_oEc);
-        if (!l_oEc) return toms::f_VfsUtf8(l_oAbs);
-    }
-#endif
-    return l_strFile;
-}
-
-// ---- from game_story.cpp
-using namespace toms::game_detail;
-
 // The game's answers to talk_system's questions.
-namespace {
-class cGameTalkQuery : public toms::talk::cTalkQuery {
-public:
-    cGameTalkQuery(std::function<bool(const nlohmann::json&)> l_fnHolds, const toms::cRunStoryState& l_oRun, std::mt19937& l_oRng)
-        : m_fnHolds(std::move(l_fnHolds)), m_oRun(l_oRun), m_oRng(l_oRng) {}
-    bool f_Holds(const nlohmann::json& l_jC) const override { return m_fnHolds(l_jC); }
-    bool f_EventStarted(const std::string& l_strId) const override { return m_oRun.f_EventStarted(l_strId); }
-    bool f_EventFinished(const std::string& l_strId) const override { return m_oRun.f_EventFinished(l_strId); }
-    int f_EventCount(const std::string& l_strId) const override { return m_oRun.f_EventCount(l_strId); }
-    int f_Random(int l_iN) override { return l_iN <= 1 ? 0 : std::uniform_int_distribution<int>(0, l_iN - 1)(m_oRng); }
-private:
-    std::function<bool(const nlohmann::json&)> m_fnHolds;
-    const toms::cRunStoryState& m_oRun;
-    std::mt19937& m_oRng;
-};
-}  // namespace
 
 // ---------- NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md) ----------
 
@@ -119,43 +41,7 @@ private:
 // enum-style switch rather than a scripting hook, matching this project's existing preference
 // (see docs/design/MAIN_BATTLE_SCENE_DESIGN.md §4.4's `talent` enum / dialogue's own `action.give`
 // precedent in the design docs).
-// ---- reward events (docs/gameplay/07 phase 6) ----
-
 // ---- the start story: the weapon trial (docs/gameplay/07 phase 3) ----
-
-// ---- from game_ui.cpp
-using namespace toms::game_detail;
-
-namespace {
-
-std::string f_FmtPlayTime(int l_iSec) {
-    if (l_iSec < 0) l_iSec = 0;
-    char l_pszB[32];
-    std::snprintf(l_pszB, sizeof(l_pszB), "%02d:%02d:%02d", l_iSec / 3600, (l_iSec / 60) % 60, l_iSec % 60);
-    return l_pszB;
-}
-
-float f_Pct(float l_fNum, float l_fDen) {
-    if (l_fDen <= 0.0f) return 0.0f;
-    return std::max(0.0f, std::min(100.0f, 100.0f * l_fNum / l_fDen));
-}
-
-toms::sUiPowerBar f_PowerBar(const toms::sPowerBarParams& l_oP, const sCombatState::sAutoBar& l_oBar,
-                          const std::string& l_strPrompt, const std::string& l_strLabel) {
-    toms::sUiPowerBar l_oOut;
-    l_oOut.m_strPrompt = l_strPrompt;
-    l_oOut.m_strButtonLabel = l_strLabel;
-    l_oOut.m_bCooling = l_oBar.m_bCooling;
-    const float l_fSpan = 2.0f * l_oP.m_fRedOuter;
-    if (l_fSpan <= 0.0f) return l_oOut;
-    l_oOut.m_fRedL = l_oOut.m_fRedR = f_Pct(l_oP.m_fRedOuter - l_oP.m_fBlueOuter, l_fSpan);
-    l_oOut.m_fBlueL = l_oOut.m_fBlueR = f_Pct(l_oP.m_fBlueOuter - l_oP.m_fGreenHalf, l_fSpan);
-    l_oOut.m_fGreen = f_Pct(2.0f * l_oP.m_fGreenHalf, l_fSpan);
-    l_oOut.m_fMarker = f_Pct(l_oBar.m_fPos, l_fSpan);
-    return l_oOut;
-}
-
-}  // namespace
 
 sQuad toms::cGameArt::f_SpriteQuad(float l_fX, float l_fY, float l_fW, float l_fH, int l_iLayer, const float l_arrTint[4]) {
     sQuad l_oQ; l_oQ.m_arrRect[0]=l_fX; l_oQ.m_arrRect[1]=l_fY; l_oQ.m_arrRect[2]=l_fW; l_oQ.m_arrRect[3]=l_fH;
@@ -290,4 +176,14 @@ std::string toms::cGameArt::f_UiSprite(std::string l_strId) const {
     if (l_strId.empty()) l_strId = "coin";
     if (l_strId.size() > 4 && l_strId.compare(l_strId.size() - 4, 4, ".png") == 0) l_strId.resize(l_strId.size() - 4);
     return toms::f_RmlSpriteName(l_strId);
+}
+
+// ---- short answers (the header has only their lines: it names the types, it does not read them) ----
+
+std::string toms::cGameArt::f_PathOf(const char* l_pszKey) const { return m_upRes ? m_upRes->f_Resolve(l_pszKey) : std::string(); }
+
+std::string toms::cGameArt::f_PathFor(const char* l_pszPattern, const std::string& l_strId) const { return m_upRes ? m_upRes->f_PathFor(l_pszPattern, l_strId) : std::string(); }
+
+std::string toms::cGameArt::f_PlayerSprite() const {
+    return !m_oSettings.m_strPlayerLook.empty() && m_oSprites.m_mapIdToLayer.count(m_oSettings.m_strPlayerLook) ? m_oSettings.m_strPlayerLook : std::string("player");
 }

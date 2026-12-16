@@ -274,6 +274,7 @@ inline constexpr const char g_pszDownloadFormat[]          = "downloadFormat";
 inline constexpr const char g_pszDownloadRows[]            = "downloadRows";
 inline constexpr const char g_pszDownMs[]                  = "downMs";
 inline constexpr const char g_pszDrags[]                   = "drags";
+inline constexpr const char g_pszDrawn[]                   = "drawn";
 inline constexpr const char g_pszDrops[]                   = "drops";
 inline constexpr const char g_pszDtMs[]                 = "dtMs";
 inline constexpr const char g_pszDust[]                    = "dust";

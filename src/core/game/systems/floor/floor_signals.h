@@ -1,0 +1,24 @@
+// floor_signals.h -- the floor rules' signals on the game's bus (floor_rules.h, game_events.h).
+// Apart from its class, so a file that only sends or answers a signal does not read the whole system.
+#pragma once
+
+#include "battle_state.h"   // sEnemyInst
+#include <string>
+#include <vector>
+
+struct sEntity;
+
+namespace toms {
+
+// The floor's signals on the game's bus (game_events.h): what a step asks of the other systems; the game answers each.
+struct sFightAsked { sEnemyInst m_oEnemy; std::vector<sEnemyInst> m_vParty; };      // a monster touched: fight it (and its party)
+struct sGauntletAsked { sEnemyInst m_oBoss; std::vector<sEnemyInst> m_vGuards; };  // a boss with guards: its sequence (docs/gameplay/25)
+struct sGauntletEndAsked {};                                                       // any boss sequence under way is over
+struct sLinkedEventsAsked { const sEntity* m_pEntity = nullptr; };                 // the events linked to a thing (a door, a gate)
+struct sEventWakeAsked { std::string m_strEvent; int m_iDepth = 0; };              // an event's next one starts
+struct sDialogueAsked { std::string m_strNpc; };                                   // a dialogue file opens
+struct sStairsAsked { std::string m_strTo; bool m_bUp = false; };                  // the stairs: confirm the floor change
+struct sFightPayAsked { bool* m_pPaid = nullptr; };                                // a climb's fight costs stamina: false = not enough
+struct sHeroStepped {};                                                           // the hero walked a tile (walking gives MP back; docs/gameplay/33)
+
+}  // namespace toms

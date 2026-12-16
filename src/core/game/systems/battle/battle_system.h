@@ -4,85 +4,83 @@
 // battle data, the player and the progress object; it tells the game what happened on the bus.
 #pragma once
 
-#include "game_types.h"   // the game's types (everything game.h knew before cGame)
-#include "game_art.h"
-#include "hero_progress.h"
-#include "floor_rules.h"   // sLinkedEventsAsked
+#include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 #include "damage_formula.h"   // the hit pipeline (docs/gameplay/32 §9.4)
-#include "auto_pilot.h"   // toms::sAutoBattle (auto-play)
+
+#include <map>
+#include <memory>
+#include <random>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+#include <cstdint>
 
 namespace toms {
 
-// The battle's signals on the game's bus (game_events.h): what a fight asks of the other systems; the game answers each.
-struct sFilesNeeded { std::vector<std::string> m_vParts; bool m_bBattle = false; };   // the web: wait for these files first
-struct sArenaFightOver { bool m_bWon = false; bool* m_pTaken = nullptr; };          // the test arena: true = it takes the fight's end
-struct sArenaNextAsked {};                                                         // the test arena's next fight
-struct sClimbFightOver { bool m_bWon = false; };                                   // a climb counts the fight (docs/gameplay/27 §3.1)
-struct sClimbDied {};                                                              // a climb's hero fell: its tally
-struct sEndingAsked { std::string m_strEnding; };                                  // an ending starts
-struct sFloorAsked { std::string m_strFloor; };                                    // load this floor (fresh)
-struct sPlayerMenuCloseAsked {};                                                   // the player menu closes
+// The data cBattleSystem works on, owned by the game (or its nodes): handed in once, when the game makes it.
+struct sBattleSystemData {
+    sCombatState& m_oCs;
+    toms::sBattleTuning& m_oTuning;
+    toms::sCellRules& m_oCellRules;
+    toms::sBattleViewState& m_oBView;
+    toms::cAttackMoment& m_oAttackMoment;
+    std::mt19937& m_oMoveRng;
+    std::mt19937& m_oPlayRng;
+    toms::sScenarioState& m_oScenario;
+    sPlayer& m_oPl;
+    toms::sGameContent& m_oData;
+    toms::cTimerOwner& m_oBattleTimers;
+    toms::cLocale& m_oLocale;
+    toms::sGameSettings& m_oSettings;
+    sArena& m_oArena;
+    toms::cHeroProgress& m_oProgress;
+    toms::cOwnedGear& m_oGear;
+    std::set<int>& m_setTutorialSeen;
+    bool& m_bBattleLogToStderr;
+    sAudio& m_oAudio;
+    toms::cCombatSystem& m_oCombat;
+    toms::sMenuState& m_oMenuState;
+    toms::sMetaSaveData& m_oMeta;
+    sStage& m_oSt;
+    toms::cFloorRules& m_oFloorRules;
+    std::vector<std::pair<std::string, int>>& m_vNotifications;
+    std::map<std::string, std::string>& m_mapEntityStatus;
+    toms::cWeaponLevels& m_oWeaponLevels;
+    toms::sTowerState& m_oTower;
+    toms::cItemBook& m_oItems;
+    std::string& m_strCurStage;
+    sGauntlet& m_oGauntlet;
+    toms::cEventBus& m_oBus;
+    toms::cRunStoryState& m_oRun;
+    std::map<std::string, toms::sMissionTracker>& m_mapMissionTrackers;
+    toms::sTravelState& m_oTravel;
+    sFileGate& m_oGate;
+    cIRenderer*& m_pRen;
+    const std::shared_ptr<toms::res::cParticleRes>& m_spBattleFxFile;
+    toms::sSpecialMoveTable& m_oSpecialMoves;
+    std::unique_ptr<toms::res::cResourceManager>& m_upRes;
+    toms::cBattleNode& m_oBattle;
+    toms::cTimerQueue& m_oTimers;
+    std::mt19937& m_oShakeRng;
+    toms::cGameArt& m_oArt;
+    toms::cTitleScreen& m_oTitle;
+    const std::shared_ptr<toms::res::cAnimRes>& m_spBackdrop;
+    toms::sSpriteSheet& m_oSprites;
+    toms::sTouchPlaySettings& m_oTouchSettings;
+    std::vector<glm::vec2>& m_vDebugSymbolPoints;
+    std::vector<int>& m_vDebugSymbolTimesMs;
+    int& m_iFxGpuThresholdOverride;
 
-class cBattleSystem {
+};
+
+class cBattleSystem : private sBattleSystemData {
 public:
-    // The data it works on, owned by the game (or its nodes): handed in once, when the game makes it.
-    struct sData {
-        sCombatState& m_oCs;
-        toms::sBattleTuning& m_oTuning;
-        toms::sCellRules& m_oCellRules;
-        toms::sBattleViewState& m_oBView;
-        toms::cAttackMoment& m_oAttackMoment;
-        std::mt19937& m_oMoveRng;
-        std::mt19937& m_oPlayRng;
-        toms::sScenarioState& m_oScenario;
-        sPlayer& m_oPl;
-        toms::sGameContent& m_oData;
-        toms::cTimerOwner& m_oBattleTimers;
-        toms::cLocale& m_oLocale;
-        toms::sGameSettings& m_oSettings;
-        sArena& m_oArena;
-        toms::cHeroProgress& m_oProgress;
-        toms::cOwnedGear& m_oGear;
-        std::set<int>& m_setTutorialSeen;
-        bool& m_bBattleLogToStderr;
-        sAudio& m_oAudio;
-        toms::cCombatSystem& m_oCombat;
-        toms::sMenuState& m_oMenuState;
-        toms::sMetaSaveData& m_oMeta;
-        sStage& m_oSt;
-        toms::cFloorRules& m_oFloorRules;
-        std::vector<std::pair<std::string, int>>& m_vNotifications;
-        std::map<std::string, std::string>& m_mapEntityStatus;
-        toms::cWeaponLevels& m_oWeaponLevels;
-        toms::sTowerState& m_oTower;
-        toms::cItemBook& m_oItems;
-        std::string& m_strCurStage;
-        sGauntlet& m_oGauntlet;
-        toms::cEventBus& m_oBus;
-        toms::cRunStoryState& m_oRun;
-        std::map<std::string, toms::sMissionTracker>& m_mapMissionTrackers;
-        toms::sTravelState& m_oTravel;
-        sFileGate& m_oGate;
-        cIRenderer*& m_pRen;
-        const std::shared_ptr<toms::res::cParticleRes>& m_spBattleFxFile;
-        toms::sSpecialMoveTable& m_oSpecialMoves;
-        std::unique_ptr<toms::res::cResourceManager>& m_upRes;
-        toms::cBattleNode& m_oBattle;
-        toms::cTimerQueue& m_oTimers;
-        std::mt19937& m_oShakeRng;
-        toms::cGameArt& m_oArt;
-        toms::cTitleScreen& m_oTitle;
-        const std::shared_ptr<toms::res::cAnimRes>& m_spBackdrop;
-        toms::sSpriteSheet& m_oSprites;
-        toms::sTouchPlaySettings& m_oTouchSettings;
-        std::vector<glm::vec2>& m_vDebugSymbolPoints;
-        std::vector<int>& m_vDebugSymbolTimesMs;
-        int& m_iFxGpuThresholdOverride;
-    };
-    explicit cBattleSystem(const sData& l_oD)
-        : m_oCs(l_oD.m_oCs), m_oTuning(l_oD.m_oTuning), m_oCellRules(l_oD.m_oCellRules), m_oBView(l_oD.m_oBView), m_oAttackMoment(l_oD.m_oAttackMoment), m_oMoveRng(l_oD.m_oMoveRng), m_oPlayRng(l_oD.m_oPlayRng), m_oScenario(l_oD.m_oScenario), m_oPl(l_oD.m_oPl), m_oData(l_oD.m_oData), m_oBattleTimers(l_oD.m_oBattleTimers), m_oLocale(l_oD.m_oLocale), m_oSettings(l_oD.m_oSettings), m_oArena(l_oD.m_oArena), m_oProgress(l_oD.m_oProgress), m_oGear(l_oD.m_oGear), m_setTutorialSeen(l_oD.m_setTutorialSeen), m_bBattleLogToStderr(l_oD.m_bBattleLogToStderr), m_oAudio(l_oD.m_oAudio), m_oCombat(l_oD.m_oCombat), m_oMenuState(l_oD.m_oMenuState), m_oMeta(l_oD.m_oMeta), m_oSt(l_oD.m_oSt), m_oFloorRules(l_oD.m_oFloorRules), m_vNotifications(l_oD.m_vNotifications), m_mapEntityStatus(l_oD.m_mapEntityStatus), m_oWeaponLevels(l_oD.m_oWeaponLevels), m_oTower(l_oD.m_oTower), m_oItems(l_oD.m_oItems), m_strCurStage(l_oD.m_strCurStage), m_oGauntlet(l_oD.m_oGauntlet), m_oBus(l_oD.m_oBus), m_oRun(l_oD.m_oRun), m_mapMissionTrackers(l_oD.m_mapMissionTrackers), m_oTravel(l_oD.m_oTravel), m_oGate(l_oD.m_oGate), m_pRen(l_oD.m_pRen), m_spBattleFxFile(l_oD.m_spBattleFxFile), m_oSpecialMoves(l_oD.m_oSpecialMoves), m_upRes(l_oD.m_upRes), m_oBattle(l_oD.m_oBattle), m_oTimers(l_oD.m_oTimers), m_oShakeRng(l_oD.m_oShakeRng), m_oArt(l_oD.m_oArt), m_oTitle(l_oD.m_oTitle), m_spBackdrop(l_oD.m_spBackdrop), m_oSprites(l_oD.m_oSprites), m_oTouchSettings(l_oD.m_oTouchSettings), m_vDebugSymbolPoints(l_oD.m_vDebugSymbolPoints), m_vDebugSymbolTimesMs(l_oD.m_vDebugSymbolTimesMs), m_iFxGpuThresholdOverride(l_oD.m_iFxGpuThresholdOverride) {}
+    using sData = sBattleSystemData;
+    explicit cBattleSystem(const sData& l_oD) : sBattleSystemData(l_oD) {}
 
-    void f_StartCombat(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty = {});
+    void f_StartCombat(const sEnemyInst& l_oE);   // alone
+    void f_StartCombat(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty);
     // Battle System v2 (see CombatState's comment): each is a single instantaneous tap, safe to
     // call any time -- a no-op when combat isn't active or that specific bar is still cooling
     // down / the Super gauge isn't full, so callers (GameSession, handleTouch)
@@ -114,21 +112,19 @@ public:
     // Several monsters (docs/gameplay/13 §4.6): the target is the next (+1) / previous (-1) monster standing, or that one.
     void f_BattleCycleTarget(int l_iDir);
     void f_BattleSetTarget(int l_iFoe);
-    const std::vector<toms::sBattleEvent>& f_BattleEvents() const { return m_oCs.m_vEvents; }
+    const std::vector<toms::sBattleEvent>& f_BattleEvents() const;
     // The pace (docs/gameplay/13 §6.3): "cooldown" / "stamina" for the battles from now on (and the one running); ""
     // goes back to the weapon's or data/battle.json's. The battle editor's switch; a scenario's "battle": {"pace"}.
     void f_SetBattlePace(const std::string& l_strPace);
-    std::string f_BattlePace() const { return toms::f_PaceName(m_oCs.m_ePace); }
+    std::string f_BattlePace() const;
     // The battle editor: end the battle as won (every monster falls) / fire a monster's event now (its index in
     // enemies.json "events"). Both no-ops without a battle.
     void f_DebugForceWin();
-    bool f_BattleCellsOn() const { return m_oCs.m_bActive && m_oCs.m_bCellsOn; }
+    bool f_BattleCellsOn() const;
     // the cells on the screen: revealed, and a special attack coming (or just gone: they linger, then shrink away)
-    bool f_BattleCellsVisible() const {
-        return f_BattleCellsOn() && m_oCs.m_bCellsShown && m_oCs.m_iCellsIdleMs < m_oCellRules.m_iHideAfterMs + m_oCellRules.m_iPopMs;
-    }
+    bool f_BattleCellsVisible() const;
     // a moment when everything waits and only the monster is shown: the first danger's, or a boss's introduction
-    bool f_CellIntroOn() const { return m_oCs.m_iTravelMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iCellIntroMs > 0 || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iBossIntroFoe >= 0 || m_oCs.m_iIntroFoeFire >= 0; }
+    bool f_CellIntroOn() const;
     // A boss's introduction (the owner, 2026-11-14, Q82: "a special opening to introduce the boss (like Mega Man)"):
     // enemies.json "intro": true; battle.json feelFx "bossIntro". The fight waits; the camera goes low and close on it,
     // it poses, its particles and its sting, a banner slides in and its name types in letter by letter.
@@ -138,38 +134,29 @@ public:
     void f_StartCellIntro(int l_iFoe);
     void f_BattleMoveToCell(int l_iCell);
     void f_BattleStepCell(int l_iDx, int l_iDy);
-    bool f_FreePlayRunning() const { return m_oCs.m_oTouch.f_Running() && toms::f_IsFreePlay(m_oCs.m_oTouch.f_Type()); }
+    bool f_FreePlayRunning() const;
     void f_SetReduceEffects(bool l_bOn);
     // Settings > 3D battle (Q95): full, light (the stage without shadows or point lights: faster), off (the painted backdrop)
     void f_CycleBattle3DMode();
-    bool f_Battle3DLight() const { return m_oSettings.m_iBattle3D == 1; }
+    bool f_Battle3DLight() const;
     void f_DebugFireFoeEvent(int l_iFoe, int l_iEvent);
     // The battle editor: the ultimate's charge full now (the owner, 2026-11-25: "I want to try special attack in battle
     // editor"); G or its button then uses it. False: no battle running.
     // The battle editor's Symbols tab: its circle_symbols.json in use now (Save), and one symbol on every staff attack
     // (Try; empty points: back to the table's own picks).
-    void f_DebugSetCircleSymbols(const nlohmann::json& l_jFile) { m_oTuning.m_oCircleSymbols = toms::f_CircleSymbolsFromJson(l_jFile); }
-    void f_DebugForceCircleSymbol(const std::vector<glm::vec2>& l_vPoints, const std::vector<int>& l_vTimesMs) {
-        m_vDebugSymbolPoints = l_vPoints; m_vDebugSymbolTimesMs = l_vTimesMs;
-    }
-    bool f_DebugFillUltimate() { if (!m_oCs.m_bActive) return false; m_oCs.m_iSuperCharge = m_oRun.f_SuperMax(); return true; }
-    int f_BattleFoeCount() const { return m_oCs.m_bActive ? (int)m_oCs.m_vFoes.size() : 0; }
+    void f_DebugSetCircleSymbols(const nlohmann::json& l_jFile);
+    void f_DebugForceCircleSymbol(const std::vector<glm::vec2>& l_vPoints, const std::vector<int>& l_vTimesMs);
+    bool f_DebugFillUltimate();
+    int f_BattleFoeCount() const;
     // The battle editor: a monster's enemies.json record, edited while it fights. Every foe of that id in the running
     // battle takes the new numbers at once: HP (its current HP keeps its share), ATK, DEF, the attack interval (the
     // wind-up under way keeps how far along it is), moves, look, break points and events. No battle: nothing.
     void f_DebugUpdateMonster(const std::string& l_strId, const nlohmann::json& l_jRecord);
-    int f_BattleFoeMoveMs(int l_iFoe) const {   // the wait before its next move (the editor's check)
-        return m_oCs.m_bActive && l_iFoe >= 0 && l_iFoe < (int)m_oCs.m_vFoes.size() ? m_oCs.m_vFoes[(size_t)l_iFoe].m_iMoveMs : 0;
-    }
-    std::vector<std::string> f_BattleFoeIds() const {   // the log's names (battleEventLine)
-        std::vector<std::string> l_vV;
-        for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) l_vV.push_back(l_oF.m_oEnemy.m_strId);
-        return l_vV;
-    }
-    void f_SetBattleLogToStderr(bool l_bOn) { m_bBattleLogToStderr = l_bOn; }
-  // any overlay open (combat/dialogue/inventory/store/stage-select/stairs-confirm/title/in-game menu/ending)
-    bool f_CombatWon() const { return m_oCs.m_bWon; }
-    bool f_CombatActive() const { return m_oCs.m_bActive; }
+    int f_BattleFoeMoveMs(int l_iFoe) const;
+    std::vector<std::string> f_BattleFoeIds() const;
+    void f_SetBattleLogToStderr(bool l_bOn);
+    bool f_CombatWon() const;
+    bool f_CombatActive() const;
     // Dismisses the post-victory pause (mirrors handleTouch's existing tap-to-dismiss) -- the
     // keyboard path (Enter/Space) had no equivalent before this fix, so "press any key to
     // continue" never actually worked from a keyboard.
@@ -181,44 +168,38 @@ public:
     //   attack   a tap that hit; miss: a tap that dealt nothing (played to its end)
     //   idle     the bar recovers for the next round (and after the fight)
     // It replaces the battle screen's player picture. battleRigState(): the status shown ("" = none: no such weapon).
-    const std::string& f_BattleRigState() const { return m_oBView.m_strBattleRigState; }
+    const std::string& f_BattleRigState() const;
     bool f_BattleRigReady() const;
     // Particle emitters above this many particles run on the GPU (GameSettings::particleGpuThreshold;
     // `toms_game --fx-gpu-threshold=N` overrides it for this run without saving it).
-    int f_ParticleGpuThreshold() const { return m_iFxGpuThresholdOverride >= 0 ? m_iFxGpuThresholdOverride : m_oSettings.m_iParticleGpuThreshold; }
-    void f_OverrideParticleGpuThreshold(int l_iN) { m_iFxGpuThresholdOverride = l_iN; }
+    int f_ParticleGpuThreshold() const;
+    void f_OverrideParticleGpuThreshold(int l_iN);
     // Tests (toms_game --battle-tuning=default): the battle bars' built-in values instead of data/battle.json, so a
     // screenshot of a fight does not change whenever the tuning does.
-    void f_UseDefaultBattleTuning() { m_oTuning.m_fBarSlowScale = 1.0f; m_oTuning.m_fBarFastScale = 1.0f; m_oTuning.m_iBarCooldownMs = sCombatState::m_iBarCooldownMs;
-                                    m_oCombat.m_oRules.m_iAttackPauseMs = 450; m_oTuning.m_iHitNumberDelayMs = 180; }
-    const toms::sWeaponPlayTable& f_WeaponPlay() const { return m_oTuning.m_oWeaponPlay; }
+    void f_UseDefaultBattleTuning();
+    const toms::sWeaponPlayTable& f_WeaponPlay() const;
     // Where the battle screen's attack track shows its points, in design pixels (GameUi reads its layout each frame), so
     // the track's hint particles land on them.
-    void f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_oBView.m_vComboPointsOnScreen = std::move(l_vPts); }
+    void f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts);
     // Where the battle screen laid out the player's and the monsters' boxes (battle.rcss #player / .foe .fbox: x, y, w, h in
     // design pixels; GameUi reads them each frame): the fighters, their particles and damage numbers are placed in them.
     // An auto-play run's seed (docs/gameplay/34 §4): each fight's plays and dice come from it and the fight's number, so the
     // same run goes the same way. 0: as before (fixed in scenario tests, else new every fight).
-    void f_SetRollSeed(uint32_t l_uSeed) { m_uRollSeed = l_uSeed; m_uRollFights = 0; }
+    void f_SetRollSeed(uint32_t l_uSeed);
     // an auto-play run's saved state (run_states.h): the dice of the fights and how many fights were rolled
-    uint32_t f_RollSeed() const { return m_uRollSeed; }
-    uint32_t f_RollFights() const { return m_uRollFights; }
-    void f_SetRollFights(uint32_t l_uN) { m_uRollFights = l_uN; }
-    std::mt19937& f_DamageRng() { return m_oDamageRng; }
+    uint32_t f_RollSeed() const;
+    uint32_t f_RollFights() const;
+    void f_SetRollFights(uint32_t l_uN);
+    std::mt19937& f_DamageRng();
     // Nothing shown (a replay's jump, an offscreen auto-play run; docs/gameplay/34 §6.7): what only draws is not kept up (the
     // backdrop, its effects, the braziers, the camera's breathing). What decides the fight (its clips' events) still runs.
-    void f_SetNoVisuals(bool l_bOn) { m_bNoVisuals = l_bOn; }
+    void f_SetNoVisuals(bool l_bOn);
     // Whether the battle screen still has to lay this fight out (the plays wait for it): the host lays the UI out at once
-    bool f_WantsLayout() const { return m_oCs.m_bActive && !m_oBView.m_bBattleBoxesKnown; }
-    void f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) {
-        m_oBView.m_bBattleBoxesKnown = m_oCs.m_bActive && l_vFoes.size() >= m_oCs.m_vFoes.size();   // this battle's layout (all its monsters) is in
-        m_oBView.m_v4PlayerBox = m_oBView.m_v4UiPlayerBox = l_v4Player;
-        for (size_t l_nI = 0; l_nI < l_vFoes.size() && l_nI < (size_t)toms::g_iMaxFoes; l_nI++) m_oBView.m_arrFoeBox[l_nI] = m_oBView.m_arrUiFoeBox[l_nI] = l_vFoes[l_nI];
-        if (m_oBView.m_bBattle3DOn) f_PlaceBattle3DBoxes();   // in 3D the boxes stand on the stage's marks (only their shape is the layout's)
-    }
+    bool f_WantsLayout() const;
+    void f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes);
     // ---- the battle in 3D (docs/gameplay/21_BATTLE_3D.md): a 3D stage drawn by the host, the 2D fighters standing in it ----
     // The host can draw a 3D stage (mesh shaders, not --battle-3d=off): set once when it starts.
-    void f_SetBattle3DAllowed(bool l_bAllowed) { m_oBView.m_bBattle3DAllowed = l_bAllowed; }
+    void f_SetBattle3DAllowed(bool l_bAllowed);
     // This battle's stage (battle.json "stages3d", chosen by floor like "backdrops") while a battle is shown and 3D is
     // allowed; null: none (the painted backdrop).
     const nlohmann::json* f_Battle3DStage() const;
@@ -240,12 +221,12 @@ public:
     // The host drew the stage this frame through viewProj into the whole device (its size in pixels); the design canvas
     // sits at designInDevice (x, y, w, h in device pixels). on = false: no stage this frame.
     void f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice);
-    bool f_Battle3DOn() const { return m_oBView.m_bBattle3DOn; }
+    bool f_Battle3DOn() const;
     // The host is still loading this battle's stage: no painted backdrop meanwhile, only darkness (then the stage fades in).
-    void f_SetBattle3DComing(bool l_bComing) { m_oBView.m_bBattle3DComing = l_bComing; }
+    void f_SetBattle3DComing(bool l_bComing);
     // Where the shown fighters stand: x, y, z their feet, w the shadow's radius (metres).
     std::vector<glm::vec4> f_Battle3DShadows() const;
-    sCombatState& f_Combat() { return m_oCs; }
+    sCombatState& f_Combat();
     // Battle System v2: resolveAttackTap/resolveDefenseTap fire the instant a bar is tapped,
     // reading its current (just-frozen) position -- resolveAttackTap applies damage to the enemy
     // directly (and calls finishCombatWin on a kill); resolveDefenseTap only banks a shield, it
@@ -258,9 +239,9 @@ public:
     void f_ResolveCombo(const toms::sComboResult* l_pPlayed = nullptr);
     toms::ePlayType f_BattlePlayType() const;
     bool f_FoeReadyToFire() const;
-    int f_FoeMoveMs(const sCombatState::sFoe& l_oF, const toms::sMoveDef& l_oM) const;
+    int f_FoeMoveMs(const sBattleFoe& l_oF, const toms::sMoveDef& l_oM) const;
     // the hero's attack, its last hit's pause included: no monster strikes in it (attack_holds_foe_fire)
-    bool f_HeroAttackBusy() const { return m_oCombat.f_HeroBusy(m_oCs, f_AttackRunning()); }
+    bool f_HeroAttackBusy() const;
     // A monster's attack is on: the hero's attack bar cools down and charges on through it (combat_system.h)
     void f_StepHeroBarInFoeAttack(int l_iDtMs);
     // The damage pipeline (damage_formula.h; the owner, 2026-12-08): the hero's hit on a monster and a monster's on the
@@ -271,7 +252,7 @@ public:
     void f_PopHitRoll(const toms::sHitRoll& l_oRoll, int l_iWho);
     // The ultimate may be used now (its gauge full, the hero free to attack): its button is gray when not
     bool f_SuperUsable() const;
-    bool f_AttackRunning() const { return m_oCs.m_oCombo.f_Running() || (m_oCs.m_oTouch.f_Running() && m_oCs.m_oTouch.f_Started()); }
+    bool f_AttackRunning() const;
     glm::vec4 f_TouchArea() const;
     void f_ArmTouchPlay(bool l_bUltimate, int l_iPoints);
     toms::sTouchPlaySettings f_TouchSettingsFor(toms::ePlayType l_eType) const;
@@ -290,7 +271,7 @@ public:
     void f_UnleashFoePower(int l_iFoe);
     bool f_FoeCharging(int l_iFoe) const;
     void f_KnockDownHero();
-    bool f_HeroDown() const { return m_oCs.m_iHeroDownMs > 0; }
+    bool f_HeroDown() const;
     void f_DrawBattle3DStageFx();
     glm::vec3 f_Battle3DMark(int l_iWho) const;
     float f_Battle3DHeight(int l_iWho) const;
@@ -300,8 +281,8 @@ public:
     void f_PlayAnswerClip();
     const toms::sComboTier* f_ComboTier() const;
     void f_ComboWord();
-    bool f_FreeHit(const toms::cTouchPlay::sHit& l_oH);
-    void f_PlayHit(const toms::cTouchPlay::sHit& l_oH);
+    bool f_FreeHit(const toms::sTouchHit& l_oH);
+    void f_PlayHit(const toms::sTouchHit& l_oH);
     void f_StopOwnAttack();
     // the monsters' rhythm and the "!" (16 §4): its "!" shows; the "!" length of its move
     bool f_FoeWarning(int l_iFoe) const;
@@ -321,7 +302,6 @@ public:
     void f_EndTraining();
     void f_StepTouchPlay(int l_iDtMs);
     void f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore);
-                      // 0 .. 1, the charge built while the attack waits
     void f_ResolveDefenseTap();
     void f_ResolveEnemyClockFire(int l_iFoe);
     // ---- the battle's rules (docs/gameplay/13; battle_rules.h) ----
@@ -341,7 +321,6 @@ public:
     float f_PlayerHpPct() const;
     // A foe fell (its HP reached 0): its die clip, the log; the target moves on; the last one wins the battle.
     void f_FoeDown(int l_iFoe);
-   // enemies.json "intro": a boss
     void f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards);
     void f_EndGauntlet();
     void f_StepGauntletTravel(int l_iDtMs);
@@ -398,7 +377,7 @@ public:
     bool f_UseAttackMoment(int l_iFoe) const;
     void f_StartAttackMoment(int l_iFoe);
     void f_StepAttackMoment(int l_iDtMs);
-    bool f_MomentOn() const { return m_oAttackMoment.f_On(); }
+    bool f_MomentOn() const;
     void f_MomentUi(toms::sUiBattle& l_oB) const;
     // A monster attack's beat (docs/gameplay/27 §2): its own object, made once with the game (its rules from battle.json
     // "attackMoment" and its event set in f_SetUpAttackMoment). The game hands it the fight's facts with each call and
@@ -409,19 +388,19 @@ public:
                           const std::string& l_strImpactSound);
     void f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches);
     bool f_FoeIsBig(int l_iFoe) const;
-    void f_HitSpray(int l_iFoe, const toms::cTouchPlay::sHit& l_oH);
+    void f_HitSpray(int l_iFoe, const toms::sTouchHit& l_oH);
     void f_WandCues();
     void f_BowGather(int l_iDtMs);
-    glm::vec2 f_FighterCentre(int l_iWho) const { const glm::vec4 l_v4B = f_FighterBox(l_iWho); return {l_v4B.x + l_v4B.z * 0.5f, l_v4B.y + l_v4B.w * 0.5f}; }
-    glm::vec2 f_WeaponPoint() const { const glm::vec4 l_v4B = f_FighterBox(-1); return {l_v4B.x + l_v4B.z * 0.731f, l_v4B.y + l_v4B.w * 0.493f}; }
-    const nlohmann::json& f_FeelFx() const { return m_oTuning.m_jFeelFx; }
+    glm::vec2 f_FighterCentre(int l_iWho) const;
+    glm::vec2 f_WeaponPoint() const;
+    const nlohmann::json& f_FeelFx() const;
     // The attack track's hint (the owner 2026-10-24: the timing was hard): a point's window entered, or a point hit.
     void f_ComboHint(int l_iPoint, bool l_bHit);
-    glm::vec4 f_FighterBox(int l_iWho) const { return l_iWho < 0 ? m_oBView.m_v4PlayerBox : m_oBView.m_arrFoeBox[std::min(l_iWho, toms::g_iMaxFoes - 1)]; }
+    glm::vec4 f_FighterBox(int l_iWho) const;
     void f_UpdateBattleFx(int l_iDtMs);
     std::vector<std::string> f_CombatParts(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty) const;
     int f_FoeMoveMp(int l_iFoe, const std::string& l_strMove) const;
-    void f_InitFoeMp(sCombatState::sFoe& l_oF) const;
+    void f_InitFoeMp(sBattleFoe& l_oF) const;
     void f_StartAttackPause(bool l_bHero);
     void f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle);
     const toms::sTutorialStep* f_TutorialStepNow() const;
@@ -429,64 +408,11 @@ public:
     void f_TutorialEvent(const std::string& l_strType, int l_iWho, const std::string& l_strDetail);
 
 private:
-    sCombatState& m_oCs;
-    toms::sBattleTuning& m_oTuning;
-    toms::sCellRules& m_oCellRules;
-    toms::sBattleViewState& m_oBView;
-    toms::cAttackMoment& m_oAttackMoment;
-    std::mt19937& m_oMoveRng;
-    std::mt19937& m_oPlayRng;
-    toms::sScenarioState& m_oScenario;
-    sPlayer& m_oPl;
-    toms::sGameContent& m_oData;
-    toms::cTimerOwner& m_oBattleTimers;
-    toms::cLocale& m_oLocale;
-    toms::sGameSettings& m_oSettings;
-    sArena& m_oArena;
-    toms::cHeroProgress& m_oProgress;
-    toms::cOwnedGear& m_oGear;
-    std::set<int>& m_setTutorialSeen;
-    bool& m_bBattleLogToStderr;
-    sAudio& m_oAudio;
-    toms::cCombatSystem& m_oCombat;
     toms::cDamageFormula m_oDamage;           // its rules: battle.json "damageFormula", read as each fight starts
     std::mt19937 m_oDamageRng{20261208u};     // the dodges, crits and spreads (fixed in scenario runs, as the plays')
     bool m_bNoVisuals = false;                // f_SetNoVisuals
     uint32_t m_uRollSeed = 0;                 // an auto-play run's seed (0: none): each fight's plays and rolls from it (docs/gameplay/34 §4)
     uint32_t m_uRollFights = 0;               // fights begun since the seed was set
-    toms::sMenuState& m_oMenuState;
-    toms::sMetaSaveData& m_oMeta;
-    sStage& m_oSt;
-    toms::cFloorRules& m_oFloorRules;
-    std::vector<std::pair<std::string, int>>& m_vNotifications;
-    std::map<std::string, std::string>& m_mapEntityStatus;
-    toms::cWeaponLevels& m_oWeaponLevels;
-    toms::sTowerState& m_oTower;
-    toms::cItemBook& m_oItems;
-    std::string& m_strCurStage;
-    sGauntlet& m_oGauntlet;
-    toms::cEventBus& m_oBus;
-    toms::cRunStoryState& m_oRun;
-    std::map<std::string, toms::sMissionTracker>& m_mapMissionTrackers;
-    toms::sTravelState& m_oTravel;
-    sFileGate& m_oGate;
-    cIRenderer*& m_pRen;
-    const std::shared_ptr<toms::res::cParticleRes>& m_spBattleFxFile;
-    toms::sSpecialMoveTable& m_oSpecialMoves;
-    std::unique_ptr<toms::res::cResourceManager>& m_upRes;
-    toms::cBattleNode& m_oBattle;
-    static constexpr const char* m_pszBattleFxFile = toms::key::g_pszFxBattle;
-    toms::cTimerQueue& m_oTimers;
-    std::mt19937& m_oShakeRng;
-    toms::cGameArt& m_oArt;
-    toms::cTitleScreen& m_oTitle;
-    const std::shared_ptr<toms::res::cAnimRes>& m_spBackdrop;
-    static constexpr const char* m_pszMonsterBattleAnim = toms::key::g_pszAnimMonsterBattle;
-    toms::sSpriteSheet& m_oSprites;
-    toms::sTouchPlaySettings& m_oTouchSettings;
-    std::vector<glm::vec2>& m_vDebugSymbolPoints;
-    std::vector<int>& m_vDebugSymbolTimesMs;
-    int& m_iFxGpuThresholdOverride;
 };
 
 }  // namespace toms

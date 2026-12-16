@@ -7,7 +7,7 @@
 //
 // Pure content + pure functions, no Game dependency (the same shape as skill_system.h / hub_system.h).
 #pragma once
-#include <json.hpp>
+#include "json_fwd.h"
 #include <map>
 #include <string>
 #include <vector>

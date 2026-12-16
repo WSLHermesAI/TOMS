@@ -4,6 +4,7 @@
 #include "field_keys.h"   // toms::field
 #include "game_names.h"   // toms::behavior, toms::behavior_mode, toms::mini_map_show
 
+#include <json.hpp>
 #include <algorithm>
 #include <cstdio>
 

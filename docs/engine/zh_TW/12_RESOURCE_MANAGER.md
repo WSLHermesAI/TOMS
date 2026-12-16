@@ -567,7 +567,7 @@ GameBaseObject : Node                 （在樓層的樹裡：階層面板會顯
 
 ### 4.11 樓層以批次繪製（擁有者的要求，2026-10-17）
 
-目前一幀怎麼畫：所有 quad 放進同一個清單，算圖器（[bgfx_renderer.cpp](../../../src/engine/src/bgfx_renderer.cpp)）
+目前一幀怎麼畫：所有 quad 放進同一個清單，算圖器（[bgfx_renderer.cpp](../../../src/engine/src/bgfx_renderer/bgfx_renderer.cpp)）
 對每一段貼圖與混色相同的 quad 發出一次 draw call。F3 HUD 會顯示次數。所以 draw call 數就是繪製順序中貼圖或混色
 改變的次數。目前在一層樓上：
 - **兩張貼圖輪流使用。**遊戲圖集（214×178）與 `fx.atlas`（126×170）是兩張不同的貼圖。怪物待機動畫與開門動畫兩者都用

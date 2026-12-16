@@ -4,6 +4,7 @@
 #include "field_keys.h"   // toms::field
 #include "game_names.h"   // toms::walk_action
 
+#include <json.hpp>
 #include <algorithm>
 
 namespace toms {

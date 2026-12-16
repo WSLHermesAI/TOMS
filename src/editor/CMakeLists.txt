@@ -19,11 +19,20 @@ set_source_files_properties(src/bgfx_viewport.cpp PROPERTIES COMPILE_DEFINITIONS
 add_executable(ui_editor
     src/uied_main.cpp
     src/uied_window.h src/uied_window.cpp
+    # uied_window/: the window's files, inspector, hint
+    src/uied_window/cursor_hint.h src/uied_window/cursor_hint.cpp
+    src/uied_window/window_build.cpp
+    src/uied_window/window_files.cpp
+    src/uied_window/window_inspect.cpp
     src/uied_logic.h src/uied_logic.cpp
     src/uied_code_edit.h src/uied_code_edit.cpp
     src/bgfx_viewport.h src/bgfx_viewport.cpp)
 toms_target_defaults(ui_editor)
 set_source_files_properties(src/uied_main.cpp src/uied_window.cpp
+    src/uied_window/cursor_hint.cpp
+    src/uied_window/window_build.cpp
+    src/uied_window/window_files.cpp
+    src/uied_window/window_inspect.cpp
     TARGET_DIRECTORY ui_editor PROPERTIES COMPILE_DEFINITIONS QT_NO_EMIT)
 target_include_directories(ui_editor PRIVATE src ${CMAKE_SOURCE_DIR}/src/engine/src)
 target_link_libraries(ui_editor PRIVATE Qt6::Widgets toms_game_host studio_common)
@@ -35,12 +44,58 @@ set_target_properties(ui_editor PROPERTIES
 add_executable(battle_editor
     src/bed_main.cpp
     src/bed_window.h src/bed_window.cpp
+    # bed_window/: each part of the window its own object
+    src/bed_window/aspect_box.h
+    src/bed_window/battle_bar.h src/bed_window/battle_bar.cpp
+    src/bed_window/battle_data.h src/bed_window/battle_data.cpp
+    src/bed_window/events_tab.h src/bed_window/events_tab.cpp
+    src/bed_window/growth_calculator.h src/bed_window/growth_calculator.cpp
+    src/bed_window/monster_list.h src/bed_window/monster_list.cpp
+    src/bed_window/monster_tab.h src/bed_window/monster_tab.cpp
+    src/bed_window/player_tab.h src/bed_window/player_tab.cpp
+    src/bed_window/scenarios_tab.h src/bed_window/scenarios_tab.cpp
+    src/bed_window/setups_bar.h src/bed_window/setups_bar.cpp
+    src/bed_window/weapon_tab.h src/bed_window/weapon_tab.cpp
     src/bed_logic.h src/bed_logic.cpp
+    src/bed_text.h src/bed_text.cpp
     src/bed_symbols.h src/bed_symbols.cpp   # the Symbols tab: the staff's circles as symbols (docs/gameplay/22 §5.1)
+    # bed_symbols/: its widgets and its picture
+    src/bed_symbols/symbol_build.cpp
+    src/bed_symbols/symbol_canvas.h src/bed_symbols/symbol_canvas.cpp
     src/bed_play_tools.h src/bed_play_tools.cpp   # Replay, Tuning (F9), Auto-play (F7) tabs (docs/gameplay/34 §6.6)
+    # bed_play_tools/: each tab its own object
+    src/bed_play_tools/auto_play_results.cpp
+    src/bed_play_tools/auto_play_steps.cpp
+    src/bed_play_tools/auto_play_tab.h src/bed_play_tools/auto_play_tab.cpp
+    src/bed_play_tools/play_helpers.h
+    src/bed_play_tools/replay_bar.h src/bed_play_tools/replay_bar.cpp
+    src/bed_play_tools/replay_tab.h src/bed_play_tools/replay_tab.cpp
+    src/bed_play_tools/tuning_tab.h src/bed_play_tools/tuning_tab.cpp
+    src/bed_auto_parts.h src/bed_auto_parts.cpp   # the Auto-play tab's player a run, and its report of the ticked runs
+    src/bed_run_logs.h src/bed_run_logs.cpp   # each started run's simple log, live
+    src/bed_auto_tab_test.cpp   # --auto-tab-test
     src/bgfx_viewport.h src/bgfx_viewport.cpp)
 toms_target_defaults(battle_editor)
 set_source_files_properties(src/bed_main.cpp src/bed_window.cpp src/bed_symbols.cpp src/bed_play_tools.cpp
+    src/bed_auto_parts.cpp src/bed_run_logs.cpp src/bed_auto_tab_test.cpp src/bed_text.cpp
+    src/bed_window/battle_bar.cpp
+    src/bed_window/battle_data.cpp
+    src/bed_window/events_tab.cpp
+    src/bed_window/growth_calculator.cpp
+    src/bed_window/monster_list.cpp
+    src/bed_window/monster_tab.cpp
+    src/bed_window/player_tab.cpp
+    src/bed_window/scenarios_tab.cpp
+    src/bed_window/setups_bar.cpp
+    src/bed_window/weapon_tab.cpp
+    src/bed_symbols/symbol_build.cpp
+    src/bed_symbols/symbol_canvas.cpp
+    src/bed_play_tools/auto_play_results.cpp
+    src/bed_play_tools/auto_play_steps.cpp
+    src/bed_play_tools/auto_play_tab.cpp
+    src/bed_play_tools/replay_bar.cpp
+    src/bed_play_tools/replay_tab.cpp
+    src/bed_play_tools/tuning_tab.cpp
     TARGET_DIRECTORY battle_editor PROPERTIES COMPILE_DEFINITIONS QT_NO_EMIT)
 target_include_directories(battle_editor PRIVATE src ${CMAKE_SOURCE_DIR}/src/engine/src ${TOMS_THIRD_PARTY_DIR}/json)
 target_link_libraries(battle_editor PRIVATE Qt6::Widgets toms_game_host studio_common)
@@ -56,6 +111,9 @@ if(TOMS_BUILD_TESTS)
     # the calculator, the setups, the files written back, the window's lists -- no GPU
     add_test(NAME battle_editor.selftest COMMAND battle_editor -platform offscreen --selftest)
     set_tests_properties(battle_editor.selftest PROPERTIES LABELS "unit;studio" TIMEOUT 60)
+    # the Auto-play tab by clicks, with made-up runs (docs/gameplay/34 §6.6) -- no GPU
+    add_test(NAME battle_editor.auto_tab COMMAND battle_editor -platform offscreen --muted --auto-tab-test)
+    set_tests_properties(battle_editor.auto_tab PROPERTIES LABELS "unit;studio" TIMEOUT 60)
     # with a GPU: three monsters, ▶ Battle, the log, Win now
     add_test(NAME smoke.battle_editor COMMAND battle_editor "--smoke=${CMAKE_BINARY_DIR}/test-run/battle_editor_smoke.png")
     set_tests_properties(smoke.battle_editor PROPERTIES LABELS "smoke" TIMEOUT 120)

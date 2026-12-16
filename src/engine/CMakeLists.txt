@@ -166,11 +166,16 @@ set_target_properties(toms_imgui PROPERTIES FOLDER "third_party")
 
 # ---- toms_bgfx ----
 add_library(toms_bgfx STATIC
-    src/bgfx_renderer.h   src/bgfx_renderer.cpp
+    src/bgfx_renderer.h   src/bgfx_renderer/bgfx_renderer.cpp
+    src/bgfx_renderer/sprite_vertex.h src/bgfx_renderer/sprite_vertex.cpp src/bgfx_renderer/renderer_textures.cpp
+    src/bgfx_renderer/renderer_sprites.cpp src/bgfx_renderer/renderer_meshes.cpp
+    src/bgfx_renderer/renderer_gpu_particles.cpp src/bgfx_renderer/renderer_layers.cpp
+    src/bgfx_renderer/world_groups.h src/bgfx_renderer/world_groups.cpp
     src/bgfx_host.h       src/bgfx_host.cpp
     src/imgui_bgfx.h      src/imgui_bgfx.cpp
     src/embedded_shaders.h src/embedded_shaders.cpp
-    src/gltf_renderer.h   src/gltf_renderer.cpp
+    src/gltf_renderer.h   src/gltf_renderer/gltf_renderer_parts.h src/gltf_renderer/gltf_renderer.cpp
+    src/gltf_renderer/gltf_gpu.cpp src/gltf_renderer/gltf_frame.cpp src/gltf_renderer/gltf_draw.cpp
     src/ocean_renderer.h  src/ocean_renderer.cpp
     ${TOMS_VS_FILES} ${TOMS_FS_FILES} ${TOMS_CS_FILES} ${TOMS_WGSL_FILES} ${TOMS_MESH_VS_FILES} ${TOMS_MESH_FS_FILES} ${TOMS_OCEAN_VS_FILES} ${TOMS_OCEAN_FS_FILES}
     shaders/varying.def.sc shaders/varying_mesh.def.sc shaders/mesh_common.sh

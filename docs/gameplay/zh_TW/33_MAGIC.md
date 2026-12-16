@@ -173,7 +173,7 @@ types of magic has 5 levels ... magic attack effect from player attack monster a
 | 資料 | `assets/data/magic.json`，由 `tools/make_magic.py` 產生：規則、屬性、咒文、施法演出、怪物招式。同一個腳本也寫 `magic.*` 文字（6 種語言）和怪物的 `"magic"` 行。改完再跑一次，然後跑 `tools/make_text_keys.py`。 |
 | 規則物件 | `toms::cMagicBook`（`systems/battle/magic_book.h`）：載入、學會、最大 MP、傷害、抗性、中毒、選招。單元測試 `unit.magic_book_test`。 |
 | 戰鬥 | `battle_system_magic.cpp`（`cBattleSystem`）：魔法書、咒文命中、怪物咒文、中毒。掛在 `battle_system_skills.cpp`（結尾的咒文傷害、命中、從主角飛出）和 `battle_system_foes.cpp` / `battle_system_fx.cpp`（怪物的咒文）。 |
-| 介面 | `game_ui_system_magic.cpp`（`cGameUi`）、`battle.rml` / `battle.rcss`（`#magic-btn`、`#player-mp`、`#magic-book`）。 |
+| 介面 | `game_ui_system/battle_ui_controls.cpp`（`cBattleUi`）、`battle.rml` / `battle.rcss`（`#magic-btn`、`#player-mp`、`#magic-book`）。 |
 | 主角 | `cHeroProgress`（MP、升級回滿與學會提示）；走路回復靠樓層的 `sHeroStepped` 訊號。 |
 | MP 回復 | `make_magic.py` 也寫藥水和泉水（`items.json`）、商店那一行（`store.json`）、施法怪物的掉落和兩張圖（`art_raw/sprites/`；之後跑 `atlaspack refs ... --import new` 和 `build --all-variants`）。踩泉水：`cItemObject::f_OnTouch`（`map_objects.cpp`）；`"restoreMp"`：`story_system.cpp`。 |
 | 情境測試 | `magic_cast_thunder`：Lv 40，魔法 → 雷 → 雷槍，畫出閃電，2 擊，MP 127 → 119。`magic_foe_poison`：毒菇怪施放腐花綻放，主角中毒扣 3 次。`magic_mana_spring`：撿起藥水，踩泉水 MP 2 → 37。`magic_walk_mp_staff` / `_bow`：走 11 步，拿法杖回 1 MP，拿弓不回。 |

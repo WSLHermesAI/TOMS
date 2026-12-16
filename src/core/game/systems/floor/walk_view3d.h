@@ -4,55 +4,58 @@
 // game and handed the floor, the walk's state, the art and the floor's rules; the game's frame calls it.
 #pragma once
 
-#include "game_types.h"   // the game's types (everything game.h knew before cGame)
-#include "game_art.h"
-#include "overlays.h"
-#include "floor_rules.h"
+#include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
+
+#include <functional>
+#include <string>
+#include <vector>
+#include <cstdint>
 
 namespace toms {
 
-class cWalkView3D {
-public:
-    // The data it works on, owned by the game (or its nodes): handed in once, when the game makes it.
-    struct sData {
-        sStage& m_oSt;
-        toms::cGameArt& m_oArt;
-        cIRenderer*& m_pRen;
-        toms::cHeroMover& m_oMover;
-        toms::cFloorRules& m_oFloorRules;
-        toms::sStage3DView& m_oS3;
-        toms::sWalkState& m_oWalk;
-        toms::sGameContent& m_oData;
-        toms::cMiniMap& m_oMiniMap;
-        toms::cGameplayDebug& m_oGameplayDebug;
-        sAudio& m_oAudio;
-        toms::cFpPad& m_oFpPad;
-        toms::cOverlays& m_oOverlays;
-        sFileGate& m_oGate;
-        toms::sGameSettings& m_oSettings;
-        toms::cLocale& m_oLocale;
-        bool& m_bPhone;
-        toms::cTitleScreen& m_oTitle;
-        int& m_iHideMask;
-        sCombatState& m_oCs;
-        toms::sDialogueState& m_oDlg;
-        sPlayer& m_oPl;
-        const float& m_fWalk3DTile;
-        cMapFloor& m_oFloor;
-        toms::cOwnedGear& m_oGear;
-        toms::sBattleViewState& m_oBView;
-        toms::cStageNode::tSeen& m_mapFogSeen;
-        toms::cStageNode::tWidths& m_mapFogSeenWidth;
-        toms::cStageNode::tSeen& m_mapWalked;
-        toms::cStageNode::tWidths& m_mapWalkedWidth;
-        toms::sSaveState& m_oSave;
-        bool& m_bPerfShown;
-        toms::sScenarioState& m_oScenario;
-    };
-    explicit cWalkView3D(const sData& l_oD)
-        : m_oSt(l_oD.m_oSt), m_oArt(l_oD.m_oArt), m_pRen(l_oD.m_pRen), m_oMover(l_oD.m_oMover), m_oFloorRules(l_oD.m_oFloorRules), m_oS3(l_oD.m_oS3), m_oWalk(l_oD.m_oWalk), m_oData(l_oD.m_oData), m_oMiniMap(l_oD.m_oMiniMap), m_oGameplayDebug(l_oD.m_oGameplayDebug), m_oAudio(l_oD.m_oAudio), m_oFpPad(l_oD.m_oFpPad), m_oOverlays(l_oD.m_oOverlays), m_oGate(l_oD.m_oGate), m_oSettings(l_oD.m_oSettings), m_oLocale(l_oD.m_oLocale), m_bPhone(l_oD.m_bPhone), m_oTitle(l_oD.m_oTitle), m_iHideMask(l_oD.m_iHideMask), m_oCs(l_oD.m_oCs), m_oDlg(l_oD.m_oDlg), m_oPl(l_oD.m_oPl), m_fWalk3DTile(l_oD.m_fWalk3DTile), m_oFloor(l_oD.m_oFloor), m_oGear(l_oD.m_oGear), m_oBView(l_oD.m_oBView), m_mapFogSeen(l_oD.m_mapFogSeen), m_mapFogSeenWidth(l_oD.m_mapFogSeenWidth), m_mapWalked(l_oD.m_mapWalked), m_mapWalkedWidth(l_oD.m_mapWalkedWidth), m_oSave(l_oD.m_oSave), m_bPerfShown(l_oD.m_bPerfShown), m_oScenario(l_oD.m_oScenario) {}
+// The data cWalkView3D works on, owned by the game (or its nodes): handed in once, when the game makes it.
+struct sWalkView3DData {
+    sStage& m_oSt;
+    toms::cGameArt& m_oArt;
+    cIRenderer*& m_pRen;
+    toms::cHeroMover& m_oMover;
+    toms::cFloorRules& m_oFloorRules;
+    toms::sStage3DView& m_oS3;
+    toms::sWalkState& m_oWalk;
+    toms::sGameContent& m_oData;
+    toms::cMiniMap& m_oMiniMap;
+    toms::cGameplayDebug& m_oGameplayDebug;
+    sAudio& m_oAudio;
+    toms::cFpPad& m_oFpPad;
+    toms::cOverlays& m_oOverlays;
+    sFileGate& m_oGate;
+    toms::sGameSettings& m_oSettings;
+    toms::cLocale& m_oLocale;
+    bool& m_bPhone;
+    toms::cTitleScreen& m_oTitle;
+    int& m_iHideMask;
+    sCombatState& m_oCs;
+    toms::sDialogueState& m_oDlg;
+    sPlayer& m_oPl;
+    const float m_fWalk3DTile;   // the number itself: a reference to a constexpr can end up at a dead copy of it
+    cMapFloor& m_oFloor;
+    toms::cOwnedGear& m_oGear;
+    toms::sBattleViewState& m_oBView;
+    toms::tSeenTiles& m_mapFogSeen;
+    toms::tSeenWidths& m_mapFogSeenWidth;
+    toms::tSeenTiles& m_mapWalked;
+    toms::tSeenWidths& m_mapWalkedWidth;
+    toms::sSaveState& m_oSave;
+    bool& m_bPerfShown;
+    toms::sScenarioState& m_oScenario;
 
-          // on a 3D stage, the renderer can place sprites in it, and the stage wants that
+};
+
+class cWalkView3D : private sWalkView3DData {
+public:
+    using sData = sWalkView3DData;
+    explicit cWalkView3D(const sData& l_oD) : sWalkView3DData(l_oD) {}
+
     // ---- walking a floor in 3D (docs/gameplay/24_STAGE_3D.md): the floor's model (its walls and ground, made from the
     // tile map) drawn by the host with the battle stage's renderer, the map's sprites standing in it, the camera following ----
     // The floor's stage for the host's BattleStage (data/stage3d.json: its walls made into a model from the tile map,
@@ -93,16 +96,11 @@ public:
     // data/keymap.json: the key names of one action of a section ("walk", "forward" -> "up", "w", "kp8").
     std::vector<std::string> f_KeysOf(const char* l_pszSection, const char* l_pszAction) const;
     void f_DrawGameplayDebug();
-                  // battle.json "gauntlet" "step": from one monster's place to the next
-                // a boss before its banner: 0 lit .. 1 black (bossIntro "dark")                         // the monsters still to come, standing further on (dark)
-   // true: the battle was won
-                          // the player's setting, or a scenario's (17 I10)
-                            // Settings: the next of battle.json "battleSpeeds"
     void f_CycleViewScale();
     void f_CycleGfx(int l_iOption);
     std::string f_GfxRowText(int l_iOption) const;
     // the player's setting, or a scenario's ("viewScale", 1 by default: a test never depends on the setting)
-    float f_ViewScale() const { return m_oScenario.m_fScenarioViewScale > 0.0f ? m_oScenario.m_fScenarioViewScale : m_oSettings.m_fViewScale; }
+    float f_ViewScale() const;
     // A clip at time t placed on a map rect: its (0, 0) on the rect's bottom centre, scaled so a sprite of
     // spriteW x spriteH pixels fills the rect. False = nothing drawn.
     bool f_DrawClipInRect(const toms::anim::sClip& l_oClip, float l_fT, const toms::anim::sAtlasSet& l_oSet, float l_fX, float l_fY, float l_fW, float l_fH,
@@ -117,7 +115,7 @@ public:
     // into the json each frame copied whole objects for every sprite (docs/engine/25_PERFORMANCE.md)
     // (stage3d.json read once: toms::sStage3DView, the stage node's; m_oS3 below)
     void f_LoadStage3DView();
-    int f_FogSeenWidth(const std::string& l_strId) const { auto l_itIt = m_mapFogSeenWidth.find(l_strId); return l_itIt == m_mapFogSeenWidth.end() ? 0 : l_itIt->second; }
+    int f_FogSeenWidth(const std::string& l_strId) const;
     // The tiles the hero has stood on, a floor each (the mini map shows them green: where he has been; saved: "walked")
     std::vector<uint8_t>& f_WalkedOfFloor();
     void f_MarkWalked();
@@ -152,7 +150,7 @@ public:
     // event, which keeps the range in settings.json at once and plays the click (f_LoadStage3D sets it).
     toms::sMiniMapFrame f_MiniMapFrame();
     // A monster a taken quest wants beaten ("defeat", docs/gameplay/34 §8): asked of the story system, given by the game
-    void f_SetQuestTargetAsk(std::function<bool(const std::string&)> l_fn) { m_fnQuestTarget = std::move(l_fn); }
+    void f_SetQuestTargetAsk(std::function<bool(const std::string&)> l_fn);
     // The first-person view's arrows on the screen (docs/gameplay/29 §1): its own object, made once with the game (its
     // size from stage3d.json "firstPerson" "pad", f_LoadStage3D, which also sets its step and turn events). The game
     // hands it the screen (f_FpPadScreen) with each press and draw.
@@ -161,39 +159,6 @@ public:
 
 private:
     std::function<bool(const std::string&)> m_fnQuestTarget;
-    sStage& m_oSt;
-    toms::cGameArt& m_oArt;
-    cIRenderer*& m_pRen;
-    toms::cHeroMover& m_oMover;
-    toms::cFloorRules& m_oFloorRules;
-    toms::sStage3DView& m_oS3;
-    toms::sWalkState& m_oWalk;
-    toms::sGameContent& m_oData;
-    toms::cMiniMap& m_oMiniMap;
-    toms::cGameplayDebug& m_oGameplayDebug;
-    sAudio& m_oAudio;
-    toms::cFpPad& m_oFpPad;
-    toms::cOverlays& m_oOverlays;
-    sFileGate& m_oGate;
-    toms::sGameSettings& m_oSettings;
-    toms::cLocale& m_oLocale;
-    bool& m_bPhone;
-    toms::cTitleScreen& m_oTitle;
-    int& m_iHideMask;
-    sCombatState& m_oCs;
-    toms::sDialogueState& m_oDlg;
-    sPlayer& m_oPl;
-    const float& m_fWalk3DTile;
-    cMapFloor& m_oFloor;
-    toms::cOwnedGear& m_oGear;
-    toms::sBattleViewState& m_oBView;
-    toms::cStageNode::tSeen& m_mapFogSeen;
-    toms::cStageNode::tWidths& m_mapFogSeenWidth;
-    toms::cStageNode::tSeen& m_mapWalked;
-    toms::cStageNode::tWidths& m_mapWalkedWidth;
-    toms::sSaveState& m_oSave;
-    bool& m_bPerfShown;
-    toms::sScenarioState& m_oScenario;
 };
 
 }  // namespace toms

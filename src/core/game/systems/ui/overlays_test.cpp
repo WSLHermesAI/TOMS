@@ -2,6 +2,16 @@
 // the states it is handed, made here, opened and closed one by one. Exits 0 on success.
 #include "overlays.h"
 
+#include "battle_state.h"
+#include "dialogue_state.h"
+#include "main_screen_node.h"
+#include "menu_state.h"
+#include "mini_game_state.h"
+#include "shop_state.h"
+#include "title_screen.h"
+#include "tower_state.h"
+#include "travel_state.h"
+
 #include <cstdio>
 #include <string>
 

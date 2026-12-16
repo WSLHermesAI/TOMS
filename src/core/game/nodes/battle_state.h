@@ -45,6 +45,45 @@ struct sEnemyInst : public cTrackable {
     TOMS_OBJECT(EnemyInst)
 };
 
+// The battle's monsters (docs/gameplay/13 §4.6; the owner 2026-10-25: one to three): [0] the lead (the map's
+// monster, whose tile a win clears), then its party. Each has its own HP and its own attack clock.
+// Its attack clock (m_iClockMs, m_iMoveMs, m_iPowerMs, m_iStaggerMs, m_iVolleyHit / m_iVolleyMs) is a toms::FoeClock:
+// toms::CombatSystem steps it (combat_system.h).
+struct sBattleFoe : public toms::sFoeClock {
+    sEnemyInst m_oEnemy;
+    int m_iHp = 0;
+    // Its next move (docs/gameplay/13 §6.1): shown over it with the time left (its intent).
+    std::string m_strMove = toms::move_kind::g_pszStrike;
+    uint32_t m_uDanger = 0u;         // the cells its coming hit covers, lit (battle_cells.h); 0: not yet
+    // A special attack's wind-up (battle.json feelFx "specialAttack", when its danger cells light): first its power-up
+    // (the "power" clip, the camera on it; its clock waits powerMs), then it charges (the "charge" clip, energy drawn
+    // in) until the hit, which goes off with a burst and its shout (f_UnleashFoePower).
+    // What it started is bound to it (CLAUDE.md "Battle effects belong to their monster"): its particle emitters
+    // (f_PlayBattleFx with it: its power-up, charge and release, its cast, its look's) and its sounds (f_PlayFoeSound).
+    // When it falls each is checked (f_FoeEffectsOnDeath, battle.json "onFoeDeath"): stopped at once, faded, or kept
+    // playing to its end. (Its animation is its rig's: it plays "die".)
+    struct sOwnedFx { std::string m_strName; toms::fx::cEffectInstance m_oFx; };
+    struct sOwnedSound { uint32_t m_uId = 0; std::string m_strKey; };
+    std::vector<sOwnedFx> m_vFx;
+    std::vector<sOwnedSound> m_vSounds;
+    bool m_bPowered = false;         // powering up or charging: its next hit is the special one
+    int m_iChargeFxMs = 0;           // the next charge particles
+    float m_fStaggerDamage = 1.0f;   // while stunned (FoeClock::m_iStaggerMs), hits on it do this much more
+    bool m_bBroken = false;          // the stun came from its break gauge (the intent shows "Broken!")
+    float m_fBreakGauge = 0.0f;      // matched points so far (13 §6.4)
+    toms::sMonsterMpRules m_oMp;      // its MP's rules (battle.json monsterMp, its own "mp" over them)
+    float m_fMp = 0.0f;              // its MP now: a move costing more is left out of its roll (f_ChooseFoeMove)
+    float m_fAtkMul = 1.0f, m_fDefMul = 1.0f, m_fIntervalMul = 1.0f;   // monster events' stat changes
+    int m_iAttacks = 0;              // its attacks so far (the "attacks" event)
+    bool m_bFled = false;            // left the battle (no reward for it)
+    std::vector<toms::sMonsterEvent> m_vEvents;
+    float m_fGuardShare = -1.0f;     // a special guard play's result for the hit waiting on it (-1: none played)
+    // Poisoned by the hero's spell (docs/gameplay/33 §5): a tick every magic.json poison.tickMs, so many left
+    const toms::sSpellDef* m_pPoison = nullptr;
+    int m_iPoisonTicks = 0, m_iPoisonMs = 0;
+    bool f_Down() const { return m_iHp <= 0; }
+};
+
 // Battle System v2 (docs/design/BATTLE_SYSTEM_V2_PROPOSALS.md): replaces the old strictly-alternating
 // "Attack Bar then Defense Bar, press-and-hold-to-charge" round with three real-time clocks
 // running simultaneously and independently for the whole fight:
@@ -71,44 +110,7 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
     };
     static constexpr int m_iBarCooldownMs = 1500;   // default for data/battle.json "bar_cooldown_ms"
 
-    // The battle's monsters (docs/gameplay/13 §4.6; the owner 2026-10-25: one to three): [0] the lead (the map's
-    // monster, whose tile a win clears), then its party. Each has its own HP and its own attack clock.
-    // Its attack clock (m_iClockMs, m_iMoveMs, m_iPowerMs, m_iStaggerMs, m_iVolleyHit / m_iVolleyMs) is a toms::FoeClock:
-    // toms::CombatSystem steps it (combat_system.h).
-    struct sFoe : public toms::sFoeClock {
-        sEnemyInst m_oEnemy;
-        int m_iHp = 0;
-        // Its next move (docs/gameplay/13 §6.1): shown over it with the time left (its intent).
-        std::string m_strMove = toms::move_kind::g_pszStrike;
-        uint32_t m_uDanger = 0u;         // the cells its coming hit covers, lit (battle_cells.h); 0: not yet
-        // A special attack's wind-up (battle.json feelFx "specialAttack", when its danger cells light): first its power-up
-        // (the "power" clip, the camera on it; its clock waits powerMs), then it charges (the "charge" clip, energy drawn
-        // in) until the hit, which goes off with a burst and its shout (f_UnleashFoePower).
-        // What it started is bound to it (CLAUDE.md "Battle effects belong to their monster"): its particle emitters
-        // (f_PlayBattleFx with it: its power-up, charge and release, its cast, its look's) and its sounds (f_PlayFoeSound).
-        // When it falls each is checked (f_FoeEffectsOnDeath, battle.json "onFoeDeath"): stopped at once, faded, or kept
-        // playing to its end. (Its animation is its rig's: it plays "die".)
-        struct sOwnedFx { std::string m_strName; toms::fx::cEffectInstance m_oFx; };
-        struct sOwnedSound { uint32_t m_uId = 0; std::string m_strKey; };
-        std::vector<sOwnedFx> m_vFx;
-        std::vector<sOwnedSound> m_vSounds;
-        bool m_bPowered = false;         // powering up or charging: its next hit is the special one
-        int m_iChargeFxMs = 0;           // the next charge particles
-        float m_fStaggerDamage = 1.0f;   // while stunned (FoeClock::m_iStaggerMs), hits on it do this much more
-        bool m_bBroken = false;          // the stun came from its break gauge (the intent shows "Broken!")
-        float m_fBreakGauge = 0.0f;      // matched points so far (13 §6.4)
-        toms::sMonsterMpRules m_oMp;      // its MP's rules (battle.json monsterMp, its own "mp" over them)
-        float m_fMp = 0.0f;              // its MP now: a move costing more is left out of its roll (f_ChooseFoeMove)
-        float m_fAtkMul = 1.0f, m_fDefMul = 1.0f, m_fIntervalMul = 1.0f;   // monster events' stat changes
-        int m_iAttacks = 0;              // its attacks so far (the "attacks" event)
-        bool m_bFled = false;            // left the battle (no reward for it)
-        std::vector<toms::sMonsterEvent> m_vEvents;
-        float m_fGuardShare = -1.0f;     // a special guard play's result for the hit waiting on it (-1: none played)
-        // Poisoned by the hero's spell (docs/gameplay/33 §5): a tick every magic.json poison.tickMs, so many left
-        const toms::sSpellDef* m_pPoison = nullptr;
-        int m_iPoisonTicks = 0, m_iPoisonMs = 0;
-        bool f_Down() const { return m_iHp <= 0; }
-    };
+    using sFoe = sBattleFoe;   // a monster of the battle (above)
     std::vector<sFoe> m_vFoes;
     int m_iTarget = 0;            // the foe the player's attacks go to (tap a monster, or Left / Right)
     int m_iPlayerHP = 0;

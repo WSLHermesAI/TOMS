@@ -6,6 +6,6 @@
     "frames": 30
   },
   "expect": {
-    "walk3d": true
+    "walk3d": true, "drawn": { "monster": 1, "item": 1 }
   }
 }

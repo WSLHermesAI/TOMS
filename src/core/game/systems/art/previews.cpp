@@ -1,16 +1,30 @@
 // previews.cpp -- see previews.h.
 #include "previews.h"
-#include "perf.h"   // toms::perf: the performance checker (F4)
-#include "field_keys.h"    // toms::field: every data field by its constant
-#include "game_internal.h"
-#include <stb_image.h>   // declarations only (game_assets.cpp has the implementation)
+
+#include "anim_clip.h"
+#include "anim_player.h"
+#include "atlas_file.h"
+#include "battle_system.h"
+#include "game_art.h"
+#include "particle_fx.h"
+#include "preview_state.h"
+#include "render_iface.h"
+#include "resource.h"
+#include "resource_types.h"
+#include "sprite_sheet.h"
+#include "vfs.h"
+
+#include "imgui.h"
+#include <glm/glm.hpp>
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <filesystem>
 #include <memory>
-
-// ---- from game_scene_draw.cpp
-using namespace toms::game_detail;
+#include <string>
 
 // The cache's error for a file, worded as the previews always reported it.
 static std::string f_ResourceError(const std::string& l_strFile, const toms::res::cResource& l_oR) {
@@ -233,3 +247,19 @@ void toms::cPreviews::f_DrawStylingSpikeBackdrop() {
     l_oInner.m_arrTint[0]=0.10f; l_oInner.m_arrTint[1]=0.09f; l_oInner.m_arrTint[2]=0.16f; l_oInner.m_arrTint[3]=0.96f;
     m_pRen->f_DrawSprite(l_oInner);
 }
+
+// ---- short answers (the header has only their lines: it names the types, it does not read them) ----
+
+void toms::cPreviews::f_SetPreviewCharacter(const std::string& l_strSprite) { m_oPreviews.m_strPreviewCharacter = l_strSprite; }
+
+void toms::cPreviews::f_SetPreviewHeld(const std::string& l_strFile) { m_oPreviews.m_strPreviewHeldFile = l_strFile; }
+
+void toms::cPreviews::f_SetPreviewCrowd(int l_iN) { m_oPreviews.m_iPreviewCrowdN = l_iN; }
+
+double toms::cPreviews::f_PreviewDrawMs() const { return m_oPreviews.m_dPreviewDrawMs; }
+
+int toms::cPreviews::f_PreviewFxLive() const { return m_oPreviews.m_oPreviewFx.f_LiveCount(); }
+
+int toms::cPreviews::f_PreviewFxGpuEmitters() const { return m_oPreviews.m_oPreviewFx.f_GpuEmitters(); }
+
+int toms::cPreviews::f_PreviewFxEmitters() const { return m_oPreviews.m_oPreviewFx.f_Effect() ? (int)m_oPreviews.m_oPreviewFx.f_Effect()->m_vEmitters.size() : 0; }

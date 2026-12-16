@@ -7,6 +7,9 @@
 // tile, the floor's tiles and things as they are now, the monsters' brains, every die of the game, the clocks that count
 // on (the MP steps, the event log's look), the climb, and what the record has seen so far (f_AutoTrack).
 #include "game.h"
+#include "floor_rules.h"
+#include "hero_progress.h"
+#include "battle_system.h"
 #include "field_keys.h"    // toms::field
 #include "game_names.h"    // toms::state_key
 #include "game_internal.h"

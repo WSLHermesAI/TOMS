@@ -1,19 +1,50 @@
 // floor_rules.cpp -- game_input.cpp's code, part of cFloorRules (see floor_rules.h).
 #include "floor_rules.h"
-#include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
-#include "field_keys.h"    // toms::field: every data field by its constant
-#include "game_internal.h"
-#include "job_system.h"
-#include "version_label.h"
-#include "vfs.h"
-#include "image_decode.h"
-#include "game_names.h"    // toms::behavior, toms::carry, ...
-#include "map_objects.h"
-#include <cmath>
-#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
-#include <filesystem>
 
-// ---- from game_input.cpp
+#include "Audio.h"
+#include "anim_clip.h"
+#include "battle_party.h"
+#include "battle_state.h"
+#include "battle_tuning.h"
+#include "condition.h"
+#include "dialogue_state.h"
+#include "encounter.h"
+#include "entity_status.h"
+#include "event_bus.h"
+#include "field_keys.h"   // toms::field: every data field by its constant
+#include "floor_signals.h"
+#include "floor_table.h"
+#include "footprint.h"
+#include "game_condition.h"
+#include "game_content.h"
+#include "game_events.h"
+#include "game_helpers.h"
+#include "game_names.h"   // toms::behavior, toms::carry, ...
+#include "item_book.h"
+#include "localization.h"
+#include "map_objects.h"
+#include "mission_system.h"
+#include "overlays.h"
+#include "owned_gear.h"
+#include "player.h"
+#include "res_keys.h"
+#include "roamer.h"
+#include "run_state.h"
+#include "save_system.h"
+#include "stage.h"
+#include "stair_links.h"
+#include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
+#include "travel_state.h"
+
+#include <json.hpp>
+
+#include <algorithm>
+#include <iterator>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
 using namespace toms::game_detail;
 
 // ---- Walking by the player's input: toms::cHeroMover (hero_mover.h) holds the arrows and the click-to-move route; the
@@ -313,10 +344,7 @@ std::vector<sEnemyInst> toms::cFloorRules::f_PartyOf(const sEnemyInst& l_oLead) 
     return l_vParty;
 }
 
-// ---- from game_assets.cpp
 // The stb_image implementation is in engine/stb_image_impl.cpp.
-
-using namespace toms::game_detail;
 
 std::string toms::cFloorRules::f_StatusKeyAt(int l_iX, int l_iY) const {
     for (const sEntity& l_oE : m_oSt.m_vEntities)
@@ -327,9 +355,6 @@ std::string toms::cFloorRules::f_StatusKeyAt(int l_iX, int l_iY) const {
             return toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iHomeX, l_oE.m_iHomeY);
     return toms::f_EntityStatusKey(m_oSt.m_strId, l_iX, l_iY);
 }
-
-// ---- from game_gauntlet.cpp
-using namespace toms::game_detail;
 
 bool toms::cFloorRules::f_IsGauntletBoss(const std::string& l_strId) const {
     const auto l_itT = m_oData.m_mapEnemyTpl.find(l_strId);
@@ -360,3 +385,13 @@ std::vector<sEnemyInst> toms::cFloorRules::f_GauntletGuards(const sEnemyInst& l_
     }
     return l_vOut;
 }
+
+// ---- short answers (the header has only their lines: it names the types, it does not read them) ----
+
+bool toms::cFloorRules::f_StairLocked(const toms::sStairLink& l_oS) const {
+    for (const std::string& l_strE : l_oS.m_vUnlockEvents) if (!m_oRun.f_EventFinished(l_strE)) return true;
+    const bool l_bHere = !m_oSt.m_vStairs.empty() && &l_oS >= &m_oSt.m_vStairs.front() && &l_oS <= &m_oSt.m_vStairs.back();
+    return l_bHere && l_oS.m_bUp && !f_StairGuard().empty();
+}
+
+bool toms::cFloorRules::f_EntityCovers(const sEntity& l_oE, int l_iX, int l_iY) { return toms::f_FootprintCovers(l_oE.m_iX, l_oE.m_iY, l_oE.m_oFp, l_iX, l_iY); }

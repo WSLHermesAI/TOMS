@@ -8,7 +8,7 @@
 // clear and before the sprites and the UI.
 //
 // Or the sea (f_LoadOcean, docs/engine/21_OCEAN_VIEWER.md): the ocean and its sky instead of a model. In normal play the
-// host takes them in turns, one each start (game_session.cpp f_NextTitleBackground).
+// host takes them in turns, one each start (session_start.cpp f_NextTitleBackground).
 #pragma once
 #include "gltf_model.h"
 #include "gltf_renderer.h"

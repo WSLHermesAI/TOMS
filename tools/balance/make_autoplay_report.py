@@ -4,6 +4,7 @@
     python tools/balance/make_autoplay_report.py                    the latest batch of runs -> log/autoplay/report.html
     python tools/balance/make_autoplay_report.py --batch all        every run in log/autoplay
     python tools/balance/make_autoplay_report.py --batch 20261214_101500 --out <file.html>
+    python tools/balance/make_autoplay_report.py --runs <folder> <folder> --out <file.html>     only these runs
 
 A batch is the runs started together: run_profiles.py (or the F7 panel) names each folder <yyyymmdd_hhmmss>_<n>_<name>...,
 and the runs of one start share the time. The page is one local file, opened from disk, never uploaded. It shows:
@@ -73,7 +74,7 @@ def f_Roles():
     return l_mapRole, l_mapNames, l_jE
 
 
-def f_Folders(l_strRoot, l_strBatch):
+def f_Folders(l_strRoot, l_strBatch, l_vOnly=None):
     l_vAll = []
     for l_strName in sorted(os.listdir(l_strRoot)) if os.path.isdir(l_strRoot) else []:
         l_strDir = os.path.join(l_strRoot, l_strName)
@@ -82,6 +83,8 @@ def f_Folders(l_strRoot, l_strBatch):
             l_vAll.append((l_oM.group(1), l_strName, l_strDir))
     if not l_vAll:
         return [], ''
+    if l_vOnly is not None:
+        return [l_t for l_t in l_vAll if l_t[1] in l_vOnly], 'ticked'
     if l_strBatch == 'all':
         return l_vAll, 'all'
     l_strB = l_strBatch or max(l_t[0] for l_t in l_vAll)
@@ -263,10 +266,11 @@ def main():
     l_oA = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     l_oA.add_argument('--root', default=LOG, help='the runs folder (default log/autoplay)')
     l_oA.add_argument('--batch', default='', help='a start time yyyymmdd_hhmmss, or "all" (default: the latest)')
+    l_oA.add_argument('--runs', nargs='+', default=None, help='only these runs: their folder names in the root (the battle editor\'s "Report of ticked")')
     l_oA.add_argument('--out', default='', help='the page (default <root>/report.html)')
     l_oA.add_argument('--targets', default=TARGETS)
     l_oArgs = l_oA.parse_args()
-    l_vDirs, l_strBatch = f_Folders(l_oArgs.root, l_oArgs.batch)
+    l_vDirs, l_strBatch = f_Folders(l_oArgs.root, l_oArgs.batch, l_oArgs.runs)
     if not l_vDirs:
         print('make_autoplay_report: no runs in %s%s' % (l_oArgs.root, ' for batch ' + l_oArgs.batch if l_oArgs.batch else ''))
         return 1

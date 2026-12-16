@@ -76,7 +76,7 @@ struct sSessionOptions {
     // The 3D scene behind the title (title_scene.h): a .glb / .gltf path, "" = the default
     // (<assets>/models/VirtualCity.glb, when it exists), "none" = the plain title, "ocean" = the sea (--title-scene).
     std::string m_strTitleScene;
-    // With "": the sea and the default model in turns, one each start (game_session.cpp f_NextTitleBackground). Normal play only: a
+    // With "": the sea and the default model in turns, one each start (session_start.cpp f_NextTitleBackground). Normal play only: a
     // test must draw the same picture every time.
     bool m_bTitleSceneInTurns = false;
     bool m_bShowVersion = true;   // the published version in the title's corner (off in tests: their reference pictures)

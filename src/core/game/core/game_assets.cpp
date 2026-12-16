@@ -3,6 +3,15 @@
 // and stage JSON -> Stage grid (+entity placement). Split out of game.cpp 2026-09-13.
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_internal.h"
+#include "file_gate.h"
+#include "floor_rules.h"
+#include "game_art.h"
+#include "game_ui_system.h"
+#include "hero_progress.h"
+#include "story_system.h"
+#include "walk_view3d.h"
+#include "battle_system.h"
+#include "new_run.h"
 #include "job_system.h"
 #include "version_label.h"
 #include "vfs.h"
@@ -332,7 +341,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // M8 (first slice): the rebirth config, same "load once at boot" shape as the above.
     m_oData.m_oCyclesConfig = toms::f_LoadCyclesConfig(m_oArt.f_PathOf(toms::key::g_pszDataStoryCycles));
     // init player
-    const toms::sStartStats l_oStart = m_oStats.f_Start({m_iStartingAtk, m_iStartingDef, m_iStartingHp});
+    const toms::sStartStats l_oStart = m_oStats.f_Start({toms::g_iStartAtk, toms::g_iStartDef, toms::g_iStartHp});
     m_oPl.m_iMaxhp = l_oStart.m_iMaxhp; m_oPl.m_iHp = l_oStart.m_iMaxhp; m_oPl.m_iAtk = l_oStart.m_iAtk; m_oPl.m_iDef = l_oStart.m_iDef; m_oPl.m_iGold = 0; m_oPl.m_iExp = 0; m_oPl.m_iLv = 1; m_oPl.m_iMp = -1;
     m_oPl.m_vInv = {toms::field::g_pszPotionRed, toms::field::g_pszPotionBlue, toms::field::g_pszExpUp};
     m_oStory.f_ResetAttrs();
@@ -390,9 +399,6 @@ void cGame::f_ResourceMissing(const std::string& l_strName, const std::string& l
     l_strMsg = l_strMsg == toms::RES_TEXT::g_pszMissing || l_strMsg.empty() ? "Missing file: " + l_strName : toms::f_FillText(l_strMsg, {{toms::field::g_pszFile, l_strName}});
     if (std::find(m_vResourceMessages.begin(), m_vResourceMessages.end(), l_strMsg) == m_vResourceMessages.end()) m_vResourceMessages.push_back(l_strMsg);
 }
-
-
-
 
 void cGame::f_MigrateStatusKeys() {
     for (const sEntity& l_oE : m_oSt.m_vEntities) {

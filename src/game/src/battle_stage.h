@@ -80,7 +80,7 @@ public:
     glm::mat4 f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l_uHeight, const sCamera& l_oCam, const std::vector<glm::vec4>& l_vShadows);
     // After the game has drawn (the same frame, after f_Draw): its world groups -- the fighters' and the fires' 2D sprites
     // placed in metres (docs/gameplay/21 §4.3) -- in this frame's scene, lit by its lights, depth tested.
-    void f_DrawSprites(const std::vector<cBgfxRenderer::sWorldGroup>& l_vGroups);
+    void f_DrawSprites(const std::vector<sWorldGroup>& l_vGroups);
     void f_HiddenFrame() { m_fShown = 0.0f; }   // a frame without the stage: the next battle fades in again
     // This row cannot load (it failed): the battle keeps its painted backdrop.
     bool f_Failed(const std::string& l_strRowKey) const { return m_strFailedKey == l_strRowKey; }

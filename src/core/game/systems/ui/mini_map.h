@@ -17,7 +17,7 @@
 #include <cstdint>
 #include <functional>
 #include <glm/glm.hpp>
-#include <json.hpp>
+#include "json_fwd.h"
 #include <vector>
 
 namespace toms {

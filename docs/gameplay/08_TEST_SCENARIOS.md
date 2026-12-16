@@ -144,6 +144,7 @@ At the end of the `test` frames:
   | `stage` | the current floor |
   | `inventoryHas` | items in the backpack |
   | `flags` | run flags that must be set |
+  | `drawn` | `{ "monster": 1, "item": 1 }`: at least so many things of each kind (`monster`, `item`, `npc`, `event`) drew their picture on the 3D floor in the last frame; one left out by its size, the view or the fog, or without art, does not count (2026-12-16) |
   | `condition` | any condition in the game's own format, as in events' `requires` |
   | `tutorialStep` | the tutorial step the trial fight is on (0 = the first) |
   | `tutorialTextHas` | the tutorial box's words hold this; a text.json key stands for its words in the language on (2026-11-27) |

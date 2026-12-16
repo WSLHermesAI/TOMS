@@ -30,7 +30,7 @@
 #include "render_iface.h"
 #include "resource_types.h"
 
-#include <json.hpp>
+#include "json_fwd.h"
 
 #include <map>
 #include <memory>
@@ -109,6 +109,8 @@ public:
     virtual int f_TieX() const;
     virtual void f_Render(const sMapView& l_oV);              // its status's look, in the sorted pass
     virtual void f_RenderUnderlay(const sMapView& l_oV) { (void)l_oV; }   // before the sorted pass (a door opening)
+    bool f_Drawn() const { return m_bDrawn; }             // its look was drawn in the last frame (a scene test's "drawn")
+    void f_ClearDrawn() { m_bDrawn = false; }
 
     // ---- what the player does to it ----
     bool f_Covers(int l_iX, int l_iY) const;
@@ -125,6 +127,7 @@ protected:
     int m_iIndex;
     std::string m_strStatus = toms::state::g_pszIdle;
     float m_fStatusMs = 0;
+    bool m_bDrawn = false;
     std::map<std::string, sLookChain> m_mapLooks;
 };
 
@@ -226,6 +229,9 @@ public:
     const std::vector<std::shared_ptr<cMapObject>>& f_Objects() const { return m_vObjects; }
     cPlayerObject* f_Player() const { return m_spPlayer.get(); }
     toms::cNode& f_Root() { return m_oRoot; }
+    // How many objects whose kind starts with `kindPrefix` drew their look in the last frame: not those left out by their
+    // size, the camera's view or the fog, nor those with no art (a scene test's "drawn").
+    int f_DrawnCount(const std::string& l_strKindPrefix) const;
     int f_Generation() const { return m_iGeneration; }   // +1 per build: a loop over objects stops if the floor changed
 
 private:

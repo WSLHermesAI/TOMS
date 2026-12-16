@@ -2,6 +2,7 @@
 // Runs in assets/ (tests/CMakeLists.txt), so the data file is "data/weapon_play.json".
 #include "combo_play.h"
 
+#include <json.hpp>
 #include <cmath>
 #include <cstdio>
 

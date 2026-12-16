@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-#include <json.hpp>
+#include "json_fwd.h"
 
 namespace toms {
 

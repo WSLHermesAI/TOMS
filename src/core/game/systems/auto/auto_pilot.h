@@ -21,6 +21,7 @@
 #pragma once
 #include "game_names.h"   // toms::item_use
 #include <cstdint>
+#include "run_progress.h"   // sAutoProgress
 #include <json.hpp>
 #include <map>
 #include <random>
@@ -153,6 +154,7 @@ public:
     // ---- what it did
     nlohmann::json f_ResultJson() const;       // {"params", "result", "floors", "fights"} (docs/gameplay/34 §6.1)
     const std::vector<std::string>& f_Log() const { return m_vLog; }   // the run as text lines
+    const std::vector<sAutoProgress>& f_Progress() const { return m_vProgress; }   // the simple log: floors, monsters cleared, the stop
     int f_Fights() const { return (int)m_vFights.size(); }
     int f_MaxFloor() const { return m_iMaxFloorN; }
     const std::string& f_Goal() const { return m_strGoal; }   // what it is going for (the panel)
@@ -247,6 +249,7 @@ private:
     sAutoFloor m_oLastFloor;                   // the floor as it last saw it (its map goes into the log at the stop)
     void f_LogMap();
     std::vector<std::string> m_vLog;
+    std::vector<sAutoProgress> m_vProgress;
 };
 
 }  // namespace toms

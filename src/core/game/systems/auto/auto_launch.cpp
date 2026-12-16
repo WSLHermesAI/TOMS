@@ -1,6 +1,7 @@
 // auto_launch.cpp -- auto-play's offscreen runs (auto_launch.h)
 #include "auto_launch.h"
 #include "field_keys.h"   // toms::field
+#include <json.hpp>
 #include <cctype>
 #include <cstdio>
 #include <ctime>

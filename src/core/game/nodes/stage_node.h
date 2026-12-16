@@ -11,6 +11,7 @@
 // game_scene_draw.cpp, game_behaviors.cpp, map_objects.cpp), reaching them through references. Step 2 moves them in.
 #pragma once
 
+#include "game_fwd.h"       // tSeenTiles, tSeenWidths
 #include "game_node.h"
 #include "stage.h"          // sStage
 #include "map_objects.h"    // cMapFloor
@@ -58,9 +59,6 @@ struct sStage3DView {
 
 class cStageNode : public cGameNode {
 public:
-    using tSeen = std::map<std::string, std::vector<uint8_t>>;   // floor id -> a byte a tile
-    using tWidths = std::map<std::string, int>;                  // floor id -> the width those bytes were made for
-
     cStageNode();
 
     // ---- the floor: one, for both views ----
@@ -69,10 +67,10 @@ public:
     std::vector<std::pair<int, cRoamer>>& f_Roamers() { return m_vRoamers; }      // entity index -> brain
     std::vector<std::pair<int, cRunAway>>& f_RunAways() { return m_vRunAways; }
     // ---- what the run remembers of the floors (saved: "fogSeen", "walked") ----
-    tSeen& f_FogSeen() { return m_mapFogSeen; }
-    tWidths& f_FogSeenWidths() { return m_mapFogSeenWidth; }
-    tSeen& f_Walked() { return m_mapWalked; }
-    tWidths& f_WalkedWidths() { return m_mapWalkedWidth; }
+    tSeenTiles& f_FogSeen() { return m_mapFogSeen; }
+    tSeenWidths& f_FogSeenWidths() { return m_mapFogSeenWidth; }
+    tSeenTiles& f_Walked() { return m_mapWalked; }
+    tSeenWidths& f_WalkedWidths() { return m_mapWalkedWidth; }
     // ---- the views ----
     sStage3DView& f_View3D() { return m_oView3D; }
     cMiniMap& f_MiniMap() { return m_oMiniMap; }
@@ -85,8 +83,8 @@ private:
     ::cMapFloor m_oThings;
     std::vector<std::pair<int, cRoamer>> m_vRoamers;
     std::vector<std::pair<int, cRunAway>> m_vRunAways;
-    tSeen m_mapFogSeen, m_mapWalked;
-    tWidths m_mapFogSeenWidth, m_mapWalkedWidth;
+    tSeenTiles m_mapFogSeen, m_mapWalked;
+    tSeenWidths m_mapFogSeenWidth, m_mapWalkedWidth;
     sStage3DView m_oView3D;
     cMiniMap m_oMiniMap;
     cFpPad m_oFpPad;

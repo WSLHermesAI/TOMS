@@ -458,7 +458,7 @@ The owner's decisions (2026-12-14):
 - F9 (monster tuning) and F7 (auto-play) move into the battle editor.
 - In replay mode the battle editor runs the game at the same resolution the run was made at.
 
-**`battle_editor.exe`** now has three more tabs on the right (`src/editor/src/bed_play_tools.*`):
+**`battle_editor.exe`** now has three more tabs on the right (`src/editor/src/bed_play_tools/`):
 
 - **Replay**
   - The list of runs, as in §6.5: Folder (typed, or **Choose folder...**), Filter, Start speed (×0.25–×32). Double-click
@@ -484,10 +484,12 @@ The owner's decisions (2026-12-14):
     1. **What do you want to do?** Watch one player play, here (one game in the game view, not saved) / Measure: many
        runs, hidden (the default, `toms_game --sim`) / Watch many runs, each in its own window (drawn, silent, closes at
        its end: `toms_game --autoplay-quit`) / Compare every ready-made player, once each. Each has a grey note.
-    2. **Which player?** a ready-made one from `autoplay.json` with a line on what it means; **Change this player's
-       settings...** shows the form (used for the next start only, the file is not changed).
-    3. **How fast?** (watch here: x1–x16, also while it plays) / **How many runs?** (with the seeds it will use) /
+    2. **How fast?** (watch here: x1–x16, also while it plays) / **How many runs?** (with the seeds it will use) /
        **Which players?** (every ready-made: nothing to choose).
+    3. **Which player?** a ready-made one from `autoplay.json` with a line on what it means; **Change this player's
+       settings...** shows the form (used for the next start only, the file is not changed). With 2 or more runs, **Which
+       player for each run?** (the owner, 2026-12-14): a list for each run (`bed::cRunPlayers`); run 2, 3, ... are "the same
+       as run 1" (the form's changes too) until another player is picked. The seeds stay in a row.
     4. **Start**: the button says what it does ("▶ Start 3 hidden run(s) of average_70 (seeds 1-3)", "▶ Start: watch
        average_70 play here"), and **■ Stop watching** / **■ Stop all runs**; under it, how many runs are going.
   - **? How to use** opens `docs/gameplay/balance/autoplay_help.html` (EN / 中文) in the browser: how to use auto-play, the
@@ -496,14 +498,26 @@ The owner's decisions (2026-12-14):
     Studio has the game beside it. When it is missing, a run says "the game program is not there … (build toms_game)"
     and makes no folder (2026-12-14: a Debug editor without it made empty run folders).
   - **Results (saved runs)**: tick and **Compare ticked** (what differs in yellow); **Replay selected**, or a double-click,
-    plays a run on the Replay tab; **Open folder** opens the selected run's folder (else the folder of all runs). A run's
+    plays a run on the Replay tab (none selected: the only ticked one; else the line above the table says what is missing);
+    **Report of ticked** makes the analysis page of the ticked runs (`make_autoplay_report.py --runs`, `bed::cRunReport`,
+    `log/autoplay/report_ticked.html`) and opens it; **Open folder** opens the selected run's folder (else the folder of all runs).
+    The ticks and the selected run stay when the table is read again. A run's
     state is Done, Running (its game is ours and going, or its files changed in the last 30 s), Did not start, or Stopped
     (`cAutoPanel::f_State`).
+  - **Runs of the last start** (the owner, 2026-12-16: a hidden run left the person with no idea what happens): between the
+    steps and the results, a line a run (player, floor, monsters cleared, running or how it ended) and the chosen run's
+    simple log: only floor changes, monsters cleared and the stop (`bed::cRunLogs`). Each run writes these at once into
+    `progress.txt` in its folder (`run_progress.h`: `cRunProgressWriter` in the game, `cRunProgressReader` in the editor);
+    `run.txt` stays the full log, written each game minute.
+  - A `result.json` is written each game minute too: only one with its `stop` is a finished run (`cAutoPanel::f_ReadRun`).
+  - The mouse wheel never changes a list, a number box or a slider on the Replay, Tuning and Auto-play tabs; it scrolls
+    the tab (`bed::cNoWheel`).
   - **Unfinished runs** (the owner, 2026-12-14): when the tab is shown, each run that did not start or stopped is offered
     once a session: **Run again** (hidden, with its own `profile.json` and seed, so the same game to its end; the old
     folder is removed), **Delete**, or **Keep**.
   - The tab is in Chinese when the editor is (`tools/studio_common/i18n/zh_TW/battle_editor.json`).
-  - `battle_editor -platform offscreen --auto-tab-shot=[<mode>:]<png>` saves a picture of the tab (mode 0–3 = step 1).
+  - `battle_editor -platform offscreen --auto-tab-shot=[<mode>:]<png>` saves a picture of the tab (mode 0–3 = step 1);
+    `--auto-tab-test` (`battle_editor.auto_tab`) tries its buttons with clicks on made-up runs.
 
 **In the game:** in the editor the game draws none of its own tools (`cGame::f_SetHostTools(false)`). In `toms_game`,
 F7 and F9 are switched off in `debug.json` (`f7AutoPlay`, `f9TunePause`: false). The code stays, so they can be switched

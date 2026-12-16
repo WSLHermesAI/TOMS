@@ -22,6 +22,7 @@
 // size every frame, and calls bgfx::frame(). This header deliberately does not include bgfx
 // headers, so the core game code that includes it never sees bgfx (or its C++ settings).
 #pragma once
+#include "bgfx_renderer/world_groups.h"
 #include "render_iface.h"
 #include <cstdint>
 #include <string>
@@ -88,22 +89,7 @@ public:
     void f_SetWorldTint(const float* l_pRgba) override;
     void f_SetWorldFog(int l_iKind) override;
     void f_EndWorld() override;
-    struct sWorldVertex { float m_fX, m_fY, m_fZ, m_fU, m_fV, m_fR, m_fG, m_fB, m_fA; };
-    struct sWorldRun {
-        uint16_t m_u16Texture = m_u16Invalid;          // a bgfx texture handle index; m_u16Invalid: none (a solid colour)
-        bool m_bLinear = false;                         // sampled linear (f_SetTextureFilter), else point
-        bool m_bAdditive = false;
-        uint32_t m_uFirstIndex = 0, m_uIndexCount = 0;
-    };
-    struct sWorldGroup {
-        float m_arrMat[16];                             // design pixels -> world (f_BeginWorld)
-        bool m_bLit = true;
-        int m_iFog = 0;                                 // f_SetWorldFog: 0 like the floor, 1 only in sight
-        std::vector<sWorldVertex> m_vVerts;
-        std::vector<uint16_t> m_vIdx;
-        std::vector<sWorldRun> m_vRuns;
-    };
-    const std::vector<sWorldGroup>& f_WorldGroups() const { return m_vWorld; }
+    const std::vector<sWorldGroup>& f_WorldGroups() const { return m_oWorld.f_Groups(); }
     void f_SetNodeFilter(uint8_t l_u8N) override;
     void end() override;                          // submits to kViewClear/kViewGame; host calls bgfx::frame()
     uint32_t f_Width()  const override { return m_uDesignW; }
@@ -186,10 +172,7 @@ private:
         bool m_bAny = false;
         float m_fX0 = 0, m_fY0 = 0, m_fX1 = 0, m_fY1 = 0, m_fReach = 0;
     };
-    std::vector<sWorldGroup> m_vWorld;                    // this frame's world groups
-    int m_iWorldOpen = -1;                               // the group being drawn into (f_BeginWorld); -1: none
-    float m_arrWorldTint[4] = {1, 1, 1, 1};              // f_SetWorldTint: times every colour of the open group
-    int m_iWorldDepth = 0;                               // f_BeginWorld nesting (an inner one joins the outer group)
+    cWorldGroups m_oWorld;                               // this frame's world groups
     int m_iLayersInWorld = 0;                            // layers begun inside a group (drawn straight through)
     void f_WorldTriangles(const float* l_pXy, const float* l_pUv, const float* l_pRgba, uint32_t l_uVerts, const uint16_t* l_pIdx,
                           uint32_t l_uIdx, uint16_t l_u16Texture, bool l_bAdditive, bool l_bSolid);

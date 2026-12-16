@@ -15,6 +15,25 @@
 
 ## ▶ Next Step
 
+**Files of about 650 lines, light headers** (2026-12-16; [DAILY_2026-12-16.md](DAILY_2026-12-16.md); rule: [project 15](../15_FILE_SIZE_AND_HEADERS.md)):
+- Every file over the limit in `src/core`, `src/game` and `src/engine` split into a folder of smaller parts; the UI system
+  is six screen objects. Headers name types (`game_fwd.h`, `json_fwd.h`); `game_types.h` is gone.
+- Editing `game.h` rebuilds the game in 15 s (was 23 s); all core and game `.cpp` files in 42 s (was 38 s: more files).
+- Fixed: the play time never counted at normal frame rates. Dead code copies removed.
+- Release and Debug build. Against the version before: 72 scenes identical to the pixel, two seeded climbs to F12 the same.
+  11 of the 72 fail their own check in both versions. Changed-only: 20 of 433 passed. Web and Android not built.
+- The editors' four long files split too (`src/editor/src/`, the longest now 469 lines); both editors compared with the
+  version before, tab by tab: the same. Their self-tests are switched off, so they did not run.
+- `cGame` holds its ten systems by pointer: after editing a system's header everything rebuilds in 12–17 s (was 27–30 s).
+  71 of 72 scenes and three seeded climbs the same as before.
+- Fixed on the way: the floor view kept a reference to a constant that read 0 after the change, so the floor's monsters and
+  items were not drawn. No test saw it; comparing pictures did.
+- New scene check `"drawn"` in `walk_3d`, `walk_minimap` and `walk_fog` (switched on): they fail when a floor's monsters or
+  items are not drawn, proved with the bug put back. Changed-only: 23 of 433 passed.
+- Committed and pushed to `main` (2026-12-16).
+- **Next:** the owner's answers in [13](../13_OPEN_DECISIONS.md). If `LNK1235` on `toms_core.lib` keeps coming back when linking (a
+  second build passes), find its cause.
+
 **Auto-play tab step by step, a Debug crash fixed** (2026-12-14 evening; [DAILY_2026-12-14.md](DAILY_2026-12-14.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.6):
 - The battle editor's Auto-play tab asks in 4 steps: what to do (watch one player here / many hidden runs / many runs in
   windows / every ready-made player), which player, how fast or how many, and a Start button that says what it does.
@@ -24,8 +43,9 @@
 - Fixed: `f_TuneFrame` looped over a destroyed json temporary (Debug crash); an MSVC 14.52 miscompile crashed Release at
   the first 3D fight; `crash_report.*` writes a crash's stack to `run.log` / `log/crash.log`.
 - Changed-only: 12 of 431 passed. Not committed.
-- **Next (the owner, not built):** Replay selected does nothing (W51); a report page from the ticked runs (W52); one
-  player choice per run (W53).
+- **Done 2026-12-16 (W51–W53):** Replay selected says what is missing and uses the only ticked run, ticks and selection
+  stay through a refill; **Report of ticked** makes and opens the analysis page of the ticked runs; with N runs, a player
+  choice for each. New test `battle_editor.auto_tab`. Not committed.
 
 **Replays: the browser, the battle-editor tools, quick jumps** (2026-12-14 afternoon; [DAILY_2026-12-14.md](DAILY_2026-12-14.md); [gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.5–§6.7):
 - The replay list (`tools\balance\replay.cmd`, `--replay`), a bar with a speed slider and a draggable timeline.
@@ -925,9 +945,6 @@ the Visual Studio IDE (W1).
 | W47 | **Settings > Graphics on the slow phones** ([engine 27](../../engine/27_GRAPHICS_OPTIONS.md)) | built and tested on Windows only (`--phone` for the phone defaults); no phone measured; the web now needs WebGPU | the owner tries the options on the slow phones and says which defaults to keep |
 | W49 | **Replay mouse actions not tried by a test** ([gameplay 34](../../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §6.5–§6.6) | dragging the timeline, Runs... back to the list, the battle editor's Tuning Apply / Save in a live fight and its Auto-play Start here are mouse actions in the real window | try each by hand once in `toms_game --replay` and `battle_editor` |
 | W50 | **No auto-play runs on disk** (2026-12-14) | the old runs were deleted (no saved states); `log/autoplay/report.html` still shows them | `tools/balance/run_profiles.py --seeds 1-3` before the next tuning |
-| W51 | **Auto-play: Replay selected does nothing** (2026-12-14) | it acts only on a selected row (a tick is not a selection) and is silent otherwise; the table refills every 5 s while a run is fresh | use the selected or the only ticked run; say when there is none; keep the selection on refill |
-| W52 | **Auto-play: a report from the ticked runs** (2026-12-14) | the analysis page is built only by `make_autoplay_report.py` over the whole folder | a Results button: build the page from the ticked runs and open it |
-| W53 | **Auto-play: one player per run** (2026-12-14) | one player for all N runs | step 2 grows to N player choices when Runs = N |
 | W11 | **Web presets inside the VS IDE** | built only through `build_web.cmd` (which loads emsdk first) | select `web-release-windows` in VS after running `emsdk_env` in a developer prompt, or keep using the script |
 
 ---

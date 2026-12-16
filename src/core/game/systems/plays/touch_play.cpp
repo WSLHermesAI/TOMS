@@ -3,6 +3,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "touch_play.h"
 
+#include <json.hpp>
 #include <algorithm>
 #include <cmath>
 

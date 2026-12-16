@@ -228,6 +228,16 @@ int main() {
         toms::sAutoRunRow l_oDone = l_oDied;
         l_oDone.m_bFinished = true;
         CHECK(toms::cAutoPanel::f_State(l_oDone, true) == toms::eAutoRunState::Done, "a result: done");
+        // a result written so far (each game minute) has no stop: the run is not done
+        auto l_fnResult = [&](const char* l_pszName, const char* l_pszStop) {
+            l_fnRun(l_pszName, true, true);
+            const fs::path l_oF = l_oRoot / l_pszName / "result.json";   // name-ok (cGame::f_AutoWriteResult's file)
+            std::ofstream(l_oF) << nlohmann::json{{"result", {{"stop", l_pszStop}, {"maxFloor", 4}}}}.dump();
+            fs::last_write_time(l_oF, fs::file_time_type::clock::now() - std::chrono::minutes(10), l_oEc);
+            return toms::cAutoPanel::f_State(toms::cAutoPanel::f_ReadRun((l_oRoot / l_pszName).string()), false);
+        };
+        CHECK(l_fnResult("cut", "") == toms::eAutoRunState::Stopped, "a result with no stop, quiet: stopped, not done");
+        CHECK(l_fnResult("whole", "dead") == toms::eAutoRunState::Done, "a result with its stop: done");
         fs::remove_all(l_oRoot, l_oEc);
     }
     if (g_iFail == 0) std::printf("auto_pilot_test: all passed\n");

@@ -4,6 +4,7 @@
 #include "gesture.h"
 #include "special_moves.h"
 
+#include <json.hpp>
 #include <cmath>
 #include <cstdio>
 

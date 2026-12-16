@@ -144,6 +144,7 @@ tests/scenarios/
   | `stage` | 目前的樓層 |
   | `inventoryHas` | 背包中的道具 |
   | `flags` | 必須已設定的流程旗標 |
+  | `drawn` | `{ "monster": 1, "item": 1 }`：最後一個畫格在 3D 樓層上，每種東西（`monster`、`item`、`npc`、`event`）至少畫出這麼多個；因為大小、視野或霧而略過的，或沒有圖的，都不算（2026-12-16） |
   | `condition` | 遊戲本身格式的任何條件，和事件的 `requires` 相同 |
 
 檢查失敗時會印出例如 `[scenario] <name>: FAILED  gold is 350, expected 999`，遊戲以代碼 3 結束，測試失敗。設定檔無法讀取，

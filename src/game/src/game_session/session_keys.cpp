@@ -1,0 +1,242 @@
+// session_keys.cpp -- see game_session.h: the keys read each frame, by the screen on show; data/keymap.json's names.
+#include "game_session.h"
+
+#include "bgfx_host.h"
+#include "bgfx_renderer.h"
+#include "game.h"
+#include "game_ui.h"
+#include "rml_ui.h"
+#include "ui_names.h"
+
+#include <algorithm>
+#include <cstdio>
+
+namespace toms::next {
+
+bool f_KeyFromName(const std::string& l_strN, eKey& l_eOut) {
+    static const struct { const char* m_pszName; eKey m_eKey; } l_arrTable[] = {
+        {toms::field::g_pszUp, eKey::Up}, {toms::field::g_pszDown, eKey::Down}, {toms::field::g_pszLeft, eKey::Left}, {toms::field::g_pszRight, eKey::Right},
+        {toms::field::g_pszW, eKey::W}, {toms::field::g_pszA, eKey::A}, {toms::field::g_pszS, eKey::S}, {toms::field::g_pszD, eKey::D},
+        {toms::field::g_pszEnter, eKey::Enter}, {toms::field::g_pszSpace, eKey::Space}, {toms::field::g_pszEsc, eKey::Escape}, {toms::field::g_pszTab, eKey::Tab},
+        {toms::field::g_pszF1, eKey::F1}, {toms::field::g_pszF2, eKey::F2}, {toms::field::g_pszF4, eKey::F4}, {toms::field::g_pszCtrl, eKey::Ctrl}, {toms::field::g_pszPlus, eKey::Plus}, {toms::field::g_pszMinus, eKey::Minus}, {toms::field::g_pszF5, eKey::F5}, {toms::field::g_pszF7, eKey::F7}, {toms::field::g_pszF8, eKey::F8}, {toms::field::g_pszF9, eKey::F9},
+        {toms::field::g_pszI, eKey::I}, {toms::field::g_pszB, eKey::B}, {toms::field::g_pszC, eKey::C}, {toms::field::g_pszQ, eKey::Q}, {toms::field::g_pszE, eKey::E},
+        {toms::field::g_pszF, eKey::F}, {toms::field::g_pszG, eKey::G}, {toms::field::g_pszH, eKey::H},   // the battle: guard, super, the active
+        {"1", eKey::Num1}, {"2", eKey::Num2}, {"3", eKey::Num3}, {"4", eKey::Num4}, {"5", eKey::Num5}, {"6", eKey::Num6},   // the top row
+        {"7", eKey::Num7}, {"8", eKey::Num8}, {"9", eKey::Num9},
+        {toms::field::g_pszKp1, eKey::Kp1}, {toms::field::g_pszKp2, eKey::Kp2}, {toms::field::g_pszKp3, eKey::Kp3},   // the numpad (docs/gameplay/29)
+        {toms::field::g_pszKp4, eKey::Kp4}, {toms::field::g_pszKp5, eKey::Kp5}, {toms::field::g_pszKp6, eKey::Kp6},
+        {toms::field::g_pszKp7, eKey::Kp7}, {toms::field::g_pszKp8, eKey::Kp8}, {toms::field::g_pszKp9, eKey::Kp9},
+    };
+    for (auto& l_oE : l_arrTable) if (l_strN == l_oE.m_pszName) { l_eOut = l_oE.m_eKey; return true; }
+    return false;
+}
+
+// data/keymap.json "walk" -> each walking action's keys (the owner, 2026-12-02: "not hard code key to game UI button, make
+// a key map file"). A name the table does not know is said once and left out.
+void cGameSession::f_LoadKeyMap() {
+    for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
+        m_arrWalkKeys[(size_t)l_iA].clear();
+        for (const std::string& l_strName : m_upGame->f_KeysOf(toms::field::g_pszWalk, toms::walk_action::g_arrAll[l_iA])) {
+            eKey l_eK = eKey::Count;
+            if (f_KeyFromName(l_strName, l_eK)) m_arrWalkKeys[(size_t)l_iA].push_back(l_eK);
+            else std::fprintf(stderr, "[keymap] walk %s: no key named \"%s\" (data/keymap.json)\n", toms::walk_action::g_arrAll[l_iA], l_strName.c_str());
+        }
+        if (m_arrWalkKeys[(size_t)l_iA].empty())
+            std::fprintf(stderr, "[keymap] walk %s has no key (data/keymap.json)\n", toms::walk_action::g_arrAll[l_iA]);
+    }
+}
+
+bool cGameSession::f_KeyPressed(const sInputState& l_oIn, eKey l_eK) {
+    const bool l_bNow = l_oIn.f_IsDown(l_eK);
+    const bool l_bFired = l_bNow && !m_arrKeyWas[(size_t)l_eK];
+    m_arrKeyWas[(size_t)l_eK] = l_bNow;
+    return l_bFired;
+}
+
+// ---- update: the keys -------------------------------------------------------------------------------------------------
+// Each key is read once a frame at most: f_KeyPressed is an edge (it keeps the key's state), so the same key read twice
+// would only fire the first time. Which keys are read depends on the screen (the title, the game, a download's box).
+
+cGameSession::sFrameKeys cGameSession::f_FrameKeys(const sInputState& l_oIn) {
+    sFrameKeys l_oK;
+    // "(Press any key to continue)" after a win means any key: one that just went down, read before the edge
+    // triggers below take their state (it changes none of it).
+    for (size_t l_nK = 0; l_nK < (size_t)eKey::Count; l_nK++)
+        if (l_oIn.f_IsDown((eKey)l_nK) && !m_arrKeyWas[l_nK] && (eKey)l_nK != eKey::F3 && (eKey)l_nK != eKey::F4 &&
+            (eKey)l_nK != eKey::Ctrl && (eKey)l_nK != eKey::Plus && (eKey)l_nK != eKey::Minus) l_oK.m_bAny = true;
+    l_oK.m_bUp    = f_KeyPressed(l_oIn, eKey::Up)    || f_KeyPressed(l_oIn, eKey::W);
+    l_oK.m_bDown  = f_KeyPressed(l_oIn, eKey::Down)  || f_KeyPressed(l_oIn, eKey::S);
+    l_oK.m_bLeft  = f_KeyPressed(l_oIn, eKey::Left)  || f_KeyPressed(l_oIn, eKey::A);
+    l_oK.m_bRight = f_KeyPressed(l_oIn, eKey::Right) || f_KeyPressed(l_oIn, eKey::D);
+    l_oK.m_bEnter = f_KeyPressed(l_oIn, eKey::Enter);
+    l_oK.m_bSpace = f_KeyPressed(l_oIn, eKey::Space);
+    l_oK.m_bEsc   = f_KeyPressed(l_oIn, eKey::Escape);
+    return l_oK;
+}
+
+bool cGameSession::f_ReadKeys(const sInputState& l_oIn, int l_iDtMs) {
+    cGame& l_oG = *m_upGame;
+    const sFrameKeys l_oK = f_FrameKeys(l_oIn);
+    f_KeysAnywhere(l_oIn, l_iDtMs);
+    bool l_bKeepRunning = true;
+    if (l_oG.f_TitleOpen() && !l_oG.f_ReplayBrowsing()) l_bKeepRunning = f_KeysTitle(l_oK);   // (the list of runs: its own keys)
+    // A screen opened by this frame's key (Enter on the System tab's Store row) does not also take
+    // that key: the store only reads keys when it was already open at the start of the frame.
+    const bool l_bStoreWasOpen = l_oG.f_StoreModal();
+    // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
+    // buttons (Retry / Back to the title), through the UI.
+    // a replay or the tuning pause: the game is not the player's (only the keys above: F9, F7, ...)
+    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused()) {
+        f_KeysMenus(l_oIn, l_oK);
+        f_KeysWalk(l_oIn);
+        f_KeysConfirm(l_oK);
+        f_KeysBattle(l_oIn, l_oK);
+        f_KeysScreens(l_oIn, l_oK, l_bStoreWasOpen);
+    }
+    return l_bKeepRunning;
+}
+
+// The debug keys, on every screen (each switched on in debug.json) and the UI files watched
+void cGameSession::f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs) {
+    cGame& l_oG = *m_upGame;
+    if (f_KeyPressed(l_oIn, eKey::F5) && l_oG.f_DebugOn(toms::field::g_pszF5UiReload)) m_upUi->f_Reload();              // re-read assets/media/ui/*.rml/.rcss
+    if (m_bWatchUi && (m_iUiWatchMs += std::max(l_iDtMs, 1)) >= 500) {   // hot reload: a saved .rml / .rcss shows at once
+        m_iUiWatchMs = 0;
+        const std::string l_strChanged = m_upUi->f_ReloadIfChanged();
+        if (!l_strChanged.empty()) l_oG.f_ShowNotice("UI reloaded: " + l_strChanged);
+    }
+    if (f_KeyPressed(l_oIn, eKey::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
+    if (f_KeyPressed(l_oIn, eKey::F7) && l_oG.f_DebugOn(toms::field::g_pszF7AutoPlay)) l_oG.f_AutoPanelShown() = !l_oG.f_AutoPanelShown();   // the Auto-play panel (docs/gameplay/34 §3.5)
+    if (f_KeyPressed(l_oIn, eKey::F9) && l_oG.f_DebugOn(toms::field::g_pszF9TunePause)) l_oG.f_ToggleTunePause();   // the fight paused, its monsters tuned (34 §6.3)
+    if (f_KeyPressed(l_oIn, eKey::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker
+    {   // Ctrl + / Ctrl -: its text larger / smaller (each key read once a frame: f_KeyPressed is an edge)
+        const bool l_bPlus = f_KeyPressed(l_oIn, eKey::Plus), l_bMinus = f_KeyPressed(l_oIn, eKey::Minus);
+        if (l_oG.f_PerfShown() && l_oIn.f_IsDown(eKey::Ctrl) && (l_bPlus || l_bMinus)) m_oPerfWindow.f_StepFont(l_bPlus ? 1 : -1);
+    }
+    if (f_KeyPressed(l_oIn, eKey::F3) && l_oG.f_DebugOn(toms::field::g_pszF3Hud)) {   // the HUD
+        m_bShowHud = !m_bShowHud;
+        f_BgfxHostSetHud(m_bShowHud);
+    }
+}
+
+// The title's menu. False: Escape on its first page (quit).
+bool cGameSession::f_KeysTitle(const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (l_oK.m_bUp)    l_oG.f_TitleMove(0, -1);
+    if (l_oK.m_bDown)  l_oG.f_TitleMove(0,  1);
+    if (l_oK.m_bLeft)  l_oG.f_TitleMove(-1, 0);
+    if (l_oK.m_bRight) l_oG.f_TitleMove( 1, 0);
+    if (l_oK.m_bEnter || l_oK.m_bSpace) l_oG.f_TitleConfirm();
+    if (l_oK.m_bEsc) {
+        if (l_oG.f_Title().f_Page() == toms::eTitlePage::Menu) return false;
+        l_oG.f_TitleCancel();
+    }
+    return true;
+}
+
+// The debug windows (F1, F2), Escape (back / the player menu), Tab (the stage list), the menu's tabs (Q / E, C)
+void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (f_KeyPressed(l_oIn, eKey::F1) && l_oG.f_DebugOn(toms::field::g_pszF1DebugWindow)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
+    if (f_KeyPressed(l_oIn, eKey::F2) && l_oG.f_DebugOn(toms::field::g_pszF2StylingSpike)) m_bShowStylingSpike = !m_bShowStylingSpike;
+    if (l_oK.m_bEsc) {
+        if (l_oG.f_MiniGameOpen()) l_oG.f_CloseMiniGame();
+        else if (l_oG.f_EndingActive()) l_oG.f_DismissEndingScreen();
+        else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
+        else if (l_oG.f_StoreModal()) l_oG.f_StoreKey(27);
+        else if (l_oG.f_StairsConfirmOpen()) l_oG.f_CancelStageTransition();
+        else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
+        else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuBack();
+        else if (!l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu(); }
+    }
+    if (f_KeyPressed(l_oIn, eKey::Tab)) {
+        if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuTab(1);
+        else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
+        else if (!l_oG.f_ModalActive()) l_oG.f_OpenStageSelect();
+    }
+    if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::Q)) l_oG.f_PlayerMenuTab(-1);
+    if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::E)) l_oG.f_PlayerMenuTab(1);
+    if (f_KeyPressed(l_oIn, eKey::C)) {   // the Status tab (closes the menu when it is already there)
+        using Tab = ::cGame::eMenuTab;
+        if (l_oG.f_PlayerMenuOpen() && l_oG.f_PlayerMenuTab() == Tab::Status) l_oG.f_ClosePlayerMenu();
+        else if (l_oG.f_PlayerMenuOpen() || !l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu((int)Tab::Status); }
+    }
+}
+
+// The walking actions' keys: data/keymap.json "walk" (m_arrWalkKeys, toms::walk_action's order). The steps go
+// f_SetMoveHeldX / Y (held: they repeat, level state, not edge); a key just pressed lights its action's button and turns
+// the turns. (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
+void cGameSession::f_KeysWalk(const sInputState& l_oIn) {
+    cGame& l_oG = *m_upGame;
+    enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT };
+    auto l_fnHeld = [&](int l_iA) {
+        for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
+        return false;
+    };
+    int l_iPadDx = 0, l_iPadDy = 0;   // a step arrow on the screen held down counts as its key (phones)
+    l_oG.f_FpPadHeldDir(l_iPadDx, l_iPadDy);
+    l_oG.f_SetMoveHeldY(l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : l_iPadDy);
+    l_oG.f_SetMoveHeldX(l_fnHeld(eLEFT) ? -1 : l_fnHeld(eRIGHT) ? 1 : l_iPadDx);
+    if (l_oG.f_PlayerMenuOpen() || l_oG.f_ModalActive()) return;
+    for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
+        bool l_bPressed = false;
+        for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) l_bPressed = l_bPressed || f_KeyPressed(l_oIn, l_eK);
+        if (l_bPressed) l_oG.f_FpPadAction(toms::walk_action::g_arrAll[l_iA]);
+    }
+}
+
+// The talk's choices (up / down), "press any key" after a win, and Enter / Space: what it means on the screen now
+void cGameSession::f_KeysConfirm(const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (l_oG.f_InDialogueFlag()) {
+        if (l_oK.m_bUp)   l_oG.f_DlgMoveSel(-1);
+        if (l_oK.m_bDown) l_oG.f_DlgMoveSel(1);
+    }
+    if (l_oG.f_CombatWon() && l_oK.m_bAny && !(l_oK.m_bEnter || l_oK.m_bSpace)) l_oG.f_DismissVictory();   // any key, as it says
+    if (!(l_oK.m_bEnter || l_oK.m_bSpace)) return;
+    if (l_oG.f_EndingActive()) { if (!l_oG.f_Rebirth()) l_oG.f_DismissEndingScreen(); }
+    else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
+    else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuActivate();
+    else if (l_oG.f_StairsConfirmOpen()) l_oG.f_ConfirmStageTransition();
+    else if (l_oG.f_MiniGameOpen()) l_oG.f_MiniGameTap();
+    else if (l_oG.f_CombatWon()) l_oG.f_DismissVictory();
+    else if (l_oG.f_CombatActive()) l_oG.f_BattleTapAttack();
+    else if (l_oG.f_InDialogueFlag()) l_oG.f_ChooseDialogue(l_oG.f_DialogueSel());
+    else l_oG.f_Interact();
+}
+
+// The battle: guard (F), the cells or the target (the arrows), the super (G), the active (H)
+void cGameSession::f_KeysBattle(const sInputState& l_oIn, const sFrameKeys& l_oK) {
+    cGame& l_oG = *m_upGame;
+    if (f_KeyPressed(l_oIn, eKey::F) && l_oG.f_CombatActive()) l_oG.f_BattleTapDefense();
+    if (l_oG.f_BattleCellsOn()) {   // the arrows move the hero between the cells (docs/gameplay/19 §2.1); a monster is targeted by tapping it
+        if (l_oK.m_bLeft || l_oK.m_bRight) l_oG.f_BattleStepCell(l_oK.m_bLeft ? -1 : 1, 0);
+        if (l_oK.m_bUp || l_oK.m_bDown) l_oG.f_BattleStepCell(0, l_oK.m_bUp ? -1 : 1);
+    } else if (l_oG.f_CombatActive() && (l_oK.m_bLeft || l_oK.m_bRight)) {
+        l_oG.f_BattleCycleTarget(l_oK.m_bLeft ? -1 : 1);   // the target
+    }
+    if (f_KeyPressed(l_oIn, eKey::G) && l_oG.f_CombatActive()) l_oG.f_BattleTapSuper();
+    if (f_KeyPressed(l_oIn, eKey::H) && l_oG.f_CombatActive()) l_oG.f_BattleTapActive();
+}
+
+// The bag (I), the store (B), the player menu's arrows, the store's keys
+void cGameSession::f_KeysScreens(const sInputState& l_oIn, const sFrameKeys& l_oK, bool l_bStoreWasOpen) {
+    cGame& l_oG = *m_upGame;
+    if (f_KeyPressed(l_oIn, eKey::I)) l_oG.f_ToggleInventory();
+    if (f_KeyPressed(l_oIn, eKey::B) && !l_oG.f_ModalActive()) l_oG.f_OpenStore();
+    if (l_oG.f_PlayerMenuOpen()) {
+        if (l_oK.m_bUp)    l_oG.f_PlayerMenuMove(0, -1);
+        if (l_oK.m_bDown)  l_oG.f_PlayerMenuMove(0,  1);
+        if (l_oK.m_bLeft)  l_oG.f_PlayerMenuMove(-1, 0);
+        if (l_oK.m_bRight) l_oG.f_PlayerMenuMove( 1, 0);
+    }
+    if (l_oG.f_StoreModal() && l_bStoreWasOpen) {
+        for (int l_iK = 0; l_iK < 9; ++l_iK)
+            if (f_KeyPressed(l_oIn, (eKey)((int)eKey::Num1 + l_iK))) l_oG.f_StoreKey((char)('1' + l_iK));
+        if (l_oK.m_bEnter) l_oG.f_StoreKey(13);
+        if (l_oK.m_bLeft)  l_oG.f_StoreKey(263);
+        if (l_oK.m_bRight) l_oG.f_StoreKey(262);
+    }
+}
+
+}  // namespace toms::next

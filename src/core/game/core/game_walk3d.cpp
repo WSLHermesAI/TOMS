@@ -7,6 +7,8 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
+#include "game_ui_system.h"
+#include "walk_view3d.h"
 #include "map_objects.h"
 #include "fog_seen.h"       // the floor's fog: its seen tiles (docs/gameplay/28_STAGE_FOG.md)
 #include "perf.h"           // toms::perf: the counters (F4)
@@ -17,63 +19,15 @@
 
 using namespace toms::game_detail;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   // name-ok: the tile letters
-
-
-
-
-
-
 // ---- The floor's fog (docs/gameplay/28_STAGE_FOG.md) ---------------------------------------------------------------
 // Clear around the hero, faded out further away, every floor; a tile once in the clear stays seen (greyed and darker,
 // its monsters and things not shown) for the run. The renderer draws it (fs_mesh.sc); the game keeps the seen tiles,
 // eases the clear point after the hero and says what hides (f_SetWorldFog, f_FogSight).
 
-
-
-
-
-
-
-
-
 // ---- The first-person view (docs/gameplay/29_FIRST_PERSON_VIEW.md) -------------------------------------------------
 // The camera at the hero's eyes, facing north, east, south or west. Up / down: a tile forward / back (his facing kept);
 // left / right: a quarter turn (no step). Four arrows at the screen's bottom right do the same for a click or a touch.
 // The floor's walls are taller in this view (firstPerson "wallHeight": the floor's model is made again on a switch).
-
-
-
-
-
-
-
-
-
-
-
-
 
 // ---- System > Debug: gameplay (docs/gameplay/29 §2): toms::cGameplayDebug (systems/ui/gameplay_debug.h) -------------------
 // Made once with the game: its data and its events, set when stage3d.json is read (f_LoadAssets).
@@ -84,6 +38,3 @@ void cGame::f_SetUpGameplayDebug() {
     m_oGameplayDebug.f_SetOnJumpToFloor([this]() { m_oUi.f_OpenStageSelectTest(); });
     m_oGameplayDebug.f_SetOnFogReveal([this](bool l_bReveal) { m_oWalkView.f_FogRevealFloor(l_bReveal); });
 }
-
-
-
