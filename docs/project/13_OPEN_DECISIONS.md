@@ -104,6 +104,26 @@ Phases A–F are built (A, B 2026-12-13; C–F 2026-12-14: the no-draw seeded si
 | **Q200 The learning player (50 → 60 → 70 %)** dies in 2 runs of 3 (a slime on F08, a vampire bat on F33); 50 % dying on F07 is as meant. Should the ramp player get through? | nothing changes | yes, but measure again with Q196 and Q197 first; if it still dies before F10, soften F07–F09 for it (bat, slime, thorn boar ATK about −15 %) |  | doc 34 phase G | [34](../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §11, §12 |
 | **Q201 The 70 % hero's level** is on the line up to F13, then 1–3 levels under it (F35: Lv 27 against 28–32). Raise the EXP, or let the line come down? | nothing changes | neither yet: run with detour 1.0 and Q197 before touching EXP (the pilot skips fights) |  | doc 34 phase G | [34](../gameplay/34_AUTO_PLAY_AND_BALANCE.md) §11, §12 |
 
+## 1e. The town and a clearer battle (doc 36, 2026-12-16)
+
+The owner's notes of 2026-12-16 as 14 pending jobs; nothing is built. B1–B3, B6 and B7 need no answer.
+
+| Question | Default | Yours | Answer | Waits on it | Where |
+|---|---|---|---|---|---|
+| **Q203 Yellow or blue:** which attacks are yellow, which blue? | no colours | yellow: special attacks with danger cells, heavy blows and a boss's own moves; blue: every other attack that can be dodged |  | B4 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §2.3 |
+| **Q204 Two kinds that do not fit the colours:** (a) the waves that 44 monsters spray, dodged one by one (44 attacks): are they magic, so guard only? (b) 27 attacks can be dodged but not guarded: which colour? | both as today | (a) not magic: yellow and still dodged, only real spells are red; (b) yellow with the 無法防禦 sign |  | B4, B5 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §2.4 |
+| **Q205 Guard against magic:** once guard is the only answer, how much does it take off? Today 35 %, a perfect guard 50 %. | 35 % / 50 % | 70 % / 100 %, as for any other attack |  | B5 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §2.4 |
+| **Q206 A failed dodge:** does ×1.6 / ×1.2 count when the player does nothing, or only after a wrong swipe? And what does a guard on yellow or blue do? | ×1 always | both count as failed; a guard works as today, with no multiplier |  | B4 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §2.3 |
+| **Q207 The monsters' anchor:** it is at the feet, which stands them on the ground. Move it to the middle, or keep it and add an aim point in the middle for magic? | at the feet, no aim point | keep it at the feet; add the aim point |  | B8 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §2.6 |
+| **Q208 The three camera steps:** for walking, for battle, or both? Which distances? | 4 sizes for walking, in Settings | walking: ×1, ×1.5, ×2, and the Settings row goes; battle has the tuning panel |  | C1 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §3.1 |
+| **Q209 The battle camera panel:** a tool for you, whose Save changes the game's own `battle.json` for everyone, or an option each player saves for themselves? | no panel | a tool for you, switched in `debug.json`; on F6 |  | C2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §3.2 |
+| **Q210 Treasure hunts:** how often, and how many bounties at once? | the one Treasure Imp on F12 | 3 bounties on the board, new ones each day; a treasure monster on 1 floor in 10, at random |  | M1 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §4 |
+| **Q211 The one button:** does it open a list of places and walk the hero to the one picked? Or is it one button at a time, for the place he is near? | today's buttons | the list; tapping a building walks there too; the bag is reached from the hero's picture |  | T1 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.1 |
+| **Q212 What the town is made of:** a real 3D map the hero walks in, like the floors, or a painted picture he moves across? | the tower painting | a 3D map: the floors' walking, camera and editor are reused, and each town level is another map file |  | T1, T2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.1 |
+| **Q213 The three values:** is the table in §5.2 right for what raises each one and what it gives? Can they fall? | no values | as in the table; they never fall; five town levels |  | T2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.2 |
+| **Q214 Selling before the merchant is rescued:** possible, and does it raise trade? | selling works from the start | no selling before him: rescuing him opens it, and trade counts from there |  | T2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.2 |
+| **Q215 Met on the road:** which road, the town's, the tower's floors, or both? Can such a person move into the town later? | nobody | both; after the third meeting they can be invited, which adds to the population |  | T3 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.3 |
+
 ## 2. Already in the game with my proposal: answer only to change it
 
 These were not answered, so the proposal was built. Nothing waits on them.
