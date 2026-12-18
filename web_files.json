@@ -20,10 +20,6 @@
    "bytes": 47157,
    "md5": "7d46f105e8534db703e4b11dbe380d1d"
   },
-  "anim/monster_battle.anim": {
-   "bytes": 48827,
-   "md5": "7307fafe1a8d940c9ed28bbdf3cf8be4"
-  },
   "anim/monster_chronoknight.anim": {
    "bytes": 47362,
    "md5": "4e1bbcd67b50361a2510ce6459003bfd"
@@ -484,10 +480,6 @@
    "bytes": 108156,
    "md5": "ce457b0b6244d7710abdbb20af3342b3"
   },
-  "fx/battle.particle": {
-   "bytes": 938551,
-   "md5": "31c22303929a2fb912668a760733ce7d"
-  },
   "music/battle_normal.ogg": {
    "bytes": 185725,
    "md5": "87ac88a46a168e246e337456b231b32e"
@@ -840,7 +832,6 @@
  "needs": {
   "fight": [
    "anim/battle_forest.anim",
-   "anim/monster_battle.anim",
    "atlas/battle_forest.atlas",
    "atlas/battle_forest.webp",
    "battle3d/moonlit_ruins/blob.glb",
@@ -853,7 +844,6 @@
    "battle3d/moonlit_ruins/sky.jpg",
    "battle3d/moonlit_ruins/stone_fire_pit.glb",
    "battle3d/moonlit_ruins/tree_stump_01.glb",
-   "fx/battle.particle",
    "music/battle_normal.ogg",
    "music/boss_final.ogg",
    "music/boss_mini.ogg",
@@ -903,7 +893,13 @@
   "foe/bat": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/bat_matron": [
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/bear_cub": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/bell_warden": [
    "sfx/enemy_attack.ogg"
   ],
   "foe/blizzard_owl": [
@@ -1131,6 +1127,9 @@
   "foe/ice_wraith": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/inner_qingxiao": [
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/kobold": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1212,10 +1211,16 @@
   "foe/skeleton": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/skeleton_scholar_boss": [
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/skull_knight": [
    "sfx/enemy_attack.ogg"
   ],
   "foe/slime": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/slime_king": [
    "sfx/enemy_attack.ogg"
   ],
   "foe/sphinxie": [
@@ -1272,6 +1277,15 @@
    "atlas/monster_critters.webp",
    "sfx/enemy_attack.ogg"
   ],
+  "foe/traitor_captain": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/treasure_imp": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/twin_golem": [
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/vampire_bat": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1287,6 +1301,9 @@
   "foe/wraith": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/wraith_choir": [
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/yeti": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1297,6 +1314,11 @@
    "anim/hero_bow.anim",
    "atlas/hero_bow.atlas",
    "atlas/hero_bow.webp"
+  ],
+  "gear/greatsword": [
+   "anim/hero_sword.anim",
+   "atlas/hero_sword.atlas",
+   "atlas/hero_sword.webp"
   ],
   "gear/long_bow": [
    "anim/hero_bow.anim",
@@ -1463,5 +1485,5 @@
    "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc8x8.ktxz"
   }
  },
- "version": 33
+ "version": 34
 }
