@@ -188,6 +188,49 @@ int main() {
         CHECK(l_oBack.m_strName == "ramp" && l_oBack.m_vSuccessRamp.size() == 2 && l_oBack.m_vDetourSteps == std::vector<int>({10, 30}), "the settings come back");
         CHECK(toms::f_AutoSuccessAt(l_oBack, 3) == 0.5f && toms::f_AutoSuccessAt(l_oBack, 8) == 0.6f && toms::f_AutoSuccessAt(l_oBack, 20) == 0.7f, "the success by floor");
     }
+    {   // the target and the chest keys come back too; the Here tab's speeds run x0.25 .. x32
+        toms::sAutoProfile l_oP;
+        l_oP.m_strUntil = "chest.opened.chest_f05"; l_oP.m_bChestKeys = true;
+        const toms::sAutoProfile l_oBack = toms::f_AutoProfileFromJson(toms::f_AutoProfileToJson(l_oP));
+        CHECK(l_oBack.m_strUntil == "chest.opened.chest_f05" && l_oBack.m_bChestKeys, "until and chestKeys come back");
+        const std::vector<float>& l_vS = toms::cAutoPanel::f_Speeds();
+        CHECK(!l_vS.empty() && l_vS.front() == 0.25f && l_vS.back() == 32.0f, "speeds x0.25 .. x32");
+    }
+    {   // a revealed chest: opened (bumped) when a key of its own is held; passed by without one; the target stops the run
+        auto l_fnRun = [&](bool l_bKey) {
+            toms::sAutoProfile l_oP;
+            l_oP.m_strName = "chest"; l_oP.m_iThinkMs = 0; l_oP.m_iStepMs = 10; l_oP.m_strUntil = "chest.opened.c1";
+            toms::cAutoPilot l_oA;
+            l_oA.f_Start(l_oP);
+            toms::sAutoView l_oV;
+            l_oV.m_oFloor = f_Floor(7, 3);
+            toms::sAutoThing l_oC = f_Thing(toms::eAutoThing::Chest, 3, 0, "c1");
+            l_oC.m_vKeys = {"chest_key_bronze"};
+            l_oV.m_oFloor.m_vThings.push_back(l_oC);
+            l_oV.m_oFloor.m_vThings.push_back(f_Thing(toms::eAutoThing::StairsUp, 6, 2, "F02"));
+            l_oV.m_oHero.m_iX = 0; l_oV.m_oHero.m_iY = 2; l_oV.m_oHero.m_iHp = l_oV.m_oHero.m_iMaxHp = 100;
+            if (l_bKey) l_oV.m_oHero.m_vInv.push_back("chest_key_bronze");
+            std::string l_strBumped;
+            for (int l_i = 0; l_i < 400 && l_strBumped.empty(); l_i++) {
+                const toms::sAutoCmd l_oCmd = l_oA.f_Step(l_oV, 16);
+                if (l_oCmd.m_eKind != toms::eAutoCmd::Step) continue;
+                const int l_iNx = l_oV.m_oHero.m_iX + l_oCmd.m_iDx, l_iNy = l_oV.m_oHero.m_iY + l_oCmd.m_iDy;
+                CHECK(!(l_iNx == 3 && l_iNy == 0) || l_bKey, "no key: the chest is not bumped");
+                if (l_iNx == 3 && l_iNy == 0) l_strBumped = "chest";
+                else if (l_iNx == 6 && l_iNy == 2) l_strBumped = "stairs";
+                else { l_oV.m_oHero.m_iX = l_iNx; l_oV.m_oHero.m_iY = l_iNy; }
+            }
+            if (l_strBumped == "chest") {   // the game opens it, sets the flag: the run stops, done
+                l_oV.m_oFloor.m_vThings.erase(l_oV.m_oFloor.m_vThings.begin());
+                l_oV.m_bTargetMet = true;
+                l_oA.f_Step(l_oV, 16);
+                CHECK(!l_oA.f_Running() && l_oA.f_StopReason().find("target reached") != std::string::npos, "the target stops the run");
+            }
+            return l_strBumped;
+        };
+        CHECK(l_fnRun(true) == "chest", "with its key: the chest is opened first");
+        CHECK(l_fnRun(false) == "stairs", "without a key: on to the stairs");
+    }
     {   // the panel's comparison: a line for each setting and result
         toms::sAutoRunRow l_oA, l_oB;
         l_oA.m_bFinished = l_oB.m_bFinished = true;

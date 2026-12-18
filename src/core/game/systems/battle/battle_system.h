@@ -103,6 +103,16 @@ public:
     void f_MagicPickElement(const std::string& l_strElement);   // "": back to the elements
     bool f_MagicCast(const std::string& l_strSpellId);           // false: not learned, not enough MP or not now
     void f_StepPoison(int l_iDtMs);  // the poison ticks, the monsters' and the hero's (the fight's own time)
+    // The skill picker (Q37; skill_picker.h; battle_system_skill_pick.cpp): the Skills button opens the moves of the weapon
+    // held; one picked is used as the ultimate is (the super gauge full). While it is open no monster attacks, but their
+    // power bars fill on (f_StepSkillPick).
+    std::vector<const toms::sSpecialMove*> f_SkillPickMoves() const;
+    bool f_SkillPickShown() const;   // the button: the weapon has a move
+    bool f_SkillPickUsable() const;  // ...not gray: the hero free to act (as the spellbook)
+    void f_SkillPickOpen();
+    void f_SkillPickClose();
+    bool f_SkillPickUse(int l_iRow); // false: no such row, the gauge not full, or not now
+    void f_StepSkillPick(int l_iDtMs);   // a frame with the picker open: the monsters' bars fill, none fires
     // The pointer over the battle (design pixels; 0 down, 1 held, 2 up), every frame: the weapon's own play
     // (touch_play.h) reads it. The session leaves out a press that lands on a button (battle.rml .btn).
     void f_BattlePointer(int l_iPhase, float l_fX, float l_fY);
@@ -289,6 +299,8 @@ public:
     int f_MoveWarnMs(const toms::sMoveDef& l_oM) const;
     // skills (16 §6): start one (owner -1: the player's; a monster index: its special guard), its time, a show's beat
     void f_StartSkill(const toms::sSpecialMove& l_oDef, int l_iOwner);
+    std::string f_BoundUltimate() const;   // the move bound to the weapon held (or a scenario's): "" for none
+    void f_UseMoveAsUltimate(const toms::sSpecialMove& l_oD);   // the gauge spent, the move cuts in (the button, the skill picker)
     void f_UpdateSkill(int l_iDtMs);
     void f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v2At);
     void f_EndSkill();

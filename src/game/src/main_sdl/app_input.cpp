@@ -28,6 +28,7 @@ void f_ReadKeyboard(sInputState& l_oIn, const bool* l_pPressed) {
     l_fnSet(eKey::Space, SDL_SCANCODE_SPACE); l_fnSet(eKey::Escape, SDL_SCANCODE_ESCAPE); l_fnSet(eKey::Tab, SDL_SCANCODE_TAB);
     l_fnSet(eKey::F1, SDL_SCANCODE_F1); l_fnSet(eKey::F2, SDL_SCANCODE_F2); l_fnSet(eKey::F3, SDL_SCANCODE_F3); l_fnSet(eKey::F4, SDL_SCANCODE_F4);
     l_fnSet(eKey::F5, SDL_SCANCODE_F5); l_fnSet(eKey::F7, SDL_SCANCODE_F7); l_fnSet(eKey::F8, SDL_SCANCODE_F8); l_fnSet(eKey::F9, SDL_SCANCODE_F9);
+    l_fnSet(eKey::Pause, SDL_SCANCODE_PAUSE);
     l_oIn.m_arrDown[(size_t)eKey::Ctrl] = l_arrKs[SDL_SCANCODE_LCTRL] || l_arrKs[SDL_SCANCODE_RCTRL];
     l_oIn.m_arrDown[(size_t)eKey::Plus] = l_arrKs[SDL_SCANCODE_EQUALS] || l_arrKs[SDL_SCANCODE_KP_PLUS];   // the = / + key
     l_oIn.m_arrDown[(size_t)eKey::Minus] = l_arrKs[SDL_SCANCODE_MINUS] || l_arrKs[SDL_SCANCODE_KP_MINUS];

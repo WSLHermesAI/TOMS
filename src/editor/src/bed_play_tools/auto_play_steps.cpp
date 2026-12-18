@@ -48,6 +48,10 @@ void cAutoPlayTab::f_BuildWhat(QVBoxLayout* l_pStepsV) {
         {g_iModeHere, tr("Watch one player play, here"),
          tr("A new game in the game view on the left, played by auto-play. Watch it, change its speed, stop it. Nothing is saved: "
             "use it to see how the player behaves.")},
+        {g_iModeTakeTurns, tr("Take turns: auto-play, then you, then auto-play again"),
+         tr("For testing by hand. Start: auto-play plays the game in the game view (a new game the first time), fast if you like. "
+            "Stop: it stops at once and the hero is yours (the keys go to the game view). Start again: auto-play goes on from "
+            "where you are. Nothing is recorded or saved.")},
         {g_iModeHidden, tr("Measure: many runs, hidden (fastest)"),
          tr("Several games at once, each a different seed, nothing drawn (about 10-20 s a climb). Each is saved in the results below, "
             "with its numbers and a replay.")},
@@ -82,7 +86,8 @@ void cAutoPlayTab::f_BuildHow(QVBoxLayout* l_pStepsV) {
     m_pRuns->setValue(3);
     m_pRunsLabel = new QLabel(tr("Runs:"));
     m_pHereSpeed = new QComboBox();
-    for (int l_iS : {1, 2, 4, 8, 16}) m_pHereSpeed->addItem(QStringLiteral("x%1").arg(l_iS), l_iS);
+    for (float l_fS : toms::cAutoPanel::f_Speeds()) m_pHereSpeed->addItem(QStringLiteral("x%1").arg((double)l_fS), (double)l_fS);
+    m_pHereSpeed->setCurrentIndex(std::max(0, m_pHereSpeed->findData(1.0)));
     m_pSpeedLabel = new QLabel(tr("Game speed:"));
     l_pHowRow->addWidget(m_pRunsLabel);
     l_pHowRow->addWidget(m_pRuns);
@@ -90,6 +95,22 @@ void cAutoPlayTab::f_BuildHow(QVBoxLayout* l_pStepsV) {
     l_pHowRow->addWidget(m_pHereSpeed);
     l_pHowRow->addStretch(1);
     l_pHowV->addLayout(l_pHowRow);
+    // a quick check (docs/gameplay/34 §3.7): it stops, done, once the game sets this run flag
+    auto* l_pTargetRow = new QHBoxLayout();
+    m_pTargetLabel = new QLabel(tr("Stop when:"));
+    m_pTarget = new QComboBox();
+    m_pTarget->setObjectName(QStringLiteral("autoTarget"));
+    m_pTarget->setEditable(true);
+    m_pTarget->setMinimumContentsLength(28);
+    m_pTarget->addItem(QString());
+    m_pTarget->lineEdit()->setPlaceholderText(tr("(no target: it plays until it stops by itself)"));
+    m_pTarget->setToolTip(tr("A run flag: chest.revealed.<id> (the chest appeared), chest.opened.<id> (it was opened), event_<id>, ..."));
+    m_pChestKeys = new QCheckBox(tr("give chest keys"));
+    m_pChestKeys->setToolTip(tr("Each chest's key at the start, so it opens every chest it is shown"));
+    l_pTargetRow->addWidget(m_pTargetLabel);
+    l_pTargetRow->addWidget(m_pTarget, 1);
+    l_pTargetRow->addWidget(m_pChestKeys);
+    l_pHowV->addLayout(l_pTargetRow);
     m_pHowNote = new QLabel();
     m_pHowNote->setWordWrap(true);
     l_pHowV->addWidget(m_pHowNote);
@@ -148,7 +169,12 @@ void cAutoPlayTab::f_BuildGo(QVBoxLayout* l_pStepsV) {
     m_pStart->setFont(l_oBig);
     m_pStop = new QPushButton();
     m_pStop->setMinimumHeight(34);
+    m_pPause = new QPushButton(tr("❚❚ Pause"));
+    m_pPause->setObjectName(QStringLiteral("autoPause"));
+    m_pPause->setMinimumHeight(34);
+    m_pPause->setToolTip(tr("The game waits where it is, then goes on (also the Pause key in the game view)"));
     l_pGoRow->addWidget(m_pStart, 1);
+    l_pGoRow->addWidget(m_pPause);
     l_pGoRow->addWidget(m_pStop);
     l_pGoV->addLayout(l_pGoRow);
     m_pHere = new QLabel();
@@ -231,7 +257,10 @@ void cAutoPlayTab::f_ShowProfile(const nlohmann::json& l_jP) {
     while (m_pForm->rowCount() > 0) m_pForm->removeRow(0);
     m_vFields.clear();
     m_jShown = l_jP;
+    m_pTarget->setCurrentText(f_Q(l_jP.value(toms::field::g_pszUntil, std::string())));
+    m_pChestKeys->setChecked(l_jP.value(toms::field::g_pszChestKeys, false));
     for (const auto& [l_strKey, l_jV] : l_jP.items()) {
+        if (l_strKey == toms::field::g_pszUntil || l_strKey == toms::field::g_pszChestKeys) continue;   // (step 2)
         QWidget* l_pW = nullptr;
         if (l_jV.is_boolean()) { auto* l_pC = new QCheckBox(); l_pC->setChecked(l_jV.get<bool>()); l_pW = l_pC; }
         else if (l_jV.is_number_integer() || l_jV.is_number_unsigned()) { auto* l_pS = new QSpinBox(); l_pS->setRange(-1000000000, 1000000000); l_pS->setValue((int)l_jV.get<long long>()); l_pW = l_pS; }
@@ -254,6 +283,8 @@ nlohmann::json cAutoPlayTab::f_ProfileJson() const {
             else if (const nlohmann::json l_jV = nlohmann::json::parse(l_pL->text().toStdString(), nullptr, false); !l_jV.is_discarded()) l_jP[l_strKey] = l_jV;
         }
     }
+    l_jP[toms::field::g_pszUntil] = m_pTarget->currentText().trimmed().toStdString();
+    l_jP[toms::field::g_pszChestKeys] = m_pChestKeys->isChecked();
     return l_jP;
 }
 
@@ -269,7 +300,7 @@ void cAutoPlayTab::f_UpdateSteps() {
                                .arg((int)std::lround(l_jP.value(toms::field::g_pszSuccess, 0.0) * 100.0))
                                .arg((int)std::lround(l_jP.value(toms::field::g_pszDetour, 0.0) * 100.0)));
     m_pWho->setVisible(l_iMode != g_iModeEvery);
-    const bool l_bHere = l_iMode == g_iModeHere, l_bMany = l_iMode == g_iModeHidden || l_iMode == g_iModeShown;
+    const bool l_bHere = f_InView(), l_bMany = l_iMode == g_iModeHidden || l_iMode == g_iModeShown;
     m_pHow->setTitle(l_bHere ? tr("2. How fast?") : l_bMany ? tr("2. How many runs?") : tr("2. Which players?"));
     const bool l_bEach = l_bMany && l_iN > 1;   // a player for each run
     m_pWho->setTitle(l_bEach ? tr("3. Which player for each run?") : tr("3. Which player?"));
@@ -295,14 +326,20 @@ void cAutoPlayTab::f_UpdateSteps() {
     m_pRuns->setVisible(l_bMany);
     m_pSpeedLabel->setVisible(l_bHere);
     m_pHereSpeed->setVisible(l_bHere);
+    m_pTargetLabel->setVisible(l_iMode != g_iModeEvery);   // (every ready-made player: as each is written)
+    m_pTarget->setVisible(l_iMode != g_iModeEvery);
+    m_pChestKeys->setVisible(l_iMode != g_iModeEvery);
+    m_pPause->setVisible(l_bHere);
     m_pHowNote->setText(l_bHere ? tr("x1 is a player's real pace; change it while it plays.")
                         : l_bMany ? tr("Seeds %1: each run is a different game; the same seed and settings always play the same game.").arg(l_oSeeds)
                                   : tr("All %1 ready-made players, one hidden run each.").arg(m_jPresets.size()));
     if (l_iMode == g_iModeHere) m_pStart->setText(tr("▶ Start: watch %1 play here").arg(l_oName));
+    else if (l_iMode == g_iModeTakeTurns)
+        m_pStart->setText(m_bTurnsGame ? tr("▶ Auto-play from here (%1)").arg(l_oName) : tr("▶ Start: a new game, auto-played (%1)").arg(l_oName));
     else if (l_iMode == g_iModeHidden) m_pStart->setText(tr("▶ Start %1 hidden run(s) of %2 (seeds %3)").arg(l_iN).arg(l_oName, l_oSeeds));
     else if (l_iMode == g_iModeShown) m_pStart->setText(tr("▶ Start %1 run(s) of %2 in their own windows (seeds %3)").arg(l_iN).arg(l_oName, l_oSeeds));
     else m_pStart->setText(tr("▶ Start every ready-made player (%1 hidden runs)").arg(m_jPresets.size()));
-    m_pStop->setText(l_bHere ? tr("■ Stop watching") : tr("■ Stop all runs"));
+    m_pStop->setText(l_iMode == g_iModeTakeTurns ? tr("■ Stop: I play now") : l_bHere ? tr("■ Stop watching") : tr("■ Stop all runs"));
     m_pHere->setVisible(l_bHere);
     m_pLog->setVisible(l_bHere);
 }

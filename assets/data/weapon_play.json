@@ -1452,6 +1452,257 @@
       }
     ]
   },
+  "greatsword": {
+    "_comment": "The two-handed sword (the owner, 2026-12-18; Q59-Q63, 13_OPEN_DECISIONS): the Memory Blade's play (the commands shown at once, then drawn from memory, each correct one a hit at once, a wrong one ends the chain and the hits so far count), but its shapes are more complex (a V from Lv 1, then M, square, circle), so it has more time to draw them, each hit does more, its power bar takes longer to fill, and its effects are its own (greatsword_*: tools/make_battle_fx.py).",
+    "missBack": [
+      {
+        "lv": 1,
+        "back": "start"
+      },
+      {
+        "lv": 3,
+        "back": 2
+      },
+      {
+        "lv": 5,
+        "back": 1
+      }
+    ],
+    "missWaitMs": 700,
+    "levels": [
+      {
+        "lv": 1,
+        "points": 3,
+        "stats": {
+          "str": 14
+        }
+      },
+      {
+        "lv": 2,
+        "points": 3,
+        "stats": {
+          "str": 17
+        }
+      },
+      {
+        "lv": 3,
+        "points": 3,
+        "stats": {
+          "str": 20,
+          "dex": 4
+        }
+      },
+      {
+        "lv": 4,
+        "points": 4,
+        "stats": {
+          "str": 23,
+          "dex": 6
+        }
+      },
+      {
+        "lv": 5,
+        "points": 4,
+        "stats": {
+          "str": 27,
+          "dex": 8
+        }
+      },
+      {
+        "lv": 6,
+        "points": 4,
+        "stats": {
+          "str": 30,
+          "dex": 10
+        }
+      },
+      {
+        "lv": 7,
+        "points": 5,
+        "stats": {
+          "str": 33,
+          "dex": 12
+        }
+      },
+      {
+        "lv": 8,
+        "points": 5,
+        "stats": {
+          "str": 36,
+          "dex": 14
+        }
+      },
+      {
+        "lv": 9,
+        "points": 6,
+        "stats": {
+          "str": 39,
+          "dex": 16
+        }
+      },
+      {
+        "lv": 10,
+        "points": 6,
+        "stats": {
+          "str": 42,
+          "dex": 18
+        }
+      }
+    ],
+    "levelExp": {
+      "first": 5,
+      "scale": 2
+    },
+    "turnBack": false,
+    "sweepMs": 1500,
+    "chargeMs": 2700,
+    "chargeSpeedUp": 0.8,
+    "chargeDamage": 1.0,
+    "hitWindow": 0.07,
+    "fx": [
+      {
+        "lv": 1,
+        "release": "greatsword_release_1",
+        "hit": "greatsword_hit_1"
+      },
+      {
+        "lv": 3,
+        "release": "greatsword_release_2",
+        "hit": "greatsword_hit_2"
+      },
+      {
+        "lv": 5,
+        "release": "greatsword_release_3",
+        "hit": "greatsword_hit_3"
+      }
+    ],
+    "results": [
+      {
+        "hits": "all",
+        "name": "perfect",
+        "damage": 1.5,
+        "stunMs": 700,
+        "breakAdd": 2,
+        "fx": "greatsword_perfect",
+        "anim": "attack_big",
+        "move": "battle.move.sword.perfect"
+      },
+      {
+        "hits": 2,
+        "name": "great",
+        "fx": "greatsword_great",
+        "move": "battle.move.sword.great"
+      },
+      {
+        "hits": 0,
+        "name": "miss",
+        "fx": "miss_puff",
+        "move": "battle.move.sword.miss"
+      }
+    ],
+    "comboTiers": [
+      {
+        "from": 1,
+        "clip": "attack",
+        "fx": "greatsword_hit_1",
+        "feel": "hit"
+      },
+      {
+        "from": 2,
+        "clip": "attack_2",
+        "fx": "greatsword_hit_2",
+        "feel": "great"
+      },
+      {
+        "from": 3,
+        "clip": "attack_3",
+        "fx": "greatsword_hit_3",
+        "feel": "great"
+      },
+      {
+        "from": 4,
+        "clip": "attack_big",
+        "fx": "greatsword_perfect",
+        "feel": "perfect"
+      }
+    ],
+    "play": "swipeChain",
+    "_play": "as the Memory Blade (chainMemory); the shapes from Lv 1, more of them each level; recall's answerMs about 1.6x the Memory Blade's",
+    "swipeCues": [
+      {
+        "lv": 1,
+        "cues": [
+          "v"
+        ]
+      },
+      {
+        "lv": 3,
+        "cues": [
+          "v",
+          "m"
+        ]
+      },
+      {
+        "lv": 5,
+        "cues": [
+          "m",
+          "square"
+        ]
+      },
+      {
+        "lv": 6,
+        "cues": [
+          "m",
+          "circle",
+          "square"
+        ]
+      },
+      {
+        "lv": 8,
+        "cues": [
+          "square",
+          "m",
+          "circle",
+          "v"
+        ]
+      }
+    ],
+    "cueDamage": {
+      "way": 1.5,
+      "v": 1.8,
+      "m": 2.1,
+      "circle": 2.0,
+      "square": 2.4
+    },
+    "chainMemory": true,
+    "ultimate": "tiger_wind",
+    "recall": [
+      {
+        "lv": 1,
+        "showMs": 700,
+        "answerMs": 1600,
+        "perCueMs": 0,
+        "reverse": 0
+      },
+      {
+        "lv": 3,
+        "answerMs": 2000
+      },
+      {
+        "lv": 5,
+        "answerMs": 2400
+      },
+      {
+        "lv": 6,
+        "reverse": 0.15
+      },
+      {
+        "lv": 8,
+        "showMs": 600,
+        "reverse": 0.25
+      }
+    ]
+  },
   "staff": {
     "missBack": [
       {

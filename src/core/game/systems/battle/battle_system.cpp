@@ -139,6 +139,7 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_pHeroPoison = nullptr; m_oCs.m_iHeroPoisonTicks = m_oCs.m_iHeroPoisonMs = 0; m_oCs.m_iHeroPoisonFrom = -1;   // the magic (33)
     m_oCs.m_bMagicOpen = false; m_oCs.m_strMagicElement.clear();
+    m_oCs.m_bSkillPickOpen = false;   // the skill picker (Q37)
     m_oCs.m_mapActiveRuntime = toms::f_MakeBattleRuntime(m_oData.m_mapActiveDefs);
     m_oCs.m_oActiveStatus = toms::sActiveStatusEffects{};
     m_oCs.m_bNextAttackGuaranteedCrit = false;
@@ -538,7 +539,7 @@ void toms::cBattleSystem::f_FinishCombatWin() {
         const bool l_bWasGuard = !m_oFloorRules.f_StairGuard().empty();
         for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX==l_oLead.m_iX && l_oE.m_iY==l_oLead.m_iY && l_oE.m_strId==l_oLead.m_strMapId) { l_oE.m_bConsumed=true; m_oBus.f_Publish(sLinkedEventsAsked{&l_oE}); }
         if (l_bWasGuard && m_oFloorRules.f_StairGuard().empty())   // the floor's boss beaten: its stair up opens (f_StairGuard)
-            m_vNotifications.push_back({f_TrParam(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszGuardBeaten), toms::field::g_pszName, l_oLead.m_strName), 4000});
+            m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), f_TrParam(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszGuardBeaten), toms::field::g_pszName, l_oLead.m_strName)});   // (a dialog: announce.h)
         m_oSt.m_vTiles[l_oLead.m_iY][l_oLead.m_iX] = '.';
         // Milestone 7: persist the clear so it survives a reload of this floor (stairs or the Stage
         // Select hub) -- see entityStatus_'s declaration in game.h.

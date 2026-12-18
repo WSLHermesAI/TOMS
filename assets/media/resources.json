@@ -106,6 +106,7 @@
     "data.character_fit":  { "type": "json",     "path": "../data/character_fit.json" },
     "data.footprints":     { "type": "json",     "path": "../data/footprints.json" },
     "data.monster_behaviors": { "type": "json",  "path": "../data/monster_behaviors.json" },
+    "data.chests":            { "type": "json",  "path": "../data/chests.json" },
     "data.store":          { "type": "json",     "path": "../data/store.json" },
     "data.missions":       { "type": "json",     "path": "../data/missions.json" },
     "data.skills":         { "type": "json",     "path": "../data/skills.json" },

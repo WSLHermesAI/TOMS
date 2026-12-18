@@ -121,7 +121,10 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
         {   // the cells its hit covers light up, aimed at where the hero is now (docs/gameplay/19 §2.1)
             const toms::sMoveDef& l_oMv = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
             const bool l_bWarnDue = !l_oMv.m_strShape.empty() && !l_oF.m_uDanger && l_oF.m_iMoveMs - l_oF.m_iClockMs <= m_oCellRules.m_iWarnMs;
-            if (l_bWarnDue && m_oCombat.m_oRules.m_bAttackHoldsFoeFire && f_HeroAttackBusy()) {
+            if (l_bWarnDue && m_oCs.m_bSkillPickOpen) {
+                // the skill picker is open (Q37): no monster attacks, its warning (cells, power-up) waits for the choice;
+                // its clock fills on to full meanwhile
+            } else if (l_bWarnDue && m_oCombat.m_oRules.m_bAttackHoldsFoeFire && f_HeroAttackBusy()) {
                 // the hero's attack is never cut into (the owner, 2026-12-08: "苔蛙要使出特殊攻擊" stopped it): its special's
                 // warning (the cells, the first one's moment that stops the fight, its power-up) waits for the attack to end.
                 // Its clock counts on to full meanwhile (the owner, 2026-12-08: "it should keep reduce time"); full, it waits
@@ -147,7 +150,7 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
         }
         // full: it strikes, or waits (the hero's attack is never cut off; one monster's attack at a time: combat_system.h)
         l_oCtx.m_bHeroBusy = f_HeroAttackBusy();
-        l_oCtx.m_bOtherAttackOn = f_MomentOn() || m_oCs.m_iIntroFoeFire >= 0;
+        l_oCtx.m_bOtherAttackOn = f_MomentOn() || m_oCs.m_iIntroFoeFire >= 0 || m_oCs.m_bSkillPickOpen;   // (the skill picker: Q37)
         if (m_oCombat.f_FoeFire(l_oF, l_oCtx) == toms::eFoeFire::Fire) {
             const toms::sMoveDef& l_oFire = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
             const bool l_bIntro = l_oF.m_bPowered && l_oFire.m_strGuardPlay.empty() &&   // (a special guard play brings its own, in its move's finish)

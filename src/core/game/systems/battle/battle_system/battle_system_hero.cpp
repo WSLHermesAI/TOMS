@@ -416,22 +416,37 @@ bool toms::cBattleSystem::f_SuperUsable() const {
     return true;
 }
 
-void toms::cBattleSystem::f_BattleTapSuper() {
-    if (!f_SuperUsable()) return;
+// The move bound to the weapon in data (17 §16 Q49; a scenario may bind another): "" for none.
+std::string toms::cBattleSystem::f_BoundUltimate() const {
+    return !m_oScenario.m_strUltimateOverride.empty() ? m_oScenario.m_strUltimateOverride : m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strUltimate;
+}
+
+// A move used as the ultimate (the button, or the skill picker: Q37): the gauge spent, then the move cuts in (its
+// introduction and play, docs/gameplay/22 §4.2).
+void toms::cBattleSystem::f_UseMoveAsUltimate(const toms::sSpecialMove& l_oD) {
+    m_oCs.m_bSkillPickOpen = false;
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_bUltimate = true;
     m_oCs.m_iHeroSpecial++;
+    const std::string l_strS = m_oTuning.m_oFeel.f_Sound(toms::moment::g_pszUltimate);
+    if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
+    f_StartSkill(l_oD, -1);
+}
+
+void toms::cBattleSystem::f_BattleTapSuper() {
+    if (!f_SuperUsable()) return;
     const std::string l_strKey = m_oGear.f_WeaponKey();
-    // the move bound to the weapon in data (17 §16 Q49; a scenario may bind another), else one naming this weapon
-    const std::string l_strBound = !m_oScenario.m_strUltimateOverride.empty() ? m_oScenario.m_strUltimateOverride : m_oTuning.m_oWeaponPlay.f_Get(l_strKey).m_strUltimate;
+    // the bound move, else one naming this weapon
+    const std::string l_strBound = f_BoundUltimate();
     const toms::sSpecialMove* l_pBound = l_strBound.empty() ? nullptr : m_oSpecialMoves.f_Find(l_strBound);
     if (!l_strBound.empty() && !l_pBound) std::fprintf(stderr, "[battle] the ultimate '%s' is not in special_moves.json\n", l_strBound.c_str());
     if (const toms::sSpecialMove* l_pD = l_pBound ? l_pBound : m_oSpecialMoves.f_ForWeapon(l_strKey, toms::move_use::g_pszUltimate)) {   // the weapon's own move (16 §6): it cuts in
-        const std::string l_strS = m_oTuning.m_oFeel.f_Sound(toms::moment::g_pszUltimate);
-        if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
-        f_StartSkill(*l_pD, -1);
+        f_UseMoveAsUltimate(*l_pD);
         return;
     }
+    m_oCs.m_iSuperCharge = 0;
+    m_oCs.m_bUltimate = true;
+    m_oCs.m_iHeroSpecial++;
     const std::string l_strName = m_oData.m_mapEquipmentDefs.count(l_strKey) ? m_oItems.f_Name(l_strKey, m_oLocale) : m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszUnarmed);
     f_ShowBanner(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordUltimate), toms::field::g_pszName, l_strName), toms::banner::g_pszUltimate, 900);
     m_oCs.m_iHitStopMs = std::max(m_oCs.m_iHitStopMs, m_oSettings.m_bReduceEffects ? 200 : 600);   // the cut-in holds the fight

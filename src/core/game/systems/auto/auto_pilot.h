@@ -14,7 +14,9 @@
 //   fighting  every battle command succeeds with the chance `success` (by floor with `successRamp`; Q191): an attack's
 //             play (all its points, or a third of them), the answer to a monster's attack beat, the guard on a "!", a
 //             step off the lit danger cells, a move's play.
-//   stopping  the Stop button; dead (`stopOnDeath`); an ending; the floor `stopAt` or the top reached; `maxMinutes` of
+//   chests    a revealed locked chest (data/chests.json) when it holds one of its keys: bumped, so it opens.
+//   stopping  the Stop button; dead (`stopOnDeath`); an ending; the floor `stopAt` or the top reached; the target `until`
+//             (a run flag) set; `maxMinutes` of
 //             game time; a screen it cannot leave; no way on -- each with its reason in the result.
 //   result    f_ResultJson: the settings it ran with and what happened (per floor, per fight, the totals) and a text log, for
 //             the Auto-play panel's comparison (auto_panel.h) and docs/gameplay/34 §6-7.
@@ -60,6 +62,10 @@ struct sAutoProfile {
     bool m_bStopOnDeath = true;
     int m_iMaxMinutes = 600;                  // game time
     std::string m_strStopAt;                  // a floor id: stop on reaching it ("" the top)
+    // the target (a quick check): a run flag; it stops, done, once the game has set it ("chest.opened.chest_f05",
+    // "chest.revealed.chest_f05", "event_<id>"; "" none). The game tells it (sAutoView::m_bTargetMet)
+    std::string m_strUntil;
+    bool m_bChestKeys = false;                // each chest's key given at the start (the game: one a chest of data/chests.json)
     uint32_t m_uSeed = 1;
     int m_iStepMs = 110;                      // its walking pace (a held arrow's: cHeroMover::m_iRepeatMs)
     // given at the run's start (docs/gameplay/34 §4): {"flags": [run flags], "items": [item ids]}, so a sim that is not
@@ -74,11 +80,12 @@ float f_AutoSuccessAt(const sAutoProfile& l_oP, int l_iFloorN);   // the success
 enum class eAutoScreen { None, Battle, Victory, Dialogue, Notice, StairsConfirm, Store, Ending, MiniGame, Menu, Title, Other };
 const char* f_AutoScreenName(eAutoScreen l_eS);
 
-enum class eAutoThing { Monster, Item, Key, Npc, Event, Gate, Cage, StairsUp, StairsDown, Door };
+enum class eAutoThing { Monster, Item, Key, Npc, Event, Gate, Cage, StairsUp, StairsDown, Door, Chest };
 struct sAutoThing {
     eAutoThing m_eKind = eAutoThing::Item;
     int m_iX = 0, m_iY = 0, m_iW = 1, m_iH = 1;   // its tiles (a big monster covers 2 x 2)
-    std::string m_strId;                       // monster / item / NPC id; a gate's key; a door's key item
+    std::string m_strId;                       // monster / item / NPC id; a gate's key; a door's key item; a chest's id
+    std::vector<std::string> m_vKeys;          // a chest: the keys that open it (any one)
     bool m_bLocked = false;                    // stairs locked by an event (not a goal)
     bool m_bBoss = false;
     int m_iHp = 0, m_iAtk = 0, m_iDef = 0, m_iExp = 0, m_iIntervalMs = 4000;   // a monster's numbers
@@ -124,6 +131,7 @@ struct sAutoView {
     bool m_bLost = false;                      // a battle was lost this update
     bool m_bWon = false;                       // a battle was won this update
     bool m_bTop = false;                       // the last floor of the tower is cleared (the story's end)
+    bool m_bTargetMet = false;                 // the profile's target (m_strUntil) is set in the game
     sAutoFloor m_oFloor;                       // valid when m_eScreen is None (walking)
     sAutoHero m_oHero;
     sAutoBattle m_oBattle;                     // valid in Battle

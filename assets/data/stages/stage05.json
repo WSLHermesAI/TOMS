@@ -114,6 +114,11 @@
     },
     "12,19": {
       "uid": "o8"
+    },
+    "2,16": {
+      "events": [
+        "Level35MonsterBossDiedEvent"
+      ]
     }
   },
   "theme": "shadow"

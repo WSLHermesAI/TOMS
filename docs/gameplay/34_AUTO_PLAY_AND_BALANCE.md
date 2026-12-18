@@ -71,7 +71,8 @@ answers are in §10; Q195–Q197 and Q199–Q201 are open (§11).
 DEF, AGI, EXP and gold grow from the first area to the last (the `DQReference` README says the same).
 
 1. **Rank both lists:**
-   - DQ3's 142 monsters by strength (by EXP, which DQ3 itself sets by strength);
+   - DQ3's 142 monsters by strength: HP^0.5 × ATK^0.3 × DEF^0.1 × AGI^0.1, HP first (the owner, 2026-12-18; by EXP
+     before, §2.2);
    - our 102 by the first floor they appear on (bosses by their floor).
 2. **Map rank to rank:** monster *k* of ours takes the numbers at the same place in DQ3's order, between the two DQ3
    monsters around it.
@@ -102,7 +103,7 @@ DEF, AGI, EXP and gold grow from the first area to the last (the `DQReference` R
   - `expected_run.py` → `docs/gameplay/balance/expected_run.html`: profiles, floors (click to open), monsters, the
     level table. A local page.
   - `make_dq3_doc.py` → [doc 35](35_DQ3_HD2D_MONSTERS.md): DQ3 HD-2D's monsters weakest to strongest, and ours in order.
-- **The mapping:** HD-2D's 165 rows: 140 normal monsters by EXP, 20 bosses by ATK, 5 left off (the metal family, a
+- **The mapping:** HD-2D's 165 rows: 140 normal monsters and 20 bosses by strength (§2.2; until 2026-12-18 by EXP and by ATK), 5 left off (the metal family, a
   boss with no EXP). Our 74 normal monsters (in order of first floor) take the numbers at the same place in the 140.
   Each DQ3 boss belongs at the floor where the normal monsters reach its ATK; our 16 bosses take the boss numbers
   around their floor. Gold × 0.149 keeps our economy. The loot runner and the 8 monsters with no entry yet are left as
@@ -138,6 +139,23 @@ DEF, AGI, EXP and gold grow from the first area to the last (the `DQReference` R
   much EXP, so the hero's table was refit and the fights got shorter.
 
   **Over the 3 hours asked (Q187):** 1,151 fights at about 9.4 s are 3.0 h alone. See Q195 (§11).
+
+### 2.2 Ranked by strength (2026-12-18)
+
+The owner (Q64, 13_OPEN_DECISIONS): the curve follows Dragon Quest III, at its own scale, and **monsters are ordered by
+how strong they are: HP first, the other stats add to it.**
+
+- **Strength** = HP^0.5 × ATK^0.3 × DEF^0.1 × AGI^0.1 (`model.json` `mapping.strength`, `balance_lib.f_Strength`).
+  Of the mixes tried, it matches DQ3's own EXP order best (Spearman 0.963 on HD-2D's normal monsters; HP alone 0.951,
+  ATK alone 0.945). MP has no weight: every weight on it made the match worse.
+- Both DQ3 lists (normal, bosses) are in this order. A boss is still placed on our floor where the normal monsters reach
+  its ATK: placed by strength, its high HP would put it where the normal monsters are as strong as it.
+- `apply_dq3_curve.py` run again: 96 monsters changed, a little on each floor (F43 demon HP 194 → 232, F66 minotaur
+  952 → 1184); 11 bosses capped for one hero (the log says why). The hero's level table was refit: each level now
+  comes on a later floor, so a level's ATK is higher (Lv 30: 277 → 636), the hero on each floor much the same.
+- **Smooth run:** 50 % 4.1 h, 70 % 3.8 h, 100 % 3.6 h, all ending at Lv 47 (were 4.5 / 4.2 / 3.9 h, Lv 49). Doc 35
+  lists DQ3's monsters in this order; `DQReference/dq3_by_strength.md` has the original DQ3 too, each with the floor
+  (Lv 1–70) a monster that strong fits.
 - **Data gaps found:** floors F43–F56 bring no new monster (their random mixes reuse old ones), so the monsters' needs
   stand still there and then jump with DQ3's last monsters; the smoothing hides it in the hero's table, but those floors
   want monsters of their own.
@@ -244,6 +262,7 @@ The run stops, and says why, on:
 | dead: <monsters> on <floor> | a fight lost (`stopOnDeath`) |
 | an ending | an ending screen came (the story's end, or a death ending) |
 | reached <floor> | `stopAt` |
+| target reached: <flag> | `until`: the game set that run flag (§3.7) |
 | time limit | `maxMinutes` of game time |
 | no way on from <floor>: <why> | §3.2's tries used up |
 | stuck: nothing new for 10 minutes | no new tile, won fight or floor never seen before for 10 minutes of game time (going back and forth between floors is not progress) |
@@ -255,7 +274,7 @@ with Esc.
 
 **Its log (run.txt)** has a line for each floor entered, each goal, each fight (result, time, attacks and answers done
 right, HP lost, EXP), each item, each screen and the stop. At the stop it adds the floor as it last saw it, a line a
-row: `#` wall, `@` the hero, `M` monster, `i` item, `k` key, `e` event, `n` NPC, `g` gate, `d` door, `U`/`D` stairs
+row: `#` wall, `@` the hero, `M` monster, `i` item, `k` key, `e` event, `n` NPC, `g` gate, `d` door, `C` chest, `U`/`D` stairs
 (lower case: locked), `x` a refused tile, `*` its goal.
 
 ### 3.5 The Auto-play panel (F7)
@@ -265,8 +284,10 @@ four parts:
 
 - **Settings:** a ready-made profile, then every field of §3.1, with a tooltip on each.
 - **Here (on screen):**
-  - **Start here** plays this game from where it is (a new game first, from the title); **Stop**;
-  - the speed x1, x2, x4, x8 or x16;
+  - **Start here** plays this game from where it is (a new game first, from the title); then **Pause** / **Continue**
+    and **Stop**;
+  - the speed x0.25, x0.5, x1, x2, x4, x8, x16 or x32 (picked before the start too);
+  - the target, when the settings have one (§3.7);
   - what it is going for, the floor, the fights, the detour limit, its last log lines.
 - **Offscreen runs:**
   - **Run offscreen** starts the game again, hidden and silent, with these settings, N times with seeds in a row;
@@ -328,6 +349,58 @@ These are the 7 ready-made profiles, run offscreen side by side in 40 seconds of
   F15 (rock crab), and a 60 % run reached F33.
 - Game time is the pilot's. It reads no dialogue and walks at the held-arrow pace, so a person takes longer. Q195 (the
   3-hour target) should be read against these numbers with that in mind.
+
+### 3.7 Quick checks: pause, speeds, a target (built 2026-12-18)
+
+The owner, 2026-12-18: "is it possible add a auto testing script and a speed change for quick check? and it can be
+stop/pause any time then continue until the target testing is finish?" They chose to extend auto-play rather than write
+a separate script player.
+
+- **Pause / Continue:** the panel's button, or the **Pause** key (the game's window). The whole game waits where it is,
+  then the run goes on from there, as if nothing had happened. The player's keys are not read while it waits.
+  (`cGame::f_AutoSetPaused`.)
+- **Speed x0.25 to x32:** above x1, more updates a frame (as before); below x1, a shorter update each frame.
+- **A target, `until`:** a run flag. The run stops, done, with "target reached: <flag>" once the game sets it. The
+  panel's **until (target)** field takes any flag; its **pick** list has each chest's two flags:
+  - `chest.revealed.<id>`: the chest has appeared (its boss beaten);
+  - `chest.opened.<id>`: the chest was opened (set by `cFloorRules::f_BumpChest`).
+
+  Event flags (`event_<id>`) and every other run flag work too. `stopAt` (a floor) still works beside it.
+- **Chests:** auto-play now sees a revealed chest (`eAutoThing::Chest`, `C` in the map of its log) and its keys. It goes
+  for the chest when it holds one of them, and bumps it, so the chest opens. Without a key it passes it by. **chest keys**
+  (`"chestKeys": true`) gives each chest's key (the first of its keys) at the start, one a chest. It does not buy keys
+  in the store.
+
+**In the battle editor** (its Auto-play tab, §6.6), the same:
+
+- step 2 has **Stop when:** (the target, with each chest's flags in its list) and **give chest keys**, for watching
+  here and for hidden or shown runs;
+- watching here has **❚❚ Pause** / **▶ Continue** beside Stop (the Pause key works in the game view too);
+- the speeds are x0.25 to x32.
+- **Take turns** (step 1; the owner, 2026-12-18: "a mode for quick auto play then I stop the auto play then I wanna
+  control by myself for testing then maybe do auto play later, and this is not for recording"):
+  - **Start** lets auto-play play the game in the game view: a new game the first time, or after a test battle or a
+    scenario took the view;
+  - **■ Stop: I play now** stops it at once and gives the keys back to the game view: the hero is yours;
+  - **▶ Auto-play from here** goes on from where you are, with everything you did kept;
+  - nothing is recorded or saved.
+- Every start in the game view turns the test battle's **auto restart** off, so it cannot replace that game when a
+  fight ends. Before this fix, a stop in "watch here" left the keys on the Stop button, and the next fight's end
+  brought the test battle back: it looked as if auto-play had not stopped.
+
+**A quick check from the command line** (`tools\quick_check.cmd`, double-click or with arguments): a new game plays by
+itself, offscreen and silent, until each check's target is reached.
+
+- The checks are profiles in `tests/sim/quick_checks/*.json` (today: `chest_f05.json`, chest_f05 opened, from a new game).
+- `quick_check.cmd` runs every check; `quick_check.cmd tests\sim\quick_checks\chest_f05.json` runs one.
+- `--watch` plays it on screen instead, at the check's `speed`, with Pause and the F7 panel.
+- Each check writes `log\quick_check\<name>\` (`result.json`, `run.txt`, `run.log`, `save\`).
+- It prints `ok` or `FAIL` and where each stopped.
+- A new check is a new `.json` with an `until`.
+- The test `sim.autoplay_target` runs them all (`tests/sim/autoplay_target.py`).
+
+The first check, chest_f05 at 90 %, from a new game: F01 to F05 and 31 fights, the boss beaten, the chest walked to
+and opened. It took 8.9 minutes of game time and about 1 second of real time offscreen.
 
 ## 4. Simulation with no drawing (phase C, built 2026-12-14)
 

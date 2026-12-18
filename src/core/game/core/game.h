@@ -26,6 +26,7 @@ class cGame : public cTrackable, private sGameParts {
     friend class cGateObject;
     friend class cDoorObject;
     friend class cCageObject;
+    friend class cChestObject;
     friend class cPlayerObject;
     friend class cMapFloor;
     friend class map_detail::cRenderLook;
@@ -36,6 +37,8 @@ class cGame : public cTrackable, private sGameParts {
     toms::cSubscription m_oOnProgress = m_oBus.f_Listen<toms::sProgressChanged>([this](const toms::sProgressChanged&) { f_MarkProgressDirty(); });
     toms::cSubscription m_oOnNotify = f_AnswerNotify();
     toms::cSubscription f_AnswerNotify();
+    toms::cSubscription m_oOnAnnounce = f_AnswerAnnounce();   // important news: a dialog with OK (announce.h)
+    toms::cSubscription f_AnswerAnnounce();
     // the shared ones (game_events.h: save, title, a stage's file)
     std::vector<toms::cSubscription> m_vGameAnswers = f_AnswerGame();
     std::vector<toms::cSubscription> f_AnswerGame();
@@ -163,6 +166,11 @@ public:
     bool f_AutoRunning() const { return m_oAutoPilot.f_Running(); }
     bool f_AutoFinished() const { return m_oAutoPilot.f_Done() && m_bAutoWritten; }   // stopped and its result written
     float f_AutoSpeed() const { return m_oAutoPilot.f_Running() ? m_oAutoPilot.f_Profile().m_fSpeed : 1.0f; }
+    // auto-play paused (the F7 panel's Pause / Continue, the Pause key): the game waits where it is, then the run goes on
+    void f_AutoSetPaused(bool l_bOn) { m_bAutoPaused = l_bOn; }
+    bool f_AutoPaused() const { return m_bAutoPaused && m_oAutoPilot.f_Running(); }
+    // the targets offered for a quick check ("until"): each chest's run flags, revealed and opened (docs/gameplay/34 §3.7)
+    std::vector<std::string> f_AutoTargets() const;
     // The battle screen has not laid this fight out yet (its plays wait): in an auto-play run the host lays the UI out
     // at once after the update, so the run does not depend on how many updates a frame has (docs/gameplay/34 §4).
     bool f_WantsUiLayout() const;

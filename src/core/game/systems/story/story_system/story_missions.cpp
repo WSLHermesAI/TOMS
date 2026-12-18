@@ -39,7 +39,7 @@ void toms::cStorySystem::f_StartMission(const std::string& l_strId) {
     if (l_oT.m_strMissionId.empty()) l_oT.m_strMissionId = l_strId;
     if (l_oT.m_eState == toms::eMissionState::Completed || l_oT.m_eState == toms::eMissionState::Claimed) return;   // (asked again: no restart)
     l_oT.m_eState = toms::eMissionState::Active;
-    m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszStarted), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}}), 3200});
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszStarted), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}})});   // (a dialog: announce.h)
     // a "flag" quest whose flag is already set (the villager already home) is done at once (23 §7)
     auto l_itDef = m_oData.m_mapMissionDefs.find(l_strId);
     if (l_itDef != m_oData.m_mapMissionDefs.end() && l_itDef->second.m_oObjective.m_strType == toms::mission::g_pszFlag &&
@@ -77,7 +77,7 @@ void toms::cStorySystem::f_MissionProgress(const std::string& l_strType, const s
         toms::f_ApplyProgressEvent(l_oTracker, l_itIt->second, l_strType, l_strTarget);
         if (l_eBefore != toms::eMissionState::Completed && l_oTracker.m_eState == toms::eMissionState::Completed) {   // done: go back to its giver
             if (l_itIt->second.m_bAutoClaim) { l_vClaim.push_back(l_strId); continue; }
-            m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszReady), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}}), 4200});
+            m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszReady), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}})});
             m_oBus.f_Publish(toms::sProgressChanged{});
         }
     }
@@ -106,7 +106,7 @@ void toms::cStorySystem::f_RescueNpc(const std::string& l_strNpc, const std::str
     }
     const std::string l_strKey = "npc." + l_strNpc + ".name";
     const std::string l_strName = m_oLocale.f_Has(l_strKey) ? m_oLocale.f_Tr(l_strKey) : l_strNpc;
-    m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(l_strTextKey.empty() ? std::string(toms::VILLAGE_TEXT::g_pszRescued) : l_strTextKey), {{toms::field::g_pszName, l_strName}}), 4200});
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(l_strTextKey.empty() ? std::string(toms::VILLAGE_TEXT::g_pszRescued) : l_strTextKey), {{toms::field::g_pszName, l_strName}})});
     f_MissionProgress(toms::mission::g_pszFlag, "home." + l_strNpc);
     m_oBus.f_Publish(toms::sProgressChanged{});
 }
@@ -129,7 +129,7 @@ void toms::cStorySystem::f_ClaimMission(const std::string& l_strId) {
         m_oProgress.f_GainExp(l_oDef.m_iRewardExp);
     }
     l_itTrackerIt->second.m_eState = toms::eMissionState::Claimed;
-    m_oBus.f_Publish(toms::sNotify{toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszClaimed), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}})});
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszClaimed), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}})});
     m_oBus.f_Publish(toms::sProgressChanged{});
 }
 

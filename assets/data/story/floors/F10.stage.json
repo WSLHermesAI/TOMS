@@ -66,7 +66,10 @@
   "footprints": {},
   "objects": {
     "20,16": {
-      "uid": "o20"
+      "uid": "o20",
+      "events": [
+        "Level10MonsterBossDiedEvent"
+      ]
     },
     "8,2": {
       "uid": "o1"

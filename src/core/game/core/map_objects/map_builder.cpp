@@ -107,6 +107,7 @@ static std::shared_ptr<cMapObject> f_MakeObject(cGame& l_oG, int l_iIndex, const
     if (f_StartsWith(l_oE.m_strKind, "gate:")) return std::make_shared<cGateObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "door:")) return std::make_shared<cDoorObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszCage)) return std::make_shared<cCageObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszChest)) return std::make_shared<cChestObject>(l_oG, l_iIndex);
     if (l_oE.m_strKind == "stairs_up" || l_oE.m_strKind == "stairs_down" || l_oE.m_strKind == "player_start") return std::make_shared<cStairsObject>(l_oG, l_iIndex);
     return std::make_shared<cMapObject>(l_oG, l_iIndex);
 }

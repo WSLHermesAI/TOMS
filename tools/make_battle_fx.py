@@ -5,6 +5,8 @@ combo hints) are kept as they are; the ones made here are replaced each run, by 
 
     python tools/make_battle_fx.py
 
+    greatsword_release_1..3, greatsword_hit_1..3   the two-handed sword's own tiers: the sword's, bigger, ember
+                       orange, a shock ring on the ground at each hit
     <weapon>_perfect   every point matched (weapon_play.json "results" fx): the weapon's top hit, bigger, with a
                        shock ring and a shower of stars
     <weapon>_great     most points matched: the weapon's middle hit with a ring
@@ -51,7 +53,8 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'media', 'fx', 'battle.particle')
 
-WEAPON_TINT = {'bow': [1, 0.85, 0.45, 1], 'sword': [0.8, 0.92, 1, 1], 'staff': [0.65, 0.8, 1, 1], 'default': [1, 0.95, 0.8, 1]}
+WEAPON_TINT = {'bow': [1, 0.85, 0.45, 1], 'sword': [0.8, 0.92, 1, 1], 'staff': [0.65, 0.8, 1, 1], 'default': [1, 0.95, 0.8, 1],
+               'greatsword': [1, 0.55, 0.2, 1]}
 
 
 def burst(count, t=0, repeat=None, interval=None):
@@ -189,6 +192,27 @@ def move_effects():
             ring('ring', grey, 30, 3.2, life=0.4),
             sparks('shards', 'fx:spark', [grey, white], [12, 16], (140, 260), (10, 16), life=(0.3, 0.6), gravity=420)]},
     ]
+
+
+def greatsword_effects(by_name):
+    """The two-handed sword's own release and hit tiers (the owner, 2026-12-18: "the attack effect should be different"):
+    the sword's, half again as big and slower, in ember orange and gold, each hit with a shock ring on the ground."""
+    out = []
+    ember = [[1, 0.62, 0.22, 1], [1, 0.85, 0.4, 1]]
+    for kind in ('release', 'hit'):
+        for tier in (1, 2, 3):
+            e = bigger(copy.deepcopy(by_name[f'sword_{kind}_{tier}']), 1.5)
+            e['name'] = f'greatsword_{kind}_{tier}'
+            e['duration'] = round(e.get('duration', 1.0) * 1.2, 2)
+            for m in e['emitters']:
+                if isinstance(m.get('color'), list) and m['color'] and isinstance(m['color'][0], list):
+                    m['color'] = [ember[i % 2] for i in range(len(m['color']))]
+                elif isinstance(m.get('color'), list):
+                    m['color'] = ember[0]
+            if kind == 'hit':
+                e['emitters'].append(ring('quake', [1, 0.55, 0.2, 0.9], 30 + 10 * tier, 3.0 + tier, life=0.45, order=0))
+            out.append(e)
+    return out
 
 
 def mix(c, k):
@@ -391,7 +415,9 @@ def main():
     with open(OUT, encoding='utf-8') as f:
         data = json.load(f)
     by_name = {e['name']: e for e in data['effects']}
-    made = result_effects(by_name) + status_effects() + move_effects() + feel_effects()
+    heavy = greatsword_effects(by_name)   # (first: the results below are made from its top hit)
+    by_name.update({e['name']: e for e in heavy})
+    made = heavy + result_effects(by_name) + status_effects() + move_effects() + feel_effects()
     names = {e['name'] for e in made}
     data['effects'] = [e for e in data['effects'] if e['name'] not in names] + made
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:

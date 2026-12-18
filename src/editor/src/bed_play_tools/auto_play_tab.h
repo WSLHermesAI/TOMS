@@ -17,6 +17,7 @@
 class cBgfxViewport;
 class cGame;
 class QButtonGroup;
+class QCheckBox;
 class QComboBox;
 class QFormLayout;
 class QGroupBox;
@@ -44,10 +45,13 @@ public:
     nlohmann::json f_ProfileJson() const;   // the settings as the form has them
     int f_ResultCount() const { return (int)m_vRuns.size(); }
     std::vector<nlohmann::json> f_RunProfiles() const;   // the settings Start gives each run (its player, its seed)
-    void f_SetModeForTest(int l_iMode);   // step 1's choice, as a click (0 here, 1 hidden, 2 shown, 3 every)
+    void f_SetModeForTest(int l_iMode);   // step 1's choice, as a click (0 here, 1 hidden, 2 shown, 3 every, 4 take turns)
+    // the game view now has another game (a test battle, a scenario): take turns begins a new game at its next Start
+    void f_ForgetGame() { m_bTurnsGame = false; f_UpdateSteps(); }
     void f_Rescan();
 signals:
     void f_ReplayRequest(const QString& l_oDir);
+    void f_AutoPlayHere();   // auto-play starts in the game view: the window turns its test battle's auto restart off
 private:
     // the tab, part by part (auto_play_steps.cpp)
     void f_BuildWhat(QVBoxLayout* l_pSteps);      // step 1
@@ -79,6 +83,11 @@ protected:
 private:
     // step 1's choices
     static constexpr int g_iModeHere = 0, g_iModeHidden = 1, g_iModeShown = 2, g_iModeEvery = 3;
+    // auto-play and the person take turns in the game view: Start goes on from where the game is, Stop hands the hero
+    // back; nothing recorded or saved (the owner, 2026-12-18)
+    static constexpr int g_iModeTakeTurns = 4;
+    bool f_InView() const;               // a mode that plays in the game view (here, take turns)
+    bool m_bTurnsGame = false;           // take turns: the game in the view is the one it started (else a new game first)
     cBgfxViewport* m_pView = nullptr;
     QString m_oDataDir, m_oRoot;
     nlohmann::json m_jDefaults = nlohmann::json::object(), m_jPresets = nlohmann::json::array();
@@ -102,6 +111,10 @@ private:
     QPushButton* m_pStart = nullptr;
     QPushButton* m_pStop = nullptr;
     QComboBox* m_pHereSpeed = nullptr;
+    QPushButton* m_pPause = nullptr;    // here: Pause / Continue (also the Pause key in the game view)
+    QLabel* m_pTargetLabel = nullptr;
+    QComboBox* m_pTarget = nullptr;     // "until": a run flag (each chest's in its list), "" none (docs/gameplay/34 §3.7)
+    QCheckBox* m_pChestKeys = nullptr;  // "chestKeys": each chest's key given at the start
     QLabel* m_pHere = nullptr;
     QPlainTextEdit* m_pLog = nullptr;
     QSpinBox* m_pRuns = nullptr;

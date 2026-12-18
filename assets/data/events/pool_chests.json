@@ -1,0 +1,229 @@
+{
+  "_comment": "Written by tools/make_chests.py: the events that reveal the chests of data/chests.json.",
+  "events": [
+    {
+      "eventId": "Level5MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f05"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level10MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f10"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level15MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f15"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level20MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f20"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level25MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f25"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level30MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f30"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level35MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f35"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level40MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f40"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level45MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f45"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level50MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f50"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level55MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f55"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level60MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f60"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level65MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f65"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "Level70MonsterBossDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "chest.event_title",
+      "desc": "chest.event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "revealChest",
+          "chest": "chest_f70"
+        }
+      ],
+      "inLog": false
+    }
+  ]
+}

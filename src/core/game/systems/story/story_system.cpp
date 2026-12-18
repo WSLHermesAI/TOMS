@@ -69,7 +69,7 @@ void toms::cStorySystem::f_NoticeEventTitle(const std::string& l_strEventId) {
     auto l_itDef = m_oData.m_mapEventDefs.find(l_strEventId);
     std::string l_strTitle = l_itDef == m_oData.m_mapEventDefs.end() ? l_strEventId : m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
     if (l_itDef != m_oData.m_mapEventDefs.end() && l_strTitle == l_itDef->second.m_strTitleKey) l_strTitle = l_strEventId;
-    m_vNotifications.push_back({l_strTitle, 3600});
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), l_strTitle});   // (a dialog: announce.h)
 }
 
 void toms::cStorySystem::f_WakeEvent(const std::string& l_strEventId, int l_iDepth) {
@@ -87,6 +87,10 @@ void toms::cStorySystem::f_FireLinkedEvents(const sEntity& l_oE) {
         auto l_itDef = m_oData.m_mapEventDefs.find(l_strId);
         if (m_oRun.f_EventFinished(l_strId) && !f_CanRepeat(l_strId)) continue;
         if (l_itDef != m_oData.m_mapEventDefs.end() && l_itDef->second.m_strTrigger == toms::event_trigger::g_pszTalk) { m_oRun.f_MarkEventStarted(l_strId); continue; }   // a topic
+        if (l_itDef != m_oData.m_mapEventDefs.end() && l_itDef->second.m_strTrigger == toms::event_trigger::g_pszMonsterDied) {   // after the battle (f_FireMonsterDied)
+            if (std::find(m_vMonsterDied.begin(), m_vMonsterDied.end(), l_strId) == m_vMonsterDied.end()) m_vMonsterDied.push_back(l_strId);
+            continue;
+        }
         if (l_itDef != m_oData.m_mapEventDefs.end() && !f_Holds(l_itDef->second.m_jRequires)) { m_oRun.f_MarkEventStarted(l_strId); continue; }
         f_NoticeEventTitle(l_strId);
         f_CompleteEvent(l_strId);
@@ -107,6 +111,13 @@ void toms::cStorySystem::f_VarChanged(const std::string& l_strVar) {
         f_CompleteEvent(l_strId);
     }
     --m_oDlg.m_iVarChangeDepth;
+}
+
+void toms::cStorySystem::f_FireMonsterDied() {
+    if (m_vMonsterDied.empty() || m_oOverlays.f_ModalActive()) return;
+    const std::vector<std::string> l_vFire = std::move(m_vMonsterDied);
+    m_vMonsterDied.clear();
+    for (const std::string& l_strId : l_vFire) f_CompleteEvent(l_strId);   // no condition: its actions (a chest's sound and dialog)
 }
 
 void toms::cStorySystem::f_RunStoryActions(const nlohmann::json& l_jActions) {
@@ -154,7 +165,7 @@ void toms::cStorySystem::f_RunStoryActions(const nlohmann::json& l_jActions) {
             for (int l_iI = 0; l_iI < l_iCount; ++l_iI) m_oG.f_ReceiveItem(l_strItem);
             std::string l_strName = m_oG.m_oItems.f_Name(l_strItem, m_oG.m_oLocale);
             if (l_iCount > 1) l_strName += " x" + std::to_string(l_iCount);
-            m_oG.m_vNotifications.push_back({toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::EVENT_TEXT::g_pszGotItem), {{toms::field::g_pszItem, l_strName}}), 3800});
+            m_oG.m_oBus.f_Publish(toms::sAnnounce{m_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszItemTitle), toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::EVENT_TEXT::g_pszGotItem), {{toms::field::g_pszItem, l_strName}})});   // (a dialog: announce.h)
             return true;
         }
         bool f_Take(const std::string& l_strItem, int l_iCount) override {
@@ -180,7 +191,7 @@ void toms::cStorySystem::f_RunStoryActions(const nlohmann::json& l_jActions) {
         void f_SetStoryFlag(const std::string& l_strF) override { if (!l_strF.empty()) { toms::f_SetStoryFlag(m_oG.m_oMeta, l_strF); m_oG.f_MissionProgress(toms::mission::g_pszFlag, l_strF); } }
         void f_AddCounter(const std::string& l_strC, int l_iDelta) override { if (!l_strC.empty() && l_iDelta != 0) m_oG.m_oRun.f_AddCounter(l_strC, l_iDelta); }
         void f_FireEvent(const std::string& l_strId) override { m_oG.f_WakeEvent(l_strId); }
-        void f_Message(const std::string& l_strKey) override { m_oG.m_vNotifications.push_back({m_oG.m_oLocale.f_Tr(l_strKey), 3800}); }
+        void f_Message(const std::string& l_strKey) override { m_oG.m_oBus.f_Publish(toms::sAnnounce{m_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszHintTitle), m_oG.m_oLocale.f_Tr(l_strKey)}); }   // an event's words: a dialog
         bool f_Other(const nlohmann::json& l_jA) override { m_oG.f_RunDialogueAction(l_jA); return true; }
     } l_oFx(*this);
     const toms::story::sRunReport l_oRep = toms::story::f_RunActions(l_jActions, l_oFx);
@@ -201,6 +212,7 @@ void toms::cStorySystem::f_RunDialogueAction(const nlohmann::json& l_jAction) {
         if (!l_strId.empty() && f_ReadDialogue(l_strId).is_object()) { f_StartDialogue(l_strId); m_oDlg.m_bDlgReplaced = true; }
         return;
     }
+    if (l_strType == toms::story_action::g_pszRevealChest) { m_oFloorRules.f_RevealChest(l_jAction.value(toms::field::g_pszChest, std::string())); return; }   // data/chests.json
     if (l_strType == toms::story_action::g_pszOpenStore) { f_EndDialogue(); m_oBus.f_Publish(sStoreAsked{}); return; }   // a villager's shop (Pip's)
     if (l_strType == toms::story_action::g_pszOpenSmith) {   // the blacksmith's upgrades (docs/gameplay/30): the main screen's smith panel
         f_EndDialogue();
@@ -301,7 +313,7 @@ void toms::cStorySystem::f_RunDialogueAction(const nlohmann::json& l_jAction) {
             int l_iCost = (l_itIt != m_oData.m_mapSkillDefs.end()) ? l_itIt->second.m_iCost : 0;
             m_oRun.f_UnlockSkill(l_strSkillId, l_iCost);
             std::string l_strName = l_itIt != m_oData.m_mapSkillDefs.end() ? m_oLocale.f_Field(l_itIt->second.m_jName) : l_strSkillId;
-            m_oBus.f_Publish(toms::sNotify{m_oLocale.f_Tr(toms::SKILL_TEXT::g_pszUnlockedPrefix) + l_strName});
+            m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszLearnedTitle), m_oLocale.f_Tr(toms::SKILL_TEXT::g_pszUnlockedPrefix) + l_strName});
         }
     } else if (l_strType == toms::story_action::g_pszSetSideStoryState) {
         // M9: side-story progress was tracked in RunStoryState (S3) but nothing ever wrote to it
@@ -338,7 +350,7 @@ void toms::cStorySystem::f_ApplyChapterGrants(const std::string& l_strChapterId)
             if (!m_oRun.f_HasSkill(l_strSkillId)) {
                 m_oRun.f_UnlockSkill(l_strSkillId, l_iCost);
                 std::string l_strName = l_itIt != m_oData.m_mapSkillDefs.end() ? m_oLocale.f_Field(l_itIt->second.m_jName) : l_strSkillId;
-                m_oBus.f_Publish(toms::sNotify{m_oLocale.f_Tr(toms::SKILL_TEXT::g_pszUnlockedPrefix) + l_strName});
+                m_oBus.f_Publish(toms::sNotify{m_oLocale.f_Tr(toms::SKILL_TEXT::g_pszUnlockedPrefix) + l_strName});   // (a chapter's start: a passing line, not a dialog)
             }
         }
     }
@@ -356,7 +368,7 @@ void toms::cStorySystem::f_ApplyChapterGrants(const std::string& l_strChapterId)
                 m_oMeta.m_vForgeRecipesKnown.push_back(l_strRecipeId);
                 auto l_itFit = m_oData.m_mapForgeDefs.find(l_strRecipeId);
                 std::string l_strName = l_itFit != m_oData.m_mapForgeDefs.end() ? m_oLocale.f_Field(l_itFit->second.m_jName) : l_strRecipeId;
-                m_oBus.f_Publish(toms::sNotify{m_oLocale.f_Tr(toms::FORGE_TEXT::g_pszRecipeLearnedPrefix) + l_strName});
+                m_oBus.f_Publish(toms::sNotify{m_oLocale.f_Tr(toms::FORGE_TEXT::g_pszRecipeLearnedPrefix) + l_strName});   // (a chapter's start: a passing line)
             }
         }
     }

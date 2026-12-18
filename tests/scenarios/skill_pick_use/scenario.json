@@ -1,0 +1,24 @@
+{
+  "_comment": "The skill picker (Q37): the bow's moves are its bound ultimate (Cyclone Volley) first, then Falcon Rain. The gauge full, the Skills button at frame 10, the second row at 14: Falcon Rain is used as the ultimate (its introduction, then its play): one skill, the picker closed.",
+  "scene": "battle",
+  "player": {
+    "equip": [
+      "bow"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "super": true
+  },
+  "test": {
+    "frames": 40,
+    "acts": "battle_skills:0@10,battle_skill_pick:1@14"
+  },
+  "expect": {
+    "battleEvents": {
+      "skill": 1
+    }
+  }
+}

@@ -208,6 +208,14 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszMagicHint, &sUiBattle::m_strMagicHint);
         l_oS.RegisterMember(toms::ui::g_pszMagicBack, &sUiBattle::m_strMagicBack);
         l_oS.RegisterMember(toms::ui::g_pszMagicRows, &sUiBattle::m_vMagicRows);
+        l_oS.RegisterMember(toms::ui::g_pszSkillShown, &sUiBattle::m_bSkillShown);   // the skill picker (Q37)
+        l_oS.RegisterMember(toms::ui::g_pszSkillOff, &sUiBattle::m_bSkillOff);
+        l_oS.RegisterMember(toms::ui::g_pszSkillOpen, &sUiBattle::m_bSkillOpen);
+        l_oS.RegisterMember(toms::ui::g_pszSkillButton, &sUiBattle::m_strSkillButton);
+        l_oS.RegisterMember(toms::ui::g_pszSkillTitle, &sUiBattle::m_strSkillTitle);
+        l_oS.RegisterMember(toms::ui::g_pszSkillHint, &sUiBattle::m_strSkillHint);
+        l_oS.RegisterMember(toms::ui::g_pszSkillBack, &sUiBattle::m_strSkillBack);
+        l_oS.RegisterMember(toms::ui::g_pszSkillRows, &sUiBattle::m_vSkillRows);
         l_oS.RegisterMember(toms::ui::g_pszActiveReady, &sUiBattle::m_bActiveReady);
         l_oS.RegisterMember(toms::ui::g_pszActiveButton, &sUiBattle::m_strActiveButton);
         l_oS.RegisterMember(toms::ui::g_pszPopups, &sUiBattle::m_vPopups);

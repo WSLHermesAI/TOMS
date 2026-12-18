@@ -177,6 +177,32 @@ inline constexpr const char g_pszTrain[]      = "cards.train";
 inline constexpr const char g_pszTrainNone[]  = "cards.train_none";
 }  // namespace CARDS_TEXT
 
+namespace CHEST_TEXT {
+inline constexpr const char g_pszAppearedBody[]  = "chest.appeared_body";
+inline constexpr const char g_pszAppearedTitle[] = "chest.appeared_title";
+inline constexpr const char g_pszEventDesc[]     = "chest.event_desc";
+inline constexpr const char g_pszEventTitle[]    = "chest.event_title";
+inline constexpr const char g_pszLevelBronze[]   = "chest.level_bronze";
+inline constexpr const char g_pszLevelDiamond[]  = "chest.level_diamond";
+inline constexpr const char g_pszLevelGold[]     = "chest.level_gold";
+inline constexpr const char g_pszLevelIron[]     = "chest.level_iron";
+inline constexpr const char g_pszLevelSilver[]   = "chest.level_silver";
+inline constexpr const char g_pszLocked[]        = "chest.locked";
+inline constexpr const char g_pszOpened[]        = "chest.opened";
+inline constexpr const char g_pszSpotCorner[]    = "chest.spot_corner";
+inline constexpr const char g_pszSpotDeadEnd[]   = "chest.spot_dead_end";
+inline constexpr const char g_pszSpotOpen[]      = "chest.spot_open";
+inline constexpr const char g_pszWhereC[]        = "chest.where_c";
+inline constexpr const char g_pszWhereE[]        = "chest.where_e";
+inline constexpr const char g_pszWhereN[]        = "chest.where_n";
+inline constexpr const char g_pszWhereNe[]       = "chest.where_ne";
+inline constexpr const char g_pszWhereNw[]       = "chest.where_nw";
+inline constexpr const char g_pszWhereS[]        = "chest.where_s";
+inline constexpr const char g_pszWhereSe[]       = "chest.where_se";
+inline constexpr const char g_pszWhereSw[]       = "chest.where_sw";
+inline constexpr const char g_pszWhereW[]        = "chest.where_w";
+}  // namespace CHEST_TEXT
+
 namespace CONTINUE_TEXT {
 inline constexpr const char g_pszDamaged[]            = "continue.damaged";
 inline constexpr const char g_pszEmpty[]              = "continue.empty";
@@ -1055,6 +1081,16 @@ inline constexpr const char g_pszCandleDesc[]          = "item.candle.desc";
 inline constexpr const char g_pszCandleName[]          = "item.candle.name";
 inline constexpr const char g_pszCheeseWheelDesc[]     = "item.cheese_wheel.desc";
 inline constexpr const char g_pszCheeseWheelName[]     = "item.cheese_wheel.name";
+inline constexpr const char g_pszChestKeyBronzeDesc[]  = "item.chest_key_bronze.desc";
+inline constexpr const char g_pszChestKeyBronzeName[]  = "item.chest_key_bronze.name";
+inline constexpr const char g_pszChestKeyDiamondDesc[] = "item.chest_key_diamond.desc";
+inline constexpr const char g_pszChestKeyDiamondName[] = "item.chest_key_diamond.name";
+inline constexpr const char g_pszChestKeyGoldDesc[]    = "item.chest_key_gold.desc";
+inline constexpr const char g_pszChestKeyGoldName[]    = "item.chest_key_gold.name";
+inline constexpr const char g_pszChestKeyIronDesc[]    = "item.chest_key_iron.desc";
+inline constexpr const char g_pszChestKeyIronName[]    = "item.chest_key_iron.name";
+inline constexpr const char g_pszChestKeySilverDesc[]  = "item.chest_key_silver.desc";
+inline constexpr const char g_pszChestKeySilverName[]  = "item.chest_key_silver.name";
 inline constexpr const char g_pszClothRobeDesc[]       = "item.cloth_robe.desc";
 inline constexpr const char g_pszClothRobeName[]       = "item.cloth_robe.name";
 inline constexpr const char g_pszCoinDesc[]            = "item.coin.desc";
@@ -1085,6 +1121,8 @@ inline constexpr const char g_pszGemDefDesc[]          = "item.gem_def.desc";
 inline constexpr const char g_pszGemDefName[]          = "item.gem_def.name";
 inline constexpr const char g_pszGoldenChaliceDesc[]   = "item.golden_chalice.desc";
 inline constexpr const char g_pszGoldenChaliceName[]   = "item.golden_chalice.name";
+inline constexpr const char g_pszGreatswordDesc[]      = "item.greatsword.desc";
+inline constexpr const char g_pszGreatswordName[]      = "item.greatsword.name";
 inline constexpr const char g_pszGuardianPlateDesc[]   = "item.guardian_plate.desc";
 inline constexpr const char g_pszGuardianPlateName[]   = "item.guardian_plate.name";
 inline constexpr const char g_pszGuardianRingDesc[]    = "item.guardian_ring.desc";
@@ -1348,7 +1386,11 @@ inline constexpr const char g_pszStarted[]                = "mission.started";
 }  // namespace MISSION_TEXT
 
 namespace NOTICE_TEXT {
-inline constexpr const char g_pszOk[] = "notice.ok";
+inline constexpr const char g_pszHintTitle[]     = "notice.hint_title";
+inline constexpr const char g_pszItemTitle[]     = "notice.item_title";
+inline constexpr const char g_pszLearnedTitle[]  = "notice.learned_title";
+inline constexpr const char g_pszOk[]            = "notice.ok";
+inline constexpr const char g_pszProgressTitle[] = "notice.progress_title";
 }  // namespace NOTICE_TEXT
 
 namespace NPC_TEXT {
@@ -1498,6 +1540,15 @@ inline constexpr const char g_pszStyleSection[]     = "settings.style_section";
 inline constexpr const char g_pszTestJump[]         = "settings.test_jump";
 inline constexpr const char g_pszViewScale[]        = "settings.view_scale";
 }  // namespace SETTINGS_TEXT
+
+namespace SKILLPICK_TEXT {
+inline constexpr const char g_pszButton[]     = "skillpick.button";
+inline constexpr const char g_pszClose[]      = "skillpick.close";
+inline constexpr const char g_pszDamage[]     = "skillpick.damage";
+inline constexpr const char g_pszHintCharge[] = "skillpick.hint_charge";
+inline constexpr const char g_pszHintReady[]  = "skillpick.hint_ready";
+inline constexpr const char g_pszTitle[]      = "skillpick.title";
+}  // namespace SKILLPICK_TEXT
 
 namespace SKILL_TEXT {
 inline constexpr const char g_pszChainPartial[]       = "skill.chain_partial";

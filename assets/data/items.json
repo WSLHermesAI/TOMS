@@ -1061,6 +1061,29 @@
       "character": "anim/hero_sword.anim"
     }
   },
+  "greatsword": {
+    "type": "weapon",
+    "sprite": "item_sword.png",
+    "name": "item.greatsword.name",
+    "desc": "item.greatsword.desc",
+    "stats": {
+      "atk": 6
+    },
+    "price": 120,
+    "important": false,
+    "bar": {
+      "v0": 8,
+      "vmax": 120,
+      "rampTime": 3.3,
+      "greenHalf": 12,
+      "blueOuter": 32,
+      "redOuter": 60,
+      "maxMult": 2.8
+    },
+    "battleAnim": {
+      "character": "anim/hero_sword.anim"
+    }
+  },
   "staff": {
     "type": "weapon",
     "sprite": "item_staff.png",
@@ -1123,6 +1146,56 @@
     "price": 0,
     "important": true,
     "opens": "gate:key_cells"
+  },
+  "chest_key_bronze": {
+    "type": "story",
+    "sprite": "key_bronze.png",
+    "name": "item.chest_key_bronze.name",
+    "desc": "item.chest_key_bronze.desc",
+    "stats": {},
+    "price": 200,
+    "important": true,
+    "opens": "chest"
+  },
+  "chest_key_iron": {
+    "type": "story",
+    "sprite": "key_obsidian.png",
+    "name": "item.chest_key_iron.name",
+    "desc": "item.chest_key_iron.desc",
+    "stats": {},
+    "price": 600,
+    "important": true,
+    "opens": "chest"
+  },
+  "chest_key_silver": {
+    "type": "story",
+    "sprite": "key_silver.png",
+    "name": "item.chest_key_silver.name",
+    "desc": "item.chest_key_silver.desc",
+    "stats": {},
+    "price": 1200,
+    "important": true,
+    "opens": "chest"
+  },
+  "chest_key_gold": {
+    "type": "story",
+    "sprite": "key_sun.png",
+    "name": "item.chest_key_gold.name",
+    "desc": "item.chest_key_gold.desc",
+    "stats": {},
+    "price": 2000,
+    "important": true,
+    "opens": "chest"
+  },
+  "chest_key_diamond": {
+    "type": "story",
+    "sprite": "key_frost.png",
+    "name": "item.chest_key_diamond.name",
+    "desc": "item.chest_key_diamond.desc",
+    "stats": {},
+    "price": 3000,
+    "important": true,
+    "opens": "chest"
   },
   "mat_bowstring": {
     "type": "material",

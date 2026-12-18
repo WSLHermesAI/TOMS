@@ -11,6 +11,7 @@
 #include "game_names.h"    // toms::item_type, toms::key_prefix
 #include "game_internal.h"
 #include "map_objects.h"
+#include "chest_book.h"    // cChestBook: the chests, auto-play's targets and goals
 
 #include "md5.h"           // toms::f_Md5Hex: the data a run depends on
 #include "game_ui_system.h"
@@ -27,7 +28,16 @@ void cGame::f_SetUpAutoPanel() {
     m_oAutoPanel.f_SetOnStart([this](const toms::sAutoProfile& l_oP) { f_AutoBegin(l_oP, std::string(), false); });
     m_oAutoPanel.f_SetOnStop([this]() { m_oAutoPilot.f_Stop("stopped by hand"); });
     m_oAutoPanel.f_SetOnSpeed([this](float l_fSpeed) { m_oAutoPilot.f_MutableProfile().m_fSpeed = l_fSpeed; });
+    m_oAutoPanel.f_SetOnPause([this](bool l_bOn) { m_bAutoPaused = l_bOn; });
+    m_oAutoPanel.f_SetTargets(f_AutoTargets());
     m_bAutoPanelSet = true;
+}
+
+std::vector<std::string> cGame::f_AutoTargets() const {
+    std::vector<std::string> l_vTargets;   // the quick checks offered: each chest revealed, opened
+    for (const auto& [l_strId, l_oC] : m_oFloorRules.f_Chests().f_All())
+        for (const std::string& l_strF : {toms::cChestBook::f_RevealFlag(l_strId), toms::cChestBook::f_OpenedFlag(l_strId)}) l_vTargets.push_back(l_strF);
+    return l_vTargets;
 }
 
 void cGame::f_DrawAutoPanel() {
@@ -38,6 +48,8 @@ void cGame::f_DrawAutoPanel() {
 toms::sAutoPanelFrame cGame::f_AutoPanelFrame() const {
     toms::sAutoPanelFrame l_oF;
     l_oF.m_bRunning = m_oAutoPilot.f_Running();
+    l_oF.m_bPaused = f_AutoPaused();
+    l_oF.m_strUntil = m_oAutoPilot.f_Profile().m_strUntil;
     l_oF.m_strStop = m_oAutoPilot.f_StopReason();
     l_oF.m_strGoal = m_oAutoPilot.f_Running() ? m_oAutoPilot.f_Goal() : std::string();
     l_oF.m_strFloor = m_oSt.m_strId;
@@ -72,11 +84,14 @@ bool cGame::f_AutoBegin(const toms::sAutoProfile& l_oP, const std::string& l_str
             std::fprintf(stderr, "[autoplay] no record: %s\n", l_strErr.c_str());
     }
     m_oMover.f_Cancel();
+    m_bAutoPaused = false;
     m_bAutoWasFighting = m_oCs.m_bActive;
     m_bAutoWasWon = m_oCs.m_bWon;
     m_iAutoDeaths = m_oRun.f_DeathsTotal();
     f_AutoSeed(l_oP.m_uSeed);
     f_AutoGrant(l_oP.m_jGrant);
+    if (l_oP.m_bChestKeys)   // each chest's key (its first): it opens every chest it is shown
+        for (const auto& [l_strId, l_oC] : m_oFloorRules.f_Chests().f_All()) if (!l_oC.m_vKeys.empty()) m_oStory.f_DebugGive(l_oC.m_vKeys.front());
     m_oAutoPilot.f_Start(l_oP);
     m_oAutoProgress.f_Open(l_strOutDir);   // its simple log, read by the battle editor while it plays
     return true;
@@ -421,6 +436,8 @@ void cGame::f_TuneSave(const std::string& l_strId, const toms::tTuneValues& l_ma
 
 void cGame::f_AutoBuildView(toms::sAutoView& l_oV) {
     using toms::eAutoScreen;
+    const std::string& l_strUntil = m_oAutoPilot.f_Profile().m_strUntil;   // the quick check's target: a run flag
+    l_oV.m_bTargetMet = !l_strUntil.empty() && m_oRun.f_Flag(l_strUntil);
     // the screen (in the order Enter answers them: session_keys.cpp f_KeysConfirm)
     if (f_EndingActive()) l_oV.m_eScreen = eAutoScreen::Ending;
     else if (m_oTitle.f_IsOpen()) l_oV.m_eScreen = eAutoScreen::Title;
@@ -500,6 +517,11 @@ void cGame::f_AutoBuildView(toms::sAutoView& l_oV) {
             else if (dynamic_cast<const cNpcObject*>(l_pO)) l_oT.m_eKind = toms::eAutoThing::Npc;
             else if (dynamic_cast<const cGateObject*>(l_pO)) l_oT.m_eKind = toms::eAutoThing::Gate;
             else if (dynamic_cast<const cCageObject*>(l_pO)) l_oT.m_eKind = toms::eAutoThing::Cage;
+            else if (dynamic_cast<const cChestObject*>(l_pO)) {   // a revealed locked chest (data/chests.json): its keys
+                const toms::sChestDef* l_pC = m_oFloorRules.f_Chests().f_Find(l_pE->m_strUid);
+                if (!l_pC) continue;
+                l_oT.m_eKind = toms::eAutoThing::Chest; l_oT.m_strId = l_pC->m_strId; l_oT.m_vKeys = l_pC->m_vKeys;
+            }
             else continue;   // (doors from their tiles above; stairs below)
             l_oF.m_vThings.push_back(l_oT);
         }

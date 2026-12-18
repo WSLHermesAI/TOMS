@@ -100,13 +100,13 @@ void cAutoPilot::f_Finish(const std::string& l_strReason) {
 }
 
 // The floor as it last saw it, a line a row: # wall, . floor, @ the hero, M monster, i item, k key, e event, n NPC, g gate,
-// c cage, d door, U / D stairs (u / d locked), x a tile the game refused, * the goal
+// c cage, d door, C chest, U / D stairs (u / d locked), x a tile the game refused, * the goal
 void cAutoPilot::f_LogMap() {
     const sAutoFloor& l_oF = m_oLastFloor;
     if (l_oF.m_iW <= 0 || l_oF.m_iH <= 0) return;
     std::vector<std::string> l_vRows((size_t)l_oF.m_iH, std::string((size_t)l_oF.m_iW, '.'));
     for (int l_i = 0; l_i < (int)l_oF.m_vWall.size(); l_i++) if (l_oF.m_vWall[(size_t)l_i]) l_vRows[(size_t)(l_i / l_oF.m_iW)][(size_t)(l_i % l_oF.m_iW)] = '#';
-    static const char l_arrC[] = {'M', 'i', 'k', 'n', 'e', 'g', 'c', 'U', 'D', 'd'};
+    static const char l_arrC[] = {'M', 'i', 'k', 'n', 'e', 'g', 'c', 'U', 'D', 'd', 'C'};   // eAutoThing's order
     for (const sAutoThing& l_oT : l_oF.m_vThings)
         for (int l_iY = l_oT.m_iY; l_iY < l_oT.m_iY + l_oT.m_iH && l_iY < l_oF.m_iH; l_iY++)
             for (int l_iX = l_oT.m_iX; l_iX < l_oT.m_iX + l_oT.m_iW && l_iX < l_oF.m_iW; l_iX++) {
@@ -154,6 +154,7 @@ sAutoCmd cAutoPilot::f_Step(const sAutoView& l_oV, int l_iDtMs) {
     if (!m_bRunning) return {};
     if (m_iGameMs > m_oP.m_iMaxMinutes * 60000) { f_Finish("time limit (" + std::to_string(m_oP.m_iMaxMinutes) + " min of game time)"); return {}; }
     if (l_oV.m_bTop) { f_Finish("the top: the story's last floor cleared"); return {}; }
+    if (l_oV.m_bTargetMet && !m_oP.m_strUntil.empty()) { f_Finish("target reached: " + m_oP.m_strUntil); return {}; }
     if (m_iGameMs - m_iProgressMs > 10 * 60000) { f_Finish("stuck: nothing new for 10 minutes of game time"); return {}; }
     if (l_oV.m_eScreen != m_eScreen) {
         if (l_oV.m_eScreen != eAutoScreen::None && l_oV.m_eScreen != eAutoScreen::Battle && l_oV.m_eScreen != eAutoScreen::Victory)

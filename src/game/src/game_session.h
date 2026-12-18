@@ -35,6 +35,7 @@ enum class eKey : uint8_t {
     Num1, Num2, Num3, Num4, Num5, Num6, Num7, Num8, Num9,
     Ctrl, Plus, Minus,                       // Ctrl + / Ctrl -: the F4 window's text size
     Kp1, Kp2, Kp3, Kp4, Kp5, Kp6, Kp7, Kp8, Kp9,   // the numpad: the walking scene's buttons (docs/gameplay/29); Num1..9: the top row
+    Pause,                                   // auto-play's Pause / Continue (docs/gameplay/34 §3.5)
     Count
 };
 

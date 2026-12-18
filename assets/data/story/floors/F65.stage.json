@@ -100,7 +100,10 @@
   },
   "objects": {
     "8,5": {
-      "uid": "o1"
+      "uid": "o1",
+      "events": [
+        "Level65MonsterBossDiedEvent"
+      ]
     },
     "11,5": {
       "uid": "o2"

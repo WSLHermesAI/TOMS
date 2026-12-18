@@ -86,7 +86,7 @@ bool cGameSession::f_ReadKeys(const sInputState& l_oIn, int l_iDtMs) {
     // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
     // buttons (Retry / Back to the title), through the UI.
     // a replay or the tuning pause: the game is not the player's (only the keys above: F9, F7, ...)
-    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused()) {
+    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused() && !l_oG.f_AutoPaused()) {
         f_KeysMenus(l_oIn, l_oK);
         f_KeysWalk(l_oIn);
         f_KeysConfirm(l_oK);
@@ -107,6 +107,7 @@ void cGameSession::f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs) {
     }
     if (f_KeyPressed(l_oIn, eKey::F8) && l_oG.f_DebugOn(toms::field::g_pszF8UiInspector)) m_upRml->f_ToggleDebugger();     // RmlUi's element/style inspector
     if (f_KeyPressed(l_oIn, eKey::F7) && l_oG.f_DebugOn(toms::field::g_pszF7AutoPlay)) l_oG.f_AutoPanelShown() = !l_oG.f_AutoPanelShown();   // the Auto-play panel (docs/gameplay/34 §3.5)
+    if (f_KeyPressed(l_oIn, eKey::Pause) && l_oG.f_AutoRunning()) l_oG.f_AutoSetPaused(!l_oG.f_AutoPaused());   // auto-play waits / goes on (34 §3.5)
     if (f_KeyPressed(l_oIn, eKey::F9) && l_oG.f_DebugOn(toms::field::g_pszF9TunePause)) l_oG.f_ToggleTunePause();   // the fight paused, its monsters tuned (34 §6.3)
     if (f_KeyPressed(l_oIn, eKey::F4) && l_oG.f_DebugOn(toms::field::g_pszF4Perf)) l_oG.f_SetPerfShown(!l_oG.f_PerfShown());   // the performance checker
     {   // Ctrl + / Ctrl -: its text larger / smaller (each key read once a frame: f_KeyPressed is an edge)

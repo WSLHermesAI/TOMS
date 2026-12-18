@@ -191,6 +191,16 @@ public:
     bool f_BumpBeforeStep(int l_iX, int l_iY) override;
 };
 
+// A locked chest ("chest:<id>", data/chests.json): hidden until its boss is beaten, then walked into to open it with a
+// key (cFloorRules::f_BumpChest); the player stays put. Drawn in flat colours on its tile (cFloorRules::f_DrawChest).
+class cChestObject : public cMapObject {
+    TOMS_OBJECT(ChestObject)
+public:
+    using cMapObject::cMapObject;
+    void f_Render(const sMapView& l_oV) override;
+    bool f_BumpBeforeStep(int l_iX, int l_iY) override;
+};
+
 class cDoorObject : public cMapObject {
     TOMS_OBJECT(DoorObject)
 public:

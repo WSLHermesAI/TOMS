@@ -15,6 +15,22 @@
 
 ## ▶ Next Step
 
+**Monsters by strength, skill list, two-handed sword, locked chests, quick checks, dialogs** (2026-12-18; [DAILY_2026-12-18.md](DAILY_2026-12-18.md)):
+- The owner's answers built:
+  - monsters in DQ3's order by strength (HP first);
+  - the battle's Skills list (Q37): monsters hold their attacks, their bars keep filling;
+  - the two-handed sword's memory play (Q59–Q63).
+- Locked chests (Q32): 14 chests, one each 5 floors. Beating the boss reveals one in a dialog. Five levels, each with its own key.
+- Auto-play quick checks:
+  - Pause and Continue (also the Pause key), speeds x0.25–x32, a target `until`, chest keys;
+  - `tools\quick_check.cmd` and `sim.autoplay_target`;
+  - in the battle editor: the same controls and a "Take turns" mode.
+  - Fixed on the way: Stop left the keys on the button, and the test battle's auto restart replaced the game.
+- Important news is a dialog with OK (`sAnnounce`, `announce.h`; doc 12 §4.2).
+- Windows Release built; changed-only: 32 of 443 passed. Web and Android not built. Committed and pushed to `main` (2026-12-18).
+- **Next:** the owner tests the chests above F40 (Q216) and Take turns. Story scenarios need `notice_ok` steps when they are
+  switched on again.
+
 **Files of about 650 lines, light headers** (2026-12-16; [DAILY_2026-12-16.md](DAILY_2026-12-16.md); rule: [project 15](../15_FILE_SIZE_AND_HEADERS.md)):
 - Every file over the limit in `src/core`, `src/game` and `src/engine` split into a folder of smaller parts; the UI system
   is six screen objects. Headers name types (`game_fwd.h`, `json_fwd.h`); `game_types.h` is gone.

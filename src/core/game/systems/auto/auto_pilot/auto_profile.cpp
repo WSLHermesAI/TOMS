@@ -44,6 +44,8 @@ sAutoProfile f_AutoProfileFromJson(const nlohmann::json& l_jJ, const sAutoProfil
     l_oP.m_iMaxMinutes = std::max(1, l_jJ.value(field::g_pszMaxMinutes, l_oP.m_iMaxMinutes));
     if (l_jJ.contains(field::g_pszGrant) && l_jJ[field::g_pszGrant].is_object()) l_oP.m_jGrant = l_jJ[field::g_pszGrant];
     l_oP.m_strStopAt = l_jJ.value(field::g_pszStopAt, l_oP.m_strStopAt);
+    l_oP.m_strUntil = l_jJ.value(field::g_pszUntil, l_oP.m_strUntil);
+    l_oP.m_bChestKeys = l_jJ.value(field::g_pszChestKeys, l_oP.m_bChestKeys);
     l_oP.m_uSeed = l_jJ.value(field::g_pszSeed, l_oP.m_uSeed);
     l_oP.m_iStepMs = std::max(10, l_jJ.value(field::g_pszStepMs, l_oP.m_iStepMs));
     return l_oP;
@@ -57,6 +59,7 @@ nlohmann::json f_AutoProfileToJson(const sAutoProfile& l_oP) {
             {field::g_pszLoot, l_oP.m_fLoot}, {field::g_pszDetourSteps, l_oP.m_vDetourSteps}, {field::g_pszRetries, l_oP.m_iRetries},
             {field::g_pszItemUse, l_oP.m_strItemUse}, {field::g_pszHpBelow, l_oP.m_fHpBelow}, {field::g_pszOpenGates, l_oP.m_bOpenGates},
             {field::g_pszStopOnDeath, l_oP.m_bStopOnDeath}, {field::g_pszMaxMinutes, l_oP.m_iMaxMinutes}, {field::g_pszStopAt, l_oP.m_strStopAt},
+            {field::g_pszUntil, l_oP.m_strUntil}, {field::g_pszChestKeys, l_oP.m_bChestKeys},
             {field::g_pszSeed, l_oP.m_uSeed}, {field::g_pszStepMs, l_oP.m_iStepMs},
             {field::g_pszGrant, l_oP.m_jGrant.is_object() ? l_oP.m_jGrant : nlohmann::json::object()}};
 }

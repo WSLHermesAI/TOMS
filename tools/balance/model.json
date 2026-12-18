@@ -86,6 +86,8 @@
   },
   "mapping": {
     "_goldScale": "DQ3's gold x this keeps our economy: our monsters' total gold before the curve (2026-12-13) / DQ3's at their places. Fixed, so running the tool again gives the same numbers.",
-    "goldScale": 0.14869
+    "goldScale": 0.14869,
+    "_strength": "How strong a DQ3 monster is, for its place in the order (the owner, 2026-12-18: by HP first, the other stats add to it): HP^hp x ATK^atk x DEF^def x AGI^agi. These weights best match DQ3's own EXP order (Spearman 0.963; HP alone 0.951, EXP was the order before). MP has none: it made the match worse. Bosses are ordered by it too but still placed where the normal monsters reach their ATK.",
+    "strength": {"hp": 0.5, "atk": 0.3, "def": 0.1, "agi": 0.1}
   }
 }

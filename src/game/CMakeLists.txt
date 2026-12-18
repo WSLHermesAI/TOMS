@@ -40,6 +40,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
     ${L_GAME}/systems/battle/magic_book.cpp   # the magic: elements, spells, MP, resistances, its own object (docs/gameplay/33)
+    ${L_GAME}/systems/battle/skill_picker.cpp   # the battle's skill picker: the weapon's moves (Q37)
     ${L_GAME}/systems/ui/fp_pad.cpp     # the first-person view's arrows on the screen, its own object (docs/gameplay/29 §1)
     ${L_GAME}/systems/floor/hero_mover.cpp   # walking by the player's input: held arrows, click-to-move, its own object
     # the systems cGame is made of (docs/project/14 §9): each its own object, handed its data
@@ -72,6 +73,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system/battle_system_play.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_skills.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_magic.cpp   # the magic in a battle: the spellbook, spells, poison (docs/gameplay/33)
+    ${L_GAME}/systems/battle/battle_system/battle_system_skill_pick.cpp   # the skill picker (Q37)
     ${L_GAME}/systems/battle/battle_system/battle_system_auto.cpp   # auto-play in a battle: what it sees, its commands (docs/gameplay/34 §3)
     ${L_GAME}/systems/auto/auto_pilot.cpp ${L_GAME}/systems/auto/auto_pilot/auto_profile.cpp
     ${L_GAME}/systems/auto/auto_pilot/auto_pilot_walk.cpp ${L_GAME}/systems/auto/auto_pilot/auto_pilot_result.cpp
@@ -95,6 +97,8 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_objects.cpp
     ${L_GAME}/systems/floor/floor_rules_behaviors.cpp
     ${L_GAME}/systems/floor/floor_rules_scenario.cpp
+    ${L_GAME}/systems/floor/floor_rules_chests.cpp   # the locked chests a boss reveals (data/chests.json, Q32)
+    ${L_GAME}/systems/floor/chest_book.cpp ${L_GAME}/systems/ui/announce.cpp   # the chests' data and rules, no game
     ${L_GAME}/systems/story/run_state.cpp ${L_GAME}/systems/tower/floor_table.cpp
     ${L_GAME}/systems/plays/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
     ${L_GAME}/systems/tower/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)

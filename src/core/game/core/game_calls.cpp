@@ -2,6 +2,9 @@
 // a file that includes game.h does not compile these systems' headers too (docs/project/15 §3).
 #include "game.h"
 
+#include "announce.h"
+#include "travel_state.h"
+
 #include "battle_system.h"
 #include "file_gate.h"
 #include "floor_rules.h"
@@ -15,6 +18,9 @@
 
 toms::cSubscription cGame::f_AnswerNotify() {
     return m_oBus.f_Listen<toms::sNotify>([this](const toms::sNotify& l_oE) { m_oStory.f_PushNotification(l_oE.m_strText); });
+}
+toms::cSubscription cGame::f_AnswerAnnounce() {
+    return m_oBus.f_Listen<toms::sAnnounce>([this](const toms::sAnnounce& l_oE) { toms::f_Announce(m_oTravel.m_vNotices, l_oE.m_strTitle, l_oE.m_strLine); });
 }
 std::string cGame::f_PathOf(const char* l_pszKey) const { return m_oArt.f_PathOf(l_pszKey); }
 std::string cGame::f_PathFor(const char* l_pszPattern, const std::string& l_strId) const { return m_oArt.f_PathFor(l_pszPattern, l_strId); }

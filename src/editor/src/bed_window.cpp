@@ -162,6 +162,10 @@ void cBattleEditorWindow::f_BuildPlayTools() {
             f_Say(tr("Replay mode off."));
         }
     });
+    connect(m_pAutoPlay, &bed::cAutoPlayTab::f_AutoPlayHere, this, [this] {   // the test battle's auto restart would replace that game
+        m_pBar->f_SetAutoRestart(false);
+        m_bRestartPending = false;
+    });
     connect(m_pAutoPlay, &bed::cAutoPlayTab::f_ReplayRequest, this, [this](const QString& l_oDir) {
         m_pTabs->setCurrentWidget(m_pReplay);
         QString l_oErr;
@@ -243,6 +247,7 @@ bool cBattleEditorWindow::f_StartBattle() {
         return false;
     }
     m_iLogShown = -1;
+    m_pAutoPlay->f_ForgetGame();   // (the view's game is the test battle now)
     if (m_upData->m_bWeaponsDirty) f_Say(tr("Battle started -- the weapon changes are used once saved"));
     else f_Say(tr("Battle: %1").arg(m_pList->f_InBattle().join(QStringLiteral(" + "))));
     m_pView->setFocus();
@@ -265,6 +270,7 @@ bool cBattleEditorWindow::f_PlayScenario(const QString& l_oPath) {
         f_Warn(tr("The scenario could not start"), l_oErr + tr("\n\nSee docs/gameplay/08_TEST_SCENARIOS.md"));
         return false;
     }
+    m_pAutoPlay->f_ForgetGame();
     f_Say(tr("Scenario %1: playing (auto restart off). ▶ Battle goes back to the test battle.").arg(QFileInfo(l_oPath).fileName()));
     m_pView->setFocus();
     return true;

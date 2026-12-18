@@ -175,6 +175,12 @@ struct sUiBattle {
     bool m_bMagicOpen = false;
     std::string m_strMagicTitle, m_strMagicHint, m_strMagicBack;
     std::vector<sUiRow> m_vMagicRows;    // an element each, or the element's spells (sub: its MP, or the level it comes at)
+    // the skill picker (Q37; skill_picker.h): the Skills button and its list of the weapon's moves (sub: the damage)
+    bool m_bSkillShown = false;          // the weapon has a move
+    bool m_bSkillOff = false;            // not now (the hero may not act): gray
+    bool m_bSkillOpen = false;
+    std::string m_strSkillButton, m_strSkillTitle, m_strSkillHint, m_strSkillBack;
+    std::vector<sUiRow> m_vSkillRows;    // gray until the super gauge is full
     bool m_bActiveReady = false;
     std::string m_strActiveButton;
     std::vector<sUiPopup> m_vPopups;

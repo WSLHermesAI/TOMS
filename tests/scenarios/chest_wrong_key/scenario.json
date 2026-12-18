@@ -1,0 +1,9 @@
+{
+  "_comment": "Q32 chest levels: F05's chest is bronze; the hero holds only an iron chest key: walking into it says which key it needs, and it stays shut (no gold, the key kept).",
+  "scene": "battleWon",
+  "stage": "F05",
+  "player": { "equip": ["bow"], "give": ["chest_key_iron"], "x": 8, "y": 13 },
+  "battle": { "enemy": "gearjaw", "at": [17, 12] },
+  "test": { "frames": 110, "acts": "battle_continue:0@20,notice_ok:0@35,notice_ok:0@50,notice_ok:0@65", "keys": "down@80" },
+  "expect": { "scene": "stage", "gold": 22, "at": [8, 13], "inventoryHas": ["chest_key_iron"] }
+}

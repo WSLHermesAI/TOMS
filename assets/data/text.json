@@ -1231,6 +1231,22 @@
       "ko": "빛이 도는 방향으로 원을 그려라",
       "es": "Traza círculos en la dirección de las chispas"
     },
+    "item.greatsword.name": {
+      "zh_TW": "雙手大劍",
+      "en": "Greatsword",
+      "zh_CN": "双手大剑",
+      "ja": "両手大剣",
+      "ko": "양손 대검",
+      "es": "Mandoble"
+    },
+    "item.greatsword.desc": {
+      "zh_TW": "沉重的雙手大劍。記住出現的形狀再畫出來：形狀更複雜，但畫的時間更長、每一擊更重；集氣較慢。",
+      "en": "A heavy two-handed sword. Remember the shapes shown, then draw them: harder shapes, but more time to draw them and heavier hits; it charges slowly.",
+      "zh_CN": "沉重的双手大剑。记住出现的形状再画出来：形状更复杂，但画的时间更长、每一击更重；集气较慢。",
+      "ja": "重い両手大剣。表示された形を覚えて描く：形は複雑だが、描く時間が長く一撃が重い。溜めは遅い。",
+      "ko": "무거운 양손 대검. 보인 모양을 기억해 그리세요: 모양은 더 복잡하지만 그릴 시간이 더 길고 한 방이 더 무겁습니다. 기 모으기는 느립니다.",
+      "es": "Un mandoble pesado. Memoriza las formas y dibújalas: formas más difíciles, pero más tiempo para dibujarlas y golpes más fuertes; carga despacio."
+    },
     "item.memory_blade.name": {
       "zh_TW": "憶刃",
       "en": "Memory Blade",
@@ -10183,6 +10199,38 @@
     "notice.ok": {
       "en": "OK (Enter)"
     },
+    "notice.item_title": {
+      "zh_TW": "獲得道具",
+      "en": "Received",
+      "zh_CN": "获得道具",
+      "ja": "アイテム入手",
+      "ko": "아이템 획득",
+      "es": "Obtenido"
+    },
+    "notice.hint_title": {
+      "zh_TW": "提示",
+      "en": "Hint",
+      "zh_CN": "提示",
+      "ja": "ヒント",
+      "ko": "힌트",
+      "es": "Pista"
+    },
+    "notice.progress_title": {
+      "zh_TW": "進展",
+      "en": "Progress",
+      "zh_CN": "进展",
+      "ja": "進展",
+      "ko": "진행",
+      "es": "Progreso"
+    },
+    "notice.learned_title": {
+      "zh_TW": "學會了！",
+      "en": "Learned!",
+      "zh_CN": "学会了！",
+      "ja": "習得！",
+      "ko": "배웠다!",
+      "es": "¡Aprendido!"
+    },
     "ev_bell_cracked.title": {
       "zh_TW": "裂開的鐘",
       "en": "The Cracked Bell"
@@ -11830,6 +11878,318 @@
       "ja": "瘴気の海",
       "ko": "독기의 바다",
       "es": "Mar de Miasma"
+    },
+    "skillpick.button": {
+      "zh_TW": "技能",
+      "en": "Skills",
+      "zh_CN": "技能",
+      "ja": "スキル",
+      "ko": "스킬",
+      "es": "Habilidades"
+    },
+    "skillpick.title": {
+      "zh_TW": "技能",
+      "en": "Skills",
+      "zh_CN": "技能",
+      "ja": "スキル",
+      "ko": "스킬",
+      "es": "Habilidades"
+    },
+    "skillpick.hint_ready": {
+      "zh_TW": "選一個技能。怪物在你選擇時不會攻擊，但力量條仍在累積。",
+      "en": "Pick a skill. The monsters can't attack while you choose, but their power bars keep filling.",
+      "zh_CN": "选一个技能。怪物在你选择时不会攻击，但力量条仍在累积。",
+      "ja": "スキルを選んでください。選んでいる間、モンスターは攻撃できませんが、パワーゲージはたまり続けます。",
+      "ko": "스킬을 고르세요. 고르는 동안 몬스터는 공격할 수 없지만 파워 게이지는 계속 찹니다.",
+      "es": "Elige una habilidad. Los monstruos no pueden atacar mientras eliges, pero sus barras de poder siguen llenándose."
+    },
+    "skillpick.hint_charge": {
+      "zh_TW": "必殺槽 {n}/{m}：集滿後才能使用技能。",
+      "en": "Super gauge {n}/{m}: a skill needs it full.",
+      "zh_CN": "必杀槽 {n}/{m}：集满后才能使用技能。",
+      "ja": "必殺ゲージ {n}/{m}：満タンでスキルが使えます。",
+      "ko": "필살 게이지 {n}/{m}: 가득 차야 스킬을 쓸 수 있습니다.",
+      "es": "Barra de súper {n}/{m}: la habilidad necesita que esté llena."
+    },
+    "skillpick.damage": {
+      "zh_TW": "傷害 ×{n}",
+      "en": "Damage ×{n}",
+      "zh_CN": "伤害 ×{n}",
+      "ja": "ダメージ ×{n}",
+      "ko": "피해 ×{n}",
+      "es": "Daño ×{n}"
+    },
+    "skillpick.close": {
+      "zh_TW": "返回",
+      "en": "Back",
+      "zh_CN": "返回",
+      "ja": "戻る",
+      "ko": "돌아가기",
+      "es": "Volver"
+    },
+    "chest.event_title": {
+      "zh_TW": "寶箱出現",
+      "en": "A Chest Appears",
+      "zh_CN": "宝箱出现",
+      "ja": "宝箱の出現",
+      "ko": "보물상자 출현",
+      "es": "Aparece un cofre"
+    },
+    "chest.event_desc": {
+      "zh_TW": "打倒這層的頭目後，某處出現了上鎖的寶箱。",
+      "en": "With this floor's boss beaten, a locked chest appeared somewhere.",
+      "zh_CN": "打倒这层的头目后，某处出现了上锁的宝箱。",
+      "ja": "この階のボスを倒すと、どこかに鍵のかかった宝箱が現れた。",
+      "ko": "이 층의 보스를 쓰러뜨리자 어딘가에 잠긴 보물상자가 나타났다.",
+      "es": "Al vencer al jefe de este piso, apareció un cofre cerrado en algún lugar."
+    },
+    "chest.appeared_title": {
+      "zh_TW": "新的寶箱出現了！",
+      "en": "A new chest has appeared!",
+      "zh_CN": "新的宝箱出现了！",
+      "ja": "新しい宝箱が現れた！",
+      "ko": "새 보물상자가 나타났다!",
+      "es": "¡Ha aparecido un cofre nuevo!"
+    },
+    "chest.appeared_body": {
+      "zh_TW": "{chest}出現在這一層（第 {floor} 層）的{where}，{spot}。要用「{keys}」才能打開它。",
+      "en": "A {chest} has appeared in the {where} of this floor (floor {floor}), {spot}. It opens only with: {keys}.",
+      "zh_CN": "{chest}出现在这一层（第 {floor} 层）的{where}，{spot}。要用「{keys}」才能打开它。",
+      "ja": "この階（{floor} 階）の{where}に{chest}が現れた。{spot}。開けるには「{keys}」が必要だ。",
+      "ko": "이 층({floor}층)의 {where}에 {chest}(이)가 나타났다. {spot}. 열려면 「{keys}」가 필요하다.",
+      "es": "Ha aparecido un {chest} al {where} de este piso (piso {floor}), {spot}. Solo se abre con: {keys}."
+    },
+    "chest.locked": {
+      "zh_TW": "這個{chest}上了鎖，要用「{keys}」才能打開。",
+      "en": "This {chest} is locked. It opens only with: {keys}.",
+      "zh_CN": "这个{chest}上了锁，要用「{keys}」才能打开。",
+      "ja": "この{chest}には鍵がかかっている。開けるには「{keys}」が必要だ。",
+      "ko": "이 {chest}(은)는 잠겨 있다. 열려면 「{keys}」가 필요하다.",
+      "es": "Este {chest} está cerrado. Solo se abre con: {keys}."
+    },
+    "chest.level_bronze": {
+      "zh_TW": "銅寶箱",
+      "en": "bronze chest",
+      "zh_CN": "铜宝箱",
+      "ja": "銅の宝箱",
+      "ko": "청동 보물상자",
+      "es": "cofre de bronce"
+    },
+    "item.chest_key_bronze.name": {
+      "zh_TW": "銅寶箱鑰匙",
+      "en": "Bronze Chest Key",
+      "zh_CN": "铜宝箱钥匙",
+      "ja": "銅の宝箱の鍵",
+      "ko": "청동 보물상자 열쇠",
+      "es": "Llave de cofre de bronce"
+    },
+    "item.chest_key_bronze.desc": {
+      "zh_TW": "只能打開塔中的銅寶箱，用一次就沒了。",
+      "en": "Opens only a bronze chest in the tower. Used up when it does.",
+      "zh_CN": "只能打开塔中的铜宝箱，用一次就没了。",
+      "ja": "塔の銅の宝箱だけを開ける。一度使うとなくなる。",
+      "ko": "탑의 청동 보물상자만 연다. 한 번 쓰면 사라진다.",
+      "es": "Abre solo un cofre de bronce de la torre. Se gasta al usarla."
+    },
+    "chest.level_iron": {
+      "zh_TW": "鐵寶箱",
+      "en": "iron chest",
+      "zh_CN": "铁宝箱",
+      "ja": "鉄の宝箱",
+      "ko": "철 보물상자",
+      "es": "cofre de hierro"
+    },
+    "item.chest_key_iron.name": {
+      "zh_TW": "鐵寶箱鑰匙",
+      "en": "Iron Chest Key",
+      "zh_CN": "铁宝箱钥匙",
+      "ja": "鉄の宝箱の鍵",
+      "ko": "철 보물상자 열쇠",
+      "es": "Llave de cofre de hierro"
+    },
+    "item.chest_key_iron.desc": {
+      "zh_TW": "只能打開塔中的鐵寶箱，用一次就沒了。",
+      "en": "Opens only a iron chest in the tower. Used up when it does.",
+      "zh_CN": "只能打开塔中的铁宝箱，用一次就没了。",
+      "ja": "塔の鉄の宝箱だけを開ける。一度使うとなくなる。",
+      "ko": "탑의 철 보물상자만 연다. 한 번 쓰면 사라진다.",
+      "es": "Abre solo un cofre de hierro de la torre. Se gasta al usarla."
+    },
+    "chest.level_silver": {
+      "zh_TW": "銀寶箱",
+      "en": "silver chest",
+      "zh_CN": "银宝箱",
+      "ja": "銀の宝箱",
+      "ko": "은 보물상자",
+      "es": "cofre de plata"
+    },
+    "item.chest_key_silver.name": {
+      "zh_TW": "銀寶箱鑰匙",
+      "en": "Silver Chest Key",
+      "zh_CN": "银宝箱钥匙",
+      "ja": "銀の宝箱の鍵",
+      "ko": "은 보물상자 열쇠",
+      "es": "Llave de cofre de plata"
+    },
+    "item.chest_key_silver.desc": {
+      "zh_TW": "只能打開塔中的銀寶箱，用一次就沒了。",
+      "en": "Opens only a silver chest in the tower. Used up when it does.",
+      "zh_CN": "只能打开塔中的银宝箱，用一次就没了。",
+      "ja": "塔の銀の宝箱だけを開ける。一度使うとなくなる。",
+      "ko": "탑의 은 보물상자만 연다. 한 번 쓰면 사라진다.",
+      "es": "Abre solo un cofre de plata de la torre. Se gasta al usarla."
+    },
+    "chest.level_gold": {
+      "zh_TW": "金寶箱",
+      "en": "gold chest",
+      "zh_CN": "金宝箱",
+      "ja": "金の宝箱",
+      "ko": "금 보물상자",
+      "es": "cofre de oro"
+    },
+    "item.chest_key_gold.name": {
+      "zh_TW": "金寶箱鑰匙",
+      "en": "Gold Chest Key",
+      "zh_CN": "金宝箱钥匙",
+      "ja": "金の宝箱の鍵",
+      "ko": "금 보물상자 열쇠",
+      "es": "Llave de cofre de oro"
+    },
+    "item.chest_key_gold.desc": {
+      "zh_TW": "只能打開塔中的金寶箱，用一次就沒了。",
+      "en": "Opens only a gold chest in the tower. Used up when it does.",
+      "zh_CN": "只能打开塔中的金宝箱，用一次就没了。",
+      "ja": "塔の金の宝箱だけを開ける。一度使うとなくなる。",
+      "ko": "탑의 금 보물상자만 연다. 한 번 쓰면 사라진다.",
+      "es": "Abre solo un cofre de oro de la torre. Se gasta al usarla."
+    },
+    "chest.level_diamond": {
+      "zh_TW": "鑽石寶箱",
+      "en": "diamond chest",
+      "zh_CN": "钻石宝箱",
+      "ja": "ダイヤの宝箱",
+      "ko": "다이아몬드 보물상자",
+      "es": "cofre de diamante"
+    },
+    "item.chest_key_diamond.name": {
+      "zh_TW": "鑽石寶箱鑰匙",
+      "en": "Diamond Chest Key",
+      "zh_CN": "钻石宝箱钥匙",
+      "ja": "ダイヤの宝箱の鍵",
+      "ko": "다이아몬드 보물상자 열쇠",
+      "es": "Llave de cofre de diamante"
+    },
+    "item.chest_key_diamond.desc": {
+      "zh_TW": "只能打開塔中的鑽石寶箱，用一次就沒了。",
+      "en": "Opens only a diamond chest in the tower. Used up when it does.",
+      "zh_CN": "只能打开塔中的钻石宝箱，用一次就没了。",
+      "ja": "塔のダイヤの宝箱だけを開ける。一度使うとなくなる。",
+      "ko": "탑의 다이아몬드 보물상자만 연다. 한 번 쓰면 사라진다.",
+      "es": "Abre solo un cofre de diamante de la torre. Se gasta al usarla."
+    },
+    "chest.where_nw": {
+      "zh_TW": "西北方",
+      "en": "north-west",
+      "zh_CN": "西北方",
+      "ja": "北西",
+      "ko": "북서쪽",
+      "es": "noroeste"
+    },
+    "chest.where_n": {
+      "zh_TW": "北方",
+      "en": "north",
+      "zh_CN": "北方",
+      "ja": "北",
+      "ko": "북쪽",
+      "es": "norte"
+    },
+    "chest.where_ne": {
+      "zh_TW": "東北方",
+      "en": "north-east",
+      "zh_CN": "东北方",
+      "ja": "北東",
+      "ko": "북동쪽",
+      "es": "noreste"
+    },
+    "chest.where_w": {
+      "zh_TW": "西方",
+      "en": "west",
+      "zh_CN": "西方",
+      "ja": "西",
+      "ko": "서쪽",
+      "es": "oeste"
+    },
+    "chest.where_c": {
+      "zh_TW": "中央",
+      "en": "middle",
+      "zh_CN": "中央",
+      "ja": "中央",
+      "ko": "중앙",
+      "es": "centro"
+    },
+    "chest.where_e": {
+      "zh_TW": "東方",
+      "en": "east",
+      "zh_CN": "东方",
+      "ja": "東",
+      "ko": "동쪽",
+      "es": "este"
+    },
+    "chest.where_sw": {
+      "zh_TW": "西南方",
+      "en": "south-west",
+      "zh_CN": "西南方",
+      "ja": "南西",
+      "ko": "남서쪽",
+      "es": "suroeste"
+    },
+    "chest.where_s": {
+      "zh_TW": "南方",
+      "en": "south",
+      "zh_CN": "南方",
+      "ja": "南",
+      "ko": "남쪽",
+      "es": "sur"
+    },
+    "chest.where_se": {
+      "zh_TW": "東南方",
+      "en": "south-east",
+      "zh_CN": "东南方",
+      "ja": "南東",
+      "ko": "남동쪽",
+      "es": "sureste"
+    },
+    "chest.spot_corner": {
+      "zh_TW": "藏在一個角落裡",
+      "en": "tucked in a corner",
+      "zh_CN": "藏在一个角落里",
+      "ja": "隅に隠れている",
+      "ko": "구석에 숨겨져 있다",
+      "es": "escondido en un rincón"
+    },
+    "chest.spot_dead_end": {
+      "zh_TW": "在一條死路的盡頭",
+      "en": "at the end of a dead-end path",
+      "zh_CN": "在一条死路的尽头",
+      "ja": "行き止まりの奥にある",
+      "ko": "막다른 길 끝에 있다",
+      "es": "al final de un callejón sin salida"
+    },
+    "chest.spot_open": {
+      "zh_TW": "就在空地上",
+      "en": "out in the open",
+      "zh_CN": "就在空地上",
+      "ja": "開けた場所にある",
+      "ko": "트인 곳에 있다",
+      "es": "a la vista"
+    },
+    "chest.opened": {
+      "zh_TW": "用「{item}」打開了{chest}：獲得 {gold} 金幣！",
+      "en": "The {item} opens the {chest}: {gold} gold!",
+      "zh_CN": "用「{item}」打开了{chest}：获得 {gold} 金币！",
+      "ja": "「{item}」で{chest}を開けた：{gold} ゴールド手に入れた！",
+      "ko": "「{item}」(으)로 {chest}(을)를 열었다: {gold} 골드 획득!",
+      "es": "La {item} abre el {chest}: ¡{gold} de oro!"
     },
     "magic.button": {
       "zh_TW": "魔法",

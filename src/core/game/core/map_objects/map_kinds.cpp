@@ -1,6 +1,7 @@
 // map_kinds.cpp -- the things on the floor, kind by kind: a monster, an item, an event, an NPC, a gate, a door, a cage,
 // the player. What each does when the hero touches it and what it draws besides its look.
 #include "anim_clip.h"
+#include "chest_book.h"
 #include "condition.h"
 #include "entity_status.h"
 #include "event_bus.h"
@@ -119,6 +120,13 @@ cMapObject::eTouch cItemObject::f_OnTouch(int, int) {
         return eTouch::Pass;
     }
     m_oG.m_oStory.f_ReceiveItem(l_oE.m_strId);
+    // a story item, a chest's key: a dialog with its words (announce.h); the door keys are many, the HUD counts them
+    if (m_oG.m_oItems.f_Important(l_oE.m_strId) && m_oG.m_oItems.f_Type(l_oE.m_strId) != toms::item_type::g_pszKey) {
+        std::string l_strLine = toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::EVENT_TEXT::g_pszGotItem), {{toms::field::g_pszItem, m_oG.m_oItems.f_Name(l_oE.m_strId, m_oG.m_oLocale)}});
+        const std::string l_strDesc = m_oG.m_oItems.f_Desc(l_oE.m_strId, m_oG.m_oLocale);
+        if (!l_strDesc.empty()) l_strLine += "\n" + l_strDesc;
+        m_oG.m_oBus.f_Publish(toms::sAnnounce{m_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszItemTitle), l_strLine});
+    }
     l_oE.m_bConsumed = true;
     m_oG.m_oSt.m_vTiles[(size_t)l_oE.m_iY][(size_t)l_oE.m_iX] = '.';
     // Milestone 7: the clear survives a reload of this floor (entityStatus_).
@@ -142,25 +150,33 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
         if (!l_oG.m_oRun.f_EventStarted(l_strEvId)) {
             l_oG.m_oRun.f_MarkEventStarted(l_strEvId);
             const std::string l_strTitle = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
-            l_oG.m_vNotifications.push_back({l_strTitle == l_itDef->second.m_strTitleKey ? l_strEvId : l_strTitle, 3000});
+            std::string l_strLine = l_strTitle == l_itDef->second.m_strTitleKey ? l_strEvId : l_strTitle;
+            const std::string l_strDesc = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strDescKey);
+            if (!l_itDef->second.m_strDescKey.empty() && l_strDesc != l_itDef->second.m_strDescKey) l_strLine += "\n" + l_strDesc;
+            l_oG.m_oBus.f_Publish(toms::sAnnounce{l_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszHintTitle), l_strLine});   // (a dialog: announce.h)
             l_oG.m_oBus.f_Publish(toms::sProgressChanged{});
         }
         return eTouch::Stop;
     }
     std::string l_strText = l_oG.m_oLocale.f_Tr(l_strEvId + ".text");
     if (l_strText.empty() || l_strText == l_strEvId + ".text") l_strText = l_strEvId;   // missing -> the id, not blank
+    // its words: a dialog under its title, else "Hint" (announce.h; the owner, 2026-12-18)
+    std::string l_strEvTitle = l_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszHintTitle);
+    if (l_itDef != l_oG.m_oData.m_mapEventDefs.end() && !l_itDef->second.m_strTitleKey.empty() && l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey) != l_itDef->second.m_strTitleKey)
+        l_strEvTitle = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
+    auto l_fnSay = [&](const std::string& l_strLine) { l_oG.m_oBus.f_Publish(toms::sAnnounce{l_strEvTitle, l_strLine}); };
     if (l_strEvId.find("shard") != std::string::npos) {
         l_oG.m_oRun.f_AddShard(l_strEvId);
-        l_oG.m_vNotifications.push_back({l_strText + "  [memory shard " + std::to_string(l_oG.m_oRun.f_ShardCount()) + "]", 4200});
+        l_fnSay(l_strText + "  [memory shard " + std::to_string(l_oG.m_oRun.f_ShardCount()) + "]");
     } else if (l_strEvId.find("trap") != std::string::npos) {
         l_oG.m_oPl.m_iHp = std::max(1, l_oG.m_oPl.m_iHp - 8);
-        l_oG.m_vNotifications.push_back({l_strText + "  [-8 HP]", 3800});
+        l_fnSay(l_strText + "  [-8 HP]");
     } else if (l_strEvId.find("cache") != std::string::npos || l_strEvId.find("relic") != std::string::npos) {
         l_oG.m_oPl.m_iHp = std::min(l_oG.m_oProgress.f_EffectiveMaxHp(), l_oG.m_oPl.m_iHp + 10);
         l_oG.m_oPl.m_iGold += 12;
-        l_oG.m_vNotifications.push_back({l_strText + "  [+10 HP, +12 GOLD]", 3800});
+        l_fnSay(l_strText + "  [+10 HP, +12 GOLD]");
     } else {
-        l_oG.m_vNotifications.push_back({l_strText, 4200});   // whispers / rescues: remembered, no stat
+        l_fnSay(l_strText);   // whispers / rescues: remembered, no stat
     }
     // The record's `actions`, then finished the first time (06 section 6 item 2): the run flag, the event log, its
     // `next` events woken, and the stairs it opens say so (Q7).
@@ -247,6 +263,31 @@ bool cCageObject::f_BumpBeforeStep(int l_iX, int l_iY) {
         l_bHit = l_bHit || (!l_oO.m_bConsumed && l_oO.m_iX == l_iX && l_oO.m_iY == l_iY && l_oO.m_strKind == toms::key_prefix::g_pszNpc + l_strNpc);
     if (!l_bHit) return false;
     m_oG.m_oStory.f_TalkTo(l_strNpc);
+    return true;
+}
+
+// A chest stands on its tile, a little smaller than it, while it is shown (not used up: hidden or opened).
+void cChestObject::f_Render(const sMapView& l_oV) {
+    const sEntity* l_pE = f_Entity();
+    if (!l_pE || l_pE->m_bConsumed) return;
+    const sMapRect l_oR = cMapObject::f_Rect(l_oV);
+    const float l_fW = l_oR.m_fW * 0.86f, l_fH = l_oR.m_fW * 0.62f;
+    const toms::sChestDef* l_pC = m_oG.m_oFloorRules.f_Chests().f_Find(l_pE->m_strId);
+    m_oG.m_oFloorRules.f_DrawChest(l_oR.m_fX + (l_oR.m_fW - l_fW) * 0.5f, l_oR.m_fY + l_oR.m_fH - l_fH, l_fW, l_fH, l_pC ? l_pC->m_arrColor : nullptr);
+    m_bDrawn = true;
+}
+
+bool cChestObject::f_BumpBeforeStep(int l_iX, int l_iY) {
+    const sEntity* l_pE = f_Entity();
+    if (!l_pE || l_pE->m_bConsumed || l_pE->m_iX != l_iX || l_pE->m_iY != l_iY) return false;
+    if (const toms::sChestDef* l_pC = m_oG.m_oFloorRules.f_BumpChest(*f_Entity()))   // opened: its level's items, as if picked up
+        for (const toms::sChestItem& l_oI : l_pC->m_vItems) {
+            for (int l_iN = 0; l_iN < l_oI.m_iCount; ++l_iN) m_oG.m_oStory.f_ReceiveItem(l_oI.m_strItem);
+            std::string l_strName = m_oG.m_oItems.f_Name(l_oI.m_strItem, m_oG.m_oLocale);
+            if (l_oI.m_iCount > 1) l_strName += " x" + std::to_string(l_oI.m_iCount);
+            m_oG.m_oBus.f_Publish(toms::sAnnounce{m_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszItemTitle),
+                                                  toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::EVENT_TEXT::g_pszGotItem), {{toms::field::g_pszItem, l_strName}})});   // with the chest's own line: one dialog
+        }
     return true;
 }
 

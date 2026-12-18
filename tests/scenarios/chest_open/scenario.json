@@ -1,0 +1,9 @@
+{
+  "_comment": "Q32 chests: F05's boss (on its tile) beaten, the result and its dialogs (spells learned, the stairs open, a new chest) closed, the hero (with a bronze chest key) walks into the bronze chest below him: the key is taken and it gives floor 5 x 100 = 500 gold (22 from gearjaw's win before) and the bronze level's 3 blue potions, said in one dialog (announce.h). He stays on his tile.",
+  "scene": "battleWon",
+  "stage": "F05",
+  "player": { "equip": ["bow"], "give": ["chest_key_bronze"], "x": 8, "y": 13 },
+  "battle": { "enemy": "gearjaw", "at": [17, 12] },
+  "test": { "frames": 110, "acts": "battle_continue:0@20,notice_ok:0@35,notice_ok:0@50,notice_ok:0@65", "keys": "down@80" },
+  "expect": { "scene": "notice", "gold": 522, "at": [8, 13], "flags": ["chest.revealed.chest_f05"], "inventoryHas": ["potion_blue"] }
+}

@@ -218,6 +218,7 @@ inline constexpr const char g_pszStep[]       = "step";
 inline constexpr const char g_pszTalk[]       = "talk";
 inline constexpr const char g_pszChain[]      = "chain";
 inline constexpr const char g_pszVarChanged[] = "varChanged";
+inline constexpr const char g_pszMonsterDied[] = "monsterDied";   // linked to a monster on the map: runs when the battle that beat it is left (no condition)
 }  // namespace event_trigger
 
 // A story action's type (an event's or a dialogue's "actions" [{"type": ...}]; story_actions.h, game_story.cpp).
@@ -245,6 +246,7 @@ inline constexpr const char g_pszOpenStore[]         = "openStore";
 inline constexpr const char g_pszHeal[]              = "heal";
 inline constexpr const char g_pszRestoreMp[]         = "restoreMp";   // MP full again, for its "cost" in gold (docs/gameplay/33 §2)
 inline constexpr const char g_pszOpenSmith[]         = "openSmith";   // the smith's weapon upgrades (docs/gameplay/30)
+inline constexpr const char g_pszRevealChest[]      = "revealChest";   // a chest appears on its floor: a sound and a dialog (data/chests.json)
 }  // namespace story_action
 
 // A chapter beat's kind (story/chapters/*.json "beats" "kind").
@@ -309,6 +311,9 @@ inline constexpr const char g_pszCage[]            = "cage:";   // a floor's cag
 inline constexpr const char g_pszNpc[]             = "npc:";
 inline constexpr const char g_pszMonster[]         = "monster:";   // a floor's monster: "monster:slime"
 inline constexpr const char g_pszKeyItem[]         = "key_";       // a key item's id: "key_yellow" (its type is "key" unless items.json says)
+inline constexpr const char g_pszChest[]           = "chest:";      // a floor's locked chest: "chest:chest_f05" (data/chests.json)
+inline constexpr const char g_pszChestRevealed[]   = "chest.revealed.";   // a run flag: that chest has appeared
+inline constexpr const char g_pszChestOpened[]     = "chest.opened.";     // a run flag: that chest was opened (auto-play's target)
 }  // namespace key_prefix
 
 // A monster attack's beat (docs/gameplay/27 §2): what the player answers with, the monster's pose, a way.
@@ -417,6 +422,13 @@ inline constexpr const char g_pszSeen[]   = "seen";     // as any monster: on ti
 }  // namespace mini_map_show
 
 // What a monster carries over its head (a behaviour's "carry").
+// A locked chest's place (data/chests.json "spot"; tools/make_chests.py): said in the dialog when it appears.
+namespace chest_spot {
+inline constexpr const char g_pszCorner[]  = "corner";
+inline constexpr const char g_pszDeadEnd[] = "deadEnd";
+inline constexpr const char g_pszOpenFloor[] = "openFloor";
+}  // namespace chest_spot
+
 namespace carry {
 inline constexpr const char g_pszChest[] = "chest";   // a treasure box, drawn in flat colours
 }  // namespace carry

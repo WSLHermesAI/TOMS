@@ -145,6 +145,11 @@
     },
     "16,19": {
       "uid": "o23"
+    },
+    "16,8": {
+      "events": [
+        "Level20MonsterBossDiedEvent"
+      ]
     }
   },
   "theme": "cave"

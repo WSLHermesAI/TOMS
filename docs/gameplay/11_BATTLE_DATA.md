@@ -139,7 +139,7 @@ guard, the wait between attacks (AGI), crit and dodge (LUK, DEX, AGI), the rando
 |---|---|---|
 | O1 | **The form of the formulas** | free expressions (`"max(1, a.atk - t.def / 2) * rand(0.9, 1.1)"`, a small evaluator with a fixed list of variables) or fixed Dragon Quest-style formulas with numbers to tune. Decide before 4.5. **Answered 2026-12-08 (the owner):** fixed Dragon Quest-style formulas with numbers to tune, built: [32](32_CARDS_SKILLS_AND_UNLOCKS.md) §9.5 (`battle.json` `damageFormula`). |
 | O2 | Dragon Quest feel | reference: damage ≈ (ATK / 2 − DEF / 4) with a ±1/16 spread, a crit about 1/32 that ignores defence, dodge and order from agility. To check against the bars and the combo. The owner's full reference (2026-12-08) and how it would fit: [32](32_CARDS_SKILLS_AND_UNLOCKS.md) §9.3, §9.4. |
-| O3 | `perLevel` with the points | keep both, or points only (3.2) |
+| O3 | `perLevel` with the points | keep both, or points only (3.2) **Answered 2026-12-18 (the owner):** as Dragon Quest III: each level grows the stats from the DQ3 curve (stats.json `levelUp.table`, docs/gameplay/34 §2), not points only. |
 | O4 | Delete `combat.json` | read by nothing |
 
 ## 6. Order of work (proposal)

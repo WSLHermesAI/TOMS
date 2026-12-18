@@ -88,6 +88,7 @@ void cGame::f_Update(int l_iDtMs) {
     toms::perf::cScope l_oPerf(toms::perf::section::g_pszUpdateGame);
     if (m_oFileGate.f_UpdateFileGate(l_iDtMs)) return;   // the web: this floor's or battle's files still on their way (docs/engine/26 §4.2)
     if (m_bTunePaused) return;   // F9: the fight waits while its monsters are tuned (docs/gameplay/34 §6.3)
+    if (f_AutoPaused()) return;  // auto-play paused (the F7 panel, the Pause key): it goes on from here
     f_AutoUpdate(l_iDtMs);       // auto-play: what it sees, its command carried out as a player's (game_auto.cpp; docs/gameplay/34 §3)
     f_SyncNodes();               // the node tree follows the title, the floor, a battle (docs/project/14)
     m_oNodes.f_Update(l_iDtMs);
@@ -112,6 +113,7 @@ void cGame::f_Update(int l_iDtMs) {
     }
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateMapObjects); m_oFloor.f_Update(l_iDtMs); }   // the floor's objects: a door's opening clip plays out, ...
     m_oFloorRules.f_UpdateBehaviors(l_iDtMs);   // the monsters that move by a behaviour (docs/gameplay/31)
+    m_oStory.f_FireMonsterDied();   // the "monsterDied" events of the monsters just beaten, once the battle is left (a chest appears)
     if (!m_vResourceMessages.empty() && !m_oTitle.f_IsOpen()) {   // missing files, said once the map shows (resourceMissing)
         for (const std::string& l_strM : m_vResourceMessages) m_vNotifications.push_back({l_strM, 6000});
         m_vResourceMessages.clear();
@@ -212,6 +214,8 @@ void cGame::f_Update(int l_iDtMs) {
         m_oCs.m_iClockMs += l_iDtMs;
         m_oBattleSys.f_UpdateSkill(l_iDtMs);
     } else if (m_oCs.m_bActive && m_oCs.m_bMagicOpen) {   // the spellbook is open (docs/gameplay/33 §3): the fight waits for the choice
+    } else if (m_oCs.m_bActive && m_oCs.m_bSkillPickOpen) {   // the skill picker (Q37): no monster attacks, their bars fill on
+        m_oBattleSys.f_StepSkillPick(l_iDtMs);
     } else {
     if (l_bAttackPlaying && m_oTuning.m_bComboRunsThroughAttacks && !m_oCs.m_oAtkBar.m_bCooling && m_oBattleSys.f_AttackRunning()) l_fnStepCombo();
     if (m_oCs.m_bActive && l_bAttackPlaying) {   // a run of hits keeps its rhythm through the attack pause (docs/gameplay/16 §4.1)

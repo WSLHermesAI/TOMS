@@ -1,0 +1,24 @@
+{
+  "_comment": "The skill picker (Q37, the owner 2026-12-18): open, no monster attacks but its power bar fills on. A slime that attacks every 0.6 s; the Skills button at frame 5, the list open 4 s (to frame 255): no attack. Closed at 255, its bar is already full: its attack's beat starts at once (frame 262, where a new 0.6 s would end at 292), and waits for the player's answer, so no hit.",
+  "scene": "battle",
+  "player": {
+    "equip": [
+      "bow"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 600
+  },
+  "test": {
+    "frames": 262,
+    "acts": "battle_skills:0@5,battle_skill_back:0@255"
+  },
+  "expect": {
+    "battleEvents": {
+      "moment": 1,
+      "hit": 0
+    }
+  }
+}

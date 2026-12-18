@@ -47,6 +47,10 @@
       "growth": 1
     },
     {
+      "item": "greatsword",
+      "growth": 1
+    },
+    {
       "item": "cloth_robe",
       "growth": 1
     },
@@ -68,6 +72,26 @@
     },
     {
       "item": "guardian_ring",
+      "growth": 1
+    },
+    {
+      "item": "chest_key_bronze",
+      "growth": 1
+    },
+    {
+      "item": "chest_key_iron",
+      "growth": 1
+    },
+    {
+      "item": "chest_key_silver",
+      "growth": 1
+    },
+    {
+      "item": "chest_key_gold",
+      "growth": 1
+    },
+    {
+      "item": "chest_key_diamond",
       "growth": 1
     }
   ]

@@ -1,0 +1,237 @@
+{
+  "_comment": "Written by tools/make_chests.py (docs/gameplay/14 §5 Q32). A chest appears when its event (events/pool_chests.json, trigger \"monsterDied\", linked to the boss) runs, and opens with one of its \"keys\" (taken). Gold: its own \"gold\", else the floor number x goldPerFloor.",
+  "goldPerFloor": 100,
+  "sound": "sfx.wand_hint",
+  "levels": [
+    {
+      "level": 1,
+      "name": "chest.level_bronze",
+      "key": "chest_key_bronze",
+      "color": [
+        0.55,
+        0.25,
+        0.07
+      ],
+      "items": [
+        {
+          "item": "potion_blue",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "name": "chest.level_iron",
+      "key": "chest_key_iron",
+      "color": [
+        0.22,
+        0.24,
+        0.27
+      ],
+      "items": [
+        {
+          "item": "gem_def",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "name": "chest.level_silver",
+      "key": "chest_key_silver",
+      "color": [
+        0.7,
+        0.72,
+        0.78
+      ],
+      "items": [
+        {
+          "item": "gem_atk",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "name": "chest.level_gold",
+      "key": "chest_key_gold",
+      "color": [
+        0.8,
+        0.52,
+        0.1
+      ],
+      "items": [
+        {
+          "item": "exp_up",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "name": "chest.level_diamond",
+      "key": "chest_key_diamond",
+      "color": [
+        0.45,
+        0.85,
+        1.0
+      ],
+      "items": [
+        {
+          "item": "gem_atk",
+          "count": 2
+        },
+        {
+          "item": "gem_def",
+          "count": 2
+        },
+        {
+          "item": "exp_up",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "chests": {
+    "chest_f05": {
+      "floor": "F05",
+      "at": [
+        8,
+        14
+      ],
+      "spot": "corner",
+      "level": 1,
+      "_by": "boss gearjaw at 17,12 (Level5MonsterBossDiedEvent)"
+    },
+    "chest_f10": {
+      "floor": "F10",
+      "at": [
+        14,
+        7
+      ],
+      "spot": "corner",
+      "level": 1,
+      "_by": "boss thornveil at 20,16 (Level10MonsterBossDiedEvent)"
+    },
+    "chest_f15": {
+      "floor": "F15",
+      "at": [
+        1,
+        1
+      ],
+      "spot": "corner",
+      "level": 1,
+      "_by": "boss hexwhisker at 20,16 (Level15MonsterBossDiedEvent)"
+    },
+    "chest_f20": {
+      "floor": "F20",
+      "at": [
+        29,
+        20
+      ],
+      "spot": "corner",
+      "level": 2,
+      "_by": "boss cragmaul at 16,8 (Level20MonsterBossDiedEvent)"
+    },
+    "chest_f25": {
+      "floor": "F25",
+      "at": [
+        29,
+        16
+      ],
+      "spot": "corner",
+      "level": 2,
+      "_by": "boss hoardmaw at 1,21 (Level25MonsterBossDiedEvent)"
+    },
+    "chest_f30": {
+      "floor": "F30",
+      "at": [
+        20,
+        23
+      ],
+      "spot": "deadEnd",
+      "level": 2,
+      "_by": "boss sanctum_warden at 19,22 (Level30MonsterBossDiedEvent)"
+    },
+    "chest_f35": {
+      "floor": "F35",
+      "at": [
+        19,
+        20
+      ],
+      "spot": "corner",
+      "level": 3,
+      "_by": "boss hollow_god at 2,16 (Level35MonsterBossDiedEvent)"
+    },
+    "chest_f40": {
+      "floor": "F40",
+      "at": [
+        1,
+        29
+      ],
+      "spot": "corner",
+      "level": 3,
+      "_by": "strongest monster (no boss) golem at 34,7 (Level40MonsterBossDiedEvent)"
+    },
+    "chest_f45": {
+      "floor": "F45",
+      "at": [
+        44,
+        13
+      ],
+      "spot": "corner",
+      "level": 3,
+      "_by": "strongest monster (no boss) demon at 16,13 (Level45MonsterBossDiedEvent)"
+    },
+    "chest_f50": {
+      "floor": "F50",
+      "at": [
+        47,
+        32
+      ],
+      "spot": "corner",
+      "level": 4,
+      "_by": "strongest monster (no boss) ice_slime at 10,4 (Level50MonsterBossDiedEvent)"
+    },
+    "chest_f55": {
+      "floor": "F55",
+      "at": [
+        46,
+        32
+      ],
+      "spot": "corner",
+      "level": 4,
+      "_by": "strongest monster (no boss) yeti at 14,2 (Level55MonsterBossDiedEvent)"
+    },
+    "chest_f60": {
+      "floor": "F60",
+      "at": [
+        1,
+        35
+      ],
+      "spot": "corner",
+      "level": 4,
+      "_by": "strongest monster (no boss) mammoth at 29,8 (Level60MonsterBossDiedEvent)"
+    },
+    "chest_f65": {
+      "floor": "F65",
+      "at": [
+        52,
+        38
+      ],
+      "spot": "corner",
+      "level": 5,
+      "_by": "strongest monster (no boss) demon_guard at 8,5 (Level65MonsterBossDiedEvent)"
+    },
+    "chest_f70": {
+      "floor": "F70",
+      "at": [
+        1,
+        7
+      ],
+      "spot": "corner",
+      "level": 5,
+      "_by": "boss demonlord_vorkath at 25,16 (Level70MonsterBossDiedEvent)"
+    }
+  }
+}

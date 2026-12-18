@@ -3,7 +3,9 @@
 // gameplay value").
 //
 //   Settings   every auto-play setting (sAutoProfile), from a ready-made one in data/autoplay.json or changed by hand.
-//   Here       auto-play in this game, on screen, at a speed (x1 .. x16), with Stop; what it is doing now.
+//   Here       auto-play in this game, on screen, at a speed (x0.25 .. x32), with Pause / Continue (also the Pause
+//              key) and Stop; what it is doing now. A quick check: a target ("until", a run flag such as
+//              chest.opened.chest_f05) stops it, done, when the game sets it.
 //   Offscreen  the game started again hidden and silent with these settings (auto_launch.h), N times with seeds in a row,
 //              or every ready-made setting at once; its own save folder; results in log/autoplay/<time>_<n>_<name>/.
 //   Results    every run found there: its settings and what happened in one row (time, highest floor, Lv, fights,
@@ -12,7 +14,7 @@
 //
 // Its own object (docs/project/12 §8): the game makes it once, hands it autoplay.json (f_SetPresets) and each frame what
 // it shows of the run here (sAutoPanelFrame); it tells the game by events: start here (f_SetOnStart), stop
-// (f_SetOnStop), the speed (f_SetOnSpeed). It draws with ImGui (English only: ImGui's font has no CJK).
+// (f_SetOnStop), the speed (f_SetOnSpeed), pause (f_SetOnPause). It draws with ImGui (English only: ImGui's font has no CJK).
 #pragma once
 #include "auto_launch.h"
 #include "auto_pilot.h"
@@ -28,8 +30,10 @@ namespace toms {
 // What the panel shows of the run in this game
 struct sAutoPanelFrame {
     bool m_bRunning = false;
+    bool m_bPaused = false;           // the run waits (Pause)
     std::string m_strStop;            // why it stopped ("" not yet / never ran)
     std::string m_strGoal;            // what it is going for
+    std::string m_strUntil;           // the run's target ("" none)
     std::string m_strFloor;
     int m_iGameMs = 0, m_iFights = 0, m_iMaxFloor = 0, m_iDetour = 0;
     float m_fSpeed = 1.0f;
@@ -54,10 +58,14 @@ public:
     // ---- data in
     void f_SetPresets(const nlohmann::json& l_jAutoplay);   // data/autoplay.json
     void f_SetRoot(const std::string& l_strRoot) { m_strRoot = l_strRoot; }   // log/autoplay
+    // the targets offered in a list (run flags: each chest revealed / opened); any other can be typed
+    void f_SetTargets(std::vector<std::string> l_vFlags) { m_vTargets = std::move(l_vFlags); }
     // ---- events out
     void f_SetOnStart(std::function<void(const sAutoProfile&)> l_fnOn) { m_fnStart = std::move(l_fnOn); }
     void f_SetOnStop(std::function<void()> l_fnOn) { m_fnStop = std::move(l_fnOn); }
     void f_SetOnSpeed(std::function<void(float)> l_fnOn) { m_fnSpeed = std::move(l_fnOn); }
+    void f_SetOnPause(std::function<void(bool)> l_fnOn) { m_fnPause = std::move(l_fnOn); }   // true: pause; false: continue
+    static const std::vector<float>& f_Speeds();            // the Here tab's speeds: x0.25 .. x32
 
     bool& f_Shown() { return m_bShown; }
     void f_Draw(const sAutoPanelFrame& l_oF);
@@ -89,7 +97,9 @@ private:
     int m_iPreset = -1;
     float m_fOffscreenSpeed = 8.0f;
     int m_iRuns = 1;                  // offscreen: this many, seeds in a row
-    char m_arrRamp[128] = {0}, m_arrSteps[64] = {0}, m_arrName[64] = {0}, m_arrStopAt[32] = {0};
+    char m_arrRamp[128] = {0}, m_arrSteps[64] = {0}, m_arrName[64] = {0}, m_arrStopAt[32] = {0}, m_arrUntil[96] = {0};
+    float m_fHereSpeed = 1.0f;        // the speed a run here starts at
+    std::vector<std::string> m_vTargets;
     cAutoLaunch m_oLaunch;
     std::string m_strMessage;
     std::vector<sAutoRunRow> m_vRuns;
@@ -102,6 +112,7 @@ private:
     std::function<void(const sAutoProfile&)> m_fnStart;
     std::function<void()> m_fnStop;
     std::function<void(float)> m_fnSpeed;
+    std::function<void(bool)> m_fnPause;
 };
 
 }  // namespace toms

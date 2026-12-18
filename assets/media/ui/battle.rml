@@ -120,6 +120,16 @@
                 <span class="mb-name">{{r.label}}</span><span class="mb-sub">{{r.sub}}</span></div></div>
             <div class="mb-back btn" data-event-click="act('battle_magic_back')">{{battle.magic_back}}</div>
         </div>
+        <!-- the skill picker (Q37): the weapon's moves; no monster attacks while it is open, their power bars fill on -->
+        <div id="skill-btn" class="btn" data-if="battle.skill_shown" data-class-off="battle.skill_off" data-class-open="battle.skill_open"
+             data-event-click="act('battle_skills')">{{battle.skill_button}}</div>
+        <div id="skill-book" data-if="battle.skill_open">
+            <div class="mb-title">{{battle.skill_title}}</div>
+            <div class="mb-hint">{{battle.skill_hint}}</div>
+            <div data-for="r, i : battle.skill_rows"><div class="mb-row btn" data-class-off="!r.enabled" data-event-click="act('battle_skill_pick', i)">
+                <span class="mb-name">{{r.label}}</span><span class="mb-sub">{{r.sub}}</span></div></div>
+            <div class="mb-back btn" data-event-click="act('battle_skill_back')">{{battle.skill_back}}</div>
+        </div>
         <div id="active-btn" class="btn" data-if="battle.active_ready"
              data-event-click="act('battle_active')">{{battle.active_button}}</div>
         <div id="crit" data-if="battle.crit_armed">{{battle.crit_hint}}</div>

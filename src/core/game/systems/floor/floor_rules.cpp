@@ -198,7 +198,7 @@ void toms::cFloorRules::f_FinishEvent(const std::string& l_strEvId, int l_iDepth
             const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszFrom, toms::f_FloorLabel(l_oS.m_strFloor)}, {toms::field::g_pszTo, toms::f_FloorLabel(l_oS.m_strTo)},
                                                              {toms::field::g_pszN, std::to_string(l_iLeft)}};
             if (l_iLeft > 0) {
-                m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszProgress), l_mapVars), 4000});
+                m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszProgress), l_mapVars)});   // (a dialog: announce.h)
                 continue;
             }
             m_oRun.f_MarkEventStarted(toms::f_GoStairsEventId(l_oS.m_strFloor, l_oS.m_strTo));
@@ -224,7 +224,7 @@ void toms::cFloorRules::f_BumpGate(sEntity& l_oGate) {
     m_oSt.m_vTiles[l_oGate.m_iY][l_oGate.m_iX] = '.';
     toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oGate.m_iX, l_oGate.m_iY), toms::eEntityStatus::Opened);
     m_oBus.f_Publish(sLinkedEventsAsked{&l_oGate});
-    m_vNotifications.push_back({toms::f_FillText(m_oLocale.f_Tr(toms::GATE_TEXT::g_pszOpened), l_mapVars), 3200});
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(toms::GATE_TEXT::g_pszOpened), l_mapVars)});
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     m_oBus.f_Publish(toms::sProgressChanged{});   // (GateObject plays its opening clip)
 }

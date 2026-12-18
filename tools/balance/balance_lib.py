@@ -65,11 +65,19 @@ def f_OffCurve(l_j):
     return ''
 
 
+def f_Strength(l_j, l_jW=None):
+    """How strong a DQ3 row is: HP^w x ATK^w x DEF^w x AGI^w (model.json mapping.strength; HP counts most)."""
+    l_jW = l_jW or f_Model()['mapping']['strength']
+    return math.exp(sum(l_fW * math.log(max(1.0, float(l_j[l_k] or 1))) for l_k, l_fW in l_jW.items()))
+
+
 def f_Dq3Ranked():
-    """(normal monsters weakest to strongest by EXP, bosses weakest to strongest by ATK), off-curve rows left out."""
+    """(normal monsters weakest to strongest, bosses weakest to strongest), both by f_Strength (the owner, 2026-12-18:
+    HP first, the other stats add to it; before, normal by EXP and bosses by ATK), off-curve rows left out."""
+    l_jW = f_Model()['mapping']['strength']
     l_vAll = [l_j for l_j in f_Dq3() if not f_OffCurve(l_j)]
-    l_vN = sorted([l_j for l_j in l_vAll if not l_j['boss']], key=lambda l_j: (l_j['exp'], l_j['hp'], l_j['no']))
-    l_vB = sorted([l_j for l_j in l_vAll if l_j['boss']], key=lambda l_j: (l_j['atk'], l_j['hp'], l_j['no']))
+    l_vN = sorted([l_j for l_j in l_vAll if not l_j['boss']], key=lambda l_j: (f_Strength(l_j, l_jW), l_j['no']))
+    l_vB = sorted([l_j for l_j in l_vAll if l_j['boss']], key=lambda l_j: (f_Strength(l_j, l_jW), l_j['no']))
     return l_vN, l_vB
 
 
@@ -144,7 +152,7 @@ def f_Mapping():
             if l_mapOut[l_strId]['atk'] >= l_fAtk:
                 return float(l_oT['first'][l_strId])
         return float(l_oT['first'][l_vOurs[-1]])
-    l_vHome = [(f_FloorAtAtk(l_j['atk']), l_j) for l_j in l_vB]
+    l_vHome = sorted([(f_FloorAtAtk(l_j['atk']), l_j) for l_j in l_vB], key=lambda l_x: (l_x[0], f_Strength(l_x[1])))
     def f_NormalAt(l_fFloor):   # the normal curve's numbers at a floor (the mean of those first met there or nearest)
         l_vNear = sorted(l_vOurs, key=lambda k: abs(l_oT['first'][k] - l_fFloor))[:3]
         return {k: sum(l_mapOut[m][k] for m in l_vNear) / len(l_vNear) for k in ('hp', 'atk', 'def', 'exp', 'gold')}

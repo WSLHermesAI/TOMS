@@ -99,7 +99,10 @@
       "uid": "o3"
     },
     "10,4": {
-      "uid": "o4"
+      "uid": "o4",
+      "events": [
+        "Level50MonsterBossDiedEvent"
+      ]
     },
     "35,5": {
       "uid": "o5"

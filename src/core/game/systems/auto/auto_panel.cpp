@@ -184,7 +184,7 @@ std::vector<std::pair<std::string, std::vector<std::string>>> cAutoPanel::f_Comp
     // the settings
     for (const char* l_pszK : {field::g_pszName, field::g_pszSuccess, field::g_pszSuccessRamp, field::g_pszDetour, field::g_pszLoot, field::g_pszThinkMs, field::g_pszPlayMs,
                                field::g_pszStepMs, field::g_pszDetourSteps, field::g_pszRetries, field::g_pszItemUse, field::g_pszHpBelow,
-                               field::g_pszOpenGates, field::g_pszStopOnDeath, field::g_pszMaxMinutes, field::g_pszStopAt, field::g_pszSeed})
+                               field::g_pszOpenGates, field::g_pszStopOnDeath, field::g_pszMaxMinutes, field::g_pszStopAt, field::g_pszUntil, field::g_pszSeed})
         l_fnLine(std::string("set: ") + l_pszK, [l_pszK](const sAutoRunRow& l_oR) { return f_Num(l_oR.m_jParams, l_pszK, 2); });
     // what happened
     l_fnLine("game time", [](const sAutoRunRow& l_oR) { return l_oR.m_bFinished ? f_Hms(l_oR.m_jResult.value(field::g_pszGameMs, 0)) : std::string(f_StateShort(f_State(l_oR, false))); });
@@ -235,6 +235,7 @@ void cAutoPanel::f_DrawSettings() {
                 f_CopyText(m_arrSteps, sizeof m_arrSteps, f_StepsText(m_oEdit.m_vDetourSteps));
                 f_CopyText(m_arrName, sizeof m_arrName, m_oEdit.m_strName);
                 f_CopyText(m_arrStopAt, sizeof m_arrStopAt, m_oEdit.m_strStopAt);
+                f_CopyText(m_arrUntil, sizeof m_arrUntil, m_oEdit.m_strUntil);
             }
         }
         ImGui::EndCombo();
@@ -270,32 +271,58 @@ void cAutoPanel::f_DrawSettings() {
     l_bChanged |= ImGui::SliderInt("max minutes", &m_oEdit.m_iMaxMinutes, 5, 1200);
     ImGui::SetItemTooltip("of game time");
     l_bChanged |= ImGui::InputText("stop at floor", m_arrStopAt, sizeof m_arrStopAt);
+    l_bChanged |= ImGui::InputText("until (target)", m_arrUntil, sizeof m_arrUntil);
+    ImGui::SetItemTooltip("a quick check: it stops, done, once the game sets this run flag (\"chest.opened.chest_f05\"; empty: none)");
+    if (!m_vTargets.empty()) {
+        ImGui::SameLine();
+        if (ImGui::BeginCombo("##targets", "pick", ImGuiComboFlags_NoPreview)) {
+            if (ImGui::Selectable("(none)")) { m_arrUntil[0] = 0; l_bChanged = true; }
+            for (const std::string& l_strT : m_vTargets)
+                if (ImGui::Selectable(l_strT.c_str(), l_strT == m_arrUntil)) { f_CopyText(m_arrUntil, sizeof m_arrUntil, l_strT); l_bChanged = true; }
+            ImGui::EndCombo();
+        }
+    }
+    l_bChanged |= ImGui::Checkbox("chest keys", &m_oEdit.m_bChestKeys);
+    ImGui::SetItemTooltip("each chest's key given at the start (one a chest in data/chests.json), so it opens every chest it is shown");
     int l_iSeed = (int)m_oEdit.m_uSeed;
     if (ImGui::InputInt("seed", &l_iSeed)) { m_oEdit.m_uSeed = (uint32_t)std::max(0, l_iSeed); l_bChanged = true; }
     if (l_bChanged) m_iPreset = -1;   // changed by hand
     m_oEdit.m_strName = m_arrName;
     m_oEdit.m_strStopAt = m_arrStopAt;
+    m_oEdit.m_strUntil = m_arrUntil;
     m_oEdit.m_vSuccessRamp = f_ParseRamp(m_arrRamp);
     m_oEdit.m_vDetourSteps = f_ParseSteps(m_arrSteps);
 }
 
+const std::vector<float>& cAutoPanel::f_Speeds() {
+    static const std::vector<float> l_vSpeeds = {0.25f, 0.5f, 1.0f, 2.0f, 4.0f, 8.0f, 16.0f, 32.0f};
+    return l_vSpeeds;
+}
+
 void cAutoPanel::f_DrawHere(const sAutoPanelFrame& l_oF) {
     if (!l_oF.m_bRunning) {
-        if (ImGui::Button("Start here")) { sAutoProfile l_oP = m_oEdit; l_oP.m_fSpeed = 1.0f; if (m_fnStart) m_fnStart(l_oP); }
+        if (ImGui::Button("Start here")) { sAutoProfile l_oP = m_oEdit; l_oP.m_fSpeed = m_fHereSpeed; if (m_fnStart) m_fnStart(l_oP); }
         ImGui::SetItemTooltip("auto-play takes over this game from where it is (a new game first, from the title)");
-    } else if (ImGui::Button("Stop")) {
-        if (m_fnStop) m_fnStop();
+    } else {
+        if (ImGui::Button(l_oF.m_bPaused ? "Continue" : "Pause") && m_fnPause) m_fnPause(!l_oF.m_bPaused);
+        ImGui::SetItemTooltip("the game waits where it is, then goes on (also the Pause key)");
+        ImGui::SameLine();
+        if (ImGui::Button("Stop") && m_fnStop) m_fnStop();
     }
     ImGui::SameLine();
-    static const float l_arrSpeeds[] = {1.0f, 2.0f, 4.0f, 8.0f, 16.0f};
-    for (float l_fS : l_arrSpeeds) {
-        char l_pszB[8];
-        std::snprintf(l_pszB, sizeof l_pszB, "x%d", (int)l_fS);
-        if (ImGui::RadioButton(l_pszB, std::fabs(l_oF.m_fSpeed - l_fS) < 0.01f) && m_fnSpeed) m_fnSpeed(l_fS);
+    const float l_fNow = l_oF.m_bRunning ? l_oF.m_fSpeed : m_fHereSpeed;
+    for (float l_fS : f_Speeds()) {
+        char l_pszB[12];
+        if (l_fS < 1.0f) std::snprintf(l_pszB, sizeof l_pszB, "x%.2g", l_fS); else std::snprintf(l_pszB, sizeof l_pszB, "x%d", (int)l_fS);
+        if (ImGui::RadioButton(l_pszB, std::fabs(l_fNow - l_fS) < 0.01f)) {
+            m_fHereSpeed = l_fS;
+            if (l_oF.m_bRunning && m_fnSpeed) m_fnSpeed(l_fS);
+        }
         ImGui::SameLine();
     }
     ImGui::NewLine();
-    ImGui::Text("%s  %s  floor %s (highest %d)  fights %d  detour limit %d", l_oF.m_bRunning ? "RUNNING" : "stopped",
+    if (!l_oF.m_strUntil.empty()) ImGui::Text("target: %s", l_oF.m_strUntil.c_str());
+    ImGui::Text("%s  %s  floor %s (highest %d)  fights %d  detour limit %d", l_oF.m_bRunning ? (l_oF.m_bPaused ? "PAUSED" : "RUNNING") : "stopped",
                 f_Hms(l_oF.m_iGameMs).c_str(), l_oF.m_strFloor.c_str(), l_oF.m_iMaxFloor, l_oF.m_iFights, l_oF.m_iDetour);
     if (!l_oF.m_strGoal.empty()) ImGui::TextWrapped("going for: %s", l_oF.m_strGoal.c_str());
     if (!l_oF.m_strStop.empty()) ImGui::TextWrapped("stopped: %s", l_oF.m_strStop.c_str());

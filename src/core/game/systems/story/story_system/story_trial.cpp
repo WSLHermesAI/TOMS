@@ -133,6 +133,6 @@ void toms::cStorySystem::f_ChooseWeapon() {
     m_oMenuState.m_bNewsGear = false;
     m_oRun.f_SetFlag("start.weapon." + l_strChosen);
     f_EndDialogue();
-    m_vNotifications.push_back({f_TrParam(m_oLocale.f_Tr(toms::TRIAL_TEXT::g_pszChosen), toms::field::g_pszName, m_oItems.f_Name(l_strChosen, m_oLocale)), 3500});
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszItemTitle), f_TrParam(m_oLocale.f_Tr(toms::TRIAL_TEXT::g_pszChosen), toms::field::g_pszName, m_oItems.f_Name(l_strChosen, m_oLocale))});   // (a dialog: announce.h)
     m_oBus.f_Publish(toms::sProgressChanged{});
 }

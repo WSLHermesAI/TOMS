@@ -1,0 +1,9 @@
+{
+  "_comment": "Q32 chests (data/chests.json): F05's boss (gearjaw, on its tile 17,12) beaten; its linked event Level5MonsterBossDiedEvent (pool_chests.json, trigger monsterDied) waits until the result screen is closed, then, once the boss's own dialogs (the spells learned at the new level, the stairs open) are closed, runs with no condition: the hint sound and the dialog saying where the chest is (the south of the floor, in a corner), and the chest is shown.",
+  "scene": "battleWon",
+  "stage": "F05",
+  "player": { "equip": ["bow"], "x": 8, "y": 13 },
+  "battle": { "enemy": "gearjaw", "at": [17, 12] },
+  "test": { "frames": 70, "acts": "battle_continue:0@20,notice_ok:0@35,notice_ok:0@50" },
+  "expect": { "scene": "notice", "flags": ["chest.revealed.chest_f05"] }
+}

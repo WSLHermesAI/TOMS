@@ -34,7 +34,7 @@ bool toms::cBattleSystem::f_MagicShown() const { return m_oTuning.m_oMagic.f_Any
 
 // As the ultimate's button (f_SuperUsable), without its gauge: not while the hero attacks, is hit or waits.
 bool toms::cBattleSystem::f_MagicUsable() const {
-    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn || !f_MagicShown()) return false;
+    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn || m_oCs.m_bSkillPickOpen || !f_MagicShown()) return false;
     if (f_CellIntroOn() || f_HeroDown() || f_MomentOn() || f_AttackRunning()) return false;
     if (m_oCs.m_iAttackPauseMs > 0 && m_oCombat.f_HeroFillsInPause(m_oCs)) return false;
     if (f_FoeReadyToFire()) return false;

@@ -21,6 +21,7 @@ inline constexpr const char g_pszDataActives[]          = "data.actives";       
 inline constexpr const char g_pszDataAutoplay[]         = "data.autoplay";           // json ../data/autoplay.json
 inline constexpr const char g_pszDataBattle[]           = "data.battle";             // json ../data/battle.json
 inline constexpr const char g_pszDataCharacterFit[]     = "data.character_fit";      // json ../data/character_fit.json
+inline constexpr const char g_pszDataChests[]           = "data.chests";             // json ../data/chests.json
 inline constexpr const char g_pszDataCircleSymbols[]    = "data.circle_symbols";     // json ../data/circle_symbols.json
 inline constexpr const char g_pszDataDebug[]            = "data.debug";              // json ../data/debug.json
 inline constexpr const char g_pszDataEnemies[]          = "data.enemies";            // json ../data/enemies.json
@@ -141,6 +142,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataAutoplay,
     g_pszDataBattle,
     g_pszDataCharacterFit,
+    g_pszDataChests,
     g_pszDataCircleSymbols,
     g_pszDataDebug,
     g_pszDataEnemies,

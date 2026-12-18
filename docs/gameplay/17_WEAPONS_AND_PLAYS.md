@@ -371,7 +371,7 @@ Answered on 2026-11-02: see §16.
 
 | # | Question | Proposal if no answer |
 |---|---|---|
-| Q64 | **The difficulty curve:** the notes go 第三層, 第五章, 第七層. With 14 bands of 5 floors (Q47), 第五章 would be F21–F25, after floor 7. Is it chapter 5, or floor 5? | chapter 5, F21–F25: 5-hit combos need that many levels; 第三層 and 第七層 stay floors |
+| Q64 | **The difficulty curve:** the notes go 第三層, 第五章, 第七層. With 14 bands of 5 floors (Q47), 第五章 would be F21–F25, after floor 7. Is it chapter 5, or floor 5? | chapter 5, F21–F25: 5-hit combos need that many levels; 第三層 and 第七層 stay floors **Answered 2026-12-18 (the owner):** set this aside and follow Dragon Quest III's data: the monsters' numbers come from DQ3 HD-2D by strength (HP first; docs/gameplay/34 §2.2), and the hero's levels from the DQ3 curve (stats.json levelUp.table). |
 | Q65 | **Epic and legendary quests:** the note says each weapon (每個武器); §6 wrote each class. That is 6 quests or 24 | each class, because the moves come from the class's mastery |
 | Q66 | **Seeing resistances:** the note says the monster's description can mark them, and the card writes them after it is beaten; §10 wrote only once the card is held. Does the description show them before that? | no: until then the player learns from the damage (打下去不痛) |
 | Q67 | **Gear against resistances:** the note says the player switches weapons and gear (武器跟裝備); §10 has only weapons. What does gear do here, and can it change in battle? | gear changes between fights only; a piece can carry a bonus against a damage type |

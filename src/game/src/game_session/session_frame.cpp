@@ -9,6 +9,7 @@
 #include "rml_ui.h"
 #include "title_scene.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -42,7 +43,10 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDe
             const long long l_llMs = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - m_oJumpT0).count();
             std::fprintf(stderr, "[replay] jumped %d updates in %lld ms\n", m_iJumpUpdates, l_llMs);
         }
-    } else if (l_iDtMs > 0) f_UpdateGame(l_iDtMs, l_uDeviceW, l_uDeviceH);
+    } else if (l_iDtMs > 0) {   // auto-play slower than real time (x0.25, x0.5): a shorter update each frame
+        const float l_fSlow = m_upGame->f_AutoRunning() ? std::min(1.0f, m_upGame->f_AutoSpeed()) : 1.0f;
+        f_UpdateGame(l_fSlow < 1.0f ? std::max(1, (int)std::lround((float)l_iDtMs * l_fSlow)) : l_iDtMs, l_uDeviceW, l_uDeviceH);
+    }
     // auto-play's speed (docs/gameplay/34 §3): more game updates a frame, drawn once; an offscreen run (--sim, nothing
     // drawn) as many as fit in about 30 ms, so the window still answers
     for (int l_iK = 1; l_iDtMs > 0 && m_upGame->f_AutoRunning() &&

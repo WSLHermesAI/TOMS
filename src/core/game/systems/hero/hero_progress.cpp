@@ -44,7 +44,7 @@ void toms::cHeroProgress::f_GainExp(int l_iExp) {
         if (m_oTuning.m_oMagic.f_Rules().m_bLevelUpRefill) m_oPl.m_iMp = -1;   // the MP full again (docs/gameplay/33 §2)
         for (int l_iLv = l_iLvBefore + 1; l_iLv <= m_oPl.m_iLv; l_iLv++)       // a spell learned at a level reached
             for (const toms::sSpellDef* l_pS : m_oTuning.m_oMagic.f_NewAt(l_iLv))
-                m_oBus.f_Publish(toms::sNotify{f_TrParam(m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszLearned), toms::field::g_pszName, m_oLocale.f_Tr(l_pS->m_strNameKey))});
+                m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszLearnedTitle), f_TrParam(m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszLearned), toms::field::g_pszName, m_oLocale.f_Tr(l_pS->m_strNameKey))});   // (a dialog: announce.h)
     }
 }
 

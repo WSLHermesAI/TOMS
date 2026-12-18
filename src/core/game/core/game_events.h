@@ -22,6 +22,10 @@ struct sProgressChanged {};
 // A line at the top of the screen for a few seconds ("Level up! 5", "Skill unlocked: ...").
 struct sNotify { std::string m_strText; };
 
+// Important news: a dialog the player closes with OK (announce.h), its line under its title ("Received", "Hint", ...);
+// lines with the same title at once join one dialog.
+struct sAnnounce { std::string m_strTitle, m_strLine; };
+
 // The run is written to its slot now (sSaveAsked), or only when something changed since (sFlushSaveAsked).
 struct sSaveAsked {};
 struct sFlushSaveAsked {};

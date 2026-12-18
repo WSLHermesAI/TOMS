@@ -4,7 +4,8 @@
     python tools/balance/make_dq3_doc.py
 
 Every Dragon Quest III HD-2D Remake monster from DQReference, weakest to strongest (the owner, Q185: "list monster order
-by LV"): the normal monsters by EXP, then the bosses by ATK, then those left off the curve. Then our tower's monsters in
+by LV"; 2026-12-18: by strength, HP first): the normal monsters, then the bosses, each by B.f_Strength, then those left
+off the curve. Then our tower's monsters in
 the order met, each with the DQ3 place its numbers come from and the hero's level when first met.
 """
 import os
@@ -26,15 +27,16 @@ T = {
                   '',
                   '**Source and licence:** the Dragon Quest Wiki (via `DQReference`), **CC BY-SA 3.0** '
                   '(<http://creativecommons.org/licenses/by-sa/3.0/>). Each row links its file, which links its wiki page.'],
-        'normal': '## 1. Normal monsters, by EXP (%d)',
-        'boss': '## 2. Bosses, by ATK (%d)',
+        'normal': '## 1. Normal monsters, by strength (%d)',
+        'strengthNote': '**Strength** = HP^0.5 × ATK^0.3 × DEF^0.1 × AGI^0.1 (`tools/balance/model.json` `mapping.strength`; the owner, 2026-12-18: HP first, the other stats add to it). It matches DQ3\'s own EXP order best (Spearman 0.963; HP alone 0.951). Bosses are placed on our floors where the normal monsters reach their ATK (docs/gameplay/34 §2).',
+        'boss': '## 2. Bosses, by strength (%d)',
         'off': '## 3. Left off the curve (%d)',
         'offNote': 'Metal monsters (tiny HP, huge EXP: a reward, not a step of strength) and bosses that give no EXP.',
         'ours': '## 4. Our tower\'s monsters, in the order met (%d)',
         'oursNote': 'Their numbers now (assets/data/enemies.json, written by `tools/balance/apply_dq3_curve.py`). "DQ3 place": '
                     'the two DQ3 rows (sections 1 and 2) its numbers lie between. "Lv": the hero\'s level when first met in '
                     'the smooth run of the design player (%s; docs/gameplay/balance/expected_run.html).',
-        'cols': ['#', 'Rank', 'Name', 'Kanji', 'HP', 'MP', 'ATK', 'DEF', 'AGI', 'EXP', 'Gold', 'Family', 'Where'],
+        'cols': ['#', 'Rank', 'Name', 'Kanji', 'Strength', 'HP', 'MP', 'ATK', 'DEF', 'AGI', 'EXP', 'Gold', 'Family', 'Where'],
         'oursCols': ['Order', 'Monster', 'Role', 'First', 'DQ3 place', 'HP', 'ATK', 'DEF', 'EXP', 'Gold', 'Lv'],
         'why': 'Why', 'role_boss': 'boss', 'role_normal': 'normal',
     },
@@ -47,15 +49,16 @@ T = {
                   '',
                   '**來源與授權：** Dragon Quest Wiki（經由 `DQReference`），**CC BY-SA 3.0**'
                   '（<http://creativecommons.org/licenses/by-sa/3.0/>）。每列連到它的檔案，檔案再連到 wiki 頁面。'],
-        'normal': '## 1. 一般怪物，依經驗值（%d）',
-        'boss': '## 2. 頭目，依攻擊力（%d）',
+        'normal': '## 1. 一般怪物，依強度（%d）',
+        'strengthNote': '**強度** = HP^0.5 × 攻擊^0.3 × 防禦^0.1 × 敏捷^0.1（`tools/balance/model.json` `mapping.strength`；擁有者 2026-12-18：HP 最重，其他屬性也加強）。它最符合 DQ3 自己的經驗值順序（Spearman 0.963；只看 HP 為 0.951）。頭目放在我們一般怪物攻擊力達到它的樓層（docs/gameplay/34 §2）。',
+        'boss': '## 2. 頭目，依強度（%d）',
         'off': '## 3. 不放進曲線的（%d）',
         'offNote': '金屬系（HP 極低、經驗極高：是獎勵，不是強度的一階）與不給經驗的頭目。',
         'ours': '## 4. 我們塔裡的怪物，依遇到的順序（%d）',
         'oursNote': '目前的數值（assets/data/enemies.json，由 `tools/balance/apply_dq3_curve.py` 寫入）。「DQ3 位置」：它的數值'
                     '落在哪兩列 DQ3 之間（第 1、2 節）。「Lv」：設計玩家（%s）平滑攻略中第一次遇到時的主角等級'
                     '（docs/gameplay/balance/expected_run.html）。',
-        'cols': ['#', '序', '名稱', '日文', 'HP', 'MP', '攻擊', '防禦', '敏捷', '經驗', '金幣', '系', '出現地'],
+        'cols': ['#', '序', '名稱', '日文', '強度', 'HP', 'MP', '攻擊', '防禦', '敏捷', '經驗', '金幣', '系', '出現地'],
         'oursCols': ['順序', '怪物', '類型', '首見', 'DQ3 位置', 'HP', '攻擊', '防禦', '經驗', '金幣', 'Lv'],
         'why': '原因', 'role_boss': '頭目', 'role_normal': '一般',
     },
@@ -72,9 +75,9 @@ def f_Rows(l_vRows, l_strLink):
         l_strWhere = f_Cell(l_j['loc'])
         if len(l_strWhere) > 60:
             l_strWhere = l_strWhere[:57] + '...'
-        l_vOut.append('| %s | %d | [%s](%s%s) | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
+        l_vOut.append('| %s | %d | [%s](%s%s) | %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
             l_j['no'] if l_j['no'] != 9999 else '', l_i + 1, f_Cell(l_j['name']), l_strLink, l_j['file'],
-            f_Cell(l_j['kanji']), f_Cell(l_j['hp']), f_Cell(l_j['mp']), f_Cell(l_j['atk']), f_Cell(l_j['def']),
+            f_Cell(l_j['kanji']), round(B.f_Strength(l_j)), f_Cell(l_j['hp']), f_Cell(l_j['mp']), f_Cell(l_j['atk']), f_Cell(l_j['def']),
             f_Cell(l_j['agi']), f_Cell(l_j['exp']), f_Cell(l_j['gold']), f_Cell(l_j['family']), l_strWhere))
     return l_vOut
 
@@ -88,7 +91,7 @@ def f_Doc(l_strLang, l_strLink):
     l_vN, l_vB = B.f_Dq3Ranked()
     l_vOff = [l_j for l_j in B.f_Dq3() if B.f_OffCurve(l_j)]
     l_vOut = [l_jT['title'], ''] + l_jT['intro'] + ['']
-    l_vOut += [l_jT['normal'] % len(l_vN), ''] + f_Head(l_jT['cols']) + f_Rows(l_vN, l_strLink) + ['']
+    l_vOut += [l_jT['normal'] % len(l_vN), '', l_jT['strengthNote'], ''] + f_Head(l_jT['cols']) + f_Rows(l_vN, l_strLink) + ['']
     l_vOut += [l_jT['boss'] % len(l_vB), ''] + f_Head(l_jT['cols']) + f_Rows(l_vB, l_strLink) + ['']
     l_vOut += [l_jT['off'] % len(l_vOff), '', l_jT['offNote'], ''] + f_Head(l_jT['cols'] + [l_jT['why']])
     l_vOut += [l_strR[:-1] + ' %s |' % B.f_OffCurve(l_j) for l_strR, l_j in zip(f_Rows(l_vOff, l_strLink), l_vOff)] + ['']

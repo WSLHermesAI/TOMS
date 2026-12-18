@@ -7,11 +7,15 @@
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace toms {
+
+class cChestBook;
+struct sChestDef;
 
 // The data cFloorRules works on, owned by the game (or its nodes): handed in once, when the game makes it.
 struct sFloorRulesData {
@@ -47,7 +51,8 @@ struct sFloorRulesData {
 class cFloorRules : private sFloorRulesData {
 public:
     using sData = sFloorRulesData;
-    explicit cFloorRules(const sData& l_oD) : sFloorRulesData(l_oD) {}
+    explicit cFloorRules(const sData& l_oD);
+    ~cFloorRules();
 
     // input (scripted for headless)
     void f_MovePlayer(int l_iDx, int l_iDy);
@@ -84,6 +89,19 @@ public:
     // A gate ("gate:<item id>" in a floor's legend): opens only for that item, which it takes; else says what
     // it needs. Opened gates stay open (entity status Opened).
     void f_BumpGate(sEntity& l_oGate);
+    // ---- the locked chests (data/chests.json, chest_book.h; floor_rules_chests.cpp) ----
+    // A chest is a "chest:<id>" thing on its floor's tile, hidden (used up) until its event reveals it (the run flag
+    // cChestBook::f_RevealFlag), and gone once opened (entity status Opened). f_PlaceChests: on loading a floor.
+    void f_LoadChests();
+    void f_PlaceChests();
+    // The reveal action ("revealChest"): the chest shows on its tile, its hint sound plays and a dialog says it is somewhere on its floor.
+    void f_RevealChest(const std::string& l_strChestId);
+    // Walked into: one of its keys in the bag opens it (the key is taken, its gold given) and it is returned, so its
+    // items are given by the one above (cChestObject, through the story); else it says which keys and returns null.
+    const sChestDef* f_BumpChest(sEntity& l_oChest);
+    // The chest drawn in flat colours, in a rect (a floor's chest, a monster's carried box); its bands in pBand (gold if null).
+    void f_DrawChest(float l_fX, float l_fY, float l_fW, float l_fH, const float* l_pBand = nullptr);
+    const cChestBook& f_Chests() const { return *m_upChests; }
     // Q7: stairs locked by an event (m_oData.m_mapStairUnlocks). finishEvent is every finished event (the run flag, the
     // log, `next`, and the stairs it opens with their dialog).
     void f_LoadStairLocks();
@@ -110,6 +128,8 @@ public:
     // of its tiles for blocking, bump-to-fight and pickup (one predicate for movement, interaction and the roamers' grid).
     static bool f_EntityCovers(const sEntity& l_oE, int l_iX, int l_iY);
 
+private:
+    std::unique_ptr<cChestBook> m_upChests;
 };
 
 }  // namespace toms

@@ -236,7 +236,7 @@ R1 and R2 first: in a few days the battle feels and pays off, with nothing else 
 | Q34 | **Feel:** how strong? Hit stop and shake can be subtle (mobile puzzle) or loud (action game) | medium (the first guesses in §3.8), all in `battle.json`, and the reduce-effects setting |
 | Q35 | **Grade:** S / A / B / C by time, damage taken and perfects, with a small bonus for S? | yes, the bonus +20 % gold and a better card chance |
 | Q36 | **The screen:** the weapon play over the monsters and two thumb buttons (§4), the five-zone guard bar only as an option? | yes, portrait first |
-| Q37 | **Skills:** two slots chosen before a fight (from the skill tree's actives), or keep today's one "active" button? | two slots |
+| Q37 | **Skills:** two slots chosen before a fight (from the skill tree's actives), or keep today's one "active" button? | two slots **Answered 2026-12-18 (the owner), built:** a Skills button opens a list of the skills the hero has (the moves of the weapon held, its bound ultimate first: `skill_picker.h`); one picked is used as the ultimate (the super gauge full). While the list is open no monster attacks, but their power bars fill on, so the wait stays short. |
 | Q38 | **Order:** start with R1 + R2 (feel and reward), or with the bow's own play (R5)? | R1 + R2 first |
 
 The open questions of 14 (Q27–Q33: the weapon plays and the loot grind) are needed before R5 and R7.

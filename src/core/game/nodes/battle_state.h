@@ -120,6 +120,8 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
     int m_iHeroPoisonTicks = 0, m_iHeroPoisonMs = 0, m_iHeroPoisonFrom = -1;   // ...from: the monster that cast it
     bool m_bMagicOpen = false;
     std::string m_strMagicElement;
+    // the skill picker (Q37; skill_picker.h): open, the monsters' power bars fill on but none of them attacks
+    bool m_bSkillPickOpen = false;
     sFoe& f_Lead() { return m_vFoes.front(); }
     const sFoe& f_Lead() const { return m_vFoes.front(); }
     std::vector<int> f_FoeHp() const { std::vector<int> l_vV; for (const sFoe& l_oF : m_vFoes) l_vV.push_back(l_oF.m_iHp); return l_vV; }

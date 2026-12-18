@@ -192,6 +192,7 @@ void cBgfxViewport::f_SetKey(int l_iQtKey, bool l_bDown) {
     case Qt::Key_F3: l_fnSet(eKey::F3); break;
     case Qt::Key_F5: l_fnSet(eKey::F5); break;
     case Qt::Key_F8: l_fnSet(eKey::F8); break;
+    case Qt::Key_Pause: l_fnSet(eKey::Pause); break;   // auto-play's Pause / Continue
     case Qt::Key_F: l_fnSet(eKey::F); break;
     case Qt::Key_G: l_fnSet(eKey::G); break;
     case Qt::Key_H: l_fnSet(eKey::H); break;

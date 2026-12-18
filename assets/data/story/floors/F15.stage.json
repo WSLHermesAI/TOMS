@@ -145,6 +145,11 @@
     },
     "26,14": {
       "uid": "o26"
+    },
+    "20,16": {
+      "events": [
+        "Level15MonsterBossDiedEvent"
+      ]
     }
   },
   "theme": "castle"

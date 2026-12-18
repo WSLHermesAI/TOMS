@@ -52,7 +52,7 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
                 if (f_Covers(l_oT, m_iGoalTile % l_oF.m_iW, m_iGoalTile / l_oF.m_iW)) {
                     if (l_oT.m_eKind == eAutoThing::Event) l_oMem.m_setSeenEvents.insert(m_iGoalTile);
                     if (l_oT.m_eKind == eAutoThing::Npc || l_oT.m_eKind == eAutoThing::Cage) l_oMem.m_setTalked.insert(m_iGoalTile);
-                    if (l_oT.m_eKind == eAutoThing::Gate) l_oMem.m_setDoneGates.insert(m_iGoalTile);
+                    if (l_oT.m_eKind == eAutoThing::Gate || l_oT.m_eKind == eAutoThing::Chest) l_oMem.m_setDoneGates.insert(m_iGoalTile);
                 }
         }
         return l_oC;
@@ -173,6 +173,12 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
                 else { l_vMust.push_back(l_oC); if (l_bSpare) l_iLeft++; }
                 break;
             }
+            case eAutoThing::Chest: {   // a revealed chest: opened when it holds one of its keys (a key is spent on it)
+                if (l_oC.m_iCost < 0 || l_oMem.m_setDoneGates.count(l_iTile)) break;
+                const bool l_bKey = std::any_of(l_oT.m_vKeys.begin(), l_oT.m_vKeys.end(), [&](const std::string& l_strK) { return l_fnCount(l_strK) > 0; });
+                if (l_bKey) l_vWant.push_back(l_oC); else l_vWhy.push_back("a chest needs a key (" + l_oT.m_strId + ")");
+                break;
+            }
             case eAutoThing::Monster: {
                 if (l_oC.m_iCost < 0) break;
                 const float l_fLoss = f_ExpectedLoss(l_oH, l_oT, l_fP);
@@ -274,7 +280,7 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
     if (l_oGo.m_iThing >= 0 && l_oF.m_vThings[(size_t)l_oGo.m_iThing].m_bChallenge) m_strGoalChallenge = l_oF.m_vThings[(size_t)l_oGo.m_iThing].m_strId;
     if (l_oGo.m_iThing >= 0) {
         const sAutoThing& l_oT = l_oF.m_vThings[(size_t)l_oGo.m_iThing];
-        static const char* const l_arrKind[] = {"monster", "item", "key", "NPC", "event", "gate", "cage", "stairs up", "stairs down", "door"};   // name-ok (log text)
+        static const char* const l_arrKind[] = {"monster", "item", "key", "NPC", "event", "gate", "cage", "stairs up", "stairs down", "door", "chest"};   // name-ok (log text; eAutoThing's order)
         const std::string l_strGoal = std::string(l_arrKind[(int)l_oT.m_eKind]) + " " + l_oT.m_strId + " (" + std::to_string(l_oGo.m_iCost) + " steps)";
         if (l_strGoal != m_strGoal) f_Line("go: " + l_strGoal);
         m_strGoal = l_strGoal;

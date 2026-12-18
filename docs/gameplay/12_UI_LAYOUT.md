@@ -94,6 +94,30 @@ scaled text is blurred). The desktop does not change.
 
 Seen on the desktop with `--phone --design=1707x768` (a 2400 × 1080 phone sideways) and `--design=768x1707`.
 
+### 4.2 Important news is a dialog (2026-12-18)
+
+The owner, 2026-12-18: "important message should popup as a dialog then user must click confirm to close the UI ... please
+make important event or hint as a popup dialog". Before this, an item received or an event's words passed in the middle of
+the screen for a few seconds and were easy to miss.
+
+- **A dialog with OK** (Enter or the button; `dialogs.rml` `#notice`) for:
+  - **Received** (獲得道具): a chest opened, with its gold and items in one dialog; an item an event or a person gives;
+    an important item picked up (a story item, a chest key) with its description; the weapon chosen at the trial.
+  - **Hint** (提示): a floor event's words (a whisper, a memory shard, a trap, a cache), an event's message, an event that
+    cannot be done yet (its title and description).
+  - **Progress** (進展): the floor's boss beaten and the stairs up open, the stairs' other events still to do, a gate
+    opened, a quest started, ready or done, a person rescued, an event that happens by itself.
+  - **Learned!** (學會了！): a spell learned at a new level, a skill an event unlocks.
+- **Still a passing line:** small feedback, such as a stat +1, "not enough gold", a locked door or chest, an item given
+  away, the spring, level up, and what a chapter gives at its start.
+- **The door keys** (yellow, blue, red) say nothing: a tower has many, and the HUD counts them.
+- Lines with the same title at the same moment join one dialog, a line each (at most 8). The dialog grows with its lines
+  and stays in the middle. Dialogs come one after another: after a boss, for example, "Learned!", then "Progress", then the
+  chest's dialog.
+- A system asks for one on the game's bus (`toms::sAnnounce{title, line}`, `game_events.h`). The game queues it
+  (`toms::f_Announce`, `systems/ui/announce.h`; unit test `unit.announce_test`). Auto-play closes it with Enter, like a
+  player.
+
 ## 5. Next
 
 1. The owner reviews the battle, the HUD and the notices in both orientations and on a phone.

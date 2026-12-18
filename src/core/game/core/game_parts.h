@@ -223,6 +223,7 @@ struct sGameParts {
     // the tuning pause
     toms::cMonsterTuner m_oTuner;
     bool m_bTunePaused = false, m_bTunerSet = false;
+    bool m_bAutoPaused = false;          // auto-play's Pause (the panel, the Pause key): the game waits
     std::string m_strTuneLastSave;
     bool m_bHostTools = true;
     int m_iFxGpuThresholdOverride = -1;                 // --fx-gpu-threshold (-1: the setting)

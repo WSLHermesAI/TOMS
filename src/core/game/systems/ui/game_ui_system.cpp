@@ -244,6 +244,9 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszBattleMagic)    { if (m_oCs.m_bMagicOpen) m_oBattleSys.f_MagicClose(); else m_oBattleSys.f_MagicOpen(); return; }
     if (l_strName == toms::ui::g_pszBattleMagicBack) { if (m_oCs.m_strMagicElement.empty()) m_oBattleSys.f_MagicClose(); else m_oBattleSys.f_MagicPickElement(std::string()); return; }
     if (l_strName == toms::ui::g_pszBattleMagicPick) { f_MagicPick(l_iArg); return; }
+    if (l_strName == toms::ui::g_pszBattleSkills)   { if (m_oCs.m_bSkillPickOpen) m_oBattleSys.f_SkillPickClose(); else m_oBattleSys.f_SkillPickOpen(); return; }   // (Q37)
+    if (l_strName == toms::ui::g_pszBattleSkillBack) { m_oBattleSys.f_SkillPickClose(); return; }
+    if (l_strName == toms::ui::g_pszBattleSkillPick) { m_oBattleSys.f_SkillPickUse(l_iArg); return; }   // (gray: nothing)
     if (l_strName == toms::ui::g_pszBattleActive)   { m_oBattleSys.f_BattleTapActive(); return; }
     if (l_strName == toms::ui::g_pszBattleTarget)   { m_oBattleSys.f_BattleSetTarget(l_iArg); return; }
     if (l_strName == toms::ui::g_pszBattleCell)     { m_oBattleSys.f_BattleMoveToCell(l_iArg); return; }

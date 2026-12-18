@@ -1,0 +1,5 @@
+{
+  "_doc": "A quick check (docs/gameplay/34 §3.7): a new game played by itself until chest_f05 is opened (F05's boss beaten, the chest shown, walked to, opened with its key). chestKeys: each chest's key given at the start.",
+  "name": "quick_chest_f05", "success": 0.9, "detour": 0.6, "loot": 0.9, "thinkMs": 250, "playMs": 800, "seed": 3,
+  "speed": 8, "maxMinutes": 60, "stopAt": "F07", "until": "chest.opened.chest_f05", "chestKeys": true
+}

@@ -134,6 +134,28 @@ int f_AutoTabTest(cBgfxViewport* l_pView, const QString& l_oDataDir) {
         l_fnCheck(!l_pSecond->isHidden() && l_pThird->isHidden() && l_fnName(l_oTab.f_RunProfiles()[1]) == "skilled_80", "2 runs: run 2 is back with its choice");
     }
 
+    // ---- a quick check (docs/gameplay/34 §3.7): the target and the chest keys go into every run's settings
+    {
+        auto* l_pTarget = l_oTab.findChild<QComboBox*>(QStringLiteral("autoTarget"));
+        auto* l_pPause = l_oTab.findChild<QPushButton*>(QStringLiteral("autoPause"));
+        l_fnCheck(l_pTarget && l_pPause, "the target box and the Pause button are there");
+        if (l_pTarget) {
+            l_pTarget->setCurrentText(QStringLiteral("chest.opened.chest_f05"));
+            const std::vector<nlohmann::json> l_vP = l_oTab.f_RunProfiles();
+            l_fnCheck(!l_vP.empty() && l_vP[0].value(toms::field::g_pszUntil, std::string()) == "chest.opened.chest_f05", "the target goes into the runs");
+            l_pTarget->setCurrentText(QString());
+            l_fnCheck(l_oTab.f_ProfileJson().value(toms::field::g_pszUntil, std::string("?")).empty(), "no target: until is empty");
+        }
+        l_oTab.f_SetModeForTest(0);
+        l_fnCheck(l_pPause && !l_pPause->isHidden(), "watching here: Pause is shown");
+        l_oTab.f_SetModeForTest(4);   // take turns (the owner, 2026-12-18): auto-play, then the person, then auto-play again
+        auto* l_pStart = l_oTab.findChild<QPushButton*>(QStringLiteral("autoStart"));
+        l_fnCheck(l_pPause && !l_pPause->isHidden(), "take turns: Pause is shown");
+        l_fnCheck(l_pStart && l_pStart->text().contains(QStringLiteral("new game")), "take turns, nothing started: its Start begins a new game");
+        l_oTab.f_SetModeForTest(1);
+        l_fnCheck(l_pPause && l_pPause->isHidden(), "hidden runs: no Pause");
+    }
+
     // ---- the report of the ticked runs
     for (int l_iRow = 0; l_iRow < l_pTable->rowCount(); l_iRow++) l_pTable->item(l_iRow, 0)->setCheckState(Qt::Unchecked);
     l_pReport->click();

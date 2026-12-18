@@ -112,24 +112,31 @@ void toms::cFloorRules::f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY
     const toms::cRunAway* l_pB = f_RunAwayOf(l_iEntityIndex);
     if (!l_pB || !m_pRen || l_pB->f_Params().m_strCarry != toms::carry::g_pszChest) return;
     (void)l_fH;
+    // its size from the sprite's width, over its head; it sways a little with the steps
+    const float l_fCw = l_fW * 0.56f, l_fCh = l_fW * 0.40f;
+    const float l_fSway = l_pB->f_StepT() < 1.0f ? std::sin(l_pB->f_StepT() * 6.2831853f) * l_fW * 0.03f : 0.0f;
+    f_DrawChest(l_fX + (l_fW - l_fCw) * 0.5f + l_fSway, l_fY - l_fCh * 0.55f, l_fCw, l_fCh);
+}
+
+void toms::cFloorRules::f_DrawChest(float l_fCx, float l_fCy, float l_fCw, float l_fCh, const float* l_pBand) {
+    if (!m_pRen) return;
+    static const float l_arrGold[3] = {0.80f, 0.52f, 0.10f};
+    const float* l_pB = l_pBand ? l_pBand : l_arrGold;
     auto l_fnSolid = [&](float l_fQx, float l_fQy, float l_fQw, float l_fQh, float l_fR, float l_fG, float l_fB) {
         sQuad l_oQ; l_oQ.m_arrRect[0] = l_fQx; l_oQ.m_arrRect[1] = l_fQy; l_oQ.m_arrRect[2] = l_fQw; l_oQ.m_arrRect[3] = l_fQh;
         l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
         l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = 1.0f;
         m_pRen->f_DrawSprite(l_oQ);
     };
-    // its size from the sprite's width; it sways a little with the steps (the colours are linear, as the sprites blend)
-    const float l_fCw = l_fW * 0.56f, l_fCh = l_fW * 0.40f;
-    const float l_fSway = l_pB->f_StepT() < 1.0f ? std::sin(l_pB->f_StepT() * 6.2831853f) * l_fW * 0.03f : 0.0f;
-    const float l_fCx = l_fX + (l_fW - l_fCw) * 0.5f + l_fSway, l_fCy = l_fY - l_fCh * 0.55f;
+    // (the colours are linear, as the sprites blend)
     const float l_fE = std::max(1.0f, l_fCw * 0.06f);                        // its dark edge
     const float l_fLid = l_fCh * 0.40f;
     l_fnSolid(l_fCx, l_fCy, l_fCw, l_fCh, 0.035f, 0.012f, 0.004f);                                   // the edge
     l_fnSolid(l_fCx + l_fE, l_fCy + l_fE, l_fCw - 2 * l_fE, l_fLid - l_fE, 0.34f, 0.14f, 0.04f);       // the lid
     l_fnSolid(l_fCx + l_fE, l_fCy + l_fLid + l_fE * 0.5f, l_fCw - 2 * l_fE, l_fCh - l_fLid - l_fE * 1.5f, 0.22f, 0.08f, 0.02f);   // the box
-    l_fnSolid(l_fCx, l_fCy + l_fLid - l_fE * 0.5f, l_fCw, l_fE * 1.2f, 0.80f, 0.52f, 0.10f);         // the gold band
-    l_fnSolid(l_fCx + l_fCw * 0.18f, l_fCy, l_fE * 1.3f, l_fCh, 0.80f, 0.52f, 0.10f);                // two gold straps
-    l_fnSolid(l_fCx + l_fCw * 0.82f - l_fE * 1.3f, l_fCy, l_fE * 1.3f, l_fCh, 0.80f, 0.52f, 0.10f);
+    l_fnSolid(l_fCx, l_fCy + l_fLid - l_fE * 0.5f, l_fCw, l_fE * 1.2f, l_pB[0], l_pB[1], l_pB[2]);   // the band (a chest's level: its metal)
+    l_fnSolid(l_fCx + l_fCw * 0.18f, l_fCy, l_fE * 1.3f, l_fCh, l_pB[0], l_pB[1], l_pB[2]);          // two straps
+    l_fnSolid(l_fCx + l_fCw * 0.82f - l_fE * 1.3f, l_fCy, l_fE * 1.3f, l_fCh, l_pB[0], l_pB[1], l_pB[2]);
     const float l_fLock = l_fCw * 0.16f;
     l_fnSolid(l_fCx + (l_fCw - l_fLock) * 0.5f, l_fCy + l_fLid - l_fLock * 0.35f, l_fLock, l_fLock * 1.1f, 1.0f, 0.80f, 0.30f);   // the lock
     l_fnSolid(l_fCx + (l_fCw - l_fLock * 0.3f) * 0.5f, l_fCy + l_fLid + l_fLock * 0.2f, l_fLock * 0.3f, l_fLock * 0.4f, 0.05f, 0.02f, 0.0f);

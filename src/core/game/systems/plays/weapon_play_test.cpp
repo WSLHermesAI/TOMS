@@ -135,6 +135,22 @@ int main() {
         CHECK(l_oM.f_SwipeCuesAt(1).empty() && l_oM.f_SwipeCuesAt(8).size() == 3, "Lv 1: ways only; Lv 8: three shapes");
         CHECK(l_oM.f_CueDamage("square") > l_oM.f_CueDamage("circle") && l_oM.f_CueDamage("circle") > l_oM.f_CueDamage("way") &&
                   l_oM.f_CueDamage("way") == 1.0f, "a square is worth more than a circle, a circle more than a way");
+        // the two-handed sword (the owner, 2026-12-18; Q59-Q63): the same play, but harder shapes from Lv 1, more time
+        // to draw them, more damage, a slower charge, and effects of its own
+        const sWeaponPlay& l_oG = l_oT.f_Get("greatsword");
+        CHECK(l_oG.m_strId == "greatsword" && toms::f_PlayTypeFromString(l_oG.m_strPlay) == toms::ePlayType::eSWIPE_CHAIN && l_oG.m_bChainMemory,
+              "the greatsword plays the memory chain");
+        CHECK(!l_oG.f_SwipeCuesAt(1).empty() && l_oG.f_SwipeCuesAt(8).size() > l_oM.f_SwipeCuesAt(8).size(), "the greatsword: shapes from Lv 1, more of them");
+        bool l_bLonger = true;
+        for (int l_iLv = 1; l_iLv <= 10; l_iLv++) l_bLonger = l_bLonger && l_oG.f_RecallAt(l_iLv).m_iAnswerMs > l_oM.f_RecallAt(l_iLv).m_iAnswerMs;
+        CHECK(l_bLonger, "the greatsword: more time to draw at every level");
+        bool l_bHarder = true;
+        for (const char* l_pszCue : {"way", "circle", "square"}) l_bHarder = l_bHarder && l_oG.f_CueDamage(l_pszCue) > l_oM.f_CueDamage(l_pszCue);
+        CHECK(l_bHarder, "the greatsword: each shape hits harder");
+        CHECK(l_oG.m_iChargeMs > l_oM.m_iChargeMs, "the greatsword: a slower charge");
+        bool l_bOwnFx = !l_oG.m_vFx.empty();
+        for (const sWeaponFx& l_oF : l_oG.m_vFx) l_bOwnFx = l_bOwnFx && l_oF.m_strHit.rfind("greatsword_", 0) == 0 && l_oF.m_strRelease.rfind("greatsword_", 0) == 0;
+        CHECK(l_bOwnFx, "the greatsword: its own effects");
     }
     if (g_iFail) { std::printf("weapon_play_test: %d failure(s)\n", g_iFail); return 1; }
     std::printf("weapon_play_test: all passed\n");

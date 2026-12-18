@@ -517,6 +517,13 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 #magic-btn.off, #magic-btn.off:hover { background-color: #6a6a6a; color: #b8b8b8; }
 #magic-book { position: absolute; left: 50%; margin-left: -260px; top: 120px; width: 520px; padding: 16px 20px 20px 20px; z-index: 7;
               background-color: #0c1028f0; border: 3px #7fb4ff; border-radius: 14px; }
+/* the skill picker (Q37): its button over the Magic button, its list as the spellbook, gold */
+#skill-btn { position: absolute; left: auto; right: 24px; top: 302px; width: 190px; height: 44px; line-height: 44px;
+             font-size: 20px; color: #2a1a00; text-align: center; background-color: #e8b84a; border-radius: 10px; }
+#skill-btn:hover, #skill-btn.open { background-color: #ffd36a; }
+#skill-btn.off, #skill-btn.off:hover { background-color: #6a6a6a; color: #b8b8b8; }
+#skill-book { position: absolute; left: 50%; margin-left: -260px; top: 120px; width: 520px; padding: 16px 20px 20px 20px; z-index: 7;
+              background-color: #1c1406f0; border: 3px #ffd36a; border-radius: 14px; }
 .mb-title { font-size: 28px; color: #e6eeff; text-align: center; }
 .mb-hint { margin-top: 4px; font-size: 18px; color: #9fc0ff; text-align: center; }
 .mb-row { display: block; margin-top: 10px; height: 52px; line-height: 52px; padding: 0 16px; background-color: #26306a;
@@ -528,10 +535,12 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 .mb-back { display: block; margin-top: 14px; height: 44px; line-height: 44px; text-align: center; background-color: #4a4f66;
            border-radius: 10px; font-size: 21px; color: #ffffff; }
 .mb-back:hover { background-color: #5e6480; }
-body.moment #magic-btn, body.moment #player-mp, body.moment #player-mp-text { visibility: hidden; }
+body.moment #magic-btn, body.moment #skill-btn, body.moment #player-mp, body.moment #player-mp-text { visibility: hidden; }
 @media (orientation: portrait) {
     #player-mp { left: 270px; top: auto; bottom: 60px; width: 280px; }
     #player-mp-text { left: 440px; top: auto; bottom: 38px; }
     #magic-btn { left: 270px; right: auto; top: auto; bottom: 160px; width: 150px; }
     #magic-book { top: 260px; }
+    #skill-btn { left: 428px; right: auto; top: auto; bottom: 160px; width: 130px; }
+    #skill-book { top: 260px; }
 }

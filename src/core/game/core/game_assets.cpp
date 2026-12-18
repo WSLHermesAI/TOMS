@@ -190,9 +190,10 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
     m_oData.m_jKeyMap = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
-    f_SetUpAutoPanel();   // the Auto-play panel (F7): data/autoplay.json's settings (docs/gameplay/34 §3.5)
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
     m_oFloorRules.f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
+    m_oFloorRules.f_LoadChests();        // data/chests.json: the locked chests a boss's defeat reveals (Q32)
+    f_SetUpAutoPanel();   // the Auto-play panel (F7): data/autoplay.json's settings, the chests as targets (docs/gameplay/34 §3.5)
     m_oData.m_jDebug = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataDebug));   // which debug tools are on (docs/engine/26 §4.5)
     // the battle scene's tuning (data/battle.json): bar speed and the wait after a tap
     {
@@ -564,6 +565,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
             m_oSt.m_vTiles[l_oE.m_iY][l_oE.m_iX] = '.';
         }
     }
+    m_oFloorRules.f_PlaceChests();   // this floor's locked chests (data/chests.json): hidden until revealed, gone once opened
     // S1: resolve every entity's 佔格 now that both sources are known: the stage file's own
     // "footprints" entry (a per-floor decision) beats data/footprints.json (the character's tier),
     // which beats 1x1. Done here rather than in parseStage() because parseStage() knows nothing

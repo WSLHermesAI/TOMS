@@ -90,6 +90,7 @@ void toms::cBattleUi::f_Buttons(toms::sUiBattle& l_oB) const {
     l_oB.m_bSuperOff = l_oB.m_bSuperReady && !m_oBattleSys.f_SuperUsable();   // the hero may not attack now: gray
     l_oB.m_strSuperButton = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperReady);
     f_Magic(l_oB);   // the MP, the Magic button, the spellbook (docs/gameplay/33)
+    f_Skills(l_oB);  // the Skills button and its picker (Q37)
     // the revamp (docs/gameplay/15): the attack is the play, its panel only says how it is; one guard button
     l_oB.m_bShowClock = m_oCs.m_ePace == toms::ePace::Stamina;
     l_oB.m_bGuardTiming = m_oTuning.m_oGuard.m_strMode != toms::guard_mode::g_pszBar;   // the one GUARD button ("timing" and "warn"); "bar": the five zones
@@ -246,5 +247,32 @@ void toms::cBattleUi::f_Magic(toms::sUiBattle& l_oB) const {
             l_oR.m_bEnabled = true;
         }
         l_oB.m_vMagicRows.push_back(l_oR);
+    }
+}
+
+// The skill picker (Q37, the owner 2026-12-18; skill_picker.h): the Skills button, and its list: the weapon's moves, each with
+// its damage; gray until the super gauge is full (the hint says how full).
+void toms::cBattleUi::f_Skills(toms::sUiBattle& l_oB) const {
+    const toms::cLocale& l_oL = m_oLocale;
+    l_oB.m_bSkillShown = m_oBattleSys.f_SkillPickShown();
+    if (!l_oB.m_bSkillShown) return;
+    l_oB.m_strSkillButton = l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszButton);
+    l_oB.m_bSkillOpen = m_oCs.m_bSkillPickOpen;
+    l_oB.m_bSkillOff = !m_oCs.m_bSkillPickOpen && (!m_oBattleSys.f_SkillPickUsable() || m_oBattleSys.f_FoeReadyToFire());
+    if (!m_oCs.m_bSkillPickOpen) return;
+    const bool l_bFull = m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax();
+    l_oB.m_strSkillTitle = l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszTitle);
+    l_oB.m_strSkillBack = l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszClose);
+    l_oB.m_strSkillHint = l_bFull ? l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszHintReady)
+        : f_TrParam(f_TrParam(l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszHintCharge), toms::field::g_pszN, std::to_string(m_oCs.m_iSuperCharge)),
+                    toms::field::g_pszM, std::to_string(m_oRun.f_SuperMax()));
+    for (const toms::sSpecialMove* l_pM : m_oBattleSys.f_SkillPickMoves()) {
+        toms::sUiRow l_oR;
+        l_oR.m_strLabel = l_oL.f_Tr(l_pM->m_strName);
+        char l_szN[16];
+        std::snprintf(l_szN, sizeof(l_szN), "%g", (double)l_pM->m_fDamage);
+        l_oR.m_strSub = f_TrParam(l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszDamage), toms::field::g_pszN, l_szN);
+        l_oR.m_bEnabled = l_bFull;
+        l_oB.m_vSkillRows.push_back(l_oR);
     }
 }

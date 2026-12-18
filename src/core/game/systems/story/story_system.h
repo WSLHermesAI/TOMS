@@ -162,6 +162,10 @@ public:
     bool f_CanRepeat(const std::string& l_strEventId) const;
     // An event variable changed: the "varChanged" events on it whose `requires` holds run (with their title as a notice).
     void f_VarChanged(const std::string& l_strVar);
+    // A monster's linked events with the trigger "monsterDied" (data/chests.json's LevelNMonsterBossDiedEvent): its
+    // fight won, the monster off the map, they wait (f_FireLinkedEvents) and run with no condition once the battle is
+    // left and nothing is open over the floor (f_FireMonsterDied, every frame), so their sound and dialog come after it.
+    void f_FireMonsterDied();
     void f_NoticeEventTitle(const std::string& l_strEventId);
     std::string f_TrialHowTo(const std::string& l_strWeapon) const;
     std::string f_TrialWeaponsAbout() const;
@@ -205,6 +209,8 @@ public:
     void f_ChooseWeapon();
     void f_EndWeaponTrialFight();
 
+private:
+    std::vector<std::string> m_vMonsterDied;   // "monsterDied" events of monsters beaten, waiting for the battle to be left
 };
 
 }  // namespace toms
