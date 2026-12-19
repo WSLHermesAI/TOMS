@@ -515,8 +515,14 @@ void toms::cBattleSystem::f_FinishCombatWin() {
         if (!l_oF.m_bFled) { l_iGold += l_oF.m_oEnemy.m_iGold; l_iExp += l_oF.m_oEnemy.m_iExp; }
     l_oRes.m_iGold = (int)std::lround(l_iGold * (1.0f + m_oProgress.f_AttrEffect("goldGain") / 100.0f) * (l_bGradeS ? 1.0f + m_oTuning.m_oGrade.m_fSGold : 1.0f));   // LUK, an S
     l_oRes.m_iExp = l_iExp;
-    m_oPl.m_iGold += l_oRes.m_iGold;
-    m_oProgress.f_GainExp(l_iExp);   // level-ups by data/stats.json
+    // a boss's sequence (docs/gameplay/25): each guard's gold and EXP wait; the whole sum is paid once, when the boss falls
+    const bool l_bGuardStep = m_oGauntlet.m_bOn && m_oGauntlet.m_iStep + 1 < (int)m_oGauntlet.m_vSteps.size();
+    if (l_bGuardStep) { m_oGauntlet.m_iGold += l_oRes.m_iGold; m_oGauntlet.m_iExp += l_oRes.m_iExp; }
+    else {
+        if (m_oGauntlet.m_bOn) { l_oRes.m_iGold += m_oGauntlet.m_iGold; l_oRes.m_iExp += m_oGauntlet.m_iExp; m_oGauntlet.m_iGold = 0; m_oGauntlet.m_iExp = 0; }
+        m_oPl.m_iGold += l_oRes.m_iGold;
+        m_oProgress.f_GainExp(l_oRes.m_iExp);   // level-ups by data/stats.json
+    }
     // Monster cards (docs/gameplay/07_GAMEPLAY_PLAN.md §3): each win is counted, and each card may drop (enemies.json "card").
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
         auto l_itT = m_oData.m_mapEnemyTpl.find(l_oF.m_oEnemy.m_strId);
@@ -575,12 +581,8 @@ void toms::cBattleSystem::f_FinishCombatWin() {
         l_bBoss = l_bBoss || l_oF.m_oEnemy.m_bBoss;
     }
     if (l_bBoss) { m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszBossWin); m_oBus.f_Publish(sFloorAsked{"stage_11"}); }
-    // a guard of a boss's sequence beaten: no result screen; its pay as a notice, and on to the next fight (game.cpp)
-    if (m_oGauntlet.m_bOn && m_oGauntlet.m_iStep + 1 < (int)m_oGauntlet.m_vSteps.size()) {
-        m_oGauntlet.m_bAdvance = true;
-        m_vNotifications.push_back({f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszGauntletReward), toms::field::g_pszGold, std::to_string(l_oRes.m_iGold)),
-                                              "exp", std::to_string(l_oRes.m_iExp)), 2500});
-    }
+    // a guard of a boss's sequence beaten: no result screen and no pay yet (above); on to the next fight (game.cpp)
+    if (l_bGuardStep) m_oGauntlet.m_bAdvance = true;
     m_oBus.f_Publish(toms::sProgressChanged{});   // gold/exp/level/entity-status all changed: autosave will flush it
 }
 

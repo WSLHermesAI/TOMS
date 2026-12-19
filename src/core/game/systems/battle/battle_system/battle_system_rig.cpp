@@ -338,6 +338,14 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
         l_oFr.m_upView = m_oArt.f_MakeFighterView(f_MonsterLook(l_iFoe),
                                   [this, l_strSprite](const toms::anim::sClip& l_oC) { return m_oArt.f_FitClipToCharacter(l_oC, l_strSprite); },
                                   l_fLonger, true);
+        // a monster made from another's look carries its own colour (enemies.json "tint" [r, g, b(, a)])
+        const auto l_itT = m_oData.m_mapEnemyTpl.find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
+        if (l_oFr.m_upView && l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszTint) && l_itT->second[toms::field::g_pszTint].is_array()) {
+            const nlohmann::json& l_jT = l_itT->second[toms::field::g_pszTint];
+            glm::vec4 l_v4T(1.0f);
+            for (int l_iI = 0; l_iI < 4 && l_iI < (int)l_jT.size(); l_iI++) if (l_jT[(size_t)l_iI].is_number()) l_v4T[l_iI] = l_jT[(size_t)l_iI].get<float>();
+            l_oFr.m_upView->f_SetTint(l_v4T);
+        }
     }
     l_oFr.m_strClip.clear();
     if (!l_oFr.m_upView) return;

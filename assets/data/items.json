@@ -1296,5 +1296,59 @@
     "price": 20,
     "sell": 10,
     "important": false
+  },
+  "mat_stolen_steel": {
+    "type": "story",
+    "sprite": "item_moon_stone.png",
+    "name": "item.mat_stolen_steel.name",
+    "desc": "item.mat_stolen_steel.desc",
+    "stats": {},
+    "price": 0,
+    "important": true
+  },
+  "mat_sunwood_core": {
+    "type": "story",
+    "sprite": "item_crystal_shard.png",
+    "name": "item.mat_sunwood_core.name",
+    "desc": "item.mat_sunwood_core.desc",
+    "stats": {},
+    "price": 0,
+    "important": true
+  },
+  "mat_echo_crystal": {
+    "type": "story",
+    "sprite": "item_star_fragment.png",
+    "name": "item.mat_echo_crystal.name",
+    "desc": "item.mat_echo_crystal.desc",
+    "stats": {},
+    "price": 0,
+    "important": true
+  },
+  "mat_tithe_sinew": {
+    "type": "story",
+    "sprite": "item_rope.png",
+    "name": "item.mat_tithe_sinew.name",
+    "desc": "item.mat_tithe_sinew.desc",
+    "stats": {},
+    "price": 0,
+    "important": true
+  },
+  "mat_warden_anvil": {
+    "type": "story",
+    "sprite": "item_rune_stone.png",
+    "name": "item.mat_warden_anvil.name",
+    "desc": "item.mat_warden_anvil.desc",
+    "stats": {},
+    "price": 0,
+    "important": true
+  },
+  "mat_giant_ingot": {
+    "type": "story",
+    "sprite": "item_rune_stone.png",
+    "name": "item.mat_giant_ingot.name",
+    "desc": "item.mat_giant_ingot.desc",
+    "stats": {},
+    "price": 0,
+    "important": true
   }
 }

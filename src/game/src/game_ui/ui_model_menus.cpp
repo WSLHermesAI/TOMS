@@ -152,6 +152,7 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszPrice, &sUiStoreItem::m_strPrice);
         l_oS.RegisterMember(toms::ui::g_pszSelected, &sUiStoreItem::m_bSelected);
         l_oS.RegisterMember(toms::ui::g_pszEquipped, &sUiStoreItem::m_bEquipped);
+        l_oS.RegisterMember(toms::ui::g_pszLocked, &sUiStoreItem::m_bLocked);
     }
     l_oC.RegisterArray<std::vector<sUiStoreItem>>();
     if (auto l_oS = l_oC.RegisterStruct<sUiStore>()) {

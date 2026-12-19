@@ -15,6 +15,16 @@
 
 ## ▶ Next Step
 
+**Game news at the bottom, a boss sequence pays once, weapons built from a material** (2026-12-19; [DAILY_2026-12-19.md](DAILY_2026-12-19.md)):
+- The notice dialog sits at the bottom of the screen with no dark layer (doc 12 §4.2).
+- A boss sequence pays its gold and EXP once, when the boss falls; a lost one pays nothing (Q124, doc 25).
+- The store shows six weapons it builds only from a material; Buy says which monster on which floor gives it. Six new
+  monsters in DQ3 boss roles (F09–F31) give the materials, with an unlock dialog; an owned weapon's monster gives its
+  family's rare upgrade material ×2 (doc 37, Q217–Q220).
+- A monster's own tint and size over borrowed art, in battle and on the 2D and 3D maps (a sprite's glow takes the tint).
+- Windows Release built; changed-only: 33 of 447 passed. Web and Android not built. Committed and pushed to `main` (2026-12-19).
+- **Next:** the owner plays the six material monsters and answers Q221 (buying uses the material).
+
 **Monsters by strength, skill list, two-handed sword, locked chests, quick checks, dialogs** (2026-12-18; [DAILY_2026-12-18.md](DAILY_2026-12-18.md)):
 - The owner's answers built:
   - monsters in DQ3's order by strength (HP first);

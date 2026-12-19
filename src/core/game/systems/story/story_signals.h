@@ -2,10 +2,13 @@
 // Apart from its class, so a file that only sends or answers a signal does not read the whole system.
 #pragma once
 
+#include <string>
+
 namespace toms {
 
 // The story's signals on the game's bus (game_events.h): what it asks of the screens and the game; the game answers each.
 struct sStoreAsked {};                         // open the store
+struct sWeaponBuildAsked { std::string m_strWeapon; };   // the store can build this weapon now (its material: store_build.h)
 struct sInGameMenuCloseAsked {};               // close the pause menu
 struct sMainScreenAsked { bool m_bOpen = true; };   // the main screen opens / closes (docs/gameplay/27 §6)
 

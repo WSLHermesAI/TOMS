@@ -32,7 +32,18 @@
     },
     {
       "item": "long_bow",
-      "growth": 1
+      "growth": 1,
+      "build": {
+        "material": "mat_tithe_sinew",
+        "monster": "tithemaw",
+        "floor": "F19",
+        "ownedGives": [
+          {
+            "item": "mat_eagle_feather",
+            "count": 2
+          }
+        ]
+      }
     },
     {
       "item": "wand",
@@ -44,11 +55,78 @@
     },
     {
       "item": "war_hammer",
-      "growth": 1
+      "growth": 1,
+      "build": {
+        "material": "mat_warden_anvil",
+        "monster": "rustjaw_warden",
+        "floor": "F24",
+        "ownedGives": [
+          {
+            "item": "mat_steel_ingot",
+            "count": 2
+          }
+        ]
+      }
     },
     {
       "item": "greatsword",
-      "growth": 1
+      "growth": 1,
+      "build": {
+        "material": "mat_giant_ingot",
+        "monster": "usurper_maul",
+        "floor": "F31",
+        "ownedGives": [
+          {
+            "item": "mat_steel_ingot",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "item": "sword",
+      "growth": 1,
+      "build": {
+        "material": "mat_stolen_steel",
+        "monster": "masked_cutpurse",
+        "floor": "F09",
+        "ownedGives": [
+          {
+            "item": "mat_steel_ingot",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "item": "staff",
+      "growth": 1,
+      "build": {
+        "material": "mat_sunwood_core",
+        "monster": "dune_seer",
+        "floor": "F11",
+        "ownedGives": [
+          {
+            "item": "mat_star_dust",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "item": "memory_blade",
+      "growth": 1,
+      "build": {
+        "material": "mat_echo_crystal",
+        "monster": "night_mirage",
+        "floor": "F16",
+        "ownedGives": [
+          {
+            "item": "mat_steel_ingot",
+            "count": 2
+          }
+        ]
+      }
     },
     {
       "item": "cloth_robe",

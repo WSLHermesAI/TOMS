@@ -184,6 +184,9 @@ public:
     // into storeItems_ that belong to the current storeTab_ (0=potions,1=weapons,2=armor,3=talents).
     std::vector<int> f_StoreTabIndices() const;
     void f_BuyStoreItem(int l_iIdx);
+    // A weapon built from a material (store_build.h): locked until its monster gives it; that monster's event gives it here.
+    bool f_StoreLocked(const sStoreItemDef& l_oD) const;
+    void f_UnlockStoreWeapon(const std::string& l_strWeapon);
     std::vector<std::string> f_SellRows() const;
     int f_SellPrice(const std::string& l_strId) const;
     void f_SellItem(int l_iRow);

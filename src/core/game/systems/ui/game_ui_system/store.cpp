@@ -10,6 +10,7 @@
 #include "file_gate.h"
 #include "floor_table.h"
 #include "game_art.h"
+#include "game_content.h"   // the monsters' data (a build's monster name)
 #include "game_events.h"
 #include "game_helpers.h"
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
@@ -26,6 +27,8 @@
 #include "player_menu_rules.h"   // stacking, the grid cursor, dropping (unit-tested)
 #include "res_keys.h"
 #include "shop_state.h"
+#include "stair_links.h"   // f_FillText, f_FloorLabel
+#include "store_build.h"
 #include "story_system.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "title_screen.h"
@@ -38,6 +41,7 @@
 #include <json.hpp>
 
 #include <algorithm>
+#include <map>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -63,6 +67,7 @@ void toms::cGameUi::f_LoadStore() {
         l_oD.m_iPrice = std::max(0, m_oItems.f_Price(l_oD.m_strId));
         l_oD.m_iGrowth = std::max(1, l_jIt.value(toms::field::g_pszGrowth, 2));
         l_oD.m_iPurchases = 0;
+        l_oD.m_oBuild = toms::f_StoreBuildFromJson(l_jIt);   // built from a material (store_build.h)
         m_oShop.m_vStoreItems.push_back(l_oD);
     }
 }
@@ -408,6 +413,19 @@ void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
         m_oBus.f_Publish(toms::sProgressChanged{});
         return;
     }
+    if (f_StoreLocked(l_oD)) {   // built from a material not got yet: a dialog says which, and which monster has it
+        const auto l_itM = m_oData.m_mapEnemyTpl.find(l_oD.m_oBuild.m_strMonster);
+        const std::string l_strMonster = l_itM != m_oData.m_mapEnemyTpl.end() && l_itM->second.contains(toms::field::g_pszName)
+                                       ? m_oLocale.f_Field(l_itM->second[toms::field::g_pszName]) : l_oD.m_oBuild.m_strMonster;
+        m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedTitle),
+                                         toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedBody),
+                                                          {{toms::field::g_pszWeapon, m_oItems.f_Name(l_oD.m_strId, m_oLocale)},
+                                                           {toms::field::g_pszMaterial, m_oItems.f_Name(l_oD.m_oBuild.m_strMaterial, m_oLocale)},
+                                                           {toms::field::g_pszMonster, l_strMonster},
+                                                           {toms::field::g_pszFloor, toms::f_FloorLabel(l_oD.m_oBuild.m_strFloor)}})});
+        m_oAudio.f_Play(toms::key::g_pszSfxDeny);
+        return;
+    }
     int l_iCost = l_oD.f_LiveCost();
     if (m_oPl.m_iGold < l_iCost) {
         // not enough gold -> toast + shake (simple effect), no purchase
@@ -418,6 +436,7 @@ void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
         return;
     }
     m_oPl.m_iGold -= l_iCost;
+    toms::f_StoreBuildUseMaterial(l_oD.m_oBuild, m_oPl.m_vInv);   // a weapon built from a material uses it
     // A weapon / armor / talent joins the owned gear and is worn at once (the Equipment tab swaps it
     // later); a consumable is used right away, as the store always did.
     const bool l_bGear = m_oProgress.f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
@@ -429,6 +448,41 @@ void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
     m_oShop.m_iToastTimer = l_bGear ? 2600 : 1400;
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
     m_oBus.f_Publish(toms::sProgressChanged{});   // a purchase changes gold/stats/equipment: autosave will flush it
+}
+
+bool toms::cGameUi::f_StoreLocked(const sStoreItemDef& l_oD) const {
+    const bool l_bOwned = std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_oD.m_strId) != m_oGear.f_Owned().end();
+    return toms::f_StoreBuildLocked(l_oD.m_oBuild, l_bOwned, m_oPl.m_vInv);
+}
+
+// A monster's event ("unlockWeapon", events/pool_weapon_unlocks.json): its material into the bag, and a dialog says the
+// store can build the weapon now. The weapon owned already (the trial's): its "ownedGives" instead, with their own dialog
+// (Q220). Nothing when the material is in the bag already.
+void toms::cGameUi::f_UnlockStoreWeapon(const std::string& l_strWeapon) {
+    const auto l_it = std::find_if(m_oShop.m_vStoreItems.begin(), m_oShop.m_vStoreItems.end(),
+                                   [&](const sStoreItemDef& l_oD) { return l_oD.m_strId == l_strWeapon && l_oD.m_oBuild.f_On(); });
+    if (l_it == m_oShop.m_vStoreItems.end()) { std::fprintf(stderr, "[store] unlockWeapon: '%s' has no \"build\" in store.json\n", l_strWeapon.c_str()); return; }
+    const bool l_bOwned = std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_strWeapon) != m_oGear.f_Owned().end();
+    const std::vector<std::string> l_vGot = toms::f_StoreBuildReward(l_it->m_oBuild, l_bOwned, m_oPl.m_vInv);
+    if (l_vGot.empty()) return;
+    m_oPl.m_vInv.insert(m_oPl.m_vInv.end(), l_vGot.begin(), l_vGot.end());
+    m_oAudio.f_Play(toms::key::g_pszSfxWandHint);
+    const std::map<std::string, std::string> l_mapVars = {{toms::field::g_pszWeapon, m_oItems.f_Name(l_strWeapon, m_oLocale)},
+                                                          {toms::field::g_pszMaterial, m_oItems.f_Name(l_it->m_oBuild.m_strMaterial, m_oLocale)}};
+    if (l_bOwned) {   // the weapon is had already (the trial's pick; Q220): the smith turns the material into upgrade materials
+        std::string l_strItems;
+        for (const auto& [l_strItem, l_iN] : l_it->m_oBuild.m_vOwnedGives)
+            l_strItems += (l_strItems.empty() ? "" : ", ") + m_oItems.f_Name(l_strItem, m_oLocale) + " x" + std::to_string(l_iN);
+        std::map<std::string, std::string> l_mapOwned = l_mapVars;
+        l_mapOwned[toms::field::g_pszItems] = l_strItems;
+        m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildOwnedTitle),
+                                         toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildOwnedBody), l_mapOwned)});
+    } else {
+        m_oMenuState.m_bNewsStore = true;   // the store's news dot
+        m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildUnlockedTitle),
+                                         toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildUnlockedBody), l_mapVars)});
+    }
+    m_oBus.f_Publish(toms::sProgressChanged{});
 }
 
 std::vector<std::string> toms::cGameUi::f_SellRows() const {

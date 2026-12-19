@@ -24,6 +24,7 @@ struct sMapView;
 struct sPlayer;
 struct sQuad;
 struct sStage;
+struct sStoreItemDef;
 
 namespace toms {
 class cAttackMoment;

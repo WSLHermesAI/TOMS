@@ -41,7 +41,8 @@ void cAnimFighterView::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Box) cons
     if (m_strClip.empty()) return;
     const float l_fFill = m_bBoxSide ? std::min(l_v4Box.z, l_v4Box.w) : l_v4Box.w;
     m_oRig.f_Draw(l_pRen, m_spCharacter ? m_spCharacter->f_Atlases() : l_oNone, m_spHeld ? m_spHeld->f_Atlases() : l_oNone,
-                anim::f_Placement(l_v4Box.x + l_v4Box.z / 2.0f, l_v4Box.y + l_v4Box.w, l_fFill / m_fUnits));
+                anim::f_Placement(l_v4Box.x + l_v4Box.z / 2.0f, l_v4Box.y + l_v4Box.w, l_fFill / m_fUnits),
+                m_v4Tint == glm::vec4(1.0f) ? nullptr : &m_v4Tint[0]);
 }
 
 }  // namespace toms

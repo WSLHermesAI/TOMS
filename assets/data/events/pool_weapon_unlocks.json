@@ -1,0 +1,101 @@
+{
+  "_comment": "Written by tools/make_weapon_unlocks.py: the events that let the store build a weapon (store.json \"build\"), linked to their monster on its floor.",
+  "events": [
+    {
+      "eventId": "SwordBuildMonsterDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "store.build_event_title",
+      "desc": "store.build_event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "unlockWeapon",
+          "weapon": "sword"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "StaffBuildMonsterDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "store.build_event_title",
+      "desc": "store.build_event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "unlockWeapon",
+          "weapon": "staff"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "MemoryBladeBuildMonsterDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "store.build_event_title",
+      "desc": "store.build_event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "unlockWeapon",
+          "weapon": "memory_blade"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "LongBowBuildMonsterDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "store.build_event_title",
+      "desc": "store.build_event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "unlockWeapon",
+          "weapon": "long_bow"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "WarHammerBuildMonsterDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "store.build_event_title",
+      "desc": "store.build_event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "unlockWeapon",
+          "weapon": "war_hammer"
+        }
+      ],
+      "inLog": false
+    },
+    {
+      "eventId": "GreatswordBuildMonsterDiedEvent",
+      "kind": "打倒指定怪獸",
+      "title": "store.build_event_title",
+      "desc": "store.build_event_desc",
+      "trigger": {
+        "on": "monsterDied"
+      },
+      "actions": [
+        {
+          "type": "unlockWeapon",
+          "weapon": "greatsword"
+        }
+      ],
+      "inLog": false
+    }
+  ]
+}

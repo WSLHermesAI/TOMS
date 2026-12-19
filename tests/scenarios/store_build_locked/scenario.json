@@ -1,0 +1,7 @@
+{
+  "_comment": "A weapon the store builds from a material (store.json \"build\"; the owner, 2026-12-19): the Sword shows on the Weapons tab, greyed with what it needs; Buy opens a dialog saying the material it lacks and the monster, on its floor, that has it, and takes no gold.",
+  "scene": "store",
+  "player": { "gold": 500 },
+  "test": { "frames": 60, "acts": "store_tab:1@10,store_buy:5@25" },
+  "expect": { "scene": "notice", "gold": 500 }
+}

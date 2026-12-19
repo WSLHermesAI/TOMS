@@ -2040,5 +2040,549 @@
     "intro": true,
     "big": true,
     "_boss": "F63's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): ch_09's boss (story.json, 她的託付; seal xinmo): the inner demon; the Ghost Maiden's look for now"
+  },
+  "masked_cutpurse": {
+    "sprite": "m_hexwhisker.png",
+    "look": "hexwhisker",
+    "attacks": [
+      {
+        "pose": "cast",
+        "answer": "move",
+        "waves": 4,
+        "clip": "attack_cards",
+        "chance": 35
+      },
+      {
+        "pose": "lunge",
+        "answer": "dodge",
+        "dodge": "right",
+        "clip": "attack_bonk",
+        "chance": 35
+      },
+      {
+        "pose": "cast",
+        "answer": "shape",
+        "shape": "circle",
+        "clip": "attack_hex",
+        "chance": 30
+      }
+    ],
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "hexwhisker_masque",
+        "chance": 30
+      }
+    ],
+    "magic": {
+      "resist": {
+        "dark": 0.5,
+        "light": 1.25
+      },
+      "int": 40,
+      "spells": [
+        {
+          "id": "magic_dark_2",
+          "chance": 30
+        }
+      ]
+    },
+    "mp": {
+      "max": 130,
+      "start": 70,
+      "regen": 8,
+      "specialCost": 50
+    },
+    "break": 11,
+    "atk_interval_ms": 2400,
+    "body": 4,
+    "big": true,
+    "name": {
+      "zh_TW": "蒙面竊賊貓",
+      "en": "Masked Cutpurse"
+    },
+    "hp": 240,
+    "atk": 82,
+    "def": 110,
+    "exp": 702,
+    "weaponExp": 3,
+    "gold": 108,
+    "drops": [],
+    "bossTier": "mini",
+    "tint": [
+      0.5,
+      1.0,
+      0.55
+    ],
+    "scale3d": 0.9,
+    "_dq3": "Modelled on DQ3 Robbin' 'oodlum: the masked thief chief who robs a treasure and waits at the top of a tower (role and number shape only; DQReference). Look borrowed from hexwhisker.",
+    "_unlocks": "sword: the store builds it with mat_stolen_steel (tools/make_weapon_unlocks.py)"
+  },
+  "dune_seer": {
+    "sprite": "m_sphinxie.png",
+    "look": "sphinxie",
+    "attacks": [
+      {
+        "pose": "lunge",
+        "answer": "dodge",
+        "dodge": "right",
+        "chance": 25
+      },
+      {
+        "pose": "sweep_low",
+        "answer": "dodge",
+        "dodge": "up",
+        "chance": 15
+      },
+      {
+        "pose": "sweep_high",
+        "answer": "dodge",
+        "dodge": "down",
+        "noGuard": true,
+        "chance": 15
+      },
+      {
+        "pose": "slam",
+        "answer": "guard",
+        "noDodge": true,
+        "chance": 15
+      },
+      {
+        "pose": "cast",
+        "answer": "move",
+        "waves": 3,
+        "chance": 15
+      },
+      {
+        "pose": "slam",
+        "answer": "taps",
+        "need": 5,
+        "chance": 8
+      },
+      {
+        "pose": "cast",
+        "answer": "shape",
+        "shape": "circle",
+        "chance": 7
+      }
+    ],
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 55
+      },
+      {
+        "id": "heavy",
+        "chance": 15
+      },
+      {
+        "id": "boss_near",
+        "chance": 10
+      },
+      {
+        "id": "boss_line",
+        "chance": 10
+      },
+      {
+        "id": "boss_fan",
+        "chance": 10
+      }
+    ],
+    "magic": {
+      "resist": {
+        "light": 0.25,
+        "dark": 1.25
+      },
+      "int": 35,
+      "spells": [
+        {
+          "id": "magic_light_2",
+          "chance": 25
+        }
+      ]
+    },
+    "mp": {
+      "max": 100,
+      "start": 50,
+      "regen": 5,
+      "specialCost": 50
+    },
+    "break": 11,
+    "atk_interval_ms": 2600,
+    "body": 4,
+    "big": true,
+    "name": {
+      "zh_TW": "沙帷先知",
+      "en": "Dune Seer"
+    },
+    "hp": 280,
+    "atk": 76,
+    "def": 103,
+    "exp": 858,
+    "weaponExp": 3,
+    "gold": 132,
+    "drops": [],
+    "bossTier": "mini",
+    "tint": [
+      1.0,
+      0.78,
+      0.42
+    ],
+    "scale3d": 1.0,
+    "_dq3": "Modelled on DQ3 Kylla: the floating sorcerer of the pyramid, a caster wrapped in old cloth (role and number shape only; DQReference). Look borrowed from sphinxie.",
+    "_unlocks": "staff: the store builds it with mat_sunwood_core (tools/make_weapon_unlocks.py)"
+  },
+  "night_mirage": {
+    "sprite": "m_chronoknight.png",
+    "look": "chronoknight",
+    "attacks": [
+      {
+        "pose": "lunge",
+        "answer": "dodge",
+        "dodge": "right",
+        "chance": 25
+      },
+      {
+        "pose": "sweep_low",
+        "answer": "dodge",
+        "dodge": "up",
+        "chance": 15
+      },
+      {
+        "pose": "sweep_high",
+        "answer": "dodge",
+        "dodge": "down",
+        "noGuard": true,
+        "chance": 15
+      },
+      {
+        "pose": "slam",
+        "answer": "guard",
+        "noDodge": true,
+        "chance": 15
+      },
+      {
+        "pose": "cast",
+        "answer": "move",
+        "waves": 3,
+        "chance": 15
+      },
+      {
+        "pose": "slam",
+        "answer": "taps",
+        "need": 5,
+        "chance": 8
+      },
+      {
+        "pose": "cast",
+        "answer": "shape",
+        "shape": "circle",
+        "chance": 7
+      }
+    ],
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 55
+      },
+      {
+        "id": "heavy",
+        "chance": 15
+      },
+      {
+        "id": "boss_near",
+        "chance": 10
+      },
+      {
+        "id": "boss_line",
+        "chance": 10
+      },
+      {
+        "id": "boss_fan",
+        "chance": 10
+      }
+    ],
+    "magic": {
+      "resist": {
+        "thunder": 0.5
+      },
+      "int": 35,
+      "spells": [
+        {
+          "id": "magic_thunder_2",
+          "chance": 20
+        }
+      ]
+    },
+    "mp": {
+      "max": 100,
+      "start": 50,
+      "regen": 5,
+      "specialCost": 50
+    },
+    "break": 12,
+    "atk_interval_ms": 2600,
+    "body": 5,
+    "big": true,
+    "name": {
+      "zh_TW": "夜之幻影騎士",
+      "en": "Night Mirage"
+    },
+    "hp": 360,
+    "atk": 106,
+    "def": 144,
+    "exp": 1542,
+    "weaponExp": 6,
+    "gold": 192,
+    "drops": [],
+    "bossTier": "mini",
+    "tint": [
+      0.62,
+      0.48,
+      1.0,
+      0.8
+    ],
+    "scale3d": 1.1,
+    "_dq3": "Modelled on DQ3 Phantasm: the illusion that walks a cursed town at night, there and not there (role and number shape only; DQReference). Look borrowed from chronoknight.",
+    "_unlocks": "memory_blade: the store builds it with mat_echo_crystal (tools/make_weapon_unlocks.py)"
+  },
+  "tithemaw": {
+    "sprite": "m_hoardmaw.png",
+    "look": "hoardmaw",
+    "attacks": [
+      {
+        "pose": "lunge",
+        "answer": "dodge",
+        "dodge": "right",
+        "clip": "attack_chomp",
+        "chance": 35
+      },
+      {
+        "pose": "cast",
+        "answer": "move",
+        "waves": 4,
+        "clip": "attack_coins",
+        "chance": 30
+      },
+      {
+        "pose": "sweep_high",
+        "answer": "dodge",
+        "dodge": "down",
+        "clip": "attack_chain",
+        "chance": 35
+      }
+    ],
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "hoardmaw_avalanche",
+        "chance": 30
+      }
+    ],
+    "mp": {
+      "max": 140,
+      "start": 80,
+      "regen": 8,
+      "specialCost": 50
+    },
+    "break": 13,
+    "atk_interval_ms": 2400,
+    "body": 5,
+    "big": true,
+    "name": {
+      "zh_TW": "千牙供奉獸",
+      "en": "Tithemaw"
+    },
+    "hp": 376,
+    "atk": 110,
+    "def": 151,
+    "exp": 1866,
+    "weaponExp": 6,
+    "gold": 228,
+    "drops": [],
+    "bossTier": "mini",
+    "tint": [
+      0.45,
+      1.0,
+      0.5
+    ],
+    "scale3d": 1.25,
+    "_dq3": "Modelled on DQ3 Orochi: the great serpent in a cave that a village feeds with offerings (role and number shape only; DQReference). Look borrowed from hoardmaw.",
+    "_unlocks": "long_bow: the store builds it with mat_tithe_sinew (tools/make_weapon_unlocks.py)"
+  },
+  "rustjaw_warden": {
+    "sprite": "m_gearjaw.png",
+    "look": "gearjaw",
+    "attacks": [
+      {
+        "pose": "sweep_high",
+        "answer": "dodge",
+        "dodge": "down",
+        "clip": "attack_slash",
+        "chance": 35
+      },
+      {
+        "pose": "cast",
+        "answer": "move",
+        "waves": 3,
+        "clip": "attack_bolt",
+        "chance": 30
+      },
+      {
+        "pose": "slam",
+        "answer": "guard",
+        "noDodge": true,
+        "clip": "attack_stomp",
+        "chance": 35
+      }
+    ],
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "gearjaw_barrage",
+        "chance": 30
+      }
+    ],
+    "magic": {
+      "resist": {
+        "poison": 0,
+        "thunder": 1.5
+      },
+      "int": 10,
+      "spells": [
+        {
+          "id": "magic_thunder_1",
+          "chance": 20
+        }
+      ]
+    },
+    "mp": {
+      "max": 100,
+      "start": 50,
+      "regen": 5,
+      "specialCost": 50
+    },
+    "break": 12,
+    "atk_interval_ms": 2400,
+    "body": 4,
+    "big": true,
+    "name": {
+      "zh_TW": "鏽顎守門者",
+      "en": "Rustjaw Warden"
+    },
+    "hp": 436,
+    "atk": 123,
+    "def": 188,
+    "exp": 2502,
+    "weaponExp": 6,
+    "gold": 288,
+    "drops": [],
+    "bossTier": "mini",
+    "tint": [
+      1.0,
+      0.45,
+      0.2
+    ],
+    "scale3d": 1.15,
+    "_dq3": "Modelled on DQ3 Garboyle: the winged stone warden that holds a mountain pass shut (role and number shape only; DQReference). Look borrowed from gearjaw.",
+    "_unlocks": "war_hammer: the store builds it with mat_warden_anvil (tools/make_weapon_unlocks.py)"
+  },
+  "usurper_maul": {
+    "sprite": "m_cragmaul.png",
+    "look": "cragmaul",
+    "attacks": [
+      {
+        "pose": "lunge",
+        "answer": "dodge",
+        "dodge": "right",
+        "clip": "attack_punch",
+        "chance": 35
+      },
+      {
+        "pose": "slam",
+        "answer": "guard",
+        "noDodge": true,
+        "clip": "attack_smash",
+        "chance": 35
+      },
+      {
+        "pose": "sweep_low",
+        "answer": "dodge",
+        "dodge": "up",
+        "clip": "attack_sweep",
+        "chance": 30
+      }
+    ],
+    "moves": [
+      {
+        "id": "strike",
+        "chance": 50
+      },
+      {
+        "id": "heavy",
+        "chance": 20
+      },
+      {
+        "id": "cragmaul_quake",
+        "chance": 30
+      }
+    ],
+    "magic": {
+      "resist": {
+        "poison": 0,
+        "thunder": 1.25
+      }
+    },
+    "mp": {
+      "max": 130,
+      "start": 70,
+      "regen": 7,
+      "specialCost": 50
+    },
+    "break": 11,
+    "atk_interval_ms": 2400,
+    "body": 5,
+    "big": true,
+    "name": {
+      "zh_TW": "篡位巨鎚王",
+      "en": "Usurper Maul"
+    },
+    "hp": 552,
+    "atk": 147,
+    "def": 201,
+    "exp": 4266,
+    "weaponExp": 9,
+    "gold": 372,
+    "drops": [],
+    "bossTier": "mini",
+    "tint": [
+      1.0,
+      0.45,
+      0.35
+    ],
+    "scale3d": 1.3,
+    "_dq3": "Modelled on DQ3 Boss troll: the brute who threw out a king and sits on his throne (role and number shape only; DQReference). Look borrowed from cragmaul.",
+    "_unlocks": "greatsword: the store builds it with mat_giant_ingot (tools/make_weapon_unlocks.py)"
   }
 }

@@ -112,7 +112,9 @@ the screen for a few seconds and were easy to miss.
   away, the spring, level up, and what a chapter gives at its start.
 - **The door keys** (yellow, blue, red) say nothing: a tower has many, and the HUD counts them.
 - Lines with the same title at the same moment join one dialog, a line each (at most 8). The dialog grows with its lines
-  and stays in the middle. Dialogs come one after another: after a boss, for example, "Learned!", then "Progress", then the
+  and sits **at the bottom of the screen** (the owner, 2026-12-19: "not render in the center it block the game"): a
+  message window across the width, the game above it in full view, with no dim; a clear layer still holds the clicks
+  until OK. Dialogs come one after another: after a boss, for example, "Learned!", then "Progress", then the
   chest's dialog.
 - A system asks for one on the game's bus (`toms::sAnnounce{title, line}`, `game_events.h`). The game queues it
   (`toms::f_Announce`, `systems/ui/announce.h`; unit test `unit.announce_test`). Auto-play closes it with Enter, like a

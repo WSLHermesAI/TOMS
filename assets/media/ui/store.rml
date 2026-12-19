@@ -26,7 +26,7 @@
 
         <div id="cards">
             <div class="card-slot" data-for="item, i : store.items">
-            <div class="card" data-class-selected="item.selected" data-event-mouseover="act('store_hover', i)">
+            <div class="card" data-class-selected="item.selected" data-class-locked="item.locked" data-event-mouseover="act('store_hover', i)">
                 <img class="icon" data-attr-sprite="item.icon"/>
                 <div class="name">{{item.name}}</div>
                 <div class="desc">{{item.desc}}</div>

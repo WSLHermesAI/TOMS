@@ -1,0 +1,9 @@
+{
+  "_comment": "Q220 C (the owner, 2026-12-19): the hero owns the Sword already (the trial's pick) and beats the Masked Cutpurse (F09): no Stolen Blade Steel; the smith turns it into upgrade materials instead (store.json \"ownedGives\": the blade family's rare material x2) with its own dialog.",
+  "scene": "battleWon",
+  "stage": "F09",
+  "player": { "equip": ["sword"], "x": 19, "y": 17 },
+  "battle": { "enemy": "masked_cutpurse", "at": [20, 17] },
+  "test": { "frames": 80, "acts": "battle_continue:0@20,notice_ok:0@35" },
+  "expect": { "scene": "notice", "inventoryHas": ["mat_steel_ingot"] }
+}

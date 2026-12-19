@@ -27,11 +27,12 @@
     "A": "monster:bandit",
     "C": "monster:horn_beetle",
     "J": "monster:forest_wolf",
-    "K": "npc:innkeeper"
+    "K": "npc:innkeeper",
+    "g": "monster:dune_seer"
   },
   "tiles": [
     "#########################",
-    "#....K#..............#..#",
+    "#g...K#..............#..#",
     "#.H..H#.2..E........U#.I#",
     "#..####..####..#######..#",
     "#.....#..#........#.....#",
@@ -124,6 +125,12 @@
     },
     "20,14": {
       "uid": "o20"
+    },
+    "1,1": {
+      "uid": "o21",
+      "events": [
+        "StaffBuildMonsterDiedEvent"
+      ]
     }
   },
   "theme": "castle"

@@ -26,11 +26,12 @@
     "y": "door:yellow",
     "A": "monster:mole_miner",
     "C": "monster:rock_crab",
-    "H": "npc:dwarf"
+    "H": "npc:dwarf",
+    "g": "monster:night_mirage"
   },
   "tiles": [
     "############################",
-    "#...........#.....#H.......#",
+    "#g..........#.....#H.......#",
     "#.h..h......#.....#........#",
     "####..#..#..####..#..#..#..#",
     "#.....#........y...........#",
@@ -139,6 +140,12 @@
     },
     "17,17": {
       "uid": "o23"
+    },
+    "1,1": {
+      "uid": "o24",
+      "events": [
+        "MemoryBladeBuildMonsterDiedEvent"
+      ]
     }
   },
   "theme": "crypt"

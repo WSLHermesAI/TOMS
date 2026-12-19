@@ -99,6 +99,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/floor_rules_scenario.cpp
     ${L_GAME}/systems/floor/floor_rules_chests.cpp   # the locked chests a boss reveals (data/chests.json, Q32)
     ${L_GAME}/systems/floor/chest_book.cpp ${L_GAME}/systems/ui/announce.cpp   # the chests' data and rules, no game
+    ${L_GAME}/systems/ui/store_build.cpp   # weapons the store builds from a material (store.json "build")
     ${L_GAME}/systems/story/run_state.cpp ${L_GAME}/systems/tower/floor_table.cpp
     ${L_GAME}/systems/plays/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
     ${L_GAME}/systems/tower/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)

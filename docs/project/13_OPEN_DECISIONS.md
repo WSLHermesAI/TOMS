@@ -155,9 +155,9 @@ These were not answered, so the proposal was built. Nothing waits on them.
 | **Q121** The village and the hub screens in 3D too? | no, their painted screens | No, until the floors are done |  | [24](../gameplay/24_STAGE_3D.md) §7 |
 | **Q122** A boss without its own list of guards: the floor's monsters (3 kinds), or no sequence until each boss has its list? | the floor's monsters | Keep it; write lists for the story bosses later |  | [25](../gameplay/25_BOSS_GAUNTLET.md) §5 |
 | **Q123** HP between a boss sequence's fights: kept, or some back after each win? | kept | Kept: the sequence is the test |  | [25](../gameplay/25_BOSS_GAUNTLET.md) §5 |
-| **Q124** Each guard pays as a normal win (gold, EXP, card)? | yes | Yes |  | [25](../gameplay/25_BOSS_GAUNTLET.md) §5 |
 | **Q125** A boss sequence lost: start again from the first guard, or from the fight lost? | from the first guard | From the first guard |  | [25](../gameplay/25_BOSS_GAUNTLET.md) §5 |
 | **Q216 Chest floors without a boss:** F40, F45, F50, F55, F60 and F65 have no boss (no "bossTier"). Whose defeat reveals their chest? | its strongest monster by HP (that one copy on the map: golem, demon, ice slime, yeti, mammoth, demon guard) | Keep it, until those floors get their bosses | (12-18) fine for now; you will test it and decide later | [14](../gameplay/14_WEAPON_PLAY_AND_LOOT.md) §5 |
+| **Q221** Buying such a weapon uses the material? | yes | Yes |  | [37](../gameplay/37_WEAPONS_BUILT_FROM_MATERIALS.md) §5 |
 
 ## 3. Not questions, but waiting for you
 

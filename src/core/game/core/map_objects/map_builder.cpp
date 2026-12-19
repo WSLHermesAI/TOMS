@@ -161,6 +161,10 @@ static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
     }
     float l_arrTint[4] = {1, 1, 1, 1};
     f_ReadTint(l_jLook, l_arrTint);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszMonster) && !(l_jLook.is_object() && l_jLook.contains(toms::field::g_pszTint))) {
+        const auto l_itT = l_oG.m_oData.m_mapEnemyTpl.find(l_oE.m_strId);   // a monster's own colour (enemies.json "tint"), as in its battle
+        if (l_itT != l_oG.m_oData.m_mapEnemyTpl.end()) f_ReadTint(l_itT->second, l_arrTint);
+    }
     float l_arrWash[4] = {0, 0, 0, 0};
     if (f_StartsWith(l_oE.m_strKind, "gate:")) {
         // a gate is a full-tile door with its key item's "tint" (data/items.json) washed over it, so it reads as no

@@ -13,6 +13,8 @@ struct sGauntlet {
     std::vector<std::vector<sEnemyInst>> m_vParties;   // ...and who fights beside it (a round of 2 or 4: docs/gameplay/27 §3.3)
     int m_iStep = 0;                   // the fight now
     bool m_bAdvance = false;           // a guard just beaten: on to the next fight (no result screen)
+    int m_iGold = 0;                   // the guards' gold and EXP so far: paid once, with the boss's, when the boss falls
+    int m_iExp = 0;                    // (a lost sequence pays nothing)
 };
 
 }  // namespace toms

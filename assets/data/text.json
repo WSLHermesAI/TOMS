@@ -1387,10 +1387,6 @@
       "zh_TW": "戰鬥速度：{x} 倍",
       "en": "Battle speed: x{x}"
     },
-    "battle.gauntlet_reward": {
-      "zh_TW": "+{gold} 金幣・+{exp} 經驗",
-      "en": "+{gold} gold · +{exp} EXP"
-    },
     "battle.gauntlet_boss": {
       "zh_TW": "頭目 ？",
       "en": "BOSS ?"
@@ -12366,6 +12362,90 @@
       "ja": "魔法威力 %",
       "ko": "마법 위력 %",
       "es": "Poder mágico %"
+    },
+    "store.build_need_title": {
+      "zh_TW": "缺少材料",
+      "en": "A material is missing"
+    },
+    "store.build_need_body": {
+      "zh_TW": "打造「{weapon}」需要「{material}」。\n打倒出現在第 {floor} 層的「{monster}」就能得到它。",
+      "en": "Building the {weapon} needs the {material}.\nBeat the {monster} on floor {floor} to get it."
+    },
+    "store.build_need_status": {
+      "zh_TW": "需要：{material}",
+      "en": "Needs: {material}"
+    },
+    "store.build_unlocked_title": {
+      "zh_TW": "商店可以打造新武器了！",
+      "en": "The shop can build a new weapon!"
+    },
+    "store.build_unlocked_body": {
+      "zh_TW": "得到了「{material}」！\n道具商店現在可以打造「{weapon}」了。",
+      "en": "You got the {material}!\nThe item shop can build the {weapon} now."
+    },
+    "store.build_event_title": {
+      "zh_TW": "打倒持有材料的怪物",
+      "en": "Beat the monster with the material"
+    },
+    "store.build_event_desc": {
+      "zh_TW": "這隻怪物身上有打造武器的材料。",
+      "en": "This monster carries a material for building a weapon."
+    },
+    "item.mat_stolen_steel.name": {
+      "zh_TW": "被偷走的劍鋼",
+      "en": "Stolen Blade Steel"
+    },
+    "item.mat_stolen_steel.desc": {
+      "zh_TW": "鐵匠被偷走的上等劍鋼。有了它，道具商店就能打造「劍」。",
+      "en": "The smith's fine blade steel, stolen. With it, the shop can build the Sword."
+    },
+    "item.mat_sunwood_core.name": {
+      "zh_TW": "日木杖芯",
+      "en": "Sunwood Core"
+    },
+    "item.mat_sunwood_core.desc": {
+      "zh_TW": "曬了千年陽光的木芯，還帶著魔力。有了它，道具商店就能打造「法杖」。",
+      "en": "A wood core that drank a thousand years of sun, still full of magic. With it, the shop can build the Staff."
+    },
+    "item.mat_echo_crystal.name": {
+      "zh_TW": "回憶水晶",
+      "en": "Echo Crystal"
+    },
+    "item.mat_echo_crystal.desc": {
+      "zh_TW": "映著過去景象的水晶。有了它，道具商店就能打造「記憶之刃」。",
+      "en": "A crystal that shows things long past. With it, the shop can build the Memory Blade."
+    },
+    "item.mat_giant_ingot.name": {
+      "zh_TW": "巨人鋼錠",
+      "en": "Giant's Ingot"
+    },
+    "item.mat_giant_ingot.desc": {
+      "zh_TW": "只有巨人搬得動的鋼錠。有了它，道具商店就能打造「雙手大劍」。",
+      "en": "A steel ingot only a giant could carry. With it, the shop can build the Two-Handed Sword."
+    },
+    "store.build_owned_title": {
+      "zh_TW": "鐵匠幫你強化武器",
+      "en": "The smith strengthens your weapon"
+    },
+    "store.build_owned_body": {
+      "zh_TW": "你已經有「{weapon}」了。\n鐵匠把「{material}」換成了升級用的材料：{items}。",
+      "en": "You have the {weapon} already.\nThe smith turned the {material} into upgrade materials: {items}."
+    },
+    "item.mat_tithe_sinew.name": {
+      "zh_TW": "供奉獸之筋",
+      "en": "Tithemaw Sinew"
+    },
+    "item.mat_tithe_sinew.desc": {
+      "zh_TW": "又長又韌的獸筋，拉滿也不會斷。有了它，道具商店就能打造「長弓」。",
+      "en": "A long, tough sinew that never snaps at full draw. With it, the shop can build the Long Bow."
+    },
+    "item.mat_warden_anvil.name": {
+      "zh_TW": "守門者鐵砧石",
+      "en": "Warden's Anvil-stone"
+    },
+    "item.mat_warden_anvil.desc": {
+      "zh_TW": "守門者胸口那塊沉甸甸的石頭。有了它，道具商店就能打造「戰爭巨鎚」。",
+      "en": "The heavy stone in the warden's chest. With it, the shop can build the War Hammer."
     }
   }
 }

@@ -35,33 +35,39 @@ body { z-index: 40; }
 .tab:hover  { background-color: #737b97; }
 .tab.active { background-color: #8593af; color: #fff9ca; }
 
-/* The cards: a centred row of 300x300 cards, like storeCardRects(). */
+/* The cards: rows of 4, centred, that wrap (8 weapons since the store builds some from a material, 2026-12-19: they ran
+   off the right edge in one row); more rows scroll. */
 #cards {
-    position: absolute; left: 0; right: 0; top: 174px; height: 300px;
-    display: flex; justify-content: center;
+    position: absolute; left: 12px; right: 12px; top: 132px; bottom: 12px;
+    display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start;
+    overflow-y: auto;
 }
-.card-slot { flex: 0 0 auto; margin: 0 8px; }
+.card-slot { flex: 0 0 auto; margin: 0 6px 12px 6px; }
 .card {
     position: relative; box-sizing: border-box;
-    width: 290px; height: 300px;
+    width: 208px; height: 258px;
     background-color: #697085f5;
     border: 3px #00000000;
     border-radius: 10px;
     transition: background-color 0.12s;
 }
 .card.selected { background-color: #808aa5; border-color: #ffed7b; }
+/* a weapon built from a material not got yet (store_build.h): greyed, its status in orange */
+.card.locked { background-color: #4d5262f5; }
+.card.locked .icon { image-color: #ffffff70; }
+.card.locked .status { color: #ffb070; }
 
-.icon   { display: block; width: 80px; height: 80px; margin: 10px auto 0 auto; }
-.name   { margin: 6px 14px 0 14px; font-size: 24px; color: #ffffff; }
-.desc   { margin: 4px 14px 0 14px; font-size: 15px; color: #edf3ff; height: 20px; white-space: nowrap; overflow: hidden; }
-.effect { margin: 4px 14px 0 14px; font-size: 15px; line-height: 19px;   /* may wrap to 2 lines */
+.icon   { display: block; width: 64px; height: 64px; margin: 8px auto 0 auto; }
+.name   { margin: 4px 12px 0 12px; font-size: 21px; color: #ffffff; }
+.desc   { margin: 4px 12px 0 12px; font-size: 14px; color: #edf3ff; height: 20px; white-space: nowrap; overflow: hidden; }
+.effect { margin: 4px 12px 0 12px; font-size: 14px; line-height: 18px;   /* may wrap to 2 lines */
           color: #caffd9; }
-.status { margin: 2px 14px 0 14px; font-size: 14px; color: #d9d9e6; }
+.status { margin: 2px 12px 0 12px; font-size: 13px; color: #d9d9e6; }
 .status.equipped { color: #baffca; }
-.price  { margin: 2px 14px 0 14px; font-size: 20px; color: #fff9a8; }
+.price  { margin: 2px 12px 0 12px; font-size: 18px; color: #fff9a8; }
 
 .buy {
-    position: absolute; left: 14px; right: 14px; bottom: 10px; height: 36px; line-height: 36px;
+    position: absolute; left: 12px; right: 12px; bottom: 10px; height: 34px; line-height: 34px;
     font-size: 16px; background-color: #7bba93; color: #ffffff;
     transition: background-color 0.12s;
 }

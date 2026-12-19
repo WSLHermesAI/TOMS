@@ -18,14 +18,13 @@ body { z-index: 50; }
 #unlock .question { color: #fff3ba; }
 #unlock-ok { position: absolute; right: 24px; bottom: 20px; width: 120px; }
 
-#notice-dim { background-color: #00000080; }
-/* the notice grows with its lines (an important message: a line each, announce.h; the owner, 2026-12-18), still in
-   the middle: its title and words in the flow, the OK button under them */
-#notice { left: 50%; top: 50%; margin-left: -230px; width: 400px; min-height: 96px; padding: 28px 30px 76px 30px;
-          transform: translateY(-50%); }
+/* the notice sits at the bottom of the screen, a message window over the game, which stays in view: no dim (the owner,
+   2026-12-19); the clear layer still holds the clicks until OK. It grows upward with its lines (announce.h). */
+#notice-dim { background-color: #00000000; }
+#notice { left: 6%; width: 88%; bottom: 16px; min-height: 84px; padding: 20px 30px 64px 30px; box-sizing: border-box; }
 #notice .question { position: relative; left: 0px; right: 0px; top: 0px; color: #fff3ba; }
 #notice .body { position: relative; left: 0px; right: 0px; top: 0px; margin-top: 18px; white-space: pre-line; line-height: 28px; }
-#notice-ok { position: absolute; right: 24px; bottom: 20px; width: 140px; }
+#notice-ok { position: absolute; right: 24px; bottom: 14px; width: 140px; }
 
 /* ---- a phone (body.phone, GameUi): every box about 1.6 times bigger, its words and buttons big enough for a thumb
    (the owner, 2026-12-05: "confirm dialog ... in the mobile is too small"). Still in the middle; fits a portrait 768. ---- */
@@ -37,7 +36,7 @@ body.phone #stairs .answers { left: 70px; bottom: 36px; }
 body.phone #stairs .answers .btn { width: 210px; margin-right: 40px; }
 body.phone #unlock { margin-left: -340px; margin-top: -150px; width: 680px; height: 300px; }
 body.phone #unlock-ok { right: 36px; bottom: 32px; width: 200px; }
-body.phone #notice { margin-left: -370px; width: 652px; min-height: 160px; padding: 40px 44px 120px 44px; }
+body.phone #notice { left: 3%; width: 94%; bottom: 24px; min-height: 150px; padding: 32px 44px 108px 44px; }
 body.phone #notice .question { left: 0px; right: 0px; top: 0px; }
 body.phone #notice .body { left: 0px; right: 0px; top: 0px; margin-top: 28px; line-height: 44px; }
-body.phone #notice-ok { right: 36px; bottom: 32px; width: 220px; }
+body.phone #notice-ok { right: 36px; bottom: 24px; width: 220px; }

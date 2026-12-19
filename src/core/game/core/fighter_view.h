@@ -42,6 +42,12 @@ public:
     virtual void f_Update(int l_iDtMs) = 0;
     // In the fighter's box (x, y, w, h: screen pixels), the feet at its bottom centre.
     virtual void f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Box) const = 0;
+    // A colour multiplied over the whole fighter (enemies.json "tint": a monster made from another's look, DQ-style; the
+    // owner, 2026-12-19). White = as drawn.
+    void f_SetTint(const glm::vec4& l_v4Tint) { m_v4Tint = l_v4Tint; }
+
+protected:
+    glm::vec4 m_v4Tint{1.0f};
 };
 
 // 2D: a character clip (+ a held clip at its hand) from .anim files, the anim editor's (CharacterRig).

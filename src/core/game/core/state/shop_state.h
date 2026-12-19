@@ -6,6 +6,8 @@
 #include <vector>
 #include <json.hpp>
 
+#include "store_build.h"
+
 // A store entry, parsed from data/store.json: which item of data/items.json it sells and how its
 // price grows. cost = the item's "price" * growth^purchases (growth 2 doubles it each time, 1 keeps it).
 struct sStoreItemDef {
@@ -13,6 +15,7 @@ struct sStoreItemDef {
     int m_iPrice = 2;             // the item's "price", copied when the store loads
     int m_iGrowth = 2;
     int m_iPurchases = 0;         // how many times already bought (drives the price growth)
+    toms::sStoreBuild m_oBuild;   // a weapon built from a material: locked until the bag has it (store.json "build")
     int f_LiveCost() const { int l_iC = m_iPrice; for (int l_iI = 0; l_iI < m_iPurchases; l_iI++) l_iC *= m_iGrowth; return l_iC; }
 };
 

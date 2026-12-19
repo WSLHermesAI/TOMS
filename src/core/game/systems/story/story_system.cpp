@@ -213,6 +213,7 @@ void toms::cStorySystem::f_RunDialogueAction(const nlohmann::json& l_jAction) {
         return;
     }
     if (l_strType == toms::story_action::g_pszRevealChest) { m_oFloorRules.f_RevealChest(l_jAction.value(toms::field::g_pszChest, std::string())); return; }   // data/chests.json
+    if (l_strType == toms::story_action::g_pszUnlockWeapon) { m_oBus.f_Publish(sWeaponBuildAsked{l_jAction.value(toms::field::g_pszWeapon, std::string())}); return; }   // store.json "build"
     if (l_strType == toms::story_action::g_pszOpenStore) { f_EndDialogue(); m_oBus.f_Publish(sStoreAsked{}); return; }   // a villager's shop (Pip's)
     if (l_strType == toms::story_action::g_pszOpenSmith) {   // the blacksmith's upgrades (docs/gameplay/30): the main screen's smith panel
         f_EndDialogue();

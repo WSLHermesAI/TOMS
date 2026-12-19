@@ -79,6 +79,7 @@ std::vector<toms::cSubscription> cGame::f_AnswerGame() {
 std::vector<toms::cSubscription> cGame::f_AnswerStory() {
     std::vector<toms::cSubscription> l_vS;
     l_vS.push_back(m_oBus.f_Listen<toms::sStoreAsked>([this](const toms::sStoreAsked&) { m_oUi.f_OpenStore(); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sWeaponBuildAsked>([this](const toms::sWeaponBuildAsked& l_oE) { m_oUi.f_UnlockStoreWeapon(l_oE.m_strWeapon); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sInGameMenuCloseAsked>([this](const toms::sInGameMenuCloseAsked&) { m_oUi.f_CloseInGameMenu(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sMainScreenAsked>([this](const toms::sMainScreenAsked& l_oE) { if (l_oE.m_bOpen) f_OpenMainScreen(); else f_CloseMainScreen(); }));
     return l_vS;

@@ -21,8 +21,10 @@ fought, then its picture.
 
 ## 2. The fights
 
-- **Each guard is its own fight**, one monster; its win pays as any win (gold, EXP, weapon EXP, a card), but **shows no
-  result screen** (the owner, 2026-11-22): its pay is a notice ("+6 gold · +7 EXP"), and the next fight starts at once.
+- **Each guard is its own fight**, one monster; its win **shows no result screen** (the owner, 2026-11-22), and the next
+  fight starts at once. Its weapon EXP, card and drops come at once, but **its gold and EXP wait**: the sequence pays them
+  **once, at the end**, added to the boss's, on the boss's result screen (the owner, 2026-12-19: "in the sequence battle
+  the exp and gold only calculate once in end of battle"; `sGauntlet::m_iGold`/`m_iExp`). A lost sequence pays nothing.
 - **The next fight**: the hero is back in his idle pose (not the win pose), and the 3D stage **travels** to the next
   monster's place (battle.json `"gauntlet"` `"step"`: [0, 0, -3.5] metres a fight, into the stage; `"travelMs"` 1500):
   the hero and the camera walk up to the monster, which waits at its own place; everything waits while they move. The
@@ -70,7 +72,7 @@ Down the left side of the battle screen, one block a fight, the boss's at the bo
 |---|---|---|---|
 | **Q122** A boss without its own list: guards from the floor's monsters (3 kinds), or no sequence until each boss has its list? | the floor's monsters (built) | keep it; write a list for the story bosses later |  |
 | **Q123** HP between the fights: kept as it is, or some back after each win? | kept (built) | kept: the sequence is the test; potions in the menu between fights later |  |
-| **Q124** Each guard pays as a normal win (gold, EXP, card)? | yes (built) | yes |  |
+| **Q124** Each guard pays as a normal win (gold, EXP, card)? | yes (built) | yes | **gold and EXP once, at the end of the sequence** (the owner, 2026-12-19; built) |
 | **Q125** A loss: start again from the first guard, or from the fight lost? | from the first guard (built) | from the first guard |  |
 | **Q126** The guards waiting further on: show them standing in the distance, or only on the ladder? | — | — | **in the distance, as dark shapes** (the owner, 2026-11-22) |
 

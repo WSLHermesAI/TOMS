@@ -27,7 +27,8 @@
     "Y": "key:yellow",
     "y": "door:yellow",
     "A": "monster:thorn_boar",
-    "C": "npc:cartographer"
+    "C": "npc:cartographer",
+    "g": "monster:masked_cutpurse"
   },
   "tiles": [
     "########################",
@@ -47,7 +48,7 @@
     "#.A..A#.Ey.F...#.U#.a###",
     "####..#..#..#..####..###",
     "#........#..#........###",
-    "#....A..N#C.#.H..H...###",
+    "#....A..N#C.#.H..H..g###",
     "########################"
   ],
   "story_note": {
@@ -119,7 +120,10 @@
       "uid": "o17"
     },
     "20,17": {
-      "uid": "o18"
+      "uid": "o18",
+      "events": [
+        "SwordBuildMonsterDiedEvent"
+      ]
     }
   },
   "theme": "forest"

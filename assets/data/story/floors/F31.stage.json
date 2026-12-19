@@ -26,11 +26,12 @@
     "Y": "key:yellow",
     "y": "door:yellow",
     "A": "monster:shadow_assassin",
-    "C": "monster:ghost_maiden"
+    "C": "monster:ghost_maiden",
+    "g": "monster:usurper_maul"
   },
   "tiles": [
     "######################################",
-    "#..#..#..#.....#..#...........#.....##",
+    "#..#..#..#.....#..#...........#....g##",
     "#.a#.d#.d#.h..h#..#.H..H......#.....##",
     "#..#..#..#..#..#..#..####..####..#####",
     "#...........#..#.....#..#...........##",
@@ -169,6 +170,12 @@
     },
     "23,23": {
       "uid": "o33"
+    },
+    "35,1": {
+      "uid": "o34",
+      "events": [
+        "GreatswordBuildMonsterDiedEvent"
+      ]
     }
   },
   "theme": "shadow"

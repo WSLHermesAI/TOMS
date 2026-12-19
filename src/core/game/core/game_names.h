@@ -247,6 +247,7 @@ inline constexpr const char g_pszHeal[]              = "heal";
 inline constexpr const char g_pszRestoreMp[]         = "restoreMp";   // MP full again, for its "cost" in gold (docs/gameplay/33 §2)
 inline constexpr const char g_pszOpenSmith[]         = "openSmith";   // the smith's weapon upgrades (docs/gameplay/30)
 inline constexpr const char g_pszRevealChest[]      = "revealChest";   // a chest appears on its floor: a sound and a dialog (data/chests.json)
+inline constexpr const char g_pszUnlockWeapon[]     = "unlockWeapon";  // the store can build a weapon: its material into the bag, a dialog (store_build.h)
 }  // namespace story_action
 
 // A chapter beat's kind (story/chapters/*.json "beats" "kind").

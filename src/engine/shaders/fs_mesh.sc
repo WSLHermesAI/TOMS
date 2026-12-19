@@ -378,6 +378,8 @@ void main()
 
     vec3 emissive = u_emissiveCutoff.rgb;
     if (u_texSet2.x > 0.5) emissive *= texture2D(s_emissive, uvFor(v_texcoord0, u_texSet2.x)).rgb;
+    // a sprite's glow (its own picture) takes its colour too, so a tinted sprite stays tinted (enemies.json "tint")
+    if (u_fogKind.x > 0.5) emissive *= v_color0.rgb;
     color += emissive;
 
     // Debug views.

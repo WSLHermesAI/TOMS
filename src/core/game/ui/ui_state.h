@@ -327,6 +327,7 @@ struct sUiStoreTab { std::string m_strLabel; bool m_bActive = false; };
 struct sUiStoreItem {
     std::string m_strIcon, m_strName, m_strDesc, m_strEffect, m_strStatus, m_strPrice;   // icon: a sprite name (_atlas.rcss)
     bool m_bSelected = false, m_bEquipped = false;
+    bool m_bLocked = false;   // a weapon built from a material not got yet (store_build.h)
 };
 
 struct sUiStore {
