@@ -992,6 +992,12 @@
    "atlas/monster_vorkath.webp",
    "sfx/enemy_attack.ogg"
   ],
+  "foe/dune_seer": [
+   "anim/monster_sphinxie.anim",
+   "atlas/monster_sphinxie.atlas",
+   "atlas/monster_sphinxie.webp",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/ember_wolf": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1148,6 +1154,12 @@
   "foe/mammoth": [
    "sfx/enemy_attack.ogg"
   ],
+  "foe/masked_cutpurse": [
+   "anim/monster_hexwhisker.anim",
+   "atlas/monster_hexwhisker.atlas",
+   "atlas/monster_hexwhisker.webp",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/minotaur": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1178,6 +1190,12 @@
    "atlas/monster_critters.webp",
    "sfx/enemy_attack.ogg"
   ],
+  "foe/night_mirage": [
+   "anim/monster_chronoknight.anim",
+   "atlas/monster_chronoknight.atlas",
+   "atlas/monster_chronoknight.webp",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/ore_golem": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1194,6 +1212,12 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/rock_crab": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/rustjaw_warden": [
+   "anim/monster_gearjaw.anim",
+   "atlas/monster_gearjaw.atlas",
+   "atlas/monster_gearjaw.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/salamander": [
@@ -1268,6 +1292,12 @@
    "atlas/monster_thornveil.webp",
    "sfx/enemy_attack.ogg"
   ],
+  "foe/tithemaw": [
+   "anim/monster_hoardmaw.anim",
+   "atlas/monster_hoardmaw.atlas",
+   "atlas/monster_hoardmaw.webp",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/toadstool": [
    "sfx/enemy_attack.ogg"
   ],
@@ -1284,6 +1314,12 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/twin_golem": [
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/usurper_maul": [
+   "anim/monster_cragmaul.anim",
+   "atlas/monster_cragmaul.atlas",
+   "atlas/monster_cragmaul.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/vampire_bat": [
@@ -1485,5 +1521,5 @@
    "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc8x8.ktxz"
   }
  },
- "version": 34
+ "version": 35
 }
