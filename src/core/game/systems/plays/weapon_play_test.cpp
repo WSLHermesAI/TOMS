@@ -114,7 +114,21 @@ int main() {
         const nlohmann::json l_jT = nlohmann::json::parse(l_oF, nullptr, false), l_jItems = nlohmann::json::parse(l_oI, nullptr, false);
         const sWeaponPlayTable l_oWp = f_LoadWeaponPlay("data/weapon_play.json");
         const nlohmann::json l_jList = l_jT.is_object() ? l_jT.value("weapons", nlohmann::json::array()) : nlohmann::json::array();
-        CHECK(l_jList.size() >= 5, "the trial offers the bow, sword, staff, memory blade and long bow");
+        int l_iOffered = 0;
+        for (const auto& l_jW : l_jList) l_iOffered += l_jW.value("offered", true) ? 1 : 0;
+        CHECK(l_iOffered >= 3, "the trial offers the bow, the wand and the twin daggers");
+        std::ifstream l_oS("data/store.json");   // the owner, 2026-12-19: a weapon the store builds from a material is not a start weapon
+        const nlohmann::json l_jStore = nlohmann::json::parse(l_oS, nullptr, false);
+        std::set<std::string> l_setBuilt;
+        if (l_jStore.is_object())
+            for (const auto& l_jE : l_jStore.value("items", nlohmann::json::array()))
+                if (l_jE.is_object() && l_jE.contains("build")) l_setBuilt.insert(l_jE.value("item", std::string()));
+        CHECK(!l_setBuilt.empty(), "store.json builds some weapons from a material");
+        for (const auto& l_jW : l_jList)
+            if (l_jW.value("offered", true) && l_setBuilt.count(l_jW.value("id", std::string()))) {
+                std::printf("FAIL: weapon_trial.json offers \"%s\", which the store builds from a material\n", l_jW.value("id", std::string()).c_str());
+                g_iFail++;
+            }
         for (const auto& l_jW : l_jList) {
             const std::string l_strId = l_jW.value("id", std::string());
             const nlohmann::json& l_jIt = l_jItems.contains("items") ? l_jItems["items"] : l_jItems;

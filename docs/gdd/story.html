@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Story</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li class="here"><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#premise"><span class="en">Premise</span><span class="zh">前提</span></a></li>
+<li><a href="#cast"><span class="en">The cast</span><span class="zh">角色</span></a></li>
+<li><a href="#chapters"><span class="en">Seven chapters</span><span class="zh">七章</span></a></li>
+<li><a href="#endings"><span class="en">Endings</span><span class="zh">結局</span></a></li>
+<li><a href="#quests"><span class="en">Quests</span><span class="zh">任務</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Story</span><span class="zh">故事</span></h1>
+<h2 id="premise"><span class="en">Premise</span><span class="zh">前提</span></h2>
+<p><span class="en">Leo, an orphan, lives happily with the farmer couple who raised him. One night masked soldiers, <b>the Collectors</b>, burn the village and carry his parents and half the villagers up the <b>Sorcerer's Tower</b>. Leo wakes among fallen monsters: something in him woke up. He is the last of the <b>Godborn</b>, who take in the power of what they defeat (the monster cards). Princess <b>Liora</b>, held at the top, holds the key to the <b>Star of Peace</b>, which the Sorcerer King <b>Vorkath</b> sealed to hold back an old god that wants a Godborn body.</span><span class="zh">孤兒李奧和撫養他的農夫夫婦過著快樂的日子。某天夜裡，戴面具的士兵<b>「收集者」</b>燒了村莊，把他的父母和一半的村民抓上<b>巫師之塔</b>。李奧在倒下的怪物之間醒來：他體內有什麼覺醒了。他是<b>神裔</b>的最後一人，能吸收打倒之物的力量（怪物卡片）。被囚在塔頂的公主<b>莉歐拉</b>握有<b>安穩之星</b>的鑰匙；巫師王<b>沃卡司</b>封印了那顆星，為的是擋住一個想要神裔身體的古神。</span></p>
+<div class="note"><span class="en">Tone: the main plot is sincere (family, loss, revenge or mercy); the comedy comes from the cast and the side quests.</span><span class="zh">基調：主線是真誠的（家人、失去、復仇或寬恕）；喜劇來自角色和支線任務。</span></div>
+<h2 id="cast"><span class="en">The cast</span><span class="zh">角色</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Who</span><span class="zh">角色</span></th><th><span class="en">Role</span><span class="zh">定位</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Leo</span><span class="zh">李奧</span></td><td><span class="en">the hero; stubborn, funny, always hungry</span><span class="zh">主角；固執、好笑、永遠肚子餓</span></td></tr>
+<tr><td><span class="en">The farmer and his wife</span><span class="zh">農夫夫婦</span></td><td><span class="en">his adoptive parents; taken in chapter 1, found in chapter 6</span><span class="zh">他的養父母；第 1 章被抓走，第 6 章找到</span></td></tr>
+<tr><td><span class="en">Princess Liora</span><span class="zh">莉歐拉公主</span></td><td><span class="en">held at the top; her power sealed; the key to the Star</span><span class="zh">被囚在塔頂；力量被封印；安穩之星的鑰匙</span></td></tr>
+<tr><td><span class="en">Kai</span><span class="zh">凱</span></td><td><span class="en">a royal knight sent to contain him; a rival, then the closest friend</span><span class="zh">奉命看管他的王國騎士；先是對手，後成摯友</span></td></tr>
+<tr><td><span class="en">Pip</span><span class="zh">皮普</span></td><td><span class="en">a greedy little monster merchant; runs the shop and the comic quests</span><span class="zh">貪財的小怪物商人；經營商店和搞笑任務</span></td></tr>
+<tr><td><span class="en">Grey Mask (Bran)</span><span class="zh">灰面具（布蘭）</span></td><td><span class="en">the Collectors' captain who burned the village: the revenge target</span><span class="zh">燒掉村莊的收集者隊長：復仇的對象</span></td></tr>
+<tr><td><span class="en">Vorkath</span><span class="zh">沃卡司</span></td><td><span class="en">the Sorcerer King; the enemy at first, more complicated later</span><span class="zh">巫師王；起初是敵人，後來更複雜</span></td></tr>
+</tbody></table></div>
+<h2 id="chapters"><span class="en">Seven chapters</span><span class="zh">七章</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">#</span><span class="zh">#</span></th><th><span class="en">Chapter</span><span class="zh">章節</span></th><th><span class="en">Floors</span><span class="zh">樓層</span></th><th><span class="en">What happens</span><span class="zh">內容</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span class="en">The Burning Village</span><span class="zh">燃燒的村莊</span></td><td>F01–F05</td><td><span class="en">the raid, the parents taken, his power wakes; the tutorial; first boss</span><span class="zh">夜襲、父母被抓、力量覺醒；教學；第一個頭目</span></td></tr>
+<tr><td>2</td><td><span class="en">The Forest Path</span><span class="zh">森林小徑</span></td><td>F06–F10</td><td><span class="en">Kai comes to arrest him, Pip sells swords; the mother's scarf</span><span class="zh">凱來逮捕他、皮普賣劍；母親的圍巾</span></td></tr>
+<tr><td>3</td><td><span class="en">The Gate of Lies</span><span class="zh">謊言之門</span></td><td>F11–F15</td><td><span class="en">the Collectors' ledger of children; a letter from Liora</span><span class="zh">收集者的孩童名冊；莉歐拉的信</span></td></tr>
+<tr><td>4</td><td><span class="en">The Buried Ones</span><span class="zh">被埋葬者</span></td><td>F16–F20</td><td><span class="en">old monsters recognise a Godborn; why his parents hid him</span><span class="zh">古老的怪物認出神裔；父母為何藏起他</span></td></tr>
+<tr><td>5</td><td><span class="en">The Collectors' Barracks</span><span class="zh">收集者兵營</span></td><td>F21–F25</td><td><span class="en">Grey Mask at last; the big choice: revenge or mercy</span><span class="zh">終於見到灰面具；重大抉擇：復仇或寬恕</span></td></tr>
+<tr><td>6</td><td><span class="en">The Sanctum</span><span class="zh">聖所</span></td><td>F26–F30</td><td><span class="en">his parents found; Liora's true power</span><span class="zh">找到父母；莉歐拉真正的力量</span></td></tr>
+<tr><td>7</td><td><span class="en">The Final Choice</span><span class="zh">最終抉擇</span></td><td>F31–F35</td><td><span class="en">Vorkath, the old god, the Star and his own power</span><span class="zh">沃卡司、古神、安穩之星和他自己的力量</span></td></tr>
+</tbody></table></div>
+<p><span class="en">Floors past F35 are challenge floors (more HP and ATK, more gold and crystals) and the old acts; their bosses are placed by strength.</span><span class="zh">F35 之後是挑戰樓層（HP 和攻擊更高，金幣和水晶更多）和舊的章節；那些頭目依強度安排。</span></p>
+<h2 id="endings"><span class="en">Endings</span><span class="zh">結局</span></h2>
+<p><span class="en">Three counters follow the choices: <b>mercy</b>, <b>vengeance</b> and <b>trust</b>. At the Star (F35) the first ending whose conditions hold is shown:</span><span class="zh">三個計數器記錄選擇：<b>寬恕</b>、<b>復仇</b>和<b>信任</b>。在安穩之星（F35），第一個條件成立的結局會出現：</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Ending</span><span class="zh">結局</span></th><th><span class="en">When</span><span class="zh">條件</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">The God</span><span class="zh">神</span></td><td><span class="en">the power taken (on the last stairs or at the Star)</span><span class="zh">取走了力量（最後的樓梯或安穩之星）</span></td></tr>
+<tr><td><span class="en">Everyone Home (secret)</span><span class="zh">全員回家（隱藏）</span></td><td><span class="en">the Star lit, everyone saved, every side story done, mercy 4+</span><span class="zh">點亮安穩之星、所有人獲救、所有支線完成、寬恕 4 以上</span></td></tr>
+<tr><td><span class="en">The Avenger</span><span class="zh">復仇者</span></td><td><span class="en">Grey Mask killed, or vengeance 4+</span><span class="zh">殺了灰面具，或復仇 4 以上</span></td></tr>
+<tr><td><span class="en">Home</span><span class="zh">回家</span></td><td><span class="en">otherwise (the good ending)</span><span class="zh">其他情況（好結局）</span></td></tr>
+</tbody></table></div>
+<h2 id="quests"><span class="en">Quests</span><span class="zh">任務</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Quest</span><span class="zh">任務</span></th><th><span class="en">Id</span><span class="zh">Id</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Golem Slayer</span><span class="zh">石巨人退治</span></td><td><code>m_golem_slayer</code></td></tr>
+<tr><td><span class="en">Daily Slime Bounty</span><span class="zh">史萊姆懸賞（每日）</span></td><td><code>m_daily_slime_bounty</code></td></tr>
+<tr><td><span class="en">Catch the Treasure Imp</span><span class="zh">抓住寶箱小妖</span></td><td><code>m_treasure_imp</code></td></tr>
+<tr><td><span class="en">Wraith Purge</span><span class="zh">驅除怨靈</span></td><td><code>m_wraith_purge</code></td></tr>
+<tr><td><span class="en">Bring the Baker Home</span><span class="zh">找回麵包師</span></td><td><code>m_rescue_baker</code></td></tr>
+<tr><td><span class="en">Bring Mom and Dad Home</span><span class="zh">把爹娘帶回家</span></td><td><code>m_main_parents</code></td></tr>
+<tr><td><span class="en">The Weapon Master&#x27;s Whetstone</span><span class="zh">武師的磨刀石</span></td><td><code>m_c1_whetstone</code></td></tr>
+<tr><td><span class="en">Kai&#x27;s Test: Three Wolves</span><span class="zh">凱的試煉：三隻狼</span></td><td><code>m_c2_wolves</code></td></tr>
+<tr><td><span class="en">The Ledger of Children</span><span class="zh">孩子的名冊</span></td><td><code>m_c3_ledger</code></td></tr>
+<tr><td><span class="en">The Wyrm&#x27;s Test</span><span class="zh">石龍的試煉</span></td><td><code>m_c4_wyrm</code></td></tr>
+<tr><td><span class="en">Liora&#x27;s Mirror</span><span class="zh">莉歐拉的鏡子</span></td><td><code>m_c6_mirrors</code></td></tr>
+</tbody></table></div>
+<div class="see"><span class="en">See also:</span><span class="zh">另見：</span> <a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a> · <a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></div>
+<p><span class="en">Source: <a class="doc" href="../gameplay/23_STORY_REVAMP.md">docs/gameplay/23</a></span><span class="zh">來源：<a class="doc" href="../gameplay/zh_TW/23_STORY_REVAMP.md">docs/gameplay/23</a></span></p>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

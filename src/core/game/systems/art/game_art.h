@@ -7,7 +7,7 @@
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 
 #include <functional>
-#include <memory>
+#include <memory> 
 #include <string>
 
 namespace toms {

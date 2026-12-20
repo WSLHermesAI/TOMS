@@ -25,6 +25,8 @@ namespace res { class cAnimRes; }
 struct sFighterLook {
     std::string m_strRender = "2d";           // "2d" | "3d"
     std::string m_strCharacter, m_strHeld;    // 2d: the .anim files (paths under assets/media)
+    std::string m_strHeldFar;                 // 2d: a second weapon, at the character's hand_far (behind it)
+    std::string m_strSet;                     // 2d: an .animset naming the three above (anim_set.h); wins over them
     std::string m_strModel;                   // 3d: the .glb
     bool f_Is3d() const { return m_strRender == "3d"; }
 };
@@ -58,7 +60,7 @@ public:
     // monsters' instead fill the box with their sprite's longer side (l_bBoxSide).
     using Fit = std::function<anim::sClip(const anim::sClip&)>;
     cAnimFighterView(std::shared_ptr<res::cAnimRes> l_spCharacter, std::shared_ptr<res::cAnimRes> l_spHeld, Fit l_fnFit,
-                    float l_fUnitsTall, bool l_bBoxSide = false);
+                    float l_fUnitsTall, bool l_bBoxSide = false, std::shared_ptr<res::cAnimRes> l_spHeldFar = nullptr);
     bool f_Has(const std::string& l_strClip) const override;
     bool f_Play(const std::string& l_strClip, bool l_bRestart) override;
     void f_Stop() override;
@@ -68,7 +70,7 @@ public:
     void f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Box) const override;
 
 private:
-    std::shared_ptr<res::cAnimRes> m_spCharacter, m_spHeld;
+    std::shared_ptr<res::cAnimRes> m_spCharacter, m_spHeld, m_spHeldFar;
     Fit m_fnFit;
     float m_fUnits;
     bool m_bBoxSide;

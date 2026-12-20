@@ -344,6 +344,47 @@ archer
 - **Tested:** `unit.anim_character_test` (fitting every `player*` sprite; the held clip drawn at the hand and following
   its keys); CTest `anim.check_archer`; the editor self test previews the knight girl; the three scenarios.
 
+### Animation sets: a character and its weapons (2026-12-20)
+
+The owner (2026-12-20): "the hero is the same with every weapon; the weapon is not bound to the character: import the
+character and the weapon in the anim editor and make them one animation set". A set is a small file that names the
+files, which stay apart:
+
+```
+assets/media/anim/sets/sword.animset         {"version": 1, "character": "../hero_swing.anim", "held": "../weapons/sword.anim"}
+assets/media/anim/sets/twin_daggers.animset  ... "heldFar": "../weapons/twin_daggers.anim"   (a blade in each hand)
+```
+
+- **character:** the body's moves, with two empty nodes: `hand` (the near fist) and `hand_far` (the far fist), turned per
+  pose to the weapon's angle. **held:** a weapon, drawn at `hand`, in front of the body. **heldFar:** a second weapon,
+  drawn at `hand_far`, *behind* the body. Paths are relative to the .animset (`anim_set.h`: `f_ParseAnimSet`,
+  `f_Resolved`, `f_RelativeTo`).
+- **Clips:** the character's clip of the state plays; each weapon plays its clip of the same name, else its `idle` (a
+  weapon of one picture has only that, and the hand moves it). The character's clip decides when the attack ends
+  (`cCharacterRig::f_Finished`).
+- **In the game:** `items.json` `"battleAnim": {"set": "anim/sets/<id>.animset"}` (wins over `character` / `held`;
+  `"heldFar"` alone works too). `cGameArt::f_MakeFighterView` reads it; the battle and the walk view use it.
+- **In the anim editor:** **File > Animation Set**: Open Set, Save Set (As), Close Set; Import Character, Import Weapon,
+  Import Far-Hand Weapon; **Edit Character / Edit Weapon / Edit Far-Hand Weapon** (the file edited; the others are drawn
+  around it as the game draws them: editing a weapon, the character is placed so that its hand holds it). File > Open
+  also takes an .animset, and so does `anim_editor x.animset`. Each file is saved on its own (File > Save); the set file
+  only by Save Set. `anim_editor --headless set x.animset` checks a set: its files, `hand` / `hand_far` in every
+  character clip, each weapon's idle and atlases (`AnimSetView.h`, `AnimSetMenu.h`).
+- **A change of clip blends** (2026-12-20): the rig (`cCharacterRig`, all three files) goes from where the clip before
+  left each node to the new clip over 0.1 s (`g_fRigBlendSeconds`; `f_SetBlendSeconds(0)`: jumps), eased. Each node's
+  position and scale are mixed; its turn *on the screen* (its rotation plus its parents') goes the short way, so joints
+  going opposite ways round never spin a held weapon (`cPoseCache::f_BlendFrom`, `cAnimPlayer::f_Play(clip, seconds)`).
+  Sprite changes (a new painting) still happen at once: only bones blend.
+- **Watched in the game's own drawing:** `toms_game --anim=assets/media/anim/sets/sword.animset#charge,attack,idle`
+  plays the set's character with its weapons, each clip in turn (blended), drawn large on the right; with
+  `--record=<folder> --frames=<n> --fixed-dt=16` the frames are saved from a hidden window.
+- **Made by** `tools/art/make_hero_set.py` (docs/engine/20 §6): the one hero, his moves by kind of weapon
+  (`hero_swing`, `hero_cast`, `hero_shoot`), the nine weapons (`anim/weapons/<id>.anim`, `atlas/weapon_<id>.atlas`) and
+  their sets.
+- **Tested:** `unit.anim_set_test` (the file, the two-handed rig, every shipped set), `anim.check_set_<id>` (each set,
+  headless), the editor self test (open a set, edit its weapon), `tools.file_plan` (the web's download list follows a
+  set to its files).
+
 ### Monsters in battle
 
 The monster on the battle screen moves with the fight: it breathes while it waits, lunges when it attacks, flinches when

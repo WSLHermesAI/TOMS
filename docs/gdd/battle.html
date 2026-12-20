@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Battle</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li class="here"><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#loop"><span class="en">One fight</span><span class="zh">一場戰鬥</span></a></li>
+<li><a href="#screen"><span class="en">The screen</span><span class="zh">畫面</span></a></li>
+<li><a href="#attack"><span class="en">Attacking</span><span class="zh">攻擊</span></a></li>
+<li><a href="#defend"><span class="en">A monster attacks</span><span class="zh">怪物攻擊</span></a></li>
+<li><a href="#break"><span class="en">Break and chain</span><span class="zh">破防與連鎖</span></a></li>
+<li><a href="#special"><span class="en">Special attacks</span><span class="zh">絕招</span></a></li>
+<li><a href="#skills"><span class="en">Skills, spells, items</span><span class="zh">技能、魔法、道具</span></a></li>
+<li><a href="#end"><span class="en">Winning and losing</span><span class="zh">勝利與失敗</span></a></li>
+<li><a href="#grade"><span class="en">The grade</span><span class="zh">評價</span></a></li>
+<li><a href="#numbers"><span class="en">The numbers</span><span class="zh">數值</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Battle</span><span class="zh">戰鬥</span></h1>
+<h2 id="loop"><span class="en">One fight</span><span class="zh">一場戰鬥</span></h2>
+<div class="loop"><span class="step"><span class="en">Read the monster</span><span class="zh">看懂怪物</span></span><span class="arr">→</span><span class="step"><span class="en">Answer its attack</span><span class="zh">回應攻擊</span></span><span class="arr">→</span><span class="step"><span class="en">Play your weapon</span><span class="zh">操作武器</span></span><span class="arr">→</span><span class="step"><span class="en">Break it</span><span class="zh">破防</span></span><span class="arr">→</span><span class="step"><span class="en">Ultimate</span><span class="zh">絕招</span></span><span class="arr">→</span><span class="step"><span class="en">Reward</span><span class="zh">獎勵</span></span></div>
+<p><span class="en">A fight is real time. Each monster has its own clock (its attack interval) and power bar; the hero attacks whenever his stamina allows. A normal fight takes 20–40 s; a boss 60–120 s.</span><span class="zh">戰鬥是即時的。每隻怪物有自己的時鐘（攻擊間隔）和力量條；主角只要體力夠就能攻擊。一般戰鬥 20–40 秒；頭目 60–120 秒。</span></p>
+<figure><img src="../../tests/golden/battle_3d.png" alt="A 3D battle (a test picture)" class="shot" title="" loading="lazy"><figcaption><span class="en">A 3D battle (a test picture)</span><span class="zh">3D 戰鬥（測試畫面）</span></figcaption></figure>
+<h2 id="screen"><span class="en">The screen</span><span class="zh">畫面</span></h2>
+<ul>
+<li><span class="en">The monsters stand on a 3D stage, each with its HP and its power bar; the next move shows over it.</span><span class="zh">怪物站在 3D 舞台上，每隻都有 HP 和力量條；下一招顯示在牠頭上。</span></li>
+<li><span class="en">The hero at the front; his HP, MP and stamina; the attack and guard buttons at the bottom right.</span><span class="zh">主角在前方；他的 HP、MP 和體力；右下角是攻擊和防禦按鈕。</span></li>
+<li><span class="en">The Skills button opens the hero's skills (the weapon's moves, its ultimate first); while it is open no monster attacks, but the bars keep filling.</span><span class="zh">「技能」按鈕打開主角的技能（武器的招式，絕招在最前）；打開時怪物不會攻擊，但力量條繼續累積。</span></li>
+<li><span class="en">Owned weapons show as switch icons.</span><span class="zh">擁有的武器顯示為切換圖示。</span></li>
+</ul>
+<h2 id="attack"><span class="en">Attacking</span><span class="zh">攻擊</span></h2>
+<p><span class="en">An attack costs 40 stamina (of 100; 30 back a second), a guard 20. Waiting before an attack fills the <b>charge</b>; a full charge speeds the play and adds damage. Then the weapon's own play runs (see <a href="weapons.html">Weapons</a>): how well it is played gives its <b>result</b> (perfect, great, hit, miss) and the damage (see <a href="damage.html">Damage</a>).</span><span class="zh">攻擊花 40 體力（最多 100；每秒回 30），防禦花 20。攻擊前等待會累積<b>蓄力</b>；蓄滿讓操作更快、傷害更高。接著是武器自己的操作（見<a href="weapons.html">武器</a>）：操作得多好決定<b>結果</b>（完美、很好、命中、失誤）和傷害（見<a href="damage.html">傷害</a>）。</span></p>
+<h2 id="defend"><span class="en">A monster attacks</span><span class="zh">怪物攻擊</span></h2>
+<p><span class="en">Every monster attack is a short <b>attack moment</b>: the camera comes in, the move's instruction shows (guard, a dodge direction, taps, a shape, danger cells to leave), the player answers, then the result. While the camera is close the hero cannot attack.</span><span class="zh">每次怪物攻擊都是一個短暫的<b>攻擊時刻</b>：鏡頭拉近、顯示這招的指示（防禦、閃避方向、點擊、圖形、要離開的危險格），玩家回應，然後是結果。鏡頭拉近時主角不能攻擊。</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Answer</span><span class="zh">回應</span></th><th><span class="en">When</span><span class="zh">時機</span></th><th><span class="en">Effect</span><span class="zh">效果</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Guard (block)</span><span class="zh">防禦（格擋）</span></td><td><span class="en">while its "!" shows (500 ms)</span><span class="zh">在「!」出現時（500 毫秒）</span></td><td><span class="en">takes 70% off</span><span class="zh">減少 70% 傷害</span></td></tr>
+<tr><td><span class="en">Parry</span><span class="zh">招架</span></td><td><span class="en">the last 160 ms before the hit</span><span class="zh">命中前最後 160 毫秒</span></td><td><span class="en">no damage; a heavy blow is turned back: the monster is stunned and takes more</span><span class="zh">無傷害；重擊被彈回：怪物暈眩並受到更多傷害</span></td></tr>
+<tr><td><span class="en">Dodge</span><span class="zh">閃避</span></td><td><span class="en">swipe the way shown, in its time</span><span class="zh">在時間內往指示的方向滑</span></td><td><span class="en">no damage</span><span class="zh">無傷害</span></td></tr>
+<tr><td><span class="en">Danger cells</span><span class="zh">危險格</span></td><td><span class="en">a boss's special: tap out of the lit cells</span><span class="zh">頭目必殺技：點離亮起的格子</span></td><td><span class="en">no damage when out</span><span class="zh">離開就無傷害</span></td></tr>
+<tr><td><span class="en">Nothing</span><span class="zh">沒有回應</span></td><td>-</td><td><span class="en">the full hit</span><span class="zh">受到全部傷害</span></td></tr>
+</tbody></table></div>
+<p><span class="en">A guard only halves a spell. Some attacks show "can't dodge": only a guard works.</span><span class="zh">防禦對魔法只能減半。有些攻擊顯示「無法閃避」：只能防禦。</span></p>
+<h2 id="break"><span class="en">Break and chain</span><span class="zh">破防與連鎖</span></h2>
+<ul>
+<li><span class="en"><b>Break:</b> hits and parries fill a monster's break gauge (8 points). Full: it is stunned for 3.0 s and takes ×1.5 damage.</span><span class="zh"><b>破防：</b>命中和招架累積怪物的破防條（8 點）。滿了：牠暈眩 3.0 秒，受到 ×1.5 傷害。</span></li>
+<li><span class="en"><b>Parry stun:</b> 1.5 s, ×2.0 damage.</span><span class="zh"><b>招架暈眩：</b>1.5 秒，×2.0 傷害。</span></li>
+<li><span class="en"><b>Chain:</b> each perfect in a row adds 10% damage (up to 10 in a row); a miss resets it.</span><span class="zh"><b>連鎖：</b>每次連續完美增加 10% 傷害（最多連續 10 次）；失誤歸零。</span></li>
+</ul>
+<h2 id="special"><span class="en">Special attacks</span><span class="zh">絕招</span></h2>
+<p><span class="en">Hits fill the hero's super charge (3 points). Full, the weapon's <b>ultimate</b> is ready. Every special attack, the hero's and the monsters', plays the same rundown:</span><span class="zh">命中會累積主角的必殺能量（3 點）。滿了就能用武器的<b>絕招</b>。每個絕招，不論主角或怪物的，都照同樣的流程：</span></p>
+<ol>
+<li><span class="en"><b>The play:</b> the player's input, or the monster's power-up while the player dodges or guards.</span><span class="zh"><b>操作：</b>玩家的輸入，或怪物蓄力時玩家閃避或防禦。</span></li>
+<li><span class="en"><b>The introduction (1.7 s):</b> the whole fight waits; the camera comes low and close on the attacker; a banner slides in ("絕招發動！" for the hero, "必殺技！" for a monster) with the attack's name.</span><span class="zh"><b>介紹（1.7 秒）：</b>整場戰鬥暫停；鏡頭低角度拉近攻擊者；橫幅滑入（主角「絕招發動！」，怪物「必殺技！」）並打出招式名稱。</span></li>
+<li><span class="en"><b>The attack:</b> its animation, effects and hits.</span><span class="zh"><b>攻擊：</b>動畫、特效和命中。</span></li>
+</ol>
+<p><span class="en">An ultimate deals ×2 damage, ×4 on a broken monster.</span><span class="zh">絕招造成 ×2 傷害，對破防的怪物 ×4。</span></p>
+<h2 id="skills"><span class="en">Skills, spells, items</span><span class="zh">技能、魔法、道具</span></h2>
+<ul>
+<li><span class="en">Skills: the weapon's moves and its ultimate (the Skills list).</span><span class="zh">技能：武器的招式和絕招（技能清單）。</span></li>
+<li><span class="en">Spells: draw the element's sign; see <a href="magic.html">Magic</a>.</span><span class="zh">魔法：畫出元素的符號；見<a href="magic.html">魔法</a>。</span></li>
+<li><span class="en">Items: potions in battle.</span><span class="zh">道具：戰鬥中使用藥水。</span></li>
+</ul>
+<h2 id="end"><span class="en">Winning and losing</span><span class="zh">勝利與失敗</span></h2>
+<ul>
+<li><span class="en">Win: gold, EXP, weapon EXP; a monster's card on its first win; its drops by chance.</span><span class="zh">勝利：金幣、經驗、武器經驗；第一次打倒時得到怪物卡片；機率掉落物品。</span></li>
+<li><span class="en">Lose: back to the floor's start, or out of the tower (the run's score).</span><span class="zh">失敗：回到樓層起點，或離開高塔（結算分數）。</span></li>
+<li><span class="en">A monster linked to an event fires it after the battle (a chest revealed, a weapon unlocked).</span><span class="zh">連結事件的怪物在戰鬥後觸發事件（寶箱出現、武器解鎖）。</span></li>
+</ul>
+<h2 id="grade"><span class="en">The grade</span><span class="zh">評價</span></h2>
+<p><span class="en">Each win gets a grade from its time (par 25 s), the damage taken, perfects and the chain: S from 95, A from 75, B from 55. An S pays 20% more gold and a better chance of the card.</span><span class="zh">每場勝利依時間（標準 25 秒）、受到的傷害、完美次數和連鎖給評價：S 從 95、A 從 75、B 從 55。S 多給 20% 金幣，卡片機率更高。</span></p>
+<h2 id="numbers"><span class="en">The numbers</span><span class="zh">數值</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">battle.json</span><span class="zh">battle.json</span></th><th><span class="en">Value</span><span class="zh">數值</span></th></tr></thead>
+<tbody>
+<tr><td><code>bar_slow_speed_scale</code></td><td>0.5</td></tr>
+<tr><td><code>bar_fast_speed_scale</code></td><td>10</td></tr>
+<tr><td><code>bar_cooldown_ms</code></td><td>1000</td></tr>
+<tr><td><code>attack_pause_ms</code></td><td>450</td></tr>
+<tr><td><code>hit_number_delay_ms</code></td><td>180</td></tr>
+<tr><td><code>superPoints</code></td><td>3</td></tr>
+<tr><td><code>combo_holds_monsters</code></td><td>False</td></tr>
+<tr><td><code>combo_runs_through_attacks</code></td><td>True</td></tr>
+<tr><td><code>attack_holds_foe_fire</code></td><td>True</td></tr>
+<tr><td><code>pace</code></td><td>cooldown</td></tr>
+<tr><td><code>bossOpensWithSpecial</code></td><td>True</td></tr>
+<tr><td><code>openerMs</code></td><td>200</td></tr>
+<tr><td><code>attackGapScale</code></td><td>2.0</td></tr>
+</tbody></table></div>
+<div class="see"><span class="en">See also:</span><span class="zh">另見：</span> <a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a> · <a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a> · <a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></div>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

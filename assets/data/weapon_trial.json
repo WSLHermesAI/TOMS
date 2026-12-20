@@ -5,7 +5,8 @@
     "id: the weapon (items.json, weapon_play.json). label: its choice in the weapon master's dialogue (weapon_master.json's",
     "{\"weaponTrial\": true} becomes one choice per weapon here). about: its line when the master tells you about them (his node's",
     "text {weapons}). howTo: how it plays, shown in the trial fight's first tutorial step (battle.json tutorial, tutorial.attack's",
-    "{play}). A weapon not listed here is not offered. docs/gameplay/07 phase 3, docs/gameplay/19 B6."
+    "{play}). A weapon not listed here is not offered. docs/gameplay/07 phase 3, docs/gameplay/19 B6.",
+    "offered: false = not a choice of the trial (its texts stay for the how-to in a tutorial and the GDD): a weapon the store builds from a material (store.json \"build\") comes only from the store once its material is found (the owner, 2026-12-19: \"some weapon cannt select and only can be purchas in store\"; docs/gameplay/37). weapon_play_test checks it."
   ],
   "weapons": [
     {
@@ -24,6 +25,36 @@
       }
     },
     {
+      "id": "wand",
+      "label": {
+        "zh_TW": "試試魔杖",
+        "en": "Try the wand"
+      },
+      "about": {
+        "zh_TW": "魔杖：標記掃過軌道時，在每個點上點擊；速度與威力都走中庸路線。",
+        "en": "The wand: tap as the marker passes each point on its track. Moderate in both speed and power."
+      },
+      "howTo": {
+        "zh_TW": "魔杖：一個標記沿著軌道掃過，軌道上有幾個點——標記經過點的那一刻點擊畫面。每點中一個都會命中；點錯要稍等一下才能繼續。等級越高點越多",
+        "en": "The wand: a marker sweeps along a track with a few points on it. Tap the screen the moment it passes each point, and each one you catch hits. A miss makes you wait a moment before you go on. At higher levels there are more points"
+      }
+    },
+    {
+      "id": "twin_daggers",
+      "label": {
+        "zh_TW": "試試雙短刀",
+        "en": "Try the twin daggers"
+      },
+      "about": {
+        "zh_TW": "雙短刀：和魔杖一樣在軌道的點上點擊，但標記掃得飛快；攻擊力稍低，出手很快。",
+        "en": "The twin daggers: tap the points on a track like the wand, but the marker sweeps very fast. A little less Attack, very quick strikes."
+      },
+      "howTo": {
+        "zh_TW": "雙短刀：標記很快地掃過軌道，經過每個點時點擊畫面，每點中一個都會命中。點錯不用等，可以馬上接著點。等級越高點越多",
+        "en": "The twin daggers: the marker sweeps the track fast; tap as it passes each point, and each one you catch hits. A miss costs no wait, so keep going. At higher levels there are more points"
+      }
+    },
+    {
       "id": "sword",
       "label": {
         "zh_TW": "試試劍",
@@ -36,7 +67,8 @@
       "howTo": {
         "zh_TW": "劍：箭頭一個個出現，發光時照它的方向劃過去，每一刀都馬上命中。等級高了會出現 V、M、方形等手勢，一筆畫出來",
         "en": "The sword: arrows come one at a time; while one glows, swipe its way, and each cut hits at once. At higher levels some ask for a gesture (V, M, a square): draw it in one stroke"
-      }
+      },
+      "offered": false
     },
     {
       "id": "staff",
@@ -51,7 +83,8 @@
       "howTo": {
         "zh_TW": "法杖：圓圈會一個個亮起數字——記住順序！它們消失後會再出現，照 1、2、3… 點擊；也可以按住第一個圓，手指不放開，照順序滑到下一個。圓圈有時會排成圖形（一圈、一排、字母），順著它走就好",
         "en": "The staff: the circles light up one by one with their numbers. Remember the order! When they come back, tap them 1, 2, 3… or touch the first and slide through the rest in order without lifting. Sometimes they make a shape (a ring, a row, a letter): just follow it"
-      }
+      },
+      "offered": false
     },
     {
       "id": "memory_blade",
@@ -66,7 +99,8 @@
       "howTo": {
         "zh_TW": "憶刃：上方一次列出全部指令（最多 5 個）——先記住！照順序劃出：方向就順著劃一刀，圓形、方形就一筆畫出來。劃出第一個後，其他指令全部藏起來，只剩空格與「?」，要憑記憶劃完。圓形、方形比方向難，傷害也更高",
         "en": "The memory blade: all its commands (up to 5) show along the top at once, so remember them! Do them in order: a way is one slash that way; a circle or a square is drawn in one stroke. After your first cut the rest hide (empty slots and a \"?\"): finish them from memory. Circles and squares are harder than ways, and hit harder"
-      }
+      },
+      "offered": false
     },
     {
       "id": "long_bow",
@@ -81,7 +115,8 @@
       "howTo": {
         "zh_TW": "長弓：在任何地方按住，瞄準線會從弓上一路伸向紅靶，到了靶的距離就停。線會晃，用小幅拖曳把線頭對準靶心（變金色），再放開。越靠近中心傷害越高",
         "en": "The long bow: press anywhere and hold, and the aim line reaches out from your bow to the red target, stopping at its distance. It shakes, so keep its tip on the centre with small drags (it turns gold), then let go. The closer to the middle, the harder it hits"
-      }
+      },
+      "offered": false
     }
   ]
 }

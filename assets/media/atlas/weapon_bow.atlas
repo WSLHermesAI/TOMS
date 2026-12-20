@@ -1,0 +1,7 @@
+weapon_bow.png
+size: 64, 264
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  bounds: 2, 2, 32, 260

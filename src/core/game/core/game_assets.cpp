@@ -241,7 +241,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     for (const auto& l_jW : toms::f_ReadJsonFileSafe(m_oArt.f_PathOf(toms::key::g_pszDataWeaponTrial)).value(toms::field::g_pszWeapons, nlohmann::json::array()))
         if (l_jW.is_object() && !l_jW.value(toms::field::g_pszId, std::string()).empty())
             m_oTuning.m_vTrialWeapons.push_back({l_jW[toms::field::g_pszId].get<std::string>(), l_jW.value(toms::field::g_pszLabel, nlohmann::json()),
-                                       l_jW.value(toms::field::g_pszAbout, nlohmann::json()), l_jW.value(toms::field::g_pszHowTo, nlohmann::json())});   // the staff's symbols (22 §5.1)
+                                       l_jW.value(toms::field::g_pszAbout, nlohmann::json()), l_jW.value(toms::field::g_pszHowTo, nlohmann::json()),
+                                       l_jW.value(toms::field::g_pszOffered, true)});   // offered: false = a store weapon (its how-to only)   // the staff's symbols (22 §5.1)
     m_oTuning.m_oLooks = toms::f_LooksFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataLooks)));   // the status map (docs/gameplay/11 §4.2)
     m_oTuning.m_oMoves = toms::f_MovesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataMoves)));   // the monsters' moves (docs/gameplay/13 §6.1)
     m_oSpecialMoves = toms::f_SpecialMovesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataSpecialMoves)));   // moves and special guards (docs/gameplay/16 §6)

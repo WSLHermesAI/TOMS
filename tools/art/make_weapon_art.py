@@ -25,6 +25,25 @@ ITEMS = {
              'and round pommel, standing perfectly vertical, the tip pointing straight up, the pommel at the bottom',
     'staff': 'a single tall wooden mage staff, gnarled dark wood, a glowing blue crystal held in twisted roots at the top, '
              'standing perfectly vertical, the crystal at the top, the foot at the bottom',
+    # the owner, 2026-12-20: every weapon its own picture, held by the one hero (docs/engine/20 §6)
+    'bow': 'a single wooden hunting short bow seen exactly from the side, a smooth arc, the curve bulging to the right, '
+           'a thin straight bowstring on the left, leather wrapped grip in the middle, standing perfectly vertical',
+    'long_bow': 'a single tall elegant longbow of pale ash wood seen exactly from the side, a long gentle arc, the curve '
+                'bulging to the right, a thin straight bowstring on the left, silver tips, green leather grip in the '
+                'middle, standing perfectly vertical',
+    'memory_blade': 'a single slender enchanted sword, a pale silver blade engraved with faint glowing violet runes, a '
+                    'dark violet wrapped grip, a crescent shaped crossguard, standing perfectly vertical, the tip '
+                    'pointing straight up, the pommel at the bottom',
+    'greatsword': 'a single huge two-handed greatsword, a very long and broad steel blade, a long leather wrapped grip, '
+                  'a heavy wide iron crossguard, standing perfectly vertical, the tip pointing straight up, the pommel '
+                  'at the bottom',
+    'war_hammer': 'a single heavy war hammer, a big square iron head with a spike on the back, a long dark wooden haft '
+                  'wrapped with leather, standing perfectly vertical, the hammer head at the top, the haft end at the '
+                  'bottom',
+    'wand': 'a single short magic wand of polished dark wood, a small glowing amber gem at the tip, a carved handle, '
+            'standing perfectly vertical, the gem at the top, the handle at the bottom',
+    'twin_daggers': 'a single short dagger, a curved steel blade, a black leather wrapped grip, a small brass guard, '
+                    'standing perfectly vertical, the tip pointing straight up, the pommel at the bottom',
 }
 STYLE = ('game item art, painterly digital painting, dark fantasy, visible brush strokes, soft rim light, clean '
          'silhouette, the whole object in the picture, centered, plain white background')

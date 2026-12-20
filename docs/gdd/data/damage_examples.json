@@ -1,0 +1,41 @@
+{
+ "_comment": "The damage page's worked examples (tools/gdd/make_gdd.py); unit.damage_formula_test checks them against the game's code.",
+ "examples": [
+  {
+   "what": "Lv 1 hero with the Sword (+2) hits a Slime, full bar",
+   "what_zh": "Lv 1 主角拿鐵劍（+2）打史萊姆，力量條全滿",
+   "atk": 42,
+   "def": 77,
+   "power": 100,
+   "maxMult": 2.2,
+   "base": 2,
+   "attack": 7,
+   "weaponScale": 0.45,
+   "weapon": 3
+  },
+  {
+   "what": "the same, the bar at half",
+   "what_zh": "同上，力量條一半",
+   "atk": 42,
+   "def": 77,
+   "power": 50,
+   "maxMult": 2.2,
+   "base": 2,
+   "attack": 3,
+   "weaponScale": 0.45,
+   "weapon": 1
+  },
+  {
+   "what": "Lv 10 hero with the Sword, full bar",
+   "what_zh": "Lv 10 主角拿鐵劍，力量條全滿",
+   "atk": 90,
+   "def": 77,
+   "power": 100,
+   "maxMult": 2.2,
+   "base": 26,
+   "attack": 73,
+   "weaponScale": 0.45,
+   "weapon": 33
+  }
+ ]
+}

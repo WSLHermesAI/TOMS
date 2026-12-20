@@ -1,0 +1,7 @@
+weapon_memory_blade.png
+size: 73, 254
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  bounds: 2, 2, 69, 250

@@ -9,9 +9,14 @@ namespace toms::anim {
 
 // ---- AnimPlayer --------------------------------------------------------------------------------
 
-void cAnimPlayer::f_Play(const sClip* l_pClip) {
+void cAnimPlayer::f_Play(const sClip* l_pClip, float l_fBlendSeconds) {
+    std::vector<cPoseCache::sLocal> l_vFrom;   // where the clip before left its nodes (drawn last at its pose time)
+    const bool l_bBlend = l_fBlendSeconds > 0 && l_pClip && m_pClip && f_Showing() && m_oCache.f_Clip();
+    if (l_bBlend) m_oCache.f_TakeLocals(l_vFrom);
     m_pClip = l_pClip;
     m_oCache.f_Bind(l_pClip);
+    m_fBlendSeconds = l_bBlend ? l_fBlendSeconds : 0.0f;
+    if (l_bBlend) m_oCache.f_BlendFrom(std::move(l_vFrom));
     m_vRest.clear();
     if (l_pClip) f_RestWorlds(*l_pClip, m_vRest);
     m_bLoops = l_pClip && f_HasLoopingNodes(*l_pClip);
@@ -23,6 +28,7 @@ void cAnimPlayer::f_Play(const sClip* l_pClip) {
     m_dElapsed = 0;
     m_bStarted = false;
     m_vEvents.clear();
+    m_vSeenChanged.clear();
 }
 
 double cAnimPlayer::f_Total() const {
@@ -89,10 +95,20 @@ std::vector<std::string> cAnimPlayer::f_TakeEvents() {
     return l_vOut;
 }
 
+void cAnimPlayer::f_SetBlendWeightNow() const {
+    if (!m_oCache.f_Blending() || m_fBlendSeconds <= 0) return;
+    const float l_fP = std::clamp(float(m_dElapsed / m_fBlendSeconds), 0.0f, 1.0f);
+    m_oCache.f_SetBlendWeight(1.0f - l_fP * l_fP * (3.0f - 2.0f * l_fP));   // eased in and out
+}
+
 void cAnimPlayer::f_Draw(cIRenderer* l_pRen, const sAtlasSet& l_oAtlases, const glm::mat3& l_mat3Place, const float l_arrTint[4]) const {
     if (!l_pRen || !f_Showing()) return;
+    f_SetBlendWeightNow();
     m_oCache.f_Seek(f_PoseTime());
     const std::vector<sNodePose>& l_vPoses = m_oCache.f_Poses();
+    std::vector<unsigned char> l_vSeen;   // changes an earlier f_PosesNow this frame took
+    l_vSeen.swap(m_vSeenChanged);
+    auto l_fnChanged = [&](size_t l_nI) { return m_oCache.f_Changed(l_nI) || (l_nI < l_vSeen.size() && l_vSeen[l_nI]); };
     const glm::vec4 l_v4T = l_arrTint ? glm::vec4(l_arrTint[0], l_arrTint[1], l_arrTint[2], l_arrTint[3]) : glm::vec4(1.0f);
     const bool l_bAll = m_vQuads.size() != l_vPoses.size() || m_pQuadAtlases != &l_oAtlases || m_mat3QuadPlace != l_mat3Place || m_v4QuadTint != l_v4T;
     if (l_bAll) {
@@ -118,7 +134,7 @@ void cAnimPlayer::f_Draw(cIRenderer* l_pRen, const sAtlasSet& l_oAtlases, const 
         if (l_vPoses[l_nI].m_pNode && l_vPoses[l_nI].m_pNode->f_UsesMesh())   // bent again every frame: its bones / lattice may move
             l_bDrawn = f_MakeSkinnedMesh(l_vPoses, l_nI, m_vRest, l_oAtlases, l_mat3Place, l_v4T, l_oFrame, m_spRigs.get());
         if (!l_bDrawn) {
-            if (l_bAll || m_oCache.f_Changed(l_nI)) m_vHasQuad[l_nI] = f_MakeQuad(l_vPoses[l_nI], l_oAtlases, l_mat3Place, l_v4T, m_vQuads[l_nI]);
+            if (l_bAll || l_fnChanged(l_nI)) m_vHasQuad[l_nI] = f_MakeQuad(l_vPoses[l_nI], l_oAtlases, l_mat3Place, l_v4T, m_vQuads[l_nI]);
             if (m_vHasQuad[l_nI]) l_oFrame.f_AddQuad(m_vQuads[l_nI]);
         }
         if (l_oFx.m_bAny) l_oFx.f_After(l_nI, l_oFrame);
@@ -137,30 +153,47 @@ bool f_AttachPlacement(const std::vector<sNodePose>& l_vPoses, const std::string
     return false;
 }
 
-void cCharacterRig::f_Play(const sClip* l_pCharacter, const sClip* l_pHeld) {
-    m_oBody.f_Play(l_pCharacter);
-    m_oHeld.f_Play(l_pHeld);
+const std::vector<sNodePose>& cAnimPlayer::f_PosesNow() const {
+    f_SetBlendWeightNow();
+    m_oCache.f_Seek(f_PoseTime());
+    const size_t l_nN = m_oCache.f_Poses().size();
+    if (m_vSeenChanged.size() != l_nN) m_vSeenChanged.assign(l_nN, 0);
+    for (size_t l_nI = 0; l_nI < l_nN; l_nI++) m_vSeenChanged[l_nI] |= m_oCache.f_Changed(l_nI) ? 1 : 0;   // kept for the draw
+    return m_oCache.f_Poses();
+}
+
+void cCharacterRig::f_Play(const sClip* l_pCharacter, const sClip* l_pHeld, const sClip* l_pHeldFar) {
+    m_oBody.f_Play(l_pCharacter, m_fBlendSeconds);
+    m_oHeld.f_Play(l_pHeld, m_fBlendSeconds);
+    m_oHeldFar.f_Play(l_pHeldFar, m_fBlendSeconds);
 }
 
 void cCharacterRig::f_Update(int l_iDtMs) {
     m_oBody.f_Update(l_iDtMs);
     m_oHeld.f_Update(l_iDtMs);
+    m_oHeldFar.f_Update(l_iDtMs);
 }
 
 std::vector<std::string> cCharacterRig::f_TakeEvents() {
     std::vector<std::string> l_vOut = m_oBody.f_TakeEvents();
     for (std::string& l_strE : m_oHeld.f_TakeEvents()) l_vOut.push_back(std::move(l_strE));
+    for (std::string& l_strE : m_oHeldFar.f_TakeEvents()) l_vOut.push_back(std::move(l_strE));
     return l_vOut;
 }
 
 bool cCharacterRig::f_Finished() const {
-    return (!m_oBody.f_Clip() || m_oBody.f_Finished()) && (!m_oHeld.f_Clip() || m_oHeld.f_Finished());
+    // The character's clip decides (a weapon may hold a looping idle through a one-shot attack); with none, the held ones.
+    if (m_oBody.f_Clip()) return m_oBody.f_Finished();
+    return (!m_oHeld.f_Clip() || m_oHeld.f_Finished()) && (!m_oHeldFar.f_Clip() || m_oHeldFar.f_Finished());
 }
 
 void cCharacterRig::f_Draw(cIRenderer* l_pRen, const sAtlasSet& l_oCharacterAtlases, const sAtlasSet& l_oHeldAtlases, const glm::mat3& l_mat3Place,
-                        const float l_arrTint[4]) const {
+                        const float l_arrTint[4], const sAtlasSet* l_pHeldFarAtlases) const {
     if (!l_pRen) return;
-    glm::mat3 l_mat3Hand = l_mat3Place;
+    glm::mat3 l_mat3Hand = l_mat3Place, l_mat3Far;
+    if (m_oHeldFar.f_Clip() && m_oBody.f_Clip() && m_oBody.f_Showing() &&   // the far hand's, behind the body
+        f_AttachPlacement(m_oBody.f_PosesNow(), "hand_far", l_mat3Place, l_mat3Far))
+        m_oHeldFar.f_Draw(l_pRen, l_pHeldFarAtlases ? *l_pHeldFarAtlases : l_oHeldAtlases, l_mat3Far, l_arrTint);
     if (m_oBody.f_Clip()) {
         m_oBody.f_Draw(l_pRen, l_oCharacterAtlases, l_mat3Place, l_arrTint);   // also brings its poses to this frame
         if (!f_AttachPlacement(m_oBody.f_Poses().f_Poses(), "hand", l_mat3Place, l_mat3Hand)) l_mat3Hand = l_mat3Place;

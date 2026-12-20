@@ -22,6 +22,13 @@ struct sPreviewState {
     std::string m_strPreviewCharacter;                // setPreviewCharacter
     std::string m_strPreviewHeldFile;                 // setPreviewHeld
     std::shared_ptr<res::cAnimRes> m_spPreviewHeld;   // its clips
+    std::string m_strPreviewHeldFarFile;              // an .animset's far-hand weapon
+    std::shared_ptr<res::cAnimRes> m_spPreviewHeldFar;
+    std::vector<std::string> m_vPreviewSeq;           // --anim=<file>#a,b,c: the clips in turn (one: that clip, looping)
+    size_t m_nPreviewSeq = 0;                         // the one playing
+    int m_iPreviewSeqMs = 0;                          // how long it has played
+    bool m_bPreviewSet = false;                       // an .animset: drawn big, on the right (clear of the title's menu)
+    float m_fPreviewSetScale = 0;                     // its size, from its first frame (0: not yet)
     anim::cCharacterRig m_oPreviewRig;               // the preview clip with the held clip at its hand
     anim::sClip m_oPreviewFitted;                    // the preview clip fitted to the preview character
     int m_iPreviewAnimVer = -1;                      // the preview anim's version when the clip was started

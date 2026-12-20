@@ -1,0 +1,54 @@
+/* the GDD wiki (tools/gdd/make_gdd.py writes this file) */
+:root { --bg: #f7f6f2; --side: #1f2430; --ink: #1d1d1f; --mute: #6b6b70; --line: #dcd9d0; --acc: #8a5a12; --card: #fff; }
+* { box-sizing: border-box; }
+html.en .zh, html.zh .en { display: none; }
+body { margin: 0; font: 15px/1.6 "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: var(--ink); background: var(--bg); }
+aside { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; overflow-y: auto; background: var(--side); color: #d9dbe2; padding: 14px; }
+aside a { color: #d9dbe2; text-decoration: none; }
+aside a:hover { color: #fff; }
+.brand { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.brand small { font-size: 12px; color: #e0b260; }
+.lang button { background: #343b4c; color: #d9dbe2; border: 0; padding: 4px 10px; margin-right: 4px; border-radius: 4px; cursor: pointer; }
+html.zh .lang button[data-lang=zh], html.en .lang button[data-lang=en] { background: #e0b260; color: #1f2430; }
+#q { width: 100%; margin: 10px 0 4px; padding: 6px 8px; border-radius: 4px; border: 0; }
+#hits { list-style: none; padding: 0; margin: 0 0 8px; font-size: 13px; }
+#hits li { padding: 2px 0; border-bottom: 1px solid #343b4c; }
+#hits small { color: #9aa0ad; }
+nav ul, .toc ul { list-style: none; padding: 0; margin: 0; }
+nav li { padding: 3px 6px; border-radius: 4px; }
+nav li.here { background: #343b4c; }
+.toc { margin-top: 14px; font-size: 13px; }
+.toc b { color: #e0b260; }
+.toc li { padding: 1px 0 1px 8px; }
+main { margin-left: 250px; padding: 24px 40px 60px; max-width: 1200px; }
+h1 { border-bottom: 3px solid var(--acc); padding-bottom: 6px; }
+h2 { border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-top: 36px; }
+h3 { margin-top: 24px; color: #4a3510; }
+a { color: var(--acc); }
+.tw { overflow-x: auto; margin: 10px 0 16px; }
+table { border-collapse: collapse; background: var(--card); font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; text-align: left; }
+th { background: #efe9dc; position: sticky; top: 0; }
+td.n, th.n { text-align: right; }
+tr:hover td { background: #fbf6ea; }
+pre.formula { background: #1f2430; color: #f3e4c2; padding: 10px 14px; border-radius: 6px; overflow-x: auto; font: 14px/1.5 Consolas, monospace; }
+.note { background: #fff7e3; border-left: 4px solid #e0b260; padding: 8px 12px; margin: 12px 0; }
+.see { margin-top: 30px; color: var(--mute); }
+img.sprite { width: 48px; height: 48px; image-rendering: pixelated; vertical-align: middle; }
+img.art { height: 120px; vertical-align: middle; }
+img.thumb { height: 44px; width: auto; vertical-align: middle; }
+img.icon { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
+figure { display: inline-block; margin: 8px 12px 8px 0; vertical-align: top; }
+figure img.shot { max-width: 560px; width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+figure img.tex { width: 160px; height: 160px; object-fit: cover; border-radius: 4px; }
+figcaption { font-size: 13px; color: var(--mute); }
+.cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; width: 270px; }
+.card h4 { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; background: #efe9dc; border-radius: 3px; padding: 0 6px; margin: 1px 2px; }
+.src, .doc { font-size: 12px; font-family: Consolas, monospace; }
+footer { margin-top: 50px; color: var(--mute); font-size: 12px; }
+.loop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0; }
+.loop span.step { background: var(--side); color: #f3e4c2; border-radius: 6px; padding: 6px 12px; }
+.loop span.arr { color: var(--acc); font-weight: 700; }
+@media (max-width: 800px) { aside { position: static; width: auto; } main { margin-left: 0; padding: 16px; } }

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Hero growth</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li class="here"><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#levels"><span class="en">Levels</span><span class="zh">等級</span></a></li>
+<li><a href="#attrs"><span class="en">Attributes</span><span class="zh">屬性</span></a></li>
+<li><a href="#table"><span class="en">The level table</span><span class="zh">等級表</span></a></li>
+<li><a href="#weapon"><span class="en">Weapon levels</span><span class="zh">武器等級</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Hero growth</span><span class="zh">主角成長</span></h1>
+<h2 id="levels"><span class="en">Levels</span><span class="zh">等級</span></h2>
+<p><span class="en">EXP from fights raises the hero's level (up to 99). The curve follows Dragon Quest III's: each level sets ATK, DEF and max HP, and gives [{'from': 2, 'points': 3}, {'from': 20, 'points': 4}, {'from': 50, 'points': 5}] attribute points to place by hand on the Status tab.</span><span class="zh">戰鬥的經驗提升主角等級（最高 99）。曲線依照 DQ3：每個等級決定攻擊、防禦和最大 HP，並給 [{'from': 2, 'points': 3}, {'from': 20, 'points': 4}, {'from': 50, 'points': 5}] 點屬性點，在狀態頁手動分配。</span></p>
+<h2 id="attrs"><span class="en">Attributes</span><span class="zh">屬性</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en">Attribute</span><span class="zh">屬性</span></th><th><span class="en">Base</span><span class="zh">基礎</span></th><th><span class="en">Each point above base</span><span class="zh">超過基礎的每一點</span></th></tr></thead>
+<tbody>
+<tr><td>STR</td><td><span class="en">Strength</span><span class="zh">力量</span></td><td>5</td><td>atk +1</td></tr>
+<tr><td>DEX</td><td><span class="en">Dexterity</span><span class="zh">靈巧</span></td><td>5</td><td>hitZone +0.4</td></tr>
+<tr><td>AGI</td><td><span class="en">Agility</span><span class="zh">敏捷</span></td><td>5</td><td>cooldownMs -15</td></tr>
+<tr><td>VIT</td><td><span class="en">Vitality</span><span class="zh">體質</span></td><td>5</td><td>maxhp +3</td></tr>
+<tr><td>INT</td><td><span class="en">Intelligence</span><span class="zh">智力</span></td><td>5</td><td>skillPower +2, maxmp +1, magicPower +2</td></tr>
+<tr><td>LUK</td><td><span class="en">Luck</span><span class="zh">幸運</span></td><td>5</td><td>goldGain +3</td></tr>
+</tbody></table></div>
+<h2 id="table"><span class="en">The level table</span><span class="zh">等級表</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Lv</span><span class="zh">Lv</span></th><th><span class="en">EXP to next</span><span class="zh">升級所需經驗</span></th><th><span class="en">ATK</span><span class="zh">攻擊</span></th><th><span class="en">DEF</span><span class="zh">防禦</span></th><th><span class="en">Max HP</span><span class="zh">最大 HP</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td>28</td><td>40</td><td>23</td><td>136</td></tr>
+<tr><td>2</td><td>28</td><td>43</td><td>26</td><td>139</td></tr>
+<tr><td>3</td><td>93</td><td>45</td><td>28</td><td>141</td></tr>
+<tr><td>5</td><td>154</td><td>53</td><td>32</td><td>146</td></tr>
+<tr><td>10</td><td>2451</td><td>88</td><td>51</td><td>168</td></tr>
+<tr><td>15</td><td>17990</td><td>140</td><td>76</td><td>196</td></tr>
+<tr><td>20</td><td>24825</td><td>199</td><td>98</td><td>227</td></tr>
+<tr><td>25</td><td>24825</td><td>326</td><td>121</td><td>259</td></tr>
+<tr><td>30</td><td>82102</td><td>636</td><td>144</td><td>300</td></tr>
+<tr><td>40</td><td>91475</td><td>1127</td><td>227</td><td>476</td></tr>
+<tr><td>50</td><td>225651</td><td>2820</td><td>375</td><td>866</td></tr>
+<tr><td>60</td><td>225651</td><td>4963</td><td>414</td><td>963</td></tr>
+<tr><td>70</td><td>264694</td><td>4973</td><td>424</td><td>973</td></tr>
+<tr><td>80</td><td>351479</td><td>4983</td><td>434</td><td>983</td></tr>
+<tr><td>99</td><td>0</td><td>5002</td><td>453</td><td>1002</td></tr>
+</tbody></table></div>
+<p><span class="en">Max MP: 10 + 3 a level (spells).</span><span class="zh">最大 MP：10 + 每級 3（魔法）。</span></p>
+<h2 id="weapon"><span class="en">Weapon levels</span><span class="zh">武器等級</span></h2>
+<p><span class="en">Each weapon has its own level from the weapon EXP its fights give. A level adds points to its play and attribute bonuses; the smith raises the cap with materials (see <a href="weapons.html">Weapons</a> and <a href="items.html">Items</a>).</span><span class="zh">每把武器有自己的等級，來自用它戰鬥得到的武器經驗。等級增加操作的點數和屬性加成；鐵匠用材料提高上限（見<a href="weapons.html">武器</a>和<a href="items.html">道具</a>）。</span></p>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

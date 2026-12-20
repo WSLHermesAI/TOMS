@@ -176,7 +176,9 @@ bool f_MakeSkinnedMesh(const std::vector<sNodePose>& l_vPoses, size_t l_nI, cons
 
 class cAnimPlayer {
 public:
-    void f_Play(const sClip* l_pClip);       // from the start; nullptr = stop
+    // From the start; nullptr = stop. blendSeconds > 0: the nodes go from where the clip before left them to the new
+    // clip's pose over that time (by node name), so a change of clip does not jump.
+    void f_Play(const sClip* l_pClip, float l_fBlendSeconds = 0.0f);
     void f_Stop() { f_Play(nullptr); }
     void f_Update(int l_iDtMs);             // advances; events passed go to takeEvents()
     // Jumps to this time since play() (seconds; past the duration = a later play), sending no events -- for a clip
@@ -202,6 +204,8 @@ public:
     // The atlases' contents changed under the same AtlasSet (a reload): rebuild every quad.
     void f_RefreshQuads() { m_pQuadAtlases = nullptr; m_pRigAtlases = nullptr; m_bRigsStale = true; }
     const cPoseCache& f_Poses() const { return m_oCache; }
+    // The poses at time() (as draw() would draw them), without drawing: where a held thing goes before the body is drawn.
+    const std::vector<sNodePose>& f_PosesNow() const;
 
 private:
     const sClip* m_pClip = nullptr;
@@ -221,6 +225,10 @@ private:
     mutable const sAtlasSet* m_pRigAtlases = nullptr;
     mutable bool m_bRigsStale = false;   // refreshQuads: the atlases' contents changed -- a new shared cache, not the old one
     bool m_bEffects = false;             // the clip has effects or trails (hasEffects): layers and afterimages around subtrees
+    float m_fBlendSeconds = 0;           // f_Play's blend from the clip before (0: none)
+    mutable std::vector<unsigned char> m_vSeenChanged;   // f_PosesNow's seeks since the last draw: what changed (a sprite
+                                                         // swap seen there must still remake its quad at the draw)
+    void f_SetBlendWeightNow() const;    // the cache's blend weight at this time
 
     double f_Total() const;              // playCount * duration; < 0 = forever
 };
@@ -246,23 +254,34 @@ bool f_AttachPlacement(const std::vector<sNodePose>& l_vPoses, const std::string
 // (archer_bow.anim: body, hand) and the held clip (weapon_bow.anim) are separate files, bound here. Both start
 // together; every frame the held clip is drawn at the character's `hand` node, in front of the character, so it moves
 // with the body's lean, recoil and shake. Events come from both. Either clip may be missing (only the other plays).
+// A second held thing (heldFar: twin daggers; an .animset's "heldFar") is drawn at the character's `hand_far` node,
+// behind the character (the far hand), so the body covers it.
+inline constexpr float g_fRigBlendSeconds = 0.1f;   // a character's change of clip, by default (docs/engine/05 "Animation sets")
+
 class cCharacterRig {
 public:
-    void f_Play(const sClip* l_pCharacter, const sClip* l_pHeld);   // both from the start; nullptrs = stop
+    // all from the start; nullptrs = stop
+    // A change of clip blends from the clip before over f_BlendSeconds (0: jumps).
+    void f_Play(const sClip* l_pCharacter, const sClip* l_pHeld, const sClip* l_pHeldFar = nullptr);
+    void f_SetBlendSeconds(float l_fSeconds) { m_fBlendSeconds = l_fSeconds; }
+    float f_BlendSeconds() const { return m_fBlendSeconds; }
     void f_Stop() { f_Play(nullptr, nullptr); }
     void f_Update(int l_iDtMs);
     std::vector<std::string> f_TakeEvents();
     const sClip* f_Character() const { return m_oBody.f_Clip(); }
     const sClip* f_Held() const { return m_oHeld.f_Clip(); }
-    bool f_Finished() const;   // both played out (a looping clip never is)
+    const sClip* f_HeldFar() const { return m_oHeldFar.f_Clip(); }
+    bool f_Finished() const;   // the character clip played out (none: the held ones; a looping clip never is)
     float f_Time() const { return m_oBody.f_Clip() ? m_oBody.f_Time() : m_oHeld.f_Time(); }
     // The character drawn at `place` from characterAtlases, then the held clip at its hand from heldAtlases.
+    // heldFarAtlases: the second held thing's (nullptr: heldAtlases), drawn first at `hand_far`.
     void f_Draw(cIRenderer* l_pRen, const sAtlasSet& l_oCharacterAtlases, const sAtlasSet& l_oHeldAtlases, const glm::mat3& l_mat3Place,
-              const float l_arrTint[4] = nullptr) const;
+              const float l_arrTint[4] = nullptr, const sAtlasSet* l_pHeldFarAtlases = nullptr) const;
     const cAnimPlayer& f_CharacterPlayer() const { return m_oBody; }
 
 private:
-    cAnimPlayer m_oBody, m_oHeld;
+    cAnimPlayer m_oBody, m_oHeld, m_oHeldFar;
+    float m_fBlendSeconds = g_fRigBlendSeconds;
 };
 
 }  // namespace toms::anim

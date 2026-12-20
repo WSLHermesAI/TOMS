@@ -23,7 +23,7 @@ The parts ("needs" in web_files.json; the game asks for them, src/core/game/core
   foe/<id>      an enemy (enemies.json): its entry, and its look in looks.json (following "base")
   gear/<id>     an item (items.json): its entry (a weapon's battle clips)
 Each part is followed through what its files name: a string that is a key of resources.json or a file under media;
-an .anim's / .particle's "atlases"; an .atlas's pages; a .glb's or .gltf's images.
+an .anim's / .particle's "atlases"; an .animset's files; an .atlas's pages; a .glb's or .gltf's images.
 
 A downloadable file (web_parts.json "downloadable") that no part reaches stays in the core, so nothing the game reads
 is missing for good; so does whatever a core file names. The game still catches a file read before it was asked for
@@ -152,7 +152,7 @@ class Plan:
             self._deps[rel] = out
             return out
         try:
-            if ext in ('.anim', '.particle', '.json'):
+            if ext in ('.anim', '.animset', '.particle', '.json'):   # (.animset: a character + its weapons)
                 out = self.refs(read_json(src, {}), d)
             elif ext == '.atlas':
                 with open(src, encoding='utf-8', errors='replace') as f:

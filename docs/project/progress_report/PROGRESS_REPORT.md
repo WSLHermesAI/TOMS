@@ -15,6 +15,18 @@
 
 ## ▶ Next Step
 
+**A GDD wiki, the trial's three weapons, weapons ×0.45, one hero with the weapons apart, smooth animation** (2026-12-20; [DAILY_2026-12-20.md](DAILY_2026-12-20.md)):
+- `docs/gdd/` is a local HTML wiki (zh/en) built from the data by `tools/gdd/make_gdd.py` (`data.gdd_up_to_date`).
+- The weapon trial offers the bow, the wand and the twin daggers only. Every weapon hit is ×0.45
+  (`damageFormula.weaponScale`). Above F20, fights are still mostly one hit.
+- One hero for every weapon. The weapon is its own file, and an `.animset` joins the hero and the weapon(s). The anim
+  editor has File > Animation Set. All of it is made by `tools/art/make_hero_set.py`.
+- A change of clip blends over 0.1 s. Four faults were fixed after checking every weapon's frames: the jump between
+  clips, a staff spin, the sword's arm leaving its fist, and the near dagger floating off (also in battle).
+- Windows Release built. Changed-only: 30 of 458 passed. Web and Android not built. Committed and pushed to `main`
+  (2026-12-20).
+- **Next:** the owner tries the weapons in battle, decides on the fights above F20 being one hit, and answers Q221.
+
 **Game news at the bottom, a boss sequence pays once, weapons built from a material** (2026-12-19; [DAILY_2026-12-19.md](DAILY_2026-12-19.md)):
 - The notice dialog sits at the bottom of the screen with no dark layer (doc 12 §4.2).
 - A boss sequence pays its gold and EXP once, when the boss falls; a lost one pays nothing (Q124, doc 25).

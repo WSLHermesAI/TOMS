@@ -64,7 +64,13 @@ def main():
         put(data, 'battle.json', {'music': {'stage': 'music.walk'}, 'hit': 'sfx.hit'})
         put(data, 'looks.json', {'monster': {}, 'slimy': {'base': 'monster', 'character': 'anim/slime.anim'}})
         put(data, 'enemies.json', {'slime': {'look': 'slimy'}, 'bat': {'look': 'slimy'}})
-        put(data, 'items.json', {'bow': {'battleAnim': {'character': 'anim/hero_bow.anim'}}})
+        put(media, 'anim/sets/sword.animset', {'character': '../hero_swing.anim', 'held': '../weapons/sword.anim'})
+        put(media, 'anim/hero_swing.anim', {'atlases': ['../atlas/game.atlas']})
+        put(media, 'anim/weapons/sword.anim', {'atlases': ['../../atlas/weapon_sword.atlas']})
+        put(media, 'atlas/weapon_sword.atlas', 'weapon_sword.png\nsize: 2, 2\n')
+        put(media, 'atlas/weapon_sword.png', 'PNG')
+        put(data, 'items.json', {'bow': {'battleAnim': {'character': 'anim/hero_bow.anim'}},
+                                 'sword': {'battleAnim': {'set': 'anim/sets/sword.animset'}}})
         put(data, 'version.json', {'number': 7})
         cfg = {'exclude': ['fonts/**'], 'downloadable': ['anim/**', 'atlas/**', 'sfx/**', 'music/**', 'stage3d/**', 'fx/**'],
                'core': ['atlas/game.*', 'anim/npc.anim'], 'fight': ['fx/battle.particle', 'anim/monster_battle.anim'], 'fightSources': []}
@@ -83,6 +89,9 @@ def main():
         check(needs.get('walk') == ['music/walk.ogg'], 'walk: the stage music by its key')
         check('sfx/hit.ogg' in needs.get('fight', []) and 'fx/battle.particle' in needs.get('fight', []), 'fight: battle.json\'s sound, the config\'s files')
         check('anim/hero_bow.anim' in needs.get('gear/bow', []), 'gear: the weapon\'s clip')
+        check({'anim/sets/sword.animset', 'anim/hero_swing.anim', 'anim/weapons/sword.anim', 'atlas/weapon_sword.atlas'} <=
+              set(needs.get('gear/sword', [])), 'gear: an animation set, its character, its weapon and the weapon\'s atlas: %s'
+              % needs.get('gear/sword'))
         check('atlas/game.webp' not in files and 'atlas/game.atlas' not in files, 'a core page is not downloaded')
         check('anim/unused.anim' not in files and 'sfx/click.ogg' not in files, 'nothing reaches it: core')
         check('atlas/npcs.atlas' not in files and 'atlas/npcs.webp' not in files, 'what a core file names: core')

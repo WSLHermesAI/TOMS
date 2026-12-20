@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """make_hero_rig2d.py -- the player made like Spine: painted parts in several poses on one skeleton (docs/engine/20 §5).
 
+Since 2026-12-20 the game uses tools/art/make_hero_set.py (docs/engine/20 §6): one hero, the weapons apart;
+it calls make_clips() from here. The hero_<weapon> files this tool wrote are no longer shipped.
+
     python tools/art/make_hero_rig2d.py [--weapon bow] [--pick idle=55 --pick charge=44 --pick miss=44 --pick attack_big=44]
 
 The owner (2026-11-02): one picture with a little shaking is not enough, 3D looked bad; make it like Spine -- parts in
@@ -326,60 +329,9 @@ WEAPON_PARTS = {
 }
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--weapon', default='bow')
-    ap.add_argument('--pick', action='append', default=[], help='pose=seed')
-    a = ap.parse_args()
-    picks = dict(p.split('=') for p in a.pick) or DEFAULT_PICKS[a.weapon]
-    work = ROOT / 'Build' / 'art_out' / f'hero_{a.weapon}'
-    (work / 'parts').mkdir(parents=True, exist_ok=True)
-    atlas = f'hero_{a.weapon}'
-    sprites, pivots, joints = {}, {}, {}
-    for pose, seed in picks.items():
-        img = Image.open(work / f'{pose}_{seed}_cut.png').convert('RGBA')
-        j = joints_of(a.weapon, pose)
-        joints[pose] = j
-        rgba, lab = cut(pose, img, j, REACH.get(a.weapon, 420), drop_blades=a.weapon in WEAPON_PARTS)
-        if a.weapon in WEAPON_PARTS:   # the weapon in the painted fist, not where the skeleton guessed it
-            j['l_fist'] = painted_fist(lab, j)
-        # the labels, to check the cut
-        vis = Image.new('RGB', img.size, (25, 25, 30))
-        arr = np.asarray(vis).copy()
-        for name, col in LABEL_COLORS.items():
-            arr[lab == name] = col
-        vis = Image.blend(Image.fromarray(arr), img.convert('RGB'), 0.35)
-        dr = ImageDraw.Draw(vis)
-        for f, t, _, _, _ in PARTS.values():
-            dr.line([tuple(j[f]), tuple(j[t])], fill=(255, 255, 255), width=3)
-        vis.save(work / 'parts' / f'labels_{pose}.png')
-        for name, (im, pv) in part_sprites(pose, rgba, lab, j).items():
-            sprites[f'{name}_{pose}'] = im
-            pivots[(name, pose)] = pv
-    weapon = WEAPON_PARTS.get(a.weapon)
-    if weapon:   # the weapon part: cropped to the painting, scaled to its length, the pivot at the grip
-        wim = Image.open(ROOT / 'Build' / 'art_out' / f'weapon_{a.weapon}' / f"{weapon['seed']}_cut.png").convert('RGBA')
-        wim = wim.crop(wim.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox())
-        if weapon.get('flip'):
-            wim = wim.transpose(Image.FLIP_TOP_BOTTOM)
-        h = max(2, round(weapon['length'] * DOWN))
-        sprites['weapon'] = wim.resize((max(2, round(wim.width * h / wim.height * weapon.get('width', 1.0))), h),
-                                       Image.LANCZOS)
-        weapon['pivot'] = [0.5, round(1.0 - weapon['grip'], 4)]
-    sheet, places = pack(sprites)
-    ATLAS_DIR.mkdir(parents=True, exist_ok=True)
-    sheet.save(ATLAS_DIR / f'{atlas}.png')
-    lines = [f'{atlas}.png', f'size: {sheet.width}, {sheet.height}', 'format: RGBA8888', 'filter: Linear, Linear',
-             'repeat: none']
-    for n in sorted(places):
-        x, y = places[n]
-        lines += [n, f'  bounds: {x}, {y}, {sprites[n].width}, {sprites[n].height}']
-    (ATLAS_DIR / f'{atlas}.atlas').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-
-    rig = Rig(atlas, joints, pivots, weapon)
-    rig.available = set(sprites)
-    top = joints['idle']['head_top'][1]
-    rig.s = round(HEIGHT / ((GROUND_Y - top) * DOWN), 5)
+def make_clips(rig, joints):
+    """The battle clips (named after the battle states) from the rig's poses. `joints`: the poses the clips may use
+    (an 'attack' or 'hurt' pose missing: those clips are made by bones). Also used by make_hero_set.py."""
     st = rig.state
     strike = 'attack' if 'attack' in joints else 'charge'   # (no painting of the strike: the drawn pose, moved by bones)
 
@@ -596,6 +548,64 @@ def main():
                       root=(-5.0, 4.0))),
             (1.6, st('idle'))]),
     ]
+    return clips
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--weapon', default='bow')
+    ap.add_argument('--pick', action='append', default=[], help='pose=seed')
+    a = ap.parse_args()
+    picks = dict(p.split('=') for p in a.pick) or DEFAULT_PICKS[a.weapon]
+    work = ROOT / 'Build' / 'art_out' / f'hero_{a.weapon}'
+    (work / 'parts').mkdir(parents=True, exist_ok=True)
+    atlas = f'hero_{a.weapon}'
+    sprites, pivots, joints = {}, {}, {}
+    for pose, seed in picks.items():
+        img = Image.open(work / f'{pose}_{seed}_cut.png').convert('RGBA')
+        j = joints_of(a.weapon, pose)
+        joints[pose] = j
+        rgba, lab = cut(pose, img, j, REACH.get(a.weapon, 420), drop_blades=a.weapon in WEAPON_PARTS)
+        if a.weapon in WEAPON_PARTS:   # the weapon in the painted fist, not where the skeleton guessed it
+            j['l_fist'] = painted_fist(lab, j)
+        # the labels, to check the cut
+        vis = Image.new('RGB', img.size, (25, 25, 30))
+        arr = np.asarray(vis).copy()
+        for name, col in LABEL_COLORS.items():
+            arr[lab == name] = col
+        vis = Image.blend(Image.fromarray(arr), img.convert('RGB'), 0.35)
+        dr = ImageDraw.Draw(vis)
+        for f, t, _, _, _ in PARTS.values():
+            dr.line([tuple(j[f]), tuple(j[t])], fill=(255, 255, 255), width=3)
+        vis.save(work / 'parts' / f'labels_{pose}.png')
+        for name, (im, pv) in part_sprites(pose, rgba, lab, j).items():
+            sprites[f'{name}_{pose}'] = im
+            pivots[(name, pose)] = pv
+    weapon = WEAPON_PARTS.get(a.weapon)
+    if weapon:   # the weapon part: cropped to the painting, scaled to its length, the pivot at the grip
+        wim = Image.open(ROOT / 'Build' / 'art_out' / f'weapon_{a.weapon}' / f"{weapon['seed']}_cut.png").convert('RGBA')
+        wim = wim.crop(wim.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox())
+        if weapon.get('flip'):
+            wim = wim.transpose(Image.FLIP_TOP_BOTTOM)
+        h = max(2, round(weapon['length'] * DOWN))
+        sprites['weapon'] = wim.resize((max(2, round(wim.width * h / wim.height * weapon.get('width', 1.0))), h),
+                                       Image.LANCZOS)
+        weapon['pivot'] = [0.5, round(1.0 - weapon['grip'], 4)]
+    sheet, places = pack(sprites)
+    ATLAS_DIR.mkdir(parents=True, exist_ok=True)
+    sheet.save(ATLAS_DIR / f'{atlas}.png')
+    lines = [f'{atlas}.png', f'size: {sheet.width}, {sheet.height}', 'format: RGBA8888', 'filter: Linear, Linear',
+             'repeat: none']
+    for n in sorted(places):
+        x, y = places[n]
+        lines += [n, f'  bounds: {x}, {y}, {sprites[n].width}, {sprites[n].height}']
+    (ATLAS_DIR / f'{atlas}.atlas').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+    rig = Rig(atlas, joints, pivots, weapon)
+    rig.available = set(sprites)
+    top = joints['idle']['head_top'][1]
+    rig.s = round(HEIGHT / ((GROUND_Y - top) * DOWN), 5)
+    clips = make_clips(rig, joints)
     anim = {'version': 2, 'atlases': [f'../atlas/{atlas}.atlas'], 'clips': clips}
     out = ANIM_DIR / f'{atlas}.anim'
     out.write_text(json.dumps(anim, indent=1) + '\n', encoding='utf-8')

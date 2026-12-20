@@ -8,6 +8,9 @@ namespace toms::anim {
 
 namespace {
 
+// A turn in degrees made the short way: -180..180.
+float f_ShortTurn(float l_fDeg) { return std::fmod(std::fmod(l_fDeg + 180.0f, 360.0f) + 360.0f, 360.0f) - 180.0f; }
+
 // The last key at or before t (-1: before the first), starting from the previous answer: playback
 // moves forward a little each frame, so it is nearly always the same key or the next one.
 template <class T> int f_Locate(const std::vector<sKey<T>>& l_vKeys, float l_fT, int l_iHint) {
@@ -69,6 +72,9 @@ void cPoseCache::f_Bind(const sClip* l_pClip) {
     m_iAnimated = 0;
     m_iChangedCount = 0;
     m_bFresh = true;
+    m_vBlendFrom.clear();
+    m_fBlendWeight = 0;
+    m_bBlendEnd = false;
     if (l_pClip) f_AddItems(l_pClip->m_oRoot, -1, 0);
     m_vChanged.assign(m_vPoses.size(), 1);
 }
@@ -78,6 +84,7 @@ int cPoseCache::f_AddItems(const sNode& l_oN, int l_iParent, int l_iDepth) {
     const size_t l_nFirst = m_vPoses.size();
     sItem l_oIt;
     l_oIt.m_pNode = &l_oN;
+    l_oIt.m_strName = l_oN.m_strName;
     l_oIt.m_iParent = l_iParent;
     l_oIt.m_bAnimated = !(l_oN.m_vPosKeys.empty() && l_oN.m_vRotKeys.empty() && l_oN.m_vScaleKeys.empty() && l_oN.m_vColorKeys.empty() &&
                     l_oN.m_vSpriteKeys.empty() && l_oN.m_vVisibleKeys.empty());
@@ -119,6 +126,7 @@ int cPoseCache::f_AddItems(const sNode& l_oN, int l_iParent, int l_iDepth) {
 void cPoseCache::f_Seek(float l_fT) {
     m_iChangedCount = 0;
     if (!m_pClip) return;
+    for (sItem& l_oIt : m_vItems) l_oIt.m_bWorldChanged = false;   // set below (a blended node: always)
     const bool l_bAll = m_bFresh;
     m_bFresh = false;
     for (sItem& l_oIt : m_vItems) {
@@ -145,8 +153,29 @@ void cPoseCache::f_Seek(float l_fT) {
             l_bSprite = f_AdvanceStep(l_oN.m_vSpriteKeys, l_fNt, l_oIt.m_arrCursor[kSprite], l_oIt.m_arrHeld[kSprite], l_oP.m_strSprite, l_bAll);
         }
         const sNodePose* l_pPp = l_pParent ? &m_vPoses[l_pParent->m_nPose] : nullptr;
-        if (l_bLocal) l_oIt.m_mat4Local = f_Compose(l_oIt.m_v3Pos, l_oIt.m_v3Rot, l_oIt.m_v3Scale);
-        l_oIt.m_bWorldChanged = l_bLocal || (l_pParent && l_pParent->m_bWorldChanged);
+        const bool l_bBlend = !m_vBlendFrom.empty() && (m_fBlendWeight > 0 || m_bBlendEnd);
+        if (l_bBlend) {   // the turns on the screen: this clip's, and as drawn (a node not in the clip before keeps its own)
+            l_oIt.m_fTurn = (l_pParent ? l_pParent->m_fTurn : 0.0f) + l_oIt.m_v3Rot.z;
+            l_oIt.m_fShownTurn = (l_pParent ? l_pParent->m_fShownTurn : 0.0f) + l_oIt.m_v3Rot.z;
+        }
+        if (l_bBlend && l_oIt.m_iBlend >= 0) {   // from the clip before's pose
+            const sLocal& l_oF = m_vBlendFrom[(size_t)l_oIt.m_iBlend];
+            const float l_fW = m_fBlendWeight;
+            glm::vec3 l_v3Rot = l_oIt.m_v3Rot;
+            for (int l_iA = 0; l_iA < 2; l_iA++)   // x, y: the short way round
+                l_v3Rot[l_iA] += f_ShortTurn(l_oF.m_v3Rot[l_iA] - l_oIt.m_v3Rot[l_iA]) * l_fW;
+            // z: the node's turn on the screen goes the short way from where it was drawn; its own rotation is what is
+            // left after its parent's (each part turns the short way as seen: no spin from joints going opposite ways)
+            l_oIt.m_fShownTurn = l_oIt.m_fTurn + f_ShortTurn(l_oF.m_fTurn - l_oIt.m_fTurn) * l_fW;
+            l_v3Rot.z = l_oIt.m_fShownTurn - (l_pParent ? l_pParent->m_fShownTurn : 0.0f);
+            l_oIt.m_mat4Local = f_Compose(l_oIt.m_v3Pos + (l_oF.m_v3Pos - l_oIt.m_v3Pos) * l_fW, l_v3Rot,
+                                         l_oIt.m_v3Scale + (l_oF.m_v3Scale - l_oIt.m_v3Scale) * l_fW);
+            l_bLocal = false;
+            l_oIt.m_bWorldChanged = true;
+        } else if (l_bBlend && l_pParent && l_pParent->m_bWorldChanged) {
+            l_oIt.m_mat4Local = f_Compose(l_oIt.m_v3Pos, l_oIt.m_v3Rot, l_oIt.m_v3Scale);   // (its own values, under a blended parent)
+        } else if (l_bLocal) l_oIt.m_mat4Local = f_Compose(l_oIt.m_v3Pos, l_oIt.m_v3Rot, l_oIt.m_v3Scale);
+        l_oIt.m_bWorldChanged = l_oIt.m_bWorldChanged || l_bLocal || (l_pParent && l_pParent->m_bWorldChanged);
         if (l_oIt.m_bWorldChanged) l_oP.m_mat4World = (l_pPp ? l_pPp->m_mat4World : glm::mat4(1.0f)) * l_oIt.m_mat4Local;
         l_oIt.m_bColorChanged = l_bColour || (l_pParent && l_pParent->m_bColorChanged && l_oIt.m_pNode->m_bInheritColor);
         if (l_oIt.m_bColorChanged) {
@@ -159,6 +188,55 @@ void cPoseCache::f_Seek(float l_fT) {
         m_vChanged[l_oIt.m_nPose] = l_bChanged;
         m_iChangedCount += l_bChanged;
     }
+}
+
+void cPoseCache::f_TakeLocals(std::vector<sLocal>& l_vOut) const {
+    l_vOut.clear();
+    l_vOut.reserve(m_vItems.size());
+    const bool l_bBlending = !m_vBlendFrom.empty() && m_fBlendWeight > 0;
+    for (const sItem& l_oIt : m_vItems) {   // parents first; a blended node is taken as it is seen now
+        sLocal l_oL{l_oIt.m_strName, l_oIt.m_v3Pos, l_oIt.m_v3Rot, l_oIt.m_v3Scale};
+        const float l_fParentTurn = l_oIt.m_iParent >= 0 ? l_vOut[(size_t)l_oIt.m_iParent].m_fTurn : 0.0f;
+        l_oL.m_fTurn = l_fParentTurn + l_oIt.m_v3Rot.z;
+        if (l_bBlending) {
+            l_oL.m_fTurn = l_oIt.m_fShownTurn;
+            l_oL.m_v3Rot.z = l_oIt.m_fShownTurn - l_fParentTurn;
+        }
+        if (l_bBlending && l_oIt.m_iBlend >= 0) {
+            const sLocal& l_oF = m_vBlendFrom[(size_t)l_oIt.m_iBlend];
+            const float l_fW = m_fBlendWeight;
+            for (int l_iA = 0; l_iA < 2; l_iA++) l_oL.m_v3Rot[l_iA] += f_ShortTurn(l_oF.m_v3Rot[l_iA] - l_oIt.m_v3Rot[l_iA]) * l_fW;
+            l_oL.m_v3Pos += (l_oF.m_v3Pos - l_oIt.m_v3Pos) * l_fW;
+            l_oL.m_v3Scale += (l_oF.m_v3Scale - l_oIt.m_v3Scale) * l_fW;
+        }
+        l_vOut.push_back(std::move(l_oL));
+    }
+}
+
+void cPoseCache::f_BlendFrom(std::vector<sLocal> l_vFrom) {
+    m_vBlendFrom = std::move(l_vFrom);
+    m_fBlendWeight = m_vBlendFrom.empty() ? 0.0f : 1.0f;
+    m_bBlendEnd = false;
+    bool l_bAny = false;
+    for (sItem& l_oIt : m_vItems) {   // the first node of each name (a clip names its nodes apart)
+        l_oIt.m_iBlend = -1;
+        for (size_t l_nF = 0; l_nF < m_vBlendFrom.size(); l_nF++)
+            if (m_vBlendFrom[l_nF].m_strName == l_oIt.m_strName) { l_oIt.m_iBlend = (int)l_nF; l_bAny = true; break; }
+    }
+    if (!l_bAny) { m_vBlendFrom.clear(); m_fBlendWeight = 0; }
+}
+
+void cPoseCache::f_SetBlendWeight(float l_fWeight) {
+    if (m_vBlendFrom.empty()) return;
+    if (m_bBlendEnd) {   // the last seek put the nodes back: the blend is over
+        m_vBlendFrom.clear();
+        for (sItem& l_oIt : m_vItems) l_oIt.m_iBlend = -1;
+        m_bBlendEnd = false;
+        m_fBlendWeight = 0;
+        return;
+    }
+    m_fBlendWeight = std::clamp(l_fWeight, 0.0f, 1.0f);
+    if (m_fBlendWeight <= 0) m_bBlendEnd = true;
 }
 
 }  // namespace toms::anim

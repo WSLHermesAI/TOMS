@@ -1,0 +1,254 @@
+"""gdd_pages_battle.py -- the GDD pages: the battle's flow, the damage formulas (with worked examples the game's own
+code checks: docs/gdd/data/damage_examples.json, unit.damage_formula_test) and the hero's growth."""
+from gdd_html import T, TE, h2, h3, p, ul, ol, table, formula, note, figure, img, see_also, doc_link, src_link, esc
+from gdd_pages_play import f_ExpectedBase, f_AttackDamage, f_WeaponHit, f_DefenseDamage, f_LRound, f_Loop
+
+
+# --------------------------------------------------------------------------------------------------------------- battle
+def f_Battle(d, w):
+    B = d.battle
+    toc = [('loop', 'One fight', '一場戰鬥'), ('screen', 'The screen', '畫面'), ('attack', 'Attacking', '攻擊'),
+           ('defend', 'A monster attacks', '怪物攻擊'), ('break', 'Break and chain', '破防與連鎖'),
+           ('special', 'Special attacks', '絕招'), ('skills', 'Skills, spells, items', '技能、魔法、道具'),
+           ('end', 'Winning and losing', '勝利與失敗'), ('grade', 'The grade', '評價'), ('numbers', 'The numbers', '數值')]
+    b = h2('loop', 'One fight', '一場戰鬥')
+    b += f_Loop([('Read the monster', '看懂怪物'), ('Answer its attack', '回應攻擊'), ('Play your weapon', '操作武器'),
+                 ('Break it', '破防'), ('Ultimate', '絕招'), ('Reward', '獎勵')])
+    b += p('A fight is real time. Each monster has its own clock (its attack interval) and power bar; the hero attacks '
+           'whenever his stamina allows. A normal fight takes 20–40 s; a boss 60–120 s.',
+           '戰鬥是即時的。每隻怪物有自己的時鐘（攻擊間隔）和力量條；主角只要體力夠就能攻擊。一般戰鬥 20–40 秒；頭目 60–120 秒。')
+    b += figure('../../tests/golden/battle_3d.png', 'A 3D battle (a test picture)', '3D 戰鬥（測試畫面）')
+    b += h2('screen', 'The screen', '畫面')
+    b += ul([('The monsters stand on a 3D stage, each with its HP and its power bar; the next move shows over it.',
+              '怪物站在 3D 舞台上，每隻都有 HP 和力量條；下一招顯示在牠頭上。'),
+             ('The hero at the front; his HP, MP and stamina; the attack and guard buttons at the bottom right.',
+              '主角在前方；他的 HP、MP 和體力；右下角是攻擊和防禦按鈕。'),
+             ('The Skills button opens the hero\'s skills (the weapon\'s moves, its ultimate first); while it is open no monster attacks, but the bars keep filling.',
+              '「技能」按鈕打開主角的技能（武器的招式，絕招在最前）；打開時怪物不會攻擊，但力量條繼續累積。'),
+             ('Owned weapons show as switch icons.', '擁有的武器顯示為切換圖示。')])
+    b += h2('attack', 'Attacking', '攻擊')
+    st = B.get('stamina', {})
+    b += p('An attack costs %s stamina (of %s; %s back a second), a guard %s. Waiting before an attack fills the '
+           '<b>charge</b>; a full charge speeds the play and adds damage. Then the weapon\'s own play runs (see '
+           '<a href="weapons.html">Weapons</a>): how well it is played gives its <b>result</b> (perfect, great, hit, miss) '
+           'and the damage (see <a href="damage.html">Damage</a>).' % (st.get('attack'), st.get('max'), st.get('regenPerS'), st.get('guard')),
+           '攻擊花 %s 體力（最多 %s；每秒回 %s），防禦花 %s。攻擊前等待會累積<b>蓄力</b>；蓄滿讓操作更快、傷害更高。'
+           '接著是武器自己的操作（見<a href="weapons.html">武器</a>）：操作得多好決定<b>結果</b>（完美、很好、命中、失誤）'
+           '和傷害（見<a href="damage.html">傷害</a>）。' % (st.get('attack'), st.get('max'), st.get('regenPerS'), st.get('guard')))
+    b += h2('defend', 'A monster attacks', '怪物攻擊')
+    gd = B.get('guard', {})
+    b += p('Every monster attack is a short <b>attack moment</b>: the camera comes in, the move\'s instruction shows '
+           '(guard, a dodge direction, taps, a shape, danger cells to leave), the player answers, then the result. While the '
+           'camera is close the hero cannot attack.',
+           '每次怪物攻擊都是一個短暫的<b>攻擊時刻</b>：鏡頭拉近、顯示這招的指示（防禦、閃避方向、點擊、圖形、要離開的危險格），'
+           '玩家回應，然後是結果。鏡頭拉近時主角不能攻擊。')
+    b += table([('Answer', '回應'), ('When', '時機'), ('Effect', '效果')], [
+        [T('Guard (block)', '防禦（格擋）'), T('while its "!" shows (%s ms)' % gd.get('warnMs'), '在「!」出現時（%s 毫秒）' % gd.get('warnMs')),
+         T('takes %s%% off' % gd.get('blockPower'), '減少 %s%% 傷害' % gd.get('blockPower'))],
+        [T('Parry', '招架'), T('the last %s ms before the hit' % gd.get('parryMs'), '命中前最後 %s 毫秒' % gd.get('parryMs')),
+         T('no damage; a heavy blow is turned back: the monster is stunned and takes more', '無傷害；重擊被彈回：怪物暈眩並受到更多傷害')],
+        [T('Dodge', '閃避'), T('swipe the way shown, in its time', '在時間內往指示的方向滑'), T('no damage', '無傷害')],
+        [T('Danger cells', '危險格'), T('a boss\'s special: tap out of the lit cells', '頭目必殺技：點離亮起的格子'), T('no damage when out', '離開就無傷害')],
+        [T('Nothing', '沒有回應'), '-', T('the full hit', '受到全部傷害')]])
+    b += p('A guard only halves a spell. Some attacks show "can\'t dodge": only a guard works.',
+           '防禦對魔法只能減半。有些攻擊顯示「無法閃避」：只能防禦。')
+    b += h2('break', 'Break and chain', '破防與連鎖')
+    br = B.get('break', {})
+    fe = B.get('feel', {})
+    b += ul([('<b>Break:</b> hits and parries fill a monster\'s break gauge (%s points). Full: it is stunned for %s s and takes ×%s damage.' % (br.get('points'), br.get('brokenMs', 0) / 1000, br.get('brokenDamage')),
+              '<b>破防：</b>命中和招架累積怪物的破防條（%s 點）。滿了：牠暈眩 %s 秒，受到 ×%s 傷害。' % (br.get('points'), br.get('brokenMs', 0) / 1000, br.get('brokenDamage'))),
+             ('<b>Parry stun:</b> %s s, ×%s damage.' % (br.get('parryMs', 0) / 1000, br.get('parryDamage')),
+              '<b>招架暈眩：</b>%s 秒，×%s 傷害。' % (br.get('parryMs', 0) / 1000, br.get('parryDamage'))),
+             ('<b>Chain:</b> each perfect in a row adds %d%% damage (up to %s in a row); a miss resets it.' % (100 * fe.get('chainStep', 0.1), fe.get('chainMax')),
+              '<b>連鎖：</b>每次連續完美增加 %d%% 傷害（最多連續 %s 次）；失誤歸零。' % (100 * fe.get('chainStep', 0.1), fe.get('chainMax')))])
+    b += h2('special', 'Special attacks', '絕招')
+    b += p('Hits fill the hero\'s super charge (%s points). Full, the weapon\'s <b>ultimate</b> is ready. Every special '
+           'attack, the hero\'s and the monsters\', plays the same rundown:' % B.get('superPoints'),
+           '命中會累積主角的必殺能量（%s 點）。滿了就能用武器的<b>絕招</b>。每個絕招，不論主角或怪物的，都照同樣的流程：' % B.get('superPoints'))
+    b += ol([('<b>The play:</b> the player\'s input, or the monster\'s power-up while the player dodges or guards.',
+              '<b>操作：</b>玩家的輸入，或怪物蓄力時玩家閃避或防禦。'),
+             ('<b>The introduction (1.7 s):</b> the whole fight waits; the camera comes low and close on the attacker; a banner slides in ("絕招發動！" for the hero, "必殺技！" for a monster) with the attack\'s name.',
+              '<b>介紹（1.7 秒）：</b>整場戰鬥暫停；鏡頭低角度拉近攻擊者；橫幅滑入（主角「絕招發動！」，怪物「必殺技！」）並打出招式名稱。'),
+             ('<b>The attack:</b> its animation, effects and hits.', '<b>攻擊：</b>動畫、特效和命中。')])
+    b += p('An ultimate deals ×2 damage, ×4 on a broken monster.', '絕招造成 ×2 傷害，對破防的怪物 ×4。')
+    b += h2('skills', 'Skills, spells, items', '技能、魔法、道具')
+    b += ul([('Skills: the weapon\'s moves and its ultimate (the Skills list).', '技能：武器的招式和絕招（技能清單）。'),
+             ('Spells: draw the element\'s sign; see <a href="magic.html">Magic</a>.', '魔法：畫出元素的符號；見<a href="magic.html">魔法</a>。'),
+             ('Items: potions in battle.', '道具：戰鬥中使用藥水。')])
+    b += h2('end', 'Winning and losing', '勝利與失敗')
+    b += ul([('Win: gold, EXP, weapon EXP; a monster\'s card on its first win; its drops by chance.', '勝利：金幣、經驗、武器經驗；第一次打倒時得到怪物卡片；機率掉落物品。'),
+             ('Lose: back to the floor\'s start, or out of the tower (the run\'s score).', '失敗：回到樓層起點，或離開高塔（結算分數）。'),
+             ('A monster linked to an event fires it after the battle (a chest revealed, a weapon unlocked).', '連結事件的怪物在戰鬥後觸發事件（寶箱出現、武器解鎖）。')])
+    b += h2('grade', 'The grade', '評價')
+    gr = B.get('grade', {})
+    b += p('Each win gets a grade from its time (par %s s), the damage taken, perfects and the chain: S from %s, A from %s, B '
+           'from %s. An S pays %d%% more gold and a better chance of the card.' % (gr.get('parSeconds'), gr.get('s'), gr.get('a'), gr.get('b'), 100 * gr.get('sGold', 0)),
+           '每場勝利依時間（標準 %s 秒）、受到的傷害、完美次數和連鎖給評價：S 從 %s、A 從 %s、B 從 %s。S 多給 %d%% 金幣，'
+           '卡片機率更高。' % (gr.get('parSeconds'), gr.get('s'), gr.get('a'), gr.get('b'), 100 * gr.get('sGold', 0)))
+    b += h2('numbers', 'The numbers', '數值')
+    rows = []
+    for k, v in B.items():
+        if k.startswith('_') or isinstance(v, (dict, list)):
+            continue
+        rows.append(['<code>%s</code>' % esc(k), esc(v)])
+    b += table([('battle.json', 'battle.json'), ('Value', '數值')], rows)
+    b += see_also([('damage.html', 'Damage and formulas', '傷害與公式'), ('weapons.html', 'Weapons', '武器'), ('monsters.html', 'Monsters', '怪物')])
+    return b, toc
+
+
+# --------------------------------------------------------------------------------------------------------------- damage
+def f_DamageExamples(d):
+    """The worked examples (also written to docs/gdd/data/damage_examples.json for the C++ test)."""
+    R = d.battle['damageFormula']
+    lv1 = d.stats['levelUp']['table'][0]
+    lv10 = d.stats['levelUp']['table'][9]
+    sword = d.items['sword']
+    slime = d.enemies['slime']
+    ex = []
+    for name, name_zh, atk, def_, power, maxm in [
+            ('Lv 1 hero with the Sword (+%d) hits a Slime, full bar' % sword['stats']['atk'], 'Lv 1 主角拿鐵劍（+%d）打史萊姆，力量條全滿' % sword['stats']['atk'],
+             lv1['atk'] + sword['stats']['atk'], slime['def'], 100, sword['bar']['maxMult']),
+            ('the same, the bar at half', '同上，力量條一半', lv1['atk'] + sword['stats']['atk'], slime['def'], 50, sword['bar']['maxMult']),
+            ('Lv 10 hero with the Sword, full bar', 'Lv 10 主角拿鐵劍，力量條全滿', lv10['atk'] + sword['stats']['atk'], slime['def'], 100, sword['bar']['maxMult'])]:
+        base = f_ExpectedBase(R, atk, def_)
+        ex.append({'what': name, 'what_zh': name_zh, 'atk': atk, 'def': def_, 'power': power, 'maxMult': maxm, 'base': base,
+                   'attack': f_AttackDamage(base, power, maxm), 'weaponScale': R.get('weaponScale', 1.0),
+                   'weapon': f_WeaponHit(R, f_AttackDamage(base, power, maxm))})
+    return ex
+
+
+def f_Damage(d, w):
+    R = d.battle['damageFormula']
+    toc = [('pipe', 'The pipeline', '流程'), ('roll', '1–4: the roll', '1–4：擲骰'), ('bar', '5: the power bar', '5：力量條'),
+           ('play', '6: the play', '6：操作'), ('mult', '7: the multipliers', '7：倍率'), ('foe', 'A monster\'s hit', '怪物的攻擊'),
+           ('spell', 'Spells', '魔法'), ('ex', 'Worked examples', '計算範例'), ('code', 'Where it is', '程式位置')]
+    b = h2('pipe', 'The pipeline', '流程')
+    b += p('One hit, the hero\'s on a monster, goes through these steps in order (Dragon Quest style, the owner\'s choice of '
+           '2026-12-08). The same roll serves a monster\'s hit on the hero.',
+           '一次命中（主角打怪物）依序經過這些步驟（勇者鬥惡龍風格，2026-12-08 定案）。怪物打主角用同樣的擲骰。')
+    b += f_Loop([('Dodge', '閃避'), ('Crit', '爆擊'), ('Base', '基礎'), ('Spread', '浮動'), ('Power bar', '力量條'),
+                 ('Play result', '操作結果'), ('Multipliers', '倍率'), ('Metal cap', '金屬上限')])
+    b += h2('roll', '1–4: the roll', '1–4：擲骰')
+    b += formula('1. dodge:  random < target.eva                          -> 0 damage ("Miss")\n'
+                 '2. crit:   random < critBase + DEX x critPerDex  (max critMax)\n'
+                 '3. base:   ATK / %g - DEF / %g          (a crit: ATK x %g, DEF skipped)\n'
+                 '           under 1 -> 0 or 1 (half and half)\n'
+                 '4. spread: base x random(1 - %g, 1 + %g)' % (R['atkDiv'], R['defDiv'], R['critAtkMul'], R['spread'], R['spread']))
+    b += table([('Setting', '設定'), ('Value', '數值'), ('Meaning', '意思')], [
+        ['atkDiv', str(R['atkDiv']), T('every %g ATK is +1 damage' % R['atkDiv'], '每 %g 攻擊 +1 傷害' % R['atkDiv'])],
+        ['defDiv', str(R['defDiv']), T('every %g DEF is −1 damage' % R['defDiv'], '每 %g 防禦 −1 傷害' % R['defDiv'])],
+        ['spread', str(R['spread']), T('±%.1f%%' % (100 * R['spread']), '±%.1f%%' % (100 * R['spread']))],
+        ['critBase', str(R['critBase']), T('%.1f%% crit with no DEX' % (100 * R['critBase']), '沒有敏捷時 %.1f%% 爆擊' % (100 * R['critBase']))],
+        ['critPerDex', str(R['critPerDex']), T('+%g%% a DEX point' % (100 * R['critPerDex']), '每點敏捷 +%g%%' % (100 * R['critPerDex']))],
+        ['critMax', str(R['critMax']), T('at most %d%%' % (100 * R['critMax']), '最多 %d%%' % (100 * R['critMax']))],
+        ['foeCritBase', str(R['foeCritBase']), T('a monster\'s crit before its DEX', '怪物敏捷之前的爆擊率')]])
+    b += p('Hero ATK = his level\'s ATK + equipment + skills + STR above base. A play\'s many small hits (each swipe, each '
+           'answer) use the base with no rolls, at least 1.',
+           '主角攻擊 = 等級的攻擊 + 裝備 + 技能 + 超過基礎值的力量。操作中的許多小命中（每一滑、每個回應）用不擲骰的基礎值，至少 1。')
+    b += h2('bar', '5: the power bar', '5：力量條')
+    b += formula('mult   = 0.2 + (maxMult - 0.2) x power / 100\n'
+                 'damage = ceil(base x mult)\n'
+                 'power >= 97 (the top of the bar): damage = ceil(damage x 1.25)\n'
+                 'damage = max(1, round(damage x weaponScale))      weaponScale = %g (battle.json damageFormula)' % R.get('weaponScale', 1.0))
+    b += p('weaponScale lowers every weapon hit (a bar tap, a play, its small hits, an ultimate), not spells. The owner, '
+           '2026-12-19: monsters died too easily; %g was measured with the auto-play (a median of 2 hero attacks a fight to F20, '
+           'no deaths).' % R.get('weaponScale', 1.0),
+           'weaponScale 降低每一次武器命中（力量條點擊、操作、操作中的小命中、絕招），魔法不受影響。擁有者 2026-12-19：怪物太容易被打死；'
+           '%g 是用自動遊玩量出來的（到 F20 每場戰鬥主角攻擊次數中位數 2，沒有死亡）。' % R.get('weaponScale', 1.0))
+    rows = []
+    for k, v in sorted(d.items.items()):
+        if v.get('type') == 'weapon' and 'bar' in v:
+            en, zh = d.f_Name('item', k)
+            rows.append([TE(en, zh), str(v['bar'].get('maxMult'))])
+    b += p('maxMult is the weapon\'s (2.0 without one; the Berserker charm +0.15):', 'maxMult 是武器的（沒有武器 2.0；狂戰士護符 +0.15）：')
+    b += table([('Weapon', '武器'), ('maxMult', 'maxMult')], rows)
+    b += h2('play', '6: the play', '6：操作')
+    b += formula('damage x (1 + chargeDamage x charge)        charge 0..1 (the wait before the attack)\n'
+                 'damage x result.damage                      the result row reached (weapon_play.json "results")\n'
+                 'damage x shot / cue multipliers             the long bow\'s rings; harder memory shapes')
+    res = d.weapon_play.get('default', {}).get('results', [])
+    b += table([('Result', '結果'), ('Points matched', '對到的點數'), ('Damage ×', '傷害 ×')],
+               [[esc(r.get('name')), esc(r.get('hits')), esc(r.get('damage', 1.0))] for r in res])
+    b += h2('mult', '7: the multipliers', '7：倍率')
+    fe = d.battle.get('feel', {})
+    br = d.battle.get('break', {})
+    b += table([('When', '情況'), ('Damage', '傷害')], [
+        [T('the monster guards (its guard move), not broken by a full charge', '怪物防禦中（防禦招式），沒有被蓄滿打破'), T('× the move\'s reduce', '× 招式的減傷')],
+        [T('the monster is stunned (break)', '怪物暈眩（破防）'), '× %s' % br.get('brokenDamage')],
+        [T('the monster is stunned (parry)', '怪物暈眩（招架）'), '× %s' % br.get('parryDamage')],
+        [T('a perfect chain of n', '連續 n 次完美'), '× (1 + %g × (n − 1))' % fe.get('chainStep', 0.1)],
+        [T('the ultimate', '絕招'), T('× 2, × 4 on a stunned monster', '× 2，暈眩時 × 4')],
+        [T('Berserker charm and the play failed', '狂戰士護符且操作失敗'), '0'],
+        [T('a metal monster, not a crit', '金屬怪物，非爆擊'), T('0 or 1', '0 或 1')],
+        [T('a group attack (a row: whip)', '群體攻擊（一排：鞭）'), '100 / 80 / 65 / 50 %'],
+        [T('a group attack (all: boomerang)', '群體攻擊（全體：迴旋鏢）'), '100 / 75 / 60 / 50 / 40 %']])
+    b += h2('foe', 'A monster\'s hit', '怪物的攻擊')
+    b += formula('ATK      = monster.atk x its event multiplier x the move\'s damage\n'
+                 'incoming = the roll (steps 2-4, no dodge roll: the player\'s answer decides)\n'
+                 'taken    = ceil(incoming x (1 - guardPower / 100))    guardPower >= 99: 0\n'
+                 '           block: guardPower %s; parry: 100; nothing: 0; a spell: guardPower / 2\n'
+                 'jabs     = that, for each of its hits' % d.battle.get('guard', {}).get('blockPower', 70))
+    b += h2('spell', 'Spells', '魔法')
+    mg = d.magic
+    b += formula('hero:    random(power range) x (1 + INT magicPower %%) x share of the sign drawn, split over its bolts\n'
+                 'target:  x its resistance for the element x (1 - INT guard)\n'
+                 'INT guard: %s%% a point of INT above %s, at most %d%%\n'
+                 'weak at resistance >= %s, resisted at <= %s, 0 = no effect' % (
+                     100 * mg['intGuard']['per'], mg['intGuard']['from'], 100 * mg['intGuard']['max'], mg['weakAt'], mg['resistAt']))
+    b += p('A spell does not use ATK, the weapon or DEF. See <a href="magic.html">Magic</a>.',
+           '魔法不使用攻擊力、武器或防禦。見<a href="magic.html">魔法</a>。')
+    b += h2('ex', 'Worked examples', '計算範例')
+    rows = []
+    for e in f_DamageExamples(d):
+        rows.append([TE(e['what'], e['what_zh']), str(e['atk']), str(e['def']), '%s / 2 − %s / 4 → <b>%s</b>' % (e['atk'], e['def'], e['base']),
+                     str(e['power']), str(e['maxMult']), str(e['attack']), '<b>%s</b>' % e['weapon']])
+    b += table([('Case', '情況'), ('ATK', '攻擊'), ('DEF', '防禦'), ('Base (no rolls)', '基礎（不擲骰）'), ('Power', '力量'),
+                ('maxMult', 'maxMult'), ('After the bar', '力量條之後'), ('x weaponScale', 'x weaponScale')], rows)
+    inc = f_ExpectedBase(R, d.enemies['slime']['atk'], d.stats['levelUp']['table'][0]['def'])
+    b += p('A Slime (ATK %s) on a Lv 1 hero (DEF %s): base %s; blocked (70): %s; parried: 0.' % (
+        d.enemies['slime']['atk'], d.stats['levelUp']['table'][0]['def'], inc, f_DefenseDamage(inc, 70)),
+        '史萊姆（攻擊 %s）打 Lv 1 主角（防禦 %s）：基礎 %s；格擋（70）：%s；招架：0。' % (
+        d.enemies['slime']['atk'], d.stats['levelUp']['table'][0]['def'], inc, f_DefenseDamage(inc, 70)))
+    b += note('These examples are computed from the data by the same steps as the game; unit.damage_formula_test checks them against the C++ code.',
+              '這些範例用和遊戲相同的步驟從資料算出；unit.damage_formula_test 會用 C++ 程式檢查它們。')
+    b += h2('code', 'Where it is', '程式位置')
+    b += ul([(src_link('src/core/game/systems/battle/damage_formula.h') + ': steps 1–4', src_link('src/core/game/systems/battle/damage_formula.h') + '：步驟 1–4'),
+             (src_link('src/core/engine/power_bar.cpp') + ': step 5', src_link('src/core/engine/power_bar.cpp') + '：步驟 5'),
+             (src_link('src/core/game/systems/battle/battle_system/battle_system_hero.cpp') + ': steps 6–7 (f_ResolveCombo)', src_link('src/core/game/systems/battle/battle_system/battle_system_hero.cpp') + '：步驟 6–7（f_ResolveCombo）'),
+             (src_link('src/core/game/systems/battle/battle_system/battle_system_foes.cpp') + ': a monster\'s hit', src_link('src/core/game/systems/battle/battle_system/battle_system_foes.cpp') + '：怪物的攻擊'),
+             (src_link('assets/data/battle.json') + ': "damageFormula", "break", "feel", "guard"', src_link('assets/data/battle.json') + '："damageFormula"、"break"、"feel"、"guard"')])
+    return b, toc
+
+
+# ----------------------------------------------------------------------------------------------------------------- hero
+def f_Hero(d, w):
+    toc = [('levels', 'Levels', '等級'), ('attrs', 'Attributes', '屬性'), ('table', 'The level table', '等級表'),
+           ('weapon', 'Weapon levels', '武器等級')]
+    lu = d.stats['levelUp']
+    b = h2('levels', 'Levels', '等級')
+    b += p('EXP from fights raises the hero\'s level (up to %s). The curve follows Dragon Quest III\'s: each level sets ATK, '
+           'DEF and max HP, and gives %s attribute points to place by hand on the Status tab.' % (lu.get('maxLevel'), lu.get('points')),
+           '戰鬥的經驗提升主角等級（最高 %s）。曲線依照 DQ3：每個等級決定攻擊、防禦和最大 HP，並給 %s 點屬性點，在狀態頁手動分配。'
+           % (lu.get('maxLevel'), lu.get('points')))
+    b += h2('attrs', 'Attributes', '屬性')
+    rows = []
+    for a in d.stats['attributes']:
+        en, zh = d.f_Tr(a.get('name', a['id']))
+        eff = ', '.join('%s %+g' % (e['stat'], e['per']) for e in a.get('effects', []))
+        rows.append([a.get('short', a['id']), TE(en, zh), str(a.get('base')), esc(eff)])
+    b += table([('', ''), ('Attribute', '屬性'), ('Base', '基礎'), ('Each point above base', '超過基礎的每一點')], rows)
+    b += h2('table', 'The level table', '等級表')
+    rows = []
+    for r in lu['table']:
+        if r['lv'] in (1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 99):
+            rows.append([str(r['lv']), str(r['next']), str(r['atk']), str(r['def']), str(r['maxhp'])])
+    b += table([('Lv', 'Lv'), ('EXP to next', '升級所需經驗'), ('ATK', '攻擊'), ('DEF', '防禦'), ('Max HP', '最大 HP')], rows)
+    b += p('Max MP: %s + %s a level (spells).' % (d.magic['hero']['startMaxMp'], d.magic['hero']['perLevel']),
+           '最大 MP：%s + 每級 %s（魔法）。' % (d.magic['hero']['startMaxMp'], d.magic['hero']['perLevel']))
+    b += h2('weapon', 'Weapon levels', '武器等級')
+    b += p('Each weapon has its own level from the weapon EXP its fights give. A level adds points to its play and attribute '
+           'bonuses; the smith raises the cap with materials (see <a href="weapons.html">Weapons</a> and '
+           '<a href="items.html">Items</a>).',
+           '每把武器有自己的等級，來自用它戰鬥得到的武器經驗。等級增加操作的點數和屬性加成；鐵匠用材料提高上限'
+           '（見<a href="weapons.html">武器</a>和<a href="items.html">道具</a>）。')
+    return b, toc

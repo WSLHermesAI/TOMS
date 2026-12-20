@@ -2,6 +2,7 @@
 #include "game_art.h"
 
 #include "anim_clip.h"
+#include "anim_set.h"
 #include "atlas_file.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "fighter_view.h"
@@ -16,6 +17,7 @@
 #include "sprite_sheet.h"
 #include "stage.h"
 #include "stage_node.h"
+#include "vfs.h"
 
 #include <json.hpp>
 #include <glm/glm.hpp>
@@ -89,9 +91,18 @@ std::unique_ptr<toms::cFighterView> toms::cGameArt::f_MakeFighterView(const toms
         if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", l_strPath.c_str(), l_spA->f_Error().c_str()); return nullptr; }
         return l_spA;
     };
-    auto l_spCharacter = l_fnLoad(l_oLook.m_strCharacter), l_spHeld = l_fnLoad(l_oLook.m_strHeld);
+    toms::anim::sAnimSet l_oSet{l_oLook.m_strCharacter, l_oLook.m_strHeld, l_oLook.m_strHeldFar};
+    if (!l_oLook.m_strSet.empty()) {   // an .animset: the character and its weapons as one (docs/engine/05 "Animation sets")
+        std::string l_strText, l_strErr;
+        toms::anim::sAnimSet l_oRead;
+        if (!toms::f_VfsReadAll(m_upRes->f_Resolve(l_oLook.m_strSet), l_strText) || !toms::anim::f_ParseAnimSet(l_strText, l_oRead, &l_strErr))
+            std::fprintf(stderr, "[battle] %s: %s\n", l_oLook.m_strSet.c_str(), l_strErr.empty() ? "cannot read" : l_strErr.c_str());
+        else
+            l_oSet = toms::anim::f_Resolved(l_oRead, l_oLook.m_strSet);
+    }
+    auto l_spCharacter = l_fnLoad(l_oSet.m_strCharacter), l_spHeld = l_fnLoad(l_oSet.m_strHeld), l_spHeldFar = l_fnLoad(l_oSet.m_strHeldFar);
     if (!l_spCharacter && !l_spHeld) return nullptr;
-    return std::make_unique<toms::cAnimFighterView>(l_spCharacter, l_spHeld, std::move(l_fnFit), l_fUnitsTall, l_bBoxSide);
+    return std::make_unique<toms::cAnimFighterView>(l_spCharacter, l_spHeld, std::move(l_fnFit), l_fUnitsTall, l_bBoxSide, l_spHeldFar);
 }
 
 std::string toms::cGameArt::f_LookOf(const sStage& l_oSt) const {

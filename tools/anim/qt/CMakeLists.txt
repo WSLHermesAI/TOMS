@@ -22,6 +22,8 @@ add_executable(anim_editor WIN32
     AnimTransport.h       AnimTransport.cpp
     AnimProblemsDock.h    AnimProblemsDock.cpp
     AnimAtlasesPanel.h    AnimAtlasesPanel.cpp
+    AnimSetView.h         AnimSetView.cpp
+    AnimSetMenu.h         AnimSetMenu.cpp
     BezierDialog.h        BezierDialog.cpp)
 set_target_properties(anim_editor PROPERTIES AUTOMOC ON FOLDER "tools/anim"
     VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
@@ -71,6 +73,13 @@ if(DEFINED TOMS_BUILD_TESTS AND TOMS_BUILD_TESTS)
     add_test(NAME anim.check_skin
              COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/tests/smoke/anim_skin.anim")
     set_tests_properties(anim.check_skin PROPERTIES LABELS "unit;anim" TIMEOUT 30)
+    # Each animation set (a character and its weapons; docs/engine/05 "Animation sets"): its files, hands and weapons.
+    file(GLOB _anim_sets CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/media/anim/sets/*.animset")
+    foreach(_set IN LISTS _anim_sets)
+        get_filename_component(_set_name "${_set}" NAME_WE)
+        add_test(NAME anim.check_set_${_set_name} COMMAND anim_editor --headless set "${_set}")
+        set_tests_properties(anim.check_set_${_set_name} PROPERTIES LABELS "unit;anim" TIMEOUT 30)
+    endforeach()
     # A skinned sprite without a mesh is an error of the check (docs/engine/16 step 5).
     add_test(NAME anim.check_skin_meshes
              COMMAND "${CMAKE_COMMAND}" -DANIM_EDITOR=$<TARGET_FILE:anim_editor> -DROOT=${CMAKE_SOURCE_DIR}

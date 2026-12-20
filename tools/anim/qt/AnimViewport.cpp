@@ -196,25 +196,32 @@ QImage cAnimViewport::f_RenderClipFrame(const toms::anim::sClip& l_oClip, const 
         std::vector<sNodePose> l_vPoses;
         toms::anim::f_Evaluate(l_oClip, l_fT, l_vPoses);
         toms::anim::sDrawList l_oDraws;
+        // the animation set's other files around it (the held file is the set's weapon: l_pHeld is that one's clip)
+        (void)l_pHeld;
+        const cAnimSetView& l_oSet = m_pDoc->f_SetView();
+        l_oSet.f_AppendBefore(l_oClip.m_strName, l_fT, l_vPoses, l_mat3Place, m_oTex.f_AtlasSet(), l_oDraws);
         toms::anim::f_AppendDraws(l_oClip, l_vPoses, m_oTex.f_AtlasSet(), l_mat3Place, nullptr, l_oDraws);
-        glm::mat3 l_mat3Hand;
-        if (l_pHeld && toms::anim::f_AttachPlacement(l_vPoses, "hand", l_mat3Place, l_mat3Hand)) {
-            std::vector<sNodePose> l_vHeldPoses;
-            toms::anim::f_Evaluate(*l_pHeld, std::min(l_fT, l_pHeld->f_Duration()), l_vHeldPoses);
-            toms::anim::f_AppendDraws(*l_pHeld, l_vHeldPoses, m_oTex.f_AtlasSet(), l_mat3Hand, nullptr, l_oDraws);
-        }
+        l_oSet.f_AppendAfter(l_oClip.m_strName, l_fT, l_vPoses, l_mat3Place, m_oTex.f_AtlasSet(), l_oDraws);
         l_oDraws.f_Submit(&l_oS.m_oRen);
     });
 }
 
 void cAnimViewport::f_PrepareAtlases()
 {
+    const auto l_vCompanions = m_pDoc->f_SetView().f_Atlases();   // the animation set's other files' (their weapons' pictures)
+    std::string l_strKey;
+    for (const auto& l_oC : l_vCompanions) l_strKey += std::get<0>(l_oC) + "=" + std::get<1>(l_oC) + ";";
+    if (l_strKey != m_strCompanionAtlases) {
+        m_strCompanionAtlases = l_strKey;
+        m_bAtlasDirty = true;
+    }
     if (m_bAtlasDirty) {
         m_bAtlasDirty = false;
         std::vector<std::tuple<std::string, std::string, const toms::sAtlasFile*>> l_vAtlases;
         for (int l_iI = 0; l_iI < m_pDoc->f_AtlasCount(); l_iI++)
             if (m_pDoc->f_AtlasAt(l_iI).m_bOk)
                 l_vAtlases.emplace_back(m_pDoc->f_AtlasId(l_iI).toStdString(), m_pDoc->f_AtlasAt(l_iI).m_oPath.toStdString(), &m_pDoc->f_AtlasAt(l_iI).m_oAtlas);
+        for (const auto& l_oC : l_vCompanions) l_vAtlases.push_back(l_oC);   // after the file's own: its names win
         m_oTex.f_SetAtlases(l_vAtlases);
     }
     for (int l_iI = 0; l_iI < m_pDoc->f_AtlasCount(); l_iI++)   // skinned and deformed nodes bend these (docs/engine/16_MESH_ANIMATION.md)
@@ -239,14 +246,12 @@ void cAnimViewport::f_PaintGameScene(const sGameScene& l_oS)
                     l_vPoses.end());
     toms::anim::sDrawList l_oDraws;
     const glm::mat3 l_mat3Place = sGameScene::f_Placement(f_ViewTransform());
+    // The animation set (File > Animation Set; View > Held Clip): its other files around this one, as CharacterRig draws
+    // them -- the far-hand weapon behind, the weapon at `hand` in front; a weapon being edited sits in the character's hand.
+    const cAnimSetView& l_oSet = m_pDoc->f_SetView();
+    l_oSet.f_AppendBefore(l_pClip->m_strName, m_pDoc->f_PreviewTime(), l_vPoses, l_mat3Place, m_oTex.f_AtlasSet(), l_oDraws);
     toms::anim::f_AppendDraws(*l_pClip, l_vPoses, m_oTex.f_AtlasSet(), l_mat3Place, nullptr, l_oDraws);
-    // View > Held Clip: the weapon's clip of the same name at the `hand` node, in front (as CharacterRig draws it)
-    glm::mat3 l_mat3Hand;
-    if (const toms::anim::sClip* l_pHeld = m_pDoc->f_HeldClip(); l_pHeld && toms::anim::f_AttachPlacement(l_vPoses, "hand", l_mat3Place, l_mat3Hand)) {
-        std::vector<sNodePose> l_vHeldPoses;
-        toms::anim::f_Evaluate(*l_pHeld, std::min(m_pDoc->f_PreviewTime(), l_pHeld->f_Duration()), l_vHeldPoses);
-        toms::anim::f_AppendDraws(*l_pHeld, l_vHeldPoses, m_oTex.f_AtlasSet(), l_mat3Hand, nullptr, l_oDraws);
-    }
+    l_oSet.f_AppendAfter(l_pClip->m_strName, m_pDoc->f_PreviewTime(), l_vPoses, l_mat3Place, m_oTex.f_AtlasSet(), l_oDraws);
     l_oDraws.f_Submit(&l_oS.m_oRen);
 }
 

@@ -233,6 +233,17 @@ RULES = [
       'assets/media/atlas/brawler.*'],
      named('anim.check_brawler*', 'unit.anim_fx_test', 'smoke.anim_fx'),
      'the brawler showcase (make_brawler_anim.py writes it; docs/engine/18): its checks, the effects test and screenshot'),
+    (['assets/media/anim/sets/*', 'assets/media/anim/weapons/*', 'assets/media/anim/hero_swing.anim',
+      'assets/media/anim/hero_cast.anim', 'assets/media/anim/hero_shoot.anim', 'assets/media/atlas/hero.*',
+      'assets/media/atlas/weapon_*', 'tools/art/make_hero_set.py', 'tools/art/make_hero_rig2d.py'],
+     named('anim.check_set_*', 'unit.anim_set_test', 'scenario.battle_sword', 'scenario.battle_staff', 'scenario.battle_bow'),
+     'the one hero and the weapons in his hands (make_hero_set.py writes them; docs/engine/20 §6): the set checks, the battles'),
+    (['src/core/engine/anim_set*', 'src/core/engine/anim/anim_set*', 'src/core/engine/anim/anim_player*', 'src/core/engine/anim_player*',
+      'src/core/engine/anim/anim_pose_cache*'],
+     any_of(ANIMS, named('unit.anim_set_test', 'anim.check_set_*')),
+     'animation sets, the character rig and its blend between clips: the anim tests and the set checks'),
+    (['tools/anim/qt/AnimSet*'], named('anim.editor_selftest', 'anim.check_set_*'),
+     'the anim editor\'s animation sets (File > Animation Set): its self test and the set checks'),
     (['assets/media/anim/*', 'tools/make_idle_clips.py'], any_of(ANIMS, is_game_smoke_d3d11),
      '.anim files (make_idle_clips.py writes the idle ones): anim checks + game screenshots'),
     (['tools/atlas/*', 'src/core/engine/atlas*'], ATLAS, 'the atlas tool: atlas checks'),
@@ -390,6 +401,8 @@ RULES = [
       'src/core/game/core/ui_names.h'], named('lint.game_names'), 'no hard-coded name in the game code (docs/project/12 §7): its check'),
     (['tools/make_text_keys.py', 'src/core/game/core/text_keys.h'], named('data.text_keys_up_to_date', 'lint.game_names'),
      'text_keys.h, made from text.json (docs/project/12 §7): it is up to date, and the code uses it'),
+    (['tools/gdd/*', 'docs/gdd/*'], named('data.gdd_up_to_date', 'unit.damage_formula_test'),
+     'the game design wiki (docs/gdd/, tools/gdd/make_gdd.py): it is what the data gives, and its damage examples are the game\'s'),
     (['tools/naming/*'], None, 'the C++ naming renamer (docs/project/12 §6): no test; the build checks what it renamed'),
     (['art_raw/*'], ATLAS, 'raw art (sprite PNGs): the atlas checks'),
     (['assets/media/atlas/*'], any_of(ATLAS, is_game_smoke_d3d11), 'atlas files: atlas checks + game screenshots'),
@@ -497,8 +510,13 @@ def select(files, tests, since):
             take(named('data.text_keys_up_to_date', 'lint.game_names'), why)
         if f.startswith(('assets/data/', 'assets/media/ui/', 'assets/media/styles/')):   # text: the UI font must have it
             take(named('data.ui_font_covers_text'), why)
+        if f.startswith('assets/data/'):   # the design wiki (docs/gdd/) is built from the data: still up to date
+            take(named('data.gdd_up_to_date'), why)
         if f.startswith('assets/data/'):   # the native stage editor reads every floor, type and event (and the index)
             take(named('unit.stage_core_test'), why)
+        if f in ('assets/data/weapon_trial.json', 'assets/data/store.json', 'assets/data/weapon_play.json',
+                 'src/core/game/systems/plays/weapon_play_test.cpp'):   # the trial offers no store-built weapon
+            take(named('unit.weapon_play_test'), why)
         if f in ('assets/data/enemies.json', 'assets/data/weapon_play.json', 'assets/data/stats.json'):
             take(named('battle_editor.selftest'), why)   # the battle editor writes these back in their own layout
         base = os.path.basename(f).lower()

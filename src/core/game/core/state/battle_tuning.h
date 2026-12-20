@@ -16,7 +16,7 @@
 namespace toms {
 
 // data/weapon_trial.json: one weapon the weapon trial offers, with its choice, its line and how it plays
-struct sTrialWeapon { std::string m_strId; nlohmann::json m_jLabel, m_jAbout, m_jHowTo; };
+struct sTrialWeapon { std::string m_strId; nlohmann::json m_jLabel, m_jAbout, m_jHowTo; bool m_bOffered = true; };   // m_bOffered: a trial choice ("offered"); false = its how-to only
 
 struct sBattleTuning {
     // The battle scene's tuning, from data/battle.json (loadAssets). Without the file or a key, the defaults below.

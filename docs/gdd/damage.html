@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Damage and formulas</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li class="here"><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#pipe"><span class="en">The pipeline</span><span class="zh">流程</span></a></li>
+<li><a href="#roll"><span class="en">1–4: the roll</span><span class="zh">1–4：擲骰</span></a></li>
+<li><a href="#bar"><span class="en">5: the power bar</span><span class="zh">5：力量條</span></a></li>
+<li><a href="#play"><span class="en">6: the play</span><span class="zh">6：操作</span></a></li>
+<li><a href="#mult"><span class="en">7: the multipliers</span><span class="zh">7：倍率</span></a></li>
+<li><a href="#foe"><span class="en">A monster's hit</span><span class="zh">怪物的攻擊</span></a></li>
+<li><a href="#spell"><span class="en">Spells</span><span class="zh">魔法</span></a></li>
+<li><a href="#ex"><span class="en">Worked examples</span><span class="zh">計算範例</span></a></li>
+<li><a href="#code"><span class="en">Where it is</span><span class="zh">程式位置</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></h1>
+<h2 id="pipe"><span class="en">The pipeline</span><span class="zh">流程</span></h2>
+<p><span class="en">One hit, the hero's on a monster, goes through these steps in order (Dragon Quest style, the owner's choice of 2026-12-08). The same roll serves a monster's hit on the hero.</span><span class="zh">一次命中（主角打怪物）依序經過這些步驟（勇者鬥惡龍風格，2026-12-08 定案）。怪物打主角用同樣的擲骰。</span></p>
+<div class="loop"><span class="step"><span class="en">Dodge</span><span class="zh">閃避</span></span><span class="arr">→</span><span class="step"><span class="en">Crit</span><span class="zh">爆擊</span></span><span class="arr">→</span><span class="step"><span class="en">Base</span><span class="zh">基礎</span></span><span class="arr">→</span><span class="step"><span class="en">Spread</span><span class="zh">浮動</span></span><span class="arr">→</span><span class="step"><span class="en">Power bar</span><span class="zh">力量條</span></span><span class="arr">→</span><span class="step"><span class="en">Play result</span><span class="zh">操作結果</span></span><span class="arr">→</span><span class="step"><span class="en">Multipliers</span><span class="zh">倍率</span></span><span class="arr">→</span><span class="step"><span class="en">Metal cap</span><span class="zh">金屬上限</span></span></div>
+<h2 id="roll"><span class="en">1–4: the roll</span><span class="zh">1–4：擲骰</span></h2>
+<pre class="formula">1. dodge:  random &lt; target.eva                          -&gt; 0 damage (&quot;Miss&quot;)
+2. crit:   random &lt; critBase + DEX x critPerDex  (max critMax)
+3. base:   ATK / 2 - DEF / 4          (a crit: ATK x 1, DEF skipped)
+           under 1 -&gt; 0 or 1 (half and half)
+4. spread: base x random(1 - 0.0625, 1 + 0.0625)</pre>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Setting</span><span class="zh">設定</span></th><th><span class="en">Value</span><span class="zh">數值</span></th><th><span class="en">Meaning</span><span class="zh">意思</span></th></tr></thead>
+<tbody>
+<tr><td>atkDiv</td><td>2</td><td><span class="en">every 2 ATK is +1 damage</span><span class="zh">每 2 攻擊 +1 傷害</span></td></tr>
+<tr><td>defDiv</td><td>4</td><td><span class="en">every 4 DEF is −1 damage</span><span class="zh">每 4 防禦 −1 傷害</span></td></tr>
+<tr><td>spread</td><td>0.0625</td><td><span class="en">±6.2%</span><span class="zh">±6.2%</span></td></tr>
+<tr><td>critBase</td><td>0.03125</td><td><span class="en">3.1% crit with no DEX</span><span class="zh">沒有敏捷時 3.1% 爆擊</span></td></tr>
+<tr><td>critPerDex</td><td>0.01</td><td><span class="en">+1% a DEX point</span><span class="zh">每點敏捷 +1%</span></td></tr>
+<tr><td>critMax</td><td>0.5</td><td><span class="en">at most 50%</span><span class="zh">最多 50%</span></td></tr>
+<tr><td>foeCritBase</td><td>0.03125</td><td><span class="en">a monster's crit before its DEX</span><span class="zh">怪物敏捷之前的爆擊率</span></td></tr>
+</tbody></table></div>
+<p><span class="en">Hero ATK = his level's ATK + equipment + skills + STR above base. A play's many small hits (each swipe, each answer) use the base with no rolls, at least 1.</span><span class="zh">主角攻擊 = 等級的攻擊 + 裝備 + 技能 + 超過基礎值的力量。操作中的許多小命中（每一滑、每個回應）用不擲骰的基礎值，至少 1。</span></p>
+<h2 id="bar"><span class="en">5: the power bar</span><span class="zh">5：力量條</span></h2>
+<pre class="formula">mult   = 0.2 + (maxMult - 0.2) x power / 100
+damage = ceil(base x mult)
+power &gt;= 97 (the top of the bar): damage = ceil(damage x 1.25)
+damage = max(1, round(damage x weaponScale))      weaponScale = 0.45 (battle.json damageFormula)</pre>
+<p><span class="en">weaponScale lowers every weapon hit (a bar tap, a play, its small hits, an ultimate), not spells. The owner, 2026-12-19: monsters died too easily; 0.45 was measured with the auto-play (a median of 2 hero attacks a fight to F20, no deaths).</span><span class="zh">weaponScale 降低每一次武器命中（力量條點擊、操作、操作中的小命中、絕招），魔法不受影響。擁有者 2026-12-19：怪物太容易被打死；0.45 是用自動遊玩量出來的（到 F20 每場戰鬥主角攻擊次數中位數 2，沒有死亡）。</span></p>
+<p><span class="en">maxMult is the weapon's (2.0 without one; the Berserker charm +0.15):</span><span class="zh">maxMult 是武器的（沒有武器 2.0；狂戰士護符 +0.15）：</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Weapon</span><span class="zh">武器</span></th><th><span class="en">maxMult</span><span class="zh">maxMult</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Hunter&#x27;s Bow</span><span class="zh">獵人短弓</span></td><td>1.6</td></tr>
+<tr><td><span class="en">Greatsword</span><span class="zh">雙手大劍</span></td><td>2.8</td></tr>
+<tr><td><span class="en">Long Bow</span><span class="zh">長弓</span></td><td>1.6</td></tr>
+<tr><td><span class="en">Memory Blade</span><span class="zh">憶刃</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Oak Staff</span><span class="zh">橡木法杖</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Iron Sword</span><span class="zh">鐵劍</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Twin Daggers</span><span class="zh">雙生短匕</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Apprentice&#x27;s Wand</span><span class="zh">見習者法杖</span></td><td>2.0</td></tr>
+<tr><td><span class="en">War Hammer</span><span class="zh">戰爭巨鎚</span></td><td>2.6</td></tr>
+</tbody></table></div>
+<h2 id="play"><span class="en">6: the play</span><span class="zh">6：操作</span></h2>
+<pre class="formula">damage x (1 + chargeDamage x charge)        charge 0..1 (the wait before the attack)
+damage x result.damage                      the result row reached (weapon_play.json &quot;results&quot;)
+damage x shot / cue multipliers             the long bow&#x27;s rings; harder memory shapes</pre>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Result</span><span class="zh">結果</span></th><th><span class="en">Points matched</span><span class="zh">對到的點數</span></th><th><span class="en">Damage ×</span><span class="zh">傷害 ×</span></th></tr></thead>
+<tbody>
+<tr><td>perfect</td><td>all</td><td>1.2</td></tr>
+<tr><td>great</td><td>2</td><td>1.0</td></tr>
+<tr><td>miss</td><td>0</td><td>1.0</td></tr>
+</tbody></table></div>
+<h2 id="mult"><span class="en">7: the multipliers</span><span class="zh">7：倍率</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">When</span><span class="zh">情況</span></th><th><span class="en">Damage</span><span class="zh">傷害</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">the monster guards (its guard move), not broken by a full charge</span><span class="zh">怪物防禦中（防禦招式），沒有被蓄滿打破</span></td><td><span class="en">× the move's reduce</span><span class="zh">× 招式的減傷</span></td></tr>
+<tr><td><span class="en">the monster is stunned (break)</span><span class="zh">怪物暈眩（破防）</span></td><td>× 1.5</td></tr>
+<tr><td><span class="en">the monster is stunned (parry)</span><span class="zh">怪物暈眩（招架）</span></td><td>× 2.0</td></tr>
+<tr><td><span class="en">a perfect chain of n</span><span class="zh">連續 n 次完美</span></td><td>× (1 + 0.1 × (n − 1))</td></tr>
+<tr><td><span class="en">the ultimate</span><span class="zh">絕招</span></td><td><span class="en">× 2, × 4 on a stunned monster</span><span class="zh">× 2，暈眩時 × 4</span></td></tr>
+<tr><td><span class="en">Berserker charm and the play failed</span><span class="zh">狂戰士護符且操作失敗</span></td><td>0</td></tr>
+<tr><td><span class="en">a metal monster, not a crit</span><span class="zh">金屬怪物，非爆擊</span></td><td><span class="en">0 or 1</span><span class="zh">0 或 1</span></td></tr>
+<tr><td><span class="en">a group attack (a row: whip)</span><span class="zh">群體攻擊（一排：鞭）</span></td><td>100 / 80 / 65 / 50 %</td></tr>
+<tr><td><span class="en">a group attack (all: boomerang)</span><span class="zh">群體攻擊（全體：迴旋鏢）</span></td><td>100 / 75 / 60 / 50 / 40 %</td></tr>
+</tbody></table></div>
+<h2 id="foe"><span class="en">A monster's hit</span><span class="zh">怪物的攻擊</span></h2>
+<pre class="formula">ATK      = monster.atk x its event multiplier x the move&#x27;s damage
+incoming = the roll (steps 2-4, no dodge roll: the player&#x27;s answer decides)
+taken    = ceil(incoming x (1 - guardPower / 100))    guardPower &gt;= 99: 0
+           block: guardPower 70; parry: 100; nothing: 0; a spell: guardPower / 2
+jabs     = that, for each of its hits</pre>
+<h2 id="spell"><span class="en">Spells</span><span class="zh">魔法</span></h2>
+<pre class="formula">hero:    random(power range) x (1 + INT magicPower %) x share of the sign drawn, split over its bolts
+target:  x its resistance for the element x (1 - INT guard)
+INT guard: 1.0% a point of INT above 10, at most 60%
+weak at resistance &gt;= 1.2, resisted at &lt;= 0.6, 0 = no effect</pre>
+<p><span class="en">A spell does not use ATK, the weapon or DEF. See <a href="magic.html">Magic</a>.</span><span class="zh">魔法不使用攻擊力、武器或防禦。見<a href="magic.html">魔法</a>。</span></p>
+<h2 id="ex"><span class="en">Worked examples</span><span class="zh">計算範例</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Case</span><span class="zh">情況</span></th><th><span class="en">ATK</span><span class="zh">攻擊</span></th><th><span class="en">DEF</span><span class="zh">防禦</span></th><th><span class="en">Base (no rolls)</span><span class="zh">基礎（不擲骰）</span></th><th><span class="en">Power</span><span class="zh">力量</span></th><th><span class="en">maxMult</span><span class="zh">maxMult</span></th><th><span class="en">After the bar</span><span class="zh">力量條之後</span></th><th><span class="en">x weaponScale</span><span class="zh">x weaponScale</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Lv 1 hero with the Sword (+2) hits a Slime, full bar</span><span class="zh">Lv 1 主角拿鐵劍（+2）打史萊姆，力量條全滿</span></td><td>42</td><td>77</td><td>42 / 2 − 77 / 4 → <b>2</b></td><td>100</td><td>2.2</td><td>7</td><td><b>3</b></td></tr>
+<tr><td><span class="en">the same, the bar at half</span><span class="zh">同上，力量條一半</span></td><td>42</td><td>77</td><td>42 / 2 − 77 / 4 → <b>2</b></td><td>50</td><td>2.2</td><td>3</td><td><b>1</b></td></tr>
+<tr><td><span class="en">Lv 10 hero with the Sword, full bar</span><span class="zh">Lv 10 主角拿鐵劍，力量條全滿</span></td><td>90</td><td>77</td><td>90 / 2 − 77 / 4 → <b>26</b></td><td>100</td><td>2.2</td><td>73</td><td><b>33</b></td></tr>
+</tbody></table></div>
+<p><span class="en">A Slime (ATK 53) on a Lv 1 hero (DEF 23): base 21; blocked (70): 7; parried: 0.</span><span class="zh">史萊姆（攻擊 53）打 Lv 1 主角（防禦 23）：基礎 21；格擋（70）：7；招架：0。</span></p>
+<div class="note"><span class="en">These examples are computed from the data by the same steps as the game; unit.damage_formula_test checks them against the C++ code.</span><span class="zh">這些範例用和遊戲相同的步驟從資料算出；unit.damage_formula_test 會用 C++ 程式檢查它們。</span></div>
+<h2 id="code"><span class="en">Where it is</span><span class="zh">程式位置</span></h2>
+<ul>
+<li><span class="en"><a class="src" href="../../src/core/game/systems/battle/damage_formula.h">src/core/game/systems/battle/damage_formula.h</a>: steps 1–4</span><span class="zh"><a class="src" href="../../src/core/game/systems/battle/damage_formula.h">src/core/game/systems/battle/damage_formula.h</a>：步驟 1–4</span></li>
+<li><span class="en"><a class="src" href="../../src/core/engine/power_bar.cpp">src/core/engine/power_bar.cpp</a>: step 5</span><span class="zh"><a class="src" href="../../src/core/engine/power_bar.cpp">src/core/engine/power_bar.cpp</a>：步驟 5</span></li>
+<li><span class="en"><a class="src" href="../../src/core/game/systems/battle/battle_system/battle_system_hero.cpp">src/core/game/systems/battle/battle_system/battle_system_hero.cpp</a>: steps 6–7 (f_ResolveCombo)</span><span class="zh"><a class="src" href="../../src/core/game/systems/battle/battle_system/battle_system_hero.cpp">src/core/game/systems/battle/battle_system/battle_system_hero.cpp</a>：步驟 6–7（f_ResolveCombo）</span></li>
+<li><span class="en"><a class="src" href="../../src/core/game/systems/battle/battle_system/battle_system_foes.cpp">src/core/game/systems/battle/battle_system/battle_system_foes.cpp</a>: a monster's hit</span><span class="zh"><a class="src" href="../../src/core/game/systems/battle/battle_system/battle_system_foes.cpp">src/core/game/systems/battle/battle_system/battle_system_foes.cpp</a>：怪物的攻擊</span></li>
+<li><span class="en"><a class="src" href="../../assets/data/battle.json">assets/data/battle.json</a>: "damageFormula", "break", "feel", "guard"</span><span class="zh"><a class="src" href="../../assets/data/battle.json">assets/data/battle.json</a>："damageFormula"、"break"、"feel"、"guard"</span></li>
+</ul>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

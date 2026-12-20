@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AnimSetView.h"
 #include "SpriteImageCache.h"
 #include "anim_clip.h"
 
@@ -158,10 +159,16 @@ public:
     // ---- a held thing (View > Held Clip; docs/engine/05_ANIMATION.md "Characters", anim_player.h CharacterRig): another
     // .anim file (a weapon) whose clip named like clip() is drawn at the `hand` node, at the same time. The view only;
     // its sprites are looked up in this file's atlases (by id, else by name).
+    // (The weapon of the animation set, f_SetView(): its own atlases are loaded with it.)
     bool f_SetHeldFile(const QString& l_oPath, QString* l_pError = nullptr);   // "" = none
-    QString f_HeldFile() const { return m_oHeldPath; }
-    const toms::anim::sAnimFile& f_HeldFileData() const { return m_oHeld; }
-    const toms::anim::sClip* f_HeldClip() const;           // nullptr: no held file, or it has no clip of this name
+    QString f_HeldFile() const { return m_oSet.f_Part(cAnimSetView::eRole::eHeld).m_oPath; }
+    const toms::anim::sAnimFile& f_HeldFileData() const { return m_oSet.f_Part(cAnimSetView::eRole::eHeld).m_oFile; }
+    const toms::anim::sClip* f_HeldClip() const;           // nullptr: no held file (its clip of this name, else its idle)
+    // ---- the animation set this file belongs to (AnimSetView.h; File > Animation Set): its other files drawn around
+    // this one. Change it through f_SetView(), then f_SetViewChanged() redraws every view.
+    cAnimSetView& f_SetView() { return m_oSet; }
+    const cAnimSetView& f_SetView() const { return m_oSet; }
+    void f_SetViewChanged() { emit f_FileChanged(); }
     // The node of drawClip() at the same place as `n` of clip() (the same node when not previewing).
     const toms::anim::sNode* f_DrawNode(const toms::anim::sNode* l_pN) const;
     void f_SetClipIndex(int l_iIndex);
@@ -307,8 +314,7 @@ private:
     float m_fPreview = -1;   // see previewTime()
     std::optional<NodePath> m_optSolo;
     QString m_oPreviewCharacter;                       // setPreviewCharacter
-    QString m_oHeldPath;                               // setHeldFile
-    toms::anim::sAnimFile m_oHeld;
+    cAnimSetView m_oSet;                               // f_SetView: the set's other files (setHeldFile: its weapon)
     mutable toms::anim::sClip m_oFitSource, m_oFitted;   // drawClip's cache: the clip it was made from, and the copy
     mutable QString m_oFitFor;
     mutable bool m_bFitValid = false;

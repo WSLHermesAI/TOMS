@@ -1,4 +1,5 @@
 #include "AnimEditor.h"
+#include "AnimSetMenu.h"
 #include "AnimExport.h"
 #include <QMimeData>
 #include <QGuiApplication>
@@ -144,8 +145,14 @@ void cAnimEditor::f_CreateActions()
     });
     connect(m_pOpenAct, &QAction::triggered, this, [this] {
         if (!f_MaybeSave()) return;
-        const QString l_oPath = QFileDialog::getOpenFileName(m_pHost, tr("Open Animation"), f_LastDir(), tr("Animations (*.anim);;All files (*)"));
-        if (!l_oPath.isEmpty()) f_OpenFile(l_oPath);
+        const QString l_oPath = QFileDialog::getOpenFileName(m_pHost, tr("Open Animation"), f_LastDir(),
+                                                             tr("Animations and sets (*.anim *.animset);;Animations (*.anim);;Animation sets (*.animset);;All files (*)"));
+        if (l_oPath.endsWith(QStringLiteral(".animset"))) {   // a character with its weapons (File > Animation Set)
+            QString l_oErr;
+            if (!animsetmenu::f_OpenSet(this, l_oPath, cAnimSetView::eRole::eCharacter, &l_oErr))
+                QMessageBox::warning(m_pHost, tr("Open Animation Set"), l_oErr);
+        } else if (!l_oPath.isEmpty())
+            f_OpenFile(l_oPath);
     });
     connect(m_pSaveAct, &QAction::triggered, this, &cAnimEditor::f_Save);
     connect(m_pSaveAsAct, &QAction::triggered, this, [this] { f_SaveAs(); });
@@ -413,6 +420,7 @@ void cAnimEditor::f_CreateMenus()
     connect(m_pRecentMenu, &QMenu::aboutToShow, this, &cAnimEditor::f_RebuildRecentMenu);
     l_pFile->addAction(m_pSaveAct);
     l_pFile->addAction(m_pSaveAsAct);
+    animsetmenu::f_Install(l_pFile, this, m_pHost);   // a character and its weapons as one animation (AnimSetMenu.h)
     {   // clips as GIF / animated PNG / PNG frames, drawn by the game renderer (AnimExport.h)
         QAction* l_pExp = l_pFile->addAction(tr("&Export Clips as Animation..."));
         l_pExp->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));

@@ -318,6 +318,39 @@ archer
 - **測試：** `unit.anim_character_test`（套用到每個 `player*` sprite；手持片段畫在手上並跟著它的關鍵影格）；CTest
   `anim.check_archer`；編輯器自我測試預覽 knight girl；三個情境。
 
+### 動畫組：角色和他的武器（2026-12-20）
+
+擁有者（2026-12-20）：「不同武器角色要一樣，武器跟角色不能綁一起，在動畫編輯器裡面 import 角色跟武器弄成一組動畫」。動畫組是一個
+小檔案，寫出要用哪些檔案；檔案本身仍然分開：
+
+```
+assets/media/anim/sets/sword.animset         {"version": 1, "character": "../hero_swing.anim", "held": "../weapons/sword.anim"}
+assets/media/anim/sets/twin_daggers.animset  ... "heldFar": "../weapons/twin_daggers.anim"   （兩手各一把）
+```
+
+- **character（角色）：** 身體的動作，有兩個空節點：`hand`（前手的拳頭）和 `hand_far`（後手的拳頭），每個姿勢轉到武器的角度。
+  **held（武器）：** 畫在 `hand`，在身體前面。**heldFar（後手武器）：** 畫在 `hand_far`，在身體*後面*。路徑相對於 .animset
+  （`anim_set.h`：`f_ParseAnimSet`、`f_Resolved`、`f_RelativeTo`）。
+- **片段：** 播角色該狀態的片段；每把武器播同名片段，沒有就播它的 `idle`（只有一張圖的武器只有 idle，由手帶著動）。攻擊何時結束
+  由角色的片段決定（`cCharacterRig::f_Finished`）。
+- **遊戲中：** `items.json` 的 `"battleAnim": {"set": "anim/sets/<id>.animset"}`（優先於 `character` / `held`；也可以只寫
+  `"heldFar"`）。`cGameArt::f_MakeFighterView` 讀它；戰鬥和走路畫面都用它。
+- **動畫編輯器：** **File > Animation Set**：Open Set、Save Set (As)、Close Set；Import Character、Import Weapon、
+  Import Far-Hand Weapon；**Edit Character / Edit Weapon / Edit Far-Hand Weapon**（選擇要編輯哪個檔；其他檔照遊戲的畫法畫在它
+  周圍：編輯武器時，角色會擺到讓手握住它的位置）。File > Open 也能開 .animset，`anim_editor x.animset` 也可以。每個檔各自存
+  （File > Save）；動畫組檔只由 Save Set 存。`anim_editor --headless set x.animset` 檢查動畫組：檔案、每個角色片段都有
+  `hand` / `hand_far`、每把武器的 idle 和 atlas（`AnimSetView.h`、`AnimSetMenu.h`）。
+- **換片段會過渡**（2026-12-20）：骨架（`cCharacterRig`，三個檔都是）從上一個片段留下的每個節點位置，用 0.1 秒轉到新片段
+  （`g_fRigBlendSeconds`；`f_SetBlendSeconds(0)`：直接跳），有緩動。每個節點的位置和縮放做混合；它在*畫面上*的角度（自己加上
+  父節點的）走最短的方向，所以關節往相反方向轉時，手上的武器不會整支轉一圈（`cPoseCache::f_BlendFrom`、
+  `cAnimPlayer::f_Play(clip, seconds)`）。換圖（換一張畫）仍然是立刻的：只有骨頭會過渡。
+- **用遊戲本身的畫法看：** `toms_game --anim=assets/media/anim/sets/sword.animset#charge,attack,idle` 播放動畫組的角色和武器，
+  片段依序播放（有過渡），畫在右邊、放大；加上 `--record=<資料夾> --frames=<n> --fixed-dt=16` 會從隱藏視窗存下每一格。
+- **產生：** `tools/art/make_hero_set.py`（docs/engine/20 §6）：唯一的主角、依武器種類的動作（`hero_swing`、`hero_cast`、
+  `hero_shoot`）、九把武器（`anim/weapons/<id>.anim`、`atlas/weapon_<id>.atlas`）和它們的動畫組。
+- **測試：** `unit.anim_set_test`（檔案、兩手的骨架、每個附帶的動畫組）、`anim.check_set_<id>`（每個動畫組，無視窗）、編輯器自我
+  測試（開動畫組、編輯它的武器）、`tools.file_plan`（網頁版的下載清單會跟著動畫組找到它的檔案）。
+
 ### 戰鬥中的怪物
 
 戰鬥畫面上的怪物會隨戰鬥而動：等待時呼吸，攻擊時撲向玩家，被打中時退縮，被擊敗時淡出。所有怪物共用一個檔案：

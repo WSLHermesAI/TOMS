@@ -92,7 +92,7 @@ std::string toms::cStorySystem::f_TrialHowTo(const std::string& l_strWeapon) con
 std::string toms::cStorySystem::f_TrialWeaponsAbout() const {
     std::string l_strOut;
     for (const sTrialWeapon& l_oW : m_oTuning.m_vTrialWeapons) {
-        if (l_oW.m_jAbout.is_null() || !m_oData.m_mapEquipmentDefs.count(l_oW.m_strId)) continue;
+        if (!l_oW.m_bOffered || l_oW.m_jAbout.is_null() || !m_oData.m_mapEquipmentDefs.count(l_oW.m_strId)) continue;
         if (!l_strOut.empty()) l_strOut += " ";   // one paragraph, as the master says it
         l_strOut += m_oLocale.f_Field(l_oW.m_jAbout);
     }

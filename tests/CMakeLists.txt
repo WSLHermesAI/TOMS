@@ -25,7 +25,7 @@ set(_core "${TOMS_CORE_SRC}")
 set(TOMS_UNIT_TESTS
     engine/anim_clip_test           engine/particle_fx_test        engine/gltf_model_test
     engine/anim_skin_test           engine/sprite_mesh_test        engine/anim_character_test
-    engine/anim_lattice_test        engine/anim_fx_test
+    engine/anim_lattice_test        engine/anim_fx_test            engine/anim_set_test
     engine/gltf_anim_texture_test   engine/gltf_physics_test       engine/gltf_environment_test
     engine/ocean_sim_test
     engine/condition_eval_test      engine/encounter_resolve_test  engine/entity_status_test
@@ -118,6 +118,9 @@ if(Python3_Interpreter_FOUND)
     # text_keys.h is text.json's (toms::<GROUP>_TEXT: every line of text by its key; run tools/make_text_keys.py after changing it)
     add_test(NAME data.text_keys_up_to_date COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/make_text_keys.py" --check)
     set_tests_properties(data.text_keys_up_to_date PROPERTIES LABELS unit TIMEOUT 60)
+    # the game design wiki (docs/gdd/) is what the data gives now (run tools/gdd/make_gdd.py after changing the data)
+    add_test(NAME data.gdd_up_to_date COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/gdd/make_gdd.py" --check)
+    set_tests_properties(data.gdd_up_to_date PROPERTIES LABELS unit TIMEOUT 120)
 endif()
 
 # ---- screenshot smoke tests -------------------------------------------------------------------

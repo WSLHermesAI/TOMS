@@ -65,6 +65,8 @@ void toms::cBattleSystem::f_LoadBattleRig() {
     l_oLook.m_strRender = l_itIt->second.m_strBattleRender;
     l_oLook.m_strCharacter = l_itIt->second.m_strBattleCharacterAnim;
     l_oLook.m_strHeld = l_itIt->second.m_strBattleHeldAnim;
+    l_oLook.m_strHeldFar = l_itIt->second.m_strBattleHeldFarAnim;
+    l_oLook.m_strSet = l_itIt->second.m_strBattleSetAnim;
     l_oLook.m_strModel = l_itIt->second.m_strBattleModel;
     m_oBView.m_upPlayerView = m_oArt.f_MakeFighterView(l_oLook, [this](const toms::anim::sClip& l_oC) { return m_oArt.f_FitClipToCharacter(l_oC, m_oArt.f_PlayerSprite()); },
                                   32.0f, false);

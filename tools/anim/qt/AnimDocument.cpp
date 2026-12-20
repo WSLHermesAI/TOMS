@@ -789,17 +789,8 @@ void cAnimDocument::f_SetPreviewCharacter(const QString& l_oSprite)
 
 bool cAnimDocument::f_SetHeldFile(const QString& l_oPath, QString* l_pError)
 {
-    toms::anim::sAnimFile l_oHeld;
-    if (!l_oPath.isEmpty()) {
-        QFile l_oF(l_oPath);
-        std::string l_strErr;
-        if (!l_oF.open(QIODevice::ReadOnly) || !toms::anim::f_ParseAnim(l_oF.readAll().toStdString(), l_oHeld, &l_strErr)) {
-            if (l_pError) *l_pError = l_strErr.empty() ? tr("cannot read %1").arg(l_oPath) : f_Qs(l_strErr);
-            return false;
-        }
-    }
-    m_oHeldPath = l_oPath;
-    m_oHeld = std::move(l_oHeld);
+    if (m_oSet.f_Role() != cAnimSetView::eRole::eCharacter) m_oSet.f_SetRole(cAnimSetView::eRole::eCharacter);
+    if (!m_oSet.f_LoadPart(cAnimSetView::eRole::eHeld, l_oPath, l_pError)) return false;
     emit f_FileChanged();   // every view redraws
     return true;
 }
@@ -807,7 +798,8 @@ bool cAnimDocument::f_SetHeldFile(const QString& l_oPath, QString* l_pError)
 const sClip* cAnimDocument::f_HeldClip() const
 {
     const sClip* l_pC = f_Clip();
-    return l_pC && !m_oHeldPath.isEmpty() ? m_oHeld.f_Find(l_pC->m_strName) : nullptr;
+    if (!l_pC || f_HeldFile().isEmpty() || m_oSet.f_Role() != cAnimSetView::eRole::eCharacter) return nullptr;
+    return cAnimSetView::f_HeldClipFor(f_HeldFileData(), l_pC->m_strName);
 }
 
 QStringList cAnimDocument::f_CharacterChoices() const

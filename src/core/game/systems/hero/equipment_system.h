@@ -44,6 +44,9 @@ struct sEquipmentDefinition {
     // the held clip (the weapon) is drawn at its hand; the battle's status picks the clip of both (idle, charge,
     // attack, miss). Empty: the battle shows the player's picture.
     std::string m_strBattleCharacterAnim, m_strBattleHeldAnim;
+    // "battleAnim": {"heldFar": .anim} a second weapon at the far hand; {"set": .animset} the character and its weapons as one
+    // file (the anim editor's; docs/engine/05 "Animation sets"), which wins over character / held / heldFar.
+    std::string m_strBattleHeldFarAnim, m_strBattleSetAnim;
     // "battleAnim": {"render": "2d" | "3d", "model": ".glb"}: how the fighter is drawn (docs/gameplay/18_FIGHTER_VIEWS.md,
     // FighterView); "2d" (default) plays the .anim files above, "3d" the model's animations by the same clip names.
     std::string m_strBattleRender = "2d", m_strBattleModel;

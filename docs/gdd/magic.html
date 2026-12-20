@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Magic</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li class="here"><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#how"><span class="en">How a spell is cast</span><span class="zh">施法方式</span></a></li>
+<li><a href="#el"><span class="en">Elements</span><span class="zh">元素</span></a></li>
+<li><a href="#spells"><span class="en">Every spell</span><span class="zh">所有魔法</span></a></li>
+<li><a href="#mp"><span class="en">MP</span><span class="zh">MP</span></a></li>
+<li><a href="#poison"><span class="en">Poison</span><span class="zh">中毒</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Magic</span><span class="zh">魔法</span></h1>
+<h2 id="how"><span class="en">How a spell is cast</span><span class="zh">施法方式</span></h2>
+<ol>
+<li><span class="en">Open the spellbook and pick a spell the hero has learned (by level).</span><span class="zh">打開魔法書，選一個主角已學會的魔法（依等級）。</span></li>
+<li><span class="en">Draw the element's sign; drawing only part of it gives that share of the damage.</span><span class="zh">畫出元素的符號；只畫一部分就給那一部分的傷害。</span></li>
+<li><span class="en">The bolts fly (thunder and light from the sky, dark and poison from the caster); levels 3 and 5 hit every monster.</span><span class="zh">魔法彈飛出（雷和光從天而降，暗和毒從施法者射出）；第 3 和第 5 級打全體。</span></li>
+</ol>
+<h2 id="el"><span class="en">Elements</span><span class="zh">元素</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Element</span><span class="zh">元素</span></th><th><span class="en">Sign</span><span class="zh">符號</span></th><th><span class="en">Factor</span><span class="zh">係數</span></th><th><span class="en">Prompt</span><span class="zh">提示</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Thunder</span><span class="zh">雷</span></td><td>bolt</td><td></td><td><span class="en">Draw the lightning bolt!</span><span class="zh">畫出閃電！</span></td></tr>
+<tr><td><span class="en">Light</span><span class="zh">光</span></td><td>diamond</td><td></td><td><span class="en">Draw the diamond!</span><span class="zh">畫出菱晶！</span></td></tr>
+<tr><td><span class="en">Dark</span><span class="zh">暗</span></td><td>moon</td><td></td><td><span class="en">Draw the crescent moon!</span><span class="zh">畫出新月！</span></td></tr>
+<tr><td><span class="en">Poison</span><span class="zh">毒</span></td><td>snake</td><td></td><td><span class="en">Draw the serpent!</span><span class="zh">畫出蛇形！</span></td></tr>
+</tbody></table></div>
+<h2 id="spells"><span class="en">Every spell</span><span class="zh">所有魔法</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Spell</span><span class="zh">魔法</span></th><th><span class="en">Element</span><span class="zh">元素</span></th><th><span class="en">Level</span><span class="zh">等級</span></th><th><span class="en">Learned at Lv</span><span class="zh">學會等級</span></th><th><span class="en">MP</span><span class="zh">MP</span></th><th><span class="en">Hero power</span><span class="zh">主角威力</span></th><th><span class="en">Monster power</span><span class="zh">怪物威力</span></th><th><span class="en">Target</span><span class="zh">目標</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Shade Bolt</span><span class="zh">暗影彈</span></td><td>dark</td><td>1</td><td>5</td><td>4</td><td>13–19</td><td>8–13</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Night Fang</span><span class="zh">夜牙</span></td><td>dark</td><td>2</td><td>12</td><td>8</td><td>29–40</td><td>17–23</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Void Rift</span><span class="zh">虛空裂隙</span></td><td>dark</td><td>3</td><td>20</td><td>14</td><td>42–58</td><td>25–34</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+<tr><td><span class="en">Abyss Maw</span><span class="zh">深淵之口</span></td><td>dark</td><td>4</td><td>30</td><td>22</td><td>94–126</td><td>42–55</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Eclipse</span><span class="zh">日蝕</span></td><td>dark</td><td>5</td><td>40</td><td>36</td><td>136–178</td><td>63–80</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+<tr><td><span class="en">Glimmer Shot</span><span class="zh">微光彈</span></td><td>light</td><td>1</td><td>4</td><td>4</td><td>10–15</td><td>7–10</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Radiant Arrow</span><span class="zh">光矢</span></td><td>light</td><td>2</td><td>11</td><td>8</td><td>24–32</td><td>14–19</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Halo Burst</span><span class="zh">光環爆</span></td><td>light</td><td>3</td><td>18</td><td>14</td><td>34–47</td><td>20–27</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+<tr><td><span class="en">Sunwheel Lance</span><span class="zh">日輪槍</span></td><td>light</td><td>4</td><td>27</td><td>22</td><td>76–102</td><td>34–44</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Dawnfall</span><span class="zh">曙光降臨</span></td><td>light</td><td>5</td><td>38</td><td>36</td><td>110–144</td><td>51–65</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+<tr><td><span class="en">Venom Needle</span><span class="zh">毒針</span></td><td>poison</td><td>1</td><td>3</td><td>4</td><td>8–13</td><td>6–8</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Toxic Mist</span><span class="zh">毒霧</span></td><td>poison</td><td>2</td><td>9</td><td>8</td><td>20–27</td><td>11–15</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Blight Bloom</span><span class="zh">腐花綻放</span></td><td>poison</td><td>3</td><td>16</td><td>14</td><td>28–38</td><td>17–22</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+<tr><td><span class="en">Plague Serpent</span><span class="zh">瘟蛇</span></td><td>poison</td><td>4</td><td>24</td><td>22</td><td>63–84</td><td>28–36</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Miasma Sea</span><span class="zh">瘴氣之海</span></td><td>poison</td><td>5</td><td>34</td><td>36</td><td>91–119</td><td>42–53</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+<tr><td><span class="en">Spark Needle</span><span class="zh">雷針</span></td><td>thunder</td><td>1</td><td>2</td><td>4</td><td>12–18</td><td>8–12</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Thunder Lance</span><span class="zh">雷槍</span></td><td>thunder</td><td>2</td><td>8</td><td>8</td><td>28–38</td><td>16–22</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Chain Storm</span><span class="zh">鎖雷</span></td><td>thunder</td><td>3</td><td>14</td><td>14</td><td>40–55</td><td>24–32</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+<tr><td><span class="en">Sky Hammer</span><span class="zh">天雷鎚</span></td><td>thunder</td><td>4</td><td>22</td><td>22</td><td>90–120</td><td>40–52</td><td><span class="en">one</span><span class="zh">單體</span></td></tr>
+<tr><td><span class="en">Thousand-Bolt Verdict</span><span class="zh">萬雷審判</span></td><td>thunder</td><td>5</td><td>32</td><td>36</td><td>130–170</td><td>60–76</td><td><span class="en">all</span><span class="zh">全體</span></td></tr>
+</tbody></table></div>
+<p><span class="en">Damage: see <a href="damage.html#spell">Damage › Spells</a>.</span><span class="zh">傷害：見<a href="damage.html#spell">傷害 › 魔法</a>。</span></p>
+<h2 id="mp"><span class="en">MP</span><span class="zh">MP</span></h2>
+<ul>
+<li><span class="en">Max MP 10 + 3 a level, + INT above base.</span><span class="zh">最大 MP 10 + 每級 3，加上超過基礎的智力。</span></li>
+<li><span class="en">Walking with staff / wand gives 1 MP every 10 steps.</span><span class="zh">拿著 staff、wand 走路，每 10 步回 1 MP。</span></li>
+<li><span class="en">A level-up refills MP; MP potions and mana springs too.</span><span class="zh">升級會補滿 MP；MP 藥水和魔力泉也可以。</span></li>
+</ul>
+<h2 id="poison"><span class="en">Poison</span><span class="zh">中毒</span></h2>
+<p><span class="en">A poison spell leaves a sickness that ticks every 1000 ms, a share of max HP each tick (bosses ×0.4, the hero ×0.5).</span><span class="zh">毒魔法留下中毒，每 1000 毫秒扣一次最大 HP 的一部分（頭目 ×0.4，主角 ×0.5）。</span></p>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

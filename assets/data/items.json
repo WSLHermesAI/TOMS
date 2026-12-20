@@ -181,6 +181,9 @@
       "blueOuter": 35,
       "redOuter": 60,
       "maxMult": 2.0
+    },
+    "battleAnim": {
+      "set": "anim/sets/wand.animset"
     }
   },
   "bow": {
@@ -203,7 +206,7 @@
       "maxMult": 1.6
     },
     "battleAnim": {
-      "character": "anim/hero_bow.anim"
+      "set": "anim/sets/bow.animset"
     }
   },
   "long_bow": {
@@ -226,7 +229,7 @@
       "maxMult": 1.6
     },
     "battleAnim": {
-      "character": "anim/hero_bow.anim"
+      "set": "anim/sets/long_bow.animset"
     }
   },
   "twin_daggers": {
@@ -247,6 +250,9 @@
       "blueOuter": 20,
       "redOuter": 45,
       "maxMult": 2.2
+    },
+    "battleAnim": {
+      "set": "anim/sets/twin_daggers.animset"
     }
   },
   "war_hammer": {
@@ -267,6 +273,9 @@
       "blueOuter": 40,
       "redOuter": 75,
       "maxMult": 2.6
+    },
+    "battleAnim": {
+      "set": "anim/sets/war_hammer.animset"
     }
   },
   "cloth_robe": {
@@ -1035,7 +1044,7 @@
       "maxMult": 2.2
     },
     "battleAnim": {
-      "character": "anim/hero_sword.anim"
+      "set": "anim/sets/sword.animset"
     }
   },
   "memory_blade": {
@@ -1058,7 +1067,7 @@
       "maxMult": 2.2
     },
     "battleAnim": {
-      "character": "anim/hero_sword.anim"
+      "set": "anim/sets/memory_blade.animset"
     }
   },
   "greatsword": {
@@ -1081,7 +1090,7 @@
       "maxMult": 2.8
     },
     "battleAnim": {
-      "character": "anim/hero_sword.anim"
+      "set": "anim/sets/greatsword.animset"
     }
   },
   "staff": {
@@ -1104,7 +1113,7 @@
       "maxMult": 2.2
     },
     "battleAnim": {
-      "character": "anim/hero_staff.anim"
+      "set": "anim/sets/staff.animset"
     }
   },
   "key_cage": {

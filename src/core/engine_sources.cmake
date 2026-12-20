@@ -7,6 +7,7 @@ set(TOMS_ANIM_SOURCES
     "${TOMS_CORE_SRC}/engine/anim/anim_json.cpp"         # .anim files
     "${TOMS_CORE_SRC}/engine/anim/anim_character.cpp"    # a clip fitted to another sprite
     "${TOMS_CORE_SRC}/engine/anim/anim_player.cpp"       # cAnimPlayer, cCharacterRig (anim_player.h)
+    "${TOMS_CORE_SRC}/engine/anim/anim_set.cpp"          # .animset: a character and its weapons (anim_set.h)
     "${TOMS_CORE_SRC}/engine/anim/anim_atlas.cpp"        # its sprites and meshes
     "${TOMS_CORE_SRC}/engine/anim/anim_draw_list.cpp"    # the batches
     "${TOMS_CORE_SRC}/engine/anim/anim_skin.cpp"         # bones and lattices

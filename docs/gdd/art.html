@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Art and presentation</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li class="here"><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#engine"><span class="en">The engine</span><span class="zh">引擎</span></a></li>
+<li><a href="#sprites"><span class="en">Map sprites</span><span class="zh">地圖圖片</span></a></li>
+<li><a href="#hero"><span class="en">The hero</span><span class="zh">主角</span></a></li>
+<li><a href="#monsters"><span class="en">Monster art</span><span class="zh">怪物美術</span></a></li>
+<li><a href="#floors3d"><span class="en">3D floors</span><span class="zh">3D 樓層</span></a></li>
+<li><a href="#battle3d"><span class="en">The 3D battle</span><span class="zh">3D 戰鬥</span></a></li>
+<li><a href="#fx"><span class="en">Effects</span><span class="zh">特效</span></a></li>
+<li><a href="#ui"><span class="en">The UI</span><span class="zh">介面</span></a></li>
+<li><a href="#sound"><span class="en">Sound and music</span><span class="zh">音效與音樂</span></a></li>
+<li><a href="#files"><span class="en">Files by key</span><span class="zh">檔案以 key 命名</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></h1>
+<h2 id="engine"><span class="en">The engine</span><span class="zh">引擎</span></h2>
+<p><span class="en">Our own C++ engine on <b>bgfx</b> (Direct3D 11 on Windows; Vulkan and OpenGL; WebGPU on the web). The game's screens are a tree of nodes; 2D sprites, rigs, particles and glTF models draw through one renderer, and the map and the battle stand in a 3D scene.</span><span class="zh">我們自己的 C++ 引擎，建在 <b>bgfx</b> 上（Windows 用 Direct3D 11；也有 Vulkan、OpenGL；網頁用 WebGPU）。遊戲畫面是一棵節點樹；2D 圖片、骨架動畫、粒子和 glTF 模型都經過同一個渲染器，地圖和戰鬥都在 3D 場景裡。</span></p>
+<h2 id="sprites"><span class="en">Map sprites</span><span class="zh">地圖圖片</span></h2>
+<p><span class="en">290 sprites, 32×32 pixel art, one file each in <code>art_raw/sprites/</code>, packed into <code>game.atlas</code> by the atlas tool. An art style (<code>assets/media/styles/</code>) can replace the whole set. They stand on the 3D floor as boards.</span><span class="zh">290 張 32×32 像素圖，每張一個檔案在 <code>art_raw/sprites/</code>，由圖集工具打包成 <code>game.atlas</code>。美術風格（<code>assets/media/styles/</code>）可以替換整組。它們以看板的方式站在 3D 地面上。</span></p>
+<div><figure><img src="../../art_raw/sprites/slime.png" alt="slime" class="sprite" title="" loading="lazy"><figcaption>slime</figcaption></figure><figure><img src="../../art_raw/sprites/bat.png" alt="bat" class="sprite" title="" loading="lazy"><figcaption>bat</figcaption></figure><figure><img src="../../art_raw/sprites/m_hexwhisker.png" alt="m_hexwhisker" class="sprite" title="" loading="lazy"><figcaption>m_hexwhisker</figcaption></figure><figure><img src="../../art_raw/sprites/m_sphinxie.png" alt="m_sphinxie" class="sprite" title="" loading="lazy"><figcaption>m_sphinxie</figcaption></figure><figure><img src="../../art_raw/sprites/door_yellow.png" alt="door_yellow" class="sprite" title="" loading="lazy"><figcaption>door_yellow</figcaption></figure><figure><img src="../../art_raw/sprites/key_yellow.png" alt="key_yellow" class="sprite" title="" loading="lazy"><figcaption>key_yellow</figcaption></figure><figure><img src="../../art_raw/sprites/potion_red.png" alt="potion_red" class="sprite" title="" loading="lazy"><figcaption>potion_red</figcaption></figure><figure><img src="../../art_raw/sprites/item_sword.png" alt="item_sword" class="sprite" title="" loading="lazy"><figcaption>item_sword</figcaption></figure><figure><img src="../../art_raw/sprites/coin.png" alt="coin" class="sprite" title="" loading="lazy"><figcaption>coin</figcaption></figure><figure><img src="../../art_raw/sprites/stairs_up.png" alt="stairs_up" class="sprite" title="" loading="lazy"><figcaption>stairs_up</figcaption></figure><figure><img src="../../art_raw/sprites/wall.png" alt="wall" class="sprite" title="" loading="lazy"><figcaption>wall</figcaption></figure><figure><img src="../../art_raw/sprites/floor.png" alt="floor" class="sprite" title="" loading="lazy"><figcaption>floor</figcaption></figure></div>
+<h2 id="hero"><span class="en">The hero</span><span class="zh">主角</span></h2>
+<p><span class="en">One hero for every weapon (<code>atlas/hero.atlas</code>): painted parts on bones, with his moves by kind of weapon (<code>anim/hero_swing.anim</code>, <code>hero_cast</code>, <code>hero_shoot</code>; clips idle, charge, attack, attack_big, hurt, win...). Each weapon is its own picture and file (<code>anim/weapons/&lt;id&gt;.anim</code>), drawn in his hand; an animation set (<code>anim/sets/&lt;id&gt;.animset</code>) names the character and the weapon(s), and the anim editor opens it (File &gt; Animation Set). Made by <code>tools/art/make_hero_set.py</code>.</span><span class="zh">所有武器同一個主角（<code>atlas/hero.atlas</code>）：繪製的部件掛在骨頭上，依武器種類有不同動作（<code>anim/hero_swing.anim</code>、<code>hero_cast</code>、<code>hero_shoot</code>；待機、蓄力、攻擊、大招、受傷、勝利…）。每把武器是自己的圖和檔案（<code>anim/weapons/&lt;id&gt;.anim</code>），畫在他手上；動畫組（<code>anim/sets/&lt;id&gt;.animset</code>）寫出角色和武器，動畫編輯器可以開（File &gt; Animation Set）。由 <code>tools/art/make_hero_set.py</code> 產生。</span></p>
+<h2 id="monsters"><span class="en">Monster art</span><span class="zh">怪物美術</span></h2>
+<p><span class="en">A monster with its own art is two painted parts, a head (top) and a body, in its own atlas (<code>monster_&lt;name&gt;.atlas</code>), placed by its rig (<code>anim/monster_&lt;name&gt;.anim</code>): idle, attack, hurt and die clips. Monsters without art ("draft") borrow another's, with their own tint and size (enemies.json "tint", "scale3d"). Every effect and sound a monster starts belongs to it, and is stopped, faded or kept when it dies (battle.json "onFoeDeath").</span><span class="zh">有自己美術的怪物由兩個繪製部件組成：頭（top）和身體（body），放在自己的圖集（<code>monster_&lt;名稱&gt;.atlas</code>），由它的骨架（<code>anim/monster_&lt;名稱&gt;.anim</code>）擺放：待機、攻擊、受傷、死亡動作。沒有美術的怪物（"draft"）借用別的怪物的圖，加上自己的顏色和大小（enemies.json "tint"、"scale3d"）。怪物發出的每個特效和聲音都屬於牠，牠死時依 battle.json "onFoeDeath" 停止、淡出或保留。</span></p>
+<div><figure><img src="img/monsters/hexwhisker.webp" alt="hexwhisker" class="art" title="" loading="lazy"><figcaption>hexwhisker</figcaption></figure><figure><img src="img/monsters/sphinxie.webp" alt="sphinxie" class="art" title="" loading="lazy"><figcaption>sphinxie</figcaption></figure><figure><img src="img/monsters/chronoknight.webp" alt="chronoknight" class="art" title="" loading="lazy"><figcaption>chronoknight</figcaption></figure><figure><img src="img/monsters/cragmaul.webp" alt="cragmaul" class="art" title="" loading="lazy"><figcaption>cragmaul</figcaption></figure></div>
+<h2 id="floors3d"><span class="en">3D floors</span><span class="zh">3D 樓層</span></h2>
+<p><span class="en">Each floor is built in 3D at run time from its grid: walls with their top, the ground, door frames, the stairs. Each look has painted textures with normal maps (<code>assets/media/stage3d/looks/&lt;look&gt;/</code>, made with AI and touched up). Fog, culling, shadows and the first-person camera are settings in <code>stage3d.json</code> and Settings > Graphics.</span><span class="zh">每一層在執行時依格子建成 3D：牆和牆頂、地面、門框、樓梯。每種外觀有繪製的貼圖和法線貼圖（<code>assets/media/stage3d/looks/&lt;外觀&gt;/</code>，用 AI 產生再修飾）。迷霧、剔除、陰影和第一人稱鏡頭是 <code>stage3d.json</code> 和設定 > 圖形 的設定。</span></p>
+<h2 id="battle3d"><span class="en">The 3D battle</span><span class="zh">3D 戰鬥</span></h2>
+<p><span class="en">Battles stand on a 3D stage of glTF models (<code>assets/media/battle3d/</code>) with a sky, lights and shadows; the 2D fighters are boards in it, and the camera moves for attack moments and special-attack introductions.</span><span class="zh">戰鬥在 glTF 模型組成的 3D 舞台上（<code>assets/media/battle3d/</code>），有天空、燈光和陰影；2D 角色是場景中的看板，攻擊時刻和絕招介紹時鏡頭會移動。</span></p>
+<figure><img src="../../tests/golden/battle_3d.png" alt="The 3D battle stage" class="shot" title="" loading="lazy"><figcaption><span class="en">The 3D battle stage</span><span class="zh">3D 戰鬥舞台</span></figcaption></figure>
+<h2 id="fx"><span class="en">Effects</span><span class="zh">特效</span></h2>
+<p><span class="en">Particles (<code>assets/media/fx/*.particle</code>, made by the particle editor and tools such as <code>tools/make_battle_fx.py</code>), node effects (glow, motion blur, trails), hit stop and screen shake (battle.json "feel"). Each weapon has its effects by level, each result its own.</span><span class="zh">粒子（<code>assets/media/fx/*.particle</code>，用粒子編輯器和 <code>tools/make_battle_fx.py</code> 等工具製作）、節點特效（光暈、動態模糊、拖尾）、打擊停頓和畫面震動（battle.json "feel"）。每把武器依等級有自己的特效，每種結果也有。</span></p>
+<h2 id="ui"><span class="en">The UI</span><span class="zh">介面</span></h2>
+<p><span class="en">Screens are RmlUi documents (<code>assets/media/ui/*.rml</code> and <code>.rcss</code>), in landscape and portrait, with a phone layout; text comes from <code>text.json</code> in 6 languages (Traditional Chinese first). Important news is a dialog at the bottom of the screen with OK.</span><span class="zh">畫面是 RmlUi 文件（<code>assets/media/ui/*.rml</code> 和 <code>.rcss</code>），支援橫向和直向，以及手機版面；文字來自 <code>text.json</code>，6 種語言（繁體中文優先）。重要訊息是畫面下方要按「確定」的對話框。</span></p>
+<h2 id="sound"><span class="en">Sound and music</span><span class="zh">音效與音樂</span></h2>
+<p><span class="en">All sound and music is OGG, named by key in <code>resources.json</code> (sfx.*, music.*); battle, boss and stage music. Some sounds and voices are generated with local AI tools. Every sound is silent in a background or test run.</span><span class="zh">所有音效和音樂都是 OGG，在 <code>resources.json</code> 以 key 命名（sfx.*、music.*）；有戰鬥、頭目和樓層音樂。部分音效和語音用本機 AI 工具產生。在背景或測試執行時所有聲音都是靜音。</span></p>
+<h2 id="files"><span class="en">Files by key</span><span class="zh">檔案以 key 命名</span></h2>
+<p><span class="en">Game code never names a file by path: every file has a key in <code>assets/media/resources.json</code>, and data can point to its own files (a weapon's clips, its particles).</span><span class="zh">遊戲程式從不用路徑指定檔案：每個檔案在 <code>assets/media/resources.json</code> 有一個 key，資料也可以直接指向自己的檔案（武器的動作、粒子）。</span></p>
+<div class="see"><span class="en">See also:</span><span class="zh">另見：</span> <a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></div>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

@@ -124,10 +124,7 @@ void cGame::f_Update(int l_iDtMs) {
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateMonsterRig); m_oBattleSys.f_UpdateMonsterRig(m_oBattleSys.f_CellIntroOn() ? l_iDtMs : l_iBattleDt); }  // the monster (alone in the first danger's moment): idle, attack, hurt, die (monster_battle.anim)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBattleFx); m_oBattleSys.f_UpdateBattleFx(l_iDtMs); }    // the weapon's particles (battle.particle)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBackdrop); m_oBattleSys.f_UpdateBattleBackdrop(l_iDtMs); }   // the battle's background keeps moving through a hit stop
-    if (m_oPreviews.m_oPreviewRig.f_Character() || m_oPreviews.m_oPreviewRig.f_Held()) {   // --anim with --held: both clips, one clock
-        m_oPreviews.m_oPreviewRig.f_Update(l_iDtMs);
-        for (const std::string& l_strE : m_oPreviews.m_oPreviewRig.f_TakeEvents()) std::fprintf(stderr, "[anim] event %s\n", l_strE.c_str());
-    }
+    m_oPreviewSys.f_UpdatePreviewRig(l_iDtMs);   // --anim with --held or an .animset: the clips, one clock, a list in turn
     for (toms::anim::cAnimPlayer& l_oP : m_oPreviews.m_vPreviewCrowd) { l_oP.f_Update(l_iDtMs); l_oP.f_TakeEvents(); }   // --anim-crowd
     if (m_oPreviews.m_oPreviewPlayer.f_Clip()) {   // --anim preview: advances with the game clock, logs its events
         m_oPreviews.m_oPreviewPlayer.f_Update(l_iDtMs);

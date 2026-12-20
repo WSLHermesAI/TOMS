@@ -1,0 +1,26 @@
+{
+ "version": 2,
+ "atlases": [
+  "../../atlas/weapon_bow.atlas"
+ ],
+ "clips": [
+  {
+   "name": "idle",
+   "length": 1.0,
+   "playCount": -1,
+   "root": {
+    "name": "bow",
+    "children": [
+     {
+      "name": "weapon",
+      "sprite": "weapon_bow:weapon",
+      "pivot": [
+       0.5,
+       0.5
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - The tower</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li class="here"><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#floors"><span class="en">Floors</span><span class="zh">樓層</span></a></li>
+<li><a href="#walk"><span class="en">Walking</span><span class="zh">移動</span></a></li>
+<li><a href="#doors"><span class="en">Keys and doors</span><span class="zh">鑰匙和門</span></a></li>
+<li><a href="#fog"><span class="en">Fog</span><span class="zh">迷霧</span></a></li>
+<li><a href="#looks"><span class="en">Floor looks</span><span class="zh">樓層外觀</span></a></li>
+<li><a href="#bosses"><span class="en">Bosses and stairs</span><span class="zh">頭目與樓梯</span></a></li>
+<li><a href="#chests"><span class="en">Locked chests</span><span class="zh">上鎖的寶箱</span></a></li>
+<li><a href="#run"><span class="en">The tower run</span><span class="zh">攀塔結算</span></a></li>
+<li><a href="#list"><span class="en">Every floor</span><span class="zh">所有樓層</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">The tower</span><span class="zh">高塔</span></h1>
+<h2 id="floors"><span class="en">Floors</span><span class="zh">樓層</span></h2>
+<p><span class="en">The tower is a stack of floors, each a grid maze (about 19×16 to 40×24 tiles) with walls, monsters, items, doors, NPCs, events and stairs. Floors F01–F35 carry the story's 7 chapters; the rest are challenge floors.</span><span class="zh">高塔由一層層樓組成，每層是一個格子迷宮（約 19×16 到 40×24 格），有牆、怪物、道具、門、NPC、事件和樓梯。F01–F35 是故事的 7 章；其餘是挑戰樓層。</span></p>
+<h2 id="walk"><span class="en">Walking</span><span class="zh">移動</span></h2>
+<ul>
+<li><span class="en">Every floor is real 3D: walls, ground and things standing on it, with a camera that follows the hero.</span><span class="zh">每一層都是真正的 3D：牆、地面和站在上面的東西，鏡頭跟著主角。</span></li>
+<li><span class="en">First person (F1 > View): step and turn with the arrows or the four screen arrows.</span><span class="zh">第一人稱（F1 > 視角）：用方向鍵或畫面上的四個箭頭前進和轉向。</span></li>
+<li><span class="en">Walking into a monster starts its fight; into an NPC, a talk; into an event tile, its event.</span><span class="zh">走進怪物開始戰鬥；走進 NPC 開始對話；走進事件格觸發事件。</span></li>
+<li><span class="en">The mini map shows the tiles walked; a bigger view on the menu.</span><span class="zh">小地圖顯示走過的格子；選單裡有大地圖。</span></li>
+</ul>
+<h2 id="doors"><span class="en">Keys and doors</span><span class="zh">鑰匙和門</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Key</span><span class="zh">鑰匙</span></th><th><span class="en">Its door</span><span class="zh">它的門</span></th><th><span class="en">Price</span><span class="zh">價格</span></th></tr></thead>
+<tbody>
+<tr><td><img class="icon" src="../../art_raw/sprites/key_yellow.png" alt=""> <span class="en">Yellow Key</span><span class="zh">黃鑰匙</span></td><td><img class="icon" src="../../art_raw/sprites/door_yellow.png" alt=""></td><td>10</td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/key_blue.png" alt=""> <span class="en">Blue Key</span><span class="zh">藍鑰匙</span></td><td><img class="icon" src="../../art_raw/sprites/door_blue.png" alt=""></td><td>15</td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/key_red.png" alt=""> <span class="en">Red Key</span><span class="zh">紅鑰匙</span></td><td><img class="icon" src="../../art_raw/sprites/door_red.png" alt=""></td><td>25</td></tr>
+</tbody></table></div>
+<p><span class="en">A key opens one door of its colour and is used up. Gates open by a story key or an event.</span><span class="zh">鑰匙打開一扇同色的門並消耗掉。柵門要故事鑰匙或事件才能開。</span></p>
+<h2 id="fog"><span class="en">Fog</span><span class="zh">迷霧</span></h2>
+<p><span class="en">Every floor is under fog: a circle of 4 tiles round the hero is clear, gone into the fog by 6. Walls do not block the sight, so a fight can come as a surprise. Tiles seen stay remembered (greyed); their monsters and things are shown only while in sight.</span><span class="zh">每一層都有迷霧：主角周圍 4 格是清楚的，到 6 格完全看不見。牆不擋視線，所以戰鬥可能突然發生。看過的格子會被記住（變灰）；上面的怪物和東西只有在視線內才顯示。</span></p>
+<h2 id="looks"><span class="en">Floor looks</span><span class="zh">樓層外觀</span></h2>
+<p><span class="en">Each floor names a look (its "theme"): the wall, top and ground textures, painted per look.</span><span class="zh">每一層指定一種外觀（"theme"）：牆、牆頂和地面的貼圖，每種外觀各自繪製。</span></p>
+<div><figure><img src="../../assets/media/stage3d/looks/castle/wall_c.jpg" alt="castle" class="tex" title="" loading="lazy"><figcaption><span class="en">castle</span><span class="zh">castle</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/cave/wall_c.jpg" alt="cave" class="tex" title="" loading="lazy"><figcaption><span class="en">cave</span><span class="zh">cave</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/crypt/wall_c.jpg" alt="crypt" class="tex" title="" loading="lazy"><figcaption><span class="en">crypt</span><span class="zh">crypt</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/crystal/wall_c.jpg" alt="crystal" class="tex" title="" loading="lazy"><figcaption><span class="en">crystal</span><span class="zh">crystal</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/forest/wall_c.jpg" alt="forest" class="tex" title="" loading="lazy"><figcaption><span class="en">forest</span><span class="zh">forest</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/ice/wall_c.jpg" alt="ice" class="tex" title="" loading="lazy"><figcaption><span class="en">ice</span><span class="zh">ice</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/lava/wall_c.jpg" alt="lava" class="tex" title="" loading="lazy"><figcaption><span class="en">lava</span><span class="zh">lava</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/sand/wall_c.jpg" alt="sand" class="tex" title="" loading="lazy"><figcaption><span class="en">sand</span><span class="zh">sand</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/shadow/wall_c.jpg" alt="shadow" class="tex" title="" loading="lazy"><figcaption><span class="en">shadow</span><span class="zh">shadow</span></figcaption></figure>
+<figure><img src="../../assets/media/stage3d/looks/wood/wall_c.jpg" alt="wood" class="tex" title="" loading="lazy"><figcaption><span class="en">wood</span><span class="zh">wood</span></figcaption></figure>
+</div><h2 id="bosses"><span class="en">Bosses and stairs</span><span class="zh">頭目與樓梯</span></h2>
+<p><span class="en">Every 5th floor has a boss guarding the stairs. Touching it starts a <b>boss sequence</b>: rounds of 1, 2, 4 monsters, then the boss, which opens with its special attack. The guards' gold and EXP are paid once, when the boss falls; a lost sequence pays nothing.</span><span class="zh">每第 5 層都有頭目守著樓梯。碰到它就開始<b>頭目連戰</b>：先是 1、2、4 隻怪物的回合，然後是頭目，頭目一開場就放必殺技。守衛的金幣和經驗在頭目倒下時一次給；連戰輸了什麼都不給。</span></p>
+<h2 id="chests"><span class="en">Locked chests</span><span class="zh">上鎖的寶箱</span></h2>
+<p><span class="en">Beating a floor's boss (every 5 floors) reveals a locked chest somewhere on that floor, in a dialog that says where. Each chest level opens only with its own key; it gives its items and floor × 100 gold.</span><span class="zh">打倒樓層頭目（每 5 層）後，會跳出對話框告訴你那層某處出現了上鎖的寶箱。每個等級的寶箱只能用自己的鑰匙打開；它給它的道具和 樓層 × 100 金幣。</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Level</span><span class="zh">等級</span></th><th><span class="en">Chest</span><span class="zh">寶箱</span></th><th><span class="en">Key</span><span class="zh">鑰匙</span></th><th><span class="en">Gives</span><span class="zh">內容</span></th><th><span class="en">Floors</span><span class="zh">樓層</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span class="en">bronze chest</span><span class="zh">銅寶箱</span></td><td><span class="en">Bronze Chest Key</span><span class="zh">銅寶箱鑰匙</span></td><td><span class="en">Blue Health Potion ×3</span><span class="zh">藍血瓶 ×3</span></td><td>F05, F10, F15</td></tr>
+<tr><td>2</td><td><span class="en">iron chest</span><span class="zh">鐵寶箱</span></td><td><span class="en">Iron Chest Key</span><span class="zh">鐵寶箱鑰匙</span></td><td><span class="en">Defense Gem ×2</span><span class="zh">防禦寶石 ×2</span></td><td>F20, F25, F30</td></tr>
+<tr><td>3</td><td><span class="en">silver chest</span><span class="zh">銀寶箱</span></td><td><span class="en">Silver Chest Key</span><span class="zh">銀寶箱鑰匙</span></td><td><span class="en">Attack Gem ×2</span><span class="zh">攻擊寶石 ×2</span></td><td>F35, F40, F45</td></tr>
+<tr><td>4</td><td><span class="en">gold chest</span><span class="zh">金寶箱</span></td><td><span class="en">Gold Chest Key</span><span class="zh">金寶箱鑰匙</span></td><td><span class="en">Experience Crystal ×3</span><span class="zh">經驗水晶 ×3</span></td><td>F50, F55, F60</td></tr>
+<tr><td>5</td><td><span class="en">diamond chest</span><span class="zh">鑽石寶箱</span></td><td><span class="en">Diamond Chest Key</span><span class="zh">鑽石寶箱鑰匙</span></td><td><span class="en">Attack Gem ×2, Defense Gem ×2, Experience Crystal ×2</span><span class="zh">攻擊寶石 ×2、防禦寶石 ×2、經驗水晶 ×2</span></td><td>F65, F70</td></tr>
+</tbody></table></div>
+<h2 id="run"><span class="en">The tower run</span><span class="zh">攀塔結算</span></h2>
+<ul>
+<li><span class="en">Stamina: 60 at most, 1 back every 300 s; each fight costs 1.</span><span class="zh">體力：最多 60，每 300 秒回 1；每場戰鬥花 1。</span></li>
+<li><span class="en">Dying keeps 50% of the gold and crystals and sends the hero out with a score.</span><span class="zh">死亡保留 50% 的金幣和水晶，並帶著分數離開高塔。</span></li>
+<li><span class="en">The score: floors, monsters, combos, perfects, damage and time; ranks S/A/B/C pay crystals.</span><span class="zh">分數：樓層、怪物、連擊、完美、傷害和時間；S/A/B/C 評等給水晶。</span></li>
+</ul>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Rank</span><span class="zh">評等</span></th><th><span class="en">Score from</span><span class="zh">分數門檻</span></th><th><span class="en">Crystals</span><span class="zh">水晶</span></th></tr></thead>
+<tbody>
+<tr><td>S</td><td>900</td><td>30</td></tr>
+<tr><td>A</td><td>650</td><td>20</td></tr>
+<tr><td>B</td><td>400</td><td>10</td></tr>
+<tr><td>C</td><td>0</td><td>5</td></tr>
+</tbody></table></div>
+<h2 id="list"><span class="en">Every floor</span><span class="zh">所有樓層</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Floor</span><span class="zh">樓層</span></th><th><span class="en">Name</span><span class="zh">名稱</span></th><th><span class="en">Look</span><span class="zh">外觀</span></th><th><span class="en">Size</span><span class="zh">大小</span></th><th><span class="en">Monsters</span><span class="zh">怪物數</span></th><th><span class="en">Boss</span><span class="zh">頭目</span></th></tr></thead>
+<tbody>
+<tr><td>F01</td><td><span class="en">Floor 1</span><span class="zh">第 1 層</span></td><td>wood</td><td>19×16</td><td>6</td><td><a href="monsters.html#m_hivebear"><span class="en">Hivebear</span><span class="zh">蜂巢熊</span></a></td></tr>
+<tr><td>F02</td><td><span class="en">Floor 2</span><span class="zh">第 2 層</span></td><td>wood</td><td>20×16</td><td>8</td><td><a href="monsters.html#m_fungolem"><span class="en">Fungolem</span><span class="zh">蕈菇巨像</span></a></td></tr>
+<tr><td>F03</td><td><span class="en">Floor 3</span><span class="zh">第 3 層</span></td><td>wood</td><td>20×17</td><td>5</td><td><a href="monsters.html#m_cragtortle"><span class="en">Cragtortle</span><span class="zh">晶岩龜</span></a></td></tr>
+<tr><td>F04</td><td><span class="en">Floor 4</span><span class="zh">第 4 層</span></td><td>wood</td><td>21×17</td><td>6</td><td><a href="monsters.html#m_grimoox"><span class="en">Grimoox</span><span class="zh">魔典牛</span></a></td></tr>
+<tr><td>F05</td><td><span class="en">Floor 5</span><span class="zh">第 5 層</span></td><td>wood</td><td>21×18</td><td>6</td><td><a href="monsters.html#m_gearjaw"><span class="en">Gearjaw Sentinel</span><span class="zh">齒顎哨兵</span></a></td></tr>
+<tr><td>F06</td><td><span class="en">Floor 6</span><span class="zh">第 6 層</span></td><td>forest</td><td>22×18</td><td>5</td><td><a href="monsters.html#m_hearthound"><span class="en">Hearthound</span><span class="zh">爐火狐</span></a></td></tr>
+<tr><td>F08</td><td><span class="en">Floor 8</span><span class="zh">第 8 層</span></td><td>forest</td><td>23×19</td><td>9</td><td><a href="monsters.html#m_glacibear"><span class="en">Glacibear</span><span class="zh">冰晶熊</span></a></td></tr>
+<tr><td>F09</td><td><span class="en">Floor 9</span><span class="zh">第 9 層</span></td><td>forest</td><td>24×19</td><td>8</td><td><a href="monsters.html#m_astrowl"><span class="en">Astrowl</span><span class="zh">星辰梟法師</span></a></td></tr>
+<tr><td>F10</td><td><span class="en">Floor 10</span><span class="zh">第 10 層</span></td><td>forest</td><td>25×19</td><td>8</td><td><a href="monsters.html#m_thornveil"><span class="en">Thornveil Knight</span><span class="zh">荊幕騎士</span></a></td></tr>
+<tr><td>F11</td><td><span class="en">Floor 11</span><span class="zh">第 11 層</span></td><td>castle</td><td>25×20</td><td>9</td><td></td></tr>
+<tr><td>F12</td><td><span class="en">Floor 12</span><span class="zh">第 12 層</span></td><td>castle</td><td>26×20</td><td>7</td><td></td></tr>
+<tr><td>F13</td><td><span class="en">Floor 13</span><span class="zh">第 13 層</span></td><td>castle</td><td>26×21</td><td>7</td><td></td></tr>
+<tr><td>F15</td><td><span class="en">Floor 15</span><span class="zh">第 15 層</span></td><td>castle</td><td>28×21</td><td>13</td><td><a href="monsters.html#m_hexwhisker"><span class="en">Hexwhisker</span><span class="zh">咒鬚術士</span></a></td></tr>
+<tr><td>F16</td><td><span class="en">Floor 16</span><span class="zh">第 16 層</span></td><td>crypt</td><td>28×22</td><td>10</td><td></td></tr>
+<tr><td>F17</td><td><span class="en">Floor 17</span><span class="zh">第 17 層</span></td><td>crypt</td><td>29×22</td><td>10</td><td></td></tr>
+<tr><td>F18</td><td><span class="en">Floor 18</span><span class="zh">第 18 層</span></td><td>cave</td><td>30×22</td><td>11</td><td></td></tr>
+<tr><td>F19</td><td><span class="en">Floor 19</span><span class="zh">第 19 層</span></td><td>cave</td><td>30×23</td><td>13</td><td></td></tr>
+<tr><td>F20</td><td><span class="en">Floor 20</span><span class="zh">第 20 層</span></td><td>cave</td><td>31×23</td><td>10</td><td><a href="monsters.html#m_cragmaul"><span class="en">Cragmaul</span><span class="zh">碎岩巨鬼</span></a></td></tr>
+<tr><td>F22</td><td><span class="en">Floor 22</span><span class="zh">第 22 層</span></td><td>castle</td><td>32×24</td><td>13</td><td></td></tr>
+<tr><td>F23</td><td><span class="en">Floor 23</span><span class="zh">第 23 層</span></td><td>castle</td><td>33×24</td><td>14</td><td></td></tr>
+<tr><td>F24</td><td><span class="en">Floor 24</span><span class="zh">第 24 層</span></td><td>castle</td><td>33×25</td><td>16</td><td></td></tr>
+<tr><td>F25</td><td><span class="en">Floor 25</span><span class="zh">第 25 層</span></td><td>castle</td><td>34×25</td><td>12</td><td><a href="monsters.html#m_hoardmaw"><span class="en">Hoardmaw</span><span class="zh">貪寶獸</span></a></td></tr>
+<tr><td>F26</td><td><span class="en">Floor 26</span><span class="zh">第 26 層</span></td><td>crystal</td><td>35×25</td><td>12</td><td></td></tr>
+<tr><td>F27</td><td><span class="en">Floor 27</span><span class="zh">第 27 層</span></td><td>crystal</td><td>35×26</td><td>13</td><td></td></tr>
+<tr><td>F29</td><td><span class="en">Floor 29</span><span class="zh">第 29 層</span></td><td>crystal</td><td>36×27</td><td>18</td><td></td></tr>
+<tr><td>F30</td><td><span class="en">Floor 30</span><span class="zh">第 30 層</span></td><td>crystal</td><td>37×27</td><td>15</td><td><a href="monsters.html#m_sanctum_warden"><span class="en">The Sanctum Warden</span><span class="zh">神殿守衛</span></a></td></tr>
+<tr><td>F31</td><td><span class="en">Floor 31</span><span class="zh">第 31 層</span></td><td>shadow</td><td>38×27</td><td>16</td><td></td></tr>
+<tr><td>F32</td><td><span class="en">Floor 32</span><span class="zh">第 32 層</span></td><td>shadow</td><td>38×28</td><td>16</td><td></td></tr>
+<tr><td>F33</td><td><span class="en">Floor 33</span><span class="zh">第 33 層</span></td><td>shadow</td><td>39×28</td><td>18</td><td><a href="monsters.html#m_vorkath_king"><span class="en">Vorkath, the Sorcerer King</span><span class="zh">巫師王沃卡司</span></a></td></tr>
+<tr><td>F34</td><td><span class="en">Floor 34</span><span class="zh">第 34 層</span></td><td>shadow</td><td>40×28</td><td>18</td><td></td></tr>
+<tr><td>F36</td><td><span class="en">Floor 36</span><span class="zh">第 36 層</span></td><td>lava</td><td>41×29</td><td>16</td><td></td></tr>
+<tr><td>F37</td><td><span class="en">Floor 37</span><span class="zh">第 37 層</span></td><td>lava</td><td>42×29</td><td>17</td><td></td></tr>
+<tr><td>F38</td><td><span class="en">Floor 38</span><span class="zh">第 38 層</span></td><td>lava</td><td>42×30</td><td>18</td><td></td></tr>
+<tr><td>F39</td><td><span class="en">Floor 39</span><span class="zh">第 39 層</span></td><td>lava</td><td>43×30</td><td>19</td><td></td></tr>
+<tr><td>F40</td><td><span class="en">Floor 40</span><span class="zh">第 40 層</span></td><td>lava</td><td>43×31</td><td>20</td><td></td></tr>
+<tr><td>F41</td><td><span class="en">Floor 41</span><span class="zh">第 41 層</span></td><td>lava</td><td>44×31</td><td>21</td><td></td></tr>
+<tr><td>F43</td><td><span class="en">Floor 43</span><span class="zh">第 43 層</span></td><td>sand</td><td>45×32</td><td>20</td><td></td></tr>
+<tr><td>F44</td><td><span class="en">Floor 44</span><span class="zh">第 44 層</span></td><td>sand</td><td>46×32</td><td>21</td><td></td></tr>
+<tr><td>F45</td><td><span class="en">Floor 45</span><span class="zh">第 45 層</span></td><td>sand</td><td>47×32</td><td>22</td><td></td></tr>
+<tr><td>F46</td><td><span class="en">Floor 46</span><span class="zh">第 46 層</span></td><td>sand</td><td>47×33</td><td>23</td><td></td></tr>
+<tr><td>F47</td><td><span class="en">Floor 47</span><span class="zh">第 47 層</span></td><td>sand</td><td>48×33</td><td>24</td><td></td></tr>
+<tr><td>F48</td><td><span class="en">Floor 48</span><span class="zh">第 48 層</span></td><td>sand</td><td>48×34</td><td>25</td><td></td></tr>
+<tr><td>F50</td><td><span class="en">Floor 50</span><span class="zh">第 50 層</span></td><td>ice</td><td>50×34</td><td>23</td><td></td></tr>
+<tr><td>F51</td><td><span class="en">Floor 51</span><span class="zh">第 51 層</span></td><td>ice</td><td>50×35</td><td>24</td><td></td></tr>
+<tr><td>F52</td><td><span class="en">Floor 52</span><span class="zh">第 52 層</span></td><td>ice</td><td>51×35</td><td>25</td><td></td></tr>
+<tr><td>F53</td><td><span class="en">Floor 53</span><span class="zh">第 53 層</span></td><td>ice</td><td>52×35</td><td>26</td><td></td></tr>
+<tr><td>F54</td><td><span class="en">Floor 54</span><span class="zh">第 54 層</span></td><td>ice</td><td>52×36</td><td>27</td><td></td></tr>
+<tr><td>F55</td><td><span class="en">Floor 55</span><span class="zh">第 55 層</span></td><td>ice</td><td>53×36</td><td>28</td><td></td></tr>
+<tr><td>F57</td><td><span class="en">Floor 57</span><span class="zh">第 57 層</span></td><td>crystal</td><td>54×37</td><td>27</td><td></td></tr>
+<tr><td>F58</td><td><span class="en">Floor 58</span><span class="zh">第 58 層</span></td><td>crystal</td><td>55×37</td><td>28</td><td></td></tr>
+<tr><td>F59</td><td><span class="en">Floor 59</span><span class="zh">第 59 層</span></td><td>crystal</td><td>55×38</td><td>29</td><td></td></tr>
+<tr><td>F60</td><td><span class="en">Floor 60</span><span class="zh">第 60 層</span></td><td>crystal</td><td>56×38</td><td>30</td><td></td></tr>
+<tr><td>F61</td><td><span class="en">Floor 61</span><span class="zh">第 61 層</span></td><td>crystal</td><td>57×38</td><td>31</td><td></td></tr>
+<tr><td>F62</td><td><span class="en">Floor 62</span><span class="zh">第 62 層</span></td><td>crystal</td><td>57×39</td><td>32</td><td></td></tr>
+<tr><td>F64</td><td><span class="en">Floor 64</span><span class="zh">第 64 層</span></td><td>castle</td><td>58×40</td><td>35</td><td></td></tr>
+<tr><td>F65</td><td><span class="en">Floor 65</span><span class="zh">第 65 層</span></td><td>castle</td><td>59×40</td><td>36</td><td></td></tr>
+<tr><td>F66</td><td><span class="en">Floor 66</span><span class="zh">第 66 層</span></td><td>castle</td><td>60×40</td><td>26</td><td></td></tr>
+<tr><td>F67</td><td><span class="en">Floor 67</span><span class="zh">第 67 層</span></td><td>castle</td><td>60×41</td><td>27</td><td></td></tr>
+<tr><td>F68</td><td><span class="en">Floor 68</span><span class="zh">第 68 層</span></td><td>castle</td><td>61×41</td><td>28</td><td></td></tr>
+<tr><td>F69</td><td><span class="en">Floor 69</span><span class="zh">第 69 層</span></td><td>castle</td><td>62×41</td><td>29</td><td></td></tr>
+</tbody></table></div>
+<div class="see"><span class="en">See also:</span><span class="zh">另見：</span> <a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a> · <a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></div>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

@@ -20,6 +20,7 @@ sDamageRules f_DamageRulesFromJson(const nlohmann::json& l_j, const sDamageRules
     l_oR.m_fCritMax = std::clamp(l_j.value(field::g_pszCritMax, l_oR.m_fCritMax), 0.0f, 1.0f);
     l_oR.m_fCritAtkMul = std::max(0.0f, l_j.value(field::g_pszCritAtkMul, l_oR.m_fCritAtkMul));
     l_oR.m_fFoeCritBase = std::clamp(l_j.value(field::g_pszFoeCritBase, l_oR.m_fFoeCritBase), 0.0f, 1.0f);
+    l_oR.m_fWeaponScale = std::clamp(l_j.value(field::g_pszWeaponScale, l_oR.m_fWeaponScale), 0.01f, 10.0f);
     return l_oR;
 }
 
@@ -58,6 +59,11 @@ sHitRoll cDamageFormula::f_Roll(const sHitInput& l_oIn, std::mt19937& l_oRng) co
 int cDamageFormula::f_ExpectedBase(int l_iAtk, int l_iDef) const {
     if (!m_oRules.m_bOn) return std::max(1, l_iAtk - l_iDef);
     return std::max(1, (int)std::lround((float)l_iAtk / m_oRules.m_fAtkDiv - (float)l_iDef / m_oRules.m_fDefDiv));
+}
+
+int cDamageFormula::f_WeaponHit(int l_iDmg) const {
+    if (l_iDmg <= 0) return l_iDmg;
+    return std::max(1, (int)std::lround((float)l_iDmg * m_oRules.m_fWeaponScale));
 }
 
 int cDamageFormula::f_MetalHit(int l_iDmg, bool l_bCrit, std::mt19937& l_oRng) {

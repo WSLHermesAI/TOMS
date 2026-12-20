@@ -1,8 +1,10 @@
 // damage_formula_test.cpp -- damage_formula.h: the Dragon Quest style hit pipeline (docs/gameplay/32 §9.4). Plain numbers,
 // no game. Exits 0 on success.
 #include "damage_formula.h"
+#include "power_bar.h"
 
 #include <cstdio>
+#include <fstream>
 #include <string>
 
 static int g_iFail = 0;
@@ -89,6 +91,29 @@ int main() {
         CHECK(cDamageFormula::f_MetalHit(300, true, l_oRng) == 300, "metal: a crit goes through");
         CHECK(cDamageFormula::f_GroupShare(0, false) == 1.0f && cDamageFormula::f_GroupShare(2, false) == 0.65f && cDamageFormula::f_GroupShare(9, false) == 0.5f, "a row: 100/80/65/50");
         CHECK(cDamageFormula::f_GroupShare(1, true) == 0.75f && cDamageFormula::f_GroupShare(7, true) == 0.4f, "all: 100/75/60/50/40");
+    }
+
+    // ---- the GDD wiki's worked examples (docs/gdd/damage.html; tools/gdd/make_gdd.py writes them): the game's own steps
+    //      give the same numbers, with battle.json's rules ----
+    {
+        std::ifstream l_oRules("data/battle.json"), l_oEx("../docs/gdd/data/damage_examples.json");
+        CHECK(l_oRules && l_oEx, "data/battle.json and docs/gdd/data/damage_examples.json open (run from assets/)");
+        if (l_oRules && l_oEx) {
+            cDamageFormula l_oGame;
+            l_oGame.m_oRules = toms::f_DamageRulesFromJson(nlohmann::json::parse(l_oRules).value("damageFormula", nlohmann::json::object()));
+            const nlohmann::json l_jEx = nlohmann::json::parse(l_oEx);
+            int l_iCount = 0;
+            for (const nlohmann::json& l_jE : l_jEx.value("examples", nlohmann::json::array())) {
+                const int l_iBase = l_oGame.f_ExpectedBase(l_jE.value("atk", 0), l_jE.value("def", 0));
+                const int l_iAttack = toms::f_ComputeAttackDamage(l_iBase, l_jE.value("power", 0.0f), l_jE.value("maxMult", 2.0f));
+                const int l_iWeapon = l_oGame.f_WeaponHit(l_iAttack);
+                CHECK(l_iBase == l_jE.value("base", -1) && l_iAttack == l_jE.value("attack", -1) && l_iWeapon == l_jE.value("weapon", -1),
+                      "the wiki's example \"" + l_jE.value("what", std::string()) + "\": base " + std::to_string(l_iBase) + ", after the bar " +
+                      std::to_string(l_iAttack) + ", x weaponScale " + std::to_string(l_iWeapon) + " (rerun tools/gdd/make_gdd.py, or fix its formulas)");
+                l_iCount++;
+            }
+            CHECK(l_iCount >= 3, "the wiki has its worked examples");
+        }
     }
 
     if (g_iFail == 0) std::printf("damage_formula_test: all passed\n");

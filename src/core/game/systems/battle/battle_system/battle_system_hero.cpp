@@ -107,7 +107,7 @@ void toms::cBattleSystem::f_ResolveAttackTap() {
     (void)l_iEffAtk;
     const toms::sHitRoll l_oRoll = f_RollHeroHit(m_oCs.m_iTarget);   // dodge, crit, ATK / 2 - DEF / 4, spread
     int l_iBaseHit = l_oRoll.m_iBase;
-    int l_iDmg = (int)std::lround(toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult) * l_oFoe.m_fStaggerDamage);
+    int l_iDmg = (int)std::lround(m_oDamage.f_WeaponHit(toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult)) * l_oFoe.m_fStaggerDamage);   // x weaponScale
     if (!l_bActiveCrit && toms::f_ZoneFromPosition(l_oBar, l_fPos) == toms::ePowerZone::Red && toms::f_TalentZerosRedZoneAttacks(m_oGear.f_Equipped().m_strTalentId))
         l_iDmg = 0;   // Berserker: a high ceiling, but Red-zone releases deal nothing
     if (l_bActiveCrit) {
@@ -209,7 +209,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const toms::sHitRoll l_oRoll = l_oR.m_bFailed || l_oR.m_iHits == 0 ? toms::sHitRoll{false, false, m_oDamage.f_ExpectedBase(m_oProgress.f_EffectiveAtk(), (int)std::lround(l_oFoe.m_oEnemy.m_iDef * l_oFoe.m_fDefMul))}
                                                                      : f_RollHeroHit(l_iT);
     const int l_iBaseHit = l_oRoll.m_iBase;
-    int l_iDmg = toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult);
+    int l_iDmg = m_oDamage.f_WeaponHit(toms::f_ComputeAttackDamage(l_iBaseHit, l_fPower, l_fMaxMult));   // x weaponScale (damage_formula.h step 6)
     l_iDmg = (int)std::lround(l_iDmg * (1.0f + m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_fChargeDamage * l_oR.m_fCharge));   // the charge
     // the result by points matched (weapon_play.json "results", docs/gameplay/13 §4.2): the weapon's, else the default's
     const toms::sWeaponPlay& l_oWp = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());

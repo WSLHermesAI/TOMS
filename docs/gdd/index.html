@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Overview</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li class="here"><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#what"><span class="en">What the game is</span><span class="zh">遊戲是什麼</span></a></li>
+<li><a href="#loop"><span class="en">The core loop</span><span class="zh">核心循環</span></a></li>
+<li><a href="#pillars"><span class="en">Pillars</span><span class="zh">設計支柱</span></a></li>
+<li><a href="#numbers"><span class="en">In numbers</span><span class="zh">數字一覽</span></a></li>
+<li><a href="#pages"><span class="en">The pages</span><span class="zh">各頁內容</span></a></li>
+<li><a href="#status"><span class="en">Status</span><span class="zh">目前狀態</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Overview</span><span class="zh">總覽</span></h1>
+<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:320px"><h2 id="what"><span class="en">What the game is</span><span class="zh">遊戲是什麼</span></h2>
+<p><span class="en"><b>Tower of the Magic Sorcerer (TOMS)</b> is a tower-climbing RPG. An orphan boy, Leo, climbs the Sorcerer's Tower floor by floor to bring home the parents the masked Collectors took. Each floor is a small maze of monsters, keys, doors, items and events, seen in 3D from above (or in first person). Touching a monster starts a real-time battle where <b>each weapon is played with its own gesture</b>: the sword is swiped, the bow pulled and released, the staff tapped in order, the memory blades drawn from memory.</span><span class="zh"><b>魔法塔（TOMS）</b>是一款爬塔 RPG。孤兒李奧一層一層爬上巫師之塔，要把被蒙面「收集者」抓走的養父母帶回家。每一層都是一座小迷宮：怪物、鑰匙、門、道具和事件，用 3D 俯視（或第一人稱）呈現。碰到怪物就進入即時戰鬥，<b>每種武器都有自己的操作手勢</b>：劍用滑的、弓要拉滿再放、法杖依序點擊、記憶之刃要憑記憶畫出。</span></p>
+<p><span class="en">Fights pay gold, EXP, weapon EXP, materials and cards. Between floors the hero levels up, buys and upgrades weapons, learns spells, and the story unfolds through NPCs, events and boss fights over 7 chapters to one of 4 endings.</span><span class="zh">戰鬥給金幣、經驗、武器經驗、材料和卡片。在樓層之間主角升級、買武器和強化武器、學魔法；故事透過 NPC、事件和頭目戰在 7 章之中展開，走向 4 種結局之一。</span></p>
+</div><div><figure><img src="../../assets/media/ui/main/tower_bg.png" alt="The main screen&#x27;s tower" class="shot" title="" loading="lazy"><figcaption><span class="en">The main screen's tower</span><span class="zh">主畫面的高塔</span></figcaption></figure>
+</div></div><h2 id="loop"><span class="en">The core loop</span><span class="zh">核心循環</span></h2>
+<div class="loop"><span class="step"><span class="en">Walk a floor</span><span class="zh">探索樓層</span></span><span class="arr">→</span><span class="step"><span class="en">Touch a monster</span><span class="zh">碰到怪物</span></span><span class="arr">→</span><span class="step"><span class="en">Fight with the weapon's play</span><span class="zh">用武器的操作戰鬥</span></span><span class="arr">→</span><span class="step"><span class="en">Loot: gold, EXP, materials, cards</span><span class="zh">戰利品：金幣、經驗、材料、卡片</span></span><span class="arr">→</span><span class="step"><span class="en">Store, smith, spells</span><span class="zh">商店、鐵匠、魔法</span></span><span class="arr">→</span><span class="step"><span class="en">Keys open doors, stairs up</span><span class="zh">鑰匙開門、上樓</span></span><span class="arr">→</span><span class="step"><span class="en">Boss every 5 floors</span><span class="zh">每 5 層頭目</span></span></div>
+<p><span class="en">A normal fight lasts 20–40 seconds; a boss is a sequence of guards (1, 2, then 4 monsters) and then the boss. Dying or clearing a chapter sends the hero out of the tower with a score; the village between runs has the store, the smith and the people he saved.</span><span class="zh">一般戰鬥約 20–40 秒；頭目是一連串的守衛（1、2、4 隻怪物），最後才是頭目。死亡或完成一章就會離開高塔並結算分數；兩次攀登之間，村莊裡有商店、鐵匠和他救回來的人。</span></p>
+<h2 id="pillars"><span class="en">Pillars</span><span class="zh">設計支柱</span></h2>
+<ul>
+<li><span class="en"><b>The hands play the weapon.</b> Every weapon is its own small skill game; levels make it easier and stronger.</span><span class="zh"><b>用手操作武器。</b>每種武器都是一個小技巧遊戲；等級讓它更容易也更強。</span></li>
+<li><span class="en"><b>Read and answer.</b> Every monster attack shows what comes; guard, parry or dodge it.</span><span class="zh"><b>看懂再回應。</b>每次怪物攻擊都先顯示；用防禦、招架或閃避回應。</span></li>
+<li><span class="en"><b>Dragon Quest feel.</b> Numbers, growth and monster strength follow Dragon Quest III's shapes (our own names and art).</span><span class="zh"><b>勇者鬥惡龍的手感。</b>數值、成長和怪物強度依照 DQ3 的比例（名字和美術是我們自己的）。</span></li>
+<li><span class="en"><b>Short sessions.</b> A fight fits a short break; a floor takes a few minutes.</span><span class="zh"><b>短時間遊玩。</b>一場戰鬥可在短暫空檔完成；一層幾分鐘。</span></li>
+<li><span class="en"><b>Everything is data.</b> Monsters, weapons, events and floors live in JSON, edited by tools and editors.</span><span class="zh"><b>一切都是資料。</b>怪物、武器、事件和樓層都在 JSON 裡，用工具和編輯器修改。</span></li>
+</ul>
+<h2 id="numbers"><span class="en">In numbers</span><span class="zh">數字一覽</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">What</span><span class="zh">項目</span></th><th><span class="en">Count</span><span class="zh">數量</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Floors with a map</span><span class="zh">有地圖的樓層</span></td><td>60</td></tr>
+<tr><td><span class="en">Monsters</span><span class="zh">怪物</span></td><td>117</td></tr>
+<tr><td><span class="en">Weapons</span><span class="zh">武器</span></td><td>10</td></tr>
+<tr><td><span class="en">Items (all kinds)</span><span class="zh">道具（所有種類）</span></td><td>116</td></tr>
+<tr><td><span class="en">Spells</span><span class="zh">魔法</span></td><td>20</td></tr>
+<tr><td><span class="en">Events</span><span class="zh">事件</span></td><td>208</td></tr>
+<tr><td><span class="en">Locked chests</span><span class="zh">上鎖的寶箱</span></td><td>14</td></tr>
+<tr><td><span class="en">Story chapters</span><span class="zh">故事章節</span></td><td>7</td></tr>
+<tr><td><span class="en">Hero levels</span><span class="zh">主角等級</span></td><td>99</td></tr>
+</tbody></table></div>
+<h2 id="pages"><span class="en">The pages</span><span class="zh">各頁內容</span></h2>
+<div class="cards"><div class="card"><h4><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></h4><span class="en">Leo, his parents, Liora, 7 chapters, 4 endings</span><span class="zh">李奧、他的父母、莉歐拉、7 章、4 種結局</span></div><div class="card"><h4><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></h4><span class="en">Floors, stairs and keys, fog, 3D floors, chests</span><span class="zh">樓層、樓梯和鑰匙、迷霧、3D 樓層、寶箱</span></div><div class="card"><h4><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></h4><span class="en">How a fight flows: bars, plays, guard, break, specials</span><span class="zh">戰鬥流程：力量條、操作、防禦、破防、絕招</span></div><div class="card"><h4><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></h4><span class="en">Every number of a hit, step by step</span><span class="zh">一次命中的每個數字，一步一步</span></div><div class="card"><h4><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></h4><span class="en">Each weapon, how it is played, levels, ultimates</span><span class="zh">每把武器、怎麼操作、等級、絕招</span></div><div class="card"><h4><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></h4><span class="en">Elements, spells, MP, resistances, poison</span><span class="zh">元素、魔法、MP、抗性、中毒</span></div><div class="card"><h4><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></h4><span class="en">Every monster by strength, its floors, its moves</span><span class="zh">依強度排列的所有怪物、樓層、招式</span></div><div class="card"><h4><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></h4><span class="en">Items, keys, the store, upgrades, cards and skills</span><span class="zh">道具、鑰匙、商店、強化、卡片和功法</span></div><div class="card"><h4><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></h4><span class="en">Levels, attributes, EXP curve</span><span class="zh">等級、屬性、經驗曲線</span></div><div class="card"><h4><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></h4><span class="en">How events work, and every event of the tower</span><span class="zh">事件如何運作，以及高塔的所有事件</span></div><div class="card"><h4><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></h4><span class="en">How the art is made: sprites, rigs, 3D, effects, UI, sound</span><span class="zh">美術怎麼做：圖片、骨架、3D、特效、介面、音效</span></div><div class="card"><h4><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></h4><span class="en">Editors, auto-play, balance, scenarios</span><span class="zh">編輯器、自動遊玩、平衡、情境測試</span></div></div>
+<h2 id="status"><span class="en">Status</span><span class="zh">目前狀態</span></h2>
+<p><span class="en">Built and played on Windows desktop; the web build (WebGPU) and Android are built on request. This wiki describes what is in the game now; plans and open questions live in the design documents (<a href="../README.md">docs/README.md</a>) and the open decisions list.</span><span class="zh">在 Windows 桌面版建置與遊玩；網頁版（WebGPU）和 Android 版需要時才建置。這份 wiki 描述的是遊戲現在有的內容；計畫和待決問題在設計文件（<a href="../README.md">docs/README.md</a>）和待決事項清單裡。</span></p>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

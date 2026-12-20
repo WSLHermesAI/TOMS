@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - Weapons</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li class="here"><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#kinds"><span class="en">How each is played</span><span class="zh">各武器的玩法</span></a></li>
+<li><a href="#list"><span class="en">Every weapon</span><span class="zh">所有武器</span></a></li>
+<li><a href="#levels"><span class="en">Weapon levels</span><span class="zh">武器等級</span></a></li>
+<li><a href="#ult"><span class="en">Ultimates</span><span class="zh">絕招</span></a></li>
+<li><a href="#get"><span class="en">Getting weapons</span><span class="zh">取得武器</span></a></li>
+<li><a href="#upgrade"><span class="en">Upgrades</span><span class="zh">強化</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">Weapons</span><span class="zh">武器</span></h1>
+<h2 id="kinds"><span class="en">How each is played</span><span class="zh">各武器的玩法</span></h2>
+<p><span class="en">Every weapon is played with its own gesture (its "play"); its numbers are in weapon_play.json.</span><span class="zh">每種武器都有自己的手勢（"play"）；數值在 weapon_play.json。</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Play</span><span class="zh">操作</span></th><th><span class="en">How</span><span class="zh">玩法</span></th><th><span class="en">Weapons</span><span class="zh">武器</span></th></tr></thead>
+<tbody>
+<tr><td><code>pointTrack</code></td><td><span class="en">Point track: a marker sweeps a track; tap as it passes each point. More points with level.</span><span class="zh">點軌：標記掃過軌道，經過每個點時點擊。等級越高點越多。</span></td><td><a href="items.html#i_wand"><span class="en">Apprentice&#x27;s Wand</span><span class="zh">見習者法杖</span></a>, <a href="items.html#i_twin_daggers"><span class="en">Twin Daggers</span><span class="zh">雙生短匕</span></a>, <a href="items.html#i_war_hammer"><span class="en">War Hammer</span><span class="zh">戰爭巨鎚</span></a>, <a href="items.html#i_qingxiao_blade"><span class="en">Qingxiao</span><span class="zh">青霄</span></a></td></tr>
+<tr><td><code>swipeWay</code></td><td><span class="en">Swipe: swipe each shown way (8 ways; later V shapes), in time.</span><span class="zh">滑動：在時間內依指示的方向滑（8 方向；之後有 V 形）。</span></td><td><a href="items.html#i_sword"><span class="en">Iron Sword</span><span class="zh">鐵劍</span></a></td></tr>
+<tr><td><code>swipeChain</code></td><td><span class="en">Memory chain: the commands show at once; after the first, draw the rest from memory. Each right one hits at once; a wrong one ends the chain.</span><span class="zh">記憶連鎖：指令同時顯示；畫完第一個後其餘隱藏，憑記憶畫出。每個正確的立刻命中；錯一個連鎖就結束。</span></td><td><a href="items.html#i_memory_blade"><span class="en">Memory Blade</span><span class="zh">憶刃</span></a>, <a href="items.html#i_greatsword"><span class="en">Greatsword</span><span class="zh">雙手大劍</span></a></td></tr>
+<tr><td><code>sequenceClick</code></td><td><span class="en">Circles: count the circles, they hide, tap them in order.</span><span class="zh">圓圈：記住圓圈，它們隱藏後依序點擊。</span></td><td><a href="items.html#i_staff"><span class="en">Oak Staff</span><span class="zh">橡木法杖</span></a></td></tr>
+<tr><td><code>pullRelease</code></td><td><span class="en">Pull and release: drag back, aim at the target, let go; a longer pull is stronger but shakes more.</span><span class="zh">拉弓放箭：往後拉、瞄準、放開；拉越久越強但越晃。</span></td><td><a href="items.html#i_bow"><span class="en">Hunter&#x27;s Bow</span><span class="zh">獵人短弓</span></a>, <a href="items.html#i_long_bow"><span class="en">Long Bow</span><span class="zh">長弓</span></a></td></tr>
+</tbody></table></div>
+<h2 id="list"><span class="en">Every weapon</span><span class="zh">所有武器</span></h2>
+<div class="card" id="wand" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/gem_atk.png" alt=""> <span class="en">Apprentice&#x27;s Wand</span><span class="zh">見習者法杖</span> <small><code>wand</code></small></h4><p><span class="en">A balanced starter weapon, moderate in both speed and power.</span><span class="zh">均衡的入門武器，速度與威力都走中庸路線。</span></p><p><b><span class="en">How to play:</span><span class="zh">玩法：</span></b> <span class="en">The wand: a marker sweeps along a track with a few points on it. Tap the screen the moment it passes each point, and each one you catch hits. A miss makes you wait a moment before you go on. At higher levels there are more points</span><span class="zh">魔杖：一個標記沿著軌道掃過，軌道上有幾個點——標記經過點的那一刻點擊畫面。每點中一個都會命中；點錯要稍等一下才能繼續。等級越高點越多</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Point track: a marker sweeps a track; tap as it passes each point. More points with level.</span><span class="zh">點軌：標記掃過軌道，經過每個點時點擊。等級越高點越多。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>0</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.0</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>2000 ms / +100%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>20</td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the weapon trial (pick one of 3)</span><span class="zh">武器試煉（3 選 1）</span> · <span class="en">the store</span><span class="zh">商店</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="bow" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/gem_atk.png" alt=""> <span class="en">Hunter&#x27;s Bow</span><span class="zh">獵人短弓</span> <small><code>bow</code></small></h4><p><span class="en">Draw the string and hold your aim: a well-timed shot hits hard.</span><span class="zh">拉滿弓弦蓄力，時機對了一箭重創敵人。</span></p><p><b><span class="en">How to play:</span><span class="zh">玩法：</span></b> <span class="en">The bow: press anywhere and pull away from the target, and the crosshair moves the other way. Put it on the red target and let go. The longer you hold, the stronger the shot, but the more it shakes; at 1.5 s the arrow goes by itself</span><span class="zh">弓：在任何地方按住，往靶的反方向拉，準星就往另一邊走——讓準星對準紅靶再放開。拉得越久越有力，但準星會越晃；拉滿 1.5 秒箭會自己射出</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Pull and release: drag back, aim at the target, let go; a longer pull is stronger but shakes more.</span><span class="zh">拉弓放箭：往後拉、瞄準、放開；拉越久越強但越晃。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>0</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>1.6</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>2200 ms / +40%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>20</td></tr>
+<tr><td><span class="en">Ultimate</span><span class="zh">絕招</span></td><td><span class="en">Cyclone Volley</span><span class="zh">旋風連矢</span></td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the weapon trial (pick one of 3)</span><span class="zh">武器試煉（3 選 1）</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="long_bow" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/gem_atk.png" alt=""> <span class="en">Long Bow</span><span class="zh">長弓</span> <small><code>long_bow</code></small></h4><p><span class="en">Hold, and the aim line reaches out from the bow to the red target (faster at higher levels), stopping at its distance; it shakes, so small drags keep its tip on the centre, then let go. The closer to the middle, the harder it hits</span><span class="zh">按住時，瞄準線從弓上一路伸向紅靶（等級越高越快），到了靶的距離就停；它會晃，用小幅拖曳把線頭對準靶心再放開。越靠近中心傷害越高</span></p><p><b><span class="en">How to play:</span><span class="zh">玩法：</span></b> <span class="en">The long bow: press anywhere and hold, and the aim line reaches out from your bow to the red target, stopping at its distance. It shakes, so keep its tip on the centre with small drags (it turns gold), then let go. The closer to the middle, the harder it hits</span><span class="zh">長弓：在任何地方按住，瞄準線會從弓上一路伸向紅靶，到了靶的距離就停。線會晃，用小幅拖曳把線頭對準靶心（變金色），再放開。越靠近中心傷害越高</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Pull and release: drag back, aim at the target, let go; a longer pull is stronger but shakes more.</span><span class="zh">拉弓放箭：往後拉、瞄準、放開；拉越久越強但越晃。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>0</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>1.6</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>2200 ms / +40%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>90</td></tr>
+<tr><td><span class="en">Ultimate</span><span class="zh">絕招</span></td><td><span class="en">Taichi Spin</span><span class="zh">太極旋</span></td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the store, built from Tithemaw Sinew (beat the Tithemaw on F19)</span><span class="zh">商店，用「供奉獸之筋」打造（打倒 F19 的「千牙供奉獸」）</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="twin_daggers" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/gem_atk.png" alt=""> <span class="en">Twin Daggers</span><span class="zh">雙生短匕</span> <small><code>twin_daggers</code></small></h4><p><span class="en">Sacrifices a bit of Attack for extremely fast charge speed and a compact, precise timing window.</span><span class="zh">犧牲少許攻擊力，換取極快的蓄力速度與短小精悍的判定帶。</span></p><p><b><span class="en">How to play:</span><span class="zh">玩法：</span></b> <span class="en">The twin daggers: the marker sweeps the track fast; tap as it passes each point, and each one you catch hits. A miss costs no wait, so keep going. At higher levels there are more points</span><span class="zh">雙短刀：標記很快地掃過軌道，經過每個點時點擊畫面，每點中一個都會命中。點錯不用等，可以馬上接著點。等級越高點越多</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Point track: a marker sweeps a track; tap as it passes each point. More points with level.</span><span class="zh">點軌：標記掃過軌道，經過每個點時點擊。等級越高點越多。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>-2</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>2000 ms / +100%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>35</td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the weapon trial (pick one of 3)</span><span class="zh">武器試煉（3 選 1）</span> · <span class="en">the store</span><span class="zh">商店</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="war_hammer" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/gem_atk.png" alt=""> <span class="en">War Hammer</span><span class="zh">戰爭巨鎚</span> <small><code>war_hammer</code></small></h4><p><span class="en">Heavy and powerful; charges slowly but has a wide timing window with a high margin for error.</span><span class="zh">沉重而強力，蓄力緩慢但判定帶寬廣，容錯率高。</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Point track: a marker sweeps a track; tap as it passes each point. More points with level.</span><span class="zh">點軌：標記掃過軌道，經過每個點時點擊。等級越高點越多。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>8</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.6</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>2000 ms / +140%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>60</td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the store, built from Warden&#x27;s Anvil-stone (beat the Rustjaw Warden on F24)</span><span class="zh">商店，用「守門者鐵砧石」打造（打倒 F24 的「鏽顎守門者」）</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="qingxiao_blade" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/gem_atk.png" alt=""> <span class="en">Qingxiao</span><span class="zh">青霄</span> <small><code>qingxiao_blade</code></small></h4><p><span class="en">A blade from a past life. ATK +14, crit +8%.</span><span class="zh">前世佩劍，劍脊一線青光。ATK +14、會心 +8%。</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Point track: a marker sweeps a track; tap as it passes each point. More points with level.</span><span class="zh">點軌：標記掃過軌道，經過每個點時點擊。等級越高點越多。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>0</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.0</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>2000 ms / +100%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>120</td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td>-</td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="sword" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/item_sword.png" alt=""> <span class="en">Iron Sword</span><span class="zh">鐵劍</span> <small><code>sword</code></small></h4><p><span class="en">A straight blade: the marker sweeps once, and a miss means putting the sword back first.</span><span class="zh">直來直往的劍：標記只掃一次，失手要收劍重來。</span></p><p><b><span class="en">How to play:</span><span class="zh">玩法：</span></b> <span class="en">The sword: arrows come one at a time; while one glows, swipe its way, and each cut hits at once. At higher levels some ask for a gesture (V, M, a square): draw it in one stroke</span><span class="zh">劍：箭頭一個個出現，發光時照它的方向劃過去，每一刀都馬上命中。等級高了會出現 V、M、方形等手勢，一筆畫出來</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Swipe: swipe each shown way (8 ways; later V shapes), in time.</span><span class="zh">滑動：在時間內依指示的方向滑（8 方向；之後有 V 形）。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>2</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>1800 ms / +100%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>30</td></tr>
+<tr><td><span class="en">Ultimate</span><span class="zh">絕招</span></td><td><span class="en">Tiger Wind</span><span class="zh">虎虎生風</span></td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the store, built from Stolen Blade Steel (beat the Masked Cutpurse on F09)</span><span class="zh">商店，用「被偷走的劍鋼」打造（打倒 F09 的「蒙面竊賊貓」）</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="memory_blade" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/item_sword.png" alt=""> <span class="en">Memory Blade</span><span class="zh">憶刃</span> <small><code>memory_blade</code></small></h4><p><span class="en">A blade for a sharp mind: the ways light up one by one and vanish; swipe them back from memory in time.</span><span class="zh">先看後劈的劍：方向一個接一個亮起又消失，再憑記憶在時限內劃出。</span></p><p><b><span class="en">How to play:</span><span class="zh">玩法：</span></b> <span class="en">The memory blade: all its commands (up to 5) show along the top at once, so remember them! Do them in order: a way is one slash that way; a circle or a square is drawn in one stroke. After your first cut the rest hide (empty slots and a &quot;?&quot;): finish them from memory. Circles and squares are harder than ways, and hit harder</span><span class="zh">憶刃：上方一次列出全部指令（最多 5 個）——先記住！照順序劃出：方向就順著劃一刀，圓形、方形就一筆畫出來。劃出第一個後，其他指令全部藏起來，只剩空格與「?」，要憑記憶劃完。圓形、方形比方向難，傷害也更高</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Memory chain: the commands show at once; after the first, draw the rest from memory. Each right one hits at once; a wrong one ends the chain.</span><span class="zh">記憶連鎖：指令同時顯示；畫完第一個後其餘隱藏，憑記憶畫出。每個正確的立刻命中；錯一個連鎖就結束。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>3</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>1800 ms / +100%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>60</td></tr>
+<tr><td><span class="en">Ultimate</span><span class="zh">絕招</span></td><td><span class="en">Sigil Chain</span><span class="zh">千刃印</span></td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the store, built from Echo Crystal (beat the Night Mirage on F16)</span><span class="zh">商店，用「回憶水晶」打造（打倒 F16 的「夜之幻影騎士」）</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="greatsword" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/item_sword.png" alt=""> <span class="en">Greatsword</span><span class="zh">雙手大劍</span> <small><code>greatsword</code></small></h4><p><span class="en">A heavy two-handed sword. Remember the shapes shown, then draw them: harder shapes, but more time to draw them and heavier hits; it charges slowly.</span><span class="zh">沉重的雙手大劍。記住出現的形狀再畫出來：形狀更複雜，但畫的時間更長、每一擊更重；集氣較慢。</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Memory chain: the commands show at once; after the first, draw the rest from memory. Each right one hits at once; a wrong one ends the chain.</span><span class="zh">記憶連鎖：指令同時顯示；畫完第一個後其餘隱藏，憑記憶畫出。每個正確的立刻命中；錯一個連鎖就結束。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>6</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.8</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>2700 ms / +100%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>120</td></tr>
+<tr><td><span class="en">Ultimate</span><span class="zh">絕招</span></td><td><span class="en">Tiger Wind</span><span class="zh">虎虎生風</span></td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the store, built from Giant&#x27;s Ingot (beat the Usurper Maul on F31)</span><span class="zh">商店，用「巨人鋼錠」打造（打倒 F31 的「篡位巨鎚王」）</span></td></tr>
+</tbody></table></div>
+</div>
+<div class="card" id="staff" style="width:auto;margin:10px 0"><h4><img class="icon" src="../../art_raw/sprites/item_staff.png" alt=""> <span class="en">Oak Staff</span><span class="zh">橡木法杖</span> <small><code>staff</code></small></h4><p><span class="en">A staff that needs focus: it charges slowly, but a full charge hits hardest.</span><span class="zh">要聚氣的法杖：集氣較久，但滿氣時威力最大。</span></p><p><b><span class="en">How to play:</span><span class="zh">玩法：</span></b> <span class="en">The staff: the circles light up one by one with their numbers. Remember the order! When they come back, tap them 1, 2, 3… or touch the first and slide through the rest in order without lifting. Sometimes they make a shape (a ring, a row, a letter): just follow it</span><span class="zh">法杖：圓圈會一個個亮起數字——記住順序！它們消失後會再出現，照 1、2、3… 點擊；也可以按住第一個圓，手指不放開，照順序滑到下一個。圓圈有時會排成圖形（一圈、一排、字母），順著它走就好</span></p><div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en"></span><span class="zh"></span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Play</span><span class="zh">操作</span></td><td><span class="en">Circles: count the circles, they hide, tap them in order.</span><span class="zh">圓圈：記住圓圈，它們隱藏後依序點擊。</span></td></tr>
+<tr><td><span class="en">ATK bonus</span><span class="zh">攻擊加成</span></td><td>1</td></tr>
+<tr><td><span class="en">Power bar maxMult</span><span class="zh">力量條 maxMult</span></td><td>2.2</td></tr>
+<tr><td><span class="en">Charge time / damage</span><span class="zh">蓄力時間 / 傷害</span></td><td>3000 ms / +160%</td></tr>
+<tr><td><span class="en">Price</span><span class="zh">價格</span></td><td>30</td></tr>
+<tr><td><span class="en">Ultimate</span><span class="zh">絕招</span></td><td><span class="en">Star Seal</span><span class="zh">星之印</span></td></tr>
+<tr><td><span class="en">Where</span><span class="zh">取得</span></td><td><span class="en">the store, built from Sunwood Core (beat the Dune Seer on F11)</span><span class="zh">商店，用「日木杖芯」打造（打倒 F11 的「沙帷先知」）</span></td></tr>
+</tbody></table></div>
+</div>
+<h2 id="levels"><span class="en">Weapon levels</span><span class="zh">武器等級</span></h2>
+<p><span class="en">A weapon's level comes from weapon EXP (monsters' "weaponExp"): 5 to reach Lv 2, then each level ×2 the last. Each level sets its play's points and its attribute bonuses:</span><span class="zh">武器等級來自武器經驗（怪物的 "weaponExp"）：升到 Lv 2 要 5，之後每級是上一級的 ×2。每個等級決定操作的點數和屬性加成：</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Lv</span><span class="zh">Lv</span></th><th><span class="en">Points</span><span class="zh">點數</span></th><th><span class="en">Bonus</span><span class="zh">加成</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td>3</td><td>str +10</td></tr>
+<tr><td>2</td><td>3</td><td>str +12, agi +5</td></tr>
+<tr><td>3</td><td>4</td><td>str +14, agi +10</td></tr>
+<tr><td>4</td><td>4</td><td>str +16, agi +12</td></tr>
+<tr><td>5</td><td>5</td><td>str +20, agi +15</td></tr>
+<tr><td>6</td><td>5</td><td>str +22, agi +17</td></tr>
+<tr><td>7</td><td>5</td><td>str +24, agi +19</td></tr>
+<tr><td>8</td><td>5</td><td>str +26, agi +21</td></tr>
+<tr><td>9</td><td>5</td><td>str +28, agi +23</td></tr>
+<tr><td>10</td><td>5</td><td>str +30, agi +25</td></tr>
+</tbody></table></div>
+<p><span class="en">A miss sends the combo back (missBack: to the start at Lv 1, fewer points back at higher levels).</span><span class="zh">失誤會讓連擊退回（missBack：Lv 1 退回起點，等級越高退得越少）。</span></p>
+<h2 id="ult"><span class="en">Ultimates</span><span class="zh">絕招</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Move</span><span class="zh">招式</span></th><th><span class="en">Weapon</span><span class="zh">武器</span></th><th><span class="en">Use</span><span class="zh">用途</span></th><th><span class="en">What it does (data note)</span><span class="zh">說明（資料註解）</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Blade Storm</span><span class="zh">亂刃</span></td><td>-</td><td>ultimate</td><td></td></tr>
+<tr><td><span class="en">Sure-Shot Barrage</span><span class="zh">必中連射</span></td><td>-</td><td>ultimate</td><td></td></tr>
+<tr><td><span class="en">Spell Barrage</span><span class="zh">魔彈連發</span></td><td>-</td><td>ultimate</td><td></td></tr>
+<tr><td><span class="en">Star Seal</span><span class="zh">星之印</span></td><td>staff</td><td>ultimate</td><td>The staff&#x27;s ultimate (the owner, 2026-11-20; docs/gameplay/22 §4.1): the pentagram shown by particles, then traced in 6 s; big, in the middle of the screen, with its own stronger effects (seal_*; the owner, 2026-11-25). Then the shared rundown: the hero&#</td></tr>
+<tr><td><span class="en">Sigil Chain</span><span class="zh">千刃印</span></td><td>memory_blade</td><td>ultimate</td><td>The memory blade&#x27;s ultimate (docs/gameplay/22 §3): ten commands on the top bar, swiped in order in 5 s. 10 of 10: the full finish; 6 to 9: the partial one (a share of the damage); under 6 it fizzles.</td></tr>
+<tr><td><span class="en">Taichi Spin</span><span class="zh">太極旋</span></td><td>long_bow</td><td>ultimate</td><td>The long bow&#x27;s ultimate (the owner, 2026-11-27; docs/gameplay/26 §6): a Taichi in the middle of the screen; turn it, either way, as many times as you can in 5 s. The turns set the damage, times a normal attack (turnDamage: 1 x1.1, 2 x1.2, 3 x1.5, 4 x1.6, </td></tr>
+<tr><td><span class="en">Cyclone Volley</span><span class="zh">旋風連矢</span></td><td>bow</td><td>ultimate</td><td>The bow&#x27;s ultimate (docs/gameplay/22 §4): a big ring in the middle of the screen (&quot;around&quot;: &quot;center&quot;; the owner, 2026-11-25: &quot;bigger and show on the center&quot;) with sparks going round it; circle it clockwise 3 times, then antic</td></tr>
+<tr><td><span class="en">Tiger Wind</span><span class="zh">虎虎生風</span></td><td>sword</td><td>ultimate</td><td>The sword&#x27;s ultimate (the owner, 2026-11-20; docs/gameplay/22 §4.1): 5 prompts swiped as shown (the last a V). Then the shared rundown: the hero&#x27;s introduction, then the attack. 5 of 5: 8 fast cuts and a last big blow; 3 or 4: 3 cuts; fewer: it fizzl</td></tr>
+<tr><td><span class="en">Falcon Rain</span><span class="zh">鷹之雨</span></td><td>bow</td><td>ultimate</td><td></td></tr>
+<tr><td><span class="en">Doom Seal</span><span class="zh">滅亡封印</span></td><td>-</td><td>guard</td><td></td></tr>
+<tr><td><span class="en">Ground Pound</span><span class="zh">大地重擊</span></td><td>-</td><td>guard</td><td></td></tr>
+</tbody></table></div>
+<h2 id="get"><span class="en">Getting weapons</span><span class="zh">取得武器</span></h2>
+<ul>
+<li><span class="en">The bow is the starting weapon. The weapon trial lets the player try and keep one more.</span><span class="zh">弓是起始武器。武器試煉讓玩家試用並留下另一把。</span></li>
+<li><span class="en">The store sells the Wand and the Twin Daggers, and builds six more once their material is in the bag (doc 37).</span><span class="zh">商店賣魔杖和雙短劍，另外六把要背包裡有材料才能打造（文件 37）。</span></li>
+<li><span class="en">Buying a locked weapon tells which monster on which floor gives its material.</span><span class="zh">購買鎖住的武器會說明哪一層的哪隻怪物給材料。</span></li>
+</ul>
+<h2 id="upgrade"><span class="en">Upgrades</span><span class="zh">強化</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Family</span><span class="zh">系列</span></th><th><span class="en">Weapons</span><span class="zh">武器</span></th><th><span class="en">Common material</span><span class="zh">一般材料</span></th><th><span class="en">Rare material</span><span class="zh">稀有材料</span></th></tr></thead>
+<tbody>
+<tr><td>bow</td><td><a href="items.html#i_bow"><span class="en">Hunter&#x27;s Bow</span><span class="zh">獵人短弓</span></a>, <a href="items.html#i_long_bow"><span class="en">Long Bow</span><span class="zh">長弓</span></a></td><td><span class="en">Bowstring</span><span class="zh">弓弦</span></td><td><span class="en">Eagle Feather</span><span class="zh">鷹羽</span></td></tr>
+<tr><td>blade</td><td><a href="items.html#i_sword"><span class="en">Iron Sword</span><span class="zh">鐵劍</span></a>, <a href="items.html#i_qingxiao_blade"><span class="en">Qingxiao</span><span class="zh">青霄</span></a>, <a href="items.html#i_memory_blade"><span class="en">Memory Blade</span><span class="zh">憶刃</span></a>, <a href="items.html#i_greatsword"><span class="en">Greatsword</span><span class="zh">雙手大劍</span></a>, <a href="items.html#i_twin_daggers"><span class="en">Twin Daggers</span><span class="zh">雙生短匕</span></a>, <a href="items.html#i_war_hammer"><span class="en">War Hammer</span><span class="zh">戰爭巨鎚</span></a></td><td><span class="en">Iron Ore</span><span class="zh">鐵礦石</span></td><td><span class="en">Steel Ingot</span><span class="zh">精鋼錠</span></td></tr>
+<tr><td>staff</td><td><a href="items.html#i_staff"><span class="en">Oak Staff</span><span class="zh">橡木法杖</span></a>, <a href="items.html#i_wand"><span class="en">Apprentice&#x27;s Wand</span><span class="zh">見習者法杖</span></a></td><td><span class="en">Mana Shard</span><span class="zh">魔力碎片</span></td><td><span class="en">Star Dust</span><span class="zh">星塵</span></td></tr>
+</tbody></table></div>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">To level</span><span class="zh">升到等級</span></th><th><span class="en">Needs</span><span class="zh">需要</span></th></tr></thead>
+<tbody>
+<tr><td>3</td><td>common ×1</td></tr>
+<tr><td>5</td><td>common ×2</td></tr>
+<tr><td>7</td><td>common ×2, rare ×1</td></tr>
+<tr><td>9</td><td>common ×3, rare ×1</td></tr>
+<tr><td>10</td><td>rare ×2</td></tr>
+</tbody></table></div>
+<p><span class="en">The smith upgrades a weapon for 30 gold a level plus the materials above.</span><span class="zh">鐵匠強化武器每級 30 金幣加上面的材料。</span></p>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

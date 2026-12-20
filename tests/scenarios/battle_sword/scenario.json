@@ -1,5 +1,5 @@
 {
-  "_comment": "The sword (docs/gameplay/07 phase 2): its battleAnim names its own clips; while the attack waits (status charge) the picture plays \"charge\" from hero_sword.anim (the painted hero, docs/engine/20 §5).",
+  "_comment": "The sword (docs/gameplay/07 phase 2): its battleAnim names its own clips; while the attack waits (status charge) the picture plays \"charge\" from hero_swing.anim (the sword's set: the one hero, the sword in his hand; docs/engine/20 §6).",
   "scene": "battle",
   "player": {
     "equip": [

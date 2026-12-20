@@ -102,7 +102,7 @@ void toms::cStorySystem::f_EnterNode(const std::string& l_strNode) {
         if (l_jC.contains(toms::field::g_pszRequires) && !f_Holds(l_jC[toms::field::g_pszRequires])) continue;
         if (l_jC.value(toms::field::g_pszWeaponTrial, false)) {   // one "Try the ..." a weapon of data/weapon_trial.json, in its order
             for (const sTrialWeapon& l_oW : m_oTuning.m_vTrialWeapons) {
-                if (!m_oData.m_mapEquipmentDefs.count(l_oW.m_strId)) continue;   // (a weapon the items do not have)
+                if (!l_oW.m_bOffered || !m_oData.m_mapEquipmentDefs.count(l_oW.m_strId)) continue;   // (not offered: a store weapon; or one the items do not have)
                 sDialogueChoice l_oTry;
                 l_oTry.m_strLabel = m_oLocale.f_Field(l_oW.m_jLabel);
                 l_oTry.m_jAction = {{toms::field::g_pszType, "tryWeapon"}, {toms::field::g_pszWeapon, l_oW.m_strId}};   // name-ok (the action's type)

@@ -324,6 +324,18 @@ public:
     int f_ChangedCount() const { return m_iChangedCount; }
     int f_AnimatedNodes() const { return m_iAnimated; }   // nodes with at least one key track
 
+    // Blending into this clip from the one before (cAnimPlayer::f_Play with a blend time): a node's own position,
+    // rotation and scale, by node name.
+    // m_fTurn: the node's turn on the screen (its z rotation and its parents'), so a blend turns each part the short way
+    // as it is seen, not each joint on its own (joints going opposite ways round would spin a held weapon).
+    struct sLocal { std::string m_strName; glm::vec3 m_v3Pos{0}, m_v3Rot{0}, m_v3Scale{1}; float m_fTurn = 0; };
+    void f_TakeLocals(std::vector<sLocal>& l_vOut) const;   // every node's, as the last seek left them
+    // Each node of the same name starts from `from` and goes to its own values as the weight goes 1 -> 0 (its turn on
+    // the screen the short way round). Call after f_Bind; the weight is set before each seek.
+    void f_BlendFrom(std::vector<sLocal> l_vFrom);
+    void f_SetBlendWeight(float l_fWeight);
+    bool f_Blending() const { return !m_vBlendFrom.empty(); }
+
 private:
     enum { kPos, kRot, kScale, kColor, kSprite, kVisible, kTracks };
     struct sItem {
@@ -342,6 +354,9 @@ private:
         bool m_bEnded = false;            // stayAtLastFrame=false and past its range: hidden
         glm::mat4 m_mat4Local{1.0f};
         bool m_bWorldChanged = false, m_bColorChanged = false, m_bVisibleChanged = false;   // in this seek
+        int m_iBlend = -1;                // index in m_vBlendFrom: the node of its name in the clip before
+        std::string m_strName;            // the node's (kept: a blend reads it after the clip itself may be gone)
+        float m_fTurn = 0, m_fShownTurn = 0;   // in a blend: its z turn on the screen in this clip, and as drawn
     };
     int f_AddItems(const sNode& l_oN, int l_iParent, int l_iDepth);
 
@@ -352,6 +367,9 @@ private:
     int m_iChangedCount = 0;
     int m_iAnimated = 0;
     bool m_bFresh = true;                // the first seek computes everything
+    std::vector<sLocal> m_vBlendFrom;    // the clip before's nodes (empty: no blend)
+    float m_fBlendWeight = 0;            // 1: all the clip before, 0: all this one
+    bool m_bBlendEnd = false;            // the weight reached 0: the next seek puts the blended nodes back, then the blend ends
 };
 
 // Event names whose key time lies in (t0, t1], in time order. For a clip that wrapped around,

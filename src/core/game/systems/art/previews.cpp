@@ -3,6 +3,7 @@
 
 #include "anim_clip.h"
 #include "anim_player.h"
+#include "anim_set.h"
 #include "atlas_file.h"
 #include "battle_system.h"
 #include "game_art.h"
@@ -43,12 +44,43 @@ static std::string f_FromWorkingDir(const std::string& l_strFile) {
     return l_strFile;
 }
 
-bool toms::cPreviews::f_PlayPreviewAnim(const std::string& l_strFile, const std::string& l_strClip, std::string& l_strError) {
+bool toms::cPreviews::f_PlayPreviewAnim(const std::string& l_strFileIn, const std::string& l_strClips, std::string& l_strError) {
     if (!m_upRes) { l_strError = "the renderer is not up yet"; return false; }
+    std::string l_strFile = l_strFileIn;
+    m_oPreviews.m_strPreviewHeldFarFile.clear();
+    m_oPreviews.m_spPreviewHeldFar.reset();
+    const std::string l_strSetExt = ".animset";
+    if (l_strFile.size() > l_strSetExt.size() && l_strFile.compare(l_strFile.size() - l_strSetExt.size(), l_strSetExt.size(), l_strSetExt) == 0) {
+        const std::string l_strSetPath = f_FromWorkingDir(l_strFile);
+        std::string l_strText, l_strErr;
+        toms::anim::sAnimSet l_oSet;
+        if (!toms::f_VfsReadAll(m_upRes->f_Resolve(l_strSetPath), l_strText) || !toms::anim::f_ParseAnimSet(l_strText, l_oSet, &l_strErr)) {
+            l_strError = l_strFile + ": " + (l_strErr.empty() ? std::string("cannot read") : l_strErr);
+            return false;
+        }
+        l_oSet = toms::anim::f_Resolved(l_oSet, l_strSetPath);   // its files, from the set's folder
+        l_strFile = l_oSet.m_strCharacter;
+        m_oPreviews.m_strPreviewHeldFile = l_oSet.m_strHeld;
+        m_oPreviews.m_strPreviewHeldFarFile = l_oSet.m_strHeldFar;
+    }
+    m_oPreviews.m_bPreviewSet = l_strFile != l_strFileIn;
+    m_oPreviews.m_fPreviewSetScale = 0;
     std::shared_ptr<toms::res::cAnimRes> l_spA = m_upRes->f_Get<toms::res::cAnimRes>(f_FromWorkingDir(l_strFile));
     m_upRes->f_Refresh(l_spA);   // the anim editor may have saved it since it was last played
     if (!l_spA->f_Ok()) { l_strError = f_ResourceError(l_strFile, *l_spA); return false; }
-    if (!l_spA->f_Find(l_strClip)) { l_strError = l_strFile + " has no clip '" + l_strClip + "'"; return false; }
+    std::vector<std::string> l_vSeq;
+    for (size_t l_nA = 0; l_nA <= l_strClips.size();) {
+        const size_t l_nB = std::min(l_strClips.find(',', l_nA), l_strClips.size());
+        if (l_nB > l_nA) l_vSeq.push_back(l_strClips.substr(l_nA, l_nB - l_nA));
+        l_nA = l_nB + 1;
+    }
+    if (l_vSeq.empty()) { l_strError = l_strFile + ": no clip named"; return false; }
+    for (const std::string& l_strClip : l_vSeq)
+        if (!l_spA->f_Find(l_strClip)) { l_strError = l_strFile + " has no clip '" + l_strClip + "'"; return false; }
+    const std::string l_strClip = l_vSeq.front();
+    m_oPreviews.m_vPreviewSeq = l_vSeq;
+    m_oPreviews.m_nPreviewSeq = 0;
+    m_oPreviews.m_iPreviewSeqMs = 0;
     m_oPreviews.m_spPreviewAnim = l_spA;
     m_oPreviews.m_strPreviewClip = l_strClip;
     m_oPreviews.m_iPreviewAnimVer = l_spA->f_Version();
@@ -65,15 +97,26 @@ void toms::cPreviews::f_StartPreviewClip() {
         m_oPreviews.m_oPreviewFitted = m_oArt.f_FitClipToCharacter(*l_pC, m_oPreviews.m_strPreviewCharacter);
         l_pC = &m_oPreviews.m_oPreviewFitted;
     }
-    // A held thing (--held): its clip of the same name, bound at the character's hand; the two play as one.
+    // A held thing (--held, an .animset's weapons): its clip of the same name (else its idle), bound at the character's
+    // hand; they play as one.
     if (!m_oPreviews.m_strPreviewHeldFile.empty() && m_upRes) {
-        m_oPreviews.m_spPreviewHeld = m_upRes->f_Get<toms::res::cAnimRes>(f_FromWorkingDir(m_oPreviews.m_strPreviewHeldFile));
-        m_upRes->f_Refresh(m_oPreviews.m_spPreviewHeld);
-        const toms::anim::sClip* l_pHeld = m_oPreviews.m_spPreviewHeld->f_Ok() ? m_oPreviews.m_spPreviewHeld->f_Find(m_oPreviews.m_strPreviewClip) : nullptr;
-        if (!l_pHeld)
-            std::fprintf(stderr, "[anim] --held=%s: %s\n", m_oPreviews.m_strPreviewHeldFile.c_str(),
-                         m_oPreviews.m_spPreviewHeld->f_Ok() ? ("no clip '" + m_oPreviews.m_strPreviewClip + "'").c_str() : m_oPreviews.m_spPreviewHeld->f_Error().c_str());
-        m_oPreviews.m_oPreviewRig.f_Play(l_pC, l_pHeld);
+        auto l_fnHeld = [&](const std::string& l_strFile, std::shared_ptr<toms::res::cAnimRes>& l_spOut) -> const toms::anim::sClip* {
+            if (l_strFile.empty()) { l_spOut.reset(); return nullptr; }
+            l_spOut = m_upRes->f_Get<toms::res::cAnimRes>(f_FromWorkingDir(l_strFile));
+            m_upRes->f_Refresh(l_spOut);
+            const toms::anim::sClip* l_pH = nullptr;
+            if (l_spOut->f_Ok()) {
+                l_pH = l_spOut->f_Find(m_oPreviews.m_strPreviewClip);
+                if (!l_pH && l_pC) l_pH = l_spOut->f_Find(toms::anim::g_pszHeldIdleClip);
+            }
+            if (!l_pH)
+                std::fprintf(stderr, "[anim] --held=%s: %s\n", l_strFile.c_str(),
+                             l_spOut->f_Ok() ? ("no clip '" + m_oPreviews.m_strPreviewClip + "'").c_str() : l_spOut->f_Error().c_str());
+            return l_pH;
+        };
+        const toms::anim::sClip* l_pHeld = l_fnHeld(m_oPreviews.m_strPreviewHeldFile, m_oPreviews.m_spPreviewHeld);
+        const toms::anim::sClip* l_pFar = l_fnHeld(m_oPreviews.m_strPreviewHeldFarFile, m_oPreviews.m_spPreviewHeldFar);
+        m_oPreviews.m_oPreviewRig.f_Play(l_pC, l_pHeld, l_pFar);
         m_oPreviews.m_oPreviewPlayer.f_Stop();
         return;
     }
@@ -83,6 +126,23 @@ void toms::cPreviews::f_StartPreviewClip() {
         m_oPreviews.m_vPreviewCrowd[l_nI].f_Play(l_pC);
         m_oPreviews.m_vPreviewCrowd[l_nI].f_Update(int(l_nI * 37));
     }
+}
+
+void toms::cPreviews::f_UpdatePreviewRig(int l_iDtMs) {
+    toms::anim::cCharacterRig& l_oRig = m_oPreviews.m_oPreviewRig;
+    if (!l_oRig.f_Character() && !l_oRig.f_Held()) return;
+    l_oRig.f_Update(l_iDtMs);
+    for (const std::string& l_strE : l_oRig.f_TakeEvents()) std::fprintf(stderr, "[anim] event %s\n", l_strE.c_str());
+    if (m_oPreviews.m_vPreviewSeq.size() < 2 || !l_oRig.f_Character()) return;
+    m_oPreviews.m_iPreviewSeqMs += std::max(0, l_iDtMs);
+    const toms::anim::sClip& l_oC = *l_oRig.f_Character();
+    const bool l_bDone = l_oC.m_iPlayCount < 0 ? m_oPreviews.m_iPreviewSeqMs >= int(l_oC.f_Duration() * 1000.0f) : l_oRig.f_Finished();
+    if (!l_bDone) return;
+    m_oPreviews.m_nPreviewSeq = (m_oPreviews.m_nPreviewSeq + 1) % m_oPreviews.m_vPreviewSeq.size();
+    m_oPreviews.m_iPreviewSeqMs = 0;
+    m_oPreviews.m_strPreviewClip = m_oPreviews.m_vPreviewSeq[m_oPreviews.m_nPreviewSeq];
+    std::fprintf(stderr, "[anim] next clip %s\n", m_oPreviews.m_strPreviewClip.c_str());
+    f_StartPreviewClip();
 }
 
 bool toms::cPreviews::f_PlayPreviewFx(const std::string& l_strFile, const std::string& l_strEffect, std::string& l_strError) {
@@ -170,8 +230,20 @@ void toms::cPreviews::f_DrawPreviewAnim() {
     }
     if (m_oPreviews.m_spPreviewAnim && (m_oPreviews.m_oPreviewRig.f_Character() || m_oPreviews.m_oPreviewRig.f_Held())) {   // --held: the character and what it holds
         static const toms::anim::sAtlasSet l_oNone;
+        const bool l_bFar = m_oPreviews.m_spPreviewHeldFar && m_oPreviews.m_spPreviewHeldFar->f_Ok();
+        glm::mat3 l_mat3Place = toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f);
+        if (m_oPreviews.m_bPreviewSet && m_oPreviews.m_oPreviewRig.f_Character()) {   // a set: its feet low on the right, 70% of the height
+            const float l_fH = float(m_pRen->f_Height());
+            if (m_oPreviews.m_fPreviewSetScale <= 0) {   // once, from the first frame: the same size all through
+                float l_fTop = -1.0f;   // the highest node above the feet (the clip's origin), in its own units
+                for (const toms::anim::sNodePose& l_oP : m_oPreviews.m_oPreviewRig.f_CharacterPlayer().f_PosesNow()) l_fTop = std::min(l_fTop, l_oP.m_mat4World[3].y);
+                m_oPreviews.m_fPreviewSetScale = l_fH * 0.7f / (-l_fTop * 1.25f);
+            }
+            l_mat3Place = toms::anim::f_Placement(float(m_pRen->f_Width()) * 0.8f, l_fH * 0.92f, m_oPreviews.m_fPreviewSetScale);
+        }
         m_oPreviews.m_oPreviewRig.f_Draw(m_pRen, m_oPreviews.m_spPreviewAnim->f_Atlases(), m_oPreviews.m_spPreviewHeld && m_oPreviews.m_spPreviewHeld->f_Ok() ? m_oPreviews.m_spPreviewHeld->f_Atlases() : l_oNone,
-                         toms::anim::f_Placement(m_pRen->f_Width() / 2.0f, m_pRen->f_Height() / 2.0f));
+                         l_mat3Place, nullptr,
+                         l_bFar ? &m_oPreviews.m_spPreviewHeldFar->f_Atlases() : nullptr);
         return;
     }
     if (!m_oPreviews.m_vPreviewCrowd.empty() && m_oPreviews.m_spPreviewAnim) {   // --anim-crowd: every one as the game draws a clip

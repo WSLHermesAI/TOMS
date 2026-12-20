@@ -8,6 +8,8 @@
 //   4. spread: x random(1 - spread, 1 + spread) (1/16)
 //   5. then the game's own multipliers (the play's power, the charge, resistances, ...), and last the metal body: a
 //      metal target takes 0 or 1 from a hit that is not critical (f_MetalHit)
+//   6. a weapon's hit (a bar tap, a play, its small hits, an ultimate) x weaponScale (f_WeaponHit; the owner, 2026-12-19:
+//      "monsters are too easy to be killed, please weapon's power not so strong"); spells do not take it
 // Its numbers are battle.json "damageFormula"; "on": false brings back the old max(1, ATK - DEF) with no rolls.
 #pragma once
 
@@ -28,6 +30,7 @@ struct sDamageRules {
     float m_fCritMax = 0.5f;       // "critMax"
     float m_fCritAtkMul = 1.0f;    // "critAtkMul": a crit's base is ATK x this, DEF skipped
     float m_fFoeCritBase = 0.03125f;   // "foeCritBase": a monster's crit chance before its DEX
+    float m_fWeaponScale = 1.0f;       // "weaponScale": times a weapon's damage (step 6)
 };
 // Reads them; a field missing keeps l_oDefaults'.
 sDamageRules f_DamageRulesFromJson(const nlohmann::json& l_j, const sDamageRules& l_oDefaults = sDamageRules{});
@@ -59,6 +62,8 @@ public:
     // The base with no rolls (no dodge, crit or spread), at least 1: the unit of the plays' many small hits (a swipe,
     // an answer, a move's hit), each a share of a normal hit.
     int f_ExpectedBase(int l_iAtk, int l_iDef) const;
+    // Step 6: a weapon's damage x weaponScale, rounded; a hit that did damage still does at least 1.
+    int f_WeaponHit(int l_iDmg) const;
     // Step 5's last part: a metal target takes 0 or 1 from a hit that is not critical.
     static int f_MetalHit(int l_iDmg, bool l_bCrit, std::mt19937& l_oRng);
     // A group attack's share for the l_iIndex-th target (0 first): a row (whip) 100/80/65/50, all (boomerang)

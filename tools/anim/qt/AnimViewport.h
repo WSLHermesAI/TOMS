@@ -171,4 +171,5 @@ private:
     mutable QHash<quint64, QPixmap> m_oDots;
     cGameTextures m_oTex;                // the document's atlases as GPU textures (game renderer)
     bool m_bAtlasDirty = true;
+    std::string m_strCompanionAtlases;   // the animation set's other files' atlases the textures were made with
 };

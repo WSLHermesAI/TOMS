@@ -347,7 +347,7 @@ int toms::cBattleSystem::f_NormalHitDamage(int l_iFoe) const {
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)std::clamp(l_iFoe, 0, (int)m_oCs.m_vFoes.size() - 1)];
     // the expected base, no rolls (damage_formula.h): the unit the plays' many small hits share
     const int l_iBaseHit = m_oDamage.f_ExpectedBase(m_oProgress.f_EffectiveAtk(), (int)std::lround(l_oF.m_oEnemy.m_iDef * l_oF.m_fDefMul));
-    return toms::f_ComputeAttackDamage(l_iBaseHit, 100.0f, toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs));
+    return m_oDamage.f_WeaponHit(toms::f_ComputeAttackDamage(l_iBaseHit, 100.0f, toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs)));   // x weaponScale
 }
 
 // An answer's attack clip, started again each time, so every cut and every spell shows (17 I1); the play's end keeps its big clip.

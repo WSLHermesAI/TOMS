@@ -11,6 +11,11 @@ Chinese copies in its own `zh_TW/` (中文版 in each row).
 
 `docs/examples/` holds example files the tests and the editors open (recipes, tutorials); it is not a document folder.
 
+**The game design wiki: [gdd/index.html](gdd/index.html)** (open it in a browser; 中文 / English switch on each page): what
+the game has now, a page per area (story, tower, battle, damage formulas, weapons, magic, monsters, items, hero, events,
+art, tools). Built from the game data by `python tools/gdd/make_gdd.py`; run it after changing the data (test
+`data.gdd_up_to_date`). Never edit its pages by hand: the explanations are in `tools/gdd/gdd_pages_*.py`.
+
 [`reference/dq_monsters/`](../reference/dq_monsters/README.md) (outside docs/) is reference data, never shipped: every Dragon Quest Wiki monster's numbers per game (CC BY-SA 3.0, sprites as links only), with pages to browse and filter it (`dq_monsters.html` a table, `dq_monster_sprites.html` the sprites: categories, search, number ranges), for balancing ([gameplay/32](gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9); `tools/reference/fetch_dq_monsters.py` refreshes it.
 
 ## gameplay

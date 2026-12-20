@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "character": "../hero_shoot.anim",
+  "held": "../weapons/bow.anim"
+}

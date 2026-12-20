@@ -234,3 +234,41 @@ follow-through; the held sword sways a little. The staff's ready pose is seed 87
 bones (two more rounds of paintings gave two bows or no pain), stronger now: the body snaps back, the knees buckle, a
 shake, back to ready. The clips are tuned in the generator, so they stay when the rig is made again (a hand edit in the
 anim editor would be overwritten by the next run).
+
+## 6. One hero for every weapon, the weapons on their own (2026-12-20)
+
+```
+python tools/art/make_weapon_art.py --weapon <id> --seeds 11,22,33     (a weapon painted on its own; ComfyUI)
+python tools/art/make_hero_set.py                                       (the hero, his moves, the weapons, the sets)
+```
+
+The owner (2026-12-20): "the hero is the same with every weapon; the weapon is not bound to the character: import the
+character and the weapon in the anim editor and make them one animation set". Before, §5 made one hero per weapon
+(hero_bow / hero_sword / hero_staff), each painted apart -- not quite the same person -- with the weapon inside his
+file. Those files are gone. Now (the owner's answers: the sword's hero; choice A, one set of parts posed by bones; a
+set file; twin daggers in both hands):
+
+- **The hero:** the sword's paintings (§5.1, empty fists), cut as before, without the weapon: `atlas/hero.atlas`.
+- **His moves, by kind of weapon:** `anim/hero_swing.anim` (the sword's poses, its own paintings), `hero_cast.anim` (the
+  staff's poses) and `hero_shoot.anim` (the bow's), all on that one atlas. A pose of the staff or the bow is the ready
+  painting turned by the bones (a raised arm's painting turned far apart broke at the joints). The staff's raised arm
+  is moved out in front of him (`POSE_TWEAKS`), so the staff does not cross his face. Every file has `hand` and
+  `hand_far`, turned per pose to the weapon's angle (`FAMILIES`, `FAR`: a second blade points at the enemy).
+- **The weapons:** one picture each, upright, the grip at the origin: `anim/weapons/<id>.anim` + `atlas/weapon_<id>.atlas`
+  (`WEAPONS`: its length, grip, widening; painted ones flipped tip-up, bows mirrored so the string faces him). The
+  sword's and the staff's pictures were taken from the old hero atlases; the seven others were painted
+  (`make_weapon_art.py`; picks: bow 22, long bow 22, memory blade 22, greatsword 22, war hammer 11, wand 22, twin
+  daggers 22).
+- **The sets:** `anim/sets/<id>.animset` for the nine weapons (docs/engine/05 "Animation sets"), named by `items.json`.
+  Swing: sword, memory blade, greatsword, war hammer, twin daggers (both hands). Cast: staff, wand. Shoot: bow, long
+  bow.
+
+- **A change of paintings in a clip** (the sword's strike: ready -> strike -> ready): the old painting turns toward
+  the new one and the new one starts turned back, meeting at the change. The raised arm of 'charge' came apart from its
+  fist when turned half way (frames of the preview, 2026-12-20), so it turns less (`TURN`: `charge` 0.4 against 1),
+  and the bones make only 60% of the turn (`SWAP_TURN`), skipping the rest where the pictures change anyway. The
+  weapon turns the whole way, so the swing stays unbroken.
+
+Still rough (choice A): the cast and shoot poses are the ready painting turned, so their arms are stiffer than the
+sword's painted poses; the weapon at `hand` is drawn over the whole body (a grip covers the fist). When a pose needs
+it, the same hero can be painted in it (choice B) and `make_hero_set.py` given that painting.

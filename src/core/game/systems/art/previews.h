@@ -31,7 +31,12 @@ public:
     // Developer/test hook (toms_game --anim=<file>#<clip>): plays one clip of an .anim file over
     // whatever is on screen, centred, looping; its events are logged. Draws with the real
     // AnimPlayer through the sprite batch, so a screenshot shows exactly what the game would draw.
+    // <file> may be an .animset (docs/engine/05 "Animation sets"): its character, with its weapon(s) in hand. <clip> may
+    // be a list, "idle,charge,attack": each plays to its end (a looping one, once through), then the next, round again;
+    // a change of clip blends as the game's does (cCharacterRig).
     bool f_PlayPreviewAnim(const std::string& l_strFile, const std::string& l_strClip, std::string& l_strError);
+    // Each frame: the character with what it holds, and the next clip of the list when one ends.
+    void f_UpdatePreviewRig(int l_iDtMs);
     // The character a character clip (docs/engine/05_ANIMATION.md "Characters": `body` / `hand` nodes) is shown with: a sprite
     // of the game atlas ("player_mage"; toms_game --character=). "" = the clip as made. Set before playPreviewAnim.
     void f_SetPreviewCharacter(const std::string& l_strSprite);
