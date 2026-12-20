@@ -4,17 +4,17 @@
    "bytes": 5431,
    "md5": "e83cc7726216f3de6afe0933b9bedf29"
   },
-  "anim/hero_bow.anim": {
-   "bytes": 658381,
-   "md5": "65f0abba410f39ea4ff41e6f5288c3fc"
+  "anim/hero_cast.anim": {
+   "bytes": 762541,
+   "md5": "0ce1b595bb588d5f3ebc8f4b3bab6425"
   },
-  "anim/hero_staff.anim": {
-   "bytes": 736285,
-   "md5": "bcb26dac3ddba66910b48a67d888259b"
+  "anim/hero_shoot.anim": {
+   "bytes": 762760,
+   "md5": "ac6edc578e18e15644fdd399b78512e5"
   },
-  "anim/hero_sword.anim": {
-   "bytes": 736178,
-   "md5": "ecadc68b4c585031d0d44bf625d27f24"
+  "anim/hero_swing.anim": {
+   "bytes": 793544,
+   "md5": "e66aa3b76231dbab9955a3772ed3c33f"
   },
   "anim/monster_astrowl.anim": {
    "bytes": 47157,
@@ -88,6 +88,78 @@
    "bytes": 47397,
    "md5": "c336cd47f5150234496fc7c3b85b50bc"
   },
+  "anim/sets/bow.animset": {
+   "bytes": 94,
+   "md5": "e262e0c40cfa67f3ad538ac9c81c07c9"
+  },
+  "anim/sets/greatsword.animset": {
+   "bytes": 101,
+   "md5": "180882a802dc4ab098c5db159ff7046b"
+  },
+  "anim/sets/long_bow.animset": {
+   "bytes": 99,
+   "md5": "26160239a1410db4d9ad4f34396d22e1"
+  },
+  "anim/sets/memory_blade.animset": {
+   "bytes": 103,
+   "md5": "a38d5b48f9cc219f3cba7c5b76a31973"
+  },
+  "anim/sets/staff.animset": {
+   "bytes": 95,
+   "md5": "33210682d671ba29171f807dddf7a60b"
+  },
+  "anim/sets/sword.animset": {
+   "bytes": 96,
+   "md5": "ed0cba4156e59404fef2930f279e9b0c"
+  },
+  "anim/sets/twin_daggers.animset": {
+   "bytes": 149,
+   "md5": "74083baf50ea2eead066e7a6a8a43518"
+  },
+  "anim/sets/wand.animset": {
+   "bytes": 94,
+   "md5": "57afc50d61415ccb083428d8602d503a"
+  },
+  "anim/sets/war_hammer.animset": {
+   "bytes": 101,
+   "md5": "a12f5c0e908d41e3d7137a0beabecaab"
+  },
+  "anim/weapons/bow.anim": {
+   "bytes": 360,
+   "md5": "3dc1bc1150baacde47884d1ba8cc2f05"
+  },
+  "anim/weapons/greatsword.anim": {
+   "bytes": 381,
+   "md5": "afa67b37f62ef41bf621d76970b85f28"
+  },
+  "anim/weapons/long_bow.anim": {
+   "bytes": 375,
+   "md5": "6b27d10eb1ad10591ccf100063e849a0"
+  },
+  "anim/weapons/memory_blade.anim": {
+   "bytes": 387,
+   "md5": "5352a5dd68711c93898704867268bcd5"
+  },
+  "anim/weapons/staff.anim": {
+   "bytes": 367,
+   "md5": "6740cac2cb12d49c1cb9b8bda1fac296"
+  },
+  "anim/weapons/sword.anim": {
+   "bytes": 366,
+   "md5": "c6fe5de7b1f4979996e41cb4af36b12e"
+  },
+  "anim/weapons/twin_daggers.anim": {
+   "bytes": 388,
+   "md5": "0aab768b5f8971cd178a3a028a57610d"
+  },
+  "anim/weapons/wand.anim": {
+   "bytes": 364,
+   "md5": "81bf16e6e2521dc2d6295c03a3a5200a"
+  },
+  "anim/weapons/war_hammer.anim": {
+   "bytes": 382,
+   "md5": "ccae784726af8c0c194e34b82b618a58"
+  },
   "atlas/battle_forest.astc6x6.ktxz": {
    "bytes": 905837,
    "md5": "64be3f16c52db16adae2638dd1e13f62"
@@ -104,53 +176,21 @@
    "bytes": 434838,
    "md5": "bf2f4ac41a7f8379829c966b64e50fd4"
   },
-  "atlas/hero_bow.astc6x6.ktxz": {
-   "bytes": 287884,
-   "md5": "971c81e9971c6fc1582fc12d6ace1e3d"
+  "atlas/hero.astc6x6.ktxz": {
+   "bytes": 292490,
+   "md5": "ca2f806fb2ddc33e35c908f648a3d48a"
   },
-  "atlas/hero_bow.astc8x8.ktxz": {
-   "bytes": 168421,
-   "md5": "7e268c001ac027b417d16ba3e60b1284"
+  "atlas/hero.astc8x8.ktxz": {
+   "bytes": 172584,
+   "md5": "530c63664c9446d8de4b9e2ecdf477f8"
   },
-  "atlas/hero_bow.atlas": {
-   "bytes": 2746,
-   "md5": "eec19dd9fba465d0463e0516bb9d25f5"
+  "atlas/hero.atlas": {
+   "bytes": 3264,
+   "md5": "3b92aadc401043385b56abc963f3de42"
   },
-  "atlas/hero_bow.webp": {
-   "bytes": 434032,
-   "md5": "c9ea77d34fdec567502e5c82d064c47a"
-  },
-  "atlas/hero_staff.astc6x6.ktxz": {
-   "bytes": 323002,
-   "md5": "0dbc82b736797e6e8b30ca2fc118eff1"
-  },
-  "atlas/hero_staff.astc8x8.ktxz": {
-   "bytes": 187600,
-   "md5": "3e296abb6ce3c07ca686c6e2dfefd333"
-  },
-  "atlas/hero_staff.atlas": {
-   "bytes": 3302,
-   "md5": "274d2294f86e81bea393f793aeb1df75"
-  },
-  "atlas/hero_staff.webp": {
-   "bytes": 466316,
-   "md5": "315c6636df5e862dd2728bef65f54930"
-  },
-  "atlas/hero_sword.astc6x6.ktxz": {
-   "bytes": 295038,
-   "md5": "f90032abecc15733621acde7a7b24a38"
-  },
-  "atlas/hero_sword.astc8x8.ktxz": {
-   "bytes": 174011,
-   "md5": "baadecc308dad5075bea4e23a82d149b"
-  },
-  "atlas/hero_sword.atlas": {
-   "bytes": 3309,
-   "md5": "c7e867264e43680b0cbc7f7617d9647d"
-  },
-  "atlas/hero_sword.webp": {
-   "bytes": 452060,
-   "md5": "2412daf1d61f0e28942653e74a32f97f"
+  "atlas/hero.webp": {
+   "bytes": 448064,
+   "md5": "4ae150d01a399de3876de86c29ed8a43"
   },
   "atlas/monster_astrowl.astc6x6.ktxz": {
    "bytes": 104756,
@@ -439,6 +479,150 @@
   "atlas/monster_vorkath.webp": {
    "bytes": 78474,
    "md5": "ed59d2d31a7c54fa749abce075a0a831"
+  },
+  "atlas/weapon_bow.astc6x6.ktxz": {
+   "bytes": 3372,
+   "md5": "2694201b3b3aa82b0ed31f8eb8de4da6"
+  },
+  "atlas/weapon_bow.astc8x8.ktxz": {
+   "bytes": 2062,
+   "md5": "511369cf4ba1abb2eae92288ccff9876"
+  },
+  "atlas/weapon_bow.atlas": {
+   "bytes": 120,
+   "md5": "a250fa7b3b0cebb4c1fb62db7b1ed3c1"
+  },
+  "atlas/weapon_bow.webp": {
+   "bytes": 7320,
+   "md5": "4713c78b8faa7cd4fb410b481dae684d"
+  },
+  "atlas/weapon_greatsword.astc6x6.ktxz": {
+   "bytes": 5657,
+   "md5": "df1a936d28f6bc3d4c6f9862d137fbbb"
+  },
+  "atlas/weapon_greatsword.astc8x8.ktxz": {
+   "bytes": 3524,
+   "md5": "2f1b3439e8da40a424a453eac18e5c30"
+  },
+  "atlas/weapon_greatsword.atlas": {
+   "bytes": 128,
+   "md5": "c4968c9e27ee8574e421590820eeac8a"
+  },
+  "atlas/weapon_greatsword.webp": {
+   "bytes": 7372,
+   "md5": "f110d36c748bb48a66ba3534955af0f9"
+  },
+  "atlas/weapon_long_bow.astc6x6.ktxz": {
+   "bytes": 4675,
+   "md5": "c30f06e9361c59fe9b1673ec07be07b2"
+  },
+  "atlas/weapon_long_bow.astc8x8.ktxz": {
+   "bytes": 2594,
+   "md5": "9c85ef41d1dfc41d5677fdbb52587dcb"
+  },
+  "atlas/weapon_long_bow.atlas": {
+   "bytes": 125,
+   "md5": "6d284e8365a53f124ff7c72f9e2e5684"
+  },
+  "atlas/weapon_long_bow.webp": {
+   "bytes": 9192,
+   "md5": "6b7420b6b157e7aa3d414785b99d07aa"
+  },
+  "atlas/weapon_memory_blade.astc6x6.ktxz": {
+   "bytes": 3562,
+   "md5": "9c89e35769acd518d7c4fc1137b1ef07"
+  },
+  "atlas/weapon_memory_blade.astc8x8.ktxz": {
+   "bytes": 2242,
+   "md5": "4b788ea90256f051ee02f6a2f8146a6d"
+  },
+  "atlas/weapon_memory_blade.atlas": {
+   "bytes": 129,
+   "md5": "c10da9a0743aaec4e1dc83685bb375a9"
+  },
+  "atlas/weapon_memory_blade.webp": {
+   "bytes": 5650,
+   "md5": "1f0dc9e375c303ca6be168a6f33114f8"
+  },
+  "atlas/weapon_staff.astc6x6.ktxz": {
+   "bytes": 7763,
+   "md5": "b3da16d32efc90f4254982b85e6c7427"
+  },
+  "atlas/weapon_staff.astc8x8.ktxz": {
+   "bytes": 4891,
+   "md5": "b306cd33e0bafc8442768cddbfd5d8d7"
+  },
+  "atlas/weapon_staff.atlas": {
+   "bytes": 124,
+   "md5": "f384e4c26c649a54b1458da8d9600513"
+  },
+  "atlas/weapon_staff.webp": {
+   "bytes": 17416,
+   "md5": "05119e1c70f128e17085cddbe2c12042"
+  },
+  "atlas/weapon_sword.astc6x6.ktxz": {
+   "bytes": 2643,
+   "md5": "6488c8fa1113bbaf7e8788ec06576689"
+  },
+  "atlas/weapon_sword.astc8x8.ktxz": {
+   "bytes": 1529,
+   "md5": "e2c9b36a924126e5f639dd65ec0148e2"
+  },
+  "atlas/weapon_sword.atlas": {
+   "bytes": 122,
+   "md5": "4139ebc3c833f702aeae1ef8ff9e216e"
+  },
+  "atlas/weapon_sword.webp": {
+   "bytes": 4082,
+   "md5": "0fdad426c0f5ce799da3cff34ba5af01"
+  },
+  "atlas/weapon_twin_daggers.astc6x6.ktxz": {
+   "bytes": 1175,
+   "md5": "905b42ceb0420bb6c504b89064f28e3e"
+  },
+  "atlas/weapon_twin_daggers.astc8x8.ktxz": {
+   "bytes": 687,
+   "md5": "d315251a69eee0972d95b9a9e731d263"
+  },
+  "atlas/weapon_twin_daggers.atlas": {
+   "bytes": 129,
+   "md5": "8b80f4269972fdcf90420d1b48fbf3b6"
+  },
+  "atlas/weapon_twin_daggers.webp": {
+   "bytes": 2256,
+   "md5": "e174b620bb085ed95de3b6513252e81b"
+  },
+  "atlas/weapon_wand.astc6x6.ktxz": {
+   "bytes": 1389,
+   "md5": "f917c2eb4ddecc1e543f17a5a39e6ace"
+  },
+  "atlas/weapon_wand.astc8x8.ktxz": {
+   "bytes": 860,
+   "md5": "21d99b91bdc0674f9c8ef4feb320c0d5"
+  },
+  "atlas/weapon_wand.atlas": {
+   "bytes": 121,
+   "md5": "940216c26d8371d1249c420ac1615254"
+  },
+  "atlas/weapon_wand.webp": {
+   "bytes": 2664,
+   "md5": "1b7e73e36d1b45dd4b7c9ceaf7647507"
+  },
+  "atlas/weapon_war_hammer.astc6x6.ktxz": {
+   "bytes": 3904,
+   "md5": "400c06c9ef3e455250effbe30ff8f454"
+  },
+  "atlas/weapon_war_hammer.astc8x8.ktxz": {
+   "bytes": 2337,
+   "md5": "a8d6d9cb031c1fdb77f59e4dffd5305a"
+  },
+  "atlas/weapon_war_hammer.atlas": {
+   "bytes": 127,
+   "md5": "b8e75dce685fd0c1f198fa122d2ce667"
+  },
+  "atlas/weapon_war_hammer.webp": {
+   "bytes": 5726,
+   "md5": "3a8ee198738281b8a41f155162d58af9"
   },
   "battle3d/moonlit_ruins/blob.glb": {
    "bytes": 3088,
@@ -1347,34 +1531,85 @@
    "sfx/enemy_attack.ogg"
   ],
   "gear/bow": [
-   "anim/hero_bow.anim",
-   "atlas/hero_bow.atlas",
-   "atlas/hero_bow.webp"
+   "anim/hero_shoot.anim",
+   "anim/sets/bow.animset",
+   "anim/weapons/bow.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_bow.atlas",
+   "atlas/weapon_bow.webp"
   ],
   "gear/greatsword": [
-   "anim/hero_sword.anim",
-   "atlas/hero_sword.atlas",
-   "atlas/hero_sword.webp"
+   "anim/hero_swing.anim",
+   "anim/sets/greatsword.animset",
+   "anim/weapons/greatsword.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_greatsword.atlas",
+   "atlas/weapon_greatsword.webp"
   ],
   "gear/long_bow": [
-   "anim/hero_bow.anim",
-   "atlas/hero_bow.atlas",
-   "atlas/hero_bow.webp"
+   "anim/hero_shoot.anim",
+   "anim/sets/long_bow.animset",
+   "anim/weapons/long_bow.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_long_bow.atlas",
+   "atlas/weapon_long_bow.webp"
   ],
   "gear/memory_blade": [
-   "anim/hero_sword.anim",
-   "atlas/hero_sword.atlas",
-   "atlas/hero_sword.webp"
+   "anim/hero_swing.anim",
+   "anim/sets/memory_blade.animset",
+   "anim/weapons/memory_blade.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_memory_blade.atlas",
+   "atlas/weapon_memory_blade.webp"
   ],
   "gear/staff": [
-   "anim/hero_staff.anim",
-   "atlas/hero_staff.atlas",
-   "atlas/hero_staff.webp"
+   "anim/hero_cast.anim",
+   "anim/sets/staff.animset",
+   "anim/weapons/staff.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_staff.atlas",
+   "atlas/weapon_staff.webp"
   ],
   "gear/sword": [
-   "anim/hero_sword.anim",
-   "atlas/hero_sword.atlas",
-   "atlas/hero_sword.webp"
+   "anim/hero_swing.anim",
+   "anim/sets/sword.animset",
+   "anim/weapons/sword.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_sword.atlas",
+   "atlas/weapon_sword.webp"
+  ],
+  "gear/twin_daggers": [
+   "anim/hero_swing.anim",
+   "anim/sets/twin_daggers.animset",
+   "anim/weapons/twin_daggers.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_twin_daggers.atlas",
+   "atlas/weapon_twin_daggers.webp"
+  ],
+  "gear/wand": [
+   "anim/hero_cast.anim",
+   "anim/sets/wand.animset",
+   "anim/weapons/wand.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_wand.atlas",
+   "atlas/weapon_wand.webp"
+  ],
+  "gear/war_hammer": [
+   "anim/hero_swing.anim",
+   "anim/sets/war_hammer.animset",
+   "anim/weapons/war_hammer.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_war_hammer.atlas",
+   "atlas/weapon_war_hammer.webp"
   ],
   "look/castle": [
    "battle3d/moonlit_ruins/sky.jpg",
@@ -1474,9 +1709,7 @@
  "variants": {
   "astc6x6": {
    "atlas/battle_forest.webp": "atlas/battle_forest.astc6x6.ktxz",
-   "atlas/hero_bow.webp": "atlas/hero_bow.astc6x6.ktxz",
-   "atlas/hero_staff.webp": "atlas/hero_staff.astc6x6.ktxz",
-   "atlas/hero_sword.webp": "atlas/hero_sword.astc6x6.ktxz",
+   "atlas/hero.webp": "atlas/hero.astc6x6.ktxz",
    "atlas/monster_astrowl.webp": "atlas/monster_astrowl.astc6x6.ktxz",
    "atlas/monster_chronoknight.webp": "atlas/monster_chronoknight.astc6x6.ktxz",
    "atlas/monster_cragmaul.webp": "atlas/monster_cragmaul.astc6x6.ktxz",
@@ -1494,13 +1727,20 @@
    "atlas/monster_moss.webp": "atlas/monster_moss.astc6x6.ktxz",
    "atlas/monster_sphinxie.webp": "atlas/monster_sphinxie.astc6x6.ktxz",
    "atlas/monster_thornveil.webp": "atlas/monster_thornveil.astc6x6.ktxz",
-   "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc6x6.ktxz"
+   "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc6x6.ktxz",
+   "atlas/weapon_bow.webp": "atlas/weapon_bow.astc6x6.ktxz",
+   "atlas/weapon_greatsword.webp": "atlas/weapon_greatsword.astc6x6.ktxz",
+   "atlas/weapon_long_bow.webp": "atlas/weapon_long_bow.astc6x6.ktxz",
+   "atlas/weapon_memory_blade.webp": "atlas/weapon_memory_blade.astc6x6.ktxz",
+   "atlas/weapon_staff.webp": "atlas/weapon_staff.astc6x6.ktxz",
+   "atlas/weapon_sword.webp": "atlas/weapon_sword.astc6x6.ktxz",
+   "atlas/weapon_twin_daggers.webp": "atlas/weapon_twin_daggers.astc6x6.ktxz",
+   "atlas/weapon_wand.webp": "atlas/weapon_wand.astc6x6.ktxz",
+   "atlas/weapon_war_hammer.webp": "atlas/weapon_war_hammer.astc6x6.ktxz"
   },
   "astc8x8": {
    "atlas/battle_forest.webp": "atlas/battle_forest.astc8x8.ktxz",
-   "atlas/hero_bow.webp": "atlas/hero_bow.astc8x8.ktxz",
-   "atlas/hero_staff.webp": "atlas/hero_staff.astc8x8.ktxz",
-   "atlas/hero_sword.webp": "atlas/hero_sword.astc8x8.ktxz",
+   "atlas/hero.webp": "atlas/hero.astc8x8.ktxz",
    "atlas/monster_astrowl.webp": "atlas/monster_astrowl.astc8x8.ktxz",
    "atlas/monster_chronoknight.webp": "atlas/monster_chronoknight.astc8x8.ktxz",
    "atlas/monster_cragmaul.webp": "atlas/monster_cragmaul.astc8x8.ktxz",
@@ -1518,8 +1758,17 @@
    "atlas/monster_moss.webp": "atlas/monster_moss.astc8x8.ktxz",
    "atlas/monster_sphinxie.webp": "atlas/monster_sphinxie.astc8x8.ktxz",
    "atlas/monster_thornveil.webp": "atlas/monster_thornveil.astc8x8.ktxz",
-   "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc8x8.ktxz"
+   "atlas/monster_vorkath.webp": "atlas/monster_vorkath.astc8x8.ktxz",
+   "atlas/weapon_bow.webp": "atlas/weapon_bow.astc8x8.ktxz",
+   "atlas/weapon_greatsword.webp": "atlas/weapon_greatsword.astc8x8.ktxz",
+   "atlas/weapon_long_bow.webp": "atlas/weapon_long_bow.astc8x8.ktxz",
+   "atlas/weapon_memory_blade.webp": "atlas/weapon_memory_blade.astc8x8.ktxz",
+   "atlas/weapon_staff.webp": "atlas/weapon_staff.astc8x8.ktxz",
+   "atlas/weapon_sword.webp": "atlas/weapon_sword.astc8x8.ktxz",
+   "atlas/weapon_twin_daggers.webp": "atlas/weapon_twin_daggers.astc8x8.ktxz",
+   "atlas/weapon_wand.webp": "atlas/weapon_wand.astc8x8.ktxz",
+   "atlas/weapon_war_hammer.webp": "atlas/weapon_war_hammer.astc8x8.ktxz"
   }
  },
- "version": 35
+ "version": 36
 }

@@ -1,0 +1,26 @@
+{
+ "version": 2,
+ "atlases": [
+  "../../atlas/weapon_war_hammer.atlas"
+ ],
+ "clips": [
+  {
+   "name": "idle",
+   "length": 1.0,
+   "playCount": -1,
+   "root": {
+    "name": "war_hammer",
+    "children": [
+     {
+      "name": "weapon",
+      "sprite": "weapon_war_hammer:weapon",
+      "pivot": [
+       0.5,
+       0.88
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

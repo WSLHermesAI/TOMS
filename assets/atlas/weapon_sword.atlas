@@ -1,0 +1,7 @@
+weapon_sword.png
+size: 64, 244
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  bounds: 2, 2, 40, 240

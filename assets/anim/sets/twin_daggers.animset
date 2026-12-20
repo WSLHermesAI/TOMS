@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "character": "../hero_swing.anim",
+  "held": "../weapons/twin_daggers.anim",
+  "heldFar": "../weapons/twin_daggers.anim"
+}

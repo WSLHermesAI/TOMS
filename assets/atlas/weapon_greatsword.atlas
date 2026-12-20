@@ -1,0 +1,7 @@
+weapon_greatsword.png
+size: 100, 334
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  bounds: 2, 2, 96, 330

@@ -1,0 +1,7 @@
+weapon_staff.png
+size: 126, 434
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  bounds: 2, 2, 122, 430

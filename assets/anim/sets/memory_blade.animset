@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "character": "../hero_swing.anim",
+  "held": "../weapons/memory_blade.anim"
+}

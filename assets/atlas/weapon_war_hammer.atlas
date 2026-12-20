@@ -1,0 +1,7 @@
+weapon_war_hammer.png
+size: 72, 304
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  bounds: 2, 2, 68, 300
