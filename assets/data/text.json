@@ -12365,11 +12365,11 @@
     },
     "store.build_need_title": {
       "zh_TW": "缺少材料",
-      "en": "A material is missing"
+      "en": "Materials are missing"
     },
     "store.build_need_body": {
-      "zh_TW": "打造「{weapon}」需要「{material}」。\n打倒出現在第 {floor} 層的「{monster}」就能得到它。",
-      "en": "Building the {weapon} needs the {material}.\nBeat the {monster} on floor {floor} to get it."
+      "zh_TW": "打造「{weapon}」還缺少：\n{lines}",
+      "en": "Building the {weapon} still needs:\n{lines}"
     },
     "store.build_need_status": {
       "zh_TW": "需要：{material}",
@@ -12380,8 +12380,8 @@
       "en": "The shop can build a new weapon!"
     },
     "store.build_unlocked_body": {
-      "zh_TW": "得到了「{material}」！\n道具商店現在可以打造「{weapon}」了。",
-      "en": "You got the {material}!\nThe item shop can build the {weapon} now."
+      "zh_TW": "得到了「{material}」！\n有了它，道具商店就能打造「{weapon}」。",
+      "en": "You got the {material}!\nWith it, the item shop can build the {weapon}."
     },
     "store.build_event_title": {
       "zh_TW": "打倒持有材料的怪物",
@@ -12446,6 +12446,18 @@
     "item.mat_warden_anvil.desc": {
       "zh_TW": "守門者胸口那塊沉甸甸的石頭。有了它，道具商店就能打造「戰爭巨鎚」。",
       "en": "The heavy stone in the warden's chest. With it, the shop can build the War Hammer."
+    },
+    "store.build_need_line": {
+      "zh_TW": "・「{material}」×{count}（現有 {have}）：打倒第 {floor} 層的「{monster}」",
+      "en": "- {material} x{count} (you have {have}): beat the {monster} on floor {floor}"
+    },
+    "store.build_need_status_more": {
+      "zh_TW": "需要：{material} 等 {count} 種",
+      "en": "Needs: {material} ({count} kinds)"
+    },
+    "store.build_unlocked_more": {
+      "zh_TW": "再集齊：{items}，就能打造。",
+      "en": "Collect {items} as well to build it."
     }
   }
 }

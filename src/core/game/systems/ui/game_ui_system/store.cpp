@@ -413,16 +413,24 @@ void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
         m_oBus.f_Publish(toms::sProgressChanged{});
         return;
     }
-    if (f_StoreLocked(l_oD)) {   // built from a material not got yet: a dialog says which, and which monster has it
-        const auto l_itM = m_oData.m_mapEnemyTpl.find(l_oD.m_oBuild.m_strMonster);
-        const std::string l_strMonster = l_itM != m_oData.m_mapEnemyTpl.end() && l_itM->second.contains(toms::field::g_pszName)
-                                       ? m_oLocale.f_Field(l_itM->second[toms::field::g_pszName]) : l_oD.m_oBuild.m_strMonster;
+    if (f_StoreLocked(l_oD)) {   // built from items not all got yet: a dialog says each one short, and which monster has it
+        std::string l_strLines;
+        for (const toms::sStoreBuildMissing& l_oM : toms::f_StoreBuildMissing(l_oD.m_oBuild, m_oPl.m_vInv)) {
+            const auto l_itM = m_oData.m_mapEnemyTpl.find(l_oM.m_oNeed.m_strMonster);
+            const std::string l_strMonster = l_itM != m_oData.m_mapEnemyTpl.end() && l_itM->second.contains(toms::field::g_pszName)
+                                           ? m_oLocale.f_Field(l_itM->second[toms::field::g_pszName]) : l_oM.m_oNeed.m_strMonster;
+            l_strLines += (l_strLines.empty() ? "" : "\n") +
+                          toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedLine),
+                                           {{toms::field::g_pszMaterial, m_oItems.f_Name(l_oM.m_oNeed.m_strItem, m_oLocale)},
+                                            {toms::field::g_pszCount, std::to_string(l_oM.m_oNeed.m_iCount)},
+                                            {toms::field::g_pszHave, std::to_string(l_oM.m_iHave)},
+                                            {toms::field::g_pszMonster, l_strMonster},
+                                            {toms::field::g_pszFloor, toms::f_FloorLabel(l_oM.m_oNeed.m_strFloor)}});
+        }
         m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedTitle),
                                          toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedBody),
                                                           {{toms::field::g_pszWeapon, m_oItems.f_Name(l_oD.m_strId, m_oLocale)},
-                                                           {toms::field::g_pszMaterial, m_oItems.f_Name(l_oD.m_oBuild.m_strMaterial, m_oLocale)},
-                                                           {toms::field::g_pszMonster, l_strMonster},
-                                                           {toms::field::g_pszFloor, toms::f_FloorLabel(l_oD.m_oBuild.m_strFloor)}})});
+                                                           {toms::field::g_pszLines, l_strLines}})});
         m_oAudio.f_Play(toms::key::g_pszSfxDeny);
         return;
     }
@@ -479,8 +487,13 @@ void toms::cGameUi::f_UnlockStoreWeapon(const std::string& l_strWeapon) {
                                          toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildOwnedBody), l_mapOwned)});
     } else {
         m_oMenuState.m_bNewsStore = true;   // the store's news dot
-        m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildUnlockedTitle),
-                                         toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildUnlockedBody), l_mapVars)});
+        std::string l_strBody = toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildUnlockedBody), l_mapVars);
+        std::string l_strRest;   // the other items still short (Q221)
+        for (const toms::sStoreBuildMissing& l_oM : toms::f_StoreBuildMissing(l_it->m_oBuild, m_oPl.m_vInv))
+            l_strRest += (l_strRest.empty() ? "" : ", ") + m_oItems.f_Name(l_oM.m_oNeed.m_strItem, m_oLocale) + " x" + std::to_string(l_oM.m_oNeed.m_iCount);
+        if (!l_strRest.empty())
+            l_strBody += "\n" + toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildUnlockedMore), {{toms::field::g_pszItems, l_strRest}});
+        m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildUnlockedTitle), l_strBody});
     }
     m_oBus.f_Publish(toms::sProgressChanged{});
 }

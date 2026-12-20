@@ -179,6 +179,14 @@ def workflow(pose_name, ref_name, prompt, seed, prefix, init_name=None, denoise=
     return wf
 
 
+# With --empty-hands, a pose whose words would bring the weapon back anyway (the full draw paints the bow and its string
+# whatever the negative says, 2026-12-20): the same body, said without the weapon.
+EMPTY_WORDS = {
+    ('bow', 'charge'): 'left arm straight forward to the right ending in (a tightly closed fist:1.3), right fist pulled back '
+                       'beside his cheek with the elbow high, looking right, wide stance, nothing in his hands',
+}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--weapon', default='bow', choices=sorted(POSES))
@@ -194,7 +202,7 @@ def main():
     global CN_STRENGTH, IP_WEIGHT, NEGATIVE
     CN_STRENGTH, IP_WEIGHT = a.cn, a.ip
     if a.empty_hands:
-        NEGATIVE += ', sword, blade, staff, stick, weapon, bow, holding an object'
+        NEGATIVE += ', sword, blade, staff, stick, weapon, bow, holding an object' + (', bowstring, arrow, quiver' if a.weapon == 'bow' else '')
     work = ROOT / 'Build' / 'art_out' / f'hero_{a.weapon}'
     work.mkdir(parents=True, exist_ok=True)
     ref_name = base.upload(Image.open(a.ref).convert('RGB'), 'hero_ref.png')
@@ -211,7 +219,8 @@ def main():
         img.save(work / f'{name}_pose.png')
         pose_name = base.upload(img, f'hero_{a.weapon}_{name}_pose.png')
         if a.empty_hands:   # the weapon is painted on its own (make_hero_rig2d: a part on the hand)
-            words = re.sub(r'(a |an )?(tall )?(steel |wooden )?(longsword|mage staff with a glowing blue crystal at its top|mage staff)',
+            words = EMPTY_WORDS.get((a.weapon, name), words)
+            words = re.sub(r'(a |an |one )?(tall )?(steel |wooden )?(longsword|mage staff with a glowing blue crystal at its top|mage staff|recurve bow)',
                            '(a tightly closed fist, fingers curled around an empty grip:1.3)', words)
         if not a.empty_hands:   # the prop weighted up: with the concept copied less it is painted big and clear
             words = re.sub(r'(a |an )?(tall )?(steel longsword|wooden mage staff with a glowing blue crystal at its top|'

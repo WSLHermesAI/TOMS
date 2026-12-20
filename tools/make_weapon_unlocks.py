@@ -90,24 +90,97 @@ UNLOCKS = [
      'mat_desc': {'zh_TW': '只有巨人搬得動的鋼錠。有了它，道具商店就能打造「雙手大劍」。',
                   'en': 'A steel ingot only a giant could carry. With it, the shop can build the Two-Handed Sword.'}},
 ]
+# Q221 (the owner, 2026-12-20: "make buy weapon need multi items, ex gold and some item form monster"): besides its gold
+# and the hunted monster's material, each weapon needs these drops of ordinary monsters, met on the floors before it.
+# The tool finds, for each, the latest floor up to the weapon's whose ordinary monster drops it (the hint in the dialog).
+NEEDS = {
+    'sword': [('mat_iron_ore', 3), ('junk_bone', 2)],
+    'staff': [('mat_mana_shard', 3), ('junk_bat_wing', 2)],
+    'memory_blade': [('mat_mana_shard', 3), ('mat_iron_ore', 2)],
+    'long_bow': [('mat_bowstring', 3), ('junk_slime_gel', 3)],
+    'war_hammer': [('mat_iron_ore', 4), ('junk_bone', 3)],
+    'greatsword': [('mat_iron_ore', 4), ('junk_bone', 4)],
+}
 # Q220 C: the hero who owns the weapon already (the trial's pick) gets its smith family's rare material, this many
 OWNED_RARE = 2
 
 # The store's and the dialogs' words (text keys store.build_*; {weapon}, {material}, {monster}, {floor}).
 UI_TEXT = {
-    'store.build_need_title': {'zh_TW': '缺少材料', 'en': 'A material is missing'},
-    'store.build_need_body': {'zh_TW': '打造「{weapon}」需要「{material}」。\n打倒出現在第 {floor} 層的「{monster}」就能得到它。',
-                              'en': 'Building the {weapon} needs the {material}.\nBeat the {monster} on floor {floor} to get it.'},
+    'store.build_need_title': {'zh_TW': '缺少材料', 'en': 'Materials are missing'},
+    'store.build_need_body': {'zh_TW': '打造「{weapon}」還缺少：\n{lines}', 'en': 'Building the {weapon} still needs:\n{lines}'},
+    'store.build_need_line': {'zh_TW': '・「{material}」×{count}（現有 {have}）：打倒第 {floor} 層的「{monster}」',
+                              'en': '- {material} x{count} (you have {have}): beat the {monster} on floor {floor}'},
     'store.build_need_status': {'zh_TW': '需要：{material}', 'en': 'Needs: {material}'},
+    'store.build_need_status_more': {'zh_TW': '需要：{material} 等 {count} 種', 'en': 'Needs: {material} ({count} kinds)'},
+    'store.build_unlocked_more': {'zh_TW': '再集齊：{items}，就能打造。', 'en': 'Collect {items} as well to build it.'},
     'store.build_unlocked_title': {'zh_TW': '商店可以打造新武器了！', 'en': 'The shop can build a new weapon!'},
-    'store.build_unlocked_body': {'zh_TW': '得到了「{material}」！\n道具商店現在可以打造「{weapon}」了。',
-                                  'en': 'You got the {material}!\nThe item shop can build the {weapon} now.'},
+    'store.build_unlocked_body': {'zh_TW': '得到了「{material}」！\n有了它，道具商店就能打造「{weapon}」。',
+                                  'en': 'You got the {material}!\nWith it, the item shop can build the {weapon}.'},
     'store.build_owned_title': {'zh_TW': '鐵匠幫你強化武器', 'en': 'The smith strengthens your weapon'},
     'store.build_owned_body': {'zh_TW': '你已經有「{weapon}」了。\n鐵匠把「{material}」換成了升級用的材料：{items}。',
                                'en': 'You have the {weapon} already.\nThe smith turned the {material} into upgrade materials: {items}.'},
     'store.build_event_title': {'zh_TW': '打倒持有材料的怪物', 'en': 'Beat the monster with the material'},
     'store.build_event_desc': {'zh_TW': '這隻怪物身上有打造武器的材料。', 'en': 'This monster carries a material for building a weapon.'},
 }
+
+
+def f_FloorMonsters(l_jIndex, l_jEnemies):
+    """Floor number -> its ordinary monsters (no boss, no behavior, not one of the hunted)."""
+    l_setNew = {l_u['monster'] for l_u in UNLOCKS}
+    l_map = {}
+    for l_strF, l_jF in l_jIndex.items():
+        if not l_strF[1:].isdigit() or not l_jF.get('map'):
+            continue
+        try:
+            l_jStage = make_chests.f_Read(os.path.join(DATA, l_jF['map']))
+        except (OSError, ValueError):
+            continue
+        l_vIds = {l_k[len('monster:'):] for l_k in l_jStage.get('legend', {}).values() if l_k.startswith('monster:')}
+        l_map[int(l_strF[1:])] = sorted(l_m for l_m in l_vIds if isinstance(l_jEnemies.get(l_m), dict) and l_m not in l_setNew
+                                        and not l_jEnemies[l_m].get('bossTier') and not l_jEnemies[l_m].get('behavior'))
+    return l_map
+
+
+def f_Needs(l_u, l_mapFloors, l_jEnemies):
+    """Q221: the weapon's other items, each with the monster (best chance) on the latest floor up to the weapon's that drops it."""
+    l_vOut = []
+    l_iTop = int(l_u['floor'][1:])
+    for l_strItem, l_iCount in NEEDS.get(l_u['weapon'], []):
+        l_tBest = None
+        for l_iF in sorted((l_f for l_f in l_mapFloors if l_f <= l_iTop), reverse=True):
+            l_vM = [(l_d['chance'], l_m) for l_m in l_mapFloors[l_iF] for l_d in l_jEnemies[l_m].get('drops', []) if l_d.get('item') == l_strItem]
+            if l_vM:
+                l_tBest = (l_iF, max(l_vM)[1])
+                break
+        if not l_tBest:
+            raise SystemExit('%s: no ordinary monster up to %s drops %s' % (l_u['weapon'], l_u['floor'], l_strItem))
+        l_vOut.append({'item': l_strItem, 'count': l_iCount, 'monster': l_tBest[1], 'floor': 'F%02d' % l_tBest[0]})
+    return l_vOut
+
+
+def f_SetEntries(l_strPath, l_strParent, l_mapSet):
+    """Sets each key of l_mapSet already in the object l_strParent to its value here, in place (the rest keeps its form)."""
+    with open(l_strPath, encoding='utf-8', newline='') as l_f:
+        l_strRaw = l_f.read()
+    l_strNl = '\r\n' if '\r\n' in l_strRaw else '\n'
+    l_str = l_strRaw.replace('\r\n', '\n')
+    l_jObj = json.loads(l_str)
+    l_jObj = l_jObj[l_strParent] if l_strParent else l_jObj
+    l_strInd = '    ' if l_strParent else '  '
+    l_iN = 0
+    for l_k, l_v in l_mapSet.items():
+        if l_k not in l_jObj or l_jObj[l_k] == l_v:
+            continue
+        l_strKey = '\n%s%s: ' % (l_strInd, json.dumps(l_k, ensure_ascii=False))
+        l_iAt = l_str.index(l_strKey) + len(l_strKey)
+        _, l_iEnd = json.JSONDecoder().raw_decode(l_str, l_iAt)
+        l_str = l_str[:l_iAt] + json.dumps(l_v, ensure_ascii=False, indent=2).replace('\n', '\n' + l_strInd) + l_str[l_iEnd:]
+        l_iN += 1
+    if l_iN:
+        json.loads(l_str)
+        with open(l_strPath, 'w', encoding='utf-8', newline='') as l_f:
+            l_f.write(l_str.replace('\n', l_strNl))
+    return l_iN
 
 
 def f_EventId(l_strWeapon):
@@ -220,6 +293,7 @@ def main():
     l_jUpgrade = make_chests.f_Read(os.path.join(DATA, 'weapon_upgrade.json'))
     l_mapEnemies, l_mapItems, l_mapText = {}, {}, dict(UI_TEXT)
     l_jIndex = make_chests.f_Read(os.path.join(DATA, 'events', 'floor_index.json'))['floors']
+    l_mapFloors = f_FloorMonsters(l_jIndex, l_jEnemies)
     l_setNew = {l_u['monster'] for l_u in UNLOCKS}
     l_vEvents = []
     for l_u in UNLOCKS:
@@ -233,7 +307,10 @@ def main():
         l_mapText['item.%s.desc' % l_u['material']] = l_u['mat_desc']
         l_strRare = next((l_jF['rare'] for l_jF in l_jUpgrade['families'].values() if l_u['weapon'] in l_jF.get('weapons', [])), 'mat_steel_ingot')
         l_jBuild = {'material': l_u['material'], 'monster': l_u['monster'], 'floor': l_u['floor'],
+                    'needs': f_Needs(l_u, l_mapFloors, l_jEnemies),
                     'ownedGives': [{'item': l_strRare, 'count': OWNED_RARE}]}
+        print('  %s also needs %s' % (l_u['weapon'], ', '.join('%s x%d (%s %s)' % (l_n['item'], l_n['count'], l_n['monster'], l_n['floor'])
+                                                             for l_n in l_jBuild['needs'])))
         l_jEntry = next((l_e for l_e in l_jStore['items'] if l_e.get('item') == l_u['weapon']), None)
         if l_jEntry is None:   # after the last weapon the store sells
             l_iAt = max((l_i for l_i, l_e in enumerate(l_jStore['items']) if l_jItems.get(l_e.get('item'), {}).get('type') == 'weapon'), default=-1)
@@ -252,6 +329,7 @@ def main():
     f_AddEntries(l_strEnemies, '', l_mapEnemies)
     f_AddEntries(l_strItems, '', l_mapItems)
     f_AddEntries(l_strText, 'strings', l_mapText)
+    f_SetEntries(l_strText, 'strings', UI_TEXT)   # the store's words follow this file (they change with the rules)
     make_chests.f_Write(l_strStore, l_jStore)   # (store.json is in the plain form)
     make_chests.f_Write(POOL, {'_comment': 'Written by tools/make_weapon_unlocks.py: the events that let the store build a weapon '
                                            '(store.json "build"), linked to their monster on its floor.', 'events': l_vEvents})

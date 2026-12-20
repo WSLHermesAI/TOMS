@@ -1,0 +1,7 @@
+{
+  "_comment": "Q221 (the owner, 2026-12-20): with the Sword's material, 3 iron ores and 2 bones in the bag, Buy builds it: its gold paid, the sword worn, and every one of those items used (the potion is kept).",
+  "scene": "store",
+  "player": { "gold": 500, "inventory": ["mat_stolen_steel", "mat_iron_ore", "mat_iron_ore", "mat_iron_ore", "junk_bone", "junk_bone", "potion_red"] },
+  "test": { "frames": 60, "acts": "store_tab:1@10,store_buy:5@25" },
+  "expect": { "scene": "store", "gold": 470, "equipped": "sword", "inventoryHas": ["potion_red"], "inventoryLacks": ["mat_stolen_steel", "mat_iron_ore", "junk_bone"] }
+}

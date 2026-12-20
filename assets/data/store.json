@@ -37,6 +37,20 @@
         "material": "mat_tithe_sinew",
         "monster": "tithemaw",
         "floor": "F19",
+        "needs": [
+          {
+            "item": "mat_bowstring",
+            "count": 3,
+            "monster": "gem_slime",
+            "floor": "F18"
+          },
+          {
+            "item": "junk_slime_gel",
+            "count": 3,
+            "monster": "gem_slime",
+            "floor": "F18"
+          }
+        ],
         "ownedGives": [
           {
             "item": "mat_eagle_feather",
@@ -60,6 +74,20 @@
         "material": "mat_warden_anvil",
         "monster": "rustjaw_warden",
         "floor": "F24",
+        "needs": [
+          {
+            "item": "mat_iron_ore",
+            "count": 4,
+            "monster": "grave_rat",
+            "floor": "F24"
+          },
+          {
+            "item": "junk_bone",
+            "count": 3,
+            "monster": "zombie",
+            "floor": "F24"
+          }
+        ],
         "ownedGives": [
           {
             "item": "mat_steel_ingot",
@@ -75,6 +103,20 @@
         "material": "mat_giant_ingot",
         "monster": "usurper_maul",
         "floor": "F31",
+        "needs": [
+          {
+            "item": "mat_iron_ore",
+            "count": 4,
+            "monster": "grave_rat",
+            "floor": "F27"
+          },
+          {
+            "item": "junk_bone",
+            "count": 4,
+            "monster": "wraith",
+            "floor": "F31"
+          }
+        ],
         "ownedGives": [
           {
             "item": "mat_steel_ingot",
@@ -90,6 +132,20 @@
         "material": "mat_stolen_steel",
         "monster": "masked_cutpurse",
         "floor": "F09",
+        "needs": [
+          {
+            "item": "mat_iron_ore",
+            "count": 3,
+            "monster": "forest_wolf",
+            "floor": "F08"
+          },
+          {
+            "item": "junk_bone",
+            "count": 2,
+            "monster": "thorn_boar",
+            "floor": "F09"
+          }
+        ],
         "ownedGives": [
           {
             "item": "mat_steel_ingot",
@@ -105,6 +161,20 @@
         "material": "mat_sunwood_core",
         "monster": "dune_seer",
         "floor": "F11",
+        "needs": [
+          {
+            "item": "mat_mana_shard",
+            "count": 3,
+            "monster": "horn_beetle",
+            "floor": "F11"
+          },
+          {
+            "item": "junk_bat_wing",
+            "count": 2,
+            "monster": "bat",
+            "floor": "F11"
+          }
+        ],
         "ownedGives": [
           {
             "item": "mat_star_dust",
@@ -120,6 +190,20 @@
         "material": "mat_echo_crystal",
         "monster": "night_mirage",
         "floor": "F16",
+        "needs": [
+          {
+            "item": "mat_mana_shard",
+            "count": 3,
+            "monster": "rock_crab",
+            "floor": "F16"
+          },
+          {
+            "item": "mat_iron_ore",
+            "count": 2,
+            "monster": "mole_miner",
+            "floor": "F16"
+          }
+        ],
         "ownedGives": [
           {
             "item": "mat_steel_ingot",

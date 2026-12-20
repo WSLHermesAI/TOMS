@@ -216,8 +216,10 @@ python tools/art/make_hero_set.py                                       （主�
 
 - **主角：** 劍的那組畫（§5.1，空手拳頭），照原本的方式切，不含武器：`atlas/hero.atlas`。
 - **依武器種類的動作：** `anim/hero_swing.anim`（劍的姿勢，用它自己的畫）、`hero_cast.anim`（法杖的姿勢）、`hero_shoot.anim`
-  （弓的姿勢），全部用同一個 atlas。法杖和弓的姿勢是把待機那張畫用骨頭轉過去（舉手的畫轉太多，關節會破）。法杖舉起的手往前移
-  （`POSE_TWEAKS`），杖才不會擋住臉。每個檔都有 `hand` 和 `hand_far`，每個姿勢轉到武器的角度（`FAMILIES`、`FAR`：第二把刀指向
+  （弓的姿勢），全部用同一個 atlas。法杖和弓的集氣、攻擊、落空、大招**用同一個主角重新畫**（擁有者，2026-12-20，「by draw」；
+  `PAINTED`）：`make_hero_poses.py --weapon staff|bow --empty-hands --ref Build/art_out/hero_sword/idle_81.png --ip 0.8`，
+  空手拳頭（弓的滿弦拉弓改用不提到弓的描述 `EMPTY_WORDS`，原本的字還是會畫出弓）。選用：法杖集氣 91、攻擊 92、落空 92、大招 92；
+  弓四個都是 92。待機和受傷仍是待機那張畫用骨頭轉。畫好的姿勢照畫的用（不套 `POSE_TWEAKS`：移動畫好的舉手會把拳頭扯開）。每個檔都有 `hand` 和 `hand_far`，每個姿勢轉到武器的角度（`FAMILIES`、`FAR`：第二把刀指向
   敵人）。
 - **武器：** 每把一張圖，直立，握把在原點：`anim/weapons/<id>.anim` + `atlas/weapon_<id>.atlas`（`WEAPONS`：長度、握點、加寬；
   畫出來刀尖朝下的翻正，弓左右翻轉讓弦朝向他）。劍和法杖的圖取自舊的主角 atlas；其他七把是新畫的（`make_weapon_art.py`；選用：

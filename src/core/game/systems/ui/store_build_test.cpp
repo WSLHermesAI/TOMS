@@ -37,6 +37,25 @@ int main() {
     CHECK(toms::f_StoreBuildReward(l_oG, false, {"potion_red"}) == std::vector<std::string>{"mat_x"}, "beaten, not owned: the material");
     CHECK(toms::f_StoreBuildReward(l_oG, true, {}) == (std::vector<std::string>{"mat_r", "mat_r"}), "beaten, owned (Q220): its ownedGives");
     CHECK(toms::f_StoreBuildReward(l_oG, false, {"mat_x"}).empty(), "the material there already: nothing");
+    {   // Q221 (the owner, 2026-12-20): gold, the material and other items from monsters
+        const toms::sStoreBuild l_oN = toms::f_StoreBuildFromJson(nlohmann::json::parse(
+            R"({"build": {"material": "mat_x", "monster": "m", "floor": "F09", "needs": [{"item": "ore", "count": 3, "monster": "wolf", "floor": "F08"}, {"item": "bone", "count": 2}, {"count": 4}]}})"));
+        CHECK(l_oN.m_vNeeds.size() == 2 && l_oN.m_vNeeds[0].m_strItem == "ore" && l_oN.m_vNeeds[0].m_iCount == 3 && l_oN.m_vNeeds[0].m_strMonster == "wolf" &&
+                  l_oN.m_vNeeds[0].m_strFloor == "F08" && l_oN.m_vNeeds[1].m_iCount == 2, "needs read (an entry with no item left out)");
+        std::vector<std::string> l_vBag = {"mat_x", "ore", "potion"};
+        std::vector<toms::sStoreBuildMissing> l_vMiss = toms::f_StoreBuildMissing(l_oN, l_vBag);
+        CHECK(l_vMiss.size() == 2 && l_vMiss[0].m_oNeed.m_strItem == "ore" && l_vMiss[0].m_iHave == 1 && l_vMiss[1].m_oNeed.m_strItem == "bone" && l_vMiss[1].m_iHave == 0,
+              "the material there, the ores and bones short: both listed with how many there are");
+        CHECK(toms::f_StoreBuildLocked(l_oN, false, l_vBag), "the material alone does not open it");
+        CHECK(!toms::f_StoreBuildUseMaterial(l_oN, l_vBag) && l_vBag.size() == 3, "something short: nothing taken");
+        std::vector<std::string> l_vNoMat = {"ore", "ore", "ore", "bone", "bone"};
+        l_vMiss = toms::f_StoreBuildMissing(l_oN, l_vNoMat);
+        CHECK(l_vMiss.size() == 1 && l_vMiss[0].m_oNeed.m_strItem == "mat_x" && l_vMiss[0].m_oNeed.m_strMonster == "m" && l_vMiss[0].m_oNeed.m_strFloor == "F09",
+              "the items there, the material short: the material, with its monster and floor");
+        l_vBag = {"bone", "ore", "mat_x", "ore", "potion", "bone", "ore", "bone"};
+        CHECK(!toms::f_StoreBuildLocked(l_oN, false, l_vBag), "everything there: open");
+        CHECK(toms::f_StoreBuildUseMaterial(l_oN, l_vBag) && l_vBag == (std::vector<std::string>{"potion", "bone"}), "buying takes the material and each need's count, no more");
+    }
     std::vector<std::string> l_vNone;
     CHECK(!toms::f_StoreBuildLocked(toms::sStoreBuild{}, false, l_vNone) && toms::f_StoreBuildUseMaterial(toms::sStoreBuild{}, l_vNone), "no build: never locked");
 
@@ -55,6 +74,14 @@ int main() {
             CHECK(l_jItems.contains(l_oS.m_strMaterial) && l_jItems[l_oS.m_strMaterial].value("important", false), l_strW + ": its material is a kept item");
             CHECK(l_jEnemies.contains(l_oS.m_strMonster), l_strW + ": its monster is in enemies.json");
             CHECK(!l_oS.m_vOwnedGives.empty(), l_strW + ": something for the hero who owns it already (Q220)");
+            CHECK(!l_oS.m_vNeeds.empty(), l_strW + ": other items from monsters too (Q221)");
+            for (const toms::sStoreBuildNeed& l_oN : l_oS.m_vNeeds) {   // each a real item that the named monster drops
+                bool l_bDrops = false;
+                if (l_jEnemies.contains(l_oN.m_strMonster) && l_jEnemies[l_oN.m_strMonster].contains("drops"))
+                    for (const nlohmann::json& l_jD : l_jEnemies[l_oN.m_strMonster]["drops"]) l_bDrops = l_bDrops || l_jD.value("item", std::string()) == l_oN.m_strItem;
+                CHECK(l_jItems.contains(l_oN.m_strItem) && l_bDrops, l_strW + ": need " + l_oN.m_strItem + " is an item " + l_oN.m_strMonster + " drops");
+                CHECK(l_jIndex["floors"].contains(l_oN.m_strFloor), l_strW + ": need " + l_oN.m_strItem + "'s floor " + l_oN.m_strFloor + " is real");
+            }
             for (const auto& [l_strItem, l_iN] : l_oS.m_vOwnedGives) CHECK(l_jItems.contains(l_strItem), l_strW + ": ownedGives " + l_strItem + " is an item");
             std::string l_strEvent;
             for (const nlohmann::json& l_jEv : l_jPool["events"])

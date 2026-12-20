@@ -1,137 +1,313 @@
 hero.png
-size: 2048, 2790
+size: 2048, 5663
 format: RGBA8888
 filter: Linear, Linear
 repeat: none
 cape_attack
-  bounds: 1153, 2, 456, 859
+  bounds: 2, 1813, 456, 859
 cape_attack_big
-  bounds: 2, 892, 399, 835
+  bounds: 1149, 1813, 399, 835
+cape_bow_attack
+  bounds: 1535, 2, 386, 896
+cape_bow_attack_big
+  bounds: 2, 2, 413, 917
+cape_bow_charge
+  bounds: 1108, 2, 425, 896
+cape_bow_miss
+  bounds: 417, 2, 369, 903
 cape_charge
-  bounds: 390, 2, 400, 883
+  bounds: 1225, 921, 400, 883
 cape_hurt
-  bounds: 1611, 2, 333, 838
+  bounds: 814, 1813, 333, 838
 cape_idle
-  bounds: 2, 2, 386, 888
+  bounds: 392, 921, 386, 888
 cape_miss
-  bounds: 792, 2, 359, 876
+  bounds: 1627, 921, 359, 876
+cape_staff_attack
+  bounds: 780, 921, 443, 886
+cape_staff_attack_big
+  bounds: 460, 1813, 352, 855
+cape_staff_charge
+  bounds: 2, 921, 388, 890
+cape_staff_miss
+  bounds: 788, 2, 318, 898
 forearm_far_attack
-  bounds: 1289, 2489, 114, 131
+  bounds: 802, 5325, 114, 131
 forearm_far_attack_big
-  bounds: 135, 2489, 116, 179
+  bounds: 1181, 5093, 116, 179
+forearm_far_bow_attack
+  bounds: 1214, 5477, 144, 89
+forearm_far_bow_attack_big
+  bounds: 977, 5477, 98, 95
+forearm_far_bow_charge
+  bounds: 1510, 5477, 145, 80
+forearm_far_bow_miss
+  bounds: 1590, 5325, 116, 124
 forearm_far_charge
-  bounds: 380, 2672, 144, 74
+  bounds: 1657, 5477, 144, 74
 forearm_far_hurt
-  bounds: 204, 2672, 57, 111
+  bounds: 204, 5477, 57, 111
 forearm_far_idle
-  bounds: 1894, 2224, 36, 192
+  bounds: 889, 5093, 36, 192
 forearm_far_miss
-  bounds: 1688, 2489, 108, 124
+  bounds: 1368, 5325, 108, 124
+forearm_far_staff_attack
+  bounds: 1540, 5093, 65, 158
+forearm_far_staff_attack_big
+  bounds: 639, 5093, 119, 197
+forearm_far_staff_charge
+  bounds: 1137, 5595, 145, 37
+forearm_far_staff_miss
+  bounds: 1478, 5325, 110, 124
 forearm_near_attack
-  bounds: 715, 2489, 140, 144
+  bounds: 126, 5325, 140, 144
 forearm_near_attack_big
-  bounds: 253, 2489, 128, 176
+  bounds: 1299, 5093, 128, 176
+forearm_near_bow_attack
+  bounds: 2, 5595, 196, 66
+forearm_near_bow_attack_big
+  bounds: 263, 5477, 185, 106
+forearm_near_bow_charge
+  bounds: 787, 5595, 168, 47
+forearm_near_bow_miss
+  bounds: 2, 5325, 122, 150
 forearm_near_charge
-  bounds: 383, 2489, 109, 162
+  bounds: 1429, 5093, 109, 162
 forearm_near_hurt
-  bounds: 263, 2672, 115, 104
+  bounds: 450, 5477, 115, 104
 forearm_near_idle
-  bounds: 1182, 2489, 105, 131
+  bounds: 695, 5325, 105, 131
 forearm_near_miss
-  bounds: 575, 2489, 138, 150
+  bounds: 1863, 5093, 138, 150
+forearm_near_staff_attack
+  bounds: 957, 5595, 178, 39
+forearm_near_staff_attack_big
+  bounds: 760, 5093, 127, 193
+forearm_near_staff_charge
+  bounds: 1607, 5093, 70, 157
+forearm_near_staff_miss
+  bounds: 593, 5325, 100, 132
 head_attack
-  bounds: 1059, 2224, 120, 240
+  bounds: 624, 4845, 120, 240
 head_attack_big
-  bounds: 2, 2224, 127, 263
+  bounds: 2, 4580, 127, 263
+head_bow_attack
+  bounds: 387, 4845, 124, 243
+head_bow_attack_big
+  bounds: 543, 5093, 94, 206
+head_bow_charge
+  bounds: 117, 5093, 120, 229
+head_bow_miss
+  bounds: 1070, 4845, 89, 236
 head_charge
-  bounds: 131, 2224, 129, 260
+  bounds: 299, 4580, 129, 260
 head_hurt
-  bounds: 1683, 2224, 123, 228
+  bounds: 239, 5093, 123, 228
 head_idle
-  bounds: 1568, 2224, 113, 230
+  bounds: 2, 5093, 113, 230
 head_miss
-  bounds: 940, 2224, 117, 247
+  bounds: 1925, 4580, 117, 247
+head_staff_attack
+  bounds: 450, 5093, 91, 209
+head_staff_attack_big
+  bounds: 1794, 4265, 129, 266
+head_staff_charge
+  bounds: 1161, 4845, 186, 235
+head_staff_miss
+  bounds: 746, 4845, 214, 237
 shin_far_attack
-  bounds: 1031, 1729, 107, 312
+  bounds: 129, 4265, 107, 312
 shin_far_attack_big
-  bounds: 1808, 2224, 84, 227
+  bounds: 364, 5093, 84, 227
+shin_far_bow_attack
+  bounds: 1202, 3804, 82, 331
+shin_far_bow_attack_big
+  bounds: 1635, 4845, 79, 232
+shin_far_bow_charge
+  bounds: 1039, 3804, 77, 333
+shin_far_bow_miss
+  bounds: 770, 4265, 107, 307
 shin_far_charge
-  bounds: 748, 1729, 82, 324
+  bounds: 1546, 3804, 82, 324
 shin_far_hurt
-  bounds: 1270, 1729, 92, 308
+  bounds: 458, 4265, 92, 308
 shin_far_idle
-  bounds: 832, 1729, 72, 318
+  bounds: 1724, 3804, 72, 318
 shin_far_miss
-  bounds: 1364, 1729, 107, 307
+  bounds: 661, 4265, 107, 307
+shin_far_staff_attack
+  bounds: 1630, 3804, 92, 321
+shin_far_staff_attack_big
+  bounds: 879, 4265, 48, 301
+shin_far_staff_charge
+  bounds: 1118, 3804, 82, 332
+shin_far_staff_miss
+  bounds: 552, 4265, 107, 308
 shin_near_attack
-  bounds: 340, 1729, 146, 333
+  bounds: 758, 3804, 146, 333
 shin_near_attack_big
-  bounds: 1748, 1729, 82, 268
+  bounds: 1463, 4265, 82, 268
+shin_near_bow_attack
+  bounds: 508, 3804, 118, 343
+shin_near_bow_attack_big
+  bounds: 1547, 4265, 82, 268
+shin_near_bow_charge
+  bounds: 390, 3804, 116, 343
+shin_near_bow_miss
+  bounds: 2, 4265, 125, 313
 shin_near_charge
-  bounds: 488, 1729, 133, 328
+  bounds: 1286, 3804, 133, 328
 shin_near_hurt
-  bounds: 623, 1729, 123, 326
+  bounds: 1421, 3804, 123, 326
 shin_near_idle
-  bounds: 906, 1729, 123, 315
+  bounds: 1798, 3804, 123, 315
 shin_near_miss
-  bounds: 1140, 1729, 128, 311
+  bounds: 328, 4265, 128, 311
+shin_near_staff_attack
+  bounds: 906, 3804, 131, 333
+shin_near_staff_attack_big
+  bounds: 238, 4265, 88, 312
+shin_near_staff_charge
+  bounds: 628, 3804, 128, 339
+shin_near_staff_miss
+  bounds: 1923, 3804, 125, 313
 thigh_far_attack
-  bounds: 370, 2224, 155, 259
+  bounds: 754, 4580, 155, 259
 thigh_far_attack_big
-  bounds: 1447, 2224, 119, 231
+  bounds: 1716, 4845, 119, 231
+thigh_far_bow_attack
+  bounds: 125, 4845, 132, 246
+thigh_far_bow_attack_big
+  bounds: 1507, 4845, 126, 233
+thigh_far_bow_charge
+  bounds: 259, 4845, 126, 245
+thigh_far_bow_miss
+  bounds: 646, 4580, 106, 260
 thigh_far_charge
-  bounds: 813, 2224, 125, 251
+  bounds: 1798, 4580, 125, 251
 thigh_far_hurt
-  bounds: 1181, 2224, 106, 236
+  bounds: 962, 4845, 106, 236
 thigh_far_idle
-  bounds: 700, 2224, 111, 255
+  bounds: 1247, 4580, 111, 255
 thigh_far_miss
-  bounds: 262, 2224, 106, 260
+  bounds: 430, 4580, 106, 260
+thigh_far_staff_attack
+  bounds: 1660, 4580, 136, 253
+thigh_far_staff_attack_big
+  bounds: 1837, 4845, 115, 231
+thigh_far_staff_charge
+  bounds: 2, 4845, 121, 246
+thigh_far_staff_miss
+  bounds: 538, 4580, 106, 260
 thigh_near_attack
-  bounds: 527, 2224, 171, 258
+  bounds: 911, 4580, 171, 258
 thigh_near_attack_big
-  bounds: 2, 2489, 131, 181
+  bounds: 927, 5093, 131, 181
+thigh_near_bow_attack
+  bounds: 1084, 4580, 161, 256
+thigh_near_bow_attack_big
+  bounds: 1060, 5093, 119, 181
+thigh_near_bow_charge
+  bounds: 1507, 4580, 151, 255
+thigh_near_bow_miss
+  bounds: 1191, 4265, 128, 276
 thigh_near_charge
-  bounds: 1832, 1729, 161, 266
+  bounds: 1631, 4265, 161, 266
 thigh_near_hurt
-  bounds: 1289, 2224, 156, 234
+  bounds: 1349, 4845, 156, 234
 thigh_near_idle
-  bounds: 1606, 1729, 140, 275
+  bounds: 1321, 4265, 140, 275
 thigh_near_miss
-  bounds: 1473, 1729, 131, 276
+  bounds: 929, 4265, 131, 276
+thigh_near_staff_attack
+  bounds: 131, 4580, 166, 261
+thigh_near_staff_attack_big
+  bounds: 513, 4845, 109, 241
+thigh_near_staff_charge
+  bounds: 1360, 4580, 145, 255
+thigh_near_staff_miss
+  bounds: 1062, 4265, 127, 276
 torso_attack
-  bounds: 403, 892, 319, 559
+  bounds: 1693, 2674, 319, 559
 torso_attack_big
-  bounds: 2, 1729, 336, 493
+  bounds: 1543, 3254, 336, 493
+torso_bow_attack
+  bounds: 2, 2674, 394, 578
+torso_bow_attack_big
+  bounds: 2, 3804, 386, 459
+torso_bow_charge
+  bounds: 1550, 1813, 374, 578
+torso_bow_miss
+  bounds: 1023, 2674, 300, 568
 torso_charge
-  bounds: 724, 892, 332, 548
+  bounds: 2, 3254, 332, 548
 torso_hurt
-  bounds: 1673, 892, 315, 516
+  bounds: 951, 3254, 315, 516
 torso_idle
-  bounds: 1372, 892, 299, 545
+  bounds: 650, 3254, 299, 545
 torso_miss
-  bounds: 1058, 892, 312, 547
+  bounds: 336, 3254, 312, 547
+torso_staff_attack
+  bounds: 1325, 2674, 366, 562
+torso_staff_attack_big
+  bounds: 1268, 3254, 273, 515
+torso_staff_charge
+  bounds: 398, 2674, 323, 569
+torso_staff_miss
+  bounds: 723, 2674, 298, 568
 upperarm_far_attack
-  bounds: 1509, 2489, 91, 128
+  bounds: 1103, 5325, 91, 128
 upperarm_far_attack_big
-  bounds: 1012, 2489, 66, 139
+  bounds: 423, 5325, 66, 139
+upperarm_far_bow_attack
+  bounds: 1411, 5477, 97, 87
+upperarm_far_bow_attack_big
+  bounds: 1803, 5477, 96, 68
+upperarm_far_bow_charge
+  bounds: 485, 5595, 111, 51
+upperarm_far_bow_miss
+  bounds: 1022, 5325, 79, 130
 upperarm_far_charge
-  bounds: 526, 2672, 48, 28
+  bounds: 1284, 5595, 48, 28
 upperarm_far_hurt
-  bounds: 857, 2489, 68, 143
+  bounds: 268, 5325, 68, 143
 upperarm_far_idle
-  bounds: 927, 2489, 83, 139
+  bounds: 338, 5325, 83, 139
 upperarm_far_miss
-  bounds: 1602, 2489, 84, 128
+  bounds: 1196, 5325, 84, 128
+upperarm_far_staff_attack
+  bounds: 1849, 5325, 87, 119
+upperarm_far_staff_attack_big
+  bounds: 1360, 5477, 49, 87
+upperarm_far_staff_charge
+  bounds: 737, 5595, 48, 49
+upperarm_far_staff_miss
+  bounds: 1282, 5325, 84, 128
 upperarm_near_attack
-  bounds: 1798, 2489, 139, 122
+  bounds: 1708, 5325, 139, 122
 upperarm_near_attack_big
-  bounds: 494, 2489, 79, 154
+  bounds: 1679, 5093, 79, 154
+upperarm_near_bow_attack
+  bounds: 200, 5595, 148, 52
+upperarm_near_bow_attack_big
+  bounds: 1077, 5477, 135, 93
+upperarm_near_bow_charge
+  bounds: 598, 5595, 137, 51
+upperarm_near_bow_miss
+  bounds: 700, 5477, 156, 100
 upperarm_near_charge
-  bounds: 151, 2672, 51, 111
+  bounds: 151, 5477, 51, 111
 upperarm_near_hurt
-  bounds: 1405, 2489, 102, 130
+  bounds: 918, 5325, 102, 130
 upperarm_near_idle
-  bounds: 1080, 2489, 100, 137
+  bounds: 491, 5325, 100, 137
 upperarm_near_miss
-  bounds: 2, 2672, 147, 116
+  bounds: 2, 5477, 147, 116
+upperarm_near_staff_attack
+  bounds: 350, 5595, 133, 51
+upperarm_near_staff_attack_big
+  bounds: 1760, 5093, 101, 154
+upperarm_near_staff_charge
+  bounds: 858, 5477, 117, 99
+upperarm_near_staff_miss
+  bounds: 567, 5477, 131, 102

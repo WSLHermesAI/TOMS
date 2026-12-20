@@ -250,9 +250,12 @@ set file; twin daggers in both hands):
 
 - **The hero:** the sword's paintings (§5.1, empty fists), cut as before, without the weapon: `atlas/hero.atlas`.
 - **His moves, by kind of weapon:** `anim/hero_swing.anim` (the sword's poses, its own paintings), `hero_cast.anim` (the
-  staff's poses) and `hero_shoot.anim` (the bow's), all on that one atlas. A pose of the staff or the bow is the ready
-  painting turned by the bones (a raised arm's painting turned far apart broke at the joints). The staff's raised arm
-  is moved out in front of him (`POSE_TWEAKS`), so the staff does not cross his face. Every file has `hand` and
+  staff's poses) and `hero_shoot.anim` (the bow's), all on that one atlas. The staff's and the bow's charge, attack,
+  miss and big attack are **painted again with the same hero** (the owner, 2026-12-20, "by draw"; `PAINTED`):
+  `make_hero_poses.py --weapon staff|bow --empty-hands --ref Build/art_out/hero_sword/idle_81.png --ip 0.8`, empty
+  fists (the bow's full draw said without the bow, `EMPTY_WORDS`: its words painted the bow anyway). Picks: staff charge
+  91, attack 92, miss 92, big attack 92; bow 92 for all four. Their ready pose and hurt still turn the ready painting.
+  A painted pose is used as painted (no `POSE_TWEAKS`: moving the painted raised arm tore it from its fist). Every file has `hand` and
   `hand_far`, turned per pose to the weapon's angle (`FAMILIES`, `FAR`: a second blade points at the enemy).
 - **The weapons:** one picture each, upright, the grip at the origin: `anim/weapons/<id>.anim` + `atlas/weapon_<id>.atlas`
   (`WEAPONS`: its length, grip, widening; painted ones flipped tip-up, bows mirrored so the string faces him). The

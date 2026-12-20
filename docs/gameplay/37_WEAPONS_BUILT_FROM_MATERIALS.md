@@ -6,7 +6,7 @@ popup a dialog show now store unlock the ooxx weapon, now please add new monster
 weapon", and "the new monster please check DQReference's DQ3 boss monsters, make design from dq3". Then the answers
 "217 B / 218 B / 219 ... B / 220 C" (§5).
 
-**Status:** built, Windows desktop. Open question: Q221 (§5).
+**Status:** built, Windows desktop. Q221 answered 2026-12-20: gold and several items (§1, §5).
 
 ## 1. In the store
 
@@ -15,7 +15,22 @@ weapon", and "the new monster please check DQReference's DQ3 boss monsters, make
   Twin Daggers stay on sale as before (Q217). The tab wraps its cards in rows of 4, and more rows scroll.
 - **Buy** on a locked one takes no gold and opens a dialog (`sAnnounce`, OK to close): "打造「鐵劍」需要「被偷走的劍鋼」。
   打倒出現在第 9 層的「蒙面竊賊貓」就能得到它。"
-- With the material in the bag the card is a normal card; buying it costs its gold **and uses the material**.
+- **What it costs (Q221, the owner, 2026-12-20: "make buy weapon need multi items, ex gold and some item form
+  monster"):** its gold, the hunted monster's material, and two kinds of drops of ordinary monsters met on the floors
+  before it (`store.json` `"build"` `"needs"`):
+
+  | Weapon | Material | Also needs |
+  |---|---|---|
+  | Sword | 被偷走的劍鋼 | Iron Ore ×3 (Forest Wolf, F08), Beast Bone ×2 (Thorn Boar, F09) |
+  | Staff | 日木杖芯 | Mana Shard ×3 (Horn Beetle, F11), Bat Wing ×2 (Shadow Bat, F11) |
+  | Memory Blade | 回憶水晶 | Mana Shard ×3 (Rock Crab, F16), Iron Ore ×2 (Mole Miner, F16) |
+  | Long Bow | 供奉獸之筋 | Bowstring ×3 (Gem Slime, F18), Slime Gel ×3 (Gem Slime, F18) |
+  | War Hammer | 守門者鐵砧石 | Iron Ore ×4 (Grave Rat, F24), Beast Bone ×3 (Zombie, F24) |
+  | Two-Handed Sword | 巨人鋼錠 | Iron Ore ×4 (Grave Rat, F27), Beast Bone ×4 (Wraith, F31) |
+
+  The card stays locked until everything is in the bag; its line says the first item short and how many kinds are
+  short ("需要：鐵礦石 等 2 種"). Buy on it lists each item short, how many there are, and the monster and floor that
+  drop it. Buying pays the gold and uses all of them. The monster's unlock dialog adds what is still to collect.
 - A weapon already owned (the weapon trial's pick) is never locked.
 
 ## 2. The monsters
@@ -90,4 +105,5 @@ Answered 2026-12-19:
 
 | Question | Default | Yours | Answer |
 |---|---|---|---|
-| **Q221** Buying uses the material (it leaves the bag)? | yes | yes |  |
+- **Q221** Buying uses the material? Answered 2026-12-20: it costs gold **and several items** from monsters: the
+  material and two kinds of ordinary drops, all used (§1).

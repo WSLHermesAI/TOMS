@@ -1,0 +1,7 @@
+{
+  "_comment": "Q221 (the owner, 2026-12-20: buying a weapon needs gold and several items from monsters): the Sword's material is in the bag but only 1 of the 3 iron ores and no bones; it stays locked, Buy opens the dialog listing each item still short with its monster and floor, and takes no gold.",
+  "scene": "store",
+  "player": { "gold": 500, "inventory": ["mat_stolen_steel", "mat_iron_ore"] },
+  "test": { "frames": 60, "acts": "store_tab:1@10,store_buy:5@25" },
+  "expect": { "scene": "notice", "gold": 500, "inventoryHas": ["mat_stolen_steel", "mat_iron_ore"] }
+}

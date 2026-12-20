@@ -94,19 +94,30 @@ def write_atlas(name, sprites):
     return sheet
 
 
+# The poses of another weapon kind painted again with the same hero, his fists empty (the weapon is its own file):
+# make_hero_poses.py --weapon <kind> --empty-hands --ref Build/art_out/hero_sword/idle_81.png --ip 0.8 (2026-12-20, the
+# owner's "by draw": a painting turned far by its bones alone breaks). kind -> pose -> seed; a pose not here turns the
+# idle painting. The painting's key is <kind>_<pose> (its parts <part>_<kind>_<pose> in the atlas).
+PAINTED = {
+    'staff': {'charge': '91', 'attack': '92', 'miss': '92', 'attack_big': '92'},
+    'bow': {'charge': '92', 'attack': '92', 'miss': '92', 'attack_big': '92'},
+}
+
+
 def look_parts():
-    """The hero: the LOOK's paintings cut into parts (no weapon), and each painting's joints (with its painted fists)."""
-    picks = R.DEFAULT_PICKS[LOOK]
-    work = ART / f'hero_{LOOK}'
+    """The hero: the LOOK's paintings and the PAINTED ones cut into parts (no weapon), and each painting's joints (with
+    its painted fists)."""
+    work = [(LOOK, pose, pose, seed) for pose, seed in R.DEFAULT_PICKS[LOOK].items()]
+    work += [(kind, pose, f'{kind}_{pose}', seed) for kind, picks in PAINTED.items() for pose, seed in picks.items()]
     sprites, joints = {}, {}
-    for pose, seed in picks.items():
-        img = Image.open(work / f'{pose}_{seed}_cut.png').convert('RGBA')
-        j = R.joints_of(LOOK, pose)
+    for kind, pose, key, seed in work:
+        img = Image.open(ART / f'hero_{kind}' / f'{pose}_{seed}_cut.png').convert('RGBA')
+        j = R.joints_of(kind, pose)
         rgba, lab = R.cut(pose, img, j, R.REACH.get(LOOK, 420), drop_blades=True)
         j['l_fist'] = R.painted_fist(lab, j)
-        joints[pose] = j
+        joints[key] = j
         for name, (im, _pv) in R.part_sprites(pose, rgba, lab, j).items():
-            sprites[f'{name}_{pose}'] = im
+            sprites[f'{name}_{key}'] = im
     return sprites, joints
 
 
@@ -122,7 +133,7 @@ def moves_joints(kind):
     out = {}
     for pose in POSES[kind]:
         j = R.joints_of(kind, pose)
-        for k, v in POSE_TWEAKS.get((kind, pose), {}).items():
+        for k, v in ({} if pose in PAINTED.get(kind, {}) else POSE_TWEAKS.get((kind, pose), {})).items():   # (a painted pose: as painted)
             j[k] = np.array(v, float)
         j['l_fist'] = j['l_wrist'] + (j['l_wrist'] - j['l_elbow']) * 0.15
         out[pose] = j
@@ -237,7 +248,9 @@ def main():
     R.BONES = BONES   # Rig.clip builds the node tree from the module's bones
     for fam, (kind, paint, angles, far) in FAMILIES.items():
         moves = moves_joints(kind)
-        paint_of = {p: (p if kind == LOOK else 'idle' if paint == 'idle' else nearest_painting(moves[p], look)) for p in moves}
+        painted = PAINTED.get(kind, {})
+        paint_of = {p: (p if kind == LOOK else f'{kind}_{p}' if p in painted else 'idle' if paint == 'idle'
+                        else nearest_painting(moves[p], look)) for p in moves}
         rig = HeroRig(look, moves, angles, far, paint_of, available)
         rig.s = scale
         clips = R.make_clips(rig, moves)

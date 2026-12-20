@@ -104,6 +104,8 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
         l_oRep.f_Fail("the floor is " + m_strCurStage + ", expected " + m_oScenario.m_jScenarioExpect[toms::field::g_pszStage].get<std::string>());
     for (const std::string& l_strId : f_Strings(m_oScenario.m_jScenarioExpect, "inventoryHas"))
         if (std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strId) == m_oPl.m_vInv.end()) l_oRep.f_Fail("the inventory has no " + l_strId);
+    for (const std::string& l_strId : f_Strings(m_oScenario.m_jScenarioExpect, "inventoryLacks"))   // used up (a weapon built from items: Q221)
+        if (std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strId) != m_oPl.m_vInv.end()) l_oRep.f_Fail("the inventory still has " + l_strId);
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMissions) && m_oScenario.m_jScenarioExpect[toms::field::g_pszMissions].is_object())   // quest id -> its state (docs/gameplay/23 §7)
         for (auto l_oIt = m_oScenario.m_jScenarioExpect[toms::field::g_pszMissions].begin(); l_oIt != m_oScenario.m_jScenarioExpect[toms::field::g_pszMissions].end(); ++l_oIt) {
             auto l_itT = m_mapMissionTrackers.find(l_oIt.key());
