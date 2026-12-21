@@ -20,7 +20,8 @@
   and 10, a start on floor 6 after the first boss, a record, saves inside a climb, and the story map M01.
 - Smooth walls, a 45° camera, 8 directions; packs that chase and join as a row of fights; elites, chests, a treasure room,
   random events. All numbers are in `data/dungeon.json`; sliders in System > Debug: gameplay > Random maze.
-- Windows Release built. Changed-only: 41 of 478 passed (253 selected tests are switched off). Web and Android not built.
+- Windows Release built. Changed-only: 41 of 478 passed (253 selected tests are switched off). Web published as version 38 (`ea17d90`), checked in
+  Chrome: stairs, a reloaded save, a boss, the story's start. Android not built.
 - **Next:** the owner plays it; then D5 (balance by auto-play) and D6 (loot that grows), each on the owner's word.
 
 **The web's "Script error" fixed, weapons cost several items, staff and bow poses painted** (2026-12-21; [DAILY_2026-12-21.md](DAILY_2026-12-21.md)):
