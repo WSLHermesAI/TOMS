@@ -5,12 +5,12 @@
    "md5": "e83cc7726216f3de6afe0933b9bedf29"
   },
   "anim/hero_cast.anim": {
-   "bytes": 762541,
-   "md5": "0ce1b595bb588d5f3ebc8f4b3bab6425"
+   "bytes": 791726,
+   "md5": "ef85dba65ddf2c185c8482ae4362afe4"
   },
   "anim/hero_shoot.anim": {
-   "bytes": 762760,
-   "md5": "ac6edc578e18e15644fdd399b78512e5"
+   "bytes": 791409,
+   "md5": "f1d152e0ba469e241029ae5202e6ed79"
   },
   "anim/hero_swing.anim": {
    "bytes": 793544,
@@ -177,20 +177,20 @@
    "md5": "bf2f4ac41a7f8379829c966b64e50fd4"
   },
   "atlas/hero.astc6x6.ktxz": {
-   "bytes": 292490,
-   "md5": "ca2f806fb2ddc33e35c908f648a3d48a"
+   "bytes": 723493,
+   "md5": "cacf6e0c7c3a6e5dba29b149534d3dde"
   },
   "atlas/hero.astc8x8.ktxz": {
-   "bytes": 172584,
-   "md5": "530c63664c9446d8de4b9e2ecdf477f8"
+   "bytes": 421317,
+   "md5": "8986a8bc950a5c84f8805b4d79978204"
   },
   "atlas/hero.atlas": {
-   "bytes": 3264,
-   "md5": "3b92aadc401043385b56abc963f3de42"
+   "bytes": 8032,
+   "md5": "6583747c4700edc981729b438aa28487"
   },
   "atlas/hero.webp": {
-   "bytes": 448064,
-   "md5": "4ae150d01a399de3876de86c29ed8a43"
+   "bytes": 1086564,
+   "md5": "43b299e75f9eaddc019295c798afbae2"
   },
   "atlas/monster_astrowl.astc6x6.ktxz": {
    "bytes": 104756,
@@ -1770,5 +1770,5 @@
    "atlas/weapon_war_hammer.webp": "atlas/weapon_war_hammer.astc8x8.ktxz"
   }
  },
- "version": 36
+ "version": 37
 }
