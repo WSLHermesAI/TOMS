@@ -18,10 +18,10 @@ body { z-index: 50; }
 #unlock .question { color: #fff3ba; }
 #unlock-ok { position: absolute; right: 24px; bottom: 20px; width: 120px; }
 
-/* the notice sits at the bottom of the screen, a message window over the game, which stays in view: no dim (the owner,
-   2026-12-19); the clear layer still holds the clicks until OK. It grows upward with its lines (announce.h). */
+/* the notice in the middle of the window too (the owner, 2026-12-21: "all popup dialog should render in the center"), as
+   tall as its lines (announce.h); no dim, the game stays in view around it; the clear layer holds the clicks until OK. */
 #notice-dim { background-color: #00000000; }
-#notice { left: 6%; width: 88%; bottom: 16px; min-height: 84px; padding: 20px 30px 64px 30px; box-sizing: border-box; }
+#notice { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 88%; max-width: 660px; min-height: 160px; padding: 20px 30px 64px 30px; box-sizing: border-box; }
 #notice .question { position: relative; left: 0px; right: 0px; top: 0px; color: #fff3ba; }
 #notice .body { position: relative; left: 0px; right: 0px; top: 0px; margin-top: 18px; white-space: pre-line; line-height: 28px; }
 #notice-ok { position: absolute; right: 24px; bottom: 14px; width: 140px; }
@@ -36,7 +36,7 @@ body.phone #stairs .answers { left: 70px; bottom: 36px; }
 body.phone #stairs .answers .btn { width: 210px; margin-right: 40px; }
 body.phone #unlock { margin-left: -340px; margin-top: -150px; width: 680px; height: 300px; }
 body.phone #unlock-ok { right: 36px; bottom: 32px; width: 200px; }
-body.phone #notice { left: 3%; width: 94%; bottom: 24px; min-height: 150px; padding: 32px 44px 108px 44px; }
+body.phone #notice { width: 94%; max-width: 900px; min-height: 260px; padding: 32px 44px 108px 44px; }
 body.phone #notice .question { left: 0px; right: 0px; top: 0px; }
 body.phone #notice .body { left: 0px; right: 0px; top: 0px; margin-top: 28px; line-height: 44px; }
 body.phone #notice-ok { right: 36px; bottom: 24px; width: 220px; }

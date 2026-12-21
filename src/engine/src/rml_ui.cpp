@@ -110,6 +110,7 @@ public:
         float l_arrP[4] = {1, 0, 0, 0};
 #endif
         l_arrP[1] = m_setBorrowed.count(l_u64Texture) ? 1.0f : 0.0f;   // straight alpha: fs_rml premultiplies it
+        l_arrP[2] = m_setGlyphPages.count(l_u64Texture) ? 1.0f : 0.0f;   // one byte a pixel, how much is covered
         bgfx::setUniform(m_oParams, l_arrP);
         if (m_bScissorOn) {
             // RmlUi gives the region in UI pixels; bgfx wants backbuffer pixels.
@@ -129,6 +130,7 @@ public:
     // Textures borrowed from the map renderer (shared_textures.h): never destroyed here, and drawn
     // with u_rmlParams.y = 1 because their alpha is straight.
     std::set<Rml::TextureHandle> m_setBorrowed;
+    std::set<Rml::TextureHandle> m_setGlyphPages;   // the web's text textures (rml_canvas_font.h), theirs to destroy
     int m_iLentVersion = 0;   // lentTexturesVersion() when `borrowed` was last valid
 
     Rml::TextureHandle LoadTexture(Rml::Vector2i& l_oDimensions, const Rml::String& l_strSource) override {
@@ -172,6 +174,7 @@ public:
     }
     void ReleaseTexture(Rml::TextureHandle l_u64Texture) override {
         if (m_setBorrowed.erase(l_u64Texture)) return;   // the map renderer owns it
+        if (m_setGlyphPages.count(l_u64Texture)) return;   // the web's font engine owns it
         if (l_u64Texture) bgfx::destroy(bgfx::TextureHandle{(uint16_t)(l_u64Texture - 1)});
     }
 
@@ -351,6 +354,7 @@ bool cRmlUi::f_Init(int l_iDesignW, int l_iDesignH, const std::string& l_strDefa
     Rml::SetFileInterface(&m_upImpl->m_oFile);   // APK entries on Android, the in-memory sprite sheet everywhere
 #ifdef __EMSCRIPTEN__
     (void)l_strDefaultFont;                                  // no font files on the web
+    m_upImpl->m_oCanvasFont.f_SetPageHandles(&m_upImpl->m_oRender.m_setGlyphPages);
     Rml::SetFontEngineInterface(&m_upImpl->m_oCanvasFont);
 #endif
     if (!Rml::Initialise()) { l_strError = "RmlUi: Rml::Initialise failed"; m_upImpl->m_oRender.f_Destroy(); m_upImpl.reset(); return false; }
@@ -440,6 +444,9 @@ void cRmlUi::f_Update(double l_dTimeSeconds) {
         m_upImpl->m_oRender.m_setBorrowed.clear();
         m_upImpl->m_oRender.m_iLentVersion = f_LentTexturesVersion();
     }
+#ifdef __EMSCRIPTEN__
+    m_upImpl->m_oCanvasFont.f_BeginFrame();   // too many characters drawn: dropped now, between two frames
+#endif
     m_upImpl->m_oSystem.m_dNow = l_dTimeSeconds;
     m_upImpl->m_pContext->Update();
 }

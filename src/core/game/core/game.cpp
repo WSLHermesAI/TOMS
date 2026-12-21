@@ -312,7 +312,8 @@ void cGame::f_Update(int l_iDtMs) {
     if (m_oShop.m_iToastTimer > 0) { m_oShop.m_iToastTimer -= l_iDtMs; if (m_oShop.m_iToastTimer < 0) m_oShop.m_iToastTimer = 0; }
     if (m_oShop.m_iShakeTimer > 0) { m_oShop.m_iShakeTimer -= l_iDtMs; if (m_oShop.m_iShakeTimer < 0) m_oShop.m_iShakeTimer = 0; }
     // Milestone 5: notification toasts tick down and expire.
-    for (auto& l_pairN : m_vNotifications) l_pairN.second -= l_iDtMs;
+    if (!m_oOverlays.f_NewsOpen())   // the passing lines wait, unseen, for a news dialog's OK
+        for (auto& l_pairN : m_vNotifications) l_pairN.second -= l_iDtMs;
     m_vNotifications.erase(
         std::remove_if(m_vNotifications.begin(), m_vNotifications.end(),
                         [](const std::pair<std::string,int>& l_pairN) { return l_pairN.second <= 0; }),

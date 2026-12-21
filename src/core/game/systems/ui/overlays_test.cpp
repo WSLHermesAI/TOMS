@@ -42,6 +42,11 @@ int main() {
 
     l_oDlg.m_bInDialogue = true;
     CHECK(l_oO.f_ModalActive(), "a dialogue");
+    CHECK(l_oO.f_TalkShown() && !l_oO.f_NewsOpen(), "the talk shows with no news dialog open");
+    l_oTravel.m_vNotices.push_back({"Got", "Iron key"});
+    CHECK(l_oO.f_NewsOpen() && !l_oO.f_TalkShown() && l_oO.f_ModalActive(), "news first: the talk waits for its OK");
+    l_oTravel.m_vNotices.clear();
+    CHECK(l_oO.f_TalkShown(), "after OK the talk shows");
     l_oDlg.m_bInDialogue = false;
 
     l_oShop.m_bStoreOpen = true;

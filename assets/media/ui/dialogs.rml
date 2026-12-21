@@ -5,7 +5,7 @@
     <link type="text/rcss" href="dialogs.rcss"/>
 </head>
 <!-- Small yes/no and OK popups: "go up/down the stairs?" (stairs.*), "the store is open!"
-     (store.unlocked_*), and the OK notices such as "Stairs unlocked" (notice.*). -->
+     (store.unlocked_*), and the OK notices such as "Stairs unlocked" (notice.*). All in the middle of the window. -->
 <body data-model="game">
     <div data-if="stairs.visible">
         <div class="fill" id="stairs-dim"></div>

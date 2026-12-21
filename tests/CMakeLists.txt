@@ -37,6 +37,7 @@ set(TOMS_UNIT_TESTS
     engine/safe_timer_test          engine/tween_test              engine/timed_hits_test
     engine/canvas_test              engine/image_decode_test
     engine/md5_test                 engine/downloads_test   # the web's downloads (docs/engine/26)
+    engine/glyph_atlas_test   # the web's text textures (docs/gameplay/01 Fonts)
     engine/perf_window_test   # the performance checker's window (docs/engine/25)
     game/core/atlas_sprites_test   game/core/res_keys_test   game/core/fog_seen_test   game/core/view_cull_test
     game/save/save_test   game/save/graphics_options_test

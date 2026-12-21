@@ -106,15 +106,18 @@ Game::uiEvent(name, arg)         calls the same Game functions the keyboard uses
 
 兩種版本取得文字的方式不同。
 
-**Web：由瀏覽器繪製文字。** Web 版中沒有字型檔，也沒有 FreeType。`rml_canvas_font.cpp` 是
-在 HTML canvas 上實作的 RmlUi 字型引擎：寬度來自 `measureText()`，每個不同的字串用
-`fillText()` *整串*畫進一個小的快取貼圖。因為畫的是整串字串，瀏覽器能處理所有
-逐字形渲染做不到的事：
-- 阿拉伯文和波斯文的字母連寫，以及由右至左的段落；
-- 印度系文字和泰文的字形組合；
-- 依語言不同的 CJK 字形變體；
-- emoji；
-- 任何字元的字型後備。
+**Web：由瀏覽器繪製文字。** Web 版中沒有字型檔，也沒有 FreeType。`rml_canvas_font.cpp` 是在 HTML canvas 上實作的 RmlUi
+字型引擎：
+- **每個字只畫一次**：同一種字型和大小，用 `fillText()` 畫進共用的 1024x1024 貼圖頁（字形圖集：
+  `src/core/engine/glyph_atlas.h`、`unit.glyph_atlas_test`）。一段文字是每個字一個四邊形。已經有的字不會再畫、再存。
+- **每個像素 1 byte**（字蓋住多少；`fs_rml.sc` 的 `u_rmlParams.z`）：顏色用文字自己的。
+- **每個字的位置**來自 `measureText()` 量到目前為止的文字，所以英文字距和中文標點都在瀏覽器會放的位置。
+- **字形會隨前後的字改變的文字**（阿拉伯文、希伯來文、泰文、印度系文字）和由右至左的文字，整行畫進同樣的貼圖頁，連寫和
+  組合由瀏覽器處理。
+- 瀏覽器也會依語言選 CJK 字形變體，缺字時用後備字型。emoji 只有文字的單一顏色。
+
+貼圖頁超過約 32 MB 時，全部的字都丟掉，再重畫畫面上的字。這只會在**兩個畫格之間**進行（`f_BeginFrame`）：以前在產生兩行
+文字的途中丟掉，第一行的貼圖就不見了，頁面會停在「Script error」（2026-12-21）。
 
 字串以螢幕真正的像素密度繪製，所以在手機上文字依然清晰。字型就是裝置上
 有的字型，依 `text.json` 中該語言的 `web_font` CSS 清單挑選：

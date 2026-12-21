@@ -141,9 +141,9 @@ void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK)
     if (f_KeyPressed(l_oIn, eKey::F1) && l_oG.f_DebugOn(toms::field::g_pszF1DebugWindow)) m_bShowDebugOverlay = !m_bShowDebugOverlay;
     if (f_KeyPressed(l_oIn, eKey::F2) && l_oG.f_DebugOn(toms::field::g_pszF2StylingSpike)) m_bShowStylingSpike = !m_bShowStylingSpike;
     if (l_oK.m_bEsc) {
-        if (l_oG.f_MiniGameOpen()) l_oG.f_CloseMiniGame();
-        else if (l_oG.f_EndingActive()) l_oG.f_DismissEndingScreen();
-        else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
+        if (l_oG.f_EndingActive()) l_oG.f_DismissEndingScreen();
+        else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();   // (a mini-game opened with it waits)
+        else if (l_oG.f_MiniGameOpen()) l_oG.f_CloseMiniGame();
         else if (l_oG.f_StoreModal()) l_oG.f_StoreKey(27);
         else if (l_oG.f_StairsConfirmOpen()) l_oG.f_CancelStageTransition();
         else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
@@ -189,7 +189,7 @@ void cGameSession::f_KeysWalk(const sInputState& l_oIn) {
 // The talk's choices (up / down), "press any key" after a win, and Enter / Space: what it means on the screen now
 void cGameSession::f_KeysConfirm(const sFrameKeys& l_oK) {
     cGame& l_oG = *m_upGame;
-    if (l_oG.f_InDialogueFlag()) {
+    if (l_oG.f_InDialogueFlag() && !l_oG.f_NoticeOpen()) {
         if (l_oK.m_bUp)   l_oG.f_DlgMoveSel(-1);
         if (l_oK.m_bDown) l_oG.f_DlgMoveSel(1);
     }

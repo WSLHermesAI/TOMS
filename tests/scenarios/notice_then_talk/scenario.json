@@ -1,0 +1,8 @@
+{
+  "_comment": "A news dialog comes first, alone in the middle; the talk opened with it shows after its OK (the owner, 2026-12-21; overlays.h f_TalkShown): stepping onto F04's hungry soldier queues the event's words and opens the scene c1_soldier. OK at 45, then the talk shows.",
+  "scene": "stage",
+  "stage": "F04",
+  "player": { "x": 7, "y": 8 },
+  "test": { "frames": 70, "keys": "right@10", "acts": "notice_ok:0@45" },
+  "expect": { "scene": "dialogue" }
+}

@@ -110,14 +110,21 @@ warning; the debugger shows which.
 The two builds get their text differently.
 
 **Web: the browser draws the text.** No font file and no FreeType are in the web build. `rml_canvas_font.cpp` is
-RmlUi's font engine on an HTML canvas: widths come from `measureText()`, and every distinct string is drawn *whole*
-with `fillText()` into a small cached texture. Because whole strings are drawn, the browser handles everything that
-per-glyph rendering can't:
-- Arabic and Persian letter joining, and right-to-left runs;
-- Indic and Thai shaping;
-- CJK variants per language;
-- emoji;
-- font fallback for any character.
+RmlUi's font engine on an HTML canvas:
+- **Each character is drawn once** per font and size, with `fillText()`, into a shared texture page of 1024x1024 (a glyph
+  atlas: `src/core/engine/glyph_atlas.h`, `unit.glyph_atlas_test`). A text is one quad per character. A character that is
+  there already is not drawn or stored again.
+- **One byte a pixel** (how much of it the character covers; `u_rmlParams.z` in `fs_rml.sc`): the colour is the text's.
+- **Each character's place** comes from `measureText()` of the text so far, so kerning and Chinese punctuation sit where
+  the browser would put them.
+- **Scripts whose letters change with their neighbours** (Arabic, Hebrew, Thai, the Indic scripts) and right-to-left text
+  are drawn a whole line at a time into the same pages. The browser does their joining and shaping.
+- The browser also picks the CJK variants per language, and a fallback font for any character it lacks. An emoji is drawn
+  in the text's one colour.
+
+Over about 32 MB of pages, all characters are dropped and those on show drawn again. That happens only **between two
+frames** (`f_BeginFrame`). Dropped while a text of two lines was being built, the first line lost its texture and the page
+stopped with "Script error" (2026-12-21).
 
 Strings are drawn at the screen's real pixel density, so text stays sharp on phones. The fonts are whatever the device
 has, picked by the language's `web_font` CSS list in `text.json`:

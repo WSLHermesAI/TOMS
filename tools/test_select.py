@@ -183,6 +183,8 @@ RULES = [
     # the web's files downloaded when needed (docs/engine/26): the file plan, the download layer, the gate; on Windows
     (['tools/web/file_plan*', 'tools/web/web_parts.json', 'tests/stream/*'], named('tools.file_plan', 'stream.*'),
      "the web's file plan (docs/engine/26 §3): its test and the stream tests (the game from the core only)"),
+    (['src/core/engine/glyph_atlas*'], named('unit.glyph_atlas_test'),
+     "the web's text textures, each character once (docs/gameplay/01 Fonts): its unit test"),
     (['src/core/engine/downloads*', 'src/core/engine/md5*'], named('unit.md5_test', 'unit.downloads_test', 'stream.*'),
      'the download layer and its md5 (docs/engine/26 §4.1): their unit tests and the stream tests'),
     (['src/core/game/core/game_downloads.cpp'], named('stream.*', 'scenario.save_load'),
@@ -373,7 +375,7 @@ RULES = [
     (['src/core/game/core/map_objects*', 'src/core/game/core/game_input.cpp', 'src/core/game/systems/floor/floor_rules*', 'tests/scenarios/walk_bump_*'],
      named('scenario.walk_bump_npc', 'scenario.walk_bump_monster'),
      'walking into an NPC or a monster: it talks or fights, the hero stays on his own tile (the owner, 2026-12-07)'),
-    (['src/core/game/systems/ui/overlays*'], named('unit.overlays_test'), 'what is open over the world (docs/project/14 §9): its unit test'),
+    (['src/core/game/systems/ui/overlays*', 'assets/media/ui/dialogs.*', 'assets/media/ui/dialogue.*', 'tests/scenarios/notice_then_talk/*'], named('unit.overlays_test', 'scenario.notice_then_talk'), 'what is open over the world (docs/project/14 §9): its unit test'),
     (['src/core/game/systems/floor/hero_mover*', 'src/core/game/core/game_input.cpp', 'src/core/game/systems/floor/floor_rules*', 'tests/scenarios/walk_numpad/*'],
      named('unit.hero_mover_test', 'scenario.walk_numpad', 'scenario.walk_pad_hold', 'scenario.walk_first_person',
            'scenario.walk_bump_npc', 'scenario.walk_bump_monster', 'scenario.walk_3d'),

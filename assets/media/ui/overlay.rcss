@@ -16,7 +16,7 @@ body { z-index: 90; pointer-events: none; }
 /* the web's download box (docs/engine/26 §4.2): over a dark screen, in the middle */
 #load { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #0b0d14; pointer-events: auto; }
 #load-panel {
-    position: absolute; left: 212px; right: 212px; top: 300px; padding: 24px 32px;
+    position: absolute; left: 212px; right: 212px; top: 50%; transform: translateY(-50%); padding: 24px 32px;
     background-color: #2b3042f2; border-radius: 8px; text-align: center;
 }
 #load-title { font-size: 26px; color: #fff6c2; }

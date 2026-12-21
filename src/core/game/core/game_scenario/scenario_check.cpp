@@ -58,7 +58,7 @@ void cGame::f_CheckScene(toms::sScenarioReport& l_oRep, const std::string& l_str
     else if (l_strScene == toms::scene::g_pszBattle) l_bShowing = m_oCs.m_bActive;
     else if (l_strScene == toms::scene::g_pszBattleWon) l_bShowing = m_oCs.m_bWon;
     else if (l_strScene == "arena") l_bShowing = m_oArena.m_bOn && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0);
-    else if (l_strScene == "dialogue" || l_strScene == toms::scene::g_pszTalk || l_strScene == "weaponTrial") l_bShowing = m_oDlg.m_bInDialogue;
+    else if (l_strScene == "dialogue" || l_strScene == toms::scene::g_pszTalk || l_strScene == "weaponTrial") l_bShowing = m_oOverlays.f_TalkShown();
     else if (l_strScene == "miniGame") l_bShowing = m_oMiniGame.m_bOpen;
     else if (l_strScene == "store") l_bShowing = m_oShop.m_bStoreOpen;
     else if (l_strScene == "menu") l_bShowing = m_oMenuState.m_bInGameMenuOpen;

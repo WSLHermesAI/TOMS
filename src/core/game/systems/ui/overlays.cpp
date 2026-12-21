@@ -11,7 +11,11 @@
 #include "tower_state.h"
 #include "travel_state.h"
 
-bool toms::cOverlays::f_ModalActive() const { return m_oCs.m_bActive || m_oCs.m_bWon || m_oMiniGame.m_bOpen || m_oDlg.m_bInDialogue || m_oShop.m_bStoreOpen || m_oShop.m_bStoreUnlockDlg || m_oTravel.m_bStageSelectOpen || m_oTravel.m_bStairsConfirmOpen || m_oTitle.f_IsOpen() || m_oMenuState.m_bInGameMenuOpen || f_EndingActive() || !m_oTravel.m_vNotices.empty() || f_MainModal(); }
+bool toms::cOverlays::f_ModalActive() const { return m_oCs.m_bActive || m_oCs.m_bWon || m_oMiniGame.m_bOpen || m_oDlg.m_bInDialogue || m_oShop.m_bStoreOpen || m_oShop.m_bStoreUnlockDlg || m_oTravel.m_bStageSelectOpen || m_oTravel.m_bStairsConfirmOpen || m_oTitle.f_IsOpen() || m_oMenuState.m_bInGameMenuOpen || f_EndingActive() || f_NewsOpen() || f_MainModal(); }
+
+bool toms::cOverlays::f_NewsOpen() const { return !m_oTravel.m_vNotices.empty(); }
+
+bool toms::cOverlays::f_TalkShown() const { return m_oDlg.m_bInDialogue && !f_NewsOpen(); }
 
 bool toms::cOverlays::f_StoreModal() const { return m_oShop.m_bStoreOpen || m_oShop.m_bStoreUnlockDlg; }
 

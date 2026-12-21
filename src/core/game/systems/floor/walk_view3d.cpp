@@ -300,7 +300,7 @@ void toms::cWalkView3D::f_DrawWalk3DStairPointer() {
 bool toms::cWalkView3D::f_WalkSceneShown() const {
     if (m_oTitle.f_IsOpen() || m_oOverlays.f_EndingActive() || m_oOverlays.f_StoreModal()) return false;
     if ((m_iHideMask & 1) == 0 && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0)) return false;
-    if ((m_iHideMask & 2) == 0 && m_oDlg.m_bInDialogue) return false;
+    if ((m_iHideMask & 2) == 0 && m_oOverlays.f_TalkShown()) return false;
     return true;
 }
 

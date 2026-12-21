@@ -111,11 +111,12 @@ the screen for a few seconds and were easy to miss.
 - **Still a passing line:** small feedback, such as a stat +1, "not enough gold", a locked door or chest, an item given
   away, the spring, level up, and what a chapter gives at its start.
 - **The door keys** (yellow, blue, red) say nothing: a tower has many, and the HUD counts them.
-- Lines with the same title at the same moment join one dialog, a line each (at most 8). The dialog grows with its lines
-  and sits **at the bottom of the screen** (the owner, 2026-12-19: "not render in the center it block the game"): a
-  message window across the width, the game above it in full view, with no dim; a clear layer still holds the clicks
-  until OK. Dialogs come one after another: after a boss, for example, "Learned!", then "Progress", then the
-  chest's dialog.
+- Lines with the same title at the same moment join one dialog, a line each (at most 8). The dialog is as tall
+  as its lines and sits **in the middle of the screen**, like every popup (the owner, 2026-12-21; it was at the bottom
+  from 2026-12-19). No dim: the game stays in view around it, and a clear layer holds the clicks until OK.
+- **One at a time:** a talk, a mini-game, a yes/no box or the store's "open" box that comes with a dialog waits until its
+  OK, and so do the passing lines (`cOverlays::f_NewsOpen`, `f_TalkShown`; the scenario `notice_then_talk`).
+  Dialogs come one after another: after a boss, for example, "Learned!", then "Progress", then the chest's dialog.
 - A system asks for one on the game's bus (`toms::sAnnounce{title, line}`, `game_events.h`). The game queues it
   (`toms::f_Announce`, `systems/ui/announce.h`; unit test `unit.announce_test`). Auto-play closes it with Enter, like a
   player.

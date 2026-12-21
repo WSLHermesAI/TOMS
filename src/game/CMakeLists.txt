@@ -19,6 +19,7 @@ add_library(toms_core STATIC
     ${L_ENGINE}/image_decode.cpp   # PNG/JPG (stb_image) and WebP (libwebp: the web build's atlas pages)
     ${L_ENGINE}/bitmap_font.cpp   # picture fonts: FontText (docs/engine/09_FONT_TOOL.md)
     ${L_ENGINE}/resource.cpp ${L_ENGINE}/resource_types.cpp ${L_ENGINE}/render_object.cpp   # docs/engine/12_RESOURCE_MANAGER.md
+    ${L_ENGINE}/glyph_atlas.cpp   # the web's text textures: each character once (docs/gameplay/01_RMLUI.md, Fonts)
     ${L_ENGINE}/md5.cpp ${L_ENGINE}/downloads.cpp   # the web's files downloaded when needed (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md)
     ${L_GAME}/core/game.cpp ${L_GAME}/core/game_assets.cpp
     ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp

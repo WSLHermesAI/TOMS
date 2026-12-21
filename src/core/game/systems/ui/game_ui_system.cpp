@@ -172,27 +172,28 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
     // Which scene is up -- the same precedence Game::draw() uses for the world.
     const bool l_bShowStore = m_oOverlays.f_StoreModal();
     const bool l_bShowBattle = !l_bShowStore && (m_iHideMask & 1) == 0 && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0);
-    const bool l_bShowTalk = !l_bShowStore && !l_bShowBattle && (m_iHideMask & 2) == 0 && m_oDlg.m_bInDialogue;
+    const bool l_bShowTalk = !l_bShowStore && !l_bShowBattle && (m_iHideMask & 2) == 0 && m_oOverlays.f_TalkShown();   // (after a news dialog's OK)
+    const bool l_bNews = m_oOverlays.f_NewsOpen();   // alone in the middle: the other boxes wait for its OK
     const bool l_bShowWalk = !l_bShowStore && !l_bShowBattle && !l_bShowTalk;
 
     f_FillMainUi(l_oU.m_oMain);   // the main screen, a climb's tally, the no-stamina box (docs/gameplay/27 §6)
     if (l_bShowWalk) {
         m_upScreensUi->f_Hud(l_oU.m_oHud);
-        if (m_oTravel.m_bStairsConfirmOpen) m_upScreensUi->f_Stairs(l_oU.m_oStairs);
+        if (m_oTravel.m_bStairsConfirmOpen && !l_bNews) m_upScreensUi->f_Stairs(l_oU.m_oStairs);
         if (m_oMenuState.m_bInGameMenuOpen) m_upPlayerMenu->f_Build(l_oU);
         if (m_oTravel.m_bStageSelectOpen) m_upScreensUi->f_StageSelect(l_oU.m_oStageSelect);
     }
     if (l_bShowBattle) m_upBattleUi->f_Build(l_oU.m_oBattle);
-    if (m_oMiniGame.m_bOpen) m_upScreensUi->f_MiniGame(l_oU.m_oMinigame);
+    if (m_oMiniGame.m_bOpen && !l_bNews) m_upScreensUi->f_MiniGame(l_oU.m_oMinigame);
     if (l_bShowTalk) m_upScreensUi->f_Dialogue(l_oU.m_oDialogue);
     if (m_oShop.m_bStoreOpen) m_upScreensUi->f_Store(l_oU.m_oStore);
-    if (!m_oTravel.m_vNotices.empty()) {
+    if (l_bNews) {
         l_oU.m_oNotice.m_bVisible = true;
         l_oU.m_oNotice.m_strTitle = m_oTravel.m_vNotices.front().m_strTitle;
         l_oU.m_oNotice.m_strBody = m_oTravel.m_vNotices.front().m_strBody;
         l_oU.m_oNotice.m_strOk = m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszOk);
     }
-    if (m_oShop.m_bStoreUnlockDlg) {
+    if (m_oShop.m_bStoreUnlockDlg && !l_bNews) {
         l_oU.m_oStore.m_bUnlockedDialog = true;
         l_oU.m_oStore.m_strUnlockedTitle = m_oLocale.f_Tr(toms::STORE_TEXT::g_pszUnlockedTitle);
         l_oU.m_oStore.m_strUnlockedBody = m_oLocale.f_Tr(toms::STORE_TEXT::g_pszUnlockedBody);
@@ -203,8 +204,8 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
     l_oU.m_oOverlay.m_bToast = m_oShop.m_iToastTimer > 0 && !m_oShop.m_strToastMsg.empty();
     l_oU.m_oOverlay.m_strToastText = m_oShop.m_strToastMsg;
     // The pick-up / level-up / event lines wait while the player menu is open: they would cover its
-    // right side (they still time out).
-    if (!m_oMenuState.m_bInGameMenuOpen)
+    // right side (they still time out). They wait for a news dialog too, their time held (f_Update).
+    if (!m_oMenuState.m_bInGameMenuOpen && !l_bNews)
         for (const auto& l_pairN : m_vNotifications) l_oU.m_oOverlay.m_vNotifications.push_back(l_pairN.first);
     // the web: a floor or battle waiting for its files (docs/engine/26 §4.2): only the box, every other screen hidden
     if (m_oFileGate.f_GateShown()) {

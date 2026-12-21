@@ -38,6 +38,10 @@ public:
     bool f_EndingActive() const;
     bool f_MainOpen() const;
     bool f_MainModal() const;
+    // A news dialog (announce.h) comes first, alone: a talk, a mini-game, a yes/no box or the store's "open!" box opened
+    // with it waits, unseen, until its OK (the owner, 2026-12-21: "show talking UI after click confirm").
+    bool f_NewsOpen() const;
+    bool f_TalkShown() const;
 
 };
 
