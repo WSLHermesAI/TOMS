@@ -20,13 +20,13 @@
   two-line text was being built; now only between two frames. Both web builds rebuilt and checked in Chrome.
 - **Web glyph atlas:** each character is drawn once per font and size and reused, one byte a pixel (docs/gameplay/01
   Fonts). The F02 talk takes 9.7 MB of text at 4.95x, before over 48 MB. Windows changed-only: 21 of 461 passed.
-  The published page still has the error until it is published again.
+  Published as version 37 (`4fa8a42`).
 - **Dialogs:** every popup is in the middle of the game, and a talk or mini-game that comes with a news dialog waits for
-  its OK (docs/gameplay/12 §4.2). Windows changed-only: 24 of 462 passed. Not in the web builds yet.
+  its OK (docs/gameplay/12 §4.2). Windows changed-only: 24 of 462 passed. In the published page too.
 - **Q221:** a store-built weapon costs gold, its hunted material and two kinds of ordinary drops (docs/gameplay/37 §1).
 - The staff's and the bow's charge, attack, miss and big attack are painted for the one hero (docs/engine/20 §6).
 - Windows, Q221 and the poses: changed-only, 32 of 460 passed; committed and pushed (`5474e88`).
-- **Next:** build and publish the web page when asked, Q222 after the owner's test.
+- **Next:** Q222 after the owner's test.
 
 **A GDD wiki, the trial's three weapons, weapons ×0.45, one hero with the weapons apart, smooth animation** (2026-12-20; [DAILY_2026-12-20.md](DAILY_2026-12-20.md)):
 - `docs/gdd/` is a local HTML wiki (zh/en) built from the data by `tools/gdd/make_gdd.py` (`data.gdd_up_to_date`).
