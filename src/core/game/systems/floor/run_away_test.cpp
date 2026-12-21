@@ -182,6 +182,54 @@ int main() {
         CHECK(l_iRestMs >= 600 - 32, "for restMs (" + std::to_string(l_iRestMs) + " ms)");
     }
 
+    // ---- a chaser: comes for him once he is near, starts the fight beside him, gives up when he is far off ----
+    {
+        const auto l_mapB = toms::f_RunAwayBehaviorsFromJson(nlohmann::json::parse(R"({"behaviors": {"pack": {"type": "chase", "areaRadius": 1, "pauseMs": 5000,
+            "chaseWithin": 5, "chaseStepMs": 200, "giveUpBeyond": 7, "restMs": 800}}})"));
+        CHECK(l_mapB.size() == 1 && l_mapB.at("pack").m_iFleeWithin == 0 && l_mapB.at("pack").m_iChaseWithin == 5 && l_mapB.at("pack").m_iGiveUpBeyond == 7, "a \"chase\" behaviour read");
+        const toms::sRunAwayParams l_oC = l_mapB.at("pack");
+        struct sEight : sMaze { using sMaze::sMaze; bool f_EightWay() const override { return true; } } l_oM(g_vRoom);
+        toms::cRunAway l_oR(10, 1, l_oC, 5u);
+        l_oM.m_iPx = 3; l_oM.m_iPy = 1;   // 7 steps off: not near enough to notice him
+        for (int l_iMs = 0; l_iMs < 3000; l_iMs += 16) l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy);
+        CHECK(l_oR.f_Mode() != toms::cRunAway::eMode::Chase && !l_oR.f_Reached(), "7 steps away: it does not come");
+        l_oM.m_iPx = l_oR.f_X() - 4; l_oM.m_iPy = l_oR.f_Y() + 4;   // 4 slanted steps
+        const int l_iSteps = l_oR.f_Steps();
+        int l_iMs = 0;
+        while (l_iMs < 3000 && !l_oR.f_Reached()) { l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy); l_iMs += 16; }
+        CHECK(l_oR.f_Reached() && l_oR.f_Mode() == toms::cRunAway::eMode::Chase, "4 steps away: it comes and reaches him");
+        CHECK(l_oR.f_Steps() - l_iSteps == 3, "slanted, the straight way: " + std::to_string(l_oR.f_Steps() - l_iSteps) + " steps");
+        CHECK(l_iMs >= 600 && l_iMs < 900, "at chaseStepMs a step: " + std::to_string(l_iMs) + " ms");
+        l_oR.f_LetGo();
+        bool l_bAgain = false;
+        for (int l_iT = 0; l_iT < 700; l_iT += 16) { l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy); l_bAgain = l_bAgain || l_oR.f_Reached(); }
+        CHECK(!l_bAgain, "let go: it leaves him alone for restMs");
+        for (int l_iT = 0; l_iT < 6000 && !l_oR.f_Reached(); l_iT += 16) l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy);
+        CHECK(l_oR.f_Reached(), "then it comes again");
+        l_oM.m_iPx = l_oR.f_X() + 8; l_oM.m_iPy = l_oR.f_Y();   // far off at once
+        l_oR.f_Update(16, l_oM, l_oM.m_iPx, l_oM.m_iPy);
+        CHECK(!l_oR.f_Reached() && l_oR.f_Mode() == toms::cRunAway::eMode::Pause, "more than giveUpBeyond away: it gives up");
+    }
+    // ---- a wall between: the steps on foot count, not the distance; no corner is cut ----
+    {
+        struct sEight : sMaze { using sMaze::sMaze; bool f_EightWay() const override { return true; } } l_oM({
+            "#########",
+            "#...#...#",
+            "#...#...#",
+            "#...#...#",
+            "#.......#",
+            "#########"});
+        const std::vector<int> l_vD = toms::cRunAway::f_StepsFrom(l_oM, 3, 1), l_vNear = toms::cRunAway::f_StepsFrom(l_oM, 3, 1, 4);
+        CHECK(l_vD[1 * 9 + 5] == 8, "round the wall, no corner cut: " + std::to_string(l_vD[1 * 9 + 5]) + " steps");
+        CHECK(l_vNear[1 * 9 + 5] == -1 && l_vNear[4 * 9 + 3] == 3, "looked at within 4 steps only");
+        toms::sRunAwayParams l_oC;
+        l_oC.m_iFleeWithin = 0; l_oC.m_iChaseWithin = 5;
+        l_oM.m_iPx = 3; l_oM.m_iPy = 1;
+        toms::cRunAway l_oR(5, 1, l_oC, 3u);
+        l_oR.f_Update(16, l_oM, 3, 1);
+        CHECK(l_oR.f_Mode() != toms::cRunAway::eMode::Chase, "behind the wall it does not come for him");
+    }
+
     // ---- the same seed walks the same way (a floor reloaded, a test) ----
     {
         sMaze l_oM(g_vRoom);

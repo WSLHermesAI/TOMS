@@ -1,0 +1,7 @@
+{
+  "_comment": "A boss's floor of the dungeon tower (docs/gameplay/38 §5): its way up is locked while the boss stands (takeStairs does nothing); its sequence won (each fight at once), the way up opens and the next climb may start on floor 6.",
+  "scene": "climb",
+  "climb": { "chapter": "d_01", "seed": 5, "floor": "D05", "at": [40, 53] },
+  "test": { "frames": 700, "keys": "right@20", "acts": "takeStairs:1@10,winFight@160,winFight@290,winFight@420,winFight@550" },
+  "expect": { "stage": "D05", "stairUpLocked": false, "flags": ["tower.cleared.d_boss_05"] }
+}

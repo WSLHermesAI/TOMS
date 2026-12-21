@@ -1,4 +1,5 @@
 // new_run_ui.cpp -- a new run started, part of cGameUi (game_ui_system.h).
+#include "dungeon_run.h"
 #include "game_ui_system.h"
 
 #include "battle_signals.h"
@@ -79,6 +80,8 @@ void toms::cGameUi::f_NewGame(int l_iSlot) {
     m_oSave.m_iPlayTimeSec = 0;
     m_oSave.m_iPlayTimeMs = 0;
     m_oSave.m_bSlotReadOnly = false;
+    m_oDungeon.f_Restore(nlohmann::json());
+    m_oSave.m_bTestVisit = false;   // (title.cpp f_ApplyLoadedRun)
     if (l_iSlot < 0) {
         // A test scenario (docs/gameplay/08_TEST_SCENARIOS.md): no slot, and nothing is ever written.
         m_oSave.m_iActiveSlot = 0;

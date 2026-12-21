@@ -49,6 +49,7 @@ struct sMainFrame {
     std::function<std::string(const sTowerChapter&)> m_fnChapterName;
     bool m_bSmithOn = false;   // the blacksmith rescued: his panel
     bool m_bShopOn = false;    // the store unlocked
+    int m_iDungeonBest = 0;    // the deepest floor reached in the dungeon tower (0: none)
     int m_iLv = 1, m_iHp = 0, m_iMaxHp = 1, m_iAtk = 0, m_iDef = 0, m_iGold = 0, m_iCrystals = 0;
     int m_iStamina = 0, m_iStaminaMax = 0, m_iStaminaNextSec = 0;   // 0: full
     std::vector<sUiTowerRow> m_vVillageRows, m_vSmithRows;          // the village's places, the smith's weapons

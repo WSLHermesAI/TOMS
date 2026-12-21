@@ -14,6 +14,10 @@ struct sGauntlet {
     int m_iStep = 0;                   // the fight now
     bool m_bAdvance = false;           // a guard just beaten: on to the next fight (no result screen)
     int m_iGold = 0;                   // the guards' gold and EXP so far: paid once, with the boss's, when the boss falls
+    // packs of a maze that came to the fight (docs/gameplay/38 §4b): no boss among them, each stands on the map
+    bool m_bPacks = false;
+    std::vector<std::string> m_vBeaten;   // the ones beaten (their save keys): back again when the sequence is lost
+    std::vector<std::string> m_vDrops;    // what they dropped: given with the pay
     int m_iExp = 0;                    // (a lost sequence pays nothing)
 };
 

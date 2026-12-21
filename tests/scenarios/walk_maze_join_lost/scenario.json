@@ -1,0 +1,9 @@
+{
+  "_comment": "A row of packs lost at its second fight (docs/gameplay/38_DUNGEON_TOWER.md §4b): nothing was paid, so the first one is back too: all 12 on the map, the hero at the maze's start with half his HP.",
+  "scene": "stage",
+  "stage": "F01",
+  "maze": { "shape": "halls", "seed": 14 },
+  "player": { "x": 37, "y": 20 },
+  "test": { "frames": 330, "acts": "winFight@150,loseFight@280" },
+  "expect": { "scene": "stage", "gold": 0, "hp": 68, "monstersLeft": 12 }
+}

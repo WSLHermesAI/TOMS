@@ -42,6 +42,7 @@ struct sEnemyInst : public cTrackable {
     int m_iBreakPoints = 0;                     // "break": matched points that break it (0: data/battle.json's)
     nlohmann::json m_jMp;                       // "mp": its MP (a number: max, or {max, start, regen}); null: battle.json monsterMp
     nlohmann::json m_jEvents = nlohmann::json::array();   // "events": its monster events (13 §4.4)
+    std::string m_strSureDrop;                  // an item it always drops (a maze's elite, docs/gameplay/38 §4)
     TOMS_OBJECT(EnemyInst)
 };
 

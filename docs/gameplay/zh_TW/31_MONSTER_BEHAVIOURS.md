@@ -34,7 +34,7 @@
 
 ### 2.2 `assets/data/monster_behaviors.json`
 
-資源鍵是 `data.monster_behaviors`。`"behaviors"` 下每一項是一個名字和它的數字；`"type"` 說用哪種大腦，目前只有 `"runAway"`。
+資源鍵是 `data.monster_behaviors`。`"behaviors"` 下每一項是一個名字和它的數字；`"type"` 說用哪種大腦：`"runAway"`（下表）或 `"chase"`（§2.3）。
 同一種可以有幾個名字、各自的數字（例如較快的 `"runAwayQuick"`）。
 
 | 欄位 | 檔案裡的值 | 作用 |
@@ -52,6 +52,20 @@
 | `miniMap` | `"always"` | `"always"`：在小地圖範圍內，沒看過的格子也顯示問號；`"seen"`：跟其他怪物一樣 |
 | `carry` | `"chest"` | `"chest"`：頭上的寶箱，用平面色塊畫；`""`：不拿東西 |
 | `hop` | 0.12 | 每一步跳多高（格） |
+
+### 2.3 類型 `"chase"`：追擊（2026-12-21）
+
+第二座塔迷宮裡的怪物群（[38](38_DUNGEON_TOWER.md) §4）。平常照上面的方式閒晃（`areaRadius`、`wanderStepMs`、`pauseMs`、`miniMap`、
+`hop`），看到主角會追過來：
+
+| 欄位 | `packChase` | 作用 |
+|---|---|---|
+| `chaseWithin` | 5 | 主角在這麼多步以內：追過來；追到就開打 |
+| `chaseStepMs` | 280 | 追的時候走一格的時間 |
+| `giveUpBeyond` | 9 | 主角超過這麼多步：放棄 |
+| `restMs` | 1500 | 放棄後多久不理主角 |
+
+### 2.4 給什麼
 
 抓到時給的東西是牠在 `enemies.json` 紀錄裡的 `drops` 與 `gold`，跟其他怪物一樣。
 

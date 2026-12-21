@@ -2,6 +2,7 @@
 #include "game_ui_system.h"
 
 #include "Audio.h"
+#include "dungeon_run.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "game_content.h"
 #include "game_helpers.h"
@@ -52,6 +53,7 @@ toms::sMainFrame toms::cGameUi::f_MainFrame() const {
     l_oF.m_fnChapterName = [this](const toms::sTowerChapter& l_oC) { return m_oStory.f_ChapterName(l_oC); };
     l_oF.m_bSmithOn = m_oStory.f_SmithOpen();
     l_oF.m_bShopOn = m_oShop.m_bStoreUnlocked;
+    l_oF.m_iDungeonBest = m_oDungeon.f_Best();
     l_oF.m_iLv = m_oPl.m_iLv;
     l_oF.m_iHp = m_oPl.m_iHp;
     l_oF.m_iMaxHp = m_oProgress.f_EffectiveMaxHp();

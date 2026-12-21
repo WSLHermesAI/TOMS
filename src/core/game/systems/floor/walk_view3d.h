@@ -86,6 +86,9 @@ public:
     bool f_FogOn() const;
     void f_FogRevealFloor(bool l_bSeen);
     void f_SetFirstPerson(bool l_bOn);
+    // The view this floor is seen in (a floor just loaded, or the player's choice changed): first person or from above, and
+    // how its arrows walk
+    void f_ApplyView();
     void f_FpRotate(int l_iQuarters);
     // A walking action's key pressed (data/keymap.json "walk", toms::walk_action): the turns turn (first person), and its
     // button on the screen lights. The steps themselves go f_SetMoveHeldX / Y (the host), so they repeat when held.

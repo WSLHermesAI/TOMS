@@ -10,7 +10,9 @@
 #include "game_ui_system.h"
 #include "story_system.h"
 #include "walk_view3d.h"
-#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
+#include "game_names.h"
+#include "floor_rules.h"
+#include "floor_signals.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "mission_system.h"
 #include "save_slots.h"
 #include "save_system.h"
@@ -149,6 +151,12 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
         f_LoadStage(l_jSc[toms::field::g_pszStage].get<std::string>());   // a stage file's path is already absolute (readScenarioJson)
     }
 
+    if (l_jSc.contains(toms::field::g_pszMaze)) {   // ... or a maze made now: {"shape": "caves", "seed": 4} (docs/gameplay/38)
+        const nlohmann::json& l_jMz = l_jSc[toms::field::g_pszMaze];
+        if (!m_oMazeLab.f_Walk(l_jMz.value(toms::field::g_pszShape, std::string()), l_jMz.value(toms::field::g_pszSeed, 1u)))
+            return f_ScenarioBad(l_strError, "no maze: " + m_oMazeLab.f_Last().m_strWhy);
+    }
+
     f_ScenarioStory(l_jSc);                                      // 3. the story so far
     if (!f_ScenarioPlayer(l_jSc, l_strError)) return false;      // 4. the player
     if (!f_ScenarioScene(l_jSc, l_strError)) return false;       // 5. the scene
@@ -227,6 +235,14 @@ void cGame::f_StepScenarioActs() {
     for (const sScenarioAct& l_oA : m_oScenario.m_vScenarioActs)
         if (l_oA.m_iFrame == l_iFrame) {
             std::fprintf(stderr, "[scenario] act %s:%d @%d\n", l_oA.m_strName.c_str(), l_oA.m_iArg, l_iFrame);
-            m_oUi.f_UiEvent(l_oA.m_strName, l_oA.m_iArg);
+            if (l_oA.m_strName == toms::scenario_act::g_pszWinFight) f_DebugForceWin();   // the fight now is won / lost at once
+            else if (l_oA.m_strName == toms::scenario_act::g_pszLoseFight) f_DebugForceLose();
+            else if (l_oA.m_strName == toms::scenario_act::g_pszReloadRun) m_oUi.f_ApplyLoadedRun(m_oMeta, toms::f_RunFromJson(toms::f_ToJson(m_oUi.f_RunSaveFromState())), 0, m_oSave.m_iPlayTimeSec);
+            else if (l_oA.m_strName == toms::scenario_act::g_pszTakeStairs) {
+                const std::string l_strTo = l_oA.m_iArg ? m_oSt.m_strUp : m_oSt.m_strDown;
+                if (!l_strTo.empty() && (!l_oA.m_iArg || m_oFloorRules.f_StairGuard().empty())) {   // (a boss before it keeps the way up shut)
+                    m_oBus.f_Publish(toms::sStairsAsked{l_strTo, l_oA.m_iArg != 0}); f_ConfirmStageTransition(); }
+            }
+            else m_oUi.f_UiEvent(l_oA.m_strName, l_oA.m_iArg);
         }
 }

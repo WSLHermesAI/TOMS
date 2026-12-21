@@ -7,13 +7,19 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
+#include "game_art.h"
 #include "game_ui_system.h"
 #include "walk_view3d.h"
 #include "map_objects.h"
+#include "floor_rules.h"
+#include "hero_progress.h"
 #include "fog_seen.h"       // the floor's fog: its seen tiles (docs/gameplay/28_STAGE_FOG.md)
 #include "perf.h"           // toms::perf: the counters (F4)
 #include "view_cull.h"      // what a frame leaves out: outside the view, past the fog (docs/gameplay/24 §8)
 
+#include <algorithm>
+#include <cstdio>
+#include <fstream>
 #include <functional>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -37,4 +43,5 @@ void cGame::f_SetUpGameplayDebug() {
     m_oGameplayDebug.f_SetOnView([this](bool l_bFirstPerson) { m_oWalkView.f_SetFirstPerson(l_bFirstPerson); });
     m_oGameplayDebug.f_SetOnJumpToFloor([this]() { m_oUi.f_OpenStageSelectTest(); });
     m_oGameplayDebug.f_SetOnFogReveal([this](bool l_bReveal) { m_oWalkView.f_FogRevealFloor(l_bReveal); });
+    f_SetUpDungeon();
 }

@@ -41,6 +41,7 @@ void toms::cFloorRules::f_LoadChests() {
 }
 
 void toms::cFloorRules::f_PlaceChests() {
+    m_upChests->f_SetFloor(m_oSt.m_strId, m_oSt.m_jChests);   // a maze's own
     for (const sChestDef* l_pC : m_upChests->f_OnFloor(m_oSt.m_strId)) {
         if (l_pC->m_iY >= (int)m_oSt.m_vTiles.size() || l_pC->m_iX >= (int)m_oSt.m_vTiles[(size_t)l_pC->m_iY].size()) {
             std::fprintf(stderr, "[chests] %s: tile %d,%d is off floor %s\n", l_pC->m_strId.c_str(), l_pC->m_iX, l_pC->m_iY, m_oSt.m_strId.c_str());
@@ -55,7 +56,7 @@ void toms::cFloorRules::f_PlaceChests() {
         l_oE.m_iHomeX = l_oE.m_iX;
         l_oE.m_iHomeY = l_oE.m_iY;
         const bool l_bOpened = toms::f_GetEntityStatus(m_mapEntityStatus, toms::f_EntityStatusKey(m_oSt.m_strId, l_oE.m_iX, l_oE.m_iY, l_oE.m_strUid)) == toms::eEntityStatus::Opened;
-        l_oE.m_bConsumed = l_bOpened || !m_oRun.f_Flag(cChestBook::f_RevealFlag(l_pC->m_strId));   // hidden until revealed
+        l_oE.m_bConsumed = l_bOpened || (!l_pC->m_bShown && !m_oRun.f_Flag(cChestBook::f_RevealFlag(l_pC->m_strId)));   // hidden until revealed
         m_oSt.m_vEntities.push_back(l_oE);
     }
 }
@@ -100,20 +101,20 @@ const toms::sChestDef* toms::cFloorRules::f_BumpChest(sEntity& l_oChest) {
     const sChestDef* l_pC = m_upChests->f_Find(l_oChest.m_strId);
     if (!l_pC) return nullptr;
     const std::string l_strKey = cChestBook::f_KeyHeld(*l_pC, m_oPl.m_vInv);
-    if (l_strKey.empty()) {   // each level opens only with its own key
+    if (l_strKey.empty() && !l_pC->m_vKeys.empty()) {   // each level opens only with its own key
         const std::string l_strMsg = toms::f_FillText(m_oLocale.f_Tr(toms::CHEST_TEXT::g_pszLocked),
                                                       {{toms::field::g_pszKeys, f_KeyNames(*l_pC, m_oItems, m_oLocale)}, {toms::field::g_pszChest, m_oLocale.f_Tr(l_pC->m_strNameKey)}});
         if (m_vNotifications.empty() || m_vNotifications.back().first != l_strMsg) m_vNotifications.push_back({l_strMsg, 3200});
         m_oAudio.f_Play(toms::key::g_pszSfxDeny);
         return nullptr;
     }
-    m_oPl.m_vInv.erase(std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strKey));   // the key goes into the lock
+    if (!l_strKey.empty()) m_oPl.m_vInv.erase(std::find(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strKey));   // the key goes into the lock
     l_oChest.m_bConsumed = true;
     toms::f_SetEntityStatus(m_mapEntityStatus, toms::f_EntityStatusKey(m_oSt.m_strId, l_oChest.m_iX, l_oChest.m_iY, l_oChest.m_strUid), toms::eEntityStatus::Opened);
     m_oRun.f_SetFlag(cChestBook::f_OpenedFlag(l_pC->m_strId), true);   // (auto-play's target "until": chest.opened.<id>)
     m_oPl.m_iGold += l_pC->m_iGold;
     m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszItemTitle),   // a dialog; its items join it (announce.h)
-                                     toms::f_FillText(m_oLocale.f_Tr(toms::CHEST_TEXT::g_pszOpened),
+                                     toms::f_FillText(m_oLocale.f_Tr(l_strKey.empty() ? toms::CHEST_TEXT::g_pszOpenedFree : toms::CHEST_TEXT::g_pszOpened),
                                                       {{toms::field::g_pszItem, m_oItems.f_Name(l_strKey, m_oLocale)}, {toms::field::g_pszGold, std::to_string(l_pC->m_iGold)},
                                                        {toms::field::g_pszChest, m_oLocale.f_Tr(l_pC->m_strNameKey)}})});
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);

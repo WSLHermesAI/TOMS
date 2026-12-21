@@ -191,6 +191,11 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
         if (l_iN != m_oScenario.m_jScenarioExpect[toms::field::g_pszWalked].get<int>())
             l_oRep.f_Fail(std::to_string(l_iN) + " tiles walked, expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszWalked].get<int>()));
     }
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMonstersLeft)) {   // the floor's monsters not beaten
+        const int l_iLeft = (int)std::count_if(m_oSt.m_vEntities.begin(), m_oSt.m_vEntities.end(), [](const sEntity& l_oE) { return !l_oE.m_bConsumed && l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) == 0; });
+        if (l_iLeft != m_oScenario.m_jScenarioExpect[toms::field::g_pszMonstersLeft].get<int>())
+            l_oRep.f_Fail(std::to_string(l_iLeft) + " monsters left on the floor, expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszMonstersLeft].get<int>()));
+    }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszGold) && m_oPl.m_iGold != m_oScenario.m_jScenarioExpect[toms::field::g_pszGold].get<int>())
         l_oRep.f_Fail("the gold is " + std::to_string(m_oPl.m_iGold) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszGold].get<int>()));
 }

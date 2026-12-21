@@ -1,0 +1,9 @@
+{
+  "_comment": "Leaving the dungeon tower's random maze (docs/gameplay/38_DUNGEON_TOWER.md §8b): a click on the stair beside the hero, seen with the camera turned 45 degrees, and a yes take him back to the floor he came from, with the run as it was: the gold and the wound he got in the maze are gone.",
+  "scene": "stage",
+  "stage": "F01",
+  "maze": { "shape": "halls", "seed": 11 },
+  "player": { "hp": 50, "gold": 500 },
+  "test": { "frames": 180, "keys": "e@10,enter@90", "clicks": "432:416@30" },
+  "expect": { "stage": "F01", "hp": 136, "gold": 0, "walk3d": true, "viewMode": "above" }
+}

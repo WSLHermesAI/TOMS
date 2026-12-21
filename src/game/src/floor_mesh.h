@@ -13,6 +13,9 @@
 //   instanced (true): the model holds one wall face (node "walls") and one wall top (node "tops"), a metre each; the
 //     faces and tops to draw are the nodes' instances (f_FloorWallPieces gives them all; the stage keeps only those the
 //     camera can see, again when the hero moves). The same picture: the walls' UVs repeat every metre either way.
+//
+// Or smooth walls (a stage's "view" "wallStyle": "smooth"; docs/gameplay/38_DUNGEON_TOWER.md §2): one wall along the edge
+// of the open ground in place of the blocks (wall_outline.h), merged.
 #pragma once
 #include <glm/glm.hpp>
 
@@ -24,7 +27,7 @@ namespace toms::next {
 // walls: the map's rows, '#' = a wall, 'U' / 'D' = stairs up / down (anything else is open ground). look: the folder under stage3d/looks/.
 // stairShade: the stairs' treads are the ground's texture times this (darker, so they stand out from the floor).
 std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::string& l_strLook, float l_fWallHeight = 1.0f,
-                           float l_fGroundRepeat = 2.0f, float l_fStairShade = 0.5f, bool l_bInstancedWalls = false);
+                           float l_fGroundRepeat = 2.0f, float l_fStairShade = 0.5f, bool l_bInstancedWalls = false, bool l_bSmoothWalls = false);
 
 // The instanced model's node names
 inline constexpr const char g_pszWallNode[] = "walls";

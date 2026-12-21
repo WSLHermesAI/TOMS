@@ -90,6 +90,8 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
                 l_oC.m_strFloorsOf = l_jC.value(field::g_pszFloors, std::string());
                 l_oC.m_strAfter = l_jC.value(field::g_pszAfter, l_strPrev);
                 l_oC.m_strTitle = l_jC.value(field::g_pszTitle, std::string());
+                l_oC.m_vFloors = l_jC.value(field::g_pszList, std::vector<std::string>{});
+                l_oC.m_iFromFloor = std::max(0, l_jC.value(field::g_pszFromFloor, 0));
                 l_oC.m_fHpX = std::max(0.1f, l_jC.value(field::g_pszHpX, 1.0f));
                 l_oC.m_fAtkX = std::max(0.1f, l_jC.value(field::g_pszAtkX, 1.0f));
                 l_oC.m_fGoldX = std::max(0.0f, l_jC.value(field::g_pszGoldX, 1.0f));

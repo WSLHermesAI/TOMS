@@ -6,7 +6,8 @@
     "monster, combo step, perfect (a dodge or parry in a monster's attack beat), minus per damage point and second (Q139); ranks: best first, each",
     "with its crystals. stories: the main screen's list; a story's chapters are story/chapters/<id>.json in order (each opens when the one before is",
     "cleared); a challenge story's chapters climb another chapter's floors (floors) with stronger monsters (hpX, atkX), more gold (goldX) and",
-    "crystals when cleared (Q136, Q140: one after each story chapter, its floors fixed)."
+    "crystals when cleared (Q136, Q140: one after each story chapter, its floors fixed). The dungeon tower (docs/gameplay/38 §5):",
+    "fromFloor: dungeon.json's \"tower\" climbed from this floor up; list: these floors by id (a story map: data/stages/<id>.json)."
   ],
   "on": true,
   "stamina": { "max": 60, "everySec": 300, "perFight": 1 },
@@ -36,6 +37,15 @@
         { "id": "c_05", "title": "tower.challenge_05", "floors": "ch_05", "after": "ch_05", "hpX": 1.7, "atkX": 1.4, "goldX": 1.6, "crystals": 35 },
         { "id": "c_06", "title": "tower.challenge_06", "floors": "ch_06", "after": "ch_06", "hpX": 1.7, "atkX": 1.4, "goldX": 1.6, "crystals": 40 },
         { "id": "c_07", "title": "tower.challenge_07", "floors": "ch_07", "after": "ch_07", "hpX": 1.8, "atkX": 1.5, "goldX": 1.7, "crystals": 50 }
+      ]
+    },
+    {
+      "id": "dungeon",
+      "title": "tower.story_dungeon",
+      "chapters": [
+        { "id": "d_01", "title": "tower.dungeon_01", "fromFloor": 1, "after": "" },
+        { "id": "d_06", "title": "tower.dungeon_06", "fromFloor": 6, "after": "d_boss_05" },
+        { "id": "d_story", "title": "tower.dungeon_story", "list": ["M01"], "after": "" }
       ]
     }
   ]

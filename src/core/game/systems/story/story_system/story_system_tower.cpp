@@ -7,6 +7,9 @@
 #include "battle_system.h"
 #include "battle_tuning.h"
 #include "dialogue_state.h"
+#include "dungeon_run.h"
+#include "stage.h"
+#include "walk_state.h"
 #include "equipment_system.h"
 #include "event_bus.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
@@ -41,6 +44,8 @@
 #include <cmath>
 #include <ctime>
 #include <fstream>
+#include <iterator>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -54,10 +59,15 @@ long long f_WallSeconds() { return (long long)std::time(nullptr); }
 
 void toms::cStorySystem::f_LoadTowerRules() {
     m_oData.m_oTowerRules = toms::f_TowerRunFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTowerRun)));
+    m_oDungeon.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataDungeon)));
     m_oData.m_mapChapterFloors.clear();
     for (const toms::sTowerStory& l_oSt : m_oData.m_oTowerRules.m_vStories)
         for (const toms::sTowerChapter& l_oC : l_oSt.m_vChapters) {
             if (m_oData.m_mapChapterFloors.count(l_oC.m_strFloorsOf)) continue;
+            if (l_oC.m_iFromFloor > 0 || !l_oC.m_vFloors.empty()) {   // the dungeon tower's: no chapter file
+                m_oData.m_mapChapterFloors[l_oC.m_strFloorsOf] = l_oC.m_iFromFloor > 0 ? m_oDungeon.f_Ids(l_oC.m_iFromFloor) : l_oC.m_vFloors;
+                continue;
+            }
             const nlohmann::json l_jCh = f_ReadJsonFile(m_oArt.f_PathFor(toms::pattern::g_pszChapter, l_oC.m_strFloorsOf));
             std::vector<std::string> l_vF;
             for (const auto& l_jF : l_jCh.value(toms::field::g_pszFloors, nlohmann::json::array())) if (l_jF.is_string()) l_vF.push_back(l_jF.get<std::string>());
@@ -88,7 +98,8 @@ void toms::cStorySystem::f_StepStamina(int l_iDtMs) {
 // A fight starts on the map: during a climb it costs stamina. False: not enough (the box says when the next point comes).
 bool toms::cStorySystem::f_PayFight() {
     if (!m_oTower.m_oClimb.m_bOn) return true;
-    if (m_oTower.m_oStamina.f_Spend(m_oData.m_oTowerRules.m_oStamina, f_WallSeconds(), m_oData.m_oTowerRules.m_oStamina.m_iPerFight)) { f_SaveStamina(); return true; }
+    const int l_iCost = m_oDungeon.f_Has(m_oSt.m_strId) ? m_oDungeon.f_Stamina() : m_oData.m_oTowerRules.m_oStamina.m_iPerFight;
+    if (m_oTower.m_oStamina.f_Spend(m_oData.m_oTowerRules.m_oStamina, f_WallSeconds(), l_iCost)) { f_SaveStamina(); return true; }
     m_oTower.m_bNoStamina = true;
     m_oAudio.f_Play(toms::key::g_pszSfxDeny);
     return false;
@@ -111,11 +122,12 @@ std::string toms::cStorySystem::f_ChapterName(const toms::sTowerChapter& l_oC) c
     return l_it == m_oData.m_mapChapterTitle.end() || l_it->second.empty() ? l_oC.m_strId : m_oLocale.f_Tr(l_it->second);
 }
 
-void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter) {
+void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned l_uSeed) {
     const toms::sTowerStory* l_pSt = nullptr;
     const toms::sTowerChapter* l_pC = toms::f_FindChapter(m_oData.m_oTowerRules, l_strChapter, &l_pSt);
     if (!l_pC || !f_ChapterOpen(*l_pC)) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
     const std::vector<std::string> l_vFloors = f_ChapterFloors(l_pC->m_strFloorsOf);
+    if (l_pC->m_iFromFloor > 0) f_BeginDungeon(l_pC->m_iFromFloor, l_uSeed);
     m_oTower.m_oClimb = sClimb{};
     m_oTower.m_oClimb.m_bOn = true;
     m_oTower.m_oClimb.m_strChapter = l_pC->m_strId;
@@ -134,13 +146,30 @@ void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter) {
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     // the tutorial is chapter 1 (the owner, 2026-11-28): the start story (the morning, the weapon master's trial) on the story's
     // first chapter's first climb of a real game (a scenario has no slot)
-    if (l_pSt && !l_pSt->m_bChallenge && !l_pSt->m_vChapters.empty() && l_pSt->m_vChapters.front().m_strId == l_pC->m_strId &&
+    if (l_pSt && !l_pSt->m_bChallenge && l_pC->m_iFromFloor == 0 && l_pC->m_vFloors.empty() && !l_pSt->m_vChapters.empty() && l_pSt->m_vChapters.front().m_strId == l_pC->m_strId &&
         !m_bSkipStartStory && m_oSave.m_iActiveSlot > 0 && !m_oRun.f_Flag(toms::key_prefix::g_pszTowerPrologue)) {
         m_oRun.f_SetFlag(toms::key_prefix::g_pszTowerPrologue);
         f_StartWeaponTrial();
     }
     m_oBus.f_Publish(toms::sProgressChanged{});
     m_oBus.f_Publish(sSaveAsked{});
+}
+
+// The dungeon tower climbed again: every maze is new, so what was beaten, taken, opened or seen in the last ones is gone.
+void toms::cStorySystem::f_BeginDungeon(int l_iFrom, unsigned l_uSeed) {
+    m_oDungeon.f_Begin(l_iFrom, l_uSeed ? l_uSeed : (unsigned)std::random_device{}());
+    const auto l_fnForget = [](auto& l_mapOf) {
+        for (auto l_it = l_mapOf.begin(); l_it != l_mapOf.end();)
+            l_it = toms::cDungeonRun::f_FloorOf(l_it->first.substr(0, l_it->first.find('|'))) > 0 ? l_mapOf.erase(l_it) : std::next(l_it);
+    };
+    l_fnForget(m_mapEntityStatus);
+    l_fnForget(m_mapFogSeen);
+    l_fnForget(m_mapFogSeenWidth);
+    l_fnForget(m_mapWalked);
+    l_fnForget(m_mapWalkedWidth);
+    m_oWalk.m_strFogFloor.clear();
+    const std::string l_strKey = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataDungeon)).value(toms::field::g_pszTreasureRoom, nlohmann::json::object()).value(toms::field::g_pszKey, std::string());
+    m_oPl.m_vInv.erase(std::remove(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strKey), m_oPl.m_vInv.end());   // a key left over opens nothing now
 }
 
 // The tally's numbers: the climb's stats, its score and rank.
@@ -235,8 +264,23 @@ bool toms::cStorySystem::f_ClimbStairs(const std::string& l_strTarget, bool l_bI
 void toms::cStorySystem::f_ClimbFightOver(bool l_bWon) {   // its numbers for the tally
     if (!m_oTower.m_oClimb.m_bOn) return;
     if (l_bWon) for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) if (!l_oF.m_bFled) m_oTower.m_oClimb.m_iMonsters++;
+    if (l_bWon) f_DungeonBossBeaten();
     m_oTower.m_oClimb.m_iBestCombo = std::max(m_oTower.m_oClimb.m_iBestCombo, m_oCs.m_iBestChain);
     m_oTower.m_oClimb.m_iDamage += m_oCs.m_iDamageTaken;
+}
+
+// The boss of a floor of the dungeon tower beaten: the way up is open, and the next climb may start above it (docs/gameplay/38 §5)
+void toms::cStorySystem::f_DungeonBossBeaten() {
+    const toms::sDungeonFloor* const l_pF = m_oDungeon.f_Has(m_oSt.m_strId) ? m_oDungeon.f_Floor(m_oSt.m_strId) : nullptr;
+    if (!l_pF || l_pF->m_strBoss.empty()) return;
+    if (std::none_of(m_oCs.m_vFoes.begin(), m_oCs.m_vFoes.end(), [&](const sCombatState::sFoe& l_oF) { return l_oF.m_oEnemy.m_strId == l_pF->m_strBoss; })) return;
+    const int l_iFloor = m_oSt.m_iDungeon;
+    const std::string l_strFlag = std::string(toms::key_prefix::g_pszTowerCleared) + toms::key_prefix::g_pszDungeonBoss + (l_iFloor < 10 ? "0" : "") + std::to_string(l_iFloor);
+    const bool l_bFirst = !m_oRun.f_Flag(l_strFlag), l_bLast = l_iFloor >= m_oDungeon.f_Floors();
+    m_oRun.f_SetFlag(l_strFlag);
+    std::string l_strText = f_TrParam(m_oLocale.f_Tr(l_bLast ? toms::TOWER_TEXT::g_pszDungeonBossLast : toms::TOWER_TEXT::g_pszDungeonBoss), toms::field::g_pszN, std::to_string(l_iFloor));
+    if (l_bFirst && !l_bLast) l_strText += "\n" + f_TrParam(m_oLocale.f_Tr(toms::TOWER_TEXT::g_pszDungeonFrom), toms::field::g_pszN, std::to_string(l_iFloor + 1));
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), l_strText});
 }
 
 bool toms::cStorySystem::f_SmithOpen() const { return m_oRun.f_Flag(toms::flag::g_pszSmithHome); }

@@ -107,12 +107,35 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
         return (*l_pV)[(size_t)l_iY * (size_t)l_oSt.m_iWidth + (size_t)l_iX] >= 128;
     };
     auto l_fnOnMap = [&](int l_iX, int l_iY) {   // on the map and in the range
-        return l_iX >= 0 && l_iY >= 0 && l_iX < l_oSt.m_iWidth && l_iY < l_oSt.m_iHeight && std::abs(l_iX - l_iHx) <= l_iR &&
-               std::abs(l_iY - l_iHy) <= l_iR;
+        if (l_iX < 0 || l_iY < 0 || l_iX >= l_oSt.m_iWidth || l_iY >= l_oSt.m_iHeight) return false;
+        if (l_oF.m_fYaw != 0.0f) {   // turned: its whole square inside the frame
+            const float l_fDx = (float)(l_iX - l_iHx), l_fDy = (float)(l_iY - l_iHy), l_fT = glm::radians(l_oF.m_fYaw);
+            const float l_fMost = (float)l_iR + 0.5f - 0.5f * (std::fabs(std::cos(l_fT)) + std::fabs(std::sin(l_fT)));
+            return std::fabs(l_fDx * std::cos(l_fT) + l_fDy * std::sin(l_fT)) <= l_fMost && std::fabs(l_fDy * std::cos(l_fT) - l_fDx * std::sin(l_fT)) <= l_fMost;
+        }
+        return std::abs(l_iX - l_iHx) <= l_iR && std::abs(l_iY - l_iHy) <= l_iR;
     };
     auto l_fnIn = [&](int l_iX, int l_iY) { return l_fnOnMap(l_iX, l_iY) && l_fnFlag(l_oF.m_pSeen, l_iX, l_iY, true); };   // ... and seen
-    auto l_fnCellX = [&](int l_iX) { return l_fX0 + (float)(l_iX - l_iHx + l_iR) * l_fC; };
-    auto l_fnCellY = [&](int l_iY) { return l_fY0 + (float)(l_iY - l_iHy + l_iR) * l_fC; };
+    // a tile's square: its top left corner. A turned map (l_oF.m_fYaw): the tile's middle goes round the hero's, the marks
+    // stay upright there, and the tile itself is drawn turned (l_fnTile)
+    const bool l_bTurned = l_oF.m_fYaw != 0.0f;
+    const float l_fCos = std::cos(glm::radians(l_oF.m_fYaw)), l_fSin = std::sin(glm::radians(l_oF.m_fYaw));
+    auto l_fnRight = [&](int l_iX, int l_iY) { return (float)(l_iX - l_iHx) * l_fCos + (float)(l_iY - l_iHy) * l_fSin; };   // tiles right of the hero
+    auto l_fnDown = [&](int l_iX, int l_iY) { return (float)(l_iY - l_iHy) * l_fCos - (float)(l_iX - l_iHx) * l_fSin; };    // ... below him
+    auto l_fnCellX = [&](int l_iX, int l_iY) { return l_fX0 + ((l_bTurned ? l_fnRight(l_iX, l_iY) : (float)(l_iX - l_iHx)) + (float)l_iR) * l_fC; };
+    auto l_fnCellY = [&](int l_iX, int l_iY) { return l_fY0 + ((l_bTurned ? l_fnDown(l_iX, l_iY) : (float)(l_iY - l_iHy)) + (float)l_iR) * l_fC; };
+    auto l_fnTile = [&](int l_iX, int l_iY, float l_fR, float l_fG, float l_fB) {
+        const float l_fX = l_fnCellX(l_iX, l_iY), l_fY = l_fnCellY(l_iX, l_iY);
+        l_fnSolid(l_fX, l_fY, l_fC, l_fC, l_fR, l_fG, l_fB, l_fA);
+        if (!l_bTurned) return;
+        sQuad& l_oQ = l_vOut.back();
+        l_oQ.m_bHasCorners = true;
+        for (int l_iK = 0; l_iK < 4; l_iK++) {   // its corners, about its middle: top left, top right, bottom right, bottom left
+            const float l_fU = (l_iK == 1 || l_iK == 2 ? 0.5f : -0.5f) * l_fC, l_fV = (l_iK >= 2 ? 0.5f : -0.5f) * l_fC;
+            l_oQ.m_arrCorners[l_iK * 2] = l_fX + 0.5f * l_fC + l_fU * l_fCos + l_fV * l_fSin;
+            l_oQ.m_arrCorners[l_iK * 2 + 1] = l_fY + 0.5f * l_fC + l_fV * l_fCos - l_fU * l_fSin;
+        }
+    };
     // a triangle of bars in a cell (a stair's way, the hero's arrow): way 0 north, 1 east, 2 south, 3 west
     auto l_fnTriangle = [&](float l_fX, float l_fY, int l_iWay, float l_fR, float l_fG, float l_fB) {
         const int l_iBars = 5;
@@ -126,15 +149,16 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
         }
     };
     // the tiles
-    for (int l_iY = l_iHy - l_iR; l_iY <= l_iHy + l_iR; l_iY++)
-        for (int l_iX = l_iHx - l_iR; l_iX <= l_iHx + l_iR; l_iX++) {
+    const int l_iAcross = l_bTurned ? (l_iR * 3 + 1) / 2 : l_iR;   // (turned: a corner of the frame is 1.4 times as far)
+    for (int l_iY = l_iHy - l_iAcross; l_iY <= l_iHy + l_iAcross; l_iY++)
+        for (int l_iX = l_iHx - l_iAcross; l_iX <= l_iHx + l_iAcross; l_iX++) {
             if (!l_fnIn(l_iX, l_iY)) continue;
             const char l_cC = l_oSt.f_At(l_iX, l_iY);
-            const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY);
-            if (l_cC == '#') { l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.30f, 0.25f, 0.19f, l_fA); continue; }   // a wall: light stone
+            const float l_fX = l_fnCellX(l_iX, l_iY), l_fY = l_fnCellY(l_iX, l_iY);
+            if (l_cC == '#') { l_fnTile(l_iX, l_iY, 0.30f, 0.25f, 0.19f); continue; }   // a wall: light stone
             if (l_fnFlag(l_oF.m_pWalked, l_iX, l_iY, false))   // where he has been: green (the owner, 2026-12-02)
-                l_fnSolid(l_fX, l_fY, l_fC, l_fC, m_oLook.m_v3Walked.r, m_oLook.m_v3Walked.g, m_oLook.m_v3Walked.b, l_fA);
-            else l_fnSolid(l_fX, l_fY, l_fC, l_fC, 0.035f, 0.028f, 0.022f, l_fA);                        // the ground: dark
+                l_fnTile(l_iX, l_iY, m_oLook.m_v3Walked.r, m_oLook.m_v3Walked.g, m_oLook.m_v3Walked.b);
+            else l_fnTile(l_iX, l_iY, 0.035f, 0.028f, 0.022f);                        // the ground: dark
             if (l_cC == 'y' || l_cC == 'b' || l_cC == 'r') {   // a door: a bar in its key's colour
                 const float l_fDr = l_cC == 'b' ? 0.35f : 0.95f, l_fDg = l_cC == 'y' ? 0.80f : l_cC == 'b' ? 0.55f : 0.30f, l_fDb = l_cC == 'b' ? 1.0f : 0.25f;
                 l_fnSolid(l_fX + l_fC * 0.15f, l_fY + l_fC * 0.35f, l_fC * 0.7f, l_fC * 0.3f, l_fDr, l_fDg, l_fDb, l_fA);
@@ -155,18 +179,20 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
         const bool l_bQuest = l_oF.m_fnQuestTarget && l_oF.m_fnQuestTarget((int)l_nE);
         const bool l_bAlways = l_bQuest || (l_oF.m_fnAlwaysShown && l_oF.m_fnAlwaysShown((int)l_nE));
         if (!(l_bAlways ? l_fnOnMap(l_iX, l_iY) : l_fnIn(l_iX, l_iY))) continue;
-        const float l_fX = l_fnCellX(l_iX), l_fY = l_fnCellY(l_iY), l_fU = l_fC / 9.0f;
+        const float l_fX = l_fnCellX(l_iX, l_iY), l_fY = l_fnCellY(l_iX, l_iY), l_fU = l_fC / 9.0f;
         l_fnSolid(l_fX + l_fU, l_fY + l_fU, l_fC - 2.0f * l_fU, l_fC - 2.0f * l_fU, 0.02f, 0.012f, 0.004f, l_fA);   // its plate
         const char* const* l_pMark = l_bQuest ? l_arrBang : l_arrQ;   // a quest's monster: "!" in red gold
+        const bool l_bJoin = l_oF.m_fnWouldJoin && l_oF.m_fnWouldJoin((int)l_nE);
+        const float l_fMg = l_bJoin ? 0.03f : l_bQuest ? 0.45f : 0.85f, l_fMb = l_bJoin ? 0.03f : l_bQuest ? 0.2f : 0.35f;
         for (int l_iRow = 0; l_iRow < 7; l_iRow++)
             for (int l_iCol = 0; l_iCol < 5; l_iCol++)
                 if (l_pMark[l_iRow][l_iCol] == '#')
-                    l_fnSolid(l_fX + (2.0f + (float)l_iCol) * l_fU, l_fY + (1.0f + (float)l_iRow) * l_fU, l_fU, l_fU, 1.0f, l_bQuest ? 0.45f : 0.85f, l_bQuest ? 0.2f : 0.35f, l_fA);
+                    l_fnSolid(l_fX + (2.0f + (float)l_iCol) * l_fU, l_fY + (1.0f + (float)l_iRow) * l_fU, l_fU, l_fU, 1.0f, l_fMg, l_fMb, l_fA);
         m_iMarks++;
         if (l_bQuest) m_iQuestMarks++;
     }
     // the hero, in the middle: his way in first person, a dot from above
-    const float l_fHx = l_fnCellX(l_iHx), l_fHy = l_fnCellY(l_iHy);
+    const float l_fHx = l_fnCellX(l_iHx, l_iHy), l_fHy = l_fnCellY(l_iHx, l_iHy);
     if (l_oF.m_bFirstPerson) l_fnTriangle(l_fHx, l_fHy, l_oF.m_iFacing, 0.4f, 1.0f, 0.55f);
     else l_fnSolid(l_fHx + l_fC * 0.25f, l_fHy + l_fC * 0.25f, l_fC * 0.5f, l_fC * 0.5f, 0.4f, 1.0f, 0.55f, l_fA);
     // its - and + under it: a dark plate, a light bar (and a cross bar for +); the one pressed last lit gold a moment

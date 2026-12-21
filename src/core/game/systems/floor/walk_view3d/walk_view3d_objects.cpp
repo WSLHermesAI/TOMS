@@ -124,10 +124,22 @@ bool toms::cWalkView3D::f_Walk3DBeginObject(const cMapObject& l_oO, const sMapVi
     if (!f_Walk3DWorthDrawing(glm::vec3(l_v3At.x - l_fHalf, 0.0f, l_v3At.z - l_fHalf), glm::vec3(l_v3At.x + l_fHalf, l_fH + 0.5f, l_v3At.z + l_fHalf),
                               !l_bDoor && l_pE != nullptr))
         return false;
-    const glm::mat4 l_mat4M = f_Walk3DSpriteMatrix(l_v2Feet, l_v3At, l_fMpp);
+    glm::mat4 l_mat4M = f_Walk3DSpriteMatrix(l_v2Feet, l_v3At, l_fMpp);
+    const bool l_bGate = l_pE && m_oSt.f_EightWay() && l_pE->m_strKind.rfind(toms::key_prefix::g_pszGate, 0) == 0;
+    if (l_bGate) {   // a turned floor: across its passage, as high as the walls (a picture facing the screen would lie askew in it)
+        const bool l_bAlongX = m_oSt.f_At(l_pE->m_iX - 1, l_pE->m_iY) == '#' && m_oSt.f_At(l_pE->m_iX + 1, l_pE->m_iY) == '#';
+        const glm::vec3 l_v3Axis = l_bAlongX ? glm::vec3(1.0f, 0.0f, 0.0f) : glm::vec3(0.0f, 0.0f, 1.0f);   // (both go to the screen's right: cameraYaw 0..90)
+        const float l_fWide = 1.2f;   // (metres: its sides stand in the smooth walls)
+        l_mat4M = glm::mat4(1.0f);
+        l_mat4M[0] = glm::vec4(l_v3Axis * l_fWide / l_oR.m_fW, 0.0f);
+        l_mat4M[1] = glm::vec4(0.0f, -f_Walk3DWallHeight() / l_oR.m_fH, 0.0f, 0.0f);
+        l_mat4M[2] = glm::vec4(l_bAlongX ? glm::vec3(0.0f, 0.0f, 1.0f) : glm::vec3(-1.0f, 0.0f, 0.0f), 0.0f);
+        l_mat4M[3] = glm::vec4(glm::vec3(l_pE->m_iX + 0.5f, f_Walk3DWallHeight(), l_pE->m_iY + 0.5f) - l_v3Axis * l_fWide * (0.5f + l_oR.m_fX / l_oR.m_fW), 1.0f);
+        l_mat4M[3].y += f_Walk3DWallHeight() * l_oR.m_fY / l_oR.m_fH;
+    }
     m_pRen->f_BeginWorld(&l_mat4M[0][0], true);
     // in the fog (docs/gameplay/28): a door stays where it was seen; a monster, a person, a thing only while in sight
-    m_pRen->f_SetWorldFog(l_bDoor ? 0 : 1);
+    m_pRen->f_SetWorldFog(l_bDoor || l_bGate ? 0 : 1);
     return true;
 }
 
@@ -326,8 +338,13 @@ bool toms::cWalkView3D::f_DrawWalk3DHero() {
     if (!m_oWalk.m_upWalkHeroView) return false;
     if (m_oWalk.m_dWalkHeroClockMs >= 0.0) m_oWalk.m_upWalkHeroView->f_Update((int)std::clamp(m_oWalk.m_dIdleClockMs - m_oWalk.m_dWalkHeroClockMs, 0.0, 100.0));
     m_oWalk.m_dWalkHeroClockMs = m_oWalk.m_dIdleClockMs;
-    if (m_oWalk.m_iWalkHeroLastX >= 0 && m_oPl.m_iX != m_oWalk.m_iWalkHeroLastX) m_oWalk.m_iWalkHeroFacing = m_oPl.m_iX < m_oWalk.m_iWalkHeroLastX ? -1 : 1;
+    if (m_oWalk.m_iWalkHeroLastX >= 0) {   // how far he went to the screen's right (a turned floor: both ways count)
+        const float l_fTurn = glm::radians(m_oSt.m_fCameraYaw);
+        const float l_fRight = (float)(m_oPl.m_iX - m_oWalk.m_iWalkHeroLastX) * std::cos(l_fTurn) + (float)(m_oPl.m_iY - m_oWalk.m_iWalkHeroLastY) * std::sin(l_fTurn);
+        if (std::fabs(l_fRight) > 0.1f) m_oWalk.m_iWalkHeroFacing = l_fRight < 0.0f ? -1 : 1;
+    }
     m_oWalk.m_iWalkHeroLastX = m_oPl.m_iX;
+    m_oWalk.m_iWalkHeroLastY = m_oPl.m_iY;
     // the battle's box shape: its height is the hero's height (as on the 3D battle stage)
     glm::vec4 l_v4Box(0.0f, 0.0f, std::max(1.0f, m_oBView.m_v4UiPlayerBox.z), std::max(1.0f, m_oBView.m_v4UiPlayerBox.w));
     const glm::vec2 l_v2Feet(l_v4Box.z * 0.5f, l_v4Box.w);

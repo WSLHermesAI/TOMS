@@ -35,6 +35,7 @@ struct sMiniMapFrame {
     const sStage* m_pStage = nullptr;
     int m_iHeroX = 0, m_iHeroY = 0;
     bool m_bFirstPerson = false;
+    float m_fYaw = 0.0f;                               // the camera's turn (degrees): the map is turned with it (docs/gameplay/38 §2)
     int m_iFacing = 0;                                 // first person: 0 north, 1 east, 2 south, 3 west
     const std::vector<uint8_t>* m_pSeen = nullptr;     // the fog's seen tiles (>= 128), row by row; null: all seen (no fog)
     const std::vector<uint8_t>* m_pWalked = nullptr;   // the tiles walked (>= 128); null: none
@@ -42,6 +43,8 @@ struct sMiniMapFrame {
     std::function<bool(int)> m_fnAlwaysShown;
     // a monster a taken quest wants beaten (docs/gameplay/34 §8): a "!" in place of the "?", in range even unseen
     std::function<bool(int)> m_fnQuestTarget;
+    // a pack that would join a fight started now (docs/gameplay/38 §4b): its mark in red
+    std::function<bool(int)> m_fnWouldJoin;
 };
 
 class cMiniMap {

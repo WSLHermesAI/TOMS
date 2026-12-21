@@ -1,5 +1,6 @@
 // battle_stage.cpp -- see battle_stage.h.
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "game_names.h"   // toms::wall_style
 #include "battle_stage.h"
 #include "floor_mesh.h"
 #include "view_cull.h"     // toms::f_BoxInView: the instanced walls' cull
@@ -179,7 +180,8 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         for (const auto& l_jRowS : l_jF.value(toms::field::g_pszWalls, nlohmann::json::array())) if (l_jRowS.is_string()) l_vWalls.push_back(l_jRowS.get<std::string>());
         const bool l_bInstanced = l_jF.value(toms::field::g_pszInstancedWalls, false);   // (docs/gameplay/24 §8.2)
         const std::string l_strGlb = f_MakeFloorGlb(l_vWalls, l_jF.value(toms::field::g_pszLook, std::string("castle")), l_jF.value(toms::field::g_pszWallHeight, 1.0f),
-                                                    l_jF.value(toms::field::g_pszGroundRepeat, 2.0f), l_jF.value(toms::field::g_pszStairShade, 0.5f), l_bInstanced);
+                                                    l_jF.value(toms::field::g_pszGroundRepeat, 2.0f), l_jF.value(toms::field::g_pszStairShade, 0.5f), l_bInstanced,
+                                                    l_jF.value(toms::field::g_pszWallStyle, std::string()) == toms::wall_style::g_pszSmooth);
         auto l_spM = std::make_shared<sModel>();
         std::string l_strWhy;
         if (!gltf::f_LoadModelFromMemory(l_strGlb.data(), l_strGlb.size(), l_fnPath("stage3d"), l_spM->m_oModel, &l_strWhy)) {

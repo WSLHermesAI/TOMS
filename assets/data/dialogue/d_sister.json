@@ -1,0 +1,79 @@
+{
+  "_comment": "The dungeon tower's story map M01, The Lost Lantern (docs/gameplay/38 §5b).",
+  "npcId": "shepherd_girl",
+  "start": "stairs",
+  "nodes": {
+    "stairs": {
+      "text": {
+        "zh_TW": "一個女孩坐在第一階上，抱著膝蓋。「我弟弟拿了爹的提燈下去，說要找寶藏。那是三天前的事了。」",
+        "en": "A girl sits on the first step, hugging her knees. \"My little brother took Father's lantern and went down to find treasure. That was three days ago.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「提燈長什麼樣子？」",
+            "en": "\"What does the lantern look like?\""
+          },
+          "next": "lantern"
+        },
+        {
+          "label": {
+            "zh_TW": "「我會帶他回來。」",
+            "en": "\"I'll bring him back.\""
+          },
+          "next": "promise",
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "d.sister_met"
+            },
+            {
+              "type": "give",
+              "itemId": "potion_blue"
+            }
+          ]
+        }
+      ]
+    },
+    "lantern": {
+      "text": {
+        "zh_TW": "「銅的，把手上刻了一隻兔子。點著的時候，那些東西就不太敢靠近。」她停了一下。「可是油只夠三天。」",
+        "en": "\"Brass, with a rabbit carved on the handle. While it burns, those things don't dare come close.\" She stops for a moment. \"But the oil only lasts three days.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我會帶他回來。」",
+            "en": "\"I'll bring him back.\""
+          },
+          "next": "promise",
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "d.sister_met"
+            },
+            {
+              "type": "give",
+              "itemId": "potion_blue"
+            }
+          ]
+        }
+      ]
+    },
+    "promise": {
+      "text": {
+        "zh_TW": "她把一瓶藥水塞進你手裡。「本來是要留給他的。你先拿去用。」",
+        "en": "She pushes a potion into your hand. \"I was keeping it for him. You use it first.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "走進墓道",
+            "en": "Walk into the crypt"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 // floor_mesh.cpp -- see floor_mesh.h.
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "floor_mesh.h"
+#include "wall_outline.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -35,7 +36,43 @@ struct sPart {
         }
         for (uint32_t l_uI : {0u, 1u, 2u, 0u, 2u, 3u}) m_vIdx.push_back(l_uBase + l_uI);
     }
+    uint32_t f_Point(const glm::vec3& l_v3P, const glm::vec3& l_v3N, const glm::vec3& l_v3T, const glm::vec2& l_v2Uv) {
+        m_vPos.push_back(l_v3P);
+        m_vNor.push_back(l_v3N);
+        m_vTan.push_back(glm::vec4(l_v3T, 1.0f));
+        m_vUv.push_back(l_v2Uv);
+        return (uint32_t)m_vPos.size() - 1;
+    }
+    void f_Triangle(uint32_t l_uA, uint32_t l_uB, uint32_t l_uC, const glm::vec3& l_v3Facing) {
+        if (glm::dot(glm::cross(m_vPos[l_uB] - m_vPos[l_uA], m_vPos[l_uC] - m_vPos[l_uA]), l_v3Facing) < 0.0f) std::swap(l_uB, l_uC);
+        for (uint32_t l_uI : {l_uA, l_uB, l_uC}) m_vIdx.push_back(l_uI);
+    }
 };
+
+// The smooth walls' tops are dark: seen from a corner they would be taken for ground (a wall whose face looks away)
+constexpr float g_fSmoothTopShade = 0.4f;
+
+// The smooth walls (wall_outline.h): their faces, lit round the bends, and their tops
+void f_AddSmoothWalls(const std::vector<std::string>& l_vWalls, float l_fHeight, sPart& l_oSide, sPart& l_oTop) {
+    const sWallOutline l_oOut = f_WallOutline(l_vWalls);
+    const glm::vec3 l_v3Up(0.0f, 1.0f, 0.0f);
+    for (const sWallFace& l_oF : l_oOut.m_vFaces) {
+        const glm::vec2 l_v2Along = l_oF.m_v2B - l_oF.m_v2A;
+        const glm::vec3 l_v3Along = glm::normalize(glm::vec3(l_v2Along.x, 0.0f, l_v2Along.y));
+        const glm::vec3 l_v3Na(l_oF.m_v2NormalA.x, 0.0f, l_oF.m_v2NormalA.y), l_v3Nb(l_oF.m_v2NormalB.x, 0.0f, l_oF.m_v2NormalB.y);
+        const uint32_t l_uA0 = l_oSide.f_Point({l_oF.m_v2A.x, 0.0f, l_oF.m_v2A.y}, l_v3Na, l_v3Along, {l_oF.m_fFrom, l_fHeight});
+        const uint32_t l_uB0 = l_oSide.f_Point({l_oF.m_v2B.x, 0.0f, l_oF.m_v2B.y}, l_v3Nb, l_v3Along, {l_oF.m_fTo, l_fHeight});
+        const uint32_t l_uB1 = l_oSide.f_Point({l_oF.m_v2B.x, l_fHeight, l_oF.m_v2B.y}, l_v3Nb, l_v3Along, {l_oF.m_fTo, 0.0f});
+        const uint32_t l_uA1 = l_oSide.f_Point({l_oF.m_v2A.x, l_fHeight, l_oF.m_v2A.y}, l_v3Na, l_v3Along, {l_oF.m_fFrom, 0.0f});
+        l_oSide.f_Triangle(l_uA0, l_uB0, l_uB1, l_v3Na + l_v3Nb);
+        l_oSide.f_Triangle(l_uA0, l_uB1, l_uA1, l_v3Na + l_v3Nb);
+    }
+    for (const std::array<glm::vec2, 3>& l_arrT : l_oOut.m_vTops) {
+        uint32_t l_arrU[3];
+        for (int l_iK = 0; l_iK < 3; l_iK++) l_arrU[l_iK] = l_oTop.f_Point({l_arrT[(size_t)l_iK].x, l_fHeight, l_arrT[(size_t)l_iK].y}, l_v3Up, {1.0f, 0.0f, 0.0f}, l_arrT[(size_t)l_iK]);
+        l_oTop.f_Triangle(l_arrU[0], l_arrU[1], l_arrU[2], l_v3Up);
+    }
+}
 
 }  // namespace
 
@@ -74,7 +111,7 @@ std::vector<sWallPiece> f_FloorWallPieces(const std::vector<std::string>& l_vWal
 }
 
 std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::string& l_strLook, float l_fWallHeight, float l_fGroundRepeat,
-                           float l_fStairShade, bool l_bInstancedWalls) {
+                           float l_fStairShade, bool l_bInstancedWalls, bool l_bSmoothWalls) {
     const int l_iH = (int)l_vWalls.size();
     int l_iW = 0;
     for (const std::string& l_strRow : l_vWalls) l_iW = std::max(l_iW, (int)l_strRow.size());
@@ -95,7 +132,12 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
     for (int l_iZ = 0; l_iZ < l_iH; l_iZ++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++) {
             const char l_cC = l_fnCell(l_iX, l_iZ);
-            if (l_cC == '#' || l_cC == 'D') continue;
+            if (l_cC == 'D') continue;
+            if (l_cC == '#') {   // a smooth wall leaves part of the wall tiles beside it bare
+                bool l_bBeside = false;
+                for (int l_iK = 0; l_bSmoothWalls && l_iK < 9; l_iK++) l_bBeside = l_bBeside || l_fnCell(l_iX + l_iK % 3 - 1, l_iZ + l_iK / 3 - 1) != '#';
+                if (!l_bBeside) continue;
+            }
             const float l_fX = (float)l_iX, l_fZ = (float)l_iZ;
             glm::vec3 l_arrP[4] = {{l_fX, 0, l_fZ}, {l_fX + 1, 0, l_fZ}, {l_fX + 1, 0, l_fZ + 1}, {l_fX, 0, l_fZ + 1}};
             glm::vec2 l_arrUv[4] = {{l_fX / l_fR, l_fZ / l_fR}, {(l_fX + 1) / l_fR, l_fZ / l_fR}, {(l_fX + 1) / l_fR, (l_fZ + 1) / l_fR}, {l_fX / l_fR, (l_fZ + 1) / l_fR}};
@@ -176,7 +218,8 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
         glm::vec2 l_arrTuv[4] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
         l_oTop.f_Quad(l_arrT, {0, 1, 0}, {1, 0, 0}, l_arrTuv);
     }
-    for (int l_iZ = 0; l_iZ < l_iH && !l_bInstancedWalls; l_iZ++)
+    if (l_bSmoothWalls) f_AddSmoothWalls(l_vWalls, l_fWh, l_oSide, l_oTop);
+    for (int l_iZ = 0; l_iZ < l_iH && !l_bInstancedWalls && !l_bSmoothWalls; l_iZ++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++) {
             if (!l_fnWall(l_iX, l_iZ)) continue;
             const float l_fX = (float)l_iX, l_fZ = (float)l_iZ;
@@ -224,7 +267,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
     struct sPartOut { const char* m_pszName; const char* m_pszTex; const sPart* m_pPart; float m_fShade; int m_iMesh; };
     const int l_iWallMesh = l_bInstancedWalls ? 1 : 0, l_iTopMesh = l_bInstancedWalls ? 2 : 0;
     const sPartOut l_arrParts[5] = {{toms::field::g_pszGround, "ground", &l_oGround, 1.0f, 0}, {toms::field::g_pszWall, "wall", &l_oSide, 1.0f, l_iWallMesh},
-                                   {toms::field::g_pszTop, "top", &l_oTop, 1.0f, l_iTopMesh},
+                                   {toms::field::g_pszTop, "top", &l_oTop, l_bSmoothWalls ? g_fSmoothTopShade : 1.0f, l_iTopMesh},
                                    {toms::field::g_pszStair, "ground", &l_oStair, std::clamp(l_fStairShade, 0.05f, 1.0f), 0},
                                    {toms::field::g_pszWall, "wall", &l_oStairSide, 1.0f, 0}};   // (instanced only: else empty)
     for (const sPartOut& l_oPart : l_arrParts) {

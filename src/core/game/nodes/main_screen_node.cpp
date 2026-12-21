@@ -117,7 +117,9 @@ sUiTowerRow cMainScreenNode::f_ChapterRow(const sTowerChapter& l_oC, int l_iN, c
     l_oR.m_strLabel = (l_bChallenge ? std::string() : f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszChapterN), field::g_pszN, std::to_string(l_iN)) + "  ") +
                       l_oF.m_fnChapterName(l_oC);
     const std::string l_strFloors = l_vF.empty() ? std::string() :
-        f_Param(f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszFloors), field::g_pszFrom, l_vF.front()), field::g_pszTo, l_vF.back());
+        l_vF.size() == 1 ? std::string() :
+        f_Param(f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszFloors), field::g_pszFrom, l_oC.m_iFromFloor > 0 ? std::to_string(l_oC.m_iFromFloor) : l_vF.front()),
+                field::g_pszTo, l_oC.m_iFromFloor > 0 ? std::to_string(l_oC.m_iFromFloor + (int)l_vF.size() - 1) : l_vF.back());
     const bool l_bOpen = l_oF.m_fnOpen(l_oC), l_bDone = l_oF.m_fnCleared(l_oC.m_strId);
     l_oR.m_strState = l_bDone ? tower_state::g_pszCleared : l_bOpen ? tower_state::g_pszNext : tower_state::g_pszLocked;
     l_oR.m_bEnabled = l_bOpen;
@@ -125,9 +127,12 @@ sUiTowerRow cMainScreenNode::f_ChapterRow(const sTowerChapter& l_oC, int l_iN, c
     if (l_bDone) l_strWhy = l_oF.m_fnTr(TOWER_TEXT::g_pszCleared);
     else if (!l_bOpen) {
         const sTowerChapter* l_pA = f_FindChapter(*l_oF.m_pRules, l_oC.m_strAfter);
-        l_strWhy = l_pA && l_bChallenge ? f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszLockedAfter), field::g_pszName, l_oF.m_fnChapterName(*l_pA))
+        l_strWhy = l_oC.m_iFromFloor > 1 ? f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszLockedBoss), field::g_pszN, std::to_string(l_oC.m_iFromFloor - 1))
+                 : l_pA && l_bChallenge ? f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszLockedAfter), field::g_pszName, l_oF.m_fnChapterName(*l_pA))
                                         : l_oF.m_fnTr(TOWER_TEXT::g_pszLocked);
     } else l_strWhy = l_oF.m_fnTr(TOWER_TEXT::g_pszNext);
+    if (l_oC.m_iFromFloor == 1 && l_oF.m_iDungeonBest > 0)   // the dungeon tower's record, on its first row
+        l_strWhy += "  ·  " + f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszRecord), field::g_pszN, std::to_string(l_oF.m_iDungeonBest));
     l_oR.m_strSub = l_strFloors + (l_strFloors.empty() ? "" : "  ·  ") + l_strWhy;
     return l_oR;
 }

@@ -98,7 +98,7 @@ void cGame::f_DrawDebugOverlay() {
     ImGui::Separator();
     {
         toms::sGameplayDebugFrame l_oF;   // the view's settings (the same rows as System > Debug: gameplay)
-        l_oF.m_bFirstPerson = m_oWalk.m_bFirstPerson;
+        l_oF.m_bFirstPerson = m_oGameplayDebug.f_FirstPerson();
         l_oF.m_fBackNow = m_oWalk.m_fFpBackNow;
         m_oGameplayDebug.f_DrawControls(l_oF);
     }

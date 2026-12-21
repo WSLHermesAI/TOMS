@@ -39,6 +39,8 @@ struct sTowerChapter {
     std::string m_strAfter;              // opens when this chapter is cleared ("": the first)
     std::string m_strTitle;              // a text key ("": the chapter file's)
     float m_fHpX = 1.0f, m_fAtkX = 1.0f, m_fGoldX = 1.0f;   // a challenge's monsters: stronger, and they pay more
+    std::vector<std::string> m_vFloors;  // "list": its floors by id, instead of a chapter file's (the dungeon tower's story map; docs/gameplay/38 §5b)
+    int m_iFromFloor = 0;                // "fromFloor": the dungeon tower climbed from this floor up (0: a chapter)
     int m_iCrystals = 0;                 // a challenge cleared: crystals on top of the rank's
 };
 struct sTowerStory {

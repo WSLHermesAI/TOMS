@@ -1,0 +1,7 @@
+{
+  "_comment": "The dungeon tower's story map M01, The Lost Lantern (docs/gameplay/38 §5b): the girl by the stairs talks to the hero when he comes to her.",
+  "scene": "climb",
+  "climb": { "chapter": "d_story", "at": [14, 30] },
+  "test": { "frames": 150, "keys": "right@20,enter@90" },
+  "expect": { "scene": "dialogue", "stage": "M01", "dialogueNode": "stairs" }
+}

@@ -1,0 +1,9 @@
+{
+  "_comment": "Packs too near the hero fight one after another (docs/gameplay/38_DUNGEON_TOWER.md §4b; the owner, Q228): two packs come for him, one reaches him, the other joins as the second fight. The first won: no pay yet, straight on to the second. Both won: the gold is paid once, and both are off the map (12 on it before).",
+  "scene": "stage",
+  "stage": "F01",
+  "maze": { "shape": "halls", "seed": 14 },
+  "player": { "x": 37, "y": 20 },
+  "test": { "frames": 330, "acts": "winFight@150,winFight@280" },
+  "expect": { "scene": "battleWon", "gold": 8, "monstersLeft": 10, "gauntlet": { "steps": 2, "at": 1, "foe": "bat" } }
+}

@@ -928,6 +928,17 @@
     "opens": "gate:key_amethyst",
     "draft": true
   },
+  "key_vault": {
+    "type": "story",
+    "sprite": "key_sun.png",
+    "door": "door_sun",
+    "name": "item.key_vault.name",
+    "desc": "item.key_vault.desc",
+    "stats": {},
+    "price": 0,
+    "important": true,
+    "opens": "gate:key_vault"
+  },
   "key_silver": {
     "type": "story",
     "sprite": "key_silver.png",

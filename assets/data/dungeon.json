@@ -1,0 +1,65 @@
+{
+  "_doc": [
+    "The dungeon tower's mazes (docs/gameplay/38_DUNGEON_TOWER.md §3b): a shape's numbers and a seed make a floor (src/core/game/systems/dungeon/maze_maker.cpp). System > Debug: gameplay > Random maze tries them with sliders.",
+    "shapes: id, name (shown), type (rooms: rooms joined by passages; cave: random rock, smoothed), size (tiles: width, height; 24..128), rooms (how many, from..to), roomSize (tiles across, from..to), roomShapes (picked at random: cut = corners cut off, round, diamond, cross), passageWidth (tiles), wander (how crooked the passages are, 0 = straight), loops (passages more than needed: another way round), rock (a cave: the part of rock before smoothing, 0..1), smooth (a cave: smoothing passes), look (data/stage3d.json \"looks\").",
+    "rules: a maze that breaks one is thrown away and the next is made, up to tries: minSteps (steps from the start to the way up), openMin and openMax (the open part of the map).",
+    "packs: the monsters on a floor (maze_filler.cpp): count (packs, from..to), size (monsters in a pack's fight, 1..4: one stands on the map), fromStart (steps from the start, at least), apart (tiles between two packs, at least), onWay (so many of them near the shortest way up), behavior (monster_behaviors.json: packChase comes for the hero, packWander never does). Which monsters: those of the tower floor he came from, or of the floor on the debug page's slider.",
+    "join: monsters near each other fight as one row of fights (§4b): steps (a pack so near the hero, on foot, joins the fight that starts), max (fights in a row, at most; 1: none joins).",
+    "elites: stronger packs with a named leader: count, offWay (steps the way up gets longer by going past it, at least), hp, atk, def, pay (its numbers, times a common one's; pay: gold and EXP), drops (one of these for sure), names.",
+    "chests: open to all, off the way: count, offWay, level (its look: data/chests.json), gold (from..to), items (one of these in each). treasureRoom: a room cut into the rock behind a locked door: count (0..1), key (the item that opens it, lying on the same floor), chests (1..3). spring: count (0..1), item. runner: a monster running about with a treasure: count (0..1), monster, behavior.",
+    "events: count (0..1 on a floor), ids: one of these (events/pool_dungeon.json, each with \"once\": false so it comes again in another climb).",
+    "tower: the dungeon tower's climb (§5): stamina (a fight's cost here; a row of fights costs once), hall (the radius in tiles of the hall round the way up on a boss's floor), floorName ({n}, {shape}), floors: one entry a floor, so their number is the tower's height: shape, monsters (whose: a floor of the story tower), hpX, atkX, goldX (times a monster's HP, ATK, gold; 1 when left out), boss (it stands before the way up), guards (fought before it).",
+    "view: how these floors are seen and walked: cameraYaw (degrees the camera is turned from north; 45 = the map as diamonds, 8 directions, never first person), wallStyle (smooth: one wall along the open ground's edge; blocks: a cube a tile, as the story tower)."
+  ],
+  "view": { "cameraYaw": 45, "wallStyle": "smooth" },
+  "rules": { "minSteps": 40, "openMin": 0.25, "openMax": 0.5, "tries": 60 },
+  "packs": { "count": [8, 14], "size": [1, 3], "onWay": [3, 5], "fromStart": 8, "apart": 5, "behavior": "packChase" },
+  "join": { "steps": 4, "max": 4 },
+  "elites": {
+    "count": [1, 2], "offWay": 12, "hp": 2.5, "atk": 1.25, "def": 1.1, "pay": 3,
+    "drops": ["potion_blue", "gem_atk", "gem_def", "exp_up"],
+    "names": [
+      { "zh_TW": "血牙", "en": "Bloodfang" }, { "zh_TW": "碎骨", "en": "Bonebreaker" }, { "zh_TW": "夜嚎", "en": "Nighthowl" }, { "zh_TW": "鐵顎", "en": "Ironjaw" },
+      { "zh_TW": "灰燼", "en": "Ashmaw" }, { "zh_TW": "裂影", "en": "Riftshade" }, { "zh_TW": "毒霧", "en": "Venomist" }, { "zh_TW": "霜爪", "en": "Frostclaw" }
+    ]
+  },
+  "chests": { "count": [3, 5], "offWay": 10, "level": 1, "gold": [20, 60], "items": ["potion_red", "potion_red", "potion_blue", "potion_mp"] },
+  "treasureRoom": {
+    "count": [0, 1], "key": "key_vault",
+    "chests": { "count": [2, 3], "level": 4, "gold": [100, 200], "items": ["gem_atk", "gem_def", "exp_up", "potion_blue"] }
+  },
+  "spring": { "count": [0, 1], "item": "mana_spring" },
+  "runner": { "count": [0, 1], "monster": "loot_runner", "behavior": "treasureRun" },
+  "events": { "count": [0, 1], "ids": ["ev_d_altar", "ev_d_traveller", "ev_d_pack"] },
+  "tower": {
+    "stamina": 1,
+    "hall": 6,
+    "floorName": { "zh_TW": "地城第 {n} 層・{shape}", "en": "Dungeon floor {n}: {shape}" },
+    "floors": [
+      { "shape": "halls", "monsters": 1 },
+      { "shape": "catacombs", "monsters": 3 },
+      { "shape": "caves", "monsters": 5 },
+      { "shape": "halls", "monsters": 6 },
+      { "shape": "catacombs", "monsters": 8, "boss": "glacibear" },
+      { "shape": "caves", "monsters": 10 },
+      { "shape": "halls", "monsters": 12 },
+      { "shape": "catacombs", "monsters": 14 },
+      { "shape": "caves", "monsters": 16 },
+      { "shape": "halls", "monsters": 18, "boss": "cragmaul" }
+    ]
+  },
+  "shapes": [
+    {
+      "id": "halls", "name": { "zh_TW": "大廳", "en": "Halls" }, "type": "rooms", "size": [64, 64],
+      "rooms": [12, 16], "roomSize": [8, 15], "roomShapes": ["cut", "round", "cross"], "passageWidth": 3, "wander": 0.5, "loops": 5, "look": "castle"
+    },
+    {
+      "id": "catacombs", "name": { "zh_TW": "地下墓道", "en": "Catacombs" }, "type": "rooms", "size": [64, 64],
+      "rooms": [25, 30], "roomSize": [5, 8], "roomShapes": ["round", "cut", "diamond"], "passageWidth": 2, "wander": 1.5, "loops": 8, "look": "crypt"
+    },
+    {
+      "id": "caves", "name": { "zh_TW": "洞窟", "en": "Caves" }, "type": "cave", "size": [64, 64],
+      "rock": 0.47, "smooth": 6, "passageWidth": 2, "wander": 0.8, "look": "cave"
+    }
+  ]
+}

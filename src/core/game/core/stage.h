@@ -40,6 +40,7 @@ struct sEntity {
     nlohmann::json m_jLook;
     std::vector<std::string> m_vLinks;
     std::vector<std::string> m_vParty;     // the monsters fighting beside this one ("party": ids; docs/gameplay/19 §2.0): the map shows only a hint
+    nlohmann::json m_jElite;                 // the leader of a stronger pack (docs/gameplay/38 §4): {"name", "hp", "atk", "def", "pay" (each times as much), "drop" (an item)}; null: none
     std::vector<std::string> m_vGauntlet;  // a boss's guards, fought one at a time before it ("gauntlet": ids; docs/gameplay/25)
     // Its stable id on this floor (objects."x,y".uid, given by the stage editor): what the save keys its status by,
     // so moving it in the editor keeps a defeated monster defeated (docs/gameplay/05_SAVE_SYSTEM.md). Empty in an old file.
@@ -65,6 +66,18 @@ struct sStage : public cTrackable {
     // The floor's tile theme (the stage file's "theme", e.g. "ice"): walls, floor and stairs are drawn with
     // wall_<theme>, floor_<theme>, stairs_up_<theme>, stairs_down_<theme> where the atlas has them (docs/engine/14_AI_SPRITES.md).
     std::string m_strTheme;
+    // How the floor is seen and walked (the stage file's "view"; docs/gameplay/38_DUNGEON_TOWER.md §2). None: north up, a
+    // cube a wall tile, 4 directions. A turned camera: 8 directions, and never first person.
+    float m_fCameraYaw = 0.0f;                   // "cameraYaw": degrees from north, clockwise
+    bool m_bSmoothWalls = false;                 // "wallStyle": "smooth"
+    bool m_bTest = false;                        // "test": the debug page's maze: the run is not saved on it
+    // A maze (docs/gameplay/38 §4, §4b): "join": {"steps", "max"}: monsters so near when a fight starts join it as its next fights,
+    // so many fights at most (0: never); "chests": its own chests, as in data/chests.json (chest_book.h)
+    int m_iJoinSteps = 0, m_iJoinMax = 0;
+    nlohmann::json m_jChests;
+    int m_iDungeon = 0;                          // "dungeon": a floor of the dungeon tower (its number; 0: not one): no chapter's, no stage to pick
+    std::string m_strBoss;                       // "boss": this monster shuts the way up until it is beaten
+    bool f_EightWay() const { return m_fCameraYaw != 0.0f; }
 
     char f_At(int l_iX, int l_iY) const {
         if (l_iY < 0 || l_iY >= (int)m_vTiles.size()) return '#';
@@ -107,6 +120,18 @@ inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_
     l_oS.m_strDown = l_jJ[toms::field::g_pszConnect][toms::field::g_pszDown].is_null() ? "" : (std::string)l_jJ[toms::field::g_pszConnect][toms::field::g_pszDown];
     l_oS.m_strStoryNote = l_oLocale.f_Field(l_jJ[toms::field::g_pszStoryNote]);
     if (l_jJ.contains(toms::field::g_pszTheme) && l_jJ[toms::field::g_pszTheme].is_string()) l_oS.m_strTheme = l_jJ[toms::field::g_pszTheme].get<std::string>();
+    if (l_jJ.contains(toms::field::g_pszView) && l_jJ[toms::field::g_pszView].is_object()) {
+        l_oS.m_fCameraYaw = l_jJ[toms::field::g_pszView].value(toms::field::g_pszCameraYaw, 0.0f);
+        l_oS.m_bSmoothWalls = l_jJ[toms::field::g_pszView].value(toms::field::g_pszWallStyle, std::string()) == toms::wall_style::g_pszSmooth;
+    }
+    l_oS.m_bTest = l_jJ.value(toms::field::g_pszTest, false);
+    if (l_jJ.contains(toms::field::g_pszJoin) && l_jJ[toms::field::g_pszJoin].is_object()) {
+        l_oS.m_iJoinSteps = l_jJ[toms::field::g_pszJoin].value(toms::field::g_pszSteps, 0);
+        l_oS.m_iJoinMax = l_jJ[toms::field::g_pszJoin].value(toms::field::g_pszMax, 0);
+    }
+    l_oS.m_strBoss = l_jJ.value(toms::field::g_pszBoss, std::string());
+    l_oS.m_iDungeon = l_jJ.value(toms::field::g_pszDungeon, 0);
+    l_oS.m_jChests = l_jJ.value(toms::field::g_pszChests, nlohmann::json());
     // Milestone 4: optional per-tile encounter-kind overrides, keyed by raw tile char. Absent
     // from every shipped stage today -- guarded so existing files parse identically to before.
     const nlohmann::json* l_pEncounterOverrides = nullptr;
@@ -135,7 +160,7 @@ inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_
             // The generated floors and the stage editors write a key as "key:<colour>"; the game handles keys as the
             // items key_<colour> (data/items.json: +1 key on contact). Without this a "key:yellow" tile was neither
             // drawn nor picked up, so its door could never open.
-            if (l_oE.m_strKind.rfind("key:", 0) == 0) { l_oE.m_strId = toms::key_prefix::g_pszKeyItem + l_oE.m_strId; l_oE.m_strKind = "item:" + l_oE.m_strId; }
+            if (l_oE.m_strKind.rfind("key:", 0) == 0) { l_oE.m_strId = toms::key_prefix::g_pszKeyItem + l_oE.m_strId; l_oE.m_strKind = toms::key_prefix::g_pszItem + l_oE.m_strId; }
             if (l_pEncounterOverrides && l_pEncounterOverrides->contains(l_oE.m_strRaw) && (*l_pEncounterOverrides)[l_oE.m_strRaw].is_string())
                 l_oE.m_strEncounterOverride = (*l_pEncounterOverrides)[l_oE.m_strRaw].get<std::string>();
             if (l_pFootprints && l_pFootprints->contains(l_oE.m_strRaw)) {
@@ -152,6 +177,7 @@ inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_
                     if (l_oO->contains(toms::field::g_pszUid) && (*l_oO)[toms::field::g_pszUid].is_string()) l_oE.m_strUid = (*l_oO)[toms::field::g_pszUid].get<std::string>();
                     if (l_oO->contains(toms::field::g_pszParty) && (*l_oO)[toms::field::g_pszParty].is_array())
                         for (const auto& l_jId : (*l_oO)[toms::field::g_pszParty]) if (l_jId.is_string()) l_oE.m_vParty.push_back(l_jId.get<std::string>());
+                    if (l_oO->contains(toms::field::g_pszElite) && (*l_oO)[toms::field::g_pszElite].is_object()) l_oE.m_jElite = (*l_oO)[toms::field::g_pszElite];
                     if (l_oO->contains(toms::field::g_pszGauntlet) && (*l_oO)[toms::field::g_pszGauntlet].is_array())
                         for (const auto& l_jId : (*l_oO)[toms::field::g_pszGauntlet]) if (l_jId.is_string()) l_oE.m_vGauntlet.push_back(l_jId.get<std::string>());
                     if (l_oO->contains(toms::field::g_pszEvents) && (*l_oO)[toms::field::g_pszEvents].is_array())

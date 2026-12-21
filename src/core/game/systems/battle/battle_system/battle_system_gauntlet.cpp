@@ -42,6 +42,19 @@ void toms::cBattleSystem::f_StartGauntlet(const sEnemyInst& l_oBoss, const std::
     }
     m_oGauntlet.m_vSteps.push_back(l_oBoss);   // the last: the boss (on the map: winning it clears its tile)
     m_oGauntlet.m_vParties.push_back(std::vector<sEnemyInst>{});
+    f_BeginGauntlet();
+}
+
+void toms::cBattleSystem::f_StartPacks(const std::vector<sEnemyInst>& l_vLeads, const std::vector<std::vector<sEnemyInst>>& l_vParties) {
+    if (l_vLeads.empty() || l_vLeads.size() != l_vParties.size()) return;
+    m_oGauntlet = sGauntlet{};
+    m_oGauntlet.m_bOn = m_oGauntlet.m_bPacks = true;
+    m_oGauntlet.m_vSteps = l_vLeads;
+    m_oGauntlet.m_vParties = l_vParties;
+    f_BeginGauntlet();
+}
+
+void toms::cBattleSystem::f_BeginGauntlet() {
     m_oBView.m_v3BattleTravel = glm::vec3(0.0f);
     f_BattleEvent(toms::battle_event::g_pszGauntlet, -1, -1, (int)m_oGauntlet.m_vSteps.size());
     f_StartCombat(m_oGauntlet.m_vSteps[0], m_oGauntlet.m_vParties[0]);
@@ -90,11 +103,11 @@ void toms::cBattleSystem::f_FillGauntletUi(toms::sUiBattle& l_oB) const {
     for (size_t l_nI = 0; l_nI < m_oGauntlet.m_vSteps.size(); l_nI++) {
         const sEnemyInst& l_oE = m_oGauntlet.m_vSteps[l_nI];
         toms::sUiGauntletStep l_oS;
-        l_oS.m_bBoss = l_nI + 1 == m_oGauntlet.m_vSteps.size();
+        l_oS.m_bBoss = !m_oGauntlet.m_bPacks && l_nI + 1 == m_oGauntlet.m_vSteps.size();
         l_oS.m_strSprite = m_oArt.f_UiSprite(l_oE.m_bBoss ? std::string("boss_demonlord") : m_oArt.f_TypeSprite("monster", l_oE.m_strId));
         const int l_iI = (int)l_nI;
         l_oS.m_strState = l_iI < m_oGauntlet.m_iStep ? toms::gauntlet_step::g_pszDone : l_iI == m_oGauntlet.m_iStep ? toms::gauntlet_step::g_pszNow : toms::gauntlet_step::g_pszNext;
-        l_oS.m_strName = l_oS.m_strState == toms::gauntlet_step::g_pszNext ? (l_oS.m_bBoss ? m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszGauntletBoss) : std::string("?")) : l_oE.m_strName;
+        l_oS.m_strName = l_oS.m_strState == toms::gauntlet_step::g_pszNext && !m_oGauntlet.m_bPacks ? (l_oS.m_bBoss ? m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszGauntletBoss) : std::string("?")) : l_oE.m_strName;
         if (l_nI < m_oGauntlet.m_vParties.size() && !m_oGauntlet.m_vParties[l_nI].empty())   // a round of several: how many
             l_oS.m_strName += " x" + std::to_string(m_oGauntlet.m_vParties[l_nI].size() + 1);
         l_oB.m_vSteps.push_back(l_oS);

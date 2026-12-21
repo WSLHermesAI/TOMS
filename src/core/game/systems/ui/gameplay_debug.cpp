@@ -225,6 +225,7 @@ void cGameplayDebug::f_DrawWindow(const sGameplayDebugFrame& l_oF) {
         ImGui::SameLine();
         ImGui::Checkbox("Perf checker (F4)", l_oF.m_pPerfShown);
     }
+    if (m_fnExtra) m_fnExtra();
     ImGui::Separator();
     f_DrawControls(l_oF);
     ImGui::PopItemWidth();

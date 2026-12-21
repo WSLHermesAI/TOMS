@@ -9,6 +9,7 @@
 #include "game_ui_system.h"
 #include "hero_progress.h"
 #include "overlays.h"
+#include "run_away.h"
 #include "story_system.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
@@ -39,6 +40,7 @@ std::vector<toms::cSubscription> cGame::f_AnswerFloor() {
     std::vector<toms::cSubscription> l_vS;
     l_vS.push_back(m_oBus.f_Listen<toms::sFightAsked>([this](const toms::sFightAsked& l_oE) { m_oBattleSys.f_StartCombat(l_oE.m_oEnemy, l_oE.m_vParty); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sGauntletAsked>([this](const toms::sGauntletAsked& l_oE) { m_oBattleSys.f_StartGauntlet(l_oE.m_oBoss, l_oE.m_vGuards); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sPacksAsked>([this](const toms::sPacksAsked& l_oE) { m_oBattleSys.f_StartPacks(l_oE.m_vLeads, l_oE.m_vParties); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sGauntletEndAsked>([this](const toms::sGauntletEndAsked&) { m_oBattleSys.f_EndGauntlet(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sLinkedEventsAsked>([this](const toms::sLinkedEventsAsked& l_oE) { if (l_oE.m_pEntity) m_oStory.f_FireLinkedEvents(*l_oE.m_pEntity); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sEventWakeAsked>([this](const toms::sEventWakeAsked& l_oE) { m_oStory.f_WakeEvent(l_oE.m_strEvent, l_oE.m_iDepth); }));
@@ -97,6 +99,7 @@ toms::sMoveGrid cGame::f_MoveGrid() const {
     toms::sMoveGrid l_oG;
     l_oG.m_iWidth = (int)m_oSt.m_iWidth; l_oG.m_iHeight = (int)m_oSt.m_iHeight;
     l_oG.m_iHeroX = m_oPl.m_iX; l_oG.m_iHeroY = m_oPl.m_iY;
+    l_oG.m_bEightWay = m_oSt.f_EightWay();
     l_oG.m_fnWall = [this](int l_iX, int l_iY) { return m_oSt.f_At(l_iX, l_iY) == '#'; };
     l_oG.m_fnPassable = [this](int l_iX, int l_iY) { return f_WalkPassable(l_iX, l_iY); };
     return l_oG;
@@ -118,7 +121,13 @@ bool cGame::f_WalkPassable(int l_iX, int l_iY) const {
 bool cGame::f_WalkTo(int l_iTx, int l_iTy) {
     f_CancelWalk();
     if (m_oOverlays.f_ModalActive()) return false;
-    return m_oMover.f_WalkTo([this]() { return f_MoveGrid(); }, l_iTx, l_iTy);   // its first step at once
+    toms::cHeroMover::tWhere l_fnWhere;   // a monster that wanders: he goes after it (one that runs away has to be caught, docs/gameplay/31)
+    for (int l_iI = 0; l_iI < (int)m_oSt.m_vEntities.size(); l_iI++) {
+        const sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iI];
+        const toms::cRunAway* const l_pB = l_oE.m_bConsumed || l_oE.m_iX != l_iTx || l_oE.m_iY != l_iTy ? nullptr : m_oFloorRules.f_RunAwayOf(l_iI);
+        if (l_pB && l_pB->f_Params().m_iFleeWithin == 0) l_fnWhere = [this, l_iI]() { return std::make_pair(m_oSt.m_vEntities[(size_t)l_iI].m_iX, m_oSt.m_vEntities[(size_t)l_iI].m_iY); };
+    }
+    return m_oMover.f_WalkTo([this]() { return f_MoveGrid(); }, l_iTx, l_iTy, std::move(l_fnWhere));   // its first step at once
 }
 
 void cGame::f_DebugLockStairs(const std::string& l_strFloor, const std::string& l_strEventId) {

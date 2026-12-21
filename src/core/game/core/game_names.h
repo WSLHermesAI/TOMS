@@ -307,11 +307,15 @@ inline constexpr const char g_pszStory[]           = "story.";
 inline constexpr const char g_pszMission[]         = "mission.";
 inline constexpr const char g_pszStatEffect[]      = "stat.effect.";
 inline constexpr const char g_pszEvent[]           = "event_";
+inline constexpr const char g_pszEventTile[]       = "event:";      // a floor's event, run when the hero steps on it: "event:ev_c1_hairpin"
+inline constexpr const char g_pszDungeonBoss[]     = "d_boss_";     // (+ the floor) stands for "that floor's boss beaten" in a chapter's "after" (docs/gameplay/38 §5)
 inline constexpr const char g_pszPool[]            = "pool_";
 inline constexpr const char g_pszCage[]            = "cage:";   // a floor's cage round a villager: "cage:blacksmith" (docs/gameplay/30 §2)
 inline constexpr const char g_pszNpc[]             = "npc:";
 inline constexpr const char g_pszMonster[]         = "monster:";   // a floor's monster: "monster:slime"
 inline constexpr const char g_pszKeyItem[]         = "key_";       // a key item's id: "key_yellow" (its type is "key" unless items.json says)
+inline constexpr const char g_pszItem[]            = "item:";      // a floor's thing to pick up: "item:potion_red"
+inline constexpr const char g_pszGate[]            = "gate:";      // a floor's door that opens with an item: "gate:key_vault"
 inline constexpr const char g_pszChest[]           = "chest:";      // a floor's locked chest: "chest:chest_f05" (data/chests.json)
 inline constexpr const char g_pszChestRevealed[]   = "chest.revealed.";   // a run flag: that chest has appeared
 inline constexpr const char g_pszChestOpened[]     = "chest.opened.";     // a run flag: that chest was opened (auto-play's target)
@@ -392,6 +396,35 @@ inline constexpr const char* g_arrAll[] = {g_pszForward, g_pszBack, g_pszLeft, g
 inline constexpr int g_iCount = 6;
 }  // namespace walk_action
 
+// A scenario's "acts" that are no UI event: the fight now ends at once
+namespace scenario_act {
+inline constexpr const char g_pszWinFight[]  = "winFight";
+inline constexpr const char g_pszLoseFight[] = "loseFight";
+inline constexpr const char g_pszReloadRun[] = "reloadRun";   // the run saved and loaded again, as from the title
+inline constexpr const char g_pszTakeStairs[] = "takeStairs"; // the floor's stair up (1) or down (0), as if he had said yes
+}  // namespace scenario_act
+
+// The dungeon tower's mazes (data/dungeon.json; docs/gameplay/38_DUNGEON_TOWER.md): a shape's "type", its "roomShapes",
+// a view's "wallStyle", and the start tile's kind in a stage file's legend
+namespace maze {
+inline constexpr const char g_pszRooms[]       = "rooms";
+inline constexpr const char g_pszCave[]        = "cave";
+inline constexpr const char g_pszPlayerStart[] = "player_start";
+inline constexpr const char g_cTowerFloor      = 'D';                 // a floor of the dungeon tower: D01, D02, ... (dungeon_run.h)
+inline constexpr const char g_pszSavedStage[]  = "maze_";              // a maze kept as a stage: maze_<shape>_<seed>
+inline constexpr const char g_pszTestFile[]    = "maze.stage.json";   // the debug page's maze, in <save folder>/cache
+}  // namespace maze
+namespace room_shape {
+inline constexpr const char g_pszCut[]     = "cut";
+inline constexpr const char g_pszRound[]   = "round";
+inline constexpr const char g_pszDiamond[] = "diamond";
+inline constexpr const char g_pszCross[]   = "cross";
+}  // namespace room_shape
+namespace wall_style {
+inline constexpr const char g_pszBlocks[] = "blocks";   // a cube a tile (every floor without a "view")
+inline constexpr const char g_pszSmooth[] = "smooth";   // one wall along the open ground's edge (wall_outline.h)
+}  // namespace wall_style
+
 // A scenario's "viewMode" (docs/gameplay/29_FIRST_PERSON_VIEW.md): how the floor is looked at.
 namespace view_mode {
 inline constexpr const char g_pszAbove[]       = "above";         // the camera tilted down on the hero (the default)
@@ -406,6 +439,7 @@ inline constexpr const char g_pszSmithHome[] = "home.blacksmith";   // the black
 // A monster's behaviour on the floor (data/monster_behaviors.json "type"; docs/gameplay/31): what its brain does.
 namespace behavior {
 inline constexpr const char g_pszRunAway[] = "runAway";   // wanders round its area, runs from the player (run_away.h)
+inline constexpr const char g_pszChase[] = "chase";       // wanders round its area, comes for the player once he is near and starts the fight
 }  // namespace behavior
 
 // What a run-away monster is doing (run_away.h RunAway::Mode; a scenario's "runAway" "mode").
@@ -414,6 +448,7 @@ inline constexpr const char g_pszPause[]  = "pause";    // waiting before its ne
 inline constexpr const char g_pszWander[] = "wander";   // walking to a tile of its area
 inline constexpr const char g_pszFlee[]   = "flee";     // running from the player
 inline constexpr const char g_pszRest[]   = "rest";     // out of breath: the player can catch it
+inline constexpr const char g_pszChase[]  = "chase";    // coming for the player
 }  // namespace behavior_mode
 
 // A behaviour's "miniMap": when its question mark shows.

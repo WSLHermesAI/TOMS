@@ -13,6 +13,7 @@ namespace toms {
 // The floor's signals on the game's bus (game_events.h): what a step asks of the other systems; the game answers each.
 struct sFightAsked { sEnemyInst m_oEnemy; std::vector<sEnemyInst> m_vParty; };      // a monster touched: fight it (and its party)
 struct sGauntletAsked { sEnemyInst m_oBoss; std::vector<sEnemyInst> m_vGuards; };  // a boss with guards: its sequence (docs/gameplay/25)
+struct sPacksAsked { std::vector<sEnemyInst> m_vLeads; std::vector<std::vector<sEnemyInst>> m_vParties; };   // packs near each other: one fight after another (docs/gameplay/38 §4b)
 struct sGauntletEndAsked {};                                                       // any boss sequence under way is over
 struct sLinkedEventsAsked { const sEntity* m_pEntity = nullptr; };                 // the events linked to a thing (a door, a gate)
 struct sEventWakeAsked { std::string m_strEvent; int m_iDepth = 0; };              // an event's next one starts

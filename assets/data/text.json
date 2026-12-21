@@ -1627,6 +1627,42 @@
       "zh_TW": "挑戰之塔 VII",
       "en": "Challenge Tower VII"
     },
+    "tower.story_dungeon": {
+      "zh_TW": "地城之塔",
+      "en": "The Dungeon Tower"
+    },
+    "tower.dungeon_01": {
+      "zh_TW": "從第 1 層開始",
+      "en": "From floor 1"
+    },
+    "tower.dungeon_06": {
+      "zh_TW": "從第 6 層開始",
+      "en": "From floor 6"
+    },
+    "tower.dungeon_story": {
+      "zh_TW": "故事：遺失的提燈",
+      "en": "Story: The Lost Lantern"
+    },
+    "tower.record": {
+      "zh_TW": "紀錄：第 {n} 層",
+      "en": "Record: floor {n}"
+    },
+    "tower.locked_boss": {
+      "zh_TW": "打倒第 {n} 層的頭目後開放",
+      "en": "Opens when floor {n}'s boss is beaten"
+    },
+    "tower.dungeon_boss": {
+      "zh_TW": "你打倒了第 {n} 層的頭目！往上的路開了。\n現在放棄這次挑戰的話，找到的東西可以全部帶走。",
+      "en": "You beat the boss of floor {n}! The way up is open.\nGive up the climb now and you keep everything you found."
+    },
+    "tower.dungeon_boss_last": {
+      "zh_TW": "你打倒了第 {n} 層的頭目！這座塔現在只到這裡，從樓梯離開就完成挑戰。",
+      "en": "You beat the boss of floor {n}! The tower goes no higher for now: take the stairs to finish the climb."
+    },
+    "tower.dungeon_from": {
+      "zh_TW": "下次可以從第 {n} 層開始挑戰。",
+      "en": "From now on you can start a climb at floor {n}."
+    },
     "tower.climb": {
       "zh_TW": "挑戰魔塔",
       "en": "Challenge the Tower"
@@ -2583,6 +2619,78 @@
     "ev_c2_wobbles.text": {
       "zh_TW": "平民！",
       "en": "Commoner!"
+    },
+    "ev_d_altar.title": {
+      "zh_TW": "血之祭壇",
+      "en": "A Blood Altar"
+    },
+    "ev_d_altar.desc": {
+      "zh_TW": "石台上的凹槽，正好放得下一隻手。",
+      "en": "The hollow in the stone fits a hand exactly."
+    },
+    "ev_d_altar.text": {
+      "zh_TW": "石碗裡還是濕的。",
+      "en": "The stone bowl is still wet."
+    },
+    "ev_d_traveller.title": {
+      "zh_TW": "受傷的旅人",
+      "en": "A Wounded Traveller"
+    },
+    "ev_d_traveller.desc": {
+      "zh_TW": "有藥水的話，也許能幫上忙。",
+      "en": "A potion might help."
+    },
+    "ev_d_traveller.text": {
+      "zh_TW": "牆邊有人在呻吟。",
+      "en": "Someone is groaning by the wall."
+    },
+    "ev_d_pack.title": {
+      "zh_TW": "舊背包",
+      "en": "An Old Pack"
+    },
+    "ev_d_pack.desc": {
+      "zh_TW": "只帶得走一樣東西。",
+      "en": "You can carry only one thing."
+    },
+    "ev_d_pack.text": {
+      "zh_TW": "主人大概不會回來了。",
+      "en": "Its owner is probably not coming back."
+    },
+    "ev_d_sister.title": {
+      "zh_TW": "樓梯口的女孩",
+      "en": "The Girl by the Stairs"
+    },
+    "ev_d_sister.desc": {
+      "zh_TW": "她在等一個三天沒回家的人。",
+      "en": "She is waiting for someone three days gone."
+    },
+    "ev_d_sister.text": {
+      "zh_TW": "「你要下去嗎？」",
+      "en": "\"Are you going down there?\""
+    },
+    "ev_d_camp.title": {
+      "zh_TW": "熄滅的營火",
+      "en": "A Cold Campfire"
+    },
+    "ev_d_camp.desc": {
+      "zh_TW": "有人在這裡躲過。",
+      "en": "Someone hid here."
+    },
+    "ev_d_camp.text": {
+      "zh_TW": "灰燼旁邊有字。",
+      "en": "There is writing by the ashes."
+    },
+    "ev_d_brother.title": {
+      "zh_TW": "提燈的光",
+      "en": "The Light of a Lantern"
+    },
+    "ev_d_brother.desc": {
+      "zh_TW": "他還活著。",
+      "en": "He is alive."
+    },
+    "ev_d_brother.text": {
+      "zh_TW": "牆後透出一點光。",
+      "en": "A little light shows behind the wall."
     },
     "ev_c2_kai_snare.title": {
       "zh_TW": "捕獸夾裡的凱",
@@ -12178,6 +12286,30 @@
       "ja": "開けた場所にある",
       "ko": "트인 곳에 있다",
       "es": "a la vista"
+    },
+    "chest.opened_free": {
+      "zh_TW": "打開了{chest}：獲得 {gold} 金幣！",
+      "en": "You open the {chest}: {gold} gold!",
+      "zh_CN": "打开了{chest}：获得 {gold} 金币！",
+      "ja": "{chest}を開けた：{gold} ゴールド手に入れた！",
+      "ko": "{chest}(을)를 열었다: {gold} 골드 획득!",
+      "es": "Abres el {chest}: ¡{gold} de oro!"
+    },
+    "maze.elite": {
+      "zh_TW": "{name}・{monster}",
+      "en": "{name} the {monster}",
+      "zh_CN": "{name}·{monster}",
+      "ja": "{name}・{monster}",
+      "ko": "{name} {monster}",
+      "es": "{name}, {monster}"
+    },
+    "item.key_vault.name": {
+      "zh_TW": "寶庫鑰匙",
+      "en": "Vault Key"
+    },
+    "item.key_vault.desc": {
+      "zh_TW": "能打開這一層上鎖的寶庫。",
+      "en": "It opens this floor's locked treasure room."
     },
     "chest.opened": {
       "zh_TW": "用「{item}」打開了{chest}：獲得 {gold} 金幣！",

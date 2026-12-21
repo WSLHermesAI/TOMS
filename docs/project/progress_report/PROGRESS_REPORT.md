@@ -15,6 +15,14 @@
 
 ## ▶ Next Step
 
+**The dungeon tower: a second tower with Diablo-like mazes, D1–D4** (2026-12-21; [DAILY_2026-12-21.md](DAILY_2026-12-21.md), docs/gameplay/38):
+- Main screen > Challenge the tower > The Dungeon Tower: 10 generated floors (halls, catacombs, caves), bosses on floors 5
+  and 10, a start on floor 6 after the first boss, a record, saves inside a climb, and the story map M01.
+- Smooth walls, a 45° camera, 8 directions; packs that chase and join as a row of fights; elites, chests, a treasure room,
+  random events. All numbers are in `data/dungeon.json`; sliders in System > Debug: gameplay > Random maze.
+- Windows Release built. Changed-only: 41 of 478 passed (253 selected tests are switched off). Web and Android not built.
+- **Next:** the owner plays it; then D5 (balance by auto-play) and D6 (loot that grows), each on the owner's word.
+
 **The web's "Script error" fixed, weapons cost several items, staff and bow poses painted** (2026-12-21; [DAILY_2026-12-21.md](DAILY_2026-12-21.md)):
 - **Web:** the page stopped as F02's event gave the key, on a high-density screen. The text textures were dropped while a
   two-line text was being built; now only between two frames. Both web builds rebuilt and checked in Chrome.

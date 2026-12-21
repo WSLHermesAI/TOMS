@@ -542,6 +542,7 @@ void toms::cBattleSystem::f_FinishCombatWin() {
     const sEnemyInst& l_oLead = m_oCs.f_Lead().m_oEnemy;
     const bool l_bOnMap = l_oLead.m_iY >= 0 && l_oLead.m_iY < (int)m_oSt.m_vTiles.size() && l_oLead.m_iX >= 0 && l_oLead.m_iX < (int)m_oSt.m_vTiles[l_oLead.m_iY].size();
     if (l_bOnMap) {
+        const std::string l_strStatusKey = m_oFloorRules.f_StatusKeyAt(l_oLead.m_iX, l_oLead.m_iY);   // (asked before it is used up: one that moved is kept by its home tile)
         const bool l_bWasGuard = !m_oFloorRules.f_StairGuard().empty();
         for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX==l_oLead.m_iX && l_oE.m_iY==l_oLead.m_iY && l_oE.m_strId==l_oLead.m_strMapId) { l_oE.m_bConsumed=true; m_oBus.f_Publish(sLinkedEventsAsked{&l_oE}); }
         if (l_bWasGuard && m_oFloorRules.f_StairGuard().empty())   // the floor's boss beaten: its stair up opens (f_StairGuard)
@@ -549,7 +550,8 @@ void toms::cBattleSystem::f_FinishCombatWin() {
         m_oSt.m_vTiles[l_oLead.m_iY][l_oLead.m_iX] = '.';
         // Milestone 7: persist the clear so it survives a reload of this floor (stairs or the Stage
         // Select hub) -- see entityStatus_'s declaration in game.h.
-        toms::f_SetEntityStatus(m_mapEntityStatus, m_oFloorRules.f_StatusKeyAt(l_oLead.m_iX, l_oLead.m_iY), toms::eEntityStatus::Defeated);
+        toms::f_SetEntityStatus(m_mapEntityStatus, l_strStatusKey, toms::eEntityStatus::Defeated);
+        if (m_oGauntlet.m_bPacks) m_oGauntlet.m_vBeaten.push_back(l_strStatusKey);
     }
     {   // the monsters beaten give the weapon EXP (docs/gameplay/17 §19): enough makes it READY for its next level, and the
         // smith raises it (docs/gameplay/30); EXP past that need is thrown away (weapon_upgrade.json "keepExtraExp")
@@ -564,15 +566,21 @@ void toms::cBattleSystem::f_FinishCombatWin() {
         l_oRes.m_bReady = !l_bWasReady && m_oWeaponLevels.f_Ready(l_strKey, m_oTuning.m_oWeaponPlay.f_Get(l_strKey));
     }
     // Drops (docs/gameplay/30 §2): each monster's "drops" (enemies.json), each item with its chance; into the bag
+    std::vector<std::string> l_vGot = std::move(m_oGauntlet.m_vDrops);   // (packs one after another: what the others dropped)
+    m_oGauntlet.m_vDrops.clear();
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
+        if (!l_oF.m_bFled && !l_oF.m_oEnemy.m_strSureDrop.empty()) l_vGot.push_back(l_oF.m_oEnemy.m_strSureDrop);
         auto l_itT = m_oData.m_mapEnemyTpl.find(l_oF.m_oEnemy.m_strId);
         if (l_itT == m_oData.m_mapEnemyTpl.end() || l_oF.m_bFled || !l_itT->second.contains(toms::field::g_pszDrops)) continue;
         const std::vector<toms::sDropEntry> l_vD = toms::f_DropsFromJson(l_itT->second[toms::field::g_pszDrops], toms::field::g_pszItem, toms::field::g_pszChance);
-        for (const std::string& l_strItem : toms::f_RollDrops(l_vD, [&] { return std::uniform_real_distribution<float>(0.0f, 1.0f)(m_oTower.m_oDropRng); })) {
-            if (!m_oItems.f_Def(l_strItem)) continue;
-            m_oPl.m_vInv.push_back(l_strItem);
-            l_oRes.m_vDrops.push_back(l_strItem);
-        }
+        for (const std::string& l_strItem : toms::f_RollDrops(l_vD, [&] { return std::uniform_real_distribution<float>(0.0f, 1.0f)(m_oTower.m_oDropRng); }))
+            l_vGot.push_back(l_strItem);
+    }
+    if (l_bGuardStep && m_oGauntlet.m_bPacks) m_oGauntlet.m_vDrops = std::move(l_vGot);   // given with the pay, after the last
+    else for (const std::string& l_strItem : l_vGot) {
+        if (!m_oItems.f_Def(l_strItem)) continue;
+        m_oPl.m_vInv.push_back(l_strItem);
+        l_oRes.m_vDrops.push_back(l_strItem);
     }
     bool l_bBoss = false;
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
@@ -588,6 +596,7 @@ void toms::cBattleSystem::f_FinishCombatWin() {
 
 void toms::cBattleSystem::f_FinishCombatLose() {
     { bool l_bTaken = false; m_oBus.f_Publish(sArenaFightOver{false, &l_bTaken}); if (l_bTaken) return; }   // the weapon test arena: no death counted, no respawn
+    for (const std::string& l_strKey : m_oGauntlet.m_vBeaten) m_mapEntityStatus.erase(l_strKey);   // packs one after another, lost: nothing was paid, all of them are back
     f_EndGauntlet();   // a boss sequence lost: the boss stays; the next try starts from its first guard
     m_oCs.m_bActive = false; m_oCs.m_bWon = false;
     f_BattleEvent(toms::battle_event::g_pszLose, -1, -1);
@@ -605,7 +614,8 @@ void toms::cBattleSystem::f_FinishCombatLose() {
     // plain wipe -- never the full 15-ending resolver (see checkNamedEndings's own comment for why:
     // the guaranteed fallback ending would otherwise wrongly end the run on literally every death).
     cGameConditionContext l_oEndingCtx(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear.f_Equipped());
-    const toms::sEndingDefinition* l_pEnding = toms::f_CheckNamedEndings(m_oData.m_oEndingsTable, {toms::field::g_pszE10, toms::field::g_pszE13}, l_oEndingCtx);
+    const toms::sEndingDefinition* l_pEnding = m_oSt.m_bTest ? nullptr   // (a test maze ends no run)
+                                             : toms::f_CheckNamedEndings(m_oData.m_oEndingsTable, {toms::field::g_pszE10, toms::field::g_pszE13}, l_oEndingCtx);
     if (l_pEnding) {
         m_oBus.f_Publish(sEndingAsked{l_pEnding->m_strId});
         return;   // the run is over -- no respawn, no "you fell" pause

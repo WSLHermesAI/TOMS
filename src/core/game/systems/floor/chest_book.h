@@ -36,6 +36,7 @@ struct sChestDef {
     std::vector<sChestItem> m_vItems;  // and these (its level's)
     std::string m_strNameKey;          // its level's name (a text key)
     float m_arrColor[3] = {0.80f, 0.52f, 0.10f};
+    bool m_bShown = false;             // a maze's own chest (f_SetFloor): on its tile from the start, no event reveals it
     std::string m_strSpot;             // what kind of place: "corner", "deadEnd" or "openFloor" (toms::chest_spot), for the dialog
 };
 
@@ -45,6 +46,9 @@ public:
     // "count"}], "color": [r, g, b]}], "chests": {"<id>": {"floor", "at": [x, y], "level", "spot", "keys"?, "gold"?}}}.
     // A chest with no floor, no tile or no key (of its own or its level's) is left out (said on stderr).
     void f_Load(const nlohmann::json& l_jJ);
+    // The open floor's own chests (a stage file's "chests", the same fields; docs/gameplay/38 §4): they take the last floor's
+    // place, stand there from the start, and open without a key when "keys" is an empty list. "items": in place of its level's.
+    void f_SetFloor(const std::string& l_strFloor, const nlohmann::json& l_jChests);
     const sChestDef* f_Find(const std::string& l_strId) const;
     std::vector<const sChestDef*> f_OnFloor(const std::string& l_strFloor) const;   // by id
     int f_Count() const { return (int)m_mapChests.size(); }
@@ -67,7 +71,9 @@ public:
     static std::string f_Kind(const std::string& l_strId);
 
 private:
-    std::map<std::string, sChestDef> m_mapChests;
+    bool f_Read(const std::string& l_strId, const nlohmann::json& l_jC, sChestDef& l_oC) const;
+    std::map<std::string, sChestDef> m_mapChests, m_mapFloorChests;
+    int m_iGoldPerFloor = 100;
     std::vector<sChestLevel> m_vLevels;
     std::string m_strSound;
 };

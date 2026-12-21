@@ -43,7 +43,7 @@ struct sWalkState {
     std::unique_ptr<cFighterView> m_upWalkHeroView;      // the weapon's battle look, playing its idle clip on the map
     std::string m_strWalkHeroWeapon;                     // the weapon it was made for
     double m_dWalkHeroClockMs = -1.0;                    // the idle clock when it was last moved on
-    int m_iWalkHeroFacing = 1, m_iWalkHeroLastX = -1;    // +1 right, -1 left (the last step sideways)
+    int m_iWalkHeroFacing = 1, m_iWalkHeroLastX = -1, m_iWalkHeroLastY = -1;    // +1 right, -1 left (the last step sideways)
 
     // ---- the first-person view (docs/gameplay/29): on (F1 > View, a scenario's "viewMode"), the way he faces, the
     // camera easing after him (position, yaw in degrees: 0 north, 90 east) ----

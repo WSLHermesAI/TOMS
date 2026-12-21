@@ -73,6 +73,7 @@ struct sGameUiData {
     sMiniGameState& m_oMiniGame;
     toms::sMiniGameTable& m_oMiniGames;
     float& m_fUiScale;
+    toms::cDungeonRun& m_oDungeon;
 
 };
 

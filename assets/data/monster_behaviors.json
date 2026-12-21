@@ -34,6 +34,29 @@
       "miniMap": "always",
       "carry": "chest",
       "hop": 0.14
+    },
+    "packWander": {
+      "type": "runAway",
+      "_what": "A pack in the dungeon tower's mazes (docs/gameplay/38 §4): wanders near its place and never runs (fleeWithin 0).",
+      "areaRadius": 3,
+      "wanderStepMs": 700,
+      "pauseMs": [800, 3000],
+      "fleeWithin": 0,
+      "miniMap": "seen",
+      "hop": 0.08
+    },
+    "packChase": {
+      "type": "chase",
+      "_what": "A pack in the dungeon tower's mazes (docs/gameplay/38 §4): wanders near its place, comes for the hero once he is within chaseWithin steps, starts the fight when it reaches him, and gives up when he is more than giveUpBeyond steps away. restMs: how long it leaves him alone after that (a fight not started).",
+      "areaRadius": 3,
+      "wanderStepMs": 700,
+      "pauseMs": [800, 3000],
+      "chaseWithin": 5,
+      "chaseStepMs": 280,
+      "giveUpBeyond": 9,
+      "restMs": 1500,
+      "miniMap": "seen",
+      "hop": 0.1
     }
   }
 }

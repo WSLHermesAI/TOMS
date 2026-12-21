@@ -36,6 +36,8 @@
 #include "menu_state.h"
 #include "mini_game.h"
 #include "mini_game_state.h"
+#include "dungeon_run.h"
+#include "maze_lab.h"
 #include "mini_map.h"
 #include "mission_system.h"
 #include "monster_tuner.h"
@@ -191,6 +193,12 @@ struct sGameParts {
     // from it (f_Camera, f_Fog, ...), tells it when it switches the view (f_NoteView), and answers its events (the view
     // chosen, jump to a floor, reveal / forget the floor), set in f_SetUpGameplayDebug.
     toms::cGameplayDebug m_oGameplayDebug;
+    // ... and its random maze (docs/gameplay/38, D1): makes one and asks the game to walk it (f_WalkMaze)
+    toms::cMazeLab m_oMazeLab;
+    // The dungeon tower (docs/gameplay/38 §5): its floors, made as the hero reaches them, and his record there
+    std::unique_ptr<toms::cDungeonRun> m_upDungeon = std::make_unique<toms::cDungeonRun>();
+    toms::cDungeonRun& m_oDungeon = *m_upDungeon;
+    std::shared_ptr<toms::sMazeVisit> m_spMazeVisit;   // (shared: its type is only named here) the run as it was before the maze (maze_visit.h); none: he is not on one
 
     // Auto-play (docs/gameplay/34; game_auto.cpp): the pilot, its panel, and what the game keeps of the run here
     toms::cAutoPilot m_oAutoPilot;

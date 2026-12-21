@@ -334,6 +334,9 @@ public:
     // A foe fell (its HP reached 0): its die clip, the log; the target moves on; the last one wins the battle.
     void f_FoeDown(int l_iFoe);
     void f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards);
+    // Packs of a maze near each other (docs/gameplay/38 §4b): fought one after another in the same way, with no boss
+    void f_StartPacks(const std::vector<sEnemyInst>& l_vLeads, const std::vector<std::vector<sEnemyInst>>& l_vParties);
+    void f_BeginGauntlet();
     void f_EndGauntlet();
     void f_StepGauntletTravel(int l_iDtMs);
     void f_FillGauntletUi(toms::sUiBattle& l_oB) const;

@@ -42,7 +42,7 @@ Built the same day, on Windows.
 ### 2.2 `assets/data/monster_behaviors.json`
 
 It has the resource key `data.monster_behaviors`. Each entry under `"behaviors"` is a name with its numbers. Its
-`"type"` says which brain it uses; today `"runAway"` is the only type. Several names can share a type with different
+`"type"` says which brain it uses; `"runAway"` (the table below) or `"chase"` (§2.3). Several names can share a type with different
 numbers (for example a faster `"runAwayQuick"`).
 
 | Field | In the file | What it does |
@@ -60,6 +60,20 @@ numbers (for example a faster `"runAwayQuick"`).
 | `miniMap` | `"always"` | `"always"`: its question mark shows in the mini map's range even unseen; `"seen"`: as any monster |
 | `carry` | `"chest"` | `"chest"`: a treasure box over its head, drawn in flat colours; `""`: nothing |
 | `hop` | 0.12 | how high it bounces at each step, in tiles |
+
+### 2.3 The type `"chase"` (2026-12-21)
+
+The packs of the dungeon tower's mazes ([38](38_DUNGEON_TOWER.md) §4). It wanders as above (`areaRadius`, `wanderStepMs`,
+`pauseMs`, `miniMap`, `hop`), and comes for the hero:
+
+| Field | `packChase` | What it does |
+|---|---|---|
+| `chaseWithin` | 5 | the hero this many steps away or nearer: it comes; when it reaches him the fight starts |
+| `chaseStepMs` | 280 | a tile's time while it comes |
+| `giveUpBeyond` | 9 | he is more steps away than this: it gives up |
+| `restMs` | 1500 | how long it then leaves him alone |
+
+### 2.4 What it gives
 
 What it gives when caught is its `enemies.json` record's `drops` and `gold`, as for any monster.
 

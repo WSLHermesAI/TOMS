@@ -1,0 +1,7 @@
+{
+  "_comment": "The dungeon tower (docs/gameplay/38_DUNGEON_TOWER.md §5): a climb from floor 1 with fixed mazes (\"seed\"), up from floor 3 to floor 4: a new maze, the hero by its way back, the climb's fights at 1 stamina each.",
+  "scene": "climb",
+  "climb": { "chapter": "d_01", "seed": 5, "floor": "D03" },
+  "test": { "frames": 60, "acts": "takeStairs:1@20" },
+  "expect": { "scene": "stage", "stage": "D04", "walk3d": true, "viewMode": "above", "stairUpLocked": false, "tower": { "main": false, "climb": true } }
+}

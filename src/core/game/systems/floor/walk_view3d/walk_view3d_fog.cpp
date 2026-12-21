@@ -126,7 +126,13 @@ float toms::cWalkView3D::f_Walk3DWallHeight() const {
 }
 
 void toms::cWalkView3D::f_SetFirstPerson(bool l_bOn) {
-    m_oGameplayDebug.f_NoteView(l_bOn);
+    m_oGameplayDebug.f_NoteView(l_bOn);   // the player's choice; a floor seen turned is never in first person
+    f_ApplyView();
+}
+
+void toms::cWalkView3D::f_ApplyView() {
+    const bool l_bOn = m_oGameplayDebug.f_FirstPerson() && m_oSt.m_fCameraYaw == 0.0f;
+    m_oMover.f_SetView(m_oSt.f_EightWay(), (int)std::lround(m_oSt.m_fCameraYaw / 45.0f));
     if (l_bOn == m_oWalk.m_bFirstPerson) return;
     m_oWalk.m_bFirstPerson = l_bOn;
     m_oWalk.m_strFpFloor.clear();          // the camera straight at its place, no easing across the floor
@@ -188,7 +194,7 @@ void toms::cWalkView3D::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const {
 
 void toms::cWalkView3D::f_DrawGameplayDebug() {
     toms::sGameplayDebugFrame l_oF;
-    l_oF.m_bFirstPerson = m_oWalk.m_bFirstPerson;
+    l_oF.m_bFirstPerson = m_oGameplayDebug.f_FirstPerson();   // (the player's choice, also where the floor cannot show it)
     l_oF.m_fBackNow = m_oWalk.m_fFpBackNow;
     l_oF.m_pPerfShown = &m_bPerfShown;
     m_oGameplayDebug.f_DrawWindow(l_oF);

@@ -69,6 +69,7 @@ void toms::cFloorRules::f_MovePlayer(int l_iDx, int l_iDy) {
     int l_iNx = m_oPl.m_iX + l_iDx, l_iNy = m_oPl.m_iY + l_iDy;
     char l_cC = m_oSt.f_At(l_iNx, l_iNy);
     if (l_cC == '#') return;
+    if (l_iDx != 0 && l_iDy != 0 && (m_oSt.f_At(l_iNx, m_oPl.m_iY) == '#' || m_oSt.f_At(m_oPl.m_iX, l_iNy) == '#')) return;   // no corner is cut
     // Doors need keys -- gate routed through the shared Condition Evaluator (condition.h) so
     // this uses the same "can the player do X" engine as dialogue `requires` gating, per
     // Milestone 3's retrofit. Same outcome as the three bespoke inline checks this replaces:
@@ -135,6 +136,7 @@ bool toms::cFloorRules::f_StepOntoStairs(int l_iX, int l_iY) {
 std::string toms::cFloorRules::f_StairGuard() const {
     for (const sEntity& l_oE : m_oSt.m_vEntities) {
         if (l_oE.m_bConsumed || l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;
+        if (l_oE.m_strId == m_oSt.m_strBoss) return l_oE.m_strId;   // the floor names its boss itself (a dungeon tower's: docs/gameplay/38)
         const auto l_itT = m_oData.m_mapEnemyTpl.find(l_oE.m_strId);
         if (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszGuardsStairs, false)) return l_oE.m_strId;
     }
@@ -301,9 +303,7 @@ void toms::cFloorRules::f_EngageMonster(const sEntity& l_oE) {
     m_oBus.f_Publish(sFightPayAsked{&l_bPaid});
     if (!l_bPaid) return;   // a climb: each fight costs stamina (docs/gameplay/27 §3.5)
     sEnemyInst l_oEn;
-    if (!f_EnemyFromData(l_oE.m_strId, nlohmann::json::object(), l_oEn)) return;   // enemies.json, with its moves, look and events
-    l_oEn.m_iX = l_oE.m_iX; l_oEn.m_iY = l_oE.m_iY;
-    l_oEn.m_vStageParty = l_oE.m_vParty;
+    if (!f_FoeOf(l_oE, l_oEn)) return;
     // Milestone 4 (Encounter Resolution): resolveEncounterKind returns DirectBattle for every
     // monster tile in every shipped stage today (no stage sets encounter_overrides yet), so this is
     // byte-for-byte the same behavior as before unless/until a stage opts a tile into dialogue_gate.
@@ -319,8 +319,35 @@ void toms::cFloorRules::f_EngageMonster(const sEntity& l_oE) {
         else m_oBus.f_Publish(sGauntletAsked{l_oEn, l_vGuards});
     } else {
         m_oBus.f_Publish(sGauntletEndAsked{});
-        m_oBus.f_Publish(sFightAsked{l_oEn, f_PartyOf(l_oEn)});
+        sPacksAsked l_oPacks{{l_oEn}, {f_PartyOf(l_oEn)}};   // a maze: the packs near him join, as the next fights
+        for (int l_iI : f_PacksNear()) {
+            const sEntity& l_oNext = m_oSt.m_vEntities[(size_t)l_iI];
+            sEnemyInst l_oFoe;
+            if (&l_oNext == &l_oE || (int)l_oPacks.m_vLeads.size() >= m_oSt.m_iJoinMax || !f_FoeOf(l_oNext, l_oFoe)) continue;
+            l_oPacks.m_vParties.push_back(f_PartyOf(l_oFoe));
+            l_oPacks.m_vLeads.push_back(l_oFoe);
+        }
+        if (l_oPacks.m_vLeads.size() > 1) m_oBus.f_Publish(l_oPacks);
+        else m_oBus.f_Publish(sFightAsked{l_oEn, l_oPacks.m_vParties.front()});
     }
+}
+
+bool toms::cFloorRules::f_FoeOf(const sEntity& l_oE, sEnemyInst& l_oOut) const {
+    if (!f_EnemyFromData(l_oE.m_strId, nlohmann::json::object(), l_oOut)) return false;   // enemies.json, with its moves, look and events
+    l_oOut.m_iX = l_oE.m_iX; l_oOut.m_iY = l_oE.m_iY;
+    l_oOut.m_vStageParty = l_oE.m_vParty;
+    if (!l_oE.m_jElite.is_object()) return true;
+    const auto l_fnTimes = [&](int& l_iOf, const char* l_pszKey) { l_iOf = (int)std::lround((float)l_iOf * std::max(0.0f, l_oE.m_jElite.value(l_pszKey, 1.0f))); };
+    l_fnTimes(l_oOut.m_iHp, toms::field::g_pszHp);
+    l_oOut.m_iHp = std::max(1, l_oOut.m_iHp);
+    l_fnTimes(l_oOut.m_iAtk, toms::field::g_pszAtk);
+    l_fnTimes(l_oOut.m_iDef, toms::field::g_pszDef);
+    l_fnTimes(l_oOut.m_iGold, toms::field::g_pszPay);
+    l_fnTimes(l_oOut.m_iExp, toms::field::g_pszPay);
+    l_oOut.m_strSureDrop = l_oE.m_jElite.value(toms::field::g_pszDrop, std::string());
+    if (l_oE.m_jElite.contains(toms::field::g_pszName))
+        l_oOut.m_strName = toms::f_FillText(m_oLocale.f_Tr(toms::MAZE_TEXT::g_pszElite), {{toms::field::g_pszName, m_oLocale.f_Field(l_oE.m_jElite[toms::field::g_pszName])}, {toms::field::g_pszMonster, l_oOut.m_strName}});
+    return true;
 }
 
 // The monsters fighting beside a map monster: the stage's for this one, else enemies.json "party" (up to two ids; docs/gameplay/13 §4.6, 19 §2.0).

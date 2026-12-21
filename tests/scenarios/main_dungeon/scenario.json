@@ -1,0 +1,6 @@
+{
+  "_comment": "The dungeon tower on the main screen (docs/gameplay/38 §5): 'challenge the tower', its story, its starts: floor 1 and the story map open, floor 6 after floor 5's boss.",
+  "scene": "main",
+  "test": { "frames": 60, "clicks": "515:709@10,512:324@25" },
+  "expect": { "scene": "main" }
+}

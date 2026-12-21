@@ -36,6 +36,7 @@ std::string toms::cFloorRules::f_BehaviorOf(const sEntity& l_oE) const {
 
 void toms::cFloorRules::f_StartBehaviors() {
     m_vRunAways.clear();
+    m_vMarked.clear();
     for (int l_iI = 0; l_iI < (int)m_oSt.m_vEntities.size(); ++l_iI) {
         const sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iI];
         if (l_oE.m_bConsumed || l_oE.m_oFp.f_Big()) continue;   // (a big one is a roamer's, roamer.h)
@@ -55,28 +56,52 @@ void toms::cFloorRules::f_StartBehaviors() {
     }
 }
 
+struct toms::cFloorRules::sGrid : toms::cBehaviorGrid {
+    const toms::cFloorRules& m_oG; int m_iSelf;
+    sGrid(const toms::cFloorRules& l_oG, int l_iSelf) : m_oG(l_oG), m_iSelf(l_iSelf) {}
+    int f_Width() const override { return m_oG.m_oSt.m_iWidth; }
+    int f_Height() const override { return m_oG.m_oSt.m_iHeight; }
+    bool f_EightWay() const override { return m_oG.m_oSt.f_EightWay(); }
+    bool f_Open(int l_iX, int l_iY) const override {
+        const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
+        return l_cC != '#' && !f_IsDoorCell(l_cC);
+    }
+    bool f_Free(int l_iX, int l_iY) const override {
+        if (l_iX == m_oG.m_oPl.m_iX && l_iY == m_oG.m_oPl.m_iY) return false;
+        const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
+        if (l_cC == '#' || l_cC == 'U' || l_cC == 'D' || f_IsDoorCell(l_cC)) return false;   // name-ok: the tile letters
+        for (int l_iI = 0; l_iI < (int)m_oG.m_oSt.m_vEntities.size(); ++l_iI) {   // anything else on it (itself aside)
+            const sEntity& l_oO = m_oG.m_oSt.m_vEntities[(size_t)l_iI];
+            if (l_iI != m_iSelf && !l_oO.m_bConsumed && f_EntityCovers(l_oO, l_iX, l_iY)) return false;
+        }
+        return true;
+    }
+};
+
+std::vector<int> toms::cFloorRules::f_PacksNear() const {
+    std::vector<int> l_vOut;
+    if (m_oSt.m_iJoinSteps <= 0 || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return l_vOut;
+    const std::vector<int> l_vSteps = cRunAway::f_StepsFrom(sGrid(*this, -1), m_oPl.m_iX, m_oPl.m_iY, m_oSt.m_iJoinSteps);
+    auto l_fnSteps = [&](int l_iI) { const sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iI]; return l_vSteps[(size_t)(l_oE.m_iY * m_oSt.m_iWidth + l_oE.m_iX)]; };
+    for (int l_iI = 0; l_iI < (int)m_oSt.m_vEntities.size(); ++l_iI) {
+        const sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iI];
+        if (l_oE.m_bConsumed || l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0 || l_fnSteps(l_iI) < 0) continue;
+        const toms::cRunAway* l_pB = f_RunAwayOf(l_iI);
+        if (l_pB && l_pB->f_Params().m_iFleeWithin > 0) continue;   // one that runs from him joins no fight
+        l_vOut.push_back(l_iI);
+    }
+    std::stable_sort(l_vOut.begin(), l_vOut.end(), [&](int l_iA, int l_iB) { return l_fnSteps(l_iA) < l_fnSteps(l_iB); });
+    return l_vOut;
+}
+
+bool toms::cFloorRules::f_PackMarked(int l_iEntityIndex) const {
+    const auto l_itEnd = m_vMarked.begin() + std::min((int)m_vMarked.size(), std::max(0, m_oSt.m_iJoinMax));
+    return m_vMarked.size() >= 2 && std::find(m_vMarked.begin(), l_itEnd, l_iEntityIndex) != l_itEnd;
+}
+
 void toms::cFloorRules::f_UpdateBehaviors(int l_iDtMs) {
     if (m_vRunAways.empty() || m_oOverlays.f_ModalActive() || m_oSt.m_iWidth <= 0 || m_oSt.m_iHeight <= 0) return;   // a battle, a talk, a menu: it waits too
-    struct sGrid : toms::cBehaviorGrid {
-        const toms::cFloorRules& m_oG; int m_iSelf;
-        sGrid(const toms::cFloorRules& l_oG, int l_iSelf) : m_oG(l_oG), m_iSelf(l_iSelf) {}
-        int f_Width() const override { return m_oG.m_oSt.m_iWidth; }
-        int f_Height() const override { return m_oG.m_oSt.m_iHeight; }
-        bool f_Open(int l_iX, int l_iY) const override {
-            const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
-            return l_cC != '#' && !f_IsDoorCell(l_cC);
-        }
-        bool f_Free(int l_iX, int l_iY) const override {
-            if (l_iX == m_oG.m_oPl.m_iX && l_iY == m_oG.m_oPl.m_iY) return false;
-            const char l_cC = m_oG.m_oSt.f_At(l_iX, l_iY);
-            if (l_cC == '#' || l_cC == 'U' || l_cC == 'D' || f_IsDoorCell(l_cC)) return false;   // name-ok: the tile letters
-            for (int l_iI = 0; l_iI < (int)m_oG.m_oSt.m_vEntities.size(); ++l_iI) {   // anything else on it (itself aside)
-                const sEntity& l_oO = m_oG.m_oSt.m_vEntities[(size_t)l_iI];
-                if (l_iI != m_iSelf && !l_oO.m_bConsumed && f_EntityCovers(l_oO, l_iX, l_iY)) return false;
-            }
-            return true;
-        }
-    };
+    int l_iReached = -1;
     for (auto& [l_iIdx, l_oBrain] : m_vRunAways) {
         if (l_iIdx < 0 || l_iIdx >= (int)m_oSt.m_vEntities.size()) continue;
         sEntity& l_oE = m_oSt.m_vEntities[(size_t)l_iIdx];
@@ -85,7 +110,12 @@ void toms::cFloorRules::f_UpdateBehaviors(int l_iDtMs) {
         l_oBrain.f_Update(l_iDtMs, l_oGrid, m_oPl.m_iX, m_oPl.m_iY);
         l_oE.m_iX = l_oBrain.f_X();   // the entity is where its brain is: blocking, the bump to fight, the mini map
         l_oE.m_iY = l_oBrain.f_Y();
+        if (!l_oBrain.f_Reached()) continue;
+        if (l_iReached < 0) l_iReached = l_iIdx;   // (the first: the others beside him join its fight)
+        l_oBrain.f_LetGo();
     }
+    m_vMarked = f_PacksNear();
+    if (l_iReached >= 0) f_EngageMonster(m_oSt.m_vEntities[(size_t)l_iReached]);
 }
 
 const toms::cRunAway* toms::cFloorRules::f_RunAwayOf(int l_iEntityIndex) const {

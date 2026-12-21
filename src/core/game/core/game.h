@@ -571,6 +571,11 @@ private:
     // instead of loadStage() directly when the player steps onto 'U'/'D'.
     void f_RequestStageTransition(const std::string& l_strTarget, bool l_bIsUp);
     bool f_WalkPassable(int l_iX, int l_iY) const;   // a tile the route may cross (plain floor, nothing on it)
+    void f_SetUpDungeon();                             // game_dungeon.cpp: the dungeon tower and the debug page's maze (docs/gameplay/38)
+    std::string f_DungeonStageFile(const std::string& l_strId) const;
+    void f_WalkMaze(const nlohmann::json& l_jStage);   // the debug page's maze: kept in the save folder's cache, then walked (docs/gameplay/38)
+    std::vector<std::string> f_MazeMonsters(int l_iFloor);   // a tower floor's plain monsters (0: the floor he came from), for a maze's packs
+    void f_ArriveOnFloor();                          // a floor just loaded: its view; a test maze starts unseen
     toms::sMoveGrid f_MoveGrid() const;              // the floor as the mover needs it now (cHeroMover)
     void f_SetUpMover();                             // its events: an arrow's step, a route's step
 

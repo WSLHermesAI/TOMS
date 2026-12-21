@@ -5,6 +5,7 @@
 #include "battle_state.h"
 #include "battle_tuning.h"
 #include "dialogue_state.h"
+#include "dungeon_run.h"
 #include "equipment_system.h"
 #include "event_bus.h"
 #include "file_gate.h"
@@ -19,6 +20,7 @@
 #include "player.h"
 #include "player_stats.h"
 #include "run_state.h"
+#include "stage.h"
 #include "save_slots.h"
 #include "save_state.h"
 #include "save_system.h"
@@ -39,6 +41,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <ctime>
 #include <string>
 #include <utility>
 #include <vector>
@@ -86,16 +89,20 @@ toms::sRunSaveData toms::cGameUi::f_RunSaveFromState() const {
     // S3: the run's story state travels with the run save (schemaVersion 3) -- choices, counters,
     // side-story states, run flags, shards, floor progress and deaths.
     m_oRun.f_WriteInto(l_oR);
+    // the dungeon tower: a climb under way there goes on from the save (docs/gameplay/38 §5)
+    const bool l_bThere = m_oTower.m_oClimb.m_bOn && !m_oTower.m_oTally.m_bOpen && m_oDungeon.f_Has(m_strCurStage);
+    l_oR.m_jDungeon = m_oDungeon.f_Save(l_bThere ? toms::f_ClimbToJson(m_oTower.m_oClimb, (long long)std::time(nullptr)) : nlohmann::json(), m_oPl.m_iX, m_oPl.m_iY);
     return l_oR;
 }
 
 void toms::cGameUi::f_SaveCurrentRun() {
     if (m_oSave.m_iActiveSlot <= 0) return;          // no slot chosen yet (title still up at boot)
     if (m_oSave.m_bSlotReadOnly) { m_oSave.m_bSaveDirty = false; return; }   // a newer game's save: never written over
+    if (m_oSt.m_bTest) { m_oSave.m_bSaveDirty = false; return; }              // on the debug page's maze (docs/gameplay/38): the run stays as it was
     f_EnsureStageListLoaded();
     const std::string l_strDir = toms::f_DefaultSaveDir();
     if (toms::f_WriteSlotSave(l_strDir, m_oSave.m_iActiveSlot, m_oMeta, f_RunSaveFromState(), m_oSave.m_iPlayTimeSec,
-                            toms::f_NowStamp(), f_StageDisplayName(m_strCurStage))) {
+                            toms::f_NowStamp(), m_oSt.m_iDungeon > 0 ? m_oSt.m_strName : f_StageDisplayName(m_strCurStage))) {
         m_oSave.m_bSaveDirty = false;
     }
     if (m_oTitle.f_IsOpen()) f_RefreshSlots();
@@ -137,6 +144,7 @@ void toms::cGameUi::f_ApplyArtStyle(int l_iIdx) {
 
 void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR,
                           int l_iSlot, int l_iPlaySec, bool l_bGoToFloor) {
+    m_oSave.m_bTestVisit = false;   // a test maze's run is not put back over this one
     m_oMeta = l_oM;
     m_mapEntityStatus = l_oR.m_mapEntityStatus;
     m_mapFogSeen.clear();
@@ -193,11 +201,18 @@ void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms
     m_oSave.m_iActiveSlot = l_iSlot;
     m_oSave.m_iPlayTimeSec = l_iPlaySec;
     m_oSave.m_iPlayTimeMs = 0;
-    if (l_bGoToFloor) m_oBus.f_Publish(sFloorAsked{l_oR.m_strCurrentStageId.empty() ? std::string("stage01") : l_oR.m_strCurrentStageId});
+    // the dungeon tower: its climb as it was saved, floor and tile; a floor of it without a climb is gone (docs/gameplay/38 §5)
+    m_oDungeon.f_Restore(l_oR.m_jDungeon);
+    std::string l_strGo = l_oR.m_strCurrentStageId.empty() ? std::string("stage01") : l_oR.m_strCurrentStageId;
+    const bool l_bResume = l_bGoToFloor && m_oDungeon.f_SavedClimb().is_object() && m_oDungeon.f_Has(l_strGo);
+    if (!l_bResume && toms::cDungeonRun::f_FloorOf(l_strGo) > 0) l_strGo = m_oRun.f_Floor();
+    if (l_bGoToFloor) m_oBus.f_Publish(sFloorAsked{l_strGo});
+    if (l_bResume) { m_oPl.m_iX = m_oDungeon.f_SavedX(); m_oPl.m_iY = m_oDungeon.f_SavedY(); }
     m_oTitle.f_Close();
     m_oTitle.f_SetRunInProgress(true);
     m_oTower.m_oClimb = sClimb{}; m_oTower.m_oTally = sTally{}; m_oTower.m_bNoStamina = false;
-    if (l_bGoToFloor && m_oData.m_oTowerRules.m_bOn) m_oBus.f_Publish(sMainScreenAsked{true});   // back from the title: the main screen (docs/gameplay/27 §6)
+    if (l_bResume) m_oTower.m_oClimb = toms::f_ClimbFromJson(m_oDungeon.f_SavedClimb(), (long long)std::time(nullptr));
+    else if (l_bGoToFloor && m_oData.m_oTowerRules.m_bOn) m_oBus.f_Publish(sMainScreenAsked{true});   // back from the title: the main screen (docs/gameplay/27 §6)
 }
 
 bool toms::cGameUi::f_ContinueFromSlot(int l_iSlot) {

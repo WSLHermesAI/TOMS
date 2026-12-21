@@ -426,6 +426,7 @@ void cGame::f_LoadStage(const std::string& l_strId, eStageArrival l_eArrival) {
 }
 
 std::string cGame::f_StagePathFor(const std::string& l_strId) const {
+    if (m_oDungeon.f_Has(l_strId)) return f_DungeonStageFile(l_strId);   // the dungeon tower's floors are made, not shipped (docs/gameplay/38)
     // Resolve the stage JSON. Data ids in connect.up/down use "stage_02" (underscore)
     // while the shipped files are named "stage02.json" (no underscore) — and the
     // initial load uses "stage01". Normalize so both forms resolve instead of
@@ -555,8 +556,8 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
         bool l_bIsMonster = l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) == 0;
         // an event fired on this tile does not come back (it would fire, and give its items, again); the same
         // event id may sit on other floors, so this goes by the tile, like items
-        bool l_bIsItem = l_oE.m_strKind.rfind("item:", 0) == 0 || l_oE.m_strKind.rfind("event:", 0) == 0;
-        const bool l_bIsGate = l_oE.m_strKind.rfind("gate:", 0) == 0;   // a gate opened with its key stays open
+        bool l_bIsItem = l_oE.m_strKind.rfind(toms::key_prefix::g_pszItem, 0) == 0 || l_oE.m_strKind.rfind(toms::key_prefix::g_pszEventTile, 0) == 0;
+        const bool l_bIsGate = l_oE.m_strKind.rfind(toms::key_prefix::g_pszGate, 0) == 0;   // a gate opened with its key stays open
         if (!l_bIsMonster && !l_bIsItem && !l_bIsGate) continue;
         toms::eEntityStatus l_eWant = l_bIsMonster ? toms::eEntityStatus::Defeated : l_bIsGate ? toms::eEntityStatus::Opened
                                                                                      : toms::eEntityStatus::Collected;
@@ -605,12 +606,12 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
     // exactly what connect.up already does today (docs/design/GAME_DESIGN_DOCUMENT.md §5's 1:1 floor<->beat
     // mapping); now it's also written into persisted story state instead of being purely
     // implicit in "which floor am I standing on."
-    toms::f_AdvanceStoryBeat(m_oMeta, m_oSt.m_iIndex);
+    if (m_oSt.m_iDungeon == 0) toms::f_AdvanceStoryBeat(m_oMeta, m_oSt.m_iIndex);
     // Milestone 5: reaching a floor unlocks it as a Stage Select entry (architecture-doc §10 /
     // §5.2's stageCleared) -- every floor the player has ever reached becomes individually
     // re-selectable from the hub. Uses st.id (the parsed, canonical id) rather than the raw
     // `id` argument, since the two can differ by underscore normalization above.
-    if (std::find(m_oMeta.m_vUnlockedStages.begin(), m_oMeta.m_vUnlockedStages.end(), m_oSt.m_strId) == m_oMeta.m_vUnlockedStages.end())
+    if (!m_oSt.m_bTest && m_oSt.m_iDungeon == 0 && std::find(m_oMeta.m_vUnlockedStages.begin(), m_oMeta.m_vUnlockedStages.end(), m_oSt.m_strId) == m_oMeta.m_vUnlockedStages.end())
         m_oMeta.m_vUnlockedStages.push_back(m_oSt.m_strId);
     // derive total stage count: the 70-floor tower when its data is present (S3.5 b, so the HUD
     // counter is honest), else the historical max index over data/stages/.
@@ -662,4 +663,5 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
     }
     m_oFloor.f_Build(*this);   // a class per thing on the floor, with its looks (map_objects.h)
     m_oWalk.m_strWalk3DFloor.clear();  // the 3D camera starts on the hero on the new floor (no pan from the last one)
+    f_ArriveOnFloor();
 }

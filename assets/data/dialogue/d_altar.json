@@ -1,0 +1,84 @@
+{
+  "_comment": "A random event of the dungeon tower's mazes (docs/gameplay/38, dungeon.json \"events\").",
+  "npcId": "monk",
+  "start": "altar",
+  "nodes": {
+    "altar": {
+      "text": {
+        "zh_TW": "一座低矮的石祭壇，碗裡的血還沒乾。碑文寫著：「給，就會得到。」",
+        "en": "A low stone altar; the blood in its bowl has not dried. The inscription reads: \"Give, and be given.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "割開手掌（HP −60）",
+            "en": "Cut your palm (HP -60)"
+          },
+          "next": "blood",
+          "actions": [
+            {
+              "type": "addStat",
+              "stat": "hp",
+              "delta": -60
+            },
+            {
+              "type": "give",
+              "itemId": "gem_atk"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "合掌祈禱",
+            "en": "Put your hands together and pray"
+          },
+          "next": "pray",
+          "actions": [
+            {
+              "type": "addStat",
+              "stat": "hp",
+              "delta": 80
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "不碰它",
+            "en": "Leave it alone"
+          },
+          "next": null
+        }
+      ]
+    },
+    "blood": {
+      "text": {
+        "zh_TW": "血一碰到碗就不見了。碗底留下一顆溫熱的紅寶石。",
+        "en": "The blood is gone the moment it touches the bowl. A warm red gem lies at the bottom."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "收下寶石",
+            "en": "Take the gem"
+          },
+          "next": null
+        }
+      ]
+    },
+    "pray": {
+      "text": {
+        "zh_TW": "四周安靜了一會兒。你覺得身上的傷沒那麼痛了。",
+        "en": "It is quiet for a while. Your wounds hurt a little less."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "繼續走",
+            "en": "Move on"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

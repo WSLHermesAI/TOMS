@@ -64,6 +64,13 @@ public:
     // Builds the EnemyInst for a monster tile and starts the fight (or its dialogue gate); shared
     // by the bump-to-fight path in movePlayer() and the harness hook debugStartNearestBattle().
     void f_EngageMonster(const sEntity& l_oE);
+    // The monster on the map as it fights: enemies.json, where it stands, its company, and an elite's strength and name
+    bool f_FoeOf(const sEntity& l_oE, sEnemyInst& l_oOut) const;
+    // The packs near enough to join a fight (docs/gameplay/38 §4b; the stage file's "join"): their entity indices, nearest
+    // first, by the hero's steps (so none behind a wall). Empty on a floor without it. f_PackMarked: shown on the map in
+    // red, while there are two or more of them.
+    std::vector<int> f_PacksNear() const;
+    bool f_PackMarked(int l_iEntityIndex) const;
     // Advance every roamer one turn (the game is turn-based: one step per player step). Called by
     // movePlayer() -- a bump into a monster consumes the turn too, so a roamer can corner you.
     void f_AdvanceRoamers();
@@ -129,6 +136,8 @@ public:
     static bool f_EntityCovers(const sEntity& l_oE, int l_iX, int l_iY);
 
 private:
+    struct sGrid;   // the floor as the behaviours ask about it (floor_rules_behaviors.cpp)
+    std::vector<int> m_vMarked;   // f_PacksNear() as of this frame
     std::unique_ptr<cChestBook> m_upChests;
 };
 

@@ -106,6 +106,9 @@ struct sRunSaveData {
     // The quests (missions) of this run: id -> its tracker as mission_system.h writes it (state, progress). The story
     // revamp's quest log (docs/gameplay/23 §7): saved with the run, empty in an older save.
     nlohmann::json m_jMissions = nlohmann::json::object();
+    // The dungeon tower (docs/gameplay/38 §5; dungeon_run.h): the record, and a climb under way with its floors as they were
+    // made. Optional: an older save has none.
+    nlohmann::json m_jDungeon;
 };
 
 // Migrations (docs/gameplay/05_SAVE_SYSTEM.md): before a file is parsed, its json is brought up to the current schema one version

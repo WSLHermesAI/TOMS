@@ -10,6 +10,7 @@ struct sSaveState {
     int m_iPlayTimeSec = 0;         // this run's accumulated play time (shown in the Continue list)
     int m_iPlayTimeMs = 0;          // the part of a second not counted in it yet
     bool m_bSaveDirty = false;      // progress changed since the last slot write
+    bool m_bTestVisit = false;      // on a test maze: leaving puts the run back (maze_visit.h); false once another run is loaded or begun
     int m_iSaveFlushMs = 0;         // countdown used to throttle autosave (see update())
 };
 

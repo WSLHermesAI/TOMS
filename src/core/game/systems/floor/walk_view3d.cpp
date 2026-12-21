@@ -147,7 +147,7 @@ const nlohmann::json& toms::cWalkView3D::f_Walk3DStage() const {
             l_strWalls += l_cC == '#' || l_cC == 'U' || l_cC == 'D' ? l_cC : '.';   // walls, and the stairs' steps
         }
     // what the row is made of: the same as the last frame's, the same row (no json made, no text)
-    const std::string l_strFor = m_oSt.m_strId + '|' + std::to_string(m_oSt.m_iWidth) + '|' + l_strLook + '|' + (m_oWalk.m_bFirstPerson ? '1' : '0') + (m_oS3.m_bInstancedWalls ? 'i' : 'm') + '|' + l_strWalls;
+    const std::string l_strFor = m_oSt.m_strId + '|' + std::to_string(m_oSt.m_iWidth) + '|' + l_strLook + '|' + (m_oWalk.m_bFirstPerson ? '1' : '0') + (m_oSt.m_bSmoothWalls ? 's' : m_oS3.m_bInstancedWalls ? 'i' : 'm') + '|' + l_strWalls;
     if (l_strFor == m_oWalk.m_strWalk3DStageFor) return m_oWalk.m_jWalk3DStage;
     const auto l_itLook = m_oS3.m_mapLooks.find(l_strLook);
     nlohmann::json l_jRow = l_itLook != m_oS3.m_mapLooks.end() ? l_itLook->second : nlohmann::json::object();
@@ -157,7 +157,8 @@ const nlohmann::json& toms::cWalkView3D::f_Walk3DStage() const {
     const float l_fWallH = f_Walk3DWallHeight();
     nlohmann::json l_jFloor = {{toms::field::g_pszWalls, l_jWalls}, {toms::field::g_pszLook, l_strLook}, {toms::field::g_pszWallHeight, l_fWallH},
                                {toms::field::g_pszGroundRepeat, m_oS3.m_fGroundRepeat}, {toms::field::g_pszStairShade, m_oS3.m_fStairShade}};
-    if (m_oS3.m_bInstancedWalls) l_jFloor[toms::field::g_pszInstancedWalls] = true;   // (docs/gameplay/24 §8.2)
+    if (m_oSt.m_bSmoothWalls) l_jFloor[toms::field::g_pszWallStyle] = toms::wall_style::g_pszSmooth;   // (docs/gameplay/38 §2)
+    else if (m_oS3.m_bInstancedWalls) l_jFloor[toms::field::g_pszInstancedWalls] = true;   // (docs/gameplay/24 §8.2)
     l_jRow[toms::field::g_pszProps] = nlohmann::json::array({{{toms::field::g_pszFloor, l_jFloor}, {toms::field::g_pszAt, {0, 0, 0}}}});
     if (!m_oS3.m_strShadow.empty() && m_oS3.m_fSpriteShadow > 0.0f) l_jRow[toms::field::g_pszShadow] = m_oS3.m_strShadow;
     l_jRow[toms::field::g_pszSprites] = {{toms::field::g_pszGlow, m_oS3.m_fSpriteGlow}};
@@ -361,7 +362,9 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
         }
         return l_oC;
     }
-    const glm::vec3 l_v3Target(m_oPl.m_iX + 0.5f, 0.6f, m_oPl.m_iY + 0.5f - m_oS3.m_fCamLookAhead);
+    const float l_fTurn = glm::radians(m_oSt.m_fCameraYaw);   // a floor seen turned (docs/gameplay/38 §2); 0: from the south
+    const glm::vec3 l_v3Away(std::sin(l_fTurn), 0.0f, -std::cos(l_fTurn));
+    const glm::vec3 l_v3Target = glm::vec3(m_oPl.m_iX + 0.5f, 0.6f, m_oPl.m_iY + 0.5f) + l_v3Away * m_oS3.m_fCamLookAhead;
     if (m_oWalk.m_strWalk3DFloor != m_oSt.m_strId) {   // a new floor: straight on the hero
         m_oWalk.m_strWalk3DFloor = m_oSt.m_strId;
         m_oWalk.m_v3Walk3DLook = l_v3Target;
@@ -374,12 +377,12 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
     const float l_fDist = std::max(2.0f, m_oS3.m_fCamDistance) * std::clamp(f_ViewScale(), 0.5f, 4.0f);
     sWalk3DCamera l_oC;
     l_oC.m_v3Look = m_oWalk.m_v3Walk3DLook;
-    const glm::vec3 l_v3Back(0.0f, std::sin(l_fPitch) * l_fDist, std::cos(l_fPitch) * l_fDist);
-    l_oC.m_v3Eye = m_oWalk.m_v3Walk3DLook + l_v3Back;   // south of him, looking north
+    const glm::vec3 l_v3Back = glm::vec3(0.0f, std::sin(l_fPitch) * l_fDist, 0.0f) - l_v3Away * (std::cos(l_fPitch) * l_fDist);
+    l_oC.m_v3Eye = m_oWalk.m_v3Walk3DLook + l_v3Back;   // south of him, looking north (unless turned)
     l_oC.m_fFovYDeg = m_oS3.m_fCamFov;
     l_oC.m_v3LookTarget = l_v3Target;   // (where it is going, §8.2)
     l_oC.m_v3EyeTarget = l_v3Target + l_v3Back;
-    l_oC.m_u64PoseKey = f_Walk3DPoseKey(2, 0, l_fDist, m_oS3.m_fCamPitch + l_oC.m_fFovYDeg * 131.0f);
+    l_oC.m_u64PoseKey = f_Walk3DPoseKey(2, (int)std::lround(m_oSt.m_fCameraYaw), l_fDist, m_oS3.m_fCamPitch + l_oC.m_fFovYDeg * 131.0f);
     return l_oC;
 }
 
@@ -414,6 +417,7 @@ toms::sMiniMapFrame toms::cWalkView3D::f_MiniMapFrame() {
     l_oF.m_iHeroY = m_oPl.m_iY;
     l_oF.m_bFirstPerson = m_oWalk.m_bFirstPerson;
     l_oF.m_iFacing = m_oWalk.m_iFpFacing;
+    l_oF.m_fYaw = m_oWalk.m_bFirstPerson ? 0.0f : m_oSt.m_fCameraYaw;
     if (m_oSt.m_iWidth > 0 && m_oSt.m_iHeight > 0) {
         l_oF.m_pSeen = f_FogOn() ? &f_FogSeenOfFloor() : nullptr;
         l_oF.m_pWalked = &f_WalkedOfFloor();
@@ -422,6 +426,7 @@ toms::sMiniMapFrame toms::cWalkView3D::f_MiniMapFrame() {
         const toms::cRunAway* l_pRun = m_oFloorRules.f_RunAwayOf(l_iEntity);
         return l_pRun && l_pRun->f_Params().m_bMiniMapAlways;
     };
+    l_oF.m_fnWouldJoin = [this](int l_iEntity) { return m_oFloorRules.f_PackMarked(l_iEntity); };
     if (m_fnQuestTarget)
         l_oF.m_fnQuestTarget = [this](int l_iEntity) {
             if (l_iEntity < 0 || l_iEntity >= (int)m_oSt.m_vEntities.size()) return false;

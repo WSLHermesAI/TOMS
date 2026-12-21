@@ -1,0 +1,49 @@
+{
+  "_comment": "A random event of the dungeon tower's mazes (docs/gameplay/38, dungeon.json \"events\").",
+  "npcId": "explorer",
+  "start": "pack",
+  "nodes": {
+    "pack": {
+      "text": {
+        "zh_TW": "角落裡有個舊背包，帶子已經斷了。裡面有一袋金幣，還有一瓶藍色的藥水。你只有一隻手空著。",
+        "en": "An old pack lies in the corner, its strap broken. Inside: a purse of gold and a blue potion. You have only one hand free."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "拿金幣",
+            "en": "Take the gold"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addStat",
+              "stat": "gold",
+              "delta": 80
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "拿藥水",
+            "en": "Take the potion"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "give",
+              "itemId": "potion_blue"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "把背包放好，離開",
+            "en": "Set the pack straight and leave"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

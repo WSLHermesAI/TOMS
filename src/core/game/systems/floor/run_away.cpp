@@ -11,8 +11,13 @@
 namespace toms {
 
 namespace {
-const int g_arrDx[4] = {1, -1, 0, 0};
-const int g_arrDy[4] = {0, 0, 1, -1};
+const int g_arrDx[8] = {1, -1, 0, 0, 1, 1, -1, -1};   // the last four: slanted (an 8-direction floor)
+const int g_arrDy[8] = {0, 0, 1, -1, 1, -1, 1, -1};
+int f_Ways(const cBehaviorGrid& l_oGrid) { return l_oGrid.f_EightWay() ? 8 : 4; }
+// No corner is cut: a slanted step needs both tiles beside it open
+bool f_CornersOpen(const cBehaviorGrid& l_oGrid, int l_iX, int l_iY, int l_iDir) {
+    return l_iDir < 4 || (l_oGrid.f_Open(l_iX + g_arrDx[l_iDir], l_iY) && l_oGrid.f_Open(l_iX, l_iY + g_arrDy[l_iDir]));
+}
 const int g_iFar = 1 << 20;   // no way to the player within the steps looked at: as far as can be
 }  // namespace
 
@@ -22,11 +27,13 @@ std::map<std::string, sRunAwayParams> f_RunAwayBehaviorsFromJson(const nlohmann:
     for (const auto& [l_strName, l_jB] : l_jJ[field::g_pszBehaviors].items()) {
         if (l_strName.empty() || l_strName[0] == '_' || !l_jB.is_object()) continue;
         const std::string l_strType = l_jB.value(field::g_pszType, std::string(behavior::g_pszRunAway));
-        if (l_strType != behavior::g_pszRunAway) {
+        const bool l_bChase = l_strType == behavior::g_pszChase;
+        if (l_strType != behavior::g_pszRunAway && !l_bChase) {
             std::fprintf(stderr, "[behavior] %s: unknown type \"%s\" (skipped)\n", l_strName.c_str(), l_strType.c_str());
             continue;
         }
         sRunAwayParams l_oP;
+        if (l_bChase) { l_oP.m_iFleeWithin = 0; l_oP.m_iChaseWithin = 5; l_oP.m_bNewHome = false; }
         auto l_fnInt = [&](const char* l_pszK, int& l_iOut, int l_iMin) {
             if (l_jB.contains(l_pszK) && l_jB[l_pszK].is_number()) l_iOut = std::max(l_iMin, (int)l_jB[l_pszK].get<double>());
         };
@@ -38,6 +45,10 @@ std::map<std::string, sRunAwayParams> f_RunAwayBehaviorsFromJson(const nlohmann:
         l_fnInt(field::g_pszCalmBeyond, l_oP.m_iCalmBeyond, 0);
         l_fnInt(field::g_pszTiredAfterMs, l_oP.m_iTiredAfterMs, 0);
         l_fnInt(field::g_pszRestMs, l_oP.m_iRestMs, 0);
+        l_fnInt(field::g_pszChaseWithin, l_oP.m_iChaseWithin, 0);
+        l_fnInt(field::g_pszChaseStepMs, l_oP.m_iChaseStepMs, 16);
+        l_fnInt(field::g_pszGiveUpBeyond, l_oP.m_iGiveUpBeyond, 0);
+        l_oP.m_iGiveUpBeyond = std::max(l_oP.m_iGiveUpBeyond, l_oP.m_iChaseWithin);
         if (l_jB.contains(field::g_pszPauseMs)) {   // [min, max], or one number
             const nlohmann::json& l_jPm = l_jB[field::g_pszPauseMs];
             if (l_jPm.is_number()) l_oP.m_iPauseMinMs = l_oP.m_iPauseMaxMs = std::max(0, (int)l_jPm.get<double>());
@@ -68,6 +79,7 @@ const char* cRunAway::f_ModeName(eMode l_eM) {
         case eMode::Wander: return behavior_mode::g_pszWander;
         case eMode::Flee:   return behavior_mode::g_pszFlee;
         case eMode::Rest:   return behavior_mode::g_pszRest;
+        case eMode::Chase:  return behavior_mode::g_pszChase;
         default:           return behavior_mode::g_pszPause;
     }
 }
@@ -79,8 +91,8 @@ float cRunAway::f_StepT() const {
 float cRunAway::f_DrawX() const { return (float)m_iFromX + (float)(m_iX - m_iFromX) * f_StepT(); }
 float cRunAway::f_DrawY() const { return (float)m_iFromY + (float)(m_iY - m_iFromY) * f_StepT(); }
 
-std::vector<int> cRunAway::f_StepsFrom(const cBehaviorGrid& l_oGrid, int l_iPx, int l_iPy) {
-    const int l_iW = l_oGrid.f_Width(), l_iH = l_oGrid.f_Height();
+std::vector<int> cRunAway::f_StepsFrom(const cBehaviorGrid& l_oGrid, int l_iPx, int l_iPy, int l_iMost) {
+    const int l_iW = l_oGrid.f_Width(), l_iH = l_oGrid.f_Height(), l_iWays = f_Ways(l_oGrid);
     std::vector<int> l_vD((size_t)std::max(0, l_iW * l_iH), -1);
     if (l_iPx < 0 || l_iPy < 0 || l_iPx >= l_iW || l_iPy >= l_iH) return l_vD;
     std::vector<int> l_vQ;
@@ -89,11 +101,12 @@ std::vector<int> cRunAway::f_StepsFrom(const cBehaviorGrid& l_oGrid, int l_iPx, 
     l_vQ.push_back(l_iPy * l_iW + l_iPx);
     for (size_t l_nHead = 0; l_nHead < l_vQ.size(); ++l_nHead) {
         const int l_iC = l_vQ[l_nHead], l_iCx = l_iC % l_iW, l_iCy = l_iC / l_iW;
-        for (int l_iDir = 0; l_iDir < 4; ++l_iDir) {
+        if (l_iMost > 0 && l_vD[(size_t)l_iC] >= l_iMost) break;
+        for (int l_iDir = 0; l_iDir < l_iWays; ++l_iDir) {
             const int l_iNx = l_iCx + g_arrDx[l_iDir], l_iNy = l_iCy + g_arrDy[l_iDir];
             if (l_iNx < 0 || l_iNy < 0 || l_iNx >= l_iW || l_iNy >= l_iH) continue;
             const int l_iN = l_iNy * l_iW + l_iNx;
-            if (l_vD[(size_t)l_iN] >= 0 || !l_oGrid.f_Open(l_iNx, l_iNy)) continue;
+            if (l_vD[(size_t)l_iN] >= 0 || !l_oGrid.f_Open(l_iNx, l_iNy) || !f_CornersOpen(l_oGrid, l_iCx, l_iCy, l_iDir)) continue;
             l_vD[(size_t)l_iN] = l_vD[(size_t)l_iC] + 1;
             l_vQ.push_back(l_iN);
         }
@@ -116,11 +129,17 @@ bool cRunAway::f_Update(int l_iDtMs, const cBehaviorGrid& l_oGrid, int l_iPlayer
 
 bool cRunAway::f_Decide(const cBehaviorGrid& l_oGrid, int l_iPx, int l_iPy) {
     const int l_iW = l_oGrid.f_Width();
-    const std::vector<int> l_vDist = f_StepsFrom(l_oGrid, l_iPx, l_iPy);
+    // (one that never runs needs no look; a chaser looks only when he is near, and no further than it would follow him)
+    std::vector<int> l_vDist;
+    m_bReached = false;
+    if (m_oP.m_iFleeWithin > 0) l_vDist = f_StepsFrom(l_oGrid, l_iPx, l_iPy);
+    else if (m_oP.m_iChaseWithin > 0 && std::max(std::abs(l_iPx - m_iX), std::abs(l_iPy - m_iY)) <= m_oP.m_iGiveUpBeyond)
+        l_vDist = f_StepsFrom(l_oGrid, l_iPx, l_iPy, m_oP.m_iGiveUpBeyond);
     const size_t l_nHere = (size_t)(m_iY * l_iW + m_iX);
     const int l_iD = l_nHere < l_vDist.size() ? l_vDist[l_nHere] : -1;
     m_iLastDist = l_iD;
     const bool l_bNear = l_iD >= 0 && l_iD <= m_oP.m_iFleeWithin;
+    const bool l_bHunt = m_oP.m_iChaseWithin > 0 && l_iD >= 0 && l_iD <= (m_eMode == eMode::Chase ? m_oP.m_iGiveUpBeyond : m_oP.m_iChaseWithin);
     switch (m_eMode) {
         case eMode::Rest:   // catching its breath: the player can catch it now
             if (m_iWaitMs > 0) return false;
@@ -147,8 +166,19 @@ bool cRunAway::f_Decide(const cBehaviorGrid& l_oGrid, int l_iPx, int l_iPy) {
                 m_eMode = eMode::Flee;
                 m_iFleeMs = 0;
                 m_vPath.clear();
+            } else if (l_bHunt) {
+                m_eMode = eMode::Chase;
+                m_vPath.clear();
             }
             break;
+        case eMode::Chase:
+            if (l_bHunt) break;
+            f_StartPause();   // he got away: back to its place, by and by
+            return false;
+    }
+    if (m_eMode == eMode::Chase) {
+        m_bReached = l_iD <= 1;
+        return !m_bReached && f_ChaseStep(l_oGrid, l_vDist);
     }
     if (m_eMode == eMode::Flee) return f_FleeStep(l_oGrid, l_vDist);
     if (m_eMode == eMode::Pause) {
@@ -193,6 +223,29 @@ bool cRunAway::f_FleeStep(const cBehaviorGrid& l_oGrid, const std::vector<int>& 
     return f_StartStep(m_iX + g_arrDx[l_iBest], m_iY + g_arrDy[l_iBest], m_oP.m_iFleeStepMs);
 }
 
+// The free tile beside it nearest to the player, straight on first; never further from him (something in the way: it waits).
+bool cRunAway::f_ChaseStep(const cBehaviorGrid& l_oGrid, const std::vector<int>& l_vDist) {
+    const int l_iW = l_oGrid.f_Width(), l_iH = l_oGrid.f_Height();
+    const int l_iHere = l_vDist[(size_t)(m_iY * l_iW + m_iX)];
+    int l_iBest = -1, l_iBestSteps = l_iHere;
+    for (int l_iDir = 0; l_iDir < f_Ways(l_oGrid); ++l_iDir) {
+        const int l_iNx = m_iX + g_arrDx[l_iDir], l_iNy = m_iY + g_arrDy[l_iDir];
+        if (l_iNx < 0 || l_iNy < 0 || l_iNx >= l_iW || l_iNy >= l_iH || !l_oGrid.f_Free(l_iNx, l_iNy) || !f_CornersOpen(l_oGrid, m_iX, m_iY, l_iDir)) continue;
+        const int l_iSteps = l_vDist[(size_t)(l_iNy * l_iW + l_iNx)];
+        if (l_iSteps < 0 || l_iSteps >= l_iHere) continue;
+        if (l_iBest >= 0 && (l_iSteps > l_iBestSteps || l_iDir != m_iLastDir)) continue;
+        l_iBest = l_iDir;
+        l_iBestSteps = l_iSteps;
+    }
+    return l_iBest >= 0 && f_StartStep(m_iX + g_arrDx[l_iBest], m_iY + g_arrDy[l_iBest], m_oP.m_iChaseStepMs);
+}
+
+void cRunAway::f_LetGo() {
+    m_bReached = false;
+    m_eMode = eMode::Rest;
+    m_iWaitMs = m_oP.m_iRestMs;
+}
+
 // A random free tile of its area it can walk to, and the shortest way there (round what stands in the way).
 bool cRunAway::f_PlanWalk(const cBehaviorGrid& l_oGrid) {
     const int l_iW = l_oGrid.f_Width(), l_iH = l_oGrid.f_Height();
@@ -225,7 +278,7 @@ bool cRunAway::f_PlanWalk(const cBehaviorGrid& l_oGrid) {
 }
 
 bool cRunAway::f_StartStep(int l_iNx, int l_iNy, int l_iMs) {
-    for (int l_iDir = 0; l_iDir < 4; ++l_iDir)
+    for (int l_iDir = 0; l_iDir < 8; ++l_iDir)
         if (l_iNx - m_iX == g_arrDx[l_iDir] && l_iNy - m_iY == g_arrDy[l_iDir]) m_iLastDir = l_iDir;
     if (l_iNx != m_iX) m_iFaceX = l_iNx < m_iX ? -1 : 1;
     m_iFromX = m_iX; m_iFromY = m_iY;

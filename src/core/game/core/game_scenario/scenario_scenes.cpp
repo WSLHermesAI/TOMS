@@ -89,8 +89,10 @@ bool cGame::f_ScenarioScene(const nlohmann::json& l_jSc, std::string& l_strError
         for (const auto& l_jId : l_jC.value(toms::field::g_pszCleared, nlohmann::json::array()))
             if (l_jId.is_string()) m_oRun.f_SetFlag(std::string(toms::key_prefix::g_pszTowerCleared) + l_jId.get<std::string>());
         if (l_jC.contains(toms::field::g_pszStamina)) { m_oTower.m_oStamina.m_iNow = l_jC[toms::field::g_pszStamina].get<int>(); m_oTower.m_oStamina.m_llNextAt = 0; }
-        m_oStory.f_StartClimb(l_jC.value(toms::field::g_pszChapter, std::string("ch_01")));
+        m_oStory.f_StartClimb(l_jC.value(toms::field::g_pszChapter, std::string("ch_01")), l_jC.value(toms::field::g_pszSeed, 0u));   // ("seed": the dungeon tower's mazes)
         if (!m_oTower.m_oClimb.m_bOn) return f_ScenarioBad(l_strError, "the chapter could not be climbed (unknown, or not open yet)");
+        if (l_jC.contains(toms::field::g_pszFloor)) f_LoadStage(l_jC[toms::field::g_pszFloor].get<std::string>());   // straight to a floor of it
+        if (const nlohmann::json l_jAt = l_jC.value(toms::field::g_pszAt, nlohmann::json()); l_jAt.is_array() && l_jAt.size() == 2) { m_oPl.m_iX = l_jAt[0].get<int>(); m_oPl.m_iY = l_jAt[1].get<int>(); }
         const std::string l_strEnd = l_jC.value(toms::field::g_pszEnd, std::string());
         if (l_strEnd == toms::field::g_pszCleared) m_oStory.f_ClimbCleared();
         else if (l_strEnd == toms::field::g_pszGaveUp) m_oStory.f_ClimbGiveUp();   // the menu's "give up" (docs/gameplay/30 §5)

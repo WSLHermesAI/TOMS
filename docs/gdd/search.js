@@ -1759,6 +1759,12 @@ const GDD_INDEX = [
 "page": "Items"
 },
 {
+"href": "items.html#i_key_vault",
+"en": "Vault Key",
+"zh": "寶庫鑰匙",
+"page": "Items"
+},
+{
 "href": "items.html#i_key_silver",
 "en": "Silver Key",
 "zh": "白銀鑰匙",
@@ -3184,6 +3190,42 @@ const GDD_INDEX = [
 "href": "events.html#p_common",
 "en": "The Fading Shard (ev_common_shard_wandering_v5)",
 "zh": "The Fading Shard（ev_common_shard_wandering_v5）",
+"page": "Events"
+},
+{
+"href": "events.html#p_dungeon",
+"en": "A Blood Altar (ev_d_altar)",
+"zh": "血之祭壇（ev_d_altar）",
+"page": "Events"
+},
+{
+"href": "events.html#p_dungeon",
+"en": "A Wounded Traveller (ev_d_traveller)",
+"zh": "受傷的旅人（ev_d_traveller）",
+"page": "Events"
+},
+{
+"href": "events.html#p_dungeon",
+"en": "An Old Pack (ev_d_pack)",
+"zh": "舊背包（ev_d_pack）",
+"page": "Events"
+},
+{
+"href": "events.html#p_dungeon",
+"en": "The Girl by the Stairs (ev_d_sister)",
+"zh": "樓梯口的女孩（ev_d_sister）",
+"page": "Events"
+},
+{
+"href": "events.html#p_dungeon",
+"en": "A Cold Campfire (ev_d_camp)",
+"zh": "熄滅的營火（ev_d_camp）",
+"page": "Events"
+},
+{
+"href": "events.html#p_dungeon",
+"en": "The Light of a Lantern (ev_d_brother)",
+"zh": "提燈的光（ev_d_brother）",
 "page": "Events"
 },
 {

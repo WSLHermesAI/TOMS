@@ -1,0 +1,9 @@
+{
+  "_comment": "A maze's treasure room (docs/gameplay/38_DUNGEON_TOWER.md §4): the hero stands inside it with its key. A chest there opens without a key (its gold and its item), then the door opens and takes the key.",
+  "scene": "stage",
+  "stage": "F01",
+  "maze": { "shape": "halls", "seed": 13 },
+  "player": { "x": 7, "y": 27, "inventory": ["key_vault"] },
+  "test": { "frames": 110, "clicks": "233:445@10,790:320@65", "keys": "enter@50,enter@98" },
+  "expect": { "scene": "stage", "gold": 181, "inventoryHas": ["exp_up"], "inventoryLacks": ["key_vault"] }
+}

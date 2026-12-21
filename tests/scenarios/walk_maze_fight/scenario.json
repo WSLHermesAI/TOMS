@@ -1,0 +1,9 @@
+{
+  "_comment": "An elite in the dungeon tower's random maze (docs/gameplay/38_DUNGEON_TOWER.md §4): the hero stands still, the pack sees him, comes for him (monster_behaviors.json packChase) and the fight starts by itself. Won at once: it pays three times a bat's gold and leaves its sure drop.",
+  "scene": "stage",
+  "stage": "F01",
+  "maze": { "shape": "halls", "seed": 11 },
+  "player": { "x": 54, "y": 16 },
+  "test": { "frames": 190, "acts": "winFight@170" },
+  "expect": { "scene": "battleWon", "monstersLeft": 11, "inventoryHas": ["gem_def"] }
+}

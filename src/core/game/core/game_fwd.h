@@ -27,10 +27,12 @@ struct sStage;
 struct sStoreItemDef;
 
 namespace toms {
+struct sMazeVisit;
 class cAttackMoment;
 class cBattleNode;
 class cBattleSystem;
 class cCombatSystem;
+class cDungeonRun;
 class cEventBus;
 class cFighterView;
 class cFileGate;

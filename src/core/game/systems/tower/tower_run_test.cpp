@@ -50,7 +50,10 @@ int main() {
         std::ifstream l_oIn("data/tower_run.json");
         CHECK(l_oIn.good(), "data/tower_run.json opens");
         const sTowerRunRules l_oT = f_TowerRunFromJson(nlohmann::json::parse(l_oIn, nullptr, false));
-        CHECK(l_oT.m_vStories.size() == 2, "two stories: the orphan's and the challenges");
+        CHECK(l_oT.m_vStories.size() == 3, "three stories: the orphan's, the challenges, the dungeon tower");
+        const sTowerChapter *l_pD1 = f_FindChapter(l_oT, "d_01"), *l_pD6 = f_FindChapter(l_oT, "d_06"), *l_pDs = f_FindChapter(l_oT, "d_story");   // name-ok
+        CHECK(l_pD1 && l_pD1->m_iFromFloor == 1 && l_pD1->m_strAfter.empty() && l_pD6 && l_pD6->m_iFromFloor == 6 && l_pD6->m_strAfter == "d_boss_05", "the dungeon tower from floor 1, or 6 after floor 5's boss");
+        CHECK(l_pDs && l_pDs->m_iFromFloor == 0 && l_pDs->m_vFloors == std::vector<std::string>{"M01"}, "its story map");   // name-ok
         if (l_oT.m_vStories.size() == 2) {
             const sTowerStory& l_oSt = l_oT.m_vStories[0];
             CHECK(l_oSt.m_vChapters.size() == 7 && l_oSt.m_vChapters[0].m_strId == "ch_01" && l_oSt.m_vChapters[0].m_strAfter.empty() &&

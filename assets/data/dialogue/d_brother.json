@@ -1,0 +1,106 @@
+{
+  "_comment": "The dungeon tower's story map M01, The Lost Lantern (docs/gameplay/38 §5b).",
+  "npcId": "village_boy",
+  "start": "light",
+  "nodes": {
+    "light": {
+      "text": {
+        "zh_TW": "樓梯旁的角落裡，一個男孩抱著快要熄滅的銅提燈，瞪大眼睛看著你。「……大的那個呢？」",
+        "en": "In the corner by the stairs a boy clutches a brass lantern, almost out. He stares at you. \"...Where's the big one?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「不會再出現了。」",
+            "en": "\"It won't be back.\""
+          },
+          "next": "safe"
+        },
+        {
+          "label": {
+            "zh_TW": "「你姊姊在等你。」",
+            "en": "\"Your sister is waiting.\""
+          },
+          "next": "sister"
+        }
+      ]
+    },
+    "safe": {
+      "text": {
+        "zh_TW": "他看了看你身後，慢慢吐出一口氣。「我聽見了。好大聲。」",
+        "en": "He looks past you and lets out a slow breath. \"I heard it. It was so loud.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「回家吧。你姊姊在等你。」",
+            "en": "\"Go home. Your sister is waiting.\""
+          },
+          "next": "sister"
+        }
+      ]
+    },
+    "sister": {
+      "text": {
+        "zh_TW": "男孩用袖子擦了擦臉，把一顆寶石遞給你。「這就是寶藏。我只找到這一顆。給你。」",
+        "en": "The boy wipes his face on his sleeve and holds out a gem. \"This is the treasure. It's the only one I found. You have it.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "收下",
+            "en": "Take it"
+          },
+          "next": "lamp",
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "d.brother_saved"
+            },
+            {
+              "type": "give",
+              "itemId": "gem_atk"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "「拿回去給你姊姊看。」",
+            "en": "\"Show it to your sister.\""
+          },
+          "next": "lamp",
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "d.brother_saved"
+            },
+            {
+              "type": "setFlag",
+              "flag": "d.gem_left"
+            },
+            {
+              "type": "addCounter",
+              "counter": "humanity",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    "lamp": {
+      "text": {
+        "zh_TW": "他舉起提燈，火光又亮了一點。「剩下的油，夠我們走到上面。」",
+        "en": "He raises the lantern, and the flame grows a little brighter. \"There's enough oil left to get us up there.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "一起走向樓梯",
+            "en": "Walk to the stairs together"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

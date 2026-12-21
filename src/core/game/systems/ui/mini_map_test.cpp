@@ -61,6 +61,21 @@ int main() {
     l_oMap.f_Build(l_oF, l_vQ);
     CHECK(l_oMap.f_Marks() == 3 && l_oMap.f_QuestMarks() == 1, "a quest's monster: a \"!\", shown unseen: got " + std::to_string(l_oMap.f_Marks()) + "/" + std::to_string(l_oMap.f_QuestMarks()));
     l_oF.m_fnQuestTarget = nullptr;
+    // turned with the camera (docs/gameplay/38 §2): the tiles as diamonds, all inside the frame, the marks upright
+    l_oF.m_fYaw = 45.0f;
+    l_oMap.f_Build(l_oF, l_vQ);
+    int l_iTurned = 0, l_iOut = 0;
+    const toms::sMiniMapLook& l_oLk = l_oMap.f_Look();
+    for (const sQuad& l_oQ : l_vQ) {
+        if (!l_oQ.m_bHasCorners) continue;
+        l_iTurned++;
+        for (int l_iK = 0; l_iK < 4; l_iK++) {
+            const float l_fX = l_oQ.m_arrCorners[l_iK * 2], l_fY = l_oQ.m_arrCorners[l_iK * 2 + 1];
+            if (l_fX < l_oLk.m_fX - 0.5f || l_fY < l_oLk.m_fY - 0.5f || l_fX > l_oLk.m_fX + l_oLk.m_fSize + 0.5f || l_fY > l_oLk.m_fY + l_oLk.m_fSize + 0.5f) l_iOut++;
+        }
+    }
+    CHECK(l_iTurned > 0 && l_iOut == 0, "turned: " + std::to_string(l_iTurned) + " turned tiles, " + std::to_string(l_iOut) + " corners outside the frame");
+    l_oF.m_fYaw = 0.0f;
     l_oMap.f_SetOn(false);
     l_oMap.f_Build(l_oF, l_vQ);
     CHECK(l_vQ.empty() && l_oMap.f_Marks() == 0, "off: nothing");

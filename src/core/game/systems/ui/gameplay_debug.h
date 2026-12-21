@@ -51,6 +51,7 @@ public:
     // ---- events out
     void f_SetOnView(std::function<void(bool)> l_fnOn) { m_fnView = std::move(l_fnOn); }            // true: first person
     void f_SetOnJumpToFloor(std::function<void()> l_fnOn) { m_fnJump = std::move(l_fnOn); }
+    void f_SetOnExtraRows(std::function<void()> l_fnOn) { m_fnExtra = std::move(l_fnOn); }          // the window's last rows: the random maze (maze_lab.h)
     void f_SetOnFogReveal(std::function<void(bool)> l_fnOn) { m_fnFogReveal = std::move(l_fnOn); }  // true: reveal, false: forget
 
     // ---- the settings now (the game reads them every frame)
@@ -92,7 +93,7 @@ private:
     sGameSettings* m_pSettings = nullptr;
     cMiniMap* m_pMiniMap = nullptr;
     std::function<void(bool)> m_fnView, m_fnFogReveal;
-    std::function<void()> m_fnJump;
+    std::function<void()> m_fnJump, m_fnExtra;
     sFpCamera m_oCam;
     int m_iCamPlace = 0;
     bool m_bShowHero = true, m_bSeeThrough = true, m_bFirstPerson = false;

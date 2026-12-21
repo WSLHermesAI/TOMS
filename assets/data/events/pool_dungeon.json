@@ -1,0 +1,92 @@
+{
+  "_comment": [
+    "The dungeon tower's events (docs/gameplay/38_DUNGEON_TOWER.md). ev_d_altar, ev_d_traveller, ev_d_pack: one of them may lie on a floor",
+    "of its random mazes (dungeon.json \"events\"); \"once\": false, so they come again in another climb. The others: the story map M01 (§5b)."
+  ],
+  "events": [
+    {
+      "eventId": "ev_d_altar",
+      "kind": "choice",
+      "text": "ev_d_altar.text",
+      "title": "ev_d_altar.title",
+      "desc": "ev_d_altar.desc",
+      "once": false,
+      "inLog": false,
+      "actions": [
+        {
+          "type": "startDialogue",
+          "dialogue": "d_altar"
+        }
+      ]
+    },
+    {
+      "eventId": "ev_d_traveller",
+      "kind": "choice",
+      "text": "ev_d_traveller.text",
+      "title": "ev_d_traveller.title",
+      "desc": "ev_d_traveller.desc",
+      "once": false,
+      "inLog": false,
+      "actions": [
+        {
+          "type": "startDialogue",
+          "dialogue": "d_traveller"
+        }
+      ]
+    },
+    {
+      "eventId": "ev_d_pack",
+      "kind": "choice",
+      "text": "ev_d_pack.text",
+      "title": "ev_d_pack.title",
+      "desc": "ev_d_pack.desc",
+      "once": false,
+      "inLog": false,
+      "actions": [
+        {
+          "type": "startDialogue",
+          "dialogue": "d_pack"
+        }
+      ]
+    },
+    {
+      "eventId": "ev_d_sister",
+      "kind": "scene",
+      "text": "ev_d_sister.text",
+      "title": "ev_d_sister.title",
+      "desc": "ev_d_sister.desc",
+      "actions": [
+        {
+          "type": "startDialogue",
+          "dialogue": "d_sister"
+        }
+      ]
+    },
+    {
+      "eventId": "ev_d_camp",
+      "kind": "scene",
+      "text": "ev_d_camp.text",
+      "title": "ev_d_camp.title",
+      "desc": "ev_d_camp.desc",
+      "actions": [
+        {
+          "type": "startDialogue",
+          "dialogue": "d_camp"
+        }
+      ]
+    },
+    {
+      "eventId": "ev_d_brother",
+      "kind": "scene",
+      "text": "ev_d_brother.text",
+      "title": "ev_d_brother.title",
+      "desc": "ev_d_brother.desc",
+      "actions": [
+        {
+          "type": "startDialogue",
+          "dialogue": "d_brother"
+        }
+      ]
+    }
+  ]
+}

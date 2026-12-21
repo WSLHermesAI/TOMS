@@ -1,0 +1,47 @@
+{
+  "_comment": "The dungeon tower's story map M01, The Lost Lantern (docs/gameplay/38 §5b).",
+  "npcId": "explorer",
+  "start": "camp",
+  "nodes": {
+    "camp": {
+      "text": {
+        "zh_TW": "一小堆熄掉的營火，旁邊的石板上用炭寫著歪歪扭扭的字：",
+        "en": "A small dead campfire. On the slab beside it, crooked words in charcoal:"
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "讀下去",
+            "en": "Read on"
+          },
+          "next": "note"
+        }
+      ]
+    },
+    "note": {
+      "text": {
+        "zh_TW": "「大的那個守在樓梯前面，牠聽得到腳步聲。我躲到牠後面去了。油快沒了。姊，對不起。」",
+        "en": "\"The big one guards the stairs. It hears footsteps. I slipped past and hid behind it. The oil is nearly gone. Sister, I'm sorry.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "把剩下的補給收好",
+            "en": "Take the supplies left behind"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "d.camp_read"
+            },
+            {
+              "type": "give",
+              "itemId": "potion_red"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

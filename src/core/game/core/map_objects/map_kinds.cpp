@@ -40,7 +40,39 @@ sMapRect cMonsterObject::f_Rect(const sMapView& l_oV) const {
     const glm::vec2 l_v2Off = m_oG.m_oFloorRules.f_BehaviorDrawOffset(m_iIndex);
     l_oR.m_fX += l_v2Off.x * l_oV.m_fTs;
     l_oR.m_fY += l_v2Off.y * l_oV.m_fTs;
+    if (const sEntity* l_pE = f_Entity(); l_pE && l_pE->m_jElite.is_object()) {   // an elite: a head taller, on the same feet
+        const float l_fMore = 0.3f;
+        l_oR.m_fX -= l_oR.m_fW * l_fMore * 0.5f;
+        l_oR.m_fY -= l_oR.m_fH * l_fMore;
+        l_oR.m_fW *= 1.0f + l_fMore;
+        l_oR.m_fH *= 1.0f + l_fMore;
+    }
     return l_oR;
+}
+
+// Over its head, on a maze (docs/gameplay/38 §4, §4b): an elite's gold crown, and a red "!" while it would join a fight.
+void cMonsterObject::f_DrawMarks(const sMapView& l_oV) {
+    const bool l_bElite = f_Entity()->m_jElite.is_object(), l_bJoin = m_oG.m_oFloorRules.f_PackMarked(m_iIndex);
+    if (!m_oG.m_pRen || (!l_bElite && !l_bJoin)) return;
+    const sMapRect l_oR = f_Rect(l_oV);
+    const float l_fMid = l_oR.m_fX + l_oR.m_fW * 0.5f, l_fU = l_oV.m_fSSize * 0.06f;
+    float l_fTop = l_oR.m_fY - l_fU;   // the next mark's lower edge
+    const auto l_fnBar = [&](float l_fX, float l_fY, float l_fW, float l_fH, float l_fEdge, float l_fR, float l_fG, float l_fB) {   // in l_fU, from the middle and the lower edge up
+        sQuad l_oQ; l_oQ.m_arrRect[0] = l_fMid + (l_fX - l_fEdge) * l_fU; l_oQ.m_arrRect[1] = l_fTop - (l_fY + l_fH + l_fEdge) * l_fU;
+        l_oQ.m_arrRect[2] = (l_fW + 2 * l_fEdge) * l_fU; l_oQ.m_arrRect[3] = (l_fH + 2 * l_fEdge) * l_fU;
+        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
+        l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = 1.0f;
+        m_oG.m_pRen->f_DrawSprite(l_oQ);
+    };
+    static const float l_arrCrown[4][4] = {{-3.0f, 0.0f, 6.0f, 1.6f}, {-3.0f, 1.6f, 1.2f, 2.0f}, {-0.6f, 1.6f, 1.2f, 2.8f}, {1.8f, 1.6f, 1.2f, 2.0f}};
+    static const float l_arrBang[2][4] = {{-0.9f, 0.0f, 1.8f, 1.6f}, {-0.9f, 2.6f, 1.8f, 3.8f}};
+    for (const bool l_bEdge : {true, false}) {   // the dark edge first
+        if (l_bElite) for (const auto& l_arrB : l_arrCrown) l_fnBar(l_arrB[0], l_arrB[1], l_arrB[2], l_arrB[3], l_bEdge ? 0.5f : 0.0f, l_bEdge ? 0.03f : 1.0f, l_bEdge ? 0.015f : 0.62f, l_bEdge ? 0.0f : 0.08f);
+    }
+    if (l_bElite) l_fTop -= 6.0f * l_fU;
+    for (const bool l_bEdge : {true, false}) {
+        if (l_bJoin) for (const auto& l_arrB : l_arrBang) l_fnBar(l_arrB[0], l_arrB[1], l_arrB[2], l_arrB[3], l_bEdge ? 0.5f : 0.0f, l_bEdge ? 0.03f : 1.0f, 0.02f, 0.02f);
+    }
 }
 
 void cMonsterObject::f_Render(const sMapView& l_oV) {
@@ -59,6 +91,7 @@ void cMonsterObject::f_Render(const sMapView& l_oV) {
         const sMapRect l_oR = f_Rect(l_oV);
         m_oG.m_oFloorRules.f_DrawCarried(m_iIndex, l_oR.m_fX, l_oR.m_fY - l_fHop, l_oR.m_fW, l_oR.m_fH);
     }
+    f_DrawMarks(l_oV);
     bool l_bParty = !l_pE->m_vParty.empty();
     if (!l_bParty) {
         auto l_itT = m_oG.m_oData.m_mapEnemyTpl.find(l_pE->m_strId);
@@ -185,7 +218,8 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
     if (l_oG.m_oFloor.f_Generation() != l_iGen) return eTouch::Stop;   // its actions took the player to another floor
     l_oG.m_oStory.f_FireLinkedEvents(*f_Entity());
     // A repeatable event ("once": false) stays on its tile until its last run (08 section 11.1).
-    if (l_oG.m_oStory.f_CanRepeat(l_strEvId)) return eTouch::Stop;
+    // (in the dungeon tower it is gone once met: it may come again on another floor, another climb)
+    if (l_oG.m_oSt.m_iDungeon == 0 && l_oG.m_oStory.f_CanRepeat(l_strEvId)) return eTouch::Stop;
     sEntity& l_oDone = *f_Entity();
     l_oDone.m_bConsumed = true;
     l_oG.m_oSt.m_vTiles[(size_t)l_oDone.m_iY][(size_t)l_oDone.m_iX] = '.';

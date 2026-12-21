@@ -135,6 +135,7 @@ nlohmann::json f_ToJson(const sRunSaveData& l_oR) {
     if (!l_oR.m_mapEventCounts.empty()) l_jJ[toms::field::g_pszEventCounts] = l_oR.m_mapEventCounts;
     l_jJ[toms::field::g_pszSuperMax] = l_oR.m_iSuperMax;
     if (l_oR.m_jMissions.is_object() && !l_oR.m_jMissions.empty()) l_jJ[toms::field::g_pszMissions] = l_oR.m_jMissions;
+    if (l_oR.m_jDungeon.is_object() && !l_oR.m_jDungeon.empty()) l_jJ[toms::field::g_pszDungeon] = l_oR.m_jDungeon;
     return l_jJ;
 }
 
@@ -220,6 +221,7 @@ sRunSaveData f_RunFromJson(const nlohmann::json& l_jIn, bool* l_pVersionMismatch
             if (l_jV.is_array()) { std::vector<int>& l_vT = l_oR.m_mapNpcTalk[l_strK]; for (auto& l_jN : l_jV) if (l_jN.is_number_integer()) l_vT.push_back(l_jN.get<int>()); }
     l_oR.m_iSuperMax = l_jJ.value(toms::field::g_pszSuperMax, 0);   // 0: battle.json "superPoints"
     if (l_jJ.contains(toms::field::g_pszMissions) && l_jJ[toms::field::g_pszMissions].is_object()) l_oR.m_jMissions = l_jJ[toms::field::g_pszMissions];
+    l_oR.m_jDungeon = l_jJ.value(toms::field::g_pszDungeon, nlohmann::json());
     return l_oR;
 }
 

@@ -77,6 +77,16 @@ int main() {
     for (int l_iI = 0; l_iI < 10; l_iI++) l_oM.f_Update(toms::cHeroMover::m_iRepeatMs, false, l_fnGrid);
     CHECK(std::abs(l_oF.m_iX - 5) + std::abs(l_oF.m_iY - 4) == 1 && !l_oM.f_Walking(), "stopped beside it");
 
+    // a target that walks: the route follows it to where it is now
+    l_oF.m_vRows[4][5] = '.'; l_oF.m_vRows[1][5] = 'M';
+    l_oF.m_iX = 1; l_oF.m_iY = 3;
+    std::pair<int, int> l_pairAt{5, 1};
+    CHECK(l_oM.f_WalkTo(l_fnGrid, 5, 1, [&]() { return l_pairAt; }), "walk to a monster that moves");
+    l_oF.m_vRows[1][5] = '.'; l_oF.m_vRows[4][2] = 'M'; l_pairAt = {2, 4};
+    for (int l_iI = 0; l_iI < 12; l_iI++) l_oM.f_Update(toms::cHeroMover::m_iRepeatMs, false, l_fnGrid);
+    CHECK(std::abs(l_oF.m_iX - 2) + std::abs(l_oF.m_iY - 4) == 1 && !l_oM.f_Walking(), "beside it, where it went");
+    l_oF.m_vRows[4][2] = '.'; l_oF.m_vRows[4][5] = 'M';
+
     // something modal ends a route
     l_oF.m_iX = 1; l_oF.m_iY = 1;
     CHECK(l_oM.f_WalkTo(l_fnGrid, 5, 1), "walk again");
@@ -129,6 +139,77 @@ int main() {
     CHECK(l_iDx == 1 && l_iDy == 0, "facing north, right: a step east");
     toms::cHeroMover::f_FirstPersonStep(2, -1, 0, l_iDx, l_iDy);
     CHECK(l_iDx == 1 && l_iDy == 0, "facing south, left: a step east");
+
+    // ---- 8 directions, the camera turned 45 degrees (docs/gameplay/38 §2)
+    {
+        int l_iDx = 0, l_iDy = 0;
+        toms::cHeroMover::f_ScreenStep(1, 0, -1, l_iDx, l_iDy);
+        CHECK(l_iDx == 1 && l_iDy == -1, "turned: up on the screen is north-east on the map");
+        toms::cHeroMover::f_ScreenStep(1, 1, -1, l_iDx, l_iDy);
+        CHECK(l_iDx == 1 && l_iDy == 0, "turned: up and right together is east, along the tiles");
+        toms::cHeroMover::f_ScreenStep(1, -1, 0, l_iDx, l_iDy);
+        CHECK(l_iDx == -1 && l_iDy == -1, "turned: left is north-west");
+
+        sFloor l_oE;
+        l_oE.m_vRows = {"########",
+                        "#......#",
+                        "#..#...#",
+                        "#......#",
+                        "#####..#",
+                        "########"};
+        toms::sMoveGrid l_oG = l_oE.f_Grid();
+        l_oG.m_bEightWay = true;
+        CHECK(toms::cHeroMover::f_PlanPath(l_oG, 6, 4, l_vPath), "an 8-way route");
+        CHECK(l_vPath.size() == 6, "its length: 6 steps, got " + std::to_string(l_vPath.size()));
+        int l_iX = 1, l_iY = 1, l_iCut = 0;
+        for (const auto& [l_iPx, l_iPy] : l_vPath) {
+            if (l_oE.f_At(l_iPx, l_iY) == '#' || l_oE.f_At(l_iX, l_iPy) == '#') l_iCut++;
+            l_iX = l_iPx; l_iY = l_iPy;
+        }
+        CHECK(l_iCut == 0, "it cuts no corner");
+
+        l_oE.m_iX = 2; l_oE.m_iY = 1;   // the wall (3, 2) is to his south-east
+        l_iDx = 1; l_iDy = 1;
+        CHECK(toms::cHeroMover::f_SlideStep(l_oE.f_Grid(), l_iDx, l_iDy) && l_iDx == 1 && l_iDy == 0, "a corner in the way: along it");
+        l_oE.m_iX = 1; l_oE.m_iY = 3; l_iDx = -1; l_iDy = -1;
+        CHECK(toms::cHeroMover::f_SlideStep(l_oE.f_Grid(), l_iDx, l_iDy) && l_iDx == 0 && l_iDy == -1, "a slanted step into the west wall: north along it");
+        l_oE.m_iX = 4; l_oE.m_iY = 3; l_iDx = 0; l_iDy = 1;
+        CHECK(toms::cHeroMover::f_SlideStep(l_oE.f_Grid(), l_iDx, l_iDy) && l_iDx == 1 && l_iDy == 0, "a straight step into a wall that ends beside him: round it");
+        l_oE.m_iX = 2; l_oE.m_iY = 3; l_iDx = 0; l_iDy = 1;
+        CHECK(!toms::cHeroMover::f_SlideStep(l_oE.f_Grid(), l_iDx, l_iDy) && l_iDx == 0 && l_iDy == 1, "a wall that goes on: nowhere");
+
+        // held arrows: one press, one step; two pressed almost together, one step their way
+        std::vector<std::pair<int, int>> l_vAsked;
+        toms::cEventBus l_oBus8;
+        toms::cHeroMover l_oM8;
+        l_oM8.f_Connect(l_oBus8);
+        toms::cSubscription l_oOn8 = l_oBus8.f_Listen<toms::sHeroStepAsked>([&](const toms::sHeroStepAsked& l_oS) { l_vAsked.emplace_back(l_oS.m_iDx, l_oS.m_iDy); });
+        sFloor l_oOpen;
+        l_oOpen.m_vRows = {"#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#######"};
+        l_oOpen.m_iX = l_oOpen.m_iY = 3;
+        auto l_fnOpenGrid = [&]() { return l_oOpen.f_Grid(); };
+        l_oM8.f_SetView(true, 1);
+        l_oM8.f_SetHeldY(-1);
+        CHECK(l_vAsked.empty(), "a fresh arrow waits a moment for a second one");
+        l_oM8.f_Update(16, false, l_fnOpenGrid);
+        l_oM8.f_SetHeldX(1);
+        l_oM8.f_Update(16, false, l_fnOpenGrid);
+        CHECK(l_vAsked.size() == 1 && l_vAsked[0] == std::make_pair(1, 0), "up, then right 16 ms later: one step east");
+        l_oM8.f_StopHeld();
+        l_oM8.f_Update(16, false, l_fnOpenGrid);
+        l_oM8.f_SetHeldX(-1);
+        l_oM8.f_SetHeldX(0);
+        l_oM8.f_Update(16, false, l_fnOpenGrid);
+        CHECK(l_vAsked.size() == 2 && l_vAsked[1] == std::make_pair(-1, -1), "a tap let go at once is still a step");
+        l_vAsked.clear();
+        l_oM8.f_SetHeldY(1);
+        for (int l_iK = 0; l_iK < 60; l_iK++) l_oM8.f_Update(16, false, l_fnOpenGrid);   // 960 ms held: a slanted way
+        CHECK(l_vAsked.size() == 6 && l_vAsked.back() == std::make_pair(-1, 1), "held down: 1 step, then 5 more at a slanted step's pace, got " + std::to_string(l_vAsked.size()));
+        l_oM8.f_SetView(false, 0);
+        l_vAsked.clear();
+        l_oM8.f_SetHeldX(1);
+        CHECK(l_vAsked.size() == 1 && l_vAsked[0] == std::make_pair(1, 0), "back to 4 directions: a step at once, as before");
+    }
 
     // ---- nothing to draw without a route or a renderer
     l_oM.f_DrawTarget(nullptr, 0, 0, 32);

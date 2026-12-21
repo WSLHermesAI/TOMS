@@ -1,0 +1,7 @@
+{
+  "_comment": "A climb of the dungeon tower goes on from its save (docs/gameplay/38 §5): the run written and read back on floor 2 (reloadRun): the same maze, the same tile, the climb still on.",
+  "scene": "climb",
+  "climb": { "chapter": "d_01", "seed": 5, "floor": "D02" },
+  "test": { "frames": 120, "keys": "right@10,down@25", "acts": "reloadRun@60" },
+  "expect": { "scene": "stage", "stage": "D02", "tower": { "main": false, "climb": true } }
+}

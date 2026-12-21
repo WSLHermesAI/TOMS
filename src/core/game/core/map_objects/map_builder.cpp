@@ -101,14 +101,14 @@ static void f_SpriteSize(const cGame& l_oG, const std::string& l_strSprite, floa
 
 static std::shared_ptr<cMapObject> f_MakeObject(cGame& l_oG, int l_iIndex, const sEntity& l_oE) {
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszMonster)) return std::make_shared<cMonsterObject>(l_oG, l_iIndex);
-    if (f_StartsWith(l_oE.m_strKind, "item:")) return std::make_shared<cItemObject>(l_oG, l_iIndex);
-    if (f_StartsWith(l_oE.m_strKind, "event:")) return std::make_shared<cEventObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszItem)) return std::make_shared<cItemObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszEventTile)) return std::make_shared<cEventObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszNpc)) return std::make_shared<cNpcObject>(l_oG, l_iIndex);
-    if (f_StartsWith(l_oE.m_strKind, "gate:")) return std::make_shared<cGateObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszGate)) return std::make_shared<cGateObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, "door:")) return std::make_shared<cDoorObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszCage)) return std::make_shared<cCageObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszChest)) return std::make_shared<cChestObject>(l_oG, l_iIndex);
-    if (l_oE.m_strKind == "stairs_up" || l_oE.m_strKind == "stairs_down" || l_oE.m_strKind == "player_start") return std::make_shared<cStairsObject>(l_oG, l_iIndex);
+    if (l_oE.m_strKind == "stairs_up" || l_oE.m_strKind == "stairs_down" || l_oE.m_strKind == toms::maze::g_pszPlayerStart) return std::make_shared<cStairsObject>(l_oG, l_iIndex);
     return std::make_shared<cMapObject>(l_oG, l_iIndex);
 }
 
@@ -147,7 +147,8 @@ static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
     sLookChain l_oC;
     const bool l_bNpc = f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszNpc);
     std::string l_strSprite = l_bNpc ? l_oG.m_oArt.f_NpcSprite(l_oE.m_strId) : f_EntSprite(l_oE.m_strId);
-    if (f_StartsWith(l_oE.m_strKind, "event:")) {   // an event: a swirl of light on its tile (SwirlLook)
+    // an event: a swirl of light on its tile (SwirlLook), or on a dungeon floor the placed object's own sprite (someone waiting there)
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszEventTile) && !(l_oG.m_oSt.m_iDungeon > 0 && l_oE.m_jLook.is_object() && l_oE.m_jLook.contains(toms::field::g_pszSprite))) {
         l_oC.m_vLooks.push_back(std::make_unique<cSwirlLook>(l_oG));
         return l_oC;
     }
@@ -166,7 +167,7 @@ static sLookChain f_LegacyIdleLook(cGame& l_oG, const sEntity& l_oE) {
         if (l_itT != l_oG.m_oData.m_mapEnemyTpl.end()) f_ReadTint(l_itT->second, l_arrTint);
     }
     float l_arrWash[4] = {0, 0, 0, 0};
-    if (f_StartsWith(l_oE.m_strKind, "gate:")) {
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszGate)) {
         // a gate is a full-tile door with its key item's "tint" (data/items.json) washed over it, so it reads as no
         // colour of key door (yellow / blue / red)
         const nlohmann::json* l_pD = l_oG.m_oItems.f_Def(l_oE.m_strId);
@@ -251,7 +252,7 @@ static void f_Build(cGame& l_oG, cMapFloor& l_oF, toms::cNode& l_oRoot, std::vec
         } else {
             l_spO->f_SetLook(toms::state::g_pszIdle, f_LegacyIdleLook(l_oG, l_oE));
             // the yellow door's opening clip, for a gate drawn as the yellow door (one with its own door just opens)
-            const nlohmann::json* l_pKey = f_StartsWith(l_oE.m_strKind, "gate:") ? l_oG.m_oItems.f_Def(l_oE.m_strId) : nullptr;
+            const nlohmann::json* l_pKey = f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszGate) ? l_oG.m_oItems.f_Def(l_oE.m_strId) : nullptr;
             if (l_pKey && !(l_pKey->contains(toms::field::g_pszDoor) && (*l_pKey)[toms::field::g_pszDoor].is_string())) l_spO->f_SetLook(toms::state::g_pszOpening, f_OpeningLook(l_oG, "yellow"));
         }
         // the data's own looks per status: the type's record, then the placed object's

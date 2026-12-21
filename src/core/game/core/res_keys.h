@@ -24,6 +24,7 @@ inline constexpr const char g_pszDataCharacterFit[]     = "data.character_fit"; 
 inline constexpr const char g_pszDataChests[]           = "data.chests";             // json ../data/chests.json
 inline constexpr const char g_pszDataCircleSymbols[]    = "data.circle_symbols";     // json ../data/circle_symbols.json
 inline constexpr const char g_pszDataDebug[]            = "data.debug";              // json ../data/debug.json
+inline constexpr const char g_pszDataDungeon[]          = "data.dungeon";            // json ../data/dungeon.json
 inline constexpr const char g_pszDataEnemies[]          = "data.enemies";            // json ../data/enemies.json
 inline constexpr const char g_pszDataEventKinds[]       = "data.event_kinds";        // json ../data/events/kinds.json
 inline constexpr const char g_pszDataFootprints[]       = "data.footprints";         // json ../data/footprints.json
@@ -145,6 +146,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataChests,
     g_pszDataCircleSymbols,
     g_pszDataDebug,
+    g_pszDataDungeon,
     g_pszDataEnemies,
     g_pszDataEventKinds,
     g_pszDataFootprints,

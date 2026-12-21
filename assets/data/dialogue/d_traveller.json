@@ -1,0 +1,92 @@
+{
+  "_comment": "A random event of the dungeon tower's mazes (docs/gameplay/38, dungeon.json \"events\").",
+  "npcId": "explorer",
+  "start": "hurt",
+  "nodes": {
+    "hurt": {
+      "text": {
+        "zh_TW": "一個探險家靠著牆坐著，腿上纏著布條。「別管我……除非你剛好多一瓶紅藥水。」",
+        "en": "An explorer sits against the wall, a rag round one leg. \"Never mind me... unless you happen to have a red potion to spare.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "給一瓶紅藥水",
+            "en": "Give a red potion"
+          },
+          "next": "thanks",
+          "requires": {
+            "type": "hasItem",
+            "itemId": "potion_red"
+          },
+          "actions": [
+            {
+              "type": "take",
+              "itemId": "potion_red"
+            },
+            {
+              "type": "give",
+              "itemId": "gem_def"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "分一點自己的力氣（HP −30）",
+            "en": "Help with your own strength (HP -30)"
+          },
+          "next": "bind",
+          "actions": [
+            {
+              "type": "addStat",
+              "stat": "hp",
+              "delta": -30
+            },
+            {
+              "type": "addStat",
+              "stat": "gold",
+              "delta": 60
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "「撐著點。」（離開）",
+            "en": "\"Hang in there.\" (Leave)"
+          },
+          "next": null
+        }
+      ]
+    },
+    "thanks": {
+      "text": {
+        "zh_TW": "「好多了。這顆寶石是我在上面找到的，你比我用得著。」",
+        "en": "\"Much better. I found this gem further up. You need it more than I do.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「路上小心。」",
+            "en": "\"Take care on the way.\""
+          },
+          "next": null
+        }
+      ]
+    },
+    "bind": {
+      "text": {
+        "zh_TW": "你扶著探險家走到樓梯口。「拿著吧，算是我的一點心意。」",
+        "en": "You help the explorer to the stairs. \"Take this. It's the least I can do.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "收下金幣",
+            "en": "Take the gold"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

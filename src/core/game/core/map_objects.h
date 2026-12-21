@@ -141,6 +141,7 @@ public:
     eTouch f_OnTouch(int l_iX, int l_iY) override;
     nlohmann::json f_Details() const override;
 private:
+    void f_DrawMarks(const sMapView& l_oV);
     sLookChain m_oPartyHint;          // made once, when first needed
     bool m_bPartyHintMade = false;
 };

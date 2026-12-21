@@ -57,6 +57,7 @@ struct sStorySystemData {
     toms::sTowerState& m_oTower;
     bool& m_bSkipStartStory;
     toms::sSaveState& m_oSave;
+    toms::cDungeonRun& m_oDungeon;
 
 };
 
@@ -124,10 +125,12 @@ public:
     void f_StepStamina(int l_iDtMs);
     bool f_PayFight();
     std::vector<std::string> f_ChapterFloors(const std::string& l_strOf) const;
+    void f_BeginDungeon(int l_iFrom, unsigned l_uSeed);
+    void f_DungeonBossBeaten();
     bool f_ChapterCleared(const std::string& l_strId) const;
     bool f_ChapterOpen(const toms::sTowerChapter& l_oC) const;
     std::string f_ChapterName(const toms::sTowerChapter& l_oC) const;
-    void f_StartClimb(const std::string& l_strChapter);
+    void f_StartClimb(const std::string& l_strChapter, unsigned l_uSeed = 0);   // l_uSeed: the dungeon tower's mazes (0: new ones; docs/gameplay/38)
     void f_FillTally(bool l_bCleared);
     void f_ClimbDied();
     void f_ClimbCleared();
