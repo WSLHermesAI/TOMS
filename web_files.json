@@ -1,5 +1,53 @@
 {
  "files": {
+  "actors3d/arrow.glb": {
+   "bytes": 4364,
+   "md5": "fe9de02da7049523161a6e22e45a01fb"
+  },
+  "actors3d/hero_battle.glb": {
+   "bytes": 2536312,
+   "md5": "016f0dcc36defb251f0cdc89c889f22f"
+  },
+  "actors3d/hero_bow_clips.glb": {
+   "bytes": 329552,
+   "md5": "b437fc7457695f562c8399959f44d41a"
+  },
+  "actors3d/hero_staff_clips.glb": {
+   "bytes": 327720,
+   "md5": "56134770411f5ff86441865332493079"
+  },
+  "actors3d/hero_sword_clips.glb": {
+   "bytes": 323932,
+   "md5": "f799e3b0bcd9cc20123922802823e8b0"
+  },
+  "actors3d/hero_walk.glb": {
+   "bytes": 922124,
+   "md5": "42e8b44ffeb8a2fa4389abacecf41b6a"
+  },
+  "actors3d/thicketoad.glb": {
+   "bytes": 1035636,
+   "md5": "5115d335d1231e54e340b17b915f8051"
+  },
+  "actors3d/thicketoad_clips.glb": {
+   "bytes": 418372,
+   "md5": "8a9f1cd80b976d6284b0dabac1c6e574"
+  },
+  "actors3d/weapon_bow.glb": {
+   "bytes": 310656,
+   "md5": "7adcce8efb78bee0934db627c248692e"
+  },
+  "actors3d/weapon_bow_clips.glb": {
+   "bytes": 12396,
+   "md5": "abb27c372dfca95a248e470b9e68bc71"
+  },
+  "actors3d/weapon_staff.glb": {
+   "bytes": 749592,
+   "md5": "d6fff507b274370cf9034898bc2014ac"
+  },
+  "actors3d/weapon_sword.glb": {
+   "bytes": 359728,
+   "md5": "5385b558b25561ae5b4a899609b70d9b"
+  },
   "anim/battle_forest.anim": {
    "bytes": 5431,
    "md5": "e83cc7726216f3de6afe0933b9bedf29"
@@ -1462,6 +1510,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/thicketoad": [
+   "actors3d/thicketoad.glb",
+   "actors3d/thicketoad_clips.glb",
    "anim/monster_moss.anim",
    "atlas/monster_moss.atlas",
    "atlas/monster_moss.webp",
@@ -1531,6 +1581,12 @@
    "sfx/enemy_attack.ogg"
   ],
   "gear/bow": [
+   "actors3d/arrow.glb",
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_bow_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_bow.glb",
+   "actors3d/weapon_bow_clips.glb",
    "anim/hero_shoot.anim",
    "anim/sets/bow.animset",
    "anim/weapons/bow.anim",
@@ -1540,6 +1596,10 @@
    "atlas/weapon_bow.webp"
   ],
   "gear/greatsword": [
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_sword_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_sword.glb",
    "anim/hero_swing.anim",
    "anim/sets/greatsword.animset",
    "anim/weapons/greatsword.anim",
@@ -1549,6 +1609,12 @@
    "atlas/weapon_greatsword.webp"
   ],
   "gear/long_bow": [
+   "actors3d/arrow.glb",
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_bow_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_bow.glb",
+   "actors3d/weapon_bow_clips.glb",
    "anim/hero_shoot.anim",
    "anim/sets/long_bow.animset",
    "anim/weapons/long_bow.anim",
@@ -1558,6 +1624,10 @@
    "atlas/weapon_long_bow.webp"
   ],
   "gear/memory_blade": [
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_sword_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_sword.glb",
    "anim/hero_swing.anim",
    "anim/sets/memory_blade.animset",
    "anim/weapons/memory_blade.anim",
@@ -1566,7 +1636,17 @@
    "atlas/weapon_memory_blade.atlas",
    "atlas/weapon_memory_blade.webp"
   ],
+  "gear/qingxiao_blade": [
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_sword_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_sword.glb"
+  ],
   "gear/staff": [
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_staff_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_staff.glb",
    "anim/hero_cast.anim",
    "anim/sets/staff.animset",
    "anim/weapons/staff.anim",
@@ -1576,6 +1656,10 @@
    "atlas/weapon_staff.webp"
   ],
   "gear/sword": [
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_sword_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_sword.glb",
    "anim/hero_swing.anim",
    "anim/sets/sword.animset",
    "anim/weapons/sword.anim",
@@ -1594,6 +1678,10 @@
    "atlas/weapon_twin_daggers.webp"
   ],
   "gear/wand": [
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_staff_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_staff.glb",
    "anim/hero_cast.anim",
    "anim/sets/wand.animset",
    "anim/weapons/wand.anim",
@@ -1770,5 +1858,5 @@
    "atlas/weapon_war_hammer.webp": "atlas/weapon_war_hammer.astc8x8.ktxz"
   }
  },
- "version": 38
+ "version": 39
 }
