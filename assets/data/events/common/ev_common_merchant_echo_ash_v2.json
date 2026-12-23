@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_merchant_echo_ash_v2",
+  "kind": "merchant_echo",
+  "categories": [],
+  "title": {
+    "zh_TW": "多了一件貨",
+    "en": "One More Ware"
+  },
+  "desc": {
+    "zh_TW": "灰燼中的商人殘影回來了，比上次多了一件貨。",
+    "en": "The merchant's echo in the ashes is back, with one more ware than before."
+  },
+  "text": {
+    "zh_TW": "灰燼中的商人殘影又出現了，這次多了一件貨。",
+    "en": "The merchant's afterimage rises from the ash again. This time there is one more item on the cloth.",
+    "zh_CN": "灰燼中的商人殘影又出現了，這次多了一件貨。",
+    "ja": "灰燼中的商人殘影又出現了，這次多了一件貨。",
+    "ko": "灰燼中的商人殘影又出現了，這次多了一件貨。",
+    "es": "灰燼中的商人殘影又出現了，這次多了一件貨。"
+  }
+}

@@ -167,6 +167,12 @@ bool f_AppInit(sApp& l_oApp) {
 #else   // the desktop and, since 2026-11-11, the browser (the owner: "turn it on")
     l_oOpts.m_bBattle3D = l_oArgs.m_strBattle3D == "on" || (l_oArgs.m_strBattle3D.empty() && l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0);
 #endif
+    // The 3D hero and monsters (docs/engine/29 §4): the same rule. The web and Android do not carry their files yet: only when asked.
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+    l_oOpts.m_bActors3D = l_oArgs.m_strActors3D == "on";
+#else
+    l_oOpts.m_bActors3D = l_oArgs.m_strActors3D == "on" || (l_oArgs.m_strActors3D.empty() && l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0);
+#endif
     l_oOpts.m_bBattle3DWait = l_oArgs.m_strBattle3DWait == "on" ||
                               (l_oArgs.m_strBattle3DWait.empty() && (l_oArgs.m_iFrames > 0 || l_oArgs.m_iFixedDtMs > 0));   // a scripted run: the same picture every time
 #ifndef __ANDROID__

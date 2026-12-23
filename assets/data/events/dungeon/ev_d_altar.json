@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_d_altar",
+  "kind": "choice",
+  "categories": [
+    "side",
+    "dungeon"
+  ],
+  "title": {
+    "zh_TW": "血之祭壇",
+    "en": "A Blood Altar"
+  },
+  "desc": {
+    "zh_TW": "石台上的凹槽，正好放得下一隻手。",
+    "en": "The hollow in the stone fits a hand exactly."
+  },
+  "text": {
+    "zh_TW": "石碗裡還是濕的。",
+    "en": "The stone bowl is still wet."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "d_altar"
+    }
+  ],
+  "once": false,
+  "inLog": false
+}

@@ -62,7 +62,7 @@ tint too: `fs_mesh.sc`, sprites only). The art itself never copies a DQ3 monster
 
 ## 3. The event
 
-Each monster's object links `<Weapon>BuildMonsterDiedEvent` (`events/pool_weapon_unlocks.json`): trigger
+Each monster's object links `<Weapon>BuildMonsterDiedEvent` (`events/weapons/`): trigger
 `"monsterDied"` (like the chests' bosses: it runs once the battle is left), no condition, action
 `{"type": "unlockWeapon", "weapon": "<id>"}`. It plays the hint sound and:
 

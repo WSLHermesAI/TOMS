@@ -1,5 +1,5 @@
 {
-  "_comment": "The Masked Cutpurse (F09; a DQ3 thief chief's role, tools/make_weapon_unlocks.py) beaten: its linked event SwordBuildMonsterDiedEvent (pool_weapon_unlocks.json, trigger monsterDied) runs once the battle is left, \"unlockWeapon\": the Stolen Blade Steel into the bag and a dialog that the store can build the Sword now.",
+  "_comment": "The Masked Cutpurse (F09; a DQ3 thief chief's role, tools/make_weapon_unlocks.py) beaten: its linked event SwordBuildMonsterDiedEvent (events/weapons/, trigger monsterDied) runs once the battle is left, \"unlockWeapon\": the Stolen Blade Steel into the bag and a dialog that the store can build the Sword now.",
   "scene": "battleWon",
   "stage": "F09",
   "player": { "equip": ["bow"], "x": 19, "y": 17 },

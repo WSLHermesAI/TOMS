@@ -96,7 +96,7 @@ Each chapter uses the stage looks already made (`assets/data/stages/`).
 | The village | The elder (the baker's reward, the tower, **the chapter's end**: "your mother walked in holding a glowing baby"); the weapon master's yard (his quest); the bakery (bread for 8 gold); the healer (healing for 10 gold); Tobi's barrel (hints) | `hub.json`, `villager_elder`, `weapon_master_village`, `baker`, `healer`, `village_boy_home` |
 
 Three quests: **Bring Mom and Dad Home** (the main one), **Bring the Baker Home**, **The Weapon Master's Whetstone**. Three new
-counters: mercy, vengeance, trust (`story/counters.json`). The events are in `events/pool_ch01.json`. Code: a choice that
+counters: mercy, vengeance, trust (`story/counters.json`). The events are in `events/ch01/`. Code: a choice that
 opens another dialogue keeps it open; a rescued villager leaves the floor; New Game opens `prologue_morning` first;
 scenarios can expect a quest's state (`"missions"`). Tests: `story_ch1_prologue`, `_night`, `_tobi`, `_shepherd_key`,
 `_orchard`, `_soldier`, `_whetstone`, `_end`.

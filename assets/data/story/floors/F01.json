@@ -34,10 +34,7 @@
     ]
   },
   "events": [
-    "ev_village_well",
-    "ev_common_cache_wall",
-    "ev_village_ledger",
-    "ev_打到第一層Boss"
+    "ev_common_cache_wall"
   ],
   "sideStoryHooks": [],
   "story": {

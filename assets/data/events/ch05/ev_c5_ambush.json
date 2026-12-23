@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c5_ambush",
+  "kind": "choice",
+  "categories": [
+    "main",
+    "soldier"
+  ],
+  "title": {
+    "zh_TW": "大門的埋伏",
+    "en": "The Ambush at the Gate"
+  },
+  "desc": {
+    "zh_TW": "上面架著網。",
+    "en": "Nets rigged overhead."
+  },
+  "text": {
+    "zh_TW": "有人在叫你……",
+    "en": "Someone is calling you..."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c5_ambush"
+    }
+  ]
+}

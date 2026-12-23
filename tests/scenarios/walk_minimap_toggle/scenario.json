@@ -1,0 +1,7 @@
+{
+  "_comment": "The mini map's on / off button (docs/gameplay/29_FIRST_PERSON_VIEW.md §3b): F01 from above; clicked once (under the map's left end), so the map is off and only the button stays. The click never walks the hero.",
+  "scene": "stage",
+  "stage": "F01",
+  "test": { "frames": 60, "clicks": "29:345@10" },
+  "expect": { "walk3d": true, "miniMapOn": false, "miniMapMarks": [0, 0], "miniMapRadius": 5, "at": [2, 14] }
+}

@@ -1,0 +1,23 @@
+{
+  "eventId": "ev_bell_cracked",
+  "kind": "whisper",
+  "categories": [
+    "side",
+    "bell"
+  ],
+  "title": {
+    "zh_TW": "裂開的鐘",
+    "en": "The Cracked Bell"
+  },
+  "desc": {
+    "zh_TW": "舊鐘樓下躺著一口裂開的銅鐘。鐘身刻著：「鑰匙在第五層的老敲鐘人身上。」",
+    "en": "A cracked bronze bell lies under the old belfry. Carved on it: \"The key is with the old bell-ringer on the fifth floor.\""
+  },
+  "text": {
+    "zh_TW": "銅鐘裂了一道縫，再也敲不響。鐘身刻著一行字：去第五層找敲鐘人。",
+    "en": "The bronze bell is cracked and will not ring. A line is carved on it: find the bell-ringer on the fifth floor."
+  },
+  "next": [
+    "ev_bell_ringer_key"
+  ]
+}

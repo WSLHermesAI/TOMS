@@ -34,7 +34,6 @@
     ]
   },
   "events": [
-    "ev_village_chapel_dust",
     "ev_common_cache_wall",
     "ev_common_cache_rat_nest",
     "ev_bell_cracked",

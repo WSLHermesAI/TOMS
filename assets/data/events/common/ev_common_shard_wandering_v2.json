@@ -1,0 +1,24 @@
+{
+  "eventId": "ev_common_shard_wandering_v2",
+  "kind": "memory_shard",
+  "categories": [],
+  "title": {
+    "zh_TW": "無人認領的碎片",
+    "en": "The Unclaimed Shard"
+  },
+  "desc": {
+    "zh_TW": "記憶碎片在原地打轉，像是等人認領。",
+    "en": "A memory shard circles in place, as if waiting to be claimed."
+  },
+  "text": {
+    "zh_TW": "一縷記憶碎片在原地打轉，像是等人來認領。",
+    "en": "A shard of memory turns slowly in the air, like something waiting to be claimed.",
+    "zh_CN": "一縷記憶碎片在原地打轉，像是等人來認領。",
+    "ja": "一縷記憶碎片在原地打轉，像是等人來認領。",
+    "ko": "一縷記憶碎片在原地打轉，像是等人來認領。",
+    "es": "一縷記憶碎片在原地打轉，像是等人來認領。"
+  },
+  "pickup": {
+    "shard": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_merchant_echo_ash",
+  "kind": "merchant_echo",
+  "categories": [],
+  "title": {
+    "zh_TW": "灰中的商人",
+    "en": "The Merchant in the Ash"
+  },
+  "desc": {
+    "zh_TW": "灰中的商人殘影只收素材，不收金幣。",
+    "en": "The echo of a merchant in the ash takes materials, not gold."
+  },
+  "text": {
+    "zh_TW": "灰中的商人殘影只收素材，不收金幣。",
+    "en": "The merchant's afterimage in the ash takes only materials, never gold.",
+    "zh_CN": "灰中的商人殘影只收素材，不收金幣。",
+    "ja": "灰中的商人殘影只收素材，不收金幣。",
+    "ko": "灰中的商人殘影只收素材，不收金幣。",
+    "es": "灰中的商人殘影只收素材，不收金幣。"
+  }
+}

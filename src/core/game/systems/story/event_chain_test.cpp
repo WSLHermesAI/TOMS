@@ -4,10 +4,11 @@
 //     (runFlagSet "event_<id>") names a real event;
 //   * every gate ("gate:<item id>" in a floor's legend) names a story item that some event gives or some
 //     floor places, so it can be opened;
-//   * the bell chain (pool_act01): ev_bell_cracked (F03) -> ev_bell_ringer_key (F05, gives the key) ->
+//   * the bell chain (events/village): ev_bell_cracked (F03) -> ev_bell_ringer_key (F05, gives the key) ->
 //     ev_bell_ringer_room (F04, behind the gate) -> ev_bell_rope (F06) + ev_bell_clapper (F02) ->
 //     ev_bell_rings (F03, needs both). On F04 the room is reached only through its gate.
 // Run in assets/ (tests/CMakeLists.txt).
+#include "event_files.h"
 #include "story_actions.h"
 #include "vfs.h"
 
@@ -97,12 +98,10 @@ int main() {
 
     // ---- every event: actions and waits name real things
     std::map<std::string, nlohmann::json> l_mapEvents;
-    for (const std::string& l_strName : toms::f_VfsListDir("data/events")) {
-        if (l_strName.rfind("pool_", 0) != 0) continue;
-        const nlohmann::json l_jP = f_ReadJson("data/events/" + l_strName);
-        if (l_jP.contains("events")) for (const auto& l_jE : l_jP["events"]) l_mapEvents[l_jE.value("eventId", std::string())] = l_jE;
-    }
-    CHECK(l_mapEvents.size() >= 132, "the pools load (%zu events)", l_mapEvents.size());
+    toms::cEventFiles l_oEvFiles;
+    l_oEvFiles.f_Load("data/events", "data/events/categories.json");
+    for (const toms::sEventFile& l_oE : l_oEvFiles.f_All()) l_mapEvents[l_oE.m_strId] = l_oE.m_jRec;
+    CHECK(l_mapEvents.size() >= 100, "the event files load (%zu events)", l_mapEvents.size());
     std::set<std::string> l_setGiven;   // items some event gives
     for (const auto& [l_strId, l_jE] : l_mapEvents) {
         if (l_jE.contains("actions")) {
@@ -117,7 +116,7 @@ int main() {
         }
         std::vector<std::string> l_vWaits;
         if (l_jE.contains("requires")) f_WaitsFor(l_jE["requires"], l_vWaits);
-        for (const std::string& l_strW : l_vWaits) CHECK(l_mapEvents.count(l_strW), "%s waits for %s, which no pool defines", l_strId.c_str(), l_strW.c_str());
+        for (const std::string& l_strW : l_vWaits) CHECK(l_mapEvents.count(l_strW), "%s waits for %s, which no file defines", l_strId.c_str(), l_strW.c_str());
     }
 
     // ---- every gate: a story item that can be had (an event gives it or a floor places it)

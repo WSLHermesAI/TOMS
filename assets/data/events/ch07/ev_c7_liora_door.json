@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c7_liora_door",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "liora"
+  ],
+  "title": {
+    "zh_TW": "門後的莉歐拉",
+    "en": "Liora Behind the Door"
+  },
+  "desc": {
+    "zh_TW": "一起點亮星星。",
+    "en": "Light the Star together."
+  },
+  "text": {
+    "zh_TW": "門上刻著一隻手。",
+    "en": "A hand is carved into the door."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c7_liora_door"
+    }
+  ]
+}

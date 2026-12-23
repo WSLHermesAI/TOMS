@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c4_mural",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "壁畫",
+    "en": "The Mural"
+  },
+  "desc": {
+    "zh_TW": "神裔與沉睡者，擋住天上的東西。",
+    "en": "The Godborn and the Buried Ones, holding back the thing in the sky."
+  },
+  "text": {
+    "zh_TW": "一幅壁畫。",
+    "en": "A mural."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c4_mural"
+    }
+  ]
+}

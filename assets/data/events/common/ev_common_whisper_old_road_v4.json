@@ -1,0 +1,17 @@
+{
+  "eventId": "ev_common_whisper_old_road_v4",
+  "kind": "whisper",
+  "categories": [],
+  "title": {
+    "zh_TW": "沒說完的警告",
+    "en": "A Warning Unfinished"
+  },
+  "desc": {
+    "zh_TW": "低語警告你小心樓梯，卻說到一半就停了。",
+    "en": "A whisper begins a warning about the stairs and breaks off halfway."
+  },
+  "text": {
+    "zh_TW": "「不管怎樣，在樓梯上千萬不要……」低語停住了，好像有隻手摀住了它的嘴。",
+    "en": "\"Whatever you do on the stairs, don't...\" The whisper stops, as if a hand covered its mouth."
+  }
+}

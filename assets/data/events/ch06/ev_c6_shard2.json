@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_c6_shard2",
+  "kind": "quest",
+  "categories": [
+    "side",
+    "liora"
+  ],
+  "title": {
+    "zh_TW": "第二片碎鏡",
+    "en": "The Second Shard"
+  },
+  "desc": {
+    "zh_TW": "長椅底下有光。",
+    "en": "Light under a pew."
+  },
+  "text": {
+    "zh_TW": "一片碎鏡。",
+    "en": "A mirror shard."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_shard2"
+    }
+  ],
+  "pickup": {
+    "shard": true
+  }
+}

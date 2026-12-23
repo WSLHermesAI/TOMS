@@ -1,7 +1,7 @@
 // event_project.h -- the event editor's data, without Qt (docs/gameplay/event_editor/README.md).
 //
-// The same model as tools/web_editors/event_editor.html, read straight from the TOMS folder (its readLiveData):
-// every pool's events, the floors' event lists and stairs, the texts they use, event variables / counters / flags,
+// The same model as the retired HTML event editor, read straight from the TOMS folder (its readLiveData):
+// every event file (event_store.h; "pool" = its folder), the floors' event lists and stairs, the texts they use, event variables / counters / flags,
 // the kinds, the NPC files and the dialogue files. The working state is one JSON value (S) as in the HTML editor, so an
 // edit is "snapshot, change, compare": undo restores the snapshot, and dirty() compares S with what is on disk (base).
 // Save writes only the files that changed, each built from the file as it is on disk now (the stage editor may have
@@ -57,8 +57,13 @@ class cEventProject {
 public:
     std::string m_strRoot;
     Json m_jS, m_jBase;                      // the working state and what is on disk
+    Json m_jFolders = Json::array();         // categories.json "folders": the names of the events' folders
+    Json m_jGroups = Json::array();          // categories.json "groups": every category (event_categories.h)
+    Json m_jStories = Json::array();         // categories.json, the group "story": the stories an event can belong to
     // read-only extras
+    Json m_jEndings, m_jMissions;            // story/endings.json, missions.json: what decides an ending, what a quest pays
     std::map<std::string, std::vector<std::string>> m_mapNpcPlaces;   // npc -> floors whose grid places it
+    std::map<std::string, std::vector<std::string>> m_mapEventPlaces; // event -> the maps that have it, as saved (event_places.h)
     std::vector<std::string> m_vItems, m_vStats, m_vSprites;
     std::map<std::string, Json> m_mapOrigTexts;                       // (not used for saving: texts compare with base)
 
@@ -79,6 +84,8 @@ public:
     Json* f_Flo(const std::string& l_strId);
     const Json* f_Flo(const std::string& l_strId) const { return const_cast<cEventProject*>(this)->f_Flo(l_strId); }
     std::vector<const Json*> f_FloorsOf(const std::string& l_strEvId) const;
+    std::vector<std::string> f_PlacesOf(const std::string& l_strEvId) const;   // the maps that have it, then the floors that only list it
+    bool f_IsOrphan(const Json& l_jE) const;                                   // stepped on, but on no map and in no list
     bool f_IsMissing(const std::string& l_strId) const;
     bool f_IsNewEvent(const std::string& l_strId) const;
     bool f_IsNewPool(const std::string& l_strPool) const;
@@ -88,7 +95,9 @@ public:
     bool f_IsPlaceholder(const std::string& l_strKey) const;
     Json f_ReqJson(const Json& l_jE) const;
     bool f_HasLogic(const Json& l_jE) const;
-    std::vector<std::string> f_Pools() const;    // sorted
+    std::vector<std::string> f_Pools() const;    // the events' folders, in the order the game reads them
+    std::string f_PoolName(const std::string& l_strPool, const std::string& l_strLang) const;   // "Chapter 1"; "" when it has none
+    static std::string f_PoolFor(const std::string& l_strId, const std::string& l_strAct);         // where a missing id's event goes
     std::vector<std::string> f_KindsList() const;
     std::string f_KindName(const std::string& l_strK, const std::string& l_strLang) const;
     std::string f_KindColor(const std::string& l_strK) const;
@@ -120,7 +129,7 @@ public:
     std::string f_IdError(const std::string& l_strId, const Json* l_pSelf) const;   // "" ok, "format", "dup:<pool>"
 
     // save
-    struct sFileWrite { std::string m_strPath, m_strBefore, m_strText; bool m_bExisted = false; };
+    struct sFileWrite { std::string m_strPath, m_strBefore, m_strText; bool m_bExisted = false, m_bDelete = false; };
     std::vector<sFileWrite> f_LiveWrites(const std::map<std::string, std::string>& l_mapComments) const;
     // backs up and writes; base = S. `written` gets the paths.
     bool f_WriteAll(const std::vector<sFileWrite>& l_vFiles, const std::string& l_strStamp, std::string& l_strErr);

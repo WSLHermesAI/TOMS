@@ -1,3 +1,4 @@
+#include "actor_cast.h"
 #include "perf.h"   // toms::perf: the performance checker (F4)
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 // game.cpp — implementation of Game.
@@ -90,6 +91,8 @@ void cGame::f_Update(int l_iDtMs) {
     if (m_bTunePaused) return;   // F9: the fight waits while its monsters are tuned (docs/gameplay/34 §6.3)
     if (f_AutoPaused()) return;  // auto-play paused (the F7 panel, the Pause key): it goes on from here
     f_AutoUpdate(l_iDtMs);       // auto-play: what it sees, its command carried out as a player's (game_auto.cpp; docs/gameplay/34 §3)
+    m_oCast.f_Switch() = m_oGameplayDebug.f_Actors3D();
+    m_oCast.f_SetHeld(m_oAutoPilot.f_Running() || m_oReplay.f_Active());   // (a recorded run: always 2D, so it goes the same way again)
     f_SyncNodes();               // the node tree follows the title, the floor, a battle (docs/project/14)
     m_oNodes.f_Update(l_iDtMs);
     m_oWalk.m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)

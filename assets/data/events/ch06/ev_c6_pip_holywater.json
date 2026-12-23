@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c6_pip_holywater",
+  "kind": "comic",
+  "categories": [
+    "side",
+    "pip"
+  ],
+  "title": {
+    "zh_TW": "神殿聖水",
+    "en": "Sanctum Holy Water"
+  },
+  "desc": {
+    "zh_TW": "五枚金幣一瓶。",
+    "en": "Five gold a bottle."
+  },
+  "text": {
+    "zh_TW": "神明親手祝福！",
+    "en": "Blessed by the gods themselves!"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_pip_holywater"
+    }
+  ]
+}

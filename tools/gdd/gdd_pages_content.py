@@ -284,14 +284,14 @@ def f_Events(d, w):
     toc = [('how', 'How an event works', '事件如何運作'), ('triggers', 'Triggers', '觸發'), ('actions', 'Actions', '動作'),
            ('list', 'Every event', '所有事件')]
     b = h2('how', 'How an event works', '事件如何運作')
-    b += p('An event is a record in an event pool (<code>assets/data/events/pool_*.json</code>, all loaded). A floor links it '
+    b += p('An event is a file, its words in it (<code>assets/data/events/&lt;folder&gt;/&lt;id&gt;.json</code>, all loaded). A floor links it '
            'from an event tile, or from an object\'s "events" list (a monster, a chest). When its trigger happens and its '
            'conditions hold, its actions run in order: a dialog, a flag, an item, a chest revealed, a weapon unlocked...',
-           '事件是事件池（<code>assets/data/events/pool_*.json</code>，全部載入）裡的一筆資料。樓層從事件格或物件的 "events" 清單'
+           '一個事件就是一個檔案，文字也在裡面（<code>assets/data/events/&lt;資料夾&gt;/&lt;id&gt;.json</code>，全部載入）。樓層從事件格或物件的 "events" 清單'
            '（怪物、寶箱）連結它。觸發發生且條件成立時，它的動作依序執行：對話框、旗標、道具、出現寶箱、解鎖武器…')
     b += formula('Example (a material monster, doc 37):\n'
                  '  F09.stage.json  objects "20,17": {"events": ["SwordBuildMonsterDiedEvent"]}   <- the monster on its tile\n'
-                 '  pool_weapon_unlocks.json: {"eventId": "SwordBuildMonsterDiedEvent",\n'
+                 '  events/weapons/SwordBuildMonsterDiedEvent.json: {"eventId": "SwordBuildMonsterDiedEvent",\n'
                  '      "trigger": {"on": "monsterDied"},                 <- once the battle is left\n'
                  '      "actions": [{"type": "unlockWeapon", "weapon": "sword"}]}  <- material, sound, dialog')
     b += h2('triggers', 'Triggers', '觸發')
@@ -313,12 +313,15 @@ def f_Events(d, w):
     pools = {}
     for e in d.events:
         pools.setdefault(e['_pool'], []).append(e)
-    for pool, evs in sorted(pools.items()):
-        b += h3('p_' + pool, pool, pool)
+    for folder in d.event_folders:
+        pool, evs = folder['id'], pools.get(folder['id'], [])
+        if not evs:
+            continue
+        b += h3('p_' + pool, esc(folder['name']['en']), esc(folder['name']['zh_TW']))
         rows = []
         for e in evs:
             en, zh = d.f_Tr(e.get('title', e['eventId']))
-            ten, tzh = d.f_Tr(e.get('desc') or e.get('text') or '')
+            ten, tzh = d.f_Tr(e['desc'] if e['desc'] in d.text else e['text'] if e['text'] in d.text else '')
             acts = ', '.join(a.get('type', '') for a in e.get('actions', []) if isinstance(a, dict))
             wh = ', '.join('%s (%s)' % (f, k) for f, k in where.get(e['eventId'], [])[:4])
             rows.append(['<code>%s</code>' % esc(e['eventId']), TE(en, zh), TE(ten[:160], tzh[:160]), esc(acts), esc(wh)])

@@ -16,6 +16,7 @@
 #include "run_away.h"           // toms::sRunAwayParams
 #include "footprint.h"          // toms::sFootprintSpec
 #include "talk_system.h"        // toms::talk::sNpcDef, sTopic
+#include "event_files.h"        // toms::sEventPickup
 #include "weapon_upgrade.h"     // toms::sWeaponUpgradeRules
 #include "tower_run.h"          // toms::sTowerRunRules
 
@@ -26,9 +27,9 @@
 
 namespace toms {
 
-// The event pools (data/events/pool_*.json), for the player's event log (docs/gameplay/event_editor/06_EVENT_LOGIC.md
+// The events (data/events/<folder>/<id>.json; event_files.h), for the player's event log (docs/gameplay/event_editor/06_EVENT_LOGIC.md
 // section 7): titles, descriptions, links, and whether the event is listed (its kind's "inLog" in
-// events/kinds.json, or its own). Floor events with no pool record still fire; they are just not listed.
+// events/kinds.json, or its own). Floor events with no file still fire; they are just not listed.
 struct sEventDef {
     std::string m_strKind, m_strTitleKey, m_strDescKey;
     std::string m_strStairsFrom, m_strStairsTo;     // a "go to the stairs" event (Q7): its text is built from these
@@ -40,6 +41,7 @@ struct sEventDef {
     bool m_bOnce = true;                     // false: repeatable, until maxTimes (0 = no limit); next wakes once
     int m_iMaxTimes = 0;
     std::string m_strTextKey;                  // "text"
+    sEventPickup m_oPickup;                    // what stepping on its tile gives or costs, each time
     bool m_bInLog = true;
 };
 

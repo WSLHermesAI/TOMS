@@ -475,6 +475,12 @@ void cStageEditor::f_WatchFiles() {
         l_oPaths << l_oD.absolutePath();
         for (const QString& l_oF : l_oD.entryList({QStringLiteral("*.json")}, QDir::Files)) l_oPaths << l_oD.absoluteFilePath(l_oF);
     }
+    const QDir l_oEvents(l_oData + QStringLiteral("events"));   // one file an event, in its folder
+    for (const QString& l_oSub : l_oEvents.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const QDir l_oD(l_oEvents.absoluteFilePath(l_oSub));
+        l_oPaths << l_oD.absolutePath();
+        for (const QString& l_oF : l_oD.entryList({QStringLiteral("*.json")}, QDir::Files)) l_oPaths << l_oD.absoluteFilePath(l_oF);
+    }
     l_oPaths << l_oData + QStringLiteral("text.json");
     l_oPaths.removeAll(l_oData + QStringLiteral("events/floor_index.json"));   // written by both editors' Save: not a reason to reload
     const QStringList l_oHave = m_pWatcher->files() + m_pWatcher->directories();
@@ -713,7 +719,7 @@ QString cStageEditor::f_HoverText(const sCell& l_oC) {
     QString l_oWhat = l_strSem.empty() ? QStringLiteral("?") : f_Q(m_oP.f_NameOf(l_strSem));
     if (f_StartsWith(l_strSem, "event:")) {
         const stage::sEvent* l_pE = m_oP.f_Event(l_strSem.substr(6));
-        l_oWhat += l_pE ? QStringLiteral(" · %1 · %2").arg(f_Q(l_pE->m_strKind), f_Q(m_oP.f_Localized(Json(l_pE->m_strText)))) : QStringLiteral(" · ⛔ ") + tr("not defined in any pool");
+        l_oWhat += l_pE ? QStringLiteral(" · %1 · %2").arg(f_Q(l_pE->m_strKind), f_Q(m_oP.f_Localized(Json(l_pE->m_strText)))) : QStringLiteral(" · ⛔ ") + tr("not defined in any file");
     }
     if (f_StartsWith(l_strSem, "monster:"))
         if (const Json* l_pM = m_oP.f_TypeRec(l_strSem))
@@ -1057,7 +1063,7 @@ void cStageEditor::f_RenderEventPalette() {
         if (l_pE) l_pIt->setForeground(1, StageDraw::f_KindColor(m_oP, l_pE->m_strKind));
         else l_pIt->setForeground(0, QColor("#ff9b9b"));
         if (l_mapPlaced[l_strId]) { l_pIt->setText(2, QStringLiteral("✓ %1").arg(l_mapPlaced[l_strId])); l_pIt->setForeground(2, QColor("#4cd18a")); }
-        l_pIt->setToolTip(0, l_pE ? f_Q(m_oP.f_Localized(Json(l_pE->m_strText))) : tr("not defined in any pool"));
+        l_pIt->setToolTip(0, l_pE ? f_Q(m_oP.f_Localized(Json(l_pE->m_strText))) : tr("not defined in any file"));
         if ("event:" + l_strId == m_oV.m_strBrush) m_pEvTree->setCurrentItem(l_pIt);
     };
     m_pEvTree->setUpdatesEnabled(false);
@@ -1102,7 +1108,6 @@ QWidget* cStageEditor::f_NpcPanel(const std::string& l_strNpc) {
     }
     // its topics (talk events) in the game's menu order, marked by where they can be talked about
     std::vector<std::string> l_vPools = m_oP.f_Pools();
-    std::sort(l_vPools.begin(), l_vPools.end());
     std::vector<std::pair<size_t, const stage::sEvent*>> l_vTopics;
     for (size_t l_nI = 0; l_nI < m_oP.m_vEvents.size(); l_nI++) {
         const stage::sEvent& l_oE = m_oP.m_vEvents[l_nI];
@@ -1302,10 +1307,10 @@ void cStageEditor::f_RenderInspector() {
         if (f_StartsWith(l_strSem, "event:")) {
             const std::string l_strId = l_strSem.substr(6);
             const stage::sEvent* l_pE = m_oP.f_Event(l_strId);
-            if (l_pE && l_pE->m_bPending) l_pV->addWidget(f_Rich(QStringLiteral("<span style='color:#8b929c'>%1</span>").arg(tr("From the event editor; not saved in a pool yet."))));
+            if (l_pE && l_pE->m_bPending) l_pV->addWidget(f_Rich(QStringLiteral("<span style='color:#8b929c'>%1</span>").arg(tr("From the event editor; not saved in a file yet."))));
             if (l_pE) {
                 const Json l_jT = m_oP.f_TextOf(l_pE->m_strText);
-                l_pV->addWidget(f_Rich(QStringLiteral("%1: <span style='color:%2'>%3</span> · %4: %5").arg(tr("Kind"), StageDraw::f_KindColor(m_oP, l_pE->m_strKind).name(), f_Esc(l_pE->m_strKind), tr("Pool"), f_Esc(l_pE->m_strPool))));
+                l_pV->addWidget(f_Rich(QStringLiteral("%1: <span style='color:%2'>%3</span> · %4: %5").arg(tr("Kind"), StageDraw::f_KindColor(m_oP, l_pE->m_strKind).name(), f_Esc(l_pE->m_strKind), tr("Folder"), f_Esc(l_pE->m_strPool))));
                 for (const char* l_pszL : {"zh_TW", "en"}) {
                     auto* l_pTxt = f_Rich(QStringLiteral("<div style='color:#8b929c;font-size:11px'>%1 · %2</div>%3").arg(tr("Text"), QString::fromLatin1(l_pszL),
                         l_jT.contains(l_pszL) && l_jT[l_pszL].is_string() ? f_Esc(l_jT[l_pszL].get<std::string>()).replace(QStringLiteral("\n"), QStringLiteral("<br>")) : QStringLiteral("—")));
@@ -1313,7 +1318,7 @@ void cStageEditor::f_RenderInspector() {
                     l_pV->addWidget(l_pTxt);
                 }
             } else {
-                l_pV->addWidget(f_Rich(QStringLiteral("<span style='color:#ff9f43'>⛔ %1</span>").arg(tr("not defined in any pool"))));
+                l_pV->addWidget(f_Rich(QStringLiteral("<span style='color:#ff9f43'>⛔ %1</span>").arg(tr("not defined in any file"))));
             }
             std::vector<std::string> l_vRollers;
             for (const stage::sFloor& l_oF : m_oP.m_vFloors) {
@@ -1757,7 +1762,7 @@ QStringList cStageEditor::f_SelfTest() {
         l_fnCheck(l_pW != nullptr, QStringLiteral("✎ Edit opens the object window"));
         if (l_pW) {
             l_pW->f_SetLookSprite("npc_king");
-            l_pW->f_LinkEvent("ev_village_well");
+            l_pW->f_LinkEvent("ev_common_whisper_old_song");
             l_pW->f_Apply();
         }
         const Json* l_pO = stage::cProject::f_ObjOf(l_oD, l_optV->m_iX, l_optV->m_iY);

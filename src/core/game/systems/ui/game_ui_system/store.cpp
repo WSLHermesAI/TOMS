@@ -463,7 +463,7 @@ bool toms::cGameUi::f_StoreLocked(const sStoreItemDef& l_oD) const {
     return toms::f_StoreBuildLocked(l_oD.m_oBuild, l_bOwned, m_oPl.m_vInv);
 }
 
-// A monster's event ("unlockWeapon", events/pool_weapon_unlocks.json): its material into the bag, and a dialog says the
+// A monster's event ("unlockWeapon", events/weapons/): its material into the bag, and a dialog says the
 // store can build the weapon now. The weapon owned already (the trial's): its "ownedGives" instead, with their own dialog
 // (Q220). Nothing when the material is in the bag already.
 void toms::cGameUi::f_UnlockStoreWeapon(const std::string& l_strWeapon) {

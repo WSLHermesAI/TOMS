@@ -1,42 +1,58 @@
 # 01 — Data model
 
-The event editor has no file format of its own. It reads and writes three kinds of file that the game
-already uses. The model lives in `src/editor/src/event_graph.h`, which has no Qt in it, so tests can
-check the rules on every platform.
+The event editor has no file format of its own: it reads and writes the files the game uses. The game's loader is
+`src/core/game/systems/story/event_files.h`, the editor's `tools/stage_event_editor/core/event_store.h`, the Python tools'
+`tools/event_files.py`.
 
 ## 1. The files
 
-### Pools: `assets/data/events/pool_*.json`
+### Events: `assets/data/events/<folder>/<eventId>.json`
 
-One file per pool. A pool groups related events (`pool_act01` holds the village events); it does
-not decide where they appear. Each floor's own `events` list decides that, from any pool, because
-one floor can host several characters' stories. The game does not read pool files at run time.
+**One file per event** (since 2026-12-23; before, 21 `pool_*.json` files). The file's name is the event's id, and its words are in
+it. The folder only keeps related events together; it does not decide where they appear. Each floor's own `events` list and map
+decide that.
 
 ```json
 {
-  "_comment": ["S3 — the common pool ..."],
-  "events": [
-    { "eventId": "ev_common_relic_road", "kind": "relic", "text": "ev_common_relic_road.text" }
-  ]
+  "eventId": "ev_c1_hungry_soldier",
+  "kind": "choice",
+  "categories": ["side", "soldier"],
+  "title": { "zh_TW": "飢餓的士兵", "en": "The Hungry Soldier" },
+  "desc":  { "zh_TW": "...", "en": "..." },
+  "text":  { "zh_TW": "...", "en": "..." },
+  "actions": [ { "type": "startDialogue", "dialogue": "c1_soldier" } ]
 }
 ```
 
 | Field | Meaning |
 |---|---|
-| `eventId` | Unique across every pool. The convention is `ev_<place>_<name>`, for example `ev_village_well`, but any name works, Traditional Chinese included (the editor refuses only `" ' < > & \| \ /`). The same goes for event variables, kinds and floor names; a floor's name is also its file name (`第一層.json`), so `: * ?` are refused there too |
-| `kind` | A kind from `assets/data/events/kinds.json` (today `relic`, `whisper`, `cache`, `trap`, `rescue`, `merchant_echo`, `memory_shard`); edited in the event editor's **Kinds** tab ([06](06_EVENT_LOGIC.md)) |
-| `text` | A key in `text.json`. The convention is `<eventId>.text` |
-| `title`, `desc` | Text keys for the event's name and description in the player's event log (`<eventId>.title`, `<eventId>.desc`). Required for every event; see [06](06_EVENT_LOGIC.md) §7. Read by the game since 2026-10-10 |
-| `inLog` | Optional. `false` keeps this event out of the event log; the default comes from its kind in `kinds.json` |
+| `eventId` | The same as the file's name, unique across all folders. The convention is `ev_<place>_<name>`, but any name works, Traditional Chinese included; `" ' < > & \| \ / : * ?` are refused, because it is a file name |
+| `kind` | A kind from `assets/data/events/kinds.json`: its icon on the map and in the log; edited in the **Kinds** tab ([06](06_EVENT_LOGIC.md)) |
+| `categories` | The stories it belongs to, set by hand. The other categories are worked out from the data, never written ([09](09_STORY_LINES.md) §3) |
+| `title`, `desc`, `text` | Its name and description in the player's event log, and the line shown on the map: one text per language. A string instead of the languages is the key of a line in `text.json` that several events share (the chests, the store weapons) |
+| `pickup` | What stepping on its tile gives, every time: `{"hp": 10, "gold": 12}`, `{"hp": -8}`, `{"shard": true}`. Before 2026-12-23 the game guessed this from words in the id |
+| `trigger`, `requires`, `actions`, `next` | When it fires, on what condition, what it does ([06](06_EVENT_LOGIC.md)). `actions` run once per event, `pickup` on each tile |
+| `inLog` | Optional. `false` keeps this event out of the event log; the default comes from its kind |
 
-The pools that exist today:
+### Folders and categories: `assets/data/events/categories.json`
 
-| Pool | Events | Kinds |
+`folders` lists the folders in reading order. **A new folder must be added there** (the editor does it): Android cannot list a
+folder's files. `groups` lists the categories with their names and colours.
+
+| Folder | What | Events |
 |---|---|---|
-| `pool_common` | 10 | relic 2, whisper 2, cache 2, trap, rescue, merchant_echo, memory_shard |
-| `pool_act01` (village) | 8 | whisper 2, rescue 2, cache 2, relic, trap |
-| `pool_act02` (forest) | 8 | relic 2, trap 2, cache 2, whisper, rescue |
-| `pool_act03` (gate) | 8 | cache 3, relic 2, whisper, trap, rescue |
+| `village/` | The village: the bell and the elder | 13 |
+| `ch01/` | Chapter 1 | 10 |
+| `ch02/` | Chapter 2 | 4 |
+| `ch03/` | Chapter 3 | 7 |
+| `ch04/` | Chapter 4 | 5 |
+| `ch05/` | Chapter 5 | 8 |
+| `ch06/` | Chapter 6 | 8 |
+| `ch07/` | Chapter 7 | 6 |
+| `chests/` | Boss chests | 14 |
+| `common/` | Small finds on many floors | 38 |
+| `dungeon/` | The dungeon tower | 6 |
+| `weapons/` | Weapons the store can build | 6 |
 
 ### Floors: `assets/data/story/floors/F01.json` … `F70.json`
 
@@ -45,31 +61,18 @@ Each floor spec lists the events it can roll in `"events"`, along with its `act`
 events, and the editor skips it.
 
 ```json
-{ "id": "F01", "act": "ch_01", "events": ["ev_village_well", "ev_common_cache_wall", "ev_village_ledger"], ... }
+{ "id": "F01", "act": "ch_01", "events": ["ev_c1_hairpin", "ev_c1_hungry_soldier"], ... }
 ```
 
 ### Text: `assets/data/text.json`
 
-```json
-{ "strings": { "ev_village_well.text": { "zh_TW": "井水映出一個不是你的人影。", "en": "...", ... } } }
-```
+The words of everything else in the game, and the few lines several events share. An event's own words are in its file.
 
-Each key has one string per language (`zh_TW`, `en`, `zh_CN`, `ja`, `ko`, `es`). A string with
-`"_todo": true` is a placeholder.
-
-## 2. The graph
+## 2. How they link
 
 ```
-pool ──membership──▶ event ──text──▶ text key
-floor ──can roll──▶ event
+floor ──lists / places──▶ event (its words, actions, pickup) ──startDialogue──▶ dialogue/<id>.json
 ```
-
-| Node | id | Shown as |
-|---|---|---|
-| Pool | `pool_common` | the file name |
-| Event | `ev_village_well` | the id and its kind |
-| Floor | `F01` | the floor id; also sorted and filtered by number |
-| TextKey | `ev_village_well.text` | the key |
 
 ## 3. Problem rules
 
@@ -78,7 +81,7 @@ run time or never show:
 
 | Rule | Meaning | What happens in game |
 |---|---|---|
-| **Orphan event** | An event is in a pool, but no floor lists it | It can never appear |
+| **Orphan event** | An event you step on is on no map (tower floors, the dungeon tower) and no floor lists it | It can never appear |
 | **Missing event id** | A floor lists an id that no pool defines | The roll finds nothing for that slot |
 | **Missing text key** | An event's `text` key has no entry in `text.json` | The player sees the raw key |
 
@@ -90,6 +93,9 @@ Rules worth adding in the editor (not in `event_graph.cpp` yet):
   at least one cache (the constraint noted in `pool_common.json`'s comment).
 
 ## 4. What the current data shows
+
+*This section is history: counts and pool names from before 2026-12-23. Since then there are 125 events in the folders above,
+and the native editor writes `floor_index.json`; by hand: `node tools/web_editors/sync_floor_index.mjs`.*
 
 Run against the repo on 2026-10-05:
 

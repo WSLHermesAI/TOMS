@@ -1,8 +1,9 @@
 // mini_map.h -- the mini map of the 3D floor (docs/gameplay/29 §3b), an object of its own (the owner, 2026-12-07: "make
 // [the] mini map [have] its own object, not implement[ed] in cGame"). The game makes one and keeps it; it never makes
 // another. What it shows changes every frame: the game hands it the floor as it is (sMiniMapFrame), and it answers with
-// the squares to draw. What the player does to it (its - / +) it tells the game through f_SetOnRangeChanged, so the game
-// saves it and plays the click; the map itself saves nothing and plays nothing.
+// the squares to draw. What the player does to it (its - / +, its on / off button) it tells the game through
+// f_SetOnRangeChanged and f_SetOnToggled, so the game saves it and plays the click; the map itself saves nothing and
+// plays nothing.
 //
 // The owner, 2026-12-02: "a mini map in [the] 3D view ... all monsters and items will become a question icon, and [its]
 // view range is adjustable". A square at the screen's top left (stage3d.json "miniMap": size, x, y, alpha), north up,
@@ -52,7 +53,8 @@ public:
     static constexpr int m_iRangeMin = 1, m_iRangeMax = 15;   // its - / + and the debug slider
     static constexpr int m_iSavedRangeMax = 30;               // a saved range is taken up to this
 
-    struct sButton { float m_fX, m_fY, m_fS; int m_iStep; };  // its - (step -1) and + (step +1), on the screen
+    // its on / off (step 0, shown on and off: the owner, 2026-12-23), - (step -1) and + (step +1), on the screen
+    struct sButton { float m_fX, m_fY, m_fS; int m_iStep; };
 
     // stage3d.json "miniMap"; then the player's on and range go back to it
     void f_LoadLook(const nlohmann::json& l_jMiniMap);
@@ -69,11 +71,14 @@ public:
     void f_SetRange(int l_iRange);                     // (no event: the debug window's slider waits for its Save)
     // Called when the player changes the range on the screen (its - / +), with the new range
     void f_SetOnRangeChanged(std::function<void(int)> l_fnChanged) { m_fnRangeChanged = std::move(l_fnChanged); }
+    // Called when the player turns it on or off on the screen (its on / off button), with on or off
+    void f_SetOnToggled(std::function<void(bool)> l_fnToggled) { m_fnToggled = std::move(l_fnToggled); }
 
-    // A press on the screen (the walking scene's): its - / + change the range; on the map itself it is taken too, so a
-    // click there never walks to the floor tile behind it. True when it took the press.
+    // A press on the screen (the walking scene's): its on / off button turns it on or off (also while off), its - / +
+    // change the range; on the map itself it is taken too, so a click there never walks to the floor tile behind it.
+    // True when it took the press.
     bool f_Press(float l_fPx, float l_fPy);
-    std::vector<sButton> f_Buttons() const;
+    std::vector<sButton> f_Buttons() const;            // the on / off first; the - and + only while on
     void f_Update(int l_iDtMs);                        // the pressed button's light
 
     // The squares to draw this frame (the question marks counted: f_Marks); f_Draw sends them to the renderer
@@ -89,7 +94,10 @@ private:
     int m_iMarks = 0, m_iQuestMarks = 0;
     int m_iLit = -1, m_iLitMs = 0;                     // the button pressed last, lit gold a moment
     std::function<void(int)> m_fnRangeChanged;
+    std::function<void(bool)> m_fnToggled;
     std::vector<sQuad> m_vQuads;                       // f_Draw's, kept between frames
+
+    void f_BuildButtons(std::vector<sQuad>& l_vOut) const;   // its buttons' squares (f_Build's last)
 };
 
 }  // namespace toms

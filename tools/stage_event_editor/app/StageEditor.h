@@ -4,7 +4,7 @@
 //   toolbar     ⇄ Event editor, floor (◀ ▶, ● = unsaved), undo / redo, Save
 //   tools       🖌 Paint (B), ▭ Rectangle (R), ⌫ Erase (E), ↖ Select / move (V), ✎ Edit (O); # Grid (G),
 //               🎮 Game view (P), zoom; ◇ Safe cells; 🎲 Auto-place events…; the brush
-//   docks       Palette (types: + adds one, double-click opens its details), Events (this floor's list, every pool),
+//   docks       Palette (types: + adds one, double-click opens its details), Events (this floor's list, every event),
 //               Inspector (the cell, its object, an NPC's topics, the floor), Checks / Story (all floors)
 //   map         StageCanvas
 //

@@ -7,9 +7,11 @@
   "desc": "story.ch04.desc",
   "seal": "jindan",
   "beats": [
-    { "id": "b_library_entry",  "kind": "dialogue", "nodeId": "skeleton_scholar.root", "floor": "F26" },
-    { "id": "b_library_page",   "kind": "event",    "eventId": "ev_library_torn_page", "floor": "F25" },
-    { "id": "b_library_finale", "kind": "boss",     "floor": "F28", "enemyId": "skeleton_scholar_boss" }
+    { "id": "b_c4_whisper", "kind": "event", "eventId": "ev_c4_whisper", "floor": "F16" },
+    { "id": "b_c4_wyrm", "kind": "event", "eventId": "ev_c4_wyrm", "floor": "F18" },
+    { "id": "b_c4_vision", "kind": "event", "eventId": "ev_c4_vision", "floor": "F19" },
+    { "id": "b_c4_mural", "kind": "event", "eventId": "ev_c4_mural", "floor": "F20" },
+    { "id": "b_ch_04_boss", "kind": "boss", "floor": "F20", "enemyId": "cragmaul" }
   ],
   "grants": { "skillPoints": 1 },
   "choices": [

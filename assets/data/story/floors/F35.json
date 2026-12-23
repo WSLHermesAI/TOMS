@@ -34,11 +34,8 @@
     ]
   },
   "events": [
-    "ev_crypt_choir_echo_v3",
     "ev_common_cache_wall_v2",
     "ev_common_trap_rubble",
-    "ev_crypt_nameless_brick_v2",
-    "ev_crypt_ten_year_candle",
     "ev_common_merchant_echo_ash_v5",
     "ev_common_rescue_lost_soldier"
   ],

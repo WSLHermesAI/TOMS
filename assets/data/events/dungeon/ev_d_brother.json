@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_d_brother",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "dungeon"
+  ],
+  "title": {
+    "zh_TW": "提燈的光",
+    "en": "The Light of a Lantern"
+  },
+  "desc": {
+    "zh_TW": "他還活著。",
+    "en": "He is alive."
+  },
+  "text": {
+    "zh_TW": "牆後透出一點光。",
+    "en": "A little light shows behind the wall."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "d_brother"
+    }
+  ]
+}

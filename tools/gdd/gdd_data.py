@@ -5,10 +5,13 @@ import glob
 import json
 import os
 import re
+import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 DATA = os.path.join(ROOT, 'assets', 'data')
 MEDIA = os.path.join(ROOT, 'assets', 'media')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import event_files  # noqa: E402
 SPRITES = os.path.join(ROOT, 'art_raw', 'sprites')   # one file per map sprite (the source of game.atlas)
 
 
@@ -22,6 +25,7 @@ class cData:
         self.enemies = {k: v for k, v in f_Load('enemies.json').items() if isinstance(v, dict)}
         self.items = {k: v for k, v in f_Load('items.json').items() if isinstance(v, dict)}
         self.text = f_Load('text.json')['strings']
+        self.text.update(event_files.words())   # the events' own words
         self.store = f_Load('store.json')
         self.battle = f_Load('battle.json')
         self.weapon_play = f_Load('weapon_play.json')
@@ -65,16 +69,8 @@ class cData:
 
     # ---- events ----
     def f_LoadEvents(self):
-        out = []
-        for path in sorted(glob.glob(os.path.join(DATA, 'events', 'pool_*.json'))):
-            with open(path, encoding='utf-8') as f:
-                d = json.load(f)
-            pool = os.path.basename(path)[5:-5]
-            evs = d.get('events', [])
-            for e in (evs.values() if isinstance(evs, dict) else evs):
-                if isinstance(e, dict) and e.get('eventId'):
-                    out.append(dict(e, _pool=pool))
-        return out
+        self.event_folders = event_files.folders()
+        return [dict(e, _pool=folder) for folder, e in event_files.read()]
 
     # ---- floors ----
     def f_LoadFloors(self):

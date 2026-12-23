@@ -2,6 +2,9 @@
 
 > 英文原文：[08_NPC_DIALOGUE.md](../../event_editor/08_NPC_DIALOGUE.md)
 
+> **2026-12-23：** HTML 版事件編輯器已停用（Q238），檔案留在 Git 歷史中。現在的事件編輯器是 `stage_event_editor.exe` 的
+> **事件** 分頁。事件改為每個一個檔案（[01](01_DATA_MODEL.md)）：以下的「事件池」請當成「資料夾」。
+
 **狀態：** 2026-10-16 已實作：遊戲本身、資料格式、F02 村長的事件、測試，以及事件編輯器（交談事件的欄位、含交談預覽的 NPC 分頁、
 對話分頁）。可重複的事件（`once: false`）與 `varChanged` 事件也在同一天加入（第 6.5、11.1 節）。專案負責人的決定在第 12 節。
 
@@ -16,7 +19,7 @@
 | 部分 | 位置 |
 |---|---|
 | NPC 檔 | `assets/data/npcs/<npcId>.json`（第 3 節）：地圖上的六個 NPC 都有 |
-| 交談事件 | 事件池檔 `assets/data/events/pool_*.json`：`"trigger": {"on": "talk", "npc": "<id>"}`，加上 `dialogue`、`afterDialogue`、`topicOrder`（第 6 節） |
+| 交談事件 | 事件檔 `assets/data/events/<folder>/*.json`：`"trigger": {"on": "talk", "npc": "<id>"}`，加上 `dialogue`、`afterDialogue`、`topicOrder`（第 6 節） |
 | 對話 | `assets/data/dialogue/<id>.json`：有文字與選項的節點；選項帶有結果（第 6.2 節） |
 | 事件變數 | `assets/data/story/vars.json`（事件編輯器的變數分頁；第 8 節） |
 | 交談邏輯 | `src/core/game/systems/story/talk_system.h/.cpp`：NPC 檔、話題、閒聊輪替、是否顯示選單（純邏輯） |
@@ -309,7 +312,7 @@
 
 ## 9. 編輯器
 
-全部在網頁事件編輯器中（`tools/web_editors/event_editor.html`、`WebEditors.cmd`）。只有在 **Open project folder…** 之後按 **儲存**
+全部在 `stage_event_editor.exe` 的 **事件** 分頁中。只有按 **儲存**
 才會寫入；每個變更的檔案會先備份到 `Build/editor_backups/`。
 
 **事件表單**（邏輯）：

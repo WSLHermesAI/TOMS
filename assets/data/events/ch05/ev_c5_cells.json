@@ -1,0 +1,27 @@
+{
+  "eventId": "ev_c5_cells",
+  "kind": "rescue",
+  "categories": [
+    "main",
+    "slime_king",
+    "villagers"
+  ],
+  "title": {
+    "zh_TW": "牢房裡的村民",
+    "en": "The Villagers in the Cells"
+  },
+  "desc": {
+    "zh_TW": "磨坊主、織布女、漁夫、裁縫。",
+    "en": "The miller, the weaver, the fisherman, the tailor."
+  },
+  "text": {
+    "zh_TW": "里歐！？",
+    "en": "Leo!?"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c5_cells"
+    }
+  ]
+}

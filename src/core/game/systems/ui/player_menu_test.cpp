@@ -1,6 +1,7 @@
 // Tests for the player menu (docs/gameplay/03_PLAYER_MENU.md): its rules (player_menu_rules.h) and the data it
 // reads -- data/items.json (the all-item file), data/store.json, data/stats.json, the chapters' and
 // missions' titles, and their text in data/text.json. Run in assets/ (tests/CMakeLists.txt).
+#include "event_files.h"
 #include "player_menu_rules.h"
 #include "equipment_system.h"
 #include "run_state.h"
@@ -82,7 +83,10 @@ int main() {
 
     // ---- the data ----
     const nlohmann::json l_jText = f_ReadJson("data/text.json");
-    const nlohmann::json& l_jStrings = l_jText.is_object() && l_jText.contains("strings") ? l_jText["strings"] : nlohmann::json();
+    nlohmann::json l_jStrings = l_jText.is_object() && l_jText.contains("strings") ? l_jText["strings"] : nlohmann::json();
+    toms::cEventFiles l_oEvFiles;   // the events' own words, beside text.json's
+    l_oEvFiles.f_Load("data/events", "data/events/categories.json");
+    for (const auto& [l_strKey, l_jWords] : l_oEvFiles.f_Words()) l_jStrings[l_strKey] = l_jWords;
     CHECK(l_jStrings.is_object(), "data/text.json has strings");
     // English is the language every text must have (the owner, 2026-10-12: English only until translations are
     // asked for; every other language falls back to it), and it must really be English, not a copy of the Chinese.
@@ -195,26 +199,23 @@ int main() {
         l_oLoaded.f_Reset();
         CHECK(l_oLoaded.f_EventsStarted().empty() && l_oLoaded.f_EventsFinished().empty(), "a new run starts with an empty event log");
     }
-    // ---- P2: every pool event has its title and description; links name real events ----
+    // ---- P2: every event has its title and description; links name real events ----
     {
         std::set<std::string> l_setIds;
         std::vector<nlohmann::json> l_vAll;
-        for (const char* l_pszPool : {"pool_act01", "pool_act02", "pool_act03", "pool_act04", "pool_act05", "pool_act06",
-                                 "pool_act07", "pool_act08", "pool_act09", "pool_act10", "pool_common"}) {
-            const nlohmann::json l_jP = f_ReadJson(std::string("data/events/") + l_pszPool + ".json");
-            CHECK(l_jP.contains("events") && l_jP["events"].is_array(), "data/events/%s.json has events", l_pszPool);
-            if (l_jP.contains("events")) for (const auto& l_jE : l_jP["events"]) { l_setIds.insert(l_jE.value("eventId", std::string())); l_vAll.push_back(l_jE); }
-        }
+        for (const toms::sEventFile& l_oE : l_oEvFiles.f_All()) { l_setIds.insert(l_oE.m_strId); l_vAll.push_back(l_oE.m_jRec); }
         for (const auto& l_jE : l_vAll) {
             const std::string l_strId = l_jE.value("eventId", std::string());
-            CHECK(l_fnHasText(l_jE.value("title", l_strId + ".title")) && l_fnHasText(l_jE.value("desc", l_strId + ".desc")) &&
-                      l_fnHasText(l_jE.value("text", l_strId + ".text")),
-                  "event %s has its title, description and text in English in text.json", l_strId.c_str());
+            if (l_jE.value("inLog", true)) {   // one with "inLog": false is never listed, so it needs no text
+                CHECK(l_fnHasText(l_jE.value("title", l_strId + ".title")) && l_fnHasText(l_jE.value("desc", l_strId + ".desc")) &&
+                          l_fnHasText(l_jE.value("text", l_strId + ".text")),
+                      "event %s has its title, description and text in English", l_strId.c_str());
+            }
             if (l_jE.contains("next"))
                 for (const auto& l_jN : l_jE["next"])
                     CHECK(l_jN.is_string() && l_setIds.count(l_jN.get<std::string>()), "event %s: a next id is not an event", l_strId.c_str());
         }
-        CHECK(l_vAll.size() >= 126, "the eleven pools hold the events (%zu)", l_vAll.size());
+        CHECK(l_vAll.size() >= 100, "the event files hold the events (%zu)", l_vAll.size());
         // Q10 (a): every event a floor lists is a real event (the _v2.._v5 variants included; W22)
         for (int l_iF = 1; l_iF <= 70; l_iF++) {
             char l_pszName[48];
@@ -222,7 +223,7 @@ int main() {
             const nlohmann::json l_jSpec = f_ReadJson(l_pszName);
             if (l_jSpec.contains("events"))
                 for (const auto& l_jE : l_jSpec["events"])
-                    CHECK(l_jE.is_string() && l_setIds.count(l_jE.get<std::string>()), "F%02d lists event %s, which no pool defines", l_iF,
+                    CHECK(l_jE.is_string() && l_setIds.count(l_jE.get<std::string>()), "F%02d lists event %s, which no file defines", l_iF,
                           l_jE.is_string() ? l_jE.get<std::string>().c_str() : "?");
         }
     }

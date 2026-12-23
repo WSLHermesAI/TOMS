@@ -47,7 +47,7 @@
     "counters": "data/story/counters.json",
     "chapters": "data/story/chapters/ch_NN.json",
     "floors": "data/story/floors/Fnn.json",
-    "events": "data/events/pool_common.json + pool_act01..10.json"
+    "events": "data/events/<folder>/<eventId>.json (folders: categories.json)"
   },
   "arc": [
     "第一幕：我為何舉劍 — 記憶之鎖。村莊外緣的井中妖，讓你第一次決定為何而戰。",

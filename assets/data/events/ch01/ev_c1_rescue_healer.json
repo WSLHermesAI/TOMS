@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c1_rescue_healer",
+  "kind": "rescue",
+  "categories": [
+    "side",
+    "villagers"
+  ],
+  "title": {
+    "zh_TW": "舊果園的治療師",
+    "en": "The Healer in the Orchard"
+  },
+  "desc": {
+    "zh_TW": "五層的舊果園裡關著治療師。",
+    "en": "The healer is locked in the fifth floor's old orchard."
+  },
+  "text": {
+    "zh_TW": "里歐？",
+    "en": "Leo?"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_healer"
+    }
+  ]
+}

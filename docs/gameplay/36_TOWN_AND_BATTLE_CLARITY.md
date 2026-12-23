@@ -128,6 +128,8 @@ Built already: the `"defeat"` quest, quests that start on entering a floor and p
 
 ## 5. The town
 
+**How it is built in 3D** (one map with plots that grow, not a map a level): doc [39](39_TOWN_3D.md), 2026-12-23.
+
 ### 5.1 T1: the town is the main screen
 
 - The town takes the place of the main screen of doc [27](27_ATTACK_MOMENT_AND_TOWER_RUN.md) §6. The hero stands in it, and the

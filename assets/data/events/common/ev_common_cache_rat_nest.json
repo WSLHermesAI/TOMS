@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_cache_rat_nest",
+  "kind": "cache",
+  "categories": [],
+  "title": {
+    "zh_TW": "鼠窩裡的金幣",
+    "en": "A Coin in the Rat Nest"
+  },
+  "desc": {
+    "zh_TW": "鼠窩裡混著一枚乾淨的金幣。",
+    "en": "A clean gold coin lies among the rat nest."
+  },
+  "text": {
+    "zh_TW": "鼠窩裡混著一枚乾淨的金幣。",
+    "en": "In the rats' nest, among the scraps, lies one clean gold coin.",
+    "zh_CN": "鼠窩裡混著一枚乾淨的金幣。",
+    "ja": "鼠窩裡混著一枚乾淨的金幣。",
+    "ko": "鼠窩裡混著一枚乾淨的金幣。",
+    "es": "鼠窩裡混著一枚乾淨的金幣。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

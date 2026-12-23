@@ -1,0 +1,531 @@
+{
+  "_comment": "The folders of the events (one file an event; a new folder is added here, because Android cannot list folders) and the categories of the event editor (docs/gameplay/event_editor/09). \"set\": \"hand\" = written in the event's own \"categories\"; \"computed\" = worked out from the data, never written.",
+  "folders": [
+    {
+      "id": "village",
+      "name": {
+        "zh_TW": "村莊：鐘與村長",
+        "en": "The village: the bell and the elder"
+      },
+      "note": "Two side stories of the village: the bell chain (F02-F06) and the elder's talks."
+    },
+    {
+      "id": "ch01",
+      "name": {
+        "zh_TW": "第一章",
+        "en": "Chapter 1"
+      },
+      "note": "Chapter 1 of the story revamp (docs/gameplay/23 §4, §5): The Burning Village, F01-F05. Each floor's real events: scenes (startDialogue), rescues (the dialogue's rescue action), a quest's find, a choice, a comic side quest, a talk-N gift. Tobi (F01) is an NPC whose chat is his rescue; the shepherd girl's key comes from ev_c1_shepherd_key (talk N)."
+    },
+    {
+      "id": "ch02",
+      "name": {
+        "zh_TW": "第二章",
+        "en": "Chapter 2"
+      },
+      "note": "Chapter 2 of the story revamp (docs/gameplay/23 §4): The Forest Path, F06-F10. Kai (knight_errant, F06), Pip (chest_peddler, F07), the blacksmith (F08) and the cartographer (F09) are NPCs whose chat is their scene."
+    },
+    {
+      "id": "ch03",
+      "name": {
+        "zh_TW": "第三章",
+        "en": "Chapter 3"
+      },
+      "note": "Chapter 3 of the story revamp (docs/gameplay/23 §4): The Gate of Lies, F11-F15. Three ledger pages (ledger_pages; the third behind the talking book's riddle) make the whole ledger (ev_c3_ledger_whole, on the var changing). The innkeeper (F11) and the scholar (F13) are NPCs whose chat is their rescue."
+    },
+    {
+      "id": "ch04",
+      "name": {
+        "zh_TW": "第四章",
+        "en": "Chapter 4"
+      },
+      "note": "Chapter 4 of the story revamp (docs/gameplay/23 §4): The Buried Ones, F16-F20. The stone wyrm's test (m_c4_wyrm: three crystal spiders) opens the vision (ev_c4_vision waits for it: requires missionComplete). The dwarf (F16) and the archer scout (F20) are NPCs whose chat is their rescue."
+    },
+    {
+      "id": "ch05",
+      "name": {
+        "zh_TW": "第五章",
+        "en": "Chapter 5"
+      },
+      "note": "Chapter 5 of the story revamp (docs/gameplay/23 §4): The Collectors' Barracks, F21-F25. Payoffs: the spared soldier (c1.spared_soldier), the clerk's confession (c3.confession), the Slime King (c4.slime_king). The cell keys from the sleeping guard (talk N: ev_c5_guard_key) open the cells (gate:key_cells). The unmasking after Grey Mask decides the ending."
+    },
+    {
+      "id": "ch06",
+      "name": {
+        "zh_TW": "第六章",
+        "en": "Chapter 6"
+      },
+      "note": "Chapter 6 of the story revamp (docs/gameplay/23 §4): The Sanctum, F26-F30. Liora's mirror (three shards, mirror_shards; whole: ev_c6_mirror_whole, c6.mirror), the children in the cradles, the old god's voice, the family scene after the Sanctum Warden (home.parents)."
+    },
+    {
+      "id": "ch07",
+      "name": {
+        "zh_TW": "第七章",
+        "en": "Chapter 7"
+      },
+      "note": "Chapter 7 of the story revamp (docs/gameplay/23 §4): The Final Choice, F31-F35. Kai's last stand (trust), Pip's payoff (c2.pip_invested), Liora at the door (c6.mirror), Vorkath's truth, the last temptation, and the Star after the Hollow God: the ending (the action \"ending\", 23 §6)."
+    },
+    {
+      "id": "chests",
+      "name": {
+        "zh_TW": "頭目寶箱",
+        "en": "Boss chests"
+      },
+      "note": "Written by tools/make_chests.py: the events that reveal the chests of data/chests.json."
+    },
+    {
+      "id": "common",
+      "name": {
+        "zh_TW": "多層共用的小收穫",
+        "en": "Small finds on many floors"
+      },
+      "note": "S3 — the common pool (docs/SIDE_STORIES.md section 12.1/12.2). Every floor samples its events from its act pool plus this one; section 5.2's constraints (>=1 relic/whisper, >=1 cache, no repeat within a floor) are enforced by the generator."
+    },
+    {
+      "id": "dungeon",
+      "name": {
+        "zh_TW": "地下城塔",
+        "en": "The dungeon tower"
+      },
+      "note": "The dungeon tower's events (docs/gameplay/38_DUNGEON_TOWER.md). ev_d_altar, ev_d_traveller, ev_d_pack: one of them may lie on a floor of its random mazes (dungeon.json \"events\"); \"once\": false, so they come again in another climb. The others: the story map M01 (§5b)."
+    },
+    {
+      "id": "weapons",
+      "name": {
+        "zh_TW": "商店可打造的武器",
+        "en": "Weapons the store can build"
+      },
+      "note": "Written by tools/make_weapon_unlocks.py: the events that let the store build a weapon (store.json \"build\"), linked to their monster on its floor."
+    }
+  ],
+  "groups": [
+    {
+      "id": "story",
+      "name": {
+        "zh_TW": "故事",
+        "en": "Story"
+      },
+      "color": "#e0b04a",
+      "set": "hand",
+      "categories": [
+        {
+          "id": "main",
+          "name": {
+            "zh_TW": "主線",
+            "en": "Main story"
+          },
+          "note": {
+            "zh_TW": "到達結局必經，或敘述主線故事",
+            "en": "the ending needs it, or it tells the main story"
+          },
+          "color": "#ffd24a"
+        },
+        {
+          "id": "side",
+          "name": {
+            "zh_TW": "支線",
+            "en": "Side story"
+          },
+          "note": {
+            "zh_TW": "自成一個小故事；另外還有下面的故事名稱",
+            "en": "a small story of its own; also has its story's name below"
+          },
+          "color": "#e58fc0"
+        },
+        {
+          "id": "liora",
+          "name": {
+            "zh_TW": "莉歐拉",
+            "en": "Liora"
+          },
+          "note": {
+            "zh_TW": "她的信與鏡子",
+            "en": "her letters and mirror"
+          },
+          "color": "#ff9ec4"
+        },
+        {
+          "id": "kai",
+          "name": {
+            "zh_TW": "凱",
+            "en": "Kai"
+          },
+          "color": "#8fb8ff"
+        },
+        {
+          "id": "slime_king",
+          "name": {
+            "zh_TW": "晃晃爵士與史萊姆王",
+            "en": "Sir Wobbles and the Slime King"
+          },
+          "color": "#7ee08a"
+        },
+        {
+          "id": "soldier",
+          "name": {
+            "zh_TW": "飢餓的士兵",
+            "en": "The hungry soldier"
+          },
+          "color": "#d9a066"
+        },
+        {
+          "id": "clerk",
+          "name": {
+            "zh_TW": "書記",
+            "en": "The clerk"
+          },
+          "color": "#b9b9c9"
+        },
+        {
+          "id": "pip",
+          "name": {
+            "zh_TW": "皮普的生意",
+            "en": "Pip's deals"
+          },
+          "color": "#ffb35c"
+        },
+        {
+          "id": "villagers",
+          "name": {
+            "zh_TW": "被抓走的人",
+            "en": "The people taken"
+          },
+          "color": "#9fd6c2"
+        },
+        {
+          "id": "weapon_master",
+          "name": {
+            "zh_TW": "武師",
+            "en": "The weapon master"
+          },
+          "color": "#e07a5f"
+        },
+        {
+          "id": "bell",
+          "name": {
+            "zh_TW": "鐘",
+            "en": "The bell"
+          },
+          "note": {
+            "zh_TW": "F02–F06",
+            "en": "F02–F06"
+          },
+          "color": "#cdbb6a"
+        },
+        {
+          "id": "elder",
+          "name": {
+            "zh_TW": "村長",
+            "en": "The elder"
+          },
+          "note": {
+            "zh_TW": "和他交談",
+            "en": "talk with him"
+          },
+          "color": "#a8c686"
+        },
+        {
+          "id": "dungeon",
+          "name": {
+            "zh_TW": "地下城塔",
+            "en": "The dungeon tower"
+          },
+          "color": "#a58cff"
+        },
+        {
+          "id": "lore",
+          "name": {
+            "zh_TW": "只有一段文字",
+            "en": "A line of text only"
+          },
+          "note": {
+            "zh_TW": "沒有故事，也沒有動作",
+            "en": "no story, no action"
+          },
+          "color": "#9aa3ad",
+          "set": "computed"
+        }
+      ]
+    },
+    {
+      "id": "gives",
+      "name": {
+        "zh_TW": "給玩家什麼",
+        "en": "What it gives"
+      },
+      "color": "#6fcf7f",
+      "set": "computed",
+      "categories": [
+        {
+          "id": "weapon",
+          "name": {
+            "zh_TW": "新武器",
+            "en": "New weapon"
+          },
+          "note": {
+            "zh_TW": "商店可以打造",
+            "en": "the store can build it"
+          }
+        },
+        {
+          "id": "upgrade",
+          "name": {
+            "zh_TW": "強化",
+            "en": "Upgrade"
+          },
+          "note": {
+            "zh_TW": "寶石，或永久提升攻擊／防禦／生命",
+            "en": "a gem, or ATK / DEF / HP for good"
+          }
+        },
+        {
+          "id": "chest",
+          "name": {
+            "zh_TW": "寶箱",
+            "en": "Chest"
+          }
+        },
+        {
+          "id": "shop",
+          "name": {
+            "zh_TW": "商店或村民",
+            "en": "Shop or villager"
+          },
+          "note": {
+            "zh_TW": "有人回到村莊",
+            "en": "someone comes home to the village"
+          }
+        },
+        {
+          "id": "item",
+          "name": {
+            "zh_TW": "道具",
+            "en": "Item"
+          },
+          "note": {
+            "zh_TW": "藥水",
+            "en": "potions"
+          }
+        },
+        {
+          "id": "key",
+          "name": {
+            "zh_TW": "鑰匙",
+            "en": "Key"
+          },
+          "note": {
+            "zh_TW": "打開門或牢房",
+            "en": "opens a gate or a cell"
+          }
+        },
+        {
+          "id": "gold",
+          "name": {
+            "zh_TW": "金幣",
+            "en": "Gold"
+          }
+        },
+        {
+          "id": "heal",
+          "name": {
+            "zh_TW": "回復生命",
+            "en": "Heals"
+          }
+        },
+        {
+          "id": "shard",
+          "name": {
+            "zh_TW": "記憶碎片",
+            "en": "Memory shard"
+          }
+        },
+        {
+          "id": "hurt",
+          "name": {
+            "zh_TW": "損失生命",
+            "en": "Costs HP"
+          }
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "name": {
+        "zh_TW": "發生什麼",
+        "en": "What happens"
+      },
+      "color": "#7fb2ff",
+      "set": "computed",
+      "categories": [
+        {
+          "id": "choice",
+          "name": {
+            "zh_TW": "選擇",
+            "en": "Choice"
+          }
+        },
+        {
+          "id": "rescue",
+          "name": {
+            "zh_TW": "救援",
+            "en": "Rescue"
+          }
+        },
+        {
+          "id": "quest",
+          "name": {
+            "zh_TW": "任務",
+            "en": "Quest"
+          }
+        },
+        {
+          "id": "comic",
+          "name": {
+            "zh_TW": "搞笑",
+            "en": "Comic"
+          }
+        },
+        {
+          "id": "ending",
+          "name": {
+            "zh_TW": "影響結局",
+            "en": "Changes the ending"
+          }
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "name": {
+        "zh_TW": "怎麼遇到",
+        "en": "How the player finds it"
+      },
+      "color": "#c79bff",
+      "set": "computed",
+      "categories": [
+        {
+          "id": "easy_to_miss",
+          "name": {
+            "zh_TW": "容易錯過",
+            "en": "Easy to miss"
+          },
+          "note": {
+            "zh_TW": "只發生一次，而且要先交談或完成其他事",
+            "en": "happens once, and needs a talk or something done before"
+          }
+        },
+        {
+          "id": "once",
+          "name": {
+            "zh_TW": "只有一次、只在一處",
+            "en": "Only once, one place"
+          }
+        },
+        {
+          "id": "needs_first",
+          "name": {
+            "zh_TW": "需要先完成某事",
+            "en": "Needs something first"
+          }
+        },
+        {
+          "id": "talk",
+          "name": {
+            "zh_TW": "透過交談",
+            "en": "By talking"
+          }
+        },
+        {
+          "id": "automatic",
+          "name": {
+            "zh_TW": "自動發生",
+            "en": "By itself"
+          },
+          "note": {
+            "zh_TW": "某個數值改變時",
+            "en": "when a value changes"
+          }
+        },
+        {
+          "id": "monster_kill",
+          "name": {
+            "zh_TW": "打倒怪物",
+            "en": "Beat a monster"
+          }
+        },
+        {
+          "id": "boss_kill",
+          "name": {
+            "zh_TW": "打倒該層頭目",
+            "en": "Beat the floor's boss"
+          }
+        },
+        {
+          "id": "random",
+          "name": {
+            "zh_TW": "隨機",
+            "en": "Random"
+          },
+          "note": {
+            "zh_TW": "在地下城樓層",
+            "en": "on a dungeon floor"
+          }
+        },
+        {
+          "id": "repeat",
+          "name": {
+            "zh_TW": "可重複",
+            "en": "Can repeat"
+          }
+        },
+        {
+          "id": "many_floors",
+          "name": {
+            "zh_TW": "出現在多層",
+            "en": "On many floors"
+          }
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "name": {
+        "zh_TW": "待整理",
+        "en": "To clean up"
+      },
+      "color": "#ff8a7a",
+      "set": "computed",
+      "categories": [
+        {
+          "id": "unused",
+          "name": {
+            "zh_TW": "沒有放在任何樓層",
+            "en": "On no floor"
+          },
+          "note": {
+            "zh_TW": "玩家永遠看不到",
+            "en": "the player can never see it"
+          }
+        },
+        {
+          "id": "no_effect",
+          "name": {
+            "zh_TW": "沒有效果",
+            "en": "Does nothing"
+          },
+          "note": {
+            "zh_TW": "名為補給、遺物或陷阱，卻什麼都不給",
+            "en": "called a cache, relic or trap, but gives nothing"
+          }
+        },
+        {
+          "id": "no_chinese",
+          "name": {
+            "zh_TW": "沒有中文",
+            "en": "No Chinese text"
+          }
+        }
+      ]
+    }
+  ]
+}

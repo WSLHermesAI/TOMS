@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_d_camp",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "dungeon"
+  ],
+  "title": {
+    "zh_TW": "熄滅的營火",
+    "en": "A Cold Campfire"
+  },
+  "desc": {
+    "zh_TW": "有人在這裡躲過。",
+    "en": "Someone hid here."
+  },
+  "text": {
+    "zh_TW": "灰燼旁邊有字。",
+    "en": "There is writing by the ashes."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "d_camp"
+    }
+  ]
+}

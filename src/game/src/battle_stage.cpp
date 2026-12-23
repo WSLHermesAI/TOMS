@@ -11,6 +11,7 @@
 #include "vfs.h"
 
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -352,12 +353,14 @@ void cBattleStage::f_Shutdown() {
     m_spShadow.reset();
     m_spWallModel.reset();
     m_vWallPieces.clear();
+    m_mapFigures.clear();
     m_mapModels.clear();   // their buffers first, while bgfx is up
     if (m_bInit) m_oRenderer.f_Shutdown();
     m_bInit = m_bReady = false;
     m_strRowKey.clear();
 }
 
+static constexpr float g_fFigureGlow = 0.45f;   // a 3D figure's own light, a share of the sprites' (f_DrawFigures)
 static constexpr float g_fNear = 0.1f, g_fFar = 400.0f;   // the camera's depth range (f_Draw, f_ViewProj)
 
 glm::mat4 cBattleStage::f_ViewProj(const sCamera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg) {
@@ -535,6 +538,27 @@ void cBattleStage::f_DrawSprites(const std::vector<sWorldGroup>& l_vGroups) {
             m_oRenderer.f_DrawSprites(l_oS);
         }
     }
+}
+
+void cBattleStage::f_DrawFigures(const std::vector<sWorldModel>& l_vModels) {
+    if (!m_bReady) return;
+    m_iFigureFrame++;
+    for (const sWorldModel& l_oW : l_vModels) {
+        sFigure& l_oF = m_mapFigures[l_oW.m_spModel.get()];
+        if (!l_oF.m_spGpu) {
+            l_oF.m_spModel = l_oW.m_spModel;
+            l_oF.m_spGpu = m_oRenderer.f_Upload(*l_oW.m_spModel);
+        }
+        l_oF.m_iLastFrame = m_iFigureFrame;
+        if (!l_oF.m_spGpu) continue;
+        cGltfRenderer::sFigureLook l_oLook;
+        l_oLook.m_v4Tint = glm::make_vec4(l_oW.m_arrTint);
+        l_oLook.m_v3Glow = glm::vec3(m_fSpriteGlow * g_fFigureGlow / std::max(0.05f, m_fExposure));   // (the sprites', less: a model shows its own shading)
+        l_oLook.m_iFogKind = l_oW.m_iFogKind;
+        m_oRenderer.f_DrawFigure(*l_oF.m_spGpu, *l_oW.m_pPose, glm::make_mat4(l_oW.m_arrPlace), l_oLook);
+    }
+    for (auto l_itF = m_mapFigures.begin(); l_itF != m_mapFigures.end();)
+        l_itF = m_iFigureFrame - l_itF->second.m_iLastFrame > 1800 ? m_mapFigures.erase(l_itF) : std::next(l_itF);
 }
 
 }  // namespace toms::next

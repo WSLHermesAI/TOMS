@@ -84,6 +84,7 @@ struct sSessionOptions {
     // The battle on a 3D stage (battle.json "stages3d", docs/gameplay/21_BATTLE_3D.md), where the floor has one: on in
     // normal play on the desktop; off in scripted runs (their reference pictures) unless --battle-3d=on.
     bool m_bBattle3D = false;
+    bool m_bActors3D = false;       // the hero and the monsters of data/actors3d.json as 3D figures (docs/engine/29 §4): as m_bBattle3D
     bool m_bBattle3DWait = false;   // load the stage before going on (scripted runs: their pictures never wait on the disk)
     // Read changed art, clips and effects again while running (Game::setHotReload, docs/engine/12_RESOURCE_MANAGER.md §4.6).
     bool m_bHotReload = false;

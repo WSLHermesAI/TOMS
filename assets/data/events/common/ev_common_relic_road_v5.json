@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_relic_road_v5",
+  "kind": "relic",
+  "categories": [],
+  "title": {
+    "zh_TW": "乾涸的石燈",
+    "en": "The Dry Stone Lantern"
+  },
+  "desc": {
+    "zh_TW": "舊路盡頭立著一座無名石燈，燈油早就乾了。",
+    "en": "A nameless stone lantern stands where the old road ends; its oil dried up long ago."
+  },
+  "text": {
+    "zh_TW": "舊路的盡頭立著一座無名石燈，燈油早已乾涸。",
+    "en": "At the end of the old road stands a stone lantern with no name. Its oil dried up long ago.",
+    "zh_CN": "舊路的盡頭立著一座無名石燈，燈油早已乾涸。",
+    "ja": "舊路的盡頭立著一座無名石燈，燈油早已乾涸。",
+    "ko": "舊路的盡頭立著一座無名石燈，燈油早已乾涸。",
+    "es": "舊路的盡頭立著一座無名石燈，燈油早已乾涸。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

@@ -74,6 +74,12 @@ const toms::sWeaponFx* toms::cBattleSystem::f_BattleWeaponFx(bool l_bTop) const 
 
 // One-shot, at the player's weapon (a little ahead of the character, in its box) or a monster's middle.
 void toms::cBattleSystem::f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs) {
+    if (f_ActorOf(l_iWho)) {   // a 3D fighter: at its real place when it starts
+        if (m_oBView.m_bBattle3DOn) f_AddBattle3DFlash(l_iWho, l_iDelayMs);
+        if (l_iDelayMs <= 0) { f_PlayActorFx(l_strEffect, l_iWho); return; }
+        m_oTimers.f_After(m_oBattleTimers, l_iDelayMs, [this, l_strEffect, l_iWho] { f_PlayActorFx(l_strEffect, l_iWho); });
+        return;
+    }
     const glm::vec4 l_v4B = f_FighterBox(l_iWho);
     if (l_iWho < 0) { f_PlayBattleFxAt(l_strEffect, l_v4B.x + l_v4B.z * 0.731f, l_v4B.y + l_v4B.w * 0.493f, false, l_iDelayMs); return; }
     // a foe's: into its own emitters (CombatState::Foe::m_vFx), which go when it falls
@@ -90,7 +96,7 @@ void toms::cBattleSystem::f_PlayBattleFx(const std::string& l_strEffect, int l_i
         l_oFx.f_SetTransform(toms::anim::f_Placement(l_fX, l_fY, 1.0f, 0.0f));
         l_oFx.f_SetGpuSimulation(m_pRen, f_ParticleGpuThreshold());
         l_oFx.f_Play(l_pE, ++m_oBView.m_uBattleFxSeed);
-        m_oCs.m_vFoes[(size_t)l_iWho].m_vFx.push_back({l_pE->m_strName, std::move(l_oFx)});
+        m_oCs.m_vFoes[(size_t)l_iWho].m_vFx.push_back({l_pE->m_strName, std::move(l_oFx), {}});
     };
     if (l_iDelayMs > 0) m_oTimers.f_After(m_oBattleTimers, l_iDelayMs, l_fnStart);
     else l_fnStart();
@@ -113,6 +119,8 @@ void toms::cBattleSystem::f_FoeEffectsOnDeath(int l_iFoe) {
         if (l_strRule == "fade") l_oO.m_oFx.f_Stop(false);
         sBattleFx l_oB;   // no longer the foe's: the battle's, to its end
         l_oB.m_oFx = std::move(l_oO.m_oFx);
+        l_oB.m_oPlace = l_oO.m_oPlace;
+        l_oB.m_oPlace.m_strFollow.clear();   // (it stays where the monster fell)
         m_oBView.m_vBattleFx.push_back(std::move(l_oB));
     }
     l_oF.m_vFx.clear();
@@ -201,7 +209,9 @@ void toms::cBattleSystem::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMov
     const nlohmann::json l_jK = l_jAll.value(l_strKind, nlohmann::json::object());
     // the hero's chest: a third down the box (the box reaches below the drawn feet, so its middle is at the hips)
     const glm::vec4 l_v4Hero = f_FighterBox(-1);
-    const glm::vec2 l_v2Foe = f_FighterCentre(l_iFoe), l_v2Hero(l_v4Hero.x + l_v4Hero.z * 0.55f, l_v4Hero.y + l_v4Hero.w * 0.3f);
+    const glm::vec2 l_v2Foe = f_FighterCentre(l_iFoe);
+    glm::vec2 l_v2Hero(l_v4Hero.x + l_v4Hero.z * 0.55f, l_v4Hero.y + l_v4Hero.w * 0.3f);
+    f_ActorOnScreen(-1, false, l_v2Hero);   // (a 3D hero: his own chest)
     std::uniform_real_distribution<float> l_oPitch(0.92f, 1.08f);
     if (!l_jK.value(toms::field::g_pszCast, std::string()).empty()) f_PlayBattleFx(l_jK.value(toms::field::g_pszCast, std::string()), l_iFoe);
     if (!l_jK.value(toms::field::g_pszSound, std::string()).empty()) f_PlayFoeSound(l_iFoe, l_jK.value(toms::field::g_pszSound, std::string()), l_oPitch(m_oShakeRng));
@@ -241,14 +251,15 @@ void toms::cBattleSystem::f_UpdateBattleFx(int l_iDtMs) {
         f_PlayBattleFxAt(l_pairLanded.second.first, l_pairLanded.first.x, l_pairLanded.first.y, false);
         if (!l_pairLanded.second.second.empty()) m_oAudio.f_Play(l_pairLanded.second.second);
     }
-    for (sBattleFx& l_oB : m_oBView.m_vBattleFx) l_oB.m_oFx.f_Update(l_iDtMs / 1000.0f);
+    for (sBattleFx& l_oB : m_oBView.m_vBattleFx) { f_FollowActorFx(l_oB.m_oPlace, -1); l_oB.m_oFx.f_Update(l_iDtMs / 1000.0f); }
     for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) {
         sCombatState::sFoe& l_oF = m_oCs.m_vFoes[l_nI];
         if (l_oF.f_Down()) { if (!l_oF.m_vFx.empty() || !l_oF.m_vSounds.empty()) f_FoeEffectsOnDeath((int)l_nI); continue; }
         // its effects follow it (the camera moves, a close-up, a step): new particles come from where it stands now
         const glm::vec4 l_v4Box = f_FighterBox((int)l_nI);
         for (sCombatState::sFoe::sOwnedFx& l_oO : l_oF.m_vFx) {
-            l_oO.m_oFx.f_SetTransform(toms::anim::f_Placement(l_v4Box.x + l_v4Box.z * 0.5f, l_v4Box.y + l_v4Box.w * 0.5f, 1.0f, 0.0f));
+            if (l_oO.m_oPlace.m_bWorld) f_FollowActorFx(l_oO.m_oPlace, (int)l_nI);
+            else l_oO.m_oFx.f_SetTransform(toms::anim::f_Placement(l_v4Box.x + l_v4Box.z * 0.5f, l_v4Box.y + l_v4Box.w * 0.5f, 1.0f, 0.0f));
             l_oO.m_oFx.f_Update(l_iDtMs / 1000.0f);
         }
         l_oF.m_vFx.erase(std::remove_if(l_oF.m_vFx.begin(), l_oF.m_vFx.end(), [](const sCombatState::sFoe::sOwnedFx& l_oO) { return l_oO.m_oFx.f_Finished(); }),
@@ -271,8 +282,8 @@ void toms::cBattleSystem::f_ComboHint(int l_iPoint, bool l_bHit) {
 }
 
 // The number appears when the swing lands, not when the button is pressed: a safe timer owned by this battle.
-void toms::cBattleSystem::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle) {
-    m_oTimers.f_After(m_oBattleTimers, m_oTuning.m_iHitNumberDelayMs, [this, l_iDmg, l_iWho, l_strStyle] {
+void toms::cBattleSystem::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle, int l_iDelayMs) {
+    m_oTimers.f_After(m_oBattleTimers, l_iDelayMs >= 0 ? l_iDelayMs : m_oTuning.m_iHitNumberDelayMs, [this, l_iDmg, l_iWho, l_strStyle] {
         sCombatState::sPopup l_oP;
         l_oP.m_strText = l_iDmg > 0 ? std::to_string(l_iDmg) : m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszPopupGuard);
         l_oP.m_iWho = l_iWho;

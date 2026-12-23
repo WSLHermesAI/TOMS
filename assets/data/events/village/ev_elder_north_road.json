@@ -1,0 +1,27 @@
+{
+  "eventId": "ev_elder_north_road",
+  "kind": "cache",
+  "categories": [
+    "side",
+    "elder"
+  ],
+  "title": {
+    "zh_TW": "北邊的路",
+    "en": "The Road North"
+  },
+  "desc": {
+    "zh_TW": "村長請你清掉北邊路上的蝙蝠，讓孩子們能去打水。",
+    "en": "The elder asked you to clear the bats from the north road so the children can fetch water."
+  },
+  "text": {
+    "zh_TW": "北邊的路上蝙蝠築了巢。",
+    "en": "Bats nest on the north road."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "villager"
+  },
+  "dialogue": "elder_north_road",
+  "afterDialogue": "elder_north_road_after",
+  "topicOrder": 10
+}

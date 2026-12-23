@@ -42,9 +42,7 @@
   "events": [
     "ev_common_whisper_old_road_v4",
     "ev_common_cache_wall_v3",
-    "ev_crypt_choir_echo",
     "ev_common_trap_rubble_v4",
-    "ev_crypt_choir_echo_v2",
     "ev_common_merchant_echo_ash_v3",
     "ev_common_trap_rubble_v5"
   ],

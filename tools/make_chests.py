@@ -3,7 +3,7 @@
 On every fifth floor (F05, F10, ... F70) a chest appears after the floor's boss is beaten. This writes:
   assets/data/chests.json             the five chest levels (a key and items each), and each chest: its floor, its tile,
                                       what kind of spot it is in, its level (gold: floor x goldPerFloor)
-  assets/data/events/pool_chests.json one event a chest, "Level<n>MonsterBossDiedEvent": trigger "monsterDied", no
+  assets/data/events/chests/*.json    one event a chest (tools/event_files.py), "Level<n>MonsterBossDiedEvent": trigger "monsterDied", no
                                       condition, its action "revealChest" (the hint sound, the dialog saying where)
   the floor's stage file              the boss's object ("objects" "x,y") links that event ("events"): it runs once the
                                       battle that beat the boss is left and the boss is off the map
@@ -22,10 +22,13 @@ import os
 import sys
 from collections import deque
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import event_files  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'assets', 'data')
 CHESTS = os.path.join(DATA, 'chests.json')
-POOL = os.path.join(DATA, 'events', 'pool_chests.json')
+EVENT_FOLDER = 'chests'   # assets/data/events/chests/<eventId>.json
 EVERY = 5
 # The chest levels (the owner, 2026-12-18): five, each with its own store key and its own items besides the gold; the
 # floors split in five runs (F05-F15 bronze ... F65-F70 diamond). chests.json's "levels", once there, are kept: tune them there.
@@ -207,23 +210,19 @@ def main():
         l_iN += EVERY
     l_jOut = {
         '_comment': 'Written by tools/make_chests.py (docs/gameplay/14 §5 Q32). A chest appears when its event '
-                    '(events/pool_chests.json, trigger "monsterDied", linked to the boss) runs, and opens with one of its "keys" (taken). '
+                    '(events/chests/, trigger "monsterDied", linked to the boss) runs, and opens with one of its "keys" (taken). '
                     'Gold: its own "gold", else the floor number x goldPerFloor.',
         'goldPerFloor': l_jOld.get('goldPerFloor', 100),
         'sound': l_jOld.get('sound', SOUND),
         'levels': l_vLevels,
         'chests': l_jChests,
     }
-    l_jPool = {
-        '_comment': 'Written by tools/make_chests.py: the events that reveal the chests of data/chests.json.',
-        'events': l_vEvents,
-    }
     if l_bCheck:
         print('(--check: nothing written)')
         return 0
     f_Write(CHESTS, l_jOut)
-    f_Write(POOL, l_jPool)
-    print('wrote %d chests: %s, %s' % (len(l_jChests), os.path.relpath(CHESTS, ROOT), os.path.relpath(POOL, ROOT)))
+    event_files.write_folder(EVENT_FOLDER, l_vEvents)
+    print('wrote %d chests: %s, events/%s' % (len(l_jChests), os.path.relpath(CHESTS, ROOT), EVENT_FOLDER))
     return 0
 
 

@@ -88,6 +88,7 @@ nlohmann::json cGameplayDebug::f_ToJson() const {
                                 {field::g_pszShowHero, m_bShowHero}, {field::g_pszHeroHeight, m_oCam.m_fHeroHeight},
                                 {field::g_pszHeroAhead, m_oCam.m_fHeroAhead}, {field::g_pszSeeThrough, m_bSeeThrough},
                                 {field::g_pszSeeThroughSize, m_oCam.m_fSeeThroughSize}};
+    l_jJ[field::g_pszActors3d] = m_bActors3D;
     if (m_pMiniMap) l_jJ[field::g_pszMiniMap] = m_pMiniMap->f_SavedJson();
     l_jJ[field::g_pszFog] = {{field::g_pszOn, m_oFog.m_bOn}, {field::g_pszClearRadius, m_oFog.m_fClear}, {field::g_pszFadeRadius, m_oFog.m_fFade},
                              {field::g_pszSeenBright, m_oFog.m_fSeenBright},
@@ -103,6 +104,7 @@ void cGameplayDebug::f_Apply(const nlohmann::json& l_jJ) {
     m_bShowHero = m_jFirstPerson.value(field::g_pszShowHero, true);
     m_bSeeThrough = m_jFirstPerson.value(field::g_pszSeeThrough, true);
     if (m_pMiniMap) m_pMiniMap->f_ResetToLook();
+    m_bActors3D = !l_jJ.is_object() || l_jJ.value(field::g_pszActors3d, true);
     if (!l_jJ.is_object() || l_jJ.empty()) return;
     if (l_jJ.contains(field::g_pszViewMode))
         f_SetView(l_jJ.value(field::g_pszViewMode, std::string(view_mode::g_pszAbove)) == view_mode::g_pszFirstPerson);
@@ -249,6 +251,7 @@ void cGameplayDebug::f_DrawControls(const sGameplayDebugFrame& l_oF) {
         static const char* l_arrViews[] = {"From above", "First person"};
         if (ImGui::Combo("View", &l_iView, l_arrViews, IM_ARRAYSIZE(l_arrViews))) f_SetView(l_iView == 1);
     }
+    ImGui::Checkbox("3D hero and monsters (docs/engine/29)", &m_bActors3D);   // off: their 2D pictures, in the battle and on the floor
     if (m_pMiniMap) {   // the mini map (docs/gameplay/29 §3b): on, and how many tiles round the hero it shows
         bool l_bMiniMapOn = m_pMiniMap->f_On();
         if (ImGui::Checkbox("Mini map", &l_bMiniMapOn)) m_pMiniMap->f_SetOn(l_bMiniMapOn);

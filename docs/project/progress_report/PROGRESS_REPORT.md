@@ -15,6 +15,18 @@
 
 ## ▶ Next Step
 
+**One file an event, the 3D town plan, 3D models from a picture, the first fight in 3D** (2026-12-23; [DAILY_2026-12-23.md](DAILY_2026-12-23.md)):
+- **Events:** each is its own file; 89 dead or old-story events removed, 125 left; a Story flow tab and a category list in the event editor.
+- **Mini map:** an on/off button; the web's dark map and pale monsters fixed, not published yet.
+- **3D town** (docs/gameplay/39): the plan and the answers Q240–Q245; nothing built in the game.
+- **3D models** (docs/engine/28): TRELLIS.2 chosen; `tools/model3d/make_model.py` makes a model and a light copy; bosses keep
+  many triangles. The glTF viewer shows several models at once.
+- **UniRig** gave the Thicketoad a skeleton. Painted again with its arms apart, its arms, legs and body bend well.
+- **The first fight in 3D** (docs/engine/29): the hero (sword, bow, staff) and the Thicketoad, and the hero on the floors, in the
+  game on Windows; the actor editor binds weapon, arrow, effects and times (`data/actors3d.json`).
+- Changed-only: 74 of 75 (of 485) passed, the new 3D fight test after a correction to the test; 404 selected tests are switched off. Android not built.
+- **Next:** the owner plays the fight and tries the editor. The town waits for Q211–Q214 ([13_OPEN_DECISIONS](../13_OPEN_DECISIONS.md)).
+
 **The dungeon tower: a second tower with Diablo-like mazes, D1–D4** (2026-12-21; [DAILY_2026-12-21.md](DAILY_2026-12-21.md), docs/gameplay/38):
 - Main screen > Challenge the tower > The Dungeon Tower: 10 generated floors (halls, catacombs, caves), bosses on floors 5
   and 10, a start on floor 6 after the first boss, a record, saves inside a climb, and the story map M01.

@@ -1,0 +1,43 @@
+{
+  "eventId": "ev_bell_rings",
+  "kind": "rescue",
+  "categories": [
+    "side",
+    "bell"
+  ],
+  "title": {
+    "zh_TW": "鐘聲再響",
+    "en": "The Bell Rings Again"
+  },
+  "desc": {
+    "zh_TW": "回到第三層，接上鐘繩、裝回鐘舌。裂開的鐘再次響起，整座塔都聽見了。",
+    "en": "Back on the third floor you splice the rope and fit the clapper. The cracked bell rings once more, and the whole tower hears it."
+  },
+  "text": {
+    "zh_TW": "鐘聲響徹高塔。敲鐘人的心願完成了。",
+    "en": "The bell rings through the tower. The bell-ringer's wish is fulfilled."
+  },
+  "requires": {
+    "all": [
+      {
+        "type": "runFlagSet",
+        "flag": "event_ev_bell_rope"
+      },
+      {
+        "type": "runFlagSet",
+        "flag": "event_ev_bell_clapper"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "type": "addCounter",
+      "counter": "insight",
+      "delta": 1
+    },
+    {
+      "type": "give",
+      "itemId": "gem_atk"
+    }
+  ]
+}

@@ -7,11 +7,11 @@
   "desc": "story.ch01.desc",
   "seal": "memory",
   "beats": [
-    { "id": "b_village_wake",    "kind": "dialogue", "nodeId": "village_elder.intro",      "floor": "F01" },
-    { "id": "b_village_well",    "kind": "event",    "eventId": "ev_village_well",         "floor": "F03" },
-    { "id": "b_shard_01",        "kind": "memory",   "shardId": "shard_01_the_well",       "floor": "F04",
-      "setFlags": ["flag_memory_shard_01"] },
-    { "id": "b_village_finale",  "kind": "boss",     "floor": "F07", "enemyId": "slime_king" }
+    { "id": "b_c1_hairpin", "kind": "event", "eventId": "ev_c1_hairpin", "floor": "F01" },
+    { "id": "b_c1_smith_news", "kind": "event", "eventId": "ev_c1_smith_news", "floor": "F01" },
+    { "id": "b_c1_collector_order", "kind": "event", "eventId": "ev_c1_collector_order", "floor": "F01" },
+    { "id": "b_c1_greymask", "kind": "event", "eventId": "ev_c1_greymask", "floor": "F05" },
+    { "id": "b_ch_01_boss", "kind": "boss", "floor": "F05", "enemyId": "gearjaw" }
   ],
   "grants": { "skills": ["s_yinqi"], "skillPoints": 1, "hub": ["hub.village"], "unlocks": ["gameplay.combat"] },
   "choices": [

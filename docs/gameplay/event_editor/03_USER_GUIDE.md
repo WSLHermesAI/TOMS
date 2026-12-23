@@ -1,5 +1,8 @@
 # 03 — User guide
 
+> **2026-12-23:** the HTML event editor was retired (Q238); its files are in the Git history. The event editor is the **Events** tab
+> of `stage_event_editor.exe`. Events are now one file each ([01](01_DATA_MODEL.md)): read "pool" below as "folder".
+
 Section 1 is how to work today, by hand. Section 2 is how the same jobs will go in the editor; the
 HTML event editor ([tools/web_editors/](../../../tools/web_editors/index.html)) shows each screen, and its tutorial lets you
 do sections 2.2 to 2.5 step by step.
@@ -8,27 +11,32 @@ do sections 2.2 to 2.5 step by step.
 
 ### Add a new event
 
-1. Choose a pool in `assets/data/events/`: `pool_common.json` for any floor, or `pool_actNN.json`
-   for one chapter.
-2. Add a record to its `"events"` array:
+1. Choose a folder in `assets/data/events/`: the chapter's, or `common`.
+2. Add a file named after the event, `ev_village_scarecrow.json` ([01](01_DATA_MODEL.md) lists the fields):
    ```json
-   { "eventId": "ev_village_scarecrow", "kind": "whisper", "text": "ev_village_scarecrow.text" }
+   {
+     "eventId": "ev_village_scarecrow",
+     "kind": "whisper",
+     "categories": [],
+     "title": { "zh_TW": "稻草人", "en": "The Scarecrow" },
+     "desc": { "zh_TW": "稻草人轉過頭來看你。", "en": "The scarecrow turned its head." },
+     "text": { "zh_TW": "稻草人轉過頭來看你。", "en": "The scarecrow turns its head to watch you." }
+   }
    ```
-3. Add the text to `assets/data/text.json` under `"strings"`, one entry per language:
-   ```json
-   "ev_village_scarecrow.text": { "zh_TW": "稻草人轉過頭來看你。", "en": "The scarecrow turns its head to watch you.", ... }
-   ```
-4. List the id in the `"events"` array of each floor that can roll it, for example
-   `assets/data/story/floors/F02.json`.
+3. List the id in the `"events"` array of each floor that has it, for example `assets/data/story/floors/F02.json`, and place it
+   on the map in the stage editor.
+4. Run `node tools/web_editors/sync_floor_index.mjs`, then `tools\test.cmd`.
 
 ### Check your work
 
-There is no checker you can run yet. Check these by hand, or with a short script:
+`unit.event_files_test` reports a wrong file name, an id used twice and missing words; `unit.floor_index_test` a stale floor
+index; the editor's **Problems** tab the rest (an event on no floor, an id nobody defines).
 
-- The `eventId` is not already in another pool.
-- The `text` key exists in `text.json`.
-- At least one floor lists the id; otherwise it never appears.
-- Every id a floor lists exists in a pool.
+### Find events by category
+
+Open `stage_event_editor.exe` and choose the **Events** tab. Click a category on the left, such as **Easy to miss**, to list its
+events by floor; a second category narrows the list; **clear** brings the folders back. To put an event into a story, open it
+and use **+ Story** in its "Categories" row. All of it: [09](09_STORY_LINES.md) §6d.
 
 ## 2. In the editor (planned)
 

@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c2_scarf",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "媽媽的圍巾",
+    "en": "Mom's Scarf"
+  },
+  "desc": {
+    "zh_TW": "圍巾裡別著爸爸的字條。",
+    "en": "A note from Dad, pinned inside."
+  },
+  "text": {
+    "zh_TW": "媽媽的圍巾……",
+    "en": "Mom's scarf..."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c2_scarf"
+    }
+  ]
+}

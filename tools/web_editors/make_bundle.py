@@ -4,8 +4,8 @@ Run from anywhere:  python tools/web_editors/make_bundle.py
 Reads (never writes) assets/data:
     story/floors/F??.json         floor specs (events a floor can roll, nextFloor, handAuthoredStage, ...)
     story/floors/F??.stage.json   the generated grids; boss floors use stages/<handAuthoredStage> instead
-    events/pool_*.json            every defined event (id, kind, pool, text key)
-    text.json                     only the event strings
+    events/<folder>/<id>.json     every event (id, kind, folder, its words; tools/event_files.py)
+    text.json                     only the strings used
     enemies.json, items.json, footprints.json, art_raw/sprites/manifest.json
 The page works from this copy; "Open project folder" in the page reads and writes the real files instead.
 """
@@ -13,10 +13,13 @@ import datetime
 import glob
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 DATA = os.path.join(ROOT, 'assets', 'data')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import event_files  # noqa: E402
 
 
 def load(path):
@@ -43,17 +46,16 @@ def main():
                        'stagePath': rel(stage_path), 'stage': stage, 'stageEol': stage_eol})
 
     events = []
-    for p in sorted(glob.glob(os.path.join(DATA, 'events', 'pool_*.json'))):
-        pool = os.path.basename(p)[:-5]
-        for e in load(p)[0]['events']:
-            rec = {'id': e['eventId'], 'kind': e['kind'], 'pool': pool, 'text': e['text'], 'title': e.get('title', e['eventId'] + '.title')}
-            for k in ('trigger', 'requires', 'actions', 'next',   # event logic, docs/gameplay/event_editor/06_EVENT_LOGIC.md
-                      'dialogue', 'afterDialogue', 'topicOrder', 'once', 'maxTimes'):   # NPC topics, 08_NPC_DIALOGUE.md
-                if k in e:
-                    rec[k] = e[k]
-            events.append(rec)
+    for folder, e in event_files.read():
+        rec = {'id': e['eventId'], 'kind': e['kind'], 'pool': folder, 'text': e['text'], 'title': e['title']}
+        for k in ('trigger', 'requires', 'actions', 'next',   # event logic, docs/gameplay/event_editor/06_EVENT_LOGIC.md
+                  'dialogue', 'afterDialogue', 'topicOrder', 'once', 'maxTimes'):   # NPC topics, 08_NPC_DIALOGUE.md
+            if k in e:
+                rec[k] = e[k]
+        events.append(rec)
 
     strings = load(os.path.join(DATA, 'text.json'))[0]['strings']
+    strings.update(event_files.words())
     # the NPC files (an NPC's panel: its name, chat lines; docs/gameplay/event_editor/08_NPC_DIALOGUE.md)
     npcs = {os.path.basename(p)[:-5]: load(p)[0] for p in sorted(glob.glob(os.path.join(DATA, 'npcs', '*.json')))}
     # the palette's type data, whole, for its detail window (docs/gameplay/02_STAGE_EDITOR.md): written back by Save

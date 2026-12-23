@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c6_family",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "爹娘",
+    "en": "Mom and Dad"
+  },
+  "desc": {
+    "zh_TW": "發光的籠子裡。",
+    "en": "Inside the glowing cage."
+  },
+  "text": {
+    "zh_TW": "……媽？爸？",
+    "en": "...Mom? Dad?"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_family"
+    }
+  ]
+}

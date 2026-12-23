@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_merchant_echo_ash_v5",
+  "kind": "merchant_echo",
+  "categories": [],
+  "title": {
+    "zh_TW": "空貨箱",
+    "en": "Empty Crates"
+  },
+  "desc": {
+    "zh_TW": "殘影翻著空貨箱，還在等生意。",
+    "en": "The echo sorts through empty crates, still waiting for business."
+  },
+  "text": {
+    "zh_TW": "殘影翻著空蕩蕩的貨箱，像是還在等生意。",
+    "en": "The afterimage turns over empty crates one by one, as if business might still come.",
+    "zh_CN": "殘影翻著空蕩蕩的貨箱，像是還在等生意。",
+    "ja": "殘影翻著空蕩蕩的貨箱，像是還在等生意。",
+    "ko": "殘影翻著空蕩蕩的貨箱，像是還在等生意。",
+    "es": "殘影翻著空蕩蕩的貨箱，像是還在等生意。"
+  }
+}

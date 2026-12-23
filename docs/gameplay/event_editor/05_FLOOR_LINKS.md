@@ -1,6 +1,9 @@
 # 05 — Floor links: several stairs per floor, locked by events
 
-**Status:** design and editor mockup ([tools/web_editors/event_editor.html](../../../tools/web_editors/event_editor.html), part 4).
+> **2026-12-23:** the HTML event editor was retired (Q238); its files are in the Git history. The event editor is the **Events** tab
+> of `stage_event_editor.exe`. Events are now one file each ([01](01_DATA_MODEL.md)): read "pool" below as "folder".
+
+**Status:** design and editor mockup (tools/web_editors/event_editor.html, part 4).
 **The game reads it since 2026-10-12** (section 5), with the owner's Q7 answer: a locked stair is visible, with a
 padlock (section 3.2). The stage editor cannot place extra stair tiles yet.
 

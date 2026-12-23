@@ -2,6 +2,8 @@
 // the two must keep the same rules (a floor saved by either editor reads the same in the other).
 #include "stage_project.h"
 
+#include "event_store.h"
+
 #include <algorithm>
 #include <filesystem>
 #include <set>
@@ -203,30 +205,31 @@ bool cProject::f_ReloadEvents(std::string& l_strErr) {
     const std::string l_strData = m_strRoot + "/assets/data/";
     Json l_jJ;
     std::vector<sEvent> l_vFresh;
-    for (const std::string& l_strN : f_ListFiles(l_strData + "events", "pool_", ".json")) {
-        if (!f_ReadJson(l_strData + "events/" + l_strN, l_jJ, nullptr, &l_strErr)) return false;
-        const Json* l_pList = f_Member(l_jJ, "events");
-        if (!l_pList || !l_pList->is_array()) continue;
-        for (const Json& l_jE : *l_pList) {
-            sEvent l_oEv;
-            l_oEv.m_strId = f_Str(l_jE, "eventId");
-            l_oEv.m_strKind = f_Str(l_jE, "kind");
-            l_oEv.m_strPool = l_strN.substr(0, l_strN.size() - 5);
-            l_oEv.m_strText = f_Str(l_jE, "text");
-            l_oEv.m_strTitle = f_Str(l_jE, "title", l_oEv.m_strId + ".title");
-            l_oEv.m_jRec = Json::object();
-            for (const char* l_pszK : {"trigger", "requires", "actions", "next", "dialogue", "afterDialogue", "topicOrder", "once", "maxTimes"})
-                if (const Json* l_pV = f_Member(l_jE, l_pszK)) l_oEv.m_jRec[l_pszK] = *l_pV;
-            l_vFresh.push_back(std::move(l_oEv));
-        }
+    sEventStore l_oStore;
+    if (!l_oStore.f_Read(m_strRoot, l_strErr)) return false;
+    for (const sStoredEvent& l_oS : l_oStore.m_vEvents) {
+        const Json& l_jE = l_oS.m_jFile;
+        sEvent l_oEv;
+        l_oEv.m_strId = f_Str(l_jE, "eventId");
+        l_oEv.m_strKind = f_Str(l_jE, "kind");
+        l_oEv.m_strPool = l_oS.m_strFolder;
+        l_oEv.m_strText = f_EventWordKey(l_jE, "text");
+        l_oEv.m_strTitle = f_EventWordKey(l_jE, "title");
+        l_oEv.m_jRec = Json::object();
+        for (const char* l_pszK : {"trigger", "requires", "actions", "next", "dialogue", "afterDialogue", "topicOrder", "once", "maxTimes"})
+            if (const Json* l_pV = f_Member(l_jE, l_pszK)) l_oEv.m_jRec[l_pszK] = *l_pV;
+        l_vFresh.push_back(std::move(l_oEv));
     }
-    for (const sEvent& l_oP : m_vEvents)   // place mode's not-yet-saved events stay until a pool defines them
+    for (const sEvent& l_oP : m_vEvents)   // place mode's not-yet-saved events stay until a file defines them
         if (l_oP.m_bPending && std::none_of(l_vFresh.begin(), l_vFresh.end(), [&](const sEvent& l_oE) { return l_oE.m_strId == l_oP.m_strId; })) l_vFresh.push_back(l_oP);
     m_vEvents = std::move(l_vFresh);
     f_IndexEvents();
 
     if (!f_ReadJson(l_strData + "text.json", l_jJ, nullptr, &l_strErr)) return false;
     m_jStrings = f_Member(l_jJ, "strings") ? l_jJ["strings"] : Json::object();
+    for (const sStoredEvent& l_oS : l_oStore.m_vEvents)   // the events' own words, by the key the game gives them
+        for (const char* l_pszW : g_arrEventWords)
+            if (const Json l_jW = f_EventWords(l_oS.m_jFile, l_pszW); !l_jW.is_null()) m_jStrings[f_EventWordKey(l_oS.m_jFile, l_pszW)] = l_jW;
 
     m_mapNpcs.clear();
     for (const std::string& l_strN : f_ListFiles(l_strData + "npcs", "", ".json"))

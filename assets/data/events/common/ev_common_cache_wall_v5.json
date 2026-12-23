@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_cache_wall_v5",
+  "kind": "cache",
+  "categories": [],
+  "title": {
+    "zh_TW": "新的灰",
+    "en": "Fresh Dust"
+  },
+  "desc": {
+    "zh_TW": "鬆動的磚後面空無一物，灰塵卻是新的。",
+    "en": "The hiding place behind a loose brick is empty, but the dust is new."
+  },
+  "text": {
+    "zh_TW": "牆角鬆動的磚後面是空的——但灰是新的。",
+    "en": "Behind the loose brick in the corner there is nothing, but the dust is fresh. Someone got here first, and recently.",
+    "zh_CN": "牆角鬆動的磚後面是空的——但灰是新的。",
+    "ja": "牆角鬆動的磚後面是空的——但灰是新的。",
+    "ko": "牆角鬆動的磚後面是空的——但灰是新的。",
+    "es": "牆角鬆動的磚後面是空的——但灰是新的。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

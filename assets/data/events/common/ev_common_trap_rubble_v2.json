@@ -1,0 +1,24 @@
+{
+  "eventId": "ev_common_trap_rubble_v2",
+  "kind": "trap",
+  "categories": [],
+  "title": {
+    "zh_TW": "被抽走的木樁",
+    "en": "Pulled Supports"
+  },
+  "desc": {
+    "zh_TW": "又是一堆落石，這次連木樁都被人抽走了。",
+    "en": "Another rockfall: this time the wooden supports were pulled out."
+  },
+  "text": {
+    "zh_TW": "又一堆落石——這次連支撐的木樁都被抽走了。",
+    "en": "Another pile of fallen rock. This time even the wooden props were pulled out.",
+    "zh_CN": "又一堆落石——這次連支撐的木樁都被抽走了。",
+    "ja": "又一堆落石——這次連支撐的木樁都被抽走了。",
+    "ko": "又一堆落石——這次連支撐的木樁都被抽走了。",
+    "es": "又一堆落石——這次連支撐的木樁都被抽走了。"
+  },
+  "pickup": {
+    "hp": -8
+  }
+}

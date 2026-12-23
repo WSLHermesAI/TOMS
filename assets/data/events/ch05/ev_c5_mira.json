@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c5_mira",
+  "kind": "rescue",
+  "categories": [
+    "side",
+    "villagers"
+  ],
+  "title": {
+    "zh_TW": "米菈",
+    "en": "Mira"
+  },
+  "desc": {
+    "zh_TW": "凱的妹妹。",
+    "en": "Kai's little sister."
+  },
+  "text": {
+    "zh_TW": "……米菈？",
+    "en": "...Mira?"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c5_mira"
+    }
+  ]
+}

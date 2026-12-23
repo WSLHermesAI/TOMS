@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_c6_shard3",
+  "kind": "quest",
+  "categories": [
+    "side",
+    "liora"
+  ],
+  "title": {
+    "zh_TW": "最後一片碎鏡",
+    "en": "The Last Shard"
+  },
+  "desc": {
+    "zh_TW": "卡在石縫裡。",
+    "en": "Wedged between the stones."
+  },
+  "text": {
+    "zh_TW": "一片碎鏡。",
+    "en": "A mirror shard."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_shard3"
+    }
+  ],
+  "pickup": {
+    "shard": true
+  }
+}

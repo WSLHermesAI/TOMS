@@ -2,42 +2,58 @@
 
 > 英文原文：[01_DATA_MODEL.md](../../event_editor/01_DATA_MODEL.md)
 
-事件編輯器沒有自己的檔案格式。它讀寫的是遊戲已經在用的三種檔案。資料模型寫在
-`src/editor/src/event_graph.h`，裡面沒有 Qt，所以測試可以在每個平台上檢查這些規則。
+事件編輯器沒有自己的檔案格式，讀寫的就是遊戲使用的檔案。遊戲的載入程式是
+`src/core/game/systems/story/event_files.h`，編輯器的是 `tools/stage_event_editor/core/event_store.h`，Python 工具的是
+`tools/event_files.py`。
 
 ## 1. 檔案
 
-### 事件池：`assets/data/events/pool_*.json`
+### 事件：`assets/data/events/<資料夾>/<eventId>.json`
 
-一個事件池一個檔案。事件池把相關的事件放在一起（`pool_act01` 放村莊的事件），但不決定
-它們出現在哪裡。決定的是每個樓層自己的 `events` 清單，可以來自任何事件池，因為
-一層樓可以容納好幾個角色的故事。遊戲在執行時不讀事件池檔。
+**每個事件一個檔案**（自 2026-12-23 起；之前是 21 個 `pool_*.json`）。檔名就是事件的代號，文字也在檔案裡。
+資料夾只是把相關的事件放在一起，不決定它們出現在哪裡；決定的是每個樓層自己的 `events` 清單與地圖。
 
 ```json
 {
-  "_comment": ["S3 — the common pool ..."],
-  "events": [
-    { "eventId": "ev_common_relic_road", "kind": "relic", "text": "ev_common_relic_road.text" }
-  ]
+  "eventId": "ev_c1_hungry_soldier",
+  "kind": "choice",
+  "categories": ["side", "soldier"],
+  "title": { "zh_TW": "飢餓的士兵", "en": "The Hungry Soldier" },
+  "desc":  { "zh_TW": "...", "en": "..." },
+  "text":  { "zh_TW": "...", "en": "..." },
+  "actions": [ { "type": "startDialogue", "dialogue": "c1_soldier" } ]
 }
 ```
 
 | 欄位 | 意義 |
 |---|---|
-| `eventId` | 在所有事件池中唯一。慣例是 `ev_<地點>_<名稱>`，例如 `ev_village_well`，但任何名稱都可以，包括繁體中文（編輯器只拒絕 `" ' < > & \| \ /`）。事件變數、類型和樓層名稱也一樣；樓層名稱也是它的檔名（`第一層.json`），所以那裡也不能有 `: * ?` |
-| `kind` | `assets/data/events/kinds.json` 中的一個類型（目前有 `relic`、`whisper`、`cache`、`trap`、`rescue`、`merchant_echo`、`memory_shard`）；在事件編輯器的 **類型** 分頁中編輯（[06](06_EVENT_LOGIC.md)） |
-| `text` | `text.json` 中的一個鍵。慣例是 `<eventId>.text` |
-| `title`、`desc` | 事件在玩家事件紀錄中的名稱和說明的文字鍵（`<eventId>.title`、`<eventId>.desc`）。每個事件都必填；見 [06](06_EVENT_LOGIC.md) §7。遊戲自 2026-10-10 起讀取 |
-| `inLog` | 選用。`false` 讓這個事件不進事件紀錄；預設值來自 `kinds.json` 中它的種類 |
+| `eventId` | 和檔名相同，在所有資料夾中唯一。慣例是 `ev_<地點>_<名稱>`，但任何名稱都可以，包括繁體中文；因為是檔名，不能有 `" ' < > & \| \ / : * ?` |
+| `kind` | `assets/data/events/kinds.json` 中的一個類型：地圖與紀錄上的圖示；在 **類型** 分頁中編輯（[06](06_EVENT_LOGIC.md)） |
+| `categories` | 它屬於哪些故事，由人設定。其他分類由資料推算，不會寫入（[09](09_STORY_LINES.md) §3） |
+| `title`、`desc`、`text` | 事件紀錄中的名稱與說明，以及地圖上顯示的那行字：每種語言一段。若是一個字串，就是 `text.json` 中由多個事件共用的一行（寶箱、商店武器） |
+| `pickup` | 每次踩到它的格子會得到什麼：`{"hp": 10, "gold": 12}`、`{"hp": -8}`、`{"shard": true}`。2026-12-23 之前，遊戲是從代號裡的字猜的 |
+| `trigger`、`requires`、`actions`、`next` | 何時觸發、什麼條件、做什麼（[06](06_EVENT_LOGIC.md)）。`actions` 每個事件只執行一次，`pickup` 每一格都給 |
+| `inLog` | 選用。`false` 讓這個事件不進事件紀錄；預設值來自它的類型 |
 
-目前有的事件池：
+### 資料夾與分類：`assets/data/events/categories.json`
 
-| 事件池 | 事件數 | 類型 |
+`folders` 依閱讀順序列出資料夾。**新資料夾一定要加在這裡**（編輯器會自動加），因為 Android 無法列出資料夾裡的檔案。
+`groups` 列出分類、名稱與顏色。
+
+| 資料夾 | 內容 | 事件數 |
 |---|---|---|
-| `pool_common` | 10 | relic 2、whisper 2、cache 2、trap、rescue、merchant_echo、memory_shard |
-| `pool_act01`（村莊） | 8 | whisper 2、rescue 2、cache 2、relic、trap |
-| `pool_act02`（森林） | 8 | relic 2、trap 2、cache 2、whisper、rescue |
-| `pool_act03`（城門） | 8 | cache 3、relic 2、whisper、trap、rescue |
+| `village/` | 村莊：鐘與村長 | 13 |
+| `ch01/` | 第一章 | 10 |
+| `ch02/` | 第二章 | 4 |
+| `ch03/` | 第三章 | 7 |
+| `ch04/` | 第四章 | 5 |
+| `ch05/` | 第五章 | 8 |
+| `ch06/` | 第六章 | 8 |
+| `ch07/` | 第七章 | 6 |
+| `chests/` | 頭目寶箱 | 14 |
+| `common/` | 多層共用的小收穫 | 38 |
+| `dungeon/` | 地下城塔 | 6 |
+| `weapons/` | 商店可打造的武器 | 6 |
 
 ### 樓層：`assets/data/story/floors/F01.json` … `F70.json`
 
@@ -46,31 +62,18 @@
 事件，編輯器會略過它。
 
 ```json
-{ "id": "F01", "act": "ch_01", "events": ["ev_village_well", "ev_common_cache_wall", "ev_village_ledger"], ... }
+{ "id": "F01", "act": "ch_01", "events": ["ev_c1_hairpin", "ev_c1_hungry_soldier"], ... }
 ```
 
 ### 文字：`assets/data/text.json`
 
-```json
-{ "strings": { "ev_village_well.text": { "zh_TW": "井水映出一個不是你的人影。", "en": "...", ... } } }
-```
+遊戲其他部分的文字，以及少數由多個事件共用的句子。事件自己的文字在事件檔裡。
 
-每個鍵對每種語言各有一個字串（`zh_TW`、`en`、`zh_CN`、`ja`、`ko`、`es`）。帶有
-`"_todo": true` 的字串是佔位文字。
-
-## 2. 關係圖
+## 2. 它們如何連結
 
 ```
-pool ──membership──▶ event ──text──▶ text key
-floor ──can roll──▶ event
+樓層 ──列出／放置──▶ 事件（文字、動作、pickup） ──startDialogue──▶ dialogue/<id>.json
 ```
-
-| 節點 | ID | 顯示為 |
-|---|---|---|
-| 事件池（Pool） | `pool_common` | 檔名 |
-| 事件（Event） | `ev_village_well` | ID 和它的類型 |
-| 樓層（Floor） | `F01` | 樓層 ID；也依編號排序和篩選 |
-| 文字鍵（TextKey） | `ev_village_well.text` | 鍵 |
 
 ## 3. 問題規則
 
@@ -78,7 +81,7 @@ floor ──can roll──▶ event
 
 | 規則 | 意義 | 在遊戲中會怎樣 |
 |---|---|---|
-| **孤立事件** | 事件在某個事件池中，但沒有任何樓層列出它 | 它永遠不會出現 |
+| **孤立事件** | 踩到才觸發的事件，不在任何地圖上（塔的樓層、地下城塔），也沒有樓層列出它 | 永遠不會出現 |
 | **缺少的事件 ID** | 樓層列出了一個沒有任何事件池定義的 ID | 抽到那一格時什麼也找不到 |
 | **缺少文字鍵** | 事件的 `text` 鍵在 `text.json` 中沒有對應項目 | 玩家會看到原始的鍵名 |
 
@@ -90,6 +93,9 @@ floor ──can roll──▶ event
   且至少一個 cache（`pool_common.json` 註解中記載的限制）。
 
 ## 4. 目前資料的狀況
+
+*本節是歷史紀錄：數量與事件池名稱是 2026-12-23 之前的。現在上面的資料夾共有 125 個事件，`floor_index.json` 由原生編輯器寫入；
+手動更新請執行 `node tools/web_editors/sync_floor_index.mjs`。*
 
 2026-10-05 對 repo 執行的結果：
 

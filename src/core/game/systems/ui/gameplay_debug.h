@@ -60,6 +60,7 @@ public:
     int f_CameraPlace() const { return m_iCamPlace; }                // which of "cameras" (0 near, 1 far, 2 high)
     int f_CameraCount() const;
     bool f_ShowHero() const { return m_bShowHero; }
+    bool f_Actors3D() const { return m_bActors3D; }                  // the hero and monsters that have a 3D figure use it
     bool f_SeeThrough() const { return m_bSeeThrough; }
     sFogSettings& f_Fog() { return m_oFog; }
     const sFogSettings& f_Fog() const { return m_oFog; }
@@ -96,7 +97,7 @@ private:
     std::function<void()> m_fnJump, m_fnExtra;
     sFpCamera m_oCam;
     int m_iCamPlace = 0;
-    bool m_bShowHero = true, m_bSeeThrough = true, m_bFirstPerson = false;
+    bool m_bShowHero = true, m_bSeeThrough = true, m_bFirstPerson = false, m_bActors3D = true;
     sFogSettings m_oFog;
     bool m_bShown = false;
     nlohmann::json m_jSaved, m_jDefaults;   // as last saved (or loaded); stage3d.json's

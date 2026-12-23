@@ -1,5 +1,6 @@
 // Tests for stair_links.h: a floor's stairs list, its tiles, locks and arrival (docs/gameplay/event_editor/05_FLOOR_LINKS.md,
 // the owner's Q7 answer). Pure data; the shipped floor specs are checked too (run in assets/, tests/CMakeLists.txt).
+#include "event_files.h"
 #include "stair_links.h"
 #include "floor_table.h"
 #include "vfs.h"
@@ -78,20 +79,15 @@ int main() {
     {
         cFloorTable l_oFloors = cFloorTable::f_LoadFromDirectory("data/story/floors");
         std::set<std::string> l_setEvents;
-        for (const char* l_pszPool : {"pool_act01", "pool_act02", "pool_act03", "pool_act04", "pool_act05", "pool_act06",
-                                 "pool_act07", "pool_act08", "pool_act09", "pool_act10", "pool_common"}) {
-            std::string l_strText;
-            if (!f_VfsReadAll(std::string("data/events/") + l_pszPool + ".json", l_strText)) continue;
-            const nlohmann::json l_jP = nlohmann::json::parse(l_strText, nullptr, false);
-            if (l_jP.is_object() && l_jP.contains("events"))
-                for (const auto& l_jE : l_jP["events"]) l_setEvents.insert(l_jE.value("eventId", std::string()));
-        }
-        CHECK(l_oFloors.size() == 70 && l_setEvents.size() >= 126, "the floors and the pools load (%d floors, %zu events)", l_oFloors.size(), l_setEvents.size());
+        cEventFiles l_oEvFiles;
+        l_oEvFiles.f_Load("data/events", "data/events/categories.json");
+        for (const sEventFile& l_oE : l_oEvFiles.f_All()) l_setEvents.insert(l_oE.m_strId);
+        CHECK(l_oFloors.size() == 70 && l_setEvents.size() >= 100, "the floors and the events load (%d floors, %zu events)", l_oFloors.size(), l_setEvents.size());
         for (const sFloorInfo& l_oF : l_oFloors.f_All())
             for (const sStairLink& l_oS : l_oF.m_vStairs) {
                 CHECK(l_oFloors.f_Find(l_oS.m_strTo) != nullptr, "%s: a stair leads to %s, which is not a floor", l_oF.m_strId.c_str(), l_oS.m_strTo.c_str());
                 for (const std::string& l_strEv : l_oS.m_vUnlockEvents)
-                    CHECK(l_setEvents.count(l_strEv), "%s: a stair waits for %s, which no pool defines", l_oF.m_strId.c_str(), l_strEv.c_str());
+                    CHECK(l_setEvents.count(l_strEv), "%s: a stair waits for %s, which no file defines", l_oF.m_strId.c_str(), l_strEv.c_str());
             }
     }
 

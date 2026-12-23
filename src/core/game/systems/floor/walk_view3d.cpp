@@ -114,6 +114,10 @@ void toms::cWalkView3D::f_LoadStage3DView() {
         m_oGameplayDebug.f_SaveMiniMapNow();
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     });
+    m_oMiniMap.f_SetOnToggled([this](bool) {   // its on / off button (the owner, 2026-12-23): the same
+        m_oGameplayDebug.f_SaveMiniMapNow();
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    });
     m_oFpPad.f_LoadLook(l_fnObj(l_jFp, toms::field::g_pszPad));   // the first-person arrows' size (docs/gameplay/29 §1)
     m_oFpPad.f_SetOnStep([this](int l_iDx, int l_iDy) {   // a step arrow pressed: a step now, more while held (f_FpPadHeldDir)
         m_oMover.f_Cancel();

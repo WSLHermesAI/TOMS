@@ -1,0 +1,38 @@
+{
+  "eventId": "ev_elder_potion",
+  "kind": "merchant_echo",
+  "categories": [
+    "side",
+    "elder"
+  ],
+  "title": {
+    "zh_TW": "向村長買藥",
+    "en": "Buy a Potion"
+  },
+  "desc": {
+    "zh_TW": "村長願意用二十金幣賣你一瓶藥，最多三瓶。",
+    "en": "The elder sells you a potion for twenty gold, three at most."
+  },
+  "text": {
+    "zh_TW": "村長賣你一瓶藥。",
+    "en": "The elder sells you a potion."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "villager"
+  },
+  "requires": {
+    "type": "runFlagSet",
+    "flag": "event_ev_elder_last_wish"
+  },
+  "actions": [
+    {
+      "type": "give",
+      "itemId": "potion_red"
+    }
+  ],
+  "once": false,
+  "maxTimes": 3,
+  "dialogue": "elder_potion",
+  "topicOrder": 60
+}

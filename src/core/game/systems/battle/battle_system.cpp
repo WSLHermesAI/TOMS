@@ -314,6 +314,7 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
             f_FeelMoment(toms::moment::g_pszPhase);
         }
         l_iBdt = 0;
+    } else if (m_oBView.m_iBlowInMs > 0 && (m_oCs.m_iHitStopMs > 0 || m_oCs.m_iSlowMs > 0)) {   // a 3D hero's blow is on its way: they start as it lands
     } else if (m_oCs.m_iHitStopMs > 0) {
         m_oCs.m_iHitStopMs = std::max(0, m_oCs.m_iHitStopMs - l_iDtMs);
         l_iBdt = 0;
@@ -338,6 +339,8 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
         m_oCs.m_fSlowCarry -= (float)l_iBdt;
     }
     m_oCs.m_iFrameDt = l_iBdt;
+    const bool l_bShown = m_oCs.m_iIntroFoeFire >= 0 || f_MomentOn() || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iBossIntroFoe >= 0;
+    m_oBView.m_iActorDt = l_bShown && m_oCs.m_iHitStopMs <= 0 ? l_iDtMs : l_iBdt;
     return l_iBdt;
 }
 

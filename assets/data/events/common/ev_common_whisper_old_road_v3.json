@@ -1,0 +1,17 @@
+{
+  "eventId": "ev_common_whisper_old_road_v3",
+  "kind": "whisper",
+  "categories": [],
+  "title": {
+    "zh_TW": "路還記得",
+    "en": "The Road Remembers"
+  },
+  "desc": {
+    "zh_TW": "舊路低語著那些再也沒有下來的人的名字。",
+    "en": "The old road whispers the names of those who never came back down."
+  },
+  "text": {
+    "zh_TW": "石頭低聲唸著名字，一個接一個。他們沒有一個再走下來。",
+    "en": "The stones murmur names, one after another. None of them came back down."
+  }
+}

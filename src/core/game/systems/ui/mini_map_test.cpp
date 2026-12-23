@@ -25,9 +25,9 @@ int main() {
     int l_iHeard = -1, l_iCalls = 0;
     l_oMap.f_SetOnRangeChanged([&](int l_iR) { l_iHeard = l_iR; l_iCalls++; });
     const std::vector<toms::cMiniMap::sButton> l_vB = l_oMap.f_Buttons();
-    CHECK(l_vB.size() == 2 && l_vB[0].m_iStep == -1 && l_vB[1].m_iStep == 1, "a - and a +");
-    CHECK(l_oMap.f_Press(l_vB[1].m_fX + 2.0f, l_vB[1].m_fY + 2.0f) && l_oMap.f_Range() == 4 && l_iHeard == 4 && l_iCalls == 1, "+ makes it 4");
-    for (int l_iI = 0; l_iI < 20; l_iI++) l_oMap.f_Press(l_vB[0].m_fX + 2.0f, l_vB[0].m_fY + 2.0f);
+    CHECK(l_vB.size() == 3 && l_vB[0].m_iStep == 0 && l_vB[1].m_iStep == -1 && l_vB[2].m_iStep == 1, "an on / off, a - and a +");
+    CHECK(l_oMap.f_Press(l_vB[2].m_fX + 2.0f, l_vB[2].m_fY + 2.0f) && l_oMap.f_Range() == 4 && l_iHeard == 4 && l_iCalls == 1, "+ makes it 4");
+    for (int l_iI = 0; l_iI < 20; l_iI++) l_oMap.f_Press(l_vB[1].m_fX + 2.0f, l_vB[1].m_fY + 2.0f);
     CHECK(l_oMap.f_Range() == toms::cMiniMap::m_iRangeMin, "- stops at 1");
     l_iCalls = 0;
     CHECK(l_oMap.f_Press(60.0f, 150.0f) && l_iCalls == 0, "a press on the map is taken, no range change");
@@ -76,9 +76,21 @@ int main() {
     }
     CHECK(l_iTurned > 0 && l_iOut == 0, "turned: " + std::to_string(l_iTurned) + " turned tiles, " + std::to_string(l_iOut) + " corners outside the frame");
     l_oF.m_fYaw = 0.0f;
-    l_oMap.f_SetOn(false);
+    // its on / off button (the owner, 2026-12-23): off, only the button is drawn and pressed; pressed again, it is back
+    int l_iToggles = 0;
+    bool l_bHeardOn = true;
+    l_oMap.f_SetOnToggled([&](bool l_bOn) { l_bHeardOn = l_bOn; l_iToggles++; });
+    const toms::cMiniMap::sButton l_oTg = l_oMap.f_Buttons()[0];
+    CHECK(l_oMap.f_Press(l_oTg.m_fX + 2.0f, l_oTg.m_fY + 2.0f) && !l_oMap.f_On() && l_iToggles == 1 && !l_bHeardOn, "pressed: off, and heard");
     l_oMap.f_Build(l_oF, l_vQ);
-    CHECK(l_vQ.empty() && l_oMap.f_Marks() == 0, "off: nothing");
+    bool l_bOnlyButton = !l_vQ.empty();
+    for (const sQuad& l_oQ : l_vQ)
+        if (l_oQ.m_arrRect[0] < l_oTg.m_fX || l_oQ.m_arrRect[1] < l_oTg.m_fY || l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2] > l_oTg.m_fX + l_oTg.m_fS + 0.1f ||
+            l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3] > l_oTg.m_fY + l_oTg.m_fS + 0.1f) l_bOnlyButton = false;
+    CHECK(l_bOnlyButton && l_oMap.f_Marks() == 0, "off: only its button");
+    CHECK(l_oMap.f_Buttons().size() == 1 && l_oMap.f_Buttons()[0].m_fX == l_oTg.m_fX && l_oMap.f_Buttons()[0].m_fY == l_oTg.m_fY, "off: the button in the same place, no - or +");
+    CHECK(!l_oMap.f_Press(60.0f, 150.0f) && l_iToggles == 1, "off: a press where the map was goes to the floor");
+    CHECK(l_oMap.f_Press(l_oTg.m_fX + 2.0f, l_oTg.m_fY + 2.0f) && l_oMap.f_On() && l_iToggles == 2 && l_bHeardOn, "pressed again: on");
 
     std::printf(g_iFail ? "mini_map_test: %d failed\n" : "mini_map_test: ok\n", g_iFail);
     return g_iFail ? 1 : 0;

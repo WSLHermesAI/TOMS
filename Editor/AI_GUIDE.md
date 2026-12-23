@@ -37,7 +37,7 @@ holds the rules that most often go wrong and templates that pass the checks.
 | Picture fonts | `NAME.fnt` + `NAME.png`; test fonts in `tests/font` | [09](../docs/engine/09_FONT_TOOL.md) | `fontpack info <fnt>`, `fontpack preview` |
 | 3D models | `assets/media/models/*.glb` | [08](../docs/engine/08_GLTF.md) | `gltf_viewer <file> --frames=5 --screenshot=out.png` |
 | Floors (maps) | `assets/data/story/floors/F??.stage.json` (grid) + `F??.json` (spec, events list) | [02](../docs/gameplay/02_STAGE_EDITOR.md) | `node tools/web_editors/sync_floor_index.mjs --check` |
-| Events, NPCs, dialogues | `assets/data/events/pool_*.json`, `floor_index.json`, `assets/data/npcs/*.json`, `assets/data/dialogue/*.json`, `assets/data/story/vars.json` | [event_editor/01](../docs/gameplay/event_editor/01_DATA_MODEL.md), [06](../docs/gameplay/event_editor/06_EVENT_LOGIC.md), [07](../docs/gameplay/event_editor/07_KEY_GATES.md) | same, plus `tools\test.cmd` |
+| Events, NPCs, dialogues | `assets/data/events/<folder>/<eventId>.json` (one event a file), `categories.json`, `floor_index.json`, `assets/data/npcs/*.json`, `assets/data/dialogue/*.json`, `assets/data/story/vars.json` | [event_editor/01](../docs/gameplay/event_editor/01_DATA_MODEL.md), [06](../docs/gameplay/event_editor/06_EVENT_LOGIC.md), [07](../docs/gameplay/event_editor/07_KEY_GATES.md) | same, plus `tools\test.cmd` |
 | Items, text | `assets/data/items.json`, `assets/data/text.json` | [07](../docs/gameplay/event_editor/07_KEY_GATES.md) §1 | `tools\test.cmd` |
 | Editor UI text | `tools/studio_common/i18n/zh_TW/*.json` | [11](../docs/engine/11_EDITOR_LANGUAGE.md) | `python tools/studio_common/i18n/i18n_check.py --check` |
 
@@ -188,7 +188,7 @@ These are game data; the web editors are the normal way to change them, but the 
   (doors) and `U` `D` (stairs) are fixed characters the game reads directly; everything else goes through the legend.
   A key gate is `"Q": "gate:<item id>"` and opens only for that item.
 - **Floor spec** `F??.json`: `events` lists the event ids the floor can hold.
-- **Event** (in a `pool_*.json`): `eventId` (unique across all pools), `kind` (`relic`, `whisper`, `cache`, `trap`, `rescue`, `merchant_echo`, `memory_shard`; more can be added in the event editor's **Kinds** tab), `text` / `title` /
+- **Event** (its own file, `events/<folder>/<eventId>.json`): `eventId` (the file's name, unique across all folders), `kind` (`relic`, `whisper`, `cache`, `trap`, `rescue`, `merchant_echo`, `memory_shard`; more can be added in the event editor's **Kinds** tab), `text` / `title` /
   `desc` (keys in `text.json`), and optionally `requires` (e.g. `{"type": "runFlagSet", "flag": "event_<eventId>"}` = that event is done), `next` (event ids it wakes), `actions` (`give`, `addCounter`, `setFlag`). See
   [07](../docs/gameplay/event_editor/07_KEY_GATES.md) §2–5 for a worked chain.
 - **NPCs and talk events** ([event_editor/08](../docs/gameplay/event_editor/08_NPC_DIALOGUE.md)): an NPC file in `assets/data/npcs/`

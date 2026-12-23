@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_c4_vision",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "十二年前的雪夜",
+    "en": "A Snowy Night, Twelve Years Ago"
+  },
+  "desc": {
+    "zh_TW": "石龍讓你看見忘記的事（先完成石龍的試煉）。",
+    "en": "The wyrm shows you what you forgot (after its test)."
+  },
+  "text": {
+    "zh_TW": "石龍的眼睛亮了起來……",
+    "en": "The wyrm's eyes begin to glow..."
+  },
+  "requires": {
+    "type": "missionComplete",
+    "missionId": "m_c4_wyrm"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c4_vision"
+    }
+  ]
+}

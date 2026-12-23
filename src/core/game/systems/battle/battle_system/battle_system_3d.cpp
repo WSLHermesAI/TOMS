@@ -391,6 +391,7 @@ glm::mat4 toms::cBattleSystem::f_Battle3DSpriteMatrix(const glm::vec2& l_v2Ancho
 // stands that box on the fighter's feet, its height the fighter's height in metres. Whatever the clip draws outside the
 // box (a raised arm, the bow, a lunge) is placed the same way: nothing is cut.
 void toms::cBattleSystem::f_DrawBattle3DFighter(int l_iWho) {
+    if (f_ActorOf(l_iWho)) { f_DrawActor(l_iWho); return; }   // a 3D one (battle_system_actors.cpp)
     // (the slot by plain values: MSVC 14.52's optimizer read std::min(std::max(l_iWho, 0), ...)'s reference from a stack
     // slot it never wrote, and a Release build crashed at the first 3D fight's monster, 2026-12-14)
     const int l_iSlot = l_iWho < 0 ? 0 : (l_iWho >= toms::g_iMaxFoes ? toms::g_iMaxFoes - 1 : l_iWho);

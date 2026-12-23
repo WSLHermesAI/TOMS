@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c2_kai_snare",
+  "kind": "choice",
+  "categories": [
+    "side",
+    "kai"
+  ],
+  "title": {
+    "zh_TW": "捕獸夾裡的凱",
+    "en": "Kai in the Snare"
+  },
+  "desc": {
+    "zh_TW": "救他，還是走開？",
+    "en": "Free him, or walk away?"
+  },
+  "text": {
+    "zh_TW": "別管我！",
+    "en": "Don't mind me!"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c2_kai_snare"
+    }
+  ]
+}

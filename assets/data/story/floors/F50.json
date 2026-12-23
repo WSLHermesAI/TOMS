@@ -34,7 +34,6 @@
     ]
   },
   "events": [
-    "ev_sanctum_crack_prayer_v4",
     "ev_common_cache_wall_v3",
     "ev_common_merchant_echo_ash_v2",
     "ev_common_whisper_old_road",

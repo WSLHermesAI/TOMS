@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c7_vorkath",
+  "kind": "choice",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "沃卡司的真相",
+    "en": "Vorkath's Truth"
+  },
+  "desc": {
+    "zh_TW": "放過他，還是不？",
+    "en": "Spare him, or not?"
+  },
+  "text": {
+    "zh_TW": "王冠滾到一邊。",
+    "en": "The crown rolls away."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c7_vorkath"
+    }
+  ]
+}

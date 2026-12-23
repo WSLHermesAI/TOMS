@@ -64,6 +64,7 @@ struct sBattleSystemData {
     toms::cTimerQueue& m_oTimers;
     std::mt19937& m_oShakeRng;
     toms::cGameArt& m_oArt;
+    toms::cActorCast& m_oCast;
     toms::cTitleScreen& m_oTitle;
     const std::shared_ptr<toms::res::cAnimRes>& m_spBackdrop;
     toms::sSpriteSheet& m_oSprites;
@@ -272,6 +273,26 @@ public:
     // upright, parallel to the screen (facing the camera). Column 2 is the plane's normal.
     glm::mat4 f_Battle3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::vec3& l_v3At, float l_fMetresPerPx) const;
     void f_DrawBattle3DFighter(int l_iWho);
+    // The 3D fighters (docs/engine/29_3D_HERO.md §4; battle_system_actors.cpp): one whose files are there takes the 2D view's place
+    const toms::sActorDef* f_ActorDefOf(int l_iWho) const;   // whom data/actors3d.json gives it now; null: 2D
+    toms::cActor3D* f_ActorOf(int l_iWho) const;             // the one playing; null: 2D
+    bool f_ActorChanged(int l_iWho) const;
+    std::unique_ptr<toms::cFighterView> f_MakeActorView(int l_iWho);
+    void f_StandActor(int l_iWho, toms::cActor3D& l_oA) const;
+    void f_DrawActor(int l_iWho);
+    void f_OnActorCue(int l_iWho, const toms::sActorCue& l_oC);
+    int f_HeroHitDelayMs(const std::string& l_strClip) const;
+    void f_HeroClipStarted();
+    void f_PlayReleaseFx(const std::string& l_strFx);
+    void f_StepBeatActor();
+    int f_ClipDt(int l_iWho, int l_iDtMs) const;             // the time its clip moves on: a 3D one's goes on through a beat and an introduction
+    std::string f_BeatClip(const toms::cActor3D& l_oA) const;
+    bool f_BeatClipOn(int l_iFoe, std::string& l_strClip);
+    bool f_PlayActorFx(const std::string& l_strEffect, int l_iWho);
+    void f_StartWorldFx(const std::string& l_strEffect, int l_iWho, toms::sFxPlace l_oP);
+    void f_FollowActorFx(toms::sFxPlace& l_oP, int l_iWho) const;
+    void f_DrawWorldFx(toms::fx::cEffectInstance& l_oFx, const toms::sFxPlace& l_oP);
+    bool f_ActorOnScreen(int l_iWho, bool l_bWeapon, glm::vec2& l_v2Out) const;
     glm::vec3 f_Battle3DHeroFeet() const;
     // A stage point in design pixels (ok = in front of the camera); pxPerMetre: how big a metre is there.
     glm::vec2 f_Battle3DToDesign(const glm::vec3& l_v3P, bool& l_bOk, float* l_pPxPerMetre = nullptr) const;
@@ -412,12 +433,13 @@ public:
     // The attack track's hint (the owner 2026-10-24: the timing was hard): a point's window entered, or a point hit.
     void f_ComboHint(int l_iPoint, bool l_bHit);
     glm::vec4 f_FighterBox(int l_iWho) const;
+    bool f_FightersIn3D() const;   // the hero and the first monster are 3D figures, face to face (a test asks; docs/engine/29 §4)
     void f_UpdateBattleFx(int l_iDtMs);
     std::vector<std::string> f_CombatParts(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty) const;
     int f_FoeMoveMp(int l_iFoe, const std::string& l_strMove) const;
     void f_InitFoeMp(sBattleFoe& l_oF) const;
     void f_StartAttackPause(bool l_bHero);
-    void f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle);
+    void f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle, int l_iDelayMs = -1);   // -1: battle.json's hit_number_delay_ms
     const toms::sTutorialStep* f_TutorialStepNow() const;
     void f_TutorialGoTo(int l_iStep);
     void f_TutorialEvent(const std::string& l_strType, int l_iWho, const std::string& l_strDetail);

@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c5_pip_uniform",
+  "kind": "comic",
+  "categories": [
+    "side",
+    "pip"
+  ],
+  "title": {
+    "zh_TW": "九成新的制服",
+    "en": "A Barely Worn Uniform"
+  },
+  "desc": {
+    "zh_TW": "粉紅色的。",
+    "en": "It's pink."
+  },
+  "text": {
+    "zh_TW": "客人！",
+    "en": "Customer!"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c5_pip_uniform"
+    }
+  ]
+}

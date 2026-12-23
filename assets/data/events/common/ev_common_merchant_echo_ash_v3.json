@@ -1,0 +1,17 @@
+{
+  "eventId": "ev_common_merchant_echo_ash_v3",
+  "kind": "merchant_echo",
+  "categories": [],
+  "title": {
+    "zh_TW": "灰燼裡的價錢",
+    "en": "Prices in Ash"
+  },
+  "desc": {
+    "zh_TW": "殘影用沒有人再用的錢幣開價。",
+    "en": "The echo names its prices in coins no one uses any more."
+  },
+  "text": {
+    "zh_TW": "殘影開的價，是一百年沒有鑄造過的錢幣。你只能用身上有的付。",
+    "en": "The echo names its prices in coins that have not been minted for a hundred years. You pay in what you have."
+  }
+}

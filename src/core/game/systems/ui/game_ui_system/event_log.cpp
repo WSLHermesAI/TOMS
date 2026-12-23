@@ -1,6 +1,7 @@
 // event_log.cpp -- the Events tab's list, part of cGameUi (game_ui_system.h): the chapter, the missions, the events, and how they connect.
 #include "game_ui_system.h"
 
+#include "event_files.h"
 #include "field_keys.h"
 #include "floor_rules.h"
 #include "floor_table.h"
@@ -226,46 +227,41 @@ std::vector<std::string> toms::cGameUi::f_ConnectedEvents(const std::string& l_s
 }
 
 void toms::cGameUi::f_LoadEventDefs() {
-    const std::string l_strDir = m_oArt.f_PathOf(toms::key::g_pszFolderEvents) + "/";
     // kinds.json (written by the event editor's Kinds tab): "inLog": false keeps a kind out of the log.
     std::map<std::string, bool> l_mapKindInLog;
     nlohmann::json l_jKinds = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataEventKinds));
     if (l_jKinds.is_object())
         for (auto& [l_strK, l_jV] : l_jKinds.items())
             if (l_jV.is_object() && l_jV.contains(toms::field::g_pszInLog)) l_mapKindInLog[l_strK] = l_jV.value(toms::field::g_pszInLog, true);
-    std::vector<std::string> l_vPoolNames = toms::f_VfsListDir(l_strDir);
-    std::sort(l_vPoolNames.begin(), l_vPoolNames.end());   // pool order = file-name order (the NPC topic menu's order)
-    std::vector<nlohmann::json> l_vPoolEvents;
-    for (const std::string& l_strName : l_vPoolNames) {
-        if (l_strName.rfind(toms::key_prefix::g_pszPool, 0) != 0 || l_strName.size() < 5 || l_strName.compare(l_strName.size() - 5, 5, ".json") != 0) continue;
-        nlohmann::json l_jPool = f_ReadJsonFile(l_strDir + l_strName);
-        if (!l_jPool.contains(toms::field::g_pszEvents) || !l_jPool[toms::field::g_pszEvents].is_array()) continue;
-        l_vPoolEvents.push_back(l_jPool[toms::field::g_pszEvents]);
-        for (const auto& l_jE : l_jPool[toms::field::g_pszEvents]) {
-            const std::string l_strId = l_jE.value(toms::field::g_pszEventId, std::string());
-            if (l_strId.empty()) continue;
-            sEventDef l_oD;
-            l_oD.m_strKind = l_jE.value(toms::field::g_pszKind, std::string());
-            l_oD.m_strTitleKey = l_jE.value(toms::field::g_pszTitle, l_strId + ".title");
-            l_oD.m_strDescKey = l_jE.value(toms::field::g_pszDesc, l_strId + ".desc");
-            if (l_jE.contains(toms::field::g_pszNext) && l_jE[toms::field::g_pszNext].is_array())
-                for (const auto& l_jN : l_jE[toms::field::g_pszNext]) if (l_jN.is_string()) l_oD.m_vNext.push_back(l_jN.get<std::string>());
-            if (l_jE.contains(toms::field::g_pszRequires)) l_oD.m_jRequires = l_jE[toms::field::g_pszRequires];
-            if (l_jE.contains(toms::field::g_pszActions) && l_jE[toms::field::g_pszActions].is_array()) l_oD.m_jActions = l_jE[toms::field::g_pszActions];
-            if (l_jE.contains(toms::field::g_pszTrigger) && l_jE[toms::field::g_pszTrigger].is_object()) {
-                l_oD.m_strTrigger = l_jE[toms::field::g_pszTrigger].value(toms::field::g_pszOn, std::string(toms::event_trigger::g_pszStep));
-                l_oD.m_strTriggerVar = l_jE[toms::field::g_pszTrigger].value(toms::field::g_pszVar, std::string());
-            }
-            l_oD.m_bOnce = l_jE.value(toms::field::g_pszOnce, true);
-            l_oD.m_iMaxTimes = std::max(0, l_jE.value(toms::field::g_pszMaxTimes, 0));
-            l_oD.m_strTextKey = l_jE.value(toms::field::g_pszText, l_strId + ".text");
-            auto l_itK = l_mapKindInLog.find(l_oD.m_strKind);
-            l_oD.m_bInLog = l_jE.value(toms::field::g_pszInLog, l_itK == l_mapKindInLog.end() ? true : l_itK->second);
-            m_oData.m_mapEventDefs[l_strId] = l_oD;
+    toms::cEventFiles l_oFiles;   // one file an event, its words in it
+    l_oFiles.f_Load(m_oArt.f_PathOf(toms::key::g_pszFolderEvents), m_oArt.f_PathOf(toms::key::g_pszDataEventCategories));
+    for (const std::string& l_strP : l_oFiles.f_Problems()) fprintf(stderr, "[assets] event file: %s\n", l_strP.c_str());
+    for (const auto& [l_strKey, l_jWords] : l_oFiles.f_Words()) m_oLocale.f_AddText(l_strKey, l_jWords);
+    for (const toms::sEventFile& l_oFile : l_oFiles.f_All()) {
+        const nlohmann::json& l_jE = l_oFile.m_jRec;
+        const std::string& l_strId = l_oFile.m_strId;
+        sEventDef l_oD;
+        l_oD.m_strKind = l_jE.value(toms::field::g_pszKind, std::string());
+        l_oD.m_strTitleKey = l_jE.value(toms::field::g_pszTitle, l_strId + ".title");
+        l_oD.m_strDescKey = l_jE.value(toms::field::g_pszDesc, l_strId + ".desc");
+        if (l_jE.contains(toms::field::g_pszNext) && l_jE[toms::field::g_pszNext].is_array())
+            for (const auto& l_jN : l_jE[toms::field::g_pszNext]) if (l_jN.is_string()) l_oD.m_vNext.push_back(l_jN.get<std::string>());
+        if (l_jE.contains(toms::field::g_pszRequires)) l_oD.m_jRequires = l_jE[toms::field::g_pszRequires];
+        if (l_jE.contains(toms::field::g_pszActions) && l_jE[toms::field::g_pszActions].is_array()) l_oD.m_jActions = l_jE[toms::field::g_pszActions];
+        if (l_jE.contains(toms::field::g_pszTrigger) && l_jE[toms::field::g_pszTrigger].is_object()) {
+            l_oD.m_strTrigger = l_jE[toms::field::g_pszTrigger].value(toms::field::g_pszOn, std::string(toms::event_trigger::g_pszStep));
+            l_oD.m_strTriggerVar = l_jE[toms::field::g_pszTrigger].value(toms::field::g_pszVar, std::string());
         }
+        l_oD.m_bOnce = l_jE.value(toms::field::g_pszOnce, true);
+        l_oD.m_iMaxTimes = std::max(0, l_jE.value(toms::field::g_pszMaxTimes, 0));
+        l_oD.m_strTextKey = l_jE.value(toms::field::g_pszText, l_strId + ".text");
+        l_oD.m_oPickup = toms::f_EventPickup(l_jE);
+        auto l_itK = l_mapKindInLog.find(l_oD.m_strKind);
+        l_oD.m_bInLog = l_jE.value(toms::field::g_pszInLog, l_itK == l_mapKindInLog.end() ? true : l_itK->second);
+        m_oData.m_mapEventDefs[l_strId] = l_oD;
     }
     // The events bound to NPCs (trigger "talk"), in menu order (docs/gameplay/event_editor/08_NPC_DIALOGUE.md).
-    m_oData.m_mapNpcTopics = toms::talk::f_CollectTopics(l_vPoolEvents);
+    m_oData.m_mapNpcTopics = toms::talk::f_CollectTopics({l_oFiles.f_Records()});
     // The chapters' story events (beats of kind "event"): a chapter's connected events in the log.
     const std::string l_strChDir = m_oArt.f_PathOf(toms::key::g_pszFolderChapters) + "/";
     for (const std::string& l_strName : toms::f_VfsListDir(l_strChDir)) {
@@ -276,5 +272,5 @@ void toms::cGameUi::f_LoadEventDefs() {
         for (const auto& l_jB : l_jCh[toms::field::g_pszBeats])
             if (l_jB.value(toms::field::g_pszKind, std::string()) == toms::story_beat::g_pszEvent && l_jB.contains(toms::field::g_pszEventId)) m_oData.m_mapChapterEvents[l_strId].push_back(l_jB.value(toms::field::g_pszEventId, std::string()));
     }
-    fprintf(stderr, "[assets] events: %zu in the pools, %zu chapters with story events\n", m_oData.m_mapEventDefs.size(), m_oData.m_mapChapterEvents.size());
+    fprintf(stderr, "[assets] events: %zu files, %zu chapters with story events\n", m_oData.m_mapEventDefs.size(), m_oData.m_mapChapterEvents.size());
 }

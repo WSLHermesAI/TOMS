@@ -19,7 +19,6 @@
     "a": "item:gem_atk",
     "d": "item:potion_blue",
     "h": "item:potion_red",
-    "I": "event:ev_gate_quartermaster_cache",
     "J": "event:ev_common_relic_chipped_blade",
     "Y": "key:yellow",
     "y": "door:yellow",
@@ -30,7 +29,7 @@
   "tiles": [
     "#############################",
     "#..#........#..............##",
-    "#..#.I..J..a#.a..d..d..h..h##",
+    "#..#....J..a#.a..d..d..h..h##",
     "#..####..#..#..####..#..#####",
     "#.....#..#...A.#...........##",
     "#.....#..#.A...#...........##",
@@ -72,9 +71,6 @@
   "objects": {
     "2,2": {
       "uid": "o1"
-    },
-    "5,2": {
-      "uid": "o2"
     },
     "8,2": {
       "uid": "o3"

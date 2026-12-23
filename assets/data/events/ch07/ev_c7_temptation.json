@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c7_temptation",
+  "kind": "choice",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "最後的誘惑",
+    "en": "The Last Temptation"
+  },
+  "desc": {
+    "zh_TW": "它用媽媽的聲音說話。",
+    "en": "It speaks in your mother's voice."
+  },
+  "text": {
+    "zh_TW": "里歐。",
+    "en": "Leo."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c7_temptation"
+    }
+  ]
+}

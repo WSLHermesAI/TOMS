@@ -36,10 +36,8 @@
   },
   "events": [
     "ev_common_relic_road",
-    "ev_gate_forge_slag",
     "ev_common_merchant_echo_ash",
-    "ev_common_cache_rat_nest",
-    "ev_gate_old_banner"
+    "ev_common_cache_rat_nest"
   ],
   "sideStoryHooks": [],
   "story": {

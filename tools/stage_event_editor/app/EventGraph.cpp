@@ -106,7 +106,7 @@ QString cLogicGraph::f_TrigSub(const Json& l_jE) const {
     if (l_strOn == "chain") return tr("from a link");
     QString l_oS = tr("on step");
     QStringList l_oFl;
-    for (const Json* l_pF : m_oP.f_FloorsOf(f_Str(l_jE, "id"))) l_oFl << f_Q(f_Str(*l_pF, "id"));
+    for (const std::string& l_strP : m_oP.f_PlacesOf(f_Str(l_jE, "id"))) l_oFl << f_Q(l_strP);
     if (!l_oFl.isEmpty()) l_oS += QStringLiteral(" · ") + l_oFl.join(QLatin1Char(' '));
     return l_oS;
 }

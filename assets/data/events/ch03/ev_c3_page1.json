@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c3_page1",
+  "kind": "quest",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "名冊第一頁",
+    "en": "Ledger, Page One"
+  },
+  "desc": {
+    "zh_TW": "「村名：橡木村。」",
+    "en": "\"Village: Oakhollow.\""
+  },
+  "text": {
+    "zh_TW": "燒剩的紙……",
+    "en": "A burnt sheet..."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c3_page1"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ inline constexpr const char g_pszAtlasFx[]              = "atlas.fx";           
 inline constexpr const char g_pszAtlasGame[]            = "atlas.game";              // atlas atlas/game.atlas
 inline constexpr const char g_pszBalanceAdjustable[]    = "balance.adjustable";      // file ../../docs/gameplay/balance/adjustableParameters.json
 inline constexpr const char g_pszDataActives[]          = "data.actives";            // json ../data/actives.json
+inline constexpr const char g_pszDataActors3d[]         = "data.actors3d";           // json ../data/actors3d.json
 inline constexpr const char g_pszDataAutoplay[]         = "data.autoplay";           // json ../data/autoplay.json
 inline constexpr const char g_pszDataBattle[]           = "data.battle";             // json ../data/battle.json
 inline constexpr const char g_pszDataCharacterFit[]     = "data.character_fit";      // json ../data/character_fit.json
@@ -26,6 +27,7 @@ inline constexpr const char g_pszDataCircleSymbols[]    = "data.circle_symbols";
 inline constexpr const char g_pszDataDebug[]            = "data.debug";              // json ../data/debug.json
 inline constexpr const char g_pszDataDungeon[]          = "data.dungeon";            // json ../data/dungeon.json
 inline constexpr const char g_pszDataEnemies[]          = "data.enemies";            // json ../data/enemies.json
+inline constexpr const char g_pszDataEventCategories[]  = "data.event_categories";   // json ../data/events/categories.json
 inline constexpr const char g_pszDataEventKinds[]       = "data.event_kinds";        // json ../data/events/kinds.json
 inline constexpr const char g_pszDataFootprints[]       = "data.footprints";         // json ../data/footprints.json
 inline constexpr const char g_pszDataForge[]            = "data.forge";              // json ../data/forge.json
@@ -140,6 +142,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszAtlasGame,
     g_pszBalanceAdjustable,
     g_pszDataActives,
+    g_pszDataActors3d,
     g_pszDataAutoplay,
     g_pszDataBattle,
     g_pszDataCharacterFit,
@@ -148,6 +151,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataDebug,
     g_pszDataDungeon,
     g_pszDataEnemies,
+    g_pszDataEventCategories,
     g_pszDataEventKinds,
     g_pszDataFootprints,
     g_pszDataForge,

@@ -111,6 +111,8 @@ void cGameSession::f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uD
     l_oG.f_Draw();   // the world -> BgfxRenderer::end(): views kViewClear + kViewGame
     {
         toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageSprites);
+        if (l_oBattle.m_bShown) m_upBattleStage->f_DrawFigures(m_pRenderer->f_WorldModels());   // the 3D fighters
+        if (l_oWalk.m_bShown) m_upWalkStage->f_DrawFigures(m_pRenderer->f_WorldModels());
         if (l_oBattle.m_bShown) m_upBattleStage->f_DrawSprites(m_pRenderer->f_WorldGroups());   // the fighters' sprites, in the 3D scene
         if (l_oWalk.m_bShown) m_upWalkStage->f_DrawSprites(m_pRenderer->f_WorldGroups());       // the map's sprites, standing on the floor
     }

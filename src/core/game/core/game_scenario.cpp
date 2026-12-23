@@ -4,6 +4,7 @@
 //
 // A scenario never writes a save: its run has no slot (newGame(-1)), and a save it starts from is read from the
 // scenario's folder, never from the player's save folder.
+#include "actor_cast.h"
 #include "arena_state.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "game.h"
@@ -100,6 +101,7 @@ void cGame::f_ScenarioSettings(const nlohmann::json& l_jSc, const std::string& l
     if (l_jSc.contains(toms::field::g_pszViewMode))
         m_oWalkView.f_SetFirstPerson(l_jSc.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);   // (docs/gameplay/29)
     m_oScenario.m_fScenarioBattleSpeed = std::max(0.1f, l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszSpeed, 1.0f));
+    if (l_jSc.value(toms::field::g_pszActors3d, false)) m_oCast.f_SetAllowed(true);   // the 3D hero and monsters (docs/engine/29 §4)
     if (l_jSc.value(toms::field::g_pszBattle3d, false)) m_oBView.m_bBattle3DAllowed = true;   // the battle on its 3D stage (docs/gameplay/21), as in normal play
     const nlohmann::json l_jTest = l_jSc.value(toms::field::g_pszTest, nlohmann::json::object());
     m_oScenario.m_iScenarioTestFrames = l_jTest.value(toms::field::g_pszFrames, 0);

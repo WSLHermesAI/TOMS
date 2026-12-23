@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c1_hungry_soldier",
+  "kind": "choice",
+  "categories": [
+    "side",
+    "soldier"
+  ],
+  "title": {
+    "zh_TW": "飢餓的士兵",
+    "en": "The Hungry Soldier"
+  },
+  "desc": {
+    "zh_TW": "一個被抓來當兵的灰面具少年。",
+    "en": "A grey-mask boy who was made to join."
+  },
+  "text": {
+    "zh_TW": "別殺我……",
+    "en": "Don't kill me..."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_soldier"
+    }
+  ]
+}

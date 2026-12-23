@@ -33,8 +33,6 @@
     ]
   },
   "events": [
-    "ev_village_chapel_dust",
-    "ev_village_old_plough",
     "ev_common_rescue_lost_soldier"
   ],
   "sideStoryHooks": [],

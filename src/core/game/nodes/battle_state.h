@@ -13,6 +13,7 @@
 #include "special_moves.h"   // toms::sSpecialMove, sShowBeat
 #include "magic_book.h"      // toms::sSpellDef, sMagicResist (docs/gameplay/33)
 #include "particle_fx.h"     // toms::fx::cEffectInstance
+#include "fx_place.h"        // toms::sFxPlace: an effect of a 3D fighter
 #include "tween.h"           // toms::cTween
 
 #include <cstdint>
@@ -63,7 +64,7 @@ struct sBattleFoe : public toms::sFoeClock {
     // (f_PlayBattleFx with it: its power-up, charge and release, its cast, its look's) and its sounds (f_PlayFoeSound).
     // When it falls each is checked (f_FoeEffectsOnDeath, battle.json "onFoeDeath"): stopped at once, faded, or kept
     // playing to its end. (Its animation is its rig's: it plays "die".)
-    struct sOwnedFx { std::string m_strName; toms::fx::cEffectInstance m_oFx; };
+    struct sOwnedFx { std::string m_strName; toms::fx::cEffectInstance m_oFx; toms::sFxPlace m_oPlace; };
     struct sOwnedSound { uint32_t m_uId = 0; std::string m_strKey; };
     std::vector<sOwnedFx> m_vFx;
     std::vector<sOwnedSound> m_vSounds;

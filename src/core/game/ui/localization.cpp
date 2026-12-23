@@ -94,6 +94,12 @@ bool cLocale::f_LoadFromJson(const nlohmann::json& l_jJ) {
     return l_bOk;
 }
 
+void cLocale::f_AddText(const std::string& l_strKey, const nlohmann::json& l_jWords) {
+    if (!l_jWords.is_object()) return;
+    for (auto& [l_strCode, l_jText] : l_jWords.items())
+        if (l_jText.is_string()) m_mapStrings[l_strKey][l_strCode] = l_jText.get<std::string>();
+}
+
 bool cLocale::f_LoadFromFile(const std::string& l_strPath) {
     std::string l_strBuf;
     if (!toms::f_VfsReadAll(l_strPath, l_strBuf)) { fprintf(stderr, "[locale] cannot open %s (using built-in strings)\n", l_strPath.c_str()); return false; }

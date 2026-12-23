@@ -1,0 +1,79 @@
+{
+ "_comment": [
+  "The 3D fighters (docs/engine/29_3D_HERO.md §4; src/core/game/systems/actors/actor_book.h lists every field).",
+  "Edit it with the actor editor (Editor/ActorEditor.cmd): it plays each clip with its weapon, arrow and effects as the game does.",
+  "hero: by the weapon worn, the actor in the battle and the one walking the floors; a weapon without one is drawn in 2D."
+ ],
+ "hero": {
+  "sword": {"battle": "hero_sword", "walk": "hero_sword_walk"},
+  "memory_blade": {"battle": "hero_sword", "walk": "hero_sword_walk"},
+  "greatsword": {"battle": "hero_sword", "walk": "hero_sword_walk"},
+  "qingxiao_blade": {"battle": "hero_sword", "walk": "hero_sword_walk"},
+  "wand": {"battle": "hero_staff", "walk": "hero_staff_walk"},
+  "staff": {"battle": "hero_staff", "walk": "hero_staff_walk"},
+  "bow": {"battle": "hero_bow", "walk": "hero_bow_walk"},
+  "long_bow": {"battle": "hero_bow", "walk": "hero_bow_walk"}
+ },
+ "monsters": {"thicketoad": "thicketoad"},
+ "actors": {
+  "hero": {
+   "model": "actors3d/hero_battle.glb",
+   "fxAt": "aim",
+   "blendMs": 110,
+   "loops": ["idle", "charge", "walk", "run"],
+   "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt"},
+   "hitMs": {"attack": 180, "attack_big": 620}
+  },
+  "hero_sword": {
+   "base": "hero",
+   "clips": "actors3d/hero_sword_clips.glb",
+   "fxAt": "weapon",
+   "attach": [{"name": "weapon", "model": "actors3d/weapon_sword.glb", "bone": "hand_r"}],
+   "stepM": {"attack": 1.3, "attack_big": 2.0},
+   "events": {
+    "attack": [{"ms": 130, "do": "fx", "name": "@release", "on": "weapon", "follow": true, "at": [0, 0.36, 0]}],
+    "attack_big": [{"ms": 600, "do": "fx", "name": "@release", "on": "weapon", "at": [0, 0.36, 0]}]
+   }
+  },
+  "hero_staff": {
+   "base": "hero",
+   "clips": "actors3d/hero_staff_clips.glb",
+   "fxAt": "weapon",
+   "attach": [{"name": "weapon", "model": "actors3d/weapon_staff.glb", "bone": "hand_r"}],
+   "hitMs": {"attack": 260, "attack_big": 920},
+   "events": {
+    "attack": [{"ms": 230, "do": "fx", "name": "@release", "on": "weapon", "follow": true, "at": [0, 0.47, 0]}],
+    "attack_big": [{"ms": 900, "do": "fx", "name": "@release", "on": "weapon", "follow": true, "at": [0, 0.47, 0]}]
+   }
+  },
+  "hero_bow": {
+   "base": "hero",
+   "clips": "actors3d/hero_bow_clips.glb",
+   "fxAt": "weapon",
+   "attach": [{"name": "weapon", "model": "actors3d/weapon_bow.glb", "clips": "actors3d/weapon_bow_clips.glb", "bone": "hand_l"}],
+   "hitMs": {"attack": 280, "attack_big": 1040},
+   "events": {
+    "charge": [{"ms": 200, "do": "nock"}],
+    "attack": [{"ms": 0, "do": "nock"}, {"ms": 100, "do": "release"}, {"ms": 100, "do": "fx", "name": "@release", "on": "weapon"}],
+    "attack_big": [{"ms": 190, "do": "nock"}, {"ms": 867, "do": "release"}, {"ms": 867, "do": "fx", "name": "@release", "on": "weapon"}],
+    "miss": [{"ms": 0, "do": "nock"}, {"ms": 100, "do": "release"}]
+   },
+   "shot": {"model": "actors3d/arrow.glb", "on": "weapon:string", "toward": "weapon:bow", "flightMs": 180, "arc": 0.12}
+  },
+  "hero_sword_walk": {"base": "hero_sword", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_staff_walk": {"base": "hero_staff", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_bow_walk": {"base": "hero_bow", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "thicketoad": {
+   "model": "actors3d/thicketoad.glb",
+   "clips": "actors3d/thicketoad_clips.glb",
+   "fxAt": "aim",
+   "blendMs": 120,
+   "fadeMs": 700,
+   "loops": ["idle", "charge"],
+   "aliases": {"parry": "hurt", "broken": "hurt"},
+   "hitMs": {"attack": 320, "attack_lunge": 520, "attack_sweep_low": 420, "attack_sweep_high": 420, "attack_slam": 540, "attack_cast": 620},
+   "stepM": {"attack": 1.2, "attack_lunge": 1.8, "attack_sweep_low": 1.4, "attack_sweep_high": 1.4, "attack_slam": 1.6},
+   "events": {}
+  }
+ }
+}

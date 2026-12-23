@@ -65,6 +65,7 @@ void toms::cBattleSystem::f_StepAttackMoment(int l_iDtMs) {
     const int l_iFoe = m_oAttackMoment.f_State().m_iFoe;
     const bool l_bGone = !m_oCs.m_bActive || l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size();
     m_oAttackMoment.f_Step(l_iDtMs, l_bGone, !l_bGone && m_oCs.m_vFoes[(size_t)l_iFoe].f_Down());
+    f_StepBeatActor();   // (a 3D monster's clip, started for its blow)
 }
 
 void toms::cBattleSystem::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) {

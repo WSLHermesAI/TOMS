@@ -1,0 +1,35 @@
+{
+  "eventId": "ev_c6_mirror_whole",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "liora"
+  ],
+  "title": {
+    "zh_TW": "完整的鏡子",
+    "en": "The Whole Mirror"
+  },
+  "desc": {
+    "zh_TW": "莉歐拉的真相。",
+    "en": "Liora's truth."
+  },
+  "text": {
+    "zh_TW": "鏡子完整了。",
+    "en": "The mirror is whole."
+  },
+  "trigger": {
+    "on": "varChanged",
+    "var": "mirror_shards"
+  },
+  "requires": {
+    "type": "varAtLeast",
+    "var": "mirror_shards",
+    "value": 3
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_mirror_whole"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c5_captain",
+  "kind": "choice",
+  "categories": [
+    "main",
+    "clerk"
+  ],
+  "title": {
+    "zh_TW": "收集者的隊長",
+    "en": "The Collectors' Captain"
+  },
+  "desc": {
+    "zh_TW": "書記的供詞能派上用場嗎？",
+    "en": "Will the clerk's confession help?"
+  },
+  "text": {
+    "zh_TW": "放下武器，小鬼。",
+    "en": "Drop your weapon, brat."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c5_captain"
+    }
+  ]
+}

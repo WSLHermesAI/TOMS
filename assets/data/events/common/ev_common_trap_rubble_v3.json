@@ -1,0 +1,20 @@
+{
+  "eventId": "ev_common_trap_rubble_v3",
+  "kind": "trap",
+  "categories": [],
+  "title": {
+    "zh_TW": "鬆動的天花板",
+    "en": "Loose Ceiling"
+  },
+  "desc": {
+    "zh_TW": "碎石從快要塌下來的天花板落下。",
+    "en": "Pebbles trickle from a ceiling that is ready to come down."
+  },
+  "text": {
+    "zh_TW": "碎石從上面落下。這裡的天花板，只差一個腳步聲就會塌。",
+    "en": "Pebbles trickle down from above. The ceiling here is one footstep from coming down."
+  },
+  "pickup": {
+    "hp": -8
+  }
+}

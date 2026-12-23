@@ -137,6 +137,7 @@ public:
     void f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts);
     void f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes);
     void f_SetBattle3DAllowed(bool l_bAllowed);
+    void f_SetActors3D(bool l_bAllowed, bool l_bWaitForFiles);   // the 3D hero and monsters (docs/engine/29 §4)
     const nlohmann::json* f_Battle3DStage() const;
     nlohmann::json f_Battle3DStageForFloor() const;
     std::vector<sBattle3DLight> f_Battle3DLights() const;

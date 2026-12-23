@@ -12,6 +12,7 @@
 //   * the stage editor's per-object settings and the types' looks: on an object's cell, sprites in the atlas, clips that
 //     exist, tints, linked events that exist.
 // Run in assets/ (tests/CMakeLists.txt).
+#include "event_files.h"
 #include "condition.h"
 #include "run_state.h"
 #include "save_system.h"
@@ -323,14 +324,11 @@ void f_TestData() {
     if (l_jStats.contains("attributes")) for (const auto& l_jA : l_jStats["attributes"]) l_oCat.m_setStats.insert(l_jA.value("id", std::string()));
     CHECK(l_oCat.m_setStats.count("str"), "STR is an attribute addStat can raise");
 
-    std::vector<json> l_vPools;
+    toms::cEventFiles l_oEvFiles;
+    l_oEvFiles.f_Load("data/events", "data/events/categories.json");
+    const std::vector<json> l_vPools{l_oEvFiles.f_Records()};
     std::map<std::string, json> l_mapEvents;
-    for (const std::string& l_strN : f_JsonFiles("data/events/"))
-        if (l_strN.rfind("pool_", 0) == 0) {
-            const json l_jP = f_ReadJson("data/events/" + l_strN);
-            l_vPools.push_back(l_jP.value("events", json::array()));
-            for (const auto& l_jE : l_vPools.back()) { l_mapEvents[l_jE.value("eventId", std::string())] = l_jE; l_oCat.m_setEvents.insert(l_jE.value("eventId", std::string())); }
-        }
+    for (const toms::sEventFile& l_oE : l_oEvFiles.f_All()) { l_mapEvents[l_oE.m_strId] = l_oE.m_jRec; l_oCat.m_setEvents.insert(l_oE.m_strId); }
     for (const auto& [l_strId, l_jE] : l_mapEvents)
         for (const std::string& l_strP : toms::story::f_CheckActions(l_jE.value("actions", json()), l_oCat, l_strId)) CHECK(false, "%s", l_strP.c_str());
 
@@ -487,8 +485,9 @@ void f_TestObjects() {
     }
     CHECK(l_setSprites.count("slime") && l_setSprites.count("npc_king"), "the atlas's sprite names are read (%zu)", l_setSprites.size());
     std::set<std::string> l_setEvents;
-    for (const std::string& l_strN : f_JsonFiles("data/events/"))
-        if (l_strN.rfind("pool_", 0) == 0) for (const auto& l_jE : f_ReadJson("data/events/" + l_strN).value("events", json::array())) l_setEvents.insert(l_jE.value("eventId", std::string()));
+    toms::cEventFiles l_oEvFiles;
+    l_oEvFiles.f_Load("data/events", "data/events/categories.json");
+    for (const toms::sEventFile& l_oE : l_oEvFiles.f_All()) l_setEvents.insert(l_oE.m_strId);
     std::map<std::string, std::set<std::string>> l_mapClips;   // anim file -> its clip names
     auto l_fnClipOk = [&](const std::string& l_strRef) {
         const size_t l_nH = l_strRef.find('#'); if (l_nH == std::string::npos) return false;

@@ -2,7 +2,7 @@
 # bgfx (toms_bgfx: GltfRenderer, the bgfx host, ImGui), the loader in toms_core (gltf_model.*).
 # Desktop, and the web (tools\build_gltf_web.cmd: WebGL2, single-threaded). The test models it is checked with
 # live in tests/gltf/ (make_test_models.py).
-add_executable(gltf_viewer main.cpp make_test_models.py fetch_samples.py)
+add_executable(gltf_viewer main.cpp extra_models.h extra_models.cpp make_test_models.py fetch_samples.py)
 toms_target_defaults(gltf_viewer)
 target_link_libraries(gltf_viewer PRIVATE toms_core toms_physics toms_bgfx bgfx bx ${TOMS_SDL3_TARGET})
 if(WIN32)

@@ -2,6 +2,7 @@
 // shipped data (tools/make_weapon_unlocks.py): each store.json "build" names a kept item and a real monster, one
 // "monsterDied" event gives it ("unlockWeapon"), and that event is linked from that monster on its floor. Runs from
 // assets/. Exits 0 on success.
+#include "event_files.h"
 #include "store_build.h"
 
 #include <json.hpp>
@@ -61,8 +62,10 @@ int main() {
 
     // ---- the shipped data ----
     const nlohmann::json l_jStore = f_ReadJson("data/store.json"), l_jItems = f_ReadJson("data/items.json"), l_jEnemies = f_ReadJson("data/enemies.json");
-    const nlohmann::json l_jPool = f_ReadJson("data/events/pool_weapon_unlocks.json"), l_jIndex = f_ReadJson("data/events/floor_index.json");
-    CHECK(l_jStore.is_object() && l_jItems.is_object() && l_jEnemies.is_object() && l_jPool.is_object() && l_jIndex.is_object(), "the data files read");
+    toms::cEventFiles l_oEvFiles;
+    CHECK(l_oEvFiles.f_Load("data/events", "data/events/categories.json"), "the event files read");
+    const nlohmann::json l_jIndex = f_ReadJson("data/events/floor_index.json");
+    CHECK(l_jStore.is_object() && l_jItems.is_object() && l_jEnemies.is_object() && l_jIndex.is_object(), "the data files read");
     int l_iBuilds = 0;
     if (l_jStore.is_object())
         for (const nlohmann::json& l_jE : l_jStore["items"]) {
@@ -84,9 +87,9 @@ int main() {
             }
             for (const auto& [l_strItem, l_iN] : l_oS.m_vOwnedGives) CHECK(l_jItems.contains(l_strItem), l_strW + ": ownedGives " + l_strItem + " is an item");
             std::string l_strEvent;
-            for (const nlohmann::json& l_jEv : l_jPool["events"])
-                for (const nlohmann::json& l_jA : l_jEv["actions"])
-                    if (l_jA.value("type", std::string()) == "unlockWeapon" && l_jA.value("weapon", std::string()) == l_strW) l_strEvent = l_jEv.value("eventId", std::string());
+            for (const toms::sEventFile& l_oEv : l_oEvFiles.f_All())
+                for (const nlohmann::json& l_jA : l_oEv.m_jRec.value("actions", nlohmann::json::array()))
+                    if (l_jA.value("type", std::string()) == "unlockWeapon" && l_jA.value("weapon", std::string()) == l_strW) l_strEvent = l_oEv.m_strId;
             CHECK(!l_strEvent.empty(), l_strW + ": an unlockWeapon event");
             const nlohmann::json l_jFloor = l_jIndex["floors"].contains(l_oS.m_strFloor) ? f_ReadJson("data/" + l_jIndex["floors"][l_oS.m_strFloor].value("map", std::string())) : nlohmann::json();
             bool l_bLinked = false;

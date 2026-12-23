@@ -7,8 +7,9 @@ several directions, assembled in the anim editor). 3D may be tried later, so the
 switches between 2D and 3D for the player and the monsters, with little code to change. Also: capturing pictures must
 not flash windows on the desktop; the game records its frames to a folder and they are merged into a GIF.
 
-**The 3D fighter view is postponed** (the owner, 2026-11-14): fighters stay 2D (on the 3D stage, lit as 3D objects,
-docs/gameplay/21); a look set to `"3d"` keeps falling back to 2D.
+**The 3D fighter view is built** (2026-12-23): the hero with a sword, a bow or a staff, and the Thicketoad. It is switched by
+`assets/data/actors3d.json`, not by `"render"`: a fighter listed there is 3D on the 3D stage, every other one stays 2D. Its
+document: [engine/29](../engine/29_3D_HERO.md).
 
 ## 1. The interface: FighterView
 
@@ -29,7 +30,7 @@ own `<state>_<enemy id>`, and the weapon's or look's renamed clips.
 | View | Draws | Status |
 |---|---|---|
 | `AnimFighterView` | 2D: a character clip and a held clip at its hand, from .anim files (the anim editor's) | built; the player and every monster use it |
-| a glTF view | 3D: a .glb's animations by the same clip names, with the glTF renderer | not built: a look set to 3D says so once and uses its 2D files |
+| `cActorFighterView` | 3D: a model, its clips and its weapon by the same clip names (`systems/actors/`) | built: whoever `actors3d.json` names. A look set to `"3d"` still says so once and uses its 2D files |
 
 The game makes a view with `Game::makeFighterView(look, fit, unitsTall, boxSide)`:
 - the player's from the equipped weapon's `battleAnim` (`loadBattleRig`);

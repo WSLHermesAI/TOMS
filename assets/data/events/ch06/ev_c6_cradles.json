@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c6_cradles",
+  "kind": "rescue",
+  "categories": [
+    "side",
+    "villagers"
+  ],
+  "title": {
+    "zh_TW": "水晶搖籃",
+    "en": "The Crystal Cradles"
+  },
+  "desc": {
+    "zh_TW": "名冊上的孩子們。",
+    "en": "The children from the ledger."
+  },
+  "text": {
+    "zh_TW": "他們還在呼吸。",
+    "en": "They're still breathing."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_cradles"
+    }
+  ]
+}

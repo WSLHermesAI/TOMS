@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c1_smith_news",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "鐵匠被抓走了",
+    "en": "The Blacksmith Taken"
+  },
+  "desc": {
+    "zh_TW": "小托看到鐵匠被關進鐵籠，拖上了二樓。",
+    "en": "Tobi saw the blacksmith locked in a cage and dragged up to the second floor."
+  },
+  "text": {
+    "zh_TW": "小托跑了過來。",
+    "en": "Tobi runs up."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_smith_news"
+    }
+  ]
+}

@@ -270,22 +270,24 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const toms::sComboTier* l_pComboTier = l_bKeepCombo ? l_oWp.f_ComboTierAt(m_oCs.m_iComboCount) : nullptr;
     if (l_bKeepCombo) f_ComboWord();
     f_FeelMoment(l_bUlt ? std::string(toms::moment::g_pszUltimate) : l_pComboTier && !l_pComboTier->m_strFeel.empty() ? l_pComboTier->m_strFeel : l_strTier);
-    if (l_iDmg > 0 || l_iDealt == 0) f_PopDamage(l_iDmg, l_iT, l_bUlt ? toms::pop_style::g_pszPerfect : l_strTier);
+    // the clip it plays: the ultimate's or the result's big one, if the hero has it; its blow is when the number and the hit show
+    const std::string l_strBigClip = l_bUlt ? std::string(toms::state::g_pszAttackBig) : l_pComboTier ? l_pComboTier->m_strClip : l_pRes ? l_pRes->m_strAnim : std::string();
+    const bool l_bBig = m_oBView.m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_strBigClip);
+    const int l_iHitMs = f_HeroHitDelayMs(l_bBig ? l_strBigClip : std::string(toms::state::g_pszAttack));
+    if (l_iDmg > 0 || l_iDealt == 0) f_PopDamage(l_iDmg, l_iT, l_bUlt ? toms::pop_style::g_pszPerfect : l_strTier, l_iHitMs);
     // its named move (07 §5.4): the result row's "move", over the monster; the chain by the player
     if (l_pRes && !l_pRes->m_strMove.empty() && m_oLocale.f_Has(l_pRes->m_strMove)) f_PopWord(m_oLocale.f_Tr(l_pRes->m_strMove), l_iT, toms::pop_style::g_pszMove + l_strTier);
     if (m_oCs.m_iChain > 1) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain)), -1, toms::pop_style::g_pszChain);
     if (m_oBView.m_iLastAttackDamage > 0) {   // the weapon's particles for its level (or the result's): off it now, on the monster with the number
         if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(l_bUlt)) {
-            f_PlayBattleFx(l_pFx->m_strRelease, -1);
+            f_PlayReleaseFx(l_pFx->m_strRelease);
             const std::string& l_strHitFx = l_pComboTier && !l_pComboTier->m_strFx.empty() ? l_pComboTier->m_strFx : l_pRes && !l_pRes->m_strFx.empty() ? l_pRes->m_strFx : l_pFx->m_strHit;
-            f_PlayBattleFx(l_strHitFx, l_iT, m_oTuning.m_iHitNumberDelayMs);
+            f_PlayBattleFx(l_strHitFx, l_iT, l_iHitMs);
         }
     } else if (l_pRes && !l_pRes->m_strFx.empty()) {
         f_PlayBattleFx(l_pRes->m_strFx, -1);   // a miss: the result's effect at the player (weapon_play.json "miss_puff")
     }
     if (f_BattleRigReady()) {
-        const std::string l_strBigClip = l_bUlt ? std::string(toms::state::g_pszAttackBig) : l_pComboTier ? l_pComboTier->m_strClip : l_pRes ? l_pRes->m_strAnim : std::string();   // the ultimate: the big clip
-        const bool l_bBig = m_oBView.m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_strBigClip);
         f_SetBattleRigState(m_oBView.m_iLastAttackDamage > 0 ? toms::state::g_pszAttack : toms::state::g_pszMiss, true, l_bBig ? l_strBigClip : std::string());
     }
     f_DamageFoe(l_iT, l_iDmg);

@@ -35,13 +35,11 @@
     ]
   },
   "events": [
-    "ev_crypt_choir_echo_v4",
     "ev_common_cache_wall_v2",
     "ev_common_trap_rubble",
     "ev_common_cache_wall",
     "ev_common_shard_wandering_v3",
-    "ev_common_cache_wall_v4",
-    "ev_crypt_choir_echo_v2"
+    "ev_common_cache_wall_v4"
   ],
   "sideStoryHooks": [],
   "story": {

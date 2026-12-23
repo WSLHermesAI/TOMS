@@ -47,7 +47,7 @@ id = R × 65536 + G × 256 + B        （0 … 16 777 215）
     "65536":   "monster:slime", "65537": "monster:bat",
     "131072":  "item:coin",     "131073": "item:gem_atk",
     "196608":  "npc:villager",
-    "262144":  "event:ev_village_well", "262145": "event:ev_common_cache_wall"
+    "262144":  "event:ev_common_whisper_old_song", "262145": "event:ev_common_cache_wall"
   }
 }
 ```

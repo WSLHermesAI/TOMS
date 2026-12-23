@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_cache_wall",
+  "kind": "cache",
+  "categories": [],
+  "title": {
+    "zh_TW": "牆縫裡的補給",
+    "en": "Supplies in the Wall"
+  },
+  "desc": {
+    "zh_TW": "牆後的縫裡塞著補給。",
+    "en": "Supplies are stuffed into a gap behind the wall."
+  },
+  "text": {
+    "zh_TW": "牆後有個縫，裡面塞著補給。",
+    "en": "There is a gap behind the wall, stuffed with supplies.",
+    "zh_CN": "牆後有個縫，裡面塞著補給。",
+    "ja": "牆後有個縫，裡面塞著補給。",
+    "ko": "牆後有個縫，裡面塞著補給。",
+    "es": "牆後有個縫，裡面塞著補給。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

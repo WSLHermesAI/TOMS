@@ -13,12 +13,10 @@
   "desc": "story.ch07.desc",
   "seal": "",
   "beats": [
-    {
-      "id": "b_ch_07_boss",
-      "kind": "boss",
-      "floor": "F35",
-      "enemyId": "hollow_god"
-    }
+    { "id": "b_c7_vorkath", "kind": "event", "eventId": "ev_c7_vorkath", "floor": "F33" },
+    { "id": "b_c7_temptation", "kind": "event", "eventId": "ev_c7_temptation", "floor": "F34" },
+    { "id": "b_c7_star", "kind": "event", "eventId": "ev_c7_star", "floor": "F35" },
+    { "id": "b_ch_07_boss", "kind": "boss", "floor": "F35", "enemyId": "hollow_god" }
   ],
   "grants": {
     "skillPoints": 1

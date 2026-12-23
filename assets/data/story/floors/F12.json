@@ -39,9 +39,7 @@
   },
   "events": [
     "ev_common_whisper_old_road",
-    "ev_common_cache_wall",
-    "ev_forest_hunter_cache",
-    "ev_forest_lost_child"
+    "ev_common_cache_wall"
   ],
   "sideStoryHooks": [
     {

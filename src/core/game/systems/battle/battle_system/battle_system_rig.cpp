@@ -2,6 +2,7 @@
 #include "battle_system.h"
 
 #include "Audio.h"
+#include "actor3d.h"
 #include "anim_clip.h"
 #include "anim_player.h"
 #include "atlas_file.h"
@@ -35,6 +36,7 @@
 #include <cstdio>
 #include <random>
 #include <string>
+#include <utility>
 
 void toms::cBattleSystem::f_FoeLook(int l_iFoe, const std::string& l_strState) {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
@@ -43,7 +45,8 @@ void toms::cBattleSystem::f_FoeLook(int l_iFoe, const std::string& l_strState) {
         if (!l_pLs->m_strFx.empty()) f_PlayBattleFx(l_pLs->m_strFx, l_iFoe);
     }
     // an attack in its beat with its own clip (enemies.json "attacks" "clip": a boss's three attacks, each its animation)
-    const std::string l_strRig = l_strState == toms::state::g_pszAttack && !m_oCs.m_strMomentClip.empty() ? m_oCs.m_strMomentClip : l_strState;
+    std::string l_strRig = l_strState == toms::state::g_pszAttack && !m_oCs.m_strMomentClip.empty() ? m_oCs.m_strMomentClip : l_strState;
+    if (l_strState == toms::state::g_pszAttack && f_BeatClipOn(l_iFoe, l_strRig)) return;   // a 3D one is in its attack's clip already
     if (l_strState != toms::state::g_pszIdle && l_iFoe < (int)m_oBView.m_vFoeRigs.size()) m_oBView.m_vFoeRigs[(size_t)l_iFoe].m_strRequest = l_strRig;
 }
 
@@ -55,10 +58,14 @@ void toms::cBattleSystem::f_PlayerLook(const std::string& l_strState) {
 }
 
 void toms::cBattleSystem::f_LoadBattleRig() {
-    if (m_oBView.m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId && (m_oBView.m_upPlayerView || m_oBView.m_strBattleRigWeapon.empty())) return;
+    // (its 3D files just came, or 3D went: between two clips, never in one)
+    const bool l_bSwap = f_ActorChanged(-1) && (m_oBView.m_strBattleRigState.empty() || m_oBView.m_strBattleRigState == toms::state::g_pszIdle || m_oBView.m_strBattleRigState == toms::state::g_pszCharge);
+    if (!l_bSwap && m_oBView.m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId && (m_oBView.m_upPlayerView || m_oBView.m_strBattleRigWeapon.empty())) return;
     m_oBView.m_strBattleRigWeapon = m_oGear.f_Equipped().m_strWeaponId;
     m_oBView.m_upPlayerView.reset();
     m_oBView.m_strBattleRigState.clear();
+    m_oBView.m_upPlayerView = f_MakeActorView(-1);
+    if (m_oBView.m_upPlayerView) return;
     auto l_itIt = m_oData.m_mapEquipmentDefs.find(m_oGear.f_Equipped().m_strWeaponId);
     if (l_itIt == m_oData.m_mapEquipmentDefs.end() || !m_upRes) return;
     toms::sFighterLook l_oLook;
@@ -84,6 +91,7 @@ void toms::cBattleSystem::f_SetBattleRigState(const std::string& l_strState, boo
     const bool l_bFound = m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Play(l_strClipName, true);
     if (!l_bFound && m_oBView.m_upPlayerView) m_oBView.m_upPlayerView->f_Stop();
     m_oBView.m_strBattleRigClip = l_bFound ? l_strClipName : std::string();   // what plays (a test scenario checks it)
+    f_HeroClipStarted();
 }
 
 void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
@@ -113,8 +121,9 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
         m_oBView.m_upPlayerView->f_Update(l_iDtMs);
         return;
     }
-    if (!l_bShooting) f_SetBattleRigState(m_oCs.m_bActive && !m_oCs.m_oAtkBar.m_bCooling ? toms::state::g_pszCharge : toms::state::g_pszIdle);
-    m_oBView.m_upPlayerView->f_Update((int)std::lround((float)l_iDtMs * m_oBView.m_fBattleRigSpeed));   // (its events: the battle's own timers place the numbers)
+    if (!l_bShooting && m_oCs.m_iTravelMs > 0 && f_ActorOf(-1)) f_SetBattleRigState(toms::state::g_pszRun);   // a 3D hero runs on with his own legs
+    else if (!l_bShooting) f_SetBattleRigState(m_oCs.m_bActive && !m_oCs.m_oAtkBar.m_bCooling ? toms::state::g_pszCharge : toms::state::g_pszIdle);
+    m_oBView.m_upPlayerView->f_Update((int)std::lround((float)f_ClipDt(-1, l_iDtMs) * m_oBView.m_fBattleRigSpeed));   // (its events: the battle's own timers place the numbers)
 }
 
 void toms::cBattleSystem::f_DrawBattleRig() {
@@ -181,9 +190,13 @@ void toms::cBattleSystem::f_DrawBattleRig() {
         l_mat3Shake[0][0] = l_mat3Shake[1][1] = l_fZoom;
         l_mat3Shake[2][0] = l_v2Focus.x * (1.0f - l_fZoom) + l_fOx; l_mat3Shake[2][1] = l_v2Focus.y * (1.0f - l_fZoom) + l_fOy;
         for (sBattleFx& l_oB : m_oBView.m_vBattleFx)
-            if (!l_oB.m_bOverUi) l_oB.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3Shake, nullptr);
+            if (l_oB.m_oPlace.m_bWorld) f_DrawWorldFx(l_oB.m_oFx, l_oB.m_oPlace);
+            else if (!l_oB.m_bOverUi) l_oB.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3Shake, nullptr);
         for (sCombatState::sFoe& l_oF : m_oCs.m_vFoes)   // each foe's own (f_PlayBattleFx on it)
-            for (sCombatState::sFoe::sOwnedFx& l_oO : l_oF.m_vFx) l_oO.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3Shake, nullptr);
+            for (sCombatState::sFoe::sOwnedFx& l_oO : l_oF.m_vFx) {
+                if (l_oO.m_oPlace.m_bWorld) f_DrawWorldFx(l_oO.m_oFx, l_oO.m_oPlace);
+                else l_oO.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), l_mat3Shake, nullptr);
+            }
         m_pRen->f_SetLayer(1);   // the track's hints: over the battle screen's UI
         for (sBattleFx& l_oB : m_oBView.m_vBattleFx)
             if (l_oB.m_bOverUi) l_oB.m_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), glm::mat3(1.0f), nullptr);
@@ -333,11 +346,12 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
     // the view, made again when the monster changed (transformInto): its sprite's longer side fills the box (a 2-wide
     // golem as wide as the box), as the picture it replaces
     const std::string l_strSprite = f_MonsterSprite(l_iFoe);
-    if (!l_oFr.m_upView || l_oFr.m_strSprite != l_strSprite) {
+    if (!l_oFr.m_upView || l_oFr.m_strSprite != l_strSprite || f_ActorChanged(l_iFoe)) {
         l_oFr.m_strSprite = l_strSprite;
         const toms::sAtlasRegion* l_pR = m_oSprites.m_oSpriteAtlas.f_Find(l_strSprite);
         const float l_fLonger = l_pR ? (float)std::max({l_pR->m_iOrigW, l_pR->m_iOrigH, 1}) : 32.0f;
-        l_oFr.m_upView = m_oArt.f_MakeFighterView(f_MonsterLook(l_iFoe),
+        l_oFr.m_upView = f_MakeActorView(l_iFoe);
+        if (!l_oFr.m_upView) l_oFr.m_upView = m_oArt.f_MakeFighterView(f_MonsterLook(l_iFoe),
                                   [this, l_strSprite](const toms::anim::sClip& l_oC) { return m_oArt.f_FitClipToCharacter(l_oC, l_strSprite); },
                                   l_fLonger, true);
         // a monster made from another's look carries its own colour (enemies.json "tint" [r, g, b(, a)])
@@ -372,6 +386,8 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
         l_oFr.m_strClip = l_oFr.m_upView->f_Clip();
     else
         l_oFr.m_upView->f_Stop();
+    const int l_iStartAt = std::exchange(l_oFr.m_iStartAtMs, 0);
+    if (toms::cActor3D* l_pA = l_iStartAt > 0 ? l_oFr.m_upView->f_Actor() : nullptr) l_pA->f_SkipTo((float)l_iStartAt);
 }
 
 void toms::cBattleSystem::f_UpdateMonsterRig(int l_iDtMs) {
@@ -384,10 +400,13 @@ void toms::cBattleSystem::f_UpdateMonsterRig(int l_iDtMs) {
         return;
     }
     if (m_oBView.m_vFoeRigs.size() != m_oCs.m_vFoes.size()) m_oBView.m_vFoeRigs.resize(m_oCs.m_vFoes.size());
+    m_oBView.m_iBlowInMs = std::max(0, m_oBView.m_iBlowInMs - l_iDtMs);
     for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size(); l_nI++) {
         sFoeRig& l_oFr = m_oBView.m_vFoeRigs[l_nI];
         const int l_iFoe = (int)l_nI;
-        if (!l_oFr.m_strRequest.empty() && l_oFr.m_strState != toms::state::g_pszDie) {   // an attack, a hit or its fall: from the start
+        const bool l_bWait = m_oBView.m_iBlowInMs > 0 && (m_oCs.m_vFoes[l_nI].f_Down() || l_oFr.m_strRequest == toms::state::g_pszDie);   // the 3D hero's blow is on its way
+        if (l_bWait) {
+        } else if (!l_oFr.m_strRequest.empty() && l_oFr.m_strState != toms::state::g_pszDie) {   // an attack, a hit or its fall: from the start
             const std::string l_strReq = l_oFr.m_strRequest;
             l_oFr.m_strRequest.clear();
             f_SetFoeRigState(l_iFoe, l_strReq);
@@ -398,10 +417,10 @@ void toms::cBattleSystem::f_UpdateMonsterRig(int l_iDtMs) {
             if (l_oFr.m_strState != toms::state::g_pszDie && !(l_bOneShot && l_oFr.m_upView && !l_oFr.m_upView->f_Finished())) {
                 // a special attack powering up or charging holds "charge" (a hurt plays and comes back to it)
                 const std::string l_strNext = m_oCs.m_bWon || m_oCs.m_vFoes[l_nI].f_Down() ? toms::state::g_pszDie : f_FoeCharging(l_iFoe) ? toms::state::g_pszCharge : toms::state::g_pszIdle;
-                if (l_strNext != l_oFr.m_strState) f_SetFoeRigState(l_iFoe, l_strNext);
+                if (l_strNext != l_oFr.m_strState || f_ActorChanged(l_iFoe)) f_SetFoeRigState(l_iFoe, l_strNext);
             }
         }
-        if (l_oFr.m_upView) l_oFr.m_upView->f_Update(l_iDtMs);   // (its events: the battle's own timers place the numbers)
+        if (l_oFr.m_upView) l_oFr.m_upView->f_Update(f_ClipDt(l_iFoe, l_iDtMs));   // (its events: the battle's own timers place the numbers)
     }
 }
 

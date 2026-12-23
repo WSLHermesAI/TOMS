@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c1_collector_order",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "收集者的命令",
+    "en": "The Collectors' Order"
+  },
+  "desc": {
+    "zh_TW": "「有記號的那個，要活的。」",
+    "en": "\"The marked one, alive.\""
+  },
+  "text": {
+    "zh_TW": "一張命令書。",
+    "en": "An order."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_order"
+    }
+  ]
+}

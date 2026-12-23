@@ -1,0 +1,24 @@
+{
+  "eventId": "ev_common_shard_wandering",
+  "kind": "memory_shard",
+  "categories": [],
+  "title": {
+    "zh_TW": "飄蕩的記憶碎片",
+    "en": "A Wandering Memory Shard"
+  },
+  "desc": {
+    "zh_TW": "一片記憶碎片在空中停了一瞬，被你收了起來。",
+    "en": "A memory shard hung in the air for a moment, and you caught it."
+  },
+  "text": {
+    "zh_TW": "一片記憶碎片在空中停留了一瞬。",
+    "en": "A shard of memory hangs in the air for a moment.",
+    "zh_CN": "一片記憶碎片在空中停留了一瞬。",
+    "ja": "一片記憶碎片在空中停留了一瞬。",
+    "ko": "一片記憶碎片在空中停留了一瞬。",
+    "es": "一片記憶碎片在空中停留了一瞬。"
+  },
+  "pickup": {
+    "shard": true
+  }
+}

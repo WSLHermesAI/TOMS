@@ -5,6 +5,7 @@
 #pragma once
 
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
+#include "walk_hero3d.h"
 
 #include <functional>
 #include <string>
@@ -48,6 +49,7 @@ struct sWalkView3DData {
     toms::sSaveState& m_oSave;
     bool& m_bPerfShown;
     toms::sScenarioState& m_oScenario;
+    toms::cActorCast& m_oCast;
 
 };
 
@@ -162,6 +164,9 @@ public:
 
 private:
     std::function<bool(const std::string&)> m_fnQuestTarget;
+    void f_LoadFightersAhead();              // the 3D fighters this floor's fights will need, read while he walks
+    toms::cWalkHero3D m_oHero3D;             // the hero as a 3D figure (walk_hero3d.h)
+    std::string m_strFightersFor;            // f_LoadFightersAhead: the floor and the weapon it was done for
 };
 
 }  // namespace toms

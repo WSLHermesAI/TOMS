@@ -1,5 +1,5 @@
 # tools/stage_event_editor -- the stage and event editors as one Windows app, on the game's stack (Qt 6 + C++ + bgfx).
-# docs/gameplay/02_STAGE_EDITOR.md section 6; the HTML editors in tools/web_editors stay, on the same files.
+# docs/gameplay/02_STAGE_EDITOR.md section 6; the HTML stage editor in tools/web_editors stays, on the same files.
 #
 #   stage_core          the editors' rules without Qt (core/): floors, cells, undo, checks, story check,
 #                       auto-place, save, the floor index; the event editor's state, validator and save
@@ -12,7 +12,11 @@ add_library(stage_core STATIC
     core/stage_project.h core/stage_project.cpp
     core/stage_checks.h  core/stage_checks.cpp
     core/stage_save.h    core/stage_save.cpp
-    core/event_project.h core/event_project.cpp)
+    core/event_store.h   core/event_store.cpp
+    core/event_places.h  core/event_places.cpp
+    core/event_project.h core/event_project.cpp
+    core/event_categories.h core/event_categories.cpp
+    core/story_flow.h    core/story_flow.cpp)
 toms_target_defaults(stage_core)
 target_include_directories(stage_core PUBLIC core "${TOMS_THIRD_PARTY_DIR}/json")
 set_target_properties(stage_core PROPERTIES FOLDER "tools/stage_event_editor")

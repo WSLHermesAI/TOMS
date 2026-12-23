@@ -1,0 +1,27 @@
+{
+  "eventId": "ev_bell_clapper",
+  "kind": "relic",
+  "categories": [
+    "side",
+    "bell"
+  ],
+  "title": {
+    "zh_TW": "失落的鐘舌",
+    "en": "The Lost Clapper"
+  },
+  "desc": {
+    "zh_TW": "鐘舌一路掉到第二層，卡在石縫裡。",
+    "en": "The clapper fell all the way to the second floor and wedged in a crack in the stone."
+  },
+  "text": {
+    "zh_TW": "你從石縫裡撬出沉重的鐘舌。",
+    "en": "You pry the heavy clapper out of the crack."
+  },
+  "requires": {
+    "type": "runFlagSet",
+    "flag": "event_ev_bell_ringer_room"
+  },
+  "next": [
+    "ev_bell_rings"
+  ]
+}

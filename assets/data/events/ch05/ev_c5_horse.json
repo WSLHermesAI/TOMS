@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c5_horse",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "小木馬",
+    "en": "The Wooden Horse"
+  },
+  "desc": {
+    "zh_TW": "耳朵被咬得坑坑巴巴。",
+    "en": "Its ears chewed ragged."
+  },
+  "text": {
+    "zh_TW": "一隻小木馬。",
+    "en": "A little wooden horse."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c5_horse"
+    }
+  ]
+}

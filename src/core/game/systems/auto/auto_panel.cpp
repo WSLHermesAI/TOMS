@@ -385,7 +385,7 @@ void cAutoPanel::f_DrawResults() {
     const ImGuiTableFlags l_eFlags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_ScrollX | ImGuiTableFlags_Resizable | ImGuiTableFlags_SizingFixedFit;
     if (ImGui::BeginTable("autoruns", 16, l_eFlags, ImVec2(0, 220))) {
         ImGui::TableSetupScrollFreeze(2, 1);
-        for (const char* l_pszH : {"", "run", "success", "ramp", "detour", "loot", "think", "steps", "items", "time", "floor", "Lv", "fights", "deaths", "answers", "stopped"})
+        for (const char* l_pszH : {"", "run", "success", "ramp", "detour", "loot", "think", "steps", "items", "time", "floor", "Lv", "fights", "deaths", "answers", "stopped"})   // name-ok
             ImGui::TableSetupColumn(l_pszH);
         ImGui::TableHeadersRow();
         for (const sAutoRunRow& l_oR : m_vRuns) {

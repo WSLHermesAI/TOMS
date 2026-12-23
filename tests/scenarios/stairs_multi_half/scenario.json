@@ -6,13 +6,13 @@
     {
       "floor": "F01",
       "events": [
-        "ev_village_well",
+        "ev_common_whisper_old_song",
         "ev_elder_north_road"
       ]
     }
   ],
   "eventsDone": [
-    "ev_village_well"
+    "ev_common_whisper_old_song"
   ],
   "test": {
     "frames": 40

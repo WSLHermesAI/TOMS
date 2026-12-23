@@ -37,9 +37,6 @@
   },
   "events": [
     "ev_common_whisper_old_road_v5",
-    "ev_barracks_forge_t3_v3",
-    "ev_barracks_deserter_v2",
-    "ev_barracks_forge_t3_v4",
     "ev_common_trap_rubble_v3",
     "ev_common_cache_wall_v2",
     "ev_common_relic_road",

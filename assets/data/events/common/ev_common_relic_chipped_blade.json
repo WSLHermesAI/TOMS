@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_relic_chipped_blade",
+  "kind": "relic",
+  "categories": [],
+  "title": {
+    "zh_TW": "缺口的劍",
+    "en": "The Chipped Blade"
+  },
+  "desc": {
+    "zh_TW": "這把劍的缺口，正好是你腰間那把劍缺的另一半。",
+    "en": "The chip in this blade is exactly the missing half of the sword at your side."
+  },
+  "text": {
+    "zh_TW": "一把收集者的斷劍，刃口砍在石頭上缺了一塊。有人在這裡反抗過。",
+    "en": "A broken Collector sword, its edge chipped where it struck stone. Someone fought back here.",
+    "zh_CN": "缺口的位置，剛好是你腰間那把劍的另一半。",
+    "ja": "缺口的位置，剛好是你腰間那把劍的另一半。",
+    "ko": "缺口的位置，剛好是你腰間那把劍的另一半。",
+    "es": "缺口的位置，剛好是你腰間那把劍的另一半。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

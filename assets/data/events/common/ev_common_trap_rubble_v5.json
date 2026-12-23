@@ -1,0 +1,20 @@
+{
+  "eventId": "ev_common_trap_rubble_v5",
+  "kind": "trap",
+  "categories": [],
+  "title": {
+    "zh_TW": "灰塵中的絆線",
+    "en": "Tripwire in the Dust"
+  },
+  "desc": {
+    "zh_TW": "橫在通道上的細線，一碰石頭就會落下。",
+    "en": "A thin wire across the passage brings the stones down."
+  },
+  "text": {
+    "zh_TW": "一條細線橫過通道，蓋滿灰塵。你晚了一步才看見。",
+    "en": "A thin wire runs across the passage, grey with dust. You see it a step too late."
+  },
+  "pickup": {
+    "hp": -8
+  }
+}

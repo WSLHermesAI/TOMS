@@ -153,6 +153,7 @@ bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strErr
     m_upGame->f_SetShowVersion(l_oOpts.m_bShowVersion);
     m_upGame->f_SetBattle3DAllowed(l_oOpts.m_bBattle3D);
     m_bBattle3DWait = l_oOpts.m_bBattle3DWait;
+    m_upGame->f_SetActors3D(l_oOpts.m_bActors3D, l_oOpts.m_bBattle3DWait);
     // The 3D scene behind the title: the sea, or a model; without either the title is plain.
     bool l_bOcean = l_oOpts.m_strTitleScene == "ocean";
     if (l_oOpts.m_bTitleSceneInTurns && l_oOpts.m_strTitleScene.empty()) l_bOcean = f_NextTitleBackground() % 2 == 0;

@@ -25,6 +25,8 @@ inline constexpr const char g_pszPower[]     = "power";       // a monster power
 inline constexpr const char g_pszTransform[] = "transform";
 inline constexpr const char g_pszParry[]     = "parry";
 inline constexpr const char g_pszWin[]       = "win";
+inline constexpr const char g_pszRun[]       = "run";         // a 3D fighter's legs
+inline constexpr const char g_pszWalk[]      = "walk";
 inline constexpr const char g_pszWinBig[]    = "win_big";
 inline constexpr const char g_pszWinPar[]    = "win_par";
 inline constexpr const char g_pszLose[]      = "lose";
@@ -309,7 +311,6 @@ inline constexpr const char g_pszStatEffect[]      = "stat.effect.";
 inline constexpr const char g_pszEvent[]           = "event_";
 inline constexpr const char g_pszEventTile[]       = "event:";      // a floor's event, run when the hero steps on it: "event:ev_c1_hairpin"
 inline constexpr const char g_pszDungeonBoss[]     = "d_boss_";     // (+ the floor) stands for "that floor's boss beaten" in a chapter's "after" (docs/gameplay/38 §5)
-inline constexpr const char g_pszPool[]            = "pool_";
 inline constexpr const char g_pszCage[]            = "cage:";   // a floor's cage round a villager: "cage:blacksmith" (docs/gameplay/30 §2)
 inline constexpr const char g_pszNpc[]             = "npc:";
 inline constexpr const char g_pszMonster[]         = "monster:";   // a floor's monster: "monster:slime"
@@ -556,6 +557,14 @@ inline constexpr const char g_pszLastDist[] = "lastDist";
 inline constexpr const char g_pszPath[] = "path";
 }  // namespace state_key
 
-
+// What an event of a 3D fighter's clip does (actors3d.json "do"; systems/actors/actor_book.h)
+namespace actor_do {
+inline constexpr const char g_pszFx[] = "fx";
+inline constexpr const char g_pszSound[] = "sound";
+inline constexpr const char g_pszNock[] = "nock";                // the arrow on the string
+inline constexpr const char g_pszRelease[] = "release";          // ...and away
+}  // namespace actor_do
+namespace actor_place { inline constexpr const char g_pszAim[] = "aim"; }                // every fighter's bone where a blow lands
+namespace actor_fx { inline constexpr const char g_pszWeaponRelease[] = "@release"; }   // the weapon's own effect as its blow goes off
 
 }  // namespace toms

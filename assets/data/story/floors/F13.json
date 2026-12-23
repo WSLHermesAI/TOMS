@@ -37,10 +37,8 @@
     ]
   },
   "events": [
-    "ev_forest_old_wizard_mark",
     "ev_common_cache_wall",
-    "ev_common_trap_rubble",
-    "ev_forest_charcoal_kiln"
+    "ev_common_trap_rubble"
   ],
   "sideStoryHooks": [],
   "story": {

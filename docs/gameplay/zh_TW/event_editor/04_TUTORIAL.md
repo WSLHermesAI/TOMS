@@ -2,6 +2,10 @@
 
 > 英文原文：[04_TUTORIAL.md](../../event_editor/04_TUTORIAL.md)
 
+> **2026-12-23：** HTML 版事件編輯器已停用（Q238），檔案留在 Git 歷史中。現在的事件編輯器是 `stage_event_editor.exe` 的
+> **事件** 分頁。事件改為每個一個檔案（[01](01_DATA_MODEL.md)）：以下的「事件池」請當成「資料夾」。本教學屬於 HTML 版，
+> 已無法操作，只保留說明。
+
 本教學以真實 TOMS 事件資料的副本，分幾個部分走過規劃中的編輯器：
 
 > **教學用的資料凍結在 2026-10-10**（`tools/web_editors/tutorial_data.js`）。自 2026-10-12 起，它要修正的 92 個缺少的 ID
@@ -36,7 +40,7 @@
 - 速度框可設 0.5×、1× 或 2×。**■ 停止**（或 Esc）會在目前動作完成後暫停，
   ▶ 播放示範會從那一步繼續。
 
-資料是副本，由 [tools/web_editors/make_data.py](../../../../tools/web_editors/make_data.py) 產生（見文末的 *資料副本*）。
+資料是副本，由 tools/web_editors/make_data.py 產生（見文末的 *資料副本*）。
 不會寫入 `assets/` 任何東西。
 
 編輯器視窗有這些部分：
@@ -343,7 +347,7 @@ F50 → F96 是一條標著 🔒 `ev_common_relic_road` 的金色虛線箭頭；
 | 26 | *接著觸發* → `ev_village_grave_new`，它的觸發方式變成 *由其他事件連結* | `"next": [...]`、`"trigger": { "on": "chain" }`；墳墓事件不再是孤立事件 |
 | 27 | 開啟 **邏輯圖**：節點編輯器。點村長的節點，讓它的連線動起來 | — |
 | 28 | 在空白處按右鍵 → 加入 `ev_village_dog_bowl`；把村長的 **接著 ▶** 拖到它的 **▶ 觸發** | 另一個 `next` 連結 |
-| 29 | 儲存 | `pool_act01.json`、`vars.json`、`text.json` |
+| 29 | 儲存 | `assets/data/events/village/`、`vars.json`、`text.json` |
 
 在節點圖中：把接腳拖到另一個接腳來連接（合適的接腳會變綠），把連線放在空白處
 會跳出合適節點的選單，點一條連線再按 Delete 可刪除，右鍵拖曳平移，
@@ -357,7 +361,7 @@ F50 → F96 是一條標著 🔒 `ev_common_relic_road` 的金色虛線箭頭；
 
 ## 接下來可以試試
 
-- 把 **事件池** 改成 `pool_common`。儲存時會顯示從 `pool_act01.json` 刪除一行、
+- 把 **事件池** 改成 `pool_common`。儲存時會顯示從 `assets/data/events/village/` 刪除一行、
   在 `pool_common.json` 加入一行。
 - 連接之後再改事件名稱，看 F02 和 F04 跟著改。
 - 用同樣的方法建立 ch_05 到 ch_10，看錯誤數歸零。
@@ -372,7 +376,7 @@ F50 → F96 是一條標著 🔒 `ev_common_relic_road` 的金色虛線箭頭；
 python tools/web_editors/make_data.py
 ```
 
-它讀取 `assets/data/events/pool_*.json`、樓層設定 `assets/data/story/floors/F??.json`、`text.json` 中的
+它讀取 `assets/data/events/<folder>/*.json`、樓層設定 `assets/data/story/floors/F??.json`、`text.json` 中的
 事件字串，以及變數、計數器、旗標和類型，寫入頁面載入的 `tools/web_editors/data.js`。
 `tools\web_editors\serve.cmd` 每次啟動都會執行它，所以編輯器開啟時永遠是目前的資料；不用伺服器時，
 資料改變後請執行 `tools\web_editors\refresh_data.cmd`。本文件中的數字來自

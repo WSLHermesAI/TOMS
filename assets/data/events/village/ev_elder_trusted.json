@@ -1,0 +1,36 @@
+{
+  "eventId": "ev_elder_trusted",
+  "kind": "whisper",
+  "categories": [
+    "side",
+    "elder"
+  ],
+  "title": {
+    "zh_TW": "村長信任你了",
+    "en": "The Elder Trusts You"
+  },
+  "desc": {
+    "zh_TW": "你為村子做的事，讓村長真正信任你。",
+    "en": "What you did for the village earned the elder's trust."
+  },
+  "text": {
+    "zh_TW": "村長信任你了。",
+    "en": "The elder trusts you."
+  },
+  "trigger": {
+    "on": "varChanged",
+    "var": "elder_trust"
+  },
+  "requires": {
+    "type": "varAtLeast",
+    "var": "elder_trust",
+    "value": 3
+  },
+  "actions": [
+    {
+      "type": "addCounter",
+      "counter": "humanity",
+      "delta": 1
+    }
+  ]
+}

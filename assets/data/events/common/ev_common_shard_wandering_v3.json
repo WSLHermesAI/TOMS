@@ -1,0 +1,24 @@
+{
+  "eventId": "ev_common_shard_wandering_v3",
+  "kind": "memory_shard",
+  "categories": [],
+  "title": {
+    "zh_TW": "低飛的碎片",
+    "en": "The Low Shard"
+  },
+  "desc": {
+    "zh_TW": "記憶碎片貼著地面飄，捨不得離開。",
+    "en": "A memory shard drifts low along the floor, unwilling to leave it."
+  },
+  "text": {
+    "zh_TW": "碎片飄得很低，貼著地面，似乎捨不得離開這一層。",
+    "en": "The shard drifts low, close to the ground, as if it cannot bear to leave this floor.",
+    "zh_CN": "碎片飄得很低，貼著地面，似乎捨不得離開這一層。",
+    "ja": "碎片飄得很低，貼著地面，似乎捨不得離開這一層。",
+    "ko": "碎片飄得很低，貼著地面，似乎捨不得離開這一層。",
+    "es": "碎片飄得很低，貼著地面，似乎捨不得離開這一層。"
+  },
+  "pickup": {
+    "shard": true
+  }
+}

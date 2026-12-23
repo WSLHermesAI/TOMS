@@ -1,6 +1,9 @@
-// event_project.cpp -- see event_project.h. Ported from tools/web_editors/event_editor.html (readLiveData, fresh,
-// problems, liveWrites, the talk preview) and make_data.py.
+// event_project.cpp -- see event_project.h. Ported from the HTML event editor (readLiveData, fresh,
+// problems, liveWrites, the talk preview) and make_data.py, both retired 2026-12-23 (Q238).
 #include "event_project.h"
+
+#include "event_places.h"
+#include "event_store.h"
 
 #include "stage_save.h"   // timeStamp
 
@@ -103,6 +106,13 @@ void f_LogicInto(Json& l_jOut, const Json& l_jE) {
     l_jOut["topicOrder"] = f_Member(l_jE, "topicOrder") && l_jE["topicOrder"].is_number_integer() ? l_jE["topicOrder"] : Json();
     l_jOut["once"] = !(f_Member(l_jE, "once") && l_jE["once"] == false);
     l_jOut["maxTimes"] = f_Member(l_jE, "maxTimes") && l_jE["maxTimes"].is_number_integer() ? l_jE["maxTimes"].get<int>() : 0;
+}
+
+// the fields of an event file this editor reads into its own form (all others are kept in "extra")
+bool f_IsEditorField(const std::string& l_strK) {
+    static const std::set<std::string> l_setK = {"eventId", "kind", "categories", "title", "desc", "text", "trigger", "requires", "actions", "next",
+                                                 "inLog", "dialogue", "afterDialogue", "topicOrder", "once", "maxTimes"};
+    return l_setK.count(l_strK) > 0;
 }
 
 // the line of a record in flags.json / counters.json (hand-aligned: each record on one line)
@@ -340,24 +350,30 @@ bool cEventProject::f_Load(const std::string& l_strTomsRoot, std::string& l_strE
     const std::string l_strA = m_strRoot + "/assets/data/";
     Json l_jPools = Json::array(), l_jEvents = Json::array(), l_jFloors = Json::array();
     Json l_jJ;
-    for (const std::string& l_strName : f_Names(l_strA + "events", "pool_", ".json")) {
-        if (!f_ReadJson(l_strA + "events/" + l_strName, l_jJ, nullptr, &l_strErr)) return false;
-        const std::string l_strPid = l_strName.substr(0, l_strName.size() - 5);
-        l_jPools.push_back(l_strPid);
-        if (const Json* l_pEvs = f_Member(l_jJ, "events"); l_pEvs && l_pEvs->is_array())
-            for (const Json& l_jE : *l_pEvs) {
-                const std::string l_strId = f_Str(l_jE, "eventId");
-                Json l_jRec = Json::object();
-                l_jRec["id"] = l_strId;
-                l_jRec["kind"] = f_Str(l_jE, "kind");
-                l_jRec["pool"] = l_strPid;
-                l_jRec["text"] = f_Str(l_jE, "text");
-                l_jRec["title"] = f_Str(l_jE, "title", l_strId + ".title");
-                l_jRec["desc"] = f_Str(l_jE, "desc", l_strId + ".desc");
-                if (l_jE.contains("inLog")) l_jRec["inLog"] = l_jE["inLog"];
-                f_LogicInto(l_jRec, l_jE);
-                l_jEvents.push_back(l_jRec);
-            }
+    sEventStore l_oStore;   // one file an event; "pool" here is its folder
+    if (!l_oStore.f_Read(m_strRoot, l_strErr)) return false;
+    m_jFolders = l_oStore.m_jFolders;
+    m_jGroups = l_oStore.m_jGroups;
+    m_jStories = l_oStore.m_jStories;
+    for (const Json& l_jF : m_jFolders) if (!f_Str(l_jF, "id").empty()) l_jPools.push_back(f_Str(l_jF, "id"));
+    Json l_jTexts = Json::object();
+    for (const sStoredEvent& l_oE : l_oStore.m_vEvents) {
+        const Json& l_jE = l_oE.m_jFile;
+        Json l_jRec = Json::object();
+        l_jRec["id"] = f_Str(l_jE, "eventId");
+        l_jRec["kind"] = f_Str(l_jE, "kind");
+        l_jRec["pool"] = l_oE.m_strFolder;
+        l_jRec["file"] = l_oE.m_strPath;
+        l_jRec["categories"] = f_Member(l_jE, "categories") && l_jE["categories"].is_array() ? l_jE["categories"] : Json::array();
+        for (const char* l_pszW : g_arrEventWords) {
+            l_jRec[l_pszW] = f_EventWordKey(l_jE, l_pszW);
+            if (const Json l_jW = f_EventWords(l_jE, l_pszW); !l_jW.is_null()) l_jTexts[f_EventWordKey(l_jE, l_pszW)] = l_jW;
+        }
+        if (l_jE.contains("inLog")) l_jRec["inLog"] = l_jE["inLog"];
+        f_LogicInto(l_jRec, l_jE);
+        l_jRec["extra"] = Json::object();   // the fields this editor has no form for ("pickup"): kept as they are
+        for (auto& [l_strK, l_jV] : l_jE.items()) if (!f_IsEditorField(l_strK)) l_jRec["extra"][l_strK] = l_jV;
+        l_jEvents.push_back(l_jRec);
     }
     std::map<std::string, std::string> l_mapPrev;   // a floor without a stairs list: up to its next, down to the floor whose next it is
     std::vector<Json> l_vSpecs;
@@ -401,13 +417,14 @@ bool cEventProject::f_Load(const std::string& l_strTomsRoot, std::string& l_strE
     for (const std::string& l_strN : f_Names(l_strA + "npcs", "", ".json"))
         if (f_ReadJson(l_strA + "npcs/" + l_strN, l_jJ)) l_jNpcFiles[l_strN.substr(0, l_strN.size() - 5)] = l_jJ;
     for (auto& [l_strK, l_jN] : l_jNpcFiles.items()) { (void)l_strK; for (const char* l_pszF : {"name", "greeting"}) if (!f_Str(l_jN, l_pszF).empty()) l_setWanted.insert(f_Str(l_jN, l_pszF)); }
-    Json l_jTexts = Json::object();
     for (const std::string& l_strK : l_setWanted) if (l_jStrings.contains(l_strK)) l_jTexts[l_strK] = l_jStrings[l_strK];
     auto l_fnOpt = [&](const std::string& l_strP) { Json l_jO; return f_ReadJson(l_strA + l_strP, l_jO) ? f_NoUnderscore(l_jO) : Json::object(); };
     Json l_jVarsRaw;
     Json l_jCats = Json::array();
     if (f_ReadJson(l_strA + "story/vars.json", l_jVarsRaw) && l_jVarsRaw.contains("_categories") && l_jVarsRaw["_categories"].is_array()) l_jCats = l_jVarsRaw["_categories"];
     Json l_jKinds = l_fnOpt("events/kinds.json");
+    m_jEndings = l_fnOpt("story/endings.json");
+    m_jMissions = l_fnOpt("missions.json");
     Json l_jDialogues = Json::object();
     for (const std::string& l_strN : f_Names(l_strA + "dialogue", "", ".json"))
         if (f_ReadJson(l_strA + "dialogue/" + l_strN, l_jJ)) l_jDialogues[l_strN.substr(0, l_strN.size() - 5)] = l_jJ;
@@ -437,22 +454,11 @@ bool cEventProject::f_Load(const std::string& l_strTomsRoot, std::string& l_strE
             std::sort(m_vSprites.begin(), m_vSprites.end());
         }
     }
-    // who can be talked to, and where: npc ids placed on each floor's grid (boss floors: stages/<handAuthoredStage>)
-    m_mapNpcPlaces.clear();
-    for (const std::string& l_strName : f_Names(l_strA + "story/floors", "", ".json")) {
-        if (f_EndsWith(l_strName, ".stage.json")) continue;
-        Json l_jSpec, l_jGrid;
-        if (!f_ReadJson(l_strA + "story/floors/" + l_strName, l_jSpec)) continue;
-        const std::string l_strHand = f_Str(l_jSpec, "handAuthoredStage");
-        const std::string l_strGp = l_strHand.empty() ? l_strA + "story/floors/" + l_strName.substr(0, l_strName.size() - 5) + ".stage.json" : l_strA + "stages/" + l_strHand;
-        if (!f_ReadJson(l_strGp, l_jGrid)) continue;
-        std::string l_strCells;
-        if (l_jGrid.contains("tiles")) for (const Json& l_jR : l_jGrid["tiles"]) if (l_jR.is_string()) l_strCells += l_jR.get<std::string>();
-        if (l_jGrid.contains("legend") && l_jGrid["legend"].is_object())
-            for (auto& [l_strCh, l_jSem] : l_jGrid["legend"].items())
-                if (l_jSem.is_string() && f_StartsWith(l_jSem.get<std::string>(), "npc:") && l_strCh.size() == 1 && l_strCells.find(l_strCh[0]) != std::string::npos)
-                    m_mapNpcPlaces[l_jSem.get<std::string>().substr(4)].push_back(f_Str(l_jSpec, "id"));
-    }
+    // where the maps put the NPCs and the events
+    sEventPlaces l_oPlaces;
+    l_oPlaces.f_Read(m_strRoot);
+    m_mapNpcPlaces = std::move(l_oPlaces.m_mapNpcs);
+    m_mapEventPlaces = std::move(l_oPlaces.m_mapEvents);
 
     m_jS = Json::object();
     m_jS["pools"] = l_jPools;
@@ -506,6 +512,18 @@ std::vector<const Json*> cEventProject::f_FloorsOf(const std::string& l_strId) c
     std::vector<const Json*> l_vOut;
     for (const Json& l_jF : m_jS["floors"]) if (f_Contains(l_jF["events"], l_strId)) l_vOut.push_back(&l_jF);
     return l_vOut;
+}
+
+std::vector<std::string> cEventProject::f_PlacesOf(const std::string& l_strId) const {
+    const auto l_oIt = m_mapEventPlaces.find(l_strId);
+    std::vector<std::string> l_vOut = l_oIt == m_mapEventPlaces.end() ? std::vector<std::string>() : l_oIt->second;
+    for (const Json* l_pF : f_FloorsOf(l_strId))
+        if (const std::string l_strF = f_Str(*l_pF, "id"); !f_Contains(l_vOut, l_strF)) l_vOut.push_back(l_strF);
+    return l_vOut;
+}
+
+bool cEventProject::f_IsOrphan(const Json& l_jE) const {
+    return l_jE["trigger"].value("on", std::string("step")) == "step" && f_PlacesOf(l_jE["id"].get<std::string>()).empty();
 }
 
 bool cEventProject::f_IsMissing(const std::string& l_strId) const { return !f_Ev(l_strId) && !f_FloorsOf(l_strId).empty(); }
@@ -572,8 +590,21 @@ bool cEventProject::f_HasLogic(const Json& l_jE) const {
 std::vector<std::string> cEventProject::f_Pools() const {
     std::vector<std::string> l_vOut;
     for (const Json& l_jP : m_jS["pools"]) l_vOut.push_back(l_jP.get<std::string>());
-    std::sort(l_vOut.begin(), l_vOut.end());
     return l_vOut;
+}
+
+std::string cEventProject::f_PoolName(const std::string& l_strPool, const std::string& l_strLang) const {
+    for (const Json& l_jF : m_jFolders)
+        if (f_Str(l_jF, "id") == l_strPool && l_jF.contains("name")) {
+            const std::string l_strN = f_Str(l_jF["name"], l_strLang.c_str());
+            return l_strN.empty() ? f_Str(l_jF["name"], "en") : l_strN;
+        }
+    return std::string();
+}
+
+std::string cEventProject::f_PoolFor(const std::string& l_strId, const std::string& l_strAct) {
+    if (f_StartsWith(l_strId, "ev_common_")) return "common";
+    return "ch" + l_strAct.substr(std::min<size_t>(3, l_strAct.size()));   // "ch_04" -> "ch04"
 }
 
 std::vector<std::string> cEventProject::f_KindsList() const {
@@ -720,7 +751,7 @@ std::vector<Json*> cEventProject::f_TopicsOf(const std::string& l_strNpc) {
     std::stable_sort(l_vList.begin(), l_vList.end(), [&](const auto& l_oA, const auto& l_oB) {
         if (l_fnOrder(l_oA.second) != l_fnOrder(l_oB.second)) return l_fnOrder(l_oA.second) < l_fnOrder(l_oB.second);
         if (l_fnPi(l_oA.second) != l_fnPi(l_oB.second)) return l_fnPi(l_oA.second) < l_fnPi(l_oB.second);
-        return l_oA.first < l_oB.first;
+        return (*l_oA.second)["id"].get<std::string>() < (*l_oB.second)["id"].get<std::string>();   // the game reads a folder by file name
     });
     std::vector<Json*> l_vOut;
     for (auto& l_pairX : l_vList) l_vOut.push_back(l_pairX.second);
@@ -810,7 +841,7 @@ std::vector<sEvProblem> cEventProject::f_Problems() const {
     for (const Json& l_jE : m_jS["events"]) {
         const std::string l_strId = l_jE["id"].get<std::string>(), l_strOn = l_jE["trigger"].value("on", std::string("step"));
         const Json* l_pTx = f_Member(m_jS["texts"], l_jE["text"].get<std::string>().c_str());
-        if (f_FloorsOf(l_strId).empty() && l_strOn == "step") l_fnAdd("orphan", l_strId, "", {l_jE["pool"].get<std::string>()});
+        if (f_IsOrphan(l_jE)) l_fnAdd("orphan", l_strId, "", {l_jE["pool"].get<std::string>()});
         if (l_strOn == "talk" && !l_vDlgs.empty())
             for (const char* l_pszK : {"dialogue", "afterDialogue"}) {
                 const std::string l_strD = l_jE[l_pszK].get<std::string>();
@@ -926,24 +957,21 @@ Json cEventProject::f_BlankEvent(const std::string& l_strId, const std::string& 
     l_jE["id"] = l_strId;
     l_jE["kind"] = "";
     l_jE["pool"] = l_strPool;
-    l_jE["text"] = l_strId + ".text";
-    l_jE["title"] = l_strId + ".title";
-    l_jE["desc"] = l_strId + ".desc";
+    l_jE["file"] = "";
+    l_jE["categories"] = Json::array();
+    for (const char* l_pszW : g_arrEventWords) l_jE[l_pszW] = l_strId + "." + l_pszW;
     f_LogicInto(l_jE, Json::object());
+    l_jE["extra"] = Json::object();
     return l_jE;
 }
 
-// a missing id becomes a real event: ev_common_* variants go to pool_common, the rest to their chapter's pool. The text
-// key is the placeholder string that already exists under the bare id, so text.json needs no new key.
+// a missing id becomes a real event: ev_common_* variants go to common, the rest to their chapter's folder (f_PoolFor).
 void cEventProject::f_MakeRecord(const std::string& l_strId, const std::string& l_strAct) {
-    const std::string l_strPool = f_StartsWith(l_strId, "ev_common_") ? "pool_common" : "pool_act" + l_strAct.substr(std::min<size_t>(3, l_strAct.size()));
+    const std::string l_strPool = f_PoolFor(l_strId, l_strAct);
     if (!f_Contains(m_jS["pools"], l_strPool)) m_jS["pools"].push_back(l_strPool);
-    const std::string l_strTextKey = m_jS["texts"].contains(l_strId) ? l_strId : l_strId + ".text";
-    if (!m_jS["texts"].contains(l_strTextKey)) m_jS["texts"][l_strTextKey] = f_EmptyText();
-    for (const char* l_pszF : {".title", ".desc"}) if (!m_jS["texts"].contains(l_strId + l_pszF)) m_jS["texts"][l_strId + l_pszF] = f_EmptyText();
+    for (const char* l_pszW : g_arrEventWords) if (!m_jS["texts"].contains(l_strId + "." + l_pszW)) m_jS["texts"][l_strId + "." + l_pszW] = f_EmptyText();
     Json l_jE = f_BlankEvent(l_strId, l_strPool);
     l_jE["kind"] = f_GuessKind(l_strId);
-    l_jE["text"] = l_strTextKey;
     m_jS["events"].push_back(l_jE);
 }
 
@@ -954,12 +982,8 @@ void cEventProject::f_RenameEvent(Json& l_jE, const std::string& l_strNu) {
         for (Json& l_jN : l_jO["next"]) if (l_jN == l_strOld) l_jN = l_strNu;
         for (Json& l_jL : l_jO["req"]) if (f_Str(l_jL, "type") == "runFlagSet" && f_Str(l_jL, "flag") == "event_" + l_strOld) l_jL["flag"] = "event_" + l_strNu;
     }
-    Json l_jTx = m_jS["texts"].contains(l_jE["text"].get<std::string>()) ? m_jS["texts"][l_jE["text"].get<std::string>()] : Json::object();
-    m_jS["texts"].erase(l_jE["text"].get<std::string>());
     l_jE["id"] = l_strNu;
-    l_jE["text"] = l_strNu + ".text";
-    m_jS["texts"][l_strNu + ".text"] = l_jTx;
-    for (const char* l_pszF : {"title", "desc"}) {   // keys that follow the id move with it
+    for (const char* l_pszF : g_arrEventWords) {   // its own words move with it; a shared line stays
         if (l_jE[l_pszF] != l_strOld + "." + l_pszF) continue;
         const std::string l_strOk = l_jE[l_pszF].get<std::string>();
         Json l_jV = m_jS["texts"].contains(l_strOk) ? m_jS["texts"][l_strOk] : Json();
@@ -971,27 +995,37 @@ void cEventProject::f_RenameEvent(Json& l_jE, const std::string& l_strNu) {
 }
 
 std::string cEventProject::f_IdError(const std::string& l_strId, const Json* l_pSelf) const {
-    if (!f_NameOk(l_strId)) return "format";
+    if (!f_NameOk(l_strId, true)) return "format";   // (its file's name)
     for (const Json& l_jE : m_jS["events"]) if (l_jE["id"] == l_strId && &l_jE != l_pSelf) return "dup:" + l_jE["pool"].get<std::string>();
     return std::string();
 }
 
 // ---- save ----------------------------------------------------------------------------------------------------------
 
-static Json f_PoolRec(const cEventProject& l_oP, const Json& l_jE) {
+// An event of a state (S or base) as its file's content. A language with no words is left out.
+static Json f_EventFile(const cEventProject& l_oP, const Json& l_jState, const Json& l_jE) {
     Json l_jO = Json::object();
-    l_jO["eventId"] = l_jE["id"];
+    const std::string l_strId = l_jE["id"].get<std::string>();
+    l_jO["eventId"] = l_strId;
     l_jO["kind"] = l_jE["kind"];
-    l_jO["text"] = l_jE["text"];
-    l_jO["title"] = l_jE["title"];
-    l_jO["desc"] = l_jE["desc"];
-    if (l_jE.contains("inLog")) l_jO["inLog"] = l_jE["inLog"];
+    l_jO["categories"] = l_jE["categories"];
+    for (const char* l_pszW : g_arrEventWords) {
+        const std::string l_strKey = l_jE[l_pszW].get<std::string>();
+        if (l_strKey != l_strId + "." + l_pszW) { l_jO[l_pszW] = l_strKey; continue; }   // a shared line of text.json
+        const Json* l_pT = f_Member(l_jState["texts"], l_strKey.c_str());
+        if (!l_pT || !l_pT->is_object()) continue;
+        Json l_jW = Json::object();
+        for (const char* l_pszL : g_arrLangs) if (!f_Str(*l_pT, l_pszL).empty()) l_jW[l_pszL] = (*l_pT)[l_pszL];
+        if (!l_jW.empty()) l_jO[l_pszW] = l_jW;
+    }
     if (l_jE["trigger"].value("on", std::string("step")) != "step") l_jO["trigger"] = l_jE["trigger"];
     const Json l_jRq = l_oP.f_ReqJson(l_jE);
     if (!l_jRq.is_null()) l_jO["requires"] = l_jRq;
     if (!l_jE["actions"].empty()) l_jO["actions"] = l_jE["actions"];
+    for (auto& [l_strK, l_jV] : l_jE["extra"].items()) l_jO[l_strK] = l_jV;
     if (!l_jE["next"].empty()) l_jO["next"] = l_jE["next"];
     if (l_jE["once"] == false) { l_jO["once"] = false; if (l_jE["maxTimes"].get<int>() > 0) l_jO["maxTimes"] = l_jE["maxTimes"]; }
+    if (l_jE.contains("inLog")) l_jO["inLog"] = l_jE["inLog"];
     if (l_jE["trigger"].value("on", std::string()) == "talk") {
         if (!l_jE["dialogue"].get<std::string>().empty()) l_jO["dialogue"] = l_jE["dialogue"];
         if (!l_jE["afterDialogue"].get<std::string>().empty()) l_jO["afterDialogue"] = l_jE["afterDialogue"];
@@ -1000,47 +1034,64 @@ static Json f_PoolRec(const cEventProject& l_oP, const Json& l_jE) {
     return l_jO;
 }
 
+// The same content with the fields in the order the file on disk has them, so a save changes only the edited lines.
+static Json f_InFileOrder(const Json& l_jDisk, const Json& l_jNew) {
+    Json l_jOut = Json::object();
+    if (l_jDisk.is_object()) for (auto& [l_strK, l_jV] : l_jDisk.items()) { (void)l_jV; if (l_jNew.contains(l_strK)) l_jOut[l_strK] = l_jNew[l_strK]; }
+    for (auto& [l_strK, l_jV] : l_jNew.items()) l_jOut[l_strK] = l_jV;
+    return l_jOut;
+}
+
 std::vector<cEventProject::sFileWrite> cEventProject::f_LiveWrites(const std::map<std::string, std::string>& l_mapComments) const {
     const std::string l_strA = "assets/data/";
     std::vector<sFileWrite> l_vOut;
     auto l_fnPut = [&](const std::string& l_strPath, const std::string* l_pBefore, const std::string& l_strText) {
         if (l_pBefore && *l_pBefore == l_strText) return;
-        l_vOut.push_back({l_strPath, l_pBefore ? *l_pBefore : std::string(), l_strText, l_pBefore != nullptr});
+        l_vOut.push_back({l_strPath, l_pBefore ? *l_pBefore : std::string(), l_strText, l_pBefore != nullptr, false});
     };
     auto l_fnRead = [&](const std::string& l_strPath, std::string& l_strS) { return f_ReadText(m_strRoot + "/" + l_strPath, l_strS); };
-    // pools
-    std::set<std::string> l_setAllPools;
-    for (const Json& l_jP : m_jBase["pools"]) l_setAllPools.insert(l_jP.get<std::string>());
-    for (const Json& l_jP : m_jS["pools"]) l_setAllPools.insert(l_jP.get<std::string>());
-    for (const std::string& l_strPid : l_setAllPools) {
-        std::vector<const Json*> l_vBEv, l_vSEv;
-        for (const Json& l_jE : m_jBase["events"]) if (l_jE["pool"] == l_strPid) l_vBEv.push_back(&l_jE);
-        for (const Json& l_jE : m_jS["events"]) if (l_jE["pool"] == l_strPid) l_vSEv.push_back(&l_jE);
-        Json l_jA = Json::array(), l_jB = Json::array();
-        for (const Json* l_pE : l_vBEv) l_jA.push_back(f_PoolRec(*this, *l_pE));
-        for (const Json* l_pE : l_vSEv) l_jB.push_back(f_PoolRec(*this, *l_pE));
-        if (l_jA == l_jB && f_Contains(m_jBase["pools"], l_strPid)) continue;
-        const std::string l_strPath = l_strA + "events/" + l_strPid + ".json";
+    // events: one file each. A file no event of S belongs to goes (deleted, renamed or moved): first, because on Windows
+    // a rename of only capitals is the same file.
+    std::map<std::string, Json> l_mapBase;   // path -> content, as loaded
+    std::set<std::string> l_setPaths, l_setOwnWords;
+    for (const Json& l_jE : m_jBase["events"]) l_mapBase[f_Str(l_jE, "file")] = f_EventFile(*this, m_jBase, l_jE);
+    for (const Json& l_jE : m_jS["events"]) l_setPaths.insert(f_EventPath(f_Str(l_jE, "pool"), f_Str(l_jE, "id")));
+    for (const auto& [l_strPath, l_jV] : l_mapBase) {
         std::string l_strBefore;
+        if (!l_setPaths.count(l_strPath) && l_fnRead(l_strPath, l_strBefore)) l_vOut.push_back({l_strPath, l_strBefore, std::string(), true, true});
+    }
+    for (const Json& l_jE : m_jS["events"]) {
+        const std::string l_strPath = f_EventPath(f_Str(l_jE, "pool"), f_Str(l_jE, "id"));
+        const Json l_jNew = f_EventFile(*this, m_jS, l_jE);
+        if (auto l_itB = l_mapBase.find(l_strPath); l_itB != l_mapBase.end() && l_itB->second == l_jNew) continue;
+        std::string l_strBefore, l_strFrom;
         const bool l_bHad = l_fnRead(l_strPath, l_strBefore);
-        Json l_jObj = l_bHad ? Json::parse(l_strBefore, nullptr, false) : Json{{"events", Json::array()}};
-        if (l_jObj.is_discarded()) l_jObj = Json{{"events", Json::array()}};
-        Json l_jDisk = l_jObj.value("events", Json::array());
-        std::set<std::string> l_setMine;
-        for (const Json* l_pE : l_vBEv) l_setMine.insert((*l_pE)["id"].get<std::string>());
-        for (const Json* l_pE : l_vSEv) l_setMine.insert((*l_pE)["id"].get<std::string>());
-        Json l_jEvs = Json::array();
-        for (const Json* l_pE : l_vSEv) {
-            Json l_jR = Json::object();
-            for (const Json& l_jD : l_jDisk) if (l_jD.value("eventId", std::string()) == (*l_pE)["id"].get<std::string>()) { l_jR = l_jD; break; }
-            for (const char* l_pszK : {"trigger", "requires", "actions", "next", "inLog", "dialogue", "afterDialogue", "topicOrder", "once", "maxTimes"}) l_jR.erase(l_pszK);
-            const Json l_jRec = f_PoolRec(*this, *l_pE);
-            for (auto& [l_strK, l_jV] : l_jRec.items()) l_jR[l_strK] = l_jV;   // the editor's fields win; a removed inLog goes
-            l_jEvs.push_back(l_jR);
+        if (!l_bHad) l_fnRead(f_Str(l_jE, "file"), l_strFrom);   // a renamed or moved event: its old file's order
+        const Json l_jDisk = Json::parse(l_bHad ? l_strBefore : l_strFrom, nullptr, false);
+        l_fnPut(l_strPath, l_bHad ? &l_strBefore : nullptr, f_AsText(f_InFileOrder(l_jDisk, l_jNew), l_bHad ? &l_strBefore : nullptr));
+    }
+    for (const Json* l_pState : {&m_jBase, &m_jS})   // the words in the events' files, not in text.json
+        for (const Json& l_jE : (*l_pState)["events"])
+            for (const char* l_pszW : g_arrEventWords)
+                if (l_jE[l_pszW] == f_Str(l_jE, "id") + "." + l_pszW) l_setOwnWords.insert(l_jE[l_pszW].get<std::string>());
+    // a new folder: into categories.json's list (the game reads only the folders named there)
+    {
+        std::vector<std::string> l_vNew;
+        for (const Json& l_jP : m_jS["pools"])
+            if (!f_Contains(m_jBase["pools"], l_jP.get<std::string>())
+                && std::any_of(m_jS["events"].begin(), m_jS["events"].end(), [&](const Json& l_jE) { return l_jE["pool"] == l_jP; })) l_vNew.push_back(l_jP.get<std::string>());
+        std::string l_strBefore;
+        const std::string l_strPath = l_strA + "events/categories.json";
+        if (!l_vNew.empty() && l_fnRead(l_strPath, l_strBefore)) {
+            Json l_jObj = Json::parse(l_strBefore, nullptr, false);
+            if (l_jObj.is_object() && l_jObj.contains("folders") && l_jObj["folders"].is_array()) {
+                for (const std::string& l_strP : l_vNew) {
+                    const bool l_bThere = std::any_of(l_jObj["folders"].begin(), l_jObj["folders"].end(), [&](const Json& l_jF) { return f_Str(l_jF, "id") == l_strP; });
+                    if (!l_bThere) l_jObj["folders"].push_back(Json{{"id", l_strP}, {"name", Json{{"zh_TW", l_strP}, {"en", l_strP}}}});
+                }
+                l_fnPut(l_strPath, &l_strBefore, f_AsText(l_jObj, &l_strBefore));
+            }
         }
-        for (const Json& l_jD : l_jDisk) if (!l_setMine.count(l_jD.value("eventId", std::string()))) l_jEvs.push_back(l_jD);   // added by someone else since
-        l_jObj["events"] = l_jEvs;
-        l_fnPut(l_strPath, l_bHad ? &l_strBefore : nullptr, f_AsText(l_jObj, l_bHad ? &l_strBefore : nullptr));
     }
     // floors
     for (const Json& l_jF : m_jS["floors"]) {
@@ -1080,7 +1131,7 @@ std::vector<cEventProject::sFileWrite> cEventProject::f_LiveWrites(const std::ma
         std::vector<std::string> l_vChanged;
         for (const std::string& l_strK : l_setKeys) {
             const Json l_jA = m_jBase["texts"].contains(l_strK) ? m_jBase["texts"][l_strK] : Json(), l_jB = m_jS["texts"].contains(l_strK) ? m_jS["texts"][l_strK] : Json();
-            if (l_jA != l_jB) l_vChanged.push_back(l_strK);
+            if (l_jA != l_jB && !l_setOwnWords.count(l_strK)) l_vChanged.push_back(l_strK);
         }
         if (!l_vChanged.empty()) {
             const std::string l_strPath = l_strA + "text.json";
@@ -1145,8 +1196,13 @@ bool cEventProject::f_WriteAll(const std::vector<sFileWrite>& l_vFiles, const st
             l_strErr = "Build/editor_backups/" + l_strStamp + "/" + l_oF.m_strPath + ": cannot write the backup";
             return false;
         }
-    for (const sFileWrite& l_oF : l_vFiles)
-        if (!f_WriteText(m_strRoot + "/" + l_oF.m_strPath, l_oF.m_strText)) { l_strErr = l_oF.m_strPath + ": cannot write"; return false; }
+    for (const sFileWrite& l_oF : l_vFiles) {
+        if (l_oF.m_bDelete) {
+            std::error_code l_oEc;
+            if (!fs::remove(fs::u8path(m_strRoot + "/" + l_oF.m_strPath), l_oEc)) { l_strErr = l_oF.m_strPath + ": cannot delete"; return false; }
+        } else if (!f_WriteText(m_strRoot + "/" + l_oF.m_strPath, l_oF.m_strText)) { l_strErr = l_oF.m_strPath + ": cannot write"; return false; }
+    }
+    for (Json& l_jE : m_jS["events"]) l_jE["file"] = f_EventPath(f_Str(l_jE, "pool"), f_Str(l_jE, "id"));   // where each one is now
     m_jBase = m_jS;
     return true;
 }

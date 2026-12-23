@@ -2,7 +2,10 @@
 
 > 英文原文：[06_EVENT_LOGIC.md](../../event_editor/06_EVENT_LOGIC.md)
 
-**現況：** 設計，以及編輯器的 mockup（[tools/web_editors/event_editor.html](../../../../tools/web_editors/event_editor.html)，第五部分，
+> **2026-12-23：** HTML 版事件編輯器已停用（Q238），檔案留在 Git 歷史中。現在的事件編輯器是 `stage_event_editor.exe` 的
+> **事件** 分頁。事件改為每個一個檔案（[01](01_DATA_MODEL.md)）：以下的「事件池」請當成「資料夾」。
+
+**現況：** 設計，以及編輯器的 mockup（tools/web_editors/event_editor.html，第五部分，
 和它的 **邏輯圖** 節點編輯器）。遊戲還不會執行這些；第 6 節列出執行期的工作。
 
 事件不只是一個 ID、一個文字鍵和能抽到它的樓層。它可以：

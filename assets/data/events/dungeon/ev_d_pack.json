@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_d_pack",
+  "kind": "choice",
+  "categories": [
+    "side",
+    "dungeon"
+  ],
+  "title": {
+    "zh_TW": "舊背包",
+    "en": "An Old Pack"
+  },
+  "desc": {
+    "zh_TW": "只帶得走一樣東西。",
+    "en": "You can carry only one thing."
+  },
+  "text": {
+    "zh_TW": "主人大概不會回來了。",
+    "en": "Its owner is probably not coming back."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "d_pack"
+    }
+  ],
+  "once": false,
+  "inLog": false
+}

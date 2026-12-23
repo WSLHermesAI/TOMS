@@ -1,0 +1,24 @@
+{
+  "eventId": "ev_common_trap_rubble_v4",
+  "kind": "trap",
+  "categories": [],
+  "title": {
+    "zh_TW": "擴大的裂縫",
+    "en": "The Widening Crack"
+  },
+  "desc": {
+    "zh_TW": "天花板的裂縫越來越大，落石只是開始。",
+    "en": "A crack in the ceiling keeps widening; the falling rock is only the start."
+  },
+  "text": {
+    "zh_TW": "天花板的裂縫還在擴大，落石只是開始。",
+    "en": "The crack in the ceiling is still growing. The falling stones are only the beginning.",
+    "zh_CN": "天花板的裂縫還在擴大，落石只是開始。",
+    "ja": "天花板的裂縫還在擴大，落石只是開始。",
+    "ko": "天花板的裂縫還在擴大，落石只是開始。",
+    "es": "天花板的裂縫還在擴大，落石只是開始。"
+  },
+  "pickup": {
+    "hp": -8
+  }
+}

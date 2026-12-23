@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_relic_road",
+  "kind": "relic",
+  "categories": [],
+  "title": {
+    "zh_TW": "路邊的劍痕",
+    "en": "Sword Marks by the Road"
+  },
+  "desc": {
+    "zh_TW": "路邊的劍痕很深，是同一個人反覆練出來的。",
+    "en": "Deep sword marks by the road, made by one person practising over and over."
+  },
+  "text": {
+    "zh_TW": "路邊的劍痕很深——是同一個人反覆練出來的。",
+    "en": "The sword marks by the road are deep: one person, practising the same cut over and over.",
+    "zh_CN": "路邊的劍痕很深——是同一個人反覆練出來的。",
+    "ja": "路邊的劍痕很深——是同一個人反覆練出來的。",
+    "ko": "路邊的劍痕很深——是同一個人反覆練出來的。",
+    "es": "路邊的劍痕很深——是同一個人反覆練出來的。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

@@ -23,7 +23,7 @@
 # relative to the working directory -- the old project's layout -- so they run in assets/.
 set(_core "${TOMS_CORE_SRC}")
 set(TOMS_UNIT_TESTS
-    engine/anim_clip_test           engine/particle_fx_test        engine/gltf_model_test
+    engine/anim_clip_test           engine/particle_fx_test        engine/gltf_model_test       engine/gltf_pick_test
     engine/anim_skin_test           engine/sprite_mesh_test        engine/anim_character_test
     engine/anim_lattice_test        engine/anim_fx_test            engine/anim_set_test
     engine/gltf_anim_texture_test   engine/gltf_physics_test       engine/gltf_environment_test
@@ -44,10 +44,10 @@ set(TOMS_UNIT_TESTS
     game/systems/story/cycle_system_test     game/systems/story/ending_system_test
     game/systems/hero/equipment_actives_test game/systems/hero/equipment_test    game/systems/tower/floor_table_test
     game/systems/dungeon/maze_maker_test   game/systems/dungeon/maze_filler_test   game/systems/dungeon/dungeon_run_test   game/systems/dungeon/wall_outline_test
-    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/battle/skill_picker_test   game/systems/floor/chest_book_test   game/systems/ui/announce_test   game/systems/ui/store_build_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test   game/systems/auto/run_record_test   game/systems/auto/run_states_test   game/systems/auto/run_progress_test   game/systems/auto/monster_tuner_test   game/systems/auto/replay_browser_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
+    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/actors/actor3d_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/battle/skill_picker_test   game/systems/floor/chest_book_test   game/systems/ui/announce_test   game/systems/ui/store_build_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test   game/systems/auto/run_record_test   game/systems/auto/run_states_test   game/systems/auto/run_progress_test   game/systems/auto/monster_tuner_test   game/systems/auto/replay_browser_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
-    game/systems/story/story_controller_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
+    game/systems/story/story_controller_test   game/systems/story/event_files_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
     game/systems/plays/weapon_play_test   game/systems/hero/card_collection_test   game/systems/plays/combo_play_test   game/systems/floor/mini_game_test   game/systems/battle/battle_party_test   game/systems/battle/battle_rules_test   game/systems/plays/touch_play_test   game/systems/plays/play_blocks_test   game/systems/plays/play_types_test   game/systems/plays/circle_symbols_test   game/systems/tower/tower_run_test   game/systems/hero/weapon_upgrade_test
     game/ui/title_screen_test      game/ui/version_label_test   game/audio/audio_ogg_test)
 
@@ -175,10 +175,10 @@ toms_smoke_test(player_gear   player_gear   d3d11 0.1 --frames=140 --keys=enter@
 toms_smoke_test(player_items  player_items  d3d11 0.1 --frames=140 --keys=enter@30,i@80,down@95,down@100,down@105,down@110 ${_pm_give})
 toms_smoke_test(player_events player_events d3d11 0.1 --frames=130 --keys=enter@30,esc@80,q@90,q@100)
 toms_smoke_test(player_system player_system d3d11 0.1 --frames=150 --keys=enter@30,esc@80,q@90,down@100,down@104,down@108,down@112,enter@118)
-# Locked stairs (Q7, stair_links.h): --stair-lock locks F01's stair up behind ev_village_well. stairs_locked walks
+# Locked stairs (Q7, stair_links.h): --stair-lock locks F01's stair up behind ev_common_whisper_old_song. stairs_locked walks
 # the player to it (the padlock, and the hint on bumping it); stairs_unlock finishes the event (the dialog).
-toms_smoke_test(stairs_locked stairs_locked d3d11 0.1 --frames=270 --keys=enter@30,up@60,right@66,right@72,right@78,right@84,right@90,up@96,up@102,up@108,up@114,up@120,up@126,right@132,right@138,right@144,right@150,right@156,right@162,up@168,up@174,up@180,up@186,up@192,up@198,left@204,left@210,left@216,down@222,down@228,down@234,down@240,right@246 --stair-lock=F01:ev_village_well)
-toms_smoke_test(stairs_unlock stairs_unlock d3d11 0.1 --frames=120 --keys=enter@30 --stair-lock=F01:ev_village_well --events-done=ev_village_well)
+toms_smoke_test(stairs_locked stairs_locked d3d11 0.1 --frames=270 --keys=enter@30,up@60,right@66,right@72,right@78,right@84,right@90,up@96,up@102,up@108,up@114,up@120,up@126,right@132,right@138,right@144,right@150,right@156,right@162,up@168,up@174,up@180,up@186,up@192,up@198,left@204,left@210,left@216,down@222,down@228,down@234,down@240,right@246 --stair-lock=F01:ev_common_whisper_old_song)
+toms_smoke_test(stairs_unlock stairs_unlock d3d11 0.1 --frames=120 --keys=enter@30 --stair-lock=F01:ev_common_whisper_old_song --events-done=ev_common_whisper_old_song)
 # A key gate (docs/gameplay/event_editor/07_KEY_GATES.md): on F04 with the bell-carved key, the player walks to the bell gate,
 # opens it (the key goes), walks into the bell-ringer's room and fires ev_bell_ringer_room (its chain is done up to it).
 toms_smoke_test(bell_gate bell_gate d3d11 0.1 --frames=300 --keys=enter@30,down@60,down@66,down@72,down@78,down@84,down@90,down@96,down@102,right@108,right@114,right@120,right@126,right@132,right@138,up@144,up@150,right@156,right@162,down@168,right@174,down@180,right@186,right@192,right@198,up@204,up@210,right@216,right@222,down@228,down@234,down@240,right@246,down@252 --goto=F04 --give=key_bellward --events-done=ev_bell_cracked,ev_bell_ringer_key)
@@ -332,6 +332,8 @@ toms_gltf_test(gltf_morph_step      gltf_morph_step     morph_cube     d3d11    
 toms_gltf_test(gltf_instancing      gltf_instancing     instancing     d3d11    0.1  --pitch=35)
 toms_gltf_test(gltf_pbr             gltf_pbr            pbr_materials  d3d11    0.1  --yaw=15 --pitch=8)
 toms_gltf_test(gltf_debug_normals   gltf_debug_normals  pbr_materials  d3d11    0.1  --yaw=15 --pitch=8 --debug=1)
+# Several models side by side (extra_models.h): the cube opened, the tube and the instances added.
+toms_gltf_test(gltf_side_by_side    gltf_side_by_side   morph_cube     d3d11    0.1  --time=0.5 ${CMAKE_CURRENT_SOURCE_DIR}/gltf/skin_tube.gltf ${CMAKE_CURRENT_SOURCE_DIR}/gltf/instancing.gltf)
 # Shadow maps (one atlas): the default key light (directional), a point light (6 cube faces), a spot
 # light, and all three at once; skinned and instanced casters on the ground.
 toms_gltf_test(gltf_shadow_dir      gltf_shadow_dir     skin_tube      d3d11    0.1  --anim=bend --time=0.5 --pitch=30 --zoom=1.4)

@@ -1,0 +1,30 @@
+{
+  "eventId": "ev_elder_ledger",
+  "kind": "rescue",
+  "categories": [
+    "side",
+    "elder"
+  ],
+  "title": {
+    "zh_TW": "失蹤的帳本",
+    "en": "The Missing Ledger"
+  },
+  "desc": {
+    "zh_TW": "村長的帳本多年前掉進了井裡。",
+    "en": "The elder's ledger fell into the well years ago."
+  },
+  "text": {
+    "zh_TW": "村長問起他的帳本。",
+    "en": "The elder asks about his ledger."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "villager"
+  },
+  "requires": {
+    "type": "runFlagSet",
+    "flag": "event_ev_elder_well_night"
+  },
+  "dialogue": "elder_ledger",
+  "topicOrder": 30
+}

@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c4_slime_king",
+  "kind": "comic",
+  "categories": [
+    "side",
+    "slime_king"
+  ],
+  "title": {
+    "zh_TW": "被綁的史萊姆王",
+    "en": "The Slime King in Chains"
+  },
+  "desc": {
+    "zh_TW": "晃晃爵士的王。",
+    "en": "Sir Wobbles' king."
+  },
+  "text": {
+    "zh_TW": "寡人好癢……",
+    "en": "We are so ticklish..."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c4_slime_king"
+    }
+  ]
+}

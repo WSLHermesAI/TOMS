@@ -162,6 +162,9 @@ default (`src/game/src/title_scene.*`, owned by `GameSession`).
 | Input | Does |
 |---|---|
 | drop a `.gltf` / `.glb`, or *Open...* | loads it, frames it (over the playing animations' range) |
+| *Open...* or drop **several** files, *Add...*, or several files on the command line | shows them **side by side** (`cExtraModels`, `extra_models.h`, desktop only): *Open...* and a drop replace what was open, *Add...* keeps it |
+| the panel's *Models side by side* | *look at* one, *remove* it, tick it shown or not; *same height* scales every one to the active one's height |
+| click a model, or a node in the *Scene tree* | selects it. The tree lists every open model under its file name; the clicked model becomes the **active** one, which the handles, the *Node* fields, the animations and the *Model* section work on. The others keep their edits, and only the active one runs physics. A click takes the surface it hits (`gltf_pick.h`), not the box round it |
 | left drag / right or middle drag / wheel | orbit / pan / zoom |
 | `Space` `F` `G` `K` `B` `W` `R` `H` | play-pause, frame, grid, skeleton, bounds, wireframe, auto-rotate, panel |
 | `1`..`9` | play only that animation |
@@ -291,6 +294,7 @@ gltf_viewer`), but the game's web build does not build it. emsdk is looked for a
     with the default key light's shadow.
   - **Backends:** all on Direct3D 11; skin, PBR and all-shadows also on Vulkan and OpenGL,
     against the same images.
+  - **Side by side:** `gltf_side_by_side`, one model opened and two added.
   - **Running them:** `ctest --preset windows-release -L gltf`.
   - **After an intended change:** `TOMS_UPDATE_GOLDEN=1 ctest ... -L gltf`, then look at the
     images.

@@ -115,6 +115,10 @@ The owner's notes of 2026-12-16 as 14 pending jobs; nothing is built. B1–B3, B
 | **Q214 Selling before the merchant is rescued:** possible, and does it raise trade? | selling works from the start | no selling before him: rescuing him opens it, and trade counts from there |  | T2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.2 |
 | **Q215 Met on the road:** which road, the town's, the tower's floors, or both? Can such a person move into the town later? | nobody | both; after the third meeting they can be invited, which adds to the population |  | T3 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.3 |
 
+## 1f. The 3D town and 3D monsters (doc 39, 2026-12-23)
+
+Q240–Q245 are all answered (doc 39 §8). The town still needs Q211–Q214 above; the owner's request asks for a 3D town, which is Q212's proposal: please confirm there that the hero walks in it.
+
 ## 2. Already in the game with my proposal: answer only to change it
 
 These were not answered, so the proposal was built. Nothing waits on them.

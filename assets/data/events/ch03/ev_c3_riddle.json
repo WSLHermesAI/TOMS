@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c3_riddle",
+  "kind": "quest",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "會說話的書",
+    "en": "The Talking Book"
+  },
+  "desc": {
+    "zh_TW": "答對謎題，拿到最後一頁。",
+    "en": "Answer its riddle for the last page."
+  },
+  "text": {
+    "zh_TW": "吾乃知識之書！",
+    "en": "I am the Book of Knowledge!"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c3_riddle"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_cache_wall_v3",
+  "kind": "cache",
+  "categories": [],
+  "title": {
+    "zh_TW": "油紙包",
+    "en": "The Oilpaper Parcel"
+  },
+  "desc": {
+    "zh_TW": "牆縫裡塞著半個油紙包，還是新的。",
+    "en": "Half an oilpaper parcel is stuffed into a crack in the wall, still fresh."
+  },
+  "text": {
+    "zh_TW": "牆縫裡塞著半個油紙包，還沒發霉。",
+    "en": "Half an oilpaper parcel is wedged into a crack in the wall. It has not even started to mould.",
+    "zh_CN": "牆縫裡塞著半個油紙包，還沒發霉。",
+    "ja": "牆縫裡塞著半個油紙包，還沒發霉。",
+    "ko": "牆縫裡塞著半個油紙包，還沒發霉。",
+    "es": "牆縫裡塞著半個油紙包，還沒發霉。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

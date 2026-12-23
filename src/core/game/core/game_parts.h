@@ -87,6 +87,7 @@ struct sGameParts {
     ~sGameParts();
     // The systems held by pointer are made here, in game_parts.cpp: only it includes their headers, so a change in one
     // compiles only the files that use it (docs/project/15 §3). Their references keep the calls as they were.
+    std::unique_ptr<toms::cActorCast> f_MakeCast();
     std::unique_ptr<toms::cGameArt> f_MakeArt();
     std::unique_ptr<toms::cHeroProgress> f_MakeProgress();
     std::unique_ptr<toms::cOverlays> f_MakeOverlays();
@@ -321,6 +322,9 @@ struct sGameParts {
     // ---- cGameArt (game_art.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cGameArt> m_upArt = f_MakeArt();
     toms::cGameArt& m_oArt = *m_upArt;
+    // ---- cActorCast (actor_cast.h): the 3D fighters' data and files (docs/engine/29_3D_HERO.md §4)
+    std::unique_ptr<toms::cActorCast> m_upCast = f_MakeCast();
+    toms::cActorCast& m_oCast = *m_upCast;
     // ---- cHeroProgress (hero_progress.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cHeroProgress> m_upProgress = f_MakeProgress();
     toms::cHeroProgress& m_oProgress = *m_upProgress;

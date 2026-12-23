@@ -1,0 +1,40 @@
+{
+  "eventId": "ev_c1_shepherd_key",
+  "kind": "talk_n",
+  "categories": [
+    "side",
+    "villagers"
+  ],
+  "title": {
+    "zh_TW": "牧羊女的鑰匙",
+    "en": "The Shepherd Girl's Key"
+  },
+  "desc": {
+    "zh_TW": "多跟害羞的牧羊女說幾次話。",
+    "en": "Talk to the shy shepherd girl a few times."
+  },
+  "text": {
+    "zh_TW": "你是好人。",
+    "en": "You're kind."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "shepherd_girl"
+  },
+  "requires": {
+    "type": "talkCountAtLeast",
+    "npc": "shepherd_girl",
+    "value": 4
+  },
+  "actions": [
+    {
+      "type": "give",
+      "itemId": "key_orchard"
+    },
+    {
+      "type": "setFlag",
+      "flag": "c1.orchard_key"
+    }
+  ],
+  "dialogue": "shepherd_girl_key"
+}

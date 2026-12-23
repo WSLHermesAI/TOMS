@@ -1951,7 +1951,7 @@
     "guardsStairs": true,
     "intro": true,
     "big": true,
-    "_boss": "F35's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): the crypt's boss (ev_crypt_choir_echo); the Banshee's look for now"
+    "_boss": "F35's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): the crypt's boss; the Banshee's look for now"
   },
   "twin_golem": {
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
@@ -1995,7 +1995,7 @@
     "guardsStairs": true,
     "intro": true,
     "big": true,
-    "_boss": "F49's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): the barracks' boss (ev_barracks_deserter_v4); the Dark Knight's look for now"
+    "_boss": "F49's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): the barracks' boss; the Dark Knight's look for now"
   },
   "bell_warden": {
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
@@ -2017,7 +2017,7 @@
     "guardsStairs": true,
     "intro": true,
     "big": true,
-    "_boss": "F56's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): ch_08's boss (story.json, 第七次鐘聲; ev_sanctum_warden_oath_v2); the Gargoyle's look for now"
+    "_boss": "F56's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): ch_08's boss (story.json, 第七次鐘聲); the Gargoyle's look for now"
   },
   "inner_qingxiao": {
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],

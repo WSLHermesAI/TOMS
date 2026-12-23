@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_whisper_old_song",
+  "kind": "whisper",
+  "categories": [],
+  "title": {
+    "zh_TW": "舊曲",
+    "en": "An Old Song"
+  },
+  "desc": {
+    "zh_TW": "有人低聲哼著一首你沒學過、卻會唱的曲子。",
+    "en": "Someone hums a tune you never learned, yet you know how to sing it."
+  },
+  "text": {
+    "zh_TW": "有人低聲哼著你沒學過卻會唱的調子。",
+    "en": "Someone hums a tune you never learned, and yet you know how it goes.",
+    "zh_CN": "有人低聲哼著你沒學過卻會唱的調子。",
+    "ja": "有人低聲哼著你沒學過卻會唱的調子。",
+    "ko": "有人低聲哼著你沒學過卻會唱的調子。",
+    "es": "有人低聲哼著你沒學過卻會唱的調子。"
+  }
+}

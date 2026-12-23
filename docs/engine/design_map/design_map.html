@@ -148,7 +148,7 @@ th { color: var(--dim); font-weight: 600; }
     <div class="chips">
       <span class="chip">enemies.json <small>67 monsters</small></span><span class="chip">items.json <small>87</small></span>
       <span class="chip">moves.json</span><span class="chip">special_moves.json</span><span class="chip">weapon_play.json</span>
-      <span class="chip">battle.json</span><span class="chip">looks.json</span><span class="chip">events/pool_*.json</span>
+      <span class="chip">battle.json</span><span class="chip">looks.json</span><span class="chip">events/*/*.json</span>
       <span class="chip">npcs/ <small>58</small></span><span class="chip">dialogue/ <small>80</small></span>
       <span class="chip">story/floors/ <small>70 floors</small></span><span class="chip">text.json <small>6 languages, 1,490 strings</small></span>
       <span class="chip">stats, skills, missions, forge, hub, actives, endings, cycles, minigames, store</span>
@@ -283,7 +283,7 @@ th { color: var(--dim); font-weight: 600; }
 <!-- ============================================================ EVENTS -->
 <section id="events">
   <h2>Events</h2>
-  <p>An <b>event</b> is a record in <code>assets/data/events/pool_*.json</code>: an id, a kind, texts, a
+  <p>An <b>event</b> is a file, <code>assets/data/events/&lt;folder&gt;/&lt;id&gt;.json</code>: an id, a kind, texts, a
   <code>trigger</code>, <code>requires</code> (a condition), <code>actions</code>, and <code>next</code> (events it wakes).
   Map things link events in the floor's <code>.stage.json</code> (<code>objects."x,y".events</code>).</p>
 

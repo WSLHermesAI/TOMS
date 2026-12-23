@@ -1,0 +1,30 @@
+{
+  "eventId": "ev_c1_whetstone",
+  "kind": "quest",
+  "categories": [
+    "side",
+    "weapon_master"
+  ],
+  "title": {
+    "zh_TW": "磨刀石",
+    "en": "The Whetstone"
+  },
+  "desc": {
+    "zh_TW": "刻著武師記號的磨刀石。",
+    "en": "A whetstone with the weapon master's mark."
+  },
+  "text": {
+    "zh_TW": "找到磨刀石了！",
+    "en": "The whetstone!"
+  },
+  "actions": [
+    {
+      "type": "setFlag",
+      "flag": "c1.whetstone"
+    },
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_whetstone"
+    }
+  ]
+}

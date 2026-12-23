@@ -1,5 +1,5 @@
 // EventGraph.h -- the event editor's logic graph (Logic graph tab): the HTML event editor's node graph, native
-// (tools/web_editors/event_editor.html "logic graph", after thedmd/imgui-node-editor's blueprint style).
+// (as the retired HTML editor drew it, after thedmd/imgui-node-editor's blueprint style).
 //
 // Nodes: events (Fire and their conditions in; Then, done and their actions out), event variables, counters, flags and
 // NPCs. Every link IS a piece of event data -- a trigger, a condition, an action or a "next" link -- so connecting two

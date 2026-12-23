@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_rescue_lost_soldier_v3",
+  "kind": "rescue",
+  "categories": [],
+  "title": {
+    "zh_TW": "哪一邊的？",
+    "en": "Whose Side?"
+  },
+  "desc": {
+    "zh_TW": "受傷的士兵要先弄清楚你是哪一邊的，才肯接受幫助。",
+    "en": "A wounded soldier wants to know whose side you are on before taking your help."
+  },
+  "text": {
+    "zh_TW": "士兵的傷已經化膿，但他堅持先問清楚你是誰的人。",
+    "en": "The wound has turned bad, but the soldier will not let you near until you say whose side you are on.",
+    "zh_CN": "士兵的傷已經化膿，但他堅持先問清楚你是誰的人。",
+    "ja": "士兵的傷已經化膿，但他堅持先問清楚你是誰的人。",
+    "ko": "士兵的傷已經化膿，但他堅持先問清楚你是誰的人。",
+    "es": "士兵的傷已經化膿，但他堅持先問清楚你是誰的人。"
+  }
+}

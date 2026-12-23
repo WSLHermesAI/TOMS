@@ -278,7 +278,7 @@ const I18N = {
     hResize: (w, h) => `Resize to ${w} × ${h}`, hConnect: (d, v) => `connect.${d} → ${v || '(none)'}`, hName: 'Rename floor',
     autoListed: id => `${id} was added to this floor's events list (it can roll it now).`,
     unsavedLeave: 'You have unsaved changes.',
-    lines: (n) => `${n} line(s)`, toEvent: '⇄ Event editor',
+    lines: (n) => `${n} line(s)`, toEvent: 'Event editor', evNative: id => `Events are edited in the native editor: Editor/StageEventEditor.cmd${id ? '  (' + id + ')' : ''}`,
     blockedWall: (x, y) => `Can't place it here: wall at ${x}, ${y}.`, blockedObj: (what, x, y) => `Can't place it here: ${what} is at ${x}, ${y}. Erase or move it first.`,
     blockedEdge: "Can't place it here: it would stick out of the map.", blockedN: n => `${n} cell(s) skipped: a wall or another object is in the way.`,
     uiSizeTip: 'Interface size. Keys: Alt + = bigger, Alt + - smaller, Alt + 0 back to settings.js. Default in settings.js.', fromFile: p => `settings.js (${p}%)`,
@@ -360,7 +360,7 @@ const I18N = {
     hResize: (w, h) => `改大小為 ${w} × ${h}`, hConnect: (d, v) => `connect.${d} → ${v || '（無）'}`, hName: '重新命名樓層',
     autoListed: id => `已把 ${id} 加入此樓層的事件清單（現在它能抽到這個事件）。`,
     unsavedLeave: '有未儲存的變更。',
-    lines: (n) => `${n} 行`, toEvent: '⇄ 事件編輯器',
+    lines: (n) => `${n} 行`, toEvent: '事件編輯器', evNative: id => `請用原生編輯器編輯事件：Editor/StageEventEditor.cmd${id ? '（' + id + '）' : ''}`,
     blockedWall: (x, y) => `不能放在這裡：${x}, ${y} 是牆壁。`, blockedObj: (what, x, y) => `不能放在這裡：${x}, ${y} 已經有 ${what}。請先擦除或移走它。`,
     blockedEdge: '不能放在這裡：它會超出地圖。', blockedN: n => `略過 ${n} 格：有牆壁或其他物件擋住。`,
     uiSizeTip: '介面大小。按鍵：Alt + = 放大、Alt + - 縮小、Alt + 0 回到 settings.js。預設值寫在 settings.js。', fromFile: p => `settings.js（${p}%）`,
@@ -1196,27 +1196,21 @@ function npcPanelHtml(npc) {
     <div style="margin-top:6px">${topics.length ? topics.map(row).join('') : `<span class="muted" style="font-size:12px">${t('npcNoTopics')}</span>`}</div>
     <p><button id="npcEdit">${t('npcEditBtn')}</button></p></div>`;
 }
-function openNpcInEventEditor(npc) {
-  if (inShell) return window.parent.postMessage({ toms: 'switch', to: 'event', forward: { toms: 'npc', id: npc } }, '*');
-  location.href = 'event_editor.html#npc=' + encodeURIComponent(npc);
-}
-function openEventInEventEditor(id) {
-  if (inShell) return window.parent.postMessage({ toms: 'switch', to: 'event', forward: { toms: 'select', id } }, '*');
-  location.href = 'event_editor.html#' + encodeURIComponent(id);
-}
+// the HTML event editor is retired (2026-12-23, Q238): events and NPCs are edited in the native one
+function openNpcInEventEditor(npc) { toast(t('evNative', npc)); }
+function openEventInEventEditor(id) { toast(t('evNative', id)); }
 // project folder: the events and NPC files as they are on disk now (the event editor may have saved them)
 async function reloadEventsLive(dir) {
-  const A = 'assets/data/', d = await (async () => { let h = dir; for (const p of (A + 'events').split('/')) h = await h.getDirectoryHandle(p); return h; })();
-  const events = [];
-  const names = []; for await (const [n, h] of d.entries()) if (h.kind === 'file' && /^pool_.*\.json$/.test(n)) names.push(n);
-  for (const n of names.sort()) for (const e of (await readJson(dir, A + 'events/' + n)).obj.events || []) {
-    const rec = { id: e.eventId, kind: e.kind, pool: n.slice(0, -5), text: e.text, title: e.title || e.eventId + '.title' };
+  const A = 'assets/data/', events = [], own = {};   // own: the events' own words by text key
+  for (const [folder, e] of await readEventFiles(dir)) {   // floor_index.js
+    const key = k => { if (typeof e[k] === 'string') return e[k]; if (e[k]) own[e.eventId + '.' + k] = e[k]; return e.eventId + '.' + k; };
+    const rec = { id: e.eventId, kind: e.kind, pool: folder, text: key('text'), title: key('title') };
     ['trigger', 'requires', 'actions', 'next', 'dialogue', 'afterDialogue', 'topicOrder', 'once', 'maxTimes'].forEach(k => { if (k in e) rec[k] = e[k]; });
     events.push(rec); }
   const npcs = {};
   try { let h = dir; for (const p of (A + 'npcs').split('/')) h = await h.getDirectoryHandle(p);
     for await (const [n, fh] of h.entries()) if (fh.kind === 'file' && n.endsWith('.json')) npcs[n.slice(0, -5)] = (await readJson(dir, A + 'npcs/' + n)).obj; } catch (_) {}
-  const strings = (await readJson(dir, A + 'text.json')).obj.strings || {};
+  const strings = { ...(await readJson(dir, A + 'text.json')).obj.strings, ...own };
   [...events.flatMap(e => [e.text, e.title]), ...Object.values(npcs).map(n => n.name)].forEach(k => { if (k && strings[k]) BUNDLE.texts[k] = strings[k]; });
   const dialogueActions = {};
   try { let h = dir; for (const p of (A + 'dialogue').split('/')) h = await h.getDirectoryHandle(p);
@@ -1429,7 +1423,6 @@ async function useDir(dir, fromOther) {
     $('src').textContent = t('srcLive'); $('src').classList.add('live');
     openFloor(FLOORS.some(f => f.id === cur) ? cur : FLOORS[0].id); toast(t('loadedLive', fresh.length));
     syncFloorIndex(dir).then(w => { if (w) toast(t('indexUpdated')); }).catch(e => toast(String(e)));   // the per-floor event index (floor_index.js)
-    if (!fromOther && inShell) window.parent.postMessage({ toms: 'dir', handle: dir }, '*');   // the event editor opens it too
   } catch (e) { toast(String(e)); }
 }
 
@@ -1488,7 +1481,6 @@ $('mWrite').onclick = async () => {
       const fh = await fileIn(dirHandle, f.path, true), w = await fh.createWritable(); await w.write(f.text); await w.close(); }
     markSaved(files); $('modalBg').style.display = 'none'; toast(t('savedBackupN', files.length, stamp));
     if (files.length && await syncFloorIndex(dirHandle)) setTimeout(() => toast(t('indexUpdated')), 2500);   // floor_index.js
-    if (inShell) window.parent.postMessage({ toms: 'filesChanged', paths: files.map(f => f.path) }, '*');
   } catch (e) { toast(String(e)); } };
 // Download (no project folder open): one changed file downloads as itself; several download as ONE zip that keeps each
 // file's path from the TOMS folder (assets/data/...), so extracting it in the TOMS folder puts every file in place.
@@ -1621,12 +1613,9 @@ function enterPlaceMode(id, kind, floorIds) {
 }
 (() => { const u = new URLSearchParams(location.search); if (u.get('place')) enterPlaceMode(u.get('place'), u.get('kind'), (u.get('floors') || u.get('floor') || '').split(',')); })();
 
-// ⇄ Event editor: inside index.html both editors stay loaded and this only switches; opened on its own it navigates
-const inShell = window.parent !== window;
 $('toEvent').onclick = () => {
   const sem = selCell && cur && semAt(docOf(cur), ...selCell), evId = sem && sem.startsWith('event:') ? sem.slice(6) : null;
-  if (inShell) return window.parent.postMessage({ toms: 'switch', to: 'event', forward: evId ? { toms: 'select', id: evId } : null }, '*');
-  location.href = 'event_editor.html' + (evId ? '#' + encodeURIComponent(evId) : '');
+  toast(t('evNative', evId || ''));
 };
 addEventListener('message', ev => {
   const m = ev.data || {};

@@ -102,7 +102,7 @@ static bool f_JsonIsNewer(const nlohmann::json& l_jJ) {
     const auto l_fnVer = [&](const char* l_pszPart) {
         return l_jJ.contains(l_pszPart) && l_jJ[l_pszPart].is_object() ? l_jJ[l_pszPart].value(toms::field::g_pszSchemaVersion, 0) : 0;
     };
-    return l_fnVer("meta") > g_iMetaSaveSchemaVersion || l_fnVer("run") > g_iRunSaveSchemaVersion;
+    return l_fnVer("meta") > g_iMetaSaveSchemaVersion || l_fnVer("run") > g_iRunSaveSchemaVersion;   // name-ok
 }
 
 bool f_SlotIsNewer(const std::string& l_strSaveDir, int l_iSlot) { return f_JsonIsNewer(f_ReadSlotJson(l_strSaveDir, l_iSlot, nullptr)); }

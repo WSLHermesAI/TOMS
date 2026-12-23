@@ -1,5 +1,8 @@
 # 07 — Key gates and event chains
 
+> **2026-12-23:** the HTML event editor was retired (Q238); its files are in the Git history. The event editor is the **Events** tab
+> of `stage_event_editor.exe`. Events are now one file each ([01](01_DATA_MODEL.md)): read "pool" below as "folder".
+
 A **key gate** opens only for one particular item: not a colour key, but a story item that an event gives. The room
 behind it can hold an event, an NPC or an item to pick up. Event **actions** hand out that item. Together with
 `requires` and `next` ([06_EVENT_LOGIC.md](06_EVENT_LOGIC.md)), a long event can wake further events across
@@ -50,7 +53,7 @@ twice.
 
 ## 3. Example: the bell chain (chapter 1)
 
-Six events in `pool_act01.json`, low floors → high → low again:
+Six events in `assets/data/events/village/`, low floors → high → low again:
 
 | # | Floor | Event | Waits for (`requires`) | Then (`next`) | Actions |
 |---|---|---|---|---|---|

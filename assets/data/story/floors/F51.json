@@ -42,9 +42,7 @@
     "ev_common_rescue_lost_soldier_v4",
     "ev_common_merchant_echo_ash_v4",
     "ev_common_trap_rubble_v4",
-    "ev_common_whisper_old_road",
-    "ev_sanctum_seventh_bell",
-    "ev_sanctum_seventh_bell_v4"
+    "ev_common_whisper_old_road"
   ],
   "sideStoryHooks": [],
   "story": {

@@ -1,0 +1,17 @@
+{
+  "eventId": "Level65MonsterBossDiedEvent",
+  "kind": "打倒指定怪獸",
+  "categories": [],
+  "title": "chest.event_title",
+  "desc": "chest.event_desc",
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "actions": [
+    {
+      "type": "revealChest",
+      "chest": "chest_f65"
+    }
+  ],
+  "inLog": false
+}

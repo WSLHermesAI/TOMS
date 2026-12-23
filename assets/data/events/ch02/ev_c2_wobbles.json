@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c2_wobbles",
+  "kind": "comic",
+  "categories": [
+    "side",
+    "slime_king"
+  ],
+  "title": {
+    "zh_TW": "被烤的爵士",
+    "en": "The Toasted Knight"
+  },
+  "desc": {
+    "zh_TW": "晃晃爵士的王被抓走了。",
+    "en": "Sir Wobbles' king was taken."
+  },
+  "text": {
+    "zh_TW": "平民！",
+    "en": "Commoner!"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c2_wobbles"
+    }
+  ]
+}

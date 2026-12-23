@@ -53,7 +53,7 @@ pictures are markers in it.
 
 ## 5. Events
 
-- Records in `events/pool_*.json` (loader game_player_menu.cpp:319); links on map things in `.stage.json` `objects."x,y".events`.
+- Records in `events/<folder>/<eventId>.json` (loader systems/story/event_files.cpp); links on map things in `.stage.json` `objects."x,y".events`.
 - Triggers: an event tile (map_objects.cpp:294), linked things incl. a defeated monster (`fireLinkedEvents`,
   game_story.cpp:278), `talk` topics, `chain` (`wakeEvent`, :268), `varChanged` (:290).
 - Finish: `completeEvent` (game_story.cpp:250) → `finishEvent` (game_input.cpp:220): flag, `next`, stair locks.

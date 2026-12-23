@@ -1,0 +1,24 @@
+{
+  "eventId": "ev_common_trap_rubble",
+  "kind": "trap",
+  "categories": [],
+  "title": {
+    "zh_TW": "落石",
+    "en": "Falling Rubble"
+  },
+  "desc": {
+    "zh_TW": "落石是剛被推下來的，上面還有人站著。",
+    "en": "The rubble was just pushed down, and someone is still standing up there."
+  },
+  "text": {
+    "zh_TW": "落石是剛被推下來的——上面還站得穩。",
+    "en": "The rocks were pushed down just now. Whoever did it is still standing up there.",
+    "zh_CN": "落石是剛被推下來的——上面還站得穩。",
+    "ja": "落石是剛被推下來的——上面還站得穩。",
+    "ko": "落石是剛被推下來的——上面還站得穩。",
+    "es": "落石是剛被推下來的——上面還站得穩。"
+  },
+  "pickup": {
+    "hp": -8
+  }
+}

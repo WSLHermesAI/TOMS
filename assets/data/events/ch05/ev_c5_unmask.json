@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c5_unmask",
+  "kind": "choice",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "面具底下",
+    "en": "Beneath the Mask"
+  },
+  "desc": {
+    "zh_TW": "殺他、放他、還是交給國王？",
+    "en": "Kill him, spare him, or the king's justice?"
+  },
+  "text": {
+    "zh_TW": "面具裂開了。",
+    "en": "The mask cracks open."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c5_unmask"
+    }
+  ]
+}

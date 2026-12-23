@@ -1,0 +1,20 @@
+{
+  "eventId": "ev_common_shard_wandering_v5",
+  "kind": "memory_shard",
+  "categories": [],
+  "title": {
+    "zh_TW": "褪色的碎片",
+    "en": "The Fading Shard"
+  },
+  "desc": {
+    "zh_TW": "記憶碎片正在褪色，碰一下就能留住一點。",
+    "en": "A memory shard is fading; touching it keeps a little of it."
+  },
+  "text": {
+    "zh_TW": "碎片的邊緣正在褪去。你碰到它時，有一點點留在了你身上。",
+    "en": "The shard is fading at the edges. When you touch it, a little of it stays with you."
+  },
+  "pickup": {
+    "shard": true
+  }
+}

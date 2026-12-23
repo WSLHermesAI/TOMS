@@ -228,6 +228,7 @@ void cBgfxRenderer::begin() {
     m_vLayerStack.clear();
     m_vLayerClosed.clear();
     m_oWorld.f_Clear();
+    m_vWorldModels.clear();
     m_iLayersInWorld = 0;
 }
 void cBgfxRenderer::f_SetNode(uint8_t l_u8N) { m_u8Node = l_u8N; }
@@ -307,6 +308,7 @@ void cBgfxRenderer::f_ApplyViewOrder() {
 
 // The world groups (world_groups.h): sprites for the 3D scene.
 void cBgfxRenderer::f_BeginWorld(const float* l_pMat4, bool l_bLit) { m_oWorld.f_Begin(f_SupportsWorld() ? l_pMat4 : nullptr, l_bLit); }
+void cBgfxRenderer::f_DrawWorldModel(const sWorldModel& l_oM) { if (f_SupportsWorld() && l_oM.m_spModel && l_oM.m_pPose) m_vWorldModels.push_back(l_oM); }
 void cBgfxRenderer::f_SetWorldTint(const float* l_pRgba) { m_oWorld.f_SetTint(l_pRgba); }
 void cBgfxRenderer::f_SetWorldFog(int l_iKind) { m_oWorld.f_SetFog(l_iKind); }
 void cBgfxRenderer::f_EndWorld() { if (m_oWorld.f_End()) m_iLayersInWorld = 0; }

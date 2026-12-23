@@ -19,7 +19,7 @@ This writes (an entry already there keeps its numbers: tune them in the data):
   assets/data/items.json, text.json          each material (an important item: kept, never sold) and its words, and
                                              the store's words for it (UI_TEXT)
   assets/data/store.json                     each weapon's entry, with "build": {"material", "monster", "floor"}
-  assets/data/events/pool_weapon_unlocks.json one event a weapon, "<Weapon>BuildMonsterDiedEvent": its action
+  assets/data/events/weapons/*.json          one event a weapon, "<Weapon>BuildMonsterDiedEvent": its action
                                              "unlockWeapon" (the material into the bag, the dialog)
   the floor's stage file                     the monster on a tile of its own (a dead end or a corner, away from the
                                              stairs, never closing a way), its object linking the event
@@ -32,11 +32,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import event_files  # noqa: E402
 import make_chests  # noqa: E402  (f_Read, f_Write, f_LinkBoss, f_Tile)
 
 ROOT = make_chests.ROOT
 DATA = make_chests.DATA
-POOL = os.path.join(DATA, 'events', 'pool_weapon_unlocks.json')
+EVENT_FOLDER = 'weapons'   # assets/data/events/weapons/<eventId>.json
 FACTORS = {'hp': 4.0, 'atk': 1.15, 'def': 1.1, 'exp': 6.0, 'weaponExp': 3.0}
 GOLD_PER_FLOOR = 12
 # Borrowed from the look's monster (its art has clips for these).
@@ -331,8 +332,7 @@ def main():
     f_AddEntries(l_strText, 'strings', l_mapText)
     f_SetEntries(l_strText, 'strings', UI_TEXT)   # the store's words follow this file (they change with the rules)
     make_chests.f_Write(l_strStore, l_jStore)   # (store.json is in the plain form)
-    make_chests.f_Write(POOL, {'_comment': 'Written by tools/make_weapon_unlocks.py: the events that let the store build a weapon '
-                                           '(store.json "build"), linked to their monster on its floor.', 'events': l_vEvents})
+    event_files.write_folder(EVENT_FOLDER, l_vEvents)
     print('wrote %d weapon unlocks' % len(UNLOCKS))
     return 0
 

@@ -142,6 +142,14 @@ public:
     void begin(uint16_t l_u16ViewId, const sFrame& l_oFrame, uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uClearRgba = 0x3a3d42ff);
     // castShadows = false: drawn and shadowed, but not drawn into the shadow maps (e.g. a floor).
     void f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f), bool l_bCastShadows = true);
+    // A figure of the game in the scene (a 3D fighter, systems/actors/actor3d.h): its colours multiplied, a light of its own like the
+    // 2D sprites' (x its base colour texture), fading out with alpha below 1; never cut away by the see-through cone.
+    struct sFigureLook {
+        glm::vec4 m_v4Tint{1.0f};
+        glm::vec3 m_v3Glow{0.0f};
+        int m_iFogKind = 0;                            // sSprites'
+    };
+    void f_DrawFigure(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, const sFigureLook& l_oLook);
     // Every instance of the model's meshes skinned by the texture's skin, animated from the texture: one
     // instanced draw per primitive (plus its shadow casts). Primitives of other skins / unskinned ones are not
     // drawn (draw those with a Pose). The crowd's texture must be the one `anim` was uploaded from.

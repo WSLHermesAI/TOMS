@@ -2,7 +2,7 @@
 //
 // What tools/web_editors/stage_editor.html reads from its bundle, read here straight from the TOMS folder:
 //   assets/data/story/floors/F??.json (+ .stage.json, or stages/<handAuthoredStage>)   the floors
-//   assets/data/events/pool_*.json, kinds.json                                       every event
+//   assets/data/events/<folder>/<id>.json (event_store.h), kinds.json                every event
 //   assets/data/text.json                                                            the strings
 //   assets/data/enemies.json, items.json, npcs/*.json                                the palette's types (edited)
 //   assets/data/footprints.json, dialogue/*.json, media/anim/*.anim, media/atlas     sizes, choices, clips, sprites
@@ -64,8 +64,8 @@ bool f_ReadJson(const std::string& l_strPath, Json& l_jOut, sEol* l_pEol = nullp
 
 struct sEvent {
     std::string m_strId, m_strKind, m_strPool, m_strText, m_strTitle;
-    Json m_jRec;              // the pool entry: trigger, requires, actions, next, dialogue, afterDialogue, ...
-    bool m_bPending = false;  // named by the event editor, not in a pool yet (place mode)
+    Json m_jRec;              // its file's fields: trigger, requires, actions, next, dialogue, afterDialogue, ...
+    bool m_bPending = false;  // named by the event editor, not in a file yet (place mode)
 };
 
 struct sFloor {
@@ -125,7 +125,7 @@ public:
     std::string m_strLang = "en";                // "en" | "zh_TW": names (nameOf)
     std::vector<sFloor> m_vFloors;
     std::vector<sEvent> m_vEvents;
-    Json m_jStrings = Json::object();          // text.json "strings"
+    Json m_jStrings = Json::object();          // text.json "strings" and the events' own words
     std::map<std::string, Json> m_mapTextEdits;  // keys changed here (names, greetings): merged into text.json by Save
     Json m_jFootprints = Json::object(), m_jKinds = Json::object();
     std::vector<std::string> m_vSprites;       // the sprite names in assets/media/atlas/game.atlas

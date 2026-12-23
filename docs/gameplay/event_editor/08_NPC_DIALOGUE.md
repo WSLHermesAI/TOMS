@@ -2,6 +2,9 @@
 
 中文：[../zh_TW/event_editor/08_NPC_DIALOGUE.md](../zh_TW/event_editor/08_NPC_DIALOGUE.md)
 
+> **2026-12-23:** the HTML event editor was retired (Q238); its files are in the Git history. The event editor is the **Events** tab
+> of `stage_event_editor.exe`. Events are now one file each ([01](01_DATA_MODEL.md)): read "pool" below as "folder".
+
 **Status:** built 2026-10-16: the game, the data format, the village elder's events on F02, tests, and the event
 editor (talk event fields, an NPCs tab with a talk preview, a Dialogues tab). Repeatable events (`once: false`) and
 `varChanged` events were added the same day (sections 6.5, 11.1). The owner's decisions are in section 12.
@@ -20,7 +23,7 @@ stories (section 11):
 | Part | Where |
 |---|---|
 | NPC files | `assets/data/npcs/<npcId>.json` (section 3): all six NPCs placed on the maps have one |
-| Talk events | the pool files `assets/data/events/pool_*.json`: `"trigger": {"on": "talk", "npc": "<id>"}` plus `dialogue`, `afterDialogue`, `topicOrder` (section 6) |
+| Talk events | the event files `assets/data/events/<folder>/*.json`: `"trigger": {"on": "talk", "npc": "<id>"}` plus `dialogue`, `afterDialogue`, `topicOrder` (section 6) |
 | Dialogues | `assets/data/dialogue/<id>.json`: nodes with text and choices; choices carry results (section 6.2) |
 | Event variables | `assets/data/story/vars.json` (the event editor's Variables tab; section 8) |
 | Talk logic | `src/core/game/systems/story/talk_system.h/.cpp`: NPC files, topics, the chat rotation, the menu decision (pure logic) |
@@ -331,8 +334,8 @@ nothing; `talk_system_test` rejects such actions in the shipped data before they
 
 ## 9. The editors
 
-All in the web event editor (`tools/web_editors/event_editor.html`, `WebEditors.cmd`). Edits are written only after
-**Open project folder…** and **Save**; each changed file is backed up to `Build/editor_backups/` first.
+All in the **Events** tab of `stage_event_editor.exe`. Edits are written only after
+**Save**; each changed file is backed up to `Build/editor_backups/` first.
 
 **Event form** (Logic):
 - a talk event: **Dialogue** (⛔ when the file is missing), **After finishing** (hide the topic, or a dialogue file),

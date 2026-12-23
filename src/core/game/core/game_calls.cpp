@@ -1,6 +1,7 @@
 // game_calls.cpp -- the calls cGame hands to its systems for the hosts (the window, the editors). Here and not in game.h, so
 // a file that includes game.h does not compile these systems' headers too (docs/project/15 §3).
 #include "game.h"
+#include "actor_cast.h"
 
 #include "announce.h"
 #include "travel_state.h"
@@ -59,6 +60,7 @@ void cGame::f_OverrideParticleGpuThreshold(int l_iN) { m_oBattleSys.f_OverridePa
 void cGame::f_UseDefaultBattleTuning() { m_oBattleSys.f_UseDefaultBattleTuning(); }
 void cGame::f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_oBattleSys.f_SetComboPointsOnScreen(l_vPts); }
 void cGame::f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) { m_oBattleSys.f_SetBattleBoxes(l_v4Player, l_vFoes); }
+void cGame::f_SetActors3D(bool l_bAllowed, bool l_bWaitForFiles) { m_oCast.f_SetAllowed(l_bAllowed); m_oCast.f_SetWait(l_bWaitForFiles); }
 void cGame::f_SetBattle3DAllowed(bool l_bAllowed) { m_oBattleSys.f_SetBattle3DAllowed(l_bAllowed); }
 const nlohmann::json* cGame::f_Battle3DStage() const { return m_oBattleSys.f_Battle3DStage(); }
 nlohmann::json cGame::f_Battle3DStageForFloor() const { return m_oBattleSys.f_Battle3DStageForFloor(); }

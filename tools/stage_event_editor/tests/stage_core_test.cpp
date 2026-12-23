@@ -6,14 +6,17 @@
 // reserved door / stair chars, object settings and undo; the checks and the story check run on every floor; auto-place
 // is repeatable and uses the HTML editor's random numbers (values from node); the floor index built here is the one on
 // disk, byte for byte (tools/web_editors/floor_index.js wrote it).
+#include "event_categories.h"
 #include "event_project.h"
 #include "stage_checks.h"
 #include "stage_project.h"
 #include "stage_save.h"
+#include "story_flow.h"
 
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
+#include <set>
 #include <cstdio>
 #include <string>
 
@@ -40,7 +43,7 @@ static void f_TestRandom() {
 
 static void f_TestLoad(cProject& l_oP) {
     CHECK(l_oP.m_vFloors.size() == 70, "70 floors (%zu)", l_oP.m_vFloors.size());
-    CHECK(!l_oP.m_vEvents.empty() && l_oP.f_Event("ev_village_well"), "events loaded, ev_village_well defined");
+    CHECK(!l_oP.m_vEvents.empty() && l_oP.f_Event("ev_common_whisper_old_song"), "events loaded, ev_common_whisper_old_song defined");
     CHECK(!l_oP.m_vSprites.empty(), "sprite names loaded");
     CHECK(l_oP.f_TypeRec("monster:slime") && l_oP.f_TypeRec("item:potion_red"), "type records: slime, potion_red");
     int l_iSame = 0;
@@ -83,7 +86,7 @@ static void f_TestEdits(cProject& l_oP) {
     // an event the floor does not list is added to its spec
     bool l_bListed = false;
     l_oP.f_BeginEdit(l_oD);
-    l_oP.f_PutSem(l_oD, l_iFx, l_iFy, "event:ev_village_well_test", &l_bListed);
+    l_oP.f_PutSem(l_oD, l_iFx, l_iFy, "event:ev_common_whisper_old_song_test", &l_bListed);
     CHECK(l_bListed, "painting an unlisted event lists it");
     l_oP.f_CommitEdit(l_oD, "event");
     l_oP.f_Undo(l_oD);
@@ -103,11 +106,11 @@ static void f_TestEdits(cProject& l_oP) {
     CHECK(!l_oP.f_IsDirty("F03"), "undo restores the legend");
 
     // object settings go with the object: erased with it, kept with a move
-    const auto l_optVillager = l_oP.f_Find(l_oD, "npc:villager");
-    CHECK(l_optVillager.has_value(), "F02 has the villager");
+    const auto l_optVillager = l_oP.f_Find(l_oD, "npc:blacksmith");
+    CHECK(l_optVillager.has_value(), "F02 has the blacksmith");
     if (l_optVillager) {
         l_oP.f_BeginEdit(l_oD);
-        l_oD.m_jSt["objects"][std::to_string(l_optVillager->m_iX) + "," + std::to_string(l_optVillager->m_iY)] = Json{{"events", Json::array({"ev_village_well"})}};
+        l_oD.m_jSt["objects"][std::to_string(l_optVillager->m_iX) + "," + std::to_string(l_optVillager->m_iY)] = Json{{"events", Json::array({"ev_common_whisper_old_song"})}};
         CHECK(cProject::f_ObjOf(l_oD, l_optVillager->m_iX, l_optVillager->m_iY) != nullptr, "object settings set");
         l_oP.f_PutSem(l_oD, l_optVillager->m_iX, l_optVillager->m_iY, "floor");
         CHECK(cProject::f_ObjOf(l_oD, l_optVillager->m_iX, l_optVillager->m_iY) == nullptr, "painting over drops them");
@@ -197,17 +200,95 @@ static void f_TestFloorIndex(cProject& l_oP) {
 
 // The event editor's model: loads unchanged, writes nothing until edited, and an edit writes only its file, in the
 // format the file already has (the HTML event editor wrote it: JSON.stringify with 2 spaces).
+// the story flow (story_flow.h) on the shipped events
+void f_TestStoryFlow(const cEventProject& l_oE) {
+    cStoryFlow l_oF(l_oE);
+    const auto l_fnLink = [&](const char* l_pszA, const char* l_pszB, bool l_bCause) {
+        return std::any_of(l_oF.f_Links().begin(), l_oF.f_Links().end(), [&](const sFlowLink& l_oL) { return l_oL.m_strFrom == l_pszA && l_oL.m_strTo == l_pszB && l_oL.m_bCause == l_bCause; });
+    };
+    CHECK(!l_oF.f_Stories().empty() && l_oF.f_Stories().front() == "main", "the main story comes first");
+    CHECK(l_oF.f_StoryOf("ev_c5_cells") == "main" && l_oF.f_StoryOf("ev_bell_rope") == "bell" && l_oF.f_StoryOf("ev_common_cache_wall").empty(), "an event's story");
+    l_oF.f_Build("main", "");
+    // every event of the story can be reached from its first column, and no link goes back
+    std::set<std::string> l_setSeen;
+    size_t l_nMembers = 0;
+    for (const sFlowNode& l_oN : l_oF.f_Nodes()) if (l_oN.m_bMember) { l_nMembers++; if (l_oN.m_iColumn == 0) l_setSeen.insert(l_oN.m_strId); }
+    for (size_t l_nI = 0; l_nI < l_oF.f_Nodes().size(); l_nI++) for (const sFlowLink& l_oL : l_oF.f_Links()) if (l_setSeen.count(l_oL.m_strFrom)) l_setSeen.insert(l_oL.m_strTo);
+    size_t l_nReached = 0;
+    for (const sFlowNode& l_oN : l_oF.f_Nodes()) if (l_oN.m_bMember) l_nReached += l_setSeen.count(l_oN.m_strId);
+    CHECK(l_nMembers >= 20 && l_nReached == l_nMembers, "the main story is one flow (%zu of %zu reached)", l_nReached, l_nMembers);
+    CHECK(std::all_of(l_oF.f_Links().begin(), l_oF.f_Links().end(), [&](const sFlowLink& l_oL) { return l_oF.f_Node(l_oL.m_strFrom)->m_iColumn < l_oF.f_Node(l_oL.m_strTo)->m_iColumn; }),
+          "every link goes forward");
+    CHECK(l_fnLink("ev_c1_greymask", "ev_c2_scarf", false), "F05 then F06: only the order of the floors");
+    CHECK(l_fnLink("ev_c3_page1", "ev_c3_ledger_whole", true) && l_fnLink("ev_c3_riddle", "ev_c3_ledger_whole", true), "the pages lead to the whole ledger");
+    CHECK(l_fnLink("ev_c4_wyrm", "ev_c4_vision", true), "the wyrm's mission leads to the vision");
+    CHECK(l_fnLink("ev_c1_hungry_soldier", "ev_c5_ambush", true) && !l_oF.f_Node("ev_c1_hungry_soldier")->m_bMember, "a side story's choice that changes the main story shows");
+    l_oF.f_Build("bell", "");
+    CHECK(l_fnLink("ev_bell_ringer_room", "ev_bell_rope", true) && l_fnLink("ev_bell_ringer_room", "ev_bell_clapper", true) && l_fnLink("ev_bell_clapper", "ev_bell_rings", true),
+          "the bell's story splits in two and joins again");
+    CHECK(l_oF.f_Node("ev_bell_rope")->m_iRow != l_oF.f_Node("ev_bell_clapper")->m_iRow, "the two branches are on two rows");
+    l_oF.f_Build("", "ev_common_cache_wall");
+    CHECK(l_oF.f_Nodes().size() == 1, "an event of no story stands alone");
+}
+
+static void f_TestCategories(cEventProject& l_oE) {
+    const cEventCategories l_oC(l_oE);
+    const auto l_fnIs = [&](const char* l_pszEvent, std::set<std::string> l_setAll) { return l_oC.f_HasAll(l_pszEvent, l_setAll); };
+    CHECK(l_oC.f_Groups().size() == 5 && l_oC.f_Category("main") && l_oC.f_Category("main")->m_bHand && !l_oC.f_Category("lore")->m_bHand, "the groups of categories.json");
+    CHECK(l_fnIs("ev_c1_greymask", {"main", "ending", "once"}) && !l_fnIs("ev_c1_greymask", {"side"}), "a main event that changes the ending");
+    CHECK(l_fnIs("ev_c1_whetstone", {"side", "weapon_master", "upgrade", "quest"}), "a flag that ends a quest paying a gem is an upgrade");
+    CHECK(l_fnIs("ev_c4_vision", {"upgrade", "needs_first", "easy_to_miss"}), "a claimed quest paying a gem, after something else");
+    CHECK(l_fnIs("ev_c1_shepherd_key", {"key", "talk", "easy_to_miss"}), "a key by talking");
+    CHECK(l_fnIs("ev_c3_ledger_whole", {"automatic", "easy_to_miss"}), "an event that comes by itself");
+    CHECK(l_fnIs("ev_c5_ambush", {"item", "hurt", "choice"}), "what a dialogue's choices give counts");
+    CHECK(l_fnIs("ev_d_altar", {"random", "repeat"}) && !l_fnIs("ev_d_altar", {"once"}), "the dungeon tower's random event");
+    CHECK(l_fnIs("ev_common_cache_wall", {"gold", "heal", "many_floors"}) && !l_fnIs("ev_common_cache_wall", {"lore"}), "a small find");
+    CHECK(l_fnIs("ev_common_shard_wandering", {"shard", "lore"}) && l_fnIs("ev_common_trap_rubble", {"hurt"}), "a shard, a trap");
+    CHECK(l_fnIs("SwordBuildMonsterDiedEvent", {"weapon", "monster_kill"}) && l_fnIs("Level5MonsterBossDiedEvent", {"chest", "boss_kill"}), "a weapon, a chest");
+    CHECK(l_oC.f_Count("unused") == 0 && l_oC.f_Count("no_effect") == 0 && l_oC.f_Count("no_chinese") == 0, "nothing to clean up in the shipped events");
+    // two categories: only the events with both, from the lowest floor up
+    const std::vector<std::string> l_vBig = l_oC.f_Events({"main", "ending"});
+    CHECK(!l_vBig.empty() && (int)l_vBig.size() == l_oC.f_Count("ending", {"main"}) && l_vBig.size() < l_oC.f_Events({"main"}).size(), "main + ending narrows the list");
+    CHECK(l_vBig.front() == "ev_c1_greymask" && l_vBig.back() == "ev_c7_star", "from the lowest floor up");
+    CHECK(l_oC.f_Events({}).size() == l_oE.m_jS["events"].size(), "no category: every event");
+    // the ones set by hand
+    CHECK(f_WithCategory(l_oC, Json::array(), "kai", true) == Json({"side", "kai"}), "a story of its own is a side story");
+    CHECK(f_WithCategory(l_oC, Json({"main"}), "kai", true) == Json({"main", "kai"}), "a main event keeps the main story");
+    CHECK(f_WithCategory(l_oC, Json({"side", "kai", "my_word"}), "kai", false) == Json({"side", "my_word"}), "taken out; an unknown word stays");
+    // worked out again after an edit
+    l_oE.f_Edit("categories", [&] {
+        Json& l_jE = *l_oE.f_Ev("ev_common_whisper_old_song");
+        l_jE["categories"] = f_WithCategory(l_oC, l_jE["categories"], "kai", true);
+        l_jE["actions"].push_back(Json{{"type", "give"}, {"itemId", "gem_atk"}});
+    });
+    CHECK(cEventCategories(l_oE).f_HasAll("ev_common_whisper_old_song", {"side", "kai", "upgrade"}), "after an edit");
+    const auto l_vW = l_oE.f_LiveWrites({});
+    CHECK(l_vW.size() == 1 && Json::parse(l_vW[0].m_strText)["categories"] == Json({"side", "kai"}), "only the ones set by hand are saved");
+    l_oE.f_Undo();
+}
+
 static void f_TestEvents(const std::string& l_strRoot) {
     cEventProject l_oE;
     std::string l_strErr;
     CHECK(l_oE.f_Load(l_strRoot, l_strErr), "the event project loads (%s)", l_strErr.c_str());
     CHECK(l_oE.m_jS["events"].size() > 100, "events loaded (%zu)", l_oE.m_jS["events"].size());
     CHECK(!l_oE.f_Dirty() && l_oE.f_LiveWrites({}).empty(), "nothing to write after loading");
-    // every pool, vars and kinds file is in the format a save writes (so a save changes only the edited lines)
+    // an event is an orphan only when no map has it and no floor lists it
+    int l_iOrphans = 0;
+    for (const auto& l_oX : l_oE.f_Problems()) if (l_oX.m_strRule == "orphan") { l_iOrphans++; std::printf("  orphan: %s\n", l_oX.m_strId.c_str()); }
+    CHECK(l_iOrphans == 0, "every shipped event can appear (%d cannot)", l_iOrphans);
+    CHECK(l_oE.f_PlacesOf("ev_c1_hairpin") == std::vector<std::string>{"F01"}, "placed on F01's map");
+    CHECK(l_oE.f_PlacesOf("ev_d_sister") == std::vector<std::string>{"M01"} && l_oE.f_PlacesOf("ev_d_altar") == std::vector<std::string>{"dungeon"},
+          "the dungeon tower's story map and its random events count too");
+    Json l_jLost = l_oE.f_BlankEvent("ev_core_test_lost", "common");
+    CHECK(l_oE.f_IsOrphan(l_jLost), "a new event is an orphan until it is placed");
+    f_TestStoryFlow(l_oE);
+    f_TestCategories(l_oE);
+    // every event file is in the format a save writes (so a save changes only the edited lines)
     int l_iSame = 0, l_iFiles = 0;
-    for (const auto& l_oEntry : std::filesystem::directory_iterator(std::filesystem::u8path(l_strRoot + "/assets/data/events"))) {
+    for (const auto& l_oEntry : std::filesystem::recursive_directory_iterator(std::filesystem::u8path(l_strRoot + "/assets/data/events"))) {
         const std::string l_strN = l_oEntry.path().filename().u8string();
-        if (l_strN.rfind("pool_", 0) != 0) continue;
+        if (!l_oEntry.is_regular_file() || l_strN == "floor_index.json" || l_strN == "kinds.json") continue;
         std::string l_strRaw;
         f_ReadText(l_oEntry.path().u8string(), l_strRaw);
         Json l_jJ = Json::parse(l_strRaw, nullptr, false);
@@ -216,24 +297,51 @@ static void f_TestEvents(const std::string& l_strRoot) {
         if (l_strRaw.find("\r\n") != std::string::npos) { std::string l_strC; for (char l_cCh : l_strOut) { if (l_cCh == '\n') l_strC += '\r'; l_strC += l_cCh; } l_strOut = l_strC; }
         if (l_strOut == l_strRaw) l_iSame++; else std::printf("  note: %s would be rewritten differently\n", l_strN.c_str());
     }
-    CHECK(l_iFiles > 0 && l_iSame == l_iFiles, "every pool file is in the save format (%d of %d)", l_iSame, l_iFiles);
-    // a text edit: only text.json, only that key
-    const std::string l_strKey = (*l_oE.f_Ev("ev_village_well"))["text"].get<std::string>();
+    CHECK(l_iFiles > 100 && l_iSame == l_iFiles, "every event file is in the save format (%d of %d)", l_iSame, l_iFiles);
+    // a text edit: only its event's file, only that text
+    const std::string l_strFile = "assets/data/events/common/ev_common_whisper_old_song.json";
+    const std::string l_strKey = (*l_oE.f_Ev("ev_common_whisper_old_song"))["text"].get<std::string>();
     l_oE.f_Edit("text", [&] { l_oE.m_jS["texts"][l_strKey]["en"] = "core test"; });
     auto l_vW = l_oE.f_LiveWrites({});
-    CHECK(l_vW.size() == 1 && l_vW[0].m_strPath == "assets/data/text.json", "a text edit writes only text.json");
+    CHECK(l_vW.size() == 1 && l_vW[0].m_strPath == l_strFile, "a text edit writes only its event's file");
     if (l_vW.size() == 1) {
         Json l_jA = Json::parse(l_vW[0].m_strBefore), l_jB = Json::parse(l_vW[0].m_strText);
-        CHECK(l_jB["strings"][l_strKey]["en"] == "core test", "the new text is in it");
-        l_jB["strings"][l_strKey] = l_jA["strings"][l_strKey];
-        CHECK(l_jA == l_jB, "nothing else in text.json changes");
+        CHECK(l_jB["text"]["en"] == "core test", "the new text is in it");
+        l_jB["text"] = l_jA["text"];
+        CHECK(l_jA.dump() == l_jB.dump(), "nothing else in the file changes, and its fields keep their order");
     }
     CHECK(l_oE.f_Undo() && !l_oE.f_Dirty(), "undo restores it");
-    // a logic edit: only its pool, and the record keeps its other fields
-    l_oE.f_Edit("logic", [&] { (*l_oE.f_Ev("ev_village_well"))["actions"].push_back(f_MakeAction("addCounter", "insight", 1)); });
+    // a logic edit: only its event's file
+    l_oE.f_Edit("logic", [&] { (*l_oE.f_Ev("ev_common_whisper_old_song"))["actions"].push_back(f_MakeAction("addCounter", "insight", 1)); });
     l_vW = l_oE.f_LiveWrites({});
-    CHECK(l_vW.size() == 1 && l_vW[0].m_strPath.find("events/pool_act01.json") != std::string::npos, "a logic edit writes only its pool");
+    CHECK(l_vW.size() == 1 && l_vW[0].m_strPath == l_strFile, "a logic edit writes only its event's file");
     l_oE.f_Undo();
+    // a rename: the old file goes, the new one has its words, categories and the fields with no form ("pickup")
+    l_oE.f_Edit("rename", [&] { l_oE.f_RenameEvent(*l_oE.f_Ev("ev_common_cache_wall"), "ev_common_core_test"); });
+    l_vW = l_oE.f_LiveWrites({});
+    bool l_bGone = false, l_bNew = false;
+    for (const auto& l_oW : l_vW) {
+        if (l_oW.m_strPath == "assets/data/events/common/ev_common_cache_wall.json") l_bGone = l_oW.m_bDelete;
+        if (l_oW.m_strPath != "assets/data/events/common/ev_common_core_test.json") continue;
+        const Json l_jN = Json::parse(l_oW.m_strText);
+        l_bNew = !l_oW.m_bDelete && l_jN["eventId"] == "ev_common_core_test" && l_jN["title"]["en"] == "Supplies in the Wall" && l_jN["pickup"]["gold"] == 12
+                 && l_jN.contains("categories");
+    }
+    CHECK(l_bGone && l_bNew, "a rename deletes the old file and writes the new one with everything in it");
+    CHECK(std::none_of(l_vW.begin(), l_vW.end(), [](const auto& l_oW) { return l_oW.m_strPath == "assets/data/text.json"; }), "a rename leaves text.json");
+    l_oE.f_Undo();
+    // moved to a folder that does not exist: a file there, and the folder in categories.json
+    l_oE.f_Edit("move", [&] { l_oE.m_jS["pools"].push_back("core_test"); (*l_oE.f_Ev("ev_common_cache_wall"))["pool"] = "core_test"; });
+    l_vW = l_oE.f_LiveWrites({});
+    bool l_bListed = false;
+    for (const auto& l_oW : l_vW)
+        if (l_oW.m_strPath == "assets/data/events/categories.json") {
+            const Json l_jN = Json::parse(l_oW.m_strText);
+            l_bListed = l_jN["folders"].back()["id"] == "core_test";
+        }
+    CHECK(l_vW.size() == 3 && l_bListed, "a new folder is added to categories.json (%zu files)", l_vW.size());
+    l_oE.f_Undo();
+    CHECK(l_oE.f_LiveWrites({}).empty(), "undo: nothing to write");
     // a flag edit: flags.json keeps its hand-aligned lines; only the changed line differs
     if (!l_oE.m_jS["flags"].empty()) {
         const std::string l_strFl = l_oE.m_jS["flags"].begin().key();
@@ -250,7 +358,7 @@ static void f_TestEvents(const std::string& l_strRoot) {
     // conditions as rows and back
     const Json l_jLeaf = f_RowToLeaf("var:well_clues", ">=", 2);
     CHECK(f_LeafToRow(l_jLeaf).m_strSubj == "var:well_clues" && f_LeafToRow(l_jLeaf).m_strOp == ">=", "a condition row round-trips");
-    const Json l_jNotLeaf = f_RowToLeaf("event:ev_village_well", "not", Json());
+    const Json l_jNotLeaf = f_RowToLeaf("event:ev_common_whisper_old_song", "not", Json());
     CHECK(f_LeafToRow(l_jNotLeaf).m_strOp == "not", "an 'is not done' row round-trips");
     CHECK(f_CondToRows(Json{{"any", Json::array({l_jLeaf, l_jNotLeaf})}}).m_strMode == "any", "any-of rows");
     CHECK(f_CondToRows(Json{{"all", Json::array({Json{{"any", Json::array({l_jLeaf})}}})}}).m_bRaw, "nested logic stays JSON");
@@ -290,8 +398,8 @@ int main(int l_iArgc, char** l_pArgv) {
     if (l_iArgc > 2 && std::string(l_pArgv[2]) == "--dump-write") {   // three edits, then what Save would write (vs the HTML editor)
         cEventProject l_oE;
         if (!l_oE.f_Load(l_pArgv[1], l_strErr)) return 1;
-        (*l_oE.f_Ev("ev_village_well"))["actions"].push_back(f_MakeAction("addCounter", "insight", 1));
-        l_oE.m_jS["texts"][(*l_oE.f_Ev("ev_village_well"))["text"].get<std::string>()]["en"] = "port check";
+        (*l_oE.f_Ev("ev_common_whisper_old_song"))["actions"].push_back(f_MakeAction("addCounter", "insight", 1));
+        l_oE.m_jS["texts"][(*l_oE.f_Ev("ev_common_whisper_old_song"))["text"].get<std::string>()]["en"] = "port check";
         l_oE.m_jS["flags"][l_oE.m_jS["flags"].begin().key()]["category"] = "port check";
         for (const auto& l_oF : l_oE.f_LiveWrites({})) std::fputs(("=== " + l_oF.m_strPath + "\n" + l_oF.m_strText).c_str(), stdout);
         return 0;
@@ -303,6 +411,17 @@ int main(int l_iArgc, char** l_pArgv) {
         for (const sEvProblem& l_oX : l_oE.f_Problems()) l_vLines.push_back(l_oX.m_strRule + " " + l_oX.m_strId);
         std::sort(l_vLines.begin(), l_vLines.end());
         for (const std::string& l_strL : l_vLines) std::fputs((l_strL + "\n").c_str(), stdout);
+        return 0;
+    }
+    if (l_iArgc > 2 && std::string(l_pArgv[2]) == "--dump-categories") {   // "<event> <category> <category> ..." (docs event_editor/10)
+        cEventProject l_oE;
+        if (!l_oE.f_Load(l_pArgv[1], l_strErr)) return 1;
+        const cEventCategories l_oC(l_oE);
+        for (const std::string& l_strId : l_oC.f_Events({})) {
+            std::string l_strL = l_strId;
+            for (const std::string& l_strC : l_oC.f_Of(l_strId)) l_strL += " " + l_strC;
+            std::fputs((l_strL + "\n").c_str(), stdout);
+        }
         return 0;
     }
     f_TestRandom();

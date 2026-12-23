@@ -12,7 +12,7 @@ add_library(toms_core STATIC
     ${L_ENGINE}/safe_timer.cpp ${L_ENGINE}/tween.cpp ${L_ENGINE}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
     ${L_ENGINE}/perf_window.cpp   # the performance checker's window (F4), its own object (docs/engine/25)
     ${L_ENGINE}/singletons.cpp   # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
-    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_environment.cpp ${L_ENGINE}/ocean_sim.cpp ${L_ENGINE}/stb_image_impl.cpp
+    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_environment.cpp ${L_ENGINE}/gltf_pick.cpp ${L_ENGINE}/ocean_sim.cpp ${L_ENGINE}/stb_image_impl.cpp
     ${L_ENGINE}/gltf/gltf_model.cpp ${L_ENGINE}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
     ${L_ENGINE}/gltf/gltf_file.cpp ${L_ENGINE}/gltf/gltf_material_read.cpp ${L_ENGINE}/gltf/gltf_mesh_read.cpp   # reading one, a part each
     ${L_ENGINE}/gltf/gltf_scene_read.cpp ${L_ENGINE}/gltf/gltf_physics_read.cpp
@@ -41,6 +41,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/dungeon/wall_outline.cpp ${L_GAME}/systems/dungeon/maze_lab.cpp ${L_GAME}/systems/dungeon/maze_filler.cpp ${L_GAME}/systems/dungeon/maze_filler/maze_places.cpp ${L_GAME}/systems/dungeon/dungeon_run.cpp   # their smooth walls, their debug rows
     ${L_GAME}/systems/ui/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
     ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
+    ${L_GAME}/systems/actors/actor_book.cpp ${L_GAME}/systems/actors/actor_models.cpp ${L_GAME}/systems/actors/actor3d.cpp ${L_GAME}/systems/actors/actor_cast.cpp ${L_GAME}/systems/actors/fx_place.cpp   # the 3D fighters: model, clips, weapon, arrow (docs/engine/29 §4)
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
     ${L_GAME}/systems/battle/magic_book.cpp   # the magic: elements, spells, MP, resistances, its own object (docs/gameplay/33)
     ${L_GAME}/systems/battle/skill_picker.cpp   # the battle's skill picker: the weapon's moves (Q37)
@@ -51,7 +52,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/hero/hero_progress.cpp
     ${L_GAME}/systems/floor/floor_rules.cpp
     ${L_GAME}/systems/battle/battle_system.cpp
-    ${L_GAME}/systems/floor/walk_view3d.cpp
+    ${L_GAME}/systems/floor/walk_view3d.cpp ${L_GAME}/systems/floor/walk_hero3d.cpp
     ${L_GAME}/systems/story/story_system.cpp
     ${L_GAME}/systems/ui/file_gate.cpp
     ${L_GAME}/systems/ui/game_ui_system.cpp   # the screens: game_ui_system/*_ui.cpp
@@ -67,6 +68,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system/battle_system_info.cpp
     ${L_GAME}/systems/ui/overlays.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_3d.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_actors.cpp   # its 3D fighters
     ${L_GAME}/systems/battle/battle_system/battle_system_foes.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_fx.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_gauntlet.cpp
@@ -116,6 +118,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/special_moves.cpp
     ${L_GAME}/systems/floor/mini_game.cpp     # reward events, data/minigames.json (docs/gameplay/07 phase 6)
     ${L_GAME}/systems/hero/card_collection.cpp   # monster cards (docs/gameplay/07 §3)
+    ${L_GAME}/systems/story/event_files.cpp   # one JSON file an event (docs/gameplay/event_editor/09)
     ${L_GAME}/systems/story/story_actions.cpp ${L_GAME}/systems/story/talk_system.cpp   # NPCs and their events (docs/gameplay/event_editor/08)
     compat/renderer.h)
 toms_target_defaults(toms_core)
@@ -124,7 +127,7 @@ target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/c
 target_include_directories(toms_core PUBLIC
     ${L_GAME} ${L_GAME}/core ${L_GAME}/core/state ${L_GAME}/nodes
     ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor ${L_GAME}/systems/art   # systems/, by kind
-    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/dungeon ${L_GAME}/systems/ui ${L_GAME}/systems/auto
+    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/dungeon ${L_GAME}/systems/ui ${L_GAME}/systems/auto ${L_GAME}/systems/actors
     ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}
     ${TOMS_THIRD_PARTY_DIR}/stb ${TOMS_THIRD_PARTY_DIR}/json ${TOMS_THIRD_PARTY_DIR}/miniaudio

@@ -220,7 +220,7 @@ like maze for new magic tower, can you make a plan for this」。
 |---|---|
 | 有幾層；每層的形狀、怪物、頭目、護衛、`hpX`、`atkX`、`goldX` | `"tower"` 的 `"floors"`（一層一筆） |
 | 一場戰鬥的體力、頭目大廳的大小、樓層名稱 | `"tower"` 的 `"stamina"`、`"hall"`、`"floorName"` |
-| 隨機事件 | `"events"`；事件在 `data/events/pool_dungeon.json`，對話在 `data/dialogue/d_*.json` |
+| 隨機事件 | `"events"`；事件在 `data/events/dungeon/`，對話在 `data/dialogue/d_*.json` |
 | 主畫面上的入口 | `data/tower_run.json` 的 `dungeon` 故事（`"fromFloor"`、`"list"`） |
 
 | 內容 | 位置 |

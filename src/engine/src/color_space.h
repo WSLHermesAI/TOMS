@@ -14,3 +14,20 @@
 #else
 #define TOMS_GAMMA_SPACE 0
 #endif
+
+#include <cmath>
+
+namespace toms::next {
+
+// One channel of a solid quad's colour (linear, as the desktop blends) as this build's shader needs it: in gamma space it
+// is encoded, or a dark colour shows much darker than on the desktop (the mini map on the web, the owner, 2026-12-23).
+// Only solid quads: a picture's tint, a mesh's and a particle's stay as they are.
+inline float f_SolidForScreen(float l_fLinear) {
+#if TOMS_GAMMA_SPACE
+    return l_fLinear <= 0.0f || l_fLinear == 1.0f ? l_fLinear : std::pow(l_fLinear, 1.0f / 2.2f);
+#else
+    return l_fLinear;
+#endif
+}
+
+}  // namespace toms::next

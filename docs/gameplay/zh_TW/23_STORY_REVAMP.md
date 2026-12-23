@@ -88,7 +88,7 @@
 | 村莊 | 長老（麵包師的報酬、塔、**章末**：「你娘抱著一個會發光的嬰兒走進村子」）；武師的院子（他的任務）；麵包店（8 金幣的麵包）；治療師（10 金幣治療）；小托的木桶（提示） | `hub.json`、`villager_elder`、`weapon_master_village`、`baker`、`healer`、`village_boy_home` |
 
 三個任務：**把爹娘帶回家**（主線）、**找回麵包師**、**武師的磨刀石**。三個新計數：寬恕、復仇、信任（`story/counters.json`）。事件在
-`events/pool_ch01.json`。程式：開啟另一段對話的選項會讓它留著；被救的村民離開樓層；新遊戲先開 `prologue_morning`；情境可以檢查任務狀態
+`events/ch01/`。程式：開啟另一段對話的選項會讓它留著；被救的村民離開樓層；新遊戲先開 `prologue_morning`；情境可以檢查任務狀態
 （`"missions"`）。測試：`story_ch1_prologue`、`_night`、`_tobi`、`_shepherd_key`、`_orchard`、`_soldier`、`_whetstone`、`_end`。
 
 **已清理（2026-11-20）：**F02、F03、F05 剩下的純文字事件（祠堂灰塵、帳本、水井、商人殘影）與 F02 的舊村民已移除；F01–F10

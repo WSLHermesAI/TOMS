@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c3_letter2",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "liora"
+  ],
+  "title": {
+    "zh_TW": "L 的第二封信",
+    "en": "L's Second Letter"
+  },
+  "desc": {
+    "zh_TW": "「主人不是巫師王。」",
+    "en": "\"The Master is not the Sorcerer King.\""
+  },
+  "text": {
+    "zh_TW": "又一封信。",
+    "en": "Another letter."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c3_letter2"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c7_pip_final",
+  "kind": "comic",
+  "categories": [
+    "side",
+    "pip"
+  ],
+  "title": {
+    "zh_TW": "皮普的分紅",
+    "en": "Pip's Dividend"
+  },
+  "desc": {
+    "zh_TW": "還記得森林裡的投資嗎？",
+    "en": "Remember the investment in the forest?"
+  },
+  "text": {
+    "zh_TW": "沉甸甸的錢袋。",
+    "en": "A heavy money bag."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c7_pip_final"
+    }
+  ]
+}

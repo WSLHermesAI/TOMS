@@ -4,5 +4,5 @@
   "stage": "F01",
   "viewMode": "firstPerson",
   "test": { "frames": 90, "keys": "e@10,up@25,up@40,left@55" },
-  "expect": { "walk3d": true, "drawn": { "monster": 1, "item": 1 }, "miniMapMarks": [3, 3] }
+  "expect": { "walk3d": true, "drawn": { "monster": 1, "item": 1 }, "miniMapMarks": [2, 2] }
 }

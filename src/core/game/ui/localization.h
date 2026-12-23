@@ -38,6 +38,8 @@ public:
     // previous table + built-in fallbacks intact) if j is not an object with a "strings" map.
     // Its "offered" list limits the languages the player can pick; "default" is the starting one.
     bool f_LoadFromJson(const nlohmann::json& l_jJ);
+    // One more line, its words by language code (an event's own words: event_files.h). Kept when text.json is read after.
+    void f_AddText(const std::string& l_strKey, const nlohmann::json& l_jWords);
     // Convenience wrapper: reads `path` (silently keeping the current table when unreadable).
     bool f_LoadFromFile(const std::string& l_strPath);
 

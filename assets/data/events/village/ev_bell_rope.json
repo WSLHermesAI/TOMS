@@ -1,0 +1,27 @@
+{
+  "eventId": "ev_bell_rope",
+  "kind": "relic",
+  "categories": [
+    "side",
+    "bell"
+  ],
+  "title": {
+    "zh_TW": "磨斷的鐘繩",
+    "en": "The Frayed Bell Rope"
+  },
+  "desc": {
+    "zh_TW": "在第六層的高處找到磨斷的鐘繩，還能接得上。",
+    "en": "High on the sixth floor you find the frayed bell rope. It can still be spliced."
+  },
+  "text": {
+    "zh_TW": "你把鐘繩捲好帶走。",
+    "en": "You coil the rope and take it with you."
+  },
+  "requires": {
+    "type": "runFlagSet",
+    "flag": "event_ev_bell_ringer_room"
+  },
+  "next": [
+    "ev_bell_rings"
+  ]
+}

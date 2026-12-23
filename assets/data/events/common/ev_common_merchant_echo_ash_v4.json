@@ -1,0 +1,17 @@
+{
+  "eventId": "ev_common_merchant_echo_ash_v4",
+  "kind": "merchant_echo",
+  "categories": [],
+  "title": {
+    "zh_TW": "討價還價的殘影",
+    "en": "The Haggling Echo"
+  },
+  "desc": {
+    "zh_TW": "商人的殘影正和一位不存在的客人討價還價。",
+    "en": "The merchant's echo haggles with a customer who is not there."
+  },
+  "text": {
+    "zh_TW": "商人的殘影和一個你看不見的人爭著價錢，而且爭輸了。",
+    "en": "The merchant's echo argues over a price with someone you cannot see, and loses."
+  }
+}

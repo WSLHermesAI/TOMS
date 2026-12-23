@@ -1,0 +1,20 @@
+{
+  "eventId": "ev_common_shard_wandering_v4",
+  "kind": "memory_shard",
+  "categories": [],
+  "title": {
+    "zh_TW": "借來的記憶",
+    "en": "A Borrowed Memory"
+  },
+  "desc": {
+    "zh_TW": "碎片裡是一個你沒見過、卻記得的房間。",
+    "en": "A memory shard shows a room you have never seen, yet somehow remember."
+  },
+  "text": {
+    "zh_TW": "碎片裡有個你從沒去過的房間，但你知道門在哪裡。",
+    "en": "Inside the shard: a room you have never stood in, and yet you know where the door is."
+  },
+  "pickup": {
+    "shard": true
+  }
+}

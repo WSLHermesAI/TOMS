@@ -34,10 +34,7 @@
     ]
   },
   "events": [
-    "ev_common_whisper_old_road",
-    "ev_forest_charcoal_kiln",
-    "ev_forest_snare",
-    "ev_forest_trap_net"
+    "ev_common_whisper_old_road"
   ],
   "sideStoryHooks": [],
   "story": {

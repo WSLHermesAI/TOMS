@@ -11,6 +11,12 @@
     {
       "type": "default",
       "project": "CMakeLists.txt",
+      "projectTarget": "actor_editor.exe (bin\\actor_editor.exe)",
+      "name": "actor_editor (3D fighters: weapon, arrow, effects)"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
       "projectTarget": "atlas_editor.exe (bin\\atlas_editor.exe)",
       "name": "atlas_editor (game atlas)",
       "args": [

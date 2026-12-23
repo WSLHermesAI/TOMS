@@ -1,0 +1,34 @@
+{
+  "eventId": "ev_c3_ledger_whole",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "完整的名冊",
+    "en": "The Whole Ledger"
+  },
+  "desc": {
+    "zh_TW": "里歐的名字，還有凱的妹妹。",
+    "en": "Leo's name, and Kai's little sister."
+  },
+  "text": {
+    "zh_TW": "三頁拼在一起……",
+    "en": "The three pages fit together..."
+  },
+  "trigger": {
+    "on": "varChanged",
+    "var": "ledger_pages"
+  },
+  "requires": {
+    "type": "varAtLeast",
+    "var": "ledger_pages",
+    "value": 3
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c3_ledger"
+    }
+  ]
+}

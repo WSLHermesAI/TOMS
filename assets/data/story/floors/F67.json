@@ -38,14 +38,11 @@
     ]
   },
   "events": [
-    "ev_peak_bone_field",
     "ev_common_cache_wall",
     "ev_common_trap_rubble_v5",
     "ev_common_trap_rubble_v3",
     "ev_common_whisper_old_road_v4",
-    "ev_peak_bone_field_v4",
     "ev_common_relic_road_v5",
-    "ev_peak_wushang_memory_v4",
     "ev_common_rescue_lost_soldier_v4",
     "ev_common_cache_wall_v2",
     "ev_common_whisper_old_road",

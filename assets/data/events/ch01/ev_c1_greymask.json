@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c1_greymask",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "樓梯上的灰面",
+    "en": "Grey Mask on the Stairs"
+  },
+  "desc": {
+    "zh_TW": "收集者的隊長在五層等你。",
+    "en": "The Collectors' captain waits on the fifth floor."
+  },
+  "text": {
+    "zh_TW": "灰面……",
+    "en": "Grey Mask..."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_greymask"
+    }
+  ]
+}

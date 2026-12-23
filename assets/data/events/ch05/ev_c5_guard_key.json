@@ -1,0 +1,40 @@
+{
+  "eventId": "ev_c5_guard_key",
+  "kind": "talk_n",
+  "categories": [
+    "side",
+    "villagers"
+  ],
+  "title": {
+    "zh_TW": "打瞌睡的衛兵",
+    "en": "The Sleeping Guard"
+  },
+  "desc": {
+    "zh_TW": "多跟他說幾次話。",
+    "en": "Talk to him a few times."
+  },
+  "text": {
+    "zh_TW": "叮噹。",
+    "en": "Clink."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "town_guard"
+  },
+  "requires": {
+    "type": "talkCountAtLeast",
+    "npc": "town_guard",
+    "value": 2
+  },
+  "actions": [
+    {
+      "type": "give",
+      "itemId": "key_cells"
+    },
+    {
+      "type": "setFlag",
+      "flag": "c5.cell_keys"
+    }
+  ],
+  "dialogue": "c5_guard_key"
+}

@@ -1,0 +1,17 @@
+{
+  "eventId": "ev_common_rescue_lost_soldier_v5",
+  "kind": "rescue",
+  "categories": [],
+  "title": {
+    "zh_TW": "最後的口糧",
+    "en": "The Last Ration"
+  },
+  "desc": {
+    "zh_TW": "迷路的士兵分你最後的口糧，換你護送他。",
+    "en": "A lost soldier shares a last ration in exchange for safe passage."
+  },
+  "text": {
+    "zh_TW": "「拿一半去。」士兵遞出最後的口糧。「只要別把我丟在這一層。」",
+    "en": "\"Take half,\" the soldier says, holding out a last ration. \"Just don't leave me on this floor.\""
+  }
+}

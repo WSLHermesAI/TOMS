@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c1_sir_wobbles",
+  "kind": "comic",
+  "categories": [
+    "side",
+    "slime_king"
+  ],
+  "title": {
+    "zh_TW": "晃晃爵士",
+    "en": "Sir Wobbles"
+  },
+  "desc": {
+    "zh_TW": "頂著水桶的史萊姆騎士。",
+    "en": "A slime knight in a bucket."
+  },
+  "text": {
+    "zh_TW": "站住！",
+    "en": "Halt!"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_sir_wobbles"
+    }
+  ]
+}

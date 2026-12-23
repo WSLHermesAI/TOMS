@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_c1_hairpin",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "媽媽的髮簪",
+    "en": "Mom's Hairpin"
+  },
+  "desc": {
+    "zh_TW": "一層地上的木髮簪：媽媽來過這裡。",
+    "en": "A wooden hairpin on the first floor: Mom passed this way."
+  },
+  "text": {
+    "zh_TW": "媽媽的髮簪……",
+    "en": "Mom's hairpin..."
+  },
+  "actions": [
+    {
+      "type": "setFlag",
+      "flag": "c1.hairpin"
+    },
+    {
+      "type": "startDialogue",
+      "dialogue": "c1_hairpin"
+    }
+  ]
+}

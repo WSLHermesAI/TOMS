@@ -2,6 +2,8 @@
 
 中文：[zh_TW/20_CHARACTER_ART.md](zh_TW/20_CHARACTER_ART.md).
 
+**A new 3D try on 2026-12-23,** with better tools: [29_3D_HERO.md](29_3D_HERO.md).
+
 The owner (2026-11-02, [../gameplay/17_WEAPONS_AND_PLAYS.md](../gameplay/17_WEAPONS_AND_PLAYS.md) Q58):
 - **The player's look:** hero_m concept 606.
 - **The approach:** a battle character must look dynamic, and one picture cut into parts and assembled in the anim

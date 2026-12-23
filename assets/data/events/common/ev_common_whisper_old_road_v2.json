@@ -1,0 +1,17 @@
+{
+  "eventId": "ev_common_whisper_old_road_v2",
+  "kind": "whisper",
+  "categories": [],
+  "title": {
+    "zh_TW": "前面的腳步聲",
+    "en": "Footsteps Ahead"
+  },
+  "desc": {
+    "zh_TW": "舊路上的聲音說，剛剛才有人走過。",
+    "en": "A voice on the old road says someone walked it just before you."
+  },
+  "text": {
+    "zh_TW": "「你不是今天第一個走上來的。」一個聲音輕輕說。「只是最慢的一個。」",
+    "en": "\"You are not the first up this road today,\" a voice breathes. \"Just the slowest.\""
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "eventId": "ev_elder_well_night",
+  "kind": "whisper",
+  "categories": [
+    "side",
+    "elder"
+  ],
+  "title": {
+    "zh_TW": "夜裡的井",
+    "en": "The Well at Night"
+  },
+  "desc": {
+    "zh_TW": "老井每到夜裡就傳出哭聲。村長不知道下面是什麼。",
+    "en": "Something cries in the old well at night. The elder does not know what is down there."
+  },
+  "text": {
+    "zh_TW": "老井裡有東西在哭。",
+    "en": "Something cries in the old well."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "villager"
+  },
+  "next": [
+    "ev_elder_ledger"
+  ],
+  "dialogue": "elder_well_night",
+  "afterDialogue": "elder_well_night_after",
+  "topicOrder": 20
+}

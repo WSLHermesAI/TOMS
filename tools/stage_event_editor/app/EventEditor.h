@@ -1,7 +1,7 @@
 // EventEditor.h -- the event editor, native (docs/gameplay/event_editor/README.md): the HTML editor's model and rules
 // (stage_core's EventProject), in a Qt window on the live files.
 //
-//   left        Events: every pool's events and the ids floors name but no pool defines; find, kind, only problems
+//   left        Events: every event by folder and the ids floors name but no file defines; find, kind, only problems
 //   centre      the inspector (an event, a floor, a missing id) above the tabs: Problems, Floor map, Variables, Logic
 //               graph (EventGraph.h), Kinds, NPCs (with the talk preview), Dialogues, and one closable tab per opened value
 //   right       History (each edit is one undo step)
@@ -12,14 +12,20 @@
 #pragma once
 
 #include "EventGraph.h"
+#include "StoryGraph.h"
+#include "event_categories.h"
+#include "event_places.h"
 #include "event_project.h"
 
 #include <QMainWindow>
 
 #include <functional>
+#include <map>
+#include <memory>
 #include <set>
 #include <string>
 
+class cCategoryPanel;
 class QAction;
 class QCheckBox;
 class QComboBox;
@@ -30,6 +36,7 @@ class QScrollArea;
 class QSplitter;
 class QTabBar;
 class QTreeWidget;
+class QTreeWidgetItem;
 class QVBoxLayout;
 class QWidget;
 
@@ -45,7 +52,9 @@ public:
     void f_ReloadFromDisk();                 // the stage editor saved: reread (only when nothing is unsaved here)
     void f_SelectEvent(const QString& l_oId);   // from the stage editor (↗)
     void f_ShowNpc(const QString& l_oId);       // from the stage editor's NPC panel
-    void f_ShowTab(const QString& l_oTab) { f_SetTab(l_oTab); }   // problems | floors | vars | logic | kinds | npcs | dlg
+    const cStoryGraph* f_StoryGraph() const { return m_pStoryView; }   // null while another tab is shown
+    void f_ShowTab(const QString& l_oTab) { f_SetTab(l_oTab); }   // story | problems | floors | vars | logic | kinds | npcs | dlg
+    void f_ShowCategories(const QStringList& l_oIds);   // the category list with these picked
     // Its panels (the events tree left, History right) docked where they start, shown, at their starting sizes.
     void f_ResetLayout();
     QStringList f_SelfTest();
@@ -70,6 +79,14 @@ private:
     void f_Select(const std::string& l_strId, bool l_bToTab = false);
     void f_SetTab(const QString& l_oTab);
     void f_Toast(const QString& l_oMsg, bool l_bBad = false);
+
+    // the category list (EventCategories.cpp)
+    void f_PickCategory(const std::string& l_strId, bool l_bOn);
+    void f_RenderCategories();
+    QString f_CategoryName(const std::string& l_strId) const;
+    QString f_PickedNames() const;                                                          // "Main story + Changes the ending"
+    QTreeWidgetItem* f_AddCategoryEvents(const std::map<std::string, QString>& l_mapHits);   // the selected one's row, or null
+    QWidget* f_CategoriesRow(const std::string& l_strEvId);
 
     // inspector (EventForms.cpp)
     QWidget* f_EventForm(nlohmann::ordered_json& l_jE);
@@ -101,6 +118,9 @@ private:
     QWidget* f_FloorMapPane();
     QWidget* f_VarsPane();
     QWidget* f_LogicPane();
+    QWidget* f_StoryPane();                                  // EventStory.cpp
+    cStoryGraph::sLook f_StoryLook(const std::string& l_strId) const;
+    void f_OpenStory(const std::string& l_strStory);
     QWidget* f_ValuePane(const std::string& l_strRef);
     QWidget* f_KindsPane();
     QWidget* f_NpcsPane();
@@ -114,10 +134,12 @@ private:
 
     QString m_oRoot;
     stage::cEventProject m_oP;
-    QString m_oTab = QStringLiteral("problems");
+    QString m_oTab = QStringLiteral("story");
     QStringList m_oOpenVals;
     bool m_bRenderQueued = false;
 
+    std::unique_ptr<stage::cEventCategories> m_upCats;   // every event's categories, worked out again after each edit
+    std::set<std::string> m_setCats;                     // the ones picked: the tree lists their events
     // the tree's filter and folding
     QString m_oQ, m_oKind;
     bool m_bProbOnly = false;
@@ -134,6 +156,10 @@ private:
     stage::sTalkPreview m_oPv;
     sLogicGraphState m_oGraph;                    // the logic graph's pan, zoom, positions, selection
     cLogicGraph* m_pGraphView = nullptr;          // the logic graph while its tab is shown
+    sStoryGraphState m_oStory;                    // the story flow's story, pan and zoom
+    std::string m_strStoryPicked;                 // the event last picked in the story flow: it keeps the story shown
+    bool m_bStoryLarge = false;
+    cStoryGraph* m_pStoryView = nullptr;          // the story flow while its tab is shown
     int m_iPaneScroll = 0;
 
     // widgets
@@ -143,6 +169,7 @@ private:
     QComboBox* m_pKindF = nullptr;
     QCheckBox* m_pProbF = nullptr;
     QLabel* m_pCount = nullptr;
+    cCategoryPanel* m_pCats = nullptr;
     QTreeWidget* m_pTree = nullptr;
     QScrollArea* m_pForm = nullptr;
     QScrollArea* m_pPane = nullptr;

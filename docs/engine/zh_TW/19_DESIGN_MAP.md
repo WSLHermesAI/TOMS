@@ -51,7 +51,7 @@
 
 ## 5. 事件
 
-- 記錄在 `events/pool_*.json`（載入 game_player_menu.cpp:319）；地圖物件在 `.stage.json` 的 `objects."x,y".events` 連結事件。
+- 記錄在 `events/<資料夾>/<eventId>.json`（載入 systems/story/event_files.cpp）；地圖物件在 `.stage.json` 的 `objects."x,y".events` 連結事件。
 - 觸發：事件格（map_objects.cpp:294）、連結的物件包括被打倒的怪物（`fireLinkedEvents`，game_story.cpp:278）、`talk` 話題、
   `chain`（`wakeEvent`，:268）、`varChanged`（:290）。
 - 完成：`completeEvent`（game_story.cpp:250）→ `finishEvent`（game_input.cpp:220）：旗標、`next`、樓梯鎖。

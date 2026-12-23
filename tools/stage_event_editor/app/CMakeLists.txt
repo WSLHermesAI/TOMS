@@ -15,6 +15,8 @@ add_executable(stage_event_editor WIN32
     EventForms.cpp  EventTabs.cpp   EventNpcs.cpp
     EventWidgets.h  EventWidgets.cpp
     EventGraph.h    EventGraph.cpp
+    StoryGraph.h    StoryGraph.cpp  EventStory.cpp
+    CategoryPanel.h CategoryPanel.cpp EventCategories.cpp
     StageEditor.h   StageEditor.cpp
     StageCanvas.h   StageCanvas.cpp
     ObjectWindow.h  ObjectWindow.cpp

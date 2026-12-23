@@ -121,9 +121,17 @@ bool toms::cBattleSystem::f_HeroDown() const { return m_oCs.m_iHeroDownMs > 0; }
 
 bool toms::cBattleSystem::f_MomentOn() const { return m_oAttackMoment.f_On(); }
 
-glm::vec2 toms::cBattleSystem::f_FighterCentre(int l_iWho) const { const glm::vec4 l_v4B = f_FighterBox(l_iWho); return {l_v4B.x + l_v4B.z * 0.5f, l_v4B.y + l_v4B.w * 0.5f}; }
+glm::vec2 toms::cBattleSystem::f_FighterCentre(int l_iWho) const {
+    glm::vec2 l_v2Aim(0.0f);
+    if (f_ActorOnScreen(l_iWho, false, l_v2Aim)) return l_v2Aim;
+    const glm::vec4 l_v4B = f_FighterBox(l_iWho); return {l_v4B.x + l_v4B.z * 0.5f, l_v4B.y + l_v4B.w * 0.5f};
+}
 
-glm::vec2 toms::cBattleSystem::f_WeaponPoint() const { const glm::vec4 l_v4B = f_FighterBox(-1); return {l_v4B.x + l_v4B.z * 0.731f, l_v4B.y + l_v4B.w * 0.493f}; }
+glm::vec2 toms::cBattleSystem::f_WeaponPoint() const {
+    glm::vec2 l_v2Aim(0.0f);
+    if (f_ActorOnScreen(-1, true, l_v2Aim)) return l_v2Aim;
+    const glm::vec4 l_v4B = f_FighterBox(-1); return {l_v4B.x + l_v4B.z * 0.731f, l_v4B.y + l_v4B.w * 0.493f};
+}
 
 const nlohmann::json& toms::cBattleSystem::f_FeelFx() const { return m_oTuning.m_jFeelFx; }
 

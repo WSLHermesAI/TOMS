@@ -292,7 +292,7 @@ void cStageCanvas::f_PaintMarks(QPainter& l_oG) {
                     l_oG.drawText(l_oB.adjusted(2, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter, l_vBadges[l_nI].first);
                 }
             }
-            if (l_strSem.rfind("event:", 0) == 0) {   // the event's kind colour in the corner; red when no pool defines it
+            if (l_strSem.rfind("event:", 0) == 0) {   // the event's kind colour in the corner; red when no file defines it
                 const stage::sEvent* l_pE = l_oP.f_Event(l_strSem.substr(6));
                 l_oG.setRenderHint(QPainter::Antialiasing, true);
                 l_oG.setPen(Qt::NoPen);

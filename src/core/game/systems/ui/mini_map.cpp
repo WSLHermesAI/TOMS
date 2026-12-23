@@ -11,6 +11,19 @@
 
 namespace toms {
 
+namespace {
+
+// a square of one colour (linear, as every sprite's tint: the renderer makes it right for the screen)
+sQuad f_SolidQuad(float l_fX, float l_fY, float l_fW, float l_fH, float l_fR, float l_fG, float l_fB, float l_fAlpha) {
+    sQuad l_oQ;
+    l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fH;
+    l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
+    l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = l_fAlpha;
+    return l_oQ;
+}
+
+}  // namespace
+
 void cMiniMap::f_LoadLook(const nlohmann::json& l_jMm) {
     m_oLook = sMiniMapLook{};
     if (l_jMm.is_object()) {
@@ -42,25 +55,35 @@ void cMiniMap::f_SetRange(int l_iRange) {
 }
 
 std::vector<cMiniMap::sButton> cMiniMap::f_Buttons() const {
-    // two squares under the map's right end: - then +
+    // squares under the map: its on / off at the left end (in the same place while off), - then + at the right end
     const float l_fS = std::max(24.0f, m_oLook.m_fSize * 0.16f), l_fGap = 6.0f;
     const float l_fY = m_oLook.m_fY + m_oLook.m_fSize + 3.0f + l_fGap;
     const float l_fRight = m_oLook.m_fX + m_oLook.m_fSize + 3.0f;
-    return {{l_fRight - 2.0f * l_fS - l_fGap, l_fY, l_fS, -1}, {l_fRight - l_fS, l_fY, l_fS, 1}};
+    std::vector<sButton> l_vB{{m_oLook.m_fX - 3.0f, l_fY, l_fS, 0}};
+    if (m_bOn) {
+        l_vB.push_back({l_fRight - 2.0f * l_fS - l_fGap, l_fY, l_fS, -1});
+        l_vB.push_back({l_fRight - l_fS, l_fY, l_fS, 1});
+    }
+    return l_vB;
 }
 
 bool cMiniMap::f_Press(float l_fPx, float l_fPy) {
-    if (!m_bOn) return false;
     const std::vector<sButton> l_vB = f_Buttons();
     for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
         const sButton& l_oB = l_vB[l_nI];
         if (l_fPx < l_oB.m_fX || l_fPy < l_oB.m_fY || l_fPx > l_oB.m_fX + l_oB.m_fS || l_fPy > l_oB.m_fY + l_oB.m_fS) continue;
-        f_SetRange(m_iRange + l_oB.m_iStep);
         m_iLit = (int)l_nI;
         m_iLitMs = 160;
+        if (l_oB.m_iStep == 0) {   // on / off
+            m_bOn = !m_bOn;
+            if (m_fnToggled) m_fnToggled(m_bOn);
+            return true;
+        }
+        f_SetRange(m_iRange + l_oB.m_iStep);
         if (m_fnRangeChanged) m_fnRangeChanged(m_iRange);
         return true;
     }
+    if (!m_bOn) return false;
     // on the map itself: taken, so a click there does not walk to the floor tile behind it
     const float l_fX0 = m_oLook.m_fX - 3.0f, l_fY0 = m_oLook.m_fY - 3.0f, l_fS = m_oLook.m_fSize + 6.0f;
     return l_fPx >= l_fX0 && l_fPy >= l_fY0 && l_fPx <= l_fX0 + l_fS && l_fPy <= l_fY0 + l_fS;
@@ -81,15 +104,16 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
     m_iMarks = 0;
     m_iQuestMarks = 0;
     const sStage* l_pSt = l_oF.m_pStage;
-    if (!m_bOn || !l_pSt || l_pSt->m_iWidth <= 0 || l_pSt->m_iHeight <= 0) return;
+    if (!l_pSt || l_pSt->m_iWidth <= 0 || l_pSt->m_iHeight <= 0) return;
     const sStage& l_oSt = *l_pSt;
     const float l_fA = m_oLook.m_fAlpha;
     auto l_fnSolid = [&](float l_fX, float l_fY, float l_fW, float l_fH, float l_fR, float l_fG, float l_fB, float l_fAlpha) {
-        sQuad l_oQ; l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fH;
-        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
-        l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = l_fAlpha;
-        l_vOut.push_back(l_oQ);
+        l_vOut.push_back(f_SolidQuad(l_fX, l_fY, l_fW, l_fH, l_fR, l_fG, l_fB, l_fAlpha));
     };
+    if (!m_bOn) {   // off: only its on / off button
+        f_BuildButtons(l_vOut);
+        return;
+    }
     const int l_iR = std::clamp(m_iRange, m_iRangeMin, m_iSavedRangeMax), l_iN = 2 * l_iR + 1;
     const int l_iHx = l_oF.m_iHeroX, l_iHy = l_oF.m_iHeroY;
     const float l_fS = m_oLook.m_fSize, l_fX0 = m_oLook.m_fX, l_fY0 = m_oLook.m_fY;
@@ -195,7 +219,16 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
     const float l_fHx = l_fnCellX(l_iHx, l_iHy), l_fHy = l_fnCellY(l_iHx, l_iHy);
     if (l_oF.m_bFirstPerson) l_fnTriangle(l_fHx, l_fHy, l_oF.m_iFacing, 0.4f, 1.0f, 0.55f);
     else l_fnSolid(l_fHx + l_fC * 0.25f, l_fHy + l_fC * 0.25f, l_fC * 0.5f, l_fC * 0.5f, 0.4f, 1.0f, 0.55f, l_fA);
-    // its - and + under it: a dark plate, a light bar (and a cross bar for +); the one pressed last lit gold a moment
+    f_BuildButtons(l_vOut);
+}
+
+void cMiniMap::f_BuildButtons(std::vector<sQuad>& l_vOut) const {
+    // each a gold edge and a dark plate; on it a light sign: - a bar, + a cross, on / off a little map (a 3 x 3 grid of
+    // squares), dim while the map is off. The one pressed last lit gold a moment.
+    const float l_fA = m_oLook.m_fAlpha;
+    auto l_fnSolid = [&](float l_fX, float l_fY, float l_fW, float l_fH, float l_fR, float l_fG, float l_fB, float l_fAlpha) {
+        l_vOut.push_back(f_SolidQuad(l_fX, l_fY, l_fW, l_fH, l_fR, l_fG, l_fB, l_fAlpha));
+    };
     const std::vector<sButton> l_vB = f_Buttons();
     for (size_t l_nI = 0; l_nI < l_vB.size(); l_nI++) {
         const sButton& l_oB = l_vB[l_nI];
@@ -203,7 +236,19 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
         const bool l_bEnd = (l_oB.m_iStep < 0 && m_iRange <= m_iRangeMin) || (l_oB.m_iStep > 0 && m_iRange >= m_iRangeMax);   // nothing more that way
         l_fnSolid(l_oB.m_fX, l_oB.m_fY, l_oB.m_fS, l_oB.m_fS, 0.62f, 0.50f, 0.28f, l_fA);                                  // its gold edge
         l_fnSolid(l_oB.m_fX + 2.0f, l_oB.m_fY + 2.0f, l_oB.m_fS - 4.0f, l_oB.m_fS - 4.0f, 0.01f, 0.01f, 0.015f, l_fA);   // its plate
-        const float l_fGr = l_bLit ? 1.0f : 0.85f, l_fGg = l_bLit ? 0.82f : 0.85f, l_fGb = l_bLit ? 0.35f : 0.82f, l_fGa = l_bEnd ? 0.3f : 1.0f;
+        const float l_fGr = l_bLit ? 1.0f : 0.85f, l_fGg = l_bLit ? 0.82f : 0.85f, l_fGb = l_bLit ? 0.35f : 0.82f;
+        if (l_oB.m_iStep == 0) {   // on / off: a little map
+            const float l_fGa = m_bOn ? 1.0f : 0.45f, l_fCell = l_oB.m_fS * 0.17f, l_fStep = l_oB.m_fS * 0.22f;
+            const float l_fX0 = l_oB.m_fX + (l_oB.m_fS - (2.0f * l_fStep + l_fCell)) * 0.5f, l_fY0 = l_oB.m_fY + (l_oB.m_fS - (2.0f * l_fStep + l_fCell)) * 0.5f;
+            for (int l_iRow = 0; l_iRow < 3; l_iRow++)
+                for (int l_iCol = 0; l_iCol < 3; l_iCol++) {
+                    const bool l_bHero = l_iRow == 1 && l_iCol == 1 && m_bOn;   // its middle green while on, as the hero
+                    l_fnSolid(l_fX0 + (float)l_iCol * l_fStep, l_fY0 + (float)l_iRow * l_fStep, l_fCell, l_fCell,
+                              l_bHero ? 0.4f : l_fGr, l_bHero ? 1.0f : l_fGg, l_bHero ? 0.55f : l_fGb, l_fGa);
+                }
+            continue;
+        }
+        const float l_fGa = l_bEnd ? 0.3f : 1.0f;
         const float l_fBar = l_oB.m_fS * 0.56f, l_fThick = std::max(2.0f, l_oB.m_fS * 0.14f);
         l_fnSolid(l_oB.m_fX + (l_oB.m_fS - l_fBar) * 0.5f, l_oB.m_fY + (l_oB.m_fS - l_fThick) * 0.5f, l_fBar, l_fThick, l_fGr, l_fGg, l_fGb, l_fGa);
         if (l_oB.m_iStep > 0) l_fnSolid(l_oB.m_fX + (l_oB.m_fS - l_fThick) * 0.5f, l_oB.m_fY + (l_oB.m_fS - l_fBar) * 0.5f, l_fThick, l_fBar, l_fGr, l_fGg, l_fGb, l_fGa);

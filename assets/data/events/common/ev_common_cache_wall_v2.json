@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_cache_wall_v2",
+  "kind": "cache",
+  "categories": [],
+  "title": {
+    "zh_TW": "空心的磚",
+    "en": "The Hollow Brick"
+  },
+  "desc": {
+    "zh_TW": "一塊敲起來空空的磚，後面藏著一小包東西。",
+    "en": "A brick that sounds hollow hides a small cache."
+  },
+  "text": {
+    "zh_TW": "有一塊磚敲起來是空的。後面有人留了一個小包袱。",
+    "en": "One brick sounds hollow under your knuckles. Behind it, someone left a small bundle."
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

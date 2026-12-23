@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_d_sister",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "dungeon"
+  ],
+  "title": {
+    "zh_TW": "樓梯口的女孩",
+    "en": "The Girl by the Stairs"
+  },
+  "desc": {
+    "zh_TW": "她在等一個三天沒回家的人。",
+    "en": "She is waiting for someone three days gone."
+  },
+  "text": {
+    "zh_TW": "「你要下去嗎？」",
+    "en": "\"Are you going down there?\""
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "d_sister"
+    }
+  ]
+}

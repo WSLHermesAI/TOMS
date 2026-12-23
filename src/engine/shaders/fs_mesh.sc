@@ -38,7 +38,7 @@ uniform vec4 u_emissiveCutoff;   // emissive rgb (linear), alpha cutoff (< 0: no
 uniform vec4 u_texSet;           // base, metal/rough, normal, occlusion: 0 none, 1 uv0, 2 uv1
 uniform vec4 u_texSet2;          // emissive (0 / 1 / 2), unlit, has tangents, debug view (0 lit, 1 normal, 2 base, 3 metal/rough, 4 uv, 5 shadow)
 uniform vec4 u_uvTransform;      // KHR_texture_transform: offset xy, scale zw
-uniform vec4 u_uvRotation;       // rotation (radians), -, -, -
+uniform vec4 u_uvRotation;       // rotation (radians), 1 = the base colour and emissive textures are not sRGB ones: decoded here, -, -
 uniform vec4 u_camPos;           // eye xyz, exposure
 uniform vec4 u_lightPos[4];      // xyz position, w type: 0 directional, 1 point, 2 spot
 uniform vec4 u_lightDirs[4];     // xyz direction the light shines, w range (0 = infinite)
@@ -241,6 +241,7 @@ void main()
     if (u_texSet.x > 0.5)
     {
         vec4 t = texture2D(s_baseColor, uvFor(v_texcoord0, u_texSet.x));   // an sRGB texture: sampled linear
+        if (u_uvRotation.y > 0.5) t.rgb = toLinear(t.rgb);                 // (a 2D sprite's on the web, Android: color_space.h)
         base *= t;
     }
     if (u_emissiveCutoff.w >= 0.0 && base.a < u_emissiveCutoff.w) discard;
@@ -377,7 +378,11 @@ void main()
     color += ambient * u_lightCount.y * ao;
 
     vec3 emissive = u_emissiveCutoff.rgb;
-    if (u_texSet2.x > 0.5) emissive *= texture2D(s_emissive, uvFor(v_texcoord0, u_texSet2.x)).rgb;
+    if (u_texSet2.x > 0.5)
+    {
+        vec3 et = texture2D(s_emissive, uvFor(v_texcoord0, u_texSet2.x)).rgb;
+        emissive *= u_uvRotation.y > 0.5 ? toLinear(et) : et;
+    }
     // a sprite's glow (its own picture) takes its colour too, so a tinted sprite stays tinted (enemies.json "tint")
     if (u_fogKind.x > 0.5) emissive *= v_color0.rgb;
     color += emissive;

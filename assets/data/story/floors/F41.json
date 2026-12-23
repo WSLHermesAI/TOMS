@@ -40,12 +40,9 @@
   },
   "events": [
     "ev_common_relic_road",
-    "ev_cavern_miner_cache_v4",
     "ev_common_cache_wall",
-    "ev_cavern_echo_wall_v2",
     "ev_common_merchant_echo_ash_v5",
     "ev_common_whisper_old_road_v2",
-    "ev_cavern_echo_wall",
     "ev_common_trap_rubble_v5"
   ],
   "sideStoryHooks": [],

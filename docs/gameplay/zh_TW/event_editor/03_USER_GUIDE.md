@@ -2,6 +2,9 @@
 
 > 英文原文：[03_USER_GUIDE.md](../../event_editor/03_USER_GUIDE.md)
 
+> **2026-12-23：** HTML 版事件編輯器已停用（Q238），檔案留在 Git 歷史中。現在的事件編輯器是 `stage_event_editor.exe` 的
+> **事件** 分頁。事件改為每個一個檔案（[01](01_DATA_MODEL.md)）：以下的「事件池」請當成「資料夾」。
+
 第 1 節是今天手動的做法。第 2 節是同樣的工作在編輯器中怎麼做；
 HTML 事件編輯器（[tools/web_editors/](../../../../tools/web_editors/index.html)）可以看到每個畫面，它的教學能讓你
 一步一步完成 2.2 到 2.5 節。
@@ -10,27 +13,30 @@ HTML 事件編輯器（[tools/web_editors/](../../../../tools/web_editors/index.
 
 ### 新增事件
 
-1. 在 `assets/data/events/` 中選一個事件池：任何樓層都能用的 `pool_common.json`，或某一章專用的
-   `pool_actNN.json`。
-2. 在它的 `"events"` 陣列中加一筆紀錄：
+1. 在 `assets/data/events/` 選一個資料夾：該章的，或 `common`。
+2. 新增一個以事件命名的檔案 `ev_village_scarecrow.json`（欄位見 [01](01_DATA_MODEL.md)）：
    ```json
-   { "eventId": "ev_village_scarecrow", "kind": "whisper", "text": "ev_village_scarecrow.text" }
+   {
+     "eventId": "ev_village_scarecrow",
+     "kind": "whisper",
+     "categories": [],
+     "title": { "zh_TW": "稻草人", "en": "The Scarecrow" },
+     "desc": { "zh_TW": "稻草人轉過頭來看你。", "en": "The scarecrow turned its head." },
+     "text": { "zh_TW": "稻草人轉過頭來看你。", "en": "The scarecrow turns its head to watch you." }
+   }
    ```
-3. 在 `assets/data/text.json` 的 `"strings"` 底下加上文字，每種語言一項：
-   ```json
-   "ev_village_scarecrow.text": { "zh_TW": "稻草人轉過頭來看你。", "en": "The scarecrow turns its head to watch you.", ... }
-   ```
-4. 在每個能抽到它的樓層的 `"events"` 陣列中列出這個 ID，例如
-   `assets/data/story/floors/F02.json`。
+3. 在有它的每個樓層的 `"events"` 陣列列出代號，例如 `assets/data/story/floors/F02.json`，並在關卡編輯器放到地圖上。
+4. 執行 `node tools/web_editors/sync_floor_index.mjs`，再執行 `tools\test.cmd`。
 
-### 檢查
+### 檢查結果
 
-目前還沒有可以執行的檢查工具。請手動檢查以下幾點，或寫個小腳本：
+`unit.event_files_test` 會回報錯誤的檔名、重複的代號與缺少的文字；`unit.floor_index_test` 回報過期的樓層索引；
+其他問題（不在任何樓層的事件、沒有定義的代號）看編輯器的 **問題** 分頁。
 
-- 這個 `eventId` 不在其他事件池中。
-- `text` 鍵存在於 `text.json`。
-- 至少有一個樓層列出這個 ID；否則它永遠不會出現。
-- 樓層列出的每個 ID 都存在於某個事件池。
+### 用分類找事件
+
+開啟 `stage_event_editor.exe`，選 **事件** 分頁。在左側點一個分類（例如 **容易錯過**），下方會依樓層列出它的事件；再點一個分類會縮小
+範圍；**清除** 會回到資料夾。要把事件加入某個故事，打開它，按「分類」那一列的 **+ 故事**。完整說明：[09](09_STORY_LINES.md) §6d。
 
 ## 2. 在編輯器中（規劃中）
 

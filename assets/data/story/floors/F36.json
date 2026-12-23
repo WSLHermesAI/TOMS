@@ -36,12 +36,10 @@
   "events": [
     "ev_common_whisper_old_road",
     "ev_common_cache_wall_v5",
-    "ev_cavern_twin_crystal",
     "ev_common_cache_wall_v2",
     "ev_common_shard_wandering_v4",
     "ev_common_trap_rubble_v5",
-    "ev_common_cache_wall_v4",
-    "ev_cavern_twin_crystal_v4"
+    "ev_common_cache_wall_v4"
   ],
   "sideStoryHooks": [],
   "story": {

@@ -36,8 +36,6 @@
   },
   "events": [
     "ev_common_relic_chipped_blade",
-    "ev_forest_charcoal_kiln",
-    "ev_forest_broken_arrow",
     "ev_common_shard_wandering"
   ],
   "sideStoryHooks": [],

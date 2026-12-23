@@ -51,7 +51,7 @@ weapon」，以及「the new monster please check DQReference's DQ3 boss monster
 
 ## 3. 事件
 
-每隻怪物的物件連結 `<Weapon>BuildMonsterDiedEvent`（`events/pool_weapon_unlocks.json`）：觸發為 `"monsterDied"`（和寶箱的頭目一樣：離開戰鬥後才執行），沒有條件，動作 `{"type": "unlockWeapon", "weapon": "<id>"}`。它播放提示音，然後：
+每隻怪物的物件連結 `<Weapon>BuildMonsterDiedEvent`（`events/weapons/`）：觸發為 `"monsterDied"`（和寶箱的頭目一樣：離開戰鬥後才執行），沒有條件，動作 `{"type": "unlockWeapon", "weapon": "<id>"}`。它播放提示音，然後：
 
 - **還沒有那把武器：** 材料放進背包、商店的新消息點亮起，並跳出對話框：**「商店可以打造新武器了！ 得到了「被偷走的劍鋼」！道具商店現在可以打造「鐵劍」了。」**
 - **已經有那把武器**（試煉選的那把，Q220 C）：鐵匠把材料換成那個武器系列的稀有升級材料 **×2**（`store.json` `"build"` 的 `"ownedGives"`，取自 `weapon_upgrade.json` 的系列），有自己的對話框：**「鐵匠幫你強化武器 / 你已經有「鐵劍」了。鐵匠把「被偷走的劍鋼」換成了升級用的材料：精鋼錠 x2。」**

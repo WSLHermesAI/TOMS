@@ -1,0 +1,22 @@
+{
+  "_comment": "The hero with the bow and the Thicketoad as 3D fighters on the battle's stage (docs/engine/29_3D_HERO.md §4; assets/data/actors3d.json): \"actors3d\" turns them on as in normal play; the test fails when one of them is 2D or they do not look at each other.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "player": {
+    "equip": [
+      "bow"
+    ]
+  },
+  "battle": {
+    "enemy": "thicketoad",
+    "hp": 9999,
+    "atk_interval_ms": 60000
+  },
+  "test": {
+    "frames": 90
+  },
+  "expect": {
+    "actors3d": true
+  }
+}

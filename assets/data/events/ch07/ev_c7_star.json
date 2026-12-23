@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c7_star",
+  "kind": "choice",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "安穩之星",
+    "en": "The Star of Peace"
+  },
+  "desc": {
+    "zh_TW": "最後的抉擇。",
+    "en": "The final choice."
+  },
+  "text": {
+    "zh_TW": "星星裂成兩半。",
+    "en": "The Star is split in two."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c7_star"
+    }
+  ]
+}

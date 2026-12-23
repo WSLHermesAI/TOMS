@@ -2,7 +2,7 @@
 // https://gltf-viewer.donmccurdy.com/: drop a .gltf / .glb on the window (or File > Open), orbit it,
 // play its animations, scrub, change the morph weights, check skins and instancing, light it.
 //
-//   gltf_viewer [model.gltf|.glb] [options]
+//   gltf_viewer [model.gltf|.glb] [more models ...] [options]     more than one: side by side (extra_models.h)
 //     --renderer=auto|d3d11|d3d12|vulkan|opengl
 //     --anim=<index or name>    the animation to play (default: the first; "none" = rest pose)
 //     --time=<seconds>          freeze the animations at this time (screenshots)
@@ -50,6 +50,7 @@
 // which writes the chosen files (a .gltf with its .bin and images) into one folder of the in-memory file system.
 #include "bgfx_host.h"
 #include "color_space.h"   // TOMS_GAMMA_SPACE: the web has no sRGB backbuffer
+#include "extra_models.h"
 #include "gltf_environment.h"
 #include "gltf_model.h"
 #include "gltf_physics.h"
@@ -92,6 +93,7 @@ using toms::next::cGltfRenderer;
 namespace {
 
 struct sArgs {
+    std::vector<std::string> m_vMoreFiles;   // shown beside m_strFile
     std::string m_strFile, m_strScreenshot, m_strRenderer = "auto", m_strAnim;
     int m_iFrames = 0, m_iW = 1280, m_iH = 800, m_iDebug = 0;
     float m_fTime = -1.0f, m_fYaw = 35.0f, m_fPitch = 20.0f, m_fZoom = 1.0f;
@@ -159,9 +161,19 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = f_Value(l_strS, "--env-intensity=")) l_oA.m_fEnvIntensity = (float)std::atof(l_pszV);
         else if (const char* l_pszV = f_Value(l_strS, "--background=")) l_oA.m_iBackground = std::atoi(l_pszV);
         else if (const char* l_pszV = f_Value(l_strS, "--background-blur=")) l_oA.m_fBackgroundBlur = (float)std::atof(l_pszV);
-        else if (!l_strS.empty() && l_strS[0] != '-') l_oA.m_strFile = l_strS;
+        else if (!l_strS.empty() && l_strS[0] != '-') {
+            if (l_oA.m_strFile.empty()) l_oA.m_strFile = l_strS;
+            else l_oA.m_vMoreFiles.push_back(l_strS);
+        }
     }
     return l_oA;
+}
+
+std::string f_Extension(const std::string& l_strFile) {   // lower case, without the dot
+    const size_t l_nDot = l_strFile.find_last_of('.');
+    std::string l_strExt = l_nDot == std::string::npos ? std::string() : l_strFile.substr(l_nDot + 1);
+    for (char& l_cC : l_strExt) l_cC = (char)std::tolower((unsigned char)l_cC);
+    return l_strExt;
 }
 
 uint32_t f_Abgr(float l_fR, float l_fG, float l_fB, float l_fA = 1.0f) {
@@ -186,7 +198,13 @@ struct sViewer {
     std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu;
     std::string m_strPath, m_strError;
     std::mutex m_oPendingLock;
-    std::string m_strPending;   // a file chosen in the open dialog (its callback may run on another thread)
+    struct sPendingFile {
+        std::string m_strFile;
+        bool m_bAdd = false;        // beside the models already open, else in their place
+    };
+    std::vector<sPendingFile> m_vPending;   // chosen in a file dialog (its callback may run on another thread)
+    bool m_bDropFirst = true;               // the next dropped file is the first of its drop
+    cExtraModels m_oExtras;                 // the models beside the opened one
     std::vector<std::string> m_vTestModels;   // web: the names in /models (tests/gltf), for the panel's list
 
     // Camera (orbit around target).
@@ -324,11 +342,6 @@ struct sViewer {
     }
 
     // ---- node editing: the selected node, its edits (applied after the animations), the view handles ----
-    struct sNodeEdit {
-        glm::vec3 m_v3T{0.0f}, m_v3S{1.0f};
-        glm::quat m_qR{1.0f, 0.0f, 0.0f, 0.0f};
-        glm::vec3 m_v3Euler{0.0f};             // degrees, what the inspector shows (kept, so it does not flip)
-    };
     std::map<int, sNodeEdit> m_mapEdits;
     int m_iSelected = -1;
     bool m_bRevealSelected = false;          // open the tree down to the selection (after a pick in the view)
@@ -383,47 +396,70 @@ struct sViewer {
         l_v3Dir = glm::normalize(glm::vec3(l_v4B) / l_v4B.w - l_v3Origin);
     }
 
-    // The node whose mesh a pixel hits first (its mesh bounds, instances included), else -1. Clicking again where the
-    // selected node is hit picks the next node behind it (a see-through volume over a mesh, a parent's bounds).
-    int f_PickNode(const glm::vec2& l_v2Px) const {
-        if (!m_upModel) return -1;
+    // The node, of any open model, that is seen at a pixel (cExtraModels::f_Pick).
+    cExtraModels::sPick f_PickAt(const glm::vec2& l_v2Px) const {
+        if (!m_upModel) return {};
         glm::vec3 l_v3O, l_v3D;
         f_RayAt(l_v2Px, l_v3O, l_v3D);
-        std::vector<std::pair<float, int>> l_vHits;
-        for (size_t l_nN = 0; l_nN < m_upModel->m_vNodes.size(); l_nN++) {
-            const gltf::sNode& l_oNode = m_upModel->m_vNodes[l_nN];
-            if (l_oNode.m_iMesh < 0) continue;
-            glm::vec3 l_v3Mn(FLT_MAX), l_v3Mx(-FLT_MAX);
-            for (const gltf::sPrimitive& l_oP : m_upModel->m_vMeshes[(size_t)l_oNode.m_iMesh].m_vPrimitives) {
-                l_v3Mn = glm::min(l_v3Mn, l_oP.m_v3BoundsMin);
-                l_v3Mx = glm::max(l_v3Mx, l_oP.m_v3BoundsMax);
-            }
-            if (l_v3Mn.x > l_v3Mx.x) continue;
-            const glm::mat4 l_mat4World = l_oNode.m_iSkin >= 0 ? glm::mat4(1.0f) : m_oPose.f_World((int)l_nN);   // skinned: model space
-            std::vector<glm::mat4> l_vPlacements;
-            if (l_oNode.m_vInstances.empty()) l_vPlacements.push_back(l_mat4World);
-            else for (const glm::mat4& l_mat4I : l_oNode.m_vInstances) l_vPlacements.push_back(l_mat4World * l_mat4I);
-            for (const glm::mat4& l_mat4M : l_vPlacements) {
-                const glm::mat4 l_mat4Inv = glm::inverse(l_mat4M);
-                const glm::vec3 l_v3Lo = glm::vec3(l_mat4Inv * glm::vec4(l_v3O, 1.0f)), l_v3Ld = glm::vec3(l_mat4Inv * glm::vec4(l_v3D, 0.0f));
-                float l_fT0 = 0.0f, l_fT1 = FLT_MAX;
-                bool l_bHit = true;
-                for (int l_iK = 0; l_iK < 3 && l_bHit; l_iK++) {
-                    if (std::fabs(l_v3Ld[l_iK]) < 1e-12f) { l_bHit = l_v3Lo[l_iK] >= l_v3Mn[l_iK] && l_v3Lo[l_iK] <= l_v3Mx[l_iK]; continue; }
-                    float l_fA = (l_v3Mn[l_iK] - l_v3Lo[l_iK]) / l_v3Ld[l_iK], l_fB = (l_v3Mx[l_iK] - l_v3Lo[l_iK]) / l_v3Ld[l_iK];
-                    if (l_fA > l_fB) std::swap(l_fA, l_fB);
-                    l_fT0 = std::max(l_fT0, l_fA);
-                    l_fT1 = std::min(l_fT1, l_fB);
-                    l_bHit = l_fT0 <= l_fT1;
-                }
-                if (l_bHit) { l_vHits.push_back({l_fT0, (int)l_nN}); break; }
-            }
+        return m_oExtras.f_Pick(*m_upModel, m_oPose, m_iSelected, l_v3O, l_v3D);
+    }
+
+    // Selects a node (-1: none) of any open model; a model that is not the active one becomes it.
+    void f_Select(const cExtraModels::sPick& l_oPick) {
+        if (l_oPick.m_iModel != cExtraModels::m_iActiveModel) f_Activate(l_oPick.m_iModel);
+        m_iSelected = l_oPick.m_iNode;
+        m_bRevealSelected = m_iSelected >= 0;
+    }
+
+    // Another open model becomes the active one: it moves to the origin and everything else (the camera, the lights)
+    // moves with it, so the picture stays the same. The old one keeps its edits and its animations.
+    void f_Activate(int l_iModel) {
+        if (m_iActiveCamera >= 0) f_ToFreeCamera();
+        m_oPhysics.f_Clear();   // it points at the old model
+        f_ClearCrowd();
+        sOpenModel l_oOpen;
+        l_oOpen.m_strPath = m_strPath;
+        l_oOpen.m_upModel = std::move(m_upModel);
+        l_oOpen.m_oPose = std::move(m_oPose);
+        l_oOpen.m_spGpu = std::move(m_spGpu);
+        l_oOpen.m_vPlaying = std::move(m_vPlaying);
+        l_oOpen.m_mapManualWeights = std::move(m_mapManualWeights);
+        l_oOpen.m_mapEdits = std::move(m_mapEdits);
+        l_oOpen.m_v3Min = m_v3ModelMin;
+        l_oOpen.m_v3Max = m_v3ModelMax;
+        const cExtraModels::sPlace l_oPlace = m_oExtras.f_Swap(l_iModel, l_oOpen);
+        m_strPath = l_oOpen.m_strPath;
+        m_upModel = std::move(l_oOpen.m_upModel);
+        m_oPose = std::move(l_oOpen.m_oPose);
+        m_spGpu = std::move(l_oOpen.m_spGpu);
+        m_vPlaying = std::move(l_oOpen.m_vPlaying);
+        m_mapManualWeights = std::move(l_oOpen.m_mapManualWeights);
+        m_mapEdits = std::move(l_oOpen.m_mapEdits);
+        m_v3ModelMin = m_v3SceneMin = l_oOpen.m_v3Min;
+        m_v3ModelMax = m_v3SceneMax = l_oOpen.m_v3Max;
+        m_oExtras.f_Layout(m_v3SceneMin, m_v3SceneMax);
+        const float l_fS = l_oPlace.m_fScale;
+        m_v3Target = (m_v3Target - l_oPlace.m_v3Offset) / l_fS;
+        m_fDistance /= l_fS;
+        m_fRadius /= l_fS;
+        for (sRigLight& l_oR : m_vRig) {
+            l_oR.m_oL.m_v3Position = (l_oR.m_oL.m_v3Position - l_oPlace.m_v3Offset) / l_fS;
+            l_oR.m_oL.m_fRange /= l_fS;
+            if (l_oR.m_oL.m_eType != cGltfRenderer::sLight::eType::Directional) l_oR.m_oL.m_fIntensity /= l_fS * l_fS;
         }
-        if (l_vHits.empty()) return -1;
-        std::sort(l_vHits.begin(), l_vHits.end());
-        for (size_t l_nI = 0; l_nI + 1 < l_vHits.size(); l_nI++)
-            if (l_vHits[l_nI].second == m_iSelected) return l_vHits[l_nI + 1].second;
-        return l_vHits[0].second;
+        m_iSelected = -1;
+        m_iDragHandle = m_iHoverHandle = -1;
+        m_vFileLightHint.assign(m_upModel->m_vLights.size(), 1);
+        SDL_SetWindowTitle(m_pWindow, ("TOMS glTF Viewer - " + m_strPath).c_str());
+        m_bPhysicsOn = m_oArgs.m_bPhysics && m_upModel->m_oPhysics.f_Any();
+        f_BuildPhysics();
+        f_Posed();
+    }
+    void f_ClearCrowd() {
+        m_iCrowdCount = 0;
+        m_spAnimGpu.reset();
+        m_spAnimTex.reset();
+        m_oCrowd.f_Clear();
     }
 
     // The handles of the selected node: where they are on screen. Move and rotate work in world axes, scale in the
@@ -566,36 +602,65 @@ struct sViewer {
     }
 
     // ---- the Scene tree and the Node inspector ----
-    void f_TreeNode(int l_iN) {
-        const gltf::sNode& l_oNode = m_upModel->m_vNodes[(size_t)l_iN];
+    // One node and its children, of the active model or another open one. A click is kept in m_oTreeClick: it is answered
+    // after the tree, since it may change which model is the active one.
+    void f_TreeNode(const gltf::sModel& l_oModel, const std::map<int, sNodeEdit>& l_mapEdits, int l_iModel, int l_iN) {
+        const gltf::sNode& l_oNode = l_oModel.m_vNodes[(size_t)l_iN];
+        const bool l_bSelected = l_iModel == cExtraModels::m_iActiveModel && l_iN == m_iSelected;
+        const bool l_bReveal = l_iModel == cExtraModels::m_iActiveModel && m_bRevealSelected && m_iSelected >= 0;
         ImGuiTreeNodeFlags l_iFlags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanAvailWidth;
         if (l_oNode.m_vChildren.empty()) l_iFlags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-        if (l_iN == m_iSelected) l_iFlags |= ImGuiTreeNodeFlags_Selected;
-        if (m_bRevealSelected && m_iSelected >= 0) {   // open every ancestor of the selection
-            for (int l_iA = m_upModel->m_vNodes[(size_t)m_iSelected].m_iParent; l_iA >= 0; l_iA = m_upModel->m_vNodes[(size_t)l_iA].m_iParent)
+        if (l_bSelected) l_iFlags |= ImGuiTreeNodeFlags_Selected;
+        if (l_bReveal) {   // open every ancestor of the selection
+            for (int l_iA = l_oModel.m_vNodes[(size_t)m_iSelected].m_iParent; l_iA >= 0; l_iA = l_oModel.m_vNodes[(size_t)l_iA].m_iParent)
                 if (l_iA == l_iN) ImGui::SetNextItemOpen(true);
         }
         std::string l_strLabel = l_oNode.m_strName.empty() ? "node " + std::to_string(l_iN) : l_oNode.m_strName;
         if (l_oNode.m_iMesh >= 0) l_strLabel += l_oNode.m_iSkin >= 0 ? "  [skinned mesh]" : "  [mesh]";
         if (l_oNode.m_iCamera >= 0) l_strLabel += "  [camera]";
         if (l_oNode.m_iLight >= 0) l_strLabel += "  [light]";
-        if (m_upModel->m_oPhysics.f_Any()) {
-            const gltf::sNodePhysics& l_oP = m_upModel->m_oPhysics.m_vNodes[(size_t)l_iN];
+        if (l_oModel.m_oPhysics.f_Any()) {
+            const gltf::sNodePhysics& l_oP = l_oModel.m_oPhysics.m_vNodes[(size_t)l_iN];
             if (l_oP.m_bHasMotion) l_strLabel += l_oP.m_bKinematic ? "  [kinematic]" : "  [body]";
             else if (l_oP.m_bHasCollider) l_strLabel += "  [collider]";
             if (l_oP.m_bHasTrigger) l_strLabel += "  [trigger]";
             if (l_oP.m_bHasJoint) l_strLabel += "  [joint]";
         }
-        if (m_mapEdits.count(l_iN)) l_strLabel += "  *";
+        if (l_mapEdits.count(l_iN)) l_strLabel += "  *";
         ImGui::PushID(l_iN);
         const bool l_bOpen = ImGui::TreeNodeEx("##node", l_iFlags, "%s", l_strLabel.c_str());
-        if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) m_iSelected = l_iN;
-        if (l_iN == m_iSelected && m_bRevealSelected) ImGui::SetScrollHereY(0.5f);
+        if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) m_oTreeClick = {l_iModel, l_iN};
+        if (l_bSelected && l_bReveal) ImGui::SetScrollHereY(0.5f);
         if (l_bOpen && !l_oNode.m_vChildren.empty()) {
-            for (int l_iC : l_oNode.m_vChildren) f_TreeNode(l_iC);
+            for (int l_iC : l_oNode.m_vChildren) f_TreeNode(l_oModel, l_mapEdits, l_iModel, l_iC);
             ImGui::TreePop();
         }
         ImGui::PopID();
+    }
+
+    cExtraModels::sPick m_oTreeClick;        // m_iNode -1: none
+
+    void f_TreeRoots(const gltf::sModel& l_oModel, const std::map<int, sNodeEdit>& l_mapEdits, int l_iModel) {
+        if (l_oModel.m_vScenes.empty()) return;
+        for (int l_iR : l_oModel.m_vScenes[(size_t)std::max(l_oModel.m_iScene, 0)].m_vRoots) f_TreeNode(l_oModel, l_mapEdits, l_iModel, l_iR);
+    }
+
+    // Several models: each under its file's name, in the order they stand.
+    void f_TreeModels() {
+        const std::vector<int> l_vRow = m_oExtras.f_Row();
+        for (size_t l_nI = 0; l_nI < l_vRow.size(); l_nI++) {
+            const bool l_bActive = l_vRow[l_nI] == cExtraModels::m_iActiveModel;
+            const std::string& l_strPath = l_bActive ? m_strPath : m_oExtras[l_vRow[l_nI]].m_strPath;
+            const gltf::sModel& l_oModel = l_bActive ? *m_upModel : *m_oExtras[l_vRow[l_nI]].m_upModel;
+            if (l_bActive && m_bRevealSelected) ImGui::SetNextItemOpen(true);
+            ImGui::PushID((int)l_nI);
+            if (ImGui::TreeNodeEx("##model", ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth, "%s%s",
+                                  l_strPath.substr(l_strPath.find_last_of("/\\") + 1).c_str(), l_bActive ? "  (active)" : "")) {
+                f_TreeRoots(l_oModel, l_bActive ? m_mapEdits : m_oExtras[l_vRow[l_nI]].m_mapEdits, l_vRow[l_nI]);
+                ImGui::TreePop();
+            }
+            ImGui::PopID();
+        }
     }
 
     void f_SceneTreePanel() {
@@ -603,11 +668,16 @@ struct sViewer {
             ImGui::TextDisabled("click to select (or click a mesh in the view)");
             const float l_fH = std::min(260.0f * m_fUiScale, ImGui::GetContentRegionAvail().y * 0.5f);
             if (ImGui::BeginChild("tree", ImVec2(0, std::max(l_fH, 80.0f * m_fUiScale)), true)) {
-                const std::vector<int>& l_vRoots = m_upModel->m_vScenes.empty() ? std::vector<int>() : m_upModel->m_vScenes[(size_t)std::max(m_upModel->m_iScene, 0)].m_vRoots;
-                for (int l_iR : l_vRoots) f_TreeNode(l_iR);
+                if (m_oExtras.f_Empty()) f_TreeRoots(*m_upModel, m_mapEdits, cExtraModels::m_iActiveModel);
+                else f_TreeModels();
             }
             ImGui::EndChild();
             m_bRevealSelected = false;
+            if (m_oTreeClick.m_iNode >= 0) {
+                f_Select(m_oTreeClick);
+                m_bRevealSelected = false;   // it was clicked there: the tree does not need to scroll to it
+                m_oTreeClick = {};
+            }
         }
         if (m_iSelected < 0 || m_iSelected >= (int)m_upModel->m_vNodes.size()) return;
         if (!ImGui::CollapsingHeader("Node", ImGuiTreeNodeFlags_DefaultOpen)) return;
@@ -755,13 +825,37 @@ struct sViewer {
         return true;
     }
 
-    // A file from Open..., a drop or the web page: an .hdr is the environment, anything else a model.
-    void f_OpenFile(const std::string& l_strFile) {
-        const size_t l_nDot = l_strFile.find_last_of('.');
-        std::string l_strExt = l_nDot == std::string::npos ? std::string() : l_strFile.substr(l_nDot + 1);
-        for (char& l_cC : l_strExt) l_cC = (char)std::tolower((unsigned char)l_cC);
-        if (l_strExt == "hdr") {
+    // Files from Open... (the first replaces the open models, the rest stand beside it) or Add... (all beside).
+    void f_QueueFiles(const char* const* l_pList, bool l_bAdd) {
+        if (!l_pList) return;   // the dialog failed; an empty list: cancelled
+        std::lock_guard<std::mutex> l_oG(m_oPendingLock);
+        for (int l_iI = 0; l_pList[l_iI]; l_iI++) m_vPending.push_back({l_pList[l_iI], l_bAdd || l_iI > 0});
+    }
+    static void SDLCALL f_OnOpenDialog(void* l_pUser, const char* const* l_pList, int) { ((sViewer*)l_pUser)->f_QueueFiles(l_pList, false); }
+    static void SDLCALL f_OnAddDialog(void* l_pUser, const char* const* l_pList, int) { ((sViewer*)l_pUser)->f_QueueFiles(l_pList, true); }
+
+    // One more model beside the open ones (the first one is simply opened).
+    bool f_AddModel(const std::string& l_strFile) {
+        if (!m_upModel) return f_Load(l_strFile);
+        if (!m_oExtras.f_Add(l_strFile, m_oRenderer, m_strError)) return false;
+        m_strError.clear();
+        f_FrameScene();
+        return true;
+    }
+
+    // The camera on one box of the scene, from the direction it looks now.
+    void f_LookAtBox(const glm::vec3& l_v3Min, const glm::vec3& l_v3Max) {
+        if (m_iActiveCamera >= 0) f_ToFreeCamera();
+        m_v3Target = (l_v3Min + l_v3Max) * 0.5f;
+        m_fDistance = std::max(glm::length(l_v3Max - l_v3Min) * 0.5f, 1e-3f) / std::sin(glm::radians(m_fFov * 0.5f)) * 1.05f;
+    }
+
+    // A file from Open..., Add..., a drop or the web page: an .hdr is the environment, anything else a model.
+    void f_OpenFile(const std::string& l_strFile, bool l_bAdd = false) {
+        if (f_Extension(l_strFile) == "hdr") {
             if (f_LoadEnvironment(l_strFile)) m_bEnvOn = true;
+        } else if (l_bAdd) {
+            f_AddModel(l_strFile);
         } else {
             f_Load(l_strFile);
         }
@@ -776,6 +870,7 @@ struct sViewer {
             return false;
         }
         m_spGpu.reset();   // the old model's buffers go first
+        m_oExtras.f_Clear();
         m_oPhysics.f_Clear();   // it points at the old model
         m_mapEdits.clear();
         m_iSelected = -1;
@@ -860,6 +955,7 @@ struct sViewer {
                 l_v3Mx = glm::max(l_v3Mx, m_v3ModelMax + l_v3O);
             }
         }
+        m_oExtras.f_Layout(l_v3Mn, l_v3Mx);
         m_v3SceneMin = l_v3Mn;
         m_v3SceneMax = l_v3Mx;
         m_v3Target = (l_v3Mn + l_v3Mx) * 0.5f;
@@ -870,15 +966,7 @@ struct sViewer {
 
     // The pose at the current time: every ticked animation, then the morph sliders.
     void f_Posed() {
-        m_oPose.f_Reset();
-        for (size_t l_nI = 0; l_nI < m_upModel->m_vAnimations.size(); l_nI++) {
-            if (!m_vPlaying[l_nI]) continue;
-            const float l_fD = m_upModel->m_vAnimations[l_nI].m_fDuration;
-            m_oPose.f_Apply((int)l_nI, l_fD > 0 ? (float)std::fmod(m_dTime, (double)l_fD) : 0.0f);
-        }
-        for (const auto& [l_pairKey, l_fW] : m_mapManualWeights) m_oPose.f_SetWeight(l_pairKey.first, (size_t)l_pairKey.second, l_fW);
-        for (const auto& [l_iN, l_oE] : m_mapEdits) m_oPose.f_SetLocal(l_iN, l_oE.m_v3T, l_oE.m_qR, l_oE.m_v3S);   // node edits replace the animation
-        m_oPose.f_UpdateWorld();
+        f_PoseModel(m_oPose, *m_upModel, m_vPlaying, m_mapManualWeights, m_mapEdits, m_dTime);
     }
 
     // ---- lights --------------------------------------------------------------------------------------
@@ -1187,8 +1275,13 @@ struct sViewer {
         const bool l_bUiMouse = m_bShowUi && ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse;
         switch (l_oE.type) {
         case SDL_EVENT_QUIT: l_bQuit = true; break;
-        case SDL_EVENT_DROP_FILE:
-            if (l_oE.drop.data) f_OpenFile(l_oE.drop.data);
+        case SDL_EVENT_DROP_BEGIN: m_bDropFirst = true; break;
+        case SDL_EVENT_DROP_FILE:   // several at once: side by side
+            if (l_oE.drop.data) {
+                const std::string l_strFile = l_oE.drop.data, l_strExt = f_Extension(l_strFile);
+                f_OpenFile(l_strFile, !m_bDropFirst);
+                if (l_strExt == "gltf" || l_strExt == "glb") m_bDropFirst = false;   // not its .bin or images
+            }
             break;
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
             if (l_bUiMouse) break;
@@ -1217,8 +1310,7 @@ struct sViewer {
                 m_iDragHandle = -1;
                 f_EditChanged(m_iSelected);
             } else if (l_oE.button.button == SDL_BUTTON_LEFT && m_bPressPending) {
-                m_iSelected = f_PickNode(m_v2PressAt);
-                m_bRevealSelected = m_iSelected >= 0;
+                f_Select(f_PickAt(m_v2PressAt));
             }
             m_bPressPending = false;
             m_bDragOrbit = m_bDragPan = m_bDragLook = false;
@@ -1511,17 +1603,12 @@ struct sViewer {
             }
         }
 #else
-        if (ImGui::Button("Open...")) {
-            static const SDL_DialogFileFilter l_arrFilters[] = {{"glTF 2.0 / HDR environment", "gltf;glb;hdr"}};
-            SDL_ShowOpenFileDialog(
-                [](void* l_pUser, const char* const* l_pList, int) {
-                    if (!l_pList || !l_pList[0]) return;
-                    sViewer* l_pV = (sViewer*)l_pUser;
-                    std::lock_guard<std::mutex> l_oG(l_pV->m_oPendingLock);
-                    l_pV->m_strPending = l_pList[0];
-                },
-                this, m_pWindow, l_arrFilters, 1, nullptr, false);
-        }
+        static const SDL_DialogFileFilter l_arrFilters[] = {{"glTF 2.0 / HDR environment", "gltf;glb;hdr"}};
+        if (ImGui::Button("Open...")) SDL_ShowOpenFileDialog(f_OnOpenDialog, this, m_pWindow, l_arrFilters, 1, nullptr, true);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("choose one, or several to see them side by side");
+        ImGui::SameLine();
+        if (ImGui::Button("Add...")) SDL_ShowOpenFileDialog(f_OnAddDialog, this, m_pWindow, l_arrFilters, 1, nullptr, true);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("show more models beside the open ones");
 #endif
         ImGui::SameLine();
         if (ImGui::Button("Frame (F)")) f_FrameScene();
@@ -1533,6 +1620,9 @@ struct sViewer {
             return;
         }
         ImGui::TextWrapped("%s", m_strPath.c_str());
+        const cExtraModels::sPanelEvent l_oEvent = m_oExtras.f_Panel(m_strPath, m_upModel->f_TriangleCount(), m_v3ModelMin, m_v3ModelMax);
+        if (l_oEvent.m_bLayoutChanged) f_FrameScene();
+        if (l_oEvent.m_bLookAt) f_LookAtBox(l_oEvent.m_v3Min, l_oEvent.m_v3Max);
 
         if (ImGui::CollapsingHeader("Model", ImGuiTreeNodeFlags_DefaultOpen)) {
             const gltf::sModel& l_oM = *m_upModel;
@@ -1874,12 +1964,12 @@ struct sViewer {
             m_iFpsFrames = 0;
         }
         {
-            std::string l_strNext;
+            std::vector<sPendingFile> l_vNext;
             {
                 std::lock_guard<std::mutex> l_oG(m_oPendingLock);
-                l_strNext.swap(m_strPending);
+                l_vNext.swap(m_vPending);
             }
-            if (!l_strNext.empty()) f_OpenFile(l_strNext);
+            for (const sPendingFile& l_oF : l_vNext) f_OpenFile(l_oF.m_strFile, l_oF.m_bAdd);
         }
         int l_iW = 0, l_iH = 0;
         SDL_GetWindowSizeInPixels(m_pWindow, &l_iW, &l_iH);
@@ -1973,6 +2063,7 @@ struct sViewer {
         } else if (m_upModel && m_spGpu) {
             m_oRenderer.f_Draw(*m_spGpu, m_oPose);
         }
+        m_oExtras.f_Draw(m_oRenderer, m_dTime);
         if (m_bGroundOn && m_upModel && m_spGroundGpu) {   // a floor under the model: receives shadows, casts none
             const glm::vec3 l_v3C = (m_v3SceneMin + m_v3SceneMax) * 0.5f;
             const glm::mat4 l_mat4Place = glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(l_v3C.x, m_v3SceneMin.y - m_fRadius * 0.002f, l_v3C.z)),
@@ -1985,9 +2076,8 @@ struct sViewer {
         m_oGui.f_Render(cGltfRenderer::m_u16Views + 4);
 
         if (m_iFrameNo == 1 && m_oArgs.m_fPickX >= 0.0f) {   // --pick: as a click there, once the frame's matrices exist
-            m_iSelected = f_PickNode(glm::vec2(m_oArgs.m_fPickX, m_oArgs.m_fPickY));
-            m_bRevealSelected = m_iSelected >= 0;
-            std::fprintf(stderr, "[gltf] pick %.0f,%.0f: node %d (%s)\n", m_oArgs.m_fPickX, m_oArgs.m_fPickY, m_iSelected,
+            f_Select(f_PickAt(glm::vec2(m_oArgs.m_fPickX, m_oArgs.m_fPickY)));
+            std::fprintf(stderr, "[gltf] pick %.0f,%.0f: %s, node %d (%s)\n", m_oArgs.m_fPickX, m_oArgs.m_fPickY, m_strPath.c_str(), m_iSelected,
                          m_iSelected >= 0 ? m_upModel->m_vNodes[(size_t)m_iSelected].m_strName.c_str() : "nothing");
         }
         if (m_iFrameNo == 2 && m_oArgs.m_v4Drag != glm::vec4(-1.0f) && m_iSelected >= 0) {   // --drag: as a press, a move and a release
@@ -2088,7 +2178,7 @@ extern "C" {
 EMSCRIPTEN_KEEPALIVE void jsOpenFile(const char* l_pszPath) {
     if (!g_pViewer || !l_pszPath) return;
     std::lock_guard<std::mutex> l_oG(g_pViewer->m_oPendingLock);
-    g_pViewer->m_strPending = l_pszPath;
+    g_pViewer->m_vPending.push_back({l_pszPath, false});
 }
 }
 #endif
@@ -2189,6 +2279,12 @@ int main(int l_iArgc, char** l_pArgv) {
         next::f_BgfxHostShutdown();
         return 2;   // a test asked for a model that does not load
     }
+    for (const std::string& l_strFile : l_oV.m_oArgs.m_vMoreFiles)
+        if (!l_oV.f_AddModel(l_strFile) && l_oV.m_oArgs.m_iFrames > 0) {
+            l_oV.m_oExtras.f_Clear();
+            next::f_BgfxHostShutdown();
+            return 2;
+        }
 
 #ifdef __EMSCRIPTEN__
     g_pViewer = &l_oV;
@@ -2209,6 +2305,7 @@ int main(int l_iArgc, char** l_pArgv) {
             l_bQuit = true;
     }
     l_oV.m_spGpu.reset();
+    l_oV.m_oExtras.f_Clear();
     l_oV.m_spAnimGpu.reset();   // the crowd's texture: before bgfx goes
     l_oV.m_spGroundGpu.reset();
     for (auto* l_pG : {&l_oV.m_oGizmoSphere, &l_oV.m_oGizmoCone, &l_oV.m_oGizmoCylinder, &l_oV.m_oGizmoDisc}) l_pG->m_spGpu.reset();

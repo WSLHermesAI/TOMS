@@ -79,12 +79,7 @@ void toms::cGameArt::f_SpriteUV(int l_iLayer, float l_arrUv[4]) const {
 std::unique_ptr<toms::cFighterView> toms::cGameArt::f_MakeFighterView(const toms::sFighterLook& l_oLook, toms::cAnimFighterView::Fit l_fnFit,
                                                          float l_fUnitsTall, bool l_bBoxSide) {
     if (!m_upRes) return nullptr;
-    if (l_oLook.f_Is3d()) {   // the switch is in the data; the 3D view is not built yet (docs/gameplay/18)
-        static bool l_bSaid = false;
-        if (!l_bSaid) std::fprintf(stderr, "[battle] %s: 3D fighters are not drawn yet; the look's 2D clips are used\n",
-                                l_oLook.m_strModel.c_str());
-        l_bSaid = true;
-    }
+    // (this is the 2D one: the 3D fighters come from data/actors3d.json, docs/engine/29_3D_HERO.md §4)
     auto l_fnLoad = [this](const std::string& l_strPath) -> std::shared_ptr<toms::res::cAnimRes> {
         if (l_strPath.empty()) return nullptr;
         auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(l_strPath);

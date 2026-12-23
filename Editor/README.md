@@ -11,9 +11,10 @@ Ready-to-run editors for TOMS. Nothing has to be built or installed: double-clic
 | `ParticleEditor.cmd` | `bin\particle_editor.exe` | particle effects (`.particle`): fire, sparks, smoke, magic |
 | `FontEditor.cmd` | `bin\font_editor.exe` | picture fonts (`.fnt` + `.png`) from one picture per character |
 | `GltfViewer.cmd` | `bin\gltf_viewer.exe` | views 3D models (`.gltf` / `.glb`): animations, lights, cameras, physics |
+| `ActorEditor.cmd` | `actor_editor.exe` (the newest build of this repo) | the 3D fighters: the weapon in the hand, the arrow, each animation's effects, sounds and blow ([docs/engine/29](../docs/engine/29_3D_HERO.md) §4.3) |
 | `UiEditor.cmd` | `bin\ui_editor.exe` | the game's screens (`.rml` / `.rcss`) beside the running game, every change shown as you type |
 | `StageEventEditor.cmd` | `bin\stage_event_editor.exe` | the stage (floor map) and event editors as one Windows app, on this repo's `assets\data` |
-| `WebEditors.cmd` | `..\tools\web_editors\serve.cmd` | the stage (floor map) and event editors, in the browser |
+| `WebEditors.cmd` | `..\tools\web_editors\serve.cmd` | the stage (floor map) editor, in the browser (events: `StageEventEditor.cmd`) |
 | `Tools.cmd` | | a command prompt with `atlaspack`, `fontpack` and the editors on PATH |
 
 **Language:** every Qt editor has a **中文 / English** button at the right of its menu bar. The choice is kept for all
@@ -128,9 +129,9 @@ The web stage editor, native: the map is drawn by the game's renderer (animation
   **Ctrl+1** / **Ctrl+2** switch.
 - **Save** backs each file up to `Build\editor_backups\` first.
 - The **Events** tab is the event editor, native too: events, their logic and text, floors and stairs, variables,
-  kinds, NPCs with the talk preview, and dialogues. The two editors open each other's items directly.
+  kinds, NPCs with the talk preview, and dialogues. Its **Story flow** tab shows the selected event's whole story as a graph. The two editors open each other's items directly.
 
-### Web editors — floors and events ([docs/gameplay/02](../docs/gameplay/02_STAGE_EDITOR.md), [event editor](../docs/gameplay/event_editor/README.md))
+### Web editor — floors ([docs/gameplay/02](../docs/gameplay/02_STAGE_EDITOR.md), [event editor](../docs/gameplay/event_editor/README.md))
 
 `WebEditors.cmd` refreshes the editors' data from `assets\data`, opens the browser on `http://localhost:8000`, and
 keeps a server running in its window (close the window, or press Ctrl+C, to stop it).
@@ -139,9 +140,7 @@ keeps a server running in its window (close the window, or press Ctrl+C, to stop
   is backed up to `Build\editor_backups\` first).
 - **Stage editor:** paint walls, doors, keys, monsters, items, events and gates on each floor. The checks at the
   bottom catch unreachable objects, missing keys and broken stairs.
-- **Event editor:** events, their text in every language, and how they link (*Active only when*, *Then fire*,
-  *Then do → give*). The **NPCs** tab edits NPCs (name, greeting, chat lines, topic order) and has a **talk preview**;
-  the **Dialogues** tab edits dialogues as cards ([docs/gameplay/event_editor/08](../docs/gameplay/event_editor/08_NPC_DIALOGUE.md)).
+- The events are edited in the Windows app above; the HTML event editor was retired on 2026-12-23.
 
 ## 3. When something goes wrong
 

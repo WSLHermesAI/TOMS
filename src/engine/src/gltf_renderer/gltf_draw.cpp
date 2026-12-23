@@ -1,6 +1,8 @@
 // gltf_draw.cpp -- cGltfRenderer's draws: a model, a crowd, lines, 2D sprites standing in the scene.
 #include "gltf_renderer_parts.h"
 
+#include "color_space.h"   // TOMS_GAMMA_SPACE: the 2D atlases are no sRGB textures on the web and Android
+
 #include <glm/gtc/type_ptr.hpp>
 
 #include <algorithm>
@@ -15,6 +17,16 @@ void cGltfRenderer::f_DrawSeeThrough(sGpuModel& l_oGpu, const gltf::cPose& l_oPo
     l_oR.m_bSeeThroughPass = true;
     f_Draw(l_oGpu, l_oPose, l_mat4Placement, false);
     l_oR.m_bSeeThroughPass = false;
+}
+
+void cGltfRenderer::f_DrawFigure(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, const sFigureLook& l_oLook) {
+    if (l_oLook.m_v4Tint.a <= 0.0f) return;
+    sImpl& l_oR = *m_upImpl;
+    l_oR.m_pLook = &l_oLook;
+    l_oR.m_fFogKind = l_oLook.m_iFogKind == 1 ? 2.0f : 1.0f;   // (as f_DrawSprites: 1 like the floor, 2 only in sight)
+    f_Draw(l_oGpu, l_oPose, l_mat4Placement, true);
+    l_oR.m_fFogKind = 0.0f;
+    l_oR.m_pLook = nullptr;
 }
 
 void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, bool l_bCastShadows) {
@@ -39,7 +51,21 @@ void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const 
         for (size_t l_nPi = 0; l_nPi < l_oMesh.m_vPrimitives.size() && l_nPi < l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh].size(); l_nPi++) {
             const gltf::sPrimitive& l_oP = l_oMesh.m_vPrimitives[l_nPi];
             sGpuModel::sPrim& l_oG = l_oGpu.m_vMeshes[(size_t)l_oNode.m_iMesh][l_nPi];
-            const gltf::sMaterial& l_oMat = l_oP.m_iMaterial >= 0 && l_oP.m_iMaterial < (int)l_oModel.m_vMaterials.size() ? l_oModel.m_vMaterials[(size_t)l_oP.m_iMaterial] : f_DefaultMaterial();
+            const gltf::sMaterial& l_oFileMat = l_oP.m_iMaterial >= 0 && l_oP.m_iMaterial < (int)l_oModel.m_vMaterials.size() ? l_oModel.m_vMaterials[(size_t)l_oP.m_iMaterial] : f_DefaultMaterial();
+            gltf::sMaterial l_oFigureMat;   // f_DrawFigure's look on the file's material
+            if (l_oR.m_pLook) {
+                const sFigureLook& l_oLook = *l_oR.m_pLook;
+                l_oFigureMat = l_oFileMat;
+                l_oFigureMat.m_v4BaseColor *= l_oLook.m_v4Tint;
+                const glm::vec3 l_v3Glow = l_oLook.m_v3Glow * glm::vec3(l_oFigureMat.m_v4BaseColor);
+                if (l_oFileMat.m_oEmissiveTex.f_Valid() || glm::length(l_oFileMat.m_v3Emissive) > 0.0f) l_oFigureMat.m_v3Emissive *= glm::vec3(l_oLook.m_v4Tint);
+                else if (glm::length(l_v3Glow) > 0.0f) {
+                    l_oFigureMat.m_v3Emissive = l_v3Glow;
+                    l_oFigureMat.m_oEmissiveTex = l_oFileMat.m_oBaseColorTex;
+                }
+                if (l_oLook.m_v4Tint.a < 0.999f) l_oFigureMat.m_eAlphaMode = gltf::eAlphaMode::Blend;
+            }
+            const gltf::sMaterial& l_oMat = l_oR.m_pLook ? l_oFigureMat : l_oFileMat;
 
             // Morph targets: CPU morph when this node's weights differ from the last upload.
             if (l_oG.m_bMorph) {
@@ -129,7 +155,10 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
                             l_oP.m_vTangent.empty() ? 0.0f : 1.0f, float(l_oF.m_iDebug));
     bgfx::setTexture(5, l_oR.m_oSShadow, l_oR.m_iTiles > 0 ? l_oR.m_oAtlas : l_oR.m_oDummyShadow);
     const gltf::sTextureRef& l_oXf = l_oMat.m_oBaseColorTex.f_Valid() ? l_oMat.m_oBaseColorTex : l_oMat.m_oNormalTex;
-    const glm::vec4 l_v4UvT(l_oXf.m_v2Offset, l_oXf.m_v2Scale), l_v4UvR(l_oXf.m_fRotation, 0, 0, 0);
+    // a 2D sprite (m_fFogKind) in gamma space: its atlas is sampled as it is, and this shader works in linear and encodes
+    // at the end, so it decodes the atlas first (or its colours come out pale)
+    const float l_fDecode = TOMS_GAMMA_SPACE && l_oR.m_fFogKind > 0.5f && !l_oR.m_pLook ? 1.0f : 0.0f;
+    const glm::vec4 l_v4UvT(l_oXf.m_v2Offset, l_oXf.m_v2Scale), l_v4UvR(l_oXf.m_fRotation, l_fDecode, 0, 0);
     const glm::vec4 l_v4Pbr(l_oMat.m_fMetallic, l_oMat.m_fRoughness, l_oMat.m_fNormalScale, l_oMat.m_fOcclusionStrength);
     const glm::vec4 l_v4Emc(l_oMat.m_v3Emissive, l_oMat.m_eAlphaMode == gltf::eAlphaMode::Mask ? l_oMat.m_fAlphaCutoff : -1.0f);
     bgfx::setUniform(l_oR.m_oUBaseColor, &l_oMat.m_v4BaseColor);

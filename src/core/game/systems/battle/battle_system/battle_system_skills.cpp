@@ -118,7 +118,7 @@ void toms::cBattleSystem::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v
             const glm::vec2 l_v2P = l_v2C + (l_vCorners[l_nK] - glm::vec2(0.5f)) * l_oD.m_oPlay.m_fSize;
             f_PlayBattleFxAt(l_oB.m_strCorner, l_v2P.x, l_v2P.y, true, (int)std::lround(l_fDone / l_fTotal * (float)l_oB.m_iMs));
         }
-    } else if (l_oB.m_strWhat == "fx") {
+    } else if (l_oB.m_strWhat == "fx") {   // name-ok
         if (l_oB.m_strOn == "player") f_PlayBattleFx(l_oB.m_strFx, -1);
         else if (l_oB.m_strOn == "monster") f_PlayBattleFx(l_oB.m_strFx, l_iT);
         else f_PlayBattleFxAt(l_oB.m_strFx, l_v2At.x, l_v2At.y, true);
@@ -173,7 +173,7 @@ void toms::cBattleSystem::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v
             m_oCs.m_fShakePx = l_oB.m_fValue > 0.0f ? l_oB.m_fValue : 8.0f;
             m_oCs.m_iShakeMs = m_oCs.m_iShakeMsMax = l_oB.m_iMs > 0 ? l_oB.m_iMs : 300;
         }
-    } else if (l_oB.m_strWhat == "sound") {
+    } else if (l_oB.m_strWhat == "sound") {   // name-ok
         if (m_oCs.m_oSkill.m_iOwner >= 0) f_PlayFoeSound(l_iT, l_oB.m_strFx);   // a monster's: bound to it (the 2026-11-13 rule)
         else m_oAudio.f_Play(l_oB.m_strFx);
     }

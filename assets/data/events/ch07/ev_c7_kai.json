@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c7_kai",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "kai"
+  ],
+  "title": {
+    "zh_TW": "凱守住大門",
+    "en": "Kai Holds the Door"
+  },
+  "desc": {
+    "zh_TW": "信任。",
+    "en": "Trust."
+  },
+  "text": {
+    "zh_TW": "凱停下了腳步。",
+    "en": "Kai stops."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c7_kai"
+    }
+  ]
+}

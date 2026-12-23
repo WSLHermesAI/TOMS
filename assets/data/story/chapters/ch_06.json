@@ -13,12 +13,9 @@
   "desc": "story.ch06.desc",
   "seal": "",
   "beats": [
-    {
-      "id": "b_ch_06_boss",
-      "kind": "boss",
-      "floor": "F30",
-      "enemyId": "sanctum_warden"
-    }
+    { "id": "b_c6_god_voice", "kind": "event", "eventId": "ev_c6_god_voice", "floor": "F29" },
+    { "id": "b_c6_family", "kind": "event", "eventId": "ev_c6_family", "floor": "F30" },
+    { "id": "b_ch_06_boss", "kind": "boss", "floor": "F30", "enemyId": "sanctum_warden" }
   ],
   "grants": {
     "skillPoints": 1

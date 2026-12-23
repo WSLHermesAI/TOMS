@@ -1,0 +1,17 @@
+{
+  "eventId": "SwordBuildMonsterDiedEvent",
+  "kind": "打倒指定怪獸",
+  "categories": [],
+  "title": "store.build_event_title",
+  "desc": "store.build_event_desc",
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "actions": [
+    {
+      "type": "unlockWeapon",
+      "weapon": "sword"
+    }
+  ],
+  "inLog": false
+}

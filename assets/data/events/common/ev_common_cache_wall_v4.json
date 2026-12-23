@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_cache_wall_v4",
+  "kind": "cache",
+  "categories": [],
+  "title": {
+    "zh_TW": "有記號的銅釘",
+    "en": "The Marked Nail"
+  },
+  "desc": {
+    "zh_TW": "磚縫裡藏著一枚打了記號的銅釘。",
+    "en": "A copper nail stamped with a mark is hidden between the bricks."
+  },
+  "text": {
+    "zh_TW": "磚縫裡藏著一枚黥著記號的銅釘。",
+    "en": "Between two bricks, a copper nail stamped with a small mark. Someone wanted the right person to find it.",
+    "zh_CN": "磚縫裡藏著一枚黥著記號的銅釘。",
+    "ja": "磚縫裡藏著一枚黥著記號的銅釘。",
+    "ko": "磚縫裡藏著一枚黥著記號的銅釘。",
+    "es": "磚縫裡藏著一枚黥著記號的銅釘。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

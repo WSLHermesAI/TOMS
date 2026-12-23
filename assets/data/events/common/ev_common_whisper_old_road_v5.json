@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_whisper_old_road_v5",
+  "kind": "whisper",
+  "categories": [],
+  "title": {
+    "zh_TW": "在上面等的人",
+    "en": "Those Who Wait Above"
+  },
+  "desc": {
+    "zh_TW": "低語警告你，上面的人等得比你想的還久。",
+    "en": "A whisper warns that the ones above have been waiting longer than you think."
+  },
+  "text": {
+    "zh_TW": "「小心點……上面的人，等得比你想的還要久。」",
+    "en": "\"Careful... the ones above have waited far longer than you think.\"",
+    "zh_CN": "「小心點……上面的人，等得比你想的還要久。」",
+    "ja": "「小心點……上面的人，等得比你想的還要久。」",
+    "ko": "「小心點……上面的人，等得比你想的還要久。」",
+    "es": "「小心點……上面的人，等得比你想的還要久。」"
+  }
+}

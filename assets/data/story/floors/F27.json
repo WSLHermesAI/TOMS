@@ -37,12 +37,8 @@
     ]
   },
   "events": [
-    "ev_library_torn_page",
     "ev_common_cache_wall_v3",
-    "ev_common_trap_rubble_v4",
-    "ev_library_shelf_collapse_v3",
-    "ev_library_scholar_whisper_v4",
-    "ev_library_torn_page_v4"
+    "ev_common_trap_rubble_v4"
   ],
   "sideStoryHooks": [],
   "story": {

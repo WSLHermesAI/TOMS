@@ -20,7 +20,7 @@ TEXT = os.path.join(ROOT, 'assets', 'data', 'text.json')
 HEADER = os.path.join(ROOT, 'src', 'core', 'game', 'core', 'text_keys.h')
 
 
-EV_PREFIX = 'ev_'   # the event texts ("ev_c1_hairpin.title", "ev_forest_snare"): one group, EV_TEXT
+EV_PREFIX = 'ev_'   # the event texts ("ev_c1_hairpin.title", "ev_bell_cracked"): one group, EV_TEXT
 
 
 def split(key):

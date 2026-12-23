@@ -212,6 +212,8 @@ void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
                      std::to_string((int)(l_v4H.y + l_v4H.w)) + "; monster " + std::to_string((int)l_v4M.w) + " px, feet at " +
                      std::to_string((int)(l_v4M.y + l_v4M.w)));
     }
+    if (m_oScenario.m_jScenarioExpect.value(toms::field::g_pszActors3d, false) && !m_oBattleSys.f_FightersIn3D())
+        l_oRep.f_Fail("the hero and the monster are not 3D figures facing each other (data/actors3d.json, its files)");
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszGauntlet) && m_oScenario.m_jScenarioExpect[toms::field::g_pszGauntlet].is_object()) {   // a boss's sequence (docs/gameplay/25)
         const nlohmann::json& l_jG = m_oScenario.m_jScenarioExpect[toms::field::g_pszGauntlet];
         const int l_iSteps = m_oGauntlet.m_bOn ? (int)m_oGauntlet.m_vSteps.size() : 0;
@@ -268,6 +270,9 @@ void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDebugWindow) &&
         m_oScenario.m_jScenarioExpect.value(toms::field::g_pszDebugWindow, false) != m_oGameplayDebug.f_Shown())   // System > Debug: gameplay's window
         l_oRep.f_Fail(std::string("the Debug: gameplay window is ") + (m_oGameplayDebug.f_Shown() ? "open" : "closed"));
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapOn) && m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapOn].is_boolean() &&
+        m_oMiniMap.f_On() != m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapOn].get<bool>())   // ... after its on / off button
+        l_oRep.f_Fail(std::string("the mini map is ") + (m_oMiniMap.f_On() ? "on" : "off") + ", expected the other");   // name-ok
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapRadius) && m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapRadius].is_number_integer() &&
         m_oMiniMap.f_Range() != m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapRadius].get<int>())   // the mini map's range after its - / + (docs/gameplay/29 §3b)
         l_oRep.f_Fail("the mini map's range is " + std::to_string(m_oMiniMap.f_Range()) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapRadius].get<int>()));

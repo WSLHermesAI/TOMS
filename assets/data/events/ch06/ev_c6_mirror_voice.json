@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c6_mirror_voice",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "liora"
+  ],
+  "title": {
+    "zh_TW": "鏡子裡的女孩",
+    "en": "The Girl in the Mirror"
+  },
+  "desc": {
+    "zh_TW": "莉歐拉的聲音。",
+    "en": "Liora's voice."
+  },
+  "text": {
+    "zh_TW": "鏡子裡有人。",
+    "en": "Someone is in the mirror."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_mirror_voice"
+    }
+  ]
+}

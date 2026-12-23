@@ -7,12 +7,8 @@
   "desc": "story.ch02.desc",
   "seal": "qi",
   "beats": [
-    { "id": "b_teacher",      "kind": "dialogue", "nodeId": "sorcerer_teacher.qi", "floor": "F09",
-      "setFlags": ["flag_met_sorcerer"] },
-    { "id": "b_forest_snare", "kind": "event",    "eventId": "ev_forest_snare",    "floor": "F10" },
-    { "id": "b_shard_02",     "kind": "memory",   "shardId": "shard_02_the_arrow", "floor": "F11",
-      "setFlags": ["flag_memory_shard_02"] },
-    { "id": "b_forest_finale", "kind": "boss",    "floor": "F14", "enemyId": "bat_matron" }
+    { "id": "b_c2_scarf", "kind": "event", "eventId": "ev_c2_scarf", "floor": "F06" },
+    { "id": "b_ch_02_boss", "kind": "boss", "floor": "F10", "enemyId": "thornveil" }
   ],
   "grants": { "skills": ["s_yuqi"], "skillPoints": 1, "unlocks": ["gameplay.shield"] },
   "choices": [],

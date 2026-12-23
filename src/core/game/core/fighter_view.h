@@ -11,7 +11,8 @@
 //   "render": "2d" (default) | "3d"
 //   2d: "character": ".anim" (+ "held": ".anim", drawn at the character's hand)
 //   3d: "model": ".glb" (its animations by the same clip names)
-// A 3D look is not drawn yet: the factory says so once and uses the look's 2D files.
+// On the 3D stage a fighter with an actor (data/actors3d.json; docs/engine/29_3D_HERO.md §4) is a cActorFighterView instead
+// (systems/actors/actor_view.h), whatever its look says here.
 #include <functional>
 #include <memory>
 #include <string>
@@ -21,6 +22,7 @@
 
 namespace toms {
 namespace res { class cAnimRes; }
+class cActor3D;
 
 struct sFighterLook {
     std::string m_strRender = "2d";           // "2d" | "3d"
@@ -46,6 +48,9 @@ public:
     virtual void f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Box) const = 0;
     // A colour multiplied over the whole fighter (enemies.json "tint": a monster made from another's look, DQ-style; the
     // owner, 2026-12-19). White = as drawn.
+    const glm::vec4& f_Tint() const { return m_v4Tint; }
+    // A 3D fighter (systems/actors/actor_view.h): it stands in the scene, placed and drawn there. Null: 2D, drawn in its box.
+    virtual cActor3D* f_Actor() const { return nullptr; }
     void f_SetTint(const glm::vec4& l_v4Tint) { m_v4Tint = l_v4Tint; }
 
 protected:

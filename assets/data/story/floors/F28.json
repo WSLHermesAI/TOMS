@@ -33,10 +33,8 @@
     ]
   },
   "events": [
-    "ev_library_torn_page_v4",
     "ev_common_cache_wall_v3",
     "ev_common_whisper_old_road_v5",
-    "ev_library_scholar_whisper",
     "ev_common_relic_road_v4",
     "ev_common_relic_road_v3"
   ],

@@ -3,6 +3,7 @@
 // and stage JSON -> Stage grid (+entity placement). Split out of game.cpp 2026-09-13.
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_internal.h"
+#include "actor_cast.h"
 #include "file_gate.h"
 #include "floor_rules.h"
 #include "game_art.h"
@@ -189,6 +190,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // walking a floor in 3D (data/stage3d.json, docs/gameplay/24)
     m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
     m_oData.m_jKeyMap = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
+    m_oCast.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataActors3d)), [this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });   // the 3D fighters (docs/engine/29 §4)
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
     m_oFloorRules.f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)

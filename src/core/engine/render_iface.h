@@ -4,7 +4,10 @@
 #pragma once
 #include <vector>
 #include <cstdint>
+#include <memory>
 #include <string>
+
+namespace toms::gltf { struct sModel; class cPose; }
 
 // The one real background color players see behind every scene (map, HUD, dialogue, battle) on
 // every platform. Was the same literal duplicated separately in the old Vulkan and WebGL
@@ -151,6 +154,15 @@ struct sGpuParticleFrame {
     static constexpr uint32_t m_uMaxFrames = 16;
 };
 
+// A 3D model standing in the host's 3D scene (a 3D fighter: systems/actors/actor3d.h): lit like the scene, casting its shadow.
+struct sWorldModel {
+    std::shared_ptr<const toms::gltf::sModel> m_spModel;
+    const toms::gltf::cPose* m_pPose = nullptr;          // of this model; must live until the frame is drawn
+    float m_arrPlace[16] = {};                           // the model's space -> the world (column major, metres)
+    float m_arrTint[4] = {1, 1, 1, 1};                   // its colour multiplied; alpha below 1: see-through
+    int m_iFogKind = 0;                                  // 0 no fog, 1 only in sight (f_SetWorldFog's)
+};
+
 class cIRenderer {
 public:
     virtual ~cIRenderer() = default;
@@ -214,6 +226,8 @@ public:
     // The open world group in the walking floor's fog (docs/gameplay/28_STAGE_FOG.md; reset to 0 by f_BeginWorld): 0 like
     // the floor (greyed once seen: a door, a stair's sign, the ground's marks), 1 only in sight (a monster, an item).
     virtual void f_SetWorldFog(int l_iKind) { (void)l_iKind; }
+    // A model in the host's 3D scene, this frame (between begin() and end(), when f_SupportsWorld).
+    virtual void f_DrawWorldModel(const sWorldModel& l_oM) { (void)l_oM; }
     // Diagnostic: if n!=0, only emit quads whose node==n (isolate one subsystem).
     virtual void f_SetNodeFilter(uint8_t l_u8N) { (void)l_u8N; }
     virtual void end() = 0;                       // present to target (offscreen/canvas)

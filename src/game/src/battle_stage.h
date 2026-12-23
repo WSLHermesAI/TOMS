@@ -81,6 +81,9 @@ public:
     // After the game has drawn (the same frame, after f_Draw): its world groups -- the fighters' and the fires' 2D sprites
     // placed in metres (docs/gameplay/21 §4.3) -- in this frame's scene, lit by its lights, depth tested.
     void f_DrawSprites(const std::vector<sWorldGroup>& l_vGroups);
+    // The 3D figures of the game (cIRenderer::f_DrawWorldModel: a fighter, his weapon, an arrow), after f_Draw like the sprites:
+    // lit by the stage, with the sprites' own light, casting their shadows. A model goes to the GPU at its first frame.
+    void f_DrawFigures(const std::vector<sWorldModel>& l_vModels);
     void f_HiddenFrame() { m_fShown = 0.0f; }   // a frame without the stage: the next battle fades in again
     // This row cannot load (it failed): the battle keeps its painted backdrop.
     bool f_Failed(const std::string& l_strRowKey) const { return m_strFailedKey == l_strRowKey; }
@@ -138,6 +141,9 @@ private:
     std::map<std::string, std::shared_ptr<sModel>> m_mapModels;
     std::shared_ptr<sModel> m_spGround, m_spShadow;
     std::vector<sProp> m_vProps;
+    struct sFigure { std::shared_ptr<const gltf::sModel> m_spModel; std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu; int m_iLastFrame = 0; };
+    std::map<const gltf::sModel*, sFigure> m_mapFigures;   // on the GPU; one not drawn for a while is let go
+    int m_iFigureFrame = 0;
     float m_fSpriteGlow = 0.6f;                 // battle.json stage "sprites" "glow": the fighters' own light (x 1 / exposure)
     glm::vec3 m_v3Eye{0.0f};                    // this frame's (f_Draw), for f_DrawSprites
     float m_fExposure = 1.0f;

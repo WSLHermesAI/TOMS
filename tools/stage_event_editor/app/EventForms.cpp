@@ -1,7 +1,8 @@
 // EventForms.cpp -- the event editor's inspector: an event, a floor, a missing id; the condition rows and action rows
-// every editor shares (events, NPC chat lines, dialogue choices and start rows). As event_editor.html's renderForm,
+// every editor shares (events, NPC chat lines, dialogue choices and start rows). As the retired HTML editor's renderForm,
 // renderFloor, renderMissing, condHtml / bindCond, logicHtml / bindLogic.
 #include "EventEditor.h"
+#include "event_places.h"
 
 #include "EventWidgets.h"
 #include "FlowLayout.h"
@@ -510,9 +511,9 @@ QWidget* cEventEditor::f_EventForm(Json& l_jE) {
     auto l_fnE = [this, l_strId](const QString& l_oLabel, const std::function<void(Json&)>& l_fnFn) {
         f_Edit(l_oLabel, [this, l_strId, l_fnFn] { if (Json* l_pX = m_oP.f_Ev(l_strId)) l_fnFn(*l_pX); });
     };
-    if (l_vFl.empty() && l_strOn == "step") {
+    if (m_oP.f_IsOrphan(l_jE)) {
         auto* l_pH = f_Row();
-        l_pH->addWidget(f_Banner(tr("⚠ <b>Orphan:</b> no floor can roll this event, so it never appears in game. Fix: <b>+ Add floor…</b> below, or"), false), 1);
+        l_pH->addWidget(f_Banner(tr("⚠ <b>Orphan:</b> no map has this event and no floor lists it, so it never appears in game. Fix: <b>+ Add floor…</b> below, or"), false), 1);
         auto* l_pDel = new QPushButton(tr("Delete event"));
         connect(l_pDel, &QPushButton::clicked, this, [this, l_strId] {
             f_Edit(tr("Delete %1").arg(f_Q(l_strId)), [this, l_strId] {
@@ -524,12 +525,12 @@ QWidget* cEventEditor::f_EventForm(Json& l_jE) {
         l_pH->addWidget(l_pDel);
         l_pV->addLayout(l_pH);
     }
-    // id, kind, pool, text key
+    // id, kind, folder, text key
     {
         auto* l_pGrid = new QGridLayout;
         l_pGrid->addWidget(f_Heading(QStringLiteral("eventId")), 0, 0);
         l_pGrid->addWidget(f_Heading(tr("kind")), 0, 1);
-        l_pGrid->addWidget(f_Heading(tr("pool")), 0, 2);
+        l_pGrid->addWidget(f_Heading(tr("folder")), 0, 2);
         l_pGrid->addWidget(f_Heading(tr("text key")), 0, 3);
         auto* l_pIdEd = new cCommitLine(f_Q(l_strId));
         auto* l_pIdErr = new QLabel;
@@ -571,10 +572,13 @@ QWidget* cEventEditor::f_EventForm(Json& l_jE) {
         });
         l_pGrid->addWidget(l_pKind, 1, 1);
         auto* l_pPool = new QComboBox;
-        for (const std::string& l_strP : m_oP.f_Pools()) l_pPool->addItem(f_Q(l_strP));
-        l_pPool->setCurrentText(f_Q(l_jE["pool"].get<std::string>()));
+        for (const std::string& l_strP : m_oP.f_Pools()) {
+            const QString l_oN = f_Q(m_oP.f_PoolName(l_strP, f_Lang().toStdString()));
+            l_pPool->addItem(f_Q(l_strP) + (l_oN.isEmpty() ? QString() : QStringLiteral(" — ") + l_oN), f_Q(l_strP));
+        }
+        l_pPool->setCurrentIndex(l_pPool->findData(f_Q(l_jE["pool"].get<std::string>())));
         connect(l_pPool, &QComboBox::activated, this, [=](int) {
-            const std::string l_strP = l_pPool->currentText().toStdString();
+            const std::string l_strP = l_pPool->currentData().toString().toStdString();
             f_Edit(tr("Move %1 to %2").arg(f_Q(l_strId), f_Q(l_strP)), [this, l_strId, l_strP] {
                 Json& l_jEvs = m_oP.m_jS["events"];
                 for (size_t l_nI = 0; l_nI < l_jEvs.size(); l_nI++)
@@ -586,6 +590,23 @@ QWidget* cEventEditor::f_EventForm(Json& l_jE) {
         l_pKey->setEnabled(false);
         l_pGrid->addWidget(l_pKey, 1, 3);
         l_pV->addLayout(l_pGrid);
+    }
+    l_pV->addWidget(f_CategoriesRow(l_strId));
+    // the maps that have it: a click opens the map there
+    if (const auto l_oMaps = m_oP.m_mapEventPlaces.find(l_strId); l_oMaps != m_oP.m_mapEventPlaces.end()) {
+        l_pV->addWidget(f_Heading(tr("On the map (%1)").arg(l_oMaps->second.size())));
+        auto* l_pChips = new QWidget;
+        auto* l_pFlow = new cFlowLayout(l_pChips, 4);
+        for (const std::string& l_strP : l_oMaps->second) {
+            const bool l_bFloor = m_oP.f_Flo(l_strP) != nullptr;
+            auto* l_pC = f_Chip(l_bFloor ? f_Q(l_strP) : l_strP == stage::g_pszDungeonPlace ? tr("Dungeon tower (random)") : tr("Dungeon tower %1").arg(f_Q(l_strP)));
+            if (l_bFloor) {
+                l_pC->setToolTip(tr("Show it on the map (stage editor)"));
+                connect(l_pC, &QToolButton::clicked, this, [this, l_strId, l_strP] { Q_EMIT f_OpenStage(f_Q(l_strP), f_Q(l_strId)); });
+            }
+            l_pFlow->addWidget(l_pC);
+        }
+        l_pV->addWidget(l_pChips);
     }
     // floors that can roll it
     l_pV->addWidget(f_Heading(tr("Floors that can roll it (%1)").arg(l_vFl.size())));
@@ -777,7 +798,7 @@ void cEventEditor::f_AddFloorsDialog(const std::string& l_strEvId) {
 
 void cEventEditor::f_CreateEvent(const std::string& l_strPoolIn) {
     std::string l_strPool = l_strPoolIn;
-    if (l_strPool.empty()) { const Json* l_pS = m_oP.f_Ev(m_oP.m_strSelected); l_strPool = l_pS ? (*l_pS)["pool"].get<std::string>() : std::string("pool_act01"); }
+    if (l_strPool.empty()) { const Json* l_pS = m_oP.f_Ev(m_oP.m_strSelected); l_strPool = l_pS ? (*l_pS)["pool"].get<std::string>() : std::string("ch01"); }
     m_setCollapsed.erase(l_strPool);
     const std::string l_strId = m_oP.f_NewEventId();
     f_Edit(tr("New event %1 in %2").arg(f_Q(l_strId), f_Q(l_strPool)), [this, l_strId, l_strPool] {
@@ -807,8 +828,8 @@ void cEventEditor::f_CreateChapter(const std::string& l_strAct) {
     for (const auto& l_oP : m_oP.f_Problems()) if (l_oP.m_strRule == "missing_event" && l_oP.m_strAct == l_strAct) l_vIds.push_back(l_oP.m_strId);
     if (l_vIds.empty()) return;
     f_Edit(tr("Create %1 missing events for %2").arg(l_vIds.size()).arg(f_Q(l_strAct)), [this, l_vIds, l_strAct] { for (const std::string& l_strId : l_vIds) m_oP.f_MakeRecord(l_strId, l_strAct); });
-    f_Toast(tr("Created %1 events for %2. Common variants went to pool_common, the rest to %3. They still need kinds and text: see the Problems tab.")
-              .arg(l_vIds.size()).arg(f_Q(l_strAct), QStringLiteral("pool_act") + f_Q(l_strAct.size() > 3 ? l_strAct.substr(3) : l_strAct)));
+    f_Toast(tr("Created %1 events for %2. Common variants went to the folder common, the rest to %3. They still need kinds and text: see the Problems tab.")
+              .arg(l_vIds.size()).arg(f_Q(l_strAct), f_Q(stage::cEventProject::f_PoolFor(std::string(), l_strAct))));
 }
 
 // ---- a floor -------------------------------------------------------------------------------------------------------
@@ -1001,9 +1022,9 @@ QWidget* cEventEditor::f_MissingForm(const std::string& l_strId) {
     l_pV->setContentsMargins(10, 8, 10, 10);
     const auto l_vFl = m_oP.f_FloorsOf(l_strId);
     const std::string l_strAct = (*l_vFl[0])["act"].get<std::string>();
-    const std::string l_strPool = f_StartsWith(l_strId, "ev_common_") ? "pool_common" : "pool_act" + (l_strAct.size() > 3 ? l_strAct.substr(3) : l_strAct);
+    const std::string l_strPool = stage::cEventProject::f_PoolFor(l_strId, l_strAct);
     l_pV->addWidget(f_Banner(QStringLiteral("<b style='color:#ff5d5d'>%1</b><br>%2").arg(tr("⛔ Missing event id: %1").arg(f_Esc(f_Q(l_strId))),
-                        tr("%1 floor(s) list this id, but no pool defines it. When one of these floors rolls it, there is no event to show.").arg(l_vFl.size())), true));
+                        tr("%1 floor(s) list this id, but no file defines it. When one of these floors rolls it, there is no event to show.").arg(l_vFl.size())), true));
     l_pV->addWidget(f_Heading(tr("Listed by")));
     auto* l_pChips = new QWidget;
     auto* l_pFlow = new cFlowLayout(l_pChips, 4);
@@ -1014,12 +1035,6 @@ QWidget* cEventEditor::f_MissingForm(const std::string& l_strId) {
         l_pFlow->addWidget(l_pC);
     }
     l_pV->addWidget(l_pChips);
-    l_pV->addWidget(f_Heading(tr("Text")));
-    const Json l_jTx = m_oP.m_jS["texts"].contains(l_strId) ? m_oP.m_jS["texts"][l_strId] : Json();
-    if (l_jTx.is_object())
-        l_pV->addWidget(f_Rich(tr("A placeholder exists in text.json under <code>%1</code>%2: “%3”").arg(f_Esc(f_Q(l_strId)),
-                          l_jTx.contains("_todo") ? tr(" (marked _todo)") : QString(), f_Esc(f_Q(l_jTx.value("zh_TW", std::string()))))));
-    else l_pV->addWidget(f_Muted(tr("No string in text.json yet.")));
     l_pV->addWidget(f_Heading(tr("Fix it")));
     {
         auto* l_pH = f_Row();
@@ -1031,7 +1046,7 @@ QWidget* cEventEditor::f_MissingForm(const std::string& l_strId) {
         l_pH->addWidget(l_pMk);
         const std::string l_strGuess = m_oP.f_GuessKind(l_strId);
         l_pH->addWidget(f_Muted((std::find(m_oP.m_jS["pools"].begin(), m_oP.m_jS["pools"].end(), Json(l_strPool)) == m_oP.m_jS["pools"].end()
-                                ? tr("%1.json does not exist yet; it will be created. ").arg(f_Q(l_strPool)) : QString())
+                                ? tr("The folder %1 does not exist yet; it will be created. ").arg(f_Q(l_strPool)) : QString())
                            + tr("Kind guess:") + QStringLiteral(" ") + (l_strGuess.empty() ? tr("none, choose one") : f_Q(l_strGuess))), 1);
         l_pV->addLayout(l_pH);
     }

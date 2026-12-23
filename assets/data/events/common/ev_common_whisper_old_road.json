@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_whisper_old_road",
+  "kind": "whisper",
+  "categories": [],
+  "title": {
+    "zh_TW": "舊路上的耳語",
+    "en": "Whispers on the Old Road"
+  },
+  "desc": {
+    "zh_TW": "有人低聲說：「那位大人……十年前來過這裡。」",
+    "en": "Someone whispers: \"That lord… came here ten years ago.\""
+  },
+  "text": {
+    "zh_TW": "「那位大人……十年前來過這裡。」",
+    "en": "\"That lord... came through here ten years ago.\"",
+    "zh_CN": "「那位大人……十年前來過這裡。」",
+    "ja": "「那位大人……十年前來過這裡。」",
+    "ko": "「那位大人……十年前來過這裡。」",
+    "es": "「那位大人……十年前來過這裡。」"
+  }
+}

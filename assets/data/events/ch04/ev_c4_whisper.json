@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c4_whisper",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "牆裡的聲音",
+    "en": "The Voice in the Wall"
+  },
+  "desc": {
+    "zh_TW": "「小小的光……」",
+    "en": "\"Little light...\""
+  },
+  "text": {
+    "zh_TW": "有聲音……",
+    "en": "A voice..."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c4_whisper"
+    }
+  ]
+}

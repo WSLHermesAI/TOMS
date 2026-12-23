@@ -1,5 +1,9 @@
 # 04 — Tutorial: create events, read relationships, find and fix problems
 
+> **2026-12-23:** the HTML event editor was retired (Q238); its files are in the Git history. The event editor is the **Events** tab
+> of `stage_event_editor.exe`. Events are now one file each ([01](01_DATA_MODEL.md)): read "pool" below as "folder". This tutorial
+> was part of the HTML editor and cannot be run any more; it is kept for its explanations.
+
 This walks through the planned editor in three parts, on a copy of the real TOMS event data:
 
 > **The tutorial's data is frozen at 2026-10-10** (`tools/web_editors/tutorial_data.js`). Since 2026-10-12 the
@@ -34,7 +38,7 @@ fields, ticks the floors and clicks the buttons and diagram nodes. While it play
 - the speed box sets 0.5×, 1× or 2×. **■ Stop** (or Esc) pauses after the current action, and
   ▶ Play demo continues from that step.
 
-The data is a copy, made by [tools/web_editors/make_data.py](../../../tools/web_editors/make_data.py) (see *The data copy* at
+The data is a copy, made by tools/web_editors/make_data.py (see *The data copy* at
 the end). Nothing is written to `assets/`.
 
 The editor window has these parts:
@@ -342,7 +346,7 @@ The format, rules and runtime work are in [06_EVENT_LOGIC.md](06_EVENT_LOGIC.md)
 | 26 | *Then fire* → `ev_village_grave_new`, whose trigger becomes *another event links to it* | `"next": [...]`, `"trigger": { "on": "chain" }`; the grave is no longer an orphan |
 | 27 | Open **Logic graph**: the node editor. Click the elder's node to animate its links | — |
 | 28 | Right-click empty space → add `ev_village_dog_bowl`; drag the elder's **Then ▶** to its **▶ Fire** | another `next` link |
-| 29 | Save | `pool_act01.json`, `vars.json`, `text.json` |
+| 29 | Save | `assets/data/events/village/`, `vars.json`, `text.json` |
 
 In the node graph: drag a pin to a pin to connect (pins that fit turn green), drop a link on empty
 space for a menu of nodes that fit, click a link and press Delete to remove it, right-drag to pan,
@@ -356,7 +360,7 @@ in every floor that lists it, in one step.
 
 ## What to try next
 
-- Change **pool** to `pool_common`. Save then shows a line removed from `pool_act01.json` and added
+- Change **pool** to `pool_common`. Save then shows a line removed from `assets/data/events/village/` and added
   to `pool_common.json`.
 - Rename the event after connecting it, and see that F02 and F04 follow.
 - Create ch_05 to ch_10 the same way, and watch the error count reach 0.
@@ -371,7 +375,7 @@ The editors use a copy of the event data, never `assets/` itself:
 python tools/web_editors/make_data.py
 ```
 
-It reads `assets/data/events/pool_*.json`, the floor specs `assets/data/story/floors/F??.json`, the event
+It reads `assets/data/events/<folder>/*.json`, the floor specs `assets/data/story/floors/F??.json`, the event
 strings from `text.json`, and the variables, counters, flags and kinds, and writes them into
 `tools/web_editors/data.js`, the file the page loads. `tools\web_editors\serve.cmd` runs it every time it
 starts, so the editor always opens on the current data; without the server, run

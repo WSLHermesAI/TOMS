@@ -1,5 +1,8 @@
 # 02 — Editor design
 
+> **2026-12-23:** the HTML event editor was retired (Q238); its files are in the Git history. The event editor is the **Events** tab
+> of `stage_event_editor.exe`. Events are now one file each ([01](01_DATA_MODEL.md)): read "pool" below as "folder".
+
 The event editor was planned as a tab inside `toms_editor` (Qt6 Widgets; toms_editor was removed on 2026-10-31,
 the native event editor is in `stage_event_editor`), built like the anim and particle
 editors: docks around a central view, the same dark theme, a History dock, and automatic backups.

@@ -103,7 +103,7 @@ over the map (`--anim`, [05](../engine/05_ANIMATION.md)). The player-menu scenes
 player gets those items and gear when the title closes, so the grids, the gear comparison and the scrolling have
 something to show. `unit.player_menu_test` checks the menu's rules and the item, store, stats and title data, and that every
 event a floor lists has a pool record with English text. Two scenes show locked stairs ([05](../gameplay/event_editor/05_FLOOR_LINKS.md)
-section 3.2): `stairs_locked` walks to F01's stair, locked by `--stair-lock=F01:ev_village_well` (the padlock and the
+section 3.2): `stairs_locked` walks to F01's stair, locked by `--stair-lock=F01:ev_common_whisper_old_song` (the padlock and the
 hint), and `stairs_unlock` finishes the event with `--events-done=` (the "Stairs unlocked" dialog). `bell_gate` starts a new
 game on F04 (`--goto=F04`) with the bell-carved key, opens the key gate and fires the event in the room behind it
 ([event_editor/07](../gameplay/event_editor/07_KEY_GATES.md)); `unit.event_chain_test` checks event actions, gates and the bell chain in the data.

@@ -1,0 +1,26 @@
+{
+  "eventId": "ev_c2_liora_letter",
+  "kind": "scene",
+  "categories": [
+    "side",
+    "liora"
+  ],
+  "title": {
+    "zh_TW": "L 的信",
+    "en": "L's Letter"
+  },
+  "desc": {
+    "zh_TW": "「別相信灰面。我在塔頂等你。」",
+    "en": "\"Don't trust Grey Mask. I am waiting at the top.\""
+  },
+  "text": {
+    "zh_TW": "一封信。",
+    "en": "A letter."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c2_letter"
+    }
+  ]
+}

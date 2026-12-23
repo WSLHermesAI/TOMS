@@ -1,0 +1,32 @@
+{
+  "eventId": "ev_elder_bell_rumour",
+  "kind": "whisper",
+  "categories": [
+    "side",
+    "elder"
+  ],
+  "title": {
+    "zh_TW": "不會響的鐘",
+    "en": "A Bell With No Sound"
+  },
+  "desc": {
+    "zh_TW": "村裡都在傳：塔裡那口裂開的鐘，昨晚響了。",
+    "en": "The village whispers that the cracked tower bell rang last night."
+  },
+  "text": {
+    "zh_TW": "村長聽見了鐘聲。",
+    "en": "The elder heard the bell."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "villager"
+  },
+  "requires": {
+    "type": "counterAtLeast",
+    "counter": "insight",
+    "min": 1
+  },
+  "dialogue": "elder_bell_rumour",
+  "afterDialogue": "elder_bell_rumour_after",
+  "topicOrder": 40
+}

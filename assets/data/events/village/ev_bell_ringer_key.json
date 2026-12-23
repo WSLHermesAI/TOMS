@@ -1,0 +1,33 @@
+{
+  "eventId": "ev_bell_ringer_key",
+  "kind": "relic",
+  "categories": [
+    "side",
+    "bell"
+  ],
+  "title": {
+    "zh_TW": "敲鐘人的鑰匙",
+    "en": "The Bell-ringer's Key"
+  },
+  "desc": {
+    "zh_TW": "老敲鐘人在第五層等了很久。他把一把刻著鐘紋的鑰匙交給你：「我的小屋在第四層，門只認這把鑰匙。」",
+    "en": "The old bell-ringer has waited on the fifth floor a long time. He hands you a key carved with a bell: \"My room is on the fourth floor. Its gate opens for this key alone.\""
+  },
+  "text": {
+    "zh_TW": "敲鐘人把鐘紋鑰匙放進你手裡：「第四層，我的小屋。」",
+    "en": "The bell-ringer presses the bell-carved key into your hand: \"The fourth floor. My room.\""
+  },
+  "requires": {
+    "type": "runFlagSet",
+    "flag": "event_ev_bell_cracked"
+  },
+  "actions": [
+    {
+      "type": "give",
+      "itemId": "key_bellward"
+    }
+  ],
+  "next": [
+    "ev_bell_ringer_room"
+  ]
+}

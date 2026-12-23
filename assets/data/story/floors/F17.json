@@ -35,10 +35,7 @@
     ]
   },
   "events": [
-    "ev_gate_soldier_plate",
-    "ev_gate_forge_first",
     "ev_common_whisper_old_road",
-    "ev_gate_quartermaster_cache",
     "ev_common_relic_chipped_blade"
   ],
   "sideStoryHooks": [],

@@ -3,8 +3,8 @@
 //   node tools/web_editors/sync_floor_index.mjs          rebuild it (writes only when it changed)
 //   node tools/web_editors/sync_floor_index.mjs --check  exit 1 when it is out of date, write nothing
 //
-// The HTML editors rebuild the index whenever they open or save the project folder (floor_index.js). After
-// editing floors, pools or chapters by hand, run this instead: it runs the same floor_index.js, on the folder
+// The editors rebuild the index when they save (the HTML stage editor: floor_index.js). After
+// editing floors, events or chapters by hand, run this instead: it runs the same floor_index.js, on the folder
 // through a small stand-in for the browser's File System Access handles, so both write the same file.
 import fs from 'node:fs';
 import path from 'node:path';

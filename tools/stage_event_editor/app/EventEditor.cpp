@@ -1,7 +1,8 @@
 // EventEditor.cpp -- see EventEditor.h. The window, the events tree, History, the Problems tab and Save; the inspector
-// is EventForms.cpp, the other tabs EventTabs.cpp and EventNpcs.cpp. Behaviour as tools/web_editors/event_editor.html.
+// is EventForms.cpp, the other tabs EventTabs.cpp and EventNpcs.cpp. Behaviour as the retired HTML event editor.
 #include "EventEditor.h"
 
+#include "CategoryPanel.h"
 #include "EventWidgets.h"
 #include "FlowLayout.h"
 #include "Language.h"
@@ -93,7 +94,7 @@ cEventEditor::cEventEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
     QAction* l_pToStage = l_pTb->addAction(tr("⇄ Stage editor"), this, [this] {
         const Json* l_pE = m_oP.f_Ev(m_oP.m_strSelected);
         std::string l_strFloor;
-        if (l_pE) { auto l_vFl = m_oP.f_FloorsOf(m_oP.m_strSelected); if (!l_vFl.empty()) l_strFloor = (*l_vFl[0])["id"].get<std::string>(); }
+        if (l_pE) { for (const std::string& l_strP : m_oP.f_PlacesOf(m_oP.m_strSelected)) if (l_strFloor.empty() && m_oP.f_Flo(l_strP)) l_strFloor = l_strP; }
         else if (m_oP.f_Flo(m_oP.m_strSelected)) l_strFloor = m_oP.m_strSelected;
         Q_EMIT f_OpenStage(f_Q(l_strFloor), l_pE ? f_Q(m_oP.m_strSelected) : QString());
     });
@@ -143,10 +144,20 @@ cEventEditor::cEventEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
     l_pFr->addWidget(m_pKindF, 1);
     l_pFr->addWidget(m_pProbF);
     l_pLv->addLayout(l_pFr);
+    auto* l_pParts = new QSplitter(Qt::Vertical);   // the categories over the events
+    l_pParts->setChildrenCollapsible(false);
+    m_pCats = new cCategoryPanel;
+    m_pCats->m_fnWords = [this](const Json& l_jO) { return f_L(l_jO); };
+    connect(m_pCats, &cCategoryPanel::f_Picked, this, [this](const QString& l_oId, bool l_bOn) { f_PickCategory(l_oId.toStdString(), l_bOn); });
+    l_pParts->addWidget(m_pCats);
+    auto* l_pLower = new QWidget;
+    auto* l_pLowV = new QVBoxLayout(l_pLower);
+    l_pLowV->setContentsMargins(0, 0, 0, 0);
     m_pCount = new QLabel;
+    m_pCount->setWordWrap(true);
     m_pCount->setTextFormat(Qt::RichText);
-    connect(m_pCount, &QLabel::linkActivated, this, [this] { m_pSearch->clear(); m_oKind.clear(); m_pProbF->setChecked(false); f_RenderTree(); });
-    l_pLv->addWidget(m_pCount);
+    connect(m_pCount, &QLabel::linkActivated, this, [this] { m_pSearch->clear(); m_oKind.clear(); m_pProbF->setChecked(false); m_setCats.clear(); f_ScheduleRender(); });
+    l_pLowV->addWidget(m_pCount);
     auto* l_pTr2 = new QHBoxLayout;
     auto* l_pEx = new QToolButton;
     l_pEx->setText(tr("▾ Expand all"));
@@ -157,7 +168,7 @@ cEventEditor::cEventEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
     l_pTr2->addWidget(l_pEx);
     l_pTr2->addWidget(l_pCo);
     l_pTr2->addStretch(1);
-    l_pLv->addLayout(l_pTr2);
+    l_pLowV->addLayout(l_pTr2);
     m_pTree = new QTreeWidget;
     m_pTree->setColumnCount(2);
     m_pTree->setHeaderHidden(true);
@@ -171,7 +182,10 @@ cEventEditor::cEventEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
     });
     connect(m_pTree, &QTreeWidget::itemExpanded, this, [this](QTreeWidgetItem* l_pIt) { m_setCollapsed.erase(l_pIt->data(0, Qt::UserRole + 1).toString().toStdString()); });
     connect(m_pTree, &QTreeWidget::itemCollapsed, this, [this](QTreeWidgetItem* l_pIt) { m_setCollapsed.insert(l_pIt->data(0, Qt::UserRole + 1).toString().toStdString()); });
-    l_pLv->addWidget(m_pTree, 1);
+    l_pLowV->addWidget(m_pTree, 1);
+    l_pParts->addWidget(l_pLower);
+    l_pParts->setSizes({380, 420});
+    l_pLv->addWidget(l_pParts, 1);
     l_pDock->setWidget(l_pLw);
     addDockWidget(Qt::LeftDockWidgetArea, l_pDock);
 
@@ -216,7 +230,7 @@ cEventEditor::cEventEditor(QWidget* l_pParent) : QMainWindow(l_pParent) {
     m_pSplit->setStretchFactor(0, 3);
     m_pSplit->setStretchFactor(1, 2);
     setCentralWidget(m_pSplit);
-    resizeDocks({l_pDock, l_pHd}, {290, 210}, Qt::Horizontal);
+    resizeDocks({l_pDock, l_pHd}, {330, 210}, Qt::Horizontal);
 
     m_pStatus = new QLabel(this);
     m_pProbs = new QLabel(this);
@@ -355,6 +369,7 @@ void cEventEditor::f_RenderAll() {
         m_pKindF->setCurrentIndex(std::max(0, m_pKindF->findData(m_oKind)));
         m_pKindF->blockSignals(false);
     }
+    f_RenderCategories();
     f_RenderTree();
     f_RenderForm();
     f_RenderTabs();
@@ -372,16 +387,18 @@ void cEventEditor::f_RenderTree() {
     std::set<std::string> l_setProbIds;
     for (const auto& l_oP : l_vAll) if (stage::f_RuleSev(l_oP.m_strRule) != 2) l_setProbIds.insert(l_oP.m_strId);
     const QString l_oQl = m_oQ.toLower();
-    const bool l_bFiltering = !m_oQ.isEmpty() || !m_oKind.isEmpty() || m_bProbOnly;
+    const bool l_bByCategory = !m_setCats.empty();
+    const bool l_bFiltering = !m_oQ.isEmpty() || !m_oKind.isEmpty() || m_bProbOnly || l_bByCategory;
     // hits: id -> "" (by id / kind / pool / floor) or the matching text
     std::map<std::string, QString> l_mapHits;
     for (const Json& l_jE : m_oP.m_jS["events"]) {
         const std::string l_strId = l_jE["id"].get<std::string>();
+        if (!m_upCats->f_HasAll(l_strId, m_setCats)) continue;
         if (!m_oKind.isEmpty() && f_Q(l_jE["kind"].get<std::string>()) != m_oKind) continue;
         if (m_bProbOnly && !l_setProbIds.count(l_strId)) continue;
         if (l_oQl.isEmpty()) { l_mapHits[l_strId] = QString(); continue; }
         QStringList l_oHay{f_Q(l_strId), f_Q(l_jE["kind"].get<std::string>()), f_Q(l_jE["pool"].get<std::string>()), f_Q(l_jE["text"].get<std::string>())};
-        for (const Json* l_pF : m_oP.f_FloorsOf(l_strId)) l_oHay << f_Q((*l_pF)["id"].get<std::string>());
+        for (const std::string& l_strP : m_oP.f_PlacesOf(l_strId)) l_oHay << f_Q(l_strP);
         bool l_bHit = false;
         for (const QString& l_oH : l_oHay) if (l_oH.toLower().contains(l_oQl)) { l_bHit = true; break; }
         if (l_bHit) { l_mapHits[l_strId] = QString(); continue; }
@@ -391,7 +408,7 @@ void cEventEditor::f_RenderTree() {
     }
     std::vector<stage::sEvProblem> l_vMissing;
     for (const auto& l_oP : l_vAll)
-        if (l_oP.m_strRule == "missing_event" && m_oKind.isEmpty() && (l_oQl.isEmpty() || f_Q(l_oP.m_strId).toLower().contains(l_oQl) || (!l_oP.m_vWhereArgs.empty() && f_Q(l_oP.m_vWhereArgs[0]).toLower().contains(l_oQl))))
+        if (l_oP.m_strRule == "missing_event" && !l_bByCategory && m_oKind.isEmpty() && (l_oQl.isEmpty() || f_Q(l_oP.m_strId).toLower().contains(l_oQl) || (!l_oP.m_vWhereArgs.empty() && f_Q(l_oP.m_vWhereArgs[0]).toLower().contains(l_oQl))))
             l_vMissing.push_back(l_oP);
     const QString l_oFk = m_oQ + QLatin1Char('|') + m_oKind + QLatin1Char('|') + (m_bProbOnly ? QStringLiteral("1") : QString());
     if (l_oFk != m_oLastFilt) {   // a new filter opens the groups that have matches; after that, folding is the user's
@@ -406,12 +423,17 @@ void cEventEditor::f_RenderTree() {
     m_pTree->clear();
     QTreeWidgetItem* l_pSelItem = nullptr;
     int l_iShown = 0;
-    for (const std::string& l_strPool : m_oP.f_Pools()) {
+    if (l_bByCategory) {
+        l_pSelItem = f_AddCategoryEvents(l_mapHits);
+        l_iShown = (int)l_mapHits.size();
+    }
+    for (const std::string& l_strPool : l_bByCategory ? std::vector<std::string>() : m_oP.f_Pools()) {
         std::vector<const Json*> l_vEvs;
         for (const Json& l_jE : m_oP.m_jS["events"]) if (l_jE["pool"] == l_strPool && l_mapHits.count(l_jE["id"].get<std::string>())) l_vEvs.push_back(&l_jE);
         if (l_bFiltering && l_vEvs.empty()) continue;
         auto* l_pG = new QTreeWidgetItem(m_pTree);
-        l_pG->setText(0, f_Q(l_strPool) + QStringLiteral("  (%1)").arg(l_vEvs.size()) + (m_oP.f_IsNewPool(l_strPool) ? QStringLiteral("  ") + tr("NEW") : QString()));
+        const QString l_oPoolName = f_Q(m_oP.f_PoolName(l_strPool, f_Lang().toStdString()));
+        l_pG->setText(0, (l_oPoolName.isEmpty() ? QString() : l_oPoolName + QStringLiteral("  ")) + f_Q(l_strPool) + QStringLiteral("  (%1)").arg(l_vEvs.size()) + (m_oP.f_IsNewPool(l_strPool) ? QStringLiteral("  ") + tr("NEW") : QString()));
         l_pG->setData(0, Qt::UserRole + 1, f_Q(l_strPool));
         QFont l_oF = l_pG->font(0);
         l_oF.setBold(true);
@@ -424,7 +446,7 @@ void cEventEditor::f_RenderTree() {
         for (const Json* l_pE : l_vEvs) {
             const std::string l_strId = (*l_pE)["id"].get<std::string>();
             auto* l_pIt = new QTreeWidgetItem(l_pG);
-            const bool l_bOrphan = m_oP.f_FloorsOf(l_strId).empty() && (*l_pE)["trigger"].value("on", std::string("step")) == "step";
+            const bool l_bOrphan = m_oP.f_IsOrphan(*l_pE);
             QString l_oLabel = f_Q(l_strId);
             if (m_oP.f_IsNewEvent(l_strId)) l_oLabel += QStringLiteral("  ") + tr("NEW");
             if (l_bOrphan) l_oLabel += QStringLiteral("  ⚠");
@@ -442,7 +464,7 @@ void cEventEditor::f_RenderTree() {
     }
     if (!l_vMissing.empty()) {
         auto* l_pG = new QTreeWidgetItem(m_pTree);
-        l_pG->setText(0, QStringLiteral("⛔ ") + tr("No pool (%1)").arg(l_vMissing.size()));
+        l_pG->setText(0, QStringLiteral("⛔ ") + tr("No file (%1)").arg(l_vMissing.size()));
         l_pG->setForeground(0, QColor("#ff9b9b"));
         l_pG->setData(0, Qt::UserRole + 1, QString::fromLatin1(g_pszMissing));
         for (const auto& l_oP : l_vMissing) {
@@ -460,7 +482,8 @@ void cEventEditor::f_RenderTree() {
     m_pTree->verticalScrollBar()->setValue(l_iScroll);
     int l_iTotal = (int)m_oP.m_jS["events"].size();
     for (const auto& l_oP : l_vAll) if (l_oP.m_strRule == "missing_event") l_iTotal++;
-    m_pCount->setText(l_bFiltering ? tr("%1 of %2 events match").arg(l_iShown + (int)l_vMissing.size()).arg(l_iTotal) + QStringLiteral(" <a href='clear'>%1</a>").arg(tr("clear")) : QString());
+    const QString l_oPicked = l_bByCategory ? QStringLiteral("<b>%1</b>: ").arg(f_Esc(f_PickedNames())) : QString();
+    m_pCount->setText(l_bFiltering ? l_oPicked + tr("%1 of %2 events match").arg(l_iShown + (int)l_vMissing.size()).arg(l_iTotal) + QStringLiteral(" <a href='clear'>%1</a>").arg(tr("clear")) : QString());
 }
 
 void cEventEditor::f_RenderForm() {
@@ -484,7 +507,7 @@ void cEventEditor::f_RenderTabs() {
     int l_iN = 0;
     for (const auto& l_oP : l_vAll) if (stage::f_RuleSev(l_oP.m_strRule) != 2) l_iN++;
     struct sT { QString m_oKey, m_oLabel; };
-    std::vector<sT> l_vTabs = {{QStringLiteral("problems"), tr("Problems (%1)").arg(l_iN)}, {QStringLiteral("floors"), tr("Floor map")},
+    std::vector<sT> l_vTabs = {{QStringLiteral("story"), tr("Story flow")}, {QStringLiteral("problems"), tr("Problems (%1)").arg(l_iN)}, {QStringLiteral("floors"), tr("Floor map")},
                            {QStringLiteral("vars"), tr("Variables")}, {QStringLiteral("logic"), tr("Logic graph")},
                            {QStringLiteral("kinds"), tr("Kinds")},
                            {QStringLiteral("npcs"), tr("NPCs")}, {QStringLiteral("dlg"), tr("Dialogues")}};
@@ -512,7 +535,9 @@ void cEventEditor::f_RenderPane() {
     m_pInfo->clear();
     QWidget* l_pW = nullptr;
     m_pGraphView = nullptr;
-    if (m_oTab == QStringLiteral("floors")) l_pW = f_FloorMapPane();
+    m_pStoryView = nullptr;
+    if (m_oTab == QStringLiteral("story")) l_pW = f_StoryPane();
+    else if (m_oTab == QStringLiteral("floors")) l_pW = f_FloorMapPane();
     else if (m_oTab == QStringLiteral("logic")) l_pW = f_LogicPane();
     else if (m_oTab == QStringLiteral("vars")) l_pW = f_VarsPane();
     else if (m_oTab == QStringLiteral("kinds")) l_pW = f_KindsPane();
@@ -729,7 +754,7 @@ bool cEventEditor::f_Save() {
     auto* l_pView = new QTextBrowser;
     QString l_oHtml;
     for (const auto& l_oF : l_vFiles) {
-        l_oHtml += QStringLiteral("<p><b>%1</b>%2</p><pre style='font-family:Consolas; font-size:12px'>").arg(f_Esc(f_Q(l_oF.m_strPath)), l_oF.m_bExisted ? QString() : QStringLiteral("  ") + tr("(new file)"));
+        l_oHtml += QStringLiteral("<p><b>%1</b>%2</p><pre style='font-family:Consolas; font-size:12px'>").arg(f_Esc(f_Q(l_oF.m_strPath)), l_oF.m_bDelete ? QStringLiteral("  <span style='color:#ff9b9b'>") + tr("(deleted)") + QStringLiteral("</span>") : l_oF.m_bExisted ? QString() : QStringLiteral("  ") + tr("(new file)"));
         for (const auto& [l_cC, l_strLine] : f_FileDiff(l_oF.m_strBefore, l_oF.m_strText)) {
             const QString l_oL = f_Esc(f_Q(l_strLine));
             if (l_cC == '+') l_oHtml += QStringLiteral("<span style='color:#7ee2a8; background:#173323'>+ %1</span>\n").arg(l_oL);
@@ -773,37 +798,69 @@ QStringList cEventEditor::f_SelfTest() {
     l_fnCheck(!m_oP.m_jS["events"].empty(), QStringLiteral("events loaded"));
     l_fnCheck(!m_oP.f_Dirty(), QStringLiteral("nothing unsaved after loading"));
     l_fnCheck(m_oP.f_LiveWrites({}).empty(), QStringLiteral("nothing to write after loading"));
+    // an event placed on a map is no orphan, though no floor lists it
+    const Json* l_pPlaced = m_oP.f_Ev("ev_c1_hairpin");
+    l_fnCheck(l_pPlaced && !m_oP.f_IsOrphan(*l_pPlaced), QStringLiteral("ev_c1_hairpin is on F01's map"));
     // an event's text, then undo
-    Json* l_pE = m_oP.f_Ev("ev_village_well");
-    l_fnCheck(l_pE != nullptr, QStringLiteral("ev_village_well exists"));
+    Json* l_pE = m_oP.f_Ev("ev_common_whisper_old_song");
+    l_fnCheck(l_pE != nullptr, QStringLiteral("ev_common_whisper_old_song exists"));
     if (l_pE) {
-        f_Select("ev_village_well");
+        f_Select("ev_common_whisper_old_song");
         f_RenderAll();
         const std::string l_strKey = (*l_pE)["text"].get<std::string>();
         f_Edit(QStringLiteral("selftest text"), [this, l_strKey] { m_oP.m_jS["texts"][l_strKey]["en"] = "selftest"; });
         f_RenderAll();
         const auto l_vFiles = m_oP.f_LiveWrites({});
-        l_fnCheck(l_vFiles.size() == 1 && l_vFiles[0].m_strPath == "assets/data/text.json", QStringLiteral("a text edit writes only text.json (%1 files)").arg(l_vFiles.size()));
+        l_fnCheck(l_vFiles.size() == 1 && l_vFiles[0].m_strPath == "assets/data/events/common/ev_common_whisper_old_song.json", QStringLiteral("a text edit writes only its event's file (%1 files)").arg(l_vFiles.size()));
         f_Undo();
         l_fnCheck(!m_oP.f_Dirty(), QStringLiteral("undo restores the text"));
         // a condition row and an action
         f_Edit(QStringLiteral("selftest logic"), [this] {
-            Json& l_jEv = *m_oP.f_Ev("ev_village_well");
-            l_jEv["req"].push_back(stage::f_RowToLeaf("event:ev_village_ledger", "set", Json()));
+            Json& l_jEv = *m_oP.f_Ev("ev_common_whisper_old_song");
+            l_jEv["req"].push_back(stage::f_RowToLeaf("event:ev_bell_cracked", "set", Json()));
             l_jEv["actions"].push_back(stage::f_MakeAction("addCounter", "insight", 1));
         });
         f_RenderAll();
-        bool l_bPoolOnly = true;
-        for (const auto& l_oF : m_oP.f_LiveWrites({})) l_bPoolOnly &= f_StartsWith(l_oF.m_strPath, "assets/data/events/pool_");
-        l_fnCheck(l_bPoolOnly, QStringLiteral("a logic edit writes only its pool"));
+        const auto l_vLogic = m_oP.f_LiveWrites({});
+        l_fnCheck(l_vLogic.size() == 1 && l_vLogic[0].m_strPath == "assets/data/events/common/ev_common_whisper_old_song.json", QStringLiteral("a logic edit writes only its event's file"));
         f_Undo();
     }
     // each tab renders
-    for (const QString& l_oT : {QStringLiteral("problems"), QStringLiteral("floors"), QStringLiteral("vars"), QStringLiteral("logic"), QStringLiteral("kinds"), QStringLiteral("npcs"), QStringLiteral("dlg")}) {
+    for (const QString& l_oT : {QStringLiteral("story"), QStringLiteral("problems"), QStringLiteral("floors"), QStringLiteral("vars"), QStringLiteral("logic"), QStringLiteral("kinds"), QStringLiteral("npcs"), QStringLiteral("dlg")}) {
         m_oTab = l_oT;
         f_RenderAll();
         l_fnCheck(m_pPane->widget() != nullptr, QStringLiteral("tab %1 renders").arg(l_oT));
     }
+    // the story flow: a main event shows the whole main story, a side event its own story
+    m_oTab = QStringLiteral("story");
+    f_Select("ev_c5_ambush");
+    f_RenderAll();
+    l_fnCheck(m_pStoryView && m_oStory.m_strStory == "main" && m_pStoryView->f_NodeCount() > 23, QStringLiteral("the story flow shows the main story and what joins it"));
+    f_Select("ev_bell_rope");
+    f_RenderAll();
+    l_fnCheck(m_pStoryView && m_oStory.m_strStory == "bell" && m_pStoryView->f_NodeCount() >= 6, QStringLiteral("a side event shows its own story"));
+    // the category list: two categories narrow the events, and a story put on an event is saved in its file
+    f_RenderAll();
+    l_fnCheck(m_pCats->f_ButtonCount() >= 30, QStringLiteral("the category list has its buttons (%1)").arg(m_pCats->f_ButtonCount()));
+    f_ShowCategories({QStringLiteral("main")});
+    f_RenderAll();
+    const int l_iMain = m_pTree->topLevelItemCount();
+    f_PickCategory("ending", true);
+    f_RenderAll();
+    const int l_iBoth = m_pTree->topLevelItemCount();
+    l_fnCheck(l_iBoth > 0 && l_iBoth < l_iMain && l_iBoth == m_upCats->f_Count("ending", {"main"}), QStringLiteral("main + ending narrows the list (%1 of %2)").arg(l_iBoth).arg(l_iMain));
+    l_fnCheck(l_iBoth > 0 && m_pTree->topLevelItem(0)->data(0, Qt::UserRole).toString() == QStringLiteral("ev_c1_greymask"), QStringLiteral("the lowest floor comes first"));
+    f_ShowCategories({});
+    f_RenderAll();
+    l_fnCheck(m_pTree->topLevelItemCount() > 0 && m_pTree->topLevelItem(0)->childCount() > 0, QStringLiteral("no category: the folders again"));
+    // taking a story off in the form, then undo
+    const std::unique_ptr<QWidget> l_upRow(f_CategoriesRow("ev_c1_greymask"));
+    for (QToolButton* l_pB : l_upRow->findChildren<QToolButton*>()) if (l_pB->text() == QStringLiteral("✕")) { l_pB->click(); break; }
+    f_RenderAll();
+    l_fnCheck(!m_upCats->f_HasAll("ev_c1_greymask", {"main"}), QStringLiteral("✕ takes the event out of its story"));
+    f_Undo();
+    f_RenderAll();
+    l_fnCheck(m_upCats->f_HasAll("ev_c1_greymask", {"main"}), QStringLiteral("undo puts it back"));
     // the logic graph: the elder's events are nodes with links; connecting two pins is an edit of the event
     m_oTab = QStringLiteral("logic");
     f_RenderAll();
@@ -844,7 +901,7 @@ QStringList cEventEditor::f_SelfTest() {
     f_RenderAll();
     l_fnCheck(m_pForm->widget() != nullptr, QStringLiteral("the floor inspector renders"));
     l_fnCheck(!m_oP.f_Dirty(), QStringLiteral("nothing unsaved at the end"));
-    m_oTab = QStringLiteral("problems");
+    m_oTab = QStringLiteral("story");
     m_oOpenVals.clear();
     f_RenderAll();
     return l_oFail;
@@ -862,7 +919,7 @@ void cEventEditor::f_ResetLayout() {
         l_pD->show();
         l_oDocks << l_pD;
     }
-    if (l_oDocks.size() == 2) resizeDocks(l_oDocks, {300, 280}, Qt::Horizontal);
+    if (l_oDocks.size() == 2) resizeDocks(l_oDocks, {330, 250}, Qt::Horizontal);
     if (m_pSplit) {   // the form over the lists, 3 : 2
         const int l_iH = std::max(500, m_pSplit->height());
         m_pSplit->setSizes({l_iH * 3 / 5, l_iH * 2 / 5});

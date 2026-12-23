@@ -34,7 +34,6 @@
   },
   "events": [
     "ev_common_relic_road_v5",
-    "ev_cavern_miner_cache_v4",
     "ev_common_shard_wandering_v5",
     "ev_common_rescue_lost_soldier_v3",
     "ev_common_shard_wandering_v2",

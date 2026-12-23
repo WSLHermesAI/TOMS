@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c4_wyrm",
+  "kind": "quest",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "石龍",
+    "en": "The Stone Wyrm"
+  },
+  "desc": {
+    "zh_TW": "「神裔之子。最後的一個。」",
+    "en": "\"Child of the Godborn. The last one.\""
+  },
+  "text": {
+    "zh_TW": "石龍睜開了眼睛。",
+    "en": "The stone wyrm opens its eyes."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c4_wyrm"
+    }
+  ]
+}

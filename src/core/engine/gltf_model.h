@@ -332,6 +332,8 @@ public:
     void f_Apply(int l_iIndex, float l_fT);
     // Blends animation `index` at time t over the current values with weight w (0..1).
     void f_Blend(int l_iIndex, float l_fT, float l_fW);
+    // The same with an animation that is not the model's own: a clip from another file, made for this model (f_ClipsFor).
+    void f_BlendClip(const sAnimation& l_oClip, float l_fT, float l_fW = 1.0f);
     void f_UpdateWorld();                  // world matrices from the local transforms (call after apply)
 
     const glm::mat4& f_World(int l_iNode) const { return m_vWorld[(size_t)l_iNode]; }
@@ -364,14 +366,19 @@ public:
     bool f_Bounds(glm::vec3& l_v3Mn, glm::vec3& l_v3Mx) const;
 
 private:
-    void f_Sample(int l_iIndex, float l_fT, float l_fW);
-
     const sModel* m_pModel = nullptr;
     std::vector<glm::vec3> m_vT, m_vS;
     std::vector<glm::quat> m_vR;
     std::vector<std::vector<float>> m_vWeights;
     std::vector<glm::mat4> m_vWorld;
 };
+
+// A file's animations for another file's model (docs/engine/29_3D_HERO.md): a character's clips kept apart from his model, so
+// either is changed without the other. Bones are matched by their names; a bone's move is kept as the difference from the
+// clip file's rest pose, so a model a little bigger or smaller still stands on its feet. missing: the clips' bones the model lacks.
+std::vector<sAnimation> f_ClipsFor(const sModel& l_oClips, const sModel& l_oModel, std::vector<std::string>* l_pMissing = nullptr);
+// The node of this name; -1: none.
+int f_NodeByName(const sModel& l_oModel, const std::string& l_strName);
 
 // The local matrix T * R * S.
 glm::mat4 f_ComposeTRS(const glm::vec3& l_v3T, const glm::quat& l_qR, const glm::vec3& l_v3S);

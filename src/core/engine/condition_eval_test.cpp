@@ -106,8 +106,8 @@ int main() {
     CHECK(!f_Evaluate({{"type","storyBeatAtLeast"},{"value",5}}, l_oCtx), "storyBeatAtLeast: 4>=5 false");
     CHECK(f_Evaluate({{"type","storyFlagSet"},{"flag","beat_04_scholar_hint_given"}}, l_oCtx), "storyFlagSet: set flag true");
     CHECK(!f_Evaluate({{"type","storyFlagSet"},{"flag","never_set"}}, l_oCtx), "storyFlagSet: unset flag false");
-    l_oCtx.m_setRunFlags.insert("event_ev_library_torn_page");
-    CHECK(f_Evaluate({{"type","runFlagSet"},{"flag","event_ev_library_torn_page"}}, l_oCtx), "runFlagSet: set run flag true");
+    l_oCtx.m_setRunFlags.insert("event_ev_bell_cracked");
+    CHECK(f_Evaluate({{"type","runFlagSet"},{"flag","event_ev_bell_cracked"}}, l_oCtx), "runFlagSet: set run flag true");
     CHECK(!f_Evaluate({{"type","runFlagSet"},{"flag","beat_04_scholar_hint_given"}}, l_oCtx),
           "runFlagSet: a META flag of the same kind of name is NOT a run flag -- separate namespaces");
     CHECK(f_Evaluate({{"type","itemHeld"},{"itemId","key_blue"},{"count",1}}, l_oCtx), "itemHeld: held true");

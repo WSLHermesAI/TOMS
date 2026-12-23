@@ -1,4 +1,4 @@
-// EventTabs.cpp -- the event editor's Floor map, Variables, value tabs and Kinds (event_editor.html's renderFloorMap,
+// EventTabs.cpp -- the event editor's Floor map, Variables, value tabs and Kinds (the retired HTML editor's renderFloorMap,
 // renderVars, renderValueTab, renderKinds).
 #include "EventEditor.h"
 

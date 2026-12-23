@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_d_traveller",
+  "kind": "choice",
+  "categories": [
+    "side",
+    "dungeon"
+  ],
+  "title": {
+    "zh_TW": "受傷的旅人",
+    "en": "A Wounded Traveller"
+  },
+  "desc": {
+    "zh_TW": "有藥水的話，也許能幫上忙。",
+    "en": "A potion might help."
+  },
+  "text": {
+    "zh_TW": "牆邊有人在呻吟。",
+    "en": "Someone is groaning by the wall."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "d_traveller"
+    }
+  ],
+  "once": false,
+  "inLog": false
+}

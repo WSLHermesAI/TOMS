@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c6_god_voice",
+  "kind": "choice",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "古老的聲音",
+    "en": "The Old Voice"
+  },
+  "desc": {
+    "zh_TW": "聽它說，還是叫它滾？",
+    "en": "Hear it out, or tell it to go?"
+  },
+  "text": {
+    "zh_TW": "神裔。回家吧。",
+    "en": "Godborn. Come home."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c6_god_voice"
+    }
+  ]
+}

@@ -89,6 +89,8 @@ public:
     void f_SetWorldTint(const float* l_pRgba) override;
     void f_SetWorldFog(int l_iKind) override;
     void f_EndWorld() override;
+    void f_DrawWorldModel(const sWorldModel& l_oM) override;
+    const std::vector<sWorldModel>& f_WorldModels() const { return m_vWorldModels; }   // this frame's 3D figures, as f_WorldGroups
     const std::vector<sWorldGroup>& f_WorldGroups() const { return m_oWorld.f_Groups(); }
     void f_SetNodeFilter(uint8_t l_u8N) override;
     void end() override;                          // submits to kViewClear/kViewGame; host calls bgfx::frame()
@@ -172,6 +174,7 @@ private:
         bool m_bAny = false;
         float m_fX0 = 0, m_fY0 = 0, m_fX1 = 0, m_fY1 = 0, m_fReach = 0;
     };
+    std::vector<sWorldModel> m_vWorldModels;
     cWorldGroups m_oWorld;                               // this frame's world groups
     int m_iLayersInWorld = 0;                            // layers begun inside a group (drawn straight through)
     void f_WorldTriangles(const float* l_pXy, const float* l_pUv, const float* l_pRgba, uint32_t l_uVerts, const uint16_t* l_pIdx,

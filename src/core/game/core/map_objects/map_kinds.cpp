@@ -169,8 +169,8 @@ cMapObject::eTouch cItemObject::f_OnTouch(int, int) {
     return eTouch::Pass;
 }
 
-// S3.5 (d): a floor event. Its text comes from the i18n table; its effect from the event id's own vocabulary until
-// the pools are loaded at runtime: shards feed the memory-shard state, traps cost HP, caches / relics give a little back.
+// S3.5 (d): a floor event. Its text comes from the i18n table; what the tile gives or costs from its "pickup": a memory
+// shard, HP (a trap takes some), gold.
 cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
     sEntity& l_oE = *f_Entity();
     cGame& l_oG = m_oG;
@@ -198,19 +198,24 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
     if (l_itDef != l_oG.m_oData.m_mapEventDefs.end() && !l_itDef->second.m_strTitleKey.empty() && l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey) != l_itDef->second.m_strTitleKey)
         l_strEvTitle = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
     auto l_fnSay = [&](const std::string& l_strLine) { l_oG.m_oBus.f_Publish(toms::sAnnounce{l_strEvTitle, l_strLine}); };
-    if (l_strEvId.find("shard") != std::string::npos) {
+    const toms::sEventPickup l_oPick = l_itDef != l_oG.m_oData.m_mapEventDefs.end() ? l_itDef->second.m_oPickup : toms::sEventPickup{};
+    std::string l_strGot;   // "+10 HP, +12 GOLD"
+    auto l_fnGot = [&](const std::string& l_strWhat) { l_strGot += (l_strGot.empty() ? "" : ", ") + l_strWhat; };
+    auto l_fnSigned = [](int l_iN) { return (l_iN > 0 ? "+" : "") + std::to_string(l_iN); };
+    if (l_oPick.m_bShard) {
         l_oG.m_oRun.f_AddShard(l_strEvId);
-        l_fnSay(l_strText + "  [memory shard " + std::to_string(l_oG.m_oRun.f_ShardCount()) + "]");
-    } else if (l_strEvId.find("trap") != std::string::npos) {
-        l_oG.m_oPl.m_iHp = std::max(1, l_oG.m_oPl.m_iHp - 8);
-        l_fnSay(l_strText + "  [-8 HP]");
-    } else if (l_strEvId.find("cache") != std::string::npos || l_strEvId.find("relic") != std::string::npos) {
-        l_oG.m_oPl.m_iHp = std::min(l_oG.m_oProgress.f_EffectiveMaxHp(), l_oG.m_oPl.m_iHp + 10);
-        l_oG.m_oPl.m_iGold += 12;
-        l_fnSay(l_strText + "  [+10 HP, +12 GOLD]");
-    } else {
-        l_fnSay(l_strText);   // whispers / rescues: remembered, no stat
+        l_fnGot("memory shard " + std::to_string(l_oG.m_oRun.f_ShardCount()));
     }
+    if (l_oPick.m_iHp != 0) {
+        const int l_iHp = l_oG.m_oPl.m_iHp + l_oPick.m_iHp;
+        l_oG.m_oPl.m_iHp = l_oPick.m_iHp < 0 ? std::max(1, l_iHp) : std::min(l_oG.m_oProgress.f_EffectiveMaxHp(), l_iHp);
+        l_fnGot(l_fnSigned(l_oPick.m_iHp) + " HP");
+    }
+    if (l_oPick.m_iGold != 0) {
+        l_oG.m_oPl.m_iGold = std::max(0, l_oG.m_oPl.m_iGold + l_oPick.m_iGold);
+        l_fnGot(l_fnSigned(l_oPick.m_iGold) + " GOLD");
+    }
+    l_fnSay(l_strGot.empty() ? l_strText : l_strText + "  [" + l_strGot + "]");
     // The record's `actions`, then finished the first time (06 section 6 item 2): the run flag, the event log, its
     // `next` events woken, and the stairs it opens say so (Q7).
     const int l_iGen = l_oG.m_oFloor.f_Generation();

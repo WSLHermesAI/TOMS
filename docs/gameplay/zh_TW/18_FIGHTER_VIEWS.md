@@ -6,7 +6,8 @@
 3D，所以遊戲需要一個介面，讓玩家與怪物在 2D 與 3D 之間切換，程式改動要少。另外：擷取畫面時不能讓視窗在桌面上閃爍；遊戲把畫面
 錄到資料夾，再合併成 GIF。
 
-**3D 戰鬥者 view 延後**（擁有者 2026-11-14）：戰鬥者維持 2D（在 3D 舞台上當 3D 物件受光，見 docs/gameplay/21）；設成 `"3d"` 的外觀仍退回 2D。
+**3D 戰鬥者 view 已完成**（2026-12-23）：拿劍、弓、法杖的主角，以及苔蛙。由 `assets/data/actors3d.json` 切換，不是用 `"render"`：列在裡面的
+戰鬥者在 3D 舞台上是 3D，其他的維持 2D。說明文件：[engine/29](../../engine/zh_TW/29_3D_HERO.md)。
 
 ## 1. 介面：FighterView
 
@@ -26,7 +27,7 @@
 | View | 畫什麼 | 狀態 |
 |---|---|---|
 | `AnimFighterView` | 2D：.anim 檔（動畫編輯器的）的角色片段，加上畫在手上的手持片段 | 已完成；玩家與所有怪物都用它 |
-| glTF view | 3D：.glb 中同名的動畫，用 glTF 繪製器 | 尚未做：設為 3D 的外觀會提示一次並改用它的 2D 檔 |
+| `cActorFighterView` | 3D：模型、動畫和武器，用相同的片段名稱（`systems/actors/`） | 已完成：`actors3d.json` 列出的角色。外觀設為 `"3d"` 時仍會提示一次並改用 2D 檔 |
 
 遊戲以 `Game::makeFighterView(look, fit, unitsTall, boxSide)` 建立 view：
 - 玩家的來自裝備武器的 `battleAnim`（`loadBattleRig`）；

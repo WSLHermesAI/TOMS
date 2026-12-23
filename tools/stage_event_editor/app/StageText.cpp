@@ -28,7 +28,7 @@ QString f_Issue(const stage::sIssue& l_oI) {
     if (l_strC == "pNoStart") return f_Tr("No stairs and no player start: the player would appear at the bottom-left corner.");
     if (l_strC == "pManyStart") return f_Tr("%1 player starts (@); only one is used.").arg(f_A(l_oI, 0));
     if (l_strC == "pUnknownChar") return f_Tr("Char '%1' at %2,%3 has no legend entry.").arg(f_A(l_oI, 0), f_A(l_oI, 1), f_A(l_oI, 2));
-    if (l_strC == "pEvUndefined") return f_Tr("%1 is placed but no pool defines it.").arg(f_A(l_oI, 0));
+    if (l_strC == "pEvUndefined") return f_Tr("%1 is placed but no file defines it.").arg(f_A(l_oI, 0));
     if (l_strC == "pEvNotListed") return f_Tr("%1 is placed but not in this floor's events list.").arg(f_A(l_oI, 0));
     if (l_strC == "pEvDup") return f_Tr("%1 is placed %2 times; one floor should not repeat an event.").arg(f_A(l_oI, 0), f_A(l_oI, 1));
     if (l_strC == "pEvUnplaced") return f_Tr("%1 is in the events list but not placed.").arg(f_A(l_oI, 0));
@@ -41,7 +41,7 @@ QString f_Issue(const stage::sIssue& l_oI) {
     if (l_strC == "pBorder") return f_Tr("The outer edge has open cells.");
     if (l_strC == "pReservedChar") return f_Tr("%1 uses '%2', but the game only treats '%3' as %1.").arg(f_A(l_oI, 0), f_A(l_oI, 1), f_A(l_oI, 2));
     if (l_strC == "pObjEmpty") return f_Tr("Object settings at (%1, %2) but nothing stands there.").arg(f_A(l_oI, 0), f_A(l_oI, 1));
-    if (l_strC == "pObjEvent") return f_Tr("The object at (%1, %2) links %3, which no pool defines.").arg(f_A(l_oI, 1), f_A(l_oI, 2), f_A(l_oI, 0));
+    if (l_strC == "pObjEvent") return f_Tr("The object at (%1, %2) links %3, which no file defines.").arg(f_A(l_oI, 1), f_A(l_oI, 2), f_A(l_oI, 0));
     if (l_strC == "sNoStart") return f_Tr("No stairs and no player start.");
     if (l_strC == "sUpWalled") return f_Tr("The stairs up cannot be reached at all (walls).");
     if (l_strC == "sNeedKeys")
@@ -55,7 +55,7 @@ QString f_Issue(const stage::sIssue& l_oI) {
     if (l_strC == "sNeedsVar") return f_Tr("%1 needs %2 ≥ %3, but events up to this floor can only reach %4.").arg(f_A(l_oI, 0), f_A(l_oI, 1), f_A(l_oI, 2), f_A(l_oI, 3));
     if (l_strC == "sStairLock") return f_Tr("The stair to %1 waits for %2, which cannot be done by this floor.").arg(f_A(l_oI, 0), f_A(l_oI, 1));
     if (l_strC == "apSkipNoCell") return f_Tr("%1: no safe free cell for %2").arg(f_A(l_oI, 1), f_A(l_oI, 0));
-    if (l_strC == "apSkipUndef") return f_Tr("%1 listed id(s) that no pool defines were left out").arg(f_A(l_oI, 0));
+    if (l_strC == "apSkipUndef") return f_Tr("%1 listed id(s) that no file defines were left out").arg(f_A(l_oI, 0));
     return f_Q(l_strC);
 }
 

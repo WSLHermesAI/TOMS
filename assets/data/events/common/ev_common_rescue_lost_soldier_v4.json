@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_rescue_lost_soldier_v4",
+  "kind": "rescue",
+  "categories": [],
+  "title": {
+    "zh_TW": "牆邊的安心",
+    "en": "Relief at the Wall"
+  },
+  "desc": {
+    "zh_TW": "靠著斷牆的士兵看見你，鬆了一口氣。",
+    "en": "A soldier slumped against a broken wall is relieved to see you."
+  },
+  "text": {
+    "zh_TW": "另一個士兵靠著斷牆喘氣，看見你時鬆了口氣。",
+    "en": "Another soldier leans on a broken wall, gasping, and sags with relief at the sight of you.",
+    "zh_CN": "另一個士兵靠著斷牆喘氣，看見你時鬆了口氣。",
+    "ja": "另一個士兵靠著斷牆喘氣，看見你時鬆了口氣。",
+    "ko": "另一個士兵靠著斷牆喘氣，看見你時鬆了口氣。",
+    "es": "另一個士兵靠著斷牆喘氣，看見你時鬆了口氣。"
+  }
+}

@@ -29,6 +29,5 @@
   "flag_memory_shard_01":   { "setBy": "F04.beat_shard",  "scope": "run" },
   "flag_memory_shard_02":   { "setBy": "F11.beat_shard",  "scope": "run" },
   "flag_memory_shard_03":   { "setBy": "F18.beat_shard",  "scope": "run" },
-  "flag_met_sorcerer":      { "setBy": "ch_02.beat_teacher", "scope": "run" },
-  "flag_gate_rubbing_taken": { "setBy": "ev_gate_seal_rubbing", "scope": "run" }
+  "flag_met_sorcerer":      { "setBy": "ch_02.beat_teacher", "scope": "run" }
 }

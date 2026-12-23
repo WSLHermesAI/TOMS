@@ -25,6 +25,7 @@ struct sArgs {
     bool m_bBattleLog = false;            // --battle-log
     std::string m_strTitleScene;            // --title-scene=<file|none|ocean>
     std::string m_strBattle3D;              // --battle-3d=on|off (empty: on in normal play, off in scripted runs)
+    std::string m_strActors3D;              // --actors-3d=on|off (empty: on in normal play, off in scripted runs)
     std::string m_strBattle3DWait;          // --battle-3d-wait=on|off (empty: on in scripted runs)
     float m_fUiScale = 0.0f;              // --ui-scale=<x>: the phone UI scale on desktop (testing the web build's small-screen layout)
     bool m_bPhone = false;                // --phone: the phone's graphics defaults on desktop (docs/engine/27)

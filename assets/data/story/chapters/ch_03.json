@@ -7,12 +7,11 @@
   "desc": "story.ch03.desc",
   "seal": "daoji",
   "beats": [
-    { "id": "b_gate_plate",   "kind": "event",    "eventId": "ev_gate_soldier_plate", "floor": "F16" },
-    { "id": "b_gate_rubbing", "kind": "event",    "eventId": "ev_gate_seal_rubbing",  "floor": "F18",
-      "setFlags": ["flag_gate_rubbing_taken"] },
-    { "id": "b_shard_03",     "kind": "memory",   "shardId": "shard_03_the_seal",     "floor": "F18",
-      "setFlags": ["flag_memory_shard_03"] },
-    { "id": "b_gate_finale",  "kind": "boss",     "floor": "F21", "enemyId": "golem" }
+    { "id": "b_c3_page1", "kind": "event", "eventId": "ev_c3_page1", "floor": "F11" },
+    { "id": "b_c3_page2", "kind": "event", "eventId": "ev_c3_page2", "floor": "F12" },
+    { "id": "b_c3_riddle", "kind": "event", "eventId": "ev_c3_riddle", "floor": "F14" },
+    { "id": "b_c3_ledger_whole", "kind": "event", "eventId": "ev_c3_ledger_whole" },
+    { "id": "b_ch_03_boss", "kind": "boss", "floor": "F15", "enemyId": "hexwhisker" }
   ],
   "grants": { "skills": ["s_faqi"], "skillPoints": 1, "hub": ["hub.forge"], "unlocks": ["system.forge"], "forgeRecipes": ["fr_gatewarden"] },
   "choices": [

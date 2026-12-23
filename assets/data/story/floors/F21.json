@@ -34,7 +34,6 @@
   },
   "events": [
     "ev_common_whisper_old_song",
-    "ev_gate_forge_first",
     "ev_common_shard_wandering",
     "ev_common_merchant_echo_ash",
     "ev_common_relic_road"

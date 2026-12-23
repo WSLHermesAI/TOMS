@@ -13,12 +13,12 @@
   "desc": "story.ch05.desc",
   "seal": "",
   "beats": [
-    {
-      "id": "b_ch_05_boss",
-      "kind": "boss",
-      "floor": "F25",
-      "enemyId": "hoardmaw"
-    }
+    { "id": "b_c5_ambush", "kind": "event", "eventId": "ev_c5_ambush", "floor": "F21" },
+    { "id": "b_c5_cells", "kind": "event", "eventId": "ev_c5_cells", "floor": "F23" },
+    { "id": "b_c5_captain", "kind": "event", "eventId": "ev_c5_captain", "floor": "F24" },
+    { "id": "b_c5_horse", "kind": "event", "eventId": "ev_c5_horse", "floor": "F25" },
+    { "id": "b_c5_unmask", "kind": "event", "eventId": "ev_c5_unmask", "floor": "F25" },
+    { "id": "b_ch_05_boss", "kind": "boss", "floor": "F25", "enemyId": "hoardmaw" }
   ],
   "grants": {
     "skillPoints": 1

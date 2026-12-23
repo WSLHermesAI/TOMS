@@ -1,0 +1,132 @@
+> 英文原文：[28_AI_3D_MODELS.md](../28_AI_3D_MODELS.md)
+
+# 28. 用 AI 製作 3D 模型
+
+在這台電腦上把一張圖變成 3D 模型，再做出手機畫得動的輕量版。不會上傳任何東西，也不會改動遊戲，要有人複製進去才會用到。使用這些
+模型的計畫在 [gameplay/39_TOWN_3D.md](../../gameplay/zh_TW/39_TOWN_3D.md)。
+
+```
+python tools/model3d/make_model.py picture.png --name house --kind building
+```
+
+| 步驟 | 工具 | 放在 `Build/art_out/models/` 的結果 | 時間 |
+|---|---|---|---|
+| 1. 圖 | 任何繪圖工具，例如 ComfyUI 的 Z-Image | 你的圖 | 幾秒 |
+| 2. 完整模型 | `tools/model3d/make_model.py`（ComfyUI 的 TRELLIS.2） | `house.glb`：60,000 個三角形，16 到 26 MB | 3 到 7 分鐘 |
+| 3. 輕量版 | 同一個指令，透過 `tools/model3d/lighten.py`（Blender） | `house_6000.glb`：6,000 個三角形，約 1.5 MB | 約 10 秒 |
+
+![完整模型和輕量版](../models_3d/full_and_light.jpg)
+
+## 1. 圖
+
+- **一個物件，整個都在圖裡，** 背景是單純的白色，邊緣不能被切掉。
+- **建築從轉角、稍微由上往下看，** 才看得到兩面牆和屋頂。怪物從正面看，
+  **手臂要離開身體**：碰在一起的部分會變成同一層皮，無法分開動（§7）。
+- **背面是 AI 猜的。** 它只知道畫出來的那一面，所以每個模型都要檢查背面。
+- **不要畫發光效果。** 霓虹招牌和燈條做出來只是一般顏色；發光的零件之後在遊戲裡另外加。
+- **用文字產生：** 先用文字畫一張圖。做 3D 之前就能先看圖、重畫。
+
+## 2. 模型檔
+
+雙擊 `AIGamestyle/_pipeline/tools/DownloadModels/download_models.cmd`，輸入 ComfyUI 的模型資料夾（這台電腦是
+`D:\Work\AI\models`），選 **1 Download**，再選下面的檔案。不需要登入。
+
+| 檔案 | 大小 | 用途 |
+|---|---|---|
+| `diffusion_models/trellis_2_int8_convrot.safetensors` | 5.3 GB | TRELLIS.2 |
+| `vae/trellis_2_shape_vae_bf16.safetensors` | 1.1 GB | 兩者 |
+| `vae/trellis_2_texture_vae_bf16.safetensors` | 0.9 GB | 兩者 |
+| `clip_vision/dino_v3_L_naf_fp32.safetensors` | 1.2 GB | 兩者 |
+| `background_removal/birefnet.safetensors` | 0.4 GB | 兩者 |
+| `diffusion_models/pixal3d_int8_convrot.safetensors` | 5.6 GB | 只有 Pixal3D |
+| `geometry_estimation/moge_2_vitl_normal_fp16.safetensors` | 0.7 GB | 只有 Pixal3D |
+
+- **我們的 `extra_model_paths.yaml` 沒有 `geometry_estimation`。** 所以這台電腦把那個檔案放在 ComfyUI 自己的資料夾
+  （`AIGamestyle/_comfyui/ComfyUI/models/geometry_estimation/`），下載工具會說 `D:\Work\AI\models` 裡缺少它，不用再下載。
+  在別的電腦上，也放進 ComfyUI 自己的資料夾，或在那個設定檔加一行 `geometry_estimation: geometry_estimation`。
+- **還需要：** 有 TRELLIS.2 節點的 ComfyUI（0.44.2 有）、12 GB 的顯示卡，以及
+  [Blender](https://www.blender.org/download/)（這裡用 5.2）。
+- **授權：** 七個檔案的下載頁面都標示 MIT。
+
+## 3. 完整模型：`make_model.py`
+
+| 選項 | 意思 |
+|---|---|
+| `--kind building` 或 `creature` | 輕量版的做法（§4），一定要寫 |
+| `--name` | 檔名 |
+| `--seed` | 換一個數字，就用同一張圖再試一次 |
+| `--triangles`、`--texture` | 輕量版的三角形數量和貼圖大小（1024） |
+| `--tool pixal` | 改用 Pixal3D，不用 TRELLIS.2 |
+| `--resolution` | 形狀的細緻度（1024）。用 1536 做苔蛙時，ComfyUI 記憶體不足而停止 |
+
+- ComfyUI 沒有執行時會在背景啟動，做完後讓它繼續執行。
+- 它使用 ComfyUI 內建的流程 *3d_pixal3d_trellis2_image_to_model*。想手動調整更多設定，可以在 ComfyUI 的網頁打開同一個流程。
+- **選哪個工具：** TRELLIS.2 會直立，背面也完整。Pixal3D 比較快，正面比較像原圖，但模型會傾斜，苔蛙的背面也做錯了
+  （圖在 [39](../../gameplay/zh_TW/39_TOWN_3D.md) §4.5）。
+
+## 4. 輕量版：`lighten.py`
+
+```
+python tools/model3d/lighten.py Build/art_out/models/toad.glb --kind creature --triangles 3000
+```
+
+| | `building`（建築） | `creature`（生物） |
+|---|---|---|
+| 做法 | 刪掉從外面看不到的面，再合併三角形 | 在模型外面包一層完整的皮，把顏色和小細節烘焙到貼圖上 |
+| 適合 | 薄牆、招牌、銳利的邊 | 圓的身體、青苔、毛 |
+| 最少到多少還好看 | **6,000** 個；遠看可用 3,000；1,500 會破掉 | **3,000** 個 |
+| 會失去 | 6,000 時幾乎沒有 | 細草和花莖 |
+| 裝上骨架後能不能彎曲 | 不是為了彎曲而做 | 身體可以；手臂要在圖片中沒有碰到身體才行（§7） |
+
+- **為什麼不能直接減少：** AI 也會做出模型裡面的牆，房子的 60,000 個三角形裡有 28,000 個是這種。直接減少時，房子在 7,000 個就出現縫隙。
+- **選錯會弄壞模型：** `creature` 會讓房子的薄牆破洞；`building` 無法合併苔蛙身上幾千片分開的青苔。
+- **魔王和特別的東西保留較多三角形**（負責人，2026-12-23）。自己指定數量，例如 `--kind creature --triangles 20000 --texture 2048`，
+  或直接用完整模型。畫面上一次只有一隻魔王。
+- **薄布和臉：** `--detail 420` 讓薄布保持完整，`--face` 把重畫的正面圖放到臉上（[29](29_3D_HERO.md) §2）。
+- **檔案要更小：** 輕量版大部分是貼圖。用 `--texture 512`，房子從 1.5 MB 變成 0.7 MB。
+
+## 5. 檢查模型
+
+```
+Build\windows-release\bin\gltf_viewer.exe Build\art_out\models\house.glb Build\art_out\models\house_6000.glb
+```
+
+檢視器會把兩個並排顯示，用 *Add...* 可以再加（[08_GLTF.md](08_GLTF.md) §4）。轉一圈，檢查背面、屋簷下面、細的零件和破洞。
+
+## 6. 給手機用
+
+- **三角形：** 城鎮的 17 個地點各 6,000 個，約 102,000 個；城鎮的上限是 60,000 個（[39](../../gameplay/zh_TW/39_TOWN_3D.md) §4.5）。
+  靠近鏡頭的三個用 6,000、較遠的十四個用 3,000，剛好 60,000。
+- **下載：** 每個等級上限 3 MB，所以同一等級的零件要共用貼圖，或用更小的貼圖。
+- **還沒量過：** 這些模型都還沒有在手機上畫過。
+
+## 7. 骨架：UniRig
+
+UniRig（MIT；在專案外的 `D:\Work\AI\UniRig`）大約一分鐘就能替輕量版加上骨頭。先在它自己的資料夾執行，再到 TOMS 資料夾修正手臂：
+
+```
+.venv\Scripts\python.exe local\rig.py model.glb rigged.glb
+python tools/model3d/arm_weights.py rigged.glb fixed.glb --arms bone_7,bone_26 --spine bone_3,bone_4,bone_5,bone_6
+```
+
+**骨架的好壞由圖片決定**（苔蛙，2026-12-23）：
+
+| 圖片 | 骨頭 | 結果 |
+|---|---|---|
+| 手放在肚子上 | 14 根，沒有腿 | 手臂會拉動肚子 |
+| 手臂離開身體 | 53 根，有手指和腿 | 手臂可以單獨動，能出拳、抬腳 |
+
+- **為什麼要修正手臂：** UniRig 讓肩膀的骨頭也拉動領口和背部，所以舉手時背部會裂開。`arm_weights.py` 把這部分交還給脊椎。
+  上面的骨頭名稱和尺寸是苔蛙的，別的怪物要用自己的。
+- **還看得出來的：** 動作很大時，一小塊領口會跟著手臂走，藍色墜子會被拉長。
+- **還沒解決：** 鼓肚子幾乎看不出來。
+- **怎麼重畫圖片：** 在 ComfyUI 用 Qwen Image 修改原畫（「手臂離開身體」），臉和顏色都保留。
+
+![手臂張開的苔蛙，用骨架彎曲](../models_3d/skeleton_arms_apart.jpg)
+
+第一次的測試（手放在肚子上）：[skeleton_bend_test.jpg](../models_3d/skeleton_bend_test.jpg)。
+
+## 8. 還沒做的
+
+- **建築離鏡頭遠時，換成更輕的版本。**
+- **同一等級的城鎮零件共用一張貼圖。**

@@ -53,7 +53,6 @@
     "p": "npc:princess",
     "m": "npc:handmaiden",
     "Z": "monster:demonlord_vorkath",
-    "F": "event:ev_village_old_plough",
     "P": "npc:chest_peddler",
     "O": "npc:crystal_oracle"
   },
@@ -72,7 +71,7 @@
     "#.......1.........#",
     "#..####..#..#..####",
     "#.....#.....#.O...#",
-    "#.N..D#.....#..F..#",
+    "#.N..D#.....#.....#",
     "###################"
   ],
   "story_note": {
@@ -116,9 +115,6 @@
     },
     "2,14": {
       "uid": "o6"
-    },
-    "15,14": {
-      "uid": "o7"
     }
   },
   "theme": "wood"

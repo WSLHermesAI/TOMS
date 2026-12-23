@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_c3_page2",
+  "kind": "quest",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "名冊第二頁",
+    "en": "Ledger, Page Two"
+  },
+  "desc": {
+    "zh_TW": "「有記號的一名，交主人處理。」",
+    "en": "\"The marked one, to the Master.\""
+  },
+  "text": {
+    "zh_TW": "又一頁。",
+    "en": "Another page."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "c3_page2"
+    }
+  ]
+}

@@ -49,7 +49,7 @@ std::string cAutoLaunch::f_FolderName(const std::string& l_strName, int l_iIndex
     std::strftime(l_pszT, sizeof l_pszT, "%Y%m%d_%H%M%S", &l_oTm);
     std::string l_strSafe;
     for (char l_cC : l_strName) l_strSafe += (std::isalnum((unsigned char)l_cC) || l_cC == '_' || l_cC == '-') ? l_cC : '_';
-    if (l_strSafe.empty()) l_strSafe = "run";
+    if (l_strSafe.empty()) l_strSafe = "run";   // name-ok
     return std::string(l_pszT) + "_" + std::to_string(l_iIndex) + "_" + l_strSafe;
 }
 

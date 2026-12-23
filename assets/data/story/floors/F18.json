@@ -36,9 +36,7 @@
     ]
   },
   "events": [
-    "ev_gate_seal_rubbing",
     "ev_common_cache_rat_nest",
-    "ev_gate_soldier_plate",
     "ev_common_relic_road",
     "ev_common_whisper_old_song"
   ],

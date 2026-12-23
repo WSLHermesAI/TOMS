@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_relic_road_v4",
+  "kind": "relic",
+  "categories": [],
+  "title": {
+    "zh_TW": "被鑿掉的路碑",
+    "en": "The Defaced Milestone"
+  },
+  "desc": {
+    "zh_TW": "草叢裡倒著半截路碑，上面的字被人故意鑿掉。",
+    "en": "Half a milestone lies in the grass, its words chiselled off on purpose."
+  },
+  "text": {
+    "zh_TW": "半截路碑倒在草叢裡，刻字被人刻意鑿掉。",
+    "en": "Half of a milestone lies in the grass. Someone chiselled its words away, carefully.",
+    "zh_CN": "半截路碑倒在草叢裡，刻字被人刻意鑿掉。",
+    "ja": "半截路碑倒在草叢裡，刻字被人刻意鑿掉。",
+    "ko": "半截路碑倒在草叢裡，刻字被人刻意鑿掉。",
+    "es": "半截路碑倒在草叢裡，刻字被人刻意鑿掉。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

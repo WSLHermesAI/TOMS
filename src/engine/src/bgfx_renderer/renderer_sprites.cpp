@@ -1,5 +1,6 @@
 // renderer_sprites.cpp -- cBgfxRenderer's sprite batch: its three paths (compute, instancing, CPU) and the top layer.
 #include "bgfx_renderer.h"
+#include "color_space.h"   // f_SolidForScreen: a solid quad's colour is linear
 #include "sprite_vertex.h"
 
 #include <bgfx/bgfx.h>
@@ -25,6 +26,8 @@ void cBgfxRenderer::f_DrawSprite(const sQuad& l_oQ) {
     }
     std::vector<sQuad>& l_vList = m_iLayer == 1 ? m_vTopSprites : f_CurrentQuads();
     l_vList.push_back(l_oQ);
+    if (l_oQ.m_bSolid)   // (its tint is its whole colour; no change on the desktop. In a world group the 3D shader encodes)
+        for (int l_iK = 0; l_iK < 3; l_iK++) l_vList.back().m_arrTint[l_iK] = f_SolidForScreen(l_oQ.m_arrTint[l_iK]);
     l_vList.back().m_u8Node = m_u8Node;
 }
 

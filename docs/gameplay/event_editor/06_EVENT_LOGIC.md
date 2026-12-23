@@ -1,6 +1,9 @@
 # 06 — Event logic: triggers, conditions, actions, links
 
-**Status:** design, and the editor mockup ([tools/web_editors/event_editor.html](../../../tools/web_editors/event_editor.html), part 5,
+> **2026-12-23:** the HTML event editor was retired (Q238); its files are in the Git history. The event editor is the **Events** tab
+> of `stage_event_editor.exe`. Events are now one file each ([01](01_DATA_MODEL.md)): read "pool" below as "folder".
+
+**Status:** design, and the editor mockup (tools/web_editors/event_editor.html, part 5,
 and its **Logic graph** node editor). The game does not run this yet; section 6 lists the runtime work.
 
 An event is more than an id, a text key and the floors that roll it. It can:

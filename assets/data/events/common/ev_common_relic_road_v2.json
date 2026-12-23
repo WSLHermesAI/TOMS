@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_relic_road_v2",
+  "kind": "relic",
+  "categories": [],
+  "title": {
+    "zh_TW": "石上的車痕",
+    "en": "Cart Ruts in Stone"
+  },
+  "desc": {
+    "zh_TW": "石路上深深的兩道車痕，那些車很久以前就不來了。",
+    "en": "Two ruts worn deep into the stone road, by carts that stopped coming long ago."
+  },
+  "text": {
+    "zh_TW": "石頭上磨出兩道深深的車痕。留下它們的車，很久以前就不再來了。",
+    "en": "Two ruts are worn deep into the stone. Whatever carts made them stopped coming long ago."
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

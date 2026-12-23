@@ -36,7 +36,6 @@
     ]
   },
   "events": [
-    "ev_library_scholar_whisper_v2",
     "ev_common_cache_wall_v4",
     "ev_common_trap_rubble",
     "ev_common_rescue_lost_soldier",

@@ -2,7 +2,7 @@
 //
 //   stage_event_editor [--root=<TOMS folder>] [--windows]      (--windows: the event editor starts floating)
 //   stage_event_editor -platform offscreen --selftest [--root=<TOMS folder>]     (CTest: stage_editor.app_selftest)
-//   stage_event_editor --shot=<png> [--floor=<id>] [--select=<x>,<y>] [--event=<id>] [--evtab=<tab>] [--windows]
+//   stage_event_editor --shot=<png> [--floor=<id>] [--select=<x>,<y>] [--event=<id>] [--cats=<category>,<category>] [--evtab=<tab>; story: also <png>_story.png, the whole graph] [--windows]
 //       saves each window (its widgets, and the map as the game renderer drew it) after a few seconds, then quits;
 //       a second window is saved as <png>_1.png
 //
@@ -127,13 +127,16 @@ int main(int l_iArgc, char** l_pArgv) {
             }
             if (!l_oFloor.isEmpty()) l_pStage->f_ShowEventOnFloor(l_oFloor.toStdString(), std::string());
             if (const QString l_oEv = f_ArgValue(l_oArgs, QStringLiteral("--event")); !l_oEv.isEmpty()) l_pEvents->f_SelectEvent(l_oEv);
+            if (const QString l_oCats = f_ArgValue(l_oArgs, QStringLiteral("--cats")); !l_oCats.isEmpty()) l_pEvents->f_ShowCategories(l_oCats.split(QLatin1Char(',')));
             if (const QString l_oTab = f_ArgValue(l_oArgs, QStringLiteral("--evtab")); !l_oTab.isEmpty()) l_pEvents->f_ShowTab(l_oTab);
             if (!l_oSel.isEmpty()) l_pStage->f_SelectCell(stage::sCell{l_oSel.section(QLatin1Char(','), 0, 0).toInt(), l_oSel.section(QLatin1Char(','), 1, 1).toInt()});
             const QString l_oGpu = l_oShot + QStringLiteral(".gpu.png");
             QFile::remove(l_oGpu);
             QTimer::singleShot(2500, l_pStage, [l_pStage, l_oGpu] { l_pStage->f_Canvas()->f_SaveGameRendererShot(l_oGpu); });
-            QTimer::singleShot(4500, l_pStage, [&l_oShell, l_pStage, l_oShot, l_oGpu] {
+            QTimer::singleShot(4500, l_pStage, [&l_oShell, l_pStage, l_pEvents, l_oShot, l_oGpu, l_oArgs] {
                 f_SaveShots(l_oShell, l_pStage, l_oShot, l_oGpu);
+                if (l_pEvents->f_StoryGraph() && f_ArgValue(l_oArgs, QStringLiteral("--evtab")) == QStringLiteral("story"))   // the whole story too
+                    l_pEvents->f_StoryGraph()->f_Picture().save(QString(l_oShot).replace(QStringLiteral(".png"), QStringLiteral("_story.png")));
                 QFile::remove(l_oGpu);
                 QApplication::quit();
             });

@@ -238,7 +238,7 @@ The page also has sliders for a random event and for a boss's hall, and **Save a
 |---|---|
 | How many floors; each one's shape, monsters, boss, guards, `hpX`, `atkX`, `goldX` | `"tower"` `"floors"` (one entry a floor) |
 | A fight's stamina, the size of the boss's hall, the floors' names | `"tower"` `"stamina"`, `"hall"`, `"floorName"` |
-| The random events | `"events"`; the events are in `data/events/pool_dungeon.json`, their words in `data/dialogue/d_*.json` |
+| The random events | `"events"`; the events are in `data/events/dungeon/`, their words in `data/dialogue/d_*.json` |
 | The tower's starts on the main screen | `data/tower_run.json`, story `dungeon` (`"fromFloor"`, `"list"`) |
 
 | What | Where |

@@ -28,6 +28,12 @@ struct sStoreItemDef;
 
 namespace toms {
 struct sMazeVisit;
+struct sActorCue;
+struct sActorDef;
+struct sFxPlace;
+class cActor3D;
+class cActorCast;
+namespace fx { class cEffectInstance; }
 class cAttackMoment;
 class cBattleNode;
 class cBattleSystem;

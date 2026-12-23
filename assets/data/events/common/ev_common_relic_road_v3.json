@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_common_relic_road_v3",
+  "kind": "relic",
+  "categories": [],
+  "title": {
+    "zh_TW": "磨平的印章",
+    "en": "The Worn Seal"
+  },
+  "desc": {
+    "zh_TW": "路面的凹處嵌著一枚磨平的印章，沒人說得出它有多老。",
+    "en": "A seal worn smooth is set into a dip in the road; no one can tell how old it is."
+  },
+  "text": {
+    "zh_TW": "路面凹陷處嵌著一枚磨平的印章，看不出年代。",
+    "en": "A seal is pressed into a dip in the road, worn so smooth that its age can no longer be read.",
+    "zh_CN": "路面凹陷處嵌著一枚磨平的印章，看不出年代。",
+    "ja": "路面凹陷處嵌著一枚磨平的印章，看不出年代。",
+    "ko": "路面凹陷處嵌著一枚磨平的印章，看不出年代。",
+    "es": "路面凹陷處嵌著一枚磨平的印章，看不出年代。"
+  },
+  "pickup": {
+    "hp": 10,
+    "gold": 12
+  }
+}

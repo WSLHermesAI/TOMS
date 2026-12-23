@@ -5,7 +5,7 @@
 //
 // Such a weapon shows in the store from the start, locked: "Buy" opens a dialog saying the material it lacks and the
 // monster, on its floor, that has it. That monster's event (trigger "monsterDied", action "unlockWeapon",
-// events/pool_weapon_unlocks.json; written by tools/make_weapon_unlocks.py) puts the material in the bag with a dialog;
+// events/weapons/; written by tools/make_weapon_unlocks.py) puts the material in the bag with a dialog;
 // buying the weapon then uses it. Besides its gold and that material it needs some drops of ordinary monsters ("needs";
 // Q221, the owner, 2026-12-20: "make buy weapon need multi items, ex gold and some item form monster"), each with the
 // monster and floor the dialog names. Plain rules, no game: cGameUi's store asks them (store.cpp).

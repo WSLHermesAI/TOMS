@@ -88,13 +88,15 @@ void cPose::f_Reset() {
     f_UpdateWorld();
 }
 
-void cPose::f_Apply(int l_iIndex, float l_fT) { f_Sample(l_iIndex, l_fT, 1.0f); }
+void cPose::f_Apply(int l_iIndex, float l_fT) { f_Blend(l_iIndex, l_fT, 1.0f); }
 
-void cPose::f_Blend(int l_iIndex, float l_fT, float l_fW) { f_Sample(l_iIndex, l_fT, std::clamp(l_fW, 0.0f, 1.0f)); }
+void cPose::f_Blend(int l_iIndex, float l_fT, float l_fW) {
+    if (m_pModel && l_iIndex >= 0 && l_iIndex < (int)m_pModel->m_vAnimations.size()) f_BlendClip(m_pModel->m_vAnimations[(size_t)l_iIndex], l_fT, l_fW);
+}
 
-void cPose::f_Sample(int l_iIndex, float l_fT, float l_fW) {
-    if (!m_pModel || l_iIndex < 0 || l_iIndex >= (int)m_pModel->m_vAnimations.size() || l_fW <= 0.0f) return;
-    const sAnimation& l_oA = m_pModel->m_vAnimations[(size_t)l_iIndex];
+void cPose::f_BlendClip(const sAnimation& l_oA, float l_fT, float l_fW) {
+    l_fW = std::clamp(l_fW, 0.0f, 1.0f);
+    if (!m_pModel || l_fW <= 0.0f) return;
     l_fT = std::clamp(l_fT, 0.0f, l_oA.m_fDuration);
     std::vector<float> l_vV;
     for (const sChannel& l_oC : l_oA.m_vChannels) {
@@ -241,6 +243,50 @@ bool cPose::f_Bounds(glm::vec3& l_v3Mn, glm::vec3& l_v3Mx) const {
         }
     }
     return l_bAny;
+}
+
+// ---- clips from another file --------------------------------------------------------------------------
+
+int f_NodeByName(const sModel& l_oModel, const std::string& l_strName) {
+    for (size_t l_nI = 0; l_nI < l_oModel.m_vNodes.size(); l_nI++)
+        if (l_oModel.m_vNodes[l_nI].m_strName == l_strName) return (int)l_nI;
+    return -1;
+}
+
+std::vector<sAnimation> f_ClipsFor(const sModel& l_oClips, const sModel& l_oModel, std::vector<std::string>* l_pMissing) {
+    std::vector<int> l_vTo(l_oClips.m_vNodes.size(), -1);   // a node of the clips' file -> the model's
+    for (size_t l_nI = 0; l_nI < l_vTo.size(); l_nI++) l_vTo[l_nI] = f_NodeByName(l_oModel, l_oClips.m_vNodes[l_nI].m_strName);
+    std::vector<sAnimation> l_vOut;
+    for (const sAnimation& l_oA : l_oClips.m_vAnimations) {
+        sAnimation l_oB;
+        l_oB.m_strName = l_oA.m_strName;
+        l_oB.m_fDuration = l_oA.m_fDuration;
+        for (const sChannel& l_oC : l_oA.m_vChannels) {
+            if (l_oC.m_iNode < 0 || l_oC.m_iNode >= (int)l_vTo.size() || l_oC.m_iSampler < 0 || l_oC.m_iSampler >= (int)l_oA.m_vSamplers.size()) continue;
+            const sNode& l_oFrom = l_oClips.m_vNodes[(size_t)l_oC.m_iNode];
+            const int l_iTo = l_vTo[(size_t)l_oC.m_iNode];
+            if (l_iTo < 0) {
+                if (l_pMissing && std::find(l_pMissing->begin(), l_pMissing->end(), l_oFrom.m_strName) == l_pMissing->end()) l_pMissing->push_back(l_oFrom.m_strName);
+                continue;
+            }
+            sSampler l_oS = l_oA.m_vSamplers[(size_t)l_oC.m_iSampler];
+            if (l_oC.m_ePath == ePath::Translation && l_oS.m_iComponents == 3) {   // from this model's own rest
+                const glm::vec3 l_v3Off = l_oModel.m_vNodes[(size_t)l_iTo].m_v3Translation - l_oFrom.m_v3Translation;
+                const bool l_bSpline = l_oS.m_eInterpolation == eInterpolation::CubicSpline;
+                for (size_t l_nK = 0; l_nK + 2 < l_oS.m_vOutput.size(); l_nK += 3) {
+                    if (l_bSpline && (l_nK / 3) % 3 != 1) continue;   // (a spline's tangents are no places)
+                    for (int l_iI = 0; l_iI < 3; l_iI++) l_oS.m_vOutput[l_nK + (size_t)l_iI] += l_v3Off[l_iI];
+                }
+            }
+            sChannel l_oD = l_oC;
+            l_oD.m_iNode = l_iTo;
+            l_oD.m_iSampler = (int)l_oB.m_vSamplers.size();
+            l_oB.m_vSamplers.push_back(std::move(l_oS));
+            l_oB.m_vChannels.push_back(l_oD);
+        }
+        l_vOut.push_back(std::move(l_oB));
+    }
+    return l_vOut;
 }
 
 }  // namespace toms::gltf

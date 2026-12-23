@@ -35,8 +35,6 @@
   },
   "events": [
     "ev_common_whisper_old_road",
-    "ev_gate_forge_slag",
-    "ev_gate_deserters_kit",
     "ev_common_cache_wall",
     "ev_common_shard_wandering"
   ],

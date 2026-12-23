@@ -38,7 +38,6 @@
     ]
   },
   "events": [
-    "ev_gate_soldier_plate",
     "ev_common_cache_wall",
     "ev_common_whisper_old_song",
     "ev_common_relic_chipped_blade",

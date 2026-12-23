@@ -122,13 +122,20 @@ adjustable". In the walking scene, from above and in first person, a square at t
   make it a tile smaller / bigger (1–15; the button lit gold a moment, dimmed at the end), kept in `settings.json` at once
   (`"gameplayDebug"` `"miniMap"`, alone: the window's other changes still wait for Save). Also **Debug: gameplay > Mini
   map / Mini map range**. A click on the map or its buttons never walks the floor behind them (`toms::cMiniMap::f_Press`).
+- **The on / off button under its left end** (the owner, 2026-12-23): a 3 × 3 grid sign. Pressed, the map, − and + go
+  away and only this button stays, in the same place and dimmed; pressed again, the map is back. Kept in `settings.json`
+  at once, as the range (`"miniMap"` `"on"`). While off, a click where the map was walks the hero there.
+  `scenario.walk_minimap_toggle` (`"miniMapOn": false`).
 - **Only the tiles seen** in the fog ([28](28_STAGE_FOG.md)): walls light stone, the ground dark, the rest dark (with no
   fog, all). Doors as a bar in their key's colour; stairs as a gold triangle up or a blue one down.
 - **Every monster, item, person and event is a question mark** (a big monster: on its middle tile): there is something,
   not what. Doors are drawn with the tiles.
 - `stage3d.json` `"miniMap"`: `on`, `radius`, `size` (its side, design pixels: 200), `x`, `y` (its top left: 16, 120),
   `alpha` (0.85). Drawn by `toms::cMiniMap` (`systems/ui/mini_map.h`, its own object; docs/project/12 §8) after the floor's sprites; its colours are linear, as
-  the sprites blend.
+  the sprites blend. The web and Android blend in gamma space, so there the renderer encodes every solid quad's colour
+  (`f_SolidForScreen`, `color_space.h`; 2026-12-23): until then the map was nearly black on the web.
+  The same day: sprites standing in the 3D scene (monsters, items, fighters) were pale on the web, encoded twice; `fs_mesh.sc`
+  now decodes their atlas first (`u_uvRotation.y`), as on the desktop.
 - `scenario.walk_minimap`: F01 in first person after a turn and three steps; `"miniMapMarks": [3, 3]`, the question marks
   it drew. `scenario.walk_minimap_zoom`: + twice and − once: `"miniMapRadius": 6`, the hero still on his tile.
 

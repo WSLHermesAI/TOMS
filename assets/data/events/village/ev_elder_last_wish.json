@@ -1,0 +1,50 @@
+{
+  "eventId": "ev_elder_last_wish",
+  "kind": "rescue",
+  "categories": [
+    "side",
+    "elder"
+  ],
+  "title": {
+    "zh_TW": "村長最後的心願",
+    "en": "The Elder's Last Wish"
+  },
+  "desc": {
+    "zh_TW": "村長想把他的舊墜子交給你。",
+    "en": "The elder wants you to have his old pendant."
+  },
+  "text": {
+    "zh_TW": "村長把墜子交給你。",
+    "en": "The elder gives you his pendant."
+  },
+  "trigger": {
+    "on": "talk",
+    "npc": "villager"
+  },
+  "requires": {
+    "all": [
+      {
+        "type": "varAtLeast",
+        "var": "elder_trust",
+        "value": 3
+      },
+      {
+        "type": "stageCleared",
+        "stageId": "F05"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "type": "give",
+      "itemId": "gem_atk"
+    },
+    {
+      "type": "addStat",
+      "stat": "maxhp",
+      "delta": 20
+    }
+  ],
+  "dialogue": "elder_last_wish",
+  "topicOrder": 50
+}

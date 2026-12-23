@@ -2,7 +2,10 @@
 
 > 英文原文：[05_FLOOR_LINKS.md](../../event_editor/05_FLOOR_LINKS.md)
 
-**現況：** 設計，以及編輯器的 mockup（[tools/web_editors/event_editor.html](../../../../tools/web_editors/event_editor.html)，第四部分）。
+> **2026-12-23：** HTML 版事件編輯器已停用（Q238），檔案留在 Git 歷史中。現在的事件編輯器是 `stage_event_editor.exe` 的
+> **事件** 分頁。事件改為每個一個檔案（[01](01_DATA_MODEL.md)）：以下的「事件池」請當成「資料夾」。
+
+**現況：** 設計，以及編輯器的 mockup（tools/web_editors/event_editor.html，第四部分）。
 **遊戲自 2026-10-12 起會讀取這個格式**（第 5 節），並採用負責人對 Q7 的答覆：上鎖的樓梯看得見，上面有鎖頭（第 3.2 節）。
 關卡編輯器還不能放置額外的樓梯格。
 

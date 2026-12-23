@@ -1,0 +1,21 @@
+{
+  "eventId": "ev_common_rescue_lost_soldier",
+  "kind": "rescue",
+  "categories": [],
+  "title": {
+    "zh_TW": "壓在梁下的士兵",
+    "en": "The Soldier Under the Beam"
+  },
+  "desc": {
+    "zh_TW": "被壓在梁下的士兵還醒著，先問了你的名字。",
+    "en": "A soldier trapped under a beam is still awake, and asks your name first."
+  },
+  "text": {
+    "zh_TW": "壓在梁下的士兵還醒著，先問你的名字。",
+    "en": "The soldier pinned under the beam is still awake, and asks your name first.",
+    "zh_CN": "壓在梁下的士兵還醒著，先問你的名字。",
+    "ja": "壓在梁下的士兵還醒著，先問你的名字。",
+    "ko": "壓在梁下的士兵還醒著，先問你的名字。",
+    "es": "壓在梁下的士兵還醒著，先問你的名字。"
+  }
+}

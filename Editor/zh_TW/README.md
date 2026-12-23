@@ -11,6 +11,7 @@
 | `ParticleEditor.cmd` | `bin\particle_editor.exe` | 粒子特效（`.particle`）：火焰、火花、煙、魔法 |
 | `FontEditor.cmd` | `bin\font_editor.exe` | 圖片字型（`.fnt` + `.png`），每個字元一張圖片 |
 | `GltfViewer.cmd` | `bin\gltf_viewer.exe` | 檢視 3D 模型（`.gltf` / `.glb`）：動畫、燈光、鏡頭、物理 |
+| `ActorEditor.cmd` | `actor_editor.exe`（使用本 repo 最新的建置） | 3D 戰鬥者：手上的武器、箭、每個動畫的特效、音效和打中的時間（[docs/engine/29](../../docs/engine/zh_TW/29_3D_HERO.md) §4.3） |
 | `UiEditor.cmd` | `bin\ui_editor.exe` | 遊戲畫面（`.rml`／`.rcss`）與執行中的遊戲並排，輸入時就顯示每個修改 |
 | `StageEventEditor.cmd` | `bin\stage_event_editor.exe` | 關卡（樓層地圖）與事件編輯器合成的 Windows 程式，使用本 repo 的 `assets\data` |
 | `WebEditors.cmd` | `..\tools\web_editors\serve.cmd` | 關卡（樓層地圖）與事件編輯器，在瀏覽器中使用 |

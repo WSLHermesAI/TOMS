@@ -1,0 +1,17 @@
+{
+  "eventId": "ev_common_rescue_lost_soldier_v2",
+  "kind": "rescue",
+  "categories": [],
+  "title": {
+    "zh_TW": "脫隊的士兵",
+    "en": "The Soldier Without a Squad"
+  },
+  "desc": {
+    "zh_TW": "和小隊走散的士兵，請你帶路到樓梯。",
+    "en": "A soldier who lost the squad asks you to lead the way to the stairs."
+  },
+  "text": {
+    "zh_TW": "「我的小隊往上走，我卻走錯了路。」士兵說。「帶我到樓梯，我就欠你一次。」",
+    "en": "\"My squad went up and I went the wrong way,\" the soldier says. \"Get me to the stairs and I'll owe you.\""
+  }
+}

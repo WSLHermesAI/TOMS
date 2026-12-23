@@ -1,6 +1,7 @@
 // chest_book_test.cpp -- chest_book.h: the locked chests' data and rules (Q32), and the shipped data/chests.json with its
-// reveal events (data/events/pool_chests.json): every chest on a plain tile of its floor, its keys real items, one
+// reveal events (data/events/chests/): every chest on a plain tile of its floor, its keys real items, one
 // "monsterDied" event a chest, linked from one monster on that floor. Runs from assets/. Exits 0 on success.
+#include "event_files.h"
 #include "chest_book.h"
 
 #include <json.hpp>
@@ -111,9 +112,12 @@ int main() {
     CHECK(l_iChecked >= 14, "a chest on every fifth floor, F05 to F70: " + std::to_string(l_iChecked));
     // the reveal events: one a chest, "LevelNMonsterBossDiedEvent", trigger "monsterDied", linked from a monster's object on
     // the chest's floor (its stage file's "objects" "x,y" "events"; the owner, 2026-12-18)
-    const nlohmann::json l_jPool = f_ReadJson("data/events/pool_chests.json");
+    toms::cEventFiles l_oEvFiles;
+    CHECK(l_oEvFiles.f_Load("data/events", "data/events/categories.json"), "the event files read");
     std::set<std::string> l_setRevealed;
-    for (const auto& l_jE : l_jPool.value("events", nlohmann::json::array())) {
+    for (const toms::sEventFile& l_oFile : l_oEvFiles.f_All()) {
+        if (l_oFile.m_strFolder != "chests") continue;
+        const nlohmann::json& l_jE = l_oFile.m_jRec;
         const std::string l_strEv = l_jE.value("eventId", std::string());
         const nlohmann::json l_jT = l_jE.value("trigger", nlohmann::json::object());
         CHECK(l_jT.value("on", std::string()) == "monsterDied", l_strEv + ": trigger monsterDied");

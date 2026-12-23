@@ -1,5 +1,5 @@
 {
-  "_comment": "Written by tools/make_chests.py (docs/gameplay/14 §5 Q32). A chest appears when its event (events/pool_chests.json, trigger \"monsterDied\", linked to the boss) runs, and opens with one of its \"keys\" (taken). Gold: its own \"gold\", else the floor number x goldPerFloor.",
+  "_comment": "Written by tools/make_chests.py (docs/gameplay/14 §5 Q32). A chest appears when its event (events/chests/, trigger \"monsterDied\", linked to the boss) runs, and opens with one of its \"keys\" (taken). Gold: its own \"gold\", else the floor number x goldPerFloor.",
   "goldPerFloor": 100,
   "sound": "sfx.wand_hint",
   "levels": [

@@ -48,7 +48,7 @@ Everything except `scene` is optional. The game applies the fields in this order
   "scene": "battle",
   "save": "save.json",
   "stage": "F04",
-  "stairLocks": [ { "floor": "F01", "event": "ev_village_well" } ],
+  "stairLocks": [ { "floor": "F01", "event": "ev_common_whisper_old_song" } ],
   "flags": ["hub.village"],
   "eventsDone": ["ev_elder_north_road"],
   "player": { "x": 3, "y": 5, "hp": 200, "maxhp": 300, "atk": 30, "def": 20, "gold": 500, "exp": 0, "lv": 8,

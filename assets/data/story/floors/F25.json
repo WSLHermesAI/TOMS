@@ -39,9 +39,7 @@
     "ev_common_relic_road_v4",
     "ev_common_cache_wall_v4",
     "ev_common_rescue_lost_soldier_v3",
-    "ev_library_scholar_whisper",
-    "ev_common_trap_rubble_v2",
-    "ev_library_torn_page"
+    "ev_common_trap_rubble_v2"
   ],
   "sideStoryHooks": [],
   "story": {

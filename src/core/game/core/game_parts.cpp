@@ -1,6 +1,7 @@
 // game_parts.cpp -- makes cGame's systems and hands each its data (game_parts.h). The order is the members' order there.
 #include "game_parts.h"
 
+#include "actor_cast.h"
 #include "battle_system.h"
 #include "file_gate.h"
 #include "floor_rules.h"
@@ -14,6 +15,8 @@
 
 sGameParts::sGameParts() = default;
 sGameParts::~sGameParts() = default;
+
+std::unique_ptr<toms::cActorCast> sGameParts::f_MakeCast() { return std::make_unique<toms::cActorCast>(); }
 
 std::unique_ptr<toms::cGameArt> sGameParts::f_MakeArt() {
     return std::make_unique<toms::cGameArt>(toms::cGameArt::sData{m_oSprites, m_upRes, m_oS3, m_oData, m_oItems, m_oSettings});
@@ -32,11 +35,11 @@ std::unique_ptr<toms::cFloorRules> sGameParts::f_MakeFloorRules() {
 }
 
 std::unique_ptr<toms::cBattleSystem> sGameParts::f_MakeBattleSys() {
-    return std::make_unique<toms::cBattleSystem>(toms::cBattleSystem::sData{m_oCs, m_oTuning, m_oCellRules, m_oBView, m_oAttackMoment, m_oMoveRng, m_oPlayRng, m_oScenario, m_oPl, m_oData, m_oBattleTimers, m_oLocale, m_oSettings, m_oArena, m_oProgress, m_oGear, m_setTutorialSeen, m_bBattleLogToStderr, m_oAudio, m_oCombat, m_oMenuState, m_oMeta, m_oSt, m_oFloorRules, m_vNotifications, m_mapEntityStatus, m_oWeaponLevels, m_oTower, m_oItems, m_strCurStage, m_oGauntlet, m_oBus, m_oRun, m_mapMissionTrackers, m_oTravel, m_oGate, m_pRen, m_spBattleFxFile, m_oSpecialMoves, m_upRes, m_oBattle, m_oTimers, m_oShakeRng, m_oArt, m_oTitle, m_spBackdrop, m_oSprites, m_oTouchSettings, m_vDebugSymbolPoints, m_vDebugSymbolTimesMs, m_iFxGpuThresholdOverride});
+    return std::make_unique<toms::cBattleSystem>(toms::cBattleSystem::sData{m_oCs, m_oTuning, m_oCellRules, m_oBView, m_oAttackMoment, m_oMoveRng, m_oPlayRng, m_oScenario, m_oPl, m_oData, m_oBattleTimers, m_oLocale, m_oSettings, m_oArena, m_oProgress, m_oGear, m_setTutorialSeen, m_bBattleLogToStderr, m_oAudio, m_oCombat, m_oMenuState, m_oMeta, m_oSt, m_oFloorRules, m_vNotifications, m_mapEntityStatus, m_oWeaponLevels, m_oTower, m_oItems, m_strCurStage, m_oGauntlet, m_oBus, m_oRun, m_mapMissionTrackers, m_oTravel, m_oGate, m_pRen, m_spBattleFxFile, m_oSpecialMoves, m_upRes, m_oBattle, m_oTimers, m_oShakeRng, m_oArt, m_oCast, m_oTitle, m_spBackdrop, m_oSprites, m_oTouchSettings, m_vDebugSymbolPoints, m_vDebugSymbolTimesMs, m_iFxGpuThresholdOverride});
 }
 
 std::unique_ptr<toms::cWalkView3D> sGameParts::f_MakeWalkView() {
-    return std::make_unique<toms::cWalkView3D>(toms::cWalkView3D::sData{m_oSt, m_oArt, m_pRen, m_oMover, m_oFloorRules, m_oS3, m_oWalk, m_oData, m_oMiniMap, m_oGameplayDebug, m_oAudio, m_oFpPad, m_oOverlays, m_oGate, m_oSettings, m_oLocale, m_bPhone, m_oTitle, m_iHideMask, m_oCs, m_oDlg, m_oPl, m_fWalk3DTile, m_oFloor, m_oGear, m_oBView, m_mapFogSeen, m_mapFogSeenWidth, m_mapWalked, m_mapWalkedWidth, m_oSave, m_bPerfShown, m_oScenario});
+    return std::make_unique<toms::cWalkView3D>(toms::cWalkView3D::sData{m_oSt, m_oArt, m_pRen, m_oMover, m_oFloorRules, m_oS3, m_oWalk, m_oData, m_oMiniMap, m_oGameplayDebug, m_oAudio, m_oFpPad, m_oOverlays, m_oGate, m_oSettings, m_oLocale, m_bPhone, m_oTitle, m_iHideMask, m_oCs, m_oDlg, m_oPl, m_fWalk3DTile, m_oFloor, m_oGear, m_oBView, m_mapFogSeen, m_mapFogSeenWidth, m_mapWalked, m_mapWalkedWidth, m_oSave, m_bPerfShown, m_oScenario, m_oCast});
 }
 
 std::unique_ptr<toms::cStorySystem> sGameParts::f_MakeStory() {
