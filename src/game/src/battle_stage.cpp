@@ -40,7 +40,7 @@ glm::vec3 f_Vec3(const nlohmann::json& l_jA, const glm::vec3& l_v3Default) {
 
 namespace {
 
-// The prefiltered sky on disk (<save folder>/cache/sky_<hash>.env): prefiltering takes 0.7 s (8 s in a Debug build), so
+// The prefiltered sky on disk (<save folder>/cache/sky_<hash>.env): prefiltering takes 0.2-0.4 s (src/game/pictures), so
 // it is done once per sky file and settings. Contents: "TOMSENV1", face size, mip count, the 9 SH colours, then each
 // face of each mip as RGBA16F (Environment::m_vHalfFaces). A file that does not match is simply made again.
 std::string f_SkyCachePath(const std::string& l_strHdr, int l_iFaceSize, int l_iSamples) {
@@ -177,6 +177,9 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
     if (!l_jRow.value(toms::field::g_pszShadow, std::string()).empty() && !(l_oL.m_spShadow = l_fnModel(l_jRow[toms::field::g_pszShadow].get<std::string>()))) return l_spL;
     // a floor walked in 3D (docs/gameplay/24): its walls and ground made here from its wall rows (floor_mesh.h)
     auto l_fnFloor = [&](const nlohmann::json& l_jF) -> std::shared_ptr<sModel> {
+        const std::string l_strFloorKey = "floor:" + l_jF.dump();
+        const auto l_itSame = l_oL.m_mapModels.find(l_strFloorKey);
+        if (l_itSame != l_oL.m_mapModels.end()) return l_itSame->second;   // two pieces alike (the town's roads): one model, put twice
         std::vector<std::string> l_vWalls;
         for (const auto& l_jRowS : l_jF.value(toms::field::g_pszWalls, nlohmann::json::array())) if (l_jRowS.is_string()) l_vWalls.push_back(l_jRowS.get<std::string>());
         const bool l_bInstanced = l_jF.value(toms::field::g_pszInstancedWalls, false);   // (docs/gameplay/24 §8.2)
@@ -204,7 +207,7 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
                 if (l_iN >= 0) l_spM->m_oModel.m_vNodes[(size_t)l_iN].m_vInstances.push_back(l_oW.m_mat4Place);
             }
         }
-        l_oL.m_mapModels["floor:" + l_jF.dump()] = l_spM;
+        l_oL.m_mapModels[l_strFloorKey] = l_spM;
         return l_spM;
     };
     for (const auto& l_jP : l_jRow.value(toms::field::g_pszProps, nlohmann::json::array())) {

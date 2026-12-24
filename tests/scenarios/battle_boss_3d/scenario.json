@@ -1,0 +1,25 @@
+{
+  "_comment": "A boss as a 3D fighter with a weapon of its own (docs/engine/29_3D_HERO.md §10; assets/data/actors3d.json \"boss_...\"): the Thornveil Knight with its spear, through its introduction. The test fails when it or the hero is 2D, or they do not look at each other.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "player": {
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "enemy": "thornveil",
+    "hp": 9999,
+    "atk_interval_ms": 60000
+  },
+  "test": {
+    "frames": 200
+  },
+  "expect": {
+    "actors3d": true,
+    "battleEvents": {
+      "bossIntro": 1
+    }
+  }
+}

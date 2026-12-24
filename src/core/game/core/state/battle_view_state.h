@@ -85,6 +85,8 @@ struct sBattleViewState {
 
     // ---- the battle's background (battle.json "backdrops", by floor; docs/gameplay/17 §19): an .anim, particles over it ----
     std::string m_strBackdropAnim;
+    std::string m_strPaintedClip;            // the painted picture's clip, not read yet: only when no 3D stage takes its place (empty: read, or none)
+    bool m_bStageAsked = false;              // this fight's 3D stage was picked and the host has had a frame to say if it comes
     anim::cAnimPlayer m_oBackdrop;
     std::vector<fx::cEffectInstance> m_vBackdropFx;
     float m_fBackdropW = 1.0f, m_fBackdropH = 1.0f;

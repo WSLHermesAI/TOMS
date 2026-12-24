@@ -531,11 +531,12 @@ def main():
         set_tracks(hero.arm, made, family)
         export(out / (S['clips'] % family + '.glb'), [hero.arm])
     for name, obj in held.items():
-        export(out / ('weapon_%s.glb' % name), [bones, *bones.children] if name == 'bow' else [obj], False)
+        export(out / (S.get('weapon_name', 'weapon_%s') % name + '.glb'), [bones, *bones.children] if name == 'bow' else [obj], False)
     if bow:
         set_tracks(bones, made_bow, 'bow')
         export(out / 'weapon_bow_clips.glb', [bones])
         export(out / 'arrow.glb', arrow_parts(S['weapons']['bow']['arrow']), False)
 
 
-main()
+if __name__ == '__main__':   # (person_blender.py takes the hero's skeleton from here)
+    main()

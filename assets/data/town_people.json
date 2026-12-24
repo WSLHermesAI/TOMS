@@ -1,0 +1,258 @@
+{
+  "_doc": [
+    "town_people: who can live in the 3D town, and how (docs/gameplay/40_TOWN_PEOPLE.md).",
+    "mostOut: at most so many in the streets at a time.",
+    "people: id. place: the village place (hub.json): its unlockFlag brings them home, its talk is what they say when the hero talks to them. name: a line of text. sprite: the atlas's. home: a plot of town.json by its id; of several the first that stands, so they move when their own house is built.",
+    "areas: where they stroll (town.json areas, <plot>.yard, roads, all). work: what they do at an area: motion (look, nod, sway, hop), seconds [least, most], lines said there. A place the town does not have yet is left out.",
+    "aloneUntil: a run flag; before it nobody chats with them.",
+    "speed (metres a second), height (metres), pause (0..1: how likely a walk is broken by a stop on the way), inside [seconds at home], trips [places visited before going home].",
+    "lines: said to themselves now and then. greet: said when the hero comes near. A line: {language: text}, or {text: {..}, flag: only once this run flag is set, until: only before it}.",
+    "chats: two who meet: who [the first to speak, the other]; [] : anyone. Lines by turns.",
+    "gift: once, at the first talk after the rescue: text (what they say) and actions (a dialogue's: story_actions.h). actor: the 3D figure that plays them (actors3d.json); without one, or with 3D off, the sprite.",
+    "requests: one at a time in the whole town, in this order, of somebody home the hero has talked to; the next one after another climb. who, item and count (taken), ask, thanks, actions (the reward)."
+  ],
+  "mostOut": 10,
+  "people": [
+    { "id": "villager", "place": "hub_village", "name": "npc.villager.name", "sprite": "npc_pilgrim", "home": ["elder_house"], "areas": ["square", "elder_house.yard"], "speed": 0.75, "pause": 0.7,
+      "work": [
+        {"area": "square", "motion": "look", "seconds": [6, 14], "lines": [{"zh_TW": "這棵樹還在，村子就還在。", "en": "The village stands as long as we do."}]}
+      ],
+      "lines": [
+        {"zh_TW": "一個一個，都會回來的。", "en": "One by one, they will all come back."},
+        {"zh_TW": "今天的風，沒有煙味了。", "en": "No smoke in the wind today."},
+        {"text": {"zh_TW": "街上又有孩子的聲音了……", "en": "Children in the street again..."}, "flag": "home.children"}
+      ],
+      "greet": [{"zh_TW": "里歐，累了就坐一下。", "en": "Leo, sit a while if you are tired."}] },
+    { "id": "weapon_master", "place": "hub_weapon_master", "name": "npc.old_hero.name", "sprite": "npc_old_hero", "home": ["castle"], "areas": ["training", "square"], "speed": 1.2,
+      "work": [
+        {"area": "training", "motion": "nod", "seconds": [7, 15], "lines": [{"zh_TW": "喝！……再一次！", "en": "Ha! ...Once more!"}, {"zh_TW": "腰要低，手要穩。", "en": "Hips low, hands steady."}]}
+      ],
+      "lines": [
+        {"zh_TW": "刀不磨，人會鈍。", "en": "A blade unsharpened dulls its owner."}
+      ],
+      "greet": [{"zh_TW": "讓我看看你的架式。", "en": "Show me your stance."}] },
+    { "id": "baker", "place": "hub_bakery", "name": "npc.baker.name", "sprite": "npc_baker", "home": ["bakery", "west_house"], "areas": ["square", "roads", "fireside"],
+      "work": [
+        {"area": "bakery.yard", "motion": "sway", "seconds": [6, 14], "lines": [{"zh_TW": "揉、揉、揉……好麵糰！", "en": "Knead, knead... good dough!"}]},
+        {"area": "square", "motion": "hop", "seconds": [4, 8], "lines": [{"zh_TW": "剛出爐的麵包喔！", "en": "Fresh bread, right from the oven!"}]}
+      ],
+      "lines": [
+        {"zh_TW": "麵粉還夠用三天……", "en": "Flour for three more days..."},
+        {"zh_TW": "聞到了嗎？肉桂！", "en": "Smell that? Cinnamon!"},
+        {"text": {"zh_TW": "磨坊又有麵粉了，太好了！", "en": "The mill grinds again, wonderful!"}, "flag": "home.miller"}
+      ],
+      "gift": {"text": {"zh_TW": "麵包師：「里歐！要不是你，我還關在上面呢。這兩份給你帶上塔去，別餓著！」", "en": "Baker: \"Leo! If not for you I would still be locked up there. Take these two along to the tower, and do not go hungry!\""}, "actions": [{"type": "give", "itemId": "potion_red", "count": 2}]},
+      "greet": [{"zh_TW": "里歐！吃飽了沒？", "en": "Leo! Have you eaten?"}] },
+    { "id": "healer", "place": "hub_healer", "name": "npc.healer.name", "sprite": "npc_healer", "home": ["clinic", "west_house"], "areas": ["meadow", "roads"],
+      "work": [
+        {"area": "ferns", "motion": "nod", "seconds": [6, 12], "lines": [{"zh_TW": "這種葉子，退燒最好。", "en": "This leaf is best for a fever."}]},
+        {"area": "clinic.yard", "motion": "look", "seconds": [5, 10], "lines": [{"zh_TW": "下一位？", "en": "Who is next?"}]}
+      ],
+      "lines": [
+        {"zh_TW": "多喝水，少逞強。", "en": "More water, less bravado."}
+      ],
+      "gift": {"text": {"zh_TW": "治療師：「你救了我，這次換我照顧你。藥帶著，別等到受傷才想起來。」", "en": "Healer: \"You saved me, so now I look after you. Carry these, and do not wait until you are hurt.\""}, "actions": [{"type": "give", "itemId": "potion_blue", "count": 2}]},
+      "greet": [{"zh_TW": "別動，我看看傷口。", "en": "Hold still, let me see that wound."}] },
+    { "id": "village_boy", "place": "hub_tobi", "name": "npc.village_boy.name", "sprite": "npc_village_boy", "actor": "folk_village_boy", "home": ["elder_house"], "areas": ["square", "meadow", "roads", "woodpile"], "speed": 1.9, "height": 1.15, "pause": 0.6, "inside": [6, 18], "trips": [4, 8],
+      "work": [
+        {"area": "meadow", "motion": "hop", "seconds": [4, 9], "lines": [{"zh_TW": "嘿！哈！水桶騎士！", "en": "Hey! Ha! The Bucket Knight!"}]},
+        {"area": "woodpile", "motion": "look", "seconds": [3, 7], "lines": [{"zh_TW": "噓……我在躲貓貓。", "en": "Shh... I am hiding."}]}
+      ],
+      "lines": [
+        {"zh_TW": "一、二、三……來抓我呀！", "en": "One, two, three... catch me!"},
+        {"text": {"zh_TW": "米菈姊姊教我揮劍了！", "en": "Mira is teaching me the sword!"}, "flag": "home.mira"}
+      ],
+      "gift": {"text": {"zh_TW": "小托：「里歐！這是我在塔裡撿到的寶物，一直藏在鞋子裡。送你！」", "en": "Tobi: \"Leo! I found this treasure in the tower and kept it in my shoe the whole time. It is yours!\""}, "actions": [{"type": "give", "itemId": "junk_rusty_coin", "count": 2}]},
+      "greet": [{"zh_TW": "里歐！里歐！", "en": "Leo! Leo!"}] },
+    { "id": "chest_peddler", "place": "hub_pip", "name": "npc.chest_peddler.name", "sprite": "npc_peddler", "home": ["shop"], "areas": ["square", "roads", "tower.yard"],
+      "work": [
+        {"area": "square", "motion": "sway", "seconds": [6, 13], "lines": [{"zh_TW": "便宜賣！只收一點手續費！", "en": "Bargains! Only a tiny fee!"}]},
+        {"area": "shop.yard", "motion": "nod", "seconds": [5, 10], "lines": [{"zh_TW": "三個、四個……少了一個？", "en": "Three, four... one missing?"}]}
+      ],
+      "lines": [
+        {"zh_TW": "寶箱會自己長腳嗎？", "en": "Do chests grow legs?"}
+      ],
+      "gift": {"text": {"zh_TW": "皮普：「做生意的從不送錢……就這一次，別跟別人說！」", "en": "Pip: \"A trader never gives money away... just this once. Tell nobody!\""}, "actions": [{"type": "addStat", "stat": "gold", "delta": 30}]},
+      "greet": [{"zh_TW": "今天有好貨喔，老朋友。", "en": "Good stock today, old friend."}] },
+    { "id": "blacksmith", "place": "hub_blacksmith", "name": "npc.blacksmith.name", "sprite": "npc_blacksmith", "actor": "folk_blacksmith", "home": ["smith"], "areas": ["square", "fireside"],
+      "work": [
+        {"area": "smith.yard", "motion": "nod", "seconds": [8, 18], "lines": [{"zh_TW": "鏘！鏘！鏘！", "en": "Clang! Clang! Clang!"}, {"zh_TW": "火再大一點！", "en": "More heat!"}]}
+      ],
+      "lines": [
+        {"zh_TW": "好鐵，會唱歌。", "en": "Good iron sings."}
+      ],
+      "gift": {"text": {"zh_TW": "鐵匠：「我不會說好聽話。這兩塊礦石，打把好刀用。」", "en": "Blacksmith: \"I am no good with fine words. Two pieces of ore. Make a good blade of them.\""}, "actions": [{"type": "give", "itemId": "mat_iron_ore", "count": 2}]},
+      "greet": [{"zh_TW": "武器拿來，我看看。", "en": "Hand me that weapon."}] },
+    { "id": "cartographer", "place": "hub_cartographer", "name": "npc.cartographer.name", "sprite": "npc_cartographer", "home": ["library", "east_house"], "areas": ["roads", "all", "east_edge"],
+      "work": [
+        {"area": "roads", "motion": "nod", "seconds": [5, 10], "lines": [{"zh_TW": "從這裡到城堡……四十二步。", "en": "From here to the castle... forty-two steps."}]},
+        {"area": "east_edge", "motion": "look", "seconds": [5, 10], "lines": [{"zh_TW": "村子又變大了，地圖要重畫。", "en": "The town has grown. I must redraw the map."}]}
+      ],
+      "lines": [
+        {"zh_TW": "北邊是上面。永遠是上面。", "en": "North is up. Always up."}
+      ],
+      "gift": {"text": {"zh_TW": "製圖師：「我把塔裡的路都記下來了，賣地圖的第一筆錢，該分你一半。」", "en": "Cartographer: \"I remembered every way in that tower. Half of the first map I sold is yours.\""}, "actions": [{"type": "addStat", "stat": "gold", "delta": 25}]},
+      "greet": [{"zh_TW": "塔裡的路，你記得住嗎？", "en": "Can you remember the way up there?"}] },
+    { "id": "innkeeper", "place": "hub_inn", "name": "npc.innkeeper.name", "sprite": "npc_innkeeper", "home": ["inn", "west_house"], "areas": ["square", "fireside"],
+      "work": [
+        {"area": "inn.yard", "motion": "sway", "seconds": [6, 14], "lines": [{"zh_TW": "客人要來了，掃乾淨！", "en": "Guests are coming, sweep, sweep!"}]},
+        {"area": "fireside", "motion": "nod", "seconds": [6, 12], "lines": [{"zh_TW": "再加一點鹽……", "en": "A little more salt..."}]}
+      ],
+      "lines": [
+        {"zh_TW": "今晚燉肉，誰要吃？", "en": "Stew tonight, who is hungry?"}
+      ],
+      "gift": {"text": {"zh_TW": "老闆娘：「熱湯裝瓶了，路上喝。回來的時候，房間給你留著。」", "en": "Innkeeper: \"Hot soup, bottled for the road. And a room is kept for when you come back.\""}, "actions": [{"type": "give", "itemId": "potion_blue", "count": 1}]},
+      "greet": [{"zh_TW": "回來啦！床鋪好了。", "en": "Welcome back! Your bed is made."}] },
+    { "id": "scholar", "place": "hub_scholar", "name": "npc.scholar.name", "sprite": "npc_scholar", "home": ["library", "east_house"], "areas": ["square", "meadow"], "speed": 0.85, "pause": 0.7,
+      "work": [
+        {"area": "meadow", "motion": "look", "seconds": [8, 16], "lines": [{"zh_TW": "第三百零七頁……", "en": "Page three hundred and seven..."}]},
+        {"area": "castle.yard", "motion": "nod", "seconds": [5, 10], "lines": [{"zh_TW": "這塊石頭，比王國還老。", "en": "This stone is older than the kingdom."}]}
+      ],
+      "lines": [
+        {"zh_TW": "走路看書？我很擅長。", "en": "Reading while walking? I am good at it."}
+      ],
+      "gift": {"text": {"zh_TW": "學者：「這是我省下來的墨水……不，是魔力藥水。瓶子長得太像了。」", "en": "Scholar: \"This is the ink I saved... no, mana potion. The bottles look far too alike.\""}, "actions": [{"type": "give", "itemId": "potion_mp", "count": 2}]},
+      "greet": [{"zh_TW": "啊，里歐。正好有個問題。", "en": "Ah, Leo. I have a question."}] },
+    { "id": "dwarf", "place": "hub_dwarf", "name": "npc.dwarf.name", "sprite": "npc_dwarf", "home": ["smith"], "areas": ["castle.yard", "fireside"], "height": 1.2, "speed": 0.95,
+      "work": [
+        {"area": "east_edge", "motion": "nod", "seconds": [8, 16], "lines": [{"zh_TW": "地基要挖深一點！", "en": "Dig that footing deeper!"}]},
+        {"area": "smith.yard", "motion": "nod", "seconds": [6, 12], "lines": [{"zh_TW": "這鎚子太輕了。", "en": "This hammer is too light."}]}
+      ],
+      "lines": [
+        {"zh_TW": "太陽……還是有點刺眼。", "en": "The sun... still a bit bright."}
+      ],
+      "gift": {"text": {"zh_TW": "矮人：「矮人欠了情，一定還！拿去，上好的礦！」", "en": "Dwarf: \"A dwarf pays what he owes! Here, the finest ore!\""}, "actions": [{"type": "give", "itemId": "mat_iron_ore", "count": 2}]},
+      "greet": [{"zh_TW": "喲，高個子。", "en": "Oi, tall one."}] },
+    { "id": "archer_scout", "place": "hub_archer", "name": "npc.archer_scout.name", "sprite": "npc_archer_scout", "home": ["castle"], "areas": ["tower.yard", "all", "roads"], "speed": 1.4,
+      "work": [
+        {"area": "tower.yard", "motion": "look", "seconds": [7, 14], "lines": [{"zh_TW": "塔上……有東西在動。", "en": "Something moves up on the tower."}]},
+        {"area": "training", "motion": "nod", "seconds": [5, 10], "lines": [{"zh_TW": "靶心。又是靶心。", "en": "Bullseye. Again."}]}
+      ],
+      "lines": [
+        {"zh_TW": "今晚我守夜。", "en": "I take the watch tonight."}
+      ],
+      "gift": {"text": {"zh_TW": "斥候：「備用的弓弦，我自己搓的。斷過一次你就知道它多重要。」", "en": "Scout: \"A spare bowstring, I twisted it myself. Snap one once and you know what it is worth.\""}, "actions": [{"type": "give", "itemId": "mat_bowstring", "count": 1}]},
+      "greet": [{"zh_TW": "路上安靜。你可以放心。", "en": "The road is quiet. Rest easy."}] },
+    { "id": "miller", "place": "hub_square", "name": "npc.miller.name", "sprite": "npc_miller", "home": ["mill", "west_house"], "areas": ["square", "roads"],
+      "work": [
+        {"area": "mill.yard", "motion": "nod", "seconds": [7, 14], "lines": [{"zh_TW": "嘿咻！又一袋！", "en": "Heave! Another sack!"}]}
+      ],
+      "lines": [
+        {"zh_TW": "風好，磨得快。", "en": "Good wind, quick milling."}
+      ],
+      "gift": {"text": {"zh_TW": "磨坊主：「水車又轉了！第一袋麵粉做的餅，當然是你的。」", "en": "Miller: \"The wheel turns again! The first flour of it became these, and of course they are yours.\""}, "actions": [{"type": "give", "itemId": "potion_red", "count": 2}]},
+      "greet": [{"zh_TW": "要麵粉嗎？管夠！", "en": "Need flour? Plenty here!"}] },
+    { "id": "weaver", "place": "hub_square", "name": "npc.weaver.name", "sprite": "npc_weaver", "home": ["weavers", "east_house"], "areas": ["square", "meadow"],
+      "work": [
+        {"area": "drying_lines", "motion": "sway", "seconds": [7, 14], "lines": [{"zh_TW": "曬乾了，就能染色了。", "en": "Once dry, I can dye it."}]}
+      ],
+      "lines": [
+        {"zh_TW": "藍色配金色，好看。", "en": "Blue goes with gold."},
+        {"text": {"zh_TW": "新的村旗，就快好了。", "en": "The new village flag is nearly done."}, "flag": "home.parents"}
+      ],
+      "gift": {"text": {"zh_TW": "織布女：「我把最結實的線留給你。在塔裡，一根線也能救命。」", "en": "Weaver: \"I kept the strongest thread for you. Up in the tower even a thread can save you.\""}, "actions": [{"type": "give", "itemId": "mat_bowstring", "count": 1}]},
+      "greet": [{"zh_TW": "你的披風破了，拿來我補。", "en": "Your cloak is torn. Let me mend it."}] },
+    { "id": "fisherman", "place": "hub_square", "name": "npc.fisherman.name", "sprite": "npc_fisherman", "home": ["mill", "east_house"], "areas": ["roads", "fireside"], "speed": 0.9,
+      "work": [
+        {"area": "pond_rocks", "motion": "look", "seconds": [10, 20], "lines": [{"zh_TW": "噓……有魚。", "en": "Shh... a fish."}, {"zh_TW": "那條跑掉的，有這麼大！", "en": "The one that got away was this big!"}]}
+      ],
+      "lines": [
+        {"zh_TW": "網子補好了。", "en": "The net is mended."}
+      ],
+      "gift": {"text": {"zh_TW": "漁夫：「今天的第一條魚燉了湯，涼了也好喝。」", "en": "Fisherman: \"The first fish of the day went into this soup. It is good cold, too.\""}, "actions": [{"type": "give", "itemId": "potion_blue", "count": 1}]},
+      "greet": [{"zh_TW": "要不要一起釣魚？", "en": "Care to fish with me?"}] },
+    { "id": "tailor", "place": "hub_square", "name": "npc.tailor.name", "sprite": "npc_tailor", "home": ["weavers", "east_house"], "areas": ["square", "castle.yard"],
+      "work": [
+        {"area": "square", "motion": "nod", "seconds": [5, 11], "lines": [{"zh_TW": "肩寬……袖長……嗯嗯。", "en": "Shoulders... sleeves... mm-hm."}]}
+      ],
+      "lines": [
+        {"zh_TW": "誰的釦子掉了？", "en": "Whose button is this?"}
+      ],
+      "gift": {"text": {"zh_TW": "裁縫：「你那件外套的口袋破了，我補好了，還放了點東西進去。」", "en": "Tailor: \"The pocket of your coat had a hole. I mended it, and put a little something in.\""}, "actions": [{"type": "addStat", "stat": "gold", "delta": 30}]},
+      "greet": [{"zh_TW": "站直！我量一下。", "en": "Stand straight! Let me measure."}] },
+    { "id": "mira", "place": "hub_mira", "name": "npc.mira.name", "sprite": "npc_hunter", "home": ["castle"], "areas": ["square", "roads"], "speed": 1.5,
+      "work": [
+        {"area": "training", "motion": "nod", "seconds": [7, 14], "lines": [{"zh_TW": "一！二！再來！", "en": "One! Two! Again!"}]},
+        {"area": "meadow", "motion": "hop", "seconds": [5, 9], "lines": [{"zh_TW": "跟上，水桶騎士！", "en": "Keep up, Bucket Knight!"}]}
+      ],
+      "lines": [
+        {"zh_TW": "哥哥又寫信來了……", "en": "Another letter from my brother..."}
+      ],
+      "gift": {"text": {"zh_TW": "米菈：「我不喜歡欠人。這根羽毛很難找，收好。」", "en": "Mira: \"I do not like to owe anyone. This feather was hard to find. Keep it safe.\""}, "actions": [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}]},
+      "greet": [{"zh_TW": "里歐，來比一場！", "en": "Leo, spar with me!"}] },
+    { "id": "bran", "place": "hub_bran", "name": "npc.bran.name", "sprite": "npc_lumberjack", "aloneUntil": "home.parents", "home": ["west_house"], "areas": ["east_edge", "woodpile"], "speed": 0.95, "pause": 0.6,
+      "work": [
+        {"area": "woodpile", "motion": "nod", "seconds": [8, 16], "lines": [{"zh_TW": "……一間一間來。", "en": "...One house at a time."}]},
+        {"area": "east_edge", "motion": "nod", "seconds": [8, 16], "lines": [{"zh_TW": "……釘子。還要釘子。", "en": "...Nails. More nails."}]}
+      ],
+      "lines": [
+        {"zh_TW": "……", "en": "..."}
+      ],
+      "gift": {"text": {"zh_TW": "布蘭：「嗯。這個，給你。……謝了。」", "en": "Bran: \"Hm. This. For you. ...Thanks.\""}, "actions": [{"type": "give", "itemId": "mat_iron_ore", "count": 2}]},
+      "greet": [{"zh_TW": "……早。", "en": "...Morning."}] },
+    { "id": "farmer", "place": "hub_home", "name": "npc.farmer.name", "sprite": "npc_farmer", "home": ["family", "west_house"], "areas": ["square", "fireside"],
+      "work": [
+        {"area": "field", "motion": "nod", "seconds": [8, 16], "lines": [{"zh_TW": "今年會有好收成。", "en": "A good harvest this year."}]}
+      ],
+      "lines": [
+        {"zh_TW": "能曬太陽，真好。", "en": "It is good to feel the sun."}
+      ],
+      "gift": {"text": {"zh_TW": "爸爸：「這是爸爸存了好久的，本來要給你過生日。現在給你，剛剛好。」", "en": "Dad: \"I saved this for a long time. It was for your birthday. Now is just as good a day.\""}, "actions": [{"type": "addStat", "stat": "gold", "delta": 50}]},
+      "greet": [{"zh_TW": "兒子，回來啦。", "en": "Welcome home, son."}] },
+    { "id": "farmer_wife", "place": "hub_home", "name": "npc.farmer_wife.name", "sprite": "npc_farmer_wife", "home": ["family", "west_house"], "areas": ["square", "meadow"],
+      "work": [
+        {"area": "fireside", "motion": "sway", "seconds": [7, 14], "lines": [{"zh_TW": "燉肉要慢慢煮。", "en": "A stew takes its time."}]},
+        {"area": "family.yard", "motion": "sway", "seconds": [5, 10], "lines": [{"zh_TW": "門口要乾乾淨淨。", "en": "A clean doorstep."}]}
+      ],
+      "lines": [
+        {"zh_TW": "里歐有沒有好好吃飯呢？", "en": "I wonder if Leo eats properly."}
+      ],
+      "gift": {"text": {"zh_TW": "媽媽：「你小時候一咳嗽，我就煮這個。帶著，媽媽才放心。」", "en": "Mom: \"I made this whenever you had a cough. Take it along, so I can stop worrying.\""}, "actions": [{"type": "give", "itemId": "potion_blue", "count": 3}]},
+      "greet": [{"zh_TW": "里歐！你又瘦了！", "en": "Leo! You are thinner again!"}] },
+    { "id": "children", "place": "hub_children", "name": "npc.children.name", "sprite": "npc_village_girl", "home": ["family", "elder_house"], "areas": ["square", "meadow", "roads"], "speed": 1.8, "height": 1.05, "pause": 0.6, "inside": [6, 18], "trips": [4, 8],
+      "work": [
+        {"area": "meadow", "motion": "hop", "seconds": [4, 9], "lines": [{"zh_TW": "抓到你了！", "en": "Got you!"}]},
+        {"area": "pond_rocks", "motion": "hop", "seconds": [4, 8], "lines": [{"zh_TW": "青蛙！有青蛙！", "en": "A frog! A frog!"}]}
+      ],
+      "lines": [
+        {"zh_TW": "天空好大喔！", "en": "The sky is so big!"}
+      ],
+      "gift": {"text": {"zh_TW": "孩子們：「里歐哥哥！這是我們一起找到的，全部都給你！」", "en": "Children: \"Leo! We found these together, and you get all of them!\""}, "actions": [{"type": "give", "itemId": "junk_rusty_coin", "count": 3}]},
+      "greet": [{"zh_TW": "是救我們的大哥哥！", "en": "It is the one who saved us!"}] }
+  ],
+  "chats": [
+    { "who": ["baker", "innkeeper"], "lines": [{"zh_TW": "今晚要幾條麵包？", "en": "How many loaves tonight?"}, {"zh_TW": "十條！客滿了！", "en": "Ten! We are full!"}, {"zh_TW": "那我要早點生火。", "en": "Then I light the oven early."}] },
+    { "who": ["blacksmith", "dwarf"], "lines": [{"zh_TW": "你敲太重了。", "en": "You strike too hard."}, {"zh_TW": "是你敲太輕了。", "en": "You strike too soft."}, {"zh_TW": "……喝一杯？", "en": "...A drink?"}, {"zh_TW": "喝一杯。", "en": "A drink."}] },
+    { "who": ["healer", "village_boy"], "lines": [{"zh_TW": "膝蓋又破了？", "en": "Your knee again?"}, {"zh_TW": "這是騎士的傷！", "en": "It is a knight's wound!"}] },
+    { "who": ["mira", "village_boy"], "lines": [{"zh_TW": "劍要舉高！", "en": "Sword up high!"}, {"zh_TW": "是！米菈老師！", "en": "Yes, teacher Mira!"}] },
+    { "who": ["cartographer", "archer_scout"], "lines": [{"zh_TW": "北邊有新的路嗎？", "en": "Any new path up north?"}, {"zh_TW": "有。畫細一點。", "en": "There is. Draw it thin."}] },
+    { "who": ["scholar", "villager"], "lines": [{"zh_TW": "長老，村子有多老？", "en": "Elder, how old is this village?"}, {"zh_TW": "比我的鬍子還老。", "en": "Older than my beard."}] },
+    { "who": ["chest_peddler", "tailor"], "lines": [{"zh_TW": "這塊布，算你便宜！", "en": "This cloth, a bargain!"}, {"zh_TW": "那是我昨天賣你的。", "en": "I sold it to you yesterday."}] },
+    { "who": ["miller", "baker"], "lines": [{"zh_TW": "三袋麵粉，放門口了。", "en": "Three sacks, at your door."}, {"zh_TW": "你救了我的早上！", "en": "You saved my morning!"}] },
+    { "who": ["weaver", "tailor"], "lines": [{"zh_TW": "你要的藍布。", "en": "The blue cloth you wanted."}, {"zh_TW": "完美。村旗就用它。", "en": "Perfect. It is for the flag."}] },
+    { "who": ["farmer", "farmer_wife"], "lines": [{"zh_TW": "里歐長高了。", "en": "Leo has grown."}, {"zh_TW": "跟你年輕時一樣。", "en": "Just like you, back then."}] },
+    { "who": ["farmer_wife", "bran"], "lines": [{"zh_TW": "……門口有燉肉。", "en": "...There is stew at your door."}, {"zh_TW": "……謝謝。", "en": "...Thank you."}] },
+    { "who": ["children", "village_boy"], "lines": [{"zh_TW": "來玩躲貓貓！", "en": "Let us play hide and seek!"}, {"zh_TW": "你當鬼！", "en": "You are it!"}] },
+    { "who": ["weapon_master", "mira"], "lines": [{"zh_TW": "腳步太急。", "en": "Your feet rush."}, {"zh_TW": "再來一次！", "en": "Once more!"}] },
+    { "who": ["fisherman", "innkeeper"], "lines": [{"zh_TW": "今天釣到三條。", "en": "Three fish today."}, {"zh_TW": "全給我！晚上加菜。", "en": "All for me! A feast tonight."}] },
+    { "who": [], "lines": [{"zh_TW": "今天天氣真好。", "en": "Lovely day."}, {"zh_TW": "是啊，好久沒這樣了。", "en": "It is. It has been so long."}] },
+    { "who": [], "lines": [{"zh_TW": "聽說里歐又上塔了。", "en": "I hear Leo climbed again."}, {"zh_TW": "那孩子，真了不起。", "en": "That one is something."}] },
+    { "who": [], "lines": [{"zh_TW": "早安！", "en": "Good day!"}, {"zh_TW": "早安！", "en": "Good day!"}] }
+  ],
+  "requests": [
+    {"id": "oven_door", "who": "baker", "item": "junk_slime_gel", "count": 2, "ask": {"zh_TW": "麵包師：「烤爐的門一開就吱吱叫，全村都被吵醒。塔裡的史萊姆黏液拿來上油最好，幫我帶兩份回來好嗎？」", "en": "Baker: \"My oven door squeals so loud it wakes the whole village. Slime gel from the tower is the best grease there is. Could you bring me two?\""}, "thanks": {"zh_TW": "麵包師：「聽！一點聲音都沒有！來，剛出爐的，還有一點心意。」", "en": "Baker: \"Listen! Not a sound! Here, fresh from the oven, and a little extra.\""}, "actions": [{"type": "give", "itemId": "potion_red", "count": 2}, {"type": "addStat", "stat": "gold", "delta": 20}]},
+    {"id": "kite", "who": "village_boy", "item": "junk_bat_wing", "count": 2, "ask": {"zh_TW": "小托：「我要做一個飛得比塔還高的風箏！可是布太重了……里歐，可以幫我找兩片蝙蝠翼嗎？」", "en": "Tobi: \"I am building a kite that flies higher than the tower! But cloth is too heavy... Leo, can you find me two bat wings?\""}, "thanks": {"zh_TW": "小托：「哇！真的好輕！這顆亮亮的石頭跟你換！」", "en": "Tobi: \"Wow, they weigh nothing! You get my shiny stone for them!\""}, "actions": [{"type": "give", "itemId": "potion_str", "count": 1}]},
+    {"id": "plaster", "who": "healer", "item": "junk_bone", "count": 3, "ask": {"zh_TW": "治療師：「回來的人身上都有舊傷。獸骨磨成粉，能做很好的藥膏。塔裡的怪物會掉，幫我帶三根好嗎？」", "en": "Healer: \"Everyone who came back carries old wounds. Ground bone makes a fine plaster, and the monsters in the tower drop it. Would you bring me three?\""}, "thanks": {"zh_TW": "治療師：「這樣就夠了，大家今晚能睡個好覺。這是給你的。」", "en": "Healer: \"That is enough. They will all sleep well tonight. And these are for you.\""}, "actions": [{"type": "give", "itemId": "potion_blue", "count": 2}]},
+    {"id": "old_coins", "who": "chest_peddler", "item": "junk_rusty_coin", "count": 3, "ask": {"zh_TW": "皮普：「生鏽銅幣？在別人眼裡是垃圾，在我眼裡是古董！三枚，價錢包你滿意。」", "en": "Pip: \"Rusty coins? Junk to others, antiques to me! Three of them, and you will like my price.\""}, "thanks": {"zh_TW": "皮普：「漂亮！這枚還是國王的側臉呢。說好的錢，一毛不少。」", "en": "Pip: \"Beautiful! This one still has the king's face on it. Your money, as promised, to the last coin.\""}, "actions": [{"type": "addStat", "stat": "gold", "delta": 70}]},
+    {"id": "first_blade", "who": "blacksmith", "item": "mat_iron_ore", "count": 3, "ask": {"zh_TW": "鐵匠：「爐子熱了，礦卻沒了。帶三塊鐵礦石來，我讓你看看什麼叫好鋼。」", "en": "Blacksmith: \"The forge is hot and I am out of ore. Bring me three pieces of iron ore and I will show you what good steel is.\""}, "thanks": {"zh_TW": "鐵匠：「看好了……成了！這塊鋼錠歸你。」", "en": "Blacksmith: \"Watch closely... done! This ingot is yours.\""}, "actions": [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}]},
+    {"id": "quill", "who": "cartographer", "item": "mat_eagle_feather", "count": 1, "ask": {"zh_TW": "製圖師：「細線要用鷹羽才畫得出來。你在塔裡要是見到一根，千萬別踩到它！」", "en": "Cartographer: \"Only an eagle feather draws a line that fine. If you see one in the tower, please do not step on it!\""}, "thanks": {"zh_TW": "製圖師：「太完美了！第一條線，就畫你走過的路。」", "en": "Cartographer: \"Perfect! The first line I draw will be the way you walked.\""}, "actions": [{"type": "addStat", "stat": "gold", "delta": 150}]},
+    {"id": "roof", "who": "innkeeper", "item": "junk_slime_gel", "count": 2, "ask": {"zh_TW": "老闆娘：「屋頂在漏水，客人撐著傘吃飯。兩份史萊姆黏液就能補好，拜託你了。」", "en": "Innkeeper: \"The roof leaks and my guests eat under umbrellas. Two slime gels would seal it. Please?\""}, "thanks": {"zh_TW": "老闆娘：「下雨也不怕了！帶上這個，你的那一份。」", "en": "Innkeeper: \"Let it rain! Here, your share.\""}, "actions": [{"type": "give", "itemId": "potion_blue", "count": 2}]},
+    {"id": "lamp", "who": "scholar", "item": "mat_mana_shard", "count": 2, "ask": {"zh_TW": "學者：「燈油太貴，天黑就不能讀書。兩塊魔力碎片，能讓一盞燈亮上十年，你信不信？」", "en": "Scholar: \"Lamp oil is dear, and I cannot read after dark. Two mana shards would light a lamp for ten years. Do you believe me?\""}, "thanks": {"zh_TW": "學者：「亮了！……已經這麼晚了嗎？這些給你，我要讀書了。」", "en": "Scholar: \"It shines! ...Is it this late already? These are for you. I have reading to do.\""}, "actions": [{"type": "give", "itemId": "potion_mp", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 30}]},
+    {"id": "dwarf_oven", "who": "dwarf", "item": "mat_iron_ore", "count": 4, "ask": {"zh_TW": "矮人：「我要在村子裡蓋一座矮人的熔爐！先來四塊鐵礦石，剩下的我自己來！」", "en": "Dwarf: \"I will build a dwarven furnace in this village! Four pieces of iron ore to begin with, I do the rest!\""}, "thanks": {"zh_TW": "矮人：「哈！聽這火聲！第一塊鋼給你，矮人說話算話！」", "en": "Dwarf: \"Ha! Hear that fire! The first steel goes to you. A dwarf keeps his word!\""}, "actions": [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "gold", "delta": 40}]},
+    {"id": "archery", "who": "archer_scout", "item": "mat_bowstring", "count": 2, "ask": {"zh_TW": "斥候：「村裡的孩子說想學射箭。弓我會做，弦不夠。能帶兩條弓弦回來嗎？」", "en": "Scout: \"The children want to learn archery. The bows I can make, but I am short of strings. Could you bring two?\""}, "thanks": {"zh_TW": "斥候：「他們今天就能開始了。這根羽毛，本來要留著做最好的那支箭。」", "en": "Scout: \"They can start today. This feather was meant for my best arrow.\""}, "actions": [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}]},
+    {"id": "rain_cloth", "who": "weaver", "item": "junk_bat_wing", "count": 2, "ask": {"zh_TW": "織布女：「我在想……把蝙蝠翼織進布裡，雨是不是就透不過來了？幫我帶兩片來試試！」", "en": "Weaver: \"I have been wondering... with bat wing woven in, would cloth keep out the rain? Bring me two and we will see!\""}, "thanks": {"zh_TW": "織布女：「真的不透水！大家都搶著要，這是你的一份。」", "en": "Weaver: \"It really keeps the water out! Everyone wants some. This is your part of the price.\""}, "actions": [{"type": "addStat", "stat": "gold", "delta": 60}]},
+    {"id": "net", "who": "fisherman", "item": "mat_bowstring", "count": 2, "ask": {"zh_TW": "漁夫：「有條大魚，扯破了我三張網。弓弦編的網牠總扯不破了吧？兩條就好。」", "en": "Fisherman: \"There is a big one that tore three of my nets. Let it try a net of bowstring! Two will do.\""}, "thanks": {"zh_TW": "漁夫：「抓到了！牠有這——麼大！魚湯先給你。」", "en": "Fisherman: \"Caught it! It was THIS big! The first of the soup is yours.\""}, "actions": [{"type": "give", "itemId": "potion_blue", "count": 3}]},
+    {"id": "one_arrow", "who": "mira", "item": "mat_eagle_feather", "count": 1, "ask": {"zh_TW": "米菈：「我在做一支箭，只差一根鷹羽。……不急。不過，你要是看到了，就想起我。」", "en": "Mira: \"I am making one arrow, and it lacks an eagle feather. ...No hurry. But if you see one, think of me.\""}, "thanks": {"zh_TW": "米菈：「它會飛得很直。這個給你，是我在高處撿到的。」", "en": "Mira: \"It will fly straight. This is for you. I found it high up.\""}, "actions": [{"type": "give", "itemId": "mat_star_dust", "count": 1}]},
+    {"id": "play_shop", "who": "children", "item": "junk_rusty_coin", "count": 4, "ask": {"zh_TW": "孩子們：「我們在玩開店！可是沒有錢找……里歐哥哥，可以給我們四枚生鏽銅幣嗎？」", "en": "Children: \"We are playing shop, but we have no change... Leo, can we have four rusty coins?\""}, "thanks": {"zh_TW": "孩子們：「謝謝光臨！這是您買的石頭，歡迎再來！」", "en": "Children: \"Thank you for shopping with us! Here is the stone you bought, please come again!\""}, "actions": [{"type": "give", "itemId": "potion_def", "count": 1}]}
+  ]
+}

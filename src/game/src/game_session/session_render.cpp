@@ -106,15 +106,15 @@ void cGameSession::f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uD
     // the next scene still on its way (the floor's model, the battle's stage): after a moment, the loading circle
     l_oG.f_SetSceneLoading(l_oWalk.m_bComing || l_oBattle.m_bComing, l_iDtMs);
     m_pRenderer->f_SetSceneViews(cTitleScene::m_u16FirstView, l_bScene ? m_upTitleScene->f_ViewCount()
-                                 : l_oBattle.m_bShown ? m_upBattleStage->f_ViewCount() : l_oWalk.m_bShown ? m_upWalkStage->f_ViewCount() : 0);
+                                 : l_oBattle.m_bShown ? m_upBattleStage->f_ViewCount() : l_oWalk.m_bShown ? l_oWalk.m_pStage->f_ViewCount() : 0);
     if (m_upUi) m_upUi->f_SetTitleScene(l_bScene);
     l_oG.f_Draw();   // the world -> BgfxRenderer::end(): views kViewClear + kViewGame
     {
         toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageSprites);
         if (l_oBattle.m_bShown) m_upBattleStage->f_DrawFigures(m_pRenderer->f_WorldModels());   // the 3D fighters
-        if (l_oWalk.m_bShown) m_upWalkStage->f_DrawFigures(m_pRenderer->f_WorldModels());
+        if (l_oWalk.m_bShown) l_oWalk.m_pStage->f_DrawFigures(m_pRenderer->f_WorldModels());
         if (l_oBattle.m_bShown) m_upBattleStage->f_DrawSprites(m_pRenderer->f_WorldGroups());   // the fighters' sprites, in the 3D scene
-        if (l_oWalk.m_bShown) m_upWalkStage->f_DrawSprites(m_pRenderer->f_WorldGroups());       // the map's sprites, standing on the floor
+        if (l_oWalk.m_bShown) l_oWalk.m_pStage->f_DrawSprites(m_pRenderer->f_WorldGroups());       // the map's sprites, standing on the floor
     }
     f_RenderUi(l_iDtMs, l_uDeviceW, l_uDeviceH);   // the UI over it, under ImGui
     if (m_bDebugUi) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderImgui); m_oImgui.f_Render(cBgfxRenderer::m_u16ViewOverlay); }
@@ -200,39 +200,59 @@ cGameSession::sSceneShown cGameSession::f_RenderBattleStage(bool l_bTitleScene, 
     return l_oOut;
 }
 
+// The 3D town made ready while the main screen shows, so it is there when it is opened (docs/gameplay/39 §4.0); a climb
+// started, the title: freed. Not in a scripted run, which waits for its files anyway.
+void cGameSession::f_TownAhead() {
+    cGame& l_oG = *m_upGame;
+    const nlohmann::json& l_jTown = l_oG.f_TownStageAhead();
+    if (l_jTown.is_null()) {
+        if (m_upTownStage) m_upTownStage->f_Shutdown();
+        m_upTownStage.reset();
+        return;
+    }
+    if (l_oG.f_TownShown() || m_bBattle3DWait) return;   // (shown: f_RenderWalkStage loads it)
+    if (!m_upTownStage) m_upTownStage = std::make_unique<cBattleStage>();
+    m_upTownStage->f_Request(l_jTown, l_oG.f_TownStageKey(), m_strAssetDir, false);
+    std::string l_strWhy;
+    if (!m_upTownStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[walk3d] the town cannot load: %s\n", l_strWhy.c_str());
+}
+
 // Walking a floor in 3D (docs/gameplay/24; there is no 2D map): its model made and loaded as soon as the floor is
 // entered, drawn while the walking scene is on the screen (the same views: never with the battle's stage or the
 // title's scene). Scripted runs wait for it (their pictures never depend on the disk's speed).
 cGameSession::sSceneShown cGameSession::f_RenderWalkStage(bool l_bOtherScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     cGame& l_oG = *m_upGame;
+    f_TownAhead();
     sSceneShown l_oOut;
     // (the game keeps the row and its key, made again only when the floor changes: no json made or turned to text a frame)
     static const nlohmann::json l_jNoWalk;
     const bool l_bTitle = m_upTitleScene && l_oG.f_TitleOpen();
     const nlohmann::json& l_jWalk = l_bTitle ? l_jNoWalk : l_oG.f_Walk3DStage();
+    std::unique_ptr<cBattleStage>& l_upStage = l_oG.f_TownShown() ? m_upTownStage : m_upWalkStage;   // (the floor stays loaded behind the town)
     const std::string& l_strWalkKey = l_oG.f_Walk3DStageKey();
     if (!l_jWalk.is_null()) {
-        if (!m_upWalkStage) m_upWalkStage = std::make_unique<cBattleStage>();
+        if (!l_upStage) l_upStage = std::make_unique<cBattleStage>();
         {
             toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
-            m_upWalkStage->f_Request(l_jWalk, l_strWalkKey, m_strAssetDir, m_bBattle3DWait);
+            l_upStage->f_Request(l_jWalk, l_strWalkKey, m_strAssetDir, m_bBattle3DWait);
         }
         std::string l_strWhy;
-        if (!m_upWalkStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[walk3d] the floor cannot load: %s\n", l_strWhy.c_str());
-        if (!l_bOtherScene && l_uDeviceW > 0 && l_uDeviceH > 0 && l_oG.f_WalkSceneShown() && m_upWalkStage->f_ReadyFor(l_strWalkKey)) {
+        if (!l_upStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[walk3d] the floor cannot load: %s\n", l_strWhy.c_str());
+        if (!l_bOtherScene && l_uDeviceW > 0 && l_uDeviceH > 0 && l_oG.f_WalkSceneShown() && l_upStage->f_ReadyFor(l_strWalkKey)) {
             toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageWalk);
             const cGame::sWalk3DCamera l_oWc = l_oG.f_Walk3DCamera(l_iDtMs / 1000.0f);
             const cBattleStage::sCamera l_oCam = f_WalkCamera(l_oG, l_oWc, l_iDtMs, l_uDeviceW, l_uDeviceH);
-            f_CullWalkWalls(*m_upWalkStage, l_oG, l_oWc, l_oCam, l_uDeviceW, l_uDeviceH);
-            const glm::mat4 l_mat4Vp = m_upWalkStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Walk3DShadows());
+            f_CullWalkWalls(*l_upStage, l_oG, l_oWc, l_oCam, l_uDeviceW, l_uDeviceH);
+            const glm::mat4 l_mat4Vp = l_upStage->f_Draw(l_iDtMs / 1000.0f, l_uDeviceW, l_uDeviceH, l_oCam, l_oG.f_Walk3DShadows());
             const sViewFit l_oFit = f_Fit(l_uDeviceW, l_uDeviceH);
             l_oG.f_SetWalk3DView(true, l_mat4Vp, l_oFit.m_v2Device, l_oFit.m_v4Canvas);
             l_oOut.m_bShown = true;
+            l_oOut.m_pStage = l_upStage.get();
         }
     }
     if (!l_oOut.m_bShown) l_oG.f_SetWalk3DView(false, glm::mat4(1.0f), glm::vec2(0.0f), glm::vec4(0.0f));
     l_oOut.m_bComing = !l_bOtherScene && !l_oOut.m_bShown && !l_jWalk.is_null() && l_oG.f_WalkSceneShown() &&
-                       !(m_upWalkStage && m_upWalkStage->f_Failed(l_strWalkKey));
+                       !(l_upStage && l_upStage->f_Failed(l_strWalkKey));
     return l_oOut;
 }
 

@@ -53,7 +53,7 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 
 **`tools/web/file_plan.py`** sorts the files, following `tools/web/web_parts.json`:
 - **never on the web** (`exclude`): the fonts (the browser draws the text), `env/`, the brawler showcase, `VirtualCity.glb`;
-- **may be downloaded** (`downloadable`): `anim/`, `atlas/`, `battle3d/`, `fx/`, `models/`, `music/`, `sfx/`, `stage3d/`;
+- **may be downloaded** (`downloadable`): `actors3d/` (with smaller pictures: `pack_glb.py`, [29](29_3D_HERO.md) §8), `anim/`, `atlas/`, `battle3d/`, `fx/`, `models/`, `music/`, `sfx/`, `stage3d/`;
 - **always in the core** (`core`): the map's atlas (`atlas/game`, every map icon, Q149), `atlas/fx`, the clips the
   game loads at start;
 - everything else is in the core: the data, `resources.json`, the UI documents and their pictures, the art styles.
@@ -65,8 +65,8 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 | `walk` | `stage3d.json` without its looks, the stage music | every floor |
 | `fight` | what `battle.json`, `special_moves.json`, `moves.json`, `weapon_play.json`, `combat.json` and the `monster` look name; `fx/battle.particle`, `anim/monster_battle.anim`; the sounds the battle code names (`fightSources`) | every floor (Q150) and every battle |
 | `look/<name>` | `stage3d/looks/<name>/` and its row in `stage3d.json` | the floor whose look it is |
-| `foe/<enemy>` | its entry in `enemies.json`, its look in `looks.json` (following `base`) | a floor with that monster on it, its battle |
-| `gear/<item>` | its entry in `items.json` (a weapon's battle clips) | the weapon the hero wears |
+| `foe/<enemy>` | its entry in `enemies.json`, its look in `looks.json` (following `base`), its 3D fighter in `actors3d.json` ([29](29_3D_HERO.md) §8) | a floor with that monster on it, its battle |
+| `gear/<item>` | its entry in `items.json` (a weapon's battle clips), the 3D hero who holds it (`actors3d.json`: battle and walking) | the weapon the hero wears; another one put on is asked for at once, in the background |
 
 A part is followed through what its files name: a `resources.json` key or a path, an `.anim`'s or `.particle`'s
 `atlases`, an `.atlas`'s pages (served as `.webp`), a `.glb`'s images. **A downloadable file no part reaches stays in the
@@ -130,7 +130,7 @@ next floor's (its first stair up) download in the background** (Q153).
 ### 4.4 A file nobody listed (the safety net)
 
 A read of a listed file before any part asked for it: it is logged (`[download] … was read before it was asked for`),
-downloaded, and the resource that failed is loaded again in place when it arrives (`f_RetryFailed`). A sound is
+downloaded, and the resource that failed is loaded again in place when it arrives (`f_RetryFailed`; the 3D fighters' too). A file on its way is not told to the player as missing. A sound is
 silent that one time. The stream test fails on it (exit 4). Nothing ever makes the frame wait for the network (Q148).
 
 ### 4.5 The debug switches and the save Debug tab

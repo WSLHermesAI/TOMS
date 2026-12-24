@@ -1,0 +1,27 @@
+{
+  "_comment": "A rescued person's thanks (docs/gameplay/40 §6): the first talk with the baker in the 3D town opens with the gift; it is given once (town.gift.baker), as a dialog. Tobi and the blacksmith are 3D figures, the baker is painted (docs/engine/29 §9).",
+  "scene": "main",
+  "actors3d": true,
+  "flags": [
+    "hub.village",
+    "home.baker",
+    "home.village_boy",
+    "home.blacksmith"
+  ],
+  "test": {
+    "frames": 420,
+    "acts": "main_town@5,main_town_view@20,main_town_talk:2@60,dlg_choose:0@330,notice_ok:0@380"
+  },
+  "expect": {
+    "scene": "dialogue",
+    "flags": [
+      "town.gift.baker",
+      "town.met.baker"
+    ],
+    "tower": {
+      "town": "hero",
+      "townPeople": 5,
+      "town3d": 2
+    }
+  }
+}

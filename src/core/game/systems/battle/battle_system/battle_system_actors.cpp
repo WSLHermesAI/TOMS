@@ -14,6 +14,7 @@
 #include "fx_place.h"
 #include "game_content.h"
 #include "game_names.h"
+#include "game_settings.h"
 #include "owned_gear.h"
 #include "particle_fx.h"
 #include "render_iface.h"
@@ -36,7 +37,10 @@ constexpr float g_fBeatStartMs = 120.0f;    // a hit that comes before its clip 
 // ---- who is 3D ----
 
 const toms::sActorDef* toms::cBattleSystem::f_ActorDefOf(int l_iWho) const {
-    if (!f_Battle3DSpritesOn()) return nullptr;
+    return f_Battle3DSpritesOn() ? f_CastDefOf(l_iWho) : nullptr;
+}
+
+const toms::sActorDef* toms::cBattleSystem::f_CastDefOf(int l_iWho) const {
     if (l_iWho < 0) return m_oCast.f_Hero(m_oGear.f_Equipped().m_strWeaponId, false);
     return l_iWho < (int)m_oCs.m_vFoes.size() ? m_oCast.f_Monster(m_oCs.m_vFoes[(size_t)l_iWho].m_oEnemy.m_strId) : nullptr;
 }
@@ -50,6 +54,16 @@ toms::cActor3D* toms::cBattleSystem::f_ActorOf(int l_iWho) const {
 bool toms::cBattleSystem::f_FightersIn3D() const {
     const toms::cActor3D *l_pHero = f_ActorOf(-1), *l_pFoe = f_ActorOf(0);
     return l_pHero && l_pFoe && std::cos(l_pHero->f_Yaw() - l_pFoe->f_Yaw()) < -0.95f;   // (they look opposite ways)
+}
+
+bool toms::cBattleSystem::f_StageSoon() const {
+    if (!m_oBView.m_bBattle3DAllowed || m_oSettings.m_iBattle3D == 2) return false;
+    return !m_oBView.m_bStageAsked || m_oBView.m_bBattle3DOn || m_oBView.m_bBattle3DComing;
+}
+
+bool toms::cBattleSystem::f_ActorSoon(int l_iWho) const {
+    if (m_bNoVisuals || !f_CastDefOf(l_iWho) || !f_StageSoon()) return false;
+    return !m_oBView.m_bBattle3DOn || m_oCast.f_Coming(f_ActorDefOf(l_iWho));
 }
 
 // The view it has is not the one it should have: its 3D files came, 3D was switched on or off, the stage's picture came or went

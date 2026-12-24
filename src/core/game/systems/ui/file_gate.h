@@ -28,6 +28,7 @@ struct sFileGateData {
     sStage& m_oSt;
     std::unique_ptr<toms::res::cResourceManager>& m_upRes;
     toms::cBattleNode& m_oBattle;
+    toms::cActorCast& m_oCast;
     toms::sBattleViewState& m_oBView;
     toms::sTravelState& m_oTravel;
     toms::cLocale& m_oLocale;
@@ -50,6 +51,8 @@ public:
     bool f_UpdateFileGate(int l_iDtMs);
     void f_AfterFilesArrived(bool l_bGateOpened);
     void f_PrefetchNextFloor();
+    void f_AskAhead(const std::vector<std::string>& l_vParts);   // files needed soon: downloaded in the background, nothing waits
+    void f_AskWornWeapon();   // another weapon put on: its files (its 3D hero's too) at once, in the background
     void f_BuildDownloadUi(toms::sUiOverlay& l_oO) const;
     bool f_FileGateEvent(const std::string& l_strName);
     // Settings > Download format (the web, docs/engine/26 §4.6): its rows (none on the desktop), the formats in their
@@ -63,6 +66,9 @@ public:
     bool f_DownloadFormatUsable(int l_iIdx) const;
     void f_ApplyDownloadFormat(int l_iIdx);
     void f_RefreshTitleFormats();
+
+private:
+    std::string m_strWeaponAsked;   // the weapon f_AskWornWeapon asked for last
 
 };
 

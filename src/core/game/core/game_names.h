@@ -301,6 +301,11 @@ inline constexpr const char g_pszStart[] = "start";
 
 // The start of a text key or an id the code builds from a name ("battle.play_hint_" + a play: "battle.play_hint_bow").
 namespace key_prefix {
+inline constexpr const char g_pszHome[]            = "home.";        // a run flag: that villager is home from the tower: "home.baker"
+inline constexpr const char g_pszTownMet[]         = "town.met.";    // a run flag: talked to in the town since then (docs/gameplay/40)
+inline constexpr const char g_pszTownGift[]        = "town.gift.";   // a run flag: that person's gift was given (docs/gameplay/40 §6)
+inline constexpr const char g_pszTownAsk[]         = "town.ask.";    // a run flag: that request was heard
+inline constexpr const char g_pszTownDone[]        = "town.done.";   // a run flag: that request was done
 inline constexpr const char g_pszTowerCleared[] = "tower.cleared.";   // a run flag: that chapter cleared (docs/gameplay/27 §3.2)
 inline constexpr const char g_pszTowerPrologue[] = "tower.prologue";   // a run flag: the start story (the weapon trial) was begun in chapter 1
 inline constexpr const char g_pszBattlePlayHint[]  = "battle.play_hint_";
@@ -321,6 +326,33 @@ inline constexpr const char g_pszChest[]           = "chest:";      // a floor's
 inline constexpr const char g_pszChestRevealed[]   = "chest.revealed.";   // a run flag: that chest has appeared
 inline constexpr const char g_pszChestOpened[]     = "chest.opened.";     // a run flag: that chest was opened (auto-play's target)
 }  // namespace key_prefix
+
+// The town's people (docs/gameplay/40_TOWN_PEOPLE.md): the areas the walk map makes by itself, and how a picture moves at work.
+namespace town_area {
+inline constexpr const char g_pszAll[]   = "all";
+inline constexpr const char g_pszRoads[] = "roads";
+inline constexpr const char g_pszYard[]  = ".yard";    // after a plot's id: the ground at its door
+}  // namespace town_area
+// The pages put before a person's own talk in the 3D town (docs/gameplay/40 §6), and what a talk's choice can ask for.
+namespace town_node {
+inline constexpr const char g_pszGift[]   = "town_gift";
+inline constexpr const char g_pszAsk[]    = "town_ask";
+inline constexpr const char g_pszThanks[] = "town_thanks";
+}  // namespace town_node
+namespace run_flag {
+inline constexpr const char g_pszTownRest[] = "town.rest";   // a request was done: the next one after another climb
+}  // namespace run_flag
+namespace condition_type {
+inline constexpr const char g_pszItemHeld[] = "itemHeld";
+}  // namespace condition_type
+
+namespace town_motion {
+inline constexpr const char g_pszLook[] = "look";      // left, right
+inline constexpr const char g_pszNod[]  = "nod";       // bends down again and again: digging, hammering
+inline constexpr const char g_pszSway[] = "sway";      // from side to side: sweeping, stirring
+inline constexpr const char g_pszHop[]  = "hop";
+inline constexpr const char g_pszTalk[] = "talk";      // a 3D figure's clip only: words over their head
+}  // namespace town_motion
 
 // A monster attack's beat (docs/gameplay/27 §2): what the player answers with, the monster's pose, a way.
 namespace answer {

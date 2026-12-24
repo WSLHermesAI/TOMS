@@ -2,6 +2,8 @@
  "_comment": [
   "The 3D fighters (docs/engine/29_3D_HERO.md §4; src/core/game/systems/actors/actor_book.h lists every field).",
   "Edit it with the actor editor (Editor/ActorEditor.cmd): it plays each clip with its weapon, arrow and effects as the game does.",
+  "folk_...: the town's people (docs/gameplay/40), named by town_people.json; they share the clips of \"folk\", so each is only a model.",
+  "boss_...: the bosses share the clips of \"boss\" the same way; what some hold is a file of its own (_armed: the one with it).",
   "hero: by the weapon worn, the actor in the battle and the one walking the floors; a weapon without one is drawn in 2D."
  ],
  "hero": {
@@ -14,7 +16,26 @@
   "bow": {"battle": "hero_bow", "walk": "hero_bow_walk"},
   "long_bow": {"battle": "hero_bow", "walk": "hero_bow_walk"}
  },
- "monsters": {"thicketoad": "thicketoad"},
+ "monsters": {
+  "thicketoad": "thicketoad",
+  "gearjaw": "boss_gearjaw", "rustjaw_warden": "boss_gearjaw",
+  "thornveil": "boss_thornveil",
+  "hexwhisker": "boss_hexwhisker_armed", "masked_cutpurse": "boss_hexwhisker",
+  "cragmaul": "boss_cragmaul", "usurper_maul": "boss_cragmaul",
+  "hoardmaw": "boss_hoardmaw", "tithemaw": "boss_hoardmaw",
+  "demonlord_vorkath": "boss_vorkath", "vorkath_king": "boss_vorkath",
+  "astrowl": "boss_astrowl", "sanctum_warden": "boss_astrowl",
+  "gravewarden": "boss_gravewarden_armed", "hollow_god": "boss_gravewarden",
+  "chronoknight": "boss_chronoknight_armed", "grey_mask": "boss_chronoknight", "night_mirage": "boss_chronoknight",
+  "glacibear": "boss_glacibear",
+  "sphinxie": "boss_sphinxie", "dune_seer": "boss_sphinxie",
+  "hearthound": "boss_hearthound",
+  "grimoox": "boss_grimoox", "grimoox_warden": "boss_grimoox",
+  "cragtortle": "boss_cragtortle", "buried_colossus": "boss_cragtortle",
+  "fungolem": "boss_fungolem",
+  "hivebear": "boss_hivebear",
+  "golem": "boss_golem", "slime_king": "boss_slime_king", "bat_matron": "boss_bat_matron", "skeleton_scholar_boss": "boss_skeleton_scholar_boss", "wraith_choir": "boss_wraith_choir", "twin_golem": "boss_twin_golem", "traitor_captain": "boss_traitor_captain", "bell_warden": "boss_bell_warden", "inner_qingxiao": "boss_inner_qingxiao"
+ },
  "actors": {
   "hero": {
    "model": "actors3d/hero_battle.glb",
@@ -74,6 +95,58 @@
    "hitMs": {"attack": 320, "attack_lunge": 520, "attack_sweep_low": 420, "attack_sweep_high": 420, "attack_slam": 540, "attack_cast": 620},
    "stepM": {"attack": 1.2, "attack_lunge": 1.8, "attack_sweep_low": 1.4, "attack_sweep_high": 1.4, "attack_slam": 1.6},
    "events": {}
-  }
+  },
+  "boss": {
+   "model": "actors3d/boss_gearjaw.glb",
+   "clips": "actors3d/boss_clips.glb",
+   "scale": 1.0,
+   "fxAt": "aim",
+   "blendMs": 120,
+   "fadeMs": 700,
+   "loops": ["idle", "charge"],
+   "aliases": {"parry": "hurt", "broken": "hurt"},
+   "hitMs": {"attack": 340, "attack_lunge": 520, "attack_sweep_low": 420, "attack_sweep_high": 420, "attack_slam": 540, "attack_cast": 620},
+   "stepM": {"attack": 1.2, "attack_lunge": 1.8, "attack_sweep_low": 1.4, "attack_sweep_high": 1.4, "attack_slam": 1.6}
+  },
+  "boss_gearjaw": {"base": "boss", "model": "actors3d/boss_gearjaw.glb", "scale": 0.489},
+  "boss_thornveil": {"base": "boss", "model": "actors3d/boss_thornveil.glb", "scale": 0.455, "attach": [{"name": "weapon", "model": "actors3d/boss_thornveil_spear.glb", "bone": "hand_r"}]},
+  "boss_hexwhisker": {"base": "boss", "model": "actors3d/boss_hexwhisker.glb", "scale": 0.512},
+  "boss_hexwhisker_armed": {"base": "boss_hexwhisker", "attach": [{"name": "weapon", "model": "actors3d/boss_hexwhisker_staff.glb", "bone": "hand_r"}]},
+  "boss_cragmaul": {"base": "boss", "model": "actors3d/boss_cragmaul.glb", "scale": 0.492},
+  "boss_hoardmaw": {"base": "boss", "model": "actors3d/boss_hoardmaw.glb", "scale": 0.508},
+  "boss_vorkath": {"base": "boss", "model": "actors3d/boss_vorkath.glb", "scale": 0.326},
+  "boss_astrowl": {"base": "boss", "model": "actors3d/boss_astrowl.glb", "scale": 0.531},
+  "boss_gravewarden": {"base": "boss", "model": "actors3d/boss_gravewarden.glb", "scale": 0.560},
+  "boss_gravewarden_armed": {"base": "boss_gravewarden", "attach": [{"name": "weapon", "model": "actors3d/boss_gravewarden_torch.glb", "bone": "hand_r"}]},
+  "boss_chronoknight": {"base": "boss", "model": "actors3d/boss_chronoknight.glb", "scale": 0.519},
+  "boss_chronoknight_armed": {"base": "boss_chronoknight", "attach": [{"name": "weapon", "model": "actors3d/boss_chronoknight_shield.glb", "bone": "hand_l", "at": [0.074, 0, -0.052], "turn": [0, -55, 0]}]},
+  "boss_glacibear": {"base": "boss", "model": "actors3d/boss_glacibear.glb", "scale": 0.558},
+  "boss_sphinxie": {"base": "boss", "model": "actors3d/boss_sphinxie.glb", "scale": 0.502},
+  "boss_hearthound": {"base": "boss", "model": "actors3d/boss_hearthound.glb", "scale": 0.510},
+  "boss_grimoox": {"base": "boss", "model": "actors3d/boss_grimoox.glb", "scale": 0.438},
+  "boss_cragtortle": {"base": "boss", "model": "actors3d/boss_cragtortle.glb", "scale": 0.563},
+  "boss_fungolem": {"base": "boss", "model": "actors3d/boss_fungolem.glb", "scale": 0.487},
+  "boss_golem": {"base": "boss", "model": "actors3d/boss_golem.glb", "scale": 0.532},
+  "boss_slime_king": {"base": "boss", "model": "actors3d/boss_slime_king.glb", "scale": 0.437},
+  "boss_bat_matron": {"base": "boss", "model": "actors3d/boss_bat_matron.glb", "scale": 0.708},
+  "boss_skeleton_scholar_boss": {"base": "boss", "model": "actors3d/boss_skeleton_scholar_boss.glb", "scale": 0.603},
+  "boss_wraith_choir": {"base": "boss", "model": "actors3d/boss_wraith_choir.glb", "scale": 0.554},
+  "boss_twin_golem": {"base": "boss", "model": "actors3d/boss_twin_golem.glb", "scale": 0.530},
+  "boss_traitor_captain": {"base": "boss", "model": "actors3d/boss_traitor_captain.glb", "scale": 0.541},
+  "boss_bell_warden": {"base": "boss", "model": "actors3d/boss_bell_warden.glb", "scale": 0.500},
+  "boss_inner_qingxiao": {"base": "boss", "model": "actors3d/boss_inner_qingxiao.glb", "scale": 0.621},
+  "boss_hivebear": {"base": "boss", "model": "actors3d/boss_hivebear.glb", "scale": 0.502},
+  "folk": {
+   "model": "actors3d/folk_village_boy.glb",
+   "clips": "actors3d/folk_clips.glb",
+   "scale": 0.947,
+   "fxAt": "bone_5",
+   "blendMs": 220,
+   "loops": ["idle", "walk", "look", "talk", "nod", "sway", "hop"]
+  },
+  "folk_baker": {"base": "folk", "model": "actors3d/folk_baker.glb", "scale": 0.876},
+  "folk_village_boy": {"base": "folk"},
+  "folk_blacksmith": {"base": "folk", "model": "actors3d/folk_blacksmith.glb", "scale": 0.978},
+  "folk_mira": {"base": "folk", "model": "actors3d/folk_mira.glb", "scale": 1.092}
  }
 }

@@ -378,6 +378,18 @@ struct sUiTowerRow {
     std::string m_strValue;               // a tally row's number
     bool m_bEnabled = true;
 };
+struct sUiTownSign {                    // a name over a place of the 3D town (docs/gameplay/39_TOWN_3D.md), or the hero's mark
+    std::string m_strLabel;
+    float m_fX = 0.0f, m_fY = 0.0f;       // the canvas's
+    int m_iPlot = -1;                     // the place (-1: the hero's mark)
+    bool m_bYou = false;
+};
+struct sUiTownPerson {                  // somebody in the town's streets (docs/gameplay/40_TOWN_PEOPLE.md)
+    std::string m_strName, m_strSay;      // name: near the hero or new ("": not shown); say: the words over their head
+    float m_fX = 0.0f, m_fY = 0.0f;
+    int m_iWho = -1;
+    bool m_bNew = false;                  // rescued, not talked to yet: "!"
+};
 struct sUiMain {
     bool m_bVisible = false;              // the document: the screen, or only its tally / no-stamina box over the map
     bool m_bHome = false;                 // the main screen itself
@@ -400,6 +412,11 @@ struct sUiMain {
     std::string m_strContinueLabel, m_strHomeLabel;
     bool m_bNoStamina = false;
     std::string m_strNoStaminaText, m_strWaitLabel;
+    bool m_bTownHas = false, m_bTown = false;   // the 3D town: this build has it; it is open (town_view.h)
+    bool m_bTownNearer = false, m_bTownFarther = false;   // its + and - have somewhere to go
+    std::string m_strTownLabel, m_strTownViewLabel, m_strTownLeaveLabel, m_strTownHint, m_strTownEnter, m_strTownAsk;   // enter: "" away from a door; ask: the request heard, "" none
+    std::vector<sUiTownSign> m_vTownSigns;
+    std::vector<sUiTownPerson> m_vTownPeople;
 };
 
 struct sUiEnding {

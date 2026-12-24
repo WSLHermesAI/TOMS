@@ -55,11 +55,13 @@ private:
 };
 }  // namespace
 
-void toms::cStorySystem::f_StartDialogue(const std::string& l_strNpc) {
+void toms::cStorySystem::f_StartDialogue(const std::string& l_strNpc, const tDress& l_fnDress) {
     m_oDlg.m_strDlgNpc = l_strNpc;
     m_oDlg.m_strDlgSpeaker.clear();
     m_oDlg.m_strDlgTalkNpc.clear();
-    f_OpenDialogue(f_ReadDialogue(l_strNpc), eDlgMode::Plain);
+    nlohmann::json l_jTalk = f_ReadDialogue(l_strNpc);
+    if (l_fnDress) l_fnDress(l_jTalk);
+    f_OpenDialogue(l_jTalk, eDlgMode::Plain);
 }
 
 nlohmann::json toms::cStorySystem::f_ReadDialogue(const std::string& l_strId) const {

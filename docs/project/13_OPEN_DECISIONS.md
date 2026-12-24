@@ -109,15 +109,24 @@ The owner's notes of 2026-12-16 as 14 pending jobs; nothing is built. B1–B3, B
 | **Q208 The three camera steps:** for walking, for battle, or both? Which distances? | 4 sizes for walking, in Settings | walking: ×1, ×1.5, ×2, and the Settings row goes; battle has the tuning panel |  | C1 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §3.1 |
 | **Q209 The battle camera panel:** a tool for you, whose Save changes the game's own `battle.json` for everyone, or an option each player saves for themselves? | no panel | a tool for you, switched in `debug.json`; on F6 |  | C2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §3.2 |
 | **Q210 Treasure hunts:** how often, and how many bounties at once? | the one Treasure Imp on F12 | 3 bounties on the board, new ones each day; a treasure monster on 1 floor in 10, at random |  | M1 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §4 |
-| **Q211 The one button:** does it open a list of places and walk the hero to the one picked? Or is it one button at a time, for the place he is near? | today's buttons | the list; tapping a building walks there too; the bag is reached from the hero's picture |  | T1 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.1 |
-| **Q212 What the town is made of:** a real 3D map the hero walks in, like the floors, or a painted picture he moves across? | the tower painting | a 3D map: the floors' walking, camera and editor are reused, and each town level is another map file |  | T1, T2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.1 |
-| **Q213 The three values:** is the table in §5.2 right for what raises each one and what it gives? Can they fall? | no values | as in the table; they never fall; five town levels |  | T2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.2 |
-| **Q214 Selling before the merchant is rescued:** possible, and does it raise trade? | selling works from the start | no selling before him: rescuing him opens it, and trade counts from there |  | T2 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.2 |
 | **Q215 Met on the road:** which road, the town's, the tower's floors, or both? Can such a person move into the town later? | nobody | both; after the third meeting they can be invited, which adds to the population |  | T3 | [36](../gameplay/36_TOWN_AND_BATTLE_CLARITY.md) §5.3 |
 
 ## 1f. The 3D town and 3D monsters (doc 39, 2026-12-23)
 
-Q240–Q245 are all answered (doc 39 §8). The town still needs Q211–Q214 above; the owner's request asks for a 3D town, which is Q212's proposal: please confirm there that the hero walks in it.
+Q240–Q250 and Q212–Q214 are answered (doc 39 §8, engine doc 29 §8). **Q211 (the one button) is cancelled** (2026-12-23). The
+first town to walk in is built, with a button that switches the whole town and the hero's view (doc 39 §4.0); its next steps wait on the owner's word.
+
+### The town's people (doc 40)
+
+Q251–Q256 are answered and built (doc 40 §8): the first two rescued, Tobi and the blacksmith, walk the town in 3D among the painted ones. One question is left:
+
+| Question | Default | Yours | Answer | Where |
+|---|---|---|---|---|
+| **Q258** After seeing both walk: are the town's people 2D or 3D? | Tobi and the blacksmith 3D, everybody else painted | all in 3D: beside the 3D hero the painted ones look flat and always face the camera. About 5 minutes of computing each |  | [40](../gameplay/40_TOWN_PEOPLE.md) §8 |
+
+### The 3D bosses (engine doc 29 §10)
+
+Q257 is answered and built: nothing is open.
 
 ## 2. Already in the game with my proposal: answer only to change it
 

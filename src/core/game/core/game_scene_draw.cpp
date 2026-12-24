@@ -7,6 +7,7 @@
 #include "file_gate.h"
 #include "overlays.h"
 #include "previews.h"
+#include "town_view.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
 
@@ -30,7 +31,11 @@ void cGame::f_Draw() {
     // M7 (first slice): an active ending takes over the whole screen the same way the title does
     // -- nothing behind it is meaningful once a run has actually ended (see triggerEnding()).
     if (m_oOverlays.f_EndingActive()) { m_oPreviewSys.f_DrawPreviewAnim(); f_EndSprites(); return; }
-    if (m_oOverlays.f_MainOpen()) { f_EndSprites(); return; }   // the main screen (docs/gameplay/27 §6): outside the tower, no floor behind it
+    if (m_oOverlays.f_MainOpen()) {   // the main screen (docs/gameplay/27 §6): outside the tower, no floor behind it, or the 3D town
+        if (f_TownShown()) { m_pRen->f_SetNode(NODE_STAGE); m_oTown.f_Draw(); m_oWalkView.f_DrawLoadingCircle(); }
+        f_EndSprites();
+        return;
+    }
     const bool l_bShowStore = m_oOverlays.f_StoreModal();
     // Milestone 7 bugfix (still relevant under Battle System v2): this used to fall back to
     // scanning cs.log for the substring "倒下" to keep the overlay open during the brief post-lose

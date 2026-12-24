@@ -129,6 +129,7 @@ void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned 
     const std::vector<std::string> l_vFloors = f_ChapterFloors(l_pC->m_strFloorsOf);
     if (l_pC->m_iFromFloor > 0) f_BeginDungeon(l_pC->m_iFromFloor, l_uSeed);
     m_oTower.m_oClimb = sClimb{};
+    m_oRun.f_SetFlag(toms::run_flag::g_pszTownRest, false);   // home again, somebody in the town may ask for something (docs/gameplay/40 §6)
     m_oTower.m_oClimb.m_bOn = true;
     m_oTower.m_oClimb.m_strChapter = l_pC->m_strId;
     m_oTower.m_oClimb.m_vFloors = l_vFloors;

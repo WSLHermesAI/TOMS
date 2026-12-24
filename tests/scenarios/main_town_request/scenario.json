@@ -1,0 +1,34 @@
+{
+  "_comment": "A request in the 3D town (docs/gameplay/40 §6): the baker wants 2 slime gels, the hero has them and hands them over: the reward (20 gold), done for good, and no other request before the next climb (town.rest).",
+  "scene": "main",
+  "actors3d": true,
+  "flags": [
+    "hub.village",
+    "home.baker",
+    "town.met.baker",
+    "town.gift.baker",
+    "town.ask.oven_door"
+  ],
+  "player": {
+    "inventory": [
+      "junk_slime_gel",
+      "junk_slime_gel"
+    ],
+    "gold": 5
+  },
+  "test": {
+    "frames": 420,
+    "acts": "main_town@5,main_town_view@20,main_town_talk:2@60,dlg_choose:0@330,notice_ok:0@380"
+  },
+  "expect": {
+    "scene": "dialogue",
+    "gold": 25,
+    "flags": [
+      "town.done.oven_door",
+      "town.rest"
+    ],
+    "tower": {
+      "town": "hero"
+    }
+  }
+}

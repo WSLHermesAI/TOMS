@@ -4,12 +4,15 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_internal.h"
 #include "actor_cast.h"
+#include "downloads.h"
 #include "file_gate.h"
 #include "floor_rules.h"
 #include "game_art.h"
 #include "game_ui_system.h"
 #include "hero_progress.h"
 #include "story_system.h"
+#include "town_view.h"
+#include "ui_names.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
 #include "new_run.h"
@@ -19,6 +22,8 @@
 
 // The stb_image implementation is in engine/stb_image_impl.cpp.
 #include "image_decode.h"
+
+#include <algorithm>
 
 using namespace toms::game_detail;
 
@@ -191,6 +196,17 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
     m_oData.m_jKeyMap = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
     m_oCast.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataActors3d)), [this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });   // the 3D fighters (docs/engine/29 §4)
+    m_oTown.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTown)), f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTownPeople)), [this](const std::string& l_strPath) { return toms::f_VfsExists(m_upRes->f_Resolve(l_strPath)); });   // the 3D town (docs/gameplay/39)
+    m_oTown.f_SetPlaceOpen([this](const std::string& l_strAct) { return l_strAct != toms::ui::g_pszMainSmith || m_oStory.f_SmithOpen(); });
+    m_oTown.f_SetOnEnter([this](const std::string& l_strAct) { m_oUi.f_UiEvent(l_strAct, 0); });
+    m_oTown.f_SetRecord([this](const std::string& l_strPlace) { const auto l_itP = m_oData.m_mapHubDefs.find(l_strPlace); return l_itP == m_oData.m_mapHubDefs.end() ? std::string() : l_itP->second.m_strUnlockFlag; },
+                        [this](const std::string& l_strFlag) { return m_oRun.f_Flag(l_strFlag); });   // who is home from the tower (docs/gameplay/40)
+    m_oTown.f_SetOnTalk([this](const std::string& l_strPlace, const std::string& l_strId) {
+        const std::string l_strMet = toms::cRescueBook::f_MetFlag(l_strId);
+        if (!m_oRun.f_Flag(l_strMet)) { m_oRun.f_SetFlag(l_strMet); m_oBus.f_Publish(toms::sProgressChanged{}); }
+        m_oStory.f_ActivateHubLocation(l_strPlace, [this, l_strId](nlohmann::json& l_jTalk) { m_oTown.f_Dress(l_jTalk, l_strId); });   // (their gift or request first)
+    });
+    m_oTown.f_SetItems([this](const std::string& l_strItem) { return (int)std::count(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strItem); }, [this](const std::string& l_strItem) { return m_oItems.f_Name(l_strItem, m_oLocale); });
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
     m_oFloorRules.f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
@@ -398,6 +414,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
 }
 
 void cGame::f_ResourceMissing(const std::string& l_strName, const std::string& l_strPath, const std::string& l_strError) {
+    if (m_pDownloads && !m_pDownloads->f_Allow(l_strPath)) return;   // the web: on its way, not missing (read again when it is here)
     std::fprintf(stderr, "[res] missing: %s (%s): %s\n", l_strName.c_str(), l_strPath.c_str(), l_strError.c_str());
     std::string l_strMsg = m_oLocale.f_Tr(toms::RES_TEXT::g_pszMissing);
     l_strMsg = l_strMsg == toms::RES_TEXT::g_pszMissing || l_strMsg.empty() ? "Missing file: " + l_strName : toms::f_FillText(l_strMsg, {{toms::field::g_pszFile, l_strName}});

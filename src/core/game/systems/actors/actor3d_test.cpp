@@ -4,6 +4,7 @@
 // No renderer. Exits 0 on success. Run in assets/.
 #include "actor3d.h"
 #include "actor_book.h"
+#include "actor_cast.h"
 #include "actor_models.h"
 #include "fx_place.h"
 #include "game_names.h"
@@ -169,6 +170,40 @@ void f_TestFxPlace() {
 
 }  // namespace
 
+// The web (docs/engine/26): a file asked for before it was downloaded is read again once it is here
+void f_TestLate() {
+    bool l_bHere = false;
+    toms::cActorModels l_oModels;
+    l_oModels.f_SetResolve([&](const std::string& l_strP) { return (l_bHere ? "media/" : "not here yet/") + l_strP; });
+    l_oModels.f_SetWait(true);
+    const std::string l_strFile = "actors3d/arrow.glb";   // name-ok
+    CHECK(!l_oModels.f_Get(l_strFile) && l_oModels.f_Failed(l_strFile), "a file that is not here");
+    l_bHere = true;
+    CHECK(!l_oModels.f_Get(l_strFile), "it is not read again every frame");
+    l_oModels.f_RetryFailed();
+    CHECK(l_oModels.f_Get(l_strFile) && !l_oModels.f_Failed(l_strFile), "read again after the files arrived");
+}
+
+// A fight's files read ahead: nothing is tried before it is here, then one a step
+void f_TestAhead(const nlohmann::json& l_jFile) {
+    bool l_bHere = false;
+    int l_iAsked = 0;
+    toms::cActorCast l_oCast;
+    l_oCast.f_Load(l_jFile, [&](const std::string& l_strP) { l_iAsked++; return (l_bHere ? "media/" : "not here yet/") + l_strP; });
+    l_oCast.f_SetAllowed(true);
+    l_oCast.f_SetWait(true);
+    const sActorDef* l_pDef = l_oCast.f_Monster("thicketoad");   // name-ok
+    CHECK(l_pDef, "the Thicketoad has a 3D fighter");
+    if (!l_pDef) return;
+    l_oCast.f_Ahead(l_pDef);
+    l_oCast.f_StepAhead();
+    l_bHere = true;
+    for (size_t l_nI = 0; l_nI < l_pDef->f_Files().size(); l_nI++) l_oCast.f_StepAhead();   // (one that had failed would need f_RetryFailed)
+    l_iAsked = 0;
+    CHECK(l_oCast.f_Ready(l_pDef) && l_iAsked == 0, "every file was read ahead");
+    CHECK(!l_oCast.f_Coming(l_pDef), "and none is still coming");
+}
+
 int main() {
     nlohmann::json l_jFile;
     std::ifstream l_oIn("data/actors3d.json");   // name-ok: run in assets/
@@ -185,6 +220,8 @@ int main() {
         f_TestShot(l_oBook, l_oModels);
         f_TestStep(l_oBook, l_oModels);
     }
+    f_TestLate();
+    f_TestAhead(l_jFile);
     f_TestFxPlace();
     std::printf(g_iFail ? "actor3d_test: %d failed\n" : "actor3d_test: ok\n", g_iFail);
     return g_iFail ? 1 : 0;

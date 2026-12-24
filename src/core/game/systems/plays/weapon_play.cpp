@@ -102,7 +102,7 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
             if (!l_jR.is_object()) continue;
             sWeaponResult l_oX;
             const nlohmann::json l_jH = l_jR.value(toms::field::g_pszHits, nlohmann::json(0));
-            l_oX.m_iHits = l_jH.is_string() ? (l_jH.get<std::string>() == "all" ? -1 : 0) : std::max(0, l_jH.get<int>());
+            l_oX.m_iHits = l_jH.is_string() ? (l_jH.get<std::string>() == "all" ? -1 : 0) : std::max(0, l_jH.get<int>());   // name-ok
             l_oX.m_strName = l_jR.value(toms::field::g_pszName, std::string());
             l_oX.m_fDamage = std::max(0.0f, l_jR.value(toms::field::g_pszDamage, 1.0f));
             l_oX.m_strFx = l_jR.value(toms::field::g_pszFx, std::string());

@@ -1,9 +1,10 @@
-# 29. The 3D fighters: the hero and the Thicketoad
+# 29. The 3D fighters: the hero, the Thicketoad and the bosses
 
 中文：[zh_TW/29_3D_HERO.md](zh_TW/29_3D_HERO.md).
 
-**Status (2026-12-23):** in the game on Windows. The hero (sword, bow, staff) and the Thicketoad fight as 3D figures and look at
-each other; the hero also walks the floors in 3D. Every other monster is still 2D and can stand in the same fight.
+**Status (2026-12-24):** in the game on Windows, and in the web version (§8). The hero (sword, bow, staff) and the Thicketoad fight as 3D figures and look at
+each other; the hero also walks the floors in 3D. Since 2026-12-24 the bosses are 3D too, on Windows (§10).
+Every other monster is still 2D and can stand in the same fight.
 
 ![The 3D hero and the Thicketoad in the game](models_3d/battle_3d_fighters.jpg)
 
@@ -147,7 +148,7 @@ The first four are in `src/core/game/systems/actors/`, the last in `systems/floo
 - **The hands are always fists,** also on the bow's string.
 - **Hair and tunic do not swing** by themselves.
 - **While the Thicketoad fades away,** its inside shows a little.
-- **The web version does not carry these files,** and phones were not measured.
+- **Phones were not measured.** The web version: §8.
 
 ## 7. The Thicketoad
 
@@ -156,3 +157,128 @@ The first four are in `src/core/game/systems/actors/`, the last in `systems/floo
 - **13 animations:** `idle`, `charge`, `attack`, `attack_lunge`, `attack_sweep_low`, `attack_sweep_high`, `attack_slam`, `attack_cast`,
   `power`, `special`, `transform`, `hurt`, `die`.
 - **The next 3D monster** needs its model and clips in `actors3d/`, one entry in `actors` and one in `monsters`. No code.
+
+## 8. On the web (2026-12-23)
+
+![The web version in Chrome: the three weapons against the Thicketoad, and the hero on floor 1](models_3d/web_3d_fighters.jpg)
+
+Tested in Chrome on this PC and **published as version 39**. The 3D fighters are on in the web version as on Windows. Their files are
+downloaded when first needed ([26](26_WEB_DOWNLOAD_ON_DEMAND.md) §3): the hero with the weapon he wears, the Thicketoad with its fight.
+
+**After version 39** (the owner, 2026-12-23, Q249 and Q250: yes to both), built and tested, not published yet: the pause as the first
+fight starts is gone, and the models' pictures are smaller.
+
+| Size | Version 38 (2D) | Version 39 | After version 39 |
+|---|---|---|---|
+| Before the title (`.wasm` + `.data` + `.js`), compressed by the server | 5.9 MB | 5.9 MB | 5.9 MB |
+| Downloaded on demand until the first fight | 7.2 MB | 12.5 MB | 11.0 MB |
+| All on-demand files (WebP pages) | 15.0 MB | 22.0 MB | 19.9 MB |
+
+| Speed, Chrome on an RTX 4070 | 3D off | 3D on (version 39) |
+|---|---|---|
+| Fight, no frame limit | 770 fps | 808 fps |
+| Floor, no frame limit | 1,385 fps | 1,442 fps |
+| Fight, processor slowed 4 times, phone layout: processor time a frame | 5.7 ms | 7.1 ms |
+| New game, pauses as the first fight starts | 398 ms | 397 + 164 + 94 ms; after version 39: none over 40 ms |
+| The same, multithreaded build | not measured | 402 + 106 ms |
+
+- **While playing, 3D costs nothing you can see.** The fps differences on the RTX 4070 are noise.
+- **The start of the first fight:** version 39 paused about 0.26 s longer than 2D on this PC. Now the files are downloaded and read
+  during the story talk, one a frame (`cActorCast::f_Ahead`, `f_StepAhead`; the talk announces the fight with `sFightSoon`), and
+  the 2D fighters and the painted backdrop are read only when they are shown (`f_ActorSoon`, `f_LoadPaintedBackdrop`). A floor's
+  monsters are read ahead the same way.
+- **One older pause stays:** about 0.2 s as the story talk begins, the same in version 38.
+- **Not measured: a real phone.** A slowed-down PC processor says nothing about a phone's graphics chip.
+- **The models' pictures are smaller on the web only** (`tools/web/pack_glb.py`, run by the web build; sizes in `web_parts.json`
+  `pictures`): the battle hero 1024 pixels instead of 2048, the walking hero and the weapons 512 instead of 1024, the Thicketoad
+  still 1024 but saved again. No difference was seen in the fight's pictures. The desktop game and the editors read the full ones.
+
+## 9. The town's people in 3D: one set of animations (2026-12-24)
+
+![The baker, Tobi and Mira doing every shared animation](models_3d/town_people_clips.jpg)
+
+The first two rescued, Tobi and the blacksmith, walk the town as 3D figures ([doc 40](../gameplay/40_TOWN_PEOPLE.md)); the baker and
+Mira (in the picture) have models too, and are painted in the town for now, to compare (Q256). **They all play the same file,
+`folk_clips.glb`** (0.3 MB). A person's own file is only the model: 4,000 to 6,000 triangles, a 1024 texture, 0.8 to 1.0 MB.
+
+| Animation | Played when the person |
+|---|---|
+| `idle`, `walk` | stands, walks; the walk plays as fast as the person goes |
+| `look` | has stopped on the way |
+| `talk` | has words over the head |
+| `nod`, `sway`, `hop` | works: digging or hammering; sweeping or kneading; calling out, playing |
+
+**Why one set fits all bodies.** UniRig gives every model a skeleton of its own. `person_blender.py` replaces it with the hero's:
+
+1. It finds the hips, spine, arms and legs by where they are, and gives them the hero's names. Fingers and other extra bones go
+   into the hand.
+2. It bends the arms and legs into the hero's rest pose.
+3. It scales the model until the hips are as high as the hero's. The figure's real height comes from `"scale"` in `actors3d.json`
+   and `"height"` in `town_people.json`.
+4. A wide body can hold its arms farther out in every animation (`arms_out`, 14 degrees for the baker).
+5. An apron hides a second layer of cloth that comes through it in a movement; `apron` in `make_actors_3d.py` (from its hem to the belt)
+   takes that layer out.
+
+**To add a person:**
+
+1. A text for the picture in `paint_people.py`, then `python tools/model3d/paint_people.py <name>`. Choose one of the pictures.
+2. `make_model.py` with that picture, then `lighten.py --kind creature --triangles 6000 --detail 420`. An apron or a skirt with dark
+   patches needs `--triangles 14000`, as the baker's did.
+3. UniRig ([28](28_AI_3D_MODELS.md) §7), an entry in `PEOPLE` in `make_actors_3d.py`, then `python tools/model3d/make_actors_3d.py <name>`.
+   It prints the `"scale"`.
+4. One line in `actors3d.json` (`"base": "folk"`) and `"actor"` in `town_people.json`. No code.
+
+**To change a movement for everybody:** the numbers in `folk_poses.py`, then `make_actors_3d.py folk`.
+
+**Not good yet:** faces do not move and hands are always fists, as with the hero; nobody holds a tool. **Not in the web version** yet,
+as the town is not.
+
+## 10. The bosses in 3D: one set of animations too (2026-12-24)
+
+![The sixteen 3D bosses](models_3d/bosses.jpg)
+
+Every boss with a painted look fights as a 3D figure: 25 looks for 37 monsters, besides the Thicketoad. **They all play the same file,
+`boss_clips.glb`** (0.3 MB, the Thicketoad's 13 animation names and hit times). A boss's own file is only the model: 14,000 triangles
+and a 2048 texture, because a boss stands near the camera.
+
+| 3D model | Monsters that use it |
+|---|---|
+| `boss_gearjaw` | Gearjaw Sentinel; Rustjaw Warden |
+| `boss_thornveil` | Thornveil Knight, with its spear |
+| `boss_hexwhisker` | Hexwhisker, with its staff; Masked Cutpurse, without |
+| `boss_cragmaul` | Cragmaul; Usurper Maul |
+| `boss_hoardmaw` | Hoardmaw; Tithemaw |
+| `boss_vorkath` | Vorkath; Vorkath, the Sorcerer King |
+| `boss_astrowl` | Astrowl; The Sanctum Warden |
+| `boss_gravewarden` | Gravewarden, with its torch; The Hollow God, without |
+| `boss_chronoknight` | Chronoknight, with its shield; Grey Mask and Night Mirage |
+| `boss_glacibear`, `boss_sphinxie`, `boss_hearthound`, `boss_grimoox`, `boss_cragtortle`, `boss_fungolem`, `boss_hivebear` | those bosses; Dune Seer (Sphinxie), Grimoire Warden (Grimoox), The Sleeping Colossus (Cragtortle) |
+
+- **A monster made from another's look keeps its own colour** (`"tint"` in `enemies.json`), as in 2D.
+- **A weapon is a file of its own** (`boss_thornveil_spear.glb`, ...), held by the hand through `attach` in `actors3d.json`.
+- **What changed from the paintings:** all of them stand on two legs with free arms. So Hoardmaw is without its chest, the Hivebear without
+  its honeycomb and wings, and the Grimoox wears its book on its chest.
+- **The nine that had no painting** (Q257, 2026-12-24; the owner let Claude pick): two designs of each were painted. Taken: A for the Stone
+  Golem, Slime King, Bat Matron, Skeleton Scholar and Twin Golem, B for the Wraith Choir, Traitor Captain, Bell Warden and Qingxiao. They
+  are `boss_golem`, `boss_slime_king`, ... In 2D and on the floor's map they still have their small sprites.
+- **Eyes** must be painted flat and bright: dark, glossy ones come out of TRELLIS.2 as holes. **Thin layers of cloth** (lace, a second skirt) get lost, so the Bat Matron wears one thick
+  coat instead of the painted dress.
+
+![The nine in their fights](models_3d/nine_bosses_fight.jpg)
+
+![Two designs, A and B, for each of the nine](models_3d/nine_bosses.jpg)
+
+**To make or change one:**
+
+1. `paint_bosses.py <name>` repaints the concept art: upright, arms out, hands empty. A weapon gets a picture of its own.
+2. `make_bosses.py <name>` makes the model, the lighter copy and the skeleton: about 3 minutes on the graphics card.
+3. `make_actors_3d.py <name>` gives it the shared skeleton and prints the `"scale"`; times 0.88, it is as tall as its 2D picture was. Its settings are in `BOSSES`: `head` makes a big head or
+   helmet move as one piece, `arms_out` keeps the arms away from a wide body. UniRig gives a round body fewer bones; the missing ones are put in.
+4. One line in `actors` (`"base": "boss"`) and one in `monsters` in `actors3d.json`. No code.
+
+**To change a movement for every boss:** the numbers in `boss_poses.py`, then `make_actors_3d.py boss`.
+
+**Size:** 1.6 to 3.9 MB a boss, 66 MB together. A fight reads only its own boss. **Not in the web version yet.**
+
+**Not good yet:** faces do not move, and all bosses move alike. The three biggest (Usurper Maul, Tithemaw, Night Mirage) still have the
+top of the head behind the name bar, as in 2D.

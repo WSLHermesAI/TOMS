@@ -34,6 +34,7 @@ public:
     // NPC interact, the store icon, Tab/B shortcuts) keeps responding to input while the victory
     // screen is still up. See docs/project/progress_report/PROGRESS_REPORT.md's Milestone 7 log for the report this fixes.
     bool f_ModalActive() const;
+    bool f_OverMain() const;   // ...not counting the main screen itself: a list, a menu, a talk, the title, ... over it
     bool f_StoreModal() const;
     bool f_EndingActive() const;
     bool f_MainOpen() const;

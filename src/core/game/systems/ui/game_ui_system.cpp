@@ -224,7 +224,7 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszTitleBack)    { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_Cancel()); return; }
     if (l_strName == toms::ui::g_pszTitleConfirm) { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_AnswerConfirm(l_iArg != 0)); return; }
     // ---- the main screen (docs/gameplay/27 §6) ----
-    if (l_strName.rfind(toms::ui::g_pszMainClimb, 0) == 0 || l_strName == toms::ui::g_pszMainStory || l_strName == toms::ui::g_pszMainChapter ||
+    if (l_strName.rfind(toms::ui::g_pszMainClimb, 0) == 0 || l_strName.rfind(toms::ui::g_pszMainTown, 0) == 0 || l_strName == toms::ui::g_pszMainStory || l_strName == toms::ui::g_pszMainChapter ||
         l_strName == toms::ui::g_pszMainBack || l_strName == toms::ui::g_pszMainVillage || l_strName == toms::ui::g_pszMainPlace ||
         l_strName == toms::ui::g_pszMainSmith || l_strName == toms::ui::g_pszMainConfirmYes || l_strName == toms::ui::g_pszMainConfirmNo ||
         l_strName == toms::ui::g_pszMainBag || l_strName == toms::ui::g_pszMainShop || l_strName == toms::ui::g_pszMainQuests ||

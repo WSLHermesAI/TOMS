@@ -2,7 +2,8 @@
 
 中文：[zh_TW/39_TOWN_3D.md](zh_TW/39_TOWN_3D.md).
 
-**Status: the town is a plan, nothing of it is built. The trial fight in 3D (M1, M2) is in the game** since 2026-12-23:
+**Status: the first town to walk in is in the game on Windows since 2026-12-23 (§4.0). Rescued people live in it and it grows with
+them ([40](40_TOWN_PEOPLE.md)). The trial fight in 3D (M1, M2) is in the game** since 2026-12-23:
 [engine/29](../engine/29_3D_HERO.md). The owner (2026-12-23) wants the main screen to be a 3D town that grows. Later some
 monsters may become 3D, because in 2D the animation and the special effects are visibly away from the right place.
 
@@ -94,6 +95,54 @@ Limit: particles simulated on the GPU are not drawn in a world group; these effe
 
 ## 4. T: the town
 
+### 4.0 Built: a town to walk in, with the view button (2026-12-23)
+
+The owner: "make a button to switch whole town view and make camera focus on player, while focus on player it will like dragon
+quest walk in town". Main screen > **Town** (城鎮). Today's main screen stays as it was.
+
+![the whole town, and behind the hero](town/town_two_views.jpg)
+
+| | Whole town | Follow the hero |
+|---|---|---|
+| The camera | high, north up; all of the town in the window, landscape or portrait | low behind the hero, 6 m away; swings slowly behind him while he walks, comes closer when a building is in the way |
+| **The button at the bottom right, or Tab** | goes to the hero | goes back to the whole town |
+| Walk | arrow keys or WASD, or tap the ground or a sign | the same; up is always away from the camera |
+| Turn | drag, Q / E | drag (up and down tilts too), Q / E |
+| **+ and − at the right, or the wheel** | nearer, and the picture follows the hero; − goes back to all of the town | nearer or farther, 2.6 to 10 m |
+
+- **Going into a place:** tap the building or its sign: the hero walks to its door and it opens. Or walk there and press the
+  red button (Enter, Space). Esc or "Back" leaves the town.
+- **The places:** the castle (quests), the tower (a climb), the village, the shop, the smith (a ruin until he is rescued).
+- **The art:** the castle, the house and the ruin of §4.5 (TRELLIS.2, 6,000 triangles each), the battle stage's tower and plants, the
+  floors' ground pictures; the day sky is drawn by `tools/town/make_sky.py`.
+- **Data:** `assets/data/town.json`: the ground, the places with their doors, the cameras. A new building is a model file and one line.
+- **Code** (`systems/town/`): `cTownPlan` (where he can walk, the way to a door), `cTownCamera` (the two views), `cTownView` (the
+  town on the screen). `unit.town_test`, `scenario.main_town`.
+- **Every window size, both ways up** (2026-12-24): looked at from 390 × 844 to 2560 × 1080, landscape and portrait, with the phone layout and
+  without. Signs, names and words never cover each other or the panels, and none is cut off (`cTownLabels`). In a tall window the
+  whole town is seen more from above, so it fills more of the screen.
+
+![the town in seven window sizes](town/town_sizes.jpg)
+
+- **He never leaves the picture** (the owner, 2026-12-24): an invisible wall runs round the town (`town.json` `sizes`: `from`, `to`), and the
+  whole-town view always holds all the ground inside it, with room for the buttons below. So it holds at any turn, zoom and window
+  shape; `unit.town_test` checks the corners, sides and middle at 8 turns, 8 zooms and 5 window shapes.
+- **Loading** (2026-12-24): the first time the town is ever opened, the light of its sky is worked out, then kept on disk. In the debug
+  build that took 7 s. The work is now compiled optimised in debug too (`src/game/pictures`) and done on all six sides of the sky at
+  the same time. The town also loads while the main screen shows, and the floor stays loaded behind it.
+
+  | Until the town is ready | Before | Now |
+  |---|---|---|
+  | Debug build, first time | 7.2 s | 1.0 s |
+  | Debug build, later | 0.8 s | 0.7 s |
+  | Release build, first time | 0.9 s | 0.4 s |
+  | Release build, later | 0.14 s | 0.15 s |
+
+- **People and growing:** built later the same day, doc [40](40_TOWN_PEOPLE.md). Two sizes more, at 4 and 10 rescued people.
+- **Not yet:** places that change their look by level (§4.2), the cyberpunk part, the camera going to a place by its button (Q241), two fingers to zoom.
+  The hero is seen only with 3D fighters on; without them a "You" sign marks him.
+- **Not in the web version** until the owner asks: the button does not show there.
+
 ### 4.1 What is reused
 
 | Need | Already there |
@@ -135,7 +184,7 @@ stages; the last stage whose conditions are met is shown.
 ### 4.3 The screen
 
 - The tower stands behind the town, always in view. Its gate is a place like the others and starts a climb.
-- Tap a building, or pick it in the list from the one button (Q211): the hero walks to its door and it opens. A name sign
+- Tap a building or its sign: the hero walks to its door and it opens. A name sign
   floats over each open building.
 - Gold, crystals and stamina stay on the screen. Landscape and portrait both work.
 
@@ -297,11 +346,11 @@ a cape, one skin over all of it, and poses made by code. The trial avoids every 
 | **A1** | sockets, effects from them, F1 > Sockets | small | | GIFs before / after |
 | **A2** | `release` and `hit` marks in the clips | small | | the same |
 | **A3** | battle effects placed in the scene | medium | | the same, with a moving camera |
-| **T0** | the town with gray boxes: map, plots, walking, tapping, a slider for the level | medium | Q211, Q212 | a town to walk in |
+| **T0** (built, §4.0) | the town: map, places, walking, tapping, two views; with real models instead of gray boxes, without the slider for the level | medium | | a town to walk in |
 | **T1** | **the tools tried: the castle and one house at looks 1–3**, in the town's light | medium | Q242 | **judge the look: go on or change** |
-| **T2** | the values and rules (doc 36 §5.2), the moment of growth | medium | Q213, Q214 | rescuing somebody changes the town |
+| **T2** | the values and rules (doc 36 §5.2), the moment of growth | medium | T0 | rescuing somebody changes the town |
 | **T3** | all 17 places at the first levels; it replaces today's main screen | large, mostly art | T1 accepted | the new main screen |
-| **T4** | life: smoke, the forge's fire, a turning mill, people walking; the later levels | medium | T3 | |
+| **T4** | life: smoke, the forge's fire, a turning mill; the later levels. People walking: built ([40](40_TOWN_PEOPLE.md)) | medium | T3 | |
 | **M1** (built) | `cGltfFighterView`, `.actor.json`, `check_actor.py`, sockets and marks for a 3D fighter, its effects placed in the scene; with a test model | medium | | F1 > Sockets on a test model |
 | **M2** (built) | **the Thicketoad** | medium | M1 | **the tutorial fight in 2D and 3D, side by side: go on or stop** |
 | **M3** | monsters chosen by the owner (five golems could share one model) | by monster | M2 accepted | |
@@ -335,6 +384,10 @@ The owner's answers of 2026-12-23:
 | **Q245 The hero and the people** | painted 2D for now. Later the same day the owner asked for the hero in 3D: [engine/29](../engine/29_3D_HERO.md), now in the game |
 | **Q246 The 3D hero** | good enough for now; one model for the battle, one for walking; model and animation separate |
 | **Q247 A fight in 3D** | yes: the hero and the Thicketoad, the hero facing the monster, not the camera |
+| **Q211 The one button** | cancelled. Later the same day the owner asked for the button that switches the whole town and the hero's view (§4.0) |
+| **Q212 What the town is made of** | a real 3D map the hero walks in |
+| **Q213 The three values** | as proposed: the table of doc [36](36_TOWN_AND_BATTLE_CLARITY.md) §5.2, they never fall, five town levels |
+| **Q214 Selling before the merchant is rescued** | not possible; rescuing him opens it, and trade counts from there |
 
 **Q243, "the rules for five, the art for three":** the town has five looks, one for each level it reaches:
 
@@ -347,4 +400,4 @@ The owner's answers of 2026-12-23:
 - **The cyberpunk part** shows mostly in looks 4 and 5, so looks 1–3 already get a little of it: a glowing strip, a lamp, a
   small sign. Otherwise the mixed style would not be seen in the first version.
 
-Still open for the town: doc 36's Q211–Q214, in [13_OPEN_DECISIONS.md](../project/13_OPEN_DECISIONS.md).
+Next for the town: the owner tries it, then T2 (growing) and T3 (it replaces today's main screen) on their word.

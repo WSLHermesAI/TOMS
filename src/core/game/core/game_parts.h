@@ -94,6 +94,7 @@ struct sGameParts {
     std::unique_ptr<toms::cFloorRules> f_MakeFloorRules();
     std::unique_ptr<toms::cBattleSystem> f_MakeBattleSys();
     std::unique_ptr<toms::cWalkView3D> f_MakeWalkView();
+    std::unique_ptr<toms::cTownView> f_MakeTown();
     std::unique_ptr<toms::cStorySystem> f_MakeStory();
     std::unique_ptr<toms::cFileGate> f_MakeFileGate();
     std::unique_ptr<toms::cGameUi> f_MakeUi();
@@ -340,6 +341,9 @@ struct sGameParts {
     // ---- cWalkView3D (walk_view3d.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cWalkView3D> m_upWalkView = f_MakeWalkView();
     toms::cWalkView3D& m_oWalkView = *m_upWalkView;
+    // ---- cTownView (town_view.h): the 3D town outside the tower (docs/gameplay/39)
+    std::unique_ptr<toms::cTownView> m_upTown = f_MakeTown();
+    toms::cTownView& m_oTown = *m_upTown;
     // ---- cStorySystem (story_system.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cStorySystem> m_upStory = f_MakeStory();
     toms::cStorySystem& m_oStory = *m_upStory;

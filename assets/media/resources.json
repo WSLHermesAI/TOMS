@@ -96,6 +96,8 @@
     "data.circle_symbols": { "type": "json",    "path": "../data/circle_symbols.json" },
     "data.dungeon":        { "type": "json",     "path": "../data/dungeon.json" },
     "data.stage3d":        { "type": "json",     "path": "../data/stage3d.json" },
+    "data.town":           { "type": "json",     "path": "../data/town.json" },
+    "data.town_people":    { "type": "json",     "path": "../data/town_people.json" },
     "data.actors3d":       { "type": "json",     "path": "../data/actors3d.json" },
     "data.weapon_play":    { "type": "json",     "path": "../data/weapon_play.json" },
     "data.weapon_trial":   { "type": "json",     "path": "../data/weapon_trial.json" },

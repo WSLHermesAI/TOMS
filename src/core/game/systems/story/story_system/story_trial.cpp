@@ -101,6 +101,7 @@ std::string toms::cStorySystem::f_TrialWeaponsAbout() const {
 
 void toms::cStorySystem::f_StartWeaponTrial() {
     m_setTutorialSeen.clear();
+    m_oBus.f_Publish(toms::sFightSoon{m_oTuning.m_oTutorial.m_strEnemy});   // its files come during the talk
     f_StartDialogue(f_ReadDialogue("prologue_morning").is_object() ? "prologue_morning" : "weapon_master");
 }
 

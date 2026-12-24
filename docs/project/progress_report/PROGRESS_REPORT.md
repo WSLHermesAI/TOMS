@@ -15,17 +15,26 @@
 
 ## ▶ Next Step
 
-**One file an event, the 3D town plan, 3D models from a picture, the first fight in 3D** (2026-12-23; [DAILY_2026-12-23.md](DAILY_2026-12-23.md)):
+**One file an event, the 3D town plan, 3D models from a picture, the first fight in 3D** (2026-12-23 and 24; [DAILY_2026-12-23.md](DAILY_2026-12-23.md), [DAILY_2026-12-24.md](DAILY_2026-12-24.md)):
 - **Events:** each is its own file; 89 dead or old-story events removed, 125 left; a Story flow tab and a category list in the event editor.
-- **Mini map:** an on/off button; the web's dark map and pale monsters fixed, not published yet.
-- **3D town** (docs/gameplay/39): the plan and the answers Q240–Q245; nothing built in the game.
+- **Mini map:** an on/off button; the web's dark map and pale monsters fixed, online since version 39.
+- **3D town** (docs/gameplay/39, 40), in the game on Windows: a town to walk in, a button for the whole town or the hero's view, 21 rescued people who
+  live there and can be talked to, two growths (4 and 10 rescued). 2026-12-24: a gift from each, 14 requests, the first two rescued (Tobi, the blacksmith) in 3D with one
+  shared set of animations, a layout checked at many window sizes in both orientations;
+  + and − buttons to zoom, an invisible wall that keeps the hero in the picture, the first opening 7 s -> 1 s in the debug build. Q251–Q256 are answered; Q258 (2D or 3D people) is open.
 - **3D models** (docs/engine/28): TRELLIS.2 chosen; `tools/model3d/make_model.py` makes a model and a light copy; bosses keep
   many triangles. The glTF viewer shows several models at once.
 - **UniRig** gave the Thicketoad a skeleton. Painted again with its arms apart, its arms, legs and body bend well.
 - **The first fight in 3D** (docs/engine/29): the hero (sword, bow, staff) and the Thicketoad, and the hero on the floors, in the
   game on Windows; the actor editor binds weapon, arrow, effects and times (`data/actors3d.json`).
-- Changed-only: 74 of 75 (of 485) passed, the new 3D fight test after a correction to the test; 404 selected tests are switched off. Android not built.
-- **Next:** the owner plays the fight and tries the editor. The town waits for Q211–Q214 ([13_OPEN_DECISIONS](../13_OPEN_DECISIONS.md)).
+- **The bosses in 3D** (docs/engine/29 §10, 2026-12-24): 25 looks for 37 bosses, one shared set of animations, four weapons apart; the nine
+  that were small sprites were painted first, two designs each (Q257).
+- 2026-12-24, over all changes since the last commit: changed-only 64 tests passed, 298 selected are switched off. 2026-12-23: 74 of 75 (of 485) passed, the new 3D fight test after a correction to the test; 404 selected tests are switched off. Android not built.
+- **Web version with the 3D fighters** built, tested in Chrome and published as version 39: 5.3 MB more to download until the first fight, no
+  visible cost while playing ([docs/engine/29](../../engine/29_3D_HERO.md) §8). Not measured on a phone.
+- **After version 39, not published:** the first fight starts without its pause, and 1.5 MB less is downloaded until it.
+- **Next:** the owner plays the fight and tries the editor. They look at the
+  two 3D people walking among the painted ones and answer Q258.
 
 **The dungeon tower: a second tower with Diablo-like mazes, D1–D4** (2026-12-21; [DAILY_2026-12-21.md](DAILY_2026-12-21.md), docs/gameplay/38):
 - Main screen > Challenge the tower > The Dungeon Tower: 10 generated floors (halls, catacombs, caves), bosses on floors 5

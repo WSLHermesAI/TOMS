@@ -12,7 +12,7 @@ add_library(toms_core STATIC
     ${L_ENGINE}/safe_timer.cpp ${L_ENGINE}/tween.cpp ${L_ENGINE}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
     ${L_ENGINE}/perf_window.cpp   # the performance checker's window (F4), its own object (docs/engine/25)
     ${L_ENGINE}/singletons.cpp   # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
-    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_environment.cpp ${L_ENGINE}/gltf_pick.cpp ${L_ENGINE}/ocean_sim.cpp ${L_ENGINE}/stb_image_impl.cpp
+    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_pick.cpp ${L_ENGINE}/ocean_sim.cpp
     ${L_ENGINE}/gltf/gltf_model.cpp ${L_ENGINE}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
     ${L_ENGINE}/gltf/gltf_file.cpp ${L_ENGINE}/gltf/gltf_material_read.cpp ${L_ENGINE}/gltf/gltf_mesh_read.cpp   # reading one, a part each
     ${L_ENGINE}/gltf/gltf_scene_read.cpp ${L_ENGINE}/gltf/gltf_physics_read.cpp
@@ -53,6 +53,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/floor_rules.cpp
     ${L_GAME}/systems/battle/battle_system.cpp
     ${L_GAME}/systems/floor/walk_view3d.cpp ${L_GAME}/systems/floor/walk_hero3d.cpp
+    ${L_GAME}/systems/town/town_plan.cpp ${L_GAME}/systems/town/town_camera.cpp ${L_GAME}/systems/town/town_view.cpp ${L_GAME}/systems/town/town_people.cpp ${L_GAME}/systems/town/town_walk_map.cpp ${L_GAME}/systems/town/town_folk.cpp ${L_GAME}/systems/town/town_crowd.cpp ${L_GAME}/systems/town/town_favors.cpp ${L_GAME}/systems/town/town_cast.cpp ${L_GAME}/systems/town/town_labels.cpp   # the 3D town (docs/gameplay/39)
     ${L_GAME}/systems/story/story_system.cpp
     ${L_GAME}/systems/ui/file_gate.cpp
     ${L_GAME}/systems/ui/game_ui_system.cpp   # the screens: game_ui_system/*_ui.cpp
@@ -122,12 +123,14 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/story/story_actions.cpp ${L_GAME}/systems/story/talk_system.cpp   # NPCs and their events (docs/gameplay/event_editor/08)
     compat/renderer.h)
 toms_target_defaults(toms_core)
+add_subdirectory(pictures)   # decoding pictures, a sky's light: optimised in Debug too
+target_sources(toms_core PRIVATE $<TARGET_OBJECTS:toms_pictures>)
 # compat/renderer.h: `Renderer` = the bgfx renderer (see the header).
 target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/compat)
 target_include_directories(toms_core PUBLIC
     ${L_GAME} ${L_GAME}/core ${L_GAME}/core/state ${L_GAME}/nodes
     ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor ${L_GAME}/systems/art   # systems/, by kind
-    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/dungeon ${L_GAME}/systems/ui ${L_GAME}/systems/auto ${L_GAME}/systems/actors
+    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/dungeon ${L_GAME}/systems/ui ${L_GAME}/systems/auto ${L_GAME}/systems/actors ${L_GAME}/systems/town
     ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}
     ${TOMS_THIRD_PARTY_DIR}/stb ${TOMS_THIRD_PARTY_DIR}/json ${TOMS_THIRD_PARTY_DIR}/miniaudio
@@ -234,6 +237,16 @@ if(EMSCRIPTEN)
     add_custom_target(toms_web_webp DEPENDS "${_webp_stamp}")
     set_target_properties(toms_web_webp PROPERTIES FOLDER "toms")
     add_dependencies(toms_game toms_web_webp)
+    # The 3D fighters with smaller pictures (the owner, 2026-12-23, Q250; tools/web/pack_glb.py, sizes in web_parts.json).
+    set(_glb_dir "${CMAKE_BINARY_DIR}/web_pack/actors3d")
+    set(_glb_stamp "${CMAKE_BINARY_DIR}/web_pack/actors3d.stamp")
+    set(_glb_tool "${CMAKE_SOURCE_DIR}/tools/web/pack_glb.py")
+    file(GLOB _actor_glbs CONFIGURE_DEPENDS "${TOMS_ASSET_DIR}/actors3d/*.glb")
+    add_custom_command(OUTPUT "${_glb_stamp}"
+        COMMAND Python3::Interpreter "${_glb_tool}" "${TOMS_ASSET_DIR}/actors3d" "${_glb_dir}" --stamp "${_glb_stamp}"
+        DEPENDS ${_actor_glbs} "${_glb_tool}" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json"
+        COMMENT "The 3D fighters' pictures made smaller for the web package"
+        VERBATIM)
     # Only the core goes into toms_game.data; every other file is downloaded when the game first needs it (the owner,
     # 2026-11-30; docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md). tools/web/file_plan.py sorts them (tools/web/web_parts.json):
     # the core laid out in web_pack/core/{media,data} (packed below), the rest copied to bin/assets/ (the server's copy,
@@ -251,9 +264,9 @@ if(EMSCRIPTEN)
     endif()
     add_custom_command(OUTPUT "${_plan_stamp}"
         COMMAND Python3::Interpreter "${_plan_tool}" --media "${TOMS_ASSET_DIR}" --data "${TOMS_DATA_DIR}"
-                --webp "${_webp_dir}" --out "${CMAKE_BINARY_DIR}/bin" --core "${_core_dir}" --stamp "${_plan_stamp}"
+                --webp "${_webp_dir}" --glb "${_glb_dir}" --out "${CMAKE_BINARY_DIR}/bin" --core "${_core_dir}" --stamp "${_plan_stamp}"
                 --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc" ${_plan_astc}
-        DEPENDS "${_webp_stamp}" "${_plan_tool}" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json" ${_web_content}
+        DEPENDS "${_webp_stamp}" "${_glb_stamp}" "${_plan_tool}" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json" ${_web_content}
         COMMENT "The web's core package and its downloaded files (tools/web/file_plan.py; the first time it also encodes the ASTC pages, about 90 s)"
         USES_TERMINAL   # its progress shows while it runs (Ninja otherwise holds a command's output until it ends)
         VERBATIM)

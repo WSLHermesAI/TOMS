@@ -58,6 +58,12 @@ void toms::cBattleSystem::f_PlayerLook(const std::string& l_strState) {
 }
 
 void toms::cBattleSystem::f_LoadBattleRig() {
+    if (f_ActorSoon(-1)) {   // his 3D figure in a moment: the 2D pictures are not read for it
+        m_oBView.m_upPlayerView.reset();
+        m_oBView.m_strBattleRigWeapon.clear();
+        m_oBView.m_strBattleRigState.clear();
+        return;
+    }
     // (its 3D files just came, or 3D went: between two clips, never in one)
     const bool l_bSwap = f_ActorChanged(-1) && (m_oBView.m_strBattleRigState.empty() || m_oBView.m_strBattleRigState == toms::state::g_pszIdle || m_oBView.m_strBattleRigState == toms::state::g_pszCharge);
     if (!l_bSwap && m_oBView.m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId && (m_oBView.m_upPlayerView || m_oBView.m_strBattleRigWeapon.empty())) return;
@@ -222,6 +228,8 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
             m_oAudio.f_StopMusic(l_jMusic.value(toms::field::g_pszFadeOutMs, 800));
         }
         m_oBView.m_strBackdropAnim.clear();
+        m_oBView.m_strPaintedClip.clear();
+        m_oBView.m_bStageAsked = false;
         m_oBView.m_oBackdrop.f_Stop();
         m_oBView.m_vBackdropFx.clear();
         if (!m_oBView.m_jBattle3DStage.is_null()) m_oBView.m_jBattle3DStage = nullptr;
@@ -273,12 +281,9 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
         if (l_strMusic.empty()) l_strMusic = l_jRow.value(toms::field::g_pszMusic, l_jMusic.value(toms::field::g_pszNormal, std::string()));
         if (!l_strMusic.empty()) m_oAudio.f_PlayMusic(l_strMusic, l_jMusic.value(toms::field::g_pszVolume, 0.5f), l_jMusic.value(toms::field::g_pszFadeInMs, 400));
         const std::string l_strAnim = l_jRow.value(toms::field::g_pszAnim, std::string());
-        if (l_strAnim.empty()) return;
+        if (l_strAnim.empty()) { m_oBView.m_bStageAsked = true; return; }
         m_oBView.m_strBackdropAnim = l_strAnim;
-        auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(l_strAnim);
-        if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", l_strAnim.c_str(), l_spA->f_Error().c_str()); return; }
-        m_oBattle.f_SetBackdrop(l_spA);   // held by the battle node
-        m_oBView.m_oBackdrop.f_Play(l_spA->f_Find(l_jRow.value(toms::field::g_pszClip, std::string(toms::state::g_pszIdle))));
+        m_oBView.m_strPaintedClip = l_jRow.value(toms::field::g_pszClip, std::string(toms::state::g_pszIdle));
         const nlohmann::json l_jSize = l_jRow.value(toms::field::g_pszSize, nlohmann::json::array({1, 1}));
         m_oBView.m_fBackdropW = l_jSize[0].get<float>();
         m_oBView.m_fBackdropH = l_jSize[1].get<float>();
@@ -292,6 +297,8 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
                     for (int l_iK = 0; l_iK < 60; l_iK++) m_oBView.m_vBackdropFx.back().f_Update(0.1f);   // already in the air when the battle opens
                 }
     }
+    if (!m_oBView.m_strPaintedClip.empty() && !(m_oBView.m_jBattle3DStage.is_object() && f_StageSoon())) f_LoadPaintedBackdrop();
+    m_oBView.m_bStageAsked = true;
     if (m_oCs.m_bCellsOn) {   // the hero's picture eases toward its cell
         const int l_iCol = m_oCs.m_iHeroCell % m_oCs.m_iCellCols, l_iRow = m_oCs.m_iHeroCell / m_oCs.m_iCellCols;
         const float l_fNear = m_oCs.m_iCellRows > 1 ? 1.0f - (float)l_iRow / (float)(m_oCs.m_iCellRows - 1) : 0.0f;   // 1 in the row near the monster, 0 in the far one
@@ -302,6 +309,14 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
     }
     m_oBView.m_oBackdrop.f_Update(l_iDtMs);
     for (toms::fx::cEffectInstance& l_oFx : m_oBView.m_vBackdropFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
+}
+
+void toms::cBattleSystem::f_LoadPaintedBackdrop() {
+    const std::string l_strClip = std::exchange(m_oBView.m_strPaintedClip, std::string());
+    auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(m_oBView.m_strBackdropAnim);
+    if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", m_oBView.m_strBackdropAnim.c_str(), l_spA->f_Error().c_str()); return; }
+    m_oBattle.f_SetBackdrop(l_spA);   // held by the battle node
+    m_oBView.m_oBackdrop.f_Play(l_spA->f_Find(l_strClip));
 }
 
 bool toms::cBattleSystem::f_DrawBattleBackdrop() {
@@ -342,6 +357,11 @@ toms::sFighterLook toms::cBattleSystem::f_MonsterLook(int l_iFoe) const {
 
 void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strState) {
     sFoeRig& l_oFr = m_oBView.m_vFoeRigs[(size_t)l_iFoe];
+    if (f_ActorSoon(l_iFoe)) {   // its 3D figure in a moment (f_LoadBattleRig)
+        l_oFr.m_upView.reset();
+        l_oFr.m_strState.clear();
+        return;
+    }
     l_oFr.m_strState = l_strState;
     // the view, made again when the monster changed (transformInto): its sprite's longer side fills the box (a 2-wide
     // golem as wide as the box), as the picture it replaces

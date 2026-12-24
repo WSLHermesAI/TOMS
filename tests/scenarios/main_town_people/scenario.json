@@ -1,0 +1,45 @@
+{
+  "_comment": "The town's people (docs/gameplay/40): with everybody but the parents home the town has grown twice and people walk its streets; the hero walks up to one and talks, which is kept as town.met.<id>.",
+  "scene": "main",
+  "actors3d": true,
+  "flags": [
+    "hub.village",
+    "home.baker",
+    "home.healer",
+    "home.village_boy",
+    "home.chest_peddler",
+    "home.blacksmith",
+    "home.cartographer",
+    "home.innkeeper",
+    "home.scholar",
+    "home.dwarf",
+    "home.archer_scout",
+    "home.miller",
+    "town.met.healer",
+    "town.met.village_boy",
+    "town.met.chest_peddler",
+    "town.met.blacksmith",
+    "town.met.cartographer",
+    "town.met.innkeeper",
+    "town.met.scholar",
+    "town.met.dwarf",
+    "town.met.archer_scout",
+    "town.met.miller",
+    "town.met.weaver",
+    "town.met.fisherman",
+    "town.met.tailor"
+  ],
+  "test": {
+    "frames": 900,
+    "acts": "main_town@5,main_town_view@20,main_town_talk:2@80"
+  },
+  "expect": {
+    "tower": {
+      "main": true,
+      "town": "hero",
+      "townPeople": 16,
+      "townOut": 6,
+      "townMet": "baker"
+    }
+  }
+}

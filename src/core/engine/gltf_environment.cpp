@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <future>
 
 namespace toms::gltf {
 
@@ -222,7 +223,7 @@ sEnvironment f_PrefilterEnvironment(const sEquirect& l_oPicture, int l_iFaceSize
                 l_vTaps.push_back({l_v3L, l_v3L.z, l_fLod});
             }
         }
-        for (int l_iFace = 0; l_iFace < 6; l_iFace++) {
+        auto l_fnFace = [&](int l_iFace) {
             std::vector<float> l_vPx((size_t)l_iS * l_iS * 3);
             for (int l_iY = 0; l_iY < l_iS; l_iY++)
                 for (int l_iX = 0; l_iX < l_iS; l_iX++) {
@@ -241,8 +242,17 @@ sEnvironment f_PrefilterEnvironment(const sEquirect& l_oPicture, int l_iFaceSize
                     l_pO[1] = l_v3C.g;
                     l_pO[2] = l_v3C.b;
                 }
-            l_oEnv.m_vFaces.push_back(std::move(l_vPx));
-        }
+            return l_vPx;
+        };
+        // the six sides at the same time where there are threads; a small level is not worth one
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+        const std::launch l_eHow = std::launch::deferred;
+#else
+        const std::launch l_eHow = l_iS >= 32 ? std::launch::async : std::launch::deferred;
+#endif
+        std::future<std::vector<float>> l_arrFaces[6];
+        for (int l_iFace = 0; l_iFace < 6; l_iFace++) l_arrFaces[l_iFace] = std::async(l_eHow, l_fnFace, l_iFace);
+        for (std::future<std::vector<float>>& l_oF : l_arrFaces) l_oEnv.m_vFaces.push_back(l_oF.get());
     }
 
     // The diffuse light: project a small level of the picture on the 9 harmonics (each pixel weighted by the solid

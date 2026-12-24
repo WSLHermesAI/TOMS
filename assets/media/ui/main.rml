@@ -8,7 +8,7 @@
      the money and stamina top right, the buttons down the right, "challenge the tower" at the bottom; a list panel
      (stories, chapters, the village, the smith; docs/gameplay/30); a climb's tally and the "no stamina" box (those two also show over the map).
      Data: main.* (UiMain). Events: act('main_...'), act('tally_...'), act('stamina_...'). -->
-<body data-model="game" data-class-home="main.home">
+<body data-model="game" data-class-home="main.home" data-class-town="main.town_on">
     <div id="home" data-if="main.home">
         <div id="sky"></div>
         <div id="title">{{main.title}}</div>
@@ -38,6 +38,7 @@
         </div>
         <!-- the buttons down the right -->
         <div id="side">
+            <div class="sbtn" data-if="main.town_has" data-event-click="act('main_town')">{{main.town_label}}</div>
             <div class="sbtn dim" data-event-click="act('main_soon')">{{main.rank_label}}</div>
             <div class="sbtn" data-event-click="act('main_quests')">{{main.quests_label}}</div>
             <div class="sbtn" data-event-click="act('main_bag')">{{main.bag_label}}</div>
@@ -47,6 +48,22 @@
             <div class="sbtn smith" data-if="main.main_smith_on" data-event-click="act('main_smith')">{{main.main_smith_label}}</div>
         </div>
         <div id="climb" data-event-click="act('main_climb')">{{main.climb_label}} »</div>
+        <!-- the 3D town (docs/gameplay/39_TOWN_3D.md): a sign over each place, the button that switches the whole town and the
+             camera behind the hero, + and - nearer and farther, the door he stands at, back to the main screen -->
+        <div id="town" data-if="main.town_on && main.panel == 0 && !main.main_confirm">
+            <div data-for="s : main.town_signs"><div class="tsign" data-class-you="s.you" data-style-left="s.x + 'px'" data-style-top="s.y + 'px'"><div class="tname" data-event-click="act('main_town_go', s.plot)">{{s.label}}</div></div></div>
+            <div data-for="p : main.town_people"><div class="tman" data-style-left="p.x + 'px'" data-style-top="p.y + 'px'"><div class="tbubble" data-if="p.say != ''" data-event-click="act('main_town_talk', p.who)"><span class="tsay">{{p.say}}</span></div><div class="twho" data-if="p.say == '' && p.name != ''" data-class-fresh="p.is_new" data-event-click="act('main_town_talk', p.who)">{{p.name}}</div></div></div>
+            <div id="tleave" class="tbtn" data-event-click="act('main_town_leave')">« {{main.town_leave_label}}</div>
+            <div id="tview" class="tbtn" data-event-click="act('main_town_view')">{{main.town_view_label}}</div>
+            <div id="tzoom"><div class="tbtn" data-class-off="!main.town_nearer" data-event-click="act('main_town_zoom', 1)">+</div><div class="tbtn" data-class-off="!main.town_farther" data-event-click="act('main_town_zoom', -1)">–</div></div>
+            <div id="tenter" class="tbtn" data-if="main.town_enter != ''" data-event-click="act('main_town_enter')">{{main.town_enter}}</div>
+            <div id="thint">{{main.town_hint}}</div>
+            <div id="task" data-if="main.town_ask != ''">{{main.town_ask}}</div>
+            <div id="tbag">
+                <div class="tbtn" data-event-click="act('main_quests')">{{main.quests_label}}</div>
+                <div class="tbtn" data-event-click="act('main_bag')">{{main.bag_label}}</div>
+            </div>
+        </div>
         <!-- a list: the stories, a story's chapters, the village -->
         <div id="panel" class="box" data-if="main.panel > 0">
             <div id="ptitle">{{main.panel_title}}</div>

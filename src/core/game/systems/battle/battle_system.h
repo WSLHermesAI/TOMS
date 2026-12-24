@@ -274,9 +274,12 @@ public:
     glm::mat4 f_Battle3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::vec3& l_v3At, float l_fMetresPerPx) const;
     void f_DrawBattle3DFighter(int l_iWho);
     // The 3D fighters (docs/engine/29_3D_HERO.md §4; battle_system_actors.cpp): one whose files are there takes the 2D view's place
+    const toms::sActorDef* f_CastDefOf(int l_iWho) const;    // whom data/actors3d.json gives it on a 3D stage
     const toms::sActorDef* f_ActorDefOf(int l_iWho) const;   // whom data/actors3d.json gives it now; null: 2D
     toms::cActor3D* f_ActorOf(int l_iWho) const;             // the one playing; null: 2D
     bool f_ActorChanged(int l_iWho) const;
+    bool f_StageSoon() const;               // this fight has its 3D stage, or will in a moment
+    bool f_ActorSoon(int l_iWho) const;     // ...and this fighter his 3D figure on it, not there yet: no 2D one is made for the wait
     std::unique_ptr<toms::cFighterView> f_MakeActorView(int l_iWho);
     void f_StandActor(int l_iWho, toms::cActor3D& l_oA) const;
     void f_DrawActor(int l_iWho);
@@ -389,6 +392,7 @@ public:
     // the battle's background (battle.json "backdrops", by floor; docs/gameplay/17 §19): m_oBView's backdrop
     void f_UpdateBattleBackdrop(int l_iDtMs);
     bool f_DrawBattleBackdrop();
+    void f_LoadPaintedBackdrop();
     void f_LoadBattleFxFile();
     const toms::sWeaponFx* f_BattleWeaponFx(bool l_bTop = false) const;
     void f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs = 0);

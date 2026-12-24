@@ -92,8 +92,8 @@ std::string toms::cStorySystem::f_MissionTitle(const std::string& l_strId) const
 void toms::cStorySystem::f_RescueNpc(const std::string& l_strNpc) { f_RescueNpc(l_strNpc, toms::VILLAGE_TEXT::g_pszRescued); }
 
 void toms::cStorySystem::f_RescueNpc(const std::string& l_strNpc, const std::string& l_strTextKey) {
-    if (l_strNpc.empty() || m_oRun.f_Flag("home." + l_strNpc)) return;   // (freed once)
-    m_oRun.f_SetFlag("home." + l_strNpc, true);
+    if (l_strNpc.empty() || m_oRun.f_Flag(toms::key_prefix::g_pszHome + l_strNpc)) return;   // (freed once)
+    m_oRun.f_SetFlag(toms::key_prefix::g_pszHome + l_strNpc, true);
     // freed: the villager leaves this floor (as a finished event leaves its tile)
     for (sEntity& l_oE : m_oSt.m_vEntities) {
         const bool l_bCage = l_oE.m_strKind == toms::key_prefix::g_pszCage + l_strNpc;   // its cage opens too (docs/gameplay/30 §2)
@@ -107,7 +107,7 @@ void toms::cStorySystem::f_RescueNpc(const std::string& l_strNpc, const std::str
     const std::string l_strKey = "npc." + l_strNpc + ".name";
     const std::string l_strName = m_oLocale.f_Has(l_strKey) ? m_oLocale.f_Tr(l_strKey) : l_strNpc;
     m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(l_strTextKey.empty() ? std::string(toms::VILLAGE_TEXT::g_pszRescued) : l_strTextKey), {{toms::field::g_pszName, l_strName}})});
-    f_MissionProgress(toms::mission::g_pszFlag, "home." + l_strNpc);
+    f_MissionProgress(toms::mission::g_pszFlag, toms::key_prefix::g_pszHome + l_strNpc);
     m_oBus.f_Publish(toms::sProgressChanged{});
 }
 

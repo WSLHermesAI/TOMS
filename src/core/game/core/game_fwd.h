@@ -66,6 +66,7 @@ class cTimerOwner;
 class cTimerQueue;
 class cTouchPlay;
 class cTitleScreen;
+class cTownView;
 class cWalkView3D;
 class cWeaponLevels;
 enum class eDlgMode;

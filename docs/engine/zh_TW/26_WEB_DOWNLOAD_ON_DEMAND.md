@@ -48,7 +48,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 
 **`tools/web/file_plan.py`** 依照 `tools/web/web_parts.json` 分類檔案：
 - **永遠不上網頁**（`exclude`）：字型（文字由瀏覽器畫）、`env/`、brawler 展示、`VirtualCity.glb`；
-- **可以下載**（`downloadable`）：`anim/`、`atlas/`、`battle3d/`、`fx/`、`models/`、`music/`、`sfx/`、`stage3d/`；
+- **可以下載**（`downloadable`）：`actors3d/`（圖片縮小過：`pack_glb.py`，[29](29_3D_HERO.md) §8）、`anim/`、`atlas/`、`battle3d/`、`fx/`、`models/`、`music/`、`sfx/`、`stage3d/`；
 - **永遠在核心**（`core`）：地圖的圖集（`atlas/game`，所有地圖圖示，Q149）、`atlas/fx`、遊戲啟動時載入的動畫；
 - 其他都在核心：資料、`resources.json`、UI 文件和它們的圖、美術風格。
 
@@ -59,8 +59,8 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | `walk` | `stage3d.json`（不含 looks）、樓層音樂 | 每一層 |
 | `fight` | `battle.json`、`special_moves.json`、`moves.json`、`weapon_play.json`、`combat.json` 和 `monster` 外觀所指名的；`fx/battle.particle`、`anim/monster_battle.anim`；戰鬥程式自己指名的音效（`fightSources`） | 每一層（Q150）和每場戰鬥 |
 | `look/<名稱>` | `stage3d/looks/<名稱>/` 和它在 `stage3d.json` 的那一列 | 用到這個外觀的樓層 |
-| `foe/<怪物>` | 它在 `enemies.json` 的項目、它在 `looks.json` 的外觀（沿著 `base`） | 有這隻怪物的樓層、它的戰鬥 |
-| `gear/<物品>` | 它在 `items.json` 的項目（武器的戰鬥動畫） | 英雄裝備的武器 |
+| `foe/<怪物>` | 它在 `enemies.json` 的項目、它在 `looks.json` 的外觀（沿著 `base`）、它在 `actors3d.json` 的 3D 角色（[29](29_3D_HERO.md) §8） | 有這隻怪物的樓層、它的戰鬥 |
+| `gear/<物品>` | 它在 `items.json` 的項目（武器的戰鬥動畫）、拿著它的 3D 英雄（`actors3d.json`：戰鬥和行走） | 英雄裝備的武器；換上另一把時立刻在背景要求 |
 
 每個部分會沿著它的檔案所指名的東西追下去：`resources.json` 的 key 或路徑、`.anim` 或 `.particle` 的 `atlases`、`.atlas` 的圖頁
 （以 `.webp` 提供）、`.glb` 的圖片。**沒有任何部分追到的可下載檔案留在核心**，核心檔案指名的也一樣：遊戲讀的檔案永遠不會一直缺。
@@ -119,7 +119,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 ### 4.4 沒被列出的檔案（安全網）
 
 在任何部分要求之前就讀到清單裡的檔案：記錄下來（`[download] … was read before it was asked for`）、下載，檔案到了之後，
-失敗的資源原地重新載入（`f_RetryFailed`）。音效那一次沒有聲音。串流測試遇到就失敗（結束碼 4）。畫面永遠不會停下來等網路（Q148）。
+失敗的資源原地重新載入（`f_RetryFailed`；3D 角色也是）。還在下載的檔案不會對玩家說成找不到。音效那一次沒有聲音。串流測試遇到就失敗（結束碼 4）。畫面永遠不會停下來等網路（Q148）。
 
 ### 4.5 除錯開關和存檔的除錯分頁
 

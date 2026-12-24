@@ -1,0 +1,99 @@
+{
+  "_doc": [
+    "town: the 3D town outside the tower (docs/gameplay/39_TOWN_3D.md §4), opened from the main screen. Metres: x east, z south, the north-west corner at 0, 0.",
+    "It grows with the people rescued (docs/gameplay/40_TOWN_PEOPLE.md §6): anything here with \"people\": N stands there from N rescued people on. sizes: from (north-west corner) and to: how far one can walk; the last that fits is the size now. What can be walked is worked out from this while the game runs. start: where the hero stands first.",
+    "areas: named pieces of the town where its people stroll and work (town_people.json): at (the middle) and size, or radius. Two are always there: roads, all; and each plot with an id has <id>.yard, the ground at its door.",
+    "hero: height (metres), speed (metres a second), shadow (its disc's radius), weapon (the 3D hero's, when the weapon worn has none).",
+    "camera: glideMs (from one view to the other). town: the whole town, north up: pitch (degrees down), fov; its distance is worked out so all of it fits the window. hero: low behind the hero: pitch, fov, distance (near .. far with the wheel), eyeHeight (the height it looks at), follow (how fast it swings behind him while he walks aside).",
+    "stage: the sky and the sun (as battle.json stages3d).",
+    "ground: squares of ground, each a little over the one before: look (stage3d/looks), at (its north-west corner), size (cells of a metre), scale (x), groundRepeat (cells a texture covers), road (people walk there rather than over the grass).",
+    "models: each model by a name; y, turn, scale: how it stands on the ground; solid: a radius nobody walks into.",
+    "plots: the places. id (what the people's data calls it), name (a line of text; its sign), act (the main screen's event its door opens), at, model, ruin (its model while the place is closed), turn (degrees), scale, block (its walls: width, depth), height, door (where the hero goes in).",
+    "props: things with no walls: model, at, turn, scale, y (metres up)."
+  ],
+  "sizes": [
+    { "people": 0, "from": [1.5, 0], "to": [42.5, 39.5] },
+    { "people": 4, "from": [-13.5, 0], "to": [55, 39.5] },
+    { "people": 10, "from": [-13.5, 0], "to": [55, 56] }
+  ],
+  "start": [22, 33],
+  "hero": { "height": 1.6, "speed": 4.2, "shadow": 0.45, "weapon": "bow" },
+  "camera": {
+    "glideMs": 1000,
+    "town": { "pitch": 48, "fov": 38, "near": 14 },
+    "hero": { "pitch": 15, "fov": 52, "distance": 6.2, "near": 2.6, "far": 10, "eyeHeight": 1.5, "follow": 1.2 }
+  },
+  "stage": {
+    "sky": { "hdr": "town/sky_day.jpg", "intensity": 1.0, "background": true },
+    "exposure": 0.62,
+    "light": { "dir": [0.5, -0.8, -0.45], "color": [1.0, 0.95, 0.85], "intensity": 4.2, "ambient": 0.5 },
+    "shadow": "battle3d/moonlit_ruins/blob.glb",
+    "sprites": { "glow": 0.45 }
+  },
+  "areas": [
+    { "name": "square", "at": [22, 26.2], "radius": 4.5 },
+    { "name": "fireside", "at": [27, 31], "radius": 2.6 },
+    { "name": "training", "at": [27.6, 23.4], "radius": 1.6 },
+    { "name": "meadow", "at": [17.5, 37.5], "size": [6, 6] },
+    { "name": "ferns", "at": [5, 17.4], "radius": 2.4 },
+    { "name": "woodpile", "at": [16.5, 31], "radius": 1.8 },
+    { "name": "east_edge", "at": [41, 31], "radius": 2.6 },
+    { "name": "field", "people": 10, "at": [9, 55], "size": [14, 3] },
+    { "name": "pond_rocks", "people": 10, "at": [45, 49], "radius": 3.4 },
+    { "name": "drying_lines", "people": 10, "at": [27, 48.5], "radius": 2 }
+  ],
+  "ground": [
+    { "look": "forest", "at": [-98, -99], "size": [40, 40], "scale": 6, "groundRepeat": 0.5 },
+    { "look": "sand", "road": true, "at": [20, 23], "size": [4, 19] },
+    { "look": "sand", "road": true, "at": [6, 25], "size": [32, 3] },
+    { "look": "sand", "road": true, "at": [7, 11], "size": [3, 17] },
+    { "look": "sand", "road": true, "at": [34, 9], "size": [3, 19] },
+    { "look": "sand", "road": true, "people": 4, "at": [-12, 25], "size": [18, 3] },
+    { "look": "sand", "road": true, "people": 4, "at": [38, 25], "size": [18, 3] },
+    { "look": "sand", "road": true, "people": 4, "at": [-7, 12], "size": [3, 13] },
+    { "look": "sand", "road": true, "people": 4, "at": [49, 12], "size": [3, 13] },
+    { "look": "sand", "road": true, "people": 10, "at": [20, 42], "size": [4, 9] },
+    { "look": "sand", "road": true, "people": 10, "at": [3, 50], "size": [40, 3] },
+    { "look": "castle", "road": true, "at": [14, 8], "size": [16, 17] }
+  ],
+  "models": {
+    "castle": { "model": "town/castle.glb", "scale": 12, "y": 6.0, "turn": 0 },
+    "house": { "model": "town/house.glb", "scale": 5.6, "y": 2.77, "turn": -90 },
+    "ruin": { "model": "town/ruin.glb", "scale": 5.2, "y": 2.27, "turn": 0 },
+    "tower": { "model": "battle3d/moonlit_ruins/fort_pieces.glb", "node": "tower_round", "scale": 0.42 },
+    "fern": { "model": "battle3d/moonlit_ruins/fern_02.glb", "node": "fern_02_b", "scale": 1.4 },
+    "rock": { "model": "battle3d/moonlit_ruins/rock_moss_set_01.glb", "node": "rock_moss_set_01_rock04", "scale": 0.8, "solid": 0.5 },
+    "stump": { "model": "battle3d/moonlit_ruins/tree_stump_01.glb", "scale": 1.0, "solid": 0.45 },
+    "fire": { "model": "battle3d/moonlit_ruins/stone_fire_pit.glb", "scale": 1.3, "y": 0.2, "solid": 0.8 }
+  },
+  "plots": [
+    { "id": "castle", "name": "tower.town_castle", "act": "main_quests", "at": [22, 16], "model": "castle", "block": [10.4, 10], "height": 11.5, "door": [22, 22.2] },
+    { "id": "tower", "name": "tower.town_tower", "act": "main_climb", "at": [35.5, 6], "model": "tower", "block": [6.4, 6.4], "height": 15.5, "door": [35.5, 10.3] },
+    { "id": "elder_house", "name": "tower.village", "act": "main_village", "at": [8.5, 8], "model": "house", "block": [4, 4.6], "height": 5.4, "door": [8.5, 11.2] },
+    { "id": "shop", "name": "tower.shop", "act": "main_shop", "at": [9, 21.5], "model": "house", "block": [4, 4.6], "height": 5.4, "door": [9, 24.7] },
+    { "id": "smith", "name": "tower.smith", "act": "main_smith", "at": [35, 21.5], "model": "house", "ruin": "ruin", "block": [4, 4.6], "height": 5.4, "door": [35, 24.6] },
+    { "id": "west_house", "door": [14.9, 33.5], "at": [12, 33.5], "model": "house", "turn": 90, "scale": 0.9, "block": [4, 3.8], "height": 5 },
+    { "id": "east_house", "door": [29.7, 34.5], "at": [32.5, 34.5], "model": "house", "turn": -90, "scale": 0.85, "block": [3.8, 3.6], "height": 4.8 },
+    { "id": "bakery", "people": 4, "at": [-5.5, 9], "model": "house", "scale": 0.95, "block": [3.8, 4.4], "height": 5.2, "door": [-5.5, 12.1] },
+    { "id": "inn", "people": 4, "at": [-10, 20.8], "model": "house", "scale": 1.08, "block": [4.3, 5], "height": 5.8, "door": [-10, 24.2] },
+    { "id": "clinic", "people": 4, "at": [50.5, 9], "model": "house", "scale": 0.95, "block": [3.8, 4.4], "height": 5.2, "door": [50.5, 12.1] },
+    { "id": "library", "people": 4, "at": [44.5, 20.8], "model": "house", "block": [4, 4.6], "height": 5.4, "door": [44.5, 24] },
+    { "id": "family", "people": 10, "at": [9, 46], "model": "house", "block": [4, 4.6], "height": 5.4, "door": [9, 49.2] },
+    { "id": "mill", "people": 10, "at": [32.5, 46], "model": "house", "scale": 1.08, "block": [4.3, 5], "height": 5.8, "door": [32.5, 49.4] },
+    { "id": "weavers", "people": 10, "at": [39.5, 46], "model": "house", "scale": 0.9, "block": [3.6, 4.1], "height": 4.9, "door": [39.5, 49] }
+  ],
+  "props": [
+    { "model": "tower", "at": [35.5, 6], "scale": 0.8, "y": 5.2, "turn": 40 },
+    { "model": "tower", "at": [35.5, 6], "scale": 0.62, "y": 9.4, "turn": 80 },
+    { "model": "fire", "at": [27, 31] },
+    { "model": "stump", "at": [16.5, 31], "turn": 40 }, { "model": "stump", "at": [29, 29.5], "turn": 150 },
+    { "model": "rock", "at": [3, 15], "turn": 20 }, { "model": "rock", "at": [41, 29], "turn": 100 }, { "model": "rock", "at": [5, 38], "turn": 220 },
+    { "model": "fern", "at": [12.6, 9], "turn": 10 }, { "model": "fern", "at": [5, 18.6], "turn": 70 }, { "model": "fern", "at": [12.2, 23.8], "turn": 160 },
+    { "model": "fern", "at": [31.5, 19], "turn": 250 }, { "model": "fern", "at": [38.8, 24], "turn": 300 }, { "model": "fern", "at": [18.6, 30], "turn": 30 },
+    { "model": "fern", "at": [25.4, 36], "turn": 120 }, { "model": "fern", "at": [18.4, 37], "turn": 200 }, { "model": "fern", "at": [3.5, 28.8], "turn": 90 },
+    { "model": "fern", "people": 4, "at": [-9.5, 11], "turn": 50 }, { "model": "fern", "people": 4, "at": [-2, 21.5], "turn": 140 }, { "model": "rock", "people": 4, "at": [-11.5, 31], "turn": 60 },
+    { "model": "fern", "people": 4, "at": [54.5, 14], "turn": 20 }, { "model": "stump", "people": 4, "at": [54, 30.5], "turn": 70 }, { "model": "fern", "people": 4, "at": [47, 30], "turn": 210 },
+    { "model": "rock", "people": 10, "at": [44.5, 48], "turn": 30 }, { "model": "rock", "people": 10, "at": [47, 50.5], "turn": 170 }, { "model": "rock", "people": 10, "at": [46.6, 47.4], "turn": 260 },
+    { "model": "fern", "people": 10, "at": [5.5, 47.5], "turn": 100 }, { "model": "fern", "people": 10, "at": [15.5, 48], "turn": 330 }, { "model": "stump", "people": 10, "at": [27, 46.6], "turn": 80 }
+  ]
+}

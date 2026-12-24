@@ -6,6 +6,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <iterator>
 
 namespace toms {
 
@@ -43,6 +44,12 @@ bool cActorModels::f_Ready(const std::vector<std::string>& l_vPaths) {
     bool l_bAll = !l_vPaths.empty();
     for (const std::string& l_strP : l_vPaths) l_bAll = f_Get(l_strP) != nullptr && l_bAll;
     return l_bAll;
+}
+
+bool cActorModels::f_Here(const std::string& l_strPath) const { return f_VfsExists(m_fnResolve ? m_fnResolve(l_strPath) : l_strPath); }
+
+void cActorModels::f_RetryFailed() {
+    for (auto l_itF = m_mapFiles.begin(); l_itF != m_mapFiles.end();) l_itF = l_itF->second.m_bFailed ? m_mapFiles.erase(l_itF) : std::next(l_itF);
 }
 
 bool cActorModels::f_Failed(const std::string& l_strPath) const {

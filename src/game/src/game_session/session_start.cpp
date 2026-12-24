@@ -260,6 +260,8 @@ void cGameSession::f_Stop() {
     m_upTitleScene.reset();
     if (m_upBattleStage) m_upBattleStage->f_Shutdown();
     m_upBattleStage.reset();
+    if (m_upTownStage) m_upTownStage->f_Shutdown();
+    m_upTownStage.reset();
     if (m_upWalkStage) m_upWalkStage->f_Shutdown();
     m_upWalkStage.reset();
     if (m_upUi) m_upUi->f_Shutdown();

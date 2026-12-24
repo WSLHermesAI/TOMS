@@ -214,6 +214,23 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszEnabled, &sUiTowerRow::m_bEnabled);
     }
     l_oC.RegisterArray<std::vector<sUiTowerRow>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiTownSign>()) {   // the 3D town's signs (docs/gameplay/39)
+        l_oS.RegisterMember(toms::ui::g_pszLabel, &sUiTownSign::m_strLabel);
+        l_oS.RegisterMember(toms::ui::g_pszX, &sUiTownSign::m_fX);
+        l_oS.RegisterMember(toms::ui::g_pszY, &sUiTownSign::m_fY);
+        l_oS.RegisterMember(toms::ui::g_pszTownPlot, &sUiTownSign::m_iPlot);
+        l_oS.RegisterMember(toms::ui::g_pszTownYou, &sUiTownSign::m_bYou);
+    }
+    l_oC.RegisterArray<std::vector<sUiTownSign>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiTownPerson>()) {   // the people in its streets (docs/gameplay/40)
+        l_oS.RegisterMember(toms::ui::g_pszName, &sUiTownPerson::m_strName);
+        l_oS.RegisterMember(toms::ui::g_pszTownSay, &sUiTownPerson::m_strSay);
+        l_oS.RegisterMember(toms::ui::g_pszX, &sUiTownPerson::m_fX);
+        l_oS.RegisterMember(toms::ui::g_pszY, &sUiTownPerson::m_fY);
+        l_oS.RegisterMember(toms::ui::g_pszTownWho, &sUiTownPerson::m_iWho);
+        l_oS.RegisterMember(toms::ui::g_pszTownNew, &sUiTownPerson::m_bNew);
+    }
+    l_oC.RegisterArray<std::vector<sUiTownPerson>>();
     if (auto l_oS = l_oC.RegisterStruct<sUiMain>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiMain::m_bVisible);
         l_oS.RegisterMember(toms::ui::g_pszHome, &sUiMain::m_bHome);
@@ -262,6 +279,18 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszYesLabel, &sUiMain::m_strYesLabel);
         l_oS.RegisterMember(toms::ui::g_pszNoLabel, &sUiMain::m_strNoLabel);
         l_oS.RegisterMember(toms::ui::g_pszTallyGaveUp, &sUiMain::m_bTallyGaveUp);
+        l_oS.RegisterMember(toms::ui::g_pszTownHas, &sUiMain::m_bTownHas);
+        l_oS.RegisterMember(toms::ui::g_pszTownOn, &sUiMain::m_bTown);
+        l_oS.RegisterMember(toms::ui::g_pszTownNearer, &sUiMain::m_bTownNearer);
+        l_oS.RegisterMember(toms::ui::g_pszTownFarther, &sUiMain::m_bTownFarther);
+        l_oS.RegisterMember(toms::ui::g_pszTownLabel, &sUiMain::m_strTownLabel);
+        l_oS.RegisterMember(toms::ui::g_pszTownViewLabel, &sUiMain::m_strTownViewLabel);
+        l_oS.RegisterMember(toms::ui::g_pszTownLeaveLabel, &sUiMain::m_strTownLeaveLabel);
+        l_oS.RegisterMember(toms::ui::g_pszTownHint, &sUiMain::m_strTownHint);
+        l_oS.RegisterMember(toms::ui::g_pszTownEnter, &sUiMain::m_strTownEnter);
+        l_oS.RegisterMember(toms::ui::g_pszTownAsk, &sUiMain::m_strTownAsk);
+        l_oS.RegisterMember(toms::ui::g_pszTownSigns, &sUiMain::m_vTownSigns);
+        l_oS.RegisterMember(toms::ui::g_pszTownPeople, &sUiMain::m_vTownPeople);
     }
     if (auto l_oS = l_oC.RegisterStruct<sUiEnding>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiEnding::m_bVisible);

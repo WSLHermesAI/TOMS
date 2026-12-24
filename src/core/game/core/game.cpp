@@ -10,6 +10,7 @@
 #include "overlays.h"
 #include "previews.h"
 #include "story_system.h"
+#include "town_view.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
 #include "node.h"   // 2D scene-graph Node (parent/child + local/world transform)
@@ -93,9 +94,13 @@ void cGame::f_Update(int l_iDtMs) {
     f_AutoUpdate(l_iDtMs);       // auto-play: what it sees, its command carried out as a player's (game_auto.cpp; docs/gameplay/34 §3)
     m_oCast.f_Switch() = m_oGameplayDebug.f_Actors3D();
     m_oCast.f_SetHeld(m_oAutoPilot.f_Running() || m_oReplay.f_Active());   // (a recorded run: always 2D, so it goes the same way again)
+    if (!m_oCs.m_bActive) m_oCast.f_StepAhead();   // the next fight's 3D files, one a frame
     f_SyncNodes();               // the node tree follows the title, the floor, a battle (docs/project/14)
     m_oNodes.f_Update(l_iDtMs);
     m_oWalk.m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)
+    if (m_oTown.f_IsOpen() && !m_oOverlays.f_MainOpen()) m_oTown.f_SetOpen(false);   // a climb started, the title: the town closes
+    if (m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen()) m_oTown.f_KeepReady(l_iDtMs);
+    m_oTown.f_Update(l_iDtMs, f_TownPlays());
     m_oStory.f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)
     f_StepScenarioActs();        // a scenario's "acts": UI events by frame (docs/gameplay/30 §6)
     m_oWalkView.f_MarkWalked();              // the tiles walked, for the mini map (docs/gameplay/29 §3b)

@@ -6,6 +6,7 @@
 
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 
+#include <functional>
 #include <map>
 #include <set>
 #include <string>
@@ -67,7 +68,8 @@ public:
     explicit cStorySystem(const sData& l_oD) : sStorySystemData(l_oD) {}
 
     void f_ChooseDialogue(int l_iIdx);
-    void f_StartDialogue(const std::string& l_strNpc);
+    using tDress = std::function<void(nlohmann::json&)>;   // changes a talk's data before it opens
+    void f_StartDialogue(const std::string& l_strNpc, const tDress& l_fnDress = {});
     // Talk to an NPC (docs/gameplay/event_editor/08_NPC_DIALOGUE.md): a chat line, one topic, or the topic menu.
     void f_TalkTo(const std::string& l_strNpcId);
     void f_EnterNode(const std::string& l_strNode);
@@ -88,7 +90,7 @@ public:
     // The forge menu's row order: plain id order (no lineage grouping concept for recipes) -- a
     // pure function of forgeDefs_, same reasoning as skillMenuOrder() above.
     std::vector<std::string> f_ForgeMenuOrder() const;
-    bool f_ActivateHubLocation(const std::string& l_strLocationId);
+    bool f_ActivateHubLocation(const std::string& l_strLocationId, const tDress& l_fnDress = {});
     // The hub menu's row order: plain id order (no lineage grouping concept, same reasoning as
     // forgeMenuOrder() above) -- a pure function of hubDefs_.
     std::vector<std::string> f_HubMenuOrder() const;

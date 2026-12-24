@@ -59,7 +59,7 @@ void cGameSession::f_ReadPointer(const sInputState& l_oIn) {
         if (m_bMousePressFree) l_oG.f_HandleTouch(l_fBx, l_fBy, 2);
         m_bMousePressFree = false;
     }
-    if (l_oIn.m_fWheel != 0) l_pCtx->ProcessMouseWheel(-l_oIn.m_fWheel, 0);
+    if (l_oIn.m_fWheel != 0) { l_pCtx->ProcessMouseWheel(-l_oIn.m_fWheel, 0); l_oG.f_TownWheel(l_oIn.m_fWheel); }
     m_bMouseWasDown = l_oIn.m_bMouseLeft;
 }
 

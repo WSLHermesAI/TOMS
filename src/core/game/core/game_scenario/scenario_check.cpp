@@ -14,6 +14,7 @@
 #include "map_objects.h"
 #include "overlays.h"
 #include "story_system.h"
+#include "town_view.h"
 #include "battle_system.h"
 #include "game_internal.h"
 #include "game_names.h"
@@ -353,6 +354,17 @@ void cGame::f_CheckBattle(toms::sScenarioReport& l_oRep) const {
         const nlohmann::json& l_jT = m_oScenario.m_jScenarioExpect[toms::field::g_pszTower];
         if (l_jT.contains(toms::field::g_pszClimb) && l_jT[toms::field::g_pszClimb].get<bool>() != m_oTower.m_oClimb.m_bOn)
             l_oRep.f_Fail(std::string("a climb is ") + (m_oTower.m_oClimb.m_bOn ? "on" : "off"));
+        if (l_jT.contains(toms::field::g_pszTown)) {   // the 3D town: "" closed, "town" all of it, "hero" the camera behind him (docs/gameplay/39)
+            const std::string l_strHas = !m_oTown.f_IsOpen() ? std::string() : std::string(m_oTown.f_OnHero() ? toms::field::g_pszHero : toms::field::g_pszTown);
+            if (l_strHas != l_jT[toms::field::g_pszTown].get<std::string>()) l_oRep.f_Fail("the town shows \"" + l_strHas + "\", expected \"" + l_jT[toms::field::g_pszTown].get<std::string>() + "\"");
+        }
+        const toms::cTownCrowd& l_oCrowd = m_oTown.f_Crowd();   // its people (docs/gameplay/40): how many live there; at least so many out; one talked to
+        int l_iLive = 0;
+        for (const toms::sTownWalker& l_oW : l_oCrowd.f_Folk().f_Walkers()) l_iLive += l_oW.m_eDoing != toms::eTownDoing::Away ? 1 : 0;
+        if (l_iLive != l_jT.value(toms::field::g_pszTownPeople, l_iLive)) l_oRep.f_Fail(std::to_string(l_iLive) + " people live in the town, expected " + l_jT[toms::field::g_pszTownPeople].dump());
+        if (l_oCrowd.f_Folk().f_Out() < l_jT.value(toms::field::g_pszTownOut, 0)) l_oRep.f_Fail(std::to_string(l_oCrowd.f_Folk().f_Out()) + " people in the streets, expected " + l_jT[toms::field::g_pszTownOut].dump() + " or more");
+        if (l_oCrowd.f_On3D() < l_jT.value(toms::field::g_pszTown3D, 0)) l_oRep.f_Fail(std::to_string(l_oCrowd.f_On3D()) + " people drawn in 3D, expected " + l_jT[toms::field::g_pszTown3D].dump() + " or more");
+        if (l_jT.contains(toms::field::g_pszTownMet) && !m_oRun.f_Flag(toms::cRescueBook::f_MetFlag(l_jT[toms::field::g_pszTownMet].get<std::string>()))) l_oRep.f_Fail("not talked to in the town: " + l_jT[toms::field::g_pszTownMet].dump());
         if (l_jT.contains(toms::field::g_pszMain) && l_jT[toms::field::g_pszMain].get<bool>() != m_oOverlays.f_MainOpen())
             l_oRep.f_Fail(std::string("the main screen is ") + (m_oOverlays.f_MainOpen() ? "open" : "closed"));
         if (l_jT.contains(toms::field::g_pszEnd)) {

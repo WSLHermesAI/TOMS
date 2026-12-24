@@ -10,10 +10,12 @@
 #include "localization.h"
 #include "main_screen_node.h"
 #include "menu_state.h"
+#include "overlays.h"
 #include "player.h"
 #include "player_stats.h"
 #include "shop_state.h"
 #include "story_system.h"
+#include "town_view.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "time_text.h"   // toms::f_MinSec
 #include "tower_run.h"
@@ -40,6 +42,7 @@ void toms::cGameUi::f_MainEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszTallyHome) { if (m_oTower.m_oTally.m_bOpen) m_oStory.f_TallyHome(); return; }
     if (l_strName == toms::ui::g_pszStaminaWait) { m_oTower.m_bNoStamina = false; return; }
     if (l_strName == toms::ui::g_pszStaminaHome) { if (m_oTower.m_oClimb.m_bOn) m_oStory.f_TallyHome(); m_oTower.m_bNoStamina = false; return; }
+    if (m_oOverlays.f_MainOpen() && m_oMain.f_Confirm().empty() && m_oMain.f_Panel() == toms::eMainPanel::None && m_oTown.f_Event(l_strName, l_iArg)) return;   // the 3D town (docs/gameplay/39)
     m_oMain.f_Event(l_strName, l_iArg, f_MainFrame());
 }
 
@@ -96,6 +99,7 @@ void toms::cGameUi::f_FillMainUi(toms::sUiMain& l_oM) const {
     l_oM.m_bNoStamina = m_oTower.m_bNoStamina && !m_oTower.m_oTally.m_bOpen;
     l_oM.m_bVisible = l_oM.m_bTally || l_oM.m_bNoStamina;
     m_oMain.f_BuildUi(f_MainFrame(), l_oM);   // the main screen itself: its node
+    if (l_oM.m_bHome) m_oTown.f_FillUi(l_oM);
     if (!l_oM.m_bVisible) return;
     const long long l_llNow = f_WallSeconds();
     const int l_iNext = m_oTower.m_oStamina.f_SecondsToNext(l_llNow);

@@ -1591,6 +1591,70 @@
       "zh_TW": "勇闖魔塔・挑戰極限！",
       "en": "Brave the tower, find your limits!"
     },
+    "tower.town": {
+      "zh_TW": "城鎮",
+      "en": "Town"
+    },
+    "tower.town_castle": {
+      "zh_TW": "王城・任務",
+      "en": "Castle: quests"
+    },
+    "tower.town_enter": {
+      "zh_TW": "進入 {name}",
+      "en": "Enter: {name}"
+    },
+    "tower.town_hint_all": {
+      "zh_TW": "點一個地方，主角就走過去；拖曳可轉動",
+      "en": "Tap a place to walk there; drag to turn"
+    },
+    "tower.town_hint_hero": {
+      "zh_TW": "方向鍵或點地面走路，拖曳轉動鏡頭",
+      "en": "Arrow keys or a tap to walk; drag to turn the camera"
+    },
+    "tower.town_leave": {
+      "zh_TW": "返回",
+      "en": "Back"
+    },
+    "tower.town_see_all": {
+      "zh_TW": "看全城鎮",
+      "en": "Whole town"
+    },
+    "tower.town_see_hero": {
+      "zh_TW": "跟隨主角",
+      "en": "Follow the hero"
+    },
+    "tower.town_talk": {
+      "zh_TW": "和 {name} 說話",
+      "en": "Talk to {name}"
+    },
+    "tower.town_tower": {
+      "zh_TW": "魔塔",
+      "en": "The tower"
+    },
+    "tower.town_gift_ok": {
+      "zh_TW": "「謝謝你！」",
+      "en": "\"Thank you!\""
+    },
+    "tower.town_ask_give": {
+      "zh_TW": "「帶來了！」（交出 {item} x{count}）",
+      "en": "\"Here you are!\" (give {item} x{count})"
+    },
+    "tower.town_ask_later": {
+      "zh_TW": "「我去找找看。」",
+      "en": "\"I will look for it.\""
+    },
+    "tower.town_ask_ok": {
+      "zh_TW": "「不客氣！」",
+      "en": "\"You are welcome!\""
+    },
+    "tower.town_ask": {
+      "zh_TW": "{name}的請求：{item} {have}/{count}",
+      "en": "{name} asks for: {item} {have}/{count}"
+    },
+    "tower.town_you": {
+      "zh_TW": "你",
+      "en": "You"
+    },
     "tower.story_orphan": {
       "zh_TW": "孤兒的故事",
       "en": "The Orphan's Tale"

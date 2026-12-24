@@ -24,6 +24,8 @@ public:
     Model f_Get(const std::string& l_strPath);                 // null: still on its way, or it does not load (f_Failed)
     bool f_Ready(const std::vector<std::string>& l_vPaths);    // every one there (asked for, if not yet)
     bool f_Failed(const std::string& l_strPath) const;         // (its reason once in the log)
+    bool f_Here(const std::string& l_strPath) const;           // on the disk (the web: downloaded)
+    void f_RetryFailed();                                      // those that did not load are read again when next asked for (the web: their files arrived)
 
 private:
     struct sFile {

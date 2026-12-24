@@ -26,8 +26,8 @@ copy, §0), sorted into 14 jobs. Each was compared with the code and data on 202
 | **Quests** | | | | |
 | **M1** | Quests to beat a named monster for items and gold, such as the treasure monster that runs about | Mostly there: 6 quests of this kind (one daily), with the Treasure Imp on F12. No random or repeating treasure hunt | medium | Q210 |
 | **The town** | | | | |
-| **T1** | The main screen becomes a town; the many buttons go and one is left, which walks to a character's place | A tower painting with 7 side buttons; the village is a text list | large | Q211, Q212 |
-| **T2** | The town grows: civilization, trade, population; its look and size change; places open as people are rescued | 17 village places opened by rescue flags; no values, no look | large | Q212, Q213, Q214 |
+| **T1** | The main screen becomes a town; the many buttons go and one is left, which walks to a character's place | A tower painting with 7 side buttons; the village is a text list | large | a first town is built beside today's main screen ([39](39_TOWN_3D.md) §4.0); replacing it waits on the owner |
+| **T2** | The town grows: civilization, trade, population; its look and size change; places open as people are rescued | 17 village places opened by rescue flags; no values, no look | large | T1 |
 | **T3** | Not every character lives in town; some are met by chance on the road | Not there: every character has a fixed place | medium | Q215 |
 
 ## 2. Battle
@@ -134,19 +134,23 @@ Built already: the `"defeat"` quest, quests that start on entering a floor and p
 
 - The town takes the place of the main screen of doc [27](27_ATTACK_MOMENT_AND_TOWER_RUN.md) §6. The hero stands in it, and the
   buttons for quests, bag, shop, village and smith go.
-- **One button** stays. My reading: it opens the list of places, and picking one walks the hero there and opens it. The
-  tower's gate is one of the places and starts a climb.
+- **The town is a real 3D map the hero walks in**, like the floors (Q212, the owner, 2026-12-23: yes).
+- **The one button is cancelled** (Q211, the owner, 2026-12-23): a place is reached by walking there or by tapping it or
+  its sign, and one button switches the whole town and the hero's view ([39](39_TOWN_3D.md) §4.0). The tower's gate is one of the places and starts a climb.
 - Gold, crystals and stamina stay on the screen.
 
 ### 5.2 T2: the three values
 
-| Value | Grows from (proposed) | Gives (proposed) |
+Decided by the owner, 2026-12-23 (Q213, Q214): the table below, the values never fall, five town levels. **Nothing can be sold
+before the merchant is rescued**; rescuing him opens selling, and trade counts from there.
+
+| Value | Grows from | Gives |
 |---|---|---|
 | **Population** 人口數 | each rescued villager; new settlers as civilization rises | more houses and people in the streets |
 | **Trade** 貿易值 | monster loot sold to the merchant, by its price | more goods in the shop, better selling prices |
 | **Civilization** 文明度 | special places opened (smith, merchant, ...), plus population and trade | the town's level: its look, its size, new areas |
 
-- **The town's level** picks its look. Five to start: burnt ruins, camp, village, town, city. Doc
+- **The town's level** picks its look. The five: burnt ruins, camp, village, town, city. Doc
   [23](23_STORY_REVAMP.md) §5 already says the village starts burnt and fills up.
 - **Closed areas:** a blocked road opens by a rescued person, a population or a town level, as data.
 - **Built already:** the 17 places and their rescue flags (`hub.json`), loot drops, and the shop's 賣出 tab (doc

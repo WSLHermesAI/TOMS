@@ -74,7 +74,7 @@ struct sGameUiData {
     toms::sMiniGameTable& m_oMiniGames;
     float& m_fUiScale;
     toms::cDungeonRun& m_oDungeon;
-
+    toms::cTownView& m_oTown;
 };
 
 class cBattleUi;

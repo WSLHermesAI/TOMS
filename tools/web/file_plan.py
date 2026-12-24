@@ -8,6 +8,7 @@ toms_game.data (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §3).
                  game needs) and <dir>/assets/<path>: the server's copy of each downloadable file. Files no longer
                  listed are removed from <dir>/assets.
   --webp <dir>   the atlas pages as WebP (tools/web/pack_webp.py): "atlas/x.png" is served as "atlas/x.webp" from there
+  --glb <dir>    the 3D fighters' files with smaller pictures (tools/web/pack_glb.py): "actors3d/x.glb" is served from there
   --core <dir>   also lays out the core (what toms_game.data holds) as <dir>/media and <dir>/data, with web_files.json
                  in <dir>/media: the web build packs those two folders (src/game/CMakeLists.txt)
   --media / --data   the game's folders (default: assets/media, assets/data)
@@ -20,8 +21,8 @@ The parts ("needs" in web_files.json; the game asks for them, src/core/game/core
   fight         any battle: battle.json, special_moves.json, moves.json, weapon_play.json, combat.json, the "monster"
                 look, web_parts.json "fight", and the sounds and music the battle code names (web_parts.json "fightSources")
   look/<name>   a floor look: stage3d/looks/<name>/ and its row in stage3d.json "looks"
-  foe/<id>      an enemy (enemies.json): its entry, and its look in looks.json (following "base")
-  gear/<id>     an item (items.json): its entry (a weapon's battle clips)
+  foe/<id>      an enemy (enemies.json): its entry, its look in looks.json (following "base"), its 3D fighter (actors3d.json)
+  gear/<id>     an item (items.json): its entry (a weapon's battle clips), the 3D hero who holds it (actors3d.json)
 Each part is followed through what its files name: a string that is a key of resources.json or a file under media;
 an .anim's / .particle's "atlases"; an .animset's files; an .atlas's pages; a .glb's or .gltf's images.
 
@@ -88,7 +89,7 @@ def md5_of(path):
 
 
 class Plan:
-    def __init__(self, media, data, webp=None, config=None, code_dir=None):
+    def __init__(self, media, data, webp=None, config=None, code_dir=None, glb=None):
         self.media, self.data, self.webp = media, data, webp
         self.cfg = config if config is not None else read_json(CONFIG, {})
         self.code_dir = code_dir
@@ -110,7 +111,8 @@ class Plan:
                         continue
                 if rel.startswith('atlas/') and rel.endswith('.png'):   # a page served as PNG (the Windows stream test)
                     self.page_png[rel] = src
-                self.files[rel] = src
+                small = os.path.join(glb, os.path.basename(rel)) if glb and rel.startswith('actors3d/') else None
+                self.files[rel] = small if small and os.path.isfile(small) else src
         self._deps = {}
 
     # ---- what a file or a piece of data names ----
@@ -261,7 +263,25 @@ class Plan:
                 got = self.refs(it)
                 if got:
                     p['gear/' + iid] = got
+        cast = self.data_json('actors3d.json')   # the 3D hero by weapon, and the 3D monsters (docs/engine/29)
+        actors = cast.get('actors') or {}
+        for weapon, row in (cast.get('hero') or {}).items():
+            p.setdefault('gear/' + weapon, set()).update(self.actor_files(actors, [row.get('battle'), row.get('walk')]))
+        for monster, actor in (cast.get('monsters') or {}).items():
+            p.setdefault('foe/' + monster, set()).update(self.actor_files(actors, [actor]))
         return {k: self.closure(v) for k, v in p.items()}, keys
+
+    def actor_files(self, actors, names):
+        """The files of 3D fighters (actors3d.json "actors"), each with what its "base" names and it does not name itself."""
+        out = set()
+        for name in names:
+            row, seen = {}, set()
+            while isinstance(name, str) and name not in seen and isinstance(actors.get(name), dict):
+                seen.add(name)
+                row = {**actors[name], **row}   # the actor's own field wins over its base's (actor_book.cpp)
+                name = actors[name].get('base')
+            out |= self.refs({k: row.get(k) for k in ('model', 'clips', 'attach', 'shot')})
+        return out
 
     def astc_copies(self, pages, cache, texturec):
         """{format: {page: copy}} for the downloadable pages, the copies added to self.files.
@@ -376,6 +396,7 @@ def main(argv=None):
     ap.add_argument('--data', default=os.path.join(ROOT, 'assets', 'data'))
     ap.add_argument('--code', default=os.path.join(ROOT, 'src', 'core', 'game'))
     ap.add_argument('--webp')
+    ap.add_argument('--glb')
     ap.add_argument('--out', required=True)
     ap.add_argument('--core')
     ap.add_argument('--stamp')
@@ -383,7 +404,7 @@ def main(argv=None):
     ap.add_argument('--astc-cache')
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args(argv)
-    plan = Plan(a.media, a.data, a.webp, code_dir=a.code)
+    plan = Plan(a.media, a.data, a.webp, code_dir=a.code, glb=a.glb)
     astc_cache = a.astc_cache or os.path.join(os.path.dirname(os.path.abspath(a.out)), 'astc')
     texturec = os.path.abspath(a.texturec) if a.texturec and os.path.isfile(a.texturec) else None
     lst, core = plan.build(astc_cache, texturec)

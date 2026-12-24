@@ -148,11 +148,14 @@ void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK)
         else if (l_oG.f_StairsConfirmOpen()) l_oG.f_CancelStageTransition();
         else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
         else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuBack();
+        else if (l_oG.f_TownPlays()) l_oG.f_UiEvent(toms::ui::g_pszMainTownLeave, 0);
+        else if (l_oG.f_TownShown()) l_oG.f_UiEvent(toms::ui::g_pszMainBack, 0);   // the list open over it
         else if (!l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu(); }
     }
     if (f_KeyPressed(l_oIn, eKey::Tab)) {
         if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuTab(1);
         else if (l_oG.f_StageSelectOpen()) l_oG.f_CloseStageSelect();
+        else if (l_oG.f_TownPlays()) l_oG.f_UiEvent(toms::ui::g_pszMainTownView, 0);   // the whole town / behind the hero
         else if (!l_oG.f_ModalActive()) l_oG.f_OpenStageSelect();
     }
     if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::Q)) l_oG.f_PlayerMenuTab(-1);
@@ -174,6 +177,12 @@ void cGameSession::f_KeysWalk(const sInputState& l_oIn) {
         for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
         return false;
     };
+    if (l_oG.f_TownPlays()) {   // the 3D town (docs/gameplay/39): the arrows and WASD walk as the camera looks, Q / E turn it
+        auto l_fnKey = [&](eKey l_eA, eKey l_eB) { return l_oIn.f_IsDown(l_eA) || l_oIn.f_IsDown(l_eB) ? 1 : 0; };
+        l_oG.f_TownHold(l_fnKey(eKey::Right, eKey::D) - l_fnKey(eKey::Left, eKey::A), l_fnKey(eKey::Down, eKey::S) - l_fnKey(eKey::Up, eKey::W),
+                        (l_oIn.f_IsDown(eKey::E) ? 1 : 0) - (l_oIn.f_IsDown(eKey::Q) ? 1 : 0));
+        return;
+    }
     int l_iPadDx = 0, l_iPadDy = 0;   // a step arrow on the screen held down counts as its key (phones)
     l_oG.f_FpPadHeldDir(l_iPadDx, l_iPadDy);
     l_oG.f_SetMoveHeldY(l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : l_iPadDy);
@@ -198,6 +207,7 @@ void cGameSession::f_KeysConfirm(const sFrameKeys& l_oK) {
     if (l_oG.f_EndingActive()) { if (!l_oG.f_Rebirth()) l_oG.f_DismissEndingScreen(); }
     else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
     else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuActivate();
+    else if (l_oG.f_TownPlays()) l_oG.f_TownEnter();
     else if (l_oG.f_StairsConfirmOpen()) l_oG.f_ConfirmStageTransition();
     else if (l_oG.f_MiniGameOpen()) l_oG.f_MiniGameTap();
     else if (l_oG.f_CombatWon()) l_oG.f_DismissVictory();

@@ -147,7 +147,7 @@ private:
         bool m_bEnter = false, m_bSpace = false, m_bEsc = false;
         bool m_bAny = false;   // any key just pressed (not F3, F4, Ctrl, + / -): "press any key" after a win
     };
-    struct sSceneShown { bool m_bShown = false, m_bComing = false; };   // a 3D scene: drawn this frame; still loading
+    struct sSceneShown { bool m_bShown = false, m_bComing = false; cBattleStage* m_pStage = nullptr; };   // a 3D scene: drawn this frame; still loading; what drew it
     sFrameKeys f_FrameKeys(const sInputState& l_oIn);
     bool f_ReadKeys(const sInputState& l_oIn, int l_iDtMs);                        // false: quit (Escape on the title)
     void f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs);                    // F3, F4, F5, F8, Ctrl + / -
@@ -163,6 +163,7 @@ private:
     void f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     void f_BuildDebugWindows(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH);   // ImGui
     sSceneShown f_RenderBattleStage(bool l_bTitleScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    void f_TownAhead();
     sSceneShown f_RenderWalkStage(bool l_bOtherScene, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     void f_RenderUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     void f_LayoutUi(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);   // the UI's data and layout, nothing drawn
@@ -210,6 +211,7 @@ private:
     std::unique_ptr<cGameUi> m_upUi;                 // the game's documents + data model (game_ui.h)
     std::unique_ptr<cTitleScene> m_upTitleScene;     // the 3D scene behind the title (title_scene.h)
     std::unique_ptr<cBattleStage> m_upBattleStage;   // the battle's 3D stage (battle_stage.h), kept between battles
+    std::unique_ptr<cBattleStage> m_upTownStage;     // the 3D town (docs/gameplay/39 §4.0): loaded while the main screen shows, freed when it closes
     std::unique_ptr<cBattleStage> m_upWalkStage;     // the floor in 3D (docs/gameplay/24): its walls and ground, the same renderer
     std::unique_ptr<toms::dl::cDownloads> m_upDownloads;   // the web's files downloaded when needed (docs/engine/26)
     bool m_bDlCacheReady = false;                   // jsDownloadsReady came before the downloads started

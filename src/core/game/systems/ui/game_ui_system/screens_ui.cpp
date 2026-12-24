@@ -13,6 +13,7 @@
 #include "menu_state.h"
 #include "mini_game.h"
 #include "mini_game_state.h"
+#include "overlays.h"
 #include "owned_gear.h"
 #include "player.h"
 #include "render_iface.h"
@@ -54,7 +55,7 @@ void toms::cScreensUi::f_Ending(toms::sUiEnding& l_oE) const {
 
 void toms::cScreensUi::f_Hud(toms::sUiHud& l_oH) const {
     const toms::cLocale& l_oL = m_oLocale;
-    l_oH.m_bVisible = !m_oMenuState.m_bInGameMenuOpen;   // the player menu covers the screen
+    l_oH.m_bVisible = !m_oMenuState.m_bInGameMenuOpen && !m_oOverlays.f_MainOpen();   // the player menu covers the screen; the main screen and its town are no floor
     l_oH.m_strTitleLine = l_oL.f_Tr(toms::GAME_TEXT::g_pszTitle) + " — " + m_oSt.m_strName + " (" + std::to_string(m_oSt.m_iIndex) + "/" +
                    std::to_string(m_iTotalStages) + ")";
     l_oH.m_fHpPct = f_Pct((float)m_oPl.m_iHp, (float)m_oProgress.f_EffectiveMaxHp());

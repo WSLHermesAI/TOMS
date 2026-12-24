@@ -150,6 +150,14 @@ public:
     const std::string& f_Walk3DStageKey() const;
     void f_SetSceneLoading(bool l_bLoading, int l_iDtMs);
     bool f_WalkSceneShown() const;
+    // the 3D town on the main screen (docs/gameplay/39_TOWN_3D.md): shown; ...and nothing over it, so its keys and pointer are the hero's
+    bool f_TownShown() const;
+    const nlohmann::json& f_TownStageAhead() const;   // the main screen shown: the town's stage, to load before it is opened; else null
+    const std::string& f_TownStageKey() const;
+    bool f_TownPlays() const;
+    void f_TownHold(int l_iDx, int l_iDy, int l_iTurn);
+    void f_TownWheel(float l_fSteps);
+    void f_TownEnter();
     sWalk3DCamera f_Walk3DCamera(float l_fDtSeconds);
     void f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice);
     std::vector<glm::vec4> f_Walk3DShadows() const;

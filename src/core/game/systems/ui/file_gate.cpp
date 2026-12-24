@@ -2,6 +2,7 @@
 #include "file_gate.h"
 
 #include "Audio.h"
+#include "actor_cast.h"
 #include "battle_node.h"
 #include "battle_view_state.h"
 #include "downloads.h"
@@ -155,6 +156,7 @@ bool toms::cFileGate::f_UpdateFileGate(int l_iDtMs) {
     m_pDownloads->f_Update(l_iDtMs);
     if (!m_oGate.m_bOn) {
         if (m_pDownloads->f_TakeArrived() > 0) f_AfterFilesArrived(false);   // ahead, or a file read before it was asked for
+        f_AskWornWeapon();
         f_PrefetchNextFloor();
         return false;
     }
@@ -174,11 +176,25 @@ bool toms::cFileGate::f_UpdateFileGate(int l_iDtMs) {
 void toms::cFileGate::f_AfterFilesArrived(bool l_bGateOpened) {
     if (m_upRes) m_upRes->f_RetryFailed();   // what was read before its file was here, loaded again in place
     m_oBattle.f_RetryFx();
+    m_oCast.f_RetryFailed();
     if (!l_bGateOpened) return;
     // the battle's views were made (or tried) while the game waited: made again from the files now here
     m_oBView.m_strBattleRigWeapon.clear();
     for (sFoeRig& l_oFr : m_oBView.m_vFoeRigs) l_oFr.m_upView.reset();
+    m_oBView.m_bStageAsked = false;
     m_oBView.m_strBackdropAnim.clear();   // its backdrop, its music, its 3D stage picked again (f_UpdateBattleBackdrop)
+}
+
+void toms::cFileGate::f_AskWornWeapon() {
+    const std::string& l_strWeapon = m_oGear.f_Equipped().m_strWeaponId;
+    if (l_strWeapon == m_strWeaponAsked || m_oTitle.f_IsOpen()) return;
+    m_strWeaponAsked = l_strWeapon;
+    if (l_strWeapon.empty()) return;
+    f_AskAhead({std::string(toms::download_part::g_pszGear) + l_strWeapon});
+}
+
+void toms::cFileGate::f_AskAhead(const std::vector<std::string>& l_vParts) {
+    if (m_pDownloads && m_pDownloads->f_Active()) m_pDownloads->f_Request(m_pDownloads->f_Missing(m_pDownloads->f_Need(l_vParts)));
 }
 
 void toms::cFileGate::f_PrefetchNextFloor() {

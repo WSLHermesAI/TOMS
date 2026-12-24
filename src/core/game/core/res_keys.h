@@ -51,6 +51,8 @@ inline constexpr const char g_pszDataStoryEndings[]     = "data.story.endings"; 
 inline constexpr const char g_pszDataStoryVars[]        = "data.story.vars";         // json ../data/story/vars.json
 inline constexpr const char g_pszDataText[]             = "data.text";               // json ../data/text.json
 inline constexpr const char g_pszDataTowerRun[]         = "data.tower_run";          // json ../data/tower_run.json
+inline constexpr const char g_pszDataTown[]             = "data.town";               // json ../data/town.json
+inline constexpr const char g_pszDataTownPeople[]       = "data.town_people";        // json ../data/town_people.json
 inline constexpr const char g_pszDataVersion[]          = "data.version";            // json ../data/version.json
 inline constexpr const char g_pszDataWeaponUpgrade[]    = "data.weaponUpgrade";      // json ../data/weapon_upgrade.json
 inline constexpr const char g_pszDataWeaponPlay[]       = "data.weapon_play";        // json ../data/weapon_play.json
@@ -175,6 +177,8 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataStoryVars,
     g_pszDataText,
     g_pszDataTowerRun,
+    g_pszDataTown,
+    g_pszDataTownPeople,
     g_pszDataVersion,
     g_pszDataWeaponUpgrade,
     g_pszDataWeaponPlay,

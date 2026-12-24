@@ -99,13 +99,13 @@ std::vector<std::string> toms::cStorySystem::f_HubMenuOrder() const {
 // safe no-op rather than something the UI needs to pre-check. Only "talk" is implemented today
 // (see hub_system.h's own comment on actionKind); an unrecognized kind is also a safe no-op so a
 // future content typo never crashes, just silently does nothing.
-bool toms::cStorySystem::f_ActivateHubLocation(const std::string& l_strLocationId) {
+bool toms::cStorySystem::f_ActivateHubLocation(const std::string& l_strLocationId, const tDress& l_fnDress) {
     auto l_fnHasFlag = [this](const std::string& l_strF) { return m_oRun.f_Flag(l_strF); };
     if (!toms::f_HubLocationUnlocked(m_oData.m_mapHubDefs, l_fnHasFlag, l_strLocationId)) return false;
     const toms::sHubLocationDefinition& l_oDef = m_oData.m_mapHubDefs.at(l_strLocationId);
     if (l_oDef.m_strActionKind == toms::hub_action::g_pszTalk && !l_oDef.m_strActionNpc.empty()) {
         m_oBus.f_Publish(sInGameMenuCloseAsked{});       // the dialogue UI and the pause menu were never designed to overlap
-        f_StartDialogue(l_oDef.m_strActionNpc);
+        f_StartDialogue(l_oDef.m_strActionNpc, l_fnDress);
         return true;
     }
     return false;

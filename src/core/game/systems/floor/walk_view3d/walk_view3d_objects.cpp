@@ -315,10 +315,10 @@ void toms::cWalkView3D::f_LoadFightersAhead() {
     const std::string l_strFor = m_oSt.m_strId + "|" + m_oGear.f_Equipped().m_strWeaponId + (m_oCast.f_On() ? "|3d" : "|2d");
     if (l_strFor == m_strFightersFor) return;
     m_strFightersFor = l_strFor;
-    m_oCast.f_Ready(m_oCast.f_Hero(m_oGear.f_Equipped().m_strWeaponId, false));
+    m_oCast.f_Ahead(m_oCast.f_Hero(m_oGear.f_Equipped().m_strWeaponId, false));
     for (const sEntity& l_oE : m_oSt.m_vEntities) {
         const size_t l_nColon = l_oE.m_strKind.find(':');
-        if (!l_oE.m_bConsumed && l_nColon != std::string::npos) m_oCast.f_Ready(m_oCast.f_Monster(l_oE.m_strKind.substr(l_nColon + 1)));
+        if (!l_oE.m_bConsumed && l_nColon != std::string::npos) m_oCast.f_Ahead(m_oCast.f_Monster(l_oE.m_strKind.substr(l_nColon + 1)));
     }
 }
 

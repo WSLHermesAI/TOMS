@@ -78,7 +78,7 @@ void toms::cFloorRules::f_MovePlayer(int l_iDx, int l_iDy) {
         {'y', "key_yellow"}, {'b', "key_blue"}, {'r', "key_red"}
     };
     if (auto l_itDoorIt = l_mapDoorKeyItem.find(l_cC); l_itDoorIt != l_mapDoorKeyItem.end()) {
-        nlohmann::json l_jReq = { {toms::field::g_pszType, "itemHeld"}, {toms::field::g_pszItemId, l_itDoorIt->second}, {toms::field::g_pszCount, 1} };
+        nlohmann::json l_jReq = { {toms::field::g_pszType, toms::condition_type::g_pszItemHeld}, {toms::field::g_pszItemId, l_itDoorIt->second}, {toms::field::g_pszCount, 1} };
         if (!toms::f_Evaluate(l_jReq, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear.f_Equipped()))) return;
         f_OpenDoor(l_iNx, l_iNy, l_cC);   // uses the key; the door opens and vanishes; the player stays put this turn
         return;

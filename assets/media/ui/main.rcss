@@ -148,3 +148,56 @@ body.phone #tbtns .btn, body.phone #nbtns .btn, body.phone #cbtns .btn { min-wid
     body.phone #tower { top: 540px; }
     body.phone #panel { top: 290px; max-height: 1180px; }
 }
+
+/* ---- the 3D town (docs/gameplay/39_TOWN_3D.md): the 3D picture shows through; a press on no button is the town's ---- */
+body.town { background-color: transparent; pointer-events: none; }
+body.town #sky, body.town #title, body.town #subtitle, body.town #tower, body.town #side, body.town #climb { display: none; }
+body.town .tname, body.town .tbubble, body.town .twho, body.town .tbtn, body.town #panel, body.town #mconfirm { pointer-events: auto; }
+#town { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+body.town #hero, body.town #money, #tbag, #tleave, #tview, #tzoom, #tenter { z-index: 2; }   /* (over the signs) */
+.tsign { position: absolute; width: 0; height: 0; }
+.tname { position: absolute; left: -90px; bottom: 0; width: 180px; height: 32px; line-height: 32px; text-align: center; font-size: 19px; color: #ffe39a; cursor: pointer;
+         background-color: #141a2ec8; border-width: 1px; border-color: #c9a45a; border-radius: 8px; }
+.tname:hover { background-color: #3d331f; }
+.tsign.you .tname { left: -30px; width: 60px; height: 28px; line-height: 28px; color: #ffffff; background-color: #2f7ad0e0; border-color: #ffffff; }
+/* the people (docs/gameplay/40_TOWN_PEOPLE.md): the words over a head, or the name of one near; "!" and gold: rescued, not talked to yet */
+.tman { position: absolute; width: 0; height: 0; }
+.tbubble { position: absolute; left: -120px; bottom: 0; width: 240px; text-align: center; cursor: pointer; }
+.tsay { display: inline-block; max-width: 224px; padding: 5px 10px; font-size: 18px; line-height: 23px; color: #2b2416; background-color: #fff8e6f0; border-width: 1px; border-color: #8a7038; border-radius: 10px; }
+.twho { position: absolute; left: -70px; bottom: 0; width: 140px; height: 26px; line-height: 26px; text-align: center; font-size: 18px; color: #ffffff; font-effect: outline(2px #10203a); cursor: pointer; }
+.twho.fresh { height: 30px; line-height: 30px; font-size: 21px; color: #ffd640; }
+.tbtn { height: 48px; line-height: 48px; padding: 0 20px; text-align: center; font-size: 22px; color: #ffe39a; cursor: pointer;
+        background-color: #2b2416f0; border-width: 2px; border-color: #c9a45a; border-radius: 26px; }
+.tbtn:hover { background-color: #3d331f; }
+#tview { position: absolute; right: 16px; bottom: 22px; width: 180px; color: #ffffff; background-color: #2f5f9cf0; border-color: #a9d0ff; }
+#tview:hover { background-color: #3a74bd; }
+#tzoom { position: absolute; right: 16px; bottom: 84px; width: 52px; }
+#tzoom .tbtn { height: 48px; line-height: 46px; padding: 0; margin-top: 10px; font-size: 34px; color: #ffffff; background-color: #2f5f9cf0; border-color: #a9d0ff; }
+#tzoom .tbtn:hover { background-color: #3a74bd; }
+#tzoom .tbtn.off { color: #8fa2bd; background-color: #26364ed0; border-color: #5c7394; }
+#tleave { position: absolute; left: 16px; bottom: 22px; width: 100px; }
+#tenter { position: absolute; left: 50%; margin-left: -170px; bottom: 74px; width: 300px; color: #fff3cf; background-color: #9c2a1cf0; border-color: #ffd36a; }
+#thint { position: absolute; left: 50%; margin-left: -260px; bottom: 30px; width: 520px; text-align: center; font-size: 18px; color: #ffffff; font-effect: outline(2px #10203a); }
+#task { position: absolute; left: 16px; top: 150px; padding: 5px 14px; font-size: 18px; line-height: 24px; color: #ffe39a; background-color: #141a2ed0; border-width: 1px; border-color: #c9a45a; border-radius: 8px; z-index: 2; }
+#tbag { position: absolute; right: 16px; top: 186px; width: 110px; }
+#tbag .tbtn { height: 44px; line-height: 44px; padding: 0; margin-bottom: 10px; font-size: 20px; }
+body.phone .tname { left: -100px; width: 200px; height: 46px; line-height: 46px; font-size: 28px; }
+body.phone .tsign.you .tname { left: -40px; width: 80px; height: 40px; line-height: 40px; }
+body.phone .tbubble { left: -190px; width: 380px; }
+body.phone .tsay { max-width: 360px; font-size: 27px; line-height: 34px; padding: 8px 14px; }
+body.phone .twho { left: -110px; width: 220px; height: 38px; line-height: 38px; font-size: 28px; }
+body.phone .tbtn { height: 72px; line-height: 72px; font-size: 32px; border-radius: 38px; }
+body.phone #tview { width: 260px; }
+body.phone #tzoom { bottom: 108px; width: 76px; }
+body.phone #tzoom .tbtn { height: 72px; line-height: 70px; font-size: 48px; }
+body.phone #tleave { width: 150px; }
+body.phone #tenter { margin-left: -230px; bottom: 100px; width: 420px; }
+body.phone #thint { display: none; }
+body.phone #task { top: 210px; font-size: 27px; line-height: 36px; }
+body.phone #tbag { top: 262px; width: 160px; }
+body.phone #tbag .tbtn { height: 64px; line-height: 64px; font-size: 30px; }
+@media (orientation: portrait) {
+    #thint { bottom: 86px; }
+    #tenter { bottom: 124px; }
+    body.phone #tenter { bottom: 120px; }
+}
