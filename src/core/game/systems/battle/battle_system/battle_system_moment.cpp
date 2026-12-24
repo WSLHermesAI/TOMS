@@ -24,6 +24,7 @@
 // Set once (f_LoadAssets): the beat's rules and its events
 void toms::cBattleSystem::f_SetUpAttackMoment(const nlohmann::json& l_jBattle) {
     m_oAttackMoment.f_LoadRules(l_jBattle.value(toms::field::g_pszAttackMoment, nlohmann::json::object()));
+    f_SetUpCommands();   // (the command menu: battle_system_commands.cpp)
     m_oAttackMoment.f_SetOnEvent([this](const toms::sMomentEvent& l_oE) { f_OnAttackMomentEvent(l_oE); });
 }
 

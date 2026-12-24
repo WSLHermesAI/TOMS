@@ -460,3 +460,13 @@ Answered on 2026-11-02: see §16.
 **The ticks angle (the owner, 2026-11-06):** any angle counts; the rotation only changes how the prompt looks.
 
 **Test input added:** `--drag`, `--wheel` and the scenario's `test.drags`. Their positions are in design pixels (1024x768), not screen pixels.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q65 Epic and legendary quests:** your note says each weapon (每個武器); doc 17 wrote each class. That is 6 quests or 24. | One quest for each class: 6 quests, not 24 | Claude |
+| **Q66 Seeing resistances:** your note says the monster's description can mark them, and the card writes them after it is beaten; doc 17 wrote only once the card is held. Does the description show them before that? | No: until its card is held, the player learns it from the damage | Claude |
+| **Q67 Gear against resistances:** your note says the player switches weapons and gear (武器跟裝備); doc 17 has only weapons. What does gear do here, and can it change in battle? | Gear changes between fights only; a piece can carry a bonus against a damage type | Claude |

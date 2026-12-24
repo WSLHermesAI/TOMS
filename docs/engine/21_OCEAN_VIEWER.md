@@ -119,3 +119,11 @@ It is not in the Android app: phones use the browser page.
 - "Save settings" is only the viewer's: the title does not read `ocean_settings.json`.
 - Spray, and objects floating on the water.
 - The other two backgrounds (a sky, a volcano). The sky here can be the start of the sky background.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q69 Ocean in the battle:** after trying `ocean_viewer`, do you want it behind the battle? Which look, and do the fighters need something to stand on (a deck, a raft, rocks), or do they stand over the water? | Yes, later: with a ship's deck in front to stand on, in the look you save in the viewer. After the battle work, not before | Claude |

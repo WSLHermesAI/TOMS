@@ -161,6 +161,10 @@ struct sWorldModel {
     float m_arrPlace[16] = {};                           // the model's space -> the world (column major, metres)
     float m_arrTint[4] = {1, 1, 1, 1};                   // its colour multiplied; alpha below 1: see-through
     int m_iFogKind = 0;                                  // 0 no fog, 1 only in sight (f_SetWorldFog's)
+    // How a low-poly model is made to look better (docs/engine/30; actors3d.json): rounded at load (1: 4 times the
+    // triangles, 2: 16), a light along its outline (0: none), a softer light (0..1)
+    int m_iSmooth = 0;
+    float m_fRim = 0.0f, m_fSoft = 0.0f;
 };
 
 class cIRenderer {

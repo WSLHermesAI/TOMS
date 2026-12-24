@@ -1,5 +1,5 @@
 {
-  "_comment": "The skill picker (Q37, the owner 2026-12-18): open, no monster attacks but its power bar fills on. A slime that attacks every 0.6 s; the Skills button at frame 5, the list open 4 s (to frame 255): no attack. Closed at 255, its bar is already full: its attack's beat starts at once (frame 262, where a new 0.6 s would end at 292), and waits for the player's answer, so no hit.",
+  "_comment": "The command menu (docs/gameplay/41, Q259): while the hero chooses, time goes on but no monster attacks. A slime that attacks every 0.6 s; the menu stays open 4 s (to frame 255, its Attack list open): no attack. Then Defend: his command is finished, and the bar, already full, starts the attack's beat, which waits for the player's answer, so no hit.",
   "scene": "battle",
   "player": {
     "equip": [
@@ -13,10 +13,12 @@
   },
   "test": {
     "frames": 262,
-    "acts": "battle_skills:0@5,battle_skill_back:0@255"
+    "acts": "battle_cmd:0@5,battle_cmd:1@255"
   },
   "expect": {
     "battleEvents": {
+      "choose": 1,
+      "defend": 1,
       "moment": 1,
       "hit": 0
     }

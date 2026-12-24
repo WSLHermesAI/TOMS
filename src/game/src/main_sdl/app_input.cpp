@@ -4,6 +4,9 @@
 #include "bgfx_host.h"
 #include "bgfx_renderer.h"   // the design canvas inside the window
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -65,6 +68,16 @@ void f_AppInput(sApp& l_oApp, int& l_iPw, int& l_iPh) {
         f_BgfxHostReset((uint32_t)l_iPw, (uint32_t)l_iPh);
         l_oApp.m_iBackW = l_iPw; l_oApp.m_iBackH = l_iPh;
     }
+#ifdef __EMSCRIPTEN__
+    // SDL sizes the canvas by its exact CSS size (411.43 on many phones) but reports whole points (411). A phone sends more than
+    // one event as it turns: the second one moves the canvas a pixel away from the backbuffer with no size change to see here, and
+    // WebGPU then refuses every frame (colour and depth differ in size): a black screen (2026-12-24). So the canvas is put back.
+    EM_ASM({
+        const l_oC = Module['canvas'];
+        if (l_oC.width !== $0) l_oC.width = $0;
+        if (l_oC.height !== $1) l_oC.height = $1;
+    }, l_oApp.m_iBackW, l_oApp.m_iBackH);
+#endif
     l_oIn.m_fMouseX = l_fMx * (float)l_iPw / (float)(l_iWw > 0 ? l_iWw : 1);   // window points -> pixels (HiDPI)
     l_oIn.m_fMouseY = l_fMy * (float)l_iPh / (float)(l_iWh > 0 ? l_iWh : 1);
     // A press that went down during the events counts even if it is already up again (a quick tap).

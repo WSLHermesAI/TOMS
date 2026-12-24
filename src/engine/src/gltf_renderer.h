@@ -95,7 +95,8 @@ public:
         // (0, or the screen's own size: straight to the screen), then stretched onto the screen (smoothly) in the last
         // view. Simple light: no detail textures (metal/rough, normal, occlusion, specular): the base colour, the lights.
         uint32_t m_uTargetW = 0, m_uTargetH = 0;
-        bool m_bSimpleLight = false;
+        bool m_bSimpleLight = false;            // (a figure keeps its normal map: it is close, docs/engine/30)
+        int m_iEdgeSamples = 0;                 // 2, 4: smooth edges (drawn into a picture with that many samples a pixel); 0: none
     };
     static std::vector<sLight> f_DefaultLights();
 
@@ -121,7 +122,8 @@ public:
     bool f_Ready() const;
     bool f_ShadowsSupported() const;           // depth textures with compare (every desktop backend)
 
-    std::shared_ptr<sGpuModel> f_Upload(const gltf::sModel& l_oModel);
+    // smooth: each triangle becomes 4 (1) or 16 (2), rounded (gltf/mesh_refine.h, docs/engine/30).
+    std::shared_ptr<sGpuModel> f_Upload(const gltf::sModel& l_oModel, int l_iSmooth = 0);
     // Null (and a log line) when this backend cannot sample RGBA32F textures or the texture is too big.
     std::shared_ptr<sAnimTextureGpu> f_UploadAnimTexture(std::shared_ptr<const gltf::sAnimTexture> l_spAnim);
     bool f_CrowdsSupported() const;           // the crowd program exists and RGBA32F textures can be sampled
@@ -147,6 +149,8 @@ public:
     struct sFigureLook {
         glm::vec4 m_v4Tint{1.0f};
         glm::vec3 m_v3Glow{0.0f};
+        glm::vec3 m_v3Rim{0.0f};                       // light along its outline (docs/engine/30 §3 B)
+        float m_fSoft = 0.0f;                          // 0..1: a softer way from light to shadow, less shine
         int m_iFogKind = 0;                            // sSprites'
     };
     void f_DrawFigure(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, const sFigureLook& l_oLook);

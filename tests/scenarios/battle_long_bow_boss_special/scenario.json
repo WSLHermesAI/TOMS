@@ -8,6 +8,7 @@
     "hp": 99999
   },
   "battle": {
+    "command": "attack",
     "enemy": "hivebear",
     "hp": 99999,
     "moves": ["boss_near"],

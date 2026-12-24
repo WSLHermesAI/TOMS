@@ -37,6 +37,8 @@ class cGame : public cTrackable, private sGameParts {
     toms::cSubscription m_oOnProgress = m_oBus.f_Listen<toms::sProgressChanged>([this](const toms::sProgressChanged&) { f_MarkProgressDirty(); });
     toms::cSubscription m_oOnNotify = f_AnswerNotify();
     toms::cSubscription f_AnswerNotify();
+    toms::cSubscription m_oOnToast = f_AnswerToast();
+    toms::cSubscription f_AnswerToast();
     toms::cSubscription m_oOnAnnounce = f_AnswerAnnounce();   // important news: a dialog with OK (announce.h)
     toms::cSubscription f_AnswerAnnounce();
     // the shared ones (game_events.h: save, title, a stage's file)
@@ -112,6 +114,7 @@ public:
     void f_BattlePointer(int l_iPhase, float l_fX, float l_fY);
     void f_BattleTapActive();
     void f_BattleCycleTarget(int l_iDir);
+    toms::cBattleCommands& f_BattleCommands();   // the command menu (battle_commands.h)
     const std::vector<toms::sBattleEvent>& f_BattleEvents() const;
     void f_SetBattlePace(const std::string& l_strPace);
     void f_DebugForceWin();

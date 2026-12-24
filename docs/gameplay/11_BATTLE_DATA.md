@@ -149,3 +149,11 @@ guard, the wait between attacks (AGI), crit and dodge (LUK, DEX, AGI), the rando
 2. **`Combatant` (4.1)**: monsters get the six stats (from today's hp/atk/def, so their fights stay the same).
 3. **The battle setup (4.4)**: monster vs monster, NPC vs monster, control handed over by the story.
 4. **Formulas (4.5)** once O1 is decided.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Delete `combat.json` and `story.json`?** Nothing reads them. | Delete combat.json only. story.json stays: the wiki tool and the monster sheet read it (checked 2026-12-24) | Claude |

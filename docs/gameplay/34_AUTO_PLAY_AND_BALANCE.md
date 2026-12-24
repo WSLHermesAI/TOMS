@@ -51,7 +51,7 @@ The owner's request (2026-12-13), in short:
 
 This document is the plan and its record. **Phases A–F are built** (A and B 2026-12-13: §2.1, §3; C–F 2026-12-14:
 §4, §6.4, §7, §8). **Phase G has its first runs (§12)** and changes no number until the owner decides. The owner's
-answers are in §10; Q195–Q197 and Q199–Q201 are open (§11).
+answers are in §10 and §11; the newest runs are in §13.
 
 ## 1. What is there today
 
@@ -190,8 +190,10 @@ same fields. A run writes the settings it used into its result.
 | `loot` | the same for an item | 0.9 |
 | `detourSteps` | the detour limit, then its larger tries (Q188, Q189) | 12, 20, 50 |
 | `retries` | failed tries at each limit before the next | 5 |
-| `itemUse` | `never`; `lowHp` (a potion under `hpBelow`); `always` (also a potion before a fight that looks too hard) | lowHp |
+| `itemUse` | `never`; `lowHp` (a potion under `hpBelow`, in a fight too, and one before a fight it makes safe, Q196); `always` (the same) | lowHp |
 | `hpBelow` | `lowHp`'s line, a share of max HP | 0.35 |
+| `useUltimate` | the ultimate, whenever its gauge is full (Q197) | true |
+| `useSpells` | a spell on a monster weak to it, or when HP is low, if it does more than an attack (Q197) | true |
 | `openGates` | gates an event opens count as open: their key is given when it steps into one (Q188) | false |
 | `stopOnDeath` | a lost fight ends the run | true |
 | `maxMinutes` | the most game time | 600 |
@@ -243,14 +245,15 @@ Every command is rolled with `success` at the floor's value. The battle system c
 
 | Moment | What it does |
 |---|---|
-| The attack is ready | after `thinkMs` + `playMs`, the attack: the weapon's play with **all its points hit** (right), or **a third** (wrong). The play's own hits, combo and damage follow (`cTouchPlay::f_AutoPlay`); a track weapon gets the same as a combo result |
+| The command menu opens | after `thinkMs`, one command, the first that fits: a potion under `hpBelow`; the ultimate with a full gauge; a spell; Attack |
+| The attack is ready | after `playMs`, the attack: the weapon's play with **all its points hit** (right), or **a third** (wrong). The play's own hits, combo and damage follow (`cTouchPlay::f_AutoPlay`); a track weapon gets the same as a combo result |
 | A monster's attack beat | answered at once: right = a block (a dodge when it cannot be guarded), wrong = the try spent (`cAttackMoment::f_AutoAnswer`) |
 | A "!" over a monster | the guard, when the roll says it saw it in time |
 | Lit danger cells under the hero | a step to the nearest safe cell, when the roll says so |
 | A move's play (a monster's special guard) | all its steps, or a third |
 | The victory screen | Enter |
 
-It does not use the ultimate, magic or skills yet.
+It does not choose Defend or a card's power.
 
 ### 3.4 Stopping
 
@@ -764,12 +767,12 @@ play (for example, the pilot clears a small test floor; a stop reason shows on a
 
 | # | Question | Default | Yours | Answer |
 |---|---|---|---|---|
-| Q195 | **The 3-hour story (Q187) against the tower as it is.** The tower has 1,151 fights on its maps; a smooth run of the 70 % player is 4.2 h (fights 3.0 h, walking 0.9 h, story 0.3 h); 50 % 4.5 h, 100 % 3.9 h (since Q198; the estimates below were made before it, at 4.8 h). What gives? (a) **quick battles**: a monster much weaker than the hero (it dies in one attack) is won at once on the map, with no battle scene, as in a classic magic tower; (b) **fewer monsters** on the maps, about 600; (c) **faster fights**: the attack cycle 2.4 s → 1.5 s, the opening and end 3 s → 1.5 s; (d) **accept 4.5–5 h**. By the model: (a) alone 4.5 h, (c) alone 3.3 h, (a) + (c) 3.2 h. | (d) nothing changes: about 4.2 h | (c) + (a): 3.2 h with the tower and its monsters kept; (c) does most of it, (a) takes away the fights that no longer matter | |
-| Q196 | **The auto-player before a fight it cannot take safely** (a boss): today only item use `always` drinks a potion first. A 60 % run stopped at F33 with HP 172 / 391 in front of Vorkath King (about 139 HP lost), because `lowHp` drinks only under 35 %. Should `lowHp` also drink first when a potion makes that fight safe? | only `always` drinks first | yes: `lowHp` drinks first too; `never` never does | |
-| Q197 | **The auto-player's attacks:** it makes only normal attacks. Should it use the ultimate when charged and spells (MP, a monster's weakness), rolled with `success` like the rest, so the runs and the new attack counts show them? | normal attacks only | yes: the ultimate when charged; a spell when a monster is weak to it or the hero is low on HP and has MP; a profile switch to turn each off | |
-| Q199 | **Which play time Q195 is read against.** The runs (§12) are much faster than the model: the 70 % player reaches F35 in 0.94 h (1.9 h pro rata for 70 floors) where the model says 4.2 h. A fight is 8.2 s and 2.1 attacks in the game, 10.2 s and 3 attacks in the model, and the pilot reads no dialogue. | Q195 stays on the model's 4.2 h | read Q195 against the runs: fit model.json's fight time and story time to them (the calculator page then shows both), and add the dialogue's reading time to the runs' time before choosing (a)–(d) | |
-| Q200 | **The learning player (50 → 60 → 70 %)** dies in 2 runs of 3 (a slime on F08, a vampire bat on F33). The 50 % player dying on F07 is as meant. Should the ramp player get through? | nothing changes | yes, but measure again first with Q196 (a potion before a hard fight) and Q197 (the ultimate and spells); if it still dies before F10, soften F07–F09 for it (bat, slime, thorn boar ATK about −15 %) | |
-| Q201 | **The 70 % hero's level** is on the line up to F13, then 1–3 levels under it (F35: Lv 27 against 28–32). Raise the EXP, or let the line come down? | nothing changes | neither yet: the pilot skips fights (detour 0.6); run with detour 1.0, and with Q197, before touching EXP | |
+| Q195 | **The 3-hour story (Q187) against the tower as it is.** The tower has 1,151 fights on its maps; a smooth run of the 70 % player is 4.2 h (fights 3.0 h, walking 0.9 h, story 0.3 h); 50 % 4.5 h, 100 % 3.9 h (since Q198; the estimates below were made before it, at 4.8 h). What gives? (a) **quick battles**: a monster much weaker than the hero (it dies in one attack) is won at once on the map, with no battle scene, as in a classic magic tower; (b) **fewer monsters** on the maps, about 600; (c) **faster fights**: the attack cycle 2.4 s → 1.5 s, the opening and end 3 s → 1.5 s; (d) **accept 4.5–5 h**. By the model: (a) alone 4.5 h, (c) alone 3.3 h, (a) + (c) 3.2 h. | (d) nothing changes: about 4.2 h | (c) + (a): 3.2 h with the tower and its monsters kept; (c) does most of it, (a) takes away the fights that no longer matter | **No faster fights and no quick battles for now. The runs are shorter than the 3 hours, not longer (0.94 h to the story's end), so speeding up would make it worse. Measure again after Q196, Q197 and Q199** (Claude, at the owner's word, 2026-12-24) |
+| Q196 | **The auto-player before a fight it cannot take safely** (a boss): today only item use `always` drinks a potion first. A 60 % run stopped at F33 with HP 172 / 391 in front of Vorkath King (about 139 HP lost), because `lowHp` drinks only under 35 %. Should `lowHp` also drink first when a potion makes that fight safe? | only `always` drinks first | yes: `lowHp` drinks first too; `never` never does | **Yes: `lowHp` drinks before such a fight too; `never` never does** (Claude, at the owner's word, 2026-12-24) |
+| Q197 | **The auto-player's attacks:** it makes only normal attacks. Should it use the ultimate when charged and spells (MP, a monster's weakness), rolled with `success` like the rest, so the runs and the new attack counts show them? | normal attacks only | yes: the ultimate when charged; a spell when a monster is weak to it or the hero is low on HP and has MP; a profile switch to turn each off | **Yes: the ultimate when charged, a spell on a weakness or when HP is low, a switch for each** (Claude, at the owner's word, 2026-12-24) |
+| Q199 | **Which play time Q195 is read against.** The runs (§12) are much faster than the model: the 70 % player reaches F35 in 0.94 h (1.9 h pro rata for 70 floors) where the model says 4.2 h. A fight is 8.2 s and 2.1 attacks in the game, 10.2 s and 3 attacks in the model, and the pilot reads no dialogue. | Q195 stays on the model's 4.2 h | read Q195 against the runs: fit model.json's fight time and story time to them (the calculator page then shows both), and add the dialogue's reading time to the runs' time before choosing (a)–(d) | **Against the runs: fit the model to them and add the time to read the dialogue** (Claude, at the owner's word, 2026-12-24) |
+| Q200 | **The learning player (50 → 60 → 70 %)** dies in 2 runs of 3 (a slime on F08, a vampire bat on F33). The 50 % player dying on F07 is as meant. Should the ramp player get through? | nothing changes | yes, but measure again first with Q196 (a potion before a hard fight) and Q197 (the ultimate and spells); if it still dies before F10, soften F07–F09 for it (bat, slime, thorn boar ATK about −15 %) | **Yes, but measure first with Q196 and Q197; only then soften F07–F09 (attack about −15 %)** (Claude, at the owner's word, 2026-12-24) |
+| Q201 | **The 70 % hero's level** is on the line up to F13, then 1–3 levels under it (F35: Lv 27 against 28–32). Raise the EXP, or let the line come down? | nothing changes | neither yet: the pilot skips fights (detour 0.6); run with detour 1.0, and with Q197, before touching EXP | **No change yet: first a run that skips no fights, with Q197** (Claude, at the owner's word, 2026-12-24) |
 
 ## 12. First tuning runs (phase G, 2026-12-14)
 
@@ -807,3 +810,31 @@ Treasure Imp. **No number was changed:** Q195–Q197 are open, and the findings 
 - **The Treasure Imp:** caught in 9 of the 13 runs that reached F12, always in one attack (it is weak on purpose); the
   others gave up after it ran away 3 times.
 - **A pilot issue (not balance):** one 60 % run stopped on F33 with "nothing new for 10 minutes".
+
+## 13. The runs with the command menu (2026-12-24)
+
+All 7 profiles, seeds 1–8, with Q196 and Q197 built and the battle by commands ([41](41_BATTLE_COMMANDS.md)).
+
+| Profile | Reached the ending | Lv at the end | Game time | Potions used | Monster attacks for each of the hero's, F01–F08 |
+|---|---|---|---|---|---|
+| `beginner_50` | 5 of 8 (dead on F10, F15, F33) | 12–26 | 1:33 | 71 | 0.51 |
+| `novice_60` | 7 of 8 (dead on F30) | 21–26 | 1:22 | 66 | 0.45 |
+| `average_70` | 7 of 8 (dead on F15) | 15–26 | 0:58 | 48 | 0.35 |
+| `skilled_80` | 8 of 8 | 25 | 0:51 | 47 | 0.29 |
+| `expert_90` | 8 of 8 | 24–26 | 0:44 | 43 | 0.23 |
+| `master_100` | 8 of 8 | 23–25 | 0:39 | 43 | 0.19 |
+| `ramp_50_70` | 7 of 8 (dead on F15) | 15–26 | 1:07 | 52 | 0.45 |
+
+- **The gap between monster attacks is 1.5** (`attackGapScale`, it was 2.0). Compared with other gaps (seeds 5–12):
+
+| Gap | 50 % | 60 % | 70 % | 80 % | 50 → 70 % |
+|---|---|---|---|---|---|
+| 2.0 | 7 of 8 | 6 | 8 | 8 | 8 |
+| **1.5** | **4 of 8** | **8** | **8** | **8** | **8** |
+| 1.25 | 3 of 8 | 5 | 7 | 8 | 7 |
+| 1.0 | 4 of 8 | 7 | 8 | 8 | 5 |
+
+  Eight runs leave some chance in these numbers: a difference of one or two is not a real one. At 1.5 the 70 % player is under the same pressure as in the old battle (0.35 against 0.34).
+- **Potions carry the weak player.** The 50 % player used to die on F07–F09 every time. Most of the change is the pilot's: it now drinks, 71 potions a run, and the tower gives enough of them. **Q265 (the owner, 2026-12-24: Claude's recommendation):** no change until the owner has played it. If it is too easy: after one potion, none for 3 turns.
+- **Q200:** the learning player gets through (7 of 8), so F07–F09 stay as they are.
+- **Q201:** even with no fight skipped (detour 1.0, 6 runs) the 70 % hero ends at Lv 27, where the line is 28–32. **Q266 (the owner, 2026-12-24: Claude's recommendation):** the line comes down, the EXP stays. `balance_targets.json` `"level"` is now end 43, power 0.68 (was 50, 0.75): F13 Lv 12–16, F35 Lv 25–29. Only the report reads it.

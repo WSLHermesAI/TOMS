@@ -13,6 +13,10 @@ answers are in §8. Two pages show it (open them in a browser, they work offline
 Builds on [11_BATTLE_DATA.md](11_BATTLE_DATA.md) (shared stats, battle events, the status map) and
 [07_GAMEPLAY_PLAN.md](07_GAMEPLAY_PLAN.md) (the attack track, weapon levels).
 
+**Start it:** double-click `Editor\BattleEditor.cmd` (it takes the newest build), or the `battle_editor` item in Visual Studio (F5). Since 2026-12-24 the test
+battles are in 3D, as in the game: the stage, the 3D hero and monsters, the command menu and its camera. Only a replay (the Replay tab) stays 2D, as its run
+was made. `--battle-shot=<setup>:<png>` takes a picture of a setup's battle, with no sound.
+
 ## 1. What the owner asked for (2026-10-25)
 
 1. A **monster list** to pick who to fight; each monster's settings edited and saved.

@@ -1,0 +1,32 @@
+{
+  "_comment": "The command menu's Item (docs/gameplay/41, Q263): two potions; the red one at frame 14: 40 HP back, one turn used, one potion left. The next turn's Attack list: the ultimate is gray (the gauge empty): tapped, nothing starts.",
+  "scene": "battle",
+  "player": {
+    "lv": 10,
+    "hp": 100,
+    "give": [
+      "potion_red",
+      "potion_blue"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000
+  },
+  "test": {
+    "frames": 400,
+    "acts": "battle_cmd:3@10,battle_cmd_row:0@14,battle_cmd:0@350,battle_cmd_row:1@360"
+  },
+  "expect": {
+    "inventoryHas": [
+      "potion_blue"
+    ],
+    "battleEvents": {
+      "item": 1,
+      "choose": 2,
+      "skill": 0,
+      "hit": 0
+    }
+  }
+}

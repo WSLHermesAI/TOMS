@@ -1,13 +1,15 @@
 {
-  "_comment": "The new game's tutorial, every step: two shots (attack), left out of the red line (move: dodge), f on the crush's \"!\" (guard), then the last step, the free fight. Guarding is frame-sensitive: its hit lands at about frame 979, after the first danger's moment.",
+  "_comment": "The new game's tutorial, every step: two shots (attack, chosen from the command menu each turn), left out of the red line (move: dodge), f on the crush's \"!\" (guard), then the last step, the free fight. Guarding is frame-sensitive: its hit comes while its \"!\" shows; any press from frame 1385 to 1430 works.",
   "scene": "weaponTrial",
   "battle": {
-    "play": "weapon"
+    "play": "weapon",
+    "tryWeapon": "bow",
+    "command": "attack"
   },
   "test": {
-    "frames": 1000,
-    "keys": "down@10,enter@20,left@640,f@960",
-    "drags": "832:394:832:454:6@130,832:394:832:454:6@300"
+    "frames": 1470,
+    "keys": "left@880,f@1410",
+    "drags": "832:394:832:454:20@340,832:394:832:454:20@460,832:394:832:454:20@580,832:394:832:454:20@1060,832:394:832:454:20@1300"
   },
   "expect": {
     "scene": "arena",

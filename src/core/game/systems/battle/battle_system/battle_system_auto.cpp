@@ -10,14 +10,21 @@
 #include "battle_tuning.h"
 #include "combo_play.h"
 #include "game_names.h"
+#include "equipment_system.h"
+#include "game_content.h"
 #include "hero_progress.h"
+#include "item_book.h"
+#include "magic_book.h"
 #include "owned_gear.h"
 #include "play_type.h"
 #include "player.h"
 #include "touch_play.h"
 #include "weapon_levels.h"
 
+#include <json.hpp>
+
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 void toms::cBattleSystem::f_AutoView(toms::sAutoBattle& l_oB) const {
@@ -26,11 +33,12 @@ void toms::cBattleSystem::f_AutoView(toms::sAutoBattle& l_oB) const {
     l_oB.m_iFoeNormal = m_oCs.m_iFoeNormal; l_oB.m_iFoeSpecial = m_oCs.m_iFoeSpecial; l_oB.m_iFoeMagic = m_oCs.m_iFoeMagic;
     if (!m_oCs.m_bActive) return;
     const bool l_bFree = !m_oCs.m_bWinPending && !f_CellIntroOn() && !f_HeroDown() && !m_oCs.m_oSkill.m_bOn && !f_MomentOn() && m_oCs.m_iIntroFoeFire < 0;
-    if (l_bFree) {
+    if (l_bFree && m_oCommands.f_Choosing()) f_AutoMenuView(l_oB);
+    else if (l_bFree && m_oCommands.f_Turn() == toms::eHeroTurn::Act) {
         if (f_BattlePlayType() == toms::ePlayType::eTRACK) {
             const bool l_bCooling = m_oCs.m_ePace == toms::ePace::Cooldown && m_oCs.m_oAtkBar.m_bCooling;
             const bool l_bPay = m_oCs.m_ePace != toms::ePace::Stamina || m_oCs.m_fStamina >= (float)m_oTuning.m_oPaceSettings.m_iAttackCost;
-            l_oB.m_bCanAttack = !l_bCooling && l_bPay && !m_oCs.m_oCombo.f_Running();
+            l_oB.m_bCanAttack = m_oCs.m_oCombo.f_Running() || (!l_bCooling && l_bPay && !m_bWaiting);   // (running: it started as he landed)
         } else {
             const toms::cTouchPlay& l_oT = m_oCs.m_oTouch;
             l_oB.m_bCanAttack = l_oT.f_Running() && l_oT.f_Index() == 0 && l_oT.f_Hits() == 0;
@@ -40,17 +48,60 @@ void toms::cBattleSystem::f_AutoView(toms::sAutoBattle& l_oB) const {
     if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn && !f_MomentOn() && !m_oCs.m_oSkill.m_bOn && m_oCs.m_iGuardLockMs <= 0 && m_oCs.m_iGuardAtMs < 0)
         for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) l_oB.m_bWarn = l_oB.m_bWarn || f_FoeWarning((int)l_nI);
     l_oB.m_bSkillPlay = m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_ePhase == sCombatState::sSkillRun::ePhase::Play && m_oCs.m_oTouch.f_Running();
+    l_oB.m_bSkillOwn = l_oB.m_bSkillPlay && m_oCs.m_oSkill.m_iOwner < 0;
     if (m_oCs.m_bCellsOn) {
         l_oB.m_iCols = m_oCs.m_iCellCols; l_oB.m_iRows = m_oCs.m_iCellRows; l_oB.m_iHeroCell = m_oCs.m_iHeroCell;
         for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) if (!l_oF.f_Down()) l_oB.m_uDanger |= l_oF.m_uDanger;
     }
-    l_oB.m_iHeroHp = m_oPl.m_iHp;
+    l_oB.m_iHeroHp = m_oCs.m_iPlayerHP;
     l_oB.m_iHeroMaxHp = m_oProgress.f_EffectiveMaxHp();
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
         l_oB.m_vFoes.push_back(l_oF.m_oEnemy.m_strId);
         l_oB.m_iExpAll += l_oF.m_oEnemy.m_iExp;
         l_oB.m_iGoldAll += l_oF.m_oEnemy.m_iGold;
     }
+}
+
+// The command menu is open: what he could pick (docs/gameplay/41)
+void toms::cBattleSystem::f_AutoMenuView(toms::sAutoBattle& l_oB) const {
+    l_oB.m_bChoosing = true;
+    l_oB.m_bUltimateReady = f_SuperUsable();
+    for (const std::string& l_strId : f_BattleItems()) {
+        const toms::sStatChange l_oC = toms::cItemBook::f_StatChange(m_oItems.f_Stats(l_strId), {});
+        if (l_oC.m_bHasHp && m_oCs.m_iPlayerHP < m_oProgress.f_EffectiveMaxHp()) l_oB.m_mapHeal[l_strId] = l_oC.m_iHp;
+    }
+    if (m_oCs.m_iTarget < 0 || m_oCs.m_iTarget >= (int)m_oCs.m_vFoes.size()) return;
+    const float l_fMul = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
+    const sCombatState::sFoe& l_oAt = m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget];
+    const int l_iBase = m_oDamage.f_ExpectedBase(m_oProgress.f_EffectiveAtk(), (int)std::lround(l_oAt.m_oEnemy.m_iDef * l_oAt.m_fDefMul));
+    l_oB.m_iHitDamage = std::min(l_oAt.m_iHp, m_oDamage.f_WeaponHit(toms::f_ComputeAttackDamage(l_iBase, 100.0f, l_fMul)));
+    const toms::cMagicBook& l_oBook = m_oTuning.m_oMagic;
+    for (const toms::sElementDef& l_oE : l_oBook.f_Elements())
+        for (const toms::sSpellDef* l_pS : l_oBook.f_SpellsOf(l_oE.m_strId)) {
+            if (!l_oBook.f_Learned(*l_pS, m_oPl.m_iLv) || m_oProgress.f_Mp() < l_pS->m_iMp) continue;
+            toms::sAutoSpell l_oS;
+            l_oS.m_strId = l_pS->m_strId;
+            int l_iAll = 0, l_iBest = -1;
+            for (int l_iI = 0; l_iI < (int)m_oCs.m_vFoes.size(); l_iI++) {
+                const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iI];
+                if (l_oF.f_Down() || l_oF.m_oEnemy.m_bMetal) continue;
+                const int l_iHit = std::min(l_oF.m_iHp, l_oBook.f_VsTarget(l_oBook.f_HeroRaw(*l_pS, 0.5f, 0.0f), l_oF.m_oEnemy.m_oMagic, l_pS->m_strElement));
+                l_iAll += l_iHit;
+                if (l_iHit > l_iBest) { l_iBest = l_iHit; l_oS.m_iFoe = l_iI; l_oS.m_bWeak = l_oBook.f_ResistMul(l_oF.m_oEnemy.m_oMagic, l_pS->m_strElement) >= l_oBook.f_Rules().m_fWeakAt; }
+            }
+            l_oS.m_iDamage = l_pS->m_bAll ? l_iAll : l_iBest;
+            if (l_oS.m_iDamage > 0) l_oB.m_vSpells.push_back(l_oS);
+        }
+}
+
+void toms::cBattleSystem::f_AutoCommand(toms::eAutoBattleDo l_eDo, const std::string& l_strId, int l_iFoe) {
+    if (!m_oCs.m_bActive || !m_oCommands.f_Choosing()) return;
+    if (l_eDo == toms::eAutoBattleDo::Attack) { m_oCommands.f_PickFoe(l_iFoe >= 0 ? l_iFoe : m_oCs.m_iTarget); return; }
+    toms::sCommandChoice l_oC;
+    l_oC.m_eDo = l_eDo == toms::eAutoBattleDo::Ultimate ? toms::eHeroCommand::Ultimate : l_eDo == toms::eAutoBattleDo::Spell ? toms::eHeroCommand::Spell : toms::eHeroCommand::Item;
+    l_oC.m_strId = l_strId;
+    l_oC.m_iFoe = l_iFoe;
+    f_DoCommand(l_oC);
 }
 
 void toms::cBattleSystem::f_AutoAttack(bool l_bOk) {

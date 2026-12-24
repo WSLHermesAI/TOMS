@@ -241,15 +241,15 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszMinigameTap)    { m_oStory.f_MiniGameTap(); return; }
     if (l_strName == toms::ui::g_pszMinigameClose)  { m_oStory.f_CloseMiniGame(); return; }
     if (l_strName == toms::ui::g_pszBattleDefend)   { m_oBattleSys.f_BattleTapDefense(); return; }
-    if (l_strName == toms::ui::g_pszBattleSuper)    { m_oBattleSys.f_BattleTapSuper(); return; }
-    if (l_strName == toms::ui::g_pszBattleMagic)    { if (m_oCs.m_bMagicOpen) m_oBattleSys.f_MagicClose(); else m_oBattleSys.f_MagicOpen(); return; }
-    if (l_strName == toms::ui::g_pszBattleMagicBack) { if (m_oCs.m_strMagicElement.empty()) m_oBattleSys.f_MagicClose(); else m_oBattleSys.f_MagicPickElement(std::string()); return; }
-    if (l_strName == toms::ui::g_pszBattleMagicPick) { f_MagicPick(l_iArg); return; }
-    if (l_strName == toms::ui::g_pszBattleSkills)   { if (m_oCs.m_bSkillPickOpen) m_oBattleSys.f_SkillPickClose(); else m_oBattleSys.f_SkillPickOpen(); return; }   // (Q37)
-    if (l_strName == toms::ui::g_pszBattleSkillBack) { m_oBattleSys.f_SkillPickClose(); return; }
-    if (l_strName == toms::ui::g_pszBattleSkillPick) { m_oBattleSys.f_SkillPickUse(l_iArg); return; }   // (gray: nothing)
-    if (l_strName == toms::ui::g_pszBattleActive)   { m_oBattleSys.f_BattleTapActive(); return; }
-    if (l_strName == toms::ui::g_pszBattleTarget)   { m_oBattleSys.f_BattleSetTarget(l_iArg); return; }
+    // the command menu (docs/gameplay/41): a command, a row of its list, back; a monster tapped is the attack's target
+    if (l_strName == toms::ui::g_pszBattleCmd)      { m_oBattleSys.f_Commands().f_PickMain(l_iArg); return; }
+    if (l_strName == toms::ui::g_pszBattleCmdRow)   { m_oBattleSys.f_Commands().f_PickRow(l_iArg); return; }
+    if (l_strName == toms::ui::g_pszBattleCmdBack)  { m_oBattleSys.f_Commands().f_Back(); return; }
+    if (l_strName == toms::ui::g_pszBattleTarget) {
+        if (m_oBattleSys.f_Commands().f_Choosing()) m_oBattleSys.f_Commands().f_PickFoe(l_iArg);
+        else m_oBattleSys.f_BattleSetTarget(l_iArg);
+        return;
+    }
     if (l_strName == toms::ui::g_pszBattleCell)     { m_oBattleSys.f_BattleMoveToCell(l_iArg); return; }
     if (l_strName == toms::ui::g_pszBattleContinue) { if (m_oCs.m_bWon) m_oBattleSys.f_DismissVictory(); return; }
     // ---- dialogue ----
@@ -298,18 +298,6 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszStageClose) { if (m_oTravel.m_bStageSelectOpen) f_CloseStageSelect(); return; }
 }
 
-// A row of the spellbook picked: an element, then a spell.
-void toms::cGameUi::f_MagicPick(int l_iRow) {
-    if (!m_oCs.m_bMagicOpen || l_iRow < 0) return;
-    const toms::cMagicBook& l_oBook = m_oTuning.m_oMagic;
-    if (!l_oBook.f_Element(m_oCs.m_strMagicElement)) {   // an element: its spells
-        if (l_iRow < (int)l_oBook.f_Elements().size()) m_oBattleSys.f_MagicPickElement(l_oBook.f_Elements()[(size_t)l_iRow].m_strId);
-        return;
-    }
-    const std::vector<const toms::sSpellDef*> l_vS = l_oBook.f_SpellsOf(m_oCs.m_strMagicElement);
-    if (l_iRow < (int)l_vS.size()) m_oBattleSys.f_MagicCast(l_vS[(size_t)l_iRow]->m_strId);   // (not learned, too dear: nothing)
-}
-
 // A tutorial step's words. "{play}": how this weapon attacks: the tutorial's own fuller words for it ("tutorial.play_" + the
 // play; the owner, 2026-11-27: the staff explained), else the battle's short hint.
 std::string toms::cGameUi::f_TutorialText(const toms::sTutorialStep& l_oStep) const {
@@ -319,7 +307,8 @@ std::string toms::cGameUi::f_TutorialText(const toms::sTutorialStep& l_oStep) co
     const std::string l_strOwn = std::string(toms::key_prefix::g_pszTutorialPlay) + toms::f_PlayTypeName(l_ePlayType);
     const std::string l_strTrial = m_oStory.f_TrialHowTo(m_oGear.f_WeaponKey());
     const std::string l_strHow = !l_strTrial.empty() ? l_strTrial : l_oL.f_Has(l_strOwn) ? l_oL.f_Tr(l_strOwn) : f_PlayHint();
-    return f_TrParam(l_oL.f_Tr(l_oStep.m_strText), toms::field::g_pszPlay, l_strHow);
+    const bool l_bMenu = m_oBattleSys.f_Commands().f_Choosing() && !l_oStep.m_strMenuText.empty();   // choosing: what to choose
+    return f_TrParam(l_oL.f_Tr(l_bMenu ? l_oStep.m_strMenuText : l_oStep.m_strText), toms::field::g_pszPlay, l_strHow);
 }
 
 // How the weapon attacks, in a few words: the weapon's own hint ("battle.play_hint_" + the weapon: the long bow), else its

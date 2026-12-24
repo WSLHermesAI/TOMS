@@ -139,3 +139,12 @@ Questions 2 and 3 are still open (the proposals stand until the owner answers).
 3. **Convert all 70 floors at once** in phase 3, or floor by floor as they are edited? The
    parser reads both formats, so either works. *Proposal:* all at once, by the converter, with
    the unit test proving nothing changed.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Image stages, question 2:** one id per event, or a few "event slot" ids? | One id for each event | Claude |
+| **Image stages, question 3:** convert all 70 floors at once, or as they are edited? | All 70 floors at once, by the converter, when that work is started | Claude |

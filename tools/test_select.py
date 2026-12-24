@@ -61,7 +61,7 @@ DESKTOP = lambda t: not is_web(t)
 GAME_UNIT = unit_in('game/')
 ENGINE_SPECIFIC = re.compile(r'^unit\.(gltf_|anim_clip|anim_skin|anim_character|anim_lattice|sprite_mesh|particle_fx)')
 ENGINE_UNIT = lambda t: unit_in('engine/')(t) and not ENGINE_SPECIFIC.match(t['name'])
-GLTF = any_of(named('unit.gltf_*'), is_gltf)
+GLTF = any_of(named('unit.gltf_*', 'unit.mesh_refine_test'), is_gltf)
 PARTICLES = named('unit.particle_fx_test', 'particle.*', 'smoke.fx*')
 ANIMS = named('unit.anim_clip_test', 'unit.anim_skin_test', 'unit.anim_character_test', 'unit.anim_lattice_test', 'anim.*',
               'unit.anim_fx_test', 'smoke.anim', 'smoke.anim_skin', 'smoke.anim_deform', 'smoke.anim_fx')
@@ -312,10 +312,17 @@ RULES = [
       'assets/data/magic.json', 'tools/make_magic.py', 'tests/scenarios/magic_*/*'],
      named('unit.magic_book_test', 'scenario.magic_*'),
      "the magic, its own object (magic_book.h; docs/gameplay/33): its unit test, a spell drawn and cast, a monster's poison spell, MP back (potion, spring, walking)"),
-    (['src/core/game/systems/battle/skill_picker*', 'src/core/game/systems/battle/battle_system/battle_system_skill_pick*',
-      'src/core/game/systems/ui/game_ui_system/battle_ui_controls*', 'tests/scenarios/skill_pick_*/*'],
-     named('unit.skill_picker_test', 'scenario.skill_pick_*'),
-     "the battle's skill picker (Q37; skill_picker.h): its unit test, the monsters held while it is open, a move picked"),
+    (['src/core/game/systems/battle/skill_picker*', 'src/core/game/systems/battle/battle_commands*', 'src/core/game/systems/battle/battle_system/battle_system_commands*',
+      'src/core/game/systems/ui/game_ui_system/battle_ui_controls*', 'tests/scenarios/skill_pick_*/*', 'tests/scenarios/battle_command_*/*'],
+     named('unit.skill_picker_test', 'unit.battle_commands_test', 'scenario.skill_pick_*', 'scenario.battle_command_*', 'scenario.magic_cast_thunder'),
+     "the battle's command menu (docs/gameplay/41; battle_commands.h, skill_picker.h): its unit tests, the monsters held while it is open, a move, a spell, a potion, Defend"),
+    (['src/core/game/systems/battle/hero_approach*', 'src/core/game/systems/battle/battle_system/battle_system_approach*', 'tests/scenarios/battle_jump_*/*'],
+     named('unit.hero_approach_test', 'scenario.battle_jump_*', 'scenario.battle_play_slice'),
+     "a close weapon jumps to its monster (docs/gameplay/41 §4; hero_approach.h): its unit test, there and back, its ultimate, without the 3D stage"),
+    (['src/core/game/systems/battle/battle_shots*', 'src/core/game/systems/battle/battle_system/battle_system_shots*', 'src/core/game/systems/battle/battle_system/battle_system_3d*',
+      'tests/scenarios/battle_shot_*/*'],
+     named('unit.battle_shots_test', 'scenario.battle_shot_*'),
+     "the camera behind the hero while he shoots (docs/gameplay/41 §5; battle_shots.h): its unit test, a shot on one monster, a spell on a group"),
     (['src/core/game/systems/ui/announce*', 'src/core/game/core/game_events.h', 'src/core/game/core/game_calls.cpp',
       'src/core/game/core/map_objects*', 'src/core/game/systems/story/story_system*', 'src/core/game/systems/hero/hero_progress*',
       'src/core/game/systems/floor/floor_rules*', 'src/core/game/systems/battle/battle_system.cpp'],

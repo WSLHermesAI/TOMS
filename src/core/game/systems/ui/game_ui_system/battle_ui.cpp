@@ -115,6 +115,7 @@ void toms::cBattleUi::f_Foes(toms::sUiBattle& l_oB) const {
         {   // its head: where its name and HP go (kept on the screen, under the attack's band at the top)
             const glm::vec4 l_v4Box = m_oBattleSys.f_FighterBox((int)l_nI);
             const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
+            l_oUf.m_fPickX = l_v4Box.x; l_oUf.m_fPickY = l_v4Box.y; l_oUf.m_fPickW = l_v4Box.z; l_oUf.m_fPickH = l_v4Box.w;
             l_oUf.m_fHeadX = std::clamp(l_v4Box.x + l_v4Box.z * 0.5f, 90.0f, std::max(90.0f, l_fW - 90.0f));
             const float l_fMinY = 130.0f;   // its block (about 66 px high) stays under the title
             l_oUf.m_fHeadY = std::clamp(l_v4Box.y, l_fMinY, std::max(l_fMinY, l_fH - 120.0f));
@@ -191,14 +192,15 @@ void toms::cBattleUi::f_Fight(toms::sUiBattle& l_oB) const {
     f_Cells(l_oB);
     f_Buttons(l_oB);
     f_Attack(l_oB);
-    if (const toms::sTutorialStep* l_pStep = m_oBattleSys.f_TutorialStepNow()) {   // the new game's tutorial (docs/gameplay/19 B6)
+    if (const toms::sTutorialStep* l_pStep = m_oBattleSys.f_TutorialStepNow()) { // the new game's tutorial (docs/gameplay/19 B6)
+        const bool l_bMenuWords = l_oB.m_bCmdShown && !l_pStep->m_strMenuText.empty();   // what to choose: it stays while the menu is open
         l_oB.m_strTutorial = m_oUi.f_TutorialText(*l_pStep);
         l_oB.m_strTutorialMark = l_pStep->m_strMark;
         l_oB.m_fTutorialScale = f_PopScale(m_oArena.m_iTutorialPopMs);
         // a step with hideMs: its box goes away that long after it popped up (the owner, 2026-11-13: the red cells'
         // hint "should auto disappear after 3 seconds"); its words stay set, so nothing else takes its place
-        l_oB.m_bTutorialHidden = l_pStep->m_iHideMs > 0 && m_oArena.m_iTutorialPopMs >= l_pStep->m_iHideMs;
-        if (l_pStep->m_strMark == toms::ui::g_pszCells && !m_oBattleSys.f_BattleCellsVisible()) l_oB.m_strTutorial.clear();   // it comes with the cells
+        l_oB.m_bTutorialHidden = !l_bMenuWords && l_pStep->m_iHideMs > 0 && m_oArena.m_iTutorialPopMs >= l_pStep->m_iHideMs;
+        if (!l_bMenuWords && l_pStep->m_strMark == toms::ui::g_pszCells && !m_oBattleSys.f_BattleCellsVisible()) l_oB.m_strTutorial.clear();   // it comes with the cells
     }
     if (m_oBattleSys.f_MomentOn()) {   // a monster attack's beat: its answer; the player's play waits, unseen (27 §2)
         l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oBattleSys.f_BattlePlayType());   // (so the old combo bar stays hidden)
@@ -206,11 +208,6 @@ void toms::cBattleUi::f_Fight(toms::sUiBattle& l_oB) const {
     }
     else if (m_oBattleSys.f_BattlePlayType() != toms::ePlayType::eTRACK || m_oCs.m_oSkill.m_bOn) m_oTouchUi.f_Draw(l_oB);
     if (m_oCs.m_iChain > 1) l_oB.m_strChainText = f_TrParam(l_oL.f_Tr(toms::BATTLE_TEXT::g_pszWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain));
-    auto l_vActiveIds = toms::f_EquippedActives(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
-    if (!l_vActiveIds.empty() && toms::f_CanUseActive(l_vActiveIds[0], m_oData.m_mapActiveDefs, m_oCs.m_mapActiveRuntime, m_oCs.m_oActiveStatus)) {
-        l_oB.m_bActiveReady = true;   // (ActiveDefinition has no display name yet: the id is shown)
-        l_oB.m_strActiveButton = f_TrParam(l_oL.f_Tr(toms::BATTLE_TEXT::g_pszActiveReady), toms::field::g_pszName, l_vActiveIds[0]);
-    }
 }
 
 void toms::cBattleUi::f_Combo(toms::sUiBattle& l_oB) const {

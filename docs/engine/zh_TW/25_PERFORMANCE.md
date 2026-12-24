@@ -105,3 +105,11 @@ Release，第一人稱，不限幀：1.2 → 0.45 ms 一格。**請用 Release �
 | view 名稱、每格的 GPU 數字；建立與繪製視窗 | `src/game/src/game_session.cpp`（`f_NameViews`、`f_EndPerfFrame`、`m_oPerfWindow`） |
 | bgfx 統計 | `src/engine/src/bgfx_host.cpp`（`f_BgfxHostFrameStats`、`f_BgfxHostSetProfiler`、`f_BgfxHostSetViewName`） |
 | 選項、`frame.present`、結束時的紀錄 | `src/game/src/main_sdl.cpp` |
+
+## 2026-12-24 的決定
+
+來自決定規劃（[project 16](../../project/zh_TW/16_DECISION_PLAN.md)）。
+
+| 問題 | 答案 | 決定者 |
+|---|---|---|
+| **渲染執行緒（桌面版）：** bgfx 已經把每個繪製呼叫記錄在它自己的命令緩衝區，由 `bgfx::frame()` 交給 GPU；目前這在遊戲的執行緒上完成（`bgfx_host.cpp` 在 `init` 之前呼叫 `bgfx::renderFrame()`）。要讓 bgfx 有自己的渲染執行緒，讓第 N 幀的 GPU 工作與第 N+1 幀的更新同時進行嗎？ | 現在不做。只有 F4 顯示「把畫面交給顯示卡」佔了一幀相當的時間才做 | Claude |

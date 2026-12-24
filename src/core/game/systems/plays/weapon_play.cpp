@@ -118,6 +118,7 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
     l_oW.m_strPace = l_jJ.value(toms::field::g_pszPace, std::string());
     l_oW.m_strPlay = l_jJ.value(toms::field::g_pszPlay, std::string("track"));
     l_oW.m_strAround = l_jJ.value(toms::field::g_pszAround, std::string("hero"));
+    l_oW.m_strApproach = l_jJ.value(toms::field::g_pszApproach, l_oW.m_strApproach);
     l_oW.m_strUltimate = l_jJ.value(toms::field::g_pszUltimate, std::string());
     l_oW.m_bComboKeep = l_jJ.value(toms::field::g_pszComboKeep, false);
     if (l_jJ.contains(toms::field::g_pszComboTiers) && l_jJ[toms::field::g_pszComboTiers].is_array()) {

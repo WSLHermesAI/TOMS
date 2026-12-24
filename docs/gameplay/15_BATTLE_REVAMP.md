@@ -266,3 +266,14 @@ existing battle tests keep their keys. New: `battle_guard_early`, `battle_guard_
 **Not yet:** R6 (skills loadout, weaknesses) and R7 (boss phases, the loot grind); a keyboard way to play the touch
 plays (a desktop player uses the mouse); the plays' numbers (`TouchPlaySettings`) are code defaults, not yet in
 `battle.json`.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q34** How strong is the feel? | Keep what the game does now | Claude |
+| **Q35** Grades and the S bonus? | Keep what the game does now | Claude |
+| **Q36** The screen layout? | Keep what the game does now | Claude |
+| **Q38** Which revamp step first? | Keep what the game does now | Claude |

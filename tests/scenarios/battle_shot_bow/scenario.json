@@ -1,0 +1,31 @@
+{
+  "_comment": "The bow's camera (docs/gameplay/41 §5): Attack on the third monster: the camera goes behind the hero, that monster in the middle of the picture, the hero left of it.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "equip": [
+      "bow"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "party": [
+      "slime",
+      "slime"
+    ],
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 100,
+    "acts": "battle_cmd:0@10,battle_cmd_row:0@14,battle_target:2@20"
+  },
+  "expect": {
+    "shot": true,
+    "battleEvents": {
+      "choose": 1,
+      "target": 1
+    }
+  }
+}

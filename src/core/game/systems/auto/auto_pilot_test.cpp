@@ -142,8 +142,41 @@ int main() {
         int l_iAttackAt = -1;
         for (int l_i = 0; l_i < 20 && l_iAttackAt < 0; l_i++)
             if (l_oA.f_Step(l_oV, 20).m_eKind == toms::eAutoCmd::Attack) l_iAttackAt = l_i;
-        CHECK(l_iAttackAt >= 4, "the attack waits its reaction (100 ms)");
+        CHECK(l_iAttackAt == 0, "the play is there and takes no time (playMs 0): played at once");
         l_oV.m_oBattle.m_bCanAttack = false;
+        {   // the command menu (docs/gameplay/41; Q196, Q197): after its reaction, one command, by what it sees
+            using toms::eAutoBattleDo;
+            auto l_fnPick = [&]() {
+                int l_iAt = 0;
+                toms::sAutoCmd l_oP;
+                l_oA.f_Step(l_oV, 20);
+                l_oV.m_oBattle.m_bChoosing = true;
+                for (; l_iAt < 20 && l_oP.m_eKind != toms::eAutoCmd::Command; l_iAt++) l_oP = l_oA.f_Step(l_oV, 20);
+                CHECK(l_oP.m_eKind == toms::eAutoCmd::Command && l_iAt >= 5, "a command, after its reaction (100 ms)");
+                l_oV.m_oBattle.m_bChoosing = false;
+                return l_oP;
+            };
+            l_oV.m_oBattle.m_iHeroHp = l_oV.m_oBattle.m_iHeroMaxHp = 100;
+            l_oV.m_oBattle.m_mapHeal = {{"potion_red", 40}, {"potion_blue", 80}};
+            l_oV.m_oBattle.m_iHitDamage = 10;
+            l_oV.m_oBattle.m_vSpells = {{"thunder_1", 1, 30, false}};
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Attack, "healthy, no weakness, no gauge: Attack");
+            l_oV.m_oBattle.m_vSpells.push_back({"light_1", 2, 20, true});
+            const toms::sAutoCmd l_oSpell = l_fnPick();
+            CHECK(l_oSpell.m_eDo == eAutoBattleDo::Spell && l_oSpell.m_strItem == "light_1" && l_oSpell.m_iArg == 2, "a weakness: that spell, on that monster");
+            l_oV.m_oBattle.m_iHitDamage = 25;
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Attack, "...not when an attack does more");
+            l_oV.m_oBattle.m_bUltimateReady = true;
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Ultimate, "a full gauge: the ultimate");
+            l_oV.m_oBattle.m_iHeroHp = 30;
+            const toms::sAutoCmd l_oDrink = l_fnPick();
+            CHECK(l_oDrink.m_eDo == eAutoBattleDo::Item && l_oDrink.m_strItem == "potion_blue", "low: the potion that covers the need");
+            l_oV.m_oBattle.m_mapHeal.clear(); l_oV.m_oBattle.m_bUltimateReady = false;
+            CHECK(l_fnPick().m_strItem == "thunder_1", "low, no potion: its strongest spell");
+            l_oA.f_MutableProfile().m_bSpells = false;
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Attack, "spells switched off: Attack");
+            l_oV.m_oBattle.m_iHeroHp = 100;
+        }
         l_oV.m_oBattle.m_bMomentAnswer = true;
         const toms::sAutoCmd l_oC1 = l_oA.f_Step(l_oV, 20), l_oC2 = l_oA.f_Step(l_oV, 20);
         CHECK(l_oC1.m_eKind == toms::eAutoCmd::Answer && l_oC1.m_bOk, "the beat: answered, right at success 1");

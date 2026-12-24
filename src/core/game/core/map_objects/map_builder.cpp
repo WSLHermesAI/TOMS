@@ -260,7 +260,7 @@ static void f_Build(cGame& l_oG, cMapFloor& l_oF, toms::cNode& l_oRoot, std::vec
         const std::string l_strCat = l_oE.m_strKind.substr(0, l_nColon);
         const nlohmann::json* l_pRec = nullptr;
         if (l_strCat == "monster") { auto l_itT = l_oG.m_oData.m_mapEnemyTpl.find(l_oE.m_strId); if (l_itT != l_oG.m_oData.m_mapEnemyTpl.end()) l_pRec = &l_itT->second; }
-        else if (l_strCat == "item") l_pRec = l_oG.m_oItems.f_Def(l_oE.m_strId);
+        else if (l_strCat == "item") l_pRec = l_oG.m_oItems.f_Def(l_oE.m_strId);   // name-ok (a kind of entity)
         if (l_pRec && l_pRec->contains(toms::field::g_pszLooks)) f_TableLooks(l_oG, *l_spO, &(*l_pRec)[toms::field::g_pszLooks]);
         if (l_oE.m_jLook.is_object() && l_oE.m_jLook.contains(toms::field::g_pszLooks)) f_TableLooks(l_oG, *l_spO, &l_oE.m_jLook[toms::field::g_pszLooks]);
         l_oRoot.f_AddChildToLast(l_spO.get(), false);

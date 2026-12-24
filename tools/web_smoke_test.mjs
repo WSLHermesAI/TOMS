@@ -97,6 +97,17 @@ async function state(tag) {
   console.log(tag, JSON.stringify(s));
   return s;
 }
+// A phone turns: a CSS size that is no whole number (411.43 on many phones) and a second event after the first. Until 2026-12-24
+// that left the canvas a pixel off its depth buffer and the page stayed black; the WebGPU error check below catches it.
+async function turnLikeAPhone() {
+  await evalJs(`canvas.style.width = 'calc(100vw - 0.4px)'; canvas.style.height = 'calc(100dvh - 0.4px)'`);
+  for (const [name, w, h] of [['01b_turned', 844, 390], ['01c_turned_back', 390, 844]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 3, mobile: true });
+    await sleep(400); await evalJs(`dispatchEvent(new Event('resize'))`); await sleep(800); await shot(name);
+  }
+  await send('Emulation.clearDeviceMetricsOverride'); await evalJs(`canvas.style.width = canvas.style.height = ''; dispatchEvent(new Event('resize'))`); await sleep(500);
+  check(!gpuErrors.some(e => /size/.test(e)), 'the screen can turn (canvas and depth buffer stay the same size)');
+}
 async function waitReady() {
   for (let i = 0; i < 480; i++) { const ok = await evalJs(`window.tomsReady===true && Module.ccall('jsFrameCount','number',[],[])>10`); if (ok) return; await sleep(250); }
   console.log('diag', await evalJs(`JSON.stringify({calledRun: typeof Module!=='undefined' && Module.calledRun, frames: (function(){try{return Module.ccall('jsFrameCount','number',[],[])}catch(e){return String(e)}})(), raf: typeof requestAnimationFrame, hidden: document.hidden, vis: document.visibilityState})`)); throw new Error('game never started');
@@ -141,6 +152,7 @@ try {
   await waitReady();
   let s = await state('loaded:'); await shot('01_title');
   check(s.title === 1, 'the title screen is up after loading');
+  await turnLikeAPhone();
   const t = JSON.parse(await evalJs(`JSON.stringify({isolated: self.crossOriginIsolated === true, threadedPage: window.tomsThreaded === true, workers: Module.ccall('jsWorkerCount','number',[],[])})`));
   console.log('threads:', JSON.stringify(t));
   if (expectThreads === 'yes') check(t.isolated && t.workers > 0, `the page runs threaded (isolated=${t.isolated}, workers=${t.workers})`);

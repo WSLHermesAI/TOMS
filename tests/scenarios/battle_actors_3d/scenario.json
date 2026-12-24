@@ -9,6 +9,7 @@
     ]
   },
   "battle": {
+    "command": "wait",
     "enemy": "thicketoad",
     "hp": 9999,
     "atk_interval_ms": 60000

@@ -30,13 +30,14 @@
 |---|---|---|---|
 | `hero_battle.glb` | 戰鬥用的主角，鏡頭很近 | 14,000 | 2.5 MB |
 | `hero_walk.glb` | 走動用的主角：從遠處看，所以比較輕，頭比較大 | 4,000 | 0.9 MB |
-| `hero_sword_clips.glb`、`hero_bow_clips.glb`、`hero_staff_clips.glb` | 主角拿該武器的 11 個動畫，兩個模型共用 | 無 | 各 0.3 MB |
+| `hero_sword_clips.glb`、`hero_bow_clips.glb`、`hero_staff_clips.glb` | 主角拿該武器的 11 個動畫（劍有 14 個），兩個模型共用 | 無 | 各 0.3–0.4 MB |
 | `weapon_sword.glb`、`weapon_staff.glb`、`weapon_bow.glb` | 單獨的武器 | 1,500 | 0.3–0.7 MB |
 | `weapon_bow_clips.glb` | 弓自己的動畫：弓弦 | 無 | 12 KB |
 | `arrow.glb` | 一支箭 | 很少 | 4 KB |
 | `thicketoad.glb`、`thicketoad_clips.glb` | 苔蛙和牠的 13 個動畫 | 3,000 | 1.0 + 0.4 MB |
 
-**主角的動畫：** `idle`、`charge`、`attack`、`attack_big`、`miss`、`hurt`、`hurt_big`、`die`、`win`、`walk`、`run`。
+**主角的動畫：** `idle`、`charge`、`attack`、`attack_big`、`miss`、`hurt`、`hurt_big`、`die`、`win`、`walk`、`run`。劍另外有三個，用在跳向怪物：`jump_in`、`land`、`jump_back`
+（[41](../../gameplay/zh_TW/41_BATTLE_COMMANDS.md) §4）。
 
 **多種武器共用三個模型：** 各種劍用劍，魔杖用法杖，長弓用弓。沒有設定的武器會用 2D 顯示。
 
@@ -73,6 +74,7 @@
 | `attach` | 武器：哪個模型、裝在哪根骨頭、移動和轉動多少 |
 | `hitMs`、`stepM` | 動畫的哪一刻打中，以及為了打中會往目標走多遠 |
 | `events` | 動畫的某個時間：特效、音效、箭上弦、箭射出 |
+| `smooth`、`rim`、`soft` | 讓角色更好看：載入時變圓（0 到 2）、輪廓的亮光、柔和光線（0 到 1）（[30](30_LOW_POLY_LOOK.md) §8） |
 | `shot` | 箭：拿在哪裡、飛多久、弧度、尾跡、命中時的特效和音效 |
 
 全部欄位見 `src/core/game/systems/actors/actor_book.h`。
@@ -258,5 +260,7 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 **要改所有頭目的動作：** 改 `boss_poses.py` 的數字，再執行 `make_actors_3d.py boss`。
 
 **大小：** 每個頭目 1.6 到 3.9 MB，全部 66 MB；一場戰鬥只讀取自己的頭目。**網頁版還沒有。**
+
+**三隻普通怪物也用同一組動畫**，每隻 800 個三角形：[31](31_LOW_POLY_MONSTERS.md)。
 
 **還不夠好的地方：** 臉不會動，所有頭目的動作都一樣。最大的三隻（篡位巨鎚王、千牙供奉獸、夜之幻影騎士）頭頂仍會被名稱列擋住，和 2D 時一樣。

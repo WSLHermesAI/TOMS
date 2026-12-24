@@ -195,3 +195,18 @@ So the owner's note "without defending you fall after a few hits" is not shown y
 The open ones are in [13_OPEN_DECISIONS.md](../project/13_OPEN_DECISIONS.md), each with a default, a recommendation and an empty Answer.
 
 **Waiting on the owner:** the sketches of the note ("把示意圖丟給 grok"): the three-in-one picture in the middle, the cells in front, and how the enemy's attacks reach them.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q73 The gun:** a fourth class with 4 types as doc 17 has, or one weapon to start? Which damage type, and what is its play? | One gun first, after B7; ranged damage; its play is designed then | Claude |
+| **Q74 Doc 17's order:** hold W4 (12 weapon types) and W7 (quiver, volley, charge) until the new plays are tried? | Yes: W4 and W7 wait; W5 and W6 stay in the plan | Claude |
+| **Q75 Floor goals:** which kinds first: collect, rescue, hunt, choose, timed? And which chapter is the first pattern? | Collect and hunt first, in chapter 1 | Claude |
+| **Q76 Tower height:** today 70 floors in 14 bands (Q47); the picture has bosses to floor 100. Grow to 100? | Keep 70 floors, bosses at the ends of the bands | Claude |
+| **Q77 Lottery:** free crystals only, or can crystals also be bought? Are limited items only from the lottery? | Free crystals only until the game is finished; limited items also come from the big challenge. Selling crystals would be asked again | Claude |
+| **Q78 Stronger each run:** are abilities bought after a death added to rebirth, or do they replace it? What do they cost? | Yes, beside rebirth: a currency kept over runs buys small lasting bonuses. Rebirth stays | the owner |
+| **Q79 The big challenge:** "三次通關" means what: three tower clears, chapters or floors? A loss takes how many points, and can they be won back? | Every three chapters; a loss takes no points for good, only a weakness for a while | Claude |
+| **Q80 Territory:** are buildings the same thing as monster cards or something new? Where is the land: the village hub? | In the 3D town: buildings found in the tower are placed on free plots and give small rewards. They are not monster cards | the owner |

@@ -242,6 +242,7 @@ eGuardTiming f_GuardTiming(int l_iSinceMs, const sGuardSettings& l_oG);
 // The new game's tutorial (battle.json "tutorial", docs/gameplay/19 B6): the trial fight, one step at a time.
 struct sTutorialStep {
     std::string m_strText;       // a text.json key; "{play}" in it becomes how this weapon attacks
+    std::string m_strMenuText;   // its words while the command menu is open (docs/gameplay/41); empty: m_strText
     std::string m_strMark;       // what it points at: "attack", "cells", "guard"
     std::string m_strDoneOn;     // "heroHit", "dodge", "guarded"; empty: the step lasts to the end of the fight
     std::string m_strMove;       // the move the monster must use in this step (moves.json)

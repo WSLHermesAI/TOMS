@@ -18,6 +18,7 @@ enum eOption : int {
     g_iFrameRate,     // the screen's (vsync), 60, 30
     g_iFog,           // smooth / simple (one value a tile)
     g_iShadows,       // the moon's shadows: on / off (phones and the web have none)
+    g_iEdges,         // smooth edges: 4, 2 samples a pixel, none (docs/engine/30)
     g_iCount
 };
 
@@ -25,11 +26,14 @@ inline constexpr int g_arrRes3D[4] = {0, 1080, 720, 540};   // 0: the screen's o
 inline constexpr int g_arrStairLights[3] = {3, 1, 0};
 inline constexpr int g_arrFrameRate[3] = {0, 60, 30};        // 0: as fast as the screen shows (vsync)
 
+inline constexpr int g_arrEdges[3] = {4, 2, 0};
+
 inline int f_ChoiceCount(int l_iOption) {
     switch (l_iOption) {
         case g_iRes3D: return 4;
         case g_iStairLights: return 3;
         case g_iFrameRate: return 3;
+        case g_iEdges: return 3;
         case g_iLighting: case g_iFog: case g_iShadows: return 2;   // 0 full / smooth / on, 1 simple / simple / off
         default: return 1;
     }
@@ -44,6 +48,7 @@ inline int f_DefaultChoice(int l_iOption, bool l_bPhone) {
         case g_iFrameRate: return 0;
         case g_iFog: return l_bPhone ? 1 : 0;
         case g_iShadows: return 0;
+        case g_iEdges: return l_bPhone ? 1 : 0;
         default: return 0;
     }
 }
@@ -67,6 +72,7 @@ struct sResolved {
     int m_iFps = 0;              // 0: the screen's
     bool m_bSimpleFog = false;
     bool m_bShadows = true;
+    int m_iEdgeSamples = 4;      // 0: none
 };
 
 inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone) {
@@ -78,6 +84,7 @@ inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone) {
     l_oR.m_iFps = g_arrFrameRate[l_fnC(g_iFrameRate)];
     l_oR.m_bSimpleFog = l_fnC(g_iFog) == 1;
     l_oR.m_bShadows = l_fnC(g_iShadows) == 0;
+    l_oR.m_iEdgeSamples = g_arrEdges[l_fnC(g_iEdges)];
     return l_oR;
 }
 

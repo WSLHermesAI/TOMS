@@ -253,7 +253,7 @@ A 部分與 B1 是戰鬥本身，可以先做；B2–B4 改變整個遊戲的流
 | 項目 | 做了什麼 | 在哪裡改 |
 |---|---|---|
 | **攻擊節拍**（2.1–2.2） | 怪物的每次攻擊，除了特殊攻擊（格子）、防禦招、連擊的下一下與教學：鏡頭拉近（0.3 秒）、怪物姿勢與回應（0.5 秒）、命中或閃開、結果（0.5 秒；閃避 0.25 秒）；其他全部等待；進行中的操作被打斷（已命中的照算），按住的拉弓放掉 | `battle.json` 的 `"attackMoment"`（`zoomMs`、`zoom`、`answerMs`、`shapeMs`、`tapsMs`、`waveMs`、`resultMs`、`dodgeResultMs`、`backMs`、`swipeMin`、`tapWindowMs`、`stepPx`、`default`、`off`）；程式：`toms::cAttackMoment`（`systems/battle/attack_moment.h`），銜接在 `game_moment.cpp` |
-| **攻擊間隔**（Q127） | 每隻怪 ×2（特殊攻擊不變） | `battle.json` 的 `"attackGapScale"` |
+| **攻擊間隔**（Q127） | 每隻怪 ×1.5（2026-12-24 戰鬥改用指令選單前是 ×2，見 [41](41_BATTLE_COMMANDS.md)；特殊攻擊不變） | `battle.json` 的 `"attackGapScale"` |
 | **回應**（2.3） | 防禦（時間內按；最後 `parryMs` 內是格擋）、閃避（照方向滑）、點擊（圈收縮時）、連點（N 下）、形狀（手勢）、位移（每波滑一次；沒躲開的波依比例受傷）；「無法閃避」「無法防禦」提示 | 每隻怪 `enemies.json` 的 `"attacks"`：`answer`、`dodge`、`pose`、`tell`、`noDodge`、`noGuard`、`need`、`shape`、`waves`、`answerMs`、`chance` |
 | **各怪物的攻擊**（2.4） | 96 隻：小怪（body 1）一種固定攻擊（點擊，或顯示方向的衝撞）；body 2–3 隨機多種、不顯示方向（衝撞→往右滑、低掃→往上、高揮→往下、重砸→只能防禦），法師類加魔法波，body 3 再加連點與畫圓；boss 全部都有，加上無法閃避的重砸與無法防禦的高揮 | `python tools/make_monster_attacks.py` 產生（改規則後重跑），或手改某隻的那一行 |
 | **第 5–25 層的章節頭目**（2026-12-09） | 齒顎哨兵（F05）、荊幕騎士（F10）、咒鬚術士（F15）、碎岩巨鬼（F20）、貪寶獸（F25），取代 gravewarden、chronoknight、grimoox_warden、buried_colossus、grey_mask：更難（HP、攻擊、防禦更高；每 2.4 秒攻擊），各有**自己的必殺技**（危險格與橫幅上的招式名）與**三種普通攻擊，各有自己的動畫**：攻擊的 `"clip"`（`"attack_slash"`）在命中時播放 `attack_slash_<id>`，沒有則用共用的 `attack`。依擁有者的參考圖所屬的頭目類型（戰鬥機械、黑騎士、術士、蠻鬼、寶箱怪）自行設計，由文字繪製 | `enemies.json`（`"attacks"` 含 `"clip"`；`make_monster_attacks.py` 會保留）、`moves.json` `<id>_<招式>`、`looks.json`；美術：`tools/art/make_boss_concept.py`（繪製、去背、32 px 地圖圖）、`tools/art/make_monster_rig.py`（`BOSS_ATTACKS`、`tint`） |

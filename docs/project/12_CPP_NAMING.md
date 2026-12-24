@@ -324,3 +324,11 @@ independent object, but [it] can get/set data from [an] event or [at the] new ob
 
 Files of about 650 lines, and headers that only name types: the rule is in
 [15_FILE_SIZE_AND_HEADERS.md](15_FILE_SIZE_AND_HEADERS.md).
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Hard-coded names: fallback numbers.** A field's fallback in code (`value(toms::field::g_pszDark, 0.85f)`: `0.85f` is used when battle.json has no `dark`). Make each one a named constant too, or put every default in the data file so the code has none? | The numbers go into the data files; the code keeps one safe fallback for each field. Done as files are touched | Claude |

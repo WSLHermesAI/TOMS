@@ -27,6 +27,9 @@ inline constexpr const char g_pszParry[]     = "parry";
 inline constexpr const char g_pszWin[]       = "win";
 inline constexpr const char g_pszRun[]       = "run";         // a 3D fighter's legs
 inline constexpr const char g_pszWalk[]      = "walk";
+inline constexpr const char g_pszJumpIn[]    = "jump_in";     // the hero with a close weapon: to the monster, down, and back (hero_approach.h)
+inline constexpr const char g_pszLand[]      = "land";
+inline constexpr const char g_pszJumpBack[]  = "jump_back";
 inline constexpr const char g_pszWinBig[]    = "win_big";
 inline constexpr const char g_pszWinPar[]    = "win_par";
 inline constexpr const char g_pszLose[]      = "lose";
@@ -47,6 +50,9 @@ namespace battle_event {
 inline constexpr const char g_pszActive[]     = "active";
 inline constexpr const char g_pszBossIntro[]  = "bossIntro";
 inline constexpr const char g_pszBreak[]      = "break";
+inline constexpr const char g_pszChoose[]     = "choose";     // the command menu opened (docs/gameplay/41)
+inline constexpr const char g_pszDefend[]     = "defend";     // the Defend command
+inline constexpr const char g_pszItem[]       = "item";       // a potion used in the fight
 inline constexpr const char g_pszCellIntro[]  = "cellIntro";
 inline constexpr const char g_pszCombo[]      = "combo";
 inline constexpr const char g_pszDanger[]     = "danger";
@@ -124,7 +130,14 @@ inline constexpr const char g_pszMoveMiss[] = "move-miss";
 inline constexpr const char g_pszWeak[]     = "weak";        // a spell on a weakness (docs/gameplay/33 §4)
 inline constexpr const char g_pszResist[]   = "resist";      // a spell resisted, or no effect
 inline constexpr const char g_pszPoison[]   = "poison";      // a poison tick, "Poisoned"
+inline constexpr const char g_pszHeal[]     = "heal";        // a potion's HP or MP (docs/gameplay/41)
 }  // namespace pop_style
+
+// A scenario's battle "command": what a test picks in the command menu each turn (docs/gameplay/41).
+namespace battle_command {
+inline constexpr const char g_pszAttack[]   = "attack";      // the plain attack, on the target
+inline constexpr const char g_pszWait[]     = "wait";        // nothing: the turn is given up
+}  // namespace battle_command
 
 // A monster attack's kind (battle.json "feelFx" "foeAttack").
 namespace foe_attack {
@@ -199,6 +212,14 @@ namespace around {
 inline constexpr const char g_pszCenter[]  = "center";    // the middle of the screen
 inline constexpr const char g_pszBetween[] = "between";   // halfway between the hero and the monster he aims at
 }  // namespace around
+
+// How a weapon attacks (weapon_play.json "approach"; docs/gameplay/41).
+namespace approach {
+inline constexpr const char g_pszShoot[] = "shoot";   // from his place, the camera behind him
+// where a scenario expects him ("heroAt")
+inline constexpr const char g_pszAtMonster[] = "atMonster";
+inline constexpr const char g_pszAtHome[]    = "atHome";
+}  // namespace approach
 
 // A mission's kind and state (missions.json; the save).
 namespace mission {

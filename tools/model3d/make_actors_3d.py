@@ -10,6 +10,7 @@ in hero_poses.py, toad_poses.py, folk_poses.py and boss_poses.py. Writes assets/
     hero_sword_clips.glb, ... thicketoad_clips.glb      the clips of one weapon: a skeleton, no skin
     folk_clips.glb, folk_<person>.glb                   the clips all the town's people share, and each one's model
     boss_clips.glb, boss_<name>.glb, boss_<thing>.glb   the same for the bosses, and what some of them hold
+    mon_<name>.glb                                      a common monster, very few triangles; it plays the bosses' clips
     weapon_<name>.glb, arrow.glb                        a weapon alone; weapon_bow_clips.glb moves the bow's string
 
 What goes with what, when an effect plays and how the arrow flies is data: assets/data/actors3d.json (the actor editor writes it).
@@ -102,7 +103,7 @@ PEOPLE = {
 }
 # The bosses keep every triangle: they stand near the camera (the owner, 2026-12-23). head: from where to where up the model the skin
 # goes over to the head alone, and how far out (person_blender.py solid); body: the same for the chest,
-# and up to where
+# and up to where; chin: a chin lower than the shoulders, from where to where up the model and how far in front of the body
 BOSSES = {
     'gearjaw': {'head': [0.52, 0.56]},
     'thornveil': {'head': [0.42, 0.47, 0.32]},
@@ -133,9 +134,18 @@ BOSSES = {
 for _name, _boss in BOSSES.items():
     BOSSES[_name] = {'model': str(MODELS / ('boss_%s_rigged.glb' % _name)), 'triangles': 14000, 'arms_out': 8, **_boss}
 
+# Common monsters with very few triangles (make_low_poly.py; docs/engine/31): the bosses' skeleton and clips
+MONSTERS = {
+    'capling': {'head': [0.50, 0.56]},
+    'mittenpip': {'head': [0.62, 0.68]},
+    'bonekit': {'head': [0.50, 0.55], 'chin': [0.38, 0.40, 0.19]},
+}
+for _name, _monster in MONSTERS.items():
+    MONSTERS[_name] = {'model': str(MODELS / ('mon_%s_800_rigged.glb' % _name)), 'triangles': 800, 'arms_out': 8, **_monster}
+
 
 def main():
-    names = sys.argv[1:] or [*ACTORS, *PEOPLE, *BOSSES]
+    names = sys.argv[1:] or [*ACTORS, *PEOPLE, *BOSSES, *MONSTERS]
     OUT.mkdir(parents=True, exist_ok=True)
     failed = False
 
@@ -143,7 +153,8 @@ def main():
         work = MODELS / (name + '_settings.json')
         script = 'actor_blender.py' if name in ACTORS else 'person_blender.py'
         kind = 'folk_' if name in PEOPLE else 'boss_'
-        job = ACTORS.get(name) or dict(PEOPLE.get(name) or BOSSES[name], name=kind + name, bones=HERO_BONES, hero=str(shared[kind]))
+        prefix = 'mon_' if name in MONSTERS else kind
+        job = ACTORS.get(name) or dict(PEOPLE.get(name) or MONSTERS.get(name) or BOSSES[name], name=prefix + name, bones=HERO_BONES, hero=str(shared[kind]))
         work.write_text(json.dumps(dict(job, out=str(OUT)), indent=1), encoding='utf-8')
         done = subprocess.run([blender(), '-b', '--factory-startup', '--python-exit-code', '1', '-P', str(Path(__file__).with_name(script)), '--', str(work)],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')

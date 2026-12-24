@@ -55,8 +55,11 @@ bool f_AppInit(sApp& l_oApp) {
     // (the canvas stayed 1x1) and it also hid the page's own buttons.
     SDL_WindowFlags l_u64Flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
-    // A run that only takes pictures draws into a hidden window: no window flashing open and shut on the desktop.
-    if (!l_oArgs.m_strScreenshot.empty() || !l_oArgs.m_strRecord.empty() || l_oArgs.m_bSim || l_oArgs.m_bReplayCheck) l_u64Flags |= SDL_WINDOW_HIDDEN;
+    // A scripted run draws into a hidden window: nothing flashes on the desktop, and nobody closes a test by accident (the
+    // owner, 2026-12-24). --show-window shows it; --bench alone shows too (Windows slows hidden windows).
+    const bool l_bScripted = !l_oArgs.m_strScreenshot.empty() || !l_oArgs.m_strRecord.empty() || l_oArgs.m_bSim || l_oArgs.m_bReplayCheck ||
+                             l_oArgs.m_bScenarioTest || l_oArgs.m_iFrames > 0 || l_oArgs.m_iFixedDtMs > 0;
+    if (l_bScripted && !l_oArgs.m_bShowWindow) l_u64Flags |= SDL_WINDOW_HIDDEN;
 #endif
     l_oApp.m_pWindow = SDL_CreateWindow("Tower of the Sorcerer (bgfx)", l_oArgs.m_iWindowW, l_oArgs.m_iWindowH, l_u64Flags);
     if (!l_oApp.m_pWindow) {

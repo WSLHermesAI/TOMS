@@ -106,3 +106,14 @@ sprays and the bow's gathering and explosion, because no test scenario lands a p
 were seen as effects only. **Not heard:** every test run is muted (a project rule), so the sounds were only checked to decode.
 
 `unit.touch_play_test` was updated for the new circles but is switched off, so it was compiled, not run.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q84** The **staff's spells grow** along the chain: how fast? | Keep what the game does now | Claude |
+| **Q85** The **"!" before tapping** the staff's circles is off. Keep it off? | Keep what the game does now | Claude |
+| **Q86** The 9 new **sounds** are synthesised placeholders. Replace them with recorded ones? | Keep the placeholders until recorded sounds exist; same names, OGG | Claude |
+| **Q87** The staff's damage grows **within one attack**. Should it also grow with the **combo across attacks**? | Keep what the game does now | Claude |

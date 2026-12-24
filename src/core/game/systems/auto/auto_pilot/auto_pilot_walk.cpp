@@ -68,22 +68,17 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
         sAutoCmd l_oC; l_oC.m_eKind = eAutoCmd::UseItem; l_oC.m_strItem = l_oH.m_vStatItems.front();
         return l_oC;
     }
-    auto l_fnPotion = [&](int l_iNeed) -> std::string {   // the potion that fits the need best (the smallest that covers it, else the biggest)
-        std::string l_strBest;
-        int l_iBest = 0;
-        for (const auto& [l_strId, l_iHeal] : l_oH.m_mapHeal) {
-            const bool l_bCovers = l_iHeal >= l_iNeed, l_bBestCovers = l_iBest >= l_iNeed;
-            if (l_strBest.empty() || (l_bCovers && (!l_bBestCovers || l_iHeal < l_iBest)) || (!l_bCovers && !l_bBestCovers && l_iHeal > l_iBest)) { l_strBest = l_strId; l_iBest = l_iHeal; }
-        }
-        return l_strBest;
-    };
-    if (l_bItems && l_oH.m_iHp < (int)(m_oP.m_fHpBelow * (float)l_oH.m_iMaxHp) && !l_oH.m_mapHeal.empty()) {
-        const std::string l_strP = l_fnPotion(l_oH.m_iMaxHp - l_oH.m_iHp);
+    auto l_fnDrink = [&](const std::string& l_strWhen) {   // the potion that fits the need best
+        const std::string l_strP = f_PotionFor(l_oH.m_mapHeal, l_oH.m_iMaxHp - l_oH.m_iHp);
         m_iItemsUsed++;
         if (!m_vFloors.empty()) m_vFloors.back().m_iItems++;
-        f_Line("drink " + l_strP + " (HP " + std::to_string(l_oH.m_iHp) + "/" + std::to_string(l_oH.m_iMaxHp) + ")");
-        sAutoCmd l_oC; l_oC.m_eKind = eAutoCmd::UseItem; l_oC.m_strItem = l_strP;
-        return l_oC;
+        f_Line("drink " + l_strP + " " + l_strWhen);
+        sAutoCmd l_oDrink;
+        l_oDrink.m_eKind = eAutoCmd::UseItem; l_oDrink.m_strItem = l_strP;
+        return l_oDrink;
+    };
+    if (l_bItems && l_oH.m_iHp < (int)(m_oP.m_fHpBelow * (float)l_oH.m_iMaxHp) && !l_oH.m_mapHeal.empty()) {
+        return l_fnDrink("(HP " + std::to_string(l_oH.m_iHp) + "/" + std::to_string(l_oH.m_iMaxHp) + ")");
     }
     // the floor's costs from the hero
     std::vector<int> l_vPrev;
@@ -131,6 +126,7 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
     sCand l_oUp, l_oDown;
     l_oUp.m_iCost = l_oDown.m_iCost = -1;   // none yet
     std::vector<std::string> l_vWhy;
+    std::string l_strHelps;   // a monster too strong now that a potion would make safe, beyond the detour
     int l_iLeft = 0;
     for (int l_i = 0; l_i < (int)l_oF.m_vThings.size(); l_i++) {
         const sAutoThing& l_oT = l_oF.m_vThings[(size_t)l_i];
@@ -190,15 +186,10 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
                     break;
                 }
                 if (!l_bSafe) {
-                    // a potion first, when it would make the fight safe
-                    if (l_bItems && !l_oH.m_mapHeal.empty() && l_oH.m_iHp < l_oH.m_iMaxHp && l_fLoss < (float)l_oH.m_iMaxHp * 0.8f && l_oC.m_iCost <= l_iLimit &&
-                        m_oP.m_strItemUse == item_use::g_pszAlways) {
-                        const std::string l_strP = l_fnPotion(l_oH.m_iMaxHp - l_oH.m_iHp);
-                        m_iItemsUsed++;
-                        if (!m_vFloors.empty()) m_vFloors.back().m_iItems++;
-                        f_Line("drink " + l_strP + " before " + l_oT.m_strId);
-                        sAutoCmd l_oCmd; l_oCmd.m_eKind = eAutoCmd::UseItem; l_oCmd.m_strItem = l_strP;
-                        return l_oCmd;
+                    // a potion first, when it would make the fight safe (Q196: lowHp too); farther than the detour: only when there is no other way on
+                    if (l_bItems && !l_oH.m_mapHeal.empty() && l_oH.m_iHp < l_oH.m_iMaxHp && l_fLoss < (float)l_oH.m_iMaxHp * 0.8f) {
+                        if (l_oC.m_iCost <= l_iLimit) return l_fnDrink("before " + l_oT.m_strId);
+                        l_strHelps = l_oT.m_strId;
                     }
                     char l_pszW[160];
                     std::snprintf(l_pszW, sizeof l_pszW, "%s too strong (about %.0f HP lost, HP %d)", l_oT.m_strId.c_str(), l_fLoss, l_oH.m_iHp);
@@ -235,6 +226,7 @@ sAutoCmd cAutoPilot::f_Walk(const sAutoView& l_oV) {
     } else if (!l_vMust.empty()) {   // no stairs: what it skipped must be done now (a monster in the way, a door)
         l_oGo = *std::min_element(l_vMust.begin(), l_vMust.end(), l_fnByCost);
     } else {
+        if (!l_strHelps.empty()) return l_fnDrink("before " + l_strHelps + ", the only way on");
         // no way on: try again with a larger limit, also back down to what it left (Q188, Q189)
         m_iTries++;
         const int l_iMaxTries = m_oP.m_iRetries * (int)std::max<size_t>(1, m_oP.m_vDetourSteps.size() - 1);

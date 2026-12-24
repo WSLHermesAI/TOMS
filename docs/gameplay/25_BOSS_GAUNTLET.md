@@ -70,10 +70,10 @@ Down the left side of the battle screen, one block a fight, the boss's at the bo
 
 | Question | Default | Yours | Answer |
 |---|---|---|---|
-| **Q122** A boss without its own list: guards from the floor's monsters (3 kinds), or no sequence until each boss has its list? | the floor's monsters (built) | keep it; write a list for the story bosses later |  |
-| **Q123** HP between the fights: kept as it is, or some back after each win? | kept (built) | kept: the sequence is the test; potions in the menu between fights later |  |
+| **Q122** A boss without its own list: guards from the floor's monsters (3 kinds), or no sequence until each boss has its list? | the floor's monsters (built) | keep it; write a list for the story bosses later | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
+| **Q123** HP between the fights: kept as it is, or some back after each win? | kept (built) | kept: the sequence is the test; potions in the menu between fights later | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
 | **Q124** Each guard pays as a normal win (gold, EXP, card)? | yes (built) | yes | **gold and EXP once, at the end of the sequence** (the owner, 2026-12-19; built) |
-| **Q125** A loss: start again from the first guard, or from the fight lost? | from the first guard (built) | from the first guard |  |
+| **Q125** A loss: start again from the first guard, or from the fight lost? | from the first guard (built) | from the first guard | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
 | **Q126** The guards waiting further on: show them standing in the distance, or only on the ladder? | — | — | **in the distance, as dark shapes** (the owner, 2026-11-22) |
 
 ## 6. Since 2026-11-28: rounds of 1, 2, 4

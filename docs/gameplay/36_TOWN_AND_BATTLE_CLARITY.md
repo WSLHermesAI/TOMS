@@ -176,3 +176,19 @@ data. People the story needs never depend on chance.
 | 6 | M1, T3 | both use places and roads of the town |
 
 Related open questions in project 13: Q167–Q169 (the merchant's floor, when the shop and the other parts open).
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q203 Yellow or blue:** which attacks are yellow, which blue? | Yellow: attacks with danger cells, heavy blows, a boss's own moves. Blue: every other attack that can be dodged. Each colour has its own shape too | the owner |
+| **Q204 Two kinds that do not fit the colours:** (a) the waves that 44 monsters spray, dodged one by one (44 attacks): are they magic, so guard only? (b) 27 attacks can be dodged but not guarded: which colour? | (a) not magic: yellow and still dodged; only real spells are red. (b) yellow, with the 無法防禦 sign | Claude |
+| **Q205 Guard against magic:** once guard is the only answer, how much does it take off? Today 35 %, a perfect guard 50 %. | 70 %, a perfect guard 100 %, as for any other attack | Claude |
+| **Q206 A failed dodge:** does ×1.6 / ×1.2 count when the player does nothing, or only after a wrong swipe? And what does a guard on yellow or blue do? | The mild version: a failed dodge costs normal damage (×1). The multiplier is a number in the data, so ×1.6 / ×1.2 can be tried later. A guard works as today | the owner |
+| **Q207 The monsters' anchor:** it is at the feet, which stands them on the ground. Move it to the middle, or keep it and add an aim point in the middle for magic? | It stays at the feet; an aim point in the middle is added for spells, arrows and hit effects | Claude |
+| **Q208 The three camera steps:** for walking, for battle, or both? Which distances? | Walking only: ×1, ×1.5, ×2 on a screen button; the Settings row goes | Claude |
+| **Q209 The battle camera panel:** a tool for you, whose Save changes the game's own `battle.json` for everyone, or an option each player saves for themselves? | A tool for you, on F6, switched on in `debug.json`; the original values are kept | Claude |
+| **Q210 Treasure hunts:** how often, and how many bounties at once? | 3 bounties on the board, new ones each day; a treasure monster on 1 floor in 10 | Claude |
+| **Q215 Met on the road:** which road, the town's, the tower's floors, or both? Can such a person move into the town later? | Both; after the third meeting the person can be invited to live in the town | Claude |

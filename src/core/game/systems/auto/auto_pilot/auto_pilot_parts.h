@@ -12,4 +12,15 @@ inline bool f_Covers(const sAutoThing& l_oT, int l_iX, int l_iY) {
     return l_iX >= l_oT.m_iX && l_iX < l_oT.m_iX + l_oT.m_iW && l_iY >= l_oT.m_iY && l_iY < l_oT.m_iY + l_oT.m_iH;
 }
 
+// The potion that fits the need best: the smallest that covers it, else the biggest ("" when there is none)
+inline std::string f_PotionFor(const std::map<std::string, int>& l_mapHeal, int l_iNeed) {
+    std::string l_strBest;
+    int l_iBest = 0;
+    for (const auto& [l_strId, l_iHeal] : l_mapHeal) {
+        const bool l_bCovers = l_iHeal >= l_iNeed, l_bBestCovers = l_iBest >= l_iNeed;
+        if (l_strBest.empty() || (l_bCovers && (!l_bBestCovers || l_iHeal < l_iBest)) || (!l_bCovers && !l_bBestCovers && l_iHeal > l_iBest)) { l_strBest = l_strId; l_iBest = l_iHeal; }
+    }
+    return l_strBest;
+}
+
 }  // namespace toms

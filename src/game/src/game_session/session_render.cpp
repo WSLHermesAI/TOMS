@@ -25,6 +25,7 @@ void f_ApplyGfx(const ::cGame& l_oG, uint32_t l_uW, uint32_t l_uH, cBattleStage:
     l_oG.f_Gfx3DSize(l_uW, l_uH, l_oCam.m_uTargetW, l_oCam.m_uTargetH);
     l_oCam.m_bSimpleLight = l_oGfx.m_bSimpleLight;
     l_oCam.m_bShadows = l_oGfx.m_bShadows;
+    l_oCam.m_iEdgeSamples = l_oGfx.m_iEdgeSamples;
 }
 
 // The design canvas inside the window (letterboxed): the device size and the canvas's rectangle in it

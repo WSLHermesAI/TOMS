@@ -359,6 +359,7 @@ sBattleTutorial f_TutorialFromJson(const nlohmann::json& l_jBattle) {
     for (const nlohmann::json& l_jS : l_jT.value(toms::field::g_pszSteps, nlohmann::json::array())) {
         sTutorialStep l_oS;
         l_oS.m_strText = l_jS.value(toms::field::g_pszText, std::string());
+        l_oS.m_strMenuText = l_jS.value(toms::field::g_pszMenuText, std::string());
         l_oS.m_strMark = l_jS.value(toms::field::g_pszMark, std::string());
         l_oS.m_strDoneOn = l_jS.value(toms::field::g_pszDoneOn, std::string());
         l_oS.m_strMove = l_jS.value(toms::field::g_pszMove, std::string());

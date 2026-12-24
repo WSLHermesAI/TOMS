@@ -28,49 +28,21 @@
 
 using namespace toms::game_detail;
 
-// ---------- the spellbook ----------
+// ---------- the hero casts ----------
 
 bool toms::cBattleSystem::f_MagicShown() const { return m_oTuning.m_oMagic.f_AnyLearned(m_oPl.m_iLv); }
-
-// As the ultimate's button (f_SuperUsable), without its gauge: not while the hero attacks, is hit or waits.
-bool toms::cBattleSystem::f_MagicUsable() const {
-    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn || m_oCs.m_bSkillPickOpen || !f_MagicShown()) return false;
-    if (f_CellIntroOn() || f_HeroDown() || f_MomentOn() || f_AttackRunning()) return false;
-    if (m_oCs.m_iAttackPauseMs > 0 && m_oCombat.f_HeroFillsInPause(m_oCs)) return false;
-    if (f_FoeReadyToFire()) return false;
-    return true;
-}
-
-void toms::cBattleSystem::f_MagicOpen() {
-    if (!f_MagicUsable()) return;
-    m_oCs.m_bMagicOpen = true;
-    m_oCs.m_strMagicElement.clear();
-}
-
-void toms::cBattleSystem::f_MagicClose() {
-    m_oCs.m_bMagicOpen = false;
-    m_oCs.m_strMagicElement.clear();
-}
-
-void toms::cBattleSystem::f_MagicPickElement(const std::string& l_strElement) {
-    if (!m_oCs.m_bMagicOpen) return;
-    m_oCs.m_strMagicElement = m_oTuning.m_oMagic.f_Element(l_strElement) ? l_strElement : std::string();
-}
 
 bool toms::cBattleSystem::f_MagicCast(const std::string& l_strSpellId) {
     const toms::sSpellDef* l_pS = m_oTuning.m_oMagic.f_Find(l_strSpellId);
     if (!l_pS || !m_oTuning.m_oMagic.f_Learned(*l_pS, m_oPl.m_iLv)) return false;
     const toms::sSpecialMove* l_pShow = m_oSpecialMoves.f_Find(l_pS->m_strShow);
     if (!l_pShow) { std::fprintf(stderr, "[magic] the spell '%s' has no show '%s'\n", l_strSpellId.c_str(), l_pS->m_strShow.c_str()); return false; }
-    const bool l_bWasOpen = m_oCs.m_bMagicOpen;
-    m_oCs.m_bMagicOpen = false;   // (the check below is the hero's, the book aside)
-    if (!f_MagicUsable()) { m_oCs.m_bMagicOpen = l_bWasOpen; return false; }
+    if (!m_oCs.m_bActive || !f_MayAct()) return false;   // (his turn: docs/gameplay/41)
     if (!m_oProgress.f_SpendMp(l_pS->m_iMp)) {
-        m_oCs.m_bMagicOpen = l_bWasOpen;
         f_PopWord(m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszNotEnough), -1, toms::pop_style::g_pszMoveMiss);
         return false;
     }
-    f_MagicClose();
+    m_oCommands.f_Act();
     f_BattleEvent(toms::battle_event::g_pszMagic, -1, m_oCs.m_iTarget, l_pS->m_iMp, l_pS->m_strId);
     m_oCs.m_iHeroMagic++;
     f_StartSkill(*l_pShow, -1);

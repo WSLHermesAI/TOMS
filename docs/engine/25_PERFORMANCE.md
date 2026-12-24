@@ -113,3 +113,11 @@ figure grows to fill the frame); the frame was CPU: `update.ui` 7.3 ms and `upda
 | The view names, the frame's GPU numbers; the window made and drawn | `src/game/src/game_session.cpp` (`f_NameViews`, `f_EndPerfFrame`, `m_oPerfWindow`) |
 | bgfx's statistics | `src/engine/src/bgfx_host.cpp` (`f_BgfxHostFrameStats`, `f_BgfxHostSetProfiler`, `f_BgfxHostSetViewName`) |
 | The options, `frame.present`, the dump at exit | `src/game/src/main_sdl.cpp` |
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **A render thread (desktop):** bgfx already records every draw call into its own command buffer, and `bgfx::frame()` hands it to the GPU; today it does that on the game's thread (`bgfx_host.cpp` calls `bgfx::renderFrame()` before `init`). Give bgfx its own render thread, so the GPU work of frame N overlaps the update of frame N+1? | Not now. Only if F4 shows that handing the picture to the graphics card takes a real share of a frame | Claude |

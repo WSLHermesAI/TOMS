@@ -9,7 +9,8 @@
 //
 // Tables:
 //   run        (key TEXT, value TEXT)                       format, game, profile (JSON), seed, dtMs, design, data, stop...
-//   inputs     (upd, ms, kind, dx, dy, arg, ok, item)       a pilot command at an update (eAutoCmd as its number)
+//   inputs     (upd, ms, kind, dx, dy, arg, ok, item)       a pilot command at an update (eAutoCmd as its number);
+//                                                           a battle command: dx is what it picked (eAutoBattleDo)
 //   events     (upd, ms, kind, floor, x, y, a, b, text)     floor / fight / fightEnd / hit / levelUp / item / talk / stop ...
 //   snapshots  (upd, ms, floor, state)                      the run's save (JSON) at each floor and every 30 s of game time
 //   summary    (floor, data)                                one row a floor visit (the result's "floors", JSON)

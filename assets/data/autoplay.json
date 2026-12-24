@@ -6,12 +6,13 @@
     "battle command is done right (an attack's play, the answer to a monster's beat, a guard, a dodge). successRamp: [{floor,",
     "success}] from that floor on. detour / loot: the chance it goes for a monster / an item it can reach. detourSteps: the",
     "detour limit, then its larger tries when it finds no way on (Q188, Q189). retries: failed tries at each limit.",
-    "itemUse: never / lowHp / always (also a potion before a hard fight). hpBelow: lowHp's line. openGates: gates an event",
+    "itemUse: never / lowHp / always (a potion under hpBelow, in a fight too, and before a fight it makes safe). useUltimate:",
+    "the ultimate when its gauge is full; useSpells: a spell on a weakness or when low on HP (Q197). openGates: gates an event",
     "opens count as open. stopOnDeath, maxMinutes (game time), stopAt (a floor id), seed, thinkMs (its reaction), playMs",
     "(an attack's play: how long a person takes over it, after the reaction), stepMs (its walking pace)."
   ],
   "defaults": { "speed": 1, "thinkMs": 400, "playMs": 1000, "stepMs": 110, "detourSteps": [12, 20, 50], "retries": 5, "itemUse": "lowHp",
-                "hpBelow": 0.35, "openGates": false, "stopOnDeath": true, "maxMinutes": 600, "stopAt": "", "seed": 1 },
+                "hpBelow": 0.35, "useUltimate": true, "useSpells": true, "openGates": false, "stopOnDeath": true, "maxMinutes": 600, "stopAt": "", "seed": 1 },
   "offscreenSpeed": 8,
   "profiles": [
     { "name": "beginner_50", "success": 0.5, "detour": 0.9, "loot": 1.0, "thinkMs": 700, "playMs": 1400 },

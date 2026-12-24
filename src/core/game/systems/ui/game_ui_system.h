@@ -227,7 +227,6 @@ public:
     void f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR, int l_iSlot, int l_iPlayTimeSec, bool l_bGoToFloor = true);
 
 private:
-    void f_MagicPick(int l_iRow);   // a row of the battle's spellbook (docs/gameplay/33)
 
     // the screens (game_ui_system/*_ui.h), each filling its part of the UI state from the same data
     std::unique_ptr<cTouchPlayUi> m_upTouchUi;

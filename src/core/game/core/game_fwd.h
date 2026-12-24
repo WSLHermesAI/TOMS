@@ -36,6 +36,7 @@ class cActorCast;
 namespace fx { class cEffectInstance; }
 class cAttackMoment;
 class cBattleNode;
+class cBattleCommands;
 class cBattleSystem;
 class cCombatSystem;
 class cDungeonRun;
@@ -78,6 +79,7 @@ enum class ePlayType;
 enum class eTitleAction;
 struct sArena;
 struct sAutoBattle;
+enum class eAutoBattleDo;
 struct sBattle3DCamera;
 struct sBattle3DLight;
 struct sBattleEvent;

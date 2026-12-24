@@ -223,3 +223,12 @@ joints placed by hand on one frame and followed through the video, which is a di
 | When the rig cannot match the video | stop and show an error; no sprite-sheet fall-back |
 | Where the video tool lives | `AIGamestyle/ComfyLive` |
 | This document | in both languages |
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q98 Video model for the game's animations:** Wan 2.2 (Apache 2.0, no limits; 212 s for 3 s at 1280 × 704) or HyperFlow H3 Flash (61 s for 3 s at 832 × 480, but its licence does not cover the USA, the EU, the UK or South Korea and forbids showing its outputs there; a commercial product must show "MiniMax H3")? | Wan 2.2 for everything that ships; HyperFlow only for quick tests on this PC | Claude |
+| **Q99 Qwen Image 2.1 Turbo pictures in the game:** its licence allows research and evaluation only; a commercial use needs a separate licence from its maker. Use it only for trials, ask for a commercial licence, or repaint what it makes with the SDXL models already used? | Trials only; the SDXL models repaint what goes into the game. A licence would be asked for only after you say so | Claude |

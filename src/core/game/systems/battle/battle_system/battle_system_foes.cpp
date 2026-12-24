@@ -86,6 +86,7 @@ void toms::cBattleSystem::f_ChooseFoeMove(int l_iFoe) {
     l_oF.m_uDanger = 0u;
     l_oF.m_iPowerMs = 0;
     l_oF.m_bPowered = false;
+    l_oF.m_bOpener = false;
     const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
     l_oF.m_iMoveMs = f_FoeMoveMs(l_oF, l_oM);
     if (!l_oF.m_oEnemy.m_vMoves.empty()) f_BattleEvent(toms::battle_event::g_pszIntent, l_iFoe, -1, l_oF.m_iMoveMs, l_oF.m_strMove);   // (a plain striker: always the same)
@@ -109,7 +110,10 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
         toms::sFoeContext l_oCtx;
         l_oCtx.m_bComboRunning = f_AttackRunning();
         l_oCtx.m_bMoveIsJabs = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove).m_eKind == toms::eMoveKind::Jabs;
-        const toms::eFoeStep l_eStep = m_oCombat.f_StepFoe(l_oF, l_iDtMs, l_oCtx);
+        // (Defend: the monsters' bars run faster until one attacks)
+        const toms::eFoeStep l_eStep = m_oCombat.f_StepFoe(l_oF, (int)std::lround((float)l_iDtMs * f_DefendValue(toms::field::g_pszClock, 3.0f)), l_oCtx);
+        // the command menu (docs/gameplay/41): no monster attacks before the hero's command is finished, and then each once
+        const bool l_bHeld = f_FoesHeld() || l_oF.m_bStruck;
         if (l_eStep == toms::eFoeStep::Stunned || l_eStep == toms::eFoeStep::StunOver) {
             if (l_eStep == toms::eFoeStep::StunOver) { l_oF.m_fStaggerDamage = 1.0f; l_oF.m_bBroken = false; }
             l_oF.m_uDanger = 0u;   // stunned: the danger goes out, and lights again when its hit comes near
@@ -121,9 +125,8 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
         {   // the cells its hit covers light up, aimed at where the hero is now (docs/gameplay/19 §2.1)
             const toms::sMoveDef& l_oMv = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
             const bool l_bWarnDue = !l_oMv.m_strShape.empty() && !l_oF.m_uDanger && l_oF.m_iMoveMs - l_oF.m_iClockMs <= m_oCellRules.m_iWarnMs;
-            if (l_bWarnDue && m_oCs.m_bSkillPickOpen) {
-                // the skill picker is open (Q37): no monster attacks, its warning (cells, power-up) waits for the choice;
-                // its clock fills on to full meanwhile
+            if (l_bWarnDue && l_bHeld) {
+                // its warning (cells, power-up) waits as its attack does; its clock fills on to full meanwhile
             } else if (l_bWarnDue && m_oCombat.m_oRules.m_bAttackHoldsFoeFire && f_HeroAttackBusy()) {
                 // the hero's attack is never cut into (the owner, 2026-12-08: "苔蛙要使出特殊攻擊" stopped it): its special's
                 // warning (the cells, the first one's moment that stops the fight, its power-up) waits for the attack to end.
@@ -140,6 +143,9 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
                 if (l_bLate) continue;   // its warning first (the cells, the power-up: the time to dodge), then it strikes at once
             }
         }
+        // held with no beat of its own to show the attack (the lessons): it keeps the time of its "!", so it can be guarded
+        if (l_bHeld && !f_UseAttackMoment(l_iFoe) && !l_oF.m_uDanger)
+            l_oF.m_iClockMs = std::min(l_oF.m_iClockMs, std::max(0, l_oF.m_iMoveMs - f_MoveWarnMs(m_oTuning.m_oMoves.f_Get(l_oF.m_strMove)) - 1));
         if (l_oF.m_bPowered && l_oF.m_uDanger) {   // charging: energy drawn in, again and again
             l_oF.m_iChargeFxMs -= l_iDtMs;
             if (l_oF.m_iChargeFxMs <= 0) {
@@ -150,8 +156,9 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
         }
         // full: it strikes, or waits (the hero's attack is never cut off; one monster's attack at a time: combat_system.h)
         l_oCtx.m_bHeroBusy = f_HeroAttackBusy();
-        l_oCtx.m_bOtherAttackOn = f_MomentOn() || m_oCs.m_iIntroFoeFire >= 0 || m_oCs.m_bSkillPickOpen;   // (the skill picker: Q37)
+        l_oCtx.m_bOtherAttackOn = f_MomentOn() || m_oCs.m_iIntroFoeFire >= 0 || l_bHeld;
         if (m_oCombat.f_FoeFire(l_oF, l_oCtx) == toms::eFoeFire::Fire) {
+            l_oF.m_bStruck = true;
             const toms::sMoveDef& l_oFire = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
             const bool l_bIntro = l_oF.m_bPowered && l_oFire.m_strGuardPlay.empty() &&   // (a special guard play brings its own, in its move's finish)
                                   !f_FeelFx().value(toms::field::g_pszSpecialAttack, nlohmann::json::object()).value(toms::field::g_pszIntro, nlohmann::json::object()).value(toms::field::g_pszOff, false);
@@ -166,7 +173,7 @@ bool toms::cBattleSystem::f_FoeReadyToFire() const {
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending) return false;
     if (const toms::sTutorialStep* l_pStep = f_TutorialStepNow(); l_pStep && l_pStep->m_bHold) return false;   // (its monsters wait)
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes)
-        if (!l_oF.f_Down() && m_oCombat.f_FoeReady(l_oF)) return true;
+        if (!l_oF.f_Down() && (l_oF.m_iVolleyHit > 0 || !l_oF.m_bStruck) && m_oCombat.f_FoeReady(l_oF)) return true;
     return false;
 }
 
@@ -401,7 +408,9 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
             else m_oCs.m_iFoeNormal++;
         }
     }
-    auto l_fnAfterMove = [this, l_iFoe] {   // the next move, then its "attacks" events
+    const bool l_bAttack = l_oM.m_eKind != toms::eMoveKind::Guard;
+    auto l_fnAfterMove = [this, l_iFoe, l_bAttack] {   // the next move, then its "attacks" events
+        if (l_bAttack) m_oCs.m_bDefending = false;   // (Defend holds for one attack)
         if (!m_oCs.m_bActive) return;
         f_ChooseFoeMove(l_iFoe);
         toms::sEventCheck l_oC;
@@ -443,9 +452,13 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
         l_fPower = l_bParried ? 100.0f : l_bGuarded ? m_oTuning.m_oGuard.m_fBlockPower : 0.0f;
         m_oCs.m_iGuardAtMs = -1;
     } else if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszTiming || m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // one button: just before the hit (15 §3.2), or while its "!" shows (16 §4.2)
+        toms::sGuardSettings l_oGuard = m_oTuning.m_oGuard;   // (Defend: a perfect guard is easier)
+        const float l_fEasier = f_DefendValue(toms::field::g_pszParry, 1.5f);
+        l_oGuard.m_iParryMs = (int)std::lround((float)l_oGuard.m_iParryMs * l_fEasier);
+        l_oGuard.m_fParryShare = std::min(1.0f, l_oGuard.m_fParryShare * l_fEasier);
         const int l_iSince = m_oCs.m_iGuardAtMs < 0 ? -1 : m_oCs.m_iClockMs - m_oCs.m_iGuardAtMs;
-        const toms::eGuardTiming l_eGt = m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn ? toms::f_GuardWarn(l_iSince, f_MoveWarnMs(l_oM), m_oTuning.m_oGuard)
-                                                           : toms::f_GuardTiming(l_iSince, m_oTuning.m_oGuard);
+        const toms::eGuardTiming l_eGt = m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn ? toms::f_GuardWarn(l_iSince, f_MoveWarnMs(l_oM), l_oGuard)
+                                                           : toms::f_GuardTiming(l_iSince, l_oGuard);
         m_oCs.m_iGuardAtMs = -1;   // a press answers one move
         l_bGuarded = l_eGt == toms::eGuardTiming::Parry || l_eGt == toms::eGuardTiming::Block;
         l_bParried = l_eGt == toms::eGuardTiming::Parry;
@@ -475,6 +488,7 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     const int l_iHits = l_bVolley ? 1 : l_oM.m_eKind == toms::eMoveKind::Jabs ? l_oM.m_iHits : 1;
     for (int l_iK = 0; l_iK < l_iHits; l_iK++) l_iDmg += toms::f_ComputeDefenseDamage(l_iIncoming, l_fPower, l_fFloorMitigation);
     if (m_oCs.m_fMomentDamage < 1.0f) l_iDmg = (int)std::lround((float)l_iDmg * std::max(0.0f, m_oCs.m_fMomentDamage));   // a beat's waves: those not dodged
+    if (m_oCs.m_bDefending) l_iDmg = (int)std::lround((float)l_iDmg * f_DefendValue(toms::field::g_pszDamage, 0.5f));
     if (l_oF.m_fGuardShare >= 0.0f) {   // the special guard play's result: what was done takes that much off (16 §4.3)
         l_iDmg = (int)std::lround((float)l_iDmg * (1.0f - std::clamp(l_oF.m_fGuardShare, 0.0f, 1.0f)));
         l_bGuarded = l_oF.m_fGuardShare > 0.0f;

@@ -71,6 +71,7 @@
 //   --leak-trace=<n,m,...>        Windows Debug builds: add the call stacks of heap allocations n, m (the {n} of
 //                                 toms_leaks.log entries) to the report (docs/engine/15_LEAK_CHECK.md)
 //   --leak-break=<n>              Windows Debug builds: stop in the debugger at heap allocation n
+//   --show-window                 a scripted run (--scenario-test, --frames, --fixed-dt, --record...) is hidden; this shows it
 //   --scenario-test               also run the scenario's "test" frames and keys, then exit 3 when the scene it
 //                                 expects is not showing (ctest scenario.*)
 #include "main_sdl/app.h"

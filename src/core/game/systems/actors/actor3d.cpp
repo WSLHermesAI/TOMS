@@ -160,7 +160,7 @@ void cActor3D::f_StepOn(float l_fMs) {
     const auto l_itS = m_oDef.m_mapStepM.find(l_strClip);
     const int l_iHit = m_oDef.f_HitMs(l_strClip);
     const bool l_bIn = l_itS != m_oDef.m_mapStepM.end() && l_iHit >= 0 && m_fMs >= (float)l_iHit - 240.0f && m_fMs < (float)l_iHit + 120.0f && !f_Finished();
-    const float l_fTo = l_bIn ? l_itS->second : 0.0f;
+    const float l_fTo = l_bIn ? std::min(l_itS->second, m_fStepMost) : 0.0f;
     m_fStepM += (l_fTo - m_fStepM) * std::min(1.0f, l_fMs / (l_bIn ? 70.0f : 110.0f));
     if (std::fabs(l_fTo - m_fStepM) < 0.002f) m_fStepM = l_fTo;
     f_Stand(m_v3Feet, m_fYaw, m_fHeight / std::max(1e-4f, m_oDef.m_fScale));
@@ -356,7 +356,7 @@ void cActor3D::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Tint, int l_iFogK
     glm::vec4 l_v4Now = l_v4Tint;
     if (m_oDef.m_iFadeMs > 0 && m_fOverMs > 0.0f && f_Playing() == state::g_pszDie) l_v4Now.a *= std::max(0.0f, 1.0f - m_fOverMs / (float)m_oDef.m_iFadeMs);
     if (!l_pRen || l_v4Now.a <= 0.0f) return;
-    auto l_fnDraw = [&](const std::shared_ptr<const gltf::sModel>& l_spM, const gltf::cPose& l_oPose, const glm::mat4& l_mat4M) {
+    auto l_fnDraw = [&](const std::shared_ptr<const gltf::sModel>& l_spM, const gltf::cPose& l_oPose, const glm::mat4& l_mat4M, int l_iSmooth = 0) {
         if (!l_spM) return;
         sWorldModel l_oW;
         l_oW.m_spModel = l_spM;
@@ -364,9 +364,12 @@ void cActor3D::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Tint, int l_iFogK
         std::copy_n(glm::value_ptr(l_mat4M), 16, l_oW.m_arrPlace);
         std::copy_n(glm::value_ptr(l_v4Now), 4, l_oW.m_arrTint);
         l_oW.m_iFogKind = l_iFogKind;
+        l_oW.m_iSmooth = l_iSmooth;   // (the body only: a blade stays sharp)
+        l_oW.m_fRim = m_oDef.m_fRim;
+        l_oW.m_fSoft = m_oDef.m_fSoft;
         l_pRen->f_DrawWorldModel(l_oW);
     };
-    l_fnDraw(m_oBody.m_spModel, m_oBody.m_oPose, m_mat4Place);
+    l_fnDraw(m_oBody.m_spModel, m_oBody.m_oPose, m_mat4Place, m_oDef.m_iSmooth);
     for (size_t l_nI = 0; l_nI < m_vAttached.size(); l_nI++) l_fnDraw(m_vAttached[l_nI].m_spModel, m_vAttached[l_nI].m_oPose, m_mat4Place * f_AttachMatrix(l_nI));
     glm::mat4 l_mat4On(1.0f);
     if (m_bNocked && f_OnString(l_mat4On)) l_fnDraw(m_spShot, m_oShotPose, l_mat4On);

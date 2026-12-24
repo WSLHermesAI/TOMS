@@ -3,5 +3,5 @@
   "scene": "menu",
   "menu": { "tab": "system", "page": "settings", "row": "graphics" },
   "test": { "frames": 40, "keys": "enter@10,down@20,enter@30" },
-  "expect": { "scene": "menu", "graphics": { "res3d": 0, "lighting": 0, "stairLights": -1, "frameRate": -1, "fog": -1, "shadows": -1 } }
+  "expect": { "scene": "menu", "graphics": { "res3d": 0, "lighting": 0, "stairLights": -1, "frameRate": -1, "fog": -1, "shadows": -1, "smoothEdges": -1 } }
 }

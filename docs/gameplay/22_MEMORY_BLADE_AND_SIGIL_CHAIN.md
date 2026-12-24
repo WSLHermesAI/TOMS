@@ -323,15 +323,15 @@ change them.
 
 | Question | Default | Yours | Answer |
 |---|---|---|---|
-| **Q100** The memory play: a new sword type (built), or the two-handed sword's play (Q59)? | a new type, 憶刃 Memory Blade; the two-handed sword keeps its V swipes | Keep it |  |
-| **Q101** Memory blade: a wrong swipe | misses that prompt; the next is due; the hits so far count | Keep it |  |
-| **Q102** Memory blade timing by level (§2 table) | 1 s → 1.5 s; red prompts from Lv 6 | Keep it; try it and tune |  |
-| **Q103** Which weapons get the Sigil Chain? | the memory blade only; the iron sword's is now Tiger Wind (§4.1) | Keep it |  |
-| **Q104** Sigil Chain: commands, time, threshold | 10 ways, 5 s, partial from 6, ×12 | Keep it; add V / circle from a later level |  |
-| **Q106** Which idea in §6 next? | none | the parry shield, then Blade Storm |  |
-| **Q107** Keyboard for the direction plays on desktop? | mouse only | arrow keys / WASD, diagonals with two keys |  |
-| **Q108** The free swipe / tap / shot ultimates are no weapon's now (§4, §4.1); their 3 switched-off scenarios would fail | keep the moves and the scenarios | delete the 3 scenarios; keep the moves for a later weapon |  |
-| **Q109** Cyclone Volley numbers | 3 clockwise + 3 anticlockwise, 6 s, partial from 3, ×12, 10 shots in 1.5 s | Keep it; try it and tune |  |
+| **Q100** The memory play: a new sword type (built), or the two-handed sword's play (Q59)? | a new type, 憶刃 Memory Blade; the two-handed sword keeps its V swipes | Keep it | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
+| **Q101** Memory blade: a wrong swipe | misses that prompt; the next is due; the hits so far count | Keep it | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
+| **Q102** Memory blade timing by level (§2 table) | 1 s → 1.5 s; red prompts from Lv 6 | Keep it; try it and tune | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
+| **Q103** Which weapons get the Sigil Chain? | the memory blade only; the iron sword's is now Tiger Wind (§4.1) | Keep it | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
+| **Q104** Sigil Chain: commands, time, threshold | 10 ways, 5 s, partial from 6, ×12 | Keep it; add V / circle from a later level | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
+| **Q106** Which idea in §6 next? | none | the parry shield, then Blade Storm | **The parry shield, then Blade Storm** (Claude, at the owner's word, 2026-12-24) |
+| **Q107** Keyboard for the direction plays on desktop? | mouse only | arrow keys / WASD, diagonals with two keys | **Yes: arrow keys / WASD, two keys together for a diagonal** (Claude, at the owner's word, 2026-12-24) |
+| **Q108** The free swipe / tap / shot ultimates are no weapon's now (§4, §4.1); their 3 switched-off scenarios would fail | keep the moves and the scenarios | delete the 3 scenarios; keep the moves for a later weapon | **Delete the 3 switched-off scenarios, keep the moves for a later weapon** (Claude, at the owner's word, 2026-12-24) |
+| **Q109** Cyclone Volley numbers | 3 clockwise + 3 anticlockwise, 6 s, partial from 3, ×12, 10 shots in 1.5 s | Keep it; try it and tune | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
 
 - **The bow's camera when it fires** (the owner, 2026-11-22): after the introduction (low and close on the hero, the
   rule), the shot is seen **from behind the hero, over his shoulder, toward the monster** as the arrows go up; then the

@@ -276,3 +276,19 @@ scenario fields `"battle": {"super": true}` and `"cards"` ([08](08_TEST_SCENARIO
 
 **Not yet:** the battle editor's tab for moves; moves from the skill list (Q43: later); a keyboard way to play the touch
 plays; art of their own for the moves (they use `attack_big` and the effects made by `tools/make_battle_fx.py`).
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q39** Sword's input window? | Keep what the game does now | Claude |
+| **Q40** Staff: a wrong circle? | Keep what the game does now | Claude |
+| **Q41** Bow's charge limit? | Keep what the game does now | Claude |
+| **Q42** Guard grades inside the "!"? | Keep what the game does now | Claude |
+| **Q43** How a skill is used? | Keep what the game does now | Claude |
+| **Q44** The training ground spends cards. OK? | Keep what the game does now | Claude |
+| **Q45** A move not finished in time? | Keep what the game does now | Claude |
+| **Q46** Camera close-up? | Keep what the game does now | Claude |
+| **Q68** A special guard: your note binds it to the monster; is it fine on the move? | Keep what the game does now | Claude |

@@ -51,6 +51,7 @@ struct sArgs {
     std::string m_strScenario;              // --scenario=<folder|file>
     std::string m_strArena;                 // --arena=<enemy,...>[:<weapon>]
     bool m_bScenarioTest = false;         // --scenario-test
+    bool m_bShowWindow = false;           // --show-window
     // Auto-play (docs/gameplay/34 §3, §8): --autoplay=<settings.json> plays a new game by itself; --autoplay-out=<folder>
     // gets its result.json and run.txt; --sim runs it hidden and silent, as fast as it goes, and ends when it stops
     // (the Auto-play panel's offscreen runs, auto_launch.h).

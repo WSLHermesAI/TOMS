@@ -586,6 +586,7 @@ void cGame::f_AutoApply(const toms::sAutoCmd& l_oC) {
             m_oBus.f_Publish(toms::sProgressChanged{});
             break;
         }
+        case eAutoCmd::Command: m_oBattleSys.f_AutoCommand(l_oC.m_eDo, l_oC.m_strItem, l_oC.m_iArg); break;
         case eAutoCmd::Attack: m_oBattleSys.f_AutoAttack(l_oC.m_bOk); break;
         case eAutoCmd::Answer: m_oBattleSys.f_AutoAnswer(l_oC.m_bOk); break;
         case eAutoCmd::Guard: m_oBattleSys.f_BattleTapDefense(); break;

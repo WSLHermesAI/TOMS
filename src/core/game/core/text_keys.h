@@ -33,6 +33,19 @@ inline constexpr const char g_pszBtnHoldAttack[]           = "battle.btn_hold_at
 inline constexpr const char g_pszBtnHoldDefense[]          = "battle.btn_hold_defense";
 inline constexpr const char g_pszCellHint[]                = "battle.cell_hint";
 inline constexpr const char g_pszCellIntro[]               = "battle.cell_intro";
+inline constexpr const char g_pszCmdAbility[]              = "battle.cmd_ability";
+inline constexpr const char g_pszCmdAttack[]               = "battle.cmd_attack";
+inline constexpr const char g_pszCmdDefend[]               = "battle.cmd_defend";
+inline constexpr const char g_pszCmdItem[]                 = "battle.cmd_item";
+inline constexpr const char g_pszCmdNormal[]               = "battle.cmd_normal";
+inline constexpr const char g_pszCmdPick[]                 = "battle.cmd_pick";
+inline constexpr const char g_pszCmdUltimate[]             = "battle.cmd_ultimate";
+inline constexpr const char g_pszCmdWhyFullMp[]            = "battle.cmd_why_full_mp";
+inline constexpr const char g_pszCmdWhyGauge[]             = "battle.cmd_why_gauge";
+inline constexpr const char g_pszCmdWhyHp[]                = "battle.cmd_why_hp";
+inline constexpr const char g_pszCmdWhyItem[]              = "battle.cmd_why_item";
+inline constexpr const char g_pszCmdWhyMp[]                = "battle.cmd_why_mp";
+inline constexpr const char g_pszCmdWhyUsed[]              = "battle.cmd_why_used";
 inline constexpr const char g_pszComboFail[]               = "battle.combo_fail";
 inline constexpr const char g_pszComboGo[]                 = "battle.combo_go";
 inline constexpr const char g_pszComboHits[]               = "battle.combo_hits";
@@ -828,6 +841,7 @@ inline constexpr const char g_pszGfxScreen[]        = "settings.gfx_screen";
 inline constexpr const char g_pszGfxShadows[]       = "settings.gfx_shadows";
 inline constexpr const char g_pszGfxSimple[]        = "settings.gfx_simple";
 inline constexpr const char g_pszGfxSmooth[]        = "settings.gfx_smooth";
+inline constexpr const char g_pszGfxSmoothEdges[]   = "settings.gfx_smooth_edges";
 inline constexpr const char g_pszGfxStairLights[]   = "settings.gfx_stair_lights";
 inline constexpr const char g_pszGraphicsSection[]  = "settings.graphics_section";
 inline constexpr const char g_pszHeader[]           = "settings.header";
@@ -1476,10 +1490,12 @@ inline constexpr const char g_pszFightLog[] = "trial.fight_log";
 }  // namespace TRIAL_TEXT
 
 namespace TUTORIAL_TEXT {
-inline constexpr const char g_pszAttack[] = "tutorial.attack";
-inline constexpr const char g_pszFinish[] = "tutorial.finish";
-inline constexpr const char g_pszGuard[]  = "tutorial.guard";
-inline constexpr const char g_pszMove[]   = "tutorial.move";
+inline constexpr const char g_pszAttack[]       = "tutorial.attack";
+inline constexpr const char g_pszChooseAttack[] = "tutorial.choose_attack";
+inline constexpr const char g_pszFinish[]       = "tutorial.finish";
+inline constexpr const char g_pszGuard[]        = "tutorial.guard";
+inline constexpr const char g_pszMove[]         = "tutorial.move";
+inline constexpr const char g_pszYourTurn[]     = "tutorial.your_turn";
 }  // namespace TUTORIAL_TEXT
 
 namespace VILLAGE_TEXT {

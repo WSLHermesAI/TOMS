@@ -50,6 +50,13 @@ BOSSES = {
     'inner_qingxiao': ('inner_qingxiao_b_33', 'The long coat is black with crimson flame patterns and hangs only behind its legs; a cracked jade green jewel is on its chest; both hands are closed into fists.'),
 }
 
+# Common monsters with very few triangles (make_low_poly.py; docs/engine/31): big simple shapes, nothing thin
+LOW_POLY = {
+    'capling': ('shroom_2', 'Without the leaf on its head and without the stem in its hand: only its round orange mushroom cap with a few big pale dots. Both short thick arms are held out, both hands are round fists. Short thick legs. Its eyes are big, dark brown, flat, no reflections.'),
+    'mittenpip': ('frost_2', 'Its two flippers are its arms, thick, held out to the sides. The thick red knitted scarf is one smooth ring around its neck with one short wide end on its chest. Two short thick orange legs with big feet. Smooth body without snow.'),
+    'bonekit': ('ghost_2', 'The kitten stands up on its two short thick hind legs like a person, its front paws are its hands, held out. The helmet stays. Without the tail. Its eyes are big, bright green, flat and solid, with a large round black pupil, no reflections.'),
+}
+
 # what some of them hold: a picture, and a model, of its own
 THING = ('A product picture for 3D modelling, in the same painting style, of only this one object from the picture, whole, complete and larger: %s '
          'Nobody holds it: no character, no hand. Seen straight from the front, upright, in the middle of the picture. No shadow, no sparks, plain white background.')
@@ -63,13 +70,13 @@ THINGS = {
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('names', nargs='*', metavar='name', help=', '.join([*BOSSES, *THINGS]))
+    p.add_argument('names', nargs='*', metavar='name', help=', '.join([*BOSSES, *LOW_POLY, *THINGS]))
     p.add_argument('--seeds', nargs='*', type=int, default=[1, 2])
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = []
     for name in a.names or [*BOSSES, *THINGS]:
-        concept, more = BOSSES.get(name) or THINGS[name]
+        concept, more = BOSSES.get(name) or LOW_POLY.get(name) or THINGS[name]
         cut = CONCEPTS / (concept + '.png')
         cut = Image.open(cut if cut.is_file() else CONCEPTS.parent / cut.name).convert('RGBA')   # (one that was never cut out: with its background)
         white = Image.new('RGBA', cut.size, 'white')

@@ -20,12 +20,14 @@ int main() {
     const sResolved l_oDesk = f_Resolve(nullptr, false);
     CHECK(l_oDesk.m_iRes3DShort == 0 && !l_oDesk.m_bSimpleLight && !l_oDesk.m_bSimpleFog, "a desktop: full");
     CHECK(l_oDesk.m_iStairLights == 3 && l_oDesk.m_bShadows, "a desktop: three stair lights, shadows");
+    CHECK(l_oDesk.m_iEdgeSamples == 4 && l_oPhone.m_iEdgeSamples == 2, "smooth edges: 4 samples, a phone 2");
 
     // A choice wins over the default; -1 or out of range is the default.
-    int l_arrC[g_iCount] = {3, 0, 2, 2, 0, 1};
+    int l_arrC[g_iCount] = {3, 0, 2, 2, 0, 1, 2};
     const sResolved l_oChosen = f_Resolve(l_arrC, true);
     CHECK(l_oChosen.m_iRes3DShort == 540 && !l_oChosen.m_bSimpleLight && l_oChosen.m_iStairLights == 0, "chosen: 540, full, none");
     CHECK(l_oChosen.m_iFps == 30 && !l_oChosen.m_bSimpleFog && !l_oChosen.m_bShadows, "chosen: 30 fps, smooth fog, no shadows");
+    CHECK(l_oChosen.m_iEdgeSamples == 0, "chosen: edges as they are");
     CHECK(f_Choice(g_iRes3D, 9, true) == 2 && f_Choice(g_iRes3D, -1, false) == 0, "out of range = the default");
     CHECK(f_Next(g_iRes3D, -1) == 0 && f_Next(g_iRes3D, 2) == 3 && f_Next(g_iRes3D, 3) == -1, "the next choice, round through auto");
     CHECK(f_Next(g_iShadows, 0) == 1 && f_Next(g_iShadows, 1) == -1, "shadows on -> off -> auto");

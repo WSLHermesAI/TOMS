@@ -52,6 +52,9 @@ sActorDef f_ReadDef(const std::string& l_strName, const json& l_jA) {
     l_oD.m_mapHitMs = l_jA.value(field::g_pszHitMs, std::map<std::string, int>());
     l_oD.m_mapStepM = l_jA.value(field::g_pszStepM, std::map<std::string, float>());
     l_oD.m_iFadeMs = std::max(0, l_jA.value(field::g_pszFadeMs, 0));
+    l_oD.m_iSmooth = std::clamp(l_jA.value(field::g_pszSmooth, 0), 0, 2);
+    l_oD.m_fRim = std::max(0.0f, l_jA.value(field::g_pszRim, 0.0f));
+    l_oD.m_fSoft = std::clamp(l_jA.value(field::g_pszSoft, 0.0f), 0.0f, 1.0f);
     for (const json& l_jT : l_jA.value(field::g_pszAttach, json::array())) {
         sActorAttach l_oT;
         l_oT.m_strName = l_jT.value(field::g_pszName, std::string());
@@ -110,6 +113,9 @@ json f_WriteDef(const sActorDef& l_oD) {
     l_jA[field::g_pszStepM] = json::object();
     for (const auto& [l_strClip, l_fM] : l_oD.m_mapStepM) l_jA[field::g_pszStepM][l_strClip] = f_Tidy(l_fM);
     l_jA[field::g_pszFadeMs] = l_oD.m_iFadeMs;
+    l_jA[field::g_pszSmooth] = l_oD.m_iSmooth;
+    l_jA[field::g_pszRim] = f_Tidy(l_oD.m_fRim);
+    l_jA[field::g_pszSoft] = f_Tidy(l_oD.m_fSoft);
     l_jA[field::g_pszAttach] = json::array();
     for (const sActorAttach& l_oT : l_oD.m_vAttach) {
         json l_jT = {{field::g_pszName, l_oT.m_strName}, {field::g_pszModel, l_oT.m_strModel}, {field::g_pszBone, l_oT.m_strBone}};
@@ -222,7 +228,7 @@ namespace {
 // The fields in the order a reader wants them; the others (weapons, clips, actors) by name
 std::vector<std::string> f_KeysInOrder(const json& l_jO) {
     static const std::vector<std::string> l_vFirst = {"_comment", field::g_pszHero, field::g_pszMonsters, field::g_pszActors, field::g_pszBattle, field::g_pszWalk,   // name-ok
-        field::g_pszBase, field::g_pszMs, field::g_pszDo, field::g_pszName, field::g_pszModel, field::g_pszClips, field::g_pszBone, field::g_pszOn, field::g_pszToward,
+        field::g_pszBase, field::g_pszMs, field::g_pszDo, field::g_pszName, field::g_pszModel, field::g_pszSmooth, field::g_pszRim, field::g_pszSoft, field::g_pszClips, field::g_pszBone, field::g_pszOn, field::g_pszToward,
         field::g_pszAt, field::g_pszTurn, field::g_pszScale, field::g_pszFollow, field::g_pszFxAt, field::g_pszBlendMs, field::g_pszFadeMs, field::g_pszLoops,
         field::g_pszAliases, field::g_pszHitMs, field::g_pszStepM, field::g_pszAttach, field::g_pszEvents, field::g_pszShot, field::g_pszFlightMs, field::g_pszArc};
     std::vector<std::string> l_vOut;

@@ -253,3 +253,12 @@ A set whose upload was cut off is never in the index, so nobody downloads it.
 | Q23 | Who can upload test scenarios: every developer with their own key, or one shared developer key? | each developer their own key |
 | Q24 | May a DLC pack **change** existing content (a stronger version of an existing weapon, an edited event), or only **add** new things? | add only |
 | Q25 | How do players get DLC: inside the game from our own storage, or through the stores' own DLC (Steam DLC, Google Play asset packs)? Are packs paid? | from our own storage, free packs first; store DLC later |
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q23 Uploads:** each developer's own key, or one shared key? | Each developer their own key | Claude |
+| **Q24 DLC:** may a pack change existing content, or only add? | Add only: a pack never changes existing content | Claude |

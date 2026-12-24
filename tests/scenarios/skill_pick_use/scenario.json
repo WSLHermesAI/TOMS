@@ -1,5 +1,5 @@
 {
-  "_comment": "The skill picker (Q37): the bow's moves are its bound ultimate (Cyclone Volley) first, then Falcon Rain. The gauge full, the Skills button at frame 10, the second row at 14: Falcon Rain is used as the ultimate (its introduction, then its play): one skill, the picker closed.",
+  "_comment": "A move from the command menu (docs/gameplay/41): Attack at frame 10, its third row at 14 (the plain attack, the bow's bound ultimate Cyclone Volley, then Falcon Rain). The gauge full: Falcon Rain is used (its introduction, then its play): one skill.",
   "scene": "battle",
   "player": {
     "equip": [
@@ -14,7 +14,7 @@
   },
   "test": {
     "frames": 40,
-    "acts": "battle_skills:0@10,battle_skill_pick:1@14"
+    "acts": "battle_cmd:0@10,battle_cmd_row:2@14"
   },
   "expect": {
     "battleEvents": {

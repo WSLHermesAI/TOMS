@@ -147,9 +147,11 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     // Frame m_bSimpleLight (Settings > Graphics > Lighting: simple): the detail textures (metal/rough, normal, occlusion,
     // specular) are left out -- their factors stay -- so each pixel reads the base colour and the emissive only.
     static const gltf::sTextureRef l_oNoTex;
+    // A figure keeps its normal map: it is close, and that map is what gives a low-poly fighter its skin (docs/engine/30 §3 A).
+    const gltf::sTextureRef& l_oNormalRef = l_oF.m_bSimpleLight && !l_oR.m_pLook ? l_oNoTex : l_oMat.m_oNormalTex;
     auto l_fnDetail = [&](const gltf::sTextureRef& l_oRef) -> const gltf::sTextureRef& { return l_oF.m_bSimpleLight ? l_oNoTex : l_oRef; };
     const glm::vec4 l_v4TexSet(l_fnSlot(l_oMat.m_oBaseColorTex, 0, l_oR.m_oSBase, l_oR.m_oWhite), l_fnSlot(l_fnDetail(l_oMat.m_oMetalRoughTex), 1, l_oR.m_oSMR, l_oR.m_oWhite),
-                           l_fnSlot(l_fnDetail(l_oMat.m_oNormalTex), 2, l_oR.m_oSNormal, l_oR.m_oFlatNormal),
+                           l_fnSlot(l_oNormalRef, 2, l_oR.m_oSNormal, l_oR.m_oFlatNormal),
                            l_fnSlot(l_fnDetail(l_oMat.m_oOcclusionTex), 3, l_oR.m_oSOcc, l_oR.m_oWhite));
     const glm::vec4 l_v4TexSet2(l_fnSlot(l_oMat.m_oEmissiveTex, 4, l_oR.m_oSEmissive, l_oR.m_oWhite), l_oMat.m_bUnlit ? 1.0f : 0.0f,
                             l_oP.m_vTangent.empty() ? 0.0f : 1.0f, float(l_oF.m_iDebug));
@@ -158,7 +160,9 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     // a 2D sprite (m_fFogKind) in gamma space: its atlas is sampled as it is, and this shader works in linear and encodes
     // at the end, so it decodes the atlas first (or its colours come out pale)
     const float l_fDecode = TOMS_GAMMA_SPACE && l_oR.m_fFogKind > 0.5f && !l_oR.m_pLook ? 1.0f : 0.0f;
-    const glm::vec4 l_v4UvT(l_oXf.m_v2Offset, l_oXf.m_v2Scale), l_v4UvR(l_oXf.m_fRotation, l_fDecode, 0, 0);
+    const glm::vec4 l_v4UvT(l_oXf.m_v2Offset, l_oXf.m_v2Scale), l_v4UvR(l_oXf.m_fRotation, l_fDecode, l_oR.m_pLook ? l_oR.m_pLook->m_fSoft : 0.0f, 0);
+    const glm::vec4 l_v4Rim(l_oR.m_pLook ? l_oR.m_pLook->m_v3Rim : glm::vec3(0.0f), 0.0f);
+    bgfx::setUniform(l_oR.m_oURim, &l_v4Rim);
     const glm::vec4 l_v4Pbr(l_oMat.m_fMetallic, l_oMat.m_fRoughness, l_oMat.m_fNormalScale, l_oMat.m_fOcclusionStrength);
     const glm::vec4 l_v4Emc(l_oMat.m_v3Emissive, l_oMat.m_eAlphaMode == gltf::eAlphaMode::Mask ? l_oMat.m_fAlphaCutoff : -1.0f);
     bgfx::setUniform(l_oR.m_oUBaseColor, &l_oMat.m_v4BaseColor);

@@ -58,6 +58,7 @@ struct sBattleViewState {
     std::vector<sBattle3DFlash> m_vBattle3DFlashes;      // hits lighting the stage a moment
     std::vector<fx::cEffectInstance> m_vStageFireFx;     // the braziers' fire (battle.json stage "fires"), one each
     glm::vec3 m_v3BattleTravel{0.0f}, m_v3TravelFrom{0.0f}, m_v3TravelTo{0.0f};   // the 3D stage's offset: the monster's place now
+    glm::vec3 m_v3HeroCarry{0.0f};                       // ...and how far from his spot the hero starts that run (he won at the monster)
     int m_iRunPuffStep = -1;                             // the hero running on: the last step that puffed dust
 
     // ---- the fighters' boxes (setBattleBoxes; the 1024 x 768 layout with one monster until told) ----
@@ -68,6 +69,8 @@ struct sBattleViewState {
     bool m_bBattleBoxesKnown = false;                    // the battle screen has laid out this battle's fighters (a play waits for it)
     glm::vec4 m_v4TouchArmedArea{0.0f};                  // where the waiting play was armed (re-armed if the layout moves)
     glm::vec2 m_v2HeroShift{0.0f};                       // the hero's picture, easing toward its cell
+    float m_fHeroStepPx = 0.0f;                          // on a 3D stage: that step's pixels a metre and its way across, by the stage's own view
+    glm::vec3 m_v3HeroStepRight{1.0f, 0.0f, 0.0f};
     std::vector<glm::vec2> m_vComboPointsOnScreen;       // where the UI drew the track's points (GameUi, a frame late)
 
     // ---- the hero on the battle screen (battleRigState): the weapon its look was made for, and the view playing it ----

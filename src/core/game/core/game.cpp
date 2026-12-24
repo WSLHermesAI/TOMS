@@ -218,9 +218,6 @@ void cGame::f_Update(int l_iDtMs) {
     } else if (m_oCs.m_bActive && m_oCs.m_oSkill.m_bOn) {   // a move or a special guard (docs/gameplay/16 §6): the fight waits for its show
         m_oCs.m_iClockMs += l_iDtMs;
         m_oBattleSys.f_UpdateSkill(l_iDtMs);
-    } else if (m_oCs.m_bActive && m_oCs.m_bMagicOpen) {   // the spellbook is open (docs/gameplay/33 §3): the fight waits for the choice
-    } else if (m_oCs.m_bActive && m_oCs.m_bSkillPickOpen) {   // the skill picker (Q37): no monster attacks, their bars fill on
-        m_oBattleSys.f_StepSkillPick(l_iDtMs);
     } else {
     if (l_bAttackPlaying && m_oTuning.m_bComboRunsThroughAttacks && !m_oCs.m_oAtkBar.m_bCooling && m_oBattleSys.f_AttackRunning()) l_fnStepCombo();
     if (m_oCs.m_bActive && l_bAttackPlaying) {   // a run of hits keeps its rhythm through the attack pause (docs/gameplay/16 §4.1)
@@ -258,7 +255,7 @@ void cGame::f_Update(int l_iDtMs) {
             if (l_oBar.m_fPos < 0.0f)  { l_oBar.m_fPos = 0.0f;  l_oBar.m_iDir = 1;  l_oBar.m_fLegMs = 0.0f; }
         };
         if (m_oCs.m_bActive) m_oCs.m_iClockMs += l_iDtMs;   // the battle's own time (its event log)
-        m_oBattleSys.f_StepPoison(l_iDtMs);   // the poison ticks on the fight's own time (docs/gameplay/33 §5)
+        if (!m_oBattleSys.f_Commands().f_Choosing()) m_oBattleSys.f_StepPoison(l_iDtMs);   // the poison ticks on the fight's own time (docs/gameplay/33 §5)
         // Battle v3 (docs/gameplay/07 phase 1): the attack side is the point play. Cooling after an attack; then charge builds up
         // while it waits; a running combo moves its marker, and the enemy waits for it (the owner's rule, §4).
         if (m_oCs.m_oAtkBar.m_bCooling) {
@@ -270,17 +267,15 @@ void cGame::f_Update(int l_iDtMs) {
         } else {
             const std::string l_strKey = m_oGear.f_WeaponKey();
             m_oCs.m_iChargeMs = std::min(m_oCs.m_iChargeMs + l_iDtMs, std::max(1, m_oTuning.m_oWeaponPlay.f_Get(l_strKey).m_iChargeMs));
-            // the weapon's own play: armed when the attack is ready (the bow waits over the target for its pull and
-            // follows the target until then; the sword and the staff start at once, 16 §3)
+            // the weapon's own play, armed when Attack is chosen (docs/gameplay/41): the bow waits over the target for its
+            // pull and follows the target until then; the sword and the staff start at once (16 §3)
             const bool l_bCanPay = m_oCs.m_ePace != toms::ePace::Stamina || m_oCs.m_fStamina >= (float)m_oTuning.m_oPaceSettings.m_iAttackCost;
             const glm::vec4 l_v4Area = m_oBattleSys.f_TouchArea();
             const bool l_bMoved = std::fabs(l_v4Area.x - m_oBView.m_v4TouchArmedArea.x) + std::fabs(l_v4Area.y - m_oBView.m_v4TouchArmedArea.y) > 4.0f;
             // not before a boss's introduction is over (its arrival from the dark, its banner; the owner, 2026-11-25: the staff's
             // circles showed before it), nor while a sequence travels or a monster's special attack is introduced
-            if (m_oCs.m_bActive && !m_oCs.m_bWinPending && l_bCanPay && m_oBView.m_bBattleBoxesKnown && !m_oBattleSys.f_HeroDown() && !m_oBattleSys.f_CellIntroOn() && m_oBattleSys.f_BattlePlayType() != toms::ePlayType::eTRACK &&
-                !m_oBattleSys.f_FoeReadyToFire() &&   // a monster held for the last attack strikes first (attack_holds_foe_fire)
-                !m_oBattleSys.f_MomentOn() &&   // nor in a monster's attack beat: it cannot be cut into (its bar fills on through it)
-                (!m_oCs.m_oTouch.f_Running() || (!m_oCs.m_oTouch.f_Started() && l_bMoved)))
+            if (m_oBattleSys.f_Commands().f_Turn() == toms::eHeroTurn::Act && m_oCs.m_oTouch.f_Running() && m_oCs.m_bActive && !m_oCs.m_bWinPending && l_bCanPay && m_oBView.m_bBattleBoxesKnown && !m_oBattleSys.f_HeroDown() && !m_oBattleSys.f_CellIntroOn() && m_oBattleSys.f_BattlePlayType() != toms::ePlayType::eTRACK &&
+                !m_oCs.m_oTouch.f_Started() && l_bMoved)
                 m_oBattleSys.f_ArmTouchPlay(false, toms::f_ComboSettings(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)).m_iPoints);
         }
         l_fnStepBar(m_oCs.m_oDefBar, toms::f_EffectiveDefenseBar(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs));
@@ -290,6 +285,7 @@ void cGame::f_Update(int l_iDtMs) {
             m_oCs.m_fStamina = std::min((float)m_oTuning.m_oPaceSettings.m_iStaminaMax, m_oCs.m_fStamina + m_oTuning.m_oPaceSettings.m_fStaminaRegenPerS * l_iDtMs / 1000.0f);
         // each monster standing keeps its own clock to its next move (docs/gameplay/13 §4.6, §6.1)
         if (m_oCs.m_bActive) m_oBattleSys.f_StepFoes(l_iDtMs);
+        if (m_oCs.m_bActive) m_oBattleSys.f_StepCommands(l_iDtMs);   // the command menu opens when he is ready
     }
     }   // (no skill running)
   }

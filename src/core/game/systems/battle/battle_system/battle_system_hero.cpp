@@ -166,6 +166,7 @@ void toms::cBattleSystem::f_ResolveDefenseTap() {
 void toms::cBattleSystem::f_BattleTapAttack() {
     if (f_CellIntroOn() || f_HeroDown()) return;   // (knocked down: nothing until he is up)
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || (m_oCs.m_ePace == toms::ePace::Cooldown && m_oCs.m_oAtkBar.m_bCooling)) return;
+    if (m_oCommands.f_Turn() != toms::eHeroTurn::Act || m_bWaiting) return;   // (Attack chosen in the menu: docs/gameplay/41)
     if (f_BattlePlayType() != toms::ePlayType::eTRACK) return;   // the weapon's own play: by touch (battlePointer)
     if (!m_oCs.m_oCombo.f_Running()) {
         if (m_oCs.m_ePace == toms::ePace::Stamina) {   // the stamina pace: starting an attack costs it (docs/gameplay/13 §6.3)
@@ -332,11 +333,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
         }
         if (!l_strExtra.empty() && m_oCs.m_bActive) m_oCs.m_strLog += " " + l_strExtra;
     }
-    if (!m_oCs.m_bActive) return;
-    if (m_oCs.m_ePace == toms::ePace::Cooldown) {
-        m_oCs.m_oAtkBar.m_bCooling = true;
-        m_oCs.m_oAtkBar.m_iCooldownMs = m_oProgress.f_BarCooldownMs();   // AGI shortens it
-    }
+    if (m_oCs.m_bActive) f_EndTurn();   // he recovers (AGI shortens it), the monsters may attack
 }
 
 void toms::cBattleSystem::f_BattleMoveToCell(int l_iCell) {
@@ -351,7 +348,7 @@ void toms::cBattleSystem::f_BattleMoveToCell(int l_iCell) {
 void toms::cBattleSystem::f_BattleStepCell(int l_iDx, int l_iDy) { f_BattleMoveToCell(toms::f_CellStep(m_oCs.m_iHeroCell, l_iDx, l_iDy, m_oCs.m_iCellCols, m_oCs.m_iCellRows)); }
 
 void toms::cBattleSystem::f_BattleTapDefense() {
-    if (f_MomentOn()) { m_oAttackMoment.f_Guard(m_oTuning.m_oGuard.m_iParryMs); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
+    if (f_MomentOn()) { m_oAttackMoment.f_Guard((int)std::lround((float)m_oTuning.m_oGuard.m_iParryMs * f_DefendValue(toms::field::g_pszParry, 1.5f))); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
     if (f_CellIntroOn()) return;
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn) return;
     if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // only while an "!" shows over a monster (16 §4.2); it stops the player's attack
@@ -407,15 +404,9 @@ void toms::cBattleSystem::f_BattleTapDefense() {
 // The ultimate (docs/gameplay/15 §3.4; 14's 絕招): when the super charge is full, the weapon's finisher. A cut-in holds the
 // fight a moment, then a harder play starts at once with a full charge (two more points); its hit does ×2, ×4 in a
 // break, with the weapon's best effects and its big clip (resolveCombo).
-// It may be used now: the gauge full, and the hero free to attack. Not in his own attack, nor in a monster's (its beat, its
-// hit's pause, its special's introduction), nor while everything waits or he is down; the button is gray then (the owner,
-// 2026-12-08: "while player not allow to attack special skill button should be gray").
+// It may be used now: the hero's turn to choose (docs/gameplay/41) and the gauge full.
 bool toms::cBattleSystem::f_SuperUsable() const {
-    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_iSuperCharge < m_oRun.f_SuperMax() || m_oCs.m_oSkill.m_bOn) return false;
-    if (f_CellIntroOn() || f_HeroDown() || f_MomentOn() || f_AttackRunning()) return false;
-    if (m_oCs.m_iAttackPauseMs > 0 && m_oCombat.f_HeroFillsInPause(m_oCs)) return false;   // a monster's hit: its attack is not over
-    if (f_FoeReadyToFire()) return false;   // a monster's time is up: it strikes first (its warning, then its attack)
-    return true;
+    return m_oCs.m_bActive && !m_oCs.m_bWinPending && f_MayAct() && m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax();
 }
 
 // The move bound to the weapon in data (17 §16 Q49; a scenario may bind another): "" for none.
@@ -426,7 +417,7 @@ std::string toms::cBattleSystem::f_BoundUltimate() const {
 // A move used as the ultimate (the button, or the skill picker: Q37): the gauge spent, then the move cuts in (its
 // introduction and play, docs/gameplay/22 §4.2).
 void toms::cBattleSystem::f_UseMoveAsUltimate(const toms::sSpecialMove& l_oD) {
-    m_oCs.m_bSkillPickOpen = false;
+    m_oCommands.f_Act();
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_bUltimate = true;
     m_oCs.m_iHeroSpecial++;
@@ -435,17 +426,28 @@ void toms::cBattleSystem::f_UseMoveAsUltimate(const toms::sSpecialMove& l_oD) {
     f_StartSkill(l_oD, -1);
 }
 
-void toms::cBattleSystem::f_BattleTapSuper() {
-    if (!f_SuperUsable()) return;
-    const std::string l_strKey = m_oGear.f_WeaponKey();
-    // the bound move, else one naming this weapon
+// The bound move, else one naming this weapon
+const toms::sSpecialMove* toms::cBattleSystem::f_UltimateMove() const {
     const std::string l_strBound = f_BoundUltimate();
     const toms::sSpecialMove* l_pBound = l_strBound.empty() ? nullptr : m_oSpecialMoves.f_Find(l_strBound);
     if (!l_strBound.empty() && !l_pBound) std::fprintf(stderr, "[battle] the ultimate '%s' is not in special_moves.json\n", l_strBound.c_str());
-    if (const toms::sSpecialMove* l_pD = l_pBound ? l_pBound : m_oSpecialMoves.f_ForWeapon(l_strKey, toms::move_use::g_pszUltimate)) {   // the weapon's own move (16 §6): it cuts in
+    return l_pBound ? l_pBound : m_oSpecialMoves.f_ForWeapon(m_oGear.f_WeaponKey(), toms::move_use::g_pszUltimate);
+}
+
+void toms::cBattleSystem::f_BattleTapSuper() {
+    if (!f_SuperUsable()) return;
+    if (!m_bCommandStarts) {   // its key (G): the same as its row in the menu, the camera too
+        toms::sCommandChoice l_oC;
+        l_oC.m_eDo = toms::eHeroCommand::Ultimate;
+        f_DoCommand(l_oC);
+        return;
+    }
+    const std::string l_strKey = m_oGear.f_WeaponKey();
+    if (const toms::sSpecialMove* l_pD = f_UltimateMove()) {   // the weapon's own move (16 §6): it cuts in
         f_UseMoveAsUltimate(*l_pD);
         return;
     }
+    m_oCommands.f_Act();
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_bUltimate = true;
     m_oCs.m_iHeroSpecial++;
@@ -480,8 +482,7 @@ void toms::cBattleSystem::f_BattleTapSuper() {
 // ActiveDefinition carries no display name yet (a real, still-open content gap) -- the log falls
 // back to the raw id rather than inventing a name lookup this rewire doesn't own.
 void toms::cBattleSystem::f_BattleTapActive() {
-    if (f_CellIntroOn() || f_HeroDown()) return;
-    if (!m_oCs.m_bActive) return;
+    if (!m_oCs.m_bActive || !m_oCommands.f_Choosing()) return;
     auto l_vIds = toms::f_EquippedActives(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     if (l_vIds.empty()) return;
     const std::string& l_strId = l_vIds[0];

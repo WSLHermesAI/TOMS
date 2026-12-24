@@ -213,6 +213,12 @@ void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
                      std::to_string((int)(l_v4H.y + l_v4H.w)) + "; monster " + std::to_string((int)l_v4M.w) + " px, feet at " +
                      std::to_string((int)(l_v4M.y + l_v4M.w)));
     }
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszShot)) {   // the camera behind the hero while he shoots (docs/gameplay/41 §5)
+        const bool l_bWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszShot].get<bool>();
+        if (l_bWant ? !m_oBattleSys.f_ShotShown() : !m_oBattleSys.f_ShotOver()) l_oRep.f_Fail(l_bWant ? "the camera is not behind the hero with his targets in the middle" : "the camera is not back at the stage's own view");
+    }
+    if (const std::string l_strAt = m_oScenario.m_jScenarioExpect.value(toms::field::g_pszHeroAt, std::string()); !l_strAt.empty())   // a close weapon's jump (41 §4)
+        if (l_strAt == toms::approach::g_pszAtMonster ? !m_oBattleSys.f_HeroAtFoe() : !m_oBattleSys.f_HeroAtHome()) l_oRep.f_Fail("the hero is not at \"" + l_strAt + "\"");
     if (m_oScenario.m_jScenarioExpect.value(toms::field::g_pszActors3d, false) && !m_oBattleSys.f_FightersIn3D())
         l_oRep.f_Fail("the hero and the monster are not 3D figures facing each other (data/actors3d.json, its files)");
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszGauntlet) && m_oScenario.m_jScenarioExpect[toms::field::g_pszGauntlet].is_object()) {   // a boss's sequence (docs/gameplay/25)

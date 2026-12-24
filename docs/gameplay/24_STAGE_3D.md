@@ -139,10 +139,10 @@ python tools/stage3d/paint_looks.py wood --parts top --seeds 5,8   repaint one p
 | Question | Default | Yours | Answer |
 |---|---|---|---|
 | **Q117** 3D floors for everyone, with 2D in Settings? | — | — | **3D for everyone, no 2D** (the owner, 2026-11-21: "remove fallback to 2D") |
-| **Q118** The camera: fixed (north up), or can the player turn it 90°? | fixed | fixed: the maps are made top-down, and "up" stays up |  |
-| **Q119** Wall height: 1 m (the camera sees over the walls) or taller (1.6 m) with a wall in front of the hero fading? | 1 m | 1 m now; try 1.6 m with the fade |  |
-| **Q120** Monsters on the map: their battle art (one picture, the same as in the fight) or new small painted map art? | their battle art | their battle art |  |
-| **Q121** The village and the hub screens: 3D too? | no, they keep their painted screens | no, until the floors are done |  |
+| **Q118** The camera: fixed (north up), or can the player turn it 90°? | fixed | fixed: the maps are made top-down, and "up" stays up | **Keep what the game does now** (Claude, at the owner's word, 2026-12-24) |
+| **Q119** Wall height: 1 m (the camera sees over the walls) or taller (1.6 m) with a wall in front of the hero fading? | 1 m | 1 m now; try 1.6 m with the fade | **Keep 1 m** (Claude, at the owner's word, 2026-12-24) |
+| **Q120** Monsters on the map: their battle art (one picture, the same as in the fight) or new small painted map art? | their battle art | their battle art | **Their battle art** (Claude, at the owner's word, 2026-12-24) |
+| **Q121** The village and the hub screens: 3D too? | no, they keep their painted screens | no, until the floors are done | **No: the 3D town (doc 39) is the 3D version of them** (Claude, at the owner's word, 2026-12-24) |
 
 ## 8. What a frame leaves out (2026-12-03)
 

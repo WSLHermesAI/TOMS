@@ -157,6 +157,9 @@
   after a yes.
 - **An empty Answer is not a decision:** don't act on the row or apply its proposal. Once work is decided, write the
   answer in the document the row links to and remove the row.
+- **The decision planner** (the owner, 2026-12-24; docs/project/16_DECISION_PLAN.md): when the owner asks for it, Claude decides
+  the small open questions for them and asks about those that make a big difference. Only then may Claude fill an empty
+  Answer, marked as Claude's; nothing is built before the owner's yes.
 - **A decision for the owner is a table with at least these 4 columns, in this order** (the owner, 2026-11-06), in the chat
   and in new decision lists: **Question | Default | Yours | Answer**. Default: what happens or stays if nobody decides.
   Yours: Claude's recommendation. Answer: left empty for the owner. More columns may follow them (`13_OPEN_DECISIONS.md` uses these).

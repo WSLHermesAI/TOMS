@@ -262,3 +262,11 @@ and what "done" means (a screenshot, a passing scenario, a sprite name).
 | Many tests switched off, some reference images missing | all on, all present | a passing run really means it works |
 | The stage editor cannot start the game on the floor being edited | *Play from here* | the designer's shortest loop |
 | Events that need code are found late | the event editor marks actions the game does not know | requests reach the programmer early |
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Q26 Team workflow:** the board still says "wait for the owner's description", but [11_TEAM_PLAN](11_TEAM_PLAN.md) now exists. Is that plan the answer? | Yes: the team plan (doc 11) is the answer; change it when somebody joins | Claude |

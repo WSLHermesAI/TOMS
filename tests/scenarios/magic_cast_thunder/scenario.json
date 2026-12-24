@@ -1,5 +1,5 @@
 {
-  "_comment": "The hero's magic (docs/gameplay/33 §3): Lv 40 knows every spell. The Magic button (frame 10), the element Thunder (row 0), the spell Thunder Lance (row 1, 8 MP); its sign, the lightning bolt, shown in the middle of the screen (size 220), then traced corner to corner. 4 of 4: the introduction, then 2 bolts from the sky, each a hit; the MP 127 - 8.",
+  "_comment": "The hero's magic (docs/gameplay/33 §3): Lv 40 knows every spell. The command Magic (frame 10), the element Thunder (row 0), the spell Thunder Lance (row 1, 8 MP; one monster, so nothing to pick); its sign, the lightning bolt, shown in the middle of the screen (size 220), then traced corner to corner. 4 of 4: the introduction, then 2 bolts from the sky, each a hit; the MP 127 - 8.",
   "scene": "battle",
   "player": {
     "lv": 40
@@ -11,7 +11,7 @@
   },
   "test": {
     "frames": 700,
-    "acts": "battle_magic:0@10,battle_magic_pick:0@14,battle_magic_pick:1@18",
+    "acts": "battle_cmd:2@10,battle_cmd_row:0@14,battle_cmd_row:1@18",
     "drags": "556:236:457:357:6@120,457:357:556:335:6@132,556:335:468:456:6@144"
   },
   "expect": {

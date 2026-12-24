@@ -18,14 +18,16 @@ void cGltfRenderer::sImpl::f_ReleaseTarget() {
     m_uTargetW = m_uTargetH = 0;
 }
 
-bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb) {
-    if (bgfx::isValid(m_oTargetFb) && m_uTargetW == l_uW && m_uTargetH == l_uH && m_bTargetSrgb == l_bSrgb) return true;
+bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb, int l_iSamples) {
+    if (bgfx::isValid(m_oTargetFb) && m_uTargetW == l_uW && m_uTargetH == l_uH && m_bTargetSrgb == l_bSrgb && m_iTargetSamples == l_iSamples) return true;
     f_ReleaseTarget();
     // sRGB when the shader writes linear (the desktop: its backbuffer is sRGB): stored encoded, read back linear.
-    const uint64_t l_u64Flags = BGFX_TEXTURE_RT | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | (l_bSrgb ? BGFX_TEXTURE_SRGB : 0);
+    // More samples a pixel (smooth edges): bgfx puts them together when the picture is read.
+    const uint64_t l_u64Rt = l_iSamples >= 4 ? BGFX_TEXTURE_RT_MSAA_X4 : l_iSamples >= 2 ? BGFX_TEXTURE_RT_MSAA_X2 : BGFX_TEXTURE_RT;
+    const uint64_t l_u64Flags = l_u64Rt | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | (l_bSrgb ? BGFX_TEXTURE_SRGB : 0);
     bgfx::TextureHandle l_arrT[2] = {
         bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::RGBA8, l_u64Flags),
-        bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::D24S8, BGFX_TEXTURE_RT_WRITE_ONLY)};
+        bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::D24S8, BGFX_TEXTURE_RT_WRITE_ONLY | (l_iSamples >= 2 ? l_u64Rt : 0))};
     if (!bgfx::isValid(l_arrT[0]) || !bgfx::isValid(l_arrT[1])) {
         for (bgfx::TextureHandle l_oT : l_arrT) if (bgfx::isValid(l_oT)) bgfx::destroy(l_oT);
         return false;
@@ -36,6 +38,7 @@ bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_b
     m_uTargetW = l_uW;
     m_uTargetH = l_uH;
     m_bTargetSrgb = l_bSrgb;
+    m_iTargetSamples = l_iSamples;
     return true;
 }
 
@@ -118,6 +121,7 @@ bool cGltfRenderer::f_Init() {
     l_oR.m_oUTexSet2 = bgfx::createUniform("u_texSet2", bgfx::UniformType::Vec4);
     l_oR.m_oUUvTransform = bgfx::createUniform("u_uvTransform", bgfx::UniformType::Vec4);
     l_oR.m_oUUvRotation = bgfx::createUniform("u_uvRotation", bgfx::UniformType::Vec4);
+    l_oR.m_oURim = bgfx::createUniform("u_rim", bgfx::UniformType::Vec4);
     l_oR.m_oUCamPos = bgfx::createUniform("u_camPos", bgfx::UniformType::Vec4);
     l_oR.m_oUSky = bgfx::createUniform("u_skyColor", bgfx::UniformType::Vec4);
     l_oR.m_oUGround = bgfx::createUniform("u_groundColor", bgfx::UniformType::Vec4);
@@ -196,7 +200,7 @@ void cGltfRenderer::f_Shutdown() {
         *l_pU = BGFX_INVALID_HANDLE;
     }
     for (bgfx::UniformHandle l_oU : {l_oR.m_oSBase, l_oR.m_oSMR, l_oR.m_oSNormal, l_oR.m_oSOcc, l_oR.m_oSEmissive, l_oR.m_oSShadow, l_oR.m_oUBaseColor, l_oR.m_oUPbr, l_oR.m_oUEmissiveCutoff,
-                                  l_oR.m_oUTexSet, l_oR.m_oUTexSet2, l_oR.m_oUUvTransform, l_oR.m_oUUvRotation, l_oR.m_oUCamPos, l_oR.m_oUSky, l_oR.m_oUGround, l_oR.m_oUJoints,
+                                  l_oR.m_oUTexSet, l_oR.m_oUTexSet2, l_oR.m_oUUvTransform, l_oR.m_oUUvRotation, l_oR.m_oURim, l_oR.m_oUCamPos, l_oR.m_oUSky, l_oR.m_oUGround, l_oR.m_oUJoints,
                                   l_oR.m_oUMeshFlags, l_oR.m_oUMatParams, l_oR.m_oULightPos, l_oR.m_oULightDirs, l_oR.m_oULightColors, l_oR.m_oULightSpot, l_oR.m_oULightCount,
                                   l_oR.m_oUShadowMtx, l_oR.m_oUShadowRect, l_oR.m_oSAnimTex, l_oR.m_oSSpecular, l_oR.m_oSSpecularColor, l_oR.m_oUSpecular, l_oR.m_oSEnv,
                                   l_oR.m_oUEnvParams, l_oR.m_oUEnvSH, l_oR.m_oUEnvSky, l_oR.m_oUSkyMtx, l_oR.m_oSFogSeen, l_oR.m_oUFog, l_oR.m_oUFogColor,

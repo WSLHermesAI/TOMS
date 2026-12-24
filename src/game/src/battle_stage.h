@@ -63,6 +63,7 @@ public:
         // simple light (no detail textures), the moon's shadows.
         uint32_t m_uTargetW = 0, m_uTargetH = 0;
         bool m_bSimpleLight = false, m_bShadows = true;
+        int m_iEdgeSamples = 0;         // Settings > Graphics > Smooth edges
         // The walking floor's fog (docs/gameplay/28_STAGE_FOG.md; the battle has none): clear around m_v2Center (x, z),
         // gone into m_v3Color by m_fFade metres; the seen map (one byte a tile, w x h) uploaded when its version changes.
         struct sFog {
@@ -142,11 +143,12 @@ private:
     std::shared_ptr<sModel> m_spGround, m_spShadow;
     std::vector<sProp> m_vProps;
     struct sFigure { std::shared_ptr<const gltf::sModel> m_spModel; std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu; int m_iLastFrame = 0; };
-    std::map<const gltf::sModel*, sFigure> m_mapFigures;   // on the GPU; one not drawn for a while is let go
+    std::map<std::pair<const gltf::sModel*, int>, sFigure> m_mapFigures;   // by model and how much it is rounded   // on the GPU; one not drawn for a while is let go
     int m_iFigureFrame = 0;
     float m_fSpriteGlow = 0.6f;                 // battle.json stage "sprites" "glow": the fighters' own light (x 1 / exposure)
     glm::vec3 m_v3Eye{0.0f};                    // this frame's (f_Draw), for f_DrawSprites
     float m_fExposure = 1.0f;
+    glm::vec3 m_v3RimLight{1.0f};               // the colour of the light along a figure's outline
     cGltfRenderer::sFrame m_oLook;                // the light, the sky's settings, exposure
     glm::vec3 m_v3BoundsMin{-10.0f, 0.0f, -10.0f}, m_v3BoundsMax{10.0f, 8.0f, 10.0f};
     float m_fShown = 0.0f;                      // the fade in: 0 dark .. 1 as lit

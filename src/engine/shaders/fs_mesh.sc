@@ -38,7 +38,8 @@ uniform vec4 u_emissiveCutoff;   // emissive rgb (linear), alpha cutoff (< 0: no
 uniform vec4 u_texSet;           // base, metal/rough, normal, occlusion: 0 none, 1 uv0, 2 uv1
 uniform vec4 u_texSet2;          // emissive (0 / 1 / 2), unlit, has tangents, debug view (0 lit, 1 normal, 2 base, 3 metal/rough, 4 uv, 5 shadow)
 uniform vec4 u_uvTransform;      // KHR_texture_transform: offset xy, scale zw
-uniform vec4 u_uvRotation;       // rotation (radians), 1 = the base colour and emissive textures are not sRGB ones: decoded here, -, -
+uniform vec4 u_uvRotation;       // rotation (radians), 1 = the base colour and emissive textures are not sRGB ones: decoded here, softer light 0..1 (a figure), -
+uniform vec4 u_rim;              // rgb: the light along a figure's outline (docs/engine/30; 0: none)
 uniform vec4 u_camPos;           // eye xyz, exposure
 uniform vec4 u_lightPos[4];      // xyz position, w type: 0 directional, 1 point, 2 spot
 uniform vec4 u_lightDirs[4];     // xyz direction the light shines, w range (0 = infinite)
@@ -124,7 +125,10 @@ vec3 directLight(vec3 L, vec3 radiance, vec3 N, vec3 V, vec3 diffuse, vec3 f0, v
     vec3 F = F_Schlick(f0, f90, VoH);
     vec3 spec = D_GGX(NoH, a) * V_SmithGGX(NoV, NoL, a) * F;
     vec3 diff = (1.0 - max(max(F.r, F.g), F.b)) * diffuse / PI;   // KHR_materials_specular: the strongest channel
-    return (diff + spec) * radiance * NoL;
+    // A figure's softer light: it reaches a little round the edge and comes on in a brush-like step; less shine
+    float soft = u_uvRotation.z;
+    float onto = mix(NoL, smoothstep(-0.25, 0.6, dot(N, L)) * 0.9, soft);
+    return (diff * onto + spec * NoL * (1.0 - 0.6 * soft)) * radiance;
 }
 
 // 0 = in shadow, 1 = lit; 3x3 taps of hardware 2x2 PCF, kept inside the light's tile.
@@ -386,6 +390,14 @@ void main()
     // a sprite's glow (its own picture) takes its colour too, so a tinted sprite stays tinted (enemies.json "tint")
     if (u_fogKind.x > 0.5) emissive *= v_color0.rgb;
     color += emissive;
+    // The light along a figure's outline, by the surface's own direction (not the normal map's: one clean line), more from above
+    if (u_rim.x + u_rim.y + u_rim.z > 0.0)
+    {
+        float edge = 1.0 - clamp(abs(dot(Ng, V)), 0.0, 1.0);
+        float side = dot(Ng, V) < 0.0 ? -Ng.y : Ng.y;
+        edge = smoothstep(0.3, 1.0, edge);
+        color += u_rim.rgb * (0.12 + 0.88 * base.rgb) * edge * edge * clamp(side * 0.75 + 0.4, 0.0, 1.0);
+    }
 
     // Debug views.
     if (u_texSet2.w > 0.5 && u_texSet2.w < 1.5) color = toLinear(N * 0.5 + 0.5);

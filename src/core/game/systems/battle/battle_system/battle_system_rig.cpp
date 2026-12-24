@@ -117,8 +117,10 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
         if (m_oCs.m_bWinPending && m_oBView.m_upPlayerView->f_Finished()) m_oCs.m_bEndClipDone = true;
         return;
     }
-    // An attack or a miss plays to its end; then the bar decides: waiting for the tap = charge, recovering = idle.
-    const bool l_bShooting = (m_oBView.m_strBattleRigState == toms::state::g_pszAttack || m_oBView.m_strBattleRigState == toms::state::g_pszMiss || m_oBView.m_strBattleRigState == toms::state::g_pszHurtBig) && !m_oBView.m_upPlayerView->f_Finished();
+    // An attack or a miss plays to its end; then his turn decides: Attack chosen and waiting for the play = charge (the bow is
+    // pulled once and held), else idle (the command menu, recovering).
+    const bool l_bShooting = (m_oBView.m_strBattleRigState == toms::state::g_pszAttack || m_oBView.m_strBattleRigState == toms::state::g_pszMiss || m_oBView.m_strBattleRigState == toms::state::g_pszHurtBig ||
+                              m_oBView.m_strBattleRigState == toms::state::g_pszLand || m_oBView.m_strBattleRigState == toms::state::g_pszJumpBack) && !m_oBView.m_upPlayerView->f_Finished();
     // the end: a win lets the last attack finish first; a fall starts at once
     if (m_oCs.m_bWinPending && m_oCs.m_iSlowMs <= 0 && (!l_bShooting || m_oCs.m_bLosePending)) {
         const std::string l_strClip = f_EndClip();
@@ -127,8 +129,9 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
         m_oBView.m_upPlayerView->f_Update(l_iDtMs);
         return;
     }
-    if (!l_bShooting && m_oCs.m_iTravelMs > 0 && f_ActorOf(-1)) f_SetBattleRigState(toms::state::g_pszRun);   // a 3D hero runs on with his own legs
-    else if (!l_bShooting) f_SetBattleRigState(m_oCs.m_bActive && !m_oCs.m_oAtkBar.m_bCooling ? toms::state::g_pszCharge : toms::state::g_pszIdle);
+    if (const std::string l_strJump = f_JumpClip(); !l_strJump.empty()) f_SetBattleRigState(l_strJump);   // to the monster and back (41 §4)
+    else if (!l_bShooting && m_oCs.m_iTravelMs > 0 && f_ActorOf(-1)) f_SetBattleRigState(toms::state::g_pszRun);   // a 3D hero runs on with his own legs
+    else if (!l_bShooting) f_SetBattleRigState(m_oCs.m_bActive && m_oCommands.f_Turn() == toms::eHeroTurn::Act ? toms::state::g_pszCharge : toms::state::g_pszIdle);
     m_oBView.m_upPlayerView->f_Update((int)std::lround((float)f_ClipDt(-1, l_iDtMs) * m_oBView.m_fBattleRigSpeed));   // (its events: the battle's own timers place the numbers)
 }
 
@@ -181,7 +184,7 @@ void toms::cBattleSystem::f_DrawBattleRig() {
             if (m_oBView.m_vFoeRigs[l_nI].m_upView && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty()) f_DrawBattle3DFighter((int)l_nI);
         if (!l_bFocus) f_DrawGauntletWaiting();   // a boss's sequence: the monsters still to come, further on
     } else {
-        if (!l_bFocus && f_BattleRigReady() && !m_oBView.m_strBattleRigState.empty()) m_oBView.m_upPlayerView->f_Draw(m_pRen, l_fnZoomed(m_oBView.m_v4PlayerBox + glm::vec4(m_oBView.m_v2HeroShift.x, m_oBView.m_v2HeroShift.y, 0.0f, 0.0f)));
+        if (!l_bFocus && f_BattleRigReady() && !m_oBView.m_strBattleRigState.empty()) m_oBView.m_upPlayerView->f_Draw(m_pRen, l_fnZoomed(f_FighterBox(-1) + glm::vec4(m_oBView.m_v2HeroShift.x, m_oBView.m_v2HeroShift.y, 0.0f, 0.0f)));
         for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size() && l_nI < m_oCs.m_vFoes.size(); l_nI++) {
             const sFoeRig& l_oFr = m_oBView.m_vFoeRigs[l_nI];
             if (!l_oFr.m_upView || l_oFr.m_strState.empty()) continue;

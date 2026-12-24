@@ -6,6 +6,7 @@
     "hp": 400
   },
   "battle": {
+    "command": "wait",
     "enemy": "toadstool",
     "hp": 9999,
     "atk_interval_ms": 2000,

@@ -1,0 +1,34 @@
+{
+  "_comment": "A sword's ultimate jumps in after its 1.7 s introduction, before its first hit (docs/gameplay/41 §4). Every swipe direction is accepted here, so each prompt is answered.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "attrs": {
+      "dex": 10
+    },
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "enemy": "bat",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon",
+    "super": true,
+    "rules": {
+      "plays": {
+        "dexWayDeg": 100,
+        "dexWayMaxDeg": 180
+      }
+    }
+  },
+  "test": {
+    "frames": 430,
+    "acts": "battle_cmd:0@10,battle_cmd_row:1@14",
+    "drags": "300:500:380:420:4@40,300:500:380:420:4@76,300:500:380:420:4@112,300:500:380:420:4@148,300:500:380:420:4@184,300:500:380:420:4@220,300:500:380:420:4@256,300:500:380:420:4@292,300:500:380:420:4@328,300:500:380:420:4@364,300:500:380:420:4@400"
+  },
+  "expect": {
+    "heroAt": "atMonster"
+  }
+}

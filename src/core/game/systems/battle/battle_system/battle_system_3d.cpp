@@ -72,21 +72,28 @@ toms::sBattle3DCamera toms::cBattleSystem::f_Battle3DCamera(const glm::vec2& l_v
     }
     // breathing: a slow sway of a few centimetres, so the picture lives (21 §4.2)
     const float l_fT = (float)m_oBView.m_iBattle3DTimeMs / 1000.0f, l_fAmp = l_jCam.value(toms::field::g_pszBreathe, 0.04f);
-    l_oC.m_v3Eye += glm::vec3(std::sin(l_fT * 0.37f) * l_fAmp, std::sin(l_fT * 0.53f + 1.0f) * l_fAmp * 0.6f, std::sin(l_fT * 0.29f + 2.0f) * l_fAmp * 0.5f);
-    auto l_fnMiddle = [&](int l_iWho) { return f_Battle3DMark(l_iWho) + glm::vec3(0.0f, f_Battle3DHeight(l_iWho) * 0.55f, 0.0f); };
+    const glm::vec3 l_v3Sway(std::sin(l_fT * 0.37f) * l_fAmp, std::sin(l_fT * 0.53f + 1.0f) * l_fAmp * 0.6f, std::sin(l_fT * 0.29f + 2.0f) * l_fAmp * 0.5f);
+    l_oC.m_v3Eye += l_v3Sway;
+    const glm::vec3 l_v3WideEye = l_oC.m_v3Eye;
+    // the hero shoots: from behind him (docs/gameplay/41 §5; battle_shots.h). Everything below goes on top of it
+    const float l_fTanUp = std::tan(glm::radians(l_oC.m_fFovYDeg) * 0.5f) / std::max(1.0f, l_v2Device.y);
+    f_ApplyShot(l_oC, glm::vec2(l_v4Canvas.z, l_v4Canvas.w) * l_fTanUp, l_v3Sway);
+    auto l_fnMiddle = [&](int l_iWho) { return f_FighterGround(l_iWho) + glm::vec3(0.0f, f_Battle3DHeight(l_iWho) * 0.55f, 0.0f); };
     // a close-up (a special move's "camera" block, the first danger's intro): a push in on its fighter, eased in and out;
     // "orbit": also part of a circle round it and back
-    if (m_oCs.m_iCamMs > 0 && m_oCs.m_fCamZoom > 1.0f) {
+    // (a plain push in on the hero, from behind him, would only hide the monster: the shot stays)
+    const bool l_bHeroFromBehind = m_oCs.m_iCamOn < 0 && m_oCs.m_strCamMove.empty() && m_oShots.f_Weight(false) > 0.0f;
+    if (m_oCs.m_iCamMs > 0 && m_oCs.m_fCamZoom > 1.0f && !l_bHeroFromBehind) {
         const float l_fIn = std::min(1.0f, (float)(m_oCs.m_iCamMsMax - m_oCs.m_iCamMs) / 250.0f), l_fOut = std::min(1.0f, (float)m_oCs.m_iCamMs / 350.0f);
         const float l_fK0 = std::min(l_fIn, l_fOut), l_fK = l_fK0 * l_fK0 * (3.0f - 2.0f * l_fK0);
         const glm::vec3 l_v3Target = l_fnMiddle(m_oCs.m_iCamOn);
         glm::vec3 l_v3Arm = l_oC.m_v3Eye - l_v3Target;
         if (m_oCs.m_strCamMove == "low") {   // a monster's special attack coming (21 §4.2): low and close, looking up at it
             const nlohmann::json l_jD = l_jCam.value(toms::field::g_pszDanger, nlohmann::json::object());
-            const glm::vec3 l_v3Feet = f_Battle3DMark(m_oCs.m_iCamOn);
+            const glm::vec3 l_v3Feet = f_FighterGround(m_oCs.m_iCamOn);
             const float l_fH = f_Battle3DHeight(m_oCs.m_iCamOn);
             const float l_fP = 1.0f - (float)m_oCs.m_iCamMs / (float)std::max(1, m_oCs.m_iCamMsMax);
-            glm::vec3 l_v3Dir(l_oC.m_v3Eye.x - l_v3Feet.x, 0.0f, l_oC.m_v3Eye.z - l_v3Feet.z);
+            glm::vec3 l_v3Dir(l_v3WideEye.x - l_v3Feet.x, 0.0f, l_v3WideEye.z - l_v3Feet.z);
             const float l_fFar = std::max(0.5f, glm::length(l_v3Dir));
             l_v3Dir /= l_fFar;
             const float l_fA = glm::radians(m_oCs.m_fCamDeg) * l_fP;   // a slow swing to the side while it holds: the depth shows
@@ -208,6 +215,15 @@ void toms::cBattleSystem::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4V
     m_oBView.m_mat4Battle3DViewProj = l_mat4ViewProj;
     m_oBView.m_v4Battle3DDesign = l_v4DesignInDevice;
     m_oBView.m_v2Battle3DDevice = l_v2Device;
+    // His step between the cells is in the stage's own view's pixels: made metres as that view sees them, so he does not
+    // slide over the ground when the camera moves (behind him, a close-up)
+    if (m_oBView.m_fHeroStepPx <= 0.0f || (m_oCs.m_iCamMs <= 0 && m_oCs.m_iSlowMs <= 0 && m_oShots.f_Weight(false) <= 0.0f)) {
+        bool l_bOk = false;
+        float l_fPx = 0.0f;
+        f_Battle3DToDesign(f_Battle3DMark(-1), l_bOk, &l_fPx);
+        m_oBView.m_fHeroStepPx = l_bOk && l_fPx > 1.0f ? l_fPx : 0.0f;
+        m_oBView.m_v3HeroStepRight = glm::normalize(glm::vec3(l_mat4ViewProj[0][0], 0.0f, l_mat4ViewProj[2][0]) + glm::vec3(1e-6f, 0.0f, 0.0f));
+    }
     f_PlaceBattle3DBoxes();
 }
 
@@ -219,7 +235,7 @@ void toms::cBattleSystem::f_PlaceBattle3DBoxes() {
     (void)l_fDw; (void)l_fDh;
     auto l_fnToDesign = [&](const glm::vec3& l_v3P, bool& l_bOk) { return f_Battle3DToDesign(l_v3P, l_bOk); };
     auto l_fnBox = [&](int l_iWho, const glm::vec4& l_v4Shape) {
-        const glm::vec3 l_v3Feet = f_Battle3DMark(l_iWho);
+        const glm::vec3 l_v3Feet = l_iWho < 0 ? f_Battle3DHeroFeet() : f_Battle3DMark(l_iWho);   // (where he stands now)
         // behind the camera or right at it (a low shot near the monster passes the hero): off the screen, not at the
         // layout's place
         if ((m_oBView.m_mat4Battle3DViewProj * glm::vec4(l_v3Feet + glm::vec3(0.0f, f_Battle3DHeight(l_iWho) * 0.5f, 0.0f), 1.0f)).w < 0.6f)
@@ -240,7 +256,7 @@ std::vector<glm::vec4> toms::cBattleSystem::f_Battle3DShadows() const {
     if (!m_oBView.m_jBattle3DStage.is_object()) return l_vOut;
     const bool l_bFocus = f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;   // the first danger's moment: only the monster (as drawn)
     if (!l_bFocus && f_BattleRigReady() && !m_oBView.m_strBattleRigState.empty())
-        l_vOut.push_back(glm::vec4(f_Battle3DHeroFeet(), f_Battle3DHeight(-1) * 0.32f));
+        l_vOut.push_back(glm::vec4(f_HeroGround(), f_Battle3DHeight(-1) * 0.32f * (1.0f - 0.35f * m_oApproach.f_Up())));
     for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size() && l_nI < m_oCs.m_vFoes.size(); l_nI++)
         if (m_oBView.m_vFoeRigs[l_nI].m_upView && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty())
             l_vOut.push_back(glm::vec4(f_Battle3DMark((int)l_nI), f_Battle3DHeight((int)l_nI) * 0.42f));
@@ -277,7 +293,7 @@ void toms::cBattleSystem::f_AddBattle3DFlash(int l_iWho, int l_iDelayMs) {
     sBattle3DFlash l_oF;
     const int l_iAt = l_iWho < 0 ? -1 : std::min(l_iWho, std::max(0, (int)m_oCs.m_vFoes.size() - 1));
     // a little in front of the fighter, at its middle: the light falls on the ground around it and on the stage near it
-    l_oF.m_v3Pos = f_Battle3DMark(l_iAt) + glm::vec3(0.0f, f_Battle3DHeight(l_iAt) * 0.55f, 0.5f);
+    l_oF.m_v3Pos = f_FighterGround(l_iAt) + glm::vec3(0.0f, f_Battle3DHeight(l_iAt) * 0.55f, 0.5f);
     const nlohmann::json l_jC = l_jF.value(l_iAt < 0 ? "onHero" : "onMonster", nlohmann::json());
     l_oF.m_v3Color = l_jC.is_array() && l_jC.size() >= 3 ? glm::vec3(l_jC[0].get<float>(), l_jC[1].get<float>(), l_jC[2].get<float>())
                                                        : (l_iAt < 0 ? glm::vec3(1.0f, 0.45f, 0.35f) : glm::vec3(1.0f, 0.85f, 0.6f));
@@ -452,16 +468,12 @@ void toms::cBattleSystem::f_DrawBattle3DFighter(int l_iWho) {
     }
 }
 
-// The hero's feet: the mark, moved by its step between the cells (m_oBView.m_v2HeroShift, design pixels: made metres where it stands).
-glm::vec3 toms::cBattleSystem::f_Battle3DHeroFeet() const {
+// The hero's own spot: the mark, moved by its step between the cells (m_oBView.m_v2HeroShift, design pixels: made metres by the stage's own view, f_SetBattle3DView).
+glm::vec3 toms::cBattleSystem::f_Battle3DHeroHome() const {
     glm::vec3 l_v3Feet = f_Battle3DMark(-1);
-    if (m_oBView.m_v2HeroShift.x == 0.0f && m_oBView.m_v2HeroShift.y == 0.0f) return l_v3Feet;
-    bool l_bOk = false;
-    float l_fPx = 0.0f;
-    f_Battle3DToDesign(l_v3Feet, l_bOk, &l_fPx);
-    if (!l_bOk || l_fPx <= 1.0f) return l_v3Feet;
+    if (m_oBView.m_fHeroStepPx <= 0.0f) return l_v3Feet;
     // across the screen: the camera's right on the ground; up the screen (y < 0): away from the camera
-    const glm::vec3 l_v3Right = glm::normalize(glm::vec3(m_oBView.m_mat4Battle3DViewProj[0][0], 0.0f, m_oBView.m_mat4Battle3DViewProj[2][0]) + glm::vec3(1e-6f, 0.0f, 0.0f));
+    const glm::vec3& l_v3Right = m_oBView.m_v3HeroStepRight;
     const glm::vec3 l_v3Away(l_v3Right.z, 0.0f, -l_v3Right.x);   // (the camera looks along it: right x up, turned)
-    return l_v3Feet + l_v3Right * (m_oBView.m_v2HeroShift.x / l_fPx) + l_v3Away * (-m_oBView.m_v2HeroShift.y / l_fPx * 2.0f);
+    return l_v3Feet + l_v3Right * (m_oBView.m_v2HeroShift.x / m_oBView.m_fHeroStepPx) + l_v3Away * (-m_oBView.m_v2HeroShift.y / m_oBView.m_fHeroStepPx * 2.0f);
 }

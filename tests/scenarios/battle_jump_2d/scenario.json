@@ -1,0 +1,23 @@
+{
+  "_comment": "With the 3D battle off the picture jumps too (docs/gameplay/41 §4): the daggers' hero slides across the screen to the monster.",
+  "scene": "battle",
+  "battle3d": false,
+  "player": {
+    "equip": [
+      "twin_daggers"
+    ]
+  },
+  "battle": {
+    "enemy": "bat",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 90,
+    "acts": "battle_cmd:0@10,battle_cmd_row:0@14"
+  },
+  "expect": {
+    "heroAt": "atMonster"
+  }
+}

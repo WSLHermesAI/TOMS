@@ -104,14 +104,6 @@ body { z-index: 30; }
 .dot-slot { display: inline-block; }
 .dot { width: 16px; height: 16px; margin-right: 7px; background-color: #7b7b88; border-radius: 8px; }
 .dot.on { background-color: #ffca88; }
-#super-btn  { position: absolute; left: 50%; margin-left: 100px; top: 438px; width: 210px; height: 50px; line-height: 50px;
-              font-size: 21px; color: #2a1d00; text-align: center; background-color: #ffd54a; border-radius: 10px; }
-#super-btn:hover  { background-color: #ffe27a; }
-/* the hero may not attack now (his attack, a monster's, a wait): gray, like a switched-off button */
-#super-btn.off, #super-btn.off:hover { background-color: #6a6a6a; color: #b8b8b8; }
-#active-btn { position: absolute; left: 50%; margin-left: 320px; top: 438px; width: 130px; height: 50px; line-height: 50px;
-              font-size: 17px; color: #ffffff; text-align: center; background-color: #88c2d2; border-radius: 10px; overflow: hidden; }
-#active-btn:hover { background-color: #9ad2e2; }
 #crit { position: absolute; left: 50%; margin-left: -250px; top: 478px; font-size: 16px; color: #ffed94; }
 
 /* the thumbs: GUARD is a button, the attack's panel only says how it is */
@@ -260,8 +252,6 @@ body { z-index: 30; }
 #player-hp-text { left: 50%; margin-left: -70px; top: 712px; font-effect: outline(2px #000000); }
 #super { margin-left: -300px; top: 692px; }
 #super-label { font-effect: outline(2px #000000); }
-#super-btn { margin-left: -300px; top: 636px; width: 200px; height: 44px; line-height: 44px; }
-#active-btn { margin-left: -90px; top: 636px; height: 44px; line-height: 44px; }
 #crit { margin-left: -300px; top: 664px; }
 #chain { margin-left: -70px; top: 652px; }
 #play { margin-left: -250px; width: 500px; top: 560px; }
@@ -328,12 +318,14 @@ body { z-index: 30; }
    (The class is "moment", not "focus": common.rcss .focus is the 80 % black backdrop of the menus, and on the battle's
    body it laid that black over the whole screen; the owner, 2026-11-15) */
 body.moment #title, body.moment #player-hp, body.moment #player-hp-text, body.moment #guard, body.moment #guard-bar, body.moment #attack-state,
-body.moment #super, body.moment #super-btn, body.moment #active-btn, body.moment #tutorial, body.moment .fhp, body.moment .ftext, body.moment .intent, body.moment .tp,
+body.moment #super, body.moment #tutorial, body.moment .fhp, body.moment .ftext, body.moment .intent, body.moment .tp,
 body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, body.moment #clock, body.moment #clock-label { visibility: hidden; }
 /* the new game's tutorial (docs/gameplay/19 B6): its words across the top of the fight, and a gold edge on what they mean */
 #tutorial { position: absolute; left: 50%; margin-left: -400px; width: 800px; top: 10px; padding: 12px 14px; text-align: center;
             font-size: 28px; color: #ffffff; font-effect: outline(2px #000000); background-color: #0a0608e0;
             border-top: 2px #ff4034; border-bottom: 2px #ff4034; }
+/* while he attacks: under the monster, so the target and its HP stay in sight (portrait has room above it) */
+#tutorial.low { top: auto; bottom: 14px; left: 330px; margin-left: 0px; width: 620px; font-size: 24px; }
 #guard.tutmark { border: 4px #ffd860; }
 /* the thumbs (the owner's picture, 2026-11-07): a frame and an icon, the state's colour under them */
 #guard, #attack-state { decorator: image(battle/btn_guard.png); }
@@ -344,9 +336,6 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 #guard .plabel, #attack-state .plabel { padding-left: 54px; }
 #guard .phint, #attack-state .phint { padding-left: 62px; padding-right: 10px; }
 #cell-hint { position: absolute; left: 0; width: 450px; top: -24px; text-align: center; font-size: 16px; color: #f3e0ba; font-effect: outline(2px #000000); }
-/* with or without cells, the ultimate and the active button sit in the right column */
-#super-btn { left: auto; right: 24px; margin-left: 0; top: 452px; width: 190px; }
-#active-btn { left: auto; right: 24px; margin-left: 0; top: 402px; width: 190px; }
 /* one monster: large */
 .foe.n1 { margin-left: -190px; top: 102px; width: 380px; }
 .foe.n1 .fbox { width: 380px; height: 380px; }
@@ -367,8 +356,6 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
     #player-hp { left: 270px; margin-left: 0; top: auto; bottom: 70px; width: 280px; }
     #player-hp-text { left: 270px; margin-left: 0; top: auto; bottom: 38px; }
     #super { left: 24px; margin-left: 0; top: auto; bottom: 8px; }
-    #super-btn { left: 290px; margin-left: 0; top: auto; bottom: 110px; width: 150px; }
-    #active-btn { left: 448px; margin-left: 0; top: auto; bottom: 110px; width: 110px; }
     #crit { left: 24px; margin-left: 0; top: auto; bottom: 36px; }
     #chain { left: 290px; margin-left: 0; top: auto; bottom: 160px; }
     #play { left: 40px; margin-left: 0; width: 688px; top: auto; bottom: 340px; }
@@ -378,8 +365,7 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
     #skill-prompt { top: 560px; }
     #cells { top: 612px; margin-left: -225px; }
     #tutorial { margin-left: -360px; width: 720px; font-size: 26px; }
-    #super-btn { left: 270px; right: auto; top: auto; bottom: 110px; width: 150px; }
-    #active-btn { left: 428px; right: auto; top: auto; bottom: 110px; width: 110px; }
+    #tutorial.low { left: 50%; top: 10px; bottom: auto; margin-left: -360px; width: 720px; font-size: 26px; }
     .foe.n1 { margin-left: -190px; top: 110px; }
     #banner { top: 440px; }
     .panel { top: auto; width: 170px; }
@@ -507,23 +493,10 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 .tp.mdot.now { background-color: #ffe066; }
 .tp.mtime  { background-color: #ff7a3a; }
 
-/* ---- the magic (docs/gameplay/33): the MP under the hero's HP, the Magic button over the ultimate's, the spellbook ---- */
+/* ---- the magic (docs/gameplay/33): the MP under the hero's HP, and the lists of the command menu ---- */
 .fill-bar.mp { background-color: #7fb4ff; }
 #player-mp { left: 24px; margin-left: 0; top: 756px; width: 300px; height: 8px; }
 #player-mp-text { left: 210px; margin-left: 0; top: 700px; font-size: 18px; color: #bcd6ff; font-effect: outline(2px #000000); }
-#magic-btn { position: absolute; left: auto; right: 24px; top: 352px; width: 190px; height: 44px; line-height: 44px;
-             font-size: 20px; color: #ffffff; text-align: center; background-color: #5a74d8; border-radius: 10px; }
-#magic-btn:hover, #magic-btn.open { background-color: #7a90ea; }
-#magic-btn.off, #magic-btn.off:hover { background-color: #6a6a6a; color: #b8b8b8; }
-#magic-book { position: absolute; left: 50%; margin-left: -260px; top: 120px; width: 520px; padding: 16px 20px 20px 20px; z-index: 7;
-              background-color: #0c1028f0; border: 3px #7fb4ff; border-radius: 14px; }
-/* the skill picker (Q37): its button over the Magic button, its list as the spellbook, gold */
-#skill-btn { position: absolute; left: auto; right: 24px; top: 302px; width: 190px; height: 44px; line-height: 44px;
-             font-size: 20px; color: #2a1a00; text-align: center; background-color: #e8b84a; border-radius: 10px; }
-#skill-btn:hover, #skill-btn.open { background-color: #ffd36a; }
-#skill-btn.off, #skill-btn.off:hover { background-color: #6a6a6a; color: #b8b8b8; }
-#skill-book { position: absolute; left: 50%; margin-left: -260px; top: 120px; width: 520px; padding: 16px 20px 20px 20px; z-index: 7;
-              background-color: #1c1406f0; border: 3px #ffd36a; border-radius: 14px; }
 .mb-title { font-size: 28px; color: #e6eeff; text-align: center; }
 .mb-hint { margin-top: 4px; font-size: 18px; color: #9fc0ff; text-align: center; }
 .mb-row { display: block; margin-top: 10px; height: 52px; line-height: 52px; padding: 0 16px; background-color: #26306a;
@@ -535,12 +508,30 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 .mb-back { display: block; margin-top: 14px; height: 44px; line-height: 44px; text-align: center; background-color: #4a4f66;
            border-radius: 10px; font-size: 21px; color: #ffffff; }
 .mb-back:hover { background-color: #5e6480; }
-body.moment #magic-btn, body.moment #skill-btn, body.moment #player-mp, body.moment #player-mp-text { visibility: hidden; }
+body.moment #player-mp, body.moment #player-mp-text { visibility: hidden; }
 @media (orientation: portrait) {
     #player-mp { left: 270px; top: auto; bottom: 60px; width: 280px; }
     #player-mp-text { left: 440px; top: auto; bottom: 38px; }
-    #magic-btn { left: 270px; right: auto; top: auto; bottom: 160px; width: 150px; }
-    #magic-book { top: 260px; }
-    #skill-btn { left: 428px; right: auto; top: auto; bottom: 160px; width: 130px; }
-    #skill-book { top: 260px; }
+}
+
+/* ---- the command menu (docs/gameplay/41): the four commands in the thumbs' column, the open list at their left ---- */
+#cmd-menu { position: absolute; right: 24px; bottom: 20px; width: 190px; z-index: 7; }
+.cmd-btn { display: block; margin-top: 8px; height: 62px; line-height: 62px; text-align: center; font-size: 27px; color: #ffffff;
+           background-color: #17305cf0; border: 3px #5a86d8; border-radius: 12px; font-effect: outline(2px #00000080); }
+.cmd-btn:hover, .cmd-btn.on { background-color: #2d5aa8; border-color: #ffd860; }
+.cmd-btn.off, .cmd-btn.off:hover { background-color: #3a3c46e0; border-color: #5a5c68; color: #94969f; }
+.cmd-btn.off.on { border-color: #b8a468; }
+#cmd-list { position: absolute; right: 236px; bottom: 20px; width: 400px; padding: 14px 16px 16px 16px; z-index: 7;
+            background-color: #0c1028f0; border: 3px #7fb4ff; border-radius: 14px; }
+#cmd-list.pick { width: 320px; }
+.mb-row.on { background-color: #3a48a0; }
+.mb-row.off.on { background-color: #3c3f50; }
+.fpick { position: absolute; border: 3px #00000000; border-radius: 18px; }
+.fpick.pick { border-color: #ffffff70; }
+.fpick.pick:hover, .fpick.pick.on { border-color: #ffd860; background-color: #ffd86028; }
+.popup.heal { font-size: 34px; color: #8ff0a4; font-effect: outline(2px #0a3014); }
+body.moment #cmd-menu, body.moment #cmd-list, body.moment .fpick { visibility: hidden; }
+@media (orientation: portrait) {
+    #cmd-menu { right: 16px; bottom: 24px; width: 170px; }
+    #cmd-list { right: 202px; bottom: 112px; width: 380px; }   /* over his HP bar: a potion is picked by it */
 }

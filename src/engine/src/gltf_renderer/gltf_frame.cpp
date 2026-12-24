@@ -123,25 +123,27 @@ void cGltfRenderer::sImpl::f_SetShadowViews(const sShadowPlan& l_oPlan) {
     }
 }
 
-// On the screen, or into the smaller picture (sFrame::m_uTargetW), stretched onto it after.
+// On the screen, or into a picture of its own (smaller: sFrame::m_uTargetW; smooth edges: m_iEdgeSamples), put onto it after.
 int cGltfRenderer::sImpl::f_SetColourViews(uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uClearRgba) {
     const bgfx::Caps* l_pCaps = bgfx::getCaps();
     int l_iDraws = 0;
-    const bool l_bSmaller = m_oFrame.m_uTargetW > 0 && m_oFrame.m_uTargetH > 0 && (m_oFrame.m_uTargetW < l_uWidth || m_oFrame.m_uTargetH < l_uHeight) &&
-                            bgfx::isValid(m_oCopy) && f_EnsureTarget(m_oFrame.m_uTargetW, m_oFrame.m_uTargetH, !m_oFrame.m_bSrgbOut);
-    if (!l_bSmaller && bgfx::isValid(m_oTargetFb)) f_ReleaseTarget();   // (back to full size: its memory freed)
-    m_uDrawW = l_bSmaller ? m_oFrame.m_uTargetW : l_uWidth;
-    m_uDrawH = l_bSmaller ? m_oFrame.m_uTargetH : l_uHeight;
+    const bool l_bSmaller = m_oFrame.m_uTargetW > 0 && m_oFrame.m_uTargetH > 0 && (m_oFrame.m_uTargetW < l_uWidth || m_oFrame.m_uTargetH < l_uHeight);
+    const uint32_t l_uW = l_bSmaller ? m_oFrame.m_uTargetW : l_uWidth, l_uH = l_bSmaller ? m_oFrame.m_uTargetH : l_uHeight;
+    const bool l_bPicture = (l_bSmaller || m_oFrame.m_iEdgeSamples >= 2) && bgfx::isValid(m_oCopy) &&   // smooth edges need it too
+                            f_EnsureTarget(l_uW, l_uH, !m_oFrame.m_bSrgbOut, m_oFrame.m_iEdgeSamples);
+    if (!l_bPicture && bgfx::isValid(m_oTargetFb)) f_ReleaseTarget();   // (straight to the screen again: its memory freed)
+    m_uDrawW = l_bPicture ? l_uW : l_uWidth;
+    m_uDrawH = l_bPicture ? l_uH : l_uHeight;
     bgfx::setViewClear(m_u16View, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, l_uClearRgba, 1.0f, 0);
     bgfx::setViewClear(uint16_t(m_u16View + 1), BGFX_CLEAR_NONE);
     for (uint16_t l_u16V : {m_u16View, uint16_t(m_u16View + 1)}) {
-        bgfx::setViewFrameBuffer(l_u16V, l_bSmaller ? m_oTargetFb : bgfx::FrameBufferHandle BGFX_INVALID_HANDLE);
+        bgfx::setViewFrameBuffer(l_u16V, l_bPicture ? m_oTargetFb : bgfx::FrameBufferHandle BGFX_INVALID_HANDLE);
         bgfx::setViewRect(l_u16V, 0, 0, (uint16_t)m_uDrawW, (uint16_t)m_uDrawH);
         bgfx::setViewTransform(l_u16V, glm::value_ptr(m_oFrame.m_mat4View), glm::value_ptr(m_oFrame.m_mat4Proj));
     }
     bgfx::setViewMode(uint16_t(m_u16View + 1), bgfx::ViewMode::DepthDescending);   // blended: far to near
     bgfx::touch(m_u16View);
-    if (l_bSmaller && bgfx::getAvailTransientVertexBuffer(6, m_oCopyLay) >= 6) {
+    if (l_bPicture && bgfx::getAvailTransientVertexBuffer(6, m_oCopyLay) >= 6) {
         // The stretch: the last view (after the blended one), the whole screen, the picture drawn over it (no blending),
         // read smoothly. A bottom-left-origin backend (OpenGL) stored it upside down.
         const uint16_t l_u16Copy = uint16_t(m_u16View + 2);

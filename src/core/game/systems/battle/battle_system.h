@@ -4,6 +4,9 @@
 // battle data, the player and the progress object; it tells the game what happened on the bus.
 #pragma once
 
+#include "battle_commands.h"   // toms::cBattleCommands: the command menu
+#include "battle_shots.h"
+#include "hero_approach.h"      // toms::cBattleShots: the camera behind the hero while he shoots
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 #include "damage_formula.h"   // the hit pipeline (docs/gameplay/32 §9.4)
 
@@ -92,28 +95,25 @@ public:
     // Auto-play (docs/gameplay/34 §3; auto_pilot.h; battle_system_auto.cpp): what a player would see of the fight, and its
     // commands, each done right or wrong as the pilot rolled it, through the game's own rules (the damage, the beat, the guard)
     void f_AutoView(toms::sAutoBattle& l_oB) const;
+    void f_AutoCommand(toms::eAutoBattleDo l_eDo, const std::string& l_strId, int l_iFoe);   // a row of the command menu
     void f_AutoAttack(bool l_bOk);      // the attack's play: all its points, or a third
     void f_AutoAnswer(bool l_bOk);      // a monster's attack beat
     void f_AutoSkillPlay(bool l_bOk);   // a move's play (the hero's, or the answer to a monster's special guard)
-    // The magic (docs/gameplay/33; battle_system_magic.cpp): the Magic button opens the spellbook (the fight waits while it
-    // is open), an element, then a spell learned with the MP for it: its sign is drawn (a special move), then it lands.
-    bool f_MagicShown() const;      // the button: any spell learned
-    bool f_MagicUsable() const;     // ...not gray: the hero free to act (as the ultimate, without its gauge)
-    void f_MagicOpen();
-    void f_MagicClose();
-    void f_MagicPickElement(const std::string& l_strElement);   // "": back to the elements
+    // The command menu (docs/gameplay/41; battle_commands.h; battle_system_commands.cpp): the hero chooses Attack, Defend, Magic
+    // or Item when he is ready; the monsters' bars fill meanwhile, but none attacks before his command is finished.
+    void f_SetUpCommands();
+    toms::cBattleCommands& f_Commands() { return m_oCommands; }
+    const toms::cBattleCommands& f_Commands() const { return m_oCommands; }
+    bool f_ShotShown() const;           // the camera is behind the hero, his targets in the middle of the picture
+    bool f_HeroAtFoe() const;           // a close weapon's jump (docs/gameplay/41 §4; battle_system_approach.cpp): he stands in front of the monster
+    bool f_HeroAtHome() const;
+    bool f_ShotOver() const { return m_oShots.f_Weight(false) <= 0.0f; }
+    void f_StepCommands(int l_iDtMs);   // each frame of the fight: the menu opens when he is ready
+    // The magic (docs/gameplay/33; battle_system_magic.cpp): a spell learned, with the MP for it: its sign is drawn (a special
+    // move), then it lands.
+    bool f_MagicShown() const;      // any spell learned
     bool f_MagicCast(const std::string& l_strSpellId);           // false: not learned, not enough MP or not now
     void f_StepPoison(int l_iDtMs);  // the poison ticks, the monsters' and the hero's (the fight's own time)
-    // The skill picker (Q37; skill_picker.h; battle_system_skill_pick.cpp): the Skills button opens the moves of the weapon
-    // held; one picked is used as the ultimate is (the super gauge full). While it is open no monster attacks, but their
-    // power bars fill on (f_StepSkillPick).
-    std::vector<const toms::sSpecialMove*> f_SkillPickMoves() const;
-    bool f_SkillPickShown() const;   // the button: the weapon has a move
-    bool f_SkillPickUsable() const;  // ...not gray: the hero free to act (as the spellbook)
-    void f_SkillPickOpen();
-    void f_SkillPickClose();
-    bool f_SkillPickUse(int l_iRow); // false: no such row, the gauge not full, or not now
-    void f_StepSkillPick(int l_iDtMs);   // a frame with the picker open: the monsters' bars fill, none fires
     // The pointer over the battle (design pixels; 0 down, 1 held, 2 up), every frame: the weapon's own play
     // (touch_play.h) reads it. The session leaves out a press that lands on a button (battle.rml .btn).
     void f_BattlePointer(int l_iPhase, float l_fX, float l_fY);
@@ -296,7 +296,10 @@ public:
     void f_FollowActorFx(toms::sFxPlace& l_oP, int l_iWho) const;
     void f_DrawWorldFx(toms::fx::cEffectInstance& l_oFx, const toms::sFxPlace& l_oP);
     bool f_ActorOnScreen(int l_iWho, bool l_bWeapon, glm::vec2& l_v2Out) const;
-    glm::vec3 f_Battle3DHeroFeet() const;
+    glm::vec3 f_Battle3DHeroFeet() const;   // where he is, in the air too
+    glm::vec3 f_Battle3DHeroHome() const;   // his own spot, with his step between the cells
+    glm::vec3 f_HeroGround() const;         // the ground under him
+    glm::vec3 f_FighterGround(int l_iWho) const;
     // A stage point in design pixels (ok = in front of the camera); pxPerMetre: how big a metre is there.
     glm::vec2 f_Battle3DToDesign(const glm::vec3& l_v3P, bool& l_bOk, float* l_pPxPerMetre = nullptr) const;
     void f_AddBattle3DFlash(int l_iWho, int l_iDelayMs);
@@ -449,6 +452,46 @@ public:
     void f_TutorialEvent(const std::string& l_strType, int l_iWho, const std::string& l_strDetail);
 
 private:
+    bool f_HeroReady() const;
+    bool f_ActionOn() const;
+    void f_EndTurn();                       // the hero's command is finished: he recovers, the monsters may attack
+    std::string f_GaugeWhy() const;         // "" when the ultimate's gauge is full
+    std::vector<std::string> f_BattleItems() const;
+    void f_AutoMenuView(toms::sAutoBattle& l_oB) const;      // auto-play: what the open menu offers
+    std::vector<toms::sCommandRow> f_CommandRows(toms::eCommandPage l_ePage, const std::string& l_strElement) const;
+    std::vector<toms::sCommandRow> f_MainRows() const;
+    std::vector<toms::sCommandRow> f_AttackRows() const;
+    std::vector<toms::sCommandRow> f_ElementRows() const;
+    std::vector<toms::sCommandRow> f_SpellRows(const std::string& l_strElement) const;
+    std::vector<toms::sCommandRow> f_ItemRows() const;
+    void f_OnCommandEvent(const toms::sCommandEvent& l_oE);
+    void f_DoCommand(const toms::sCommandChoice& l_oC);      // at once, or as soon as the camera is behind him
+    void f_RunCommand(const toms::sCommandChoice& l_oC);
+    bool f_MayAct() const { return m_oCommands.f_Choosing() || m_bCommandStarts; }
+    bool f_ShotFor(const toms::sCommandChoice& l_oC, std::vector<int>& l_vTargets) const;   // he shoots: the monsters it looks at
+    void f_SetUpApproach();
+    bool f_JumpsIn() const;                                  // the weapon worn is a close one
+    bool f_ApproachFor(const toms::sCommandChoice& l_oC) const;
+    void f_StartApproach();
+    bool f_SkillJumpsIn(int l_iDtMs);                        // true: his move waits for the jump
+    void f_StepApproach(int l_iDtMs);
+    void f_JumpDust();
+    glm::vec3 f_ApproachSpot(int l_iPlace) const;            // in front of this monster (-1: his own spot)
+    glm::vec2 f_HeroAwayPx() const;
+    std::string f_JumpClip() const;
+    bool f_FoesHeld() const { return m_oCommands.f_HoldsFoes() || m_oApproach.f_On(); }   // no monster attacks before he is back
+    const toms::sSpecialMove* f_UltimateMove() const;        // the move the weapon's ultimate is; null: a harder play
+    void f_StepShots(int l_iDtMs);                           // each frame, the fight waiting or not
+    void f_ApplyShot(sBattle3DCamera& l_oC, const glm::vec2& l_v2Tan, const glm::vec3& l_v3Sway) const;
+    void f_UseBattleItem(const std::string& l_strId);
+    void f_StartDefend();
+    float f_DefendValue(const char* l_pszField, float l_fDefault) const;   // battle.json "commands" "defend"; 1 when not defending
+
+    toms::cBattleCommands m_oCommands;
+    toms::cBattleShots m_oShots;
+    toms::cHeroApproach m_oApproach;
+    toms::sCommandChoice m_oWaiting;          // chosen, waiting for the camera (m_bWaiting)
+    bool m_bWaiting = false, m_bCommandStarts = false;
     toms::cDamageFormula m_oDamage;           // its rules: battle.json "damageFormula", read as each fight starts
     std::mt19937 m_oDamageRng{20261208u};     // the dodges, crits and spreads (fixed in scenario runs, as the plays')
     bool m_bNoVisuals = false;                // f_SetNoVisuals

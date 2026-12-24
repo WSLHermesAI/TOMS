@@ -18,6 +18,7 @@
  },
  "monsters": {
   "thicketoad": "thicketoad",
+  "capling": "mon_capling", "mittenpip": "mon_mittenpip", "bonekit": "mon_bonekit",
   "gearjaw": "boss_gearjaw", "rustjaw_warden": "boss_gearjaw",
   "thornveil": "boss_thornveil",
   "hexwhisker": "boss_hexwhisker_armed", "masked_cutpurse": "boss_hexwhisker",
@@ -69,9 +70,12 @@
   },
   "hero_bow": {
    "base": "hero",
+   "rim": 0.6,
+   "soft": 0.7,
    "clips": "actors3d/hero_bow_clips.glb",
    "fxAt": "weapon",
-   "attach": [{"name": "weapon", "model": "actors3d/weapon_bow.glb", "clips": "actors3d/weapon_bow_clips.glb", "bone": "hand_l"}],
+   "attach": [{"name": "weapon", "model": "actors3d/weapon_bow.glb", "clips": "actors3d/weapon_bow_clips.glb", "bone": "hand_l", "turn": [0, 180, 0]}],
+   "loops": ["idle", "walk", "run"],
    "hitMs": {"attack": 280, "attack_big": 1040},
    "events": {
     "charge": [{"ms": 200, "do": "nock"}],
@@ -86,6 +90,9 @@
   "hero_bow_walk": {"base": "hero_bow", "model": "actors3d/hero_walk.glb", "blendMs": 140},
   "thicketoad": {
    "model": "actors3d/thicketoad.glb",
+   "smooth": 1,
+   "rim": 0.6,
+   "soft": 0.7,
    "clips": "actors3d/thicketoad_clips.glb",
    "fxAt": "aim",
    "blendMs": 120,
@@ -136,6 +143,30 @@
   "boss_bell_warden": {"base": "boss", "model": "actors3d/boss_bell_warden.glb", "scale": 0.500},
   "boss_inner_qingxiao": {"base": "boss", "model": "actors3d/boss_inner_qingxiao.glb", "scale": 0.621},
   "boss_hivebear": {"base": "boss", "model": "actors3d/boss_hivebear.glb", "scale": 0.502},
+  "mon_capling": {
+   "base": "boss",
+   "model": "actors3d/mon_capling.glb",
+   "smooth": 2,
+   "rim": 0.6,
+   "soft": 0.7,
+   "scale": 0.339
+  },
+  "mon_mittenpip": {
+   "base": "boss",
+   "model": "actors3d/mon_mittenpip.glb",
+   "smooth": 2,
+   "rim": 0.6,
+   "soft": 0.7,
+   "scale": 0.346
+  },
+  "mon_bonekit": {
+   "base": "boss",
+   "model": "actors3d/mon_bonekit.glb",
+   "smooth": 2,
+   "rim": 0.6,
+   "soft": 0.7,
+   "scale": 0.359
+  },
   "folk": {
    "model": "actors3d/folk_village_boy.glb",
    "clips": "actors3d/folk_clips.glb",

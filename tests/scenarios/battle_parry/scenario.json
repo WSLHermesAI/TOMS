@@ -7,6 +7,7 @@
     ]
   },
   "battle": {
+    "command": "wait",
     "enemy": "golem",
     "hp": 9999,
     "atk_interval_ms": 800,

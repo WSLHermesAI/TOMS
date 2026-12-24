@@ -12,7 +12,7 @@
   ],
   "profile": "average_70",
   "story": { "hours": 3.0 },
-  "level": { "end": 50, "power": 0.75, "floors": 70, "band": 2 },
+  "level": { "end": 43, "power": 0.68, "floors": 70, "band": 2 },
   "floors": [],
   "monsters": { "maxAttacks": 8, "maxBossAttacks": 30, "maxHpShare": 0.6, "maxBossHpShare": 0.85 },
   "deaths": { "average_70": 0, "skilled_80": 0, "expert_90": 0, "master_100": 0 }

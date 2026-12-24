@@ -169,7 +169,7 @@ hands over two slime gels.
 | **Q254** Day and evening in the town? | always day | Later, after the look of the people is decided | **yours**: later |
 | **Q255** What makes the town grow? | the number of rescued people (4, 10) | Keep it now. Move to the three values of doc 36 §5.2 (population, trade, civilization) when those are built | **yours**: kept |
 | **Q256** Do the other 18 people become 3D too? | the three stay a trial, the others painted | Yes, if you like the three: about 5 minutes of computing each, and no new animation | **only the first two rescued** (2026-12-24): Tobi and the blacksmith are 3D, everybody else is painted, to see both walk in the same town. The baker's and Mira's models stay in the project; `"actor"` in `town_people.json` brings them back |
-| **Q258** After seeing both walk: are the town's people 2D or 3D? | Tobi and the blacksmith 3D, everybody else painted | All in 3D: beside the 3D hero the painted ones look flat and always face the camera | |
+| **Q258** After seeing both walk: are the town's people 2D or 3D? | Tobi and the blacksmith 3D, everybody else painted | All in 3D: beside the 3D hero the painted ones look flat and always face the camera | **All in 3D** (the owner, 2026-12-24) |
 
 ### 2D and 3D side by side (Q256, Q258)
 

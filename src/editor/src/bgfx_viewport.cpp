@@ -64,7 +64,8 @@ bool cBgfxViewport::f_RestartGame(const QString& l_oStage) {
     l_oOpts.m_strAssetDir = cGameSession::f_DefaultAssetDir();
     l_oOpts.m_strStartStage = l_oStage.toStdString();
     l_oOpts.m_bHotReload = true;   // art, clips and effects saved in the tools show up in the running game
-    if (m_bReplayMode) { l_oOpts.m_uDesignW = m_uReplayW; l_oOpts.m_uDesignH = m_uReplayH; l_oOpts.m_bBattle3D = false; }
+    l_oOpts.m_bBattle3D = l_oOpts.m_bActors3D = true;   // the battle as the game itself shows it: its 3D stage, its 3D fighters
+    if (m_bReplayMode) { l_oOpts.m_bActors3D = false; l_oOpts.m_uDesignW = m_uReplayW; l_oOpts.m_uDesignH = m_uReplayH; l_oOpts.m_bBattle3D = false; }
     std::string l_strErr;
     if (!m_oSession.f_Start(l_oOpts, l_strErr)) {
         m_oTimer.stop();

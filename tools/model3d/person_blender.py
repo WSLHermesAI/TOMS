@@ -96,11 +96,13 @@ def complete(arm):
         chain = limb(first, 9)
         fingers = next((i for i, b in enumerate(chain) if len(b.children) > 1), None)
         before = fingers if fingers is not None else min(3, len(chain) - 1)   # the bones before the hand
-        if before == 2:
+        if before == 1:   # a flipper: no elbow
+            new.append(('more_elbow_' + side, place[first.name].lerp(place[chain[1].name], 0.5), first.name, [chain[1].name]))
+        if before in (1, 2):
             at = place[first.name].copy()
             at.x *= 0.35
             new.append(('more_collar_' + side, at, spine[-1].name, [first.name]))
-        assert before in (2, 3), (first.name, before)
+        assert before in (1, 2, 3), (first.name, before)
     if not new:
         return
     only(arm)
@@ -168,13 +170,15 @@ def keep_only(arm, skin, found):
                 group.name = new
 
 
-def solid(skin, name, low, high, side=9.0, top=9.0):
+def solid(skin, name, low, high, side=9.0, top=9.0, front=None):
     """A big head, a helmet or a stove round the body moves as one piece: from `low` to `high` (model heights) the skin goes over to that
-    bone alone. Not what is farther out than `side`, shoulder plates and arms for example, or above `top`."""
+    bone alone. Not what is farther out than `side`, shoulder plates and arms for example, or above `top`. `front`: only what is that far
+    in front of the body."""
     mine = skin.vertex_groups.get(name) or skin.vertex_groups.new(name=name)
     part = lambda t: min(1.0, max(0.0, t))
     for v in skin.data.vertices:
         t = part((v.co.z - low) / (high - low)) * part(1 - (abs(v.co.x) - side) / 0.04) * part(1 - (v.co.z - top) / 0.04)
+        t *= 1.0 if front is None else part((-v.co.y - front) / 0.06 + 1)
         if t <= 0:
             continue
         have = [(g.group, g.weight) for g in v.groups]
@@ -294,6 +298,8 @@ if S.get('body'):
     solid(skin, NAMES['spine'][-1], *S['body'])
 if S.get('head'):
     solid(skin, NAMES['head'], *S['head'])
+if S.get('chin'):   # a chin lower than the shoulders: it must not follow the arms
+    solid(skin, NAMES['head'], *S['chin'][:2], front=S['chin'][2])
 place = pose_as(arm, skin, hero, S.get('arms_out', 0))
 tall = take_skeleton(arm, skin, hero, place)
 if S.get('apron'):

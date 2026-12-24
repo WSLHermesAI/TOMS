@@ -8,7 +8,7 @@ namespace {
 // Settings > Graphics: each option's name under "graphics", in toms::gfx::Option's order.
 constexpr const char* g_arrGfxKeys[toms::gfx::g_iCount] = {
     toms::field::g_pszRes3d, toms::field::g_pszLighting, toms::field::g_pszStairLights,
-    toms::field::g_pszFrameRate, toms::field::g_pszFog, toms::field::g_pszShadows};
+    toms::field::g_pszFrameRate, toms::field::g_pszFog, toms::field::g_pszShadows, toms::field::g_pszSmoothEdges};
 }  // namespace
 
 const char* f_GfxKey(int l_iOption) { return l_iOption >= 0 && l_iOption < toms::gfx::g_iCount ? g_arrGfxKeys[l_iOption] : ""; }

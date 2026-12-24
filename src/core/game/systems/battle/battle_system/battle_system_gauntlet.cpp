@@ -67,6 +67,7 @@ void toms::cBattleSystem::f_DismissVictory() {
     m_oCs.m_strLog.clear();
     if (!m_oGauntlet.m_bOn) return;
     if (m_oGauntlet.m_iStep + 1 >= (int)m_oGauntlet.m_vSteps.size()) { f_EndGauntlet(); return; }
+    m_oBView.m_v3HeroCarry = f_HeroGround() - f_Battle3DHeroHome();   // (before the next fight: he runs from where he stands)
     m_oGauntlet.m_iStep++;
     const nlohmann::json l_jG = m_oTuning.m_jBattleJson.value(toms::field::g_pszGauntlet, nlohmann::json::object());
     m_oBView.m_v3TravelFrom = m_oBView.m_v3BattleTravel;

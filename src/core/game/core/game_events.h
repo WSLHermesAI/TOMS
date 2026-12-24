@@ -22,6 +22,9 @@ struct sProgressChanged {};
 // A line at the top of the screen for a few seconds ("Level up! 5", "Skill unlocked: ...").
 struct sNotify { std::string m_strText; };
 
+// The short toast, a moment on the screen: what the player just tried cannot be done, and what is missing.
+struct sToast { std::string m_strText; int m_iMs = 1800; };
+
 // Important news: a dialog the player closes with OK (announce.h), its line under its title ("Received", "Hint", ...);
 // lines with the same title at once join one dialog.
 struct sAnnounce { std::string m_strTitle, m_strLine; };

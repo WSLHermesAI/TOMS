@@ -8,6 +8,7 @@
     "hp": 1
   },
   "battle": {
+    "command": "wait",
     "enemy": "slime",
     "hp": 9999,
     "atk_interval_ms": 500,

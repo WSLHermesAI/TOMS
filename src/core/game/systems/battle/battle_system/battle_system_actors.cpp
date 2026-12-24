@@ -90,6 +90,7 @@ void toms::cBattleSystem::f_StandActor(int l_iWho, toms::cActor3D& l_oA) const {
     const glm::vec3 l_v3To = l_iWho < 0 ? f_Battle3DMark(l_iTarget) : f_Battle3DHeroFeet();
     const float l_fYaw = std::atan2(l_v3To.x - l_v3Feet.x, l_v3To.z - l_v3Feet.z);
     const float l_fTall = f_Battle3DHeight(l_iWho);
+    if (l_iWho < 0) l_oA.f_LimitStep(m_oApproach.f_On() ? m_oApproach.f_Rules().m_fStepM : 100.0f);   // (he is at the monster already)
     l_oA.f_Stand(l_v3Feet, l_fYaw, l_fTall);
     glm::vec3 l_v3Aim = l_v3To + glm::vec3(0.0f, f_Battle3DHeight(l_iWho < 0 ? l_iTarget : -1) * 0.55f, 0.0f);
     if (const toms::cActor3D* l_pOther = f_ActorOf(l_iWho < 0 ? l_iTarget : -1)) {

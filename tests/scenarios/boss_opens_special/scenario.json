@@ -6,6 +6,7 @@
     "hp": 99999
   },
   "battle": {
+    "command": "wait",
     "enemy": "hivebear",
     "play": "weapon"
   },

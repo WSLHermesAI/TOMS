@@ -43,7 +43,7 @@ void f_TestBook(const nlohmann::json& l_jFile, cActorBook& l_oBook) {
     l_oBow.m_oShot.m_iFlightMs = 333;
     l_oEdit.f_Set(l_oBow);
     const nlohmann::json& l_jBow = l_oEdit.f_Json()["actors"]["hero_bow"];   // name-ok
-    CHECK(l_jBow["shot"]["flightMs"] == 333 && !l_jBow.contains("model") && !l_jBow.contains("loops"), "only what differs from the base is written");   // name-ok
+    CHECK(l_jBow["shot"]["flightMs"] == 333 && !l_jBow.contains("model") && !l_jBow.contains("aliases"), "only what differs from the base is written");   // name-ok
     CHECK(l_oEdit.f_Find("hero_bow_walk")->m_oShot.m_iFlightMs == 333, "the actors made from it change with it");   // name-ok
     CHECK(l_oEdit.f_Json()["actors"]["hero_sword"] == l_jFile["actors"]["hero_sword"], "the others stay");   // name-ok
     cActorBook l_oBad;
@@ -127,6 +127,16 @@ void f_TestShot(const cActorBook& l_oBook, toms::cActorModels& l_oModels) {
     CHECK(l_upA->f_ShotReady(), "at 50 ms it is on the string");
     l_upA->f_Seek(150.0f);
     CHECK(!l_upA->f_ShotReady() && l_upA->f_ShotsFlying() == 0, "at 150 ms it is not");
+    // the owner, 2026-12-24: the string is on his side of the bow, so the arrow points at the enemy; the pull plays once and holds
+    for (const char* l_pszClip : {toms::state::g_pszIdle, toms::state::g_pszCharge}) {
+        CHECK(l_upA->f_Play(l_pszClip, true), std::string("no clip ") + l_pszClip);
+        for (int l_iT = 0; l_iT < 5000; l_iT += 10) l_upA->f_Update(10.0f);
+        glm::vec3 l_v3String(0.0f), l_v3Bow(0.0f);
+        l_upA->f_Point(l_oD.m_oShot.m_strOn, glm::vec3(0.0f), l_v3String);
+        l_upA->f_Point(l_oD.m_oShot.m_strToward, glm::vec3(0.0f), l_v3Bow);
+        CHECK(l_v3Bow.z > l_v3String.z + 0.02f, std::string(l_pszClip) + ": the bow is in front of its string (" + std::to_string(l_v3Bow.z - l_v3String.z) + " m)");
+    }
+    CHECK(l_upA->f_Finished() && l_upA->f_ShotReady(), "5 s after the pull began it is still held, the arrow on the string");
 }
 
 void f_TestStep(const cActorBook& l_oBook, toms::cActorModels& l_oModels) {

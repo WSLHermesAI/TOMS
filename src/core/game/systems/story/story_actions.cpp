@@ -81,7 +81,7 @@ std::vector<std::string> f_CheckActions(const nlohmann::json& l_jActions, const 
             const char* l_pszField = l_strType == toms::story_action::g_pszAddStat ? toms::field::g_pszDelta : toms::field::g_pszValue;
             if (!l_jA.contains(l_pszField) || !l_jA[l_pszField].is_number_integer()) l_fnBad(l_strType + ": '" + l_pszField + "' must be a whole number");
         } else if (l_strType == toms::story_action::g_pszGive || l_strType == toms::story_action::g_pszTake) {
-            l_fnKnown(l_oCat.m_setItems, f_Str(l_jA, toms::field::g_pszItemId), "item");
+            l_fnKnown(l_oCat.m_setItems, f_Str(l_jA, toms::field::g_pszItemId), "item");   // name-ok (a word of the log)
             if (l_jA.contains(toms::field::g_pszCount) && !(l_jA[toms::field::g_pszCount].is_number_integer() && l_jA[toms::field::g_pszCount].get<int>() >= 1)) l_fnBad(l_strType + ": count must be 1 or more");
         } else if (l_strType == toms::story_action::g_pszSetVar || l_strType == toms::story_action::g_pszAddVar) {
             l_fnKnown(l_oCat.m_setVars, f_Str(l_jA, toms::field::g_pszVar), "variable");

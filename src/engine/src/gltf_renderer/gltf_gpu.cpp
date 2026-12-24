@@ -1,6 +1,8 @@
 // gltf_gpu.cpp -- what cGltfRenderer puts on the GPU: a model's vertices and textures, a crowd's animation, the fog's map.
 #include "gltf_renderer_parts.h"
 
+#include "gltf/mesh_refine.h"
+
 #include <cstdio>
 #include <cstring>
 
@@ -103,7 +105,7 @@ const gltf::sMaterial& f_DefaultMaterial() {
     return l_oDefault;
 }
 
-std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sModel& l_oModel) {
+std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sModel& l_oModel, int l_iSmooth) {
     auto l_spGpu = std::make_shared<sGpuModel>();
     l_spGpu->m_pModel = &l_oModel;
     for (size_t l_nI = 0; l_nI < l_oModel.m_vTextures.size(); l_nI++) {
@@ -112,8 +114,12 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
                                                                                    : bgfx::TextureHandle BGFX_INVALID_HANDLE);
     }
     l_spGpu->m_vMeshes.resize(l_oModel.m_vMeshes.size());
+    const gltf::cMeshRefine l_oRefine(l_iSmooth);
     for (size_t l_nM = 0; l_nM < l_oModel.m_vMeshes.size(); l_nM++)
-        for (const gltf::sPrimitive& l_oP : l_oModel.m_vMeshes[l_nM].m_vPrimitives) {
+        for (const gltf::sPrimitive& l_oFile : l_oModel.m_vMeshes[l_nM].m_vPrimitives) {
+            gltf::sPrimitive l_oRound;   // (what is drawn: the rounder copy; the rest is still the file's)
+            if (l_iSmooth > 0) l_oRound = l_oRefine.f_Run(l_oFile);
+            const gltf::sPrimitive& l_oP = l_iSmooth > 0 ? l_oRound : l_oFile;
             sGpuModel::sPrim l_oG;
             std::vector<sVertex> l_vVerts;
             f_FillVertices(l_oP, l_oP.m_vPosition, l_oP.m_vNormal, l_oP.m_vTangent, l_vVerts);

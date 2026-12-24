@@ -7,6 +7,7 @@
     ]
   },
   "battle": {
+    "command": "wait",
     "enemy": "sproutle",
     "atk_interval_ms": 60000,
     "party": [

@@ -168,6 +168,10 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszWarn, &sUiFoe::m_bWarn);
         l_oS.RegisterMember(toms::ui::g_pszHeadX, &sUiFoe::m_fHeadX);
         l_oS.RegisterMember(toms::ui::g_pszHeadY, &sUiFoe::m_fHeadY);
+        l_oS.RegisterMember(toms::ui::g_pszPickX, &sUiFoe::m_fPickX);
+        l_oS.RegisterMember(toms::ui::g_pszPickY, &sUiFoe::m_fPickY);
+        l_oS.RegisterMember(toms::ui::g_pszPickW, &sUiFoe::m_fPickW);
+        l_oS.RegisterMember(toms::ui::g_pszPickH, &sUiFoe::m_fPickH);
     }
     l_oC.RegisterArray<std::vector<sUiFoe>>();
     if (auto l_oS = l_oC.RegisterStruct<sUiBattle>()) {
@@ -195,29 +199,17 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszCritHint, &sUiBattle::m_strCritHint);
         l_oS.RegisterMember(toms::ui::g_pszSuperLabel, &sUiBattle::m_strSuperLabel);
         l_oS.RegisterMember(toms::ui::g_pszSuperDots, &sUiBattle::m_vSuperDots);
-        l_oS.RegisterMember(toms::ui::g_pszSuperReady, &sUiBattle::m_bSuperReady);
-        l_oS.RegisterMember(toms::ui::g_pszSuperOff, &sUiBattle::m_bSuperOff);
-        l_oS.RegisterMember(toms::ui::g_pszSuperButton, &sUiBattle::m_strSuperButton);
         l_oS.RegisterMember(toms::ui::g_pszPlayerMpPct, &sUiBattle::m_fPlayerMpPct);
         l_oS.RegisterMember(toms::ui::g_pszPlayerMpText, &sUiBattle::m_strPlayerMpText);
         l_oS.RegisterMember(toms::ui::g_pszMagicShown, &sUiBattle::m_bMagicShown);
-        l_oS.RegisterMember(toms::ui::g_pszMagicOff, &sUiBattle::m_bMagicOff);
-        l_oS.RegisterMember(toms::ui::g_pszMagicButton, &sUiBattle::m_strMagicButton);
-        l_oS.RegisterMember(toms::ui::g_pszMagicOpen, &sUiBattle::m_bMagicOpen);
-        l_oS.RegisterMember(toms::ui::g_pszMagicTitle, &sUiBattle::m_strMagicTitle);
-        l_oS.RegisterMember(toms::ui::g_pszMagicHint, &sUiBattle::m_strMagicHint);
-        l_oS.RegisterMember(toms::ui::g_pszMagicBack, &sUiBattle::m_strMagicBack);
-        l_oS.RegisterMember(toms::ui::g_pszMagicRows, &sUiBattle::m_vMagicRows);
-        l_oS.RegisterMember(toms::ui::g_pszSkillShown, &sUiBattle::m_bSkillShown);   // the skill picker (Q37)
-        l_oS.RegisterMember(toms::ui::g_pszSkillOff, &sUiBattle::m_bSkillOff);
-        l_oS.RegisterMember(toms::ui::g_pszSkillOpen, &sUiBattle::m_bSkillOpen);
-        l_oS.RegisterMember(toms::ui::g_pszSkillButton, &sUiBattle::m_strSkillButton);
-        l_oS.RegisterMember(toms::ui::g_pszSkillTitle, &sUiBattle::m_strSkillTitle);
-        l_oS.RegisterMember(toms::ui::g_pszSkillHint, &sUiBattle::m_strSkillHint);
-        l_oS.RegisterMember(toms::ui::g_pszSkillBack, &sUiBattle::m_strSkillBack);
-        l_oS.RegisterMember(toms::ui::g_pszSkillRows, &sUiBattle::m_vSkillRows);
-        l_oS.RegisterMember(toms::ui::g_pszActiveReady, &sUiBattle::m_bActiveReady);
-        l_oS.RegisterMember(toms::ui::g_pszActiveButton, &sUiBattle::m_strActiveButton);
+        l_oS.RegisterMember(toms::ui::g_pszCmdShown, &sUiBattle::m_bCmdShown);
+        l_oS.RegisterMember(toms::ui::g_pszCmdMain, &sUiBattle::m_vCmdMain);
+        l_oS.RegisterMember(toms::ui::g_pszCmdList, &sUiBattle::m_bCmdList);
+        l_oS.RegisterMember(toms::ui::g_pszCmdTarget, &sUiBattle::m_bCmdTarget);
+        l_oS.RegisterMember(toms::ui::g_pszCmdTitle, &sUiBattle::m_strCmdTitle);
+        l_oS.RegisterMember(toms::ui::g_pszCmdHint, &sUiBattle::m_strCmdHint);
+        l_oS.RegisterMember(toms::ui::g_pszCmdBack, &sUiBattle::m_strCmdBack);
+        l_oS.RegisterMember(toms::ui::g_pszCmdRows, &sUiBattle::m_vCmdRows);
         l_oS.RegisterMember(toms::ui::g_pszPopups, &sUiBattle::m_vPopups);
         l_oS.RegisterMember(toms::ui::g_pszCellsOn, &sUiBattle::m_bCellsOn);
         l_oS.RegisterMember(toms::ui::g_pszCellHint, &sUiBattle::m_strCellHint);

@@ -183,7 +183,7 @@ std::vector<std::pair<std::string, std::vector<std::string>>> cAutoPanel::f_Comp
     };
     // the settings
     for (const char* l_pszK : {field::g_pszName, field::g_pszSuccess, field::g_pszSuccessRamp, field::g_pszDetour, field::g_pszLoot, field::g_pszThinkMs, field::g_pszPlayMs,
-                               field::g_pszStepMs, field::g_pszDetourSteps, field::g_pszRetries, field::g_pszItemUse, field::g_pszHpBelow,
+                               field::g_pszStepMs, field::g_pszDetourSteps, field::g_pszRetries, field::g_pszItemUse, field::g_pszHpBelow, field::g_pszUseUltimate, field::g_pszUseSpells,
                                field::g_pszOpenGates, field::g_pszStopOnDeath, field::g_pszMaxMinutes, field::g_pszStopAt, field::g_pszUntil, field::g_pszSeed})
         l_fnLine(std::string("set: ") + l_pszK, [l_pszK](const sAutoRunRow& l_oR) { return f_Num(l_oR.m_jParams, l_pszK, 2); });
     // what happened
@@ -262,8 +262,13 @@ void cAutoPanel::f_DrawSettings() {
     int l_iUse = 1;
     for (int l_i = 0; l_i < 3; l_i++) if (m_oEdit.m_strItemUse == g_arrItemUse[l_i]) l_iUse = l_i;
     if (ImGui::Combo("items", &l_iUse, g_arrItemUse, 3)) { m_oEdit.m_strItemUse = g_arrItemUse[l_iUse]; l_bChanged = true; }
-    ImGui::SetItemTooltip("never; lowHp: a potion under the line below; always: also one before a hard fight");
+    ImGui::SetItemTooltip("never; lowHp: a potion under the line below, in a fight too, and one before a fight it makes safe; always: the same");
     l_bChanged |= ImGui::SliderFloat("HP below", &m_oEdit.m_fHpBelow, 0.0f, 1.0f, "%.2f");
+    l_bChanged |= ImGui::Checkbox("the ultimate", &m_oEdit.m_bUltimate);
+    ImGui::SetItemTooltip("the ultimate, whenever its gauge is full (Q197)");
+    ImGui::SameLine();
+    l_bChanged |= ImGui::Checkbox("spells", &m_oEdit.m_bSpells);
+    ImGui::SetItemTooltip("a spell on a monster weak to it, or when low on HP (Q197)");
     l_bChanged |= ImGui::Checkbox("gates open", &m_oEdit.m_bOpenGates);
     ImGui::SetItemTooltip("gates an event opens count as open (Q188)");
     ImGui::SameLine();

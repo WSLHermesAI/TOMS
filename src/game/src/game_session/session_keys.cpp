@@ -1,6 +1,7 @@
 // session_keys.cpp -- see game_session.h: the keys read each frame, by the screen on show; data/keymap.json's names.
 #include "game_session.h"
 
+#include "battle_commands.h"
 #include "bgfx_host.h"
 #include "bgfx_renderer.h"
 #include "game.h"
@@ -150,6 +151,7 @@ void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK)
         else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuBack();
         else if (l_oG.f_TownPlays()) l_oG.f_UiEvent(toms::ui::g_pszMainTownLeave, 0);
         else if (l_oG.f_TownShown()) l_oG.f_UiEvent(toms::ui::g_pszMainBack, 0);   // the list open over it
+        else if (l_oG.f_CombatActive() && l_oG.f_BattleCommands().f_Back()) {}   // the battle's command menu: a page back
         else if (!l_oG.f_ModalActive()) { l_oG.f_CancelWalk(); l_oG.f_OpenPlayerMenu(); }
     }
     if (f_KeyPressed(l_oIn, eKey::Tab)) {
@@ -220,7 +222,16 @@ void cGameSession::f_KeysConfirm(const sFrameKeys& l_oK) {
 void cGameSession::f_KeysBattle(const sInputState& l_oIn, const sFrameKeys& l_oK) {
     cGame& l_oG = *m_upGame;
     if (f_KeyPressed(l_oIn, eKey::F) && l_oG.f_CombatActive()) l_oG.f_BattleTapDefense();
-    if (l_oG.f_BattleCellsOn()) {   // the arrows move the hero between the cells (docs/gameplay/19 §2.1); a monster is targeted by tapping it
+    if (toms::cBattleCommands& l_oMenu = l_oG.f_BattleCommands(); l_oG.f_CombatActive() && l_oMenu.f_Choosing()) {
+        // the command menu (docs/gameplay/41): the arrows move its mark (the monsters: left / right too), 1-4 its commands
+        const bool l_bTarget = l_oMenu.f_Page() == toms::eCommandPage::Target;
+        if (l_oK.m_bUp || (l_bTarget && l_oK.m_bLeft)) l_oMenu.f_Move(-1);
+        else if (l_oK.m_bDown || (l_bTarget && l_oK.m_bRight)) l_oMenu.f_Move(1);
+        else if (l_oK.m_bLeft) l_oMenu.f_Back();
+        else if (l_oK.m_bEnter || l_oK.m_bSpace || l_oK.m_bRight) l_oMenu.f_Confirm();
+        const eKey l_arrNum[] = {eKey::Num1, eKey::Num2, eKey::Num3, eKey::Num4};
+        for (int l_iN = 0; l_iN < 4; l_iN++) if (f_KeyPressed(l_oIn, l_arrNum[l_iN])) l_oMenu.f_PickMain(l_iN);
+    } else if (l_oG.f_BattleCellsOn()) {   // the arrows move the hero between the cells (docs/gameplay/19 §2.1); a monster is targeted by tapping it
         if (l_oK.m_bLeft || l_oK.m_bRight) l_oG.f_BattleStepCell(l_oK.m_bLeft ? -1 : 1, 0);
         if (l_oK.m_bUp || l_oK.m_bDown) l_oG.f_BattleStepCell(0, l_oK.m_bUp ? -1 : 1);
     } else if (l_oG.f_CombatActive() && (l_oK.m_bLeft || l_oK.m_bRight)) {

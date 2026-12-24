@@ -44,6 +44,8 @@ int main() {
         l_oR.f_Input(3, 99, l_oStep);
         l_oR.f_Input(10, 330, l_oAtk);
         l_oR.f_Input(10, 330, l_oItem);
+        toms::sAutoCmd l_oSpell; l_oSpell.m_eKind = toms::eAutoCmd::Command; l_oSpell.m_eDo = toms::eAutoBattleDo::Spell; l_oSpell.m_iArg = 2;
+        l_oR.f_Input(11, 363, l_oSpell);
         l_oR.f_Event(f_Ev(0, toms::rec_event::g_pszFloor, "F01", ""));
         l_oR.f_Event(f_Ev(8, toms::rec_event::g_pszFight, "F01", "slime"));
         l_oR.f_Event(f_Ev(12, toms::rec_event::g_pszFightEnd, "F01", "won"));
@@ -62,9 +64,10 @@ int main() {
         CHECK(l_oR.f_Run().value(toms::field::g_pszFormat, 0) == toms::cRunRecord::g_iFormat, "its format");
         CHECK(l_oR.f_Run().value(toms::field::g_pszGame, std::string()) == "v1" && l_oR.f_Run().value(toms::field::g_pszStop, std::string()) == "reached F02", "its run rows");
         const auto l_vI = l_oR.f_Inputs();
-        CHECK(l_vI.size() == 3 && l_vI[0].m_iUpdate == 3 && l_vI[0].m_oCmd.m_eKind == toms::eAutoCmd::Step && l_vI[0].m_oCmd.m_iDx == 1, "a step");
+        CHECK(l_vI.size() == 4 && l_vI[0].m_iUpdate == 3 && l_vI[0].m_oCmd.m_eKind == toms::eAutoCmd::Step && l_vI[0].m_oCmd.m_iDx == 1, "a step");
         CHECK(l_vI[1].m_oCmd.m_eKind == toms::eAutoCmd::Attack && !l_vI[1].m_oCmd.m_bOk, "an attack done wrong");
         CHECK(l_vI[2].m_oCmd.m_strItem == "potion_red", "an item");
+        CHECK(l_vI[3].m_oCmd.m_eKind == toms::eAutoCmd::Command && l_vI[3].m_oCmd.m_eDo == toms::eAutoBattleDo::Spell && l_vI[3].m_oCmd.m_iArg == 2, "a battle command: what it picked");
         const auto l_vE = l_oR.f_Events();
         CHECK(l_vE.size() == 3 && l_vE[1].m_strText == "slime" && l_vE[1].m_iUpdate == 8, "the events, in order");
         const auto l_vS = l_oR.f_Snapshots();

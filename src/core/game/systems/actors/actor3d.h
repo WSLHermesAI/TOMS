@@ -60,6 +60,7 @@ public:
     // ---- its place
     // The feet, the way it looks (radians about +Y, 0 = +Z), its height in metres
     void f_Stand(const glm::vec3& l_v3Feet, float l_fYaw, float l_fHeight);
+    void f_LimitStep(float l_fM) { m_fStepMost = l_fM; }               // its clips step at most this far to the target
     void f_SetTarget(const glm::vec3& l_v3Target) { m_v3Target = l_v3Target; }
     bool f_Point(const std::string& l_strPlace, const glm::vec3& l_v3Offset, glm::vec3& l_v3Out) const;   // a place in the world
     glm::vec3 f_FxPoint() const;                                      // where the battle's effects on it start
@@ -112,7 +113,7 @@ private:
     float m_fHeight = 1.0f;
     glm::vec3 m_v3Target{0.0f};
     glm::vec3 m_v3Feet{0.0f};
-    float m_fYaw = 0.0f, m_fStepM = 0.0f, m_fOverMs = 0.0f;           // ...the time since its clip ended
+    float m_fYaw = 0.0f, m_fStepM = 0.0f, m_fStepMost = 100.0f, m_fOverMs = 0.0f;           // ...the time since its clip ended
     bool m_bNocked = false;
     std::vector<sFlying> m_vFlying;
 };

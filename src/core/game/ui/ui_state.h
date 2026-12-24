@@ -130,6 +130,7 @@ struct sUiFoe {                         // one monster of the battle (docs/gamep
     // the top middle of where it stands on the screen (design pixels; on the 3D stage, projected): its name, HP and next
     // move sit there, on its head (battle.rml .fhead)
     float m_fHeadX = 0, m_fHeadY = 0;
+    float m_fPickX = 0, m_fPickY = 0, m_fPickW = 0, m_fPickH = 0;   // where it stands: a tap there picks it
 };
 
 struct sUiGauntletStep {                // one fight of a boss's sequence (battle.rml #gauntlet, docs/gameplay/25)
@@ -163,26 +164,17 @@ struct sUiBattle {
     std::string m_strCritHint;
     std::string m_strSuperLabel;
     std::vector<int> m_vSuperDots;       // 1 = charged
-    bool m_bSuperReady = false;
-    bool m_bSuperOff = false;            // shown but not usable now (the hero may not attack): gray
-    std::string m_strSuperButton;
-    // the magic (docs/gameplay/33): the hero's MP under his HP, the Magic button, the spellbook (elements, then spells)
+    // the magic (docs/gameplay/33): the hero's MP under his HP, shown once a spell is learned
     float m_fPlayerMpPct = 0;
     std::string m_strPlayerMpText;
-    bool m_bMagicShown = false;          // a spell learned: the button and the MP bar show
-    bool m_bMagicOff = false;            // not now (the hero may not act): gray
-    std::string m_strMagicButton;
-    bool m_bMagicOpen = false;
-    std::string m_strMagicTitle, m_strMagicHint, m_strMagicBack;
-    std::vector<sUiRow> m_vMagicRows;    // an element each, or the element's spells (sub: its MP, or the level it comes at)
-    // the skill picker (Q37; skill_picker.h): the Skills button and its list of the weapon's moves (sub: the damage)
-    bool m_bSkillShown = false;          // the weapon has a move
-    bool m_bSkillOff = false;            // not now (the hero may not act): gray
-    bool m_bSkillOpen = false;
-    std::string m_strSkillButton, m_strSkillTitle, m_strSkillHint, m_strSkillBack;
-    std::vector<sUiRow> m_vSkillRows;    // gray until the super gauge is full
-    bool m_bActiveReady = false;
-    std::string m_strActiveButton;
+    bool m_bMagicShown = false;          // a spell learned: the MP bar shows
+    // the command menu (docs/gameplay/41): the four commands, and the open list beside them (or "pick a monster")
+    bool m_bCmdShown = false;
+    std::vector<sUiRow> m_vCmdMain;
+    bool m_bCmdList = false;
+    bool m_bCmdTarget = false;           // a monster is being picked: each shows its frame, the marked one bright
+    std::string m_strCmdTitle, m_strCmdHint, m_strCmdBack;
+    std::vector<sUiRow> m_vCmdRows;
     std::vector<sUiPopup> m_vPopups;
     std::string m_strTouchKind;            // the weapon's own play: bow, slice, circles ("" = the track; docs/gameplay/15 §3.3)
     bool m_bCellsOn = false;

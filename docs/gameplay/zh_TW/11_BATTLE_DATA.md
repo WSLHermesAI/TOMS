@@ -140,3 +140,11 @@ BattleEventBus ──► 呈現：looks.json[state] → 動畫 + 音效 + 粒子
 2. **`Combatant`（4.1）**：怪物得到六個屬性（由現在的 hp/atk/def 換算，戰鬥結果不變）。
 3. **戰鬥設定（4.4）**：怪物對怪物、NPC 對怪物、由故事交出操作。
 4. **公式（4.5）**：等 O1 決定之後。
+
+## 2026-12-24 的決定
+
+來自決定規劃（[project 16](../../project/zh_TW/16_DECISION_PLAN.md)）。
+
+| 問題 | 答案 | 決定者 |
+|---|---|---|
+| **刪除 `combat.json` 與 `story.json`？** 沒有程式讀取它們。 | 只刪 combat.json。story.json 保留：百科工具和怪物表會讀它（2026-12-24 查過） | Claude |

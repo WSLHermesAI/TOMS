@@ -377,3 +377,13 @@ signals' answers, the debug overlay. game.h: 1,584 lines at the last commit, now
 - **Loading, saving and the scenario runner are still cGame** (`cGameAssets`, `cSaveSystem`, `cScenarioRunner` in the plan).
 
 Tests: Release and Debug build; changed-only 2 of 415, both passed (one is `unit.overlays_test`; the other 267 selected tests are switched off in `tests/test_switches.json`). The walk, battle, menu, store, stage and stairs scenarios (120, run by hand) give the same result before and after the move: 77 pass, and the same 43 fail by name (40 battle, `stage_from_save`, `stairs_multi_arrow`, `stairs_multi_open`; they failed at the last commit too). `check_names.py` 0, `rename_types.py` 0.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **The nodes' order:** move battle first, then the stage (with its 2D and 3D views), then title, the overlays, the UI? | Battle, stage, title, overlays, UI. Battle, stage and the main screen have their nodes; the title is next | Claude |
+| **A left node's resources:** freed as soon as a Discard node is left (now), or left to the cache's budget (64 MB)? | Freed at once, except the battle's and the stage's, so a fight never loads again | Claude |
+| **The floor objects as friends of cGame:** `cMapObject` and its kinds reach into cGame 176 times. Make them send signals on `m_oBus` (a monster engaged, an item received, stairs stepped on) and take the stage's data instead? | Yes, one kind at a time: items and stairs, doors, people, monsters; the walking tests after each | Claude |

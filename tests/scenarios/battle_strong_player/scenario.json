@@ -3,6 +3,7 @@
   "include": "../_shared/mid_game.json",
   "scene": "battle",
   "battle": {
+    "command": "wait",
     "enemy": "golem",
     "hp": 300
   },

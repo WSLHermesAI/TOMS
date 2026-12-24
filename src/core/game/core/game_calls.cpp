@@ -21,6 +21,9 @@
 toms::cSubscription cGame::f_AnswerNotify() {
     return m_oBus.f_Listen<toms::sNotify>([this](const toms::sNotify& l_oE) { m_oStory.f_PushNotification(l_oE.m_strText); });
 }
+toms::cSubscription cGame::f_AnswerToast() {
+    return m_oBus.f_Listen<toms::sToast>([this](const toms::sToast& l_oE) { m_oShop.m_strToastMsg = l_oE.m_strText; m_oShop.m_iToastTimer = l_oE.m_iMs; });
+}
 toms::cSubscription cGame::f_AnswerAnnounce() {
     return m_oBus.f_Listen<toms::sAnnounce>([this](const toms::sAnnounce& l_oE) { toms::f_Announce(m_oTravel.m_vNotices, l_oE.m_strTitle, l_oE.m_strLine); });
 }
@@ -39,6 +42,7 @@ void cGame::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) {
     m_oBattleSys.f_BattlePointer(l_iPhase, l_fX, l_fY); }
 void cGame::f_BattleTapActive() { m_oBattleSys.f_BattleTapActive(); }
 void cGame::f_BattleCycleTarget(int l_iDir) { m_oBattleSys.f_BattleCycleTarget(l_iDir); }
+toms::cBattleCommands& cGame::f_BattleCommands() { return m_oBattleSys.f_Commands(); }
 const std::vector<toms::sBattleEvent>& cGame::f_BattleEvents() const { return m_oBattleSys.f_BattleEvents(); }
 void cGame::f_SetBattlePace(const std::string& l_strPace) { m_oBattleSys.f_SetBattlePace(l_strPace); }
 void cGame::f_DebugForceWin() { m_oBattleSys.f_DebugForceWin(); }

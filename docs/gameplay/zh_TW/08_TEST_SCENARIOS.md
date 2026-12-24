@@ -13,6 +13,8 @@ tools\test.cmd -L scenario                                  # 所有情境測試
 tools\test.cmd -R scenario.store_buy                        # 單一個
 ```
 
+腳本執行（`--scenario-test`、`--frames`、`--fixed-dt`、`--screenshot`、`--record`）不會顯示視窗，不會被不小心關掉（擁有者，2026-12-24）；想看時加上 `--show-window`。
+
 情境在 `toms_game` 中執行（`--scenario=<資料夾>`，見上方），或從**戰鬥編輯器的「情境」分頁**執行（[13](13_BATTLE_EDITOR.md)）：
 列出 `tests/scenarios/`（與 `_cloud/`）的每個情境與它的場景，`_comment` 是提示文字；按兩下在編輯器的遊戲畫面中遊玩；按右鍵開啟它的
 資料夾或編輯它的 `scenario.json`；**Open scenario folder...** 加入另一個情境資料夾。（2026-10-31 以前這是 toms_editor 的情境面板。）
@@ -81,7 +83,7 @@ tests/scenarios/
 |---|---|---|---|
 | `title` | 遊戲啟動時的標題畫面 | — | `title` |
 | `stage` | 行走場景：玩家在樓層中，處於存檔或給定的時刻 | — | `stage_new_game`、`stage_from_save`、`stage_from_events` |
-| `battle` | 與 `enemies.json` 中某個敵人的戰鬥（敵人不在地圖上） | `battle`：`enemy`，可選擇覆寫 `hp`、`atk`、`def`、`atk_interval_ms`、`moves`、`look`、`break`、`events`；`party`：最多再兩隻（id，或 `{ "enemy": id, ...覆寫 }`）；`pace`：`cooldown` / `stamina`；`super`：`true` 填滿絕招能量（絕招可用；[16](16_SKILLS_AND_PLAYS.md) §6）；`play`：攻擊的玩法，`track`（情境中的預設）、`bow`、`slice`、`circles` 或 `weapon`（身上武器自己的玩法，`weapon_play.json` 的 `"play"`；[15](15_BATTLE_REVAMP.md) §3.3）；`rules`：這場戰鬥用的 `data/battle.json` 數值（`{ "stamina": {...}, "break": {...} }`）（[13](13_BATTLE_EDITOR.md)） | `battle_slime`、`battle_strong_player`、`battle_bow`（弓的戰鬥片段；另有 `battle_bow_charge`、`battle_bow_idle`）；`battle_party`、`battle_party_target`（三隻怪物）；`battle_parry`、`battle_jabs`、`battle_spell_break`、`battle_break`、`battle_transform`、`battle_stamina`、`battle_stamina_short`、`battle_attack_in_combo`、`battle_combo_holds`（戰鬥規則）；`battle_guard_early`、`battle_guard_bar`、`battle_result`（改版：防禦的時機、結算的評等）；`battle_play_bow`、`battle_play_slice`、`battle_play_circles`（每把武器自己的玩法）；`battle_guard_warn`、`battle_guard_warn_early`、`battle_rhythm`、`battle_special_guard`、`battle_ultimate_star`（16：「!」防禦、怪物的節奏、特殊防禦玩法、武器的招式） |
+| `battle` | 與 `enemies.json` 中某個敵人的戰鬥（敵人不在地圖上） | `battle`：`enemy`，可選擇覆寫 `hp`、`atk`、`def`、`atk_interval_ms`、`moves`、`look`、`break`、`events`；`party`：最多再兩隻（id，或 `{ "enemy": id, ...覆寫 }`）；`pace`：`cooldown` / `stamina`；`super`：`true` 填滿絕招能量（絕招可用；[16](16_SKILLS_AND_PLAYS.md) §6）；`play`：攻擊的玩法，`track`（情境中的預設）、`bow`、`slice`、`circles` 或 `weapon`（身上武器自己的玩法，`weapon_play.json` 的 `"play"`；[15](15_BATTLE_REVAMP.md) §3.3）；`command`：測試每回合在指令選單選什麼，`attack` 或 `wait`（放棄這一回合），沒寫就等測試自己操作（[41](41_BATTLE_COMMANDS.md)）；`rules`：這場戰鬥用的 `data/battle.json` 數值（`{ "stamina": {...}, "break": {...} }`）（[13](13_BATTLE_EDITOR.md)） | `battle_slime`、`battle_strong_player`、`battle_bow`（弓的戰鬥片段；另有 `battle_bow_charge`、`battle_bow_idle`）；`battle_party`、`battle_party_target`（三隻怪物）；`battle_parry`、`battle_jabs`、`battle_spell_break`、`battle_break`、`battle_transform`、`battle_stamina`、`battle_stamina_short`、`battle_attack_in_combo`、`battle_combo_holds`（戰鬥規則）；`battle_guard_early`、`battle_guard_bar`、`battle_result`（改版：防禦的時機、結算的評等）；`battle_play_bow`、`battle_play_slice`、`battle_play_circles`（每把武器自己的玩法）；`battle_guard_warn`、`battle_guard_warn_early`、`battle_rhythm`、`battle_special_guard`、`battle_ultimate_star`（16：「!」防禦、怪物的節奏、特殊防禦玩法、武器的招式） |
 | `battleWon` | 那場戰鬥之後的勝利畫面 | 同 `battle` | `battle_won` |
 | `arena` | **武器測試場**（[07](07_GAMEPLAY_PLAN.md) 第 0 階段）：依序和列出的敵人一場接一場地戰鬥，每場都是滿血，沒有獎勵，也不影響故事。勝利後按 Enter 開始下一場；落敗後自動開始。武器是玩家的：初始的弓，用 `player.equip` 換別的，用 `player.unarmed` 則空手。`toms_game --arena=<敵人,...>[:<武器>]` 不用檔案也能開啟（沒寫武器：空手） | `battle`：`enemies`（或 `enemy`），以及和 `battle` 相同的覆寫值，套用到每一場 | `arena_unarmed`、`arena_wand`、`arena_restart` |
 | `weaponTrial` | **開場故事**（[07](07_GAMEPLAY_PLAN.md) 第 15 節）：老武師的對話（`dialogue/weapon_master.json`），就像標題畫面的新遊戲開啟它一樣；它的選項在試用戰鬥（武器測試場）中試用武器並留下一把 | — | `trial_start`、`trial_try_sword`、`trial_choose_staff` |
@@ -137,6 +139,8 @@ tests/scenarios/
   | `equipped` | 裝備中武器的 id（沒有則為 ""） |
   | `gearOwned` | `["<id>", ...]`：擁有的裝備正好是這些，順序不限 |
   | `dialogueNode` | 對話開著，且在這個節點 |
+  | `heroAt` | `"atMonster"`：主角已跳過去，站在目標面前；`"atHome"`：他在自己的位置（[41](41_BATTLE_COMMANDS.md) §4） |
+  | `shot` | `true`：鏡頭正對著攻擊（在主角身後，或跳過去後在他側邊）；`false`：已回到平常的畫面 |
   | `battleClip` | 該狀態播放的片段：武器為它取的名稱（`"battleAnim"` 的 `"clips"`，例如劍的 `raise`） |
   | `weaponLevel` | `{ "<武器 id>": <等級> }`：每把武器由勝場得到的等級（[07](07_GAMEPLAY_PLAN.md) 第 13 節） |
   | `cards` | `{ "slime": 1 }`：每種怪物持有的卡片張數 |

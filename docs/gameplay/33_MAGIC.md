@@ -15,7 +15,7 @@ The owner's answers before it was built:
 
 | Question | Answer |
 |---|---|
-| How is a spell cast? | A Magic button. Pick an element, then a level, then **draw its sign**. Each spell shows its MP cost. A spell without enough MP cannot be picked. |
+| How is a spell cast? | The Magic command ([41](41_BATTLE_COMMANDS.md); before 2026-12-24 a Magic button). Pick an element, then a level, then **draw its sign**. Each spell shows its MP cost. A spell without enough MP cannot be picked. |
 | How are spells learned? | By hero level. |
 | What do they cost? | A new hero MP bar. |
 | Elements? | Each monster has a resistance per element. Some with high INT are not afraid of magic, and some are weak to one element. |

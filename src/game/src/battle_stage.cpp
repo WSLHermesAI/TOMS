@@ -457,11 +457,17 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     if (l_oCam.m_bLight) l_oF.m_bShadows = false;   // (light: no shadow maps: 41 draws and a 2048 map fewer)
     if (!l_oCam.m_bShadows) l_oF.m_bShadows = false;   // Settings > Graphics > Shadows: off
     l_oF.m_bSimpleLight = l_oCam.m_bSimpleLight;          // Settings > Graphics > Lighting: simple
+    l_oF.m_iEdgeSamples = l_oCam.m_iEdgeSamples;          // Settings > Graphics > Smooth edges
     l_oF.m_uTargetW = l_oCam.m_uTargetW;                  // Settings > Graphics > 3D resolution
     l_oF.m_uTargetH = l_oCam.m_uTargetH;
     if (++m_iFramesDrawn == 3) {   // (the stats are the frame before's: once, so the log says what the stage costs)
         const cGltfRenderer::sStats& l_oS = m_oRenderer.f_Stats();
         std::fprintf(stderr, "[battle3d] a frame: %d draw calls, %d shadow draws\n", l_oS.m_iDrawCalls, l_oS.m_iShadowDraws);
+    }
+    // the outline's light: the main light's colour, half of it white
+    if (!l_oF.m_vLights.empty()) {
+        const glm::vec3 l_v3C = l_oF.m_vLights[0].m_v3Color;
+        m_v3RimLight = l_v3C / std::max(0.001f, std::max(l_v3C.r, std::max(l_v3C.g, l_v3C.b))) * 0.5f + 0.5f;
     }
     m_v3Eye = l_oCam.m_v3Eye;
     m_fExposure = l_oF.m_fExposure;
@@ -547,10 +553,13 @@ void cBattleStage::f_DrawFigures(const std::vector<sWorldModel>& l_vModels) {
     if (!m_bReady) return;
     m_iFigureFrame++;
     for (const sWorldModel& l_oW : l_vModels) {
-        sFigure& l_oF = m_mapFigures[l_oW.m_spModel.get()];
+        sFigure& l_oF = m_mapFigures[{l_oW.m_spModel.get(), l_oW.m_iSmooth}];
         if (!l_oF.m_spGpu) {
             l_oF.m_spModel = l_oW.m_spModel;
-            l_oF.m_spGpu = m_oRenderer.f_Upload(*l_oW.m_spModel);
+            const auto l_oT0 = std::chrono::steady_clock::now();
+            l_oF.m_spGpu = m_oRenderer.f_Upload(*l_oW.m_spModel, l_oW.m_iSmooth);
+            std::fprintf(stderr, "[battle3d] a figure to the GPU, smooth %d: %.1f ms\n", l_oW.m_iSmooth,
+                         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oT0).count());
         }
         l_oF.m_iLastFrame = m_iFigureFrame;
         if (!l_oF.m_spGpu) continue;
@@ -558,6 +567,8 @@ void cBattleStage::f_DrawFigures(const std::vector<sWorldModel>& l_vModels) {
         l_oLook.m_v4Tint = glm::make_vec4(l_oW.m_arrTint);
         l_oLook.m_v3Glow = glm::vec3(m_fSpriteGlow * g_fFigureGlow / std::max(0.05f, m_fExposure));   // (the sprites', less: a model shows its own shading)
         l_oLook.m_iFogKind = l_oW.m_iFogKind;
+        l_oLook.m_v3Rim = m_v3RimLight * (l_oW.m_fRim / std::max(0.05f, m_fExposure));   // as bright on any stage
+        l_oLook.m_fSoft = l_oW.m_fSoft;
         m_oRenderer.f_DrawFigure(*l_oF.m_spGpu, *l_oW.m_pPose, glm::make_mat4(l_oW.m_arrPlace), l_oLook);
     }
     for (auto l_itF = m_mapFigures.begin(); l_itF != m_mapFigures.end();)

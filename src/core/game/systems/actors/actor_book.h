@@ -70,6 +70,8 @@ struct sActorDef {
     std::map<std::string, int> m_mapHitMs;
     std::map<std::string, float> m_mapStepM;
     int m_iFadeMs = 0;
+    int m_iSmooth = 0;                                             // "smooth": the body rounded at load, 0..2 (docs/engine/30)
+    float m_fRim = 0.0f, m_fSoft = 0.0f;                           // "rim": light along the outline; "soft": softer light, 0..1
     std::vector<sActorAttach> m_vAttach;
     std::map<std::string, std::vector<sActorEvent>> m_mapEvents;   // each clip's, by time
     sActorShot m_oShot;

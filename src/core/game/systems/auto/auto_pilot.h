@@ -13,7 +13,9 @@
 //             going back down to what it left: 12 -> 20, after 5 failed tries 50, after 5 more it stops (Q189).
 //   fighting  every battle command succeeds with the chance `success` (by floor with `successRamp`; Q191): an attack's
 //             play (all its points, or a third of them), the answer to a monster's attack beat, the guard on a "!", a
-//             step off the lit danger cells, a move's play.
+//             step off the lit danger cells, a move's play. When the command menu opens (docs/gameplay/41) it takes thinkMs to
+//             pick: a potion under `hpBelow`, the ultimate when its gauge is full, a spell on a weakness or when low, else Attack
+//             (Q196, Q197); the play it then gets takes playMs.
 //   chests    a revealed locked chest (data/chests.json) when it holds one of its keys: bumped, so it opens.
 //   stopping  the Stop button; dead (`stopOnDeath`); an ending; the floor `stopAt` or the top reached; the target `until`
 //             (a run flag) set; `maxMinutes` of
@@ -58,6 +60,7 @@ struct sAutoProfile {
     int m_iRetries = 5;                       // failed tries at each limit before the next
     std::string m_strItemUse = item_use::g_pszLowHp;   // toms::item_use: never / lowHp / always
     float m_fHpBelow = 0.35f;
+    bool m_bUltimate = true, m_bSpells = true;   // it uses the ultimate when its gauge is full / spells (Q197)
     bool m_bOpenGates = false;                // gates an event opens count as open (a sim that plays no events)
     bool m_bStopOnDeath = true;
     int m_iMaxMinutes = 600;                  // game time
@@ -110,11 +113,24 @@ struct sAutoHero {
     std::map<std::string, int> m_mapHeal;      // potion id -> HP it gives (those carried)
     std::vector<std::string> m_vStatItems;     // gems carried (used at once)
 };
+// A spell he could cast now: learned, with the MP for it, on the monster it does the most to
+struct sAutoSpell {
+    std::string m_strId;
+    int m_iFoe = 0;                            // its target
+    int m_iDamage = 0;                         // about what it does, on every monster it hits, after their resistance
+    bool m_bWeak = false;                      // that monster is weak to it
+};
 struct sAutoBattle {
-    bool m_bCanAttack = false;                 // the hero's attack is ready: its play is armed (or the bar is free)
+    bool m_bChoosing = false;                  // the command menu is open: his turn to pick (docs/gameplay/41)
+    bool m_bUltimateReady = false;             // ...the gauge is full
+    std::map<std::string, int> m_mapHeal;      // ...the potions he can drink -> the HP each gives
+    std::vector<sAutoSpell> m_vSpells;         // ...the spells he can cast
+    int m_iHitDamage = 0;                      // ...about what his plain attack does to the target, all its points hit
+    bool m_bCanAttack = false;                 // the chosen attack's play is there
     bool m_bMomentAnswer = false;              // a monster's attack beat waits for the answer
     bool m_bWarn = false;                      // a "!" over a monster: the guard answers it
     bool m_bSkillPlay = false;                 // a move's play waits for the player's touches
+    bool m_bSkillOwn = false;                  // ...the hero's own (an ultimate, a spell), not the answer to a monster's
     int m_iCols = 3, m_iRows = 2, m_iHeroCell = 4;
     uint32_t m_uDanger = 0;                    // the cells a coming hit covers (bit = cell)
     int m_iHeroHp = 0, m_iHeroMaxHp = 1;
@@ -138,13 +154,15 @@ struct sAutoView {
 };
 
 // ---- what it asks
-enum class eAutoCmd { None, Step, Confirm, Cancel, Choose, UseItem, Attack, Answer, Guard, MoveCell, SkillPlay };
+enum class eAutoCmd { None, Step, Confirm, Cancel, Choose, UseItem, Attack, Answer, Guard, MoveCell, SkillPlay, Command };   // (a record keeps the number: a new one goes last)
+enum class eAutoBattleDo { Attack, Ultimate, Spell, Item };   // Command: what it picks in the battle's menu
 struct sAutoCmd {
     eAutoCmd m_eKind = eAutoCmd::None;
     int m_iDx = 0, m_iDy = 0;                  // Step
-    int m_iArg = 0;                            // Choose: the choice; MoveCell: the cell
+    int m_iArg = 0;                            // Choose: the choice; MoveCell: the cell; Command: the monster (-1: the target)
+    eAutoBattleDo m_eDo = eAutoBattleDo::Attack;   // Command
     bool m_bOk = true;                         // Attack / Answer / SkillPlay: done right (rolled by `success`)
-    std::string m_strItem;                     // UseItem
+    std::string m_strItem;                     // UseItem; Command: the spell or the potion
 };
 
 class cAutoPilot {
@@ -208,6 +226,7 @@ private:
     };
     sAutoCmd f_Walk(const sAutoView& l_oV);
     sAutoCmd f_Fight(const sAutoView& l_oV);
+    sAutoCmd f_PickCommand(const sAutoView& l_oV);   // the battle's menu is open (auto_pilot_command.cpp)
     sAutoCmd f_Screen(const sAutoView& l_oV);
     bool f_Roll(float l_fChance);
     float f_Success() const;
@@ -237,11 +256,12 @@ private:
     eAutoScreen m_eScreen = eAutoScreen::None;
     int m_iScreenMs = 0;
     // fighting: one roll for each beat, warning and danger (their rising edges)
-    bool m_bWasMoment = false, m_bWasWarn = false, m_bWasSkill = false;
+    bool m_bWasMoment = false, m_bWasWarn = false, m_bWasSkill = false, m_bSkillDone = false;
     uint32_t m_uWasDanger = 0;
     bool m_bDodge = false;
-    bool m_bWasCanAttack = false;
-    int m_iAttackLeftMs = 0;                   // the attack's reaction and play still to go
+    bool m_bWasCanAttack = false, m_bWasChoosing = false;
+    int m_iAttackLeftMs = 0;                   // the play still to go (an attack's, his own move's)
+    int m_iPickLeftMs = 0;                     // the menu's: until it has picked
     // records
     std::vector<sFloorRecord> m_vFloors;
     std::vector<sFightRecord> m_vFights;

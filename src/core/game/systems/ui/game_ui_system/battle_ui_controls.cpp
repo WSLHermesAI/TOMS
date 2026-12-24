@@ -86,11 +86,8 @@ void toms::cBattleUi::f_Buttons(toms::sUiBattle& l_oB) const {
     const toms::cLocale& l_oL = m_oLocale;
     l_oB.m_strSuperLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperLabel);
     for (int l_iI = 0; l_iI < m_oRun.f_SuperMax(); l_iI++) l_oB.m_vSuperDots.push_back(l_iI < m_oCs.m_iSuperCharge ? 1 : 0);
-    l_oB.m_bSuperReady = m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax() && !m_oCs.m_oSkill.m_bOn && !m_oCs.m_bWinPending;
-    l_oB.m_bSuperOff = l_oB.m_bSuperReady && !m_oBattleSys.f_SuperUsable();   // the hero may not attack now: gray
-    l_oB.m_strSuperButton = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperReady);
-    f_Magic(l_oB);   // the MP, the Magic button, the spellbook (docs/gameplay/33)
-    f_Skills(l_oB);  // the Skills button and its picker (Q37)
+    f_Magic(l_oB);      // the MP (docs/gameplay/33)
+    f_Commands(l_oB);   // the command menu (docs/gameplay/41)
     // the revamp (docs/gameplay/15): the attack is the play, its panel only says how it is; one guard button
     l_oB.m_bShowClock = m_oCs.m_ePace == toms::ePace::Stamina;
     l_oB.m_bGuardTiming = m_oTuning.m_oGuard.m_strMode != toms::guard_mode::g_pszBar;   // the one GUARD button ("timing" and "warn"); "bar": the five zones
@@ -196,83 +193,44 @@ void toms::cBattleUi::f_Result(toms::sUiBattle& l_oB) const {
     }
 }
 
-// The magic (docs/gameplay/33_MAGIC.md): the hero's MP under his HP, the Magic button, and the spellbook: its elements, then the
-// element's five spells, each with its MP (a spell not learned yet says the level it comes at; one he cannot pay for is gray).
+// The hero's MP under his HP (docs/gameplay/33_MAGIC.md), once a spell is learned
 void toms::cBattleUi::f_Magic(toms::sUiBattle& l_oB) const {
-    const toms::cLocale& l_oL = m_oLocale;
-    const toms::cMagicBook& l_oBook = m_oTuning.m_oMagic;
     l_oB.m_bMagicShown = m_oBattleSys.f_MagicShown();
     if (!l_oB.m_bMagicShown) return;
     const int l_iMp = m_oProgress.f_Mp(), l_iMaxMp = m_oProgress.f_MaxMp();
     l_oB.m_fPlayerMpPct = l_iMaxMp > 0 ? 100.0f * (float)l_iMp / (float)l_iMaxMp : 0.0f;
-    l_oB.m_strPlayerMpText = l_oL.f_Tr(toms::MAGIC_TEXT::g_pszMp) + " " + std::to_string(l_iMp) + "/" + std::to_string(l_iMaxMp);
-    l_oB.m_strMagicButton = l_oL.f_Tr(toms::MAGIC_TEXT::g_pszButton);
-    l_oB.m_bMagicOpen = m_oCs.m_bMagicOpen;
-    l_oB.m_bMagicOff = !m_oCs.m_bMagicOpen && !m_oBattleSys.f_MagicUsable();
-    if (!m_oCs.m_bMagicOpen) return;
-    l_oB.m_strMagicBack = l_oL.f_Tr(toms::MAGIC_TEXT::g_pszClose);
-    l_oB.m_strMagicHint = l_oB.m_strPlayerMpText;
-    const toms::sElementDef* l_pEl = l_oBook.f_Element(m_oCs.m_strMagicElement);
-    if (!l_pEl) {   // the first page: the elements, each with how many of its spells are learned
-        l_oB.m_strMagicTitle = l_oL.f_Tr(toms::MAGIC_TEXT::g_pszTitle);
-        for (const toms::sElementDef& l_oE : l_oBook.f_Elements()) {
-            toms::sUiRow l_oR;
-            l_oR.m_strLabel = l_oL.f_Tr(l_oE.m_strNameKey);
-            int l_iKnown = 0, l_iFirst = 0;
-            const std::vector<const toms::sSpellDef*> l_vS = l_oBook.f_SpellsOf(l_oE.m_strId);
-            for (const toms::sSpellDef* l_pS : l_vS) {
-                if (l_oBook.f_Learned(*l_pS, m_oPl.m_iLv)) l_iKnown++;
-                else if (l_iFirst == 0) l_iFirst = l_pS->m_iLearnLv;
-            }
-            l_oR.m_strSub = l_iKnown > 0 ? std::to_string(l_iKnown) + "/" + std::to_string((int)l_vS.size())
-                                         : f_TrParam(l_oL.f_Tr(toms::MAGIC_TEXT::g_pszLearnAt), toms::field::g_pszN, std::to_string(l_iFirst));
-            l_oR.m_bEnabled = l_iKnown > 0;
-            l_oB.m_vMagicRows.push_back(l_oR);
-        }
-        return;
-    }
-    l_oB.m_strMagicTitle = l_oL.f_Tr(toms::MAGIC_TEXT::g_pszTitle) + " - " + l_oL.f_Tr(l_pEl->m_strNameKey);
-    for (const toms::sSpellDef* l_pS : l_oBook.f_SpellsOf(l_pEl->m_strId)) {   // its spells, by level
-        toms::sUiRow l_oR;
-        l_oR.m_strLabel = l_oL.f_Tr(l_pS->m_strNameKey);
-        const std::string l_strCost = f_TrParam(l_oL.f_Tr(toms::MAGIC_TEXT::g_pszMpCost), toms::field::g_pszN, std::to_string(l_pS->m_iMp));
-        if (!l_oBook.f_Learned(*l_pS, m_oPl.m_iLv)) {
-            l_oR.m_strSub = f_TrParam(l_oL.f_Tr(toms::MAGIC_TEXT::g_pszLearnAt), toms::field::g_pszN, std::to_string(l_pS->m_iLearnLv));
-            l_oR.m_bEnabled = false;
-        } else if (l_iMp < l_pS->m_iMp) {
-            l_oR.m_strSub = l_strCost + "  " + l_oL.f_Tr(toms::MAGIC_TEXT::g_pszNotEnough);
-            l_oR.m_bEnabled = false;
-        } else {
-            l_oR.m_strSub = l_strCost;
-            l_oR.m_bEnabled = true;
-        }
-        l_oB.m_vMagicRows.push_back(l_oR);
-    }
+    l_oB.m_strPlayerMpText = m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszMp) + " " + std::to_string(l_iMp) + "/" + std::to_string(l_iMaxMp);
 }
 
-// The skill picker (Q37, the owner 2026-12-18; skill_picker.h): the Skills button, and its list: the weapon's moves, each with
-// its damage; gray until the super gauge is full (the hint says how full).
-void toms::cBattleUi::f_Skills(toms::sUiBattle& l_oB) const {
+// The command menu (docs/gameplay/41; battle_commands.h): the four commands in a column, the open list beside them. A row
+// that cannot be used now is gray; tapping it says why (cBattleSystem::f_OnCommandEvent).
+void toms::cBattleUi::f_Commands(toms::sUiBattle& l_oB) const {
     const toms::cLocale& l_oL = m_oLocale;
-    l_oB.m_bSkillShown = m_oBattleSys.f_SkillPickShown();
-    if (!l_oB.m_bSkillShown) return;
-    l_oB.m_strSkillButton = l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszButton);
-    l_oB.m_bSkillOpen = m_oCs.m_bSkillPickOpen;
-    l_oB.m_bSkillOff = !m_oCs.m_bSkillPickOpen && (!m_oBattleSys.f_SkillPickUsable() || m_oBattleSys.f_FoeReadyToFire());
-    if (!m_oCs.m_bSkillPickOpen) return;
-    const bool l_bFull = m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax();
-    l_oB.m_strSkillTitle = l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszTitle);
-    l_oB.m_strSkillBack = l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszClose);
-    l_oB.m_strSkillHint = l_bFull ? l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszHintReady)
-        : f_TrParam(f_TrParam(l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszHintCharge), toms::field::g_pszN, std::to_string(m_oCs.m_iSuperCharge)),
-                    toms::field::g_pszM, std::to_string(m_oRun.f_SuperMax()));
-    for (const toms::sSpecialMove* l_pM : m_oBattleSys.f_SkillPickMoves()) {
-        toms::sUiRow l_oR;
-        l_oR.m_strLabel = l_oL.f_Tr(l_pM->m_strName);
-        char l_szN[16];
-        std::snprintf(l_szN, sizeof(l_szN), "%g", (double)l_pM->m_fDamage);
-        l_oR.m_strSub = f_TrParam(l_oL.f_Tr(toms::SKILLPICK_TEXT::g_pszDamage), toms::field::g_pszN, l_szN);
-        l_oR.m_bEnabled = l_bFull;
-        l_oB.m_vSkillRows.push_back(l_oR);
-    }
+    const toms::cBattleCommands& l_oC = m_oBattleSys.f_Commands();
+    l_oB.m_bCmdShown = l_oC.f_Choosing();
+    if (!l_oB.m_bCmdShown) return;
+    const auto l_fnRows = [&l_oC](toms::eCommandPage l_eP, int l_iMarked) {
+        std::vector<toms::sUiRow> l_vOut;
+        for (const toms::sCommandRow& l_oR : l_oC.f_Rows(l_eP)) {
+            toms::sUiRow l_oU;
+            l_oU.m_strLabel = l_oR.m_strLabel;
+            l_oU.m_strSub = l_oR.m_strSub;
+            l_oU.m_bEnabled = l_oR.m_strWhy.empty();
+            l_oU.m_bSelected = (int)l_vOut.size() == l_iMarked;
+            l_vOut.push_back(l_oU);
+        }
+        return l_vOut;
+    };
+    const toms::eCommandPage l_eP = l_oC.f_Page();
+    l_oB.m_vCmdMain = l_fnRows(toms::eCommandPage::Main, l_oC.f_Main());
+    l_oB.m_bCmdList = l_eP != toms::eCommandPage::Main;
+    if (!l_oB.m_bCmdList) return;
+    l_oB.m_strCmdBack = l_oL.f_Tr(toms::MAGIC_TEXT::g_pszClose);
+    l_oB.m_bCmdTarget = l_eP == toms::eCommandPage::Target;
+    if (l_oB.m_bCmdTarget) { l_oB.m_strCmdTitle = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszCmdPick); return; }
+    l_oB.m_vCmdRows = l_fnRows(l_eP, l_oC.f_Row());
+    if (l_oC.f_Main() < (int)l_oB.m_vCmdMain.size()) l_oB.m_strCmdTitle = l_oB.m_vCmdMain[(size_t)l_oC.f_Main()].m_strLabel;
+    if (const toms::sElementDef* l_pEl = l_eP == toms::eCommandPage::Spells ? m_oTuning.m_oMagic.f_Element(l_oC.f_Element()) : nullptr)
+        l_oB.m_strCmdTitle += " - " + l_oL.f_Tr(l_pEl->m_strNameKey);
+    if (l_eP == toms::eCommandPage::Elements || l_eP == toms::eCommandPage::Spells) l_oB.m_strCmdHint = l_oB.m_strPlayerMpText;
 }

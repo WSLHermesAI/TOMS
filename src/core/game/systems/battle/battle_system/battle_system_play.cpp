@@ -66,11 +66,13 @@ glm::vec4 toms::cBattleSystem::f_TouchArea() const {
         const float l_fCy = std::clamp(l_fH * 0.45f - l_fAh * 0.5f, l_fTop, std::max(l_fTop, l_fH - 170.0f - l_fAh));
         return glm::vec4((l_fW - l_fAw) * 0.5f, l_fCy, l_fAw, l_fAh);
     }
-    if (l_strAround == "monster" && !m_oCs.m_vFoes.empty()) {
+    // (the camera behind him, the monster in the middle of the picture: "between" is on the monster then, 41 §5)
+    const bool l_bShot = l_strAround == toms::around::g_pszBetween && m_oShots.f_On();
+    if ((l_strAround == "monster" || l_bShot) && !m_oCs.m_vFoes.empty()) {
         const glm::vec4 l_v4Foe = f_FighterBox(std::clamp(m_oCs.m_iTarget, 0, (int)m_oCs.m_vFoes.size() - 1));
         // as wide and tall as the monster's picture and a little more, at least 360 x 240 (room for the circles round it)
-        const float l_fAw = std::min(l_fW - 2.0f * l_fMargin, std::max(360.0f, l_v4Foe.z * 1.6f));
-        const float l_fAh = std::min(l_fH - 2.0f * l_fTop, std::max(240.0f, l_v4Foe.w * 1.2f));
+        const float l_fAw = std::min(l_fW - 2.0f * l_fMargin, l_bShot ? std::max(130.0f, l_v4Foe.z) : std::max(360.0f, l_v4Foe.z * 1.6f));
+        const float l_fAh = std::min(l_fH - 2.0f * l_fTop, l_bShot ? std::max(110.0f, l_v4Foe.w) : std::max(240.0f, l_v4Foe.w * 1.2f));
         const float l_fCx = std::clamp(l_v4Foe.x + l_v4Foe.z * 0.5f - l_fAw * 0.5f, l_fMargin, std::max(l_fMargin, l_fW - l_fMargin - l_fAw));
         const float l_fCy = std::clamp(l_v4Foe.y + l_v4Foe.w * 0.5f - l_fAh * 0.5f, l_fTop, std::max(l_fTop, l_fH - 170.0f - l_fAh));
         return glm::vec4(l_fCx, l_fCy, l_fAw, l_fAh);
@@ -448,6 +450,7 @@ bool toms::cBattleSystem::f_FoeWarning(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return false;
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     if (!m_oCs.m_bActive || l_oF.f_Down() || l_oF.m_iStaggerMs > 0) return false;
+    if (l_oF.m_iVolleyHit == 0 && (f_FoesHeld() || l_oF.m_bStruck)) return false;   // held: it does not strike yet (docs/gameplay/41)
     const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
     if (l_oM.m_eKind == toms::eMoveKind::Guard) return false;
     const int l_iWarn = f_MoveWarnMs(l_oM);

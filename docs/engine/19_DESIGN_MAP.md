@@ -95,3 +95,11 @@ Suggested order (none blocks today's work):
 4. **One action vocabulary** for map and monster events; events that listen on the bus.
 5. **Content out of code**: event tile effects into `actions`; an `eventDone` leaf; decide on chapter beats; delete the
    unused combat.json and story.json.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Design-map cleanups:** do them, and in what order? Includes deciding on chapter beats. None blocks today's work. | No separate project: each cleanup is done when its file is being changed anyway | Claude |

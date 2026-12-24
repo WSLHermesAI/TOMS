@@ -13,6 +13,7 @@ Ready-to-run editors for TOMS. Nothing has to be built or installed: double-clic
 | `GltfViewer.cmd` | `bin\gltf_viewer.exe` | views 3D models (`.gltf` / `.glb`): animations, lights, cameras, physics |
 | `ActorEditor.cmd` | `actor_editor.exe` (the newest build of this repo) | the 3D fighters: the weapon in the hand, the arrow, each animation's effects, sounds and blow ([docs/engine/29](../docs/engine/29_3D_HERO.md) §4.3) |
 | `UiEditor.cmd` | `bin\ui_editor.exe` | the game's screens (`.rml` / `.rcss`) beside the running game, every change shown as you type |
+| `BattleEditor.cmd` | `battle_editor.exe` (the newest build of this repo) | the battle: monsters, weapons, circle symbols, test battles in 3D as in the game ([docs/gameplay/13](../docs/gameplay/13_BATTLE_EDITOR.md)) |
 | `StageEventEditor.cmd` | `bin\stage_event_editor.exe` | the stage (floor map) and event editors as one Windows app, on this repo's `assets\data` |
 | `WebEditors.cmd` | `..\tools\web_editors\serve.cmd` | the stage (floor map) editor, in the browser (events: `StageEventEditor.cmd`) |
 | `Tools.cmd` | | a command prompt with `atlaspack`, `fontpack` and the editors on PATH |

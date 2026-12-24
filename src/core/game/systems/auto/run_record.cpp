@@ -76,7 +76,7 @@ void cRunRecord::f_Input(int l_iUpdate, int l_iGameMs, const sAutoCmd& l_oC) {
     sqlite3_bind_int(m_pInput, 1, l_iUpdate);
     sqlite3_bind_int(m_pInput, 2, l_iGameMs);
     sqlite3_bind_int(m_pInput, 3, (int)l_oC.m_eKind);
-    sqlite3_bind_int(m_pInput, 4, l_oC.m_iDx);
+    sqlite3_bind_int(m_pInput, 4, l_oC.m_eKind == eAutoCmd::Command ? (int)l_oC.m_eDo : l_oC.m_iDx);
     sqlite3_bind_int(m_pInput, 5, l_oC.m_iDy);
     sqlite3_bind_int(m_pInput, 6, l_oC.m_iArg);
     sqlite3_bind_int(m_pInput, 7, l_oC.m_bOk ? 1 : 0);
@@ -191,7 +191,8 @@ std::vector<sRecInput> cRunRecord::f_Inputs() const {
         l_oI.m_iUpdate = sqlite3_column_int(l_pS, 0);
         l_oI.m_iGameMs = sqlite3_column_int(l_pS, 1);
         l_oI.m_oCmd.m_eKind = (eAutoCmd)sqlite3_column_int(l_pS, 2);
-        l_oI.m_oCmd.m_iDx = sqlite3_column_int(l_pS, 3);
+        if (l_oI.m_oCmd.m_eKind == eAutoCmd::Command) l_oI.m_oCmd.m_eDo = (eAutoBattleDo)sqlite3_column_int(l_pS, 3);
+        else l_oI.m_oCmd.m_iDx = sqlite3_column_int(l_pS, 3);
         l_oI.m_oCmd.m_iDy = sqlite3_column_int(l_pS, 4);
         l_oI.m_oCmd.m_iArg = sqlite3_column_int(l_pS, 5);
         l_oI.m_oCmd.m_bOk = sqlite3_column_int(l_pS, 6) != 0;
@@ -270,13 +271,14 @@ std::string cRunRecord::f_CmdName(eAutoCmd l_eK) {
         case eAutoCmd::Step: return "step";        // name-ok (the record's command name)
         case eAutoCmd::Confirm: return "enter";
         case eAutoCmd::Cancel: return "esc";
-        case eAutoCmd::Choose: return "choose";
+        case eAutoCmd::Choose: return "choose";   // name-ok (log text)
         case eAutoCmd::UseItem: return "item";    // name-ok (log text)
         case eAutoCmd::Attack: return "attack";   // name-ok (log text)
         case eAutoCmd::Answer: return "answer";
         case eAutoCmd::Guard: return "guard";     // name-ok (log text)
         case eAutoCmd::MoveCell: return "cell";
         case eAutoCmd::SkillPlay: return "play";  // name-ok (log text)
+        case eAutoCmd::Command: return "command"; // name-ok (log text)
     }
     return "?";
 }

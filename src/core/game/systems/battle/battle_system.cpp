@@ -138,8 +138,11 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_bShieldBanked = false; m_oCs.m_fShieldPower = 0.0f;
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_pHeroPoison = nullptr; m_oCs.m_iHeroPoisonTicks = m_oCs.m_iHeroPoisonMs = 0; m_oCs.m_iHeroPoisonFrom = -1;   // the magic (33)
-    m_oCs.m_bMagicOpen = false; m_oCs.m_strMagicElement.clear();
-    m_oCs.m_bSkillPickOpen = false;   // the skill picker (Q37)
+    m_oCommands.f_Reset();   // the command menu (docs/gameplay/41)
+    m_oShots.f_Reset();
+    m_oApproach.f_Reset();
+    m_bWaiting = m_bCommandStarts = false;
+    m_oCs.m_bDefending = false; m_oCs.m_iDefendMs = 0;
     m_oCs.m_mapActiveRuntime = toms::f_MakeBattleRuntime(m_oData.m_mapActiveDefs);
     m_oCs.m_oActiveStatus = toms::sActiveStatusEffects{};
     m_oCs.m_bNextAttackGuaranteedCrit = false;
@@ -192,6 +195,7 @@ void toms::cBattleSystem::f_BossOpener(int l_iFoe) {
         l_oF.m_fMp = std::max(l_oF.m_fMp, (float)f_FoeMoveMp(l_iFoe, l_oC.m_strId)) - (float)f_FoeMoveMp(l_iFoe, l_oC.m_strId);
         l_oF.m_uDanger = 0u; l_oF.m_iPowerMs = 0; l_oF.m_bPowered = false;
         l_oF.m_iClockMs = 0;
+        l_oF.m_bOpener = true;   // (before the hero's first command)
         l_oF.m_iMoveMs = m_oCellRules.m_iWarnMs + std::max(0, m_oTuning.m_jBattleJson.value(toms::field::g_pszOpenerMs, 200));
         f_BattleEvent(toms::battle_event::g_pszIntent, l_iFoe, -1, l_oF.m_iMoveMs, l_oF.m_strMove);
         return;
@@ -249,6 +253,8 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
         m_oCs.m_iGuardLockMs = std::max(0, m_oCs.m_iGuardLockMs - l_iDtMs);
     }
     m_oCs.m_iCamMs = std::max(0, m_oCs.m_iCamMs - l_iDtMs);
+    f_StepApproach(l_iDtMs);
+    f_StepShots(l_iDtMs);
     m_oCs.m_iCellsPopMs += l_iDtMs;
     {   // the cells show only while a special attack is coming (the owner, 2026-11-25): a lit danger pops them up again
         bool l_bDanger = false;
@@ -458,6 +464,7 @@ void toms::cBattleSystem::f_BattleEvent(const std::string& l_strType, int l_iWho
 
 void toms::cBattleSystem::f_BattleSetTarget(int l_iFoe) {
     if (!m_oCs.m_bActive || l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iFoe].f_Down() || l_iFoe == m_oCs.m_iTarget) return;
+    if (m_oCommands.f_Turn() == toms::eHeroTurn::Act) return;   // his command runs: its target stays
     if (f_MomentOn()) return;   // a monster attack's beat: a tap on it answers the attack, it does not change the target (owner, 2026-12-03)
     m_oCs.m_iTarget = l_iFoe;
     f_BattleEvent(toms::battle_event::g_pszTarget, -1, l_iFoe);

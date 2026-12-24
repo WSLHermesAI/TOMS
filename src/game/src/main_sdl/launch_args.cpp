@@ -116,6 +116,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--scenario=")) l_oA.m_strScenario = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--arena=")) l_oA.m_strArena = l_pszV;
         else if (l_strS == "--scenario-test") l_oA.m_bScenarioTest = true;
+        else if (l_strS == "--show-window") l_oA.m_bShowWindow = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--autoplay=")) l_oA.m_strAutoplay = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--autoplay-out=")) l_oA.m_strAutoplayOut = l_pszV;
         else if (l_strS == "--sim") l_oA.m_bSim = true;

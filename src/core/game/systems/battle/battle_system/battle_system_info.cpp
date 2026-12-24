@@ -135,4 +135,4 @@ glm::vec2 toms::cBattleSystem::f_WeaponPoint() const {
 
 const nlohmann::json& toms::cBattleSystem::f_FeelFx() const { return m_oTuning.m_jFeelFx; }
 
-glm::vec4 toms::cBattleSystem::f_FighterBox(int l_iWho) const { return l_iWho < 0 ? m_oBView.m_v4PlayerBox : m_oBView.m_arrFoeBox[std::min(l_iWho, toms::g_iMaxFoes - 1)]; }
+glm::vec4 toms::cBattleSystem::f_FighterBox(int l_iWho) const { return l_iWho < 0 ? m_oBView.m_v4PlayerBox + glm::vec4(f_HeroAwayPx(), 0.0f, 0.0f) : m_oBView.m_arrFoeBox[std::min(l_iWho, toms::g_iMaxFoes - 1)]; }

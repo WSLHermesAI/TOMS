@@ -77,6 +77,8 @@ struct sBattleFoe : public toms::sFoeClock {
     float m_fMp = 0.0f;              // its MP now: a move costing more is left out of its roll (f_ChooseFoeMove)
     float m_fAtkMul = 1.0f, m_fDefMul = 1.0f, m_fIntervalMul = 1.0f;   // monster events' stat changes
     int m_iAttacks = 0;              // its attacks so far (the "attacks" event)
+    bool m_bStruck = false;          // it has attacked since the hero's last command: it waits for his next (docs/gameplay/41)
+    bool m_bOpener = false;          // a boss's opening special: it comes before the hero's first command
     bool m_bFled = false;            // left the battle (no reward for it)
     std::vector<toms::sMonsterEvent> m_vEvents;
     float m_fGuardShare = -1.0f;     // a special guard play's result for the hit waiting on it (-1: none played)
@@ -116,14 +118,12 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
     std::vector<sFoe> m_vFoes;
     int m_iTarget = 0;            // the foe the player's attacks go to (tap a monster, or Left / Right)
     int m_iPlayerHP = 0;
-    // The magic (docs/gameplay/33): the hero poisoned by a monster's spell (as a monster's m_pPoison), and the magic
-    // window: open, and the element chosen in it ("": its first page, the elements)
+    // The magic (docs/gameplay/33): the hero poisoned by a monster's spell (as a monster's m_pPoison)
     const toms::sSpellDef* m_pHeroPoison = nullptr;
     int m_iHeroPoisonTicks = 0, m_iHeroPoisonMs = 0, m_iHeroPoisonFrom = -1;   // ...from: the monster that cast it
-    bool m_bMagicOpen = false;
-    std::string m_strMagicElement;
-    // the skill picker (Q37; skill_picker.h): open, the monsters' power bars fill on but none of them attacks
-    bool m_bSkillPickOpen = false;
+    // Defend (docs/gameplay/41): his guard stance, until the next monster's attack is over (or its longest time)
+    bool m_bDefending = false;
+    int m_iDefendMs = 0;
     sFoe& f_Lead() { return m_vFoes.front(); }
     const sFoe& f_Lead() const { return m_vFoes.front(); }
     std::vector<int> f_FoeHp() const { std::vector<int> l_vV; for (const sFoe& l_oF : m_vFoes) l_vV.push_back(l_oF.m_iHp); return l_vV; }

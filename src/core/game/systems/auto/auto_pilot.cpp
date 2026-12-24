@@ -164,6 +164,7 @@ sAutoCmd cAutoPilot::f_Step(const sAutoView& l_oV, int l_iDtMs) {
     else m_iScreenMs += l_iDtMs;
     m_iThinkLeftMs -= l_iDtMs;
     m_iAttackLeftMs -= l_iDtMs;
+    m_iPickLeftMs -= l_iDtMs;
     if (l_oV.m_eScreen == eAutoScreen::None) return f_Walk(l_oV);
     m_vPath.clear();
     if (l_oV.m_eScreen == eAutoScreen::Battle) return f_Fight(l_oV);
@@ -212,7 +213,7 @@ void cAutoPilot::f_Record(const sAutoView& l_oV, int l_iDtMs) {
         l_oF.m_bChallenge = !m_strGoalChallenge.empty() &&
             std::find(l_oV.m_oBattle.m_vFoes.begin(), l_oV.m_oBattle.m_vFoes.end(), m_strGoalChallenge) != l_oV.m_oBattle.m_vFoes.end();
         m_vFights.push_back(l_oF);
-        m_bWasMoment = m_bWasWarn = m_bWasSkill = false;
+        m_bWasMoment = m_bWasWarn = m_bWasSkill = m_bWasCanAttack = m_bWasChoosing = false;
         m_uWasDanger = 0;
         if (!m_vFloors.empty()) m_vFloors.back().m_iFights++;
     }
@@ -314,14 +315,24 @@ sAutoCmd cAutoPilot::f_Fight(const sAutoView& l_oV) {
     // a move's play (the hero's own, or the answer to a monster's special guard)
     if (l_oB.m_bSkillPlay && !m_bWasSkill) {
         m_bWasSkill = true;
-        l_oC.m_eKind = eAutoCmd::SkillPlay;
-        l_oC.m_bOk = f_Roll(l_fP);
-        if (l_pF) { l_pF->m_iAnswers++; if (l_oC.m_bOk) l_pF->m_iAnswersOk++; }
-        return l_oC;
+        m_bSkillDone = false;
+        m_iAttackLeftMs = l_oB.m_bSkillOwn ? m_oP.m_iPlayMs : 0;
     }
     if (!l_oB.m_bSkillPlay) m_bWasSkill = false;
-    // the attack: its reaction and its play's time from when it is ready (the monsters' clocks run on meanwhile)
-    if (l_oB.m_bCanAttack && !m_bWasCanAttack) m_iAttackLeftMs = m_oP.m_iThinkMs + m_oP.m_iPlayMs;
+    if (l_oB.m_bSkillPlay && !m_bSkillDone && m_iAttackLeftMs <= 0) {
+        m_bSkillDone = true;
+        l_oC.m_eKind = eAutoCmd::SkillPlay;
+        l_oC.m_bOk = f_Roll(l_fP);
+        if (l_pF && l_oB.m_bSkillOwn) { l_pF->m_iAttacks++; if (l_oC.m_bOk) l_pF->m_iAttacksOk++; }
+        else if (l_pF) { l_pF->m_iAnswers++; if (l_oC.m_bOk) l_pF->m_iAnswersOk++; }
+        return l_oC;
+    }
+    // the command menu: its reaction, then what it picks
+    if (l_oB.m_bChoosing && !m_bWasChoosing) m_iPickLeftMs = m_oP.m_iThinkMs;
+    m_bWasChoosing = l_oB.m_bChoosing;
+    if (l_oB.m_bChoosing && m_iPickLeftMs <= 0) { m_bWasChoosing = false; return f_PickCommand(l_oV); }
+    // the attack: its play's time from when it is there
+    if (l_oB.m_bCanAttack && !m_bWasCanAttack) m_iAttackLeftMs = m_oP.m_iPlayMs;
     m_bWasCanAttack = l_oB.m_bCanAttack;
     if (l_oB.m_bCanAttack && m_iAttackLeftMs <= 0) {
         m_bWasCanAttack = false;

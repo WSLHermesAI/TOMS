@@ -3,7 +3,7 @@
   "scene": "battle",
   "stage": "F30",
   "battle3d": true,
-  "battle": { "enemy": "sanctum_warden" },
+  "battle": { "command": "wait", "enemy": "sanctum_warden" },
   "test": { "frames": 120 },
   "expect": { "scene": "battle", "foeClips": ["special_astrowl"] }
 }

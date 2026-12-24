@@ -376,6 +376,7 @@
     ]
   },
   "wand": {
+    "approach": "shoot",
     "missBack": [
       {
         "lv": 1,
@@ -702,6 +703,7 @@
     "chargeDamage": 1.4
   },
   "bow": {
+    "approach": "shoot",
     "levels": [
       {
         "lv": 1,
@@ -871,6 +873,7 @@
     "ultimate": "cyclone_volley"
   },
   "long_bow": {
+    "approach": "shoot",
     "levels": [
       {
         "lv": 1,
@@ -1704,6 +1707,7 @@
     ]
   },
   "staff": {
+    "approach": "shoot",
     "missBack": [
       {
         "lv": 1,

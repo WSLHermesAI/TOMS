@@ -13,6 +13,7 @@
 | `GltfViewer.cmd` | `bin\gltf_viewer.exe` | 檢視 3D 模型（`.gltf` / `.glb`）：動畫、燈光、鏡頭、物理 |
 | `ActorEditor.cmd` | `actor_editor.exe`（使用本 repo 最新的建置） | 3D 戰鬥者：手上的武器、箭、每個動畫的特效、音效和打中的時間（[docs/engine/29](../../docs/engine/zh_TW/29_3D_HERO.md) §4.3） |
 | `UiEditor.cmd` | `bin\ui_editor.exe` | 遊戲畫面（`.rml`／`.rcss`）與執行中的遊戲並排，輸入時就顯示每個修改 |
+| `BattleEditor.cmd` | `battle_editor.exe`（使用本 repo 最新的建置） | 戰鬥：怪物、武器、圓圈圖形，以及和遊戲一樣的 3D 測試戰鬥（[docs/gameplay/13](../../docs/gameplay/zh_TW/13_BATTLE_EDITOR.md)） |
 | `StageEventEditor.cmd` | `bin\stage_event_editor.exe` | 關卡（樓層地圖）與事件編輯器合成的 Windows 程式，使用本 repo 的 `assets\data` |
 | `WebEditors.cmd` | `..\tools\web_editors\serve.cmd` | 關卡（樓層地圖）與事件編輯器，在瀏覽器中使用 |
 | `Tools.cmd` | | 開啟命令提示字元，`atlaspack`、`fontpack` 與各編輯器都在 PATH 上 |

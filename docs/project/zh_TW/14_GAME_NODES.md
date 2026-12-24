@@ -345,3 +345,13 @@ _gauntlet；game_ui_system.cpp、_menu、_store、_title、_tower；……）。
 - **載入、存檔與情境執行器仍在 cGame**（計畫中的 `cGameAssets`、`cSaveSystem`、`cScenarioRunner`）。
 
 測試：Release 與 Debug 建置成功；changed-only 415 中選 2，全部通過（其一為 `unit.overlays_test`；其餘 267 個選中的測試在 `tests/test_switches.json` 中關閉）。walk、battle、menu、store、stage、stairs 情境（120 個，手動執行）搬移前後結果相同：77 通過，失敗的 43 個名稱完全相同（40 個 battle、`stage_from_save`、`stairs_multi_arrow`、`stairs_multi_open`；上一個 commit 時就已失敗）。`check_names.py` 0、`rename_types.py` 0。
+
+## 2026-12-24 的決定
+
+來自決定規劃（[project 16](16_DECISION_PLAN.md)）。
+
+| 問題 | 答案 | 決定者 |
+|---|---|---|
+| **節點的順序：** 先搬 battle，再 stage（連同它的 2D 與 3D 視角），然後 title、疊加層、UI？ | 戰鬥、樓層、標題、疊加層、UI。戰鬥、樓層和主畫面已有節點；下一個是標題 | Claude |
+| **離開的節點的資源：** Discard 節點一離開就釋放（現在），或交給快取的預算（64 MB）？ | 立刻釋放；戰鬥和樓層的保留，戰鬥就不用重新載入 | Claude |
+| **樓層物件是 cGame 的 friend：** `cMapObject` 與它的種類碰 cGame 176 次。改成在 `m_oBus` 上送訊號（接戰怪物、拿到道具、踏上樓梯），並改拿關卡的資料？ | 要，一次一種：物品和樓梯、門、人物、怪物；每次做完跑走路的測試 | Claude |

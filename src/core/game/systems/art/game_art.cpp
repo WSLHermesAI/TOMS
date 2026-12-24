@@ -139,7 +139,7 @@ nlohmann::json toms::cGameArt::f_TypeLook(const std::string& l_strKind, const st
     const std::string l_strK = l_strKind.substr(0, l_strKind.find(':'));
     const nlohmann::json* l_pSrc = nullptr;
     if (l_strK == "monster") { auto l_itIt = m_oData.m_mapEnemyTpl.find(l_strId); if (l_itIt != m_oData.m_mapEnemyTpl.end()) l_pSrc = &l_itIt->second; }
-    else if (l_strK == "item") l_pSrc = m_oItems.f_Def(l_strId);
+    else if (l_strK == "item") l_pSrc = m_oItems.f_Def(l_strId);   // name-ok (a kind of entity)
     else if (l_strK == "npc") {
         auto l_itIt = m_oData.m_mapNpcDefs.find(l_strId);
         if (l_itIt != m_oData.m_mapNpcDefs.end()) { nlohmann::json l_jL = l_itIt->second.m_jLook.is_object() ? l_itIt->second.m_jLook : nlohmann::json::object();

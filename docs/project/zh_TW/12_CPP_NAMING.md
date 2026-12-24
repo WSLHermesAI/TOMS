@@ -289,3 +289,11 @@ but can get/set data from event or in new object timing(object may only new once
 ## 9. 檔案大小與標頭檔
 
 檔案約 650 行、標頭檔只宣告型別名稱：規則在 [15_FILE_SIZE_AND_HEADERS.md](15_FILE_SIZE_AND_HEADERS.md)。
+
+## 2026-12-24 的決定
+
+來自決定規劃（[project 16](16_DECISION_PLAN.md)）。
+
+| 問題 | 答案 | 決定者 |
+|---|---|---|
+| **不寫死名稱：預設數值。** 程式中欄位的預設值（`value(toms::field::g_pszDark, 0.85f)`：battle.json 沒有 `dark` 時用 `0.85f`）。每個也改成具名常數，還是把所有預設值放進資料檔、程式裡不留？ | 數值放進資料檔；程式每個欄位只留一個安全的預設值。改到哪個檔案就順便做 | Claude |

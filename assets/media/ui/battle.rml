@@ -36,9 +36,15 @@
     <div data-for="f, i : battle.foes"><div class="foe" data-class-f1="i == 1" data-class-f2="i == 2" data-class-f3="i == 3"
          data-class-n1="battle.foes.size == 1" data-class-n2="battle.foes.size == 2" data-class-n3="battle.foes.size == 3"
          data-class-n4="battle.foes.size == 4"
-         data-class-down="f.down" data-class-target="f.target" data-event-click="act('battle_target', i)">
+         data-class-down="f.down" data-class-target="f.target">
         <div class="fbox"><img data-if="!f.anim" data-attr-sprite="f.sprite"/></div>
     </div></div>
+    <!-- where each monster stands (the battle's own boxes; on the 3D stage, projected): a tap there picks it while
+         the menu is open (never during a play: it would take the swipes), and while a
+         monster is being picked its frame shows (docs/gameplay/41) -->
+    <div data-for="f, i : battle.foes"><div class="fpick btn" data-if="battle.cmd_shown && !f.down" data-class-pick="battle.cmd_target" data-class-on="f.target"
+         data-style-left="f.pick_x + 'px'" data-style-top="f.pick_y + 'px'" data-style-width="f.pick_w + 'px'" data-style-height="f.pick_h + 'px'"
+         data-event-click="act('battle_target', i)"></div></div>
     <!-- each monster's head (the owner, 2026-11-12): its name, HP and next move on top of where it stands (head_x, head_y:
          its box's top middle; on the 3D stage, projected), not in the layout's slot -->
     <div data-for="f, i : battle.foes"><div class="fhead" data-class-target="f.target" data-class-down="f.down"
@@ -79,7 +85,7 @@
         <div data-for="t : battle.touch"><div data-attr-class="'tp ' + t.cls" data-style-left="t.x + 'px'" data-style-top="t.y + 'px'"
              data-style-width="t.w + 'px'" data-style-height="t.h + 'px'" data-style-border-radius="t.radius + 'px'"
              data-style-transform="'rotate(' + t.rot + 'deg)'" data-style-opacity="t.opacity">{{t.text}}</div></div>
-        <div id="play" data-if="battle.touch_kind == ''" data-class-cooling="battle.combo.cooling" data-event-click="act('battle_attack')">
+        <div id="play" data-if="battle.touch_kind == '' && !battle.cmd_shown" data-class-cooling="battle.combo.cooling" data-event-click="act('battle_attack')">
             <div class="prompt">{{battle.combo.prompt}}</div>
             <div class="combo">
                 <div class="charge"><div class="charge-fill" data-style-height="battle.combo.charge_pct + '%'"></div></div>
@@ -94,7 +100,7 @@
         <div id="chain" data-if="battle.chain_text != ''">{{battle.chain_text}}</div>
 
         <!-- the six cells (docs/gameplay/19 §2.1): tap one to move there; the lit ones are in danger, filling as the hit comes -->
-        <div id="tutorial" data-if="battle.tutorial != '' && !battle.tutorial_hidden" data-style-transform="'scale(' + battle.tutorial_scale + ')'">{{battle.tutorial}}</div>
+        <div id="tutorial" data-if="battle.tutorial != '' && !battle.tutorial_hidden" data-class-low="battle.tutorial_mark == 'attack' && !battle.cmd_shown" data-style-transform="'scale(' + battle.tutorial_scale + ')'">{{battle.tutorial}}</div>
         <div id="cells" data-if="battle.cells_on" data-class-tutmark="battle.tutorial_mark == 'cells' && !battle.tutorial_hidden" data-style-transform="'scale(' + battle.cells_scale + ')'">
             <div data-for="c, i : battle.cells"><div class="cellbox btn" data-class-here="c.here" data-class-danger="c.danger"
                  data-style-left="c.x + 'px'" data-style-top="c.y + 'px'" data-style-width="c.w + 'px'" data-style-height="c.h + 'px'" data-style-transform="'skewX(' + c.skew + 'deg)'" data-event-click="act('battle_cell', i)">
@@ -108,40 +114,29 @@
             <span id="super-label">{{battle.super_label}}</span>
             <div class="dot-slot" data-for="d : battle.super_dots"><div class="dot" data-class-on="d == 1"></div></div>
         </div>
-        <div id="super-btn" class="btn" data-if="battle.super_ready" data-class-off="battle.super_off"
-             data-event-click="act('battle_super')">{{battle.super_button}}</div>
-        <div id="magic-btn" class="btn" data-if="battle.magic_shown" data-class-off="battle.magic_off" data-class-open="battle.magic_open"
-             data-event-click="act('battle_magic')">{{battle.magic_button}}</div>
-        <!-- the spellbook (docs/gameplay/33 §3): the elements, then the element's spells; the fight waits while it is open -->
-        <div id="magic-book" data-if="battle.magic_open">
-            <div class="mb-title">{{battle.magic_title}}</div>
-            <div class="mb-hint">{{battle.magic_hint}}</div>
-            <div data-for="r, i : battle.magic_rows"><div class="mb-row btn" data-class-off="!r.enabled" data-event-click="act('battle_magic_pick', i)">
-                <span class="mb-name">{{r.label}}</span><span class="mb-sub">{{r.sub}}</span></div></div>
-            <div class="mb-back btn" data-event-click="act('battle_magic_back')">{{battle.magic_back}}</div>
+        <!-- the command menu (docs/gameplay/41): Attack, Defend, Magic, Item when the hero is ready; the open list beside
+             them. A gray row says what is missing when tapped. The monsters wait for his command, their bars fill on. -->
+        <div id="cmd-menu" data-if="battle.cmd_shown">
+            <div data-for="r, i : battle.cmd_main"><div class="cmd-btn btn" data-class-off="!r.enabled" data-class-on="r.selected"
+                 data-event-click="act('battle_cmd', i)">{{r.label}}</div></div>
         </div>
-        <!-- the skill picker (Q37): the weapon's moves; no monster attacks while it is open, their power bars fill on -->
-        <div id="skill-btn" class="btn" data-if="battle.skill_shown" data-class-off="battle.skill_off" data-class-open="battle.skill_open"
-             data-event-click="act('battle_skills')">{{battle.skill_button}}</div>
-        <div id="skill-book" data-if="battle.skill_open">
-            <div class="mb-title">{{battle.skill_title}}</div>
-            <div class="mb-hint">{{battle.skill_hint}}</div>
-            <div data-for="r, i : battle.skill_rows"><div class="mb-row btn" data-class-off="!r.enabled" data-event-click="act('battle_skill_pick', i)">
+        <div id="cmd-list" data-if="battle.cmd_shown && battle.cmd_list" data-class-pick="battle.cmd_target">
+            <div class="mb-title">{{battle.cmd_title}}</div>
+            <div class="mb-hint" data-if="battle.cmd_hint != ''">{{battle.cmd_hint}}</div>
+            <div data-for="r, i : battle.cmd_rows"><div class="mb-row btn" data-class-off="!r.enabled" data-class-on="r.selected" data-event-click="act('battle_cmd_row', i)">
                 <span class="mb-name">{{r.label}}</span><span class="mb-sub">{{r.sub}}</span></div></div>
-            <div class="mb-back btn" data-event-click="act('battle_skill_back')">{{battle.skill_back}}</div>
+            <div class="mb-back btn" data-event-click="act('battle_cmd_back')">{{battle.cmd_back}}</div>
         </div>
-        <div id="active-btn" class="btn" data-if="battle.active_ready"
-             data-event-click="act('battle_active')">{{battle.active_button}}</div>
         <div id="crit" data-if="battle.crit_armed">{{battle.crit_hint}}</div>
 
         <!-- the thumbs: GUARD (one button, just before a hit) and the attack's state (not a button) -->
         <div id="guard" class="panel btn" data-class-lit="battle.guard_lit" data-class-cooling="battle.guard_cooling" data-class-tutmark="battle.tutorial_mark == 'guard' && !battle.tutorial_hidden"
-             data-if="battle.guard_timing" data-event-click="act('battle_defend')">
+             data-if="battle.guard_timing && !battle.cmd_shown" data-event-click="act('battle_defend')">
             <div class="picon"></div>
             <div class="plabel">{{battle.guard_label}}</div>
             <div class="phint">{{battle.guard_hint}}</div>
         </div>
-        <div id="guard-bar" data-if="!battle.guard_timing">
+        <div id="guard-bar" data-if="!battle.guard_timing && !battle.cmd_shown">
             <div class="power">
                 <div class="zones">
                     <div class="zone red" data-style-width="battle.defense.red_l + '%'"></div>
@@ -156,7 +151,7 @@
             <div class="panel btn" data-class-cooling="battle.defense.cooling || battle.guard_short"
                  data-event-click="act('battle_defend')"><div class="plabel">{{battle.defense.button_label}}</div></div>
         </div>
-        <div id="attack-state" class="panel" data-class-ready="battle.attack_state == 'ready'"
+        <div id="attack-state" class="panel" data-if="!battle.cmd_shown" data-class-ready="battle.attack_state == 'ready'"
              data-class-running="battle.attack_state == 'running'" data-class-recovering="battle.attack_state == 'recovering'"
              data-class-short="battle.attack_state == 'short'">
             <div class="pfill" data-if="battle.attack_state == 'recovering'" data-style-width="battle.attack_pct + '%'"></div>

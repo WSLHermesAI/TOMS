@@ -7,6 +7,7 @@
     ]
   },
   "battle": {
+    "command": "wait",
     "enemy": "hivebear",
     "hp": 9999,
     "moves": [

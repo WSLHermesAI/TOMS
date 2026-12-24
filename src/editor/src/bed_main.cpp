@@ -14,6 +14,7 @@
 #include <QStandardPaths>
 #include "bgfx_viewport.h"
 #include "game.h"
+#include "battle_commands.h"
 #include "Language.h"
 #include "object.h"
 #include "singletons.h"
@@ -127,7 +128,7 @@ int main(int l_iArgc, char** l_pArgv) {
         QApplication::setOrganizationName(QStringLiteral("TOMS"));
         Language::f_Init();
         bool l_bSelftest = false, l_bMuted = false, l_bAutoTabTest = false;
-        QString l_oSmoke, l_oGrabWeapon, l_oGrabSymbols, l_oReplayCheck, l_oReplay, l_oReplayShot, l_oAutoTabShot;
+        QString l_oSmoke, l_oGrabWeapon, l_oGrabSymbols, l_oReplayCheck, l_oReplay, l_oReplayShot, l_oAutoTabShot, l_oBattleShot;
         for (const QString& l_oA : QApplication::arguments()) {
             if (l_oA == QStringLiteral("--selftest")) l_bSelftest = true;
             else if (l_oA.startsWith(QStringLiteral("--smoke="))) l_oSmoke = l_oA.mid(8);
@@ -139,6 +140,8 @@ int main(int l_iArgc, char** l_pArgv) {
             else if (l_oA == QStringLiteral("--muted")) l_bMuted = true;   // a scripted look at it: no sound (CLAUDE.md)
             // with --replay=<run>: after 8 s, <prefix>_window.png (the editor, by Qt) and <prefix>_game.png (the game view), then quit
             else if (l_oA.startsWith(QStringLiteral("--replay-shot="))) l_oReplayShot = l_oA.mid(14);
+            // <setup>:<png>: that saved setup's battle (3D), Attack chosen, then <png> (the editor) and <png>_game.png; no sound
+            else if (l_oA.startsWith(QStringLiteral("--battle-shot="))) l_oBattleShot = l_oA.mid(14);
             else if (l_oA.startsWith(QStringLiteral("--grab-symbols="))) l_oGrabSymbols = l_oA.mid(15);   // <symbol>:<png>
             else if (l_oA.startsWith(QStringLiteral("--grab-weapon="))) l_oGrabWeapon = l_oA.mid(14);   // <weapon>:<png>; with -platform offscreen: no window
             // the Auto-play tab's picture: [<mode 0-3>:]<png>; with -platform offscreen: no window
@@ -250,6 +253,32 @@ int main(int l_iArgc, char** l_pArgv) {
                 l_oPoll.start(200);
             });
             QApplication::exec();
+        } else if (!l_oBattleShot.isEmpty()) {
+            const QString l_oPng = l_oBattleShot.section(QLatin1Char(':'), 1);
+            l_oW.f_SetQuiet(true);
+            l_oW.f_Viewport()->f_SetScripted(true);
+            l_oW.setAttribute(Qt::WA_ShowWithoutActivating);
+            l_oW.move(-8000, 0);   // (off the screen, still drawn)
+            l_oW.show();
+            QTimer l_oPoll;
+            int l_iWaited = 0;
+            f_Check(l_oW.f_LoadSetup(l_oBattleShot.section(QLatin1Char(':'), 0, 0)) && l_oW.f_StartBattle(), "the setup's battle starts");
+            QObject::connect(&l_oPoll, &QTimer::timeout, &l_oW, [&l_oW, &l_oPoll, &l_iWaited, l_oPng] {
+                cGame* l_pG = l_oW.f_Viewport()->f_Session().f_Game();
+                if (l_pG && l_pG->f_BattleCommands().f_Choosing()) {   // his turn: Attack, on the first monster
+                    l_oPoll.stop();
+                    l_pG->f_BattleCommands().f_PickFoe(0);
+                    QTimer::singleShot(1500, &l_oW, [&l_oW, l_oPng] {
+                        l_oW.grab().save(l_oPng);
+                        if (auto* l_pR = l_oW.f_Viewport()->f_Session().f_Renderer()) l_pR->f_SavePNG((l_oPng + QStringLiteral("_game.png")).toStdString());
+                        cGame* l_pGame = l_oW.f_Viewport()->f_Session().f_Game();
+                        f_Check(l_pGame && l_pGame->f_Battle3DStage(), "the battle is on its 3D stage");
+                        QTimer::singleShot(1000, &l_oW, [] { QApplication::exit(g_iFailed ? 1 : 0); });
+                    });
+                } else if (++l_iWaited > 200) { f_Check(false, "the hero's turn within 40 s"); QApplication::exit(1); }
+            });
+            l_oPoll.start(200);
+            l_iRc = l_oApp.exec();
         } else if (!l_oGrabSymbols.isEmpty()) {
             l_oW.f_SetQuiet(true);
             l_iRc = l_oW.f_GrabSymbolsTab(l_oGrabSymbols.section(QLatin1Char(':'), 1), l_oGrabSymbols.section(QLatin1Char(':'), 0, 0)) ? 0 : 1;

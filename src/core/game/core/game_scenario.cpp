@@ -91,6 +91,7 @@ void cGame::f_ScenarioSettings(const nlohmann::json& l_jSc, const std::string& l
     m_oScenario.m_jScenarioExpect = l_jSc.value(toms::field::g_pszExpect, nlohmann::json::object());
     // the attack's play (touch_play.h): scenarios play the track unless their battle sets "play" ("weapon": the weapon's)
     m_oScenario.m_strPlayOverride = l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszPlay, std::string("track"));
+    m_oScenario.m_strCommand = l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszCommand, std::string());
     m_oScenario.m_strUltimateOverride = l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszUltimate, std::string());
     m_oScenario.m_fScenarioViewScale = std::clamp(l_jSc.value(toms::field::g_pszViewScale, 1.0f), 0.5f, 4.0f);   // the walking view (docs/gameplay/24)
     // stage3d.json's view, camera and fog, whatever settings.json saved (not written); a scenario's "gameplayDebug": as if

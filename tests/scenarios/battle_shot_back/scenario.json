@@ -1,0 +1,38 @@
+{
+  "_comment": "...the play starts only when the camera is there; the arrow is shot (a huge target, so it hits) and the camera is back at the stage's own view.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "equip": [
+      "bow"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "party": [
+      "slime",
+      "slime"
+    ],
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon",
+    "rules": {
+      "plays": {
+        "bowRadius": 900,
+        "bowMoveMs": 0,
+        "bowShakePx": 0
+      }
+    }
+  },
+  "test": {
+    "frames": 200,
+    "acts": "battle_cmd:0@10,battle_cmd_row:0@14,battle_target:2@20",
+    "drags": "500:300:500:350:4@70"
+  },
+  "expect": {
+    "shot": false,
+    "battleEvents": {
+      "combo": 1
+    }
+  }
+}

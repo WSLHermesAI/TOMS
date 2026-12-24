@@ -1,0 +1,27 @@
+{
+  "_comment": "...the play starts only when he has landed and the camera is still; its prompts are not answered (a miss), and he jumps back all the same: home, the stage's own view again.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "enemy": "bat",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 400,
+    "acts": "battle_cmd:0@10,battle_cmd_row:0@14"
+  },
+  "expect": {
+    "shot": false,
+    "heroAt": "atHome",
+    "battleEvents": {
+      "combo": 1
+    }
+  }
+}

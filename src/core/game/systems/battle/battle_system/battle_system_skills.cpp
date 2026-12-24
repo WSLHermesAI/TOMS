@@ -58,7 +58,7 @@ std::string f_TodayString() {
 }  // namespace
 
 glm::vec2 toms::cBattleSystem::f_SkillCentre() const {
-    const glm::vec4 l_v4P = m_oBView.m_v4PlayerBox, l_v4F = f_FighterBox(std::clamp(m_oCs.m_iTarget, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1)));
+    const glm::vec4 l_v4P = f_FighterBox(-1), l_v4F = f_FighterBox(std::clamp(m_oCs.m_iTarget, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1)));
     return {(l_v4P.x + l_v4P.z * 0.5f + l_v4F.x + l_v4F.z * 0.5f) * 0.5f, std::max(l_v4P.y + l_v4P.w, l_v4F.y + l_v4F.w) - 10.0f};
 }
 
@@ -183,6 +183,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
     using P = sCombatState::sSkillRun::ePhase;
     sCombatState::sSkillRun& l_oS = m_oCs.m_oSkill;
     const toms::sSpecialMove& l_oD = *l_oS.m_pDef;
+    if (l_oS.m_ePhase == P::Finish && f_SkillJumpsIn(l_iDtMs)) return;   // a close weapon: to the monster first (41 §4)
     const int l_iBefore = l_oS.m_iPhaseMs;
     l_oS.m_iPhaseMs += l_iDtMs;
     if (l_oS.m_ePhase == P::Demo) {
@@ -349,7 +350,7 @@ void toms::cBattleSystem::f_EndSkill() {
         if (m_oCs.m_bActive && l_iT < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)l_iT].f_Down() && m_oCs.m_vFoes[(size_t)l_iT].m_iStaggerMs <= 0)
             if (toms::f_AddBreak(m_oCs.m_vFoes[(size_t)l_iT].m_fBreakGauge, (float)l_oS.m_iSteps, f_FoeBreakPoints(l_iT)))
                 f_StunFoe(l_iT, m_oTuning.m_oBreakSettings.m_iBrokenMs, m_oTuning.m_oBreakSettings.m_fBrokenDamage, true);
-        if (m_oCs.m_bActive && m_oCs.m_ePace == toms::ePace::Cooldown) { m_oCs.m_oAtkBar.m_bCooling = true; m_oCs.m_oAtkBar.m_iCooldownMs = m_oProgress.f_BarCooldownMs(); }
+        if (m_oCs.m_bActive) f_EndTurn();   // his command is finished: he recovers
         return;
     }
     // a monster's special guard play: its waiting hit lands now, less by the share done (16 §4.3)

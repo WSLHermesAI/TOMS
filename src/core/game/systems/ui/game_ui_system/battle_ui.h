@@ -21,10 +21,10 @@ private:
     void f_Combo(sUiBattle& l_oB) const;        // the weapon's charge and its track
     void f_Introduction(sUiBattle& l_oB) const; // a boss's or a special attack's banner
     void f_Cells(sUiBattle& l_oB) const;        // the floor's cells: the hero, the danger
-    void f_Buttons(sUiBattle& l_oB) const;      // super, magic, guard, a skill's prompt
+    void f_Buttons(sUiBattle& l_oB) const;      // the gauge, the MP, the command menu, guard, a skill's prompt
     void f_Attack(sUiBattle& l_oB) const;       // the attack's panel: ready, running, recovering
-    void f_Magic(sUiBattle& l_oB) const;        // the MP, the Magic button, the spellbook (docs/gameplay/33)
-    void f_Skills(sUiBattle& l_oB) const;       // the Skills button and its picker (Q37)
+    void f_Magic(sUiBattle& l_oB) const;        // the MP (docs/gameplay/33)
+    void f_Commands(sUiBattle& l_oB) const;     // the command menu (docs/gameplay/41)
     void f_Moments(sUiBattle& l_oB) const;      // the banner across the screen (docs/gameplay/15 §3.4)
     void f_Result(sUiBattle& l_oB) const;       // the won fight's result (§3.6)
     float f_PopScale(int l_iAgeMs) const;

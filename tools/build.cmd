@@ -26,7 +26,8 @@ if "%TOMS_NO_POPUPS%"=="1" set "POPUPS=-DTOMS_POPUP_WARNINGS=OFF"
 cmake --preset "%PRESET%" %POPUPS%
 if errorlevel 1 exit /b 1
 cmake --build --preset "%PRESET%"
-if errorlevel 1 exit /b 1
+rem (not "if errorlevel 1": the linker can fail with -1)
+if not "%ERRORLEVEL%"=="0" exit /b 1
 echo [toms] done. Executables: %CD%\Build\%PRESET%\bin
 exit /b 0
 

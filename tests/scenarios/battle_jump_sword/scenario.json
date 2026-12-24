@@ -1,0 +1,32 @@
+{
+  "_comment": "A close weapon jumps in (docs/gameplay/41 §4): the sword's Attack on the third monster: he crouches, jumps, lands in front of it, and the camera beside them has both in view.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "enemy": "bat",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon",
+    "party": [
+      "bat",
+      "bat"
+    ]
+  },
+  "test": {
+    "frames": 110,
+    "acts": "battle_cmd:0@10,battle_cmd_row:0@14,battle_target:2@20"
+  },
+  "expect": {
+    "shot": true,
+    "heroAt": "atMonster",
+    "battleEvents": {
+      "choose": 1,
+      "target": 1
+    }
+  }
+}

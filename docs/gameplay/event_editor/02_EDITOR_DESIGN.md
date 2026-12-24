@@ -113,3 +113,11 @@ Every edit is one `QUndoCommand` and shows in the History dock. Edits that touch
   with its own record and text ([01](01_DATA_MODEL.md)), so the inspector does not group them.
 - Which languages are required before release? That decides whether *untranslated* is a warning or
   an error.
+
+## Decided on 2026-12-24
+
+From the decision planner ([project 16](../../project/16_DECISION_PLAN.md)).
+
+| Question | Answer | Decided by |
+|---|---|---|
+| **Languages for release:** which are required? That makes an untranslated text a warning or an error. (Q51 settled only "for now": zh_TW and English.) | Traditional Chinese and English are required; a missing text in the other languages is a warning | Claude |

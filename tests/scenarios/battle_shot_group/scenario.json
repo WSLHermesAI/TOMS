@@ -1,0 +1,31 @@
+{
+  "_comment": "A spell on every monster, cast by a sword's hero (docs/gameplay/41 §5): Magic, Thunder, its third spell: behind the hero, the middle of the group in the middle of the picture, all of them in it.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "lv": 40,
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "party": [
+      "slime",
+      "slime"
+    ],
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 100,
+    "acts": "battle_cmd:2@10,battle_cmd_row:0@14,battle_cmd_row:2@18"
+  },
+  "expect": {
+    "shot": true,
+    "battleEvents": {
+      "magic": 1
+    }
+  }
+}

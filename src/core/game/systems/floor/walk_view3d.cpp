@@ -210,12 +210,14 @@ std::string toms::cWalkView3D::f_GfxRowText(int l_iOption) const {
             case g_iFrameRate: return l_iC == 0 ? l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxScreen) : std::to_string(g_arrFrameRate[l_iC]);
             case g_iFog: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxSmooth : toms::SETTINGS_TEXT::g_pszGfxSimple);
             case g_iShadows: return l_oL.f_Tr(l_iC == 0 ? toms::SYSTEM_TEXT::g_pszOn : toms::SYSTEM_TEXT::g_pszOff);
+            case g_iEdges: return g_arrEdges[l_iC] == 0 ? l_oL.f_Tr(toms::SYSTEM_TEXT::g_pszOff) : std::to_string(g_arrEdges[l_iC]) + "x";
             default: return std::string();
         }
     };
     static const char* const l_arrLabels[g_iCount] = {toms::SETTINGS_TEXT::g_pszGfxRes3d, toms::SETTINGS_TEXT::g_pszGfxLighting,
                                                       toms::SETTINGS_TEXT::g_pszGfxStairLights, toms::SETTINGS_TEXT::g_pszGfxFrameRate,
-                                                      toms::SETTINGS_TEXT::g_pszGfxFog, toms::SETTINGS_TEXT::g_pszGfxShadows};
+                                                      toms::SETTINGS_TEXT::g_pszGfxFog, toms::SETTINGS_TEXT::g_pszGfxShadows,
+                                                      toms::SETTINGS_TEXT::g_pszGfxSmoothEdges};
     const int l_iChosen = m_oSettings.m_arrGfx[(size_t)l_iOption];
     const std::string l_strValue = l_iChosen >= 0 ? l_fnValue(l_iChosen)
         : f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxAuto), toms::field::g_pszX, l_fnValue(f_Choice(l_iOption, -1, m_bPhone)));

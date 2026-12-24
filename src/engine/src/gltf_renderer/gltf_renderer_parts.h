@@ -98,7 +98,7 @@ struct cGltfRenderer::sImpl {
     bgfx::ProgramHandle m_oShadow = BGFX_INVALID_HANDLE, m_oShadowInst = BGFX_INVALID_HANDLE;
     bgfx::VertexLayout m_oLayout, m_oLineLay;
     bgfx::UniformHandle m_oSBase, m_oSMR, m_oSNormal, m_oSOcc, m_oSEmissive, m_oSShadow, m_oSSpecular, m_oSSpecularColor;
-    bgfx::UniformHandle m_oUBaseColor, m_oUPbr, m_oUEmissiveCutoff, m_oUTexSet, m_oUTexSet2, m_oUUvTransform, m_oUUvRotation;
+    bgfx::UniformHandle m_oUBaseColor, m_oUPbr, m_oUEmissiveCutoff, m_oUTexSet, m_oUTexSet2, m_oUUvTransform, m_oUUvRotation, m_oURim;
     bgfx::UniformHandle m_oUCamPos, m_oUSky, m_oUGround, m_oUJoints, m_oUMeshFlags, m_oUMatParams, m_oUSpecular;
     bgfx::UniformHandle m_oULightPos, m_oULightDirs, m_oULightColors, m_oULightSpot, m_oULightCount, m_oUShadowMtx, m_oUShadowRect;
     // The fog (Frame's fog, fs_mesh.sc): its uniforms, the seen map (R8, a tile a texel, a border of never-seen
@@ -131,13 +131,14 @@ struct cGltfRenderer::sImpl {
     bgfx::TextureHandle m_oTargetColor = BGFX_INVALID_HANDLE;
     uint32_t m_uTargetW = 0, m_uTargetH = 0;
     bool m_bTargetSrgb = false;
+    int m_iTargetSamples = 0;
     uint32_t m_uDrawW = 0, m_uDrawH = 0;
     bgfx::ProgramHandle m_oCopy = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle m_oSCopy = BGFX_INVALID_HANDLE, m_oUCopyMode = BGFX_INVALID_HANDLE;
     bgfx::VertexLayout m_oCopyLay;
 
     void f_ReleaseTarget();
-    bool f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb);
+    bool f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb, int l_iSamples);
     int m_iTiles = 0;                           // shadow tiles this frame (views base .. base + tiles - 1)
     glm::mat4 m_arrShadowMtx[m_iMaxShadowTiles];
     glm::vec4 m_arrShadowRect[m_iMaxShadowTiles];

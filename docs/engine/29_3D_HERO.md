@@ -31,13 +31,14 @@ Everything is in `assets/media/actors3d/`. **A model has no animation in it, and
 |---|---|---|---|
 | `hero_battle.glb` | the hero for the battle's near camera | 14,000 | 2.5 MB |
 | `hero_walk.glb` | the hero for walking: seen from far, so lighter, with a bigger head | 4,000 | 0.9 MB |
-| `hero_sword_clips.glb`, `hero_bow_clips.glb`, `hero_staff_clips.glb` | his 11 animations with that weapon; both models use them | none | 0.3 MB each |
+| `hero_sword_clips.glb`, `hero_bow_clips.glb`, `hero_staff_clips.glb` | his 11 animations with that weapon (the sword 14); both models use them | none | 0.3–0.4 MB each |
 | `weapon_sword.glb`, `weapon_staff.glb`, `weapon_bow.glb` | a weapon alone | 1,500 | 0.3–0.7 MB |
 | `weapon_bow_clips.glb` | the bow's own animations: its string | none | 12 KB |
 | `arrow.glb` | one arrow | few | 4 KB |
 | `thicketoad.glb`, `thicketoad_clips.glb` | the Thicketoad and its 13 animations | 3,000 | 1.0 + 0.4 MB |
 
-**The hero's animations:** `idle`, `charge`, `attack`, `attack_big`, `miss`, `hurt`, `hurt_big`, `die`, `win`, `walk`, `run`.
+**The hero's animations:** `idle`, `charge`, `attack`, `attack_big`, `miss`, `hurt`, `hurt_big`, `die`, `win`, `walk`, `run`. The sword has three more, for its jump to the monster: `jump_in`, `land`,
+`jump_back` ([41](../gameplay/41_BATTLE_COMMANDS.md) §4).
 
 **Seven weapons share the three models:** the swords use the sword, the wand the staff, the long bow the bow. A weapon with no
 entry is drawn in 2D.
@@ -78,6 +79,7 @@ It says which model, animations and weapon go together, and what happens during 
 | `attach` | the weapon: which model, on which bone, moved and turned how far |
 | `hitMs`, `stepM` | when a clip's blow lands, and how far the fighter steps to the target for it |
 | `events` | at a time in a clip: an effect, a sound, the arrow on the string, the arrow away |
+| `smooth`, `rim`, `soft` | how the figure is made to look better: rounded at load (0 to 2), light along its outline, softer light from 0 to 1 ([30](30_LOW_POLY_LOOK.md) §8) |
 | `shot` | the arrow: where it is held, how long it flies, its arc, its trail, its effect and sound as it lands |
 
 All fields: `src/core/game/systems/actors/actor_book.h`.
@@ -279,6 +281,8 @@ and a 2048 texture, because a boss stands near the camera.
 **To change a movement for every boss:** the numbers in `boss_poses.py`, then `make_actors_3d.py boss`.
 
 **Size:** 1.6 to 3.9 MB a boss, 66 MB together. A fight reads only its own boss. **Not in the web version yet.**
+
+**Three common monsters use the same animations** with 800 triangles each: [31](31_LOW_POLY_MONSTERS.md).
 
 **Not good yet:** faces do not move, and all bosses move alike. The three biggest (Usurper Maul, Tithemaw, Night Mirage) still have the
 top of the head behind the name bar, as in 2D.

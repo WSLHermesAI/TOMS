@@ -547,6 +547,110 @@
       "ko": "방패 준비 완료 ({pct}%) — 적의 다음 공격을 막습니다.",
       "es": "Escudo armado ({pct}%): absorberá el próximo golpe del enemigo."
     },
+    "battle.cmd_attack": {
+      "zh_TW": "攻擊",
+      "en": "Attack",
+      "zh_CN": "攻击",
+      "ja": "こうげき",
+      "ko": "공격",
+      "es": "Atacar"
+    },
+    "battle.cmd_defend": {
+      "zh_TW": "防守",
+      "en": "Defend",
+      "zh_CN": "防守",
+      "ja": "まもり",
+      "ko": "방어 태세",
+      "es": "Defender"
+    },
+    "battle.cmd_item": {
+      "zh_TW": "道具",
+      "en": "Item",
+      "zh_CN": "道具",
+      "ja": "どうぐ",
+      "ko": "도구",
+      "es": "Objeto"
+    },
+    "battle.cmd_normal": {
+      "zh_TW": "普通攻擊",
+      "en": "Normal attack",
+      "zh_CN": "普通攻击",
+      "ja": "通常攻撃",
+      "ko": "일반 공격",
+      "es": "Ataque normal"
+    },
+    "battle.cmd_ultimate": {
+      "zh_TW": "絕招：{name}",
+      "en": "Ultimate: {name}",
+      "zh_CN": "绝招：{name}",
+      "ja": "奥義：{name}",
+      "ko": "필살기: {name}",
+      "es": "Definitiva: {name}"
+    },
+    "battle.cmd_ability": {
+      "zh_TW": "{name}的力量",
+      "en": "Power of {name}",
+      "zh_CN": "{name}的力量",
+      "ja": "{name}の力",
+      "ko": "{name}의 힘",
+      "es": "Poder de {name}"
+    },
+    "battle.cmd_pick": {
+      "zh_TW": "選擇要攻擊的怪物",
+      "en": "Pick a monster to attack",
+      "zh_CN": "选择要攻击的怪物",
+      "ja": "攻撃するモンスターを選ぶ",
+      "ko": "공격할 몬스터 선택",
+      "es": "Elige un monstruo"
+    },
+    "battle.cmd_why_gauge": {
+      "zh_TW": "絕招量表還沒滿（{n}/{m}）",
+      "en": "The ultimate gauge is not full yet ({n}/{m})",
+      "zh_CN": "绝招量表还没满（{n}/{m}）",
+      "ja": "奥義ゲージがまだたまっていない（{n}/{m}）",
+      "ko": "필살 게이지가 아직 차지 않았다 ({n}/{m})",
+      "es": "El medidor aún no está lleno ({n}/{m})"
+    },
+    "battle.cmd_why_mp": {
+      "zh_TW": "MP 不足：需要 {n}，現有 {m}",
+      "en": "Not enough MP: needs {n}, you have {m}",
+      "zh_CN": "MP 不足：需要 {n}，现有 {m}",
+      "ja": "MPが足りない：必要 {n}、現在 {m}",
+      "ko": "MP 부족: 필요 {n}, 현재 {m}",
+      "es": "MP insuficiente: necesita {n}, tienes {m}"
+    },
+    "battle.cmd_why_item": {
+      "zh_TW": "背包裡沒有可用的藥水",
+      "en": "No potion in the bag",
+      "zh_CN": "背包里没有可用的药水",
+      "ja": "使える薬がない",
+      "ko": "쓸 수 있는 물약이 없다",
+      "es": "No llevas pociones"
+    },
+    "battle.cmd_why_hp": {
+      "zh_TW": "HP 已經滿了",
+      "en": "HP is already full",
+      "zh_CN": "HP 已经满了",
+      "ja": "HPはもう満タン",
+      "ko": "HP가 이미 가득하다",
+      "es": "El HP ya está lleno"
+    },
+    "battle.cmd_why_full_mp": {
+      "zh_TW": "MP 已經滿了",
+      "en": "MP is already full",
+      "zh_CN": "MP 已经满了",
+      "ja": "MPはもう満タン",
+      "ko": "MP가 이미 가득하다",
+      "es": "El MP ya está lleno"
+    },
+    "battle.cmd_why_used": {
+      "zh_TW": "這個能力現在不能用",
+      "en": "This power cannot be used now",
+      "zh_CN": "这个能力现在不能用",
+      "ja": "この力は今使えない",
+      "ko": "이 힘은 지금 쓸 수 없다",
+      "es": "Este poder no se puede usar ahora"
+    },
     "battle.super_label": {
       "zh_TW": "必殺充能",
       "en": "Super charge",
@@ -1357,7 +1461,11 @@
     },
     "battle.play_hint_swipeGesture": {
       "zh_TW": "依提示一筆畫出手勢",
-      "en": "Draw the gesture in one stroke"
+      "en": "Draw the gesture in one stroke",
+      "zh_CN": "依提示一笔画出手势",
+      "ja": "示された形を一筆で描け",
+      "ko": "표시된 모양을 한 번에 그려라",
+      "es": "dibuja el gesto de un solo trazo"
     },
     "skill.free_swipe": {
       "zh_TW": "亂刃",
@@ -1454,6 +1562,14 @@
     "settings.gfx_shadows": {
       "zh_TW": "陰影：{x}",
       "en": "Shadows: {x}"
+    },
+    "settings.gfx_smooth_edges": {
+      "zh_TW": "邊緣平滑：{x}",
+      "en": "Smooth edges: {x}",
+      "zh_CN": "边缘平滑：{x}",
+      "ja": "輪郭のなめらかさ：{x}",
+      "ko": "가장자리 부드럽게: {x}",
+      "es": "Bordes suaves: {x}"
     },
     "settings.gfx_auto": {
       "zh_TW": "自動（{x}）",
@@ -1920,20 +2036,52 @@
       "en": "Crush (no dodging it)"
     },
     "tutorial.attack": {
-      "zh_TW": "攻擊苔蛙！{play}",
-      "en": "Attack the toad! {play}"
+      "zh_TW": "打苔蛙！{play}",
+      "en": "Hit the toad! {play}",
+      "zh_CN": "打苔蛙！{play}",
+      "ja": "コケガエルを攻撃！{play}",
+      "ko": "이끼두꺼비를 공격하자! {play}",
+      "es": "¡Golpea al sapo! {play}"
+    },
+    "tutorial.choose_attack": {
+      "zh_TW": "先選「攻擊」。{play}",
+      "en": "First choose Attack. {play}",
+      "zh_CN": "先选“攻击”。{play}",
+      "ja": "まず「こうげき」を選ぼう。{play}",
+      "ko": "먼저 「공격」을 선택하자. {play}",
+      "es": "Primero elige Atacar. {play}"
+    },
+    "tutorial.your_turn": {
+      "zh_TW": "輪到你了！慢慢選，你行動完牠才會出手——接下來換牠攻擊",
+      "en": "Your turn! Take your time: the toad strikes only after you act, and its attack comes next",
+      "zh_CN": "轮到你了！慢慢选，你行动完它才会出手——接下来换它攻击",
+      "ja": "あなたの番！ゆっくり選ぼう。敵が動くのはあなたの行動のあと。次は敵の攻撃が来る",
+      "ko": "네 차례다! 천천히 골라도 된다. 두꺼비는 네가 행동한 뒤에야 공격한다",
+      "es": "¡Tu turno! Elige con calma: el sapo solo ataca después de ti, y luego le toca a él"
     },
     "tutorial.move": {
       "zh_TW": "紅色格子要被打中了！點別的格子（或方向鍵）避開",
-      "en": "The red cells are about to be hit! Tap another cell (or use arrow keys)"
+      "en": "The red cells are about to be hit! Tap another cell (or use arrow keys)",
+      "zh_CN": "红色格子要被打中了！点别的格子（或方向键）避开",
+      "ja": "赤いマスに攻撃が来る！別のマスをタップ（または矢印キー）でかわそう",
+      "ko": "빨간 칸에 공격이 온다! 다른 칸을 탭하거나 방향키로 피하자",
+      "es": "¡Van a golpear las casillas rojas! Toca otra casilla (o usa las flechas)"
     },
     "tutorial.guard": {
       "zh_TW": "這招躲不開！牠頭上出現「!」時，按防禦",
-      "en": "You can't dodge this one! When \"!\" shows over it, press Guard"
+      "en": "You can't dodge this one! When \"!\" shows over it, press Guard",
+      "zh_CN": "这招躲不开！它头上出现“!”时，按防御",
+      "ja": "この技はかわせない！頭の上に「!」が出たら「ガード」を押そう",
+      "ko": "이 기술은 피할 수 없다! 머리 위에 「!」가 뜨면 「방어」를 누르자",
+      "es": "¡Este no se puede esquivar! Cuando salga \"!\" sobre él, pulsa GUARDIA"
     },
     "tutorial.finish": {
       "zh_TW": "很好！把苔蛙打倒吧",
-      "en": "Well done! Now finish the toad"
+      "en": "Well done! Now finish the toad",
+      "zh_CN": "很好！把苔蛙打倒吧",
+      "ja": "いいぞ！コケガエルを倒そう",
+      "ko": "잘했다! 이제 두꺼비를 쓰러뜨리자",
+      "es": "¡Muy bien! Ahora derrota al sapo"
     },
     "settings.battle3d_full": {
       "zh_TW": "3D 戰鬥：完整",
@@ -5922,7 +6070,11 @@
     },
     "battle.play_hint_long_bow": {
       "zh_TW": "按住讓瞄準線伸到靶，小幅拖曳對準中心，放開射出",
-      "en": "hold to reach the target, small drags to aim at its centre, let go"
+      "en": "hold to reach the target, small drags to aim at its centre, let go",
+      "zh_CN": "按住让瞄准线伸到靶，小幅拖动对准中心，放开射出",
+      "ja": "長押しで照準を的まで伸ばし、少し動かして中心を狙い、離す",
+      "ko": "누르고 있으면 조준선이 과녁까지 뻗는다. 살짝 끌어 중심을 맞추고 놓아라",
+      "es": "mantén pulsado hasta la diana, ajusta al centro y suelta"
     },
     "item.qingxiao_blade.name": {
       "zh_TW": "青霄",

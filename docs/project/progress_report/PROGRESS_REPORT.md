@@ -21,7 +21,7 @@
 - **3D town** (docs/gameplay/39, 40), in the game on Windows: a town to walk in, a button for the whole town or the hero's view, 21 rescued people who
   live there and can be talked to, two growths (4 and 10 rescued). 2026-12-24: a gift from each, 14 requests, the first two rescued (Tobi, the blacksmith) in 3D with one
   shared set of animations, a layout checked at many window sizes in both orientations;
-  + and − buttons to zoom, an invisible wall that keeps the hero in the picture, the first opening 7 s -> 1 s in the debug build. Q251–Q256 are answered; Q258 (2D or 3D people) is open.
+  + and − buttons to zoom, an invisible wall that keeps the hero in the picture, the first opening 7 s -> 1 s in the debug build. Q251–Q256 and Q258 are answered: all the people become 3D.
 - **3D models** (docs/engine/28): TRELLIS.2 chosen; `tools/model3d/make_model.py` makes a model and a light copy; bosses keep
   many triangles. The glTF viewer shows several models at once.
 - **UniRig** gave the Thicketoad a skeleton. Painted again with its arms apart, its arms, legs and body bend well.
@@ -33,8 +33,11 @@
 - **Web version with the 3D fighters** built, tested in Chrome and published as version 39: 5.3 MB more to download until the first fight, no
   visible cost while playing ([docs/engine/29](../../engine/29_3D_HERO.md) §8). Not measured on a phone.
 - **After version 39, not published:** the first fight starts without its pause, and 1.5 MB less is downloaded until it.
-- **Next:** the owner plays the fight and tries the editor. They look at the
-  two 3D people walking among the painted ones and answer Q258.
+- **The decision planner** (2026-12-24, [16](../16_DECISION_PLAN.md)): 99 open questions closed, 6 left; the order of work is town, clearer battle, balance, cards, dungeon.
+- **After `ebb4a06`, on Windows, not committed** ([DAILY_2026-12-24.md](DAILY_2026-12-24.md)): the battle by commands (docs/gameplay/41, all four steps); a better low-poly look with a Smooth
+  edges setting (docs/engine/30, L1 and L2); Capling, Mittenpip and Bonekit in 3D with 800 triangles (docs/engine/31). Changed-only 95 of 505 passed, 410 selected are switched off.
+- **The web's black screen when a phone turns:** fixed and tested in Chrome, online only with version 40.
+- **Next:** on the owner's yes, commit and publish version 40; then the town with all people in 3D (Q258), and doc 16 §2. Colours of the three new monsters.
 
 **The dungeon tower: a second tower with Diablo-like mazes, D1–D4** (2026-12-21; [DAILY_2026-12-21.md](DAILY_2026-12-21.md), docs/gameplay/38):
 - Main screen > Challenge the tower > The Dungeon Tower: 10 generated floors (halls, catacombs, caves), bosses on floors 5
