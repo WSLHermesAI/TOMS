@@ -124,6 +124,18 @@
    "bytes": 1096532,
    "md5": "5620c641f2c1bd14bc85a15ef690560c"
   },
+  "actors3d/folk_blacksmith.glb": {
+   "bytes": 563128,
+   "md5": "b25282baa626a5048838781d9b577431"
+  },
+  "actors3d/folk_clips.glb": {
+   "bytes": 259452,
+   "md5": "74ed019d8782d0ddf1eb92216444e48d"
+  },
+  "actors3d/folk_village_boy.glb": {
+   "bytes": 561460,
+   "md5": "e71603ddbdeb0a61e6596498aa533956"
+  },
   "actors3d/hero_battle.glb": {
    "bytes": 1548848,
    "md5": "b344aae3c72699bdbaa93fbd33089b9c"
@@ -145,16 +157,16 @@
    "md5": "bf13bdf369073cef29271b3ce69dd511"
   },
   "actors3d/mon_bonekit.glb": {
-   "bytes": 231308,
-   "md5": "4f057cf407ca267630ab9c355bfcd955"
+   "bytes": 229612,
+   "md5": "c413e98d03defa1dbb31ac9305db470c"
   },
   "actors3d/mon_capling.glb": {
-   "bytes": 168908,
-   "md5": "be535336bbcd07669fbf49395f972c58"
+   "bytes": 169276,
+   "md5": "58b145c1a85337a55c833d6445161a9c"
   },
   "actors3d/mon_mittenpip.glb": {
-   "bytes": 211172,
-   "md5": "dee6c244789b8c968d92bca88db66c52"
+   "bytes": 212472,
+   "md5": "30302c0990d73e29ca816f1d9c2b9033"
   },
   "actors3d/thicketoad.glb": {
    "bytes": 998804,
@@ -1191,6 +1203,22 @@
   "stage3d/looks/wood/wall_n.jpg": {
    "bytes": 81343,
    "md5": "0f2e039c5f5a02e2860b8bb84e78d343"
+  },
+  "town/castle.glb": {
+   "bytes": 1340812,
+   "md5": "eafe77259650822e7e59cb41f6646909"
+  },
+  "town/house.glb": {
+   "bytes": 1468676,
+   "md5": "7303c2bfc3635ae83b0506b16e560162"
+  },
+  "town/ruin.glb": {
+   "bytes": 1200124,
+   "md5": "a333c59f9b1131a8dae8904cfe75f37f"
+  },
+  "town/sky_day.jpg": {
+   "bytes": 84761,
+   "md5": "206355da70353afa689728f980e09b59"
   }
  },
  "needs": {
@@ -1885,6 +1913,10 @@
    "atlas/weapon_sword.webp"
   ],
   "gear/twin_daggers": [
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_sword_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_sword.glb",
    "anim/hero_swing.anim",
    "anim/sets/twin_daggers.animset",
    "anim/weapons/twin_daggers.anim",
@@ -2005,6 +2037,44 @@
    "stage3d/looks/wood/wall_c.jpg",
    "stage3d/looks/wood/wall_n.jpg"
   ],
+  "town": [
+   "actors3d/arrow.glb",
+   "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_village_boy.glb",
+   "actors3d/hero_bow_clips.glb",
+   "actors3d/hero_walk.glb",
+   "actors3d/weapon_bow.glb",
+   "actors3d/weapon_bow_clips.glb",
+   "battle3d/moonlit_ruins/blob.glb",
+   "battle3d/moonlit_ruins/fern_02.glb",
+   "battle3d/moonlit_ruins/fort_pieces.glb",
+   "battle3d/moonlit_ruins/rock_moss_set_01.glb",
+   "battle3d/moonlit_ruins/stone_fire_pit.glb",
+   "battle3d/moonlit_ruins/tree_stump_01.glb",
+   "stage3d/looks/castle/ground_c.jpg",
+   "stage3d/looks/castle/ground_n.jpg",
+   "stage3d/looks/castle/top_c.jpg",
+   "stage3d/looks/castle/top_n.jpg",
+   "stage3d/looks/castle/wall_c.jpg",
+   "stage3d/looks/castle/wall_n.jpg",
+   "stage3d/looks/forest/ground_c.jpg",
+   "stage3d/looks/forest/ground_n.jpg",
+   "stage3d/looks/forest/top_c.jpg",
+   "stage3d/looks/forest/top_n.jpg",
+   "stage3d/looks/forest/wall_c.jpg",
+   "stage3d/looks/forest/wall_n.jpg",
+   "stage3d/looks/sand/ground_c.jpg",
+   "stage3d/looks/sand/ground_n.jpg",
+   "stage3d/looks/sand/top_c.jpg",
+   "stage3d/looks/sand/top_n.jpg",
+   "stage3d/looks/sand/wall_c.jpg",
+   "stage3d/looks/sand/wall_n.jpg",
+   "town/castle.glb",
+   "town/house.glb",
+   "town/ruin.glb",
+   "town/sky_day.jpg"
+  ],
   "walk": [
    "battle3d/moonlit_ruins/blob.glb",
    "music/stage_walk.ogg"
@@ -2074,5 +2144,5 @@
    "atlas/weapon_war_hammer.webp": "atlas/weapon_war_hammer.astc8x8.ktxz"
   }
  },
- "version": 40
+ "version": 41
 }
