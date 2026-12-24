@@ -2,7 +2,7 @@
   "_doc": [
     "web_parts.json: how tools/web/file_plan.py splits the web build's files (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §3).",
     "Paths are under assets/media; ** = any folders.",
-    "exclude: never on the web (the 3D town: until the owner asks for it there, its button does not show; the browser draws the text: no fonts; the city title model: the owner, 2026-11-30, Q151b).",
+    "exclude: never on the web (the 3D town and its people: until the owner asks for it there, its button does not show; the browser draws the text: no fonts; the city title model: the owner, 2026-11-30, Q151b).",
     "pictures: the longest side, in pixels, of a 3D fighter's pictures on the web (tools/web/pack_glb.py; the owner, 2026-12-23, Q250); the desktop reads the full ones.",
     "downloadable: the files that may be downloaded when first needed instead of being in toms_game.data. A file here that no part of the game reaches (file_plan.py's parts) stays in the core, so nothing the game reads is ever missing for good.",
     "core: always in the core, even when a part reaches them (what the title, the main screen and the UI need at once).",
@@ -10,7 +10,7 @@
     "fightSources: the C++ files whose toms::key:: sounds and music belong to a battle (the rest of the code's keys stay in the core)."
   ],
   "pictures": {"default": 512, "hero_battle.glb": 1024, "thicketoad.glb": 1024},
-  "exclude": ["fonts/**", "env/**", "models/VirtualCity.glb", "atlas/brawler*", "anim/brawler*", "town/**", "web_files.json"],
+  "exclude": ["fonts/**", "env/**", "models/VirtualCity.glb", "atlas/brawler*", "anim/brawler*", "town/**", "actors3d/folk_*", "web_files.json"],
   "downloadable": ["actors3d/**", "anim/**", "atlas/**", "battle3d/**", "fx/**", "models/**", "music/**", "sfx/**", "stage3d/**"],
   "core": ["atlas/game.*", "atlas/fx.*", "anim/monster_idle.anim", "anim/npc_idle.anim", "anim/map_hint.anim", "anim/door_open.anim"],
   "fight": ["fx/battle.particle", "anim/monster_battle.anim"],
