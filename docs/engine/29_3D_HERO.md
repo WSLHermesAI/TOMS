@@ -167,7 +167,7 @@ The first four are in `src/core/game/systems/actors/`, the last in `systems/floo
 Tested in Chrome on this PC and **published as version 39**. The 3D fighters are on in the web version as on Windows. Their files are
 downloaded when first needed ([26](26_WEB_DOWNLOAD_ON_DEMAND.md) §3): the hero with the weapon he wears, the Thicketoad with its fight.
 
-**After version 39** (the owner, 2026-12-23, Q249 and Q250: yes to both), built and tested, not published yet: the pause as the first
+**After version 39** (the owner, 2026-12-23, Q249 and Q250: yes to both), online since version 40: the pause as the first
 fight starts is gone, and the models' pictures are smaller.
 
 | Size | Version 38 (2D) | Version 39 | After version 39 |
@@ -280,7 +280,7 @@ and a 2048 texture, because a boss stands near the camera.
 
 **To change a movement for every boss:** the numbers in `boss_poses.py`, then `make_actors_3d.py boss`.
 
-**Size:** 1.6 to 3.9 MB a boss, 66 MB together. A fight reads only its own boss. **Not in the web version yet.**
+**Size:** 1.6 to 3.9 MB a boss, 66 MB together. A fight reads only its own boss. **In the web version since version 40** (2026-12-24), with smaller pictures.
 
 **Three common monsters use the same animations** with 800 triangles each: [31](31_LOW_POLY_MONSTERS.md).
 

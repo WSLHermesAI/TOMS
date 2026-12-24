@@ -32,12 +32,12 @@
 - 2026-12-24, over all changes since the last commit: changed-only 64 tests passed, 298 selected are switched off. 2026-12-23: 74 of 75 (of 485) passed, the new 3D fight test after a correction to the test; 404 selected tests are switched off. Android not built.
 - **Web version with the 3D fighters** built, tested in Chrome and published as version 39: 5.3 MB more to download until the first fight, no
   visible cost while playing ([docs/engine/29](../../engine/29_3D_HERO.md) §8). Not measured on a phone.
-- **After version 39, not published:** the first fight starts without its pause, and 1.5 MB less is downloaded until it.
+- **Since version 40:** the first fight starts without its pause, and 1.5 MB less is downloaded until it.
 - **The decision planner** (2026-12-24, [16](../16_DECISION_PLAN.md)): 99 open questions closed, 6 left; the order of work is town, clearer battle, balance, cards, dungeon.
-- **After `ebb4a06`, on Windows, not committed** ([DAILY_2026-12-24.md](DAILY_2026-12-24.md)): the battle by commands (docs/gameplay/41, all four steps); a better low-poly look with a Smooth
+- **After `ebb4a06`, committed as `f1e3fd6`** ([DAILY_2026-12-24.md](DAILY_2026-12-24.md)): the battle by commands (docs/gameplay/41, all four steps); a better low-poly look with a Smooth
   edges setting (docs/engine/30, L1 and L2); Capling, Mittenpip and Bonekit in 3D with 800 triangles (docs/engine/31). Changed-only 95 of 505 passed, 410 selected are switched off.
-- **The web's black screen when a phone turns:** fixed and tested in Chrome, online only with version 40.
-- **Next:** on the owner's yes, commit and publish version 40; then the town with all people in 3D (Q258), and doc 16 §2. Colours of the three new monsters.
+- **The web's black screen when a phone turns:** fixed. **Web version 40 is online** (2026-12-24, `8f98d2b`), with the 3D bosses and the three new monsters, without the 3D town.
+- **Next:** the town with all people in 3D (Q258), and doc 16 §2. Colours of the three new monsters.
 
 **The dungeon tower: a second tower with Diablo-like mazes, D1–D4** (2026-12-21; [DAILY_2026-12-21.md](DAILY_2026-12-21.md), docs/gameplay/38):
 - Main screen > Challenge the tower > The Dungeon Tower: 10 generated floors (halls, catacombs, caves), bosses on floors 5
