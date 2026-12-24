@@ -4,9 +4,129 @@
    "bytes": 4364,
    "md5": "fe9de02da7049523161a6e22e45a01fb"
   },
+  "actors3d/boss_astrowl.glb": {
+   "bytes": 1238744,
+   "md5": "1994c82c271b8b4c96b872b2a6cf5103"
+  },
+  "actors3d/boss_bat_matron.glb": {
+   "bytes": 936760,
+   "md5": "973189644293b906d4e52fe3f09aac3c"
+  },
+  "actors3d/boss_bell_warden.glb": {
+   "bytes": 942120,
+   "md5": "2b89dc766810d6c7b8569d5fe76537d6"
+  },
+  "actors3d/boss_chronoknight.glb": {
+   "bytes": 1029108,
+   "md5": "36aca0e10ab667f9378c1728ba1f30ba"
+  },
+  "actors3d/boss_chronoknight_shield.glb": {
+   "bytes": 163412,
+   "md5": "8b93257dcef4483397f027e5a6a19c0e"
+  },
+  "actors3d/boss_clips.glb": {
+   "bytes": 360020,
+   "md5": "2bfbb8c9b93965e38911c8ef80c588e8"
+  },
+  "actors3d/boss_cragmaul.glb": {
+   "bytes": 1127368,
+   "md5": "c41c06854bfbcaafa9af435c806b7d24"
+  },
+  "actors3d/boss_cragtortle.glb": {
+   "bytes": 1116684,
+   "md5": "fe4ce6d8d2c864786dd1b3fbad93673f"
+  },
+  "actors3d/boss_fungolem.glb": {
+   "bytes": 925896,
+   "md5": "2ccfcb24b375638d8a875864af811ff2"
+  },
+  "actors3d/boss_gearjaw.glb": {
+   "bytes": 1058564,
+   "md5": "721e3c90d82ed1fcd6f40d516223c535"
+  },
+  "actors3d/boss_glacibear.glb": {
+   "bytes": 703188,
+   "md5": "06a30b1428420a9d8ac34b63408752b8"
+  },
+  "actors3d/boss_golem.glb": {
+   "bytes": 1023072,
+   "md5": "012ac68502dd3d626b365a8a8004c604"
+  },
+  "actors3d/boss_gravewarden.glb": {
+   "bytes": 1025988,
+   "md5": "5e19dc2437e121288e1745155f589bd4"
+  },
+  "actors3d/boss_gravewarden_torch.glb": {
+   "bytes": 127480,
+   "md5": "9b95c6835784434209b79f6c4eeb5dbf"
+  },
+  "actors3d/boss_grimoox.glb": {
+   "bytes": 1151952,
+   "md5": "6343e6ef872b4e4a8efc1a42d72233ec"
+  },
+  "actors3d/boss_hearthound.glb": {
+   "bytes": 906268,
+   "md5": "316c60f0ad971006c8b99be505ca8e53"
+  },
+  "actors3d/boss_hexwhisker.glb": {
+   "bytes": 965324,
+   "md5": "7b2b30386d1d367003fc1c1fdb4b6585"
+  },
+  "actors3d/boss_hexwhisker_staff.glb": {
+   "bytes": 149216,
+   "md5": "8b7460278d7191b01a857e5443b46ec0"
+  },
+  "actors3d/boss_hivebear.glb": {
+   "bytes": 1023636,
+   "md5": "8d5a813651a7ef38f581fbf5d8be827a"
+  },
+  "actors3d/boss_hoardmaw.glb": {
+   "bytes": 1496460,
+   "md5": "070700720bf72eb5a1f5e96cb8fd4b82"
+  },
+  "actors3d/boss_inner_qingxiao.glb": {
+   "bytes": 1035072,
+   "md5": "84581e98bef46e55eae1ea4a3ff17d39"
+  },
+  "actors3d/boss_skeleton_scholar_boss.glb": {
+   "bytes": 1121140,
+   "md5": "b17791dd42031e687599966fd3b286fc"
+  },
+  "actors3d/boss_slime_king.glb": {
+   "bytes": 1144308,
+   "md5": "5ff6519111bfc1da97a023e1c8d3d402"
+  },
+  "actors3d/boss_sphinxie.glb": {
+   "bytes": 1269216,
+   "md5": "591b8ce5bb1f01d6608484cc172ea004"
+  },
+  "actors3d/boss_thornveil.glb": {
+   "bytes": 1002968,
+   "md5": "6e8c966c3912d5ddd0bb67b3b364bc44"
+  },
+  "actors3d/boss_thornveil_spear.glb": {
+   "bytes": 185724,
+   "md5": "ad801b3853f0278ecc5a1aee0374dd0e"
+  },
+  "actors3d/boss_traitor_captain.glb": {
+   "bytes": 1009480,
+   "md5": "5fcb2844184039d7f4a039bc989330b7"
+  },
+  "actors3d/boss_twin_golem.glb": {
+   "bytes": 1012908,
+   "md5": "2d847ec16ddc2c60e9061e78d8da05f8"
+  },
+  "actors3d/boss_vorkath.glb": {
+   "bytes": 1060956,
+   "md5": "3d5f87234cb6143a7f89571245eed4d8"
+  },
+  "actors3d/boss_wraith_choir.glb": {
+   "bytes": 1096532,
+   "md5": "5620c641f2c1bd14bc85a15ef690560c"
+  },
   "actors3d/hero_battle.glb": {
-   "bytes": 2536312,
-   "md5": "016f0dcc36defb251f0cdc89c889f22f"
+   "bytes": 1548848,
+   "md5": "b344aae3c72699bdbaa93fbd33089b9c"
   },
   "actors3d/hero_bow_clips.glb": {
    "bytes": 329552,
@@ -17,36 +137,48 @@
    "md5": "56134770411f5ff86441865332493079"
   },
   "actors3d/hero_sword_clips.glb": {
-   "bytes": 323932,
-   "md5": "f799e3b0bcd9cc20123922802823e8b0"
+   "bytes": 395496,
+   "md5": "1c5d6f393e32ece1f4c950145744a030"
   },
   "actors3d/hero_walk.glb": {
-   "bytes": 922124,
-   "md5": "42e8b44ffeb8a2fa4389abacecf41b6a"
+   "bytes": 556172,
+   "md5": "bf13bdf369073cef29271b3ce69dd511"
+  },
+  "actors3d/mon_bonekit.glb": {
+   "bytes": 231308,
+   "md5": "4f057cf407ca267630ab9c355bfcd955"
+  },
+  "actors3d/mon_capling.glb": {
+   "bytes": 168908,
+   "md5": "be535336bbcd07669fbf49395f972c58"
+  },
+  "actors3d/mon_mittenpip.glb": {
+   "bytes": 211172,
+   "md5": "dee6c244789b8c968d92bca88db66c52"
   },
   "actors3d/thicketoad.glb": {
-   "bytes": 1035636,
-   "md5": "5115d335d1231e54e340b17b915f8051"
+   "bytes": 998804,
+   "md5": "b12e3787be3a7133814599f826ac0b2a"
   },
   "actors3d/thicketoad_clips.glb": {
    "bytes": 418372,
    "md5": "8a9f1cd80b976d6284b0dabac1c6e574"
   },
   "actors3d/weapon_bow.glb": {
-   "bytes": 310656,
-   "md5": "7adcce8efb78bee0934db627c248692e"
+   "bytes": 170940,
+   "md5": "265f0f8ff7fe3555c7b24126495b4010"
   },
   "actors3d/weapon_bow_clips.glb": {
    "bytes": 12396,
    "md5": "abb27c372dfca95a248e470b9e68bc71"
   },
   "actors3d/weapon_staff.glb": {
-   "bytes": 749592,
-   "md5": "d6fff507b274370cf9034898bc2014ac"
+   "bytes": 315160,
+   "md5": "e89cdb31d1d67cae8a1435428c010e00"
   },
   "actors3d/weapon_sword.glb": {
-   "bytes": 359728,
-   "md5": "5385b558b25561ae5b4a899609b70d9b"
+   "bytes": 160328,
+   "md5": "73d2ec433d68739be819469b0067aaf5"
   },
   "anim/battle_forest.anim": {
    "bytes": 5431,
@@ -1111,6 +1243,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/astrowl": [
+   "actors3d/boss_astrowl.glb",
+   "actors3d/boss_clips.glb",
    "anim/monster_astrowl.anim",
    "atlas/monster_astrowl.atlas",
    "atlas/monster_astrowl.webp",
@@ -1126,12 +1260,16 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/bat_matron": [
+   "actors3d/boss_bat_matron.glb",
+   "actors3d/boss_clips.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/bear_cub": [
    "sfx/enemy_attack.ogg"
   ],
   "foe/bell_warden": [
+   "actors3d/boss_bell_warden.glb",
+   "actors3d/boss_clips.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/blizzard_owl": [
@@ -1141,6 +1279,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/bonekit": [
+   "actors3d/boss_clips.glb",
+   "actors3d/mon_bonekit.glb",
    "anim/monster_critters.anim",
    "atlas/monster_critters.atlas",
    "atlas/monster_critters.webp",
@@ -1153,6 +1293,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/buried_colossus": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_cragtortle.glb",
    "anim/monster_cragtortle.anim",
    "atlas/monster_cragtortle.atlas",
    "atlas/monster_cragtortle.webp",
@@ -1165,6 +1307,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/capling": [
+   "actors3d/boss_clips.glb",
+   "actors3d/mon_capling.glb",
    "anim/monster_critters.anim",
    "atlas/monster_critters.atlas",
    "atlas/monster_critters.webp",
@@ -1177,6 +1321,9 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/chronoknight": [
+   "actors3d/boss_chronoknight.glb",
+   "actors3d/boss_chronoknight_shield.glb",
+   "actors3d/boss_clips.glb",
    "anim/monster_chronoknight.anim",
    "atlas/monster_chronoknight.atlas",
    "atlas/monster_chronoknight.webp",
@@ -1186,12 +1333,16 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/cragmaul": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_cragmaul.glb",
    "anim/monster_cragmaul.anim",
    "atlas/monster_cragmaul.atlas",
    "atlas/monster_cragmaul.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/cragtortle": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_cragtortle.glb",
    "anim/monster_cragtortle.anim",
    "atlas/monster_cragtortle.atlas",
    "atlas/monster_cragtortle.webp",
@@ -1219,12 +1370,16 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/demonlord_vorkath": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_vorkath.glb",
    "anim/monster_vorkath.anim",
    "atlas/monster_vorkath.atlas",
    "atlas/monster_vorkath.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/dune_seer": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_sphinxie.glb",
    "anim/monster_sphinxie.anim",
    "atlas/monster_sphinxie.atlas",
    "atlas/monster_sphinxie.webp",
@@ -1252,6 +1407,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/fungolem": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_fungolem.glb",
    "anim/monster_fungolem.anim",
    "atlas/monster_fungolem.atlas",
    "atlas/monster_fungolem.webp",
@@ -1261,6 +1418,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/gearjaw": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_gearjaw.glb",
    "anim/monster_gearjaw.anim",
    "atlas/monster_gearjaw.atlas",
    "atlas/monster_gearjaw.webp",
@@ -1282,6 +1441,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/glacibear": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_glacibear.glb",
    "anim/monster_glacibear.anim",
    "atlas/monster_glacibear.atlas",
    "atlas/monster_glacibear.webp",
@@ -1291,36 +1452,49 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/golem": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_golem.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/grave_rat": [
    "sfx/enemy_attack.ogg"
   ],
   "foe/gravewarden": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_gravewarden.glb",
+   "actors3d/boss_gravewarden_torch.glb",
    "anim/monster_gravewarden.anim",
    "atlas/monster_gravewarden.atlas",
    "atlas/monster_gravewarden.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/grey_mask": [
+   "actors3d/boss_chronoknight.glb",
+   "actors3d/boss_clips.glb",
    "anim/monster_chronoknight.anim",
    "atlas/monster_chronoknight.atlas",
    "atlas/monster_chronoknight.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/grimoox": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_grimoox.glb",
    "anim/monster_grimoox.anim",
    "atlas/monster_grimoox.atlas",
    "atlas/monster_grimoox.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/grimoox_warden": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_grimoox.glb",
    "anim/monster_grimoox.anim",
    "atlas/monster_grimoox.atlas",
    "atlas/monster_grimoox.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/hearthound": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_hearthound.glb",
    "anim/monster_hearthound.anim",
    "atlas/monster_hearthound.atlas",
    "atlas/monster_hearthound.webp",
@@ -1330,24 +1504,33 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/hexwhisker": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_hexwhisker.glb",
+   "actors3d/boss_hexwhisker_staff.glb",
    "anim/monster_hexwhisker.anim",
    "atlas/monster_hexwhisker.atlas",
    "atlas/monster_hexwhisker.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/hivebear": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_hivebear.glb",
    "anim/monster_hivebear.anim",
    "atlas/monster_hivebear.atlas",
    "atlas/monster_hivebear.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/hoardmaw": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_hoardmaw.glb",
    "anim/monster_hoardmaw.anim",
    "atlas/monster_hoardmaw.atlas",
    "atlas/monster_hoardmaw.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/hollow_god": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_gravewarden.glb",
    "anim/monster_gravewarden.anim",
    "atlas/monster_gravewarden.atlas",
    "atlas/monster_gravewarden.webp",
@@ -1366,6 +1549,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/inner_qingxiao": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_inner_qingxiao.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/kobold": [
@@ -1387,6 +1572,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/masked_cutpurse": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_hexwhisker.glb",
    "anim/monster_hexwhisker.anim",
    "atlas/monster_hexwhisker.atlas",
    "atlas/monster_hexwhisker.webp",
@@ -1396,6 +1583,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/mittenpip": [
+   "actors3d/boss_clips.glb",
+   "actors3d/mon_mittenpip.glb",
    "anim/monster_critters.anim",
    "atlas/monster_critters.atlas",
    "atlas/monster_critters.webp",
@@ -1423,6 +1612,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/night_mirage": [
+   "actors3d/boss_chronoknight.glb",
+   "actors3d/boss_clips.glb",
    "anim/monster_chronoknight.anim",
    "atlas/monster_chronoknight.atlas",
    "atlas/monster_chronoknight.webp",
@@ -1447,6 +1638,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/rustjaw_warden": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_gearjaw.glb",
    "anim/monster_gearjaw.anim",
    "atlas/monster_gearjaw.atlas",
    "atlas/monster_gearjaw.webp",
@@ -1456,6 +1649,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/sanctum_warden": [
+   "actors3d/boss_astrowl.glb",
+   "actors3d/boss_clips.glb",
    "anim/monster_astrowl.anim",
    "atlas/monster_astrowl.atlas",
    "atlas/monster_astrowl.webp",
@@ -1468,6 +1663,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/skeleton_scholar_boss": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_skeleton_scholar_boss.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/skull_knight": [
@@ -1477,9 +1674,13 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/slime_king": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_slime_king.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/sphinxie": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_sphinxie.glb",
    "anim/monster_sphinxie.anim",
    "atlas/monster_sphinxie.atlas",
    "atlas/monster_sphinxie.webp",
@@ -1521,12 +1722,17 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/thornveil": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_thornveil.glb",
+   "actors3d/boss_thornveil_spear.glb",
    "anim/monster_thornveil.anim",
    "atlas/monster_thornveil.atlas",
    "atlas/monster_thornveil.webp",
    "sfx/enemy_attack.ogg"
   ],
   "foe/tithemaw": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_hoardmaw.glb",
    "anim/monster_hoardmaw.anim",
    "atlas/monster_hoardmaw.atlas",
    "atlas/monster_hoardmaw.webp",
@@ -1542,15 +1748,21 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/traitor_captain": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_traitor_captain.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/treasure_imp": [
    "sfx/enemy_attack.ogg"
   ],
   "foe/twin_golem": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_twin_golem.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/usurper_maul": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_cragmaul.glb",
    "anim/monster_cragmaul.anim",
    "atlas/monster_cragmaul.atlas",
    "atlas/monster_cragmaul.webp",
@@ -1563,6 +1775,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/vorkath_king": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_vorkath.glb",
    "anim/monster_vorkath.anim",
    "atlas/monster_vorkath.atlas",
    "atlas/monster_vorkath.webp",
@@ -1572,6 +1786,8 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/wraith_choir": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_wraith_choir.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/yeti": [
@@ -1858,5 +2074,5 @@
    "atlas/weapon_war_hammer.webp": "atlas/weapon_war_hammer.astc8x8.ktxz"
   }
  },
- "version": 39
+ "version": 40
 }
