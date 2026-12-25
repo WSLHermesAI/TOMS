@@ -1,5 +1,5 @@
 {
-  "_comment": "A battle with the atlas pages downloaded as ASTC 6x6 (settings.json downloadFormat, docs/engine/26 §4.6): the hero's and the slime's pages come as .ktxz, are unpacked and handed to the GPU (on Windows bgfx unpacks ASTC itself: the path is tested, nothing gained). The run fails if a page cannot be made into a texture.",
+  "_comment": "A battle in the small files (settings.json downloadQuality, docs/engine/32 §6-7) on a GPU that reads ASTC: the packed models and the pages' copies are downloaded, unpacked and drawn (on Windows bgfx unpacks ASTC itself: the path is tested, nothing gained). The run fails if a page cannot be made into a texture.",
   "scene": "battle",
   "battle3d": true,
   "player": { "equip": ["bow"] },

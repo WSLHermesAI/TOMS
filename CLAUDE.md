@@ -164,6 +164,13 @@
   and in new decision lists: **Question | Default | Yours | Answer**. Default: what happens or stays if nobody decides.
   Yours: Claude's recommendation. Answer: left empty for the owner. More columns may follow them (`13_OPEN_DECISIONS.md` uses these).
 
+### Replies: say it when a job is still running
+
+- **While a job runs in the background and the work waits for it, the last sentence of the reply says so** (the owner,
+  2026-12-25): "Still have the changed-only tests running, please wait for it." Name the job, or how many and which;
+  add the time left only when it is known.
+- When nothing is running any more, don't write it.
+
 ### Documents: local files only, nothing online
 
 - **Never upload project data or documents to an online service for viewing or sharing** (Claude Docs, published

@@ -1812,6 +1812,66 @@
         {"file": "assets/data/stats.json", "id": "levelUp.table[Lv 99]", "field": "def", "old": 457, "new": 453},
         {"file": "assets/data/stats.json", "id": "levelUp.table[Lv 99]", "field": "maxhp", "old": 1016, "new": 1002}
       ]
+    },
+    {
+      "date": "2026-12-25",
+      "tool": "tools/balance/apply_dq3_curve.py",
+      "what": "DQ3 HD-2D numbers on the monsters by rank; the hero level table (docs/gameplay/34 §2)",
+      "changes": [
+        {"file": "assets/data/enemies.json", "id": "grave_rat", "field": "hp", "old": 99, "new": 198, "why": "DQ3 HD-2D curve, rank 30 (normal): Lump shaman / Hoodie; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "skeleton", "field": "hp", "old": 92, "new": 184, "why": "DQ3 HD-2D curve, rank 31 (normal): Handsome crab / Imp; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "glow_worm", "field": "hp", "old": 109, "new": 218, "why": "DQ3 HD-2D curve, rank 32 (normal): Weaken beakon / Walking corpse; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "zombie", "field": "hp", "old": 98, "new": 196, "why": "DQ3 HD-2D curve, rank 33 (normal): Walking corpse / Belisha beakon; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "mummy", "field": "hp", "old": 96, "new": 192, "why": "DQ3 HD-2D curve, rank 34 (normal): Vladiator / Infernal armour; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "bone_archer", "field": "hp", "old": 117, "new": 234, "why": "DQ3 HD-2D curve, rank 35 (normal): Garuda / Whackanape; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ghoul", "field": "hp", "old": 110, "new": 220, "why": "DQ3 HD-2D curve, rank 36 (normal): Mermainiac / Rampage; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ghost_maiden", "field": "hp", "old": 115, "new": 230, "why": "DQ3 HD-2D curve, rank 37 (normal): Crone ranger / Shadow; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "wraith", "field": "hp", "old": 102, "new": 204, "why": "DQ3 HD-2D curve, rank 38 (normal): Goodybag / Battering ram; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "vampire_bat", "field": "hp", "old": 141, "new": 282, "why": "DQ3 HD-2D curve, rank 39 (normal): Heedoo voodoo / Toxic zombie; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "shadow_assassin", "field": "hp", "old": 138, "new": 276, "why": "DQ3 HD-2D curve, rank 40 (normal): Ursa minor / Lethal armour; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "banshee", "field": "hp", "old": 125, "new": 250, "why": "DQ3 HD-2D curve, rank 41 (normal): Minidemon / Muddy hand; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "skull_knight", "field": "hp", "old": 161, "new": 322, "why": "DQ3 HD-2D curve, rank 42 (normal): Hades' condor / Ethereal serpent; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "lich", "field": "hp", "old": 141, "new": 282, "why": "DQ3 HD-2D curve, rank 43 (normal): Ethereal serpent / Skeleton swordsman; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "salamander", "field": "hp", "old": 155, "new": 310, "why": "DQ3 HD-2D curve, rank 44 (normal): Freezing fog / Wyrtle; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "magma_slime", "field": "hp", "old": 175, "new": 350, "why": "DQ3 HD-2D curve, rank 45 (normal): Silhouette / Magmalice; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "fire_imp", "field": "hp", "old": 165, "new": 330, "why": "DQ3 HD-2D curve, rank 46 (normal): Cannibox / Elysium bird; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ember_wolf", "field": "hp", "old": 191, "new": 382, "why": "DQ3 HD-2D curve, rank 47 (normal): Hocus chimaera / King squid; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "lava_golem", "field": "hp", "old": 182, "new": 364, "why": "DQ3 HD-2D curve, rank 48 (normal): Smackanape / Hoodlum; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "flame_spirit", "field": "hp", "old": 167, "new": 334, "why": "DQ3 HD-2D curve, rank 49 (normal): Leger-de-man / Voodoogooder; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "cinder_beetle", "field": "hp", "old": 188, "new": 376, "why": "DQ3 HD-2D curve, rank 50 (normal): Heavy hood / Ursa major; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "demon", "field": "hp", "old": 232, "new": 464, "why": "DQ3 HD-2D curve, rank 51 (normal): Firn fiend / Wyrtoise; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ash_wraith", "field": "hp", "old": 187, "new": 374, "why": "DQ3 HD-2D curve, rank 52 (normal): Infanticore / Boreal serpent; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "phoenix_chick", "field": "hp", "old": 206, "new": 412, "why": "DQ3 HD-2D curve, rank 53 (normal): Armful / Umbra; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "fire_drake", "field": "hp", "old": 208, "new": 416, "why": "DQ3 HD-2D curve, rank 54 (normal): Umbra / Hocus-poker; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ore_golem", "field": "hp", "old": 232, "new": 464, "why": "DQ3 HD-2D curve, rank 55 (normal): Flying flayer / Troobloovoodoo; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "gargoyle", "field": "hp", "old": 253, "new": 506, "why": "DQ3 HD-2D curve, rank 56 (normal): Soaring scourger / Ghoul; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ice_slime", "field": "hp", "old": 256, "new": 512, "why": "DQ3 HD-2D curve, rank 57 (normal): Squidzilla / Manticore; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "frost_wolf", "field": "hp", "old": 309, "new": 618, "why": "DQ3 HD-2D curve, rank 58 (normal): Ursa mega / Mimic; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "penguin_knight", "field": "hp", "old": 303, "new": 606, "why": "DQ3 HD-2D curve, rank 59 (normal): Living statue / Merking; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "frost_fairy", "field": "hp", "old": 371, "new": 742, "why": "DQ3 HD-2D curve, rank 60 (normal): Troll / Skelegon; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "yeti", "field": "hp", "old": 388, "new": 776, "why": "DQ3 HD-2D curve, rank 61 (normal): Hydra / Rockbomb; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ice_golem", "field": "hp", "old": 318, "new": 636, "why": "DQ3 HD-2D curve, rank 62 (normal): Infernal serpent / Green dragon; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "blizzard_owl", "field": "hp", "old": 337, "new": 674, "why": "DQ3 HD-2D curve, rank 63 (normal): Gold digger / Franticore; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "ice_wraith", "field": "hp", "old": 398, "new": 796, "why": "DQ3 HD-2D curve, rank 64 (normal): Franticore / Great troll; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "crystal_serpent", "field": "hp", "old": 337, "new": 674, "why": "DQ3 HD-2D curve, rank 65 (normal): One-man army / King crab; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "mammoth", "field": "hp", "old": 679, "new": 1358, "why": "DQ3 HD-2D curve, rank 66 (normal): Stone guardian / Tentacular; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "dark_mage", "field": "hp", "old": 605, "new": 1210, "why": "DQ3 HD-2D curve, rank 67 (normal): Dragon zombie / Abracadabrer; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "chimera", "field": "hp", "old": 637, "new": 1274, "why": "DQ3 HD-2D curve, rank 68 (normal): Phoenix / Grievous bodily arm; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "dark_knight", "field": "hp", "old": 794, "new": 1588, "why": "DQ3 HD-2D curve, rank 69 (normal): Golden gloom / Iron knight; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "demon_guard", "field": "hp", "old": 1261, "new": 2522, "why": "DQ3 HD-2D curve, rank 70 (normal): Terror troll / Great keeper; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "minotaur", "field": "hp", "old": 1184, "new": 2368, "why": "DQ3 HD-2D curve, rank 71 (normal): Ursa argentum / Baramonster; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "hellhound", "field": "hp", "old": 1312, "new": 2624, "why": "DQ3 HD-2D curve, rank 72 (normal): Blue dragon / Artcicore; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "armored_ogre", "field": "hp", "old": 1710, "new": 3420, "why": "DQ3 HD-2D curve, rank 73 (normal): Dread dragon / Steely statue; HP x 2 above F20 (the owner, Q222)"},
+        {"file": "assets/data/enemies.json", "id": "demon_general", "field": "hp", "old": 3600, "new": 7200, "why": "DQ3 HD-2D curve, rank 74 (normal): Steely statue / Pandora's box; HP x 2 above F20 (the owner, Q222)"}
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "tool": "tools/balance/apply_dq3_curve.py",
+      "what": "DQ3 HD-2D numbers on the monsters by rank; the hero level table (docs/gameplay/34 §2)",
+      "changes": [
+        {"file": "assets/data/enemies.json", "id": "vampire_bat", "field": "hp", "old": 282, "new": 141, "why": "DQ3 HD-2D curve, rank 39 (normal): Heedoo voodoo / Toxic zombie; not raised above F20 (the owner, Q274)"}
+      ]
     }
   ]
 }

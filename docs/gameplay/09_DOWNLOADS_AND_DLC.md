@@ -241,7 +241,7 @@ A set whose upload was cut off is never in the index, so nobody downloads it.
 |---|---|---|
 | 1 | `fetch` (desktop worker + web `emscripten_fetch`), owner-guarded, with progress and retries; the file list and its checks (section 4: `.part`, resume, size, hash, the set's `.complete` marker); `tools/make_file_list.py`; unit tests against a local test server | — |
 | 2 | F9 "save this moment as a scenario" in development builds | — |
-| 3 | `tools\scenarios.cmd` upload / list / get, against the chosen storage | Q22, Q23 |
+| 3 | `tools\scenarios.cmd` upload / list / get, against the chosen storage. **Not needed now** (Q22, below) | — |
 | 4 | Packs: `pack.json`, merging data files, media from packs first, saves recording packs, the pack check tool, one sample pack (a weapon) with its arena scenario | Q24 |
 | 5 | Getting packs to players: the in-game list, download, enable / disable | Q25 |
 
@@ -249,10 +249,14 @@ A set whose upload was cut off is never in the index, so nobody downloads it.
 
 | # | Question | Default if no answer |
 |---|---|---|
-| Q22 | Where do shared test scenarios live? Options: a cloud bucket (Cloudflare R2, Amazon S3, Azure Blob), Google Drive, or your own server | a cloud bucket (R2: no download fees) |
 | Q23 | Who can upload test scenarios: every developer with their own key, or one shared developer key? | each developer their own key |
 | Q24 | May a DLC pack **change** existing content (a stronger version of an existing weapon, an edited event), or only **add** new things? | add only |
 | Q25 | How do players get DLC: inside the game from our own storage, or through the stores' own DLC (Steam DLC, Google Play asset packs)? Are packs paid? | from our own storage, free packs first; store DLC later |
+
+## Decided on 2026-12-25
+
+**Q22, where shared test scenarios live: dropped** (the owner). Testing is done on the GitHub page, so no cloud storage is set up for scenarios. The ones in
+`tests/scenarios/` are still shared through git.
 
 ## Decided on 2026-12-24
 

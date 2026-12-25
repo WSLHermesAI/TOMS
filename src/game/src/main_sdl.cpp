@@ -247,7 +247,7 @@ int main(int l_iArgc, char** l_pArgv) {
                 } catch (e) { console.warn('[TOMS] syncfs failed', e); }
             };
             Module.__tomsSyncfs(true);
-            Module.__tomsRelaunch = function() {   // Settings > Download format: write IndexedDB, then start again
+            Module.__tomsRelaunch = function() {   // Settings > Download quality: write IndexedDB, then start again
                 try { FS.syncfs(false, function() { location.reload(); }); } catch (e) { location.reload(); }
             };
             var flush = function() { try { Module.ccall('jsFlushSave', null, [], []); } catch (e) {} };

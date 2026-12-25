@@ -1,9 +1,10 @@
 // file_gate.h -- the web's files downloaded when needed, as one object (docs/project/14 §9; docs/engine/26): the gate
 // that holds a floor or a battle until its files are in ("讀取資料中…請稍候", the download box), the next floor fetched
-// ahead, Settings > Download format, debug.json's switches. Made once by the game and handed the downloads (null on the
+// ahead, Settings > Download quality, debug.json's switches. Made once by the game and handed the downloads (null on the
 // desktop), the gate's state and the settings; it asks the game for the rest on the bus.
 #pragma once
 
+#include "file_gate_state.h"   // it holds one
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 
 #include <memory>
@@ -19,7 +20,7 @@ struct sFileGateData {
     toms::dl::cDownloads*& m_pDownloads;
     toms::sGameSettings& m_oSettings;
     cIRenderer*& m_pRen;
-    bool& m_bEmulatedFormats;
+    bool& m_bPhone;
     toms::sMenuState& m_oMenuState;
     sFileGate& m_oGate;
     toms::cOverlays& m_oOverlays;
@@ -48,6 +49,10 @@ public:
     std::vector<std::string> f_FloorParts(const sStage& l_oSt) const;
     void f_GateOn(const std::vector<std::string>& l_vParts, bool l_bBattle);
     bool f_GateShown() const;
+    // the 3D town over the main screen (docs/engine/26 §4.7): a wait of its own, so a floor's never holds it up
+    bool f_TownComes() const;   // the town is one of the parts this build downloads
+    bool f_TownHere() const;
+    void f_GateTown();
     bool f_UpdateFileGate(int l_iDtMs);
     void f_AfterFilesArrived(bool l_bGateOpened);
     void f_PrefetchNextFloor();
@@ -55,19 +60,24 @@ public:
     void f_AskWornWeapon();   // another weapon put on: its files (its 3D hero's too) at once, in the background
     void f_BuildDownloadUi(toms::sUiOverlay& l_oO) const;
     bool f_FileGateEvent(const std::string& l_strName);
-    // Settings > Download format (the web, docs/engine/26 §4.6): its rows (none on the desktop), the formats in their
-    // order, which one is on, whether this device's GPU can use one, choosing one (saved, then the game relaunches)
+    // Settings > Download quality (the web, docs/engine/32 §7): its rows (none on the desktop), the one in use, a row's
+    // name and its label with the size and what is here already ("High quality: 24.1 MB, 6.0 MB of it already here").
     int f_SettingsDownloadRowCount() const;
-    // The formats the rows show, as f_DownloadFormats() indices: WebP and each one this GPU can use (the owner, 2026-11-30:
-    // a format the device cannot use is not shown); empty when that leaves WebP alone (nothing to choose).
-    std::vector<int> f_DownloadRows() const;
-    static const std::vector<std::string>& f_DownloadFormats();
-    int f_DownloadFormatIndex() const;
-    bool f_DownloadFormatUsable(int l_iIdx) const;
-    void f_ApplyDownloadFormat(int l_iIdx);
-    void f_RefreshTitleFormats();
+    static const std::vector<std::string>& f_DownloadQualities();
+    int f_DownloadQualityIndex() const;
+    std::string f_DownloadQualityName(int l_iIdx) const;
+    std::string f_DownloadQualityLabel(int l_iIdx, bool l_bWithHere = true) const;
+    // Chosen: saved; the first choice (on the title, before any download) counts at once, a later one relaunches the game.
+    void f_ApplyDownloadQuality(int l_iIdx);
+    void f_RefreshTitleQuality();
 
 private:
+    const sFileGate& f_Waiting() const;   // the one the box is about
+    bool f_FloorGateShown() const;
+    bool f_TownGateShown() const;
+    bool f_UpdateTownGate();              // true: still waiting
+
+    sFileGate m_oTownGate;
     std::string m_strWeaponAsked;   // the weapon f_AskWornWeapon asked for last
 
 };

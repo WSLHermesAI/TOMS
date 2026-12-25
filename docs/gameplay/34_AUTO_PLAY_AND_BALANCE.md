@@ -160,6 +160,27 @@ how strong they are: HP first, the other stats add to it.**
   stand still there and then jump with DQ3's last monsters; the smoothing hides it in the hero's table, but those floors
   want monsters of their own.
 
+### 2.3 Double HP above F20 (Q222, 2026-12-25)
+
+The owner: "double HP and try it, if still too easy let me know". The 45 normal monsters first met above F20 have twice the curve's HP (`model.json` `"hpAbove"`; `apply_dq3_curve.py --only-hp-above`
+writes only that). Bosses keep theirs: none died in one attack. The hero's level table is not refit.
+
+Tried with 42 auto-play climbs to F35 (7 profiles, 6 seeds) on the old HP and 42 on the new:
+
+| Normal fights on F21–F35 | Old HP | Double HP |
+|---|---|---|
+| End with one hero attack | 67 % | 29 % |
+| Hero attacks a fight | 2.0 | 2.8 |
+| HP lost a fight | 2 % | 3 % |
+| Climbs that reach the end | 37 of 42 | 31 of 42 |
+| of them the 50 % beginner | 4 of 6 | 0 of 6 |
+| Time of a whole climb, 70 % player | 62 min | 69 min |
+
+- **No longer one-hit fights, and not too easy:** the four best profiles still reach the end in 20 of 24 climbs, the beginner never does.
+- **The vampire bat has its old HP again, 141** (the owner, Q274, 2026-12-25; `model.json` `"hpAbove"` `"except"`): doubled, it ended 4 of the 11 lost climbs. The same 42 climbs again: 36 reach the end
+  (2 of 6 beginners) and it ends 1 of the 6 lost ones. The rock crab on F15 now ends the most, 3.
+- **Not covered:** F36–F70 (auto-play ends at F35), and low-floor monsters met again higher up: a bat on F22 still falls in one attack. On F16–F20 76 % of the fights end in one attack.
+
 ## 3. Auto-play in the game (phase B, built 2026-12-13)
 
 `toms::cAutoPilot` (`src/core/game/systems/auto/auto_pilot.h`) is its own object: no drawing, no game inside it. The game

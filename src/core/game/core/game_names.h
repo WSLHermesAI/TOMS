@@ -320,6 +320,23 @@ namespace place {
 inline constexpr const char g_pszStart[] = "start";
 }  // namespace place
 
+// The pieces of a floor's kit the code draws itself (assets/media/stage3d/scenery/things.glb; docs/gameplay/44): a treasure box
+namespace floor_piece {
+inline constexpr const char g_pszBoxBase[]  = "box_base";
+inline constexpr const char g_pszBoxLid[]   = "box_lid";
+inline constexpr const char g_pszBandBase[] = "band_base";   // its bands, white: the game gives them a colour
+inline constexpr const char g_pszBandLid[]  = "band_lid";
+}  // namespace floor_piece
+
+// How a figure in a nook answers a bump (stage3d.json "scenery" "nooks" "move"); any other: it hops
+namespace nook_move {
+inline constexpr const char g_pszHop[]    = "hop";
+inline constexpr const char g_pszSpin[]   = "spin";
+inline constexpr const char g_pszWiggle[] = "wiggle";
+inline constexpr const char g_pszSquash[] = "squash";
+inline constexpr const char g_pszHide[]   = "hide";     // down out of sight, slowly up again
+}  // namespace nook_move
+
 // The start of a text key or an id the code builds from a name ("battle.play_hint_" + a play: "battle.play_hint_bow").
 namespace key_prefix {
 inline constexpr const char g_pszHome[]            = "home.";        // a run flag: that villager is home from the tower: "home.baker"
@@ -344,6 +361,7 @@ inline constexpr const char g_pszKeyItem[]         = "key_";       // a key item
 inline constexpr const char g_pszItem[]            = "item:";      // a floor's thing to pick up: "item:potion_red"
 inline constexpr const char g_pszGate[]            = "gate:";      // a floor's door that opens with an item: "gate:key_vault"
 inline constexpr const char g_pszChest[]           = "chest:";      // a floor's locked chest: "chest:chest_f05" (data/chests.json)
+inline constexpr const char g_pszDoor[]            = "door:";      // a floor's key door: "door:yellow"
 inline constexpr const char g_pszChestRevealed[]   = "chest.revealed.";   // a run flag: that chest has appeared
 inline constexpr const char g_pszChestOpened[]     = "chest.opened.";     // a run flag: that chest was opened (auto-play's target)
 }  // namespace key_prefix
@@ -422,14 +440,20 @@ inline constexpr const char g_pszFight[] = "fight";   // any battle (its sounds,
 inline constexpr const char g_pszLook[]  = "look/";   // + a floor look (stage3d.json "looks"): its painted textures
 inline constexpr const char g_pszFoe[]   = "foe/";    // + an enemy id (enemies.json): its clips, its atlas, its sounds
 inline constexpr const char g_pszGear[]  = "gear/";   // + an item id (items.json): the weapon's battle clips
+inline constexpr const char g_pszTown[]  = "town";    // the 3D town and its people (town.json, town_people.json)
 }  // namespace download_part
 
-// Settings > Download format (docs/engine/26 §4.6): the atlas pages' format, a key of web_files.json "variants".
-namespace download_format {
-inline constexpr const char g_pszWebp[]    = "webp";      // the default
+// Settings > Download quality (docs/engine/32 §7): tools/web/web_parts.json "quality".
+namespace download_quality {
+inline constexpr const char g_pszHigh[]  = "high";    // the full pictures
+inline constexpr const char g_pszSmall[] = "small";   // smaller files, a little less detail
+}  // namespace download_quality
+
+// What cIRenderer::f_SupportsTextureFormat is asked about (docs/engine/32 §6).
+namespace texture_format {
 inline constexpr const char g_pszAstc8x8[] = "astc8x8";
 inline constexpr const char g_pszAstc6x6[] = "astc6x6";
-}  // namespace download_format
+}  // namespace texture_format
 
 // stage3d.json "fog" "mode" (docs/gameplay/28_STAGE_FOG.md): how its edge is drawn.
 namespace fog_mode {

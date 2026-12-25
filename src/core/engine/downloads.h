@@ -39,7 +39,9 @@ struct sFileList {
     int m_iVersion = 0;
     std::map<std::string, sFileEntry> m_mapFiles;                    // a path under the media root ("anim/x.anim")
     std::map<std::string, std::vector<std::string>> m_mapNeeds;     // a part of the game -> the files it needs
-    // The atlas pages in other formats (Settings > Download format, §4.6): "astc6x6" -> {"atlas/x.webp": "atlas/x.astc6x6.ktxz"}
+    // The files' other copies (docs/engine/32 §7), by quality and device: "small.webp" (every device), "small.astc" and
+    // "high.astc" (a GPU that reads ASTC) -> {"atlas/x.webp": "atlas/x.small-astc.ktxz"}. The listed file itself is the
+    // high quality one; a file a map does not name is the same there.
     std::map<std::string, std::map<std::string, std::string>> m_mapVariants;
     bool f_Parse(const std::string& l_strJson, std::string* l_pError = nullptr);
     const sFileEntry* f_Find(const std::string& l_strRel) const;
@@ -113,14 +115,24 @@ public:
     void f_Start(sFileList l_oList, std::string l_strMediaRoot, std::string l_strCacheDir, std::unique_ptr<cSource> l_upSource,
                  bool l_bMaterialize);
     void f_Stop();                                       // the hook removed (the game going away)
-    // The atlas pages' format (Settings > Download format, docs/engine/26 §4.6): "" or "webp" = the WebP pages, else a
-    // key of the list's "variants" ("astc6x6", "astc8x8"). Set before f_LoadCache: the pages kept in the other formats
-    // are dropped from the cache. An unknown one is WebP.
-    void f_SetFormat(const std::string& l_strFormat);
-    const std::string& f_Format() const { return m_strFormat; }
-    // A file as the chosen format has it (a page's copy), else itself.
+    // The quality of what is downloaded from now on (Settings > Download quality, docs/engine/32 §7), and whether this
+    // GPU reads ASTC: they choose one of the list's "variants". A quality the list has not is the high one. The cache
+    // keeps the files of every quality: a choice made again finds the files it has, and only the missing ones come.
+    void f_SetQuality(const std::string& l_strQuality, bool l_bAstc);
+    bool f_Astc() const { return m_bAstc; }
+    // Held: files are asked for but none is started (the title, until its quality question is answered). f_SetQuality
+    // drops what was asked for and not started: it was of the quality before, so the game asks again.
+    void f_Hold(bool l_bHold) { m_bHeld = l_bHold; }
+    // Files here or on their way that the chosen quality reads another copy of (a check: 0 on a first download).
+    int f_OtherQualityFiles() const;
+    bool f_HasQualities() const { return !m_oList.m_mapVariants.empty(); }
+    const std::string& f_VariantName() const { return m_strVariant; }   // "" = the listed files themselves
+    // All the files of a quality on this device: how large, and how much of it is here already.
+    struct sSize { uint64_t m_u64Bytes = 0, m_u64Here = 0; };
+    sSize f_SizeOf(const std::string& l_strQuality) const;
+    // A file as the chosen quality has it (its copy), else itself.
     std::string f_Variant(const std::string& l_strRel) const;
-    // vfs.h's redirect (g_pfnVfsRedirect): the page's copy in the chosen format is read in place of its .png / .webp.
+    // vfs.h's redirect (g_pfnVfsRedirect): the file's copy in the chosen quality is read in its place.
     bool f_Redirect(const std::string& l_strPath, std::string& l_strOut) const;
     bool f_Active() const { return m_bActive; }
     // Reads the cache: the files it holds with the list's md5 count as here, the rest is deleted. Then ready.
@@ -158,13 +170,15 @@ private:
         uint64_t m_u64Got = 0;
         uint64_t m_u64Serial = 0;   // the order it started in (the newest is "current")
     };
+    std::string f_VariantFor(const std::string& l_strQuality) const;   // the "variants" key for it on this device
     void f_StartFetch(const std::string& l_strRel);
     void f_Arrived(const std::string& l_strRel, const std::string& l_strBytes);
     void f_SaveIndex() const;
     void f_RequestLocked(const std::string& l_strRel);
 
     sFileList m_oList;
-    std::string m_strMediaRoot, m_strMediaKey, m_strCacheDir, m_strFormat;
+    std::string m_strMediaRoot, m_strMediaKey, m_strCacheDir, m_strVariant;
+    bool m_bAstc = false, m_bHeld = false;
     std::unique_ptr<cSource> m_upSource;
     bool m_bMaterialize = false, m_bActive = false, m_bReady = false;
     mutable std::mutex m_oMutex;                          // m_setHave, m_mapPending, m_vQueue, m_vUnlisted (f_Allow)

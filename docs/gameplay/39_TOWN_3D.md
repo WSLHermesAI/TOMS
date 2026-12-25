@@ -1,97 +1,30 @@
-# 39. A 3D town that grows, then 3D monsters (plan, 2026-12-23)
+# 39. A 3D town that grows (plan, 2026-12-23)
 
 中文：[zh_TW/39_TOWN_3D.md](zh_TW/39_TOWN_3D.md).
 
-**Status: the first town to walk in is in the game on Windows since 2026-12-23 (§4.0). Rescued people live in it and it grows with
-them ([40](40_TOWN_PEOPLE.md)). The trial fight in 3D (M1, M2) is in the game** since 2026-12-23:
-[engine/29](../engine/29_3D_HERO.md). The owner (2026-12-23) wants the main screen to be a 3D town that grows. Later some
-monsters may become 3D, because in 2D the animation and the special effects are visibly away from the right place.
+**Status: the first town to walk in is in the game since 2026-12-23 (§4.0).** Rescued people live in it and it grows with
+them ([40](40_TOWN_PEOPLE.md)). The owner (2026-12-23) wants the main screen to be a 3D town that grows.
+
+**The next version of the town is planned in §9** (2026-12-25): AAA rendering, and buildings the player upgrades.
 
 This continues doc [36](36_TOWN_AND_BATTLE_CLARITY.md) §5 (the town's rules: values, places, people). The questions are in §8.
+**The 3D monsters and the places of battle effects have their own document since 2026-12-25: [43](43_3D_MONSTERS.md).** The other
+sections keep their numbers.
 
 ## 1. The plan in short
 
-1. **One 3D monster as a trial (M1–M2):** the Thicketoad, the tutorial's monster (Q244). It shows whether 3D puts
-   animation and effects in the right place. The owner compares it with the 2D one before any other is made.
-2. **The town in 3D (T0–T4):** a medieval castle in the middle with cyberpunk technology around it, a camera the player
-   turns, one map where each building grows on its own. The hero and the people stay painted 2D (Q245).
-3. **The 2D fighters' positions (A1–A3) come later** (Q240). The gap comes from how the game places effects, not from the
-   drawings being 2D, so the 3D monster gets sockets and marks (§3) from the start. **Until A is done, effects that start
-   at the 2D hero's weapon stay as far off as today**; those that start at or land on the 3D monster are right.
-
-Two points where the owner judges the look, before the expensive art: one house (T1) and one monster (M2).
+- **The town (T0–T4):** a medieval castle in the middle with cyberpunk technology around it, a camera the player turns, one map
+  where each building grows on its own.
+- **The people** become 3D, all of them (Q258, [40](40_TOWN_PEOPLE.md) §8).
+- **The owner judges the look before the expensive art:** one finished corner (step V3, §9.5).
 
 ## 2. Why effects are in the wrong place today
 
-Checked in the code and measured in the hero's clips on 2026-12-23.
-
-| # | Cause | Where | What is seen |
-|---|---|---|---|
-| 1 | The hero's effects start at a **fixed point of his box** (73 % across, 49 % down), whatever his pose | `battle_system_fx.cpp` `f_PlayBattleFx`, `f_WeaponPoint` | a glow at his hip while the sword is over his head |
-| 2 | A monster's effects start at the **middle of its box**, not of its body or its fist | the same | small or oddly shaped monsters are hit beside the body |
-| 3 | The hit effect comes a **fixed 180 ms** after the attack starts. Clips can hold `release` and `hit` marks, but the battle throws them away, and the new hero clips have none | `hit_number_delay_ms`; `fighter_view.cpp` `f_Update` | the spark comes before or after the blow |
-| 4 | The box **does not move with the fighter**: a monster's lunge and the hero's dodge step move only the picture | `f_PlaceBattle3DBoxes` against `f_DrawBattle3DFighter` | effects stay where the fighter was |
-| 5 | Fighters are drawn **in the 3D scene**, effects **on the screen** over it | doc [21](21_BATTLE_3D.md) B3, not built | they slide apart when the camera moves |
-| 6 | Many monsters **cannot take the pose**: Cragmaul is two pieces (head, body), so its punch moves no arm; 76 of 117 monsters use the common one-picture animation | the art | an attack is a push of the whole picture |
-
-**How far off cause 1 is** (from the hand to where the effect starts, as a share of the hero's height):
-
-| Weapon | Standing | Charging | As the attack starts |
-|---|---|---|---|
-| Sword | 19 % | 81 % | 81 % |
-| Staff | 17 % | 69 % | 69 % |
-| Bow | 17 % | 46 % | 47 % |
-
-For the bow on a 1280 × 720 screen that is about 155 pixels: the hand is at his shoulder, the effect starts at his hip.
-
-**What each fix solves:**
-
-| Cause | Fixed by A1–A3 | Needs 3D |
-|---|---|---|
-| 1–5 | yes, in 2D and in 3D | no |
-| 6 | no | yes, or a much richer 2D rig for each monster |
-
-So 3D is worth it for monsters whose **pose** is wrong. For the hero, whose arms do move, A1–A3 may be enough.
+Moved to [43](43_3D_MONSTERS.md) §2.
 
 ## 3. A: one rule for positions and times
 
-### 3.1 Sockets (A1)
-
-A **socket** is a named point that moves with the fighter's animation. Effects, arrows and spells ask the fighter for a
-socket; no code holds a fraction of the box any more.
-
-| Socket | On | Used for |
-|---|---|---|
-| `hand`, `hand_far` | the hero (already in every hero clip) | holding the weapon |
-| `tip` | the weapon (new: an empty node in its `.anim`) | the sword's end, the staff's crystal, the bow's arrow |
-| `aim` | everyone; by default the middle of the painted picture | where spells, arrows and hits land (job B8 of doc 36) |
-| `strike` | a monster: its fist, claw or mouth | where its attack starts |
-| `feet`, `head` | everyone | dust, shadow; name, HP, "!" |
-
-- `cFighterView` gets one new call, "where is this socket now". It includes the lunge, the step and the stretch (cause 4).
-- A fighter without a socket uses the nearest sensible one (`tip` → `hand` → `aim`) and the log says so once.
-- A looping effect follows its socket every frame; a burst stays where it started.
-- A monster's effects stay bound to that monster and obey `"onFoeDeath"` (CLAUDE.md).
-- **F1 > Sockets** draws a cross and the name on each one, so a wrong place is seen at once.
-
-### 3.2 Times (A2)
-
-- The clips get their marks back: `release` (the arrow or spell leaves) and `hit` (the blow lands).
-- The effect, the sound and the damage number use the clip's mark; 180 ms stays only for a clip without one.
-- **The marks move the show, never the rules.** Damage and clocks stay as they are, so auto-play without drawing gives
-  the same results.
-
-### 3.3 The same space (A3)
-
-The battle's effects are placed in the scene, in metres, at their socket. The stage's fires already work this way (a world
-group, doc 21 §4.3), so this is a small first part of B3. Full 3D particles (rings on the ground, trails) stay in B3.
-Limit: particles simulated on the GPU are not drawn in a world group; these effects use the CPU.
-
-### 3.4 Accepted when
-
-- For every hero clip and weapon, a release effect starts within **3 %** of the hero's height from the socket, and within
-  one frame of its mark (a unit test).
-- A GIF of each weapon's attack, before and after, for the owner.
+Moved to [43](43_3D_MONSTERS.md) §3.
 
 ## 4. T: the town
 
@@ -141,7 +74,7 @@ quest walk in town". Main screen > **Town** (城鎮). Today's main screen stays 
 - **People and growing:** built later the same day, doc [40](40_TOWN_PEOPLE.md). Two sizes more, at 4 and 10 rescued people.
 - **Not yet:** places that change their look by level (§4.2), the cyberpunk part, the camera going to a place by its button (Q241), two fingers to zoom.
   The hero is seen only with 3D fighters on; without them a "You" sign marks him.
-- **Not in the web version** until the owner asks: the button does not show there.
+- **In the web version since 2026-12-24** (the owner asked): downloaded the first time it is opened ([26](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md) §4.7).
 
 ### 4.1 What is reused
 
@@ -282,81 +215,24 @@ front and back, TRELLIS.2 front and back.
 - **The skeleton for the Thicketoad** works, from a new picture with its arms apart ([engine/28](../engine/28_AI_3D_MODELS.md) §7).
 - **Not tested:** look 2.
 
-**Limits:** all pieces of a level in one file sharing one texture; the town at most 60,000 triangles (the battle stage has
+**Limits** (since 2026-12-25 for the web and phones only, §9.3): all pieces of a level in one file sharing one texture; the town at most 60,000 triangles (the battle stage has
 56,000), 60 draws and 3 MB of download a level. The browser and phones show no shadows from the sun.
 
 ## 5. M: 3D monsters
 
-**Built (2026-12-23), described in [engine/29](../engine/29_3D_HERO.md) §4.** The Thicketoad and the hero fight in 3D. Different from this plan:
-one data file, `assets/data/actors3d.json`, for every fighter in place of an `.actor.json` each; a unit test in place of
-`check_actor.py`; an editor for the weapon, the arrow, the effects and the times.
-
-### 5.0 The trial monster: the Thicketoad (Q244, 2026-12-23)
-
-The owner chose the tutorial's monster in place of the Stone Golem proposed in §5.1. The rest of §5.1 is kept for the golems.
-
-- **For it:** every new player meets it; it is a boss-like fight with lunges, sweeps, slams and spells, so it tests every
-  kind of position; its body is round, with no cape and no human face. Today it is two pieces, so its arms never move.
-- **Harder than the golem:** its skin must bend at the elbows, knees and belly, and it wears moss, ferns and flowers.
-- **How:** its painting becomes a model with the same tool as the buildings (§4.5), then a skeleton from UniRig, then the
-  clips posed in Blender. If the skin bends badly, the limbs are cut into separate pieces, each on its own bone.
-- **Sockets:** `strike` on each hand, `mouth` for spells, `aim` on the belly, `head`, `feet`.
-- **Its painted 2D version stays**, for the comparison and for going back.
-
-### 5.1 What went wrong in November, and what is different
-
-The 3D hero of 2026-11-02 "looks very bad" (doc [engine/20](../engine/20_CHARACTER_ART.md) §4): an AI-made human, a soft face,
-a cape, one skin over all of it, and poses made by code. The trial avoids every one of these.
-
-**First proposed: the Stone Golem (`golem`)**, now a candidate for M3:
-- **Stone blocks need no skin.** Each block hangs on one bone, so nothing stretches at the elbows.
-- It has no face or cloth to get wrong, and its fists show at once whether effects land correctly.
-- It is a one-picture monster today, so the gain is large.
-- **One model can serve five monsters:** stone, ore, lava, ice and the twin golem, by texture and size.
-
-### 5.2 The rules a 3D fighter must follow
-
-| Rule | Why |
-|---|---|
-| Metres; the feet at the origin; facing +Z | stands on its mark without corrections |
-| The same clip names as in 2D (`idle`, `attack`, `hurt`, `die`, ...) | the battle code does not change |
-| The sockets of §3.1 as empty nodes on the bones | effects come from the hand itself, in 3D |
-| At most 48 joints | the browser's and the phones' limit |
-| Clips stay in place; the game moves the fighter | no sliding feet, no double movement |
-| 0.1–0.15 s of blending between clips | no jump from one pose to the next |
-
-- **Marks:** glTF has no standard for `release` and `hit`, so a small `<name>.actor.json` beside the model holds them, with the
-  size and the clip names.
-- **`tools/check_actor.py`** refuses a model that breaks a rule, and is run as a test. A wrong model is found before the game.
-
-### 5.3 The code
-
-- `cGltfFighterView` beside `cAnimFighterView`: `looks.json` already has `"render": "3d"` and `"model"`; today the game says it
-  cannot and draws 2D.
-- The engine can already do the rest: skins, blending, each bone's place, shadows. New is handing the posed model from the
-  battle to the stage that draws it.
-- **2D and 3D can stand in one fight**, and one word in the data goes back to 2D.
-- What must work on it as on the others: the tint, the darkening before a boss's banner, the attack beat's lunge, the
-  special attack's introduction, dying.
+Moved to [43](43_3D_MONSTERS.md) §4.
 
 ## 6. The steps
 
 | Step | What | Size | Waits on | The owner sees |
 |---|---|---|---|---|
-| **A1** | sockets, effects from them, F1 > Sockets | small | | GIFs before / after |
-| **A2** | `release` and `hit` marks in the clips | small | | the same |
-| **A3** | battle effects placed in the scene | medium | | the same, with a moving camera |
 | **T0** (built, §4.0) | the town: map, places, walking, tapping, two views; with real models instead of gray boxes, without the slider for the level | medium | | a town to walk in |
 | **T1** | **the tools tried: the castle and one house at looks 1–3**, in the town's light | medium | Q242 | **judge the look: go on or change** |
 | **T2** | the values and rules (doc 36 §5.2), the moment of growth | medium | T0 | rescuing somebody changes the town |
 | **T3** | all 17 places at the first levels; it replaces today's main screen | large, mostly art | T1 accepted | the new main screen |
 | **T4** | life: smoke, the forge's fire, a turning mill; the later levels. People walking: built ([40](40_TOWN_PEOPLE.md)) | medium | T3 | |
-| **M1** (built) | `cGltfFighterView`, `.actor.json`, `check_actor.py`, sockets and marks for a 3D fighter, its effects placed in the scene; with a test model | medium | | F1 > Sockets on a test model |
-| **M2** (built) | **the Thicketoad** | medium | M1 | **the tutorial fight in 2D and 3D, side by side: go on or stop** |
-| **M3** | monsters chosen by the owner (five golems could share one model) | by monster | M2 accepted | |
 
-- **M1 and M2 come first** (Q240: try 3D). They wait on no answer. A1–A3 come later and reuse M1's sockets for the 2D fighters.
-- The town and the monsters do not depend on each other; either can wait.
+- The steps M1–M3 and A1–A3 (monsters, battle effects) are in [43](43_3D_MONSTERS.md) §5. The town does not depend on them.
 - Windows only, until the owner asks for the browser or Android.
 
 ## 7. Risks
@@ -364,7 +240,6 @@ a cape, one skin over all of it, and poses made by code. The trial avoids every 
 | Risk | Answer |
 |---|---|
 | 3D buildings beside painted 2D people look like two games | seen in T1 with the hero standing at the house; the same light falls on both |
-| 3D monsters look worse than the paintings, as the hero did | M2 is one monster, and going back is one word |
 | The town loads slowly or is slow on phones | the limits of §4.5; the graphics options work on it |
 | The town becomes a detour before each climb | the list and the gate are one tap away; no walking is forced |
 | An AI 3D model's licence forbids selling somewhere | the proposed tools are MIT; check the licence before using Hunyuan3D output in a release |
@@ -375,15 +250,11 @@ The owner's answers of 2026-12-23:
 
 | Question | Answer |
 |---|---|
-| **Q240 First step** | the 2D positions later; try 3D to fix them |
 | **Q241 The town's camera** | both: it starts north up; a place's button moves the camera there, at any angle that fits; the player can turn it (§4.3) |
 | **Q242 The town's art** | a castle in the middle, cyberpunk technology around it; made with an open-source tool from a picture or a text (§4.5). **The tool: TRELLIS.2; Pixal3D is tried too when a result is not good enough** |
 | **How many triangles** (12-23) | the light copies are fine for most things; **bosses and some special things keep many triangles** ([engine/28](../engine/28_AI_3D_MODELS.md) §4) |
 | **Q243 How many looks at first** | looks 1–3 |
-| **Q244 The first 3D monster** | the tutorial's monster (the Thicketoad) |
 | **Q245 The hero and the people** | painted 2D for now. Later the same day the owner asked for the hero in 3D: [engine/29](../engine/29_3D_HERO.md), now in the game |
-| **Q246 The 3D hero** | good enough for now; one model for the battle, one for walking; model and animation separate |
-| **Q247 A fight in 3D** | yes: the hero and the Thicketoad, the hero facing the monster, not the camera |
 | **Q211 The one button** | cancelled. Later the same day the owner asked for the button that switches the whole town and the hero's view (§4.0) |
 | **Q212 What the town is made of** | a real 3D map the hero walks in |
 | **Q213 The three values** | as proposed: the table of doc [36](36_TOWN_AND_BATTLE_CLARITY.md) §5.2, they never fall, five town levels |
@@ -400,4 +271,132 @@ The owner's answers of 2026-12-23:
 - **The cyberpunk part** shows mostly in looks 4 and 5, so looks 1–3 already get a little of it: a glowing strip, a lamp, a
   small sign. Otherwise the mixed style would not be seen in the first version.
 
-Next for the town: the owner tries it, then T2 (growing) and T3 (it replaces today's main screen) on their word.
+Next for the town: the steps of §9.5, on the owner's word.
+
+## 9. The modern town: AAA rendering, buildings to upgrade (plan, 2026-12-25)
+
+**Status: a plan, nothing of it is built.** The owner wants the town to look like a modern game: **the rendering is meant, not
+another style of town.** The castle with cyberpunk technology (Q242) stays. The answers are in §9.6, the open points in
+[13](../project/13_OPEN_DECISIONS.md) §2b.
+
+### 9.1 Why today's town looks old
+
+| | Today | Seen as |
+|---|---|---|
+| **The renderer has** | physically based materials with normal maps, light and reflections from the sky picture, one sun with shadows, ACES tone mapping, 4x smooth edges | a good base; it stays |
+| **No HDR picture** | each model's shader turns its own light into screen colours at once | lamps and windows cannot glow; no colour grading for the whole picture |
+| **No ambient occlusion** on the screen | only what is painted into each model | houses seem to float on the grass |
+| **One shadow map** for the whole town | its detail is spread over everything | coarse shadows beside the hero |
+| **No air** | the far ground is as clear as the near | no depth, an empty horizon |
+| **Models** | 12 buildings share one house of 6,000 triangles, with 1024 textures | the same house everywhere, coarse up close |
+| **Ground** | flat squares with a repeating picture, a few ferns | a board, not a place |
+| **People** | 2 in 3D, the others 32-pixel pictures | two games in one picture (Q258: all in 3D) |
+
+The renderer and the content must both change: effects over 12 equal houses on flat grass would still look empty.
+
+### 9.2 The picture we aim for
+
+- **Stylised AAA:** rich light, air and detail with painted shapes and colours, in the direction of Genshin Impact and Zelda. It
+  fits the painted look of the hero and the bosses ([engine/30](../engine/30_LOW_POLY_LOOK.md)); the town's people get it too.
+- **Always late afternoon:** a low, warm sun, long shadows, haze between the houses, lit windows and forge fire. The glowing
+  technology is seen well against it. The sun never moves, so every place is tuned once.
+- **A compact town:** houses close together round a square, their fronts to the street, low walls, stalls, lamps, trees; hills and
+  the tower behind, so no empty horizon.
+
+### 9.3 The rendering
+
+| | What | How | Windows | Web on a PC | Phone |
+|---|---|---|---|---|---|
+| 1 | **HDR picture, then one finishing pass** | the scene is drawn into RGBA16F; exposure, ACES and colour grading move from `fs_mesh.sc` to the end | yes | yes | yes, if a phone is fast enough |
+| 2 | **Bloom** | bright parts made smaller and blurred in steps, then added | full | half | small or off |
+| 3 | **Ambient occlusion** | from the depth of the scene, at half size | yes | off at first | off |
+| 4 | **Sharper sun shadows** | 3 areas, near to far, in today's shadow atlas; softer edges | yes | soft disc, as today | soft disc, as today |
+| 5 | **Haze by distance and height,** then sun shafts | haze in the shader; shafts in the finishing pass | both | haze | haze |
+| 6 | **Grass, flowers and trees** that move in the wind | many copies in one draw; the wind in the vertex shader | thick | thinner | few |
+| 7 | **Ground with height** | grass, earth and paving blended into each other, soft road edges | yes | yes, smaller textures | yes, smaller textures |
+| 8 | **Lamps and windows** | glowing pieces with bloom; real light only from the nearest (the shader takes 4 lights, the sun is one) | 3 lamps | 1 lamp | glow only |
+
+- **Models on Windows:** 20,000–40,000 triangles and 2048 textures for a building near the camera, with lighter copies farther
+  away. The AI tool already makes 60,000 triangles, which are cut down today. The web and phones keep the light copies.
+- **At least five building shapes:** house, shop, smith, inn, mill. Then each important place gets its own.
+- **The limits of §4.5** (60,000 triangles, 60 draws, 3 MB a level) now count **for the web and phones only.**
+- **Windows target (proposed):** 60 pictures a second at 1920 × 1080 on a middle-class graphics card. Only an RTX 4070 is here to
+  measure on, so the limit there is about 6 ms of its time a frame.
+- **One renderer, switched on by scene:** each effect is a field of the stage's data, and only the town has it at first. Battles
+  and floors keep today's picture, pixel for pixel, until the owner likes the town. Then they follow.
+- **Settings > Graphics** gets the effects as rows, each with Auto by device ([engine/27](../engine/27_GRAPHICS_OPTIONS.md)).
+- **Not planned:** ray tracing, light bouncing in real time, a moving sun. They cost most and show least in this fixed light.
+
+### 9.4 What the player does: build and upgrade
+
+```
+climb ──> bring back people, gold and materials ──> choose a building ──> see it grow ──> its bonus helps the next climb ──┐
+  ▲                                                                                                                        │
+  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Rescued people open a building, materials upgrade it.** Three levels, which are the looks 1–3 (Q243).
+- **The town's level** comes from the three values (Q213) and says how high a building can go. The values never fall, and nothing is ever lost.
+- **Before paying,** the player sees the next look, the price and the bonus.
+- **The moment of growth** (§4.2): the camera goes there, dust, the new building, a dialog with OK.
+- **Main places stay fixed; a few free plots** take buildings found in the tower, which give small rewards (Q80).
+- **No chores:** no waiting time, no daily login, no repairs. Every place can be reached with one tap.
+
+**The first bonuses (proposed, Q284):**
+
+| Building | Each level gives |
+|---|---|
+| Smith | weapon upgrades cost less |
+| Shop | more goods |
+| Healer | a potion at the start of each climb |
+| Bakery | a little more HP for the climb |
+| Inn | more stamina at most |
+| Library | a hint about the next boss |
+
+They change how hard the tower is, so they are measured with auto-play ([34](34_AUTO_PLAY_AND_BALANCE.md)) before they stay.
+
+**At a place:** the camera glides in to its owner at work outside (the smith at the anvil), and the menu stands beside them, not
+over them. Upright, the menu is below. Closing it glides back. No rooms inside, no loading. This replaces today's list over the town.
+
+### 9.5 The steps
+
+| Step | What | The owner sees |
+|---|---|---|
+| **V1** | rows 1, 2 and 5 of §9.3 (haze only) and the late-afternoon light, on today's town | the same view before and after |
+| **V2** | rows 3 and 4 | the same |
+| **V3** | **one finished corner:** the smith and two different houses, ground, grass, lamps, the hero | **judge the look: go on or change** |
+| **V4** | the compact town with all buildings, trees and hills; everybody in 3D (Q258) | the new town |
+| **T2** | the values, upgrades with their price and bonus, the moment of growth | a building upgraded after a climb |
+| **T3** | the camera moving in at each place, the free plots | the finished loop |
+| **V5** | settings by device; tried on the web and a phone when the owner asks | the same town on each device |
+| **V6** | the same rendering in battles, then on the floors | before and after |
+
+- V1 and V2 need no new art, so they show early how much the renderer alone gives.
+- The expensive art starts only after V3 is accepted.
+- T2 does not depend on V1–V4: it can come first (Q285).
+- Today's main screen stays until the town is finished and tried on a phone, as decided ([16](../project/16_DECISION_PLAN.md) §3).
+
+**Risks:**
+
+| Risk | Answer |
+|---|---|
+| Bright edges look jagged once the HDR picture is smoothed before its tone mapping | checked in V1; bright samples weigh less when they are joined |
+| The 2D sprites, effects and signs change colour in the finishing pass | the screen's texts are drawn after it; sprites and effects standing in the scene are compared picture by picture |
+| AI-made buildings do not look alike | one painted sheet with all buildings first, then a model from each |
+| Bonuses make the tower too easy | small numbers, in data, measured by auto-play |
+| Windows and the web drift apart | one `town.json`; only models, textures and settings differ |
+
+### 9.6 The owner's answers (2026-12-25)
+
+| Question | Answer |
+|---|---|
+| **Q275** What does "modern" mean? | the rendering (AAA), not the look of the town |
+| **Q276** What does the player do there? | build and upgrade |
+| **Q277** What happens at a place? | the camera moves in on its owner, the menu beside them |
+| **Q278** Who decides the layout? | main places fixed, a few free plots |
+| **Q279** Which AAA style? | stylised |
+| **Q280** Which devices? | Windows gets everything, the web and phones less |
+| **Q281** Where? | the town first, then battles and floors |
+| **Q282** Which light? | always late afternoon |
+
+Still open: the price of an upgrade (Q283), the bonuses (Q284), what is built first (Q285).

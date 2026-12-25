@@ -15,6 +15,15 @@
 
 ## ▶ Next Step
 
+**All monsters in 3D, a smaller web download** (2026-12-25; [DAILY_2026-12-25.md](DAILY_2026-12-25.md)):
+- **Monsters:** 117 of 117 fight in 3D: 77 low-poly models for 79 common ones (docs/engine/31), the Thicketoad and 37 bosses with many triangles.
+- **Web download** (docs/engine/32): 37.5 MB in version 41, now 32.4 MB in high quality or 20.7 MB as small files. The player chooses before the first download and
+  can change it in Settings. The program is built for size: 2.67 MB over the network, 3.33 MB before.
+- **The 3D town is on the web** since version 41, downloaded when it is opened (docs/engine/26 §4.7).
+- **Balance** (docs/gameplay/34 §2.3): the normal monsters above F20 have double HP, the vampire bat not. 36 of 42 auto-play climbs reach the end.
+- **Not online yet:** version 41 is the live page. Not tried on a real phone.
+- **Next:** publish version 42 on the owner's word.
+
 **One file an event, the 3D town plan, 3D models from a picture, the first fight in 3D** (2026-12-23 and 24; [DAILY_2026-12-23.md](DAILY_2026-12-23.md), [DAILY_2026-12-24.md](DAILY_2026-12-24.md)):
 - **Events:** each is its own file; 89 dead or old-story events removed, 125 left; a Story flow tab and a category list in the event editor.
 - **Mini map:** an on/off button; the web's dark map and pale monsters fixed, online since version 39.

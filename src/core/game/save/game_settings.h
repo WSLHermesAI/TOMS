@@ -5,7 +5,6 @@
 //
 // Stored at save/settings.json (desktop) or /save/settings.json (browser, IDBFS).
 #pragma once
-#include "game_names.h"   // toms::download_format
 #include "graphics_options.h"   // toms::gfx: Settings > Graphics
 #include <array>
 #include <json.hpp>
@@ -53,9 +52,9 @@ struct sGameSettings {
     float m_fBattleSpeed = 1.0f;       // Settings > Battle speed (docs/gameplay/17 I10): the battle's own time
     float m_fViewScale = 1.5f;         // Settings > View size (docs/gameplay/24 §2): x the walking camera's distance (1 = about 12 tiles across; x1.5 by default, the owner 2026-11-22)
     bool m_bBowTutorialDone = false;   // the bow's first-pull tutorial was shown and followed (docs/gameplay/16 §3.2)
-    // The web: Settings > Download format, the atlas pages downloaded as "webp" (the default), "astc8x8" or "astc6x6"
-    // (docs/engine/26 §4.6). Read when the game starts: changing it relaunches the page.
-    std::string m_strDownloadFormat = toms::download_format::g_pszWebp;
+    // The web: Settings > Download quality (docs/engine/32 §7), toms::download_quality "high" or "small"; "" = not chosen
+    // yet, asked before the first download. Changing it later relaunches the page.
+    std::string m_strDownloadQuality;
     // System > Debug: gameplay (docs/gameplay/29 §2): what was changed there, kept from one run to the next: "viewMode",
     // "camera" (its place, "eyeHeight", "back", "pitch", "fov"), "fog" (stage3d.json's fog keys). Empty: stage3d.json's
     // (Set all to default empties it). toms::cGameplayDebug (gameplay_debug.h) writes it (f_Save) and reads it (f_Apply).

@@ -34,8 +34,8 @@ void cTownView::f_Load(const nlohmann::json& l_jFile, const nlohmann::json& l_jP
     m_iGrownAt = -1;
     m_oCrowd.f_Load(l_jPeople);
     if (!m_jFile.is_object()) { m_oPlan.f_Load(nlohmann::json()); return; }
-    for (const auto& l_jM : m_jFile.value(field::g_pszModels, nlohmann::json::object()))   // (a build without its files, as the web's: no town)
-        if (!l_fnHasFile(l_jM.value(field::g_pszModel, std::string()))) { m_oPlan.f_Load(nlohmann::json()); return; }
+    m_bFiles = true;
+    for (const auto& l_jM : m_jFile.value(field::g_pszModels, nlohmann::json::object())) m_bFiles = m_bFiles && l_fnHasFile(l_jM.value(field::g_pszModel, std::string()));
     m_oPlan.f_Load(m_jFile);
     m_oCamera.f_Load(m_jFile.value(field::g_pszCamera, nlohmann::json::object()));
     const nlohmann::json l_jHero = m_jFile.value(field::g_pszHero, nlohmann::json::object());
@@ -69,6 +69,7 @@ void cTownView::f_Stop() {
 void cTownView::f_SetOpen(bool l_bOpen) {
     if (l_bOpen == m_bOpen || (l_bOpen && !f_Has())) return;
     m_bOpen = l_bOpen;
+    if (l_bOpen && !f_FilesHere() && m_fnAsk) m_fnAsk();   // (the box shows until they are here: file_gate.h)
     f_Stop();
     m_iTalking = -1;
     m_v2Way = glm::vec2(0.0f);
@@ -247,9 +248,15 @@ void cTownView::f_Update(int l_iDtMs, bool l_bFree) {
 
 // ---- the host ----
 
+bool cTownView::f_FilesHere() const {   // (a stage asked for before its files is not tried again)
+    if (!m_fnHere) return true;
+    if (!m_bHere) m_bHere = m_fnHere();
+    return m_bHere;
+}
+
 static const nlohmann::json g_jNone;
-const nlohmann::json& cTownView::f_Stage() const { return m_bOpen ? f_StageNow() : g_jNone; }
-const nlohmann::json& cTownView::f_StageAhead() const { return f_Has() && m_iGrownAt >= 0 ? f_StageNow() : g_jNone; }
+const nlohmann::json& cTownView::f_Stage() const { return m_bOpen && f_FilesHere() ? f_StageNow() : g_jNone; }
+const nlohmann::json& cTownView::f_StageAhead() const { return f_Has() && m_iGrownAt >= 0 && f_FilesHere() ? f_StageNow() : g_jNone; }
 
 const nlohmann::json& cTownView::f_StageNow() const {
     std::string l_strFor = std::to_string(m_iGrownAt) + ":";   // how big it is, and which places stand: another picture only when one opens

@@ -1,0 +1,82 @@
+// stage_scenery.cpp -- a walked floor's scenery on the 3D stage (docs/gameplay/44_FLOOR_SCENERY.md), part of cBattleStage
+// (battle_stage.h): a kit's pieces in many places, the sea, and the liquids' moving pictures.
+#include "battle_stage.h"
+
+#include "field_keys.h"    // toms::field: every data field by its constant
+#include "vfs.h"
+
+#include <glm/gtc/matrix_transform.hpp>
+
+#include <cmath>
+
+namespace toms::next {
+
+static constexpr float g_fEyeClear = 1.5f;   // metres round the eye without a small thing
+
+std::shared_ptr<cBattleStage::sModel> cBattleStage::f_ModelOf(const std::string& l_strGlb, const std::string& l_strDir, std::string& l_strError) {
+    auto l_spM = std::make_shared<sModel>();
+    std::string l_strWhy;
+    if (!gltf::f_LoadModelFromMemory(l_strGlb.data(), l_strGlb.size(), l_strDir, l_spM->m_oModel, &l_strWhy)) {
+        l_strError = "the floor's model: " + l_strWhy;
+        return nullptr;
+    }
+    l_spM->m_oPose.f_Bind(&l_spM->m_oModel);
+    l_spM->m_oPose.f_UpdateWorld();
+    return l_spM;
+}
+
+void cBattleStage::f_AddFlow(const std::shared_ptr<sModel>& l_spM, const sLiquid& l_oL, std::vector<sFlow>& l_vFlows) {
+    for (size_t l_nM = 0; l_oL.m_bOn && l_nM < l_spM->m_oModel.m_vMaterials.size(); l_nM++)
+        if (l_spM->m_oModel.m_vMaterials[l_nM].m_strName == g_pszLiquidMaterial) l_vFlows.push_back({l_spM, l_nM, l_oL.m_v2Flow});
+}
+
+bool cBattleStage::f_LoadSpecialProp(const nlohmann::json& l_jP, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP) {
+    // (each its own copy of the model: its pieces' places are the model's)
+    const std::string l_strKey = "scenery:" + std::to_string(l_oL.m_vProps.size());
+    if (l_jP.contains(toms::field::g_pszSea)) {
+        const nlohmann::json& l_jS = l_jP[toms::field::g_pszSea];
+        const sLiquid l_oLiquid = f_ReadLiquid(l_jS.value(toms::field::g_pszLiquid, nlohmann::json()));
+        l_oP.m_spModel = f_ModelOf(f_MakeSeaGlb(l_jS.value(toms::field::g_pszW, 0), l_jS.value(toms::field::g_pszH, 0), l_jS.value(toms::field::g_pszSeaDrop, 0.35f),
+                                                l_jS.value(toms::field::g_pszSeaWidth, 45.0f), l_oLiquid), l_strAssetDir + "/stage3d", l_oL.m_strError);
+        if (!l_oP.m_spModel) return false;
+        l_oP.m_bNoFog = true;
+        f_AddFlow(l_oP.m_spModel, l_oLiquid, l_oL.m_vFlows);
+    } else {
+        const std::string l_strPath = l_strAssetDir + "/" + l_jP.value(toms::field::g_pszModel, std::string());
+        std::string l_strBytes, l_strWhy;
+        if (!toms::f_VfsReadAll(l_strPath, l_strBytes)) { l_oL.m_strError = "cannot read " + l_strPath; return false; }
+        l_oP.m_spModel = f_ModelOf(l_strBytes, l_strPath.substr(0, l_strPath.find_last_of("/\\")), l_oL.m_strError);
+        if (!l_oP.m_spModel) return false;
+        if (!f_Scatter(l_oP.m_spModel->m_oModel, l_oP.m_spModel->m_oPose, l_jP[toms::field::g_pszScatter], l_strWhy)) { l_oL.m_strError = l_strPath + ": " + l_strWhy; return false; }
+        if (!l_jP.value(toms::field::g_pszAfloat, false))
+            for (const gltf::sNode& l_oN : l_oP.m_spModel->m_oModel.m_vNodes) l_oP.m_vPlaces.push_back(l_oN.m_vInstances);
+        l_oP.m_bNoFog = l_oP.m_bAfloat = l_jP.value(toms::field::g_pszAfloat, false);
+    }
+    l_oL.m_mapModels[l_strKey] = l_oP.m_spModel;
+    return true;
+}
+
+void cBattleStage::f_ClearOfEye(sProp& l_oP) {
+    for (size_t l_nN = 0; l_nN < l_oP.m_vPlaces.size(); l_nN++) {
+        std::vector<glm::mat4>& l_vNow = l_oP.m_spModel->m_oModel.m_vNodes[l_nN].m_vInstances;
+        for (size_t l_nI = 0; l_nI < l_vNow.size(); l_nI++) {
+            const glm::mat4& l_mat4At = l_oP.m_vPlaces[l_nN][l_nI];
+            const glm::vec3 l_v3Off = glm::vec3(l_mat4At[3]) + glm::vec3(0.0f, 0.3f, 0.0f) - m_v3Eye;   // (its middle)
+            // (made nothing, not taken out: a node without places would be drawn once, at the floor's corner)
+            l_vNow[l_nI] = glm::dot(l_v3Off, l_v3Off) < g_fEyeClear * g_fEyeClear ? glm::scale(l_mat4At, glm::vec3(0.0f)) : l_mat4At;
+        }
+    }
+}
+
+// Each liquid's picture drifts its way and sways a little (the renderer reads the material's place each frame)
+void cBattleStage::f_MoveLiquids(float l_fDtSeconds) {
+    m_fFlowTime += l_fDtSeconds;
+    for (const sFlow& l_oF : m_vFlows) {
+        const glm::vec2 l_v2Sway(std::sin(m_fFlowTime * 0.9f) * 0.02f, std::cos(m_fFlowTime * 0.7f) * 0.02f);
+        const glm::vec2 l_v2At = glm::fract(l_oF.m_v2Speed * m_fFlowTime) + l_v2Sway;
+        gltf::sMaterial& l_oM = l_oF.m_spModel->m_oModel.m_vMaterials[l_oF.m_nMaterial];
+        l_oM.m_oBaseColorTex.m_v2Offset = l_oM.m_oNormalTex.m_v2Offset = l_oM.m_oEmissiveTex.m_v2Offset = l_v2At;
+    }
+}
+
+}  // namespace toms::next

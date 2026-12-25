@@ -157,6 +157,32 @@ void f_TestMaterials() {
     CHECK(l_oM.m_vWarnings.empty(), "no warnings");
 }
 
+// The web's packed copies (docs/engine/32 §6) against the models they were made from (tests/gltf/make_packed.py).
+void f_TestPacked() {
+    sModel l_oA, l_oB;
+    CHECK(f_Load("skin_tube.gltf", l_oA) && f_Load("packed_skin_tube.glb", l_oB), "a packed skinned model loads");
+    if (l_oA.m_vMeshes.empty() || l_oB.m_vMeshes.size() != l_oA.m_vMeshes.size()) { CHECK(false, "the same meshes"); return; }
+    const sPrimitive& l_oP = l_oA.m_vMeshes[0].m_vPrimitives[0];
+    const sPrimitive& l_oQ = l_oB.m_vMeshes[0].m_vPrimitives[0];
+    CHECK(l_oP.m_vIndices == l_oQ.m_vIndices && l_oP.m_vJoints == l_oQ.m_vJoints, "whole numbers exactly");
+    CHECK(l_oP.m_vPosition.size() == l_oQ.m_vPosition.size() && l_oP.m_vWeights.size() == l_oQ.m_vWeights.size(), "the same points");
+    float l_fFar = 0.0f, l_fTurn = 0.0f, l_fPull = 0.0f;
+    for (size_t l_nI = 0; l_nI < std::min(l_oP.m_vPosition.size(), l_oQ.m_vPosition.size()); l_nI++) {
+        l_fFar = std::max(l_fFar, glm::length(l_oP.m_vPosition[l_nI] - l_oQ.m_vPosition[l_nI]));
+        l_fTurn = std::max(l_fTurn, glm::length(l_oP.m_vNormal[l_nI] - l_oQ.m_vNormal[l_nI]));
+        l_fPull = std::max(l_fPull, glm::length(l_oP.m_vWeights[l_nI] - l_oQ.m_vWeights[l_nI]));
+    }
+    CHECK(l_fFar < 0.0005f && l_fTurn < 0.01f && l_fPull < 0.01f, "rounded finely: %f, %f, %f", l_fFar, l_fTurn, l_fPull);
+    CHECK(l_oB.m_vAnimations.size() == l_oA.m_vAnimations.size() && l_oB.m_vSkins.size() == l_oA.m_vSkins.size(), "its clips and bones");
+    sModel l_oC;
+    CHECK(f_Load("packed_pbr_materials.glb", l_oC) && l_oC.m_vMaterials.size() >= 30 && l_oC.m_vImages.size() == 1 &&
+              l_oC.m_vImages[0].m_iWidth == 64 && l_oC.m_vImages[0].m_vRgba.size() == 64 * 64 * 4, "its picture as WebP, 64x64");
+    // damaged: refused, not read past its end
+    std::string l_strErr;
+    const char l_arrCut[] = "TOMSG1\x10\0\0\0\0\0\0\0 not zlib";
+    CHECK(!f_LoadModelFromMemory(l_arrCut, sizeof l_arrCut, ".", l_oC, &l_strErr) && !l_strErr.empty(), "a damaged one: %s", l_strErr.c_str());
+}
+
 void f_TestErrors() {
     sModel l_oM;
     std::string l_strErr;
@@ -271,6 +297,7 @@ int main() {
     f_TestMorph();
     f_TestInstancing();
     f_TestMaterials();
+    f_TestPacked();
     f_TestErrors();
     f_TestUnicodePaths();
     std::printf("gltf_model_test: %d check(s), %d failed\n", g_iChecks, g_iFails);

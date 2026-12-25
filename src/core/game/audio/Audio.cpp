@@ -221,6 +221,7 @@ void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFa
     if (l_strKey == m_strMusicKey) return;
     f_StopMusic(l_iFadeInMs);
     m_strMusicKey = l_strKey;
+    m_bMusicMissing = false;
     if (!m_bOk || !m_pEngine) return;
     if (g_bSkipSounds) { m_bMusicWaiting = true; m_fMusicWaitingVolume = l_fVolume; return; }   // (f_SetSkipSounds starts it)
     f_ReapMusic(false);
@@ -229,6 +230,9 @@ void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFa
     if (!toms::f_VfsReadAll(l_strPath, l_pT->m_strBytes)) {
         fprintf(stderr, "[audio] cannot read %s\n", l_strPath.c_str());
         delete l_pT;
+        m_bMusicMissing = true;
+        m_fMusicMissingVolume = l_fVolume;
+        m_iMusicMissingFadeMs = l_iFadeInMs;
         return;
     }
     ma_decoder_config l_oDc = ma_decoder_config_init(ma_format_f32, 2, 48000);
@@ -250,6 +254,14 @@ void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFa
     if (l_iFadeInMs > 0) ma_sound_set_fade_in_milliseconds(&l_pT->m_oSound, 0.0f, 1.0f, (ma_uint64)l_iFadeInMs);
     ma_sound_start(&l_pT->m_oSound);
     m_pMusic = l_pT;
+}
+
+void sAudio::f_RetryMusic() {
+    if (!m_bMusicMissing || m_strMusicKey.empty() || !toms::f_VfsExists(m_fnPathOf(m_strMusicKey))) return;
+    const std::string l_strKey = m_strMusicKey;
+    m_strMusicKey.clear();
+    f_PlayMusic(l_strKey, m_fMusicMissingVolume, m_iMusicMissingFadeMs);
+    if (m_pMusic) fprintf(stderr, "[audio] %s plays now: its file has arrived\n", l_strKey.c_str());
 }
 
 bool sAudio::f_MusicPlaying() const {

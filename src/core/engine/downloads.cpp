@@ -30,7 +30,8 @@ constexpr const char g_pszNeeds[] = "needs";
 constexpr const char g_pszMd5[] = "md5";
 constexpr const char g_pszBytes[] = "bytes";
 constexpr const char g_pszVariants[] = "variants";
-constexpr const char g_pszWebp[] = "webp";
+constexpr const char g_pszWebp[] = "webp";   // the "variants" keys end with what the device reads: "small.webp", "small.astc"
+constexpr const char g_pszAstc[] = "astc";
 constexpr const char g_pszIndexFile[] = "index.json";   // the cache's own list: path -> md5
 
 constexpr int g_iMaxInFlight = 4;   // files on their way at once
@@ -92,10 +93,10 @@ bool sFileList::f_Parse(const std::string& l_strJson, std::string* l_pError) {
     const nlohmann::json l_jNeeds = l_jJ.value(g_pszNeeds, nlohmann::json::object());
     const nlohmann::json l_jVariants = l_jJ.value(g_pszVariants, nlohmann::json::object());
     m_mapVariants.clear();
-    for (const auto& [l_strFormat, l_jMap] : l_jVariants.items())
+    for (const auto& [l_strVariant, l_jMap] : l_jVariants.items())
         if (l_jMap.is_object())
             for (const auto& [l_strFrom, l_jTo] : l_jMap.items())
-                if (l_jTo.is_string()) m_mapVariants[l_strFormat][l_strFrom] = l_jTo.get<std::string>();
+                if (l_jTo.is_string()) m_mapVariants[l_strVariant][l_strFrom] = l_jTo.get<std::string>();
     for (const auto& [l_strRel, l_jE] : l_jFiles.items()) {
         if (!l_jE.is_object()) continue;
         sFileEntry l_oE;
@@ -246,26 +247,76 @@ void cDownloads::f_Stop() {
     m_spAlive = std::make_shared<bool>(true);   // callbacks still on their way find theirs gone
 }
 
-void cDownloads::f_SetFormat(const std::string& l_strFormat) {
-    m_strFormat = (l_strFormat == g_pszWebp || m_oList.m_mapVariants.count(l_strFormat)) ? l_strFormat : std::string();
-    if (m_strFormat == g_pszWebp) m_strFormat.clear();
-    std::fprintf(stderr, "[download] atlas pages as %s\n", m_strFormat.empty() ? g_pszWebp : m_strFormat.c_str());
+std::string cDownloads::f_VariantFor(const std::string& l_strQuality) const {
+    for (const char* l_pszDevice : {g_pszAstc, g_pszWebp}) {
+        if (l_pszDevice == g_pszAstc && !m_bAstc) continue;
+        const std::string l_strName = l_strQuality + "." + l_pszDevice;
+        if (m_oList.m_mapVariants.count(l_strName)) return l_strName;
+    }
+    return std::string();
+}
+
+void cDownloads::f_SetQuality(const std::string& l_strQuality, bool l_bAstc) {
+    m_bAstc = l_bAstc;
+    m_strVariant = f_VariantFor(l_strQuality);
+    std::fprintf(stderr, "[download] quality %s, this device %s ASTC: %s\n", l_strQuality.c_str(), l_bAstc ? "reads" : "does not read",
+                 m_strVariant.empty() ? "the listed files" : m_strVariant.c_str());
+    std::lock_guard<std::mutex> l_oLock(m_oMutex);
+    for (const std::string& l_strR : m_vQueue)
+        if (const sFileEntry* l_pE = m_oList.f_Find(l_strR)) { m_iBatchFiles--; m_u64BatchBytes -= l_pE->m_u64Bytes; }
+    m_vQueue.clear();
+}
+
+int cDownloads::f_OtherQualityFiles() const {
+    const auto l_itV = m_oList.m_mapVariants.find(m_strVariant);
+    std::set<std::string> l_setMine;
+    if (l_itV != m_oList.m_mapVariants.end())
+        for (const auto& [l_strRel, l_strCopy] : l_itV->second) l_setMine.insert(l_strCopy);
+    std::set<std::string> l_setOther;
+    std::lock_guard<std::mutex> l_oLock(m_oMutex);
+    const auto l_fnCount = [&](const std::string& l_strR) {
+        if (!l_setMine.count(l_strR) && (m_setHave.count(l_strR) || m_mapPending.count(l_strR))) l_setOther.insert(l_strR);
+    };
+    if (l_itV != m_oList.m_mapVariants.end())
+        for (const auto& [l_strRel, l_strCopy] : l_itV->second) l_fnCount(l_strRel);
+    for (const auto& [l_strName, l_mapCopies] : m_oList.m_mapVariants)
+        if (l_strName != m_strVariant)
+            for (const auto& [l_strRel, l_strCopy] : l_mapCopies) l_fnCount(l_strCopy);
+    return (int)l_setOther.size();
+}
+
+cDownloads::sSize cDownloads::f_SizeOf(const std::string& l_strQuality) const {
+    const auto l_itV = m_oList.m_mapVariants.find(f_VariantFor(l_strQuality));
+    std::set<std::string> l_setFiles;
+    for (const auto& [l_strPart, l_vFiles] : m_oList.m_mapNeeds)
+        for (const std::string& l_strF : l_vFiles) {
+            const bool l_bCopy = l_itV != m_oList.m_mapVariants.end() && l_itV->second.count(l_strF);
+            l_setFiles.insert(l_bCopy ? l_itV->second.at(l_strF) : l_strF);
+        }
+    sSize l_oOut;
+    std::lock_guard<std::mutex> l_oLock(m_oMutex);
+    for (const std::string& l_strF : l_setFiles)
+        if (const sFileEntry* l_pE = m_oList.f_Find(l_strF)) {
+            l_oOut.m_u64Bytes += l_pE->m_u64Bytes;
+            if (m_setHave.count(l_strF)) l_oOut.m_u64Here += l_pE->m_u64Bytes;
+        }
+    return l_oOut;
 }
 
 std::string cDownloads::f_Variant(const std::string& l_strRel) const {
-    if (m_strFormat.empty()) return l_strRel;
-    const auto l_itF = m_oList.m_mapVariants.find(m_strFormat);
+    if (m_strVariant.empty()) return l_strRel;
+    const auto l_itF = m_oList.m_mapVariants.find(m_strVariant);
     if (l_itF == m_oList.m_mapVariants.end()) return l_strRel;
     const auto l_itP = l_itF->second.find(l_strRel);
     return l_itP == l_itF->second.end() ? l_strRel : l_itP->second;
 }
 
 bool cDownloads::f_Redirect(const std::string& l_strPath, std::string& l_strOut) const {
-    if (!m_bActive || m_strFormat.empty()) return false;
-    const std::string l_strRel = f_RelOf(l_strPath);   // (the chosen format's copy already)
+    if (!m_bActive || m_strVariant.empty()) return false;
+    const std::string l_strRel = f_RelOf(l_strPath);   // (the chosen quality's copy already)
     if (l_strRel.empty() || !m_oList.f_Find(l_strRel)) return false;
     const std::string l_strPlain = res::cResourceManager::f_Normalize(l_strPath);
-    if (res::cResourceManager::f_Key(f_Join(m_strMediaRoot, l_strRel)) == res::cResourceManager::f_Key(l_strPlain)) return false;   // not a page
+    if (res::cResourceManager::f_Key(f_Join(m_strMediaRoot, l_strRel)) == res::cResourceManager::f_Key(l_strPlain)) return false;   // the file itself
     // the copy: under the media root (the web), or in the cache when nothing is written there (the stream test)
     l_strOut = (m_bMaterialize || m_strCacheDir.empty()) ? f_Join(m_strMediaRoot, l_strRel) : f_Join(m_strCacheDir, l_strRel);
     return true;
@@ -285,15 +336,7 @@ void cDownloads::f_LoadCache() {
             const std::string l_strPath = f_Join(m_strCacheDir, l_strRel);
             std::error_code l_oEc;
             const uintmax_t l_uSize = std::filesystem::file_size(toms::f_VfsPath(l_strPath), l_oEc);
-            // a page kept in a format no longer chosen (Settings > Download format): dropped, its room given back
-            bool l_bOtherFormat = false;
-            for (const auto& [l_strFmt, l_mapPages] : m_oList.m_mapVariants) {
-                for (const auto& [l_strPage, l_strCopy] : l_mapPages) {
-                    if (l_strRel == l_strCopy && l_strFmt != m_strFormat) l_bOtherFormat = true;
-                    if (l_strRel == l_strPage && !m_strFormat.empty() && f_Variant(l_strPage) != l_strPage) l_bOtherFormat = true;
-                }
-            }
-            if (!l_bOtherFormat && l_pE && l_jMd5.is_string() && l_jMd5.get<std::string>() == l_pE->m_strMd5 && !l_oEc && l_uSize == l_pE->m_u64Bytes) {
+            if (l_pE && l_jMd5.is_string() && l_jMd5.get<std::string>() == l_pE->m_strMd5 && !l_oEc && l_uSize == l_pE->m_u64Bytes) {
                 m_setHave.insert(l_strRel);
                 l_iKept++;
                 if (m_bMaterialize) {   // at its own path under the media root: a link to the kept copy (no second copy in memory)
@@ -320,7 +363,7 @@ std::vector<std::string> cDownloads::f_Need(const std::vector<std::string>& l_vP
     for (const std::string& l_strP : l_vParts) {
         const auto l_itIt = m_oList.m_mapNeeds.find(l_strP);
         if (l_itIt == m_oList.m_mapNeeds.end()) continue;
-        for (const std::string& l_strF0 : l_itIt->second) {   // a page as the chosen format has it
+        for (const std::string& l_strF0 : l_itIt->second) {   // as the chosen quality has it
             const std::string l_strF = f_Variant(l_strF0);
             if (l_setSeen.insert(l_strF).second) l_vOut.push_back(l_strF);
         }
@@ -483,7 +526,7 @@ void cDownloads::f_SaveIndex() const {
 void cDownloads::f_Update(int l_iDtMs) {
     if (!m_bActive) return;
     if (m_upSource) m_upSource->f_Update(l_iDtMs);
-    if (!m_bReady) return;
+    if (!m_bReady || m_bHeld) return;
     std::vector<std::string> l_vStart;
     {
         std::lock_guard<std::mutex> l_oLock(m_oMutex);

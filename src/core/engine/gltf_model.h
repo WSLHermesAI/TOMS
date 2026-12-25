@@ -70,7 +70,8 @@ struct sMaterial {
 struct sImage {
     std::string m_strName;
     int m_iWidth = 0, m_iHeight = 0;
-    std::vector<uint8_t> m_vRgba;           // decoded, 4 bytes per pixel; empty = could not decode
+    std::vector<uint8_t> m_vRgba;           // decoded, 4 bytes per pixel; empty = could not decode, or:
+    std::vector<uint8_t> m_vGpuFile;        // a KTX the graphics chip reads as it is (ASTC, its mips in it; docs/engine/32 §6)
 };
 
 struct sTexture {

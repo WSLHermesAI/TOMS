@@ -54,15 +54,16 @@ void cGameSession::f_StartDownloads(const sSessionOptions& l_oOpts) {
     }
     m_upDownloads = std::make_unique<toms::dl::cDownloads>();
     m_upDownloads->f_Start(std::move(l_oList), m_strAssetDir, l_strCache, std::move(l_upSource), l_bMaterialize);
-    // Settings > Download format (docs/engine/26 §4.6): the pages in the saved format, when this GPU can use it
-    const std::string& l_strFormat = m_upGame->f_Settings().m_strDownloadFormat;
+    // Settings > Download quality (docs/engine/32 §7); not chosen yet: the high one, until the title's question is answered.
+    // ASTC copies, where the build made any, for a GPU that reads them.
 #if !defined(__EMSCRIPTEN__)
     m_upGame->f_SetEmulatedFormatsAllowed(l_oOpts.m_bStreamAstc);   // the stream test: ASTC on Windows, unpacked by bgfx
 #endif
-    const bool l_bUsable = l_strFormat == toms::download_format::g_pszWebp ||
-                           (m_pRenderer && m_pRenderer->f_SupportsTextureFormat(l_strFormat, m_upGame->f_EmulatedFormatsAllowed()));
-    if (!l_bUsable) std::fprintf(stderr, "[download] this GPU cannot use %s: the pages come as WebP\n", l_strFormat.c_str());
-    m_upDownloads->f_SetFormat(l_bUsable ? l_strFormat : std::string(toms::download_format::g_pszWebp));
+    const bool l_bEmulated = m_upGame->f_EmulatedFormatsAllowed();
+    const bool l_bAstc = m_pRenderer && m_pRenderer->f_SupportsTextureFormat(toms::texture_format::g_pszAstc8x8, l_bEmulated) &&
+                         m_pRenderer->f_SupportsTextureFormat(toms::texture_format::g_pszAstc6x6, l_bEmulated);
+    const std::string& l_strQuality = m_upGame->f_Settings().m_strDownloadQuality;
+    m_upDownloads->f_SetQuality(l_strQuality.empty() ? std::string(toms::download_quality::g_pszHigh) : l_strQuality, l_bAstc);
 #if defined(__EMSCRIPTEN__)
     if (m_bDlCacheReady) m_upDownloads->f_LoadCache();   // IndexedDB was read before the session started
 #else

@@ -116,47 +116,66 @@ int main() {
               "and appears under the new media root");
         l_oD.f_Stop();
     }
-    // 6. Settings > Download format (§4.6): the page's ASTC copy is needed, downloaded and read in place of its .png;
-    //    the next start in WebP drops the copy from the cache
+    // 6. two qualities (docs/engine/32 §7): the copy of the chosen one is needed, read and kept; a choice made again finds
+    //    its files in the cache, and only a file that is missing for it comes
     {
-        const std::string l_strCopy = "ASTC-COPY";
-        f_Write(l_oServer / "assets" / "atlas" / "p.astc6x6.ktxz", l_strCopy);
+        const std::string l_strPage = "WEBP!", l_strSmall = "SMAL", l_strAstc = "AST";
+        f_Write(l_oServer / "assets" / "atlas" / "p.webp", l_strPage);
+        f_Write(l_oServer / "assets" / "atlas" / "p.small.webp", l_strSmall);
+        f_Write(l_oServer / "assets" / "atlas" / "p.small-astc.ktxz", l_strAstc);
         const std::string l_strJson = std::string("{\"version\": 4, \"files\": {") +
-            "\"atlas/p.webp\": {\"md5\": \"" + toms::f_Md5Hex(std::string("WEBP!")) + "\", \"bytes\": 5}," +
-            "\"atlas/p.astc6x6.ktxz\": {\"md5\": \"" + toms::f_Md5Hex(l_strCopy) + "\", \"bytes\": 9}}," +
+            "\"atlas/p.webp\": {\"md5\": \"" + toms::f_Md5Hex(l_strPage) + "\", \"bytes\": 5}," +
+            "\"atlas/p.small.webp\": {\"md5\": \"" + toms::f_Md5Hex(l_strSmall) + "\", \"bytes\": 4}," +
+            "\"atlas/p.small-astc.ktxz\": {\"md5\": \"" + toms::f_Md5Hex(l_strAstc) + "\", \"bytes\": 3}}," +
             "\"needs\": {\"foe/slime\": [\"atlas/p.webp\"]}," +
-            "\"variants\": {\"astc6x6\": {\"atlas/p.webp\": \"atlas/p.astc6x6.ktxz\"}}}";
+            "\"variants\": {\"small.webp\": {\"atlas/p.webp\": \"atlas/p.small.webp\"}," +
+            " \"small.astc\": {\"atlas/p.webp\": \"atlas/p.small-astc.ktxz\"}}}";
         const fs::path l_oCache3 = l_oRoot / "cache3", l_oMedia3 = l_oRoot / "media3";
-        {
+        const std::string l_strPng = f_Utf8(l_oMedia3 / "atlas" / "p.png");
+        struct sTry { const char* m_pszQuality; bool m_bAstc; const char* m_pszFile; std::string m_strText; bool m_bHere; };
+        const std::vector<sTry> l_vTries = {{"small", true, "atlas/p.small-astc.ktxz", l_strAstc, false}, {"small", false, "atlas/p.small.webp", l_strSmall, false},
+                                            {"high", true, "atlas/p.webp", l_strPage, false}, {"small", true, "atlas/p.small-astc.ktxz", l_strAstc, true},
+                                            {"high", false, "atlas/p.webp", l_strPage, true}, {"huge", false, "atlas/p.webp", l_strPage, true}};
+        for (const sTry& l_oT : l_vTries) {   // each a new start of the game
             toms::dl::sFileList l_oL;
-            CHECK(l_oL.f_Parse(l_strJson) && l_oL.m_mapVariants["astc6x6"].size() == 1, "the variants parse");
+            CHECK(l_oL.f_Parse(l_strJson) && l_oL.m_mapVariants.size() == 2, "the variants parse");
             toms::dl::cDownloads l_oD;
             l_oD.f_Start(l_oL, f_Utf8(l_oMedia3), f_Utf8(l_oCache3), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
-            l_oD.f_SetFormat("astc6x6");
+            l_oD.f_SetQuality(l_oT.m_pszQuality, l_oT.m_bAstc);
             l_oD.f_LoadCache();
             const auto l_vNeed = l_oD.f_Need({"foe/slime"});
-            CHECK(l_vNeed.size() == 1 && l_vNeed[0] == "atlas/p.astc6x6.ktxz", "the part needs the page's copy");
-            CHECK(l_oD.f_RelOf(f_Utf8(l_oMedia3 / "atlas" / "p.png")) == "atlas/p.astc6x6.ktxz", "the .png is the copy");
+            CHECK(l_vNeed.size() == 1 && l_vNeed[0] == l_oT.m_pszFile, "the part needs this quality's copy");
+            CHECK(l_oD.f_RelOf(l_strPng) == l_oT.m_pszFile, "the .png is the copy");
+            CHECK(l_oD.f_Missing(l_vNeed).empty() == l_oT.m_bHere, "downloaded once, then here for good");
+            const auto l_oBefore = l_oD.f_SizeOf(l_oT.m_pszQuality);
+            CHECK(l_oBefore.m_u64Bytes == l_oT.m_strText.size() && l_oBefore.m_u64Here == (l_oT.m_bHere ? l_oT.m_strText.size() : 0), "its size, and what is here of it");
             l_oD.f_Request(l_oD.f_Missing(l_vNeed));
             f_Run(l_oD, 4);
             std::string l_strOut;
-            CHECK(toms::f_VfsReadAll(f_Utf8(l_oMedia3 / "atlas" / "p.png"), l_strOut) && l_strOut == l_strCopy, "the .png reads the copy");
-            CHECK(toms::f_VfsExists(f_Utf8(l_oMedia3 / "atlas" / "p.png")), "and exists as the copy");
+            CHECK(toms::f_VfsExists(l_strPng) && toms::f_VfsReadAll(l_strPng, l_strOut) && l_strOut == l_oT.m_strText, "the .png reads the copy");
+            CHECK(l_oD.f_SizeOf(l_oT.m_pszQuality).m_u64Here == l_oT.m_strText.size(), "all of it is here");
             l_oD.f_Stop();
         }
-        {
-            toms::dl::sFileList l_oL;
-            l_oL.f_Parse(l_strJson);
-            toms::dl::cDownloads l_oD;
-            l_oD.f_Start(l_oL, f_Utf8(l_oMedia3), f_Utf8(l_oCache3), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
-            l_oD.f_SetFormat("webp");
-            l_oD.f_LoadCache();
-            CHECK(!fs::exists(l_oCache3 / "atlas" / "p.astc6x6.ktxz"), "back to WebP: the copy leaves the cache");
-            CHECK(l_oD.f_Need({"foe/slime"}).front() == "atlas/p.webp", "and the part needs the WebP page");
-            l_oD.f_SetFormat("bc7");
-            CHECK(l_oD.f_Format().empty(), "an unknown format is WebP");
-            l_oD.f_Stop();
-        }
+        // 7. held until the quality is chosen: nothing starts, and what was asked for in the other quality never comes
+        toms::dl::sFileList l_oL;
+        CHECK(l_oL.f_Parse(l_strJson), "the variants parse");
+        toms::dl::cDownloads l_oD;
+        l_oD.f_Start(l_oL, f_Utf8(l_oRoot / "media4"), f_Utf8(l_oRoot / "cache4"), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
+        l_oD.f_SetQuality("high", false);
+        l_oD.f_LoadCache();
+        l_oD.f_Hold(true);
+        l_oD.f_Request(l_oD.f_Need({"foe/slime"}));
+        f_Run(l_oD, 4);
+        CHECK(!l_oD.f_Has("atlas/p.webp") && l_oD.f_Busy(), "held: asked for, not started");
+        l_oD.f_SetQuality("small", false);
+        CHECK(!l_oD.f_Busy() && l_oD.f_Progress().m_iFiles == 0, "the other quality's files are no longer asked for");
+        l_oD.f_Hold(false);
+        l_oD.f_Request(l_oD.f_Need({"foe/slime"}));
+        f_Run(l_oD, 4);
+        CHECK(l_oD.f_Has("atlas/p.small.webp") && !l_oD.f_Has("atlas/p.webp") && l_oD.f_OtherQualityFiles() == 0, "only the chosen quality came");
+        l_oD.f_SetQuality("high", false);
+        CHECK(l_oD.f_OtherQualityFiles() == 1, "the small copy is of the other quality now");
+        l_oD.f_Stop();
     }
     fs::remove_all(l_oRoot, l_oEc);
     std::printf(g_iFail ? "downloads_test: %d failed\n" : "downloads_test: ok\n", g_iFail);

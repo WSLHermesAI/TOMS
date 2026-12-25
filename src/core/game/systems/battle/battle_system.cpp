@@ -638,7 +638,7 @@ void toms::cBattleSystem::f_FinishCombatLose() {
     m_oBus.f_Publish(toms::sProgressChanged{});
 }
 
-// ---- Settings > Download format (docs/engine/26 §4.6) ----
+// ---- the files a battle needs (the web; docs/engine/26 §4) ----
 
 std::vector<std::string> toms::cBattleSystem::f_CombatParts(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty) const {
     std::vector<std::string> l_vParts = {toms::download_part::g_pszFight, std::string(toms::download_part::g_pszFoe) + l_oE.m_strId};

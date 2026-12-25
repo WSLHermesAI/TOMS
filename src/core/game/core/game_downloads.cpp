@@ -9,6 +9,7 @@
 #include "file_gate.h"
 #include "downloads.h"
 #include "resource.h"
+#include "town_view.h"
 #include "ui_names.h"
 
 #include <cstdio>
@@ -17,5 +18,7 @@ using namespace toms::game_detail;
 
 void cGame::f_SetDownloads(toms::dl::cDownloads* l_pDl) {
     m_pDownloads = l_pDl;
-    m_oFileGate.f_RefreshTitleFormats();
+    m_oFileGate.f_RefreshTitleQuality();
+    if (m_oFileGate.f_TownComes()) m_oTown.f_SetDownload([this] { return m_oFileGate.f_TownHere(); }, [this] { m_oFileGate.f_GateTown(); });   // (docs/engine/26 §4.7)
+    else m_oTown.f_SetDownload(nullptr, nullptr);
 }

@@ -21,8 +21,11 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 
 from lighten import blender
+from match_colours import match
+from monster_designs import CONCEPTS as PAINTED, DESIGNS
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / 'Build' / 'art_out' / 'models'
@@ -136,18 +139,34 @@ for _name, _boss in BOSSES.items():
 
 # Common monsters with very few triangles (make_low_poly.py; docs/engine/31): the bosses' skeleton and clips
 MONSTERS = {
+    'bat': {'wings': [0.075, 0.2], 'drop': [[-1, 1, 0.07, 1, 0, 0.3]]},
+    'red_bat': {'wings': [0.075, 0.2]},
+    'vampire_bat': {'wings': [0.075, 0.2]},
+    'pixie': {'wings': [0.075, 0.2]},
+    'fire_drake': {'wings': [0.075, 0.2]},
+    'gargoyle': {'wings': [0.075, 0.2]},
+    'frost_fairy': {'wings': [0.075, 0.2]},
+    'buzzlet': {'wings': [0.075, 0.2]},
+    'tomebat': {'wings': [0.075, 0.2], 'wings_high': True},   # its arms hang lower than its wings
+    'sproutle': {'head': None, 'body': [0.16, 0.20, 0.36], 'face': 0.25},   # a ball: all of it one piece
+    'rock_crab': {'head': None, 'body': [0.18, 0.24, 0.32], 'face': 0.25},   # a ball: all of it one piece
     'capling': {'head': [0.50, 0.56]},
     'mittenpip': {'head': [0.62, 0.68]},
     'bonekit': {'head': [0.50, 0.55], 'chin': [0.38, 0.40, 0.19]},
+    'mammoth': {'chin': [0.27, 0.30, 0.2]},   # its trunk
+    'mossling': {'body': [0.16, 0.20, 0.17, 0.34]},   # its belt
+    'tartling': {'body': [0.20, 0.24, 0.33, 0.43]},   # the tart round its waist
 }
-for _name, _monster in MONSTERS.items():
-    MONSTERS[_name] = {'model': str(MODELS / ('mon_%s_800_rigged.glb' % _name)), 'triangles': 800, 'arms_out': 8, **_monster}
+for _name in [*MONSTERS, *(n for n in [*DESIGNS, *PAINTED] if n not in MONSTERS)]:   # 'neck': the head is what is over the neck
+    MONSTERS[_name] = {'model': str(MODELS / ('mon_%s_800_rigged.glb' % _name)), 'triangles': 800, 'arms_out': 8, 'head': 'neck', **MONSTERS.get(_name, {})}
 
 
 def main():
     names = sys.argv[1:] or [*ACTORS, *PEOPLE, *BOSSES, *MONSTERS]
     OUT.mkdir(parents=True, exist_ok=True)
     failed = False
+
+    painting = Lock()
 
     def make(name):
         work = MODELS / (name + '_settings.json')
@@ -158,6 +177,9 @@ def main():
         work.write_text(json.dumps(dict(job, out=str(OUT)), indent=1), encoding='utf-8')
         done = subprocess.run([blender(), '-b', '--factory-startup', '--python-exit-code', '1', '-P', str(Path(__file__).with_name(script)), '--', str(work)],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
+        if name in MONSTERS and not done.returncode:
+            with painting:   # one at a time
+                match(name)   # its painting's colours again (match_colours.py)
         return name, done.returncode, done.stdout
 
     shared = {}   # whose skeleton the people and the bosses take

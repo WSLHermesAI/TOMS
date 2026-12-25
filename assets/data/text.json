@@ -2108,52 +2108,76 @@
       "es": "Batalla 3D: desactivada (fondo 2D)"
     },
     "settings.download_section": {
-      "zh_TW": "下載格式",
-      "en": "Download format",
-      "zh_CN": "下载格式",
-      "ja": "ダウンロード形式",
-      "ko": "다운로드 형식",
-      "es": "Formato de descarga"
+      "zh_TW": "下載畫質",
+      "en": "Download quality",
+      "zh_CN": "下载画质",
+      "ja": "ダウンロード画質",
+      "ko": "다운로드 화질",
+      "es": "Calidad de descarga"
     },
-    "settings.download_webp": {
-      "zh_TW": "WebP（預設）",
-      "en": "WebP (default)",
-      "zh_CN": "WebP（默认）",
-      "ja": "WebP（標準）",
-      "ko": "WebP (기본)",
-      "es": "WebP (predeterminado)"
+    "settings.download_high": {
+      "zh_TW": "高畫質",
+      "en": "High quality",
+      "zh_CN": "高画质",
+      "ja": "高画質",
+      "ko": "고화질",
+      "es": "Alta calidad"
     },
-    "settings.download_astc8": {
-      "zh_TW": "ASTC 8×8（下載最小，畫質較低）",
-      "en": "ASTC 8×8 (smallest download, lower quality)",
-      "zh_CN": "ASTC 8×8（下载最小，画质较低）",
-      "ja": "ASTC 8×8（ダウンロード最小、画質は低め）",
-      "ko": "ASTC 8×8 (다운로드 최소, 화질 낮음)",
-      "es": "ASTC 8×8 (descarga mínima, menos calidad)"
+    "settings.download_small": {
+      "zh_TW": "小檔案",
+      "en": "Small files",
+      "zh_CN": "小文件",
+      "ja": "小さいサイズ",
+      "ko": "작은 용량",
+      "es": "Archivos pequeños"
     },
-    "settings.download_astc6": {
-      "zh_TW": "ASTC 6×6（畫質較好）",
-      "en": "ASTC 6×6 (better quality)",
-      "zh_CN": "ASTC 6×6（画质较好）",
-      "ja": "ASTC 6×6（画質がよい）",
-      "ko": "ASTC 6×6 (화질 좋음)",
-      "es": "ASTC 6×6 (mejor calidad)"
+    "settings.download_size": {
+      "zh_TW": "{name}（{size}）",
+      "en": "{name} ({size})",
+      "zh_CN": "{name}（{size}）",
+      "ja": "{name}（{size}）",
+      "ko": "{name} ({size})",
+      "es": "{name} ({size})"
+    },
+    "settings.download_size_here": {
+      "zh_TW": "{name}（{size}，已下載 {done}）",
+      "en": "{name} ({size}, {done} already here)",
+      "zh_CN": "{name}（{size}，已下载 {done}）",
+      "ja": "{name}（{size}、{done} ダウンロード済み）",
+      "ko": "{name} ({size}, {done} 받음)",
+      "es": "{name} ({size}, {done} ya descargados)"
     },
     "settings.download_confirm": {
-      "zh_TW": "改用 {format} 下載圖片？",
-      "en": "Download the pictures as {format}?",
-      "zh_CN": "改用 {format} 下载图片？",
-      "ja": "画像を {format} でダウンロードしますか？",
-      "ko": "이미지를 {format}(으)로 다운로드할까요?",
-      "es": "¿Descargar las imágenes como {format}?"
+      "zh_TW": "下載畫質改為「{name}」？",
+      "en": "Change the download to \"{name}\"?",
+      "zh_CN": "下载画质改为“{name}”？",
+      "ja": "ダウンロードを「{name}」に変更しますか？",
+      "ko": "다운로드를 \"{name}\"(으)로 바꿀까요?",
+      "es": "¿Cambiar la descarga a «{name}»?"
     },
     "settings.download_relaunch": {
-      "zh_TW": "遊戲會儲存並重新啟動，之後以新格式下載圖片。",
-      "en": "The game saves and restarts, then downloads its pictures in the new format.",
-      "zh_CN": "游戏会保存并重新启动，之后以新格式下载图片。",
-      "ja": "ゲームを保存して再起動し、新しい形式で画像をダウンロードします。",
-      "ko": "게임을 저장하고 다시 시작한 뒤 새 형식으로 이미지를 다운로드합니다.",
-      "es": "El juego guarda y se reinicia, y luego descarga las imágenes en el nuevo formato."
+      "zh_TW": "遊戲會儲存並重新啟動。已經下載過的檔案會直接使用，只下載缺少的。",
+      "en": "The game saves and restarts. Files already downloaded are used again; only the missing ones are downloaded.",
+      "zh_CN": "游戏会保存并重新启动。已经下载过的文件会直接使用，只下载缺少的。",
+      "ja": "ゲームを保存して再起動します。ダウンロード済みのファイルはそのまま使い、足りないものだけをダウンロードします。",
+      "ko": "게임을 저장하고 다시 시작합니다. 이미 받은 파일은 그대로 쓰고, 없는 파일만 내려받습니다.",
+      "es": "El juego guarda y se reinicia. Los archivos ya descargados se vuelven a usar; solo se descargan los que faltan."
+    },
+    "settings.download_first": {
+      "zh_TW": "要下載哪一種畫質？",
+      "en": "Which download would you like?",
+      "zh_CN": "要下载哪一种画质？",
+      "ja": "どちらの画質でダウンロードしますか？",
+      "ko": "어떤 화질로 다운로드할까요?",
+      "es": "¿Qué descarga prefieres?"
+    },
+    "settings.download_first_body": {
+      "zh_TW": "遊戲會邊玩邊下載，不會一次全部下載。之後可以在「設定」更改。",
+      "en": "The game downloads as you play, not all at once. You can change this later in Settings.",
+      "zh_CN": "游戏会边玩边下载，不会一次全部下载。之后可以在“设置”更改。",
+      "ja": "一度にすべてではなく、遊びながらダウンロードします。あとで「設定」で変更できます。",
+      "ko": "한 번에 모두가 아니라 플레이하면서 내려받습니다. 나중에 설정에서 바꿀 수 있습니다.",
+      "es": "El juego descarga mientras juegas, no todo a la vez. Puedes cambiarlo después en Ajustes."
     },
     "battle.boss_label": {
       "zh_TW": "頭目登場！",
@@ -9204,6 +9228,118 @@
     "store.build_unlocked_more": {
       "zh_TW": "再集齊：{items}，就能打造。",
       "en": "Collect {items} as well to build it."
+    },
+    "scenery.duck_1": {
+      "zh_TW": "呱？這裡沒有浴缸，只有命運。",
+      "en": "Quack? No bathtub here. Only destiny.",
+      "zh_CN": "呱？这里没有浴缸，只有命运。",
+      "ja": "クワッ？お風呂はないよ。あるのは運命だけ。",
+      "ko": "꽥? 여긴 욕조가 없어. 운명만 있지.",
+      "es": "¿Cuac? Aquí no hay bañera. Solo destino."
+    },
+    "scenery.duck_2": {
+      "zh_TW": "別捏我！……好吧，再捏一次。",
+      "en": "Do not squeeze me! ...Fine. Once more.",
+      "zh_CN": "别捏我！……好吧，再捏一次。",
+      "ja": "つままないで！……まあ、もう一回だけ。",
+      "ko": "누르지 마! ...좋아, 한 번만 더.",
+      "es": "¡No me aprietes! ...Vale, una vez más."
+    },
+    "scenery.frog_king_1": {
+      "zh_TW": "朕是國王。皇冠？是紙做的，別告訴別人。",
+      "en": "I am a king. The crown? Paper. Tell no one.",
+      "zh_CN": "朕是国王。皇冠？是纸做的，别告诉别人。",
+      "ja": "余は王である。王冠？紙だ。内緒だぞ。",
+      "ko": "짐은 왕이다. 왕관? 종이야. 비밀이다.",
+      "es": "Soy un rey. ¿La corona? De papel. No lo cuentes."
+    },
+    "scenery.frog_king_2": {
+      "zh_TW": "親我也不會變王子，我已經比王子大了。",
+      "en": "No kissing. I already outrank a prince.",
+      "zh_CN": "亲我也不会变王子，我已经比王子大了。",
+      "ja": "キスは不要。余はもう王子より偉い。",
+      "ko": "뽀뽀는 사양한다. 왕자보다 내가 높거든.",
+      "es": "Nada de besos. Ya mando más que un príncipe."
+    },
+    "scenery.chicken_1": {
+      "zh_TW": "咯咯！魔王？他欠我三顆蛋！",
+      "en": "Bawk! The Sorcerer? He owes me three eggs!",
+      "zh_CN": "咯咯！魔王？他欠我三颗蛋！",
+      "ja": "コケッ！魔王？あいつには卵を三つ貸してる！",
+      "ko": "꼬꼬! 마왕? 나한테 달걀 세 개 빚졌어!",
+      "es": "¡Clo! ¿El Hechicero? ¡Me debe tres huevos!"
+    },
+    "scenery.chicken_2": {
+      "zh_TW": "我不是在躲，我是在埋伏。咯。",
+      "en": "I am not hiding. This is an ambush. Bawk.",
+      "zh_CN": "我不是在躲，我是在埋伏。咯。",
+      "ja": "隠れてるんじゃない。待ち伏せだ。コケ。",
+      "ko": "숨은 게 아니야. 매복이야. 꼬꼬.",
+      "es": "No me escondo. Es una emboscada. Clo."
+    },
+    "scenery.snowman_1": {
+      "zh_TW": "好熱……你有看到我的鼻子嗎？",
+      "en": "So hot... Have you seen my nose?",
+      "zh_CN": "好热……你有看到我的鼻子吗？",
+      "ja": "あつい……ぼくの鼻、見なかった？",
+      "ko": "더워... 내 코 못 봤어?",
+      "es": "Qué calor... ¿Has visto mi nariz?"
+    },
+    "scenery.snowman_2": {
+      "zh_TW": "轉圈圈不會變大，我試過了。",
+      "en": "Spinning does not make me bigger. I tried.",
+      "zh_CN": "转圈圈不会变大，我试过了。",
+      "ja": "回っても大きくならない。もう試した。",
+      "ko": "돌아도 안 커지더라. 해 봤어.",
+      "es": "Girar no me hace más grande. Lo probé."
+    },
+    "scenery.gnome_1": {
+      "zh_TW": "我在站崗。站了八十年，沒人來換班。",
+      "en": "On guard. Eighty years. No one took over.",
+      "zh_CN": "我在站岗。站了八十年，没人来换班。",
+      "ja": "見張り中だ。八十年、交代が来ない。",
+      "ko": "보초 중이다. 80년째 교대가 없어.",
+      "es": "De guardia. Ochenta años. Nadie me releva."
+    },
+    "scenery.gnome_2": {
+      "zh_TW": "帽子裡有什麼？另一頂比較小的帽子。",
+      "en": "Under my hat? A smaller hat.",
+      "zh_CN": "帽子里有什么？另一顶比较小的帽子。",
+      "ja": "帽子の中？もっと小さい帽子さ。",
+      "ko": "모자 속? 더 작은 모자가 있지.",
+      "es": "¿Bajo el gorro? Un gorro más pequeño."
+    },
+    "scenery.pudding_1": {
+      "zh_TW": "請不要用湯匙看我。",
+      "en": "Please do not look at me with a spoon.",
+      "zh_CN": "请不要用汤匙看我。",
+      "ja": "スプーンを持って見ないでください。",
+      "ko": "숟가락 들고 쳐다보지 마세요.",
+      "es": "Por favor, no me mires con una cuchara."
+    },
+    "scenery.pudding_2": {
+      "zh_TW": "抖～抖～我不是怕你，我天生這樣。",
+      "en": "Wobble... I am not scared. I am built this way.",
+      "zh_CN": "抖～抖～我不是怕你，我天生这样。",
+      "ja": "ぷるぷる……怖いんじゃない。生まれつきだ。",
+      "ko": "부들부들... 무서운 게 아냐. 원래 이래.",
+      "es": "Tiemblo... No es miedo. Soy así."
+    },
+    "scenery.shy_skeleton_1": {
+      "zh_TW": "哇！嚇到我了，差點沒命……咦，我早就沒了。",
+      "en": "Eek! You nearly killed me... oh. Too late.",
+      "zh_CN": "哇！吓到我了，差点没命……咦，我早就没了。",
+      "ja": "ひゃっ！死ぬかと思った……あ、もう死んでた。",
+      "ko": "으악! 죽는 줄... 아, 이미 죽었지.",
+      "es": "¡Ay! Casi me matas... ah, ya es tarde."
+    },
+    "scenery.shy_skeleton_2": {
+      "zh_TW": "別看，我還沒穿衣服……也沒穿皮膚。",
+      "en": "Do not look, I am not dressed. No skin, even.",
+      "zh_CN": "别看，我还没穿衣服……也没穿皮肤。",
+      "ja": "見ないで、服を着てない……皮もだけど。",
+      "ko": "보지 마, 옷을 안 입었어... 피부도.",
+      "es": "No mires, no estoy vestido. Ni piel tengo."
     }
   }
 }

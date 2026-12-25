@@ -188,7 +188,7 @@ Metal monsters (tiny HP, huge EXP: a reward, not a step of strength) and bosses 
 | 141 | 4 | [Hardy hand](../../DQReference/monsters/hardy_hand.json) | メタルハンド | 369 | 320 | 42 | 394 | 901 | 255 | 3200 | 18 | Metal | Temple of Trials  metal |
 | 163 | 5 | [Grand Dragon](../../DQReference/monsters/grand_dragon.json) | グランドラゴーン | 5246 | 33866 | 888 | 888 | 818 | 619 | 0 | 39373 | Dragon | Temple of Trials  no EXP |
 
-## 4. Our tower's monsters, in the order met (98)
+## 4. Our tower's monsters, in the order met (104)
 
 Their numbers now (assets/data/enemies.json, written by `tools/balance/apply_dq3_curve.py`). "DQ3 place": the two DQ3 rows (sections 1 and 2) its numbers lie between. "Lv": the hero's level when first met in the smooth run of the design player (普通 Average; docs/gameplay/balance/expected_run.html).
 
@@ -220,75 +220,81 @@ Their numbers now (assets/data/enemies.json, written by `tools/balance/apply_dq3
 | 24 | 冰晶熊 Glacibear (`glacibear`) | boss | F08 | Robbin' 'Oodlum (first fight) / Kylla | 182 | 60 | 82 | 1058 | 11 | 10 |
 | 25 | 荊棘野豬 Thorn Boar (`thorn_boar`) | normal | F09 | Shell slime / Bag o' laughs | 39 | 75 | 163 | 115 | 5 | 10 |
 | 26 | 書頁蝙蝠 Tomebat (`tomebat`) | normal | F09 | Mummy boy / Crabber dabber doo | 60 | 71 | 100 | 117 | 2 | 10 |
-| 27 | 星辰梟法師 Astrowl (`astrowl`) | boss | F09 | RobbinOod (first battle) / Robbin' 'Oodlum (second fight) | 510 | 68 | 64 | 2228 | 44 | 10 |
-| 28 | 角甲蟲 Horn Beetle (`horn_beetle`) | normal | F10 | Grillerpillar / Jackanape | 70 | 66 | 94 | 143 | 2 | 11 |
-| 29 | 夜影貓 Murkitten (`murkitten`) | normal | F10 | Lump wizard / Mummy | 70 | 71 | 99 | 185 | 2 | 11 |
-| 30 | 荊幕騎士 Thornveil Knight (`thornveil`) | boss | F10 | RobbinOod (first battle) / Robbin' 'Oodlum (second fight) | 429 | 74 | 83 | 1926 | 39 | 11 |
-| 31 | 森林盜賊 Forest Bandit (`bandit`) | normal | F11 | Overtoad / Seaslime | 68 | 76 | 96 | 150 | 2 | 12 |
-| 32 | 狗頭人斥候 Kobold Scout (`kobold`) | normal | F12 | Seaslime / Mushroom mage | 74 | 75 | 141 | 219 | 2 | 12 |
-| 33 | 赤洞蝙蝠 Red Cave Bat (`red_bat`) | normal | F13 | Hell niño / Man o' War | 65 | 99 | 141 | 296 | 2 | 13 |
-| 34 | 蝠群之母 The Bat Matron (`bat_matron`) | boss | F14 | Ripper of the Rift / Phantasm | 751 | 69 | 123 | 8296 | 41 | 13 |
-| 35 | 岩殼蟹 Rock Crab (`rock_crab`) | normal | F15 | Rumble bee / Lump mage | 80 | 79 | 146 | 300 | 2 | 15 |
-| 36 | 石巨人 Stone Golem (`golem`) | boss | F15 | Ripper of the Rift / Phantasm | 641 | 93 | 135 | 5498 | 27 | 15 |
-| 37 | 咒鬚術士 Hexwhisker (`hexwhisker`) | boss | F15 | Ripper of the Rift / Phantasm | 641 | 93 | 135 | 5498 | 27 | 16 |
-| 38 | 鼴鼠礦工 Mole Miner (`mole_miner`) | normal | F16 | Rottenweiler / Catula | 90 | 92 | 131 | 257 | 2 | 16 |
-| 39 | 寶石史萊姆 Gem Slime (`gem_slime`) | normal | F17 | Dread admiral / Merman | 85 | 97 | 139 | 341 | 2 | 16 |
-| 40 | 水晶蜘蛛 Crystal Spider (`crystal_spider`) | normal | F18 | Antguzzler / Ram raider | 94 | 96 | 137 | 311 | 2 | 17 |
-| 41 | 石鱗蜥蜴 Stone Lizard (`stone_lizard`) | normal | F19 | Crone / Chimaera | 83 | 112 | 168 | 330 | 2 | 18 |
-| 42 | 洞穴巨魔 Cave Troll (`cave_troll`) | normal | F20 | Cureslime / Beakon | 95 | 113 | 161 | 314 | 3 | 18 |
-| 43 | 碎岩巨鬼 Cragmaul (`cragmaul`) | boss | F20 | Phantasm / Madvlad | 305 | 111 | 196 | 1243 | 8 | 18 |
-| 44 | 墓穴巨鼠 Grave Rat (`grave_rat`) | normal | F22 | Lump shaman / Hoodie | 99 | 100 | 160 | 402 | 4 | 20 |
-| 45 | 骷髏兵 Skeleton Soldier (`skeleton`) | normal | F22 | Handsome crab / Imp | 92 | 116 | 251 | 525 | 4 | 20 |
-| 46 | 螢光蠕蟲 Glow Worm (`glow_worm`) | normal | F23 | Weaken beakon / Walking corpse | 109 | 107 | 171 | 417 | 3 | 20 |
-| 47 | 殭屍 Zombie (`zombie`) | normal | F24 | Walking corpse / Belisha beakon | 98 | 117 | 181 | 605 | 4 | 20 |
-| 48 | 木乃伊 Mummy (`mummy`) | normal | F25 | Vladiator / Infernal armour | 96 | 126 | 237 | 516 | 3 | 20 |
-| 49 | 貪寶獸 Hoardmaw (`hoardmaw`) | boss | F25 | Chiromancer / Orochi (first fight) | 940 | 102 | 224 | 4960 | 230 | 20 |
-| 50 | 骸骨弓手 Bone Archer (`bone_archer`) | normal | F26 | Garuda / Whackanape | 117 | 109 | 167 | 370 | 3 | 21 |
-| 51 | 食屍鬼 Ghoul (`ghoul`) | normal | F27 | Mermainiac / Rampage | 110 | 123 | 168 | 524 | 3 | 21 |
-| 52 | 骸骨學者 The Skeleton Scholar (`skeleton_scholar_boss`) | boss | F28 | Chiromancer / Orochi (first fight) | 1839 | 93 | 198 | 14744 | 57 | 21 |
-| 53 | 幽魂少女 Ghost Maiden (`ghost_maiden`) | normal | F29 | Crone ranger / Shadow | 115 | 108 | 217 | 655 | 3 | 22 |
-| 54 | 怨靈 Wraith (`wraith`) | normal | F29 | Goodybag / Battering ram | 102 | 152 | 295 | 95 | 17 | 22 |
-| 55 | 吸血蝙蝠 Vampire Bat (`vampire_bat`) | normal | F30 | Heedoo voodoo / Toxic zombie | 141 | 124 | 167 | 514 | 4 | 22 |
-| 56 | 神殿守衛 The Sanctum Warden (`sanctum_warden`) | boss | F30 | Orochi II / Garboyle | 3248 | 97 | 0 | 60804 | 569 | 22 |
-| 57 | 暗影刺客 Shadow Assassin (`shadow_assassin`) | normal | F31 | Ursa minor / Lethal armour | 138 | 128 | 183 | 711 | 4 | 25 |
-| 58 | 報喪女妖 Banshee (`banshee`) | normal | F32 | Minidemon / Muddy hand | 125 | 153 | 227 | 655 | 3 | 25 |
-| 59 | 骷髏騎士 Skull Knight (`skull_knight`) | normal | F33 | Hades' condor / Ethereal serpent | 161 | 119 | 169 | 770 | 6 | 26 |
-| 60 | 巫師王沃卡司 Vorkath, the Sorcerer King (`vorkath_king`) | boss | F33 | Orochi II / Garboyle | 3725 | 118 | 198 | 67234 | 653 | 26 |
-| 61 | 巫妖學徒 Lich Apprentice (`lich`) | normal | F34 | Ethereal serpent / Skeleton swordsman | 141 | 163 | 182 | 1098 | 4 | 27 |
-| 62 | 怨靈詩班 The Wraith Choir (`wraith_choir`) | boss | F35 | Orochi II / Garboyle | 3958 | 114 | 240 | 71894 | 715 | 27 |
-| 63 | 火蜥蜴 Fire Salamander (`salamander`) | normal | F36 | Freezing fog / Wyrtle | 155 | 121 | 343 | 757 | 5 | 28 |
-| 64 | 熔岩史萊姆 Magma Slime (`magma_slime`) | normal | F37 | Silhouette / Magmalice | 175 | 141 | 204 | 752 | 2 | 28 |
-| 65 | 火焰小鬼 Fire Imp (`fire_imp`) | normal | F38 | Cannibox / Elysium bird | 165 | 145 | 212 | 1236 | 7 | 28 |
-| 66 | 餘燼狼 Ember Wolf (`ember_wolf`) | normal | F39 | Hocus chimaera / King squid | 191 | 135 | 205 | 629 | 9 | 29 |
-| 67 | 熔岩魔像 Lava Golem (`lava_golem`) | normal | F40 | Smackanape / Hoodlum | 182 | 147 | 190 | 574 | 4 | 29 |
-| 68 | 火焰精靈 Flame Spirit (`flame_spirit`) | normal | F41 | Leger-de-man / Voodoogooder | 167 | 174 | 232 | 1061 | 5 | 29 |
-| 69 | 雙生巨像 The Twin Golem (`twin_golem`) | boss | F42 | Orochi II / Garboyle | 4894 | 145 | 300 | 90899 | 985 | 30 |
-| 70 | 灰燼甲蟲 Cinder Beetle (`cinder_beetle`) | normal | F43 | Heavy hood / Ursa major | 188 | 174 | 245 | 1115 | 7 | 31 |
-| 71 | 小惡魔 Imp (`demon`) | normal | F43 | Firn fiend / Wyrtoise | 232 | 148 | 296 | 955 | 5 | 31 |
-| 72 | 灰燼怨靈 Ash Wraith (`ash_wraith`) | normal | F44 | Infanticore / Boreal serpent | 187 | 218 | 280 | 1318 | 6 | 31 |
-| 73 | 雛鳳凰 Phoenix Chick (`phoenix_chick`) | normal | F45 | Armful / Umbra | 206 | 202 | 273 | 1203 | 5 | 32 |
-| 74 | 火焰飛龍 Fire Drake (`fire_drake`) | normal | F46 | Umbra / Hocus-poker | 208 | 196 | 312 | 2324 | 6 | 32 |
-| 75 | 礦石魔像 Ore Golem (`ore_golem`) | normal | F47 | Flying flayer / Troobloovoodoo | 232 | 218 | 309 | 2259 | 4 | 32 |
-| 76 | 石像鬼 Gargoyle (`gargoyle`) | normal | F48 | Soaring scourger / Ghoul | 253 | 242 | 277 | 2007 | 5 | 33 |
-| 77 | 叛徒隊長 The Traitor Captain (`traitor_captain`) | boss | F49 | Boss troll (pretender to the throne) / Ashdemon | 4317 | 205 | 298 | 54162 | 625 | 33 |
-| 78 | 冰史萊姆 Ice Slime (`ice_slime`) | normal | F50 | Squidzilla / Manticore | 256 | 230 | 297 | 2460 | 11 | 34 |
-| 79 | 霜狼 Frost Wolf (`frost_wolf`) | normal | F51 | Ursa mega / Mimic | 309 | 200 | 307 | 2190 | 6 | 34 |
-| 80 | 企鵝騎士 Penguin Knight (`penguin_knight`) | normal | F52 | Living statue / Merking | 303 | 247 | 294 | 2058 | 5 | 35 |
-| 81 | 霜之妖精 Frost Fairy (`frost_fairy`) | normal | F53 | Troll / Skelegon | 371 | 227 | 254 | 1468 | 5 | 35 |
-| 82 | 雪怪 Yeti (`yeti`) | normal | F54 | Hydra / Rockbomb | 388 | 207 | 323 | 2428 | 3 | 36 |
-| 83 | 冰魔像 Ice Golem (`ice_golem`) | normal | F55 | Infernal serpent / Green dragon | 318 | 273 | 348 | 3042 | 11 | 36 |
-| 84 | 鐘樓守衛 The Bell Warden (`bell_warden`) | boss | F56 | Ashdemon / Soul of Baramos (first fight) | 1242 | 277 | 352 | 4676 | 37 | 37 |
-| 85 | 暴雪貓頭鷹 Blizzard Owl (`blizzard_owl`) | normal | F57 | Gold digger / Franticore | 337 | 284 | 376 | 792 | 364 | 37 |
-| 86 | 冰之怨靈 Ice Wraith (`ice_wraith`) | normal | F58 | Franticore / Great troll | 398 | 278 | 311 | 3286 | 7 | 37 |
-| 87 | 冰晶巨蛇 Crystal Serpent (`crystal_serpent`) | normal | F59 | One-man army / King crab | 337 | 299 | 726 | 3188 | 8 | 37 |
-| 88 | 小長毛象 Mammoth Calf (`mammoth`) | normal | F60 | Stone guardian / Tentacular | 679 | 275 | 330 | 3690 | 47 | 38 |
-| 89 | 黑暗法師 Dark Mage (`dark_mage`) | normal | F61 | Dragon zombie / Abracadabrer | 605 | 307 | 439 | 3314 | 7 | 39 |
-| 90 | 奇美拉 Chimera (`chimera`) | normal | F62 | Phoenix / Grievous bodily arm | 637 | 323 | 570 | 3887 | 11 | 40 |
-| 91 | 心魔・青霄 Qingxiao, the Inner Demon (`inner_qingxiao`) | boss | F63 | Soul of Baramos (second fight) / King Hydra | 5948 | 284 | 361 | 102668 | 0 | 40 |
-| 92 | 黑暗騎士 Dark Knight (`dark_knight`) | normal | F64 | Golden gloom / Iron knight | 794 | 395 | 625 | 5208 | 14 | 41 |
-| 93 | 惡魔守衛 Demon Guard (`demon_guard`) | normal | F65 | Terror troll / Great keeper | 1261 | 330 | 564 | 4855 | 10 | 43 |
-| 94 | 牛頭人 Minotaur (`minotaur`) | normal | F66 | Ursa argentum / Baramonster | 1184 | 395 | 549 | 4541 | 21 | 44 |
-| 95 | 地獄犬 Hellhound (`hellhound`) | normal | F67 | Blue dragon / Artcicore | 1312 | 453 | 502 | 6976 | 23 | 45 |
-| 96 | 鐵甲食人魔 Armored Ogre (`armored_ogre`) | normal | F68 | Dread dragon / Steely statue | 1710 | 447 | 596 | 7261 | 29 | 46 |
-| 97 | 惡魔將軍 Demon General (`demon_general`) | normal | F69 | Steely statue / Pandora's box | 3600 | 482 | 712 | 10320 | 294 | 46 |
-| 98 | Vorkath 沃卡司 Vorkath (`demonlord_vorkath`) | boss | F70 | Xenlon | 22700 | 311 | 381 | 41204 | 1 | 47 |
+| 27 | 蒙面竊賊貓 Masked Cutpurse (`masked_cutpurse`) | boss | F09 | RobbinOod (first battle) / Robbin' 'Oodlum (second fight) | 240 | 82 | 110 | 702 | 108 | 10 |
+| 28 | 星辰梟法師 Astrowl (`astrowl`) | boss | F09 | RobbinOod (first battle) / Robbin' 'Oodlum (second fight) | 510 | 68 | 64 | 2228 | 44 | 11 |
+| 29 | 角甲蟲 Horn Beetle (`horn_beetle`) | normal | F10 | Grillerpillar / Jackanape | 70 | 66 | 94 | 143 | 2 | 11 |
+| 30 | 夜影貓 Murkitten (`murkitten`) | normal | F10 | Lump wizard / Mummy | 70 | 71 | 99 | 185 | 2 | 11 |
+| 31 | 荊幕騎士 Thornveil Knight (`thornveil`) | boss | F10 | RobbinOod (first battle) / Robbin' 'Oodlum (second fight) | 429 | 74 | 83 | 1926 | 39 | 12 |
+| 32 | 森林盜賊 Forest Bandit (`bandit`) | normal | F11 | Overtoad / Seaslime | 68 | 76 | 96 | 150 | 2 | 12 |
+| 33 | 沙帷先知 Dune Seer (`dune_seer`) | boss | F11 | RobbinOod (first battle) / Robbin' 'Oodlum (second fight) | 280 | 76 | 103 | 858 | 132 | 12 |
+| 34 | 狗頭人斥候 Kobold Scout (`kobold`) | normal | F12 | Seaslime / Mushroom mage | 74 | 75 | 141 | 219 | 2 | 13 |
+| 35 | 赤洞蝙蝠 Red Cave Bat (`red_bat`) | normal | F13 | Hell niño / Man o' War | 65 | 99 | 141 | 296 | 2 | 13 |
+| 36 | 蝠群之母 The Bat Matron (`bat_matron`) | boss | F14 | Ripper of the Rift / Phantasm | 751 | 69 | 123 | 8296 | 41 | 13 |
+| 37 | 岩殼蟹 Rock Crab (`rock_crab`) | normal | F15 | Rumble bee / Lump mage | 80 | 79 | 146 | 300 | 2 | 15 |
+| 38 | 石巨人 Stone Golem (`golem`) | boss | F15 | Ripper of the Rift / Phantasm | 641 | 93 | 135 | 5498 | 27 | 15 |
+| 39 | 咒鬚術士 Hexwhisker (`hexwhisker`) | boss | F15 | Ripper of the Rift / Phantasm | 641 | 93 | 135 | 5498 | 27 | 16 |
+| 40 | 鼴鼠礦工 Mole Miner (`mole_miner`) | normal | F16 | Rottenweiler / Catula | 90 | 92 | 131 | 257 | 2 | 16 |
+| 41 | 夜之幻影騎士 Night Mirage (`night_mirage`) | boss | F16 | Ripper of the Rift / Phantasm | 360 | 106 | 144 | 1542 | 192 | 16 |
+| 42 | 寶石史萊姆 Gem Slime (`gem_slime`) | normal | F17 | Dread admiral / Merman | 85 | 97 | 139 | 341 | 2 | 17 |
+| 43 | 水晶蜘蛛 Crystal Spider (`crystal_spider`) | normal | F18 | Antguzzler / Ram raider | 94 | 96 | 137 | 311 | 2 | 17 |
+| 44 | 石鱗蜥蜴 Stone Lizard (`stone_lizard`) | normal | F19 | Crone / Chimaera | 83 | 112 | 168 | 330 | 2 | 18 |
+| 45 | 千牙供奉獸 Tithemaw (`tithemaw`) | boss | F19 | Phantasm / Madvlad | 376 | 110 | 151 | 1866 | 228 | 18 |
+| 46 | 洞穴巨魔 Cave Troll (`cave_troll`) | normal | F20 | Cureslime / Beakon | 95 | 113 | 161 | 314 | 3 | 18 |
+| 47 | 碎岩巨鬼 Cragmaul (`cragmaul`) | boss | F20 | Phantasm / Madvlad | 305 | 111 | 196 | 1243 | 8 | 19 |
+| 48 | 墓穴巨鼠 Grave Rat (`grave_rat`) | normal | F22 | Lump shaman / Hoodie | 198 | 100 | 160 | 402 | 4 | 20 |
+| 49 | 骷髏兵 Skeleton Soldier (`skeleton`) | normal | F22 | Handsome crab / Imp | 184 | 116 | 251 | 525 | 4 | 20 |
+| 50 | 螢光蠕蟲 Glow Worm (`glow_worm`) | normal | F23 | Weaken beakon / Walking corpse | 218 | 107 | 171 | 417 | 3 | 20 |
+| 51 | 殭屍 Zombie (`zombie`) | normal | F24 | Walking corpse / Belisha beakon | 196 | 117 | 181 | 605 | 4 | 20 |
+| 52 | 鏽顎守門者 Rustjaw Warden (`rustjaw_warden`) | boss | F24 | Phantasm / Madvlad | 436 | 123 | 188 | 2502 | 288 | 20 |
+| 53 | 木乃伊 Mummy (`mummy`) | normal | F25 | Vladiator / Infernal armour | 192 | 126 | 237 | 516 | 3 | 21 |
+| 54 | 貪寶獸 Hoardmaw (`hoardmaw`) | boss | F25 | Chiromancer / Orochi (first fight) | 940 | 102 | 224 | 4960 | 230 | 21 |
+| 55 | 骸骨弓手 Bone Archer (`bone_archer`) | normal | F26 | Garuda / Whackanape | 234 | 109 | 167 | 370 | 3 | 21 |
+| 56 | 食屍鬼 Ghoul (`ghoul`) | normal | F27 | Mermainiac / Rampage | 220 | 123 | 168 | 524 | 3 | 21 |
+| 57 | 骸骨學者 The Skeleton Scholar (`skeleton_scholar_boss`) | boss | F28 | Chiromancer / Orochi (first fight) | 1839 | 93 | 198 | 14744 | 57 | 21 |
+| 58 | 幽魂少女 Ghost Maiden (`ghost_maiden`) | normal | F29 | Crone ranger / Shadow | 230 | 108 | 217 | 655 | 3 | 22 |
+| 59 | 怨靈 Wraith (`wraith`) | normal | F29 | Goodybag / Battering ram | 204 | 152 | 295 | 95 | 17 | 22 |
+| 60 | 吸血蝙蝠 Vampire Bat (`vampire_bat`) | normal | F30 | Heedoo voodoo / Toxic zombie | 141 | 124 | 167 | 514 | 4 | 22 |
+| 61 | 神殿守衛 The Sanctum Warden (`sanctum_warden`) | boss | F30 | Orochi II / Garboyle | 3248 | 97 | 0 | 60804 | 569 | 23 |
+| 62 | 暗影刺客 Shadow Assassin (`shadow_assassin`) | normal | F31 | Ursa minor / Lethal armour | 276 | 128 | 183 | 711 | 4 | 25 |
+| 63 | 篡位巨鎚王 Usurper Maul (`usurper_maul`) | boss | F31 | Orochi II / Garboyle | 552 | 147 | 201 | 4266 | 372 | 25 |
+| 64 | 報喪女妖 Banshee (`banshee`) | normal | F32 | Minidemon / Muddy hand | 250 | 153 | 227 | 655 | 3 | 26 |
+| 65 | 骷髏騎士 Skull Knight (`skull_knight`) | normal | F33 | Hades' condor / Ethereal serpent | 322 | 119 | 169 | 770 | 6 | 26 |
+| 66 | 巫師王沃卡司 Vorkath, the Sorcerer King (`vorkath_king`) | boss | F33 | Orochi II / Garboyle | 3725 | 118 | 198 | 67234 | 653 | 26 |
+| 67 | 巫妖學徒 Lich Apprentice (`lich`) | normal | F34 | Ethereal serpent / Skeleton swordsman | 282 | 163 | 182 | 1098 | 4 | 27 |
+| 68 | 怨靈詩班 The Wraith Choir (`wraith_choir`) | boss | F35 | Orochi II / Garboyle | 3958 | 114 | 240 | 71894 | 715 | 27 |
+| 69 | 火蜥蜴 Fire Salamander (`salamander`) | normal | F36 | Freezing fog / Wyrtle | 310 | 121 | 343 | 757 | 5 | 28 |
+| 70 | 熔岩史萊姆 Magma Slime (`magma_slime`) | normal | F37 | Silhouette / Magmalice | 350 | 141 | 204 | 752 | 2 | 28 |
+| 71 | 火焰小鬼 Fire Imp (`fire_imp`) | normal | F38 | Cannibox / Elysium bird | 330 | 145 | 212 | 1236 | 7 | 28 |
+| 72 | 餘燼狼 Ember Wolf (`ember_wolf`) | normal | F39 | Hocus chimaera / King squid | 382 | 135 | 205 | 629 | 9 | 29 |
+| 73 | 熔岩魔像 Lava Golem (`lava_golem`) | normal | F40 | Smackanape / Hoodlum | 364 | 147 | 190 | 574 | 4 | 29 |
+| 74 | 火焰精靈 Flame Spirit (`flame_spirit`) | normal | F41 | Leger-de-man / Voodoogooder | 334 | 174 | 232 | 1061 | 5 | 30 |
+| 75 | 雙生巨像 The Twin Golem (`twin_golem`) | boss | F42 | Orochi II / Garboyle | 4894 | 145 | 300 | 90899 | 985 | 30 |
+| 76 | 灰燼甲蟲 Cinder Beetle (`cinder_beetle`) | normal | F43 | Heavy hood / Ursa major | 376 | 174 | 245 | 1115 | 7 | 31 |
+| 77 | 小惡魔 Imp (`demon`) | normal | F43 | Firn fiend / Wyrtoise | 464 | 148 | 296 | 955 | 5 | 31 |
+| 78 | 灰燼怨靈 Ash Wraith (`ash_wraith`) | normal | F44 | Infanticore / Boreal serpent | 374 | 218 | 280 | 1318 | 6 | 32 |
+| 79 | 雛鳳凰 Phoenix Chick (`phoenix_chick`) | normal | F45 | Armful / Umbra | 412 | 202 | 273 | 1203 | 5 | 32 |
+| 80 | 火焰飛龍 Fire Drake (`fire_drake`) | normal | F46 | Umbra / Hocus-poker | 416 | 196 | 312 | 2324 | 6 | 32 |
+| 81 | 礦石魔像 Ore Golem (`ore_golem`) | normal | F47 | Flying flayer / Troobloovoodoo | 464 | 218 | 309 | 2259 | 4 | 32 |
+| 82 | 石像鬼 Gargoyle (`gargoyle`) | normal | F48 | Soaring scourger / Ghoul | 506 | 242 | 277 | 2007 | 5 | 33 |
+| 83 | 叛徒隊長 The Traitor Captain (`traitor_captain`) | boss | F49 | Boss troll (pretender to the throne) / Ashdemon | 4317 | 205 | 298 | 54162 | 625 | 33 |
+| 84 | 冰史萊姆 Ice Slime (`ice_slime`) | normal | F50 | Squidzilla / Manticore | 512 | 230 | 297 | 2460 | 11 | 34 |
+| 85 | 霜狼 Frost Wolf (`frost_wolf`) | normal | F51 | Ursa mega / Mimic | 618 | 200 | 307 | 2190 | 6 | 34 |
+| 86 | 企鵝騎士 Penguin Knight (`penguin_knight`) | normal | F52 | Living statue / Merking | 606 | 247 | 294 | 2058 | 5 | 35 |
+| 87 | 霜之妖精 Frost Fairy (`frost_fairy`) | normal | F53 | Troll / Skelegon | 742 | 227 | 254 | 1468 | 5 | 35 |
+| 88 | 雪怪 Yeti (`yeti`) | normal | F54 | Hydra / Rockbomb | 776 | 207 | 323 | 2428 | 3 | 36 |
+| 89 | 冰魔像 Ice Golem (`ice_golem`) | normal | F55 | Infernal serpent / Green dragon | 636 | 273 | 348 | 3042 | 11 | 36 |
+| 90 | 鐘樓守衛 The Bell Warden (`bell_warden`) | boss | F56 | Ashdemon / Soul of Baramos (first fight) | 1242 | 277 | 352 | 4676 | 37 | 37 |
+| 91 | 暴雪貓頭鷹 Blizzard Owl (`blizzard_owl`) | normal | F57 | Gold digger / Franticore | 674 | 284 | 376 | 792 | 364 | 37 |
+| 92 | 冰之怨靈 Ice Wraith (`ice_wraith`) | normal | F58 | Franticore / Great troll | 796 | 278 | 311 | 3286 | 7 | 37 |
+| 93 | 冰晶巨蛇 Crystal Serpent (`crystal_serpent`) | normal | F59 | One-man army / King crab | 674 | 299 | 726 | 3188 | 8 | 38 |
+| 94 | 小長毛象 Mammoth Calf (`mammoth`) | normal | F60 | Stone guardian / Tentacular | 1358 | 275 | 330 | 3690 | 47 | 38 |
+| 95 | 黑暗法師 Dark Mage (`dark_mage`) | normal | F61 | Dragon zombie / Abracadabrer | 1210 | 307 | 439 | 3314 | 7 | 39 |
+| 96 | 奇美拉 Chimera (`chimera`) | normal | F62 | Phoenix / Grievous bodily arm | 1274 | 323 | 570 | 3887 | 11 | 40 |
+| 97 | 心魔・青霄 Qingxiao, the Inner Demon (`inner_qingxiao`) | boss | F63 | Soul of Baramos (second fight) / King Hydra | 5948 | 284 | 361 | 102668 | 0 | 40 |
+| 98 | 黑暗騎士 Dark Knight (`dark_knight`) | normal | F64 | Golden gloom / Iron knight | 1588 | 395 | 625 | 5208 | 14 | 41 |
+| 99 | 惡魔守衛 Demon Guard (`demon_guard`) | normal | F65 | Terror troll / Great keeper | 2522 | 330 | 564 | 4855 | 10 | 43 |
+| 100 | 牛頭人 Minotaur (`minotaur`) | normal | F66 | Ursa argentum / Baramonster | 2368 | 395 | 549 | 4541 | 21 | 44 |
+| 101 | 地獄犬 Hellhound (`hellhound`) | normal | F67 | Blue dragon / Artcicore | 2624 | 453 | 502 | 6976 | 23 | 45 |
+| 102 | 鐵甲食人魔 Armored Ogre (`armored_ogre`) | normal | F68 | Dread dragon / Steely statue | 3420 | 447 | 596 | 7261 | 29 | 46 |
+| 103 | 惡魔將軍 Demon General (`demon_general`) | normal | F69 | Steely statue / Pandora's box | 7200 | 482 | 712 | 10320 | 294 | 46 |
+| 104 | Vorkath 沃卡司 Vorkath (`demonlord_vorkath`) | boss | F70 | Xenlon | 22700 | 311 | 381 | 41204 | 1 | 47 |

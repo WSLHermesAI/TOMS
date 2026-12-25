@@ -111,13 +111,17 @@ private:
         std::shared_ptr<sModel> m_spModel;
         std::shared_ptr<gltf::cPose> m_spPose;   // a "node" prop: its own pose, only that node shown
         glm::mat4 m_mat4Place{1.0f};
+        bool m_bNoFog = false, m_bAfloat = false;   // the sea and what is on it: seen through the fog; it goes up and down
+        std::vector<std::vector<glm::mat4>> m_vPlaces;   // a scattered kit: each node's places, all of them (f_ClearOfEye)
     };
+    struct sFlow { std::shared_ptr<sModel> m_spModel; size_t m_nMaterial = 0; glm::vec2 m_v2Speed{0.0f}; };   // a liquid: its picture moves
     // What the worker thread makes (no GPU): everything but the uploads.
     struct sLoaded {
         std::string m_strRowKey, m_strError;
         std::map<std::string, std::shared_ptr<sModel>> m_mapModels;
         std::shared_ptr<sModel> m_spGround, m_spShadow;
         std::vector<sProp> m_vProps;
+        std::vector<sFlow> m_vFlows;
         float m_fSpriteGlow = 0.6f;
         bool m_bSky = false, m_bSkyCached = false;
         gltf::sEnvironment m_oEnv;
@@ -129,8 +133,15 @@ private:
         int m_iWallNode = -1, m_iTopNode = -1;
     };
     static std::shared_ptr<sLoaded> f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir);
+    static bool f_LoadSpecialProp(const nlohmann::json& l_jP, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP);   // a scattered kit, the sea
+    static std::shared_ptr<sModel> f_ModelOf(const std::string& l_strGlb, const std::string& l_strDir, std::string& l_strError);
+    static void f_AddFlow(const std::shared_ptr<sModel>& l_spM, const sLiquid& l_oL, std::vector<sFlow>& l_vFlows);
+    void f_MoveLiquids(float l_fDtSeconds);
+    void f_ClearOfEye(sProp& l_oP);   // a small thing right before the camera is not drawn (first person, over a wall)
     bool f_Upload(sLoaded& l_oL, std::string& l_strError);
 
+    std::vector<sFlow> m_vFlows;
+    float m_fFlowTime = 0.0f;                   // seconds this stage has been drawn
     cGltfRenderer m_oRenderer;
     bool m_bInit = false, m_bReady = false;
     std::string m_strRowKey;                    // the stage on the GPU

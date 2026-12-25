@@ -40,6 +40,7 @@
 class cGame;
 struct sEntity;
 class cMapFloor;
+namespace toms { struct sBoxLook; }
 
 namespace map_detail {   // map_objects.cpp: the looks and the builder (friends of Game)
 class cRenderLook;
@@ -109,6 +110,7 @@ public:
     virtual int f_TieX() const;
     virtual void f_Render(const sMapView& l_oV);              // its status's look, in the sorted pass
     virtual void f_RenderUnderlay(const sMapView& l_oV) { (void)l_oV; }   // before the sorted pass (a door opening)
+    virtual bool f_BoxLook(toms::sBoxLook& l_oOut) const { (void)l_oOut; return false; }   // true: it stands in a 3D treasure box (docs/gameplay/44 §4)
     bool f_Drawn() const { return m_bDrawn; }             // its look was drawn in the last frame (a scene test's "drawn")
     void f_ClearDrawn() { m_bDrawn = false; }
 
@@ -150,6 +152,9 @@ class cItemObject : public cMapObject {
     TOMS_OBJECT(ItemObject)
 public:
     using cMapObject::cMapObject;
+    bool f_BoxLook(toms::sBoxLook& l_oOut) const override;
+    void f_Update(int l_iDtMs) override;
+    void f_Render(const sMapView& l_oV) override;   // in a box: the item leaps out of it as it opens, peeks out as the hero comes near
     eTouch f_OnTouch(int l_iX, int l_iY) override;
 };
 
@@ -199,6 +204,8 @@ class cChestObject : public cMapObject {
 public:
     using cMapObject::cMapObject;
     void f_Render(const sMapView& l_oV) override;
+    void f_Update(int l_iDtMs) override;
+    bool f_BoxLook(toms::sBoxLook& l_oOut) const override;
     bool f_BumpBeforeStep(int l_iX, int l_iY) override;
 };
 

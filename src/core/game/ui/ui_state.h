@@ -48,6 +48,7 @@ struct sUiTitle {
     bool m_bConfirmOpen = false;
     std::string m_strConfirmQuestion, m_strConfirmBody, m_strYesLabel, m_strNoLabel;
     bool m_bConfirmYes = true;           // which answer the keyboard cursor is on
+    bool m_bConfirmTall = false;   // its two answers one under the other
 };
 
 struct sUiHud {

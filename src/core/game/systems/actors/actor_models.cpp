@@ -27,6 +27,7 @@ cActorModels::Model cActorModels::f_Get(const std::string& l_strPath) {
     sFile& l_oF = m_mapFiles[l_strPath];
     if (l_oF.m_spModel || l_oF.m_bFailed) return l_oF.m_spModel;
     if (!l_oF.m_oComing.valid()) {
+        if (!f_Here(l_strPath)) { l_oF.m_bFailed = true; return nullptr; }   // (the web: tried again when files arrive, f_RetryFailed)
         const std::string l_strFile = m_fnResolve ? m_fnResolve(l_strPath) : l_strPath;
 #if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
         l_oF.m_oComing = std::async(std::launch::deferred, &cActorModels::f_Read, l_strFile);   // (no threads there: read now)

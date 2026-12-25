@@ -1,6 +1,7 @@
 // gltf_environment.cpp -- see gltf_environment.h.
 #include "gltf_environment.h"
 
+#include "image_decode.h"
 #include "vfs.h"
 
 #include <stb_image.h>
@@ -119,6 +120,22 @@ glm::vec3 f_EvalSH(const glm::vec3 l_arrSh[9], const glm::vec3& l_v3N) {
 
 bool f_LoadEquirectFromMemory(const void* l_pData, size_t l_nSize, sEquirect& l_oOut, std::string* l_pError) {
     int l_iW = 0, l_iH = 0, l_iN = 0;
+    if (toms::f_IsWebp(l_pData, l_nSize)) {   // the web's small download has the skies as WebP (docs/engine/32 §7)
+        unsigned char* l_pPx = toms::f_DecodeImageRgba(l_pData, l_nSize, &l_iW, &l_iH);
+        if (!l_pPx || l_iW < 8 || l_iH < 4) {
+            if (l_pError) *l_pError = l_pPx ? "the picture is too small" : toms::f_ImageError();
+            toms::f_ImageFree(l_pPx);
+            return false;
+        }
+        float l_arrLinear[256];
+        for (int l_iI = 0; l_iI < 256; l_iI++) l_arrLinear[l_iI] = std::pow((float)l_iI / 255.0f, 2.2f);   // as stbi_loadf
+        l_oOut.m_iWidth = l_iW;
+        l_oOut.m_iHeight = l_iH;
+        l_oOut.m_vRgb.resize((size_t)l_iW * l_iH * 3);
+        for (size_t l_nI = 0; l_nI < l_oOut.m_vRgb.size(); l_nI++) l_oOut.m_vRgb[l_nI] = l_arrLinear[l_pPx[l_nI / 3 * 4 + l_nI % 3]];
+        toms::f_ImageFree(l_pPx);
+        return true;
+    }
     float* l_pPx = stbi_loadf_from_memory((const stbi_uc*)l_pData, (int)l_nSize, &l_iW, &l_iH, &l_iN, 3);
     if (!l_pPx) {
         if (l_pError) *l_pError = std::string("not a picture stb_image can read (") + stbi_failure_reason() + ")";

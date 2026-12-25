@@ -49,10 +49,10 @@ struct sMenuState {
     int m_iInGameLangConfirmIdx = 0;
     bool m_bInGameLangConfirmYes = true;
     bool m_bInGameConfirmIsStyle = false;   // that dialog is about an art style (idx = style index)
-    bool m_bInGameConfirmIsFormat = false;  // that dialog is about the download format (idx = f_DownloadFormats() index)
+    bool m_bInGameConfirmIsQuality = false;  // that dialog is about the download quality (idx = f_DownloadQualities() index)
     bool m_bInGameConfirmIsGiveUp = false;  // that dialog is "give up the climb?" (docs/gameplay/30 §5)
     // Fullscreen lives on the host: whether it can, whether it is on, the player's request (System tab); and the
-    // relaunch a new download format asks for (f_TakeRelaunchRequest).
+    // relaunch a new download quality asks for (f_TakeRelaunchRequest).
     bool m_bFullscreenAvailable = false, m_bFullscreenOn = false, m_bFullscreenRequest = false;
     bool m_bRelaunchRequest = false;
 };

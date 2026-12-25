@@ -30,6 +30,11 @@ void cGame::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     if (m_oWalk.m_bWalk3DOn && m_oMiniMap.f_Press(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
     int l_iTx, l_iTy;
     if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) return;
+    if (int l_iFx = 0, l_iFy = 0; m_oWalkView.f_NookFront(l_iTx, l_iTy, l_iFx, l_iFy)) {   // a nook: to the tile before it, then into it
+        if (l_iFx == m_oPl.m_iX && l_iFy == m_oPl.m_iY) { f_CancelWalk(); m_oFloorRules.f_MovePlayer(l_iTx - l_iFx, l_iTy - l_iFy); return; }
+        l_iTx = l_iFx;
+        l_iTy = l_iFy;
+    }
     if (l_iTx == m_oPl.m_iX && l_iTy == m_oPl.m_iY) { f_CancelWalk(); m_oFloorRules.f_Interact(); }
     else f_WalkTo(l_iTx, l_iTy);
 }
@@ -50,6 +55,10 @@ std::vector<toms::cSubscription> cGame::f_AnswerFloor() {
     l_vS.push_back(m_oBus.f_Listen<toms::sDialogueAsked>([this](const toms::sDialogueAsked& l_oE) { m_oStory.f_StartDialogue(l_oE.m_strNpc); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sStairsAsked>([this](const toms::sStairsAsked& l_oE) { f_RequestStageTransition(l_oE.m_strTo, l_oE.m_bUp); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sHeroStepped>([this](const toms::sHeroStepped&) { m_oProgress.f_StepMp(); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sWallBumped>([this](const toms::sWallBumped& l_oE) {   // a nook's figure has a word (docs/gameplay/44)
+        const std::string l_strLine = m_oWalkView.f_BumpNook(l_oE.m_iX, l_oE.m_iY);
+        if (!l_strLine.empty()) m_oStory.f_PushNotification(m_oLocale.f_Tr(l_strLine));
+    }));
     l_vS.push_back(m_oBus.f_Listen<toms::sFightPayAsked>([this](const toms::sFightPayAsked& l_oE) { if (l_oE.m_pPaid) *l_oE.m_pPaid = m_oStory.f_PayFight(); }));
     return l_vS;
 }
@@ -78,6 +87,7 @@ std::vector<toms::cSubscription> cGame::f_AnswerGame() {
     std::vector<toms::cSubscription> l_vS;
     l_vS.push_back(m_oBus.f_Listen<toms::sSaveAsked>([this](const toms::sSaveAsked&) { m_oUi.f_SaveCurrentRun(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sFlushSaveAsked>([this](const toms::sFlushSaveAsked&) { f_FlushSave(); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sTownCloseAsked>([this](const toms::sTownCloseAsked&) { m_oTown.f_SetOpen(false); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sTitleAsked>([this](const toms::sTitleAsked&) { m_oUi.f_ReturnToTitle(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sStagePathAsked>([this](const toms::sStagePathAsked& l_oE) { if (l_oE.m_pPath) *l_oE.m_pPath = f_StagePathFor(l_oE.m_strId); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sArtStyleAsked>([this](const toms::sArtStyleAsked&) { f_RefreshArtStyle(); }));

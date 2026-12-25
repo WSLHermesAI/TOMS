@@ -92,7 +92,7 @@ bool f_WindowRequests(sApp& l_oApp) {
         const bool l_bFsOn = EM_ASM_INT({ return document.fullscreenElement || document.webkitFullscreenElement ? 1 : 0; }) != 0;
         l_pGame->f_SetFullscreenState(true, l_bFsOn);
         if (l_pGame->f_TakeFullscreenRequest()) EM_ASM({ if (window.tomsToggleFullscreen) window.tomsToggleFullscreen(); });
-        // Settings > Download format (docs/engine/26 §4.6): the settings and the run are written; once IndexedDB has
+        // Settings > Download quality (docs/engine/32 §7): the settings and the run are written; once IndexedDB has
         // them, the page loads again and downloads in the new format
         if (l_pGame->f_TakeRelaunchRequest()) EM_ASM({ if (Module.__tomsRelaunch) Module.__tomsRelaunch(); else location.reload(); });
 #elif defined(__ANDROID__)
@@ -102,7 +102,7 @@ bool f_WindowRequests(sApp& l_oApp) {
         const bool l_bFsOn = (SDL_GetWindowFlags(l_oApp.m_pWindow) & SDL_WINDOW_FULLSCREEN) != 0;
         l_pGame->f_SetFullscreenState(true, l_bFsOn);
         if (l_pGame->f_TakeFullscreenRequest()) SDL_SetWindowFullscreen(l_oApp.m_pWindow, !l_bFsOn);
-        // Settings > Download format, only offered with --stream-test: the desktop cannot reload itself, so it ends;
+        // Settings > Download quality, only offered with --stream-test: the desktop cannot reload itself, so it ends;
         // the next run starts with the saved format (docs/engine/26 §4.6)
         if (l_pGame->f_TakeRelaunchRequest()) {
             std::fprintf(stderr, "[download] relaunch asked: the desktop run ends (start it again for the new format)\n");

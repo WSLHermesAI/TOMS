@@ -67,6 +67,7 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 | `look/<name>` | `stage3d/looks/<name>/` and its row in `stage3d.json` | the floor whose look it is |
 | `foe/<enemy>` | its entry in `enemies.json`, its look in `looks.json` (following `base`), its 3D fighter in `actors3d.json` ([29](29_3D_HERO.md) §8) | a floor with that monster on it, its battle |
 | `gear/<item>` | its entry in `items.json` (a weapon's battle clips), the 3D hero who holds it (`actors3d.json`: battle and walking) | the weapon the hero wears; another one put on is asked for at once, in the background |
+| `town` | `town.json` (its models, its sky, the looks of its ground), its 3D people (`town_people.json`, `actors3d.json`) | the 3D town is opened (§4.7) |
 
 A part is followed through what its files name: a `resources.json` key or a path, an `.anim`'s or `.particle`'s
 `atlases`, an `.atlas`'s pages (served as `.webp`), a `.glb`'s images. **A downloadable file no part reaches stays in the
@@ -151,36 +152,18 @@ camera and the fog ([gameplay 29](../gameplay/29_FIRST_PERSON_VIEW.md) §2).
 **Clear** button; "清除存檔 1 的資料？" asks with **No** chosen; **Yes** deletes the slot and its backup ("已清除存檔 1").
 For saves an old version left broken (Q155c). Q / E or Tab move between the three tabs.
 
-### 4.6 Settings > Download format (the owner, 2026-11-30)
+### 4.6 Settings > Download quality (2026-12-25; before: Download format, 2026-11-30)
 
-The web's Settings pages, **in the game and on the title** (the owner: not only in the game), have a **Download format** section: **WebP (default)**, **ASTC 8×8** (the smallest download,
-lower quality), **ASTC 6×6** (better quality). Choosing another one asks "改用 ASTC 6×6 下載圖片？ 遊戲會儲存並重新啟動…"
-(Yes / No); Yes saves it (`settings.json` `downloadFormat`), writes the run, waits for IndexedDB, and reloads the page,
-which then downloads the atlas pages in that format. Only the downloaded pages change; the core's pages (the map's
-atlas, `fx`) stay WebP.
+The web asks for a quality before the first download, and Settings (in the game and on the title) changes it: **High quality** or **Small files**. The device's own formats, WebP or ASTC, are chosen by the
+game. How the files are packed, what each quality holds and how the cache keeps both: [32](32_SMALLER_DOWNLOADS.md) §6–7. In short: `web_files.json` `"variants"` names each file's copy,
+`cDownloads::f_SetQuality` swaps it into what a part needs, and `vfs.h`'s redirect reads the copy where the game asks for the file. The core's pages (the map's atlas, `fx`) stay as they are.
 
-| 17 downloadable pages | Download (built) | In GPU memory |
-|---|---:|---:|
-| WebP q90 | 3.49 MB | unpacked to RGBA8: 4 bytes a pixel |
-| ASTC 6×6 | 3.58 MB | 3.56 bits a pixel (~9× less) |
-| ASTC 8×8 | 2.02 MB | 2 bits a pixel (16× less) |
+### 4.7 The 3D town (the owner, 2026-12-24)
 
-- **The copies:** `tools/web/file_plan.py --texturec` makes each downloadable page as ASTC with bgfx's `texturec`
-  (the desktop build makes it; the web build finds it, `cmake/TomsPrerequisites.cmake`), about 5 s a page the first time,
-  kept in `web_pack/astc/`. Each is packed as `<page>.astc6x6.ktxz`: `TOMSZ1`, the KTX's size, the KTX zlib-compressed:
-  an atlas's empty blocks shrink to almost nothing, which is why ASTC's download is close to WebP's (a server does not
-  gzip `.ktx` by itself). `web_files.json` lists them under `"variants"`; the parts still name the WebP page.
-- **In the game:** `Downloads::f_SetFormat` (from the saved setting) swaps each page for its copy in what a part needs,
-  and `vfs.h`'s redirect reads the copy where the game asks for the page's `.png`. `TextureRes` unpacks it (stb_image's
-  zlib) and hands the KTX to the GPU as it is (`IRenderer::f_LoadTextureFile`, bgfx). The cache drops the pages of the
-  other formats at the next start.
-- **Where ASTC works:** the GPU must take ASTC itself (WebGL2 `WEBGL_compressed_texture_astc`): iPhone, iPad, Android,
-  Apple Silicon Macs. **A format the device cannot use is not shown** (the owner, 2026-11-30); with WebP alone left (most
-  Windows PCs) the whole Download format section is hidden, and a saved ASTC is used as WebP. The rows show only where the
-  game downloads (the web), and only when the build made the copies.
-- **Tested on Windows** with bgfx unpacking ASTC on the CPU (allowed only under `--stream-test`): `stream.format_switch`
-  (choose ASTC 6×6, Yes: saved, relaunch asked) and `stream.astc_battle` (a battle with the pages as ASTC 6×6, drawn).
-  On a phone the GPU's own ASTC: not tried yet.
+- The Town button shows on the web too. **Nothing of the town is downloaded before it is first pressed**: then the download box shows (25 files, 6.8 MB
+  for a new player), and the town opens. The browser keeps the files for the next time.
+- Its wait is its own (`cFileGate::f_GateTown`): a floor still on its way does not hold the town up. "Back" returns to the main screen.
+- `cTownView` asks for its stage only when every file is here, because the host does not try a stage again that failed.
 
 ## 5. What was built
 
@@ -192,7 +175,7 @@ atlas, `fx`) stay WebP.
 | **D4** ✓ | the gate on every floor change and battle, the frozen game, the next floor ahead, the reload after | `src/core/game/core/game_downloads.cpp`, `game_assets.cpp` (`f_LoadStage` → `f_LoadStageNow` + `f_GateOn`), `game_combat.cpp` |
 | **D5** ✓ | the box (`overlay.rml`), `debug.json`, the F-keys behind its switches, the Save / Load Debug tab; their text in 6 languages | `assets/media/ui/`, `assets/data/`, `game_player_menu.cpp`, `game_session.cpp` |
 | **D6** ✓ | the tests (§6) and this document | |
-| **D8** ✓ | Settings > Download format: WebP / ASTC 8×8 / ASTC 6×6, the relaunch (§4.6) | `file_plan.py --texturec`, `downloads.*`, `resource_types.cpp`, `bgfx_renderer.cpp`, `game_downloads.cpp`, `game_store.cpp`, `game_ui.cpp`, `main_sdl.cpp` |
+| **D8** ✓ | Settings > Download format, since 2026-12-25 Download quality (§4.6) | `file_plan.py --texturec`, `downloads.*`, `resource_types.cpp`, `bgfx_renderer.cpp`, `game_downloads.cpp`, `game_store.cpp`, `game_ui.cpp`, `main_sdl.cpp` |
 | **D7** | later, a task of its own: the `.wasm` smaller, and a progress bar in the page while it loads (Q157b) | |
 
 **A new monster, weapon or floor look needs nothing:** the tool finds its files through the data. A new kind of file,
@@ -220,11 +203,14 @@ desktop reads them). A file read before it was asked for fails the run (exit 4).
 | `stream.walk_3d` | floor F01 in 3D: its look, the walk, its monsters, the weapon; the next floor ahead |
 | `stream.battle_3d` | a battle on the 3D stage |
 | `stream.battle_boss` | a boss's introduction: its sounds and effects |
+| `stream.town` | the main screen, the town opened, its files downloaded, the walk to the village house (§4.7) |
 | `stream.download_box` | stops while the floor's files are on their way: `test-run/stream/download_box/download_box.png` shows the box |
-| `stream.format_switch` | Settings > Download format: Down to ASTC 6×6, Yes: the format is saved and a relaunch asked (§4.6) |
-| `stream.astc_battle` | a battle with the pages downloaded as ASTC 6×6, unpacked and drawn (bgfx unpacks ASTC on Windows) |
-| `stream.format_hidden` | a device without ASTC (`--stream-astc=off`): Settings shows no Download format section |
-| `stream.title_format` | the title's Settings: Down to ASTC 6×6, Yes: saved and a relaunch asked |
+| `stream.format_switch` | Settings > Download quality: Down to the small files, Yes: saved and a relaunch asked (§4.6) |
+| `stream.astc_battle` | a battle in the small files with ASTC, unpacked and drawn (bgfx unpacks ASTC on Windows) |
+| `stream.small_battle` | the same battle, its pictures as WebP |
+| `stream.format_hidden` | a device without ASTC (`--stream-astc=off`): the same two qualities |
+| `stream.title_format` | the title's Settings: Down to the small files, Yes: saved and a relaunch asked |
+| `stream.first_quality` | New Game with no quality chosen: the question, then the game starts in the small files |
 
 ### 6.3 Web
 

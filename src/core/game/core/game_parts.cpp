@@ -52,7 +52,7 @@ std::unique_ptr<toms::cStorySystem> sGameParts::f_MakeStory() {
 }
 
 std::unique_ptr<toms::cFileGate> sGameParts::f_MakeFileGate() {
-    return std::make_unique<toms::cFileGate>(toms::cFileGate::sData{m_oData, m_oTitle, m_pDownloads, m_oSettings, m_pRen, m_bEmulatedFormats, m_oMenuState, m_oGate, m_oOverlays, m_oArt, m_oGear, m_oSt, m_upRes, m_oBattle, m_oCast, m_oBView, m_oTravel, m_oLocale, m_oAudio, m_oBus});
+    return std::make_unique<toms::cFileGate>(toms::cFileGate::sData{m_oData, m_oTitle, m_pDownloads, m_oSettings, m_pRen, m_bPhone, m_oMenuState, m_oGate, m_oOverlays, m_oArt, m_oGear, m_oSt, m_upRes, m_oBattle, m_oCast, m_oBView, m_oTravel, m_oLocale, m_oAudio, m_oBus});
 }
 
 std::unique_ptr<toms::cGameUi> sGameParts::f_MakeUi() {

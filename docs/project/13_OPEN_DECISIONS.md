@@ -16,22 +16,38 @@ decided the rest at the owner's word. Here are only the few left. The detail is 
 
 ## 1. Left open on purpose
 
-Q22 and Q25 need an account and perhaps money, so they wait until downloads are started. Only you can answer Q177. You wrote that the rest of Q31 is
+Q25 needs an account and perhaps money, so it waits until extra content is started (the owner, 2026-12-25: still pending, with Q31 and Q216). You wrote that the rest of Q31 is
 decided once the story tower is finished.
 
 | Question | Default | Yours | Answer | Where |
 |---|---|---|---|---|
 | **Q31 Loot grind:** its own mode, or the tower below its last floor? Can it play itself? | Not built; waits for you | its own mode from the hub, auto-battle on/off | a new mode, no story, only a lot of monsters in the tower; higher, the monsters grow stronger. (12-18) It opens and can be picked once the story tower is finished; the rest is decided later | [14](../gameplay/14_WEAPON_PLAY_AND_LOOT.md) §5 |
-| **Q22 Test scenarios:** where are they shared (cloud bucket, Google Drive, own server)? | Not built; waits for you | a cloud bucket (R2) |  | [09](../gameplay/09_DOWNLOADS_AND_DLC.md) §7 |
 | **Q25 DLC:** our storage or the stores' DLC? Paid or free? | Not built; waits for you | our storage, free first |  | [09](../gameplay/09_DOWNLOADS_AND_DLC.md) §7 |
-| **Q177 The rest of the reference:** the text stops at Step 1 (evasion). Send steps 2–5 and the UI part? | §9.3 holds what came | send them |  | [32](../gameplay/32_CARDS_SKILLS_AND_UNLOCKS.md) §9.3 |
+| **Q273 Web download:** Brotli, unpacked by our page? | Not built | Not now | Later (2026-12-25) | [32](../engine/32_SMALLER_DOWNLOADS.md) §2B |
 
 ## 2. You wanted to test these first
 
 | Question | Default (what the game does now) | Yours | Answer | Where |
 |---|---|---|---|---|
 | **Q216 Chest floors without a boss:** F40, F45, F50, F55, F60 and F65 have no boss (no "bossTier"). Whose defeat reveals their chest? | its strongest monster by HP (that one copy on the map: golem, demon, ice slime, yeti, mammoth, demon guard) | Keep it, until those floors get their bosses | (12-18) fine for now; you will test it and decide later | [14](../gameplay/14_WEAPON_PLAY_AND_LOOT.md) §5 |
-| **Q222 Fights above F20 are mostly one hit:** with every weapon hit ×0.45 (`damageFormula.weaponScale`), auto-play to F35 still ends most fights above F20 in one hero attack (the hero's ATK grows faster than monster HP). Change it? | as it is | Test it first; if it is too easy, give the monsters above F20 more HP (a factor per floor band) rather than lowering weaponScale again (that made F15 deadly) | (12-20) you will test it later | [34](../gameplay/34_AUTO_PLAY_AND_BALANCE.md) |
+
+## 2b. The modern town (2026-12-25)
+
+| Question | Default | Yours | Answer | Where |
+|---|---|---|---|---|
+| **Q283 The price of a building's upgrade:** what does the player pay? | Not built | Gold and monster drops (slime gel, bat wings, ...). They are only sold or asked for today, so the smith's ore is left for weapons |  | [39](../gameplay/39_TOWN_3D.md) §9.4 |
+| **Q284 The buildings' bonuses:** the six proposed? How strong? | Not built | The six, small: together about 10 % help at the highest level, measured by auto-play |  | [39](../gameplay/39_TOWN_3D.md) §9.4 |
+| **Q285 What is built first:** the picture or the upgrades? | Nothing starts | The picture, V1 to V3; then you judge one finished corner |  | [39](../gameplay/39_TOWN_3D.md) §9.5 |
+
+## 2c. The modern battle (2026-12-25)
+
+| Question | Default | Yours | Answer | Where |
+|---|---|---|---|---|
+| **Q286 The modern battle: when?** The town comes first (Q281) | It waits for the town | Steps 0 and 1 now (a hit as one moment, then one fight as the example; no new renderer); glow after the town's V1; the rest after V3 |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
+| **Q287 How many battle places?** | One | Seven for F01–F35 first; lava, desert and ice later |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
+| **Q288 Which bosses first** get their own introduction, attack and second phase? | None | The eight of §7.3; the others get names and entrances only |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
+| **Q289 A quick skill (1 charge):** may it leave out the 1.7 s introduction? | No: every skill has it | Yes, or a fight becomes slow |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
+| **Q290 New sounds:** by formula as today, or recorded CC0 sounds? | By formula | Recorded CC0 for hits and monsters, formulas for magic and buttons |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
 
 ## 3. Not questions, but waiting for you
 

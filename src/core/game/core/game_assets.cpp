@@ -207,6 +207,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         m_oStory.f_ActivateHubLocation(l_strPlace, [this, l_strId](nlohmann::json& l_jTalk) { m_oTown.f_Dress(l_jTalk, l_strId); });   // (their gift or request first)
     });
     m_oTown.f_SetItems([this](const std::string& l_strItem) { return (int)std::count(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strItem); }, [this](const std::string& l_strItem) { return m_oItems.f_Name(l_strItem, m_oLocale); });
+    m_oWalkView.f_SetModelFiles([this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
     m_oFloorRules.f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)
@@ -560,7 +561,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
     // otherwise a monster the player already beat or an item they already picked up would come
     // back the next time this floor loads, contradicting the "cleared floors stay cleared"
     // decision. Doors are intentionally not covered (see entityStatus_'s declaration in game.h).
-    // A door opened earlier stays open (openDoor): its tile is floor and its "door:" entry no longer blocks.
+    // A door opened earlier stays open (openDoor): its tile is floor and its toms::key_prefix::g_pszDoor entry no longer blocks.
     f_MigrateStatusKeys();
     for (int l_iY = 0; l_iY < (int)m_oSt.m_vTiles.size(); ++l_iY)
         for (int l_iX = 0; l_iX < (int)m_oSt.m_vTiles[l_iY].size(); ++l_iX) {
@@ -568,7 +569,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
             if ((l_cC == 'y' || l_cC == 'b' || l_cC == 'r') &&
                 toms::f_GetEntityStatus(m_mapEntityStatus, m_oFloorRules.f_StatusKeyAt(l_iX, l_iY)) == toms::eEntityStatus::Opened) {
                 m_oSt.m_vTiles[l_iY][l_iX] = '.';
-                for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind("door:", 0) == 0) l_oE.m_bConsumed = true;
+                for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) l_oE.m_bConsumed = true;
             }
         }
     for (auto& l_oE : m_oSt.m_vEntities) {

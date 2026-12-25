@@ -7,6 +7,7 @@
 #include "field_keys.h"
 #include "file_gate_state.h"
 #include "floor_rules.h"
+#include "floor_scenery.h"
 #include "fp_pad.h"
 #include "game_art.h"
 #include "game_content.h"
@@ -126,6 +127,7 @@ void toms::cWalkView3D::f_LoadStage3DView() {
     });
     m_oFpPad.f_SetOnTurn([this](int l_iQuarters) { f_FpRotate(l_iQuarters); });   // a turn arrow: a quarter
     l_fnHeights(l_fnObj(l_jFp, toms::field::g_pszHeights), m_oS3.m_mapFpHeights);
+    m_upScenery->f_Load(l_fnObj(l_jJ, toms::field::g_pszScenery));   // (docs/gameplay/44)
     m_oS3.m_strDefaultLook = l_jJ.value(toms::field::g_pszDefaultLook, std::string("castle"));
     const nlohmann::json l_jLooks = l_fnObj(l_jJ, toms::field::g_pszLooks);
     for (auto l_oIt = l_jLooks.begin(); l_oIt != l_jLooks.end(); ++l_oIt) {
@@ -155,15 +157,19 @@ const nlohmann::json& toms::cWalkView3D::f_Walk3DStage() const {
     if (l_strFor == m_oWalk.m_strWalk3DStageFor) return m_oWalk.m_jWalk3DStage;
     const auto l_itLook = m_oS3.m_mapLooks.find(l_strLook);
     nlohmann::json l_jRow = l_itLook != m_oS3.m_mapLooks.end() ? l_itLook->second : nlohmann::json::object();
-    nlohmann::json l_jWalls = nlohmann::json::array();
-    for (int l_iY = 0; l_iY < m_oSt.m_iHeight; l_iY++) l_jWalls.push_back(l_strWalls.substr((size_t)(l_iY * m_oSt.m_iWidth), (size_t)m_oSt.m_iWidth));
+    std::vector<std::string> l_vWalls;
+    for (int l_iY = 0; l_iY < m_oSt.m_iHeight; l_iY++) l_vWalls.push_back(l_strWalls.substr((size_t)(l_iY * m_oSt.m_iWidth), (size_t)m_oSt.m_iWidth));
     // the floor as a prop: its walls cast the sun's shadows (a "ground" casts none)
     const float l_fWallH = f_Walk3DWallHeight();
-    nlohmann::json l_jFloor = {{toms::field::g_pszWalls, l_jWalls}, {toms::field::g_pszLook, l_strLook}, {toms::field::g_pszWallHeight, l_fWallH},
+    nlohmann::json l_jFloor = {{toms::field::g_pszWalls, l_vWalls}, {toms::field::g_pszLook, l_strLook}, {toms::field::g_pszWallHeight, l_fWallH},
                                {toms::field::g_pszGroundRepeat, m_oS3.m_fGroundRepeat}, {toms::field::g_pszStairShade, m_oS3.m_fStairShade}};
     if (m_oSt.m_bSmoothWalls) l_jFloor[toms::field::g_pszWallStyle] = toms::wall_style::g_pszSmooth;   // (docs/gameplay/38 §2)
     else if (m_oS3.m_bInstancedWalls) l_jFloor[toms::field::g_pszInstancedWalls] = true;   // (docs/gameplay/24 §8.2)
+    nlohmann::json l_jScenery = nlohmann::json::array();   // its pools and steps go into the floor, its small things and the sea beside it
+    f_BuildScenery(l_vWalls, l_strLook);
+    m_upScenery->f_AddToRow(l_jFloor, l_jScenery);
     l_jRow[toms::field::g_pszProps] = nlohmann::json::array({{{toms::field::g_pszFloor, l_jFloor}, {toms::field::g_pszAt, {0, 0, 0}}}});
+    for (nlohmann::json& l_jP : l_jScenery) l_jRow[toms::field::g_pszProps].push_back(std::move(l_jP));
     if (!m_oS3.m_strShadow.empty() && m_oS3.m_fSpriteShadow > 0.0f) l_jRow[toms::field::g_pszShadow] = m_oS3.m_strShadow;
     l_jRow[toms::field::g_pszSprites] = {{toms::field::g_pszGlow, m_oS3.m_fSpriteGlow}};
     l_jRow[toms::field::g_pszShadowBounds] = {{-1.0f, -1.2f * l_fWallH, -1.0f}, {m_oSt.m_iWidth + 1.0f, l_fWallH + 1.0f, m_oSt.m_iHeight + 1.0f}};   // (down: the stairs' pits)

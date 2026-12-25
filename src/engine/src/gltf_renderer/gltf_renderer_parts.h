@@ -109,6 +109,7 @@ struct cGltfRenderer::sImpl {
     int m_iFogW = 0, m_iFogH = 0, m_iFogVersion = -1;
     float m_fFogKind = 0.0f;
     const sFigureLook* m_pLook = nullptr;      // f_DrawFigure: how this model's materials are changed
+    bool m_bNoFog = false;                     // f_SetNoFog
     bool m_bSeeThroughPass = false;            // f_DrawSeeThrough: only the cone's pixels, blended, drawn last
     bgfx::TextureHandle m_oWhite = BGFX_INVALID_HANDLE, m_oFlatNormal = BGFX_INVALID_HANDLE;
     bool m_bReady = false;

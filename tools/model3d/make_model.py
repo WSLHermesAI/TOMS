@@ -84,7 +84,8 @@ class Workflow:
         if LAST_NODE not in self.nodes:
             sys.exit('ComfyUI\'s workflow changed (no node %d): %s' % (LAST_NODE, TEMPLATE))
 
-    def graph(self, picture, tool, resolution, seed):
+    def graph(self, picture, tool, resolution, seed, spare=False):
+        """spare: fur or moss has so much surface that baking its colours runs out of a 12 GB card's memory; baked without the dense mesh then."""
         self.trellis = tool == 'trellis'
         self.out = {}
         self.add(self.nodes[LAST_NODE])
@@ -96,6 +97,9 @@ class Workflow:
                 inputs['target_face_count'] = FULL
             elif kind == 'Trellis2UpsampleStage':
                 inputs['target_resolution'] = resolution
+            elif kind == 'BakeTextureFromVoxel' and spare:
+                inputs.pop('reference_mesh', None)
+                inputs['texture_size'] = 1024
             elif kind == 'KSampler':
                 inputs['seed'] = seed
         self.out['save'] = {'class_type': 'SaveGLB', 'inputs': {'mesh': [str(LAST_NODE), 0], 'filename_prefix': 'model3d/model'}}

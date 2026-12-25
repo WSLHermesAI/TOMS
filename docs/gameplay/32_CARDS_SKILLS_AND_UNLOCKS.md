@@ -280,7 +280,7 @@ A **Formulas** page in the battle editor ([13](13_BATTLE_EDITOR.md)), where the 
 ### 9.3 Reference: Dragon Quest's physical attack (the owner, 2026-12-08)
 
 The owner gave this as the reference for the fighters' formulas and their numbers on the screen. **The text sent stops
-at Step 1 of the pipeline** (the evasion line): steps 2–5 and the UI part are still to come (Q177).
+at Step 1 of the pipeline** (the evasion line): steps 2–5 and the UI part did not come and are no longer waited for (Q177).
 
 Dragon Quest uses a pipeline, not one equation. Every physical attack goes through five stages: **evasion check,
 critical check, linear subtraction, random variance, final multipliers.**
@@ -367,7 +367,7 @@ The owner: "please apply new formula to game". Built the same day, on Windows; *
 Both sides about halve at the start: fights take about twice as many hits, the danger stays about the same. At higher
 levels the hero's DEF counts for less (a quarter instead of all of it). **Not done yet:** the monsters' stats set for
 the new formula (the calculator, §9.2, C1); AGI making monsters miss (not asked; AGI still only shortens the wait);
-the group decay (no group skills yet, §3.1); the screen numbers of §9.4 (Q177).
+the group decay (no group skills yet, §3.1); the screen numbers of §9.4 (wait for the owner's new idea, Q177).
 
 ## 10. Data (proposal)
 
@@ -416,4 +416,4 @@ the group decay (no group skills yet, §3.1); the screen numbers of §9.4 (Q177)
 | Q174 | **The colour mark:** by level (monsters get `lv`) or by the calculator's danger (how many of its hits kill the hero)? | not built | by level, with the numbers in data | **By level, with the numbers in the data** (Claude, at the owner's word, 2026-12-24) |
 | Q175 | **The formulas' form** ([11](11_BATTLE_DATA.md) O1): decide it before C1, or let the calculator show today's and decide after? | open | the calculator first, on today's formulas; then decide | **The calculator first, on today's formulas; their form is decided after it** (Claude, at the owner's word, 2026-12-24) |
 | Q176 | **The Dragon Quest pipeline (§9.3, §9.4):** use it for both sides (dodge, crit, `ATK / 2 − DEF / 4`, spread, then the play's multipliers)? Does AGI also make monsters miss the hero? | today's `ATK − DEF` × the play | yes, as §9.4, after the calculator shows both; AGI only shortens the wait | apply it (the owner, 2026-12-08); built, §9.5 |
-| Q177 | **The rest of the reference:** the text sent stops at Step 1 (evasion). Send steps 2–5 and the UI part? | §9.3 holds what came | send them; §9.4's screen list is a placeholder until then |  |
+| Q177 | **The rest of the reference:** the text sent stops at Step 1 (evasion). Send steps 2–5 and the UI part? | §9.3 holds what came | send them; §9.4's screen list is a placeholder until then | **Closed** (the owner, 2026-12-25): they try the new gameplay first, then bring a new idea |

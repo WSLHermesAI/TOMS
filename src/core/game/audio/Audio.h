@@ -29,6 +29,8 @@ struct sAudio : public cTrackable {
     void f_StopMusic(int l_iFadeOutMs);
     const std::string& f_MusicKey() const { return m_strMusicKey; }
     bool f_MusicPlaying() const;
+    // The music whose file was not here yet (the web, still downloading it), tried again: when files have arrived.
+    void f_RetryMusic();
     void f_SetVolume(float l_fV);              // 0..1 master
     bool f_Available() const { return m_bOk; }
     // A run in the background (hidden, minimized, without focus, a scripted test) has volume 0 for everything the
@@ -52,6 +54,9 @@ private:
     std::vector<void*> m_vFadingMusic;       // tracks fading out
     float m_fMaster = 1.0f;
     bool m_bMusicWaiting = false;            // asked for while sounds were skipped: started when the skip ends
+    bool m_bMusicMissing = false;        // its file could not be read (f_RetryMusic)
+    float m_fMusicMissingVolume = 1.0f;
+    int m_iMusicMissingFadeMs = 0;
     float m_fMusicWaitingVolume = 1.0f;
     void* m_pEngine = nullptr;               // ma_engine* (opaque to avoid pulling the 4MB header into every TU)
     TOMS_OBJECT(Audio)

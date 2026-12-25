@@ -102,6 +102,7 @@ inline constexpr const char g_pszConfirmBody[]        = "confirm_body";
 inline constexpr const char g_pszConfirmOpen[]        = "confirm_open";
 inline constexpr const char g_pszConfirmQuestion[]    = "confirm_question";
 inline constexpr const char g_pszConfirmYes[]         = "confirm_yes";
+inline constexpr const char g_pszConfirmTall[]        = "confirm_tall";
 inline constexpr const char g_pszContinueHint[]       = "continue_hint";
 inline constexpr const char g_pszContinueLabel[]      = "continue_label";
 inline constexpr const char g_pszCooling[]            = "cooling";

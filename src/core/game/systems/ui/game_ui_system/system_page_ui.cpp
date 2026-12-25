@@ -126,16 +126,11 @@ void toms::cSystemPageUi::f_Settings(toms::sUiMenu& l_oM) const {
         l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGraphicsSection);
     }
     // (the gameplay test switches: System > Debug: gameplay, its window over the game: f_DrawGameplayDebug)
-    if (m_oFileGate.f_SettingsDownloadRowCount() > 0) {   // section: download format (the web, docs/engine/26 §4.6)
-        static const char* const l_arrNames[3] = {toms::SETTINGS_TEXT::g_pszDownloadWebp, toms::SETTINGS_TEXT::g_pszDownloadAstc8,
-                                                  toms::SETTINGS_TEXT::g_pszDownloadAstc6};
+    if (m_oFileGate.f_SettingsDownloadRowCount() > 0) {   // section: download quality (the web, docs/engine/32 §7)
         const size_t l_nFirst = l_oM.m_vRows.size();
-        const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();   // a format this GPU cannot use is not a row
-        for (size_t l_nR = 0; l_nR < l_vFormats.size(); l_nR++) {
-            const int l_iF = std::clamp(l_vFormats[l_nR], 0, 2);
-            l_oM.m_vRows.push_back({std::string(l_iF == m_oFileGate.f_DownloadFormatIndex() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrNames[l_iF]),
-                                    "", f_RowLit(l_nCam + 5 + toms::gfx::g_iCount + l_nR), true});
-        }
+        for (int l_iR = 0; l_iR < m_oFileGate.f_SettingsDownloadRowCount(); l_iR++)
+            l_oM.m_vRows.push_back({std::string(l_iR == m_oFileGate.f_DownloadQualityIndex() ? "[x] " : "[ ] ") + m_oFileGate.f_DownloadQualityLabel(l_iR),
+                                    "", f_RowLit(l_nCam + 5 + toms::gfx::g_iCount + (size_t)l_iR), true});
         l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadSection);
     }
 }
@@ -197,12 +192,10 @@ void toms::cSystemPageUi::f_Question(toms::sUiMenu& l_oM) const {
         l_oM.m_strConfirmQuestion = l_oL.f_Tr(toms::MENU_TEXT::g_pszGiveUp);
         l_oM.m_strConfirmBody = l_oL.f_Tr(toms::MENU_TEXT::g_pszGiveUpConfirm);
         l_oM.m_bConfirmYes = m_oMenuState.m_bInGameLangConfirmYes;
-    } else if (m_oMenuState.m_bInGameLangConfirmOpen && m_oMenuState.m_bInGameConfirmIsFormat) {   // "Download pictures as ASTC 6x6?" -- the game relaunches
-        static const char* const l_arrNames[3] = {toms::SETTINGS_TEXT::g_pszDownloadWebp, toms::SETTINGS_TEXT::g_pszDownloadAstc8,
-                                                  toms::SETTINGS_TEXT::g_pszDownloadAstc6};
+    } else if (m_oMenuState.m_bInGameLangConfirmOpen && m_oMenuState.m_bInGameConfirmIsQuality) {   // "Change the download to: Small?" -- the game relaunches
         l_oM.m_bConfirmOpen = true;
-        l_oM.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszFormat,
-                                              l_oL.f_Tr(l_arrNames[std::clamp(m_oMenuState.m_iInGameLangConfirmIdx, 0, 2)]));
+        l_oM.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszName,
+                                              m_oFileGate.f_DownloadQualityName(m_oMenuState.m_iInGameLangConfirmIdx));
         l_oM.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadRelaunch);
         l_oM.m_bConfirmYes = m_oMenuState.m_bInGameLangConfirmYes;
     } else if (m_oMenuState.m_bInGameLangConfirmOpen && m_oMenuState.m_bInGameConfirmIsStyle) {

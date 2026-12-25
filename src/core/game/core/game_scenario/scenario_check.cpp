@@ -26,6 +26,7 @@
 #include "scenario_parts.h"
 #include "stair_links.h"
 #include "title_screen.h"
+#include "downloads.h"
 
 #include <json.hpp>
 #include <glm/glm.hpp>
@@ -86,14 +87,15 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
     };
     l_fnNum("gold", m_oPl.m_iGold); l_fnNum("hp", m_oPl.m_iHp); l_fnNum("lv", m_oPl.m_iLv); l_fnNum("crystals", m_oPl.m_iCrystals); l_fnNum(toms::field::g_pszMp, m_oProgress.f_Mp());   // the MP left (docs/gameplay/33)
     l_fnNum("arenaFights", m_oArena.m_iFights); l_fnNum("arenaWins", m_oArena.m_iWins);
-    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadRows) &&   // how many Download format rows Settings shows
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadRows) &&   // how many Download quality rows Settings shows
         m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>() != m_oFileGate.f_SettingsDownloadRowCount())
-        l_oRep.f_Fail("Settings shows " + std::to_string(m_oFileGate.f_SettingsDownloadRowCount()) + " download format rows, expected " +
+        l_oRep.f_Fail("Settings shows " + std::to_string(m_oFileGate.f_SettingsDownloadRowCount()) + " download quality rows, expected " +
                  std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>()));
-    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadFormat)) {   // the saved Settings > Download format
+    if (m_pDownloads) l_fnNum(toms::field::g_pszDownloadOther, m_pDownloads->f_OtherQualityFiles());   // files of a quality not chosen
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadQuality)) {   // the saved Settings > Download quality
         const toms::sGameSettings l_oSaved = toms::f_LoadGameSettings(toms::f_SettingsPath());
-        const std::string l_strWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadFormat].get<std::string>();
-        if (l_oSaved.m_strDownloadFormat != l_strWant) l_oRep.f_Fail("the saved download format is " + l_oSaved.m_strDownloadFormat + ", expected " + l_strWant);
+        const std::string l_strWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadQuality].get<std::string>();
+        if (l_oSaved.m_strDownloadQuality != l_strWant) l_oRep.f_Fail("the saved download quality is " + l_oSaved.m_strDownloadQuality + ", expected " + l_strWant);
     }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszSlots) && m_oScenario.m_jScenarioExpect[toms::field::g_pszSlots].is_object())   // slot -> has a save
         for (const auto& [l_strSlot, l_jHas] : m_oScenario.m_jScenarioExpect[toms::field::g_pszSlots].items()) {

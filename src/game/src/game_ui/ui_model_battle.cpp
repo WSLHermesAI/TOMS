@@ -46,6 +46,7 @@ void f_RegisterCommonTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszConfirmOpen, &sUiTitle::m_bConfirmOpen);
         l_oS.RegisterMember(toms::ui::g_pszConfirmQuestion, &sUiTitle::m_strConfirmQuestion);
         l_oS.RegisterMember(toms::ui::g_pszConfirmBody, &sUiTitle::m_strConfirmBody);
+        l_oS.RegisterMember(toms::ui::g_pszConfirmTall, &sUiTitle::m_bConfirmTall);
         l_oS.RegisterMember(toms::ui::g_pszYesLabel, &sUiTitle::m_strYesLabel);
         l_oS.RegisterMember(toms::ui::g_pszNoLabel, &sUiTitle::m_strNoLabel);
         l_oS.RegisterMember(toms::ui::g_pszConfirmYes, &sUiTitle::m_bConfirmYes);

@@ -44,7 +44,7 @@ set(TOMS_UNIT_TESTS
     game/systems/story/cycle_system_test     game/systems/story/ending_system_test
     game/systems/hero/equipment_actives_test game/systems/hero/equipment_test    game/systems/tower/floor_table_test
     game/systems/dungeon/maze_maker_test   game/systems/dungeon/maze_filler_test   game/systems/dungeon/dungeon_run_test   game/systems/dungeon/wall_outline_test
-    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/actors/actor3d_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/town/town_test   game/systems/town/town_folk_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/battle/battle_commands_test   game/systems/battle/battle_shots_test   game/systems/battle/hero_approach_test   game/systems/battle/skill_picker_test   game/systems/floor/chest_book_test   game/systems/ui/announce_test   game/systems/ui/store_build_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test   game/systems/auto/run_record_test   game/systems/auto/run_states_test   game/systems/auto/run_progress_test   game/systems/auto/monster_tuner_test   game/systems/auto/replay_browser_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
+    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/ui/mini_map_test   game/systems/actors/actor3d_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/town/town_test   game/systems/town/town_folk_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/battle/battle_commands_test   game/systems/battle/battle_shots_test   game/systems/battle/hero_approach_test   game/systems/battle/skill_picker_test   game/systems/floor/chest_book_test   game/systems/floor/floor_scenery_test   game/systems/ui/announce_test   game/systems/ui/store_build_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test   game/systems/auto/run_record_test   game/systems/auto/run_states_test   game/systems/auto/run_progress_test   game/systems/auto/monster_tuner_test   game/systems/auto/replay_browser_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
     game/systems/story/story_controller_test   game/systems/story/event_files_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
@@ -293,15 +293,17 @@ if(Python3_Interpreter_FOUND)
     toms_stream_test(walk_3d          scenarios/walk_3d          120 64  1)   # a floor: its look, the walk, its monsters, the weapon
     toms_stream_test(battle_3d        scenarios/battle_3d        120 64  1)   # a battle: the fight, the foe, the 3D stage
     toms_stream_test(battle_boss      scenarios/battle_boss_intro 200 64 1)   # a boss's intro: its sounds and effects
+    toms_stream_test(town             scenarios/main_town        520 64  1)   # (more frames than its own 420: the download takes some) the 3D town, downloaded when it is opened (docs/engine/26 §4.7)
     toms_stream_test(download_box     scenarios/walk_3d          40  0.5 0)   # the box mid-download (a picture to look at)
-    # Settings > Download format (docs/engine/26 §4.6): choosing ASTC 6x6 saves it and asks to relaunch; a battle with
-    # the pages as ASTC 6x6 (bgfx unpacks ASTC on Windows: the path is tested here, the GPU's own on a phone)
+    # Settings > Download quality (docs/engine/32 §7): the small files chosen, saved, a relaunch asked for; a battle in
+    # them with ASTC (bgfx unpacks it on Windows: the path is tested here, the GPU's own on a phone) and as WebP; the same
+    # choice on the title; the question before the very first download
     toms_stream_test(format_switch    stream/format_switch       scenario 64 1)
-    toms_stream_test(astc_battle      stream/astc_battle         120 64  1 -DSETTINGS=${CMAKE_CURRENT_SOURCE_DIR}/stream/settings_astc6x6.json)
-    # a device without ASTC: no Download format rows (the owner: a format the device cannot use is not shown)
+    toms_stream_test(astc_battle      stream/astc_battle         120 64  1 -DSETTINGS=${CMAKE_CURRENT_SOURCE_DIR}/stream/settings_small.json)
+    toms_stream_test(small_battle     stream/astc_battle         120 64  1 -DSETTINGS=${CMAKE_CURRENT_SOURCE_DIR}/stream/settings_small.json -DGAME_ARGS=--stream-astc=off)
     toms_stream_test(format_hidden    stream/format_hidden       scenario 64 1 -DGAME_ARGS=--stream-astc=off)
-    # the same choice on the title's Settings page (the owner: not only in the game)
     toms_stream_test(title_format     stream/title_format        scenario 64 1)
+    toms_stream_test(first_quality    stream/first_quality       scenario 64 1)
 endif()
 
 # glTF models (docs/engine/08_GLTF.md) in tools/gltf_viewer, on the test models of tests/gltf/

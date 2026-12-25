@@ -13,6 +13,7 @@ from PIL import Image
 
 from paint_people import paint
 from make_model import ROOT
+from monster_designs import CONCEPTS as PAINTED, DESIGNS, SHAPE, STYLE
 
 CONCEPTS = ROOT / 'Build' / 'art_out' / 'monster_concepts' / 'cut'
 OUT = ROOT / 'Build' / 'art_out' / 'bosses'
@@ -56,6 +57,7 @@ LOW_POLY = {
     'mittenpip': ('frost_2', 'Its two flippers are its arms, thick, held out to the sides. The thick red knitted scarf is one smooth ring around its neck with one short wide end on its chest. Two short thick orange legs with big feet. Smooth body without snow.'),
     'bonekit': ('ghost_2', 'The kitten stands up on its two short thick hind legs like a person, its front paws are its hands, held out. The helmet stays. Without the tail. Its eyes are big, bright green, flat and solid, with a large round black pupil, no reflections.'),
 }
+LOW_POLY.update(PAINTED)
 
 # what some of them hold: a picture, and a model, of its own
 THING = ('A product picture for 3D modelling, in the same painting style, of only this one object from the picture, whole, complete and larger: %s '
@@ -70,12 +72,15 @@ THINGS = {
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('names', nargs='*', metavar='name', help=', '.join([*BOSSES, *LOW_POLY, *THINGS]))
+    p.add_argument('names', nargs='*', metavar='name', help=', '.join([*BOSSES, *LOW_POLY, *DESIGNS, *THINGS]))
     p.add_argument('--seeds', nargs='*', type=int, default=[1, 2])
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = []
     for name in a.names or [*BOSSES, *THINGS]:
+        if name in DESIGNS:   # nothing but a tiny sprite: Capling's painting gives the style, the words the rest
+            jobs += [(OUT / ('%s_%d.png' % (name, seed)), OUT / 'capling_1.png', STYLE + DESIGNS[name] + SHAPE, seed) for seed in a.seeds]
+            continue
         concept, more = BOSSES.get(name) or LOW_POLY.get(name) or THINGS[name]
         cut = CONCEPTS / (concept + '.png')
         cut = Image.open(cut if cut.is_file() else CONCEPTS.parent / cut.name).convert('RGBA')   # (one that was never cut out: with its background)

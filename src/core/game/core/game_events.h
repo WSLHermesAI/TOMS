@@ -35,6 +35,7 @@ struct sFlushSaveAsked {};
 
 // Back to the title screen.
 struct sTitleAsked {};
+struct sTownCloseAsked {};   // the 3D town, back to the main screen
 
 // A stage or floor id's file (the floor table, data/stages, data/story/floors): the game fills *m_pPath.
 struct sStagePathAsked { std::string m_strId; std::string* m_pPath = nullptr; };

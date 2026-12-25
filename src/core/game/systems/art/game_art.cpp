@@ -33,8 +33,6 @@
 
 using namespace toms::game_detail;
 
-// ---- Settings > Download format (docs/engine/26 §4.6) ----
-
 // The game's answers to talk_system's questions.
 
 // ---------- NPCs and their events (docs/gameplay/event_editor/08_NPC_DIALOGUE.md) ----------

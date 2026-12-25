@@ -33,7 +33,7 @@ public:
     using sData = sTownViewData;
     explicit cTownView(const sData& l_oD) : sTownViewData(l_oD), m_oCrowd({l_oD.m_pRen, l_oD.m_oLocale, l_oD.m_oArt, l_oD.m_oCast}) {}
 
-    // data/town.json, data/town_people.json; a model missing: no town
+    // data/town.json, data/town_people.json; a model missing and nowhere to download it from: no town
     void f_Load(const nlohmann::json& l_jFile, const nlohmann::json& l_jPeople, std::function<bool(const std::string&)> l_fnHasFile);
     void f_SetOnEnter(std::function<void(const std::string&)> l_fnFn) { m_fnOnEnter = std::move(l_fnFn); }
     void f_SetPlaceOpen(std::function<bool(const std::string&)> l_fnFn) { m_fnPlaceOpen = std::move(l_fnFn); }   // by its event; closed: its ruin stands there
@@ -42,7 +42,9 @@ public:
     void f_SetOnTalk(std::function<void(const std::string&, const std::string&)> l_fnFn) { m_fnOnTalk = std::move(l_fnFn); }
     void f_SetItems(std::function<int(const std::string&)> l_fnHeld, std::function<std::string(const std::string&)> l_fnName) { m_oCrowd.f_SetItems(std::move(l_fnHeld), std::move(l_fnName)); }
     bool f_Dress(nlohmann::json& l_jTalk, const std::string& l_strWho) { return m_oCrowd.f_Dress(l_jTalk, l_strWho); }   // their gift or request before their talk
-    bool f_Has() const { return m_oPlan.f_Loaded(); }
+    // the web (docs/engine/26 §4.7): its files are downloaded when it is first opened. here: are they all; ask: get them
+    void f_SetDownload(std::function<bool()> l_fnHere, std::function<void()> l_fnAsk) { m_fnHere = std::move(l_fnHere); m_fnAsk = std::move(l_fnAsk); }
+    bool f_Has() const { return m_oPlan.f_Loaded() && (m_bFiles || m_fnHere); }
 
     bool f_IsOpen() const { return m_bOpen; }
     void f_SetOpen(bool l_bOpen);
@@ -81,6 +83,7 @@ private:
     void f_Stop();              // the way he was sent on is dropped
     void f_Grow(bool l_bFresh); // the record read again: the town as big as its people, those come home in it
     sTownLook f_LookNow() const;
+    bool f_FilesHere() const;   // nothing of it left to download
     const nlohmann::json& f_StageNow() const;
     bool f_ToScreen(const glm::vec3& l_v3P, glm::vec2& l_v2Out) const;
 
@@ -91,6 +94,10 @@ private:
     std::function<void(const std::string&)> m_fnOnEnter;
     std::function<bool(const std::string&)> m_fnPlaceOpen;
     std::function<void(const std::string&, const std::string&)> m_fnOnTalk;
+    std::function<bool()> m_fnHere;                // the web's: null where every file is on the disk
+    std::function<void()> m_fnAsk;
+    bool m_bFiles = false;                         // every model of town.json is on the disk
+    mutable bool m_bHere = false;                  // all downloaded: they stay
     bool m_bOpen = false;
     int m_iGrownAt = -1;                           // the plan is the one of so many people (-1: none yet)
     float m_fReadIn = 0.0f;                        // seconds to the next look at the record

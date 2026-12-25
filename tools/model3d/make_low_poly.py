@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from lighten import lighten
 from make_bosses import UNIRIG
 from make_model import OUT, Workflow, answering, ask, run, start_server, upload
+from monster_designs import DESIGNS
 from paint_bosses import LOW_POLY
 from paint_bosses import OUT as PICTURES
 
@@ -31,9 +32,10 @@ def main():
     p.add_argument('--texture', type=int, default=TEXTURE)
     p.add_argument('--again', action='store_true', help='make the light copy and the skeleton anew (the full model is kept)')
     p.add_argument('--seed', type=int, default=42)
+    p.add_argument('--spare', action='store_true', help='for fur or moss that runs out of the card\'s memory (make_model.py)')
     a = p.parse_args()
 
-    def light_and_rig(name):
+    def make_light(name):
         light = OUT / ('mon_%s_%d.glb' % (name, a.triangles))
         rigged = OUT / ('mon_%s_%d_rigged.glb' % (name, a.triangles))
         if a.again or not light.is_file():
@@ -42,29 +44,33 @@ def main():
             print('%s: lighter in %.0f s' % (name, time.time() - start), flush=True)
         return name, light, rigged
 
+    def rig(name, light, rigged):   # one at a time: the graphics card
+        if rigged.is_file() and not a.again:
+            return
+        rigged.unlink(missing_ok=True)
+        start = time.time()
+        done = subprocess.run([str(UNIRIG / '.venv/Scripts/python.exe'), 'local/rig.py', str(light), str(rigged)], cwd=UNIRIG,
+                              capture_output=True, text=True, encoding='utf-8', errors='replace')
+        print('%s: %s' % (rigged.name, 'skeleton in %.0f s' % (time.time() - start) if rigged.is_file() else 'FAILED\n' + (done.stdout + done.stderr)[-1500:]), flush=True)
+
     with ThreadPoolExecutor(3) as pool:
         jobs = []
         workflow = None
-        for name in a.names or LOW_POLY:
+        for name in a.names or [*LOW_POLY, *DESIGNS]:
             full = OUT / ('mon_%s.glb' % name)
             if not full.is_file():
                 if not workflow:
                     if not answering():
                         start_server()
                     workflow = Workflow(json.loads(ask('/object_info')))
-                glb, seconds = run(workflow.graph(upload(PICTURES / (name + '_1.png')), 'trellis', 1024, a.seed))
+                glb, seconds = run(workflow.graph(upload(PICTURES / (name + '_1.png')), 'trellis', 1024, a.seed, a.spare))
                 full.write_bytes(glb)
                 print('%s: %.0f s, %.1f MB' % (full.name, seconds, len(glb) / 1e6), flush=True)
-            jobs.append(pool.submit(light_and_rig, name))
-        jobs = [j.result() for j in jobs]
-    for name, light, rigged in jobs:   # one at a time: the graphics card
-        if rigged.is_file() and not a.again:
-            continue
-        rigged.unlink(missing_ok=True)
-        start = time.time()
-        done = subprocess.run([str(UNIRIG / '.venv/Scripts/python.exe'), 'local/rig.py', str(light), str(rigged)], cwd=UNIRIG,
-                              capture_output=True, text=True, encoding='utf-8', errors='replace')
-        print('%s: %s' % (rigged.name, 'skeleton in %.0f s' % (time.time() - start) if rigged.is_file() else 'FAILED\n' + (done.stdout + done.stderr)[-1500:]), flush=True)
+            jobs.append(pool.submit(make_light, name))
+            while jobs and jobs[0].done():   # what is ready gets its skeleton between two models: each monster is finished early
+                rig(*jobs.pop(0).result())
+        for job in jobs:
+            rig(*job.result())
 
 
 if __name__ == '__main__':

@@ -135,6 +135,8 @@ public:
     // The fog's seen map (Frame's fog): one byte a tile, row by row (0 never seen .. 255 seen), w x h tiles, tile (x, y)
     // the square x..x+1, y..y+1 in world x, z. Uploaded again only when it changes (the caller's version).
     void f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion);
+    // What is drawn from here on is not in the fog (the sea round a floor, docs/gameplay/44), until it is set back.
+    void f_SetNoFog(bool l_bNoFog);
 
     // A render target's row 0 is its bottom on this backend (OpenGL, WebGL): a picture drawn into one is read upside down.
     static bool f_OriginBottomLeft();

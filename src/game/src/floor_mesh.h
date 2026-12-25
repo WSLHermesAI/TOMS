@@ -17,6 +17,8 @@
 // Or smooth walls (a stage's "view" "wallStyle": "smooth"; docs/gameplay/38_DUNGEON_TOWER.md §2): one wall along the edge
 // of the open ground in place of the blocks (wall_outline.h), merged.
 #pragma once
+#include "floor_relief.h"
+
 #include <glm/glm.hpp>
 
 #include <string>
@@ -25,9 +27,11 @@
 namespace toms::next {
 
 // walls: the map's rows, '#' = a wall, 'U' / 'D' = stairs up / down (anything else is open ground). look: the folder under stage3d/looks/.
+// relief: what makes it uneven (floor_relief.h); none: flat.
 // stairShade: the stairs' treads are the ground's texture times this (darker, so they stand out from the floor).
 std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::string& l_strLook, float l_fWallHeight = 1.0f,
-                           float l_fGroundRepeat = 2.0f, float l_fStairShade = 0.5f, bool l_bInstancedWalls = false, bool l_bSmoothWalls = false);
+                           float l_fGroundRepeat = 2.0f, float l_fStairShade = 0.5f, bool l_bInstancedWalls = false, bool l_bSmoothWalls = false,
+                           const sFloorRelief& l_oRelief = {});
 
 // The instanced model's node names
 inline constexpr const char g_pszWallNode[] = "walls";

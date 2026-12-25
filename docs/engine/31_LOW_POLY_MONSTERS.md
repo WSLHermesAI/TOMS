@@ -1,4 +1,4 @@
-# 31. Three common monsters in 3D with 800 triangles (2026-12-24)
+# 31. The common monsters in 3D with 800 triangles (2026-12-24, all of them 2026-12-25)
 
 中文：[zh_TW/31_LOW_POLY_MONSTERS.md](zh_TW/31_LOW_POLY_MONSTERS.md).
 
@@ -60,9 +60,41 @@ An NVIDIA RTX 4070, Capling's fight, 16 averages of 120 frames for each row.
 
 ## 4. Not good yet
 
-- **Colours:** in the fight they are darker than the paintings, and Capling is redder.
+- **Repaired 2026-12-24: the colours.** Step 2 changes the hues: Capling's gold came out red-orange, Mittenpip's blue came out green-blue. `match_colours.py`
+  lays the model over its painting, compares the main colours and moves the model's to the painting's. `make_actors_3d.py` runs it by itself.
+  In the fight the evening light still makes them a little darker than on paper.
+
+![The painting, the model before, the model now](models_3d/low_poly_colours.jpg)
+
 - **Lost on purpose:** Capling's leaf, Bonekit's tail and the snow on Mittenpip. Thin or loose parts come out badly at this size.
 - **All three move like the bosses.**
 - **Repaired 2026-12-24: Bonekit's crooked mouth.** Its chin hangs lower than its shoulders, so step 6 tied it to an arm, which pulled it down. `chin` in
   `make_actors_3d.py` now keeps the chin and the collar with the head.
 - **Rounding cannot add shape:** fingers and toes stay simple.
+
+## 5. All of them (2026-12-25)
+
+The owner, 2026-12-24: "make all monsters to 3D, make it's low poly and put those monsters in game". **All 117 monsters of the game now fight in 3D:** 79 common ones with 77 low-poly
+models (the Loot Runner and the Treasure Imp wear the Sprout Imp's), and the Thicketoad and 37 bosses with the high-poly models of [29](29_3D_HERO.md). On the map they are still 2D.
+
+![The 77 models](models_3d/low_poly_all.jpg)
+
+**What it took:** 160 to 360 KB a model, 18.2 MB in all before the web's packing ([32](32_SMALLER_DOWNLOADS.md) §6). About 4 minutes of the graphics card each, as in §1.
+
+**What is new against §1:**
+
+- **`monster_designs.py`: the words for each picture.** 65 monsters had only a 32-pixel sprite, so Capling's painting gives the style and the words say who stands there instead, in the
+  sprite's shape and colours. Nine were painted from their own concept art. Everybody stands on two legs with two arms, because they all play the bosses' animations.
+- **`paint_face.py`: the face from the painting.** Step 2 loses thin lines, so the painting is laid over the model's head and what looks to the front takes its colours. `match_colours.py` runs it.
+- **`list_monsters.py`: step 7 by itself.** It writes both lines of `actors3d.json`, each figure as tall as its 2D picture was. `--check` says which monsters are still 2D.
+
+**When one comes out wrong:**
+
+| What you see | What to do |
+|---|---|
+| The card runs out of memory (fur, moss) | `make_low_poly.py yeti --spare` |
+| Black or much too dark colours, or a skeleton with only wings | move its `mon_<name>*` files out of `Build/art_out/models`, then `make_low_poly.py <name> --seed 43` |
+| A belt, a chin or a trunk follows the arms | `body` or `chin` for it in `make_actors_3d.py` `MONSTERS` |
+| Spikes from a veil or long hair | change its words in `monster_designs.py` (short hair, no veil) and paint it again |
+
+**Not good yet:** all of them move alike; the backs are plainer than the fronts, because the picture shows only the front.

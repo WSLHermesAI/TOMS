@@ -3,16 +3,26 @@
 #   cmake -DGAME=<toms_game> -DPYTHON=<python> -DROOT=<repo> -DNAME=<test> -DSCENARIO=<folder> -DFRAMES=<n>
 #         -DSPEED=<MB/s> -DWORK=<scratch dir> [-DCHECK=0] [-DTEXTUREC=<exe>] [-DSETTINGS=<settings.json>] -P run_stream.cmake
 # GAME_ARGS: more toms_game options (a list). FRAMES "scenario": the scenario's own frames. TEXTUREC: the pages' ASTC copies too. SETTINGS: the save folder's
-# settings.json to start with (a saved download format).
+# settings.json to start with (a saved download quality).
 #
 # The web's downloads on Windows: tools/web/file_plan.py lays out a server folder (the PNG pages, as the desktop reads
 # them), then the game plays the scenario from the core only, "downloading" the rest from that folder (--stream-test).
 # It fails when a file was read before the file list asked for it (exit 4) or, with CHECK (the default), when the
 # scenario's scene is not showing at the end (exit 3). The last frame is kept as <WORK>/<NAME>.png.
 set(_server "${WORK}/../server")
-set(_astc "")   # the pages' ASTC copies (Settings > Download format), when texturec was built
+set(_astc "")   # the pages' ASTC copies (Settings > Download quality), when texturec was built
 if(DEFINED TEXTUREC AND EXISTS "${TEXTUREC}")
     set(_astc --texturec "${TEXTUREC}" --astc-cache "${WORK}/../astc")
+endif()
+set(_models "${WORK}/../models")   # the 3D models packed, their small copies (tools/web/pack_glb.py; kept between the tests)
+if(DEFINED TEXTUREC AND EXISTS "${TEXTUREC}")
+    execute_process(COMMAND "${PYTHON}" "${ROOT}/tools/web/pack_glb.py" "${ROOT}/assets/media" "${_models}" --texturec "${TEXTUREC}"
+                            --astc-cache "${WORK}/../astc_models"
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out TIMEOUT 600)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "stream ${NAME}: tools/web/pack_glb.py failed (${_rc})\n${_out}")
+    endif()
+    list(APPEND _astc --glb "${_models}")
 endif()
 execute_process(COMMAND "${PYTHON}" "${ROOT}/tools/web/file_plan.py" --out "${_server}" --quiet ${_astc}
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out TIMEOUT 900)
@@ -21,7 +31,7 @@ if(NOT _rc EQUAL 0)
 endif()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/save")
-if(DEFINED SETTINGS)   # a settings.json to start with (a saved download format)
+if(DEFINED SETTINGS)   # a settings.json to start with (a saved download quality)
     file(COPY_FILE "${SETTINGS}" "${WORK}/save/settings.json")
 endif()
 set(ENV{TOMS_SAVE_DIR} "${WORK}/save")

@@ -197,7 +197,7 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     bgfx::setUniform(l_oR.m_oUShadowRect, l_oR.m_arrShadowRect, m_iMaxShadowTiles);
     // The fog: off (fade 0) unless the frame has it; the seen map's texels: tile (x, y) at texel (x + 1, y + 1)
     {
-        const bool l_bFog = l_oF.m_fFogFade > 0.0f;
+        const bool l_bFog = l_oF.m_fFogFade > 0.0f && !l_oR.m_bNoFog;
         const glm::vec4 l_v4Fog(l_oF.m_v2FogCenter, l_oF.m_fFogClear, l_bFog ? std::max(l_oF.m_fFogFade, l_oF.m_fFogClear + 0.01f) : 0.0f);
         const glm::vec4 l_v4FogColor(l_oF.m_v3FogColor, l_oF.m_fFogSeenBright);
         const bool l_bSeen = bgfx::isValid(l_oR.m_oFogSeen) && l_oR.m_iFogW > 0;

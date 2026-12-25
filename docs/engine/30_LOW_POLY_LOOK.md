@@ -117,7 +117,7 @@ L1 and L2 are small and show whether the rest is worth it. The web version is bu
 |---|---|---|
 | **Smooth edges** | Clear gain everywhere: fighters, walls, plants | Settings > Graphics > Smooth edges: desktop 4x, phone 2x |
 | **Normal maps with Lighting: Simple** | Clear gain: the Thicketoad's skin gets its bumps back | All 3D fighters |
-| **Painted look** | Lifts the outline off the background, softer shadows | The Thicketoad and the bow hero only (trial) |
+| **Painted look** | Lifts the outline off the background, softer shadows | All 3D fighters (the owner, 2026-12-24); set once at `hero` and once at `boss` in `actors3d.json`. The town's people do not have it |
 | **Smoothing** on 3,000 triangles (Thicketoad) | Small but visible: rounder eyes, fingers and toes. About 2 ms more, once, when it loads | The Thicketoad |
 | **Smoothing** on 14,000 triangles (hero) | **Nothing the eye can see**, for about 8 ms more at load and 4 times the triangles | Off |
 

@@ -1,53 +1,19 @@
 // floor_mesh.cpp -- see floor_mesh.h.
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "floor_mesh.h"
+#include "floor_glb.h"
+#include "floor_relief.h"
 #include "wall_outline.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <json.hpp>
 
 #include <cstdint>
 #include <algorithm>
 #include <cmath>
-#include <cstring>
 
 namespace toms::next {
 namespace {
-
-struct sPart {
-    std::vector<glm::vec3> m_vPos, m_vNor;
-    std::vector<glm::vec4> m_vTan;
-    std::vector<glm::vec2> m_vUv;
-    std::vector<uint32_t> m_vIdx;
-
-    // Four corners round a quad facing `normal` (turned so its triangles face it: glTF fronts are counter-clockwise).
-    void f_Quad(glm::vec3 l_arrP[4], const glm::vec3& l_v3N, const glm::vec3& l_v3T, glm::vec2 l_arrUv[4]) {
-        if (glm::dot(glm::cross(l_arrP[1] - l_arrP[0], l_arrP[2] - l_arrP[0]), l_v3N) < 0.0f) {
-            std::swap(l_arrP[1], l_arrP[3]);
-            std::swap(l_arrUv[1], l_arrUv[3]);
-        }
-        const uint32_t l_uBase = (uint32_t)m_vPos.size();
-        for (int l_iI = 0; l_iI < 4; l_iI++) {
-            m_vPos.push_back(l_arrP[l_iI]);
-            m_vNor.push_back(l_v3N);
-            m_vTan.push_back(glm::vec4(l_v3T, 1.0f));
-            m_vUv.push_back(l_arrUv[l_iI]);
-        }
-        for (uint32_t l_uI : {0u, 1u, 2u, 0u, 2u, 3u}) m_vIdx.push_back(l_uBase + l_uI);
-    }
-    uint32_t f_Point(const glm::vec3& l_v3P, const glm::vec3& l_v3N, const glm::vec3& l_v3T, const glm::vec2& l_v2Uv) {
-        m_vPos.push_back(l_v3P);
-        m_vNor.push_back(l_v3N);
-        m_vTan.push_back(glm::vec4(l_v3T, 1.0f));
-        m_vUv.push_back(l_v2Uv);
-        return (uint32_t)m_vPos.size() - 1;
-    }
-    void f_Triangle(uint32_t l_uA, uint32_t l_uB, uint32_t l_uC, const glm::vec3& l_v3Facing) {
-        if (glm::dot(glm::cross(m_vPos[l_uB] - m_vPos[l_uA], m_vPos[l_uC] - m_vPos[l_uA]), l_v3Facing) < 0.0f) std::swap(l_uB, l_uC);
-        for (uint32_t l_uI : {l_uA, l_uB, l_uC}) m_vIdx.push_back(l_uI);
-    }
-};
 
 // The smooth walls' tops are dark: seen from a corner they would be taken for ground (a wall whose face looks away)
 constexpr float g_fSmoothTopShade = 0.4f;
@@ -111,7 +77,7 @@ std::vector<sWallPiece> f_FloorWallPieces(const std::vector<std::string>& l_vWal
 }
 
 std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::string& l_strLook, float l_fWallHeight, float l_fGroundRepeat,
-                           float l_fStairShade, bool l_bInstancedWalls, bool l_bSmoothWalls) {
+                           float l_fStairShade, bool l_bInstancedWalls, bool l_bSmoothWalls, const sFloorRelief& l_oRelief) {
     const int l_iH = (int)l_vWalls.size();
     int l_iW = 0;
     for (const std::string& l_strRow : l_vWalls) l_iW = std::max(l_iW, (int)l_strRow.size());
@@ -129,7 +95,9 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
     };
     // the ground: a square a cell, but not under the walls nor where stairs go down (their pit)
     (void)l_fW; (void)l_fD;
-    for (int l_iZ = 0; l_iZ < l_iH; l_iZ++)
+    sPart l_oLiquid, l_oTallTop;   // an uneven floor's pools and its taller walls' tops (floor_relief.h)
+    if (l_oRelief.m_bOn) f_AddRelief(l_vWalls, l_oRelief, l_fWh, l_fR, l_bSmoothWalls, {l_oGround, *l_pStairSide, l_oTallTop, l_oLiquid});
+    for (int l_iZ = 0; l_iZ < l_iH && !l_oRelief.m_bOn; l_iZ++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++) {
             const char l_cC = l_fnCell(l_iX, l_iZ);
             if (l_cC == 'D') continue;
@@ -250,85 +218,22 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
             }
         }
 
-    // ---- the glTF: one buffer, a primitive per part, the look's textures by file ----
-    std::string l_strBin;
     // merged: one mesh (node "floor"); instanced: the walls' face and top each their own mesh and node (their instances)
-    nlohmann::json l_arrPrims[3] = {nlohmann::json::array(), nlohmann::json::array(), nlohmann::json::array()};
-    nlohmann::json l_jViews = nlohmann::json::array(), l_jAcc = nlohmann::json::array(),
-                   l_jMats = nlohmann::json::array(), l_jImages = nlohmann::json::array(), l_jTex = nlohmann::json::array();
-    auto l_fnAdd = [&](const void* l_pData, size_t l_nBytes, int l_iTarget, size_t l_nCount, const char* l_pszType, int l_iComp) {
-        while (l_strBin.size() % 4) l_strBin.push_back('\0');
-        l_jViews.push_back({{toms::field::g_pszBuffer, 0}, {toms::field::g_pszByteOffset, l_strBin.size()}, {toms::field::g_pszByteLength, l_nBytes}, {toms::field::g_pszTarget, l_iTarget}});
-        l_strBin.append((const char*)l_pData, l_nBytes);
-        l_jAcc.push_back({{toms::field::g_pszBufferView, l_jViews.size() - 1}, {toms::field::g_pszComponentType, l_iComp}, {toms::field::g_pszCount, l_nCount}, {toms::field::g_pszType, l_pszType}});
-        return (int)l_jAcc.size() - 1;
-    };
-    // (name, its texture, its part, its colour's shade): the stairs' treads are the ground's boards, darkened
-    struct sPartOut { const char* m_pszName; const char* m_pszTex; const sPart* m_pPart; float m_fShade; int m_iMesh; };
     const int l_iWallMesh = l_bInstancedWalls ? 1 : 0, l_iTopMesh = l_bInstancedWalls ? 2 : 0;
-    const sPartOut l_arrParts[5] = {{toms::field::g_pszGround, "ground", &l_oGround, 1.0f, 0}, {toms::field::g_pszWall, "wall", &l_oSide, 1.0f, l_iWallMesh},
-                                   {toms::field::g_pszTop, "top", &l_oTop, l_bSmoothWalls ? g_fSmoothTopShade : 1.0f, l_iTopMesh},
-                                   {toms::field::g_pszStair, "ground", &l_oStair, std::clamp(l_fStairShade, 0.05f, 1.0f), 0},
-                                   {toms::field::g_pszWall, "wall", &l_oStairSide, 1.0f, 0}};   // (instanced only: else empty)
-    for (const sPartOut& l_oPart : l_arrParts) {
-        const char* const l_pszName = l_oPart.m_pszName;
-        const sPart* const l_pPart = l_oPart.m_pPart;
-        if (l_pPart->m_vIdx.empty()) continue;
-        glm::vec3 l_v3Min(1e30f), l_v3Max(-1e30f);
-        for (const glm::vec3& l_v3P : l_pPart->m_vPos) { l_v3Min = glm::min(l_v3Min, l_v3P); l_v3Max = glm::max(l_v3Max, l_v3P); }
-        const size_t l_nN = l_pPart->m_vPos.size();
-        const int l_iPos = l_fnAdd(l_pPart->m_vPos.data(), l_nN * sizeof(glm::vec3), 34962, l_nN, "VEC3", 5126);
-        l_jAcc[(size_t)l_iPos][toms::field::g_pszMin] = {l_v3Min.x, l_v3Min.y, l_v3Min.z};
-        l_jAcc[(size_t)l_iPos][toms::field::g_pszMax] = {l_v3Max.x, l_v3Max.y, l_v3Max.z};
-        const int l_iNor = l_fnAdd(l_pPart->m_vNor.data(), l_nN * sizeof(glm::vec3), 34962, l_nN, "VEC3", 5126);
-        const int l_iTan = l_fnAdd(l_pPart->m_vTan.data(), l_nN * sizeof(glm::vec4), 34962, l_nN, "VEC4", 5126);
-        const int l_iUv = l_fnAdd(l_pPart->m_vUv.data(), l_nN * sizeof(glm::vec2), 34962, l_nN, "VEC2", 5126);
-        const int l_iIdx = l_fnAdd(l_pPart->m_vIdx.data(), l_pPart->m_vIdx.size() * 4, 34963, l_pPart->m_vIdx.size(), "SCALAR", 5125);
-        const size_t l_nImg = l_jImages.size();
-        l_jImages.push_back({{toms::field::g_pszUri, "looks/" + l_strLook + "/" + l_oPart.m_pszTex + "_c.jpg"}});
-        l_jImages.push_back({{toms::field::g_pszUri, "looks/" + l_strLook + "/" + l_oPart.m_pszTex + "_n.jpg"}});
-        l_jTex.push_back({{toms::field::g_pszSource, l_nImg}, {toms::field::g_pszSampler, 0}});
-        l_jTex.push_back({{toms::field::g_pszSource, l_nImg + 1}, {toms::field::g_pszSampler, 0}});
-        const float l_fS = l_oPart.m_fShade;
-        l_jMats.push_back({{toms::field::g_pszName, l_strLook + "_" + l_pszName},
-                           {toms::field::g_pszPbrMetallicRoughness, {{toms::field::g_pszBaseColorTexture, {{toms::field::g_pszIndex, l_nImg}}}, {toms::field::g_pszBaseColorFactor, {l_fS, l_fS, l_fS, 1.0f}}, {toms::field::g_pszMetallicFactor, 0.0},
-                                                     {toms::field::g_pszRoughnessFactor, std::strcmp(l_pszName, "top") == 0 ? 0.95 : 0.85}}},
-                           {toms::field::g_pszNormalTexture, {{toms::field::g_pszIndex, l_nImg + 1}}}});
-        l_arrPrims[l_oPart.m_iMesh].push_back({{toms::field::g_pszAttributes, {{toms::field::g_pszPOSITION, l_iPos}, {toms::field::g_pszNORMAL, l_iNor}, {toms::field::g_pszTANGENT, l_iTan}, {toms::field::g_pszTEXCOORD0, l_iUv}}},
-                            {toms::field::g_pszIndices, l_iIdx}, {toms::field::g_pszMaterial, l_jMats.size() - 1}});
-    }
-    while (l_strBin.size() % 4) l_strBin.push_back('\0');
-    nlohmann::json l_jNodes = nlohmann::json::array(), l_jMeshes = nlohmann::json::array(), l_jRoots = nlohmann::json::array();
-    const char* const l_arrNames[3] = {"floor", g_pszWallNode, g_pszTopNode};
-    for (int l_iM = 0; l_iM < 3; l_iM++) {
-        if (l_arrPrims[l_iM].empty()) continue;
-        l_jMeshes.push_back({{toms::field::g_pszName, l_arrNames[l_iM]}, {toms::field::g_pszPrimitives, l_arrPrims[l_iM]}});
-        l_jNodes.push_back({{toms::field::g_pszMesh, l_jMeshes.size() - 1}, {toms::field::g_pszName, l_arrNames[l_iM]}});
-        l_jRoots.push_back(l_jNodes.size() - 1);
-    }
-    const nlohmann::json l_jG = {
-        {toms::field::g_pszAsset, {{toms::field::g_pszVersion, "2.0"}, {toms::field::g_pszGenerator, "TOMS floor_mesh.cpp"}}},
-        {toms::field::g_pszScene, 0}, {toms::field::g_pszScenes, {{{toms::field::g_pszNodes, l_jRoots}}}}, {toms::field::g_pszNodes, l_jNodes},
-        {toms::field::g_pszMeshes, l_jMeshes},
-        {toms::field::g_pszBuffers, {{{toms::field::g_pszByteLength, l_strBin.size()}}}},
-        {toms::field::g_pszBufferViews, l_jViews}, {toms::field::g_pszAccessors, l_jAcc}, {toms::field::g_pszMaterials, l_jMats},
-        {toms::field::g_pszSamplers, {{{toms::field::g_pszMagFilter, 9729}, {toms::field::g_pszMinFilter, 9987}, {toms::field::g_pszWrapS, 10497}, {toms::field::g_pszWrapT, 10497}}}},
-        {toms::field::g_pszImages, l_jImages}, {toms::field::g_pszTextures, l_jTex}};
-    std::string l_strJson = l_jG.dump();
-    while (l_strJson.size() % 4) l_strJson.push_back(' ');
-    // .glb: the header, the JSON chunk, the BIN chunk (little-endian)
-    std::string l_strOut;
-    auto l_fnU32 = [&](uint32_t l_uV) { l_strOut.append((const char*)&l_uV, 4); };
-    l_fnU32(0x46546C67u);   // "glTF"
-    l_fnU32(2u);
-    l_fnU32((uint32_t)(12 + 8 + l_strJson.size() + 8 + l_strBin.size()));
-    l_fnU32((uint32_t)l_strJson.size());
-    l_fnU32(0x4E4F534Au);   // "JSON"
-    l_strOut += l_strJson;
-    l_fnU32((uint32_t)l_strBin.size());
-    l_fnU32(0x004E4942u);   // "BIN"
-    l_strOut += l_strBin;
-    return l_strOut;
+    const std::string l_strDir = "looks/" + l_strLook + "/";
+    auto l_fnPart = [&](const sPart& l_oPart, const char* l_pszName, const char* l_pszTex, const glm::vec3& l_v3Color, float l_fRough, int l_iMesh) {
+        return sPartOut{&l_oPart, l_strLook + "_" + l_pszName, l_strDir + l_pszTex + "_c.jpg", l_strDir + l_pszTex + "_n.jpg", l_v3Color, glm::vec3(0.0f), l_fRough, l_iMesh};
+    };
+    const glm::vec3 l_v3Ground = l_oRelief.m_v3Ground, l_v3Wall = l_oRelief.m_v3Wall;   // (white: a floor without relief)
+    const float l_fTopShade = l_bSmoothWalls ? g_fSmoothTopShade : 1.0f;
+    const sLiquid& l_oL = l_oRelief.m_oLiquid;
+    return f_WriteGlb({l_fnPart(l_oGround, "ground", "ground", l_v3Ground, 0.85f, 0), l_fnPart(l_oSide, "wall", "wall", l_v3Wall, 0.85f, l_iWallMesh),
+                       l_fnPart(l_oTop, "top", "top", l_v3Wall * l_fTopShade, 0.95f, l_iTopMesh),
+                       l_fnPart(l_oStair, "stair", "ground", l_v3Ground * std::clamp(l_fStairShade, 0.05f, 1.0f), 0.85f, 0),   // the ground's boards, darkened
+                       l_fnPart(l_oStairSide, "wall", "wall", l_v3Wall, 0.85f, 0),   // (instanced only: else empty)
+                       l_fnPart(l_oTallTop, "top", "top", l_v3Wall, 0.95f, 0),
+                       {&l_oLiquid, g_pszLiquidMaterial, l_oL.m_strColorFile, l_oL.m_strNormalFile, glm::vec3(1.0f), l_oL.m_v3Glow, l_oL.m_fRoughness, 0}},
+                      {toms::field::g_pszFloor, g_pszWallNode, g_pszTopNode});
 }
 
 }  // namespace toms::next

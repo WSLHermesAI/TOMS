@@ -3,6 +3,7 @@
 #include "color_space.h"   // TOMS_GAMMA_SPACE: web and Android blend in gamma space
 #include "embedded_shaders.h"
 
+#include "../../core/engine/image_decode.h"
 #include "../../core/engine/vfs.h"   // vfsReadAll: APK entries on Android, stdio elsewhere
 #include "shared_textures.h"         // the sprite atlas the map renderer lends to the UI
 #include <RmlUi/Debugger.h>
@@ -22,10 +23,6 @@
 #include "rml_canvas_font.h"
 #endif
 
-// A private stb_image copy for UI images (the core game code owns the public one).
-#define STB_IMAGE_STATIC
-#define STB_IMAGE_IMPLEMENTATION
-#include <stb_image.h>
 
 namespace toms::next {
 namespace {
@@ -141,17 +138,17 @@ public:
                 Rml::Log::Message(Rml::Log::LT_INFO, "%s: the map's texture, shared (%dx%d)", l_strSource.c_str(), l_pS->m_iW, l_pS->m_iH);
             return l_u64T;
         }
-        int l_iW = 0, l_iH = 0, l_iN = 0;
+        int l_iW = 0, l_iH = 0;
         std::string l_strFile;   // vfs: APK entries on Android
-        stbi_uc* l_pPx = toms::f_VfsReadAll(l_strSource, l_strFile)
-            ? stbi_load_from_memory((const stbi_uc*)l_strFile.data(), (int)l_strFile.size(), &l_iW, &l_iH, &l_iN, 4) : nullptr;
+        unsigned char* l_pPx = toms::f_VfsReadAll(l_strSource, l_strFile)   // (WebP too: the web's small download)
+            ? toms::f_DecodeImageRgba(l_strFile.data(), l_strFile.size(), &l_iW, &l_iH) : nullptr;
         if (!l_pPx) {
             Rml::Log::Message(Rml::Log::LT_WARNING, "image not found: %s", l_strSource.c_str());
             return 0;
         }
         for (int l_iI = 0; l_iI < l_iW * l_iH; ++l_iI) {   // RmlUi expects premultiplied alpha
-            stbi_uc* l_pP = l_pPx + l_iI * 4;
-            l_pP[0] = (stbi_uc)(l_pP[0] * l_pP[3] / 255); l_pP[1] = (stbi_uc)(l_pP[1] * l_pP[3] / 255); l_pP[2] = (stbi_uc)(l_pP[2] * l_pP[3] / 255);
+            unsigned char* l_pP = l_pPx + l_iI * 4;
+            for (int l_iC = 0; l_iC < 3; ++l_iC) l_pP[l_iC] = (unsigned char)(l_pP[l_iC] * l_pP[3] / 255);
         }
         l_oDimensions = {l_iW, l_iH};
         // Images are the game's pixel art: point sampling keeps them crisp when scaled up. sRGB like
@@ -163,7 +160,7 @@ public:
         bgfx::TextureHandle l_oT = bgfx::createTexture2D((uint16_t)l_iW, (uint16_t)l_iH, false, 1, bgfx::TextureFormat::RGBA8,
                                                       l_u64Flags,
                                                       bgfx::copy(l_pPx, (uint32_t)(l_iW * l_iH * 4)));
-        stbi_image_free(l_pPx);
+        toms::f_ImageFree(l_pPx);
         return bgfx::isValid(l_oT) ? (Rml::TextureHandle)l_oT.idx + 1 : 0;
     }
     Rml::TextureHandle GenerateTexture(Rml::Span<const Rml::byte> l_oSource, Rml::Vector2i l_oDim) override {

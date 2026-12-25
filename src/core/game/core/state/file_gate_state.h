@@ -12,6 +12,7 @@ struct sFileGate {
     bool m_bBattle = false;          // a battle's (no "please wait" of its own: only while something downloads)
     int m_iShownMs = 0;              // how long it has been on the screen ("讀取資料中" shows at least fileCheckMs)
     std::vector<std::string> m_vFiles;
+    std::vector<std::string> m_vParts;   // the parts they are of (asked again when the quality is chosen)
 };
 
 }  // namespace toms

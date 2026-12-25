@@ -56,19 +56,19 @@ void toms::cFloorRules::f_OpenDoor(int l_iX, int l_iY, char l_cC) {
     if (l_cC == 'r') m_oPl.m_iKeyRed--;
     m_oSt.m_vTiles[l_iY][l_iX] = '.';
     for (auto& l_oE : m_oSt.m_vEntities)   // the door's own map entry ("door:yellow" in the legend) no longer blocks or draws
-        if (!l_oE.m_bConsumed && l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind("door:", 0) == 0) l_oE.m_bConsumed = true;
+        if (!l_oE.m_bConsumed && l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) l_oE.m_bConsumed = true;
     toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iX, l_iY), toms::eEntityStatus::Opened);
-    for (const auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind("door:", 0) == 0) m_oBus.f_Publish(sLinkedEventsAsked{&l_oE});
+    for (const auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) m_oBus.f_Publish(sLinkedEventsAsked{&l_oE});
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     (void)l_cC;
-    if (cMapObject* l_pDoor = m_oFloor.f_ObjectAt(l_iX, l_iY, "door:")) l_pDoor->f_Play(toms::state::g_pszOpening);   // its clip plays on the tile
+    if (cMapObject* l_pDoor = m_oFloor.f_ObjectAt(l_iX, l_iY, toms::key_prefix::g_pszDoor)) l_pDoor->f_Play(toms::state::g_pszOpening);   // its clip plays on the tile
 }
 
 void toms::cFloorRules::f_MovePlayer(int l_iDx, int l_iDy) {
     if (m_oOverlays.f_ModalActive()) return;   // any modal overlay (combat/dialogue/inventory) blocks world input
     int l_iNx = m_oPl.m_iX + l_iDx, l_iNy = m_oPl.m_iY + l_iDy;
     char l_cC = m_oSt.f_At(l_iNx, l_iNy);
-    if (l_cC == '#') return;
+    if (l_cC == '#') { m_oBus.f_Publish(sWallBumped{l_iNx, l_iNy}); return; }
     if (l_iDx != 0 && l_iDy != 0 && (m_oSt.f_At(l_iNx, m_oPl.m_iY) == '#' || m_oSt.f_At(m_oPl.m_iX, l_iNy) == '#')) return;   // no corner is cut
     // Doors need keys -- gate routed through the shared Condition Evaluator (condition.h) so
     // this uses the same "can the player do X" engine as dialogue `requires` gating, per

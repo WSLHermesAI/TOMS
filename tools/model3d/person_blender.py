@@ -58,17 +58,35 @@ def trunk(arm):
     hips = next(b for b in bones if not b.parent)
     while len(hips.children) == 1:   # (a root under the hips)
         hips = hips.children[0]
-    legs = sorted((c for c in hips.children if low(c) < 0.2), key=out)
+    side = lambda c, sign: out(c) * sign > 0.03
+    down = lambda b, most: sorted((c for c in b.children if low(c) < most), key=out)
+    def pair(b):   # its legs, or None: one on each side
+        found = down(b, min(0.2, b.head_local.z - 0.01))
+        if len(found) < 2 or not (side(found[0], -1) and side(found[-1], 1)):   # legs so short that they begin at their feet
+            found = [c for c in down(b, 0.2) if not c.children]
+        return found if len(found) > 1 and side(found[0], -1) and side(found[-1], 1) else None
+    if not pair(hips):   # a tail beside the hips: they are the next bone
+        hips = next((c for c in hips.children if pair(c)), hips)
+    legs = pair(hips) or down(hips, min(0.2, hips.head_local.z - 0.01))
     legs = [legs[0], legs[-1]]   # (a tail or a coat between them)
     up = max((c for c in hips.children if c not in legs), key=top)
     spine = [up]
     while len(spine[-1].children) == 1 or (len(spine) < 2 and max(abs(out(c)) for c in spine[-1].children) < 0.15):
         spine.append(max(spine[-1].children, key=top))
-    while sum(bool(c.children) for c in spine[-1].children) == 1:   # (small ends beside the way up: wings)
+    ends = lambda b: [c for c in b.children if not c.children and abs(c.head_local.x) > 0.25]   # arms of one bone
+    while sum(bool(c.children) for c in spine[-1].children) == 1 and (S.get('wings') or len(ends(spine[-1])) != 2):   # (small ends beside the way up: wings)
         spine.append(next(c for c in spine[-1].children if c.children))
+    while S.get('wings') and not S.get('wings_high'):   # wings lower than the arms: the chest is the bone the arms are on
+        c = max((c for c in spine[-1].children if abs(c.head_local.x) < 0.06), key=top, default=None)
+        if not c or sum(abs(out(k)) > 0.2 for k in c.children) < 2:
+            break
+        spine.append(c)
     kids = list(spine[-1].children)
     neck = max((c for c in kids if abs(c.head_local.x) < 0.06), key=top)
     arms = sorted((c for c in kids if c is not neck and abs(out(c)) > 0.2), key=out)
+    if S.get('wings') and len(arms) > 2:   # wings with bones of their own: the arms are the ones in front of them
+        front = lambda b: min([b.head_local.y] + [c.head_local.y for c in b.children_recursive])
+        arms = sorted((min((c for c in arms if out(c) * sign > 0), key=front) for sign in (-1, 1)), key=out)
     assert len(arms) >= 2, [b.name for b in arms]
     return hips, spine, neck, [arms[0], arms[-1]], legs
 
@@ -102,7 +120,23 @@ def complete(arm):
             at = place[first.name].copy()
             at.x *= 0.35
             new.append(('more_collar_' + side, at, spine[-1].name, [first.name]))
-        assert before in (1, 2, 3), (first.name, before)
+        if before == 0:   # an arm of one bone: its elbow and hand on the way to the farthest place on that side
+            sign = 1 if place[first.name].x > 0 else -1
+            tip = max((v.co for v in skin.data.vertices), key=lambda p: p.x * sign)
+            at = place[first.name].copy()
+            at.x *= 0.7
+            new.append(('more_collar_' + side, at, spine[-1].name, [first.name]))
+            new.append(('more_elbow_' + side, place[first.name].lerp(tip, 0.4), first.name, []))
+            new.append(('more_hand_' + side, place[first.name].lerp(tip, 0.8), 'more_elbow_' + side, []))
+    for side, first in zip('rl', legs):
+        chain = limb(first, 3)
+        if len(chain) == 2:   # a short leg: hip and foot, no knee
+            new.append(('more_knee_' + side, place[first.name].lerp(place[chain[1].name], 0.5), first.name, [chain[1].name]))
+        if len(chain) == 1:   # a leg of one bone
+            foot = place[first.name].copy()
+            foot.z = 0.02
+            new.append(('more_knee_' + side, place[first.name].lerp(foot, 0.5), first.name, []))
+            new.append(('more_foot_' + side, foot, 'more_knee_' + side, []))
     if not new:
         return
     only(arm)
@@ -185,6 +219,48 @@ def solid(skin, name, low, high, side=9.0, top=9.0, front=None):
         for g, w in have:
             skin.vertex_groups[g].add([v.index], w * (1 - t), 'REPLACE')
         mine.add([v.index], t + (1 - t) * next((w for g, w in have if g == mine.index), 0.0), 'REPLACE')
+
+
+def move_to(skin, name, shares):
+    """The skin goes over to that bone: {vertex index: how much of it}."""
+    groups = skin.vertex_groups
+    mine = groups.get(name) or groups.new(name=name)
+    for i, t in shares.items():
+        have = [(g.group, g.weight) for g in skin.data.vertices[i].groups]
+        for g, w in have:
+            groups[g].add([i], w * (1 - t), 'REPLACE')
+        mine.add([i], t + (1 - t) * next((w for g, w in have if g == mine.index), 0.0), 'REPLACE')
+
+
+def wings(arm, skin, thick, high):
+    """Wings stay with the back when the arms move: what is out at the side, over the hips and farther than an arm's thickness from the
+    arm's bones, follows the chest."""
+    at = {b.name: b.head_local.copy() for b in arm.data.bones}
+    shares = {}
+    for side, sign in (('l', 1), ('r', -1)):
+        _, up, fore, hand = (at[n] for n in NAMES['arm_' + side])
+        ends = [(up, fore), (fore, hand), (hand, hand + (hand - fore) * 1.2)]
+        for v in skin.data.vertices:
+            p = v.co
+            if p.x * sign <= abs(up.x) * 0.6 or p.z < high:
+                continue
+            near = min((a + (b - a) * min(1.0, max(0.0, (p - a).dot(b - a) / max(1e-9, (b - a).length_squared))) for a, b in ends), key=lambda q: (p - q).length)
+            t = ((p - near).length - thick) / 0.025
+            if t > 0:
+                shares[v.index] = min(1.0, t)
+    move_to(skin, NAMES['spine'][-1], shares)
+    print('HERO wings: %d places follow the chest' % len(shares))
+
+
+def drop(skin, boxes):
+    """Parts nobody wants, a loose stick for example: what is wholly inside a box (x0, x1, y0, y1, z0, z1) goes."""
+    mesh = bmesh.new()
+    mesh.from_mesh(skin.data)
+    gone = [v for v in mesh.verts if any(b[0] <= v.co.x <= b[1] and b[2] <= v.co.y <= b[3] and b[4] <= v.co.z <= b[5] for b in boxes)]
+    print('HERO dropped: %d places' % len(gone))
+    bmesh.ops.delete(mesh, geom=gone, context='VERTS')
+    mesh.to_mesh(skin.data)
+    mesh.free()
 
 
 def pose_as(arm, skin, hero, arms_out):
@@ -293,13 +369,24 @@ hero.name = 'person'
 arm, skin = load(S['model'])
 complete(arm)
 found = find_bones(arm)
+if S.get('head') == 'neck':   # from the neck up; a neck high inside a big head: from just over the shoulders
+    high = lambda name: arm.data.bones[found[name]].head_local.z
+    low = min(high(NAMES['neck']), high(NAMES['arm_l'][1]) + 0.09, high(NAMES['arm_r'][1]) + 0.09) + 0.02
+    S['head'] = [low, low + 0.055, S.get('head_side', 9.0)]
+    print('HERO head from %.3f to %.3f' % tuple(S['head'][:2]))
 keep_only(arm, skin, found)
+if S.get('drop'):
+    drop(skin, S['drop'])
 if S.get('body'):
     solid(skin, NAMES['spine'][-1], *S['body'])
 if S.get('head'):
     solid(skin, NAMES['head'], *S['head'])
+if S['name'].startswith('mon_') and (S.get('face') or S.get('head')):
+    (Path(S['model']).parent / (S['name'] + '_head.json')).write_text(json.dumps(S.get('face') or S['head'][0]))   # for match_colours.py: its face
 if S.get('chin'):   # a chin lower than the shoulders: it must not follow the arms
     solid(skin, NAMES['head'], *S['chin'][:2], front=S['chin'][2])
+if S.get('wings'):   # an arm's thickness, and from how high up
+    wings(arm, skin, *S['wings'])
 place = pose_as(arm, skin, hero, S.get('arms_out', 0))
 tall = take_skeleton(arm, skin, hero, place)
 if S.get('apron'):

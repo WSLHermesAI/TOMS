@@ -6,7 +6,6 @@
 
 #include "image_decode.h"
 
-#include <stb_image.h>   // stbi_zlib_decode_malloc: the web's packed ASTC pages
 
 #include <cstdio>
 #include <cstring>
@@ -23,18 +22,12 @@ void cTextureRes::f_ReleaseGpu() {
 bool cTextureRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     std::string l_strPng;
     if (!toms::f_VfsReadAll(f_Path(), l_strPng)) { l_strError = "cannot read"; return false; }
-    // An atlas page in another format (Settings > Download format, docs/engine/26 §4.6): "TOMSZ1", the KTX's size
-    // (8 bytes), the KTX zlib-compressed (tools/web/file_plan.py). Unpacked, then handed to the GPU as it is.
-    static const char l_arrPacked[6] = {'T', 'O', 'M', 'S', 'Z', '1'};
+    // An atlas page as ASTC (docs/engine/32 §6): unpacked, then handed to the GPU as it is.
     static const unsigned char l_arrKtx[4] = {0xAB, 'K', 'T', 'X'};
-    if (l_strPng.size() > 14 && std::memcmp(l_strPng.data(), l_arrPacked, 6) == 0) {
-        uint64_t l_u64Raw = 0;
-        for (int l_iI = 0; l_iI < 8; l_iI++) l_u64Raw |= (uint64_t)(unsigned char)l_strPng[6 + (size_t)l_iI] << (8 * l_iI);
-        int l_iOut = 0;
-        char* l_pRaw = stbi_zlib_decode_malloc_guesssize(l_strPng.data() + 14, (int)(l_strPng.size() - 14), (int)l_u64Raw, &l_iOut);
-        if (!l_pRaw || (uint64_t)l_iOut != l_u64Raw) { if (l_pRaw) stbi_image_free(l_pRaw); l_strError = "cannot unpack the texture"; return false; }
-        l_strPng.assign(l_pRaw, (size_t)l_iOut);
-        stbi_image_free(l_pRaw);
+    if (toms::f_IsPackedTexture(l_strPng.data(), l_strPng.size())) {
+        std::string l_strKtx;
+        if (!toms::f_UnpackTexture(l_strPng.data(), l_strPng.size(), l_strKtx, &l_strError)) return false;
+        l_strPng.swap(l_strKtx);
     }
     if (l_strPng.size() > 4 && std::memcmp(l_strPng.data(), l_arrKtx, 4) == 0) {
         cIRenderer* l_pRen = l_oRm.f_Renderer();

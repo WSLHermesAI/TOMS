@@ -183,17 +183,13 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         std::vector<std::string> l_vWalls;
         for (const auto& l_jRowS : l_jF.value(toms::field::g_pszWalls, nlohmann::json::array())) if (l_jRowS.is_string()) l_vWalls.push_back(l_jRowS.get<std::string>());
         const bool l_bInstanced = l_jF.value(toms::field::g_pszInstancedWalls, false);   // (docs/gameplay/24 §8.2)
+        const sFloorRelief l_oRelief = f_ReadRelief(l_jF.value(toms::field::g_pszRelief, nlohmann::json()));   // (docs/gameplay/44)
         const std::string l_strGlb = f_MakeFloorGlb(l_vWalls, l_jF.value(toms::field::g_pszLook, std::string("castle")), l_jF.value(toms::field::g_pszWallHeight, 1.0f),
                                                     l_jF.value(toms::field::g_pszGroundRepeat, 2.0f), l_jF.value(toms::field::g_pszStairShade, 0.5f), l_bInstanced,
-                                                    l_jF.value(toms::field::g_pszWallStyle, std::string()) == toms::wall_style::g_pszSmooth);
-        auto l_spM = std::make_shared<sModel>();
-        std::string l_strWhy;
-        if (!gltf::f_LoadModelFromMemory(l_strGlb.data(), l_strGlb.size(), l_fnPath("stage3d"), l_spM->m_oModel, &l_strWhy)) {
-            l_oL.m_strError = "the floor's model: " + l_strWhy;
-            return nullptr;
-        }
-        l_spM->m_oPose.f_Bind(&l_spM->m_oModel);
-        l_spM->m_oPose.f_UpdateWorld();
+                                                    l_jF.value(toms::field::g_pszWallStyle, std::string()) == toms::wall_style::g_pszSmooth, l_oRelief);
+        const std::shared_ptr<sModel> l_spM = f_ModelOf(l_strGlb, l_fnPath("stage3d"), l_oL.m_strError);
+        if (!l_spM) return nullptr;
+        f_AddFlow(l_spM, l_oRelief.m_oLiquid, l_oL.m_vFlows);
         if (l_bInstanced) {   // every face and top drawn until the host's first cull
             l_oL.m_vWallPieces = f_FloorWallPieces(l_vWalls, l_jF.value(toms::field::g_pszWallHeight, 1.0f));
             l_oL.m_spWallModel = l_spM;
@@ -214,6 +210,8 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         sProp l_oP;
         if (l_jP.contains(toms::field::g_pszFloor)) {
             if (!(l_oP.m_spModel = l_fnFloor(l_jP[toms::field::g_pszFloor]))) return l_spL;
+        } else if (l_jP.contains(toms::field::g_pszScatter) || l_jP.contains(toms::field::g_pszSea)) {
+            if (!f_LoadSpecialProp(l_jP, l_strAssetDir, l_oL, l_oP)) return l_spL;
         } else if (!(l_oP.m_spModel = l_fnModel(l_jP.value(toms::field::g_pszModel, std::string())))) return l_spL;
         const std::string l_strNode = l_jP.value(toms::field::g_pszNode, std::string());
         if (!l_strNode.empty()) {   // one piece of a kit: every other root node hidden, this one at the origin
@@ -330,6 +328,8 @@ bool cBattleStage::f_Upload(sLoaded& l_oL, std::string& l_strError) {
     m_spGround = l_oL.m_spGround;
     m_spShadow = l_oL.m_spShadow;
     m_vProps = std::move(l_oL.m_vProps);
+    m_vFlows = std::move(l_oL.m_vFlows);
+    m_fFlowTime = 0.0f;
     m_fSpriteGlow = l_oL.m_fSpriteGlow;
     m_oLook = l_oL.m_oLook;
     m_v3BoundsMin = l_oL.m_v3BoundsMin;
@@ -352,6 +352,7 @@ void cBattleStage::f_Shutdown() {
     if (m_oPending.valid()) m_oPending.wait();
     m_oPending = {};
     m_vProps.clear();
+    m_vFlows.clear();
     m_spGround.reset();
     m_spShadow.reset();
     m_spWallModel.reset();
@@ -493,10 +494,16 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     }
     m_oRenderer.begin(m_u16FirstView, l_oF, l_uWidth, l_uHeight, l_uClear);
     if (m_spGround) m_oRenderer.f_Draw(*m_spGround->m_spGpu, m_spGround->m_oPose, glm::mat4(1.0f), false);
-    for (const sProp& l_oP : m_vProps)
-        m_oRenderer.f_Draw(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);
+    f_MoveLiquids(l_fDtSeconds);
+    for (sProp& l_oP : m_vProps) {
+        f_ClearOfEye(l_oP);
+        const glm::mat4 l_mat4Place = l_oP.m_bAfloat ? glm::translate(l_oP.m_mat4Place, glm::vec3(0.0f, 0.05f * std::sin(m_fFlowTime * 1.7f), 0.0f)) : l_oP.m_mat4Place;
+        m_oRenderer.f_SetNoFog(l_oP.m_bNoFog);
+        m_oRenderer.f_Draw(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_mat4Place, !l_oP.m_bNoFog);
+    }
+    m_oRenderer.f_SetNoFog(false);
     if (l_oF.m_v4SeeThrough.w > 0.0f)   // the walls in front of the hero, half there, over him (docs/gameplay/29)
-        for (const sProp& l_oP : m_vProps)
+        for (const sProp& l_oP : m_vProps) if (!l_oP.m_bNoFog)
             m_oRenderer.f_DrawSeeThrough(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);
     if (m_spShadow)   // a soft disc on the ground under each fighter (blended: drawn after the opaque stage)
         for (const glm::vec4& l_v4S : l_vShadows) {

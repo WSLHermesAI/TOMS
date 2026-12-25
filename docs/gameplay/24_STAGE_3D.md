@@ -231,3 +231,8 @@ average of two runs of 2,400 frames; an NVIDIA RTX 4070):
 **Decision:** merged stays the default. Instancing is worth it when a wall piece is a real model (hundreds of corners:
 carved stone, beams), where one copy drawn many times saves memory and the culling saves corners; for big plain floors,
 the floor in pieces (§8.1) culls without the per-instance cost.
+
+## Since 2026-12-25
+
+What stands in and round a floor (the sea, pools, heights, colours, boxes, figures) is in
+[44_FLOOR_SCENERY.md](44_FLOOR_SCENERY.md).

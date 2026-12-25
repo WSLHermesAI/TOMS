@@ -14,7 +14,7 @@ add_library(toms_core STATIC
     ${L_ENGINE}/singletons.cpp   # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
     ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_pick.cpp ${L_ENGINE}/ocean_sim.cpp
     ${L_ENGINE}/gltf/gltf_model.cpp ${L_ENGINE}/gltf/mesh_refine.cpp ${L_ENGINE}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
-    ${L_ENGINE}/gltf/gltf_file.cpp ${L_ENGINE}/gltf/gltf_material_read.cpp ${L_ENGINE}/gltf/gltf_mesh_read.cpp   # reading one, a part each
+    ${L_ENGINE}/gltf/gltf_file.cpp ${L_ENGINE}/gltf/packed_model.cpp ${L_ENGINE}/gltf/gltf_material_read.cpp ${L_ENGINE}/gltf/gltf_mesh_read.cpp   # reading one, a part each
     ${L_ENGINE}/gltf/gltf_scene_read.cpp ${L_ENGINE}/gltf/gltf_physics_read.cpp
     ${L_ENGINE}/image_decode.cpp   # PNG/JPG (stb_image) and WebP (libwebp: the web build's atlas pages)
     ${L_ENGINE}/bitmap_font.cpp   # picture fonts: FontText (docs/engine/09_FONT_TOOL.md)
@@ -106,6 +106,8 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_draw.cpp
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_fog.cpp
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_objects.cpp
+    ${L_GAME}/systems/floor/walk_view3d/walk_view3d_scenery.cpp
+    ${L_GAME}/systems/floor/floor_scenery.cpp ${L_GAME}/systems/floor/floor_props.cpp ${L_GAME}/core/map_objects/monster_mood.cpp   # pools, nooks, item boxes, moods (docs/gameplay/44)
     ${L_GAME}/systems/floor/floor_rules_behaviors.cpp
     ${L_GAME}/systems/floor/floor_rules_scenario.cpp
     ${L_GAME}/systems/floor/floor_rules_chests.cpp   # the locked chests a boss reveals (data/chests.json, Q32)
@@ -176,7 +178,8 @@ add_library(toms_game_host STATIC src/game_session.h
             src/game_session/session_keys.cpp src/game_session/session_pointer.cpp src/game_session/session_render.cpp
             src/game_ui.h src/game_ui.cpp src/game_ui/ui_model.h src/game_ui/ui_model_battle.cpp src/game_ui/ui_model_menus.cpp
             src/title_scene.h src/title_scene.cpp
-            src/battle_stage.h src/battle_stage.cpp src/floor_mesh.h src/floor_mesh.cpp)
+            src/battle_stage.h src/battle_stage.cpp src/battle_stage/stage_scenery.cpp src/floor_mesh.h src/floor_mesh.cpp
+            src/floor_glb.h src/floor_glb.cpp src/floor_relief.h src/floor_relief.cpp)
 toms_target_defaults(toms_game_host)
 target_include_directories(toms_game_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(toms_game_host PUBLIC toms_core toms_bgfx)
@@ -242,15 +245,21 @@ if(EMSCRIPTEN)
     add_custom_target(toms_web_webp DEPENDS "${_webp_stamp}")
     set_target_properties(toms_web_webp PROPERTIES FOLDER "toms")
     add_dependencies(toms_game toms_web_webp)
-    # The 3D fighters with smaller pictures (the owner, 2026-12-23, Q250; tools/web/pack_glb.py, sizes in web_parts.json).
-    set(_glb_dir "${CMAKE_BINARY_DIR}/web_pack/actors3d")
-    set(_glb_stamp "${CMAKE_BINARY_DIR}/web_pack/actors3d.stamp")
+    # The host's texturec (cmake/TomsPrerequisites.cmake) makes the ASTC copies; none: WebP only (docs/engine/32 §6)
+    set(_host_texturec "")
+    if(TOMS_HOST_TEXTUREC AND EXISTS "${TOMS_HOST_TEXTUREC}")
+        set(_host_texturec --texturec "${TOMS_HOST_TEXTUREC}")
+    endif()
+    # The 3D models packed, in two qualities (tools/web/pack_glb.py, web_parts.json; docs/engine/32 §6).
+    set(_glb_dir "${CMAKE_BINARY_DIR}/web_pack/models")
+    set(_glb_stamp "${CMAKE_BINARY_DIR}/web_pack/models.stamp")
     set(_glb_tool "${CMAKE_SOURCE_DIR}/tools/web/pack_glb.py")
-    file(GLOB _actor_glbs CONFIGURE_DEPENDS "${TOMS_ASSET_DIR}/actors3d/*.glb")
+    file(GLOB _model_glbs CONFIGURE_DEPENDS "${TOMS_ASSET_DIR}/actors3d/*.glb" "${TOMS_ASSET_DIR}/town/*.glb" "${TOMS_ASSET_DIR}/battle3d/*/*.glb")
     add_custom_command(OUTPUT "${_glb_stamp}"
-        COMMAND Python3::Interpreter "${_glb_tool}" "${TOMS_ASSET_DIR}/actors3d" "${_glb_dir}" --stamp "${_glb_stamp}"
-        DEPENDS ${_actor_glbs} "${_glb_tool}" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json"
-        COMMENT "The 3D fighters' pictures made smaller for the web package"
+        COMMAND Python3::Interpreter "${_glb_tool}" "${TOMS_ASSET_DIR}" "${_glb_dir}" --stamp "${_glb_stamp}"
+                --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc_models" ${_host_texturec}
+        DEPENDS ${_model_glbs} "${_glb_tool}" "${CMAKE_SOURCE_DIR}/tools/web/pictures.py" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json"
+        COMMENT "The 3D models packed for the web package (about a minute the first time)"
         VERBATIM)
     # Only the core goes into toms_game.data; every other file is downloaded when the game first needs it (the owner,
     # 2026-11-30; docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md). tools/web/file_plan.py sorts them (tools/web/web_parts.json):
@@ -261,18 +270,12 @@ if(EMSCRIPTEN)
     set(_plan_tool "${CMAKE_SOURCE_DIR}/tools/web/file_plan.py")
     file(GLOB_RECURSE _web_content CONFIGURE_DEPENDS "${TOMS_DATA_DIR}/*" "${TOMS_ASSET_DIR}/*")
     list(FILTER _web_content EXCLUDE REGEX "/(fonts|env)/")
-    # Settings > Download format (docs/engine/26 §4.6): each downloadable page also as ASTC 6x6 / 8x8, made by the host
-    # texturec (cmake/TomsPrerequisites.cmake; none: WebP only), kept in web_pack/astc between builds
-    set(_plan_astc "")
-    if(TOMS_HOST_TEXTUREC AND EXISTS "${TOMS_HOST_TEXTUREC}")
-        set(_plan_astc --texturec "${TOMS_HOST_TEXTUREC}")
-    endif()
     add_custom_command(OUTPUT "${_plan_stamp}"
         COMMAND Python3::Interpreter "${_plan_tool}" --media "${TOMS_ASSET_DIR}" --data "${TOMS_DATA_DIR}"
                 --webp "${_webp_dir}" --glb "${_glb_dir}" --out "${CMAKE_BINARY_DIR}/bin" --core "${_core_dir}" --stamp "${_plan_stamp}"
-                --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc" ${_plan_astc}
-        DEPENDS "${_webp_stamp}" "${_glb_stamp}" "${_plan_tool}" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json" ${_web_content}
-        COMMENT "The web's core package and its downloaded files (tools/web/file_plan.py; the first time it also encodes the ASTC pages, about 90 s)"
+                --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc" ${_host_texturec}
+        DEPENDS "${_webp_stamp}" "${_glb_stamp}" "${_plan_tool}" "${CMAKE_SOURCE_DIR}/tools/web/pictures.py" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json" ${_web_content}
+        COMMENT "The web's core package and its downloaded files (tools/web/file_plan.py; the first time it also encodes the atlas pages, a minute or two)"
         USES_TERMINAL   # its progress shows while it runs (Ninja otherwise holds a command's output until it ends)
         VERBATIM)
     add_custom_target(toms_web_files DEPENDS "${_plan_stamp}")

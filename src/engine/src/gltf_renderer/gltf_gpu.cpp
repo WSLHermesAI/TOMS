@@ -53,8 +53,19 @@ void f_FillVertices(const gltf::sPrimitive& l_oP, const std::vector<glm::vec3>& 
     }
 }
 
+uint64_t f_TextureFlags(const gltf::sTexture& l_oTex) {
+    uint64_t l_u64Flags = 0;
+    if (l_oTex.m_bSrgb) l_u64Flags |= BGFX_TEXTURE_SRGB;
+    if (!l_oTex.m_bRepeatS) l_u64Flags |= l_oTex.m_bMirrorS ? BGFX_SAMPLER_U_MIRROR : BGFX_SAMPLER_U_CLAMP;
+    if (!l_oTex.m_bRepeatT) l_u64Flags |= l_oTex.m_bMirrorT ? BGFX_SAMPLER_V_MIRROR : BGFX_SAMPLER_V_CLAMP;
+    if (l_oTex.m_bNearest) l_u64Flags |= BGFX_SAMPLER_MAG_POINT;
+    else l_u64Flags |= BGFX_SAMPLER_MIN_ANISOTROPIC | BGFX_SAMPLER_MAG_ANISOTROPIC;
+    return l_u64Flags;
+}
+
 // RGBA8 with a box-filtered mip chain (bgfx does not make mips itself).
 bgfx::TextureHandle f_MakeTexture(const gltf::sImage& l_oImg, const gltf::sTexture& l_oTex) {
+    if (!l_oImg.m_vGpuFile.empty()) return bgfx::createTexture(bgfx::copy(l_oImg.m_vGpuFile.data(), (uint32_t)l_oImg.m_vGpuFile.size()), f_TextureFlags(l_oTex));
     if (l_oImg.m_vRgba.empty() || l_oImg.m_iWidth <= 0 || l_oImg.m_iHeight <= 0) return BGFX_INVALID_HANDLE;
     std::vector<uint8_t> l_vAll(l_oImg.m_vRgba);
     int l_iW = l_oImg.m_iWidth, l_iH = l_oImg.m_iHeight, l_iLevels = 1;
@@ -80,13 +91,7 @@ bgfx::TextureHandle f_MakeTexture(const gltf::sImage& l_oImg, const gltf::sTextu
         l_iH = l_iNh;
         l_iLevels++;
     }
-    uint64_t l_u64Flags = 0;
-    if (l_oTex.m_bSrgb) l_u64Flags |= BGFX_TEXTURE_SRGB;
-    if (!l_oTex.m_bRepeatS) l_u64Flags |= l_oTex.m_bMirrorS ? BGFX_SAMPLER_U_MIRROR : BGFX_SAMPLER_U_CLAMP;
-    if (!l_oTex.m_bRepeatT) l_u64Flags |= l_oTex.m_bMirrorT ? BGFX_SAMPLER_V_MIRROR : BGFX_SAMPLER_V_CLAMP;
-    if (l_oTex.m_bNearest) l_u64Flags |= BGFX_SAMPLER_MAG_POINT;
-    else l_u64Flags |= BGFX_SAMPLER_MIN_ANISOTROPIC | BGFX_SAMPLER_MAG_ANISOTROPIC;
-    return bgfx::createTexture2D((uint16_t)l_oImg.m_iWidth, (uint16_t)l_oImg.m_iHeight, l_iLevels > 1, 1, bgfx::TextureFormat::RGBA8, l_u64Flags,
+    return bgfx::createTexture2D((uint16_t)l_oImg.m_iWidth, (uint16_t)l_oImg.m_iHeight, l_iLevels > 1, 1, bgfx::TextureFormat::RGBA8, f_TextureFlags(l_oTex),
                                  bgfx::copy(l_vAll.data(), (uint32_t)l_vAll.size()));
 }
 
@@ -143,6 +148,8 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
         }
     return l_spGpu;
 }
+
+void cGltfRenderer::f_SetNoFog(bool l_bNoFog) { m_upImpl->m_bNoFog = l_bNoFog; }
 
 void cGltfRenderer::f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion) {
     sImpl& l_oR = *m_upImpl;

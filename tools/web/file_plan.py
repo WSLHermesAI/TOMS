@@ -8,13 +8,16 @@ toms_game.data (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §3).
                  game needs) and <dir>/assets/<path>: the server's copy of each downloadable file. Files no longer
                  listed are removed from <dir>/assets.
   --webp <dir>   the atlas pages as WebP (tools/web/pack_webp.py): "atlas/x.png" is served as "atlas/x.webp" from there
-  --glb <dir>    the 3D fighters' files with smaller pictures (tools/web/pack_glb.py): "actors3d/x.glb" is served from there
+  --glb <dir>    the 3D models packed (tools/web/pack_glb.py): "actors3d/x.glb" is served from there, and its small copies
   --core <dir>   also lays out the core (what toms_game.data holds) as <dir>/media and <dir>/data, with web_files.json
                  in <dir>/media: the web build packs those two folders (src/game/CMakeLists.txt)
   --media / --data   the game's folders (default: assets/media, assets/data)
-  --texturec <exe>   bgfx's texturec (built by any desktop preset): each downloadable atlas page also as ASTC 6x6 and
-                     8x8 (Settings > Download format, docs/engine/26 §4.6), kept in --astc-cache (default <out>/../astc)
-                     and re-made only when its PNG changes. Without it the cache's copies are used, else WebP only.
+  --texturec <exe>   bgfx's texturec (built by any desktop preset): each downloadable atlas page also as ASTC
+                     where that is smaller (docs/engine/32 §6), kept in --astc-cache (default <out>/../astc) and re-made
+                     only when its PNG changes. Without it the cache's copies are used, else WebP only.
+
+Two qualities (Settings > Download quality, docs/engine/32 §7; web_parts.json "quality"): the listed files are the high one;
+"variants" names each file's copy in the small one, and either one's for a device that reads ASTC.
 
 The parts ("needs" in web_files.json; the game asks for them, src/core/game/core/game_downloads.cpp):
   walk          walking any floor: stage3d.json (without its looks), the stage music (battle.json "music" "stage")
@@ -23,6 +26,7 @@ The parts ("needs" in web_files.json; the game asks for them, src/core/game/core
   look/<name>   a floor look: stage3d/looks/<name>/ and its row in stage3d.json "looks"
   foe/<id>      an enemy (enemies.json): its entry, its look in looks.json (following "base"), its 3D fighter (actors3d.json)
   gear/<id>     an item (items.json): its entry (a weapon's battle clips), the 3D hero who holds it (actors3d.json)
+  town          the 3D town: town.json (its models, sky, the looks its ground wears), its people who are 3D (town_people.json)
 Each part is followed through what its files name: a string that is a key of resources.json or a file under media;
 an .anim's / .particle's "atlases"; an .animset's files; an .atlas's pages; a .glb's or .gltf's images.
 
@@ -38,19 +42,16 @@ import os
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import time
-import zlib
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pictures  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web_parts.json')
 LIST_NAME = 'web_files.json'
-# The atlas pages' other formats (Settings > Download format): name -> texturec's -t. A copy is "<page>.<name>.ktxz":
-# ASTC_MAGIC, the KTX file's size (8 bytes, little-endian), the KTX file zlib-compressed (a page's empty blocks shrink
-# to almost nothing; the game unpacks it with stb_image's zlib, resource_types.cpp).
-ASTC_FORMATS = {'astc8x8': 'ASTC8x8', 'astc6x6': 'ASTC6x6'}
-ASTC_MAGIC = b'TOMSZ1'
 
 
 def norm(p):
@@ -90,7 +91,7 @@ def md5_of(path):
 
 class Plan:
     def __init__(self, media, data, webp=None, config=None, code_dir=None, glb=None):
-        self.media, self.data, self.webp = media, data, webp
+        self.media, self.data, self.webp, self.glb = media, data, webp, glb
         self.cfg = config if config is not None else read_json(CONFIG, {})
         self.code_dir = code_dir
         man = read_json(os.path.join(media, 'resources.json'), {}) or {}
@@ -111,7 +112,7 @@ class Plan:
                         continue
                 if rel.startswith('atlas/') and rel.endswith('.png'):   # a page served as PNG (the Windows stream test)
                     self.page_png[rel] = src
-                small = os.path.join(glb, os.path.basename(rel)) if glb and rel.startswith('actors3d/') else None
+                small = os.path.join(glb, rel) if glb and rel.endswith('.glb') else None
                 self.files[rel] = small if small and os.path.isfile(small) else src
         self._deps = {}
 
@@ -269,6 +270,14 @@ class Plan:
             p.setdefault('gear/' + weapon, set()).update(self.actor_files(actors, [row.get('battle'), row.get('walk')]))
         for monster, actor in (cast.get('monsters') or {}).items():
             p.setdefault('foe/' + monster, set()).update(self.actor_files(actors, [actor]))
+        town, people = self.data_json('town.json'), self.data_json('town_people.json')   # the 3D town (docs/gameplay/39, 40)
+        if town.get('models'):
+            got = self.refs(town)
+            for name in {g.get('look') for g in town.get('ground') or [] if isinstance(g, dict)}:
+                got |= {f for f in self.files if f.startswith('stage3d/looks/%s/' % name)}
+            worn = (cast.get('hero') or {}).get((town.get('hero') or {}).get('weapon')) or {}   # his 3D figure when his own weapon has none
+            got |= self.actor_files(actors, [worn.get('walk')] + [r.get('actor') for r in people.get('people') or [] if isinstance(r, dict)])
+            p['town'] = got
         return {k: self.closure(v) for k, v in p.items()}, keys
 
     def actor_files(self, actors, names):
@@ -283,51 +292,64 @@ class Plan:
             out |= self.refs({k: row.get(k) for k in ('model', 'clips', 'attach', 'shot')})
         return out
 
-    def astc_copies(self, pages, cache, texturec):
-        """{format: {page: copy}} for the downloadable pages, the copies added to self.files.
-        Encoding is slow (about 5 s a page and format), so each one is said on the console as it starts and ends."""
-        out = {}
-        jobs = []   # (page, png, stem, format name, texturec's format, .ktx): each copy, in order
-        for page in sorted(pages):
-            png = self.page_png.get(page)
-            if not png:
-                continue
-            stem = os.path.splitext(os.path.basename(page))[0]
-            for name, tex_fmt in ASTC_FORMATS.items():
-                jobs.append((page, png, stem, name, tex_fmt, os.path.join(cache, '%s.%s.ktx' % (stem, name))))
-        stale = [j for j in jobs if not (os.path.isfile(j[5]) and os.path.getmtime(j[5]) >= os.path.getmtime(j[1]))]
-        if stale and texturec:
-            print('[file_plan] ASTC: %d of %d page copies to encode with texturec (about 5 s each, ~%d s); the rest are '
-                  'kept in %s' % (len(stale), len(jobs), len(stale) * 5, cache), flush=True)
-        elif stale:
-            print('[file_plan] ASTC: %d page copies are missing and there is no texturec: those pages are WebP only' % len(stale), flush=True)
-        started, done = time.time(), 0
-        for page, png, stem, name, tex_fmt, ktx in jobs:
-                packed = ktx + 'z'
-                fresh = os.path.isfile(ktx) and os.path.getmtime(ktx) >= os.path.getmtime(png)
-                if not fresh and texturec:
-                    os.makedirs(cache, exist_ok=True)
-                    done += 1
-                    print('[file_plan] ASTC %d/%d: %s as %s ...' % (done, len(stale), os.path.basename(png), tex_fmt), end='', flush=True)
-                    t0 = time.time()
-                    r = subprocess.run([texturec, '-f', png, '-o', ktx, '-t', tex_fmt, '-q', 'default'], capture_output=True, text=True)
-                    if r.returncode != 0 or not os.path.isfile(ktx):
-                        print(' failed', flush=True)
-                        print('[file_plan] texturec failed on %s (%s): %s' % (png, tex_fmt, (r.stdout + r.stderr).strip()[-300:]), flush=True)
-                        continue
-                    left = (time.time() - started) / done * (len(stale) - done)
-                    print(' %.1f s, %d KB (about %d s left)' % (time.time() - t0, os.path.getsize(ktx) // 1024, left), flush=True)
-                    fresh = True
-                if not fresh:
-                    continue
-                if not os.path.isfile(packed) or os.path.getmtime(packed) < os.path.getmtime(ktx):
-                    raw = open(ktx, 'rb').read()
-                    with open(packed, 'wb') as f:
-                        f.write(ASTC_MAGIC + struct.pack('<Q', len(raw)) + zlib.compress(raw, 9))
-                served = '%s/%s.%s.ktxz' % (os.path.dirname(page), stem, name)
-                self.files[served] = packed
-                out.setdefault(name, {})[page] = served
-        return out
+    def copies(self, down, maker):
+        """The files' other copies, by quality and device (docs/engine/32 §7), added to self.files:
+        {"small.webp": {file: copy}, "high.astc": ..., "small.astc": ...}; a file not named there is the same in it."""
+        out = {'small.webp': {}, 'high.astc': {}, 'small.astc': {}}
+        size = lambda rel: os.path.getsize(self.files[rel])   # noqa: E731
+        models = [f for f in sorted(down) if self.glb and f.endswith('.glb')]
+        for f in models:   # packed already, one file a quality (tools/web/pack_glb.py)
+            for name, tail in (('small.webp', '.small'), ('high.astc', '.high-astc'), ('small.astc', '.small-astc')):
+                copy = f[:-4] + tail + '.glb'
+                src = os.path.join(self.glb, copy)
+                if os.path.isfile(src) and os.path.getsize(src) < size(f):
+                    self.files[copy] = src
+                    out[name][f] = copy
+        rules, started = self.cfg.get('quality', {}), time.time()
+        maker = maker if rules else None
+        pages = [f for f in sorted(down) if f in self.page_png] if maker else []
+        made = os.path.join(maker.cache, 'pages') if maker else None
+        for f in [f for f in sorted(down) if f.endswith('.jpg')] if maker else []:   # the floors' painted pictures, small ones as WebP
+            from PIL import Image
+            with Image.open(self.files[f]) as im:
+                data = maker.webp(im.convert('RGB'), rules['small']['pictureWebp'])
+            if len(data) < size(f):
+                copy = f[:-4] + '.small.webp'
+                self.files[copy] = os.path.join(made, copy.replace('/', '_'))
+                write_bytes_if_changed(self.files[copy], data)
+                out['small.webp'][f] = copy
+        if pages and maker.texturec:
+            print('[file_plan] %d atlas pages as WebP and ASTC (kept in %s; the first time takes a minute or two)' % (len(pages), maker.cache), flush=True)
+
+        def page(f):
+            from PIL import Image
+            with Image.open(self.page_png[f]) as im:
+                im = im.convert('RGBA' if ('A' in im.getbands() or 'transparency' in im.info) else 'RGB')
+            got = {}
+            small = maker.webp(im, rules['small']['pageWebp'])
+            full = maker.webp(im, rules['high']['pageWebp']) if not f.endswith('.webp') else None
+            high = len(full) if full else size(f)
+            if len(small) < high:
+                got['small.webp'] = ('.small.webp', small)
+            for q, limit in (('high', high), ('small', min(high, len(small)))):
+                a = maker.smaller(im, limit, rules[q]['astcDb'])
+                if a:
+                    got[q + '.astc'] = ('.%s-astc.ktxz' % q, a[0])
+            return f, got
+
+        with ThreadPoolExecutor(4) as pool:   # (texturec itself uses several cores)
+            for f, got in pool.map(page, pages):
+                stem = os.path.splitext(f)[0]
+                for name, (tail, data) in got.items():
+                    copy, src = stem + tail, os.path.join(made, os.path.basename(stem) + tail)
+                    write_bytes_if_changed(src, data)
+                    self.files[copy] = src
+                    out[name][f] = copy
+        if pages and time.time() - started > 5:
+            print('[file_plan] the pages took %.0f s' % (time.time() - started), flush=True)
+        for f, copy in out['small.webp'].items():   # a device with ASTC takes the small WebP where ASTC is not smaller
+            out['small.astc'].setdefault(f, copy)
+        return {k: v for k, v in out.items() if v} if out['small.webp'] else {}
 
     def build(self, astc_cache=None, texturec=None):
         parts, keys = self.parts()
@@ -339,13 +361,21 @@ class Plan:
         down = (reached & cand) - core
         needs = {k: sorted(v & down) for k, v in sorted(parts.items()) if v & down}
         version = (read_json(os.path.join(self.data, 'version.json'), {}) or {}).get('number', 0)
-        variants = self.astc_copies({f for f in down if f in self.page_png}, astc_cache, texturec) if astc_cache else {}
+        variants = self.copies(down, pictures.cPictures(texturec, astc_cache) if astc_cache else None)
         served = set(down) | {c for m in variants.values() for c in m.values()}
         files = {f: {'md5': md5_of(self.files[f]), 'bytes': os.path.getsize(self.files[f])} for f in sorted(served)}
         out = {'version': version, 'files': files, 'needs': needs}
-        if variants:   # "variants": {"astc6x6": {"atlas/x.webp": "atlas/x.astc6x6.ktxz"}}: the page in that format
+        if variants:   # "variants": {"small.astc": {"atlas/x.webp": "atlas/x.small-astc.ktxz"}}: the file in that quality
             out['variants'] = {k: dict(sorted(v.items())) for k, v in sorted(variants.items())}
         return out, sorted(core)
+
+
+def write_bytes_if_changed(path, data):
+    if os.path.isfile(path) and open(path, 'rb').read() == data:
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(data)
 
 
 def sync_copy(src, dst):
@@ -429,16 +459,15 @@ def main(argv=None):
         with open(a.stamp, 'w') as f:
             f.write('ok\n')
     if not a.quiet:
-        copies = {c for m in lst.get('variants', {}).values() for c in m.values()}   # a page's other formats: one is used
+        copies = {c for m in lst.get('variants', {}).values() for c in m.values()}   # the files' other copies: one is used
         own = [f for f in lst['files'] if f not in copies]
         down = sum(lst['files'][f]['bytes'] for f in own)
-        print('[file_plan] core: %d media files %s + data %s; downloaded when needed: %d files %s (the pages as WebP)' %
+        print('[file_plan] core: %d media files %s + data %s; downloaded when needed: %d files %s (high quality, WebP)' %
               (len(core), mb(core_bytes), mb(data_bytes), len(own), mb(down)))
         for k, v in lst['needs'].items():
             print('  %-24s %4d files %s' % (k, len(v), mb(sum(lst['files'][f]['bytes'] for f in v))))
         for name, m in sorted(lst.get('variants', {}).items()):
-            webp = sum(lst['files'][pg]['bytes'] for pg in m)
-            print('  pages as %-8s %3d pages %s (as WebP %s)' % (name, len(m), mb(sum(lst['files'][c]['bytes'] for c in m.values())), mb(webp)))
+            print('  as %-22s %s (%d files are other copies)' % (name, mb(sum(lst['files'][m.get(f, f)]['bytes'] for f in own)), len(m)))
     return 0
 
 

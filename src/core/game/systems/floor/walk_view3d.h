@@ -8,11 +8,14 @@
 #include "walk_hero3d.h"
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 #include <cstdint>
 
 namespace toms {
+class cFloorScenery;
+class cFloorProps;
 
 // The data cWalkView3D works on, owned by the game (or its nodes): handed in once, when the game makes it.
 struct sWalkView3DData {
@@ -56,7 +59,8 @@ struct sWalkView3DData {
 class cWalkView3D : private sWalkView3DData {
 public:
     using sData = sWalkView3DData;
-    explicit cWalkView3D(const sData& l_oD) : sWalkView3DData(l_oD) {}
+    explicit cWalkView3D(const sData& l_oD);
+    ~cWalkView3D();
 
     // ---- walking a floor in 3D (docs/gameplay/24_STAGE_3D.md): the floor's model (its walls and ground, made from the
     // tile map) drawn by the host with the battle stage's renderer, the map's sprites standing in it, the camera following ----
@@ -161,8 +165,26 @@ public:
     // hands it the screen (f_FpPadScreen) with each press and draw.
     toms::sFpPadScreen f_FpPadScreen() const;
     float f_Walk3DHeight(const std::string& l_strKind) const;
+    // ---- the floor's scenery (docs/gameplay/44_FLOOR_SCENERY.md; walk_view3d_scenery.cpp): pools, steps, nooks, item boxes ----
+    void f_SetModelFiles(std::function<std::string(const std::string&)> l_fnResolve);
+    void f_SetWaitForModels(bool l_bWait);
+    float f_GroundY(float l_fX, float l_fZ) const;    // the ground's height at a point (metres; a flat floor: 0)
+    float f_SurfaceY(float l_fX, float l_fZ) const;   // the same, but a pool's water
+    void f_DrawScenery();                             // the nooks' figures and the boxes, before the map's sprites
+    std::string f_BumpNook(int l_iX, int l_iY);       // walked into a wall: its nook's answer (a text's key, "" none)
+    bool f_NookFront(int l_iX, int l_iY, int& l_iFx, int& l_iFy) const;   // the tile before a nook (a click on it goes there)
+    bool f_BoxesOn() const;                           // items stand in boxes (else, or before the kit is read: as sprites)
+    int f_BoxOpenMs() const;
+    bool f_BoxPeek() const;
+    glm::vec3 f_BoxColor(const std::string& l_strItem) const;
+    float f_HeroNear(int l_iX, int l_iY) const;       // 1 beside it .. 0 two tiles away
+    bool f_MoodsOn() const;
 
 private:
+    void f_BuildScenery(const std::vector<std::string>& l_vRows, const std::string& l_strLook) const;
+    std::unique_ptr<cFloorScenery> m_upScenery;
+    std::unique_ptr<cFloorProps> m_upProps;
+    glm::ivec2 m_v2HeroWas{0}, m_v2LastStep{0, -1};
     std::function<bool(const std::string&)> m_fnQuestTarget;
     void f_LoadFightersAhead();              // the 3D fighters this floor's fights will need, read while he walks
     toms::cWalkHero3D m_oHero3D;             // the hero as a 3D figure (walk_hero3d.h)

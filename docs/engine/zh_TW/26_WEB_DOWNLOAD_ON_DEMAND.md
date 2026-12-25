@@ -61,6 +61,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | `look/<名稱>` | `stage3d/looks/<名稱>/` 和它在 `stage3d.json` 的那一列 | 用到這個外觀的樓層 |
 | `foe/<怪物>` | 它在 `enemies.json` 的項目、它在 `looks.json` 的外觀（沿著 `base`）、它在 `actors3d.json` 的 3D 角色（[29](29_3D_HERO.md) §8） | 有這隻怪物的樓層、它的戰鬥 |
 | `gear/<物品>` | 它在 `items.json` 的項目（武器的戰鬥動畫）、拿著它的 3D 英雄（`actors3d.json`：戰鬥和行走） | 英雄裝備的武器；換上另一把時立刻在背景要求 |
+| `town` | `town.json`（模型、天空、地面外觀）、3D 居民（`town_people.json`、`actors3d.json`） | 打開 3D 城鎮時（§4.7） |
 
 每個部分會沿著它的檔案所指名的東西追下去：`resources.json` 的 key 或路徑、`.anim` 或 `.particle` 的 `atlases`、`.atlas` 的圖頁
 （以 `.webp` 提供）、`.glb` 的圖片。**沒有任何部分追到的可下載檔案留在核心**，核心檔案指名的也一樣：遊戲讀的檔案永遠不會一直缺。
@@ -137,30 +138,17 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 **存讀檔有第三個分頁：除錯**（`saveDebugTab`）：每個有存檔（或損壞存檔）的欄位都有**清除**按鈕；「清除存檔 1 的資料？」詢問時
 預選**否**；**是**會刪除該欄位和它的備份（「已清除存檔 1」）。用來處理舊版本留下的壞存檔（Q155c）。Q / E 或 Tab 在三個分頁間切換。
 
-### 4.6 設定 > 下載格式（擁有者，2026-11-30）
+### 4.6 設定 > 下載畫質（2026-12-25；以前是下載格式，2026-11-30）
 
-網頁版的設定頁，**遊戲中和標題畫面都有**（擁有者：不只在遊戲中），有**下載格式**區：**WebP（預設）**、**ASTC 8×8**（下載最小，畫質較低）、**ASTC 6×6**（畫質較好）。選另一個會問
-「改用 ASTC 6×6 下載圖片？ 遊戲會儲存並重新啟動…」（是 / 否）；按是就存檔（`settings.json` 的 `downloadFormat`）、寫入進度、等
-IndexedDB 寫完後重新載入網頁，之後以該格式下載圖集頁。只有下載的圖頁會換；核心的圖頁（地圖圖集、`fx`）仍是 WebP。
+網頁版在第一次下載前會問畫質，設定頁（遊戲中和標題都有）可以更改：**高畫質**或**小檔案**。裝置用 WebP 還是 ASTC 由遊戲自己決定。檔案怎麼打包、兩種畫質各有什麼、快取怎麼保留兩種：[32](32_SMALLER_DOWNLOADS.md) §6–7。
+簡單說：`web_files.json` 的 `"variants"` 列出每個檔案的副本，`cDownloads::f_SetQuality` 把副本換進各部分需要的檔案，`vfs.h` 的轉向讓遊戲讀到副本。核心的圖頁（地圖圖集、`fx`）不變。
 
-| 17 張可下載的圖頁 | 下載（實際建置） | GPU 記憶體 |
-|---|---:|---:|
-| WebP q90 | 3.49 MB | 解開成 RGBA8：每像素 4 bytes |
-| ASTC 6×6 | 3.58 MB | 每像素 3.56 bits（約少 9 倍） |
-| ASTC 8×8 | 2.02 MB | 每像素 2 bits（少 16 倍） |
+### 4.7 3D 城鎮（負責人，2026-12-24）
 
-- **副本：** `tools/web/file_plan.py --texturec` 用 bgfx 的 `texturec` 把每張可下載的圖頁做成 ASTC（桌面版建置會產生它；網頁版
-  建置會找到它，`cmake/TomsPrerequisites.cmake`），第一次每頁約 5 秒，保存在 `web_pack/astc/`。每個打包成
-  `<圖頁>.astc6x6.ktxz`：`TOMSZ1`、KTX 的大小、zlib 壓縮的 KTX：圖集裡空白的區塊幾乎壓到沒有，所以 ASTC 的下載量接近 WebP
-  （伺服器不會自己 gzip `.ktx`）。`web_files.json` 把它們列在 `"variants"`；各部分仍然列 WebP 圖頁。
-- **遊戲裡：** `Downloads::f_SetFormat`（依存檔的設定）在部分需要的檔案中把每張圖頁換成它的副本，`vfs.h` 的轉向讓遊戲讀圖頁
-  `.png` 時讀到副本。`TextureRes` 解壓（stb_image 的 zlib），把 KTX 原樣交給 GPU（`IRenderer::f_LoadTextureFile`，bgfx）。
-  下次啟動時，快取會刪掉其他格式的圖頁。
-- **哪裡能用 ASTC：** GPU 本身要支援 ASTC（WebGL2 的 `WEBGL_compressed_texture_astc`）：iPhone、iPad、Android、Apple Silicon
-  Mac。**裝置不能用的格式不會顯示**（擁有者，2026-11-30）；只剩 WebP 時（大多數 Windows 電腦）整個下載格式區都隱藏，存檔裡的
-  ASTC 會以 WebP 使用。這些選項只在遊戲會下載時（網頁版）、而且建置有做出副本時才出現。
-- **在 Windows 上測試**時由 bgfx 在 CPU 上解開 ASTC（只在 `--stream-test` 允許）：`stream.format_switch`（選 ASTC 6×6、按是：
-  存檔並要求重新啟動）和 `stream.astc_battle`（圖頁為 ASTC 6×6 的戰鬥，畫面正確）。手機上 GPU 自己的 ASTC：還沒試過。
+- 網頁版也會出現「城鎮」按鈕。**第一次按下之前，不會下載城鎮的任何檔案**；按下後顯示下載框（新玩家是 25 個檔案、6.8 MB），
+  完成後城鎮就打開。瀏覽器會保留檔案，下次不用再下載。
+- 城鎮的等待是獨立的（`cFileGate::f_GateTown`）：還在下載的樓層不會拖住城鎮。「返回」會回到主畫面。
+- 所有檔案到齊後，`cTownView` 才要求場景，因為失敗過的場景不會再試一次。
 
 ## 5. 完成的內容
 
@@ -172,7 +160,7 @@ IndexedDB 寫完後重新載入網頁，之後以該格式下載圖集頁。只�
 | **D4** ✓ | 每次換樓層和戰鬥的檢查、凍結遊戲、預先下載下一層、之後重新載入 | `src/core/game/core/game_downloads.cpp`、`game_assets.cpp`（`f_LoadStage` → `f_LoadStageNow` + `f_GateOn`）、`game_combat.cpp` |
 | **D5** ✓ | 下載框（`overlay.rml`）、`debug.json`、F 鍵依開關、存讀檔的除錯分頁；文字 6 種語言 | `assets/media/ui/`、`assets/data/`、`game_player_menu.cpp`、`game_session.cpp` |
 | **D6** ✓ | 測試（§6）和這份文件 | |
-| **D8** ✓ | 設定 > 下載格式：WebP / ASTC 8×8 / ASTC 6×6，重新啟動（§4.6） | `file_plan.py --texturec`、`downloads.*`、`resource_types.cpp`、`bgfx_renderer.cpp`、`game_downloads.cpp`、`game_store.cpp`、`game_ui.cpp`、`main_sdl.cpp` |
+| **D8** ✓ | 設定 > 下載格式，2026-12-25 起為下載畫質（§4.6） | `file_plan.py --texturec`、`downloads.*`、`resource_types.cpp`、`bgfx_renderer.cpp`、`game_downloads.cpp`、`game_store.cpp`、`game_ui.cpp`、`main_sdl.cpp` |
 | **D7** | 之後另外做：縮小 `.wasm`，並在載入時於頁面顯示進度條（Q157b） | |
 
 **新的怪物、武器或樓層外觀都不用做任何事：** 工具會從資料找到它的檔案。新種類的檔案，或程式自己指名的檔案，可能要在
@@ -199,11 +187,14 @@ IndexedDB 寫完後重新載入網頁，之後以該格式下載圖集頁。只�
 | `stream.walk_3d` | 3D 的 F01：外觀、walk、上面的怪物、武器；預先下載下一層 |
 | `stream.battle_3d` | 3D 場景上的戰鬥 |
 | `stream.battle_boss` | 頭目的登場：它的音效和特效 |
+| `stream.town` | 主畫面、打開城鎮、下載它的檔案、走到村莊的房子（§4.7） |
 | `stream.download_box` | 在樓層檔案下載途中停下：`test-run/stream/download_box/download_box.png` 顯示下載框 |
-| `stream.format_switch` | 設定 > 下載格式：往下到 ASTC 6×6、按是：格式已存檔並要求重新啟動（§4.6） |
-| `stream.astc_battle` | 圖頁以 ASTC 6×6 下載的戰鬥，解壓並畫出（Windows 上由 bgfx 解開 ASTC） |
-| `stream.format_hidden` | 不支援 ASTC 的裝置（`--stream-astc=off`）：設定頁沒有下載格式區 |
-| `stream.title_format` | 標題的設定頁：往下到 ASTC 6×6、按是：存檔並要求重新啟動 |
+| `stream.format_switch` | 設定 > 下載畫質：往下到小檔案、按是：已存檔並要求重新啟動（§4.6） |
+| `stream.astc_battle` | 用小檔案和 ASTC 的戰鬥，解壓並畫出（Windows 上由 bgfx 解開 ASTC） |
+| `stream.small_battle` | 同一場戰鬥，圖片用 WebP |
+| `stream.format_hidden` | 不支援 ASTC 的裝置（`--stream-astc=off`）：同樣有兩種畫質 |
+| `stream.title_format` | 標題的設定頁：往下到小檔案、按是：存檔並要求重新啟動 |
+| `stream.first_quality` | 還沒選過畫質時按新遊戲：先詢問，再以小檔案開始 |
 
 ### 6.3 網頁
 

@@ -27,7 +27,7 @@ nlohmann::json f_ToJson(const sGameSettings& l_oS) {
     l_jJ[toms::field::g_pszBattleSpeed] = l_oS.m_fBattleSpeed;
     l_jJ[toms::field::g_pszViewScale] = l_oS.m_fViewScale;
     l_jJ[toms::field::g_pszBowTutorialDone] = l_oS.m_bBowTutorialDone;
-    l_jJ[toms::field::g_pszDownloadFormat] = l_oS.m_strDownloadFormat;
+    l_jJ[toms::field::g_pszDownloadQuality] = l_oS.m_strDownloadQuality;
     if (l_oS.m_jGameplayDebug.is_object() && !l_oS.m_jGameplayDebug.empty()) l_jJ[toms::field::g_pszGameplayDebug] = l_oS.m_jGameplayDebug;
     nlohmann::json l_jGfx = nlohmann::json::object();
     for (int l_iO = 0; l_iO < toms::gfx::g_iCount; ++l_iO)
@@ -60,7 +60,7 @@ sGameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     const float l_fView = l_jJ.value(toms::field::g_pszViewScale, 1.5f);
     l_oS.m_fViewScale = l_fView >= 0.5f && l_fView <= 4.0f ? l_fView : 1.5f;
     l_oS.m_bBowTutorialDone = l_jJ.value(toms::field::g_pszBowTutorialDone, false);
-    l_oS.m_strDownloadFormat = l_jJ.value(toms::field::g_pszDownloadFormat, std::string(l_oS.m_strDownloadFormat));
+    l_oS.m_strDownloadQuality = l_jJ.value(toms::field::g_pszDownloadQuality, std::string(l_oS.m_strDownloadQuality));
     const nlohmann::json l_jGd = l_jJ.value(toms::field::g_pszGameplayDebug, nlohmann::json::object());
     if (l_jGd.is_object()) l_oS.m_jGameplayDebug = l_jGd;
     const nlohmann::json l_jGfx = l_jJ.value(toms::field::g_pszGraphics, nlohmann::json::object());

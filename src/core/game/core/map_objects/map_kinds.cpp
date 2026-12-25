@@ -9,6 +9,8 @@
 #include "footprint.h"
 #include "game.h"
 #include "floor_rules.h"
+#include "floor_props.h"
+#include "floor_scenery.h"
 #include "hero_progress.h"
 #include "overlays.h"
 #include "story_system.h"
@@ -17,9 +19,11 @@
 #include "game_names.h"
 #include "map_looks.h"
 #include "map_objects.h"
+#include "monster_mood.h"
 #include "res_keys.h"
 #include "stage.h"
 #include "text_keys.h"
+#include "walk_view3d.h"
 
 #include <json.hpp>
 #include <glm/glm.hpp>
@@ -75,16 +79,27 @@ void cMonsterObject::f_DrawMarks(const sMapView& l_oV) {
     }
 }
 
+// A common monster's own way of standing there (monster_mood.h); an elite, a boss of four tiles: none.
+static uint32_t f_MoodHash(const std::string& l_strFloor, int l_iIndex) { return toms::f_TileHash(toms::f_TextHash(l_strFloor), l_iIndex, 0, 77u); }
+
 void cMonsterObject::f_Render(const sMapView& l_oV) {
     const sEntity* l_pE = f_Entity();
-    const float l_fHop = m_oG.m_oFloorRules.f_BehaviorHop(m_iIndex) * l_oV.m_fTs;   // up from its feet, in map pixels (3D: straight up)
-    if (l_fHop <= 0.0f) cMapObject::f_Render(l_oV);
-    else if (f_Status() != toms::state::g_pszGone) {
+    const bool l_bMood = l_pE && m_oG.m_oWalkView.f_MoodsOn() && !l_pE->m_jElite.is_object() && l_pE->m_oFp.m_iW == 1 && l_pE->m_oFp.m_iH == 1;
+    const toms::sMonsterMood l_oM = l_bMood ? toms::f_MonsterMood(f_MoodHash(m_oG.m_oSt.m_strId, m_iIndex), m_oG.m_oWalk.m_dIdleClockMs, m_oG.m_oWalkView.f_HeroNear(l_pE->m_iX, l_pE->m_iY) > 0.4f) : toms::sMonsterMood();
+    float l_fHop = m_oG.m_oFloorRules.f_BehaviorHop(m_iIndex) * l_oV.m_fTs;   // up from its feet, in map pixels (3D: straight up)
+    if (f_Status() != toms::state::g_pszGone) {
         const sLookChain* l_pC = f_Look(f_Status());
         if (!l_pC) l_pC = f_Look(toms::state::g_pszIdle);
         sMapRect l_oUp = f_Rect(l_oV);
-        l_oUp.m_fY -= l_fHop;
+        if (l_fHop <= 0.0f) l_fHop = l_oM.m_fHop * l_oUp.m_fH;
+        const float l_fW = l_oUp.m_fW * l_oM.m_fScale * l_oM.m_fWide, l_fH = l_oUp.m_fH * l_oM.m_fScale * l_oM.m_fHigh;
+        l_oUp = {l_oUp.m_fX + (l_oUp.m_fW - l_fW) * 0.5f, l_oUp.m_fY + l_oUp.m_fH - l_fH - l_fHop, l_fW, l_fH};   // on the same feet
+        if (l_bMood && m_oG.m_pRen) m_oG.m_pRen->f_SetWorldTint(l_oM.m_arrTint);
         m_bDrawn = l_pC && l_pE && l_pC->f_Draw(m_oG, l_oV, l_oUp, l_pE->m_iX, l_pE->m_iY, m_fStatusMs);
+        if (l_bMood && m_oG.m_pRen) {
+            m_oG.m_pRen->f_SetWorldTint(g_arrWhite);
+            if (!m_oG.m_oFloorRules.f_PackMarked(m_iIndex)) toms::f_DrawEmote(m_oG.m_pRen, l_oM.m_eEmote, l_oUp.m_fX + l_oUp.m_fW * 0.72f, l_oUp.m_fY + l_oUp.m_fH * 0.10f, l_oV.m_fSSize * 0.038f, l_oM.m_fEmoteT);
+        }
     }
     if (!l_pE || f_Status() == toms::state::g_pszGone) return;
     {   // what it carries over its head (a treasure box)
@@ -138,6 +153,48 @@ nlohmann::json cMonsterObject::f_Details() const {
     return l_jJ;
 }
 
+// ---- in a box (docs/gameplay/44 §4) ----
+bool cItemObject::f_BoxLook(toms::sBoxLook& l_oOut) const {
+    const sEntity* l_pE = f_Entity();
+    if (!l_pE || !m_oG.m_oWalkView.f_BoxesOn() || f_Status() == toms::state::g_pszGone || l_pE->m_jLook.is_object() || m_oG.m_oItems.f_Type(l_pE->m_strId) == toms::item_type::g_pszSpring) return false;
+    l_oOut.m_v3Color = m_oG.m_oWalkView.f_BoxColor(l_pE->m_strId);
+    l_oOut.m_fOpenMs = m_strStatus == toms::state::g_pszOpening ? m_fStatusMs : -1.0f;
+    return true;
+}
+
+void cItemObject::f_Update(int l_iDtMs) {
+    cMapObject::f_Update(l_iDtMs);
+    if (m_strStatus == toms::state::g_pszOpening && m_fStatusMs >= (float)m_oG.m_oWalkView.f_BoxOpenMs()) f_SetStatus(toms::state::g_pszGone);
+}
+
+void cItemObject::f_Render(const sMapView& l_oV) {
+    toms::sBoxLook l_oB;
+    const sEntity* l_pE = f_Entity();
+    if (!f_BoxLook(l_oB)) { if (m_strStatus != toms::state::g_pszOpening) cMapObject::f_Render(l_oV); return; }
+    const sLookChain* l_pC = f_Look(toms::state::g_pszIdle);
+    m_bDrawn = true;   // (its box: cWalkView3D::f_DrawScenery)
+    const sMapRect l_oR = cMapObject::f_Rect(l_oV);
+    float l_fSize = 0.0f, l_fUp = 0.0f, l_fAlpha = 1.0f;   // of its rect; up from its feet in its heights
+    if (l_oB.m_fOpenMs >= 0.0f) {   // out of it, over his head, and gone
+        const float l_fT = l_oB.m_fOpenMs / (float)std::max(1, m_oG.m_oWalkView.f_BoxOpenMs());
+        const float l_fRise = std::clamp((l_fT - 0.12f) / 0.4f, 0.0f, 1.0f), l_fOut = 1.0f - (1.0f - l_fRise) * (1.0f - l_fRise);
+        l_fSize = 0.35f + 0.75f * l_fOut;
+        l_fUp = 0.3f + 1.75f * l_fOut;
+        l_fAlpha = l_fRise <= 0.0f ? 0.0f : 1.0f - std::clamp((l_fT - 0.82f) / 0.18f, 0.0f, 1.0f);
+    } else if (m_oG.m_oWalkView.f_BoxPeek()) {   // he is close: a look at what is inside
+        const float l_fNear = m_oG.m_oWalkView.f_HeroNear(l_pE->m_iX, l_pE->m_iY);
+        l_fSize = 0.55f * l_fNear;
+        l_fUp = 0.45f + 0.30f * l_fNear + 0.03f * std::sin((float)std::fmod(m_oG.m_oWalk.m_dIdleClockMs, 1400.0) / 1400.0f * 6.2831853f);
+        l_fAlpha = l_fNear;
+    }
+    if (l_fSize <= 0.05f || l_fAlpha <= 0.02f || !l_pC || !m_oG.m_pRen) return;
+    const float l_arrTint[4] = {1.0f, 1.0f, 1.0f, l_fAlpha};
+    m_oG.m_pRen->f_SetWorldTint(l_arrTint);
+    const float l_fW = l_oR.m_fW * l_fSize, l_fH = l_oR.m_fH * l_fSize;
+    l_pC->f_Draw(m_oG, l_oV, {l_oR.m_fX + (l_oR.m_fW - l_fW) * 0.5f, l_oR.m_fY + l_oR.m_fH - l_fH - l_fUp * l_oR.m_fH, l_fW, l_fH}, l_pE->m_iX, l_pE->m_iY, m_fStatusMs);
+    m_oG.m_pRen->f_SetWorldTint(g_arrWhite);
+}
+
 // Keys and coins apply at once; usable items (gems, potions, scrolls) go into the inventory.
 cMapObject::eTouch cItemObject::f_OnTouch(int, int) {
     sEntity& l_oE = *f_Entity();
@@ -165,6 +222,7 @@ cMapObject::eTouch cItemObject::f_OnTouch(int, int) {
     // Milestone 7: the clear survives a reload of this floor (entityStatus_).
     toms::f_SetEntityStatus(m_oG.m_mapEntityStatus, m_oG.m_oFloorRules.f_StatusKeyAt(l_oE.m_iX, l_oE.m_iY), toms::eEntityStatus::Collected);
     toms::f_GlobalEventBus().f_Publish(toms::sItemCollected{l_oE.m_strId, m_oG.m_strCurStage});
+    if (m_oG.m_oWalkView.f_BoxesOn()) f_SetStatus(toms::state::g_pszOpening);   // its box opens (the item is his already)
     m_oG.m_oStory.f_FireLinkedEvents(l_oE);
     return eTouch::Pass;
 }
@@ -306,8 +364,23 @@ bool cCageObject::f_BumpBeforeStep(int l_iX, int l_iY) {
 }
 
 // A chest stands on its tile, a little smaller than it, while it is shown (not used up: hidden or opened).
+bool cChestObject::f_BoxLook(toms::sBoxLook& l_oOut) const {   // in 3D: a bigger box, its level's colour
+    const sEntity* l_pE = f_Entity();
+    if (!l_pE || !m_oG.m_oWalkView.f_BoxesOn() || f_Status() == toms::state::g_pszGone) return false;
+    if (const toms::sChestDef* l_pC = m_oG.m_oFloorRules.f_Chests().f_Find(l_pE->m_strId)) l_oOut.m_v3Color = glm::vec3(l_pC->m_arrColor[0], l_pC->m_arrColor[1], l_pC->m_arrColor[2]);
+    l_oOut.m_fScale = 1.35f;
+    l_oOut.m_fOpenMs = m_strStatus == toms::state::g_pszOpening ? m_fStatusMs : -1.0f;
+    return true;
+}
+
+void cChestObject::f_Update(int l_iDtMs) {
+    cMapObject::f_Update(l_iDtMs);
+    if (m_strStatus == toms::state::g_pszOpening && m_fStatusMs >= (float)m_oG.m_oWalkView.f_BoxOpenMs()) f_SetStatus(toms::state::g_pszGone);
+}
+
 void cChestObject::f_Render(const sMapView& l_oV) {
     const sEntity* l_pE = f_Entity();
+    if (toms::sBoxLook l_oB; f_BoxLook(l_oB)) { m_bDrawn = true; return; }   // (its box: cWalkView3D::f_DrawScenery)
     if (!l_pE || l_pE->m_bConsumed) return;
     const sMapRect l_oR = cMapObject::f_Rect(l_oV);
     const float l_fW = l_oR.m_fW * 0.86f, l_fH = l_oR.m_fW * 0.62f;
@@ -320,6 +393,8 @@ bool cChestObject::f_BumpBeforeStep(int l_iX, int l_iY) {
     const sEntity* l_pE = f_Entity();
     if (!l_pE || l_pE->m_bConsumed || l_pE->m_iX != l_iX || l_pE->m_iY != l_iY) return false;
     if (const toms::sChestDef* l_pC = m_oG.m_oFloorRules.f_BumpChest(*f_Entity()))   // opened: its level's items, as if picked up
+    {
+        if (m_oG.m_oWalkView.f_BoxesOn()) f_SetStatus(toms::state::g_pszOpening);
         for (const toms::sChestItem& l_oI : l_pC->m_vItems) {
             for (int l_iN = 0; l_iN < l_oI.m_iCount; ++l_iN) m_oG.m_oStory.f_ReceiveItem(l_oI.m_strItem);
             std::string l_strName = m_oG.m_oItems.f_Name(l_oI.m_strItem, m_oG.m_oLocale);
@@ -327,6 +402,7 @@ bool cChestObject::f_BumpBeforeStep(int l_iX, int l_iY) {
             m_oG.m_oBus.f_Publish(toms::sAnnounce{m_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszItemTitle),
                                                   toms::f_FillText(m_oG.m_oLocale.f_Tr(toms::EVENT_TEXT::g_pszGotItem), {{toms::field::g_pszItem, l_strName}})});   // with the chest's own line: one dialog
         }
+    }
     return true;
 }
 

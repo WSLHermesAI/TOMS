@@ -105,7 +105,7 @@ static std::shared_ptr<cMapObject> f_MakeObject(cGame& l_oG, int l_iIndex, const
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszEventTile)) return std::make_shared<cEventObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszNpc)) return std::make_shared<cNpcObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszGate)) return std::make_shared<cGateObject>(l_oG, l_iIndex);
-    if (f_StartsWith(l_oE.m_strKind, "door:")) return std::make_shared<cDoorObject>(l_oG, l_iIndex);
+    if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszDoor)) return std::make_shared<cDoorObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszCage)) return std::make_shared<cCageObject>(l_oG, l_iIndex);
     if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszChest)) return std::make_shared<cChestObject>(l_oG, l_iIndex);
     if (l_oE.m_strKind == "stairs_up" || l_oE.m_strKind == "stairs_down" || l_oE.m_strKind == toms::maze::g_pszPlayerStart) return std::make_shared<cStairsObject>(l_oG, l_iIndex);
@@ -247,7 +247,7 @@ static void f_Build(cGame& l_oG, cMapFloor& l_oF, toms::cNode& l_oRoot, std::vec
         const sEntity& l_oE = l_oG.m_oSt.m_vEntities[(size_t)l_iI];
         std::shared_ptr<cMapObject> l_spO = f_MakeObject(l_oG, l_iI, l_oE);
         l_spO->f_SetName(l_oE.m_strKind + " (" + std::to_string(l_oE.m_iX) + "," + std::to_string(l_oE.m_iY) + ")");
-        if (f_StartsWith(l_oE.m_strKind, "door:")) {
+        if (f_StartsWith(l_oE.m_strKind, toms::key_prefix::g_pszDoor)) {
             l_spO->f_SetLook(toms::state::g_pszOpening, f_OpeningLook(l_oG, l_oE.m_strId));
         } else {
             l_spO->f_SetLook(toms::state::g_pszIdle, f_LegacyIdleLook(l_oG, l_oE));

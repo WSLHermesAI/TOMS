@@ -38,7 +38,7 @@
 
     <div data-if="title.confirm_open">
         <div class="fill scrim"></div>
-        <div id="confirm" class="panel" data-class-with-body="title.confirm_body != ''">
+        <div id="confirm" class="panel" data-class-with-body="title.confirm_body != ''" data-class-tall="title.confirm_tall">
             <div id="question">{{title.confirm_question}}</div>
             <div id="body" data-if="title.confirm_body != ''">{{title.confirm_body}}</div>
             <div id="answers">

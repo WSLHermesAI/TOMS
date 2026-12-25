@@ -40,8 +40,8 @@ Everything is in `assets/media/actors3d/`. **A model has no animation in it, and
 **The hero's animations:** `idle`, `charge`, `attack`, `attack_big`, `miss`, `hurt`, `hurt_big`, `die`, `win`, `walk`, `run`. The sword has three more, for its jump to the monster: `jump_in`, `land`,
 `jump_back` ([41](../gameplay/41_BATTLE_COMMANDS.md) §4).
 
-**Seven weapons share the three models:** the swords use the sword, the wand the staff, the long bow the bow. A weapon with no
-entry is drawn in 2D.
+**Eight weapons share the three models:** the swords use the sword, the wand the staff, the long bow the bow. The twin daggers are two small
+swords, the left one held backwards, with the sword's animations (2026-12-24). A weapon with no entry is drawn in 2D: only the war hammer now.
 
 ## 3. How they are made
 
@@ -194,6 +194,7 @@ fight starts is gone, and the models' pictures are smaller.
 - **The models' pictures are smaller on the web only** (`tools/web/pack_glb.py`, run by the web build; sizes in `web_parts.json`
   `pictures`): the battle hero 1024 pixels instead of 2048, the walking hero and the weapons 512 instead of 1024, the Thicketoad
   still 1024 but saved again. No difference was seen in the fight's pictures. The desktop game and the editors read the full ones.
+  Since 2026-12-25 the whole model is packed, in two qualities: [32](32_SMALLER_DOWNLOADS.md) §6–7.
 
 ## 9. The town's people in 3D: one set of animations (2026-12-24)
 

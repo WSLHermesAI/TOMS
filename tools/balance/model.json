@@ -84,6 +84,13 @@
     "maxHpShare": 0.6,
     "maxBossHpShare": 0.85
   },
+  "hpAbove": {
+    "_comment": "The owner (Q222, 2026-12-25): most fights above F20 ended in one attack, so the normal monsters first met above this floor have this many times the curve's HP. Bosses keep theirs, and the hero's level table is not refit to it.",
+    "floor": 20,
+    "times": 2.0,
+    "_except": "Not raised (the owner, Q274, 2026-12-25): the vampire bat was already tougher than its neighbours and ended 4 of 11 lost climbs.",
+    "except": ["vampire_bat"]
+  },
   "mapping": {
     "_goldScale": "DQ3's gold x this keeps our economy: our monsters' total gold before the curve (2026-12-13) / DQ3's at their places. Fixed, so running the tool again gives the same numbers.",
     "goldScale": 0.14869,

@@ -67,58 +67,88 @@ bool toms::cFileGate::f_DebugOn(const char* l_pszSwitch) const {
 
 bool toms::cFileGate::f_FileGateOn() const { return f_GateShown(); }
 
-void toms::cFileGate::f_RefreshTitleFormats() {
-    const std::vector<int> l_vRows = f_DownloadRows();
-    int l_iCurrent = 0;
-    for (size_t l_nR = 0; l_nR < l_vRows.size(); l_nR++) if (l_vRows[l_nR] == f_DownloadFormatIndex()) l_iCurrent = (int)l_nR;
-    m_oTitle.f_SetFormatRows((int)l_vRows.size(), l_iCurrent);
+void toms::cFileGate::f_RefreshTitleQuality() {
+    m_oTitle.f_SetQualityRows(f_SettingsDownloadRowCount(), f_DownloadQualityIndex());
+    // never chosen: asked before the first download, the small one marked on a phone
+    m_oTitle.f_SetQualityUnchosen(f_SettingsDownloadRowCount() > 0 && m_oSettings.m_strDownloadQuality.empty(), m_bPhone ? 1 : 0);
 }
 
-const std::vector<std::string>& toms::cFileGate::f_DownloadFormats() {
-    static const std::vector<std::string> l_vFormats = {toms::download_format::g_pszWebp, toms::download_format::g_pszAstc8x8,
-                                                        toms::download_format::g_pszAstc6x6};
-    return l_vFormats;
+const std::vector<std::string>& toms::cFileGate::f_DownloadQualities() {
+    static const std::vector<std::string> l_vQualities = {toms::download_quality::g_pszHigh, toms::download_quality::g_pszSmall};
+    return l_vQualities;
 }
 
-std::vector<int> toms::cFileGate::f_DownloadRows() const {
-    // only where the game downloads (the web), and only when the build made the other formats (texturec was found)
-    std::vector<int> l_vRows;
-    if (!m_pDownloads || !m_pDownloads->f_Active() || m_pDownloads->f_List().m_mapVariants.empty()) return l_vRows;
-    for (int l_iI = 0; l_iI < (int)f_DownloadFormats().size(); l_iI++)
-        if (f_DownloadFormatUsable(l_iI)) l_vRows.push_back(l_iI);
-    if (l_vRows.size() < 2) l_vRows.clear();   // WebP alone: the section is not shown
-    return l_vRows;
+int toms::cFileGate::f_SettingsDownloadRowCount() const {
+    // only where the game downloads (the web), and only when the build made the small copies
+    return m_pDownloads && m_pDownloads->f_Active() && m_pDownloads->f_HasQualities() ? (int)f_DownloadQualities().size() : 0;
 }
 
-int toms::cFileGate::f_SettingsDownloadRowCount() const { return (int)f_DownloadRows().size(); }
-
-int toms::cFileGate::f_DownloadFormatIndex() const {   // the one in use: the saved one, or WebP when this GPU cannot use it
-    const auto& l_vF = f_DownloadFormats();
-    for (size_t l_nI = 0; l_nI < l_vF.size(); l_nI++)
-        if (l_vF[l_nI] == m_oSettings.m_strDownloadFormat) return f_DownloadFormatUsable((int)l_nI) ? (int)l_nI : 0;
-    return 0;
+int toms::cFileGate::f_DownloadQualityIndex() const {   // the one in use
+    return m_oSettings.m_strDownloadQuality == toms::download_quality::g_pszSmall ? 1 : 0;
 }
 
-bool toms::cFileGate::f_DownloadFormatUsable(int l_iIdx) const {
-    const auto& l_vF = f_DownloadFormats();
-    if (l_iIdx <= 0) return true;   // WebP: everywhere
-    if (l_iIdx >= (int)l_vF.size() || !m_pDownloads || !m_pRen) return false;
-    return m_pDownloads->f_List().m_mapVariants.count(l_vF[(size_t)l_iIdx]) &&
-           m_pRen->f_SupportsTextureFormat(l_vF[(size_t)l_iIdx], m_bEmulatedFormats);
+std::string toms::cFileGate::f_DownloadQualityName(int l_iIdx) const {
+    return m_oLocale.f_Tr(l_iIdx == 1 ? toms::SETTINGS_TEXT::g_pszDownloadSmall : toms::SETTINGS_TEXT::g_pszDownloadHigh);
 }
 
-void toms::cFileGate::f_ApplyDownloadFormat(int l_iIdx) {
-    const auto& l_vF = f_DownloadFormats();
-    if (l_iIdx < 0 || l_iIdx >= (int)l_vF.size()) return;
-    m_oSettings.m_strDownloadFormat = l_vF[(size_t)l_iIdx];
+std::string toms::cFileGate::f_DownloadQualityLabel(int l_iIdx, bool l_bWithHere) const {
+    if (!m_pDownloads || l_iIdx < 0 || l_iIdx >= (int)f_DownloadQualities().size()) return std::string();
+    const toms::dl::cDownloads::sSize l_oS = m_pDownloads->f_SizeOf(f_DownloadQualities()[(size_t)l_iIdx]);
+    const char* l_pszKey = l_oS.m_u64Here && l_bWithHere ? toms::SETTINGS_TEXT::g_pszDownloadSizeHere : toms::SETTINGS_TEXT::g_pszDownloadSize;
+    return f_TrParam(f_TrParam(f_TrParam(m_oLocale.f_Tr(l_pszKey), toms::field::g_pszName, f_DownloadQualityName(l_iIdx)),
+                               toms::field::g_pszSize, f_Size(l_oS.m_u64Bytes)), toms::field::g_pszDone, f_Size(l_oS.m_u64Here));
+}
+
+void toms::cFileGate::f_ApplyDownloadQuality(int l_iIdx) {
+    if (l_iIdx < 0 || l_iIdx >= (int)f_DownloadQualities().size()) return;
+    const bool l_bFirst = m_oSettings.m_strDownloadQuality.empty() && m_oTitle.f_IsOpen();
+    m_oSettings.m_strDownloadQuality = f_DownloadQualities()[(size_t)l_iIdx];
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
+    if (l_bFirst) {   // nothing was downloaded yet: from here on in this quality
+        if (m_pDownloads) {
+            m_pDownloads->f_SetQuality(m_oSettings.m_strDownloadQuality, m_pDownloads->f_Astc());
+            m_oGate.m_vFiles = m_pDownloads->f_Need(m_oGate.m_vParts);   // the floor behind the title waits for these copies
+            if (m_oGate.m_bOn) m_pDownloads->f_Request(m_pDownloads->f_Missing(m_oGate.m_vFiles));
+        }
+        f_RefreshTitleQuality();
+        return;
+    }
     m_oBus.f_Publish(sFlushSaveAsked{});   // the run as it is now, before the game starts again
     m_oMenuState.m_bRelaunchRequest = true;
-    std::fprintf(stderr, "[download] download format set to %s: relaunching\n", m_oSettings.m_strDownloadFormat.c_str());
+    std::fprintf(stderr, "[download] download quality set to %s: relaunching\n", m_oSettings.m_strDownloadQuality.c_str());
 }
 
-bool toms::cFileGate::f_GateShown() const { return m_oGate.m_bOn && !m_oTitle.f_IsOpen() && !m_oOverlays.f_MainOpen(); }
+bool toms::cFileGate::f_FloorGateShown() const { return m_oGate.m_bOn && !m_oTitle.f_IsOpen() && !m_oOverlays.f_MainOpen(); }
+bool toms::cFileGate::f_TownGateShown() const { return m_oTownGate.m_bOn && !m_oTitle.f_IsOpen() && m_oOverlays.f_MainOpen(); }
+bool toms::cFileGate::f_GateShown() const { return f_FloorGateShown() || f_TownGateShown(); }
+const toms::sFileGate& toms::cFileGate::f_Waiting() const { return f_TownGateShown() ? m_oTownGate : m_oGate; }
+
+bool toms::cFileGate::f_TownComes() const {
+    return m_pDownloads && m_pDownloads->f_Active() && !m_pDownloads->f_Need({toms::download_part::g_pszTown}).empty();
+}
+
+bool toms::cFileGate::f_TownHere() const {
+    return !m_pDownloads || !m_pDownloads->f_Active() ||
+           (m_pDownloads->f_Ready() && m_pDownloads->f_Missing(m_pDownloads->f_Need({toms::download_part::g_pszTown})).empty());
+}
+
+void toms::cFileGate::f_GateTown() {
+    if (f_TownHere()) return;
+    m_oTownGate = sFileGate{};
+    m_oTownGate.m_bOn = true;
+    m_oTownGate.m_vFiles = m_pDownloads->f_Need({toms::download_part::g_pszTown});
+    const std::vector<std::string> l_vMissing = m_pDownloads->f_Missing(m_oTownGate.m_vFiles);
+    m_pDownloads->f_Request(l_vMissing);
+    std::fprintf(stderr, "[download] the town: %zu of its %zu files to download\n", l_vMissing.size(), m_oTownGate.m_vFiles.size());
+}
+
+bool toms::cFileGate::f_UpdateTownGate() {
+    if (!f_TownGateShown()) { m_oTownGate.m_bOn = false; return false; }
+    if (!m_pDownloads->f_Missing(m_oTownGate.m_vFiles).empty()) return true;
+    m_oTownGate = sFileGate{};
+    return false;
+}
 
 std::vector<std::string> toms::cFileGate::f_FloorParts(const sStage& l_oSt) const {
     std::vector<std::string> l_vParts = {toms::download_part::g_pszWalk, toms::download_part::g_pszFight,
@@ -139,6 +169,7 @@ void toms::cFileGate::f_GateOn(const std::vector<std::string>& l_vParts, bool l_
     if (l_bBattle && l_vMissing.empty()) return;   // a battle waits only for what it lacks
     if (m_oGate.m_bOn) {   // already waiting (a floor, then its battle at once): both
         m_oGate.m_vFiles.insert(m_oGate.m_vFiles.end(), l_vFiles.begin(), l_vFiles.end());
+        m_oGate.m_vParts.insert(m_oGate.m_vParts.end(), l_vParts.begin(), l_vParts.end());
         m_oGate.m_bBattle = m_oGate.m_bBattle && l_bBattle;
         return;
     }
@@ -146,6 +177,7 @@ void toms::cFileGate::f_GateOn(const std::vector<std::string>& l_vParts, bool l_
     m_oGate.m_bOn = true;
     m_oGate.m_bBattle = l_bBattle;
     m_oGate.m_vFiles = l_vFiles;
+    m_oGate.m_vParts = l_vParts;
     if (!l_vMissing.empty())
         std::fprintf(stderr, "[download] %s: %zu of its %zu files to download\n", l_bBattle ? "the battle" : m_oSt.m_strId.c_str(),
                      l_vMissing.size(), l_vFiles.size());
@@ -153,14 +185,17 @@ void toms::cFileGate::f_GateOn(const std::vector<std::string>& l_vParts, bool l_
 
 bool toms::cFileGate::f_UpdateFileGate(int l_iDtMs) {
     if (!m_pDownloads || !m_pDownloads->f_Active()) return false;
+    // no download before the player chose its quality (docs/engine/32 §7); the title gone without an answer (a test): high
+    m_pDownloads->f_Hold(m_oTitle.f_IsOpen() && f_SettingsDownloadRowCount() > 0 && m_oSettings.m_strDownloadQuality.empty());
     m_pDownloads->f_Update(l_iDtMs);
+    if (m_oTownGate.m_bOn && f_UpdateTownGate()) return true;
     if (!m_oGate.m_bOn) {
         if (m_pDownloads->f_TakeArrived() > 0) f_AfterFilesArrived(false);   // ahead, or a file read before it was asked for
         f_AskWornWeapon();
         f_PrefetchNextFloor();
         return false;
     }
-    const bool l_bShown = f_GateShown();
+    const bool l_bShown = f_FloorGateShown();
     if (l_bShown) m_oGate.m_iShownMs += std::max(0, l_iDtMs);
     const bool l_bHere = m_pDownloads->f_Ready() && m_pDownloads->f_Missing(m_oGate.m_vFiles).empty();
     const int l_iMinMs = m_oGate.m_bBattle ? 0 : m_oData.m_jStage3D.value(toms::field::g_pszFileCheckMs, g_iDefaultCheckMs);
@@ -177,6 +212,7 @@ void toms::cFileGate::f_AfterFilesArrived(bool l_bGateOpened) {
     if (m_upRes) m_upRes->f_RetryFailed();   // what was read before its file was here, loaded again in place
     m_oBattle.f_RetryFx();
     m_oCast.f_RetryFailed();
+    m_oAudio.f_RetryMusic();
     if (!l_bGateOpened) return;
     // the battle's views were made (or tried) while the game waited: made again from the files now here
     m_oBView.m_strBattleRigWeapon.clear();
@@ -218,9 +254,9 @@ void toms::cFileGate::f_BuildDownloadUi(toms::sUiOverlay& l_oO) const {
     const toms::cLocale& l_oL = m_oLocale;
     l_oO.m_bLoad = true;
     const toms::dl::sProgress l_oP = m_pDownloads->f_Progress();
-    const std::vector<std::string> l_vMissing = m_pDownloads->f_Missing(m_oGate.m_vFiles);
+    const std::vector<std::string> l_vMissing = m_pDownloads->f_Missing(f_Waiting().m_vFiles);
     if (l_vMissing.empty() || l_oP.m_iFiles == 0) {   // only checking: "讀取資料中…請稍候" (a battle: "準備戰鬥…")
-        l_oO.m_strLoadTitle = l_oL.f_Tr(m_oGate.m_bBattle ? toms::DOWNLOAD_TEXT::g_pszBattle : toms::DOWNLOAD_TEXT::g_pszChecking);
+        l_oO.m_strLoadTitle = l_oL.f_Tr(f_Waiting().m_bBattle ? toms::DOWNLOAD_TEXT::g_pszBattle : toms::DOWNLOAD_TEXT::g_pszChecking);
         return;
     }
     // Q152: no question, the whole download and the file on its way
@@ -246,6 +282,12 @@ bool toms::cFileGate::f_FileGateEvent(const std::string& l_strName) {
     if (l_strName == toms::ui::g_pszDlRetry) {
         if (m_pDownloads) m_pDownloads->f_Retry();
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+        return true;
+    }
+    if (l_strName == toms::ui::g_pszDlBack && f_TownGateShown()) {   // the town given up: the main screen again
+        m_oTownGate = sFileGate{};
+        if (m_pDownloads) m_pDownloads->f_Retry();
+        m_oBus.f_Publish(sTownCloseAsked{});
         return true;
     }
     if (l_strName == toms::ui::g_pszDlBack) {   // give up waiting: back to the title (the run is saved on every floor change)

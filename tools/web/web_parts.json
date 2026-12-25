@@ -2,16 +2,23 @@
   "_doc": [
     "web_parts.json: how tools/web/file_plan.py splits the web build's files (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §3).",
     "Paths are under assets/media; ** = any folders.",
-    "exclude: never on the web (the 3D town and its people: until the owner asks for it there, its button does not show; the browser draws the text: no fonts; the city title model: the owner, 2026-11-30, Q151b).",
-    "pictures: the longest side, in pixels, of a 3D fighter's pictures on the web (tools/web/pack_glb.py; the owner, 2026-12-23, Q250); the desktop reads the full ones.",
+    "exclude: never on the web (the 3D baker and Mira: not in the town yet; the browser draws the text: no fonts; the city title model: the owner, 2026-11-30, Q151b).",
+    "pictures: the longest side, in pixels, of a 3D model's pictures on the web (tools/web/pack_glb.py; the owner, 2026-12-23, Q250); the desktop reads the full ones.",
+    "models: the .glb files packed for the web (tools/web/pack_glb.py, docs/engine/32 §6).",
+    "quality: the two downloads a player chooses from (docs/engine/32 §7; the owner, 2026-12-25, Q271). webp: a model's colours, bumpWebp: its bump map, pageWebp: an atlas page, pictureWebp: a floor's painted picture (0-100); bump: the bump map's size against the colours'; side: no picture longer than this; astcDb: how like its source an ASTC 8x8 picture must be (under it: 6x6). ASTC is used only where it is smaller than the WebP.",
     "downloadable: the files that may be downloaded when first needed instead of being in toms_game.data. A file here that no part of the game reaches (file_plan.py's parts) stays in the core, so nothing the game reads is ever missing for good.",
     "core: always in the core, even when a part reaches them (what the title, the main screen and the UI need at once).",
     "fight: files the battle code names itself (not through the data), added to the 'fight' part.",
     "fightSources: the C++ files whose toms::key:: sounds and music belong to a battle (the rest of the code's keys stay in the core)."
   ],
+  "models": ["actors3d/*.glb", "town/*.glb", "battle3d/*.glb"],
+  "quality": {
+    "high":  {"webp": 85, "bumpWebp": 88, "bump": 1.0, "pageWebp": 90, "astcDb": 36},
+    "small": {"webp": 75, "bumpWebp": 82, "bump": 0.5, "pageWebp": 70, "pictureWebp": 72, "astcDb": 28, "side": 512}
+  },
   "pictures": {"default": 512, "hero_battle.glb": 1024, "thicketoad.glb": 1024},
-  "exclude": ["fonts/**", "env/**", "models/VirtualCity.glb", "atlas/brawler*", "anim/brawler*", "town/**", "actors3d/folk_*", "web_files.json"],
-  "downloadable": ["actors3d/**", "anim/**", "atlas/**", "battle3d/**", "fx/**", "models/**", "music/**", "sfx/**", "stage3d/**"],
+  "exclude": ["fonts/**", "env/**", "models/VirtualCity.glb", "atlas/brawler*", "anim/brawler*", "actors3d/folk_baker.glb", "actors3d/folk_mira.glb", "web_files.json"],
+  "downloadable": ["actors3d/**", "anim/**", "atlas/**", "battle3d/**", "fx/**", "models/**", "music/**", "sfx/**", "stage3d/**", "town/**"],
   "core": ["atlas/game.*", "atlas/fx.*", "anim/monster_idle.anim", "anim/npc_idle.anim", "anim/map_hint.anim", "anim/door_open.anim"],
   "fight": ["fx/battle.particle", "anim/monster_battle.anim"],
   "fightSources": ["game_combat*.cpp", "game_gauntlet.cpp", "game_moment.cpp", "game_skills.cpp", "fighter_view.cpp"]

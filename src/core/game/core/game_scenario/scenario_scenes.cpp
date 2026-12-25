@@ -200,12 +200,12 @@ bool cGame::f_ScenarioMenu(const nlohmann::json& l_jSc, std::string& l_strError)
     const int l_iI = f_MenuTabIndex(l_strTab);
     if (l_iI < 0) return f_ScenarioBad(l_strError, "menu tab \"" + l_strTab + "\" (status, gear, items, events, cards, system)");
     m_oUi.f_OpenPlayerMenu(l_iI);
-    // "page": "settings" opens the System tab's Settings page; "row": "downloadFormat" puts the cursor on its
-    // first Download format row (the web, docs/engine/26 §4.6); "graphics" on the first Graphics row
+    // "page": "settings" opens the System tab's Settings page; "row": "downloadQuality" puts the cursor on its
+    // first Download quality row (the web, docs/engine/32 §7); "graphics" on the first Graphics row
     if (l_jMenu.value(toms::field::g_pszPage, std::string()) == "settings") {   // name-ok: the scenario's own word
         m_oMenuState.m_eInGameMenuPage = eInGameMenuPage::Settings;
         m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageIndex();
-        if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDownloadFormat)
+        if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDownloadQuality)
             m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageCount() + m_oUi.f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount;
         // "row": "graphics": the first Graphics row (docs/engine/27)
         if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszGraphics)

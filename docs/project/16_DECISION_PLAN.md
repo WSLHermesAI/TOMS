@@ -26,7 +26,7 @@ To run it again: "run the decision planner", or `/decision-planner` in Claude Co
 
 | | Work | What is in it |
 |---|---|---|
-| 1 | **Town** | All people in 3D (Q258); places that change their look as they grow (doc 39 §4.2); people met on the road (Q215); a bounty board (Q210); then free plots for buildings found in the tower (Q80) |
+| 1 | **Town** | Since 2026-12-25 in the steps of doc [39](../gameplay/39_TOWN_3D.md) §9.5: AAA rendering, buildings to upgrade. In it or after it: all people in 3D (Q258); places that change their look as they grow (doc 39 §4.2); people met on the road (Q215); a bounty board (Q210); then free plots for buildings found in the tower (Q80) |
 | 2 | **Clearer battle** | Attack colours in the mild version, spells guard only (Q203–Q206); the aim point (Q207); the camera steps and the camera panel (Q208, Q209) |
 | 3 | **Measure the balance again** | The auto-player learns potions before hard fights, ultimates and spells (Q196, Q197), then the runs (Q199–Q201). After the battle work, because that changes the numbers |
 | 4 | **Cards and unlocks** | The calculator, the plain start, the card book on F04, card slots, card training, skills (Q158–Q175); the big bosses of chapter 1 at the end (Q173) |

@@ -1,0 +1,8 @@
+{
+  "_comment": "The floor's things lie in closed boxes (docs/gameplay/44_FLOOR_SCENERY.md §4): on F01 the hero steps onto the box at (2, 2), its lid opens and its 10 gold are his; the other items still stand on the floor, each in its box.",
+  "scene": "stage",
+  "stage": "F01",
+  "player": { "x": 1, "y": 2, "gold": 0 },
+  "test": { "frames": 70, "keys": "right@10" },
+  "expect": { "walk3d": true, "gold": 10, "at": [2, 2], "drawn": { "item": 1 } }
+}

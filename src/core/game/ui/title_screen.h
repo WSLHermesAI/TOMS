@@ -62,13 +62,19 @@ enum class eTitleAction {
     SetArtStyle,
     // That dialog was answered No (or Esc): nothing changes.
     DismissStyleConfirm,
-    // A Download format row other than the current one (the web, docs/engine/26 §4.6): "download the pictures as XXX?
+    // A Download quality row other than the current one (the web, docs/engine/32 §7): "download the pictures as XXX?
     // the game restarts".
-    AskFormatChange,
+    AskQualityChange,
     // Answered Yes: the caller saves formatRow()'s format and relaunches the game.
-    SetDownloadFormat,
+    SetDownloadQuality,
     // Answered No (or Esc): nothing changes.
-    DismissFormatConfirm,
+    DismissQualityConfirm,
+    // The web, quality never chosen: New Game / a slot asks "which download?" before anything is downloaded (docs/engine/32 §7).
+    AskFirstQuality,
+    // Answered: the caller saves f_QualityRow()'s quality, then does f_AfterQuality() (what the player had asked for).
+    SetFirstQuality,
+    // Esc: back to the title, nothing chosen.
+    DismissFirstQuality,
     // A Graphics row (docs/engine/27): the caller takes that option's next choice (f_GraphicsRow()) and saves it.
     CycleGraphics,
 };
@@ -80,7 +86,7 @@ public:
     static constexpr int m_iMaxLanguages = 16;
 
     void f_Open();                       // show the title, reset to the Menu page
-    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); f_CloseFormatConfirm(); }
+    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); f_CloseQualityConfirm(); m_bAskFirst = false; }
     bool f_IsOpen() const { return m_bOpen; }
 
     eTitlePage f_Page() const { return m_ePage; }
@@ -102,16 +108,21 @@ public:
     void f_SetStyleCount(int l_iN);
     void f_SetStyleIndex(int l_iI);
     int f_StyleIndex() const { return m_iStyleIdx; }        // the chosen style (persisted by Game)
-    // The web's Download format (docs/engine/26 §4.6): rows after the styles, one per format the device can use; 0 = none
+    // The web's Download quality (docs/engine/32 §7): rows after the styles, one per format the device can use; 0 = none
     // (the desktop, or WebP alone). `current` = the row in use. Game maps a row to its format (Game::f_DownloadRows).
-    void f_SetFormatRows(int l_iCount, int l_iCurrent);
-    int f_FormatCount() const { return m_iFormatCount; }
-    int f_FormatRow() const { return m_iFormatRow; }         // the chosen row (after SetDownloadFormat: the new one)
-    // Settings > Graphics (docs/engine/27): rows after the download formats, one per option (toms::gfx::Option).
+    void f_SetQualityRows(int l_iCount, int l_iCurrent);
+    // Never chosen: the question comes before a run starts; `suggested` = the row marked in it.
+    void f_SetQualityUnchosen(bool l_bUnchosen, int l_iSuggested) { m_bQualityUnchosen = l_bUnchosen; m_iSuggested = l_iSuggested; }
+    bool f_FirstQualityOpen() const { return m_bAskFirst; }
+    int f_FirstQualityRow() const { return m_iFirstRow; }        // the marked one: 0 high, 1 small
+    eTitleAction f_AfterQuality() const { return m_eAfterQuality; }
+    int f_QualityCount() const { return m_iQualityCount; }
+    int f_QualityRow() const { return m_iQualityRow; }         // the chosen row (after SetDownloadQuality: the new one)
+    // Settings > Graphics (docs/engine/27): rows after the download qualitys, one per option (toms::gfx::Option).
     void f_SetGraphicsRows(int l_iCount);
     int f_GraphicsCount() const { return m_iGfxCount; }
     int f_GraphicsRow() const { return m_iGfxRow; }          // the row CycleGraphics was about
-    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iFormatCount + m_iGfxCount; }
+    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iQualityCount + m_iGfxCount; }
 
     void f_SetSummaries(std::vector<sSlotSummary> l_vS) { m_vSlots = std::move(l_vS); }
     const std::vector<sSlotSummary>& f_Summaries() const { return m_vSlots; }
@@ -165,10 +176,10 @@ public:
     int f_StyleConfirmIndex() const { return m_iConfirmStyleIdx; }
     bool f_StyleConfirmYesSelected() const { return m_bConfirmStyleYes; }
     // ---- "Download the pictures as XXX? The game restarts." confirm dialog ----
-    bool f_FormatConfirmOpen() const { return m_bConfirmFormat; }
-    int f_FormatConfirmRow() const { return m_iConfirmFormatRow; }
-    bool f_FormatConfirmYesSelected() const { return m_bConfirmFormatYes; }
-    bool f_AnyConfirmOpen() const { return m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmStyle || m_bConfirmFormat; }
+    bool f_QualityConfirmOpen() const { return m_bConfirmQuality; }
+    int f_QualityConfirmRow() const { return m_iConfirmQualityRow; }
+    bool f_QualityConfirmYesSelected() const { return m_bConfirmQualityYes; }
+    bool f_AnyConfirmOpen() const { return m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmStyle || m_bConfirmQuality || m_bAskFirst; }
 
 private:
     bool m_bOpen = false;
@@ -199,12 +210,16 @@ private:
     bool m_bConfirmStyleYes = true;
     void f_CloseStyleConfirm() { m_bConfirmStyle = false; m_iConfirmStyleIdx = 0; m_bConfirmStyleYes = true; }
 
-    int m_iFormatCount = 0;
-    int m_iFormatRow = 0;
-    bool m_bConfirmFormat = false;    // dialog visible
-    int m_iConfirmFormatRow = 0;      // the row the dialog is about
-    bool m_bConfirmFormatYes = true;
-    void f_CloseFormatConfirm() { m_bConfirmFormat = false; m_iConfirmFormatRow = 0; m_bConfirmFormatYes = true; }
+    eTitleAction f_StartRun(eTitleAction l_eA);   // it, or the first download's question before it
+    bool m_bQualityUnchosen = false, m_bAskFirst = false;
+    int m_iSuggested = 0, m_iFirstRow = 0;
+    eTitleAction m_eAfterQuality = eTitleAction::None;
+    int m_iQualityCount = 0;
+    int m_iQualityRow = 0;
+    bool m_bConfirmQuality = false;    // dialog visible
+    int m_iConfirmQualityRow = 0;      // the row the dialog is about
+    bool m_bConfirmQualityYes = true;
+    void f_CloseQualityConfirm() { m_bConfirmQuality = false; m_iConfirmQualityRow = 0; m_bConfirmQualityYes = true; }
 
     int m_iGfxCount = 0;
     int m_iGfxRow = 0;

@@ -39,7 +39,15 @@ void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
         case toms::eTitlePage::Continue: f_Continue(l_oT); break;
         case toms::eTitlePage::Settings: f_Settings(l_oT); break;
     }
-
+    if (m_oTitle.f_FirstQualityOpen()) {   // the web's first download: which quality (docs/engine/32 §7)
+        l_oT.m_bConfirmOpen = true;
+        l_oT.m_strConfirmQuestion = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadFirst);
+        l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadFirstBody);
+        l_oT.m_strYesLabel = m_oFileGate.f_DownloadQualityLabel(0, false);
+        l_oT.m_strNoLabel = m_oFileGate.f_DownloadQualityLabel(1, false);
+        l_oT.m_bConfirmTall = true;   // their names are long: one under the other
+        l_oT.m_bConfirmYes = m_oTitle.f_FirstQualityRow() == 0;
+    }
 }
 
 void toms::cTitleUi::f_Continue(toms::sUiTitle& l_oT) const {
@@ -90,21 +98,16 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
                           m_oTitle.f_SettingsSelection() == l_iI, true});
     if (!l_oT.m_vRows.empty()) l_oT.m_vRows[0].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszLanguage);   // section 1: language
     m_oUi.f_AppendArtStyleRows(l_oT.m_vRows, m_oTitle.f_SettingsSelection() - (int)l_vLangs.size());   // section 2: art style
-    static const char* const l_arrFormatNames[3] = {toms::SETTINGS_TEXT::g_pszDownloadWebp, toms::SETTINGS_TEXT::g_pszDownloadAstc8,
-                                                    toms::SETTINGS_TEXT::g_pszDownloadAstc6};
-    {   // section 3: the web's download format (docs/engine/26 §4.6), only the formats this device can use
-        const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();
+    {   // section 3: the web's download quality (docs/engine/32 §7)
         const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount();
         const size_t l_nFirst = l_oT.m_vRows.size();
-        for (int l_iR = 0; l_iR < (int)l_vFormats.size(); l_iR++) {
-            const int l_iF = std::clamp(l_vFormats[(size_t)l_iR], 0, 2);
-            l_oT.m_vRows.push_back({std::string(l_iR == m_oTitle.f_FormatRow() ? "[x] " : "[ ] ") + l_oL.f_Tr(l_arrFormatNames[l_iF]), "",
+        for (int l_iR = 0; l_iR < m_oTitle.f_QualityCount(); l_iR++)
+            l_oT.m_vRows.push_back({std::string(l_iR == m_oTitle.f_QualityRow() ? "[x] " : "[ ] ") + m_oFileGate.f_DownloadQualityLabel(l_iR), "",
                                     m_oTitle.f_SettingsSelection() == l_iBase + l_iR, true});
-        }
         if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadSection);
     }
     {   // section 4: Graphics (docs/engine/27), each row takes its option's next choice
-        const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount() + m_oTitle.f_FormatCount();
+        const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount() + m_oTitle.f_QualityCount();
         const size_t l_nFirst = l_oT.m_vRows.size();
         for (int l_iO = 0; l_iO < m_oTitle.f_GraphicsCount(); l_iO++)
             l_oT.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
@@ -112,15 +115,12 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
     }
     l_oT.m_bShowBack = true;
     l_oT.m_strHint = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszHint);
-    if (m_oTitle.f_FormatConfirmOpen()) {   // "Download the pictures as ASTC 6x6?" -- the game restarts
-        const std::vector<int> l_vFormats = m_oFileGate.f_DownloadRows();
-        const int l_iRow = m_oTitle.f_FormatConfirmRow();
-        const int l_iF = (l_iRow >= 0 && l_iRow < (int)l_vFormats.size()) ? std::clamp(l_vFormats[(size_t)l_iRow], 0, 2) : 0;
+    if (m_oTitle.f_QualityConfirmOpen()) {   // "Change the download to: Small?" -- the game restarts
         l_oT.m_bConfirmOpen = true;
-        l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszFormat,
-                                              l_oL.f_Tr(l_arrFormatNames[l_iF]));
+        l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszName,
+                                              m_oFileGate.f_DownloadQualityName(m_oTitle.f_QualityConfirmRow()));
         l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadRelaunch);
-        l_oT.m_bConfirmYes = m_oTitle.f_FormatConfirmYesSelected();
+        l_oT.m_bConfirmYes = m_oTitle.f_QualityConfirmYesSelected();
     }
     if (m_oTitle.f_StyleConfirmOpen()) {
         l_oT.m_bConfirmOpen = true;

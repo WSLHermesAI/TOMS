@@ -93,8 +93,8 @@ public:
     // ---- the web's downloads (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md): the host sets them (null on the desktop) ----
     // Every floor change and a battle whose files are missing wait behind "讀取資料中…請稍候" / the download box: the
     // game is frozen (no update, no input) and draws nothing of the world while m_oFileGate.f_FileGateOn().
-    void f_SetDownloads(toms::dl::cDownloads* l_pDl);   // also gives the title's Settings its Download format rows
-    // The Windows stream test: Settings > Download format also offers a format the GPU only has emulated (docs/engine/26 §6.2)
+    void f_SetDownloads(toms::dl::cDownloads* l_pDl);   // also gives the title's Settings its Download quality rows
+    // The Windows stream test: Settings > Download quality also offers a format the GPU only has emulated (docs/engine/26 §6.2)
     void f_SetEmulatedFormatsAllowed(bool l_bOn) { m_bEmulatedFormats = l_bOn; }
     bool f_EmulatedFormatsAllowed() const { return m_bEmulatedFormats; }
     // ---- cGameArt (game_art.h): kept here for the callers outside the game
@@ -341,7 +341,7 @@ public:
     // can and whether it is on, and takes the player's request from the System tab's row.
     void f_SetFullscreenState(bool l_bAvailable, bool l_bOn) { m_oMenuState.m_bFullscreenAvailable = l_bAvailable; m_oMenuState.m_bFullscreenOn = l_bOn; }
     bool f_TakeFullscreenRequest() { const bool l_bR = m_oMenuState.m_bFullscreenRequest; m_oMenuState.m_bFullscreenRequest = false; return l_bR; }
-    // Settings > Download format was changed and saved: the host relaunches the game (the web: the page reloads).
+    // Settings > Download quality was changed and saved: the host relaunches the game (the web: the page reloads).
     bool f_TakeRelaunchRequest() { const bool l_bR = m_oMenuState.m_bRelaunchRequest; m_oMenuState.m_bRelaunchRequest = false; return l_bR; }
     bool f_InDialogueFlag() const { return m_oDlg.m_bInDialogue; }
     int f_DialogueSel() const { return m_oDlg.m_iDlgSel; }

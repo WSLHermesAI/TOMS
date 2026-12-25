@@ -250,12 +250,11 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::OpenContinue:        f_RefreshSlots(); break;   // always show current files
         case toms::eTitleAction::SetLanguage:         f_ApplyLanguage(); break;
         case toms::eTitleAction::SetArtStyle:         f_ApplyArtStyle(m_oTitle.f_StyleIndex()); break;
-        case toms::eTitleAction::SetDownloadFormat: {   // the web (docs/engine/26 §4.6): saved, then the game relaunches
-            const std::vector<int> l_vRows = m_oFileGate.f_DownloadRows();
-            const int l_iRow = m_oTitle.f_FormatRow();
-            if (l_iRow >= 0 && l_iRow < (int)l_vRows.size()) m_oFileGate.f_ApplyDownloadFormat(l_vRows[(size_t)l_iRow]);
+        case toms::eTitleAction::SetDownloadQuality:  m_oFileGate.f_ApplyDownloadQuality(m_oTitle.f_QualityRow()); break;   // saved, then the game relaunches (docs/engine/32 §7)
+        case toms::eTitleAction::SetFirstQuality:     // the first download's question answered: then what the player had asked for
+            m_oFileGate.f_ApplyDownloadQuality(m_oTitle.f_QualityRow());
+            f_HandleTitleAction(m_oTitle.f_AfterQuality());
             break;
-        }
         case toms::eTitleAction::CycleGraphics:       m_oWalkView.f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::eTitleAction::AskNewGameInSlot:
@@ -264,8 +263,10 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::DismissLanguageConfirm:
         case toms::eTitleAction::AskStyleChange:
         case toms::eTitleAction::DismissStyleConfirm:
-        case toms::eTitleAction::AskFormatChange:
-        case toms::eTitleAction::DismissFormatConfirm:
+        case toms::eTitleAction::AskFirstQuality:
+        case toms::eTitleAction::DismissFirstQuality:
+        case toms::eTitleAction::AskQualityChange:
+        case toms::eTitleAction::DismissQualityConfirm:
         case toms::eTitleAction::OpenSettings:
         case toms::eTitleAction::Back:
         case toms::eTitleAction::None:                break;

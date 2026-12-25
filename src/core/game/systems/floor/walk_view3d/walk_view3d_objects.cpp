@@ -14,6 +14,7 @@
 #include "game_helpers.h"
 #include "game_names.h"
 #include "gameplay_debug.h"
+#include "hero_mover.h"
 #include "map_objects.h"
 #include "mini_map.h"
 #include "owned_gear.h"
@@ -42,12 +43,13 @@ std::vector<glm::vec4> toms::cWalkView3D::f_Walk3DShadows() const {
     std::vector<glm::vec4> l_vOut;
     const float l_fR = m_oData.m_jStage3D.is_object() ? m_oS3.m_fSpriteShadow : 0.0f;
     if (l_fR <= 0.0f) return l_vOut;
-    if (!m_oWalk.m_bFirstPerson && m_oHero3D.f_On()) l_vOut.push_back(glm::vec4(m_oHero3D.f_Feet(), l_fR));
-    else if (!m_oWalk.m_bFirstPerson) l_vOut.push_back(glm::vec4(m_oPl.m_iX + 0.5f, 0.0f, m_oPl.m_iY + 0.55f, l_fR));
+    auto l_fnDisc = [&](float l_fX, float l_fZ, float l_fSize) { l_vOut.push_back(glm::vec4(l_fX, f_SurfaceY(l_fX, l_fZ), l_fZ, l_fSize)); };   // (on a pool's water)
+    if (!m_oWalk.m_bFirstPerson && m_oHero3D.f_On()) l_fnDisc(m_oHero3D.f_Feet().x, m_oHero3D.f_Feet().z, l_fR);
+    else if (!m_oWalk.m_bFirstPerson) l_fnDisc(m_oPl.m_iX + 0.5f, m_oPl.m_iY + 0.55f, l_fR);
     else if (m_oGameplayDebug.f_ShowHero() && m_oWalk.m_fFpBackNow >= 0.8f) {   // (first person: where he is drawn)
         const float l_fYaw = glm::radians(m_oWalk.m_fFpYaw);
-        l_vOut.push_back(glm::vec4(m_oWalk.m_v2FpPos.x + std::sin(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead, 0.0f, m_oWalk.m_v2FpPos.y - std::cos(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead,
-                                   l_fR * std::max(0.3f, m_oGameplayDebug.f_Camera().m_fHeroHeight / 1.6f)));
+        l_fnDisc(m_oWalk.m_v2FpPos.x + std::sin(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead, m_oWalk.m_v2FpPos.y - std::cos(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead,
+                 l_fR * std::max(0.3f, m_oGameplayDebug.f_Camera().m_fHeroHeight / 1.6f));
     }
     for (const sEntity& l_oE : m_oSt.m_vEntities) {
         if (l_oE.m_bConsumed) continue;
@@ -56,7 +58,7 @@ std::vector<glm::vec4> toms::cWalkView3D::f_Walk3DShadows() const {
         // in the fog: no disc for what cannot be seen (it would show where a monster stands)
         if (f_FogSight(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_oE.m_iY + l_oE.m_oFp.m_iH * 0.5f) <= 0.0f) continue;
         const glm::vec2 l_v2Off = m_oFloorRules.f_BehaviorDrawOffset((int)(&l_oE - m_oSt.m_vEntities.data()));   // a moving one: where it is drawn (docs/gameplay/31)
-        l_vOut.push_back(glm::vec4(l_oE.m_iX + l_v2Off.x + l_oE.m_oFp.m_iW * 0.5f, 0.0f, l_oE.m_iY + l_v2Off.y + l_oE.m_oFp.m_iH - 0.45f, l_fR * (float)l_oE.m_oFp.m_iW));
+        l_fnDisc(l_oE.m_iX + l_v2Off.x + l_oE.m_oFp.m_iW * 0.5f, l_oE.m_iY + l_v2Off.y + l_oE.m_oFp.m_iH - 0.45f, l_fR * (float)l_oE.m_oFp.m_iW);
     }
     return l_vOut;
 }
@@ -117,14 +119,15 @@ bool toms::cWalkView3D::f_Walk3DBeginObject(const cMapObject& l_oO, const sMapVi
     const std::string l_strKind = l_pE ? l_pE->m_strKind.substr(0, l_pE->m_strKind.find(':')) : std::string("player");
     const float l_fMpp = f_Walk3DHeight(l_strKind) / l_oV.m_fSSize;
     const glm::vec2 l_v2Feet(l_oR.m_fX + l_oR.m_fW * 0.5f, l_oR.m_fY + l_oR.m_fH);
-    const glm::vec3 l_v3At(l_v2Feet.x / l_oV.m_fTs, 0.0f, (l_v2Feet.y + l_oV.m_fInset) / l_oV.m_fTs - 0.45f);
+    glm::vec3 l_v3At(l_v2Feet.x / l_oV.m_fTs, 0.0f, (l_v2Feet.y + l_oV.m_fInset) / l_oV.m_fTs - 0.45f);
+    l_v3At.y = f_GroundY(l_v3At.x, l_v3At.z);   // in a pool, on a raised tile (docs/gameplay/44)
     // left out when the camera or the fog cannot show it (docs/gameplay/24 §8): its box round the feet, as wide as the
     // sprite and its lean back, as tall as it, with half a metre more for what it draws beyond its rect (a bubble, a hit)
     const float l_fW = l_oR.m_fW * l_fMpp, l_fH = l_oR.m_fH * l_fMpp;
     const float l_fLean = m_oWalk.m_bFirstPerson ? 0.0f : l_fH * std::sin(glm::radians(m_oS3.m_fSpriteLean));
     const float l_fHalf = l_fW * 0.5f + l_fLean + 0.5f;
     const bool l_bDoor = l_strKind == toms::field::g_pszDoor;
-    if (!f_Walk3DWorthDrawing(glm::vec3(l_v3At.x - l_fHalf, 0.0f, l_v3At.z - l_fHalf), glm::vec3(l_v3At.x + l_fHalf, l_fH + 0.5f, l_v3At.z + l_fHalf),
+    if (!f_Walk3DWorthDrawing(glm::vec3(l_v3At.x - l_fHalf, l_v3At.y, l_v3At.z - l_fHalf), glm::vec3(l_v3At.x + l_fHalf, l_v3At.y + l_fH + 0.5f, l_v3At.z + l_fHalf),
                               !l_bDoor && l_pE != nullptr))
         return false;
     glm::mat4 l_mat4M = f_Walk3DSpriteMatrix(l_v2Feet, l_v3At, l_fMpp);
@@ -271,6 +274,13 @@ void toms::cWalkView3D::f_DrawWalk3D() {
     m_pRen->f_BeginWorld(&l_mat4Ground[0][0], true);
     f_DrawGroundMarks(l_oV);
     m_pRen->f_EndWorld();
+    if (m_oMover.f_TargetX() >= 0) {   // where he is walking to: a plate on that tile, as high as it is
+        l_mat4Ground[3].y += f_SurfaceY(m_oMover.f_TargetX() + 0.5f, m_oMover.f_TargetY() + 0.5f);
+        m_pRen->f_BeginWorld(&l_mat4Ground[0][0], true);
+        m_oMover.f_DrawTarget(m_pRen, l_oV.m_fOx, l_oV.m_fOy, l_oV.m_fTs);
+        m_pRen->f_EndWorld();
+    }
+    f_DrawScenery();           // the boxes, the nooks' figures (docs/gameplay/44)
     f_DrawWalk3DDoors(l_oV);   // the key doors standing across their way (not lying on the ground; the owner, 2026-12-02)
     f_DrawWalk3DCages();       // a villager's cage: iron bars (docs/gameplay/30 §2)
     m_oFloor.f_Render(l_oV);   // each object in its own standing group (f_Walk3DBeginObject)
@@ -335,8 +345,9 @@ bool toms::cWalkView3D::f_DrawWalk3DHero() {
     // where he stands. First person: smaller (heroHeight) and a little ahead (heroAhead) along the way the camera looks, so
     // he is seen whole in front of it; from above: on his tile
     const float l_fYaw = glm::radians(m_oWalk.m_fFpYaw);
-    const glm::vec3 l_v3At = m_oWalk.m_bFirstPerson ? glm::vec3(m_oWalk.m_v2FpPos.x + std::sin(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead, 0.0f, m_oWalk.m_v2FpPos.y - std::cos(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead)
+    glm::vec3 l_v3At = m_oWalk.m_bFirstPerson ? glm::vec3(m_oWalk.m_v2FpPos.x + std::sin(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead, 0.0f, m_oWalk.m_v2FpPos.y - std::cos(l_fYaw) * m_oGameplayDebug.f_Camera().m_fHeroAhead)
                                             : glm::vec3(m_oPl.m_iX + 0.5f, 0.0f, m_oPl.m_iY + 0.55f);
+    l_v3At.y = f_GroundY(l_v3At.x, l_v3At.z);
     const float l_fTall = m_oWalk.m_bFirstPerson ? std::max(0.1f, m_oGameplayDebug.f_Camera().m_fHeroHeight) : m_oS3.m_fPaintedHeroHeight;
     f_LoadFightersAhead();
     toms::sWalkHeroFrame l_oWf;   // as a 3D figure, when his weapon has one

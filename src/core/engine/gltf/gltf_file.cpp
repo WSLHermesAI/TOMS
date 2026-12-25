@@ -2,7 +2,8 @@
 #define CGLTF_IMPLEMENTATION
 #include "gltf_read.h"
 
-#include <stb_image.h>   // the implementation is in stb_image_impl.cpp
+#include "image_decode.h"
+#include "packed_model.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -113,17 +114,23 @@ void f_DecodeImage(const cgltf_image& l_oSrc, const std::string& l_strBaseDir, s
         if (!f_ReadFile(l_strBaseDir + "/" + l_strUri, l_vBytes)) l_vWarnings.push_back("image not found: " + l_strUri);
     }
     if (l_vBytes.empty()) return;
-    int l_iW = 0, l_iH = 0, l_iN = 0;
-    stbi_uc* l_pPx = stbi_load_from_memory(l_vBytes.data(), (int)l_vBytes.size(), &l_iW, &l_iH, &l_iN, 4);
+    if (f_IsPackedTexture(l_vBytes.data(), l_vBytes.size())) {   // a picture the graphics chip reads as it is (pack_glb.py)
+        std::string l_strKtx, l_strWhy;
+        if (!f_UnpackTexture(l_vBytes.data(), l_vBytes.size(), l_strKtx, &l_strWhy)) { l_vWarnings.push_back(l_strWhy); return; }
+        l_oOut.m_vGpuFile.assign(l_strKtx.begin(), l_strKtx.end());
+        return;
+    }
+    int l_iW = 0, l_iH = 0;
+    unsigned char* l_pPx = f_DecodeImageRgba(l_vBytes.data(), l_vBytes.size(), &l_iW, &l_iH);   // PNG, JPEG, WebP
     if (!l_pPx) {
-        l_vWarnings.push_back("image could not be decoded (" + std::string(stbi_failure_reason() ? stbi_failure_reason() : "?") +
+        l_vWarnings.push_back("image could not be decoded (" + std::string(f_ImageError() ? f_ImageError() : "?") +
                            "): " + (l_oSrc.uri && std::strncmp(l_oSrc.uri, "data:", 5) != 0 ? l_oSrc.uri : l_oOut.m_strName));
         return;
     }
     l_oOut.m_iWidth = l_iW;
     l_oOut.m_iHeight = l_iH;
     l_oOut.m_vRgba.assign(l_pPx, l_pPx + (size_t)l_iW * (size_t)l_iH * 4);
-    stbi_image_free(l_pPx);
+    f_ImageFree(l_pPx);
 }
 
 namespace {
@@ -186,6 +193,12 @@ bool f_Finish(cgltf_result l_eR, cgltf_data* l_pD, const cgltf_options& l_oOpt, 
 }  // namespace
 
 bool f_LoadModel(const std::string& l_strPath, sModel& l_oOut, std::string* l_pError) {
+    std::vector<uint8_t> l_vFile;
+    if (f_ReadFile(l_strPath, l_vFile) && f_IsPackedModel(l_vFile.data(), l_vFile.size())) {
+        const bool l_bOk = f_LoadModelFromMemory(l_vFile.data(), l_vFile.size(), f_DirOf(l_strPath), l_oOut, l_pError);
+        l_oOut.m_strPath = l_strPath;
+        return l_bOk;
+    }
     cgltf_options l_oOpt = f_CgltfOptions();
     cgltf_data* l_pD = nullptr;
     const cgltf_result l_eR = cgltf_parse_file(&l_oOpt, l_strPath.c_str(), &l_pD);
@@ -197,6 +210,12 @@ bool f_LoadModel(const std::string& l_strPath, sModel& l_oOut, std::string* l_pE
 }
 
 bool f_LoadModelFromMemory(const void* l_pData, size_t l_nSize, const std::string& l_strBaseDir, sModel& l_oOut, std::string* l_pError) {
+    std::vector<uint8_t> l_vGlb;
+    if (f_IsPackedModel(l_pData, l_nSize)) {   // the web's packed copy
+        if (!f_UnpackModel(l_pData, l_nSize, l_vGlb, l_pError)) return false;
+        l_pData = l_vGlb.data();
+        l_nSize = l_vGlb.size();
+    }
     cgltf_options l_oOpt = f_CgltfOptions();
     cgltf_data* l_pD = nullptr;
     const cgltf_result l_eR = cgltf_parse(&l_oOpt, l_pData, l_nSize, &l_pD);

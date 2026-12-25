@@ -32,8 +32,6 @@ void toms::cWalkView3D::f_DrawGroundMarks(const sMapView& l_oV) {
         const int l_iLayer = m_oArt.f_SpriteLayer(f_CellSprite(l_cC));
         m_pRen->f_DrawSprite(m_oArt.f_SpriteQuad(l_fOx + l_iX * l_fTs, l_fOy + l_iY * l_fTs, l_fTs, l_fTs, l_iLayer, l_arrWhite));
     }
-    // Click-to-move destination: a soft gold plate on the target tile while walking there.
-    m_oMover.f_DrawTarget(m_pRen, l_fOx, l_fOy, l_fTs);
 }
 
 // A stair's sign, drawn in the square (x, y, size) that stands over it on the 3D floor (f_DrawWalk3D): Q7, a locked

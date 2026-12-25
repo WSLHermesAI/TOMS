@@ -1,0 +1,46 @@
+// floor_relief.h -- what makes a floor's model uneven (docs/gameplay/44_FLOOR_SCENERY.md): pools, raised ground, coloured
+// patches, walls of different heights, the sea round it, and a kit's pieces put in many places. The game decides what is where
+// (floor_scenery.h) and writes it in the floor's 3D row; here it becomes triangles.
+#pragma once
+#include "floor_glb.h"
+
+#include "json_fwd.h"
+
+#include <string>
+#include <vector>
+
+namespace toms::gltf { struct sModel; class cPose; }
+
+namespace toms::next {
+
+struct sLiquid {
+    bool m_bOn = false;
+    std::string m_strColorFile, m_strNormalFile;
+    glm::vec3 m_v3Color{0.1f, 0.4f, 0.6f}, m_v3Shore{0.8f, 0.95f, 1.0f}, m_v3Glow{0.0f};
+    float m_fRepeat = 2.0f, m_fRoughness = 0.15f;
+    glm::vec2 m_v2Flow{0.02f, 0.01f};         // how fast its picture moves (repeats a second)
+};
+inline constexpr const char g_pszLiquidMaterial[] = "liquid";   // the material whose picture moves
+
+struct sFloorRelief {
+    bool m_bOn = false;
+    std::vector<std::string> m_vLevels, m_vTints, m_vTall;   // a letter a tile (floor_scenery.h)
+    std::vector<glm::vec3> m_vPatches;
+    float m_fWaterY = -0.06f, m_fRaiseY = 0.16f, m_fNookY = 0.1f, m_fSkirt = 0.0f;
+    glm::vec3 m_v3Ground{1.0f}, m_v3Wall{1.0f};
+    sLiquid m_oLiquid;
+};
+sLiquid f_ReadLiquid(const nlohmann::json& l_jL);
+sFloorRelief f_ReadRelief(const nlohmann::json& l_jR);      // anything but an object: off
+
+// The ground a tile at a time at its level, the steps between levels, the taller walls' extra, the skirt under the floor's edge.
+struct sReliefParts { sPart& m_oGround; sPart& m_oSide; sPart& m_oTop; sPart& m_oLiquid; };
+void f_AddRelief(const std::vector<std::string>& l_vWalls, const sFloorRelief& l_oR, float l_fWallHeight, float l_fGroundRepeat, bool l_bSmoothWalls, sReliefParts l_oOut);
+
+// The sea round a floor of w x h tiles, l_fDrop below it: a ring (the stairs' pits stay dry), lighter by the shore.
+std::string f_MakeSeaGlb(int l_iW, int l_iH, float l_fDrop, float l_fWidth, const sLiquid& l_oL);
+
+// A kit's pieces, each in its places ({"mushroom": [[x, y, z, turn, scale], ...]}): the others hidden. False: it lacks one.
+bool f_Scatter(gltf::sModel& l_oM, gltf::cPose& l_oPose, const nlohmann::json& l_jPlaces, std::string& l_strError);
+
+}  // namespace toms::next

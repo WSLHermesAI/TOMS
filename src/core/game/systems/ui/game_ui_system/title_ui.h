@@ -13,7 +13,7 @@ public:
 
 private:
     void f_Continue(sUiTitle& l_oT) const;   // the save slots
-    void f_Settings(sUiTitle& l_oT) const;   // language, art style, download format, graphics
+    void f_Settings(sUiTitle& l_oT) const;   // language, art style, download quality, graphics
 
     const cGameUi& m_oUi;
 };

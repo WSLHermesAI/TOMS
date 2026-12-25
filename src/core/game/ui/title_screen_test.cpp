@@ -426,29 +426,44 @@ int main() {
         l_eA = l_oT.f_AnswerConfirm(true);
         CHECK(l_eA == eTitleAction::SetArtStyle && l_oT.f_StyleIndex() == 2, "Yes chooses the style (caller persists it)");
 
-        // The web's Download format rows (docs/engine/26 §4.6) come after the styles; one format alone = no rows.
-        l_oT.f_SetFormatRows(1, 0);
-        CHECK(l_oT.f_FormatCount() == 0 && l_oT.f_SettingsRowCount() == 5, "WebP alone: no format rows");
-        l_oT.f_SetFormatRows(3, 0);
-        CHECK(l_oT.f_SettingsRowCount() == 8, "3 formats: 2 language + 3 style + 3 format rows");
-        CHECK(l_oT.f_ClickRow(5) == eTitleAction::None && !l_oT.f_FormatConfirmOpen(), "the format in use: nothing to ask");
+        // The web's Download quality rows (docs/engine/32 §7) come after the styles; one alone = no rows.
+        l_oT.f_SetQualityRows(1, 0);
+        CHECK(l_oT.f_QualityCount() == 0 && l_oT.f_SettingsRowCount() == 5, "one quality alone: no rows");
+        l_oT.f_SetQualityRows(3, 0);
+        CHECK(l_oT.f_SettingsRowCount() == 8, "2 language + 3 style + 3 quality rows");
+        CHECK(l_oT.f_ClickRow(5) == eTitleAction::None && !l_oT.f_QualityConfirmOpen(), "the quality in use: nothing to ask");
         l_eA = l_oT.f_ClickRow(7);
-        CHECK(l_eA == eTitleAction::AskFormatChange && l_oT.f_FormatConfirmOpen() && l_oT.f_FormatConfirmRow() == 2,
-              "another format asks first (the game restarts)");
-        CHECK(l_oT.f_AnswerConfirm(false) == eTitleAction::DismissFormatConfirm && l_oT.f_FormatRow() == 0, "No keeps the format");
+        CHECK(l_eA == eTitleAction::AskQualityChange && l_oT.f_QualityConfirmOpen() && l_oT.f_QualityConfirmRow() == 2,
+              "another quality asks first (the game restarts)");
+        CHECK(l_oT.f_AnswerConfirm(false) == eTitleAction::DismissQualityConfirm && l_oT.f_QualityRow() == 0, "No keeps the quality");
         l_oT.f_ClickRow(6);
-        CHECK(l_oT.f_Cancel() == eTitleAction::DismissFormatConfirm && l_oT.f_Page() == eTitlePage::Settings, "Esc closes it, stays on Settings");
+        CHECK(l_oT.f_Cancel() == eTitleAction::DismissQualityConfirm && l_oT.f_Page() == eTitlePage::Settings, "Esc closes it, stays on Settings");
         l_oT.f_ClickRow(6);
-        CHECK(l_oT.f_AnswerConfirm(true) == eTitleAction::SetDownloadFormat && l_oT.f_FormatRow() == 1, "Yes chooses it (caller saves, relaunches)");
-        // Settings > Graphics (docs/engine/27): rows after the formats; each one acts at once (no prompt).
+        CHECK(l_oT.f_AnswerConfirm(true) == eTitleAction::SetDownloadQuality && l_oT.f_QualityRow() == 1, "Yes chooses it (caller saves, relaunches)");
+        // Settings > Graphics (docs/engine/27): rows after the qualities; each one acts at once (no prompt).
         l_oT.f_SetGraphicsRows(6);
-        CHECK(l_oT.f_SettingsRowCount() == 14, "2 language + 3 style + 3 format + 6 graphics rows");
+        CHECK(l_oT.f_SettingsRowCount() == 14, "2 language + 3 style + 3 quality + 6 graphics rows");
         CHECK(l_oT.f_ClickRow(9) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 1 && !l_oT.f_AnyConfirmOpen(),
               "a graphics row: its option's next choice, no prompt");
-        CHECK(l_oT.f_ClickRow(7) == eTitleAction::AskFormatChange, "the last format row is still a format row");
+        CHECK(l_oT.f_ClickRow(7) == eTitleAction::AskQualityChange, "the last quality row is still one");
         l_oT.f_Cancel();
         l_oT.f_SetGraphicsRows(0);
-        l_oT.f_SetFormatRows(0, 0);
+        l_oT.f_SetQualityRows(0, 0);
+
+        // Never chosen: the question comes before the run starts, then the run does (docs/engine/32 §7).
+        {
+            cTitleScreen l_oQ;
+            l_oQ.f_Open();
+            l_oQ.f_SetQualityUnchosen(true, 1);
+            CHECK(!l_oQ.f_AnyConfirmOpen(), "the title itself asks nothing (the language can be changed first)");
+            CHECK(l_oQ.f_ClickRow(0) == eTitleAction::AskFirstQuality && l_oQ.f_FirstQualityOpen() && l_oQ.f_FirstQualityRow() == 1, "New Game asks first, the suggested one marked");
+            CHECK(l_oQ.f_Cancel() == eTitleAction::DismissFirstQuality && !l_oQ.f_FirstQualityOpen(), "Esc: back to the title");
+            CHECK(l_oQ.f_ClickRow(0) == eTitleAction::AskFirstQuality, "and asked again next time");
+            l_oQ.f_MoveHorizontal(1);
+            CHECK(l_oQ.f_FirstQualityRow() == 0, "an arrow marks the other");
+            CHECK(l_oQ.f_AnswerConfirm(false) == eTitleAction::SetFirstQuality && l_oQ.f_QualityRow() == 1 && l_oQ.f_AfterQuality() == eTitleAction::NewGame, "small chosen, then the new game");
+            CHECK(l_oQ.f_ClickRow(0) == eTitleAction::NewGame, "asked once only");
+        }
 
         // A language row still opens the language prompt, not the style one.
         l_eA = l_oT.f_ClickRow(1);

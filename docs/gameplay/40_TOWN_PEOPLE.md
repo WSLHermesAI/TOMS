@@ -185,6 +185,6 @@ hands over two slime gels.
 
 ## 9. Next steps
 
-1. Q258: 2D or 3D people, after watching Tobi and the blacksmith walk among the painted ones.
+1. Everybody in 3D (Q258), with the new town: step V4 of [39](39_TOWN_3D.md) §9.5. Its light is always late afternoon (Q282).
 2. Hints before a climb, and moments together (§2).
 3. A house model for each kind of place.

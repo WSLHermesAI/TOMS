@@ -20,6 +20,7 @@ struct sEventWakeAsked { std::string m_strEvent; int m_iDepth = 0; };           
 struct sDialogueAsked { std::string m_strNpc; };                                   // a dialogue file opens
 struct sStairsAsked { std::string m_strTo; bool m_bUp = false; };                  // the stairs: confirm the floor change
 struct sFightPayAsked { bool* m_pPaid = nullptr; };                                // a climb's fight costs stamina: false = not enough
+struct sWallBumped { int m_iX = 0, m_iY = 0; };                                     // the hero walked into a wall: a nook answers (docs/gameplay/44)
 struct sHeroStepped {};                                                           // the hero walked a tile (walking gives MP back; docs/gameplay/33)
 
 }  // namespace toms

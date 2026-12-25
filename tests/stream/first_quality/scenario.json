@@ -1,0 +1,14 @@
+{
+  "_comment": "The first download's question (the owner, 2026-12-25, Q271; docs/engine/32 §7): no quality saved yet, New Game asks which download, High marked on a desktop; Right marks Small files, Enter saves it and the new game starts at once, without a relaunch: the main screen shows, and nothing of the High quality was downloaded before the answer.",
+  "scene": "title",
+  "test": {
+    "frames": 120,
+    "keys": "enter@10,right@30,enter@44"
+  },
+  "expect": {
+    "scene": "main",
+    "downloadQuality": "small",
+    "downloadRows": 2,
+    "downloadOtherQuality": 0
+  }
+}

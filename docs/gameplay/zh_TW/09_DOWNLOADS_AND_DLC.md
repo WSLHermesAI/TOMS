@@ -219,7 +219,7 @@ res.fetch("packs/weapon_thunder_spear/3/pack.json", owner, [this](toms::FetchRes
 |---|---|---|
 | 1 | `fetch`（桌面工作執行緒 + web 的 `emscripten_fetch`），由擁有者保護，含進度與重試；檔案清單與它的檢查（第 4 節：`.part`、續傳、大小、雜湊值、整組的 `.complete` 標記）；`tools/make_file_list.py`；對本機測試伺服器的單元測試 | — |
 | 2 | 開發版中的 F9「把這個時刻存成情境」 | — |
-| 3 | `tools\scenarios.cmd` 的 upload / list / get，連到選定的儲存空間 | Q22、Q23 |
+| 3 | `tools\scenarios.cmd` 的 upload / list / get，連到選定的儲存空間。**目前不需要**（Q22，見下方） | — |
 | 4 | 擴充包：`pack.json`、合併資料檔、先從擴充包找媒體、存檔記錄擴充包、擴充包檢查工具、一個範例擴充包（一把武器）與它的測試場情境 | Q24 |
 | 5 | 把擴充包交給玩家：遊戲內清單、下載、啟用／停用 | Q25 |
 
@@ -227,10 +227,13 @@ res.fetch("packs/weapon_thunder_spear/3/pack.json", owner, [this](toms::FetchRes
 
 | # | 問題 | 沒有回答時的預設 |
 |---|---|---|
-| Q22 | 共享的測試情境放在哪裡？選項：雲端儲存桶（Cloudflare R2、Amazon S3、Azure Blob）、Google 雲端硬碟，或自己的伺服器 | 雲端儲存桶（R2：下載不收費） |
 | Q23 | 誰可以上傳測試情境：每位開發者用自己的金鑰，還是共用一把開發者金鑰？ | 每位開發者用自己的金鑰 |
 | Q24 | DLC 擴充包可以**修改**現有內容（現有武器的強化版、修改過的事件），還是只能**新增**？ | 只能新增 |
 | Q25 | 玩家如何取得 DLC：在遊戲內從我們的儲存空間下載，還是透過商店本身的 DLC（Steam DLC、Google Play 資產包）？擴充包要收費嗎？ | 從我們的儲存空間下載，先做免費擴充包；商店 DLC 之後再做 |
+
+## 2026-12-25 的決定
+
+**Q22 共享測試情境放在哪裡：取消**（負責人）。現在在 GitHub 網頁上測試，所以不為測試情境準備雲端空間。`tests/scenarios/` 裡的情境仍透過 git 共享。
 
 ## 2026-12-24 的決定
 

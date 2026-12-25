@@ -3,6 +3,7 @@
 
     python tools/balance/apply_dq3_curve.py            write enemies.json, stats.json, adjustableParameters.json
     python tools/balance/apply_dq3_curve.py --dry-run  only print what would change
+    python tools/balance/apply_dq3_curve.py --only-hp-above   only the HP of model.json "hpAbove" (Q222), nothing else
 
   assets/data/enemies.json   each monster on the curve gets "hp", "atk", "def", "exp", "gold" (the rest of it untouched:
                              its name, look, attacks, moves, magic, drops, attack clock)
@@ -37,7 +38,17 @@ def f_Write(l_strPath, l_strText):
         l_oF.write(l_strText)
 
 
-def f_ApplyEnemies(l_mapStats, l_bDry):
+def f_HpAbove(l_mapStats, l_oT, l_jModel):
+    """model.json "hpAbove": the normal monsters first met above a floor have more HP, but those in "except". Gives back their ids."""
+    l_jA = l_jModel['hpAbove']
+    l_vIds = [k for k in l_mapStats if l_oT['role'][k] == 'normal' and l_oT['first'][k] > l_jA['floor']]
+    for l_strId in l_vIds:
+        if l_strId not in l_jA.get('except', []):
+            l_mapStats[l_strId]['hp'] = round(l_mapStats[l_strId]['hp'] * l_jA['times'])
+    return l_vIds
+
+
+def f_ApplyEnemies(l_mapStats, l_bDry, l_vFields=FIELDS):
     """Sets the fields inside each monster's block, as text (the file keeps its own layout)."""
     l_strPath = os.path.join(B.DATA, 'enemies.json')
     l_strRaw, l_strNl = f_Read(l_strPath)
@@ -46,7 +57,7 @@ def f_ApplyEnemies(l_mapStats, l_bDry):
     for l_strId, l_jV in l_mapStats.items():
         l_iStart = l_vLines.index('  %s: {' % json.dumps(l_strId))
         l_iEnd = next(l_i for l_i in range(l_iStart + 1, len(l_vLines)) if l_vLines[l_i].startswith('  }'))
-        for l_strF in FIELDS:
+        for l_strF in l_vFields:
             # the field of the monster itself: a line of its block, the key at the line's start or after "hp": 48,
             l_oRe = re.compile(r'(?:^    |, )"%s":\s*(-?\d+(?:\.\d+)?)' % l_strF)
             for l_i in range(l_iStart + 1, l_iEnd):
@@ -64,7 +75,7 @@ def f_ApplyEnemies(l_mapStats, l_bDry):
     l_strOut = l_strNl.join(l_vLines)
     l_jCheck = json.loads(l_strOut)
     for l_strId, l_jV in l_mapStats.items():
-        for l_strF in FIELDS:
+        for l_strF in l_vFields:
             assert l_jCheck[l_strId][l_strF] == int(l_jV[l_strF]), (l_strId, l_strF)
     if not l_bDry:
         f_Write(l_strPath, l_strOut)
@@ -119,7 +130,8 @@ def f_Log(l_vChanges, l_mapStats, l_bDry):
                                                              ' / '.join(l_mapStats[l_jC['id']]['from']))
             for l_strPart in l_mapStats[l_jC['id']].get('clamp', '').split('; '):   # a cap's why on the fields it set
                 if l_strPart.startswith('too tough') and l_jC['field'] in ('hp', 'def') or \
-                        l_strPart.startswith('hits too hard') and l_jC['field'] == 'atk':
+                        l_strPart.startswith('hits too hard') and l_jC['field'] == 'atk' or \
+                        l_strPart.startswith(('HP x', 'not raised')) and l_jC['field'] == 'hp':
                     l_jC['why'] += '; ' + l_strPart
     l_jLog['entries'].append({'date': datetime.date.today().isoformat(), 'tool': TOOL,
                               'what': 'DQ3 HD-2D numbers on the monsters by rank; the hero level table (docs/gameplay/34 §2)',
@@ -150,7 +162,19 @@ def main():
     l_mapClamp = B.f_Clamp(l_mapStats, l_oT, l_vTable, l_jModel)   # the few too tough for one hero
     for l_strId, l_strWhy in l_mapClamp.items():
         l_mapStats[l_strId]['clamp'] = l_strWhy
-    l_vCh = f_ApplyEnemies(l_mapStats, l_bDry) + f_ApplyStats(l_vTable, l_bDry)
+    l_vAbove = f_HpAbove(l_mapStats, l_oT, l_jModel)
+    l_jA = l_jModel['hpAbove']
+    if '--only-hp-above' in sys.argv:
+        l_mapStats = {k: l_mapStats[k] for k in l_vAbove}
+        l_mapClamp = {}
+        l_vCh = f_ApplyEnemies(l_mapStats, l_bDry, ('hp',))
+    else:
+        l_vCh = f_ApplyEnemies(l_mapStats, l_bDry) + f_ApplyStats(l_vTable, l_bDry)
+    for l_jC in l_vCh:
+        if l_jC['id'] in l_vAbove and l_jC['field'] == 'hp':
+            l_mapStats[l_jC['id']]['clamp'] = '; '.join(filter(None, [l_mapStats[l_jC['id']].get('clamp', ''),
+                                                        'not raised above F%d (the owner, Q274)' % l_jA['floor'] if l_jC['id'] in l_jA.get('except', [])
+                                                        else 'HP x %g above F%d (the owner, Q222)' % (l_jA['times'], l_jA['floor'])]))
     f_Log(l_vCh, l_mapStats, l_bDry)
     l_iMon = len({c['id'] for c in l_vCh if c['file'].endswith('enemies.json')})
     print('apply_dq3_curve: %d monsters on the curve (%d normal, %d bosses), %d changed; level table %d levels; %d values '
