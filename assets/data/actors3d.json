@@ -154,7 +154,7 @@
   "boss_hexwhisker_armed": {"base": "boss_hexwhisker", "attach": [{"name": "weapon", "model": "actors3d/boss_hexwhisker_staff.glb", "bone": "hand_r"}]},
   "boss_cragmaul": {"base": "boss", "soft": 0.35, "shine": 1.8, "model": "actors3d/boss_cragmaul.glb", "scale": 0.492},
   "boss_hoardmaw": {"base": "boss", "soft": 0.45, "shine": 1.6, "model": "actors3d/boss_hoardmaw.glb", "scale": 0.508},
-  "boss_vorkath": {"base": "boss", "soft": 0.35, "shine": 2.0, "model": "actors3d/boss_vorkath.glb", "scale": 0.326},
+  "boss_vorkath": {"base": "boss", "soft": 0.35, "shine": 2.0, "model": "actors3d/boss_vorkath.glb", "scale": 0.312},
   "boss_astrowl": {"base": "boss", "soft": 0.45, "shine": 1.6, "model": "actors3d/boss_astrowl.glb", "scale": 0.531},
   "boss_gravewarden": {"base": "boss", "soft": 0.3, "shine": 2, "model": "actors3d/boss_gravewarden.glb", "scale": 0.560},
   "boss_gravewarden_armed": {"base": "boss_gravewarden", "attach": [{"name": "weapon", "model": "actors3d/boss_gravewarden_torch.glb", "bone": "hand_r"}]},

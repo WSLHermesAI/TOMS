@@ -171,6 +171,17 @@
   add the time left only when it is known.
 - When nothing is running any more, don't write it.
 
+### Test and temporary files: inside the project only
+
+- **Never make a test or temporary file outside this project** (the owner, 2026-12-26): not in `C:\`, another folder of `D:\`,
+  `/tmp`, the user's temp folder or the session's scratchpad. This covers pictures, recordings, logs, saves, trial models and
+  throw-away scripts.
+- **They go into `Build/tmp/<job>/`** (git-ignored), or `log/` and `save/cache/` for what the game itself writes. A hand run of the
+  game sets `TOMS_SAVE_DIR` to a folder in there.
+- **Give programs an absolute output path** (Blender writes a relative one to the drive's root), and delete the files when the job is done.
+- A tool that must be installed elsewhere (WSL, `D:\Work\AI`) is not a test file, but say where it is; its inputs and results stay in
+  `Build/tmp/`.
+
 ### Documents: local files only, nothing online
 
 - **Never upload project data or documents to an online service for viewing or sharing** (Claude Docs, published

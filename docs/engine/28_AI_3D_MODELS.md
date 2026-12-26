@@ -137,6 +137,27 @@ python tools/model3d/arm_weights.py rigged.glb fixed.glb --arms bone_7,bone_26 -
 
 The first try, with the hands on the belly: [skeleton_bend_test.jpg](models_3d/skeleton_bend_test.jpg).
 
+### 7.1 SkinTokens, on trial (2026-12-26)
+
+![Vorkath in a fight: UniRig above, SkinTokens below](models_3d/vorkath_skeleton_before_after.jpg)
+
+SkinTokens (the Rust version, `github.com/chris-straka/skintokens`) does the same job in 7 to 18 seconds with about 5 GB of graphics
+memory. It runs in WSL2 Ubuntu 22.04, installed in `~/skintokens-try` (11 GB). The program is GPL-3: use it only as a separate tool,
+and never link its code into the game. **Only Vorkath uses it in the game.**
+
+- **Better than UniRig** on 5 of the 6 models compared with the game's own: 37 to 44% less badly stretched skin (Vorkath 3.12 -> 1.74%). The forest wolf
+  is a little worse (1.52 -> 1.92%). The numbers are in [DAILY_2026-12-26.md](../project/progress_report/DAILY_2026-12-26.md).
+- **The crystal spider fails:** it gets too few bones for `person_blender.py`, with seeds 0 to 3. Winged monsters were not tried.
+
+**To rig a model with it:**
+
+1. In Ubuntu: `skintokens rig light.glb rigged.glb --class humanoid --seed 0`. The class is `humanoid`, `quadruped` or `custom`.
+2. Keep the old file, then save the result as `Build/art_out/models/boss_<name>_rigged.glb`.
+3. `python tools/model3d/make_actors_3d.py <name>` as before. Keep the `head` setting: without it the average is a little better, the worst pose worse.
+4. Set `"scale"` in `actors3d.json` again: the number it prints times 0.88. A new skeleton has its hips at another height.
+
+Vorkath's UniRig files are kept in `Build/art_out/models/unirig_kept/`, on the owner's PC only.
+
 ## 8. Not done yet
 
 - **Switching to the lighter copy** when a building is far from the camera.

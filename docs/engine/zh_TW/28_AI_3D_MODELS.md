@@ -126,6 +126,26 @@ python tools/model3d/arm_weights.py rigged.glb fixed.glb --arms bone_7,bone_26 -
 
 第一次的測試（手放在肚子上）：[skeleton_bend_test.jpg](../models_3d/skeleton_bend_test.jpg)。
 
+### 7.1 試用 SkinTokens（2026-12-26）
+
+![戰鬥中的沃卡司：上排是 UniRig，下排是 SkinTokens](../models_3d/vorkath_skeleton_before_after.jpg)
+
+SkinTokens（Rust 版，`github.com/chris-straka/skintokens`）做同樣的工作只要 7 到 18 秒，約用 5 GB 顯示卡記憶體。它在 WSL2 的 Ubuntu 22.04 裡執行，
+安裝在 `~/skintokens-try`（11 GB）。程式的授權是 GPL-3：只能當成獨立工具使用，不可以把它的程式碼連結進遊戲。**遊戲裡只有沃卡司使用它。**
+
+- **比 UniRig 好：** 和遊戲現有模型比較的 6 個之中有 5 個較好，嚴重拉扯的外皮減少 37 到 44%（沃卡司 3.12 -> 1.74%）。森林狼稍差（1.52 -> 1.92%）。
+  數字在 [DAILY_2026-12-26.md](../../project/zh_TW/progress_report/DAILY_2026-12-26.md)。
+- **水晶蜘蛛失敗：** 種子 0 到 3 得到的骨頭都太少，`person_blender.py` 無法使用。還沒試過有翅膀的怪物。
+
+**用它替模型製作骨架：**
+
+1. 在 Ubuntu 執行 `skintokens rig light.glb rigged.glb --class humanoid --seed 0`。類別有 `humanoid`、`quadruped`、`custom`。
+2. 先保留舊檔案，再把結果存成 `Build/art_out/models/boss_<name>_rigged.glb`。
+3. 照舊執行 `python tools/model3d/make_actors_3d.py <name>`。保留 `head` 設定：沒有它時平均稍好，但最差的姿勢更差。
+4. 重新設定 `actors3d.json` 的 `"scale"`：印出的數字乘以 0.88。新骨架的髖部高度不同。
+
+沃卡司的 UniRig 檔案保留在 `Build/art_out/models/unirig_kept/`，只在專案擁有者的電腦上。
+
 ## 8. 還沒做的
 
 - **建築離鏡頭遠時，換成更輕的版本。**

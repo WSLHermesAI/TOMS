@@ -22,8 +22,9 @@
 - **Modern town** (docs/gameplay/39 §9.7–9.9): V1 light, V2 shade and sharp shadows, V3 one finished corner (three buildings, blended ground, a meadow in the wind, lamps). V4, the rest of the town, waits for the owner's yes to V3's look. The hero has a new model (docs/engine/29 §3).
 - **Music** (docs/engine/22 §8): all made again with two new models the owner chose, ACE-Step 1.5 XL SFT (places) and Stable Audio 3 Medium (bosses); the fights at 132–156 beats a minute, with drums. What each AI model is for: [DAILY_2026-12-26.md](DAILY_2026-12-26.md).
 - **Built:** ComfyLive's Curves tab, volume and speed curves on a finished track, a row for each instrument (Q303: good enough), and its notes to drag; made faster the same day (a changed note is heard in 0.4 s, 2.1 s before). **Planned:** a richer sound by AI, and song mode ([plan](../../../AIGamestyle/Doc/Music_Curve_Editor_Plan.md)).
-- Windows, changed-only: 101 of 101 passed (of 533) for the camera and the faults; for V3 0 of 534 ran, as the 449 selected are switched off. **Committed and pushed 2026-12-26, not online** (ComfyLive's changes are committed in AIGamestyle): web version 42 (`eddbe70`) is the live page.
-- **Next:** the owner looks at the town's corner, the camera and the modern battle, listens to the fast battle music, and decides on a new web version, which would contain all of it.
+- **Skeletons** (docs/engine/28 §7.1): SkinTokens was tried on 8 models and bends the skin better than UniRig on most; only Vorkath uses it in the game. The other 24 boss models wait for the owner's yes.
+- Windows, changed-only: 101 of 101 passed (of 533) for the camera and the faults; for V3 0 of 534 ran, as the 449 selected are switched off. **Online** since 2026-12-26 19:12 as web version 43 (`bd8341b`), without Vorkath's new skeleton (ComfyLive's changes are committed in AIGamestyle).
+- **Next:** the owner looks at the town's corner, the camera and the modern battle, listens to the fast battle music, and says whether the other bosses get SkinTokens skeletons.
 
 **All monsters in 3D, a smaller web download** (2026-12-25; [DAILY_2026-12-25.md](DAILY_2026-12-25.md)):
 - **Monsters:** 117 of 117 fight in 3D: 77 low-poly models for 79 common ones (docs/engine/31), the Thicketoad and 37 bosses with many triangles.
