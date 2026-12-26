@@ -12,6 +12,11 @@
 #if defined(TOMS_SHADER_HAS_DXBC)
 #include "dxbc/fs_sprite.sc.bin.h"
 #include "dxbc/fs_layer.sc.bin.h"
+#include "dxbc/fs_bloom_down.sc.bin.h"
+#include "dxbc/fs_bloom_up.sc.bin.h"
+#include "dxbc/fs_finish.sc.bin.h"
+#include "dxbc/fs_shade.sc.bin.h"
+#include "dxbc/fs_shade_blur.sc.bin.h"
 #endif
 #if defined(TOMS_SHADER_HAS_DXBC)
 #include "dxbc/vs_sprite_inst.sc.bin.h"
@@ -74,6 +79,11 @@
 #include "glsl/vs_sprite_inst.sc.bin.h"
 #include "glsl/fs_sprite.sc.bin.h"
 #include "glsl/fs_layer.sc.bin.h"
+#include "glsl/fs_bloom_down.sc.bin.h"
+#include "glsl/fs_bloom_up.sc.bin.h"
+#include "glsl/fs_finish.sc.bin.h"
+#include "glsl/fs_shade.sc.bin.h"
+#include "glsl/fs_shade_blur.sc.bin.h"
 #include "glsl/vs_imgui.sc.bin.h"
 #include "glsl/fs_imgui.sc.bin.h"
 #include "glsl/vs_rml.sc.bin.h"
@@ -97,6 +107,11 @@
 #include "spirv/vs_sprite_inst.sc.bin.h"
 #include "spirv/fs_sprite.sc.bin.h"
 #include "spirv/fs_layer.sc.bin.h"
+#include "spirv/fs_bloom_down.sc.bin.h"
+#include "spirv/fs_bloom_up.sc.bin.h"
+#include "spirv/fs_finish.sc.bin.h"
+#include "spirv/fs_shade.sc.bin.h"
+#include "spirv/fs_shade_blur.sc.bin.h"
 #include "spirv/vs_imgui.sc.bin.h"
 #include "spirv/fs_imgui.sc.bin.h"
 #include "spirv/vs_rml.sc.bin.h"
@@ -120,6 +135,11 @@
 #include "essl/vs_sprite_inst.sc.bin.h"
 #include "essl/fs_sprite.sc.bin.h"
 #include "essl/fs_layer.sc.bin.h"
+#include "essl/fs_bloom_down.sc.bin.h"
+#include "essl/fs_bloom_up.sc.bin.h"
+#include "essl/fs_finish.sc.bin.h"
+#include "essl/fs_shade.sc.bin.h"
+#include "essl/fs_shade_blur.sc.bin.h"
 #include "essl/vs_imgui.sc.bin.h"
 #include "essl/fs_imgui.sc.bin.h"
 #include "essl/vs_rml.sc.bin.h"
@@ -145,6 +165,11 @@
 #include "wgsl/vs_sprite_inst.sc.bin.h"
 #include "wgsl/fs_sprite.sc.bin.h"
 #include "wgsl/fs_layer.sc.bin.h"
+#include "wgsl/fs_bloom_down.sc.bin.h"
+#include "wgsl/fs_bloom_up.sc.bin.h"
+#include "wgsl/fs_finish.sc.bin.h"
+#include "wgsl/fs_shade.sc.bin.h"
+#include "wgsl/fs_shade_blur.sc.bin.h"
 #include "wgsl/vs_imgui.sc.bin.h"
 #include "wgsl/fs_imgui.sc.bin.h"
 #include "wgsl/vs_rml.sc.bin.h"
@@ -188,6 +213,11 @@ struct sProgramBlobs { sBlob m_oVs, m_oFs; };
     case eShaderProgram::Sprite: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_sprite_##ext) }; break; \
     case eShaderProgram::SpriteInstanced: l_oOut = { TOMS_BLOB(vs_sprite_inst_##ext), TOMS_BLOB(fs_sprite_##ext) }; break; \
     case eShaderProgram::Layer:  l_oOut = { TOMS_BLOB(vs_sprite_##ext),  TOMS_BLOB(fs_layer_##ext) };  break; \
+    case eShaderProgram::BloomDown: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_bloom_down_##ext) }; break; \
+    case eShaderProgram::BloomUp: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_bloom_up_##ext) }; break; \
+    case eShaderProgram::Finish: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_finish_##ext) }; break; \
+    case eShaderProgram::Shade: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_shade_##ext) }; break; \
+    case eShaderProgram::ShadeBlur: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_shade_blur_##ext) }; break; \
     case eShaderProgram::ImGui:  l_oOut = { TOMS_BLOB(vs_imgui_##ext),  TOMS_BLOB(fs_imgui_##ext) };  break; \
     case eShaderProgram::RmlUi:  l_oOut = { TOMS_BLOB(vs_rml_##ext),    TOMS_BLOB(fs_rml_##ext) };    break;\
     case eShaderProgram::Mesh:   l_oOut = { TOMS_BLOB(vs_mesh_##ext),   TOMS_BLOB(fs_mesh_##ext) };   break;\

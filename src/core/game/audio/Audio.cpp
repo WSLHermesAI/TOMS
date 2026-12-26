@@ -20,6 +20,14 @@ sAudio* g_pLiveAudio = nullptr;   // the engine now in use (a session that resta
 
 void sAudio::f_ApplyVolume() {
     if (m_bOk && m_pEngine) ma_engine_set_volume(&((sMaEngineWrapper*)m_pEngine)->m_oE, g_bBackgroundMuted ? 0.0f : m_fMaster);
+#ifdef __EMSCRIPTEN__
+    // A page left alone draws no frame, but the browser goes on playing: the sound device itself is stopped, and the music
+    // goes on from there when the player is back (the owner, 2026-12-26: "music should be off" with Chrome in the background)
+    if (m_bOk && m_pEngine) {
+        ma_engine* l_pE = &((sMaEngineWrapper*)m_pEngine)->m_oE;
+        if (g_bBackgroundMuted) ma_engine_stop(l_pE); else ma_engine_start(l_pE);
+    }
+#endif
 }
 
 void sAudio::f_SetBackgroundMuted(bool l_bMuted) {
@@ -49,7 +57,16 @@ struct sMusicTrack {
     std::string m_strBytes;
     ma_decoder m_oDecoder;
     ma_sound m_oSound;
+    ma_lpf_node m_oLow;        // "dull": between the sound and the speakers, wide open until then
+    bool m_bLow = false;       // it is there
+    float m_fVolume = 1.0f;    // as it was started
+    void f_End() {
+        ma_sound_uninit(&m_oSound);
+        if (m_bLow) ma_lpf_node_uninit(&m_oLow, nullptr);
+        ma_decoder_uninit(&m_oDecoder);
+    }
 };
+constexpr double g_dClearHz = 20000.0, g_dDullHz = 700.0;
 }  // namespace
 
 bool sAudio::f_Init(PathOfKey l_fnPathOf) {
@@ -199,8 +216,7 @@ void sAudio::f_ReapMusic(bool l_bAll) {
     for (size_t l_nI = m_vFadingMusic.size(); l_nI-- > 0;) {
         sMusicTrack* l_pT = (sMusicTrack*)m_vFadingMusic[l_nI];
         if (!l_bAll && ma_sound_is_playing(&l_pT->m_oSound)) continue;
-        ma_sound_uninit(&l_pT->m_oSound);
-        ma_decoder_uninit(&l_pT->m_oDecoder);
+        l_pT->f_End();
         delete l_pT;
         m_vFadingMusic.erase(m_vFadingMusic.begin() + (std::ptrdiff_t)l_nI);
     }
@@ -217,8 +233,10 @@ void sAudio::f_StopMusic(int l_iFadeOutMs) {
     m_pMusic = nullptr;
 }
 
-void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFadeInMs) {
+void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFadeInMs, bool l_bSamePlace) {
     if (l_strKey == m_strMusicKey) return;
+    ma_uint64 l_u64Place = 0;
+    if (l_bSamePlace && m_pMusic) ma_sound_get_cursor_in_pcm_frames(&((sMusicTrack*)m_pMusic)->m_oSound, &l_u64Place);
     f_StopMusic(l_iFadeInMs);
     m_strMusicKey = l_strKey;
     m_bMusicMissing = false;
@@ -249,11 +267,39 @@ void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFa
         delete l_pT;
         return;
     }
+    ma_uint64 l_u64Length = 0;
+    if (l_u64Place > 0 && ma_decoder_get_length_in_pcm_frames(&l_pT->m_oDecoder, &l_u64Length) == MA_SUCCESS && l_u64Length > 0)
+        ma_decoder_seek_to_pcm_frame(&l_pT->m_oDecoder, l_u64Place % l_u64Length);   // (both decode to 48000 Hz: one count of frames)
     ma_sound_set_looping(&l_pT->m_oSound, MA_TRUE);
     ma_sound_set_volume(&l_pT->m_oSound, l_fVolume);
+    l_pT->m_fVolume = l_fVolume;
+    m_fMusicLevel = 1.0f;
+    m_bMusicDull = false;
     if (l_iFadeInMs > 0) ma_sound_set_fade_in_milliseconds(&l_pT->m_oSound, 0.0f, 1.0f, (ma_uint64)l_iFadeInMs);
     ma_sound_start(&l_pT->m_oSound);
     m_pMusic = l_pT;
+}
+
+void sAudio::f_SetMusicMood(float l_fLevel, bool l_bDull) {
+    if (!m_pMusic || !m_pEngine) return;
+    sMusicTrack* l_pT = (sMusicTrack*)m_pMusic;
+    if (l_fLevel != m_fMusicLevel) {
+        m_fMusicLevel = l_fLevel;
+        ma_sound_set_volume(&l_pT->m_oSound, l_pT->m_fVolume * l_fLevel);
+    }
+    if (l_bDull == m_bMusicDull) return;
+    m_bMusicDull = l_bDull;
+    ma_engine* l_pE = &((sMaEngineWrapper*)m_pEngine)->m_oE;
+    const ma_uint32 l_uRate = ma_engine_get_sample_rate(l_pE), l_uChannels = ma_engine_get_channels(l_pE);
+    if (!l_pT->m_bLow) {   // made the first time it is needed
+        const ma_lpf_node_config l_oC = ma_lpf_node_config_init(l_uChannels, l_uRate, g_dClearHz, 2);
+        if (ma_lpf_node_init(ma_engine_get_node_graph(l_pE), &l_oC, nullptr, &l_pT->m_oLow) != MA_SUCCESS) return;
+        l_pT->m_bLow = true;
+        ma_node_attach_output_bus(&l_pT->m_oLow, 0, ma_engine_get_endpoint(l_pE), 0);
+        ma_node_attach_output_bus(&l_pT->m_oSound, 0, &l_pT->m_oLow, 0);
+    }
+    const ma_lpf_config l_oC = ma_lpf_config_init(ma_format_f32, l_uChannels, l_uRate, l_bDull ? g_dDullHz : g_dClearHz, 2);
+    ma_lpf_node_reinit(&l_oC, &l_pT->m_oLow);
 }
 
 void sAudio::f_RetryMusic() {

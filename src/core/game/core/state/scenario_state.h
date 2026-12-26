@@ -27,6 +27,7 @@ struct sScenarioState {
     float m_fScenarioBattleSpeed = 0.0f;     // a scenario's battle "speed" (a test keeps 1 whatever the player chose); 0: the setting
     std::string m_strPlayOverride;           // a scenario's battle "play" ("" = the weapon's; scenarios: "track" unless set)
     std::string m_strCommand;                // a scenario's battle "command": what it picks in the command menu each turn ("": the test's input does)
+    std::string m_strPlace;                  // a scenario's "battle" "place": the fight's 3D place, whatever the floor and the boss
     std::string m_strPaceOverride;           // setBattlePace / a scenario's "pace" ("" = the weapon's or the file's)
 };
 

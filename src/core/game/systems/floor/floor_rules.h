@@ -92,7 +92,9 @@ public:
     void f_DrawCarried(int l_iEntityIndex, float l_fX, float l_fY, float l_fW, float l_fH);
     // A door the player walks into with its key: the key is used, the door opens (its clip plays), the tile becomes
     // floor and stays open on later visits (EntityStatus::Opened). The player stays where they were.
+    // A gate of several tiles (door_gate.h) opens whole, for one key.
     void f_OpenDoor(int l_iX, int l_iY, char l_cC);
+    void f_ApplyOpenedDoors();   // on loading a floor
     // A gate ("gate:<item id>" in a floor's legend): opens only for that item, which it takes; else says what
     // it needs. Opened gates stay open (entity status Opened).
     void f_BumpGate(sEntity& l_oGate);

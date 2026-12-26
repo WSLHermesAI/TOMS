@@ -1,0 +1,31 @@
+{
+  "_comment": "The sword's second ultimate done in full (docs/gameplay/42 §8; special_moves.json moon_ring): two turns each way round the ring, then the introduction and six cuts.",
+  "scene": "battle",
+  "player": {
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "super": true,
+    "play": "weapon",
+    "ultimate": "moon_ring"
+  },
+  "test": {
+    "frames": 415,
+    "keys": "g@10",
+    "drags": "o:640:324:170:2:40@100,o:640:324:170:-2:40@150"
+  },
+  "expect": {
+    "battleEvents": {
+      "skill": 1,
+      "hit": 6
+    }
+  }
+}

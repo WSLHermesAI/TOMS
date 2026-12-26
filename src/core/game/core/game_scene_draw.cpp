@@ -3,6 +3,7 @@
 // styling spike). Split out of game.cpp 2026-09-13; UI drawing moved to RmlUi 2026-09-27.
 #include "perf.h"   // toms::perf: the performance checker (F4)
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "imgui_scale.h"   // toms::imgui_scale: the windows' text by the screen
 #include "game_internal.h"
 #include "file_gate.h"
 #include "overlays.h"
@@ -75,12 +76,12 @@ void cGame::f_EndSprites() {
 // driven by GameSession on both platforms. Nothing here touches gameplay
 // state a player sees unless they press F1/F2, so the browser build behaves exactly as before.
 void cGame::f_ApplyUiSettings() {
-    // ImGui's default font reads small at this resolution: settings "uiFontScale" (Debug: gameplay > Font size, for a phone)
-    ImGui::GetIO().FontGlobalScale = std::clamp(m_oSettings.m_fUiFontScale, 0.75f, 4.0f);
+    // settings "uiFontScale" (Debug: gameplay > Font size) x the screen's size: as easy to read at 4K as at 720p
+    toms::imgui_scale::f_Apply(std::clamp(m_oSettings.m_fUiFontScale, 0.75f, 4.0f));
 }
 
 void cGame::f_DrawDebugOverlay() {
-    ImGui::SetNextWindowSize(ImVec2(340, 0), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(toms::imgui_scale::f_WindowSize(340.0f, 0.0f), ImGuiCond_FirstUseEver);
     ImGui::Begin("TOMS Debug (F1 to toggle)");
     ImGui::Text("State: %s", toms::f_ToString(f_CurrentState()));
     ImGui::Text("Stage: %s", m_strCurStage.c_str());

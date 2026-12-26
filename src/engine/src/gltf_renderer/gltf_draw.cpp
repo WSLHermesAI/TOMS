@@ -57,12 +57,7 @@ void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const 
                 const sFigureLook& l_oLook = *l_oR.m_pLook;
                 l_oFigureMat = l_oFileMat;
                 l_oFigureMat.m_v4BaseColor *= l_oLook.m_v4Tint;
-                const glm::vec3 l_v3Glow = l_oLook.m_v3Glow * glm::vec3(l_oFigureMat.m_v4BaseColor);
-                if (l_oFileMat.m_oEmissiveTex.f_Valid() || glm::length(l_oFileMat.m_v3Emissive) > 0.0f) l_oFigureMat.m_v3Emissive *= glm::vec3(l_oLook.m_v4Tint);
-                else if (glm::length(l_v3Glow) > 0.0f) {
-                    l_oFigureMat.m_v3Emissive = l_v3Glow;
-                    l_oFigureMat.m_oEmissiveTex = l_oFileMat.m_oBaseColorTex;
-                }
+                l_oFigureMat.m_v3Emissive *= glm::vec3(l_oLook.m_v4Tint) * l_oLook.m_fEmissive;   // (its own light is the shader's: u_rim.w)
                 if (l_oLook.m_v4Tint.a < 0.999f) l_oFigureMat.m_eAlphaMode = gltf::eAlphaMode::Blend;
             }
             const gltf::sMaterial& l_oMat = l_oR.m_pLook ? l_oFigureMat : l_oFileMat;
@@ -95,13 +90,18 @@ void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const 
                 l_bInstanced = true;
                 m_oStats.m_iInstances += (int)l_nInstances;
             }
-            const glm::vec4 l_v4MeshFlags(l_bSkinned ? 1.0f : 0.0f, 0, 0, 0);
+            const glm::vec4 l_v4MeshFlags(l_bSkinned ? 1.0f : 0.0f, l_oMat.m_fSway, 0, 0);
+            const glm::vec4 l_v4Wind(l_oF.m_v2WindWay, l_oF.m_fWind, l_oF.m_fWindTime);
             const uint16_t l_u16JointCount = (uint16_t)std::min<size_t>(l_oR.m_vJoints.size(), gltf::g_iMaxJoints);
             auto l_fnGeometry = [&] {   // what the colour and the shadow draws share
                 if (l_bInstanced) bgfx::setInstanceDataBuffer(&l_oIdb);
                 else bgfx::setTransform(glm::value_ptr(l_mat4Base));
                 if (l_bSkinned) bgfx::setUniform(l_oR.m_oUJoints, l_oR.m_vJoints.data(), l_u16JointCount);
                 bgfx::setUniform(l_oR.m_oUMeshFlags, &l_v4MeshFlags);
+                if (l_v4MeshFlags.y > 0.0f) {
+                    bgfx::setUniform(l_oR.m_oUWind, &l_v4Wind);
+                    bgfx::setUniform(l_oR.m_oUPush, &l_oF.m_v4Push);
+                }
                 if (bgfx::isValid(l_oG.m_oDvb)) bgfx::setVertexBuffer(0, l_oG.m_oDvb);
                 else bgfx::setVertexBuffer(0, l_oG.m_oVb);
                 bgfx::setIndexBuffer(l_oG.m_oIb, 0, l_oG.m_uIndexCount);
@@ -149,10 +149,11 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     static const gltf::sTextureRef l_oNoTex;
     // A figure keeps its normal map: it is close, and that map is what gives a low-poly fighter its skin (docs/engine/30 §3 A).
     const gltf::sTextureRef& l_oNormalRef = l_oF.m_bSimpleLight && !l_oR.m_pLook ? l_oNoTex : l_oMat.m_oNormalTex;
-    auto l_fnDetail = [&](const gltf::sTextureRef& l_oRef) -> const gltf::sTextureRef& { return l_oF.m_bSimpleLight ? l_oNoTex : l_oRef; };
-    const glm::vec4 l_v4TexSet(l_fnSlot(l_oMat.m_oBaseColorTex, 0, l_oR.m_oSBase, l_oR.m_oWhite), l_fnSlot(l_fnDetail(l_oMat.m_oMetalRoughTex), 1, l_oR.m_oSMR, l_oR.m_oWhite),
+    auto l_fnDetail = [&](const gltf::sTextureRef& l_oRef) -> const gltf::sTextureRef& { return l_oF.m_bSimpleLight && !l_oMat.m_bGround ? l_oNoTex : l_oRef; };   // (a ground's are its three kinds)
+    glm::vec4 l_v4TexSet(l_fnSlot(l_oMat.m_oBaseColorTex, 0, l_oR.m_oSBase, l_oR.m_oWhite), l_fnSlot(l_fnDetail(l_oMat.m_oMetalRoughTex), 1, l_oR.m_oSMR, l_oR.m_oWhite),
                            l_fnSlot(l_oNormalRef, 2, l_oR.m_oSNormal, l_oR.m_oFlatNormal),
                            l_fnSlot(l_fnDetail(l_oMat.m_oOcclusionTex), 3, l_oR.m_oSOcc, l_oR.m_oWhite));
+    if (l_oMat.m_bGround) l_v4TexSet.y = l_v4TexSet.w = 0.0f;   // (no metal/rough, no occlusion: other grounds)
     const glm::vec4 l_v4TexSet2(l_fnSlot(l_oMat.m_oEmissiveTex, 4, l_oR.m_oSEmissive, l_oR.m_oWhite), l_oMat.m_bUnlit ? 1.0f : 0.0f,
                             l_oP.m_vTangent.empty() ? 0.0f : 1.0f, float(l_oF.m_iDebug));
     bgfx::setTexture(5, l_oR.m_oSShadow, l_oR.m_iTiles > 0 ? l_oR.m_oAtlas : l_oR.m_oDummyShadow);
@@ -160,10 +161,13 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     // a 2D sprite (m_fFogKind) in gamma space: its atlas is sampled as it is, and this shader works in linear and encodes
     // at the end, so it decodes the atlas first (or its colours come out pale)
     const float l_fDecode = TOMS_GAMMA_SPACE && l_oR.m_fFogKind > 0.5f && !l_oR.m_pLook ? 1.0f : 0.0f;
-    const glm::vec4 l_v4UvT(l_oXf.m_v2Offset, l_oXf.m_v2Scale), l_v4UvR(l_oXf.m_fRotation, l_fDecode, l_oR.m_pLook ? l_oR.m_pLook->m_fSoft : 0.0f, 0);
-    const glm::vec4 l_v4Rim(l_oR.m_pLook ? l_oR.m_pLook->m_v3Rim : glm::vec3(0.0f), 0.0f);
+    const glm::vec4 l_v4UvT(l_oXf.m_v2Offset, l_oXf.m_v2Scale), l_v4UvR(l_oXf.m_fRotation, l_fDecode, l_oR.m_pLook ? l_oR.m_pLook->m_fSoft : 0.0f,
+                              l_oMat.m_bGround ? -1.0f : l_oMat.m_fSway > 0.0f ? -2.0f : l_oR.m_pLook ? l_oR.m_pLook->m_fShine : 0.0f);
+    const glm::vec4 l_v4Rim = l_oR.m_pLook ? glm::vec4(l_oR.m_pLook->m_v3Rim, l_oR.m_pLook->m_fGlow) : glm::vec4(0.0f);
     bgfx::setUniform(l_oR.m_oURim, &l_v4Rim);
-    const glm::vec4 l_v4Pbr(l_oMat.m_fMetallic, l_oMat.m_fRoughness, l_oMat.m_fNormalScale, l_oMat.m_fOcclusionStrength);
+    // Without the picture that says where it is metal its factors mean nothing (1 and 1: all of it metal, so black): not metal, rather dull.
+    const bool l_bNoMetalMap = l_oF.m_bSimpleLight && l_oMat.m_oMetalRoughTex.f_Valid();
+    const glm::vec4 l_v4Pbr(l_bNoMetalMap ? 0.0f : l_oMat.m_fMetallic, l_bNoMetalMap ? std::min(l_oMat.m_fRoughness, 0.8f) : l_oMat.m_fRoughness, l_oMat.m_fNormalScale, l_oMat.m_fOcclusionStrength);
     const glm::vec4 l_v4Emc(l_oMat.m_v3Emissive, l_oMat.m_eAlphaMode == gltf::eAlphaMode::Mask ? l_oMat.m_fAlphaCutoff : -1.0f);
     bgfx::setUniform(l_oR.m_oUBaseColor, &l_oMat.m_v4BaseColor);
     bgfx::setUniform(l_oR.m_oUPbr, &l_v4Pbr);
@@ -184,7 +188,7 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     bgfx::setUniform(l_oR.m_oUEnvParams, &l_oR.m_v4EnvParams);
     bgfx::setUniform(l_oR.m_oUEnvSH, l_oR.m_arrEnvSH, 9);
     const glm::vec4 l_v4Cam(l_oF.m_v3Eye, l_oF.m_fExposure);
-    const glm::vec4 l_v4Sky(l_oF.m_v3Sky, l_oF.m_bSrgbOut ? 1.0f : 0.0f), l_v4Ground(l_oF.m_v3Ground, l_oF.m_bTonemap ? 1.0f : 0.0f);
+    const glm::vec4 l_v4Sky(l_oF.m_v3Sky, l_oR.f_SrgbInShader() ? 1.0f : 0.0f), l_v4Ground(l_oF.m_v3Ground, l_oR.f_ToneMode(l_bBlend));
     bgfx::setUniform(l_oR.m_oUCamPos, &l_v4Cam);
     bgfx::setUniform(l_oR.m_oUSky, &l_v4Sky);
     bgfx::setUniform(l_oR.m_oUGround, &l_v4Ground);
@@ -195,6 +199,8 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     bgfx::setUniform(l_oR.m_oULightCount, &l_oR.m_v4LightCount);
     bgfx::setUniform(l_oR.m_oUShadowMtx, l_oR.m_arrShadowMtx, m_iMaxShadowTiles);
     bgfx::setUniform(l_oR.m_oUShadowRect, l_oR.m_arrShadowRect, m_iMaxShadowTiles);
+    bgfx::setUniform(l_oR.m_oUSunAreas, &l_oR.m_v4SunAreas);
+    l_oR.f_SetHaze(l_oMat.m_bAdditive);   // (added light takes no haze)
     // The fog: off (fade 0) unless the frame has it; the seen map's texels: tile (x, y) at texel (x + 1, y + 1)
     {
         const bool l_bFog = l_oF.m_fFogFade > 0.0f && !l_oR.m_bNoFog;

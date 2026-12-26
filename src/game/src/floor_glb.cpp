@@ -64,7 +64,8 @@ std::string f_WriteGlb(const std::vector<sPartOut>& l_vParts, const std::vector<
             l_jAttr[toms::field::g_pszCOLOR0] = l_fnAdd(l_pPart->m_vCol.data(), l_nN * sizeof(glm::vec3), 34962, l_nN, "VEC3", 5126);
         const int l_iIdx = l_fnAdd(l_pPart->m_vIdx.data(), l_pPart->m_vIdx.size() * 4, 34963, l_pPart->m_vIdx.size(), "SCALAR", 5125);
         const size_t l_nImg = l_jImages.size();
-        for (const std::string& l_strFile : {l_oPart.m_strColorFile, l_oPart.m_strNormalFile}) {
+        for (const std::string& l_strFile : {l_oPart.m_strColorFile, l_oPart.m_strNormalFile, l_oPart.m_strRoughFile, l_oPart.m_strOcclusionFile}) {
+            if (l_strFile.empty()) continue;
             l_jTex.push_back({{toms::field::g_pszSource, l_jImages.size()}, {toms::field::g_pszSampler, 0}});
             l_jImages.push_back({{toms::field::g_pszUri, l_strFile}});
         }
@@ -77,6 +78,8 @@ std::string f_WriteGlb(const std::vector<sPartOut>& l_vParts, const std::vector<
             l_jM[toms::field::g_pszEmissiveFactor] = {l_oPart.m_v3Glow.r, l_oPart.m_v3Glow.g, l_oPart.m_v3Glow.b};
             l_jM[toms::field::g_pszEmissiveTexture] = {{toms::field::g_pszIndex, l_nImg}};
         }
+        if (!l_oPart.m_strRoughFile.empty()) l_jM[toms::field::g_pszPbrMetallicRoughness][toms::field::g_pszMetallicRoughnessTexture] = {{toms::field::g_pszIndex, l_nImg + 2}};
+        if (!l_oPart.m_strOcclusionFile.empty()) l_jM[toms::field::g_pszOcclusionTexture] = {{toms::field::g_pszIndex, l_nImg + 3}};
         l_jMats.push_back(l_jM);
         l_vPrims[(size_t)l_oPart.m_iMesh].push_back({{toms::field::g_pszAttributes, l_jAttr}, {toms::field::g_pszIndices, l_iIdx}, {toms::field::g_pszMaterial, l_jMats.size() - 1}});
     }

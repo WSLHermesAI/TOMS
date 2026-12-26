@@ -19,6 +19,7 @@
 #include <string>
 
 #include "gltf_model.h"
+#include "vfs.h"
 
 static int g_iChecks = 0, g_iFails = 0;
 
@@ -292,6 +293,33 @@ static void f_TestUnicodePaths() {
     fs::remove_all(l_oDir, l_oEc);
 }
 
+// A picture beside the model is read through vfs.h: the web's small download keeps it under another name (docs/engine/32), and
+// until 2026-12-26 the ground of the 3D town and floors was white there.
+void f_TestRedirectedPicture() {
+    namespace fs = std::filesystem;
+    static std::string l_strCopy;   // static: the redirect is a plain function
+    const fs::path l_oDir = fs::temp_directory_path() / "toms_gltf_redirect_test";
+    std::error_code l_oEc;
+    fs::create_directories(l_oDir, l_oEc);
+    const unsigned char l_arrBmp[] = {'B', 'M', 58, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0, 0, 0, 0, 0,
+                                      4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 20, 10, 0};   // one pixel: red 10, green 20, blue 30
+    l_strCopy = (l_oDir / "ground.small.bmp").u8string();
+    { std::ofstream l_oF(l_oDir / "ground.small.bmp", std::ios::binary); l_oF.write((const char*)l_arrBmp, sizeof l_arrBmp); }
+    { std::ofstream l_oF(l_oDir / "m.gltf", std::ios::binary); l_oF << R"({"asset":{"version":"2.0"},"images":[{"uri":"ground.jpg"}],"textures":[{"source":0}]})"; }
+    toms::g_pfnVfsRedirect = [](const std::string& l_strPath, std::string& l_strOut) {
+        if (l_strPath.find("ground.jpg") == std::string::npos) return false;
+        l_strOut = l_strCopy;
+        return true;
+    };
+    sModel l_oM;
+    std::string l_strError;
+    CHECK(f_LoadModel((l_oDir / "m.gltf").u8string(), l_oM, &l_strError), "a model whose picture is kept under another name loads (%s)", l_strError.c_str());
+    toms::g_pfnVfsRedirect = nullptr;
+    CHECK(l_oM.m_vImages.size() == 1 && l_oM.m_vImages[0].m_iWidth == 1 && l_oM.m_vImages[0].m_vRgba.size() == 4 && l_oM.m_vImages[0].m_vRgba[0] == 10,
+          "its picture is the redirected copy");
+    fs::remove_all(l_oDir, l_oEc);
+}
+
 int main() {
     f_TestSkin();
     f_TestMorph();
@@ -300,6 +328,7 @@ int main() {
     f_TestPacked();
     f_TestErrors();
     f_TestUnicodePaths();
+    f_TestRedirectedPicture();
     std::printf("gltf_model_test: %d check(s), %d failed\n", g_iChecks, g_iFails);
     return g_iFails ? 1 : 0;
 }

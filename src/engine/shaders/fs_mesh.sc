@@ -21,6 +21,8 @@ $input v_worldPos, v_normal, v_tangent, v_texcoord0, v_color0
 //   no shadow support on that backend, so nothing asks for them there.
 #include <bgfx_shader.sh>
 #include "env_common.sh"
+#include "finish_common.sh"
+#include "haze_common.sh"
 
 SAMPLER2D(s_baseColor, 0);
 SAMPLER2D(s_metalRough, 1);
@@ -38,8 +40,9 @@ uniform vec4 u_emissiveCutoff;   // emissive rgb (linear), alpha cutoff (< 0: no
 uniform vec4 u_texSet;           // base, metal/rough, normal, occlusion: 0 none, 1 uv0, 2 uv1
 uniform vec4 u_texSet2;          // emissive (0 / 1 / 2), unlit, has tangents, debug view (0 lit, 1 normal, 2 base, 3 metal/rough, 4 uv, 5 shadow)
 uniform vec4 u_uvTransform;      // KHR_texture_transform: offset xy, scale zw
-uniform vec4 u_uvRotation;       // rotation (radians), 1 = the base colour and emissive textures are not sRGB ones: decoded here, softer light 0..1 (a figure), -
-uniform vec4 u_rim;              // rgb: the light along a figure's outline (docs/engine/30; 0: none)
+uniform vec4 u_uvRotation;       // rotation (radians), 1 = the base colour and emissive textures are not sRGB ones: decoded here, softer light 0..1 (a figure),
+                                 // the bright window a figure's glossy parts reflect (0: none; docs/gameplay/42 section 5.1); -1: a ground of three kinds, -2: grass
+uniform vec4 u_rim;              // rgb: the light along a figure's outline (docs/engine/30; 0: none), w: its own light, x its colours
 uniform vec4 u_camPos;           // eye xyz, exposure
 uniform vec4 u_lightPos[4];      // xyz position, w type: 0 directional, 1 point, 2 spot
 uniform vec4 u_lightDirs[4];     // xyz direction the light shines, w range (0 = infinite)
@@ -47,9 +50,10 @@ uniform vec4 u_lightColors[4];   // rgb x intensity, w first shadow tile (-1 = n
 uniform vec4 u_lightSpot[4];     // cos(outer cone), 1 / (cos(inner) - cos(outer)), depth bias, normal offset
 uniform vec4 u_lightCount;       // lights, ambient intensity, shadow atlas texel (1 / size), shadows on
 uniform mat4 u_shadowMtx[24];    // world -> shadow atlas (uv, depth) per tile
+uniform vec4 u_sunAreas;         // the first light's shadow: its maps (1, or 3: near to far), their texels x the first one's (2nd, 3rd)
 uniform vec4 u_shadowRect[24];   // the tile's uv rectangle (u0, v0, u1, v1)
 uniform vec4 u_skyColor;         // hemisphere top rgb, 1 = write sRGB
-uniform vec4 u_groundColor;      // hemisphere bottom rgb, 1 = ACES tone mapping
+uniform vec4 u_groundColor;      // hemisphere bottom rgb, 1 = ACES tone mapping, -1 = bright light for the finishing pass, -2 = and its distance in alpha
 uniform vec4 u_matParams;        // double-sided, transmission, specular texture, specular colour texture (0 / 1 / 2)
 uniform vec4 u_envSH[9];         // the environment's diffuse light (gltf_environment.h evalSH)
 uniform vec4 u_specular;         // KHR_materials_specular: dielectric F0 colour (ior's F0 x colour factor), specular factor
@@ -70,6 +74,25 @@ vec2 uvFor(vec4 uvs, float set)
     float s = sin(u_uvRotation.x);
     vec2 scaled = uv * u_uvTransform.zw;
     return vec2(c * scaled.x + s * scaled.y, -s * scaled.x + c * scaled.y) + u_uvTransform.xy;
+}
+
+// A ground of three kinds (docs/gameplay/39 section 9.9): grass, earth and paving in three textures, how much of each in the
+// vertex colour. Where two meet, the brighter stones and blades of one stand out of the other: no straight seam.
+// xyz: the colour, w: how much of it is paving.
+vec4 groundAt(vec2 uv, vec4 kinds, vec3 at)
+{
+    // slow patches over the meadow, so that its texture is not seen to repeat
+    float slow = 0.5 + 0.25 * (sin(at.x * 0.31 + 1.7 * sin(at.z * 0.17)) + sin(at.z * 0.43 + 1.3 * sin(at.x * 0.23)));
+    vec3 grass = texture2D(s_baseColor, uv).rgb;
+    vec3 grassWide = texture2D(s_baseColor, vec2(uv.y, -uv.x) * 0.41 + vec2(0.31, 0.17)).rgb;
+    grass = mix(grass, grassWide, 0.25 + 0.5 * slow) * mix(vec3(0.66, 0.82, 0.78), vec3(1.30, 1.14, 0.90), slow);
+    vec3 earth = texture2D(s_metalRough, uv).rgb;
+    vec3 paving = texture2D(s_occlusion, uv * 1.6).rgb;
+    float high = dot(sqrt(max(earth, vec3_splat(0.0))), vec3(0.3, 0.6, 0.1)) - 0.5;
+    float e = smoothstep(0.36, 0.64, kinds.g + high * 0.55 + (slow - 0.5) * 0.16);
+    high = dot(sqrt(max(paving, vec3_splat(0.0))), vec3(0.3, 0.6, 0.1)) - 0.5;
+    float p = smoothstep(0.42, 0.58, kinds.r + high * 0.50);
+    return vec4(mix(mix(grass, earth, e), paving, p) * kinds.b, p);
 }
 
 vec3 toLinear(vec3 c) { return pow(abs(c), vec3_splat(2.2)); }
@@ -153,6 +176,33 @@ float shadowAt(vec3 worldPos, int tile, float bias)
     return lit / 9.0;
 }
 
+// The sun's shadow in areas: the first of them that holds the place, softer edges (5x5 taps), going over into the next at its border.
+float areaShadow(vec3 worldPos, vec3 Ng, vec3 L, int first, vec4 ls)
+{
+    float slope = 1.0 + 3.0 * (1.0 - clamp(dot(Ng, L), 0.0, 1.0));
+    float texel = u_lightCount.z;
+    float lit = 1.0, left = 1.0;
+    for (int k = 0; k < 3; k++)
+    {
+        float coarse = k == 0 ? 1.0 : k == 1 ? u_sunAreas.y : u_sunAreas.z;
+        vec4 sc = mul(u_shadowMtx[first + k], vec4(worldPos + Ng * ls.w * coarse * slope, 1.0));
+        vec3 p = sc.xyz / sc.w;
+        vec4 rect = u_shadowRect[first + k];
+        vec2 middle = (rect.xy + rect.zw) * 0.5;
+        vec2 off = abs(p.xy - middle) / (rect.zw - middle);   // 1: at the area's edge
+        float in01 = 1.0 - smoothstep(0.86, 0.97, max(off.x, off.y));
+        if (k == 2) in01 = max(off.x, off.y) < 0.99 ? 1.0 : 0.0;
+        if (left <= 0.0 || in01 <= 0.0 || p.z >= 1.0 || p.z <= 0.0) continue;
+        float s = 0.0;
+        for (int y = -2; y <= 2; y++)
+            for (int x = -2; x <= 2; x++)
+                s += shadow2D(s_shadowMap, vec3(p.xy + vec2(float(x), float(y)) * (texel * (k == 0 ? 1.4 : 1.0)), p.z - ls.z * coarse));
+        lit += left * in01 * (s / 25.0 - 1.0);
+        left *= 1.0 - in01;
+    }
+    return lit;
+}
+
 // One light's light at this point, with its shadow. Called once per light with constant array indices
 // (main()), which keeps the program simple for the WebGL path too.
 vec3 shadeLight(vec4 lp, vec4 ld, vec4 lc, vec4 ls, vec3 worldPos, vec3 Ng, vec3 N, vec3 V, vec3 diffuse, vec3 f0, vec3 f90, float a,
@@ -203,7 +253,7 @@ vec3 shadeLight(vec4 lp, vec4 ld, vec4 lc, vec4 ls, vec3 worldPos, vec3 Ng, vec3
         // shading near the terminator)
         vec3 at = worldPos + Ng * texelWorld * (1.0 + 3.0 * (1.0 - clamp(dot(Ng, L), 0.0, 1.0)));
         if (lp.w > 0.5) at += L * texelWorld;
-        lit = shadowAt(at, tile, ls.z);
+        lit = lp.w < 0.5 && u_sunAreas.x > 1.5 && tile == 0 ? areaShadow(worldPos, Ng, L, tile, ls) : shadowAt(at, tile, ls.z);
         if (firstShadow > 1.5) firstShadow = lit;
     }
 #endif
@@ -242,7 +292,16 @@ void main()
 {
     // Base colour.
     vec4 base = u_baseColor * v_color0;
-    if (u_texSet.x > 0.5)
+    float paved = 0.0;
+    bool ground = u_uvRotation.w < -0.5 && u_uvRotation.w > -1.5;
+    bool grass = u_uvRotation.w < -1.5;   // its normals point up from both sides, like the ground's under it
+    if (ground)
+    {
+        vec4 g = groundAt(v_texcoord0.xy, v_color0, v_worldPos);
+        base = vec4(u_baseColor.rgb * g.rgb, 1.0);
+        paved = g.w;
+    }
+    else if (u_texSet.x > 0.5)
     {
         vec4 t = texture2D(s_baseColor, uvFor(v_texcoord0, u_texSet.x));   // an sRGB texture: sampled linear
         if (u_uvRotation.y > 0.5) t.rgb = toLinear(t.rgb);                 // (a 2D sprite's on the web, Android: color_space.h)
@@ -266,6 +325,9 @@ void main()
         if (inCone != (u_fogKind.z > 0.5)) discard;
     }
 
+    bool bright = u_groundColor.w < -0.5;   // tone mapped later, with the whole picture (fs_finish.sc)
+    bool withFar = u_groundColor.w < -1.5;  // (not blended: its alpha is free to say how far it is)
+    float farAlpha = farIn(length(v_worldPos - u_camPos.xyz));
     vec2 fog = vec2(1.0, 1.0);
     if (u_fog.w > 0.0)
     {
@@ -273,8 +335,8 @@ void main()
         if (fog.y <= 0.0 || (u_fogKind.x > 1.5 && fog.x <= 0.0))
         {
             if (u_fogKind.x > 0.5) discard;
-            vec3 fc = u_fogColor.rgb;
-            gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(fc), vec3_splat(1.0 / 2.2)) : fc, base.a);
+            vec3 fc = bright ? packHdr(acesBack(u_fogColor.rgb)) : u_fogColor.rgb;
+            gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(fc), vec3_splat(1.0 / 2.2)) : fc, withFar ? farAlpha : base.a);
             return;
         }
     }
@@ -282,7 +344,8 @@ void main()
     if (u_texSet2.y > 0.5)   // KHR_materials_unlit
     {
         vec4 uc = fogged(base.rgb, base.a, fog);
-        gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(uc.rgb), vec3_splat(1.0 / 2.2)) : uc.rgb, uc.a);
+        if (bright) uc.rgb = packHdr(acesBack(uc.rgb));
+        gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(uc.rgb), vec3_splat(1.0 / 2.2)) : uc.rgb, withFar ? farAlpha : uc.a);
         return;
     }
 
@@ -294,6 +357,7 @@ void main()
         rough *= mr.g;
         metallic *= mr.b;
     }
+    if (ground) rough = mix(rough, 0.80, paved);   // worn stone shines a little; grass and earth do not
     rough = clamp(rough, 0.04, 1.0);
     float a = rough * rough;
 
@@ -302,10 +366,10 @@ void main()
     // front faces are counter-clockwise, so that flag is backwards there.
     vec3 V = normalize(u_camPos.xyz - v_worldPos);
     vec3 N = normalize(v_normal);
-    if (u_matParams.x > 0.5 && dot(N, V) < 0.0) N = -N;
+    if (u_matParams.x > 0.5 && !grass && dot(N, V) < 0.0) N = -N;
     if (u_texSet.z > 0.5)
     {
-        vec2 uv = uvFor(v_texcoord0, u_texSet.z);
+        vec2 uv = uvFor(v_texcoord0, u_texSet.z) * (ground ? 1.6 : 1.0);   // (as groundAt)
         vec3 T;
         vec3 B;
         if (u_texSet2.z > 0.5)
@@ -328,7 +392,7 @@ void main()
             B *= inv;
         }
         vec3 tn = texture2D(s_normalMap, uv).xyz * 2.0 - 1.0;
-        tn.xy *= u_pbr.z;
+        tn.xy *= ground ? u_pbr.z * paved : u_pbr.z;
         N = normalize(T * tn.x + B * tn.y + N * tn.z);
     }
 
@@ -356,6 +420,12 @@ void main()
     if (u_lightCount.x > 3.5)
         color += shadeLight(u_lightPos[3], u_lightDirs[3], u_lightColors[3], u_lightSpot[3], v_worldPos, Ng, N, V, diffuse, f0, f90, a, firstShadow);
 
+    if (grass)   // the sun behind a blade shines through it
+    {
+        float through = clamp(dot(V, u_lightDirs[0].xyz) * 0.75 + 0.25, 0.0, 1.0);
+        color += base.rgb * vec3(0.9, 1.0, 0.5) * u_lightColors[0].rgb * (min(firstShadow, 1.0) * 0.11 * through * through);
+    }
+
     // Ambient: hemisphere irradiance + a reflection of the same hemisphere; or the environment picture's.
     float NoV = clamp(abs(dot(N, V)), 1e-4, 1.0);
     vec3 R = reflect(-V, N);
@@ -376,6 +446,15 @@ void main()
         irradiance = hemisphere(N);
         reflected = environment(R, rough);
     }
+    // A figure's window: metal is as bright as what it reflects, and a dark place has nothing to show. A studio's lamps instead:
+    // a wide one above the camera and a low strip, sharp in polished parts, wide and faint in rough ones.
+    if (u_uvRotation.w > 0.0)
+    {
+        float wide = 0.04 + rough * 0.30;
+        float above = smoothstep(0.86 - wide, 0.86 + wide, dot(R, normalize(V + vec3(0.0, 1.05, 0.0))));
+        float strip = smoothstep(0.22 + wide, 0.0, abs(R.y + 0.12)) * smoothstep(-0.2, 0.7, dot(R, V)) * 0.22;
+        reflected += u_rim.rgb * (u_uvRotation.w * ((above + strip) * (1.0 - 0.6 * rough) + 0.20 * smoothstep(-0.7, 0.9, R.y)));
+    }
     vec3 ambient = diffuse * irradiance + envBRDF(f0, f90, rough, NoV) * reflected;
     float ao = 1.0;
     if (u_texSet.w > 0.5) ao = mix(1.0, texture2D(s_occlusion, uvFor(v_texcoord0, u_texSet.w)).r, u_pbr.w);
@@ -390,6 +469,9 @@ void main()
     // a sprite's glow (its own picture) takes its colour too, so a tinted sprite stays tinted (enemies.json "tint")
     if (u_fogKind.x > 0.5) emissive *= v_color0.rgb;
     color += emissive;
+    // A figure's own light, flat in its painted colours, beside the parts that glow by themselves (on the metal of a shining one
+    // it would look like paint: less there)
+    color += base.rgb * u_rim.w * (u_uvRotation.w > 0.0 ? mix(0.8, 0.22, metallic) : 1.0);
     // The light along a figure's outline, by the surface's own direction (not the normal map's: one clean line), more from above
     if (u_rim.x + u_rim.y + u_rim.z > 0.0)
     {
@@ -407,6 +489,11 @@ void main()
     else if (u_texSet2.w > 4.5) color = firstShadow > 1.5 ? vec3(0.0, 0.0, 0.4) : vec3_splat(firstShadow);   // blue: no shadow map
     else
     {
+        if (u_haze.x > 0.0)
+        {
+            vec4 haze = hazeTo(u_camPos.xyz, v_worldPos);
+            color = mix(color, haze.rgb, haze.a);
+        }
         color *= u_camPos.w;   // exposure
         if (u_groundColor.w > 0.5) color = aces(color);
     }
@@ -421,5 +508,6 @@ void main()
         color += base.rgb * 0.08 * transmission;
         alpha = cover;
     }
-    gl_FragColor = vec4(color, alpha);
+    if (bright) color = packHdr(max(color, vec3_splat(0.0)));
+    gl_FragColor = vec4(color, withFar ? farAlpha : alpha);
 }

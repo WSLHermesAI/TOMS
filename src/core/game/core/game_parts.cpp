@@ -40,7 +40,7 @@ std::unique_ptr<toms::cBattleSystem> sGameParts::f_MakeBattleSys() {
 }
 
 std::unique_ptr<toms::cWalkView3D> sGameParts::f_MakeWalkView() {
-    return std::make_unique<toms::cWalkView3D>(toms::cWalkView3D::sData{m_oSt, m_oArt, m_pRen, m_oMover, m_oFloorRules, m_oS3, m_oWalk, m_oData, m_oMiniMap, m_oGameplayDebug, m_oAudio, m_oFpPad, m_oOverlays, m_oGate, m_oSettings, m_oLocale, m_bPhone, m_oTitle, m_iHideMask, m_oCs, m_oDlg, m_oPl, m_fWalk3DTile, m_oFloor, m_oGear, m_oBView, m_mapFogSeen, m_mapFogSeenWidth, m_mapWalked, m_mapWalkedWidth, m_oSave, m_bPerfShown, m_oScenario, m_oCast});
+    return std::make_unique<toms::cWalkView3D>(toms::cWalkView3D::sData{m_oSt, m_oArt, m_pRen, m_oMover, m_oFloorRules, m_oS3, m_oWalk, m_oData, m_oMiniMap, m_oGameplayDebug, m_oAudio, m_oFpPad, m_oOverlays, m_oGate, m_oSettings, m_oLocale, m_bPhone, m_iScreenShort, m_oTitle, m_iHideMask, m_oCs, m_oDlg, m_oPl, m_fWalk3DTile, m_oFloor, m_oGear, m_oBView, m_mapFogSeen, m_mapFogSeenWidth, m_mapWalked, m_mapWalkedWidth, m_oSave, m_bPerfShown, m_oScenario, m_oCast});
 }
 
 std::unique_ptr<toms::cTownView> sGameParts::f_MakeTown() {

@@ -7,29 +7,29 @@ body.home { background-color: #16203a; }
 #sky { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: #1d2c52; decorator: image(main/tower_bg.png cover); }   /* tools/art/make_main_tower.py */
 #title { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-size: 52px; color: #ffe39a;
          font-effect: outline(3px #3d2200); }
-#subtitle { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font-size: 20px; color: #f4ead0; }
+#subtitle { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font-size: 20dp; color: #f4ead0; }
 
 .box { background-color: #141a2ee8; border-width: 2px; border-color: #c9a45a; border-radius: 10px; }
 
 /* the hero, top left */
 #hero { position: absolute; left: 16px; top: 16px; width: 220px; padding: 10px 12px; }
-#hero-level { font-size: 22px; color: #ffe39a; margin-bottom: 6px; }
+#hero-level { font-size: 22dp; color: #ffe39a; margin-bottom: 6px; }
 #hero-hpbar { position: relative; height: 22px; background-color: #2b3046; border-radius: 11px; margin-bottom: 8px; }
 #hero-hpfill { position: absolute; left: 0; top: 0; bottom: 0; background-color: #4cc75a; border-radius: 11px; }
-#hero-hptext { position: absolute; left: 0; right: 0; top: 1px; text-align: center; font-size: 15px; color: #ffffff; }
-.stat { display: block; font-size: 18px; color: #f4ead0; height: 26px; }
+#hero-hptext { position: absolute; left: 0; right: 0; top: 0; line-height: 22px; text-align: center; font-size: 17dp; color: #ffffff; }
+.stat { display: block; font-size: 18dp; color: #f4ead0; height: 26px; }
 .stat .k { display: inline-block; width: 110px; }
 .stat .v { display: inline-block; width: 80px; text-align: right; color: #ffffff; }
 
 /* the money and stamina, top right */
 #money { position: absolute; right: 16px; top: 16px; width: 190px; }
-.coin { position: relative; height: 34px; margin-bottom: 8px; font-size: 20px; color: #ffffff; text-align: right; padding: 4px 14px 0 40px; }
+.coin { position: relative; height: 34px; margin-bottom: 8px; font-size: 20dp; color: #ffffff; text-align: right; padding: 4px 14px 0 40px; }
 .coin .ico { position: absolute; left: 10px; top: 8px; width: 20px; height: 20px; border-radius: 10px; }
 .coin.crystal .ico { background-color: #5fd0ff; }
 .coin.gold .ico { background-color: #ffcc3a; }
 .coin.stamina .ico { background-color: #8cff6a; }
-.coin.stamina { height: 52px; }
-#stamina-next { font-size: 14px; color: #c8d6ff; }
+.coin.stamina { height: auto; min-height: 52px; }
+#stamina-next { font-size: 17dp; color: #c8d6ff; }
 
 /* the tower: a column of bands, the last chapter on top */
 #tower { position: absolute; left: 50%; margin-left: -190px; top: 128px; width: 380px; }
@@ -40,14 +40,14 @@ body.home { background-color: #16203a; }
 .band.cleared { background-color: #3d5a45d8; border-color: #7bc28a; }
 .band.next { background-color: #6a4a1ee0; border-color: #ffcf5a; }
 .band.locked { background-color: #1c1f2cc0; border-color: #3d4052; }
-.blabel { font-size: 19px; color: #ffffff; white-space: nowrap; overflow: hidden; }
-.bsub { font-size: 14px; color: #c9cbe0; }
+.blabel { font-size: 19dp; color: #ffffff; white-space: nowrap; overflow: hidden; }
+.bsub { font-size: 17dp; color: #c9cbe0; }
 .band.locked .blabel, .band.locked .bsub { color: #7d8096; }
 #gate { height: 10px; }
 
 /* the buttons down the right */
 #side { position: absolute; right: 16px; top: 186px; width: 110px; }
-.sbtn { height: 44px; margin-bottom: 10px; text-align: center; font-size: 20px; line-height: 44px; color: #ffe39a; cursor: pointer;
+.sbtn { height: 44px; margin-bottom: 10px; text-align: center; font-size: 20dp; line-height: 44px; color: #ffe39a; cursor: pointer;
         background-color: #2b2416; border-width: 2px; border-color: #c9a45a; border-radius: 22px; }
 .sbtn:hover { background-color: #3d331f; }
 .sbtn.dim { color: #8a8470; border-color: #5d5440; }
@@ -66,9 +66,9 @@ body.home { background-color: #16203a; }
 .prow.cleared { background-color: #2f4a38; }
 .prow.next { background-color: #5a3f18; }
 .prow.disabled { background-color: #22253a; }
-.plabel { font-size: 20px; color: #ffffff; }
+.plabel { font-size: 20dp; color: #ffffff; }
 .prow.disabled .plabel { color: #7d8096; }
-.psub { font-size: 15px; color: #c9cbe0; }
+.psub { font-size: 17dp; color: #c9cbe0; }
 #pback { display: block; margin: 10px auto 0 auto; width: 160px; text-align: center; }
 
 /* a climb's tally, and the no-stamina box: in the middle, over whatever is behind */
@@ -76,17 +76,17 @@ body.home { background-color: #16203a; }
 #ttitle { font-size: 34px; color: #ffb0a0; }
 #tally.cleared #ttitle { color: #ffe39a; }
 #trank { font-size: 64px; color: #ffe39a; font-effect: outline(3px #3d2200); }
-#tscore { font-size: 20px; color: #f4ead0; margin-bottom: 8px; }
-.trow { display: block; height: 28px; font-size: 18px; color: #f4ead0; text-align: left; }
+#tscore { font-size: 20dp; color: #f4ead0; margin-bottom: 8px; }
+.trow { display: block; height: 28px; font-size: 18dp; color: #f4ead0; text-align: left; }
 .trow .tk { display: inline-block; width: 300px; }
 .trow .tv { display: inline-block; width: 120px; text-align: right; color: #ffffff; }
-#tnote { font-size: 16px; color: #ffb0a0; margin-top: 6px; }
+#tnote { font-size: 17dp; color: #ffb0a0; margin-top: 6px; }
 #tbtns, #nbtns { margin-top: 14px; }
 #tbtns .btn, #nbtns .btn, #cbtns .btn { display: inline-block; margin: 0 8px; min-width: 150px; text-align: center; }
 #nostam { position: absolute; left: 50%; margin-left: -210px; top: 50%; transform: translateY(-50%); width: 420px; padding: 18px; z-index: 5; text-align: center; }
 #mconfirm { position: absolute; left: 50%; margin-left: -210px; top: 50%; transform: translateY(-50%); width: 420px; padding: 18px; z-index: 6; text-align: center; }
-#ctext { font-size: 22px; color: #ffe39a; margin-bottom: 16px; }
-#ntext { font-size: 22px; color: #ffffff; }
+#ctext { font-size: 22dp; color: #ffe39a; margin-bottom: 16px; }
+#ntext { font-size: 22dp; color: #ffffff; }
 
 /* a tall phone: the tower lower, the buttons in a row under the hero */
 @media (orientation: portrait) {
@@ -104,14 +104,14 @@ body.phone #hero { width: 330px; padding: 14px 18px; }
 body.phone #hero-level { font-size: 34px; margin-bottom: 8px; }
 body.phone #hero-hpbar { height: 32px; border-radius: 16px; margin-bottom: 10px; }
 body.phone #hero-hpfill { border-radius: 16px; }
-body.phone #hero-hptext { top: 2px; font-size: 22px; }
+body.phone #hero-hptext { top: 0; line-height: 32px; font-size: 22px; }
 body.phone .stat { font-size: 28px; height: 40px; }
 body.phone .stat .k { width: 170px; }
 body.phone .stat .v { width: 120px; }
 body.phone #money { width: 290px; }
 body.phone .coin { height: 52px; margin-bottom: 12px; font-size: 30px; padding: 6px 20px 0 60px; }
 body.phone .coin .ico { left: 16px; top: 12px; width: 30px; height: 30px; border-radius: 15px; }
-body.phone .coin.stamina { height: 82px; }
+body.phone .coin.stamina { height: auto; min-height: 82px; }
 body.phone #stamina-next { font-size: 22px; }
 /* the buttons: two columns down the right, under the money */
 body.phone #side { top: 262px; width: 360px; }
@@ -156,17 +156,17 @@ body.town .tname, body.town .tbubble, body.town .twho, body.town .tbtn, body.tow
 #town { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 body.town #hero, body.town #money, #tbag, #tleave, #tview, #tzoom, #tenter { z-index: 2; }   /* (over the signs) */
 .tsign { position: absolute; width: 0; height: 0; }
-.tname { position: absolute; left: -90px; bottom: 0; width: 180px; height: 32px; line-height: 32px; text-align: center; font-size: 19px; color: #ffe39a; cursor: pointer;
+.tname { position: absolute; left: -90px; bottom: 0; width: 180px; height: 32px; line-height: 32px; text-align: center; font-size: 19dp; color: #ffe39a; cursor: pointer;
          background-color: #141a2ec8; border-width: 1px; border-color: #c9a45a; border-radius: 8px; }
 .tname:hover { background-color: #3d331f; }
 .tsign.you .tname { left: -30px; width: 60px; height: 28px; line-height: 28px; color: #ffffff; background-color: #2f7ad0e0; border-color: #ffffff; }
 /* the people (docs/gameplay/40_TOWN_PEOPLE.md): the words over a head, or the name of one near; "!" and gold: rescued, not talked to yet */
 .tman { position: absolute; width: 0; height: 0; }
 .tbubble { position: absolute; left: -120px; bottom: 0; width: 240px; text-align: center; cursor: pointer; }
-.tsay { display: inline-block; max-width: 224px; padding: 5px 10px; font-size: 18px; line-height: 23px; color: #2b2416; background-color: #fff8e6f0; border-width: 1px; border-color: #8a7038; border-radius: 10px; }
-.twho { position: absolute; left: -70px; bottom: 0; width: 140px; height: 26px; line-height: 26px; text-align: center; font-size: 18px; color: #ffffff; font-effect: outline(2px #10203a); cursor: pointer; }
-.twho.fresh { height: 30px; line-height: 30px; font-size: 21px; color: #ffd640; }
-.tbtn { height: 48px; line-height: 48px; padding: 0 20px; text-align: center; font-size: 22px; color: #ffe39a; cursor: pointer;
+.tsay { display: inline-block; max-width: 224px; padding: 5px 10px; font-size: 18dp; line-height: 23dp; color: #2b2416; background-color: #fff8e6f0; border-width: 1px; border-color: #8a7038; border-radius: 10px; }
+.twho { position: absolute; left: -70px; bottom: 0; width: 140px; height: 26px; line-height: 26px; text-align: center; font-size: 18dp; color: #ffffff; font-effect: outline(2px #10203a); cursor: pointer; }
+.twho.fresh { height: 30px; line-height: 30px; font-size: 21dp; color: #ffd640; }
+.tbtn { height: 48px; line-height: 48px; padding: 0 20px; text-align: center; font-size: 22dp; color: #ffe39a; cursor: pointer;
         background-color: #2b2416f0; border-width: 2px; border-color: #c9a45a; border-radius: 26px; }
 .tbtn:hover { background-color: #3d331f; }
 #tview { position: absolute; right: 16px; bottom: 22px; width: 180px; color: #ffffff; background-color: #2f5f9cf0; border-color: #a9d0ff; }
@@ -177,10 +177,10 @@ body.town #hero, body.town #money, #tbag, #tleave, #tview, #tzoom, #tenter { z-i
 #tzoom .tbtn.off { color: #8fa2bd; background-color: #26364ed0; border-color: #5c7394; }
 #tleave { position: absolute; left: 16px; bottom: 22px; width: 100px; }
 #tenter { position: absolute; left: 50%; margin-left: -170px; bottom: 74px; width: 300px; color: #fff3cf; background-color: #9c2a1cf0; border-color: #ffd36a; }
-#thint { position: absolute; left: 50%; margin-left: -260px; bottom: 30px; width: 520px; text-align: center; font-size: 18px; color: #ffffff; font-effect: outline(2px #10203a); }
-#task { position: absolute; left: 16px; top: 150px; padding: 5px 14px; font-size: 18px; line-height: 24px; color: #ffe39a; background-color: #141a2ed0; border-width: 1px; border-color: #c9a45a; border-radius: 8px; z-index: 2; }
+#thint { position: absolute; left: 50%; margin-left: -260px; bottom: 30px; width: 520px; text-align: center; font-size: 18dp; color: #ffffff; font-effect: outline(2px #10203a); }
+#task { position: absolute; left: 16px; top: 150px; padding: 5px 14px; font-size: 18dp; line-height: 24dp; color: #ffe39a; background-color: #141a2ed0; border-width: 1px; border-color: #c9a45a; border-radius: 8px; z-index: 2; }
 #tbag { position: absolute; right: 16px; top: 186px; width: 110px; }
-#tbag .tbtn { height: 44px; line-height: 44px; padding: 0; margin-bottom: 10px; font-size: 20px; }
+#tbag .tbtn { height: 44px; line-height: 44px; padding: 0; margin-bottom: 10px; font-size: 20dp; }
 body.phone .tname { left: -100px; width: 200px; height: 46px; line-height: 46px; font-size: 28px; }
 body.phone .tsign.you .tname { left: -40px; width: 80px; height: 40px; line-height: 40px; }
 body.phone .tbubble { left: -190px; width: 380px; }

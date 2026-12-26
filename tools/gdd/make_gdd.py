@@ -21,6 +21,7 @@ import gdd_pages_fight as P2                                              # noqa
 import gdd_pages_battle as P3                                             # noqa: E402
 import gdd_pages_content as P4                                            # noqa: E402
 import gdd_pages_make as P5                                               # noqa: E402
+import gdd_pages_world as P6                                              # noqa: E402
 
 OUT = os.path.join(ROOT, 'docs', 'gdd')
 ART_H = 220   # the monsters' battle art, pixels high
@@ -131,7 +132,8 @@ class cWiki:
             self.f_AddIndex('magic.html#spells', en, zh, 'Magic')
 
 
-BUILDERS = {'index.html': P1.f_Index, 'story.html': P1.f_Story, 'tower.html': P2.f_Tower, 'battle.html': P3.f_Battle,
+BUILDERS = {'index.html': P1.f_Index, 'story.html': P1.f_Story, 'tower.html': P2.f_Tower,
+            'dungeon.html': P6.f_Dungeon, 'town.html': P6.f_Town, 'battle.html': P3.f_Battle,
             'damage.html': P3.f_Damage, 'hero.html': P3.f_Hero, 'weapons.html': P4.f_Weapons, 'magic.html': P4.f_Magic,
             'monsters.html': P4.f_Monsters, 'items.html': P4.f_Items, 'events.html': P4.f_Events, 'art.html': P5.f_Art,
             'tools.html': P5.f_Tools}

@@ -10,6 +10,7 @@
 #include "game.h"
 #include "game_ui_system.h"
 #include "story_system.h"
+#include "walk_camera.h"
 #include "walk_view3d.h"
 #include "game_names.h"
 #include "floor_rules.h"
@@ -101,6 +102,13 @@ void cGame::f_ScenarioSettings(const nlohmann::json& l_jSc, const std::string& l
         m_oWalkView.f_SetFirstPerson(false);   // a scenario is seen from above unless it says (the game's default is first person)
     if (l_jSc.contains(toms::field::g_pszViewMode))
         m_oWalkView.f_SetFirstPerson(l_jSc.value(toms::field::g_pszViewMode, std::string(toms::view_mode::g_pszAbove)) == toms::view_mode::g_pszFirstPerson);   // (docs/gameplay/29)
+    {   // the camera's level: normal, no introduction to a floor, unless it says (docs/gameplay/45)
+        const std::string l_strLevel = l_jSc.value(toms::field::g_pszCameraLevel, std::string());
+        int l_iLevel = (int)toms::eCameraLevel::Normal;
+        for (int l_iK = 0; l_iK < toms::camera_level::g_iCount; l_iK++) if (l_strLevel == toms::camera_level::g_arrAll[l_iK]) l_iLevel = l_iK - 1;
+        m_oWalkView.f_Camera().f_SetLevel((toms::eCameraLevel)l_iLevel);
+        m_oWalkView.f_Camera().f_SetIntroOn(l_jSc.value(toms::field::g_pszFloorIntro, false));
+    }
     m_oScenario.m_fScenarioBattleSpeed = std::max(0.1f, l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszSpeed, 1.0f));
     if (l_jSc.value(toms::field::g_pszActors3d, false)) m_oCast.f_SetAllowed(true);   // the 3D hero and monsters (docs/engine/29 §4)
     if (l_jSc.value(toms::field::g_pszBattle3d, false)) m_oBView.m_bBattle3DAllowed = true;   // the battle on its 3D stage (docs/gameplay/21), as in normal play

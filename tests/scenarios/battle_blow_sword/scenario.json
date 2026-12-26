@@ -1,0 +1,20 @@
+{
+  "_comment": "A hit is one moment (docs/gameplay/42 §6.1): the 3D hero's sword on a slime. Every swipe direction is accepted here, so its cuts land; each blow shows as the blade touches, the last with the end of the play.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "player": { "attrs": { "dex": 10 }, "equip": ["sword"] },
+  "battle": {
+    "command": "attack",
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon",
+    "rules": { "plays": { "dexWayDeg": 100, "dexWayMaxDeg": 180 } }
+  },
+  "test": {
+    "frames": 330,
+    "drags": "300:500:380:420:4@40,300:500:380:420:4@76,300:500:380:420:4@112,300:500:380:420:4@148,300:500:380:420:4@184,300:500:380:420:4@220,300:500:380:420:4@256"
+  },
+  "expect": { "actors3d": true, "battleEvents": { "combo": 1 }, "blowsOnTime": 4 }
+}

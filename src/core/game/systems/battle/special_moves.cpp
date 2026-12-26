@@ -71,6 +71,7 @@ sSpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ) {
         l_oS.m_strName = l_jE.value(toms::field::g_pszName, std::string());
         l_oS.m_strWeapon = l_jE.value(toms::field::g_pszWeapon, std::string());
         l_oS.m_strUse = l_jE.value(toms::field::g_pszUse, l_oS.m_strUse);
+        l_oS.m_iWeaponLevel = std::max(1, l_jE.value(toms::field::g_pszWeaponLevel, l_oS.m_iWeaponLevel));
         l_oS.m_strPrompt = l_jE.value(toms::field::g_pszPrompt, std::string());
         l_oS.m_fDamage = std::max(0.0f, l_jE.value(toms::field::g_pszDamage, l_oS.m_fDamage));
         if (l_jE.contains(toms::field::g_pszPlay) && l_jE[toms::field::g_pszPlay].is_object()) {

@@ -33,10 +33,12 @@ toms_compile_shaders(TYPE VERTEX
 toms_compile_shaders(TYPE FRAGMENT
     SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_sprite.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_imgui.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_rml.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_layer.sc
+                 ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_bloom_down.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_bloom_up.sc
+                 ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_finish.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shade.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shade_blur.sc
     VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying.def.sc
     OUTPUT_DIR   ${TOMS_SHADER_OUT}
     OUT_FILES_VAR TOMS_FS_FILES
-    INCLUDE_DIRS ${bgfx_SOURCE_DIR}/bgfx/src
+    INCLUDE_DIRS ${bgfx_SOURCE_DIR}/bgfx/src ${CMAKE_CURRENT_SOURCE_DIR}/shaders
     PROFILES     ${TOMS_SHADER_PROFILES}
     AS_HEADERS)
 
@@ -64,7 +66,13 @@ toms_compile_shaders(TYPE FRAGMENT
 
 # bgfx's rule only follows the .sc file itself: the files they include must rebuild them too.
 foreach(_out ${TOMS_MESH_VS_FILES} ${TOMS_MESH_FS_FILES})
-    add_custom_command(OUTPUT ${_out} APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/mesh_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/env_common.sh)
+    add_custom_command(OUTPUT ${_out} APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/mesh_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/env_common.sh
+                       ${CMAKE_CURRENT_SOURCE_DIR}/shaders/finish_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/haze_common.sh)
+endforeach()
+foreach(_out ${TOMS_FS_FILES})   # (the finishing pass's)
+    if(_out MATCHES "fs_(bloom_down|finish|shade|shade_blur)")
+        add_custom_command(OUTPUT ${_out} APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/finish_common.sh)
+    endif()
 endforeach()
 
 # The ocean (src/engine/src/ocean_renderer.*, docs/engine/21_OCEAN_VIEWER.md): its own varyings.
@@ -145,9 +153,11 @@ if(EMSCRIPTEN AND TOMS_WEB_WEBGPU)
     set(_s ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
     toms_wgsl_shaders(vertex ${_s}/varying.def.sc SHADERS ${_s}/vs_sprite.sc ${_s}/vs_imgui.sc ${_s}/vs_rml.sc ${_s}/vs_sprite_inst.sc)
     toms_wgsl_shaders(fragment ${_s}/varying.def.sc SHADERS ${_s}/fs_sprite.sc ${_s}/fs_imgui.sc ${_s}/fs_rml.sc ${_s}/fs_layer.sc)
-    toms_wgsl_shaders(vertex ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh
+    toms_wgsl_shaders(fragment ${_s}/varying.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/finish_common.sh
+                      SHADERS ${_s}/fs_bloom_down.sc ${_s}/fs_bloom_up.sc ${_s}/fs_finish.sc ${_s}/fs_shade.sc ${_s}/fs_shade_blur.sc)
+    toms_wgsl_shaders(vertex ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh ${_s}/finish_common.sh ${_s}/haze_common.sh
                       SHADERS ${_s}/vs_mesh.sc ${_s}/vs_mesh_inst.sc ${_s}/vs_mesh_animtex.sc ${_s}/vs_line.sc ${_s}/vs_sky.sc)
-    toms_wgsl_shaders(fragment ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh
+    toms_wgsl_shaders(fragment ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh ${_s}/finish_common.sh ${_s}/haze_common.sh
                       SHADERS ${_s}/fs_mesh.sc ${_s}/fs_line.sc ${_s}/fs_shadow.sc ${_s}/fs_sky.sc)
     toms_wgsl_shaders(vertex ${_s}/varying_ocean.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/ocean_common.sh
                       SHADERS ${_s}/vs_ocean_water.sc ${_s}/vs_ocean_sky.sc)
@@ -176,6 +186,7 @@ add_library(toms_bgfx STATIC
     src/embedded_shaders.h src/embedded_shaders.cpp
     src/gltf_renderer.h   src/gltf_renderer/gltf_renderer_parts.h src/gltf_renderer/gltf_renderer.cpp
     src/gltf_renderer/gltf_gpu.cpp src/gltf_renderer/gltf_frame.cpp src/gltf_renderer/gltf_draw.cpp
+    src/gltf_renderer/post_pass.h src/gltf_renderer/post_pass.cpp
     src/ocean_renderer.h  src/ocean_renderer.cpp
     ${TOMS_VS_FILES} ${TOMS_FS_FILES} ${TOMS_CS_FILES} ${TOMS_WGSL_FILES} ${TOMS_MESH_VS_FILES} ${TOMS_MESH_FS_FILES} ${TOMS_OCEAN_VS_FILES} ${TOMS_OCEAN_FS_FILES}
     shaders/varying.def.sc shaders/varying_mesh.def.sc shaders/mesh_common.sh
@@ -184,6 +195,7 @@ add_library(toms_bgfx STATIC
     shaders/varying_ocean.def.sc shaders/ocean_common.sh shaders/vs_ocean_water.sc shaders/fs_ocean_water.sc shaders/vs_ocean_sky.sc shaders/fs_ocean_sky.sc
     shaders/cs_sprite.sc shaders/vs_sprite_cs.sc shaders/cs_fx_spawn.sc shaders/cs_fx_update.sc
     shaders/vs_sprite.sc shaders/fs_sprite.sc shaders/vs_sprite_inst.sc shaders/fs_layer.sc
+    shaders/fs_bloom_down.sc shaders/fs_bloom_up.sc shaders/fs_finish.sc shaders/fs_shade.sc shaders/fs_shade_blur.sc shaders/finish_common.sh shaders/haze_common.sh
     shaders/vs_imgui.sc  shaders/fs_imgui.sc
     shaders/vs_rml.sc    shaders/fs_rml.sc)
 toms_target_defaults(toms_bgfx)
@@ -213,6 +225,9 @@ endif()
 target_sources(toms_bgfx PRIVATE src/rml_ui.h src/rml_ui.cpp)
 if(EMSCRIPTEN)   # the browser draws the UI text (no font files on the web)
     target_sources(toms_bgfx PRIVATE src/rml_canvas_font.h src/rml_canvas_font.cpp)
+else()   # FreeType draws it, at the screen's real pixels (rml_sharp_font.h wraps RmlUi's own engine: its private headers)
+    target_sources(toms_bgfx PRIVATE src/rml_sharp_font.h src/rml_sharp_font.cpp)
+    set_source_files_properties(src/rml_sharp_font.cpp PROPERTIES INCLUDE_DIRECTORIES "${rmlui_SOURCE_DIR}/Source/Core")
 endif()
 target_link_libraries(toms_bgfx PUBLIC RmlUi::RmlUi)
 source_group("shaders" FILES shaders/varying.def.sc shaders/vs_sprite.sc shaders/fs_sprite.sc shaders/vs_sprite_inst.sc

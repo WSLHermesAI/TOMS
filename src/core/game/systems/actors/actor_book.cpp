@@ -55,6 +55,7 @@ sActorDef f_ReadDef(const std::string& l_strName, const json& l_jA) {
     l_oD.m_iSmooth = std::clamp(l_jA.value(field::g_pszSmooth, 0), 0, 2);
     l_oD.m_fRim = std::max(0.0f, l_jA.value(field::g_pszRim, 0.0f));
     l_oD.m_fSoft = std::clamp(l_jA.value(field::g_pszSoft, 0.0f), 0.0f, 1.0f);
+    l_oD.m_fShine = std::clamp(l_jA.value(field::g_pszShine, 0.0f), 0.0f, 4.0f);
     for (const json& l_jT : l_jA.value(field::g_pszAttach, json::array())) {
         sActorAttach l_oT;
         l_oT.m_strName = l_jT.value(field::g_pszName, std::string());
@@ -91,6 +92,9 @@ sActorDef f_ReadDef(const std::string& l_strName, const json& l_jA) {
     l_oS.m_v3At = f_ReadVec3(l_jS, field::g_pszAt);
     l_oS.m_fScale = l_jS.value(field::g_pszScale, 1.0f);
     l_oS.m_iFlightMs = std::max(1, l_jS.value(field::g_pszFlightMs, l_oS.m_iFlightMs));
+    l_oS.m_fSpeed = l_jS.value(field::g_pszSpeed, 0.0f);
+    l_oS.m_iFlightMostMs = l_jS.value(field::g_pszFlightMostMs, 0);
+    l_oS.m_iStickMs = l_jS.value(field::g_pszStickMs, 0);
     l_oS.m_fArc = l_jS.value(field::g_pszArc, 0.0f);
     l_oS.m_strTrailFx = l_jS.value(field::g_pszTrailFx, std::string());
     l_oS.m_iTrailEveryMs = std::max(5, l_jS.value(field::g_pszTrailEveryMs, l_oS.m_iTrailEveryMs));
@@ -116,6 +120,7 @@ json f_WriteDef(const sActorDef& l_oD) {
     l_jA[field::g_pszSmooth] = l_oD.m_iSmooth;
     l_jA[field::g_pszRim] = f_Tidy(l_oD.m_fRim);
     l_jA[field::g_pszSoft] = f_Tidy(l_oD.m_fSoft);
+    l_jA[field::g_pszShine] = f_Tidy(l_oD.m_fShine);
     l_jA[field::g_pszAttach] = json::array();
     for (const sActorAttach& l_oT : l_oD.m_vAttach) {
         json l_jT = {{field::g_pszName, l_oT.m_strName}, {field::g_pszModel, l_oT.m_strModel}, {field::g_pszBone, l_oT.m_strBone}};
@@ -146,6 +151,9 @@ json f_WriteDef(const sActorDef& l_oD) {
         json l_jS = {{field::g_pszModel, l_oS.m_strModel}, {field::g_pszOn, l_oS.m_strOn}, {field::g_pszToward, l_oS.m_strToward}, {field::g_pszFlightMs, l_oS.m_iFlightMs}};
         f_PutVec3(l_jS, field::g_pszAt, l_oS.m_v3At);
         if (l_oS.m_fScale != 1.0f) l_jS[field::g_pszScale] = f_Tidy(l_oS.m_fScale);
+        if (l_oS.m_fSpeed != 0.0f) l_jS[field::g_pszSpeed] = f_Tidy(l_oS.m_fSpeed);
+        if (l_oS.m_iFlightMostMs != 0) l_jS[field::g_pszFlightMostMs] = l_oS.m_iFlightMostMs;
+        if (l_oS.m_iStickMs != 0) l_jS[field::g_pszStickMs] = l_oS.m_iStickMs;
         if (l_oS.m_fArc != 0.0f) l_jS[field::g_pszArc] = f_Tidy(l_oS.m_fArc);
         f_PutText(l_jS, field::g_pszTrailFx, l_oS.m_strTrailFx);
         if (!l_oS.m_strTrailFx.empty()) l_jS[field::g_pszTrailEveryMs] = l_oS.m_iTrailEveryMs;

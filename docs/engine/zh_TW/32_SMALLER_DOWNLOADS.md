@@ -139,5 +139,5 @@
 
 - 網頁版建置寫出的清單（`web_files.json`）列的是高畫質檔案；`"variants"` 列出副本：`small.webp`、`small.astc`、`high.astc`。
 
-**測試：** `tools.file_plan`（打包、ASTC 的選擇、副本）、`unit.gltf_model_test`（兩個打包模型和原檔比較）、`unit.downloads_test`（來回切換畫質）、`unit.title_screen_test`，以及 stream 測試 `first_quality`、
+**測試：** `tools.file_plan`（打包、ASTC 的選擇、副本）、`unit.gltf_model_test`（兩個打包模型和原檔比較；模型的圖片存成別的檔名時也讀得到，2026-12-26：小檔案下載的地面曾是白色）、`unit.downloads_test`（來回切換畫質）、`unit.title_screen_test`，以及 stream 測試 `first_quality`、
 `format_switch`、`title_format`、`format_hidden`、`astc_battle`、`small_battle`。還沒在真的手機上試過。

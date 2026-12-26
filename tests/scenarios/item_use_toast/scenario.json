@@ -1,0 +1,8 @@
+{
+  "_comment": "A used item says the new number (item_said.h; the owner, 2026-12-26): the bag's red potion (40 HP) used at 90 HP: the toast has the HP now, of how many, and what it gave.",
+  "scene": "menu",
+  "menu": { "tab": "items" },
+  "player": { "hp": 90, "give": ["potion_red"] },
+  "test": { "frames": 60, "acts": "pm_cell:0@10,pm_btn:0@20" },
+  "expect": { "menuTab": "items", "toast": "HP 130/136 (+40)" }
+}

@@ -10,6 +10,7 @@
 #include "game_events.h"
 #include "game_helpers.h"
 #include "game_names.h"
+#include "item_said.h"
 #include "localization.h"
 #include "magic_book.h"
 #include "menu_state.h"
@@ -53,6 +54,16 @@ int toms::cHeroProgress::f_MaxMp() const { return m_oTuning.m_oMagic.f_MaxMp(m_o
 int toms::cHeroProgress::f_Mp() const { return m_oPl.m_iMp < 0 ? f_MaxMp() : std::min(m_oPl.m_iMp, f_MaxMp()); }
 
 void toms::cHeroProgress::f_SetMp(int l_iMp) { m_oPl.m_iMp = std::clamp(l_iMp, 0, f_MaxMp()); }
+
+toms::sHeroNumbers toms::cHeroProgress::f_Numbers() const {
+    toms::sHeroNumbers l_oN;
+    l_oN.m_iHp = m_oPl.m_iHp; l_oN.m_iMaxHp = f_EffectiveMaxHp();
+    l_oN.m_iMp = f_Mp(); l_oN.m_iMaxMp = f_MaxMp();
+    l_oN.m_iAtk = f_EffectiveAtk(); l_oN.m_iDef = f_EffectiveDef();
+    l_oN.m_iGold = m_oPl.m_iGold; l_oN.m_iExp = m_oPl.m_iExp;
+    l_oN.m_mapAttrs.insert(m_oPl.m_mapAttrs.begin(), m_oPl.m_mapAttrs.end());
+    return l_oN;
+}
 
 void toms::cHeroProgress::f_GainMp(int l_iMp) {
     if (l_iMp <= 0 || m_oPl.m_iMp < 0) return;

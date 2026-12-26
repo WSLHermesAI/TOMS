@@ -77,6 +77,7 @@
 #include "main_sdl/app.h"
 
 #include "crash_report.h"   // Windows: a crash's call stack into the log (a hidden run's run.log)
+#include "Audio.h"          // jsPageAway
 #include "game.h"
 #include "job_system.h"
 #include "leak_check.h"     // Windows Debug builds: what is still allocated at exit (docs/engine/15)
@@ -156,6 +157,10 @@ EMSCRIPTEN_KEEPALIVE void jsFlushSave() {
     if (g_pApp)
         if (::cGame* l_pG = g_pApp->m_oSession.f_Game()) l_pG->f_FlushSave();
 }
+
+// The page is hidden or lost the focus (another tab or app, the phone's home screen): silent at once, since a hidden page
+// draws no more frames. The next frame drawn once it is back turns the sound on (app_frame.cpp f_MuteInBackground).
+EMSCRIPTEN_KEEPALIVE void jsPageAway() { sAudio::f_SetBackgroundMuted(true); }
 
 // IDBFS finished loading /dlcache too: the downloaded files kept from an earlier visit count (docs/engine/26 §4.1).
 EMSCRIPTEN_KEEPALIVE void jsDownloadsReady() {
@@ -257,6 +262,20 @@ int main(int l_iArgc, char** l_pArgv) {
             console.warn('[TOMS] IndexedDB unavailable; saves last for this session only', e);
             setTimeout(function() { try { Module.ccall('jsDownloadsReady', null, [], []); } catch (e2) {} }, 0);   // downloads still work, kept for this visit only
         }
+    });
+
+    EM_ASM({
+        var away = function() { Module.__tomsAway = true; try { Module.ccall('jsPageAway', null, [], []); } catch (e) {} };
+        var back = function() { if (!document.hidden) Module.__tomsAway = false; };
+        document.addEventListener('visibilitychange', function() { if (document.hidden) away(); else back(); });
+        document.addEventListener('freeze', away);
+        window.addEventListener('pagehide', away);
+        window.addEventListener('blur', away);
+        window.addEventListener('focus', back);
+        window.addEventListener('pageshow', back);
+        window.addEventListener('pointerdown', back, true);   // (these three: a browser that sends no focus)
+        window.addEventListener('touchstart', back, true);
+        window.addEventListener('keydown', back, true);
     });
 
     g_pApp = new sApp();

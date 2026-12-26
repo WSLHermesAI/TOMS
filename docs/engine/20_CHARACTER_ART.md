@@ -79,6 +79,8 @@ battle_bow_idle pass with these clips.
 
 ## 4. C: what it would need (if B is not good enough)
 
+**The model was removed on 2026-12-26:** it is outdated, and its licence leaves out the EU, the UK and South Korea. New 3D models use TRELLIS.2 ([28_AI_3D_MODELS.md](28_AI_3D_MODELS.md)).
+
 The owner judged B not good enough (2026-11-02: "a static picture with simple shaking") and chose C.
 
 | Part | What | Note |

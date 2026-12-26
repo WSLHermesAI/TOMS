@@ -74,6 +74,9 @@ void f_MuteInBackground(sApp& l_oApp) {
         bool l_bBackground = l_oApp.m_bSuspended || (l_u64Window & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED)) != 0 ||
                              l_oArgs.m_iFixedDtMs > 0 || l_oArgs.m_iFrames > 0 || l_oArgs.m_bScenarioTest || l_oArgs.m_bBench ||
                              l_oArgs.m_bSim || l_oArgs.m_bReplayCheck || l_oArgs.m_bAutoplayQuit;   // (an auto-play run, a replay's check: scripted too)
+#ifdef __EMSCRIPTEN__
+        l_bBackground = l_bBackground || EM_ASM_INT({ return document.hidden || Module.__tomsAway ? 1 : 0; }) != 0;   // (main_sdl.cpp: jsPageAway)
+#endif
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
         l_bBackground = l_bBackground || (l_u64Window & SDL_WINDOW_INPUT_FOCUS) == 0;   // alt-tabbed away (a page or a phone: the flags above)
 #endif

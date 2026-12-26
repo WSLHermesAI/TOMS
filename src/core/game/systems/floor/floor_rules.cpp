@@ -38,6 +38,7 @@
 
 #include <json.hpp>
 
+#include "door_gate.h"
 #include <algorithm>
 #include <iterator>
 #include <map>
@@ -54,14 +55,39 @@ void toms::cFloorRules::f_OpenDoor(int l_iX, int l_iY, char l_cC) {
     if (l_cC == 'y') m_oPl.m_iKeyYellow--;
     if (l_cC == 'b') m_oPl.m_iKeyBlue--;
     if (l_cC == 'r') m_oPl.m_iKeyRed--;
-    m_oSt.m_vTiles[l_iY][l_iX] = '.';
-    for (auto& l_oE : m_oSt.m_vEntities)   // the door's own map entry ("door:yellow" in the legend) no longer blocks or draws
-        if (!l_oE.m_bConsumed && l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) l_oE.m_bConsumed = true;
-    toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iX, l_iY), toms::eEntityStatus::Opened);
-    for (const auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) m_oBus.f_Publish(sLinkedEventsAsked{&l_oE});
+    const sDoorGate l_oGate = f_DoorGateAt(m_oSt, l_iX, l_iY);   // the whole gate at once, for the one key (door_gate.h)
+    std::vector<sEntity> l_vOpened;                              // (copies: a linked event may change the floor)
+    for (int l_iK = 0; l_iK < l_oGate.m_iLength; l_iK++) {
+        const int l_iTx = l_oGate.f_TileX(l_iK), l_iTy = l_oGate.f_TileY(l_iK);
+        m_oSt.m_vTiles[l_iTy][l_iTx] = '.';
+        for (auto& l_oE : m_oSt.m_vEntities)   // the door's own map entry ("door:yellow" in the legend) no longer blocks or draws
+            if (!l_oE.m_bConsumed && l_oE.m_iX == l_iTx && l_oE.m_iY == l_iTy && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) { l_oE.m_bConsumed = true; l_vOpened.push_back(l_oE); }
+        toms::f_SetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_iTx, l_iTy), toms::eEntityStatus::Opened);
+    }
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    (void)l_cC;
-    if (cMapObject* l_pDoor = m_oFloor.f_ObjectAt(l_iX, l_iY, toms::key_prefix::g_pszDoor)) l_pDoor->f_Play(toms::state::g_pszOpening);   // its clip plays on the tile
+    if (auto* l_pDoor = dynamic_cast<cDoorObject*>(m_oFloor.f_ObjectAt(l_oGate.m_iX, l_oGate.m_iY, toms::key_prefix::g_pszDoor))) {   // one clip, over the whole gate
+        l_pDoor->f_SetGate(l_oGate.m_iLength, l_oGate.m_bAlongX);
+        l_pDoor->f_Play(toms::state::g_pszOpening);
+    }
+    for (const sEntity& l_oE : l_vOpened) m_oBus.f_Publish(sLinkedEventsAsked{&l_oE});
+}
+
+// A floor just loaded: the gates opened on an earlier visit are floor again. One tile of a gate opened is the whole gate
+// (a save from before a gate opened at once: its other half goes too).
+void toms::cFloorRules::f_ApplyOpenedDoors() {
+    for (int l_iY = 0; l_iY < (int)m_oSt.m_vTiles.size(); ++l_iY)
+        for (int l_iX = 0; l_iX < (int)m_oSt.m_vTiles[l_iY].size(); ++l_iX) {
+            const sDoorGate l_oGate = f_DoorGateAt(m_oSt, l_iX, l_iY);
+            bool l_bOpened = false;
+            for (int l_iK = 0; l_iK < l_oGate.m_iLength; l_iK++)
+                l_bOpened = l_bOpened || toms::f_GetEntityStatus(m_mapEntityStatus, f_StatusKeyAt(l_oGate.f_TileX(l_iK), l_oGate.f_TileY(l_iK))) == toms::eEntityStatus::Opened;
+            if (!l_bOpened) continue;
+            for (int l_iK = 0; l_iK < l_oGate.m_iLength; l_iK++) {
+                const int l_iTx = l_oGate.f_TileX(l_iK), l_iTy = l_oGate.f_TileY(l_iK);
+                m_oSt.m_vTiles[l_iTy][l_iTx] = '.';
+                for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iTx && l_oE.m_iY == l_iTy && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) l_oE.m_bConsumed = true;
+            }
+        }
 }
 
 void toms::cFloorRules::f_MovePlayer(int l_iDx, int l_iDy) {

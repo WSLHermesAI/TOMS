@@ -29,8 +29,8 @@ Everything is in `assets/media/actors3d/`. **A model has no animation in it, and
 
 | File | What | Triangles | Size |
 |---|---|---|---|
-| `hero_battle.glb` | the hero for the battle's near camera | 14,000 | 2.5 MB |
-| `hero_walk.glb` | the hero for walking: seen from far, so lighter, with a bigger head | 4,000 | 0.9 MB |
+| `hero_battle.glb` | the hero for near cameras: the battle and the 3D town | 30,000 | 3.2 MB |
+| `hero_walk.glb` | the hero for walking: seen from far, so lighter, with a bigger head | 10,000 | 1.1 MB |
 | `hero_sword_clips.glb`, `hero_bow_clips.glb`, `hero_staff_clips.glb` | his 11 animations with that weapon (the sword 14); both models use them | none | 0.3–0.4 MB each |
 | `weapon_sword.glb`, `weapon_staff.glb`, `weapon_bow.glb` | a weapon alone | 1,500 | 0.3–0.7 MB |
 | `weapon_bow_clips.glb` | the bow's own animations: its string | none | 12 KB |
@@ -45,18 +45,29 @@ swords, the left one held backwards, with the sword's animations (2026-12-24). A
 
 ## 3. How they are made
 
-1. **The picture:** the hero's design (concept 606) was repainted with Qwen Image in ComfyUI: arms and legs apart, fists closed,
-   no long cape. The cape was one reason the November try looked bad ([20](20_CHARACTER_ART.md) §4).
-2. **The models:** `make_model.py` with TRELLIS.2 ([28](28_AI_3D_MODELS.md)).
-3. **The light copy of the hero:**
+**The hero was made again on 2026-12-26,** because the owner found him awful. Two things were wrong: the first painting had thin, frizzy
+hair and loose straps, which became ragged; and the light copy for walking was torn (point 5).
+
+![top: the old hero, as the town showed him; bottom: the new one](models_3d/hero_before_after.jpg)
+
+1. **The picture:** Qwen Image in ComfyUI repaints the hero: few large locks of hair, thick clothes with nothing dangling, arms and legs
+   apart, fists closed, no cape. The words are in `tools/model3d/make_hero.py`.
+2. **The model:** TRELLIS.2 ([28](28_AI_3D_MODELS.md)) with 150,000 triangles.
+3. **The face and the light copy** (points 1 to 3 are these commands; look at the pictures between them and pick):
    ```
-   python tools/model3d/lighten.py Build/art_out/models/hero_boy.glb --kind creature --triangles 14000 --texture 2048 --detail 420 --face Build/art_out/hero3/pictures/hero_face.png 0.01 0.36 0.26
+   python tools/model3d/make_hero.py paint
+   python tools/model3d/make_hero.py model m2:a_2:7
+   python tools/model3d/make_hero.py face m2
+   copy Build/art_out/hero4/m2.glb Build/art_out/models/hero_v2.glb
+   python tools/model3d/lighten.py Build/art_out/models/hero_v2.glb --kind creature --triangles 30000 --texture 2048 --detail 700 --face Build/art_out/hero4/face_a_1.png 0 0.38 0.26
    ```
-   - `--detail 420` makes a finer skin, so the thin tunic stays whole (220 tore it).
-   - `--face` paints a front view over the face. TRELLIS.2 smeared the eyes, so the model's own front view was rendered, its eyes
-     were repainted with Qwen Image, and the picture was put back in the same place.
-4. **The skeleton:** UniRig ([28](28_AI_3D_MODELS.md) §7).
-5. **The game's files:** `python tools/model3d/make_actors_3d.py` writes everything in §2.
+   - `--detail 700` makes a finer skin, so the clothes stay whole.
+   - `--face` paints a front view over the face. TRELLIS.2 smears the eyes, so the model's own front view is rendered, its face is
+     repainted, and the picture is put back in the same place.
+4. **The skeleton:** UniRig ([28](28_AI_3D_MODELS.md) §7), saved as `hero_v2_rigged.glb`. The people, bosses and monsters keep the old hero's
+   skeleton (`hero_boy`), because their clips are made for it.
+5. **The game's files:** `python tools/model3d/make_actors_3d.py` writes everything in §2. The walking copy is thinned from the battle's.
+   Since 2026-12-26 its split corners are joined first; before that, thinning pulled them apart and left slits in the face and clothes.
 
 **To change a movement:** the poses are plain numbers in `tools/model3d/hero_poses.py` and `toad_poses.py`: where the fists and
 feet are, where the weapon points, how the body turns, and at which second. Change one, run `make_actors_3d.py`, and look at it
@@ -80,6 +91,7 @@ It says which model, animations and weapon go together, and what happens during 
 | `hitMs`, `stepM` | when a clip's blow lands, and how far the fighter steps to the target for it |
 | `events` | at a time in a clip: an effect, a sound, the arrow on the string, the arrow away |
 | `smooth`, `rim`, `soft` | how the figure is made to look better: rounded at load (0 to 2), light along its outline, softer light from 0 to 1 ([30](30_LOW_POLY_LOOK.md) §8) |
+| `shine` | how bright a lamp its polished and metal parts reflect, 0 to 4 ([gameplay/42](../gameplay/42_MODERN_BATTLE.md) §5.1) |
 | `shot` | the arrow: where it is held, how long it flies, its arc, its trail, its effect and sound as it lands |
 
 All fields: `src/core/game/systems/actors/actor_book.h`.

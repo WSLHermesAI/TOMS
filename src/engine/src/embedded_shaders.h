@@ -18,6 +18,7 @@ enum class eShaderProgram { Sprite, ImGui, RmlUi, SpriteInstanced, SpriteCompute
                            MeshAnimTex, MeshShadowAnimTex,   // crowds: vs_mesh_animtex.sc + fs_mesh.sc / fs_shadow.sc
                            Sky,     // vs_sky.sc + fs_sky.sc: the environment picture behind the models
                            Layer,   // vs_sprite.sc + fs_layer.sc: a layer's picture drawn with its effect (beginLayer)
+                           BloomDown, BloomUp, Finish, Shade, ShadeBlur,   // vs_sprite.sc + fs_*.sc: the finishing pass (gltf_renderer/post_pass.h)
                            OceanWater, OceanSky };   // the sea and its sky (ocean_renderer.h)
 
 // Creates the program for the active renderer. Returns an invalid handle (and logs) if the

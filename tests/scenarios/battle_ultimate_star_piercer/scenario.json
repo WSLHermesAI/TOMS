@@ -1,0 +1,29 @@
+{
+  "_comment": "The long bow's second ultimate starts (docs/gameplay/42 §8; special_moves.json star_piercer). Its two aimed pulls take too long for a test.",
+  "scene": "battle",
+  "player": {
+    "give": [
+      "long_bow"
+    ],
+    "equip": [
+      "long_bow"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "super": true,
+    "play": "weapon",
+    "ultimate": "star_piercer"
+  },
+  "test": {
+    "frames": 60,
+    "keys": "g@10"
+  },
+  "expect": {
+    "battleEvents": {
+      "skill": 1
+    }
+  }
+}

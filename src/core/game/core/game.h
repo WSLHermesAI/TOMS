@@ -159,7 +159,7 @@ public:
     const std::string& f_TownStageKey() const;
     bool f_TownPlays() const;
     void f_TownHold(int l_iDx, int l_iDy, int l_iTurn);
-    void f_TownWheel(float l_fSteps);
+    void f_SceneWheel(float l_fSteps);   // the 3D scene's: the town's zoom, or the walking camera's level
     void f_TownEnter();
     sWalk3DCamera f_Walk3DCamera(float l_fDtSeconds);
     void f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice);
@@ -528,6 +528,10 @@ public:
     // Settings > Graphics (docs/engine/27): a phone's defaults or a desktop's (the host says which), and what is in use.
     void f_SetPhone(bool l_bPhone) { m_bPhone = l_bPhone; }
     bool f_IsPhone() const { return m_bPhone; }
+    // Settings > Graphics > Text size (docs/gameplay/12 §4.3): what the UI's text is multiplied by. The host says every
+    // frame how big the screen is (its short side, pixels).
+    void f_SetScreenShort(int l_iPixels) { m_iScreenShort = l_iPixels; }
+    float f_TextScale() const { return toms::gfx::f_TextScale(m_oSettings.m_arrGfx[toms::gfx::g_iTextSize], m_bPhone, m_iScreenShort); }
     toms::gfx::sResolved f_Gfx() const { return toms::gfx::f_Resolve(m_oSettings.m_arrGfx.data(), m_bPhone); }
     // The 3D picture's size for a screen of w x h (Settings > Graphics > 3D resolution: its short side).
     void f_Gfx3DSize(uint32_t l_uW, uint32_t l_uH, uint32_t& l_uOutW, uint32_t& l_uOutH) const {

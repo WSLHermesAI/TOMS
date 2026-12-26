@@ -25,8 +25,13 @@ struct sAudio : public cTrackable {
     bool f_OwnedPlaying(uint32_t l_uId) const;
     // The looping music. The same key again changes nothing; another fades over it. It plays through the same engine, so
     // the background mute covers it. Without a sound device the key is still kept, and nothing plays.
-    void f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFadeInMs);
+    // l_bSamePlace: it goes on from the place in the music the one before it had come to (a boss's second part, made to the
+    // same length and beat as its first), so the change is one of sound, not of piece.
+    void f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFadeInMs, bool l_bSamePlace = false);
     void f_StopMusic(int l_iFadeOutMs);
+    // The music now: its share of the volume it was started with, and dull (only its low notes: the hero nearly beaten).
+    // Asked every frame of a fight; a new track starts full and clear.
+    void f_SetMusicMood(float l_fLevel, bool l_bDull);
     const std::string& f_MusicKey() const { return m_strMusicKey; }
     bool f_MusicPlaying() const;
     // The music whose file was not here yet (the web, still downloading it), tried again: when files have arrived.
@@ -50,6 +55,8 @@ private:
     bool m_bOk = false;
     PathOfKey m_fnPathOf;
     std::string m_strMusicKey;
+    float m_fMusicLevel = 1.0f;
+    bool m_bMusicDull = false;
     void* m_pMusic = nullptr;                // the track playing
     std::vector<void*> m_vFadingMusic;       // tracks fading out
     float m_fMaster = 1.0f;

@@ -9,7 +9,9 @@
 // view range is adjustable". A square at the screen's top left (stage3d.json "miniMap": size, x, y, alpha), north up,
 // its range in tiles round the hero: the walls and the ground of the tiles seen (the fog's memory; all with no fog), the
 // tiles walked in green, doors in their key's colour, stairs as a gold (up) or blue (down) triangle, the hero as an arrow
-// (his way in first person, a dot from above), and every monster, item, person and event as a question mark.
+// (his way in first person, a dot from above), and a picture for each thing (map_icons.h; the owner, 2026-12-26): two swords
+// a monster, a coin an item or a chest, a key, a person, a violet question an event. Those still in the fog are there too,
+// dimmer ("unseen"), and a stair out of the range at the map's edge, on the side it lies.
 #pragma once
 
 #include "render_iface.h"   // sQuad, cIRenderer
@@ -28,6 +30,8 @@ struct sMiniMapLook {
     bool m_bOn = true;
     int m_iRange = 5;                                  // "radius": tiles round the hero
     float m_fSize = 200.0f, m_fX = 16.0f, m_fY = 120.0f, m_fAlpha = 0.85f;
+    bool m_bUnseen = true;                             // "unseen": what is still in the fog shows too, dimmer
+    float m_fMinIcon = 15.0f;                          // "minIcon": a picture's least side (design pixels), however far the range
     glm::vec3 m_v3Walked{0.03f, 0.24f, 0.05f};         // "walkedColor": the tiles walked (linear)
 };
 
@@ -46,6 +50,8 @@ struct sMiniMapFrame {
     std::function<bool(int)> m_fnQuestTarget;
     // a pack that would join a fight started now (docs/gameplay/38 §4b): its mark in red
     std::function<bool(int)> m_fnWouldJoin;
+    std::function<bool(int)> m_fnStairLocked;          // a stair (its index) that cannot be taken yet: a padlock
+    bool m_bShowUnseen = true;                         // false: nothing of what is in the fog (a maze)
 };
 
 class cMiniMap {
@@ -81,17 +87,19 @@ public:
     std::vector<sButton> f_Buttons() const;            // the on / off first; the - and + only while on
     void f_Update(int l_iDtMs);                        // the pressed button's light
 
-    // The squares to draw this frame (the question marks counted: f_Marks); f_Draw sends them to the renderer
+    // The squares to draw this frame (the things counted: f_Marks); f_Draw sends them to the renderer
     void f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut);
     void f_Draw(cIRenderer* l_pRen, const sMiniMapFrame& l_oF);
-    int f_Marks() const { return m_iMarks; }           // question marks drawn last frame (the scenarios' check)
+    int f_Marks() const { return m_iMarks; }           // things seen, drawn last frame (the scenarios' check)
+    int f_UnseenMarks() const { return m_iUnseenMarks; } // ... those still in the fog
+    int f_StairMarks() const { return m_iStairMarks; }   // ... stairs, on the map or at its edge
     int f_QuestMarks() const { return m_iQuestMarks; } // of them, a quest's monster's "!"
 
 private:
     sMiniMapLook m_oLook;
     bool m_bOn = true;
     int m_iRange = 5;
-    int m_iMarks = 0, m_iQuestMarks = 0;
+    int m_iMarks = 0, m_iQuestMarks = 0, m_iUnseenMarks = 0, m_iStairMarks = 0;
     int m_iLit = -1, m_iLitMs = 0;                     // the button pressed last, lit gold a moment
     std::function<void(int)> m_fnRangeChanged;
     std::function<void(bool)> m_fnToggled;

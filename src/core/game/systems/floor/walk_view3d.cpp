@@ -32,6 +32,7 @@
 #include "stair_links.h"
 #include "text_keys.h"
 #include "title_screen.h"
+#include "walk_camera.h"
 #include "walk_state.h"
 
 #include <json.hpp>
@@ -119,6 +120,8 @@ void toms::cWalkView3D::f_LoadStage3DView() {
         m_oGameplayDebug.f_SaveMiniMapNow();
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     });
+    m_upCamera->f_LoadLook(l_fnObj(l_jJ, toms::field::g_pszCameraLevels));   // (docs/gameplay/45)
+    m_upCamera->f_SetLevel((toms::eCameraLevel)m_oSettings.m_iCameraLevel);
     m_oFpPad.f_LoadLook(l_fnObj(l_jFp, toms::field::g_pszPad));   // the first-person arrows' size (docs/gameplay/29 §1)
     m_oFpPad.f_SetOnStep([this](int l_iDx, int l_iDy) {   // a step arrow pressed: a step now, more while held (f_FpPadHeldDir)
         m_oMover.f_Cancel();
@@ -215,18 +218,28 @@ std::string toms::cWalkView3D::f_GfxRowText(int l_iOption) const {
             case g_iStairLights: return g_arrStairLights[l_iC] == 0 ? l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxNone) : std::to_string(g_arrStairLights[l_iC]);
             case g_iFrameRate: return l_iC == 0 ? l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxScreen) : std::to_string(g_arrFrameRate[l_iC]);
             case g_iFog: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxSmooth : toms::SETTINGS_TEXT::g_pszGfxSimple);
-            case g_iShadows: return l_oL.f_Tr(l_iC == 0 ? toms::SYSTEM_TEXT::g_pszOn : toms::SYSTEM_TEXT::g_pszOff);
+            case g_iShadows: case g_iHdr: case g_iHaze: case g_iShade: return l_oL.f_Tr(l_iC == 0 ? toms::SYSTEM_TEXT::g_pszOn : toms::SYSTEM_TEXT::g_pszOff);
+            case g_iSunShadows: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxSharp : toms::SETTINGS_TEXT::g_pszGfxSimple);
             case g_iEdges: return g_arrEdges[l_iC] == 0 ? l_oL.f_Tr(toms::SYSTEM_TEXT::g_pszOff) : std::to_string(g_arrEdges[l_iC]) + "x";
+            case g_iGlow: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxFull : l_iC == 1 ? toms::SETTINGS_TEXT::g_pszGfxHalf : toms::SYSTEM_TEXT::g_pszOff);
+            case g_iGrass: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxThick : l_iC == 1 ? toms::SETTINGS_TEXT::g_pszGfxThin
+                                            : l_iC == 2 ? toms::SETTINGS_TEXT::g_pszGfxFew : toms::SETTINGS_TEXT::g_pszGfxNone);
+            case g_iTextSize: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxTextNormal : l_iC == 1 ? toms::SETTINGS_TEXT::g_pszGfxTextLarge
+                                                                                              : toms::SETTINGS_TEXT::g_pszGfxTextExtra);
             default: return std::string();
         }
     };
     static const char* const l_arrLabels[g_iCount] = {toms::SETTINGS_TEXT::g_pszGfxRes3d, toms::SETTINGS_TEXT::g_pszGfxLighting,
                                                       toms::SETTINGS_TEXT::g_pszGfxStairLights, toms::SETTINGS_TEXT::g_pszGfxFrameRate,
                                                       toms::SETTINGS_TEXT::g_pszGfxFog, toms::SETTINGS_TEXT::g_pszGfxShadows,
-                                                      toms::SETTINGS_TEXT::g_pszGfxSmoothEdges};
+                                                      toms::SETTINGS_TEXT::g_pszGfxSmoothEdges,
+                                                      toms::SETTINGS_TEXT::g_pszGfxHdr, toms::SETTINGS_TEXT::g_pszGfxGlow, toms::SETTINGS_TEXT::g_pszGfxHaze,
+                                                      toms::SETTINGS_TEXT::g_pszGfxContact, toms::SETTINGS_TEXT::g_pszGfxSunShadows, toms::SETTINGS_TEXT::g_pszGfxGrass,
+                                                      toms::SETTINGS_TEXT::g_pszGfxTextSize};
+    const int l_iAuto = l_iOption == g_iTextSize ? f_DefaultText(m_bPhone, m_iScreenShort) : f_Choice(l_iOption, -1, m_bPhone);
     const int l_iChosen = m_oSettings.m_arrGfx[(size_t)l_iOption];
     const std::string l_strValue = l_iChosen >= 0 ? l_fnValue(l_iChosen)
-        : f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxAuto), toms::field::g_pszX, l_fnValue(f_Choice(l_iOption, -1, m_bPhone)));
+        : f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxAuto), toms::field::g_pszX, l_fnValue(l_iAuto));
     return f_TrParam(l_oL.f_Tr(l_arrLabels[l_iOption]), toms::field::g_pszX, l_strValue);
 }
 
@@ -320,15 +333,21 @@ bool toms::cWalkView3D::f_WalkSceneShown() const {
 toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
     m_oFpPad.f_Update((int)(l_fDtSeconds * 1000.0f));
     m_oMiniMap.f_Update((int)(l_fDtSeconds * 1000.0f));
+    const toms::sWalkCameraFrame l_oCamF = f_CameraFrame();   // its level now: close, normal, far, the whole floor (docs/gameplay/45)
+    m_upCamera->f_Update(l_oCamF, l_fDtSeconds);
     if (m_oWalk.m_bFirstPerson) {   // at his eyes, facing his way; easing after a step and a turn (docs/gameplay/29)
         const glm::vec2 l_v2Hero(m_oPl.m_iX + 0.5f, m_oPl.m_iY + 0.5f);
         const float l_fDt = std::clamp(l_fDtSeconds, 0.0f, 0.25f);
         // how far back: as set, but never into a wall behind him (the tiles behind, one by one, while the eye is under the
         // walls' top); 0.4 m is the most a wall right behind him leaves
         float l_fBackMax = std::max(0.0f, m_oGameplayDebug.f_Camera().m_fBack);
+        // its level: nearer or further along the line from his middle (a camera at his eyes, under 0.8 m back, stays)
+        const float l_fMid = 0.5f * std::max(0.1f, m_oGameplayDebug.f_Camera().m_fHeroHeight), l_fLevel = l_fBackMax >= 0.8f ? m_upCamera->f_Scale() : 1.0f;
+        const float l_fEye = std::max(0.2f, l_fMid + (m_oGameplayDebug.f_Camera().m_fEye - l_fMid) * l_fLevel);
+        l_fBackMax *= l_fLevel;
         // (the hero shown with see-through walls: the camera keeps its place behind him, a wall there drawn half, so he is
         // never hidden by a wall right behind him, as on F01's first tile; the owner, 2026-12-05)
-        if (!(m_oGameplayDebug.f_ShowHero() && m_oGameplayDebug.f_SeeThrough()) && m_oGameplayDebug.f_Camera().m_fEye < f_Walk3DWallHeight() + 0.05f) {
+        if (!(m_oGameplayDebug.f_ShowHero() && m_oGameplayDebug.f_SeeThrough()) && l_fEye < f_Walk3DWallHeight() + 0.05f) {
             static const int l_arrFx[4] = {0, 1, 0, -1}, l_arrFy[4] = {-1, 0, 1, 0};
             float l_fFree = 0.4f;
             for (int l_iK = 1; l_iK <= 4 && l_fFree < l_fBackMax; l_iK++) {
@@ -352,16 +371,16 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
         const glm::vec3 l_v3Dir(std::sin(l_fYaw), 0.0f, -std::cos(l_fYaw));   // 0 north (-z), 90 east (+x)
         sWalk3DCamera l_oC;
         // behind the hero's tile middle and up (m_oGameplayDebug, F1 > View), looking down a little, so the tiles ahead show
-        l_oC.m_v3Eye = glm::vec3(m_oWalk.m_v2FpPos.x, std::max(0.2f, m_oGameplayDebug.f_Camera().m_fEye), m_oWalk.m_v2FpPos.y) - l_v3Dir * m_oWalk.m_fFpBackNow;
+        l_oC.m_v3Eye = glm::vec3(m_oWalk.m_v2FpPos.x, l_fEye, m_oWalk.m_v2FpPos.y) - l_v3Dir * m_oWalk.m_fFpBackNow;
         const float l_fPitch = glm::radians(std::clamp(m_oGameplayDebug.f_Camera().m_fPitch, -30.0f, 80.0f));
         l_oC.m_v3Look = l_oC.m_v3Eye + l_v3Dir * std::cos(l_fPitch) - glm::vec3(0.0f, std::sin(l_fPitch), 0.0f);
         l_oC.m_fFovYDeg = std::clamp(m_oGameplayDebug.f_Camera().m_fFov, 20.0f, 110.0f);
         {   // where it is going: at his tile, facing his way, as far back as it may be (§8.2)
             const float l_fYawT = glm::radians(m_oWalk.m_fFpYawTarget);
             const glm::vec3 l_v3DirT(std::sin(l_fYawT), 0.0f, -std::cos(l_fYawT));
-            l_oC.m_v3EyeTarget = glm::vec3(l_v2Hero.x, std::max(0.2f, m_oGameplayDebug.f_Camera().m_fEye), l_v2Hero.y) - l_v3DirT * l_fBackMax;
+            l_oC.m_v3EyeTarget = glm::vec3(l_v2Hero.x, l_fEye, l_v2Hero.y) - l_v3DirT * l_fBackMax;
             l_oC.m_v3LookTarget = l_oC.m_v3EyeTarget + l_v3DirT * std::cos(l_fPitch) - glm::vec3(0.0f, std::sin(l_fPitch), 0.0f);
-            l_oC.m_u64PoseKey = f_Walk3DPoseKey(1, (int)std::lround(m_oWalk.m_fFpYawTarget), l_fBackMax, m_oGameplayDebug.f_Camera().m_fEye + m_oGameplayDebug.f_Camera().m_fPitch * 7.0f + l_oC.m_fFovYDeg * 131.0f);
+            l_oC.m_u64PoseKey = f_Walk3DPoseKey(1, (int)std::lround(m_oWalk.m_fFpYawTarget), l_fBackMax, l_fEye + m_oGameplayDebug.f_Camera().m_fPitch * 7.0f + l_oC.m_fFovYDeg * 131.0f);
         }
         // the owner, 2026-12-02: "if [the] camera change[s] height or back … [and a] wall block[s] the vision to see the
         // character, make [the] wall half transparent": walls near the line from the eye to his middle, drawn half
@@ -372,6 +391,7 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
             l_oC.m_v4SeeThrough = glm::vec4(l_v3Hero, std::max(0.45f, m_oGameplayDebug.f_Camera().m_fHeroHeight * 0.65f) * std::max(0.1f, m_oGameplayDebug.f_Camera().m_fSeeThroughSize));
             l_oC.m_fSeeThroughAlpha = m_oS3.m_fFpSeeThroughAlpha;   // (the owner, 2026-12-02: "set alpha to 0.5")
         }
+        m_upCamera->f_Overview(l_oC, l_oCamF);
         return l_oC;
     }
     const float l_fTurn = glm::radians(m_oSt.m_fCameraYaw);   // a floor seen turned (docs/gameplay/38 §2); 0: from the south
@@ -386,7 +406,7 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
     }
     const float l_fPitch = glm::radians(std::clamp(m_oS3.m_fCamPitch, 10.0f, 89.0f));
     // Settings > View size: further back, more of the floor (x1.5 about 18 tiles across, x2 about 24, x3 about 36)
-    const float l_fDist = std::max(2.0f, m_oS3.m_fCamDistance) * std::clamp(f_ViewScale(), 0.5f, 4.0f);
+    const float l_fDist = std::max(2.0f, m_oS3.m_fCamDistance) * std::clamp(f_ViewScale(), 0.5f, 4.0f) * m_upCamera->f_Scale();   // (and its level: docs/gameplay/45)
     sWalk3DCamera l_oC;
     l_oC.m_v3Look = m_oWalk.m_v3Walk3DLook;
     const glm::vec3 l_v3Back = glm::vec3(0.0f, std::sin(l_fPitch) * l_fDist, 0.0f) - l_v3Away * (std::cos(l_fPitch) * l_fDist);
@@ -395,7 +415,40 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
     l_oC.m_v3LookTarget = l_v3Target;   // (where it is going, §8.2)
     l_oC.m_v3EyeTarget = l_v3Target + l_v3Back;
     l_oC.m_u64PoseKey = f_Walk3DPoseKey(2, (int)std::lround(m_oSt.m_fCameraYaw), l_fDist, m_oS3.m_fCamPitch + l_oC.m_fFovYDeg * 131.0f);
+    m_upCamera->f_Overview(l_oC, l_oCamF);
     return l_oC;
+}
+
+// What the camera's level is chosen from (walk_camera.h): who stands beside him, how open it is about him, a floor never seen.
+toms::sWalkCameraFrame toms::cWalkView3D::f_CameraFrame() const {
+    toms::sWalkCameraFrame l_oF;
+    l_oF.m_strFloor = m_oSt.m_strId;
+    l_oF.m_v2Hero = glm::ivec2(m_oPl.m_iX, m_oPl.m_iY);
+    l_oF.m_v2Size = glm::ivec2(m_oSt.m_iWidth, m_oSt.m_iHeight);
+    l_oF.m_fYaw = m_oWalk.m_bFirstPerson ? m_oWalk.m_fFpYaw : m_oSt.m_fCameraYaw;
+    if (m_oWalk.m_v2Walk3DDevice.y > 0.0f) l_oF.m_fAspect = m_oWalk.m_v2Walk3DDevice.x / m_oWalk.m_v2Walk3DDevice.y;
+    else if (m_pRen && m_pRen->f_Height() > 0) l_oF.m_fAspect = (float)m_pRen->f_Width() / (float)m_pRen->f_Height();
+    for (const sEntity& l_oE : m_oSt.m_vEntities) {
+        if (l_oE.m_bConsumed || (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0 && l_oE.m_strKind.rfind(toms::key_prefix::g_pszNpc, 0) != 0)) continue;
+        if (m_oPl.m_iX >= l_oE.m_iX - 1 && m_oPl.m_iX <= l_oE.m_iX + l_oE.m_oFp.m_iW && m_oPl.m_iY >= l_oE.m_iY - 1 && m_oPl.m_iY <= l_oE.m_iY + l_oE.m_oFp.m_iH) l_oF.m_bNear = true;
+    }
+    int l_iOpen = 0;
+    for (int l_iY = -2; l_iY <= 2; l_iY++)
+        for (int l_iX = -2; l_iX <= 2; l_iX++) {
+            const int l_iTx = m_oPl.m_iX + l_iX, l_iTy = m_oPl.m_iY + l_iY;
+            l_iOpen += l_iTx >= 0 && l_iTy >= 0 && l_iTx < m_oSt.m_iWidth && l_iTy < m_oSt.m_iHeight && m_oSt.f_At(l_iTx, l_iTy) != '#';
+        }
+    l_oF.m_fOpen = (float)l_iOpen / 25.0f;
+    // never seen: no tile of it kept by the fog (a maze is there to be explored: no look at it whole)
+    const auto l_itSeen = m_mapFogSeen.find(m_oSt.m_strId);
+    l_oF.m_bNewFloor = !m_oSt.m_bSmoothWalls && (l_itSeen == m_mapFogSeen.end() || std::none_of(l_itSeen->second.begin(), l_itSeen->second.end(), [](uint8_t l_u8T) { return l_u8T != 0; }));
+    return l_oF;
+}
+
+void toms::cWalkView3D::f_SaveCameraLevel() {
+    m_oSettings.m_iCameraLevel = (int)m_upCamera->f_Level();
+    toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
+    toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
 }
 
 // The camera's key (§8.2): the floor, the hero's tile, the view (1 first person, 2 from above), its turn and its numbers.
@@ -438,6 +491,8 @@ toms::sMiniMapFrame toms::cWalkView3D::f_MiniMapFrame() {
         const toms::cRunAway* l_pRun = m_oFloorRules.f_RunAwayOf(l_iEntity);
         return l_pRun && l_pRun->f_Params().m_bMiniMapAlways;
     };
+    l_oF.m_fnStairLocked = [this](int l_iStair) { return l_iStair >= 0 && l_iStair < (int)m_oSt.m_vStairs.size() && m_oFloorRules.f_StairLocked(m_oSt.m_vStairs[(size_t)l_iStair]); };
+    l_oF.m_bShowUnseen = !m_oSt.m_bSmoothWalls;   // (a maze is there to be explored)
     l_oF.m_fnWouldJoin = [this](int l_iEntity) { return m_oFloorRules.f_PackMarked(l_iEntity); };
     if (m_fnQuestTarget)
         l_oF.m_fnQuestTarget = [this](int l_iEntity) {

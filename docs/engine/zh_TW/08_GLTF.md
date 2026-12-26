@@ -107,6 +107,8 @@ renderer.draw(*floorGpu, floorPose, floorPlacement, /*castShadows*/ false);
   - 半球環境光（天空 / 地面），以及有明亮地平線的類攝影棚反射，讓
     金屬看起來像金屬；
   - 解析式的環境 BRDF、曝光，以及 ACES 色調映射。
+- **最後處理和薄霧**（2026-12-26，只有畫面要求時才用，目前是 3D 城鎮，[gameplay/39](../../gameplay/zh_TW/39_TOWN_3D.md) §9.7）：
+  `sFrame::m_oFinish` 把場景畫成 HDR 光線，再由 `cPostPass` 加上光暈、色調映射和調色；`m_oHaze` 是依距離和高度的薄霧。V2 起（同一份文件 §9.8）加上接觸陰影（`m_fShade`）和分成 3 區的太陽陰影（`m_iSunAreas`）。
 - **陰影**（每盞燈都可以投射；主光預設開啟）：
   - **一張陰影 atlas**，一張正方形的深度貼圖（`Frame::shadowMapSize`，預設 4096），切成
     圖塊：平行光佔 1 塊，聚光 1 塊，點光 6 塊（立方體每面一個 90° 視角；
@@ -166,6 +168,7 @@ renderer.draw(*floorGpu, floorPose, floorPlacement, /*castShadows*/ false);
 | 左鍵拖曳 / 右鍵或中鍵拖曳 / 滾輪 | 環繞 / 平移 / 縮放 |
 | `Space` `F` `G` `K` `B` `W` `R` `H` | 播放-暫停、框住、格線、骨架、邊界、線框、自動旋轉、面板 |
 | `1`..`9` | 只播放那個動畫 |
+| *Import animations...*（在 *Animation* 裡），或開啟／拖放只有動畫的檔案 | 在作用中的模型上播放另一個檔案的動畫，取代上一次匯入的；見下方 |
 | 方向鍵（按住） | 讓鏡頭在螢幕上往左 / 右 / 上 / 下移動 |
 | `C` | 切到檔案的下一個鏡頭（然後回到自由鏡頭） |
 | 在檔案鏡頭上：左鍵拖曳 / 滾輪 / 雙擊 | 環顧 / 縮放 / 再看回正前方，仍跟著它的動畫移動 |
@@ -184,7 +187,13 @@ renderer.draw(*floorGpu, floorPose, floorPlacement, /*castShadows*/ false);
   雙擊（或 *look ahead*）會再看回正前方。右鍵 / 中鍵拖曳或方向鍵會
   離開，切到自由鏡頭，從檔案鏡頭當時看的位置開始。
 - **Animation：** 播放 / 暫停、速度、時間滑桿，以及每個動畫一個核取方塊（可以
-  同時播放多個）。
+  同時播放多個；勾選 *one at a time* 時，點哪一個就只從頭播放那一個）。
+  **來自另一個檔案的動畫**（2026-12-26，`gltf_clip_import.h`）：遊戲把戰鬥者的動畫和模型分開存放
+  （[29](29_3D_HERO.md)），所以只開模型檔時它不會動。
+  - `assets/media/actors3d` 裡的模型會自動載入自己的動畫，由 `data/actors3d.json` 決定是哪個檔案。主角有三個（劍、法杖、弓），
+    面板會列出來讓你選。
+  - *Import animations...* 可以選其他任何檔案。骨頭依名稱對應；如果檔案裡沒有這個模型的任何骨頭，就不會匯入。
+  - 不會寫入任何檔案，模型檔保持原樣。
 - **Morph targets：** 每個權重一個滑桿，會覆寫動畫對該權重的值。
 - **Display：** 格線、座標軸、邊界、骨架、線框、背景、視野，以及以下檢視：
   光照 / 法線 / base colour / metal-rough / UV / 陰影（第一盞有陰影的燈的陰影項）。
@@ -213,7 +222,7 @@ renderer.draw(*floorGpu, floorPose, floorPlacement, /*castShadows*/ false);
   和陰影繪製。
 
 **命令列**（測試也會用）：
-- `--anim=<index|name|none>`、`--time=<s>`（把動畫凍結在那個時間）；
+- `--anim=<index|name|none>`、`--time=<s>`（把動畫凍結在那個時間）、`--clips=<file>`（另一個檔案的動畫）；
 - `--frames=<n> --screenshot=<png>`；
 - `--yaw= --pitch= --zoom=`、`--size=WxH`、`--no-ui`、`--debug=<0..5>`；
 - `--camera=<index|name>`（檔案的某個鏡頭）和 `--look=<yaw>,<pitch>`（在它自己的座標系中轉動，單位度）、`--light=default|point|spot|all|file`、`--shadows=0|1`、`--ground=0|1`、`--shadow-bias=<x>`；
@@ -271,6 +280,7 @@ gltf_viewer`），但遊戲的 web 建置不會建它。emsdk 會先找 `D:\Work
   - **玻璃和燈光：** 讀取 `KHR_materials_transmission` + volume；由節點放置的 `KHR_lights_punctual` 聚光
     （顏色、強度、範圍、錐角）。
   - **錯誤：** 缺少的檔案；我們無法讀取的必要擴充。
+- **單元測試 `gltf_clip_import_test`：** 18 項檢查：哪個動畫檔屬於哪個模型、頭目的動畫用在頭目上、重複匯入，以及不適合的檔案。
 - **截圖測試 `smoke.gltf_*`：** `gltf_viewer` 繪製一個凍結的畫面，和
   `tests/golden/gltf_*.png` 比對。
   - **場景：** 蒙皮（線性和 cubic）、morph（線性和 step）、instancing、PBR、法線

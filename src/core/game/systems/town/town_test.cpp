@@ -32,6 +32,20 @@ bool f_AllSeen(const toms::cTownPlan& l_oPlan, const toms::sWalk3DCamera& l_oC, 
     return true;
 }
 
+// The ground's data: its pictures from the file, the roads of now, a block for each building
+void f_TestTerrain(const nlohmann::json& l_jFile) {
+    size_t l_nRoads = 0;
+    for (const int l_iPeople : {0, 10}) {
+        toms::cTownPlan l_oPlan;
+        CHECK(l_oPlan.f_Load(l_jFile, l_iPeople), "the town loads");
+        const nlohmann::json l_jT = l_oPlan.f_Terrain(l_jFile, l_iPeople);
+        CHECK(l_jT.contains("grass") && l_jT.contains("meadow"), "the ground has its pictures and its grass");
+        CHECK(l_jT["blocks"].size() == l_oPlan.f_Plots().size(), "a building keeps the grass out");
+        CHECK(l_jT["ground"].size() > l_nRoads, "a bigger town has more roads");
+        l_nRoads = l_jT["ground"].size();
+    }
+}
+
 void f_TestPlan(const toms::cTownPlan& l_oPlan) {
     CHECK(l_oPlan.f_Free(l_oPlan.f_Start()), "he starts on open ground");
     int l_iDoors = 0;
@@ -188,6 +202,7 @@ int main() {
     if (g_iFail) return 1;
     toms::cTownCamera l_oCam;
     l_oCam.f_Load(l_jFile["camera"]);
+    f_TestTerrain(l_jFile);
     for (int l_iPeople : {0, 4, 99}) {   // as it grows (docs/gameplay/40 §6)
         CHECK(l_oPlan.f_Load(l_jFile, l_iPeople), "the town of " + std::to_string(l_iPeople));
         f_TestPlan(l_oPlan);

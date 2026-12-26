@@ -21,6 +21,8 @@
 
 #ifdef __EMSCRIPTEN__
 #include "rml_canvas_font.h"
+#else
+#include "rml_sharp_font.h"
 #endif
 
 
@@ -91,6 +93,11 @@ public:
     void RenderGeometry(Rml::CompiledGeometryHandle l_u64Handle, Rml::Vector2f l_oTranslation, Rml::TextureHandle l_u64Texture) override {
         auto* l_pG = reinterpret_cast<sGeometry*>(l_u64Handle);
         float l_arrModel[16], l_arrMove[16];
+        if (m_setGenerated.count(l_u64Texture) && m_fVpW > 0.0f && m_fDesignW > 0.0f) {   // text: on whole screen pixels, so it is sharp
+            const float l_fSx = m_fVpW / m_fDesignW, l_fSy = m_fVpH / m_fDesignH;
+            l_oTranslation.x = std::round(l_oTranslation.x * l_fSx) / l_fSx;
+            l_oTranslation.y = std::round(l_oTranslation.y * l_fSy) / l_fSy;
+        }
         bx::mtxTranslate(l_arrMove, l_oTranslation.x, l_oTranslation.y, 0.0f);
         if (m_bHasTransform) bx::mtxMul(l_arrModel, l_arrMove, m_arrTransform);   // translate first, then the element transform
         else std::copy(l_arrMove, l_arrMove + 16, l_arrModel);
@@ -128,6 +135,7 @@ public:
     // with u_rmlParams.y = 1 because their alpha is straight.
     std::set<Rml::TextureHandle> m_setBorrowed;
     std::set<Rml::TextureHandle> m_setGlyphPages;   // the web's text textures (rml_canvas_font.h), theirs to destroy
+    std::set<Rml::TextureHandle> m_setGenerated;    // made by RmlUi: the letters (GenerateTexture)
     int m_iLentVersion = 0;   // lentTexturesVersion() when `borrowed` was last valid
 
     Rml::TextureHandle LoadTexture(Rml::Vector2i& l_oDimensions, const Rml::String& l_strSource) override {
@@ -167,11 +175,14 @@ public:
         // Font glyph atlases and other generated images: smooth sampling.
         bgfx::TextureHandle l_oT = bgfx::createTexture2D((uint16_t)l_oDim.x, (uint16_t)l_oDim.y, false, 1, bgfx::TextureFormat::RGBA8,
                                                       BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(l_oSource.data(), (uint32_t)l_oSource.size()));
-        return bgfx::isValid(l_oT) ? (Rml::TextureHandle)l_oT.idx + 1 : 0;
+        if (!bgfx::isValid(l_oT)) return 0;
+        m_setGenerated.insert((Rml::TextureHandle)l_oT.idx + 1);
+        return (Rml::TextureHandle)l_oT.idx + 1;
     }
     void ReleaseTexture(Rml::TextureHandle l_u64Texture) override {
         if (m_setBorrowed.erase(l_u64Texture)) return;   // the map renderer owns it
         if (m_setGlyphPages.count(l_u64Texture)) return;   // the web's font engine owns it
+        m_setGenerated.erase(l_u64Texture);
         if (l_u64Texture) bgfx::destroy(bgfx::TextureHandle{(uint16_t)(l_u64Texture - 1)});
     }
 
@@ -265,6 +276,7 @@ struct cRmlUi::sImpl {
 #ifdef __EMSCRIPTEN__
     cCanvasFontEngine m_oCanvasFont;         // web: the browser draws the text (rml_canvas_font.h)
 #else
+    cSharpFontEngine m_oSharpFont;           // FreeType at the screen's real pixels (rml_sharp_font.h)
     std::set<std::string> m_setLoadedFamilies;   // desktop: language fonts already registered
     std::vector<Rml::byte> m_vSystemFont;      // the system fallback font's bytes: RmlUi reads them until Rml::Shutdown
 #endif
@@ -353,6 +365,8 @@ bool cRmlUi::f_Init(int l_iDesignW, int l_iDesignH, const std::string& l_strDefa
     (void)l_strDefaultFont;                                  // no font files on the web
     m_upImpl->m_oCanvasFont.f_SetPageHandles(&m_upImpl->m_oRender.m_setGlyphPages);
     Rml::SetFontEngineInterface(&m_upImpl->m_oCanvasFont);
+#else
+    Rml::SetFontEngineInterface(&m_upImpl->m_oSharpFont);
 #endif
     if (!Rml::Initialise()) { l_strError = "RmlUi: Rml::Initialise failed"; m_upImpl->m_oRender.f_Destroy(); m_upImpl.reset(); return false; }
 #ifndef __EMSCRIPTEN__
@@ -421,7 +435,13 @@ void cRmlUi::f_SetViewport(float l_fX, float l_fY, float l_fW, float l_fH) {
     m_upImpl->m_oRender.m_fVpX = l_fX; m_upImpl->m_oRender.m_fVpY = l_fY; m_upImpl->m_oRender.m_fVpW = l_fW; m_upImpl->m_oRender.m_fVpH = l_fH;
 #ifdef __EMSCRIPTEN__
     if (m_upImpl->m_oRender.m_fDesignW > 0) m_upImpl->m_oCanvasFont.f_SetPixelScale(l_fW / m_upImpl->m_oRender.m_fDesignW);
+#else
+    if (m_upImpl->m_oRender.m_fDesignW > 0 && l_fW > 0) m_upImpl->m_oSharpFont.f_SetPixelScale(l_fW / m_upImpl->m_oRender.m_fDesignW);
 #endif
+}
+
+void cRmlUi::f_SetTextScale(float l_fScale) {
+    if (f_Ready() && m_upImpl->m_pContext->GetDensityIndependentPixelRatio() != l_fScale) m_upImpl->m_pContext->SetDensityIndependentPixelRatio(l_fScale);
 }
 
 void cRmlUi::f_SetDesignSize(int l_iDesignW, int l_iDesignH) {

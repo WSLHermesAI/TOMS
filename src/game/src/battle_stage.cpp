@@ -102,6 +102,34 @@ cBattleStage::~cBattleStage() {
 }
 
 // ---- the worker: everything but the GPU ----
+// "finish": the scene in bright (HDR) light, finished once for the whole picture; "haze": the air far away (docs/gameplay/39
+// §9.3). A row without them is drawn as ever.
+static void f_ReadAir(const nlohmann::json& l_jRow, cGltfRenderer::sFrame& l_oLook) {
+    if (const auto l_itF = l_jRow.find(toms::field::g_pszFinish); l_itF != l_jRow.end() && l_itF->is_object()) {
+        cGltfRenderer::sFinish& l_oF = l_oLook.m_oFinish;
+        l_oF.m_bOn = true;
+        l_oF.m_fGlow = l_itF->value(toms::field::g_pszGlow, l_oF.m_fGlow);
+        l_oF.m_fGlowFrom = l_itF->value(toms::field::g_pszThreshold, l_oF.m_fGlowFrom);
+        l_oF.m_v3Tint = f_Vec3(l_itF->value(toms::field::g_pszTint, nlohmann::json()), l_oF.m_v3Tint);
+        l_oF.m_fSaturation = l_itF->value(toms::field::g_pszSaturation, l_oF.m_fSaturation);
+        l_oF.m_fContrast = l_itF->value(toms::field::g_pszContrast, l_oF.m_fContrast);
+        l_oF.m_fCorners = l_itF->value(toms::field::g_pszCorners, l_oF.m_fCorners);
+        l_oF.m_fShade = l_itF->value(toms::field::g_pszContactShade, l_oF.m_fShade);
+        l_oF.m_fShadeReach = l_itF->value(toms::field::g_pszShadeReach, l_oF.m_fShadeReach);
+    }
+    l_oLook.m_iSunAreas = l_jRow.value(toms::field::g_pszShadowAreas, 1);
+    if (const auto l_itH = l_jRow.find(toms::field::g_pszHaze); l_itH != l_jRow.end() && l_itH->is_object()) {
+        cGltfRenderer::sHaze& l_oH = l_oLook.m_oHaze;
+        l_oH.m_fDensity = l_itH->value(toms::field::g_pszDensity, 0.01f);
+        l_oH.m_fThin = l_itH->value(toms::field::g_pszThin, l_oH.m_fThin);
+        l_oH.m_fStart = l_itH->value(toms::field::g_pszStart, l_oH.m_fStart);
+        l_oH.m_fMax = l_itH->value(toms::field::g_pszMax, l_oH.m_fMax);
+        l_oH.m_v3Color = f_Vec3(l_itH->value(toms::field::g_pszColor, nlohmann::json()), l_oH.m_v3Color);
+        l_oH.m_fSun = l_itH->value(toms::field::g_pszSunLight, l_oH.m_fSun);
+        l_oH.m_fDisc = l_itH->value(toms::field::g_pszSunDisc, l_oH.m_fDisc);
+    }
+}
+
 std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir) {
     const auto l_oStart = std::chrono::steady_clock::now();
     auto l_spL = std::make_shared<sLoaded>();
@@ -163,6 +191,7 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
     l_oLook.m_fEnvironmentYaw = glm::radians(l_jSky.value(toms::field::g_pszYaw, 0.0f));
     l_oLook.m_fBackgroundBlur = l_jSky.value(toms::field::g_pszBlur, 0.0f);
     l_oLook.m_fExposure = l_jRow.value(toms::field::g_pszExposure, 1.0f);
+    f_ReadAir(l_jRow, l_oLook);
     // the moon: one directional light with shadows
     const nlohmann::json l_jLight = l_jRow.value(toms::field::g_pszLight, nlohmann::json::object());
     cGltfRenderer::sLight l_oMoon;
@@ -210,6 +239,8 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         sProp l_oP;
         if (l_jP.contains(toms::field::g_pszFloor)) {
             if (!(l_oP.m_spModel = l_fnFloor(l_jP[toms::field::g_pszFloor]))) return l_spL;
+        } else if (l_jP.contains(toms::field::g_pszTerrain)) {
+            if (!f_LoadTerrain(l_jP[toms::field::g_pszTerrain], l_strAssetDir, l_oL, l_oP)) return l_spL;
         } else if (l_jP.contains(toms::field::g_pszScatter) || l_jP.contains(toms::field::g_pszSea)) {
             if (!f_LoadSpecialProp(l_jP, l_strAssetDir, l_oL, l_oP)) return l_spL;
         } else if (!(l_oP.m_spModel = l_fnModel(l_jP.value(toms::field::g_pszModel, std::string())))) return l_spL;
@@ -238,6 +269,8 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         const nlohmann::json l_jS = l_jP.value(toms::field::g_pszScale, nlohmann::json(1.0f));
         l_mat4M = glm::scale(l_mat4M, l_jS.is_array() ? f_Vec3(l_jS, glm::vec3(1.0f)) : glm::vec3(l_jS.get<float>()));
         l_oP.m_mat4Place = l_mat4M;
+        l_oP.m_bCastShadows = l_jP.value(toms::field::g_pszCastShadows, true);
+        l_oP.m_fEyeClear = l_jP.value(toms::field::g_pszEyeClear, 0.0f);
         l_oL.m_vProps.push_back(std::move(l_oP));
     }
     // the fighters' sprites (docs/gameplay/21 §4.3): their own light, x 1 / exposure ("glow")
@@ -329,6 +362,7 @@ bool cBattleStage::f_Upload(sLoaded& l_oL, std::string& l_strError) {
     m_spShadow = l_oL.m_spShadow;
     m_vProps = std::move(l_oL.m_vProps);
     m_vFlows = std::move(l_oL.m_vFlows);
+    m_spMeadow = l_oL.m_spMeadow;
     m_fFlowTime = 0.0f;
     m_fSpriteGlow = l_oL.m_fSpriteGlow;
     m_oLook = l_oL.m_oLook;
@@ -365,6 +399,7 @@ void cBattleStage::f_Shutdown() {
 }
 
 static constexpr float g_fFigureGlow = 0.45f;   // a 3D figure's own light, a share of the sprites' (f_DrawFigures)
+static constexpr float g_fFigureEmissive = 0.8f;   // a model's glowing part of strength 1, on the screen before the film curve
 static constexpr float g_fNear = 0.1f, g_fFar = 400.0f;   // the camera's depth range (f_Draw, f_ViewProj)
 
 glm::mat4 cBattleStage::f_ViewProj(const sCamera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg) {
@@ -459,6 +494,12 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     if (!l_oCam.m_bShadows) l_oF.m_bShadows = false;   // Settings > Graphics > Shadows: off
     l_oF.m_bSimpleLight = l_oCam.m_bSimpleLight;          // Settings > Graphics > Lighting: simple
     l_oF.m_iEdgeSamples = l_oCam.m_iEdgeSamples;          // Settings > Graphics > Smooth edges
+    l_oF.m_oFinish.m_bOn = l_oF.m_oFinish.m_bOn && l_oCam.m_bHdr;   // Settings > Graphics > Film light, Glow, Distant haze
+    l_oF.m_oFinish.m_iGlow = l_oCam.m_iGlow;
+    if (!l_oCam.m_bContactShade) l_oF.m_oFinish.m_fShade = 0.0f;   // Settings > Graphics > Contact shading, Sun shadows
+    if (!l_oCam.m_bSunAreas) l_oF.m_iSunAreas = 1;
+    if (l_oF.m_iSunAreas >= 3 && l_oF.m_bShadows) l_oF.m_iShadowMapSize = 4096;   // (each area a quarter of it)
+    if (!l_oCam.m_bHaze) l_oF.m_oHaze.m_fDensity = 0.0f;
     l_oF.m_uTargetW = l_oCam.m_uTargetW;                  // Settings > Graphics > 3D resolution
     l_oF.m_uTargetH = l_oCam.m_uTargetH;
     if (++m_iFramesDrawn == 3) {   // (the stats are the frame before's: once, so the log says what the stage costs)
@@ -492,16 +533,20 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
         };
         l_uClear = (l_fnByte(l_oFog.m_v3Color.r) << 24) | (l_fnByte(l_oFog.m_v3Color.g) << 16) | (l_fnByte(l_oFog.m_v3Color.b) << 8) | 0xffu;
     }
+    l_oF.m_fWindTime = m_fFlowTime;
+    if (!l_vShadows.empty()) l_oF.m_v4Push = glm::vec4(glm::vec3(l_vShadows[0]), 0.75f);   // (the first is the hero's: the grass leans away from him)
     m_oRenderer.begin(m_u16FirstView, l_oF, l_uWidth, l_uHeight, l_uClear);
     if (m_spGround) m_oRenderer.f_Draw(*m_spGround->m_spGpu, m_spGround->m_oPose, glm::mat4(1.0f), false);
     f_MoveLiquids(l_fDtSeconds);
     for (sProp& l_oP : m_vProps) {
         f_ClearOfEye(l_oP);
+        if (l_oP.m_fEyeClear > 0.0f && glm::length(glm::vec2(l_oP.m_mat4Place[3].x - m_v3Eye.x, l_oP.m_mat4Place[3].z - m_v3Eye.z)) < l_oP.m_fEyeClear) continue;
         const glm::mat4 l_mat4Place = l_oP.m_bAfloat ? glm::translate(l_oP.m_mat4Place, glm::vec3(0.0f, 0.05f * std::sin(m_fFlowTime * 1.7f), 0.0f)) : l_oP.m_mat4Place;
         m_oRenderer.f_SetNoFog(l_oP.m_bNoFog);
-        m_oRenderer.f_Draw(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_mat4Place, !l_oP.m_bNoFog);
+        m_oRenderer.f_Draw(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_mat4Place, l_oP.m_bCastShadows && !l_oP.m_bNoFog);
     }
     m_oRenderer.f_SetNoFog(false);
+    if (m_spMeadow) f_DrawMeadow(l_oF.m_mat4Proj * l_oF.m_mat4View, l_oCam.m_fGrass);
     if (l_oF.m_v4SeeThrough.w > 0.0f)   // the walls in front of the hero, half there, over him (docs/gameplay/29)
         for (const sProp& l_oP : m_vProps) if (!l_oP.m_bNoFog)
             m_oRenderer.f_DrawSeeThrough(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);
@@ -572,10 +617,12 @@ void cBattleStage::f_DrawFigures(const std::vector<sWorldModel>& l_vModels) {
         if (!l_oF.m_spGpu) continue;
         cGltfRenderer::sFigureLook l_oLook;
         l_oLook.m_v4Tint = glm::make_vec4(l_oW.m_arrTint);
-        l_oLook.m_v3Glow = glm::vec3(m_fSpriteGlow * g_fFigureGlow / std::max(0.05f, m_fExposure));   // (the sprites', less: a model shows its own shading)
+        l_oLook.m_fEmissive = g_fFigureEmissive / std::max(0.05f, m_fExposure);   // (glowing parts: as bright in every place)
+        l_oLook.m_fGlow = m_fSpriteGlow * g_fFigureGlow / std::max(0.05f, m_fExposure);   // (the sprites', less: a model shows its own shading)
         l_oLook.m_iFogKind = l_oW.m_iFogKind;
         l_oLook.m_v3Rim = m_v3RimLight * (l_oW.m_fRim / std::max(0.05f, m_fExposure));   // as bright on any stage
         l_oLook.m_fSoft = l_oW.m_fSoft;
+        l_oLook.m_fShine = l_oW.m_fShine;
         m_oRenderer.f_DrawFigure(*l_oF.m_spGpu, *l_oW.m_pPose, glm::make_mat4(l_oW.m_arrPlace), l_oLook);
     }
     for (auto l_itF = m_mapFigures.begin(); l_itF != m_mapFigures.end();)

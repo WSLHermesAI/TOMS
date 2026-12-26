@@ -39,7 +39,7 @@ bool toms::cBattleSystem::f_BattleCellsVisible() const {
     return f_BattleCellsOn() && m_oCs.m_bCellsShown && m_oCs.m_iCellsIdleMs < m_oCellRules.m_iHideAfterMs + m_oCellRules.m_iPopMs;
 }
 
-bool toms::cBattleSystem::f_CellIntroOn() const { return m_oCs.m_iTravelMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iCellIntroMs > 0 || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iBossIntroFoe >= 0 || m_oCs.m_iIntroFoeFire >= 0; }
+bool toms::cBattleSystem::f_CellIntroOn() const { return m_oCs.m_iTravelMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iCellIntroMs > 0 || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iBossIntroFoe >= 0 || m_oCs.m_iIntroFoeFire >= 0 || m_oCs.m_iPhaseOwner >= 0; }
 
 bool toms::cBattleSystem::f_FreePlayRunning() const { return m_oCs.m_oTouch.f_Running() && toms::f_IsFreePlay(m_oCs.m_oTouch.f_Type()); }
 

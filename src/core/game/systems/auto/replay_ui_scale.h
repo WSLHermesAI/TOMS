@@ -3,6 +3,7 @@
 // default): the text (the window's font scale), the padding and spacing, the scroll bars and slider grips, and their
 // tooltips. Include it in a .cpp only (it needs imgui.h).
 #pragma once
+#include "imgui_scale.h"   // the text and style already grow with the screen: a replay window divides that out and keeps its own size
 #include <imgui.h>
 #include <cstdarg>
 #include <cstdio>

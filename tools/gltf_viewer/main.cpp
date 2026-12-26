@@ -4,6 +4,7 @@
 //
 //   gltf_viewer [model.gltf|.glb] [more models ...] [options]     more than one: side by side (extra_models.h)
 //     --renderer=auto|d3d11|d3d12|vulkan|opengl
+//     --clips=<file>            animations from another file (gltf_clip_import.h), as Import animations... does
 //     --anim=<index or name>    the animation to play (default: the first; "none" = rest pose)
 //     --time=<seconds>          freeze the animations at this time (screenshots)
 //     --frames=<n> --screenshot=<png>   save frame n, then quit (tests/CMakeLists.txt: smoke.gltf_*)
@@ -51,6 +52,7 @@
 #include "bgfx_host.h"
 #include "color_space.h"   // TOMS_GAMMA_SPACE: the web has no sRGB backbuffer
 #include "extra_models.h"
+#include "gltf_clip_import.h"
 #include "gltf_environment.h"
 #include "gltf_model.h"
 #include "gltf_physics.h"
@@ -94,7 +96,7 @@ namespace {
 
 struct sArgs {
     std::vector<std::string> m_vMoreFiles;   // shown beside m_strFile
-    std::string m_strFile, m_strScreenshot, m_strRenderer = "auto", m_strAnim;
+    std::string m_strFile, m_strScreenshot, m_strRenderer = "auto", m_strAnim, m_strClips;
     int m_iFrames = 0, m_iW = 1280, m_iH = 800, m_iDebug = 0;
     float m_fTime = -1.0f, m_fYaw = 35.0f, m_fPitch = 20.0f, m_fZoom = 1.0f;
     bool m_bUi = true, m_bShadows = true, m_bGround = true;
@@ -128,6 +130,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         const std::string& l_strS = l_vArgv[l_nI];
         if (const char* l_pszV = f_Value(l_strS, "--renderer=")) l_oA.m_strRenderer = l_pszV;
         else if (const char* l_pszV = f_Value(l_strS, "--anim=")) l_oA.m_strAnim = l_pszV;
+        else if (const char* l_pszV = f_Value(l_strS, "--clips=")) l_oA.m_strClips = l_pszV;
         else if (const char* l_pszV = f_Value(l_strS, "--time=")) l_oA.m_fTime = (float)std::atof(l_pszV);
         else if (const char* l_pszV = f_Value(l_strS, "--frames=")) l_oA.m_iFrames = std::atoi(l_pszV);
         else if (const char* l_pszV = f_Value(l_strS, "--screenshot=")) l_oA.m_strScreenshot = l_pszV;
@@ -201,6 +204,7 @@ struct sViewer {
     struct sPendingFile {
         std::string m_strFile;
         bool m_bAdd = false;        // beside the models already open, else in their place
+        bool m_bClips = false;      // its animations into the active model
     };
     std::vector<sPendingFile> m_vPending;   // chosen in a file dialog (its callback may run on another thread)
     bool m_bDropFirst = true;               // the next dropped file is the first of its drop
@@ -214,6 +218,11 @@ struct sViewer {
 
     // Animation.
     std::vector<char> m_vPlaying;
+    gltf::sClipImport m_oImport;            // the animations from another file
+    std::vector<std::string> m_vClipFiles;  // the files the game plays on this model
+    std::string m_strClipsSaid;             // what the last import did, or why not
+    bool m_bClipsFailed = false;
+    bool m_bOneAtATime = false;             // a click in the list plays that animation alone
     double m_dTime = 0.0;
     float m_fSpeed = 1.0f;
     bool m_bPaused = false;
@@ -423,6 +432,7 @@ struct sViewer {
         l_oOpen.m_oPose = std::move(m_oPose);
         l_oOpen.m_spGpu = std::move(m_spGpu);
         l_oOpen.m_vPlaying = std::move(m_vPlaying);
+        l_oOpen.m_oImport = std::move(m_oImport);
         l_oOpen.m_mapManualWeights = std::move(m_mapManualWeights);
         l_oOpen.m_mapEdits = std::move(m_mapEdits);
         l_oOpen.m_v3Min = m_v3ModelMin;
@@ -433,6 +443,10 @@ struct sViewer {
         m_oPose = std::move(l_oOpen.m_oPose);
         m_spGpu = std::move(l_oOpen.m_spGpu);
         m_vPlaying = std::move(l_oOpen.m_vPlaying);
+        m_oImport = std::move(l_oOpen.m_oImport);
+        m_vClipFiles = gltf::f_ClipFilesFor(m_strPath);
+        m_strClipsSaid.clear();
+        m_bClipsFailed = false;
         m_mapManualWeights = std::move(l_oOpen.m_mapManualWeights);
         m_mapEdits = std::move(l_oOpen.m_mapEdits);
         m_v3ModelMin = m_v3SceneMin = l_oOpen.m_v3Min;
@@ -834,9 +848,37 @@ struct sViewer {
     static void SDLCALL f_OnOpenDialog(void* l_pUser, const char* const* l_pList, int) { ((sViewer*)l_pUser)->f_QueueFiles(l_pList, false); }
     static void SDLCALL f_OnAddDialog(void* l_pUser, const char* const* l_pList, int) { ((sViewer*)l_pUser)->f_QueueFiles(l_pList, true); }
 
+    static void SDLCALL f_OnClipsDialog(void* l_pUser, const char* const* l_pList, int) {
+        if (!l_pList || !l_pList[0]) return;
+        std::lock_guard<std::mutex> l_oG(((sViewer*)l_pUser)->m_oPendingLock);
+        ((sViewer*)l_pUser)->m_vPending.push_back({l_pList[0], false, true});
+    }
+
+    // Another file's animations into the active model, the first of them playing.
+    bool f_ImportClips(const std::string& l_strFile) {
+        if (!m_upModel) return false;
+        m_bClipsFailed = !gltf::f_ImportClips(l_strFile, *m_upModel, m_oImport, m_strClipsSaid);
+        std::fprintf(stderr, "[gltf] %s\n", m_strClipsSaid.c_str());
+        if (m_bClipsFailed) return false;
+        f_ClearCrowd();   // baked from the animations before
+        m_bOneAtATime = true;
+        m_vPlaying.assign(m_upModel->m_vAnimations.size(), 0);
+        f_PlayOnly(m_oImport.m_nOwn);
+        f_BuildPhysics();
+        f_FrameScene();
+        return true;
+    }
+    void f_PlayOnly(size_t l_nAnim) {
+        if (l_nAnim >= m_vPlaying.size()) return;
+        std::fill(m_vPlaying.begin(), m_vPlaying.end(), 0);
+        m_vPlaying[l_nAnim] = 1;
+        m_dTime = 0.0;
+    }
+
     // One more model beside the open ones (the first one is simply opened).
     bool f_AddModel(const std::string& l_strFile) {
         if (!m_upModel) return f_Load(l_strFile);
+        if (gltf::f_HoldsOnlyClips(l_strFile)) return f_ImportClips(l_strFile);
         if (!m_oExtras.f_Add(l_strFile, m_oRenderer, m_strError)) return false;
         m_strError.clear();
         f_FrameScene();
@@ -869,6 +911,12 @@ struct sViewer {
             std::fprintf(stderr, "[gltf] %s\n", m_strError.c_str());
             return false;
         }
+        if (gltf::f_HoldsOnlyClips(*l_upM)) {   // nothing to draw: for the open model, not in its place
+            if (m_upModel) return f_ImportClips(l_strFile);
+            m_strError = l_strFile + " holds only animations. Open the model first, then this file.";
+            std::fprintf(stderr, "[gltf] %s\n", m_strError.c_str());
+            return false;
+        }
         m_spGpu.reset();   // the old model's buffers go first
         m_oExtras.f_Clear();
         m_oPhysics.f_Clear();   // it points at the old model
@@ -884,6 +932,17 @@ struct sViewer {
         m_oPose.f_Bind(m_upModel.get());
         m_spGpu = m_oRenderer.f_Upload(*m_upModel);
         m_vFileLightHint.assign(m_upModel->m_vLights.size(), 1);   // a new model: every light's hint shown
+        // The game keeps a fighter's animations in a file of their own: fetched here when there is no doubt which.
+        m_oImport = {};
+        m_strClipsSaid.clear();
+        m_bClipsFailed = false;
+        m_vClipFiles = gltf::f_ClipFilesFor(l_strFile);
+        const std::string l_strClips = !m_oArgs.m_strClips.empty() ? m_oArgs.m_strClips : m_vClipFiles.size() == 1 ? m_vClipFiles[0] : std::string();
+        if (!l_strClips.empty()) {
+            m_bClipsFailed = !gltf::f_ImportClips(l_strClips, *m_upModel, m_oImport, m_strClipsSaid);
+            std::fprintf(stderr, "[gltf] %s\n", m_strClipsSaid.c_str());
+        }
+        m_bOneAtATime = !m_oImport.m_strFile.empty();
         m_vPlaying.assign(m_upModel->m_vAnimations.size(), 0);
         m_mapManualWeights.clear();
         m_dTime = 0.0;
@@ -1378,9 +1437,7 @@ struct sViewer {
                 if (m_upModel && l_oE.key.key >= SDLK_1 && l_oE.key.key <= SDLK_9) {
                     const size_t l_nI = size_t(l_oE.key.key - SDLK_1);
                     if (l_nI < m_vPlaying.size()) {
-                        std::fill(m_vPlaying.begin(), m_vPlaying.end(), 0);
-                        m_vPlaying[l_nI] = 1;
-                        m_dTime = 0.0;
+                        f_PlayOnly(l_nI);
                     }
                 }
             }
@@ -1582,6 +1639,28 @@ struct sViewer {
         }
     }
 
+    // Animations from another file: any file, or one of those the game plays on this model.
+    void f_ImportPanel() {
+#ifndef __EMSCRIPTEN__
+        static const SDL_DialogFileFilter l_arrClipFilters[] = {{"glTF 2.0 with animations", "gltf;glb"}};
+        if (ImGui::Button("Import animations...")) SDL_ShowOpenFileDialog(f_OnClipsDialog, this, m_pWindow, l_arrClipFilters, 1, nullptr, false);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("the animations of another file, for a model with the same bones (matched by name)");
+#endif
+        std::string l_strPicked;
+        if (m_vClipFiles.size() > 1) {
+            ImGui::TextDisabled("The game plays these on it:");
+            auto l_fnName = [](const std::string& l_strF) { return l_strF.substr(l_strF.find_last_of("/\\") + 1); };
+            for (const std::string& l_strF : m_vClipFiles)
+                if (ImGui::RadioButton(l_fnName(l_strF).c_str(), l_fnName(m_oImport.m_strFile) == l_fnName(l_strF))) l_strPicked = l_strF;
+        }
+        if (!l_strPicked.empty()) f_ImportClips(l_strPicked);
+        if (!m_strClipsSaid.empty()) {
+            ImGui::PushStyleColor(ImGuiCol_Text, m_bClipsFailed ? ImVec4(1, 0.4f, 0.4f, 1) : ImVec4(0.55f, 0.85f, 0.55f, 1));
+            ImGui::TextWrapped("%s", m_strClipsSaid.c_str());
+            ImGui::PopStyleColor();
+        } else if (m_upModel->m_vAnimations.empty()) ImGui::TextDisabled("No animations in this file.");
+    }
+
     // ---- the panel -------------------------------------------------------------------------------
     void f_Panel() {
         const ImGuiIO& l_oIo = ImGui::GetIO();
@@ -1694,12 +1773,20 @@ struct sViewer {
 
         f_SceneTreePanel();
 
-        if (!m_upModel->m_vAnimations.empty() && ImGui::CollapsingHeader("Animation", ImGuiTreeNodeFlags_DefaultOpen)) {
+        const bool l_bAnimations = ImGui::CollapsingHeader("Animation", ImGuiTreeNodeFlags_DefaultOpen);
+        if (l_bAnimations) f_ImportPanel();
+        if (l_bAnimations && !m_upModel->m_vAnimations.empty()) {
             if (ImGui::Button(m_bPaused ? "Play" : "Pause")) m_bPaused = !m_bPaused;
             ImGui::SameLine();
-            if (ImGui::Button("All")) std::fill(m_vPlaying.begin(), m_vPlaying.end(), 1);
+            if (ImGui::Button("All")) {
+                std::fill(m_vPlaying.begin(), m_vPlaying.end(), 1);
+                m_bOneAtATime = false;
+            }
             ImGui::SameLine();
             if (ImGui::Button("None")) std::fill(m_vPlaying.begin(), m_vPlaying.end(), 0);
+            ImGui::SameLine();
+            ImGui::Checkbox("one at a time", &m_bOneAtATime);
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("a click plays that animation alone, from its start");
             ImGui::SliderFloat("speed", &m_fSpeed, 0.0f, 3.0f, "%.2fx");
             float l_fT = (float)std::fmod(m_dTime, std::max(f_MaxDuration(), 1e-6f));
             if (ImGui::SliderFloat("time", &l_fT, 0.0f, std::max(f_MaxDuration(), 0.001f), "%.3f s")) {
@@ -1710,7 +1797,10 @@ struct sViewer {
                 const gltf::sAnimation& l_oA = m_upModel->m_vAnimations[l_nI];
                 bool l_bOn = m_vPlaying[l_nI] != 0;
                 const std::string l_strLabel = std::to_string(l_nI + 1) + ". " + l_oA.m_strName + "##anim" + std::to_string(l_nI);
-                if (ImGui::Checkbox(l_strLabel.c_str(), &l_bOn)) m_vPlaying[l_nI] = l_bOn;
+                if (ImGui::Checkbox(l_strLabel.c_str(), &l_bOn)) {
+                    if (m_bOneAtATime) f_PlayOnly(l_nI);
+                    else m_vPlaying[l_nI] = l_bOn;
+                }
                 ImGui::SameLine();
                 ImGui::TextDisabled("%.2f s, %zu channels", l_oA.m_fDuration, l_oA.m_vChannels.size());
             }
@@ -1969,7 +2059,7 @@ struct sViewer {
                 std::lock_guard<std::mutex> l_oG(m_oPendingLock);
                 l_vNext.swap(m_vPending);
             }
-            for (const sPendingFile& l_oF : l_vNext) f_OpenFile(l_oF.m_strFile, l_oF.m_bAdd);
+            for (const sPendingFile& l_oF : l_vNext) l_oF.m_bClips ? (void)f_ImportClips(l_oF.m_strFile) : f_OpenFile(l_oF.m_strFile, l_oF.m_bAdd);
         }
         int l_iW = 0, l_iH = 0;
         SDL_GetWindowSizeInPixels(m_pWindow, &l_iW, &l_iH);

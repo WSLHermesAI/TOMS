@@ -110,6 +110,11 @@ int main() {
         ma_uint64 l_u64Length = 0;
         ma_decoder_get_length_in_pcm_frames(&l_oDecoder, &l_u64Length);
         f_Check(l_u64Length > 48000, "the music is longer than a second");
+        // a boss's second part goes on from the place of the first (f_PlayMusic's l_bSamePlace): here from the middle
+        ma_uint64 l_u64Cursor = 0;
+        f_Check(ma_decoder_seek_to_pcm_frame(&l_oDecoder, l_u64Length / 2) == MA_SUCCESS, "the music can start from its middle");
+        ma_sound_get_cursor_in_pcm_frames(&l_oSound, &l_u64Cursor);
+        f_Check(l_u64Cursor + 4800 > l_u64Length / 2 && l_u64Cursor < l_u64Length / 2 + 4800, "and its sound says it is there");
         ma_sound_set_looping(&l_oSound, MA_TRUE);
         ma_sound_start(&l_oSound);
 

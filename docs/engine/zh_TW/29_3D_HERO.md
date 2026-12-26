@@ -28,8 +28,8 @@
 
 | 檔案 | 內容 | 三角形 | 大小 |
 |---|---|---|---|
-| `hero_battle.glb` | 戰鬥用的主角，鏡頭很近 | 14,000 | 2.5 MB |
-| `hero_walk.glb` | 走動用的主角：從遠處看，所以比較輕，頭比較大 | 4,000 | 0.9 MB |
+| `hero_battle.glb` | 近鏡頭用的主角：戰鬥和 3D 城鎮 | 30,000 | 3.2 MB |
+| `hero_walk.glb` | 走動用的主角：從遠處看，所以比較輕，頭比較大 | 10,000 | 1.1 MB |
 | `hero_sword_clips.glb`、`hero_bow_clips.glb`、`hero_staff_clips.glb` | 主角拿該武器的 11 個動畫（劍有 14 個），兩個模型共用 | 無 | 各 0.3–0.4 MB |
 | `weapon_sword.glb`、`weapon_staff.glb`、`weapon_bow.glb` | 單獨的武器 | 1,500 | 0.3–0.7 MB |
 | `weapon_bow_clips.glb` | 弓自己的動畫：弓弦 | 無 | 12 KB |
@@ -43,17 +43,26 @@
 
 ## 3. 怎麼做的
 
-1. **圖片：** 在 ComfyUI 用 Qwen Image 重畫主角的設計（概念圖 606）：手腳張開、握拳、沒有長披風。披風是 11 月那次不好看的原因之一
-   （[20](20_CHARACTER_ART.md) §4）。
-2. **模型：** `make_model.py`，使用 TRELLIS.2（[28](28_AI_3D_MODELS.md)）。
-3. **主角的輕量版：**
+**2026-12-26 重新製作了主角，** 因為負責人覺得原來的很難看。問題有兩個：第一張圖的頭髮細而毛躁，又有鬆脫的帶子，做成模型就變得破碎；走動用的輕量版
+則是裂開的（第 5 點）。
+
+![上：城鎮裡原來的主角；下：新主角](../models_3d/hero_before_after.jpg)
+
+1. **圖片：** 在 ComfyUI 用 Qwen Image 重畫主角：幾束大而清楚的頭髮、厚實而沒有垂掛物的衣服、手腳張開、握拳、沒有披風。提示文字在 `tools/model3d/make_hero.py`。
+2. **模型：** TRELLIS.2（[28](28_AI_3D_MODELS.md)），150,000 個三角形。
+3. **臉和輕量版**（第 1 到 3 點就是這些指令；每一步之間先看圖再挑選）：
    ```
-   python tools/model3d/lighten.py Build/art_out/models/hero_boy.glb --kind creature --triangles 14000 --texture 2048 --detail 420 --face Build/art_out/hero3/pictures/hero_face.png 0.01 0.36 0.26
+   python tools/model3d/make_hero.py paint
+   python tools/model3d/make_hero.py model m2:a_2:7
+   python tools/model3d/make_hero.py face m2
+   copy Build/art_out/hero4/m2.glb Build/art_out/models/hero_v2.glb
+   python tools/model3d/lighten.py Build/art_out/models/hero_v2.glb --kind creature --triangles 30000 --texture 2048 --detail 700 --face Build/art_out/hero4/face_a_1.png 0 0.38 0.26
    ```
-   - `--detail 420` 做出更細的外皮，薄薄的上衣才不會破（用 220 會破）。
-   - `--face` 把一張正面圖畫到臉上。TRELLIS.2 把眼睛做糊了，所以先算出模型自己的正面圖，用 Qwen Image 重畫眼睛，再放回同一個位置。
-4. **骨架：** UniRig（[28](28_AI_3D_MODELS.md) §7）。
-5. **遊戲用的檔案：** `python tools/model3d/make_actors_3d.py` 會產生 §2 的所有檔案。
+   - `--detail 700` 做出更細的外皮，衣服才不會破。
+   - `--face` 把一張正面圖畫到臉上。TRELLIS.2 會把眼睛做糊，所以先算出模型自己的正面圖，重畫臉部，再放回同一個位置。
+4. **骨架：** UniRig（[28](28_AI_3D_MODELS.md) §7），存成 `hero_v2_rigged.glb`。鎮民、頭目和怪物繼續使用舊主角（`hero_boy`）的骨架，因為他們的動畫是依它製作的。
+5. **遊戲用的檔案：** `python tools/model3d/make_actors_3d.py` 會產生 §2 的所有檔案。走動用的版本由戰鬥版減少三角形而來。2026-12-26 起會先把分開的頂點接合；
+   以前沒有接合，減少三角形時兩邊會分開，臉和衣服就出現裂縫。
 
 **修改動作：** 姿勢是 `tools/model3d/hero_poses.py` 和 `toad_poses.py` 裡的數字：拳頭和腳在哪裡、武器指向哪裡、身體怎麼轉、在第幾秒。
 改一個數字，執行 `make_actors_3d.py`，再到編輯器裡看。
@@ -75,6 +84,7 @@
 | `hitMs`、`stepM` | 動畫的哪一刻打中，以及為了打中會往目標走多遠 |
 | `events` | 動畫的某個時間：特效、音效、箭上弦、箭射出 |
 | `smooth`、`rim`、`soft` | 讓角色更好看：載入時變圓（0 到 2）、輪廓的亮光、柔和光線（0 到 1）（[30](30_LOW_POLY_LOOK.md) §8） |
+| `shine` | 光滑和金屬部位反射的燈有多亮，0 到 4（[gameplay/42](../../gameplay/zh_TW/42_MODERN_BATTLE.md) §5.1） |
 | `shot` | 箭：拿在哪裡、飛多久、弧度、尾跡、命中時的特效和音效 |
 
 全部欄位見 `src/core/game/systems/actors/actor_book.h`。

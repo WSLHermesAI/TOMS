@@ -56,7 +56,8 @@ the map's objects (MapFloor) ──► one world group each, standing on its til
   when just opened, dimmer when locked; the nearest to the hero first). Over each stair stands its **sign** (the owner, 2026-11-23: the 3D steps alone were
   still hard to read): three chevrons that keep **rising** over a stair up (gold, "^") or **sinking** over a stair down
   (sky blue, "v"), brighter, quicker and pulsing when the stair has just opened; a padlock instead while it is locked
-  (`stairSign`: `size` 1 m, `speed`).
+  (`stairSign`: `size`, `speed`). Since 2026-12-26 the sign is a board with a staircase and its arrow, in a light of its
+  colour ([45](45_CAMERA_LEVELS.md) §4).
 - **An event** waiting on its tile is a small swirl of light, "like memory thoughts" (the owner, 2026-11-22; it was a gold
   plate that stood up as a dark slab in 3D): comet-like motes on two arms spiral in toward a breathing glow, lavender and
   pale blue, each event at its own phase (`SwirlLook`, map_objects.cpp; the effects atlas's `glow` and `dot`). An event

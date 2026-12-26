@@ -1,0 +1,21 @@
+{
+  "_comment": "The camera's own choice (docs/gameplay/45_CAMERA_LEVELS.md §1): the hero beside F01's first person (N, 14,8) with the camera on automatic: it comes close.",
+  "scene": "stage",
+  "stage": "F01",
+  "cameraLevel": "auto",
+  "test": {
+    "frames": 120
+  },
+  "expect": {
+    "walk3d": true,
+    "cameraLevel": "close",
+    "at": [
+      13,
+      8
+    ]
+  },
+  "player": {
+    "x": 13,
+    "y": 8
+  }
+}

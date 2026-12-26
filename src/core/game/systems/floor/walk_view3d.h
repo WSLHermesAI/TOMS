@@ -16,6 +16,8 @@
 namespace toms {
 class cFloorScenery;
 class cFloorProps;
+class cWalkCamera;
+struct sWalkCameraFrame;
 
 // The data cWalkView3D works on, owned by the game (or its nodes): handed in once, when the game makes it.
 struct sWalkView3DData {
@@ -36,6 +38,7 @@ struct sWalkView3DData {
     toms::sGameSettings& m_oSettings;
     toms::cLocale& m_oLocale;
     bool& m_bPhone;
+    int& m_iScreenShort;
     toms::cTitleScreen& m_oTitle;
     int& m_iHideMask;
     sCombatState& m_oCs;
@@ -110,6 +113,9 @@ public:
     std::string f_GfxRowText(int l_iOption) const;
     // the player's setting, or a scenario's ("viewScale", 1 by default: a test never depends on the setting)
     float f_ViewScale() const;
+    // How near the camera is: close, normal, far, the whole floor, or automatic (walk_camera.h; docs/gameplay/45)
+    toms::cWalkCamera& f_Camera() { return *m_upCamera; }
+    void f_SaveCameraLevel();
     // A clip at time t placed on a map rect: its (0, 0) on the rect's bottom centre, scaled so a sprite of
     // spriteW x spriteH pixels fills the rect. False = nothing drawn.
     bool f_DrawClipInRect(const toms::anim::sClip& l_oClip, float l_fT, const toms::anim::sAtlasSet& l_oSet, float l_fX, float l_fY, float l_fW, float l_fH,
@@ -145,6 +151,7 @@ public:
     // The next scene is still loading (the host: the floor's or the battle's 3D stage): after a moment a circle turns
     void f_DrawLoadingCircle();
     void f_DrawWalk3DStairPointer();
+    void f_DrawStairBeam(const toms::sStairLink& l_oS, float l_fTs);
     bool f_DrawStairSign(const toms::sStairLink& l_oS, float l_fX0, float l_fY0, float l_fTs);
     // The hero as his painted battle character (stage3d.json sprites "paintedHero"), standing on his tile, turned the
     // way he last walked. False: not drawn so (the map's own sprite then).
@@ -182,6 +189,9 @@ public:
 
 private:
     void f_BuildScenery(const std::vector<std::string>& l_vRows, const std::string& l_strLook) const;
+    toms::sWalkCameraFrame f_CameraFrame() const;
+    std::unique_ptr<cWalkCamera> m_upCamera;
+    std::vector<uint8_t> m_vFogShown;                  // the seen tiles as drawn while the whole floor shows (f_Walk3DFog)
     std::unique_ptr<cFloorScenery> m_upScenery;
     std::unique_ptr<cFloorProps> m_upProps;
     glm::ivec2 m_v2HeroWas{0}, m_v2LastStep{0, -1};

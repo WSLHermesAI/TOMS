@@ -7,6 +7,7 @@
 #include "game_art.h"
 #include "game_helpers.h"
 #include "hero_mover.h"
+#include "map_icons.h"
 #include "map_objects.h"
 #include "render_iface.h"
 #include "stage.h"
@@ -17,6 +18,7 @@
 #include <glm/glm.hpp>
 
 #include <cmath>
+#include <vector>
 
 using namespace toms::game_detail;
 
@@ -34,52 +36,53 @@ void toms::cWalkView3D::f_DrawGroundMarks(const sMapView& l_oV) {
     }
 }
 
-// A stair's sign, drawn in the square (x, y, size) that stands over it on the 3D floor (f_DrawWalk3D): Q7, a locked
-// stair's padlock until its event is finished; else its way, chevrons rising (up) or sinking (down).
+// A light standing over a stair, so it is found from afar (docs/gameplay/45 §4): gold up, blue down, dimmer while locked.
+void toms::cWalkView3D::f_DrawStairBeam(const toms::sStairLink& l_oS, float l_fTs) {
+    const bool l_bLocked = m_oFloorRules.f_StairLocked(l_oS);
+    const glm::vec3 l_v3C = l_bLocked ? glm::vec3(0.5f, 0.5f, 0.55f) : l_oS.m_bUp ? glm::vec3(1.0f, 0.72f, 0.2f) : glm::vec3(0.25f, 0.6f, 1.0f);
+    const float l_fBeat = 0.85f + 0.15f * std::sin((float)std::fmod(m_oWalk.m_dIdleClockMs, 2200.0) / 2200.0f * 6.2831853f);
+    const int l_iParts = 14;
+    const float l_fTall = 3.4f * l_fTs, l_fStep = l_fTall / (float)l_iParts;
+    for (int l_iLayer = 0; l_iLayer < 2; l_iLayer++)   // a wide soft one, a narrow bright one in it
+        for (int l_iK = 0; l_iK < l_iParts; l_iK++) {
+            const float l_fUp = ((float)l_iK + 0.5f) / (float)l_iParts, l_fW = (l_iLayer == 0 ? 0.80f : 0.42f) * l_fTs;
+            sQuad l_oQ;
+            l_oQ.m_arrRect[0] = (l_fTs - l_fW) * 0.5f; l_oQ.m_arrRect[1] = l_fTs - (float)(l_iK + 1) * l_fStep; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fStep;
+            l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1;
+            l_oQ.m_bSolid = true;
+            for (int l_iC = 0; l_iC < 3; l_iC++) l_oQ.m_arrTint[l_iC] = l_v3C[l_iC];
+            l_oQ.m_arrTint[3] = 0.20f * (1.0f - l_fUp) * (1.0f - l_fUp) * l_fBeat * (l_bLocked ? 0.4f : 1.0f);
+            m_pRen->f_DrawSprite(l_oQ);
+        }
+}
+
+// A stair's sign, drawn in the square (x, y, size) that stands over it on the 3D floor (f_DrawWalk3D): a board with a
+// staircase and its arrow, up (gold) or down (blue), the arrow going its way; Q7, a locked stair dimmer, a padlock on it until its
+// event is finished (docs/gameplay/45 §4; the owner, 2026-12-26: "the stair should be easy to understand"). The mini map shows
+// the same picture. W38: a stair just opened beats quicker and bigger, until it is taken.
 bool toms::cWalkView3D::f_DrawStairSign(const toms::sStairLink& l_oS, float l_fX0, float l_fY0, float l_fTs) {
-    auto l_fnSolid = [&](float l_fX, float l_fY, float l_fW, float l_fH, float l_fR, float l_fG, float l_fB, float l_fA) {
-        sQuad l_oQ; l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fW; l_oQ.m_arrRect[3] = l_fH;
-        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
-        l_oQ.m_arrTint[0] = l_fR; l_oQ.m_arrTint[1] = l_fG; l_oQ.m_arrTint[2] = l_fB; l_oQ.m_arrTint[3] = l_fA;
+    const bool l_bLocked = m_oFloorRules.f_StairLocked(l_oS), l_bOpened = !l_bLocked && m_oFloorRules.f_StairJustOpened(m_oSt.m_strId, l_oS);
+    const float l_fSpeed = m_oS3.m_fStairSignSpeed * (l_bOpened ? 1.6f : 1.0f);
+    const float l_fP = (float)std::fmod(m_oWalk.m_dIdleClockMs / 1000.0 * l_fSpeed, 1.0);   // the arrow's way, 0..1 a beat
+    const float l_fGrow = l_bOpened ? 1.08f + 0.08f * std::sin(l_fP * 6.2831853f) : 1.0f;
+    const float l_fS = l_fTs * l_fGrow, l_fX = l_fX0 + (l_fTs - l_fS) * 0.5f, l_fY = l_fY0 + l_fTs - l_fS;
+    const glm::vec3 l_v3Rim = (l_oS.m_bUp ? glm::vec3(1.0f, 0.62f, 0.10f) : glm::vec3(0.16f, 0.48f, 1.0f)) * (l_bLocked ? 0.45f : 1.0f);
+    auto l_fnSolid = [&](float l_fIn, const glm::vec3& l_v3C, float l_fA) {
+        sQuad l_oQ;
+        l_oQ.m_arrRect[0] = l_fX + l_fIn; l_oQ.m_arrRect[1] = l_fY + l_fIn; l_oQ.m_arrRect[2] = l_fS - 2.0f * l_fIn; l_oQ.m_arrRect[3] = l_fS - 2.0f * l_fIn;
+        l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1;
+        l_oQ.m_bSolid = true;
+        l_oQ.m_arrTint[0] = l_v3C.r; l_oQ.m_arrTint[1] = l_v3C.g; l_oQ.m_arrTint[2] = l_v3C.b; l_oQ.m_arrTint[3] = l_fA;
         m_pRen->f_DrawSprite(l_oQ);
     };
-    const float l_fU = l_fTs / 16.0f;
-    if (m_oFloorRules.f_StairLocked(l_oS)) {
-        l_fnSolid(l_fX0 + 5 * l_fU, l_fY0 + 3 * l_fU, 1.5f * l_fU, 5 * l_fU, 0.20f, 0.16f, 0.08f, 1.0f);       // shackle, left
-        l_fnSolid(l_fX0 + 9.5f * l_fU, l_fY0 + 3 * l_fU, 1.5f * l_fU, 5 * l_fU, 0.20f, 0.16f, 0.08f, 1.0f);    // shackle, right
-        l_fnSolid(l_fX0 + 5 * l_fU, l_fY0 + 2.5f * l_fU, 6 * l_fU, 1.5f * l_fU, 0.20f, 0.16f, 0.08f, 1.0f);    // shackle, top
-        l_fnSolid(l_fX0 + 3.5f * l_fU, l_fY0 + 7 * l_fU, 9 * l_fU, 7 * l_fU, 0.20f, 0.16f, 0.08f, 1.0f);       // body outline
-        l_fnSolid(l_fX0 + 4.5f * l_fU, l_fY0 + 8 * l_fU, 7 * l_fU, 5 * l_fU, 0.98f, 0.80f, 0.30f, 1.0f);       // body
-        l_fnSolid(l_fX0 + 7.5f * l_fU, l_fY0 + 9 * l_fU, 1 * l_fU, 2.5f * l_fU, 0.20f, 0.16f, 0.08f, 1.0f);    // keyhole
-        return true;
-    }
-    // Its way, so the steps cannot be misread (the owner, 2026-11-23): three chevrons that keep rising over a stair up
-    // (gold, "^") or keep sinking over a stair down (sky blue, "v"), each fading in at one end and out at the other.
-    // W38: a stair just opened shows them brighter, quicker and pulsing, until it is taken.
-    const bool l_bOpened = m_oFloorRules.f_StairJustOpened(m_oSt.m_strId, l_oS);
-    const float l_fSpeed = m_oS3.m_fStairSignSpeed * (l_bOpened ? 1.6f : 1.0f);
-    const float l_fP = (float)std::fmod(m_oWalk.m_dIdleClockMs / 1000.0 * l_fSpeed, 1.0);   // the chevrons' march, 0..1 a step
-    const float l_fPulse = l_bOpened ? 0.8f + 0.2f * std::sin((float)std::fmod(m_oWalk.m_dIdleClockMs, 600.0) / 600.0f * 6.2831853f) : 1.0f;
-    const float l_arrUp[3] = {1.0f, 0.85f, 0.3f}, l_arrDown[3] = {0.45f, 0.78f, 1.0f};
-    const float* l_pC = l_oS.m_bUp ? l_arrUp : l_arrDown;
-    const float l_fCx = l_fX0 + l_fTs * 0.5f, l_fSq = 1.7f * l_fU, l_fRim = 0.45f * l_fU;
-    const int l_iCount = 3;
-    for (int l_iK = 0; l_iK < l_iCount; l_iK++) {
-        const float l_fK = (float)l_iK + l_fP;                                       // 0 .. 3: along the way
-        const float l_fFade = std::sin(3.14159265f * l_fK / (float)l_iCount) * l_fPulse;
-        // up: from the bottom of the square to its top; down: the other way
-        const float l_fApex = l_oS.m_bUp ? l_fY0 + 13.0f * l_fU - l_fK * 3.6f * l_fU : l_fY0 + 3.0f * l_fU + l_fK * 3.6f * l_fU;
-        for (int l_iPass = 0; l_iPass < 2; l_iPass++)   // a dark rim first, then the colour
-            for (int l_iI = 0; l_iI < 4; l_iI++) {
-                const float l_fDy = (l_oS.m_bUp ? 1.0f : -1.0f) * (float)l_iI * l_fU;   // the arms go away from the apex
-                for (int l_iSide = -1; l_iSide <= 1; l_iSide += 2) {
-                    if (l_iI == 0 && l_iSide > 0) continue;   // (the apex once)
-                    const float l_fX = l_fCx + (float)l_iSide * (float)l_iI * 1.15f * l_fU - l_fSq * 0.5f, l_fY = l_fApex + l_fDy - l_fSq * 0.5f;
-                    if (l_iPass == 0) l_fnSolid(l_fX - l_fRim, l_fY - l_fRim, l_fSq + 2 * l_fRim, l_fSq + 2 * l_fRim, 0.12f, 0.09f, 0.05f, 0.85f * l_fFade);
-                    else l_fnSolid(l_fX, l_fY, l_fSq, l_fSq, l_pC[0], l_pC[1], l_pC[2], l_fFade);
-                }
-            }
-    }
+    l_fnSolid(0.0f, l_v3Rim, 1.0f);
+    l_fnSolid(l_fS * 0.05f, glm::vec3(0.02f, 0.018f, 0.03f), 1.0f);
+    const float l_fArrow = (l_oS.m_bUp ? -1.0f : 1.0f) * 0.9f * std::sin(l_fP * 3.14159265f);
+    std::vector<sQuad> l_vDots;
+    toms::f_AddMapIcon(l_vDots, l_oS.m_bUp ? toms::eMapIcon::StairsUp : toms::eMapIcon::StairsDown,
+                       l_fX + l_fS * 0.13f, l_fY + l_fS * 0.15f, l_fS * 0.74f, l_bLocked ? 0.45f : 1.0f, 1.0f, false, l_bLocked ? 0.0f : l_fArrow);
+    if (l_bLocked) toms::f_AddMapIcon(l_vDots, toms::eMapIcon::Lock, l_fX + l_fS * 0.40f, l_fY + l_fS * 0.40f, l_fS * 0.54f, 1.0f, 1.0f);
+    for (const sQuad& l_oQ : l_vDots) m_pRen->f_DrawSprite(l_oQ);
     return true;
 }
 

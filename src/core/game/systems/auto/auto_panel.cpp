@@ -3,6 +3,8 @@
 #include "field_keys.h"   // toms::field
 #include "game_names.h"   // toms::item_use
 
+#include "imgui_scale.h"
+
 #include <imgui.h>
 
 #include <algorithm>
@@ -212,7 +214,7 @@ void cAutoPanel::f_Draw(const sAutoPanelFrame& l_oF) {
     const int l_iRunning = m_oLaunch.f_Running();
     if (!m_bScanned || l_iRunning != m_iLastRunning) f_Rescan();   // a run ended: its result
     m_iLastRunning = l_iRunning;
-    ImGui::SetNextWindowSize(ImVec2(760, 640), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(imgui_scale::f_WindowSize(760.0f, 640.0f), ImGuiCond_FirstUseEver);
     if (!ImGui::Begin("Auto-play (F7)", &m_bShown)) { ImGui::End(); return; }
     if (ImGui::CollapsingHeader("Settings", ImGuiTreeNodeFlags_DefaultOpen)) f_DrawSettings();
     if (ImGui::CollapsingHeader("Here (on screen)", ImGuiTreeNodeFlags_DefaultOpen)) f_DrawHere(l_oF);

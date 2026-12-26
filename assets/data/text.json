@@ -611,6 +611,14 @@
       "ko": "필살 게이지가 아직 차지 않았다 ({n}/{m})",
       "es": "El medidor aún no está lleno ({n}/{m})"
     },
+    "battle.cmd_why_weapon_level": {
+      "zh_TW": "武器 Lv{n} 開放",
+      "en": "Opens at weapon Lv{n}",
+      "zh_CN": "武器 Lv{n} 开放",
+      "ja": "武器Lv{n}で解放",
+      "ko": "무기 Lv{n}에 개방",
+      "es": "Se abre con el arma en Nv{n}"
+    },
     "battle.cmd_why_mp": {
       "zh_TW": "MP 不足：需要 {n}，現有 {m}",
       "en": "Not enough MP: needs {n}, you have {m}",
@@ -1399,6 +1407,54 @@
       "ko": "호호생풍",
       "es": "Viento del tigre"
     },
+    "skill.moon_ring": {
+      "zh_TW": "月輪斬",
+      "en": "Moon Ring",
+      "zh_CN": "月轮斩",
+      "ja": "月輪斬",
+      "ko": "월륜참",
+      "es": "Anillo lunar"
+    },
+    "skill.earth_splitter": {
+      "zh_TW": "裂地斬",
+      "en": "Earth Splitter",
+      "zh_CN": "裂地斩",
+      "ja": "大地割り",
+      "ko": "대지 가르기",
+      "es": "Hiendetierra"
+    },
+    "skill.star_piercer": {
+      "zh_TW": "貫星一箭",
+      "en": "Star Piercer",
+      "zh_CN": "贯星一箭",
+      "ja": "星貫きの矢",
+      "ko": "별을 꿰뚫는 화살",
+      "es": "Flecha perforaestrellas"
+    },
+    "skill.thunder_call": {
+      "zh_TW": "喚雷陣",
+      "en": "Thunder Call",
+      "zh_CN": "唤雷阵",
+      "ja": "招雷陣",
+      "ko": "초뢰진",
+      "es": "Llamada del trueno"
+    },
+    "skill.prompt_lift": {
+      "zh_TW": "快速連點，舉起巨劍！",
+      "en": "Tap fast to lift the great blade!",
+      "zh_CN": "快速连点，举起巨剑！",
+      "ja": "連打で大剣を振り上げろ！",
+      "ko": "연타로 대검을 들어 올려라!",
+      "es": "¡Toca rápido para alzar el mandoble!"
+    },
+    "skill.prompt_signs": {
+      "zh_TW": "依序劃出上方的八道雷符！",
+      "en": "Swipe the eight thunder signs in order!",
+      "zh_CN": "依序划出上方的八道雷符！",
+      "ja": "上の八つの雷の印を順になぞれ！",
+      "ko": "위의 여덟 가지 번개 표시를 차례로 그어라!",
+      "es": "¡Desliza los ocho signos del trueno en orden!"
+    },
     "skill.taichi_spin": {
       "zh_TW": "太極旋",
       "en": "Taichi Spin"
@@ -1548,8 +1604,8 @@
       "en": "Lighting: {x}"
     },
     "settings.gfx_stair_lights": {
-      "zh_TW": "樓梯燈光：{x}",
-      "en": "Stair lights: {x}"
+      "zh_TW": "樓梯與路燈光源：{x}",
+      "en": "Stair and lamp lights: {x}"
     },
     "settings.gfx_frame_rate": {
       "zh_TW": "幀率：{x}",
@@ -1570,6 +1626,126 @@
       "ja": "輪郭のなめらかさ：{x}",
       "ko": "가장자리 부드럽게: {x}",
       "es": "Bordes suaves: {x}"
+    },
+    "settings.gfx_hdr": {
+      "zh_TW": "電影光線：{x}",
+      "en": "Film light (HDR): {x}",
+      "zh_CN": "电影光线：{x}",
+      "ja": "映画のような光：{x}",
+      "ko": "영화 같은 빛: {x}",
+      "es": "Luz de cine (HDR): {x}"
+    },
+    "settings.gfx_glow": {
+      "zh_TW": "光暈：{x}",
+      "en": "Glow: {x}",
+      "zh_CN": "光晕：{x}",
+      "ja": "光のにじみ：{x}",
+      "ko": "빛 번짐: {x}",
+      "es": "Resplandor: {x}"
+    },
+    "settings.gfx_haze": {
+      "zh_TW": "遠方薄霧：{x}",
+      "en": "Distant haze: {x}",
+      "zh_CN": "远方薄雾：{x}",
+      "ja": "遠くのかすみ：{x}",
+      "ko": "먼 곳의 안개: {x}",
+      "es": "Neblina lejana: {x}"
+    },
+    "settings.gfx_contact": {
+      "zh_TW": "接觸陰影：{x}",
+      "en": "Contact shading: {x}",
+      "zh_CN": "接触阴影：{x}",
+      "ja": "接地部分の影：{x}",
+      "ko": "접촉 음영: {x}",
+      "es": "Sombra de contacto: {x}"
+    },
+    "settings.gfx_sun_shadows": {
+      "zh_TW": "陽光影子：{x}",
+      "en": "Sun shadows: {x}",
+      "zh_CN": "阳光影子：{x}",
+      "ja": "太陽の影：{x}",
+      "ko": "햇빛 그림자: {x}",
+      "es": "Sombras del sol: {x}"
+    },
+    "settings.gfx_grass": {
+      "zh_TW": "草地：{x}",
+      "en": "Grass: {x}",
+      "zh_CN": "草地：{x}",
+      "ja": "草むら：{x}",
+      "ko": "풀: {x}",
+      "es": "Hierba: {x}"
+    },
+    "settings.gfx_thick": {
+      "zh_TW": "茂密",
+      "en": "Thick",
+      "zh_CN": "茂密",
+      "ja": "多い",
+      "ko": "무성하게",
+      "es": "Espesa"
+    },
+    "settings.gfx_thin": {
+      "zh_TW": "稀疏",
+      "en": "Thin",
+      "zh_CN": "稀疏",
+      "ja": "少なめ",
+      "ko": "성기게",
+      "es": "Rala"
+    },
+    "settings.gfx_few": {
+      "zh_TW": "少量",
+      "en": "Few",
+      "zh_CN": "少量",
+      "ja": "わずか",
+      "ko": "조금",
+      "es": "Poca"
+    },
+    "settings.gfx_sharp": {
+      "zh_TW": "清晰",
+      "en": "Sharp",
+      "zh_CN": "清晰",
+      "ja": "くっきり",
+      "ko": "선명",
+      "es": "Nítidas"
+    },
+    "settings.gfx_half": {
+      "zh_TW": "一半",
+      "en": "Half",
+      "zh_CN": "一半",
+      "ja": "半分",
+      "ko": "절반",
+      "es": "Mitad"
+    },
+    "settings.gfx_text_size": {
+      "zh_TW": "文字大小：{x}",
+      "en": "Text size: {x}",
+      "zh_CN": "文字大小：{x}",
+      "ja": "文字の大きさ：{x}",
+      "ko": "글자 크기: {x}",
+      "es": "Tamaño del texto: {x}"
+    },
+    "settings.gfx_text_normal": {
+      "zh_TW": "標準",
+      "en": "Normal",
+      "zh_CN": "标准",
+      "ja": "標準",
+      "ko": "보통",
+      "es": "Normal"
+    },
+    "settings.gfx_text_large": {
+      "zh_TW": "大",
+      "en": "Large",
+      "zh_CN": "大",
+      "ja": "大",
+      "ko": "크게",
+      "es": "Grande"
+    },
+    "settings.gfx_text_extra": {
+      "zh_TW": "特大",
+      "en": "Extra large",
+      "zh_CN": "特大",
+      "ja": "特大",
+      "ko": "아주 크게",
+      "es": "Muy grande"
     },
     "settings.gfx_auto": {
       "zh_TW": "自動（{x}）",
@@ -2219,6 +2395,36 @@
       "ko": "돌진 (한 줄)",
       "es": "Embestida (una línea)"
     },
+    "battle.phase_label": { "zh_TW": "形態變化！", "en": "IT CHANGES!", "zh_CN": "形态变化！", "ja": "形態変化！", "ko": "형태 변화!", "es": "¡CAMBIA!" },
+    "battle.boss_title.gearjaw": { "zh_TW": "守門的戰爭機械", "en": "The War Machine at the Gate", "zh_CN": "守门的战争机械", "ja": "門を守る戦争機械", "ko": "문을 지키는 전쟁 기계", "es": "La máquina de guerra de la puerta" },
+    "battle.boss_title.thornveil": { "zh_TW": "荊棘森林的騎士", "en": "Knight of the Thorn Wood", "zh_CN": "荆棘森林的骑士", "ja": "茨の森の騎士", "ko": "가시 숲의 기사", "es": "Caballero del bosque de espinas" },
+    "battle.boss_title.hexwhisker": { "zh_TW": "千面詐術師", "en": "The Trickster of a Thousand Masks", "zh_CN": "千面诈术师", "ja": "千の仮面の詐術師", "ko": "천 개 가면의 사기꾼", "es": "El embaucador de las mil máscaras" },
+    "battle.boss_title.cragmaul": { "zh_TW": "地底的碎山者", "en": "Breaker of Mountains", "zh_CN": "地底的碎山者", "ja": "地の底の山砕き", "ko": "땅속의 산을 부수는 자", "es": "El rompemontañas" },
+    "battle.boss_title.hoardmaw": { "zh_TW": "永不滿足的寶山", "en": "The Hoard That Is Never Full", "zh_CN": "永不满足的宝山", "ja": "決して満ちぬ宝の山", "ko": "결코 차지 않는 보물 산", "es": "El tesoro que nunca se sacia" },
+    "battle.boss_title.sanctum_warden": { "zh_TW": "水晶神殿的最後守衛", "en": "Last Guard of the Crystal Sanctum", "zh_CN": "水晶神殿的最后守卫", "ja": "水晶神殿の最後の番人", "ko": "수정 신전의 마지막 수호자", "es": "Última guardia del santuario de cristal" },
+    "battle.boss_title.vorkath_king": { "zh_TW": "高塔的主人", "en": "Master of the Tower", "zh_CN": "高塔的主人", "ja": "塔の主", "ko": "탑의 주인", "es": "Señor de la torre" },
+    "battle.boss_title.hollow_god": { "zh_TW": "星辰之下的空無", "en": "The Nothing beneath the Star", "zh_CN": "星辰之下的空无", "ja": "星の下の虚無", "ko": "별 아래의 공허", "es": "La nada bajo la estrella" },
+    "battle.phase.gearjaw": { "zh_TW": "過熱運轉", "en": "Overheated", "zh_CN": "过热运转", "ja": "オーバーヒート", "ko": "과열", "es": "Sobrecalentado" },
+    "battle.phase.thornveil": { "zh_TW": "荊棘覆地", "en": "The Ground Turns to Thorns", "zh_CN": "荆棘覆地", "ja": "地を覆う茨", "ko": "땅을 덮는 가시", "es": "El suelo se vuelve espinas" },
+    "battle.phase.hexwhisker": { "zh_TW": "第二張假面", "en": "The Second Mask", "zh_CN": "第二张假面", "ja": "二枚目の仮面", "ko": "두 번째 가면", "es": "La segunda máscara" },
+    "battle.phase.cragmaul": { "zh_TW": "岩洞震怒", "en": "The Cave Rages", "zh_CN": "岩洞震怒", "ja": "洞窟の怒り", "ko": "동굴의 분노", "es": "La cueva enfurece" },
+    "battle.phase.hoardmaw": { "zh_TW": "揮金狂怒", "en": "Golden Fury", "zh_CN": "挥金狂怒", "ja": "黄金の狂怒", "ko": "황금의 광란", "es": "Furia dorada" },
+    "battle.phase.sanctum_warden": { "zh_TW": "光明熄滅", "en": "The Lights Go Out", "zh_CN": "光明熄灭", "ja": "光が消える", "ko": "빛이 꺼지다", "es": "Se apagan las luces" },
+    "battle.phase.vorkath_king": { "zh_TW": "元素解放", "en": "The Elements Unbound", "zh_CN": "元素解放", "ja": "元素解放", "ko": "원소 해방", "es": "Los elementos desatados" },
+    "battle.phase.hollow_god": { "zh_TW": "吞噬光芒", "en": "It Eats the Light", "zh_CN": "吞噬光芒", "ja": "光を喰らう", "ko": "빛을 삼키다", "es": "Devora la luz" },
+    "battle.phase.hollow_god_last": { "zh_TW": "最後的飢餓", "en": "The Last Hunger", "zh_CN": "最后的饥饿", "ja": "最後の飢え", "ko": "마지막 굶주림", "es": "El hambre final" },
+    "battle.intent.gearjaw_overheat": { "zh_TW": "熔爐齊射", "en": "Furnace Volley", "zh_CN": "熔炉齐射", "ja": "溶鉱炉の斉射", "ko": "용광로 일제 사격", "es": "Salva del horno" },
+    "battle.intent.thornveil_cage": { "zh_TW": "荊棘牢籠", "en": "Cage of Thorns", "zh_CN": "荆棘牢笼", "ja": "茨の檻", "ko": "가시 감옥", "es": "Jaula de espinas" },
+    "battle.intent.hexwhisker_mirror": { "zh_TW": "鏡影咒縛", "en": "Mirror Hex", "zh_CN": "镜影咒缚", "ja": "鏡影の呪縛", "ko": "거울의 저주", "es": "Hechizo del espejo" },
+    "battle.intent.cragmaul_rockfall": { "zh_TW": "落岩如雨", "en": "Rockfall", "zh_CN": "落岩如雨", "ja": "落石の雨", "ko": "쏟아지는 바위", "es": "Lluvia de rocas" },
+    "battle.intent.hoardmaw_goldrain": { "zh_TW": "黃金暴雨", "en": "Rain of Gold", "zh_CN": "黄金暴雨", "ja": "黄金の豪雨", "ko": "황금 폭우", "es": "Lluvia de oro" },
+    "battle.intent.sanctum_judgement": { "zh_TW": "聖域審判", "en": "Judgement of the Sanctum", "zh_CN": "圣域审判", "ja": "聖域の裁き", "ko": "성역의 심판", "es": "Juicio del santuario" },
+    "battle.intent.sanctum_starfall": { "zh_TW": "群星墜落", "en": "Falling Stars", "zh_CN": "群星坠落", "ja": "墜ちる星々", "ko": "떨어지는 별들", "es": "Caída de estrellas" },
+    "battle.intent.vorkath_decree": { "zh_TW": "王之詔令", "en": "The King's Decree", "zh_CN": "王之诏令", "ja": "王の勅令", "ko": "왕의 칙령", "es": "Decreto del rey" },
+    "battle.intent.vorkath_cataclysm": { "zh_TW": "元素浩劫", "en": "Elemental Cataclysm", "zh_CN": "元素浩劫", "ja": "元素の大災厄", "ko": "원소의 대재앙", "es": "Cataclismo elemental" },
+    "battle.intent.hollow_silence": { "zh_TW": "寂靜降臨", "en": "The Silence Falls", "zh_CN": "寂静降临", "ja": "静寂の訪れ", "ko": "내려앉는 정적", "es": "Cae el silencio" },
+    "battle.intent.hollow_devour": { "zh_TW": "吞噬", "en": "Devour", "zh_CN": "吞噬", "ja": "貪り喰らう", "ko": "집어삼키기", "es": "Devorar" },
+    "battle.intent.hollow_end": { "zh_TW": "萬物終結", "en": "The End of All Things", "zh_CN": "万物终结", "ja": "万物の終焉", "ko": "만물의 종말", "es": "El fin de todas las cosas" },
     "battle.intent.gearjaw_barrage": { "zh_TW": "連弩掃射", "en": "Bolt Barrage", "zh_CN": "连弩扫射", "ja": "連弩掃射", "ko": "연노 소사", "es": "Ráfaga de virotes" },
     "battle.intent.thornveil_bramble": { "zh_TW": "荊棘處刑", "en": "Bramble Verdict", "zh_CN": "荆棘处刑", "ja": "荊棘の断罪", "ko": "가시 처형", "es": "Veredicto de zarzas" },
     "battle.intent.hexwhisker_masque": { "zh_TW": "謊言假面", "en": "Liar's Masque", "zh_CN": "谎言假面", "ja": "嘘つきの仮面", "ko": "거짓의 가면", "es": "Máscara del mentiroso" },
@@ -9228,6 +9434,46 @@
     "store.build_unlocked_more": {
       "zh_TW": "再集齊：{items}，就能打造。",
       "en": "Collect {items} as well to build it."
+    },
+    "camera.auto": {
+      "zh_TW": "鏡頭：自動",
+      "en": "Camera: automatic",
+      "zh_CN": "镜头：自动",
+      "ja": "カメラ：自動",
+      "ko": "카메라: 자동",
+      "es": "Cámara: automática"
+    },
+    "camera.close": {
+      "zh_TW": "鏡頭：近",
+      "en": "Camera: close",
+      "zh_CN": "镜头：近",
+      "ja": "カメラ：近い",
+      "ko": "카메라: 가까이",
+      "es": "Cámara: cerca"
+    },
+    "camera.normal": {
+      "zh_TW": "鏡頭：一般",
+      "en": "Camera: normal",
+      "zh_CN": "镜头：一般",
+      "ja": "カメラ：ふつう",
+      "ko": "카메라: 보통",
+      "es": "Cámara: normal"
+    },
+    "camera.far": {
+      "zh_TW": "鏡頭：遠",
+      "en": "Camera: far",
+      "zh_CN": "镜头：远",
+      "ja": "カメラ：遠い",
+      "ko": "카메라: 멀리",
+      "es": "Cámara: lejos"
+    },
+    "camera.floor": {
+      "zh_TW": "鏡頭：整層樓",
+      "en": "Camera: the whole floor",
+      "zh_CN": "镜头：整层楼",
+      "ja": "カメラ：フロア全体",
+      "ko": "카메라: 층 전체",
+      "es": "Cámara: todo el piso"
     },
     "scenery.duck_1": {
       "zh_TW": "呱？這裡沒有浴缸，只有命運。",

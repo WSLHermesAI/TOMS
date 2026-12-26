@@ -7,34 +7,53 @@ from gdd_pages_play import f_ExpectedBase, f_AttackDamage, f_WeaponHit, f_Defens
 # --------------------------------------------------------------------------------------------------------------- battle
 def f_Battle(d, w):
     B = d.battle
-    toc = [('loop', 'One fight', '一場戰鬥'), ('screen', 'The screen', '畫面'), ('attack', 'Attacking', '攻擊'),
+    toc = [('loop', 'One fight', '一場戰鬥'), ('screen', 'The screen', '畫面'),
+           ('commands', 'The four commands', '四個指令'), ('attack', 'Attacking', '攻擊'),
            ('defend', 'A monster attacks', '怪物攻擊'), ('break', 'Break and chain', '破防與連鎖'),
-           ('special', 'Special attacks', '絕招'), ('skills', 'Skills, spells, items', '技能、魔法、道具'),
+           ('special', 'Special attacks', '絕招'), ('boss', 'Bosses', '頭目'),
+           ('places', 'Places, music, sounds', '場景、音樂、音效'),
            ('end', 'Winning and losing', '勝利與失敗'), ('grade', 'The grade', '評價'), ('numbers', 'The numbers', '數值')]
     b = h2('loop', 'One fight', '一場戰鬥')
-    b += f_Loop([('Read the monster', '看懂怪物'), ('Answer its attack', '回應攻擊'), ('Play your weapon', '操作武器'),
+    b += f_Loop([('Pick a command', '選指令'), ('Pick a monster', '選怪物'), ('Play your weapon', '操作武器'), ('Answer its attack', '回應攻擊'),
                  ('Break it', '破防'), ('Ultimate', '絕招'), ('Reward', '獎勵')])
-    b += p('A fight is real time. Each monster has its own clock (its attack interval) and power bar; the hero attacks '
-           'whenever his stamina allows. A normal fight takes 20–40 s; a boss 60–120 s.',
-           '戰鬥是即時的。每隻怪物有自己的時鐘（攻擊間隔）和力量條；主角只要體力夠就能攻擊。一般戰鬥 20–40 秒；頭目 60–120 秒。')
-    b += figure('../../tests/golden/battle_3d.png', 'A 3D battle (a test picture)', '3D 戰鬥（測試畫面）')
+    b += p('The hero chooses, then acts. Each monster has its own clock (its attack interval) and power bar, and the bars keep '
+           'filling, but <b>no monster attacks until the hero\'s command is finished</b>; then each full one strikes, once at most between two commands. '
+           'A normal fight takes 20–40 s; a boss 60–120 s.',
+           '主角先選指令，再行動。每隻怪物有自己的時鐘（攻擊間隔）和力量條，力量條會一直累積，但<b>主角的指令完成之前怪物不會攻擊</b>；'
+           '之後力量條滿的怪物才出手，兩個指令之間每隻最多一次。一般戰鬥 20–40 秒；頭目 60–120 秒。')
+    b += figure('../gameplay/battle_modern/entrances.jpg', 'Bosses arriving in their places', '頭目在各自的場景登場')
     b += h2('screen', 'The screen', '畫面')
     b += ul([('The monsters stand on a 3D stage, each with its HP and its power bar; the next move shows over it.',
               '怪物站在 3D 舞台上，每隻都有 HP 和力量條；下一招顯示在牠頭上。'),
-             ('The hero at the front; his HP, MP and stamina; the attack and guard buttons at the bottom right.',
-              '主角在前方；他的 HP、MP 和體力；右下角是攻擊和防禦按鈕。'),
-             ('The Skills button opens the hero\'s skills (the weapon\'s moves, its ultimate first); while it is open no monster attacks, but the bars keep filling.',
-              '「技能」按鈕打開主角的技能（武器的招式，絕招在最前）；打開時怪物不會攻擊，但力量條繼續累積。'),
+             ('The hero at the front, with his HP and MP; the four commands in a column at the bottom right, the open list to their left.',
+              '主角在前方，有 HP 和 MP；右下角是一排四個指令，打開的清單在它們左邊。'),
+             ('The menu disappears when the action starts. As a monster strikes, the GUARD button shows in its place.',
+              '行動開始時選單消失。怪物出手時，那裡出現「防禦」按鈕。'),
              ('Owned weapons show as switch icons.', '擁有的武器顯示為切換圖示。')])
+    b += h2('commands', 'The four commands', '四個指令')
+    C = B['commands']
+    df = C['defend']
+    b += table([('Command', '指令'), ('Asks', '要選'), ('Does', '效果')], [
+        [T('Attack', '攻擊'), T('a monster; with the gauge full, first a normal attack or an ultimate', '一隻怪物；絕招量表滿時，先選普通攻擊或絕招'), T('the weapon\'s play', '武器的操作')],
+        [T('Defend', '防守'), T('nothing', '不用選'), T('until the next monster attack is over (%g s at most): its damage ×%s, the time for a parry ×%s, +%s on the ultimate gauge; the monsters\' bars run ×%g as fast' % (df['maxMs'] / 1000, df['damage'], df['parry'], df['gauge'], df['clock']),
+                                                  '直到下一次怪物攻擊結束（最多 %g 秒）：傷害 ×%s、招架時間 ×%s、絕招量表 +%s；怪物的力量條以 ×%g 的速度累積' % (df['maxMs'] / 1000, df['damage'], df['parry'], df['gauge'], df['clock']))],
+        [T('Magic', '魔法'), T('element, spell, then a monster (a spell on all skips this)', '元素、魔法，再選怪物（打全體的不用選）'), T('draw the sign, then the spell; see <a href="magic.html">Magic</a>', '畫出符號，然後施放；見<a href="magic.html">魔法</a>')],
+        [T('Item', '道具'), T('a potion in the bag', '背包裡的藥水'), T('restores HP or MP; it uses the turn', '恢復 HP 或 MP；會用掉這一回合')]])
+    b += ul([('A gold arrow marks the target. With one monster left there is nothing to choose.', '金色箭頭標出目標。只剩一隻怪物時不用選。'),
+             ('A command that cannot be used is gray; tapping it says what is missing.', '不能用的指令是灰色的；點它會說明缺什麼。'),
+             ('Attack\'s list also holds the power of worn gear, which uses no turn.', '攻擊的清單裡也有裝備的力量，不會用掉回合。'),
+             ('<b>Close weapons</b> (swords, daggers, hammer, bare hands): the hero jumps to the monster, plays there and jumps back.',
+              '<b>近身武器</b>（劍、短劍、戰鎚、空手）：主角跳到怪物面前，在那裡操作，再跳回來。'),
+             ('<b>Shooting weapons</b> (bows, staff, wand) and spells: he stays, and the camera goes behind him.',
+              '<b>射擊武器</b>（弓、法杖、魔杖）和魔法：他留在原地，鏡頭移到他身後。')])
     b += h2('attack', 'Attacking', '攻擊')
-    st = B.get('stamina', {})
-    b += p('An attack costs %s stamina (of %s; %s back a second), a guard %s. Waiting before an attack fills the '
+    b += p('After an attack the hero recovers for %g s. Waiting before an attack fills the '
            '<b>charge</b>; a full charge speeds the play and adds damage. Then the weapon\'s own play runs (see '
            '<a href="weapons.html">Weapons</a>): how well it is played gives its <b>result</b> (perfect, great, hit, miss) '
-           'and the damage (see <a href="damage.html">Damage</a>).' % (st.get('attack'), st.get('max'), st.get('regenPerS'), st.get('guard')),
-           '攻擊花 %s 體力（最多 %s；每秒回 %s），防禦花 %s。攻擊前等待會累積<b>蓄力</b>；蓄滿讓操作更快、傷害更高。'
+           'and the damage (see <a href="damage.html">Damage</a>).' % (B['bar_cooldown_ms'] / 1000),
+           '攻擊後主角要恢復 %g 秒。攻擊前等待會累積<b>蓄力</b>；蓄滿讓操作更快、傷害更高。'
            '接著是武器自己的操作（見<a href="weapons.html">武器</a>）：操作得多好決定<b>結果</b>（完美、很好、命中、失誤）'
-           '和傷害（見<a href="damage.html">傷害</a>）。' % (st.get('attack'), st.get('max'), st.get('regenPerS'), st.get('guard')))
+           '和傷害（見<a href="damage.html">傷害</a>）。' % (B['bar_cooldown_ms'] / 1000))
     b += h2('defend', 'A monster attacks', '怪物攻擊')
     gd = B.get('guard', {})
     b += p('Every monster attack is a short <b>attack moment</b>: the camera comes in, the move\'s instruction shows '
@@ -62,19 +81,35 @@ def f_Battle(d, w):
              ('<b>Chain:</b> each perfect in a row adds %d%% damage (up to %s in a row); a miss resets it.' % (100 * fe.get('chainStep', 0.1), fe.get('chainMax')),
               '<b>連鎖：</b>每次連續完美增加 %d%% 傷害（最多連續 %s 次）；失誤歸零。' % (100 * fe.get('chainStep', 0.1), fe.get('chainMax')))])
     b += h2('special', 'Special attacks', '絕招')
-    b += p('Hits fill the hero\'s super charge (%s points). Full, the weapon\'s <b>ultimate</b> is ready. Every special '
+    b += p('Each attack that does damage puts a point on the ultimate gauge; at %s the weapon\'s <b>ultimates</b> are ready in Attack\'s list. Four weapons have one more from weapon level 3 (<a href="weapons.html#ult">Ultimates</a>). Every special '
            'attack, the hero\'s and the monsters\', plays the same rundown:' % B.get('superPoints'),
-           '命中會累積主角的必殺能量（%s 點）。滿了就能用武器的<b>絕招</b>。每個絕招，不論主角或怪物的，都照同樣的流程：' % B.get('superPoints'))
+           '每次造成傷害的攻擊讓絕招量表 +1；到 %s 點，攻擊清單裡就能選武器的<b>絕招</b>。四把武器在武器等級 3 再多一個（<a href="weapons.html#ult">絕招</a>）。每個絕招，不論主角或怪物的，都照同樣的流程：' % B.get('superPoints'))
     b += ol([('<b>The play:</b> the player\'s input, or the monster\'s power-up while the player dodges or guards.',
               '<b>操作：</b>玩家的輸入，或怪物蓄力時玩家閃避或防禦。'),
              ('<b>The introduction (1.7 s):</b> the whole fight waits; the camera comes low and close on the attacker; a banner slides in ("絕招發動！" for the hero, "必殺技！" for a monster) with the attack\'s name.',
               '<b>介紹（1.7 秒）：</b>整場戰鬥暫停；鏡頭低角度拉近攻擊者；橫幅滑入（主角「絕招發動！」，怪物「必殺技！」）並打出招式名稱。'),
              ('<b>The attack:</b> its animation, effects and hits.', '<b>攻擊：</b>動畫、特效和命中。')])
     b += p('An ultimate deals ×2 damage, ×4 on a broken monster.', '絕招造成 ×2 傷害，對破防的怪物 ×4。')
-    b += h2('skills', 'Skills, spells, items', '技能、魔法、道具')
-    b += ul([('Skills: the weapon\'s moves and its ultimate (the Skills list).', '技能：武器的招式和絕招（技能清單）。'),
-             ('Spells: draw the element\'s sign; see <a href="magic.html">Magic</a>.', '魔法：畫出元素的符號；見<a href="magic.html">魔法</a>。'),
-             ('Items: potions in battle.', '道具：戰鬥中使用藥水。')])
+    b += h2('boss', 'Bosses', '頭目')
+    b += ul([('<b>Entrance:</b> a boss drops from above, rises, walks in or floats down, and roars; its name is typed in. From the second meeting on it is short, and a tap ends it.',
+              '<b>登場：</b>頭目從上方落下、從地面升起、走進來或飄下來，並且吼叫；名字一個字一個字出現。第二次見面起變短，點一下就結束。'),
+             ('<b>Second phase:</b> the chapter bosses have a title, and at half HP (the Hollow God at 30%) change: a banner, a darker place, a glow, a faster clock and a new attack.',
+              '<b>第二階段：</b>章節頭目有稱號，HP 剩一半時（空洞之神是 30%）會改變：橫幅、變暗的場景、發光、更快的時鐘和一個新攻擊。'),
+             ('Each boss is listed on <a href="monsters.html#bosses">Monsters › Bosses</a>.', '每個頭目列在<a href="monsters.html#bosses">怪物 › 頭目</a>。')])
+    b += figure('../gameplay/battle_modern/phases.jpg', 'Second phases', '第二階段')
+    b += h2('places', 'Places, music, sounds', '場景、音樂、音效')
+    b += p('The fight\'s place follows the floor\'s look; a chapter boss can name its own.', '戰鬥場景依樓層外觀決定；章節頭目可以指定自己的場景。')
+    M = B['music']
+    b += table([('Place', '場景'), ('Floor look', '樓層外觀'), ('Its battle music', '戰鬥音樂')],
+               [['<code>%s</code>' % esc(s['id']), esc(', '.join(s.get('looks', []))),
+                 '<code>%s</code>' % esc(next((M['byLook'][l] for l in s.get('looks', []) if l in M['byLook']), M['normal']))] for s in B['stages3d']])
+    b += figure('../gameplay/battle_modern/places.jpg', 'The places (2026-12-25)', '各場景（2026-12-25）')
+    mats = [k for k in B['materials'] if isinstance(B['materials'][k], dict) and 'sounds' in B['materials'][k]]
+    b += ul([('A boss has its own track, and a chapter boss a second one at half HP. Under %d%% HP the music goes dull and the hero\'s heart beats. A win and a loss each have a short piece.' % (100 * M['lowHp']['below']),
+              '頭目有自己的音樂，章節頭目在 HP 剩一半時換第二首。主角 HP 低於 %d%% 時音樂變悶，並聽到心跳。勝利和失敗各有一小段音樂。' % (100 * M['lowHp']['below'])),
+             ('What a monster is made of (%s) gives its hits their own sound and pieces that fly off; each also has a voice for being hurt, falling and roaring.' % ', '.join(mats),
+              '怪物的材質（%s）決定被打時的聲音和飛出的碎片；每隻也有受傷、倒下和吼叫的聲音。' % '、'.join(mats))])
+    b += figure('../gameplay/battle_modern/materials.jpg', 'Hits on slime, bone, stone and metal', '打在黏液、骨頭、石頭和金屬上')
     b += h2('end', 'Winning and losing', '勝利與失敗')
     b += ul([('Win: gold, EXP, weapon EXP; a monster\'s card on its first win; its drops by chance.', '勝利：金幣、經驗、武器經驗；第一次打倒時得到怪物卡片；機率掉落物品。'),
              ('Lose: back to the floor\'s start, or out of the tower (the run\'s score).', '失敗：回到樓層起點，或離開高塔（結算分數）。'),

@@ -5,6 +5,7 @@
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
 #include "story_system.h"
+#include "walk_camera.h"
 #include "walk_view3d.h"
 #include "stair_links.h"   // toms::fillText
 #include "story_actions.h"
@@ -29,6 +30,12 @@ void cGame::f_WireMissionEvents() {
     // so the handlers must go with it -- busSubs_ removes them when the Game is destroyed.
     m_vBusSubs.clear();   // loadAssets again on the same Game: never twice
     m_oWalkView.f_SetQuestTargetAsk([this](const std::string& l_strEnemy) { return m_oStory.f_QuestTarget(l_strEnemy); });   // the mini map's "!"
+    m_oWalkView.f_Camera().f_SetOnChosen([this](toms::eCameraLevel l_eLevel) {   // the player chose the camera's level (docs/gameplay/45): kept, said
+        static const char* const l_arrSaid[] = {toms::CAMERA_TEXT::g_pszAuto, toms::CAMERA_TEXT::g_pszClose, toms::CAMERA_TEXT::g_pszNormal, toms::CAMERA_TEXT::g_pszFar, toms::CAMERA_TEXT::g_pszFloor};
+        m_oWalkView.f_SaveCameraLevel();
+        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+        m_oStory.f_PushNotification(m_oLocale.f_Tr(l_arrSaid[(int)l_eLevel + 1]));
+    });
     m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sEnemyDefeated>([this](const toms::sEnemyDefeated& l_oE) {
         m_oStory.f_MissionProgress(toms::mission::g_pszDefeat, l_oE.m_strEnemyId);
     }));

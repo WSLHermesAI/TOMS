@@ -25,6 +25,7 @@
 #include "save_system.h"
 #include "special_moves.h"
 #include "story_controller.h"
+#include "safe_timer.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 
 #include <json.hpp>
@@ -191,12 +192,13 @@ void toms::cBattleSystem::f_StunFoe(int l_iFoe, int l_iMs, float l_fDamage, bool
     l_oF.m_iPowerMs = 0;          // stunned: its power-up is lost (it powers up again when its danger lights again)
     l_oF.m_bPowered = false;
     f_BattleEvent(l_bBroken ? toms::battle_event::g_pszBreak : toms::battle_event::g_pszStagger, l_iFoe, -1, l_iMs);
-    f_FoeLook(l_iFoe, l_bBroken ? toms::state::g_pszBroken : toms::state::g_pszParry);
-    if (l_bBroken) {   // the break is a moment (15 §3.4): the banner, the screen dims, a stop and a shake
+    m_oBlows.f_With(l_iFoe, [this, l_iFoe, l_bBroken] {   // (seen as the blow that did it lands)
+        f_FoeLook(l_iFoe, l_bBroken ? toms::state::g_pszBroken : toms::state::g_pszParry);
+        if (!l_bBroken) return;   // the break is a moment (15 §3.4): the banner, the screen dims, a stop and a shake
         f_ShowBanner(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordBreak), toms::banner::g_pszBreak, 1300);
         m_oCs.m_iDimMs = m_oSettings.m_bReduceEffects ? 0 : 700;
         f_FeelMoment(toms::moment::g_pszBreak);
-    }
+    });
 }
 
 void toms::cBattleSystem::f_DamageFoe(int l_iFoe, int l_iDmg) {
@@ -252,6 +254,7 @@ void toms::cBattleSystem::f_RunFoeActions(int l_iFoe, const nlohmann::json& l_jA
             else if (l_strSt == "interval") { l_oF.m_fIntervalMul *= l_fMul; l_oF.m_oEnemy.m_iAtkIntervalMs += l_iAdd; }
             f_BattleEvent(toms::battle_event::g_pszStat, l_iFoe, -1, l_iAdd, l_strSt + " x" + std::to_string(l_fMul).substr(0, 4));
         }
+        if (const auto l_oItPhase = l_jA.find(toms::field::g_pszPhase); l_oItPhase != l_jA.end() && l_oItPhase->is_object()) m_oBossShow.f_Queue(l_iFoe, *l_oItPhase);
         if (l_jA.contains(toms::field::g_pszTransformInto) && l_jA[toms::field::g_pszTransformInto].is_string()) {
             sEnemyInst l_oN;
             const std::string l_strId = l_jA[toms::field::g_pszTransformInto].get<std::string>();
@@ -504,12 +507,17 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     m_oCs.m_iPlayerHP -= l_iDmg;
     if (f_TutorialStepNow()) m_oCs.m_iPlayerHP = std::max(1, m_oCs.m_iPlayerHP);   // nobody falls in the tutorial
     m_oCs.m_iDamageTaken += l_iDmg;
-    if (l_iDmg > 0) f_FeelMoment(l_oM.m_eKind == toms::eMoveKind::Heavy || l_oM.m_eKind == toms::eMoveKind::Spell ? toms::moment::g_pszHeavyHurt : toms::moment::g_pszHurt);
+    const int l_iContact = f_FoeContactMs(l_iFoe, l_oM);   // the freeze, the shake, the number: all as it touches him (docs/gameplay/42 §6.1)
+    if (l_iDmg > 0) {
+        const char* l_pszFeel = l_oM.m_eKind == toms::eMoveKind::Heavy || l_oM.m_eKind == toms::eMoveKind::Spell ? toms::moment::g_pszHeavyHurt : toms::moment::g_pszHurt;
+        if (l_iContact <= 0) f_FeelMoment(l_pszFeel);
+        else m_oTimers.f_After(m_oBattleTimers, l_iContact, [this, l_pszFeel] { f_FeelMoment(l_pszFeel); });
+    }
     f_BattleEvent(toms::battle_event::g_pszHit, l_iFoe, -1, l_iDmg, l_oF.m_strMove + (l_bGuarded ? " guarded " + std::to_string((int)std::lround(l_fPower)) : std::string()));
     f_FoeLook(l_iFoe, toms::state::g_pszAttack);   // its sound; the lunge lands as the number appears
     f_FoeAttackFx(l_iFoe, l_oM, true);   // its strike, or what it throws (docs/gameplay/20 §5)
     f_StartAttackPause(false);   // (a monster's hit: both sides wait)
-    f_PopDamage(l_iDmg, -1, toms::pop_style::g_pszHurt);
+    f_PopDamage(l_iDmg, -1, toms::pop_style::g_pszHurt, l_iContact);
     if (l_iDmg > 0) f_PopHitRoll(l_oRoll, -1);   // "Critical!" over the hero
     if (l_bPoweredHit && l_iDmg > 0 && m_oCs.m_iPlayerHP > 0) f_KnockDownHero();   // the special attack's big hurt
     if (l_pSpell && l_iDmg > 0 && m_oCs.m_iPlayerHP > 0) f_PoisonHero(l_iFoe, *l_pSpell);   // a poison spell leaves its sickness
@@ -601,6 +609,7 @@ void toms::cBattleSystem::f_UnleashFoePower(int l_iFoe) {
     f_BattleEvent(toms::battle_event::g_pszUnleash, l_iFoe, -1);
     f_PlayBattleFx(l_jS.value(toms::field::g_pszUnleashFx, std::string("monster_unleash")), l_iFoe);
     f_PlayFoeSound(l_iFoe, l_jS.value(toms::field::g_pszShout, std::string(toms::key::g_pszSfxMonsterRoar)));
+    f_PlayFoeVoice(l_iFoe, toms::foe_voice::g_pszRoar);
     if (!m_oSettings.m_bReduceEffects) {
         m_oCs.m_fShakePx = std::max(m_oCs.m_fShakePx, l_jS.value(toms::field::g_pszShakePx, 16.0f));
         m_oCs.m_iShakeMs = m_oCs.m_iShakeMsMax = std::max(m_oCs.m_iShakeMs, l_jS.value(toms::field::g_pszShakeMs, 520));

@@ -16,6 +16,8 @@
 <nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
 <li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
 <li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="dungeon.html"><span class="en">The Dungeon Tower</span><span class="zh">地城之塔</span></a></li>
+<li><a href="town.html"><span class="en">The town</span><span class="zh">城鎮</span></a></li>
 <li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
 <li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
 <li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
@@ -40,8 +42,9 @@
 <div class="tw"><table class="">
 <thead><tr><th><span class="en">Editor</span><span class="zh">編輯器</span></th><th><span class="en">What it edits</span><span class="zh">編輯內容</span></th><th><span class="en">Doc</span><span class="zh">文件</span></th></tr></thead>
 <tbody>
-<tr><td><span class="en">Stage and event editor</span><span class="zh">樓層與事件編輯器</span></td><td><span class="en">floors (tiles, objects, their looks and events), event pools, NPC dialogue</span><span class="zh">樓層（格子、物件、外觀和事件）、事件池、NPC 對話</span></td><td><a class="doc" href="../gameplay/02_STAGE_EDITOR.md">02</a></td></tr>
+<tr><td><span class="en">Stage and event editor</span><span class="zh">樓層與事件編輯器</span></td><td><span class="en">floors (tiles, objects, their looks and events), events (one file each), the story flow graph, NPC dialogue</span><span class="zh">樓層（格子、物件、外觀和事件）、事件（一個事件一個檔案）、故事流程圖、NPC 對話</span></td><td><a class="doc" href="../gameplay/02_STAGE_EDITOR.md">02</a></td></tr>
 <tr><td><span class="en">Battle editor</span><span class="zh">戰鬥編輯器</span></td><td><span class="en">monsters, moves, weapon plays, effects; test battles; the Auto-play tab</span><span class="zh">怪物、招式、武器操作、特效；測試戰鬥；自動遊玩分頁</span></td><td><a class="doc" href="../gameplay/13_BATTLE_EDITOR.md">13</a></td></tr>
+<tr><td><span class="en">Actor editor</span><span class="zh">角色編輯器</span></td><td><span class="en">the 3D fighters: the weapon in the hand, the arrow, each animation's effects, sounds and blow</span><span class="zh">3D 角色：手上的武器、箭、每個動畫的特效、音效和打擊時機</span></td><td><a class="doc" href="../engine/29_3D_HERO.md">engine 29</a></td></tr>
 <tr><td><span class="en">UI editor</span><span class="zh">介面編輯器</span></td><td><span class="en">the RmlUi screens</span><span class="zh">RmlUi 畫面</span></td><td><a class="doc" href="../gameplay/10_UI_EDITOR.md">10</a></td></tr>
 <tr><td><span class="en">Animation, particle, atlas, font tools</span><span class="zh">動畫、粒子、圖集、字型工具</span></td><td><span class="en">rigs and clips, effects, packing, fonts</span><span class="zh">骨架與動作、特效、打包、字型</span></td><td><a class="doc" href="../engine/05_ANIMATION.md">engine 05</a></td></tr>
 </tbody></table></div>
@@ -72,6 +75,7 @@
 <tr><td><code>make_weapon_sheet.py</code></td><td>make_weapon_sheet.py -- one HTML page with every weapon&#x27;s data, read from the game&#x27;s data files (nothing typed in):</td></tr>
 <tr><td><code>make_weapon_unlocks.py</code></td><td>make_weapon_unlocks.py -- weapons the store builds only from a material a special monster gives (the owner, 2026-12-19).</td></tr>
 </tbody></table></div>
+<p><span class="en">More in folders: <code>tools/model3d/</code> (3D models), <code>tools/audio/</code> (music, sounds), <code>tools/battle3d/</code> (battle places), <code>tools/stage3d/</code> (floor looks, scenery), <code>tools/town/</code> (the town's sky), <code>tools/balance/</code>.</span><span class="zh">其他在資料夾裡：<code>tools/model3d/</code>（3D 模型）、<code>tools/audio/</code>（音樂、音效）、<code>tools/battle3d/</code>（戰鬥場景）、<code>tools/stage3d/</code>（樓層外觀、景物）、<code>tools/town/</code>（城鎮的天空）、<code>tools/balance/</code>。</span></p>
 <h2 id="auto"><span class="en">Auto-play and balance</span><span class="zh">自動遊玩與平衡</span></h2>
 <ul>
 <li><span class="en">Auto-play plays the game by itself at x0.25–x32, with pause, continue and a target to stop at (tools\quick_check.cmd).</span><span class="zh">自動遊玩以 x0.25–x32 自己玩遊戲，可以暫停、繼續和設定停止目標（tools\quick_check.cmd）。</span></li>
@@ -79,7 +83,7 @@
 <li><span class="en">The balance tools fit monsters and the level curve to Dragon Quest III (tools/balance/, doc 34).</span><span class="zh">平衡工具讓怪物和等級曲線貼近 DQ3（tools/balance/，文件 34）。</span></li>
 </ul>
 <h2 id="tests"><span class="en">Tests</span><span class="zh">測試</span></h2>
-<p><span class="en">Unit tests for each system, 257 scenarios (a scripted run of the real game with expectations and a screenshot) and reference-image tests. <code>tools\test.cmd</code> runs only the tests a change can break.</span><span class="zh">每個系統有單元測試、257 個情境測試（用腳本跑真正的遊戲，檢查結果並截圖）和參考圖片測試。<code>tools\test.cmd</code> 只跑改動可能影響的測試。</span></p>
+<p><span class="en">Unit tests for each system, 272 scenarios (a scripted run of the real game with expectations and a screenshot) and reference-image tests. <code>tools\test.cmd</code> runs only the tests a change can break.</span><span class="zh">每個系統有單元測試、272 個情境測試（用腳本跑真正的遊戲，檢查結果並截圖）和參考圖片測試。<code>tools\test.cmd</code> 只跑改動可能影響的測試。</span></p>
 <h2 id="wiki"><span class="en">This wiki</span><span class="zh">這份 wiki</span></h2>
 <p><span class="en">Built by <code>python tools/gdd/make_gdd.py</code> from the game data (run it after changing the data; <code>--check</code> says whether the pages are stale: test <code>data.gdd_up_to_date</code>). The explanations are in <code>tools/gdd/gdd_pages_*.py</code>.</span><span class="zh">由 <code>python tools/gdd/make_gdd.py</code> 從遊戲資料產生（改資料後執行；<code>--check</code> 檢查頁面是否過期：測試 <code>data.gdd_up_to_date</code>）。說明文字在 <code>tools/gdd/gdd_pages_*.py</code>。</span></p>
 

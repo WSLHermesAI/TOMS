@@ -11,6 +11,7 @@
 #include "battle_state.h"
 #include "battle_tuning.h"
 #include "battle_view_state.h"
+#include "field_keys.h"
 #include "fx_place.h"
 #include "game_content.h"
 #include "game_names.h"
@@ -21,18 +22,13 @@
 #include "resource_types.h"
 
 #include <glm/glm.hpp>
+#include <json.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <memory>
 #include <string>
 #include <utility>
-
-namespace {
-constexpr int g_iBlowMs = 450;              // a long clip's blow lands within this of the tap: it starts that much later
-constexpr float g_fSkin = 0.26f;            // a 3D monster's aim point to its skin (heights): there an arrow stops
-constexpr float g_fBeatStartMs = 120.0f;    // a hit that comes before its clip could start (a quick dodge): this long before the blow
-}  // namespace
 
 // ---- who is 3D ----
 
@@ -85,20 +81,17 @@ std::unique_ptr<toms::cFighterView> toms::cBattleSystem::f_MakeActorView(int l_i
 // ---- its place: on its mark, facing its enemy (the owner, 2026-12-23: "make hero face to monster not camera") ----
 
 void toms::cBattleSystem::f_StandActor(int l_iWho, toms::cActor3D& l_oA) const {
-    const int l_iTarget = std::clamp(m_oCs.m_iTarget, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1));
-    const glm::vec3 l_v3Feet = l_iWho < 0 ? f_Battle3DHeroFeet() : f_Battle3DMark(l_iWho);
+    const int l_iTo = m_oBlows.f_Any() ? m_oBlows.f_Foe() : m_oCs.m_iTarget;   // (his blow on its way: still at the one it goes to)
+    const int l_iTarget = std::clamp(l_iTo, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1));
+    const float l_fTall = f_Battle3DHeight(l_iWho);
+    const glm::vec3 l_v3Feet = l_iWho < 0 ? f_Battle3DHeroFeet() : f_Battle3DMark(l_iWho) + f_EntranceNow(l_iWho).m_v3Off * l_fTall;   // (a boss arriving)
     const glm::vec3 l_v3To = l_iWho < 0 ? f_Battle3DMark(l_iTarget) : f_Battle3DHeroFeet();
     const float l_fYaw = std::atan2(l_v3To.x - l_v3Feet.x, l_v3To.z - l_v3Feet.z);
-    const float l_fTall = f_Battle3DHeight(l_iWho);
     if (l_iWho < 0) l_oA.f_LimitStep(m_oApproach.f_On() ? m_oApproach.f_Rules().m_fStepM : 100.0f);   // (he is at the monster already)
     l_oA.f_Stand(l_v3Feet, l_fYaw, l_fTall);
-    glm::vec3 l_v3Aim = l_v3To + glm::vec3(0.0f, f_Battle3DHeight(l_iWho < 0 ? l_iTarget : -1) * 0.55f, 0.0f);
-    if (const toms::cActor3D* l_pOther = f_ActorOf(l_iWho < 0 ? l_iTarget : -1)) {
-        l_v3Aim = l_pOther->f_FxPoint();
-        const glm::vec3 l_v3Out(l_v3Feet.x - l_v3To.x, 0.0f, l_v3Feet.z - l_v3To.z);
-        if (l_iWho < 0 && glm::length(l_v3Out) > 0.1f) l_v3Aim += glm::normalize(l_v3Out) * (g_fSkin * l_pOther->f_Height());
-    }
-    l_oA.f_SetTarget(l_v3Aim);
+    if (l_iWho < 0) { l_oA.f_SetTarget(f_TouchPoint(l_iTarget)); return; }
+    const toms::cActor3D* l_pHero = f_ActorOf(-1);
+    l_oA.f_SetTarget(l_pHero ? l_pHero->f_FxPoint() : l_v3To + glm::vec3(0.0f, f_Battle3DHeight(-1) * 0.55f, 0.0f));
 }
 
 void toms::cBattleSystem::f_DrawActor(int l_iWho) {
@@ -109,27 +102,26 @@ void toms::cBattleSystem::f_DrawActor(int l_iWho) {
     if (l_iWho >= 0) {
         const float l_fLit = 1.0f - f_FoeDarkness(l_iWho);   // a boss before its banner: out of the dark
         l_v4Tint = m_oBView.m_vFoeRigs[(size_t)l_iWho].m_upView->f_Tint() * glm::vec4(glm::vec3(l_fLit), 1.0f);
+        if (const int l_iFlash = m_oBView.m_vFoeRigs[(size_t)l_iWho].m_iFlashMs; l_iFlash > 0) {   // just hit
+            const nlohmann::json l_jB = f_BlowRules();
+            l_v4Tint *= glm::vec4(glm::vec3(1.0f + l_jB.value(toms::field::g_pszFlash, 0.0f) * (float)l_iFlash / (float)std::max(1, l_jB.value(toms::field::g_pszFlashMs, 1))), 1.0f);
+        }
     }
     l_pA->f_Draw(m_pRen, l_v4Tint);
 }
 
 // ---- the blow's moment ----
 
-// The hero's blow lands this long after the tap: the clip's own moment (a long clip starts part way in), else battle.json's
-int toms::cBattleSystem::f_HeroHitDelayMs(const std::string& l_strClip) const {
-    const toms::cActor3D* l_pA = f_ActorOf(-1);
-    if (!l_pA) return m_oTuning.m_iHitNumberDelayMs;
-    const int l_iHit = l_pA->f_Def().f_HitMs(l_pA->f_ClipName(l_strClip));
-    return l_iHit < 0 ? m_oTuning.m_iHitNumberDelayMs : std::min(l_iHit, g_iBlowMs);
-}
-
-// ...so that clip is started there, and the monster falls no sooner than the blow
+// The hero's clip starts near its blow, so it touches soon after the tap (battle.json "blow": a cut within answerMs, a big one within
+// blowMs; an arrow leaves within looseMs): that is when the hit shows (f_ContactMs), and the monster falls no sooner
 void toms::cBattleSystem::f_HeroClipStarted() {
     toms::cActor3D* l_pA = f_ActorOf(-1);
     if (!l_pA) return;
-    const int l_iHit = l_pA->f_Def().f_HitMs(l_pA->f_Playing());
-    if (l_iHit > g_iBlowMs) l_pA->f_SkipTo((float)(l_iHit - g_iBlowMs));
-    if (l_iHit >= 0 && m_oBView.m_strBattleRigState == toms::state::g_pszAttack) m_oBView.m_iBlowInMs = std::min(l_iHit, g_iBlowMs);
+    const nlohmann::json l_jB = f_BlowRules();
+    const int l_iAsked = std::exchange(m_oBView.m_iBlowMostMs, 0);
+    l_pA->f_MissNext(m_oBView.m_strBattleRigState == toms::state::g_pszMiss);
+    const int l_iHit = l_pA->f_HurryToBlow(l_iAsked > 0 ? l_iAsked : l_jB.value(toms::field::g_pszBlowMs, 450), l_jB.value(toms::field::g_pszLooseMs, 50));
+    if (l_iHit >= 0 && m_oBView.m_strBattleRigState == toms::state::g_pszAttack) m_oBView.m_iBlowInMs = (int)std::lround((float)l_iHit / m_oBView.m_fBattleRigSpeed);
     if (!m_oBView.m_strReleaseFx.empty() && !l_pA->f_Def().f_HasEvent(l_pA->f_Playing(), toms::actor_fx::g_pszWeaponRelease)) {
         const std::string l_strFx = std::exchange(m_oBView.m_strReleaseFx, std::string());
         f_PlayBattleFx(l_strFx, -1);
@@ -171,7 +163,7 @@ bool toms::cBattleSystem::f_BeatClipOn(int l_iFoe, std::string& l_strClip) {
     sFoeRig& l_oFr = m_oBView.m_vFoeRigs[(size_t)l_iFoe];
     if (!l_oFr.m_strBeatClip.empty()) return true;
     l_oFr.m_strBeatClip = l_strClip = f_BeatClip(*l_pA);
-    l_oFr.m_iStartAtMs = std::max(0, l_pA->f_Def().f_HitMs(l_pA->f_ClipName(l_strClip)) - (int)g_fBeatStartMs);
+    l_oFr.m_iStartAtMs = std::max(0, l_pA->f_Def().f_HitMs(l_pA->f_ClipName(l_strClip)) - toms::g_iBeatStartMs);
     return false;
 }
 
@@ -184,6 +176,7 @@ void toms::cBattleSystem::f_OnActorCue(int l_iWho, const toms::sActorCue& l_oC) 
         else f_PlayFoeSound(l_iWho, l_oC.m_strName);   // (bound to it)
         return;
     }
+    if (l_oC.m_bOnTarget && l_iWho < 0) m_oBView.m_iArrowsLanded++;
     std::string l_strFx = l_oC.m_strName;
     if (l_strFx == toms::actor_fx::g_pszWeaponRelease) l_strFx = std::exchange(m_oBView.m_strReleaseFx, std::string());
     toms::sFxPlace l_oP;

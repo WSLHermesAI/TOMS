@@ -203,6 +203,7 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
     // ---- always on top ----
     l_oU.m_oOverlay.m_bToast = m_oShop.m_iToastTimer > 0 && !m_oShop.m_strToastMsg.empty();
     l_oU.m_oOverlay.m_strToastText = m_oShop.m_strToastMsg;
+    l_oU.m_oOverlay.m_bToastGood = m_oShop.m_strToastMsg == m_oShop.m_strToastGood;
     // The pick-up / level-up / event lines wait while the player menu is open: they would cover its
     // right side (they still time out). They wait for a news dialog too, their time held (f_Update).
     if (!m_oMenuState.m_bInGameMenuOpen && !l_bNews)

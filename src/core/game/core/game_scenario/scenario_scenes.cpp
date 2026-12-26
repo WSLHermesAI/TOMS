@@ -121,6 +121,7 @@ bool cGame::f_ScenarioBattle(const nlohmann::json& l_jSc, std::string& l_strErro
         if (!m_oFloorRules.f_EnemyFromData(l_strMid, l_jO, l_oPm)) return f_ScenarioBad(l_strError, "no enemy \"" + l_strMid + "\" in data/enemies.json");
         l_vParty.push_back(l_oPm);
     }
+    m_oScenario.m_strPlace = l_jB.value(toms::field::g_pszPlace, std::string());
     m_oScenario.m_strPaceOverride = l_jB.value(toms::field::g_pszPace, std::string());   // "cooldown" / "stamina" (docs/gameplay/13 §6.3)
     {   // "rules": data/battle.json's values for this battle ({"stamina": {...}, "break": {...}}), as the battle editor tries them
         nlohmann::json l_jRules = m_oTuning.m_jBattleJson;

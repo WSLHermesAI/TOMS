@@ -3,7 +3,9 @@
 #include "game_settings.h"
 #include "graphics_options.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <iterator>
 #include <string>
 
 static int g_iFail = 0;
@@ -23,7 +25,7 @@ int main() {
     CHECK(l_oDesk.m_iEdgeSamples == 4 && l_oPhone.m_iEdgeSamples == 2, "smooth edges: 4 samples, a phone 2");
 
     // A choice wins over the default; -1 or out of range is the default.
-    int l_arrC[g_iCount] = {3, 0, 2, 2, 0, 1, 2};
+    int l_arrC[g_iCount] = {3, 0, 2, 2, 0, 1, 2, 0, 1, 1, -1};
     const sResolved l_oChosen = f_Resolve(l_arrC, true);
     CHECK(l_oChosen.m_iRes3DShort == 540 && !l_oChosen.m_bSimpleLight && l_oChosen.m_iStairLights == 0, "chosen: 540, full, none");
     CHECK(l_oChosen.m_iFps == 30 && !l_oChosen.m_bSimpleFog && !l_oChosen.m_bShadows, "chosen: 30 fps, smooth fog, no shadows");
@@ -31,6 +33,28 @@ int main() {
     CHECK(f_Choice(g_iRes3D, 9, true) == 2 && f_Choice(g_iRes3D, -1, false) == 0, "out of range = the default");
     CHECK(f_Next(g_iRes3D, -1) == 0 && f_Next(g_iRes3D, 2) == 3 && f_Next(g_iRes3D, 3) == -1, "the next choice, round through auto");
     CHECK(f_Next(g_iShadows, 0) == 1 && f_Next(g_iShadows, 1) == -1, "shadows on -> off -> auto");
+
+    // The bright light, its glow, the haze (docs/gameplay/39 §9.3): all of it on a PC, half the glow on the web, a phone the haze only.
+    const sResolved l_oPc = f_Resolve(nullptr, false, false), l_oWeb = f_Resolve(nullptr, false, true), l_oWebPhone = f_Resolve(nullptr, true, true);
+    CHECK(l_oPc.m_bHdr && l_oPc.m_iGlow == 2 && l_oPc.m_bHaze, "a PC: all of it");
+    CHECK(l_oWeb.m_bHdr && l_oWeb.m_iGlow == 1 && l_oWeb.m_bHaze, "the web: half the glow");
+    CHECK(!l_oWebPhone.m_bHdr && l_oWebPhone.m_iGlow == 0 && l_oWebPhone.m_bHaze, "a phone: the haze");
+    int l_arrNoHdr[g_iCount];
+    std::fill(std::begin(l_arrNoHdr), std::end(l_arrNoHdr), -1);
+    l_arrNoHdr[g_iHdr] = 1;
+    l_arrNoHdr[g_iGlow] = 0;
+    CHECK(f_Resolve(l_arrNoHdr, false).m_iGlow == 0, "no glow without the bright light");
+    CHECK(l_oPc.m_bShade && l_oPc.m_bSunAreas && !l_oWeb.m_bShade && !l_oWebPhone.m_bShade && !l_oWebPhone.m_bSunAreas, "contact shading, sharp sun shadows: a PC's");
+    CHECK(!f_Resolve(l_arrNoHdr, false).m_bShade, "no contact shading without the bright light");
+
+    CHECK(l_oPc.m_fGrass == 1.0f && l_oWeb.m_fGrass == g_arrGrass[1] && l_oWebPhone.m_fGrass == g_arrGrass[2], "grass: thick, on the web thin, on a phone few");
+    CHECK(f_Next(g_iGrass, 3) == -1, "no grass -> auto");
+
+    // The UI's text: a phone's largest, a window under 768 high larger, else as laid out; a choice wins.
+    CHECK(f_DefaultText(true, 1080) == 2 && f_DefaultText(false, 720) == 1 && f_DefaultText(false, 1080) == 0, "the text's default size");
+    CHECK(f_TextScale(-1, false, 1080) == 1.0f && f_TextScale(-1, false, 720) == 1.15f && f_TextScale(-1, true, 1080) == 1.3f, "auto text");
+    CHECK(f_TextScale(0, true, 1080) == 1.0f && f_TextScale(2, false, 2160) == 1.3f && f_TextScale(9, false, 1080) == 1.0f, "chosen text");
+    CHECK(f_Next(g_iTextSize, 2) == -1, "extra large -> auto");
 
     // The 3D view's size: the short side, the same shape.
     uint32_t l_uW = 0, l_uH = 0;

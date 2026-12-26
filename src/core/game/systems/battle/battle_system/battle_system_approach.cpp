@@ -66,7 +66,7 @@ void toms::cBattleSystem::f_StepApproach(int l_iDtMs) {
         const bool l_bActing = m_oCommands.f_Turn() == toms::eHeroTurn::Act;
         const bool l_bLanding = m_oCs.m_iAttackPauseMs > 0 || m_oCs.m_iHitStopMs > 0 || m_oCs.m_iSlowMs > 0 || m_oBView.m_iBlowInMs > 0;
         if (!l_bActing && !l_bLanding) m_oApproach.f_Leave();
-        else if (l_bActing && m_oApproach.f_There() && m_oApproach.f_Foe() != m_oCs.m_iTarget && m_oCs.m_iTarget < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget].f_Down())
+        else if (l_bActing && !m_oBlows.f_Any() && m_oApproach.f_There() && m_oApproach.f_Foe() != m_oCs.m_iTarget && m_oCs.m_iTarget < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget].f_Down())
             f_StartApproach();   // (it fell and his move goes on: to the next one)
     }
     const toms::eApproachPhase l_eWas = m_oApproach.f_Phase();

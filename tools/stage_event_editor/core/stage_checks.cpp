@@ -201,7 +201,11 @@ sFloorFacts f_FloorFacts(const cProject& l_oP, const sStageDoc& l_oD) {
         for (int l_iX = 0; l_iX < l_oF.m_iW; l_iX++) {
             const char l_cC = l_oD.f_At(l_iX, l_iY);
             const int l_iDc = f_DoorColor(l_cC);
-            if (l_iDc >= 0) { l_oF.m_vDoorIdx[(size_t)l_iY * l_oF.m_iW + l_iX] = (int)l_oF.m_vDoors.size(); l_oF.m_vDoors.push_back({l_iX, l_iY, l_iDc}); }
+            const size_t l_nCell = (size_t)l_iY * l_oF.m_iW + l_iX;
+            // tiles of one colour side by side are one gate: one key opens it whole (the game's door_gate.h)
+            if (l_iDc >= 0 && l_iX > 0 && l_oD.f_At(l_iX - 1, l_iY) == l_cC) l_oF.m_vDoorIdx[l_nCell] = l_oF.m_vDoorIdx[l_nCell - 1];
+            else if (l_iDc >= 0 && l_iY > 0 && l_oD.f_At(l_iX, l_iY - 1) == l_cC) l_oF.m_vDoorIdx[l_nCell] = l_oF.m_vDoorIdx[l_nCell - (size_t)l_oF.m_iW];
+            else if (l_iDc >= 0) { l_oF.m_vDoorIdx[(size_t)l_iY * l_oF.m_iW + l_iX] = (int)l_oF.m_vDoors.size(); l_oF.m_vDoors.push_back({l_iX, l_iY, l_iDc}); }
             const std::string l_strS2 = l_oP.f_SemAt(l_oD, l_iX, l_iY);
             if (f_StartsWith(l_strS2, "key:")) l_oF.m_vKeyAt[(size_t)l_iY * l_oF.m_iW + l_iX] = f_KeyColor(l_strS2.substr(4));
             if (l_cC == 'U') l_oF.m_vUps.push_back(l_iY * l_oF.m_iW + l_iX);

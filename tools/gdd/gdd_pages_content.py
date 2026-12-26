@@ -60,6 +60,12 @@ def f_Weapons(d, w):
             sm = d.special.get(wp['ultimate'], {})
             uen, uzh = d.f_Tr(sm.get('name', wp['ultimate']))
             rows.append([T('Ultimate', '絕招'), TE(uen, uzh)])
+        for mk, sm in d.special.items():   # its other ultimates
+            if isinstance(sm, dict) and sm.get('weapon') == k and sm.get('use') == 'ultimate' and mk != wp.get('ultimate'):
+                uen, uzh = d.f_Tr(sm.get('name', mk))
+                lv = sm.get('weaponLevel', 1)
+                rows.append([T('Another ultimate', '另一個絕招'), TE(uen, uzh) + (' ' + T('(from weapon level %s)' % lv, '（武器等級 %s 起）' % lv) if lv > 1 else '')])
+        rows.append([T('In a fight', '戰鬥中'), T('shoots from his place', '在原地射擊') if wp.get('approach') == 'shoot' else T('jumps to the monster', '跳到怪物面前')])
         how = []
         offered = [t for t in trial.values() if t.get('offered', True)]
         if k in trial and trial[k].get('offered', True):
@@ -92,8 +98,8 @@ def f_Weapons(d, w):
             continue
         en, zh = d.f_Tr(sm.get('name', k))
         cen, czh = (sm.get('_comment', ''), sm.get('_comment', ''))
-        rows.append([TE(en, zh), esc(sm.get('weapon') or '-'), esc(sm.get('use', '')), esc(cen)[:260]])
-    b += table([('Move', '招式'), ('Weapon', '武器'), ('Use', '用途'), ('What it does (data note)', '說明（資料註解）')], rows)
+        rows.append([TE(en, zh), esc(sm.get('weapon') or '-'), str(sm.get('weaponLevel', 1)) if sm.get('use') == 'ultimate' else '-', esc(sm.get('use', '')), esc(cen)[:260]])
+    b += table([('Move', '招式'), ('Weapon', '武器'), ('From weapon Lv', '武器等級'), ('Use', '用途'), ('What it does (data note)', '說明（資料註解）')], rows)
     b += h2('get', 'Getting weapons', '取得武器')
     b += ul([('The bow is the starting weapon. The weapon trial lets the player try and keep one more.', '弓是起始武器。武器試煉讓玩家試用並留下另一把。'),
              ('The store sells the Wand and the Twin Daggers, and builds six more once their material is in the bag (doc 37).',
@@ -162,7 +168,7 @@ def f_Strength(e):
 
 
 def f_Monsters(d, w):
-    toc = [('about', 'About monsters', '關於怪物'), ('gallery', 'Battle art', '戰鬥美術'), ('list', 'By strength', '依強度'),
+    toc = [('about', 'About monsters', '關於怪物'), ('bosses', 'Bosses', '頭目'), ('gallery', 'Battle art', '戰鬥美術'), ('list', 'By strength', '依強度'),
            ('moves', 'Moves', '招式'), ('behaviors', 'Behaviours', '行為')]
     floors = d.f_MonsterFloors()
     b = h2('about', 'About monsters', '關於怪物')
@@ -170,10 +176,31 @@ def f_Monsters(d, w):
               '數值依 DQ3 的強度排序（HP 最重要：HP^0.5 × 攻^0.3 × 防^0.1 × 敏^0.1）。名字和美術是我們自己的。'),
              ('Each monster has its attacks (an answer: tap, guard, dodge...), its special moves, its magic and resistances, its drops and a card.',
               '每隻怪物有自己的攻擊（回應：點擊、防禦、閃避…）、必殺技、魔法和抗性、掉落物和卡片。'),
-             ('Bosses (intro) start a boss sequence; "mini" bosses only change the music. "draft" monsters have no art of their own yet.',
-              '頭目（intro）會開始頭目連戰；"mini" 頭目只換音樂。"draft" 怪物還沒有自己的美術。'),
+             ('Bosses (intro) start a boss sequence; "mini" bosses only change the music. "draft" monsters have no painted art of their own yet.',
+              '頭目（intro）會開始頭目連戰；"mini" 頭目只換音樂。"draft" 怪物還沒有自己的繪製美術。'),
              ('A monster can borrow another\'s art and have its own tint and size.', '怪物可以借用別的怪物的圖，並有自己的顏色和大小。')])
+    b += h2('bosses', 'Bosses', '頭目')
+    b += p('The bosses with an introduction. A second phase begins at the HP shown and brings a new attack.', '有登場介紹的頭目。第二階段在表中的 HP 開始，並帶來新的攻擊。')
+    ways = {'drop': ('drops from above', '從上方落下'), 'rise': ('rises from the ground', '從地面升起'), 'walk': ('walks in', '走進來'), 'float': ('floats down', '飄下來')}
+    rows = []
+    for k, e in sorted(((k, e) for k, e in d.enemies.items() if e.get('intro')), key=lambda kv: f_Strength(kv[1])):
+        phase = ''
+        for ev in e.get('events', []):
+            for do in ev.get('do', []):
+                if 'phase' not in do:
+                    continue
+                en, zh = d.f_Tr(do['phase'].get('title', ''))
+                learn = [d.f_Tr(d.moves.get(m['id'], {}).get('text', m['id'])) for m in do['phase'].get('learn', [])]
+                phase = '%s%% HP: ' % esc(ev.get('value')) + TE(en, zh) + '<br><small>' + TE('; '.join(x[0] for x in learn), '；'.join(x[1] for x in learn)) + '</small>'
+        en, zh = d.f_Tr(e['title']) if e.get('title') else ('', '')
+        rows.append([w.f_MonLink(k), TE(en, zh), T(*ways[e['entrance']]) if e.get('entrance') in ways else '-', phase,
+                     esc(', '.join(floors.get(k, [])[:6]) + (' …' if len(floors.get(k, [])) > 6 else ''))])
+    b += table([('Boss', '頭目'), ('Title', '稱號'), ('Entrance', '登場'), ('Second phase and its attack', '第二階段與新攻擊'), ('Floors', '樓層')], rows)
     b += h2('gallery', 'Battle art', '戰鬥美術')
+    n3 = sum(1 for k in d.enemies if k in d.actors3d['monsters'])
+    b += p('In a fight on Windows %d of the %d monsters are 3D models:' % (n3, len(d.enemies)), '在 Windows 的戰鬥中，%d / %d 隻怪物是 3D 模型：' % (n3, len(d.enemies)))
+    b += figure('../engine/models_3d/bosses.jpg', 'The boss models', '頭目模型') + figure('../engine/models_3d/low_poly_all.jpg', 'The common monsters\' models', '一般怪物的模型')
+    b += p('Their painted 2D art, used when 3D fighters are switched off:', '牠們的 2D 繪製美術，關閉 3D 角色時使用：')
     seen = set()
     figs = ''
     for k, e in d.enemies.items():
@@ -202,6 +229,8 @@ def f_Monsters(d, w):
             tags.append(esc(e['behavior']))
         if e.get('tint'):
             tags.append(T('tinted', '上色'))
+        if e.get('material'):
+            tags.append(esc(e['material']))
         res = e.get('magic', {}).get('resist', {}) if isinstance(e.get('magic'), dict) else {}
         drops = ', '.join(w.f_ItemLink(x['item']) + ' %d%%' % (100 * x.get('chance', 0)) for x in e.get('drops', []) if isinstance(x, dict) and 'item' in x)
         rows.append(['<span id="m_%s"></span>%s' % (esc(k), pic), TE(en, zh) + '<br><small><code>%s</code></small>' % esc(k),

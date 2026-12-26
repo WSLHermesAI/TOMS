@@ -4,12 +4,10 @@
 
 #include "image_decode.h"
 #include "packed_model.h"
+#include "vfs.h"
 
 #include <cstdlib>
 #include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 
 namespace toms::gltf {
 
@@ -52,13 +50,12 @@ std::vector<uint8_t> f_DecodeBase64(const char* l_pszS, size_t l_nLen) {
     return l_vOut;
 }
 
-// Paths are UTF-8 (the viewer's command line, drag-and-drop, the open dialog). A plain std::ifstream(string) on
-// Windows reads them in the ANSI code page, so a name like "Unicode❤♻Test.glb" was not found: open through
-// std::filesystem's UTF-8 path instead (a wide path on Windows, the same bytes elsewhere).
+// Read through vfs.h: paths are UTF-8 (a name like "Unicode❤♻Test.glb" opens on Windows too), and the web's small
+// download keeps a picture under another name, which only the vfs knows (docs/engine/32).
 bool f_ReadFile(const std::string& l_strPath, std::vector<uint8_t>& l_vOut) {
-    std::ifstream l_oF(std::filesystem::u8path(l_strPath), std::ios::binary);
-    if (!l_oF) return false;
-    l_vOut.assign(std::istreambuf_iterator<char>(l_oF), std::istreambuf_iterator<char>());
+    std::string l_strBytes;
+    if (!f_VfsReadAll(l_strPath, l_strBytes)) return false;
+    l_vOut.assign(l_strBytes.begin(), l_strBytes.end());
     return true;
 }
 

@@ -15,6 +15,9 @@
 #include "overlays.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "mini_map.h"
+#include "walk_camera.h"
+#include "walk_view3d.h"
 #include "battle_system.h"
 #include "game_internal.h"
 #include "game_names.h"
@@ -292,6 +295,18 @@ void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
             l_oRep.f_Fail("the mini map shows " + std::to_string(m_oMiniMap.f_Marks()) + " question marks, expected " + std::to_string(l_iMin) + " to " + std::to_string(l_iMax));
         else std::fprintf(stderr, "[scenario] the mini map: %d question marks\n", m_oMiniMap.f_Marks());
     }
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszToast)) {   // the last toast has these words in it
+        const std::string l_strWant = m_oScenario.m_jScenarioExpect.value(toms::field::g_pszToast, std::string());
+        if (m_oShop.m_strToastMsg.find(l_strWant) == std::string::npos) l_oRep.f_Fail("the last toast is \"" + m_oShop.m_strToastMsg + "\", expected \"" + l_strWant + "\"");
+    }
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapUnseen) && m_oMiniMap.f_UnseenMarks() < m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapUnseen].get<int>())
+        l_oRep.f_Fail("the mini map shows " + std::to_string(m_oMiniMap.f_UnseenMarks()) + " things still in the fog, expected at least " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapUnseen].get<int>()));
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapStairs) && m_oMiniMap.f_StairMarks() != m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapStairs].get<int>())
+        l_oRep.f_Fail("the mini map shows " + std::to_string(m_oMiniMap.f_StairMarks()) + " stairs, expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapStairs].get<int>()));
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszCameraLevel)) {   // where the walking camera is now (docs/gameplay/45)
+        const std::string l_strNow = toms::camera_level::g_arrAll[(int)m_oWalkView.f_Camera().f_LevelNow() + 1], l_strWant = m_oScenario.m_jScenarioExpect.value(toms::field::g_pszCameraLevel, std::string());
+        if (l_strNow != l_strWant) l_oRep.f_Fail("the camera's level is " + l_strNow + ", expected " + l_strWant);
+    }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapQuestMarks) && m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapQuestMarks].is_number_integer()) {
         // a taken "defeat" quest's monster on the mini map: its "!" (docs/gameplay/34 §8)
         const int l_iWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapQuestMarks].get<int>();
@@ -397,6 +412,8 @@ void cGame::f_CheckBattle(toms::sScenarioReport& l_oRep) const {
             if (l_iN != l_oIt.value().get<int>())
                 l_oRep.f_Fail(std::to_string(l_iN) + " battle events \"" + l_oIt.key() + "\", expected " + std::to_string(l_oIt.value().get<int>()));
         }
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszBlowsOnTime) && !m_oBattleSys.f_BlowsOnTime(m_oScenario.m_jScenarioExpect[toms::field::g_pszBlowsOnTime].get<int>()))   // docs/gameplay/42 §6.1
+        l_oRep.f_Fail(std::to_string(m_oBView.m_iBlowsLanded) + " blows landed, " + std::to_string(m_oBView.m_iBlowsOffTime) + " of them not with their arrow, expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszBlowsOnTime].get<int>()) + " on time");
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszGrade) && (!m_oCs.m_oResult.m_bValid || m_oCs.m_oResult.m_strGrade != m_oScenario.m_jScenarioExpect[toms::field::g_pszGrade].get<std::string>()))
         l_oRep.f_Fail("the result's grade is " + (m_oCs.m_oResult.m_bValid ? m_oCs.m_oResult.m_strGrade : std::string("(no result)")) + ", expected " +
              m_oScenario.m_jScenarioExpect[toms::field::g_pszGrade].get<std::string>());   // docs/gameplay/15 §3.6

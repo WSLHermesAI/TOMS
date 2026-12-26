@@ -42,6 +42,11 @@ class cData:
         self.story = f_Load('story.json')
         self.forge = f_Load('forge.json')
         self.missions = f_Load('missions.json')
+        self.town = f_Load('town.json')
+        self.town_people = f_Load('town_people.json')
+        self.hub = f_Load('hub.json')
+        self.dungeon = f_Load('dungeon.json')
+        self.actors3d = f_Load('actors3d.json')
         self.events = self.f_LoadEvents()
         self.floors = self.f_LoadFloors()
 

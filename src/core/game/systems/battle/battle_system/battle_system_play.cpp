@@ -171,6 +171,7 @@ void toms::cBattleSystem::f_ArmTouchPlay(bool l_bUltimate, int l_iPoints) {
 void toms::cBattleSystem::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) {
     if (f_MomentOn()) { m_oBView.m_bTouchHeld = false; m_oAttackMoment.f_Pointer(l_iPhase, l_fX, l_fY); return; }   // a monster attack's beat: the finger answers it, no attack (27 §2.2)
     if (m_oCs.m_iIntroFoeFire >= 0) { m_oBView.m_bTouchHeld = false; return; }   // a monster is about to attack: no attack now (the owner, 2026-11-27)
+    if (l_iPhase == 0) f_SkipBossIntro();
     if (l_iPhase == 0 && f_CellIntroOn()) return;   // no new press while everything waits; a pull already held can still let go
     if (f_HeroDown()) { m_oBView.m_bTouchHeld = false; return; }   // knocked down (f_KnockDownHero): his play was stopped, nothing new
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || !m_oCs.m_oTouch.f_Running()) { m_oBView.m_bTouchHeld = false; return; }
@@ -277,16 +278,19 @@ void toms::cBattleSystem::f_BowGather(int l_iDtMs) {
 
 // A hit's particles (docs/gameplay/20 §3): a spray on the monster, a bigger one the longer the combo; the staff's more. The
 // sword leaves its slash: streaks along the cut, growing and shrinking, one after another (afterimages).
-void toms::cBattleSystem::f_HitSpray(int l_iFoe, const toms::cTouchPlay::sHit& l_oH) {
+// Its swing is heard now; its spray and its cut show as it touches (l_oB)
+void toms::cBattleSystem::f_HitSpray(const toms::cTouchPlay::sHit& l_oH, toms::sHeroBlow& l_oB) {
     const nlohmann::json l_jF = f_FeelFx();
     const int l_iCombo = std::max(1, m_oCs.m_iComboCount);
     const bool l_bStaff = m_oCs.m_oTouch.f_Type() == toms::ePlayType::eSEQUENCE_CLICK;
     const int l_iTiers = std::max(1, l_jF.value(toms::field::g_pszSprayTiers, 5));
     const int l_iTier = std::clamp(1 + (l_iCombo - 1) / std::max(1, l_jF.value(toms::field::g_pszSprayComboStep, 2)) + (l_bStaff ? 1 : 0), 1, l_iTiers);
-    const glm::vec2 l_v2C = f_FighterCentre(l_iFoe);
-    f_PlayBattleFxAt("combo_spray_" + std::to_string(l_iTier), l_v2C.x, l_v2C.y, false, 0, 1.0f + 0.04f * (float)std::min(l_iCombo, 12));
+    l_oB.m_strSpray = "combo_spray_" + std::to_string(l_iTier);
+    l_oB.m_fSprayScale = 1.0f + 0.04f * (float)std::min(l_iCombo, 12);
     if (toms::f_IsSwipePlay(m_oCs.m_oTouch.f_Type())) {
-        f_PlayBattleFxAt("sword_slash", l_v2C.x, l_v2C.y, false, 0, 1.0f + 0.03f * (float)std::min(l_iCombo, 10), l_oH.m_fAngle);
+        l_oB.m_strSlash = toms::weapon_fx::g_pszSwordSlash;
+        l_oB.m_fSlashScale = 1.0f + 0.03f * (float)std::min(l_iCombo, 10);
+        l_oB.m_fSlashDeg = l_oH.m_fAngle;
         m_oAudio.f_Play(l_jF.value(toms::field::g_pszSwordSound, std::string(toms::key::g_pszSfxSwordSlash)), 0.95f + 0.04f * (float)std::min(l_iCombo, 8));
     }
     if (l_bStaff) m_oAudio.f_Play(l_jF.value(toms::field::g_pszWand, nlohmann::json::object()).value(toms::field::g_pszCastSound, std::string(toms::key::g_pszSfxWandCast)),
@@ -312,9 +316,7 @@ void toms::cBattleSystem::f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore) {
         } else if (toms::f_IsSwipePlay(l_eType) || l_eType == toms::ePlayType::eSEQUENCE_CLICK) {
             f_PlayHit(l_oH);   // each cut, each spell hits at once (16 §3.1, §3.3)
         } else if (l_eType == toms::ePlayType::ePULL_RELEASE && l_oH.m_bOk) {   // the arrow bursts where it hits (20 §4)
-            const float l_fCh = m_oCs.m_oTouch.f_ShotCharge();
-            f_PlayBattleFxAt("bow_explode", l_oH.m_fX, l_oH.m_fY, false, 0, 0.8f + 0.8f * l_fCh);
-            m_oAudio.f_Play(f_FeelFx().value(toms::field::g_pszBow, nlohmann::json::object()).value(toms::field::g_pszExplodeSound, std::string(toms::key::g_pszSfxExplosion)), 1.15f - 0.3f * l_fCh, 0.85f);
+            m_oBView.m_fArrowBurst = 0.8f + 0.8f * m_oCs.m_oTouch.f_ShotCharge();   // (f_ResolveCombo: with the rest of the hit)
         }
     }
     if (!l_bSkillPlay && !toms::f_IsSwipePlay(l_eType) && l_eType != toms::ePlayType::eSEQUENCE_CLICK && m_oCs.m_oTouch.f_Index() > l_iIndexBefore)
@@ -357,6 +359,7 @@ void toms::cBattleSystem::f_PlayAnswerClip() {
     if (!f_BattleRigReady()) return;
     const toms::sComboTier* l_pTier = f_ComboTier();
     const bool l_bHas = l_pTier && m_oBView.m_upPlayerView && !l_pTier->m_strClip.empty() && m_oBView.m_upPlayerView->f_Has(l_pTier->m_strClip);
+    m_oBView.m_iBlowMostMs = f_BlowRules().value(toms::field::g_pszAnswerMs, 100);
     f_SetBattleRigState(toms::state::g_pszAttack, true, l_bHas ? l_pTier->m_strClip : std::string());
 }
 
@@ -373,10 +376,14 @@ bool toms::cBattleSystem::f_FreeHit(const toms::cTouchPlay::sHit& l_oH) {
     const int l_iDmg = f_MetalCap(l_iT, std::max(1, (int)std::lround((float)f_NormalHitDamage(l_iT) * m_oCs.m_oSkill.m_pDef->m_oPlay.m_fHitDamage * m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage)), false);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "free");
     const toms::sComboTier* l_pTier = f_ComboTier();
-    if (l_pTier && !l_pTier->m_strFx.empty()) f_PlayBattleFx(l_pTier->m_strFx, l_iT);
-    else if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(true)) f_PlayBattleFx(l_pFx->m_strHit, l_iT);
-    f_FeelMoment(l_pTier && !l_pTier->m_strFeel.empty() ? l_pTier->m_strFeel : std::string(toms::moment::g_pszHit));
-    f_PopDamage(l_iDmg, l_iT, toms::pop_style::g_pszHit);
+    toms::sHeroBlow l_oB;
+    l_oB.m_iFoe = l_iT;
+    l_oB.m_iDamage = l_iDmg;
+    l_oB.m_strStyle = toms::pop_style::g_pszHit;
+    if (l_pTier && !l_pTier->m_strFx.empty()) l_oB.m_strFx = l_pTier->m_strFx;
+    else if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(true)) l_oB.m_strFx = l_pFx->m_strHit;
+    l_oB.m_strFeel = l_pTier && !l_pTier->m_strFeel.empty() ? l_pTier->m_strFeel : std::string(toms::moment::g_pszHit);
+    f_StartBlow(l_oB, f_ContactMs());   // (its clip was started with the answer)
     f_DamageFoe(l_iT, l_iDmg);
     if (!m_oCs.m_bActive) return true;
     if (!m_oCs.m_vFoes[(size_t)l_iT].f_Down()) return false;
@@ -414,22 +421,26 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     l_iDmg = f_MetalCap(l_iT, std::max(1, l_iDmg), false);   // a metal body: 0 or 1
     m_oCs.m_iPlayDealt += l_iDmg;
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "answer");
+    toms::sHeroBlow l_oB;   // what shows as it touches (docs/gameplay/42 §6.1)
+    l_oB.m_iFoe = l_iT;
+    l_oB.m_iDamage = l_iDmg;
+    l_oB.m_strStyle = l_oH.m_bPerfect ? toms::pop_style::g_pszGreat : toms::pop_style::g_pszHit;
     if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx()) {
         if (m_oCs.m_oTouch.f_Type() == toms::ePlayType::eSEQUENCE_CLICK) f_PlayBattleFxAt(l_pFx->m_strRelease, l_oH.m_fX, l_oH.m_fY, true);   // the spell leaves the circle
         const toms::sComboTier* l_pHitTier = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_ComboTierAt(m_oCs.m_iComboCount + 1);
-        f_PlayBattleFx(l_pHitTier && !l_pHitTier->m_strFx.empty() ? l_pHitTier->m_strFx : l_pFx->m_strHit, l_iT);
+        l_oB.m_strFx = l_pHitTier && !l_pHitTier->m_strFx.empty() ? l_pHitTier->m_strFx : l_pFx->m_strHit;
     }
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     m_oCs.m_iComboCount++;
     {   // the feel grows with the combo too; a perfect answer is at least "great"
         const toms::sComboTier* l_pTier = f_ComboTier();
         const std::string l_strFeel = l_pTier && !l_pTier->m_strFeel.empty() ? l_pTier->m_strFeel : std::string(toms::moment::g_pszHit);
-        f_FeelMoment(l_oH.m_bPerfect && l_strFeel == toms::moment::g_pszHit ? std::string(toms::moment::g_pszGreat) : l_strFeel);
+        l_oB.m_strFeel = l_oH.m_bPerfect && l_strFeel == toms::moment::g_pszHit ? std::string(toms::moment::g_pszGreat) : l_strFeel;
     }
     f_PlayAnswerClip();
-    f_HitSpray(l_iT, l_oH);
+    f_HitSpray(l_oH, l_oB);
     f_ComboWord();
-    f_PopDamage(l_iDmg, l_iT, l_oH.m_bPerfect ? toms::pop_style::g_pszGreat : toms::pop_style::g_pszHit);
+    f_StartBlow(l_oB, f_ContactMs());
     f_DamageFoe(l_iT, l_iDmg);
 }
 

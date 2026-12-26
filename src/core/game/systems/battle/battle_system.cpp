@@ -84,6 +84,12 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     for (size_t l_nI = 1; l_nI < m_oCs.m_vFoes.size(); l_nI++) m_oCs.m_vFoes[l_nI].m_iClockMs = -700 * (int)l_nI;
     m_oCs.m_iTarget = 0;
     m_oCs.m_vEvents.clear();
+    m_oBlows.f_Clear();
+    m_oBossShow.f_Start();
+    m_oCs.m_iPhaseOwner = -1;
+    m_oBView.m_iBlowInMs = m_oBView.m_iBlowMostMs = 0;
+    m_oBView.m_fArrowBurst = 0.0f;
+    m_oBView.m_iBlowsLanded = m_oBView.m_iArrowsLanded = m_oBView.m_iArrowBlows = m_oBView.m_iBlowsOffTime = 0;
     // the cells (docs/gameplay/19 §2.1): only when a monster here has a move with a danger shape
     m_oCs.m_bCellsOn = false;
     m_oCs.m_iCellIntroMs = 0; m_oCs.m_bCellIntroStarted = m_oCs.m_bCellsShown = false; m_oCs.m_iCellsPopMs = 0; m_oCs.m_iCellsIdleMs = 1 << 20;
@@ -208,6 +214,7 @@ void toms::cBattleSystem::f_StartBossIntro(int l_iFoe) {
     // armed: the battle waits (f_CellIntroOn) until its first frame is drawn, then startDelayMs (the owner, 2026-11-14:
     // loading takes time, so the opening starts 0.3 s after the first frame is on screen; f_BattleFrame counts it)
     m_oCs.m_iBossIntroFoe = l_iFoe;
+    m_oBossShow.f_Meet(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId, f_FoeWord(l_iFoe, toms::field::g_pszEntrance));
     m_oCs.m_iBossIntroWaitMs = std::max(0, l_jC.value(toms::field::g_pszStartDelayMs, 300));
     m_oCs.m_iBossIntroFrames = 0;
 }
@@ -215,12 +222,13 @@ void toms::cBattleSystem::f_StartBossIntro(int l_iFoe) {
 void toms::cBattleSystem::f_BeginBossIntro(int l_iFoe) {
     const nlohmann::json l_jC = f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object());
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
-    const int l_iMs = std::max(800, l_jC.value(toms::field::g_pszMs, 3400));
+    const int l_iMs = m_oBossShow.f_IntroMs(std::max(800, l_jC.value(toms::field::g_pszMs, 3400)));
     m_oCs.m_iBossIntroMs = m_oCs.m_iBossIntroMsMax = l_iMs;
     f_BattleEvent(toms::battle_event::g_pszBossIntro, l_iFoe, -1, l_iMs, m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
     f_FoeLook(l_iFoe, l_jC.value(toms::field::g_pszClip, std::string(toms::state::g_pszSpecial)));   // its pose (its own clip, else the shared one)
     f_PlayBattleFx(l_jC.value(toms::field::g_pszFx, std::string("boss_intro")), l_iFoe, l_jC.value(toms::field::g_pszFxAtMs, 0));   // (its own: the rule)
     f_PlayFoeSound(l_iFoe, l_jC.value(toms::field::g_pszSound, std::string(toms::key::g_pszSfxBossIntro)));
+    f_PlayFoeVoice(l_iFoe, toms::foe_voice::g_pszRoar);
     const bool l_bReduced = m_oSettings.m_bReduceEffects;   // the camera: low and close on it, for the whole introduction
     m_oCs.m_fCamZoom = l_bReduced ? 1.0f + (l_jC.value(toms::field::g_pszZoom, 1.7f) - 1.0f) * 0.4f : std::max(1.01f, l_jC.value(toms::field::g_pszZoom, 1.7f));
     m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = l_iMs;
@@ -281,13 +289,15 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
             const int l_iFoe = m_oCs.m_iBossIntroFoe;
             m_oCs.m_iBossIntroFoe = -1;
             // first it comes out of the dark (the owner, 2026-11-23), then its banner (f_BeginBossIntro)
-            const int l_iReveal = std::max(0, f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object()).value(toms::field::g_pszRevealMs, 1400));
+            const int l_iReveal = m_oBossShow.f_RevealMs(std::max(0, f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object()).value(toms::field::g_pszRevealMs, 1400)));
             if (l_iReveal > 0) { m_oCs.m_iRevealMs = m_oCs.m_iRevealMsMax = l_iReveal; m_oCs.m_iRevealFoe = l_iFoe; }
             else f_BeginBossIntro(l_iFoe);
         }
         l_iBdt = 0;
     } else if (m_oCs.m_iRevealMs > 0) {   // a boss coming out of the dark: everything waits; then its banner
+        const int l_iLeft = m_oCs.m_iRevealMs;
         m_oCs.m_iRevealMs = std::max(0, m_oCs.m_iRevealMs - l_iDtMs);
+        f_StepEntrance(m_oCs.m_iRevealFoe, l_iLeft);
         if (m_oCs.m_iRevealMs == 0) {
             const int l_iFoe = m_oCs.m_iRevealFoe;
             m_oCs.m_iRevealFoe = -1;
@@ -301,6 +311,8 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
             m_oCs.m_iIntroOwner = -1;
             if (m_oCs.m_bActive && l_iFoe < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)l_iFoe].f_Down()) f_ResolveEnemyClockFire(l_iFoe);
         }
+        l_iBdt = 0;
+    } else if (f_StepBossPhase()) {   // a boss changes: its short scene, everything waits (battle_system_boss.cpp)
         l_iBdt = 0;
     } else if (f_MomentOn()) {   // a monster attack's beat (docs/gameplay/27 §2): it runs on real time, everything else waits
         f_StepAttackMoment(l_iDtMs);
@@ -320,7 +332,7 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
             f_FeelMoment(toms::moment::g_pszPhase);
         }
         l_iBdt = 0;
-    } else if (m_oBView.m_iBlowInMs > 0 && (m_oCs.m_iHitStopMs > 0 || m_oCs.m_iSlowMs > 0)) {   // a 3D hero's blow is on its way: they start as it lands
+    } else if (m_oBView.m_iBlowInMs > 0 && m_oCs.m_iHitStopMs <= 0 && m_oCs.m_iSlowMs > 0) {   // the last blow is on its way: the slow motion starts as it lands
     } else if (m_oCs.m_iHitStopMs > 0) {
         m_oCs.m_iHitStopMs = std::max(0, m_oCs.m_iHitStopMs - l_iDtMs);
         l_iBdt = 0;
@@ -355,6 +367,7 @@ void toms::cBattleSystem::f_StartWinMoment() {
     const int l_iMs = m_oSettings.m_bReduceEffects ? 0 : (int)std::lround(m_oTuning.m_oFeel.m_iSlowMoMs * std::min(1.0f, m_oTuning.m_oFeel.m_fStrength));
     if (m_oTuning.m_oFeel.m_iEndMaxMs <= 0 || (m_oArena.m_bOn && !f_TutorialStepNow())) { f_FinishCombatWin(); return; }   // (the arena: the next fight at once, as before)
     m_oCs.m_bWinPending = true;
+    f_PlayResultMusic(true);
     m_oCs.m_bEndClipDone = false;
     m_oCs.m_iEndLeftMs = m_oTuning.m_oFeel.m_iEndMaxMs;
     m_oCs.m_iSlowMs = l_iMs;
@@ -366,6 +379,7 @@ void toms::cBattleSystem::f_StartLoseMoment() {
     if (m_oTuning.m_oFeel.m_iEndMaxMs <= 0 || m_oArena.m_bOn) { f_FinishCombatLose(); return; }
     f_StopOwnAttack();
     m_oCs.m_iPlayerHP = 0;   // (the screen shows it during the fall)
+    f_PlayResultMusic(false);
     m_oCs.m_bWinPending = m_oCs.m_bLosePending = true;   // nothing moves on now: the monsters stop too
     m_oCs.m_bEndClipDone = false;
     m_oCs.m_iEndLeftMs = m_oTuning.m_oFeel.m_iEndMaxMs;

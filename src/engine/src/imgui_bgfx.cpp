@@ -37,6 +37,12 @@ bool cImGuiBgfx::f_Init() {
     l_oIo.BackendRendererName = "toms_imgui_bgfx";
     l_oIo.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
 
+    // ImGui's own font, drawn 3 times as big as it is shown at x1 (13 px): the windows' text grows with the screen
+    // (imgui_scale.h), and a 13 px picture stretched to 27 or 58 px was blurred.
+    ImFontConfig l_oFont;
+    l_oFont.SizePixels = 39.0f;
+    l_oIo.Fonts->AddFontDefault(&l_oFont)->Scale = 1.0f / 3.0f;
+
     unsigned char* l_pPixels = nullptr;
     int l_iW = 0, l_iH = 0;
     l_oIo.Fonts->GetTexDataAsRGBA32(&l_pPixels, &l_iW, &l_iH);

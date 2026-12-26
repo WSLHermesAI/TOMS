@@ -1,17 +1,17 @@
 /* saveload.rcss -- Save / Load (saveload.rml), over the player menu. Design space 1024x768. */
 body { z-index: 50; }
 
-#panel { position: absolute; left: 112px; top: 70px; width: 800px; height: 628px; word-break: break-word; }
+#panel { position: absolute; left: 50%; margin-left: -400px; top: 70px; width: 800px; height: 628px; word-break: break-word; }
 #title { position: absolute; left: 30px; top: 22px; font-size: 30px; color: #f9e9b1; }
 #modes { position: absolute; left: 30px; top: 76px; height: 44px; }
 .slot  { display: inline-block; vertical-align: top; }
 .mode {
     display: inline-block; width: 150px; height: 44px; line-height: 44px; margin-right: 10px; text-align: center;
-    font-size: 21px; color: #e9eef9; background-color: #6f7285; border-radius: 22px; cursor: pointer;
+    font-size: 21dp; color: #e9eef9; background-color: #6f7285; border-radius: 22px; cursor: pointer;
 }
 .mode:hover { background-color: #7d8197; }
 .mode.active { background-color: #ead98f; color: #2e3140; }
-#close { position: absolute; right: 24px; top: 20px; width: 110px; height: 44px; line-height: 44px; font-size: 19px; }
+#close { position: absolute; right: 24px; top: 20px; width: 110px; height: 44px; line-height: 44px; font-size: 19dp; }
 
 #cards { position: absolute; left: 30px; right: 30px; top: 140px; }
 .card {
@@ -23,21 +23,21 @@ body { z-index: 50; }
 .card.off { background-color: #5f6273; }
 .card.off .card-title, .card.off .card-line1 { color: #a9adbd; }
 .card-title { font-size: 23px; color: #fff6c2; }
-.card-tag   { margin-left: 14px; padding: 2px 10px; font-size: 15px; color: #2e3140; background-color: #9ff0b4; border-radius: 10px; }
-.card-action { float: right; padding: 4px 16px; font-size: 17px; color: #ffffff; background-color: #b4534f; border-radius: 6px; }   /* Debug: Clear */
-.card-line1 { margin-top: 10px; font-size: 19px; color: #ffffff; }
-.card-line2 { margin-top: 6px; font-size: 16px; color: #cad0e1; }
+.card-tag   { margin-left: 14px; padding: 2px 10px; font-size: 17dp; color: #2e3140; background-color: #9ff0b4; border-radius: 10px; }
+.card-action { float: right; padding: 4px 16px; font-size: 17dp; color: #ffffff; background-color: #b4534f; border-radius: 6px; }   /* Debug: Clear */
+.card-line1 { margin-top: 10px; font-size: 19dp; color: #ffffff; }
+.card-line2 { margin-top: 6px; font-size: 17dp; color: #cad0e1; }
 
-#hint { position: absolute; left: 30px; bottom: 16px; font-size: 15px; color: #cad0e1; }
+#hint { position: absolute; left: 30px; bottom: 16px; font-size: 17dp; color: #cad0e1; }
 
 /* every confirm box in the middle of the window, whatever its size (the owner, 2026-12-03) */
 #confirm  { position: absolute; left: 50%; top: 50%; margin-left: -280px; margin-top: -105px; width: 560px; height: 210px; text-align: center; word-break: break-word; }
 #confirm.with-body { margin-top: -130px; height: 260px; }
 #question { margin-top: 50px; padding: 0 20px; font-size: 26px; color: #f9e9b1; }
 #confirm.with-body #question { margin-top: 34px; }
-#body     { margin-top: 12px; padding: 0 20px; font-size: 18px; color: #cad0e1; }
+#body     { margin-top: 12px; padding: 0 20px; font-size: 18dp; color: #cad0e1; }
 #answers  { position: absolute; left: 0; right: 0; bottom: 26px; }
-.answer   { display: inline-block; width: 160px; height: 52px; line-height: 52px; margin: 0 20px; text-align: center; font-size: 20px; color: #ffffff; }
+.answer   { display: inline-block; width: 160px; height: 52px; line-height: 52px; margin: 0 20px; text-align: center; font-size: 20dp; color: #ffffff; }
 
 /* ---- a phone (body.phone, GameUi): the confirm box about 1.35 times bigger, its answers big enough for a thumb
    (the owner, 2026-12-05). Fits a portrait 768. ---- */
@@ -48,3 +48,21 @@ body.phone #confirm.with-body #question { margin-top: 40px; }
 body.phone #body { font-size: 28px; }
 body.phone #answers { bottom: 34px; }
 body.phone #confirm .answer { width: 230px; height: 76px; line-height: 76px; margin: 0 24px; font-size: 30px; }
+
+/* ---- portrait: 768 wide (docs/gameplay/12), 40 px from each edge. Until 2026-12-26 it kept its landscape place and ran off
+   the right edge. A phone's cards and buttons are bigger, for a thumb. ---- */
+@media (orientation: portrait) {
+    #panel { left: 40px; margin-left: 0; top: 120px; width: 688px; }
+    body.phone #panel { height: 860px; }
+    body.phone #title { font-size: 38px; }
+    body.phone #close { width: 130px; height: 60px; line-height: 60px; font-size: 24px; }
+    body.phone #modes { top: 98px; height: 64px; }
+    body.phone .mode { width: 190px; height: 64px; line-height: 64px; font-size: 27px; border-radius: 32px; }
+    body.phone #cards { top: 190px; }
+    body.phone .card { height: 140px; margin-bottom: 18px; padding: 16px 22px; }
+    body.phone .card-title { font-size: 30px; }
+    body.phone .card-tag { font-size: 20px; }
+    body.phone .card-action { font-size: 24px; padding: 6px 20px; }
+    body.phone .card-line1 { margin-top: 12px; font-size: 25px; }
+    body.phone .card-line2 { margin-top: 8px; font-size: 21px; }
+}

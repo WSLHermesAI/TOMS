@@ -62,6 +62,7 @@ sLooksTable f_LooksFromJson(const nlohmann::json& l_jJ);
 //   flee: true                     it leaves the battle (no reward for it)
 //   anim: "clip", fx: "effect", sound: "id"         shows something
 //   flag: "story_flag"             sets a story flag
+//   phase: { ... }                 a boss's next phase: its banner, light, effects and attack (boss_show.h)
 struct sMonsterEvent {
     std::string m_strOn;
     float m_fValue = 0.0f;

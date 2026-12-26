@@ -14,6 +14,7 @@
 #include "render_iface.h"
 #include "resource_types.h"
 #include "scene_view.h"
+#include "stage.h"
 #include "travel_state.h"
 
 #include <json.hpp>
@@ -48,10 +49,8 @@ const nlohmann::json* toms::cBattleSystem::f_Battle3DStage() const {
 nlohmann::json toms::cBattleSystem::f_Battle3DStageForFloor() const {
     if (m_oGate.m_bOn) return nullptr;
     if (!m_oBView.m_bBattle3DAllowed || m_oSettings.m_iBattle3D == 2) return nullptr;   // (Settings > 3D battle: off)
-    const int l_iFloor = f_BattleFloorNumber();
-    for (const auto& l_jR : m_oTuning.m_jBattleJson.value(toms::field::g_pszStages3d, nlohmann::json::array()))
-        if (l_iFloor >= l_jR.value(toms::field::g_pszFrom, 1) && l_iFloor <= l_jR.value(toms::field::g_pszTo, 9999)) return l_jR;
-    return nullptr;
+    const nlohmann::json* l_pPlace = m_oPlaces.f_Pick(m_oSt.m_strTheme, f_BattleFloorNumber(), std::string());
+    return l_pPlace ? *l_pPlace : nlohmann::json();
 }
 
 toms::sBattle3DCamera toms::cBattleSystem::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const {
@@ -156,6 +155,7 @@ toms::sBattle3DCamera toms::cBattleSystem::f_Battle3DCamera(const glm::vec2& l_v
         const float l_fW = 0.5f + 0.32f * std::sin(l_fT * l_fSpeed * 6.2832f) + 0.18f * std::sin(l_fT * l_fSpeed * 15.1f + 1.3f);
         l_oC.m_fMoon = l_fMin + (1.0f - l_fMin) * glm::clamp(l_fW, 0.0f, 1.0f);
     }
+    l_oC.m_fMoon *= m_oBossShow.f_Look().m_fMoon;   // a boss's second phase: the place darkens
     // a shake: the camera itself, fading out (the 2D one's pixels as centimetres: 8 px ~ 5 cm)
     if (m_oCs.m_iShakeMs > 0 && m_oCs.m_fShakePx > 0.0f) {
         const float l_fS = m_oCs.m_fShakePx * l_jCam.value(toms::field::g_pszShakeScale, 0.006f) * (float)m_oCs.m_iShakeMs / (float)std::max(1, m_oCs.m_iShakeMsMax);
@@ -323,6 +323,14 @@ std::vector<toms::sBattle3DLight> toms::cBattleSystem::f_Battle3DLights() const 
         l_oL.m_fIntensity = l_jF.value(toms::field::g_pszIntensity, 7.0f) * (1.0f + l_fK * l_fWave);
         l_oL.m_fRange = l_jF.value(toms::field::g_pszRange, 7.0f);
         l_oL.m_v3Pos += glm::vec3(0.04f * std::sin(l_fT * 9.0f + l_fP), 0.05f * std::sin(l_fT * 11.0f + l_fP), 0.0f);   // the flame sways: so do its shadows
+        l_vOut.push_back(l_oL);
+    }
+    if (const toms::sPhaseLook& l_oPh = m_oBossShow.f_Look(); l_oPh.m_bOn && glm::length(l_oPh.m_v3Glow) > 0.01f && !m_oCs.m_vFoes.empty() && !m_oCs.m_vFoes[0].f_Down()) {
+        sBattle3DLight l_oL;   // ...and it glows, breathing
+        l_oL.m_v3Pos = f_Battle3DMark(0) + glm::vec3(0.0f, f_Battle3DHeight(0) * 0.5f, 0.9f);
+        l_oL.m_v3Color = l_oPh.m_v3Glow;
+        l_oL.m_fIntensity = 16.0f + 5.0f * std::sin(l_fT * 4.2f);
+        l_oL.m_fRange = 8.0f;
         l_vOut.push_back(l_oL);
     }
     for (const sBattle3DFlash& l_oF : m_oBView.m_vBattle3DFlashes) {

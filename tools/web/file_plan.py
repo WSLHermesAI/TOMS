@@ -276,7 +276,7 @@ class Plan:
             for name in {g.get('look') for g in town.get('ground') or [] if isinstance(g, dict)}:
                 got |= {f for f in self.files if f.startswith('stage3d/looks/%s/' % name)}
             worn = (cast.get('hero') or {}).get((town.get('hero') or {}).get('weapon')) or {}   # his 3D figure when his own weapon has none
-            got |= self.actor_files(actors, [worn.get('walk')] + [r.get('actor') for r in people.get('people') or [] if isinstance(r, dict)])
+            got |= self.actor_files(actors, [worn.get('battle')] + [r.get('actor') for r in people.get('people') or [] if isinstance(r, dict)])
             p['town'] = got
         return {k: self.closure(v) for k, v in p.items()}, keys
 

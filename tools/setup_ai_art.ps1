@@ -49,9 +49,6 @@ $Models = @(
     # the painted HD characters (docs/engine/20_CHARACTER_ART.md: tools/art/make_brawler_art.py, make_hero_poses.py)
     @{ Name = 'Juggernaut XL v9 (painted HD characters)';                  Folder = 'checkpoints'; File = 'Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors'; Size = 7105348188
        Url = 'https://huggingface.co/RunDiffusion/Juggernaut-XL-v9/resolve/main/Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors' },
-    # the 3D character trial (docs/engine/20_CHARACTER_ART.md §4: tools/art/make_hero_3d.py); Tencent Hunyuan community license
-    @{ Name = 'Hunyuan3D-2 shape (3D model from a picture)';               Folder = 'checkpoints'; File = 'hunyuan3d-dit-v2-0.fp16.safetensors'; Size = 4928151562
-       Url = 'https://huggingface.co/tencent/Hunyuan3D-2/resolve/main/hunyuan3d-dit-v2-0/model.fp16.safetensors' },
     # character animation from video (docs/engine/24_VIDEO_TO_SKELETON.md): Wan 2.2 TI2V-5B, text or picture -> video
     @{ Name = 'Wan 2.2 TI2V-5B (video of a character from text or a picture)'; Folder = 'diffusion_models'; File = 'wan2.2_ti2v_5B_fp16.safetensors'; Size = 9999658848
        Url = 'https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors' },

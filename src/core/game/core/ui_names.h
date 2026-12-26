@@ -449,6 +449,7 @@ inline constexpr const char g_pszTitleLabel[]         = "title_label";
 inline constexpr const char g_pszTitleLine[]          = "title_line";
 inline constexpr const char g_pszTitleRow[]           = "title_row";
 inline constexpr const char g_pszToast[]              = "toast";
+inline constexpr const char g_pszToastGood[]          = "toast_good";
 inline constexpr const char g_pszToastText[]          = "toast_text";
 inline constexpr const char g_pszTone[]               = "tone";
 inline constexpr const char g_pszTouch[]              = "touch";

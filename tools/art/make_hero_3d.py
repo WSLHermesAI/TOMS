@@ -15,7 +15,10 @@ Output in Build/art_out/hero_3d/: hero_<seed>_shape.glb (the raw mesh), view_<na
 view_<name>_<seed>.png (the painted views; delete one or pass --repaint to paint again), and hero_<seed>.glb
 (coloured), for Build/windows-release/bin/gltf_viewer.exe. --recolour skips the shape (uses the saved one).
 
-Needs the ComfyUI server at 127.0.0.1:8188 and hunyuan3d-dit-v2-0.fp16.safetensors in its checkpoints folder
+RETIRED 2026-12-26: its model, Hunyuan3D-2, was removed (outdated; its licence leaves out the EU, the UK and South Korea). New 3D models:
+tools/model3d (TRELLIS.2, docs/engine/28_AI_3D_MODELS.md). --recolour still works on the saved shape.
+
+Needed the ComfyUI server at 127.0.0.1:8188 and hunyuan3d-dit-v2-0.fp16.safetensors in its checkpoints folder
 (docs/engine/20_CHARACTER_ART.md §4; tools\\setup_ai_art.cmd).
 """
 import argparse

@@ -582,7 +582,7 @@ void cGame::f_AutoApply(const toms::sAutoCmd& l_oC) {
             l_oE.m_iUpdate = m_iAutoUpdate; l_oE.m_iGameMs = m_iAutoGameMs; l_oE.m_strFloor = m_oSt.m_strId;
             l_oE.m_strKind = toms::rec_event::g_pszItem; l_oE.m_strText = l_oC.m_strItem; l_oE.m_iA = m_oPl.m_iHp;
             f_AutoEmit(l_oE);
-            m_oStory.f_ApplyItem(l_oC.m_strItem);
+            m_oStory.f_UseItem(l_oC.m_strItem);
             m_oBus.f_Publish(toms::sProgressChanged{});
             break;
         }

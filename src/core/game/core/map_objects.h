@@ -214,8 +214,12 @@ class cDoorObject : public cMapObject {
 public:
     using cMapObject::cMapObject;
     bool f_Sorted() const override { return false; }      // the tile layer draws a closed door
+    void f_SetGate(int l_iLength, bool l_bAlongX) { m_iGate = l_iLength; m_bGateAlongX = l_bAlongX; }   // it opens for its whole gate (door_gate.h)
     sMapRect f_Rect(const sMapView& l_oV) const override;
     void f_RenderUnderlay(const sMapView& l_oV) override;
+private:
+    int m_iGate = 1;
+    bool m_bGateAlongX = true;
 };
 
 class cStairsObject : public cMapObject {

@@ -146,7 +146,7 @@ void cRunReplay::f_SeekTo(int l_iUpdate, bool l_bFromState) {
 
 void cRunReplay::f_DrawJumping(float l_fScreenW, float l_fScreenH, float l_fUiScale) const {
     if (!m_bActive || m_iSeekTo < 0) return;
-    const cReplayUiScale l_oScale(l_fUiScale);
+    const cReplayUiScale l_oScale(l_fUiScale / imgui_scale::f_Screen());
     const float l_fS = l_fUiScale;
     const ImVec2 l_v2Size(300.0f * l_fS, 150.0f * l_fS);
     ImGui::SetNextWindowPos(ImVec2((l_fScreenW - l_v2Size.x) * 0.5f, (l_fScreenH - l_v2Size.y) * 0.4f), ImGuiCond_Always);
@@ -176,9 +176,9 @@ void cRunReplay::f_DrawJumping(float l_fScreenW, float l_fScreenH, float l_fUiSc
 
 void cRunReplay::f_Draw(const sReplayBarFrame& l_oF, float l_fScreenW, float l_fScreenH) {
     if (!m_bActive) return;
-    const cReplayUiScale l_oScale(m_fUiScale);   // (its style pushed until the end of f_Draw, after ImGui::End)
+    const cReplayUiScale l_oScale(m_fUiScale / imgui_scale::f_Screen());   // (its style pushed until the end of f_Draw, after ImGui::End)
     const float l_fS = m_fUiScale;
-    const float l_fH = l_oScale.f_WindowHeight(2.0f + (float)(m_vWarnings.size() + (f_Diverged() ? 2 : 0)), (16.0f + 34.0f) * l_fS + ImGui::GetFontSize() * l_fS);
+    const float l_fH = l_oScale.f_WindowHeight(2.0f + (float)(m_vWarnings.size() + (f_Diverged() ? 2 : 0)), (16.0f + 34.0f) * l_fS + ImGui::GetFontSize() * l_oScale.f_Scale());
     ImGui::SetNextWindowPos(ImVec2(0.0f, l_fScreenH - l_fH), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(l_fScreenW, l_fH), ImGuiCond_Always);
     ImGui::SetNextWindowBgAlpha(0.85f);

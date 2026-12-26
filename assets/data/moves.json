@@ -37,5 +37,17 @@
   "thornveil_bramble": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.thornveil_bramble" },
   "hexwhisker_masque": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "near", "text": "battle.intent.hexwhisker_masque" },
   "cragmaul_quake": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.cragmaul_quake" },
-  "hoardmaw_avalanche": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "line", "text": "battle.intent.hoardmaw_avalanche" }
+  "hoardmaw_avalanche": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "line", "text": "battle.intent.hoardmaw_avalanche" },
+  "gearjaw_overheat": { "kind": "strike", "damage": 1.5, "chargeMs": 2400, "shape": "fan", "text": "battle.intent.gearjaw_overheat" },
+  "thornveil_cage": { "kind": "strike", "damage": 1.5, "chargeMs": 2600, "shape": "near", "text": "battle.intent.thornveil_cage" },
+  "hexwhisker_mirror": { "kind": "strike", "damage": 1.5, "chargeMs": 2400, "shape": "fan", "text": "battle.intent.hexwhisker_mirror" },
+  "cragmaul_rockfall": { "kind": "strike", "damage": 1.6, "chargeMs": 2800, "shape": "line", "text": "battle.intent.cragmaul_rockfall" },
+  "hoardmaw_goldrain": { "kind": "strike", "damage": 1.5, "chargeMs": 2500, "shape": "fan", "text": "battle.intent.hoardmaw_goldrain" },
+  "sanctum_judgement": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "line", "text": "battle.intent.sanctum_judgement" },
+  "sanctum_starfall": { "kind": "strike", "damage": 1.6, "chargeMs": 2600, "shape": "fan", "text": "battle.intent.sanctum_starfall" },
+  "vorkath_decree": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "near", "text": "battle.intent.vorkath_decree" },
+  "vorkath_cataclysm": { "kind": "strike", "damage": 1.7, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.vorkath_cataclysm" },
+  "hollow_silence": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "line", "text": "battle.intent.hollow_silence" },
+  "hollow_devour": { "kind": "strike", "damage": 1.6, "chargeMs": 2600, "shape": "near", "text": "battle.intent.hollow_devour" },
+  "hollow_end": { "kind": "strike", "damage": 1.8, "chargeMs": 3000, "shape": "fan", "text": "battle.intent.hollow_end" }
 }

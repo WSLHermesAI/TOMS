@@ -23,7 +23,7 @@ struct sProgressChanged {};
 struct sNotify { std::string m_strText; };
 
 // The short toast, a moment on the screen: what the player just tried cannot be done, and what is missing.
-struct sToast { std::string m_strText; int m_iMs = 1800; };
+struct sToast { std::string m_strText; int m_iMs = 1800; bool m_bGood = false; };   // good: green (an item used), else the red one
 
 // Important news: a dialog the player closes with OK (announce.h), its line under its title ("Received", "Hint", ...);
 // lines with the same title at once join one dialog.

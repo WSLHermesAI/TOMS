@@ -17,6 +17,7 @@
 #include "scene_view.h"
 #include "stage.h"
 #include "stage_node.h"
+#include "walk_camera.h"
 #include "walk_state.h"
 
 #include <json.hpp>
@@ -105,14 +106,26 @@ toms::sWalk3DFog toms::cWalkView3D::f_Walk3DFog(float l_fDtSeconds) {
     l_oF.m_fClear = m_oGameplayDebug.f_Fog().m_fClear;
     l_oF.m_fFade = std::max(m_oGameplayDebug.f_Fog().m_fFade, m_oGameplayDebug.f_Fog().m_fClear);
     l_oF.m_fSeenBright = m_oGameplayDebug.f_Fog().m_fSeenBright;
+    if (const float l_fLift = m_upCamera->f_Glimpse(); l_fLift > 0.0f) {   // a new floor shown whole (docs/gameplay/45): the fog lifted, nothing counted as seen
+        const float l_fMore = l_fLift * (float)(m_oSt.m_iWidth + m_oSt.m_iHeight);
+        l_oF.m_fClear += l_fMore;
+        l_oF.m_fFade += l_fMore * 1.2f;
+    }
     // the look's own colour (its row's "fogColor"), else the fog's
     l_oF.m_v3Color = m_oGameplayDebug.f_Fog().m_v3Color;
     const auto l_itFogColor = m_oS3.m_mapFogColors.find(m_oArt.f_LookOf(m_oSt));
     if (l_itFogColor != m_oS3.m_mapFogColors.end()) l_oF.m_v3Color = l_itFogColor->second;
     l_oF.m_iW = m_oSt.m_iWidth;
     l_oF.m_iH = m_oSt.m_iHeight;
-    l_oF.m_iVersion = m_oWalk.m_iFogSeenVersion;
+    // the player's whole floor (docs/gameplay/45): the ways he has not walked show dimly, in the drawing only (a maze keeps them)
+    const int l_iPeek = m_oSt.m_bSmoothWalls ? 0 : (int)std::lround(m_upCamera->f_Peek() * 16.0f);   // (in steps: a new texture each)
+    l_oF.m_iVersion = m_oWalk.m_iFogSeenVersion * 17 + l_iPeek;
     l_oF.m_pSeen = &l_vSeen;
+    if (l_iPeek > 0) {
+        m_vFogShown = l_vSeen;
+        for (uint8_t& l_u8T : m_vFogShown) l_u8T = std::max(l_u8T, (uint8_t)std::min(255, l_iPeek * 16));
+        l_oF.m_pSeen = &m_vFogShown;
+    }
     return l_oF;
 }
 
@@ -174,6 +187,7 @@ toms::sFpPadScreen toms::cWalkView3D::f_FpPadScreen() const {
 void toms::cWalkView3D::f_FpPadAction(const std::string& l_strAction) {
     if (l_strAction == toms::walk_action::g_pszTurnLeft) f_FpRotate(-1);
     else if (l_strAction == toms::walk_action::g_pszTurnRight) f_FpRotate(1);
+    else if (l_strAction == toms::walk_action::g_pszCamera) m_upCamera->f_Cycle();   // (docs/gameplay/45)
     if (m_oWalk.m_bFirstPerson) m_oFpPad.f_LightAction(f_FpPadScreen(), l_strAction);   // (from above: no buttons on the screen)
 }
 

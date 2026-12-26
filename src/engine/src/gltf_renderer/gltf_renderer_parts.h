@@ -2,6 +2,7 @@
 // files in this folder only.
 #pragma once
 #include "gltf_renderer.h"
+#include "post_pass.h"
 
 #include <bgfx/bgfx.h>
 
@@ -99,7 +100,7 @@ struct cGltfRenderer::sImpl {
     bgfx::VertexLayout m_oLayout, m_oLineLay;
     bgfx::UniformHandle m_oSBase, m_oSMR, m_oSNormal, m_oSOcc, m_oSEmissive, m_oSShadow, m_oSSpecular, m_oSSpecularColor;
     bgfx::UniformHandle m_oUBaseColor, m_oUPbr, m_oUEmissiveCutoff, m_oUTexSet, m_oUTexSet2, m_oUUvTransform, m_oUUvRotation, m_oURim;
-    bgfx::UniformHandle m_oUCamPos, m_oUSky, m_oUGround, m_oUJoints, m_oUMeshFlags, m_oUMatParams, m_oUSpecular;
+    bgfx::UniformHandle m_oUCamPos, m_oUSky, m_oUGround, m_oUJoints, m_oUMeshFlags, m_oUWind, m_oUPush, m_oUMatParams, m_oUSpecular;
     bgfx::UniformHandle m_oULightPos, m_oULightDirs, m_oULightColors, m_oULightSpot, m_oULightCount, m_oUShadowMtx, m_oUShadowRect;
     // The fog (Frame's fog, fs_mesh.sc): its uniforms, the seen map (R8, a tile a texel, a border of never-seen
     // tiles around it) and the kind of what is drawn now (f_DrawSprites' m_iFogKind; 0 for the models).
@@ -131,7 +132,7 @@ struct cGltfRenderer::sImpl {
     bgfx::FrameBufferHandle m_oTargetFb = BGFX_INVALID_HANDLE;
     bgfx::TextureHandle m_oTargetColor = BGFX_INVALID_HANDLE;
     uint32_t m_uTargetW = 0, m_uTargetH = 0;
-    bool m_bTargetSrgb = false;
+    bool m_bTargetSrgb = false, m_bTargetHdr = false;
     int m_iTargetSamples = 0;
     uint32_t m_uDrawW = 0, m_uDrawH = 0;
     bgfx::ProgramHandle m_oCopy = BGFX_INVALID_HANDLE;
@@ -139,7 +140,17 @@ struct cGltfRenderer::sImpl {
     bgfx::VertexLayout m_oCopyLay;
 
     void f_ReleaseTarget();
-    bool f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb, int l_iSamples);
+    bool f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb, int l_iSamples, bool l_bHdr);
+    cPostPass m_oPost;                          // the finishing pass
+    bool m_bHdr = false;                        // this frame goes through it: the shaders write bright light (packHdr)
+    float f_ToneMode() const { return m_bHdr ? -1.0f : m_oFrame.m_bTonemap ? 1.0f : 0.0f; }   // u_groundColor.w
+    float f_ToneMode(bool l_bBlend) const { return m_bHdr && !l_bBlend ? -2.0f : f_ToneMode(); }   // (the opaque: their distance too)
+    bgfx::UniformHandle m_oUSunAreas = BGFX_INVALID_HANDLE;
+    glm::vec4 m_v4SunAreas{1.0f};               // the sun's shadow maps this frame, their texels against the first one's
+    bool f_SrgbInShader() const { return m_oFrame.m_bSrgbOut && !m_bHdr; }                     // u_skyColor.w
+    bgfx::UniformHandle m_oUHaze = BGFX_INVALID_HANDLE, m_oUHazeColor = BGFX_INVALID_HANDLE, m_oUHazeSun = BGFX_INVALID_HANDLE,
+                        m_oUHazeSunColor = BGFX_INVALID_HANDLE;
+    void f_SetHaze(bool l_bNone);               // its uniforms for the next draw
     int m_iTiles = 0;                           // shadow tiles this frame (views base .. base + tiles - 1)
     glm::mat4 m_arrShadowMtx[m_iMaxShadowTiles];
     glm::vec4 m_arrShadowRect[m_iMaxShadowTiles];
@@ -156,6 +167,8 @@ struct cGltfRenderer::sImpl {
         std::vector<sTileJob> m_vJobs;      // a tile of the atlas each
         int m_iGrid = 1, m_iSize = 0, m_iTilePx = 0;
     };
+    // The sun's three areas, near to far: added to l_vJobs. Returns the first one's radius (metres).
+    float f_SunAreas(const glm::vec3& l_v3Dir, const glm::vec3& l_v3Centre, float l_fRadius, int l_iTilePx, std::vector<sTileJob>& l_vJobs);
     sShadowPlan f_SetLights();              // the lights' uniforms, and the shadow tiles they need
     void f_SetShadowViews(const sShadowPlan& l_oPlan);
     int f_SetColourViews(uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uClearRgba);   // the draws it made

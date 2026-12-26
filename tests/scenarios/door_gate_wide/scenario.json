@@ -1,0 +1,23 @@
+{
+  "_comment": "A key door two tiles wide is one gate (door_gate.h; the owner, 2026-12-26): F01's yellow gate at (13,9) and (14,9), the hero above it with one key. Down opens it, down again steps in, right steps onto its other tile, which one key opened too.",
+  "scene": "stage",
+  "stage": "F01",
+  "player": {
+    "x": 13,
+    "y": 8,
+    "keys": {
+      "yellow": 1
+    }
+  },
+  "test": {
+    "frames": 110,
+    "keys": "down@10,down@40,right@70"
+  },
+  "expect": {
+    "walk3d": true,
+    "at": [
+      14,
+      9
+    ]
+  }
+}

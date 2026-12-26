@@ -101,6 +101,9 @@ renderer.draw(*floorGpu, floorPose, floorPlacement, /*castShadows*/ false);
   - hemisphere ambient (sky / ground), and a studio-like reflection with a bright horizon, so
     metals read as metal;
   - an analytic environment BRDF, exposure, and ACES tone mapping.
+- **A finishing pass and haze** (2026-12-26, only where the frame asks for them; today the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md)
+  §9.7): `sFrame::m_oFinish` draws the scene as HDR light, then `cPostPass` adds glow, tone mapping and grading; `m_oHaze` is the
+  haze by distance and height. Since V2 (§9.8 there): contact shading (`m_fShade`) and the sun's shadow in 3 areas (`m_iSunAreas`).
 - **Shadows** (each light can cast; on by default for the key light):
   - **One shadow atlas**, a square depth texture (`Frame::shadowMapSize`, default 4096), split
     into tiles: a directional light takes 1 tile, a spot light 1, a point light 6 (one 90° view per
@@ -168,6 +171,7 @@ default (`src/game/src/title_scene.*`, owned by `GameSession`).
 | left drag / right or middle drag / wheel | orbit / pan / zoom |
 | `Space` `F` `G` `K` `B` `W` `R` `H` | play-pause, frame, grid, skeleton, bounds, wireframe, auto-rotate, panel |
 | `1`..`9` | play only that animation |
+| *Import animations...* (in *Animation*), or open / drop a file that holds only animations | plays another file's animations on the active model, in place of the last imported ones; see below |
 | arrow keys (held) | move the camera left / right / up / down on the screen |
 | `C` | the next of the file's cameras (then back to the free camera) |
 | on a file camera: left drag / wheel / double-click | look around / zoom / look ahead again, still riding its animation |
@@ -186,7 +190,13 @@ default (`src/game/src/title_scene.*`, owned by `GameSession`).
   animation. A double-click (or *look ahead*) looks straight ahead again. Right / middle drag or the
   arrow keys leave for the free camera, from where the file camera was looking.
 - **Animation:** play / pause, speed, a time slider, and a checkbox per animation (several can
-  play together).
+  play together; *one at a time* plays the clicked one alone, from its start).
+  **Animations from another file** (2026-12-26, `gltf_clip_import.h`): the game keeps a fighter's animations apart from its
+  model ([29](29_3D_HERO.md)), so a model file alone stands still.
+  - A model of `assets/media/actors3d` gets its animations by itself: `data/actors3d.json` says which file. The hero has three
+    (sword, staff, bow), so the panel lists them to choose from.
+  - *Import animations...* takes any other file. Bones are matched by name; a file that moves none of the model's bones is refused.
+  - Nothing is written: the model files stay as they are.
 - **Morph targets:** a slider per weight, which overrides the animation for that weight.
 - **Display:** grid, axes, bounds, skeleton, wireframe, background, field of view, and the views
   lit / normals / base colour / metal-rough / UV / shadow (the first shadowed light's term).
@@ -221,7 +231,7 @@ default (`src/game/src/title_scene.*`, owned by `GameSession`).
   and shadow draws.
 
 **Command line** (also used by the tests):
-- `--anim=<index|name|none>`, `--time=<s>` (freezes the animations at that time);
+- `--anim=<index|name|none>`, `--time=<s>` (freezes the animations at that time), `--clips=<file>` (animations from another file);
 - `--frames=<n> --screenshot=<png>`;
 - `--yaw= --pitch= --zoom=`, `--size=WxH`, `--no-ui`, `--debug=<0..5>`;
 - `--camera=<index|name>` (one of the file's cameras) and `--look=<yaw>,<pitch>` (turned in its own frame, degrees), `--light=default|point|spot|all|file`, `--shadows=0|1`, `--ground=0|1`, `--shadow-bias=<x>`;
@@ -286,6 +296,8 @@ gltf_viewer`), but the game's web build does not build it. emsdk is looked for a
   - **Glass and lights:** `KHR_materials_transmission` + volume read; a `KHR_lights_punctual` spot
     (colour, intensity, range, cones) placed by its node.
   - **Errors:** a missing file; a required extension we cannot read.
+- **Unit test `gltf_clip_import_test`:** 18 checks: which clips belong to which model, the bosses' clips on a boss, importing
+  again, and files that do not fit.
 - **Screenshot tests `smoke.gltf_*`:** `gltf_viewer` renders a frozen frame, compared with
   `tests/golden/gltf_*.png`.
   - **Scenes:** skin (linear and cubic), morph (linear and step), instancing, PBR, the normals

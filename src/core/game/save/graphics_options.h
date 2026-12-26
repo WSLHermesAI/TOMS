@@ -11,14 +11,27 @@
 
 namespace toms::gfx {
 
+#if defined(__EMSCRIPTEN__)
+inline constexpr bool g_bWeb = true;     // the browser: some effects start smaller
+#else
+inline constexpr bool g_bWeb = false;
+#endif
+
 enum eOption : int {
     g_iRes3D = 0,     // the 3D view's resolution: its short side (the screen's, 1080, 720, 540)
     g_iLighting,      // full / simple (no normal maps, no reflections)
-    g_iStairLights,   // the stairs' point lights on the walking floor: 3, 1, 0
+    g_iStairLights,   // the point lights of the stairs on the walking floor, of the lamps in the town: 3, 1, 0
     g_iFrameRate,     // the screen's (vsync), 60, 30
     g_iFog,           // smooth / simple (one value a tile)
     g_iShadows,       // the moon's shadows: on / off (phones and the web have none)
     g_iEdges,         // smooth edges: 4, 2 samples a pixel, none (docs/engine/30)
+    g_iHdr,           // bright (HDR) light, finished once for the whole picture: on / off (docs/gameplay/39 §9.3; the town)
+    g_iGlow,          // the glow round bright things: full, half, none (needs the bright light)
+    g_iHaze,          // the air's haze far away: on / off
+    g_iShade,         // the contact shading where things meet: on / off (needs the bright light)
+    g_iSunShadows,    // the sun's shadows: sharp (three areas) / simple (one); needs the shadows (none on phones and the web)
+    g_iGrass,         // the meadow's grass: thick, thin, few, none (docs/gameplay/39 §9.9; the town)
+    g_iTextSize,      // the UI's text: normal, large, extra large (docs/gameplay/12 §4.3)
     g_iCount
 };
 
@@ -27,20 +40,23 @@ inline constexpr int g_arrStairLights[3] = {3, 1, 0};
 inline constexpr int g_arrFrameRate[3] = {0, 60, 30};        // 0: as fast as the screen shows (vsync)
 
 inline constexpr int g_arrEdges[3] = {4, 2, 0};
+inline constexpr float g_arrGrass[4] = {1.0f, 0.45f, 0.2f, 0.0f};   // of the meadow's tufts
+inline constexpr float g_arrTextScale[3] = {1.0f, 1.15f, 1.3f};   // x the .rcss files' dp
 
 inline int f_ChoiceCount(int l_iOption) {
     switch (l_iOption) {
-        case g_iRes3D: return 4;
+        case g_iRes3D: case g_iGrass: return 4;
         case g_iStairLights: return 3;
         case g_iFrameRate: return 3;
         case g_iEdges: return 3;
-        case g_iLighting: case g_iFog: case g_iShadows: return 2;   // 0 full / smooth / on, 1 simple / simple / off
+        case g_iTextSize: case g_iGlow: return 3;
+        case g_iLighting: case g_iFog: case g_iShadows: case g_iHdr: case g_iHaze: case g_iShade: case g_iSunShadows: return 2;   // 0 full / smooth / on, 1 simple / off
         default: return 1;
     }
 }
 
 // The device's default choice. A phone: 720p 3D, simple lighting, one stair light, simple fog (no shadows anyway).
-inline int f_DefaultChoice(int l_iOption, bool l_bPhone) {
+inline int f_DefaultChoice(int l_iOption, bool l_bPhone, bool l_bWeb = g_bWeb) {
     switch (l_iOption) {
         case g_iRes3D: return l_bPhone ? 2 : 0;
         case g_iLighting: return l_bPhone ? 1 : 0;
@@ -49,13 +65,27 @@ inline int f_DefaultChoice(int l_iOption, bool l_bPhone) {
         case g_iFog: return l_bPhone ? 1 : 0;
         case g_iShadows: return 0;
         case g_iEdges: return l_bPhone ? 1 : 0;
+        case g_iHdr: return l_bPhone ? 1 : 0;                  // (not measured on a phone yet: off there)
+        case g_iGlow: return l_bPhone ? 2 : l_bWeb ? 1 : 0;
+        case g_iHaze: return 0;
+        case g_iShade: return l_bPhone || l_bWeb ? 1 : 0;      // (docs/gameplay/39 §9.3: the web may switch it on)
+        case g_iSunShadows: return l_bPhone || l_bWeb ? 1 : 0;
+        case g_iGrass: return l_bPhone ? 2 : l_bWeb ? 1 : 0;
+        case g_iTextSize: return l_bPhone ? 2 : 0;   // (a small window too: f_DefaultText)
         default: return 0;
     }
 }
 
+// The text's default also follows the picture's size: the UI is laid out 768 high, so under that its letters have fewer
+// pixels than they were made for (a 1280 x 720 window) and are drawn larger.
+inline int f_DefaultText(bool l_bPhone, int l_iScreenShort) { return l_bPhone ? 2 : l_iScreenShort < 768 ? 1 : 0; }
+inline float f_TextScale(int l_iChosen, bool l_bPhone, int l_iScreenShort) {
+    return g_arrTextScale[l_iChosen >= 0 && l_iChosen < 3 ? l_iChosen : f_DefaultText(l_bPhone, l_iScreenShort)];
+}
+
 // The choice in use: the chosen one, or the device's (-1 or out of range).
-inline int f_Choice(int l_iOption, int l_iChosen, bool l_bPhone) {
-    return l_iChosen >= 0 && l_iChosen < f_ChoiceCount(l_iOption) ? l_iChosen : f_DefaultChoice(l_iOption, l_bPhone);
+inline int f_Choice(int l_iOption, int l_iChosen, bool l_bPhone, bool l_bWeb = g_bWeb) {
+    return l_iChosen >= 0 && l_iChosen < f_ChoiceCount(l_iOption) ? l_iChosen : f_DefaultChoice(l_iOption, l_bPhone, l_bWeb);
 }
 
 // Activating a row: the next choice, round through "auto": auto -> the first -> ... -> the last -> auto.
@@ -73,10 +103,16 @@ struct sResolved {
     bool m_bSimpleFog = false;
     bool m_bShadows = true;
     int m_iEdgeSamples = 4;      // 0: none
+    bool m_bHdr = true;
+    int m_iGlow = 2;             // 2 full, 1 half, 0 none
+    bool m_bHaze = true;
+    bool m_bShade = true;        // the contact shading
+    bool m_bSunAreas = true;     // the sun's shadow in three areas
+    float m_fGrass = 1.0f;       // how much of the meadow
 };
 
-inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone) {
-    auto l_fnC = [&](int l_iO) { return f_Choice(l_iO, l_pChosen ? l_pChosen[l_iO] : -1, l_bPhone); };
+inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone, bool l_bWeb = g_bWeb) {
+    auto l_fnC = [&](int l_iO) { return f_Choice(l_iO, l_pChosen ? l_pChosen[l_iO] : -1, l_bPhone, l_bWeb); };
     sResolved l_oR;
     l_oR.m_iRes3DShort = g_arrRes3D[l_fnC(g_iRes3D)];
     l_oR.m_bSimpleLight = l_fnC(g_iLighting) == 1;
@@ -85,6 +121,12 @@ inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone) {
     l_oR.m_bSimpleFog = l_fnC(g_iFog) == 1;
     l_oR.m_bShadows = l_fnC(g_iShadows) == 0;
     l_oR.m_iEdgeSamples = g_arrEdges[l_fnC(g_iEdges)];
+    l_oR.m_bHdr = l_fnC(g_iHdr) == 0;
+    l_oR.m_iGlow = l_oR.m_bHdr ? 2 - l_fnC(g_iGlow) : 0;
+    l_oR.m_bHaze = l_fnC(g_iHaze) == 0;
+    l_oR.m_bShade = l_oR.m_bHdr && l_fnC(g_iShade) == 0;
+    l_oR.m_bSunAreas = l_oR.m_bShadows && l_fnC(g_iSunShadows) == 0;
+    l_oR.m_fGrass = g_arrGrass[l_fnC(g_iGrass)];
     return l_oR;
 }
 

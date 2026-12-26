@@ -31,6 +31,8 @@
 
 namespace toms {
 
+inline constexpr int g_iBeatStartMs = 120;   // a hit that comes before its clip could start (a quick dodge): the clip starts this long before its blow
+
 // The beat now
 struct sAttackMomentState {
     int m_iFoe = -1;                           // -1: none

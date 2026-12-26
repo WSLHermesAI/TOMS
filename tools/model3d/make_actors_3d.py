@@ -24,6 +24,7 @@ from pathlib import Path
 from threading import Lock
 
 from lighten import blender
+from make_metal import LOOKS
 from match_colours import match
 from monster_designs import CONCEPTS as PAINTED, DESIGNS
 
@@ -36,13 +37,13 @@ HERO_BONES = {'hips': 'bone_0', 'spine': ['bone_1', 'bone_2', 'bone_3'], 'neck':
               'leg_l': ['bone_20', 'bone_21', 'bone_22'], 'leg_r': ['bone_24', 'bone_25', 'bone_26']}
 ACTORS = {
     'hero': {
-        'model': str(MODELS / 'hero_boy_14000_rigged.glb'),
+        'model': str(MODELS / 'hero_v2_rigged.glb'),   # (the others keep hero_boy: their clips are made for its skeleton)
         'poses': 'hero_poses',
-        # the battle's camera is near: every triangle. The stage's is far above him: fewer, and a bigger head
-        'models': {'hero_battle': None, 'hero_walk': {'triangles': 4000, 'texture': 1024, 'head': 1.22}},
+        # the battle's and the town's cameras are near: every triangle. The stage's is far above him: fewer, and a bigger head
+        'models': {'hero_battle': None, 'hero_walk': {'triangles': 10000, 'texture': 1024, 'head': 1.22}},
         'clips': 'hero_%s_clips',
         'bones': HERO_BONES,
-        'fist': [0.297, -0.047, 0.540],   # the middle of the left fist at rest
+        'fist': [0.293, -0.070, 0.546],   # the middle of the left fist at rest
         'sockets': {'aim': ['bone_3', [0, -0.08, 0.62]], 'head_top': ['bone_5', [0, 0, 0.98]]},
         'splay': 14,                      # how far the feet point outward in the picture
         # tip: the model's direction to the weapon's upper end; side: its wide side, or the bow's string side
@@ -192,6 +193,9 @@ def main():
             if code:
                 failed = True
                 print(name, 'FAILED', text[-3000:])
+    dressed = [n for n in (prefix + name for name in names for prefix in ('', 'boss_', 'mon_')) if n in LOOKS and (OUT / (n + '.glb')).is_file()]
+    if dressed and not failed:   # its metal, roughness and glow again: the .glb was written anew
+        failed = subprocess.run([sys.executable, str(Path(__file__).with_name('make_metal.py')), *dressed]).returncode != 0
     sys.exit(1 if failed else 0)
 
 

@@ -275,9 +275,19 @@ Next for the town: the steps of §9.5, on the owner's word.
 
 ## 9. The modern town: AAA rendering, buildings to upgrade (plan, 2026-12-25)
 
-**Status: a plan, nothing of it is built.** The owner wants the town to look like a modern game: **the rendering is meant, not
+**Status: V1, V2 and V3 are built (2026-12-26, §9.7–§9.9); V4 waits until the owner has judged V3. The rest is a plan.** The owner wants the town to look like a modern game: **the rendering is meant, not
 another style of town.** The castle with cyberpunk technology (Q242) stays. The answers are in §9.6, the open points in
 [13](../project/13_OPEN_DECISIONS.md) §2b.
+
+**Every step is made for the PC and the web together (the owner, 2026-12-26):**
+
+- A step is finished when it runs in the Windows version **and** in the web version. The web version is built and tried each
+  time; it is published only when the owner asks.
+- Every effect can be changed by the player in **Settings > Graphics**, the game's own screen, never only in a debug window
+  (ImGui). Its row comes in the same step as the effect, with "Auto" choosing by device (§9.3).
+- The rows read well on every screen ([12](12_UI_LAYOUT.md) §4.3).
+- The base is there: the town already runs on the web and downloads its files (6.8 MB) the first time it is opened
+  ([engine/26](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md) §4.7), and Settings > Graphics is the same on both.
 
 ### 9.1 Why today's town looks old
 
@@ -324,7 +334,7 @@ The renderer and the content must both change: effects over 12 equal houses on f
   measure on, so the limit there is about 6 ms of its time a frame.
 - **One renderer, switched on by scene:** each effect is a field of the stage's data, and only the town has it at first. Battles
   and floors keep today's picture, pixel for pixel, until the owner likes the town. Then they follow.
-- **Settings > Graphics** gets the effects as rows, each with Auto by device ([engine/27](../engine/27_GRAPHICS_OPTIONS.md)).
+- **Settings > Graphics** gets each effect as a row in the step that builds it, with Auto by device ([engine/27](../engine/27_GRAPHICS_OPTIONS.md)).
 - **Not planned:** ray tracing, light bouncing in real time, a moving sun. They cost most and show least in this fixed light.
 
 ### 9.4 What the player does: build and upgrade
@@ -362,13 +372,13 @@ over them. Upright, the menu is below. Closing it glides back. No rooms inside, 
 
 | Step | What | The owner sees |
 |---|---|---|
-| **V1** | rows 1, 2 and 5 of §9.3 (haze only) and the late-afternoon light, on today's town | the same view before and after |
-| **V2** | rows 3 and 4 | the same |
-| **V3** | **one finished corner:** the smith and two different houses, ground, grass, lamps, the hero | **judge the look: go on or change** |
+| **V1** | **Built 2026-12-26 (§9.7).** Rows 1, 2 and 5 of §9.3 (haze only) and the late-afternoon light, on today's town | the same view before and after |
+| **V2** | **Built 2026-12-26 (§9.8).** Rows 3 and 4 | the same |
+| **V3** | **Built 2026-12-26 (§9.9).** **One finished corner:** the smith and two different houses, ground, grass, lamps, the hero | **judge the look: go on or change** |
 | **V4** | the compact town with all buildings, trees and hills; everybody in 3D (Q258) | the new town |
 | **T2** | the values, upgrades with their price and bonus, the moment of growth | a building upgraded after a climb |
 | **T3** | the camera moving in at each place, the free plots | the finished loop |
-| **V5** | settings by device; tried on the web and a phone when the owner asks | the same town on each device |
+| **V5** | tried on a phone, the Auto choices of each device adjusted by what was measured | the same town on each device |
 | **V6** | the same rendering in battles, then on the floors | before and after |
 
 - V1 and V2 need no new art, so they show early how much the renderer alone gives.
@@ -400,3 +410,111 @@ over them. Upright, the menu is below. Closing it glides back. No rooms inside, 
 | **Q282** Which light? | always late afternoon |
 
 Still open: the price of an upgrade (Q283), the bonuses (Q284), what is built first (Q285).
+
+### 9.7 V1 as built (2026-12-26)
+
+![left: before, right: V1, on Windows](town/v1_before_after.jpg)
+
+The same models, the same camera. What changed:
+
+- **Light:** a low, warm sun with long shadows, and a painted late-afternoon sky (`town/sky_afternoon.jpg`, made by
+  `tools/town/make_sky.py`, which puts its sun where `town.json` puts the light).
+- **One finishing pass:** the scene is drawn as HDR light; glow, tint, contrast, saturation and darker corners are applied to
+  the whole picture at the end (`cPostPass`, `src/engine/src/gltf_renderer/post_pass.h`; shader `fs_finish.sc`).
+- **Glow:** light above a threshold spreads softly, in 6 sizes (half: 5).
+- **Haze:** thicker with distance, thinner with height, golden towards the sun.
+- **The data:** `town.json` stage `"finish"` and `"haze"`; its `_doc` explains each field. A stage without them is drawn as before,
+  so floors keep their picture (battles have it since 2026-12-26: [42](42_MODERN_BATTLE.md) §3.1).
+
+**In Settings > Graphics** ([engine/27](../engine/27_GRAPHICS_OPTIONS.md) §1), Auto means:
+
+| Row | Windows | Web on a PC | Phone |
+|---|---|---|---|
+| Film light (HDR) | on | on | off |
+| Glow | full | half | off |
+| Distant haze | on | on | on |
+
+**Measured** at 1920 × 1080 on the RTX 4070, whole town and behind the hero: 0.66 and 0.72 ms of the graphics card a frame with
+all three, 0.60 and 0.55 ms without. **No real phone has been tried yet** (V5).
+
+**Checked:** Direct3D 11 and 12 and Vulkan give the same picture, OpenGL nearly the same. The web version draws it with WebGPU at
+60 pictures a second in a PC browser, also at a phone's screen size.
+
+**A fault found on the way and fixed:** with the web's "small files" download, the ground of the town was white. The model reader
+opened a ground picture by its own name and missed the small copy ([engine/32](../engine/32_SMALLER_DOWNLOADS.md)).
+
+**Still visible, for the next steps:** the empty horizon and the equal houses (V3, V4) (the coarse shadow edges are gone since V2).
+
+### 9.8 V2 as built (2026-12-26)
+
+![left: V1, right: V2 with the new hero, on Windows](town/v2_before_after.jpg)
+
+- **Contact shading** (ambient occlusion): soft shade where things meet, for example under the battlements, round the castle door and
+  where a stone lies on the grass. It is computed at half size from the distances the scene leaves in its picture (`fs_shade.sc`,
+  smoothed by `fs_shade_blur.sc`). Bright, sunlit places get less of it.
+- **Sharper sun shadows:** the view is cut into 3 areas, near to far, and each gets its own shadow picture. The hero's bow
+  can now be seen in his shadow, and the edges are soft.
+- **Flat ground no longer throws a shadow.** The paths lie a little above the grass, so sharp shadows drew a black line along them.
+- **The data:** `town.json` stage `"finish"` `contactShade` and `shadeReach`, and `"shadowAreas": 3`. A stage without them is drawn
+  as before; battles do not use them yet.
+- **The new hero** ([engine/29](../engine/29_3D_HERO.md) §3) walks the town with the battle's model.
+
+**In Settings > Graphics,** Auto means:
+
+| Row | Windows | Web on a PC | Phone |
+|---|---|---|---|
+| Contact shading | on | off, can be switched on | off |
+| Sun shadows | sharp | no effect: the web has no sun shadows, only the soft disc | no effect |
+
+**Measured** at 1920 × 1080 on the RTX 4070, graphics card time a frame:
+
+| View | V2 | without contact shading | without sharp shadows | without both |
+|---|---|---|---|---|
+| Behind the hero | 1.27 ms | 1.06 ms | 1.01 ms | 0.79 ms |
+| Whole town | 0.93 ms | 0.79 ms | 0.79 ms | 0.78 ms |
+
+**Checked:** each switch alone; Direct3D 11 and 12 and Vulkan give the same picture, OpenGL nearly the same. The web version runs at 60
+pictures a second in Chrome on the same PC, with contact shading on and off. **No real phone has been tried yet** (V5).
+
+**A fault found on the way and fixed:** with Lighting on "simple" (phones), models with metal parts were drawn as if all of them
+were metal, so the hero and some bosses were nearly black.
+
+### 9.9 V3 as built (2026-12-26)
+
+![left: V2, right: V3, on Windows](town/v3_before_after.jpg)
+
+![the finished corner: the smith, the meadow, against the sun](town/v3_corner.jpg)
+
+- **Three new buildings,** made as in [engine/28](../engine/28_AI_3D_MODELS.md) from new paintings: an open smithy with a fire, a narrow
+  timbered house with a round tower, a thatched cottage. Each has 24,000 triangles with 2048 pictures on Windows, and 7,000 with 1024
+  ones for the web and phones (`web_parts.json` "instead"). Their windows, fire and magic lines glow (`tools/town/make_buildings.py`).
+  **The smithy stands once the blacksmith is rescued;** until then its ruin does, as before.
+- **One ground instead of flat squares:** grass, earth and paving go over into each other with soft, uneven edges, with small bumps, and
+  low hills far out (`ground_mesh.h`; `town.json` `"terrain"` and `"ground"`). It covers the whole town. The pictures are made by
+  `tools/town/make_ground.py`.
+- **A meadow in the wind:** tufts and flowers where no road or building is, up to 26 m from the camera. They bend away from the hero
+  (`grass_field.h`, `mesh_common.sh`; the kit: `tools/town/make_pieces.py`).
+- **Four street lamps** and the smith's fire light what is near them. Only the nearest are real lights; all of them glow.
+- **Moved for the corner:** the road to the tower now passes west of the smith, the library is 2.3 m further east, and the cottage
+  stands in the place of the east house.
+
+**In Settings > Graphics,** Auto means:
+
+| Row | Windows | Web on a PC | Phone |
+|---|---|---|---|
+| Grass (new) | thick | thin | few |
+| Stair and lamp lights | 3 | 3 | 1 |
+
+**Measured** at 1920 × 1080 on the RTX 4070, graphics card time a frame, the hero in the meadow:
+
+| Grass | thick | thin | few | none |
+|---|---|---|---|---|
+| Time | 1.75 ms | 1.45 ms | 1.36 ms | 1.32 ms |
+
+**On the web** the new files add about 1.9 MB to the town's download at high quality and 0.9 MB at small.
+
+**Checked:** Direct3D 11 and 12, Vulkan and OpenGL; a phone's settings on the PC; the town at its smallest and largest; a tower floor and
+a battle look right. The web version runs at 60 pictures a second in Chrome on the same PC, at PC size and at phone size with
+the small download. **No real phone has been tried yet** (V5).
+
+**Still visible, for V4:** the other houses, the castle, the tower and the dark ferns are the old ones; no trees; a bare horizon.

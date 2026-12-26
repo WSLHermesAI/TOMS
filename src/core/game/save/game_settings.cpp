@@ -8,7 +8,9 @@ namespace {
 // Settings > Graphics: each option's name under "graphics", in toms::gfx::Option's order.
 constexpr const char* g_arrGfxKeys[toms::gfx::g_iCount] = {
     toms::field::g_pszRes3d, toms::field::g_pszLighting, toms::field::g_pszStairLights,
-    toms::field::g_pszFrameRate, toms::field::g_pszFog, toms::field::g_pszShadows, toms::field::g_pszSmoothEdges};
+    toms::field::g_pszFrameRate, toms::field::g_pszFog, toms::field::g_pszShadows, toms::field::g_pszSmoothEdges,
+    toms::field::g_pszHdrLight, toms::field::g_pszGlow, toms::field::g_pszHaze,
+    toms::field::g_pszContactShade, toms::field::g_pszSunShadows, toms::field::g_pszGrass, toms::field::g_pszTextSize};
 }  // namespace
 
 const char* f_GfxKey(int l_iOption) { return l_iOption >= 0 && l_iOption < toms::gfx::g_iCount ? g_arrGfxKeys[l_iOption] : ""; }
@@ -26,6 +28,7 @@ nlohmann::json f_ToJson(const sGameSettings& l_oS) {
     l_jJ[toms::field::g_pszBattle3d] = l_oS.m_iBattle3D;
     l_jJ[toms::field::g_pszBattleSpeed] = l_oS.m_fBattleSpeed;
     l_jJ[toms::field::g_pszViewScale] = l_oS.m_fViewScale;
+    l_jJ[toms::field::g_pszCameraLevel] = l_oS.m_iCameraLevel;
     l_jJ[toms::field::g_pszBowTutorialDone] = l_oS.m_bBowTutorialDone;
     l_jJ[toms::field::g_pszDownloadQuality] = l_oS.m_strDownloadQuality;
     if (l_oS.m_jGameplayDebug.is_object() && !l_oS.m_jGameplayDebug.empty()) l_jJ[toms::field::g_pszGameplayDebug] = l_oS.m_jGameplayDebug;
@@ -59,6 +62,7 @@ sGameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     l_oS.m_fBattleSpeed = l_fSpeed >= 0.25f && l_fSpeed <= 3.0f ? l_fSpeed : 1.0f;
     const float l_fView = l_jJ.value(toms::field::g_pszViewScale, 1.5f);
     l_oS.m_fViewScale = l_fView >= 0.5f && l_fView <= 4.0f ? l_fView : 1.5f;
+    l_oS.m_iCameraLevel = std::clamp(l_jJ.value(toms::field::g_pszCameraLevel, -1), -1, 3);
     l_oS.m_bBowTutorialDone = l_jJ.value(toms::field::g_pszBowTutorialDone, false);
     l_oS.m_strDownloadQuality = l_jJ.value(toms::field::g_pszDownloadQuality, std::string(l_oS.m_strDownloadQuality));
     const nlohmann::json l_jGd = l_jJ.value(toms::field::g_pszGameplayDebug, nlohmann::json::object());

@@ -6,8 +6,8 @@ body { z-index: 50; }
 
 .box { position: absolute; background-color: #616f8af7; border-radius: 6px; }
 .question { position: absolute; left: 30px; right: 30px; top: 28px; font-size: 26px; color: #fff9ca; }
-.body     { position: absolute; left: 30px; right: 30px; top: 76px; font-size: 18px; color: #ffffff; }
-.btn      { height: 40px; line-height: 40px; font-size: 18px; }
+.body     { position: absolute; left: 30px; right: 30px; top: 76px; font-size: 18dp; color: #ffffff; }
+.btn      { height: 40px; line-height: 40px; font-size: 18dp; }
 
 /* every confirm box in the middle of the window, whatever its size (the owner, 2026-12-03) */
 #stairs { left: 50%; top: 50%; margin-left: -190px; margin-top: -80px; width: 380px; height: 160px; }

@@ -144,7 +144,7 @@ void toms::cGameUi::f_RunItemAction(const sItemCell& l_oC, eItemAction l_eA) {
             if (l_itIt == m_oPl.m_vInv.rend()) return;
             m_oPl.m_vInv.erase(std::next(l_itIt).base());
             const std::string l_strStage = m_strCurStage;
-            m_oStory.f_ApplyItem(l_oC.m_strId);
+            m_oStory.f_UseItem(l_oC.m_strId);
             m_oBus.f_Publish(toms::sProgressChanged{});
             if (m_strCurStage != l_strStage) f_ClosePlayerMenu();   // a scroll took the player to another floor
             break;

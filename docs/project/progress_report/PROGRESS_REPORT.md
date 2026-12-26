@@ -15,14 +15,23 @@
 
 ## ▶ Next Step
 
+**Camera levels, mini map icons, four reported faults fixed, the modern town's first corner, a new 3D hero** (2026-12-26; [DAILY_2026-12-26.md](DAILY_2026-12-26.md)):
+- **Camera** (docs/gameplay/45): close, normal, far, whole floor or automatic; a new floor is shown whole first. The mini map has an icon for each kind of thing, also in the fog; stairs have a sign and a light.
+- **Fixed:** a gate of two tiles takes one key and opens whole; web sound stops when the page is hidden or loses focus; Save/Load fits an upright phone; a used item shows the new value.
+- **Built by other sessions, not judged by the owner:** the modern battle (docs/gameplay/42 §0; haze, some effects, the quick skill and the finishing strike are not built).
+- **Modern town** (docs/gameplay/39 §9.7–9.9): V1 light, V2 shade and sharp shadows, V3 one finished corner (three buildings, blended ground, a meadow in the wind, lamps). V4, the rest of the town, waits for the owner's yes to V3's look. The hero has a new model (docs/engine/29 §3).
+- **Music** (docs/engine/22 §8): all made again with two new models the owner chose, ACE-Step 1.5 XL SFT (places) and Stable Audio 3 Medium (bosses); the fights at 132–156 beats a minute, with drums. What each AI model is for: [DAILY_2026-12-26.md](DAILY_2026-12-26.md).
+- **Built:** ComfyLive's Curves tab, volume and speed curves on a finished track, a row for each instrument (Q303: good enough), and its notes to drag; made faster the same day (a changed note is heard in 0.4 s, 2.1 s before). **Planned:** a richer sound by AI, and song mode ([plan](../../../AIGamestyle/Doc/Music_Curve_Editor_Plan.md)).
+- Windows, changed-only: 101 of 101 passed (of 533) for the camera and the faults; for V3 0 of 534 ran, as the 449 selected are switched off. **Committed and pushed 2026-12-26, not online** (ComfyLive's changes are committed in AIGamestyle): web version 42 (`eddbe70`) is the live page.
+- **Next:** the owner looks at the town's corner, the camera and the modern battle, listens to the fast battle music, and decides on a new web version, which would contain all of it.
+
 **All monsters in 3D, a smaller web download** (2026-12-25; [DAILY_2026-12-25.md](DAILY_2026-12-25.md)):
 - **Monsters:** 117 of 117 fight in 3D: 77 low-poly models for 79 common ones (docs/engine/31), the Thicketoad and 37 bosses with many triangles.
 - **Web download** (docs/engine/32): 37.5 MB in version 41, now 32.4 MB in high quality or 20.7 MB as small files. The player chooses before the first download and
   can change it in Settings. The program is built for size: 2.67 MB over the network, 3.33 MB before.
 - **The 3D town is on the web** since version 41, downloaded when it is opened (docs/engine/26 §4.7).
 - **Balance** (docs/gameplay/34 §2.3): the normal monsters above F20 have double HP, the vampire bat not. 36 of 42 auto-play climbs reach the end.
-- **Not online yet:** version 41 is the live page. Not tried on a real phone.
-- **Next:** publish version 42 on the owner's word.
+- **Online** since 2026-12-25 17:32 as web version 42 (`eddbe70`). Not tried on a real phone.
 
 **One file an event, the 3D town plan, 3D models from a picture, the first fight in 3D** (2026-12-23 and 24; [DAILY_2026-12-23.md](DAILY_2026-12-23.md), [DAILY_2026-12-24.md](DAILY_2026-12-24.md)):
 - **Events:** each is its own file; 89 dead or old-story events removed, 125 left; a Story flow tab and a category list in the event editor.

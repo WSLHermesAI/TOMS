@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_music.py -- makes a piece of game music with ACE-Step 1.5 in the local ComfyUI (docs/engine/22_AUDIO_GENERATION.md).
+"""make_music.py -- makes a piece of game music with an AI model in the local ComfyUI (docs/engine/22_AUDIO_GENERATION.md).
 
     python tools/audio/make_music.py --name forest_battle --seconds 30 --bpm 140 --key "A minor" ^
         --tags "fantasy RPG battle music, instrumental, taiko drums, fast strings, wooden flute, energetic"
@@ -9,7 +9,8 @@ By default the end is crossfaded into the start, so the track loops; --no-loop k
 Change --seed for another take of the same words. Runs entirely on this PC.
 
 It starts the ComfyUI of AIGamestyle/_comfyui if nothing answers at 127.0.0.1:8188, and stops it again afterwards.
-Needs AIGamestyle/_comfyui/ComfyUI/models/checkpoints/ace_step_1.5_turbo_aio.safetensors.
+--model: xl-sft (ACE-Step 1.5 XL SFT, the default: 50 steps, slower, better), stable3 (Stable Audio 3 Medium: instrumental only, up to
+6 minutes; --bpm and --key are written into its words) or turbo (the first ACE-Step 1.5). Their files: MODELS below.
 """
 import argparse
 import json
@@ -28,7 +29,13 @@ import ogg
 ROOT = Path(__file__).resolve().parents[2]
 COMFY = ROOT / 'AIGamestyle' / '_comfyui' / 'ComfyUI'
 VENV_PY = COMFY / '.venv' / 'Scripts' / 'python.exe'
-CHECKPOINT = 'ace_step_1.5_turbo_aio.safetensors'
+MODELS = {   # each file: the folder of ComfyUI's models it is in, its name
+    'xl-sft': [('diffusion_models', 'acestep_v1.5_xl_sft_bf16.safetensors'), ('text_encoders', 'qwen_0.6b_ace15.safetensors'),
+               ('text_encoders', 'qwen_1.7b_ace15.safetensors'), ('vae', 'ace_1.5_vae.safetensors')],
+    'stable3': [('checkpoints', 'stable_audio_3_medium.safetensors'), ('text_encoders', 't5gemma_b_b_ul2.safetensors')],
+    'turbo': [('checkpoints', 'ace_step_1.5_turbo_aio.safetensors')],
+}
+SAVE_DB = -9   # the model's sound can go over full scale, and a FLAC cuts that flat (a harsh sound): it is saved this much quieter
 SERVER = 'http://127.0.0.1:8188'
 OUT = ROOT / 'Build' / 'art_out' / 'audio' / 'music'
 LOOP_FADE_S = 1.5
@@ -60,23 +67,58 @@ def start_server():
     sys.exit('ComfyUI did not answer in 4 minutes: see Build/art_out/audio/comfyui.log')
 
 
-def graph(args, seed, seconds):
-    """The official "ACE-Step 1.5" workflow (Comfy-Org workflow_templates, audio_ace_step_1_5_checkpoint) with its settings."""
+def save_nodes(vae):
     return {
-        '1': {'class_type': 'CheckpointLoaderSimple', 'inputs': {'ckpt_name': CHECKPOINT}},
+        '7': {'class_type': 'VAEDecodeAudio', 'inputs': {'samples': ['6', 0], 'vae': vae}},
+        '9': {'class_type': 'AudioAdjustVolume', 'inputs': {'audio': ['7', 0], 'volume': SAVE_DB}},
+    }
+
+
+def graph(args, seed, seconds):
+    """The official workflows (Comfy-Org workflow_templates: audio_ace_step1_5_xl_sft, audio_ace_step_1_5_checkpoint,
+    audio_stable_audio_3_medium) with their settings."""
+    start = getattr(args, 'start_from', '')   # a sound ComfyUI has as input: the piece is a variation of it (stable3)
+    save = {'8': {'class_type': 'SaveAudio', 'inputs': {'audio': ['9', 0], 'filename_prefix': 'toms_music/' + args.name}}}
+    if args.model == 'stable3':
+        words = f'{args.tags}, {args.bpm} BPM, {args.key}'
+        return {
+            '1': {'class_type': 'CheckpointLoaderSimple', 'inputs': {'ckpt_name': MODELS['stable3'][0][1]}},
+            '2': {'class_type': 'CLIPLoader', 'inputs': {'clip_name': MODELS['stable3'][1][1], 'type': 'stable_audio', 'device': 'default'}},
+            '3': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['2', 0], 'text': words}},
+            '4': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['2', 0], 'text': ''}},
+            **({'12': {'class_type': 'LoadAudio', 'inputs': {'audio': start}},
+                '5': {'class_type': 'VAEEncodeAudio', 'inputs': {'audio': ['12', 0], 'vae': ['1', 2]}}} if start else
+               {'5': {'class_type': 'EmptyLatentAudio', 'inputs': {'seconds': seconds, 'batch_size': 1}}}),
+            '6': {'class_type': 'KSampler', 'inputs': {
+                'model': ['1', 0], 'positive': ['3', 0], 'negative': ['4', 0], 'latent_image': ['5', 0], 'seed': seed,
+                'steps': args.steps or 8, 'cfg': 1.0, 'sampler_name': 'lcm', 'scheduler': 'simple', 'denoise': args.change if start else 1.0}},
+            **save_nodes(['1', 2]), **save}
+    if args.model == 'xl-sft':
+        files = MODELS['xl-sft']
+        load = {
+            '1': {'class_type': 'UNETLoader', 'inputs': {'unet_name': files[0][1], 'weight_dtype': 'default'}},
+            '10': {'class_type': 'DualCLIPLoader', 'inputs': {'clip_name1': files[1][1], 'clip_name2': files[2][1], 'type': 'ace', 'device': 'default'}},
+            '11': {'class_type': 'VAELoader', 'inputs': {'vae_name': files[3][1]}},
+        }
+        clip, vae, steps, cfg = ['10', 0], ['11', 0], args.steps or 50, 7.0
+    else:
+        load = {'1': {'class_type': 'CheckpointLoaderSimple', 'inputs': {'ckpt_name': MODELS['turbo'][0][1]}}}
+        clip, vae, steps, cfg = ['1', 1], ['1', 2], args.steps or 8, 1.0
+    if args.cfg:
+        cfg = args.cfg
+    return {
+        **load,
         '2': {'class_type': 'ModelSamplingAuraFlow', 'inputs': {'model': ['1', 0], 'shift': 3.0}},
         '3': {'class_type': 'TextEncodeAceStepAudio1.5', 'inputs': {
-            'clip': ['1', 1], 'tags': args.tags, 'lyrics': args.lyrics, 'seed': seed, 'bpm': args.bpm, 'duration': seconds,
+            'clip': clip, 'tags': args.tags, 'lyrics': args.lyrics, 'seed': seed, 'bpm': args.bpm, 'duration': seconds,
             'timesignature': args.beats, 'language': 'en', 'keyscale': args.key, 'generate_audio_codes': not args.no_audio_codes,
             'cfg_scale': 2.0, 'temperature': args.temperature, 'top_p': args.top_p, 'top_k': 0, 'min_p': 0.0}},
         '4': {'class_type': 'ConditioningZeroOut', 'inputs': {'conditioning': ['3', 0]}},
         '5': {'class_type': 'EmptyAceStep1.5LatentAudio', 'inputs': {'seconds': seconds, 'batch_size': 1}},
         '6': {'class_type': 'KSampler', 'inputs': {
             'model': ['2', 0], 'positive': ['3', 0], 'negative': ['4', 0], 'latent_image': ['5', 0], 'seed': seed,
-            'steps': args.steps, 'cfg': 1.0, 'sampler_name': 'euler', 'scheduler': 'simple', 'denoise': 1.0}},
-        '7': {'class_type': 'VAEDecodeAudio', 'inputs': {'samples': ['6', 0], 'vae': ['1', 2]}},
-        '8': {'class_type': 'SaveAudio', 'inputs': {'audio': ['7', 0], 'filename_prefix': 'toms_music/' + args.name}},
-    }
+            'steps': steps, 'cfg': cfg, 'sampler_name': 'euler', 'scheduler': 'simple', 'denoise': 1.0}},
+        **save_nodes(vae), **save}
 
 
 def run_graph(prompt):
@@ -160,7 +202,9 @@ def main():
     p.add_argument('--key', default='A minor', help='e.g. "C major", "F# minor"')
     p.add_argument('--beats', default='4', choices=['2', '3', '4', '6'], help='beats in a bar')
     p.add_argument('--seed', type=int, default=1)
-    p.add_argument('--steps', type=int, default=8, help='8: the turbo model\'s setting')
+    p.add_argument('--model', default='xl-sft', choices=sorted(MODELS))
+    p.add_argument('--steps', type=int, default=0, help='0: the model\'s own setting (xl-sft 50, stable3 and turbo 8)')
+    p.add_argument('--cfg', type=float, default=0.0, help='how strictly it follows the words; 0: the model\'s own setting (xl-sft 7)')
     p.add_argument('--lyrics', default='[Instrumental]', help='words to sing, or [Instrumental]')
     p.add_argument('--no-loop', action='store_true')
     p.add_argument('--temperature', type=float, default=0.85)
@@ -168,11 +212,12 @@ def main():
     p.add_argument('--no-audio-codes', action='store_true', help='skip the step that plans the music first: faster, simpler music')
     args = p.parse_args()
 
-    if not (COMFY / 'models' / 'checkpoints' / CHECKPOINT).exists():
-        sys.exit(f'missing the model: {COMFY / "models" / "checkpoints" / CHECKPOINT}\nsee docs/engine/22_AUDIO_GENERATION.md')
     OUT.mkdir(parents=True, exist_ok=True)
     made_server = None if answering() else start_server()
     try:
+        for folder, name in MODELS[args.model]:   # (asked of ComfyUI: its models can be in several folders)
+            if name not in json.load(urllib.request.urlopen(f'{SERVER}/models/{folder}', timeout=30)):
+                sys.exit(f'ComfyUI has no {folder}/{name}: see docs/engine/22_AUDIO_GENERATION.md')
         seconds = args.seconds + (0.0 if args.no_loop else EXTRA_S)   # (extra: the model tends to end before the time it is given)
         info = run_graph(graph(args, args.seed, seconds))
         flac = OUT / f'_{args.name}_{args.seed}.flac'

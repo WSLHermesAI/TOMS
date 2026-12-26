@@ -16,13 +16,14 @@
 #include "previews.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "walk_camera.h"
 #include "walk_view3d.h"
 
 toms::cSubscription cGame::f_AnswerNotify() {
     return m_oBus.f_Listen<toms::sNotify>([this](const toms::sNotify& l_oE) { m_oStory.f_PushNotification(l_oE.m_strText); });
 }
 toms::cSubscription cGame::f_AnswerToast() {
-    return m_oBus.f_Listen<toms::sToast>([this](const toms::sToast& l_oE) { m_oShop.m_strToastMsg = l_oE.m_strText; m_oShop.m_iToastTimer = l_oE.m_iMs; });
+    return m_oBus.f_Listen<toms::sToast>([this](const toms::sToast& l_oE) { m_oShop.m_strToastMsg = l_oE.m_strText; m_oShop.m_strToastGood = l_oE.m_bGood ? l_oE.m_strText : std::string(); m_oShop.m_iToastTimer = l_oE.m_iMs; });
 }
 toms::cSubscription cGame::f_AnswerAnnounce() {
     return m_oBus.f_Listen<toms::sAnnounce>([this](const toms::sAnnounce& l_oE) { toms::f_Announce(m_oTravel.m_vNotices, l_oE.m_strTitle, l_oE.m_strLine); });
@@ -85,7 +86,10 @@ const nlohmann::json& cGame::f_TownStageAhead() const {
 }
 const std::string& cGame::f_TownStageKey() const { return m_oTown.f_StageKey(); }
 void cGame::f_TownHold(int l_iDx, int l_iDy, int l_iTurn) { m_oTown.f_Hold(l_iDx, l_iDy, l_iTurn); }
-void cGame::f_TownWheel(float l_fSteps) { if (f_TownPlays()) m_oTown.f_Wheel(l_fSteps); }
+void cGame::f_SceneWheel(float l_fSteps) {
+    if (f_TownPlays()) m_oTown.f_Wheel(l_fSteps);
+    else if (m_oWalk.m_bWalk3DOn && m_oWalkView.f_WalkSceneShown() && !m_oOverlays.f_ModalActive()) m_oWalkView.f_Camera().f_Wheel(l_fSteps);   // (docs/gameplay/45)
+}
 void cGame::f_TownEnter() { m_oTown.f_EnterNear(); }
 const nlohmann::json& cGame::f_Walk3DStage() const { return f_TownShown() ? m_oTown.f_Stage() : m_oWalkView.f_Walk3DStage(); }
 const std::string& cGame::f_Walk3DStageKey() const { return f_TownShown() ? m_oTown.f_StageKey() : m_oWalkView.f_Walk3DStageKey(); }
@@ -98,7 +102,7 @@ void cGame::f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const g
     m_oWalkView.f_SetWalk3DView(l_bOn && !l_bTown, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
 }
 std::vector<glm::vec4> cGame::f_Walk3DShadows() const { return f_TownShown() ? m_oTown.f_Shadows() : m_oWalkView.f_Walk3DShadows(); }
-std::vector<toms::sBattle3DLight> cGame::f_Walk3DLights() const { return f_TownShown() ? std::vector<toms::sBattle3DLight>() : m_oWalkView.f_Walk3DLights(); }
+std::vector<toms::sBattle3DLight> cGame::f_Walk3DLights() const { return f_TownShown() ? m_oTown.f_Lights(f_Gfx().m_iStairLights) : m_oWalkView.f_Walk3DLights(); }
 toms::sWalk3DFog cGame::f_Walk3DFog(float l_fDtSeconds) { return f_TownShown() ? toms::sWalk3DFog() : m_oWalkView.f_Walk3DFog(l_fDtSeconds); }
 void cGame::f_FpPadAction(const std::string& l_strAction) { m_oWalkView.f_FpPadAction(l_strAction); }
 void cGame::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const { m_oWalkView.f_FpPadHeldDir(l_iDx, l_iDy); }

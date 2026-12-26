@@ -61,7 +61,16 @@ public:
     // The feet, the way it looks (radians about +Y, 0 = +Z), its height in metres
     void f_Stand(const glm::vec3& l_v3Feet, float l_fYaw, float l_fHeight);
     void f_LimitStep(float l_fM) { m_fStepMost = l_fM; }               // its clips step at most this far to the target
-    void f_SetTarget(const glm::vec3& l_v3Target) { m_v3Target = l_v3Target; }
+    void f_SetTarget(const glm::vec3& l_v3Target);
+    // The blow: from a clip's start until it touches the target (an arrow: until it is there); -1: the clip has none
+    int f_BlowMs(const std::string& l_strClip) const;
+    // The clip playing goes on from just before its blow: at most l_iMostMs before it, an arrow's l_iLooseMs before it leaves.
+    // How long until it touches now; -1: none
+    int f_HurryToBlow(int l_iMostMs, int l_iLooseMs);
+    void f_MissNext(bool l_bWide) { m_bWide = l_bWide; }               // the arrows let go now fly past
+    // Hit: pushed this way (metres) and leaning with it, then back in its place; it starts most of the way there
+    void f_Knock(const glm::vec3& l_v3Push, float l_fLeanDeg, float l_fMs);
+    void f_JumpIn(float l_fMs);                                       // the clip just started is this far in already, its blend too
     bool f_Point(const std::string& l_strPlace, const glm::vec3& l_v3Offset, glm::vec3& l_v3Out) const;   // a place in the world
     glm::vec3 f_FxPoint() const;                                      // where the battle's effects on it start
     float f_Height() const { return m_fHeight; }
@@ -81,14 +90,20 @@ private:
         gltf::cPose m_oPose;
         int m_iBone = -1;                     // an attached one: the fighter's node that carries it
     };
-    struct sFlying { glm::vec3 m_v3From{0.0f}, m_v3To{0.0f}; float m_fMs = 0.0f, m_fTrailMs = 0.0f; };
+    struct sFlying { glm::vec3 m_v3From{0.0f}, m_v3To{0.0f}, m_v3Hit{0.0f}; float m_fMs = 0.0f, m_fTrailMs = 0.0f, m_fFlightMs = 1.0f; bool m_bWide = false; };
+    struct sStuck { glm::vec3 m_v3Off{0.0f}, m_v3Way{0.0f}; float m_fMs = 0.0f; };   // in the target: the arrow's end from its aim point
 
     cActor3D() = default;
     int f_Index(const std::string& l_strClip) const;                  // of the body's clips; -1: none
     void f_Pose();
     void f_StepOn(float l_fMs);
     void f_FireEvents(float l_fFrom, float l_fTo);
-    void f_Do(const sActorEvent& l_oE);
+    void f_Do(const sActorEvent& l_oE, float l_fLateMs);
+    void f_Loose(float l_fLateMs);
+    float f_FlightMs() const;
+    int f_LooseAtMs(const std::string& l_strClip) const;              // when this clip lets an arrow go; -1: never
+    void f_NockAt(float l_fMs);                                       // the arrow as it is at that moment of the clip
+    float f_KnockNow() const;                                         // 0..1
     void f_Fly(float l_fMs);
     void f_Tell(const sActorCue& l_oC) const { if (m_fnEvent) m_fnEvent(l_oC); }
     glm::mat4 f_AttachMatrix(size_t l_nI) const;                      // an attached model's place, in the fighter's space
@@ -115,7 +130,13 @@ private:
     glm::vec3 m_v3Feet{0.0f};
     float m_fYaw = 0.0f, m_fStepM = 0.0f, m_fStepMost = 100.0f, m_fOverMs = 0.0f;           // ...the time since its clip ended
     bool m_bNocked = false;
+    bool m_bWide = false;
+    float m_fNextFlightMs = 0.0f;                                     // f_HurryToBlow said so: the next arrow keeps to it
     std::vector<sFlying> m_vFlying;
+    std::vector<sStuck> m_vStuck;
+    float m_fShotLong = 0.0f;                                         // the arrow, from its end to its tip (its own units)
+    glm::vec3 m_v3Knock{0.0f};
+    float m_fKnockLean = 0.0f, m_fKnockMs = 0.0f, m_fKnockLong = 0.0f;
 };
 
 }  // namespace toms

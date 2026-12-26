@@ -75,8 +75,10 @@ Each `.rcss` keeps its landscape rules and adds `@media (orientation: portrait)`
 | Battle (`battle.rcss`) | the 700 px block, centred | fighters at the top; the clock, the attack, the defence and super anchored to the bottom. **A tall phone** (`min-height: 1300px`): the monster above the player, 180 px each. **A short portrait** (3:4): side by side, 134 px | built |
 | HUD (`hud.rcss`) | unchanged; the act card centred | the title line wraps clear of the menu button; the story line on the bottom edge; the act card across the width | built |
 | Notices (`overlay.rcss`) | unchanged | across the width, in the middle (the top holds the monster in a battle, the bottom its controls); the toast lower | built |
+| A used item's toast (`#toast.good`) | green, the item and its new numbers: "HP 136/144 (+40)" (`systems/hero/item_said.h`; 2026-12-26), from the bag and in a fight | the same, a little lower | built |
 | Player menu (`player.rcss`) | the 992 × 744 panel, centred; the confirm dialogs centred on any canvas | the panel fills the screen less 12 px; each page's two columns stacked (the list above, the detail below); Status: the stats at their own height, then the attributes (a short 3:4 screen: the stats scroll in 360 px). The lists (grid, events, system rows) are flex columns filling the height under their filters, which also stopped the Cards grid running out of the panel | built (2026-10-25) |
-| Dialogue, store, stage select, save/load, dialogs, title, ending, mini-game | — | — | next |
+| Save / load (`saveload.rcss`) | the 800 px panel, centred on any canvas | 688 px, 40 px from each edge (2026-12-26: it ran off the right edge before); on a phone bigger cards, tabs and close button | built |
+| Dialogue, store, stage select, dialogs, title, ending, mini-game | — | — | next |
 
 ### 4.1 A phone: bigger, by the `phone` class (2026-12-05)
 
@@ -120,6 +122,21 @@ the screen for a few seconds and were easy to miss.
 - A system asks for one on the game's bus (`toms::sAnnounce{title, line}`, `game_events.h`). The game queues it
   (`toms::f_Announce`, `systems/ui/announce.h`; unit test `unit.announce_test`). Auto-play closes it with Enter, like a
   player.
+
+### 4.3 Text that can be read on every screen (2026-12-26)
+
+The owner, 2026-12-26: "make sure the text is bigg enough for different resolution ... is any way to make text fit the
+resolution? make it can easy to be readed by human".
+
+- **The game's screens:** text of 22 px or less is written in `dp` in the `.rcss` files, and **none is under 17dp**. One dp is one
+  design pixel times the text size of Settings > Graphics (x1, x1.15 or x1.3; [engine/27](../engine/27_GRAPHICS_OPTIONS.md)).
+  New text of 22 or less is written the same way. The `body.phone` rules (§4.1) stay in `px`: they are real sizes already.
+- **A box that holds dp text grows with it** (`min-height`, not `height`). Check a new screen at Extra large.
+- **Sharp letters on Windows:** letters were drawn at the design size and then stretched, so they were blurred on a bigger
+  screen. Now they are drawn at the screen's own size (`src/engine/src/rml_sharp_font.h`). The web already did this.
+- **The debug windows (ImGui)**, "Debug: gameplay" among them: they had one fixed size on every screen. Now their text and
+  buttons grow with the screen's short side (x1 at 768, x1.4 at 1080, x2.8 at 4K), times the text size
+  (`src/core/engine/imgui_scale.h`). A window taller than the screen scrolls. The replay windows keep their own size.
 
 ## 5. Next
 

@@ -1,0 +1,10 @@
+{
+  "_comment": "A hit is one moment (docs/gameplay/42 §6.1): the 3D hero's long bow on a slime, held 2 s and let go. The arrow must arrive in the very frame its hit shows (\"blowsOnTime\").",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "player": { "give": ["long_bow"], "equip": ["long_bow"], "weaponLevel": { "long_bow": 5 } },
+  "battle": { "command": "attack", "enemy": "slime", "hp": 9999, "atk_interval_ms": 60000, "play": "weapon" },
+  "test": { "frames": 330, "drags": "560:600:560:600:150@120" },
+  "expect": { "actors3d": true, "battleEvents": { "combo": 1 }, "blowsOnTime": 1 }
+}

@@ -7,7 +7,7 @@ now only consider WebGPU, no more WebGL". The owner also chose: the web build us
 
 ## 1. The options
 
-Settings > **Graphics**: seven rows on the in-game Settings page (System > Settings, after View size) and on the title's
+Settings > **Graphics**: fourteen rows on the in-game Settings page (System > Settings, after View size) and on the title's
 Settings page (after the languages, the art styles and the web's download formats). Activating a row moves to the next
 choice and saves it at once (`settings.json` `"graphics"`). The choices go round: **Auto → the first → … → the last → Auto**.
 "Auto" is the device's default. Its row shows the value in use, for example "3D resolution: Auto (720)".
@@ -16,11 +16,18 @@ choice and saves it at once (`settings.json` `"graphics"`). The choices go round
 |---|---|---|---|---|
 | 3D resolution (`res3d`) | Screen, 1080, 720, 540 (the short side) | Screen | **720** | The 3D views (the walking floor, the battle's stage) are drawn into a smaller picture of the screen's shape, then stretched onto the screen smoothly. 2400 × 1080 at 720 → 1600 × 720; 1920 × 1080 → 1280 × 720; portrait 1080 × 1920 → 720 × 1280. A screen no bigger than the choice keeps its own size. The UI and the 2D sprites stay sharp. |
 | Lighting (`lighting`) | Full, Simple | Full | **Simple** | Simple: no detail textures (metal/rough, normal map, occlusion, specular): each pixel reads the base colour and the emissive only. The lights, the fog and the environment stay. A 3D fighter keeps its normal map (2026-12-24). |
-| Stair lights (`stairLights`) | 3, 1, None | 3 | **1** | The stairs' point lights on the walking floor, the nearest first. Each costs every lit pixel. |
+| Stair and lamp lights (`stairLights`) | 3, 1, None | 3 | **1** | The point lights of the stairs on the walking floor, and of the lamps and fires in the 3D town, the nearest first. Each costs every lit pixel. |
 | Frame rate (`frameRate`) | Screen, 60, 30 | Screen | Screen | Screen: one frame per screen refresh (vsync). 60 / 30: at most that many. The desktop waits after a frame; the web skips the browser's calls that come too soon (30 on a 60 Hz phone = every other one). Never in a scripted run or `--bench`. |
 | Fog (`fog`) | Smooth, Simple | Smooth | **Simple** | Simple: one fog value per tile (`stage3d.json` fog `"mode": "cheap"`), no smooth edge. Smooth keeps `stage3d.json`'s own mode. |
 | Shadows (`shadows`) | On, Off | On | On | The moon's shadow maps. Phones and the web have none anyway (`battle_stage.cpp`); on the desktop, off saves the shadow pass. |
 | Smooth edges (`smoothEdges`) | 4x, 2x, Off | 4x | **2x** | The 3D views are drawn with 4 or 2 samples a pixel, so edges have no steps (2026-12-24, [30](30_LOW_POLY_LOOK.md)). Off: straight to the screen, as before. |
+| Film light, HDR (`hdrLight`) | On, Off | On | **Off** | Only where the stage has a `"finish"` (the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.7, and the battle places, [gameplay/42](../gameplay/42_MODERN_BATTLE.md) §3.1). The scene is drawn as HDR light (RGBA16F) and turned into screen colours at the end, with the colour grading. Off: the shader does it at once, without grading or glow. |
+| Glow (`glow`) | Full, Half, Off | Full; **Half** on the web | **Off** | The soft light round bright parts. Needs film light. |
+| Distant haze (`haze`) | On, Off | On | On | The haze of a stage with a `"haze"` (the 3D town). |
+| Contact shading (`contactShade`) | On, Off | On; **Off** on the web | **Off** | Soft shade where things meet, only where the stage's `"finish"` has `contactShade` (the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.8). Needs film light. |
+| Sun shadows (`sunShadows`) | Sharp, Simple | Sharp; **Simple** on the web | **Simple** | Sharp: 3 shadow pictures, near to far, where the stage has `"shadowAreas": 3` (the 3D town). Simple: one. No effect on the web and phones, which have no shadow maps. |
+| Grass (`grass`) | Thick, Thin, Few, None | Thick; **Thin** on the web | **Few** | How much of a stage's meadow is drawn (its prop `"terrain"` `"meadow"`: the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.9). |
+| Text size (`textSize`) | Normal, Large, Extra large (x1, x1.15, x1.3) | Normal; **Large** when the screen's short side is under 768 | **Extra large** | The size of the text on every game screen (2026-12-26, [gameplay/12](../gameplay/12_UI_LAYOUT.md) §4.3). The 3D views do not change. |
 
 These sit beside the older rows. "3D battle: full / light / off" (light: no shadows and no point lights) still applies on
 top of them.

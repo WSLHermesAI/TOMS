@@ -41,14 +41,15 @@
     </div></div>
     <!-- where each monster stands (the battle's own boxes; on the 3D stage, projected): a tap there picks it while
          the menu is open (never during a play: it would take the swipes), and while a
-         monster is being picked its frame shows (docs/gameplay/41) -->
-    <div data-for="f, i : battle.foes"><div class="fpick btn" data-if="battle.cmd_shown && !f.down" data-class-pick="battle.cmd_target" data-class-on="f.target"
+         monster is being picked an arrow points at its head (.fpickarrow; docs/gameplay/41) -->
+    <div data-for="f, i : battle.foes"><div class="fpick btn" data-if="battle.cmd_shown && !f.down"
          data-style-left="f.pick_x + 'px'" data-style-top="f.pick_y + 'px'" data-style-width="f.pick_w + 'px'" data-style-height="f.pick_h + 'px'"
          data-event-click="act('battle_target', i)"></div></div>
     <!-- each monster's head (the owner, 2026-11-12): its name, HP and next move on top of where it stands (head_x, head_y:
          its box's top middle; on the 3D stage, projected), not in the layout's slot -->
     <div data-for="f, i : battle.foes"><div class="fhead" data-class-target="f.target" data-class-down="f.down"
          data-style-left="f.head_x + 'px'" data-style-top="f.head_y + 'px'" data-event-click="act('battle_target', i)">
+        <div class="fpickarrow" data-if="battle.cmd_target && f.target"></div>
         <div class="warn" data-if="f.warn">!</div>
         <!-- its next move and the time left (docs/gameplay/13 §6.1) -->
         <div class="intent" data-if="f.intent != ''" data-class-heavy="f.intent_kind == 'heavy'"
@@ -85,7 +86,8 @@
         <div data-for="t : battle.touch"><div data-attr-class="'tp ' + t.cls" data-style-left="t.x + 'px'" data-style-top="t.y + 'px'"
              data-style-width="t.w + 'px'" data-style-height="t.h + 'px'" data-style-border-radius="t.radius + 'px'"
              data-style-transform="'rotate(' + t.rot + 'deg)'" data-style-opacity="t.opacity">{{t.text}}</div></div>
-        <div id="play" data-if="battle.touch_kind == '' && !battle.cmd_shown" data-class-cooling="battle.combo.cooling" data-event-click="act('battle_attack')">
+        <!-- (only while its play runs: the hero chooses in the command menu now, docs/gameplay/41) -->
+        <div id="play" data-if="battle.touch_kind == '' && battle.combo.running" data-class-cooling="battle.combo.cooling" data-event-click="act('battle_attack')">
             <div class="prompt">{{battle.combo.prompt}}</div>
             <div class="combo">
                 <div class="charge"><div class="charge-fill" data-style-height="battle.combo.charge_pct + '%'"></div></div>
@@ -151,7 +153,7 @@
             <div class="panel btn" data-class-cooling="battle.defense.cooling || battle.guard_short"
                  data-event-click="act('battle_defend')"><div class="plabel">{{battle.defense.button_label}}</div></div>
         </div>
-        <div id="attack-state" class="panel" data-if="!battle.cmd_shown" data-class-ready="battle.attack_state == 'ready'"
+        <div id="attack-state" class="panel" data-if="!battle.cmd_shown && battle.attack_state != 'ready'" data-class-ready="battle.attack_state == 'ready'"
              data-class-running="battle.attack_state == 'running'" data-class-recovering="battle.attack_state == 'recovering'"
              data-class-short="battle.attack_state == 'short'">
             <div class="pfill" data-if="battle.attack_state == 'recovering'" data-style-width="battle.attack_pct + '%'"></div>

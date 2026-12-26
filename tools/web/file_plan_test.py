@@ -167,7 +167,7 @@ def main():
               'gear: the 3D hero who holds it, in battle and walking, through "base": %s' % needs.get('gear/sword'))
         check('actors3d/nobody.glb' not in files, 'a 3D fighter nobody is played by: core')
         check(needs.get('look/forest') == ['stage3d/looks/forest/top_c.jpg'], 'a look: its folder')
-        check({'town/house.glb', 'town/sky.glb', 'actors3d/baker.glb', 'actors3d/hero_walk.glb', 'stage3d/looks/sand/ground.jpg'} <= set(needs.get('town', []))
+        check({'town/house.glb', 'town/sky.glb', 'actors3d/baker.glb', 'actors3d/hero.glb', 'stage3d/looks/sand/ground.jpg'} <= set(needs.get('town', []))
               and 'actors3d/slime.glb' not in needs['town'], 'the town: its models, sky, ground and 3D people: %s' % needs.get('town'))
         check(needs.get('walk') == ['music/walk.ogg'], 'walk: the stage music by its key')
         check('sfx/hit.ogg' in needs.get('fight', []) and 'fx/battle.particle' in needs.get('fight', []), 'fight: battle.json\'s sound, the config\'s files')

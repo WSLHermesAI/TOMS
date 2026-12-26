@@ -450,11 +450,20 @@ def export_model(hero, path, look):
             for v in copy.data.vertices:
                 share = sum(g.weight for g in v.groups if g.group in index)
                 v.co += (v.co - at) * (grow - 1) * share
+        # a .glb has a corner twice where its painting is cut: joined first (each face keeps its place in the painting), or
+        # thinning pulls the two sides apart and the model is full of slits
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.remove_doubles(threshold=1e-5)
+        bpy.ops.object.mode_set(mode='OBJECT')
         have = sum(len(p.vertices) - 2 for p in copy.data.polygons)
         thin = copy.modifiers.new('thin', 'DECIMATE')
         thin.ratio = min(1.0, look['triangles'] / have)
         bpy.ops.object.modifier_move_to_index(modifier='thin', index=0)
         bpy.ops.object.modifier_apply(modifier='thin')
+        if copy.data.has_custom_normals:
+            bpy.ops.mesh.customdata_custom_splitnormals_clear()   # (the full model's do not fit any more)
+        copy.data.polygons.foreach_set('use_smooth', [True] * len(copy.data.polygons))
         for slot in copy.material_slots:
             slot.material = slot.material.copy()
             for node in slot.material.node_tree.nodes:

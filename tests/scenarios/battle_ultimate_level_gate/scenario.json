@@ -1,0 +1,27 @@
+{
+  "_comment": "A second ultimate opens at the weapon's level 3 (docs/gameplay/42 §8): with a level 1 sword its row (the third) is gray and picking it starts nothing.",
+  "scene": "battle",
+  "player": {
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "super": true
+  },
+  "test": {
+    "frames": 40,
+    "acts": "battle_cmd:0@10,battle_cmd_row:2@14"
+  },
+  "expect": {
+    "battleEvents": {
+      "skill": 0
+    }
+  }
+}

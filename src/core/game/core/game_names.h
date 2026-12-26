@@ -47,6 +47,7 @@ inline constexpr const char g_pszNext[] = "next";
 
 // The battle's event log (toms::BattleEvent::m_strType; --battle-log, the scenarios' "events", a monster's "events").
 namespace battle_event {
+inline constexpr const char g_pszPhase[]      = "phase";
 inline constexpr const char g_pszActive[]     = "active";
 inline constexpr const char g_pszBossIntro[]  = "bossIntro";
 inline constexpr const char g_pszBreak[]      = "break";
@@ -162,6 +163,13 @@ inline constexpr const char g_pszMini[]  = "mini";
 inline constexpr const char g_pszStage[] = "stage";
 inline constexpr const char g_pszFinal[] = "final";
 }  // namespace boss_tier
+
+// What a monster's voice says (battle.json "voices").
+namespace foe_voice {
+inline constexpr const char g_pszHurt[] = "hurt";
+inline constexpr const char g_pszDie[]  = "die";
+inline constexpr const char g_pszRoar[] = "roar";
+}  // namespace foe_voice
 
 // A banner's kind (f_ShowBanner).
 namespace banner {
@@ -470,9 +478,16 @@ inline constexpr const char g_pszLeft[]      = "left";        // a step aside to
 inline constexpr const char g_pszRight[]     = "right";       // a step aside to the right (east)
 inline constexpr const char g_pszTurnLeft[]  = "turnLeft";    // first person: a quarter turn left
 inline constexpr const char g_pszTurnRight[] = "turnRight";   // first person: a quarter turn right
-inline constexpr const char* g_arrAll[] = {g_pszForward, g_pszBack, g_pszLeft, g_pszRight, g_pszTurnLeft, g_pszTurnRight};
-inline constexpr int g_iCount = 6;
+inline constexpr const char g_pszCamera[]    = "camera";      // the camera's next level (docs/gameplay/45)
+inline constexpr const char* g_arrAll[] = {g_pszForward, g_pszBack, g_pszLeft, g_pszRight, g_pszTurnLeft, g_pszTurnRight, g_pszCamera};
+inline constexpr int g_iCount = 7;
 }  // namespace walk_action
+
+// The walking camera's levels (walk_camera.h, eCameraLevel from -1 on): a scenario's "cameraLevel"
+namespace camera_level {
+inline constexpr const char* g_arrAll[] = {"auto", "close", "normal", "far", "floor"};
+inline constexpr int g_iCount = 5;
+}  // namespace camera_level
 
 // A scenario's "acts" that are no UI event: the fight now ends at once
 namespace scenario_act {
@@ -594,6 +609,7 @@ inline constexpr const char g_pszRollSeed[] = "rollSeed";
 inline constexpr const char g_pszRollFights[] = "rollFights";
 inline constexpr const char g_pszMpSteps[] = "mpSteps";
 inline constexpr const char g_pszComboCount[] = "bowCombo";      // a weapon's combo that goes on from fight to fight (the bow's)
+inline constexpr const char g_pszBossesMet[] = "bossesMet";      // their introductions are short now (boss_show.h)
 inline constexpr const char g_pszTravel[] = "travel";
 inline constexpr const char g_pszStoryTurns[] = "storyTurns";
 inline constexpr const char g_pszCurFloorId[] = "curFloorId";
@@ -642,6 +658,12 @@ inline constexpr const char g_pszNock[] = "nock";                // the arrow on
 inline constexpr const char g_pszRelease[] = "release";          // ...and away
 }  // namespace actor_do
 namespace actor_place { inline constexpr const char g_pszAim[] = "aim"; }                // every fighter's bone where a blow lands
+// The hero's own hit effects (battle.particle)
+namespace weapon_fx {
+inline constexpr const char g_pszSwordSlash[] = "sword_slash";   // the cut, along the swipe
+inline constexpr const char g_pszBowExplode[] = "bow_explode";   // the arrow bursting
+}  // namespace weapon_fx
+
 namespace actor_fx { inline constexpr const char g_pszWeaponRelease[] = "@release"; }   // the weapon's own effect as its blow goes off
 
 }  // namespace toms

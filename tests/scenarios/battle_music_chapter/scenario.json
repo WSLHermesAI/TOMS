@@ -1,0 +1,8 @@
+{
+  "_comment": "A chapter's boss has its own two-part music (enemies.json \"music\" {start, low, lowAt}; docs/gameplay/42 §9), before its tier's: its first part at full HP. Muted, as every scripted run is.",
+  "scene": "battle",
+  "player": { "equip": ["bow"] },
+  "battle": { "command": "wait", "enemy": "gearjaw", "hp": 9999 },
+  "test": { "frames": 60 },
+  "expect": { "music": "music.boss_chapter" }
+}

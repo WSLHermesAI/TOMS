@@ -26,6 +26,8 @@
 #include "stage_node.h"
 #include "stair_links.h"
 #include "view_cull.h"
+#include "door_gate.h"
+#include "walk_camera.h"
 #include "walk_state.h"
 
 #include <glm/glm.hpp>
@@ -239,19 +241,22 @@ void toms::cWalkView3D::f_DrawWalk3DDoors(const sMapView& l_oV) {
     for (int l_iY = 0; l_iY < m_oSt.m_iHeight; l_iY++) for (int l_iX = 0; l_iX < m_oSt.m_iWidth; l_iX++) {
         const char l_cC = m_oSt.f_At(l_iX, l_iY);
         if (!cFloorRules::f_IsDoorCell(l_cC)) continue;
-        if (!f_Walk3DWorthDrawing(glm::vec3((float)l_iX, 0.0f, (float)l_iY), glm::vec3(l_iX + 1.0f, l_fH, l_iY + 1.0f), false)) continue;   // (§8)
-        const bool l_bAlongX = l_fnBlocks(l_iX - 1, l_iY) || l_fnBlocks(l_iX + 1, l_iY) || !(l_fnBlocks(l_iX, l_iY - 1) || l_fnBlocks(l_iX, l_iY + 1));
+        const sDoorGate l_oGate = f_DoorGateAt(m_oSt, l_iX, l_iY);   // one door as wide as its gate (door_gate.h), drawn at its first tile
+        if (l_oGate.m_iX != l_iX || l_oGate.m_iY != l_iY) continue;
+        const float l_fWide = (float)l_oGate.m_iLength;
+        if (!f_Walk3DWorthDrawing(glm::vec3((float)l_iX, 0.0f, (float)l_iY), glm::vec3(l_iX + (l_oGate.m_bAlongX ? l_fWide : 1.0f), l_fH, l_iY + (l_oGate.m_bAlongX ? 1.0f : l_fWide)), false)) continue;   // (§8)
+        const bool l_bAlongX = l_oGate.m_iLength > 1 ? l_oGate.m_bAlongX : l_fnBlocks(l_iX - 1, l_iY) || l_fnBlocks(l_iX + 1, l_iY) || !(l_fnBlocks(l_iX, l_iY - 1) || l_fnBlocks(l_iX, l_iY + 1));
         const glm::vec3 l_v3Axis = l_bAlongX ? glm::vec3(1.0f, 0.0f, 0.0f) : glm::vec3(0.0f, 0.0f, 1.0f);
         const glm::vec3 l_v3Normal = l_bAlongX ? glm::vec3(0.0f, 0.0f, 1.0f) : glm::vec3(1.0f, 0.0f, 0.0f);
-        const glm::vec3 l_v3Mid(l_iX + 0.5f, 0.0f, l_iY + 0.5f);
+        const glm::vec3 l_v3Mid = glm::vec3(l_iX + 0.5f, 0.0f, l_iY + 0.5f) + l_v3Axis * ((l_fWide - 1.0f) * 0.5f);
         const int l_iLayer = m_oArt.f_SpriteLayer(f_CellSprite(l_cC));
         for (int l_iSide = 0; l_iSide < 2; l_iSide++) {   // both faces: the picture reads the right way from each side
             const float l_fS = l_iSide == 0 ? 1.0f : -1.0f;
             glm::mat4 l_mat4M(1.0f);
-            l_mat4M[0] = glm::vec4(l_v3Axis * (l_fS / l_fTs), 0.0f);
+            l_mat4M[0] = glm::vec4(l_v3Axis * (l_fS * l_fWide / l_fTs), 0.0f);
             l_mat4M[1] = glm::vec4(0.0f, -l_fH / l_fTs, 0.0f, 0.0f);
             l_mat4M[2] = glm::vec4(l_v3Normal * l_fS, 0.0f);
-            l_mat4M[3] = glm::vec4(l_v3Mid - l_v3Axis * (0.5f * l_fS) + glm::vec3(0.0f, l_fH, 0.0f) + l_v3Normal * (0.01f * l_fS), 1.0f);
+            l_mat4M[3] = glm::vec4(l_v3Mid - l_v3Axis * (0.5f * l_fWide * l_fS) + glm::vec3(0.0f, l_fH, 0.0f) + l_v3Normal * (0.01f * l_fS), 1.0f);
             m_pRen->f_BeginWorld(&l_mat4M[0][0], true);
             m_pRen->f_SetWorldFog(0);
             m_pRen->f_DrawSprite(m_oArt.f_SpriteQuad(0.0f, 0.0f, l_fTs, l_fTs, l_iLayer, l_arrWhite));
@@ -296,12 +301,14 @@ void toms::cWalkView3D::f_DrawWalk3D() {
         const glm::mat4 l_mat4M = f_Walk3DSpriteMatrix(glm::vec2(l_oV.m_fTs * 0.5f, l_oV.m_fTs), glm::vec3(l_oS.m_iX + 0.5f, l_fBase, l_oS.m_iY + 0.5f),
                                                       m_oS3.m_fStairSignSize / l_oV.m_fTs);
         m_pRen->f_BeginWorld(&l_mat4M[0][0], false);
+        f_DrawStairBeam(l_oS, l_oV.m_fTs);
         f_DrawStairSign(l_oS, 0.0f, 0.0f, l_oV.m_fTs);
         m_pRen->f_EndWorld();
     }
     f_DrawWalk3DStairPointer();
     if (m_oWalk.m_bFirstPerson) m_oFpPad.f_Draw(m_pRen, f_FpPadScreen());   // the six arrows (docs/gameplay/29 §1)
     m_oMiniMap.f_Draw(m_pRen, f_MiniMapFrame());   // (docs/gameplay/29 §3b)
+    m_upCamera->f_Draw(m_pRen);                     // its level's button (docs/gameplay/45)
 }
 
 // A point of the screen (design pixels) -> the tile under it on the ground (the 3D floor's f_ScreenToTile).

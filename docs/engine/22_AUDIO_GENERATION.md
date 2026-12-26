@@ -85,6 +85,8 @@ Everything plays through the `Audio` engine, so it stays muted in the background
 
 A battle takes the highest boss tier among its monsters, else the floor's track, else `"normal"`. `Audio::f_PlayMusic(key, volume, fadeInMs)` loops it and fades it over the track before, and the stage track comes back when the fight is over. The tracks were made with `make_music.py` (2-6 takes each; in the game: stage_walk take 1, battle_normal take 4, boss_mini take 3, boss_stage take 1, boss_final take 1; every take is in `Build/art_out/audio/music/`). `music.forest_battle` stays in the manifest, unused. **Size** (the owner, 2026-11-14: about 30 % of the made size): every track in the game is re-encoded at 24 kHz, Vorbis quality 1 (about 0.2-0.4 MB each, 1.6 MB in all), e.g. `tools/audio/mp3_to_ogg.py` with a target rate, or ffmpeg `-ar 24000 -c:a libvorbis -q:a 1`; `make_music.py` still writes 48 kHz, 160 kbps, so a new track is shrunk the same way when it goes in.
 
+**More battle music and sounds** (2026-12-25; docs/gameplay/42 §0): a normal battle's track is now chosen by the floor's look (`"music"` `"byLook"`), and `music.forest_battle` is in use. New: seven places (`music.battle_village`, `_crypt`, `_cave`, `_crystal`, `_shadow`, `_desert`, `_ice`), `music.boss_chapter` with `music.boss_chapter_low` for its second phase, `music.boss_hollow`, and the short `music.battle_win` and `music.battle_lose`. All music is 4.1 MB. The 61 sounds of what is hit and of the monsters' voices (`sfx.hit_*`, `cry_*`, `die_*`, `roar_*`, `heartbeat`) are made by `python tools/audio/make_monster_sfx.py`.
+
 The `unit.audio_ogg_test` test checks every `sfx.*` and `music.*` key decodes the way the game plays it, every file in those folders has a key, every sound the data names is a key, and music keeps playing past its end. The game itself only prints `[audio] cannot play` for a bad sound.
 
 **A sound bound to its owner:** `Audio::f_PlayOwned(key)` plays a sound and returns its id; `f_StopOwned(id, fadeMs)` stops it early (with a fade) and `f_OwnedPlaying(id)` says if it still plays. A monster's sounds go through it (`Game::f_PlayFoeSound`), so its death can stop, fade or keep them (CLAUDE.md "Battle effects belong to their monster").
@@ -96,6 +98,7 @@ The `unit.audio_ogg_test` test checks every `sfx.*` and `music.*` key decodes th
 ## 4. Licences
 
 - **ACE-Step 1.5:** the [official licence file](https://raw.githubusercontent.com/ace-step/ACE-Step-1.5/main/LICENSE) is MIT (checked 2026-11-07), which allows commercial use. Check it again before a release.
+- **Stable Audio 3 Medium** (the bosses' music): Stability AI Community License, free for commercial use under US$1M yearly revenue. Check it again before a release.
 - **Stable Audio Open and TangoFlux** are non-commercial without a licence from Stability AI, so they are not used here.
 - **The recipes** use no model and no outside samples.
 - **stb_vorbis** is public domain or MIT, as its user chooses.
@@ -104,7 +107,7 @@ The `unit.audio_ogg_test` test checks every `sfx.*` and `music.*` key decodes th
 
 For sound effects and music, run `tools\get_ffmpeg.cmd`. For music, also:
 
-Download `ace_step_1.5_turbo_aio.safetensors` (10 GB) from [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/tree/main) into `AIGamestyle/_comfyui/ComfyUI/models/checkpoints/`. That folder is not in git.
+Download the files of `MODELS` in `tools/audio/make_music.py` into ComfyUI's model folders of the same names (here `D:/Work/AI/models`): four for ACE-Step 1.5 XL SFT (15 GB) from [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files), two for Stable Audio 3 Medium (10 GB) from [Comfy-Org/stable-audio-3](https://huggingface.co/Comfy-Org/stable-audio-3). They are not in git.
 
 ## 6. What went wrong here, and how it was fixed
 
@@ -129,3 +132,48 @@ ComfyUI 0.44 needs PyTorch 2.7 or newer: with 2.6 it does not start. `--force-fp
 **Checked on the art side:** every add-on loads, and an SDXL image with `comfyui-inspyrenet-rembg` background removal generates correctly. **Not run yet:** the full art workflows of [20_CHARACTER_ART.md](20_CHARACTER_ART.md), with ControlNet and IPAdapter; Hunyuan3D and Florence2 generation. `comfyui-rmbg` prints `No module named 'triton'` for its SAM3 node, as it did before the update.
 
 **To go back:** in `AIGamestyle/_comfyui/ComfyUI`, run `git checkout v0.21.1`, then `.venv\Scripts\python -m pip install -r requirements.txt` and `.venv\Scripts\python -m pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124`. Music then needs `--force-fp32` again.
+
+## 7. Three music models, and why some sounds were shrill (2026-12-26)
+
+The owner found the sound uncomfortable and too shrill. Measured, not heard:
+
+- **Sound effects made by formula** are plain tones. The parry and the crystal hits have 80 to 100 % of their energy at 2 to 5 kHz.
+- **The music's peaks were cut flat:** the model's sound went over full scale and the FLAC cut it. `make_music.py` now saves 9 dB quieter, so nothing is cut.
+- **The words asked for it:** "bright, energetic, constant intensity". Words such as "warm mellow tone, soft low-passed highs" leave much less high sound.
+
+| `--model` | What | 45 s takes | Licence |
+|---|---|---|---|
+| `xl-sft` (default) | ACE-Step 1.5 XL SFT, 50 steps | 20 s | MIT |
+| `stable3` | Stable Audio 3 Medium, instrumental only | 4 s | Stability AI Community License: free under US$1M yearly revenue |
+| `turbo` | ACE-Step 1.5 Turbo, the first one | 8 s | MIT |
+
+| Energy above 2 kHz | In the game | `turbo`, gentle words | `xl-sft` | `stable3` |
+|---|---|---|---|---|
+| battle_village | 2.1 % | 0.6 % | 0.5 % | 0.5 % |
+| battle_normal | 3.2 % | 0.1 % | 0.2 % | 0.6 % |
+| boss_chapter | 3.1 % | 0.8 % | 0.3 % | 0.9 % |
+
+`python tools/audio/compare_music.py` makes the same pieces with each model at one loudness: open `Build/art_out/audio/compare/index.html`. The files each model needs
+are in `MODELS` in `make_music.py`, from [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files) and
+[Comfy-Org/stable-audio-3](https://huggingface.co/Comfy-Org/stable-audio-3).
+
+## 8. The game's music today (2026-12-26)
+
+The owner listened: both new models are better than the old music. **ACE-Step 1.5 XL SFT for the places, Stable Audio 3 Medium for the bosses** (its choir is good), with softer transitions. This replaces the tracks, sizes and volumes in section 3.
+
+`tools/audio/game_music.json` lists every track: model, tempo, key, words and the takes to try. `python tools/audio/make_game_music.py [names]` makes them into `Build/art_out/audio/game_music/`, with a page to listen (old and new); `--to-game` copies them in.
+
+| Where the change was hard | Now |
+|---|---|
+| The boss track fell 11 dB in its first 3 s | Slow jumps in loudness are evened out, all the way round the loop |
+| A loud end jumped to a quiet start at each repeat | The repeat is where the end is most like the start, with a 4 s fade; if they are not alike, Stable Audio 3 makes the seconds around the join anew |
+| A boss's second half was another piece, in 0.4 s | It is a variation of the first, of the same length, and goes on from the same place over 3 s. Vorkath and the Hollow God have their own (`music.boss_final_low`, `music.boss_hollow_low`) |
+| Walking to a fight: 0.4 s. Back: 1.2 s | 1.2 s and 2.5 s |
+
+The times are in `battle.json` `"music"`: `"fadeInMs"`, `"secondFadeInMs"`, `"stageFadeInMs"`, `"fadeOutMs"`, `"resultFadeOutMs"` (the fight's music under the victory piece).
+
+**Faster fights** (the owner, the same day: "too soft", quicker, with beats, for tension): fights went from 96–120 to 132–156 beats a minute, with driving drums. A track's `"style"` in `game_music.json` is `"battle"` or `"calm"` (walking, victory, defeat). The tool measures how strong the beat is and prefers those takes, and it turns the high sound down to 2.5 % when drums bring more.
+
+**Loudness and size:** every track is at -18 LUFS with its peaks free (they were at about -12.5), and `"volume"` went from 0.45 to 0.95, `"stageVolume"` from 0.35 to 0.55, so walking is about as loud as before and fights a little louder. Files are 32 kHz, Vorbis quality 3: 0.45 to 0.9 MB a loop, 10.0 MB in all (it was 4.2 MB; the web build would download the difference).
+
+The takes were chosen by measurement. For another take, change `"seeds"`. The music before is in `Build/art_out/audio/music_before_20261226/`, the soft version in `music_soft_20261226/` beside it.

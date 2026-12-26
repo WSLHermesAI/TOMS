@@ -117,14 +117,18 @@ void toms::cBattleSystem::f_ResolveAttackTap() {
     }
 
     l_iDmg = f_MetalCap(m_oCs.m_iTarget, l_iDmg, l_oRoll.m_bCrit);
-    f_PopHitRoll(l_oRoll, m_oCs.m_iTarget);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, m_oCs.m_iTarget, l_iDmg);
+    toms::sHeroBlow l_oBlow;
+    l_oBlow.m_iFoe = m_oCs.m_iTarget;
+    l_oBlow.m_iDamage = l_iDmg;
+    l_oBlow.m_strStyle = toms::pop_style::g_pszHit;
+    f_StartBlow(l_oBlow, m_bNoVisuals ? 0 : m_oTuning.m_iHitNumberDelayMs);
+    m_oBlows.f_With(m_oCs.m_iTarget, [this, l_oRoll, l_iWho = m_oCs.m_iTarget] { f_PopHitRoll(l_oRoll, l_iWho); });
     f_DamageFoe(m_oCs.m_iTarget, l_iDmg);
     m_oBView.m_iLastAttackDamage = l_iDmg;   // the battle rig shows attack or miss
     if (l_iDmg > 0) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);   // M8: superMax is per-run, halved by rebirth()
     f_PlayerLook(toms::state::g_pszAttack);
     f_StartAttackPause(true);   // (the hero's own hit: the monsters fill on)
-    f_PopDamage(l_iDmg, m_oCs.m_iTarget, toms::pop_style::g_pszHit);
     f_AfterPlayerHit(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszHit), toms::field::g_pszDmg, std::to_string(l_iDmg)), f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg)));
 }
 
@@ -258,7 +262,6 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     m_oCs.m_iPlayDealt = 0;
     if (l_iDealt > 0) l_iDmg = std::max(0, l_iDmg - l_iDealt);
     l_iDmg = f_MetalCap(l_iT, l_iDmg, l_oRoll.m_bCrit);   // a metal body: 0 or 1 unless critical
-    f_PopHitRoll(l_oRoll, l_iT);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg);
     m_oBView.m_iLastAttackDamage = l_oR.m_bFailed || l_oR.m_iHits == 0 ? 0 : std::max(l_iDmg, l_iDealt);   // the battle rig: attack, or miss for a fail
     if (l_iDmg > 0 && !l_oR.m_bFailed) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);
@@ -270,20 +273,22 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     if (l_bKeepCombo) m_oCs.m_iComboCount = l_oR.m_bFailed || l_oR.m_iHits == 0 || l_bGraze ? 0 : m_oCs.m_iComboCount + 1;
     const toms::sComboTier* l_pComboTier = l_bKeepCombo ? l_oWp.f_ComboTierAt(m_oCs.m_iComboCount) : nullptr;
     if (l_bKeepCombo) f_ComboWord();
-    f_FeelMoment(l_bUlt ? std::string(toms::moment::g_pszUltimate) : l_pComboTier && !l_pComboTier->m_strFeel.empty() ? l_pComboTier->m_strFeel : l_strTier);
+    // what shows as it touches (docs/gameplay/42 §6.1)
+    toms::sHeroBlow l_oBlow;
+    l_oBlow.m_iFoe = l_iT;
+    l_oBlow.m_iDamage = l_iDmg;
+    l_oBlow.m_strStyle = l_bUlt ? toms::pop_style::g_pszPerfect : l_strTier;
+    l_oBlow.m_bNumber = l_iDmg > 0 || l_iDealt == 0;
+    l_oBlow.m_strFeel = l_bUlt ? std::string(toms::moment::g_pszUltimate) : l_pComboTier && !l_pComboTier->m_strFeel.empty() ? l_pComboTier->m_strFeel : l_strTier;
+    const float l_fBurst = std::exchange(m_oBView.m_fArrowBurst, 0.0f);
     // the clip it plays: the ultimate's or the result's big one, if the hero has it; its blow is when the number and the hit show
     const std::string l_strBigClip = l_bUlt ? std::string(toms::state::g_pszAttackBig) : l_pComboTier ? l_pComboTier->m_strClip : l_pRes ? l_pRes->m_strAnim : std::string();
     const bool l_bBig = m_oBView.m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_strBigClip);
-    const int l_iHitMs = f_HeroHitDelayMs(l_bBig ? l_strBigClip : std::string(toms::state::g_pszAttack));
-    if (l_iDmg > 0 || l_iDealt == 0) f_PopDamage(l_iDmg, l_iT, l_bUlt ? toms::pop_style::g_pszPerfect : l_strTier, l_iHitMs);
-    // its named move (07 §5.4): the result row's "move", over the monster; the chain by the player
-    if (l_pRes && !l_pRes->m_strMove.empty() && m_oLocale.f_Has(l_pRes->m_strMove)) f_PopWord(m_oLocale.f_Tr(l_pRes->m_strMove), l_iT, toms::pop_style::g_pszMove + l_strTier);
     if (m_oCs.m_iChain > 1) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain)), -1, toms::pop_style::g_pszChain);
     if (m_oBView.m_iLastAttackDamage > 0) {   // the weapon's particles for its level (or the result's): off it now, on the monster with the number
         if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(l_bUlt)) {
             f_PlayReleaseFx(l_pFx->m_strRelease);
-            const std::string& l_strHitFx = l_pComboTier && !l_pComboTier->m_strFx.empty() ? l_pComboTier->m_strFx : l_pRes && !l_pRes->m_strFx.empty() ? l_pRes->m_strFx : l_pFx->m_strHit;
-            f_PlayBattleFx(l_strHitFx, l_iT, l_iHitMs);
+            l_oBlow.m_strFx = l_pComboTier && !l_pComboTier->m_strFx.empty() ? l_pComboTier->m_strFx : l_pRes && !l_pRes->m_strFx.empty() ? l_pRes->m_strFx : l_pFx->m_strHit;
         }
     } else if (l_pRes && !l_pRes->m_strFx.empty()) {
         f_PlayBattleFx(l_pRes->m_strFx, -1);   // a miss: the result's effect at the player (weapon_play.json "miss_puff")
@@ -291,6 +296,20 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     if (f_BattleRigReady()) {
         f_SetBattleRigState(m_oBView.m_iLastAttackDamage > 0 ? toms::state::g_pszAttack : toms::state::g_pszMiss, true, l_bBig ? l_strBigClip : std::string());
     }
+    if (m_oBView.m_iLastAttackDamage > 0 && l_fBurst > 0.0f) {   // the arrow bursts where it hits (20 §4)
+        l_oBlow.m_bArrow = true;
+        l_oBlow.m_strBurst = toms::weapon_fx::g_pszBowExplode;
+        l_oBlow.m_fBurstScale = l_fBurst;
+        l_oBlow.m_strSound = f_FeelFx().value(toms::field::g_pszBow, nlohmann::json::object()).value(toms::field::g_pszExplodeSound, std::string(toms::key::g_pszSfxExplosion));
+        l_oBlow.m_fPitch = 1.15f - 0.3f * l_oR.m_fCharge;
+        l_oBlow.m_fVolume = 0.85f;
+    }
+    f_StartBlow(l_oBlow, f_ContactMs());
+    m_oBlows.f_With(l_iT, [this, l_oRoll, l_iT, l_strTier, l_strMove = l_pRes ? l_pRes->m_strMove : std::string()] {
+        f_PopHitRoll(l_oRoll, l_iT);
+        // its named move (07 §5.4): the result row's "move", over the monster; the chain by the player
+        if (!l_strMove.empty() && m_oLocale.f_Has(l_strMove)) f_PopWord(m_oLocale.f_Tr(l_strMove), l_iT, toms::pop_style::g_pszMove + l_strTier);
+    });
     f_DamageFoe(l_iT, l_iDmg);
     const std::string l_strCombo = f_TrParam(f_TrParam(m_oLocale.f_Tr(l_oR.m_bFailed ? toms::BATTLE_TEXT::g_pszComboFail : toms::BATTLE_TEXT::g_pszComboHits), toms::field::g_pszHits,
                                               std::to_string(l_oR.m_iHits)), "n", std::to_string(l_oR.m_iPoints));

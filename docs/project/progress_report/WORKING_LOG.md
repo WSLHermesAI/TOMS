@@ -951,3 +951,21 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
 - 2026-12-25: 77 low-poly models for the 79 common monsters, 117 of 117 monsters in 3D (docs/engine/31 §5); packed models, two download qualities asked before the first download, ASTC where smaller (docs/engine/32); double HP for the normal monsters above F20 (docs/gameplay/34 §2.3, Q274 open); title holds its downloads until the quality is chosen (cDownloads::f_Hold), late music retried (sAudio::f_RetryMusic); web built and looked at in Chrome; not committed, not published.
 - 2026-12-25: Q272 yes: web release presets built with -Os; Q274 yes: vampire bat back to 141 HP (model.json hpAbove except), 36 of 42 auto-play climbs reach the end; not committed.
 - 2026-12-25: floors that differ (doc gameplay/44): a sea round each floor, pools, raised tiles, palettes, small things, items in closed boxes that open, seven figures that answer, monster moods; all from stage3d.json "scenery" (only the picture, no rule); cFloorScenery, cFloorProps, floor_relief, stage_scenery; unit.floor_scenery_test, scenario.floor_boxes; Windows only; not committed.
+- **2026-12-26** — **Camera levels, map icons, stairs** (docs/gameplay/45): the walking camera close / normal / far /
+  whole floor or automatic (button, wheel, G), a new floor shown whole first; the mini map draws each thing by its kind,
+  dimmer while in the fog; stairs with a board, a light and a mark at the map's edge. Windows only.
+- **2026-12-26** — **A gate of two tiles is one gate**: one key opens it whole, it is drawn as one door (door_gate.h).
+  **Web:** the sound device stops while the page is hidden or has no focus (built, not published).
+- **2026-12-26** — **Save / load in portrait**: the panel fits a phone held upright (it ran off the right edge).
+- **2026-12-26** — **A used item says the new numbers** in a green toast, from the bag and in a fight (item_said.h).
+- **2026-12-26** — **glTF viewer: animations from another file** (docs/engine/08 §4, gltf_clip_import.h): the bosses, monsters
+  and the hero move in it; Import animations... for any other file. Editor/GltfViewer.cmd starts the newest build.
+- **2026-12-26** — **A material for each part, a trial on the Gearjaw and Vorkath** (docs/gameplay/42 §5.1; metal_parts.py, `"shine"`): brass, enamel, gold,
+  glass eyes, baked shade, a lamp for metal to reflect.
+- **2026-12-26** — **All 25 bosses have a material for each part, and battles glow** (docs/gameplay/42 §3.1, §5.1; `"finish"` in battle.json, `glow` in metal_parts.py);
+  a fighter with glowing parts keeps its basic light; one bright spot's glow has a limit.
+- **2026-12-26** — **Text that can be read** (docs/gameplay/12 §4.3): nothing under 17 units, sharp on big screens, a text size in Settings,
+  the debug windows follow it.
+- **2026-12-26** — **Modern town V1–V3** (docs/gameplay/39 §9.7–9.9): late sun, glow, haze; contact shading, sun shadows in 3 areas; one finished
+  corner (ground_mesh.h, grass_field.h, tools/town/make_ground.py, make_buildings.py). Settings > Graphics: a row for each. V3: 0 of 534 tests ran (switched off).
+- **2026-12-26** — **The hero's 3D model made again** (docs/engine/29 §3; tools/model3d/make_hero.py); metal models no longer nearly black with simple lighting.

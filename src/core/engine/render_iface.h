@@ -164,7 +164,7 @@ struct sWorldModel {
     // How a low-poly model is made to look better (docs/engine/30; actors3d.json): rounded at load (1: 4 times the
     // triangles, 2: 16), a light along its outline (0: none), a softer light (0..1)
     int m_iSmooth = 0;
-    float m_fRim = 0.0f, m_fSoft = 0.0f;
+    float m_fRim = 0.0f, m_fSoft = 0.0f, m_fShine = 0.0f;
 };
 
 class cIRenderer {

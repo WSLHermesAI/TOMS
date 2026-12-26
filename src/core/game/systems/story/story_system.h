@@ -76,6 +76,7 @@ public:
     // Test hook (toms_game --give=...): an item reaches the player as if picked up (receiveItem); "gold:<n>" adds gold, "exp:<n>" EXP (with its level-ups), "points:<n>" attribute points to place.
     void f_DebugGive(const std::string& l_strId);
     void f_ApplyItem(const std::string& l_strId);
+    void f_UseItem(const std::string& l_strId);   // ... by the player, from the bag: a toast says the new numbers (item_said.h)
     bool f_TryUnlockSkill(const std::string& l_strSkillId);
     // The skill-tree menu's row order: grouped by lineage in story order (yinqi/yuqi/yuqi's
     // ch_01/02/03 sequence), root before its own deeper tiers within a lineage. A pure function of

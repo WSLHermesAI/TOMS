@@ -11,6 +11,8 @@
 namespace toms {
 
 // The data cHeroProgress works on, owned by the game (or its nodes): handed in once, when the game makes it.
+struct sHeroNumbers;   // item_said.h
+
 struct sHeroProgressData {
     toms::cPlayerStats& m_oStats;
     sPlayer& m_oPl;
@@ -63,6 +65,7 @@ public:
     void f_GainExp(int l_iExp);
     void f_AddWeaponExp(const std::string& l_strKey, int l_iGain);
     // ---- MP (the magic, docs/gameplay/33 §2): its top from the level and INT ("maxmp"), data/magic.json "hero"
+    toms::sHeroNumbers f_Numbers() const;   // as they are now, the gear counted (item_said.h)
     int f_MaxMp() const;
     int f_Mp() const;                       // sPlayer::m_iMp, -1 (a new game, an older save) reading as full
     void f_SetMp(int l_iMp);

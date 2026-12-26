@@ -14,7 +14,7 @@ body { z-index: 45; }
 #tabs { position: absolute; left: 16px; right: 16px; top: 10px; height: 52px; }
 .tab {
     display: inline-block; height: 48px; line-height: 48px; padding: 0 22px; margin-right: 8px;
-    font-size: 22px; color: #e9eef9; background-color: #6f7285; border-radius: 6px 6px 0 0; cursor: pointer;
+    font-size: 22dp; color: #e9eef9; background-color: #6f7285; border-radius: 6px 6px 0 0; cursor: pointer;
 }
 .tab:hover { background-color: #7d8197; }
 .tab.active { background-color: #8594b0; color: #fff6c2; }
@@ -22,14 +22,14 @@ body { z-index: 45; }
 #close { position: absolute; right: 0; top: 0; width: 48px; height: 48px; line-height: 48px; font-size: 28px; }
 
 .page { position: absolute; left: 16px; right: 16px; top: 68px; bottom: 34px; }
-#hint { position: absolute; left: 20px; bottom: 8px; font-size: 15px; color: #cad0e1; }
-.heading { margin: 10px 0 6px 0; font-size: 18px; color: #f9e9b1; }
-.line { height: 30px; line-height: 30px; font-size: 19px; color: #ffffff; }
-.l-label { display: inline-block; width: 120px; color: #cad0e1; }
+#hint { position: absolute; left: 20px; bottom: 8px; font-size: 17dp; color: #cad0e1; }
+.heading { margin: 10px 0 6px 0; font-size: 18dp; color: #f9e9b1; }
+.line { height: 30px; line-height: 30px; font-size: 19dp; color: #ffffff; }
+.l-label { display: inline-block; width: 120dp; color: #cad0e1; }
 .l-value { color: #ffffff; }
 .gap { height: 10px; }
-.empty { padding: 30px 10px; font-size: 19px; color: #e9f1ff; }
-.hint-center { padding: 120px 20px 0 20px; text-align: center; font-size: 19px; color: #cad0e1; }
+.empty { padding: 30px 10px; font-size: 19dp; color: #e9f1ff; }
+.hint-center { padding: 120px 20px 0 20px; text-align: center; font-size: 19dp; color: #cad0e1; }
 
 /* ---- Status ---- */
 #st-left  { position: absolute; left: 8px; top: 0; width: 470px; bottom: 0; }
@@ -38,33 +38,33 @@ body { z-index: 45; }
 .bar { width: 300px; height: 14px; margin-top: 8px; background-color: #3d4252; border-radius: 4px; }
 .fill-hp  { height: 100%; background-color: #f37b7b; border-radius: 4px; }
 .fill-exp { height: 100%; background-color: #8fc7f5; border-radius: 4px; }
-.bar-text { font-size: 17px; color: #e9eef9; }
+.bar-text { font-size: 17dp; color: #e9eef9; }
 #attrs { max-height: 380px; overflow-y: auto; }
-.attr { height: 42px; line-height: 42px; margin-bottom: 6px; padding: 0 16px; font-size: 20px; color: #ffffff; }
+.attr { height: 42px; line-height: 42px; margin-bottom: 6px; padding: 0 16px; font-size: 20dp; color: #ffffff; }
 .attr-value { float: right; color: #fff6c2; }
 .attr-add { float: right; width: 30px; height: 30px; line-height: 30px; margin: 6px 0 0 12px; text-align: center;
-            font-size: 22px; color: #2e3140; background-color: #9ff0b4; border-radius: 15px; }
+            font-size: 22dp; color: #2e3140; background-color: #9ff0b4; border-radius: 15px; }
 .attr-add:hover { background-color: #b8f5c8; }
 .attr-sub { float: right; width: 30px; height: 30px; line-height: 30px; margin: 6px 0 0 12px; text-align: center;
-            font-size: 22px; color: #3a1d14; background-color: #f0b8a8; border-radius: 15px; }
+            font-size: 22dp; color: #3a1d14; background-color: #f0b8a8; border-radius: 15px; }
 .attr-sub:hover { background-color: #ffd2c6; }
 /* points placed, not kept yet: Confirm keeps them (and saves), Reset drops them */
 #attr-actions { margin-top: 10px; text-align: right; }
 .attr-confirm, .attr-reset { display: inline-block; height: 38px; line-height: 38px; padding: 0 20px; margin-left: 12px;
-                             border-radius: 8px; font-size: 18px; }
+                             border-radius: 8px; font-size: 18dp; }
 .attr-confirm { background-color: #9ff0b4; color: #12321c; }
 .attr-confirm:hover { background-color: #c4f7d2; }
 .attr-reset { background-color: #5a6478; color: #ffffff; }
 .attr-reset:hover { background-color: #78839a; }
 .attr-confirm, .attr-reset { border-width: 3px; border-color: transparent; }
 .attr-confirm.selected, .attr-reset.selected { border-color: #ffed7b; }
-#attr-points { margin-left: 16px; font-size: 16px; color: #9ff0b4; }
-.attr-eff { margin-top: 8px; font-size: 17px; color: #cfe7ff; }
+#attr-points { margin-left: 16px; font-size: 17dp; color: #9ff0b4; }
+.attr-eff { margin-top: 8px; font-size: 17dp; color: #cfe7ff; }
 .attr-eff.now { color: #9ff0b4; }
-.attr-eff.hint { color: #ffd28f; font-size: 15px; }
+.attr-eff.hint { color: #ffd28f; font-size: 17dp; }
 #attr-desc {
     position: absolute; left: 0; right: 0; bottom: 0; height: 150px; padding: 14px 16px;
-    background-color: #4d5466; border-radius: 6px; font-size: 18px; color: #f1f6ff;
+    background-color: #4d5466; border-radius: 6px; font-size: 18dp; color: #f1f6ff;
 }
 
 /* ---- the split layout: list | detail ---- */
@@ -79,14 +79,14 @@ body { z-index: 45; }
 .chips { height: 44px; }
 .chip {
     display: inline-block; height: 36px; line-height: 36px; padding: 0 16px; margin-right: 8px;
-    font-size: 18px; color: #e9eef9; background-color: #6f7285; border-radius: 18px; cursor: pointer;
+    font-size: 18dp; color: #e9eef9; background-color: #6f7285; border-radius: 18px; cursor: pointer;
 }
 .chip:hover { background-color: #7d8197; }
 .chip.active { background-color: #ead98f; color: #2e3140; }
 
 /* Equipment: what each slot wears (click = that slot) */
-#worn { height: 150px; }
-.worn-line { height: 34px; line-height: 34px; padding: 0 12px; margin-bottom: 4px; font-size: 19px; border-radius: 6px; cursor: pointer; background-color: #616678; }
+#worn { min-height: 150px; padding-bottom: 4px; }
+.worn-line { height: 34px; line-height: 34px; padding: 0 12px; margin-bottom: 4px; font-size: 19dp; border-radius: 6px; cursor: pointer; background-color: #616678; }
 .worn-line.current { background-color: #73809e; }
 
 /* the 3-per-row grid (scrolls) */
@@ -98,65 +98,65 @@ body { z-index: 45; }
 .cell:hover { background-color: #747c93; }
 .cell.selected { background-color: #8088a4; border-color: #ffed7b; }
 .cell-icon  { width: 60px; height: 60px; margin-top: 12px; }
-.cell-name  { position: absolute; left: 4px; right: 4px; bottom: 10px; font-size: 17px; color: #ffffff; white-space: nowrap; overflow: hidden; }
-.cell-badge { position: absolute; right: 8px; top: 6px; font-size: 18px; color: #fff9ba; }
-.cell-worn  { position: absolute; left: 8px; top: 4px; font-size: 20px; color: #9ff0b4; }
+.cell-name  { position: absolute; left: 4px; right: 4px; bottom: 10px; font-size: 17dp; color: #ffffff; white-space: nowrap; overflow: hidden; }
+.cell-badge { position: absolute; right: 8px; top: 6px; font-size: 18dp; color: #fff9ba; }
+.cell-worn  { position: absolute; left: 8px; top: 4px; font-size: 20dp; color: #9ff0b4; }
 .cell-lock  { position: absolute; left: 8px; bottom: 36px; width: 10px; height: 10px; border-radius: 2px; background-color: #ead98f; }
 
 /* the selected entry */
 #d-icon { width: 72px; height: 72px; float: left; margin-right: 14px; }
 #d-name { height: 72px; line-height: 72px; font-size: 26px; color: #ffffff; }
-#d-desc { clear: both; margin: 10px 0; font-size: 18px; color: #f1f6ff; }
+#d-desc { clear: both; margin: 10px 0; font-size: 18dp; color: #f1f6ff; }
 #compare { margin-top: 10px; padding: 8px 10px; background-color: #4d5466; border-radius: 6px; }
-.cmp { height: 28px; line-height: 28px; font-size: 17px; color: #ffffff; }
-.cmp.head { color: #cad0e1; font-size: 15px; }
+.cmp { height: 28px; line-height: 28px; font-size: 17dp; color: #ffffff; }
+.cmp.head { color: #cad0e1; font-size: 17dp; }
 .c-label { display: inline-block; width: 120px; color: #cad0e1; }
 .c-now   { display: inline-block; width: 110px; }
 .c-with  { display: inline-block; width: 110px; }
 .cmp.better .c-with { color: #9ff0b4; }
 .cmp.worse .c-with  { color: #ff9c92; }
-#d-note { margin-top: 10px; font-size: 16px; color: #ffd28f; }
+#d-note { margin-top: 10px; font-size: 17dp; color: #ffd28f; }
 /* the detail scrolls above its buttons (a weapon's levels are long; docs/gameplay/30 §1b) */
 #d-scroll { position: absolute; left: 16px; right: 8px; top: 14px; bottom: 70px; overflow-y: auto; padding-right: 8px; }
 #d-levels { margin-top: 12px; padding: 8px 10px; background-color: #4d5466; border-radius: 6px; }
-.lv-title { font-size: 17px; color: #f9e9b1; margin-bottom: 4px; }
+.lv-title { font-size: 17dp; color: #f9e9b1; margin-bottom: 4px; }
 .lvrow { position: relative; padding: 5px 0 5px 120px; border-bottom: 1px #626a80; color: #cad0e1; }
-.lv-head { font-size: 17px; }
+.lv-head { font-size: 17dp; }
 .lv-lv { position: absolute; left: 4px; top: 5px; width: 112px; color: #ffffff; }
 .lv-need { color: #ffd28f; }
-.lv-gives { font-size: 16px; }
+.lv-gives { font-size: 17dp; }
 .lvrow.done .lv-lv { color: #9ff0b4; }
 .lvrow.now { background-color: #5f6b88; }
 .lvrow.now .lv-lv { color: #fff6c2; }
 #d-buttons { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 44px; }
 .dbtn {
     display: inline-block; min-width: 96px; height: 44px; line-height: 44px; padding: 0 12px; margin-right: 10px;
-    font-size: 19px; color: #ffffff; background-color: #7bba94;
+    font-size: 19dp; color: #ffffff; background-color: #7bba94;
 }
 .dbtn:hover { background-color: #8cccaa; }
 .dbtn.off { background-color: #7a7e92; color: #b4b8c6; }
 
 /* ---- Events ---- */
 #events { padding: 8px; background-color: #4d5466; border-radius: 6px; overflow-y: auto; }
-.evrow { height: 46px; line-height: 46px; margin-bottom: 6px; padding: 0 14px; font-size: 19px; color: #ffffff; white-space: nowrap; overflow: hidden; }
+.evrow { height: 46px; line-height: 46px; margin-bottom: 6px; padding: 0 14px; font-size: 19dp; color: #ffffff; white-space: nowrap; overflow: hidden; }
 .evrow.done { color: #a9adbd; }
-.ev-sub { float: right; font-size: 15px; color: #cad0e1; }
-#ev-kind  { font-size: 16px; color: #f9e9b1; }
+.ev-sub { float: right; font-size: 17dp; color: #cad0e1; }
+#ev-kind  { font-size: 17dp; color: #f9e9b1; }
 #ev-title { margin-top: 6px; font-size: 26px; color: #ffffff; }
-#ev-desc  { margin-top: 14px; font-size: 19px; color: #f1f6ff; }
-.ev-link  { font-size: 18px; color: #e9eef9; margin-left: 10px; }
+#ev-desc  { margin-top: 14px; font-size: 19dp; color: #f1f6ff; }
+.ev-link  { font-size: 18dp; color: #e9eef9; margin-left: 10px; }
 
 /* ---- System ---- */
 #sys-rows { overflow-y: auto; }
-.sysrow { height: 52px; line-height: 52px; margin-bottom: 8px; padding: 0 18px; font-size: 21px; color: #ffffff; }
-.rsub { float: right; font-size: 16px; color: #cad0e1; }
+.sysrow { height: 52px; line-height: 52px; margin-bottom: 8px; padding: 0 18px; font-size: 21dp; color: #ffffff; }
+.rsub { float: right; font-size: 17dp; color: #cad0e1; }
 #sys-header { font-size: 26px; color: #f9e9b1; }
-#sys-sub { margin-top: 4px; font-size: 17px; color: #cad0e1; }
+#sys-sub { margin-top: 4px; font-size: 17dp; color: #cad0e1; }
 #sys-list { margin-top: 12px; height: 500px; overflow-y: auto; }
-#sys-list .row { height: 46px; line-height: 46px; margin-bottom: 8px; padding: 0 14px; font-size: 19px; color: #ffffff; }
-#sys-list.compact .row { height: 36px; line-height: 36px; margin-bottom: 4px; font-size: 18px; }
-.section { margin: 6px 0 4px 4px; font-size: 16px; color: #f9e9b1; }
-#sys-back { position: absolute; right: 16px; bottom: 14px; width: 120px; height: 42px; line-height: 42px; font-size: 18px; }
+#sys-list .row { height: 46px; line-height: 46px; margin-bottom: 8px; padding: 0 14px; font-size: 19dp; color: #ffffff; }
+#sys-list.compact .row { height: 36px; line-height: 36px; margin-bottom: 4px; font-size: 18dp; }
+.section { margin: 6px 0 4px 4px; font-size: 17dp; color: #f9e9b1; }
+#sys-back { position: absolute; right: 16px; bottom: 14px; width: 120px; height: 42px; line-height: 42px; font-size: 18dp; }
 
 /* ---- confirm dialogs ---- */
 /* in the middle of the canvas, whatever its shape (on the 1024 x 768 canvas: x 232, y 279) */
@@ -164,14 +164,14 @@ body { z-index: 45; }
 .confirm.with-body { margin-top: -130px; height: 260px; }
 .question { margin-top: 50px; padding: 0 20px; font-size: 25px; color: #f9e9b1; }
 .confirm.with-body .question { margin-top: 30px; }
-.body     { margin-top: 10px; font-size: 18px; color: #cad0e1; }
+.body     { margin-top: 10px; font-size: 18dp; color: #cad0e1; }
 .answers  { position: absolute; left: 0; right: 0; bottom: 26px; }
-.answer   { display: inline-block; width: 160px; height: 52px; line-height: 52px; margin: 0 20px; text-align: center; font-size: 20px; color: #ffffff; }
+.answer   { display: inline-block; width: 160px; height: 52px; line-height: 52px; margin: 0 20px; text-align: center; font-size: 20dp; color: #ffffff; }
 
 /* ---- portrait: the panel fills the screen; each page's two columns are stacked (the list above, the detail below) ---- */
 @media (orientation: portrait) {
     #panel  { left: 12px; right: 12px; margin-left: 0; width: auto; top: 12px; bottom: 12px; height: auto; }
-    .tab    { padding: 0 14px; margin-right: 6px; font-size: 20px; }
+    .tab    { padding: 0 14px; margin-right: 6px; font-size: 20dp; }
     /* Status: one column. The stats take the height they need; the attributes the rest: their heading, the list
        (scrolling when it must), Confirm / Reset, the description. */
     .page.status { display: flex; flex-direction: column; }

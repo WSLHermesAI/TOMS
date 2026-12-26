@@ -1,0 +1,22 @@
+{
+  "_comment": "A floor entered for the first time (docs/gameplay/45_CAMERA_LEVELS.md §2): F01 shown whole, its fog lifted, before the camera comes down; nothing of it counts as seen (the mini map still shows its things as unseen).",
+  "scene": "stage",
+  "stage": "F01",
+  "cameraLevel": "auto",
+  "floorIntro": true,
+  "test": {
+    "frames": 60
+  },
+  "expect": {
+    "walk3d": true,
+    "at": [
+      8,
+      8
+    ],
+    "miniMapUnseen": 1
+  },
+  "player": {
+    "x": 8,
+    "y": 8
+  }
+}

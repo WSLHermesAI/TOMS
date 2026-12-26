@@ -118,10 +118,30 @@ void f_TestShot(const cActorBook& l_oBook, toms::cActorModels& l_oModels) {
         l_upA->f_Update(5.0f);
         if (l_iAway < 0 && l_upA->f_ShotsFlying() == 1) { l_iAway = l_iMs; CHECK(!l_upA->f_ShotReady(), "away: none on the string"); }
     }
-    const int l_iBlow = l_oD.f_HitMs(toms::state::g_pszAttack);
+    const int l_iBlow = l_upA->f_BlowMs(toms::state::g_pszAttack);
     CHECK(l_iAway == 100, "the arrow goes at its time: " + std::to_string(l_iAway));
-    CHECK(std::abs(l_iLanded - l_iBlow) <= 10, "it lands with the blow: " + std::to_string(l_iLanded) + " / " + std::to_string(l_iBlow));
+    CHECK(std::abs(l_iLanded - l_iBlow) <= 5, "it lands with the blow: " + std::to_string(l_iLanded) + " / " + std::to_string(l_iBlow));
     CHECK(glm::length(l_v3Landed - l_v3Target) < 1e-4f && l_upA->f_ShotsFlying() == 0, "on the target, and is gone");
+    // the game hurries the clip: the arrow leaves soon after the player lets go, and lands when it was said to (every frame length)
+    for (float l_fStep : {4.0f, 16.0f, 33.0f}) for (const char* l_pszClip : {toms::state::g_pszAttack, toms::state::g_pszAttackBig}) {
+        l_iLanded = -1;
+        l_upA->f_Play(l_pszClip, true);
+        const int l_iIn = l_upA->f_HurryToBlow(450, 50);
+        CHECK(l_upA->f_ShotReady() && l_iIn >= 50 + l_oD.m_oShot.m_iFlightMs && l_iIn <= 50 + l_oD.m_oShot.m_iFlightMostMs, "said to land in " + std::to_string(l_iIn));
+        int l_iWant = -1;
+        for (int l_iN = 1; l_iN * l_fStep < 700.0f; l_iN++) {
+            l_iMs = l_iN;
+            l_upA->f_Update(l_fStep);
+            if (l_iWant < 0 && l_iN * l_fStep >= (float)l_iIn) l_iWant = l_iN;
+        }
+        CHECK(l_iLanded == l_iWant, std::string(l_pszClip) + ": in the frame it was said to land: " + std::to_string(l_iLanded) + " / " + std::to_string(l_iWant));
+    }
+    l_iLanded = -1;   // a miss flies past: it never lands
+    l_upA->f_MissNext(true);
+    l_upA->f_Play(toms::state::g_pszAttack, true);
+    for (l_iMs = 5; l_iMs < 1200; l_iMs += 5) l_upA->f_Update(5.0f);
+    CHECK(l_iLanded == -1 && l_upA->f_ShotsFlying() == 0, "a miss does not land");
+    l_upA->f_MissNext(false);
     // a moment looked at in the editor: the arrow as it is then
     l_upA->f_Seek(50.0f);
     CHECK(l_upA->f_ShotReady(), "at 50 ms it is on the string");
@@ -154,6 +174,19 @@ void f_TestStep(const cActorBook& l_oBook, toms::cActorModels& l_oModels) {
     CHECK(l_v3Blow.z > l_v3Before.z + 0.8f, "at the blow the sword's hand is at the target (forward " + std::to_string(l_v3Blow.z - l_v3Before.z) + " m)");
     for (int l_iMs = 0; l_iMs < 2000; l_iMs += 10) l_upA->f_Update(10.0f);
     CHECK(l_upA->f_Finished() && l_upA->f_StepM() == 0.0f, "back in his place");
+    l_upA->f_Play(toms::state::g_pszAttack, true);
+    CHECK(l_upA->f_HurryToBlow(100, 50) == 100 && l_upA->f_TimeMs() == (float)(l_iBlow - 100), "a cut touches 100 ms after the swipe");
+    // hit: pushed at once, back in its place after
+    l_upA->f_Play(toms::state::g_pszIdle, true);
+    for (int l_iMs = 0; l_iMs < 2000; l_iMs += 10) l_upA->f_Update(10.0f);
+    auto l_fnHead = [&] { l_upA->f_Stand(glm::vec3(0.0f), 0.0f, 1.7f); glm::vec3 l_v3P(0.0f); l_upA->f_Point("weapon", glm::vec3(0.0f), l_v3P); return l_v3P; };   // name-ok
+    const glm::vec3 l_v3Still = l_fnHead();
+    l_upA->f_Knock(glm::vec3(0.0f, 0.0f, -0.4f), 15.0f, 300.0f);
+    CHECK(l_fnHead().z < l_v3Still.z - 0.2f, "knocked back in the hit's own frame");
+    for (int l_iMs = 0; l_iMs < 300; l_iMs += 10) l_upA->f_Update(10.0f);
+    const glm::vec3 l_v3Again = l_fnHead();
+    l_upA->f_Knock(glm::vec3(0.0f), 0.0f, 0.0f);
+    CHECK(glm::length(l_fnHead() - l_v3Again) < 1e-4f, "and in its place again");
     // the weapon stays in the hand, whatever he does
     glm::vec3 l_v3Grip(0.0f);
     l_upA->f_Point("weapon", -l_oD.m_vAttach[0].m_v3At, l_v3Grip);   // name-ok

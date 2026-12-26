@@ -134,7 +134,7 @@ bool cReplayBrowser::f_ChooseFolder() {
 void cReplayBrowser::f_Draw(float l_fScreenW, float l_fScreenH) {
     if (!m_bShown) return;
     if (!m_bScanned) f_SetRoot(m_strRoot);
-    const cReplayUiScale l_oScale(m_fUiScale);   // (its style pushed until the end of f_Draw, after ImGui::End)
+    const cReplayUiScale l_oScale(m_fUiScale / imgui_scale::f_Screen());   // (its style pushed until the end of f_Draw, after ImGui::End)
     const float l_fS = m_fUiScale;
     const ImVec2 l_v2Size(std::min(l_fScreenW - 20.0f, 1200.0f * l_fS), std::min(l_fScreenH - 20.0f, 640.0f * l_fS));
     ImGui::SetNextWindowPos(ImVec2((l_fScreenW - l_v2Size.x) * 0.5f, (l_fScreenH - l_v2Size.y) * 0.5f), ImGuiCond_Appearing);

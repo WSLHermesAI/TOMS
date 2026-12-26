@@ -406,10 +406,16 @@ bool cChestObject::f_BumpBeforeStep(int l_iX, int l_iY) {
     return true;
 }
 
-sMapRect cDoorObject::f_Rect(const sMapView& l_oV) const {   // the full tile
+sMapRect cDoorObject::f_Rect(const sMapView& l_oV) const {   // the full tile; a gate west to east: all of its tiles, north to south: its middle
     const sEntity* l_pE = f_Entity();
     sMapRect l_oR;
-    if (l_pE) { l_oR.m_fX = l_oV.m_fOx + l_pE->m_iX * l_oV.m_fTs; l_oR.m_fY = l_oV.m_fOy + l_pE->m_iY * l_oV.m_fTs; l_oR.m_fW = l_oV.m_fTs; l_oR.m_fH = l_oV.m_fTs; }
+    const float l_fMore = (float)(m_iGate - 1);
+    if (l_pE) {
+        l_oR.m_fX = l_oV.m_fOx + l_pE->m_iX * l_oV.m_fTs;
+        l_oR.m_fY = l_oV.m_fOy + (l_pE->m_iY + (m_bGateAlongX ? 0.0f : l_fMore * 0.5f)) * l_oV.m_fTs;
+        l_oR.m_fW = l_oV.m_fTs * (m_bGateAlongX ? 1.0f + l_fMore : 1.0f);
+        l_oR.m_fH = l_oV.m_fTs;
+    }
     return l_oR;
 }
 

@@ -13,6 +13,7 @@
 #include "run_away.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "walk_camera.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
 
@@ -28,6 +29,7 @@ void cGame::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     if (l_iPhase != 0 || m_oOverlays.f_ModalActive()) return;
     if (m_oWalk.m_bFirstPerson && m_oWalk.m_bWalk3DOn && m_oFpPad.f_Press(m_oWalkView.f_FpPadScreen(), l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29 §1)
     if (m_oWalk.m_bWalk3DOn && m_oMiniMap.f_Press(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
+    if (m_oWalk.m_bWalk3DOn && m_oWalkView.f_Camera().f_Press(l_fPx, l_fPy)) return;   // the camera's level (docs/gameplay/45)
     int l_iTx, l_iTy;
     if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) return;
     if (int l_iFx = 0, l_iFy = 0; m_oWalkView.f_NookFront(l_iTx, l_iTy, l_iFx, l_iFy)) {   // a nook: to the tile before it, then into it

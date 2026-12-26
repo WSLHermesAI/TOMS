@@ -1,0 +1,23 @@
+{
+  "_comment": "The same for a gate two tiles north to south: F02's at (12,13) and (12,14), the hero west of it with one key. Right opens it, right again steps in, down steps onto its other tile.",
+  "scene": "stage",
+  "stage": "F02",
+  "player": {
+    "x": 11,
+    "y": 13,
+    "keys": {
+      "yellow": 1
+    }
+  },
+  "test": {
+    "frames": 110,
+    "keys": "right@10,right@40,down@70"
+  },
+  "expect": {
+    "walk3d": true,
+    "at": [
+      12,
+      14
+    ]
+  }
+}

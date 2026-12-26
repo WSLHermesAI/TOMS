@@ -10,7 +10,7 @@
 | `AnimEditor.cmd` | `bin\anim_editor.exe` | 節點動畫（`.anim`）：在時間軸上移動、旋轉、縮放精靈圖並改變顏色 |
 | `ParticleEditor.cmd` | `bin\particle_editor.exe` | 粒子特效（`.particle`）：火焰、火花、煙、魔法 |
 | `FontEditor.cmd` | `bin\font_editor.exe` | 圖片字型（`.fnt` + `.png`），每個字元一張圖片 |
-| `GltfViewer.cmd` | `bin\gltf_viewer.exe` | 檢視 3D 模型（`.gltf` / `.glb`）：動畫、燈光、鏡頭、物理 |
+| `GltfViewer.cmd` | `gltf_viewer.exe`（本 repo 最新的建置，沒有時用 `bin\`） | 檢視 3D 模型（`.gltf` / `.glb`）：動畫、燈光、鏡頭、物理 |
 | `ActorEditor.cmd` | `actor_editor.exe`（使用本 repo 最新的建置） | 3D 戰鬥者：手上的武器、箭、每個動畫的特效、音效和打中的時間（[docs/engine/29](../../docs/engine/zh_TW/29_3D_HERO.md) §4.3） |
 | `UiEditor.cmd` | `bin\ui_editor.exe` | 遊戲畫面（`.rml`／`.rcss`）與執行中的遊戲並排，輸入時就顯示每個修改 |
 | `BattleEditor.cmd` | `battle_editor.exe`（使用本 repo 最新的建置） | 戰鬥：怪物、武器、圓圈圖形，以及和遊戲一樣的 3D 測試戰鬥（[docs/gameplay/13](../../docs/gameplay/zh_TW/13_BATTLE_EDITOR.md)） |
@@ -94,6 +94,8 @@
 | `1`..`9` | 只播放該動畫 |
 | `C` 或鏡頭按鈕 | 切換檔案中的鏡頭（最後回到自由鏡頭） |
 | 點選網格，再按 `T` / `E` / `S` | 選取其節點，然後移動 / 旋轉 / 縮放（不會存回檔案） |
+
+遊戲的戰鬥者（`assets\media\actors3d`）會自動載入動畫；*Import animations...* 可以把其他檔案的動畫用在骨頭相同的模型上。
 
 面板會顯示模型用到的功能（綠色：有繪製，橘色：忽略）、動畫、變形目標、檔案的燈光或燈光組、陰影與物理。
 

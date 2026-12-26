@@ -3,6 +3,7 @@
 // and its tools (the tree, the handles, the animations) work on it; this class holds the others. A click on another one
 // trades places (f_Swap): the row keeps its order, so nothing moves on the screen.
 #pragma once
+#include "gltf_clip_import.h"
 #include "gltf_renderer.h"
 
 #include <glm/glm.hpp>
@@ -30,6 +31,7 @@ struct sOpenModel {
     gltf::cPose m_oPose;
     std::shared_ptr<next::cGltfRenderer::sGpuModel> m_spGpu;
     std::vector<char> m_vPlaying;                             // per animation
+    gltf::sClipImport m_oImport;                              // the animations it got from another file
     std::map<std::pair<int, int>, float> m_mapManualWeights;  // (node, target) -> weight set by a slider
     std::map<int, sNodeEdit> m_mapEdits;
     glm::vec3 m_v3Min{-1.0f}, m_v3Max{1.0f};                  // its own box, over its animation

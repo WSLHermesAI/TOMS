@@ -14,6 +14,7 @@
 #include "render_iface.h"
 #include "stage.h"
 #include "stage_node.h"
+#include "walk_camera.h"
 #include "walk_state.h"
 
 #include <json.hpp>
@@ -27,7 +28,7 @@
 #include <utility>
 #include <vector>
 
-toms::cWalkView3D::cWalkView3D(const sData& l_oD) : sWalkView3DData(l_oD), m_upScenery(std::make_unique<cFloorScenery>()), m_upProps(std::make_unique<cFloorProps>()) {}
+toms::cWalkView3D::cWalkView3D(const sData& l_oD) : sWalkView3DData(l_oD), m_upCamera(std::make_unique<cWalkCamera>()), m_upScenery(std::make_unique<cFloorScenery>()), m_upProps(std::make_unique<cFloorProps>()) {}
 toms::cWalkView3D::~cWalkView3D() = default;
 
 void toms::cWalkView3D::f_SetModelFiles(std::function<std::string(const std::string&)> l_fnResolve) { m_upProps->f_SetFiles(std::move(l_fnResolve)); }

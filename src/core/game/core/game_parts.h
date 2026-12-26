@@ -313,6 +313,7 @@ struct sGameParts {
     static constexpr int m_iEventLogCheckEveryMs = 500;
     static constexpr int m_iAutosaveIntervalMs = 3000;   // flush at most this often, when dirty
     float m_fUiScale = 1.0f;    // setUiScale(): dialogue box size on phones
+    int m_iScreenShort = 768;   // f_SetScreenShort: the screen's short side in pixels (the text's default size)
     bool m_bPhone = false;      // f_SetPhone: Settings > Graphics' defaults are a phone's
     toms::sArena m_oArena;
     std::set<int> m_setTutorialSeen;       // the tutorial's "once" steps done since this new game began

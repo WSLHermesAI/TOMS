@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - The town</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="dungeon.html"><span class="en">The Dungeon Tower</span><span class="zh">地城之塔</span></a></li>
+<li class="here"><a href="town.html"><span class="en">The town</span><span class="zh">城鎮</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#what"><span class="en">The town</span><span class="zh">城鎮</span></a></li>
+<li><a href="#views"><span class="en">Two views</span><span class="zh">兩種視角</span></a></li>
+<li><a href="#grow"><span class="en">It grows</span><span class="zh">城鎮會成長</span></a></li>
+<li><a href="#people"><span class="en">The people</span><span class="zh">居民</span></a></li>
+<li><a href="#gifts"><span class="en">Gifts and requests</span><span class="zh">謝禮與請託</span></a></li>
+<li><a href="#light"><span class="en">The light</span><span class="zh">光線</span></a></li>
+<li><a href="#later"><span class="en">Not built yet</span><span class="zh">尚未製作</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">The town</span><span class="zh">城鎮</span></h1>
+<h2 id="what"><span class="en">The town</span><span class="zh">城鎮</span></h2>
+<p><span class="en">Main screen > <b>Town</b>: a 3D town the hero walks in between climbs. The people he frees from the tower come to live here. Tap a building or its sign and he walks to its door, or walk there and press the red button.</span><span class="zh">主畫面 > <b>城鎮</b>：兩次攀登之間，主角可以走動的 3D 城鎮。從塔裡救出來的人會住進來。點建築或它的招牌，主角就走到門口；也可以自己走過去再按紅色按鈕。</span></p>
+<figure><img src="../gameplay/town/town_two_views.jpg" alt="The whole town, and behind the hero (2026-12-23, before the new light)" class="shot" title="" loading="lazy"><figcaption><span class="en">The whole town, and behind the hero (2026-12-23, before the new light)</span><span class="zh">整個城鎮，以及跟隨主角（2026-12-23，換新光線之前）</span></figcaption></figure>
+<h2 id="views"><span class="en">Two views</span><span class="zh">兩種視角</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en"></span><span class="zh"></span></th><th><span class="en">Whole town</span><span class="zh">看全城鎮</span></th><th><span class="en">Follow the hero</span><span class="zh">跟隨主角</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Camera</span><span class="zh">鏡頭</span></td><td><span class="en">high, all of the town in the window</span><span class="zh">從高處看，整個城鎮都在畫面裡</span></td><td><span class="en">low behind him, as in Dragon Quest</span><span class="zh">在他身後的低處，像勇者鬥惡龍</span></td></tr>
+<tr><td><span class="en">Walk</span><span class="zh">走路</span></td><td><span class="en">arrow keys, WASD, or tap the ground</span><span class="zh">方向鍵、WASD，或點地面</span></td><td><span class="en">the same; up is always away from the camera</span><span class="zh">相同；上永遠是遠離鏡頭</span></td></tr>
+<tr><td><span class="en">Turn</span><span class="zh">轉動</span></td><td><span class="en">drag, or Q / E</span><span class="zh">拖曳，或 Q / E</span></td><td><span class="en">drag (up and down too), or Q / E</span><span class="zh">拖曳（也可上下），或 Q / E</span></td></tr>
+<tr><td><span class="en">Switch</span><span class="zh">切換</span></td><td><span class="en">the button at the bottom right, or Tab</span><span class="zh">右下角的按鈕，或 Tab</span></td><td><span class="en">the same</span><span class="zh">相同</span></td></tr>
+</tbody></table></div>
+<h2 id="grow"><span class="en">It grows</span><span class="zh">城鎮會成長</span></h2>
+<p><span class="en">The town grows with the number of people rescued, at 4 and 10: new houses, roads and land.</span><span class="zh">城鎮隨著救出的人數成長（4、10 人時）：新的房子、道路和土地。</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Rescued</span><span class="zh">救出人數</span></th><th><span class="en">Size</span><span class="zh">大小</span></th><th><span class="en">Buildings that appear</span><span class="zh">出現的建築</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td>41 × 39.5 m</td><td><span class="en">Castle: quests, The tower, Village, Shop, Smith, West house, East house</span><span class="zh">王城・任務、魔塔、村莊、商店、鐵匠、西邊的房子、東邊的房子</span></td></tr>
+<tr><td>4</td><td>68.5 × 39.5 m</td><td><span class="en">Bakery, Inn, Healer&#x27;s house, Library</span><span class="zh">麵包店、旅店、治療師的家、圖書館</span></td></tr>
+<tr><td>10</td><td>68.5 × 56 m</td><td><span class="en">The family&#x27;s house, Mill, Weavers&#x27; house</span><span class="zh">主角的家、磨坊、織布人的家</span></td></tr>
+</tbody></table></div>
+<p><span class="en">The smith is a ruin until the blacksmith is rescued.</span><span class="zh">鐵匠鋪在救出鐵匠之前是一座廢墟。</span></p>
+<h2 id="people"><span class="en">The people</span><span class="zh">居民</span></h2>
+<p><span class="en">21 people have a life of their own: they walk the roads, work, stop, chat with each other, and go home. Near the hero they turn and greet him; Enter or a tap opens their talk. At most 10 are out at a time. Somebody just rescued waits with a golden "!".</span><span class="zh">21 位居民有自己的生活：在路上走、工作、停下來、互相聊天、回家。主角靠近時他們會轉身打招呼；按 Enter 或點他們就能對話。同時最多 10 人在外面。剛被救出的人頭上有金色的「!」。</span></p>
+<figure><img src="../gameplay/town/town_people.jpg" alt="The town with people home" class="shot" title="" loading="lazy"><figcaption><span class="en">The town with people home</span><span class="zh">有人回家的城鎮</span></figcaption></figure>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Who</span><span class="zh">人物</span></th><th><span class="en">Place</span><span class="zh">地方</span></th><th><span class="en">Figure</span><span class="zh">外觀</span></th><th><span class="en">Gift</span><span class="zh">謝禮</span></th></tr></thead>
+<tbody>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_pilgrim.png" alt=""> <span class="en">Village Elder</span><span class="zh">村長</span></td><td><span class="en">Village</span><span class="zh">村莊</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td>-</td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_old_hero.png" alt=""> <span class="en">Old Hero</span><span class="zh">退休的老英雄</span></td><td><span class="en">The Weapon Master&#x27;s Yard</span><span class="zh">武師的院子</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td>-</td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_baker.png" alt=""> <span class="en">Baker</span><span class="zh">麵包師</span></td><td><span class="en">Bakery</span><span class="zh">麵包店</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_healer.png" alt=""> <span class="en">Healer</span><span class="zh">治療師</span></td><td><span class="en">The Healer&#x27;s Hut</span><span class="zh">治療師的小屋</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_village_boy.png" alt=""> <span class="en">Tobi</span><span class="zh">小托</span></td><td><span class="en">Tobi&#x27;s Barrel</span><span class="zh">小托的木桶</span></td><td><span class="en">3D</span><span class="zh">3D</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_peddler.png" alt=""> <span class="en">Pip</span><span class="zh">皮普</span></td><td><span class="en">Pip&#x27;s Stall</span><span class="zh">皮普的雜貨攤</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_blacksmith.png" alt=""> <span class="en">Blacksmith</span><span class="zh">鐵匠</span></td><td><span class="en">The Forge</span><span class="zh">鐵匠鋪</span></td><td><span class="en">3D</span><span class="zh">3D</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_cartographer.png" alt=""> <span class="en">Cartographer</span><span class="zh">製圖師</span></td><td><span class="en">The Cartographer&#x27;s Table</span><span class="zh">製圖師的桌子</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_innkeeper.png" alt=""> <span class="en">The Innkeeper</span><span class="zh">旅店老闆娘</span></td><td><span class="en">The Inn</span><span class="zh">旅店</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_scholar.png" alt=""> <span class="en">Scholar</span><span class="zh">學者</span></td><td><span class="en">The Scholar&#x27;s Study</span><span class="zh">學者的書房</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_dwarf.png" alt=""> <span class="en">Dwarf</span><span class="zh">矮人</span></td><td><span class="en">The Dwarf&#x27;s Anvil</span><span class="zh">矮人的打鐵台</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_archer_scout.png" alt=""> <span class="en">Archer Scout</span><span class="zh">弓箭斥候</span></td><td><span class="en">The Scout&#x27;s Lookout</span><span class="zh">斥候的瞭望台</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_miller.png" alt=""> <span class="en">Miller</span><span class="zh">磨坊主</span></td><td><span class="en">The Village Square</span><span class="zh">村子廣場</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_weaver.png" alt=""> <span class="en">Weaver</span><span class="zh">織布女</span></td><td><span class="en">The Village Square</span><span class="zh">村子廣場</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_fisherman.png" alt=""> <span class="en">Fisherman</span><span class="zh">漁夫</span></td><td><span class="en">The Village Square</span><span class="zh">村子廣場</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_tailor.png" alt=""> <span class="en">Tailor</span><span class="zh">裁縫</span></td><td><span class="en">The Village Square</span><span class="zh">村子廣場</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_hunter.png" alt=""> <span class="en">Mira</span><span class="zh">米菈</span></td><td><span class="en">Mira&#x27;s Practice Yard</span><span class="zh">米菈的練習場</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_lumberjack.png" alt=""> <span class="en">Bran</span><span class="zh">布蘭</span></td><td><span class="en">The Burned Houses</span><span class="zh">燒毀的房子</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_farmer.png" alt=""> <span class="en">Dad</span><span class="zh">爸爸</span></td><td><span class="en">Home</span><span class="zh">家</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_farmer_wife.png" alt=""> <span class="en">Mom</span><span class="zh">媽媽</span></td><td><span class="en">Home</span><span class="zh">家</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+<tr><td><img class="icon" src="../../art_raw/sprites/npc_village_girl.png" alt=""> <span class="en">The taken children</span><span class="zh">被抓走的孩子們</span></td><td><span class="en">The New Schoolroom</span><span class="zh">新學堂</span></td><td><span class="en">picture</span><span class="zh">圖片</span></td><td><span class="en">yes</span><span class="zh">有</span></td></tr>
+</tbody></table></div>
+<h2 id="gifts"><span class="en">Gifts and requests</span><span class="zh">謝禮與請託</span></h2>
+<ul>
+<li><span class="en"><b>Gift:</b> somebody freed gives something small at the first talk.</span><span class="zh"><b>謝禮：</b>被救出的人在第一次對話時送一份小禮物。</span></li>
+<li><span class="en"><b>Request:</b> one at a time in the whole town, a golden "?" over the head. Bring what they ask for; the next one comes after another climb.</span><span class="zh"><b>請託：</b>全城鎮一次只有一件，頭上有金色的「?」。把他們要的東西帶回來；下一件要再攀登一次才會出現。</span></li>
+</ul>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Who</span><span class="zh">人物</span></th><th><span class="en">Asks for</span><span class="zh">想要</span></th><th><span class="en">Reward</span><span class="zh">獎勵</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Baker</span><span class="zh">麵包師</span></td><td><a href="items.html#i_junk_slime_gel"><span class="en">Slime Gel</span><span class="zh">史萊姆黏液</span></a> ×2</td><td><a href="items.html#i_potion_red"><span class="en">Red Health Potion</span><span class="zh">紅血瓶</span></a> ×2<br><span class="en">20 gold</span><span class="zh">20 金幣</span></td></tr>
+<tr><td><span class="en">Tobi</span><span class="zh">小托</span></td><td><a href="items.html#i_junk_bat_wing"><span class="en">Bat Wing</span><span class="zh">蝙蝠翼</span></a> ×2</td><td><a href="items.html#i_potion_str"><span class="en">Strength Potion</span><span class="zh">力量藥水</span></a> ×1</td></tr>
+<tr><td><span class="en">Healer</span><span class="zh">治療師</span></td><td><a href="items.html#i_junk_bone"><span class="en">Beast Bone</span><span class="zh">獸骨</span></a> ×3</td><td><a href="items.html#i_potion_blue"><span class="en">Blue Health Potion</span><span class="zh">藍血瓶</span></a> ×2</td></tr>
+<tr><td><span class="en">Pip</span><span class="zh">皮普</span></td><td><a href="items.html#i_junk_rusty_coin"><span class="en">Rusty Coin</span><span class="zh">生鏽銅幣</span></a> ×3</td><td><span class="en">70 gold</span><span class="zh">70 金幣</span></td></tr>
+<tr><td><span class="en">Blacksmith</span><span class="zh">鐵匠</span></td><td><a href="items.html#i_mat_iron_ore"><span class="en">Iron Ore</span><span class="zh">鐵礦石</span></a> ×3</td><td><a href="items.html#i_mat_steel_ingot"><span class="en">Steel Ingot</span><span class="zh">精鋼錠</span></a> ×1</td></tr>
+<tr><td><span class="en">Cartographer</span><span class="zh">製圖師</span></td><td><a href="items.html#i_mat_eagle_feather"><span class="en">Eagle Feather</span><span class="zh">鷹羽</span></a> ×1</td><td><span class="en">150 gold</span><span class="zh">150 金幣</span></td></tr>
+<tr><td><span class="en">The Innkeeper</span><span class="zh">旅店老闆娘</span></td><td><a href="items.html#i_junk_slime_gel"><span class="en">Slime Gel</span><span class="zh">史萊姆黏液</span></a> ×2</td><td><a href="items.html#i_potion_blue"><span class="en">Blue Health Potion</span><span class="zh">藍血瓶</span></a> ×2</td></tr>
+<tr><td><span class="en">Scholar</span><span class="zh">學者</span></td><td><a href="items.html#i_mat_mana_shard"><span class="en">Mana Shard</span><span class="zh">魔力碎片</span></a> ×2</td><td><a href="items.html#i_potion_mp"><span class="en">Mana Potion</span><span class="zh">魔力藥水</span></a> ×3<br><span class="en">30 gold</span><span class="zh">30 金幣</span></td></tr>
+<tr><td><span class="en">Dwarf</span><span class="zh">矮人</span></td><td><a href="items.html#i_mat_iron_ore"><span class="en">Iron Ore</span><span class="zh">鐵礦石</span></a> ×4</td><td><a href="items.html#i_mat_steel_ingot"><span class="en">Steel Ingot</span><span class="zh">精鋼錠</span></a> ×1<br><span class="en">40 gold</span><span class="zh">40 金幣</span></td></tr>
+<tr><td><span class="en">Archer Scout</span><span class="zh">弓箭斥候</span></td><td><a href="items.html#i_mat_bowstring"><span class="en">Bowstring</span><span class="zh">弓弦</span></a> ×2</td><td><a href="items.html#i_mat_eagle_feather"><span class="en">Eagle Feather</span><span class="zh">鷹羽</span></a> ×1</td></tr>
+<tr><td><span class="en">Weaver</span><span class="zh">織布女</span></td><td><a href="items.html#i_junk_bat_wing"><span class="en">Bat Wing</span><span class="zh">蝙蝠翼</span></a> ×2</td><td><span class="en">60 gold</span><span class="zh">60 金幣</span></td></tr>
+<tr><td><span class="en">Fisherman</span><span class="zh">漁夫</span></td><td><a href="items.html#i_mat_bowstring"><span class="en">Bowstring</span><span class="zh">弓弦</span></a> ×2</td><td><a href="items.html#i_potion_blue"><span class="en">Blue Health Potion</span><span class="zh">藍血瓶</span></a> ×3</td></tr>
+<tr><td><span class="en">Mira</span><span class="zh">米菈</span></td><td><a href="items.html#i_mat_eagle_feather"><span class="en">Eagle Feather</span><span class="zh">鷹羽</span></a> ×1</td><td><a href="items.html#i_mat_star_dust"><span class="en">Star Dust</span><span class="zh">星塵</span></a> ×1</td></tr>
+<tr><td><span class="en">The taken children</span><span class="zh">被抓走的孩子們</span></td><td><a href="items.html#i_junk_rusty_coin"><span class="en">Rusty Coin</span><span class="zh">生鏽銅幣</span></a> ×4</td><td><a href="items.html#i_potion_def"><span class="en">Defense Potion</span><span class="zh">防禦藥水</span></a> ×1</td></tr>
+</tbody></table></div>
+<h2 id="light"><span class="en">The light</span><span class="zh">光線</span></h2>
+<p><span class="en">It is always late afternoon: a low, warm sun with long shadows, bright parts that glow, and haze in the distance. Film light, glow and haze are rows in Settings > Graphics.</span><span class="zh">永遠是傍晚：低而溫暖的太陽、長長的影子、會發光的亮部，以及遠處的霧氣。電影光線、光暈和霧氣都在設定 > 畫面裡。</span></p>
+<figure><img src="../gameplay/town/v1_before_after.jpg" alt="Left: before; right: now" class="shot" title="" loading="lazy"><figcaption><span class="en">Left: before; right: now</span><span class="zh">左：之前；右：現在</span></figcaption></figure>
+<h2 id="later"><span class="en">Not built yet</span><span class="zh">尚未製作</span></h2>
+<ul>
+<li><span class="en">Buildings the player upgrades, with a bonus for the next climb</span><span class="zh">玩家可以升級的建築，並給下一次攀登加成</span></li>
+<li><span class="en">More kinds of houses, trees and hills round the town, everybody in 3D</span><span class="zh">更多種類的房子、城鎮周圍的樹和山丘、所有人都是 3D</span></li>
+</ul>
+<div class="see"><span class="en">See also:</span><span class="zh">另見：</span> <a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a> · <a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a> · <a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></div>
+<p><span class="en">Source: <a class="doc" href="../gameplay/39_TOWN_3D.md">docs/gameplay/39</a>, <a class="doc" href="../gameplay/40_TOWN_PEOPLE.md">40</a></span><span class="zh">來源：<a class="doc" href="../gameplay/zh_TW/39_TOWN_3D.md">docs/gameplay/39</a>、<a class="doc" href="../gameplay/zh_TW/40_TOWN_PEOPLE.md">40</a></span></p>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

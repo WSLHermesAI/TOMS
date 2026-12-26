@@ -108,6 +108,27 @@ async function turnLikeAPhone() {
   await send('Emulation.clearDeviceMetricsOverride'); await evalJs(`canvas.style.width = canvas.style.height = ''; dispatchEvent(new Event('resize'))`); await sleep(500);
   check(!gpuErrors.some(e => /size/.test(e)), 'the screen can turn (canvas and depth buffer stay the same size)');
 }
+// The page loses the focus, or is hidden (Chrome in the background on a phone): the sound device stops at once, also when no
+// frame is drawn any more, and starts again when the player is back (the owner, 2026-12-26).
+async function awayFromThePage() {
+  const sound = () => evalJs(`((window.miniaudio && miniaudio.devices) || []).filter(d => d && d.webaudio).map(d => d.webaudio.state).join()`);
+  const hide = on => evalJs(`Object.defineProperty(document, 'hidden', { value: ${on}, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))`);
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: 4, y: 4, button: 'left', clickCount: 1 });   // a browser plays only after a click
+  await sleep(700);
+  const before = await sound();
+  if (!before) { check(true, 'no sound device here: its stop in the background is not checked'); return; }
+  check(before === 'running', `the sound plays (${before})`);
+  await evalJs(`dispatchEvent(new Event('blur'))`); await sleep(500);
+  let now = await sound(); check(now === 'suspended', `the page loses the focus: the sound is off (${now})`);
+  await evalJs(`dispatchEvent(new Event('focus'))`); await sleep(500);
+  now = await sound(); check(now === 'running', `the focus is back: the sound is on (${now})`);
+  // hidden: no frame at all from here on (requestAnimationFrame held back, as a phone's browser does)
+  await evalJs(`window.tomsRaf = window.requestAnimationFrame; window.tomsHeld = []; window.requestAnimationFrame = f => { tomsHeld.push(f); return 0; }`); await sleep(300);
+  await hide(true); await sleep(500);
+  now = await sound(); check(now === 'suspended', `the page is hidden and draws nothing: the sound is off (${now})`);
+  await hide(false); await evalJs(`window.requestAnimationFrame = tomsRaf; tomsHeld.splice(0).forEach(f => requestAnimationFrame(f)); delete document.hidden`); await sleep(500);
+  now = await sound(); check(now === 'running', `the page is back: the sound is on (${now})`);
+}
 async function waitReady() {
   for (let i = 0; i < 480; i++) { const ok = await evalJs(`window.tomsReady===true && Module.ccall('jsFrameCount','number',[],[])>10`); if (ok) return; await sleep(250); }
   console.log('diag', await evalJs(`JSON.stringify({calledRun: typeof Module!=='undefined' && Module.calledRun, frames: (function(){try{return Module.ccall('jsFrameCount','number',[],[])}catch(e){return String(e)}})(), raf: typeof requestAnimationFrame, hidden: document.hidden, vis: document.visibilityState})`)); throw new Error('game never started');
@@ -159,8 +180,10 @@ try {
   if (expectThreads === 'no') check(t.workers === 0, `the page runs single-threaded (workers=${t.workers})`);
   await send('Runtime.evaluate', { expression: "document.getElementById('canvas').focus()" });
   await key('Enter', 'Enter', 13); await sleep(1500);
+  if ((await state('download quality asked?')).title === 1) { await key('Enter', 'Enter', 13); await sleep(2500); }   // the first visit asks which quality to download (docs/engine/32): the first
   s = await state('after Enter:'); await shot('02_stage');
   check(s.title === 0, 'Enter starts a new game (the title closes)');
+  await awayFromThePage();
   if (battle) {   // the weapon master's question: try the bow -> the tutorial's fight, on the 3D stage
     await key('ArrowDown', 'ArrowDown', 40); await key('Enter', 'Enter', 13);
     let stage = '';

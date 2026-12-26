@@ -63,6 +63,8 @@ std::unique_ptr<cActor3D> cActor3D::f_Make(const sActorDef& l_oDef, cActorModels
     for (sPart& l_oP : l_upA->m_vAttached) l_oP.m_oPose.f_Bind(l_oP.m_spModel.get());   // (after the list stopped growing)
     l_upA->m_spShot = l_oModels.f_Get(l_oDef.m_oShot.m_strModel);
     l_upA->m_oShotPose.f_Bind(l_upA->m_spShot.get());
+    glm::vec3 l_v3Low(0.0f), l_v3High(0.0f);
+    if (l_upA->m_spShot && l_upA->m_oShotPose.f_Bounds(l_v3Low, l_v3High)) l_upA->m_fShotLong = l_v3High.z;
     l_upA->m_vFrom.clear();
     return l_upA;
 }
@@ -121,6 +123,8 @@ void cActor3D::f_Stop() {
     m_bNocked = false;
     m_vFrom.clear();
     m_vFlying.clear();
+    m_vStuck.clear();
+    m_fKnockLong = 0.0f;
 }
 
 bool cActor3D::f_Finished() const {
@@ -131,6 +135,8 @@ bool cActor3D::f_Finished() const {
 
 void cActor3D::f_Update(float l_fMs) {
     if (l_fMs < 0.0f) return;
+    f_Fly(l_fMs);   // (first: an arrow let go in this step has flown only the rest of it)
+    m_fKnockMs += l_fMs;
     if (m_iClip >= 0) {
         const gltf::sAnimation& l_oA = m_oBody.m_vClips[(size_t)m_iClip];
         const float l_fLong = l_oA.m_fDuration * 1000.0f, l_fFrom = m_fMs;
@@ -151,7 +157,6 @@ void cActor3D::f_Update(float l_fMs) {
     }
     m_fOverMs = f_Finished() ? m_fOverMs + l_fMs : 0.0f;
     f_StepOn(l_fMs);
-    f_Fly(l_fMs);
 }
 
 // To its target as the blow lands, and back (its data's "stepM" of the clip, about its "hitMs")
@@ -169,7 +174,66 @@ void cActor3D::f_StepOn(float l_fMs) {
 void cActor3D::f_SkipTo(float l_fMs) {
     if (m_iClip < 0) return;
     m_fMs = std::clamp(l_fMs, 0.0f, m_oBody.m_vClips[(size_t)m_iClip].m_fDuration * 1000.0f);
+    f_NockAt(m_fMs);
     f_Pose();
+}
+
+void cActor3D::f_JumpIn(float l_fMs) {
+    if (m_iClip < 0) return;
+    m_fBlendMs = l_fMs;
+    f_SkipTo(l_fMs);
+}
+
+// ---- the blow ----
+
+int cActor3D::f_LooseAtMs(const std::string& l_strClip) const {
+    const auto l_itE = m_oDef.m_mapEvents.find(l_strClip);
+    if (!m_spShot || l_itE == m_oDef.m_mapEvents.end()) return -1;
+    for (const sActorEvent& l_oE : l_itE->second) if (l_oE.m_strDo == actor_do::g_pszRelease) return l_oE.m_iMs;
+    return -1;
+}
+
+float cActor3D::f_FlightMs() const {
+    const sActorShot& l_oS = m_oDef.m_oShot;
+    const float l_fLeast = (float)std::max(1, l_oS.m_iFlightMs);
+    if (l_oS.m_fSpeed <= 0.0f) return l_fLeast;
+    return std::clamp(glm::length(m_v3Target - m_v3Feet) / l_oS.m_fSpeed * 1000.0f, l_fLeast, std::max(l_fLeast, (float)l_oS.m_iFlightMostMs));
+}
+
+int cActor3D::f_BlowMs(const std::string& l_strClip) const {
+    const int l_iLoose = f_LooseAtMs(l_strClip);
+    return l_iLoose >= 0 ? l_iLoose + (int)std::ceil(f_FlightMs()) : m_oDef.f_HitMs(l_strClip);
+}
+
+int cActor3D::f_HurryToBlow(int l_iMostMs, int l_iLooseMs) {
+    const std::string l_strClip = f_Playing();
+    const int l_iBlow = f_BlowMs(l_strClip), l_iLoose = f_LooseAtMs(l_strClip);
+    if (l_iBlow < 0) return -1;
+    const int l_iSkip = std::max(0, l_iLoose >= 0 ? l_iLoose - l_iLooseMs : l_iBlow - l_iMostMs);
+    if (l_iSkip > 0) f_SkipTo((float)l_iSkip);
+    m_fNextFlightMs = l_iLoose >= 0 ? (float)(l_iBlow - l_iLoose) : 0.0f;
+    return l_iBlow - l_iSkip;
+}
+
+void cActor3D::f_SetTarget(const glm::vec3& l_v3Target) {
+    if (glm::length(l_v3Target - m_v3Target) > 1.0f) m_vStuck.clear();   // (another target now)
+    m_v3Target = l_v3Target;
+}
+
+void cActor3D::f_Knock(const glm::vec3& l_v3Push, float l_fLeanDeg, float l_fMs) {
+    m_v3Knock = l_v3Push;
+    m_fKnockLean = glm::radians(l_fLeanDeg);
+    m_fKnockLong = l_fMs;
+    m_fKnockMs = 0.0f;
+}
+
+// Most of the way at once (the freeze of the hit shows it), the rest quickly, then slowly back
+float cActor3D::f_KnockNow() const {
+    if (m_fKnockLong <= 0.0f || m_fKnockMs >= m_fKnockLong) return 0.0f;
+    const float l_fT = m_fKnockMs / m_fKnockLong, l_fTop = 0.2f;
+    if (l_fT < l_fTop) return 0.6f + 0.4f * l_fT / l_fTop;
+    const float l_fBack = 1.0f - (l_fT - l_fTop) / (1.0f - l_fTop);
+    return l_fBack * l_fBack * (3.0f - 2.0f * l_fBack);
 }
 
 void cActor3D::f_Seek(float l_fMs) {
@@ -177,15 +241,20 @@ void cActor3D::f_Seek(float l_fMs) {
     m_fMs = std::clamp(l_fMs, 0.0f, m_oBody.m_vClips[(size_t)m_iClip].m_fDuration * 1000.0f);
     m_vFrom.clear();
     m_vFlying.clear();
+    m_vStuck.clear();
+    f_NockAt(m_fMs);
+    f_Pose();
+}
+
+void cActor3D::f_NockAt(float l_fMs) {
     m_bNocked = false;
     const auto l_itE = m_oDef.m_mapEvents.find(f_Playing());
     if (l_itE != m_oDef.m_mapEvents.end())
         for (const sActorEvent& l_oE : l_itE->second) {   // the arrow as it is at that moment
-            if ((float)l_oE.m_iMs > m_fMs) break;
+            if ((float)l_oE.m_iMs > l_fMs) break;
             if (l_oE.m_strDo == actor_do::g_pszNock) m_bNocked = true;
             else if (l_oE.m_strDo == actor_do::g_pszRelease) m_bNocked = false;
         }
-    f_Pose();
 }
 
 void cActor3D::f_Pose() {
@@ -218,17 +287,34 @@ void cActor3D::f_FireEvents(float l_fFrom, float l_fTo) {
     const auto l_itE = m_oDef.m_mapEvents.find(f_Playing());
     if (l_itE == m_oDef.m_mapEvents.end()) return;
     const std::vector<sActorEvent> l_vNow = l_itE->second;   // (a listener may change the clip or the data)
-    for (const sActorEvent& l_oE : l_vNow) if ((float)l_oE.m_iMs > l_fFrom && (float)l_oE.m_iMs <= l_fTo) f_Do(l_oE);
+    for (const sActorEvent& l_oE : l_vNow) if ((float)l_oE.m_iMs > l_fFrom && (float)l_oE.m_iMs <= l_fTo) f_Do(l_oE, l_fTo - (float)l_oE.m_iMs);
 }
 
-void cActor3D::f_Do(const sActorEvent& l_oE) {
+// An arrow leaves the string, this long before the step's end: its tip ends in the target's skin, or it flies past
+void cActor3D::f_Loose(float l_fLateMs) {
+    glm::mat4 l_mat4On(1.0f);
+    m_bNocked = false;
+    if (!m_spShot || !f_OnString(l_mat4On)) return;
+    sFlying l_oF;
+    l_oF.m_v3From = glm::vec3(l_mat4On[3]);
+    l_oF.m_v3Hit = m_v3Target;
+    l_oF.m_bWide = m_bWide;
+    l_oF.m_fFlightMs = m_fNextFlightMs > 0.0f ? std::exchange(m_fNextFlightMs, 0.0f) : std::ceil(f_FlightMs());
+    const glm::vec3 l_v3Whole = m_v3Target - l_oF.m_v3From;
+    const float l_fFar = glm::length(l_v3Whole), l_fLong = m_fShotLong * m_fHeight * m_oDef.m_oShot.m_fScale;
+    const glm::vec3 l_v3Way = l_fFar > 1e-4f ? l_v3Whole / l_fFar : glm::vec3(0.0f, 0.0f, 1.0f);
+    if (m_bWide) {
+        const glm::vec3 l_v3Side = glm::cross(l_v3Way, glm::vec3(0.0f, 1.0f, 0.0f));
+        l_oF.m_v3To = l_oF.m_v3From + l_v3Whole * 2.0f + l_v3Side * (0.9f * m_fHeight);
+        l_oF.m_fFlightMs *= 2.0f;
+    } else l_oF.m_v3To = l_oF.m_v3From + l_v3Way * std::max(l_fFar * 0.3f, l_fFar - l_fLong * 0.7f);
+    l_oF.m_fMs = l_oF.m_fTrailMs = l_fLateMs;
+    m_vFlying.push_back(l_oF);
+}
+
+void cActor3D::f_Do(const sActorEvent& l_oE, float l_fLateMs) {
     if (l_oE.m_strDo == actor_do::g_pszNock) { m_bNocked = m_spShot != nullptr; return; }
-    if (l_oE.m_strDo == actor_do::g_pszRelease) {
-        glm::mat4 l_mat4On(1.0f);
-        if (m_spShot && f_OnString(l_mat4On)) m_vFlying.push_back({glm::vec3(l_mat4On[3]), m_v3Target, 0.0f, 0.0f});
-        m_bNocked = false;
-        return;
-    }
+    if (l_oE.m_strDo == actor_do::g_pszRelease) { f_Loose(l_fLateMs); return; }
     sActorCue l_oC;
     l_oC.m_eKind = l_oE.m_strDo == actor_do::g_pszSound ? sActorCue::eKind::Sound : sActorCue::eKind::Fx;
     l_oC.m_strName = l_oE.m_strName;
@@ -241,35 +327,38 @@ void cActor3D::f_Do(const sActorEvent& l_oE) {
 }
 
 glm::vec3 cActor3D::f_FlightPoint(const sFlying& l_oF, float l_fMs) const {
-    const float l_fT = std::clamp(l_fMs / (float)std::max(1, m_oDef.m_oShot.m_iFlightMs), 0.0f, 1.0f);
+    const float l_fT = std::clamp(l_fMs / l_oF.m_fFlightMs, 0.0f, 1.0f);
     return glm::mix(l_oF.m_v3From, l_oF.m_v3To, l_fT) + glm::vec3(0.0f, m_oDef.m_oShot.m_fArc * 4.0f * l_fT * (1.0f - l_fT), 0.0f);
 }
 
 void cActor3D::f_Fly(float l_fMs) {
     std::vector<sActorCue> l_vTell;   // (told after: a listener may look at the actor)
     const sActorShot& l_oS = m_oDef.m_oShot;
+    for (sStuck& l_oT : m_vStuck) l_oT.m_fMs += l_fMs;
+    m_vStuck.erase(std::remove_if(m_vStuck.begin(), m_vStuck.end(), [&](const sStuck& l_oT) { return l_oT.m_fMs >= (float)l_oS.m_iStickMs; }), m_vStuck.end());
     for (sFlying& l_oF : m_vFlying) {
         l_oF.m_fMs += l_fMs;
         l_oF.m_fTrailMs += l_fMs;
-        const bool l_bThere = l_oF.m_fMs >= (float)l_oS.m_iFlightMs;
+        const bool l_bThere = l_oF.m_fMs >= l_oF.m_fFlightMs;
         while (!l_oS.m_strTrailFx.empty() && l_oF.m_fTrailMs >= (float)l_oS.m_iTrailEveryMs) {
             l_oF.m_fTrailMs -= (float)l_oS.m_iTrailEveryMs;
             sActorCue l_oC;
             l_oC.m_strName = l_oS.m_strTrailFx;
-            l_oC.m_v3At = f_FlightPoint(l_oF, l_oF.m_fMs - l_oF.m_fTrailMs);
+            l_oC.m_v3At = f_FlightPoint(l_oF, l_oF.m_fMs - l_oF.m_fTrailMs + l_fMs);   // (it is seen a frame later: the arrow is there then)
             l_vTell.push_back(l_oC);
         }
-        if (!l_bThere) continue;
+        if (!l_bThere || l_oF.m_bWide) continue;
+        if (l_oS.m_iStickMs > 0) m_vStuck.push_back({l_oF.m_v3To - l_oF.m_v3Hit, l_oF.m_v3To - f_FlightPoint(l_oF, l_oF.m_fFlightMs - 8.0f), 0.0f});
         sActorCue l_oC;
         l_oC.m_bOnTarget = true;
-        l_oC.m_v3At = l_oF.m_v3To;
+        l_oC.m_v3At = l_oF.m_v3Hit;
         l_oC.m_strName = l_oS.m_strHitFx;
-        if (!l_oC.m_strName.empty()) l_vTell.push_back(l_oC);
+        l_vTell.push_back(l_oC);   // (it has landed, with or without an effect of its own)
         l_oC.m_eKind = sActorCue::eKind::Sound;
         l_oC.m_strName = l_oS.m_strHitSound;
         if (!l_oC.m_strName.empty()) l_vTell.push_back(l_oC);
     }
-    m_vFlying.erase(std::remove_if(m_vFlying.begin(), m_vFlying.end(), [&](const sFlying& l_oF) { return l_oF.m_fMs >= (float)l_oS.m_iFlightMs; }), m_vFlying.end());
+    m_vFlying.erase(std::remove_if(m_vFlying.begin(), m_vFlying.end(), [](const sFlying& l_oF) { return l_oF.m_fMs >= l_oF.m_fFlightMs; }), m_vFlying.end());
     for (const sActorCue& l_oC : l_vTell) f_Tell(l_oC);
 }
 
@@ -280,6 +369,11 @@ void cActor3D::f_Stand(const glm::vec3& l_v3Feet, float l_fYaw, float l_fHeight)
     m_v3Feet = l_v3Feet;
     m_fYaw = l_fYaw;
     m_mat4Place = glm::translate(glm::mat4(1.0f), l_v3Feet + glm::vec3(std::sin(l_fYaw), 0.0f, std::cos(l_fYaw)) * m_fStepM);
+    if (const float l_fK = f_KnockNow(); l_fK > 0.0f) {   // hit: pushed, and leaning that way from the feet
+        m_mat4Place = glm::translate(glm::mat4(1.0f), m_v3Knock * l_fK) * m_mat4Place;
+        const glm::vec3 l_v3Over = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), m_v3Knock);
+        if (glm::length(l_v3Over) > 1e-5f) m_mat4Place = glm::rotate(m_mat4Place, m_fKnockLean * l_fK, glm::normalize(l_v3Over));
+    }
     m_mat4Place = glm::rotate(m_mat4Place, l_fYaw + glm::radians(m_oDef.m_fTurn), glm::vec3(0.0f, 1.0f, 0.0f));
     m_mat4Place = glm::scale(m_mat4Place, glm::vec3(m_fHeight));
 }
@@ -356,23 +450,27 @@ void cActor3D::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Tint, int l_iFogK
     glm::vec4 l_v4Now = l_v4Tint;
     if (m_oDef.m_iFadeMs > 0 && m_fOverMs > 0.0f && f_Playing() == state::g_pszDie) l_v4Now.a *= std::max(0.0f, 1.0f - m_fOverMs / (float)m_oDef.m_iFadeMs);
     if (!l_pRen || l_v4Now.a <= 0.0f) return;
-    auto l_fnDraw = [&](const std::shared_ptr<const gltf::sModel>& l_spM, const gltf::cPose& l_oPose, const glm::mat4& l_mat4M, int l_iSmooth = 0) {
+    auto l_fnDraw = [&](const std::shared_ptr<const gltf::sModel>& l_spM, const gltf::cPose& l_oPose, const glm::mat4& l_mat4M, int l_iSmooth = 0, float l_fAlpha = 1.0f) {
         if (!l_spM) return;
         sWorldModel l_oW;
         l_oW.m_spModel = l_spM;
         l_oW.m_pPose = &l_oPose;
         std::copy_n(glm::value_ptr(l_mat4M), 16, l_oW.m_arrPlace);
         std::copy_n(glm::value_ptr(l_v4Now), 4, l_oW.m_arrTint);
+        l_oW.m_arrTint[3] *= l_fAlpha;
         l_oW.m_iFogKind = l_iFogKind;
         l_oW.m_iSmooth = l_iSmooth;   // (the body only: a blade stays sharp)
         l_oW.m_fRim = m_oDef.m_fRim;
         l_oW.m_fSoft = m_oDef.m_fSoft;
+        l_oW.m_fShine = m_oDef.m_fShine;
         l_pRen->f_DrawWorldModel(l_oW);
     };
     l_fnDraw(m_oBody.m_spModel, m_oBody.m_oPose, m_mat4Place, m_oDef.m_iSmooth);
     for (size_t l_nI = 0; l_nI < m_vAttached.size(); l_nI++) l_fnDraw(m_vAttached[l_nI].m_spModel, m_vAttached[l_nI].m_oPose, m_mat4Place * f_AttachMatrix(l_nI));
     glm::mat4 l_mat4On(1.0f);
     if (m_bNocked && f_OnString(l_mat4On)) l_fnDraw(m_spShot, m_oShotPose, l_mat4On);
+    for (const sStuck& l_oT : m_vStuck)   // (it moves with the target; gone softly)
+        l_fnDraw(m_spShot, m_oShotPose, f_ShotMatrix(m_v3Target + l_oT.m_v3Off, l_oT.m_v3Way), 0, std::min(1.0f, ((float)m_oDef.m_oShot.m_iStickMs - l_oT.m_fMs) / 150.0f));
     for (const sFlying& l_oF : m_vFlying) {
         const glm::vec3 l_v3Now = f_FlightPoint(l_oF, l_oF.m_fMs), l_v3Before = f_FlightPoint(l_oF, l_oF.m_fMs - 8.0f);
         const glm::vec3 l_v3Way = l_oF.m_fMs > 8.0f ? l_v3Now - l_v3Before : f_FlightPoint(l_oF, l_oF.m_fMs + 8.0f) - l_v3Now;

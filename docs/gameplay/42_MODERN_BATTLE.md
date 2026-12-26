@@ -1,12 +1,64 @@
-# 42. A battle that looks and sounds like today's games (plan, 2026-12-25)
+# 42. A battle that looks and sounds like today's games (2026-12-25)
 
 中文：[zh_TW/42_MODERN_BATTLE.md](zh_TW/42_MODERN_BATTLE.md).
 
-**A plan; nothing is built.** The questions are in §10.
+**Most of it is built: see §0.** The open questions are in §10.
 
 The owner, 2026-12-25: the battle does not have modern game effects; sound and music should differ by situation; a boss should get a special
 introduction; the boss and the player should have more skills; bosses, special monsters and backgrounds should use PBR; and there is only one battle
 background.
+
+## 0. What is built (Windows, 2026-12-25)
+
+The owner, away from the computer: "please do as much as you possible then I will check it later". So the steps were built with the recommended choices of
+§10. The questions there are still open: any of them can be answered another way. Sections 1 to 9 are the plan as it was written.
+
+| Step | State | What is in the game |
+|---|---|---|
+| **0** A hit is one moment | **Built** | Hero (§6.1). Now also the monsters' blows on the hero, and sparks by material |
+| **1, 3** Places | **Built: 9 new, 10 with the ruins** | Village, forest, crypt, cave, crystal, shadow, lava, desert, ice. Chosen by the floor's look; lava, desert and ice were made at once |
+| **2** Glow, colour, haze | **Partly** | Glow in all ten places (2026-12-26, §3.1). Not built: haze, a colour mood for each place, the close-up blur |
+| **4** Metal and glow maps | **Built** | 25 bosses, the hero, the special monsters |
+| **5** Music and sound | **Built** | 12 new tracks, 61 new sounds |
+| **6** Effects in the 3D world | **Partly** | Pieces by material, a landing on the ground, phase effects. Not built: ground rings and circles, ribbons, bolts that fly in the scene, the dissolving death |
+| **7** Bosses | **Built** | 8 chapter bosses: title, entrance, roar, second phase, a new attack. 22 other bosses: an entrance and a roar |
+| **8** The player's skills | **Partly** | Four second ultimates. Not built: the quick skill (Q289), the finishing strike |
+
+![The places](battle_modern/places.jpg)
+![Entrances](battle_modern/entrances.jpg)
+![Second phases: the banner, the darker place, the effects](battle_modern/phases.jpg)
+![Hits on slime, bone, stone and metal](battle_modern/materials.jpg)
+
+**Where each part is**
+
+| Part | Data | Code and tools |
+|---|---|---|
+| Places | `battle.json` `"stages3d"`; `"place"` in `enemies.json` or a scenario | `battle_places.*`; `tools/battle3d/paint_places.py`, `make_places.py`, `make_place_fx.py` |
+| Metal | `actors3d.json` `"soft"` | `tools/model3d/make_metal.py` (run by `make_actors_3d.py`); metal is limited to 0.6, because more looked black |
+| Music | `battle.json` `"music"` (`byLook`, `duck`, `lowHp`, `result`); a boss's own `"music"` in `enemies.json` | `battle_music.*` |
+| Materials, voices | `"material"` and `"voice"` on all 117 monsters; `battle.json` `"materials"`, `"voices"` | `battle_materials.*`; `tools/audio/make_monster_sfx.py`, `tools/battle3d/make_material_fx.py` |
+| Entrances, phases | `feelFx` `"bossIntro"` `"entrances"`, `"again"`; a boss's `"entrance"`, `"title"`, `"events"` with the action `"phase"` | `boss_show.*`, `battle_system_boss.cpp` |
+| Second ultimates | `special_moves.json`, `"weaponLevel": 3` | The command menu (doc [41](41_BATTLE_COMMANDS.md)) |
+
+**Second ultimates.** Each opens at weapon level 3 and stands under the first in the Attack list; until then its row is gray and says why. The first three are as strong as
+the weapon's first one, so they are another way to play, not a better one.
+
+| Weapon | Name | Play |
+|---|---|---|
+| Sword | Moon Ring 月輪斬 | Circle the ring twice each way |
+| Greatsword | Earth Splitter 裂地斬 | Tap 14 times to lift the blade |
+| Staff | Thunder Call 喚雷陣 | Swipe eight signs in order |
+| Long bow | Star Piercer 貫星一箭 | Hit two moving targets; one great arrow, 3 times a normal hit (Taichi Spin: 1.1 to 5) |
+
+The bow already had two. Its second, Falcon Rain, had no introduction and now has one, as the project rule asks. These are new moves instead of the
+three free ones of §8, because a play that counts any swipe leaves nothing to do well or badly.
+
+**To judge with your own eyes and ears**
+
+- **The music was made again on 2026-12-26** after the owner listened (two new models, softer changes): [22_AUDIO_GENERATION.md](../engine/22_AUDIO_GENERATION.md) section 8.
+- **The new sounds are made by formula.** Recorded CC0 sounds need your yes for the download (Q290).
+- **Balance:** the same 42 auto-play runs (7 kinds of player, 6 seeds) before and after the changes: 36 and then 34 reached an ending. Four of the eight defeats are now on F33 and F35 (none before),
+  among the weakest kinds of player. The auto-play uses only the first ultimate, so the new ones are not measured.
 
 ## 1. In short
 
@@ -54,6 +106,17 @@ everything, the town first and then the battles (its step V6). Here is what the 
 - **Settings > Graphics:** the rows and the levels for each device are those of the town plan. "Reduce effects" lowers the glow as well.
 - **The cost is unknown until built.** The 3D view took under 1 ms of a frame on the RTX 4070 (doc [25](../engine/25_PERFORMANCE.md)), so the desktop has room.
 - Effects drawn on the screen do not glow, so this step and §6 belong together.
+
+### 3.1 Glow in the battles (2026-12-26)
+
+![Left without, right with: the Gearjaw in the lava, the Golem on ice, the Gravewarden in the ruins](battle_modern/battle_glow.jpg)
+
+- **The data:** `"finish"` in the places of `battle.json` (`stages3d`), the town's fields (`town.json` `_doc`). The first place, `ruins`, gives it to all;
+  `lava`, `cave` and `crystal` have their own, stronger one. Without `"finish"` a place is drawn as before.
+- **What glows:** fires and lamps, lava, mushrooms, crystals, magic, and the glowing parts of the bosses (§5.1). The menus and texts are drawn after it.
+- **A blast does not hide who it hits:** one very bright spot spreads no more than a fixed light (`fs_bloom_down.sc`), in the town too.
+- **The brightness of the places stays the same** (within about 7% on average).
+- **The cost:** well under 1 ms of a frame on the RTX 4070. Settings > Graphics (Film light, Glow) turns it off; on a phone it is off. Not tried in the web version.
 
 ## 4. Places: one for each look of the tower
 
@@ -107,6 +170,30 @@ So the maps cannot simply be copied. The steps:
 **Size:** one more 1024 picture for each boss. An estimate is 0.2 to 0.4 MB each, 5 to 10 MB for all; a fight reads only its own boss.
 On phones, Lighting: Simple does not use the map.
 
+### 5.1 A material for each part (2026-12-26)
+
+The owner, 2026-12-26: "all of them seems dont have better rendering? no pbr". The maps of step 4 were there, but hardly showed. The Gearjaw and Vorkath were
+done first; the owner said yes, and now all 25 bosses and their weapons have it.
+
+![Before and after, in pairs: the Gearjaw and Vorkath in fights, then in the glTF viewer](battle_modern/materials_by_part.jpg)
+
+![All 25 bosses in fights](battle_modern/bosses_by_part.jpg)
+
+| What was wrong | Now |
+|---|---|
+| One rule for the whole body, metal limited to 0.6 | Each part has its own material: brass and gold are full metal, enamel is glossy paint, horns shine, cloth is dull, eyes are glass |
+| Gold was found by colour, so eyes became metal | The AI's own roughness and metal maps tell eyes and gold apart |
+| Shine and shadow painted into the colours | Partly taken out (`even`); corners get a baked shade (ambient occlusion) |
+| Metal was black in dark places | `"shine"` in `actors3d.json`: polished parts reflect a lamp above the camera and a soft light from the front, in every place |
+| Each fighter's own flat light covered the metal | It is weaker on the metal parts of a fighter with `"shine"` |
+
+- **Files:** `tools/model3d/metal_parts.py` (the parts), `make_metal.py <names>` puts them in; `shade_blender.py`; `fs_mesh.sc`. The original paintings are
+  kept in `Build/art_out/models/metal/`, the old models in its `before_parts/`.
+- **Size:** 0.1 to 0.3 MB more a boss. A fighter without `"shine"` looks as before.
+- **Parts that glow by themselves** (`glow` in `metal_parts.py`): the Golem's lava, magic stones, the torch and staff, the Hearthound's fire, the eyes of some.
+  They are as bright in every place. A fighter with such parts now keeps its basic light as well: before, the rest of its body was too dark.
+- **The common monsters** still have the materials of step 4.
+
 ## 6. Effects in the 3D world
 
 | Effect | Used for | Replaces |
@@ -128,7 +215,13 @@ On phones, Lighting: Simple does not use the map.
 The owner, 2026-12-25: "the attack must has good response": the sword touches the monster, and at that same moment it shows the damage and its
 animation; an arrow flies with a good effect, and when it hits there are sparks, the damage and the monster's animation.
 
-**Today one hit is shown in two parts.** Read from the code, for the 3D hero, in milliseconds after the player's swipe or release:
+**Built 2026-12-25, for the hero's sword, bow, staff and ultimates** (Windows). When a blow lands is `blow_queue.h`; what shows with it is `hero_blow.h` and
+`battle_system_blow.cpp`. The numbers (100 ms to a cut's contact, the recoils, the white flash) are in `battle.json` `"blow"`, the arrow's trail and flight in
+`actors3d.json` `"shot"`. Tests: `blow_queue_test`, `actor3d_test`, and the fights `battle_blow_sword` and `battle_blow_bow`, which fails when the arrow does not arrive in the
+frame its hit shows. **Not yet:** sparks by material (step 5 brings the word in `enemies.json`), a separate flinch animation for each strength (one clip, pushed and leaned
+three ways), and the monsters' blows on the hero.
+
+**Before it, one hit was shown in two parts.** Read from the code, for the 3D hero, in milliseconds after the player's swipe or release:
 
 | | Shown at once (0) | Shown at the blow |
 |---|---|---|

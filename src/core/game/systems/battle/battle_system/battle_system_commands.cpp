@@ -21,6 +21,7 @@
 #include "game_names.h"
 #include "hero_progress.h"
 #include "item_book.h"
+#include "item_said.h"
 #include "localization.h"
 #include "magic_book.h"
 #include "owned_gear.h"
@@ -192,6 +193,8 @@ std::vector<toms::sCommandRow> toms::cBattleSystem::f_AttackRows() const {
         l_oR.m_eDo = toms::eHeroCommand::Move;
         l_oR.m_bAsksFoe = true;
         l_oR.m_strWhy = l_strGauge;
+        if (m_oWeaponLevels.f_Level(m_oGear.f_WeaponKey()) < l_pM->m_iWeaponLevel)   // it opens later (docs/gameplay/42 §8)
+            l_oR.m_strSub = l_oR.m_strWhy = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdWhyWeaponLevel), toms::field::g_pszN, std::to_string(l_pM->m_iWeaponLevel));
         l_vR.push_back(l_oR);
     }
     if (l_vMoves.empty()) {
@@ -330,6 +333,8 @@ void toms::cBattleSystem::f_UseBattleItem(const std::string& l_strId) {
     if (l_it == m_oPl.m_vInv.rend()) return;
     const toms::sStatChange l_oC = toms::cItemBook::f_StatChange(m_oItems.f_Stats(l_strId), {});
     m_oPl.m_vInv.erase(std::next(l_it).base());
+    toms::sHeroNumbers l_oWas = m_oProgress.f_Numbers();
+    l_oWas.m_iHp = m_oCs.m_iPlayerHP;   // (the fight's own HP)
     if (l_oC.m_bHasHp) {
         const int l_iWas = m_oCs.m_iPlayerHP;
         m_oCs.m_iPlayerHP = std::max(l_iWas, std::min(m_oProgress.f_EffectiveMaxHp(), l_iWas + l_oC.m_iHp));
@@ -340,6 +345,9 @@ void toms::cBattleSystem::f_UseBattleItem(const std::string& l_strId) {
         m_oProgress.f_GainMp(l_oC.m_iMp);
         f_PopWord("+" + std::to_string(m_oProgress.f_Mp() - l_iWas) + " MP", -1, toms::pop_style::g_pszHeal);
     }
+    toms::sHeroNumbers l_oNow = m_oProgress.f_Numbers();
+    l_oNow.m_iHp = m_oCs.m_iPlayerHP;
+    m_oBus.f_Publish(toms::sToast{toms::f_ItemSaid(m_oItems.f_Name(l_strId, m_oLocale), l_oC, l_oWas, l_oNow, m_oLocale), 2400, true});
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
     f_BattleEvent(toms::battle_event::g_pszItem, -1, -1, l_oC.m_iHp, l_strId);
     m_oBus.f_Publish(toms::sProgressChanged{});

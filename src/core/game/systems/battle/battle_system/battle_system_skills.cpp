@@ -137,7 +137,7 @@ void toms::cBattleSystem::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v
         f_ShowBanner(toms::f_NamePart(f_SkillName(), m_oCs.m_oSkill.m_iSteps, l_oD.m_oPlay.m_iPoints), toms::banner::g_pszUltimate, l_oB.m_iMs > 0 ? l_oB.m_iMs : 900);
     } else if (l_oB.m_strWhat == "count") {
         f_PopWord(std::to_string(m_oCs.m_oSkill.m_iSteps) + "/" + std::to_string(l_oD.m_oPlay.m_iPoints), -1, toms::pop_style::g_pszChain);
-    } else if (l_oB.m_strWhat == "camera") {
+    } else if (l_oB.m_strWhat == "camera") {   // name-ok: a beat of a move
         m_oCs.m_fCamZoom = m_oSettings.m_bReduceEffects ? 1.0f + (l_oB.m_fZoom - 1.0f) * 0.4f : l_oB.m_fZoom;
         m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = std::max(300, l_oB.m_iMs);
         m_oCs.m_iCamOn = l_oB.m_strOn == "monster" ? l_iT : -1;
@@ -277,15 +277,22 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
                 if (f_SpellHit(l_oS.m_iHitDmg)) return;
                 continue;
             }
+            bool l_bSwings = false;   // a clip of his brings this hit; else it is there now (a projectile)
             if (!l_oS.m_pRain) {   // (with projectiles, the shot went up at its launch)
-                if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_oS.m_strHitClip))
-                    f_SetBattleRigState(toms::state::g_pszAttack, true, l_oS.m_strHitClip, l_oS.m_fHitClipSpeed);   // a shot per hit, from its start
+                if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_oS.m_strHitClip)) {
+                    f_SetBattleRigState(toms::state::g_pszAttack, true, l_oS.m_strHitClip, l_oS.m_fHitClipSpeed);   // a shot per hit
+                    l_bSwings = true;
+                }
                 if (!l_oS.m_strHitFx.empty()) f_PlayBattleFx(l_oS.m_strHitFx, -1);
             }
             f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_oS.m_iHitDmg, toms::battle_event::g_pszSkill);
-            f_PopDamage(l_oS.m_iHitDmg, l_iT, toms::pop_style::g_pszPerfect);
-            f_FeelMoment(toms::moment::g_pszHit);
-            if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(true)) f_PlayBattleFx(l_pFx->m_strHit, l_iT);
+            toms::sHeroBlow l_oB;
+            l_oB.m_iFoe = l_iT;
+            l_oB.m_iDamage = l_oS.m_iHitDmg;
+            l_oB.m_strStyle = toms::pop_style::g_pszPerfect;
+            l_oB.m_strFeel = toms::moment::g_pszHit;
+            if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(true)) l_oB.m_strFx = l_pFx->m_strHit;
+            f_StartBlow(l_oB, l_bSwings ? f_ContactMs() : 0);
             f_DamageFoe(l_iT, l_oS.m_iHitDmg);
             if (m_oCs.m_vFoes[(size_t)l_iT].f_Down()) {   // it fell: the rest of the show is cut short
                 const int l_iDmg = l_oS.m_iHitDmg;

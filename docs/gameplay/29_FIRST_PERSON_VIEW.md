@@ -66,6 +66,8 @@ scenario starts from `stage3d.json`'s whatever was saved; its `"gameplayDebug"` 
   ("move all gameplay selection settings into debug gameplay"), then this window ("use imgui window … because
   gameplay need to see what happen to the game").
 
+  Its text and buttons follow the screen's size (2026-12-26, [12](12_UI_LAYOUT.md) §4.3).
+
   **The window** (after Settings on the System list; `debug.json` `systemDebugPage`) holds every gameplay test switch,
   moved out of Settings: **Jump to any floor**, **Perf checker (F4)**, **View**, the **first-person camera** (§4) and
   the **fog** ([28](28_STAGE_FOG.md)). Settings keeps the player's own: language, art style, reduce effects, battle
@@ -111,6 +113,8 @@ On a switch, the floor's model is made again with the walls of that view, behind
 - "The yellow gate ... in 3D view the gates lay down on the ground": **a key door now stands** in the middle of its
   tile, across its passage (along x when a wall or door is beside it east or west, else along z), as tall as the walls,
   seen from both sides (`Game::f_DrawWalk3DDoors`), in both 3D views; it is no longer drawn on the ground.
+- **Door tiles of one colour side by side are one gate** (the owner, 2026-12-26; `systems/floor/door_gate.h`): drawn as one
+  door across all its tiles, opened whole by one key, one bar in the mini map. A save with half a gate open has it all open.
 
 ## 3b. The mini map (2026-12-02)
 
@@ -127,16 +131,17 @@ adjustable". In the walking scene, from above and in first person, a square at t
   at once, as the range (`"miniMap"` `"on"`). While off, a click where the map was walks the hero there.
   `scenario.walk_minimap_toggle` (`"miniMapOn": false`).
 - **Only the tiles seen** in the fog ([28](28_STAGE_FOG.md)): walls light stone, the ground dark, the rest dark (with no
-  fog, all). Doors as a bar in their key's colour; stairs as a gold triangle up or a blue one down.
-- **Every monster, item, person and event is a question mark** (a big monster: on its middle tile): there is something,
-  not what. Doors are drawn with the tiles.
+  fog, all). Doors as a bar in their key's colour; stairs as a staircase with its arrow, gold up,
+  blue down ([45](45_CAMERA_LEVELS.md) §3).
+- **Every monster, item, person and event has a picture of its kind** (since 2026-12-26; a question mark before), those
+  still in the fog dimmer: [45](45_CAMERA_LEVELS.md) §3. Doors are drawn with the tiles.
 - `stage3d.json` `"miniMap"`: `on`, `radius`, `size` (its side, design pixels: 200), `x`, `y` (its top left: 16, 120),
   `alpha` (0.85). Drawn by `toms::cMiniMap` (`systems/ui/mini_map.h`, its own object; docs/project/12 §8) after the floor's sprites; its colours are linear, as
   the sprites blend. The web and Android blend in gamma space, so there the renderer encodes every solid quad's colour
   (`f_SolidForScreen`, `color_space.h`; 2026-12-23): until then the map was nearly black on the web.
   The same day: sprites standing in the 3D scene (monsters, items, fighters) were pale on the web, encoded twice; `fs_mesh.sc`
   now decodes their atlas first (`u_uvRotation.y`), as on the desktop.
-- `scenario.walk_minimap`: F01 in first person after a turn and three steps; `"miniMapMarks": [3, 3]`, the question marks
+- `scenario.walk_minimap`: F01 in first person after a turn and three steps; `"miniMapMarks": [2, 2]`, the seen things
   it drew. `scenario.walk_minimap_zoom`: + twice and − once: `"miniMapRadius": 6`, the hero still on his tile.
 
 - **The tiles walked are green** (the owner, 2026-12-02: "mark walked grid to green color, so player know where should

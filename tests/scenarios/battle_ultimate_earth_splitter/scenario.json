@@ -1,0 +1,31 @@
+{
+  "_comment": "The greatsword's second ultimate done in full (docs/gameplay/42 §8; special_moves.json earth_splitter): 14 taps, then the introduction and three heavy blows.",
+  "scene": "battle",
+  "player": {
+    "give": [
+      "greatsword"
+    ],
+    "equip": [
+      "greatsword"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "super": true,
+    "play": "weapon",
+    "ultimate": "earth_splitter"
+  },
+  "test": {
+    "frames": 415,
+    "keys": "g@10",
+    "drags": "640:420:641:420:1@100,640:420:641:420:1@105,640:420:641:420:1@110,640:420:641:420:1@115,640:420:641:420:1@120,640:420:641:420:1@125,640:420:641:420:1@130,640:420:641:420:1@135,640:420:641:420:1@140,640:420:641:420:1@145,640:420:641:420:1@150,640:420:641:420:1@155,640:420:641:420:1@160,640:420:641:420:1@165,640:420:641:420:1@170,640:420:641:420:1@175"
+  },
+  "expect": {
+    "battleEvents": {
+      "skill": 1,
+      "hit": 3
+    }
+  }
+}

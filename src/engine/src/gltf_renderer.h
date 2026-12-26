@@ -42,7 +42,9 @@ class cGltfRenderer {
 public:
     static constexpr int m_iMaxLights = 4;
     static constexpr int m_iMaxShadowTiles = 24;
-    static constexpr uint16_t m_u16Views = m_iMaxShadowTiles + 3;   // shadow tiles, opaque, blended, the stretch (Frame m_uTargetW)
+    static constexpr int m_iGlowSteps = 6;                           // the glow's pictures (gltf_renderer/post_pass.h)
+    static constexpr uint16_t m_u16FinishViews = 2 * m_iGlowSteps + 3;   // the finishing pass: the contact shading (3), the glow down and up, the screen
+    static constexpr uint16_t m_u16Views = m_iMaxShadowTiles + 3 + m_u16FinishViews;   // shadow tiles, opaque, blended, the stretch (Frame m_uTargetW), the finish
 
     struct sLight {
         enum class eType { Directional, Point, Spot };
@@ -54,6 +56,27 @@ public:
         float m_fRange = 0.0f;                  // point, spot: 0 = infinite
         float m_fInnerCone = 0.35f, m_fOuterCone = 0.6f;   // spot: radians from the axis
         bool m_bCastShadows = true;
+    };
+
+    // The finishing pass (docs/gameplay/39 §9.3; post_pass.h): the scene drawn into a bright (HDR) picture; the glow round what is
+    // brighter than white, the colour grading and the tone mapping done once for the whole picture. Off: each shader does its own.
+    struct sFinish {
+        bool m_bOn = false;
+        int m_iGlow = 2;                        // 0 none, 1 half (from a quarter of the size), 2 full
+        float m_fGlow = 0.6f, m_fGlowFrom = 1.0f;   // how strong; the light it starts at (1: white)
+        glm::vec3 m_v3Tint{1.0f};               // the light's colour x this
+        float m_fSaturation = 1.0f, m_fContrast = 0.0f, m_fCorners = 0.0f;   // 1: as it is; 0..1; how much darker the corners are
+        float m_fShade = 0.0f, m_fShadeReach = 0.7f;   // the contact shading where things meet: how strong (0: none), how far (metres)
+        float m_fShadeFar = 140.0f;             // none from here on (metres)
+    };
+    // The air (haze_common.sh): what is far takes its colour, thicker near the ground, warmer towards the first light (the sun).
+    struct sHaze {
+        float m_fDensity = 0.0f;                // a metre's share; 0: none
+        float m_fThin = 0.05f;                  // how fast it thins with the height (a metre's share)
+        float m_fStart = 0.0f, m_fMax = 1.0f;   // clear up to here (metres); the most of it
+        glm::vec3 m_v3Color{0.6f, 0.6f, 0.65f}; // linear
+        float m_fSun = 0.0f;                    // how much of the sun's light it takes
+        float m_fDisc = 0.0f;                   // the sun itself in the sky, x its light; 0: not drawn
     };
 
     // The lighting and output of a frame. Defaults: a key light with shadows and a soft fill.
@@ -70,6 +93,8 @@ public:
         // Shadows.
         bool m_bShadows = true;
         int m_iShadowMapSize = 4096;            // the atlas (square)
+        int m_iSunAreas = 1;                    // 3: the first light, a directional one, has a map for the near, the middle and the far
+        float m_fSunNear = 2.0f;                // ... the nearest thing seen (metres): the first area starts here
         glm::vec3 m_v3BoundsMin{-1.0f}, m_v3BoundsMax{1.0f};   // what directional shadows cover; infinite ranges end here
         float m_fShadowBias = 1.0f;             // x the built-in depth bias / normal offset
         // Image-based lighting (setEnvironment): used while one is set.
@@ -96,6 +121,13 @@ public:
         // view. Simple light: no detail textures (metal/rough, normal, occlusion, specular): the base colour, the lights.
         uint32_t m_uTargetW = 0, m_uTargetH = 0;
         bool m_bSimpleLight = false;            // (a figure keeps its normal map: it is close, docs/engine/30)
+        sFinish m_oFinish;
+        sHaze m_oHaze;
+        // The wind (materials with m_fSway): the way it blows (x, z), how strong, the seconds; what is walked through bends away
+        // from m_v4Push (xyz the feet, w the radius)
+        glm::vec2 m_v2WindWay{0.8f, 0.6f};
+        float m_fWind = 1.0f, m_fWindTime = 0.0f;
+        glm::vec4 m_v4Push{0.0f};
         int m_iEdgeSamples = 0;                 // 2, 4: smooth edges (drawn into a picture with that many samples a pixel); 0: none
     };
     static std::vector<sLight> f_DefaultLights();
@@ -150,9 +182,11 @@ public:
     // 2D sprites' (x its base colour texture), fading out with alpha below 1; never cut away by the see-through cone.
     struct sFigureLook {
         glm::vec4 m_v4Tint{1.0f};
-        glm::vec3 m_v3Glow{0.0f};
+        float m_fGlow = 0.0f;                          // its own light, x its painted colours (the 2D sprites')
+        float m_fEmissive = 1.0f;                      // its glowing parts' light (emissive) x this
         glm::vec3 m_v3Rim{0.0f};                       // light along its outline (docs/engine/30 §3 B)
         float m_fSoft = 0.0f;                          // 0..1: a softer way from light to shadow, less shine
+        float m_fShine = 0.0f;                         // a bright window above the camera, seen in its glossy parts (of the rim's colour)
         int m_iFogKind = 0;                            // sSprites'
     };
     void f_DrawFigure(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, const sFigureLook& l_oLook);

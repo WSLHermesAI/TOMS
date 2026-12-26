@@ -76,6 +76,7 @@ nlohmann::json cGame::f_StateCapture() {
     l_jS[k::g_pszRollFights] = m_oBattleSys.f_RollFights();
     l_jS[k::g_pszMpSteps] = m_oProgress.f_MpSteps();
     l_jS[k::g_pszComboCount] = m_oCs.m_iComboCount;   // (the one thing of a fight that a fight's start keeps: f_StartCombat)
+    l_jS[k::g_pszBossesMet] = m_oBattleSys.f_BossShow().f_Met();
     nlohmann::json l_jSpots = nlohmann::json::object();
     for (const auto& [l_strK, l_oXY] : m_oTravel.m_mapStairSpots) l_jSpots[l_strK] = {l_oXY.first, l_oXY.second};
     l_jS[k::g_pszTravel] = {{k::g_pszStoryTurns, m_oTravel.m_iStoryTurns}, {k::g_pszCurFloorId, m_oTravel.m_strCurFloorId},
@@ -181,6 +182,7 @@ bool cGame::f_StateRestore(const toms::sRecState& l_oState) {
         m_oBattleSys.f_SetRollFights(l_jS.value(k::g_pszRollFights, 0u));
         m_oProgress.f_SetMpSteps(l_jS.value(k::g_pszMpSteps, 0));
         m_oCs.m_iComboCount = l_jS.value(k::g_pszComboCount, 0);
+        m_oBattleSys.f_BossShow().f_SetMet(l_jS.value(k::g_pszBossesMet, std::set<std::string>()));
         const nlohmann::json& l_jTr = l_jS.at(k::g_pszTravel);
         m_oTravel.m_iStoryTurns = l_jTr.value(k::g_pszStoryTurns, 0);
         m_oTravel.m_strCurFloorId = l_jTr.value(k::g_pszCurFloorId, std::string());

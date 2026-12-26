@@ -201,4 +201,5 @@ re-run since the `bimg_encode` fix**; the Windows path is the tested one.
 | Page black but the console shows `TOMS on bgfx (OpenGL ES 3.0)` | the canvas has no size (check in the console: `canvas.width, canvas.height`). Fixed 2026-09-26: builds before that used SDL's fill-document mode, which left a 1×1 canvas at fractional display scaling (e.g. 240%) | rebuild with the current `shell.html`; hard-reload |
 | Continue shows no saves after reload | private browsing (no IndexedDB): saves last for the session only | use a normal window |
 | No sound | browsers block audio until the first user input | click or press a key |
+| The sound stops when the page is left | on purpose (2026-12-26): another tab, window or app, or the phone's home screen, stops the sound device; it goes on from there when the player is back | none |
 | `This version of cmake does not support emscripten shared libraries` warnings | Emscripten's toolchain file talking about shared libs, which we do not use | ignore |

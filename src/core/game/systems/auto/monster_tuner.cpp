@@ -1,6 +1,8 @@
 // monster_tuner.cpp -- pause a fight and tune its monsters (monster_tuner.h; docs/gameplay/34 §6.3)
 #include "monster_tuner.h"
 #include "field_keys.h"   // toms::field
+#include "imgui_scale.h"
+
 #include <imgui.h>
 #include <algorithm>
 #include <cmath>
@@ -224,7 +226,7 @@ void cMonsterTuner::f_Draw(const sTuneFrame& l_oF) {
         m_strFightKey = l_strKey;
         m_mapEdit.clear();
     }
-    ImGui::SetNextWindowSize(ImVec2(430, 520), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(imgui_scale::f_WindowSize(430.0f, 520.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(20, 60), ImGuiCond_FirstUseEver);
     if (!ImGui::Begin("Monster tuning (paused)")) { ImGui::End(); return; }   // name-ok (an ImGui window title)
     ImGui::TextWrapped("The fight waits. Change a number, then Apply (this fight) or Save (enemies.json and the tuning log).");

@@ -43,9 +43,9 @@ decided once the story tower is finished.
 
 | Question | Default | Yours | Answer | Where |
 |---|---|---|---|---|
-| **Q286 The modern battle: when?** The town comes first (Q281) | It waits for the town | Steps 0 and 1 now (a hit as one moment, then one fight as the example; no new renderer); glow after the town's V1; the rest after V3 |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
-| **Q287 How many battle places?** | One | Seven for F01–F35 first; lava, desert and ice later |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
-| **Q288 Which bosses first** get their own introduction, attack and second phase? | None | The eight of §7.3; the others get names and entrances only |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
+| **Q286 The modern battle: when?** The town comes first (Q281). Built 2026-12-25 without waiting, except the glow: keep it? | It waits for the town | Steps 0 and 1 now (a hit as one moment, then one fight as the example; no new renderer); glow after the town's V1; the rest after V3 |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
+| **Q287 How many battle places?** All ten are built: keep all? | One | Seven for F01–F35 first; lava, desert and ice later |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
+| **Q288 Which bosses first** get their own introduction, attack and second phase? Built as recommended | None | The eight of §7.3; the others get names and entrances only |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
 | **Q289 A quick skill (1 charge):** may it leave out the 1.7 s introduction? | No: every skill has it | Yes, or a fight becomes slow |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
 | **Q290 New sounds:** by formula as today, or recorded CC0 sounds? | By formula | Recorded CC0 for hits and monsters, formulas for magic and buttons |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
 

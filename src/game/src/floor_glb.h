@@ -28,6 +28,7 @@ struct sPartOut {
     glm::vec3 m_v3Color{1.0f}, m_v3Glow{0.0f};
     float m_fRoughness = 0.85f;
     int m_iMesh = 0;
+    std::string m_strRoughFile = {}, m_strOcclusionFile = {};   // (none for a floor: ground_mesh.h)
 };
 
 // The .glb: a mesh and a root node for each of the names that has a part.

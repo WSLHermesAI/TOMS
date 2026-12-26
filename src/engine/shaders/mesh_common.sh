@@ -9,7 +9,26 @@ uniform mat4 u_joints[48];
 #else
 uniform mat4 u_joints[128];
 #endif
-uniform vec4 u_meshFlags;
+uniform vec4 u_meshFlags;        // x: skinned; y: how much it moves in the wind (0: not)
+uniform vec4 u_wind;             // the way it blows (x, z), how strong, the seconds
+uniform vec4 u_push;             // what walks through it: xyz the feet, w the radius (0: nothing)
+
+// Grass in the wind (docs/gameplay/39 section 9.9): slow gusts over the meadow and each tuft's own small shiver, more the
+// higher (high: 0 the root .. 1 the tip); beside the hero it leans away from him. root: the tuft's own place.
+vec3 swayed(vec3 at, vec3 root, float high)
+{
+    float bend = high * high * u_meshFlags.y;
+    float along = dot(root.xz, u_wind.xy);
+    float gust = 0.55 + 0.45 * sin(along * 0.45 - u_wind.w * 1.5 + 0.8 * sin(root.x * 0.21 - root.z * 0.17));
+    float shiver = sin(u_wind.w * 5.3 + root.x * 3.7 + root.z * 5.1 + at.x * 4.0) * 0.18;
+    vec2 off = u_wind.xy * (u_wind.z * (0.16 * gust + 0.10 * shiver)) + vec2(-u_wind.y, u_wind.x) * (u_wind.z * 0.06 * shiver);
+    vec2 from = root.xz - u_push.xz;
+    float far = length(from);
+    if (far < u_push.w) off += from / max(far, 0.05) * (0.34 * (1.0 - far / u_push.w));
+    at.xz += off * bend;
+    at.y -= dot(off, off) * bend * 1.2;   // a bent blade is lower
+    return at;
+}
 
 mat4 skinMatrix(vec4 indices, vec4 weights)
 {

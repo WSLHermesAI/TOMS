@@ -67,7 +67,8 @@ public:
     const std::string& f_StageKey() const { f_StageNow(); return m_strStageKey; }
     sWalk3DCamera f_Camera(float l_fDtSeconds);
     void f_SetView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4Design);
-    std::vector<glm::vec4> f_Shadows() const;
+    std::vector<glm::vec4> f_Shadows() const;                     // (the hero's first)
+    std::vector<sBattle3DLight> f_Lights(int l_iMost) const;      // the lamps and fires nearest to what the camera looks at
     void f_Draw();
 
     const glm::vec2& f_HeroAt() const { return m_v2Hero; }
@@ -119,6 +120,7 @@ private:
     glm::vec4 m_v4Design{0.0f, 0.0f, 1.0f, 1.0f};
     nlohmann::json m_jFile;
     mutable nlohmann::json m_jStage;
+    mutable std::vector<sBattle3DLight> m_vLights;   // of the stage now
     mutable std::string m_strStageKey, m_strStageFor;
 };
 

@@ -5,6 +5,7 @@
 // platform-neutral input into Game calls. The input rules are a line-by-line port of the loop in
 // the old GLFW main (removed 2026-09-27), so the game plays exactly as before.
 #pragma once
+#include "game_names.h"   // toms::walk_action::g_iCount
 #include "canvas.h"   // toms::Canvas -- the design canvas for the screen
 #include "imgui_bgfx.h"
 #include "perf_window.h"   // toms::perf::cPerfWindow -- the performance checker's window (F4)
@@ -178,7 +179,7 @@ private:
     void f_UpdateGame(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     bool m_bNoDraw = false;               // sSessionOptions::m_bNoDraw
     // data/keymap.json "walk": each action's keys (toms::walk_action::g_arrAll's order), read when the game is loaded
-    std::array<std::vector<eKey>, 6> m_arrWalkKeys;
+    std::array<std::vector<eKey>, toms::walk_action::g_iCount> m_arrWalkKeys;
     void f_LoadKeyMap();
     void f_ApplyLanguageFont();          // the UI font for the current language (on change)
 

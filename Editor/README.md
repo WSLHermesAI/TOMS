@@ -10,7 +10,7 @@ Ready-to-run editors for TOMS. Nothing has to be built or installed: double-clic
 | `AnimEditor.cmd` | `bin\anim_editor.exe` | node animations (`.anim`): sprites moved, turned, scaled and coloured on a timeline |
 | `ParticleEditor.cmd` | `bin\particle_editor.exe` | particle effects (`.particle`): fire, sparks, smoke, magic |
 | `FontEditor.cmd` | `bin\font_editor.exe` | picture fonts (`.fnt` + `.png`) from one picture per character |
-| `GltfViewer.cmd` | `bin\gltf_viewer.exe` | views 3D models (`.gltf` / `.glb`): animations, lights, cameras, physics |
+| `GltfViewer.cmd` | `gltf_viewer.exe` (the newest build of this repo, else `bin\`) | views 3D models (`.gltf` / `.glb`): animations, lights, cameras, physics |
 | `ActorEditor.cmd` | `actor_editor.exe` (the newest build of this repo) | the 3D fighters: the weapon in the hand, the arrow, each animation's effects, sounds and blow ([docs/engine/29](../docs/engine/29_3D_HERO.md) §4.3) |
 | `UiEditor.cmd` | `bin\ui_editor.exe` | the game's screens (`.rml` / `.rcss`) beside the running game, every change shown as you type |
 | `BattleEditor.cmd` | `battle_editor.exe` (the newest build of this repo) | the battle: monsters, weapons, circle symbols, test battles in 3D as in the game ([docs/gameplay/13](../docs/gameplay/13_BATTLE_EDITOR.md)) |
@@ -102,6 +102,9 @@ Drop a `.gltf` / `.glb` on the window (or on `GltfViewer.cmd`).
 | `1`..`9` | play only that animation |
 | `C`, or the camera buttons | the file's cameras (then back to the free camera) |
 | click a mesh, then `T` / `E` / `S` | select its node, then move / rotate / scale it (not saved to the file) |
+
+The game's fighters (`assets\media\actors3d`) get their animations by themselves; *Import animations...* plays any other
+file's animations on a model with the same bones.
 
 The panel shows what the model uses (green: drawn, orange: ignored), animations, morph targets, the file's lights or a
 light rig, shadows, and physics.

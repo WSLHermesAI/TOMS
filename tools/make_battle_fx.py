@@ -34,6 +34,7 @@ The attack feel (docs/gameplay/20, data/battle.json "feelFx"):
     sword_slash        streaks along the cut (the game turns it to the swipe), growing and shrinking, three afterimages
     bow_gather_1..3    particles drawn in to the arrow while the bow is pulled, tier by the charge
     bow_explode        the arrow bursting where it hits
+    arrow_trail        one puff of the trail a 3D arrow leaves as it flies
     monster_claw       a monster's plain strike landing on the hero: three claw streaks and sparks
     monster_cast(_magic)  a big monster's wind-up / a spell's casting, at the monster
     monster_bolt(_big), monster_orb   what it throws: a head and a trail (the game flies it, then stops it)
@@ -334,6 +335,12 @@ def feel_effects():
          'life': [0.6, 1.0], 'speed': [30, 80], 'size': [30, 46], 'rotation': [0, 360], 'color': [[0.5, 0.45, 0.4, 0.6], [0.35, 0.32, 0.3, 0.5]],
          'sprite': 'fx:smoke', 'overLife': {'color': FADE, 'size': [{'t': 0, 'v': 0.6, 'ease': 'quadraticOut'}, {'t': 1, 'v': 1.8}]},
          'forces': {'drag': 2, 'gravity': [0, -40]}, 'render': {'blend': 'normal', 'order': 0}}]})
+    # the trail an arrow leaves as it flies: a puff every few ms (actors3d.json "shot" "trailFx"), each fading where it is
+    out.append({'name': 'arrow_trail', 'duration': 0.4, 'emitters': [
+        {'name': 'glow', 'maxParticles': 1, 'emission': burst(1), 'shape': {'type': 'point'}, 'life': [0.24, 0.3], 'speed': 0, 'size': [70, 80],
+         'color': [mix(gold, 0.35), mix(gold, 0.6)], 'sprite': 'fx:glow',
+         'overLife': {'color': FADE, 'size': [{'t': 0, 'v': 1}, {'t': 1, 'v': 0.25}]}, 'render': {'blend': 'add', 'order': 1}},
+        sparks('motes', 'fx:spark', [gold, white], [1, 2], (20, 70), (9, 15), life=(0.25, 0.5), gravity=60)]})
     # the monsters' attacks
     out.append({'name': 'monster_claw', 'duration': 0.8, 'emitters': [
         streaks('claw_1', [red, mix(red, 0.5)], 150, 10, [0.18, 0.24], angle=-55, size=(16, 22), order=2),

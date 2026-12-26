@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOMS GDD - The Dungeon Tower</title>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = new URLSearchParams(location.search).get('lang') || localStorage.getItem('gddLang') || 'zh';</script>
+</head>
+<body>
+<aside>
+<div class="brand"><a href="index.html">TOMS <small>GDD</small></a></div>
+<div class="lang"><button data-lang="zh">中文</button><button data-lang="en">English</button></div>
+<input id="q" type="search" placeholder="Search / 搜尋" autocomplete="off">
+<ul id="hits"></ul>
+<nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
+<li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
+<li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li class="here"><a href="dungeon.html"><span class="en">The Dungeon Tower</span><span class="zh">地城之塔</span></a></li>
+<li><a href="town.html"><span class="en">The town</span><span class="zh">城鎮</span></a></li>
+<li><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
+<li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
+<li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
+<li><a href="magic.html"><span class="en">Magic</span><span class="zh">魔法</span></a></li>
+<li><a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></li>
+<li><a href="items.html"><span class="en">Items, store, smith</span><span class="zh">道具、商店、鐵匠</span></a></li>
+<li><a href="hero.html"><span class="en">Hero growth</span><span class="zh">主角成長</span></a></li>
+<li><a href="events.html"><span class="en">Events</span><span class="zh">事件</span></a></li>
+<li><a href="art.html"><span class="en">Art and presentation</span><span class="zh">美術與呈現</span></a></li>
+<li><a href="tools.html"><span class="en">Tools and tests</span><span class="zh">工具與測試</span></a></li>
+</ul></nav>
+<div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#what"><span class="en">The Dungeon Tower</span><span class="zh">地城之塔</span></a></li>
+<li><a href="#shapes"><span class="en">Three shapes</span><span class="zh">三種形狀</span></a></li>
+<li><a href="#things"><span class="en">On a floor</span><span class="zh">樓層上的東西</span></a></li>
+<li><a href="#packs"><span class="en">Packs and rows of fights</span><span class="zh">怪物群與連續戰鬥</span></a></li>
+<li><a href="#floors"><span class="en">The floors</span><span class="zh">各樓層</span></a></li>
+<li><a href="#later"><span class="en">Not built yet</span><span class="zh">尚未製作</span></a></li>
+</ul></div>
+</aside>
+<main>
+<h1><span class="en">The Dungeon Tower</span><span class="zh">地城之塔</span></h1>
+<h2 id="what"><span class="en">The Dungeon Tower</span><span class="zh">地城之塔</span></h2>
+<p><span class="en">A second tower beside the story one: 10 floors, each <b>a maze the game makes itself</b>, new in every climb. Smooth walls, a camera turned 45° and 8 directions to walk. It is a place to fight and find things. Main screen > Challenge the Tower > The Dungeon Tower.</span><span class="zh">故事高塔之外的第二座塔：10 層，每一層都是<b>遊戲自己產生的迷宮</b>，每次攀登都不同。平滑的牆、轉了 45° 的鏡頭、8 個方向移動。這裡是戰鬥和找東西的地方。主畫面 > 挑戰魔塔 > 地城之塔。</span></p>
+<ul>
+<li><span class="en">Three starts: floor 1; floor 6, once floor 5's boss is beaten; and a story map, The Lost Lantern, whose maze is always the same.</span><span class="zh">三個起點：第 1 層；打倒第 5 層頭目後的第 6 層；以及故事地圖「遺失的提燈」，它的迷宮永遠相同。</span></li>
+<li><span class="en">A save inside a climb keeps the floors made so far, and what was beaten and opened.</span><span class="zh">攀登中存檔會保留已產生的樓層，以及打倒和打開過的東西。</span></li>
+<li><span class="en">A fight costs 1 stamina; a row of fights costs it once.</span><span class="zh">一場戰鬥花 1 體力；連續戰鬥只算一次。</span></li>
+</ul>
+<h2 id="shapes"><span class="en">Three shapes</span><span class="zh">三種形狀</span></h2>
+<figure><img src="../gameplay/dungeon/maze_shapes_2026-12-21.png" alt="A story floor and the three shapes, drawn simply" class="shot" title="" loading="lazy"><figcaption><span class="en">A story floor and the three shapes, drawn simply</span><span class="zh">一個故事樓層和三種形狀（簡圖）</span></figcaption></figure>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Shape</span><span class="zh">形狀</span></th><th><span class="en">Tiles</span><span class="zh">格數</span></th><th><span class="en">Rooms</span><span class="zh">房間</span></th><th><span class="en">Look</span><span class="zh">外觀</span></th><th><span class="en">How it plays</span><span class="zh">玩起來</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Halls</span><span class="zh">大廳</span></td><td>64 × 64</td><td>12–16</td><td>castle</td><td><span class="en">big fights in the open, several ways round</span><span class="zh">開闊的大戰鬥，有好幾條路</span></td></tr>
+<tr><td><span class="en">Catacombs</span><span class="zh">地下墓道</span></td><td>64 × 64</td><td>25–30</td><td>crypt</td><td><span class="en">tight, easy to get lost, chests in dead ends</span><span class="zh">狹窄、容易迷路，寶箱在死路裡</span></td></tr>
+<tr><td><span class="en">Caves</span><span class="zh">洞窟</span></td><td>64 × 64</td><td>-</td><td>cave</td><td><span class="en">open and winding, monsters from every side</span><span class="zh">開闊又彎曲，怪物從四面八方來</span></td></tr>
+</tbody></table></div>
+<p><span class="en">Every maze is checked and made again if it fails: all open ground can be reached, the way up is at least 40 steps from the start, and 25–50% of the map is open.</span><span class="zh">每座迷宮都會檢查，不合格就重做：所有空地都走得到、上樓的路離起點至少 40 步、地圖有 25–50% 是空地。</span></p>
+<h2 id="things"><span class="en">On a floor</span><span class="zh">樓層上的東西</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Thing</span><span class="zh">東西</span></th><th><span class="en">Count</span><span class="zh">數量</span></th><th><span class="en">About</span><span class="zh">說明</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Packs</span><span class="zh">怪物群</span></td><td>8–14</td><td><span class="en">1–3 monsters each; 3–5 of the packs are on the way up</span><span class="zh">每群 1–3 隻；其中 3–5 群在上樓的路上</span></td></tr>
+<tr><td><span class="en">Elites</span><span class="zh">菁英</span></td><td>1–2</td><td><span class="en">a named leader off the way: HP ×2.5, ATK ×1.25, pays ×3, a sure drop</span><span class="zh">不在主要路上的有名首領：HP ×2.5、攻擊 ×1.25、獎勵 ×3，必定掉落</span></td></tr>
+<tr><td><span class="en">Chests</span><span class="zh">寶箱</span></td><td>3–5</td><td><span class="en">in dead ends and side rooms; 20–60 gold and an item each</span><span class="zh">在死路和側室；每個有 20–60 金幣和一件道具</span></td></tr>
+<tr><td><span class="en">Treasure room</span><span class="zh">寶藏室</span></td><td>0–1</td><td><span class="en">locked, its key on the same floor; 2–3 chests, each with 100–200 gold and a better item</span><span class="zh">上鎖，鑰匙在同一層；2–3 個寶箱，每個有 100–200 金幣和一件更好的道具</span></td></tr>
+<tr><td><span class="en">Mana spring</span><span class="zh">魔力泉</span></td><td>0–1</td><td><span class="en">refills MP</span><span class="zh">補充 MP</span></td></tr>
+<tr><td><span class="en">Loot runner</span><span class="zh">寶藏逃跑者</span></td><td>0–1</td><td><span class="en">runs away with its treasure</span><span class="zh">帶著寶藏逃跑</span></td></tr>
+<tr><td><span class="en">Random event</span><span class="zh">隨機事件</span></td><td>0–1</td><td><span class="en">a blood altar, a wounded traveller or an old pack</span><span class="zh">血之祭壇、受傷的旅人或舊背包</span></td></tr>
+</tbody></table></div>
+<h2 id="packs"><span class="en">Packs and rows of fights</span><span class="zh">怪物群與連續戰鬥</span></h2>
+<p><span class="en">Packs wander near their room and chase the hero when he comes close. When a fight starts, every other pack within 4 steps joins as the next fight, at most 4 in a row: HP carries over, and the gold and EXP are paid once at the end. A red "!" warns which packs would join, so one can be drawn away first.</span><span class="zh">怪物群在自己的房間附近遊蕩，主角靠近就追過來。戰鬥開始時，4 步以內的其他怪物群會接著成為下一場，最多連續 4 場：HP 延續，金幣和經驗在最後一次給。紅色「!」會標出哪些怪物群會加入，所以可以先引開一群。</span></p>
+<h2 id="floors"><span class="en">The floors</span><span class="zh">各樓層</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Floor</span><span class="zh">樓層</span></th><th><span class="en">Shape</span><span class="zh">形狀</span></th><th><span class="en">Monsters as strong as on</span><span class="zh">怪物強度相當於</span></th><th><span class="en">Boss</span><span class="zh">頭目</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span class="en">Halls</span><span class="zh">大廳</span></td><td>F01</td><td></td></tr>
+<tr><td>2</td><td><span class="en">Catacombs</span><span class="zh">地下墓道</span></td><td>F03</td><td></td></tr>
+<tr><td>3</td><td><span class="en">Caves</span><span class="zh">洞窟</span></td><td>F05</td><td></td></tr>
+<tr><td>4</td><td><span class="en">Halls</span><span class="zh">大廳</span></td><td>F06</td><td></td></tr>
+<tr><td>5</td><td><span class="en">Catacombs</span><span class="zh">地下墓道</span></td><td>F08</td><td><a href="monsters.html#m_glacibear"><span class="en">Glacibear</span><span class="zh">冰晶熊</span></a></td></tr>
+<tr><td>6</td><td><span class="en">Caves</span><span class="zh">洞窟</span></td><td>F10</td><td></td></tr>
+<tr><td>7</td><td><span class="en">Halls</span><span class="zh">大廳</span></td><td>F12</td><td></td></tr>
+<tr><td>8</td><td><span class="en">Catacombs</span><span class="zh">地下墓道</span></td><td>F14</td><td></td></tr>
+<tr><td>9</td><td><span class="en">Caves</span><span class="zh">洞窟</span></td><td>F16</td><td></td></tr>
+<tr><td>10</td><td><span class="en">Halls</span><span class="zh">大廳</span></td><td>F18</td><td><a href="monsters.html#m_cragmaul"><span class="en">Cragmaul</span><span class="zh">碎岩巨鬼</span></a></td></tr>
+</tbody></table></div>
+<p><span class="en">A boss stands in a round hall; the stairs behind it stay locked until it falls.</span><span class="zh">頭目站在圓形大廳裡；打倒之前，牠身後的樓梯是鎖著的。</span></p>
+<h2 id="later"><span class="en">Not built yet</span><span class="zh">尚未製作</span></h2>
+<ul>
+<li><span class="en">The balance: the numbers have not been measured</span><span class="zh">平衡：數值還沒有測量過</span></li>
+<li><span class="en">Equipment that grows with the floors</span><span class="zh">隨樓層成長的裝備</span></li>
+</ul>
+<div class="see"><span class="en">See also:</span><span class="zh">另見：</span> <a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a> · <a href="monsters.html"><span class="en">Monsters</span><span class="zh">怪物</span></a></div>
+<p><span class="en">Source: <a class="doc" href="../gameplay/38_DUNGEON_TOWER.md">docs/gameplay/38</a></span><span class="zh">來源：<a class="doc" href="../gameplay/zh_TW/38_DUNGEON_TOWER.md">docs/gameplay/38</a></span></p>
+
+<footer><span class="en">Built from the game data by tools/gdd/make_gdd.py;</span><span class="zh">由 tools/gdd/make_gdd.py 從遊戲資料產生；</span> </footer>
+</main>
+<script src="search.js"></script>
+<script src="gdd.js"></script>
+</body>
+</html>

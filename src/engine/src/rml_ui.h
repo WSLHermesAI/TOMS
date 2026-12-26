@@ -41,6 +41,9 @@ public:
     // The design canvas changed (canvas.h: the screen turned or was resized). The documents lay out again at the new
     // size, and their @media rules (orientation: portrait, ...) are matched again.
     void f_SetDesignSize(int l_iDesignW, int l_iDesignH);
+    // Settings > Graphics > Text size: how many px one `dp` is. The .rcss files give the text that is read in dp (what is
+    // big already stays in px), so only that text grows.
+    void f_SetTextScale(float l_fScale);
     void f_Update(double l_dTimeSeconds);     // animations, data bindings, layout
     void f_Render(uint16_t l_u16ViewId);        // submits the UI to this bgfx view
 

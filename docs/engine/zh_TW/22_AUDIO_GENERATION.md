@@ -85,6 +85,8 @@ python tools/audio/make_sfx.py --all
 
 戰鬥取怪物中最高的頭目等級，沒有就用樓層的曲目，再沒有就用 `"normal"`。`Audio::f_PlayMusic(key, volume, fadeInMs)` 循環播放並蓋過前一首淡入，戰鬥結束後關卡曲目會回來。曲目由 `make_music.py` 製作（每首 2-6 個版本；遊戲用：stage_walk 版本 1、battle_normal 版本 4、boss_mini 版本 3、boss_stage 版本 1、boss_final 版本 1；所有版本都在 `Build/art_out/audio/music/`）。`music.forest_battle` 留在清單中，未使用。**檔案大小**（擁有者 2026-11-14：約為產生時的 30%）：遊戲中每首曲目都重新編碼為 24 kHz、Vorbis 品質 1（每首約 0.2-0.4 MB，合計 1.6 MB），例如用 `tools/audio/mp3_to_ogg.py` 指定取樣率，或 ffmpeg `-ar 24000 -c:a libvorbis -q:a 1`；`make_music.py` 仍寫出 48 kHz、160 kbps，所以新曲目放進遊戲時要用同樣方式縮小。
 
+**更多戰鬥音樂和音效**（2026-12-25；docs/gameplay/42 §0）：一般戰鬥的曲目現在依樓層外觀選擇（`"music"` 的 `"byLook"`），`music.forest_battle` 也開始使用。新增：七個場景（`music.battle_village`、`_crypt`、`_cave`、`_crystal`、`_shadow`、`_desert`、`_ice`）、`music.boss_chapter` 和第二階段的 `music.boss_chapter_low`、`music.boss_hollow`，以及短曲 `music.battle_win` 和 `music.battle_lose`。全部音樂共 4.1 MB。61 個材質命中聲和怪物叫聲（`sfx.hit_*`、`cry_*`、`die_*`、`roar_*`、`heartbeat`）由 `python tools/audio/make_monster_sfx.py` 產生。
+
 `unit.audio_ogg_test` 測試會檢查每個 `sfx.*` 與 `music.*` key 都能以遊戲播放的方式解碼、這些資料夾中的每個檔案都有 key、資料指名的每個音效都是 key，以及音樂播到結尾後仍繼續播放。遊戲本身遇到有問題的音效時只會印出 `[audio] cannot play`。
 
 **綁定擁有者的聲音：** `Audio::f_PlayOwned(key)` 播放聲音並回傳它的 id；`f_StopOwned(id, fadeMs)` 提前停止（可淡出），`f_OwnedPlaying(id)` 回報是否仍在播放。怪物的聲音都經由它播放（`Game::f_PlayFoeSound`），所以牠死亡時可以停止、淡出或保留（CLAUDE.md「Battle effects belong to their monster」）。
@@ -96,6 +98,7 @@ python tools/audio/make_sfx.py --all
 ## 4. 授權
 
 - **ACE-Step 1.5：** [官方授權檔](https://raw.githubusercontent.com/ace-step/ACE-Step-1.5/main/LICENSE)是 MIT（2026-11-07 檢查），允許商業使用。發行前請再檢查一次。
+- **Stable Audio 3 Medium**（頭目音樂）：Stability AI Community License，年營收 100 萬美元以下可免費商用。發行前請再確認一次。
 - **Stable Audio Open 與 TangoFlux** 沒有 Stability AI 的授權就不能商業使用，所以這裡不使用。
 - **音效配方** 不使用模型，也不使用外部取樣。
 - **stb_vorbis** 可由使用者選擇公有領域或 MIT。
@@ -104,7 +107,7 @@ python tools/audio/make_sfx.py --all
 
 音效與音樂都需要先執行 `tools\get_ffmpeg.cmd`。音樂還需要：
 
-從 [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/tree/main) 下載 `ace_step_1.5_turbo_aio.safetensors`（10 GB）到 `AIGamestyle/_comfyui/ComfyUI/models/checkpoints/`。該資料夾不在 git 中。
+把 `tools/audio/make_music.py` 中 `MODELS` 列出的檔案下載到 ComfyUI 同名的模型資料夾（這台電腦是 `D:/Work/AI/models`）：ACE-Step 1.5 XL SFT 四個檔案（15 GB），來自 [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files)；Stable Audio 3 Medium 兩個檔案（10 GB），來自 [Comfy-Org/stable-audio-3](https://huggingface.co/Comfy-Org/stable-audio-3)。這些檔案不在 git 裡。
 
 ## 6. 這裡遇到的問題，以及如何修好
 
@@ -129,3 +132,47 @@ ComfyUI 0.44 需要 PyTorch 2.7 以上：使用 2.6 時無法啟動。現在不�
 **美術方面已檢查：** 所有外掛都能載入，SDXL 圖片加上 `comfyui-inspyrenet-rembg` 去背可以正確產生。**尚未執行：** [20_CHARACTER_ART.md](20_CHARACTER_ART.md) 的完整美術流程（ControlNet 與 IPAdapter）；Hunyuan3D 與 Florence2 的產生。`comfyui-rmbg` 的 SAM3 節點會顯示 `No module named 'triton'`，更新前也是如此。
 
 **如何還原：** 在 `AIGamestyle/_comfyui/ComfyUI` 中執行 `git checkout v0.21.1`，然後執行 `.venv\Scripts\python -m pip install -r requirements.txt` 與 `.venv\Scripts\python -m pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124`。之後音樂又會需要 `--force-fp32`。
+
+## 7. 三個音樂模型，以及為什麼有些聲音刺耳（2026-12-26）
+
+負責人覺得聲音不舒服、太尖。以下是測量結果，不是用聽的：
+
+- **用公式合成的音效**是單純的電子音。格擋和水晶命中聲有 80 到 100% 的能量在 2 到 5 kHz。
+- **音樂的波峰被削平：** 模型的聲音超過最大音量，存成 FLAC 時被切掉。`make_music.py` 現在存檔時小 9 dB，不再被削平。
+- **提示詞本身的問題：** 之前寫的是「明亮、有活力、強度不變」。改用「溫暖柔和、高音柔和」之類的詞，高音就少很多。
+
+| `--model` | 內容 | 做 45 秒所需時間 | 授權 |
+|---|---|---|---|
+| `xl-sft`（預設） | ACE-Step 1.5 XL SFT，50 步 | 20 秒 | MIT |
+| `stable3` | Stable Audio 3 Medium，只有器樂 | 4 秒 | Stability AI Community License：年營收 100 萬美元以下免費 |
+| `turbo` | 最早的 ACE-Step 1.5 Turbo | 8 秒 | MIT |
+
+| 2 kHz 以上的能量 | 遊戲現在的 | `turbo`，柔和提示詞 | `xl-sft` | `stable3` |
+|---|---|---|---|---|
+| battle_village | 2.1% | 0.6% | 0.5% | 0.5% |
+| battle_normal | 3.2% | 0.1% | 0.2% | 0.6% |
+| boss_chapter | 3.1% | 0.8% | 0.3% | 0.9% |
+
+`python tools/audio/compare_music.py` 會用每個模型做同樣的曲子，音量相同：開啟 `Build/art_out/audio/compare/index.html`。每個模型需要的檔案列在 `make_music.py` 的 `MODELS`，
+來源是 [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files) 和 [Comfy-Org/stable-audio-3](https://huggingface.co/Comfy-Org/stable-audio-3)。
+
+## 8. 遊戲現在的音樂（2026-12-26）
+
+負責人聽過後決定：兩個新模型都比舊音樂好。**各地點用 ACE-Step 1.5 XL SFT，頭目用 Stable Audio 3 Medium**（合唱很好），但轉換要更柔和。本節取代第 3 節的曲目、檔案大小和音量。
+
+`tools/audio/game_music.json` 列出每首曲子：模型、速度、調性、提示詞和要試的版本。`python tools/audio/make_game_music.py [名稱]` 會把曲子做到 `Build/art_out/audio/game_music/`，並附上可比較新舊的試聽頁；`--to-game` 會複製到遊戲裡。
+
+| 原本轉換生硬的地方 | 現在 |
+|---|---|
+| 頭目曲在前 3 秒掉了 11 dB | 緩慢的音量落差都被拉平，循環接點也一樣 |
+| 每次重複時，大聲的結尾直接跳到小聲的開頭 | 在結尾和開頭最像的地方重複，淡接 4 秒；如果不像，就由 Stable Audio 3 重做接點前後幾秒 |
+| 頭目後半場是另一首曲子，0.4 秒就切換 | 後半場是前半場的變奏，長度相同，從同一個位置接下去，用 3 秒轉換。Vorkath 和 Hollow God 有自己的後半曲（`music.boss_final_low`、`music.boss_hollow_low`） |
+| 走路進入戰鬥 0.4 秒，回來 1.2 秒 | 1.2 秒和 2.5 秒 |
+
+時間都在 `battle.json` 的 `"music"`：`"fadeInMs"`、`"secondFadeInMs"`、`"stageFadeInMs"`、`"fadeOutMs"`、`"resultFadeOutMs"`（勝利曲響起時，戰鬥音樂淡出的時間）。
+
+**更快的戰鬥音樂**（負責人同一天的意見：太柔和，要更快、要有節拍，讓玩家緊張）：戰鬥曲從每分鐘 96–120 拍改為 132–156 拍，加上強勁的鼓。`game_music.json` 中每首曲子的 `"style"` 是 `"battle"` 或 `"calm"`（走路、勝利、失敗）。工具會測量節拍的強度並優先選節拍強的版本；鼓聲讓高音變多時，會壓到 2.5%。
+
+**音量和大小：** 每首都是 -18 LUFS，波峰不再被壓住（以前約 -12.5）；`"volume"` 從 0.45 改為 0.95，`"stageVolume"` 從 0.35 改為 0.55，所以走路時和以前差不多大聲，戰鬥時稍大聲一點。檔案是 32 kHz、Vorbis 品質 3：每首循環 0.45 到 0.9 MB，共 10.0 MB（以前 4.2 MB；網頁版會多下載這個差額）。
+
+各版本都是用測量選的。想換版本就改 `"seeds"`。之前的音樂在 `Build/art_out/audio/music_before_20261226/`，柔和版在旁邊的 `music_soft_20261226/`。

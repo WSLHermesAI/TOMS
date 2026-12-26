@@ -2,6 +2,7 @@
 // (battle_stage.h): a kit's pieces in many places, the sea, and the liquids' moving pictures.
 #include "battle_stage.h"
 
+#include "ground_mesh.h"
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "vfs.h"
 
@@ -54,6 +55,39 @@ bool cBattleStage::f_LoadSpecialProp(const nlohmann::json& l_jP, const std::stri
     }
     l_oL.m_mapModels[l_strKey] = l_oP.m_spModel;
     return true;
+}
+
+bool cBattleStage::f_LoadTerrain(const nlohmann::json& l_jT, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP) {
+    cGroundPlan l_oPlan;
+    l_oPlan.f_Read(l_jT);
+    l_oP.m_spModel = f_ModelOf(l_oPlan.f_MakeGlb(), l_strAssetDir, l_oL.m_strError);
+    if (!l_oP.m_spModel) return false;
+    gltf::sModel& l_oM = l_oP.m_spModel->m_oModel;
+    for (gltf::sMaterial& l_oMat : l_oM.m_vMaterials) {
+        l_oMat.m_bGround = true;
+        for (const gltf::sTextureRef* l_pRef : {&l_oMat.m_oMetalRoughTex, &l_oMat.m_oOcclusionTex})   // (colours here, not numbers)
+            if (l_pRef->f_Valid()) l_oM.m_vTextures[(size_t)l_pRef->m_iTexture].m_bSrgb = true;
+    }
+    l_oL.m_mapModels[toms::field::g_pszTerrain] = l_oP.m_spModel;
+    const auto l_itMeadow = l_jT.find(toms::field::g_pszMeadow);
+    if (l_itMeadow == l_jT.end()) return true;
+    const std::string l_strPath = l_strAssetDir + "/" + l_itMeadow->value(toms::field::g_pszModel, std::string());
+    std::string l_strBytes;
+    if (!toms::f_VfsReadAll(l_strPath, l_strBytes)) { l_oL.m_strError = "cannot read " + l_strPath; return false; }
+    auto l_spMeadow = std::make_shared<sMeadow>();
+    l_spMeadow->m_spKit = f_ModelOf(l_strBytes, l_strPath.substr(0, l_strPath.find_last_of("/\\")), l_oL.m_strError);
+    if (!l_spMeadow->m_spKit) return false;
+    if (!l_spMeadow->m_oField.f_Make(*l_itMeadow, l_oPlan, l_spMeadow->m_spKit->m_oModel)) { l_oL.m_strError = l_strPath + ": no grass in it"; return false; }
+    l_oL.m_mapModels[toms::field::g_pszMeadow] = l_spMeadow->m_spKit;
+    l_oL.m_spMeadow = l_spMeadow;
+    return true;
+}
+
+void cBattleStage::f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick) {
+    if (l_fThick <= 0.0f) return;
+    sModel& l_oKit = *m_spMeadow->m_spKit;
+    m_spMeadow->m_oField.f_Choose(l_oKit.m_oModel, m_v3Eye, l_mat4ViewProj, l_fThick);
+    m_oRenderer.f_Draw(*l_oKit.m_spGpu, l_oKit.m_oPose, glm::mat4(1.0f), false);   // (no shadows of its own: too small, too many)
 }
 
 void cBattleStage::f_ClearOfEye(sProp& l_oP) {

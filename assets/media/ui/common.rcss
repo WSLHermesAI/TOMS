@@ -2,6 +2,8 @@
 
    Units: every document is laid out on the game's design canvas, so px here are design pixels: 768 on the short side,
    the long side following the screen (1024 x 768 on a 4:3 window; docs/gameplay/12_UI_LAYOUT.md).
+   Text: what is read is in dp (font-size: 18dp), never under 17dp: 1dp = 1px x Settings > Graphics > Text size (x1, x1.15,
+   x1.3; docs/gameplay/12_UI_LAYOUT.md 4.3). Big text (over 22) stays in px. A row must hold its text at x1.3.
    Colours: what you write is what you see (the renderer converts for the sRGB screen).
    Data: every document binds the "game" model -- src/core/game/ui/ui_state.h lists all values;
    buttons call act('<event>', arg), handled in src/core/game/core/game_ui.cpp (Game::uiEvent).
@@ -15,7 +17,7 @@ img { display: inline-block; }
 body {
     position: absolute; left: 0; top: 0; width: 100%; height: 100%;
     font-family: toms;
-    font-size: 18px;
+    font-size: 18dp;
     color: #eef1f8;
     /* Chinese and Japanese have no spaces to break lines at: a run too long for its line breaks where it would overflow
        (English and other spaced text still breaks at spaces). Every screen inherits it. */

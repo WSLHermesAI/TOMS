@@ -7,8 +7,10 @@ import json
 PAGES = [
     ('index.html', 'Overview', '總覽', 'What the game is and how a play goes', '遊戲是什麼、怎麼玩'),
     ('story.html', 'Story', '故事', 'Leo, his parents, Liora, 7 chapters, 4 endings', '李奧、他的父母、莉歐拉、7 章、4 種結局'),
-    ('tower.html', 'The tower', '高塔', 'Floors, stairs and keys, fog, 3D floors, chests', '樓層、樓梯和鑰匙、迷霧、3D 樓層、寶箱'),
-    ('battle.html', 'Battle', '戰鬥', 'How a fight flows: bars, plays, guard, break, specials', '戰鬥流程：力量條、操作、防禦、破防、絕招'),
+    ('tower.html', 'The tower', '高塔', 'Floors, camera and map, keys, fog, scenery, chests', '樓層、鏡頭與地圖、鑰匙、迷霧、景物、寶箱'),
+    ('dungeon.html', 'The Dungeon Tower', '地城之塔', 'A second tower: mazes made anew in every climb', '第二座塔：每次攀登都重新產生的迷宮'),
+    ('town.html', 'The town', '城鎮', 'The 3D town, the people rescued, gifts and requests', '3D 城鎮、救出的居民、謝禮與請託'),
+    ('battle.html', 'Battle', '戰鬥', 'How a fight flows: commands, plays, guard, break, specials, bosses', '戰鬥流程：指令、操作、防禦、破防、絕招、頭目'),
     ('damage.html', 'Damage and formulas', '傷害與公式', 'Every number of a hit, step by step', '一次命中的每個數字，一步一步'),
     ('weapons.html', 'Weapons', '武器', 'Each weapon, how it is played, levels, ultimates', '每把武器、怎麼操作、等級、絕招'),
     ('magic.html', 'Magic', '魔法', 'Elements, spells, MP, resistances, poison', '元素、魔法、MP、抗性、中毒'),

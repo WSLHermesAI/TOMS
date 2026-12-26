@@ -201,4 +201,5 @@ shaderc 編譯成 wasm 再用 node 執行：在 16 GB 的機器上請用少量�
 | 頁面是黑的，但主控台顯示 `TOMS on bgfx (OpenGL ES 3.0)` | canvas 沒有大小（在主控台檢查：`canvas.width, canvas.height`）。2026-09-26 已修正：之前的版本用 SDL 的 fill-document 模式，在非整數顯示縮放（例如 240%）時 canvas 會停在 1×1 | 用目前的 `shell.html` 重新建置；強制重新載入 |
 | 重新載入後「繼續」沒有存檔 | 私密瀏覽（沒有 IndexedDB）：存檔只在本次工作階段有效 | 使用一般視窗 |
 | 沒有聲音 | 瀏覽器在使用者第一次輸入前會封鎖音效 | 點一下或按個鍵 |
+| 離開頁面後聲音停止 | 刻意如此（2026-12-26）：切到其他分頁、視窗、App 或手機主畫面時，音效裝置會停止；玩家回來後從原處繼續 | 不需處理 |
 | 警告 `This version of cmake does not support emscripten shared libraries` | Emscripten 的工具鏈檔在講共用函式庫，我們沒有用到 | 忽略 |

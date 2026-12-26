@@ -173,7 +173,7 @@ struct sUiBattle {
     bool m_bCmdShown = false;
     std::vector<sUiRow> m_vCmdMain;
     bool m_bCmdList = false;
-    bool m_bCmdTarget = false;           // a monster is being picked: each shows its frame, the marked one bright
+    bool m_bCmdTarget = false;           // a monster is being picked: an arrow over the marked one's head
     std::string m_strCmdTitle, m_strCmdHint, m_strCmdBack;
     std::vector<sUiRow> m_vCmdRows;
     std::vector<sUiPopup> m_vPopups;
@@ -422,6 +422,7 @@ struct sUiEnding {
 struct sUiOverlay {                     // always on top
     bool m_bToast = false;                // store purchase / "not enough gold" / "saved"
     std::string m_strToastText;
+    bool m_bToastGood = false;            // green
     std::vector<std::string> m_vNotifications;   // level up, mission available, floor events, ...
     // The web's downloads (docs/engine/26 §4.2): "讀取資料中…請稍候", then "下載 12 個檔案（3.4 MB）", the file now,
     // MB done and a bar; a failed file: why, Retry / Back to the title.

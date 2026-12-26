@@ -1,0 +1,20 @@
+{
+  "_comment": "The camera's levels (docs/gameplay/45_CAMERA_LEVELS.md): F01 from automatic. The camera button under the mini map pressed twice (close, normal), its key G twice (far, the whole floor). The presses never walk the hero. The mini map marks the floor's stair up.",
+  "scene": "stage",
+  "stage": "F01",
+  "cameraLevel": "auto",
+  "test": {
+    "frames": 90,
+    "clicks": "95:342@10,95:342@20",
+    "keys": "g@30,g@40"
+  },
+  "expect": {
+    "walk3d": true,
+    "cameraLevel": "floor",
+    "at": [
+      2,
+      14
+    ],
+    "miniMapStairs": 1
+  }
+}

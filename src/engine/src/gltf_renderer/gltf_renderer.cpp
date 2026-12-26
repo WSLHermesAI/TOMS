@@ -18,15 +18,16 @@ void cGltfRenderer::sImpl::f_ReleaseTarget() {
     m_uTargetW = m_uTargetH = 0;
 }
 
-bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb, int l_iSamples) {
-    if (bgfx::isValid(m_oTargetFb) && m_uTargetW == l_uW && m_uTargetH == l_uH && m_bTargetSrgb == l_bSrgb && m_iTargetSamples == l_iSamples) return true;
+bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb, int l_iSamples, bool l_bHdr) {
+    if (bgfx::isValid(m_oTargetFb) && m_uTargetW == l_uW && m_uTargetH == l_uH && m_bTargetSrgb == l_bSrgb && m_iTargetSamples == l_iSamples &&
+        m_bTargetHdr == l_bHdr) return true;
     f_ReleaseTarget();
     // sRGB when the shader writes linear (the desktop: its backbuffer is sRGB): stored encoded, read back linear.
     // More samples a pixel (smooth edges): bgfx puts them together when the picture is read.
     const uint64_t l_u64Rt = l_iSamples >= 4 ? BGFX_TEXTURE_RT_MSAA_X4 : l_iSamples >= 2 ? BGFX_TEXTURE_RT_MSAA_X2 : BGFX_TEXTURE_RT;
-    const uint64_t l_u64Flags = l_u64Rt | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | (l_bSrgb ? BGFX_TEXTURE_SRGB : 0);
+    const uint64_t l_u64Flags = l_u64Rt | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | (l_bSrgb && !l_bHdr ? BGFX_TEXTURE_SRGB : 0);
     bgfx::TextureHandle l_arrT[2] = {
-        bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::RGBA8, l_u64Flags),
+        bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, l_bHdr ? bgfx::TextureFormat::RGBA16F : bgfx::TextureFormat::RGBA8, l_u64Flags),
         bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::D24S8, BGFX_TEXTURE_RT_WRITE_ONLY | (l_iSamples >= 2 ? l_u64Rt : 0))};
     if (!bgfx::isValid(l_arrT[0]) || !bgfx::isValid(l_arrT[1])) {
         for (bgfx::TextureHandle l_oT : l_arrT) if (bgfx::isValid(l_oT)) bgfx::destroy(l_oT);
@@ -39,6 +40,7 @@ bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_b
     m_uTargetH = l_uH;
     m_bTargetSrgb = l_bSrgb;
     m_iTargetSamples = l_iSamples;
+    m_bTargetHdr = l_bHdr;
     return true;
 }
 
@@ -91,6 +93,7 @@ bool cGltfRenderer::f_Init() {
     l_oR.m_oShadowAnimTex = f_CreateEmbeddedProgram(eShaderProgram::MeshShadowAnimTex);
     l_oR.m_oSky = f_CreateEmbeddedProgram(eShaderProgram::Sky);
     l_oR.m_oCopy = f_CreateEmbeddedProgram(eShaderProgram::Layer);   // the smaller picture stretched onto the screen
+    l_oR.m_oPost.f_Init();
     l_oR.m_oSCopy = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
     l_oR.m_oUCopyMode = bgfx::createUniform("u_layerMode", bgfx::UniformType::Vec4);
     l_oR.m_oCopyLay.begin()   // (BgfxRenderer's sprite layout: what vs_sprite reads)
@@ -127,6 +130,8 @@ bool cGltfRenderer::f_Init() {
     l_oR.m_oUGround = bgfx::createUniform("u_groundColor", bgfx::UniformType::Vec4);
     l_oR.m_oUJoints = bgfx::createUniform("u_joints", bgfx::UniformType::Mat4, gltf::g_iMaxJoints);
     l_oR.m_oUMeshFlags = bgfx::createUniform("u_meshFlags", bgfx::UniformType::Vec4);
+    l_oR.m_oUWind = bgfx::createUniform("u_wind", bgfx::UniformType::Vec4);
+    l_oR.m_oUPush = bgfx::createUniform("u_push", bgfx::UniformType::Vec4);
     l_oR.m_oUMatParams = bgfx::createUniform("u_matParams", bgfx::UniformType::Vec4);
     l_oR.m_oUSpecular = bgfx::createUniform("u_specular", bgfx::UniformType::Vec4);
     l_oR.m_oSEnv = bgfx::createUniform("s_envMap", bgfx::UniformType::Sampler);
@@ -156,6 +161,11 @@ bool cGltfRenderer::f_Init() {
     l_oR.m_oUFogMap = bgfx::createUniform("u_fogMap", bgfx::UniformType::Vec4);
     l_oR.m_oUFogKind = bgfx::createUniform("u_fogKind", bgfx::UniformType::Vec4);
     l_oR.m_oUSeeThrough = bgfx::createUniform("u_seeThrough", bgfx::UniformType::Vec4);
+    l_oR.m_oUHaze = bgfx::createUniform("u_haze", bgfx::UniformType::Vec4);
+    l_oR.m_oUHazeColor = bgfx::createUniform("u_hazeColor", bgfx::UniformType::Vec4);
+    l_oR.m_oUHazeSun = bgfx::createUniform("u_hazeSun", bgfx::UniformType::Vec4);
+    l_oR.m_oUHazeSunColor = bgfx::createUniform("u_hazeSunColor", bgfx::UniformType::Vec4);
+    l_oR.m_oUSunAreas = bgfx::createUniform("u_sunAreas", bgfx::UniformType::Vec4);
     {
         static const uint8_t l_u8None = 0;   // (bound while there is no seen map: every tile never seen)
         l_oR.m_oFogNone = bgfx::createTexture2D(1, 1, false, 1, bgfx::TextureFormat::R8, BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(&l_u8None, 1));
@@ -190,6 +200,7 @@ void cGltfRenderer::f_Shutdown() {
     if (!l_oR.m_bReady) return;
     l_oR.f_ReleaseAtlas();
     l_oR.f_ReleaseTarget();
+    l_oR.m_oPost.f_Shutdown();
     f_ClearEnvironment();
     for (bgfx::ProgramHandle l_oP : {l_oR.m_oMesh, l_oR.m_oMeshInst, l_oR.m_oLine, l_oR.m_oShadow, l_oR.m_oShadowInst, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_oR.m_oSky,
                                      l_oR.m_oCopy})
@@ -201,10 +212,11 @@ void cGltfRenderer::f_Shutdown() {
     }
     for (bgfx::UniformHandle l_oU : {l_oR.m_oSBase, l_oR.m_oSMR, l_oR.m_oSNormal, l_oR.m_oSOcc, l_oR.m_oSEmissive, l_oR.m_oSShadow, l_oR.m_oUBaseColor, l_oR.m_oUPbr, l_oR.m_oUEmissiveCutoff,
                                   l_oR.m_oUTexSet, l_oR.m_oUTexSet2, l_oR.m_oUUvTransform, l_oR.m_oUUvRotation, l_oR.m_oURim, l_oR.m_oUCamPos, l_oR.m_oUSky, l_oR.m_oUGround, l_oR.m_oUJoints,
-                                  l_oR.m_oUMeshFlags, l_oR.m_oUMatParams, l_oR.m_oULightPos, l_oR.m_oULightDirs, l_oR.m_oULightColors, l_oR.m_oULightSpot, l_oR.m_oULightCount,
+                                  l_oR.m_oUMeshFlags, l_oR.m_oUWind, l_oR.m_oUPush, l_oR.m_oUMatParams, l_oR.m_oULightPos, l_oR.m_oULightDirs, l_oR.m_oULightColors, l_oR.m_oULightSpot, l_oR.m_oULightCount,
                                   l_oR.m_oUShadowMtx, l_oR.m_oUShadowRect, l_oR.m_oSAnimTex, l_oR.m_oSSpecular, l_oR.m_oSSpecularColor, l_oR.m_oUSpecular, l_oR.m_oSEnv,
                                   l_oR.m_oUEnvParams, l_oR.m_oUEnvSH, l_oR.m_oUEnvSky, l_oR.m_oUSkyMtx, l_oR.m_oSFogSeen, l_oR.m_oUFog, l_oR.m_oUFogColor,
-                                  l_oR.m_oUFogMap, l_oR.m_oUFogKind, l_oR.m_oUSeeThrough})
+                                  l_oR.m_oUFogMap, l_oR.m_oUFogKind, l_oR.m_oUSeeThrough, l_oR.m_oUHaze, l_oR.m_oUHazeColor, l_oR.m_oUHazeSun,
+                                  l_oR.m_oUHazeSunColor, l_oR.m_oUSunAreas})
         bgfx::destroy(l_oU);
     for (bgfx::TextureHandle* l_pT : {&l_oR.m_oFogSeen, &l_oR.m_oFogNone}) {
         if (bgfx::isValid(*l_pT)) bgfx::destroy(*l_pT);

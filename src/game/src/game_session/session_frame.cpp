@@ -23,6 +23,8 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDe
     if (!m_upGame) return true;
     m_pRenderer->f_SetDeviceSize(l_uDeviceW, l_uDeviceH);
     f_FitCanvas(l_uDeviceW, l_uDeviceH);
+    m_upGame->f_SetScreenShort((int)std::min(l_uDeviceW, l_uDeviceH));
+    if (m_upRml) m_upRml->f_SetTextScale(m_upGame->f_TextScale());   // Settings > Graphics > Text size
     // ---- update
     const auto l_oT0 = std::chrono::steady_clock::now();
     sAudio::f_SetSkipSounds(m_bNoDraw || m_upGame->f_ReplayJumping());   // no sound started where none is heard (Audio.h)

@@ -9,6 +9,7 @@
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "hero_progress.h"
 #include "item_book.h"
+#include "item_said.h"
 #include "localization.h"
 #include "player.h"
 #include "player_stats.h"
@@ -47,6 +48,14 @@ void toms::cStorySystem::f_ApplyItem(const std::string& l_strId) {
     if (!m_oItems.f_Def(l_strId)) return;
     f_ApplyStats(l_strId, m_oItems.f_Stats(l_strId));
     m_oAudio.f_Play(toms::key::g_pszSfxGetItem);
+}
+
+void toms::cStorySystem::f_UseItem(const std::string& l_strId) {
+    if (!m_oItems.f_Def(l_strId)) return;
+    const toms::sHeroNumbers l_oWas = m_oProgress.f_Numbers();
+    f_ApplyItem(l_strId);
+    const std::string l_strSaid = toms::f_ItemSaid(m_oItems.f_Name(l_strId, m_oLocale), toms::cItemBook::f_StatChange(m_oItems.f_Stats(l_strId), m_oStats.f_AttrIds()), l_oWas, m_oProgress.f_Numbers(), m_oLocale);
+    if (!l_strSaid.empty()) m_oBus.f_Publish(toms::sToast{l_strSaid, 2400, true});
 }
 
 void toms::cStorySystem::f_ReceiveItem(const std::string& l_strId) {

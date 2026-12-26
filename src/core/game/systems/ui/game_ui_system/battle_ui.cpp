@@ -106,12 +106,12 @@ void toms::cBattleUi::f_Foes(toms::sUiBattle& l_oB) const {
         // drawBattleRig draws it; the pixel picture only when its clips were tried (a state) and could not load
         const bool l_bFoeTried = l_nI < m_oBView.m_vFoeRigs.size() && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty();
         l_oUf.m_bAnim = !(l_bFoeTried && !m_oBView.m_vFoeRigs[l_nI].m_upView);
-        l_oUf.m_fHpPct = f_Pct((float)std::max(0, l_oF.m_iHp), (float)l_oF.m_oEnemy.m_iHp);
+        l_oUf.m_fHpPct = f_Pct((float)m_oBattleSys.f_FoeHpShown((int)l_nI), (float)l_oF.m_oEnemy.m_iHp);
         l_oUf.m_strName = l_oF.m_oEnemy.m_strName;
-        l_oUf.m_strHpLine = "HP " + std::to_string(std::max(0, l_oF.m_iHp));
+        l_oUf.m_strHpLine = "HP " + std::to_string(m_oBattleSys.f_FoeHpShown((int)l_nI));
         l_oUf.m_strHpText = l_oUf.m_strName + " " + l_oUf.m_strHpLine;
         l_oUf.m_bTarget = m_oCs.m_bActive && m_oCs.m_vFoes.size() > 1 && (int)l_nI == m_oCs.m_iTarget && !l_oF.f_Down();
-        l_oUf.m_bDown = l_oF.f_Down();
+        l_oUf.m_bDown = m_oBattleSys.f_FoeHpShown((int)l_nI) <= 0;   // (as its last blow lands)
         {   // its head: where its name and HP go (kept on the screen, under the attack's band at the top)
             const glm::vec4 l_v4Box = m_oBattleSys.f_FighterBox((int)l_nI);
             const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
@@ -187,7 +187,7 @@ void toms::cBattleUi::f_Fight(toms::sUiBattle& l_oB) const {
         : l_oL.f_Tr(toms::BATTLE_TEXT::g_pszShieldNone);
     l_oB.m_bCritArmed = m_oCs.m_bNextAttackGuaranteedCrit;
     l_oB.m_strCritHint = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszActiveArmedHint);
-    l_oB.m_bFocus = m_oBattleSys.f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;
+    l_oB.m_bFocus = m_oCs.m_iHeroIntroMs > 0 || (m_oBattleSys.f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown);
     f_Introduction(l_oB);
     f_Cells(l_oB);
     f_Buttons(l_oB);
@@ -248,7 +248,8 @@ void toms::cBattleUi::f_Introduction(toms::sUiBattle& l_oB) const {
         const nlohmann::json l_jC = m_oBattleSys.f_FeelFx().value(toms::field::g_pszBossIntro, nlohmann::json::object());
         const int l_iT = m_oCs.m_iBossIntroMsMax - m_oCs.m_iBossIntroMs;
         l_oB.m_bBossIntro = true;
-        l_oB.m_strBossIntroLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszBossLabel);
+        const std::string l_strTitle = m_oBattleSys.f_FoeWord(0, toms::field::g_pszTitle);   // its title ("the war machine at the gate"), else "BOSS!"
+        l_oB.m_strBossIntroLabel = l_oL.f_Tr(l_strTitle.empty() ? toms::BATTLE_TEXT::g_pszBossLabel : l_strTitle);
         const float l_fIn = std::min(1.0f, (float)l_iT / 280.0f);
         l_oB.m_fBossIntroX = -1100.0f * (1.0f - l_fIn) * (1.0f - l_fIn);
         const std::string& l_strName = m_oCs.m_vFoes[0].m_oEnemy.m_strName;

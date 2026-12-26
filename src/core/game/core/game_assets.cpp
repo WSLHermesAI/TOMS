@@ -563,15 +563,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
     // decision. Doors are intentionally not covered (see entityStatus_'s declaration in game.h).
     // A door opened earlier stays open (openDoor): its tile is floor and its toms::key_prefix::g_pszDoor entry no longer blocks.
     f_MigrateStatusKeys();
-    for (int l_iY = 0; l_iY < (int)m_oSt.m_vTiles.size(); ++l_iY)
-        for (int l_iX = 0; l_iX < (int)m_oSt.m_vTiles[l_iY].size(); ++l_iX) {
-            const char l_cC = m_oSt.m_vTiles[l_iY][l_iX];
-            if ((l_cC == 'y' || l_cC == 'b' || l_cC == 'r') &&
-                toms::f_GetEntityStatus(m_mapEntityStatus, m_oFloorRules.f_StatusKeyAt(l_iX, l_iY)) == toms::eEntityStatus::Opened) {
-                m_oSt.m_vTiles[l_iY][l_iX] = '.';
-                for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX == l_iX && l_oE.m_iY == l_iY && l_oE.m_strKind.rfind(toms::key_prefix::g_pszDoor, 0) == 0) l_oE.m_bConsumed = true;
-            }
-        }
+    m_oFloorRules.f_ApplyOpenedDoors();
     for (auto& l_oE : m_oSt.m_vEntities) {
         bool l_bIsMonster = l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) == 0;
         // an event fired on this tile does not come back (it would fire, and give its items, again); the same

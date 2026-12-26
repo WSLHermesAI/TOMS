@@ -26,6 +26,48 @@ glm::mat4 f_LookAlong(const glm::vec3& l_v3Eye, const glm::vec3& l_v3Dir) {
 
 }  // namespace
 
+// The part of the bounds that is seen, cut across the view into three: each area is a ball round its slice, so it keeps its size as the
+// camera turns; and it moves by whole texels, so the shadows' edges do not crawl as it walks.
+float cGltfRenderer::sImpl::f_SunAreas(const glm::vec3& l_v3Dir, const glm::vec3& l_v3Centre, float l_fRadius, int l_iTilePx, std::vector<sTileJob>& l_vJobs) {
+    const glm::mat4 l_mat4Eye = glm::inverse(m_oFrame.m_mat4View);
+    const glm::vec3 l_v3Eye(l_mat4Eye[3]), l_v3Fwd = -glm::normalize(glm::vec3(l_mat4Eye[2]));
+    const float l_fTx = 1.0f / m_oFrame.m_mat4Proj[0][0], l_fTy = 1.0f / m_oFrame.m_mat4Proj[1][1];
+    float l_fNear = 1e9f, l_fFar = 0.0f;   // how deep the bounds lie in the view
+    for (int l_iI = 0; l_iI < 8; l_iI++) {
+        const glm::vec3 l_v3P(l_iI & 1 ? m_oFrame.m_v3BoundsMax.x : m_oFrame.m_v3BoundsMin.x, l_iI & 2 ? m_oFrame.m_v3BoundsMax.y : m_oFrame.m_v3BoundsMin.y,
+                              l_iI & 4 ? m_oFrame.m_v3BoundsMax.z : m_oFrame.m_v3BoundsMin.z);
+        const float l_fD = glm::dot(l_v3P - l_v3Eye, l_v3Fwd);
+        l_fNear = std::min(l_fNear, l_fD);
+        l_fFar = std::max(l_fFar, l_fD);
+    }
+    l_fNear = std::max(l_fNear, std::max(m_oFrame.m_fSunNear, 0.1f));
+    l_fFar = std::max(l_fFar, l_fNear * 1.5f);
+    const float l_fSpread = l_fTx * l_fTx + l_fTy * l_fTy;   // (a corner's distance from the middle line)^2 at one metre
+    float l_fFrom = l_fNear, l_arrRadius[3] = {1.0f, 1.0f, 1.0f};
+    for (int l_iK = 0; l_iK < 3; l_iK++) {
+        const float l_fShare = float(l_iK + 1) / 3.0f;
+        const float l_fTo = glm::mix(glm::mix(l_fNear, l_fFar, l_fShare), l_fNear * std::pow(l_fFar / l_fNear, l_fShare), 0.8f);
+        const float l_fMid = std::min((l_fFrom + l_fTo) * 0.5f * (1.0f + l_fSpread), l_fTo);
+        float l_fR = std::sqrt((l_fTo - l_fMid) * (l_fTo - l_fMid) + l_fTo * l_fTo * l_fSpread);
+        glm::vec3 l_v3C = l_v3Eye + l_v3Fwd * l_fMid;
+        if (l_iK == 2 || l_fR > l_fRadius) { l_fR = l_fRadius; l_v3C = l_v3Centre; }   // never more than everything
+        l_fR = std::ceil(l_fR * 16.0f) / 16.0f;
+        const float l_fTexel = 2.0f * l_fR / (float)l_iTilePx;
+        const glm::mat4 l_mat4Turn = f_LookAlong(glm::vec3(0.0f), l_v3Dir);
+        glm::vec3 l_v3In = glm::vec3(l_mat4Turn * glm::vec4(l_v3C, 1.0f));
+        l_v3In.x = std::floor(l_v3In.x / l_fTexel) * l_fTexel;
+        l_v3In.y = std::floor(l_v3In.y / l_fTexel) * l_fTexel;
+        l_v3C = glm::vec3(glm::transpose(l_mat4Turn) * glm::vec4(l_v3In, 0.0f));
+        // what throws a shadow into it may stand higher than the bounds (a tower): as far back as the one-area shadow looks
+        const float l_fBack = l_fRadius * 2.0f + glm::length(l_v3C - l_v3Centre);
+        l_vJobs.push_back({f_LookAlong(l_v3C - l_v3Dir * l_fBack, l_v3Dir), f_OrthoFor(l_fR, 0.0f, l_fBack * 2.0f)});
+        l_arrRadius[l_iK] = l_fR;
+        l_fFrom = l_fTo;
+    }
+    m_v4SunAreas = glm::vec4(3.0f, l_arrRadius[1] / l_arrRadius[0], l_arrRadius[2] / l_arrRadius[0], 0.0f);
+    return l_arrRadius[0];
+}
+
 cGltfRenderer::sImpl::sShadowPlan cGltfRenderer::sImpl::f_SetLights() {
     const glm::vec3 l_v3C = (m_oFrame.m_v3BoundsMin + m_oFrame.m_v3BoundsMax) * 0.5f;
     const float l_fRadius = std::max(glm::length(m_oFrame.m_v3BoundsMax - m_oFrame.m_v3BoundsMin) * 0.5f, 1e-3f);
@@ -33,7 +75,10 @@ cGltfRenderer::sImpl::sShadowPlan cGltfRenderer::sImpl::f_SetLights() {
     const int l_iCount = std::min((int)m_oFrame.m_vLights.size(), m_iMaxLights);
     const bool l_bShadows = m_oFrame.m_bShadows && m_bShadowCaps;
     // Tile size first: how many tiles the casting lights need.
-    int l_iWanted = 0;
+    const bool l_bAreas = l_bShadows && m_oFrame.m_iSunAreas >= 3 && l_iCount > 0 && m_oFrame.m_vLights[0].m_eType == sLight::eType::Directional &&
+                          m_oFrame.m_vLights[0].m_bCastShadows;
+    m_v4SunAreas = glm::vec4(1.0f);
+    int l_iWanted = l_bAreas ? 2 : 0;
     for (int l_iI = 0; l_iI < l_iCount; l_iI++)
         if (l_bShadows && m_oFrame.m_vLights[(size_t)l_iI].m_bCastShadows) l_iWanted += m_oFrame.m_vLights[(size_t)l_iI].m_eType == sLight::eType::Point ? 6 : 1;
     l_iWanted = std::min(l_iWanted, m_iMaxShadowTiles);
@@ -57,7 +102,11 @@ cGltfRenderer::sImpl::sShadowPlan cGltfRenderer::sImpl::f_SetLights() {
             l_iFirst = (int)l_vJobs.size();
             // How far the light reaches: its range, else the far side of the bounds.
             const float l_fReach = l_oL.m_fRange > 0 ? l_oL.m_fRange : glm::length(l_oL.m_v3Position - l_v3C) + l_fRadius;
-            if (l_oL.m_eType == sLight::eType::Directional) {
+            if (l_iI == 0 && l_bAreas) {
+                const float l_fR = f_SunAreas(l_v3Dir, l_v3C, l_fRadius, l_iTilePx, l_vJobs);
+                l_fNormalOffset = 2.0f * l_fR / (float)l_iTilePx * 2.0f;
+                l_fBias = 0.02f / (l_fRadius * 4.0f);   // 2 cm in the first area, more in the coarser ones (the shader)
+            } else if (l_oL.m_eType == sLight::eType::Directional) {
                 const glm::mat4 l_mat4V = f_LookAlong(l_v3C - l_v3Dir * l_fRadius * 2.0f, l_v3Dir);
                 l_vJobs.push_back({l_mat4V, f_OrthoFor(l_fRadius, 0.0f, l_fRadius * 4.0f)});
                 l_fNormalOffset = 2.0f * l_fRadius / (float)l_iTilePx * 2.5f;   // world size of a texel, x 2.5
@@ -129,12 +178,15 @@ int cGltfRenderer::sImpl::f_SetColourViews(uint32_t l_uWidth, uint32_t l_uHeight
     int l_iDraws = 0;
     const bool l_bSmaller = m_oFrame.m_uTargetW > 0 && m_oFrame.m_uTargetH > 0 && (m_oFrame.m_uTargetW < l_uWidth || m_oFrame.m_uTargetH < l_uHeight);
     const uint32_t l_uW = l_bSmaller ? m_oFrame.m_uTargetW : l_uWidth, l_uH = l_bSmaller ? m_oFrame.m_uTargetH : l_uHeight;
-    const bool l_bPicture = (l_bSmaller || m_oFrame.m_iEdgeSamples >= 2) && bgfx::isValid(m_oCopy) &&   // smooth edges need it too
-                            f_EnsureTarget(l_uW, l_uH, !m_oFrame.m_bSrgbOut, m_oFrame.m_iEdgeSamples);
+    m_bHdr = m_oFrame.m_oFinish.m_bOn && m_oFrame.m_iDebug == 0 && m_oPost.f_Supported() &&
+             f_EnsureTarget(l_uW, l_uH, false, m_oPost.f_Samples(m_oFrame.m_iEdgeSamples), true);
+    if (!m_bHdr) { m_oPost.f_ReleaseGlow(); m_oPost.f_ReleaseShade(); }
+    const bool l_bPicture = m_bHdr || ((l_bSmaller || m_oFrame.m_iEdgeSamples >= 2) && bgfx::isValid(m_oCopy) &&   // smooth edges need it too
+                                       f_EnsureTarget(l_uW, l_uH, !m_oFrame.m_bSrgbOut, m_oFrame.m_iEdgeSamples, false));
     if (!l_bPicture && bgfx::isValid(m_oTargetFb)) f_ReleaseTarget();   // (straight to the screen again: its memory freed)
     m_uDrawW = l_bPicture ? l_uW : l_uWidth;
     m_uDrawH = l_bPicture ? l_uH : l_uHeight;
-    bgfx::setViewClear(m_u16View, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, l_uClearRgba, 1.0f, 0);
+    bgfx::setViewClear(m_u16View, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, m_bHdr ? l_uClearRgba & 0xffffff00u : l_uClearRgba, 1.0f, 0);
     bgfx::setViewClear(uint16_t(m_u16View + 1), BGFX_CLEAR_NONE);
     for (uint16_t l_u16V : {m_u16View, uint16_t(m_u16View + 1)}) {
         bgfx::setViewFrameBuffer(l_u16V, l_bPicture ? m_oTargetFb : bgfx::FrameBufferHandle BGFX_INVALID_HANDLE);
@@ -143,6 +195,7 @@ int cGltfRenderer::sImpl::f_SetColourViews(uint32_t l_uWidth, uint32_t l_uHeight
     }
     bgfx::setViewMode(uint16_t(m_u16View + 1), bgfx::ViewMode::DepthDescending);   // blended: far to near
     bgfx::touch(m_u16View);
+    if (m_bHdr) return m_oPost.f_Submit(uint16_t(m_u16View + 3), m_oTargetColor, l_uW, l_uH, l_uWidth, l_uHeight, m_oFrame.m_oFinish, m_oFrame.m_mat4Proj, m_oFrame.m_bSrgbOut);
     if (l_bPicture && bgfx::getAvailTransientVertexBuffer(6, m_oCopyLay) >= 6) {
         // The stretch: the last view (after the blended one), the whole screen, the picture drawn over it (no blending),
         // read smoothly. A bottom-left-origin backend (OpenGL) stored it upside down.
@@ -173,6 +226,22 @@ int cGltfRenderer::sImpl::f_SetColourViews(uint32_t l_uWidth, uint32_t l_uHeight
     return l_iDraws;
 }
 
+void cGltfRenderer::sImpl::f_SetHaze(bool l_bNone) {
+    const sHaze& l_oH = m_oFrame.m_oHaze;
+    const bool l_bOn = !l_bNone && l_oH.m_fDensity > 0.0f && !m_oFrame.m_vLights.empty();
+    const glm::vec4 l_v4Haze(l_bOn ? l_oH.m_fDensity : 0.0f, l_oH.m_fThin, l_oH.m_fStart, l_bOn ? l_oH.m_fMax : 0.0f);
+    glm::vec4 l_v4Color(l_oH.m_v3Color, l_bOn ? l_oH.m_fDisc : 0.0f), l_v4Sun(0.0f, 1.0f, 0.0f, 0.0f), l_v4SunColor(0.0f);
+    if (l_bOn) {
+        const sLight& l_oSun = m_oFrame.m_vLights[0];
+        l_v4Sun = glm::vec4(-glm::normalize(l_oSun.m_v3Direction), l_oH.m_fSun);
+        l_v4SunColor = glm::vec4(l_oSun.m_v3Color * l_oSun.m_fIntensity, 0.0f);
+    }
+    bgfx::setUniform(m_oUHaze, &l_v4Haze);
+    bgfx::setUniform(m_oUHazeColor, &l_v4Color);
+    bgfx::setUniform(m_oUHazeSun, &l_v4Sun);
+    bgfx::setUniform(m_oUHazeSunColor, &l_v4SunColor);
+}
+
 int cGltfRenderer::sImpl::f_DrawSky() {
     int l_iDraws = 0;
     const bool l_bEnv = m_oFrame.m_bEnvironment && bgfx::isValid(m_oEnvTex);
@@ -181,13 +250,14 @@ int cGltfRenderer::sImpl::f_DrawSky() {
     if (l_bEnv && m_oFrame.m_bBackground && bgfx::isValid(m_oSky)) {
         const glm::mat4 l_mat4Inv = glm::inverse(m_oFrame.m_mat4Proj * m_oFrame.m_mat4View);
         const glm::vec4 l_v4Cam(m_oFrame.m_v3Eye, m_oFrame.m_fExposure), l_v4SkyBlur(std::clamp(m_oFrame.m_fBackgroundBlur, 0.0f, 1.0f) * m_v4EnvParams.y, 0, 0, 0);
-        const glm::vec4 l_v4Sky(m_oFrame.m_v3Sky, m_oFrame.m_bSrgbOut ? 1.0f : 0.0f), l_v4Ground(m_oFrame.m_v3Ground, m_oFrame.m_bTonemap ? 1.0f : 0.0f);
+        const glm::vec4 l_v4Sky(m_oFrame.m_v3Sky, f_SrgbInShader() ? 1.0f : 0.0f), l_v4Ground(m_oFrame.m_v3Ground, f_ToneMode());
         bgfx::setUniform(m_oUSkyMtx, glm::value_ptr(l_mat4Inv));
         bgfx::setUniform(m_oUCamPos, &l_v4Cam);
         bgfx::setUniform(m_oUSky, &l_v4Sky);
         bgfx::setUniform(m_oUGround, &l_v4Ground);
         bgfx::setUniform(m_oUEnvParams, &m_v4EnvParams);
         bgfx::setUniform(m_oUEnvSky, &l_v4SkyBlur);
+        f_SetHaze(false);
         bgfx::setTexture(9, m_oSEnv, m_oEnvTex);
         bgfx::setVertexBuffer(0, m_oSkyVb);
         bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_DEPTH_TEST_LEQUAL);   // at depth 1: only where nothing is drawn

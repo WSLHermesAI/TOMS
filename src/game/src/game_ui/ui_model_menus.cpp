@@ -303,6 +303,7 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
     }
     if (auto l_oS = l_oC.RegisterStruct<sUiOverlay>()) {
         l_oS.RegisterMember(toms::ui::g_pszToast, &sUiOverlay::m_bToast);
+        l_oS.RegisterMember(toms::ui::g_pszToastGood, &sUiOverlay::m_bToastGood);
         l_oS.RegisterMember(toms::ui::g_pszToastText, &sUiOverlay::m_strToastText);
         l_oS.RegisterMember(toms::ui::g_pszNotifications, &sUiOverlay::m_vNotifications);
         l_oS.RegisterMember(toms::ui::g_pszLoad, &sUiOverlay::m_bLoad);   // the web downloads' box (docs/engine/26 §4.2)

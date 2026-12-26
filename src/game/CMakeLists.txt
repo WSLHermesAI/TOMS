@@ -12,7 +12,7 @@ add_library(toms_core STATIC
     ${L_ENGINE}/safe_timer.cpp ${L_ENGINE}/tween.cpp ${L_ENGINE}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
     ${L_ENGINE}/perf_window.cpp   # the performance checker's window (F4), its own object (docs/engine/25)
     ${L_ENGINE}/singletons.cpp   # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
-    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_pick.cpp ${L_ENGINE}/ocean_sim.cpp
+    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_pick.cpp ${L_ENGINE}/gltf_clip_import.cpp ${L_ENGINE}/ocean_sim.cpp
     ${L_ENGINE}/gltf/gltf_model.cpp ${L_ENGINE}/gltf/mesh_refine.cpp ${L_ENGINE}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
     ${L_ENGINE}/gltf/gltf_file.cpp ${L_ENGINE}/gltf/packed_model.cpp ${L_ENGINE}/gltf/gltf_material_read.cpp ${L_ENGINE}/gltf/gltf_mesh_read.cpp   # reading one, a part each
     ${L_ENGINE}/gltf/gltf_scene_read.cpp ${L_ENGINE}/gltf/gltf_physics_read.cpp
@@ -39,8 +39,9 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/ui/gameplay_debug.cpp   # System > Debug: gameplay, its own object (docs/gameplay/29 §2)
     ${L_GAME}/systems/dungeon/maze_maker.cpp ${L_GAME}/systems/dungeon/maze_maker/maze_grid.cpp   # random mazes (docs/gameplay/38)
     ${L_GAME}/systems/dungeon/wall_outline.cpp ${L_GAME}/systems/dungeon/maze_lab.cpp ${L_GAME}/systems/dungeon/maze_filler.cpp ${L_GAME}/systems/dungeon/maze_filler/maze_places.cpp ${L_GAME}/systems/dungeon/dungeon_run.cpp   # their smooth walls, their debug rows
+    ${L_GAME}/systems/ui/map_icons.cpp ${L_GAME}/systems/floor/walk_camera.cpp ${L_GAME}/systems/floor/door_gate.cpp   # the map's little pictures, the walking camera's levels (docs/gameplay/45)
     ${L_GAME}/systems/ui/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
-    ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
+    ${L_GAME}/systems/hero/item_said.cpp ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
     ${L_GAME}/systems/actors/actor_book.cpp ${L_GAME}/systems/actors/actor_models.cpp ${L_GAME}/systems/actors/actor3d.cpp ${L_GAME}/systems/actors/actor_cast.cpp ${L_GAME}/systems/actors/fx_place.cpp   # the 3D fighters: model, clips, weapon, arrow (docs/engine/29 §4)
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
     ${L_GAME}/systems/battle/magic_book.cpp   # the magic: elements, spells, MP, resistances, its own object (docs/gameplay/33)
@@ -48,7 +49,11 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_shots.cpp   # the camera behind the hero while he shoots (docs/gameplay/41 §5)
     ${L_GAME}/systems/battle/battle_system/battle_system_shots.cpp
     ${L_GAME}/systems/battle/hero_approach.cpp   # a close weapon jumps to its monster (docs/gameplay/41 §4)
+    ${L_GAME}/systems/battle/blow_queue.cpp      # a hit shows as it touches (docs/gameplay/42 §6.1)
+    ${L_GAME}/systems/battle/battle_places.cpp ${L_GAME}/systems/battle/battle_music.cpp ${L_GAME}/systems/battle/battle_materials.cpp ${L_GAME}/systems/battle/boss_show.cpp   # where a fight is, what it sounds like (docs/gameplay/42 §4, §9)
+    ${L_GAME}/systems/battle/battle_system/battle_system_scene.cpp ${L_GAME}/systems/battle/battle_system/battle_system_boss.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_approach.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_blow.cpp
     ${L_GAME}/systems/battle/skill_picker.cpp   # the battle's skill picker: the weapon's moves (Q37)
     ${L_GAME}/systems/ui/fp_pad.cpp     # the first-person view's arrows on the screen, its own object (docs/gameplay/29 §1)
     ${L_GAME}/systems/floor/hero_mover.cpp   # walking by the player's input: held arrows, click-to-move, its own object
@@ -179,7 +184,8 @@ add_library(toms_game_host STATIC src/game_session.h
             src/game_ui.h src/game_ui.cpp src/game_ui/ui_model.h src/game_ui/ui_model_battle.cpp src/game_ui/ui_model_menus.cpp
             src/title_scene.h src/title_scene.cpp
             src/battle_stage.h src/battle_stage.cpp src/battle_stage/stage_scenery.cpp src/floor_mesh.h src/floor_mesh.cpp
-            src/floor_glb.h src/floor_glb.cpp src/floor_relief.h src/floor_relief.cpp)
+            src/floor_glb.h src/floor_glb.cpp src/floor_relief.h src/floor_relief.cpp
+            src/ground_mesh.h src/ground_mesh.cpp src/grass_field.h src/grass_field.cpp)
 toms_target_defaults(toms_game_host)
 target_include_directories(toms_game_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(toms_game_host PUBLIC toms_core toms_bgfx)

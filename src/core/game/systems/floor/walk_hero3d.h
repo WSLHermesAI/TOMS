@@ -17,6 +17,7 @@ class cActorCast;
 struct sWalkHeroFrame {
     std::string m_strWeapon, m_strFloor;      // the weapon worn; the floor (another one: he is simply there)
     glm::vec3 m_v3At{0.0f};                   // where he should stand
+    bool m_bNear = false;                     // the camera comes close (the town): the battle's model, not the light one
     bool m_bEased = false;                    // it moves smoothly already (the first-person camera's)
     float m_fFaceYaw = 0.0f;                  // ...and the way he looks then (radians, 0 = +Z)
     float m_fHeight = 1.0f, m_fAlpha = 1.0f;

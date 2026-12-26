@@ -97,6 +97,18 @@ const GDD_INDEX = [
 "page": "The tower"
 },
 {
+"href": "tower.html#camera",
+"en": "Camera levels",
+"zh": "鏡頭遠近",
+"page": "The tower"
+},
+{
+"href": "tower.html#map",
+"en": "Mini map and stairs",
+"zh": "小地圖與樓梯",
+"page": "The tower"
+},
+{
 "href": "tower.html#doors",
 "en": "Keys and doors",
 "zh": "鑰匙和門",
@@ -112,6 +124,12 @@ const GDD_INDEX = [
 "href": "tower.html#looks",
 "en": "Floor looks",
 "zh": "樓層外觀",
+"page": "The tower"
+},
+{
+"href": "tower.html#scenery",
+"en": "Scenery and boxes",
+"zh": "景物與箱子",
 "page": "The tower"
 },
 {
@@ -139,6 +157,96 @@ const GDD_INDEX = [
 "page": "The tower"
 },
 {
+"href": "dungeon.html",
+"en": "The Dungeon Tower",
+"zh": "地城之塔",
+"page": "The Dungeon Tower"
+},
+{
+"href": "dungeon.html#what",
+"en": "The Dungeon Tower",
+"zh": "地城之塔",
+"page": "The Dungeon Tower"
+},
+{
+"href": "dungeon.html#shapes",
+"en": "Three shapes",
+"zh": "三種形狀",
+"page": "The Dungeon Tower"
+},
+{
+"href": "dungeon.html#things",
+"en": "On a floor",
+"zh": "樓層上的東西",
+"page": "The Dungeon Tower"
+},
+{
+"href": "dungeon.html#packs",
+"en": "Packs and rows of fights",
+"zh": "怪物群與連續戰鬥",
+"page": "The Dungeon Tower"
+},
+{
+"href": "dungeon.html#floors",
+"en": "The floors",
+"zh": "各樓層",
+"page": "The Dungeon Tower"
+},
+{
+"href": "dungeon.html#later",
+"en": "Not built yet",
+"zh": "尚未製作",
+"page": "The Dungeon Tower"
+},
+{
+"href": "town.html",
+"en": "The town",
+"zh": "城鎮",
+"page": "The town"
+},
+{
+"href": "town.html#what",
+"en": "The town",
+"zh": "城鎮",
+"page": "The town"
+},
+{
+"href": "town.html#views",
+"en": "Two views",
+"zh": "兩種視角",
+"page": "The town"
+},
+{
+"href": "town.html#grow",
+"en": "It grows",
+"zh": "城鎮會成長",
+"page": "The town"
+},
+{
+"href": "town.html#people",
+"en": "The people",
+"zh": "居民",
+"page": "The town"
+},
+{
+"href": "town.html#gifts",
+"en": "Gifts and requests",
+"zh": "謝禮與請託",
+"page": "The town"
+},
+{
+"href": "town.html#light",
+"en": "The light",
+"zh": "光線",
+"page": "The town"
+},
+{
+"href": "town.html#later",
+"en": "Not built yet",
+"zh": "尚未製作",
+"page": "The town"
+},
+{
 "href": "battle.html",
 "en": "Battle",
 "zh": "戰鬥",
@@ -154,6 +262,12 @@ const GDD_INDEX = [
 "href": "battle.html#screen",
 "en": "The screen",
 "zh": "畫面",
+"page": "Battle"
+},
+{
+"href": "battle.html#commands",
+"en": "The four commands",
+"zh": "四個指令",
 "page": "Battle"
 },
 {
@@ -181,9 +295,15 @@ const GDD_INDEX = [
 "page": "Battle"
 },
 {
-"href": "battle.html#skills",
-"en": "Skills, spells, items",
-"zh": "技能、魔法、道具",
+"href": "battle.html#boss",
+"en": "Bosses",
+"zh": "頭目",
+"page": "Battle"
+},
+{
+"href": "battle.html#places",
+"en": "Places, music, sounds",
+"zh": "場景、音樂、音效",
 "page": "Battle"
 },
 {
@@ -355,6 +475,12 @@ const GDD_INDEX = [
 "page": "Monsters"
 },
 {
+"href": "monsters.html#bosses",
+"en": "Bosses",
+"zh": "頭目",
+"page": "Monsters"
+},
+{
 "href": "monsters.html#gallery",
 "en": "Battle art",
 "zh": "戰鬥美術",
@@ -514,6 +640,12 @@ const GDD_INDEX = [
 "href": "art.html#battle3d",
 "en": "The 3D battle",
 "zh": "3D 戰鬥",
+"page": "Art and presentation"
+},
+{
+"href": "art.html#models",
+"en": "3D fighters",
+"zh": "3D 角色",
 "page": "Art and presentation"
 },
 {

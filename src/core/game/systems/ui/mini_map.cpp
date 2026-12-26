@@ -3,6 +3,8 @@
 
 #include "field_keys.h"   // toms::field
 #include "game_names.h"   // toms::key_prefix
+#include "door_gate.h"
+#include "map_icons.h"
 
 #include <algorithm>
 #include <cmath>
@@ -33,6 +35,8 @@ void cMiniMap::f_LoadLook(const nlohmann::json& l_jMm) {
         m_oLook.m_fX = l_jMm.value(field::g_pszX, m_oLook.m_fX);
         m_oLook.m_fY = l_jMm.value(field::g_pszY, m_oLook.m_fY);
         m_oLook.m_fAlpha = std::clamp(l_jMm.value(field::g_pszAlpha, m_oLook.m_fAlpha), 0.0f, 1.0f);
+        m_oLook.m_bUnseen = l_jMm.value(field::g_pszUnseen, m_oLook.m_bUnseen);
+        m_oLook.m_fMinIcon = std::clamp(l_jMm.value(field::g_pszMinIcon, m_oLook.m_fMinIcon), 4.0f, 60.0f);
         const nlohmann::json l_jC = l_jMm.value(field::g_pszWalkedColor, nlohmann::json());
         if (l_jC.is_array() && l_jC.size() >= 3 && l_jC[0].is_number() && l_jC[1].is_number() && l_jC[2].is_number())
             m_oLook.m_v3Walked = glm::vec3(l_jC[0].get<float>(), l_jC[1].get<float>(), l_jC[2].get<float>());
@@ -103,6 +107,7 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
     l_vOut.clear();
     m_iMarks = 0;
     m_iQuestMarks = 0;
+    m_iUnseenMarks = m_iStairMarks = 0;
     const sStage* l_pSt = l_oF.m_pStage;
     if (!l_pSt || l_pSt->m_iWidth <= 0 || l_pSt->m_iHeight <= 0) return;
     const sStage& l_oSt = *l_pSt;
@@ -183,37 +188,72 @@ void cMiniMap::f_Build(const sMiniMapFrame& l_oF, std::vector<sQuad>& l_vOut) {
             if (l_fnFlag(l_oF.m_pWalked, l_iX, l_iY, false))   // where he has been: green (the owner, 2026-12-02)
                 l_fnTile(l_iX, l_iY, m_oLook.m_v3Walked.r, m_oLook.m_v3Walked.g, m_oLook.m_v3Walked.b);
             else l_fnTile(l_iX, l_iY, 0.035f, 0.028f, 0.022f);                        // the ground: dark
-            if (l_cC == 'y' || l_cC == 'b' || l_cC == 'r') {   // a door: a bar in its key's colour
+            if (f_IsDoorTile(l_cC)) {   // a door: a bar in its key's colour, one for a whole gate (door_gate.h)
                 const float l_fDr = l_cC == 'b' ? 0.35f : 0.95f, l_fDg = l_cC == 'y' ? 0.80f : l_cC == 'b' ? 0.55f : 0.30f, l_fDb = l_cC == 'b' ? 1.0f : 0.25f;
-                l_fnSolid(l_fX + l_fC * 0.15f, l_fY + l_fC * 0.35f, l_fC * 0.7f, l_fC * 0.3f, l_fDr, l_fDg, l_fDb, l_fA);
-            } else if (l_cC == 'U') l_fnTriangle(l_fX, l_fY, 0, 1.0f, 0.82f, 0.3f);    // a stair up: gold
-            else if (l_cC == 'D') l_fnTriangle(l_fX, l_fY, 2, 0.45f, 0.75f, 1.0f);    // a stair down: blue
+                const sDoorGate l_oG = f_DoorGateAt(l_oSt, l_iX, l_iY);
+                const int l_iK = l_oG.m_bAlongX ? l_iX - l_oG.m_iX : l_iY - l_oG.m_iY;
+                const float l_fFrom = l_iK > 0 ? 0.0f : 0.15f, l_fTo = l_iK < l_oG.m_iLength - 1 ? 1.0f : 0.85f;   // (to its next tile: no gap)
+                if (l_oG.m_bAlongX) l_fnSolid(l_fX + l_fC * l_fFrom, l_fY + l_fC * 0.35f, l_fC * (l_fTo - l_fFrom), l_fC * 0.3f, l_fDr, l_fDg, l_fDb, l_fA);
+                else l_fnSolid(l_fX + l_fC * 0.35f, l_fY + l_fC * l_fFrom, l_fC * 0.3f, l_fC * (l_fTo - l_fFrom), l_fDr, l_fDg, l_fDb, l_fA);
+            }
         }
-    // every monster, item, person and event: a question mark (what it is stays to be found)
-    static const char* const l_arrQ[7] = {".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."};
-    static const char* const l_arrBang[7] = {"..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."};
+    // every thing by its kind's picture (map_icons.h), on a dark plate; one still in the fog dimmer, without the plate
+    const float l_fI = std::max(l_fC, std::min(m_oLook.m_fMinIcon, l_fS * 0.2f));
+    auto l_fnIcon = [&](eMapIcon l_eIcon, float l_fMidX, float l_fMidY, float l_fSide, bool l_bSeen, bool l_bAlert) {   // its middle, kept inside the frame
+        const float l_fX = std::clamp(l_fMidX - l_fSide * 0.5f, l_fX0, l_fX0 + l_fS - l_fSide), l_fY = std::clamp(l_fMidY - l_fSide * 0.5f, l_fY0, l_fY0 + l_fS - l_fSide);
+        if (l_bSeen) l_fnSolid(l_fX, l_fY, l_fSide, l_fSide, 0.02f, 0.012f, 0.012f, l_fA);
+        f_AddMapIcon(l_vOut, l_eIcon, l_fX + l_fSide * 0.08f, l_fY + l_fSide * 0.08f, l_fSide * 0.84f, l_bSeen ? 1.0f : 0.35f, l_fA, l_bAlert);
+    };
+    const bool l_bUnseen = m_oLook.m_bUnseen && l_oF.m_bShowUnseen;
     for (size_t l_nE = 0; l_nE < l_oSt.m_vEntities.size(); l_nE++) {
         const sEntity& l_oE = l_oSt.m_vEntities[l_nE];
         if (l_oE.m_bConsumed) continue;
-        const std::string l_strK = l_oE.m_strKind.substr(0, l_oE.m_strKind.find(':'));
-        if (l_strK == field::g_pszDoor) continue;   // (doors are drawn with the tiles)
-        if (l_oE.m_strKind.rfind(key_prefix::g_pszCage, 0) == 0) continue;   // (a cage's bars: its villager is the mark)
+        auto l_fnIs = [&](const char* l_pszPrefix) { return l_oE.m_strKind.rfind(l_pszPrefix, 0) == 0; };
+        if (l_oE.m_strKind.substr(0, l_oE.m_strKind.find(':')) == field::g_pszDoor) continue;   // (doors are drawn with the tiles)
+        if (l_fnIs(key_prefix::g_pszCage)) continue;   // (a cage's bars: its villager is the mark)
         const int l_iX = l_oE.m_iX + (std::max(1, l_oE.m_oFp.m_iW) - 1) / 2, l_iY = l_oE.m_iY + (std::max(1, l_oE.m_oFp.m_iH) - 1) / 2;
-        // a monster whose behaviour says "miniMap": "always" (one carrying treasure, docs/gameplay/31): in range even unseen
+        // a monster whose behaviour says "miniMap": "always" (one carrying treasure, docs/gameplay/31): as if seen
         const bool l_bQuest = l_oF.m_fnQuestTarget && l_oF.m_fnQuestTarget((int)l_nE);
         const bool l_bAlways = l_bQuest || (l_oF.m_fnAlwaysShown && l_oF.m_fnAlwaysShown((int)l_nE));
-        if (!(l_bAlways ? l_fnOnMap(l_iX, l_iY) : l_fnIn(l_iX, l_iY))) continue;
-        const float l_fX = l_fnCellX(l_iX, l_iY), l_fY = l_fnCellY(l_iX, l_iY), l_fU = l_fC / 9.0f;
-        l_fnSolid(l_fX + l_fU, l_fY + l_fU, l_fC - 2.0f * l_fU, l_fC - 2.0f * l_fU, 0.02f, 0.012f, 0.004f, l_fA);   // its plate
-        const char* const* l_pMark = l_bQuest ? l_arrBang : l_arrQ;   // a quest's monster: "!" in red gold
+        if (!l_fnOnMap(l_iX, l_iY)) continue;
+        const bool l_bSeen = l_bAlways || l_fnIn(l_iX, l_iY);
+        if (!l_bSeen && !l_bUnseen) continue;
+        eMapIcon l_eIcon = eMapIcon::Treasure;   // an item, a chest
+        if (l_bQuest) l_eIcon = eMapIcon::Quest;
+        else if (l_fnIs(key_prefix::g_pszMonster)) l_eIcon = l_oE.m_oFp.m_iW > 1 ? eMapIcon::Boss : eMapIcon::Fight;
+        else if (l_fnIs(key_prefix::g_pszNpc)) l_eIcon = eMapIcon::Person;
+        else if (l_fnIs(key_prefix::g_pszEventTile)) l_eIcon = eMapIcon::Event;
+        else if (l_fnIs(key_prefix::g_pszGate)) l_eIcon = eMapIcon::Lock;
+        else if (l_oE.m_strId.rfind(key_prefix::g_pszKeyItem, 0) == 0 || l_oE.m_strKind.substr(0, l_oE.m_strKind.find(':')) == item_type::g_pszKey) l_eIcon = eMapIcon::Key;
         const bool l_bJoin = l_oF.m_fnWouldJoin && l_oF.m_fnWouldJoin((int)l_nE);
-        const float l_fMg = l_bJoin ? 0.03f : l_bQuest ? 0.45f : 0.85f, l_fMb = l_bJoin ? 0.03f : l_bQuest ? 0.2f : 0.35f;
-        for (int l_iRow = 0; l_iRow < 7; l_iRow++)
-            for (int l_iCol = 0; l_iCol < 5; l_iCol++)
-                if (l_pMark[l_iRow][l_iCol] == '#')
-                    l_fnSolid(l_fX + (2.0f + (float)l_iCol) * l_fU, l_fY + (1.0f + (float)l_iRow) * l_fU, l_fU, l_fU, 1.0f, l_fMg, l_fMb, l_fA);
-        m_iMarks++;
+        l_fnIcon(l_eIcon, l_fnCellX(l_iX, l_iY) + 0.5f * l_fC, l_fnCellY(l_iX, l_iY) + 0.5f * l_fC, l_fI, l_bSeen, l_bJoin);
+        (l_bSeen ? m_iMarks : m_iUnseenMarks)++;
         if (l_bQuest) m_iQuestMarks++;
+    }
+    // the stairs last and larger, over everything: a staircase and its arrow (a padlock on it while locked). One out of the range
+    // lies at the frame, on its side, with a bright edge there
+    for (size_t l_nS = 0; l_nS < l_oSt.m_vStairs.size(); l_nS++) {
+        const sStairLink& l_oL = l_oSt.m_vStairs[l_nS];
+        if (l_oL.m_iX < 0) continue;
+        const bool l_bOn = l_fnOnMap(l_oL.m_iX, l_oL.m_iY), l_bSeen = l_fnFlag(l_oF.m_pSeen, l_oL.m_iX, l_oL.m_iY, true);
+        if (!l_bSeen && !l_bUnseen) continue;
+        const bool l_bLocked = l_oF.m_fnStairLocked && l_oF.m_fnStairLocked((int)l_nS);
+        const float l_fMx = l_fnCellX(l_oL.m_iX, l_oL.m_iY) + 0.5f * l_fC, l_fMy = l_fnCellY(l_oL.m_iX, l_oL.m_iY) + 0.5f * l_fC;
+        const float l_fSide = std::max(l_fI * 1.4f, 24.0f);
+        l_fnIcon(l_oL.m_bUp ? eMapIcon::StairsUp : eMapIcon::StairsDown, l_fMx, l_fMy, l_fSide, true, false);
+        if (l_bLocked) {   // its padlock, in the corner
+            const float l_fLx = std::clamp(l_fMx - l_fSide * 0.5f, l_fX0, l_fX0 + l_fS - l_fSide), l_fLy = std::clamp(l_fMy - l_fSide * 0.5f, l_fY0, l_fY0 + l_fS - l_fSide);
+            l_fnSolid(l_fLx + l_fSide * 0.42f, l_fLy + l_fSide * 0.42f, l_fSide * 0.58f, l_fSide * 0.58f, 0.02f, 0.012f, 0.012f, 1.0f);
+            f_AddMapIcon(l_vOut, eMapIcon::Lock, l_fLx + l_fSide * 0.45f, l_fLy + l_fSide * 0.44f, l_fSide * 0.54f, 1.0f, 1.0f);
+        }
+        m_iStairMarks++;
+        if (l_bOn) continue;
+        const float l_fR = l_oL.m_bUp ? 1.0f : 0.16f, l_fG = l_oL.m_bUp ? 0.62f : 0.48f, l_fB = l_oL.m_bUp ? 0.10f : 1.0f, l_fThick = 4.0f;
+        const float l_fEx = std::clamp(l_fMx - l_fSide * 0.5f, l_fX0, l_fX0 + l_fS - l_fSide), l_fEy = std::clamp(l_fMy - l_fSide * 0.5f, l_fY0, l_fY0 + l_fS - l_fSide);
+        if (l_fMx < l_fX0) l_fnSolid(l_fX0 - l_fThick, l_fEy, l_fThick, l_fSide, l_fR, l_fG, l_fB, 1.0f);
+        else if (l_fMx > l_fX0 + l_fS) l_fnSolid(l_fX0 + l_fS, l_fEy, l_fThick, l_fSide, l_fR, l_fG, l_fB, 1.0f);
+        if (l_fMy < l_fY0) l_fnSolid(l_fEx, l_fY0 - l_fThick, l_fSide, l_fThick, l_fR, l_fG, l_fB, 1.0f);
+        else if (l_fMy > l_fY0 + l_fS) l_fnSolid(l_fEx, l_fY0 + l_fS, l_fSide, l_fThick, l_fR, l_fG, l_fB, 1.0f);
     }
     // the hero, in the middle: his way in first person, a dot from above
     const float l_fHx = l_fnCellX(l_iHx, l_iHy), l_fHy = l_fnCellY(l_iHx, l_iHy);

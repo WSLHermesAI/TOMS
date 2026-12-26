@@ -29,6 +29,7 @@ struct sFoeRig {
     std::string m_strBeatClip;                     // a 3D one: the clip of its attack beat, started (f_StepBeatActor)
     int m_iStartAtMs = 0;                          // ...the next clip asked for starts this far in
     std::string m_strRequest;                      // attack / hurt / die: played from the start on the next update
+    int m_iFlashMs = 0;                            // just hit: its colours white for this long
 };
 
 // One of the battle's particle effects (media/fx/battle.particle)
@@ -81,6 +82,9 @@ struct sBattleViewState {
     std::string m_strBattleRigState;
     std::string m_strReleaseFx;                     // a 3D hero's: his weapon's effect, waiting for his clip's "@release"
     int m_iBlowInMs = 0;                            // ...his blow lands in this long: the monster falls no sooner
+    int m_iBlowMostMs = 0;                          // ...the next clip's blow at most this long after the tap (0: battle.json "blow" "blowMs")
+    float m_fArrowBurst = 0.0f;                     // the arrow let go now bursts this big where it hits (0: none)
+    int m_iBlowsLanded = 0, m_iArrowsLanded = 0, m_iArrowBlows = 0, m_iBlowsOffTime = 0;   // this fight's, for a test
     int m_iActorDt = 0;                                // this frame's time for the 3D fighters' clips: they move on while the fight waits for a beat or an introduction (not in a hit stop)
     int m_iLastAttackDamage = 0;                    // the last attack tap's damage (attack or miss)
     // ---- the monsters on the battle screen: one rig a foe ----

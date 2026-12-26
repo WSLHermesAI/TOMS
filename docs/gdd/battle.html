@@ -16,6 +16,8 @@
 <nav><ul><li><a href="index.html"><span class="en">Overview</span><span class="zh">總覽</span></a></li>
 <li><a href="story.html"><span class="en">Story</span><span class="zh">故事</span></a></li>
 <li><a href="tower.html"><span class="en">The tower</span><span class="zh">高塔</span></a></li>
+<li><a href="dungeon.html"><span class="en">The Dungeon Tower</span><span class="zh">地城之塔</span></a></li>
+<li><a href="town.html"><span class="en">The town</span><span class="zh">城鎮</span></a></li>
 <li class="here"><a href="battle.html"><span class="en">Battle</span><span class="zh">戰鬥</span></a></li>
 <li><a href="damage.html"><span class="en">Damage and formulas</span><span class="zh">傷害與公式</span></a></li>
 <li><a href="weapons.html"><span class="en">Weapons</span><span class="zh">武器</span></a></li>
@@ -29,11 +31,13 @@
 </ul></nav>
 <div class="toc"><b><span class="en">On this page</span><span class="zh">本頁</span></b><ul><li><a href="#loop"><span class="en">One fight</span><span class="zh">一場戰鬥</span></a></li>
 <li><a href="#screen"><span class="en">The screen</span><span class="zh">畫面</span></a></li>
+<li><a href="#commands"><span class="en">The four commands</span><span class="zh">四個指令</span></a></li>
 <li><a href="#attack"><span class="en">Attacking</span><span class="zh">攻擊</span></a></li>
 <li><a href="#defend"><span class="en">A monster attacks</span><span class="zh">怪物攻擊</span></a></li>
 <li><a href="#break"><span class="en">Break and chain</span><span class="zh">破防與連鎖</span></a></li>
 <li><a href="#special"><span class="en">Special attacks</span><span class="zh">絕招</span></a></li>
-<li><a href="#skills"><span class="en">Skills, spells, items</span><span class="zh">技能、魔法、道具</span></a></li>
+<li><a href="#boss"><span class="en">Bosses</span><span class="zh">頭目</span></a></li>
+<li><a href="#places"><span class="en">Places, music, sounds</span><span class="zh">場景、音樂、音效</span></a></li>
 <li><a href="#end"><span class="en">Winning and losing</span><span class="zh">勝利與失敗</span></a></li>
 <li><a href="#grade"><span class="en">The grade</span><span class="zh">評價</span></a></li>
 <li><a href="#numbers"><span class="en">The numbers</span><span class="zh">數值</span></a></li>
@@ -42,18 +46,34 @@
 <main>
 <h1><span class="en">Battle</span><span class="zh">戰鬥</span></h1>
 <h2 id="loop"><span class="en">One fight</span><span class="zh">一場戰鬥</span></h2>
-<div class="loop"><span class="step"><span class="en">Read the monster</span><span class="zh">看懂怪物</span></span><span class="arr">→</span><span class="step"><span class="en">Answer its attack</span><span class="zh">回應攻擊</span></span><span class="arr">→</span><span class="step"><span class="en">Play your weapon</span><span class="zh">操作武器</span></span><span class="arr">→</span><span class="step"><span class="en">Break it</span><span class="zh">破防</span></span><span class="arr">→</span><span class="step"><span class="en">Ultimate</span><span class="zh">絕招</span></span><span class="arr">→</span><span class="step"><span class="en">Reward</span><span class="zh">獎勵</span></span></div>
-<p><span class="en">A fight is real time. Each monster has its own clock (its attack interval) and power bar; the hero attacks whenever his stamina allows. A normal fight takes 20–40 s; a boss 60–120 s.</span><span class="zh">戰鬥是即時的。每隻怪物有自己的時鐘（攻擊間隔）和力量條；主角只要體力夠就能攻擊。一般戰鬥 20–40 秒；頭目 60–120 秒。</span></p>
-<figure><img src="../../tests/golden/battle_3d.png" alt="A 3D battle (a test picture)" class="shot" title="" loading="lazy"><figcaption><span class="en">A 3D battle (a test picture)</span><span class="zh">3D 戰鬥（測試畫面）</span></figcaption></figure>
+<div class="loop"><span class="step"><span class="en">Pick a command</span><span class="zh">選指令</span></span><span class="arr">→</span><span class="step"><span class="en">Pick a monster</span><span class="zh">選怪物</span></span><span class="arr">→</span><span class="step"><span class="en">Play your weapon</span><span class="zh">操作武器</span></span><span class="arr">→</span><span class="step"><span class="en">Answer its attack</span><span class="zh">回應攻擊</span></span><span class="arr">→</span><span class="step"><span class="en">Break it</span><span class="zh">破防</span></span><span class="arr">→</span><span class="step"><span class="en">Ultimate</span><span class="zh">絕招</span></span><span class="arr">→</span><span class="step"><span class="en">Reward</span><span class="zh">獎勵</span></span></div>
+<p><span class="en">The hero chooses, then acts. Each monster has its own clock (its attack interval) and power bar, and the bars keep filling, but <b>no monster attacks until the hero's command is finished</b>; then each full one strikes, once at most between two commands. A normal fight takes 20–40 s; a boss 60–120 s.</span><span class="zh">主角先選指令，再行動。每隻怪物有自己的時鐘（攻擊間隔）和力量條，力量條會一直累積，但<b>主角的指令完成之前怪物不會攻擊</b>；之後力量條滿的怪物才出手，兩個指令之間每隻最多一次。一般戰鬥 20–40 秒；頭目 60–120 秒。</span></p>
+<figure><img src="../gameplay/battle_modern/entrances.jpg" alt="Bosses arriving in their places" class="shot" title="" loading="lazy"><figcaption><span class="en">Bosses arriving in their places</span><span class="zh">頭目在各自的場景登場</span></figcaption></figure>
 <h2 id="screen"><span class="en">The screen</span><span class="zh">畫面</span></h2>
 <ul>
 <li><span class="en">The monsters stand on a 3D stage, each with its HP and its power bar; the next move shows over it.</span><span class="zh">怪物站在 3D 舞台上，每隻都有 HP 和力量條；下一招顯示在牠頭上。</span></li>
-<li><span class="en">The hero at the front; his HP, MP and stamina; the attack and guard buttons at the bottom right.</span><span class="zh">主角在前方；他的 HP、MP 和體力；右下角是攻擊和防禦按鈕。</span></li>
-<li><span class="en">The Skills button opens the hero's skills (the weapon's moves, its ultimate first); while it is open no monster attacks, but the bars keep filling.</span><span class="zh">「技能」按鈕打開主角的技能（武器的招式，絕招在最前）；打開時怪物不會攻擊，但力量條繼續累積。</span></li>
+<li><span class="en">The hero at the front, with his HP and MP; the four commands in a column at the bottom right, the open list to their left.</span><span class="zh">主角在前方，有 HP 和 MP；右下角是一排四個指令，打開的清單在它們左邊。</span></li>
+<li><span class="en">The menu disappears when the action starts. As a monster strikes, the GUARD button shows in its place.</span><span class="zh">行動開始時選單消失。怪物出手時，那裡出現「防禦」按鈕。</span></li>
 <li><span class="en">Owned weapons show as switch icons.</span><span class="zh">擁有的武器顯示為切換圖示。</span></li>
 </ul>
+<h2 id="commands"><span class="en">The four commands</span><span class="zh">四個指令</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Command</span><span class="zh">指令</span></th><th><span class="en">Asks</span><span class="zh">要選</span></th><th><span class="en">Does</span><span class="zh">效果</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Attack</span><span class="zh">攻擊</span></td><td><span class="en">a monster; with the gauge full, first a normal attack or an ultimate</span><span class="zh">一隻怪物；絕招量表滿時，先選普通攻擊或絕招</span></td><td><span class="en">the weapon's play</span><span class="zh">武器的操作</span></td></tr>
+<tr><td><span class="en">Defend</span><span class="zh">防守</span></td><td><span class="en">nothing</span><span class="zh">不用選</span></td><td><span class="en">until the next monster attack is over (8 s at most): its damage ×0.5, the time for a parry ×1.5, +1 on the ultimate gauge; the monsters' bars run ×3 as fast</span><span class="zh">直到下一次怪物攻擊結束（最多 8 秒）：傷害 ×0.5、招架時間 ×1.5、絕招量表 +1；怪物的力量條以 ×3 的速度累積</span></td></tr>
+<tr><td><span class="en">Magic</span><span class="zh">魔法</span></td><td><span class="en">element, spell, then a monster (a spell on all skips this)</span><span class="zh">元素、魔法，再選怪物（打全體的不用選）</span></td><td><span class="en">draw the sign, then the spell; see <a href="magic.html">Magic</a></span><span class="zh">畫出符號，然後施放；見<a href="magic.html">魔法</a></span></td></tr>
+<tr><td><span class="en">Item</span><span class="zh">道具</span></td><td><span class="en">a potion in the bag</span><span class="zh">背包裡的藥水</span></td><td><span class="en">restores HP or MP; it uses the turn</span><span class="zh">恢復 HP 或 MP；會用掉這一回合</span></td></tr>
+</tbody></table></div>
+<ul>
+<li><span class="en">A gold arrow marks the target. With one monster left there is nothing to choose.</span><span class="zh">金色箭頭標出目標。只剩一隻怪物時不用選。</span></li>
+<li><span class="en">A command that cannot be used is gray; tapping it says what is missing.</span><span class="zh">不能用的指令是灰色的；點它會說明缺什麼。</span></li>
+<li><span class="en">Attack's list also holds the power of worn gear, which uses no turn.</span><span class="zh">攻擊的清單裡也有裝備的力量，不會用掉回合。</span></li>
+<li><span class="en"><b>Close weapons</b> (swords, daggers, hammer, bare hands): the hero jumps to the monster, plays there and jumps back.</span><span class="zh"><b>近身武器</b>（劍、短劍、戰鎚、空手）：主角跳到怪物面前，在那裡操作，再跳回來。</span></li>
+<li><span class="en"><b>Shooting weapons</b> (bows, staff, wand) and spells: he stays, and the camera goes behind him.</span><span class="zh"><b>射擊武器</b>（弓、法杖、魔杖）和魔法：他留在原地，鏡頭移到他身後。</span></li>
+</ul>
 <h2 id="attack"><span class="en">Attacking</span><span class="zh">攻擊</span></h2>
-<p><span class="en">An attack costs 40 stamina (of 100; 30 back a second), a guard 20. Waiting before an attack fills the <b>charge</b>; a full charge speeds the play and adds damage. Then the weapon's own play runs (see <a href="weapons.html">Weapons</a>): how well it is played gives its <b>result</b> (perfect, great, hit, miss) and the damage (see <a href="damage.html">Damage</a>).</span><span class="zh">攻擊花 40 體力（最多 100；每秒回 30），防禦花 20。攻擊前等待會累積<b>蓄力</b>；蓄滿讓操作更快、傷害更高。接著是武器自己的操作（見<a href="weapons.html">武器</a>）：操作得多好決定<b>結果</b>（完美、很好、命中、失誤）和傷害（見<a href="damage.html">傷害</a>）。</span></p>
+<p><span class="en">After an attack the hero recovers for 1 s. Waiting before an attack fills the <b>charge</b>; a full charge speeds the play and adds damage. Then the weapon's own play runs (see <a href="weapons.html">Weapons</a>): how well it is played gives its <b>result</b> (perfect, great, hit, miss) and the damage (see <a href="damage.html">Damage</a>).</span><span class="zh">攻擊後主角要恢復 1 秒。攻擊前等待會累積<b>蓄力</b>；蓄滿讓操作更快、傷害更高。接著是武器自己的操作（見<a href="weapons.html">武器</a>）：操作得多好決定<b>結果</b>（完美、很好、命中、失誤）和傷害（見<a href="damage.html">傷害</a>）。</span></p>
 <h2 id="defend"><span class="en">A monster attacks</span><span class="zh">怪物攻擊</span></h2>
 <p><span class="en">Every monster attack is a short <b>attack moment</b>: the camera comes in, the move's instruction shows (guard, a dodge direction, taps, a shape, danger cells to leave), the player answers, then the result. While the camera is close the hero cannot attack.</span><span class="zh">每次怪物攻擊都是一個短暫的<b>攻擊時刻</b>：鏡頭拉近、顯示這招的指示（防禦、閃避方向、點擊、圖形、要離開的危險格），玩家回應，然後是結果。鏡頭拉近時主角不能攻擊。</span></p>
 <div class="tw"><table class="">
@@ -73,19 +93,42 @@
 <li><span class="en"><b>Chain:</b> each perfect in a row adds 10% damage (up to 10 in a row); a miss resets it.</span><span class="zh"><b>連鎖：</b>每次連續完美增加 10% 傷害（最多連續 10 次）；失誤歸零。</span></li>
 </ul>
 <h2 id="special"><span class="en">Special attacks</span><span class="zh">絕招</span></h2>
-<p><span class="en">Hits fill the hero's super charge (3 points). Full, the weapon's <b>ultimate</b> is ready. Every special attack, the hero's and the monsters', plays the same rundown:</span><span class="zh">命中會累積主角的必殺能量（3 點）。滿了就能用武器的<b>絕招</b>。每個絕招，不論主角或怪物的，都照同樣的流程：</span></p>
+<p><span class="en">Each attack that does damage puts a point on the ultimate gauge; at 3 the weapon's <b>ultimates</b> are ready in Attack's list. Four weapons have one more from weapon level 3 (<a href="weapons.html#ult">Ultimates</a>). Every special attack, the hero's and the monsters', plays the same rundown:</span><span class="zh">每次造成傷害的攻擊讓絕招量表 +1；到 3 點，攻擊清單裡就能選武器的<b>絕招</b>。四把武器在武器等級 3 再多一個（<a href="weapons.html#ult">絕招</a>）。每個絕招，不論主角或怪物的，都照同樣的流程：</span></p>
 <ol>
 <li><span class="en"><b>The play:</b> the player's input, or the monster's power-up while the player dodges or guards.</span><span class="zh"><b>操作：</b>玩家的輸入，或怪物蓄力時玩家閃避或防禦。</span></li>
 <li><span class="en"><b>The introduction (1.7 s):</b> the whole fight waits; the camera comes low and close on the attacker; a banner slides in ("絕招發動！" for the hero, "必殺技！" for a monster) with the attack's name.</span><span class="zh"><b>介紹（1.7 秒）：</b>整場戰鬥暫停；鏡頭低角度拉近攻擊者；橫幅滑入（主角「絕招發動！」，怪物「必殺技！」）並打出招式名稱。</span></li>
 <li><span class="en"><b>The attack:</b> its animation, effects and hits.</span><span class="zh"><b>攻擊：</b>動畫、特效和命中。</span></li>
 </ol>
 <p><span class="en">An ultimate deals ×2 damage, ×4 on a broken monster.</span><span class="zh">絕招造成 ×2 傷害，對破防的怪物 ×4。</span></p>
-<h2 id="skills"><span class="en">Skills, spells, items</span><span class="zh">技能、魔法、道具</span></h2>
+<h2 id="boss"><span class="en">Bosses</span><span class="zh">頭目</span></h2>
 <ul>
-<li><span class="en">Skills: the weapon's moves and its ultimate (the Skills list).</span><span class="zh">技能：武器的招式和絕招（技能清單）。</span></li>
-<li><span class="en">Spells: draw the element's sign; see <a href="magic.html">Magic</a>.</span><span class="zh">魔法：畫出元素的符號；見<a href="magic.html">魔法</a>。</span></li>
-<li><span class="en">Items: potions in battle.</span><span class="zh">道具：戰鬥中使用藥水。</span></li>
+<li><span class="en"><b>Entrance:</b> a boss drops from above, rises, walks in or floats down, and roars; its name is typed in. From the second meeting on it is short, and a tap ends it.</span><span class="zh"><b>登場：</b>頭目從上方落下、從地面升起、走進來或飄下來，並且吼叫；名字一個字一個字出現。第二次見面起變短，點一下就結束。</span></li>
+<li><span class="en"><b>Second phase:</b> the chapter bosses have a title, and at half HP (the Hollow God at 30%) change: a banner, a darker place, a glow, a faster clock and a new attack.</span><span class="zh"><b>第二階段：</b>章節頭目有稱號，HP 剩一半時（空洞之神是 30%）會改變：橫幅、變暗的場景、發光、更快的時鐘和一個新攻擊。</span></li>
+<li><span class="en">Each boss is listed on <a href="monsters.html#bosses">Monsters › Bosses</a>.</span><span class="zh">每個頭目列在<a href="monsters.html#bosses">怪物 › 頭目</a>。</span></li>
 </ul>
+<figure><img src="../gameplay/battle_modern/phases.jpg" alt="Second phases" class="shot" title="" loading="lazy"><figcaption><span class="en">Second phases</span><span class="zh">第二階段</span></figcaption></figure>
+<h2 id="places"><span class="en">Places, music, sounds</span><span class="zh">場景、音樂、音效</span></h2>
+<p><span class="en">The fight's place follows the floor's look; a chapter boss can name its own.</span><span class="zh">戰鬥場景依樓層外觀決定；章節頭目可以指定自己的場景。</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Place</span><span class="zh">場景</span></th><th><span class="en">Floor look</span><span class="zh">樓層外觀</span></th><th><span class="en">Its battle music</span><span class="zh">戰鬥音樂</span></th></tr></thead>
+<tbody>
+<tr><td><code>ruins</code></td><td>castle</td><td><code>music.battle_normal</code></td></tr>
+<tr><td><code>village</code></td><td>wood</td><td><code>music.battle_village</code></td></tr>
+<tr><td><code>forest</code></td><td>forest</td><td><code>music.forest_battle</code></td></tr>
+<tr><td><code>crypt</code></td><td>crypt</td><td><code>music.battle_crypt</code></td></tr>
+<tr><td><code>cave</code></td><td>cave</td><td><code>music.battle_cave</code></td></tr>
+<tr><td><code>crystal</code></td><td>crystal</td><td><code>music.battle_crystal</code></td></tr>
+<tr><td><code>shadow</code></td><td>shadow</td><td><code>music.battle_shadow</code></td></tr>
+<tr><td><code>lava</code></td><td>lava</td><td><code>music.battle_desert</code></td></tr>
+<tr><td><code>sand</code></td><td>sand</td><td><code>music.battle_desert</code></td></tr>
+<tr><td><code>ice</code></td><td>ice</td><td><code>music.battle_ice</code></td></tr>
+</tbody></table></div>
+<figure><img src="../gameplay/battle_modern/places.jpg" alt="The places (2026-12-25)" class="shot" title="" loading="lazy"><figcaption><span class="en">The places (2026-12-25)</span><span class="zh">各場景（2026-12-25）</span></figcaption></figure>
+<ul>
+<li><span class="en">A boss has its own track, and a chapter boss a second one at half HP. Under 25% HP the music goes dull and the hero's heart beats. A win and a loss each have a short piece.</span><span class="zh">頭目有自己的音樂，章節頭目在 HP 剩一半時換第二首。主角 HP 低於 25% 時音樂變悶，並聽到心跳。勝利和失敗各有一小段音樂。</span></li>
+<li><span class="en">What a monster is made of (jelly, stone, metal, bone, ghost, crystal, wood, flesh) gives its hits their own sound and pieces that fly off; each also has a voice for being hurt, falling and roaring.</span><span class="zh">怪物的材質（jelly、stone、metal、bone、ghost、crystal、wood、flesh）決定被打時的聲音和飛出的碎片；每隻也有受傷、倒下和吼叫的聲音。</span></li>
+</ul>
+<figure><img src="../gameplay/battle_modern/materials.jpg" alt="Hits on slime, bone, stone and metal" class="shot" title="" loading="lazy"><figcaption><span class="en">Hits on slime, bone, stone and metal</span><span class="zh">打在黏液、骨頭、石頭和金屬上</span></figcaption></figure>
 <h2 id="end"><span class="en">Winning and losing</span><span class="zh">勝利與失敗</span></h2>
 <ul>
 <li><span class="en">Win: gold, EXP, weapon EXP; a monster's card on its first win; its drops by chance.</span><span class="zh">勝利：金幣、經驗、武器經驗；第一次打倒時得到怪物卡片；機率掉落物品。</span></li>

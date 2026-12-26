@@ -71,14 +71,15 @@ def f_Index(d, w):
            '頭目戰在 7 章之中展開，走向 4 種結局之一。')
     b += '</div><div>' + figure('../../assets/media/ui/main/tower_bg.png', 'The main screen\'s tower', '主畫面的高塔') + '</div></div>'
     b += h2('loop', 'The core loop', '核心循環')
-    b += f_Loop([('Walk a floor', '探索樓層'), ('Touch a monster', '碰到怪物'), ('Fight with the weapon\'s play', '用武器的操作戰鬥'),
+    b += f_Loop([('Walk a floor', '探索樓層'), ('Touch a monster', '碰到怪物'), ('Pick a command, play the weapon', '選指令、操作武器'),
                  ('Loot: gold, EXP, materials, cards', '戰利品：金幣、經驗、材料、卡片'), ('Store, smith, spells', '商店、鐵匠、魔法'),
-                 ('Keys open doors, stairs up', '鑰匙開門、上樓'), ('Boss every 5 floors', '每 5 層頭目')])
+                 ('Keys open doors, stairs up', '鑰匙開門、上樓'), ('Boss every 5 floors', '每 5 層頭目'),
+                 ('Home to the town', '回到城鎮')])
     b += p('A normal fight lasts 20–40 seconds; a boss is a sequence of guards (1, 2, then 4 monsters) and then the boss. '
-           'Dying or clearing a chapter sends the hero out of the tower with a score; the village between runs has the '
-           'store, the smith and the people he saved.',
+           'Dying or clearing a chapter sends the hero out of the tower with a score. Between climbs there is the <a href="town.html">town</a>, with the '
+           'store, the smith and the people he saved. A second tower, the <a href="dungeon.html">Dungeon Tower</a>, has a new maze every climb.',
            '一般戰鬥約 20–40 秒；頭目是一連串的守衛（1、2、4 隻怪物），最後才是頭目。死亡或完成一章就會離開高塔並結算分數；'
-           '兩次攀登之間，村莊裡有商店、鐵匠和他救回來的人。')
+           '兩次攀登之間是<a href="town.html">城鎮</a>，有商店、鐵匠和他救回來的人。第二座塔<a href="dungeon.html">地城之塔</a>每次攀登都是新的迷宮。')
     b += h2('pillars', 'Pillars', '設計支柱')
     b += ul([('<b>The hands play the weapon.</b> Every weapon is its own small skill game; levels make it easier and stronger.',
               '<b>用手操作武器。</b>每種武器都是一個小技巧遊戲；等級讓它更容易也更強。'),
@@ -94,6 +95,10 @@ def f_Index(d, w):
     weapons = [k for k, v in d.items.items() if v.get('type') == 'weapon']
     rows = [[T('Floors with a map', '有地圖的樓層'), str(len(d.floors))],
             [T('Monsters', '怪物'), str(len(d.enemies))],
+            [T('Bosses with an introduction', '有登場介紹的頭目'), str(sum(1 for e in d.enemies.values() if e.get('intro')))],
+            [T('Dungeon Tower floors', '地城之塔樓層'), str(len(d.dungeon['tower']['floors']))],
+            [T('People who can live in the town', '可以住進城鎮的人'), str(len(d.town_people['people']))],
+            [T('Battle places', '戰鬥場景'), str(len(d.battle.get('stages3d', [])))],
             [T('Weapons', '武器'), str(len(weapons))],
             [T('Items (all kinds)', '道具（所有種類）'), str(len(d.items))],
             [T('Spells', '魔法'), str(len(d.magic.get('spells', {})))],

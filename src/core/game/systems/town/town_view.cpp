@@ -264,6 +264,7 @@ const nlohmann::json& cTownView::f_StageNow() const {
     if (l_strFor == m_strStageFor) return m_jStage;
     const int l_iPeople = std::max(0, m_iGrownAt);
     m_strStageFor = l_strFor;
+    m_vLights.clear();
     m_jStage = m_jFile.value(field::g_pszStage, nlohmann::json::object());
     nlohmann::json l_jProps = nlohmann::json::array();
     const nlohmann::json l_jModels = m_jFile.value(field::g_pszModels, nlohmann::json::object());
@@ -275,19 +276,23 @@ const nlohmann::json& cTownView::f_StageNow() const {
         l_jP[field::g_pszAt] = {l_jAt[0], l_itM->value(field::g_pszY, 0.0f) * l_fScale + l_fY, l_jAt[1]};
         l_jP[field::g_pszTurn] = l_itM->value(field::g_pszTurn, 0.0f) + l_fTurn;
         l_jP[field::g_pszScale] = l_fS;
+        l_jP.erase(field::g_pszLights);
         l_jProps.push_back(std::move(l_jP));
+        const nlohmann::json l_jLights = l_itM->value(field::g_pszLights, nlohmann::json::array());   // its lamps, its fire
+        const float l_fA = glm::radians(l_fTurn);
+        for (const nlohmann::json& l_jL : l_jLights) {
+            const nlohmann::json& l_jP3 = l_jL[field::g_pszAt];
+            const glm::vec3 l_v3P = glm::vec3(l_jP3[0].get<float>(), l_jP3[1].get<float>(), l_jP3[2].get<float>()) * l_fScale;
+            sBattle3DLight l_oL;
+            l_oL.m_v3Pos = {l_jAt[0].get<float>() + l_v3P.x * std::cos(l_fA) + l_v3P.z * std::sin(l_fA), l_v3P.y + l_fY, l_jAt[1].get<float>() - l_v3P.x * std::sin(l_fA) + l_v3P.z * std::cos(l_fA)};
+            const nlohmann::json l_jC = l_jL.value(field::g_pszColor, nlohmann::json::array({1, 1, 1}));
+            l_oL.m_v3Color = {l_jC[0].get<float>(), l_jC[1].get<float>(), l_jC[2].get<float>()};
+            l_oL.m_fIntensity = l_jL.value(field::g_pszIntensity, l_oL.m_fIntensity);
+            l_oL.m_fRange = l_jL.value(field::g_pszRange, l_oL.m_fRange);
+            m_vLights.push_back(l_oL);
+        }
     };
-    int l_iLayer = 0;   // (the grass well under the roads: from high above a finger's height is lost in the depth)
-    const nlohmann::json l_jGround = m_jFile.value(field::g_pszGround, nlohmann::json::array());
-    for (const nlohmann::json& l_jG : l_jGround) {   // squares of ground, each a little over the last
-        if (!cTownPlan::f_Stands(l_jG, l_iPeople)) continue;
-        const nlohmann::json l_jSize = l_jG.value(field::g_pszSize, nlohmann::json::array({1, 1})), l_jAt = l_jG.value(field::g_pszAt, nlohmann::json::array({0, 0}));
-        nlohmann::json l_jRows = nlohmann::json::array();
-        for (int l_iZ = 0; l_iZ < l_jSize[1].get<int>(); l_iZ++) l_jRows.push_back(std::string((size_t)l_jSize[0].get<int>(), '.'));
-        l_jProps.push_back({{field::g_pszFloor, {{field::g_pszWalls, l_jRows}, {field::g_pszLook, l_jG.value(field::g_pszLook, std::string())}, {field::g_pszGroundRepeat, l_jG.value(field::g_pszGroundRepeat, 3.0f)}}},
-                            {field::g_pszAt, {l_jAt[0], l_iLayer == 0 ? -0.08f : 0.012f * (float)l_iLayer, l_jAt[1]}}, {field::g_pszScale, l_jG.value(field::g_pszScale, 1.0f)}});
-        l_iLayer++;
-    }
+    l_jProps.push_back({{field::g_pszTerrain, m_oPlan.f_Terrain(m_jFile, l_iPeople)}, {field::g_pszCastShadows, false}});   // the ground, its roads and its grass
     size_t l_nI = l_strFor.find(':') + 1;
     const nlohmann::json l_jPlots = m_jFile.value(field::g_pszPlots, nlohmann::json::array()), l_jThings = m_jFile.value(field::g_pszProps, nlohmann::json::array());
     for (const nlohmann::json& l_jP : l_jPlots) {
@@ -325,6 +330,18 @@ bool cTownView::f_ToScreen(const glm::vec3& l_v3P, glm::vec2& l_v2Out) const {
     return l_v2Out.x > 0.0f && l_v2Out.y > 0.0f && l_v2Out.x < (float)m_pRen->f_Width() && l_v2Out.y < (float)m_pRen->f_Height();
 }
 
+std::vector<sBattle3DLight> cTownView::f_Lights(int l_iMost) const {
+    const glm::vec3 l_v3At = m_oCamera.f_View().m_v3Look;
+    auto l_fnFar = [&](const sBattle3DLight& l_oL) { return glm::length(glm::vec2(l_oL.m_v3Pos.x - l_v3At.x, l_oL.m_v3Pos.z - l_v3At.z)); };
+    std::vector<sBattle3DLight> l_vOut = m_vLights;
+    std::sort(l_vOut.begin(), l_vOut.end(), [&](const sBattle3DLight& l_oA, const sBattle3DLight& l_oB) { return l_fnFar(l_oA) < l_fnFar(l_oB); });
+    if (l_iMost < 0 || (int)l_vOut.size() <= l_iMost) return l_vOut;
+    const float l_fNext = l_fnFar(l_vOut[(size_t)l_iMost]);   // (one goes out slowly while the next comes nearer than it, not at once)
+    l_vOut.resize((size_t)l_iMost);
+    for (sBattle3DLight& l_oL : l_vOut) l_oL.m_fIntensity *= std::clamp((l_fNext - l_fnFar(l_oL)) / 2.5f, 0.0f, 1.0f);
+    return l_vOut;
+}
+
 std::vector<glm::vec4> cTownView::f_Shadows() const {
     std::vector<glm::vec4> l_vOut = {glm::vec4(m_v2Hero.x, 0.05f, m_v2Hero.y, m_fHeroShadow)};
     m_oCrowd.f_AddShadows(l_vOut);
@@ -339,9 +356,10 @@ void cTownView::f_Draw() {
     if (!m_bShown || !m_pRen || !m_pRen->f_SupportsWorld()) return;
     sWalkHeroFrame l_oF;
     l_oF.m_strWeapon = m_oGear.f_Equipped().m_strWeaponId;
-    if (!m_oCast.f_Hero(l_oF.m_strWeapon, true)) l_oF.m_strWeapon = m_strWeapon;
+    if (!m_oCast.f_Hero(l_oF.m_strWeapon, false)) l_oF.m_strWeapon = m_strWeapon;
     l_oF.m_strFloor = field::g_pszTown;
     l_oF.m_v3At = glm::vec3(m_v2Hero.x, 0.05f, m_v2Hero.y);
+    l_oF.m_bNear = true;
     l_oF.m_bEased = true;
     l_oF.m_fFaceYaw = std::atan2(std::sin(m_fFace), -std::cos(m_fFace));
     l_oF.m_fHeight = m_fHeroHeight;

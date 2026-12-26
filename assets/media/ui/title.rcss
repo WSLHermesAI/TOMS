@@ -10,15 +10,15 @@ body.scene { background-color: transparent; }
     animation: 1.4s cubic-in-out infinite alternate pulse;
 }
 #name     { position: absolute; left: 0; right: 0; top: 88px; font-size: 60px; color: #f9e9b1; }
-#subtitle { position: absolute; left: 0; right: 0; top: 156px; font-size: 20px; color: #cad0e1; }
-#version  { position: absolute; left: 16px; bottom: 18px; font-size: 18px; color: #cad0e1; }   /* the published version (data/version.json) */
+#subtitle { position: absolute; left: 0; right: 0; top: 156px; font-size: 20dp; color: #cad0e1; }
+#version  { position: absolute; left: 16px; bottom: 18px; font-size: 18dp; color: #cad0e1; }   /* the published version (data/version.json) */
 
 /* The current page: a centred column of rows. Width and start depend on the page. */
 #page { position: absolute; left: 0; right: 0; top: 330px; }
 #page.slots { top: 196px; }
 #page.langs { top: 236px; }
 #header    { font-size: 34px; color: #f9e9b1; margin-bottom: 8px; }
-#subheader { font-size: 22px; color: #cad0e1; margin-bottom: 12px; }
+#subheader { font-size: 22dp; color: #cad0e1; margin-bottom: 12px; }
 
 /* One title row: dark panel, gold accent bar on the left, label (+ dimmer second line). */
 .trow {
@@ -45,29 +45,29 @@ body.scene { background-color: transparent; }
 .label { padding: 14px 16px 0 24px; font-size: 28px; color: #eef1f8; white-space: pre; }   /* keep the column spacing */
 #page.langs .label { padding-top: 8px; font-size: 25px; }
 /* Settings' section headings (Language / Art style), left-aligned over their rows */
-#page.langs .section { width: 520px; margin: 4px auto 6px auto; text-align: left; font-size: 20px; color: #f9e9b1; }
+#page.langs .section { width: 520px; margin: 4px auto 6px auto; text-align: left; font-size: 20dp; color: #f9e9b1; }
 /* Settings with the art style rows too (more than 6 rows): shorter rows so the list stays above
    the Back button; a row's second line ("applies after a restart") moves to its right end. */
 #page.langs.compact { top: 226px; height: 424px; overflow-y: auto; }   /* (Graphics: more rows than fit: it scrolls, docs/engine/27) */
 #page.langs.compact #subheader { margin-bottom: 8px; }
 #page.langs.compact .trow { min-height: 34px; margin-bottom: 4px; }
-#page.langs.compact .section { margin: 8px auto 4px auto; font-size: 18px; }
-#page.langs.compact .label { padding-top: 4px; font-size: 21px; }
+#page.langs.compact .section { margin: 8px auto 4px auto; font-size: 18dp; }
+#page.langs.compact .label { padding-top: 4px; font-size: 21dp; }
 #page.langs.compact .cursor { top: 2px; font-size: 26px; }
-#page.langs.compact .sub { position: absolute; right: 16px; top: 9px; padding: 0; font-size: 15px; }
+#page.langs.compact .sub { position: absolute; right: 16px; top: 9px; padding: 0; font-size: 17dp; }
 .trow.selected .label { color: #fffbee; }
-.sub   { padding: 2px 16px 10px 24px; font-size: 17px; color: #cad0e1; white-space: pre; }
+.sub   { padding: 2px 16px 10px 24px; font-size: 17dp; color: #cad0e1; white-space: pre; }
 
 #back { position: absolute; left: 402px; top: 668px; width: 220px; min-height: 52px; margin: 0; }
 #back .label { padding-top: 10px; text-align: center; }
-#empty-hint { position: absolute; left: 0; right: 0; top: 580px; font-size: 21px; color: #cad0e1; }
-#hint       { position: absolute; left: 0; right: 0; top: 716px; font-size: 18px; color: #cad0e1; }
+#empty-hint { position: absolute; left: 0; right: 0; top: 580px; font-size: 21dp; color: #cad0e1; }
+#hint       { position: absolute; left: 0; right: 0; top: 716px; font-size: 18dp; color: #cad0e1; }
 
 /* Confirm dialog ("start a new game in slot N?" / "switch to <language>?") */
 /* every confirm box in the middle of the window, whatever its size (the owner, 2026-12-03) */
 #confirm  { position: absolute; left: 50%; top: 50%; margin-left: -280px; margin-top: -105px; width: 560px; height: 210px; }
 #question { margin-top: 34px; font-size: 30px; color: #f9e9b1; }
-#body     { margin-top: 14px; font-size: 18px; color: #cad0e1; }
+#body     { margin-top: 14px; font-size: 18dp; color: #cad0e1; }
 #answers  { position: absolute; left: 0; right: 0; bottom: 26px; }
 #confirm.with-body { margin-top: -130px; height: 260px; }   /* a two-line question + the body line still clear the answers */
 .answer   { display: inline-block; width: 160px; min-height: 56px; margin: 0 20px; }

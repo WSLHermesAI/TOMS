@@ -63,6 +63,7 @@ bool cExtraModels::f_Add(const std::string& l_strFile, next::cGltfRenderer& l_oR
         return false;
     }
     l_oM.m_strPath = l_strFile;
+    if (const auto l_vClips = gltf::f_ClipFilesFor(l_strFile); l_vClips.size() == 1) gltf::f_ImportClips(l_vClips[0], *l_oM.m_upModel, l_oM.m_oImport, l_strWhy);
     l_oM.m_vPlaying.assign(l_oM.m_upModel->m_vAnimations.size(), 0);
     if (!l_oM.m_vPlaying.empty()) l_oM.m_vPlaying[0] = 1;
     l_oM.m_oPose.f_Bind(l_oM.m_upModel.get());

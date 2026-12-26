@@ -61,7 +61,7 @@ hero ready ──> menu ──> Attack ──> monster ──> jump in / camera 
 
 **Choosing a monster:**
 
-- Every monster gets a frame; the last target's is gold. With one monster left there is nothing to choose, and the attack starts at once (Q262).
+- A gold arrow over its head marks the target, with no frame round it (the owner, 2026-12-25). With one monster left there is nothing to choose, and the attack starts at once (Q262).
 - Touch or mouse: tap a monster. Tapped before any command, it gets the normal attack at once.
 - Keyboard: up and down move the mark, left and right change the monster, Enter confirms, Esc goes back. Keys 1 to 4 pick a command.
 - Fallen monsters cannot be picked. A spell on the whole group asks for no monster.

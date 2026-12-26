@@ -81,6 +81,7 @@ struct sSkillPlaySpec {
 
 struct sSpecialMove {
     std::string m_strId, m_strName, m_strWeapon, m_strUse = toms::move_use::g_pszUltimate;   // use: ultimate, skill, guard
+    int m_iWeaponLevel = 1;            // "weaponLevel": it opens when the weapon is at this level (docs/gameplay/42 §8)
     sSkillPlaySpec m_oPlay;
     std::vector<sShowBeat> m_vDemo, m_vStep, m_vFinish;
     float m_fDamage = 10.0f;           // times a normal attack (the owner: N = 10 to start); a guard skill: unused

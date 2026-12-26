@@ -240,6 +240,7 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
         return;
     }
     if (m_bNoVisuals) return;   // nothing shown: the backdrop is made when it is (its row, its effects, the battle's music)
+    if (!m_oBView.m_strBackdropAnim.empty() || m_oBView.m_bStageAsked) f_StepBattleMusic(l_iDtMs);   // (battle_system_scene.cpp)
     m_oBView.m_iBattle3DTimeMs += l_iDtMs;
     for (toms::fx::cEffectInstance& l_oFx : m_oBView.m_vStageFireFx) l_oFx.f_Update(l_iDtMs / 1000.0f);
     for (sBattle3DFlash& l_oF : m_oBView.m_vBattle3DFlashes) {
@@ -252,9 +253,8 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
     if (m_oBView.m_strBackdropAnim.empty() && m_upRes) {   // this floor's row: the first whose floors hold it, else the first
         const nlohmann::json l_jRows = m_oTuning.m_jBattleJson.value(toms::field::g_pszBackdrops, nlohmann::json::array());
         const int l_iFloor = f_BattleFloorNumber();
-        m_oBView.m_jBattle3DStage = nullptr;   // the 3D stage of this floor (docs/gameplay/21): the first row whose floors hold it
-        for (const auto& l_jR : m_oTuning.m_jBattleJson.value(toms::field::g_pszStages3d, nlohmann::json::array()))
-            if (l_iFloor >= l_jR.value(toms::field::g_pszFrom, 1) && l_iFloor <= l_jR.value(toms::field::g_pszTo, 9999)) { m_oBView.m_jBattle3DStage = l_jR; break; }
+        const nlohmann::json* l_pPlace = f_FightPlace();   // the 3D place of this fight (docs/gameplay/42 §4): battle_places.h
+        m_oBView.m_jBattle3DStage = l_pPlace ? *l_pPlace : nlohmann::json();
         m_oBView.m_vStageFireFx.clear();
         m_oBView.m_vBattle3DFlashes.clear();
         if (m_oBView.m_jBattle3DStage.is_object()) {   // the braziers' fire: already burning when the battle opens
@@ -269,21 +269,9 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
         nlohmann::json l_jRow = l_jRows.empty() ? nlohmann::json::object() : l_jRows[0];
         for (const auto& l_jR : l_jRows)
             if (l_iFloor >= l_jR.value(toms::field::g_pszFrom, 1) && l_iFloor <= l_jR.value(toms::field::g_pszTo, 9999)) { l_jRow = l_jR; break; }
-        // the battle's music, by key: a boss's tier (enemies.json "bossTier": mini / stage / final; the highest among the
-        // monsters), else this floor's row, else battle.json "music" "normal"
-        const nlohmann::json l_jMusic = m_oTuning.m_jBattleJson.value(toms::field::g_pszMusic, nlohmann::json::object());
-        std::string l_strMusic;
-        int l_iTierRank = 0;
-        for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
-            const auto l_itT = m_oData.m_mapEnemyTpl.find(l_oF.m_oEnemy.m_strId);
-            const std::string l_strTier = l_itT != m_oData.m_mapEnemyTpl.end() ? l_itT->second.value(toms::field::g_pszBossTier, std::string()) : std::string();
-            const int l_iRank = l_strTier == toms::boss_tier::g_pszFinal ? 3 : l_strTier == toms::boss_tier::g_pszStage ? 2 : l_strTier == toms::boss_tier::g_pszMini ? 1 : 0;
-            const std::string l_strKey = l_jMusic.value(toms::field::g_pszBoss, nlohmann::json::object()).value(l_strTier, std::string());
-            if (l_iRank > l_iTierRank && !l_strKey.empty()) { l_iTierRank = l_iRank; l_strMusic = l_strKey; }
-        }
-        if (l_strMusic.empty()) l_strMusic = l_jRow.value(toms::field::g_pszMusic, l_jMusic.value(toms::field::g_pszNormal, std::string()));
-        if (!l_strMusic.empty()) m_oAudio.f_PlayMusic(l_strMusic, l_jMusic.value(toms::field::g_pszVolume, 0.5f), l_jMusic.value(toms::field::g_pszFadeInMs, 400));
+        m_oMusic.f_Start();
         const std::string l_strAnim = l_jRow.value(toms::field::g_pszAnim, std::string());
+        f_StepBattleMusic(0);
         if (l_strAnim.empty()) { m_oBView.m_bStageAsked = true; return; }
         m_oBView.m_strBackdropAnim = l_strAnim;
         m_oBView.m_strPaintedClip = l_jRow.value(toms::field::g_pszClip, std::string(toms::state::g_pszIdle));
@@ -292,8 +280,10 @@ void toms::cBattleSystem::f_UpdateBattleBackdrop(int l_iDtMs) {
         m_oBView.m_fBackdropH = l_jSize[1].get<float>();
         f_LoadBattleFxFile();
         m_oBView.m_vBackdropFx.clear();
+        // (over the whole screen: the place's own "air", else the row's)
+        const nlohmann::json l_jAir = m_oBView.m_jBattle3DStage.is_object() && m_oBView.m_jBattle3DStage.contains(toms::field::g_pszAir) ? m_oBView.m_jBattle3DStage[toms::field::g_pszAir] : l_jRow.value(toms::field::g_pszFx, nlohmann::json::array());
         if (m_spBattleFxFile)
-            for (const auto& l_jFx : l_jRow.value(toms::field::g_pszFx, nlohmann::json::array()))
+            for (const auto& l_jFx : l_jAir)
                 if (const toms::fx::sEffect* l_pE = m_spBattleFxFile->f_Find(l_jFx.get<std::string>())) {
                     m_oBView.m_vBackdropFx.emplace_back();
                     m_oBView.m_vBackdropFx.back().f_Play(l_pE, (uint32_t)m_oBView.m_vBackdropFx.size());
@@ -365,6 +355,7 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
         l_oFr.m_strState.clear();
         return;
     }
+    if (l_strState == toms::state::g_pszDie && l_oFr.m_strState != l_strState) f_PlayFoeVoice(l_iFoe, toms::foe_voice::g_pszDie);   // its last cry, as it falls
     l_oFr.m_strState = l_strState;
     // the view, made again when the monster changed (transformInto): its sprite's longer side fills the box (a 2-wide
     // golem as wide as the box), as the picture it replaces
@@ -427,12 +418,14 @@ void toms::cBattleSystem::f_UpdateMonsterRig(int l_iDtMs) {
     for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size(); l_nI++) {
         sFoeRig& l_oFr = m_oBView.m_vFoeRigs[l_nI];
         const int l_iFoe = (int)l_nI;
+        l_oFr.m_iFlashMs = std::max(0, l_oFr.m_iFlashMs - l_iDtMs);
         const bool l_bWait = m_oBView.m_iBlowInMs > 0 && (m_oCs.m_vFoes[l_nI].f_Down() || l_oFr.m_strRequest == toms::state::g_pszDie);   // the 3D hero's blow is on its way
         if (l_bWait) {
         } else if (!l_oFr.m_strRequest.empty() && l_oFr.m_strState != toms::state::g_pszDie) {   // an attack, a hit or its fall: from the start
             const std::string l_strReq = l_oFr.m_strRequest;
             l_oFr.m_strRequest.clear();
             f_SetFoeRigState(l_iFoe, l_strReq);
+            if (l_strReq == toms::state::g_pszHurt && f_ActorOf(l_iFoe)) f_ActorOf(l_iFoe)->f_JumpIn(50.0f);   // it gives way in the hit's own frame
         } else {
             l_oFr.m_strRequest.clear();
             // every status but idle plays to its end; then the fight decides: down or won = die (it stays gone), else idle

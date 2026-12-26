@@ -2,7 +2,9 @@
 #include "battle_system.h"
 
 #include "Audio.h"
+#include "actor3d.h"
 #include "anim_player.h"
+#include "attack_moment.h"
 #include "battle_node.h"
 #include "battle_rules.h"
 #include "battle_state.h"
@@ -199,13 +201,36 @@ bool toms::cBattleSystem::f_FoeIsBig(int l_iFoe) const {
 // A monster's attack (docs/gameplay/20 §5): data/battle.json "feelFx" "foeAttack", by kind. A spell, and any attack of a big
 // monster, flies at the hero; a heavy blow or a special guard's attack is "special"; the rest strike where the hero stands.
 // reaches: false when the hero stood clear (the projectile flies on and fades; no impact).
+std::string toms::cBattleSystem::f_FoeAttackKind(int l_iFoe, const toms::sMoveDef& l_oMove) const {
+    const bool l_bBig = f_FoeIsBig(l_iFoe);
+    if (l_oMove.m_eKind == toms::eMoveKind::Spell) return toms::foe_attack::g_pszSpell;
+    if (l_oMove.m_eKind == toms::eMoveKind::Heavy || !l_oMove.m_strGuardPlay.empty()) return l_bBig ? toms::foe_attack::g_pszBigSpecial : toms::foe_attack::g_pszSpecial;
+    return l_bBig ? toms::foe_attack::g_pszBig : toms::foe_attack::g_pszStrike;
+}
+
+// A 3D monster's beat clip lands with the hit itself (0), or starts just before its blow; the rest: a flight, or the lunge's time
+int toms::cBattleSystem::f_FoeContactMs(int l_iFoe, const toms::sMoveDef& l_oMove) const {
+    if (m_bNoVisuals) return 0;
+    const nlohmann::json l_jAll = f_FeelFx().value(toms::field::g_pszFoeAttack, nlohmann::json::object());
+    const bool l_bBeat = f_ActorOf(l_iFoe) && m_oAttackMoment.f_State().m_iFoe == l_iFoe;
+    if (m_oTuning.m_oMagic.f_ForFoeMove(l_oMove.m_strId)) return m_oTuning.m_iHitNumberDelayMs;
+    if (!f_FoeStrikes(l_iFoe) && !l_jAll.value(f_FoeAttackKind(l_iFoe, l_oMove), nlohmann::json::object()).value(toms::field::g_pszProjectile, std::string()).empty())
+        return l_jAll.value(toms::field::g_pszFlightMs, 180);
+    if (!l_bBeat) return m_oTuning.m_iHitNumberDelayMs;
+    return m_oBView.m_vFoeRigs[(size_t)l_iFoe].m_strBeatClip.empty() ? toms::g_iBeatStartMs : 0;
+}
+
+// Its attack is a blow with its body (a lunge, a sweep, a slam) that a 3D monster steps up to him for: nothing flies
+bool toms::cBattleSystem::f_FoeStrikes(int l_iFoe) const {
+    const toms::sAttackMomentState& l_oMo = m_oAttackMoment.f_State();
+    return f_ActorOf(l_iFoe) && l_oMo.m_iFoe == l_iFoe && l_oMo.m_strPose != toms::pose::g_pszCast;
+}
+
 void toms::cBattleSystem::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches) {
     if (const toms::sSpellDef* l_pS = m_oTuning.m_oMagic.f_ForFoeMove(l_oMove.m_strId)) { f_FoeSpellFx(l_iFoe, *l_pS, l_bReaches); return; }   // its spell's own looks (33 §6)
     const nlohmann::json l_jAll = f_FeelFx().value(toms::field::g_pszFoeAttack, nlohmann::json::object());
-    std::string l_strKind = toms::foe_attack::g_pszStrike;
-    if (l_oMove.m_eKind == toms::eMoveKind::Spell) l_strKind = toms::foe_attack::g_pszSpell;
-    else if (l_oMove.m_eKind == toms::eMoveKind::Heavy || !l_oMove.m_strGuardPlay.empty()) l_strKind = f_FoeIsBig(l_iFoe) ? toms::foe_attack::g_pszBigSpecial : toms::foe_attack::g_pszSpecial;
-    else if (f_FoeIsBig(l_iFoe)) l_strKind = toms::foe_attack::g_pszBig;
+    std::string l_strKind = f_FoeAttackKind(l_iFoe, l_oMove);
+    if (f_FoeStrikes(l_iFoe)) l_strKind = l_strKind == toms::foe_attack::g_pszBigSpecial || l_strKind == toms::foe_attack::g_pszBig ? toms::foe_attack::g_pszSpecial : l_strKind;
     const nlohmann::json l_jK = l_jAll.value(l_strKind, nlohmann::json::object());
     // the hero's chest: a third down the box (the box reaches below the drawn feet, so its middle is at the hips)
     const glm::vec4 l_v4Hero = f_FighterBox(-1);
@@ -222,7 +247,7 @@ void toms::cBattleSystem::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMov
         f_LaunchBattleFx(l_strProjectile, l_v2Foe, l_v2Hero, l_jAll.value(toms::field::g_pszFlightMs, 180), l_strImpact, l_strImpactSound);
         return;
     }
-    const int l_iDelay = l_jAll.value(toms::field::g_pszImpactDelayMs, 150);   // as the lunge lands (the number shows at hit_number_delay_ms)
+    const int l_iDelay = f_FoeContactMs(l_iFoe, l_oMove);   // with the number, the freeze and the shake
     if (!l_strImpact.empty()) f_PlayBattleFxAt(l_strImpact, l_v2Hero.x, l_v2Hero.y, false, l_iDelay, 1.0f, l_oPitch(m_oShakeRng) * 40.0f - 40.0f);
     if (!l_strImpactSound.empty()) {
         const float l_fPitch = l_oPitch(m_oShakeRng);
@@ -283,16 +308,24 @@ void toms::cBattleSystem::f_ComboHint(int l_iPoint, bool l_bHit) {
 
 // The number appears when the swing lands, not when the button is pressed: a safe timer owned by this battle.
 void toms::cBattleSystem::f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle, int l_iDelayMs) {
-    m_oTimers.f_After(m_oBattleTimers, l_iDelayMs >= 0 ? l_iDelayMs : m_oTuning.m_iHitNumberDelayMs, [this, l_iDmg, l_iWho, l_strStyle] {
-        sCombatState::sPopup l_oP;
-        l_oP.m_strText = l_iDmg > 0 ? std::to_string(l_iDmg) : m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszPopupGuard);
-        l_oP.m_iWho = l_iWho;
-        l_oP.m_strStyle = l_iDmg > 0 ? l_strStyle : toms::pop_style::g_pszGuard;
-        l_oP.m_oRise = toms::cTween(0.0f, 1.0f, 900, toms::eEase::OutCubic);
-        m_oCs.m_vPopups.push_back(l_oP);
-        // the monster flinches as the number appears (a fallen one keeps falling)
-        if (l_iWho >= 0 && l_iWho < (int)m_oBView.m_vFoeRigs.size() && l_iWho < (int)m_oCs.m_vFoes.size() && l_iDmg > 0 &&
-            m_oBView.m_vFoeRigs[(size_t)l_iWho].m_strRequest != toms::state::g_pszDie && !m_oCs.m_vFoes[(size_t)l_iWho].f_Down())
-            f_FoeLook(l_iWho, toms::state::g_pszHurt);
-    });
+    if (l_iDelayMs == 0) { f_ShowDamage(l_iDmg, l_iWho, l_strStyle); return; }
+    m_oTimers.f_After(m_oBattleTimers, l_iDelayMs > 0 ? l_iDelayMs : m_oTuning.m_iHitNumberDelayMs, [this, l_iDmg, l_iWho, l_strStyle] { f_ShowDamage(l_iDmg, l_iWho, l_strStyle); });
+}
+
+void toms::cBattleSystem::f_ShowDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle) {
+    sCombatState::sPopup l_oP;
+    l_oP.m_strText = l_iDmg > 0 ? std::to_string(l_iDmg) : m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszPopupGuard);
+    l_oP.m_iWho = l_iWho;
+    l_oP.m_strStyle = l_iDmg > 0 ? l_strStyle : toms::pop_style::g_pszGuard;
+    l_oP.m_oRise = toms::cTween(0.0f, 1.0f, 900, toms::eEase::OutCubic);
+    m_oCs.m_vPopups.push_back(l_oP);
+    if (toms::cActor3D* l_pHero = l_iWho < 0 && l_iDmg > 0 && l_strStyle != toms::pop_style::g_pszPoison ? f_ActorOf(-1) : nullptr) {   // the hero gives way to it
+        const glm::vec3 l_v3Way = f_HeroGround() - f_Battle3DMark(std::clamp(m_oCs.m_iTarget, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1)));
+        const nlohmann::json l_jR = f_BlowRules().value(toms::field::g_pszHeroRecoil, nlohmann::json::object());
+        l_pHero->f_Knock(glm::normalize(glm::vec3(l_v3Way.x, 0.0f, l_v3Way.z + 0.001f)) * l_jR.value(toms::field::g_pszPushM, 0.0f), l_jR.value(toms::field::g_pszLeanDeg, 0.0f), (float)l_jR.value(toms::field::g_pszMs, 0));
+    }
+    // the monster flinches as the number appears (a fallen one keeps falling)
+    if (l_iWho >= 0 && l_iWho < (int)m_oBView.m_vFoeRigs.size() && l_iWho < (int)m_oCs.m_vFoes.size() && l_iDmg > 0 &&
+        m_oBView.m_vFoeRigs[(size_t)l_iWho].m_strRequest != toms::state::g_pszDie && !m_oCs.m_vFoes[(size_t)l_iWho].f_Down())
+        f_FoeLook(l_iWho, toms::state::g_pszHurt);
 }

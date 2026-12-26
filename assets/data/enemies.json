@@ -1,5 +1,6 @@
 {
   "slime": {
+    "material": "jelly", "voice": "jelly",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "史萊姆", "en": "Slime", "zh_CN": "史莱姆", "ja": "スライム", "ko": "슬라임", "es": "Limo" },
     "sprite": "slime.png",
@@ -14,6 +15,7 @@
     "atk_interval_ms": 1000
   },
   "bat": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "暗影蝙蝠", "en": "Shadow Bat", "zh_CN": "暗影蝙蝠", "ja": "影のコウモリ", "ko": "그림자 박쥐", "es": "Murciélago Sombrío" },
     "sprite": "bat.png",
@@ -27,6 +29,7 @@
     "moves": ["strike", "jabs"]
   },
   "golem": {
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "mini",
     "big": true,
@@ -45,6 +48,7 @@
     "events": [{ "on": "hpBelow", "value": 50, "do": [{ "say": "battle.event.golem_runes" }, { "stat": "atk", "mul": 1.3 }, { "anim": "special" }] }]
   },
   "skeleton": {
+    "material": "bone", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "骷髏兵", "en": "Skeleton Soldier", "zh_CN": "骷髅兵", "ja": "骸骨兵", "ko": "해골 병사", "es": "Soldado Esqueleto" },
     "sprite": "skeleton.png",
@@ -59,6 +63,7 @@
     "moves": [{ "id": "strike", "weight": 2 }, "heavy"]
   },
   "wraith": {
+    "material": "ghost", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "怨靈", "en": "Wraith", "zh_CN": "怨灵", "ja": "怨霊", "ko": "원령", "es": "Espectro" },
     "sprite": "wraith.png",
@@ -73,6 +78,7 @@
     "moves": ["strike", "spell"]
   },
   "demon": {
+    "material": "flesh", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "小惡魔", "en": "Imp", "zh_CN": "小恶魔", "ja": "小悪魔", "ko": "임프", "es": "Diablillo" },
     "sprite": "demon.png",
@@ -87,6 +93,7 @@
     "moves": ["strike", "heavy", "spell"]
   },
   "demonlord_vorkath": {
+    "material": "ghost", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "final",
     "name": { "zh_TW": "Vorkath 沃卡司", "en": "Vorkath", "zh_CN": "Vorkath 沃卡司", "ja": "Vorkath", "ko": "Vorkath", "es": "Vorkath" },
@@ -109,6 +116,10 @@
     "events": [{ "on": "hpBelow", "value": 50, "do": [{ "say": "battle.event.boss_rage" }, { "stat": "interval", "mul": 0.8 }, { "anim": "special" }] }]
   },
   "vorkath_king": {
+    "title": "battle.boss_title.vorkath_king", "entrance": "walk",
+    "music": { "start": "music.boss_final", "low": "music.boss_final_low", "lowAt": 0.5 },
+    "material": "ghost", "voice": "demon",
+    "place": "shadow",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "final",
     "name": {
@@ -133,29 +144,13 @@
     "gold": 653,
     "atk_interval_ms": 3000,
     "mp": { "max": 150, "start": 75, "regen": 7, "specialCost": 50 },
-    "moves": [{ "id": "strike", "chance": 30 }, { "id": "heavy", "chance": 10 }, { "id": "jabs", "chance": 10 }, { "id": "spell", "chance": 10 }, { "id": "guard", "chance": 10 }, { "id": "boss_near", "chance": 10 }, { "id": "boss_line", "chance": 10 }, { "id": "boss_fan", "chance": 10 }],
+    "moves": [{ "id": "strike", "chance": 30 }, { "id": "heavy", "chance": 10 }, { "id": "jabs", "chance": 10 }, { "id": "spell", "chance": 10 }, { "id": "guard", "chance": 10 }, { "id": "boss_near", "chance": 10 }, { "id": "boss_line", "chance": 10 }, { "id": "vorkath_decree", "chance": 10 }],
     "break": 16,
-    "events": [
-      {
-        "on": "hpBelow",
-        "value": 50,
-        "do": [
-          {
-            "say": "battle.event.boss_rage"
-          },
-          {
-            "stat": "interval",
-            "mul": 0.8
-          },
-          {
-            "anim": "special"
-          }
-        ]
-      }
-    ],
+    "events": [{ "on": "hpBelow", "value": 50, "do": [{ "stat": "interval", "mul": 0.8 }, { "phase": { "title": "battle.phase.vorkath_king", "learn": [{ "id": "vorkath_cataclysm", "chance": 35 }], "glow": [1, 0.2, 0.25], "moon": 0.45, "fx": "phase_heat" } }] }],
     "_boss": "chapter 7's F33 boss (docs/gameplay/23 §4): Vorkath, who sealed the Star; not \"boss\": true (that ends the old story)"
   },
   "mossling": {
+    "material": "wood", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "苔蘚球", "en": "Mossling" },
     "sprite": "m_mossling.png",
@@ -170,6 +165,7 @@
     "draft": true
   },
   "loot_runner": {
+    "material": "metal", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "搬寶小鬼", "en": "Loot Runner" },
     "sprite": "m_sprout_imp.png",
@@ -184,6 +180,7 @@
     "_what": "carries a treasure box round the floor and runs from the player (monster_behaviors.json runAway, docs/gameplay/31); weak, but it gives a lot when caught"
   },
   "treasure_imp": {
+    "material": "wood", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "寶箱小妖", "en": "Treasure Imp" },
     "sprite": "m_sprout_imp.png",
@@ -198,6 +195,7 @@
     "_what": "the treasure monster of the quest m_treasure_imp (docs/gameplay/34 §8): runs about the whole of F12 (monster_behaviors.json treasureRun, the F02 loot runner's start); a rich drop, and the quest's gold"
   },
   "sprout_imp": {
+    "material": "wood", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "芽苗小鬼", "en": "Sprout Imp" },
     "sprite": "m_sprout_imp.png",
@@ -212,6 +210,7 @@
     "draft": true
   },
   "thorn_boar": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "荊棘野豬", "en": "Thorn Boar" },
     "sprite": "m_thorn_boar.png",
@@ -225,6 +224,7 @@
     "draft": true
   },
   "forest_wolf": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "森林狼", "en": "Forest Wolf" },
     "moves": ["strike", "triple_bite"],
@@ -239,6 +239,7 @@
     "draft": true
   },
   "horn_beetle": {
+    "material": "bone", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "角甲蟲", "en": "Horn Beetle" },
     "sprite": "m_horn_beetle.png",
@@ -252,6 +253,7 @@
     "draft": true
   },
   "toadstool": {
+    "material": "wood", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "毒蕈怪", "en": "Toadstool" },
     "sprite": "m_toadstool.png",
@@ -266,6 +268,7 @@
     "draft": true
   },
   "vine_snake": {
+    "material": "wood", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "藤蔓蛇", "en": "Vine Snake" },
     "sprite": "m_vine_snake.png",
@@ -280,6 +283,7 @@
     "draft": true
   },
   "bear_cub": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "暴躁小熊", "en": "Bear Cub" },
     "sprite": "m_bear_cub.png",
@@ -293,6 +297,7 @@
     "draft": true
   },
   "pixie": {
+    "material": "ghost", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "惡作劇妖精", "en": "Trickster Pixie" },
     "sprite": "m_pixie.png",
@@ -307,6 +312,7 @@
     "draft": true
   },
   "bandit": {
+    "material": "flesh", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "森林盜賊", "en": "Forest Bandit" },
     "sprite": "m_bandit.png",
@@ -320,6 +326,7 @@
     "draft": true
   },
   "red_bat": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "赤洞蝙蝠", "en": "Red Cave Bat" },
     "sprite": "m_red_bat.png",
@@ -333,6 +340,7 @@
     "draft": true
   },
   "rock_crab": {
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "岩殼蟹", "en": "Rock Crab" },
     "sprite": "m_rock_crab.png",
@@ -347,6 +355,7 @@
     "draft": true
   },
   "mole_miner": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "鼴鼠礦工", "en": "Mole Miner" },
     "sprite": "m_mole_miner.png",
@@ -360,6 +369,7 @@
     "draft": true
   },
   "crystal_spider": {
+    "material": "crystal", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "水晶蜘蛛", "en": "Crystal Spider" },
     "sprite": "m_crystal_spider.png",
@@ -373,6 +383,7 @@
     "draft": true
   },
   "cave_troll": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "洞穴巨魔", "en": "Cave Troll" },
     "sprite": "m_cave_troll.png",
@@ -386,6 +397,7 @@
     "draft": true
   },
   "gem_slime": {
+    "material": "jelly", "voice": "jelly",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "寶石史萊姆", "en": "Gem Slime" },
     "sprite": "m_gem_slime.png",
@@ -400,6 +412,7 @@
     "draft": true
   },
   "kobold": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "狗頭人斥候", "en": "Kobold Scout" },
     "sprite": "m_kobold.png",
@@ -413,6 +426,7 @@
     "draft": true
   },
   "stone_lizard": {
+    "material": "stone", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "石鱗蜥蜴", "en": "Stone Lizard" },
     "sprite": "m_stone_lizard.png",
@@ -427,6 +441,7 @@
     "draft": true
   },
   "glow_worm": {
+    "material": "flesh", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "螢光蠕蟲", "en": "Glow Worm" },
     "sprite": "m_glow_worm.png",
@@ -441,6 +456,7 @@
     "draft": true
   },
   "ore_golem": {
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "礦石魔像", "en": "Ore Golem" },
     "moves": ["strike", "heavy", "ground_pound"],
@@ -456,6 +472,7 @@
     "draft": true
   },
   "zombie": {
+    "material": "flesh", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "殭屍", "en": "Zombie" },
     "sprite": "m_zombie.png",
@@ -470,6 +487,7 @@
     "draft": true
   },
   "ghost_maiden": {
+    "material": "ghost", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "幽魂少女", "en": "Ghost Maiden" },
     "sprite": "m_ghost_maiden.png",
@@ -484,6 +502,7 @@
     "draft": true
   },
   "bone_archer": {
+    "material": "bone", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "骸骨弓手", "en": "Bone Archer" },
     "sprite": "m_bone_archer.png",
@@ -498,6 +517,7 @@
     "draft": true
   },
   "mummy": {
+    "material": "flesh", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "木乃伊", "en": "Mummy" },
     "sprite": "m_mummy.png",
@@ -512,6 +532,7 @@
     "draft": true
   },
   "vampire_bat": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "吸血蝙蝠", "en": "Vampire Bat" },
     "moves": ["strike", "frenzy"],
@@ -526,6 +547,7 @@
     "draft": true
   },
   "ghoul": {
+    "material": "flesh", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "食屍鬼", "en": "Ghoul" },
     "sprite": "m_ghoul.png",
@@ -540,6 +562,7 @@
     "draft": true
   },
   "lich": {
+    "material": "bone", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "巫妖學徒", "en": "Lich Apprentice" },
     "moves": ["strike", "spell", "doom_seal"],
@@ -555,6 +578,7 @@
     "draft": true
   },
   "skull_knight": {
+    "material": "metal", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "骷髏騎士", "en": "Skull Knight" },
     "sprite": "m_skull_knight.png",
@@ -569,6 +593,7 @@
     "draft": true
   },
   "banshee": {
+    "material": "ghost", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "報喪女妖", "en": "Banshee" },
     "sprite": "m_banshee.png",
@@ -583,6 +608,7 @@
     "draft": true
   },
   "grave_rat": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "墓穴巨鼠", "en": "Grave Rat" },
     "sprite": "m_grave_rat.png",
@@ -596,6 +622,7 @@
     "draft": true
   },
   "salamander": {
+    "material": "flesh", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "火蜥蜴", "en": "Fire Salamander" },
     "sprite": "m_salamander.png",
@@ -609,6 +636,7 @@
     "draft": true
   },
   "magma_slime": {
+    "material": "jelly", "voice": "jelly",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "熔岩史萊姆", "en": "Magma Slime" },
     "sprite": "m_magma_slime.png",
@@ -623,6 +651,7 @@
     "draft": true
   },
   "fire_imp": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "火焰小鬼", "en": "Fire Imp" },
     "sprite": "m_fire_imp.png",
@@ -637,6 +666,7 @@
     "draft": true
   },
   "ember_wolf": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "餘燼狼", "en": "Ember Wolf" },
     "sprite": "m_ember_wolf.png",
@@ -650,6 +680,7 @@
     "draft": true
   },
   "flame_spirit": {
+    "material": "ghost", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "火焰精靈", "en": "Flame Spirit" },
     "sprite": "m_flame_spirit.png",
@@ -663,6 +694,7 @@
     "draft": true
   },
   "lava_golem": {
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "熔岩魔像", "en": "Lava Golem" },
     "sprite": "m_lava_golem.png",
@@ -677,6 +709,7 @@
     "draft": true
   },
   "fire_drake": {
+    "material": "flesh", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "火焰飛龍", "en": "Fire Drake" },
     "sprite": "m_fire_drake.png",
@@ -690,6 +723,7 @@
     "draft": true
   },
   "ash_wraith": {
+    "material": "ghost", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "灰燼怨靈", "en": "Ash Wraith" },
     "sprite": "m_ash_wraith.png",
@@ -704,6 +738,7 @@
     "draft": true
   },
   "phoenix_chick": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "雛鳳凰", "en": "Phoenix Chick" },
     "sprite": "m_phoenix_chick.png",
@@ -718,6 +753,7 @@
     "draft": true
   },
   "cinder_beetle": {
+    "material": "bone", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "灰燼甲蟲", "en": "Cinder Beetle" },
     "sprite": "m_cinder_beetle.png",
@@ -731,6 +767,7 @@
     "draft": true
   },
   "ice_golem": {
+    "material": "crystal", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "冰魔像", "en": "Ice Golem" },
     "sprite": "m_ice_golem.png",
@@ -745,6 +782,7 @@
     "draft": true
   },
   "frost_wolf": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "霜狼", "en": "Frost Wolf" },
     "sprite": "m_frost_wolf.png",
@@ -759,6 +797,7 @@
     "draft": true
   },
   "yeti": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "雪怪", "en": "Yeti" },
     "sprite": "m_yeti.png",
@@ -773,6 +812,7 @@
     "draft": true
   },
   "ice_slime": {
+    "material": "jelly", "voice": "jelly",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "冰史萊姆", "en": "Ice Slime" },
     "sprite": "m_ice_slime.png",
@@ -787,6 +827,7 @@
     "draft": true
   },
   "frost_fairy": {
+    "material": "ghost", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 35}],
     "name": { "zh_TW": "霜之妖精", "en": "Frost Fairy" },
     "sprite": "m_frost_fairy.png",
@@ -801,6 +842,7 @@
     "draft": true
   },
   "penguin_knight": {
+    "material": "metal", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "企鵝騎士", "en": "Penguin Knight" },
     "sprite": "m_penguin_knight.png",
@@ -815,6 +857,7 @@
     "draft": true
   },
   "ice_wraith": {
+    "material": "ghost", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 35}],
     "name": { "zh_TW": "冰之怨靈", "en": "Ice Wraith" },
     "sprite": "m_ice_wraith.png",
@@ -829,6 +872,7 @@
     "draft": true
   },
   "mammoth": {
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "小長毛象", "en": "Mammoth Calf" },
     "sprite": "m_mammoth.png",
@@ -843,6 +887,7 @@
     "draft": true
   },
   "crystal_serpent": {
+    "material": "crystal", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "冰晶巨蛇", "en": "Crystal Serpent" },
     "sprite": "m_crystal_serpent.png",
@@ -857,6 +902,7 @@
     "draft": true
   },
   "blizzard_owl": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 35}],
     "name": { "zh_TW": "暴雪貓頭鷹", "en": "Blizzard Owl" },
     "sprite": "m_blizzard_owl.png",
@@ -871,6 +917,7 @@
     "draft": true
   },
   "dark_knight": {
+    "material": "metal", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "黑暗騎士", "en": "Dark Knight" },
     "sprite": "m_dark_knight.png",
@@ -885,6 +932,7 @@
     "draft": true
   },
   "gargoyle": {
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "石像鬼", "en": "Gargoyle" },
     "sprite": "m_gargoyle.png",
@@ -899,6 +947,7 @@
     "draft": true
   },
   "demon_guard": {
+    "material": "flesh", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "惡魔守衛", "en": "Demon Guard" },
     "sprite": "m_demon_guard.png",
@@ -913,6 +962,7 @@
     "draft": true
   },
   "shadow_assassin": {
+    "material": "flesh", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "暗影刺客", "en": "Shadow Assassin" },
     "sprite": "m_shadow_assassin.png",
@@ -927,6 +977,7 @@
     "draft": true
   },
   "chimera": {
+    "material": "flesh", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "奇美拉", "en": "Chimera" },
     "sprite": "m_chimera.png",
@@ -940,6 +991,7 @@
     "draft": true
   },
   "minotaur": {
+    "material": "bone", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "牛頭人", "en": "Minotaur" },
     "sprite": "m_minotaur.png",
@@ -953,6 +1005,7 @@
     "draft": true
   },
   "dark_mage": {
+    "material": "flesh", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 35}],
     "name": { "zh_TW": "黑暗法師", "en": "Dark Mage" },
     "sprite": "m_dark_mage.png",
@@ -967,6 +1020,7 @@
     "draft": true
   },
   "hellhound": {
+    "material": "flesh", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "地獄犬", "en": "Hellhound" },
     "sprite": "m_hellhound.png",
@@ -981,6 +1035,7 @@
     "draft": true
   },
   "armored_ogre": {
+    "material": "metal", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "鐵甲食人魔", "en": "Armored Ogre" },
     "sprite": "m_armored_ogre.png",
@@ -994,6 +1049,7 @@
     "draft": true
   },
   "demon_general": {
+    "material": "metal", "voice": "demon",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 20}, {"pose": "slam", "answer": "taps", "need": 4, "chance": 10}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 8}],
     "name": { "zh_TW": "惡魔將軍", "en": "Demon General" },
     "sprite": "m_demon_general.png",
@@ -1008,6 +1064,7 @@
     "draft": true
   },
   "sproutle": {
+    "material": "wood", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "芽球", "en": "Sproutle" },
     "sprite": "slime.png",
@@ -1023,6 +1080,7 @@
     "draft": true
   },
   "mossbun": {
+    "material": "wood", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "苔兔", "en": "Mossbun" },
     "sprite": "slime.png",
@@ -1039,6 +1097,8 @@
     "draft": true
   },
   "thicketoad": {
+    "entrance": "drop",
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "mini",
     "intro": true,
@@ -1060,6 +1120,7 @@
     "draft": true
   },
   "capling": {
+    "material": "wood", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "蘑菇仔", "en": "Capling", "zh_CN": "蘑菇仔", "ja": "キノコっこ", "ko": "버섯돌이", "es": "Setita" },
     "sprite": "m_capling.png",
@@ -1075,6 +1136,7 @@
     "_new": "F01's new monster, painted from monster_concepts shroom_2 (the owner, 2026-11-14)"
   },
   "buzzlet": {
+    "material": "flesh", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "嗡嗡蜂", "en": "Buzzlet", "zh_CN": "嗡嗡蜂", "ja": "ブンブンバチ", "ko": "붕붕벌", "es": "Zumbita" },
     "sprite": "m_buzzlet.png",
@@ -1090,6 +1152,7 @@
     "_new": "F02's new monster, painted from monster_concepts honey_2 (the owner, 2026-11-14)"
   },
   "tartling": {
+    "material": "jelly", "voice": "jelly",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "莓果塔塔", "en": "Tartling", "zh_CN": "莓果塔塔", "ja": "ベリータルト", "ko": "딸기 타르트", "es": "Tartita" },
     "sprite": "m_tartling.png",
@@ -1104,6 +1167,7 @@
     "_new": "F03's new monster, painted from monster_concepts sweet_2 (the owner, 2026-11-14)"
   },
   "bubbloon": {
+    "material": "jelly", "voice": "jelly",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "泡泡水母", "en": "Bubbloon", "zh_CN": "泡泡水母", "ja": "アワクラゲ", "ko": "방울 해파리", "es": "Burbujelly" },
     "sprite": "m_bubbloon.png",
@@ -1119,6 +1183,7 @@
     "_new": "F04's new monster, painted from monster_concepts tide_2 (the owner, 2026-11-14)"
   },
   "mittenpip": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "圍巾企鵝", "en": "Mittenpip", "zh_CN": "围巾企鹅", "ja": "マフラーペンギン", "ko": "목도리 펭귄", "es": "Pingüifanda" },
     "sprite": "m_mittenpip.png",
@@ -1133,6 +1198,7 @@
     "_new": "F05's new monster, painted from monster_concepts frost_2 (the owner, 2026-11-14)"
   },
   "bonekit": {
+    "material": "bone", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "骷髏貓", "en": "Bonekit", "zh_CN": "骷髅猫", "ja": "ホネネコ", "ko": "해골 고양이", "es": "Gatohueso" },
     "sprite": "m_bonekit.png",
@@ -1148,6 +1214,7 @@
     "_new": "F06's new monster, painted from monster_concepts ghost_2 (the owner, 2026-11-14)"
   },
   "geodillo": {
+    "material": "crystal", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}],
     "name": { "zh_TW": "晶甲犰狳", "en": "Geodillo", "zh_CN": "晶甲犰狳", "ja": "ジオディロ", "ko": "수정 아르마딜로", "es": "Geodillo" },
     "sprite": "m_geodillo.png",
@@ -1163,6 +1230,7 @@
     "_new": "F07's new monster, painted from monster_concepts stone_2 (the owner, 2026-11-14)"
   },
   "stormlet": {
+    "material": "jelly", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 45}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "chance": 25}, {"pose": "cast", "answer": "move", "waves": 2, "chance": 35}],
     "name": { "zh_TW": "雷雲羊", "en": "Stormlet", "zh_CN": "雷云羊", "ja": "カミナリヒツジ", "ko": "번개구름 양", "es": "Ovejatormenta" },
     "sprite": "m_stormlet.png",
@@ -1179,6 +1247,7 @@
     "_new": "F08's new monster, painted from monster_concepts storm_2 (the owner, 2026-11-14)"
   },
   "tomebat": {
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "tap"}],
     "name": { "zh_TW": "書頁蝙蝠", "en": "Tomebat", "zh_CN": "书页蝙蝠", "ja": "ショモツコウモリ", "ko": "책 박쥐", "es": "Murcilibro" },
     "sprite": "m_tomebat.png",
@@ -1195,6 +1264,7 @@
     "_new": "F09's new monster, painted from monster_concepts book_2 (the owner, 2026-11-14)"
   },
   "murkitten": {
+    "material": "ghost", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "tell": true}],
     "name": { "zh_TW": "夜影貓", "en": "Murkitten", "zh_CN": "夜影猫", "ja": "ヨカゲネコ", "ko": "밤그림자 고양이", "es": "Gatonoche" },
     "sprite": "m_murkitten.png",
@@ -1210,6 +1280,8 @@
     "_new": "F10's new monster, painted from monster_concepts night_2 (the owner, 2026-11-14)"
   },
   "hivebear": {
+    "entrance": "walk",
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "蜂巢熊", "en": "Hivebear", "zh_CN": "蜂巢熊", "ja": "ハイブベア", "ko": "벌집곰", "es": "Osopanal" },
@@ -1233,6 +1305,8 @@
     "_boss": "F01's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "fungolem": {
+    "entrance": "rise",
+    "material": "wood", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "蕈菇巨像", "en": "Fungolem", "zh_CN": "蕈菇巨像", "ja": "キノコゴーレム", "ko": "버섯 골렘", "es": "Fungólem" },
@@ -1256,6 +1330,8 @@
     "_boss": "F02's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "cragtortle": {
+    "entrance": "walk",
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "晶岩龜", "en": "Cragtortle", "zh_CN": "晶岩龟", "ja": "クリスタルガメ", "ko": "수정바위거북", "es": "Tortucristal" },
@@ -1279,6 +1355,8 @@
     "_boss": "F03's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "buried_colossus": {
+    "entrance": "rise",
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "沉睡的巨像", "en": "The Sleeping Colossus", "zh_CN": "晶岩龟", "ja": "クリスタルガメ", "ko": "수정바위거북", "es": "Tortucristal" },
@@ -1302,6 +1380,8 @@
     "_boss": "chapter 4's boss, F20 (the story revamp, docs/gameplay/23 §4): a Buried One woken too early; a stronger Cragtortle"
   },
   "grimoox": {
+    "entrance": "walk",
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "魔典牛", "en": "Grimoox", "zh_CN": "魔典牛", "ja": "グリモックス", "ko": "마도서 황소", "es": "Grimobuey" },
@@ -1325,6 +1405,8 @@
     "_boss": "F04's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "grimoox_warden": {
+    "entrance": "walk",
+    "material": "bone", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "魔典守衛", "en": "Grimoire Warden", "zh_CN": "魔典牛", "ja": "グリモックス", "ko": "마도서 황소", "es": "Grimobuey" },
@@ -1348,6 +1430,8 @@
     "_boss": "chapter 3's boss, F15 (the story revamp, docs/gameplay/23 §4): a stronger Grimoox"
   },
   "gravewarden": {
+    "entrance": "rise",
+    "material": "bone", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "守墓骷髏騎士", "en": "Gravewarden", "zh_CN": "守墓骷髅骑士", "ja": "墓守の骸骨騎士", "ko": "묘지기 해골 기사", "es": "Guardatumbas" },
@@ -1371,6 +1455,12 @@
     "_boss": "F05's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "hollow_god": {
+    "title": "battle.boss_title.hollow_god", "entrance": "float",
+    "events": [{ "on": "hpBelow", "value": 66, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.hollow_god", "learn": [{ "id": "hollow_devour", "chance": 35 }], "glow": [0.6, 0.2, 1], "moon": 0.5, "fx": "phase_magic" } }] },
+               { "on": "hpBelow", "value": 30, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.hollow_god_last", "learn": [{ "id": "hollow_end", "chance": 35 }], "glow": [1, 0.15, 0.5], "moon": 0.25, "fx": "phase_heat" } }] }],
+    "music": { "start": "music.boss_hollow", "low": "music.boss_hollow_low", "lowAt": 0.5 },
+    "material": "ghost", "voice": "ghost",
+    "place": "shadow",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": {
@@ -1395,13 +1485,15 @@
     "break": 10,
     "atk_interval_ms": 2600,
     "mp": { "max": 150, "start": 90, "regen": 8, "specialCost": 50 },
-    "moves": [{ "id": "strike", "chance": 70 }, { "id": "boss_near", "chance": 10 }, { "id": "boss_line", "chance": 10 }, { "id": "boss_fan", "chance": 10 }],
+    "moves": [{ "id": "strike", "chance": 70 }, { "id": "boss_near", "chance": 10 }, { "id": "boss_line", "chance": 10 }, { "id": "hollow_silence", "chance": 10 }],
     "guardsStairs": true,
     "intro": true,
     "big": true,
     "_boss": "chapter 7's last boss, F35 (docs/gameplay/23 §4): the old god's shape at the Star; the Gravewarden's look for now"
   },
   "hearthound": {
+    "entrance": "walk",
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "爐火狐", "en": "Hearthound", "zh_CN": "炉火狐", "ja": "かまどギツネ", "ko": "화덕여우", "es": "Zorrohogar" },
@@ -1424,6 +1516,8 @@
     "_boss": "F06's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "sphinxie": {
+    "entrance": "float",
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "小斯芬克斯", "en": "Sphinxie", "zh_CN": "小斯芬克斯", "ja": "ちびスフィンクス", "ko": "꼬마 스핑크스", "es": "Esfingita" },
@@ -1447,6 +1541,8 @@
     "_boss": "F07's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "glacibear": {
+    "entrance": "walk",
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "冰晶熊", "en": "Glacibear", "zh_CN": "冰晶熊", "ja": "氷晶グマ", "ko": "빙정곰", "es": "Osoglacial" },
@@ -1470,6 +1566,8 @@
     "_boss": "F08's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "astrowl": {
+    "entrance": "float",
+    "material": "flesh", "voice": "beast",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "星辰梟法師", "en": "Astrowl", "zh_CN": "星辰枭法师", "ja": "星読みフクロウ", "ko": "별빛 부엉이 마법사", "es": "Astrobúho" },
@@ -1493,6 +1591,11 @@
     "_boss": "F09's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "sanctum_warden": {
+    "title": "battle.boss_title.sanctum_warden", "entrance": "float",
+    "events": [{ "on": "hpBelow", "value": 50, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.sanctum_warden", "learn": [{ "id": "sanctum_starfall", "chance": 35 }], "glow": [0.4, 0.75, 1], "moon": 0.2, "fx": "phase_magic" } }] }],
+    "music": { "start": "music.boss_chapter", "low": "music.boss_chapter_low", "lowAt": 0.5 },
+    "material": "metal", "voice": "machine",
+    "place": "crystal",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": {
@@ -1517,13 +1620,15 @@
     "break": 12,
     "atk_interval_ms": 2600,
     "mp": { "max": 150, "start": 75, "regen": 7, "specialCost": 50 },
-    "moves": [{ "id": "strike", "chance": 55 }, { "id": "heavy", "chance": 15 }, { "id": "boss_near", "chance": 10 }, { "id": "boss_line", "chance": 10 }, { "id": "boss_fan", "chance": 10 }],
+    "moves": [{ "id": "strike", "chance": 55 }, { "id": "heavy", "chance": 15 }, { "id": "boss_near", "chance": 10 }, { "id": "boss_line", "chance": 10 }, { "id": "sanctum_judgement", "chance": 10 }],
     "guardsStairs": true,
     "intro": true,
     "big": true,
     "_boss": "chapter 6's boss, F30 (the story revamp, docs/gameplay/23 §4): it guards the parents' cage; the Astrowl's look for now"
   },
   "chronoknight": {
+    "entrance": "drop",
+    "material": "metal", "voice": "machine",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "時計騎士", "en": "Chronoknight", "zh_CN": "时钟骑士", "ja": "クロノナイト", "ko": "시계 기사", "es": "Cronocaballero" },
@@ -1547,6 +1652,8 @@
     "_boss": "F10's boss, beside its up stairs (the owner, 2026-11-13)"
   },
   "grey_mask": {
+    "entrance": "walk",
+    "material": "flesh", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "灰面", "en": "Grey Mask", "zh_CN": "时钟骑士", "ja": "クロノナイト", "ko": "시계 기사", "es": "Cronocaballero" },
@@ -1569,6 +1676,11 @@
     "_boss": "chapter 5's boss, F25 (the story revamp, docs/gameplay/23 §4): the Collectors' captain, Bran; the Chronoknight's look for now"
   },
   "gearjaw": {
+    "title": "battle.boss_title.gearjaw", "entrance": "drop",
+    "events": [{ "on": "hpBelow", "value": 50, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.gearjaw", "learn": [{ "id": "gearjaw_overheat", "chance": 35 }], "glow": [1, 0.35, 0.08], "moon": 0.55, "fx": "phase_heat" } }] }],
+    "music": { "start": "music.boss_chapter", "low": "music.boss_chapter_low", "lowAt": 0.5 },
+    "material": "metal", "voice": "machine",
+    "place": "village",
     "attacks": [{"pose": "sweep_high", "answer": "dodge", "dodge": "down", "clip": "attack_slash", "chance": 35}, {"pose": "cast", "answer": "move", "waves": 3, "clip": "attack_bolt", "chance": 30}, {"pose": "slam", "answer": "guard", "noDodge": true, "clip": "attack_stomp", "chance": 35}],
     "bossTier": "stage",
     "name": {
@@ -1631,6 +1743,11 @@
     "_boss": "F05's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of gravewarden): a war machine (the owner's reference: a golden war robot): cleavers, bolt launchers, a stomp; its own special gearjaw_barrage and three attacks, each its own clip (attack_<style>_gearjaw, tools/art/make_monster_rig.py)"
   },
   "thornveil": {
+    "title": "battle.boss_title.thornveil", "entrance": "rise",
+    "events": [{ "on": "hpBelow", "value": 50, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.thornveil", "learn": [{ "id": "thornveil_cage", "chance": 35 }], "glow": [0.35, 1, 0.2], "moon": 0.6, "fx": "phase_thorns" } }] }],
+    "music": { "start": "music.boss_chapter", "low": "music.boss_chapter_low", "lowAt": 0.5 },
+    "material": "wood", "voice": "ghost",
+    "place": "forest",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_thrust", "chance": 35}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "clip": "attack_sweep", "chance": 35}, {"pose": "slam", "answer": "guard", "noDodge": true, "clip": "attack_chop", "chance": 30}],
     "bossTier": "stage",
     "name": {
@@ -1689,6 +1806,11 @@
     "_boss": "F10's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of chronoknight): a dark knight (the owner's reference: a caped knight with a polearm): a glaive thrust, a low sweep, an overhead chop; its own special thornveil_bramble and three attacks, each its own clip (attack_<style>_thornveil, tools/art/make_monster_rig.py)"
   },
   "hexwhisker": {
+    "title": "battle.boss_title.hexwhisker", "entrance": "float",
+    "events": [{ "on": "hpBelow", "value": 50, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.hexwhisker", "learn": [{ "id": "hexwhisker_mirror", "chance": 35 }], "glow": [0.75, 0.3, 1], "moon": 0.5, "fx": "phase_magic" } }] }],
+    "music": { "start": "music.boss_chapter", "low": "music.boss_chapter_low", "lowAt": 0.5 },
+    "material": "flesh", "voice": "ghost",
+    "place": "ruins",
     "attacks": [{"pose": "cast", "answer": "move", "waves": 4, "clip": "attack_cards", "chance": 35}, {"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_bonk", "chance": 35}, {"pose": "cast", "answer": "shape", "shape": "circle", "clip": "attack_hex", "chance": 30}],
     "bossTier": "stage",
     "name": {
@@ -1751,6 +1873,11 @@
     "_boss": "F15's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of grimoox_warden): a robed sorcerer (the owner's reference: a caped goblin sorcerer): thrown cards, a staff bonk, a hex to draw away; its own special hexwhisker_masque and three attacks, each its own clip (attack_<style>_hexwhisker, tools/art/make_monster_rig.py)"
   },
   "cragmaul": {
+    "title": "battle.boss_title.cragmaul", "entrance": "drop",
+    "events": [{ "on": "hpBelow", "value": 50, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.cragmaul", "learn": [{ "id": "cragmaul_rockfall", "chance": 35 }], "glow": [0.9, 0.6, 0.3], "moon": 0.55, "fx": "phase_rocks" } }] }],
+    "music": { "start": "music.boss_chapter", "low": "music.boss_chapter_low", "lowAt": 0.5 },
+    "material": "stone", "voice": "stone",
+    "place": "cave",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_punch", "chance": 35}, {"pose": "slam", "answer": "guard", "noDodge": true, "clip": "attack_smash", "chance": 35}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "clip": "attack_sweep", "chance": 30}],
     "bossTier": "stage",
     "name": {
@@ -1809,6 +1936,11 @@
     "_boss": "F20's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of buried_colossus): a horned brute (the owner's reference: a blue horned brawler): a punch, a two-fisted smash, a low sweep; its own special cragmaul_quake and three attacks, each its own clip (attack_<style>_cragmaul, tools/art/make_monster_rig.py)"
   },
   "hoardmaw": {
+    "title": "battle.boss_title.hoardmaw", "entrance": "rise",
+    "events": [{ "on": "hpBelow", "value": 50, "do": [{ "stat": "interval", "mul": 0.9 }, { "phase": { "title": "battle.phase.hoardmaw", "learn": [{ "id": "hoardmaw_goldrain", "chance": 35 }], "glow": [1, 0.75, 0.15], "moon": 0.6, "fx": "phase_gold" } }] }],
+    "music": { "start": "music.boss_chapter", "low": "music.boss_chapter_low", "lowAt": 0.5 },
+    "material": "wood", "voice": "demon",
+    "place": "ruins",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "clip": "attack_chomp", "chance": 35}, {"pose": "cast", "answer": "move", "waves": 4, "clip": "attack_coins", "chance": 30}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "clip": "attack_chain", "chance": 35}],
     "bossTier": "stage",
     "name": {
@@ -1866,6 +1998,8 @@
     "_boss": "F25's chapter boss (the owner, 2026-12-09: a boss every 5 floors, harder; in place of grey_mask): a treasure mimic (the owner's reference: a treasure-chest mimic): a chomp, a spray of coins, a chain swing; its own special hoardmaw_avalanche and three attacks, each its own clip (attack_<style>_hoardmaw, tools/art/make_monster_rig.py)"
   },
   "slime_king": {
+    "entrance": "drop",
+    "material": "jelly", "voice": "jelly",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "史萊姆王", "en": "The Slime King", "zh_CN": "史莱姆王", "ja": "スライムの王", "ko": "슬라임 왕", "es": "Rey Limo" },
@@ -1888,6 +2022,8 @@
     "_boss": "F07's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): chapter 1's finale (ch_01.json b_village_finale): the Slime King in chains (c4.slime_king); the Slime's look, big, for now"
   },
   "bat_matron": {
+    "entrance": "float",
+    "material": "flesh", "voice": "small",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "蝠群之母", "en": "The Bat Matron", "zh_CN": "蝠群之母", "ja": "コウモリの母", "ko": "박쥐 어미", "es": "Matriarca Murciélago" },
@@ -1910,6 +2046,8 @@
     "_boss": "F14's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): chapter 2's finale (ch_02.json b_forest_finale); the Vampire Bat's look for now"
   },
   "skeleton_scholar_boss": {
+    "entrance": "rise",
+    "material": "bone", "voice": "bug",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "骸骨學者", "en": "The Skeleton Scholar", "zh_CN": "骸骨学者", "ja": "骸骨の学者", "ko": "해골 학자", "es": "Erudito Esqueleto" },
@@ -1932,6 +2070,8 @@
     "_boss": "F28's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): chapter 4's finale (ch_04.json b_library_finale, story.ch04.desc): he guards a torn page; the Lich's look for now"
   },
   "wraith_choir": {
+    "entrance": "float",
+    "material": "ghost", "voice": "ghost",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "怨靈詩班", "en": "The Wraith Choir", "zh_CN": "怨灵诗班", "ja": "亡霊の聖歌隊", "ko": "망령 성가대", "es": "Coro de Espectros" },
@@ -1954,6 +2094,8 @@
     "_boss": "F35's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): the crypt's boss; the Banshee's look for now"
   },
   "twin_golem": {
+    "entrance": "drop",
+    "material": "stone", "voice": "stone",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "雙生巨像", "en": "The Twin Golem", "zh_CN": "双生巨像", "ja": "双子のゴーレム", "ko": "쌍둥이 골렘", "es": "Gólem Gemelo" },
@@ -1976,6 +2118,8 @@
     "_boss": "F42's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): two golems as one; the Ore Golem's look for now"
   },
   "traitor_captain": {
+    "entrance": "walk",
+    "material": "metal", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "叛徒隊長", "en": "The Traitor Captain", "zh_CN": "叛徒队长", "ja": "裏切りの隊長", "ko": "배신자 대장", "es": "Capitán Traidor" },
@@ -1998,6 +2142,8 @@
     "_boss": "F49's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): the barracks' boss; the Dark Knight's look for now"
   },
   "bell_warden": {
+    "entrance": "drop",
+    "material": "metal", "voice": "machine",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "鐘樓守衛", "en": "The Bell Warden", "zh_CN": "钟楼守卫", "ja": "鐘楼の番人", "ko": "종루 파수꾼", "es": "Guardián de la Campana" },
@@ -2020,6 +2166,8 @@
     "_boss": "F56's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): ch_08's boss (story.json, 第七次鐘聲); the Gargoyle's look for now"
   },
   "inner_qingxiao": {
+    "entrance": "walk",
+    "material": "ghost", "voice": "human",
     "attacks": [{"pose": "lunge", "answer": "dodge", "dodge": "right", "chance": 25}, {"pose": "sweep_low", "answer": "dodge", "dodge": "up", "chance": 15}, {"pose": "sweep_high", "answer": "dodge", "dodge": "down", "noGuard": true, "chance": 15}, {"pose": "slam", "answer": "guard", "noDodge": true, "chance": 15}, {"pose": "cast", "answer": "move", "waves": 3, "chance": 15}, {"pose": "slam", "answer": "taps", "need": 5, "chance": 8}, {"pose": "cast", "answer": "shape", "shape": "circle", "chance": 7}],
     "bossTier": "stage",
     "name": { "zh_TW": "心魔・青霄", "en": "Qingxiao, the Inner Demon", "zh_CN": "心魔・青霄", "ja": "心魔・青霄", "ko": "심마 청소", "es": "Qingxiao, el Demonio Interior" },
@@ -2042,6 +2190,7 @@
     "_boss": "F63's boss (Q198, 2026-12-14: a floor's boss with no entry; numbers by tools/balance/apply_dq3_curve.py, the DQ3 HD-2D boss curve): ch_09's boss (story.json, 她的託付; seal xinmo): the inner demon; the Ghost Maiden's look for now"
   },
   "masked_cutpurse": {
+    "material": "flesh", "voice": "human",
     "sprite": "m_hexwhisker.png",
     "look": "hexwhisker",
     "attacks": [
@@ -2126,6 +2275,7 @@
     "_unlocks": "sword: the store builds it with mat_stolen_steel (tools/make_weapon_unlocks.py)"
   },
   "dune_seer": {
+    "material": "flesh", "voice": "human",
     "sprite": "m_sphinxie.png",
     "look": "sphinxie",
     "attacks": [
@@ -2240,6 +2390,7 @@
     "_unlocks": "staff: the store builds it with mat_sunwood_core (tools/make_weapon_unlocks.py)"
   },
   "night_mirage": {
+    "material": "ghost", "voice": "ghost",
     "sprite": "m_chronoknight.png",
     "look": "chronoknight",
     "attacks": [
@@ -2354,6 +2505,7 @@
     "_unlocks": "memory_blade: the store builds it with mat_echo_crystal (tools/make_weapon_unlocks.py)"
   },
   "tithemaw": {
+    "material": "wood", "voice": "demon",
     "sprite": "m_hoardmaw.png",
     "look": "hoardmaw",
     "attacks": [
@@ -2425,6 +2577,7 @@
     "_unlocks": "long_bow: the store builds it with mat_tithe_sinew (tools/make_weapon_unlocks.py)"
   },
   "rustjaw_warden": {
+    "material": "metal", "voice": "machine",
     "sprite": "m_gearjaw.png",
     "look": "gearjaw",
     "attacks": [
@@ -2509,6 +2662,7 @@
     "_unlocks": "war_hammer: the store builds it with mat_warden_anvil (tools/make_weapon_unlocks.py)"
   },
   "usurper_maul": {
+    "material": "metal", "voice": "demon",
     "sprite": "m_cragmaul.png",
     "look": "cragmaul",
     "attacks": [

@@ -25,6 +25,10 @@
 void toms::cBattleSystem::f_SetUpAttackMoment(const nlohmann::json& l_jBattle) {
     m_oAttackMoment.f_LoadRules(l_jBattle.value(toms::field::g_pszAttackMoment, nlohmann::json::object()));
     f_SetUpCommands();   // (the command menu: battle_system_commands.cpp)
+    m_oPlaces.f_SetRows(l_jBattle.value(toms::field::g_pszStages3d, nlohmann::json::array()));
+    m_oMusic.f_SetRules(l_jBattle.value(toms::field::g_pszMusic, nlohmann::json::object()));
+    m_oBossShow.f_SetRules(l_jBattle.value(toms::field::g_pszFeelFx, nlohmann::json::object()).value(toms::field::g_pszBossIntro, nlohmann::json::object()));
+    m_oMaterials.f_SetRules(l_jBattle.value(toms::field::g_pszMaterials, nlohmann::json::object()), l_jBattle.value(toms::field::g_pszVoices, nlohmann::json::object()));
     m_oAttackMoment.f_SetOnEvent([this](const toms::sMomentEvent& l_oE) { f_OnAttackMomentEvent(l_oE); });
 }
 

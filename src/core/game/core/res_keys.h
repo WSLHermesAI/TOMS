@@ -65,8 +65,22 @@ inline constexpr const char g_pszFolderFloors[]         = "folder.floors";      
 inline constexpr const char g_pszFolderNpcs[]           = "folder.npcs";             // folder ../data/npcs
 inline constexpr const char g_pszFolderStages[]         = "folder.stages";           // folder ../data/stages
 inline constexpr const char g_pszFxBattle[]             = "fx.battle";               // particle fx/battle.particle
+inline constexpr const char g_pszMusicBattleCave[]      = "music.battle_cave";       // file music/battle_cave.ogg
+inline constexpr const char g_pszMusicBattleCrypt[]     = "music.battle_crypt";      // file music/battle_crypt.ogg
+inline constexpr const char g_pszMusicBattleCrystal[]   = "music.battle_crystal";    // file music/battle_crystal.ogg
+inline constexpr const char g_pszMusicBattleDesert[]    = "music.battle_desert";     // file music/battle_desert.ogg
+inline constexpr const char g_pszMusicBattleIce[]       = "music.battle_ice";        // file music/battle_ice.ogg
+inline constexpr const char g_pszMusicBattleLose[]      = "music.battle_lose";       // file music/battle_lose.ogg
 inline constexpr const char g_pszMusicBattleNormal[]    = "music.battle_normal";     // file music/battle_normal.ogg
+inline constexpr const char g_pszMusicBattleShadow[]    = "music.battle_shadow";     // file music/battle_shadow.ogg
+inline constexpr const char g_pszMusicBattleVillage[]   = "music.battle_village";    // file music/battle_village.ogg
+inline constexpr const char g_pszMusicBattleWin[]       = "music.battle_win";        // file music/battle_win.ogg
+inline constexpr const char g_pszMusicBossChapter[]     = "music.boss_chapter";      // file music/boss_chapter.ogg
+inline constexpr const char g_pszMusicBossChapterLow[]  = "music.boss_chapter_low";  // file music/boss_chapter_low.ogg
 inline constexpr const char g_pszMusicBossFinal[]       = "music.boss_final";        // file music/boss_final.ogg
+inline constexpr const char g_pszMusicBossFinalLow[]    = "music.boss_final_low";    // file music/boss_final_low.ogg
+inline constexpr const char g_pszMusicBossHollow[]      = "music.boss_hollow";       // file music/boss_hollow.ogg
+inline constexpr const char g_pszMusicBossHollowLow[]   = "music.boss_hollow_low";   // file music/boss_hollow_low.ogg
 inline constexpr const char g_pszMusicBossMini[]        = "music.boss_mini";         // file music/boss_mini.ogg
 inline constexpr const char g_pszMusicBossStage[]       = "music.boss_stage";        // file music/boss_stage.ogg
 inline constexpr const char g_pszMusicForestBattle[]    = "music.forest_battle";     // file music/forest_battle.ogg
@@ -86,11 +100,63 @@ inline constexpr const char g_pszSfxBowCharge[]         = "sfx.bow_charge";     
 inline constexpr const char g_pszSfxCloseUi[]           = "sfx.close_ui";            // file sfx/close_ui.ogg
 inline constexpr const char g_pszSfxComboReady[]        = "sfx.combo_ready";         // file sfx/combo_ready.ogg
 inline constexpr const char g_pszSfxConfirmClick[]      = "sfx.confirm_click";       // file sfx/confirm_click.ogg
+inline constexpr const char g_pszSfxCryBeast1[]         = "sfx.cry_beast_1";         // file sfx/cry_beast_1.ogg
+inline constexpr const char g_pszSfxCryBeast2[]         = "sfx.cry_beast_2";         // file sfx/cry_beast_2.ogg
+inline constexpr const char g_pszSfxCryBug1[]           = "sfx.cry_bug_1";           // file sfx/cry_bug_1.ogg
+inline constexpr const char g_pszSfxCryBug2[]           = "sfx.cry_bug_2";           // file sfx/cry_bug_2.ogg
+inline constexpr const char g_pszSfxCryDemon1[]         = "sfx.cry_demon_1";         // file sfx/cry_demon_1.ogg
+inline constexpr const char g_pszSfxCryDemon2[]         = "sfx.cry_demon_2";         // file sfx/cry_demon_2.ogg
+inline constexpr const char g_pszSfxCryGhost1[]         = "sfx.cry_ghost_1";         // file sfx/cry_ghost_1.ogg
+inline constexpr const char g_pszSfxCryGhost2[]         = "sfx.cry_ghost_2";         // file sfx/cry_ghost_2.ogg
+inline constexpr const char g_pszSfxCryHuman1[]         = "sfx.cry_human_1";         // file sfx/cry_human_1.ogg
+inline constexpr const char g_pszSfxCryHuman2[]         = "sfx.cry_human_2";         // file sfx/cry_human_2.ogg
+inline constexpr const char g_pszSfxCryJelly1[]         = "sfx.cry_jelly_1";         // file sfx/cry_jelly_1.ogg
+inline constexpr const char g_pszSfxCryJelly2[]         = "sfx.cry_jelly_2";         // file sfx/cry_jelly_2.ogg
+inline constexpr const char g_pszSfxCryMachine1[]       = "sfx.cry_machine_1";       // file sfx/cry_machine_1.ogg
+inline constexpr const char g_pszSfxCryMachine2[]       = "sfx.cry_machine_2";       // file sfx/cry_machine_2.ogg
+inline constexpr const char g_pszSfxCrySmall1[]         = "sfx.cry_small_1";         // file sfx/cry_small_1.ogg
+inline constexpr const char g_pszSfxCrySmall2[]         = "sfx.cry_small_2";         // file sfx/cry_small_2.ogg
+inline constexpr const char g_pszSfxCryStone1[]         = "sfx.cry_stone_1";         // file sfx/cry_stone_1.ogg
+inline constexpr const char g_pszSfxCryStone2[]         = "sfx.cry_stone_2";         // file sfx/cry_stone_2.ogg
 inline constexpr const char g_pszSfxDeny[]              = "sfx.deny";                // file sfx/deny.ogg
 inline constexpr const char g_pszSfxDialoguePopup[]     = "sfx.dialogue_popup";      // file sfx/dialogue_popup.ogg
+inline constexpr const char g_pszSfxDieBeast[]          = "sfx.die_beast";           // file sfx/die_beast.ogg
+inline constexpr const char g_pszSfxDieBug[]            = "sfx.die_bug";             // file sfx/die_bug.ogg
+inline constexpr const char g_pszSfxDieDemon[]          = "sfx.die_demon";           // file sfx/die_demon.ogg
+inline constexpr const char g_pszSfxDieGhost[]          = "sfx.die_ghost";           // file sfx/die_ghost.ogg
+inline constexpr const char g_pszSfxDieHuman[]          = "sfx.die_human";           // file sfx/die_human.ogg
+inline constexpr const char g_pszSfxDieJelly[]          = "sfx.die_jelly";           // file sfx/die_jelly.ogg
+inline constexpr const char g_pszSfxDieMachine[]        = "sfx.die_machine";         // file sfx/die_machine.ogg
+inline constexpr const char g_pszSfxDieSmall[]          = "sfx.die_small";           // file sfx/die_small.ogg
+inline constexpr const char g_pszSfxDieStone[]          = "sfx.die_stone";           // file sfx/die_stone.ogg
 inline constexpr const char g_pszSfxEnemyAttack[]       = "sfx.enemy_attack";        // file sfx/enemy_attack.ogg
 inline constexpr const char g_pszSfxExplosion[]         = "sfx.explosion";           // file sfx/explosion.ogg
 inline constexpr const char g_pszSfxGetItem[]           = "sfx.get_item";            // file sfx/get_item.ogg
+inline constexpr const char g_pszSfxHeartbeat[]         = "sfx.heartbeat";           // file sfx/heartbeat.ogg
+inline constexpr const char g_pszSfxHitBone1[]          = "sfx.hit_bone_1";          // file sfx/hit_bone_1.ogg
+inline constexpr const char g_pszSfxHitBone2[]          = "sfx.hit_bone_2";          // file sfx/hit_bone_2.ogg
+inline constexpr const char g_pszSfxHitBone3[]          = "sfx.hit_bone_3";          // file sfx/hit_bone_3.ogg
+inline constexpr const char g_pszSfxHitCrystal1[]       = "sfx.hit_crystal_1";       // file sfx/hit_crystal_1.ogg
+inline constexpr const char g_pszSfxHitCrystal2[]       = "sfx.hit_crystal_2";       // file sfx/hit_crystal_2.ogg
+inline constexpr const char g_pszSfxHitCrystal3[]       = "sfx.hit_crystal_3";       // file sfx/hit_crystal_3.ogg
+inline constexpr const char g_pszSfxHitFlesh1[]         = "sfx.hit_flesh_1";         // file sfx/hit_flesh_1.ogg
+inline constexpr const char g_pszSfxHitFlesh2[]         = "sfx.hit_flesh_2";         // file sfx/hit_flesh_2.ogg
+inline constexpr const char g_pszSfxHitFlesh3[]         = "sfx.hit_flesh_3";         // file sfx/hit_flesh_3.ogg
+inline constexpr const char g_pszSfxHitGhost1[]         = "sfx.hit_ghost_1";         // file sfx/hit_ghost_1.ogg
+inline constexpr const char g_pszSfxHitGhost2[]         = "sfx.hit_ghost_2";         // file sfx/hit_ghost_2.ogg
+inline constexpr const char g_pszSfxHitGhost3[]         = "sfx.hit_ghost_3";         // file sfx/hit_ghost_3.ogg
+inline constexpr const char g_pszSfxHitJelly1[]         = "sfx.hit_jelly_1";         // file sfx/hit_jelly_1.ogg
+inline constexpr const char g_pszSfxHitJelly2[]         = "sfx.hit_jelly_2";         // file sfx/hit_jelly_2.ogg
+inline constexpr const char g_pszSfxHitJelly3[]         = "sfx.hit_jelly_3";         // file sfx/hit_jelly_3.ogg
+inline constexpr const char g_pszSfxHitMetal1[]         = "sfx.hit_metal_1";         // file sfx/hit_metal_1.ogg
+inline constexpr const char g_pszSfxHitMetal2[]         = "sfx.hit_metal_2";         // file sfx/hit_metal_2.ogg
+inline constexpr const char g_pszSfxHitMetal3[]         = "sfx.hit_metal_3";         // file sfx/hit_metal_3.ogg
+inline constexpr const char g_pszSfxHitStone1[]         = "sfx.hit_stone_1";         // file sfx/hit_stone_1.ogg
+inline constexpr const char g_pszSfxHitStone2[]         = "sfx.hit_stone_2";         // file sfx/hit_stone_2.ogg
+inline constexpr const char g_pszSfxHitStone3[]         = "sfx.hit_stone_3";         // file sfx/hit_stone_3.ogg
+inline constexpr const char g_pszSfxHitWood1[]          = "sfx.hit_wood_1";          // file sfx/hit_wood_1.ogg
+inline constexpr const char g_pszSfxHitWood2[]          = "sfx.hit_wood_2";          // file sfx/hit_wood_2.ogg
+inline constexpr const char g_pszSfxHitWood3[]          = "sfx.hit_wood_3";          // file sfx/hit_wood_3.ogg
 inline constexpr const char g_pszSfxMagicCast[]         = "sfx.magic_cast";          // file sfx/magic_cast.ogg
 inline constexpr const char g_pszSfxMagicDarkCast[]     = "sfx.magic_dark_cast";     // file sfx/magic_dark_cast.ogg
 inline constexpr const char g_pszSfxMagicDarkHit[]      = "sfx.magic_dark_hit";      // file sfx/magic_dark_hit.ogg
@@ -105,6 +171,15 @@ inline constexpr const char g_pszSfxMonsterLaunch[]     = "sfx.monster_launch"; 
 inline constexpr const char g_pszSfxMonsterPower[]      = "sfx.monster_power";       // file sfx/monster_power.ogg
 inline constexpr const char g_pszSfxMonsterRoar[]       = "sfx.monster_roar";        // file sfx/monster_roar.ogg
 inline constexpr const char g_pszSfxPlayerAttack[]      = "sfx.player_attack";       // file sfx/player_attack.ogg
+inline constexpr const char g_pszSfxRoarBeast[]         = "sfx.roar_beast";          // file sfx/roar_beast.ogg
+inline constexpr const char g_pszSfxRoarBug[]           = "sfx.roar_bug";            // file sfx/roar_bug.ogg
+inline constexpr const char g_pszSfxRoarDemon[]         = "sfx.roar_demon";          // file sfx/roar_demon.ogg
+inline constexpr const char g_pszSfxRoarGhost[]         = "sfx.roar_ghost";          // file sfx/roar_ghost.ogg
+inline constexpr const char g_pszSfxRoarHuman[]         = "sfx.roar_human";          // file sfx/roar_human.ogg
+inline constexpr const char g_pszSfxRoarJelly[]         = "sfx.roar_jelly";          // file sfx/roar_jelly.ogg
+inline constexpr const char g_pszSfxRoarMachine[]       = "sfx.roar_machine";        // file sfx/roar_machine.ogg
+inline constexpr const char g_pszSfxRoarSmall[]         = "sfx.roar_small";          // file sfx/roar_small.ogg
+inline constexpr const char g_pszSfxRoarStone[]         = "sfx.roar_stone";          // file sfx/roar_stone.ogg
 inline constexpr const char g_pszSfxSwordSlash[]        = "sfx.sword_slash";         // file sfx/sword_slash.ogg
 inline constexpr const char g_pszSfxVoiceArgh[]         = "sfx.voice_argh";          // file sfx/voice_argh.ogg
 inline constexpr const char g_pszSfxVoiceAwMan[]        = "sfx.voice_aw_man";        // file sfx/voice_aw_man.ogg
@@ -191,8 +266,22 @@ inline constexpr const char* g_arrAll[] = {
     g_pszFolderNpcs,
     g_pszFolderStages,
     g_pszFxBattle,
+    g_pszMusicBattleCave,
+    g_pszMusicBattleCrypt,
+    g_pszMusicBattleCrystal,
+    g_pszMusicBattleDesert,
+    g_pszMusicBattleIce,
+    g_pszMusicBattleLose,
     g_pszMusicBattleNormal,
+    g_pszMusicBattleShadow,
+    g_pszMusicBattleVillage,
+    g_pszMusicBattleWin,
+    g_pszMusicBossChapter,
+    g_pszMusicBossChapterLow,
     g_pszMusicBossFinal,
+    g_pszMusicBossFinalLow,
+    g_pszMusicBossHollow,
+    g_pszMusicBossHollowLow,
     g_pszMusicBossMini,
     g_pszMusicBossStage,
     g_pszMusicForestBattle,
@@ -212,11 +301,63 @@ inline constexpr const char* g_arrAll[] = {
     g_pszSfxCloseUi,
     g_pszSfxComboReady,
     g_pszSfxConfirmClick,
+    g_pszSfxCryBeast1,
+    g_pszSfxCryBeast2,
+    g_pszSfxCryBug1,
+    g_pszSfxCryBug2,
+    g_pszSfxCryDemon1,
+    g_pszSfxCryDemon2,
+    g_pszSfxCryGhost1,
+    g_pszSfxCryGhost2,
+    g_pszSfxCryHuman1,
+    g_pszSfxCryHuman2,
+    g_pszSfxCryJelly1,
+    g_pszSfxCryJelly2,
+    g_pszSfxCryMachine1,
+    g_pszSfxCryMachine2,
+    g_pszSfxCrySmall1,
+    g_pszSfxCrySmall2,
+    g_pszSfxCryStone1,
+    g_pszSfxCryStone2,
     g_pszSfxDeny,
     g_pszSfxDialoguePopup,
+    g_pszSfxDieBeast,
+    g_pszSfxDieBug,
+    g_pszSfxDieDemon,
+    g_pszSfxDieGhost,
+    g_pszSfxDieHuman,
+    g_pszSfxDieJelly,
+    g_pszSfxDieMachine,
+    g_pszSfxDieSmall,
+    g_pszSfxDieStone,
     g_pszSfxEnemyAttack,
     g_pszSfxExplosion,
     g_pszSfxGetItem,
+    g_pszSfxHeartbeat,
+    g_pszSfxHitBone1,
+    g_pszSfxHitBone2,
+    g_pszSfxHitBone3,
+    g_pszSfxHitCrystal1,
+    g_pszSfxHitCrystal2,
+    g_pszSfxHitCrystal3,
+    g_pszSfxHitFlesh1,
+    g_pszSfxHitFlesh2,
+    g_pszSfxHitFlesh3,
+    g_pszSfxHitGhost1,
+    g_pszSfxHitGhost2,
+    g_pszSfxHitGhost3,
+    g_pszSfxHitJelly1,
+    g_pszSfxHitJelly2,
+    g_pszSfxHitJelly3,
+    g_pszSfxHitMetal1,
+    g_pszSfxHitMetal2,
+    g_pszSfxHitMetal3,
+    g_pszSfxHitStone1,
+    g_pszSfxHitStone2,
+    g_pszSfxHitStone3,
+    g_pszSfxHitWood1,
+    g_pszSfxHitWood2,
+    g_pszSfxHitWood3,
     g_pszSfxMagicCast,
     g_pszSfxMagicDarkCast,
     g_pszSfxMagicDarkHit,
@@ -231,6 +372,15 @@ inline constexpr const char* g_arrAll[] = {
     g_pszSfxMonsterPower,
     g_pszSfxMonsterRoar,
     g_pszSfxPlayerAttack,
+    g_pszSfxRoarBeast,
+    g_pszSfxRoarBug,
+    g_pszSfxRoarDemon,
+    g_pszSfxRoarGhost,
+    g_pszSfxRoarHuman,
+    g_pszSfxRoarJelly,
+    g_pszSfxRoarMachine,
+    g_pszSfxRoarSmall,
+    g_pszSfxRoarStone,
     g_pszSfxSwordSlash,
     g_pszSfxVoiceArgh,
     g_pszSfxVoiceAwMan,

@@ -1,0 +1,64 @@
+{
+  "_comment": "A boss's second phase (docs/gameplay/42 §7; boss_show.h), here a slime with one: it loses half its HP to the sword; when the hero's attack is over its short scene plays, once, and its new move is learnt.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "player": {
+    "attrs": {
+      "dex": 10
+    },
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "command": "attack",
+    "enemy": "slime",
+    "hp": 5,
+    "atk_interval_ms": 60000,
+    "play": "weapon",
+    "rules": {
+      "plays": {
+        "dexWayDeg": 100,
+        "dexWayMaxDeg": 180
+      }
+    },
+    "events": [
+      {
+        "on": "hpBelow",
+        "value": 70,
+        "do": [
+          {
+            "phase": {
+              "title": "battle.phase.gearjaw",
+              "ms": 400,
+              "learn": [
+                {
+                  "id": "gearjaw_overheat",
+                  "chance": 100
+                }
+              ],
+              "glow": [
+                1,
+                0.4,
+                0.1
+              ],
+              "moon": 0.5,
+              "fx": "phase_heat"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "test": {
+    "frames": 260,
+    "drags": "300:500:380:420:4@40,300:500:380:420:4@76"
+  },
+  "expect": {
+    "actors3d": true,
+    "battleEvents": {
+      "phase": 1
+    }
+  }
+}

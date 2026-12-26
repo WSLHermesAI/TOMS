@@ -6,9 +6,10 @@ body { z-index: 10; pointer-events: none; }     /* clicks go through to the map 
 #title-line { position: absolute; left: 16px; top: 12px; font-size: 25px; color: #ffffff; }
 #hp-bar  { position: absolute; left: 16px; top: 46px; width: 200px; height: 14px; background-color: #7b7b88; }
 #hp-fill { height: 100%; background-color: #f37b7b; }
-#hp-text { position: absolute; left: 226px; top: 40px; font-size: 21px; color: #ffffff; }
-#stats   { position: absolute; left: 16px; top: 64px; font-size: 21px; color: #ffffff; }
-#res     { position: absolute; left: 16px; top: 88px; font-size: 18px; color: #ffffff; }
+#hp-text { position: absolute; left: 226px; top: 40px; font-size: 21dp; color: #ffffff; }
+#lines   { position: absolute; left: 16px; top: 62px; }   /* one under the other at any text size, above the mini map (y 117) */
+#stats   { font-size: 21dp; color: #ffffff; }
+#res     { font-size: 18dp; color: #ffffff; }
 
 /* The one button (≡), top right: big enough for a thumb. The dot = something new inside. */
 .icon {
@@ -18,14 +19,14 @@ body { z-index: 10; pointer-events: none; }     /* clicks go through to the map 
 .icon:hover { background-color: #85858f; }
 #menu-btn { right: 10px; }
 .glyph { font-size: 40px; line-height: 58px; color: #ffffff; }
-.icon-label { position: absolute; left: -10px; right: -10px; top: 60px; font-size: 14px; color: #ffffff; }
+.icon-label { position: absolute; left: -10px; right: -10px; top: 60px; font-size: 17dp; color: #ffffff; }
 #news { position: absolute; right: -4px; top: -4px; width: 14px; height: 14px; border-radius: 7px;
         background-color: #ff6b5e; border: 2px #fff6c2; }
 
 /* Name plate over a boss / roaming monster: centred on its x, sitting on its y. */
 .banner {
     position: absolute; transform: translate(-50%, -100%);
-    padding: 1px 8px; font-size: 18px; color: #ffeec2;
+    padding: 1px 8px; font-size: 18dp; color: #ffeec2;
     background-color: #474155c7; border-radius: 3px; white-space: nowrap;
 }
 
@@ -35,10 +36,10 @@ body { z-index: 10; pointer-events: none; }     /* clicks go through to the map 
     background-color: #475168e0;
 }
 #chapter-title { position: absolute; left: 28px; top: 16px; font-size: 30px; color: #fff8d9; }
-#chapter-sub   { position: absolute; left: 28px; top: 64px; font-size: 21px; color: #e9eef9; }
+#chapter-sub   { position: absolute; left: 28px; top: 64px; font-size: 21dp; color: #e9eef9; }
 #chapter-rule  { position: absolute; left: 24px; right: 24px; bottom: 14px; height: 2px; background-color: #eddc9ee6; }
 
-#footer { position: absolute; left: 16px; right: 16px; top: 736px; font-size: 18px; color: #e6edff; white-space: nowrap; }
+#footer { position: absolute; left: 16px; right: 16px; top: 736px; font-size: 18dp; color: #e6edff; white-space: nowrap; }
 
 /* ---- portrait: the lines wrap clear of the menu button; the story line sits on the bottom edge ---- */
 @media (orientation: portrait) {

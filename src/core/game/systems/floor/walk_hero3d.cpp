@@ -40,7 +40,7 @@ void cWalkHero3D::f_Move(const sWalkHeroFrame& l_oF, float l_fMs) {
 }
 
 bool cWalkHero3D::f_Draw(cActorCast& l_oCast, cIRenderer* l_pRen, const sWalkHeroFrame& l_oF) {
-    const sActorDef* l_pDef = l_oCast.f_Hero(l_oF.m_strWeapon, true);
+    const sActorDef* l_pDef = l_oCast.f_Hero(l_oF.m_strWeapon, !l_oF.m_bNear);
     m_bOn = l_oCast.f_Ready(l_pDef);
     if (!m_bOn) { m_upActor.reset(); return false; }
     if (!m_upActor || m_strWeapon != l_oF.m_strWeapon) {

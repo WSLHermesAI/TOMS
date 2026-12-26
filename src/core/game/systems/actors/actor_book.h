@@ -17,7 +17,7 @@
 //       "attach": [ { "name", "model", "clips", "bone", "at", "turn", "scale" } ]
 //       "events": { clip: [ { "ms", "do": "fx" | "sound" | "nock" | "release", "name", "on", "at", "scale", "turn", "follow" } ] }
 //                                   (an effect named "@release": the one its weapon's level has, weapon_play.json "fx" "release")
-//       "shot": { "model", "on", "toward", "at", "scale", "flightMs", "arc", "trailFx", "trailEveryMs", "hitFx", "hitSound" } } }
+//       "shot": { "model", "on", "toward", "at", "scale", "flightMs", "speed", "flightMostMs", "arc", "stickMs", "trailFx", "trailEveryMs", "hitFx", "hitSound" } } }
 //
 // A place is "<bone>" of the model, "<attached name>" (its grip) or "<attached name>:<its bone>"; "at" moves it, in that bone's
 // directions, in heights of the fighter.
@@ -54,7 +54,10 @@ struct sActorShot {
     std::string m_strOn, m_strToward;     // its end is at the one place, and it points to the other
     glm::vec3 m_v3At{0.0f};
     float m_fScale = 1.0f;
-    int m_iFlightMs = 180;
+    int m_iFlightMs = 180;                // on its way; with a speed (metres a second) longer to a far target, up to the most
+    int m_iFlightMostMs = 0;
+    float m_fSpeed = 0.0f;
+    int m_iStickMs = 0;                   // it stays in the target this long
     float m_fArc = 0.0f;                  // metres above the straight way, in its middle
     std::string m_strTrailFx, m_strHitFx, m_strHitSound;
     int m_iTrailEveryMs = 30;
@@ -72,6 +75,7 @@ struct sActorDef {
     int m_iFadeMs = 0;
     int m_iSmooth = 0;                                             // "smooth": the body rounded at load, 0..2 (docs/engine/30)
     float m_fRim = 0.0f, m_fSoft = 0.0f;                           // "rim": light along the outline; "soft": softer light, 0..1
+    float m_fShine = 0.0f;                                         // "shine": a bright window its glossy parts reflect (docs/gameplay/42 §5.1)
     std::vector<sActorAttach> m_vAttach;
     std::map<std::string, std::vector<sActorEvent>> m_mapEvents;   // each clip's, by time
     sActorShot m_oShot;

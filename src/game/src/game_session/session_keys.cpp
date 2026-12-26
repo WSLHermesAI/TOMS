@@ -174,7 +174,7 @@ void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK)
 // the turns. (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
 void cGameSession::f_KeysWalk(const sInputState& l_oIn) {
     cGame& l_oG = *m_upGame;
-    enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT };
+    enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT, eCAMERA };
     auto l_fnHeld = [&](int l_iA) {
         for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
         return false;

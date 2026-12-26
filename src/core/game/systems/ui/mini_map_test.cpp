@@ -53,8 +53,27 @@ int main() {
     l_oMap.f_SetRange(3);
     std::vector<sQuad> l_vQ;
     l_oMap.f_Build(l_oF, l_vQ);
-    CHECK(l_oMap.f_Marks() == 2, "two question marks (the seen monster, the runner): got " + std::to_string(l_oMap.f_Marks()));
+    CHECK(l_oMap.f_Marks() == 2, "two things seen (the seen monster, the runner): got " + std::to_string(l_oMap.f_Marks()));
     CHECK(!l_vQ.empty(), "something to draw");
+    CHECK(l_oMap.f_UnseenMarks() == 1 && l_oMap.f_StairMarks() == 0, "the item still in the fog: there, but not counted as seen");
+    l_oF.m_bShowUnseen = false;   // (a maze)
+    l_oMap.f_Build(l_oF, l_vQ);
+    CHECK(l_oMap.f_Marks() == 2 && l_oMap.f_UnseenMarks() == 0, "a floor that keeps its secrets: only what is seen");
+    l_oF.m_bShowUnseen = true;
+    // the stairs (docs/gameplay/45): on the map, or at its edge when they lie out of its range; a way with no tile is none
+    toms::sStairLink l_oUp, l_oDown, l_oNone;
+    l_oUp.m_iX = 4; l_oUp.m_iY = 2; l_oUp.m_bUp = true;
+    l_oDown.m_iX = 6; l_oDown.m_iY = 2; l_oDown.m_bUp = false;
+    l_oNone.m_iX = -1;
+    l_oSt.m_vStairs = {l_oUp, l_oDown, l_oNone};
+    int l_iAsked = 0;
+    l_oF.m_fnStairLocked = [&](int l_iS) { l_iAsked++; return l_iS == 1; };
+    l_oMap.f_SetRange(2);
+    l_oMap.f_Build(l_oF, l_vQ);
+    CHECK(l_oMap.f_StairMarks() == 2 && l_iAsked == 2, "two stairs, one of them out of the range: got " + std::to_string(l_oMap.f_StairMarks()));
+    l_oSt.m_vStairs.clear();
+    l_oMap.f_SetRange(3);
+    l_oMap.f_Build(l_oF, l_vQ);
     CHECK(l_oMap.f_QuestMarks() == 0, "no quest: no \"!\"");
     // a taken "defeat" quest names the unseen item's tile entity: it shows (a "!") although not seen (docs/gameplay/34 §8)
     l_oF.m_fnQuestTarget = [](int l_iE) { return l_iE == 1; };

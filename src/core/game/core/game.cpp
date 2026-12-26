@@ -129,6 +129,7 @@ void cGame::f_Update(int l_iDtMs) {
     if (!m_oPreviews.m_strPreviewMeshSprite.empty()) m_oPreviews.m_dPreviewMeshMs += l_iDtMs;   // --mesh-test: the wave's clock
     const int l_iBattleDt = m_oBattleSys.f_BattleFrame(l_iDtMs);   // the battle's time: 0 in a hit stop, slower in slow motion (docs/gameplay/15)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBattleRig); m_oBattleSys.f_UpdateBattleRig(l_iBattleDt); }   // the bow and the player's character on the battle screen (battleRigState)
+    m_oBattleSys.f_StepBlows(l_iBattleDt);   // his blade or arrow is there: the hit shows (before the monster's clip, which starts with it)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateMonsterRig); m_oBattleSys.f_UpdateMonsterRig(m_oBattleSys.f_CellIntroOn() ? l_iDtMs : l_iBattleDt); }  // the monster (alone in the first danger's moment): idle, attack, hurt, die (monster_battle.anim)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBattleFx); m_oBattleSys.f_UpdateBattleFx(l_iDtMs); }    // the weapon's particles (battle.particle)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBackdrop); m_oBattleSys.f_UpdateBattleBackdrop(l_iDtMs); }   // the battle's background keeps moving through a hit stop

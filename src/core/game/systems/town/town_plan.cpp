@@ -78,6 +78,22 @@ bool cTownPlan::f_Load(const nlohmann::json& l_jFile, int l_iPeople) {
     return f_Loaded();
 }
 
+nlohmann::json cTownPlan::f_Terrain(const nlohmann::json& l_jFile, int l_iPeople) const {
+    nlohmann::json l_jT = l_jFile.value(field::g_pszTerrain, nlohmann::json::object());
+    nlohmann::json l_jRoads = nlohmann::json::array(), l_jBlocks = nlohmann::json::array(), l_jRound = nlohmann::json::array();
+    const nlohmann::json l_jGround = l_jFile.value(field::g_pszGround, nlohmann::json::array());
+    for (const nlohmann::json& l_jG : l_jGround) if (f_Stands(l_jG, l_iPeople)) l_jRoads.push_back(l_jG);
+    for (const sTownPlot& l_oP : m_vPlots) {
+        const glm::vec2 l_v2A = l_oP.m_v2At - l_oP.m_v2Block * 0.5f, l_v2B = l_oP.m_v2At + l_oP.m_v2Block * 0.5f;
+        if (l_oP.m_v2Block.x > 0.0f) l_jBlocks.push_back({l_v2A.x, l_v2A.y, l_v2B.x, l_v2B.y});
+    }
+    for (const glm::vec3& l_v3R : m_vRound) l_jRound.push_back({l_v3R.x, l_v3R.y, l_v3R.z});
+    l_jT[field::g_pszGround] = std::move(l_jRoads);
+    l_jT[field::g_pszBlocks] = std::move(l_jBlocks);
+    l_jT[field::g_pszRound] = std::move(l_jRound);
+    return l_jT;
+}
+
 bool cTownPlan::f_IsRoad(const glm::vec2& l_v2At) const {
     for (const glm::vec4& l_v4R : m_vRoads) if (l_v2At.x >= l_v4R.x && l_v2At.y >= l_v4R.y && l_v2At.x <= l_v4R.z && l_v2At.y <= l_v4R.w) return true;
     return false;

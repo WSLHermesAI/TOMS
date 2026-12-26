@@ -5,7 +5,13 @@
 #pragma once
 
 #include "battle_commands.h"   // toms::cBattleCommands: the command menu
+#include "battle_materials.h"   // toms::cBattleMaterials: what a monster is made of, its voice
+#include "boss_show.h"         // toms::cBossShow: how a boss arrives, its second phase
+#include "battle_music.h"       // toms::cBattleMusic: the track for the place, the boss and how far the fight is
+#include "battle_places.h"      // toms::cBattlePlaces: where the fight takes place
 #include "battle_shots.h"
+#include "blow_queue.h"         // toms::cBlowQueue: a hit shows as it touches
+#include "hero_blow.h"
 #include "hero_approach.h"      // toms::cBattleShots: the camera behind the hero while he shoots
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 #include "damage_formula.h"   // the hit pipeline (docs/gameplay/32 §9.4)
@@ -141,6 +147,11 @@ public:
     // it poses, its particles and its sting, a banner slides in and its name types in letter by letter.
     // f_StartBossIntro arms it; f_BeginBossIntro plays it once the first frame is on screen and startDelayMs (0.3 s) passed.
     void f_StartBossIntro(int l_iFoe);
+    toms::sEntrancePose f_EntranceNow(int l_iFoe) const;                        // (these: battle_system_boss.cpp, boss_show.h)
+    void f_StepEntrance(int l_iFoe, int l_iLeftBefore);
+    void f_StartGroundFx(const std::string& l_strFx, int l_iFoe);
+    bool f_StepBossPhase();
+    void f_SkipBossIntro();
     void f_BeginBossIntro(int l_iFoe);
     void f_StartCellIntro(int l_iFoe);
     void f_BattleMoveToCell(int l_iCell);
@@ -200,6 +211,7 @@ public:
     // an auto-play run's saved state (run_states.h): the dice of the fights and how many fights were rolled
     uint32_t f_RollSeed() const;
     uint32_t f_RollFights() const;
+    toms::cBossShow& f_BossShow() { return m_oBossShow; }
     void f_SetRollFights(uint32_t l_uN);
     std::mt19937& f_DamageRng();
     // Nothing shown (a replay's jump, an offscreen auto-play run; docs/gameplay/34 §6.7): what only draws is not kept up (the
@@ -284,7 +296,17 @@ public:
     void f_StandActor(int l_iWho, toms::cActor3D& l_oA) const;
     void f_DrawActor(int l_iWho);
     void f_OnActorCue(int l_iWho, const toms::sActorCue& l_oC);
-    int f_HeroHitDelayMs(const std::string& l_strClip) const;
+    // The hero's blow and its contact (docs/gameplay/42 §6.1; battle_system_blow.cpp)
+    nlohmann::json f_BlowRules() const;                      // battle.json "blow"
+    int f_ContactMs() const;                                 // the clip he has just started touches the monster after this
+    void f_StartBlow(const toms::sHeroBlow& l_oB, int l_iMs);
+    void f_StepBlows(int l_iDtMs);
+    void f_LandBlow(const toms::sHeroBlow& l_oB);
+    void f_PlayHitFx(const std::string& l_strFx, int l_iFoe, float l_fScale = 1.0f, float l_fDeg = 0.0f);
+    void f_RecoilFoe(int l_iFoe, const std::string& l_strStyle, float l_fCutDeg);
+    glm::vec3 f_TouchPoint(int l_iFoe) const;
+    int f_FoeHpShown(int l_iFoe) const;                      // its HP as the player has seen it: a blow on its way is not in it
+    bool f_BlowsOnTime(int l_iWant) const;                   // so many landed, each with its arrow (a test asks)
     void f_HeroClipStarted();
     void f_PlayReleaseFx(const std::string& l_strFx);
     void f_StepBeatActor();
@@ -396,6 +418,16 @@ public:
     void f_UpdateBattleBackdrop(int l_iDtMs);
     bool f_DrawBattleBackdrop();
     void f_LoadPaintedBackdrop();
+    // the fight's 3D place and its music (docs/gameplay/42 §4, §9; battle_system_scene.cpp)
+    const nlohmann::json* f_FightPlace() const;
+    void f_StepBattleMusic(int l_iDtMs);
+    std::string f_FoeWord(int l_iFoe, const char* l_pszField) const;            // a word of its enemies.json record ("material", "voice")
+    void f_PlayFoeVoice(int l_iFoe, const std::string& l_strWhat);              // "hurt", "die", "roar" (battle.json "voices"; bound to it)
+    void f_HitMaterial(int l_iFoe, const std::string& l_strStyle);              // what it is made of answers the blow
+    int f_FoeContactMs(int l_iFoe, const toms::sMoveDef& l_oMove) const;        // how long until its attack reaches the hero
+    bool f_FoeStrikes(int l_iFoe) const;
+    std::string f_FoeAttackKind(int l_iFoe, const toms::sMoveDef& l_oMove) const;
+    void f_PlayResultMusic(bool l_bWon);
     void f_LoadBattleFxFile();
     const toms::sWeaponFx* f_BattleWeaponFx(bool l_bTop = false) const;
     void f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs = 0);
@@ -431,7 +463,7 @@ public:
                           const std::string& l_strImpactSound);
     void f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches);
     bool f_FoeIsBig(int l_iFoe) const;
-    void f_HitSpray(int l_iFoe, const toms::sTouchHit& l_oH);
+    void f_HitSpray(const toms::sTouchHit& l_oH, toms::sHeroBlow& l_oB);
     void f_WandCues();
     void f_BowGather(int l_iDtMs);
     glm::vec2 f_FighterCentre(int l_iWho) const;
@@ -446,6 +478,7 @@ public:
     int f_FoeMoveMp(int l_iFoe, const std::string& l_strMove) const;
     void f_InitFoeMp(sBattleFoe& l_oF) const;
     void f_StartAttackPause(bool l_bHero);
+    void f_ShowDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle);   // the number and the monster's flinch, now
     void f_PopDamage(int l_iDmg, int l_iWho, const std::string& l_strStyle, int l_iDelayMs = -1);   // -1: battle.json's hit_number_delay_ms
     const toms::sTutorialStep* f_TutorialStepNow() const;
     void f_TutorialGoTo(int l_iStep);
@@ -489,7 +522,12 @@ private:
 
     toms::cBattleCommands m_oCommands;
     toms::cBattleShots m_oShots;
+    toms::cBattlePlaces m_oPlaces;
+    toms::cBattleMusic m_oMusic;
+    toms::cBattleMaterials m_oMaterials;
+    toms::cBossShow m_oBossShow;
     toms::cHeroApproach m_oApproach;
+    toms::cBlowQueue m_oBlows;                // the hero's blows on their way
     toms::sCommandChoice m_oWaiting;          // chosen, waiting for the camera (m_bWaiting)
     bool m_bWaiting = false, m_bCommandStarts = false;
     toms::cDamageFormula m_oDamage;           // its rules: battle.json "damageFormula", read as each fight starts

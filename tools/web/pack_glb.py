@@ -32,6 +32,7 @@ import pictures  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, 'web_parts.json')
+ROOT = os.path.dirname(os.path.dirname(HERE))
 MAGIC = b'TOMSG1'
 COMPONENTS = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 WIDTH = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
@@ -177,6 +178,8 @@ def main(argv=None):
 
     def one(rel):
         src, base = os.path.join(a.src, rel), os.path.join(a.out, rel[:-4])
+        if rel in cfg.get('instead', {}):   # a lighter model made for the web
+            src = os.path.join(ROOT, cfg['instead'][rel])
         note = base + '.made'
         done = json.load(open(note)) if os.path.isfile(note) and os.path.getmtime(note) >= max(os.path.getmtime(src), rules) else None
         if done is None or (astc.texturec and not done['astc']):

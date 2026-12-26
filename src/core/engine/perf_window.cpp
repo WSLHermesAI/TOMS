@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include "imgui_scale.h"
+
 #include <imgui.h>
 
 namespace toms::perf {
@@ -34,7 +36,7 @@ void cPerfWindow::f_Draw(cProfiler& l_oP) {
     ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
     // the window's size follows its text size when that changes (Ctrl + / Ctrl -); in between, drag it to any size
     if (m_fWindowScale != m_fFontScale) {
-        ImGui::SetNextWindowSize(ImVec2(560.0f * m_fFontScale, 640.0f * m_fFontScale), m_fWindowScale > 0.0f ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(imgui_scale::f_WindowSize(560.0f * m_fFontScale, 640.0f * m_fFontScale), m_fWindowScale > 0.0f ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
         m_fWindowScale = m_fFontScale;
     }
     bool l_bOpen = true;   // its ✕: a phone closes it there (or in Settings)
@@ -57,7 +59,7 @@ void cPerfWindow::f_Draw(cProfiler& l_oP) {
     constexpr int l_iSlow = cProfiler::m_iSlowFps;
     char l_pszLine[96];
     std::snprintf(l_pszLine, sizeof l_pszLine, "%.0f ms = %d fps", 1000.0 / l_iSlow, l_iSlow);
-    ImGui::PlotLines("frame ms", l_arrGraph, l_iN, 0, l_pszLine, 0.0f, 2000.0f / l_iSlow, ImVec2(0, 70 * m_fFontScale));
+    ImGui::PlotLines("frame ms", l_arrGraph, l_iN, 0, l_pszLine, 0.0f, 2000.0f / l_iSlow, ImVec2(0, 70 * m_fFontScale * imgui_scale::f_Screen()));
     bool l_bAuto = l_oP.f_AutoDump();
     std::snprintf(l_pszLine, sizeof l_pszLine, "dump when under %d fps for 1 s (then %.0f s quiet)", l_iSlow, cProfiler::m_dCooldownS);
     if (ImGui::Checkbox(l_pszLine, &l_bAuto)) l_oP.f_SetAutoDump(l_bAuto);

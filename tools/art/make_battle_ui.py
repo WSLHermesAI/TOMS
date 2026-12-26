@@ -5,6 +5,7 @@
     assets/media/ui/battle/cell_here.png                      the gold marker on the hero's cell
     assets/media/ui/battle/btn_guard.png, btn_attack.png      the thumbs' frames (the inside stays clear: the state's colour shows)
     assets/media/ui/battle/icon_guard.png, icon_attack.png    their icons
+    assets/media/ui/battle/pick_arrow.png                     the arrow over the monster he will attack
 
     python tools/art/make_battle_ui.py
 """
@@ -129,6 +130,26 @@ def icon_attack():
     img.resize((s // SS, s // SS), Image.LANCZOS).save(OUT / 'icon_attack.png')
 
 
+def pick_arrow():
+    """Points down at the monster's head: gold, a dark rim so it reads on any background."""
+    w, h = 56 * SS, 52 * SS
+    shape = [(20, 4), (36, 4), (36, 22), (51, 22), (28, 48), (5, 22), (20, 22)]
+    points = [(x * SS, y * SS) for x, y in shape]
+    img = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.line(points + points[:2], fill=(58, 30, 0, 255), width=7 * SS, joint='curve')
+    d.polygon(points, fill=(58, 30, 0, 255))
+    inside = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(inside).polygon(points, fill=255)
+    shade = Image.new('RGBA', (w, h))
+    s = ImageDraw.Draw(shade)
+    for y in range(h):   # light at the top, deep gold at the tip
+        k = y / h
+        s.line((0, y, w, y), fill=(255, int(244 - 84 * k), int(170 - 140 * k), 255))
+    img.paste(shade, (0, 0), inside)
+    img.resize((w // SS, h // SS), Image.LANCZOS).save(OUT / 'pick_arrow.png')
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cell('cell_normal.png', (40, 200, 240), (170, 240, 255), (8, 44, 62, 190), (70, 190, 230))
@@ -138,6 +159,7 @@ def main():
     button('btn_attack.png', (255, 120, 40), (255, 205, 130))
     icon_guard()
     icon_attack()
+    pick_arrow()
     print('written:', ', '.join(sorted(p.name for p in OUT.glob('*.png'))))
 
 

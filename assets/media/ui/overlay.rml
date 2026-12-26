@@ -10,7 +10,7 @@
     <div id="notifications">
         <div data-for="n : overlay.notifications"><div class="note">{{n}}</div></div>
     </div>
-    <div id="toast-row" data-if="overlay.toast"><span id="toast">{{overlay.toast_text}}</span></div>
+    <div id="toast-row" data-if="overlay.toast"><span id="toast" data-class-good="overlay.toast_good">{{overlay.toast_text}}</span></div>
     <!-- The web's downloads (docs/engine/26 §4.2): a floor or battle waiting for its files. "讀取資料中…請稍候", then
          "下載 12 個檔案（3.4 MB）", the file now, MB done with the percent and a bar; a failed file: Retry / Back to the title
          (act('dl_retry') / act('dl_back') -> Game::f_FileGateEvent). The only part of this page that takes clicks. -->

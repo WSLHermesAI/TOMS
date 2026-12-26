@@ -42,6 +42,8 @@ public:
     const glm::vec2& f_Size() const { return m_v2Size; }
     glm::vec2 f_Middle() const { return m_v2From + m_v2Size * 0.5f; }
     const std::vector<sTownArea>& f_Areas() const { return m_vAreas; }
+    // The stage's ground (src/game/src/ground_mesh.h): the file's "terrain" with the roads and what stands of now
+    nlohmann::json f_Terrain(const nlohmann::json& l_jFile, int l_iPeople) const;
     bool f_IsRoad(const glm::vec2& l_v2At) const;
     const glm::vec2& f_Start() const { return m_v2Start; }
     const std::vector<sTownPlot>& f_Plots() const { return m_vPlots; }

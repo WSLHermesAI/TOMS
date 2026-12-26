@@ -49,7 +49,7 @@
 setting file and if player change it create a player current setting not make hard code in the game」），所以之後
 `stage3d.json` 的改變，玩家沒改過的數值都會套用；全部是預設值時它是空的。選了非預設的鏡頭位置時，只保存與該位置不同的數值。
 鏡頭的數值只來自 `stage3d.json`（`toms::cGameplayDebug::f_CameraOfPlace`；缺少的會記錄在 log）。**Font size**（x0.75–x4；擁有者：「手機上字太小看不清楚」）
-調整 ImGui 視窗的文字大小：視窗跟著變大、保持在畫面內，比畫面高時可捲動。效能檢查不保留（F4）。情境不論存了什麼都從 `stage3d.json` 的數值開始；情境的 `"gameplayDebug"` 代表已存的設定
+調整 ImGui 視窗的文字大小（另外會隨螢幕大小放大，2026-12-26，[12](12_UI_LAYOUT.md) §4.3）：視窗跟著變大、保持在畫面內，比畫面高時可捲動。效能檢查不保留（F4）。情境不論存了什麼都從 `stage3d.json` 的數值開始；情境的 `"gameplayDebug"` 代表已存的設定
 （`scenario.walk_saved_debug`）。
 
 - **選單 > 系統 > 除錯：遊戲** 在遊戲畫面上開啟一個視窗（ImGui；選單會關閉，讓開關的效果立刻看得到）。其中的 **View** 清單：
@@ -105,14 +105,14 @@ setting file and if player change it create a player current setting not make ha
   再按一次就恢復。和範圍一樣立刻寫入 `settings.json`（`"miniMap"` 的 `"on"`）。關閉時，點原本小地圖的位置會讓英雄走過去。
   `scenario.walk_minimap_toggle`（`"miniMapOn": false`）。
 - **只顯示迷霧中看過的格子**（[28](28_STAGE_FOG.md)）：牆是淺石色、地面暗色，其餘暗色（沒有迷霧時全部顯示）。門是鑰匙顏色的橫條；
-  樓梯是金色往上的三角形或藍色往下的三角形。
-- **所有怪物、物品、人物與事件都是問號**（大型怪物：在牠中間的格子）：只知道那裡有東西，不知道是什麼。門和格子一起畫。
+  樓梯是階梯加箭頭的圖示，金色往上、藍色往下（[45](45_CAMERA_LEVELS.md) §3）。
+- **怪物、物品、人物與事件都有各自的圖示**（2026-12-26 起，之前是問號），還在霧中的較暗：見 [45](45_CAMERA_LEVELS.md) §3。門和格子一起畫。
 - `stage3d.json` 的 `"miniMap"`：`on`、`radius`、`size`（邊長，設計像素：200）、`x`、`y`（左上角：16、120）、`alpha`（0.85）。
   由 `toms::cMiniMap`（`systems/ui/mini_map.h`，獨立的物件；docs/project/12 §8）在樓層精靈之後畫出；顏色是線性值，和精靈的混色方式一致。
   網頁與 Android 在 gamma 空間混色，所以在那裡由繪圖器轉換每個純色方塊的顏色（`f_SolidForScreen`，`color_space.h`；2026-12-23）：
   在這之前，網頁上的小地圖幾乎是黑的。同一天：站在 3D 場景中的精靈（怪物、物品、戰鬥角色）在網頁上顏色偏淡，因為被轉換了兩次；
   `fs_mesh.sc` 現在先把圖集解碼（`u_uvRotation.y`），和桌面版一致。
-- `scenario.walk_minimap`：F01 第一人稱，轉向並走三步後；`"miniMapMarks": [3, 3]`，畫出的問號數。`scenario.walk_minimap_zoom`：按 + 兩次、− 一次：`"miniMapRadius": 6`，英雄仍在原地。
+- `scenario.walk_minimap`：F01 第一人稱，轉向並走三步後；`"miniMapMarks": [2, 2]`，畫出的已看過東西數。`scenario.walk_minimap_zoom`：按 + 兩次、− 一次：`"miniMapRadius": 6`，英雄仍在原地。
 
 - **走過的格子是綠色**（擁有者 2026-12-02：「小地圖把走過的格子標成綠色，讓玩家知道該往哪走」）：英雄站過的每一格，每層各自記錄
   （`Game::m_mapWalked`，每格 `f_MarkWalked`），存在存檔中（`"walked"`，和迷霧相同的文字格式），新遊戲或轉生時清除。顏色：

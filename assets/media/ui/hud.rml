@@ -13,8 +13,10 @@
     <div id="title-line">{{hud.title_line}}</div>
     <div id="hp-bar"><div id="hp-fill" data-style-width="hud.hp_pct + '%'"></div></div>
     <div id="hp-text">{{hud.hp_text}}</div>
-    <div id="stats">{{hud.stats_line}}</div>
-    <div id="res">{{hud.res_line}}</div>
+    <div id="lines">
+        <div id="stats">{{hud.stats_line}}</div>
+        <div id="res">{{hud.res_line}}</div>
+    </div>
 
     <!-- The walking scene's one button: the player menu (Status, Equipment, Items, Events, System). -->
     <div id="menu-btn" class="icon click" data-event-click="act('hud_menu')">

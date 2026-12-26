@@ -22,7 +22,7 @@ Built the same day, on Windows.
   the fight as with any monster.
 - **It calms down.** Once the hero is more than 7 steps away, and it has run for at least 1.5 s, it stops running. Its
   area is then round the place where it stopped (`newHome`).
-- **The mini map shows it.** It is a question mark like every monster. Its behaviour has `"miniMap": "always"`, so its
+- **The mini map shows it.** It has two crossed swords like every monster. Its behaviour has `"miniMap": "always"`, so its
   mark shows in the mini map's range even on tiles the hero has not seen yet. That is the hint to go after it.
 - **Its treasure.** It is weak (HP 30) and its drops are generous: an attack gem and a red potion (chance 1.0), star dust
   (0.5), and 40 gold.
@@ -57,7 +57,7 @@ numbers (for example a faster `"runAwayQuick"`).
 | `tiredAfterMs` | 5000 | after running this long without a stop it rests; 0: it never tires |
 | `restMs` | 1400 | how long it rests (it stands still: the moment to catch it) |
 | `newHome` | true | after running, its area is round where it stopped; false: it walks back to its old area |
-| `miniMap` | `"always"` | `"always"`: its question mark shows in the mini map's range even unseen; `"seen"`: as any monster |
+| `miniMap` | `"always"` | `"always"`: its mark shows bright in the mini map's range even unseen; `"seen"`: as any monster |
 | `carry` | `"chest"` | `"chest"`: a treasure box over its head, drawn in flat colours; `""`: nothing |
 | `hop` | 0.12 | how high it bounces at each step, in tiles |
 

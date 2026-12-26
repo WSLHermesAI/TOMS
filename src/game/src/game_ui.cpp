@@ -237,17 +237,21 @@ void cGameUi::f_Sync() {
         l_oH.DirtyVariable(toms::ui::g_pszOverlay);   // the toasts and notices: over every screen
         m_bDirtiedOnce = true;
     }
+    // Settings > Graphics > Text size makes the rows taller: the selected one is scrolled to again.
+    std::string l_strTextScale;
+    for (const sDoc& l_oD : m_vDocs)
+        if (l_oD.m_pDoc && l_oD.m_pDoc->GetContext()) { l_strTextScale = "|" + std::to_string(l_oD.m_pDoc->GetContext()->GetDensityIndependentPixelRatio()); break; }
     {   // which entry the player menu has selected: a change (keyboard or click) scrolls it into view
         std::string l_strKey = std::to_string(m_oState.m_oPlayer.m_iTab) + "|";
         auto l_fnAt = [&](const auto& l_oV) { for (size_t l_nI = 0; l_nI < l_oV.size(); l_nI++) if (l_oV[l_nI].m_bSelected) return (int)l_nI; return -1; };
         l_strKey += std::to_string(l_fnAt(m_oState.m_oPlayer.m_vCells)) + "|" + std::to_string(l_fnAt(m_oState.m_oPlayer.m_vEvRows)) + "|" +
-               std::to_string(l_fnAt(m_oState.m_oPlayer.m_vAttrs)) + "|" + std::to_string(l_fnAt(m_oState.m_oMenu.m_vRows));
+               std::to_string(l_fnAt(m_oState.m_oPlayer.m_vAttrs)) + "|" + std::to_string(l_fnAt(m_oState.m_oMenu.m_vRows)) + l_strTextScale;
         if (l_strKey != m_strPlayerSelKey) { m_strPlayerSelKey = l_strKey; m_iScrollFrames = 2; }
     }
     {   // the title's selected row: its Settings list scrolls (Graphics made it longer than the screen, docs/engine/27)
         int l_iSel = -1;
         for (size_t l_nI = 0; l_nI < m_oState.m_oTitle.m_vRows.size(); l_nI++) if (m_oState.m_oTitle.m_vRows[l_nI].m_bSelected) l_iSel = (int)l_nI;
-        const std::string l_strKey = std::to_string(m_oState.m_oTitle.m_iPage) + "|" + std::to_string(l_iSel);
+        const std::string l_strKey = std::to_string(m_oState.m_oTitle.m_iPage) + "|" + std::to_string(l_iSel) + l_strTextScale;
         if (l_strKey != m_strTitleSelKey) { m_strTitleSelKey = l_strKey; m_iTitleScrollFrames = 2; }
     }
     for (size_t l_nI = 0; l_nI < m_vDocs.size(); l_nI++) {

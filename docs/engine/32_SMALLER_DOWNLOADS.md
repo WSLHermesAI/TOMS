@@ -142,5 +142,5 @@ So ASTC now saves little download, because WebP improved with the qualities. Its
 
 - In the list the web build writes (`web_files.json`), the named files are the high ones; `"variants"` names the copies: `small.webp`, `small.astc`, `high.astc`.
 
-**Tests:** `tools.file_plan` (packing, the choice of ASTC, the copies), `unit.gltf_model_test` (two packed models against their sources), `unit.downloads_test` (changing the quality back and forth),
+**Tests:** `tools.file_plan` (packing, the choice of ASTC, the copies), `unit.gltf_model_test` (two packed models against their sources; a model whose picture is kept under another name, 2026-12-26: the small download's ground was white), `unit.downloads_test` (changing the quality back and forth),
 `unit.title_screen_test`, and the stream tests `first_quality`, `format_switch`, `title_format`, `format_hidden`, `astc_battle`, `small_battle`. Not tried on a real phone yet.

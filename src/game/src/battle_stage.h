@@ -6,7 +6,7 @@
 //   "ground": "<file>"            a model drawn first, receiving shadows, casting none
 //   "shadow": "<file>"            the soft disc put under each fighter (Game::f_Battle3DShadows)
 //   "props":  [ { "model": "<file>", "node": "<a root node: only it is drawn>", "at": [x, y, z],
-//                 "turn": degrees about +Y, "scale": 1 }, ... ]
+//                 "turn": degrees about +Y, "scale": 1 }, ... ]   ("castShadows": false for flat ground: it only receives them)
 //   "light":  { "dir": [x, y, z], "color": [r, g, b], "intensity": 2, "ambient": 0.4 }, "exposure": 1
 //   "camera", "marks", "heights": read by the game (Game::f_Battle3DCamera / f_Battle3DMark)
 // Files are relative to the asset folder (assets/media); a model several props use is read once.
@@ -21,6 +21,7 @@
 #include "gltf_environment.h"
 #include "gltf_model.h"
 #include "gltf_renderer.h"
+#include "grass_field.h"
 #include "floor_mesh.h"      // WallPiece: the walking floor's instanced walls
 
 #include <json.hpp>
@@ -64,6 +65,10 @@ public:
         uint32_t m_uTargetW = 0, m_uTargetH = 0;
         bool m_bSimpleLight = false, m_bShadows = true;
         int m_iEdgeSamples = 0;         // Settings > Graphics > Smooth edges
+        bool m_bContactShade = true, m_bSunAreas = true;   // Settings > Graphics > Contact shading, Sun shadows (sharp)
+        bool m_bHdr = true, m_bHaze = true;   // Settings > Graphics > Film light, Distant haze: for a stage whose row has "finish", "haze"
+        float m_fGrass = 1.0f;          // Grass: 1 all of a stage's meadow .. 0 none
+        int m_iGlow = 2;                // Glow: 2 full, 1 half, 0 none
         // The walking floor's fog (docs/gameplay/28_STAGE_FOG.md; the battle has none): clear around m_v2Center (x, z),
         // gone into m_v3Color by m_fFade metres; the seen map (one byte a tile, w x h) uploaded when its version changes.
         struct sFog {
@@ -111,10 +116,13 @@ private:
         std::shared_ptr<sModel> m_spModel;
         std::shared_ptr<gltf::cPose> m_spPose;   // a "node" prop: its own pose, only that node shown
         glm::mat4 m_mat4Place{1.0f};
+        bool m_bCastShadows = true;
+        float m_fEyeClear = 0.0f;   // not drawn while the eye is this near (a lamp post before the camera)
         bool m_bNoFog = false, m_bAfloat = false;   // the sea and what is on it: seen through the fog; it goes up and down
         std::vector<std::vector<glm::mat4>> m_vPlaces;   // a scattered kit: each node's places, all of them (f_ClearOfEye)
     };
     struct sFlow { std::shared_ptr<sModel> m_spModel; size_t m_nMaterial = 0; glm::vec2 m_v2Speed{0.0f}; };   // a liquid: its picture moves
+    struct sMeadow { std::shared_ptr<sModel> m_spKit; cGrassField m_oField; };   // a "terrain" prop's
     // What the worker thread makes (no GPU): everything but the uploads.
     struct sLoaded {
         std::string m_strRowKey, m_strError;
@@ -122,6 +130,7 @@ private:
         std::shared_ptr<sModel> m_spGround, m_spShadow;
         std::vector<sProp> m_vProps;
         std::vector<sFlow> m_vFlows;
+        std::shared_ptr<sMeadow> m_spMeadow;
         float m_fSpriteGlow = 0.6f;
         bool m_bSky = false, m_bSkyCached = false;
         gltf::sEnvironment m_oEnv;
@@ -134,13 +143,16 @@ private:
     };
     static std::shared_ptr<sLoaded> f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir);
     static bool f_LoadSpecialProp(const nlohmann::json& l_jP, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP);   // a scattered kit, the sea
+    static bool f_LoadTerrain(const nlohmann::json& l_jT, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP);   // the blended ground, its meadow
     static std::shared_ptr<sModel> f_ModelOf(const std::string& l_strGlb, const std::string& l_strDir, std::string& l_strError);
     static void f_AddFlow(const std::shared_ptr<sModel>& l_spM, const sLiquid& l_oL, std::vector<sFlow>& l_vFlows);
+    void f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick);
     void f_MoveLiquids(float l_fDtSeconds);
     void f_ClearOfEye(sProp& l_oP);   // a small thing right before the camera is not drawn (first person, over a wall)
     bool f_Upload(sLoaded& l_oL, std::string& l_strError);
 
     std::vector<sFlow> m_vFlows;
+    std::shared_ptr<sMeadow> m_spMeadow;
     float m_fFlowTime = 0.0f;                   // seconds this stage has been drawn
     cGltfRenderer m_oRenderer;
     bool m_bInit = false, m_bReady = false;

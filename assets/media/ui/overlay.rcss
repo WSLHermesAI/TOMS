@@ -4,14 +4,15 @@ body { z-index: 90; pointer-events: none; }
 #notifications { position: absolute; right: 16px; top: 132px; width: 300px; }   /* below the HUD buttons */
 .note {
     margin-bottom: 8px; padding: 8px 12px;
-    font-size: 17px; color: #e6ffca; background-color: #61685ae6; border-radius: 4px;
+    font-size: 17dp; color: #e6ffca; background-color: #61685ae6; border-radius: 4px;
 }
 
 #toast-row { position: absolute; left: 0; right: 0; top: 608px; text-align: center; }
 #toast {
     display: inline-block; min-width: 236px; padding: 12px 24px;
-    font-size: 21px; color: #ffe6e6; background-color: #a85a5af2; border-radius: 6px;
+    font-size: 21dp; color: #ffe6e6; background-color: #a85a5af2; border-radius: 6px;
 }
+#toast.good { color: #efffe6; background-color: #3f7d55f2; }   /* an item used: the new numbers */
 
 /* the web's download box (docs/engine/26 §4.2): over a dark screen, in the middle */
 #load { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #0b0d14; pointer-events: auto; }
@@ -20,11 +21,11 @@ body { z-index: 90; pointer-events: none; }
     background-color: #2b3042f2; border-radius: 8px; text-align: center;
 }
 #load-title { font-size: 26px; color: #fff6c2; }
-#load-file  { margin-top: 14px; font-size: 18px; color: #cad0e1; }
+#load-file  { margin-top: 14px; font-size: 18dp; color: #cad0e1; }
 #load-bar   { margin-top: 16px; height: 14px; background-color: #151824; border-radius: 7px; }
 #load-fill  { height: 14px; background-color: #7fd0ff; border-radius: 7px; }
-#load-bytes { margin-top: 10px; font-size: 18px; color: #ffffff; }
-#load-error { margin-top: 18px; font-size: 18px; color: #ffb3b3; }
+#load-bytes { margin-top: 10px; font-size: 18dp; color: #ffffff; }
+#load-error { margin-top: 18px; font-size: 18dp; color: #ffb3b3; }
 #load-buttons { margin-top: 18px; }
 .load-btn { display: inline-block; margin: 0 10px; min-width: 160px; }
 
