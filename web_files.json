@@ -237,12 +237,12 @@
    "md5": "1648f138305c0ce63abfcf46ce555498"
   },
   "actors3d/boss_vorkath.glb": {
-   "bytes": 463268,
-   "md5": "26e81bd29b407018d157f7197958af09"
+   "bytes": 465724,
+   "md5": "2d54de028c98d38f7a4eb5ec1b19fe84"
   },
   "actors3d/boss_vorkath.small.glb": {
-   "bytes": 362622,
-   "md5": "2116ff9a637ea24c2dbee442769b2581"
+   "bytes": 365083,
+   "md5": "7949835ad7c6da5f2c82e14d9c897998"
   },
   "actors3d/boss_wraith_choir.glb": {
    "bytes": 449632,
@@ -252,6 +252,22 @@
    "bytes": 354156,
    "md5": "5c38519114fd90e79f7bed5c603936b2"
   },
+  "actors3d/folk_archer_scout.glb": {
+   "bytes": 235147,
+   "md5": "db7a260d2309a19862b34f773302d9e8"
+  },
+  "actors3d/folk_archer_scout.small.glb": {
+   "bytes": 169758,
+   "md5": "6135afc66acf387ddbae1e77a76cc4c5"
+  },
+  "actors3d/folk_baker.glb": {
+   "bytes": 211671,
+   "md5": "0dea6f7c7eb982b7711d79f84b60b266"
+  },
+  "actors3d/folk_baker.small.glb": {
+   "bytes": 160018,
+   "md5": "8424ce2ec59981acfafacb69a2c2559c"
+  },
   "actors3d/folk_blacksmith.glb": {
    "bytes": 212266,
    "md5": "435e69b9d559197f6d8cab255847bb42"
@@ -260,9 +276,121 @@
    "bytes": 149341,
    "md5": "d3fbd3cb76de3f2849f5e1f9ed090244"
   },
+  "actors3d/folk_bran.glb": {
+   "bytes": 169239,
+   "md5": "127741c7d6666de8318f4ed0283996d8"
+  },
+  "actors3d/folk_bran.small.glb": {
+   "bytes": 131078,
+   "md5": "32dc6ecc12fa36b112318ced821faa9c"
+  },
+  "actors3d/folk_cartographer.glb": {
+   "bytes": 246631,
+   "md5": "02ec87ef517a9f12cf77648e29aace77"
+  },
+  "actors3d/folk_cartographer.small.glb": {
+   "bytes": 179337,
+   "md5": "06769642fd95883318241071547c65cd"
+  },
+  "actors3d/folk_chest_peddler.glb": {
+   "bytes": 259944,
+   "md5": "aa26b893fb3032a157c667e15c3ae8e9"
+  },
+  "actors3d/folk_chest_peddler.small.glb": {
+   "bytes": 187014,
+   "md5": "65145320acd971a99bde3341cef3ffa7"
+  },
+  "actors3d/folk_children.glb": {
+   "bytes": 308462,
+   "md5": "fff65cb20cce5feea1d38fc469cc7fb3"
+  },
+  "actors3d/folk_children.small.glb": {
+   "bytes": 218695,
+   "md5": "fb85ef4fe78a878cd21c4f3e9b52fd03"
+  },
   "actors3d/folk_clips.glb": {
    "bytes": 49174,
    "md5": "5d470412f6cc4861c9586d023aba5a7e"
+  },
+  "actors3d/folk_dwarf.glb": {
+   "bytes": 266018,
+   "md5": "415e92ab27fbe3f94cdc31aa78710486"
+  },
+  "actors3d/folk_dwarf.small.glb": {
+   "bytes": 193122,
+   "md5": "6b64de3bae0a9339521399bc0c445b38"
+  },
+  "actors3d/folk_farmer.glb": {
+   "bytes": 202428,
+   "md5": "eb87a28ef1587302140359eb0a6896d7"
+  },
+  "actors3d/folk_farmer.small.glb": {
+   "bytes": 150366,
+   "md5": "e9c35f1b2bfab8e132c53dcb2692f15b"
+  },
+  "actors3d/folk_farmer_wife.glb": {
+   "bytes": 211230,
+   "md5": "d334bfd6581deced7c5fe94d1dba8446"
+  },
+  "actors3d/folk_farmer_wife.small.glb": {
+   "bytes": 156948,
+   "md5": "6d2b2bd1b984623e7f322cd9e971a294"
+  },
+  "actors3d/folk_fisherman.glb": {
+   "bytes": 199100,
+   "md5": "8db11ed924c0d31e76bfc08c078164f4"
+  },
+  "actors3d/folk_fisherman.small.glb": {
+   "bytes": 149175,
+   "md5": "faee0acde98d74f5e9cbbd861376ca6a"
+  },
+  "actors3d/folk_healer.glb": {
+   "bytes": 274722,
+   "md5": "1d7c90b09eb85ab407c710e35be11434"
+  },
+  "actors3d/folk_healer.small.glb": {
+   "bytes": 197542,
+   "md5": "f8e144978840d1d837ed5d01ea459eed"
+  },
+  "actors3d/folk_innkeeper.glb": {
+   "bytes": 215722,
+   "md5": "3ea6b79435dd8fbc09d792e6dc7411eb"
+  },
+  "actors3d/folk_innkeeper.small.glb": {
+   "bytes": 161964,
+   "md5": "fe854815dadd50c868256bad7998d184"
+  },
+  "actors3d/folk_miller.glb": {
+   "bytes": 200357,
+   "md5": "7e3a2898ebae233d41a86f5b7007216a"
+  },
+  "actors3d/folk_miller.small.glb": {
+   "bytes": 150831,
+   "md5": "90051af33ac30a5a4952411688d3b9f7"
+  },
+  "actors3d/folk_mira.glb": {
+   "bytes": 208029,
+   "md5": "d5616e59b8e38f2f2b4cde5daa20849d"
+  },
+  "actors3d/folk_mira.small.glb": {
+   "bytes": 135192,
+   "md5": "c54fccdf1738574cfae67d7bf4abbf83"
+  },
+  "actors3d/folk_scholar.glb": {
+   "bytes": 230589,
+   "md5": "054766e410b0dcc46bb854ee0f15bd8a"
+  },
+  "actors3d/folk_scholar.small.glb": {
+   "bytes": 172126,
+   "md5": "ae834cdbc2806d8c3072a6ff98f866c1"
+  },
+  "actors3d/folk_tailor.glb": {
+   "bytes": 177758,
+   "md5": "c74062dad84524b2cc9e2215eb860c84"
+  },
+  "actors3d/folk_tailor.small.glb": {
+   "bytes": 138316,
+   "md5": "54493e6ed10db11a8cd1cc47b8bafca3"
   },
   "actors3d/folk_village_boy.glb": {
    "bytes": 229068,
@@ -271,6 +399,30 @@
   "actors3d/folk_village_boy.small.glb": {
    "bytes": 152065,
    "md5": "5ee9a2330106659ab37d79a44cc7ddf5"
+  },
+  "actors3d/folk_villager.glb": {
+   "bytes": 208420,
+   "md5": "ac80fce9f79210d1c5db8cea2f58c6f4"
+  },
+  "actors3d/folk_villager.small.glb": {
+   "bytes": 156332,
+   "md5": "08a8dbfbc2317b1ea7125476d07d9d5c"
+  },
+  "actors3d/folk_weapon_master.glb": {
+   "bytes": 233523,
+   "md5": "1221458422bf421449f38b25fc515c05"
+  },
+  "actors3d/folk_weapon_master.small.glb": {
+   "bytes": 169220,
+   "md5": "29ebbe30dd2b0056671db561bee7c4a8"
+  },
+  "actors3d/folk_weaver.glb": {
+   "bytes": 215793,
+   "md5": "132d3ae862dccb566d1cc71b08624984"
+  },
+  "actors3d/folk_weaver.small.glb": {
+   "bytes": 155697,
+   "md5": "4b878697a902af4d543a87d0d42d676a"
   },
   "actors3d/hero_battle.glb": {
    "bytes": 844786,
@@ -939,6 +1091,10 @@
   "actors3d/weapon_bow_clips.glb": {
    "bytes": 1384,
    "md5": "e1e0a6e127c81398552323c4512e683a"
+  },
+  "actors3d/weapon_magic_knife.glb": {
+   "bytes": 7944,
+   "md5": "44ba1983359b2723d60fad01504e1e2c"
   },
   "actors3d/weapon_staff.glb": {
    "bytes": 159405,
@@ -2836,13 +2992,53 @@
    "bytes": 679152,
    "md5": "c14e427db1d200a1fab706ed2d53711a"
   },
+  "town/bakery.glb": {
+   "bytes": 278148,
+   "md5": "e569cce704f72ff1ecd76a83aa30b937"
+  },
+  "town/bakery.small.glb": {
+   "bytes": 199302,
+   "md5": "5c2fb1278f00bc91c99e4742225f643e"
+  },
+  "town/cart.glb": {
+   "bytes": 373066,
+   "md5": "c41e58e1614935489c42d95f9c750e97"
+  },
+  "town/cart.small.glb": {
+   "bytes": 257774,
+   "md5": "fd5096c875ab1709592c357dd1238218"
+  },
   "town/castle.glb": {
-   "bytes": 320985,
-   "md5": "70ee3dc6ec95e7e02e24336df7ef99bc"
+   "bytes": 349876,
+   "md5": "0a268fb43b59be0099a2d9063117b0ea"
   },
   "town/castle.small.glb": {
-   "bytes": 207868,
-   "md5": "7feb8a4c19b265350c5129dd01f37207"
+   "bytes": 243318,
+   "md5": "c2cb5db2839ab8010992a2cf7ac7905c"
+  },
+  "town/clinic.glb": {
+   "bytes": 349090,
+   "md5": "98158da1926551efaac6fe9aef3ed42d"
+  },
+  "town/clinic.small.glb": {
+   "bytes": 245962,
+   "md5": "19fd5eb7de7dad7658edfa9d275dd430"
+  },
+  "town/farmhouse.glb": {
+   "bytes": 340554,
+   "md5": "1b1a223f688eb02102005e37aa015b65"
+  },
+  "town/farmhouse.small.glb": {
+   "bytes": 228957,
+   "md5": "fd83d2b24d0aae5d4efa9911feb16ca8"
+  },
+  "town/fountain.glb": {
+   "bytes": 223641,
+   "md5": "b9fb770b5289b0253dfcb63ecfff2477"
+  },
+  "town/fountain.small.glb": {
+   "bytes": 167004,
+   "md5": "7b3a1f9510137c33e797b1b014e94f2b"
   },
   "town/grass.glb": {
    "bytes": 10488,
@@ -2888,6 +3084,14 @@
    "bytes": 226245,
    "md5": "9466543e74f9af8e350162887861c77c"
   },
+  "town/house_blue.glb": {
+   "bytes": 299251,
+   "md5": "4ce2b13565545aea532093fc56f167b4"
+  },
+  "town/house_blue.small.glb": {
+   "bytes": 212608,
+   "md5": "55fddaab18bb1d6fbe5d58759359bc87"
+  },
   "town/house_cottage.glb": {
    "bytes": 334354,
    "md5": "a60efba418913f4fa9cb1d857895c2df"
@@ -2904,17 +3108,53 @@
    "bytes": 209074,
    "md5": "172d78e4aeadd3354e0a99a4a227bb95"
   },
+  "town/inn.glb": {
+   "bytes": 313819,
+   "md5": "b9a59e8048c7234a0be4c1d973bd5566"
+  },
+  "town/inn.small.glb": {
+   "bytes": 217307,
+   "md5": "f9593e5f69e0444c65badac71ab3dd97"
+  },
   "town/lamp.glb": {
    "bytes": 5642,
    "md5": "d987a0619132059cfd5618fe9dac586e"
   },
+  "town/library.glb": {
+   "bytes": 309546,
+   "md5": "77bb3654ba1cf6b86d3f417149d3df72"
+  },
+  "town/library.small.glb": {
+   "bytes": 217224,
+   "md5": "1c6c1efa7dca525d822e1cf8aa55c294"
+  },
+  "town/mill.glb": {
+   "bytes": 376395,
+   "md5": "7d5a174fa05110bf4854270db00eec8a"
+  },
+  "town/mill.small.glb": {
+   "bytes": 254543,
+   "md5": "e7806490cd36e643a4dfbee039b5c0fe"
+  },
+  "town/pieces.glb": {
+   "bytes": 42976,
+   "md5": "bd465f5d01526d39b6395d857867a004"
+  },
   "town/ruin.glb": {
-   "bytes": 285786,
-   "md5": "1cdcca6dba4a1201f5741f2d8d0ba22d"
+   "bytes": 318975,
+   "md5": "c03f0d9cab54911805b015acbe99b0fb"
   },
   "town/ruin.small.glb": {
-   "bytes": 186376,
-   "md5": "7d7babe7031ce92781f637e01ad59871"
+   "bytes": 211209,
+   "md5": "1d8273b45639fdb38aff410dd5377e16"
+  },
+  "town/shop.glb": {
+   "bytes": 295449,
+   "md5": "2a6e5396292c76e9f1420d93b179ed66"
+  },
+  "town/shop.small.glb": {
+   "bytes": 209427,
+   "md5": "eb1622113aa99c9e6d2381ec1c1e63f2"
   },
   "town/sky_afternoon.jpg": {
    "bytes": 77316,
@@ -2931,6 +3171,50 @@
   "town/smith.small.glb": {
    "bytes": 194452,
    "md5": "e3f90dde483afb64c3c52a30bfc8fdc9"
+  },
+  "town/stall.glb": {
+   "bytes": 319857,
+   "md5": "e1d633d8fc119b7289efd485938a9bb5"
+  },
+  "town/stall.small-astc.glb": {
+   "bytes": 223278,
+   "md5": "6fa3a1cfecaa2bf69cec811a72b7d7fc"
+  },
+  "town/stall.small.glb": {
+   "bytes": 223165,
+   "md5": "325ca8ec8f217474e8f0c77e1c218d9d"
+  },
+  "town/tower.glb": {
+   "bytes": 269335,
+   "md5": "8c0f73809caa9d7e1c964a5197a8d5da"
+  },
+  "town/tower.small.glb": {
+   "bytes": 195332,
+   "md5": "ecd3c395e0be0bfbbfd53dbed0876504"
+  },
+  "town/trees.glb": {
+   "bytes": 337914,
+   "md5": "d9a0ee05c82d8b3be82dd23ee616500a"
+  },
+  "town/village_hall.glb": {
+   "bytes": 334253,
+   "md5": "6852b4a52ff8731562f777550a43c4c4"
+  },
+  "town/village_hall.small-astc.glb": {
+   "bytes": 219566,
+   "md5": "43de6da41a5824db9113df5f1bd759e2"
+  },
+  "town/village_hall.small.glb": {
+   "bytes": 219459,
+   "md5": "d3493959c449a00b8c138e8a7482fc54"
+  },
+  "town/weavers.glb": {
+   "bytes": 307218,
+   "md5": "30a8f15381f43f83ea24f96c1adfa805"
+  },
+  "town/weavers.small.glb": {
+   "bytes": 216035,
+   "md5": "fc7cafbcfc4e3094d9bee47a8fbc351e"
   }
  },
  "needs": {
@@ -3872,7 +4156,14 @@
    "actors3d/hero_battle.glb",
    "actors3d/hero_sword_clips.glb",
    "actors3d/hero_walk.glb",
-   "actors3d/weapon_sword.glb"
+   "actors3d/weapon_magic_knife.glb",
+   "anim/hero_swing.anim",
+   "anim/sets/sword.animset",
+   "anim/weapons/sword.anim",
+   "atlas/hero.atlas",
+   "atlas/hero.webp",
+   "atlas/weapon_sword.atlas",
+   "atlas/weapon_sword.webp"
   ],
   "gear/staff": [
    "actors3d/hero_battle.glb",
@@ -4027,32 +4318,64 @@
   ],
   "town": [
    "actors3d/arrow.glb",
+   "actors3d/folk_archer_scout.glb",
+   "actors3d/folk_baker.glb",
    "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_bran.glb",
+   "actors3d/folk_cartographer.glb",
+   "actors3d/folk_chest_peddler.glb",
+   "actors3d/folk_children.glb",
    "actors3d/folk_clips.glb",
+   "actors3d/folk_dwarf.glb",
+   "actors3d/folk_farmer.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/folk_fisherman.glb",
+   "actors3d/folk_healer.glb",
+   "actors3d/folk_innkeeper.glb",
+   "actors3d/folk_miller.glb",
+   "actors3d/folk_mira.glb",
+   "actors3d/folk_scholar.glb",
+   "actors3d/folk_tailor.glb",
    "actors3d/folk_village_boy.glb",
+   "actors3d/folk_villager.glb",
+   "actors3d/folk_weapon_master.glb",
+   "actors3d/folk_weaver.glb",
    "actors3d/hero_battle.glb",
    "actors3d/hero_bow_clips.glb",
    "actors3d/weapon_bow.glb",
    "actors3d/weapon_bow_clips.glb",
    "battle3d/moonlit_ruins/blob.glb",
-   "battle3d/moonlit_ruins/fern_02.glb",
-   "battle3d/moonlit_ruins/fort_pieces.glb",
    "battle3d/moonlit_ruins/rock_moss_set_01.glb",
    "battle3d/moonlit_ruins/stone_fire_pit.glb",
    "battle3d/moonlit_ruins/tree_stump_01.glb",
+   "town/bakery.glb",
+   "town/cart.glb",
    "town/castle.glb",
+   "town/clinic.glb",
+   "town/farmhouse.glb",
+   "town/fountain.glb",
    "town/grass.glb",
    "town/ground_bumps.jpg",
    "town/ground_earth.jpg",
    "town/ground_grass.jpg",
    "town/ground_paving.jpg",
-   "town/house.glb",
+   "town/house_blue.glb",
    "town/house_cottage.glb",
    "town/house_tall.glb",
+   "town/inn.glb",
    "town/lamp.glb",
+   "town/library.glb",
+   "town/mill.glb",
+   "town/pieces.glb",
    "town/ruin.glb",
+   "town/shop.glb",
    "town/sky_afternoon.jpg",
-   "town/smith.glb"
+   "town/smith.glb",
+   "town/stall.glb",
+   "town/tower.glb",
+   "town/trees.glb",
+   "town/village_hall.glb",
+   "town/weavers.glb"
   ],
   "walk": [
    "battle3d/moonlit_ruins/blob.glb",
@@ -4114,8 +4437,27 @@
    "actors3d/boss_twin_golem.glb": "actors3d/boss_twin_golem.small.glb",
    "actors3d/boss_vorkath.glb": "actors3d/boss_vorkath.small.glb",
    "actors3d/boss_wraith_choir.glb": "actors3d/boss_wraith_choir.small.glb",
+   "actors3d/folk_archer_scout.glb": "actors3d/folk_archer_scout.small.glb",
+   "actors3d/folk_baker.glb": "actors3d/folk_baker.small.glb",
    "actors3d/folk_blacksmith.glb": "actors3d/folk_blacksmith.small.glb",
+   "actors3d/folk_bran.glb": "actors3d/folk_bran.small.glb",
+   "actors3d/folk_cartographer.glb": "actors3d/folk_cartographer.small.glb",
+   "actors3d/folk_chest_peddler.glb": "actors3d/folk_chest_peddler.small.glb",
+   "actors3d/folk_children.glb": "actors3d/folk_children.small.glb",
+   "actors3d/folk_dwarf.glb": "actors3d/folk_dwarf.small.glb",
+   "actors3d/folk_farmer.glb": "actors3d/folk_farmer.small.glb",
+   "actors3d/folk_farmer_wife.glb": "actors3d/folk_farmer_wife.small.glb",
+   "actors3d/folk_fisherman.glb": "actors3d/folk_fisherman.small.glb",
+   "actors3d/folk_healer.glb": "actors3d/folk_healer.small.glb",
+   "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.small.glb",
+   "actors3d/folk_miller.glb": "actors3d/folk_miller.small.glb",
+   "actors3d/folk_mira.glb": "actors3d/folk_mira.small.glb",
+   "actors3d/folk_scholar.glb": "actors3d/folk_scholar.small.glb",
+   "actors3d/folk_tailor.glb": "actors3d/folk_tailor.small.glb",
    "actors3d/folk_village_boy.glb": "actors3d/folk_village_boy.small.glb",
+   "actors3d/folk_villager.glb": "actors3d/folk_villager.small.glb",
+   "actors3d/folk_weapon_master.glb": "actors3d/folk_weapon_master.small.glb",
+   "actors3d/folk_weaver.glb": "actors3d/folk_weaver.small.glb",
    "actors3d/hero_battle.glb": "actors3d/hero_battle.small.glb",
    "actors3d/hero_walk.glb": "actors3d/hero_walk.small.glb",
    "actors3d/mon_armored_ogre.glb": "actors3d/mon_armored_ogre.small.glb",
@@ -4333,17 +4675,31 @@
    "stage3d/looks/wood/top_n.jpg": "stage3d/looks/wood/top_n.small.webp",
    "stage3d/looks/wood/wall_c.jpg": "stage3d/looks/wood/wall_c.small.webp",
    "stage3d/looks/wood/wall_n.jpg": "stage3d/looks/wood/wall_n.small.webp",
+   "town/bakery.glb": "town/bakery.small.glb",
+   "town/cart.glb": "town/cart.small.glb",
    "town/castle.glb": "town/castle.small.glb",
+   "town/clinic.glb": "town/clinic.small.glb",
+   "town/farmhouse.glb": "town/farmhouse.small.glb",
+   "town/fountain.glb": "town/fountain.small.glb",
    "town/ground_bumps.jpg": "town/ground_bumps.small.webp",
    "town/ground_earth.jpg": "town/ground_earth.small.webp",
    "town/ground_grass.jpg": "town/ground_grass.small.webp",
    "town/ground_paving.jpg": "town/ground_paving.small.webp",
    "town/house.glb": "town/house.small.glb",
+   "town/house_blue.glb": "town/house_blue.small.glb",
    "town/house_cottage.glb": "town/house_cottage.small.glb",
    "town/house_tall.glb": "town/house_tall.small.glb",
+   "town/inn.glb": "town/inn.small.glb",
+   "town/library.glb": "town/library.small.glb",
+   "town/mill.glb": "town/mill.small.glb",
    "town/ruin.glb": "town/ruin.small.glb",
+   "town/shop.glb": "town/shop.small.glb",
    "town/sky_afternoon.jpg": "town/sky_afternoon.small.webp",
-   "town/smith.glb": "town/smith.small.glb"
+   "town/smith.glb": "town/smith.small.glb",
+   "town/stall.glb": "town/stall.small-astc.glb",
+   "town/tower.glb": "town/tower.small.glb",
+   "town/village_hall.glb": "town/village_hall.small-astc.glb",
+   "town/weavers.glb": "town/weavers.small.glb"
   },
   "small.webp": {
    "actors3d/boss_astrowl.glb": "actors3d/boss_astrowl.small.glb",
@@ -4375,8 +4731,27 @@
    "actors3d/boss_twin_golem.glb": "actors3d/boss_twin_golem.small.glb",
    "actors3d/boss_vorkath.glb": "actors3d/boss_vorkath.small.glb",
    "actors3d/boss_wraith_choir.glb": "actors3d/boss_wraith_choir.small.glb",
+   "actors3d/folk_archer_scout.glb": "actors3d/folk_archer_scout.small.glb",
+   "actors3d/folk_baker.glb": "actors3d/folk_baker.small.glb",
    "actors3d/folk_blacksmith.glb": "actors3d/folk_blacksmith.small.glb",
+   "actors3d/folk_bran.glb": "actors3d/folk_bran.small.glb",
+   "actors3d/folk_cartographer.glb": "actors3d/folk_cartographer.small.glb",
+   "actors3d/folk_chest_peddler.glb": "actors3d/folk_chest_peddler.small.glb",
+   "actors3d/folk_children.glb": "actors3d/folk_children.small.glb",
+   "actors3d/folk_dwarf.glb": "actors3d/folk_dwarf.small.glb",
+   "actors3d/folk_farmer.glb": "actors3d/folk_farmer.small.glb",
+   "actors3d/folk_farmer_wife.glb": "actors3d/folk_farmer_wife.small.glb",
+   "actors3d/folk_fisherman.glb": "actors3d/folk_fisherman.small.glb",
+   "actors3d/folk_healer.glb": "actors3d/folk_healer.small.glb",
+   "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.small.glb",
+   "actors3d/folk_miller.glb": "actors3d/folk_miller.small.glb",
+   "actors3d/folk_mira.glb": "actors3d/folk_mira.small.glb",
+   "actors3d/folk_scholar.glb": "actors3d/folk_scholar.small.glb",
+   "actors3d/folk_tailor.glb": "actors3d/folk_tailor.small.glb",
    "actors3d/folk_village_boy.glb": "actors3d/folk_village_boy.small.glb",
+   "actors3d/folk_villager.glb": "actors3d/folk_villager.small.glb",
+   "actors3d/folk_weapon_master.glb": "actors3d/folk_weapon_master.small.glb",
+   "actors3d/folk_weaver.glb": "actors3d/folk_weaver.small.glb",
    "actors3d/hero_battle.glb": "actors3d/hero_battle.small.glb",
    "actors3d/hero_walk.glb": "actors3d/hero_walk.small.glb",
    "actors3d/mon_armored_ogre.glb": "actors3d/mon_armored_ogre.small.glb",
@@ -4594,18 +4969,32 @@
    "stage3d/looks/wood/top_n.jpg": "stage3d/looks/wood/top_n.small.webp",
    "stage3d/looks/wood/wall_c.jpg": "stage3d/looks/wood/wall_c.small.webp",
    "stage3d/looks/wood/wall_n.jpg": "stage3d/looks/wood/wall_n.small.webp",
+   "town/bakery.glb": "town/bakery.small.glb",
+   "town/cart.glb": "town/cart.small.glb",
    "town/castle.glb": "town/castle.small.glb",
+   "town/clinic.glb": "town/clinic.small.glb",
+   "town/farmhouse.glb": "town/farmhouse.small.glb",
+   "town/fountain.glb": "town/fountain.small.glb",
    "town/ground_bumps.jpg": "town/ground_bumps.small.webp",
    "town/ground_earth.jpg": "town/ground_earth.small.webp",
    "town/ground_grass.jpg": "town/ground_grass.small.webp",
    "town/ground_paving.jpg": "town/ground_paving.small.webp",
    "town/house.glb": "town/house.small.glb",
+   "town/house_blue.glb": "town/house_blue.small.glb",
    "town/house_cottage.glb": "town/house_cottage.small.glb",
    "town/house_tall.glb": "town/house_tall.small.glb",
+   "town/inn.glb": "town/inn.small.glb",
+   "town/library.glb": "town/library.small.glb",
+   "town/mill.glb": "town/mill.small.glb",
    "town/ruin.glb": "town/ruin.small.glb",
+   "town/shop.glb": "town/shop.small.glb",
    "town/sky_afternoon.jpg": "town/sky_afternoon.small.webp",
-   "town/smith.glb": "town/smith.small.glb"
+   "town/smith.glb": "town/smith.small.glb",
+   "town/stall.glb": "town/stall.small.glb",
+   "town/tower.glb": "town/tower.small.glb",
+   "town/village_hall.glb": "town/village_hall.small.glb",
+   "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 43
+ "version": 44
 }
