@@ -1,0 +1,48 @@
+/* cinema.rcss -- a story cinematic's words (cinema.rml, docs/gameplay/48). The picture is the game's: here only the bars and what is read.
+   The lower bar is as high as two lines of a subtitle, so the words never lie on a face. */
+body { z-index: 32; }
+
+#black { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #000000; pointer-events: none; }
+.bar { position: absolute; left: 0; right: 0; background-color: #000000; pointer-events: none; }
+#bar_top { top: 0; height: 9%; }
+#bar_bottom { bottom: 0; height: 20%; }
+
+.sign { position: absolute; width: 0; height: 0; pointer-events: none; }
+.sign div {
+    position: absolute; left: -40px; width: 80px; bottom: 0; text-align: center;
+    font-size: 56px; line-height: 60px; color: #ffd23f; font-effect: outline(3px #3a1c00);
+}
+
+#card { position: absolute; left: 8%; right: 8%; top: 40%; text-align: center; font-size: 46px; line-height: 58px; color: #f9e9b1; font-effect: outline(2px #000000); pointer-events: none; }
+
+/* the words grow upward from the picture's lower edge */
+#words { position: absolute; left: 12%; right: 12%; bottom: 3%; min-height: 14%; }
+#line { text-align: center; }
+#speaker { font-size: 24px; line-height: 32px; font-effect: outline(2px #000000); }
+#text { font-size: 28px; line-height: 38px; color: #ffffff; font-effect: outline(2px #000000); }
+
+#key { position: absolute; right: 6%; bottom: 3%; font-size: 26px; line-height: 30px; color: #ffd98a; animation: 0.6s cubic-in-out infinite alternate pulse; pointer-events: none; }
+
+#answers { margin-bottom: 14px; }
+.answer {
+    display: block; width: 560px; max-width: 100%; margin: 0 auto 10px auto; padding: 10px 20px 10px 14px; box-sizing: border-box;
+    background-color: #20263ce0; border: 1px #8a90a8; border-radius: 8px;
+    font-size: 26px; line-height: 36px; color: #fff3ba; cursor: pointer;
+}
+.answer .arrow { visibility: hidden; margin-right: 10px; }
+.answer:hover, .answer.selected { color: #ffffff; background-color: #44507ae8; border-color: #ffd98a; }
+.answer.selected .arrow { visibility: visible; }
+
+#play { margin-bottom: 14px; }
+#play_text { text-align: center; font-size: 34px; line-height: 46px; color: #ffd23f; font-effect: outline(3px #3a1c00); }
+#track { position: relative; display: block; width: 520px; max-width: 100%; height: 30px; margin: 0 auto; background-color: #20263ce0; border: 2px #ffffff; border-radius: 6px; }
+#good { position: absolute; top: 0; bottom: 0; background-color: #58c878; }
+#mark { position: absolute; top: -8px; bottom: -8px; width: 8px; margin-left: -4px; background-color: #ffffff; border-radius: 3px; }
+
+#skip { position: absolute; right: 2%; top: 1.5%; min-width: 130px; border-radius: 6px; background-color: #2a2f44d0; cursor: pointer; overflow: hidden; }
+#skip_fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: #c08a3a; }
+#skip_label { position: relative; display: block; padding: 7px 14px; font-size: 18dp; line-height: 26dp; text-align: center; color: #e6e9f3; }
+
+/* a phone: the words bigger, the button easier to press */
+body.phone #text { font-size: 32px; line-height: 44px; }
+body.phone #skip_label { padding: 12px 20px; }

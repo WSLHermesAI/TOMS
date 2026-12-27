@@ -11,6 +11,7 @@
 #include "town_view.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
+#include "cinema_system.h"
 
 #include <stb_image.h>   // declarations only (game_assets.cpp has the implementation)
 #include <algorithm>
@@ -37,6 +38,7 @@ void cGame::f_Draw() {
         f_EndSprites();
         return;
     }
+    if (m_oCinema.f_ShowsPlace()) { m_pRen->f_SetNode(NODE_BATTLE); m_oCinema.f_Draw(); f_EndSprites(); return; }   // a story cinematic (docs/gameplay/48)
     const bool l_bShowStore = m_oOverlays.f_StoreModal();
     // Milestone 7 bugfix (still relevant under Battle System v2): this used to fall back to
     // scanning cs.log for the substring "倒下" to keep the overlay open during the brief post-lose
@@ -54,12 +56,14 @@ void cGame::f_Draw() {
     // objects stand on it (each draws itself by status: map_objects.h). Still loading: nothing, the loading circle ----
     if (l_bShowWalk && m_oWalk.m_bWalk3DOn) {
         m_pRen->f_SetNode(NODE_STAGE);
-        { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderWalk3D); m_oWalkView.f_DrawWalk3D(); }
+        { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderWalk3D); m_oWalkView.f_DrawWalk3D();
+          m_oCinema.f_DrawOnFloor(m_oS3.m_fPaintedHeroHeight, [this](float l_fX, float l_fZ) { return m_oWalkView.f_GroundY(l_fX, l_fZ); });
+          if (!f_CinemaShows() || m_oMiniMap.f_Split()) m_oWalkView.f_DrawWalk3DTools(); }   // (a cinematic's floor shot: only the floor)
         m_oPreviewSys.f_DrawStylingSpikeBackdrop();
     }
     // Battle / dialogue / inventory / store: the RmlUi documents fill the screen, no world behind. A weapon with battle
     // clips draws the player's character and the weapon where the battle screen's player picture would be.
-    if (l_bShowBattle) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderBattle); m_oBattleSys.f_DrawBattleRig(); }
+    if (l_bShowBattle) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderBattle); m_oBattleSys.f_DrawBattleRig(); m_oCinema.f_DrawWatching(); }
     m_oWalkView.f_DrawLoadingCircle();
     m_oPreviewSys.f_DrawPreviewAnim(); f_EndSprites();
 }

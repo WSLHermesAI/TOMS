@@ -157,6 +157,7 @@
     "ui.main":             { "type": "file",     "path": "ui/main.rml" },
     "ui.player":           { "type": "file",     "path": "ui/player.rml" },
     "ui.controls":         { "type": "file",     "path": "ui/controls.rml" },
+    "ui.cinema":         { "type": "file",     "path": "ui/cinema.rml" },
     "ui.saveload":         { "type": "file",     "path": "ui/saveload.rml" },
     "ui.dialogs":          { "type": "file",     "path": "ui/dialogs.rml" },
     "ui.title":            { "type": "file",     "path": "ui/title.rml" },
@@ -220,6 +221,7 @@
     "floor_stage": "../data/story/floors/{id}.stage.json",
     "dialogue":    "../data/dialogue/{id}.json",
     "chapter":     "../data/story/chapters/{id}.json",
+    "cinematic":   "../data/cinematics/{id}.json",
     "style_atlas": "styles/{id}/atlas/game.atlas"
   }
 }

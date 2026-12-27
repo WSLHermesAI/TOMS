@@ -226,6 +226,10 @@ is a constant, from one of four headers in `src/core/game/core/`:
 | [ui_names.h](../../src/core/game/core/ui_names.h) | a name the UI files use: the data model and its bindings, the events the .rml sends with `act('...')`, element ids and selectors, the RCSS classes the code puts on what it draws | by hand, sorted | `toms::ui::g_pszStagePick`, not `"stage_pick"` |
 | [game_names.h](../../src/core/game/core/game_names.h) | every other name the code says, one namespace per kind: `toms::state` (statuses and clips), `battle_event`, `moment`, `pop_style`, `story_action`, `gesture`, `key_prefix` (`"story."` + an id), ... | by hand | `toms::state::g_pszPower`, not `"power"` |
 
+**A new name goes into its area's own small header** (2026-12-27; [17_BUILD_SPEED.md](17_BUILD_SPEED.md) §3): `src/core/game/core/names/<area>_names.h`,
+for data fields, UI names and other names alike. The three headers made by hand above keep what they have; a change in one of them
+compiles nearly everything again.
+
 The two generated headers follow their files: after adding, renaming or removing a key in resources.json or text.json,
 run its script (`unit.res_keys_test` and `data.text_keys_up_to_date` fail while one is out of date). A key that is gone
 then no longer compiles where the code used it. The same text in two kinds is two constants (a pop-up's `"hit"` style

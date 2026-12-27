@@ -467,6 +467,22 @@ struct sUiControls {
     std::string m_strCaptureTitle, m_strCaptureBody, m_strCaptureCancel;
 };
 
+struct sUiSceneSign { std::string m_strText; float m_fX = 0.0f, m_fY = 0.0f; };   // over a head
+struct sUiCinema {                      // a story cinematic (docs/gameplay/48; systems/cinema/cinema_system.h)
+    bool m_bVisible = false;
+    bool m_bBars = false;               // the black bars above and below
+    float m_fBlack = 0.0f;              // the picture faded to black, 0..1
+    std::string m_strTitleCard;
+    std::string m_strSpeaker, m_strColor = "#ffffff", m_strText;
+    bool m_bKeyMark = false;            // "press a key"
+    std::vector<sUiRow> m_vChoices;
+    std::vector<sUiSceneSign> m_vSigns;
+    bool m_bPlay = false;               // a play in time: the mark goes over the bar, "good" is where to press
+    std::string m_strPlayText;
+    std::string m_strPlayMark = "0%", m_strPlayGoodAt = "0%", m_strPlayGoodW = "0%";
+    std::string m_strSkipLabel, m_strSkipShare = "0%";   // held so far
+};
+
 struct sUiState {
     sUiTitle m_oTitle;
     sUiHud m_oHud;
@@ -483,6 +499,7 @@ struct sUiState {
     sUiEnding m_oEnding;
     sUiMiniGame m_oMinigame;
     sUiControls m_oControls;
+    sUiCinema m_oCinema;
     sUiOverlay m_oOverlay;
 };
 

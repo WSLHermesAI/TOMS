@@ -127,6 +127,7 @@ void cGame::f_Update(int l_iDtMs) {
         m_vResourceMessages.clear();
     }
     if (!m_oPreviews.m_strPreviewMeshSprite.empty()) m_oPreviews.m_dPreviewMeshMs += l_iDtMs;   // --mesh-test: the wave's clock
+    f_StepCinema(l_iDtMs);   // a story cinematic (docs/gameplay/48)
     const int l_iBattleDt = m_oBattleSys.f_BattleFrame(l_iDtMs);   // the battle's time: 0 in a hit stop, slower in slow motion (docs/gameplay/15)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBattleRig); m_oBattleSys.f_UpdateBattleRig(l_iBattleDt); }   // the bow and the player's character on the battle screen (battleRigState)
     m_oBattleSys.f_StepBlows(l_iBattleDt);   // his blade or arrow is there: the hit shows (before the monster's clip, which starts with it)
@@ -317,7 +318,7 @@ void cGame::f_Update(int l_iDtMs) {
     if (m_oShop.m_iToastTimer > 0) { m_oShop.m_iToastTimer -= l_iDtMs; if (m_oShop.m_iToastTimer < 0) m_oShop.m_iToastTimer = 0; }
     if (m_oShop.m_iShakeTimer > 0) { m_oShop.m_iShakeTimer -= l_iDtMs; if (m_oShop.m_iShakeTimer < 0) m_oShop.m_iShakeTimer = 0; }
     // Milestone 5: notification toasts tick down and expire.
-    if (!m_oOverlays.f_NewsOpen())   // the passing lines wait, unseen, for a news dialog's OK
+    if (!m_oOverlays.f_NewsOpen() && !m_oCinemaState.m_bOn)   // the passing lines wait, unseen, for a news dialog's OK
         for (auto& l_pairN : m_vNotifications) l_pairN.second -= l_iDtMs;
     m_vNotifications.erase(
         std::remove_if(m_vNotifications.begin(), m_vNotifications.end(),

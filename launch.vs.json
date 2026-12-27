@@ -11,6 +11,12 @@
     {
       "type": "default",
       "project": "CMakeLists.txt",
+      "projectTarget": "cinematic_editor.exe (bin\\cinematic_editor.exe)",
+      "name": "cinematic_editor (the story's cinematics)"
+    },
+    {
+      "type": "default",
+      "project": "CMakeLists.txt",
       "projectTarget": "actor_editor.exe (bin\\actor_editor.exe)",
       "name": "actor_editor (3D fighters: weapon, arrow, effects)"
     },

@@ -195,6 +195,7 @@ inline constexpr const char g_pszSfxWandHint[]          = "sfx.wand_hint";      
 inline constexpr const char g_pszSfxWandVanish[]        = "sfx.wand_vanish";         // file sfx/wand_vanish.ogg
 inline constexpr const char g_pszStylesIndex[]          = "styles.index";            // json styles/styles.json
 inline constexpr const char g_pszUiBattle[]             = "ui.battle";               // file ui/battle.rml
+inline constexpr const char g_pszUiCinema[]             = "ui.cinema";               // file ui/cinema.rml
 inline constexpr const char g_pszUiControls[]           = "ui.controls";             // file ui/controls.rml
 inline constexpr const char g_pszUiDialogs[]            = "ui.dialogs";              // file ui/dialogs.rml
 inline constexpr const char g_pszUiDialogue[]           = "ui.dialogue";             // file ui/dialogue.rml
@@ -397,6 +398,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszSfxWandVanish,
     g_pszStylesIndex,
     g_pszUiBattle,
+    g_pszUiCinema,
     g_pszUiControls,
     g_pszUiDialogs,
     g_pszUiDialogue,
@@ -416,12 +418,14 @@ inline constexpr const char* g_arrAll[] = {
 
 namespace pattern {
 inline constexpr const char g_pszChapter[]    = "chapter";         // ../data/story/chapters/{id}.json
+inline constexpr const char g_pszCinematic[]  = "cinematic";       // ../data/cinematics/{id}.json
 inline constexpr const char g_pszDialogue[]   = "dialogue";        // ../data/dialogue/{id}.json
 inline constexpr const char g_pszFloorStage[] = "floor_stage";     // ../data/story/floors/{id}.stage.json
 inline constexpr const char g_pszStage[]      = "stage";           // ../data/stages/{id}.json
 inline constexpr const char g_pszStyleAtlas[] = "style_atlas";     // styles/{id}/atlas/game.atlas
 inline constexpr const char* g_arrAll[] = {
     g_pszChapter,
+    g_pszCinematic,
     g_pszDialogue,
     g_pszFloorStage,
     g_pszStage,

@@ -1,10 +1,11 @@
 # gltf_viewer -- the glTF 2.0 model viewer on the engine's renderer (docs/engine/08_GLTF.md): SDL3 window,
-# bgfx (toms_bgfx: GltfRenderer, the bgfx host, ImGui), the loader in toms_core (gltf_model.*).
+# bgfx (toms_bgfx: GltfRenderer, the bgfx host, ImGui), the loader in toms_engine (gltf_model.*).
 # Desktop, and the web (tools\build_gltf_web.cmd: WebGL2, single-threaded). The test models it is checked with
 # live in tests/gltf/ (make_test_models.py).
 add_executable(gltf_viewer main.cpp extra_models.h extra_models.cpp make_test_models.py fetch_samples.py)
 toms_target_defaults(gltf_viewer)
-target_link_libraries(gltf_viewer PRIVATE toms_core toms_physics toms_bgfx bgfx bx ${TOMS_SDL3_TARGET})
+target_include_directories(gltf_viewer PRIVATE "${TOMS_CORE_SRC}/game/core")   # res_keys.h: the files' keys
+target_link_libraries(gltf_viewer PRIVATE toms_engine toms_physics toms_bgfx bgfx bx ${TOMS_SDL3_TARGET})
 if(WIN32)
     target_link_libraries(gltf_viewer PRIVATE shell32)   # CommandLineToArgvW: the command line as UTF-8
 endif()

@@ -15,6 +15,14 @@
 
 ## ▶ Next Step
 
+**The first cinematic story scene, its editor, faster builds, a calmer close camera** (2026-12-27, late; [DAILY_2026-12-27.md](DAILY_2026-12-27.md)):
+- **Cinematics** (docs/gameplay/48, C1–C3): a player of story scenes (camera shots, actors, subtitles, choices, a press in time, a fight inside the scene, hold to skip) and one scene, the baker's rescue on F03. Not built: starting from three tiles away, swipes, a camera that avoids walls, bubbles and title cards, opening a scene from the event editor; auto-play uses the old talk.
+- **The Cinematic Editor** (`Editor/CinematicEditor.cmd`): the real game picture, a six-track time line, the camera by mouse, the scene's files listed by itself.
+- **Faster builds** ([17](../17_BUILD_SPEED.md)): the common library `src/core/engine`, a precompiled header, and new names in small headers by area (`core/names/`): 11 s instead of about 60 s.
+- **The close camera** (docs/gameplay/41 §5b) is farther and slower.
+- Windows, changed-only: 19 of 553 passed (528 more selected ones are switched off); the close camera 10 of 548. Committed and pushed, not published: web version 44 does not have these.
+- **Next:** the owner judges the baker's scene; no other scene is made before that. On a yes: the rest of chapter 1. Q305–Q308 are open ([13](../13_OPEN_DECISIONS.md)).
+
 **The new town (V4), close to the enemy, the map on half the screen, the Controls screen, a weapon's Info button, the magic knife** (2026-12-27; [DAILY_2026-12-27.md](DAILY_2026-12-27.md)):
 - **Battle** (docs/gameplay/41 §5b): the camera goes close to the monster while the player picks whom to attack and while it attacks; a card for each monster.
 - **Map** (docs/gameplay/29 §3b, 45 §1): on half the screen by a button or M, tapped to walk; the whole floor shows only once it is cleared (its boss beaten, or its stairs up reached where there is none).
@@ -24,7 +32,7 @@
 - **Web only, not tested there:** the download quality asked once.
 - **The town's V4** (docs/gameplay/39 §9.10): a building for every place, a square, trees, woods and hills, all 21 people in 3D. 2.0 to 2.6 ms a frame on the RTX 4070; about 57 pictures a second in Chrome on the same PC, with the town at its smallest. The web download grows by about 9 MB (6 MB at small quality), so the owner has it locked on the web for now (`town.json` `"webLocked"`).
 - **Before a sale:** the town's buildings and people are made from Qwen-Image pictures, which do not allow commercial use (Q99, [16](../16_DECISION_PLAN.md)).
-- Windows, changed-only: 14 of 548 passed in the last run; about 425 more are switched off, the town's own test among them. A local web build works, the town checked in it. Committed and pushed, not published; web version 43 is still online.
+- Windows, changed-only: 14 of 548 passed in the last run; about 425 more are switched off, the town's own test among them. A local web build works, the town checked in it. Committed and pushed. **Online** since 2026-12-27 evening as web version 44 (`3bd30e9`), the town locked there; checked in Chrome locally and online.
 - **Next:** the owner looks at the new town, and tries a gamepad, the close camera and the magic knife.
 
 **Camera levels, mini map icons, four reported faults fixed, the modern town's first corner, a new 3D hero** (2026-12-26; [DAILY_2026-12-26.md](DAILY_2026-12-26.md)):

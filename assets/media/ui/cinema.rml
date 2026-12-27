@@ -1,0 +1,40 @@
+<rml>
+<head>
+    <title>Cinematic</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <link type="text/rcss" href="cinema.rcss"/>
+</head>
+<!-- A story cinematic over its 3D picture (docs/gameplay/48): the black bars, the words, the answers, the play in time, "hold
+     to skip". A click anywhere goes on; an answer or the skip button takes its own click. Data: cinema.* (sUiCinema). -->
+<body data-model="game" data-event-click="act('cin_press')">
+    <div id="black" data-style-opacity="cinema.black"></div>
+    <div class="bar" id="bar_top" data-if="cinema.bars"></div>
+    <div class="bar" id="bar_bottom" data-if="cinema.bars"></div>
+    <div class="sign" data-for="s : cinema.signs" data-style-left="s.x + 'px'" data-style-top="s.y + 'px'"><div>{{s.text}}</div></div>
+    <div id="card" data-if="cinema.title_card != ''">{{cinema.title_card}}</div>
+    <div id="words">
+        <div id="answers" data-if="cinema.choices.size > 0">
+            <div class="answer" data-for="c, i : cinema.choices" data-class-selected="c.selected"
+                 data-event-click="act('cin_choose', i)" data-event-mouseover="act('cin_hover', i)">
+                <span class="arrow">▶</span>{{c.label}}
+            </div>
+        </div>
+        <div id="play" data-if="cinema.play_on">
+            <div id="play_text">{{cinema.play_text}}</div>
+            <div id="track">
+                <div id="good" data-style-left="cinema.play_good_at" data-style-width="cinema.play_good_w"></div>
+                <div id="mark" data-style-left="cinema.play_mark"></div>
+            </div>
+        </div>
+        <div id="line" data-if="cinema.text != ''">
+            <div id="speaker" data-if="cinema.speaker != ''" data-style-color="cinema.color">{{cinema.speaker}}</div>
+            <div id="text">{{cinema.text}}</div>
+        </div>
+    </div>
+    <div id="key" data-if="cinema.key_mark">▼</div>
+    <div id="skip" data-event-mousedown="act('cin_skip', 1)" data-event-mouseup="act('cin_skip', 0)" data-event-mouseout="act('cin_skip', 0)" data-event-click="act('cin_skip', 0)">
+        <div id="skip_fill" data-style-width="cinema.skip_share"></div>
+        <div id="skip_label">{{cinema.skip_label}}</div>
+    </div>
+</body>
+</rml>

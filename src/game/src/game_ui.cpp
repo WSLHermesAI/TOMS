@@ -1,5 +1,6 @@
 // game_ui.cpp -- see game_ui.h.
 #include "perf.h"   // toms::perf: the performance checker (F4)
+#include "cinema_names.h"
 #include "ui_names.h"     // toms::ui: the names the .rml / .rcss files use
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_ui.h"
@@ -35,6 +36,7 @@ const sDocSpec g_arrDocs[] = {
     {toms::key::g_pszUiEnding,       [](const toms::sUiState& l_oS) { return l_oS.m_oEnding.m_bVisible; }},
     {toms::key::g_pszUiMinigame,     [](const toms::sUiState& l_oS) { return l_oS.m_oMinigame.m_bVisible; }},
     {toms::key::g_pszUiControls,     [](const toms::sUiState& l_oS) { return l_oS.m_oControls.m_bVisible; }},
+    {toms::key::g_pszUiCinema,       [](const toms::sUiState& l_oS) { return l_oS.m_oCinema.m_bVisible; }},
     {toms::key::g_pszUiOverlay,      [](const toms::sUiState&)   { return true; }},
 };
 
@@ -73,6 +75,7 @@ bool cGameUi::f_Init(Rml::Context* l_pCtx, cGame* l_pGame, const std::string& l_
     l_oC.Bind(toms::ui::g_pszEnding, &m_oState.m_oEnding);
     l_oC.Bind(toms::ui::g_pszMinigame, &m_oState.m_oMinigame);
     l_oC.Bind(toms::ui::g_pszControls, &m_oState.m_oControls);
+    l_oC.Bind(toms::ui::g_pszCinema, &m_oState.m_oCinema);
     l_oC.Bind(toms::ui::g_pszOverlay, &m_oState.m_oOverlay);
     // act('name') / act('name', n): the one event every button uses. The innermost handler wins
     // (a choice inside the dialogue box must not also count as a click on the box).
@@ -214,6 +217,7 @@ void cGameUi::f_Sync() {
     l_fnTake(m_oState.m_oEnding, l_oNext.m_oEnding);
     l_fnTake(m_oState.m_oMinigame, l_oNext.m_oMinigame);   // a reward event (docs/gameplay/07 phase 6)
     l_fnTake(m_oState.m_oControls, l_oNext.m_oControls);   // Settings > Controls (docs/gameplay/46)
+    l_fnTake(m_oState.m_oCinema, l_oNext.m_oCinema);       // a story cinematic (docs/gameplay/48)
     if (l_oNext.m_oStore.m_bVisible || l_oNext.m_oStore.m_bUnlockedDialog) m_oState.m_oStore = std::move(l_oNext.m_oStore);
     else { m_oState.m_oStore.m_bVisible = false; m_oState.m_oStore.m_bUnlockedDialog = false; }
     m_oState.m_oOverlay = std::move(l_oNext.m_oOverlay);
@@ -231,7 +235,7 @@ void cGameUi::f_Sync() {
             {toms::ui::g_pszNotice, m_oState.m_oNotice.m_bVisible},     {toms::ui::g_pszStageSelect, m_oState.m_oStageSelect.m_bVisible},
             {toms::ui::g_pszMain, m_oState.m_oMain.m_bVisible},
             {toms::ui::g_pszEnding, m_oState.m_oEnding.m_bVisible},     {toms::ui::g_pszMinigame, m_oState.m_oMinigame.m_bVisible},
-            {toms::ui::g_pszControls, m_oState.m_oControls.m_bVisible},
+            {toms::ui::g_pszControls, m_oState.m_oControls.m_bVisible}, {toms::ui::g_pszCinema, m_oState.m_oCinema.m_bVisible},
         };
         static_assert(std::size(l_arrScreens) <= m_nScreens, "GameUi::m_arrWasShown: one per screen");
         for (size_t l_nI = 0; l_nI < std::size(l_arrScreens); l_nI++) {

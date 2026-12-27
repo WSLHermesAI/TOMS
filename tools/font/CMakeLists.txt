@@ -9,7 +9,7 @@
 #   font_tool_test    unit + reference tests on tests/font/
 #
 # Added from the root CMakeLists.txt (desktop builds); the editor needs Qt 6 Widgets.
-# stb_image_impl.cpp: FontText::load decodes the page PNG. The game has bitmap_font.cpp in toms_core (which
+# stb_image_impl.cpp: FontText::load decodes the page PNG. The game has bitmap_font.cpp in toms_engine (which
 # has stb too): never link this library and toms_core into one program.
 add_library(toms_bitmap_font STATIC
     "${TOMS_CORE_SRC}/engine/bitmap_font.h" "${TOMS_CORE_SRC}/engine/bitmap_font.cpp"

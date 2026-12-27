@@ -61,7 +61,7 @@ public:
 
 ## 4. 拆完之後
 
-1. 把新檔案加進 CMake 清單（`src/game/CMakeLists.txt`、`src/core/engine_sources.cmake`、`src/engine/CMakeLists.txt`）。
+1. 把新檔案加進 CMake 清單（`src/game/CMakeLists.txt`、`src/core/engine/CMakeLists.txt`、`src/engine/CMakeLists.txt`）。
 2. 執行 `tools\build.cmd`，再執行 `tools\test.cmd`。顯示「NOT MAPPED」的檔案要在 `tools/test_select.py` 加規則；樣式也要符合
    資料夾：用 `story_system*`，不是 `story_system.*`。
 3. 執行 `python tools/naming/check_names.py`。

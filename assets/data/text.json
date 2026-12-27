@@ -91,6 +91,22 @@
       "ko": "디버그: 게임",
       "es": "Depuración: juego"
     },
+    "cinema.skip": {
+      "zh_TW": "長按略過",
+      "en": "Hold to skip",
+      "zh_CN": "长按跳过",
+      "ja": "長押しでスキップ",
+      "ko": "길게 눌러 건너뛰기",
+      "es": "Mantén para saltar"
+    },
+    "cinema.play_now": {
+      "zh_TW": "就是現在！",
+      "en": "Now!",
+      "zh_CN": "就是现在！",
+      "ja": "今だ！",
+      "ko": "지금이야!",
+      "es": "¡Ahora!"
+    },
     "controls.title": {
       "zh_TW": "操作設定",
       "en": "Controls",

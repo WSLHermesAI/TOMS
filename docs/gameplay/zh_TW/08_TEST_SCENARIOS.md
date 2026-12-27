@@ -171,3 +171,7 @@ tests/scenarios/
 
 
 **魔塔**（2026-11-28）：預期 `"tower"`：`main`（主畫面開著）、`climb`（正在爬塔）、`end`（結算：`death` 或 `cleared`）、`cleared`（章節 id）、`stamina`（目前體力）。
+
+**過場演出**（2026-12-27）：`"scene": "cinematic"` 加上 `"cinematic": { "event": "<事件 id>" }` 會開始該事件的場景（[48](48_CINEMATIC_STORY.md)）。動作：`cin_skip_now`
+（跳到下一個選擇或戰鬥）、`cin_choose:<n>`、`cin_press`，以及戰鬥的 `winFight`／`loseFight`。預期：`"cinematic"`（正在播放的段落 id，沒有時為 `""`）
+和 `"eventsFinished"`（事件 id）。結束時在樓層上的測試，`expect` 要寫 `"scene": "stage"`。

@@ -140,6 +140,14 @@ def step(base, seconds, run):
     return (seconds, True, [(0, r1), (seconds / 4, m1), (seconds / 2, r2), (seconds * 3 / 4, m2), (seconds, r1)])
 
 
+# At ease, his hands empty and low: the story's cinematics (docs/gameplay/48), the weapon put away. The same for every weapon
+def ease(base):
+    pose = dict(hip=(0, 0, 0.004), turn=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), r=(0.03, -0.17, 0.445), l=(0.03, 0.17, 0.445), rw=(1, 0.15, 0.1), lw=(1, -0.15, 0.1),
+                grip=0.0, draw=0.0, arrow=0.0, aim=0.0, rf=(0.005, -0.075, 0.07), lf=(-0.02, 0.08, 0.07), rt=(0, -12, 0), lt=(0, 14, 0))
+    out = dict(pose, chest=(-2.5, 0, 0), r=(0.03, -0.173, 0.453), l=(0.03, 0.173, 0.453))
+    return (2.6, True, [(0, pose), (1.3, out), (2.6, pose)])
+
+
 CLIPS = {
     'sword': (SWORD, {
         'idle': breathe(SWORD, 1.8),
@@ -152,7 +160,7 @@ CLIPS = {
         'land': (0.33, False, [(0, _jump_down), (0.07, _jump_land), (0.13, _jump_land), (0.33, _raised)]),
         'jump_back': (0.60, False, [(0, {}), (0.08, _hop_low), (0.21, _hop_air), (0.29, _hop_air), (0.37, _hop_land), (0.60, {})]),
         'hurt': hurt(SWORD), 'hurt_big': hurt_big(SWORD), 'die': die(SWORD), 'win': win(SWORD),
-        'walk': step(SWORD, 0.9, False), 'run': step(SWORD, 0.56, True)}),
+        'walk': step(SWORD, 0.9, False), 'run': step(SWORD, 0.56, True), 'ease': ease(SWORD)}),
     'staff': (STAFF, {
         'idle': breathe(STAFF, 2.0),
         'charge': loop_hold(_st_gather, 0.9),
@@ -160,7 +168,7 @@ CLIPS = {
         'attack_big': (1.35, False, [(0, {}), (0.25, _st_low), (0.55, _st_lift), (0.78, _st_lift), (0.92, _st_thrust), (1.08, _st_thrust), (1.35, {})]),
         'miss': (0.90, False, [(0, _st_gather), (0.14, _st_wind), (0.28, _st_thrust), (0.45, dict(_st_low, head=(24, 0, 0))), (0.62, dict(_st_low, head=(24, 0, 0))), (0.90, {})]),
         'hurt': hurt(STAFF), 'hurt_big': hurt_big(STAFF), 'die': die(STAFF), 'win': win(STAFF),
-        'walk': step(STAFF, 0.9, False), 'run': step(STAFF, 0.56, True)}),
+        'walk': step(STAFF, 0.9, False), 'run': step(STAFF, 0.56, True), 'ease': ease(STAFF)}),
     'bow': (BOW, {
         'idle': breathe(BOW, 1.9),
         'charge': (1.0, False, [(0, {}), (0.22, _nock), (0.34, _nock), (0.75, _full), (1.0, _full)]),
@@ -168,5 +176,5 @@ CLIPS = {
         'attack_big': (1.30, False, [(0, {}), (0.20, _nock), (0.60, _high), (25 / 30, _high), (26 / 30, _high_loose), (0.96, _high_away), (1.05, _high_away), (1.30, {})]),
         'miss': (0.9, False, [(0, _full), (2 / 30, _full), (3 / 30, _loose), (0.2, _away), (0.30, dict(_away, head=(18, 0, 0), l=(0.26, 0.06, 0.60))), (0.55, dict(_away, head=(18, 0, 0), l=(0.25, 0.06, 0.58))), (0.9, {})]),
         'hurt': hurt(BOW), 'hurt_big': hurt_big(BOW), 'die': die(BOW), 'win': win(BOW),
-        'walk': step(BOW, 0.9, False), 'run': step(BOW, 0.56, True)}),
+        'walk': step(BOW, 0.9, False), 'run': step(BOW, 0.56, True), 'ease': ease(BOW)}),
 }

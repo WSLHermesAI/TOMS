@@ -18,6 +18,7 @@
 #pragma once
 
 #include "game_names.h"    // toms::state, toms::battle_event, ... (no hard-coded name)
+#include "cinema_names.h"
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include <json.hpp>
 
@@ -61,7 +62,7 @@ struct sCatalog {
     std::set<std::string> m_setOtherVerbs = {toms::story_action::g_pszStartMission, toms::story_action::g_pszClaimMission, toms::story_action::g_pszMakeChoice, toms::story_action::g_pszEnterBattle, toms::story_action::g_pszUnlockSkill,
                                         toms::story_action::g_pszSetSideStoryState,
                                         toms::story_action::g_pszRescue, toms::story_action::g_pszStartDialogue, toms::story_action::g_pszOpenStore, toms::story_action::g_pszHeal,
-                                        toms::story_action::g_pszRevealChest, toms::story_action::g_pszUnlockWeapon};   // the story revamp's (docs/gameplay/23 §7)
+                                        toms::story_action::g_pszRevealChest, toms::story_action::g_pszUnlockWeapon, toms::story_action::g_pszCinematic};   // the story revamp's (docs/gameplay/23 §7)
 };
 
 // Problems in `actions` (same shapes as runActions): unknown verbs, missing fields, names not in the catalogue,

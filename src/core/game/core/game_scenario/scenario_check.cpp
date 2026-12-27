@@ -27,6 +27,8 @@
 #include "run_away.h"
 #include "save_slots.h"
 #include "scenario_parts.h"
+#include "cinema_names.h"
+#include "cinema_system.h"
 #include "stair_links.h"
 #include "title_screen.h"
 #include "ui_state.h"
@@ -65,6 +67,7 @@ void cGame::f_CheckScene(toms::sScenarioReport& l_oRep, const std::string& l_str
     else if (l_strScene == toms::scene::g_pszBattleWon) l_bShowing = m_oCs.m_bWon;
     else if (l_strScene == "arena") l_bShowing = m_oArena.m_bOn && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0);
     else if (l_strScene == "dialogue" || l_strScene == toms::scene::g_pszTalk || l_strScene == "weaponTrial") l_bShowing = m_oOverlays.f_TalkShown();
+    else if (l_strScene == toms::scene::g_pszCinematic) l_bShowing = m_oCinemaState.f_Shows();
     else if (l_strScene == "miniGame") l_bShowing = m_oMiniGame.m_bOpen;
     else if (l_strScene == "store") l_bShowing = m_oShop.m_bStoreOpen;   // name-ok
     else if (l_strScene == "menu") l_bShowing = m_oMenuState.m_bInGameMenuOpen;
@@ -77,6 +80,11 @@ void cGame::f_CheckScene(toms::sScenarioReport& l_oRep, const std::string& l_str
     else if (l_strScene == toms::field::g_pszMain) l_bShowing = m_oOverlays.f_MainOpen();
     else if (l_strScene == toms::field::g_pszClimb) l_bShowing = m_oTower.m_oClimb.m_bOn || m_oTower.m_oTally.m_bOpen;
     if (!l_bShowing) l_oRep.f_Fail("the scene \"" + l_strScene + "\" is not showing");
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszCinematic)) {   // the step it is at ("": none plays)
+        const toms::sSceneStep* l_pS = m_oCinemaState.m_bOn ? m_oCinema.f_Player().f_Step() : nullptr;
+        const std::string l_strHave = l_pS ? l_pS->m_strId : std::string(), l_strWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszCinematic].get<std::string>();
+        if (l_strHave != l_strWant) l_oRep.f_Fail("the cinematic is at step \"" + l_strHave + "\", expected \"" + l_strWant + "\"");
+    }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszWeaponInfo)) {   // a weapon's details over the menu (docs/gameplay/30 §1c)
         toms::sUiState l_oUi;
         m_oUi.f_BuildUiState(l_oUi);
@@ -135,6 +143,8 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
         }
     for (const std::string& l_strF : f_Strings(m_oScenario.m_jScenarioExpect, "flags"))
         if (!m_oRun.f_Flag(l_strF)) l_oRep.f_Fail("the flag " + l_strF + " is not set");
+    for (const std::string& l_strE : f_Strings(m_oScenario.m_jScenarioExpect, toms::field::g_pszEventsFinished))
+        if (!m_oRun.f_EventFinished(l_strE)) l_oRep.f_Fail("the event " + l_strE + " is not finished");
     for (const std::string& l_strF : f_Strings(m_oScenario.m_jScenarioExpect, "notFlags"))   // a flag that must stay unset (a locked story step)
         if (m_oRun.f_Flag(l_strF)) l_oRep.f_Fail("the flag " + l_strF + " is set");
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszCards) && m_oScenario.m_jScenarioExpect[toms::field::g_pszCards].is_object())   // monster id -> copies held

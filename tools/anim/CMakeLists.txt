@@ -7,19 +7,7 @@
 #                   `anim_editor --headless convert-mpdi <folder> [--out <dir>]` (core/mpdi_convert.h)
 #
 # Added from the root CMakeLists.txt (desktop builds); the editor needs Qt 6 Widgets.
-set(ANIM_ENGINE_DIR "${TOMS_CORE_SRC}/engine")
-include("${TOMS_CORE_SRC}/engine_sources.cmake")   # TOMS_ANIM_SOURCES
-
-add_library(toms_anim STATIC
-    "${ANIM_ENGINE_DIR}/anim_clip.h" "${ANIM_ENGINE_DIR}/anim_player.h" ${TOMS_ANIM_SOURCES}
-    "${ANIM_ENGINE_DIR}/sprite_mesh.h" "${ANIM_ENGINE_DIR}/sprite_mesh.cpp")   # meshes of skinned sprites (docs/engine/16)
-toms_target_defaults(toms_anim)
-target_include_directories(toms_anim PUBLIC
-    "${ANIM_ENGINE_DIR}"                   # anim_clip.h, anim_player.h, atlas_file.h, render_iface.h
-    "${TOMS_THIRD_PARTY_DIR}"              # <tweeny/easing.h>
-    "${TOMS_THIRD_PARTY_DIR}/json")        # <json.hpp>
-target_link_libraries(toms_anim PUBLIC glm::glm)
-set_target_properties(toms_anim PROPERTIES FOLDER "tools/anim")
+# (the runtime library itself is the common library's: src/core/engine/CMakeLists.txt)
 
 add_library(anim_tools STATIC
     core/anim_keys.h  core/anim_keys.cpp

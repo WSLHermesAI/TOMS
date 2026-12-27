@@ -4,6 +4,7 @@
 #include "battle_commands.h"
 #include "bgfx_host.h"
 #include "bgfx_renderer.h"
+#include "cinema_system.h"
 #include "controls.h"
 #include "controls_screen.h"
 #include "game.h"
@@ -91,7 +92,14 @@ bool cGameSession::f_ReadKeys(const sInputState& l_oRaw, int l_iDtMs) {
     // While the web downloads a floor's or a battle's files (docs/engine/26 §4.2) the game takes no keys: only the box's
     // buttons (Retry / Back to the title), through the UI.
     // a replay or the tuning pause: the game is not the player's (only the keys above: F9, F7, ...)
-    if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused() && !l_oG.f_AutoPaused()) {
+    if (l_oG.f_CinemaShows() && !l_oG.f_TitleOpen()) {   // a story cinematic (docs/gameplay/48): on, the answers, Escape held skips
+        toms::cCinemaSystem& l_oScene = l_oG.f_Cinema();
+        l_oScene.f_HoldSkip(l_oIn.f_IsDown(eKey::Escape));
+        if (l_oK.m_bUp || l_oK.m_bDown) l_oScene.f_MoveChoice(l_oK.m_bUp ? -1 : 1);
+        if (l_oK.m_bEnter || l_oK.m_bSpace) l_oScene.f_Press();
+        l_oG.f_SetMoveHeldX(0);
+        l_oG.f_SetMoveHeldY(0);
+    } else if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused() && !l_oG.f_AutoPaused()) {
         f_KeysMenus(l_oIn, l_oK);
         f_KeysWalk(l_oRaw);
         if (f_KeysPlay(l_oRaw, l_iDtMs)) l_oK.m_bUp = l_oK.m_bDown = l_oK.m_bLeft = l_oK.m_bRight = l_oK.m_bEnter = l_oK.m_bSpace = false;   // the play's

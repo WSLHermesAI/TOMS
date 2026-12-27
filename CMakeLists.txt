@@ -68,6 +68,7 @@ if(TOMS_BUILD_TESTS AND NOT WEB AND NOT ANDROID)
 endif()
 
 add_subdirectory(src/engine)   # toms_bgfx: BgfxRenderer (IRenderer), ImGui renderer, bgfx host, shaders
+add_subdirectory(src/core/engine)   # the common library: toms_engine, toms_anim, toms_fx, toms_physics (docs/project/17_BUILD_SPEED.md)
 add_subdirectory(src/game)     # toms_core (src/core on bgfx), toms_game_host, toms_game
 
 if(TOMS_BUILD_EDITOR AND TOMS_HAVE_QT)

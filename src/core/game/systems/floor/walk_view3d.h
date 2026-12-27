@@ -135,6 +135,7 @@ public:
     void f_MarkWalked();
     std::vector<uint8_t>& f_FogSeenOfFloor();
     void f_DrawWalk3D();
+    void f_DrawWalk3DTools();   // over it: the arrows, the mini map, the camera's button
     void f_DrawWalk3DDoors(const sMapView& l_oV);
     void f_DrawWalk3DCages();
     // Design pixels -> metres for a sprite standing at `at` (pixel `anchor` there), facing the camera, leaning back

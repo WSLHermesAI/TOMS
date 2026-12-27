@@ -260,6 +260,6 @@ void cGame::f_StepScenarioActs() {
                 if (!l_strTo.empty() && (!l_oA.m_iArg || m_oFloorRules.f_StairGuard().empty())) {   // (a boss before it keeps the way up shut)
                     m_oBus.f_Publish(toms::sStairsAsked{l_strTo, l_oA.m_iArg != 0}); f_ConfirmStageTransition(); }
             }
-            else m_oUi.f_UiEvent(l_oA.m_strName, l_oA.m_iArg);
+            else f_UiEvent(l_oA.m_strName, l_oA.m_iArg);
         }
 }

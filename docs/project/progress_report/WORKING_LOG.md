@@ -981,3 +981,11 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
   (town.json webLocked; engine 26 §4.7). New scenario.walk_minimap_stairs. Changed-only: 11 of 547 passed.
 - **2026-12-27** — **Qingxiao, the magic knife** (docs/gameplay/47): an easier bar that cuts at each point, a six-pointed star as its ultimate,
   its own model, icon and effects (make_magic_knife.py, make_qingxiao_fx.py); the same easy bar for every bar weapon. Changed-only: 14 of 548 passed.
+- **2026-12-27** — **Web version 44 published** (`3bd30e9`, gh-pages `766443b`): web_smoke_test passed on the package (threads, no threads) and online;
+  scenarios driven in the packaged page (knife bar, hexagram shown, controls, split map, weapon info). `--fixed-dt` freezes the web page: a test mode only. The smoke test's `--battle` stops at the main screen: it no longer enters a fight.
+- **2026-12-27** — **The close camera farther and slower** (41 §5b; the owner found it too near and too fast): `closest` 0.6, `fill` 0.34, about 1 s,
+  cFoeCloseup glides (critically damped); a tall screen's lower half no longer black. Changed-only: 10 of 548 passed. Windows only.
+- **2026-12-27** — **Faster builds** (17_BUILD_SPEED): the common library `src/core/engine` (toms_anim, toms_fx, toms_engine, toms_physics), a precompiled header,
+  new names in `core/names/<area>_names.h` (11 s, not about 60 s). check_names.py, rename_cpp.py and test_select.py follow it.
+- **2026-12-27** — **Cinematic story C1–C3** (docs/gameplay/48): the scene player, the Cinematic Editor and one scene, the baker's rescue on F03; seven faults
+  fixed after the owner's first pictures. The style waits for the owner's word. Changed-only: 19 of 553 passed. Windows only.

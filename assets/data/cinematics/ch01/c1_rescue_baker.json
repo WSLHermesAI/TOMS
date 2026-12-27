@@ -1,0 +1,204 @@
+{
+ "id": "c1_rescue_baker",
+ "title": {"zh_TW": "麵包師與強盜", "en": "The Baker and the Bandit"},
+ "place": "village",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "bandit", "hidden": true, "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff"},
+  "baker": {"actor": "folk_baker_tied", "at": "post", "face": "front", "clip": "tied", "height": 1.65, "tile": [15.0, 4.4], "name": "npc.baker.name", "color": "#ffd98a"},
+  "bandit": {"actor": "mon_bandit", "at": "left", "face": "baker", "height": 1.6, "tile": [16.0, 3.7], "color": "#ff9c86"},
+  "stake": {"actor": "prop_post", "at": "stake_at", "height": 1.95, "tile": [15.0, 4.1]}
+ },
+ "marks": {"post": [1.7, 0, -1.9], "left": [-1.6, 0, -2.1], "front": [-0.7, 0, 1.3], "door": [-3.0, 0, 4.4], "away": [-1.7, 0, -1.2], "side": [2.5, 0, -2.9], "stake_at": [1.88, 0, -2.14], "stake_side": [2.79, 0, -2.96], "door_near": [-2.4, 0, -0.9], "beside": [-0.95, 0, -1.55], "guard": [0.95, 0, -1.35], "back_off": [-0.45, 0, -1.9], "home": [-3.6, 0, 4.6]},
+ "steps": [
+  {
+   "id": "seen",
+   "place": "floor",
+   "end": "time",
+   "ms": 2300,
+   "camera": [{"at": 0, "of": ["baker"], "ms": 1500, "dist": 0.66}],
+   "words": [{"at": 700, "text": {"zh_TW": "（嗚嗚的叫聲……還有笑聲。）", "en": "(A muffled cry... and somebody laughing.)"}}],
+   "sounds": [{"at": 0, "stop": true, "ms": 1200}, {"at": 300, "sound": "sfx.cry_human_2", "volume": 0.6}]
+  },
+  {
+   "id": "threat",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "low", "of": ["bandit", "baker"], "cut": true}, {"at": 3400, "shot": "close", "of": ["baker"], "cut": true, "side": -1}],
+   "actors": [
+    {"at": 0, "who": "bandit", "do": "clip", "clip": "laugh"},
+    {"at": 900, "who": "bandit", "do": "walk", "to": "post", "stop": 1.35},
+    {"at": 2500, "who": "bandit", "do": "face", "to": "baker"},
+    {"at": 2600, "who": "bandit", "do": "clip", "clip": "threaten"},
+    {"at": 2700, "who": "baker", "do": "clip", "clip": "struggle"},
+    {"at": 3400, "who": "baker", "do": "sign", "sign": "!!", "ms": 1500}
+   ],
+   "words": [
+    {"at": 1700, "who": "bandit", "text": {"zh_TW": "要麵包，還是要耳朵？選一個。", "en": "Bread or your ears. Choose."}},
+    {"at": 3600, "who": "baker", "text": {"zh_TW": "嗚嗚嗚！（兩個都要！）", "en": "Mmmph! (I need both!)"}}
+   ],
+   "sounds": [{"at": 0, "sound": "sfx.roar_human", "volume": 0.7}, {"at": 100, "music": "music.battle_village", "volume": 0.45, "ms": 2500}, {"at": 3500, "sound": "sfx.sword_slash", "volume": 0.6}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 50, "do": "fade", "to": 0, "ms": 500}]
+  },
+  {
+   "id": "hero",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "follow", "of": ["leo"], "cut": true, "dist": 1.3}, {"at": 1900, "shot": "shoulder", "of": ["bandit", "leo"], "ms": 700}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 50, "who": "leo", "do": "run", "to": "front"},
+    {"at": 1700, "who": "leo", "do": "face", "to": "bandit"},
+    {"at": 2100, "who": "bandit", "do": "face", "to": "leo"},
+    {"at": 2100, "who": "bandit", "do": "sign", "sign": "!", "ms": 1400},
+    {"at": 2100, "who": "baker", "do": "clip", "clip": "tied"}
+   ],
+   "words": [{"at": 2300, "who": "baker", "text": {"zh_TW": "嗚！嗚嗚！（里歐！）", "en": "Mmph! Mmmph! (Leo!)"}}],
+   "sounds": [{"at": 100, "sound": "sfx.walk"}, {"at": 500, "sound": "sfx.walk"}, {"at": 900, "sound": "sfx.walk"}, {"at": 2100, "sound": "sfx.cry_human_1", "volume": 0.7}]
+  },
+  {
+   "id": "answer",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "bandit", "baker"], "ms": 900, "turn": 14}],
+   "actors": [{"at": 0, "who": "leo", "do": "face", "to": "bandit"}, {"at": 0, "who": "bandit", "do": "face", "to": "leo"}],
+   "words": [{"at": 300, "who": "bandit", "text": {"zh_TW": "小鬼，排隊。他烤完我的，才輪到你。", "en": "Get in line, kid. He bakes mine first."}}],
+   "sounds": [{"at": 0, "music": "music.battle_village", "volume": 0.45, "ms": 800}],
+   "choices": [{"label": {"zh_TW": "「放開他！」", "en": "\"Let him go!\""}, "next": "brave"}, {"label": {"zh_TW": "「我聞到麵包香……還有欠揍的味道。」", "en": "\"I smell bread. And trouble.\""}, "next": "joke"}]
+  },
+  {
+   "id": "brave",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "low", "of": ["bandit"], "cut": true}],
+   "actors": [{"at": 0, "who": "bandit", "do": "clip", "clip": "laugh"}, {"at": 1500, "who": "bandit", "do": "clip", "clip": "idle"}, {"at": 1550, "who": "bandit", "do": "clip", "clip": "threaten"}],
+   "words": [{"at": 200, "who": "bandit", "text": {"zh_TW": "放開他？好啊——先放開他的耳朵！", "en": "Let him go? Sure. One ear at a time!"}}],
+   "sounds": [{"at": 100, "sound": "sfx.roar_human", "volume": 0.7}]
+  },
+  {
+   "id": "joke",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "low", "of": ["bandit"], "cut": true}],
+   "actors": [{"at": 0, "who": "bandit", "do": "sign", "sign": "？", "ms": 1500}, {"at": 1300, "who": "bandit", "do": "clip", "clip": "threaten"}],
+   "words": [{"at": 200, "who": "bandit", "text": {"zh_TW": "欠揍的味道？……你說的是我嗎？你說的是我！", "en": "Trouble? You mean me? ...You DO mean me!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.cry_human_1", "volume": 0.7}]
+  },
+  {
+   "id": "blow",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "two", "of": ["bandit", "baker"], "cut": true, "dist": 1.15}],
+   "actors": [
+    {"at": 0, "who": "bandit", "do": "face", "to": "baker"},
+    {"at": 0, "who": "baker", "do": "clip", "clip": "struggle"},
+    {"at": 0, "who": "leo", "do": "put", "to": "door_near"},
+    {"at": 250, "who": "bandit", "do": "clip", "clip": "raise"},
+    {"at": 700, "who": "leo", "do": "run", "to": "beside", "speed": 1.6}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "他舉刀砍向麵包師！", "en": "He swings at the baker!"}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat"}],
+   "play": {"ms": 1800, "from": 0.5, "to": 0.8},
+   "good": {"next": "caught"},
+   "late": {"next": "scratch"}
+  },
+  {
+   "id": "caught",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["bandit", "leo", "baker"], "cut": true, "dist": 0.95, "turn": -8}, {"at": 330, "shake": 0.07, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "bandit", "do": "put", "to": "back_off"},
+    {"at": 0, "who": "bandit", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "face", "to": "bandit"},
+    {"at": 0, "who": "bandit", "do": "clip", "clip": "idle"},
+    {"at": 10, "who": "bandit", "do": "clip", "clip": "attack"},
+    {"at": 80, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 700, "who": "bandit", "do": "clip", "clip": "hurt"},
+    {"at": 750, "who": "bandit", "do": "face", "to": "leo"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "要砍，先問過我！", "en": "You'll have to go through me!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.battle_parry"}],
+   "effects": [{"at": 320, "fx": "monster_parried", "on": "bandit"}]
+  },
+  {
+   "id": "scratch",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["bandit", "leo", "baker"], "cut": true, "dist": 0.95, "turn": -8}, {"at": 330, "shake": 0.1, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "bandit", "do": "put", "to": "back_off"},
+    {"at": 0, "who": "bandit", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "face", "to": "bandit"},
+    {"at": 0, "who": "bandit", "do": "clip", "clip": "idle"},
+    {"at": 10, "who": "bandit", "do": "clip", "clip": "attack"},
+    {"at": 340, "who": "leo", "do": "clip", "clip": "hurt"},
+    {"at": 750, "who": "bandit", "do": "face", "to": "leo"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "好痛！……離他遠一點！", "en": "Ow! ...Get away from him!"}}],
+   "sounds": [{"at": 330, "sound": "sfx.monster_impact"}],
+   "effects": [{"at": 340, "fx": "sword_hit_1", "on": "leo"}],
+   "story": [{"at": 340, "type": "addStat", "stat": "hp", "delta": -3}]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "monsters": [{"enemy": "bandit", "hp": 40, "atk": 24, "def": 36, "exp": 30, "gold": 4}],
+   "watch": ["baker", "stake"],
+   "actors": [{"at": 0, "who": "stake", "do": "put", "to": "stake_side"}, {"at": 0, "who": "baker", "do": "put", "to": "side"}, {"at": 0, "who": "baker", "do": "face", "to": "left"}, {"at": 0, "who": "baker", "do": "clip", "clip": "tied"}]
+  },
+  {
+   "id": "free",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "orbit", "of": ["baker", "leo"], "cut": true, "deg": 20, "ms": 5000, "turn": -15}, {"at": 2250, "shot": "orbit", "of": ["baker", "leo"], "cut": true, "deg": -35, "ms": 9000, "turn": 30, "dist": 0.95}],
+   "actors": [
+    {"at": 0, "who": "bandit", "do": "hide", "ms": 0},
+    {"at": 0, "who": "stake", "do": "put", "to": "stake_at"},
+    {"at": 0, "who": "baker", "do": "put", "to": "post"},
+    {"at": 0, "who": "baker", "do": "face", "to": "front"},
+    {"at": 0, "who": "leo", "do": "put", "to": "away"},
+    {"at": 0, "who": "leo", "do": "face", "to": "baker"},
+    {"at": 50, "who": "leo", "do": "walk", "to": "post", "stop": 1.2},
+    {"at": 1300, "who": "leo", "do": "face", "to": "baker"},
+    {"at": 1500, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 1700, "who": "baker", "do": "hide", "part": "rope"},
+    {"at": 1900, "who": "baker", "do": "clip", "clip": "kneel"},
+    {"at": 1950, "who": "baker", "do": "face", "to": "leo"},
+    {"at": 2250, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 2250, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 4300, "who": "baker", "do": "clip", "clip": "talk"}
+   ],
+   "words": [
+    {"at": 2300, "who": "baker", "text": {"zh_TW": "呼……呼……耳朵還在。兩隻都在！", "en": "Phew... Still got my ears. Both of them!"}},
+    {"at": 4300, "who": "baker", "text": {"zh_TW": "里歐！我看到他們把你爸媽往上帶……灰面說，要帶去見『主人』。", "en": "Leo! I saw them take your parents further up... Grey Mask said they were for 'the Master'."}}
+   ],
+   "sounds": [{"at": 1650, "sound": "sfx.sword_slash"}, {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 2500}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 80, "do": "fade", "to": 0, "ms": 700}, {"at": 1700, "fx": "miss_puff", "on": "baker"}],
+   "story": [{"at": 1900, "type": "rescue", "npc": "baker"}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4300,
+   "camera": [{"at": 0, "shot": "wide", "of": ["baker", "leo"], "ms": 900, "dist": 1.25}],
+   "actors": [
+    {"at": 0, "who": "baker", "do": "clip", "clip": "cheer"},
+    {"at": 1500, "who": "baker", "do": "run", "to": "home"},
+    {"at": 1600, "who": "leo", "do": "face", "to": "baker"},
+    {"at": 3500, "who": "baker", "do": "face", "to": "leo"},
+    {"at": 3500, "who": "baker", "do": "clip", "clip": "wave"}
+   ],
+   "words": [{"at": 100, "who": "baker", "text": {"zh_TW": "我先回村生火！回來烤麵包給你吃，吃到飽！", "en": "I'll go home and light the oven! All the bread you can eat!"}}],
+   "sounds": [{"at": 1600, "sound": "sfx.walk"}, {"at": 2100, "sound": "sfx.walk"}],
+   "effects": [{"at": 4000, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_baker_tied", "mon_bandit", "prop_post"],
+  "places": ["village"],
+  "effects": ["miss_puff", "monster_parried", "sword_hit_1"],
+  "sounds": ["sfx.battle_parry", "sfx.cry_human_1", "sfx.cry_human_2", "sfx.heartbeat", "sfx.monster_impact", "sfx.roar_human", "sfx.sword_slash", "sfx.walk"],
+  "music": ["music.battle_village", "music.stage_walk"],
+  "monsters": ["bandit"]
+ }
+}

@@ -146,6 +146,7 @@ void cGame::f_RefreshArtStyle() {
 
 bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     f_SetUpNodes();   // the game as a tree of nodes (docs/project/14): their events answered
+    f_SetUpCinema();   // the story's cinematics (game_cinema.cpp)
     f_SetUpMover();   // walking by the player's input (hero_mover.h): its steps answered
     m_strDataDir = l_strAssetDir;
     // Create the renderer: bgfx on every platform (src/game/compat/renderer.h). The host
@@ -432,6 +433,7 @@ void cGame::f_MigrateStatusKeys() {
 
 void cGame::f_LoadStage(const std::string& l_strId, eStageArrival l_eArrival) {
     f_LoadStageNow(l_strId, l_eArrival);
+    f_CinemaAhead();
     // The web (docs/engine/26 §4.2): every floor change checks the floor's files, "讀取資料中…請稍候", and downloads
     // what is missing before the floor shows.
     m_oFileGate.f_GateOn(m_oFileGate.f_FloorParts(m_oSt), false);

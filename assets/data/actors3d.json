@@ -67,7 +67,7 @@
    "soft": 0.7,
    "fxAt": "aim",
    "blendMs": 110,
-   "loops": ["idle", "charge", "walk", "run"],
+   "loops": ["idle", "charge", "walk", "run", "ease"],
    "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt"},
    "hitMs": {"attack": 180, "attack_big": 620}
   },
@@ -148,7 +148,7 @@
    "fxAt": "aim",
    "blendMs": 120,
    "fadeMs": 700,
-   "loops": ["idle", "charge"],
+   "loops": ["idle", "charge", "walk", "laugh", "raise"],
    "aliases": {"parry": "hurt", "broken": "hurt"},
    "hitMs": {"attack": 340, "attack_lunge": 520, "attack_sweep_low": 420, "attack_sweep_high": 420, "attack_slam": 540, "attack_cast": 620},
    "stepM": {"attack": 1.2, "attack_lunge": 1.8, "attack_sweep_low": 1.4, "attack_sweep_high": 1.4, "attack_slam": 1.6}
@@ -185,7 +185,7 @@
   "mon_skeleton": {"base": "boss", "model": "actors3d/mon_skeleton.glb", "smooth": 2, "scale": 0.479},
   "mon_slime": {"base": "boss", "model": "actors3d/mon_slime.glb", "smooth": 2, "scale": 0.380},
   "mon_wraith": {"base": "boss", "model": "actors3d/mon_wraith.glb", "smooth": 2, "scale": 0.393},
-  "mon_bandit": {"base": "boss", "model": "actors3d/mon_bandit.glb", "smooth": 2, "scale": 0.353},
+  "mon_bandit": {"base": "boss", "model": "actors3d/mon_bandit.glb", "smooth": 2, "scale": 0.353, "attach": [{"name": "weapon", "model": "actors3d/weapon_bandit_knife.glb", "bone": "hand_r", "scale": 2.9}]},
   "mon_bear_cub": {"base": "boss", "model": "actors3d/mon_bear_cub.glb", "smooth": 2, "scale": 0.378},
   "mon_cave_troll": {"base": "boss", "model": "actors3d/mon_cave_troll.glb", "smooth": 2, "scale": 0.370},
   "mon_crystal_spider": {"base": "boss", "model": "actors3d/mon_crystal_spider.glb", "smooth": 2, "scale": 0.424},
@@ -279,9 +279,11 @@
    "scale": 0.947,
    "fxAt": "bone_5",
    "blendMs": 220,
-   "loops": ["idle", "walk", "look", "talk", "nod", "sway", "hop"]
+   "loops": ["idle", "walk", "look", "talk", "nod", "sway", "hop", "tied", "struggle", "scared", "kneel", "cheer", "wave", "run"]
   },
   "folk_baker": {"base": "folk", "model": "actors3d/folk_baker.glb", "scale": 0.876},
+  "folk_baker_tied": {"base": "folk_baker", "attach": [{"name": "rope", "model": "actors3d/prop_rope_baker.glb", "bone": "bone_2", "at": [0.0466, -0.618, -0.1442], "turn": [11.33, -12.21, 3.35]}]},
+  "prop_post": {"model": "actors3d/prop_post.glb"},
   "folk_village_boy": {"base": "folk"},
   "folk_blacksmith": {"base": "folk", "model": "actors3d/folk_blacksmith.glb", "scale": 0.978},
   "folk_mira": {"base": "folk", "model": "actors3d/folk_mira.glb", "scale": 1.092},

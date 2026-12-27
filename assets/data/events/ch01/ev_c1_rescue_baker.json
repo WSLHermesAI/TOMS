@@ -19,8 +19,9 @@
   },
   "actions": [
     {
-      "type": "startDialogue",
-      "dialogue": "c1_baker"
+      "type": "cinematic",
+      "scene": "ch01/c1_rescue_baker",
+      "talk": "c1_baker"
     }
   ]
 }

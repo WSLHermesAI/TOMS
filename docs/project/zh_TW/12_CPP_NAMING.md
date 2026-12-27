@@ -209,6 +209,9 @@ python tools/naming/rename_types.py apply                          套用計畫
 | [ui_names.h](../../../src/core/game/core/ui_names.h) | UI 檔使用的名稱：資料模型與綁定、.rml 以 `act('...')` 送出的事件、元素 id 與選擇器、程式加在繪製物上的 RCSS class | 手寫，依名稱排序 | `toms::ui::g_pszStagePick`，不寫 `"stage_pick"` |
 | [game_names.h](../../../src/core/game/core/game_names.h) | 程式使用的其他名稱，每類一個命名空間：`toms::state`（狀態與片段）、`battle_event`、`moment`、`pop_style`、`story_action`、`gesture`、`key_prefix`（`"story."` + id）…… | 手寫 | `toms::state::g_pszPower`，不寫 `"power"` |
 
+**新名稱放進該區域自己的小標頭**（2026-12-27；[17_BUILD_SPEED.md](17_BUILD_SPEED.md) §3）：`src/core/game/core/names/<區域>_names.h`，資料欄位、UI 名稱和其他名稱都一樣。
+上面三個手寫的標頭保留原有內容；修改其中一個，幾乎所有檔案都要重新編譯。
+
 兩個自動產生的標頭檔跟著來源檔：在 resources.json 或 text.json 新增、改名或移除鍵值後，執行對應的指令碼
 （過期時 `unit.res_keys_test` 與 `data.text_keys_up_to_date` 會失敗）。被移除的鍵值，程式中用到它的地方就無法編譯。
 同一段文字屬於兩類就是兩個常數（跳字的 `"hit"` 樣式不是戰鬥事件 `"hit"`）。只有資料使用的名稱不需要常數（武器資料指定的片段）。

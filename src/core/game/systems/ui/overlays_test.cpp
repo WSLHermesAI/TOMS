@@ -3,6 +3,7 @@
 #include "overlays.h"
 
 #include "battle_state.h"
+#include "cinema_state.h"
 #include "dialogue_state.h"
 #include "main_screen_node.h"
 #include "menu_state.h"
@@ -29,7 +30,8 @@ int main() {
     std::string l_strEnding;
     toms::cMainScreenNode l_oMain;
     toms::sTowerState l_oTower;
-    const toms::cOverlays l_oO{toms::cOverlays::sData{l_oCs, l_oMini, l_oDlg, l_oShop, l_oTravel, l_oTitle, l_oMenu, l_strEnding, l_oMain, l_oTower}};
+    toms::sCinemaState l_oCinema;
+    const toms::cOverlays l_oO{toms::cOverlays::sData{l_oCs, l_oMini, l_oDlg, l_oShop, l_oTravel, l_oTitle, l_oMenu, l_strEnding, l_oMain, l_oTower, l_oCinema}};
 
     CHECK(!l_oTitle.f_IsOpen(), "the title starts closed");
     CHECK(!l_oO.f_ModalActive(), "nothing open: the world moves");
@@ -45,6 +47,9 @@ int main() {
     CHECK(l_oO.f_TalkShown() && !l_oO.f_NewsOpen(), "the talk shows with no news dialog open");
     l_oTravel.m_vNotices.push_back({"Got", "Iron key"});
     CHECK(l_oO.f_NewsOpen() && !l_oO.f_TalkShown() && l_oO.f_ModalActive(), "news first: the talk waits for its OK");
+    l_oCinema.m_bOn = true;
+    CHECK(!l_oO.f_NewsOpen() && l_oO.f_ModalActive(), "a cinematic holds the world, and the news wait for its end");
+    l_oCinema.m_bOn = false;
     l_oTravel.m_vNotices.clear();
     CHECK(l_oO.f_TalkShown(), "after OK the talk shows");
     l_oDlg.m_bInDialogue = false;

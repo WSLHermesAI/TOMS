@@ -3,6 +3,7 @@
 
 #include "actor_cast.h"
 #include "battle_system.h"
+#include "cinema_system.h"
 #include "file_gate.h"
 #include "floor_rules.h"
 #include "game_art.h"
@@ -28,7 +29,7 @@ std::unique_ptr<toms::cHeroProgress> sGameParts::f_MakeProgress() {
 }
 
 std::unique_ptr<toms::cOverlays> sGameParts::f_MakeOverlays() {
-    return std::make_unique<toms::cOverlays>(toms::cOverlays::sData{m_oCs, m_oMiniGame, m_oDlg, m_oShop, m_oTravel, m_oTitle, m_oMenuState, m_strActiveEndingId, m_oMain, m_oTower});
+    return std::make_unique<toms::cOverlays>(toms::cOverlays::sData{m_oCs, m_oMiniGame, m_oDlg, m_oShop, m_oTravel, m_oTitle, m_oMenuState, m_strActiveEndingId, m_oMain, m_oTower, m_oCinemaState});
 }
 
 std::unique_ptr<toms::cFloorRules> sGameParts::f_MakeFloorRules() {
@@ -45,6 +46,10 @@ std::unique_ptr<toms::cWalkView3D> sGameParts::f_MakeWalkView() {
 
 std::unique_ptr<toms::cTownView> sGameParts::f_MakeTown() {
     return std::make_unique<toms::cTownView>(toms::cTownView::sData{m_pRen, m_oCast, m_oGear, m_oLocale, m_oAudio, m_oArt, m_bPhone, m_oSettings});
+}
+
+std::unique_ptr<toms::cCinemaSystem> sGameParts::f_MakeCinema() {
+    return std::make_unique<toms::cCinemaSystem>(toms::cCinemaSystem::sData{m_pRen, m_oCast, m_oGear, m_oLocale, m_oAudio, m_oSettings, m_spBattleFxFile, m_oPl, m_oCinemaState, m_oBView});
 }
 
 std::unique_ptr<toms::cStorySystem> sGameParts::f_MakeStory() {

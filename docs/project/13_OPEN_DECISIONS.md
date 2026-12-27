@@ -49,6 +49,15 @@ decided once the story tower is finished.
 | **Q289 A quick skill (1 charge):** may it leave out the 1.7 s introduction? | No: every skill has it | Yes, or a fight becomes slow |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
 | **Q290 New sounds:** by formula as today, or recorded CC0 sounds? | By formula | Recorded CC0 for hits and monsters, formulas for magic and buttons |  | [42](../gameplay/42_MODERN_BATTLE.md) §10 |
 
+## 2d. The story as cinematics (2026-12-27)
+
+| Question | Default | Yours | Answer | Where |
+|---|---|---|---|---|
+| **Q305** Where does a rescue scene play? | on the floor only | The first shot on the floor, then the battle place of that floor's look: made for near cameras, and the fight begins there without a break |  | [48](../gameplay/48_CINEMATIC_STORY.md) §13 |
+| **Q306** Does every rescue have a fight? | every one | Most. Some by an answer, a chase or a trick, so they do not repeat (§9) |  | [48](../gameplay/48_CINEMATIC_STORY.md) §13 |
+| **Q307** Are the lines spoken? | subtitles only | Subtitles and short sounds first (a laugh, a gasp). Voices later, for the big moments, with the speech tool we have; the time line has their place already |  | [48](../gameplay/48_CINEMATIC_STORY.md) §13 |
+| **Q308** May the player skip a scene never seen before? | yes, by holding a key | Yes |  | [48](../gameplay/48_CINEMATIC_STORY.md) §13 |
+
 ## 3. Not questions, but waiting for you
 
 | What | Default | Yours | Answer | Where |

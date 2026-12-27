@@ -74,12 +74,14 @@ public:
     bool f_Point(const std::string& l_strPlace, const glm::vec3& l_v3Offset, glm::vec3& l_v3Out) const;   // a place in the world
     glm::vec3 f_FxPoint() const;                                      // where the battle's effects on it start
     float f_Height() const { return m_fHeight; }
+    float f_Tall() const;                                             // metres from its feet to its top as it stands now, without its weapon
     float f_Yaw() const { return m_fYaw; }
     float f_StepM() const { return m_fStepM; }                        // how far it has stepped to its target now
     std::vector<std::string> f_Places() const;                        // every place's name (the editor)
     bool f_ShotReady() const { return m_bNocked; }                    // an arrow is on the string
     size_t f_ShotsFlying() const { return m_vFlying.size(); }
 
+    void f_ShowPart(const std::string& l_strName, bool l_bShow);      // one of its attached models: the sword put away, a rope cut
     void f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Tint, int l_iFogKind = 0) const;
 
 private:
@@ -89,6 +91,7 @@ private:
         std::vector<gltf::sAnimation> m_vClips;
         gltf::cPose m_oPose;
         int m_iBone = -1;                     // an attached one: the fighter's node that carries it
+        bool m_bShown = true;
     };
     struct sFlying { glm::vec3 m_v3From{0.0f}, m_v3To{0.0f}, m_v3Hit{0.0f}; float m_fMs = 0.0f, m_fTrailMs = 0.0f, m_fFlightMs = 1.0f; bool m_bWide = false; };
     struct sStuck { glm::vec3 m_v3Off{0.0f}, m_v3Way{0.0f}; float m_fMs = 0.0f; };   // in the target: the arrow's end from its aim point

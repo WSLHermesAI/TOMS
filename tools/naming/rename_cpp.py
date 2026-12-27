@@ -94,7 +94,8 @@ def tu_args(config, entry):
         if skip:
             skip = False
             continue
-        if a in ('-c', '-o', '/c') or a.startswith(('/Fo', '/Fd', '/FS', '-Fo', '-Fd', '/showIncludes', '@')):
+        if a in ('-c', '-o', '/c') or a.startswith(('/Fo', '/Fd', '/FS', '-Fo', '-Fd', '/showIncludes', '@',
+                                                        '/Yu', '/Yc', '/Fp')):   # (MSVC's .pch; its header still comes by /FI)
             skip = a in ('-o',)
             continue
         if os.path.normcase(os.path.abspath(os.path.join(entry['directory'], a))) == src:

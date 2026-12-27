@@ -10,6 +10,7 @@ namespace toms {
 struct sStoreAsked {};                         // open the store
 struct sWeaponBuildAsked { std::string m_strWeapon; };   // the store can build this weapon now (its material: store_build.h)
 struct sInGameMenuCloseAsked {};               // close the pause menu
+struct sCinematicAsked { std::string m_strScene, m_strTalk; };   // play this scene; where it cannot be shown, this talk (docs/gameplay/48)
 struct sMainScreenAsked { bool m_bOpen = true; };   // the main screen opens / closes (docs/gameplay/27 §6)
 
 }  // namespace toms

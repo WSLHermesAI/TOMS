@@ -52,9 +52,10 @@ void toms::cBattleSystem::f_StepCloseup(int l_iDtMs) {
 
 void toms::cBattleSystem::f_ApplyCloseup(sBattle3DCamera& l_oC, const glm::vec2& l_v2Tan) const {
     const float l_fK = m_oCloseup.f_Weight(m_oSettings.m_bReduceEffects);
-    const int l_iFoe = m_oCloseup.f_Foe(), l_iBefore = m_oCloseup.f_FoeBefore(), l_iCount = (int)m_oCs.m_vFoes.size();
-    if (l_fK <= 0.0f || l_iFoe >= l_iCount || l_iBefore >= l_iCount || l_v2Tan.x <= 0.0f || l_v2Tan.y <= 0.0f) return;
-    const toms::sShotView l_oV = m_oCloseup.f_View({f_Battle3DMark(l_iFoe), f_Battle3DHeight(l_iFoe)}, {f_Battle3DMark(l_iBefore), f_Battle3DHeight(l_iBefore)}, l_oC.m_v3Eye, l_v2Tan);
+    if (l_fK <= 0.0f || m_oCloseup.f_Foe() >= (int)m_oCs.m_vFoes.size() || l_v2Tan.x <= 0.0f || l_v2Tan.y <= 0.0f) return;
+    std::vector<toms::sShotSubject> l_vFoes;
+    for (int l_iI = 0; l_iI < (int)m_oCs.m_vFoes.size(); l_iI++) l_vFoes.push_back({f_Battle3DMark(l_iI), f_Battle3DHeight(l_iI)});
+    const toms::sShotView l_oV = m_oCloseup.f_View(l_vFoes, l_oC.m_v3Eye, l_v2Tan);
     l_oC.m_v3Eye = glm::mix(l_oC.m_v3Eye, l_oV.m_v3Eye, l_fK);
     l_oC.m_v3Look = glm::mix(l_oC.m_v3Look, l_oV.m_v3Look, l_fK);
 }

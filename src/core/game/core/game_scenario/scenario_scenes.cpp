@@ -2,6 +2,7 @@
 #include "battle_cells.h"
 #include "battle_rules.h"
 #include "battle_state.h"
+#include "cinema_names.h"
 #include "combat_system.h"
 #include "dialogue_state.h"
 #include "field_keys.h"
@@ -37,6 +38,8 @@ bool cGame::f_ScenarioScene(const nlohmann::json& l_jSc, std::string& l_strError
         return f_ScenarioBattle(l_jSc, l_strError);
     } else if (l_strS == "arena") {
         return f_ScenarioArena(l_jSc, l_strError);
+    } else if (l_strS == toms::scene::g_pszCinematic) {   // "cinematic": { "event": its tile stepped on, or "scene": "<folder>/<id>", "step" }
+        return f_ScenarioCinematic(l_jSc.value(toms::field::g_pszCinematic, nlohmann::json::object()), l_strError);
     } else if (l_strS == "miniGame") {   // a reward event (docs/gameplay/07 phase 6): "miniGame": "<id in data/minigames.json>"
         m_oStory.f_OpenMiniGame(l_jSc.value(toms::field::g_pszMiniGame, std::string()));
         if (!m_oMiniGame.m_bOpen) return f_ScenarioBad(l_strError, "no mini-game \"" + l_jSc.value(toms::field::g_pszMiniGame, std::string()) + "\" (data/minigames.json)");

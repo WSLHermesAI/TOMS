@@ -262,6 +262,11 @@ inline constexpr const char g_pszWhereSw[]       = "chest.where_sw";
 inline constexpr const char g_pszWhereW[]        = "chest.where_w";
 }  // namespace CHEST_TEXT
 
+namespace CINEMA_TEXT {
+inline constexpr const char g_pszPlayNow[] = "cinema.play_now";
+inline constexpr const char g_pszSkip[]    = "cinema.skip";
+}  // namespace CINEMA_TEXT
+
 namespace CONTINUE_TEXT {
 inline constexpr const char g_pszDamaged[]            = "continue.damaged";
 inline constexpr const char g_pszEmpty[]              = "continue.empty";

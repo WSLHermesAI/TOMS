@@ -1,4 +1,4 @@
-# editor/ -- the Qt editors that run the game beside them: ui_editor and battle_editor (Qt6 Widgets + the bgfx game
+# editor/ -- the Qt editors that run the game beside them: ui_editor, battle_editor and cinematic_editor (Qt6 Widgets + the bgfx game
 # viewport, src/bgfx_viewport). Only configured when Qt 6 (MSVC 64-bit kit) was found (cmake/TomsPrerequisites.cmake).
 # (toms_editor, the old editor with the old stage editor, was removed on 2026-10-31: stage_event_editor, ui_editor and
 # battle_editor do its jobs.)
@@ -119,6 +119,29 @@ if(TOMS_BUILD_TESTS)
     set_tests_properties(smoke.battle_editor PROPERTIES LABELS "smoke" TIMEOUT 120)
 endif()
 
+# cinematic_editor: the story's cinematics made beside the running game (docs/gameplay/48_CINEMATIC_STORY.md §6)
+set(_cined_cpp src/cined/cined_main.cpp src/cined/scene_doc.cpp src/cined/time_line.cpp src/cined/property_panel.cpp src/cined/scene_fields.cpp
+    src/cined/camera_hand.cpp src/cined/cinematic_window.cpp src/cined/cinematic_window_build.cpp src/cined/cined_selftest.cpp)
+add_executable(cinematic_editor ${_cined_cpp}
+    src/cined/scene_doc.h src/cined/time_line.h src/cined/property_panel.h src/cined/camera_hand.h src/cined/cinematic_window.h src/cined/cined_selftest.h
+    src/bed_window/aspect_box.h
+    src/bgfx_viewport.h src/bgfx_viewport.cpp)
+toms_target_defaults(cinematic_editor)
+set_source_files_properties(${_cined_cpp} TARGET_DIRECTORY cinematic_editor PROPERTIES COMPILE_DEFINITIONS QT_NO_EMIT)
+target_include_directories(cinematic_editor PRIVATE src src/cined ${CMAKE_SOURCE_DIR}/src/engine/src ${TOMS_THIRD_PARTY_DIR}/json)
+target_link_libraries(cinematic_editor PRIVATE Qt6::Widgets toms_game_host studio_common)
+set_target_properties(cinematic_editor PROPERTIES
+    FOLDER "toms"
+    VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+if(TOMS_BUILD_TESTS)
+    # the scene file, the time line dragged, the rows typed in, undo -- no GPU
+    add_test(NAME cinematic_editor.selftest COMMAND cinematic_editor -platform offscreen --selftest)
+    set_tests_properties(cinematic_editor.selftest PROPERTIES LABELS "unit;studio" TIMEOUT 60)
+    # with a GPU: the baker's scene in the game view, played, the camera moved and taken
+    add_test(NAME smoke.cinematic_editor COMMAND cinematic_editor "--smoke=${CMAKE_BINARY_DIR}/test-run/cinematic_editor_smoke.png")
+    set_tests_properties(smoke.cinematic_editor PROPERTIES LABELS "smoke" TIMEOUT 120)
+endif()
+
 if(TOMS_BUILD_TESTS)
     # the text logic and file handling, no GPU
     add_test(NAME ui_editor.selftest COMMAND ui_editor -platform offscreen --selftest)
@@ -139,7 +162,7 @@ if(WIN32)
     if(_windeployqt)
         # each editor copies them itself, so building only one of them (F5 on ui_editor or battle_editor after
         # Delete Cache) still gives a program that starts
-        foreach(_qt_editor ui_editor battle_editor)
+        foreach(_qt_editor ui_editor battle_editor cinematic_editor)
             add_custom_command(TARGET ${_qt_editor} POST_BUILD
                 COMMAND "${_windeployqt}" --no-translations --no-compiler-runtime --no-system-d3d-compiler
                         --no-opengl-sw "$<TARGET_FILE:${_qt_editor}>"
@@ -148,7 +171,7 @@ if(WIN32)
         endforeach()
         # windeployqt copies only the windows platform plugin; the --selftest runs use -platform offscreen.
         if(TARGET Qt6::QOffscreenIntegrationPlugin)
-            foreach(_qt_editor ui_editor battle_editor)
+            foreach(_qt_editor ui_editor battle_editor cinematic_editor)
                 add_custom_command(TARGET ${_qt_editor} POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_qt_editor}>/platforms"
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:Qt6::QOffscreenIntegrationPlugin>"

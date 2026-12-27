@@ -119,6 +119,8 @@ public:
     const std::vector<toms::sBattleEvent>& f_BattleEvents() const;
     void f_SetBattlePace(const std::string& l_strPace);
     void f_DebugForceWin();
+    toms::cCinemaSystem& f_Cinema() { return m_oCinema; }   // the story's cinematics (game_cinema.cpp): the host's keys, the editor
+    bool f_CinemaShows() const { return m_oCinemaState.f_Shows(); }
     bool f_BattleCellsOn() const;
     void f_BattleStepCell(int l_iDx, int l_iDy);
     bool f_FreePlayRunning() const;
@@ -372,7 +374,7 @@ public:
     // requestStageTransition() and confirmStageTransition()/cancelStageTransition().
     bool f_StairsConfirmOpen() const { return m_oTravel.m_bStairsConfirmOpen; }
     // Q7: an OK popup ("Stairs unlocked: the stairs on floor 3 ..."), queued; Enter / Esc / its button close it.
-    bool f_NoticeOpen() const { return !m_oTravel.m_vNotices.empty(); }
+    bool f_NoticeOpen() const { return !m_oCinemaState.m_bOn && !m_oTravel.m_vNotices.empty(); }
     // Test hooks (toms_game --stair-lock=F01:ev_x, --events-done=ev_a,ev_b): lock a floor's first stair up behind
     // an event; finish events as if the player had (the unlock dialog included).
     void f_DebugLockStairs(const std::string& l_strFloor, const std::string& l_strEventId);
@@ -601,6 +603,17 @@ private:
     toms::sMoveGrid f_MoveGrid() const;              // the floor as the mover needs it now (cHeroMover)
     void f_SetUpMover();                             // its events: an arrow's step, a route's step
 
+    // ---- the story's cinematics (game_cinema.cpp, docs/gameplay/48)
+    void f_SetUpCinema();
+    nlohmann::json f_ReadScene(const std::string& l_strScene) const;   // "ch01/c1_rescue_baker"
+    bool f_StartScene(const std::string& l_strScene, const std::string& l_strEvent);
+    bool f_PlayEventScene(const std::string& l_strEvent);   // the event's own, instead of its actions now; they come after it
+    void f_CinemaAhead();
+    void f_SceneFight(const nlohmann::json& l_jMonsters, const std::string& l_strPlace);
+    void f_StepCinema(int l_iDtMs);
+    bool f_FightShown() const;
+    bool f_SceneFightLeft() const;            // a scene's fight is over, the scene not on again yet
+    bool f_ScenarioCinematic(const nlohmann::json& l_jC, std::string& l_strError);
     void f_MarkProgressDirty() { m_oSave.m_bSaveDirty = true; }   // the answer to sProgressChanged
     // Old saves keyed this floor's objects by position (and some by the file name rather than the floor id): move
     // those statuses to the keys statusKeyAt uses now. Called when a floor loads.

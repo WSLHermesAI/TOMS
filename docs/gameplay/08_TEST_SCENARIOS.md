@@ -176,3 +176,7 @@ The code is `src/core/game/core/game_scenario.cpp` (`Game::startScenario`, `Game
 
 
 **The tower** (2026-11-28): the expectation `"tower"`: `main` (the main screen open), `climb` (a climb on), `end` (the tally: `death` or `cleared`), `cleared` (chapter ids), `stamina` (the points now).
+
+**A cinematic** (2026-12-27): `"scene": "cinematic"` with `"cinematic": { "event": "<event id>" }` starts that event's scene ([48](48_CINEMATIC_STORY.md)). Acts: `cin_skip_now`
+(to the next choice or fight), `cin_choose:<n>`, `cin_press`, and the fight's `winFight` / `loseFight`. Expectations: `"cinematic"` (the id of the step now playing, `""`
+for none) and `"eventsFinished"` (event ids). A test that ends on the floor needs `"scene": "stage"` in `expect`.

@@ -50,14 +50,14 @@
     "height (the eye's, times his), deg (round to his side), pushIn (metres nearer at a full pull), margin (free round the targets), maxBack (metres it may move back to hold a group), reduced (its share with less effects).",
     "commands.jump: a close weapon (weapon_play.json without approach shoot) takes the hero to the monster (docs/gameplay/41 §4): crouchMs, jumpMs, landMs, then the play; stayMs after it, backMs home. arc: metres up. He lands gap metres from its middle and gapPerHeight more for each metre of its height, on the way to it (front 0) or right in front of it (front 1). stepM: his attack's own step there. dust, dustScale, sound: off the ground and on it.",
     "commands.jump.camera: beside him: inMs, backMs, distance (metres from the middle of the two), height (the eye's, times his), deg (0 behind him, 90 at his side), lookUp (metres it looks higher: room over their heads for the play's marks), margin, maxBack, reduced as in shoot.",
-    "commands.closeup: the camera close on one monster (docs/gameplay/41 §5b), while its attacker is picked and while it attacks: inMs, backMs, turnMs (from one to another), fill (its share of the picture's height), fillWide (at most, of its width), pitch (looking down at most this steeply), near (never farther than this share of the stage's own distance), atWide, atTall (where it stands beside the menu, -1..1 from the middle), reduced."
+    "commands.closeup: the camera close on one monster (docs/gameplay/41 §5b), while its attacker is picked and while it attacks: inMs, backMs, turnMs (from one to another), fill (its share of the picture's height), fillWide (at most, of its width), pitch (looking down at most this steeply), near and closest (never farther, never nearer than these shares of the stage's own distance), atWide, atTall (where it stands beside the menu, -1..1 from the middle), reduced."
   ],
-  "commands": {"closeup": {"inMs": 350, "backMs": 300, "turnMs": 300, "fill": 0.52, "fillWide": 0.7, "pitch": 0.22, "near": 0.9, "reduced": 0.4, "atWide": [-0.55, 0.0], "atTall": [0.0, 0.25]},
+  "commands": {"closeup": {"inMs": 1100, "backMs": 1000, "turnMs": 1100, "fill": 0.34, "fillWide": 0.7, "pitch": 0.22, "near": 0.9, "closest": 0.6, "reduced": 0.4, "atWide": [-0.55, 0.0], "atTall": [0.0, 0.25]},
     "defend": {"damage": 0.5, "parry": 1.5, "gauge": 1, "clock": 3.0, "maxMs": 8000},
-    "shoot": {"inMs": 350, "backMs": 300, "holdMs": 450, "distance": 3.8, "height": 1.3, "deg": 34, "pushIn": 0.5, "margin": 0.12, "maxBack": 5.0, "reduced": 0.4},
+    "shoot": {"inMs": 650, "backMs": 650, "holdMs": 450, "distance": 3.8, "height": 1.3, "deg": 34, "pushIn": 0.5, "margin": 0.12, "maxBack": 5.0, "reduced": 0.4},
     "jump": {"crouchMs": 250, "jumpMs": 350, "landMs": 150, "stayMs": 120, "backMs": 350, "arc": 0.8, "gap": 0.75, "gapPerHeight": 0.3, "front": 0.5, "stepM": 0.25,
       "dust": "miss_puff", "dustScale": 0.6, "sound": "sfx.walk",
-      "camera": {"inMs": 220, "backMs": 350, "distance": 4.6, "height": 0.6, "deg": 60, "lookUp": 0.35, "margin": 0.12, "maxBack": 6.0, "reduced": 0.4}}},
+      "camera": {"inMs": 450, "backMs": 650, "distance": 4.6, "height": 0.6, "deg": 60, "lookUp": 0.35, "margin": 0.12, "maxBack": 6.0, "reduced": 0.4}}},
   "bar_slow_speed_scale": 0.5,
   "bar_fast_speed_scale": 10,
   "bar_cooldown_ms": 1000,

@@ -21,7 +21,7 @@ struct sOverlaysData {
     std::string& m_strActiveEndingId;
     toms::cMainScreenNode& m_oMain;
     toms::sTowerState& m_oTower;
-
+    toms::sCinemaState& m_oCinemaState;
 };
 
 class cOverlays : private sOverlaysData {

@@ -413,6 +413,11 @@ bool cActor3D::f_Point(const std::string& l_strPlace, const glm::vec3& l_v3Offse
     return true;
 }
 
+float cActor3D::f_Tall() const {
+    glm::vec3 l_v3Low(0.0f), l_v3High(0.0f);
+    return m_oBody.m_oPose.f_Bounds(l_v3Low, l_v3High) ? l_v3High.y * m_fHeight : m_fHeight;
+}
+
 glm::vec3 cActor3D::f_FxPoint() const {
     glm::vec3 l_v3P(0.0f);
     return f_Point(m_oDef.m_strFxAt, glm::vec3(0.0f), l_v3P) ? l_v3P : glm::vec3(m_mat4Place * glm::vec4(0.0f, 0.55f, 0.0f, 1.0f));
@@ -446,6 +451,10 @@ bool cActor3D::f_OnString(glm::mat4& l_mat4Out) const {
     return true;
 }
 
+void cActor3D::f_ShowPart(const std::string& l_strName, bool l_bShow) {
+    for (size_t l_nI = 0; l_nI < m_vAttached.size(); l_nI++) if (m_oDef.m_vAttach[l_nI].m_strName == l_strName) m_vAttached[l_nI].m_bShown = l_bShow;
+}
+
 void cActor3D::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Tint, int l_iFogKind) const {
     glm::vec4 l_v4Now = l_v4Tint;
     if (m_oDef.m_iFadeMs > 0 && m_fOverMs > 0.0f && f_Playing() == state::g_pszDie) l_v4Now.a *= std::max(0.0f, 1.0f - m_fOverMs / (float)m_oDef.m_iFadeMs);
@@ -466,7 +475,7 @@ void cActor3D::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Tint, int l_iFogK
         l_pRen->f_DrawWorldModel(l_oW);
     };
     l_fnDraw(m_oBody.m_spModel, m_oBody.m_oPose, m_mat4Place, m_oDef.m_iSmooth);
-    for (size_t l_nI = 0; l_nI < m_vAttached.size(); l_nI++) l_fnDraw(m_vAttached[l_nI].m_spModel, m_vAttached[l_nI].m_oPose, m_mat4Place * f_AttachMatrix(l_nI));
+    for (size_t l_nI = 0; l_nI < m_vAttached.size(); l_nI++) if (m_vAttached[l_nI].m_bShown) l_fnDraw(m_vAttached[l_nI].m_spModel, m_vAttached[l_nI].m_oPose, m_mat4Place * f_AttachMatrix(l_nI));
     glm::mat4 l_mat4On(1.0f);
     if (m_bNocked && f_OnString(l_mat4On)) l_fnDraw(m_spShot, m_oShotPose, l_mat4On);
     for (const sStuck& l_oT : m_vStuck)   // (it moves with the target; gone softly)

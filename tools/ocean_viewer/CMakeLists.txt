@@ -1,9 +1,9 @@
 # ocean_viewer -- try the ocean and its sky on their own, with every setting on sliders (docs/engine/21_OCEAN_VIEWER.md): SDL3
-# window, bgfx. The waves are in toms_core (ocean_sim.*), the drawing and its shaders in toms_bgfx (ocean_renderer.*).
+# window, bgfx. The waves are in toms_engine (ocean_sim.*), the drawing and its shaders in toms_bgfx (ocean_renderer.*).
 # Desktop, and the web (tools\build_ocean_web.cmd: WebGL2, single-threaded).
 add_executable(ocean_viewer main.cpp)
 toms_target_defaults(ocean_viewer)
-target_link_libraries(ocean_viewer PRIVATE toms_core toms_bgfx bgfx bx ${TOMS_SDL3_TARGET})
+target_link_libraries(ocean_viewer PRIVATE toms_engine toms_bgfx bgfx bx ${TOMS_SDL3_TARGET})
 # bx (bgfx's headers) needs C++20; only this tool and toms_bgfx see them.
 set_target_properties(ocean_viewer PROPERTIES FOLDER "tools" CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON
                       VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")

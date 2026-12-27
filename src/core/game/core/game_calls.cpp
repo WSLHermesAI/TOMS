@@ -6,6 +6,7 @@
 #include "announce.h"
 #include "travel_state.h"
 #include "battle_system.h"
+#include "cinema_system.h"
 #include "file_gate.h"
 #include "floor_rules.h"
 #include "game_art.h"
@@ -76,13 +77,17 @@ void cGame::f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_oBattleS
 void cGame::f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) { m_oBattleSys.f_SetBattleBoxes(l_v4Player, l_vFoes); }
 void cGame::f_SetActors3D(bool l_bAllowed, bool l_bWaitForFiles) { m_oCast.f_SetAllowed(l_bAllowed); m_oCast.f_SetWait(l_bWaitForFiles); m_oWalkView.f_SetWaitForModels(l_bWaitForFiles); }
 void cGame::f_SetBattle3DAllowed(bool l_bAllowed) { m_oBattleSys.f_SetBattle3DAllowed(l_bAllowed); }
-const nlohmann::json* cGame::f_Battle3DStage() const { return m_oBattleSys.f_Battle3DStage(); }
-nlohmann::json cGame::f_Battle3DStageForFloor() const { return m_oBattleSys.f_Battle3DStageForFloor(); }
-std::vector<toms::sBattle3DLight> cGame::f_Battle3DLights() const { return m_oBattleSys.f_Battle3DLights(); }
-toms::sBattle3DCamera cGame::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const { return m_oBattleSys.f_Battle3DCamera(l_v2Device, l_v4Canvas); }
-void cGame::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) { m_oBattleSys.f_SetBattle3DView(l_bOn, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice); }
+const nlohmann::json* cGame::f_Battle3DStage() const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Stage() : m_oBattleSys.f_Battle3DStage(); }   // (a cinematic: its own place, camera, light)
+nlohmann::json cGame::f_Battle3DStageForFloor() const { return m_oCinema.f_On() ? m_oCinema.f_StageAhead() : m_oBattleSys.f_Battle3DStageForFloor(); }
+std::vector<toms::sBattle3DLight> cGame::f_Battle3DLights() const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Lights() : m_oBattleSys.f_Battle3DLights(); }
+toms::sBattle3DCamera cGame::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Camera(l_v2Device, l_v4Canvas) : m_oBattleSys.f_Battle3DCamera(l_v2Device, l_v4Canvas); }
+void cGame::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {
+    const bool l_bScene = m_oCinema.f_ShowsPlace();
+    m_oCinema.f_SetView(l_bOn && l_bScene, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
+    m_oBattleSys.f_SetBattle3DView(l_bOn && !l_bScene, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
+}
 void cGame::f_SetBattle3DComing(bool l_bComing) { m_oBattleSys.f_SetBattle3DComing(l_bComing); }
-std::vector<glm::vec4> cGame::f_Battle3DShadows() const { return m_oBattleSys.f_Battle3DShadows(); }
+std::vector<glm::vec4> cGame::f_Battle3DShadows() const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Shadows() : m_oBattleSys.f_Battle3DShadows(); }
 // the 3D town on the main screen (docs/gameplay/39): the host draws it as a floor
 bool cGame::f_TownShown() const { return m_oTown.f_IsOpen() && m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen() && !m_oOverlays.f_EndingActive(); }
 bool cGame::f_TownPlays() const { return f_TownShown() && !m_oOverlays.f_OverMain(); }
@@ -101,7 +106,12 @@ const nlohmann::json& cGame::f_Walk3DStage() const { return f_TownShown() ? m_oT
 const std::string& cGame::f_Walk3DStageKey() const { return f_TownShown() ? m_oTown.f_StageKey() : m_oWalkView.f_Walk3DStageKey(); }
 void cGame::f_SetSceneLoading(bool l_bLoading, int l_iDtMs) { m_oWalkView.f_SetSceneLoading(l_bLoading, l_iDtMs); }
 bool cGame::f_WalkSceneShown() const { return f_TownShown() || m_oWalkView.f_WalkSceneShown(); }
-toms::sWalk3DCamera cGame::f_Walk3DCamera(float l_fDtSeconds) { return f_TownShown() ? m_oTown.f_Camera(l_fDtSeconds) : m_oWalkView.f_Walk3DCamera(l_fDtSeconds); }
+toms::sWalk3DCamera cGame::f_Walk3DCamera(float l_fDtSeconds) {
+    if (f_TownShown()) return m_oTown.f_Camera(l_fDtSeconds);
+    toms::sWalk3DCamera l_oCam = m_oWalkView.f_Walk3DCamera(l_fDtSeconds);
+    m_oCinema.f_LeadFloorCamera(l_oCam, l_fDtSeconds);
+    return l_oCam;
+}
 void cGame::f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {
     const bool l_bTown = f_TownShown();
     m_oTown.f_SetView(l_bOn && l_bTown, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
@@ -124,8 +134,12 @@ void cGame::f_MiniGameTap() { m_oStory.f_MiniGameTap(); }
 void cGame::f_CloseMiniGame() { m_oStory.f_CloseMiniGame(); }
 bool cGame::f_FileGateOn() const { return m_oFileGate.f_FileGateOn(); }
 bool cGame::f_DebugOn(const char* l_pszSwitch) const { return m_oFileGate.f_DebugOn(l_pszSwitch); }
-void cGame::f_BuildUiState(toms::sUiState& l_oOut) const { m_oUi.f_BuildUiState(l_oOut); }
-void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) { m_oUi.f_UiEvent(l_strName, l_iArg); }
+void cGame::f_BuildUiState(toms::sUiState& l_oOut) const {
+    if (f_SceneFightLeft() && !m_oTitle.f_IsOpen()) { l_oOut = toms::sUiState{}; m_oCinema.f_FillUi(l_oOut.m_oCinema, true); return; }   // (not the floor for a moment)
+    if (m_oCinema.f_On() && m_oCinemaState.f_Shows() && !m_oTitle.f_IsOpen()) { l_oOut = toms::sUiState{}; m_oCinema.f_FillUi(l_oOut.m_oCinema); return; }   // only the cinematic's
+    m_oUi.f_BuildUiState(l_oOut);
+}
+void cGame::f_UiEvent(const std::string& l_strName, int l_iArg) { if (!m_oCinema.f_UiEvent(l_strName, l_iArg)) m_oUi.f_UiEvent(l_strName, l_iArg); }
 toms::eMenuTab cGame::f_PlayerMenuTab() const { return m_oUi.f_PlayerMenuTab(); }
 void cGame::f_OpenPlayerMenu(int l_iTab) { m_oUi.f_OpenPlayerMenu(l_iTab); }
 void cGame::f_ClosePlayerMenu() { m_oUi.f_ClosePlayerMenu(); }

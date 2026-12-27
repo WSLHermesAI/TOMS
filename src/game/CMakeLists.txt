@@ -2,25 +2,11 @@
 set(L        ${TOMS_CORE_SRC})
 set(L_ENGINE ${L}/engine)
 set(L_GAME   ${L}/game)
-include(${L}/engine_sources.cmake)   # TOMS_ANIM_SOURCES, TOMS_PARTICLE_SOURCES
 
-# ---- toms_core: the game code in src/core (every non-test source there) ----
+# ---- toms_core: the game's own code, src/core/game (every non-test source there), on the common library toms_engine
+# (src/core/engine/CMakeLists.txt; docs/project/17_BUILD_SPEED.md) ----
 # The *_test.cpp files are not built yet (CTest, migration phase 2).
 add_library(toms_core STATIC
-    ${L_ENGINE}/node.cpp ${L_ENGINE}/job_system.cpp ${L_ENGINE}/condition.cpp ${L_ENGINE}/entity_status.cpp
-    ${L_ENGINE}/encounter.cpp ${L_ENGINE}/power_bar.cpp
-    ${L_ENGINE}/safe_timer.cpp ${L_ENGINE}/tween.cpp ${L_ENGINE}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
-    ${L_ENGINE}/perf_window.cpp   # the performance checker's window (F4), its own object (docs/engine/25)
-    ${L_ENGINE}/singletons.cpp   # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
-    ${TOMS_ANIM_SOURCES} ${TOMS_PARTICLE_SOURCES} ${L_ENGINE}/sprite_mesh.cpp ${L_ENGINE}/gltf_anim_texture.cpp ${L_ENGINE}/gltf_pick.cpp ${L_ENGINE}/gltf_clip_import.cpp ${L_ENGINE}/ocean_sim.cpp
-    ${L_ENGINE}/gltf/gltf_model.cpp ${L_ENGINE}/gltf/mesh_refine.cpp ${L_ENGINE}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
-    ${L_ENGINE}/gltf/gltf_file.cpp ${L_ENGINE}/gltf/packed_model.cpp ${L_ENGINE}/gltf/gltf_material_read.cpp ${L_ENGINE}/gltf/gltf_mesh_read.cpp   # reading one, a part each
-    ${L_ENGINE}/gltf/gltf_scene_read.cpp ${L_ENGINE}/gltf/gltf_physics_read.cpp
-    ${L_ENGINE}/image_decode.cpp   # PNG/JPG (stb_image) and WebP (libwebp: the web build's atlas pages)
-    ${L_ENGINE}/bitmap_font.cpp   # picture fonts: FontText (docs/engine/09_FONT_TOOL.md)
-    ${L_ENGINE}/resource.cpp ${L_ENGINE}/resource_types.cpp ${L_ENGINE}/render_object.cpp   # docs/engine/12_RESOURCE_MANAGER.md
-    ${L_ENGINE}/glyph_atlas.cpp   # the web's text textures: each character once (docs/gameplay/01_RMLUI.md, Fonts)
-    ${L_ENGINE}/md5.cpp ${L_ENGINE}/downloads.cpp   # the web's files downloaded when needed (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md)
     ${L_GAME}/core/game.cpp ${L_GAME}/core/game_assets.cpp
     ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_dungeon.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp
     ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_story.cpp
@@ -67,6 +53,8 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system.cpp
     ${L_GAME}/systems/floor/walk_view3d.cpp ${L_GAME}/systems/floor/walk_hero3d.cpp
     ${L_GAME}/systems/town/town_plan.cpp ${L_GAME}/systems/town/town_camera.cpp ${L_GAME}/systems/town/town_view.cpp ${L_GAME}/systems/town/town_people.cpp ${L_GAME}/systems/town/town_walk_map.cpp ${L_GAME}/systems/town/town_folk.cpp ${L_GAME}/systems/town/town_crowd.cpp ${L_GAME}/systems/town/town_favors.cpp ${L_GAME}/systems/town/town_cast.cpp ${L_GAME}/systems/town/town_labels.cpp   # the 3D town (docs/gameplay/39)
+    ${L_GAME}/systems/cinema/scene_book.cpp ${L_GAME}/systems/cinema/scene_player.cpp ${L_GAME}/systems/cinema/scene_camera.cpp ${L_GAME}/systems/cinema/scene_cast.cpp ${L_GAME}/systems/cinema/cinema_system.cpp   # the story's cinematics (docs/gameplay/48)
+    ${L_GAME}/core/game_cinema.cpp   # the game feeds them and answers
     ${L_GAME}/systems/story/story_system.cpp
     ${L_GAME}/systems/ui/file_gate.cpp
     ${L_GAME}/systems/ui/game_ui_system.cpp   # the screens: game_ui_system/*_ui.cpp
@@ -140,48 +128,25 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/story/story_actions.cpp ${L_GAME}/systems/story/talk_system.cpp   # NPCs and their events (docs/gameplay/event_editor/08)
     compat/renderer.h)
 toms_target_defaults(toms_core)
-add_subdirectory(pictures)   # decoding pictures, a sky's light: optimised in Debug too
-target_sources(toms_core PRIVATE $<TARGET_OBJECTS:toms_pictures>)
 # compat/renderer.h: `Renderer` = the bgfx renderer (see the header).
 target_include_directories(toms_core BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/compat)
 target_include_directories(toms_core PUBLIC
-    ${L_GAME} ${L_GAME}/core ${L_GAME}/core/state ${L_GAME}/nodes
+    ${L_GAME} ${L_GAME}/core ${L_GAME}/core/names ${L_GAME}/core/state ${L_GAME}/nodes
     ${L_GAME}/systems/battle ${L_GAME}/systems/plays ${L_GAME}/systems/hero ${L_GAME}/systems/floor ${L_GAME}/systems/art   # systems/, by kind
-    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/dungeon ${L_GAME}/systems/ui ${L_GAME}/systems/auto ${L_GAME}/systems/actors ${L_GAME}/systems/town
+    ${L_GAME}/systems/story ${L_GAME}/systems/tower ${L_GAME}/systems/dungeon ${L_GAME}/systems/ui ${L_GAME}/systems/auto ${L_GAME}/systems/actors ${L_GAME}/systems/town ${L_GAME}/systems/cinema
     ${L_GAME}/save ${L_GAME}/ui ${L_GAME}/audio
     ${L_ENGINE}
     ${TOMS_THIRD_PARTY_DIR}/stb ${TOMS_THIRD_PARTY_DIR}/json ${TOMS_THIRD_PARTY_DIR}/miniaudio
     ${TOMS_THIRD_PARTY_DIR}             # <tweeny/easing.h> (anim/anim_clip.cpp)
     ${TOMS_SRC_DIR}/engine/src)          # bgfx_renderer.h (through compat/renderer.h), no bgfx headers
 # Only ImGui is linked here; bgfx itself stays out of the core code's compile settings.
-target_link_libraries(toms_core PUBLIC toms_imgui glm::glm)
-target_link_libraries(toms_core PRIVATE webpdecoder)   # image_decode.cpp
+target_link_libraries(toms_core PUBLIC toms_engine toms_imgui glm::glm)
+toms_shared_pch(toms_core)
 target_link_libraries(toms_core PUBLIC toms_sqlite)    # auto-play's play record (run_record.cpp; docs/gameplay/34 §6)
 if(WIN32)
     target_link_libraries(toms_core PRIVATE ole32 shell32 uuid)   # the replay browser's folder dialog (replay_browser.cpp)
 endif()
-target_include_directories(toms_core PRIVATE ${libwebp_SOURCE_DIR}/src)   # <webp/decode.h>
-if(NOT EMSCRIPTEN)   # the job system's worker threads (the web gets -pthread from the root CMakeLists)
-    find_package(Threads REQUIRED)
-    target_link_libraries(toms_core PUBLIC Threads::Threads)
-endif()
 set_target_properties(toms_core PROPERTIES FOLDER "toms")
-# cgltf (gltf/gltf_read.h): one header, fetched by cmake/TomsDependencies.cmake.
-target_include_directories(toms_core PRIVATE ${cgltf_SOURCE_DIR})
-
-# ---- toms_physics: glTF physics (KHR_physics_rigid_bodies) on Jolt Physics, docs/engine/08_GLTF.md §7 ----
-# Its own library so only what simulates links Jolt (gltf_viewer, the tests); the game does not, yet.
-add_library(toms_physics STATIC ${L_ENGINE}/gltf_physics.h ${L_ENGINE}/gltf/physics_world.h ${L_ENGINE}/gltf/gltf_physics.cpp
-            ${L_ENGINE}/gltf/physics_build.cpp ${L_ENGINE}/gltf/physics_shapes.cpp)
-toms_target_defaults(toms_physics)
-target_link_libraries(toms_physics PUBLIC toms_core PRIVATE Jolt)
-# Jolt is built without RTTI; with clang / GCC (the web) a class derived from one of its classes then needs a typeinfo
-# Jolt never made ("undefined symbol: typeinfo for JPH::GroupFilter"). MSVC makes it where it is used.
-if(NOT MSVC)
-    target_compile_options(toms_physics PRIVATE -fno-rtti)
-endif()
-set_target_properties(toms_physics PROPERTIES FOLDER "toms")
-
 # ---- toms_game_host: GameSession, shared by the SDL game and the Qt editor ----
 add_library(toms_game_host STATIC src/game_session.h
             src/game_session/session_start.cpp src/game_session/session_downloads.cpp src/game_session/session_frame.cpp
@@ -195,6 +160,7 @@ add_library(toms_game_host STATIC src/game_session.h
 toms_target_defaults(toms_game_host)
 target_include_directories(toms_game_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(toms_game_host PUBLIC toms_core toms_bgfx)
+toms_shared_pch(toms_game_host)
 if(EMSCRIPTEN)
     # The browser build packs assets/ and data/ into toms_game.data, mounted at /assets and /data.
     target_compile_definitions(toms_game_host PRIVATE TOMS_DEFAULT_ASSET_DIR="/assets")
@@ -332,7 +298,7 @@ if(EMSCRIPTEN)
     option(TOMS_WEB_THREADS "Web build with WebAssembly threads (set by the -mt presets, together with -pthread)" OFF)
     if(TOMS_WEB_THREADS)
         target_link_options(toms_game PRIVATE "-sPTHREAD_POOL_SIZE=5")
-        target_compile_definitions(toms_core PRIVATE TOMS_WEB_THREAD_POOL=4)
+        target_compile_definitions(toms_engine PRIVATE TOMS_WEB_THREAD_POOL=4)   # job_system.cpp
     endif()
     # (A content change re-runs file_plan.py, whose stamp re-links: the .data bundle never goes stale.)
 endif()

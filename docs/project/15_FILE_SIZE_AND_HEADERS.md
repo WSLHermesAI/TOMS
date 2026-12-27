@@ -66,7 +66,7 @@ public:
 
 ## 4. After a split
 
-1. Add the new files to their CMake list (`src/game/CMakeLists.txt`, `src/core/engine_sources.cmake`,
+1. Add the new files to their CMake list (`src/game/CMakeLists.txt`, `src/core/engine/CMakeLists.txt`,
    `src/engine/CMakeLists.txt`).
 2. Run `tools\build.cmd`, then `tools\test.cmd`. A file reported as "NOT MAPPED" gets a rule in `tools/test_select.py`.
    Its patterns must match the folder too: `story_system*`, not `story_system.*`.

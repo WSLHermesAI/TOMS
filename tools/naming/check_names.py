@@ -15,6 +15,7 @@ Log and error text stay strings.
 
 A line that must keep the literal (one the checker cannot tell apart) carries the comment  // name-ok
 """
+import glob
 import os
 import re
 import sys
@@ -26,6 +27,8 @@ FIELDS = os.path.join(CORE, 'field_keys.h')
 # the headers whose every name the code must use by its constant (game_names.h's namespaces are read the same way)
 NAME_HEADERS = [HEADER, os.path.join(CORE, 'text_keys.h'), os.path.join(CORE, 'res_keys.h')]
 UI_HEADER = os.path.join(CORE, 'ui_names.h')
+# the areas' own small headers (names/<area>_names.h: new fields and names of one area; docs/project/17_BUILD_SPEED.md)
+AREA_HEADERS = sorted(glob.glob(os.path.join(CORE, 'names', '*_names.h')))
 # the files that speak to the UI: there a literal equal to a UI name is one (elsewhere "player" or "gold" is something else)
 UI_FILES = {'game_ui.cpp', 'ui_model_battle.cpp', 'ui_model_menus.cpp'}
 DIRS = [os.path.join(ROOT, 'src', 'core', 'game'), os.path.join(ROOT, 'src', 'game', 'src')]
@@ -43,7 +46,7 @@ def f_ReadNames(l_vHeaders=None):
             if m and m.group(1) != 'toms':
                 ns = m.group(1)
             m = CONST.match(line)
-            if m and ns and ns != 'pattern':   # res_keys.h's patterns ("stage") are families, named by f_PathFor
+            if m and ns and ns not in ('pattern', 'field', 'ui'):   # res_keys.h's patterns ("stage") are families, named by f_PathFor
                 names.setdefault(m.group(2), []).append('toms::%s::%s' % (ns, m.group(1)))
     return names
 
@@ -111,24 +114,70 @@ def f_IsPlaceholder(pre):
 def f_ReadFields():
     """{field name: "toms::field::g_pszX"} from field_keys.h."""
     out = {}
-    for line in open(FIELDS, encoding='utf-8'):
-        m = CONST.match(line)
-        if m:
-            out[m.group(2)] = 'toms::field::' + m.group(1)
+    for l_strH in [FIELDS] + AREA_HEADERS:
+        ns = 'field' if l_strH == FIELDS else None
+        for line in open(l_strH, encoding='utf-8'):
+            m = re.match(r'\s*namespace\s+(\w+)\s*\{', line)
+            if m and m.group(1) != 'toms':
+                ns = m.group(1)
+            m = CONST.match(line)
+            if m and ns == 'field':
+                out[m.group(2)] = 'toms::field::' + m.group(1)
+    return out
+
+
+def f_ReadUi():
+    """{UI name: ["toms::ui::g_pszX", ...]} from ui_names.h and the areas' headers."""
+    out = {}
+    for l_strH in [UI_HEADER] + AREA_HEADERS:
+        ns = None
+        for line in open(l_strH, encoding='utf-8'):
+            m = re.match(r'\s*namespace\s+(\w+)\s*\{', line)
+            if m and m.group(1) != 'toms':
+                ns = m.group(1)
+            m = CONST.match(line)
+            if m and ns == 'ui':
+                out.setdefault(m.group(2), []).append('toms::ui::' + m.group(1))
+    return out
+
+
+def f_Doubles():
+    """A constant defined in two headers: a file that includes both would not compile."""
+    seen, out = {}, []
+    for l_strH in [HEADER, FIELDS, UI_HEADER] + AREA_HEADERS:
+        ns = None
+        for no, line in enumerate(open(l_strH, encoding='utf-8'), 1):
+            m = re.match(r'\s*namespace\s+(\w+)\s*\{', line)
+            if m and m.group(1) != 'toms':
+                ns = m.group(1)
+            m = CONST.match(line)
+            if m:
+                where = '%s:%d' % (os.path.relpath(l_strH, ROOT).replace('\\', '/'), no)
+                if (ns, m.group(1)) in seen:
+                    out.append('%s: toms::%s::%s is already in %s: include that header' % (where, ns, m.group(1), seen[(ns, m.group(1))]))
+                seen.setdefault((ns, m.group(1)), where)
     return out
 
 
 def main():
-    names, fields, ui = f_ReadNames(NAME_HEADERS), f_ReadFields(), f_ReadNames([UI_HEADER])
-    found = []
+    names, fields, ui = f_ReadNames(NAME_HEADERS), f_ReadFields(), f_ReadUi()
+    # an area's names are its own: only a file that includes the area's header must use them ("low" is a camera shot in
+    # a cinematic, something else in a fight)
+    area = {os.path.basename(h): f_ReadNames([h]) for h in AREA_HEADERS}
+    found = f_Doubles()
     for base in DIRS:
         for dp, _, fs in os.walk(base):
             for f in fs:
-                if not f.endswith(('.cpp', '.h')) or f.endswith('_test.cpp') or f in SKIP:
+                if not f.endswith(('.cpp', '.h')) or f.endswith('_test.cpp') or f in SKIP or os.path.basename(dp) == 'names':
                     continue
                 path = os.path.join(dp, f)
                 raw = open(path, encoding='utf-8', errors='replace').read()
                 rawlines = raw.split('\n')
+                known = dict(names)
+                for l_strH, l_mapN in area.items():
+                    if '#include "%s"' % l_strH in raw:
+                        for v, c in l_mapN.items():
+                            known[v] = known.get(v, []) + c
                 code = f_StripComments(raw).split('\n')
                 for no, line in enumerate(code, 1):
                     if '// name-ok' in rawlines[no - 1]:
@@ -137,13 +186,13 @@ def main():
                         v, pre = m.group(1), line[:m.start()]
                         where = '%s:%d: "%s"' % (os.path.relpath(path, ROOT).replace('\\', '/'), no, v)
                         if UI_CALL.search(pre):
-                            found.append('%s -> %s' % (where, ' / '.join(ui.get(v, [])) or 'a new line in ui_names.h'))
+                            found.append('%s -> %s' % (where, ' / '.join(ui.get(v, [])) or 'a new line in names/<area>_names.h (or ui_names.h)'))
                             continue
                         is_key = KEY_AT.search(pre) or f_IsPlaceholder(pre) or (PAIR_KEY.search(pre) and not C_ARRAY.search(pre) and re.match(r'\s*,', line[m.end():]))
                         if is_key and IDENT.match(v):
-                            found.append('%s -> %s' % (where, fields.get(v, 'a new line in field_keys.h')))
-                        elif v in names:
-                            found.append('%s -> %s' % (where, ' / '.join(names[v])))
+                            found.append('%s -> %s' % (where, fields.get(v, 'a new line in its area\'s src/core/game/core/names/<area>_names.h')))
+                        elif v in known:
+                            found.append('%s -> %s' % (where, ' / '.join(known[v])))
                         elif f in UI_FILES and v in ui:
                             found.append('%s -> %s' % (where, ' / '.join(ui[v])))
     for l in found:

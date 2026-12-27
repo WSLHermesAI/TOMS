@@ -12,7 +12,7 @@ namespace toms {
 
 namespace {
 constexpr float g_fHalfWide = 0.4f;     // a monster's half width, times its height
-constexpr float g_fTurnMs = 300.0f;     // turning to another monster
+constexpr float g_fTurnMs = 600.0f;     // turning to another monster
 constexpr float g_fPullPerMs = 0.004f;  // how fast the camera follows the pull
 constexpr float g_fStep = 0.1f;         // metres back at a time until all fit
 

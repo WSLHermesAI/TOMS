@@ -14,13 +14,15 @@
 #include <json.hpp>
 
 const nlohmann::json* toms::cBattleSystem::f_FightPlace() const {
-    std::string l_strOwn = m_oScenario.m_strPlace;   // else the first monster that names one: a boss's own place
+    std::string l_strOwn = !m_strAskedPlace.empty() ? m_strAskedPlace : m_oScenario.m_strPlace;   // else the first monster that names one: a boss's own place
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) {
         const auto l_itT = m_oData.m_mapEnemyTpl.find(l_oF.m_oEnemy.m_strId);
         if (l_strOwn.empty() && l_itT != m_oData.m_mapEnemyTpl.end()) l_strOwn = l_itT->second.value(toms::field::g_pszPlace, std::string());
     }
     return m_oPlaces.f_Pick(m_oSt.m_strTheme, f_BattleFloorNumber(), l_strOwn);
 }
+
+const nlohmann::json* toms::cBattleSystem::f_PlaceNamed(const std::string& l_strPlace) const { return m_oPlaces.f_Pick(m_oSt.m_strTheme, f_BattleFloorNumber(), l_strPlace); }
 
 void toms::cBattleSystem::f_StepBattleMusic(int l_iDtMs) {
     if (m_oCs.m_bWon || m_oCs.m_bWinPending || (!m_oCs.m_bActive && m_oCs.m_iResultPauseMs > 0)) return;   // (the result's own piece plays)

@@ -228,6 +228,9 @@ public:
     // ---- the battle in 3D (docs/gameplay/21_BATTLE_3D.md): a 3D stage drawn by the host, the 2D fighters standing in it ----
     // The host can draw a 3D stage (mesh shaders, not --battle-3d=off): set once when it starts.
     void f_SetBattle3DAllowed(bool l_bAllowed);
+    const nlohmann::json* f_PlaceNamed(const std::string& l_strPlace) const;   // "": the floor's look; null: no 3D place
+    void f_AskPlace(const std::string& l_strPlace) { m_strAskedPlace = l_strPlace; }   // the next fight is there (a cinematic's); "": as usual
+    void f_LoadBattleFxFile();
     // This battle's stage (battle.json "stages3d", chosen by floor like "backdrops") while a battle is shown and 3D is
     // allowed; null: none (the painted backdrop).
     const nlohmann::json* f_Battle3DStage() const;
@@ -435,7 +438,6 @@ public:
     bool f_FoeStrikes(int l_iFoe) const;
     std::string f_FoeAttackKind(int l_iFoe, const toms::sMoveDef& l_oMove) const;
     void f_PlayResultMusic(bool l_bWon);
-    void f_LoadBattleFxFile();
     const toms::sWeaponFx* f_BattleWeaponFx(bool l_bTop = false) const;
     void f_PlayBattleFx(const std::string& l_strEffect, int l_iWho, int l_iDelayMs = 0);
     void f_FoeEffectsOnDeath(int l_iFoe);
@@ -535,6 +537,7 @@ private:
     toms::cKeyFinger m_oFinger;
     bool m_bFingerRing = false;
     toms::cBattlePlaces m_oPlaces;
+    std::string m_strAskedPlace;
     toms::cBattleMusic m_oMusic;
     toms::cBattleMaterials m_oMaterials;
     toms::cBossShow m_oBossShow;

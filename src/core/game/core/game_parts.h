@@ -15,6 +15,7 @@
 #include "battle_state.h"
 #include "battle_tuning.h"
 #include "battle_view_state.h"
+#include "cinema_state.h"
 #include "combat_system.h"
 #include "controls.h"
 #include "controls_screen.h"
@@ -98,6 +99,7 @@ struct sGameParts {
     std::unique_ptr<toms::cWalkView3D> f_MakeWalkView();
     std::unique_ptr<toms::cTownView> f_MakeTown();
     std::unique_ptr<toms::cStorySystem> f_MakeStory();
+    std::unique_ptr<toms::cCinemaSystem> f_MakeCinema();
     std::unique_ptr<toms::cFileGate> f_MakeFileGate();
     std::unique_ptr<toms::cGameUi> f_MakeUi();
     std::unique_ptr<toms::cPreviews> f_MakePreviewSys();
@@ -155,6 +157,7 @@ struct sGameParts {
     toms::sSaveState m_oSave;            // the slot in use, the play time, the autosave
     toms::sScenarioState m_oScenario;    // a test scenario: what it expects, its overrides
     toms::sPreviewState m_oPreviews;     // the developer previews (--anim, --fx, --mesh-test)
+    toms::sCinemaState m_oCinemaState;   // a story cinematic plays (docs/gameplay/48)
     toms::sSpriteSheet m_oSprites;       // the sprite layers, the prebuilt atlas, the art styles
 
     // DEBUG: hide individual overlay subsystems to bisect stray-sprite bugs.
@@ -350,6 +353,10 @@ struct sGameParts {
     // ---- cTownView (town_view.h): the 3D town outside the tower (docs/gameplay/39)
     std::unique_ptr<toms::cTownView> m_upTown = f_MakeTown();
     toms::cTownView& m_oTown = *m_upTown;
+    // ---- cCinemaSystem (cinema_system.h): the story's cinematics (docs/gameplay/48); game_cinema.cpp answers it
+    std::unique_ptr<toms::cCinemaSystem> m_upCinema = f_MakeCinema();
+    toms::cCinemaSystem& m_oCinema = *m_upCinema;
+    toms::sCinemaRun m_oCinemaRun;       // the fight of the one playing, and the event it was started for
     // ---- cStorySystem (story_system.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cStorySystem> m_upStory = f_MakeStory();
     toms::cStorySystem& m_oStory = *m_upStory;

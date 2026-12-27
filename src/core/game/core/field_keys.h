@@ -182,6 +182,7 @@ inline constexpr const char g_pszChats[]                 = "chats";
 inline constexpr const char g_pszClock[]                  = "clock";
 inline constexpr const char g_pszClose[]                 = "close";
 inline constexpr const char g_pszCloseup[]                 = "closeup";
+inline constexpr const char g_pszClosest[]                 = "closest";
 inline constexpr const char g_pszCOLOR0[]                  = "COLOR_0";
 inline constexpr const char g_pszCommand[]                = "command";
 inline constexpr const char g_pszCommands[]               = "commands";

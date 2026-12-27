@@ -1,6 +1,7 @@
 // ui_model_menus.cpp -- see ui_model.h: the menus and the other screens.
 #include "ui_model.h"
 
+#include "cinema_names.h"
 #include "field_keys.h"
 #include "ui_names.h"   // toms::ui: the names the .rml / .rcss files use
 #include "ui_state.h"
@@ -35,6 +36,31 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszCaptureTitle, &sUiControls::m_strCaptureTitle);
         l_oS.RegisterMember(toms::ui::g_pszCaptureBody, &sUiControls::m_strCaptureBody);
         l_oS.RegisterMember(toms::ui::g_pszCaptureCancel, &sUiControls::m_strCaptureCancel);
+    }
+    if (auto l_oS = l_oC.RegisterStruct<sUiSceneSign>()) {   // a story cinematic (docs/gameplay/48)
+        l_oS.RegisterMember(toms::ui::g_pszText, &sUiSceneSign::m_strText);
+        l_oS.RegisterMember(toms::ui::g_pszX, &sUiSceneSign::m_fX);
+        l_oS.RegisterMember(toms::ui::g_pszY, &sUiSceneSign::m_fY);
+    }
+    l_oC.RegisterArray<std::vector<sUiSceneSign>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiCinema>()) {
+        l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiCinema::m_bVisible);
+        l_oS.RegisterMember(toms::ui::g_pszBars, &sUiCinema::m_bBars);
+        l_oS.RegisterMember(toms::ui::g_pszBlack, &sUiCinema::m_fBlack);
+        l_oS.RegisterMember(toms::ui::g_pszTitleCard, &sUiCinema::m_strTitleCard);
+        l_oS.RegisterMember(toms::ui::g_pszSpeaker, &sUiCinema::m_strSpeaker);
+        l_oS.RegisterMember(toms::ui::g_pszColor, &sUiCinema::m_strColor);
+        l_oS.RegisterMember(toms::ui::g_pszText, &sUiCinema::m_strText);
+        l_oS.RegisterMember(toms::ui::g_pszKeyMark, &sUiCinema::m_bKeyMark);
+        l_oS.RegisterMember(toms::ui::g_pszChoices, &sUiCinema::m_vChoices);
+        l_oS.RegisterMember(toms::ui::g_pszSigns, &sUiCinema::m_vSigns);
+        l_oS.RegisterMember(toms::ui::g_pszPlayOn, &sUiCinema::m_bPlay);
+        l_oS.RegisterMember(toms::ui::g_pszPlayText, &sUiCinema::m_strPlayText);
+        l_oS.RegisterMember(toms::ui::g_pszPlayMark, &sUiCinema::m_strPlayMark);
+        l_oS.RegisterMember(toms::ui::g_pszPlayGoodAt, &sUiCinema::m_strPlayGoodAt);
+        l_oS.RegisterMember(toms::ui::g_pszPlayGoodW, &sUiCinema::m_strPlayGoodW);
+        l_oS.RegisterMember(toms::ui::g_pszSkipLabel, &sUiCinema::m_strSkipLabel);
+        l_oS.RegisterMember(toms::ui::g_pszSkipShare, &sUiCinema::m_strSkipShare);
     }
     if (auto l_oS = l_oC.RegisterStruct<sUiDialogue>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiDialogue::m_bVisible);

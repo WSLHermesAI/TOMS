@@ -249,6 +249,8 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
         }
         return eTouch::Stop;
     }
+    if (l_oG.f_PlayEventScene(l_strEvId)) return eTouch::Stop;   // its cinematic first (docs/gameplay/48); this again when it was seen (f_StepCinema)
+    const bool l_bShown = l_oG.m_oCinemaRun.m_strShownFor == l_strEvId;
     std::string l_strText = l_oG.m_oLocale.f_Tr(l_strEvId + ".text");
     if (l_strText.empty() || l_strText == l_strEvId + ".text") l_strText = l_strEvId;   // missing -> the id, not blank
     // its words: a dialog under its title, else "Hint" (announce.h; the owner, 2026-12-18)
@@ -273,7 +275,7 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
         l_oG.m_oPl.m_iGold = std::max(0, l_oG.m_oPl.m_iGold + l_oPick.m_iGold);
         l_fnGot(l_fnSigned(l_oPick.m_iGold) + " GOLD");
     }
-    l_fnSay(l_strGot.empty() ? l_strText : l_strText + "  [" + l_strGot + "]");
+    if (!l_bShown || !l_strGot.empty()) l_fnSay(l_bShown ? l_strGot : l_strGot.empty() ? l_strText : l_strText + "  [" + l_strGot + "]");
     // The record's `actions`, then finished the first time (06 section 6 item 2): the run flag, the event log, its
     // `next` events woken, and the stairs it opens say so (Q7).
     const int l_iGen = l_oG.m_oFloor.f_Generation();

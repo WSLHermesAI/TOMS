@@ -16,6 +16,7 @@
 #include "walk_camera.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
+#include "cinema_system.h"
 
 using namespace toms::game_detail;
 
@@ -25,6 +26,7 @@ void cGame::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     if (!(l_fPx == l_fPx) || !(l_fPy == l_fPy)) return;             // NaN (zero-size canvas)
     if (l_fPx < 0 || l_fPy < 0 || (m_pRen && (l_fPx > (float)m_pRen->f_Width() || l_fPy > (float)m_pRen->f_Height()))) return;   // on the canvas
     if (l_iPhase == 2) m_oFpPad.f_Release();   // let go: a held arrow stops (even if a fight or a box opened meanwhile)
+    if (m_oCinemaState.f_Shows()) { if (l_iPhase == 0) m_oCinema.f_Press(); return; }   // a cinematic: a tap goes on (docs/gameplay/48)
     if (f_TownPlays()) { m_oTown.f_Pointer(l_iPhase, l_fPx, l_fPy); return; }   // the 3D town (docs/gameplay/39)
     if (l_iPhase != 0 || m_oOverlays.f_ModalActive()) return;
     if (m_oWalkView.f_FpPadShown() && m_oWalk.m_bWalk3DOn && m_oFpPad.f_Press(m_oWalkView.f_FpPadScreen(), l_fPx, l_fPy)) return;   // the arrows on the screen (docs/gameplay/29 §1)

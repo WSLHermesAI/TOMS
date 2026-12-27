@@ -1,0 +1,26 @@
+{
+  "_comment": "The baker's rescue on F03 when the fight is lost (docs/gameplay/48): the scene is over, the event is not finished, the baker is not home, and the next try begins at the answer (the run flag cinema.again.<scene>).",
+  "scene": "cinematic",
+  "stage": "F03",
+  "battle3d": true,
+  "actors3d": true,
+  "player": {
+    "equip": [
+      "sword"
+    ]
+  },
+  "cinematic": {
+    "event": "ev_c1_rescue_baker"
+  },
+  "test": {
+    "frames": 230,
+    "acts": "cin_skip_now@25,cin_choose:0@50,cin_skip_now@75,loseFight@135"
+  },
+  "expect": {
+    "scene": "stage",
+    "cinematic": "",
+    "flags": [
+      "cinema.again.c1_rescue_baker"
+    ]
+  }
+}

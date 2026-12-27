@@ -120,6 +120,7 @@ Bow, long bow, staff and wand, and every spell with any weapon.
 - **The monsters' cards:** each monster has a card with its name and HP. Tap a card to look at that monster, tap it again (or "Pick this one") to attack it, or go through them with the
   directions and confirm. Tapping the monster itself still works.
 - **A monster attacks:** the camera goes close to it for the whole beat ([27](27_ATTACK_MOMENT_AND_TOWER_RUN.md) §2.1), then back.
+- **Not too near, not too fast** (the owner, 2026-12-27, after playing): never nearer than 0.6 of the stage's own distance (`closest`), about 1 s each way (`inMs`, `backMs`, `turnMs`), with a soft start and stop, also when sent back half way. The shots behind and beside the hero take 0.45 to 0.65 s (0.22 to 0.35 s before).
 - **"Reduce effects" on:** it goes 0.4 of the way. With the 3D battle off there is no camera move.
 - The numbers are in `battle.json` `"commands"` `"closeup"`: the times, how much of the picture the monster fills, where it stands beside the menu.
   Code: `cFoeCloseup` (`foe_closeup.h`). Tests: `unit.foe_closeup_test`, `scenario.battle_command_cards`.
