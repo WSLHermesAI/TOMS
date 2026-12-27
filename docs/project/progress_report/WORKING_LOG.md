@@ -989,3 +989,6 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
   new names in `core/names/<area>_names.h` (11 s, not about 60 s). check_names.py, rename_cpp.py and test_select.py follow it.
 - **2026-12-27** — **Cinematic story C1–C3** (docs/gameplay/48): the scene player, the Cinematic Editor and one scene, the baker's rescue on F03; seven faults
   fixed after the owner's first pictures. The style waits for the owner's word. Changed-only: 19 of 553 passed. Windows only.
+- **2026-12-27** — **Web version 45 published** (gh-pages `10b3901f`): the baker's scene is a download part, `scene/<id>` (engine 26 §3), checked again as the scene starts;
+  its place is not asked for while files are on their way (it stayed black). New stream.cinematic; run_stream.cmake fails on a 3D place read too early. Changed-only: 15 of 554 passed (318 more switched off).
+  web_smoke_test passed on the package (threads, no threads) and online; the scene played to its end in Chrome from the package.

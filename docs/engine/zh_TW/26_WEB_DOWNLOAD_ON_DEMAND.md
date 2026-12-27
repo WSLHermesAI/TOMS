@@ -61,6 +61,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | `look/<名稱>` | `stage3d/looks/<名稱>/` 和它在 `stage3d.json` 的那一列 | 用到這個外觀的樓層 |
 | `foe/<怪物>` | 它在 `enemies.json` 的項目、它在 `looks.json` 的外觀（沿著 `base`）、它在 `actors3d.json` 的 3D 角色（[29](29_3D_HERO.md) §8） | 有這隻怪物的樓層、它的戰鬥 |
 | `gear/<物品>` | 它在 `items.json` 的項目（武器的戰鬥動畫）、拿著它的 3D 英雄（`actors3d.json`：戰鬥和行走） | 英雄裝備的武器；換上另一把時立刻在背景要求 |
+| `scene/<id>` | 一段劇情動畫（`cinematics/<id>.json`，[gameplay 48](../../gameplay/zh_TW/48_CINEMATIC_STORY.md)）：3D 人物和他們拿的東西、音樂、要打的怪物 | 有這段動畫的樓層 |
 | `town` | `town.json`（模型、天空、地面外觀）、3D 居民（`town_people.json`、`actors3d.json`） | 打開 3D 城鎮時（§4.7） |
 
 每個部分會沿著它的檔案所指名的東西追下去：`resources.json` 的 key 或路徑、`.anim` 或 `.particle` 的 `atlases`、`.atlas` 的圖頁
@@ -189,6 +190,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | `stream.walk_3d` | 3D 的 F01：外觀、walk、上面的怪物、武器；預先下載下一層 |
 | `stream.battle_3d` | 3D 場景上的戰鬥 |
 | `stream.battle_boss` | 頭目的登場：它的音效和特效 |
+| `stream.cinematic` | F03 救麵包師的動畫：人物、道具、音樂和戰鬥 |
 | `stream.town` | 主畫面、打開城鎮、下載它的檔案、走到村莊的房子（§4.7） |
 | `stream.download_box` | 在樓層檔案下載途中停下：`test-run/stream/download_box/download_box.png` 顯示下載框 |
 | `stream.format_switch` | 設定 > 下載畫質：往下到小檔案、按是：已存檔並要求重新啟動（§4.6） |

@@ -297,6 +297,7 @@ if(Python3_Interpreter_FOUND)
     toms_stream_test(walk_3d          scenarios/walk_3d          120 64  1)   # a floor: its look, the walk, its monsters, the weapon
     toms_stream_test(battle_3d        scenarios/battle_3d        120 64  1)   # a battle: the fight, the foe, the 3D stage
     toms_stream_test(battle_boss      scenarios/battle_boss_intro 200 64 1)   # a boss's intro: its sounds and effects
+    toms_stream_test(cinematic        scenarios/cinematic_baker 420 64 1)   # a story scene on its floor (docs/gameplay/48): its people, their things, its music, its fight
     toms_stream_test(town             scenarios/main_town        520 64  1)   # (more frames than its own 420: the download takes some) the 3D town, downloaded when it is opened (docs/engine/26 §4.7)
     toms_stream_test(download_box     scenarios/walk_3d          40  0.5 0)   # the box mid-download (a picture to look at)
     # Settings > Download quality (docs/engine/32 §7): the small files chosen, saved, a relaunch asked for; a battle in

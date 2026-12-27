@@ -20,7 +20,7 @@
 - **The Cinematic Editor** (`Editor/CinematicEditor.cmd`): the real game picture, a six-track time line, the camera by mouse, the scene's files listed by itself.
 - **Faster builds** ([17](../17_BUILD_SPEED.md)): the common library `src/core/engine`, a precompiled header, and new names in small headers by area (`core/names/`): 11 s instead of about 60 s.
 - **The close camera** (docs/gameplay/41 §5b) is farther and slower.
-- Windows, changed-only: 19 of 553 passed (528 more selected ones are switched off); the close camera 10 of 548. Committed and pushed, not published: web version 44 does not have these.
+- Windows, changed-only: 19 of 553 passed (528 more selected ones are switched off); the close camera 10 of 548. Committed and pushed. **Online** since 2026-12-27 22:21 as web version 45 (`34e61894` and the web fixes made after it: the scene's files download with its floor); the scene was played in Chrome.
 - **Next:** the owner judges the baker's scene; no other scene is made before that. On a yes: the rest of chapter 1. Q305–Q308 are open ([13](../13_OPEN_DECISIONS.md)).
 
 **The new town (V4), close to the enemy, the map on half the screen, the Controls screen, a weapon's Info button, the magic knife** (2026-12-27; [DAILY_2026-12-27.md](DAILY_2026-12-27.md)):

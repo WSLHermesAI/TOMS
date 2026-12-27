@@ -167,7 +167,7 @@ The names in this example (`threaten`, `sfx.blade_draw`) show the idea; some do 
 - You never write `uses`. The editor makes it on every save from what the steps really use.
 - **It holds names, not copies.** The baker's model is in five scenes but stored once, so a better model changes all five.
 - **The game reads it** when the floor is entered and loads those files while the player walks, so the scene starts without a pause. The web
-  version can later download exactly these files before it.
+  version downloads exactly these files with the floor, and checks them again as the scene starts ([engine 26](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md) §3).
 - **The editor shows a missing thing in red.** A test checks every scene: names that do not exist, a list that is out of date, a line without
   Chinese or English.
 
@@ -343,7 +343,8 @@ next start.
 | Templates, pictures of the cast | yes | no: duplicate a scene, pick names from a list |
 | Opening a scene from the event editor | one click | not yet |
 | Auto-play and replays | the words as talk pages | the event's old talk, same results |
-| Web, Android | later | not built |
+| Web | later | built 2026-12-27, when the owner asked |
+| Android | later | not built |
 
 **After the first look at the pictures (2026-12-27):** the baker is tied to a post with a rope, the bandit has a knife (also in his fights elsewhere), both
 are seen on the floor in the first shot, the hero comes in from the side so the blow can be seen, and he puts his sword away after the fight. For this

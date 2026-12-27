@@ -5,6 +5,7 @@
 #include "actor_cast.h"
 #include "battle_node.h"
 #include "battle_view_state.h"
+#include "cinema_names.h"
 #include "downloads.h"
 #include "event_bus.h"
 #include "field_keys.h"
@@ -23,6 +24,7 @@
 #include "res_keys.h"
 #include "resource.h"
 #include "save_slots.h"
+#include "scene_book.h"
 #include "stage.h"
 #include "text_keys.h"
 #include "title_screen.h"
@@ -158,6 +160,12 @@ std::vector<std::string> toms::cFileGate::f_FloorParts(const sStage& l_oSt) cons
     for (const auto& l_oE : l_oSt.m_vEntities)   // its monsters: their battle clips come before the floor shows (Q150)
         if (!l_oE.m_bConsumed && l_oE.m_strKind.rfind(l_strMonster, 0) == 0)
             l_vParts.push_back(std::string(toms::download_part::g_pszFoe) + l_oE.m_strKind.substr(l_strMonster.size()));
+    for (const auto& l_oE : l_oSt.m_vEntities) {   // its story scenes (docs/gameplay/48): one starts as soon as the hero steps there
+        const auto l_itD = l_oE.m_bConsumed ? m_oData.m_mapEventDefs.end() : m_oData.m_mapEventDefs.find(l_oE.m_strId);
+        if (l_itD == m_oData.m_mapEventDefs.end()) continue;
+        const nlohmann::json l_jA = toms::cSceneBook::f_ActionIn(l_itD->second.m_jActions);
+        if (l_jA.is_object()) l_vParts.push_back(toms::download_part::g_pszScene + l_jA.value(toms::field::g_pszScene, std::string()));
+    }
     return l_vParts;
 }
 

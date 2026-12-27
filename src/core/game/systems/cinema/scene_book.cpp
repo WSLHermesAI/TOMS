@@ -3,6 +3,7 @@
 
 #include "cinema_names.h"
 #include "field_keys.h"
+#include "game_names.h"
 
 #include <algorithm>
 #include <iterator>
@@ -94,6 +95,13 @@ sScene cSceneBook::f_Read(const nlohmann::json& l_jFile) {
         l_oS.m_vSteps.push_back(std::move(l_oT));
     }
     return l_oS;
+}
+
+nlohmann::json cSceneBook::f_ActionIn(const nlohmann::json& l_jActions) {
+    if (!l_jActions.is_array()) return nlohmann::json();
+    for (const auto& l_jA : l_jActions)
+        if (l_jA.is_object() && l_jA.value(toms::field::g_pszType, std::string()) == toms::story_action::g_pszCinematic) return l_jA;
+    return nlohmann::json();
 }
 
 nlohmann::json cSceneBook::f_Uses(const nlohmann::json& l_jFile) {

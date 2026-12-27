@@ -77,8 +77,14 @@ void cGame::f_SetComboPointsOnScreen(std::vector<glm::vec2> l_vPts) { m_oBattleS
 void cGame::f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) { m_oBattleSys.f_SetBattleBoxes(l_v4Player, l_vFoes); }
 void cGame::f_SetActors3D(bool l_bAllowed, bool l_bWaitForFiles) { m_oCast.f_SetAllowed(l_bAllowed); m_oCast.f_SetWait(l_bWaitForFiles); m_oWalkView.f_SetWaitForModels(l_bWaitForFiles); }
 void cGame::f_SetBattle3DAllowed(bool l_bAllowed) { m_oBattleSys.f_SetBattle3DAllowed(l_bAllowed); }
-const nlohmann::json* cGame::f_Battle3DStage() const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Stage() : m_oBattleSys.f_Battle3DStage(); }   // (a cinematic: its own place, camera, light)
-nlohmann::json cGame::f_Battle3DStageForFloor() const { return m_oCinema.f_On() ? m_oCinema.f_StageAhead() : m_oBattleSys.f_Battle3DStageForFloor(); }
+const nlohmann::json* cGame::f_Battle3DStage() const {   // (a cinematic: its own place, camera, light; none while the web's files are on their way, or it would fail for good)
+    if (m_oCinema.f_ShowsPlace()) return m_oFileGate.f_FileGateOn() ? nullptr : m_oCinema.f_Stage();
+    return m_oBattleSys.f_Battle3DStage();
+}
+nlohmann::json cGame::f_Battle3DStageForFloor() const {
+    if (m_oCinema.f_On()) return m_oFileGate.f_FileGateOn() ? nlohmann::json() : m_oCinema.f_StageAhead();
+    return m_oBattleSys.f_Battle3DStageForFloor();
+}
 std::vector<toms::sBattle3DLight> cGame::f_Battle3DLights() const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Lights() : m_oBattleSys.f_Battle3DLights(); }
 toms::sBattle3DCamera cGame::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Camera(l_v2Device, l_v4Canvas) : m_oBattleSys.f_Battle3DCamera(l_v2Device, l_v4Canvas); }
 void cGame::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {

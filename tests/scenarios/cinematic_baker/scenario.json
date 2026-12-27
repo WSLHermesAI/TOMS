@@ -1,5 +1,5 @@
 {
-  "_comment": "The baker's rescue on F03 (docs/gameplay/48): the hero steps on the event's tile, the whole scene plays with its fight (won by hand), and only then the event is finished: the baker is home, the hero stands on the floor again, the dialogs come after it.",
+  "_comment": "The baker's rescue on F03 (docs/gameplay/48): the hero steps on the event's tile, the whole scene plays with its fight (won by hand), and only then the event is finished: the baker is home, the hero stands on the floor again, the dialogs come after it. (The keys after its 290 frames are for stream.cinematic, where the downloads take some.)",
   "scene": "cinematic",
   "stage": "F03",
   "battle3d": true,
@@ -8,7 +8,7 @@
   "cinematic": { "event": "ev_c1_rescue_baker" },
   "test": {
     "frames": 290,
-    "keys": "enter@175,enter@240,enter@262",
+    "keys": "enter@175,enter@240,enter@262,enter@300,enter@330,enter@360,enter@390",
     "acts": "cin_skip_now@25,cin_choose:1@50,cin_press@70,cin_skip_now@90,winFight@150,cin_skip_now@215"
   },
   "expect": {

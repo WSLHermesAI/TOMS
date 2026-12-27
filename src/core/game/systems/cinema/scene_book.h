@@ -44,6 +44,7 @@ struct sSceneCatalog { std::set<std::string> m_setActors, m_setPlaces, m_setEffe
 class cSceneBook {
 public:
     static sScene f_Read(const nlohmann::json& l_jFile);
+    static nlohmann::json f_ActionIn(const nlohmann::json& l_jActions);       // an event's "cinematic" action; null: it has none
     // {"actors", "places", "effects", "sounds", "music", "monsters"}: sorted, each once
     static nlohmann::json f_Uses(const nlohmann::json& l_jFile);
     static std::vector<std::string> f_Problems(const nlohmann::json& l_jFile, const sSceneCatalog& l_oCat);

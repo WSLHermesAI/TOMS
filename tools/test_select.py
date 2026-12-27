@@ -276,7 +276,7 @@ RULES = [
     (['src/core/game/systems/cinema/*', 'src/core/game/core/game_cinema.cpp', 'src/core/game/core/state/cinema_state.h', 'src/core/game/core/names/cinema_names.h',
       'assets/data/cinematics/*', 'assets/data/events/ch01/ev_c1_rescue_baker.json', 'assets/media/ui/cinema.*', 'tests/scenarios/cinematic_*/*',
       'tools/model3d/make_scene_props.py', 'assets/media/actors3d/prop_*.glb', 'assets/media/actors3d/weapon_bandit_knife.glb'],
-     named('unit.scene_player_test', 'scenario.cinematic_*', 'cinematic_editor.selftest'),
+     named('unit.scene_player_test', 'scenario.cinematic_*', 'stream.cinematic', 'cinematic_editor.selftest'),
      "the story's cinematics (docs/gameplay/48): the player of steps with every shipped scene checked, the baker's rescue won and lost, the editor's own test"),
     (['src/editor/src/cined/*', 'Editor/CinematicEditor.cmd'], named('cinematic_editor.selftest', 'smoke.cinematic_editor'), "the Cinematic Editor (docs/gameplay/48 §6): its files and form, and a scene in the running game"),
     (['tools/actor_editor/*'], named('tools.actor_editor_selftest'), "the 3D fighters' editor: every clip played in a hidden window"),

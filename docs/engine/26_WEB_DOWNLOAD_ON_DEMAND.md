@@ -67,6 +67,7 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 | `look/<name>` | `stage3d/looks/<name>/` and its row in `stage3d.json` | the floor whose look it is |
 | `foe/<enemy>` | its entry in `enemies.json`, its look in `looks.json` (following `base`), its 3D fighter in `actors3d.json` ([29](29_3D_HERO.md) §8) | a floor with that monster on it, its battle |
 | `gear/<item>` | its entry in `items.json` (a weapon's battle clips), the 3D hero who holds it (`actors3d.json`: battle and walking) | the weapon the hero wears; another one put on is asked for at once, in the background |
+| `scene/<id>` | a story scene (`cinematics/<id>.json`, [gameplay 48](../gameplay/48_CINEMATIC_STORY.md)): its people in 3D and what they carry, its music, whom it fights | a floor with that scene on it |
 | `town` | `town.json` (its models, its sky, the looks of its ground), its 3D people (`town_people.json`, `actors3d.json`) | the 3D town is opened (§4.7) |
 
 A part is followed through what its files name: a `resources.json` key or a path, an `.anim`'s or `.particle`'s
@@ -205,6 +206,7 @@ desktop reads them). A file read before it was asked for fails the run (exit 4).
 | `stream.walk_3d` | floor F01 in 3D: its look, the walk, its monsters, the weapon; the next floor ahead |
 | `stream.battle_3d` | a battle on the 3D stage |
 | `stream.battle_boss` | a boss's introduction: its sounds and effects |
+| `stream.cinematic` | the baker's rescue on F03: its people, their things, its music and its fight |
 | `stream.town` | the main screen, the town opened, its files downloaded, the walk to the village house (§4.7) |
 | `stream.download_box` | stops while the floor's files are on their way: `test-run/stream/download_box/download_box.png` shows the box |
 | `stream.format_switch` | Settings > Download quality: Down to the small files, Yes: saved and a relaunch asked (§4.6) |

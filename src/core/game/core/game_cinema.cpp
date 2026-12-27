@@ -9,6 +9,7 @@
 #include "cinema_names.h"
 #include "cinema_system.h"
 #include "field_keys.h"
+#include "file_gate.h"
 #include "floor_rules.h"
 #include "game_art.h"
 #include "game_internal.h"
@@ -31,10 +32,7 @@ using namespace toms::game_detail;
 // An event's "cinematic" action; null: it has none
 static nlohmann::json f_SceneActionOf(const std::map<std::string, toms::sEventDef>& l_mapDefs, const std::string& l_strEvent) {
     const auto l_itD = l_mapDefs.find(l_strEvent);
-    if (l_itD == l_mapDefs.end() || !l_itD->second.m_jActions.is_array()) return nlohmann::json();
-    for (const auto& l_jA : l_itD->second.m_jActions)
-        if (l_jA.is_object() && l_jA.value(toms::field::g_pszType, std::string()) == toms::story_action::g_pszCinematic) return l_jA;
-    return nlohmann::json();
+    return l_itD == l_mapDefs.end() ? nlohmann::json() : toms::cSceneBook::f_ActionIn(l_itD->second.m_jActions);
 }
 
 nlohmann::json cGame::f_ReadScene(const std::string& l_strScene) const {
@@ -69,6 +67,9 @@ bool cGame::f_StartScene(const std::string& l_strScene, const std::string& l_str
     const nlohmann::json l_jScene = f_ReadScene(l_strScene);
     if (!l_jScene.is_object()) { std::fprintf(stderr, "[cinema] no scene \"%s\"\n", l_strScene.c_str()); return false; }
     const toms::sScene l_oScene = toms::cSceneBook::f_Read(l_jScene);
+    std::vector<std::string> l_vParts = {toms::download_part::g_pszScene + l_strScene};   // the web: checked again, as a battle does (another weapon put on since)
+    if (!m_oGear.f_Equipped().m_strWeaponId.empty()) l_vParts.push_back(toms::download_part::g_pszGear + m_oGear.f_Equipped().m_strWeaponId);
+    m_oFileGate.f_GateOn(l_vParts, true);
     m_oCinemaRun = toms::sCinemaRun{};
     f_CancelWalk();
     return m_oCinema.f_Start(l_jScene, m_oRun.f_Flag(toms::run_flag::g_pszSceneAgain + l_oScene.m_strId) ? l_oScene.f_Again() : 0, l_strEvent);

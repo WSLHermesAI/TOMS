@@ -26,6 +26,8 @@ The parts ("needs" in web_files.json; the game asks for them, src/core/game/core
   look/<name>   a floor look: stage3d/looks/<name>/ and its row in stage3d.json "looks"
   foe/<id>      an enemy (enemies.json): its entry, its look in looks.json (following "base"), its 3D fighter (actors3d.json)
   gear/<id>     an item (items.json): its entry (a weapon's battle clips), the 3D hero who holds it (actors3d.json)
+  scene/<id>    a story scene (cinematics/<id>.json, docs/gameplay/48): its people in 3D and what they carry, its music
+                and sounds, the monsters it fights
   town          the 3D town: town.json (its models, sky, the looks its ground wears), its people who are 3D (town_people.json)
 Each part is followed through what its files name: a string that is a key of resources.json or a file under media;
 an .anim's / .particle's "atlases"; an .animset's files; an .atlas's pages; a .glb's or .gltf's images.
@@ -270,6 +272,15 @@ class Plan:
             p.setdefault('gear/' + weapon, set()).update(self.actor_files(actors, [row.get('battle'), row.get('walk')]))
         for monster, actor in (cast.get('monsters') or {}).items():
             p.setdefault('foe/' + monster, set()).update(self.actor_files(actors, [actor]))
+        root = os.path.join(self.data, 'cinematics')   # the story's scenes (docs/gameplay/48)
+        for dp, _, fns in os.walk(root):
+            for fn in (f for f in fns if f.endswith('.json')):
+                scene = read_json(os.path.join(dp, fn), {}) or {}
+                got = self.refs(scene) | self.actor_files(actors, [c.get('actor') for c in (scene.get('cast') or {}).values() if isinstance(c, dict)])
+                for step in scene.get('steps') or []:
+                    for m in step.get('monsters') or []:
+                        got |= p.get('foe/' + str(m.get('enemy') if isinstance(m, dict) else m), set())
+                p['scene/' + os.path.relpath(os.path.join(dp, fn), root).replace(os.sep, '/')[:-5]] = got
         town, people = self.data_json('town.json'), self.data_json('town_people.json')   # the 3D town (docs/gameplay/39, 40)
         if town.get('models'):
             got = self.refs(town)

@@ -55,4 +55,7 @@ endif()
 if(_out MATCHES "cannot use this texture format|cannot unpack the texture|\\[res\\] [^\n]*: cannot read")   # a page did not load
     message(FATAL_ERROR "stream ${NAME}: an atlas page could not be made into a texture\n${_report}\n---- full output ----\n${_out}")
 endif()
+if(_out MATCHES "no 3D stage[^\n]*cannot read")   # a 3D place asked for before its files were here: it is not tried again, the place stays black
+    message(FATAL_ERROR "stream ${NAME}: a 3D place was read before its files arrived\n${_report}\n---- full output ----\n${_out}")
+endif()
 message(STATUS "${_report}\n  screenshot: ${WORK}/${NAME}.png")

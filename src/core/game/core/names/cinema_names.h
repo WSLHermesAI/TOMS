@@ -26,6 +26,10 @@ inline constexpr const char g_pszWatch[]      = "watch";        // fight: who st
 inline constexpr const char g_pszWords[]      = "words";
 }  // namespace field
 
+namespace download_part {   // (with game_names.h's)
+inline constexpr const char g_pszScene[] = "scene/";   // + a scene ("ch01/c1_rescue_baker"): its people, their things, its music, whom it fights
+}  // namespace download_part
+
 namespace cinema_shot {   // camera "shot"
 inline constexpr const char g_pszWide[]     = "wide";
 inline constexpr const char g_pszTwo[]      = "two";
