@@ -57,9 +57,9 @@ void toms::cBattleSystem::f_StartAttackMoment(int l_iFoe) {
     } else if (f_AttackRunning()) f_InterruptCombo(l_iFoe);
     m_oBView.m_bTouchHeld = false;
     m_oCs.m_iGuardAtMs = -1;
-    // the camera in on it, for the whole beat (it eases out over its last part)
-    m_oCs.m_fCamZoom = l_oS.m_fCamZoom;
-    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = l_oS.m_iCamMs;
+    // the camera in on it, for the whole beat (it eases out over its last part); a 3D stage goes close itself (f_StepCloseup)
+    m_oCs.m_fCamZoom = m_oBView.m_bBattle3DOn ? 1.0f : l_oS.m_fCamZoom;
+    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = m_oBView.m_bBattle3DOn ? 0 : l_oS.m_iCamMs;
     m_oCs.m_iCamOn = l_iFoe;
     m_oCs.m_strCamMove.clear();
     m_oCs.m_fCamPan = 0.0f;

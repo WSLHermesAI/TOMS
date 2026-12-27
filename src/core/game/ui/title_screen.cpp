@@ -211,6 +211,7 @@ eTitleAction cTitleScreen::f_Activate() {
         }
         case eTitlePage::Settings: {
             if (m_iSetSel < 0 || m_iSetSel >= f_SettingsRowCount()) return eTitleAction::None;
+            if (m_bControlsRow && m_iSetSel == f_SettingsRowCount() - 1) return eTitleAction::OpenControls;
             if (m_iSetSel >= m_iLangCount + m_iStyleCount + m_iQualityCount) {   // a Graphics row: its next choice, at once
                 m_iGfxRow = m_iSetSel - m_iLangCount - m_iStyleCount - m_iQualityCount;
                 return eTitleAction::CycleGraphics;

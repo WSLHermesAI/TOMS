@@ -10,6 +10,7 @@
 #include "imgui_bgfx.h"
 #include "perf_window.h"   // toms::perf::cPerfWindow -- the performance checker's window (F4)
 
+#include <glm/glm.hpp>
 #include <chrono>
 #include <array>
 #include <cstdint>
@@ -36,6 +37,10 @@ enum class eKey : uint8_t {
     Num1, Num2, Num3, Num4, Num5, Num6, Num7, Num8, Num9,
     Ctrl, Plus, Minus,                       // Ctrl + / Ctrl -: the F4 window's text size
     Kp1, Kp2, Kp3, Kp4, Kp5, Kp6, Kp7, Kp8, Kp9,   // the numpad: the walking scene's buttons (docs/gameplay/29); Num1..9: the top row
+    J, K, L, M, N, O, P, R, T, U, V, X, Y, Z, Shift, Backspace,   // for the player's own choice (docs/gameplay/46)
+    PadA, PadB, PadX, PadY, PadL1, PadR1, PadL2, PadR2, PadL3, PadR3, PadSelect, PadStart,   // a gamepad's buttons, by their place
+    PadUp, PadDown, PadLeft, PadRight,       // its cross, and its left stick
+    PadRsLeft, PadRsRight,                   // its right stick
     Pause,                                   // auto-play's Pause / Continue (docs/gameplay/34 §3.5)
     Count
 };
@@ -49,6 +54,7 @@ struct sInputState {
     bool  m_bMouseLeft = false, m_bMouseRight = false, m_bMouseMiddle = false;
     float m_fWheel = 0;                               // wheel steps since last frame
     bool  m_bHasMouse = false;
+    float m_fStickLX = 0, m_fStickLY = 0, m_fStickRX = 0, m_fStickRY = 0;   // a gamepad's sticks, -1..1 (y down)
     bool  f_IsDown(eKey l_eK) const { return m_arrDown[(size_t)l_eK]; }
 };
 
@@ -150,11 +156,11 @@ private:
     };
     struct sSceneShown { bool m_bShown = false, m_bComing = false; cBattleStage* m_pStage = nullptr; };   // a 3D scene: drawn this frame; still loading; what drew it
     sFrameKeys f_FrameKeys(const sInputState& l_oIn);
-    bool f_ReadKeys(const sInputState& l_oIn, int l_iDtMs);                        // false: quit (Escape on the title)
+    bool f_ReadKeys(const sInputState& l_oRaw, int l_iDtMs);                       // false: quit (Escape on the title)
     void f_KeysAnywhere(const sInputState& l_oIn, int l_iDtMs);                    // F3, F4, F5, F8, Ctrl + / -
     bool f_KeysTitle(const sFrameKeys& l_oK);
     void f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK);            // F1, F2, Escape, Tab, Q / E, C
-    void f_KeysWalk(const sInputState& l_oIn);                                     // data/keymap.json "walk"
+    void f_KeysWalk(const sInputState& l_oRaw);                                    // data/keymap.json "walk" (the real keys)
     void f_KeysConfirm(const sFrameKeys& l_oK);                                    // Enter / Space, any key after a win
     void f_KeysBattle(const sInputState& l_oIn, const sFrameKeys& l_oK);           // F, G, H, the arrows
     void f_KeysScreens(const sInputState& l_oIn, const sFrameKeys& l_oK, bool l_bStoreWasOpen);   // I, B, the menu, the store
@@ -178,9 +184,24 @@ private:
     // layout), so the run is the same however many updates a frame has (docs/gameplay/34 §4)
     void f_UpdateGame(int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
     bool m_bNoDraw = false;               // sSessionOptions::m_bNoDraw
-    // data/keymap.json "walk": each action's keys (toms::walk_action::g_arrAll's order), read when the game is loaded
-    std::array<std::vector<eKey>, toms::walk_action::g_iCount> m_arrWalkKeys;
-    void f_LoadKeyMap();
+    // Which key does what (session_controls.cpp; toms::cControls, docs/gameplay/46): each action's real keys, read again
+    // when the player changed one
+    std::vector<std::vector<eKey>> m_vActionKeys;
+    int m_iControlsRevision = -1;
+    std::array<bool, (size_t)eKey::Count> m_arrRawWas{};   // the real keys last frame
+    void f_RefreshActionKeys();
+    bool f_ActionHeld(const sInputState& l_oRaw, const char* l_pszAction) const;
+    bool f_ActionPressed(const sInputState& l_oRaw, const char* l_pszAction) const;   // went down this frame
+    sInputState f_MapKeys(const sInputState& l_oRaw) const;                        // the plain keys the screens read
+    void f_KeysControls(const sInputState& l_oRaw);                                // Settings > Controls
+    bool f_KeysPlay(const sInputState& l_oRaw, int l_iDtMs);                       // the fight's plays
+    // a gamepad's pointer (its right stick), in the screen's pixels
+    void f_PadPointer(sInputState& l_oIn, int l_iDtMs, uint32_t l_uDeviceW, uint32_t l_uDeviceH);
+    void f_DrawPadPointer() const;
+    glm::vec2 m_v2PadPointer{0.0f}, m_v2RealMouse{0.0f};
+    int m_iPadPointerMs = 0;              // time left on the screen
+    bool m_bPadPointerDown = false;
+    bool m_bKeysLast = false;             // the last thing used was a key or a gamepad (not the mouse, a finger)
     void f_ApplyLanguageFont();          // the UI font for the current language (on change)
 
     std::unique_ptr<cGame> m_upGame;

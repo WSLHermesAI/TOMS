@@ -74,6 +74,11 @@ void cGameSession::f_StartDownloads(const sSessionOptions& l_oOpts) {
 
 void cGameSession::f_DownloadsCacheReady() {
     m_bDlCacheReady = true;
+    if (m_upGame) {   // the saves came with it: the settings first, they say which download it is
+        m_upGame->f_SettingsArrived();
+        const std::string& l_strQuality = m_upGame->f_Settings().m_strDownloadQuality;
+        if (m_upDownloads && !l_strQuality.empty()) m_upDownloads->f_SetQuality(l_strQuality, m_upDownloads->f_Astc());
+    }
     if (m_upDownloads && !m_upDownloads->f_Ready()) m_upDownloads->f_LoadCache();
 }
 

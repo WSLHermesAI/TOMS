@@ -26,6 +26,7 @@ struct sTownViewData {
     sAudio& m_oAudio;
     toms::cGameArt& m_oArt;
     const bool& m_bPhone;
+    const toms::sGameSettings& m_oSettings;
 };
 
 class cTownView : private sTownViewData {
@@ -45,6 +46,8 @@ public:
     // the web (docs/engine/26 §4.7): its files are downloaded when it is first opened. here: are they all; ask: get them
     void f_SetDownload(std::function<bool()> l_fnHere, std::function<void()> l_fnAsk) { m_fnHere = std::move(l_fnHere); m_fnAsk = std::move(l_fnAsk); }
     bool f_Has() const { return m_oPlan.f_Loaded() && (m_bFiles || m_fnHere); }
+    void f_SetWebLocked(bool l_bLocked) { m_bWebLocked = l_bLocked; }   // (a test opens it)
+    bool f_Locked() const { return m_fnHere && m_bWebLocked; }   // town.json "webLocked": too much to download for now (docs/engine/26 §4.7)
 
     bool f_IsOpen() const { return m_bOpen; }
     void f_SetOpen(bool l_bOpen);
@@ -97,6 +100,7 @@ private:
     std::function<void(const std::string&, const std::string&)> m_fnOnTalk;
     std::function<bool()> m_fnHere;                // the web's: null where every file is on the disk
     std::function<void()> m_fnAsk;
+    bool m_bWebLocked = false;
     bool m_bFiles = false;                         // every model of town.json is on the disk
     mutable bool m_bHere = false;                  // all downloaded: they stay
     bool m_bOpen = false;

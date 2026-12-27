@@ -43,7 +43,7 @@ void toms::cPlayerMenuUi::f_Build(toms::sUiState& l_oU) const {
     toms::sUiPlayer& l_oP = l_oU.m_oPlayer;
     l_oP.m_bVisible = true;
     l_oP.m_iTab = (int)m_oMenuState.m_eMenuTab;
-    l_oP.m_strHint = l_oL.f_Tr(toms::PLAYER_TEXT::g_pszHint);
+    l_oP.m_strHint = l_oL.f_Tr(m_oUi.f_MarkedWeapon().empty() ? toms::PLAYER_TEXT::g_pszHint : toms::WEAPONINFO_TEXT::g_pszHint);
     l_oP.m_strCloseLabel = l_oL.f_Tr(toms::INVENTORY_TEXT::g_pszClose);
     static const char* l_arrTabKeys[cGameUi::m_iMenuTabs] = {toms::PLAYER_TEXT::g_pszTabStatus, toms::PLAYER_TEXT::g_pszTabGear, toms::PLAYER_TEXT::g_pszTabItems, toms::PLAYER_TEXT::g_pszTabEvents,
                                               toms::PLAYER_TEXT::g_pszTabCards, toms::PLAYER_TEXT::g_pszTabSystem};
@@ -64,6 +64,7 @@ void toms::cPlayerMenuUi::f_Build(toms::sUiState& l_oU) const {
         case eMenuTab::Cards: f_Cards(l_oP); break;
         default: break;
     }
+    if (m_oMenuState.m_bWeaponInfoOpen) f_WeaponInfo(l_oP);
 }
 
 void toms::cPlayerMenuUi::f_Status(toms::sUiPlayer& l_oP) const {

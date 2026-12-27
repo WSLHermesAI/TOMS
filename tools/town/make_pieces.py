@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""make_pieces.py -- the town's small pieces made by rule: the meadow's kit and the street lamp (docs/gameplay/39 section 9.9).
+"""make_pieces.py -- the town's small pieces made by rule: the meadow's kit, the street lamp (docs/gameplay/39 section 9.9), and
+walls, fences, benches, barrels, flower tubs, a signpost and the windmill's sails (section 9.10).
 
-    python tools/town/make_pieces.py          writes assets/media/town/grass.glb and lamp.glb
+    python tools/town/make_pieces.py          writes assets/media/town/grass.glb, lamp.glb and pieces.glb
 
 grass.glb: tufts (grass_a ..) and flowers (flower_a ..), each a node; the colours in the vertices, how much a point moves in
 the wind (0 at the root, 1 at the tip) in the second uv. Its thousands of places are the game's (src/game/src/grass_field.h).
@@ -189,5 +190,153 @@ def make_lamp():
     print('the light: at', [round(x, 2), round(top - 0.27, 2), 0])
 
 
-make_grass()
-make_lamp()
+# ---- walls, fences, a bench ----
+STONE, WOOD, IRON, SOIL = np.array([0.30, 0.27, 0.22]), np.array([0.150, 0.078, 0.038]), np.array([0.040, 0.044, 0.055]), np.array([0.060, 0.035, 0.018])
+
+
+def hewn(part, mid, size, colour, dice, turn=0.0, tilt=0.0, rough=0.03, edge=0.16):
+    """A block with cut edges, a little crooked: a stone or a plank. turn: round the upright, tilt: along its length"""
+    h = np.asarray(size, float) / 2
+    e = min(h) * edge * 2
+    ca, sa, ct, st = math.cos(turn), math.sin(turn), math.cos(tilt), math.sin(tilt)
+
+    def out(v):
+        v = np.array([v[0] * ct - v[1] * st, v[0] * st + v[1] * ct, v[2]])
+        return np.array([v[0] * ca + v[2] * sa, v[1], -v[0] * sa + v[2] * ca])
+    push = {}
+    def corner(s, axis):   # the corner s (-1 .. 1 each way) as the face of this axis has it: drawn in by the cut edge
+        if s not in push:
+            push[s] = np.array([dice.uniform(-rough, rough) for _ in range(3)])
+        v = np.array([s[i] * (h[i] if i == axis else h[i] - e) for i in range(3)]) + push[s]
+        return out(v) + mid
+    shade = dice.uniform(0.82, 1.18)
+    def quad(points, normal, light):
+        n = out(np.asarray(normal, float))
+        ids = [part.point(p, n, colour * shade * light * (0.72 + 0.28 * min(1.0, max(0.0, p[1]) / 0.35)), 0) for p in points]
+        part.triangle(ids[0], ids[1], ids[2]); part.triangle(ids[0], ids[2], ids[3])
+    for axis in range(3):
+        a, b = [i for i in range(3) if i != axis]
+        for s in (-1, 1):
+            ring = []
+            for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                c = [0, 0, 0]; c[axis], c[a], c[b] = s, u, v
+                ring.append(tuple(c))
+            n = [0, 0, 0]; n[axis] = s
+            quad([corner(c, axis) for c in ring], n, 1.0)
+        for u in (-1, 1):   # the cut edges between the faces of a and b
+            for v in (-1, 1):
+                c0, c1 = [0, 0, 0], [0, 0, 0]
+                c0[a] = c1[a] = u; c0[b] = c1[b] = v; c0[axis], c1[axis] = -1, 1
+                n = [0, 0, 0]; n[a], n[b] = u, v
+                quad([corner(tuple(c0), a), corner(tuple(c1), a), corner(tuple(c1), b), corner(tuple(c0), b)], n, 1.3)
+    for c in ((x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)):
+        ids = [part.point(corner(c, k), out(np.asarray(c, float)), colour * shade * 1.3, 0) for k in range(3)]
+        part.triangle(*ids)
+
+
+def low_wall(dice, length=2.4):
+    part = Part()
+    for row, (y, high, n) in enumerate(((0.10, 0.30, 4), (0.36, 0.25, 5))):
+        at, cuts = -length / 2, [dice.uniform(0.8, 1.2) for _ in range(n)]
+        for w in (c / sum(cuts) * length for c in cuts):
+            hewn(part, np.array([at + w / 2, y, dice.uniform(-0.02, 0.02)]), (w - 0.02, high, 0.40), STONE, dice, dice.uniform(-0.04, 0.04))
+            at += w
+    for k in range(4):
+        w = length / 4
+        hewn(part, np.array([-length / 2 + w * (k + 0.5), 0.545, 0]), (w - 0.015, 0.12, 0.50), STONE * 1.18, dice, dice.uniform(-0.03, 0.03), dice.uniform(-0.015, 0.015))
+    return part
+
+
+def fence(dice, length=2.4):
+    part = Part()
+    for x in (-length / 2 + 0.08, 0.0, length / 2 - 0.08):
+        hewn(part, np.array([x, 0.40, 0]), (0.13, 1.0, 0.13), WOOD * 0.85, dice, dice.uniform(-0.1, 0.1), dice.uniform(-0.05, 0.05))
+    for y in (0.36, 0.70):
+        hewn(part, np.array([0, y, 0.09]), (length, 0.13, 0.055), WOOD * 1.1, dice, 0, dice.uniform(-0.02, 0.02))
+    return part
+
+
+def barrel(part, dice, at, r=0.30, high=0.78, open_with=None):
+    turned(part, [(0.0, r * 0.80), (high * 0.18, r * 0.93), (high * 0.5, r), (high * 0.82, r * 0.93), (high, r * 0.82), (high, r * 0.70), (high - 0.05, r * 0.68), (high - 0.05, 0.0)], WOOD * dice.uniform(0.9, 1.15), 12, at)
+    for y in (0.14, 0.36, 0.64, 0.86):
+        rr = r * (1.0 - 0.36 * (y - 0.5) ** 2 / 0.25 * 0.5) + 0.012
+        turned(part, [(high * y - 0.028, rr - 0.03), (high * y - 0.024, rr), (high * y + 0.024, rr), (high * y + 0.028, rr - 0.03)], IRON * 1.6, 12, at)
+
+
+def flower_tub(dice):
+    wood, green = Part(), tuft(dice, 26, 0.24, 0.26)
+    turned(wood, [(0.0, 0.25), (0.40, 0.33), (0.40, 0.28), (0.34, 0.27)], WOOD * 1.05, 12)
+    turned(wood, [(0.34, 0.275), (0.34, 0.0)], SOIL, 12)
+    for y in (0.09, 0.30):
+        turned(wood, [(y - 0.02, 0.23), (y - 0.018, 0.27 + y * 0.2), (y + 0.018, 0.275 + y * 0.2), (y + 0.02, 0.23)], IRON * 1.6, 12)
+    for petal, heart, n in (((0.85, 0.10, 0.08), (0.85, 0.55, 0.05), 6), ((0.88, 0.62, 0.05), (0.45, 0.16, 0.01), 6), ((0.78, 0.74, 0.80), (0.85, 0.55, 0.05), 5)):
+        more = flowers(dice, petal, heart, n, 0.062, 6)
+        base = len(green.pos)
+        green.pos += more.pos; green.nor += more.nor; green.col += more.col; green.sway += more.sway; green.idx += [i + base for i in more.idx]
+    green.pos = [(x * 1.25, y + 0.33, z * 1.25) for x, y, z in green.pos]
+    green.sway = [(0.0, 0.0)] * len(green.sway)
+    return [(wood, 0), (green, 1)]
+
+
+def bench(dice):
+    part = Part()
+    for x in (-0.62, 0.62):
+        hewn(part, np.array([x, 0.19, 0]), (0.16, 0.40, 0.40), STONE, dice)
+    for z in (-0.125, 0.125):
+        hewn(part, np.array([0, 0.43, z]), (1.65, 0.085, 0.225), WOOD * 1.15, dice, 0, 0, 0.008)
+    return part
+
+
+def signpost(dice):
+    part = Part()
+    hewn(part, np.array([0, 1.05, 0]), (0.15, 2.3, 0.15), WOOD * 0.8, dice, 0.1, 0, 0.012)
+    hewn(part, np.array([0, 0.06, 0]), (0.46, 0.22, 0.46), STONE, dice, 0.4)
+    for y, turn, way in ((1.92, 0.25, 1), (1.62, -0.55, -1), (1.32, 1.2, 1)):
+        d = np.array([math.cos(turn), 0, -math.sin(turn)]) * way
+        hewn(part, np.array([0, y, 0]) + d * 0.34, (0.78, 0.20, 0.055), WOOD * 1.25, dice, turn, 0.04 * way, 0.01)
+    return part
+
+
+def sails(dice):
+    """A windmill's four sails round z, their front to +z (town.json "spin" turns them)"""
+    wood, cloth = Part(), Part()
+    hewn(wood, np.array([0, 0, 0.05]), (0.44, 0.44, 0.34), WOOD * 0.8, dice, 0, math.pi / 4, 0.01)
+    for k in range(4):
+        a = k * math.pi / 2
+        d, e = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+        def beam(r0, r1, s0, s1, w, z, c):
+            """a flat batten from (r0, s0) to (r1, s1) in the sail's own plane"""
+            p, q = d * r0 + e * s0, d * r1 + e * s1
+            u = (q - p) / np.linalg.norm(q - p); v = np.array([-u[1], u[0], 0]) * w / 2
+            for n, zz in ((1, z + 0.03), (-1, z - 0.03)):
+                ids = [wood.point(x + [0, 0, zz], (0, 0, n), c) for x in (p - v, q - v, q + v, p + v)]
+                wood.triangle(ids[0], ids[1], ids[2]); wood.triangle(ids[0], ids[2], ids[3])
+            for s in (-1, 1):
+                ids = [wood.point(x + [0, 0, zz], v * s, c * 0.7) for x, zz in ((p + v * s, z - 0.03), (q + v * s, z - 0.03), (q + v * s, z + 0.03), (p + v * s, z + 0.03))]
+                wood.triangle(ids[0], ids[1], ids[2]); wood.triangle(ids[0], ids[2], ids[3])
+        beam(0.0, 3.35, 0, 0, 0.15, 0.10, WOOD * 0.95)
+        beam(0.95, 3.25, 0.74, 0.74, 0.07, 0.10, WOOD * 1.2)
+        for r in (0.95, 1.72, 2.49, 3.25):
+            beam(r, r, -0.10, 0.76, 0.07, 0.11, WOOD * 1.2)
+        rows = [[(r, s, 0.10 + 0.13 * math.sin(math.pi * (s - 0.03) / 0.70) * math.sin(math.pi * (r - 0.95) / 2.3)) for s in np.linspace(0.03, 0.73, 5)] for r in np.linspace(0.97, 3.23, 8)]
+        grid = [[cloth.point(d * r + e * s + [0, 0, z], [0, 0, 1], np.array([0.62, 0.52, 0.36]) * (0.86 + 0.14 * math.sin(r * 9)) * (0.8 + 0.5 * (z - 0.1) / 0.13), 0) for r, s, z in row] for row in rows]
+        for A, C in zip(grid, grid[1:]):
+            for i in range(4):
+                cloth.triangle(A[i], A[i + 1], C[i + 1]); cloth.triangle(A[i], C[i + 1], C[i])
+    return [(wood, 0), (cloth, 1)]
+
+
+def make_kit():
+    dice = random.Random(12)
+    barrels = Part()
+    barrel(barrels, dice, (0, 0, 0)); barrel(barrels, dice, (0.66, 0, 0.12), 0.27, 0.70); barrel(barrels, dice, (0.30, 0, 0.60), 0.24, 0.58)
+    write_glb(OUT / 'pieces.glb', [('wall', [(low_wall(dice), 0)]), ('fence', [(fence(dice), 0)]), ('barrels', [(barrels, 0)]), ('tub', flower_tub(dice)),
+                                   ('bench', [(bench(dice), 0)]), ('signpost', [(signpost(dice), 0)]), ('sails', sails(dice))],
+              [{'name': 'worn', 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 0.85}},
+               {'name': 'plants', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 0.9}}])
+
+
+if __name__ == '__main__':
+    make_grass()
+    make_lamp()
+    make_kit()

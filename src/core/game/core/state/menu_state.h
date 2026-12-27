@@ -30,6 +30,8 @@ struct sMenuState {
     int m_iEventSel = 0;
     bool m_bDropConfirmOpen = false;
     bool m_bDropConfirmYes = false;
+    bool m_bWeaponInfoOpen = false;   // the marked weapon's details, over the menu (weapon_info.h, docs/gameplay/30 §1c)
+    int m_iWeaponInfoScroll = 0;      // up / down pressed in it: how many steps
     // Save / Load: its own screen over the menu
     bool m_bSaveLoadOpen = false;
     int m_iSaveLoadMode = 0;         // 0 save, 1 load

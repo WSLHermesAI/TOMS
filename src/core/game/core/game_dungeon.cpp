@@ -108,6 +108,7 @@ void cGame::f_ArriveOnFloor() {
     // a test maze starts unseen each time, and leaves nothing in the run
     for (auto* l_pMap : {&m_mapFogSeen, &m_mapWalked}) l_pMap->erase(toms::cMazeLab::m_pszStageId);
     for (auto* l_pMap : {&m_mapFogSeenWidth, &m_mapWalkedWidth}) l_pMap->erase(toms::cMazeLab::m_pszStageId);
+    m_oFloorRules.f_NoteStairReached(toms::cMazeLab::m_pszStageId, false);
     m_oWalk.m_strFogFloor.clear();
     m_oWalkView.f_ApplyView();
 }

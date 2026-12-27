@@ -2,6 +2,7 @@
 // which commands are a shot and at whom, when it is over, and the shot laid over the stage's own view.
 #include "battle_system.h"
 
+#include "attack_moment.h"
 #include "battle_state.h"
 #include "battle_tuning.h"
 #include "battle_view_state.h"
@@ -33,8 +34,34 @@ bool toms::cBattleSystem::f_ShotFor(const toms::sCommandChoice& l_oC, std::vecto
     return true;
 }
 
+// Close on the monster picked in the menu, and on a monster that attacks until its hit lands (the owner, 2026-12-26)
+void toms::cBattleSystem::f_StepCloseup(int l_iDtMs) {
+    int l_iFoe = -1;
+    glm::vec2 l_v2At(0.0f);
+    if (m_oBView.m_bBattle3DOn && m_oCs.m_bActive && !m_oCs.m_bWinPending) {
+        const toms::eCommandPage l_eP = m_oCommands.f_Page();
+        if (f_MomentOn()) { if (m_oAttackMoment.f_State().m_iPhase < 2) l_iFoe = m_oAttackMoment.f_State().m_iFoe; }
+        else if (m_oCommands.f_Choosing() && (l_eP == toms::eCommandPage::Target || l_eP == toms::eCommandPage::Attack)) {
+            l_iFoe = l_eP == toms::eCommandPage::Target ? m_oCommands.f_Foe() : m_oCs.m_iTarget;
+            l_v2At = m_oCloseup.f_BesideMenu(m_pRen && m_pRen->f_Height() > m_pRen->f_Width());
+        }
+    }
+    m_oCloseup.f_Want(l_iFoe < (int)m_oCs.m_vFoes.size() ? l_iFoe : -1, l_v2At);
+    m_oCloseup.f_Update(l_iDtMs);
+}
+
+void toms::cBattleSystem::f_ApplyCloseup(sBattle3DCamera& l_oC, const glm::vec2& l_v2Tan) const {
+    const float l_fK = m_oCloseup.f_Weight(m_oSettings.m_bReduceEffects);
+    const int l_iFoe = m_oCloseup.f_Foe(), l_iBefore = m_oCloseup.f_FoeBefore(), l_iCount = (int)m_oCs.m_vFoes.size();
+    if (l_fK <= 0.0f || l_iFoe >= l_iCount || l_iBefore >= l_iCount || l_v2Tan.x <= 0.0f || l_v2Tan.y <= 0.0f) return;
+    const toms::sShotView l_oV = m_oCloseup.f_View({f_Battle3DMark(l_iFoe), f_Battle3DHeight(l_iFoe)}, {f_Battle3DMark(l_iBefore), f_Battle3DHeight(l_iBefore)}, l_oC.m_v3Eye, l_v2Tan);
+    l_oC.m_v3Eye = glm::mix(l_oC.m_v3Eye, l_oV.m_v3Eye, l_fK);
+    l_oC.m_v3Look = glm::mix(l_oC.m_v3Look, l_oV.m_v3Look, l_fK);
+}
+
 // The shot stays until the action is over and its hit has landed, then goes back
 void toms::cBattleSystem::f_StepShots(int l_iDtMs) {
+    f_StepCloseup(l_iDtMs);
     if (m_oShots.f_Kind() == toms::eShotKind::Beside) {   // beside him: until he jumps back (f_StepApproach); his victory in the stage's own view
         if (m_oShots.f_On() && (!m_oApproach.f_On() || m_oCs.m_iTravelMs > 0 || (m_oCs.m_iSlowMs <= 0 && (m_oCs.m_bWinPending || !m_oCs.m_bActive)))) m_oShots.f_Release(true);
     } else if (m_oShots.f_On()) {

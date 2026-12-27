@@ -162,6 +162,45 @@
             </div>
         </div>
     </div>
+    <!-- a weapon's details: the "Info" button (docs/gameplay/30 §1c) -->
+    <div data-if="player.info.visible">
+        <div class="fill scrim" data-event-click="act('pm_info_close')"></div>
+        <div id="weapon-info" class="panel">
+            <img id="wi-icon" data-attr-sprite="player.info.icon"/>
+            <div id="wi-name">{{player.info.name}}<span id="wi-level">{{player.info.level}}</span></div>
+            <div id="wi-close" class="btn btn-plain" data-event-click="act('pm_info_close')">×</div>
+            <div id="wi-scroll">
+                <div id="wi-desc">{{player.info.desc}}</div>
+                <div class="wi-box">
+                    <div data-for="l : player.info.stats"><div class="wi-line"><span class="wi-label">{{l.label}}</span><span class="wi-value">{{l.value}}</span></div></div>
+                </div>
+                <div class="wi-title">{{player.info.next_title}}</div>
+                <div class="wi-box" data-if="player.info.needs.size > 0">
+                    <div data-for="l : player.info.needs"><div class="wi-line" data-class-enough="l.tone > 0" data-class-short="l.tone < 0"><span class="wi-label">{{l.label}}</span><span class="wi-value">{{l.value}}</span></div></div>
+                    <div class="wi-note">{{player.info.next_note}}</div>
+                </div>
+                <div class="wi-title">{{player.info.skills_title}}</div>
+                <div data-for="s : player.info.skills"><div class="wi-box wi-skill" data-class-locked="!s.open">
+                    <div class="wi-skill-name">{{s.name}}<span class="wi-state">{{s.state}}</span></div>
+                    <div class="wi-body">{{s.body}}</div>
+                </div></div>
+                <div class="wi-title">{{player.d_levels_title}}</div>
+                <div class="wi-box">
+                    <div data-for="l : player.d_levels"><div class="lvrow" data-class-done="l.tone == 1" data-class-now="l.tone == 2">
+                        <div class="lv-head"><span class="lv-lv">{{l.label}}</span><span class="lv-need">{{l.value}}</span></div>
+                        <div class="lv-gives">{{l.extra}}</div>
+                    </div></div>
+                </div>
+                <div data-if="player.info.magic.size > 0">
+                    <div class="wi-title">{{player.info.magic_title}}</div>
+                    <div class="wi-box">
+                        <div data-for="l : player.info.magic"><div class="wi-line" data-class-enough="l.tone > 0"><span class="wi-label">{{l.label}}</span><span class="wi-value">{{l.value}}</span></div></div>
+                    </div>
+                </div>
+            </div>
+            <div id="wi-ok" class="btn dbtn" data-event-click="act('pm_info_close')">{{player.info.close_label}}</div>
+        </div>
+    </div>
     <!-- System: "Switch to <language>?" / "Switch the art style to ...?" -->
     <div data-if="player.tab == 5 && menu.confirm_open">
         <div class="fill scrim"></div>

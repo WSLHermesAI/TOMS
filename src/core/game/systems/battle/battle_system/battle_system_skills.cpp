@@ -193,6 +193,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
         const toms::ePlayType l_eType = l_oD.m_oPlay.m_eType;
         toms::sTouchPlaySettings l_oTs = f_TouchSettingsFor(l_eType);
         l_oTs.m_strShape = l_oD.m_oPlay.m_strShape;
+        l_oTs.m_bShapeEveryPoint = l_oD.m_oPlay.m_bEveryPoint;
         l_oTs.m_fShapeSize = l_oD.m_oPlay.m_fSize;
         l_oTs.m_fShapeCornerRadius = l_oD.m_oPlay.m_fCornerRadius;
         l_oTs.m_iShapeTimeMs = l_oTs.m_iMashTimeMs = l_oTs.m_iFreeTimeMs = l_oD.m_oPlay.m_iTimeMs;

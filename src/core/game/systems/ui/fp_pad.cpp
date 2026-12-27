@@ -27,6 +27,7 @@ std::vector<sFpPadButton> cFpPad::f_Buttons(const sFpPadScreen& l_oScr) const {
     l_vOut.push_back({l_fCx - l_fS * 0.5f, l_fCy + l_fS * 0.5f + l_fGap, l_fS, 0, 1, 0, walk_action::g_pszBack});
     l_vOut.push_back({l_fCx - l_fS * 1.5f - l_fGap, l_fCy - l_fS * 0.5f, l_fS, -1, 0, 0, walk_action::g_pszLeft});    // a step aside
     l_vOut.push_back({l_fCx + l_fS * 0.5f + l_fGap, l_fCy - l_fS * 0.5f, l_fS, 1, 0, 0, walk_action::g_pszRight});
+    if (!l_oScr.m_bTurns) return l_vOut;
     // the two turns in the cross's top corners, beside forward (as Q and E sit beside W)
     l_vOut.push_back({l_fCx - l_fS * 1.5f - l_fGap, l_fCy - l_fS * 1.5f - l_fGap, l_fS, 0, 0, -1, walk_action::g_pszTurnLeft});
     l_vOut.push_back({l_fCx + l_fS * 0.5f + l_fGap, l_fCy - l_fS * 1.5f - l_fGap, l_fS, 0, 0, 1, walk_action::g_pszTurnRight});

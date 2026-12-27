@@ -100,6 +100,18 @@ void cBattleCommands::f_PickFoe(int l_iFoe) {
     }
 }
 
+void cBattleCommands::f_MarkFoe(int l_iFoe) {
+    if (!f_Choosing() || m_ePage != eCommandPage::Target) return;
+    if (l_iFoe == m_iFoe) { f_PickFoe(l_iFoe); return; }
+    const std::vector<int> l_vFoes = m_fnFoes ? m_fnFoes() : std::vector<int>();
+    if (std::find(l_vFoes.begin(), l_vFoes.end(), l_iFoe) == l_vFoes.end()) return;
+    m_iFoe = l_iFoe;
+    sCommandEvent l_oE;
+    l_oE.m_eKind = sCommandEvent::eKind::FoeMarked;
+    l_oE.m_iFoe = l_iFoe;
+    f_Send(l_oE);
+}
+
 void cBattleCommands::f_Move(int l_iDir) {
     if (!f_Choosing() || l_iDir == 0) return;
     sCommandEvent l_oE;

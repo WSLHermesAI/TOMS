@@ -59,6 +59,7 @@ struct sShowBeat {
 struct sSkillPlaySpec {
     ePlayType m_eType = ePlayType::eDRAW_SHAPE;
     std::string m_strShape = toms::gesture::g_pszPentagram;
+    bool m_bEveryPoint = false;        // shape: each of its points is a step, the first too, and tapping them one by one does it ("everyPoint")
     int m_iPoints = 5;                 // shape: its corners (set from the shape); others: how many
     int m_iTimeMs = 6000;              // shape / mash / free: the whole play's time
     float m_fHitDamage = 1.0f;         // free: each swipe or tap, times a normal attack

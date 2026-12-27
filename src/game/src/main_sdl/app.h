@@ -2,6 +2,7 @@
 //   app_start.cpp        the window, bgfx and the session started; stopped again
 //   app_frame.cpp        one frame: events, size, sound, the game, its picture (screenshot, record, benchmark)
 //   app_input.cpp        the keyboard, the pointer and a scripted run's keys, clicks, drags and wheel
+//   app_gamepad.cpp      a gamepad
 //   app_run_options.cpp  the options that act once the game is up: --scenario, --autoplay, --replay, --give, ...
 #pragma once
 #include "game_session.h"
@@ -36,6 +37,7 @@ struct sApp {
     bool m_bPressedLeft = false;                    // the same for the left button / a touch
     bool m_bPressQueued = false;                    // a touch: hovered this frame, pressed the next
     float m_fLastMx = -1, m_fLastMy = -1;
+    SDL_Gamepad* m_pGamepad = nullptr;              // the first one connected (app_gamepad.cpp)
 };
 
 bool f_AppInit(sApp& l_oApp);
@@ -44,6 +46,7 @@ void f_AppShutdown(sApp& l_oApp);
 
 // The steps of f_AppFrame in files of their own:
 void f_AppInput(sApp& l_oApp, int& l_iPw, int& l_iPh);   // the frame's input; l_iPw, l_iPh: the window in pixels
+void f_ReadGamepad(sApp& l_oApp, sInputState& l_oIn);    // its buttons and sticks into the frame's input
 bool f_AppRunOptions(sApp& l_oApp);                      // true: the run ends (an option failed, or its run is over)
 
 int f_FrameRateCap(sApp& l_oApp);   // Settings > Graphics > Frame rate: 0 = the screen's

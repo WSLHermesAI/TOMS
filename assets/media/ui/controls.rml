@@ -1,0 +1,43 @@
+<rml>
+<head>
+    <title>Controls</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <link type="text/rcss" href="controls.rcss"/>
+</head>
+<!-- Settings > Controls (docs/gameplay/46_CONTROLS.md), over the title or the player menu: each action with its keyboard keys
+     and its gamepad buttons; a cell tapped waits for the new key. Below them the touch options and "reset".
+     Data: controls.* (sUiControls). Buttons: act('ctl_cell', row * 2 + column) -> toms::cControlsScreen::f_Event.
+     data-for sits on a wrapper, its bindings on the element inside (see player.rml). -->
+<body data-model="game">
+    <div class="fill scrim"></div>
+    <div id="panel" class="panel">
+        <div id="title">{{controls.title}}</div>
+        <div id="back" class="btn btn-plain" data-event-click="act('ctl_back')">{{controls.back}}</div>
+        <div id="note" data-class-news="controls.news">{{controls.note}}</div>
+        <div id="cols"><div class="col-pad">{{controls.col_pad}}</div><div class="col-keys">{{controls.col_keys}}</div></div>
+        <div id="rows">
+            <div data-for="r, i : controls.rows">
+                <div class="section" data-if="r.section != ''">{{r.section}}</div>
+                <div class="line" data-if="r.action">
+                    <div class="name">{{r.label}}</div>
+                    <div class="ctl cell keys" data-class-selected="r.keys_selected" data-event-click="act('ctl_cell', i * 2)" data-event-mouseover="act('ctl_hover', i * 2)">{{r.keys}}</div>
+                    <div class="ctl cell pad" data-class-selected="r.pad_selected" data-event-click="act('ctl_cell', i * 2 + 1)" data-event-mouseover="act('ctl_hover', i * 2 + 1)">{{r.pad}}</div>
+                </div>
+                <div class="line ctl option" data-if="!r.action" data-class-selected="r.selected" data-event-click="act('ctl_cell', i * 2)" data-event-mouseover="act('ctl_hover', i * 2)">
+                    <div class="oname">{{r.label}}</div>
+                    <div class="value">{{r.keys}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-if="controls.capture">
+        <div class="fill scrim"></div>
+        <div id="capture" class="panel">
+            <div id="cap-title">{{controls.capture_title}}</div>
+            <div id="cap-body">{{controls.capture_body}}</div>
+            <div id="cap-cancel" class="btn btn-plain" data-event-click="act('ctl_back')">{{controls.capture_cancel}}</div>
+        </div>
+    </div>
+</body>
+</rml>

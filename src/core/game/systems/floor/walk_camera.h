@@ -1,8 +1,9 @@
 // walk_camera.h -- how near the walking camera is to the hero (docs/gameplay/45_CAMERA_LEVELS.md; the owner, 2026-12-26:
 // "make [the] camera [have] different level[s] to follow [the] player"), an object of its own. Four levels: close, normal
 // (the view's own distance), far and the whole floor. The player picks one (its button, the mouse wheel, a key), or
-// leaves it on automatic: close beside a monster or a person, far in an open place or on a long walk, else normal. A
-// floor entered for the first time is shown whole for a moment, then the camera comes down to him; a step ends that.
+// leaves it on automatic: close beside a monster or a person, far in an open place or on a long walk, else normal. The
+// whole floor is there only once the floor is cleared (m_bFloorAllowed): before that it is passed over, and the
+// introduction with it. A floor entered for the first time is shown whole for a moment, then the camera comes down to him; a step ends that.
 //
 // Made once by the walking view. Each frame it is handed what it needs (sWalkCameraFrame) and eases; the view multiplies
 // its distance by f_Scale and gives its camera to f_Overview, which carries it to the whole floor. A level the player
@@ -43,8 +44,10 @@ struct sWalkCameraFrame {
     bool m_bNear = false;                              // a monster or a person beside him
     float m_fOpen = 0.0f;                              // 0..1: how much of the tiles round him is open
     bool m_bNewFloor = false;                          // he has never been here (its introduction)
+    bool m_bFloorAllowed = true;                       // the whole floor may be seen (it is cleared; the owner, 2026-12-27)
     float m_fYaw = 0.0f;                               // the way the view looks (degrees from north, clockwise)
     float m_fAspect = 16.0f / 9.0f;
+    glm::vec2 m_v2Part{1.0f};                          // how much of the picture is his (a split screen: half of one way)
 };
 
 class cWalkCamera {
@@ -56,9 +59,10 @@ public:
     void f_SetLevel(eCameraLevel l_eLevel) { m_eChosen = l_eLevel; m_fWantedMs = 0.0f; }   // (no event)
     eCameraLevel f_Level() const { return m_eChosen; }
     eCameraLevel f_LevelNow() const { return m_eNow; }
-    void f_Cycle();                                    // its button: automatic, close, normal, far, whole floor, automatic
+    void f_Cycle();                                    // its button: automatic, close, normal, far, whole floor (where allowed), automatic
     void f_Wheel(float l_fSteps);                      // a step nearer (+) or further (-) than it is now
     void f_SetOnChosen(std::function<void(eCameraLevel)> l_fnChosen) { m_fnChosen = std::move(l_fnChosen); }
+    void f_SetOnLocked(std::function<void()> l_fnLocked) { m_fnLocked = std::move(l_fnLocked); }   // the whole floor asked for, not allowed yet
     void f_SetIntroOn(bool l_bOn) { m_bIntroOn = l_bOn; }   // (a scenario: only where it asks)
 
     void f_Update(const sWalkCameraFrame& l_oF, float l_fDtSeconds);
@@ -71,6 +75,8 @@ public:
 
     // ---- its button on the screen: the levels as four bars, those lit up to the one it is at; a dot on automatic
     bool f_Press(float l_fPx, float l_fPy);
+    // moved beside the split map's buttons (docs/gameplay/29 §3b); false: its own place
+    void f_MoveButton(bool l_bMoved, const glm::vec2& l_v2At) { m_bMoved = l_bMoved; m_v2ButtonAt = l_v2At; }
     void f_Build(std::vector<sQuad>& l_vOut) const;
     void f_Draw(cIRenderer* l_pRen);
 
@@ -81,6 +87,8 @@ private:
     sWalkCameraLook m_oLook;
     eCameraLevel m_eChosen = eCameraLevel::Auto, m_eNow = eCameraLevel::Normal;
     std::function<void(eCameraLevel)> m_fnChosen;
+    std::function<void()> m_fnLocked;
+    bool m_bFloorAllowed = true;                       // (the last frame's)
     bool m_bIntroOn = true;
     std::string m_strFloor;
     glm::ivec2 m_v2HeroWas{0};
@@ -90,6 +98,9 @@ private:
     bool m_bIntro = false;                             // it is on (its hold, then on the way down)
     float m_fScale = 1.0f, m_fFloor = 0.0f;
     std::vector<sQuad> m_vQuads;
+    bool m_bMoved = false;
+    glm::vec2 m_v2ButtonAt{0.0f};
+    glm::vec4 f_Button() const { return m_bMoved ? glm::vec4(m_v2ButtonAt, m_oLook.m_v4Button.z, m_oLook.m_v4Button.w) : m_oLook.m_v4Button; }
 };
 
 }  // namespace toms

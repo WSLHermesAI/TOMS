@@ -212,8 +212,7 @@ fight starts is gone, and the models' pictures are smaller.
 
 ![The baker, Tobi and Mira doing every shared animation](models_3d/town_people_clips.jpg)
 
-The first two rescued, Tobi and the blacksmith, walk the town as 3D figures ([doc 40](../gameplay/40_TOWN_PEOPLE.md)); the baker and
-Mira (in the picture) have models too, and are painted in the town for now, to compare (Q256). **They all play the same file,
+All 21 people walk the town as 3D figures since 2026-12-27 ([doc 40](../gameplay/40_TOWN_PEOPLE.md)). **They all play the same file,
 `folk_clips.glb`** (0.3 MB). A person's own file is only the model: 4,000 to 6,000 triangles, a 1024 texture, 0.8 to 1.0 MB.
 
 | Animation | Played when the person |
@@ -238,15 +237,14 @@ Mira (in the picture) have models too, and are painted in the town for now, to c
 
 1. A text for the picture in `paint_people.py`, then `python tools/model3d/paint_people.py <name>`. Choose one of the pictures.
 2. `make_model.py` with that picture, then `lighten.py --kind creature --triangles 6000 --detail 420`. An apron or a skirt with dark
-   patches needs `--triangles 14000`, as the baker's did.
+   patches needs `--triangles 14000`, as the baker's did; a torn or missing skirt `--detail 800` or `--thin` ([28](28_AI_3D_MODELS.md) §4).
 3. UniRig ([28](28_AI_3D_MODELS.md) §7), an entry in `PEOPLE` in `make_actors_3d.py`, then `python tools/model3d/make_actors_3d.py <name>`.
    It prints the `"scale"`.
 4. One line in `actors3d.json` (`"base": "folk"`) and `"actor"` in `town_people.json`. No code.
 
 **To change a movement for everybody:** the numbers in `folk_poses.py`, then `make_actors_3d.py folk`.
 
-**Not good yet:** faces do not move and hands are always fists, as with the hero; nobody holds a tool. **Not in the web version** yet,
-as the town is not.
+**Not good yet:** faces do not move and hands are always fists, as with the hero; nobody holds a tool.
 
 ## 10. The bosses in 3D: one set of animations too (2026-12-24)
 

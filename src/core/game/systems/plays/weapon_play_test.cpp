@@ -54,8 +54,7 @@ int main() {
             if (!l_setWeapons.count(l_strId)) g_iFail++;
         }
         const sWeaponPlay& l_oD = l_oT.f_Get("default");
-        CHECK(f_MissBackPoints(l_oD, 5) == -1 && f_MissBackPoints(l_oD, 10) == 5 && f_MissBackPoints(l_oD, 15) == 4,
-              "the default entry is the owner's example");
+        CHECK(f_MissBackPoints(l_oD, 1) == 1 && f_MissBackPoints(l_oD, 15) == 1, "the default bar: a miss takes back one point (docs/gameplay/47)");
     }
 
     // 4. The battle particles by level (the owner 2026-10-24): the highest entry at or below the level; every name in the

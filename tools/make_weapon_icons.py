@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""make_weapon_icons.py -- draws the sword and staff item icons (docs/gameplay/07 phase 4): 32 x 32 pixel art in the game's style
-(flat colours, a near-black outline), into art_raw/sprites/item_sword.png and item_staff.png.
+"""make_weapon_icons.py -- draws the sword, staff and magic knife (Qingxiao) item icons (docs/gameplay/07 phase 4): 32 x 32 pixel art in the game's style
+(flat colours, a near-black outline), into art_raw/sprites/item_sword.png, item_staff.png and item_magic_knife.png.
 
     python tools/make_weapon_icons.py
 
@@ -10,8 +10,12 @@ Then bring them into the atlas (docs/engine/04_ATLAS_TOOL.md, docs/engine/14_AI_
     python tools/refresh_meshes.py
 """
 import os
+import sys
 
 from PIL import Image
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model3d'))
+from make_magic_knife import edge, spine
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'art_raw', 'sprites')
@@ -87,8 +91,36 @@ def staff():
     return outlined(px)
 
 
+def magic_knife():
+    """Qingxiao (docs/gameplay/47): a curved dark blade with a jade edge and glowing runes, a gold crescent, a wrapped grip."""
+    px = {}
+    steel, dark, edge_c, shine, rune = (44, 84, 118, 255), (26, 48, 76, 255), (64, 232, 184, 255), (208, 255, 238, 255), (120, 255, 200, 255)
+    gold, gold_dk, gem, grip, wrap = (236, 184, 72, 255), (176, 124, 40, 255), (40, 226, 140, 255), (74, 46, 104, 255), (64, 150, 160, 255)
+    # the blade: the 3D model's own curves (make_magic_knife.py), from the guard up to the right
+    at = lambda t, x: (11.5 + (19.5 * t + 48 * x) * 0.74, 20.5 - (22.5 * t - 48 * x) * 0.74)
+    for k in range(200):
+        t = k / 199
+        a, b = spine(t), edge(t)
+        for n in range(24):
+            u = n / 23
+            x, y = at(t, a + (b - a) * u)
+            px[(round(x), round(y))] = dark if u < 0.2 else steel if u < 0.62 else edge_c if u < 0.9 else shine
+    for t in (0.2, 0.45, 0.7):   # the runes
+        x, y = at(t, spine(t) + 0.42 * (edge(t) - spine(t)))
+        px[(round(x), round(y))] = px[(round(x) + 1, round(y) - 1)] = rune
+    line(px, 6, 16, 9, 19, gold, 2)      # the crescent
+    line(px, 9, 20, 13, 22, gold, 2)
+    line(px, 14, 22, 17, 23, gold_dk, 2)
+    px[(6, 15)] = px[(18, 22)] = gold
+    px[(10, 20)] = px[(11, 20)] = px[(10, 21)] = px[(11, 21)] = gem
+    line(px, 5, 26, 8, 23, grip, 2)
+    px[(6, 25)] = px[(8, 24)] = wrap
+    px[(3, 28)] = px[(4, 28)] = px[(3, 27)] = px[(4, 27)] = gold
+    return outlined(px)
+
+
 def main():
-    for name, img in (('item_sword', sword()), ('item_staff', staff())):
+    for name, img in (('item_sword', sword()), ('item_staff', staff()), ('item_magic_knife', magic_knife())):
         path = os.path.join(OUT, name + '.png')
         img.save(path)
         print(os.path.relpath(path, ROOT))

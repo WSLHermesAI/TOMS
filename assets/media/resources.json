@@ -156,6 +156,7 @@
     "ui.stage_select":     { "type": "file",     "path": "ui/stage_select.rml" },
     "ui.main":             { "type": "file",     "path": "ui/main.rml" },
     "ui.player":           { "type": "file",     "path": "ui/player.rml" },
+    "ui.controls":         { "type": "file",     "path": "ui/controls.rml" },
     "ui.saveload":         { "type": "file",     "path": "ui/saveload.rml" },
     "ui.dialogs":          { "type": "file",     "path": "ui/dialogs.rml" },
     "ui.title":            { "type": "file",     "path": "ui/title.rml" },

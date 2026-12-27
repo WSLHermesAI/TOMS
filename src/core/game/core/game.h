@@ -112,6 +112,7 @@ public:
     void f_BattleTapDefense();
     void f_BattleTapSuper();
     void f_BattlePointer(int l_iPhase, float l_fX, float l_fY);
+    bool f_BattleFinger(const toms::sKeyFingerFrame& l_oF);   // keys or a gamepad playing the fight's plays (key_finger.h)
     void f_BattleTapActive();
     void f_BattleCycleTarget(int l_iDir);
     toms::cBattleCommands& f_BattleCommands();   // the command menu (battle_commands.h)
@@ -168,7 +169,8 @@ public:
     sWalk3DFog f_Walk3DFog(float l_fDtSeconds);
     void f_FpPadAction(const std::string& l_strAction);
     void f_FpPadHeldDir(int& l_iDx, int& l_iDy) const;
-    std::vector<std::string> f_KeysOf(const char* l_pszSection, const char* l_pszAction) const;
+    toms::cControls& f_Controls() { return m_oControls; }               // which key does what (docs/gameplay/46)
+    toms::cControlsScreen& f_ControlsScreen() { return m_oControlsScreen; }
     void f_DrawGameplayDebug();
     // ---- auto-play (docs/gameplay/34 §3, §8; game_auto.cpp): cAutoPilot plays, fed what a player would see each update;
     // its panel (F7) starts it here or offscreen and compares the runs. f_AutoBegin: a new game first when l_bNewGame (or
@@ -260,6 +262,9 @@ public:
     void f_TitleConfirm();
     void f_TitleCancel();
     void f_RefreshSlots();
+    bool f_ReadSettings();
+    void f_SetUpControls();     // Settings > Controls: the keys' file, what its screen tells the game
+    void f_SettingsArrived();   // the web: the saved settings, read once IndexedDB has them
     std::string f_UiSpritesheet() const;
     std::vector<std::string> f_MissingUiSprites() const;
     // ---- cPreviews (previews.h): kept here for the callers outside the game
@@ -289,6 +294,7 @@ public:
     // anything (a monster = fight, a door = open with a key). A key, a new click, a modal or a new floor cancels it.
     // False when the tile can't be reached.
     bool f_WalkTo(int l_iTx, int l_iTy);
+    void f_TapTile(int l_iTx, int l_iTy);
     void f_CancelWalk() { m_oMover.f_Cancel(); }
     bool f_Walking() const { return m_oMover.f_Walking(); }
     // Design-space point -> the map tile drawn there (same camera maths as draw()).

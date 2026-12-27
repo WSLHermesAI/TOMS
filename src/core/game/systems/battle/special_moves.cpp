@@ -79,6 +79,7 @@ sSpecialMoveTable f_SpecialMovesFromJson(const nlohmann::json& l_jJ) {
             l_oS.m_oPlay.m_eType = f_PlayTypeFromString(l_jP.value(toms::field::g_pszKind, std::string("drawShape")));
             l_oS.m_oPlay.m_fHitDamage = std::max(0.0f, l_jP.value(toms::field::g_pszHitDamage, l_oS.m_oPlay.m_fHitDamage));
             l_oS.m_oPlay.m_strShape = l_jP.value(toms::field::g_pszShape, l_oS.m_oPlay.m_strShape);
+            l_oS.m_oPlay.m_bEveryPoint = l_jP.value(toms::field::g_pszEveryPoint, false);
             l_oS.m_oPlay.m_iPoints = std::max(1, l_jP.value(toms::field::g_pszPoints, l_oS.m_oPlay.m_iPoints));
             l_oS.m_oPlay.m_iTimeMs = std::max(500, l_jP.value(toms::field::g_pszTimeMs, l_oS.m_oPlay.m_iTimeMs));
             l_oS.m_oPlay.m_fSize = std::max(40.0f, l_jP.value(toms::field::g_pszSize, l_oS.m_oPlay.m_fSize));

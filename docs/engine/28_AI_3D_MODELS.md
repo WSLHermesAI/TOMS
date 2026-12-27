@@ -88,7 +88,7 @@ python tools/model3d/lighten.py Build/art_out/models/toad.glb --kind creature --
   Thicketoad's thousands of loose bits of moss.
 - **Bosses and special things keep many triangles** (the owner, 2026-12-23). Give the number yourself, such as
   `--kind creature --triangles 20000 --texture 2048`, or use the full model. Only one boss is on the screen at a time.
-- **Thin cloth and faces:** `--detail 420` keeps thin cloth whole, and `--face` puts a repainted front view on a face
+- **Thin cloth and faces:** `--detail 420` keeps thin cloth whole, `--detail 800` a skirt or a long coat; `--thin` is for cloth that is a single sheet and vanishes; and `--face` puts a repainted front view on a face
   ([29](29_3D_HERO.md) §2).
 - **Smaller files:** most of a light copy is its textures. With `--texture 512` the house is 0.7 MB in place of 1.5 MB.
 

@@ -138,7 +138,6 @@ bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strErr
     m_oPerfWindow.f_SetOnClose([this] { if (m_upGame) m_upGame->f_SetPerfShown(false); });   // its ✕: the game's setting off
     m_upGame->f_SetHotReload(l_oOpts.m_bHotReload);
     m_bWatchUi = l_oOpts.m_bHotReload;
-    f_LoadKeyMap();   // which keys walk and turn (data/keymap.json)
     if (!m_pRenderer) {
         l_strError = "internal: Game did not create a BgfxRenderer (is game/compat first on the include path?)";
         f_Stop();

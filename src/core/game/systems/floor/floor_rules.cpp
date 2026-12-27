@@ -112,8 +112,10 @@ void toms::cFloorRules::f_MovePlayer(int l_iDx, int l_iDy) {
     // Something that is bumped instead of stepped onto (a gate: it opens for its key; the player stays put).
     for (const auto& l_spO : m_oFloor.f_Objects())
         if (l_spO->f_BumpBeforeStep(l_iNx, l_iNy)) return;
+    const toms::sStairLink* l_pS = toms::f_StairAt(m_oSt.m_vStairs, l_iNx, l_iNy);
+    if (l_pS && l_pS->m_bUp) f_NoteStairReached(m_oSt.m_strId);
     // Q7: a locked stair is not stepped on: it says which event opens it.
-    if (const toms::sStairLink* l_pS = toms::f_StairAt(m_oSt.m_vStairs, l_iNx, l_iNy); l_pS && f_StairLocked(*l_pS)) {
+    if (l_pS && f_StairLocked(*l_pS)) {
         const std::string l_strGuard = l_pS->m_bUp ? f_StairGuard() : std::string();
         bool l_bEventsDone = true;
         for (const std::string& l_strE : l_pS->m_vUnlockEvents) l_bEventsDone = l_bEventsDone && m_oRun.f_EventFinished(l_strE);
@@ -167,6 +169,34 @@ std::string toms::cFloorRules::f_StairGuard() const {
         if (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszGuardsStairs, false)) return l_oE.m_strId;
     }
     return std::string();
+}
+
+toms::cFloorRules::eFloorBoss toms::cFloorRules::f_FloorBoss() const {
+    eFloorBoss l_eBoss = eFloorBoss::None;
+    for (const sEntity& l_oE : m_oSt.m_vEntities) {
+        if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0) continue;
+        bool l_bBoss = l_oE.m_strId == m_oSt.m_strBoss || l_oE.m_oFp.m_iW > 1;
+        if (const auto l_itT = m_oData.m_mapEnemyTpl.find(l_oE.m_strId); !l_bBoss && l_itT != m_oData.m_mapEnemyTpl.end())
+            l_bBoss = l_itT->second.value(toms::field::g_pszGuardsStairs, false) || l_itT->second.value(toms::field::g_pszBoss, false);
+        if (!l_bBoss) continue;
+        if (!l_oE.m_bConsumed) return eFloorBoss::Standing;
+        l_eBoss = eFloorBoss::Beaten;
+    }
+    return l_eBoss;
+}
+
+void toms::cFloorRules::f_NoteStairReached(const std::string& l_strStageId, bool l_bReached) {
+    m_oRun.f_SetFlag(toms::key_prefix::g_pszStairReached + l_strStageId, l_bReached);
+}
+
+bool toms::cFloorRules::f_FloorCleared() const {
+    const eFloorBoss l_eBoss = f_FloorBoss();
+    if (l_eBoss != eFloorBoss::None) return l_eBoss == eFloorBoss::Beaten;
+    if (std::any_of(m_oSt.m_vStairs.begin(), m_oSt.m_vStairs.end(), [](const toms::sStairLink& l_oS) { return l_oS.m_bUp && l_oS.m_iX >= 0; }))
+        return m_oRun.f_Flag(toms::key_prefix::g_pszStairReached + m_oSt.m_strId);
+    return std::none_of(m_oSt.m_vEntities.begin(), m_oSt.m_vEntities.end(), [](const sEntity& l_oE) {
+        return !l_oE.m_bConsumed && l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) == 0;
+    });
 }
 
 std::string toms::cFloorRules::f_EnemyDisplayName(const std::string& l_strId) const {

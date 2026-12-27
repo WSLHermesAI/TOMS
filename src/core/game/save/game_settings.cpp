@@ -1,5 +1,6 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_settings.h"
+#include "save_slots.h"
 #include "save_system.h"
 
 namespace toms {
@@ -29,6 +30,9 @@ nlohmann::json f_ToJson(const sGameSettings& l_oS) {
     l_jJ[toms::field::g_pszBattleSpeed] = l_oS.m_fBattleSpeed;
     l_jJ[toms::field::g_pszViewScale] = l_oS.m_fViewScale;
     l_jJ[toms::field::g_pszCameraLevel] = l_oS.m_iCameraLevel;
+    l_jJ[toms::field::g_pszSwipeReversed] = l_oS.m_bSwipeReversed;
+    l_jJ[toms::field::g_pszTouchPad] = l_oS.m_iTouchPad;
+    if (l_oS.m_jControls.is_object() && !l_oS.m_jControls.empty()) l_jJ[toms::field::g_pszControls] = l_oS.m_jControls;
     l_jJ[toms::field::g_pszBowTutorialDone] = l_oS.m_bBowTutorialDone;
     l_jJ[toms::field::g_pszDownloadQuality] = l_oS.m_strDownloadQuality;
     if (l_oS.m_jGameplayDebug.is_object() && !l_oS.m_jGameplayDebug.empty()) l_jJ[toms::field::g_pszGameplayDebug] = l_oS.m_jGameplayDebug;
@@ -63,6 +67,10 @@ sGameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     const float l_fView = l_jJ.value(toms::field::g_pszViewScale, 1.5f);
     l_oS.m_fViewScale = l_fView >= 0.5f && l_fView <= 4.0f ? l_fView : 1.5f;
     l_oS.m_iCameraLevel = std::clamp(l_jJ.value(toms::field::g_pszCameraLevel, -1), -1, 3);
+    l_oS.m_bSwipeReversed = l_jJ.value(toms::field::g_pszSwipeReversed, false);
+    l_oS.m_iTouchPad = std::clamp(l_jJ.value(toms::field::g_pszTouchPad, 0), 0, 2);
+    const nlohmann::json l_jControls = l_jJ.value(toms::field::g_pszControls, nlohmann::json::object());
+    if (l_jControls.is_object()) l_oS.m_jControls = l_jControls;
     l_oS.m_bBowTutorialDone = l_jJ.value(toms::field::g_pszBowTutorialDone, false);
     l_oS.m_strDownloadQuality = l_jJ.value(toms::field::g_pszDownloadQuality, std::string(l_oS.m_strDownloadQuality));
     const nlohmann::json l_jGd = l_jJ.value(toms::field::g_pszGameplayDebug, nlohmann::json::object());
@@ -87,7 +95,9 @@ sGameSettings f_LoadGameSettings(const std::string& l_strPath, bool* l_pFound) {
 bool f_SaveGameSettings(const std::string& l_strPath, const sGameSettings& l_oS) {
     sGameSettings l_oCopy = l_oS;
     l_oCopy.m_iSchemaVersion = g_iGameSettingsSchemaVersion;
-    return f_WriteJsonAtomic(l_strPath, f_ToJson(l_oCopy));
+    const bool l_bOk = f_WriteJsonAtomic(l_strPath, f_ToJson(l_oCopy));
+    if (l_bOk) f_FlushSaveDir();   // (the web: into IndexedDB now, not only with the next save)
+    return l_bOk;
 }
 
 } // namespace toms

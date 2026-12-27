@@ -15,11 +15,23 @@
 
 ## ▶ Next Step
 
+**The new town (V4), close to the enemy, the map on half the screen, the Controls screen, a weapon's Info button, the magic knife** (2026-12-27; [DAILY_2026-12-27.md](DAILY_2026-12-27.md)):
+- **Battle** (docs/gameplay/41 §5b): the camera goes close to the monster while the player picks whom to attack and while it attacks; a card for each monster.
+- **Map** (docs/gameplay/29 §3b, 45 §1): on half the screen by a button or M, tapped to walk; the whole floor shows only once it is cleared (its boss beaten, or its stairs up reached where there is none).
+- **Controls** (docs/gameplay/46): keyboard keys and gamepad buttons set by the player, the battle's plays by keys, the swipe direction (its default turned round). Not tried with a real gamepad.
+- **A weapon's Info button** (docs/gameplay/30 §1c): what the next level needs, its ultimates, every level.
+- **Qingxiao, the magic knife** (docs/gameplay/47): an easier bar that cuts at each point, a six-pointed star as its ultimate, its own model, icon and effects; every bar weapon has the same easy timing for now. The balance was not measured.
+- **Web only, not tested there:** the download quality asked once.
+- **The town's V4** (docs/gameplay/39 §9.10): a building for every place, a square, trees, woods and hills, all 21 people in 3D. 2.0 to 2.6 ms a frame on the RTX 4070; about 57 pictures a second in Chrome on the same PC, with the town at its smallest. The web download grows by about 9 MB (6 MB at small quality), so the owner has it locked on the web for now (`town.json` `"webLocked"`).
+- **Before a sale:** the town's buildings and people are made from Qwen-Image pictures, which do not allow commercial use (Q99, [16](../16_DECISION_PLAN.md)).
+- Windows, changed-only: 14 of 548 passed in the last run; about 425 more are switched off, the town's own test among them. A local web build works, the town checked in it. Committed and pushed, not published; web version 43 is still online.
+- **Next:** the owner looks at the new town, and tries a gamepad, the close camera and the magic knife.
+
 **Camera levels, mini map icons, four reported faults fixed, the modern town's first corner, a new 3D hero** (2026-12-26; [DAILY_2026-12-26.md](DAILY_2026-12-26.md)):
 - **Camera** (docs/gameplay/45): close, normal, far, whole floor or automatic; a new floor is shown whole first. The mini map has an icon for each kind of thing, also in the fog; stairs have a sign and a light.
 - **Fixed:** a gate of two tiles takes one key and opens whole; web sound stops when the page is hidden or loses focus; Save/Load fits an upright phone; a used item shows the new value.
 - **Built by other sessions, not judged by the owner:** the modern battle (docs/gameplay/42 §0; haze, some effects, the quick skill and the finishing strike are not built).
-- **Modern town** (docs/gameplay/39 §9.7–9.9): V1 light, V2 shade and sharp shadows, V3 one finished corner (three buildings, blended ground, a meadow in the wind, lamps). V4, the rest of the town, waits for the owner's yes to V3's look. The hero has a new model (docs/engine/29 §3).
+- **Modern town** (docs/gameplay/39 §9.7–9.9): V1 light, V2 shade and sharp shadows, V3 one finished corner (three buildings, blended ground, a meadow in the wind, lamps). V4, the rest of the town, followed on 2026-12-27. The hero has a new model (docs/engine/29 §3).
 - **Music** (docs/engine/22 §8): all made again with two new models the owner chose, ACE-Step 1.5 XL SFT (places) and Stable Audio 3 Medium (bosses); the fights at 132–156 beats a minute, with drums. What each AI model is for: [DAILY_2026-12-26.md](DAILY_2026-12-26.md).
 - **Built:** ComfyLive's Curves tab, volume and speed curves on a finished track, a row for each instrument (Q303: good enough), and its notes to drag; made faster the same day (a changed note is heard in 0.4 s, 2.1 s before). **Planned:** a richer sound by AI, and song mode ([plan](../../../AIGamestyle/Doc/Music_Curve_Editor_Plan.md)).
 - **Skeletons** (docs/engine/28 §7.1): SkinTokens was tried on 8 models and bends the skin better than UniRig on most; only Vorkath uses it in the game. The other 24 boss models wait for the owner's yes.

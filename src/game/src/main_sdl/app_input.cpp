@@ -38,6 +38,10 @@ void f_ReadKeyboard(sInputState& l_oIn, const bool* l_pPressed) {
     l_fnSet(eKey::F, SDL_SCANCODE_F); l_fnSet(eKey::G, SDL_SCANCODE_G); l_fnSet(eKey::H, SDL_SCANCODE_H);
     l_fnSet(eKey::I, SDL_SCANCODE_I); l_fnSet(eKey::B, SDL_SCANCODE_B);
     l_fnSet(eKey::C, SDL_SCANCODE_C); l_fnSet(eKey::Q, SDL_SCANCODE_Q); l_fnSet(eKey::E, SDL_SCANCODE_E);
+    l_fnSet(eKey::J, SDL_SCANCODE_J); l_fnSet(eKey::K, SDL_SCANCODE_K); l_fnSet(eKey::L, SDL_SCANCODE_L); l_fnSet(eKey::M, SDL_SCANCODE_M); l_fnSet(eKey::N, SDL_SCANCODE_N); l_fnSet(eKey::O, SDL_SCANCODE_O); l_fnSet(eKey::P, SDL_SCANCODE_P);
+    l_fnSet(eKey::R, SDL_SCANCODE_R); l_fnSet(eKey::T, SDL_SCANCODE_T); l_fnSet(eKey::U, SDL_SCANCODE_U); l_fnSet(eKey::V, SDL_SCANCODE_V); l_fnSet(eKey::X, SDL_SCANCODE_X); l_fnSet(eKey::Y, SDL_SCANCODE_Y); l_fnSet(eKey::Z, SDL_SCANCODE_Z);
+    l_oIn.m_arrDown[(size_t)eKey::Shift] = l_arrKs[SDL_SCANCODE_LSHIFT] || l_arrKs[SDL_SCANCODE_RSHIFT];
+    l_fnSet(eKey::Backspace, SDL_SCANCODE_BACKSPACE);
     const SDL_Scancode l_arrNums[9] = {SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_5,
                                   SDL_SCANCODE_6, SDL_SCANCODE_7, SDL_SCANCODE_8, SDL_SCANCODE_9};
     for (int l_iI = 0; l_iI < 9; ++l_iI) l_oIn.m_arrDown[(size_t)eKey::Num1 + l_iI] = l_arrKs[l_arrNums[l_iI]];
@@ -52,6 +56,7 @@ void f_AppInput(sApp& l_oApp, int& l_iPw, int& l_iPh) {
     const sArgs& l_oArgs = l_oApp.m_oArgs;
     sInputState& l_oIn = l_oApp.m_oIn;
     f_ReadKeyboard(l_oIn, l_oApp.m_arrPressedKeys);
+    f_ReadGamepad(l_oApp, l_oIn);
     std::fill(std::begin(l_oApp.m_arrPressedKeys), std::end(l_oApp.m_arrPressedKeys), false);
     for (const auto& l_oP : l_oArgs.m_vPresses)                       // scripted presses (tests)
         if (l_oApp.m_iFrameNo >= l_oP.m_iFrame && l_oApp.m_iFrameNo < l_oP.m_iFrame + 2) l_oIn.m_arrDown[(size_t)l_oP.m_eKey] = true;

@@ -105,8 +105,7 @@ public:
     // The step arrow on the screen held down (a finger, the mouse): its way (dx, dy), or 0, 0. The host adds it to the held
     // keys (f_SetMoveHeldX / Y), so a held arrow keeps walking as a held key does (the owner, 2026-12-05: phones).
     void f_FpPadHeldDir(int& l_iDx, int& l_iDy) const;
-    // data/keymap.json: the key names of one action of a section ("walk", "forward" -> "up", "w", "kp8").
-    std::vector<std::string> f_KeysOf(const char* l_pszSection, const char* l_pszAction) const;
+    bool f_FpPadShown() const;   // the arrows on the screen (Settings > Controls)
     void f_DrawGameplayDebug();
     void f_CycleViewScale();
     void f_CycleGfx(int l_iOption);
@@ -190,6 +189,7 @@ public:
 private:
     void f_BuildScenery(const std::vector<std::string>& l_vRows, const std::string& l_strLook) const;
     toms::sWalkCameraFrame f_CameraFrame() const;
+    void f_SplitView(sWalk3DCamera& l_oC) const;
     std::unique_ptr<cWalkCamera> m_upCamera;
     std::vector<uint8_t> m_vFogShown;                  // the seen tiles as drawn while the whole floor shows (f_Walk3DFog)
     std::unique_ptr<cFloorScenery> m_upScenery;

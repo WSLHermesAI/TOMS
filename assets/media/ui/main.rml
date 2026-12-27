@@ -38,7 +38,8 @@
         </div>
         <!-- the buttons down the right -->
         <div id="side">
-            <div class="sbtn" data-if="main.town_has" data-event-click="act('main_town')">{{main.town_label}}</div>
+            <div class="sbtn" data-if="main.town_has && !main.town_locked" data-event-click="act('main_town')">{{main.town_label}}</div>
+            <div class="sbtn dim" data-if="main.town_has && main.town_locked" data-event-click="act('main_soon')">{{main.town_label}}</div>
             <div class="sbtn dim" data-event-click="act('main_soon')">{{main.rank_label}}</div>
             <div class="sbtn" data-event-click="act('main_quests')">{{main.quests_label}}</div>
             <div class="sbtn" data-event-click="act('main_bag')">{{main.bag_label}}</div>

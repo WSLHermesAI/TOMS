@@ -101,6 +101,7 @@ struct sTouchPlaySettings {
     std::vector<glm::vec2> m_vCircleSymbol;   // the circles' places as a symbol, 0..1 in the area, in tap order (data/circle_symbols.json); empty: anywhere
     // shape
     std::string m_strShape = toms::gesture::g_pszPentagram;
+    bool m_bShapeEveryPoint = false;  // each of its points is a step, the first too (gesture.h cShapeTrace)
     float m_fShapeSize = 220.0f;
     float m_fShapeCornerRadius = 44.0f;
     float m_fCornerBonus = 0.0f;      // DEX: the corners are this share bigger (Game)

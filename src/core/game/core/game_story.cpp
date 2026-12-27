@@ -3,6 +3,7 @@
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
+#include "floor_rules.h"
 #include "game_internal.h"
 #include "story_system.h"
 #include "walk_camera.h"
@@ -35,6 +36,11 @@ void cGame::f_WireMissionEvents() {
         m_oWalkView.f_SaveCameraLevel();
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         m_oStory.f_PushNotification(m_oLocale.f_Tr(l_arrSaid[(int)l_eLevel + 1]));
+    });
+    m_oMiniMap.f_SetOnTile([this](int l_iX, int l_iY) { if (l_iX >= 0 && l_iY >= 0 && l_iX < m_oSt.m_iWidth && l_iY < m_oSt.m_iHeight) f_TapTile(l_iX, l_iY); });   // the split map
+    m_oWalkView.f_Camera().f_SetOnLocked([this] {   // the whole floor asked for, not cleared yet
+        const std::string l_strLine = m_oLocale.f_Tr(m_oFloorRules.f_FloorBoss() == toms::cFloorRules::eFloorBoss::None ? toms::CAMERA_TEXT::g_pszFloorLockedStairs : toms::CAMERA_TEXT::g_pszFloorLocked);
+        if (m_vNotifications.empty() || m_vNotifications.back().first != l_strLine) m_oStory.f_PushNotification(l_strLine);
     });
     m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sEnemyDefeated>([this](const toms::sEnemyDefeated& l_oE) {
         m_oStory.f_MissionProgress(toms::mission::g_pszDefeat, l_oE.m_strEnemyId);

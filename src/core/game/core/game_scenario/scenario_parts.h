@@ -19,7 +19,7 @@ inline std::vector<std::string> f_Strings(const nlohmann::json& l_jJ, const char
 }
 
 inline int f_MenuTabIndex(const std::string& l_strName) {
-    static const char* l_arrTabs[] = {"status", "gear", "items", "events", "cards", "system"};   // Game::MenuTab order
+    static const char* l_arrTabs[] = {"status", "gear", "items", "events", "cards", "system"};   // Game::MenuTab order  // name-ok
     for (int l_iI = 0; l_iI < 6; ++l_iI) if (l_strName == l_arrTabs[l_iI]) return l_iI;
     return -1;
 }

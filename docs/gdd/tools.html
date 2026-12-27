@@ -67,11 +67,12 @@
 <tr><td><code>make_monster_attacks.py</code></td><td>tools/make_monster_attacks.py -- Each monster&#x27;s attack beats (docs/gameplay/27 §2.4): enemies.json &quot;attacks&quot;, one line per monster, written </td></tr>
 <tr><td><code>make_monster_battle_anims.py</code></td><td>make_monster_battle_anims.py -- writes assets/media/anim/monster_battle.anim: how a monster moves on the battle screen,</td></tr>
 <tr><td><code>make_monster_sheet.py</code></td><td>make_monster_sheet.py -- every floor&#x27;s monsters as two pages, laid out like DQReference/dq_monsters.html:</td></tr>
+<tr><td><code>make_qingxiao_fx.py</code></td><td>make_qingxiao_fx.py -- the magic knife Qingxiao&#x27;s particle effects in assets/media/fx/battle.particle (docs/gameplay/47).</td></tr>
 <tr><td><code>make_res_keys.py</code></td><td>make_res_keys.py -- writes src/core/game/core/res_keys.h from assets/media/resources.json (docs/engine/12_RESOURCE_MANAGER.md).</td></tr>
 <tr><td><code>make_text_keys.py</code></td><td>make_text_keys.py -- writes src/core/game/core/text_keys.h from assets/data/text.json (docs/project/12_CPP_NAMING.md §7).</td></tr>
 <tr><td><code>make_ui_font.py</code></td><td>make_ui_font.py -- build the game&#x27;s UI font: Noto Sans CJK TC cut down to the characters TOMS uses.</td></tr>
 <tr><td><code>make_weapon_anims.py</code></td><td>make_weapon_anims.py -- writes the sword&#x27;s and the staff&#x27;s battle clips (docs/gameplay/07 phase 4; docs/engine/05_ANIMATION.md</td></tr>
-<tr><td><code>make_weapon_icons.py</code></td><td>make_weapon_icons.py -- draws the sword and staff item icons (docs/gameplay/07 phase 4): 32 x 32 pixel art in the game&#x27;s style</td></tr>
+<tr><td><code>make_weapon_icons.py</code></td><td>make_weapon_icons.py -- draws the sword, staff and magic knife (Qingxiao) item icons (docs/gameplay/07 phase 4): 32 x 32 pixel art in the ga</td></tr>
 <tr><td><code>make_weapon_sheet.py</code></td><td>make_weapon_sheet.py -- one HTML page with every weapon&#x27;s data, read from the game&#x27;s data files (nothing typed in):</td></tr>
 <tr><td><code>make_weapon_unlocks.py</code></td><td>make_weapon_unlocks.py -- weapons the store builds only from a material a special monster gives (the owner, 2026-12-19).</td></tr>
 </tbody></table></div>
@@ -83,7 +84,7 @@
 <li><span class="en">The balance tools fit monsters and the level curve to Dragon Quest III (tools/balance/, doc 34).</span><span class="zh">平衡工具讓怪物和等級曲線貼近 DQ3（tools/balance/，文件 34）。</span></li>
 </ul>
 <h2 id="tests"><span class="en">Tests</span><span class="zh">測試</span></h2>
-<p><span class="en">Unit tests for each system, 272 scenarios (a scripted run of the real game with expectations and a screenshot) and reference-image tests. <code>tools\test.cmd</code> runs only the tests a change can break.</span><span class="zh">每個系統有單元測試、272 個情境測試（用腳本跑真正的遊戲，檢查結果並截圖）和參考圖片測試。<code>tools\test.cmd</code> 只跑改動可能影響的測試。</span></p>
+<p><span class="en">Unit tests for each system, 281 scenarios (a scripted run of the real game with expectations and a screenshot) and reference-image tests. <code>tools\test.cmd</code> runs only the tests a change can break.</span><span class="zh">每個系統有單元測試、281 個情境測試（用腳本跑真正的遊戲，檢查結果並截圖）和參考圖片測試。<code>tools\test.cmd</code> 只跑改動可能影響的測試。</span></p>
 <h2 id="wiki"><span class="en">This wiki</span><span class="zh">這份 wiki</span></h2>
 <p><span class="en">Built by <code>python tools/gdd/make_gdd.py</code> from the game data (run it after changing the data; <code>--check</code> says whether the pages are stale: test <code>data.gdd_up_to_date</code>). The explanations are in <code>tools/gdd/gdd_pages_*.py</code>.</span><span class="zh">由 <code>python tools/gdd/make_gdd.py</code> 從遊戲資料產生（改資料後執行；<code>--check</code> 檢查頁面是否過期：測試 <code>data.gdd_up_to_date</code>）。說明文字在 <code>tools/gdd/gdd_pages_*.py</code>。</span></p>
 

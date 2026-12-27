@@ -29,6 +29,7 @@
 #include "scenario_parts.h"
 #include "stair_links.h"
 #include "title_screen.h"
+#include "ui_state.h"
 #include "downloads.h"
 
 #include <json.hpp>
@@ -65,7 +66,7 @@ void cGame::f_CheckScene(toms::sScenarioReport& l_oRep, const std::string& l_str
     else if (l_strScene == "arena") l_bShowing = m_oArena.m_bOn && (m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0);
     else if (l_strScene == "dialogue" || l_strScene == toms::scene::g_pszTalk || l_strScene == "weaponTrial") l_bShowing = m_oOverlays.f_TalkShown();
     else if (l_strScene == "miniGame") l_bShowing = m_oMiniGame.m_bOpen;
-    else if (l_strScene == "store") l_bShowing = m_oShop.m_bStoreOpen;
+    else if (l_strScene == "store") l_bShowing = m_oShop.m_bStoreOpen;   // name-ok
     else if (l_strScene == "menu") l_bShowing = m_oMenuState.m_bInGameMenuOpen;
     else if (l_strScene == "saveLoad") l_bShowing = m_oMenuState.m_bSaveLoadOpen;
     else if (l_strScene == "stageSelect") l_bShowing = m_oTravel.m_bStageSelectOpen;
@@ -76,6 +77,13 @@ void cGame::f_CheckScene(toms::sScenarioReport& l_oRep, const std::string& l_str
     else if (l_strScene == toms::field::g_pszMain) l_bShowing = m_oOverlays.f_MainOpen();
     else if (l_strScene == toms::field::g_pszClimb) l_bShowing = m_oTower.m_oClimb.m_bOn || m_oTower.m_oTally.m_bOpen;
     if (!l_bShowing) l_oRep.f_Fail("the scene \"" + l_strScene + "\" is not showing");
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszWeaponInfo)) {   // a weapon's details over the menu (docs/gameplay/30 §1c)
+        toms::sUiState l_oUi;
+        m_oUi.f_BuildUiState(l_oUi);
+        const toms::sUiWeaponInfo& l_oInfo = l_oUi.m_oPlayer.m_oInfo;
+        const bool l_bShown = l_oInfo.m_bVisible && !l_oInfo.m_vStats.empty() && !l_oInfo.m_strNextTitle.empty() && !l_oInfo.m_vSkills.empty() && !l_oInfo.m_vMagic.empty();
+        if (l_bShown != m_oScenario.m_jScenarioExpect[toms::field::g_pszWeaponInfo].get<bool>()) l_oRep.f_Fail(l_bShown ? "a weapon's details are open" : "no weapon's details are open, or a part of them is empty");
+    }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMenuTab)) {
         const int l_iWant = f_MenuTabIndex(m_oScenario.m_jScenarioExpect[toms::field::g_pszMenuTab].get<std::string>());
         if ((int)m_oMenuState.m_eMenuTab != l_iWant) l_oRep.f_Fail("the menu is not on tab " + m_oScenario.m_jScenarioExpect[toms::field::g_pszMenuTab].get<std::string>());
@@ -94,6 +102,12 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
         m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>() != m_oFileGate.f_SettingsDownloadRowCount())
         l_oRep.f_Fail("Settings shows " + std::to_string(m_oFileGate.f_SettingsDownloadRowCount()) + " download quality rows, expected " +
                  std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>()));
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszControls))   // an action's keyboard keys now, saved too (docs/gameplay/46)
+        for (const auto& [l_strAction, l_jKeys] : m_oScenario.m_jScenarioExpect[toms::field::g_pszControls].items()) {
+            const nlohmann::json l_jHave = m_oControls.f_KeysOf(m_oControls.f_Index(l_strAction), false);
+            if (l_jHave != l_jKeys) l_oRep.f_Fail("the keys of \"" + l_strAction + "\" are " + l_jHave.dump() + ", expected " + l_jKeys.dump());
+            if (toms::f_LoadGameSettings(toms::f_SettingsPath()).m_jControls != m_oControls.f_PlayerJson()) l_oRep.f_Fail("the changed keys are not saved");
+        }
     if (m_pDownloads) l_fnNum(toms::field::g_pszDownloadOther, m_pDownloads->f_OtherQualityFiles());   // files of a quality not chosen
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadQuality)) {   // the saved Settings > Download quality
         const toms::sGameSettings l_oSaved = toms::f_LoadGameSettings(toms::f_SettingsPath());
@@ -285,6 +299,9 @@ void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapOn) && m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapOn].is_boolean() &&
         m_oMiniMap.f_On() != m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapOn].get<bool>())   // ... after its on / off button
         l_oRep.f_Fail(std::string("the mini map is ") + (m_oMiniMap.f_On() ? "on" : "off") + ", expected the other");   // name-ok
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapSplit) &&
+        m_oMiniMap.f_Split() != m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapSplit].get<bool>())   // ... on half the screen
+        l_oRep.f_Fail("the split map is not as expected");
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapRadius) && m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapRadius].is_number_integer() &&
         m_oMiniMap.f_Range() != m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapRadius].get<int>())   // the mini map's range after its - / + (docs/gameplay/29 §3b)
         l_oRep.f_Fail("the mini map's range is " + std::to_string(m_oMiniMap.f_Range()) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapRadius].get<int>()));
@@ -299,7 +316,7 @@ void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
         const std::string l_strWant = m_oScenario.m_jScenarioExpect.value(toms::field::g_pszToast, std::string());
         if (m_oShop.m_strToastMsg.find(l_strWant) == std::string::npos) l_oRep.f_Fail("the last toast is \"" + m_oShop.m_strToastMsg + "\", expected \"" + l_strWant + "\"");
     }
-    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapUnseen) && m_oMiniMap.f_UnseenMarks() < m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapUnseen].get<int>())
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapUnseen) && (m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapUnseen].get<int>() == 0 ? m_oMiniMap.f_UnseenMarks() > 0 : m_oMiniMap.f_UnseenMarks() < m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapUnseen].get<int>()))
         l_oRep.f_Fail("the mini map shows " + std::to_string(m_oMiniMap.f_UnseenMarks()) + " things still in the fog, expected at least " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapUnseen].get<int>()));
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszMiniMapStairs) && m_oMiniMap.f_StairMarks() != m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapStairs].get<int>())
         l_oRep.f_Fail("the mini map shows " + std::to_string(m_oMiniMap.f_StairMarks()) + " stairs, expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszMiniMapStairs].get<int>()));

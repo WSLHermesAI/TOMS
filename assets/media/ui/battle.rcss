@@ -87,13 +87,13 @@ body { z-index: 30; }
 .charge-fill { position: absolute; left: 0; bottom: 0; width: 100%; background-color: #ffc861; }
 .track   { position: absolute; left: 24px; right: 0; top: 0; height: 44px; background-color: #5b6275; border-radius: 22px; }
 .track.waiting { background-color: #6e4b52; }
-.pt      { position: absolute; top: 7px; width: 30px; height: 30px; margin-left: -15px; border-radius: 15px; background-color: #94b1ed; }
+.pt      { position: absolute; top: 3px; width: 38px; height: 38px; margin-left: -19px; border-radius: 19px; background-color: #94b1ed; }
 .pt.hit  { background-color: #94e6a8; }
 /* the marker is in its window: a tap now hits it (the hint, with a sound and a flash; the same window the tap uses) */
-.pt.near { top: -1px; width: 46px; height: 46px; margin-left: -23px; border-radius: 23px;
+.pt.near { top: -7px; width: 58px; height: 58px; margin-left: -29px; border-radius: 29px;
            background-color: #ffe27a; border-width: 3px; border-color: #ffffff; }
 .bar-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #41414c8c; border-radius: 22px; }
-.marker  { position: absolute; top: -8px; width: 6px; height: 60px; margin-left: -3px; background-color: #ffffff; }
+.marker  { position: absolute; top: -8px; width: 8px; height: 60px; margin-left: -4px; background-color: #ffffff; }
 .note    { margin-top: 8px; font-size: 17dp; color: #cacfd9; }
 #chain   { position: absolute; left: 50%; margin-left: -250px; top: 404px; font-size: 24px; color: #ffd54a;
            font-effect: outline(2px #3a2a00); }
@@ -191,6 +191,12 @@ body { z-index: 30; }
 .tp.corner  { border-width: 3px; border-color: #c8a0ff; }
 .tp.corner.next { border-color: #ffffff; background-color: #ffffff40; }
 .tp.corner.done { border-color: #ffe066; background-color: #ffe06690; }
+/* a star whose points are tapped one by one (the magic knife, docs/gameplay/47): big, numbered, jade; the due one filled */
+.tp.star.numbered    { background-color: #4fe8c070; }
+.tp.star.numbered.done { background-color: #b8ffe8; }
+.tp.corner.numbered  { border-color: #4fe8c0; background-color: #0c2a26b0; font-size: 30px; line-height: 58px; }
+.tp.corner.numbered.next { border-color: #ffffff; border-width: 5px; line-height: 54px; background-color: #ffb02ee0; }
+.tp.corner.numbered.done { border-color: #b8ffe8; background-color: #2fbf95d0; }
 /* the monster's "!" before its hit (16 §4): guard now */
 .foe .warn { position: absolute; left: 70%; top: -14px; width: 48px; text-align: center; font-size: 60px;
              color: #ffd54a; font-effect: outline(4px #402800); }
@@ -523,7 +529,17 @@ body.moment #player-mp, body.moment #player-mp-text { visibility: hidden; }
 .cmd-btn.off.on { border-color: #b8a468; }
 #cmd-list { position: absolute; right: 236px; bottom: 20px; width: 400px; padding: 14px 16px 16px 16px; z-index: 7;
             background-color: #0c1028f0; border: 3px #7fb4ff; border-radius: 14px; }
-#cmd-list.pick { width: 320px; }
+#cmd-list.pick { width: 340px; }
+.fhead.away { visibility: hidden; }
+.foe-card { display: block; position: relative; margin-top: 10px; height: 70px; background-color: #26306a; border: 3px #26306a; border-radius: 10px; }
+.foe-card:hover { background-color: #3a48a0; }
+.foe-card.on { background-color: #3a48a0; border-color: #ffd860; }
+.fc-name { position: absolute; left: 14px; top: 8px; width: 200px; height: 32px; line-height: 32px; overflow: hidden; white-space: nowrap; text-align: left; font-size: 23px; color: #ffffff; }
+.fc-hp { position: absolute; right: 14px; top: 8px; height: 32px; line-height: 32px; font-size: 19dp; color: #c8d6ff; }
+.fc-bar { position: absolute; left: 14px; right: 14px; bottom: 9px; height: 12px; background-color: #0c1028; border-radius: 6px; }
+.fc-fill { height: 12px; background-color: #e8574a; border-radius: 6px; }
+.mb-pick { display: block; margin-top: 14px; height: 54px; line-height: 54px; text-align: center; background-color: #b8862c; border-radius: 10px; font-size: 24px; color: #ffffff; }
+.mb-pick:hover { background-color: #d8a23c; }
 .mb-row.on { background-color: #3a48a0; }
 .mb-row.off.on { background-color: #3c3f50; }
 .fpick { position: absolute; }

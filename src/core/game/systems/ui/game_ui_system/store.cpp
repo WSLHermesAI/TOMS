@@ -1,6 +1,7 @@
 // store.cpp -- the store, Stage Select and the System page's keys, part of cGameUi (game_ui_system.h).
 #include "game_ui_system.h"
 
+#include "controls_screen.h"
 #include "Audio.h"
 #include "battle_state.h"
 #include "battle_system.h"
@@ -234,6 +235,7 @@ void toms::cGameUi::f_InGameMenuActivate() {
                 m_oMenuState.m_iInGameMenuSel = m_oLocale.f_LanguageIndex();
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
                 break;
+            case eMainMenuRow::Controls: m_oControlsScreen.f_Open(); break;   // docs/gameplay/46
             case eMainMenuRow::Debug:     // the gameplay test switches' window (docs/gameplay/29 §2): the menu closes so the game shows
                 m_oGameplayDebug.f_SetShown(!m_oGameplayDebug.f_Shown());
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);

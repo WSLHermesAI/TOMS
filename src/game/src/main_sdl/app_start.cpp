@@ -60,7 +60,10 @@ bool f_AppInit(sApp& l_oApp) {
     const bool l_bScripted = !l_oArgs.m_strScreenshot.empty() || !l_oArgs.m_strRecord.empty() || l_oArgs.m_bSim || l_oArgs.m_bReplayCheck ||
                              l_oArgs.m_bScenarioTest || l_oArgs.m_iFrames > 0 || l_oArgs.m_iFixedDtMs > 0;
     if (l_bScripted && !l_oArgs.m_bShowWindow) l_u64Flags |= SDL_WINDOW_HIDDEN;
+#else
+    const bool l_bScripted = false;
 #endif
+    if (!l_bScripted && !SDL_InitSubSystem(SDL_INIT_GAMEPAD)) SDL_Log("[gamepad] none can be used: %s", SDL_GetError());   // (a test: its own keys only)
     l_oApp.m_pWindow = SDL_CreateWindow("Tower of the Sorcerer (bgfx)", l_oArgs.m_iWindowW, l_oArgs.m_iWindowH, l_u64Flags);
     if (!l_oApp.m_pWindow) {
         f_FatalBox(nullptr, "TOMS: no window", SDL_GetError());
@@ -227,6 +230,8 @@ void f_AppShutdown(sApp& l_oApp) {
     toms::cJobSystem::f_Stop();   // join the worker threads before the process exits
     f_BgfxHostShutdown();
     if (l_oApp.m_pWindow) SDL_DestroyWindow(l_oApp.m_pWindow);
+    if (l_oApp.m_pGamepad) SDL_CloseGamepad(l_oApp.m_pGamepad);
+    l_oApp.m_pGamepad = nullptr;
     SDL_Quit();
 }
 

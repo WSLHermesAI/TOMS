@@ -42,7 +42,7 @@
     "close": 0.72, "far": 1.7, "ease": 2.2, "holdMs": 550, "farSteps": 4, "openShare": 0.72,
     "floorPitch": 62, "floorMost": 60, "intro": true, "introHoldMs": 1500, "glimpse": true, "unseen": 0.5, "button": [57, 326, 78, 32]
   },
-  "miniMap": { "on": true, "radius": 5, "size": 200, "x": 16, "y": 120, "alpha": 0.85, "unseen": true, "minIcon": 15, "walkedColor": [0.03, 0.24, 0.05] },
+  "miniMap": { "on": true, "radius": 5, "splitRadius": 8, "splitMargins": [122, 46], "size": 200, "x": 16, "y": 120, "alpha": 0.85, "unseen": true, "minIcon": 15, "walkedColor": [0.03, 0.24, 0.05] },
   "sprites": {
     "glow": 0.45, "lean": 24, "shadow": 0.32, "paintedHero": true, "paintedHeroHeight": 1.6,
     "heights": { "player": 1.45, "monster": 1.35, "npc": 1.45, "item": 0.8, "door": 1.0, "event": 1.0, "other": 1.0 }

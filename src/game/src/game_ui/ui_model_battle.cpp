@@ -159,6 +159,7 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszHpLine, &sUiFoe::m_strHpLine);
         l_oS.RegisterMember(toms::ui::g_pszTarget, &sUiFoe::m_bTarget);
         l_oS.RegisterMember(toms::ui::g_pszDown, &sUiFoe::m_bDown);
+        l_oS.RegisterMember(toms::ui::g_pszAway, &sUiFoe::m_bAway);
         l_oS.RegisterMember(toms::ui::g_pszIntent, &sUiFoe::m_strIntent);
         l_oS.RegisterMember(toms::ui::g_pszIntentKind, &sUiFoe::m_strIntentKind);
         l_oS.RegisterMember(toms::ui::g_pszIntentPct, &sUiFoe::m_fIntentPct);
@@ -209,6 +210,7 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszCmdTarget, &sUiBattle::m_bCmdTarget);
         l_oS.RegisterMember(toms::ui::g_pszCmdTitle, &sUiBattle::m_strCmdTitle);
         l_oS.RegisterMember(toms::ui::g_pszCmdHint, &sUiBattle::m_strCmdHint);
+        l_oS.RegisterMember(toms::ui::g_pszCmdConfirm, &sUiBattle::m_strCmdConfirm);
         l_oS.RegisterMember(toms::ui::g_pszCmdBack, &sUiBattle::m_strCmdBack);
         l_oS.RegisterMember(toms::ui::g_pszCmdRows, &sUiBattle::m_vCmdRows);
         l_oS.RegisterMember(toms::ui::g_pszPopups, &sUiBattle::m_vPopups);

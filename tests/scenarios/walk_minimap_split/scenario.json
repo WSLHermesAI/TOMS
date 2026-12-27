@@ -1,0 +1,17 @@
+{
+  "_comment": "The mini map on half the screen (docs/gameplay/29 \u00a73b; the owner, 2026-12-27): its button beside the + pressed; then a tile of the big map, two right of the hero, tapped: he walks there.",
+  "scene": "stage",
+  "stage": "F01",
+  "test": {
+    "frames": 90,
+    "clicks": "241:342@10,312:392@30"
+  },
+  "expect": {
+    "walk3d": true,
+    "miniMapSplit": true,
+    "at": [
+      4,
+      14
+    ]
+  }
+}

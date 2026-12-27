@@ -45,6 +45,7 @@ void toms::cGameUi::f_OpenPlayerMenu(int l_iTab) {
         m_oMenuState.m_bDropConfirmOpen = false;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     }
+    m_oMenuState.m_bWeaponInfoOpen = false;
     if (l_iTab >= 0 && l_iTab < m_iMenuTabs) { m_oMenuState.m_eMenuTab = (eMenuTab)l_iTab; m_oMenuState.m_bSaveLoadOpen = m_oMenuState.m_bSaveLoadConfirm = false; }
     f_PlayerMenuTab(0);   // marks the tab's news as seen
 }
@@ -56,12 +57,14 @@ void toms::cGameUi::f_ClosePlayerMenu() {
     m_oMenuState.m_eInGameMenuPage = eInGameMenuPage::Main;
     m_oMenuState.m_bInGameLangConfirmOpen = false;
     m_oMenuState.m_bDropConfirmOpen = false;
+    m_oMenuState.m_bWeaponInfoOpen = false;
     m_oStats.f_Draft().clear();   // points not confirmed are not kept
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
 }
 
 void toms::cGameUi::f_ToggleInventory() {
     if (m_oMenuState.m_bInGameMenuOpen && m_oMenuState.m_eMenuTab == eMenuTab::Items) { f_ClosePlayerMenu(); return; }
+    m_oMenuState.m_bWeaponInfoOpen = false;
     if (m_oMenuState.m_bInGameMenuOpen) { m_oMenuState.m_eMenuTab = eMenuTab::Items; m_oMenuState.m_bSaveLoadOpen = m_oMenuState.m_bSaveLoadConfirm = false; f_PlayerMenuTab(0); return; }
     if (m_oOverlays.f_ModalActive()) return;
     m_oMover.f_Cancel();
@@ -81,6 +84,7 @@ void toms::cGameUi::f_PlayerMenuTab(int l_iDelta) {
     if (l_iDelta != 0) {
         m_oMenuState.m_eMenuTab = (eMenuTab)((((int)m_oMenuState.m_eMenuTab + l_iDelta) % m_iMenuTabs + m_iMenuTabs) % m_iMenuTabs);
         m_oMenuState.m_bDropConfirmOpen = false;
+        m_oMenuState.m_bWeaponInfoOpen = false;
         m_oMenuState.m_bInGameLangConfirmOpen = false;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     }
@@ -131,9 +135,23 @@ std::vector<cGame::sItemButton> toms::cGameUi::f_ItemButtons(const sItemCell& l_
         const bool l_bWeapon = l_itIt != m_oData.m_mapEquipmentDefs.end() && l_itIt->second.m_eSlot == toms::eEquipmentSlot::Weapon;
         if (!l_bIsWorn) l_vOut.push_back({eItemAction::Equip, true});
         else if (!l_bWeapon) l_vOut.push_back({eItemAction::Unequip, true});   // a weapon is swapped, never taken off
+        if (l_bWeapon) l_vOut.push_back({eItemAction::Info, true});   // its details (weapon_info.h)
         l_vOut.push_back({eItemAction::Drop, toms::f_CanDrop(l_bImportant, l_bIsWorn)});
     }
     return l_vOut;
+}
+
+std::string toms::cGameUi::f_MarkedWeapon() const {
+    std::string l_strId;
+    if (m_oMenuState.m_eMenuTab == eMenuTab::Gear) {
+        const auto l_vCells = f_GearCells();
+        if (!l_vCells.empty()) l_strId = l_vCells[(size_t)f_ClampSel(m_oMenuState.m_iGearSel, (int)l_vCells.size())];
+    } else if (m_oMenuState.m_eMenuTab == eMenuTab::Items) {
+        const auto l_vCells = f_ItemCells();
+        if (!l_vCells.empty()) l_strId = l_vCells[(size_t)f_ClampSel(m_oMenuState.m_iItemSel, (int)l_vCells.size())].m_strId;
+    }
+    const auto l_itDef = m_oData.m_mapEquipmentDefs.find(l_strId);
+    return l_itDef != m_oData.m_mapEquipmentDefs.end() && l_itDef->second.m_eSlot == toms::eEquipmentSlot::Weapon ? l_strId : std::string();
 }
 
 void toms::cGameUi::f_RunItemAction(const sItemCell& l_oC, eItemAction l_eA) {
@@ -151,6 +169,11 @@ void toms::cGameUi::f_RunItemAction(const sItemCell& l_oC, eItemAction l_eA) {
         }
         case eItemAction::Equip:
             m_oProgress.f_EquipGear(l_oC.m_strId);
+            m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+            break;
+        case eItemAction::Info:
+            m_oMenuState.m_bWeaponInfoOpen = true;
+            m_oMenuState.m_iWeaponInfoScroll = 0;
             m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
             break;
         case eItemAction::Unequip: {
@@ -183,6 +206,7 @@ void toms::cGameUi::f_PlayerMenuMove(int l_iDx, int l_iDy) {
         if (l_iDx != 0) f_PlayerMenuTab(l_iDx);
         return;
     }
+    if (m_oMenuState.m_bWeaponInfoOpen) { m_oMenuState.m_iWeaponInfoScroll += l_iDy; return; }
     if (m_oMenuState.m_bDropConfirmOpen) { if (l_iDx != 0 || l_iDy != 0) m_oMenuState.m_bDropConfirmYes = !m_oMenuState.m_bDropConfirmYes; return; }
     switch (m_oMenuState.m_eMenuTab) {
         case eMenuTab::Status: {
@@ -225,6 +249,7 @@ void toms::cGameUi::f_PlayerMenuMove(int l_iDx, int l_iDy) {
 void toms::cGameUi::f_PlayerMenuActivate() {
     if (!m_oMenuState.m_bInGameMenuOpen) return;
     if (m_oMenuState.m_bSaveLoadOpen) { if (m_oMenuState.m_bSaveLoadConfirm) f_SaveLoadAnswer(m_oMenuState.m_bSaveLoadConfirmYes); else f_SaveLoadAsk(m_oMenuState.m_iSaveLoadSel); return; }
+    if (m_oMenuState.m_bWeaponInfoOpen) { f_PlayerMenuEvent(toms::ui::g_pszPmInfoClose, 0); return; }
     if (m_oMenuState.m_bDropConfirmOpen) { f_PlayerMenuEvent(toms::ui::g_pszPmConfirm, m_oMenuState.m_bDropConfirmYes ? 1 : 0); return; }
     switch (m_oMenuState.m_eMenuTab) {
         case eMenuTab::Status:   // Enter places a point on the selected attribute (in the draft: Confirm keeps it)
@@ -269,6 +294,7 @@ void toms::cGameUi::f_PlayerMenuBack() {
         m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
         return;
     }
+    if (m_oMenuState.m_bWeaponInfoOpen) { f_PlayerMenuEvent(toms::ui::g_pszPmInfoClose, 0); return; }
     if (m_oMenuState.m_bDropConfirmOpen) { m_oMenuState.m_bDropConfirmOpen = false; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
     if (m_oMenuState.m_eMenuTab == eMenuTab::System) { f_InGameMenuBack(); return; }   // confirm -> page -> close
     f_ClosePlayerMenu();
@@ -276,6 +302,12 @@ void toms::cGameUi::f_PlayerMenuBack() {
 
 void toms::cGameUi::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) {
     if (!m_oMenuState.m_bInGameMenuOpen) return;
+    if (m_oMenuState.m_bWeaponInfoOpen) {   // a weapon's details: modal over the menu; its key closes it too
+        if (l_strName != toms::ui::g_pszPmInfoClose && l_strName != toms::ui::g_pszPmInfo) return;
+        m_oMenuState.m_bWeaponInfoOpen = false;
+        m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
+        return;
+    }
     if (l_strName == toms::ui::g_pszPmClose) { f_ClosePlayerMenu(); return; }
     // ---- Save / Load ----
     if (l_strName == toms::ui::g_pszPmSlClose) { if (m_oMenuState.m_bSaveLoadOpen) { m_oMenuState.m_bSaveLoadOpen = m_oMenuState.m_bSaveLoadConfirm = false; m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); } return; }
@@ -305,6 +337,10 @@ void toms::cGameUi::f_PlayerMenuEvent(const std::string& l_strName, int l_iArg) 
         return;
     }
     if (m_oMenuState.m_bDropConfirmOpen) return;   // the dialog is modal
+    if (l_strName == toms::ui::g_pszPmInfo) {
+        if (const std::string l_strWeapon = f_MarkedWeapon(); !l_strWeapon.empty()) f_RunItemAction({sItemCell::Gear, l_strWeapon, 1}, eItemAction::Info);
+        return;
+    }
     if (l_strName == toms::ui::g_pszPmTab) {
         if (l_iArg >= 0 && l_iArg < m_iMenuTabs && l_iArg != (int)m_oMenuState.m_eMenuTab) { m_oMenuState.m_eMenuTab = (eMenuTab)l_iArg; f_PlayerMenuTab(0); m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
         return;

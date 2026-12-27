@@ -289,7 +289,8 @@ glm::vec2 toms::cWalkView3D::f_Walk3DToDesign(const glm::vec3& l_v3P, bool& l_bO
 // W38 off the screen: a stair that just opened and is not in view gets a gold badge at the screen's edge, its arrow
 // pointing the way to it (on the screen, over the 3D floor).
 void toms::cWalkView3D::f_DrawWalk3DStairPointer() {
-    const float l_fW = (float)m_pRen->f_Width(), l_fH = (float)m_pRen->f_Height(), l_fU = 3.0f, l_fM = 40.0f;
+    const glm::vec4 l_v4Area = m_oMiniMap.f_Split() ? m_oMiniMap.f_GameArea() : glm::vec4(0.0f, 0.0f, (float)m_pRen->f_Width(), (float)m_pRen->f_Height());
+    const float l_fW = l_v4Area.z, l_fH = l_v4Area.w, l_fU = 3.0f, l_fM = 40.0f;
     auto l_fnSolid = [&](float l_fX, float l_fY, float l_fSw, float l_fSh, float l_fR, float l_fG, float l_fB, float l_fA) {
         sQuad l_oQ; l_oQ.m_arrRect[0] = l_fX; l_oQ.m_arrRect[1] = l_fY; l_oQ.m_arrRect[2] = l_fSw; l_oQ.m_arrRect[3] = l_fSh;
         l_oQ.m_arrUv[0] = 0; l_oQ.m_arrUv[1] = 0; l_oQ.m_arrUv[2] = 1; l_oQ.m_arrUv[3] = 1; l_oQ.m_bSolid = true;
@@ -300,8 +301,8 @@ void toms::cWalkView3D::f_DrawWalk3DStairPointer() {
         if (!m_oFloorRules.f_StairJustOpened(m_oSt.m_strId, l_oS) || l_oS.m_iX < 0) continue;
         bool l_bOk = false;
         const glm::vec2 l_v2P = f_Walk3DToDesign(glm::vec3(l_oS.m_iX + 0.5f, 0.0f, l_oS.m_iY + 0.5f), l_bOk);
-        if (l_bOk && l_v2P.x >= 0.0f && l_v2P.x <= l_fW && l_v2P.y >= 0.0f && l_v2P.y <= l_fH) continue;   // in view: its own arrow
-        const glm::vec2 l_v2C(l_fW * 0.5f, l_fH * 0.5f);
+        if (l_bOk && l_v2P.x >= l_v4Area.x && l_v2P.x <= l_v4Area.x + l_fW && l_v2P.y >= l_v4Area.y && l_v2P.y <= l_v4Area.y + l_fH) continue;   // in view: its own arrow
+        const glm::vec2 l_v2C(l_v4Area.x + l_fW * 0.5f, l_v4Area.y + l_fH * 0.5f);
         const glm::vec2 l_v2D = l_bOk ? l_v2P - l_v2C : glm::vec2(0.0f, -1.0f);
         if (glm::length(l_v2D) < 1e-3f) continue;
         // the badge on the screen's edge (a margin in), toward the stair
@@ -333,6 +334,8 @@ bool toms::cWalkView3D::f_WalkSceneShown() const {
 toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
     m_oFpPad.f_Update((int)(l_fDtSeconds * 1000.0f));
     m_oMiniMap.f_Update((int)(l_fDtSeconds * 1000.0f));
+    if (m_pRen) m_oMiniMap.f_SetScreen((float)m_pRen->f_Width(), (float)m_pRen->f_Height());
+    m_upCamera->f_MoveButton(m_oMiniMap.f_Split(), m_oMiniMap.f_Split() ? m_oMiniMap.f_BesideAt() : glm::vec2(0.0f));
     const toms::sWalkCameraFrame l_oCamF = f_CameraFrame();   // its level now: close, normal, far, the whole floor (docs/gameplay/45)
     m_upCamera->f_Update(l_oCamF, l_fDtSeconds);
     if (m_oWalk.m_bFirstPerson) {   // at his eyes, facing his way; easing after a step and a turn (docs/gameplay/29)
@@ -392,6 +395,7 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
             l_oC.m_fSeeThroughAlpha = m_oS3.m_fFpSeeThroughAlpha;   // (the owner, 2026-12-02: "set alpha to 0.5")
         }
         m_upCamera->f_Overview(l_oC, l_oCamF);
+        f_SplitView(l_oC);
         return l_oC;
     }
     const float l_fTurn = glm::radians(m_oSt.m_fCameraYaw);   // a floor seen turned (docs/gameplay/38 §2); 0: from the south
@@ -416,7 +420,15 @@ toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
     l_oC.m_v3EyeTarget = l_v3Target + l_v3Back;
     l_oC.m_u64PoseKey = f_Walk3DPoseKey(2, (int)std::lround(m_oSt.m_fCameraYaw), l_fDist, m_oS3.m_fCamPitch + l_oC.m_fFovYDeg * 131.0f);
     m_upCamera->f_Overview(l_oC, l_oCamF);
+    f_SplitView(l_oC);
     return l_oC;
+}
+
+// The split screen: the picture's middle in the half beside the map
+void toms::cWalkView3D::f_SplitView(sWalk3DCamera& l_oC) const {
+    if (!m_oMiniMap.f_Split()) return;
+    l_oC.m_v2LensShift = m_oMiniMap.f_LensShift();
+    l_oC.m_u64PoseKey = (l_oC.m_u64PoseKey ^ (m_oMiniMap.f_Tall() ? 0x5bd1e995ull : 0x1b873593ull)) | 1u;   // (its own walls to draw)
 }
 
 // What the camera's level is chosen from (walk_camera.h): who stands beside him, how open it is about him, a floor never seen.
@@ -428,6 +440,7 @@ toms::sWalkCameraFrame toms::cWalkView3D::f_CameraFrame() const {
     l_oF.m_fYaw = m_oWalk.m_bFirstPerson ? m_oWalk.m_fFpYaw : m_oSt.m_fCameraYaw;
     if (m_oWalk.m_v2Walk3DDevice.y > 0.0f) l_oF.m_fAspect = m_oWalk.m_v2Walk3DDevice.x / m_oWalk.m_v2Walk3DDevice.y;
     else if (m_pRen && m_pRen->f_Height() > 0) l_oF.m_fAspect = (float)m_pRen->f_Width() / (float)m_pRen->f_Height();
+    if (m_oMiniMap.f_Split()) l_oF.m_v2Part = m_oMiniMap.f_Tall() ? glm::vec2(1.0f, 0.5f) : glm::vec2(0.5f, 1.0f);
     for (const sEntity& l_oE : m_oSt.m_vEntities) {
         if (l_oE.m_bConsumed || (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) != 0 && l_oE.m_strKind.rfind(toms::key_prefix::g_pszNpc, 0) != 0)) continue;
         if (m_oPl.m_iX >= l_oE.m_iX - 1 && m_oPl.m_iX <= l_oE.m_iX + l_oE.m_oFp.m_iW && m_oPl.m_iY >= l_oE.m_iY - 1 && m_oPl.m_iY <= l_oE.m_iY + l_oE.m_oFp.m_iH) l_oF.m_bNear = true;
@@ -442,6 +455,7 @@ toms::sWalkCameraFrame toms::cWalkView3D::f_CameraFrame() const {
     // never seen: no tile of it kept by the fog (a maze is there to be explored: no look at it whole)
     const auto l_itSeen = m_mapFogSeen.find(m_oSt.m_strId);
     l_oF.m_bNewFloor = !m_oSt.m_bSmoothWalls && (l_itSeen == m_mapFogSeen.end() || std::none_of(l_itSeen->second.begin(), l_itSeen->second.end(), [](uint8_t l_u8T) { return l_u8T != 0; }));
+    l_oF.m_bFloorAllowed = m_oFloorRules.f_FloorCleared();
     return l_oF;
 }
 
@@ -492,7 +506,7 @@ toms::sMiniMapFrame toms::cWalkView3D::f_MiniMapFrame() {
         return l_pRun && l_pRun->f_Params().m_bMiniMapAlways;
     };
     l_oF.m_fnStairLocked = [this](int l_iStair) { return l_iStair >= 0 && l_iStair < (int)m_oSt.m_vStairs.size() && m_oFloorRules.f_StairLocked(m_oSt.m_vStairs[(size_t)l_iStair]); };
-    l_oF.m_bShowUnseen = !m_oSt.m_bSmoothWalls;   // (a maze is there to be explored)
+    l_oF.m_bShowUnseen = !m_oSt.m_bSmoothWalls && m_oFloorRules.f_FloorCleared();   // (docs/gameplay/45 §1; a maze is there to be explored)
     l_oF.m_fnWouldJoin = [this](int l_iEntity) { return m_oFloorRules.f_PackMarked(l_iEntity); };
     if (m_fnQuestTarget)
         l_oF.m_fnQuestTarget = [this](int l_iEntity) {

@@ -146,6 +146,7 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_pHeroPoison = nullptr; m_oCs.m_iHeroPoisonTicks = m_oCs.m_iHeroPoisonMs = 0; m_oCs.m_iHeroPoisonFrom = -1;   // the magic (33)
     m_oCommands.f_Reset();   // the command menu (docs/gameplay/41)
     m_oShots.f_Reset();
+    m_oCloseup.f_Reset();
     m_oApproach.f_Reset();
     m_bWaiting = m_bCommandStarts = false;
     m_oCs.m_bDefending = false; m_oCs.m_iDefendMs = 0;

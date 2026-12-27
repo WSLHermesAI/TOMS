@@ -195,6 +195,7 @@ inline constexpr const char g_pszSfxWandHint[]          = "sfx.wand_hint";      
 inline constexpr const char g_pszSfxWandVanish[]        = "sfx.wand_vanish";         // file sfx/wand_vanish.ogg
 inline constexpr const char g_pszStylesIndex[]          = "styles.index";            // json styles/styles.json
 inline constexpr const char g_pszUiBattle[]             = "ui.battle";               // file ui/battle.rml
+inline constexpr const char g_pszUiControls[]           = "ui.controls";             // file ui/controls.rml
 inline constexpr const char g_pszUiDialogs[]            = "ui.dialogs";              // file ui/dialogs.rml
 inline constexpr const char g_pszUiDialogue[]           = "ui.dialogue";             // file ui/dialogue.rml
 inline constexpr const char g_pszUiEnding[]             = "ui.ending";               // file ui/ending.rml
@@ -396,6 +397,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszSfxWandVanish,
     g_pszStylesIndex,
     g_pszUiBattle,
+    g_pszUiControls,
     g_pszUiDialogs,
     g_pszUiDialogue,
     g_pszUiEnding,

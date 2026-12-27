@@ -1,0 +1,9 @@
+{
+  "_comment": "Choosing whom to attack (docs/gameplay/41 §5b): Attack, the row, then the third monster's card is touched: the mark and the camera go to it, the fight still waits (the camera close to it is in unit.foe_closeup_test).",
+  "scene": "battle",
+  "battle3d": true,
+  "player": { "equip": ["bow"], "hp": 99999 },
+  "battle": { "enemy": "slime", "party": ["bat", "slime"], "hp": 9999, "atk_interval_ms": 60000, "play": "weapon" },
+  "test": { "frames": 160, "acts": "battle_cmd:0@60,battle_cmd_row:0@80,battle_cmd_foe:2@100" },
+  "expect": { "scene": "battle", "battleEvents": { "target": 1 } }
+}

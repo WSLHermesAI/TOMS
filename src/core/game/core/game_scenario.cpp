@@ -11,6 +11,7 @@
 #include "game_ui_system.h"
 #include "story_system.h"
 #include "walk_camera.h"
+#include "town_view.h"
 #include "walk_view3d.h"
 #include "game_names.h"
 #include "floor_rules.h"
@@ -156,10 +157,15 @@ bool cGame::f_StartScenarioJson(const nlohmann::json& l_jSc, const std::string& 
     } else {
         m_oUi.f_NewGame(-1);
     }
+    m_oTown.f_SetWebLocked(l_jSc.value(toms::field::g_pszWebLocked, false));   // a test opens the town where its files are downloaded too
 
     // 2. The floor: a floor id (F04), a stage id, or a stage file next to the scenario.
     if (l_jSc.contains(toms::field::g_pszStage)) {
         f_LoadStage(l_jSc[toms::field::g_pszStage].get<std::string>());   // a stage file's path is already absolute (readScenarioJson)
+        if (l_jSc.value(toms::field::g_pszCleared, false)) {   // the floor as cleared: its monsters beaten, its stairs up reached (docs/gameplay/45 §1)
+            m_oFloorRules.f_NoteStairReached(m_oSt.m_strId);
+            for (sEntity& l_oE : m_oSt.m_vEntities) if (l_oE.m_strKind.rfind(toms::key_prefix::g_pszMonster, 0) == 0) l_oE.m_bConsumed = true;
+        }
     }
 
     if (l_jSc.contains(toms::field::g_pszMaze)) {   // ... or a maze made now: {"shape": "caves", "seed": 4} (docs/gameplay/38)

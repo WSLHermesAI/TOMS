@@ -6,6 +6,7 @@
 // its data file. A new name the code needs is added here first. tools/naming/check_names.py (test lint.game_names)
 // fails on a literal equal to any name below in the game's code.
 #pragma once
+#include <string_view>
 
 namespace toms {
 
@@ -289,6 +290,7 @@ inline constexpr const char g_pszEvent[] = "event";
 // A gesture or a shape drawn in a touch play (special_moves.json "shape", a slice cue; gesture.h).
 namespace gesture {
 inline constexpr const char g_pszPentagram[] = "pentagram";
+inline constexpr const char g_pszHexagram[] = "hexagram";   // a star of six points in one stroke (qingxiao)
 inline constexpr const char g_pszTriangle[] = "triangle";
 inline constexpr const char g_pszSquare[] = "square";
 inline constexpr const char g_pszCircle[] = "circle";
@@ -347,11 +349,13 @@ inline constexpr const char g_pszHide[]   = "hide";     // down out of sight, sl
 
 // The start of a text key or an id the code builds from a name ("battle.play_hint_" + a play: "battle.play_hint_bow").
 namespace key_prefix {
+inline constexpr const char g_pszControlsAct[]     = "controls.act_";   // a control's name in Settings > Controls: "controls.act_guard"
 inline constexpr const char g_pszHome[]            = "home.";        // a run flag: that villager is home from the tower: "home.baker"
 inline constexpr const char g_pszTownMet[]         = "town.met.";    // a run flag: talked to in the town since then (docs/gameplay/40)
 inline constexpr const char g_pszTownGift[]        = "town.gift.";   // a run flag: that person's gift was given (docs/gameplay/40 §6)
 inline constexpr const char g_pszTownAsk[]         = "town.ask.";    // a run flag: that request was heard
 inline constexpr const char g_pszTownDone[]        = "town.done.";   // a run flag: that request was done
+inline constexpr const char g_pszStairReached[]    = "stair.reached.";   // a run flag: that floor's stairs up were reached (docs/gameplay/45 §1)
 inline constexpr const char g_pszTowerCleared[] = "tower.cleared.";   // a run flag: that chapter cleared (docs/gameplay/27 §3.2)
 inline constexpr const char g_pszTowerPrologue[] = "tower.prologue";   // a run flag: the start story (the weapon trial) was begun in chapter 1
 inline constexpr const char g_pszBattlePlayHint[]  = "battle.play_hint_";
@@ -392,6 +396,11 @@ inline constexpr const char g_pszTownRest[] = "town.rest";   // a request was do
 namespace condition_type {
 inline constexpr const char g_pszItemHeld[] = "itemHeld";
 }  // namespace condition_type
+
+namespace tree {   // the town's trees (tools/town/make_trees.py)
+inline constexpr const char g_pszLeaves[] = "leaves";       // the material that moves in the wind
+inline constexpr std::string_view g_strFar = "_far";        // a kind's copy for far away: <kind>_far
+}  // namespace tree
 
 namespace town_motion {
 inline constexpr const char g_pszLook[] = "look";      // left, right
@@ -479,9 +488,27 @@ inline constexpr const char g_pszRight[]     = "right";       // a step aside to
 inline constexpr const char g_pszTurnLeft[]  = "turnLeft";    // first person: a quarter turn left
 inline constexpr const char g_pszTurnRight[] = "turnRight";   // first person: a quarter turn right
 inline constexpr const char g_pszCamera[]    = "camera";      // the camera's next level (docs/gameplay/45)
-inline constexpr const char* g_arrAll[] = {g_pszForward, g_pszBack, g_pszLeft, g_pszRight, g_pszTurnLeft, g_pszTurnRight, g_pszCamera};
-inline constexpr int g_iCount = 7;
+inline constexpr const char g_pszMap[]       = "map";         // the map over half the screen (docs/gameplay/29 §3b)
+inline constexpr const char* g_arrAll[] = {g_pszForward, g_pszBack, g_pszLeft, g_pszRight, g_pszTurnLeft, g_pszTurnRight, g_pszCamera, g_pszMap};
+inline constexpr int g_iCount = 8;
 }  // namespace walk_action
+
+// data/keymap.json "battle", "always", "menu" (docs/gameplay/46_CONTROLS.md): the other actions a key can have
+namespace control {
+inline constexpr const char g_pszGuard[]    = "guard";
+inline constexpr const char g_pszUltimate[] = "ultimate";
+inline constexpr const char g_pszAbility[]  = "ability";   // the active skill
+inline constexpr const char g_pszConfirm[]  = "confirm";
+inline constexpr const char g_pszCancel[]   = "cancel";    // back; the player menu while walking
+inline constexpr const char g_pszStatus[]   = "status";
+inline constexpr const char g_pszBag[]      = "bag";
+inline constexpr const char g_pszStore[]    = "store";
+inline constexpr const char g_pszStages[]   = "stages";    // the floors' list
+inline constexpr const char g_pszTabPrev[]  = "tabPrev";
+inline constexpr const char g_pszTabNext[]  = "tabNext";
+inline constexpr const char g_pszInfo[]     = "info";      // the player menu: the marked weapon's details (docs/gameplay/30 §1c)
+inline constexpr const char* g_arrAll[] = {g_pszGuard, g_pszUltimate, g_pszAbility, g_pszConfirm, g_pszCancel, g_pszStatus, g_pszBag, g_pszStore, g_pszStages, g_pszTabPrev, g_pszTabNext, g_pszInfo};   // as Settings lists them
+}  // namespace control
 
 // The walking camera's levels (walk_camera.h, eCameraLevel from -1 on): a scenario's "cameraLevel"
 namespace camera_level {

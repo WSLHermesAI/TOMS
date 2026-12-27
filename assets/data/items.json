@@ -367,15 +367,20 @@
   },
   "qingxiao_blade": {
     "type": "weapon",
-    "sprite": "gem_atk.png",
+    "sprite": "item_magic_knife.png",
     "name": "item.qingxiao_blade.name",
     "desc": "item.qingxiao_blade.desc",
-    "stats": {},
+    "stats": {
+      "atk": 14
+    },
     "price": 120,
     "important": false,
     "actives": [
       "a_qingxiao_edge"
-    ]
+    ],
+    "battleAnim": {
+      "set": "anim/sets/sword.animset"
+    }
   },
   "soul_echo_bell": {
     "type": "talent",

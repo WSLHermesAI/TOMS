@@ -52,7 +52,7 @@ bool cGame::f_ScenarioScene(const nlohmann::json& l_jSc, std::string& l_strError
         const std::string l_strNpc = l_jSc.value(toms::field::g_pszTalk, nlohmann::json::object()).value(toms::field::g_pszNpc, std::string());
         if (l_strNpc.empty()) return f_ScenarioBad(l_strError, "\"talk\": { \"npc\": ... } is missing");
         m_oStory.f_TalkTo(l_strNpc);
-    } else if (l_strS == "store") {
+    } else if (l_strS == "store") {   // name-ok
         m_oShop.m_bStoreUnlocked = true;
         m_oShop.m_bStoreUnlockDlg = false;
         m_oUi.f_OpenStore();
@@ -197,7 +197,7 @@ bool cGame::f_ScenarioDialogue(const nlohmann::json& l_jSc, std::string& l_strEr
 
 bool cGame::f_ScenarioMenu(const nlohmann::json& l_jSc, std::string& l_strError) {
     const nlohmann::json l_jMenu = l_jSc.value(toms::field::g_pszMenu, nlohmann::json::object());
-    const std::string l_strTab = l_jMenu.value(toms::field::g_pszTab, std::string("status"));
+    const std::string l_strTab = l_jMenu.value(toms::field::g_pszTab, std::string("status"));   // name-ok
     const int l_iI = f_MenuTabIndex(l_strTab);
     if (l_iI < 0) return f_ScenarioBad(l_strError, "menu tab \"" + l_strTab + "\" (status, gear, items, events, cards, system)");
     m_oUi.f_OpenPlayerMenu(l_iI);
@@ -215,5 +215,10 @@ bool cGame::f_ScenarioMenu(const nlohmann::json& l_jSc, std::string& l_strError)
     // "row": "debug" (no page): the cursor on the System list's Debug: gameplay row (docs/gameplay/29 §2)
     if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszDebug)
         m_oMenuState.m_iInGameMenuSel = m_oUi.f_MainMenuRowIndex(eMainMenuRow::Debug);
+    // "row": "controls": Settings > Controls open over the menu (docs/gameplay/46)
+    if (l_jMenu.value(toms::field::g_pszRow, std::string()) == toms::field::g_pszControls) {
+        m_oMenuState.m_iInGameMenuSel = m_oUi.f_MainMenuRowIndex(eMainMenuRow::Controls);
+        m_oControlsScreen.f_Open();
+    }
     return true;
 }

@@ -36,9 +36,10 @@ looking is new.
   make a key map file"), section `"walk"`: each action (`forward`, `back`, `left`, `right`, `turnLeft`, `turnRight`;
   `toms::walk_action`) with its key names, today `up w kp8`, `down s kp2`, `left a kp4`, `right d kp6`, `q kp7`, `e kp9`.
   Each screen button belongs to an action (`toms::sFpPadButton::m_pszAction`); a key of that action lights it
-  (`Game::f_FpPadAction`). The host reads the map once (`GameSession::f_LoadKeyMap`); the key names are one table,
+  (`Game::f_FpPadAction`). `cControls` holds them; the key names are one table,
   `f_KeyFromName` (game_session.cpp), shared with the scenarios' `"keys"`; a name it does not know is said in the log
-  (`[keymap] walk forward: no key named ...`). The menus' own keys (their arrows, Enter, Q / E for the tabs) are not in it.
+  (`[keymap] walk forward: no key named ...`). Since 2026-12-27 it also holds the battle's and
+  the menus' keys and the gamepad's buttons, and the player changes them in Settings > Controls ([46](46_CONTROLS.md)).
 - Walking into a monster starts its fight, an item is picked up, a door opens with its key: all as before.
   `f_MovePlayer` is the same; only the way an arrow is read changes (`Game::f_MoveByArrow`).
 
@@ -130,11 +131,15 @@ adjustable". In the walking scene, from above and in first person, a square at t
   away and only this button stays, in the same place and dimmed; pressed again, the map is back. Kept in `settings.json`
   at once, as the range (`"miniMap"` `"on"`). While off, a click where the map was walks the hero there.
   `scenario.walk_minimap_toggle` (`"miniMapOn": false`).
+- **The map on half the screen** (the owner, 2026-12-27): the button beside +, the M key or a gamepad's X. A wide screen is
+  split left and right, a tall one top and bottom: the map in one half, the game in the other. Tap a tile of the map and
+  the hero walks there, so he can be played from the map alone. − and + change its own range (`"splitRadius"`, 8). Pressed
+  again, the small map is back; the choice is kept. `scenario.walk_minimap_split`.
 - **Only the tiles seen** in the fog ([28](28_STAGE_FOG.md)): walls light stone, the ground dark, the rest dark (with no
   fog, all). Doors as a bar in their key's colour; stairs as a staircase with its arrow, gold up,
   blue down ([45](45_CAMERA_LEVELS.md) §3).
 - **Every monster, item, person and event has a picture of its kind** (since 2026-12-26; a question mark before), those
-  still in the fog dimmer: [45](45_CAMERA_LEVELS.md) §3. Doors are drawn with the tiles.
+  still in the fog dimmer and only once the floor is cleared: [45](45_CAMERA_LEVELS.md) §3. Doors are drawn with the tiles.
 - `stage3d.json` `"miniMap"`: `on`, `radius`, `size` (its side, design pixels: 200), `x`, `y` (its top left: 16, 120),
   `alpha` (0.85). Drawn by `toms::cMiniMap` (`systems/ui/mini_map.h`, its own object; docs/project/12 §8) after the floor's sprites; its colours are linear, as
   the sprites blend. The web and Android blend in gamma space, so there the renderer encodes every solid quad's colour

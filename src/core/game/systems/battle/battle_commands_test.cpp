@@ -98,12 +98,24 @@ int main() {
     l_oC.f_PickMain(1);
     CHECK(l_vDone.size() == 5 && l_vDone[4].m_eDo == eHeroCommand::Defend, "defend asks nothing");
 
+    // the monsters' cards: a tap marks one (the camera goes to it), the next tap on it picks it
+    l_oC.f_Open(0);
+    l_oC.f_MarkFoe(2);
+    CHECK(l_oC.f_Page() == eCommandPage::Main && l_vDone.size() == 5, "no card before the monster is asked");
+    l_oC.f_PickMain(0); l_oC.f_PickRow(0);
+    l_oC.f_MarkFoe(2);
+    CHECK(l_oC.f_Foe() == 2 && l_oC.f_Page() == eCommandPage::Target && l_vDone.size() == 5, "the first tap only marks it");
+    l_oC.f_MarkFoe(1);
+    CHECK(l_oC.f_Foe() == 2, "a fallen one's card does nothing");
+    l_oC.f_MarkFoe(2);
+    CHECK(l_vDone.size() == 6 && l_vDone[5].m_iFoe == 2, "the second tap picks it");
+
     // one monster left: not asked; the gauge full: the move can be used
     l_vFoes = {2};
     l_bGauge = true;
     l_oC.f_Open(0);
     l_oC.f_PickMain(0); l_oC.f_PickRow(1);
-    CHECK(l_vDone.size() == 6 && l_vDone[5].m_eDo == eHeroCommand::Move && l_vDone[5].m_strId == "star" && l_vDone[5].m_iFoe == 2, "one left: the move goes to it");
+    CHECK(l_vDone.size() == 7 && l_vDone[6].m_eDo == eHeroCommand::Move && l_vDone[6].m_strId == "star" && l_vDone[6].m_iFoe == 2, "one left: the move goes to it");
     l_oC.f_Open(2);
     CHECK(!l_oC.f_Back(), "nothing behind the main page");
     if (g_iFail == 0) std::printf("battle_commands_test: ok\n");

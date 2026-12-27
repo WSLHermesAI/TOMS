@@ -33,9 +33,9 @@
 - **所有走路的按鍵都來自 `assets/data/keymap.json`**（擁有者 2026-12-02：「不要把按鍵寫死在遊戲 UI 按鈕上，做一個按鍵對應檔」），
   `"walk"` 區：每個動作（`forward`、`back`、`left`、`right`、`turnLeft`、`turnRight`；`toms::walk_action`）與它的按鍵名稱，目前是
   `up w kp8`、`down s kp2`、`left a kp4`、`right d kp6`、`q kp7`、`e kp9`。每個畫面按鈕屬於一個動作（`toms::sFpPadButton::m_pszAction`）；
-  該動作的按鍵會讓它亮起（`Game::f_FpPadAction`）。主程式讀一次對應（`GameSession::f_LoadKeyMap`）；按鍵名稱是同一張表
+  該動作的按鍵會讓它亮起（`Game::f_FpPadAction`）。由 `cControls` 保存；按鍵名稱是同一張表
   `f_KeyFromName`（game_session.cpp），和情境的 `"keys"` 共用；不認得的名稱會寫在 log（`[keymap] walk forward: no key named ...`）。
-  選單自己的按鍵（方向鍵、Enter、切換分頁的 Q / E）不在其中。
+  2026-12-27 起，戰鬥、選單的按鍵和手把按鈕也在其中，玩家可以在「設定 > 操作設定」更改（[46](46_CONTROLS.md)）。
 - 走進怪物會開始戰鬥、物品會被撿起、有鑰匙時門會打開：都和以前一樣。`f_MovePlayer` 不變，只改變箭頭的解讀方式
   （`Game::f_MoveByArrow`）。
 
@@ -104,9 +104,12 @@ setting file and if player change it create a player current setting not make ha
 - **左端下方的開／關按鈕**（擁有者 2026-12-23）：3 × 3 方格圖示。按下後小地圖、− 與 + 都收起，只留這個按鈕，位置不變、變暗；
   再按一次就恢復。和範圍一樣立刻寫入 `settings.json`（`"miniMap"` 的 `"on"`）。關閉時，點原本小地圖的位置會讓英雄走過去。
   `scenario.walk_minimap_toggle`（`"miniMapOn": false`）。
+- **地圖佔半個畫面**（擁有者 2026-12-27）：+ 旁邊的按鈕、M 鍵或手把的 X。寬螢幕分成左右，直螢幕分成上下：一半是地圖，一半是遊戲畫面。
+  點地圖上的格子，英雄就會走過去，所以只看地圖也能玩。− 與 + 調整它自己的範圍（`"splitRadius"`，8）。再按一次就回到小地圖；
+  選擇會保存。`scenario.walk_minimap_split`。
 - **只顯示迷霧中看過的格子**（[28](28_STAGE_FOG.md)）：牆是淺石色、地面暗色，其餘暗色（沒有迷霧時全部顯示）。門是鑰匙顏色的橫條；
   樓梯是階梯加箭頭的圖示，金色往上、藍色往下（[45](45_CAMERA_LEVELS.md) §3）。
-- **怪物、物品、人物與事件都有各自的圖示**（2026-12-26 起，之前是問號），還在霧中的較暗：見 [45](45_CAMERA_LEVELS.md) §3。門和格子一起畫。
+- **怪物、物品、人物與事件都有各自的圖示**（2026-12-26 起，之前是問號），還在霧中的較暗、過關後才顯示：見 [45](45_CAMERA_LEVELS.md) §3。門和格子一起畫。
 - `stage3d.json` 的 `"miniMap"`：`on`、`radius`、`size`（邊長，設計像素：200）、`x`、`y`（左上角：16、120）、`alpha`（0.85）。
   由 `toms::cMiniMap`（`systems/ui/mini_map.h`，獨立的物件；docs/project/12 §8）在樓層精靈之後畫出；顏色是線性值，和精靈的混色方式一致。
   網頁與 Android 在 gamma 空間混色，所以在那裡由繪圖器轉換每個純色方塊的顏色（`f_SolidForScreen`，`color_space.h`；2026-12-23）：

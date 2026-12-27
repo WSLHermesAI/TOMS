@@ -93,13 +93,14 @@ void toms::cTouchPlayUi::f_Draw(toms::sUiBattle& l_oB) const {
     l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oCs.m_oSkill.m_bOn ? l_oP.f_Type() : m_oBattleSys.f_BattlePlayType());   // (set first: '' shows the old combo bar)
     if (m_oCs.m_iIntroFoeFire >= 0 && !m_oCs.m_oSkill.m_bOn) return;   // a monster about to attack: the player's play waits, unseen
     sPen l_oPen{l_oP, l_oB.m_vTouch};
+    const bool l_bShow = m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_ePhase != sCombatState::sSkillRun::ePhase::Play;   // (a move's show: its marks no longer age)
     for (const toms::cTouchPlay::sMark& l_oM : l_oP.f_Marks()) {
-        if (l_oM.m_iAgeMs >= 500) continue;
+        if (l_oM.m_iAgeMs >= 500 || l_bShow) continue;
         const float l_fK = (float)l_oM.m_iAgeMs / 500.0f, l_fS = 34.0f + 30.0f * l_fK;
         if (l_oM.m_bOk) l_oPen.f_Add(toms::ui::g_pszMarkOk, l_oM.m_fX, l_oM.m_fY, l_fS, l_fS, 0.0f, l_fS * 0.5f, 1.0f - l_fK);
         else { l_oPen.f_Add(toms::ui::g_pszMarkBad, l_oM.m_fX, l_oM.m_fY, 40, 7, 45.0f, 3.5f, 1.0f - l_fK); l_oPen.f_Add(toms::ui::g_pszMarkBad, l_oM.m_fX, l_oM.m_fY, 40, 7, -45.0f, 3.5f, 1.0f - l_fK); }
     }
-    if (!l_oP.f_Running() || (m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_ePhase != sCombatState::sSkillRun::ePhase::Play)) return;
+    if (!l_oP.f_Running() || l_bShow) return;
     switch (l_oP.f_Type()) {
     case toms::ePlayType::ePULL_RELEASE: f_PullRelease(l_oP, l_oPen, l_oB); break;
     case toms::ePlayType::eFREE_SWIPE:
@@ -258,6 +259,7 @@ void toms::cTouchPlayUi::f_Circles(const cTouchPlay& l_oP, sPen& l_oPen) const {
         l_oPen.f_Add(toms::ui::g_pszCircle, l_oC.m_fX, l_oC.m_fY, 2 * l_fR, 2 * l_fR, 0.0f, l_fR, 1.0f, l_oP.f_CircleNumbersShown() ? std::to_string(l_nK + 1) : std::string());
         if (l_ePhase == toms::cTouchPlay::eCirclePhase::Warn) l_oPen.f_Add(toms::ui::g_pszWarn, l_oC.m_fX, l_oC.m_fY - l_fR - 18.0f, 30, 34, 0.0f, 0.0f, 1.0f, "!");
     }
+    if (glm::vec2 l_v2Ring(0.0f); m_oBattleSys.f_FingerRing(l_v2Ring)) l_oPen.f_Add(toms::ui::g_pszRing, l_v2Ring.x, l_v2Ring.y, 96, 96, 0.0f, 48);   // by keys: what confirm taps
     if (l_ePhase == toms::cTouchPlay::eCirclePhase::Tap) {
         const glm::vec4 l_v4A = m_oBattleSys.f_TouchArea();
         l_oPen.f_Add(toms::ui::g_pszTime, l_v4A.x + l_v4A.z * 0.5f, l_v4A.y + l_v4A.w + 6.0f, 200.0f * l_oP.f_TimeLeft(), 6, 0.0f, 3.0f);
@@ -268,11 +270,13 @@ void toms::cTouchPlayUi::f_Circles(const cTouchPlay& l_oP, sPen& l_oPen) const {
 void toms::cTouchPlayUi::f_Shape(const cTouchPlay& l_oP, sPen& l_oPen) const {
     const toms::cShapeTrace& l_oTr = l_oP.f_Trace();
     const auto& l_vPts = l_oTr.f_Points();
-    for (size_t l_nI = 1; l_nI < l_vPts.size(); l_nI++) l_oPen.f_Line((int)l_nI < l_oTr.f_Reached() ? toms::ui::g_pszStarDone : toms::ui::g_pszStar, l_vPts[l_nI - 1], l_vPts[l_nI], 6);
+    const std::string l_strMore = l_oTr.f_EveryPoint() ? toms::ui::g_pszNumbered : "";
+    for (size_t l_nI = 1; l_nI < l_vPts.size(); l_nI++) l_oPen.f_Line(((int)l_nI < l_oTr.f_Reached() ? toms::ui::g_pszStarDone : toms::ui::g_pszStar) + l_strMore, l_vPts[l_nI - 1], l_vPts[l_nI], 6);
+    const float l_fDot = l_oTr.f_EveryPoint() ? 64.0f : 34.0f;   // points to tap one by one: big, with their numbers
     const bool l_bClosed = l_vPts.size() > 1 && glm::length(l_vPts.front() - l_vPts.back()) < 0.5f;   // its end is its start
     for (size_t l_nI = 0; l_nI < l_vPts.size() - (l_bClosed ? 1 : 0); l_nI++) {
         const bool l_bDone = (int)l_nI < l_oTr.f_Reached(), l_bNext = (int)l_nI == l_oTr.f_Reached();
-        l_oPen.f_Add(l_bDone ? toms::ui::g_pszCornerDone : l_bNext ? toms::ui::g_pszCornerNext : toms::ui::g_pszCorner, l_vPts[l_nI].x, l_vPts[l_nI].y, 34, 34, 0.0f, 17);
+        l_oPen.f_Add((l_bDone ? toms::ui::g_pszCornerDone : l_bNext ? toms::ui::g_pszCornerNext : toms::ui::g_pszCorner) + l_strMore, l_vPts[l_nI].x, l_vPts[l_nI].y, l_fDot, l_fDot, 0.0f, l_fDot * 0.5f, 1.0f, l_oTr.f_EveryPoint() ? std::to_string(l_nI + 1) : std::string());
     }
     if (l_oTr.f_Drawing()) l_oPen.f_Add(toms::ui::g_pszCross, l_oTr.f_Last().x, l_oTr.f_Last().y, 24, 24, 0.0f, 12);
 }

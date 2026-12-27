@@ -23,6 +23,7 @@ struct sWalk3DCamera {
     glm::vec3 m_v3Eye{0.0f, 8.0f, 6.0f}, m_v3Look{0.0f};
     float m_fFovYDeg = 40.0f;
     glm::vec4 m_v4SeeThrough{0.0f};   // first person: walls between the eye and the hero (xyz), w metres round, drawn half
+    glm::vec2 m_v2LensShift{0.0f};     // the picture's middle moved on the screen (-1..1): the split map's other half
     float m_fSeeThroughAlpha = 0.5f;   // how much of them stays (firstPerson "seeThroughAlpha")
     // where the camera is going (no easing left: the hero's tile, his facing), and a key that changes only when that
     // does (the floor, the tile, the facing, the view): the instanced walls are culled again on a new key (§8.2)

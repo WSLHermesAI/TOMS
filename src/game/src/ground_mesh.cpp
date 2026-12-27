@@ -14,6 +14,7 @@ namespace toms::next {
 namespace {
 
 constexpr float g_fCell = 0.5f;        // metres between two points where one walks
+constexpr float g_fWidest = 7.0f;      // ... and at most far out
 constexpr float g_fSoft = 1.6f;        // metres over which a road goes over into the grass
 
 glm::vec2 f_ReadVec2(const nlohmann::json& l_jJ, const char* l_pszKey, const glm::vec2& l_v2Else) {
@@ -31,10 +32,10 @@ float f_Hash(int l_iX, int l_iZ) {
 std::vector<float> f_Lines(float l_fFrom, float l_fTo, float l_fReach) {
     std::vector<float> l_vOut;
     const float l_fEdge = 4.0f;   // (fine a little further than he can go)
-    for (float l_fStep = g_fCell * 1.4f, l_fAt = l_fFrom - l_fEdge; l_fAt > l_fFrom - l_fReach; l_fStep *= 1.4f) l_vOut.push_back(l_fAt -= l_fStep);
+    for (float l_fStep = g_fCell * 1.4f, l_fAt = l_fFrom - l_fEdge; l_fAt > l_fFrom - l_fReach; l_fStep = std::min(g_fWidest, l_fStep * 1.4f)) l_vOut.push_back(l_fAt -= l_fStep);
     std::reverse(l_vOut.begin(), l_vOut.end());
     for (float l_fAt = l_fFrom - l_fEdge; l_fAt < l_fTo + l_fEdge + 0.01f; l_fAt += g_fCell) l_vOut.push_back(l_fAt);
-    for (float l_fStep = g_fCell * 1.4f, l_fAt = l_vOut.back(); l_fAt < l_fTo + l_fReach; l_fStep *= 1.4f) l_vOut.push_back(l_fAt += l_fStep);
+    for (float l_fStep = g_fCell * 1.4f, l_fAt = l_vOut.back(); l_fAt < l_fTo + l_fReach; l_fStep = std::min(g_fWidest, l_fStep * 1.4f)) l_vOut.push_back(l_fAt += l_fStep);
     return l_vOut;
 }
 
@@ -55,6 +56,7 @@ void cGroundPlan::f_Read(const nlohmann::json& l_jT) {
     m_fReach = l_jT.value(toms::field::g_pszReach, m_fReach);
     m_fBump = l_jT.value(toms::field::g_pszBump, m_fBump);
     m_fHills = l_jT.value(toms::field::g_pszHills, m_fHills);
+    m_fPeaks = l_jT.value(toms::field::g_pszPeaks, m_fPeaks);
     m_v2From = f_ReadVec2(l_jT, toms::field::g_pszFrom, m_v2From);
     m_v2To = f_ReadVec2(l_jT, toms::field::g_pszTo, m_v2To);
     const nlohmann::json l_jPlaces = l_jT.value(toms::field::g_pszGround, nlohmann::json::array());
@@ -107,6 +109,11 @@ float cGroundPlan::f_Height(const glm::vec2& l_v2At) const {
     float l_fY = m_fBump * (f_SoftNoise(l_v2At * 0.55f + 7.0f) + 0.4f * f_SoftNoise(l_v2At * 1.6f) - 0.35f) * (1.0f - l_fTrodden) * l_fFree + 0.02f * l_v3K.r;
     const float l_fOut = glm::length(glm::max(glm::max(m_v2From - l_v2At, l_v2At - m_v2To), glm::vec2(0.0f)));
     l_fY += glm::smoothstep(4.0f, 60.0f, l_fOut) * m_fHills * (0.35f + 0.9f * f_SoftNoise(l_v2At * 0.045f + 3.0f));
+    if (m_fPeaks > 0.0f) {   // mountains round the valley: sharp ridges, foothills before them
+        const float l_fRidge = 1.0f - std::fabs(2.0f * f_SoftNoise(l_v2At * 0.021f + 9.0f) - 1.0f), l_fFine = 1.0f - std::fabs(2.0f * f_SoftNoise(l_v2At * 0.057f + 41.0f) - 1.0f);
+        const float l_fUp = glm::smoothstep(0.30f, 0.95f, l_fOut / m_fReach);
+        l_fY += l_fUp * m_fPeaks * (0.25f + 0.75f * f_SoftNoise(l_v2At * 0.011f + 5.0f)) * (0.30f + 0.70f * l_fRidge + 0.22f * l_fFine);
+    }
     return l_fY;
 }
 

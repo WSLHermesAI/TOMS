@@ -1,0 +1,9 @@
+{
+  "_comment": "A floor without a boss is cleared once the player reaches its stairs up (docs/gameplay/45 §1; the owner, 2026-12-27): F11, its monsters still alive, one step onto the stairs (locked here, so the player stays on the floor): the whole floor shows on the map. Without the step nothing of the fog shows.",
+  "scene": "stage",
+  "stage": "F11",
+  "stairLocks": [ { "floor": "F11", "event": "ev_common_whisper_old_song" } ],
+  "player": { "x": 19, "y": 2 },
+  "test": { "frames": 60, "clicks": "241:342@10", "keys": "right@20" },
+  "expect": { "stage": "F11", "walk3d": true, "miniMapSplit": true, "miniMapUnseen": 1, "miniMapStairs": 2 }
+}

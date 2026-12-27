@@ -4,7 +4,7 @@
 
 **Status: the first version is in the game on Windows** (main screen > 城鎮). People rescued from the tower walk in the 3D town, work,
 stop on the way, talk to themselves and to each other, go home and in, and can be talked to. The town grows as more are
-rescued. On 2026-12-24 came a thank-you gift, requests, and the first two rescued, Tobi and the blacksmith, as 3D figures. §2 says what is built and what is
+rescued. On 2026-12-24 came a thank-you gift, requests, and the first two rescued, Tobi and the blacksmith, as 3D figures; since 2026-12-27 everybody is in 3D. §2 says what is built and what is
 only proposed. The answers are in §8.
 
 The town itself is doc [39](39_TOWN_3D.md); its rules (values, places) are doc [36](36_TOWN_AND_BATTLE_CLARITY.md) §5.
@@ -34,7 +34,7 @@ The town itself is doc [39](39_TOWN_3D.md); its rules (values, places) are doc [
 | The town grows twice, at 4 and at 10 rescued people (§6) | built |
 | A thank-you gift at the first talk after the rescue (§6b) | built |
 | One request at a time in the whole town: a "?" over the head, a small reward (§6b) | built, 14 requests |
-| The first two rescued as 3D figures: Tobi (F01) and the blacksmith (F02) ([29](../engine/29_3D_HERO.md) §9) | built, to be compared with the painted ones |
+| All 21 as 3D figures ([29](../engine/29_3D_HERO.md) §9) | built 2026-12-27 |
 | **Hints:** a person tells about the next boss or a hidden chest before the climb | proposed |
 | **Moments together:** a feast at the fire after a chapter, children who follow the hero, Bran's house going up step by step | proposed |
 | **Evening:** lamps, fewer people in the street, more at the fire | later (Q254) |
@@ -151,13 +151,11 @@ hands over two slime gels.
 
 **Known limits:**
 
-- All but Tobi and the blacksmith are small painted pictures (32 pixels), so close to the 3D hero they look coarse, and they always
-  face the camera.
-- The 3D figures share the hero's limits: a face that does not move, hands that are always fists.
-- Mira and Bran have no picture of their own; the hunter's and the lumberjack's stand in. The village elder's is a
+- With 3D fighters switched off, the people are the small painted pictures again (32 pixels).
+- The 3D figures share the hero's limits: a face that does not move, hands that are always fists. Long skirts bend with the legs.
+- Mira and Bran have no painted picture of their own; the hunter's and the lumberjack's stand in. The village elder's is a
   placeholder, so the town shows the pilgrim's.
 - The miller, the weaver, the fisherman and the tailor share one talk, the village square's.
-- The houses all use one model.
 
 ## 8. Questions
 
@@ -169,9 +167,13 @@ hands over two slime gels.
 | **Q254** Day and evening in the town? | always day | Later, after the look of the people is decided | **yours**: later |
 | **Q255** What makes the town grow? | the number of rescued people (4, 10) | Keep it now. Move to the three values of doc 36 §5.2 (population, trade, civilization) when those are built | **yours**: kept |
 | **Q256** Do the other 18 people become 3D too? | the three stay a trial, the others painted | Yes, if you like the three: about 5 minutes of computing each, and no new animation | **only the first two rescued** (2026-12-24): Tobi and the blacksmith are 3D, everybody else is painted, to see both walk in the same town. The baker's and Mira's models stay in the project; `"actor"` in `town_people.json` brings them back |
-| **Q258** After seeing both walk: are the town's people 2D or 3D? | Tobi and the blacksmith 3D, everybody else painted | All in 3D: beside the 3D hero the painted ones look flat and always face the camera | **All in 3D** (the owner, 2026-12-24) |
+| **Q258** After seeing both walk: are the town's people 2D or 3D? | Tobi and the blacksmith 3D, everybody else painted | All in 3D: beside the 3D hero the painted ones look flat and always face the camera | **All in 3D** (the owner, 2026-12-24): built 2026-12-27 |
 
-### 2D and 3D side by side (Q256, Q258)
+### Everybody in 3D (2026-12-27)
+
+![The 17 new people, standing and walking](town/v4_people.jpg)
+
+### 2D and 3D side by side (Q256, Q258): the comparison of 2026-12-24
 
 ![Tobi in 3D runs past, Mira and the baker are painted](town/people_2d_3d.gif)
 
@@ -185,6 +187,4 @@ hands over two slime gels.
 
 ## 9. Next steps
 
-1. Everybody in 3D (Q258), with the new town: step V4 of [39](39_TOWN_3D.md) §9.5. Its light is always late afternoon (Q282).
-2. Hints before a climb, and moments together (§2).
-3. A house model for each kind of place.
+1. Hints before a climb, and moments together (§2).

@@ -75,6 +75,7 @@ struct sGameUiData {
     float& m_fUiScale;
     toms::cDungeonRun& m_oDungeon;
     toms::cTownView& m_oTown;
+    toms::cControlsScreen& m_oControlsScreen;
 };
 
 class cBattleUi;
@@ -169,6 +170,7 @@ public:
     std::vector<sItemCell> f_ItemCells() const;
     std::vector<std::string> f_GearCells() const;
     std::vector<sItemButton> f_ItemButtons(const sItemCell& l_oC) const;
+    std::string f_MarkedWeapon() const;   // the weapon marked in the Equipment or Items tab ("": none, or no weapon)
     void f_RunItemAction(const sItemCell& l_oC, eItemAction l_eA);
     void f_PlayerMenuEvent(const std::string& l_strName, int l_iArg);
     // Save / Load (save_load_ui.cpp): mode 0 save, 1 load.

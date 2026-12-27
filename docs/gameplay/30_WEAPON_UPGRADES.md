@@ -58,6 +58,29 @@ description is too long please use scroll". A weapon's detail lists **every leve
 
 The whole detail (icon, text, lines, levels) scrolls above its buttons (`#d-scroll`, `player.rml` / `player.rcss`).
 
+## 1c. A weapon's details: the Info button
+
+The owner, 2026-12-27: "in item menu, the weapon equipment selection it should have a info button, while click it should
+show weapon detail, for example the upgrade condition and the skills and other information". A weapon marked in the
+**Equipment** or **Items** tab has an **Info** button (詳情). It opens a popup over the menu:
+
+- **the weapon:** ATK, top power, combo points, how he attacks (at range / jumps up to the monster), how it is played;
+- **to reach the next level:** each need as "have / asked", green when there is enough, red when not: weapon EXP, gold, the
+  materials, the blacksmith rescued;
+- **ultimates and abilities:** the same moves as the battle's Attack list (`cBattleSystem::f_WeaponMoves`), their damage and
+  play, and "Opens at weapon Lv3" for one not open yet; a worn piece's ability by its name (`actives.json`);
+- **every level** (the list of §1b);
+- **the magic that hits every monster** (levels 3 and 5 of each element, any weapon), learned or at which hero level.
+
+| | Open | Scroll | Close |
+|---|---|---|---|
+| Touch, mouse | Info | drag, wheel | ×, Close, or outside the popup |
+| Keyboard | F (Enter too, on the weapon worn) | up / down | F, Enter, Esc |
+| Gamepad | X (A too, on the weapon worn) | the cross, up / down | X, A, B |
+
+Code: `cWeaponInfo` (`systems/ui/weapon_info.h`; `weapon_info_test`), filled by `cPlayerMenuUi::f_WeaponInfo`, `sUiWeaponInfo`,
+`player.rml` `#weapon-info`; the key is `keymap.json` `"menu"` `"info"`. Scenario: `menu_weapon_info` (`"expect": {"weaponInfo": true}`).
+
 ## 2. The blacksmith and where to upgrade
 
 - **The rescue is chapter 1's, on F01 and F02** (the owner, 2026-12-02: "once beat the first level it will pop up a

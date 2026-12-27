@@ -4,6 +4,8 @@
 #include "battle_commands.h"
 #include "bgfx_host.h"
 #include "bgfx_renderer.h"
+#include "controls.h"
+#include "controls_screen.h"
 #include "game.h"
 #include "game_ui.h"
 #include "rml_ui.h"
@@ -27,24 +29,18 @@ bool f_KeyFromName(const std::string& l_strN, eKey& l_eOut) {
         {toms::field::g_pszKp1, eKey::Kp1}, {toms::field::g_pszKp2, eKey::Kp2}, {toms::field::g_pszKp3, eKey::Kp3},   // the numpad (docs/gameplay/29)
         {toms::field::g_pszKp4, eKey::Kp4}, {toms::field::g_pszKp5, eKey::Kp5}, {toms::field::g_pszKp6, eKey::Kp6},
         {toms::field::g_pszKp7, eKey::Kp7}, {toms::field::g_pszKp8, eKey::Kp8}, {toms::field::g_pszKp9, eKey::Kp9},
+        {toms::field::g_pszShift, eKey::Shift}, {toms::field::g_pszBackspace, eKey::Backspace},
+        {toms::field::g_pszPadA, eKey::PadA}, {toms::field::g_pszPadB, eKey::PadB}, {toms::field::g_pszPadX, eKey::PadX}, {toms::field::g_pszPadY, eKey::PadY},
+        {toms::field::g_pszPadL1, eKey::PadL1}, {toms::field::g_pszPadR1, eKey::PadR1}, {toms::field::g_pszPadL2, eKey::PadL2}, {toms::field::g_pszPadR2, eKey::PadR2},
+        {toms::field::g_pszPadL3, eKey::PadL3}, {toms::field::g_pszPadR3, eKey::PadR3}, {toms::field::g_pszPadSelect, eKey::PadSelect}, {toms::field::g_pszPadStart, eKey::PadStart},
+        {toms::field::g_pszPadUp, eKey::PadUp}, {toms::field::g_pszPadDown, eKey::PadDown}, {toms::field::g_pszPadLeft, eKey::PadLeft}, {toms::field::g_pszPadRight, eKey::PadRight},
+        {toms::field::g_pszPadRsLeft, eKey::PadRsLeft}, {toms::field::g_pszPadRsRight, eKey::PadRsRight},
     };
+    static const struct { char m_cName; eKey m_eKey; } l_arrLetters[] = {{'j', eKey::J}, {'k', eKey::K}, {'l', eKey::L}, {'m', eKey::M}, {'n', eKey::N}, {'o', eKey::O}, {'p', eKey::P},
+        {'r', eKey::R}, {'t', eKey::T}, {'u', eKey::U}, {'v', eKey::V}, {'x', eKey::X}, {'y', eKey::Y}, {'z', eKey::Z}};
+    if (l_strN.size() == 1) for (const auto& l_oL : l_arrLetters) if (l_strN[0] == l_oL.m_cName) { l_eOut = l_oL.m_eKey; return true; }
     for (auto& l_oE : l_arrTable) if (l_strN == l_oE.m_pszName) { l_eOut = l_oE.m_eKey; return true; }
     return false;
-}
-
-// data/keymap.json "walk" -> each walking action's keys (the owner, 2026-12-02: "not hard code key to game UI button, make
-// a key map file"). A name the table does not know is said once and left out.
-void cGameSession::f_LoadKeyMap() {
-    for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
-        m_arrWalkKeys[(size_t)l_iA].clear();
-        for (const std::string& l_strName : m_upGame->f_KeysOf(toms::field::g_pszWalk, toms::walk_action::g_arrAll[l_iA])) {
-            eKey l_eK = eKey::Count;
-            if (f_KeyFromName(l_strName, l_eK)) m_arrWalkKeys[(size_t)l_iA].push_back(l_eK);
-            else std::fprintf(stderr, "[keymap] walk %s: no key named \"%s\" (data/keymap.json)\n", toms::walk_action::g_arrAll[l_iA], l_strName.c_str());
-        }
-        if (m_arrWalkKeys[(size_t)l_iA].empty())
-            std::fprintf(stderr, "[keymap] walk %s has no key (data/keymap.json)\n", toms::walk_action::g_arrAll[l_iA]);
-    }
 }
 
 bool cGameSession::f_KeyPressed(const sInputState& l_oIn, eKey l_eK) {
@@ -75,9 +71,17 @@ cGameSession::sFrameKeys cGameSession::f_FrameKeys(const sInputState& l_oIn) {
     return l_oK;
 }
 
-bool cGameSession::f_ReadKeys(const sInputState& l_oIn, int l_iDtMs) {
+bool cGameSession::f_ReadKeys(const sInputState& l_oRaw, int l_iDtMs) {
     cGame& l_oG = *m_upGame;
-    const sFrameKeys l_oK = f_FrameKeys(l_oIn);
+    f_RefreshActionKeys();
+    if (l_oG.f_ControlsScreen().f_IsOpen()) {   // Settings > Controls: the keys are its own
+        f_KeysControls(l_oRaw);
+        m_arrRawWas = l_oRaw.m_arrDown;
+        m_arrKeyWas.fill(true);                 // (what is held as it closes is no press for the screen under it)
+        return true;
+    }
+    const sInputState l_oIn = f_MapKeys(l_oRaw);   // the plain keys, held by whatever the player chose for them (docs/gameplay/46)
+    sFrameKeys l_oK = f_FrameKeys(l_oIn);
     f_KeysAnywhere(l_oIn, l_iDtMs);
     bool l_bKeepRunning = true;
     if (l_oG.f_TitleOpen() && !l_oG.f_ReplayBrowsing()) l_bKeepRunning = f_KeysTitle(l_oK);   // (the list of runs: its own keys)
@@ -89,11 +93,13 @@ bool cGameSession::f_ReadKeys(const sInputState& l_oIn, int l_iDtMs) {
     // a replay or the tuning pause: the game is not the player's (only the keys above: F9, F7, ...)
     if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused() && !l_oG.f_AutoPaused()) {
         f_KeysMenus(l_oIn, l_oK);
-        f_KeysWalk(l_oIn);
+        f_KeysWalk(l_oRaw);
+        if (f_KeysPlay(l_oRaw, l_iDtMs)) l_oK.m_bUp = l_oK.m_bDown = l_oK.m_bLeft = l_oK.m_bRight = l_oK.m_bEnter = l_oK.m_bSpace = false;   // the play's
         f_KeysConfirm(l_oK);
         f_KeysBattle(l_oIn, l_oK);
         f_KeysScreens(l_oIn, l_oK, l_bStoreWasOpen);
     }
+    m_arrRawWas = l_oRaw.m_arrDown;
     return l_bKeepRunning;
 }
 
@@ -162,6 +168,7 @@ void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK)
     }
     if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::Q)) l_oG.f_PlayerMenuTab(-1);
     if (l_oG.f_PlayerMenuOpen() && f_KeyPressed(l_oIn, eKey::E)) l_oG.f_PlayerMenuTab(1);
+    if (f_KeyPressed(l_oIn, eKey::X) && l_oG.f_PlayerMenuOpen()) l_oG.f_UiEvent(toms::ui::g_pszPmInfo, 0);   // the marked weapon's details (docs/gameplay/30 §1c)
     if (f_KeyPressed(l_oIn, eKey::C)) {   // the Status tab (closes the menu when it is already there)
         using Tab = ::cGame::eMenuTab;
         if (l_oG.f_PlayerMenuOpen() && l_oG.f_PlayerMenuTab() == Tab::Status) l_oG.f_ClosePlayerMenu();
@@ -169,32 +176,25 @@ void cGameSession::f_KeysMenus(const sInputState& l_oIn, const sFrameKeys& l_oK)
     }
 }
 
-// The walking actions' keys: data/keymap.json "walk" (m_arrWalkKeys, toms::walk_action's order). The steps go
-// f_SetMoveHeldX / Y (held: they repeat, level state, not edge); a key just pressed lights its action's button and turns
-// the turns. (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
-void cGameSession::f_KeysWalk(const sInputState& l_oIn) {
+// The walking actions, by the real keys (data/keymap.json "walk", the player's own: f_ActionHeld). The steps go
+// f_SetMoveHeldX / Y (held: they repeat, level state, not edge); a key just pressed lights its action's button and does it.
+// (The menus' own keys stay theirs: the menu's Q / E switch its tabs.)
+void cGameSession::f_KeysWalk(const sInputState& l_oRaw) {
     cGame& l_oG = *m_upGame;
-    enum { eFORWARD, eBACK, eLEFT, eRIGHT, eTURN_LEFT, eTURN_RIGHT, eCAMERA };
-    auto l_fnHeld = [&](int l_iA) {
-        for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) if (l_oIn.f_IsDown(l_eK)) return true;
-        return false;
-    };
-    if (l_oG.f_TownPlays()) {   // the 3D town (docs/gameplay/39): the arrows and WASD walk as the camera looks, Q / E turn it
-        auto l_fnKey = [&](eKey l_eA, eKey l_eB) { return l_oIn.f_IsDown(l_eA) || l_oIn.f_IsDown(l_eB) ? 1 : 0; };
-        l_oG.f_TownHold(l_fnKey(eKey::Right, eKey::D) - l_fnKey(eKey::Left, eKey::A), l_fnKey(eKey::Down, eKey::S) - l_fnKey(eKey::Up, eKey::W),
-                        (l_oIn.f_IsDown(eKey::E) ? 1 : 0) - (l_oIn.f_IsDown(eKey::Q) ? 1 : 0));
+    namespace act = toms::walk_action;
+    auto l_fnHeld = [&](const char* l_pszA) { return f_ActionHeld(l_oRaw, l_pszA) ? 1 : 0; };
+    if (l_oG.f_TownPlays()) {   // the 3D town (docs/gameplay/39): the steps walk as the camera looks, the turns turn it
+        l_oG.f_TownHold(l_fnHeld(act::g_pszRight) - l_fnHeld(act::g_pszLeft), l_fnHeld(act::g_pszBack) - l_fnHeld(act::g_pszForward),
+                        l_fnHeld(act::g_pszTurnRight) - l_fnHeld(act::g_pszTurnLeft));
+        if (f_ActionPressed(l_oRaw, act::g_pszCamera)) l_oG.f_UiEvent(toms::ui::g_pszMainTownView, 0);   // the whole town / behind the hero
         return;
     }
     int l_iPadDx = 0, l_iPadDy = 0;   // a step arrow on the screen held down counts as its key (phones)
     l_oG.f_FpPadHeldDir(l_iPadDx, l_iPadDy);
-    l_oG.f_SetMoveHeldY(l_fnHeld(eFORWARD) ? -1 : l_fnHeld(eBACK) ? 1 : l_iPadDy);
-    l_oG.f_SetMoveHeldX(l_fnHeld(eLEFT) ? -1 : l_fnHeld(eRIGHT) ? 1 : l_iPadDx);
+    l_oG.f_SetMoveHeldY(l_fnHeld(act::g_pszForward) ? -1 : l_fnHeld(act::g_pszBack) ? 1 : l_iPadDy);
+    l_oG.f_SetMoveHeldX(l_fnHeld(act::g_pszLeft) ? -1 : l_fnHeld(act::g_pszRight) ? 1 : l_iPadDx);
     if (l_oG.f_PlayerMenuOpen() || l_oG.f_ModalActive()) return;
-    for (int l_iA = 0; l_iA < toms::walk_action::g_iCount; ++l_iA) {
-        bool l_bPressed = false;
-        for (eKey l_eK : m_arrWalkKeys[(size_t)l_iA]) l_bPressed = l_bPressed || f_KeyPressed(l_oIn, l_eK);
-        if (l_bPressed) l_oG.f_FpPadAction(toms::walk_action::g_arrAll[l_iA]);
-    }
+    for (const char* l_pszA : act::g_arrAll) if (f_ActionPressed(l_oRaw, l_pszA)) l_oG.f_FpPadAction(l_pszA);
 }
 
 // The talk's choices (up / down), "press any key" after a win, and Enter / Space: what it means on the screen now

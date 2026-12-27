@@ -969,3 +969,15 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
 - **2026-12-26** — **Modern town V1–V3** (docs/gameplay/39 §9.7–9.9): late sun, glow, haze; contact shading, sun shadows in 3 areas; one finished
   corner (ground_mesh.h, grass_field.h, tools/town/make_ground.py, make_buildings.py). Settings > Graphics: a row for each. V3: 0 of 534 tests ran (switched off).
 - **2026-12-26** — **The hero's 3D model made again** (docs/engine/29 §3; tools/model3d/make_hero.py); metal models no longer nearly black with simple lighting.
+- **2026-12-27** — **Close camera and target cards** (docs/gameplay/41 §5b; foe_closeup.h); **the map on half the screen** (29 §3b; mini_map.h);
+  **the whole floor only once cleared** (45 §1; cFloorRules::f_FloorCleared).
+- **2026-12-27** — **Controls screen** (docs/gameplay/46; controls.h, controls_screen.h, key_finger.h, app_gamepad.cpp): keys, gamepad, touch, swipe
+  direction. The web's quality question once (not built for the web). Changed-only: 8 of 542 passed.
+- **2026-12-27** — **The town's V4** (docs/gameplay/39 §9.10; tree_field.h, make_trees.py, paint_buildings.py): 16 new buildings and things, woods, mountains,
+  17 more people in 3D; texture copies made while loading (gltf::f_MakeMips), lighten.py --thin. Changed-only: 8 of 542 passed.
+- **2026-12-27** — **A weapon's Info button** (docs/gameplay/30 §1c; weapon_info.h): next level's needs, ultimates, every level, group magic; F / gamepad X.
+  Changed-only: 10 of 544 passed.
+- **2026-12-27** — **A floor without a boss is cleared at its stairs up** (45 §1; f_NoteStairReached); **the town locked on the web** for its download
+  (town.json webLocked; engine 26 §4.7). New scenario.walk_minimap_stairs. Changed-only: 11 of 547 passed.
+- **2026-12-27** — **Qingxiao, the magic knife** (docs/gameplay/47): an easier bar that cuts at each point, a six-pointed star as its ultimate,
+  its own model, icon and effects (make_magic_knife.py, make_qingxiao_fx.py); the same easy bar for every bar weapon. Changed-only: 14 of 548 passed.

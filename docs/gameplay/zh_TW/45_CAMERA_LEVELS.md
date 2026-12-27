@@ -23,16 +23,19 @@
 - **滑鼠滾輪**：拉近或拉遠一段；
 - **G 鍵**或數字鍵盤 5（`keymap.json` 的 `"walk"` `"camera"`）。
 
+**過關後才能看整層樓**（擁有者 2026-12-27）：過關是指打倒 boss；沒有 boss 的樓層則是玩家走到上樓的樓梯（樓梯還鎖著也算）。兩者都沒有的樓層，則是打倒所有怪物。在那之前，按鈕和滾輪會跳過這一段
+並顯示原因，第一次進入的俯瞰（§2）也不會出現。小地圖也用同一條規則：過關前只顯示已經看過的地面、東西和樓梯。任務目標和帶著寶物的怪物仍然會顯示。
+
 畫面會出現一行字說明目前的段，設定會保存。第一人稱鏡頭若設在主角眼睛的位置（後方不到 0.8 公尺），近、一般、遠都不會移動它。
 
 ## 2. 第一次進入的樓層
 
-鏡頭先拉高，霧散開 1.5 秒，讓玩家看到整層樓和樓梯，再降到主角身邊。走一步就立刻結束。這時看到的都不算看過。
+在可以看整層的樓層（§1），鏡頭先拉高，霧散開 1.5 秒，讓玩家看到整層樓和樓梯，再降到主角身邊。走一步就立刻結束。這時看到的都不算看過。
 地城塔的迷宮沒有這段，在整層樓時沒看過的部分也保持黑暗：迷宮是要自己探索的。
 
 ## 3. 小地圖的圖示
 
-每種東西都有自己的圖示，取代問號。還在霧中的東西也會顯示，但比較暗，也沒有深色底（迷宮除外）。
+每種東西都有自己的圖示，取代問號。過關後（§1），還在霧中的東西也會顯示，但比較暗，也沒有深色底（迷宮除外）。
 
 | 圖示 | 意思 |
 |---|---|
@@ -46,7 +49,7 @@
 | 鎖頭 | 閘門 |
 | 階梯加箭頭 | 樓梯：金色往上、藍色往下；上鎖時加小鎖頭 |
 
-樓梯在小地圖範圍外時，圖示會貼在地圖邊緣、它所在的那一側，所以隨時知道樓梯的方向。
+看過的樓梯在小地圖範圍外時，圖示會貼在地圖邊緣、它所在的那一側，所以隨時知道樓梯的方向。
 
 ## 4. 地板上的樓梯
 
@@ -62,6 +65,6 @@
   - `"stairSign"`：`size`、`speed`。
 - 程式：`cWalkCamera`（`systems/floor/walk_camera.h`）、`f_AddMapIcon`（`systems/ui/map_icons.h`）、`cMiniMap`、
   `f_DrawStairSign` 與 `f_DrawStairBeam`（`walk_view3d_draw.cpp`）。
-- 測試：`unit.walk_camera_test`、`unit.mini_map_test`、`scenario.walk_camera_button`、`_near`、`_intro`。情境預設為一般距離、
-  沒有開場俯瞰，除非寫了 `"cameraLevel"`（`auto`、`close`、`normal`、`far`、`floor`）或 `"floorIntro": true`；可檢查
-  `cameraLevel`、`miniMapUnseen`（至少）與 `miniMapStairs`。
+- 測試：`unit.walk_camera_test`、`unit.mini_map_test`、`scenario.walk_camera_button`、`_near`、`_intro`、`scenario.walk_minimap_cleared`、`_stairs`。情境預設為一般距離、
+  沒有開場俯瞰，除非寫了 `"cameraLevel"`（`auto`、`close`、`normal`、`far`、`floor`）或 `"floorIntro": true`；`"cleared": true` 表示怪物都已打倒，也算走到過上樓的樓梯；可檢查
+  `cameraLevel`、`miniMapUnseen`（至少；0 表示沒有）與 `miniMapStairs`。

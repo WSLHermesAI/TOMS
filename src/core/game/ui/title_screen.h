@@ -77,6 +77,8 @@ enum class eTitleAction {
     DismissFirstQuality,
     // A Graphics row (docs/engine/27): the caller takes that option's next choice (f_GraphicsRow()) and saves it.
     CycleGraphics,
+    // The last row, Controls (docs/gameplay/46): the caller opens its screen.
+    OpenControls,
 };
 
 class cTitleScreen {
@@ -122,7 +124,9 @@ public:
     void f_SetGraphicsRows(int l_iCount);
     int f_GraphicsCount() const { return m_iGfxCount; }
     int f_GraphicsRow() const { return m_iGfxRow; }          // the row CycleGraphics was about
-    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iQualityCount + m_iGfxCount; }
+    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iQualityCount + m_iGfxCount + (m_bControlsRow ? 1 : 0); }
+    void f_SetControlsRow(bool l_bOn) { m_bControlsRow = l_bOn; }   // Settings' last row: Controls
+    bool f_ControlsRow() const { return m_bControlsRow; }
 
     void f_SetSummaries(std::vector<sSlotSummary> l_vS) { m_vSlots = std::move(l_vS); }
     const std::vector<sSlotSummary>& f_Summaries() const { return m_vSlots; }
@@ -223,6 +227,7 @@ private:
 
     int m_iGfxCount = 0;
     int m_iGfxRow = 0;
+    bool m_bControlsRow = false;
 };
 
 } // namespace toms

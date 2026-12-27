@@ -1,0 +1,8 @@
+{
+  "_comment": "The magic knife's ultimate (docs/gameplay/47; special_moves.json azure_hexagram): g at frame 10; the six-pointed star in the middle of the screen, its six points tapped one by one: his introduction, then six cuts. Drawn in 2D, to be quick (the bar's scenario is in 3D).",
+  "scene": "battle",
+  "player": { "give": ["qingxiao_blade"], "equip": ["qingxiao_blade"] },
+  "battle": { "enemy": "slime", "hp": 9999, "atk_interval_ms": 60000, "super": true, "play": "weapon" },
+  "test": { "frames": 420, "keys": "g@10", "drags": "512:181:512:181:2@116,655:428:655:428:2@123,369:263:369:263:2@130,512:510:512:510:2@137,655:263:655:263:2@144,369:428:369:428:2@151" },
+  "expect": { "battleEvents": { "skill": 1, "hit": 6 } }
+}

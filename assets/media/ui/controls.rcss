@@ -1,0 +1,52 @@
+/* controls.rcss -- Settings > Controls (controls.rml), over the title and the player menu. Design space 1024x768. */
+body { z-index: 55; }
+
+#panel { position: absolute; left: 50%; margin-left: -430px; top: 34px; bottom: 34px; width: 860px; word-break: break-word; }
+#title { position: absolute; left: 30px; top: 20px; font-size: 30px; color: #f9e9b1; }
+#back  { position: absolute; right: 24px; top: 18px; width: 130px; height: 48px; line-height: 48px; font-size: 19dp; }
+/* what to do, or what the last change did */
+#note  { position: absolute; left: 30px; right: 30px; top: 74px; height: 50px; font-size: 17dp; line-height: 1.35; color: #cad0e1; }
+#note.news { color: #9ff0b4; }
+
+#cols { position: absolute; left: 24px; right: 40px; top: 128px; height: 30px; font-size: 18dp; color: #ead98f; }
+.col-keys, .col-pad { float: right; text-align: center; }
+.col-keys { width: 280px; margin-right: 10px; }
+.col-pad  { width: 220px; }
+
+#rows { position: absolute; left: 24px; right: 24px; top: 162px; bottom: 20px; overflow: hidden auto; padding-right: 16px; }
+.section { margin: 14px 0 6px 6px; font-size: 18dp; color: #ead98f; }
+.line { position: relative; display: block; min-height: 50px; margin-bottom: 6px; }
+.name { position: absolute; left: 6px; top: 0; width: 270px; line-height: 50px; font-size: 19dp; color: #ffffff; }
+.ctl  { background-color: #6f7285f5; border: 2px #00000000; border-radius: 8px; cursor: pointer; color: #ffffff; }
+.ctl:hover { background-color: #7d8197; }
+.ctl.selected { background-color: #8594b0; border-color: #ffed7b; }
+.cell { position: absolute; top: 0; height: 46px; line-height: 46px; text-align: center; font-size: 18dp; white-space: nowrap; overflow: hidden; }
+.cell.pad  { right: 0; width: 216px; }
+.cell.keys { right: 230px; width: 276px; }
+.option { padding: 0 16px; }
+.oname { display: inline-block; vertical-align: middle; width: 48%; line-height: 1.3; padding: 12px 0; font-size: 19dp; }
+.value { display: inline-block; vertical-align: middle; width: 50%; line-height: 1.3; padding: 12px 0; text-align: right; font-size: 18dp; color: #fff6c2; }
+
+/* "press the new key", in the middle */
+#capture { position: absolute; left: 50%; top: 50%; margin-left: -290px; margin-top: -130px; width: 580px; height: 260px; text-align: center; word-break: break-word; }
+#cap-title { margin-top: 34px; font-size: 28px; color: #f9e9b1; }
+#cap-body  { margin-top: 18px; padding: 0 24px; font-size: 20dp; line-height: 1.4; color: #ffffff; }
+#cap-cancel { position: absolute; left: 50%; margin-left: -130px; bottom: 24px; width: 260px; height: 54px; line-height: 54px; font-size: 19dp; }
+
+/* ---- a phone: rows for a thumb ---- */
+body.phone .line { min-height: 70px; }
+body.phone .name { line-height: 70px; font-size: 25px; }
+body.phone .cell { height: 66px; line-height: 66px; font-size: 24px; }
+body.phone .oname, body.phone .value { padding: 20px 0; font-size: 24px; }
+body.phone #back { height: 60px; line-height: 60px; font-size: 24px; }
+body.phone #cap-cancel { height: 72px; line-height: 72px; font-size: 26px; }
+
+/* ---- portrait: 768 wide (docs/gameplay/12) ---- */
+@media (orientation: portrait) {
+    #panel { left: 20px; margin-left: 0; width: 728px; }
+    .name { width: 236px; }
+    .col-keys { width: 236px; }
+    .col-pad  { width: 176px; }
+    .cell.pad  { width: 172px; }
+    .cell.keys { right: 186px; width: 232px; }
+}

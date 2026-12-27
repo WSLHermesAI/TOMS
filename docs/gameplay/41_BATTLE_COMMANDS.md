@@ -114,6 +114,16 @@ Bow, long bow, staff and wand, and every spell with any weapon.
 - **Ultimates and spells:** the camera is behind him for the play, their introduction comes close on him as before, and then it is behind him again for the attack.
 - The numbers are in `battle.json` `"commands"` `"shoot"`: the times, the distance, the height, the angle, how near it comes with a full pull.
 
+## 5b. Close to the enemy (the owner, 2026-12-27)
+
+- **Choosing whom to attack:** the camera goes close to the monster marked, and turns to the next one as the mark moves.
+- **The monsters' cards:** each monster has a card with its name and HP. Tap a card to look at that monster, tap it again (or "Pick this one") to attack it, or go through them with the
+  directions and confirm. Tapping the monster itself still works.
+- **A monster attacks:** the camera goes close to it for the whole beat ([27](27_ATTACK_MOMENT_AND_TOWER_RUN.md) §2.1), then back.
+- **"Reduce effects" on:** it goes 0.4 of the way. With the 3D battle off there is no camera move.
+- The numbers are in `battle.json` `"commands"` `"closeup"`: the times, how much of the picture the monster fills, where it stands beside the menu.
+  Code: `cFoeCloseup` (`foe_closeup.h`). Tests: `unit.foe_closeup_test`, `scenario.battle_command_cards`.
+
 ## 6. How it fits the rest of the game
 
 - **Ultimates and spells** keep their rundown: the play, the 1.7 s introduction, then the attack. A sword's ultimate jumps in after the introduction.

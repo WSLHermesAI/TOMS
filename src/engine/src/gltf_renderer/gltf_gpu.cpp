@@ -63,36 +63,18 @@ uint64_t f_TextureFlags(const gltf::sTexture& l_oTex) {
     return l_u64Flags;
 }
 
-// RGBA8 with a box-filtered mip chain (bgfx does not make mips itself).
+// RGBA8 with its mips (gltf::f_MakeMips: bgfx does not make them itself).
 bgfx::TextureHandle f_MakeTexture(const gltf::sImage& l_oImg, const gltf::sTexture& l_oTex) {
     if (!l_oImg.m_vGpuFile.empty()) return bgfx::createTexture(bgfx::copy(l_oImg.m_vGpuFile.data(), (uint32_t)l_oImg.m_vGpuFile.size()), f_TextureFlags(l_oTex));
     if (l_oImg.m_vRgba.empty() || l_oImg.m_iWidth <= 0 || l_oImg.m_iHeight <= 0) return BGFX_INVALID_HANDLE;
-    std::vector<uint8_t> l_vAll(l_oImg.m_vRgba);
-    int l_iW = l_oImg.m_iWidth, l_iH = l_oImg.m_iHeight, l_iLevels = 1;
-    std::vector<uint8_t> l_vPrev = l_oImg.m_vRgba;
-    while (l_iW > 1 || l_iH > 1) {
-        const int l_iNw = std::max(1, l_iW / 2), l_iNh = std::max(1, l_iH / 2);
-        std::vector<uint8_t> l_vNext((size_t)l_iNw * l_iNh * 4);
-        for (int l_iY = 0; l_iY < l_iNh; l_iY++)
-            for (int l_iX = 0; l_iX < l_iNw; l_iX++)
-                for (int l_iC = 0; l_iC < 4; l_iC++) {
-                    int l_iSum = 0, l_iN = 0;
-                    for (int l_iDy = 0; l_iDy < 2; l_iDy++)
-                        for (int l_iDx = 0; l_iDx < 2; l_iDx++) {
-                            const int l_iSx = std::min(l_iW - 1, l_iX * 2 + l_iDx), l_iSy = std::min(l_iH - 1, l_iY * 2 + l_iDy);
-                            l_iSum += l_vPrev[((size_t)l_iSy * l_iW + l_iSx) * 4 + l_iC];
-                            l_iN++;
-                        }
-                    l_vNext[((size_t)l_iY * l_iNw + l_iX) * 4 + l_iC] = uint8_t(l_iSum / l_iN);
-                }
-        l_vAll.insert(l_vAll.end(), l_vNext.begin(), l_vNext.end());
-        l_vPrev.swap(l_vNext);
-        l_iW = l_iNw;
-        l_iH = l_iNh;
-        l_iLevels++;
+    gltf::sImage l_oOwn;   // (no mips yet: made now)
+    if (l_oImg.m_iLevels <= 1) {
+        l_oOwn = l_oImg;
+        gltf::f_MakeMips(l_oOwn);
     }
-    return bgfx::createTexture2D((uint16_t)l_oImg.m_iWidth, (uint16_t)l_oImg.m_iHeight, l_iLevels > 1, 1, bgfx::TextureFormat::RGBA8, f_TextureFlags(l_oTex),
-                                 bgfx::copy(l_vAll.data(), (uint32_t)l_vAll.size()));
+    const gltf::sImage& l_oAll = l_oImg.m_iLevels > 1 ? l_oImg : l_oOwn;
+    return bgfx::createTexture2D((uint16_t)l_oAll.m_iWidth, (uint16_t)l_oAll.m_iHeight, l_oAll.m_iLevels > 1, 1, bgfx::TextureFormat::RGBA8, f_TextureFlags(l_oTex),
+                                 bgfx::copy(l_oAll.m_vRgba.data(), (uint32_t)l_oAll.m_vRgba.size()));
 }
 
 bgfx::TextureHandle f_SolidTexture(uint32_t l_uRgba) {

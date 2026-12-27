@@ -26,7 +26,7 @@ def blender():
     return path
 
 
-def lighten(model, kind, triangles=None, texture=1024, detail=220, face=None):
+def lighten(model, kind, triangles=None, texture=1024, detail=220, face=None, thin=False):
     """Makes the light copy beside the model and returns its path."""
     model = Path(model).resolve()
     if not model.is_file():
@@ -35,7 +35,7 @@ def lighten(model, kind, triangles=None, texture=1024, detail=220, face=None):
     target = model.with_name('%s_%d.glb' % (model.stem, triangles))
     target.unlink(missing_ok=True)
     done = subprocess.run([blender(), '-b', '--factory-startup', '-P', str(Path(__file__).with_name('lighten_blender.py')), '--',
-                           str(model), str(target), kind, str(triangles), str(texture), str(detail), *(face or [])],
+                           str(model), str(target), kind, str(triangles), str(texture), str(detail), '1' if thin else '0', *(face or [])],
                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900)
     if not target.is_file():
         sys.exit('Blender could not do it:\n' + (done.stdout + done.stderr)[-2000:])
@@ -52,10 +52,11 @@ def main():
     ap.add_argument('--kind', choices=tuple(KINDS), required=True)
     ap.add_argument('--triangles', type=int, help='default: %s' % ', '.join('%s %d' % k for k in KINDS.items()))
     ap.add_argument('--texture', type=int, default=1024, help='the textures\' size')
-    ap.add_argument('--detail', type=int, default=220, help='creature: how fine the new skin is; 420 keeps thin cloth whole')
+    ap.add_argument('--detail', type=int, default=220, help='creature: how fine the new skin is; 420 keeps thin cloth whole, 800 a skirt or a long coat')
     ap.add_argument('--face', nargs=4, metavar=('PICTURE', 'X', 'Z', 'SIZE'), help='creature: a front view to paint over the face: the picture, its middle and its width in the model')
+    ap.add_argument('--thin', action='store_true', help='creature: gives cloth that is a single sheet a thickness first (a skirt that vanishes)')
     args = ap.parse_args()
-    lighten(args.model, args.kind, args.triangles, args.texture, args.detail, args.face)
+    lighten(args.model, args.kind, args.triangles, args.texture, args.detail, args.face, args.thin)
 
 
 if __name__ == '__main__':

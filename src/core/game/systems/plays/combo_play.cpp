@@ -18,6 +18,7 @@ sComboSettings f_ComboSettings(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
     l_oS.m_iLateMs = l_oW.m_iLateMs;
     l_oS.m_iMissBack = f_MissBackPoints(l_oW, l_iWeaponLevel);
     l_oS.m_iMissWaitMs = l_oW.m_iMissWaitMs;
+    l_oS.m_iMissFail = l_oW.m_iMissFail;
     return l_oS;
 }
 
@@ -38,6 +39,7 @@ void cComboPlay::f_Start(const sComboSettings& l_oS, float l_fCharge) {
     m_iLastNear = -1;
     m_vEntered.clear();
     m_oResult = sComboResult();
+    m_oResult.m_fCharge = m_fCharge;
     m_bRunning = true;
     m_bDone = false;
 }
@@ -117,7 +119,7 @@ cComboPlay::eTap cComboPlay::f_Tap() {
         return eTap::Hit;
     }
     m_iMissesInRow++;
-    if (m_iMissesInRow >= 2) {   // two misses in a row: a fail
+    if (m_iMissesInRow >= m_oS.m_iMissFail) {   // two misses in a row (missFail): a fail
         f_Finish(true);
         return eTap::Miss;
     }

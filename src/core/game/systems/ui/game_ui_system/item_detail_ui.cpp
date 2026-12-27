@@ -1,7 +1,9 @@
 // item_detail_ui.cpp -- see player_menu_ui.h: one item's details, beside the gear and bag grids.
 #include "player_menu_ui.h"
 
+#include "battle_system.h"
 #include "battle_tuning.h"
+#include "equipment_actives.h"
 #include "equipment_system.h"
 #include "field_keys.h"
 #include "game_content.h"
@@ -11,10 +13,13 @@
 #include "item_book.h"
 #include "localization.h"
 #include "menu_rows.h"
+#include "menu_state.h"
 #include "owned_gear.h"
 #include "play_type.h"
+#include "player.h"
 #include "player_stats.h"
 #include "power_bar.h"
+#include "story_system.h"
 #include "text_keys.h"
 #include "ui_parts.h"
 #include "ui_state.h"
@@ -29,6 +34,9 @@
 #include <vector>
 
 using namespace toms::game_detail;
+
+toms::cPlayerMenuUi::cPlayerMenuUi(const sGameUiData& l_oD, const cGameUi& l_oUi, const cSystemPageUi& l_oSystem)
+    : sGameUiData(l_oD), m_oUi(l_oUi), m_oSystem(l_oSystem), m_oWeaponInfo(m_oLocale, m_oItems, m_oData.m_oUpgrade, m_oTuning.m_oMagic) {}
 
 void toms::cPlayerMenuUi::f_ItemDetail(toms::sUiPlayer& l_oP, const sItemCell& l_oC) const {
     const toms::cLocale& l_oL = m_oLocale;
@@ -146,11 +154,33 @@ void toms::cPlayerMenuUi::f_WeaponLines(toms::sUiPlayer& l_oP, const std::string
     l_oP.m_strDNote = (l_oP.m_strDNote.empty() ? std::string() : l_oP.m_strDNote + "  ·  ") + l_oL.f_Tr(toms::GEAR_TEXT::g_pszPlay) + l_strHint;
 }
 
+void toms::cPlayerMenuUi::f_WeaponInfo(toms::sUiPlayer& l_oP) const {
+    const std::string l_strId = m_oUi.f_MarkedWeapon();
+    const auto l_itDef = m_oData.m_mapEquipmentDefs.find(l_strId);
+    if (l_strId.empty() || l_itDef == m_oData.m_mapEquipmentDefs.end()) return;
+    toms::cWeaponInfo::sFrame l_oF;
+    l_oF.m_strId = l_strId;
+    l_oF.m_pDef = &l_itDef->second;
+    l_oF.m_pPlay = &m_oTuning.m_oWeaponPlay.f_Get(l_strId);
+    l_oF.m_iLevel = m_oWeaponLevels.f_Level(l_strId);
+    if (const auto l_itExp = m_oWeaponLevels.f_Exp().find(l_strId); l_itExp != m_oWeaponLevels.f_Exp().end()) l_oF.m_iExp = l_itExp->second;
+    l_oF.m_iHeroLevel = m_oPl.m_iLv;
+    l_oF.m_iGold = m_oPl.m_iGold;
+    l_oF.m_pInventory = &m_oPl.m_vInv;
+    l_oF.m_bSmith = m_oStory.f_SmithOpen();
+    l_oF.m_vMoves = m_oBattleSys.f_WeaponMoves(l_strId);
+    for (const std::string& l_strActive : l_itDef->second.m_vActives)
+        if (const auto l_itActive = m_oData.m_mapActiveDefs.find(l_strActive); l_itActive != m_oData.m_mapActiveDefs.end()) l_oF.m_vActives.push_back(&l_itActive->second);
+    m_oWeaponInfo.f_Build(l_oF, l_oP.m_oInfo);
+    l_oP.m_oInfo.m_strIcon = m_oUi.f_ItemSprite(l_strId);
+    l_oP.m_oInfo.m_iScroll = m_oMenuState.m_iWeaponInfoScroll;
+}
+
 void toms::cPlayerMenuUi::f_Buttons(toms::sUiPlayer& l_oP, const std::vector<sItemButton>& l_vBs) const {
     const toms::cLocale& l_oL = m_oLocale;
     for (const sItemButton& l_oB : l_vBs) {
         const char* l_pszKey = l_oB.m_eAction == eItemAction::Use ? toms::INVENTORY_TEXT::g_pszUse : l_oB.m_eAction == eItemAction::Equip ? toms::GEAR_TEXT::g_pszEquip
-                        : l_oB.m_eAction == eItemAction::Unequip ? toms::GEAR_TEXT::g_pszUnequip : toms::INVENTORY_TEXT::g_pszDrop;
+                        : l_oB.m_eAction == eItemAction::Info ? toms::WEAPONINFO_TEXT::g_pszButton : l_oB.m_eAction == eItemAction::Unequip ? toms::GEAR_TEXT::g_pszUnequip : toms::INVENTORY_TEXT::g_pszDrop;
         l_oP.m_vDButtons.push_back({l_oL.f_Tr(l_pszKey), l_oB.m_bEnabled});
     }
 }

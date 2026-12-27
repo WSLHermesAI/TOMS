@@ -11,6 +11,31 @@ namespace toms::next {
 
 void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
     using namespace toms;
+    if (auto l_oS = l_oC.RegisterStruct<sUiControlRow>()) {
+        l_oS.RegisterMember(toms::ui::g_pszSection, &sUiControlRow::m_strSection);
+        l_oS.RegisterMember(toms::ui::g_pszLabel, &sUiControlRow::m_strLabel);
+        l_oS.RegisterMember(toms::ui::g_pszKeys, &sUiControlRow::m_strKeys);
+        l_oS.RegisterMember(toms::ui::g_pszPad, &sUiControlRow::m_strPad);
+        l_oS.RegisterMember(toms::ui::g_pszAction, &sUiControlRow::m_bAction);
+        l_oS.RegisterMember(toms::ui::g_pszSelected, &sUiControlRow::m_bSelected);
+        l_oS.RegisterMember(toms::ui::g_pszKeysSelected, &sUiControlRow::m_bKeysSelected);
+        l_oS.RegisterMember(toms::ui::g_pszPadSelected, &sUiControlRow::m_bPadSelected);
+    }
+    l_oC.RegisterArray<std::vector<sUiControlRow>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiControls>()) {
+        l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiControls::m_bVisible);
+        l_oS.RegisterMember(toms::ui::g_pszTitle, &sUiControls::m_strTitle);
+        l_oS.RegisterMember(toms::ui::g_pszColKeys, &sUiControls::m_strColKeys);
+        l_oS.RegisterMember(toms::ui::g_pszColPad, &sUiControls::m_strColPad);
+        l_oS.RegisterMember(toms::ui::g_pszBack, &sUiControls::m_strBack);
+        l_oS.RegisterMember(toms::ui::g_pszNote, &sUiControls::m_strNote);
+        l_oS.RegisterMember(toms::ui::g_pszNews, &sUiControls::m_bNews);
+        l_oS.RegisterMember(toms::ui::g_pszRows, &sUiControls::m_vRows);
+        l_oS.RegisterMember(toms::ui::g_pszCapture, &sUiControls::m_bCapture);
+        l_oS.RegisterMember(toms::ui::g_pszCaptureTitle, &sUiControls::m_strCaptureTitle);
+        l_oS.RegisterMember(toms::ui::g_pszCaptureBody, &sUiControls::m_strCaptureBody);
+        l_oS.RegisterMember(toms::ui::g_pszCaptureCancel, &sUiControls::m_strCaptureCancel);
+    }
     if (auto l_oS = l_oC.RegisterStruct<sUiDialogue>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiDialogue::m_bVisible);
         l_oS.RegisterMember(toms::ui::g_pszSpeaker, &sUiDialogue::m_strSpeaker);
@@ -46,7 +71,31 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszEnabled, &sUiButton::m_bEnabled);
     }
     l_oC.RegisterArray<std::vector<sUiButton>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiWeaponSkill>()) {
+        l_oS.RegisterMember(toms::ui::g_pszName, &sUiWeaponSkill::m_strName);
+        l_oS.RegisterMember(toms::ui::g_pszState, &sUiWeaponSkill::m_strState);
+        l_oS.RegisterMember(toms::ui::g_pszBody, &sUiWeaponSkill::m_strBody);
+        l_oS.RegisterMember(toms::ui::g_pszOpen, &sUiWeaponSkill::m_bOpen);
+    }
+    l_oC.RegisterArray<std::vector<sUiWeaponSkill>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiWeaponInfo>()) {   // a weapon's details (weapon_info.h)
+        l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiWeaponInfo::m_bVisible);
+        l_oS.RegisterMember(toms::ui::g_pszIcon, &sUiWeaponInfo::m_strIcon);
+        l_oS.RegisterMember(toms::ui::g_pszName, &sUiWeaponInfo::m_strName);
+        l_oS.RegisterMember(toms::ui::g_pszLevel, &sUiWeaponInfo::m_strLevel);
+        l_oS.RegisterMember(toms::ui::g_pszDesc, &sUiWeaponInfo::m_strDesc);
+        l_oS.RegisterMember(toms::ui::g_pszCloseLabel, &sUiWeaponInfo::m_strClose);
+        l_oS.RegisterMember(toms::ui::g_pszStats, &sUiWeaponInfo::m_vStats);
+        l_oS.RegisterMember(toms::ui::g_pszNextTitle, &sUiWeaponInfo::m_strNextTitle);
+        l_oS.RegisterMember(toms::ui::g_pszNextNote, &sUiWeaponInfo::m_strNextNote);
+        l_oS.RegisterMember(toms::ui::g_pszNeeds, &sUiWeaponInfo::m_vNeeds);
+        l_oS.RegisterMember(toms::ui::g_pszSkillsTitle, &sUiWeaponInfo::m_strSkillsTitle);
+        l_oS.RegisterMember(toms::ui::g_pszSkills, &sUiWeaponInfo::m_vSkills);
+        l_oS.RegisterMember(toms::ui::g_pszMagicTitle, &sUiWeaponInfo::m_strMagicTitle);
+        l_oS.RegisterMember(toms::ui::g_pszMagic, &sUiWeaponInfo::m_vMagic);
+    }
     if (auto l_oS = l_oC.RegisterStruct<sUiPlayer>()) {
+        l_oS.RegisterMember(toms::ui::g_pszInfo, &sUiPlayer::m_oInfo);
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiPlayer::m_bVisible);
         l_oS.RegisterMember(toms::ui::g_pszTab, &sUiPlayer::m_iTab);
         l_oS.RegisterMember(toms::ui::g_pszTabs, &sUiPlayer::m_vTabs);
@@ -280,6 +329,7 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszNoLabel, &sUiMain::m_strNoLabel);
         l_oS.RegisterMember(toms::ui::g_pszTallyGaveUp, &sUiMain::m_bTallyGaveUp);
         l_oS.RegisterMember(toms::ui::g_pszTownHas, &sUiMain::m_bTownHas);
+        l_oS.RegisterMember(toms::ui::g_pszTownLocked, &sUiMain::m_bTownLocked);
         l_oS.RegisterMember(toms::ui::g_pszTownOn, &sUiMain::m_bTown);
         l_oS.RegisterMember(toms::ui::g_pszTownNearer, &sUiMain::m_bTownNearer);
         l_oS.RegisterMember(toms::ui::g_pszTownFarther, &sUiMain::m_bTownFarther);

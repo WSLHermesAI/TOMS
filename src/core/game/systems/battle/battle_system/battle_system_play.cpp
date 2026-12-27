@@ -282,6 +282,14 @@ void toms::cBattleSystem::f_BowGather(int l_iDtMs) {
 void toms::cBattleSystem::f_HitSpray(const toms::cTouchPlay::sHit& l_oH, toms::sHeroBlow& l_oB) {
     const nlohmann::json l_jF = f_FeelFx();
     const int l_iCombo = std::max(1, m_oCs.m_iComboCount);
+    const std::string& l_strSlash = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strSlash;
+    if (m_oCs.m_oCombo.f_Running() || m_oCs.m_oCombo.f_Done()) {   // the bar's cut (f_TrackCut)
+        l_oB.m_strSlash = l_strSlash;
+        l_oB.m_fSlashScale = 1.0f + 0.05f * (float)std::min(l_iCombo, 8);
+        l_oB.m_fSlashDeg = l_oH.m_fAngle;
+        m_oAudio.f_Play(l_jF.value(toms::field::g_pszSwordSound, std::string(toms::key::g_pszSfxSwordSlash)), 1.1f + 0.05f * (float)std::min(l_iCombo, 8));
+        return;
+    }
     const bool l_bStaff = m_oCs.m_oTouch.f_Type() == toms::ePlayType::eSEQUENCE_CLICK;
     const int l_iTiers = std::max(1, l_jF.value(toms::field::g_pszSprayTiers, 5));
     const int l_iTier = std::clamp(1 + (l_iCombo - 1) / std::max(1, l_jF.value(toms::field::g_pszSprayComboStep, 2)) + (l_bStaff ? 1 : 0), 1, l_iTiers);
@@ -406,16 +414,18 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     // share grows along the chain (docs/gameplay/20 §3): the k-th spell's is k^ramp of the whole, so the first are weak and
     // the last strong, and the play's total stays the same.
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iT];
-    const int l_iPoints = std::max(1, m_oCs.m_oTouch.f_Points());
+    const bool l_bTrack = m_oCs.m_oCombo.f_Running() || m_oCs.m_oCombo.f_Done();   // a point of the bar (f_TrackCut)
+    const toms::ePlayType l_eType = l_bTrack ? toms::ePlayType::eTRACK : m_oCs.m_oTouch.f_Type();
+    const int l_iPoints = std::max(1, l_bTrack ? (int)m_oCs.m_oCombo.f_PointsHit().size() : m_oCs.m_oTouch.f_Points());
     float l_fShare = 1.0f / (float)l_iPoints;
-    if (m_oCs.m_oTouch.f_Type() == toms::ePlayType::eSEQUENCE_CLICK) {
+    if (l_eType == toms::ePlayType::eSEQUENCE_CLICK) {
         const float l_fRamp = std::max(0.0f, f_FeelFx().value(toms::field::g_pszWand, nlohmann::json::object()).value(toms::field::g_pszDamageRamp, 1.6f));
         float l_fSum = 0.0f;
         for (int l_iK = 1; l_iK <= l_iPoints; l_iK++) l_fSum += std::pow((float)l_iK, l_fRamp);
         l_fShare = std::pow((float)std::clamp(l_oH.m_iOrder + 1, 1, l_iPoints), l_fRamp) / std::max(l_fSum, 1e-6f);
     }
     float l_fCueX = 1.0f;   // a harder command hits harder (weapon_play.json cueDamage)
-    if (toms::f_IsSwipePlay(m_oCs.m_oTouch.f_Type()) && l_oH.m_iOrder >= 0 && l_oH.m_iOrder < m_oCs.m_oTouch.f_Points())
+    if (toms::f_IsSwipePlay(l_eType) && l_oH.m_iOrder >= 0 && l_oH.m_iOrder < m_oCs.m_oTouch.f_Points())
         l_fCueX = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_CueDamage(m_oCs.m_oTouch.f_CueKind(l_oH.m_iOrder));
     int l_iDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * 0.5f * l_fShare * l_fCueX * (l_oH.m_bPerfect ? 1.3f : 1.0f) * l_oF.m_fStaggerDamage);
     l_iDmg = f_MetalCap(l_iT, std::max(1, l_iDmg), false);   // a metal body: 0 or 1
@@ -426,7 +436,7 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     l_oB.m_iDamage = l_iDmg;
     l_oB.m_strStyle = l_oH.m_bPerfect ? toms::pop_style::g_pszGreat : toms::pop_style::g_pszHit;
     if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx()) {
-        if (m_oCs.m_oTouch.f_Type() == toms::ePlayType::eSEQUENCE_CLICK) f_PlayBattleFxAt(l_pFx->m_strRelease, l_oH.m_fX, l_oH.m_fY, true);   // the spell leaves the circle
+        if (l_eType == toms::ePlayType::eSEQUENCE_CLICK) f_PlayBattleFxAt(l_pFx->m_strRelease, l_oH.m_fX, l_oH.m_fY, true);   // the spell leaves the circle
         const toms::sComboTier* l_pHitTier = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_ComboTierAt(m_oCs.m_iComboCount + 1);
         l_oB.m_strFx = l_pHitTier && !l_pHitTier->m_strFx.empty() ? l_pHitTier->m_strFx : l_pFx->m_strHit;
     }
@@ -442,6 +452,25 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     f_ComboWord();
     f_StartBlow(l_oB, f_ContactMs());
     f_DamageFoe(l_iT, l_iDmg);
+}
+
+// The track with "tapHits" (docs/gameplay/47): a point matched cuts at once, as a swipe does; the bar's end deals the rest.
+// True: the monster fell to it and the attack is over.
+bool toms::cBattleSystem::f_TrackCut() {
+    if (!m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_bTapHits || m_oCs.m_bUltimate) return false;
+    toms::cTouchPlay::sHit l_oH;
+    l_oH.m_bOk = true;
+    l_oH.m_iOrder = m_oCs.m_oCombo.f_Hits() - 1;
+    l_oH.m_fAngle = (l_oH.m_iOrder % 2 == 0 ? -38.0f : 34.0f) + 9.0f * (float)l_oH.m_iOrder;   // down, up, down ...
+    f_PlayHit(l_oH);
+    if (!m_oCs.m_bActive) return true;
+    if (!m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget].f_Down() || m_oCs.m_oCombo.f_Done()) return false;
+    toms::sComboResult l_oR;   // fallen before the last point: what was matched is the attack
+    l_oR.m_iHits = m_oCs.m_oCombo.f_Hits();
+    l_oR.m_iPoints = (int)m_oCs.m_oCombo.f_PointsHit().size();
+    l_oR.m_fCharge = m_oCs.m_oCombo.f_Result().m_fCharge;
+    f_ResolveCombo(&l_oR);
+    return true;
 }
 
 void toms::cBattleSystem::f_StopOwnAttack() {

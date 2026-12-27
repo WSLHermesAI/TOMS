@@ -40,12 +40,15 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/dungeon/maze_maker.cpp ${L_GAME}/systems/dungeon/maze_maker/maze_grid.cpp   # random mazes (docs/gameplay/38)
     ${L_GAME}/systems/dungeon/wall_outline.cpp ${L_GAME}/systems/dungeon/maze_lab.cpp ${L_GAME}/systems/dungeon/maze_filler.cpp ${L_GAME}/systems/dungeon/maze_filler/maze_places.cpp ${L_GAME}/systems/dungeon/dungeon_run.cpp   # their smooth walls, their debug rows
     ${L_GAME}/systems/ui/map_icons.cpp ${L_GAME}/systems/floor/walk_camera.cpp ${L_GAME}/systems/floor/door_gate.cpp   # the map's little pictures, the walking camera's levels (docs/gameplay/45)
+    ${L_GAME}/systems/ui/controls.cpp ${L_GAME}/systems/ui/controls_screen.cpp   # which key does what, and its settings (docs/gameplay/46)
+    ${L_GAME}/systems/ui/weapon_info.cpp   # a weapon's details, the player menu's Info button (docs/gameplay/30 §1c)
     ${L_GAME}/systems/ui/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
     ${L_GAME}/systems/hero/item_said.cpp ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
     ${L_GAME}/systems/actors/actor_book.cpp ${L_GAME}/systems/actors/actor_models.cpp ${L_GAME}/systems/actors/actor3d.cpp ${L_GAME}/systems/actors/actor_cast.cpp ${L_GAME}/systems/actors/fx_place.cpp   # the 3D fighters: model, clips, weapon, arrow (docs/engine/29 §4)
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
     ${L_GAME}/systems/battle/magic_book.cpp   # the magic: elements, spells, MP, resistances, its own object (docs/gameplay/33)
     ${L_GAME}/systems/battle/battle_commands.cpp   # the command menu: whose turn, its pages (docs/gameplay/41)
+    ${L_GAME}/systems/battle/foe_closeup.cpp   # the camera close on one monster (docs/gameplay/41 §5b)
     ${L_GAME}/systems/battle/battle_shots.cpp   # the camera behind the hero while he shoots (docs/gameplay/41 §5)
     ${L_GAME}/systems/battle/battle_system/battle_system_shots.cpp
     ${L_GAME}/systems/battle/hero_approach.cpp   # a close weapon jumps to its monster (docs/gameplay/41 §4)
@@ -87,6 +90,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system/battle_system_moment.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_rig.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_play.cpp
+    ${L_GAME}/systems/battle/battle_system/battle_system_finger.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_skills.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_magic.cpp   # the magic in a battle: the spellbook, spells, poison (docs/gameplay/33)
     ${L_GAME}/systems/battle/battle_system/battle_system_commands.cpp   # the command menu in the fight (docs/gameplay/41)
@@ -128,6 +132,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/plays/touch_play.cpp    # each weapon's own play, a move's, a special guard's (docs/gameplay/15 §3.3, 16)
     ${L_GAME}/systems/plays/cue_track.cpp     # the reusable blocks of docs/gameplay/16 §2: cues, drawn shapes, skills
     ${L_GAME}/systems/plays/gesture.cpp
+    ${L_GAME}/systems/plays/key_finger.cpp    # the plays by keys or a gamepad (docs/gameplay/46 §3)
     ${L_GAME}/systems/battle/special_moves.cpp
     ${L_GAME}/systems/floor/mini_game.cpp     # reward events, data/minigames.json (docs/gameplay/07 phase 6)
     ${L_GAME}/systems/hero/card_collection.cpp   # monster cards (docs/gameplay/07 §3)
@@ -180,12 +185,13 @@ set_target_properties(toms_physics PROPERTIES FOLDER "toms")
 # ---- toms_game_host: GameSession, shared by the SDL game and the Qt editor ----
 add_library(toms_game_host STATIC src/game_session.h
             src/game_session/session_start.cpp src/game_session/session_downloads.cpp src/game_session/session_frame.cpp
-            src/game_session/session_keys.cpp src/game_session/session_pointer.cpp src/game_session/session_render.cpp
+            src/game_session/session_keys.cpp src/game_session/session_controls.cpp src/game_session/session_pointer.cpp src/game_session/session_render.cpp
             src/game_ui.h src/game_ui.cpp src/game_ui/ui_model.h src/game_ui/ui_model_battle.cpp src/game_ui/ui_model_menus.cpp
             src/title_scene.h src/title_scene.cpp
             src/battle_stage.h src/battle_stage.cpp src/battle_stage/stage_scenery.cpp src/floor_mesh.h src/floor_mesh.cpp
             src/floor_glb.h src/floor_glb.cpp src/floor_relief.h src/floor_relief.cpp
-            src/ground_mesh.h src/ground_mesh.cpp src/grass_field.h src/grass_field.cpp)
+            src/ground_mesh.h src/ground_mesh.cpp src/grass_field.h src/grass_field.cpp
+            src/tree_field.h src/tree_field.cpp)
 toms_target_defaults(toms_game_host)
 target_include_directories(toms_game_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(toms_game_host PUBLIC toms_core toms_bgfx)
@@ -203,7 +209,7 @@ set_target_properties(toms_game_host PROPERTIES FOLDER "toms")
 
 set(_toms_game_sources src/main_sdl.cpp
     src/main_sdl/launch_args.h src/main_sdl/launch_args.cpp src/main_sdl/app.h src/main_sdl/app_start.cpp
-    src/main_sdl/app_frame.cpp src/main_sdl/app_input.cpp src/main_sdl/app_run_options.cpp
+    src/main_sdl/app_frame.cpp src/main_sdl/app_input.cpp src/main_sdl/app_gamepad.cpp src/main_sdl/app_run_options.cpp
     src/leak_check.h src/leak_check.cpp       # Windows Debug: memory still allocated at exit (docs/engine/15_LEAK_CHECK.md)
     src/crash_report.h src/crash_report.cpp)  # Windows: a crash's call stack into the log (elsewhere both are empty)
 

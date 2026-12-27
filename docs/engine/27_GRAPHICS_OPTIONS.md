@@ -26,7 +26,7 @@ choice and saves it at once (`settings.json` `"graphics"`). The choices go round
 | Distant haze (`haze`) | On, Off | On | On | The haze of a stage with a `"haze"` (the 3D town). |
 | Contact shading (`contactShade`) | On, Off | On; **Off** on the web | **Off** | Soft shade where things meet, only where the stage's `"finish"` has `contactShade` (the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.8). Needs film light. |
 | Sun shadows (`sunShadows`) | Sharp, Simple | Sharp; **Simple** on the web | **Simple** | Sharp: 3 shadow pictures, near to far, where the stage has `"shadowAreas": 3` (the 3D town). Simple: one. No effect on the web and phones, which have no shadow maps. |
-| Grass (`grass`) | Thick, Thin, Few, None | Thick; **Thin** on the web | **Few** | How much of a stage's meadow is drawn (its prop `"terrain"` `"meadow"`: the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.9). |
+| Grass (`grass`) | Thick, Thin, Few, None | Thick; **Thin** on the web | **Few** | How much of a stage's meadow is drawn (its prop `"terrain"` `"meadow"`: the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.9), and how thick its woods are (§9.10). |
 | Text size (`textSize`) | Normal, Large, Extra large (x1, x1.15, x1.3) | Normal; **Large** when the screen's short side is under 768 | **Extra large** | The size of the text on every game screen (2026-12-26, [gameplay/12](../gameplay/12_UI_LAYOUT.md) §4.3). The 3D views do not change. |
 
 These sit beside the older rows. "3D battle: full / light / off" (light: no shadows and no point lights) still applies on

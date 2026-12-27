@@ -30,6 +30,7 @@ struct sFpPadLook {
 struct sFpPadScreen {
     float m_fWidth = 0.0f, m_fHeight = 0.0f;
     bool m_bPhone = false;
+    bool m_bTurns = true;   // first person: the two turns too
 };
 
 // One button: its square; a step (dx, dy) or a turn (-1 left, +1 right); its keymap action (toms::walk_action)

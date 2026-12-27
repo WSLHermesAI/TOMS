@@ -271,6 +271,7 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         l_oP.m_mat4Place = l_mat4M;
         l_oP.m_bCastShadows = l_jP.value(toms::field::g_pszCastShadows, true);
         l_oP.m_fEyeClear = l_jP.value(toms::field::g_pszEyeClear, 0.0f);
+        l_oP.m_fSpin = glm::radians(l_jP.value(toms::field::g_pszSpin, 0.0f));
         l_oL.m_vProps.push_back(std::move(l_oP));
     }
     // the fighters' sprites (docs/gameplay/21 §4.3): their own light, x 1 / exposure ("glow")
@@ -281,6 +282,8 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         l_oL.m_v3BoundsMin = f_Vec3(l_jB[0], l_oL.m_v3BoundsMin);
         l_oL.m_v3BoundsMax = f_Vec3(l_jB[1], l_oL.m_v3BoundsMax);
     }
+    for (auto& l_pairModel : l_oL.m_mapModels)
+        for (gltf::sImage& l_oImg : l_pairModel.second->m_oModel.m_vImages) gltf::f_MakeMips(l_oImg);   // here, not in the frame that uploads them
     l_oL.m_dCpuMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oStart).count();
     return l_spL;
 }
@@ -357,12 +360,16 @@ bool cBattleStage::f_Upload(sLoaded& l_oL, std::string& l_strError) {
     m_spGround.reset();
     m_spShadow.reset();
     m_mapModels = std::move(l_oL.m_mapModels);
-    for (auto& l_pairModel : m_mapModels) l_pairModel.second->m_spGpu = m_oRenderer.f_Upload(l_pairModel.second->m_oModel);
+    for (auto& l_pairModel : m_mapModels) {
+        l_pairModel.second->m_spGpu = m_oRenderer.f_Upload(l_pairModel.second->m_oModel);
+        for (gltf::sImage& l_oImg : l_pairModel.second->m_oModel.m_vImages) std::vector<uint8_t>().swap(l_oImg.m_vRgba);   // the graphics card has it: a town's are hundreds of MB
+    }
     m_spGround = l_oL.m_spGround;
     m_spShadow = l_oL.m_spShadow;
     m_vProps = std::move(l_oL.m_vProps);
     m_vFlows = std::move(l_oL.m_vFlows);
     m_spMeadow = l_oL.m_spMeadow;
+    m_spWoods = l_oL.m_spWoods;
     m_fFlowTime = 0.0f;
     m_fSpriteGlow = l_oL.m_fSpriteGlow;
     m_oLook = l_oL.m_oLook;
@@ -402,9 +409,16 @@ static constexpr float g_fFigureGlow = 0.45f;   // a 3D figure's own light, a sh
 static constexpr float g_fFigureEmissive = 0.8f;   // a model's glowing part of strength 1, on the screen before the film curve
 static constexpr float g_fNear = 0.1f, g_fFar = 400.0f;   // the camera's depth range (f_Draw, f_ViewProj)
 
+// The camera's picture, its middle moved by the lens shift (a split screen)
+static glm::mat4 f_Lens(const cBattleStage::sCamera& l_oCam, float l_fFovYDeg, float l_fAspect) {
+    const glm::mat4 l_mat4P = cGltfRenderer::f_Projection(l_fFovYDeg, l_fAspect, g_fNear, g_fFar);
+    if (l_oCam.m_v2LensShift == glm::vec2(0.0f)) return l_mat4P;
+    return glm::translate(glm::mat4(1.0f), glm::vec3(l_oCam.m_v2LensShift, 0.0f)) * l_mat4P;
+}
+
 glm::mat4 cBattleStage::f_ViewProj(const sCamera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg) {
     const float l_fAspect = float(std::max(1u, l_uWidth)) / float(std::max(1u, l_uHeight));
-    return cGltfRenderer::f_Projection(std::min(170.0f, l_oCam.m_fFovYDeg + l_fMoreFovDeg), l_fAspect, g_fNear, g_fFar) *
+    return f_Lens(l_oCam, std::min(170.0f, l_oCam.m_fFovYDeg + l_fMoreFovDeg), l_fAspect) *
            glm::lookAt(l_oCam.m_v3Eye, l_oCam.m_v3Look, glm::vec3(0, 1, 0));
 }
 
@@ -459,7 +473,7 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     const float l_fAspect = float(l_uWidth) / float(l_uHeight);
     l_oF.m_v3Eye = l_oCam.m_v3Eye;
     l_oF.m_mat4View = glm::lookAt(l_oCam.m_v3Eye, l_oCam.m_v3Look, glm::vec3(0, 1, 0));
-    l_oF.m_mat4Proj = cGltfRenderer::f_Projection(l_oCam.m_fFovYDeg, l_fAspect, g_fNear, g_fFar);
+    l_oF.m_mat4Proj = f_Lens(l_oCam, l_oCam.m_fFovYDeg, l_fAspect);
     l_oF.m_v3BoundsMin = m_v3BoundsMin;
     l_oF.m_v3BoundsMax = m_v3BoundsMax;
     l_oF.m_fExposure *= 1.0f - 0.82f * glm::clamp(l_oCam.m_fDim, 0.0f, 1.0f);
@@ -541,12 +555,13 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     for (sProp& l_oP : m_vProps) {
         f_ClearOfEye(l_oP);
         if (l_oP.m_fEyeClear > 0.0f && glm::length(glm::vec2(l_oP.m_mat4Place[3].x - m_v3Eye.x, l_oP.m_mat4Place[3].z - m_v3Eye.z)) < l_oP.m_fEyeClear) continue;
-        const glm::mat4 l_mat4Place = l_oP.m_bAfloat ? glm::translate(l_oP.m_mat4Place, glm::vec3(0.0f, 0.05f * std::sin(m_fFlowTime * 1.7f), 0.0f)) : l_oP.m_mat4Place;
+        glm::mat4 l_mat4Place = l_oP.m_bAfloat ? glm::translate(l_oP.m_mat4Place, glm::vec3(0.0f, 0.05f * std::sin(m_fFlowTime * 1.7f), 0.0f)) : l_oP.m_mat4Place;
+        if (l_oP.m_fSpin != 0.0f) l_mat4Place = glm::rotate(l_mat4Place, l_oP.m_fSpin * m_fFlowTime, glm::vec3(0, 0, 1));
         m_oRenderer.f_SetNoFog(l_oP.m_bNoFog);
         m_oRenderer.f_Draw(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_mat4Place, l_oP.m_bCastShadows && !l_oP.m_bNoFog);
     }
     m_oRenderer.f_SetNoFog(false);
-    if (m_spMeadow) f_DrawMeadow(l_oF.m_mat4Proj * l_oF.m_mat4View, l_oCam.m_fGrass);
+    f_DrawMeadow(l_oF.m_mat4Proj * l_oF.m_mat4View, l_oCam.m_fGrass);
     if (l_oF.m_v4SeeThrough.w > 0.0f)   // the walls in front of the hero, half there, over him (docs/gameplay/29)
         for (const sProp& l_oP : m_vProps) if (!l_oP.m_bNoFog)
             m_oRenderer.f_DrawSeeThrough(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);

@@ -35,6 +35,8 @@ class cActor3D;
 class cActorCast;
 namespace fx { class cEffectInstance; }
 class cAttackMoment;
+class cControlsScreen;
+class cControls;
 class cBattleNode;
 class cBattleCommands;
 class cBattleSystem;
@@ -46,6 +48,9 @@ class cFileGate;
 class cFloorRules;
 class cFloorTable;
 class cFpPad;
+struct sUiControls;
+struct sKeyFingerFrame;
+class cKeyFinger;
 class cGameArt;
 class cGameUi;
 class cGameplayDebug;

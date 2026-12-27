@@ -32,6 +32,7 @@ struct sComboSettings {
     int m_iLateMs = 0;              // a tap this long after passing a point still hits it
     int m_iMissBack = -1;           // points a miss takes back; -1: to the start
     int m_iMissWaitMs = 0;
+    int m_iMissFail = 2;            // this many misses in a row: a fail
 };
 // The settings of a weapon at a level.
 sComboSettings f_ComboSettings(const sWeaponPlay& l_oW, int l_iWeaponLevel);
@@ -39,7 +40,7 @@ sComboSettings f_ComboSettings(const sWeaponPlay& l_oW, int l_iWeaponLevel);
 struct sComboResult {
     int m_iHits = 0, m_iPoints = 0;
     float m_fCharge = 0;            // 0 .. 1
-    bool m_bFailed = false;         // two misses in a row (a plain attack)
+    bool m_bFailed = false;         // too many misses in a row (missFail, 2; a plain attack)
     int m_iPerfects = -1;           // a touch play's perfect answers (touch_play.h); -1: not counted (the track)
     float m_fShotMul = -1.0f;       // the long bow: its shot's damage x from the rings, DEX and STR (-1: not judged so)
     float m_fCueMul = 1.0f;         // the commands cut: their kinds' worth on average (weapon_play.json cueDamage; the memory blade)

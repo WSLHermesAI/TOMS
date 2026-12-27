@@ -108,6 +108,7 @@ void toms::cBattleUi::f_Foes(toms::sUiBattle& l_oB) const {
         l_oUf.m_bAnim = !(l_bFoeTried && !m_oBView.m_vFoeRigs[l_nI].m_upView);
         l_oUf.m_fHpPct = f_Pct((float)m_oBattleSys.f_FoeHpShown((int)l_nI), (float)l_oF.m_oEnemy.m_iHp);
         l_oUf.m_strName = l_oF.m_oEnemy.m_strName;
+        l_oUf.m_bAway = m_oBattleSys.f_CloseupFoe() >= 0 && m_oBattleSys.f_CloseupFoe() != (int)l_nI;
         l_oUf.m_strHpLine = "HP " + std::to_string(m_oBattleSys.f_FoeHpShown((int)l_nI));
         l_oUf.m_strHpText = l_oUf.m_strName + " " + l_oUf.m_strHpLine;
         l_oUf.m_bTarget = m_oCs.m_bActive && m_oCs.m_vFoes.size() > 1 && (int)l_nI == m_oCs.m_iTarget && !l_oF.f_Down();

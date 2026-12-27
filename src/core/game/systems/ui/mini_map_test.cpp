@@ -2,6 +2,7 @@
 // floor, no game, no renderer (f_Build gives the squares). Exits 0 on success.
 #include "mini_map.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -25,7 +26,7 @@ int main() {
     int l_iHeard = -1, l_iCalls = 0;
     l_oMap.f_SetOnRangeChanged([&](int l_iR) { l_iHeard = l_iR; l_iCalls++; });
     const std::vector<toms::cMiniMap::sButton> l_vB = l_oMap.f_Buttons();
-    CHECK(l_vB.size() == 3 && l_vB[0].m_iStep == 0 && l_vB[1].m_iStep == -1 && l_vB[2].m_iStep == 1, "an on / off, a - and a +");
+    CHECK(l_vB.size() == 4 && l_vB[0].m_iStep == 0 && l_vB[1].m_iStep == -1 && l_vB[2].m_iStep == 1 && l_vB[3].m_iStep == toms::cMiniMap::m_iStepSplit, "an on / off, a -, a + and the split");
     CHECK(l_oMap.f_Press(l_vB[2].m_fX + 2.0f, l_vB[2].m_fY + 2.0f) && l_oMap.f_Range() == 4 && l_iHeard == 4 && l_iCalls == 1, "+ makes it 4");
     for (int l_iI = 0; l_iI < 20; l_iI++) l_oMap.f_Press(l_vB[1].m_fX + 2.0f, l_vB[1].m_fY + 2.0f);
     CHECK(l_oMap.f_Range() == toms::cMiniMap::m_iRangeMin, "- stops at 1");
@@ -53,12 +54,14 @@ int main() {
     l_oMap.f_SetRange(3);
     std::vector<sQuad> l_vQ;
     l_oMap.f_Build(l_oF, l_vQ);
+    const size_t l_nCleared = l_vQ.size();
     CHECK(l_oMap.f_Marks() == 2, "two things seen (the seen monster, the runner): got " + std::to_string(l_oMap.f_Marks()));
     CHECK(!l_vQ.empty(), "something to draw");
     CHECK(l_oMap.f_UnseenMarks() == 1 && l_oMap.f_StairMarks() == 0, "the item still in the fog: there, but not counted as seen");
-    l_oF.m_bShowUnseen = false;   // (a maze)
+    l_oF.m_bShowUnseen = false;   // (not cleared yet, or a maze)
     l_oMap.f_Build(l_oF, l_vQ);
     CHECK(l_oMap.f_Marks() == 2 && l_oMap.f_UnseenMarks() == 0, "a floor that keeps its secrets: only what is seen");
+    CHECK(l_vQ.size() < l_nCleared, "... its ground too");
     l_oF.m_bShowUnseen = true;
     // the stairs (docs/gameplay/45): on the map, or at its edge when they lie out of its range; a way with no tile is none
     toms::sStairLink l_oUp, l_oDown, l_oNone;
@@ -110,6 +113,42 @@ int main() {
     CHECK(l_oMap.f_Buttons().size() == 1 && l_oMap.f_Buttons()[0].m_fX == l_oTg.m_fX && l_oMap.f_Buttons()[0].m_fY == l_oTg.m_fY, "off: the button in the same place, no - or +");
     CHECK(!l_oMap.f_Press(60.0f, 150.0f) && l_iToggles == 1, "off: a press where the map was goes to the floor");
     CHECK(l_oMap.f_Press(l_oTg.m_fX + 2.0f, l_oTg.m_fY + 2.0f) && l_oMap.f_On() && l_iToggles == 2 && l_bHeardOn, "pressed again: on");
+
+    // split: half the screen its own, the other half the game's; a tap on a tile told, whatever the screen and the map's turn
+    toms::cMiniMap l_oSplit;
+    l_oSplit.f_LoadLook({{"radius", 5}, {"splitRadius", 6}});   // name-ok
+    int l_iSaved = 0;
+    glm::ivec2 l_v2Tile(-9);
+    l_oSplit.f_SetOnToggled([&](bool) { l_iSaved++; });
+    l_oSplit.f_SetOnTile([&](int l_iX, int l_iY) { l_v2Tile = {l_iX, l_iY}; });
+    for (const glm::vec2 l_v2Scr : {glm::vec2(1365, 768), glm::vec2(1024, 768), glm::vec2(768, 1366)}) {
+        l_oSplit.f_SetScreen(l_v2Scr.x, l_v2Scr.y);
+        l_oSplit.f_SetSplit(false);
+        const toms::cMiniMap::sButton l_oOpen = l_oSplit.f_Buttons().back();
+        const int l_iWas = l_iSaved;
+        CHECK(l_oSplit.f_Press(l_oOpen.m_fX + 4.0f, l_oOpen.m_fY + 4.0f) && l_oSplit.f_Split() && l_iSaved == l_iWas + 1, "its button splits the screen, kept");
+        const glm::vec4 l_v4G = l_oSplit.f_GameArea();
+        CHECK(l_v2Scr.x > l_v2Scr.y ? l_v4G.x == l_v2Scr.x * 0.5f && l_oSplit.f_LensShift().x == 0.5f : l_v4G.y == l_v2Scr.y * 0.5f && l_oSplit.f_LensShift().y == -0.5f, "the game's half");
+        CHECK(!l_oSplit.f_Press(l_v2Scr.x - 5.0f, l_v2Scr.y - 5.0f), "a press in the game's half is the game's");
+        for (float l_fYaw : {0.0f, 45.0f}) {
+            l_oF.m_fYaw = l_fYaw;
+            l_oSplit.f_Build(l_oF, l_vQ);
+            float l_fRight = 0.0f, l_fDown = 0.0f;
+            for (const sQuad& l_oQ : l_vQ) { l_fRight = std::max(l_fRight, l_oQ.m_arrRect[0] + l_oQ.m_arrRect[2]); l_fDown = std::max(l_fDown, l_oQ.m_arrRect[1] + l_oQ.m_arrRect[3]); }
+            CHECK(l_v4G.x > 0.0f ? l_fRight <= l_v4G.x : l_fDown <= l_v4G.y, "nothing of the map over the game's half");
+        }
+        l_oF.m_fYaw = 0.0f;
+        l_oSplit.f_Build(l_oF, l_vQ);
+        // the hero's tile is in the middle of the map; three tiles right of it
+        const float l_fMidX = l_v4G.x > 0.0f ? l_v4G.x * 0.5f : l_v2Scr.x * 0.5f, l_fTop = l_oSplit.f_Look().m_fSplitTop, l_fFoot = l_oSplit.f_Buttons()[0].m_fY - 9.0f;
+        const float l_fCell = std::min(2.0f * (l_fMidX - 16.0f), l_fFoot - l_fTop) / 13.0f;
+        l_oSplit.f_Press(l_fMidX + 3.0f * l_fCell, (l_fTop + l_fFoot) * 0.5f);
+        CHECK(l_v2Tile == glm::ivec2(l_oF.m_iHeroX + 3, l_oF.m_iHeroY), "a tile tapped: three right of him, got " + std::to_string(l_v2Tile.x) + ", " + std::to_string(l_v2Tile.y));
+    }
+    CHECK(l_oSplit.f_SavedJson().value("split", false), "the split is saved");   // name-ok
+    CHECK(l_oSplit.f_Range() == 6 && l_oSplit.f_Press(l_oSplit.f_Buttons()[2].m_fX + 4.0f, l_oSplit.f_Buttons()[2].m_fY + 4.0f) && l_oSplit.f_Range() == 7, "its own range");
+    l_oSplit.f_ToggleSplit();
+    CHECK(!l_oSplit.f_Split() && l_oSplit.f_Range() == 5, "back: the small map, its range as it was");
 
     std::printf(g_iFail ? "mini_map_test: %d failed\n" : "mini_map_test: ok\n", g_iFail);
     return g_iFail ? 1 : 0;

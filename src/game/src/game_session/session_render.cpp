@@ -46,6 +46,7 @@ cBattleStage::sCamera f_WalkCamera(cGame& l_oG, const cGame::sWalk3DCamera& l_oW
     l_oCam.m_fFovYDeg = l_oWc.m_fFovYDeg;
     l_oCam.m_v4SeeThrough = l_oWc.m_v4SeeThrough;   // the walls hiding the first-person hero (docs/gameplay/29)
     l_oCam.m_fSeeThroughAlpha = l_oWc.m_fSeeThroughAlpha;
+    l_oCam.m_v2LensShift = l_oWc.m_v2LensShift;
     l_oCam.m_bLight = l_oG.f_Battle3DLight();   // Settings > 3D battle: light: no point lights here either
     f_ApplyGfx(l_oG, l_uDeviceW, l_uDeviceH, l_oCam);
     const toms::gfx::sResolved l_oGfx = l_oG.f_Gfx();
@@ -159,6 +160,7 @@ void cGameSession::f_BuildDebugWindows(int l_iDtMs, const sInputState& l_oIn, ui
     l_oG.f_SetStylingSpikeVisible(false);
     if (m_bShowStylingSpike) l_oG.f_DrawStylingSpike();
     if (l_oG.f_PerfShown()) m_oPerfWindow.f_Draw(toms::perf::cProfiler::f_Get());   // F4 (perf_window.h)
+    f_DrawPadPointer();
 }
 
 // The battle's 3D stage (battle_stage.h, docs/gameplay/21), in the scene's views; the game stands its 2D fighters on it.

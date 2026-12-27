@@ -113,6 +113,10 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
             l_oT.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
         if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGraphicsSection);
     }
+    if (m_oTitle.f_ControlsRow()) {   // the last: Controls, its own screen (docs/gameplay/46)
+        l_oT.m_vRows.push_back({l_oL.f_Tr(toms::CONTROLS_TEXT::g_pszTitle), "", m_oTitle.f_SettingsSelection() == m_oTitle.f_SettingsRowCount() - 1, true});
+        l_oT.m_vRows.back().m_strSection = l_oL.f_Tr(toms::CONTROLS_TEXT::g_pszDesc);
+    }
     l_oT.m_bShowBack = true;
     l_oT.m_strHint = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszHint);
     if (m_oTitle.f_QualityConfirmOpen()) {   // "Change the download to: Small?" -- the game restarts

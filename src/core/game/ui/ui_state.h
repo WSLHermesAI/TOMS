@@ -119,6 +119,7 @@ struct sUiFoe {                         // one monster of the battle (docs/gamep
     std::string m_strName, m_strHpLine;         // "Slime" / "HP 24" (two or three: two lines, the slots are narrow)
     bool m_bTarget = false;               // the player's attacks go to it (shown only with two or more)
     bool m_bDown = false;
+    bool m_bAway = false;                 // the camera is close on another one: its name plate is hidden
     // its next move (docs/gameplay/13 §6.1): the words and the time left, and how far its wind-up is
     std::string m_strIntent;
     std::string m_strIntentKind;           // strike, heavy, jabs, spell, guard; stagger / broken while stunned
@@ -174,7 +175,7 @@ struct sUiBattle {
     std::vector<sUiRow> m_vCmdMain;
     bool m_bCmdList = false;
     bool m_bCmdTarget = false;           // a monster is being picked: an arrow over the marked one's head
-    std::string m_strCmdTitle, m_strCmdHint, m_strCmdBack;
+    std::string m_strCmdTitle, m_strCmdHint, m_strCmdBack, m_strCmdConfirm;
     std::vector<sUiRow> m_vCmdRows;
     std::vector<sUiPopup> m_vPopups;
     std::string m_strTouchKind;            // the weapon's own play: bow, slice, circles ("" = the track; docs/gameplay/15 §3.3)
@@ -245,7 +246,22 @@ struct sUiButton {
     bool m_bEnabled = true;
 };
 
+struct sUiWeaponSkill { std::string m_strName, m_strState, m_strBody; bool m_bOpen = true; };   // a move or an ability of the weapon
+struct sUiWeaponInfo {                  // a weapon's details, over the menu (weapon_info.h, docs/gameplay/30 §1c)
+    bool m_bVisible = false;
+    std::string m_strIcon, m_strName, m_strLevel, m_strDesc, m_strClose;
+    std::vector<sUiLine> m_vStats;
+    std::string m_strNextTitle, m_strNextNote;
+    std::vector<sUiLine> m_vNeeds;        // tone 1 enough, -1 not yet
+    std::string m_strSkillsTitle;
+    std::vector<sUiWeaponSkill> m_vSkills;
+    std::string m_strMagicTitle;
+    std::vector<sUiLine> m_vMagic;        // the spells that hit every monster; tone 1 learned
+    int m_iScroll = 0;                    // steps down asked by the keys
+};
+
 struct sUiPlayer {
+    sUiWeaponInfo m_oInfo;
     bool m_bVisible = false;
     int m_iTab = 0;                       // 0 status, 1 equipment, 2 items, 3 events, 4 system
     std::vector<sUiTab> m_vTabs;
@@ -405,6 +421,7 @@ struct sUiMain {
     std::string m_strContinueLabel, m_strHomeLabel;
     bool m_bNoStamina = false;
     std::string m_strNoStaminaText, m_strWaitLabel;
+    bool m_bTownLocked = false;                 // its button is grey: "coming soon"
     bool m_bTownHas = false, m_bTown = false;   // the 3D town: this build has it; it is open (town_view.h)
     bool m_bTownNearer = false, m_bTownFarther = false;   // its + and - have somewhere to go
     std::string m_strTownLabel, m_strTownViewLabel, m_strTownLeaveLabel, m_strTownHint, m_strTownEnter, m_strTownAsk;   // enter: "" away from a door; ask: the request heard, "" none
@@ -433,6 +450,23 @@ struct sUiOverlay {                     // always on top
     std::string m_strLoadError, m_strRetryLabel, m_strBackLabel;
 };
 
+struct sUiControlRow {                  // Settings > Controls (controls_screen.h): an action with its keys, or an option
+    std::string m_strSection;           // a heading above it ("" = none)
+    std::string m_strLabel;
+    std::string m_strKeys, m_strPad;    // an action: its keyboard keys, its gamepad buttons; an option: its value in m_strKeys
+    bool m_bAction = false;             // two cells (else the whole row is one button)
+    bool m_bSelected = false, m_bKeysSelected = false, m_bPadSelected = false;
+};
+struct sUiControls {
+    bool m_bVisible = false;
+    std::string m_strTitle, m_strColKeys, m_strColPad, m_strBack;
+    std::string m_strNote;              // the hint, or what the last change did (m_bNews)
+    bool m_bNews = false;
+    std::vector<sUiControlRow> m_vRows;
+    bool m_bCapture = false;            // "press the new key"
+    std::string m_strCaptureTitle, m_strCaptureBody, m_strCaptureCancel;
+};
+
 struct sUiState {
     sUiTitle m_oTitle;
     sUiHud m_oHud;
@@ -448,6 +482,7 @@ struct sUiState {
     sUiMain m_oMain;
     sUiEnding m_oEnding;
     sUiMiniGame m_oMinigame;
+    sUiControls m_oControls;
     sUiOverlay m_oOverlay;
 };
 

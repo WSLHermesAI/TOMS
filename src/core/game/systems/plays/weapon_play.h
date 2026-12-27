@@ -57,6 +57,9 @@ struct sWeaponPlay {
     std::string m_strId;                       // an items.json weapon id, "unarmed", or "default"
     std::vector<sMissBackRule> m_vMissBack;   // sorted by lv
     int m_iMissWaitMs = 0;                   // after a miss, the wait before the next tap counts (the sword's "put back")
+    int m_iMissFail = 2;                     // this many misses in a row fail the attack
+    std::string m_strSlash;                  // ...with this cut on it, turned another way each time ("": none)
+    bool m_bTapHits = false;                 // the track: each point matched cuts the monster at once (qingxiao, docs/gameplay/47)
     // Battle v3's point play (docs/gameplay/07 §4, §5.1): the marker sweeps a track with the level's points.
     std::vector<sWeaponLevel> m_vLevels;      // sorted by lv; empty: Lv 1 with 3 points, no bonus
     int m_iLevelExpFirst = 5;                // weapon EXP from Lv 1 to 2 ("levelExp"; monsters give it: enemies.json "weaponExp")

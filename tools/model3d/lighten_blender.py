@@ -1,6 +1,6 @@
 """lighten_blender.py -- run inside Blender by lighten.py: cuts a model down (docs/engine/28_AI_3D_MODELS.md section 4).
 
-    blender -b --factory-startup -P lighten_blender.py -- in.glb out.glb building|creature <triangles> <texture size> <detail> [<face picture> <x> <z> <width>]
+    blender -b --factory-startup -P lighten_blender.py -- in.glb out.glb building|creature <triangles> <texture size> <detail> <thin 0|1> [<face picture> <x> <z> <width>]
 """
 import math
 import sys
@@ -140,12 +140,15 @@ def face_colour(tree, colour, face, middle):
     return mix.outputs[2]
 
 
-def creature(full, count, size, detail, face):
+def creature(full, count, size, detail, thin, face):
     """One closed skin round the model (it can bend), with the model's colour and small shapes baked into its textures."""
     skin = full.copy()
     skin.data = full.data.copy()
     bpy.context.collection.objects.link(skin)
     big = max(full.dimensions)
+    if thin:   # cloth that is one sheet has no inside, and the new skin would leave it out
+        modify(skin, 'WELD', merge_threshold=big * 1e-5)
+        modify(skin, 'SOLIDIFY', thickness=big / detail * 3, offset=0)
     modify(skin, 'REMESH', mode='VOXEL', voxel_size=big / detail)
     drop_crumbs(skin)
     cut(skin, count)
@@ -203,7 +206,7 @@ def creature(full, count, size, detail, face):
 
 
 def main():
-    source, target, kind, count, size, detail, *face = sys.argv[sys.argv.index('--') + 1:]
+    source, target, kind, count, size, detail, thin, *face = sys.argv[sys.argv.index('--') + 1:]
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete()
     bpy.ops.import_scene.gltf(filepath=source)
@@ -216,7 +219,7 @@ def main():
     if kind == 'building':
         made = building(meshes[0], int(count), int(size))
     else:
-        made = creature(meshes[0], int(count), int(size), int(detail), face)
+        made = creature(meshes[0], int(count), int(size), int(detail), thin == '1', face)
     only(made)
     bpy.ops.export_scene.gltf(filepath=target, export_format='GLB', export_image_format='JPEG', export_image_quality=90, use_selection=True)
     print('LIGHTEN triangles: %d' % triangles(made))

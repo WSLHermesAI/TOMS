@@ -19,8 +19,10 @@ namespace toms::next {
 // ---- one frame: update, then render -------------------------------------------------------------------------------
 // Update: the game's clocks, then what the player did (keys, the pointer). Render: the frame's draw calls, in bgfx's
 // views: they are only recorded here (bgfx's command buffer); the host's bgfx::frame() hands them to the GPU.
-bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
+bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oHostIn, uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     if (!m_upGame) return true;
+    sInputState l_oIn = l_oHostIn;
+    f_PadPointer(l_oIn, l_iDtMs, l_uDeviceW, l_uDeviceH);   // a gamepad's pointer, when it is out (docs/gameplay/46)
     m_pRenderer->f_SetDeviceSize(l_uDeviceW, l_uDeviceH);
     f_FitCanvas(l_uDeviceW, l_uDeviceH);
     m_upGame->f_SetScreenShort((int)std::min(l_uDeviceW, l_uDeviceH));

@@ -6,6 +6,7 @@
 #include "field_keys.h"
 #include "game_art.h"
 #include "game_helpers.h"
+#include "game_settings.h"
 #include "localization.h"
 #include "owned_gear.h"
 #include "render_iface.h"
@@ -34,6 +35,7 @@ void cTownView::f_Load(const nlohmann::json& l_jFile, const nlohmann::json& l_jP
     m_iGrownAt = -1;
     m_oCrowd.f_Load(l_jPeople);
     if (!m_jFile.is_object()) { m_oPlan.f_Load(nlohmann::json()); return; }
+    m_bWebLocked = m_jFile.value(field::g_pszWebLocked, false);
     m_bFiles = true;
     for (const auto& l_jM : m_jFile.value(field::g_pszModels, nlohmann::json::object())) m_bFiles = m_bFiles && l_fnHasFile(l_jM.value(field::g_pszModel, std::string()));
     m_oPlan.f_Load(m_jFile);
@@ -67,7 +69,7 @@ void cTownView::f_Stop() {
 }
 
 void cTownView::f_SetOpen(bool l_bOpen) {
-    if (l_bOpen == m_bOpen || (l_bOpen && !f_Has())) return;
+    if (l_bOpen == m_bOpen || (l_bOpen && (!f_Has() || f_Locked()))) return;
     m_bOpen = l_bOpen;
     if (l_bOpen && !f_FilesHere() && m_fnAsk) m_fnAsk();   // (the box shows until they are here: file_gate.h)
     f_Stop();
@@ -86,7 +88,7 @@ void cTownView::f_SwitchView() {
 
 bool cTownView::f_Event(const std::string& l_strName, int l_iArg) {
     if (l_strName == ui::g_pszMainTown) {
-        if (f_Has()) { f_SetOpen(true); m_oAudio.f_Play(key::g_pszSfxConfirmClick); }
+        if (f_Has() && !f_Locked()) { f_SetOpen(true); m_oAudio.f_Play(key::g_pszSfxConfirmClick); }
         return true;
     }
     if (!m_bOpen) return false;
@@ -101,6 +103,7 @@ bool cTownView::f_Event(const std::string& l_strName, int l_iArg) {
 
 void cTownView::f_FillUi(sUiMain& l_oM) const {
     l_oM.m_bTownHas = f_Has();
+    l_oM.m_bTownLocked = f_Locked();
     l_oM.m_strTownLabel = m_oLocale.f_Tr(TOWER_TEXT::g_pszTown);
     l_oM.m_bTown = m_bOpen;
     if (!m_bOpen) return;
@@ -138,7 +141,9 @@ void cTownView::f_Pointer(int l_iPhase, float l_fPx, float l_fPy) {
     if (l_iPhase == 1) {
         if (!m_bDragged && glm::length(l_v2At - m_v2PressAt) < g_fDragFrom) return;
         m_bDragged = true;
-        m_oCamera.f_Turn((l_v2At.x - m_v2LastAt.x) * -g_fTurnPerPx, (l_v2At.y - m_v2LastAt.y) * g_fTiltPerPx);   // the town follows the finger
+        // the camera goes the finger's way (the owner, 2026-12-27); Settings > Controls, reversed: the town follows the finger
+        const float l_fWay = m_oSettings.m_bSwipeReversed ? -1.0f : 1.0f;
+        m_oCamera.f_Turn((l_v2At.x - m_v2LastAt.x) * l_fWay * g_fTurnPerPx, (l_v2At.y - m_v2LastAt.y) * g_fTiltPerPx);
         m_v2LastAt = l_v2At;
         return;
     }
@@ -202,7 +207,7 @@ void cTownView::f_GoIn(int l_iPlot) {
 }
 
 void cTownView::f_KeepReady(int l_iDtMs) {
-    if (m_bOpen || !f_Has() || (m_fReadIn -= (float)l_iDtMs / 1000.0f) > 0.0f) return;
+    if (m_bOpen || !f_Has() || f_Locked() || (m_fReadIn -= (float)l_iDtMs / 1000.0f) > 0.0f) return;
     m_fReadIn = 1.0f;
     f_Grow(false);
 }
@@ -256,7 +261,7 @@ bool cTownView::f_FilesHere() const {   // (a stage asked for before its files i
 
 static const nlohmann::json g_jNone;
 const nlohmann::json& cTownView::f_Stage() const { return m_bOpen && f_FilesHere() ? f_StageNow() : g_jNone; }
-const nlohmann::json& cTownView::f_StageAhead() const { return f_Has() && m_iGrownAt >= 0 && f_FilesHere() ? f_StageNow() : g_jNone; }
+const nlohmann::json& cTownView::f_StageAhead() const { return f_Has() && !f_Locked() && m_iGrownAt >= 0 && f_FilesHere() ? f_StageNow() : g_jNone; }
 
 const nlohmann::json& cTownView::f_StageNow() const {
     std::string l_strFor = std::to_string(m_iGrownAt) + ":";   // how big it is, and which places stand: another picture only when one opens

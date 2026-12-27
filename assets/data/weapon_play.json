@@ -34,30 +34,10 @@
     "missBack": [
       {
         "lv": 1,
-        "back": "start"
-      },
-      {
-        "lv": 10,
-        "back": 5
-      },
-      {
-        "lv": 15,
-        "back": 4
-      },
-      {
-        "lv": 20,
-        "back": 3
-      },
-      {
-        "lv": 25,
-        "back": 2
-      },
-      {
-        "lv": 30,
         "back": 1
       }
     ],
-    "missWaitMs": 0,
+    "missWaitMs": 200,
     "levels": [
       {
         "lv": 1,
@@ -144,12 +124,12 @@
       "scale": 2
     },
     "turnBack": true,
-    "sweepMs": 1600,
-    "maxSweeps": 3,
+    "sweepMs": 2600,
+    "maxSweeps": 4,
     "chargeMs": 2000,
-    "chargeSpeedUp": 1.0,
+    "chargeSpeedUp": 0.25,
     "chargeDamage": 1.0,
-    "hitWindow": 0.07,
+    "hitWindow": 0.12,
     "fx": [
       {
         "lv": 1,
@@ -167,8 +147,8 @@
         "hit": "default_hit_3"
       }
     ],
-    "hitWindowMs": 140,
-    "lateMs": 80,
+    "hitWindowMs": 280,
+    "lateMs": 140,
     "results": [
       {
         "hits": "all",
@@ -192,28 +172,17 @@
         "fx": "miss_puff",
         "move": "battle.move.default.miss"
       }
-    ]
+    ],
+    "missFail": 4
   },
   "unarmed": {
     "missBack": [
       {
         "lv": 1,
-        "back": "start"
-      },
-      {
-        "lv": 10,
-        "back": 5
-      },
-      {
-        "lv": 15,
-        "back": 4
-      },
-      {
-        "lv": 20,
-        "back": 3
+        "back": 1
       }
     ],
-    "missWaitMs": 0,
+    "missWaitMs": 200,
     "levels": [
       {
         "lv": 1,
@@ -252,24 +221,24 @@
       "first": 5,
       "scale": 2
     },
-    "sweepMs": 1500
+    "sweepMs": 2600,
+    "missFail": 4,
+    "turnBack": true,
+    "maxSweeps": 4,
+    "chargeSpeedUp": 0.25,
+    "hitWindow": 0.12,
+    "hitWindowMs": 280,
+    "lateMs": 140
   },
   "qingxiao_blade": {
+    "_comment": "The magic knife (the owner, 2026-12-27; docs/gameplay/47): the bar made easy to tap (a slow marker that turns back, wide windows, a miss takes back one point, the 4th miss in a row fails), each point cuts at once; its ultimate is the six-pointed star.",
     "missBack": [
       {
         "lv": 1,
-        "back": "start"
-      },
-      {
-        "lv": 10,
-        "back": 3
-      },
-      {
-        "lv": 20,
-        "back": 2
+        "back": 1
       }
     ],
-    "missWaitMs": 1200,
+    "missWaitMs": 200,
     "levels": [
       {
         "lv": 1,
@@ -355,43 +324,94 @@
       "first": 5,
       "scale": 2
     },
-    "turnBack": false,
-    "sweepMs": 1400,
+    "turnBack": true,
+    "sweepMs": 2600,
     "fx": [
       {
         "lv": 1,
-        "release": "sword_release_1",
-        "hit": "sword_hit_1"
+        "release": "qingxiao_release_1",
+        "hit": "qingxiao_hit_1"
       },
       {
         "lv": 3,
-        "release": "sword_release_2",
-        "hit": "sword_hit_2"
+        "release": "qingxiao_release_2",
+        "hit": "qingxiao_hit_2"
       },
       {
         "lv": 5,
-        "release": "sword_release_3",
-        "hit": "sword_hit_3"
+        "release": "qingxiao_release_3",
+        "hit": "qingxiao_hit_3"
       }
-    ]
+    ],
+    "missFail": 4,
+    "maxSweeps": 4,
+    "chargeSpeedUp": 0.25,
+    "hitWindow": 0.12,
+    "hitWindowMs": 280,
+    "lateMs": 140,
+    "tapHits": true,
+    "slash": "qingxiao_slash",
+    "results": [
+      {
+        "hits": "all",
+        "name": "perfect",
+        "damage": 1.2,
+        "stunMs": 500,
+        "breakAdd": 1,
+        "fx": "qingxiao_perfect",
+        "anim": "attack_big",
+        "move": "battle.move.qingxiao.perfect"
+      },
+      {
+        "hits": 2,
+        "name": "great",
+        "fx": "qingxiao_great",
+        "move": "battle.move.qingxiao.great"
+      },
+      {
+        "hits": 0,
+        "name": "miss",
+        "fx": "miss_puff",
+        "move": "battle.move.qingxiao.miss"
+      }
+    ],
+    "comboTiers": [
+      {
+        "from": 1,
+        "clip": "attack",
+        "fx": "qingxiao_hit_1",
+        "feel": "hit"
+      },
+      {
+        "from": 2,
+        "clip": "attack_2",
+        "fx": "qingxiao_hit_2",
+        "feel": "hit"
+      },
+      {
+        "from": 3,
+        "clip": "attack_3",
+        "fx": "qingxiao_hit_3",
+        "feel": "great"
+      },
+      {
+        "from": 5,
+        "clip": "attack_4",
+        "fx": "qingxiao_great",
+        "feel": "great"
+      }
+    ],
+    "ultimate": "azure_hexagram"
   },
   "wand": {
     "approach": "shoot",
     "missBack": [
       {
         "lv": 1,
-        "back": "start"
-      },
-      {
-        "lv": 10,
-        "back": 5
-      },
-      {
-        "lv": 15,
-        "back": 4
+        "back": 1
       }
     ],
-    "missWaitMs": 400,
+    "missWaitMs": 200,
     "levels": [
       {
         "lv": 1,
@@ -493,28 +513,24 @@
         "release": "staff_release_3",
         "hit": "staff_hit_3"
       }
-    ]
+    ],
+    "missFail": 4,
+    "turnBack": true,
+    "maxSweeps": 4,
+    "sweepMs": 2600,
+    "chargeSpeedUp": 0.25,
+    "hitWindow": 0.12,
+    "hitWindowMs": 280,
+    "lateMs": 140
   },
   "twin_daggers": {
     "missBack": [
       {
         "lv": 1,
-        "back": "start"
-      },
-      {
-        "lv": 5,
-        "back": 3
-      },
-      {
-        "lv": 10,
-        "back": 2
-      },
-      {
-        "lv": 15,
         "back": 1
       }
     ],
-    "missWaitMs": 0,
+    "missWaitMs": 200,
     "levels": [
       {
         "lv": 1,
@@ -600,20 +616,23 @@
       "first": 5,
       "scale": 2
     },
-    "sweepMs": 1200
+    "sweepMs": 2600,
+    "missFail": 4,
+    "turnBack": true,
+    "maxSweeps": 4,
+    "chargeSpeedUp": 0.25,
+    "hitWindow": 0.12,
+    "hitWindowMs": 280,
+    "lateMs": 140
   },
   "war_hammer": {
     "missBack": [
       {
         "lv": 1,
-        "back": "start"
-      },
-      {
-        "lv": 15,
-        "back": 4
+        "back": 1
       }
     ],
-    "missWaitMs": 800,
+    "missWaitMs": 200,
     "levels": [
       {
         "lv": 1,
@@ -699,8 +718,15 @@
       "first": 5,
       "scale": 2
     },
-    "sweepMs": 2000,
-    "chargeDamage": 1.4
+    "sweepMs": 2600,
+    "chargeDamage": 1.4,
+    "missFail": 4,
+    "turnBack": true,
+    "maxSweeps": 4,
+    "chargeSpeedUp": 0.25,
+    "hitWindow": 0.12,
+    "hitWindowMs": 280,
+    "lateMs": 140
   },
   "bow": {
     "approach": "shoot",

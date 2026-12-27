@@ -17,7 +17,7 @@
 
 namespace toms {
 
-// The named shapes: "pentagram" (a star in one stroke), "triangle", "square", "circle" (8 points), "line" (left to
+// The named shapes: "pentagram" (a star in one stroke), "hexagram" (six points), "triangle", "square", "circle" (8 points), "line" (left to
 // right), "v" (a tick, like the Nike mark: a short arm, then a long one), "m"; the magic signs "bolt", "diamond", "moon",
 // "snake" (docs/gameplay/33 §3). Unknown: empty. The corners are in [0, 1] x [0, 1], in drawing order.
 std::vector<glm::vec2> f_ShapeCorners(const std::string& l_strName);
@@ -29,12 +29,17 @@ glm::vec2 f_ShapePoint(const std::string& l_strName, glm::vec2 l_v2Centre, float
 // A shape on the screen, traced corner by corner.
 class cShapeTrace {
 public:
-    void f_Start(const std::string& l_strShape, glm::vec2 l_v2Centre, float l_fSize, float l_fCornerRadius);
+    // l_bEveryPoint: the first corner is a step too and the last closes the shape by itself: as many steps as points, so they can
+    // be tapped one by one (the six points of qingxiao's star).
+    void f_Start(const std::string& l_strShape, glm::vec2 l_v2Centre, float l_fSize, float l_fCornerRadius, bool l_bEveryPoint = false);
     // The pointer (0 down, 1 held, 2 up). Returns how many steps it made with this move (0 or more). The first corner
     // only starts the trace; each next corner reached in order is a step (a pentagram: 5 steps, back at its top).
     int f_Pointer(int l_iPhase, float l_fX, float l_fY);
     int f_Reached() const { return m_iReached; }                      // corners reached, the first one too
-    int f_Steps() const { return std::max(0, m_iReached - 1); }
+    int f_Steps() const { return m_bEveryPoint ? std::min(m_iReached, f_StepCount()) : std::max(0, m_iReached - 1); }
+    bool f_EveryPoint() const { return m_bEveryPoint; }
+    glm::vec2 f_StepAt(int l_iStep) const { return m_vPts[(size_t)(m_bEveryPoint ? l_iStep : l_iStep + 1)]; }   // the corner that was step l_iStep (0: the first)
+    float f_CornerRadius() const { return m_fRadius; }
     int f_StepCount() const { return std::max(0, (int)m_vPts.size() - 1); }
     bool f_Done() const { return !m_vPts.empty() && m_iReached >= (int)m_vPts.size(); }
     const std::vector<glm::vec2>& f_Points() const { return m_vPts; }   // on the screen
@@ -44,7 +49,7 @@ private:
     std::vector<glm::vec2> m_vPts;
     float m_fRadius = 40.0f;
     int m_iReached = 0;
-    bool m_bDown = false;
+    bool m_bDown = false, m_bEveryPoint = false;
     glm::vec2 m_v2Last{0.0f};
 };
 

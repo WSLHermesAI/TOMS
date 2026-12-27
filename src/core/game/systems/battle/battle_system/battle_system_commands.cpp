@@ -65,6 +65,7 @@ void toms::cBattleSystem::f_SetUpCommands() {
     const nlohmann::json l_jC = m_oTuning.m_jBattleJson.value(toms::field::g_pszCommands, nlohmann::json::object());
     m_oShots.f_SetRules(toms::f_ShotRulesFromJson(l_jC.value(toms::field::g_pszShoot, nlohmann::json::object())),
                         toms::f_ShotRulesFromJson(l_jC.value(toms::field::g_pszJump, nlohmann::json::object()).value(toms::field::g_pszCamera, nlohmann::json::object())));
+    m_oCloseup.f_SetRules(toms::f_CloseupRulesFromJson(l_jC.value(toms::field::g_pszCloseup, nlohmann::json::object())));
     f_SetUpApproach();
     m_oCommands.f_SetOnEvent([this](const toms::sCommandEvent& l_oE) { f_OnCommandEvent(l_oE); });
 }
@@ -170,6 +171,10 @@ std::vector<toms::sCommandRow> toms::cBattleSystem::f_MainRows() const {
     l_vR[3].m_eOpens = toms::eCommandPage::Items;
     if (f_BattleItems().empty()) l_vR[3].m_strWhy = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdWhyItem);
     return l_vR;
+}
+
+std::vector<const toms::sSpecialMove*> toms::cBattleSystem::f_WeaponMoves(const std::string& l_strWeapon) const {
+    return toms::f_SkillPickMoves(m_oSpecialMoves, l_strWeapon, m_oTuning.m_oWeaponPlay.f_Get(l_strWeapon).m_strUltimate);
 }
 
 // The plain attack, the weapon's moves (or its harder play) for a full gauge, the worn gear's ability

@@ -72,6 +72,7 @@ public:
     void f_PickMain(int l_iRow);       // one of the four, from any page
     void f_PickRow(int l_iRow);        // a row of the open list
     void f_PickFoe(int l_iFoe);        // a monster: the picked action's target; before that, a plain attack on it
+    void f_MarkFoe(int l_iFoe);        // its card: marked first (the camera goes to it), picked when tapped again
     void f_Move(int l_iDir);           // the mark, up / down (the monsters: left / right)
     void f_Confirm();
     bool f_Back();                     // false: already on the main page

@@ -10,6 +10,8 @@
 #include "battle_music.h"       // toms::cBattleMusic: the track for the place, the boss and how far the fight is
 #include "battle_places.h"      // toms::cBattlePlaces: where the fight takes place
 #include "battle_shots.h"
+#include "foe_closeup.h"
+#include "key_finger.h"
 #include "blow_queue.h"         // toms::cBlowQueue: a hit shows as it touches
 #include "hero_blow.h"
 #include "hero_approach.h"      // toms::cBattleShots: the camera behind the hero while he shoots
@@ -113,6 +115,7 @@ public:
     bool f_ShotShown() const;           // the camera is behind the hero, his targets in the middle of the picture
     bool f_HeroAtFoe() const;           // a close weapon's jump (docs/gameplay/41 §4; battle_system_approach.cpp): he stands in front of the monster
     bool f_HeroAtHome() const;
+    int f_CloseupFoe() const { return m_oCloseup.f_Weight(false) > 0.5f ? m_oCloseup.f_Foe() : -1; }   // the camera is close on this one
     bool f_ShotOver() const { return m_oShots.f_Weight(false) <= 0.0f; }
     void f_StepCommands(int l_iDtMs);   // each frame of the fight: the menu opens when he is ready
     // The magic (docs/gameplay/33; battle_system_magic.cpp): a spell learned, with the MP for it: its sign is drawn (a special
@@ -123,6 +126,8 @@ public:
     // The pointer over the battle (design pixels; 0 down, 1 held, 2 up), every frame: the weapon's own play
     // (touch_play.h) reads it. The session leaves out a press that lands on a button (battle.rml .btn).
     void f_BattlePointer(int l_iPhase, float l_fX, float l_fY);
+    bool f_BattleFinger(const toms::sKeyFingerFrame& l_oF);   // the same by keys or a gamepad (key_finger.h)
+    bool f_FingerRing(glm::vec2& l_v2At) const;
     // S7 (equipment actives, first slice): the 4th battle action -- a no-op unless the currently
     // equipped gear grants one (equippedActives()) and it hasn't been spent this battle already.
     void f_BattleTapActive();
@@ -342,6 +347,7 @@ public:
     void f_ComboWord();
     bool f_FreeHit(const toms::sTouchHit& l_oH);
     void f_PlayHit(const toms::sTouchHit& l_oH);
+    bool f_TrackCut();
     void f_StopOwnAttack();
     // the monsters' rhythm and the "!" (16 §4): its "!" shows; the "!" length of its move
     bool f_FoeWarning(int l_iFoe) const;
@@ -360,6 +366,7 @@ public:
     std::string f_SkillName() const;
     int f_TrainingRunsLeft() const;
     bool f_StartTraining(const std::string& l_strMonster);
+    std::vector<const toms::sSpecialMove*> f_WeaponMoves(const std::string& l_strWeapon) const;   // a weapon's ultimates, as its battle menu lists them
     void f_EndTraining();
     void f_StepTouchPlay(int l_iDtMs);
     void f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore);
@@ -515,6 +522,8 @@ private:
     bool f_FoesHeld() const { return m_oCommands.f_HoldsFoes() || m_oApproach.f_On(); }   // no monster attacks before he is back
     const toms::sSpecialMove* f_UltimateMove() const;        // the move the weapon's ultimate is; null: a harder play
     void f_StepShots(int l_iDtMs);                           // each frame, the fight waiting or not
+    void f_StepCloseup(int l_iDtMs);                         // the camera close on the monster picked, or attacking
+    void f_ApplyCloseup(sBattle3DCamera& l_oC, const glm::vec2& l_v2Tan) const;
     void f_ApplyShot(sBattle3DCamera& l_oC, const glm::vec2& l_v2Tan, const glm::vec3& l_v3Sway) const;
     void f_UseBattleItem(const std::string& l_strId);
     void f_StartDefend();
@@ -522,6 +531,9 @@ private:
 
     toms::cBattleCommands m_oCommands;
     toms::cBattleShots m_oShots;
+    toms::cFoeCloseup m_oCloseup;
+    toms::cKeyFinger m_oFinger;
+    bool m_bFingerRing = false;
     toms::cBattlePlaces m_oPlaces;
     toms::cBattleMusic m_oMusic;
     toms::cBattleMaterials m_oMaterials;

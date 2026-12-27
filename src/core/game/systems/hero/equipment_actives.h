@@ -33,6 +33,7 @@ struct sActiveDefinition {
     int   m_iUsesPerBattle    = 1;
     float m_fCooldownSeconds  = 0.0f;    // 0 = capped only by usesPerBattle
     int   m_iVfxFrames        = 0;
+    std::map<std::string, std::string> m_mapName, m_mapDesc;   // its words by language code
 };
 
 // Reads data/actives.json. Unknown/missing file -> empty map (never throws).

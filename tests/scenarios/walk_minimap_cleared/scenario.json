@@ -1,0 +1,9 @@
+{
+  "_comment": "The whole floor on the map once it is cleared (docs/gameplay/45 §1; the owner, 2026-12-27): F01 with its monsters beaten, the map on half the screen: the ground, things and stairs still in the fog show too, dimmer. walk_camera_button: the same floor not cleared shows none of them.",
+  "scene": "stage",
+  "stage": "F01",
+  "cleared": true,
+  "player": { "x": 3, "y": 7 },
+  "test": { "frames": 60, "clicks": "241:342@10" },
+  "expect": { "walk3d": true, "miniMapSplit": true, "miniMapUnseen": 1, "miniMapStairs": 1 }
+}

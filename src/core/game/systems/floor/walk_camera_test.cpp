@@ -96,6 +96,25 @@ int main() {
     f_Run(l_oC, l_oF, 0.1f);
     CHECK(l_oC.f_FloorShare() == 0.0f, "no introduction where it is off");
 
+    // the floor's boss not beaten: no whole floor, not by the button, not by the wheel, not by a level kept from before
+    int l_iLocked = 0;
+    l_oC.f_SetOnLocked([&] { l_iLocked++; });
+    l_oC.f_SetIntroOn(true);
+    l_oF.m_strFloor = "E"; l_oF.m_bFloorAllowed = false;
+    l_oC.f_SetLevel(eCameraLevel::Floor);
+    f_Run(l_oC, l_oF, 3.0f);
+    CHECK(l_oC.f_LevelNow() == eCameraLevel::Far && l_oC.f_FloorShare() == 0.0f, "a boss here: the whole floor kept for later, far now");
+    l_oC.f_SetLevel(eCameraLevel::Far);
+    f_Run(l_oC, l_oF, 0.1f);
+    l_oC.f_Wheel(-1.0f);
+    CHECK(l_oC.f_Level() == eCameraLevel::Far && l_iLocked == 1, "the wheel stops at far, and says why");
+    l_oC.f_Cycle();
+    CHECK(l_oC.f_Level() == eCameraLevel::Auto && l_iLocked == 2, "the button passes it over");
+    l_oF.m_bFloorAllowed = true;
+    l_oC.f_SetLevel(eCameraLevel::Floor);
+    f_Run(l_oC, l_oF, 3.0f);
+    CHECK(l_oC.f_LevelNow() == eCameraLevel::Floor && l_oC.f_FloorShare() == 1.0f, "the boss beaten: the whole floor");
+
     std::printf(g_iFail ? "walk_camera_test: %d failed\n" : "walk_camera_test: ok\n", g_iFail);
     return g_iFail ? 1 : 0;
 }

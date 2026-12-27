@@ -41,6 +41,7 @@ private:
     bool f_LoadDocuments(std::string& l_strError);
     // Hands RmlUi the game's sprite sheet ("_atlas.rcss", made from the atlas the map uses).
     void f_PublishSprites();
+    void f_ScrollWeaponInfo(Rml::ElementDocument* l_pDoc);   // the player menu's weapon details: the keys' steps
 
     struct sDoc { std::string m_strFile; Rml::ElementDocument* m_pDoc = nullptr; bool m_bShown = false; };
     Rml::Context* m_pCtx = nullptr;
@@ -57,6 +58,10 @@ private:
     std::string m_strPlayerSelKey;  // the player menu's selection last frame (scroll a new one into view)
     std::string m_strTitleSelKey;   // the title's page and selected row last frame (its Settings list scrolls)
     int m_iTitleScrollFrames = 0;
+    std::string m_strControlsSelKey;   // Settings > Controls: the same
+    int m_iControlsScrollFrames = 0;
+    int m_iInfoScroll = 0;             // the weapon details' steps down done so far (the player menu)
+    int m_iInfoResetFrames = 0;        // just opened: shown from its top, once it is laid out
     static constexpr size_t m_nScreens = 16;
     bool m_arrWasShown[m_nScreens] = {};   // each screen on show last frame (f_Sync dirties a shown or just closed one)
     bool m_bDirtiedOnce = false;           // the first frame dirties every screen

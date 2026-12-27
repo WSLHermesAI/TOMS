@@ -47,6 +47,8 @@ inline constexpr const char g_pszCmdDefend[]               = "battle.cmd_defend"
 inline constexpr const char g_pszCmdItem[]                 = "battle.cmd_item";
 inline constexpr const char g_pszCmdNormal[]               = "battle.cmd_normal";
 inline constexpr const char g_pszCmdPick[]                 = "battle.cmd_pick";
+inline constexpr const char g_pszCmdPickHint[]             = "battle.cmd_pick_hint";
+inline constexpr const char g_pszCmdPickThis[]             = "battle.cmd_pick_this";
 inline constexpr const char g_pszCmdUltimate[]             = "battle.cmd_ultimate";
 inline constexpr const char g_pszCmdWhyFullMp[]            = "battle.cmd_why_full_mp";
 inline constexpr const char g_pszCmdWhyGauge[]             = "battle.cmd_why_gauge";
@@ -130,6 +132,9 @@ inline constexpr const char g_pszMoveBowPerfect[]          = "battle.move.bow.pe
 inline constexpr const char g_pszMoveDefaultGreat[]        = "battle.move.default.great";
 inline constexpr const char g_pszMoveDefaultMiss[]         = "battle.move.default.miss";
 inline constexpr const char g_pszMoveDefaultPerfect[]      = "battle.move.default.perfect";
+inline constexpr const char g_pszMoveQingxiaoGreat[]       = "battle.move.qingxiao.great";
+inline constexpr const char g_pszMoveQingxiaoMiss[]        = "battle.move.qingxiao.miss";
+inline constexpr const char g_pszMoveQingxiaoPerfect[]     = "battle.move.qingxiao.perfect";
 inline constexpr const char g_pszMoveStaffGreat[]          = "battle.move.staff.great";
 inline constexpr const char g_pszMoveStaffMiss[]           = "battle.move.staff.miss";
 inline constexpr const char g_pszMoveStaffPerfect[]        = "battle.move.staff.perfect";
@@ -206,11 +211,13 @@ inline constexpr const char g_pszYou[]                     = "battle.you";
 }  // namespace BATTLE_TEXT
 
 namespace CAMERA_TEXT {
-inline constexpr const char g_pszAuto[]   = "camera.auto";
-inline constexpr const char g_pszClose[]  = "camera.close";
-inline constexpr const char g_pszFar[]    = "camera.far";
-inline constexpr const char g_pszFloor[]  = "camera.floor";
-inline constexpr const char g_pszNormal[] = "camera.normal";
+inline constexpr const char g_pszAuto[]              = "camera.auto";
+inline constexpr const char g_pszClose[]             = "camera.close";
+inline constexpr const char g_pszFar[]               = "camera.far";
+inline constexpr const char g_pszFloor[]             = "camera.floor";
+inline constexpr const char g_pszFloorLocked[]       = "camera.floor_locked";
+inline constexpr const char g_pszFloorLockedStairs[] = "camera.floor_locked_stairs";
+inline constexpr const char g_pszNormal[]            = "camera.normal";
 }  // namespace CAMERA_TEXT
 
 namespace CARDS_TEXT {
@@ -268,6 +275,50 @@ inline constexpr const char g_pszPlayTime[]           = "continue.play_time";
 inline constexpr const char g_pszSavedAt[]            = "continue.saved_at";
 inline constexpr const char g_pszSlot[]               = "continue.slot";
 }  // namespace CONTINUE_TEXT
+
+namespace CONTROLS_TEXT {
+inline constexpr const char g_pszActAbility[]    = "controls.act_ability";
+inline constexpr const char g_pszActBack[]       = "controls.act_back";
+inline constexpr const char g_pszActBag[]        = "controls.act_bag";
+inline constexpr const char g_pszActCamera[]     = "controls.act_camera";
+inline constexpr const char g_pszActCancel[]     = "controls.act_cancel";
+inline constexpr const char g_pszActConfirm[]    = "controls.act_confirm";
+inline constexpr const char g_pszActForward[]    = "controls.act_forward";
+inline constexpr const char g_pszActGuard[]      = "controls.act_guard";
+inline constexpr const char g_pszActLeft[]       = "controls.act_left";
+inline constexpr const char g_pszActMap[]        = "controls.act_map";
+inline constexpr const char g_pszActRight[]      = "controls.act_right";
+inline constexpr const char g_pszActStages[]     = "controls.act_stages";
+inline constexpr const char g_pszActStatus[]     = "controls.act_status";
+inline constexpr const char g_pszActStore[]      = "controls.act_store";
+inline constexpr const char g_pszActTurnLeft[]   = "controls.act_turnLeft";
+inline constexpr const char g_pszActTurnRight[]  = "controls.act_turnRight";
+inline constexpr const char g_pszActUltimate[]   = "controls.act_ultimate";
+inline constexpr const char g_pszBound[]         = "controls.bound";
+inline constexpr const char g_pszColKeys[]       = "controls.col_keys";
+inline constexpr const char g_pszColPad[]        = "controls.col_pad";
+inline constexpr const char g_pszDesc[]          = "controls.desc";
+inline constexpr const char g_pszFixed[]         = "controls.fixed";
+inline constexpr const char g_pszHint[]          = "controls.hint";
+inline constexpr const char g_pszNone[]          = "controls.none";
+inline constexpr const char g_pszPadAuto[]       = "controls.pad_auto";
+inline constexpr const char g_pszPadOff[]        = "controls.pad_off";
+inline constexpr const char g_pszPadOn[]         = "controls.pad_on";
+inline constexpr const char g_pszPress[]         = "controls.press";
+inline constexpr const char g_pszPressCancel[]   = "controls.press_cancel";
+inline constexpr const char g_pszReset[]         = "controls.reset";
+inline constexpr const char g_pszResetDone[]     = "controls.reset_done";
+inline constexpr const char g_pszSectionAlways[] = "controls.section_always";
+inline constexpr const char g_pszSectionBattle[] = "controls.section_battle";
+inline constexpr const char g_pszSectionTouch[]  = "controls.section_touch";
+inline constexpr const char g_pszSectionWalk[]   = "controls.section_walk";
+inline constexpr const char g_pszSwapped[]       = "controls.swapped";
+inline constexpr const char g_pszSwipe[]         = "controls.swipe";
+inline constexpr const char g_pszSwipeNormal[]   = "controls.swipe_normal";
+inline constexpr const char g_pszSwipeReversed[] = "controls.swipe_reversed";
+inline constexpr const char g_pszTitle[]         = "controls.title";
+inline constexpr const char g_pszTouchPad[]      = "controls.touch_pad";
+}  // namespace CONTROLS_TEXT
 
 namespace DOWNLOAD_TEXT {
 inline constexpr const char g_pszBack[]     = "download.back";
@@ -948,6 +999,7 @@ inline constexpr const char g_pszTitle[]      = "skillpick.title";
 }  // namespace SKILLPICK_TEXT
 
 namespace SKILL_TEXT {
+inline constexpr const char g_pszAzureHexagram[]      = "skill.azure_hexagram";
 inline constexpr const char g_pszChainPartial[]       = "skill.chain_partial";
 inline constexpr const char g_pszCostSuffix[]         = "skill.cost_suffix";
 inline constexpr const char g_pszCycloneVolley[]      = "skill.cyclone_volley";
@@ -969,6 +1021,7 @@ inline constexpr const char g_pszPromptDraw[]         = "skill.prompt_draw";
 inline constexpr const char g_pszPromptFreeShot[]     = "skill.prompt_free_shot";
 inline constexpr const char g_pszPromptFreeSwipe[]    = "skill.prompt_free_swipe";
 inline constexpr const char g_pszPromptFreeTap[]      = "skill.prompt_free_tap";
+inline constexpr const char g_pszPromptHexagram[]     = "skill.prompt_hexagram";
 inline constexpr const char g_pszPromptLift[]         = "skill.prompt_lift";
 inline constexpr const char g_pszPromptMash[]         = "skill.prompt_mash";
 inline constexpr const char g_pszPromptSigns[]        = "skill.prompt_signs";
@@ -1586,5 +1639,30 @@ inline constexpr const char g_pszRescued[]       = "village.rescued";
 inline constexpr const char g_pszSmithRescued[]  = "village.smith_rescued";
 inline constexpr const char g_pszWentHomeAlone[] = "village.went_home_alone";
 }  // namespace VILLAGE_TEXT
+
+namespace WEAPONINFO_TEXT {
+inline constexpr const char g_pszAbility[]     = "weaponinfo.ability";
+inline constexpr const char g_pszButton[]      = "weaponinfo.button";
+inline constexpr const char g_pszDamageMost[]  = "weaponinfo.damage_most";
+inline constexpr const char g_pszHint[]        = "weaponinfo.hint";
+inline constexpr const char g_pszLearnAt[]     = "weaponinfo.learn_at";
+inline constexpr const char g_pszLearned[]     = "weaponinfo.learned";
+inline constexpr const char g_pszMagicTitle[]  = "weaponinfo.magic_title";
+inline constexpr const char g_pszNeedExp[]     = "weaponinfo.need_exp";
+inline constexpr const char g_pszNeedSmith[]   = "weaponinfo.need_smith";
+inline constexpr const char g_pszNextReady[]   = "weaponinfo.next_ready";
+inline constexpr const char g_pszNextShort[]   = "weaponinfo.next_short";
+inline constexpr const char g_pszNextTitle[]   = "weaponinfo.next_title";
+inline constexpr const char g_pszPlay[]        = "weaponinfo.play";
+inline constexpr const char g_pszSkillOpen[]   = "weaponinfo.skill_open";
+inline constexpr const char g_pszSkillPlain[]  = "weaponinfo.skill_plain";
+inline constexpr const char g_pszSkillUse[]    = "weaponinfo.skill_use";
+inline constexpr const char g_pszSkillsTitle[] = "weaponinfo.skills_title";
+inline constexpr const char g_pszSmithNo[]     = "weaponinfo.smith_no";
+inline constexpr const char g_pszSmithYes[]    = "weaponinfo.smith_yes";
+inline constexpr const char g_pszWay[]         = "weaponinfo.way";
+inline constexpr const char g_pszWayJump[]     = "weaponinfo.way_jump";
+inline constexpr const char g_pszWayShoot[]    = "weaponinfo.way_shoot";
+}  // namespace WEAPONINFO_TEXT
 
 }  // namespace toms

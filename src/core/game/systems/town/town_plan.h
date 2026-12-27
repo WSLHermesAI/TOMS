@@ -33,7 +33,8 @@ public:
     static constexpr float m_fBody = 0.35f;      // the hero's radius
     static constexpr float m_fDoorNear = 1.4f;   // this near a door he can go in
 
-    // The town of so many rescued people ("sizes", and each piece's "people": from how many on it stands there)
+    // The town of so many rescued people ("sizes", and each piece's "people": from how many on it stands there;
+    // "until": from how many on it is gone, a tree where a house comes)
     bool f_Load(const nlohmann::json& l_jFile, int l_iPeople = 0);
     static bool f_Stands(const nlohmann::json& l_jPiece, int l_iPeople);
     static int f_Stage(const nlohmann::json& l_jFile, int l_iPeople);   // the number of people it last grew at

@@ -181,6 +181,7 @@ toms::sFpPadScreen toms::cWalkView3D::f_FpPadScreen() const {
     toms::sFpPadScreen l_oScr;
     if (m_pRen) { l_oScr.m_fWidth = (float)m_pRen->f_Width(); l_oScr.m_fHeight = (float)m_pRen->f_Height(); }
     l_oScr.m_bPhone = m_bPhone;
+    l_oScr.m_bTurns = m_oWalk.m_bFirstPerson;
     return l_oScr;
 }
 
@@ -188,22 +189,16 @@ void toms::cWalkView3D::f_FpPadAction(const std::string& l_strAction) {
     if (l_strAction == toms::walk_action::g_pszTurnLeft) f_FpRotate(-1);
     else if (l_strAction == toms::walk_action::g_pszTurnRight) f_FpRotate(1);
     else if (l_strAction == toms::walk_action::g_pszCamera) m_upCamera->f_Cycle();   // (docs/gameplay/45)
-    if (m_oWalk.m_bFirstPerson) m_oFpPad.f_LightAction(f_FpPadScreen(), l_strAction);   // (from above: no buttons on the screen)
+    else if (l_strAction == toms::walk_action::g_pszMap) m_oMiniMap.f_ToggleSplit();   // (docs/gameplay/29 §3b)
+    if (f_FpPadShown()) m_oFpPad.f_LightAction(f_FpPadScreen(), l_strAction);
 }
 
-std::vector<std::string> toms::cWalkView3D::f_KeysOf(const char* l_pszSection, const char* l_pszAction) const {
-    std::vector<std::string> l_vOut;
-    const auto l_oItSec = m_oData.m_jKeyMap.is_object() ? m_oData.m_jKeyMap.find(l_pszSection) : m_oData.m_jKeyMap.end();
-    if (!m_oData.m_jKeyMap.is_object() || l_oItSec == m_oData.m_jKeyMap.end() || !l_oItSec->is_object()) return l_vOut;
-    const auto l_oItAct = l_oItSec->find(l_pszAction);
-    if (l_oItAct == l_oItSec->end() || !l_oItAct->is_array()) return l_vOut;
-    for (const auto& l_jK : *l_oItAct) if (l_jK.is_string()) l_vOut.push_back(l_jK.get<std::string>());
-    return l_vOut;
-}
+// Settings > Controls "Arrows on the screen": automatic in first person only (from above a tap on the floor walks)
+bool toms::cWalkView3D::f_FpPadShown() const { return m_oSettings.m_iTouchPad == 0 ? m_oWalk.m_bFirstPerson : m_oSettings.m_iTouchPad == 1; }
 
 void toms::cWalkView3D::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const {
     l_iDx = l_iDy = 0;
-    if (m_oWalk.m_bFirstPerson) m_oFpPad.f_HeldDir(l_iDx, l_iDy);
+    if (f_FpPadShown()) m_oFpPad.f_HeldDir(l_iDx, l_iDy);
 }
 
 void toms::cWalkView3D::f_DrawGameplayDebug() {

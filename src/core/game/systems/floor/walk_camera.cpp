@@ -61,18 +61,23 @@ void cWalkCamera::f_Choose(eCameraLevel l_eLevel) {
 }
 
 void cWalkCamera::f_Cycle() {
-    f_Choose(m_eChosen == eCameraLevel::Floor ? eCameraLevel::Auto : (eCameraLevel)((int)m_eChosen + 1));
+    const eCameraLevel l_eLast = m_bFloorAllowed ? eCameraLevel::Floor : eCameraLevel::Far;
+    const bool l_bPassed = m_eChosen == eCameraLevel::Far && !m_bFloorAllowed;
+    f_Choose((int)m_eChosen >= (int)l_eLast ? eCameraLevel::Auto : (eCameraLevel)((int)m_eChosen + 1));
+    if (l_bPassed && m_fnLocked) m_fnLocked();      // (why the whole floor did not come)
 }
 
 void cWalkCamera::f_Wheel(float l_fSteps) {
     if (l_fSteps == 0.0f) return;
     const int l_iTo = std::clamp((int)m_eNow + (l_fSteps > 0.0f ? -1 : 1), (int)eCameraLevel::Close, (int)eCameraLevel::Floor);
     if ((eCameraLevel)l_iTo == m_eChosen) return;   // (at the end already)
+    if ((eCameraLevel)l_iTo == eCameraLevel::Floor && !m_bFloorAllowed) { if (m_fnLocked) m_fnLocked(); return; }
     f_Choose((eCameraLevel)l_iTo);
     m_eNow = m_eChosen;                             // (a quick second turn goes on from here)
 }
 
 eCameraLevel cWalkCamera::f_Wanted(const sWalkCameraFrame& l_oF) const {
+    if (m_eChosen == eCameraLevel::Floor && !l_oF.m_bFloorAllowed) return eCameraLevel::Far;   // (kept for the floors where it may)
     if (m_eChosen != eCameraLevel::Auto) return m_eChosen;
     if (l_oF.m_bNear) return eCameraLevel::Close;
     if (m_iStreak >= m_oLook.m_iFarSteps || l_oF.m_fOpen >= m_oLook.m_fOpenShare) return eCameraLevel::Far;
@@ -82,13 +87,14 @@ eCameraLevel cWalkCamera::f_Wanted(const sWalkCameraFrame& l_oF) const {
 void cWalkCamera::f_Update(const sWalkCameraFrame& l_oF, float l_fDtSeconds) {
     const float l_fDt = std::clamp(l_fDtSeconds, 0.0f, 0.25f), l_fMs = l_fDt * 1000.0f;
     const bool l_bNew = m_strFloor != l_oF.m_strFloor;
+    m_bFloorAllowed = l_oF.m_bFloorAllowed;
     if (l_bNew) {
         m_strFloor = l_oF.m_strFloor;
         m_iStreak = 0;
         m_fWantedMs = m_fSinceStepMs = 0.0f;
-        m_bIntro = m_bIntroOn && m_oLook.m_bIntro && l_oF.m_bNewFloor && m_eChosen != eCameraLevel::Floor;
+        m_bIntro = m_bIntroOn && m_oLook.m_bIntro && l_oF.m_bNewFloor && l_oF.m_bFloorAllowed && m_eChosen != eCameraLevel::Floor;
         m_fIntroMs = m_bIntro ? m_oLook.m_fIntroHoldMs : 0.0f;
-        m_eNow = m_eChosen == eCameraLevel::Auto ? eCameraLevel::Normal : m_eChosen;
+        m_eNow = m_eChosen == eCameraLevel::Auto ? eCameraLevel::Normal : f_Wanted(l_oF);
     } else if (l_oF.m_v2Hero != m_v2HeroWas) {
         m_iStreak = m_fSinceStepMs <= g_fStreakMs ? m_iStreak + 1 : 1;
         m_fSinceStepMs = 0.0f;
@@ -130,7 +136,8 @@ void cWalkCamera::f_Overview(sWalk3DCamera& l_oC, const sWalkCameraFrame& l_oF) 
     const float l_fW = (float)l_oF.m_v2Size.x * 0.5f, l_fD = (float)l_oF.m_v2Size.y * 0.5f;
     const float l_fAcross = l_fW * std::fabs(std::cos(l_fYaw)) + l_fD * std::fabs(std::sin(l_fYaw));
     const float l_fAlong = l_fW * std::fabs(std::sin(l_fYaw)) + l_fD * std::fabs(std::cos(l_fYaw));
-    const float l_fTanY = std::tan(glm::radians(std::clamp(l_oC.m_fFovYDeg, 10.0f, 120.0f)) * 0.5f), l_fTanX = l_fTanY * std::max(0.2f, l_oF.m_fAspect);
+    const float l_fTan = std::tan(glm::radians(std::clamp(l_oC.m_fFovYDeg, 10.0f, 120.0f)) * 0.5f);
+    const float l_fTanY = l_fTan * l_oF.m_v2Part.y, l_fTanX = l_fTan * std::max(0.2f, l_oF.m_fAspect) * l_oF.m_v2Part.x;
     const float l_fNearer = l_fAlong * std::cos(l_fPitch);   // its near edge is this much closer than its middle
     float l_fDist = std::max(l_fAcross / l_fTanX, l_fAlong * std::sin(l_fPitch) / l_fTanY) * 1.06f + l_fNearer;
     const glm::vec3 l_v3Hero((float)l_oF.m_v2Hero.x + 0.5f, 0.0f, (float)l_oF.m_v2Hero.y + 0.5f);
@@ -153,7 +160,7 @@ void cWalkCamera::f_Overview(sWalk3DCamera& l_oC, const sWalkCameraFrame& l_oF) 
 }
 
 bool cWalkCamera::f_Press(float l_fPx, float l_fPy) {
-    const glm::vec4& l_v4B = m_oLook.m_v4Button;
+    const glm::vec4 l_v4B = f_Button();
     if (l_fPx < l_v4B.x || l_fPy < l_v4B.y || l_fPx > l_v4B.x + l_v4B.z || l_fPy > l_v4B.y + l_v4B.w) return false;
     f_Cycle();
     return true;
@@ -161,7 +168,7 @@ bool cWalkCamera::f_Press(float l_fPx, float l_fPy) {
 
 void cWalkCamera::f_Build(std::vector<sQuad>& l_vOut) const {
     l_vOut.clear();
-    const glm::vec4& l_v4B = m_oLook.m_v4Button;
+    const glm::vec4 l_v4B = f_Button();
     if (l_v4B.z <= 0.0f || l_v4B.w <= 0.0f) return;
     const glm::vec4 l_v4Gold(0.62f, 0.50f, 0.28f, 0.85f), l_v4Dark(0.01f, 0.01f, 0.015f, 0.85f), l_v4Light(0.85f, 0.85f, 0.82f, 1.0f), l_v4Dim(0.12f, 0.12f, 0.13f, 1.0f);
     f_Solid(l_vOut, l_v4B.x, l_v4B.y, l_v4B.z, l_v4B.w, l_v4Gold);

@@ -130,6 +130,30 @@ void f_DecodeImage(const cgltf_image& l_oSrc, const std::string& l_strBaseDir, s
     f_ImageFree(l_pPx);
 }
 
+void f_MakeMips(sImage& l_oImg) {
+    if (l_oImg.m_iLevels > 1 || l_oImg.m_vRgba.empty() || l_oImg.m_iWidth <= 0 || l_oImg.m_iHeight <= 0) return;
+    std::vector<uint8_t>& l_vAll = l_oImg.m_vRgba;
+    l_vAll.reserve(l_vAll.size() + l_vAll.size() / 3 + 64);
+    size_t l_nFrom = 0;   // where the level above starts
+    for (int l_iW = l_oImg.m_iWidth, l_iH = l_oImg.m_iHeight; l_iW > 1 || l_iH > 1; l_oImg.m_iLevels++) {
+        const int l_iNw = std::max(1, l_iW / 2), l_iNh = std::max(1, l_iH / 2);
+        const size_t l_nTo = l_vAll.size();
+        l_vAll.resize(l_nTo + (size_t)l_iNw * (size_t)l_iNh * 4);
+        uint8_t* l_pOut = l_vAll.data() + l_nTo;
+        for (int l_iY = 0; l_iY < l_iNh; l_iY++) {
+            const uint8_t* l_pTop = l_vAll.data() + l_nFrom + (size_t)std::min(l_iH - 1, l_iY * 2) * (size_t)l_iW * 4;
+            const uint8_t* l_pLow = l_vAll.data() + l_nFrom + (size_t)std::min(l_iH - 1, l_iY * 2 + 1) * (size_t)l_iW * 4;
+            for (int l_iX = 0; l_iX < l_iNw; l_iX++) {
+                const size_t l_nL = (size_t)std::min(l_iW - 1, l_iX * 2) * 4, l_nR = (size_t)std::min(l_iW - 1, l_iX * 2 + 1) * 4;
+                for (size_t l_nC = 0; l_nC < 4; l_nC++) *l_pOut++ = uint8_t((l_pTop[l_nL + l_nC] + l_pTop[l_nR + l_nC] + l_pLow[l_nL + l_nC] + l_pLow[l_nR + l_nC]) / 4);
+            }
+        }
+        l_nFrom = l_nTo;
+        l_iW = l_iNw;
+        l_iH = l_iNh;
+    }
+}
+
 namespace {
 
 bool f_Convert(const cgltf_data* l_pD, const std::string& l_strBaseDir, sModel& l_oM, std::string* l_pError) {

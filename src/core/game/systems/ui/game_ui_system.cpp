@@ -2,6 +2,7 @@
 // small texts every screen asks for. The screens themselves: game_ui_system/*_ui.h.
 #include "game_ui_system.h"
 
+#include "controls_screen.h"
 #include "Audio.h"
 #include "art_styles.h"
 #include "atlas_file.h"
@@ -80,6 +81,7 @@ std::vector<cGame::eMainMenuRow> toms::cGameUi::f_MainMenuOrder() const {
     if (f_HubMenuUnlocked())   l_vRows.push_back(eMainMenuRow::Village);
     l_vRows.push_back(eMainMenuRow::Save);
     l_vRows.push_back(eMainMenuRow::Settings);
+    l_vRows.push_back(eMainMenuRow::Controls);
     if (m_oFileGate.f_DebugOn(toms::field::g_pszSystemDebugPage)) l_vRows.push_back(eMainMenuRow::Debug);   // the gameplay test switches (debug.json)
     if (m_oMenuState.m_bFullscreenAvailable) l_vRows.push_back(eMainMenuRow::Fullscreen);   // not on Android: always full screen
     if (m_oTower.m_oClimb.m_bOn) l_vRows.push_back(eMainMenuRow::GiveUp);   // a climb: back to the main screen at any time (docs/gameplay/30 §5)
@@ -158,6 +160,7 @@ std::string toms::cGameUi::f_ItemEffectSummary(const std::string& l_strId) const
 
 void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
     l_oU = toms::sUiState{};
+    m_oControlsScreen.f_Build(l_oU.m_oControls);   // Settings > Controls, over the title or the player menu (docs/gameplay/46)
 
     // ---- title (the boot screen takes the whole screen) ----
     if (m_oTitle.f_IsOpen()) {
@@ -219,6 +222,7 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
 
 void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (m_oFileGate.f_FileGateEvent(l_strName)) return;   // the download box's Retry / Back to the title (docs/engine/26 §4.2)
+    if (m_oControlsScreen.f_Event(l_strName, l_iArg)) return;
     // ---- title ----
     if (l_strName == toms::ui::g_pszTitleRow)     { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_ClickRow(l_iArg)); return; }
     if (l_strName == toms::ui::g_pszTitleHover)   { if (m_oTitle.f_IsOpen()) m_oTitle.f_HoverRow(l_iArg); return; }
@@ -245,6 +249,8 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     // the command menu (docs/gameplay/41): a command, a row of its list, back; a monster tapped is the attack's target
     if (l_strName == toms::ui::g_pszBattleCmd)      { m_oBattleSys.f_Commands().f_PickMain(l_iArg); return; }
     if (l_strName == toms::ui::g_pszBattleCmdRow)   { m_oBattleSys.f_Commands().f_PickRow(l_iArg); return; }
+    if (l_strName == toms::ui::g_pszBattleCmdFoe)   { m_oBattleSys.f_Commands().f_MarkFoe(l_iArg); return; }
+    if (l_strName == toms::ui::g_pszBattleCmdConfirm) { m_oBattleSys.f_Commands().f_Confirm(); return; }
     if (l_strName == toms::ui::g_pszBattleCmdBack)  { m_oBattleSys.f_Commands().f_Back(); return; }
     if (l_strName == toms::ui::g_pszBattleTarget) {
         if (m_oBattleSys.f_Commands().f_Choosing()) m_oBattleSys.f_Commands().f_PickFoe(l_iArg);

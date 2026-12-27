@@ -447,6 +447,10 @@ int main() {
               "a graphics row: its option's next choice, no prompt");
         CHECK(l_oT.f_ClickRow(7) == eTitleAction::AskQualityChange, "the last quality row is still one");
         l_oT.f_Cancel();
+        l_oT.f_SetControlsRow(true);   // Controls: the last row (docs/gameplay/46)
+        CHECK(l_oT.f_SettingsRowCount() == 15 && l_oT.f_ClickRow(14) == eTitleAction::OpenControls, "the last row opens Controls");
+        CHECK(l_oT.f_ClickRow(13) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 5, "the last graphics row is still one");
+        l_oT.f_SetControlsRow(false);
         l_oT.f_SetGraphicsRows(0);
         l_oT.f_SetQualityRows(0, 0);
 

@@ -82,7 +82,7 @@ python tools/model3d/lighten.py Build/art_out/models/toad.glb --kind creature --
 - **選錯會弄壞模型：** `creature` 會讓房子的薄牆破洞；`building` 無法合併苔蛙身上幾千片分開的青苔。
 - **魔王和特別的東西保留較多三角形**（負責人，2026-12-23）。自己指定數量，例如 `--kind creature --triangles 20000 --texture 2048`，
   或直接用完整模型。畫面上一次只有一隻魔王。
-- **薄布和臉：** `--detail 420` 讓薄布保持完整，`--face` 把重畫的正面圖放到臉上（[29](29_3D_HERO.md) §2）。
+- **薄布和臉：** `--detail 420` 讓薄布保持完整，`--detail 800` 用於裙子和長外套；布只有一層、會整片消失時加上 `--thin`；`--face` 把重畫的正面圖放到臉上（[29](29_3D_HERO.md) §2）。
 - **檔案要更小：** 輕量版大部分是貼圖。用 `--texture 512`，房子從 1.5 MB 變成 0.7 MB。
 
 ## 5. 檢查模型

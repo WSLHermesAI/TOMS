@@ -306,7 +306,7 @@ void toms::cWalkView3D::f_DrawWalk3D() {
         m_pRen->f_EndWorld();
     }
     f_DrawWalk3DStairPointer();
-    if (m_oWalk.m_bFirstPerson) m_oFpPad.f_Draw(m_pRen, f_FpPadScreen());   // the six arrows (docs/gameplay/29 §1)
+    if (f_FpPadShown()) m_oFpPad.f_Draw(m_pRen, f_FpPadScreen());   // the arrows (docs/gameplay/29 §1)
     m_oMiniMap.f_Draw(m_pRen, f_MiniMapFrame());   // (docs/gameplay/29 §3b)
     m_upCamera->f_Draw(m_pRen);                     // its level's button (docs/gameplay/45)
 }

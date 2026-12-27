@@ -194,7 +194,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     }
     // walking a floor in 3D (data/stage3d.json, docs/gameplay/24)
     m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
-    m_oData.m_jKeyMap = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataKeymap));   // which keys do what (data/keymap.json)
+    f_SetUpControls();   // data/keymap.json: which keys do what (docs/gameplay/46)
     m_oCast.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataActors3d)), [this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });   // the 3D fighters (docs/engine/29 §4)
     m_oTown.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTown)), f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTownPeople)), [this](const std::string& l_strPath) { return toms::f_VfsExists(m_upRes->f_Resolve(l_strPath)); });   // the 3D town (docs/gameplay/39)
     m_oTown.f_SetPlaceOpen([this](const std::string& l_strAct) { return l_strAct != toms::ui::g_pszMainSmith || m_oStory.f_SmithOpen(); });
@@ -387,25 +387,17 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // TTF codepoint collector above already globs, so its glyphs are in the atlas before this
     // runs -- on both desktop and web, since the atlas is now built the same way on both.
     {
-        toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
-        bool l_bHaveSettings = false;
-        m_oSettings = toms::f_LoadGameSettings(toms::f_SettingsPath(), &l_bHaveSettings);
-        m_oGameplayDebug.f_LoadSaved();   // System > Debug: gameplay's, saved (docs/gameplay/29 §2)
         m_oLocale.f_LoadFromFile(m_oArt.f_PathOf(toms::key::g_pszDataText));
-        // TOMS_LANGUAGE (the test runners: "en") picks the language without saving it; a saved language that is not
-        // offered (text.json "offered") plays in English
-        const char* l_pszForced = std::getenv("TOMS_LANGUAGE");
-        if (!m_oLocale.f_SetLanguage(l_pszForced && *l_pszForced ? std::string(l_pszForced) : m_oSettings.m_strLanguage)) m_oLocale.f_SetLanguage("en");
-        if (!(l_pszForced && *l_pszForced)) m_oSettings.m_strLanguage = m_oLocale.f_LanguageCode();
-        m_oTitle.f_SetSlotCount(m_oSettings.m_iSlotCount);
-        m_oTitle.f_SetLanguageCount(m_oLocale.f_LanguageCount());
-        m_oTitle.f_SetLanguageIndex(m_oLocale.f_LanguageIndex());
-        m_oTitle.f_SetStyleCount((int)m_oSprites.m_vArtStyles.size());
-        m_oTitle.f_SetStyleIndex(m_oUi.f_ChosenArtStyle());
+        const bool l_bHaveSettings = f_ReadSettings();
+        m_oTitle.f_SetControlsRow(true);   // Settings > Controls (docs/gameplay/46)
         m_oTitle.f_SetGraphicsRows(toms::gfx::g_iCount);   // Settings > Graphics (docs/engine/27)
         m_oTitle.f_Open();
         m_oUi.f_RefreshSlots();
+#if !defined(__EMSCRIPTEN__)   // (the web: the saved file may still be on its way from IndexedDB, never written over: f_SettingsArrived)
         if (!l_bHaveSettings) m_oUi.f_ApplyLanguage();   // write defaults once, so the file exists
+#else
+        (void)l_bHaveSettings;
+#endif
     }
     // init SFX subsystem (no-op if no audio device/context; headless-safe).
     m_oAudio.f_Init([this](const std::string& l_strKey) { return m_oArt.f_PathOf(l_strKey.c_str()); });

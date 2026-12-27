@@ -1,0 +1,35 @@
+{
+  "_comment": "A weapon's details (docs/gameplay/30 §1c): the sword (Lv 2: its second ultimate opens at Lv 3) marked in the Equipment tab, its Info key pressed, scrolled a step, closed and opened again.",
+  "include": "../_shared/mid_game.json",
+  "scene": "menu",
+  "player": {
+    "lv": 20,
+    "give": [
+      "qingxiao_blade"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "inventory": [
+      "mat_iron_ore"
+    ],
+    "weaponLevel": {
+      "sword": 2
+    },
+    "weaponExp": {
+      "sword": 9
+    }
+  },
+  "menu": {
+    "tab": "gear"
+  },
+  "test": {
+    "frames": 60,
+    "acts": "pm_cell:2@6",
+    "keys": "f@12,down@20,esc@28,f@36"
+  },
+  "expect": {
+    "menuTab": "gear",
+    "weaponInfo": true
+  }
+}

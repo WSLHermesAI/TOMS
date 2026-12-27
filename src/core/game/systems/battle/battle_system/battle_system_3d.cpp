@@ -76,6 +76,7 @@ toms::sBattle3DCamera toms::cBattleSystem::f_Battle3DCamera(const glm::vec2& l_v
     const glm::vec3 l_v3WideEye = l_oC.m_v3Eye;
     // the hero shoots: from behind him (docs/gameplay/41 §5; battle_shots.h). Everything below goes on top of it
     const float l_fTanUp = std::tan(glm::radians(l_oC.m_fFovYDeg) * 0.5f) / std::max(1.0f, l_v2Device.y);
+    f_ApplyCloseup(l_oC, glm::vec2(l_v4Canvas.z, l_v4Canvas.w) * l_fTanUp);   // close on the monster picked or attacking
     f_ApplyShot(l_oC, glm::vec2(l_v4Canvas.z, l_v4Canvas.w) * l_fTanUp, l_v3Sway);
     auto l_fnMiddle = [&](int l_iWho) { return f_FighterGround(l_iWho) + glm::vec3(0.0f, f_Battle3DHeight(l_iWho) * 0.55f, 0.0f); };
     // a close-up (a special move's "camera" block, the first danger's intro): a push in on its fighter, eased in and out;
@@ -217,7 +218,7 @@ void toms::cBattleSystem::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4V
     m_oBView.m_v2Battle3DDevice = l_v2Device;
     // His step between the cells is in the stage's own view's pixels: made metres as that view sees them, so he does not
     // slide over the ground when the camera moves (behind him, a close-up)
-    if (m_oBView.m_fHeroStepPx <= 0.0f || (m_oCs.m_iCamMs <= 0 && m_oCs.m_iSlowMs <= 0 && m_oShots.f_Weight(false) <= 0.0f)) {
+    if (m_oBView.m_fHeroStepPx <= 0.0f || (m_oCs.m_iCamMs <= 0 && m_oCs.m_iSlowMs <= 0 && m_oShots.f_Weight(false) <= 0.0f && m_oCloseup.f_Weight(false) <= 0.0f)) {
         bool l_bOk = false;
         float l_fPx = 0.0f;
         f_Battle3DToDesign(f_Battle3DMark(-1), l_bOk, &l_fPx);

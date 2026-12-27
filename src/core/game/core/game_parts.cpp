@@ -44,7 +44,7 @@ std::unique_ptr<toms::cWalkView3D> sGameParts::f_MakeWalkView() {
 }
 
 std::unique_ptr<toms::cTownView> sGameParts::f_MakeTown() {
-    return std::make_unique<toms::cTownView>(toms::cTownView::sData{m_pRen, m_oCast, m_oGear, m_oLocale, m_oAudio, m_oArt, m_bPhone});
+    return std::make_unique<toms::cTownView>(toms::cTownView::sData{m_pRen, m_oCast, m_oGear, m_oLocale, m_oAudio, m_oArt, m_bPhone, m_oSettings});
 }
 
 std::unique_ptr<toms::cStorySystem> sGameParts::f_MakeStory() {
@@ -56,7 +56,7 @@ std::unique_ptr<toms::cFileGate> sGameParts::f_MakeFileGate() {
 }
 
 std::unique_ptr<toms::cGameUi> sGameParts::f_MakeUi() {
-    return std::make_unique<toms::cGameUi>(toms::cGameUi::sData{m_oShop, m_oItems, m_oPl, m_oStory, m_oGear, m_oWeaponLevels, m_oProgress, m_oMenuState, m_mapEntityStatus, m_mapFogSeen, m_mapWalked, m_mapWalkedWidth, m_mapFogSeenWidth, m_oWalk, m_oRun, m_mapMissionTrackers, m_oMeta, m_vNotifications, m_oCs, m_oDlg, m_oTravel, m_oSave, m_oTitle, m_oFloors, m_oTower, m_oData, m_oAudio, m_oStats, m_oOverlays, m_oMover, m_oFileGate, m_strCurStage, m_oBus, m_oLocale, m_oSt, m_oFloorRules, m_oArt, m_oBattleSys, m_oTuning, m_iTotalStages, m_oGameplayDebug, m_oSettings, m_oWalkView, m_oSprites, m_bSkipStartStory, m_oMain, m_bShowVersion, m_strVersionLabel, m_strActiveEndingId, m_iHideMask, m_pRen, m_oBView, m_oCellRules, m_oArena, m_oMiniGame, m_oMiniGames, m_fUiScale, m_oDungeon, m_oTown});
+    return std::make_unique<toms::cGameUi>(toms::cGameUi::sData{m_oShop, m_oItems, m_oPl, m_oStory, m_oGear, m_oWeaponLevels, m_oProgress, m_oMenuState, m_mapEntityStatus, m_mapFogSeen, m_mapWalked, m_mapWalkedWidth, m_mapFogSeenWidth, m_oWalk, m_oRun, m_mapMissionTrackers, m_oMeta, m_vNotifications, m_oCs, m_oDlg, m_oTravel, m_oSave, m_oTitle, m_oFloors, m_oTower, m_oData, m_oAudio, m_oStats, m_oOverlays, m_oMover, m_oFileGate, m_strCurStage, m_oBus, m_oLocale, m_oSt, m_oFloorRules, m_oArt, m_oBattleSys, m_oTuning, m_iTotalStages, m_oGameplayDebug, m_oSettings, m_oWalkView, m_oSprites, m_bSkipStartStory, m_oMain, m_bShowVersion, m_strVersionLabel, m_strActiveEndingId, m_iHideMask, m_pRen, m_oBView, m_oCellRules, m_oArena, m_oMiniGame, m_oMiniGames, m_fUiScale, m_oDungeon, m_oTown, m_oControlsScreen});
 }
 
 std::unique_ptr<toms::cPreviews> sGameParts::f_MakePreviewSys() {

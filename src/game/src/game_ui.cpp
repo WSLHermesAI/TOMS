@@ -34,6 +34,7 @@ const sDocSpec g_arrDocs[] = {
     {toms::key::g_pszUiTitle,        [](const toms::sUiState& l_oS) { return l_oS.m_oTitle.m_bVisible; }},
     {toms::key::g_pszUiEnding,       [](const toms::sUiState& l_oS) { return l_oS.m_oEnding.m_bVisible; }},
     {toms::key::g_pszUiMinigame,     [](const toms::sUiState& l_oS) { return l_oS.m_oMinigame.m_bVisible; }},
+    {toms::key::g_pszUiControls,     [](const toms::sUiState& l_oS) { return l_oS.m_oControls.m_bVisible; }},
     {toms::key::g_pszUiOverlay,      [](const toms::sUiState&)   { return true; }},
 };
 
@@ -71,6 +72,7 @@ bool cGameUi::f_Init(Rml::Context* l_pCtx, cGame* l_pGame, const std::string& l_
     l_oC.Bind(toms::ui::g_pszMain, &m_oState.m_oMain);
     l_oC.Bind(toms::ui::g_pszEnding, &m_oState.m_oEnding);
     l_oC.Bind(toms::ui::g_pszMinigame, &m_oState.m_oMinigame);
+    l_oC.Bind(toms::ui::g_pszControls, &m_oState.m_oControls);
     l_oC.Bind(toms::ui::g_pszOverlay, &m_oState.m_oOverlay);
     // act('name') / act('name', n): the one event every button uses. The innermost handler wins
     // (a choice inside the dialogue box must not also count as a click on the box).
@@ -211,6 +213,7 @@ void cGameUi::f_Sync() {
     l_fnTake(m_oState.m_oMain, l_oNext.m_oMain);
     l_fnTake(m_oState.m_oEnding, l_oNext.m_oEnding);
     l_fnTake(m_oState.m_oMinigame, l_oNext.m_oMinigame);   // a reward event (docs/gameplay/07 phase 6)
+    l_fnTake(m_oState.m_oControls, l_oNext.m_oControls);   // Settings > Controls (docs/gameplay/46)
     if (l_oNext.m_oStore.m_bVisible || l_oNext.m_oStore.m_bUnlockedDialog) m_oState.m_oStore = std::move(l_oNext.m_oStore);
     else { m_oState.m_oStore.m_bVisible = false; m_oState.m_oStore.m_bUnlockedDialog = false; }
     m_oState.m_oOverlay = std::move(l_oNext.m_oOverlay);
@@ -228,6 +231,7 @@ void cGameUi::f_Sync() {
             {toms::ui::g_pszNotice, m_oState.m_oNotice.m_bVisible},     {toms::ui::g_pszStageSelect, m_oState.m_oStageSelect.m_bVisible},
             {toms::ui::g_pszMain, m_oState.m_oMain.m_bVisible},
             {toms::ui::g_pszEnding, m_oState.m_oEnding.m_bVisible},     {toms::ui::g_pszMinigame, m_oState.m_oMinigame.m_bVisible},
+            {toms::ui::g_pszControls, m_oState.m_oControls.m_bVisible},
         };
         static_assert(std::size(l_arrScreens) <= m_nScreens, "GameUi::m_arrWasShown: one per screen");
         for (size_t l_nI = 0; l_nI < std::size(l_arrScreens); l_nI++) {
@@ -254,6 +258,13 @@ void cGameUi::f_Sync() {
         const std::string l_strKey = std::to_string(m_oState.m_oTitle.m_iPage) + "|" + std::to_string(l_iSel) + l_strTextScale;
         if (l_strKey != m_strTitleSelKey) { m_strTitleSelKey = l_strKey; m_iTitleScrollFrames = 2; }
     }
+    {   // Settings > Controls: its marked cell
+        int l_iSel = -1;
+        const auto& l_vR = m_oState.m_oControls.m_vRows;
+        for (size_t l_nI = 0; l_nI < l_vR.size(); l_nI++) if (l_vR[l_nI].m_bSelected || l_vR[l_nI].m_bKeysSelected || l_vR[l_nI].m_bPadSelected) l_iSel = (int)l_nI;
+        const std::string l_strKey = std::to_string(m_oState.m_oControls.m_bVisible) + "|" + std::to_string(l_iSel) + l_strTextScale;
+        if (l_strKey != m_strControlsSelKey) { m_strControlsSelKey = l_strKey; m_iControlsScrollFrames = 2; }
+    }
     for (size_t l_nI = 0; l_nI < m_vDocs.size(); l_nI++) {
         sDoc& l_oD = m_vDocs[l_nI];
         if (!l_oD.m_pDoc) continue;
@@ -267,9 +278,16 @@ void cGameUi::f_Sync() {
                 if (l_pSel) l_pSel->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest,
                                                                        Rml::ScrollBehavior::Instant, Rml::ScrollParentage::Closest));
         }
+        if (l_bWant && l_oD.m_bShown && std::strcmp(g_arrDocs[l_nI].m_pszKey, toms::key::g_pszUiPlayer) == 0) f_ScrollWeaponInfo(l_oD.m_pDoc);
         if (l_bWant && l_oD.m_bShown && m_iTitleScrollFrames > 0 && std::strcmp(g_arrDocs[l_nI].m_pszKey, toms::key::g_pszUiTitle) == 0) {
             --m_iTitleScrollFrames;
             if (Rml::Element* l_pSel = l_oD.m_pDoc->QuerySelector(toms::ui::g_pszTitleRowSelected))
+                l_pSel->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest,
+                                                                  Rml::ScrollBehavior::Instant, Rml::ScrollParentage::Closest));
+        }
+        if (l_bWant && l_oD.m_bShown && m_iControlsScrollFrames > 0 && std::strcmp(g_arrDocs[l_nI].m_pszKey, toms::key::g_pszUiControls) == 0) {
+            --m_iControlsScrollFrames;
+            if (Rml::Element* l_pSel = l_oD.m_pDoc->QuerySelector(toms::ui::g_pszCtlSelected))
                 l_pSel->ScrollIntoView(Rml::ScrollIntoViewOptions(Rml::ScrollAlignment::Nearest, Rml::ScrollAlignment::Nearest,
                                                                   Rml::ScrollBehavior::Instant, Rml::ScrollParentage::Closest));
         }
@@ -278,6 +296,18 @@ void cGameUi::f_Sync() {
         else l_oD.m_pDoc->Hide();
         l_oD.m_bShown = l_bWant;
     }
+}
+
+// A weapon's details (docs/gameplay/30 §1c): from the top when they open, then a step for each up / down pressed
+void cGameUi::f_ScrollWeaponInfo(Rml::ElementDocument* l_pDoc) {
+    const toms::sUiWeaponInfo& l_oInfo = m_oState.m_oPlayer.m_oInfo;
+    if (!l_oInfo.m_bVisible) { m_iInfoResetFrames = 2; m_iInfoScroll = 0; return; }
+    Rml::Element* l_pBox = l_pDoc->GetElementById(toms::ui::g_pszWeaponScroll);
+    if (!l_pBox) return;
+    if (m_iInfoResetFrames > 0) { --m_iInfoResetFrames; l_pBox->SetScrollTop(0.0f); return; }
+    if (l_oInfo.m_iScroll == m_iInfoScroll) return;
+    l_pBox->SetScrollTop(l_pBox->GetScrollTop() + (float)(l_oInfo.m_iScroll - m_iInfoScroll) * l_pBox->GetClientHeight() * 0.25f);
+    m_iInfoScroll = l_oInfo.m_iScroll;
 }
 
 }  // namespace toms::next

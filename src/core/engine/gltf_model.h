@@ -75,8 +75,13 @@ struct sImage {
     std::string m_strName;
     int m_iWidth = 0, m_iHeight = 0;
     std::vector<uint8_t> m_vRgba;           // decoded, 4 bytes per pixel; empty = could not decode, or:
+    int m_iLevels = 1;                      // > 1: f_MakeMips put the smaller copies behind the picture in m_vRgba
     std::vector<uint8_t> m_vGpuFile;        // a KTX the graphics chip reads as it is (ASTC, its mips in it; docs/engine/32 §6)
 };
+
+// The picture's smaller copies (box filter, down to 1 x 1), as the GPU wants them. A loader's thread makes them here, or the upload does
+// (a 2048 picture takes long enough to be seen as a stop).
+void f_MakeMips(sImage& l_oImg);
 
 struct sTexture {
     int m_iImage = -1;

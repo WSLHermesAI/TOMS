@@ -183,6 +183,7 @@ void toms::cBattleSystem::f_BattleTapAttack() {
         }
         const std::string l_strKey = m_oGear.f_WeaponKey();
         m_oCs.m_oCombo.f_Start(toms::f_ComboSettings(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)), m_oProgress.f_ComboCharge());
+        if (m_oTuning.m_oWeaponPlay.f_Get(l_strKey).m_bTapHits) m_oCs.m_iComboCount = m_oCs.m_iPlayDealt = 0;
         m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszComboGo);
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
@@ -193,8 +194,9 @@ void toms::cBattleSystem::f_BattleTapAttack() {
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         for (size_t l_nI = 0; l_nI < l_vBefore.size() && l_nI < m_oCs.m_oCombo.f_PointsHit().size(); l_nI++)
             if (!l_vBefore[l_nI] && m_oCs.m_oCombo.f_PointsHit()[l_nI]) f_ComboHint((int)l_nI, /*hit=*/true);
+        if (f_TrackCut()) return;
         break;
-    case toms::cComboPlay::eTap::Miss: m_oAudio.f_Play(toms::key::g_pszSfxDeny); break;
+    case toms::cComboPlay::eTap::Miss: m_oCs.m_iComboCount = 0; m_oAudio.f_Play(toms::key::g_pszSfxDeny); break;
     case toms::cComboPlay::eTap::Ignored: break;
     }
     if (m_oCs.m_oCombo.f_Done()) f_ResolveCombo();

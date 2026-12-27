@@ -69,6 +69,23 @@ bool cBattleStage::f_LoadTerrain(const nlohmann::json& l_jT, const std::string& 
             if (l_pRef->f_Valid()) l_oM.m_vTextures[(size_t)l_pRef->m_iTexture].m_bSrgb = true;
     }
     l_oL.m_mapModels[toms::field::g_pszTerrain] = l_oP.m_spModel;
+    const auto l_itWoods = l_jT.find(toms::field::g_pszWoods);
+    if (l_itWoods != l_jT.end()) {
+        const std::string l_strPath = l_strAssetDir + "/" + l_itWoods->value(toms::field::g_pszModel, std::string());
+        std::string l_strBytes, l_strWhy;
+        if (!toms::f_VfsReadAll(l_strPath, l_strBytes)) { l_oL.m_strError = "cannot read " + l_strPath; return false; }
+        auto l_spWoods = std::make_shared<sWoods>();
+        const std::string l_strDir = l_strPath.substr(0, l_strPath.find_last_of("/\\"));
+        l_spWoods->m_spNear = f_ModelOf(l_strBytes, l_strDir, l_oL.m_strError);
+        if (!l_spWoods->m_spNear) return false;
+        if (!l_spWoods->m_oField.f_Make(*l_itWoods, l_jT.value(toms::field::g_pszTrees, nlohmann::json::array()), l_oPlan, l_spWoods->m_spNear->m_oModel, l_strWhy)) { l_oL.m_strError = l_strPath + ": " + l_strWhy; return false; }
+        l_spWoods->m_spFar = std::make_shared<sModel>(*l_spWoods->m_spNear);   // (the same kit, its places its own)
+        l_spWoods->m_spFar->m_oPose.f_Bind(&l_spWoods->m_spFar->m_oModel);
+        l_spWoods->m_spFar->m_oPose.f_UpdateWorld();
+        l_oL.m_mapModels[toms::field::g_pszWoods] = l_spWoods->m_spNear;
+        l_oL.m_mapModels[toms::field::g_pszTrees] = l_spWoods->m_spFar;
+        l_oL.m_spWoods = l_spWoods;
+    }
     const auto l_itMeadow = l_jT.find(toms::field::g_pszMeadow);
     if (l_itMeadow == l_jT.end()) return true;
     const std::string l_strPath = l_strAssetDir + "/" + l_itMeadow->value(toms::field::g_pszModel, std::string());
@@ -84,7 +101,14 @@ bool cBattleStage::f_LoadTerrain(const nlohmann::json& l_jT, const std::string& 
 }
 
 void cBattleStage::f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick) {
-    if (l_fThick <= 0.0f) return;
+    if (m_spWoods) {   // (Settings > Graphics > Grass thins the woods too, never to nothing)
+        sModel& l_oNear = *m_spWoods->m_spNear;
+        sModel& l_oFar = *m_spWoods->m_spFar;
+        m_spWoods->m_oField.f_Choose(l_oNear.m_oModel, l_oFar.m_oModel, m_v3Eye, l_mat4ViewProj, 0.5f + 0.5f * l_fThick);
+        m_oRenderer.f_Draw(*l_oNear.m_spGpu, l_oNear.m_oPose, glm::mat4(1.0f), true);
+        m_oRenderer.f_Draw(*l_oFar.m_spGpu, l_oFar.m_oPose, glm::mat4(1.0f), false);
+    }
+    if (!m_spMeadow || l_fThick <= 0.0f) return;
     sModel& l_oKit = *m_spMeadow->m_spKit;
     m_spMeadow->m_oField.f_Choose(l_oKit.m_oModel, m_v3Eye, l_mat4ViewProj, l_fThick);
     m_oRenderer.f_Draw(*l_oKit.m_spGpu, l_oKit.m_oPose, glm::mat4(1.0f), false);   // (no shadows of its own: too small, too many)

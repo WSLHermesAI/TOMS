@@ -3,7 +3,8 @@
 //
 // A stage's prop "terrain" (town.json "terrain", with what stands on it put in by toms::cTownView):
 //   "grass", "earth", "paving", "bumps": the pictures (bumps: the paving's normal map), "repeat": metres a picture covers
-//   "from", "to": where one can walk (no hills there); "reach": how far the ground goes beyond it; "bump", "hills": metres high
+//   "from", "to": where one can walk (no hills there); "reach": how far the ground goes beyond it; "bump", "hills": metres high,
+//   "peaks": the mountains' at the end of the reach
 //   "ground": the roads and trodden places: "kind" (paving, earth), "at" with "size" (a rectangle) or "radius" (round)
 //   "blocks": the buildings, [x0, z0, x1, z1]; "round": the other things not walked through, [x, z, radius]
 #pragma once
@@ -30,7 +31,7 @@ private:
     struct sPlace { glm::vec2 m_v2Mid{0.0f}, m_v2Half{0.0f}; float m_fRadius = 0.0f; bool m_bPaved = false; };
     static float f_From(const sPlace& l_oP, const glm::vec2& l_v2At);   // metres outside it, inside less than 0
     std::string m_strGrass, m_strEarth, m_strPaving, m_strBumps;
-    float m_fRepeat = 3.0f, m_fReach = 100.0f, m_fBump = 0.07f, m_fHills = 4.0f;
+    float m_fRepeat = 3.0f, m_fReach = 100.0f, m_fBump = 0.07f, m_fHills = 4.0f, m_fPeaks = 0.0f;
     glm::vec2 m_v2From{0.0f}, m_v2To{1.0f};
     std::vector<sPlace> m_vPlaces;
     std::vector<glm::vec4> m_vBlocks;

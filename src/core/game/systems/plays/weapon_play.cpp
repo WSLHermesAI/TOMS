@@ -48,6 +48,9 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
     l_oW.m_strId = l_strId;
     if (!l_jJ.is_object()) return l_oW;
     l_oW.m_iMissWaitMs = std::max(0, l_jJ.value(toms::field::g_pszMissWaitMs, 0));
+    l_oW.m_iMissFail = std::max(1, l_jJ.value(toms::field::g_pszMissFail, l_oW.m_iMissFail));
+    l_oW.m_strSlash = l_jJ.value(toms::field::g_pszSlash, std::string());
+    l_oW.m_bTapHits = l_jJ.value(toms::field::g_pszTapHits, false);
     if (l_jJ.contains(toms::field::g_pszMissBack) && l_jJ[toms::field::g_pszMissBack].is_array()) {
         for (const auto& l_jR : l_jJ[toms::field::g_pszMissBack]) {
             if (!l_jR.is_object()) continue;

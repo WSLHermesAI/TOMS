@@ -4,6 +4,7 @@
 #pragma once
 
 #include "game_ui_system.h"
+#include "weapon_info.h"
 
 namespace toms {
 
@@ -11,8 +12,7 @@ class cSystemPageUi;
 
 class cPlayerMenuUi : private sGameUiData {
 public:
-    cPlayerMenuUi(const sGameUiData& l_oD, const cGameUi& l_oUi, const cSystemPageUi& l_oSystem)
-        : sGameUiData(l_oD), m_oUi(l_oUi), m_oSystem(l_oSystem) {}
+    cPlayerMenuUi(const sGameUiData& l_oD, const cGameUi& l_oUi, const cSystemPageUi& l_oSystem);
     void f_Build(sUiState& l_oU) const;
 
 private:
@@ -27,10 +27,12 @@ private:
     void f_ItemDetail(sUiPlayer& l_oP, const sItemCell& l_oC) const;
     void f_Compare(sUiPlayer& l_oP, const std::string& l_strId) const;       // a piece against what its slot wears now
     void f_WeaponLines(sUiPlayer& l_oP, const std::string& l_strId) const;   // its level, its combo, every level to come
+    void f_WeaponInfo(sUiPlayer& l_oP) const;    // the "Info" popup (docs/gameplay/30 §1c)
     void f_Buttons(sUiPlayer& l_oP, const std::vector<sItemButton>& l_vBs) const;
 
     const cGameUi& m_oUi;
     const cSystemPageUi& m_oSystem;
+    const cWeaponInfo m_oWeaponInfo;
 };
 
 }  // namespace toms

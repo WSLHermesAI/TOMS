@@ -4,6 +4,7 @@
 #include "battle_signals.h"
 #include "battle_state.h"
 #include "battle_tuning.h"
+#include "controls_screen.h"
 #include "dialogue_state.h"
 #include "dungeon_run.h"
 #include "equipment_system.h"
@@ -256,6 +257,7 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
             f_HandleTitleAction(m_oTitle.f_AfterQuality());
             break;
         case toms::eTitleAction::CycleGraphics:       m_oWalkView.f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
+        case toms::eTitleAction::OpenControls:        m_oControlsScreen.f_Open(); break;
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::eTitleAction::AskNewGameInSlot:
         case toms::eTitleAction::DismissNewGameConfirm:

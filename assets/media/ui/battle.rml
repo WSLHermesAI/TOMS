@@ -47,7 +47,7 @@
          data-event-click="act('battle_target', i)"></div></div>
     <!-- each monster's head (the owner, 2026-11-12): its name, HP and next move on top of where it stands (head_x, head_y:
          its box's top middle; on the 3D stage, projected), not in the layout's slot -->
-    <div data-for="f, i : battle.foes"><div class="fhead" data-class-target="f.target" data-class-down="f.down"
+    <div data-for="f, i : battle.foes"><div class="fhead" data-class-target="f.target" data-class-down="f.down" data-class-away="f.away"
          data-style-left="f.head_x + 'px'" data-style-top="f.head_y + 'px'" data-event-click="act('battle_target', i)">
         <div class="fpickarrow" data-if="battle.cmd_target && f.target"></div>
         <div class="warn" data-if="f.warn">!</div>
@@ -127,6 +127,11 @@
             <div class="mb-hint" data-if="battle.cmd_hint != ''">{{battle.cmd_hint}}</div>
             <div data-for="r, i : battle.cmd_rows"><div class="mb-row btn" data-class-off="!r.enabled" data-class-on="r.selected" data-event-click="act('battle_cmd_row', i)">
                 <span class="mb-name">{{r.label}}</span><span class="mb-sub">{{r.sub}}</span></div></div>
+            <!-- whom to attack: a card each; the camera goes close to the one marked (docs/gameplay/41 §5b) -->
+            <div data-if="battle.cmd_target"><div data-for="f, i : battle.foes"><div class="foe-card btn" data-if="!f.down" data-class-on="f.target" data-event-click="act('battle_cmd_foe', i)">
+                <div class="fc-name">{{f.name}}</div><div class="fc-hp">{{f.hp_line}}</div>
+                <div class="fc-bar"><div class="fc-fill" data-style-width="f.hp_pct + '%'"></div></div></div></div></div>
+            <div class="mb-pick btn" data-if="battle.cmd_target" data-event-click="act('battle_cmd_confirm')">{{battle.cmd_confirm}}</div>
             <div class="mb-back btn" data-event-click="act('battle_cmd_back')">{{battle.cmd_back}}</div>
         </div>
         <div id="crit" data-if="battle.crit_armed">{{battle.crit_hint}}</div>

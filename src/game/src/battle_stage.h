@@ -22,6 +22,7 @@
 #include "gltf_model.h"
 #include "gltf_renderer.h"
 #include "grass_field.h"
+#include "tree_field.h"
 #include "floor_mesh.h"      // WallPiece: the walking floor's instanced walls
 
 #include <json.hpp>
@@ -56,6 +57,7 @@ public:
         float m_fDim = 0.0f;   // 0..1: darker (a special move); never black, the stage stays faintly there
         glm::vec4 m_v4SeeThrough{0.0f};   // walls between the eye and xyz, within w metres of that line, drawn half (GltfRenderer::Frame)
         float m_fSeeThroughAlpha = 0.5f;  // how much of those walls stays
+        glm::vec2 m_v2LensShift{0.0f};   // the picture's middle moved on the screen (-1..1: a split screen, docs/gameplay/29 §3b)
         float m_fMoon = 1.0f;  // the moonlight's share now (clouds passing)
         struct sPoint { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fIntensity = 1.0f, m_fRange = 6.0f; };
         std::vector<sPoint> m_vPoints;   // fires, flashes: strongest first; the renderer takes up to 3 beside the moon
@@ -117,12 +119,14 @@ private:
         std::shared_ptr<gltf::cPose> m_spPose;   // a "node" prop: its own pose, only that node shown
         glm::mat4 m_mat4Place{1.0f};
         bool m_bCastShadows = true;
+        float m_fSpin = 0.0f;       // it turns round its own front line, radians a second (a windmill's sails)
         float m_fEyeClear = 0.0f;   // not drawn while the eye is this near (a lamp post before the camera)
         bool m_bNoFog = false, m_bAfloat = false;   // the sea and what is on it: seen through the fog; it goes up and down
         std::vector<std::vector<glm::mat4>> m_vPlaces;   // a scattered kit: each node's places, all of them (f_ClearOfEye)
     };
     struct sFlow { std::shared_ptr<sModel> m_spModel; size_t m_nMaterial = 0; glm::vec2 m_v2Speed{0.0f}; };   // a liquid: its picture moves
     struct sMeadow { std::shared_ptr<sModel> m_spKit; cGrassField m_oField; };   // a "terrain" prop's
+    struct sWoods { std::shared_ptr<sModel> m_spNear, m_spFar; cTreeField m_oField; };   // its trees: those that throw shadows, those that do not
     // What the worker thread makes (no GPU): everything but the uploads.
     struct sLoaded {
         std::string m_strRowKey, m_strError;
@@ -131,6 +135,7 @@ private:
         std::vector<sProp> m_vProps;
         std::vector<sFlow> m_vFlows;
         std::shared_ptr<sMeadow> m_spMeadow;
+        std::shared_ptr<sWoods> m_spWoods;
         float m_fSpriteGlow = 0.6f;
         bool m_bSky = false, m_bSkyCached = false;
         gltf::sEnvironment m_oEnv;
@@ -146,13 +151,14 @@ private:
     static bool f_LoadTerrain(const nlohmann::json& l_jT, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP);   // the blended ground, its meadow
     static std::shared_ptr<sModel> f_ModelOf(const std::string& l_strGlb, const std::string& l_strDir, std::string& l_strError);
     static void f_AddFlow(const std::shared_ptr<sModel>& l_spM, const sLiquid& l_oL, std::vector<sFlow>& l_vFlows);
-    void f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick);
+    void f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick);   // the grass and the trees
     void f_MoveLiquids(float l_fDtSeconds);
     void f_ClearOfEye(sProp& l_oP);   // a small thing right before the camera is not drawn (first person, over a wall)
     bool f_Upload(sLoaded& l_oL, std::string& l_strError);
 
     std::vector<sFlow> m_vFlows;
     std::shared_ptr<sMeadow> m_spMeadow;
+    std::shared_ptr<sWoods> m_spWoods;
     float m_fFlowTime = 0.0f;                   // seconds this stage has been drawn
     cGltfRenderer m_oRenderer;
     bool m_bInit = false, m_bReady = false;

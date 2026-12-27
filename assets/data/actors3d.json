@@ -10,7 +10,7 @@
   "sword": {"battle": "hero_sword", "walk": "hero_sword_walk"},
   "memory_blade": {"battle": "hero_sword", "walk": "hero_sword_walk"},
   "greatsword": {"battle": "hero_sword", "walk": "hero_sword_walk"},
-  "qingxiao_blade": {"battle": "hero_sword", "walk": "hero_sword_walk"},
+  "qingxiao_blade": {"battle": "hero_knife", "walk": "hero_knife_walk"},
   "twin_daggers": {"battle": "hero_daggers", "walk": "hero_daggers_walk"},
   "wand": {"battle": "hero_staff", "walk": "hero_staff_walk"},
   "staff": {"battle": "hero_staff", "walk": "hero_staff_walk"},
@@ -108,6 +108,11 @@
    },
    "shot": {"model": "actors3d/arrow.glb", "on": "weapon:string", "toward": "weapon:bow", "flightMs": 180, "speed": 24, "flightMostMs": 300, "arc": 0.12, "stickMs": 450, "trailFx": "arrow_trail", "trailEveryMs": 8}
   },
+  "hero_knife": {
+   "base": "hero_sword",
+   "attach": [{"name": "weapon", "model": "actors3d/weapon_magic_knife.glb", "bone": "hand_r"}]
+  },
+  "hero_knife_walk": {"base": "hero_knife", "model": "actors3d/hero_walk.glb", "blendMs": 140},
   "hero_daggers": {
    "base": "hero_sword",
    "attach": [
@@ -279,6 +284,23 @@
   "folk_baker": {"base": "folk", "model": "actors3d/folk_baker.glb", "scale": 0.876},
   "folk_village_boy": {"base": "folk"},
   "folk_blacksmith": {"base": "folk", "model": "actors3d/folk_blacksmith.glb", "scale": 0.978},
-  "folk_mira": {"base": "folk", "model": "actors3d/folk_mira.glb", "scale": 1.092}
+  "folk_mira": {"base": "folk", "model": "actors3d/folk_mira.glb", "scale": 1.092},
+  "folk_villager": {"base": "folk", "model": "actors3d/folk_villager.glb", "scale": 1.053},
+  "folk_weapon_master": {"base": "folk", "model": "actors3d/folk_weapon_master.glb", "scale": 1.124},
+  "folk_healer": {"base": "folk", "model": "actors3d/folk_healer.glb", "scale": 1.104},
+  "folk_chest_peddler": {"base": "folk", "model": "actors3d/folk_chest_peddler.glb", "scale": 1.052},
+  "folk_cartographer": {"base": "folk", "model": "actors3d/folk_cartographer.glb", "scale": 1.178},
+  "folk_innkeeper": {"base": "folk", "model": "actors3d/folk_innkeeper.glb", "scale": 0.922},
+  "folk_scholar": {"base": "folk", "model": "actors3d/folk_scholar.glb", "scale": 1.044},
+  "folk_dwarf": {"base": "folk", "model": "actors3d/folk_dwarf.glb", "scale": 0.734},
+  "folk_archer_scout": {"base": "folk", "model": "actors3d/folk_archer_scout.glb", "scale": 1.138},
+  "folk_miller": {"base": "folk", "model": "actors3d/folk_miller.glb", "scale": 1.032},
+  "folk_weaver": {"base": "folk", "model": "actors3d/folk_weaver.glb", "scale": 1.199},
+  "folk_fisherman": {"base": "folk", "model": "actors3d/folk_fisherman.glb", "scale": 1.05},
+  "folk_tailor": {"base": "folk", "model": "actors3d/folk_tailor.glb", "scale": 1.172},
+  "folk_bran": {"base": "folk", "model": "actors3d/folk_bran.glb", "scale": 1.095},
+  "folk_farmer": {"base": "folk", "model": "actors3d/folk_farmer.glb", "scale": 1.094},
+  "folk_farmer_wife": {"base": "folk", "model": "actors3d/folk_farmer_wife.glb", "scale": 0.929},
+  "folk_children": {"base": "folk", "model": "actors3d/folk_children.glb", "scale": 1.006}
  }
 }

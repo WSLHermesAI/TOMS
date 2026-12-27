@@ -27,11 +27,15 @@ void cGame::f_HandleTouch(float l_fPx, float l_fPy, int l_iPhase) {
     if (l_iPhase == 2) m_oFpPad.f_Release();   // let go: a held arrow stops (even if a fight or a box opened meanwhile)
     if (f_TownPlays()) { m_oTown.f_Pointer(l_iPhase, l_fPx, l_fPy); return; }   // the 3D town (docs/gameplay/39)
     if (l_iPhase != 0 || m_oOverlays.f_ModalActive()) return;
-    if (m_oWalk.m_bFirstPerson && m_oWalk.m_bWalk3DOn && m_oFpPad.f_Press(m_oWalkView.f_FpPadScreen(), l_fPx, l_fPy)) return;   // the first-person view's arrows (docs/gameplay/29 §1)
+    if (m_oWalkView.f_FpPadShown() && m_oWalk.m_bWalk3DOn && m_oFpPad.f_Press(m_oWalkView.f_FpPadScreen(), l_fPx, l_fPy)) return;   // the arrows on the screen (docs/gameplay/29 §1)
     if (m_oWalk.m_bWalk3DOn && m_oMiniMap.f_Press(l_fPx, l_fPy)) return;   // the mini map and its - / + (docs/gameplay/29 §3b)
     if (m_oWalk.m_bWalk3DOn && m_oWalkView.f_Camera().f_Press(l_fPx, l_fPy)) return;   // the camera's level (docs/gameplay/45)
     int l_iTx, l_iTy;
-    if (!f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) return;
+    if (f_ScreenToTile(l_fPx, l_fPy, l_iTx, l_iTy)) f_TapTile(l_iTx, l_iTy);
+}
+
+// A tile tapped, on the floor or on the split map: he walks there; his own: what is on it
+void cGame::f_TapTile(int l_iTx, int l_iTy) {
     if (int l_iFx = 0, l_iFy = 0; m_oWalkView.f_NookFront(l_iTx, l_iTy, l_iFx, l_iFy)) {   // a nook: to the tile before it, then into it
         if (l_iFx == m_oPl.m_iX && l_iFy == m_oPl.m_iY) { f_CancelWalk(); m_oFloorRules.f_MovePlayer(l_iTx - l_iFx, l_iTy - l_iFy); return; }
         l_iTx = l_iFx;

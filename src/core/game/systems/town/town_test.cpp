@@ -46,6 +46,30 @@ void f_TestTerrain(const nlohmann::json& l_jFile) {
     }
 }
 
+// The trees (docs/gameplay/39 §9.10): one stands in the way with its trunk only, and is gone where a house comes
+void f_TestTrees(const nlohmann::json& l_jFile) {
+    toms::cTownPlan l_oSmall, l_oBig;
+    CHECK(l_oSmall.f_Load(l_jFile, 0) && l_oBig.f_Load(l_jFile, 10), "the town loads");
+    const nlohmann::json l_jSmall = l_oSmall.f_Terrain(l_jFile, 0)["trees"], l_jBig = l_oBig.f_Terrain(l_jFile, 10)["trees"];
+    const nlohmann::json& l_jSolid = l_jFile["terrain"]["woods"]["solid"];
+    CHECK(!l_jSmall.empty() && !l_jBig.empty(), "trees in the smallest and the biggest town");
+    int l_iGone = 0;
+    for (const nlohmann::json& l_jT : l_jFile["trees"]) {
+        CHECK(l_jSolid.contains(l_jT["kind"].get<std::string>()), "every kind has a trunk: " + l_jT["kind"].get<std::string>());
+        if (l_jT.contains("until")) l_iGone++;
+        if (toms::cTownPlan::f_Stands(l_jT, 10)) CHECK(!l_oBig.f_Free({l_jT["at"][0].get<float>(), l_jT["at"][1].get<float>()}), "a trunk is not walked through");
+    }
+    CHECK(l_iGone > 0, "some make way for a house");
+    for (const nlohmann::json& l_jT : l_jBig) CHECK(!l_jT.contains("until"), "...and are gone from the biggest town");
+    for (const toms::sTownPlot& l_oP : l_oBig.f_Plots()) {   // no house in another
+        for (const toms::sTownPlot& l_oO : l_oBig.f_Plots()) {
+            const glm::vec2 l_v2Apart = glm::abs(l_oP.m_v2At - l_oO.m_v2At) - (l_oP.m_v2Block + l_oO.m_v2Block) * 0.5f;
+            CHECK(&l_oP == &l_oO || l_v2Apart.x >= 0.0f || l_v2Apart.y >= 0.0f, l_oP.m_strId + " stands in " + l_oO.m_strId);
+        }
+        CHECK(l_oBig.f_Free(l_oP.m_v2Door), "the door of " + l_oP.m_strId + " is free");
+    }
+}
+
 void f_TestPlan(const toms::cTownPlan& l_oPlan) {
     CHECK(l_oPlan.f_Free(l_oPlan.f_Start()), "he starts on open ground");
     int l_iDoors = 0;
@@ -203,6 +227,7 @@ int main() {
     toms::cTownCamera l_oCam;
     l_oCam.f_Load(l_jFile["camera"]);
     f_TestTerrain(l_jFile);
+    f_TestTrees(l_jFile);
     for (int l_iPeople : {0, 4, 99}) {   // as it grows (docs/gameplay/40 §6)
         CHECK(l_oPlan.f_Load(l_jFile, l_iPeople), "the town of " + std::to_string(l_iPeople));
         f_TestPlan(l_oPlan);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """paint_people.py -- paints the pictures the town's 3D people are made from (docs/engine/29_3D_HERO.md section 9).
 
-    python tools/model3d/paint_people.py [baker] [village_boy] [blacksmith] [mira] [--seeds 1 2]      (all of them without a name)
+    python tools/model3d/paint_people.py [baker] [village_boy] [healer] ... [--seeds 1 2]      (all of them without a name)
 
 Each is the hero's own picture repainted as somebody else by Qwen Image in ComfyUI (it must be running, or make_model.py's way of
 starting it is used): the same painter's hand, and the same pose, arms and legs apart, which the skeleton needs.
@@ -30,6 +30,40 @@ PEOPLE = {
                   'brown leather wrist bands, grey-brown trousers, heavy dark red-brown boots.',
     'mira': 'a determined young squire girl with a confident smile, long auburn hair tied in a high ponytail, a dark green padded tunic that ends at the '
             'knees with a brown leather chest guard, one steel shoulder plate, brown leather gloves, dark brown trousers, tall brown boots.',
+    'villager': 'a kind old village elder man with a long white beard and bushy white eyebrows, a warm wise smile, a simple grey hood pushed back, a dark red knee-length robe-coat with a '
+                'wide light grey stripe down the front and a rope belt, loose grey trousers, simple brown leather shoes.',
+    'weapon_master': 'a strong upright old retired hero man with thick swept-back silver grey hair, a short grey beard, a scar on one cheek and a stern friendly look, a dark red '
+                     'coat to the hips over a cream shirt, a brown leather chest strap, a dark blue sash, dark red trousers, worn tall brown boots.',
+    'healer': 'a gentle young woman healer with long dark red hair in two loose braids, a soft smile, a wide cream straw hat with a band of green leaves, a dark red knee-length dress '
+              'under a clean grey-white apron, a small leather herb bag on the belt, brown stockings, brown ankle boots.',
+    'chest_peddler': 'a sly funny young travelling trader man with shoulder-length dark red hair, a thin moustache and a big grin, a crooked pale grey-green top hat, a patched grey-green '
+                     'long-sleeved jacket with many pockets, an orange scarf, baggy brown trousers, pointed brown shoes.',
+    'cartographer': 'a neat clever woman cartographer about forty with short brown hair, round glasses and a curious look, a light brown travel coat to the hips with rolled map tubes on '
+                    'the belt, a cream shirt, dark brown trousers, tall reddish brown boots.',
+    'innkeeper': 'a hearty round middle-aged woman innkeeper with rosy cheeks and a broad warm smile, a big lilac purple head scarf, a bright red blouse with rolled-up sleeves, '
+                 'a lilac collar, a purple knee-length skirt, a short cream apron, dark stockings, sturdy brown shoes.',
+    'scholar': 'a thin absent-minded middle-aged man scholar with untidy grey-brown hair, square glasses and a little ink on the cheek, a dusty rose red short gown to the knees with '
+               'wide cream trim, a cream shirt with a black ribbon tie, brown trousers, soft brown shoes.',
+    'dwarf': 'a very short very broad proud dwarf man with a big head, an enormous white beard with two braids, thick eyebrows, a grey-purple steel cap, a dark purple tunic with a brick red '
+             'shoulder cloak, a wide belt with a golden buckle, thick short legs, heavy iron-tipped boots.',
+    'archer_scout': 'an alert slim young scout with an olive brown face, a leaf green hood worn up, a green leather tunic to the thighs, a brown belt with pouches, '
+                    'brown arm guards, cream trousers, soft tall brown boots.',
+    'miller': 'a sturdy cheerful miller man with a round face, a grey moustache and flour dust on cheeks and hair, a soft pale blue floppy cap, a pale blue shirt with rolled-up '
+              'sleeves, a rust brown vest and rust brown trousers, brown shoes.',
+    'weaver': 'an elegant quiet woman weaver with long straight pale lilac white hair, a gentle look, a dark grey short shawl, a deep crimson knee-length dress with a woven golden '
+              'pattern at the hem, a golden belt, dark stockings, dark red shoes.',
+    'fisherman': 'a lean weathered old fisherman man with a grey stubble beard and a calm smile, a floppy grey wide-brimmed hat, a cream shirt with rolled-up sleeves, brown braces, dark grey '
+                 'trousers, tall red-brown rubber boots.',
+    'tailor': 'a tidy slender man tailor with neatly combed silver grey hair and a small pointed beard, a tan jacket with a row of golden buttons, a white shirt, a yellow measuring tape round '
+              'the neck, dark green knee breeches, white stockings, black buckle shoes.',
+    'bran': 'a quiet broad-shouldered man about thirty with short messy grey-black hair, a scar across the nose and a sad gentle look, a dark red checked shirt with rolled-up sleeves, a grey wool cap, '
+            'dark grey trousers, brown leather boots.',
+    'farmer': 'a kind farmer man about forty, a father, with a tanned face, short brown hair and stubble, a wide golden brown straw hat, an orange brown shirt with rolled-up sleeves, grey-brown '
+              'dungarees with a patch on the knee, brown boots.',
+    'farmer_wife': 'a warm loving woman about forty, a mother, with auburn hair in a bun under a white head cloth, a soft smile, a cream blouse, a blue-grey knee-length dress, a '
+                   'red-brown patterned short apron, brown stockings, brown shoes.',
+    'children': 'a bright happy little village girl of seven, small with a big head and short legs, long reddish brown hair in two pigtails with ribbons, a big smile, a white blouse, a '
+                'grey-blue pinafore dress to the knees, red-brown stockings, brown shoes.',
 }
 
 

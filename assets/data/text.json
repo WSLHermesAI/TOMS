@@ -91,6 +91,334 @@
       "ko": "디버그: 게임",
       "es": "Depuración: juego"
     },
+    "controls.title": {
+      "zh_TW": "操作設定",
+      "en": "Controls",
+      "zh_CN": "操作设置",
+      "ja": "操作設定",
+      "ko": "조작 설정",
+      "es": "Controles"
+    },
+    "controls.desc": {
+      "zh_TW": "鍵盤、手把、觸控",
+      "en": "Keyboard, gamepad, touch",
+      "zh_CN": "键盘、手柄、触控",
+      "ja": "キーボード・ゲームパッド・タッチ",
+      "ko": "키보드, 게임패드, 터치",
+      "es": "Teclado, mando, táctil"
+    },
+    "controls.col_keys": {
+      "zh_TW": "鍵盤",
+      "en": "Keyboard",
+      "zh_CN": "键盘",
+      "ja": "キーボード",
+      "ko": "키보드",
+      "es": "Teclado"
+    },
+    "controls.col_pad": {
+      "zh_TW": "手把",
+      "en": "Gamepad",
+      "zh_CN": "手柄",
+      "ja": "ゲームパッド",
+      "ko": "게임패드",
+      "es": "Mando"
+    },
+    "controls.section_walk": {
+      "zh_TW": "走動",
+      "en": "Walking",
+      "zh_CN": "走动",
+      "ja": "移動",
+      "ko": "이동",
+      "es": "Caminar"
+    },
+    "controls.section_battle": {
+      "zh_TW": "戰鬥",
+      "en": "Battle",
+      "zh_CN": "战斗",
+      "ja": "バトル",
+      "ko": "전투",
+      "es": "Combate"
+    },
+    "controls.section_always": {
+      "zh_TW": "選單與其他",
+      "en": "Menus and more",
+      "zh_CN": "菜单与其他",
+      "ja": "メニューなど",
+      "ko": "메뉴 및 기타",
+      "es": "Menús y más"
+    },
+    "controls.section_touch": {
+      "zh_TW": "觸控與鏡頭",
+      "en": "Touch and camera",
+      "zh_CN": "触控与镜头",
+      "ja": "タッチとカメラ",
+      "ko": "터치와 카메라",
+      "es": "Táctil y cámara"
+    },
+    "controls.act_forward": {
+      "zh_TW": "前進／上",
+      "en": "Forward / up",
+      "zh_CN": "前进／上",
+      "ja": "前／上",
+      "ko": "앞 / 위",
+      "es": "Adelante / arriba"
+    },
+    "controls.act_back": {
+      "zh_TW": "後退／下",
+      "en": "Back / down",
+      "zh_CN": "后退／下",
+      "ja": "後ろ／下",
+      "ko": "뒤 / 아래",
+      "es": "Atrás / abajo"
+    },
+    "controls.act_left": {
+      "zh_TW": "向左",
+      "en": "Left",
+      "zh_CN": "向左",
+      "ja": "左",
+      "ko": "왼쪽",
+      "es": "Izquierda"
+    },
+    "controls.act_right": {
+      "zh_TW": "向右",
+      "en": "Right",
+      "zh_CN": "向右",
+      "ja": "右",
+      "ko": "오른쪽",
+      "es": "Derecha"
+    },
+    "controls.act_turnLeft": {
+      "zh_TW": "鏡頭左轉",
+      "en": "Turn left",
+      "zh_CN": "镜头左转",
+      "ja": "左を向く",
+      "ko": "왼쪽으로 돌기",
+      "es": "Girar a la izquierda"
+    },
+    "controls.act_turnRight": {
+      "zh_TW": "鏡頭右轉",
+      "en": "Turn right",
+      "zh_CN": "镜头右转",
+      "ja": "右を向く",
+      "ko": "오른쪽으로 돌기",
+      "es": "Girar a la derecha"
+    },
+    "controls.act_camera": {
+      "zh_TW": "切換鏡頭遠近",
+      "en": "Camera distance",
+      "zh_CN": "切换镜头远近",
+      "ja": "カメラの距離",
+      "ko": "카메라 거리",
+      "es": "Distancia de cámara"
+    },
+    "controls.act_map": {
+      "zh_TW": "半邊大地圖",
+      "en": "Half-screen map",
+      "zh_CN": "半边大地图",
+      "ja": "画面半分の地図",
+      "ko": "절반 화면 지도",
+      "es": "Mapa a media pantalla"
+    },
+    "controls.act_guard": {
+      "zh_TW": "防禦",
+      "en": "Guard",
+      "zh_CN": "防御",
+      "ja": "ガード",
+      "ko": "방어",
+      "es": "Defensa"
+    },
+    "controls.act_ultimate": {
+      "zh_TW": "絕招",
+      "en": "Ultimate",
+      "zh_CN": "绝招",
+      "ja": "必殺技",
+      "ko": "필살기",
+      "es": "Ataque definitivo"
+    },
+    "controls.act_ability": {
+      "zh_TW": "主動技能",
+      "en": "Active skill",
+      "zh_CN": "主动技能",
+      "ja": "アクティブスキル",
+      "ko": "액티브 스킬",
+      "es": "Habilidad activa"
+    },
+    "controls.act_confirm": {
+      "zh_TW": "確定／出招",
+      "en": "Confirm / act",
+      "zh_CN": "确定／出招",
+      "ja": "決定／攻撃",
+      "ko": "확인 / 공격",
+      "es": "Confirmar / actuar"
+    },
+    "controls.act_cancel": {
+      "zh_TW": "返回／選單",
+      "en": "Back / menu",
+      "zh_CN": "返回／菜单",
+      "ja": "戻る／メニュー",
+      "ko": "뒤로 / 메뉴",
+      "es": "Volver / menú"
+    },
+    "controls.act_status": {
+      "zh_TW": "狀態",
+      "en": "Status",
+      "zh_CN": "状态",
+      "ja": "ステータス",
+      "ko": "상태",
+      "es": "Estado"
+    },
+    "controls.act_bag": {
+      "zh_TW": "背包",
+      "en": "Bag",
+      "zh_CN": "背包",
+      "ja": "バッグ",
+      "ko": "가방",
+      "es": "Bolsa"
+    },
+    "controls.act_store": {
+      "zh_TW": "商店",
+      "en": "Shop",
+      "zh_CN": "商店",
+      "ja": "ショップ",
+      "ko": "상점",
+      "es": "Tienda"
+    },
+    "controls.act_stages": {
+      "zh_TW": "樓層列表",
+      "en": "Floor list",
+      "zh_CN": "楼层列表",
+      "ja": "フロア一覧",
+      "ko": "층 목록",
+      "es": "Lista de pisos"
+    },
+    "controls.none": {
+      "zh_TW": "未設定",
+      "en": "Not set",
+      "zh_CN": "未设置",
+      "ja": "未設定",
+      "ko": "없음",
+      "es": "Sin asignar"
+    },
+    "controls.swipe": {
+      "zh_TW": "左右滑動轉鏡頭",
+      "en": "Swiping left / right turns the camera",
+      "zh_CN": "左右滑动转镜头",
+      "ja": "左右スワイプでカメラ",
+      "ko": "좌우로 밀어 카메라 돌리기",
+      "es": "Deslizar gira la cámara"
+    },
+    "controls.swipe_normal": {
+      "zh_TW": "預設方向",
+      "en": "Default",
+      "zh_CN": "默认方向",
+      "ja": "標準",
+      "ko": "기본 방향",
+      "es": "Normal"
+    },
+    "controls.swipe_reversed": {
+      "zh_TW": "左右顛倒",
+      "en": "Reversed",
+      "zh_CN": "左右颠倒",
+      "ja": "左右反転",
+      "ko": "좌우 반대",
+      "es": "Invertido"
+    },
+    "controls.touch_pad": {
+      "zh_TW": "畫面上的方向鍵",
+      "en": "Arrows on the screen",
+      "zh_CN": "画面上的方向键",
+      "ja": "画面の方向ボタン",
+      "ko": "화면 방향 버튼",
+      "es": "Flechas en pantalla"
+    },
+    "controls.pad_auto": {
+      "zh_TW": "自動（第一人稱時顯示）",
+      "en": "Automatic (in first person)",
+      "zh_CN": "自动（第一人称时显示）",
+      "ja": "自動（一人称のとき）",
+      "ko": "자동 (1인칭일 때)",
+      "es": "Automático (en primera persona)"
+    },
+    "controls.pad_on": {
+      "zh_TW": "一直顯示",
+      "en": "Always shown",
+      "zh_CN": "一直显示",
+      "ja": "常に表示",
+      "ko": "항상 표시",
+      "es": "Siempre"
+    },
+    "controls.pad_off": {
+      "zh_TW": "不顯示",
+      "en": "Hidden",
+      "zh_CN": "不显示",
+      "ja": "表示しない",
+      "ko": "표시 안 함",
+      "es": "Ocultas"
+    },
+    "controls.reset": {
+      "zh_TW": "全部恢復預設",
+      "en": "Reset everything to default",
+      "zh_CN": "全部恢复默认",
+      "ja": "すべて初期設定に戻す",
+      "ko": "모두 기본값으로",
+      "es": "Restablecer todo"
+    },
+    "controls.reset_done": {
+      "zh_TW": "已恢復預設。",
+      "en": "Everything is back to default.",
+      "zh_CN": "已恢复默认。",
+      "ja": "初期設定に戻しました。",
+      "ko": "기본값으로 되돌렸습니다.",
+      "es": "Todo restablecido."
+    },
+    "controls.hint": {
+      "zh_TW": "點一格，再按下新的按鍵或手把按鈕",
+      "en": "Pick a cell, then press the new key or gamepad button",
+      "zh_CN": "点一格，再按下新的按键或手柄按钮",
+      "ja": "マスを選び、新しいキーかボタンを押す",
+      "ko": "칸을 고른 뒤 새 키나 버튼을 누르세요",
+      "es": "Elige una casilla y pulsa la nueva tecla o botón"
+    },
+    "controls.press": {
+      "zh_TW": "請按新的按鍵或手把按鈕",
+      "en": "Press the new key or gamepad button",
+      "zh_CN": "请按新的按键或手柄按钮",
+      "ja": "新しいキーかボタンを押してください",
+      "ko": "새 키나 게임패드 버튼을 누르세요",
+      "es": "Pulsa la nueva tecla o botón"
+    },
+    "controls.press_cancel": {
+      "zh_TW": "取消（Esc）",
+      "en": "Cancel (Esc)",
+      "zh_CN": "取消（Esc）",
+      "ja": "キャンセル（Esc）",
+      "ko": "취소 (Esc)",
+      "es": "Cancelar (Esc)"
+    },
+    "controls.bound": {
+      "zh_TW": "{action}：{key}",
+      "en": "{action}: {key}",
+      "zh_CN": "{action}：{key}",
+      "ja": "{action}：{key}",
+      "ko": "{action}: {key}",
+      "es": "{action}: {key}"
+    },
+    "controls.swapped": {
+      "zh_TW": "{action}：{key}。這個鍵原本是「{other}」，現在改用 {old}。",
+      "en": "{action}: {key}. It was \"{other}\", which now has {old}.",
+      "zh_CN": "{action}：{key}。这个键原本是“{other}”，现在改用 {old}。",
+      "ja": "{action}：{key}。元の「{other}」は {old} になりました。",
+      "ko": "{action}: {key}. 원래 \"{other}\"의 키였고, 이제 {old}입니다.",
+      "es": "{action}: {key}. Era de «{other}», que ahora usa {old}."
+    },
+    "controls.fixed": {
+      "zh_TW": "{key} 是固定的按鍵，不能改給別的動作。",
+      "en": "{key} is a fixed key and cannot be given to another action.",
+      "zh_CN": "{key} 是固定的按键，不能改给别的动作。",
+      "ja": "{key} は固定キーなので変更できません。",
+      "ko": "{key}은(는) 고정 키라서 바꿀 수 없습니다.",
+      "es": "{key} es una tecla fija y no se puede cambiar."
+    },
     "menu.settings": {
       "zh_TW": "設定",
       "en": "Settings",
@@ -202,6 +530,22 @@
       "ja": "プレイ時間",
       "ko": "플레이 시간",
       "es": "Tiempo de juego"
+    },
+    "camera.floor_locked_stairs": {
+      "zh_TW": "走到上樓的樓梯後，才能看整層樓",
+      "en": "Reach the stairs up to see the whole floor",
+      "zh_CN": "走到上楼的楼梯后，才能看整层楼",
+      "ja": "上り階段にたどり着くと、階全体を見られます",
+      "ko": "위로 가는 계단에 도착하면 층 전체를 볼 수 있습니다",
+      "es": "Llega a la escalera de subida para ver el piso entero"
+    },
+    "camera.floor_locked": {
+      "zh_TW": "打倒這一層的首領後，才能看整層樓",
+      "en": "Beat this floor's boss to see the whole floor",
+      "zh_CN": "打倒这一层的首领后，才能看整层楼",
+      "ja": "この階のボスを倒すと、階全体を見られます",
+      "ko": "이 층의 보스를 쓰러뜨리면 층 전체를 볼 수 있습니다",
+      "es": "Vence al jefe de este piso para ver el piso entero"
     },
     "settings.header": {
       "zh_TW": "設定",
@@ -603,6 +947,22 @@
       "ko": "공격할 몬스터 선택",
       "es": "Elige un monstruo"
     },
+    "battle.cmd_pick_hint": {
+      "zh_TW": "點一次看牠，再點一次就選牠",
+      "en": "Tap to look at it, tap again to pick it",
+      "zh_CN": "点一次看它，再点一次就选它",
+      "ja": "一度タップで注目、もう一度で決定",
+      "ko": "한 번 누르면 보고, 다시 누르면 선택",
+      "es": "Toca para verlo, otra vez para elegirlo"
+    },
+    "battle.cmd_pick_this": {
+      "zh_TW": "就選這隻",
+      "en": "Pick this one",
+      "zh_CN": "就选这只",
+      "ja": "これにする",
+      "ko": "이 몬스터로",
+      "es": "Elegir este"
+    },
     "battle.cmd_why_gauge": {
       "zh_TW": "絕招量表還沒滿（{n}/{m}）",
       "en": "The ultimate gauge is not full yet ({n}/{m})",
@@ -994,6 +1354,30 @@
       "ja": "竜頭蛇尾",
       "ko": "용두사미",
       "es": "Cabeza de tigre, cola de serpiente"
+    },
+    "battle.move.qingxiao.perfect": {
+      "zh_TW": "青星連斬",
+      "en": "Azure Star Flurry",
+      "zh_CN": "青星连斩",
+      "ja": "青星連斬",
+      "ko": "청성연참",
+      "es": "Ráfaga de estrella azur"
+    },
+    "battle.move.qingxiao.great": {
+      "zh_TW": "青芒斬",
+      "en": "Azure Gleam",
+      "zh_CN": "青芒斩",
+      "ja": "青芒斬",
+      "ko": "청망참",
+      "es": "Destello azur"
+    },
+    "battle.move.qingxiao.miss": {
+      "zh_TW": "刀光一閃…落空",
+      "en": "Only a gleam",
+      "zh_CN": "刀光一闪…落空",
+      "ja": "光っただけ",
+      "ko": "빛만 번쩍",
+      "es": "Solo un destello"
     },
     "battle.move.staff.perfect": {
       "zh_TW": "星之印",
@@ -1391,6 +1775,14 @@
       "ko": "\"!\"가 보이면 누르기",
       "es": "pulsa cuando salga \"!\""
     },
+    "skill.azure_hexagram": {
+      "zh_TW": "青霄六芒",
+      "en": "Azure Hexagram",
+      "zh_CN": "青霄六芒",
+      "ja": "青霄六芒星",
+      "ko": "청소 육망성",
+      "es": "Hexagrama azur"
+    },
     "skill.star_seal": {
       "zh_TW": "星之印",
       "en": "Star Seal",
@@ -1490,6 +1882,14 @@
       "ja": "大地の一撃",
       "ko": "대지 강타",
       "es": "Golpe sísmico"
+    },
+    "skill.prompt_hexagram": {
+      "zh_TW": "依數字點亮六芒星的六個點！",
+      "en": "Light the six points in order!",
+      "zh_CN": "按数字点亮六芒星的六个点！",
+      "ja": "数字の順に六つの点を灯せ！",
+      "ko": "숫자 순서대로 여섯 점을 밝혀라!",
+      "es": "¡Enciende los seis puntos en orden!"
     },
     "skill.prompt_draw": {
       "zh_TW": "畫出五角星！",
@@ -2675,12 +3075,12 @@
       "es": "Cerrar"
     },
     "inventory.footer_hint": {
-      "zh_TW": "點選物品後可按右側按鈕操作；鍵盤 I 可關閉",
-      "en": "Select an item, then use the buttons on the right; press I to close",
-      "zh_CN": "点选物品后可按右侧按钮操作；键盘 I 可关闭",
-      "ja": "アイテムを選んで右側のボタンを操作できます。I キーで閉じます",
-      "ko": "아이템을 선택한 후 오른쪽 버튼으로 조작하세요. I 키로 닫을 수 있습니다",
-      "es": "Selecciona un objeto y usa los botones de la derecha; pulsa I para cerrar"
+      "zh_TW": "點選物品後可按右側按鈕操作；Esc 可關閉",
+      "en": "Select an item, then use the buttons on the right; Esc closes it",
+      "zh_CN": "点选物品后可按右侧按钮操作；Esc 可关闭",
+      "ja": "アイテムを選んで右側のボタンを操作できます。Esc で閉じます",
+      "ko": "아이템을 선택한 후 오른쪽 버튼으로 조작하세요. Esc로 닫을 수 있습니다",
+      "es": "Selecciona un objeto y usa los botones de la derecha; pulsa Esc para cerrar"
     },
     "inventory.stats_label": {
       "zh_TW": "屬性",
@@ -3091,12 +3491,12 @@
       "es": "Misión diaria reiniciada: "
     },
     "stageselect.title": {
-      "zh_TW": "選擇關卡（Tab/Esc 關閉）",
-      "en": "Stage Select (Tab/Esc to close)",
-      "zh_CN": "选择关卡（Tab/Esc 关闭）",
-      "ja": "ステージ選択（Tab/Esc で閉じる）",
-      "ko": "스테이지 선택 (Tab/Esc로 닫기)",
-      "es": "Selección de Etapa (Tab/Esc para cerrar)"
+      "zh_TW": "選擇關卡（Esc 關閉）",
+      "en": "Stage Select (Esc to close)",
+      "zh_CN": "选择关卡（Esc 关闭）",
+      "ja": "ステージ選択（Esc で閉じる）",
+      "ko": "스테이지 선택 (Esc로 닫기)",
+      "es": "Selección de Etapa (Esc para cerrar)"
     },
     "stageselect.hint": {
       "zh_TW": "在這裡可以重新遊玩你已抵達過的樓層。上鎖的樓層會顯示解鎖所需的條件。",
@@ -6315,8 +6715,12 @@
       "es": "Qingxiao"
     },
     "item.qingxiao_blade.desc": {
-      "zh_TW": "前世佩劍，劍脊一線青光。ATK +14、會心 +8%。",
-      "en": "A blade from a past life. ATK +14, crit +8%."
+      "zh_TW": "前世佩帶的魔刀，刀身刻著會發光的符文。ATK +14。",
+      "en": "A magic knife from a past life, its runes still glowing. ATK +14.",
+      "zh_CN": "前世佩带的魔刀，刀身刻着会发光的符文。ATK +14。",
+      "ja": "前世で帯びた魔刀。刃の符が今も光る。ATK +14。",
+      "ko": "전생에 차던 마도. 칼날의 룬이 아직 빛난다. ATK +14.",
+      "es": "Un cuchillo mágico de una vida pasada; sus runas aún brillan. ATK +14."
     },
     "item.soul_echo_bell.name": {
       "zh_TW": "魂返鐘",
@@ -8598,6 +9002,182 @@
     "store.sell_empty": {
       "zh_TW": "沒有可以賣的東西",
       "en": "Nothing to sell"
+    },
+    "weaponinfo.hint": {
+      "zh_TW": "Q / E 切換分頁 · F 武器詳情 · Esc 關閉",
+      "en": "Q / E: switch tabs · F: weapon info · Esc: close",
+      "zh_CN": "Q / E 切换分页 · F 武器详情 · Esc 关闭",
+      "ja": "Q / E タブ切り替え · F 武器の詳細 · Esc 閉じる",
+      "ko": "Q / E 탭 전환 · F 무기 정보 · Esc 닫기",
+      "es": "Q / E: cambiar pestaña · F: detalles del arma · Esc: cerrar"
+    },
+    "weaponinfo.button": {
+      "zh_TW": "詳情",
+      "en": "Info",
+      "zh_CN": "详情",
+      "ja": "詳細",
+      "ko": "정보",
+      "es": "Detalles"
+    },
+    "weaponinfo.way": {
+      "zh_TW": "攻擊方式",
+      "en": "Attack",
+      "zh_CN": "攻击方式",
+      "ja": "攻撃方法",
+      "ko": "공격 방식",
+      "es": "Ataque"
+    },
+    "weaponinfo.way_shoot": {
+      "zh_TW": "站在原地遠程攻擊",
+      "en": "At range, without moving",
+      "zh_CN": "站在原地远程攻击",
+      "ja": "その場から遠距離攻撃",
+      "ko": "제자리에서 원거리 공격",
+      "es": "A distancia, sin moverse"
+    },
+    "weaponinfo.way_jump": {
+      "zh_TW": "跳到怪物面前攻擊",
+      "en": "Jumps up to the monster",
+      "zh_CN": "跳到怪物面前攻击",
+      "ja": "敵の前へ跳んで攻撃",
+      "ko": "몬스터 앞으로 뛰어들어 공격",
+      "es": "Salta hasta el monstruo"
+    },
+    "weaponinfo.play": {
+      "zh_TW": "玩法",
+      "en": "How to play",
+      "zh_CN": "玩法",
+      "ja": "操作",
+      "ko": "조작법",
+      "es": "Cómo se juega"
+    },
+    "weaponinfo.next_title": {
+      "zh_TW": "升到 Lv{n} 的條件",
+      "en": "To reach Lv{n}",
+      "zh_CN": "升到 Lv{n} 的条件",
+      "ja": "Lv{n} に上げる条件",
+      "ko": "Lv{n} 강화 조건",
+      "es": "Para llegar a Lv{n}"
+    },
+    "weaponinfo.need_exp": {
+      "zh_TW": "武器經驗",
+      "en": "Weapon EXP",
+      "zh_CN": "武器经验",
+      "ja": "武器経験値",
+      "ko": "무기 경험치",
+      "es": "EXP del arma"
+    },
+    "weaponinfo.need_smith": {
+      "zh_TW": "鐵匠",
+      "en": "Blacksmith",
+      "zh_CN": "铁匠",
+      "ja": "鍛冶屋",
+      "ko": "대장장이",
+      "es": "Herrero"
+    },
+    "weaponinfo.smith_yes": {
+      "zh_TW": "已救出",
+      "en": "Rescued",
+      "zh_CN": "已救出",
+      "ja": "救出済み",
+      "ko": "구출함",
+      "es": "Rescatado"
+    },
+    "weaponinfo.smith_no": {
+      "zh_TW": "還沒救出",
+      "en": "Not rescued yet",
+      "zh_CN": "还没救出",
+      "ja": "まだ救出していない",
+      "ko": "아직 구출하지 못함",
+      "es": "Aún sin rescatar"
+    },
+    "weaponinfo.next_ready": {
+      "zh_TW": "條件都齊了！回主畫面，到鐵匠鋪升級。",
+      "en": "Everything is ready! Upgrade it at the smith on the main screen.",
+      "zh_CN": "条件都齐了！回主画面，到铁匠铺升级。",
+      "ja": "条件がそろった！メイン画面の鍛冶屋で強化しよう。",
+      "ko": "조건을 모두 갖췄다! 메인 화면의 대장간에서 강화하자.",
+      "es": "¡Todo listo! Mejórala con el herrero en la pantalla principal."
+    },
+    "weaponinfo.next_short": {
+      "zh_TW": "拿著這把武器打倒怪物可得武器經驗；條件都齊了，再到鐵匠鋪升級。",
+      "en": "Beat monsters with this weapon for weapon EXP; when everything is ready, the smith upgrades it.",
+      "zh_CN": "拿着这把武器打倒怪物可得武器经验；条件都齐了，再到铁匠铺升级。",
+      "ja": "この武器で敵を倒すと武器経験値が入る。条件がそろったら鍛冶屋で強化。",
+      "ko": "이 무기로 몬스터를 쓰러뜨리면 무기 경험치를 얻는다. 조건을 갖추면 대장간에서 강화한다.",
+      "es": "Vence monstruos con esta arma para ganar EXP; cuando todo esté listo, el herrero la mejora."
+    },
+    "weaponinfo.skills_title": {
+      "zh_TW": "絕招與能力",
+      "en": "Ultimates and abilities",
+      "zh_CN": "绝招与能力",
+      "ja": "必殺技と能力",
+      "ko": "필살기와 능력",
+      "es": "Técnicas y habilidades"
+    },
+    "weaponinfo.skill_open": {
+      "zh_TW": "可使用",
+      "en": "Open",
+      "zh_CN": "可使用",
+      "ja": "使用可能",
+      "ko": "사용 가능",
+      "es": "Disponible"
+    },
+    "weaponinfo.skill_use": {
+      "zh_TW": "絕招量表集滿時使用，攻擊一隻怪物",
+      "en": "Needs a full ultimate gauge; hits one monster",
+      "zh_CN": "绝招量表集满时使用，攻击一只怪物",
+      "ja": "必殺ゲージ満タンで使用、敵1体を攻撃",
+      "ko": "필살기 게이지가 가득 차면 사용, 몬스터 하나를 공격",
+      "es": "Con el medidor lleno; golpea a un monstruo"
+    },
+    "weaponinfo.skill_plain": {
+      "zh_TW": "沒有專屬絕招：絕招量表集滿時，這次攻擊多 2 個連擊點。",
+      "en": "No move of its own: with a full ultimate gauge, that attack has 2 more combo points.",
+      "zh_CN": "没有专属绝招：绝招量表集满时，这次攻击多 2 个连击点。",
+      "ja": "専用の必殺技はない。必殺ゲージ満タンで、その攻撃のコンボが2つ増える。",
+      "ko": "전용 필살기 없음: 게이지가 가득 차면 그 공격의 콤보가 2개 늘어난다.",
+      "es": "Sin técnica propia: con el medidor lleno, ese ataque tiene 2 puntos de combo más."
+    },
+    "weaponinfo.damage_most": {
+      "zh_TW": "傷害最高 ×{n}",
+      "en": "Damage up to ×{n}",
+      "zh_CN": "伤害最高 ×{n}",
+      "ja": "ダメージ最大 ×{n}",
+      "ko": "피해 최대 ×{n}",
+      "es": "Daño hasta ×{n}"
+    },
+    "weaponinfo.ability": {
+      "zh_TW": "能力",
+      "en": "Ability",
+      "zh_CN": "能力",
+      "ja": "能力",
+      "ko": "능력",
+      "es": "Habilidad"
+    },
+    "weaponinfo.magic_title": {
+      "zh_TW": "打中所有怪物的魔法（拿什麼武器都能用）",
+      "en": "Magic that hits every monster (with any weapon)",
+      "zh_CN": "打中所有怪物的魔法（拿什么武器都能用）",
+      "ja": "敵全体に当たる魔法（どの武器でも使える）",
+      "ko": "모든 몬스터를 맞히는 마법 (어떤 무기로도 사용 가능)",
+      "es": "Magia que golpea a todos los monstruos (con cualquier arma)"
+    },
+    "weaponinfo.learned": {
+      "zh_TW": "已學會",
+      "en": "Learned",
+      "zh_CN": "已学会",
+      "ja": "習得済み",
+      "ko": "습득함",
+      "es": "Aprendida"
+    },
+    "weaponinfo.learn_at": {
+      "zh_TW": "主角 Lv{n} 學會",
+      "en": "Learned at hero Lv{n}",
+      "zh_CN": "主角 Lv{n} 学会",
+      "ja": "主人公 Lv{n} で習得",
+      "ko": "주인공 Lv{n}에 습득",
+      "es": "Se aprende a nivel {n}"
     },
     "gear.weapon_ready": {
       "zh_TW": "可升到 Lv{n}：到鐵匠鋪升級",

@@ -1,0 +1,10 @@
+{
+  "_comment": "The magic knife's bar (docs/gameplay/47): slow, wide windows, each point matched cuts at once. Attack is chosen, the bar starts, three points are tapped 60-100 ms off the middle: three cuts (hit), then the attack's end (a fourth hit).",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "player": { "give": ["qingxiao_blade"], "equip": ["qingxiao_blade"] },
+  "battle": { "command": "attack", "enemy": "slime", "hp": 9999, "atk_interval_ms": 60000 },
+  "test": { "frames": 260, "keys": "enter@88,enter@128,enter@168" },
+  "expect": { "scene": "battle", "battleEvents": { "hit": 4, "combo": 1 } }
+}

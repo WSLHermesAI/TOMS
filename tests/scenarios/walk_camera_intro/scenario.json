@@ -1,9 +1,10 @@
 {
-  "_comment": "A floor entered for the first time (docs/gameplay/45_CAMERA_LEVELS.md §2): F01 shown whole, its fog lifted, before the camera comes down; nothing of it counts as seen (the mini map still shows its things as unseen).",
+  "_comment": "A floor entered for the first time (docs/gameplay/45_CAMERA_LEVELS.md §2): F11, already cleared (one not cleared is not shown), shown whole, its fog lifted, before the camera comes down; nothing of it counts as seen (the mini map still shows its things as unseen).",
   "scene": "stage",
-  "stage": "F01",
+  "stage": "F11",
   "cameraLevel": "auto",
   "floorIntro": true,
+  "cleared": true,
   "test": {
     "frames": 60
   },

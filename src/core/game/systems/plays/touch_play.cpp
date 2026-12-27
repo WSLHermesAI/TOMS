@@ -75,7 +75,7 @@ void cTouchPlay::f_Start(ePlayType l_eType, int l_iPoints, bool l_bUltimate, con
                                                                                                          : std::string(l_iK < (m_iPoints + 1) / 2 ? "cw" : "ccw"));
     }
     if (m_eType == ePlayType::eDRAW_SHAPE) {
-        m_oTrace.f_Start(m_oS.m_strShape, {m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w * 0.5f}, m_oS.m_fShapeSize, m_oS.m_fShapeCornerRadius * (1.0f + m_oS.m_fCornerBonus));
+        m_oTrace.f_Start(m_oS.m_strShape, {m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w * 0.5f}, m_oS.m_fShapeSize, m_oS.m_fShapeCornerRadius * (1.0f + m_oS.m_fCornerBonus), m_oS.m_bShapeEveryPoint);
         m_iPoints = std::max(1, m_oTrace.f_StepCount());
     }
 }
@@ -438,7 +438,7 @@ void cTouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
         const int l_iBefore = m_oTrace.f_Steps();
         if (m_oTrace.f_Pointer(l_iPhase, l_fX, l_fY) <= 0) return;
         for (int l_iK = l_iBefore; l_iK < m_oTrace.f_Steps(); l_iK++) {
-            const glm::vec2 l_v2C = m_oTrace.f_Points()[(size_t)l_iK + 1];
+            const glm::vec2 l_v2C = m_oTrace.f_StepAt(l_iK);
             f_FinishOne(true, m_iClockMs - m_iLastAnswerMs <= m_oS.m_iShapeStepPerfectMs, l_v2C.x, l_v2C.y);
         }
         return;

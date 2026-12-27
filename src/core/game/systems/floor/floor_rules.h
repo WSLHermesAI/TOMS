@@ -119,6 +119,14 @@ public:
     // monster with enemies.json "guardsStairs" stands here unbeaten, the stair up stays locked (f_StairGuard).
     bool f_StairLocked(const toms::sStairLink& l_oS) const;
     std::string f_StairGuard() const;
+    // The floor's boss (a guard of the stairs, the floor's own named boss, a big monster): still standing, beaten, or the
+    // floor has none.
+    enum class eFloorBoss { None, Standing, Beaten };
+    eFloorBoss f_FloorBoss() const;
+    // Cleared: its boss beaten; with no boss, its stairs up reached (a floor with neither: every monster beaten). Only then the
+    // whole floor is seen (docs/gameplay/45 §1).
+    bool f_FloorCleared() const;
+    void f_NoteStairReached(const std::string& l_strStageId, bool l_bReached = true);   // the hero came to its stairs up, locked or not; false: forgotten
     std::string f_EnemyDisplayName(const std::string& l_strId) const;
     // The floor's stairs that are open but not taken yet since they opened (their "go to the stairs" event is
     // started, not finished): the map points at them with an arrow (W38).

@@ -87,7 +87,6 @@ struct sGameContent {
     std::map<std::string, std::string> m_mapChapterTitle;                 // ...and its title's text key
     // the small setting files
     nlohmann::json m_jStage3D;        // data/stage3d.json
-    nlohmann::json m_jKeyMap;         // data/keymap.json: which keys do what (f_KeysOf)
     nlohmann::json m_jDebug;          // data/debug.json
     nlohmann::json m_jCharacterFit;   // assets/data/character_fit.json (read at startup)
 };

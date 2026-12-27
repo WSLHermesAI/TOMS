@@ -16,6 +16,8 @@
 #include "battle_tuning.h"
 #include "battle_view_state.h"
 #include "combat_system.h"
+#include "controls.h"
+#include "controls_screen.h"
 #include "dialogue_state.h"
 #include "downloads.h"
 #include "event_bus.h"
@@ -309,6 +311,9 @@ struct sGameParts {
     toms::cTitleScreen m_oTitle;
     toms::sGameSettings m_oSettings;
     toms::cLocale m_oLocale;
+    // Which key and gamepad button does what, and Settings > Controls that changes it (docs/gameplay/46)
+    toms::cControls m_oControls;
+    toms::cControlsScreen m_oControlsScreen{toms::cControlsScreen::sData{m_oControls, m_oSettings, m_oLocale}};
     // (the slot, the play time, the autosave: m_oSave)
     static constexpr int m_iEventLogCheckEveryMs = 500;
     static constexpr int m_iAutosaveIntervalMs = 3000;   // flush at most this often, when dirty

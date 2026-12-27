@@ -61,6 +61,10 @@ float f_TurnDeg(glm::vec2 l_v2A, glm::vec2 l_v2B) {
 
 std::vector<glm::vec2> f_ShapeCorners(const std::string& l_strName) {
     if (l_strName == toms::gesture::g_pszPentagram) return f_Ring(5, -90.0f, 2);   // the top, then every second point: a star in one stroke
+    if (l_strName == toms::gesture::g_pszHexagram) {   // a six-pointed star in one stroke: long sides through it, two short ones
+        const std::vector<glm::vec2> l_vRing = f_Ring(6, -90.0f, 1);
+        return {l_vRing[0], l_vRing[2], l_vRing[5], l_vRing[3], l_vRing[1], l_vRing[4], l_vRing[0]};
+    }
     if (l_strName == toms::gesture::g_pszTriangle) return {{0.5f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}, {0.5f, 0.0f}};
     if (l_strName == toms::gesture::g_pszSquare) return {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}, {0.0f, 0.0f}};
     if (l_strName == toms::gesture::g_pszCircle) return f_Ring(8, -90.0f, 1);
@@ -107,7 +111,7 @@ bool f_MatchGesture(const std::vector<glm::vec2>& l_vStroke, const std::string& 
     return false;
 }
 
-bool f_ShapeClosed(const std::string& l_strName) { return l_strName == toms::gesture::g_pszPentagram || l_strName == toms::gesture::g_pszTriangle || l_strName == toms::gesture::g_pszSquare || l_strName == toms::gesture::g_pszCircle ||
+bool f_ShapeClosed(const std::string& l_strName) { return l_strName == toms::gesture::g_pszPentagram || l_strName == toms::gesture::g_pszHexagram || l_strName == toms::gesture::g_pszTriangle || l_strName == toms::gesture::g_pszSquare || l_strName == toms::gesture::g_pszCircle ||
                                                        l_strName == toms::gesture::g_pszDiamond || l_strName == toms::gesture::g_pszMoon; }
 
 glm::vec2 f_ShapePoint(const std::string& l_strName, glm::vec2 l_v2Centre, float l_fSize, float l_fT) {
@@ -126,10 +130,11 @@ glm::vec2 f_ShapePoint(const std::string& l_strName, glm::vec2 l_v2Centre, float
     return l_fnAt(l_vC.back());
 }
 
-void cShapeTrace::f_Start(const std::string& l_strShape, glm::vec2 l_v2Centre, float l_fSize, float l_fCornerRadius) {
+void cShapeTrace::f_Start(const std::string& l_strShape, glm::vec2 l_v2Centre, float l_fSize, float l_fCornerRadius, bool l_bEveryPoint) {
     *this = cShapeTrace{};
     for (glm::vec2 l_v2P : f_ShapeCorners(l_strShape)) m_vPts.push_back(l_v2Centre + (l_v2P - glm::vec2(0.5f)) * l_fSize);
     m_fRadius = l_fCornerRadius;
+    m_bEveryPoint = l_bEveryPoint && f_ShapeClosed(l_strShape);
 }
 
 int cShapeTrace::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
@@ -139,6 +144,7 @@ int cShapeTrace::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     m_v2Last = {l_fX, l_fY};
     const int l_iBefore = f_Steps();
     while (!f_Done() && glm::length(m_v2Last - m_vPts[(size_t)m_iReached]) <= m_fRadius) m_iReached++;   // (a closed shape's end is its start again)
+    if (m_bEveryPoint && m_iReached == f_StepCount()) m_iReached++;   // every point lit: the last side closes by itself
     return f_Steps() - l_iBefore;
 }
 

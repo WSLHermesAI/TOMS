@@ -134,6 +134,8 @@ So ASTC now saves little download, because WebP improved with the qualities. Its
 - **The first download asks.** New Game or a save slot, with no quality chosen yet, opens "Which download would you like?" with the size of each. Until it is answered the title downloads nothing
   beyond the start data (`cDownloads::f_Hold`); the first floor's files are then asked for in the chosen quality. On a phone the small one is
   marked, on a computer the high one. The title itself asks nothing, so the language can be changed first. Esc goes back.
+- **It asks only once** (the owner, 2026-12-27): the settings are read again when the browser's saved files arrive, so an answer already given is
+  found. Built with the Windows version; not tried on the web yet.
 - **Settings > Download quality**, in the game and on the title, changes it: each row shows its size and how much of it is already here. The game saves, restarts, and downloads only what is missing.
 - **Files already here are kept.** Each quality's files have their own names, and the cache checks every one by its md5. Changing back and forth downloads nothing twice; a file whose content changed in a
   new version is replaced.

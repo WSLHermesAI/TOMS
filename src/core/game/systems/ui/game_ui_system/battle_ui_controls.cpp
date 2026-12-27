@@ -227,7 +227,12 @@ void toms::cBattleUi::f_Commands(toms::sUiBattle& l_oB) const {
     if (!l_oB.m_bCmdList) return;
     l_oB.m_strCmdBack = l_oL.f_Tr(toms::MAGIC_TEXT::g_pszClose);
     l_oB.m_bCmdTarget = l_eP == toms::eCommandPage::Target;
-    if (l_oB.m_bCmdTarget) { l_oB.m_strCmdTitle = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszCmdPick); return; }
+    if (l_oB.m_bCmdTarget) {   // the monsters' cards: a tap looks at one, the next one picks it
+        l_oB.m_strCmdTitle = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszCmdPick);
+        l_oB.m_strCmdHint = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszCmdPickHint);
+        l_oB.m_strCmdConfirm = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszCmdPickThis);
+        return;
+    }
     l_oB.m_vCmdRows = l_fnRows(l_eP, l_oC.f_Row());
     if (l_oC.f_Main() < (int)l_oB.m_vCmdMain.size()) l_oB.m_strCmdTitle = l_oB.m_vCmdMain[(size_t)l_oC.f_Main()].m_strLabel;
     if (const toms::sElementDef* l_pEl = l_eP == toms::eCommandPage::Spells ? m_oTuning.m_oMagic.f_Element(l_oC.f_Element()) : nullptr)

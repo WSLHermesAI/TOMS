@@ -243,13 +243,15 @@ int main(int l_iArgc, char** l_pArgv) {
             // the downloaded files (docs/engine/26 §4.1), kept the same way; one syncfs covers both mounts
             try { FS.mkdir('/dlcache'); FS.mount(IDBFS, {}, '/dlcache'); } catch (e) { console.warn('[TOMS] no download cache', e); }
             Module.__tomsSyncfs = function(load) {
+                if (!load && !Module.__tomsLoaded) return;   // nothing is written over the saves before they are read
                 try {
                     FS.syncfs(!!load, function(err) {
+                        if (load) Module.__tomsLoaded = true;
                         if (load) { try { Module.ccall('jsDownloadsReady', null, [], []); } catch (e) {} }
                         if (err) { console.warn('[TOMS] syncfs', err); return; }
                         if (load) { try { Module.ccall('jsRefreshSlots', null, [], []); } catch (e) {} }
                     });
-                } catch (e) { console.warn('[TOMS] syncfs failed', e); }
+                } catch (e) { if (load) Module.__tomsLoaded = true; console.warn('[TOMS] syncfs failed', e); }
             };
             Module.__tomsSyncfs(true);
             Module.__tomsRelaunch = function() {   // Settings > Download quality: write IndexedDB, then start again

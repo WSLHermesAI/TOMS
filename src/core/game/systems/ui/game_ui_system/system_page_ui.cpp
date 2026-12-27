@@ -70,6 +70,7 @@ void toms::cSystemPageUi::f_MainRows(toms::sUiMenu& l_oM) const {
                 break;
             case eMainMenuRow::Save:        l_oR.m_strLabel = l_oL.f_Tr(toms::SAVELOAD_TEXT::g_pszRow); break;
             case eMainMenuRow::Settings:    l_oR.m_strLabel = l_oL.f_Tr(toms::MENU_TEXT::g_pszSettings); break;
+            case eMainMenuRow::Controls:    l_oR.m_strLabel = l_oL.f_Tr(toms::CONTROLS_TEXT::g_pszTitle); break;
             case eMainMenuRow::Debug:   // its window over the game (docs/gameplay/29 §2): on / off
                 l_oR.m_strLabel = l_oL.f_Tr(toms::MENU_TEXT::g_pszDebugGameplay);
                 l_oR.m_strSub = l_oL.f_Tr(m_oGameplayDebug.f_Shown() ? toms::SYSTEM_TEXT::g_pszOn : toms::SYSTEM_TEXT::g_pszOff);

@@ -5,19 +5,25 @@
 
 #include "announce.h"
 #include "travel_state.h"
-
 #include "battle_system.h"
 #include "file_gate.h"
 #include "floor_rules.h"
 #include "game_art.h"
+#include "game_helpers.h"
 #include "game_ui_system.h"
 #include "hero_progress.h"
 #include "overlays.h"
 #include "previews.h"
+#include "res_keys.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "vfs.h"
 #include "walk_camera.h"
 #include "walk_view3d.h"
+
+#include <cstdlib>
+
+using namespace toms::game_detail;
 
 toms::cSubscription cGame::f_AnswerNotify() {
     return m_oBus.f_Listen<toms::sNotify>([this](const toms::sNotify& l_oE) { m_oStory.f_PushNotification(l_oE.m_strText); });
@@ -106,7 +112,7 @@ std::vector<toms::sBattle3DLight> cGame::f_Walk3DLights() const { return f_TownS
 toms::sWalk3DFog cGame::f_Walk3DFog(float l_fDtSeconds) { return f_TownShown() ? toms::sWalk3DFog() : m_oWalkView.f_Walk3DFog(l_fDtSeconds); }
 void cGame::f_FpPadAction(const std::string& l_strAction) { m_oWalkView.f_FpPadAction(l_strAction); }
 void cGame::f_FpPadHeldDir(int& l_iDx, int& l_iDy) const { m_oWalkView.f_FpPadHeldDir(l_iDx, l_iDy); }
-std::vector<std::string> cGame::f_KeysOf(const char* l_pszSection, const char* l_pszAction) const { return m_oWalkView.f_KeysOf(l_pszSection, l_pszAction); }
+bool cGame::f_BattleFinger(const toms::sKeyFingerFrame& l_oF) { return m_oBattleSys.f_BattleFinger(l_oF); }
 void cGame::f_DrawGameplayDebug() { m_oWalkView.f_DrawGameplayDebug(); }
 bool cGame::f_WantsUiLayout() const { return m_oBattleSys.f_WantsLayout(); }
 void cGame::f_SetNoVisuals(bool l_bOn) { m_oBattleSys.f_SetNoVisuals(l_bOn); }
@@ -153,3 +159,45 @@ void cGame::f_ShowNotice(const std::string& l_strMsg) { m_oStory.f_PushNotificat
 void cGame::f_SaveRunNow() { m_oUi.f_SaveCurrentRun(); }
 void cGame::f_FlushSave() { if (m_oSave.m_bSaveDirty && !m_oTitle.f_IsOpen()) m_oUi.f_SaveCurrentRun(); }
 bool cGame::f_EntityCovers(const sEntity& l_oE, int l_iX, int l_iY) { return toms::cFloorRules::f_EntityCovers(l_oE, l_iX, l_iY); }
+
+// settings.json read into the game: the language, the title's rows, the camera's level. False: no such file, the defaults.
+bool cGame::f_ReadSettings() {
+    toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
+    bool l_bFound = false;
+    m_oSettings = toms::f_LoadGameSettings(toms::f_SettingsPath(), &l_bFound);
+    m_oControls.f_LoadPlayer(m_oSettings.m_jControls);   // Settings > Controls (docs/gameplay/46)
+    m_oGameplayDebug.f_LoadSaved();   // System > Debug: gameplay's, saved (docs/gameplay/29 §2)
+    // TOMS_LANGUAGE (the test runners: "en") picks the language without saving it; a saved language that is not
+    // offered (text.json "offered") plays in English
+    const char* l_pszForced = std::getenv("TOMS_LANGUAGE");
+    if (!m_oLocale.f_SetLanguage(l_pszForced && *l_pszForced ? std::string(l_pszForced) : m_oSettings.m_strLanguage)) m_oLocale.f_SetLanguage("en");
+    if (!(l_pszForced && *l_pszForced)) m_oSettings.m_strLanguage = m_oLocale.f_LanguageCode();
+    m_oTitle.f_SetSlotCount(m_oSettings.m_iSlotCount);
+    m_oTitle.f_SetLanguageCount(m_oLocale.f_LanguageCount());
+    m_oTitle.f_SetLanguageIndex(m_oLocale.f_LanguageIndex());
+    m_oTitle.f_SetStyleCount((int)m_oSprites.m_vArtStyles.size());
+    m_oTitle.f_SetStyleIndex(m_oUi.f_ChosenArtStyle());
+    return l_bFound;
+}
+
+void cGame::f_SetUpControls() {
+    m_oControls.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataKeymap)));
+    m_oControls.f_LoadPlayer(m_oSettings.m_jControls);
+    m_oControlsScreen.f_SetOnEvent([this](toms::eControlsEvent l_eE) {
+        if (l_eE == toms::eControlsEvent::Changed) {
+            toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
+            toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
+        }
+        m_oAudio.f_Play(l_eE == toms::eControlsEvent::Refused ? toms::key::g_pszSfxDeny : l_eE == toms::eControlsEvent::Closed ? toms::key::g_pszSfxCloseUi : toms::key::g_pszSfxConfirmClick);
+    });
+}
+
+// The web: IndexedDB's files are here, a moment after the start (main_sdl.cpp jsDownloadsReady). What the player had set
+// counts from now on: his language, his graphics, the download he chose (so it is asked once, not at every visit).
+void cGame::f_SettingsArrived() {
+    if (!m_oTitle.f_IsOpen() || !toms::f_VfsExists(toms::f_SettingsPath())) return;   // (a first visit; or he plays already)
+    f_ReadSettings();
+    m_oWalkView.f_Camera().f_SetLevel((toms::eCameraLevel)m_oSettings.m_iCameraLevel);
+    f_RefreshArtStyle();
+    m_oFileGate.f_RefreshTitleQuality();
+}

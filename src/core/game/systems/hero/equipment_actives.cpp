@@ -25,6 +25,14 @@ std::map<std::string, sActiveDefinition> f_LoadActiveDefinitions(const std::stri
             l_oD.m_iUsesPerBattle = l_jV.value(toms::field::g_pszUsesPerBattle, 1);
             l_oD.m_fCooldownSeconds = l_jV.value(toms::field::g_pszCooldownSeconds, 0.0f);
             l_oD.m_iVfxFrames = l_jV.value(toms::field::g_pszVfxFrames, 0);
+            const auto l_fnWords = [&](const char* l_pszField, std::map<std::string, std::string>& l_mapTo) {
+                const auto l_itWords = l_jV.find(l_pszField);
+                if (l_itWords == l_jV.end() || !l_itWords->is_object()) return;
+                for (auto l_oWord = l_itWords->begin(); l_oWord != l_itWords->end(); ++l_oWord)
+                    if (l_oWord.value().is_string()) l_mapTo[l_oWord.key()] = l_oWord.value().get<std::string>();
+            };
+            l_fnWords(toms::field::g_pszName, l_oD.m_mapName);
+            l_fnWords(toms::field::g_pszDesc, l_oD.m_mapDesc);
             l_mapOut[l_oD.m_strId] = l_oD;
         }
     } catch (const std::exception&) {

@@ -1,0 +1,27 @@
+{
+  "_comment": "Settings > Controls (docs/gameplay/46): opened from the System list; the map's key changed to C, which was the Status page's (they change places), and saved.",
+  "scene": "menu",
+  "menu": {
+    "tab": "system",
+    "row": "controls"
+  },
+  "test": {
+    "frames": 70,
+    "keys": "down@6,down@10,down@14,down@18,down@22,down@26,down@30,enter@36,c@42"
+  },
+  "expect": {
+    "controls": {
+      "map": [
+        "c"
+      ],
+      "status": [
+        "m"
+      ],
+      "forward": [
+        "up",
+        "w",
+        "kp8"
+      ]
+    }
+  }
+}

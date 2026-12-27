@@ -476,6 +476,54 @@
       { "at": 1850, "do": "shake", "value": 4, "ms": 600, "when": "partial" }
     ]
   },
+  "azure_hexagram": {
+    "_comment": "Qingxiao's ultimate (the owner, 2026-12-27; docs/gameplay/47): a six-pointed star, its six points lit in order in 9 s, by tapping them one by one or by drawing through them. Then the shared rundown: his introduction, then the attack. 6 of 6: six cuts, each leaving a star, and a great one; 3 to 5: three cuts; fewer: it fizzles.",
+    "name": "skill.azure_hexagram",
+    "weapon": "qingxiao_blade",
+    "use": "ultimate",
+    "prompt": "skill.prompt_hexagram",
+    "damage": 10,
+    "play": {"around": "center", "kind": "drawShape", "minHits": 3, "shape": "hexagram", "everyPoint": true, "timeMs": 9000, "size": 330, "cornerRadius": 62},
+    "demo": [
+      { "at": 0, "do": "pathFx", "shape": "hexagram", "fx": "qingxiao_star_trail", "corner": "qingxiao_star_corner", "ms": 1500 },
+      { "at": 1550, "do": "dim" },
+      { "at": 1550, "do": "countdown" }
+    ],
+    "step": [
+      { "do": "fx", "fx": "qingxiao_star_step" },
+      { "do": "count" }
+    ],
+    "finish": [
+      { "at": 0, "do": "intro", "text": "battle.ultimate_label", "ms": 1700, "when": "landed" },
+      { "at": 0, "do": "camera", "zoom": 1.45, "on": "player", "ms": 1700, "move": "low", "deg": 12, "value": 0.85, "when": "landed" },
+      { "at": 0, "do": "clip", "clip": "charge", "speed": 0.75, "when": "landed" },
+      { "at": 0, "do": "fx", "fx": "qingxiao_star_cast", "on": "player", "when": "landed" },
+      { "at": 0, "do": "sound", "fx": "sfx.boss_intro", "when": "landed" },
+      { "at": 900, "do": "fx", "fx": "qingxiao_star_cast", "on": "player", "when": "landed" },
+      { "at": 900, "do": "sound", "fx": "sfx.magic_cast", "when": "landed" },
+      { "at": 1800, "do": "camera", "zoom": 1.08, "on": "monster", "ms": 2300, "move": "orbit", "deg": 40, "when": "full" },
+      { "at": 1800, "do": "dim", "ms": 2000, "when": "full" },
+      { "at": 1800, "do": "hits", "count": 6, "gapMs": 200, "clip": "attack", "speed": 2.4, "fx": "qingxiao_release_3", "when": "full" },
+      { "at": 1900, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "full" },
+      { "at": 2100, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "full" },
+      { "at": 2300, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "full" },
+      { "at": 2500, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "full" },
+      { "at": 2700, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "full" },
+      { "at": 2900, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "full" },
+      { "at": 1850, "do": "shake", "value": 6, "ms": 1200, "when": "full" },
+      { "at": 3060, "do": "clip", "clip": "attack_big", "speed": 2.2, "when": "full" },
+      { "at": 3100, "do": "fx", "fx": "qingxiao_star_finale", "on": "monster", "when": "full" },
+      { "at": 3360, "do": "fx", "fx": "qingxiao_perfect", "on": "monster", "when": "full" },
+      { "at": 3360, "do": "shake", "value": 13, "ms": 450, "when": "full" },
+      { "at": 3360, "do": "sound", "fx": "sfx.explosion", "when": "full" },
+      { "at": 1800, "do": "banner", "text": "skill.ultimate_partial", "ms": 800, "when": "partial" },
+      { "at": 1800, "do": "hits", "count": 3, "gapMs": 220, "clip": "attack", "speed": 2.2, "fx": "qingxiao_release_2", "when": "partial" },
+      { "at": 1900, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "partial" },
+      { "at": 2120, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "partial" },
+      { "at": 2340, "do": "fx", "fx": "qingxiao_star_mark", "on": "monster", "when": "partial" },
+      { "at": 1850, "do": "shake", "value": 4, "ms": 600, "when": "partial" }
+    ]
+  },
   "guard_pentagram": {
     "name": "skill.guard_pentagram",
     "use": "guard",

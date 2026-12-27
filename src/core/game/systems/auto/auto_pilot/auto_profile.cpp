@@ -81,7 +81,7 @@ const char* f_AutoScreenName(eAutoScreen l_eS) {
         case eAutoScreen::Dialogue: return "dialogue";
         case eAutoScreen::Notice: return "notice";
         case eAutoScreen::StairsConfirm: return "stairs confirm";
-        case eAutoScreen::Store: return "store";
+        case eAutoScreen::Store: return "store";   // name-ok
         case eAutoScreen::Ending: return "ending";
         case eAutoScreen::MiniGame: return "mini game";
         case eAutoScreen::Menu: return "menu";

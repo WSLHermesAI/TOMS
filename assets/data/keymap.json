@@ -1,20 +1,46 @@
 {
   "_doc": [
-    "keymap.json: which keys do what (the owner, 2026-12-02: \"not hard code key to game UI button, make a key map file\"; docs/gameplay/29_FIRST_PERSON_VIEW.md §1).",
-    "walk: the walking scene. Each action, its keys; in first person each action is also a button on the screen, lit when one of its keys is pressed.",
-    "forward / back: a step forward / back (from above: north / south). left / right: a step aside (from above: west / east). Held, they repeat.",
-    "turnLeft / turnRight: first person, a quarter turn (from above: nothing).",
-    "camera: the camera's next level: automatic, close, normal, far, the whole floor (docs/gameplay/45; the mouse wheel too).",
-    "Key names: up down left right, a-z letters the game reads (w a s d q e c i b f g h), 1-9 (the top row), kp1-kp9 (the numpad), enter space esc tab.",
-    "A key may serve several actions; a name the game does not know is said in the log once and left out."
+    "keymap.json: which keys and gamepad buttons do what (docs/gameplay/46_CONTROLS.md, 29_FIRST_PERSON_VIEW.md 1). These are the defaults; the player changes them in Settings > Controls (settings.json \"controls\").",
+    "walk: the walking scene and the 3D town. forward / back: a step forward / back (from above: north / south). left / right: a step aside (from above: west / east). Held, they repeat. They move the mark in every menu too, and answer the battle's plays.",
+    "turnLeft / turnRight: first person, a quarter turn; the 3D town: the camera. camera: the camera's next level (docs/gameplay/45). map: the map over half the screen (docs/gameplay/29 3b).",
+    "battle: guard, ultimate, ability (the active skill). always: anywhere. menu: a list's own keys (its tabs; info: a weapon's details), not offered in Settings.",
+    "fixed: keys that stay with their action, so nobody locks himself out. labels: how a key is written on the screen (a missing one: its own name in capitals).",
+    "Key names: up down left right, a-z, 1-9 (the top row), kp1-kp9 (the numpad), enter space esc tab shift backspace; a gamepad's: padA padB padX padY padL1 padR1 (the shoulders) padL2 padR2 (the triggers) padL3 padR3 (the sticks pressed) padSelect padStart padUp padDown padLeft padRight (the cross, the left stick) padRsLeft padRsRight (the right stick).",
+    "One key does one thing in one place: walk and battle may share a key, always shares with neither."
   ],
   "walk": {
-    "forward":   ["up", "w", "kp8"],
-    "back":      ["down", "s", "kp2"],
-    "left":      ["left", "a", "kp4"],
-    "right":     ["right", "d", "kp6"],
-    "turnLeft":  ["q", "kp7"],
-    "turnRight": ["e", "kp9"],
-    "camera":    ["g", "kp5"]
+    "forward":   ["up", "w", "kp8", "padUp"],
+    "back":      ["down", "s", "kp2", "padDown"],
+    "left":      ["left", "a", "kp4", "padLeft"],
+    "right":     ["right", "d", "kp6", "padRight"],
+    "turnLeft":  ["q", "kp7", "padL1", "padRsLeft"],
+    "turnRight": ["e", "kp9", "padR1", "padRsRight"],
+    "camera":    ["g", "kp5", "padY"],
+    "map":       ["m", "padX"]
+  },
+  "battle": {
+    "guard":    ["f", "padX"],
+    "ultimate": ["g", "padY"],
+    "ability":  ["h", "padL1"]
+  },
+  "always": {
+    "confirm": ["enter", "space", "padA"],
+    "cancel":  ["esc", "padB", "padStart"],
+    "status":  ["c", "padL2"],
+    "bag":     ["i", "padR2"],
+    "store":   ["b"],
+    "stages":  ["tab", "padSelect"]
+  },
+  "menu": {
+    "tabPrev": ["q", "padL1"],
+    "tabNext": ["e", "padR1"],
+    "info":    ["f", "padX"]
+  },
+  "fixed": ["up", "down", "left", "right", "enter", "esc", "padUp", "padDown", "padLeft", "padRight", "padStart"],
+  "labels": {
+    "up": "↑", "down": "↓", "left": "←", "right": "→", "enter": "Enter", "space": "Space", "esc": "Esc", "tab": "Tab", "shift": "Shift", "backspace": "Backspace",
+    "kp1": "Num 1", "kp2": "Num 2", "kp3": "Num 3", "kp4": "Num 4", "kp5": "Num 5", "kp6": "Num 6", "kp7": "Num 7", "kp8": "Num 8", "kp9": "Num 9",
+    "padA": "A", "padB": "B", "padX": "X", "padY": "Y", "padL1": "LB", "padR1": "RB", "padL2": "LT", "padR2": "RT", "padL3": "LS", "padR3": "RS",
+    "padSelect": "View", "padStart": "Menu", "padUp": "D-Pad ↑", "padDown": "D-Pad ↓", "padLeft": "D-Pad ←", "padRight": "D-Pad →", "padRsLeft": "RS ←", "padRsRight": "RS →"
   }
 }

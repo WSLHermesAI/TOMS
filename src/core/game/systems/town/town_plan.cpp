@@ -21,7 +21,9 @@ glm::vec2 f_Vec2(const nlohmann::json& l_jIn, const char* l_pszKey, const glm::v
 
 }  // namespace
 
-bool cTownPlan::f_Stands(const nlohmann::json& l_jPiece, int l_iPeople) { return l_iPeople >= l_jPiece.value(field::g_pszPeople, 0); }
+bool cTownPlan::f_Stands(const nlohmann::json& l_jPiece, int l_iPeople) {
+    return l_iPeople >= l_jPiece.value(field::g_pszPeople, 0) && l_iPeople < l_jPiece.value(field::g_pszUntil, 1 << 20);
+}
 
 int cTownPlan::f_Stage(const nlohmann::json& l_jFile, int l_iPeople) {
     int l_iLast = 0;
@@ -61,6 +63,12 @@ bool cTownPlan::f_Load(const nlohmann::json& l_jFile, int l_iPeople) {
         const float l_fSolid = l_jModels.value(l_jP.value(field::g_pszModel, std::string()), nlohmann::json::object()).value(field::g_pszSolid, 0.0f) * l_jP.value(field::g_pszScale, 1.0f);
         if (l_fSolid > 0.0f && f_Stands(l_jP, l_iPeople)) m_vRound.push_back(glm::vec3(f_Vec2(l_jP, field::g_pszAt), l_fSolid));
     }
+    const nlohmann::json l_jTrunks = l_jFile.value(field::g_pszTerrain, nlohmann::json::object()).value(field::g_pszWoods, nlohmann::json::object()).value(field::g_pszSolid, nlohmann::json::object());
+    const nlohmann::json l_jTrees = l_jFile.value(field::g_pszTrees, nlohmann::json::array());
+    for (const nlohmann::json& l_jT : l_jTrees) {   // a trunk is walked round, its crown not
+        const float l_fSolid = l_jTrunks.value(l_jT.value(field::g_pszKind, std::string()), 0.0f) * l_jT.value(field::g_pszScale, 1.0f);
+        if (l_fSolid > 0.0f && f_Stands(l_jT, l_iPeople)) m_vRound.push_back(glm::vec3(f_Vec2(l_jT, field::g_pszAt), l_fSolid));
+    }
     m_v2Start = f_Vec2(l_jFile, field::g_pszStart, f_Middle());
     const nlohmann::json l_jPlots = l_jFile.value(field::g_pszPlots, nlohmann::json::array());
     for (const nlohmann::json& l_jP : l_jPlots) {
@@ -80,15 +88,18 @@ bool cTownPlan::f_Load(const nlohmann::json& l_jFile, int l_iPeople) {
 
 nlohmann::json cTownPlan::f_Terrain(const nlohmann::json& l_jFile, int l_iPeople) const {
     nlohmann::json l_jT = l_jFile.value(field::g_pszTerrain, nlohmann::json::object());
-    nlohmann::json l_jRoads = nlohmann::json::array(), l_jBlocks = nlohmann::json::array(), l_jRound = nlohmann::json::array();
+    nlohmann::json l_jTrees = nlohmann::json::array(), l_jRoads = nlohmann::json::array(), l_jBlocks = nlohmann::json::array(), l_jRound = nlohmann::json::array();
     const nlohmann::json l_jGround = l_jFile.value(field::g_pszGround, nlohmann::json::array());
     for (const nlohmann::json& l_jG : l_jGround) if (f_Stands(l_jG, l_iPeople)) l_jRoads.push_back(l_jG);
+    const nlohmann::json l_jAllTrees = l_jFile.value(field::g_pszTrees, nlohmann::json::array());
+    for (const nlohmann::json& l_jP : l_jAllTrees) if (f_Stands(l_jP, l_iPeople)) l_jTrees.push_back(l_jP);
     for (const sTownPlot& l_oP : m_vPlots) {
         const glm::vec2 l_v2A = l_oP.m_v2At - l_oP.m_v2Block * 0.5f, l_v2B = l_oP.m_v2At + l_oP.m_v2Block * 0.5f;
         if (l_oP.m_v2Block.x > 0.0f) l_jBlocks.push_back({l_v2A.x, l_v2A.y, l_v2B.x, l_v2B.y});
     }
     for (const glm::vec3& l_v3R : m_vRound) l_jRound.push_back({l_v3R.x, l_v3R.y, l_v3R.z});
     l_jT[field::g_pszGround] = std::move(l_jRoads);
+    l_jT[field::g_pszTrees] = std::move(l_jTrees);
     l_jT[field::g_pszBlocks] = std::move(l_jBlocks);
     l_jT[field::g_pszRound] = std::move(l_jRound);
     return l_jT;

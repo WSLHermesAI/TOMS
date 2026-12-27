@@ -15,7 +15,7 @@ sections keep their numbers.
 
 - **The town (T0–T4):** a medieval castle in the middle with cyberpunk technology around it, a camera the player turns, one map
   where each building grows on its own.
-- **The people** become 3D, all of them (Q258, [40](40_TOWN_PEOPLE.md) §8).
+- **The people** are 3D, all of them, since 2026-12-27 (Q258, [40](40_TOWN_PEOPLE.md) §8).
 - **The owner judges the look before the expensive art:** one finished corner (step V3, §9.5).
 
 ## 2. Why effects are in the wrong place today
@@ -40,7 +40,7 @@ quest walk in town". Main screen > **Town** (城鎮). Today's main screen stays 
 | The camera | high, north up; all of the town in the window, landscape or portrait | low behind the hero, 6 m away; swings slowly behind him while he walks, comes closer when a building is in the way |
 | **The button at the bottom right, or Tab** | goes to the hero | goes back to the whole town |
 | Walk | arrow keys or WASD, or tap the ground or a sign | the same; up is always away from the camera |
-| Turn | drag, Q / E | drag (up and down tilts too), Q / E |
+| Turn (which way a drag turns: [46](46_CONTROLS.md) §1; opposite to before since 2026-12-27) | drag, Q / E | drag (up and down tilts too), Q / E |
 | **+ and − at the right, or the wheel** | nearer, and the picture follows the hero; − goes back to all of the town | nearer or farther, 2.6 to 10 m |
 
 - **Going into a place:** tap the building or its sign: the hero walks to its door and it opens. Or walk there and press the
@@ -275,7 +275,7 @@ Next for the town: the steps of §9.5, on the owner's word.
 
 ## 9. The modern town: AAA rendering, buildings to upgrade (plan, 2026-12-25)
 
-**Status: V1, V2 and V3 are built (2026-12-26, §9.7–§9.9); V4 waits until the owner has judged V3. The rest is a plan.** The owner wants the town to look like a modern game: **the rendering is meant, not
+**Status: V1 to V4 are built (2026-12-26 and 27, §9.7–§9.10). The rest is a plan.** The owner wants the town to look like a modern game: **the rendering is meant, not
 another style of town.** The castle with cyberpunk technology (Q242) stays. The answers are in §9.6, the open points in
 [13](../project/13_OPEN_DECISIONS.md) §2b.
 
@@ -375,7 +375,7 @@ over them. Upright, the menu is below. Closing it glides back. No rooms inside, 
 | **V1** | **Built 2026-12-26 (§9.7).** Rows 1, 2 and 5 of §9.3 (haze only) and the late-afternoon light, on today's town | the same view before and after |
 | **V2** | **Built 2026-12-26 (§9.8).** Rows 3 and 4 | the same |
 | **V3** | **Built 2026-12-26 (§9.9).** **One finished corner:** the smith and two different houses, ground, grass, lamps, the hero | **judge the look: go on or change** |
-| **V4** | the compact town with all buildings, trees and hills; everybody in 3D (Q258) | the new town |
+| **V4** | **Built 2026-12-27 (§9.10).** The compact town with all buildings, trees and hills; everybody in 3D (Q258) | the new town |
 | **T2** | the values, upgrades with their price and bonus, the moment of growth | a building upgraded after a climb |
 | **T3** | the camera moving in at each place, the free plots | the finished loop |
 | **V5** | tried on a phone, the Auto choices of each device adjusted by what was measured | the same town on each device |
@@ -518,3 +518,52 @@ a battle look right. The web version runs at 60 pictures a second in Chrome on t
 the small download. **No real phone has been tried yet** (V5).
 
 **Still visible, for V4:** the other houses, the castle, the tower and the dark ferns are the old ones; no trees; a bare horizon.
+
+### 9.10 V4 as built (2026-12-27)
+
+**On the web the town is locked** for now, because of its download (the owner, 2026-12-27; `town.json` `"webLocked"`, [engine 26 §4.7](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)). Windows has it open.
+
+![left: V3, right: V4, on Windows; the whole town, and behind the hero](town/v4_before_after.jpg)
+
+![the library, the farmhouse, the mill, the south street](town/v4_places.jpg)
+
+- **Every place has its own building:** castle, magic tower, village hall, shop, inn, bakery, clinic, library, mill, weavers' house,
+  farmhouse and a blue house, beside the three of V3. The smithy's ruin is new too. All doors face the street.
+- **A square to come home to:** a fountain with a crystal, a market stall, a hay cart, benches, flower tubs, low walls and fences.
+  The houses stand closer together than before.
+- **Trees, woods and hills:** trees between the houses, woods all round, mountains at the horizon. A tree stands where a house will
+  come and makes room for it when the town grows (`"until"` in `town.json`). Nobody walks through a trunk. A tree close to the camera is not drawn while
+  the camera is inside its leaves.
+- **The mill's sails turn** (`"spin"`).
+- **Everybody is in 3D** (Q258): 17 new people, 21 in all ([40](40_TOWN_PEOPLE.md)).
+
+**How it is made.** The paintings come from `tools/town/paint_buildings.py`, the models from TRELLIS.2, the game's files from
+`tools/town/make_buildings.py`. The trees and the small pieces are built by scripts, without AI (`make_trees.py`, `make_pieces.py`). The woods are
+drawn by `tree_field.h`: full trees near the camera, light copies farther away. The Grass setting also thins the woods.
+
+**Measured** at 1920 × 1080 on the RTX 4070, graphics card time a frame, the town at its largest:
+
+| View | Time |
+|---|---|
+| Whole town | 2.0 ms |
+| Behind the hero, four directions | 2.2 to 2.6 ms |
+| The same with a phone's settings, on the PC | 1.0 ms |
+
+V3 took 1.75 ms.
+
+**Loading and memory.** With the first version of the new models the game stopped for about 1.3 s once the town had loaded. The
+textures' smaller copies are now made while loading, in the background, and the stop is about 0.13 s. The PC's surface textures are 1024 instead of 2048, with no
+difference to be seen beside a house. The town's textures take about 0.65 GB on the graphics card, instead of 1.4 GB.
+
+**On the web** the new files add about 9 MB at high quality and 6 MB at small, for the whole town with everybody in it.
+
+**Checked:** Direct3D 11 and 12, Vulkan and OpenGL; a phone's settings on the PC; the town at its smallest and largest; a tower floor and
+a battle. The web version runs at about 57 pictures a second in Chrome on the same PC, at PC size and phone size at the same time,
+**with the town at its smallest**. Its largest size was not measured on the web, and **no real phone has been tried** (V5).
+
+**Still visible:**
+
+- Long skirts and coats bend with the legs like trousers. Faces do not move and hands are fists.
+- The fields outside the town are empty between the woods and the houses.
+- The paintings were made with Qwen-Image 2.1, which **does not allow commercial use**. Before the game is sold they have to be made again with
+  another model (Q99, [16](../project/16_DECISION_PLAN.md)).

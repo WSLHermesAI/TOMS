@@ -196,8 +196,7 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 
 ![麵包師、小托和米菈做出每一個共用的動畫](../models_3d/town_people_clips.jpg)
 
-最先獲救的小托和鐵匠以 3D 模型在城鎮裡走動（[文件 40](../../gameplay/zh_TW/40_TOWN_PEOPLE.md)）；麵包師和米菈（在圖中）也有模型，
-但為了比較，目前在城鎮裡用小圖（Q256）。**他們都播放同一個檔案
+從 2026-12-27 起，21 個居民全部以 3D 模型在城鎮裡走動（[文件 40](../../gameplay/zh_TW/40_TOWN_PEOPLE.md)）。**他們都播放同一個檔案
 `folk_clips.glb`**（0.3 MB）。每個人自己的檔案只有模型：4,000 到 6,000 個三角形、1024 的貼圖、0.8 到 1.0 MB。
 
 | 動畫 | 什麼時候播放 |
@@ -219,14 +218,14 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 
 1. 在 `paint_people.py` 寫好圖片的描述，執行 `python tools/model3d/paint_people.py <名字>`，選一張圖。
 2. 用那張圖執行 `make_model.py`，再執行 `lighten.py --kind creature --triangles 6000 --detail 420`。圍裙或裙子出現深色破洞時，改用
-   `--triangles 14000`（麵包師就是這樣）。
+   `--triangles 14000`（麵包師就是這樣）；裙子破掉或消失時用 `--detail 800` 或 `--thin`（[28](28_AI_3D_MODELS.md) §4）。
 3. UniRig（[28](28_AI_3D_MODELS.md) §7），在 `make_actors_3d.py` 的 `PEOPLE` 加一筆，再執行 `python tools/model3d/make_actors_3d.py <名字>`。
    它會印出 `"scale"`。
 4. `actors3d.json` 加一行（`"base": "folk"`），`town_people.json` 加上 `"actor"`。不用寫程式。
 
 **要改所有人的動作：** 改 `folk_poses.py` 的數字，再執行 `make_actors_3d.py folk`。
 
-**還不夠好的地方：** 和主角一樣，臉不會動、手永遠是拳頭；也沒有人拿工具。**網頁版還沒有**，因為城鎮還沒有放上網頁。
+**還不夠好的地方：** 和主角一樣，臉不會動、手永遠是拳頭；也沒有人拿工具。
 
 ## 10. 3D 頭目：也共用一套動畫（2026-12-24）
 
