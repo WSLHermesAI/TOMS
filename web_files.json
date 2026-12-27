@@ -53,8 +53,8 @@
    "md5": "3dd9d48f774daa0fc0133b330652e665"
   },
   "actors3d/boss_clips.glb": {
-   "bytes": 76421,
-   "md5": "327eee6688b2e18a28739e5ca52c4ac8"
+   "bytes": 96956,
+   "md5": "d51854394e178d666e827486dafe7fe3"
   },
   "actors3d/boss_cragmaul.glb": {
    "bytes": 463006,
@@ -309,8 +309,8 @@
    "md5": "fb85ef4fe78a878cd21c4f3e9b52fd03"
   },
   "actors3d/folk_clips.glb": {
-   "bytes": 49174,
-   "md5": "5d470412f6cc4861c9586d023aba5a7e"
+   "bytes": 85106,
+   "md5": "98dafbf90ab3dbe29ad5c74eec3f79e3"
   },
   "actors3d/folk_dwarf.glb": {
    "bytes": 266018,
@@ -433,16 +433,16 @@
    "md5": "1500e7edf14103cdab38c02fdfd62b3b"
   },
   "actors3d/hero_bow_clips.glb": {
-   "bytes": 62446,
-   "md5": "a4e6b8273859ce9c1f244c24765b31f4"
+   "bytes": 67939,
+   "md5": "30d70581652c0f055e612f9b482b8cfc"
   },
   "actors3d/hero_staff_clips.glb": {
-   "bytes": 65220,
-   "md5": "396d5e65d4d6958a53083f0c33118f79"
+   "bytes": 70603,
+   "md5": "3455605cdc6cb74a276331be61efc851"
   },
   "actors3d/hero_sword_clips.glb": {
-   "bytes": 77469,
-   "md5": "c29c1cfec9bc8992d45c529f82778e13"
+   "bytes": 82857,
+   "md5": "311a52a64870d1dd00375df41089b43a"
   },
   "actors3d/hero_walk.glb": {
    "bytes": 267304,
@@ -1068,6 +1068,14 @@
    "bytes": 67729,
    "md5": "82f9b5a11e163352ac5d6f33e3663c9c"
   },
+  "actors3d/prop_post.glb": {
+   "bytes": 3039,
+   "md5": "80c9bb5d179d3487f47936e431806e6b"
+  },
+  "actors3d/prop_rope_baker.glb": {
+   "bytes": 37612,
+   "md5": "89b5504c41c36d6988520798560faea7"
+  },
   "actors3d/thicketoad.glb": {
    "bytes": 580418,
    "md5": "b074dab02dd1972d1e5fdd1939cf7488"
@@ -1079,6 +1087,10 @@
   "actors3d/thicketoad_clips.glb": {
    "bytes": 75608,
    "md5": "16f641bb363df24484f66e3b55b5b17e"
+  },
+  "actors3d/weapon_bandit_knife.glb": {
+   "bytes": 5553,
+   "md5": "74ce880dd37dd87905f85c9944ad5b53"
   },
   "actors3d/weapon_bow.glb": {
    "bytes": 51723,
@@ -3389,6 +3401,7 @@
   "foe/bandit": [
    "actors3d/boss_clips.glb",
    "actors3d/mon_bandit.glb",
+   "actors3d/weapon_bandit_knife.glb",
    "sfx/enemy_attack.ogg"
   ],
   "foe/banshee": [
@@ -4316,6 +4329,24 @@
    "stage3d/looks/wood/wall_c.jpg",
    "stage3d/looks/wood/wall_n.jpg"
   ],
+  "scene/ch01/c1_rescue_baker": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/mon_bandit.glb",
+   "actors3d/prop_post.glb",
+   "actors3d/prop_rope_baker.glb",
+   "actors3d/weapon_bandit_knife.glb",
+   "music/battle_village.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/cry_human_1.ogg",
+   "sfx/cry_human_2.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/monster_impact.ogg",
+   "sfx/roar_human.ogg"
+  ],
   "town": [
    "actors3d/arrow.glb",
    "actors3d/folk_archer_scout.glb",
@@ -4996,5 +5027,5 @@
    "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 44
+ "version": 45
 }
