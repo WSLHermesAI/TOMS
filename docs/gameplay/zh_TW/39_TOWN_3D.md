@@ -488,7 +488,7 @@ Chrome 裡，PC 尺寸和手機尺寸（小容量下載）都是每秒 60 張。
 
 ### 9.10 V4 完成的內容（2026-12-27）
 
-**網頁版的城鎮目前鎖住**，因為要下載的東西太多（負責人，2026-12-27；`town.json` 的 `"webLocked"`，[engine 26 §4.7](../../engine/zh_TW/26_WEB_DOWNLOAD_ON_DEMAND.md)）。Windows 版可以進入。
+**網頁版的城鎮從第 47 版起開放**（負責人，2026-12-28；曾因下載量太大鎖住一天：`town.json` 的 `"webLocked"`，[engine 26 §4.7](../../engine/zh_TW/26_WEB_DOWNLOAD_ON_DEMAND.md)）。
 
 ![左：V3，右：V4，Windows 版；看全城鎮和跟隨主角](../town/v4_before_after.jpg)
 

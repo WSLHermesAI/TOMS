@@ -1,7 +1,7 @@
 {
   "_doc": [
     "town: the 3D town outside the tower (docs/gameplay/39_TOWN_3D.md §4), opened from the main screen. Metres: x east, z south, the north-west corner at 0, 0.",
-    "It grows with the people rescued (docs/gameplay/40_TOWN_PEOPLE.md §6): anything here with \"people\": N stands there from N rescued people on, and with \"until\": N only before that (the trees where a house will stand). sizes: from (north-west corner) and to: how far one can walk; the last that fits is the size now. What can be walked is worked out from this while the game runs. start: where the hero stands first. webLocked: the Town button is grey where the files come by download (the web and phones' browsers): too much to download for now (the owner, 2026-12-27).",
+    "It grows with the people rescued (docs/gameplay/40_TOWN_PEOPLE.md §6): anything here with \"people\": N stands there from N rescued people on, and with \"until\": N only before that (the trees where a house will stand). sizes: from (north-west corner) and to: how far one can walk; the last that fits is the size now. What can be walked is worked out from this while the game runs. start: where the hero stands first. webLocked: the Town button is grey where the files come by download (the web and phones' browsers): locked 2026-12-27 for its download, opened again 2026-12-28 (the owner).",
     "areas: named pieces of the town where its people stroll and work (town_people.json): at (the middle) and size, or radius. Two are always there: roads, all; and each plot with an id has <id>.yard, the ground at its door.",
     "hero: height (metres), speed (metres a second), shadow (its disc's radius), weapon (the 3D hero's, when the weapon worn has none).",
     "camera: glideMs (from one view to the other). town: the whole town, north up: pitch (degrees down), fov; its distance is worked out so all of it fits the window. hero: low behind the hero: pitch, fov, distance (near .. far with the wheel), eyeHeight (the height it looks at), follow (how fast it swings behind him while he walks aside).",
@@ -18,7 +18,7 @@
     {"people": 4, "from": [-14.5, 0], "to": [56, 40]},
     {"people": 10, "from": [-14.5, 0], "to": [56, 56]}
   ],
-  "webLocked": true,
+  "webLocked": false,
   "start": [22, 33],
   "hero": { "height": 1.6, "speed": 4.2, "shadow": 0.45, "weapon": "bow" },
   "camera": {

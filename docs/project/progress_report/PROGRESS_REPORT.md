@@ -20,8 +20,8 @@
 - **Fights** (docs/gameplay/27 §2.7–2.8): wind-up, varying tempo, 22 new mark pictures, bar weapons take a click anywhere. The 2D battle is removed (119 files, 23 MB).
 - **Attributes** (docs/gameplay/03 §13): each says what a point does for the weapon in hand; wand and staff hit by INT alone, daggers by STR and AGI, bows by STR and DEX (Q310).
 - **The Actor Editor** in Qt, Chinese and English (docs/engine/29 §4.3); `Editor/bin` refreshed.
-- Windows, changed-only: 25 of 541 passed; 510 more selected ones are switched off. Committed and pushed. **Online** since 2026-12-28 12:33 as web version 46 (`c701339d`), the town still locked there.
-- **Next:** the owner judges the wind-ups and marks, and says whether the town opens on the web.
+- Windows, changed-only: 25 of 541 passed; 510 more selected ones are switched off. Committed and pushed. **Online** since 2026-12-28 12:33 as web version 46 (`c701339d`); version 47 (12:40) opens the town there, not tested on the web.
+- **Next:** the owner judges the wind-ups and marks, and the town on the web.
 
 **The first cinematic story scene, its editor, faster builds, a calmer close camera** (2026-12-27, late; [DAILY_2026-12-27.md](DAILY_2026-12-27.md)):
 - **Cinematics** (docs/gameplay/48, C1–C3): a player of story scenes (camera shots, actors, subtitles, choices, a press in time, a fight inside the scene, hold to skip) and one scene, the baker's rescue on F03. Not built: starting from three tiles away, swipes, a camera that avoids walls, bubbles and title cards, opening a scene from the event editor; auto-play uses the old talk.

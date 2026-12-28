@@ -163,8 +163,8 @@ game. How the files are packed, what each quality holds and how the cache keeps 
 
 ### 4.7 The 3D town (the owner, 2026-12-24)
 
-- **Locked on the web for now** (the owner, 2026-12-27: it takes too much to download): the Town button is grey and says "coming soon", and nothing of
-  the town is downloaded. `town.json` `"webLocked": false` opens it again. Windows is not locked. The rest of this section is how it works when open.
+- **Open on the web** since version 47 (the owner, 2026-12-28); it was locked on 2026-12-27 because of its download. `town.json` `"webLocked": true` locks it
+  again: the Town button is grey, says "coming soon", and nothing of the town is downloaded. Windows is never locked.
 - The Town button shows on the web too. **Nothing of the town is downloaded before it is first pressed**: then the download box shows (25 files, 6.8 MB
   for a new player), and the town opens. The browser keeps the files for the next time.
 - Its wait is its own (`cFileGate::f_GateTown`): a floor still on its way does not hold the town up. "Back" returns to the main screen.

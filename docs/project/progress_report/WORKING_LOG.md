@@ -1008,3 +1008,5 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
   from `weaponAtk`, 6 languages; the comparison table's columns no longer overlap. Windows only, uncommitted.
 - **2026-12-28** — **Web version 46 published** (`c701339d`): all of today's entries above, committed and pushed; tried in Chrome on this PC before publishing. The UI font was missing 訂
   (and characters of languages not offered yet), rebuilt. The town stays locked on the web.
+- **2026-12-28** — **Web version 47 published: the town is open on the web** (the owner's yes; town.json `webLocked` false; engine 26 §4.7). Not tested on the web: the owner's new rule,
+  no testing of a publish until asked (CLAUDE.md).

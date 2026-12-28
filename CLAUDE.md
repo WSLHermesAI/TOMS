@@ -26,6 +26,10 @@
   Android and other versions are tested and updated only when the owner asks for that version. `tools\test.cmd` picks
   desktop tests only, so don't add web tests to a run. The exception is "test all", which the owner asks for directly.
 
+- **Publishing the web version: no testing until the owner asks for it** (the owner, 2026-12-28). When asked to publish, build it, publish
+  it and check only that the build and the push succeeded and the new version number is online. No browser run, smoke test, scenario or
+  screenshot of the web build, before or after publishing. Say in the reply that it was not tested.
+
 ### C++ programs: Visual Studio F5, and a script that runs with no missing-DLL popup
 
 - **Every C++ program (TOMS and AIGamestyle) builds, runs and debugs in Visual Studio with F5** (the owner,

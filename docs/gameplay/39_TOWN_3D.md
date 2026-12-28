@@ -521,7 +521,7 @@ the small download. **No real phone has been tried yet** (V5).
 
 ### 9.10 V4 as built (2026-12-27)
 
-**On the web the town is locked** for now, because of its download (the owner, 2026-12-27; `town.json` `"webLocked"`, [engine 26 §4.7](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)). Windows has it open.
+**On the web the town is open** since version 47 (the owner, 2026-12-28; locked for a day because of its download: `town.json` `"webLocked"`, [engine 26 §4.7](../engine/26_WEB_DOWNLOAD_ON_DEMAND.md)).
 
 ![left: V3, right: V4, on Windows; the whole town, and behind the hero](town/v4_before_after.jpg)
 
