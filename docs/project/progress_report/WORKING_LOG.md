@@ -1006,3 +1006,5 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
   stats.json `weaponAtk`, cPlayerStats::f_ForWeapon, cHeroProgress::f_AtkWith. Auto-play before and after: no clear change. Windows only, uncommitted.
 - **2026-12-28** — **Weapons say which attributes raise their damage** (the owner's yes; gameplay 03 §13): a "Damage from" line in the bag, the Equipment tab and the store, made
   from `weaponAtk`, 6 languages; the comparison table's columns no longer overlap. Windows only, uncommitted.
+- **2026-12-28** — **Web version 46 published** (`c701339d`): all of today's entries above, committed and pushed; tried in Chrome on this PC before publishing. The UI font was missing 訂
+  (and characters of languages not offered yet), rebuilt. The town stays locked on the web.
