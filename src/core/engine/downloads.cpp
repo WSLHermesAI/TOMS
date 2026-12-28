@@ -285,24 +285,6 @@ int cDownloads::f_OtherQualityFiles() const {
     return (int)l_setOther.size();
 }
 
-cDownloads::sSize cDownloads::f_SizeOf(const std::string& l_strQuality) const {
-    const auto l_itV = m_oList.m_mapVariants.find(f_VariantFor(l_strQuality));
-    std::set<std::string> l_setFiles;
-    for (const auto& [l_strPart, l_vFiles] : m_oList.m_mapNeeds)
-        for (const std::string& l_strF : l_vFiles) {
-            const bool l_bCopy = l_itV != m_oList.m_mapVariants.end() && l_itV->second.count(l_strF);
-            l_setFiles.insert(l_bCopy ? l_itV->second.at(l_strF) : l_strF);
-        }
-    sSize l_oOut;
-    std::lock_guard<std::mutex> l_oLock(m_oMutex);
-    for (const std::string& l_strF : l_setFiles)
-        if (const sFileEntry* l_pE = m_oList.f_Find(l_strF)) {
-            l_oOut.m_u64Bytes += l_pE->m_u64Bytes;
-            if (m_setHave.count(l_strF)) l_oOut.m_u64Here += l_pE->m_u64Bytes;
-        }
-    return l_oOut;
-}
-
 std::string cDownloads::f_Variant(const std::string& l_strRel) const {
     if (m_strVariant.empty()) return l_strRel;
     const auto l_itF = m_oList.m_mapVariants.find(m_strVariant);
@@ -351,6 +333,16 @@ void cDownloads::f_LoadCache() {
                 l_iDropped++;
             }
         }
+    }
+    {   // asked for before the cache was read, and here: not part of what is downloaded now
+        std::lock_guard<std::mutex> l_oLock(m_oMutex);
+        std::vector<std::string> l_vStill;
+        for (const std::string& l_strR : m_vQueue) {
+            if (!m_setHave.count(l_strR)) { l_vStill.push_back(l_strR); continue; }
+            m_iBatchFiles--;
+            if (const sFileEntry* l_pE = m_oList.f_Find(l_strR)) m_u64BatchBytes -= l_pE->m_u64Bytes;
+        }
+        m_vQueue.swap(l_vStill);
     }
     m_bReady = true;
     if (l_iDropped) m_bDirty = true;

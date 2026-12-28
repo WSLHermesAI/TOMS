@@ -1,0 +1,9 @@
+{
+  "npcId": "boy_star",
+  "name": "npc.boy_star.name",
+  "sprite": "npc_village_boy",
+  "chat": {
+    "lines": [],
+    "order": "loop"
+  }
+}

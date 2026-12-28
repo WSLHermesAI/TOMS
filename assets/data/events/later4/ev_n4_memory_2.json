@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n4_memory_2",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "沙中的回憶：第五十年",
+    "en": "A Memory in the Sand: the Fiftieth Year"
+  },
+  "desc": {
+    "zh_TW": "他已經不再年輕了。",
+    "en": "He is no longer young."
+  },
+  "text": {
+    "zh_TW": "他已經不再年輕了。",
+    "en": "He is no longer young."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_memory_2"
+    }
+  ]
+}

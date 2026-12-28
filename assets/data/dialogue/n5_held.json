@@ -1,0 +1,196 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "held",
+  "nodes": {
+    "held": {
+      "text": {
+        "zh_TW": "你抓住了他，沒有放手。\n很遠很遠的下面，全村的人都在喊同一個名字。喊得亂七八糟，有的早、有的晚，可是每一個人都在喊。",
+        "en": "You have him, and you do not let go.\nFrom very far below the whole village is calling one name. They are terribly out of time, some early and some late. But every one of them is calling."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「聽見了嗎？那是在叫你。」",
+            "en": "\"Do you hear? That's you they're calling.\""
+          },
+          "next": "cry"
+        }
+      ]
+    },
+    "cry": {
+      "text": {
+        "zh_TW": "男孩聽了很久。然後他哭了，哭得很大聲，像一個十二歲的孩子。\n「你好慢喔。」他說。",
+        "en": "The boy listens for a long time. Then he cries, very loudly, like a child of twelve.\n\"You're so slow,\" he says."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「對不起。我來晚了。」",
+            "en": "\"I'm sorry I'm late.\""
+          },
+          "next": "hollow"
+        }
+      ]
+    },
+    "hollow": {
+      "text": {
+        "zh_TW": "門裡面，那個很老的影子鬆開了手。它抱著膝蓋，縮得很小，大概十歲。它看著你們，沒有再伸手。它只是看著。",
+        "en": "Behind the door the very old shadow lets go. It puts its arms round its knees and grows small, ten years old perhaps. It looks at you both. It doesn't reach out any more. It only looks."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你也沒有名字，對不對？」",
+            "en": "\"You haven't got a name either, have you?\""
+          },
+          "next": "name",
+          "requires": {
+            "all": [
+              {
+                "type": "runFlagSet",
+                "flag": "n3.nia_climbs"
+              },
+              {
+                "type": "runFlagSet",
+                "flag": "n2.elder_truth"
+              },
+              {
+                "any": [
+                  {
+                    "type": "varAtLeast",
+                    "var": "n5_gifts",
+                    "value": 4
+                  },
+                  {
+                    "all": [
+                      {
+                        "type": "varAtLeast",
+                        "var": "n5_gifts",
+                        "value": 3
+                      },
+                      {
+                        "type": "runFlagSet",
+                        "flag": "home.children"
+                      },
+                      {
+                        "type": "counterAtLeast",
+                        "counter": "mercy",
+                        "min": 4
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "（帶男孩離開門邊）",
+            "en": "(Lead the boy away from the door)"
+          },
+          "next": "whole",
+          "requires": {
+            "not": {
+              "all": [
+                {
+                  "type": "runFlagSet",
+                  "flag": "n3.nia_climbs"
+                },
+                {
+                  "type": "runFlagSet",
+                  "flag": "n2.elder_truth"
+                },
+                {
+                  "any": [
+                    {
+                      "type": "varAtLeast",
+                      "var": "n5_gifts",
+                      "value": 4
+                    },
+                    {
+                      "all": [
+                        {
+                          "type": "varAtLeast",
+                          "var": "n5_gifts",
+                          "value": 3
+                        },
+                        {
+                          "type": "runFlagSet",
+                          "flag": "home.children"
+                        },
+                        {
+                          "type": "counterAtLeast",
+                          "counter": "mercy",
+                          "min": 4
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "name": {
+      "text": {
+        "zh_TW": "男孩擦擦鼻子，想了想。「叫他『阿燈』好不好？」他說，「這樣就有人看得見他了。」\n影子把這個名字小聲唸了一次，又唸了一次。然後它打了一個哈欠。一千年來的第一個。",
+        "en": "The boy wipes his nose and thinks. \"Let's call him Lumo,\" he says. \"Then people can see him.\"\nThe shadow says the name under its breath, once, and once more. Then it yawns, for the first time in a thousand years."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「晚安，阿燈。」",
+            "en": "\"Good night, Lumo.\""
+          },
+          "next": "home"
+        }
+      ]
+    },
+    "home": {
+      "text": {
+        "zh_TW": "你打開包袱。燉肉還是熱的。\n男孩吃了一口，停住了。他嚼得很慢很慢。\n「……是這個味道。」他說，「就是這個味道。」",
+        "en": "You open the bundle. The stew is still hot.\nThe boy takes one mouthful, and stops. He chews very, very slowly.\n\"...That's it,\" he says. \"That's what it tastes like.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「走吧。家裡還有一鍋。」",
+            "en": "\"Come on. There's another pot at home.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "ending",
+              "id": "e_l_best"
+            }
+          ]
+        }
+      ]
+    },
+    "whole": {
+      "text": {
+        "zh_TW": "男孩回頭看了看那扇門，又看了看你。「我可以不要一個人走嗎？」\n「可以。」你說。他想了一下，走過來，把額頭靠在你的胸口上。\n那裡有一個空了十年的地方，大小剛剛好。",
+        "en": "The boy looks back at the door, and then at you. \"Do I have to walk by myself?\"\n\"No,\" you say. He thinks about it. Then he comes over and leans his forehead against your chest.\nThere is a place in there that has been empty for ten years. It is exactly the right size."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「歡迎回家。」",
+            "en": "\"Welcome home.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "ending",
+              "id": "e_l_whole"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "npcId": "nia",
+  "name": "npc.nia.name",
+  "sprite": "npc_village_girl",
+  "chat": {
+    "lines": [],
+    "order": "loop"
+  }
+}

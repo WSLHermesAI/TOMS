@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n2_visitor_2",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "不想走的客人：商人",
+    "en": "The Guest Who Stays: the Merchant"
+  },
+  "desc": {
+    "zh_TW": "他的攤子前，永遠排著同樣的客人。",
+    "en": "The same customers always stand before his stall."
+  },
+  "text": {
+    "zh_TW": "他的攤子前，永遠排著同樣的客人。",
+    "en": "The same customers always stand before his stall."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_visitor_2"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_n1_tobi_saved",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "柱子上的英雄",
+    "en": "The Hero up the Pillar"
+  },
+  "desc": {
+    "zh_TW": "送小托回家，或讓他守門。",
+    "en": "Send Tobi home, or let him hold the gate."
+  },
+  "text": {
+    "zh_TW": "小托滑下柱子。",
+    "en": "Tobi slides down."
+  },
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_tobi_saved"
+    }
+  ]
+}

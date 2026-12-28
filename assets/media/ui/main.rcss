@@ -43,6 +43,9 @@ body.home { background-color: #16203a; }
 .blabel { font-size: 19dp; color: #ffffff; white-space: nowrap; overflow: hidden; }
 .bsub { font-size: 17dp; color: #c9cbe0; }
 .band.locked .blabel, .band.locked .bsub { color: #7d8096; }
+/* a tall tower (the dungeon tower's ten starts): only the names, so that all fit over the button */
+.band.many { height: 26px; padding: 3px 10px; }
+.band.many .bsub { display: none; }
 #gate { height: 10px; }
 
 /* the buttons down the right */
@@ -59,7 +62,8 @@ body.home { background-color: #16203a; }
 #climb:hover { background-color: #b8382a; }
 
 /* a list over the tower */
-#panel { position: absolute; left: 50%; margin-left: -230px; top: 110px; width: 460px; padding: 14px; z-index: 3; }
+#panel { position: absolute; left: 50%; margin-left: -230px; top: 110px; width: 460px; padding: 14px; max-height: 616px; overflow-y: auto; z-index: 3;
+         background-color: #141a2efc; }   /* (opaque: the tower's bands do not show through) */
 #ptitle { font-size: 26px; color: #ffe39a; text-align: center; margin-bottom: 10px; }
 .prow { padding: 8px 12px; margin-bottom: 6px; background-color: #2e3550; border-radius: 6px; cursor: pointer; }
 .prow:hover { background-color: #3d4668; }
@@ -93,7 +97,7 @@ body.home { background-color: #16203a; }
     #tower { top: 250px; }
     #side { right: auto; left: 16px; top: 190px; width: 100%; }
     .sbtn { display: inline-block; width: 96px; margin-right: 6px; }
-    #panel { top: 240px; }
+    #panel { top: 240px; max-height: 740px; }
 }
 
 /* ---- a phone (body.phone, GameUi; the owner, 2026-12-05: "MainUI should bigger in mobile is too small"). The canvas is
@@ -120,6 +124,7 @@ body.phone .sbtn { display: inline-block; width: 150px; height: 64px; margin: 0 
 body.phone #tower { margin-left: -290px; top: 96px; width: 580px; }
 body.phone #spire { height: 0; }
 body.phone .band { height: 64px; width: 540px; padding: 4px 14px; }
+body.phone .band.many { height: 36px; padding: 2px 14px; }
 body.phone .blabel { font-size: 28px; }
 body.phone .bsub { font-size: 20px; }
 body.phone #climb { margin-left: -230px; bottom: 12px; width: 460px; height: 86px; line-height: 84px; font-size: 44px; }

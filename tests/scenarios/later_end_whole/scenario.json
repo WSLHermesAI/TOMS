@@ -1,0 +1,25 @@
+{
+  "_comment": "The hand held, but Nia went home: Whole Again (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [
+    "n3.nia_home",
+    "n2.elder_truth"
+  ],
+  "vars": {
+    "n5_gifts": 5
+  },
+  "dialogue": {
+    "id": "n5_door"
+  },
+  "test": {
+    "frames": 460,
+    "keys": "enter@10,enter@30,enter@60,enter@85,enter@109,enter@133,enter@157,enter@181,enter@300,enter@325,enter@350,enter@375,enter@400"
+  },
+  "expect": {
+    "scene": "ending",
+    "ending": "e_l_whole",
+    "flags": [
+      "n5.held"
+    ]
+  }
+}

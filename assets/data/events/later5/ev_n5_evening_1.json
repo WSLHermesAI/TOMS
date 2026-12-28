@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_evening_1",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "第一年的晚上",
+    "en": "An Evening of the First Year"
+  },
+  "desc": {
+    "zh_TW": "他把床鋪得很整齊。",
+    "en": "He has made the bed very neatly."
+  },
+  "text": {
+    "zh_TW": "他把床鋪得很整齊。",
+    "en": "He has made the bed very neatly."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_evening_1"
+    }
+  ]
+}

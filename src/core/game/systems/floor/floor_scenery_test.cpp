@@ -77,6 +77,8 @@ int main() {
     // ---- the layout ----
     for (auto l_itL = l_jS["looks"].begin(); l_itL != l_jS["looks"].end(); ++l_itL) {
         const std::string l_strLook = l_itL.key();
+        const nlohmann::json& l_jLook = *l_itL;
+        const bool l_bMazeOnly = l_jLook.value("mazeThings", false);   // name-ok (the dungeon tower's themes: level ground, no nooks)
         toms::sSceneryFloor l_oF = f_Floor("F07", l_strLook);
         CHECK(l_oS.f_Build(l_oF), l_strLook + " builds");
         const std::string l_strOne = f_Row(l_oS);
@@ -90,10 +92,10 @@ int main() {
                 if (l_cC == 'U' || l_cC == 'D')
                     for (int l_iK = 0; l_iK < 9; l_iK++) { const char l_cN = l_oS.f_LevelAt(l_iX + l_iK % 3 - 1, l_iY + l_iK / 3 - 1); CHECK(l_cN == '.' || l_cN == 'n', l_strLook + ": level round the stairs"); }
             }
-        CHECK(l_iPools > 0 && l_iRaised > 0, l_strLook + ": it has pools and raised ground");
+        CHECK(l_bMazeOnly || (l_iPools > 0 && l_iRaised > 0), l_strLook + ": it has pools and raised ground");
         for (const glm::ivec2& l_v2C : l_oF.m_vFlat) CHECK(l_oS.f_LevelAt(l_v2C.x, l_v2C.y + 1) == '.', l_strLook + ": level beside a door");
         for (const glm::ivec2& l_v2C : l_oF.m_vTaken) CHECK(l_oS.f_LevelAt(l_v2C.x, l_v2C.y) != 'p', l_strLook + ": no box in the water");
-        CHECK(!l_oS.f_Nooks().empty() && l_oS.f_Nooks().size() <= 3, l_strLook + ": its nooks");
+        CHECK((l_bMazeOnly || !l_oS.f_Nooks().empty()) && l_oS.f_Nooks().size() <= 3, l_strLook + ": its nooks");
         for (const toms::sNook& l_oN : l_oS.f_Nooks()) {
             CHECK(l_oF.m_vRows[(size_t)l_oN.m_v2Cell.y][(size_t)l_oN.m_v2Cell.x] == '#', "a nook is a wall");
             CHECK(l_oF.m_vRows[(size_t)l_oN.m_v2Front.y][(size_t)l_oN.m_v2Front.x] == '.', "its front is open");
@@ -106,9 +108,11 @@ int main() {
         CHECK(f_Row(l_oS) == l_strOne, l_strLook + ": the same floor looks the same");
         l_oS.f_Build(f_Floor("F08", l_strLook));
         CHECK(f_Row(l_oS) != l_strOne, l_strLook + ": another floor looks different");
-        l_oF.m_bSmooth = true;   // a maze's smooth walls: no nooks, no sea
+        l_oF.m_bSmooth = true;   // a maze's smooth walls: no nooks, and a sea only where its ground drops into one
         l_oS.f_Build(l_oF);
-        CHECK(l_oS.f_Nooks().empty() && f_Row(l_oS).find("\"sea\"") == std::string::npos, l_strLook + ": a maze has no nook and no sea");
+        const bool l_bShore = l_jLook.value("shoreDrop", 0.0f) > 0.0f;   // name-ok
+        CHECK(l_oS.f_Nooks().empty(), l_strLook + ": a maze has no nook");
+        CHECK((f_Row(l_oS).find("\"sea\"") != std::string::npos) == l_bShore && (f_Row(l_oS).find("\"shoreDrop\"") != std::string::npos) == l_bShore, l_strLook + ": a maze's sea, only with a shore");
     }
 
     // ---- an item's box ----

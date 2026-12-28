@@ -22,6 +22,7 @@
 #include "item_book.h"
 #include "localization.h"
 #include "menu_state.h"
+#include "monster_level.h"
 #include "owned_gear.h"
 #include "player.h"
 #include "player_stats.h"
@@ -113,7 +114,10 @@ std::vector<std::string> toms::cStorySystem::f_ChapterFloors(const std::string& 
 bool toms::cStorySystem::f_ChapterCleared(const std::string& l_strId) const { return m_oRun.f_Flag(std::string(toms::key_prefix::g_pszTowerCleared) + l_strId); }
 
 bool toms::cStorySystem::f_ChapterOpen(const toms::sTowerChapter& l_oC) const {
-    return !f_ChapterFloors(l_oC.m_strFloorsOf).empty() && (l_oC.m_strAfter.empty() || f_ChapterCleared(l_oC.m_strAfter));
+    if (f_ChapterFloors(l_oC.m_strFloorsOf).empty()) return false;
+    if (l_oC.m_strAfter.empty() || f_ChapterCleared(l_oC.m_strAfter)) return true;
+    const toms::sTowerStory* l_pSt = nullptr;
+    return m_oTower.m_bDeveloper && toms::f_FindChapter(m_oData.m_oTowerRules, l_oC.m_strId, &l_pSt) && l_pSt->m_bDeveloperOpen;   // (Q313)
 }
 
 std::string toms::cStorySystem::f_ChapterName(const toms::sTowerChapter& l_oC) const {
@@ -135,6 +139,14 @@ void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned 
     m_oTower.m_oClimb.m_vFloors = l_vFloors;
     m_oTower.m_oClimb.m_bChallenge = l_pSt && l_pSt->m_bChallenge;
     m_oTower.m_oClimb.m_fHpX = l_pC->m_fHpX; m_oTower.m_oClimb.m_fAtkX = l_pC->m_fAtkX; m_oTower.m_oClimb.m_fGoldX = l_pC->m_fGoldX;
+    m_oTower.m_oClimb.m_fDefX = l_pC->m_fDefX; m_oTower.m_oClimb.m_fExpX = l_pC->m_fExpX;
+    if (l_pC->m_iLevel > 0) {   // its monsters follow a strong hero, for this whole climb (docs/gameplay/49 §6.2)
+        const toms::sLevelUpRule& l_oUp = m_oStats.f_LevelUp();
+        sClimb& l_oC = m_oTower.m_oClimb;
+        l_oC.m_iMonsterLv = toms::f_MonsterLevel(l_pC->m_iLevel, m_oPl.m_iLv, m_oData.m_oTowerRules.m_fMonsterFollow, l_oUp.m_iMaxLevel);
+        const toms::sMonsterGrowth l_oG = toms::f_MonsterGrowth(l_oUp.m_vTable, {l_pC->m_iFromLevel, l_pC->m_iLevel, l_oC.m_iMonsterLv, m_oPl.m_iLv, m_oData.m_oTowerRules.m_fMonsterFollow});
+        l_oC.m_fHpX *= l_oG.m_fHpX; l_oC.m_fAtkX *= l_oG.m_fAtkX; l_oC.m_fDefX *= l_oG.m_fDefX; l_oC.m_fExpX *= l_oG.m_fExpX;
+    }
     m_oTower.m_oClimb.m_iGold0 = m_oPl.m_iGold;
     m_oTower.m_oClimb.m_iCrystals0 = m_oPl.m_iCrystals;
     m_oTower.m_oClimb.m_llStart = f_WallSeconds();
@@ -147,7 +159,7 @@ void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned 
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     // the tutorial is chapter 1 (the owner, 2026-11-28): the start story (the morning, the weapon master's trial) on the story's
     // first chapter's first climb of a real game (a scenario has no slot)
-    if (l_pSt && !l_pSt->m_bChallenge && l_pC->m_iFromFloor == 0 && l_pC->m_vFloors.empty() && !l_pSt->m_vChapters.empty() && l_pSt->m_vChapters.front().m_strId == l_pC->m_strId &&
+    if (l_pSt && !l_pSt->m_bChallenge && l_pC->m_iLevel == 0 && l_pC->m_iFromFloor == 0 && l_pC->m_vFloors.empty() && !l_pSt->m_vChapters.empty() && l_pSt->m_vChapters.front().m_strId == l_pC->m_strId &&
         !m_bSkipStartStory && m_oSave.m_iActiveSlot > 0 && !m_oRun.f_Flag(toms::key_prefix::g_pszTowerPrologue)) {
         m_oRun.f_SetFlag(toms::key_prefix::g_pszTowerPrologue);
         f_StartWeaponTrial();

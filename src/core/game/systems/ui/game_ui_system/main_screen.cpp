@@ -58,6 +58,7 @@ toms::sMainFrame toms::cGameUi::f_MainFrame() const {
     l_oF.m_bShopOn = m_oShop.m_bStoreUnlocked;
     l_oF.m_iDungeonBest = m_oDungeon.f_Best();
     l_oF.m_iLv = m_oPl.m_iLv;
+    l_oF.m_iMaxLv = m_oStats.f_LevelUp().m_iMaxLevel;
     l_oF.m_iHp = m_oPl.m_iHp;
     l_oF.m_iMaxHp = m_oProgress.f_EffectiveMaxHp();
     l_oF.m_iAtk = m_oProgress.f_EffectiveAtk();

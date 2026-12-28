@@ -1,0 +1,48 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "mira_later",
+  "start": "s",
+  "nodes": {
+    "s": {
+      "text": {
+        "zh_TW": "米菈老師把一支湯匙放在你手心。是她小時候在地牢裡挖牆的那一支。\n「我挖了一年，挖出來的洞只夠一隻老鼠走。」",
+        "en": "Miss Mira lays a spoon in your palm. It is the one she used to dig at the dungeon wall when she was little.\n\"I dug for a year. The hole was just big enough for a mouse.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「可是妳沒有停。」",
+            "en": "\"But you didn't stop.\""
+          },
+          "next": "stop"
+        }
+      ]
+    },
+    "stop": {
+      "text": {
+        "zh_TW": "「因為牆的另一邊，有人也在敲。」她說，「告訴他，這邊有人在敲。一直都有。只是我們敲錯了牆。」",
+        "en": "\"Because somebody was knocking on the other side,\" she says. \"Tell him that somebody is knocking here. We always were. We only had the wrong wall.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "握緊湯匙",
+            "en": "Close your hand round the spoon"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n5_gifts",
+              "delta": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "n5.gift_spoon"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

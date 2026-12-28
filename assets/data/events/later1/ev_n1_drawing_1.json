@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n1_drawing_1",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "妮雅的畫：星星",
+    "en": "Nia's Drawing: the Star"
+  },
+  "desc": {
+    "zh_TW": "星星裡面有一個小小的人。",
+    "en": "A very small person inside a star."
+  },
+  "text": {
+    "zh_TW": "蠟筆的痕跡。",
+    "en": "Crayon marks."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_drawing_1"
+    }
+  ]
+}

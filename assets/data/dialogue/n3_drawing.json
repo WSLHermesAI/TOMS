@@ -1,0 +1,47 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "see",
+  "nodes": {
+    "see": {
+      "text": {
+        "zh_TW": "一張畫夾在兩本書中間。是一個很老很老的影子，手長長的，坐在一個小小的位子上。\n臉的地方擦破了一個洞。",
+        "en": "A drawing is stuck between two books. It shows a very, very old shadow with long arms, sitting on a very small chair.\nWhere the face should be, the paper is rubbed through."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（翻到背面）",
+            "en": "(Turn it over)"
+          },
+          "next": "back"
+        }
+      ]
+    },
+    "back": {
+      "text": {
+        "zh_TW": "「這個不是我的朋友。這個是抓著我朋友的那個。\n我問他叫什麼名字，他想了好久好久，說他沒有。」",
+        "en": "\"This is not my friend. This is the one who holds on to my friend.\nI asked what his name was. He thought about it for ever so long. He said he hasn't got one.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……沒有名字？」",
+            "en": "\"...No name?\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.drawing"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

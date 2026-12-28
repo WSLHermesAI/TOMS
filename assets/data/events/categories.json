@@ -66,6 +66,46 @@
       "note": "Chapter 7 of the story revamp (docs/gameplay/23 §4): The Final Choice, F31-F35. Kai's last stand (trust), Pip's payoff (c2.pip_invested), Liora at the door (c6.mirror), Vorkath's truth, the last temptation, and the Star after the Hollow God: the ending (the action \"ending\", 23 §6)."
     },
     {
+      "id": "later1",
+      "name": {
+        "zh_TW": "十年後・第一章",
+        "en": "Ten Years Later, chapter 1"
+      },
+      "note": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): The Tenth Festival, N01-N05: the opening, four tourists, three drawings, Tobi and his choice, the boss's end."
+    },
+    {
+      "id": "later2",
+      "name": {
+        "zh_TW": "十年後・第二章",
+        "en": "Ten Years Later, chapter 2"
+      },
+      "note": "Ten Years Later, chapter 2 (docs/gameplay/49 §5): The Village That Never Burned, N06-N10."
+    },
+    {
+      "id": "later3",
+      "name": {
+        "zh_TW": "十年後・第三章",
+        "en": "Ten Years Later, chapter 3"
+      },
+      "note": "Ten Years Later, chapter 3 (docs/gameplay/49 §5): The Book of the Forgotten, N11-N15."
+    },
+    {
+      "id": "later4",
+      "name": {
+        "zh_TW": "十年後・第四章",
+        "en": "Ten Years Later, chapter 4"
+      },
+      "note": "Ten Years Later, chapter 4 (docs/gameplay/49 §5): The Hundred Years, N16-N20."
+    },
+    {
+      "id": "later5",
+      "name": {
+        "zh_TW": "十年後・第五章",
+        "en": "Ten Years Later, chapter 5"
+      },
+      "note": "Ten Years Later, chapter 5 (docs/gameplay/49 §5): The Boy in the Star, N21-N25, the last door and the four endings."
+    },
+    {
       "id": "chests",
       "name": {
         "zh_TW": "頭目寶箱",

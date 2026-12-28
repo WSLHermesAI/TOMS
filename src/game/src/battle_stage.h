@@ -122,7 +122,7 @@ private:
         float m_fSpin = 0.0f;       // it turns round its own front line, radians a second (a windmill's sails)
         float m_fEyeClear = 0.0f;   // not drawn while the eye is this near (a lamp post before the camera)
         bool m_bNoFog = false, m_bAfloat = false;   // the sea and what is on it: seen through the fog; it goes up and down
-        std::vector<std::vector<glm::mat4>> m_vPlaces;   // a scattered kit: each node's places, all of them (f_ClearOfEye)
+        std::vector<std::vector<glm::mat4>> m_vPlaces;   // a scattered kit: each node's places, all of them (f_ChoosePlaces)
     };
     struct sFlow { std::shared_ptr<sModel> m_spModel; size_t m_nMaterial = 0; glm::vec2 m_v2Speed{0.0f}; };   // a liquid: its picture moves
     struct sMeadow { std::shared_ptr<sModel> m_spKit; cGrassField m_oField; };   // a "terrain" prop's
@@ -153,7 +153,7 @@ private:
     static void f_AddFlow(const std::shared_ptr<sModel>& l_spM, const sLiquid& l_oL, std::vector<sFlow>& l_vFlows);
     void f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick);   // the grass and the trees
     void f_MoveLiquids(float l_fDtSeconds);
-    void f_ClearOfEye(sProp& l_oP);   // a small thing right before the camera is not drawn (first person, over a wall)
+    void f_ChoosePlaces(sProp& l_oP, const glm::mat4& l_mat4ViewProj);   // the small things in view, but one right before the camera (first person, over a wall)
     bool f_Upload(sLoaded& l_oL, std::string& l_strError);
 
     std::vector<sFlow> m_vFlows;

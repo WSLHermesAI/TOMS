@@ -1,0 +1,84 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "out",
+  "nodes": {
+    "out": {
+      "text": {
+        "zh_TW": "最後一點火花熄了。整個村子都在，一間也沒有燒掉。\n可是沒有人出來歡呼。所有的人都停在原地，像一幅畫。",
+        "en": "The last spark goes out. The whole village still stands. Not one house has burned.\nBut nobody comes out to cheer. They have all stopped where they were, like people in a painting."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……我救了他們。」",
+            "en": "\"...I saved them.\""
+          },
+          "next": "boy"
+        }
+      ]
+    },
+    "boy": {
+      "text": {
+        "zh_TW": "那個孩子的聲音又來了，這次就在你旁邊：\n「我每天晚上都救他們。救了三千六百次。\n可是他們每次都不記得。」",
+        "en": "The child's voice again, right beside you this time:\n\"I save them every night. Three thousand six hundred times.\nThey never remember.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你一直在這裡？」",
+            "en": "\"You've been here all this time?\""
+          },
+          "next": "where"
+        },
+        {
+          "label": {
+            "zh_TW": "「你可以不要再看這一晚了。」",
+            "en": "\"You don't have to watch this night any more.\""
+          },
+          "next": "where"
+        }
+      ]
+    },
+    "where": {
+      "text": {
+        "zh_TW": "「不然我要去哪裡？」\n聲音小得幾乎聽不見。「沒有人跟我說，打完以後要去哪裡。」",
+        "en": "\"Where else would I go?\"\nThe voice is so small that you can hardly hear it. \"Nobody told me where to go when the fight was over.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（伸出手）",
+            "en": "(Put out your hand)"
+          },
+          "next": "gone"
+        }
+      ]
+    },
+    "gone": {
+      "text": {
+        "zh_TW": "你的手穿過了星光。\n村子像蠟燭一樣，一盞一盞地暗下去。往上的樓梯，結著一層薄薄的冰。",
+        "en": "Your hand passes through starlight.\nThe village goes dark, one window after another, like candles. There is a thin layer of ice on the stairs going up."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（往上走）",
+            "en": "(Go up)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n2.done"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N05: the Remembered Gearjaw is beaten; the first words of the Boy; the chapter's end.",
+  "npcId": "nia",
+  "start": "kneel",
+  "nodes": {
+    "kneel": {
+      "text": {
+        "zh_TW": "齒顎哨兵跪了下來，沒有倒下。\n裂縫裡的星光一點一點飄起來，像十年前的螢火蟲。",
+        "en": "The Gearjaw Sentinel goes down on its knees. It does not fall.\nThe starlight rises from its cracks, one spark after another, like fireflies ten years ago."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（星光裡有聲音）",
+            "en": "(There is a voice in the light)"
+          },
+          "next": "voice"
+        }
+      ]
+    },
+    "voice": {
+      "text": {
+        "zh_TW": "是一個孩子的聲音，很小聲：\n「……你又把它打倒了。跟上次一樣，最後那一下打偏了。」",
+        "en": "It is a child's voice, very quiet:\n\"...You beat it again. Same as last time. The last blow was a little off.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你是誰？」",
+            "en": "\"Who are you?\""
+          },
+          "next": "who"
+        },
+        {
+          "label": {
+            "zh_TW": "「上次……你也在？」",
+            "en": "\"Last time... you were there?\""
+          },
+          "next": "who"
+        }
+      ]
+    },
+    "who": {
+      "text": {
+        "zh_TW": "聲音停了一下。\n「……你不記得我。」\n然後，星光一點一點地暗下去了。",
+        "en": "The voice stops for a moment.\n\"...You don't remember me.\"\nAnd one by one the sparks go dark."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「等等！」",
+            "en": "\"Wait!\""
+          },
+          "next": "nia"
+        }
+      ]
+    },
+    "nia": {
+      "text": {
+        "zh_TW": "樓梯上方，兩條辮子一晃。妮雅回頭看了你一眼，又往上跑。\n她的一隻手伸在旁邊，好像牽著一個你看不見的人。",
+        "en": "At the top of the stairs two braids swing. Nia looks back at you once, and runs on.\nOne of her hands is held out to the side, as if she were leading somebody you cannot see."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（追上去）",
+            "en": "(Go after her)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n1.done"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

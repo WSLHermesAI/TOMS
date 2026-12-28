@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_gift_bread",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "給他的麵包",
+    "en": "A Bread for Him"
+  },
+  "desc": {
+    "zh_TW": "還是熱的。",
+    "en": "It is still warm."
+  },
+  "text": {
+    "zh_TW": "還是熱的。",
+    "en": "It is still warm."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_gift_bread"
+    }
+  ]
+}

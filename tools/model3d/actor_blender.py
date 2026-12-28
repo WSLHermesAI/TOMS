@@ -539,6 +539,8 @@ def main():
     for family in CLIPS:
         set_tracks(hero.arm, made, family)
         export(out / (S['clips'] % family + '.glb'), [hero.arm])
+    if S.get('borrowed'):   # the weapons are another actor's files
+        return
     for name, obj in held.items():
         export(out / (S.get('weapon_name', 'weapon_%s') % name + '.glb'), [bones, *bones.children] if name == 'bow' else [obj], False)
     if bow:

@@ -383,7 +383,7 @@ void toms::cBattleSystem::f_ComboWord() {
 bool toms::cBattleSystem::f_FreeHit(const toms::cTouchPlay::sHit& l_oH) {
     const int l_iT = m_oCs.m_iTarget;
     if (l_iT < 0 || l_iT >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iT].f_Down() || !m_oCs.m_oSkill.m_pDef) return false;
-    const int l_iDmg = f_MetalCap(l_iT, std::max(1, (int)std::lround((float)f_NormalHitDamage(l_iT) * m_oCs.m_oSkill.m_pDef->m_oPlay.m_fHitDamage * m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage)), false);
+    const int l_iDmg = f_MetalCap(l_iT, f_MemoryHit(l_iT, std::max(1, (int)std::lround((float)f_NormalHitDamage(l_iT) * m_oCs.m_oSkill.m_pDef->m_oPlay.m_fHitDamage * m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage))), false);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "free");
     const toms::sComboTier* l_pTier = f_ComboTier();
     toms::sHeroBlow l_oB;
@@ -430,7 +430,7 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     if (toms::f_IsSwipePlay(l_eType) && l_oH.m_iOrder >= 0 && l_oH.m_iOrder < m_oCs.m_oTouch.f_Points())
         l_fCueX = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_CueDamage(m_oCs.m_oTouch.f_CueKind(l_oH.m_iOrder));
     int l_iDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * 0.5f * l_fShare * l_fCueX * (l_oH.m_bPerfect ? 1.3f : 1.0f) * l_oF.m_fStaggerDamage);
-    l_iDmg = f_MetalCap(l_iT, std::max(1, l_iDmg), false);   // a metal body: 0 or 1
+    l_iDmg = f_MetalCap(l_iT, f_MemoryHit(l_iT, std::max(1, l_iDmg)), false);   // a metal body: 0 or 1
     m_oCs.m_iPlayDealt += l_iDmg;
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "answer");
     toms::sHeroBlow l_oB;   // what shows as it touches (docs/gameplay/42 §6.1)

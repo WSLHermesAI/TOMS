@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_evening_2",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "第三年的晚上",
+    "en": "An Evening of the Third Year"
+  },
+  "desc": {
+    "zh_TW": "牆上有一排刻痕。",
+    "en": "There is a row of notches in the wall."
+  },
+  "text": {
+    "zh_TW": "牆上有一排刻痕。",
+    "en": "There is a row of notches in the wall."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_evening_2"
+    }
+  ]
+}

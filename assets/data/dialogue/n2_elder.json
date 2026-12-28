@@ -1,0 +1,58 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "villager",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "長老坐在他的椅子上，曬著不會下山的夕陽。\n去年冬天，是你把他的燈點起來，放在這張空椅子上的。",
+        "en": "The elder sits in his chair, in the light of a sun that never goes down.\nLast winter it was you who lit his lamp and set it on that empty chair."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……長老。」",
+            "en": "\"...Elder.\""
+          },
+          "next": "you"
+        }
+      ]
+    },
+    "you": {
+      "text": {
+        "zh_TW": "「是里歐啊。長這麼高了。」他瞇起眼睛，一點也不驚訝。「我這個年紀，早就不為小事吃驚了。坐。」\n你坐在地上，就像小時候一樣。",
+        "en": "\"Leo, is it? How tall you are.\" He squints at you, not surprised in the least. \"At my age one stops being startled by small things. Sit.\"\nYou sit down on the ground, as you used to."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「您過得好嗎？」",
+            "en": "\"Are you well?\""
+          },
+          "next": "well"
+        }
+      ]
+    },
+    "well": {
+      "text": {
+        "zh_TW": "「好得很。膝蓋不痛，鐘也敲得準。就是有一件事很奇怪。」他說，「我每天晚上都想把我的故事講完，可是一講到最後，太陽又回到原來的地方。」",
+        "en": "\"Very well. The knee does not hurt, and the bell is on time. Only one thing is odd,\" he says. \"Every evening I try to finish my story. And each time I come to the end, the sun is back where it was.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我會再回來聽。」",
+            "en": "\"I'll come back and listen.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n2.met_elder"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

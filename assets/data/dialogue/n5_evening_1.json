@@ -1,0 +1,43 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "one",
+  "nodes": {
+    "one": {
+      "text": {
+        "zh_TW": "第一年。男孩用星光做了一張床，鋪得很整齊。\n「先住幾天。」他對自己說，「等他們慶祝完，就會想起來了。」",
+        "en": "The first year. The boy has made a bed out of starlight, very neatly.\n\"Just for a few days,\" he tells himself. \"When they've finished celebrating, they'll remember.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（……）",
+            "en": "(...)"
+          },
+          "next": "pack"
+        }
+      ]
+    },
+    "pack": {
+      "text": {
+        "zh_TW": "床邊放著一個小包袱，綁好了，隨時可以走。\n蝴蝶結已經褪色了。",
+        "en": "Beside the bed stands a small bundle, tied up, so that he can leave at any moment.\nThe bow on it has lost its colour."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（繼續走）",
+            "en": "(Go on)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n5.evening_1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

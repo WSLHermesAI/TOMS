@@ -63,6 +63,7 @@ struct sWeaponPlay {
     // Battle v3's point play (docs/gameplay/07 §4, §5.1): the marker sweeps a track with the level's points.
     std::vector<sWeaponLevel> m_vLevels;      // sorted by lv; empty: Lv 1 with 3 points, no bonus
     int m_iLevelExpFirst = 5;                // weapon EXP from Lv 1 to 2 ("levelExp"; monsters give it: enemies.json "weaponExp")
+    std::vector<int> m_vLevelExpMore;        // "more": the last levels' own needs, the last one of them for the top level
     float m_fLevelExpScale = 2.0f;           // each next level needs this many times the last; the level stops at levels.back()
     bool m_bTurnBack = true;                 // the marker turns back at the ends (a missed point can be saved); false: one sweep
     int m_iSweepMs = 1600;                   // one end-to-end sweep with no charge

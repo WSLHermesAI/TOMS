@@ -26,6 +26,7 @@ struct sWallOutline {
     static constexpr float m_fKeep = 0.25f;             // no wall comes nearer than this to an open tile's middle
     std::vector<sWallFace> m_vFaces;
     std::vector<std::array<glm::vec2, 3>> m_vTops;      // the walls seen from above
+    std::vector<std::array<glm::vec2, 3>> m_vGrounds;   // the open ground: all that is not walls, up to the same line
 };
 
 // rows: '#' is wall, everything else open; outside the rows is wall

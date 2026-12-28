@@ -1010,3 +1010,40 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
   (and characters of languages not offered yet), rebuilt. The town stays locked on the web.
 - **2026-12-28** — **Web version 47 published: the town is open on the web** (the owner's yes; town.json `webLocked` false; engine 26 §4.7). Not tested on the web: the owner's new rule,
   no testing of a publish until asked (CLAUDE.md).
+- **2026-12-28** — **The web stayed at "Loading data" after another quality was chosen: fixed** (reported by the owner on web 47; engine 32 §7). The floor waited for the files of the quality
+  before; cFileGate::f_UseQuality, f_AskAgain. The rows show no sizes any more; the box counts only what is really downloaded, and a wait always moves. New test stream.late_quality
+  (`--stream-late`). Windows only, not published, uncommitted.
+- **2026-12-28** — **Plan: Ten Years Later, a new story after the last boss** (docs/gameplay/49, EN + zh_TW; nothing built): the same hero with everything
+  he has, the Hollow God back in the shape of twelve-year-old Leo, 5 chapters of 5 floors, monsters that follow 70 % of his extra levels, weapon levels
+  11–15, steps T1–T6. The owner took every recommendation of Q311–Q321; Q313 with
+  an addition: a run from Visual Studio or a local web page may play it at once.
+- **2026-12-28** — **Ten Years Later, step T1** (docs/gameplay/49 §11): the fourth story with a trial floor (N00), open after The Orphan's Story, or at once from Visual Studio
+  or a local web page; monsters that follow a strong hero (70 %, `monster_level.*`); fixed: an ending never marked chapter 7 as cleared. New tests: `unit.monster_level_test`,
+  9 scenarios `later_*`. Windows only, uncommitted.
+- **2026-12-28** — **Ten Years Later: cells of 3 x 3 tiles** (the owner; the old story's are 2 x 2): the trial floor N00 made again, 29 x 25; the rule for N01–N25 is in
+  docs/gameplay/49 §5.
+- **2026-12-28** — **Ten Years Later, step T2: chapter 1, "The Tenth Festival"** (docs/gameplay/49 §12): N01–N05 in place of the trial floor; remembered monsters that see
+  through a command used four times in a row (`memory_echo.*`); events on arriving (`floorEntered`); 21 talks in two languages; `tools/make_later_floors.py`; auto-play from a
+  scenario. Measured with auto-play: 8 of 8 runs finish it at Lv 30–31. Windows only, uncommitted, not yet played by a person.
+- **2026-12-28** — **The game stopped as a fight began** (the owner, with the bow; docs/engine/25 §4c): the effects file is read on another thread at the start (worst frame
+  about 1300 → 184 ms in Debug), a dragged finger's line has at most 24 pieces, every frame over 250 ms is a line in `log/toms.log`. A freeze in the shot itself was not
+  reproduced. Changed-only: 36 of 560 tests passed. Uncommitted.
+- **2026-12-28** — **`battle.particle` 1,138 → 465 KB** (the owner: "it seems too much"): one emitter a line, the contents unchanged; the particle editor and the six
+  effect tools save it that way (`tools/particle/particle_file.py`; docs/engine/07 §3). Uncommitted, not on the web.
+- **2026-12-28** — **The dungeon tower's first five floors have themes** (the owner; docs/gameplay/38 §8d): volcano, ocean, riverside, cave, sky high; on four of them the
+  ground drops into lava, water or clouds instead of walls (`floor_shore.*`), 18 new small models, 5 painted looks; small things out of view are not drawn. Their fights use
+  places that were there already. Windows only, uncommitted, not yet judged.
+- **2026-12-28** — **The ocean and sky floors fight in places of their own** (the owner's yes; docs/gameplay/42 §4): a beach (0.8 MB) and a marble terrace above the clouds
+  (0.6 MB), made by `paint_places.py`, `make_places.py`, `make_place_fx.py`; `battle.json` `stages3d` `ocean`, `sky`. Windows only, uncommitted, not yet judged.
+- **2026-12-28** — **Ten Years Later, chapters 2 to 5** (the owner: build first, check later; docs/gameplay/49 §13): N06–N25, 44 events, 46 talks, five new bosses, the last boss (the Boy with
+  the hero's own weapon, the Hollow God, the last door), four endings, weapon levels 11–15 with star shards and the awakening, the first story's Hollow God stronger (Q321). Measured with
+  auto-play. Windows only, uncommitted, not yet played by a person.
+- **2026-12-28** — **The dungeon tower's floors 6 to 10 have themes too** (docs/gameplay/38 §8e): snowfield, desert, maple wood, moonlit graveyard, sea of stars; 22 small models, five
+  painted looks; their fights use places that were there. Windows only, uncommitted, not yet judged.
+- **2026-12-28** — **Leo at 22 and Nia in 3D, and her help in a fight** (docs/gameplay/49 §14): his own figure in the new story with every weapon; Nia walks behind him from N16 if she climbs
+  along, and once a fight a special attack lands 2 seconds later. The floor number of a later chapter now reads 1/5, it was 16/5. Windows only, uncommitted, not yet played by a person.
+- **2026-12-28** — **A boss on every floor of the dungeon tower** (the owner; docs/gameplay/38 §8f): ten bosses by theme with numbers of their own (`bossNumbers`), each shuts the way up and
+  opens the next floor as a start; the list of starts scrolls. The numbers are not measured yet. Windows only, uncommitted, not yet played by a person.
+- **2026-12-28** — **Web: Leo at 22 and Nia download with their story** (docs/engine/26 §3): a new part `story/<id>` in `file_plan.py` and the floor's gate, 8 MB; without it they
+  were in everybody's first download.
+- **2026-12-28** — **Web version 48**: all of the entries above since version 47. **online** since 2026-12-28 20:24 (built from `cff4f6db` plus these changes). Not tested on the web.

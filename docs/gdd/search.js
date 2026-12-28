@@ -1411,6 +1411,36 @@ const GDD_INDEX = [
 "page": "Monsters"
 },
 {
+"href": "monsters.html#m_fire_night",
+"en": "The Night of the Fire",
+"zh": "大火之夜",
+"page": "Monsters"
+},
+{
+"href": "monsters.html#m_faceless_captain",
+"en": "The Faceless Captain",
+"zh": "無面隊長",
+"page": "Monsters"
+},
+{
+"href": "monsters.html#m_young_vorkath",
+"en": "Vorkath, Young",
+"zh": "年輕的沃卡司",
+"page": "Monsters"
+},
+{
+"href": "monsters.html#m_the_boy",
+"en": "The Boy in the Star",
+"zh": "星星裡的孩子",
+"page": "Monsters"
+},
+{
+"href": "monsters.html#m_hollow_true",
+"en": "The Hollow God, Whole",
+"zh": "空洞之神・完整之形",
+"page": "Monsters"
+},
+{
 "href": "items.html#i_gem_atk",
 "en": "Attack Gem",
 "zh": "攻擊寶石",
@@ -2113,6 +2143,12 @@ const GDD_INDEX = [
 "page": "Items"
 },
 {
+"href": "items.html#i_mat_star_shard",
+"en": "Star Shard",
+"zh": "星之碎片",
+"page": "Items"
+},
+{
 "href": "events.html#p_village",
 "en": "The Lost Clapper (ev_bell_clapper)",
 "zh": "失落的鐘舌（ev_bell_clapper）",
@@ -2476,6 +2512,354 @@ const GDD_INDEX = [
 "href": "events.html#p_ch07",
 "en": "Vorkath's Truth (ev_c7_vorkath)",
 "zh": "沃卡司的真相（ev_c7_vorkath）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "You Don't Remember Me (ev_n1_boss)",
+"zh": "你不記得我（ev_n1_boss）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Cardboard God (ev_n1_cardboard)",
+"zh": "紙板魔神（ev_n1_cardboard）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "Nia's Drawing: the Star (ev_n1_drawing_1)",
+"zh": "妮雅的畫：星星（ev_n1_drawing_1）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "Nia's Drawing: a Wall (ev_n1_drawing_2)",
+"zh": "妮雅的畫：一道牆（ev_n1_drawing_2）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Drawn Wall (ev_n1_drawing_3)",
+"zh": "畫滿牆的走廊（ev_n1_drawing_3）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Tenth Festival (ev_n1_festival)",
+"zh": "第十年的星光祭（ev_n1_festival）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "He's Scared of Grown-ups (ev_n1_n05)",
+"zh": "他會怕大人（ev_n1_n05）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "Welcome (ev_n1_sign)",
+"zh": "歡迎光臨（ev_n1_sign）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Hero up the Pillar (ev_n1_tobi_saved)",
+"zh": "柱子上的英雄（ev_n1_tobi_saved）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Bard with the Wrong Words (ev_n1_tourist_bard)",
+"zh": "唱錯歌詞的詩人（ev_n1_tourist_bard）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Angler in the Tower (ev_n1_tourist_fisher)",
+"zh": "塔裡的釣客（ev_n1_tourist_fisher）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Five-Star Lady (ev_n1_tourist_lady)",
+"zh": "五顆星的夫人（ev_n1_tourist_lady）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "The Scholar on the Floor (ev_n1_tourist_scholar)",
+"zh": "趴著的學者（ev_n1_tourist_scholar）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later1",
+"en": "All Four Are Out (ev_n1_tourists_out)",
+"zh": "四位客人都出來了（ev_n1_tourists_out）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The Village That Never Burned (ev_n2_arrive)",
+"zh": "沒有燒掉的村子（ev_n2_arrive）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The Fire, Put Out (ev_n2_boss)",
+"zh": "第二次救火（ev_n2_boss）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "Nia's Drawing: Two Villages (ev_n2_drawing)",
+"zh": "妮雅的畫：兩個村子（ev_n2_drawing）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The Elder in His Chair (ev_n2_elder)",
+"zh": "椅子上的長老（ev_n2_elder）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The End of the Story (ev_n2_elder_last)",
+"zh": "故事的結尾（ev_n2_elder_last）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The Bell (ev_n2_n10)",
+"zh": "鐘聲（ev_n2_n10）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "A Table for Three (ev_n2_table)",
+"zh": "三副碗筷（ev_n2_table）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The Guest Who Stays: the Pilgrim (ev_n2_visitor_1)",
+"zh": "不想走的客人：朝聖者（ev_n2_visitor_1）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The Guest Who Stays: the Merchant (ev_n2_visitor_2)",
+"zh": "不想走的客人：商人（ev_n2_visitor_2）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "The Guest Who Stays: the Weaver (ev_n2_visitor_3)",
+"zh": "不想走的客人：織布女（ev_n2_visitor_3）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later2",
+"en": "All Three Guests Are Out (ev_n2_visitors_out)",
+"zh": "三位客人都下樓了（ev_n2_visitors_out）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "The Book of the Forgotten (ev_n3_arrive)",
+"zh": "被遺忘者之書（ev_n3_arrive）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "What Nia Does (ev_n3_boss)",
+"zh": "妮雅的決定（ev_n3_boss）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "The Lamplighter (ev_n3_bran)",
+"zh": "點燈的人（ev_n3_bran）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "Nia's Drawing: a Blank Face (ev_n3_drawing)",
+"zh": "妮雅的畫：一張空白的臉（ev_n3_drawing）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "The Grey Mask (ev_n3_n15)",
+"zh": "灰色的面具（ev_n3_n15）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "A Name under Ice: Ruby (ev_n3_name_1)",
+"zh": "結冰的名字：露比（ev_n3_name_1）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "A Name under Ice: Owen (ev_n3_name_2)",
+"zh": "結冰的名字：歐威（ev_n3_name_2）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "A Name under Ice: Leo (ev_n3_name_3)",
+"zh": "結冰的名字：里歐（ev_n3_name_3）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "Three Lamps (ev_n3_names_lit)",
+"zh": "三盞燈（ev_n3_names_lit）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "Who Is Here for Him? (ev_n3_nia)",
+"zh": "誰來接他？（ev_n3_nia）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later3",
+"en": "The Oldest Page (ev_n3_page)",
+"zh": "最舊的一頁（ev_n3_page）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "The Hundred Years (ev_n4_arrive)",
+"zh": "一百年（ev_n4_arrive）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "To Forgive, or Not (ev_n4_boss)",
+"zh": "原諒，或者不（ev_n4_boss）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "The Man Who Grows Pumpkins (ev_n4_camp)",
+"zh": "種南瓜的老人（ev_n4_camp）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "A Memory in the Sand: the First Day (ev_n4_memory_1)",
+"zh": "沙中的回憶：第一天（ev_n4_memory_1）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "A Memory in the Sand: the Fiftieth Year (ev_n4_memory_2)",
+"zh": "沙中的回憶：第五十年（ev_n4_memory_2）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "The Last Mirror (ev_n4_mirror)",
+"zh": "最後一面鏡子（ev_n4_mirror）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "In His Best Years (ev_n4_n20)",
+"zh": "全盛時的他（ev_n4_n20）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later4",
+"en": "He Knew (ev_n4_truth)",
+"zh": "他早就知道（ev_n4_truth）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "Inside the Star (ev_n5_arrive)",
+"zh": "星星裡面（ev_n5_arrive）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "The Last Door (ev_n5_end)",
+"zh": "最後一扇門（ev_n5_end）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "An Evening of the First Year (ev_n5_evening_1)",
+"zh": "第一年的晚上（ev_n5_evening_1）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "An Evening of the Third Year (ev_n5_evening_2)",
+"zh": "第三年的晚上（ev_n5_evening_2）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "An Evening of the Tenth Year (ev_n5_evening_3)",
+"zh": "第十年的晚上（ev_n5_evening_3）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "His Only Friends (ev_n5_friends)",
+"zh": "他僅有的朋友（ev_n5_friends）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "A Bread for Him (ev_n5_gift_bread)",
+"zh": "給他的麵包（ev_n5_gift_bread）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "A Drawing for Him (ev_n5_gift_drawing)",
+"zh": "給他的畫（ev_n5_gift_drawing）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "A Bad Joke for Him (ev_n5_gift_joke)",
+"zh": "給他的冷笑話（ev_n5_gift_joke）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "Mira's Spoon (ev_n5_gift_spoon)",
+"zh": "米菈的湯匙（ev_n5_gift_spoon）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "A Pot of Stew (ev_n5_gift_stew)",
+"zh": "一鍋燉肉（ev_n5_gift_stew）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "A Full Bundle (ev_n5_gifts_all)",
+"zh": "滿滿的一包（ev_n5_gifts_all）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "The Whole Village (ev_n5_n24)",
+"zh": "全村的人（ev_n5_n24）",
+"page": "Events"
+},
+{
+"href": "events.html#p_later5",
+"en": "The One You Left Behind (ev_n5_n25)",
+"zh": "你忘在這裡的人（ev_n5_n25）",
 "page": "Events"
 },
 {

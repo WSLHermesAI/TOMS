@@ -1,0 +1,22 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N03: Tobi, sent home, ties his boots.",
+  "npcId": "tobi_later",
+  "start": "boots",
+  "nodes": {
+    "boots": {
+      "text": {
+        "zh_TW": "小托蹲在地上綁鞋帶，綁得非常仔細。\n「我馬上就走！騎士守則第三條：跑之前要先綁鞋帶。上次就是沒綁，才會上柱子。」",
+        "en": "Tobi kneels and ties his boots with great care.\n\"I'm off right away! Rule three: tie your laces before you run. Last time I didn't, and that's how I got up the pillar.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「跑慢一點也沒關係。」",
+            "en": "\"You don't have to run fast.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

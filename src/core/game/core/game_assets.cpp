@@ -180,6 +180,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // (Text is RmlUi's: see assets/media/fonts/NotoSansCJKtc-TOMS.otf and tools/make_ui_font.py.)
     // The manifest's "preload" entries (the map's clips and their atlases), now that the sprite atlas is provided.
     if (const int l_iFailed = m_upRes->f_Preload()) std::fprintf(stderr, "[res] %d preloaded resource(s) missing\n", l_iFailed);
+    toms::res::cParticleRes::f_ReadAhead(*m_upRes, toms::key::g_pszFxBattle);   // so the first fight does not stop to read it
 
     // S1: character-level 佔格 table (docs/design/ART_AND_ABILITY_DESIGN.md F8). An absent file leaves
     // every entity at 1x1, i.e. exactly the pre-S1 behavior -- the table is purely additive.
@@ -199,6 +200,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
     f_SetUpControls();   // data/keymap.json: which keys do what (docs/gameplay/46)
     m_oCast.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataActors3d)), [this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });   // the 3D fighters (docs/engine/29 §4)
+    m_oCast.f_SetHeroWeapon([this] { return m_oGear.f_Equipped().m_strWeaponId; });
+    f_SetUpCastStory();
     m_oTown.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTown)), f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTownPeople)), [this](const std::string& l_strPath) { return toms::f_VfsExists(m_upRes->f_Resolve(l_strPath)); });   // the 3D town (docs/gameplay/39)
     m_oTown.f_SetPlaceOpen([this](const std::string& l_strAct) { return l_strAct != toms::ui::g_pszMainSmith || m_oStory.f_SmithOpen(); });
     m_oTown.f_SetOnEnter([this](const std::string& l_strAct) { m_oUi.f_UiEvent(l_strAct, 0); });
@@ -257,6 +260,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         namespace f = toms::field;
         m_oData.m_oUpgrade = toms::f_UpgradeRulesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataWeaponUpgrade)), f::g_pszGoldPerLevel, f::g_pszKeepExtraExp,
                                                   f::g_pszFamilies, f::g_pszWeapons, f::g_pszCommon, f::g_pszRare, f::g_pszNeeds);
+        toms::f_StarRulesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataWeaponUpgrade)), m_oData.m_oUpgrade);
     }
     m_oTuning.m_oCircleSymbols = toms::f_LoadCircleSymbols(m_oArt.f_PathOf(toms::key::g_pszDataCircleSymbols));
     m_oTuning.m_vTrialWeapons.clear();   // the weapon trial's list (data/weapon_trial.json; the owner, 2026-11-27: from a file, not hard code)

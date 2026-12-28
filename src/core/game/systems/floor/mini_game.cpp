@@ -2,6 +2,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "mini_game.h"
 #include "save_system.h"   // readJsonFileSafe
+#include "tower_names.h"
 
 #include <algorithm>
 
@@ -13,6 +14,8 @@ sMiniGameDef f_MiniGameFromJson(const std::string& l_strId, const nlohmann::json
     if (!l_jJ.is_object()) return l_oG;
     l_oG.m_jTitle = l_jJ.value(toms::field::g_pszTitle, nlohmann::json());
     l_oG.m_jText = l_jJ.value(toms::field::g_pszText, nlohmann::json());
+    l_oG.m_jWonDo = l_jJ.value(toms::field::g_pszWonDo, nlohmann::json());
+    l_oG.m_jLostDo = l_jJ.value(toms::field::g_pszLostDo, nlohmann::json());
     const std::string l_strCur = l_jJ.value(toms::field::g_pszCurrency, std::string("gold"));
     l_oG.m_strCurrency = l_strCur == "crystals" ? l_strCur : "gold";
     l_oG.m_iPerHit = std::max(0, l_jJ.value(toms::field::g_pszPerHit, l_oG.m_iPerHit));

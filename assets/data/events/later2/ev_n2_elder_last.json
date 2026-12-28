@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n2_elder_last",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "故事的結尾",
+    "en": "The End of the Story"
+  },
+  "desc": {
+    "zh_TW": "太陽第一次開始往下掉。",
+    "en": "For the first time the sun begins to go down."
+  },
+  "text": {
+    "zh_TW": "太陽第一次開始往下掉。",
+    "en": "For the first time the sun begins to go down."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_elder_last"
+    }
+  ]
+}

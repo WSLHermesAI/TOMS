@@ -1,0 +1,33 @@
+{
+  "npcId": "tobi_later",
+  "name": "npc.tobi_later.name",
+  "sprite": "npc_town_guard",
+  "chat": {
+    "lines": [
+      {
+        "dialogue": "n1_tobi_help",
+        "requires": {
+          "not": {
+            "type": "runFlagSet",
+            "flag": "n1.tobi_saved"
+          }
+        }
+      },
+      {
+        "dialogue": "n1_tobi_packing",
+        "requires": {
+          "type": "runFlagSet",
+          "flag": "n1.tobi_home"
+        }
+      },
+      {
+        "dialogue": "n1_tobi_gate",
+        "requires": {
+          "type": "runFlagSet",
+          "flag": "n1.tobi_gate"
+        }
+      }
+    ],
+    "order": "loop"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "eventId": "ev_n3_names_lit",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "三盞燈",
+    "en": "Three Lamps"
+  },
+  "desc": {
+    "zh_TW": "整座圖書館，都聽見了。",
+    "en": "The whole library has heard."
+  },
+  "text": {
+    "zh_TW": "整座圖書館，都聽見了。",
+    "en": "The whole library has heard."
+  },
+  "trigger": {
+    "on": "varChanged",
+    "var": "n3_names"
+  },
+  "requires": {
+    "type": "varAtLeast",
+    "var": "n3_names",
+    "value": 3
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_names_lit"
+    }
+  ]
+}

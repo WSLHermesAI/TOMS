@@ -10,6 +10,7 @@
 #include "floor_rules.h"
 #include "hero_progress.h"
 #include "maze_visit.h"
+#include "story_system.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -103,6 +104,8 @@ void cGame::f_ArriveOnFloor() {
     }
     if (m_oSt.m_iDungeon > 0) {                  // the HUD's "n/total"
         m_oSt.m_iIndex = m_oSt.m_iDungeon;
+        const std::vector<std::string>& l_vClimb = m_oTower.m_oClimb.m_vFloors;   // a chapter with its own floors: this one's place among them
+        if (const auto l_itF = std::find(l_vClimb.begin(), l_vClimb.end(), m_oSt.m_strId); !m_oDungeon.f_Has(m_oSt.m_strId) && l_itF != l_vClimb.end()) m_oSt.m_iIndex = (int)(l_itF - l_vClimb.begin()) + 1;
         m_iTotalStages = m_oDungeon.f_Has(m_oSt.m_strId) ? m_oDungeon.f_Floors() : std::max(1, (int)m_oTower.m_oClimb.m_vFloors.size());
     }
     // a test maze starts unseen each time, and leaves nothing in the run
@@ -111,4 +114,5 @@ void cGame::f_ArriveOnFloor() {
     m_oFloorRules.f_NoteStairReached(toms::cMazeLab::m_pszStageId, false);
     m_oWalk.m_strFogFloor.clear();
     m_oWalkView.f_ApplyView();
+    if (m_oTower.m_oClimb.m_bOn) m_oStory.f_FireFloorEntered(m_oSt.m_strId);
 }

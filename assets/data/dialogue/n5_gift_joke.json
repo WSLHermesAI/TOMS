@@ -1,0 +1,55 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "pip_later",
+  "start": "j",
+  "nodes": {
+    "j": {
+      "text": {
+        "zh_TW": "皮普扶著牆，喘得像一個破風箱。\n「我……我帶了一個……免費的……笑話！聽好！史萊姆為什麼不爬樓梯？」",
+        "en": "Pip leans on the wall, wheezing like a broken bellows.\n\"I... I have brought... a free... joke! Listen! Why does a slime never take the stairs?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「為什麼？」",
+            "en": "\"Why?\""
+          },
+          "next": "why"
+        },
+        {
+          "label": {
+            "zh_TW": "「皮普，先呼吸。」",
+            "en": "\"Breathe first, Pip.\""
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "text": {
+        "zh_TW": "「因為牠怕……『黏』不上去！」\n沒有人笑。遠遠的樓上，卻有一個很小的聲音「噗」了一下，馬上又忍住了。",
+        "en": "\"Because it always gets stuck on the first step!\"\nNobody laughs. But far above somebody very small lets out a snort, and stifles it at once."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……他笑了。」",
+            "en": "\"...He laughed.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n5_gifts",
+              "delta": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "n5.gift_joke"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

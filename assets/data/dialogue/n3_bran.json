@@ -1,0 +1,157 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "lamplighter",
+  "start": "light",
+  "nodes": {
+    "light": {
+      "text": {
+        "zh_TW": "走廊盡頭有一盞燈，是村子裡的那一種。點燈的人穿著厚外套，靴子上都是冰。",
+        "en": "At the end of the hall there is a lamp, one of those from the village. The lamplighter wears a heavy coat, and there is ice on his boots."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「布蘭叔叔？」",
+            "en": "\"Uncle Bran?\""
+          },
+          "next": "bran",
+          "requires": {
+            "not": {
+              "type": "runFlagSet",
+              "flag": "c5.bran_killed"
+            }
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "「你是……？」",
+            "en": "\"Who are you?\""
+          },
+          "next": "boy",
+          "requires": {
+            "type": "runFlagSet",
+            "flag": "c5.bran_killed"
+          }
+        }
+      ]
+    },
+    "bran": {
+      "text": {
+        "zh_TW": "布蘭把兜帽拉下來，鬍子上結了霜。「她從我的窗戶爬出去的。綁了三條床單。」\n他的聲音很平靜，手卻一直在抖。「我教她打的結。」",
+        "en": "Bran pulls back his hood. There is frost in his beard. \"She went out by my window, on three sheets tied together.\"\nHis voice is calm. His hands are not. \"I taught her that knot.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我們會找到她的。」",
+            "en": "\"We'll find her.\""
+          },
+          "next": "sister"
+        }
+      ]
+    },
+    "sister": {
+      "text": {
+        "zh_TW": "「我姊姊被帶走的那天，我晚了一步。」他說的是你媽媽。「後來我戴上面具，以為這樣就不用再記得。」\n「里歐，這本書裡，本來也會有妮雅的名字。我那天晚上如果沒有出門點燈，就會有。」",
+        "en": "\"The day my sister was taken, I came one step too late.\" He means your mother. \"Afterwards I put on the mask, and thought I need not remember.\"\n\"Leo, Nia's name should have been in these books. If I hadn't gone out to light the lamps that night, it would be.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你去了。」",
+            "en": "\"But you did go out.\""
+          },
+          "next": "lamp"
+        }
+      ]
+    },
+    "lamp": {
+      "text": {
+        "zh_TW": "他沒說話。過了一會兒，他把提燈舉高了一點。\n「往上走。我把後面的燈全部點亮。她回頭的時候，要看得見路。」",
+        "en": "He does not answer. After a while he lifts the lantern a little higher.\n\"Go on up. I'll light every lamp behind you. When she turns round, she must be able to see the way.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「麻煩你了。」",
+            "en": "\"Thank you.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.bran"
+            },
+            {
+              "type": "heal",
+              "cost": 0
+            },
+            {
+              "type": "restoreMp",
+              "cost": 0
+            }
+          ]
+        }
+      ]
+    },
+    "boy": {
+      "text": {
+        "zh_TW": "「我是點燈的學徒。」是個年輕人，凍得牙齒打架。\n「我從來沒有見過布蘭先生。可是他的提燈還在用。還有這些信，寫給你的。沒有人敢拿給你。」",
+        "en": "\"I'm the lamplighter's apprentice.\" It is a young man with chattering teeth.\n\"I never met Mister Bran. But we still use his lantern. And there are these letters. They are to you. Nobody dared to give them to you.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（打開信）",
+            "en": "(Open the letters)"
+          },
+          "next": "letter"
+        }
+      ]
+    },
+    "letter": {
+      "text": {
+        "zh_TW": "一共七封，每一封都只寫了開頭。\n「里歐：我那天晚了一步……」「里歐：我不是要你原諒我……」「里歐：你長得真像你媽媽。」\n最下面，壓著一張灰色的面具。",
+        "en": "There are seven, and every one of them stops after the first line.\n\"Leo: I came one step too late that day...\" \"Leo: I do not ask you to forgive me...\" \"Leo: you look so much like your mother.\"\nAt the bottom lies a grey mask."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（把信收進懷裡）",
+            "en": "(Put the letters inside your coat)"
+          },
+          "next": "lamp2"
+        }
+      ]
+    },
+    "lamp2": {
+      "text": {
+        "zh_TW": "學徒吸了吸鼻子：「我把後面的燈都點起來。布蘭先生的規矩：有孩子在外面，一盞都不能熄。」",
+        "en": "The apprentice sniffs. \"I'll light all the lamps behind you. That was Mister Bran's rule: while a child is out, not one of them goes dark.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……好規矩。」",
+            "en": "\"...A good rule.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.letters"
+            },
+            {
+              "type": "heal",
+              "cost": 0
+            },
+            {
+              "type": "restoreMp",
+              "cost": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

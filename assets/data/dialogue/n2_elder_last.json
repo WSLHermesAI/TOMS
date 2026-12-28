@@ -1,0 +1,96 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "villager",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "長老又坐在前面的路口，椅子也一起搬來了。\n「我的故事講到哪裡了？啊，對了。一個孩子，手會發光……」他停下來。「里歐，後來呢？你的臉上寫著，你知道後來。」",
+        "en": "The elder sits at the crossing ahead. He has brought the chair along.\n\"Where was I in my story? Ah, yes. A child whose hands gave light...\" He stops. \"Leo, what came after? It is written on your face that you know.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "告訴他真相",
+            "en": "Tell him the truth"
+          },
+          "next": "truth"
+        },
+        {
+          "label": {
+            "zh_TW": "「後來大家吃了晚飯。」讓他再過一個安靜的晚上",
+            "en": "\"Then everybody had supper.\" Give him one more quiet evening"
+          },
+          "next": "evening"
+        }
+      ]
+    },
+    "truth": {
+      "text": {
+        "zh_TW": "你告訴他。大火、塔、星星。還有去年冬天，那張蓋到肩膀的毯子。\n他聽得很仔細，像在聽一個很好的故事。",
+        "en": "You tell him: the fire, the tower, the Star. And last winter, and the blanket drawn up to his shoulders.\nHe listens closely, as one listens to a good story."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……對不起。」",
+            "en": "\"...I'm sorry.\""
+          },
+          "next": "thanks"
+        }
+      ]
+    },
+    "thanks": {
+      "text": {
+        "zh_TW": "「道什麼歉？你讓我聽到結局了。」他慢慢站起來，膝蓋發出「喀」的一聲，他很滿意。\n「啊，會痛。真好。里歐，樓上那個孩子也一樣。對他說好聽的話，沒有用。要對他說真的話。」",
+        "en": "\"Sorry for what? You let me hear how it ends.\" He gets up slowly. His knee cracks, and he looks pleased.\n\"Ah. It hurts. Good. Leo, it is the same with that child upstairs. Kind words are no use to him. Give him true ones.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我會的。」",
+            "en": "\"I will.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n2.elder_truth"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "evening": {
+      "text": {
+        "zh_TW": "「晚飯啊。」他笑了，「好結局。」\n他閉上眼睛曬太陽。太陽停在原來的地方。過了一會兒，他睜開眼睛說：「我的故事講到哪裡了？」",
+        "en": "\"Supper.\" He smiles. \"A good ending.\"\nHe closes his eyes in the sunshine. The sun stays where it is. After a while he opens them and says: \"Now, where was I in my story?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……講到一個孩子。」",
+            "en": "\"...You had come to a child.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n2.elder_evening"
+            },
+            {
+              "type": "give",
+              "itemId": "potion_red",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

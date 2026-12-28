@@ -73,6 +73,11 @@ int main() {
     if (l_jFile.is_object() && l_jItems.is_object()) {
         const toms::sWeaponUpgradeRules l_oShip = f_Rules(l_jFile);
         CHECK(!l_oShip.m_mapFamilies.empty(), "families");
+        toms::sWeaponUpgradeRules l_oStars;   // levels 11 to 15 and the awakening (docs/gameplay/49 §6.3)
+        toms::f_StarRulesFromJson(l_jFile, l_oStars);
+        CHECK(l_jItems.contains(l_oStars.m_strStar), "the star shard is an item");   // name-ok
+        for (int l_iLv = 11; l_iLv <= 15; ++l_iLv) CHECK(l_oStars.m_mapStars.count(l_iLv), "level " + std::to_string(l_iLv) + " costs star shards");
+        CHECK(l_oStars.f_UltimateX(l_oStars.m_iAwakeLevel - 1) == 1.0f && l_oStars.f_UltimateX(l_oStars.m_iAwakeLevel) > 1.0f, "awake: a stronger ultimate, not a level before");
         for (int l_iLv : {3, 5, 7, 9, 10}) CHECK(l_oShip.m_mapNeeds.count(l_iLv), "level " + std::to_string(l_iLv) + " needs materials (the owner's 3, 5, 7, 9, 10)");
         for (const auto& [l_strName, l_oFam] : l_oShip.m_mapFamilies) {
             CHECK(l_jItems.contains(l_oFam.m_strCommon), l_strName + ": its common material " + l_oFam.m_strCommon + " is an item");

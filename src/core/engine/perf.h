@@ -112,6 +112,7 @@ public:
     static constexpr double m_dWarmUpS = 3.0;       // the first seconds (loading) are not judged
     static constexpr double m_dCooldownS = 30.0;    // after a dump, none for this long
     static constexpr int m_iCauseSections = 2;      // a slowdown's cause: its costliest sections (the same cause: no second dump)
+    static constexpr double m_dFreezeMs = 250.0;    // one frame this long is a freeze: a line in log/toms.log, also while the dumps are quiet
     static constexpr size_t m_nHistory = 300;       // frames kept
 
     static cProfiler& f_Get() { static cProfiler l_oP; return l_oP; }
@@ -158,6 +159,21 @@ public:
     const std::deque<sFrameRecord>& f_History() const { return m_vHistory; }
     const std::string& f_LastDumpPath() const { return m_strLastDump; }
     int f_DumpCount() const { return m_iDumps; }
+
+    // The last frame, when it was a freeze: "1298 ms: update.game 1279.0, update.backdrop 1277.4 (battle on F30)"; else "".
+    std::string f_FreezeText() const {
+        if (!m_bAutoDump || m_vHistory.empty() || m_vHistory.back().m_dFrameMs < m_dFreezeMs) return {};
+        std::vector<sSectionTime> l_vTop = m_vHistory.back().m_vSections;
+        std::sort(l_vTop.begin(), l_vTop.end(), [](const sSectionTime& l_oA, const sSectionTime& l_oB) { return l_oA.m_dMs > l_oB.m_dMs; });
+        char l_pszOne[96];
+        std::snprintf(l_pszOne, sizeof l_pszOne, "%.0f ms:", m_vHistory.back().m_dFrameMs);
+        std::string l_strOut = l_pszOne;
+        for (size_t l_nI = 0; l_nI < l_vTop.size() && l_nI < 4 && l_vTop[l_nI].m_iCalls > 0; l_nI++) {
+            std::snprintf(l_pszOne, sizeof l_pszOne, "%s %s %.1f", l_nI ? "," : "", l_vTop[l_nI].m_pszName, l_vTop[l_nI].m_dMs);
+            l_strOut += l_pszOne;
+        }
+        return l_strOut + " (" + m_strContext + ")";
+    }
 
     // The frames of the last l_dSeconds (newest last).
     std::vector<const sFrameRecord*> f_Recent(double l_dSeconds) const {

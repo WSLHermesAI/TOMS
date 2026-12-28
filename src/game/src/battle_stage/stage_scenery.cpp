@@ -5,6 +5,7 @@
 #include "ground_mesh.h"
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "vfs.h"
+#include "view_cull.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -13,6 +14,7 @@
 namespace toms::next {
 
 static constexpr float g_fEyeClear = 1.5f;   // metres round the eye without a small thing
+static constexpr float g_fPieceReach = 2.5f; // metres a piece, or its shadow, may reach from its place
 
 std::shared_ptr<cBattleStage::sModel> cBattleStage::f_ModelOf(const std::string& l_strGlb, const std::string& l_strDir, std::string& l_strError) {
     auto l_spM = std::make_shared<sModel>();
@@ -37,10 +39,11 @@ bool cBattleStage::f_LoadSpecialProp(const nlohmann::json& l_jP, const std::stri
     if (l_jP.contains(toms::field::g_pszSea)) {
         const nlohmann::json& l_jS = l_jP[toms::field::g_pszSea];
         const sLiquid l_oLiquid = f_ReadLiquid(l_jS.value(toms::field::g_pszLiquid, nlohmann::json()));
+        const std::vector<std::string> l_vRows = l_jS.value(toms::field::g_pszWalls, std::vector<std::string>());
         l_oP.m_spModel = f_ModelOf(f_MakeSeaGlb(l_jS.value(toms::field::g_pszW, 0), l_jS.value(toms::field::g_pszH, 0), l_jS.value(toms::field::g_pszSeaDrop, 0.35f),
-                                                l_jS.value(toms::field::g_pszSeaWidth, 45.0f), l_oLiquid), l_strAssetDir + "/stage3d", l_oL.m_strError);
+                                                l_jS.value(toms::field::g_pszSeaWidth, 45.0f), l_oLiquid, l_vRows), l_strAssetDir + "/stage3d", l_oL.m_strError);
         if (!l_oP.m_spModel) return false;
-        l_oP.m_bNoFog = true;
+        l_oP.m_bNoFog = l_vRows.empty();   // (between a maze's ground: under its fog, or it would draw the ways he has not found)
         f_AddFlow(l_oP.m_spModel, l_oLiquid, l_oL.m_vFlows);
     } else {
         const std::string l_strPath = l_strAssetDir + "/" + l_jP.value(toms::field::g_pszModel, std::string());
@@ -114,15 +117,17 @@ void cBattleStage::f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick)
     m_oRenderer.f_Draw(*l_oKit.m_spGpu, l_oKit.m_oPose, glm::mat4(1.0f), false);   // (no shadows of its own: too small, too many)
 }
 
-void cBattleStage::f_ClearOfEye(sProp& l_oP) {
+void cBattleStage::f_ChoosePlaces(sProp& l_oP, const glm::mat4& l_mat4ViewProj) {
     for (size_t l_nN = 0; l_nN < l_oP.m_vPlaces.size(); l_nN++) {
         std::vector<glm::mat4>& l_vNow = l_oP.m_spModel->m_oModel.m_vNodes[l_nN].m_vInstances;
-        for (size_t l_nI = 0; l_nI < l_vNow.size(); l_nI++) {
-            const glm::mat4& l_mat4At = l_oP.m_vPlaces[l_nN][l_nI];
-            const glm::vec3 l_v3Off = glm::vec3(l_mat4At[3]) + glm::vec3(0.0f, 0.3f, 0.0f) - m_v3Eye;   // (its middle)
-            // (made nothing, not taken out: a node without places would be drawn once, at the floor's corner)
-            l_vNow[l_nI] = glm::dot(l_v3Off, l_v3Off) < g_fEyeClear * g_fEyeClear ? glm::scale(l_mat4At, glm::vec3(0.0f)) : l_mat4At;
+        l_vNow.clear();
+        for (const glm::mat4& l_mat4At : l_oP.m_vPlaces[l_nN]) {
+            const glm::vec3 l_v3At(l_mat4At[3]), l_v3Off = l_v3At + glm::vec3(0.0f, 0.3f, 0.0f) - m_v3Eye;   // (its middle)
+            if (glm::dot(l_v3Off, l_v3Off) < g_fEyeClear * g_fEyeClear) continue;
+            if (toms::f_BoxInView(l_mat4ViewProj, l_v3At - g_fPieceReach, l_v3At + g_fPieceReach)) l_vNow.push_back(l_mat4At);
         }
+        // (none: a piece of nothing. A node without places would be drawn once, at the floor's corner)
+        if (l_vNow.empty() && !l_oP.m_vPlaces[l_nN].empty()) l_vNow.push_back(glm::mat4(0.0f));
     }
 }
 

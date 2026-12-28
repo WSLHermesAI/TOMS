@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_gift_stew",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "一鍋燉肉",
+    "en": "A Pot of Stew"
+  },
+  "desc": {
+    "zh_TW": "這次是真的媽媽。",
+    "en": "This time it is really Mom."
+  },
+  "text": {
+    "zh_TW": "這次是真的媽媽。",
+    "en": "This time it is really Mom."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_gift_stew"
+    }
+  ]
+}

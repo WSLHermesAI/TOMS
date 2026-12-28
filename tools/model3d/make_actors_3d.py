@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_actors_3d.py -- the 3D fighters, each part in its own file (docs/engine/29_3D_HERO.md).
 
-    python tools/model3d/make_actors_3d.py [hero] [thicketoad] [folk] [baker] [village_boy] [blacksmith] [mira] [boss] [gearjaw] ...   (all without a name)
+    python tools/model3d/make_actors_3d.py [hero] [leo] [thicketoad] [folk] [baker] [village_boy] [blacksmith] [mira] [boss] [gearjaw] ...   (all without a name)
 
 Reads the skeleton models and the weapons in Build/art_out/models/ (make_model.py, lighten.py and UniRig made them) and the key poses
 in hero_poses.py, toad_poses.py, folk_poses.py and boss_poses.py. Writes assets/media/actors3d/:
@@ -54,6 +54,19 @@ ACTORS = {
                     'curve': 0.07, 'pull': 0.20, 'arrow': 0.40},
         },
     },
+    # Leo at 22, ten years later (docs/gameplay/49): the hero's poses and weapons on a taller body, clips of his own
+    'leo': {
+        'model': str(MODELS / 'hero_grown_rigged.glb'),
+        'poses': 'hero_poses',
+        'models': {'leo_battle': None, 'leo_walk': {'triangles': 10000, 'texture': 1024, 'head': 1.22}},
+        'clips': 'leo_%s_clips',
+        'bones': HERO_BONES,
+        'fist': [0.297, -0.061, 0.560],
+        'sockets': {'aim': ['bone_3', [0, -0.08, 0.66]], 'head_top': ['bone_5', [0, 0, 0.98]]},
+        'splay': 14,
+        'weapons': {},                    # the hero's, given below; their files are written with him only
+        'borrowed': True,
+    },
     'thicketoad': {
         'model': str(MODELS / 'toad_arms_3000_rigged_fixed.glb'),
         'poses': 'toad_poses',
@@ -98,6 +111,7 @@ ACTORS = {
         },
     },
 }
+ACTORS['leo']['weapons'] = ACTORS['hero']['weapons']
 # Each of them is only a model, given the same skeleton (person_blender.py). apron: from its hem to the belt. arms_out: degrees the arms stay farther from a wide body
 PEOPLE = {
     'baker': {'model': str(MODELS / 'folk_baker_rigged.glb'), 'triangles': 6000, 'arms_out': 14, 'apron': [0.31, 0.60]},
@@ -121,6 +135,7 @@ PEOPLE = {
     'farmer': {'model': str(MODELS / 'folk_farmer_rigged.glb'), 'triangles': 6000},
     'farmer_wife': {'model': str(MODELS / 'folk_farmer_wife_rigged.glb'), 'triangles': 6000, 'arms_out': 8, 'apron': [0.27, 0.58]},
     'children': {'model': str(MODELS / 'folk_children_rigged.glb'), 'triangles': 6000, 'arms_out': 10},
+    'nia': {'model': str(MODELS / 'folk_nia_rigged.glb'), 'triangles': 6000, 'arms_out': 8},
 }
 # The bosses keep every triangle: they stand near the camera (the owner, 2026-12-23). head: from where to where up the model the skin
 # goes over to the head alone, and how far out (person_blender.py solid); body: the same for the chest,

@@ -44,10 +44,10 @@ void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
         l_oT.m_bConfirmOpen = true;
         l_oT.m_strConfirmQuestion = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadFirst);
         l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadFirstBody);
-        l_oT.m_strYesLabel = m_oGraphicsLevel.f_Label(toms::gfx::g_iLevelHigh, false);
-        l_oT.m_strNoLabel = m_oGraphicsLevel.f_Label(toms::gfx::g_iLevelMedium, false);
-        l_oT.m_strThirdLabel = m_oGraphicsLevel.f_Label(toms::gfx::g_iLevelLow, false);
-        l_oT.m_bConfirmTall = true;   // their names are long: one under the other
+        l_oT.m_strYesLabel = m_oGraphicsLevel.f_Name(toms::gfx::g_iLevelHigh);
+        l_oT.m_strNoLabel = m_oGraphicsLevel.f_Name(toms::gfx::g_iLevelMedium);
+        l_oT.m_strThirdLabel = m_oGraphicsLevel.f_Name(toms::gfx::g_iLevelLow);
+        l_oT.m_bConfirmTall = true;   // one under the other
         l_oT.m_bConfirmYes = m_oTitle.f_FirstQualityRow() == toms::gfx::g_iLevelHigh;
         l_oT.m_bConfirmThird = m_oTitle.f_FirstQualityRow() == toms::gfx::g_iLevelLow;
     }

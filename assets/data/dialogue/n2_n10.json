@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "bell",
+  "nodes": {
+    "bell": {
+      "text": {
+        "zh_TW": "鐘響了。\n不是報時的那種。是十年前那個晚上的那種。",
+        "en": "The bell is ringing.\nNot the way it tells the hour. The way it rang that night, ten years ago."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（天空變紅了）",
+            "en": "(The sky turns red)"
+          },
+          "next": "red"
+        }
+      ]
+    },
+    "red": {
+      "text": {
+        "zh_TW": "屋頂一間接一間地燒起來。你聽見有人在喊一個孩子的名字，叫他躲進地窖。\n那是你的名字。",
+        "en": "One roof after another catches fire. Somebody is calling a child's name, telling him to hide in the cellar.\nIt is your name."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「這一次，我不躲。」",
+            "en": "\"This time I won't hide.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

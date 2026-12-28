@@ -1,0 +1,105 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N03: Tobi is down; the chapter's choice: home, or the gate (n1.tobi_home / n1.tobi_gate; N05 answers it).",
+  "npcId": "tobi_later",
+  "start": "down",
+  "nodes": {
+    "down": {
+      "text": {
+        "zh_TW": "小托滑下柱子，敬了一個很標準的禮。頭盔掉了。\n小托：「書上寫你一拳打穿過一扇鐵門！」",
+        "en": "Tobi slides down and gives a perfect salute. His helmet falls off.\nTobi: \"The book says you punched through an iron door!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「那扇門本來就沒鎖。」",
+            "en": "\"That door wasn't locked.\""
+          },
+          "next": "told"
+        }
+      ]
+    },
+    "told": {
+      "text": {
+        "zh_TW": "小托：「我第一個衝進來，想把那個小女孩帶回去。結果……」他看了看柱子。\n「我二十歲了，還是那個在一樓等你來救的小孩。」",
+        "en": "Tobi: \"I ran in first, to bring the little girl back. And then...\" He looks at the pillar.\n\"I'm twenty, and I'm still the kid on the first floor waiting for you.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「回村子去，告訴大家我在上面。」（送他回家）",
+            "en": "\"Go back and tell everyone I'm up here.\" (Send him home)"
+          },
+          "next": "home",
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n1.tobi_saved"
+            },
+            {
+              "type": "setFlag",
+              "flag": "n1.tobi_home"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "「這扇門，交給你守。」（讓他守門）",
+            "en": "\"This gate is yours to hold.\" (Let him hold the gate)"
+          },
+          "next": "gate",
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n1.tobi_saved"
+            },
+            {
+              "type": "setFlag",
+              "flag": "n1.tobi_gate"
+            }
+          ]
+        }
+      ]
+    },
+    "home": {
+      "text": {
+        "zh_TW": "他低下頭，又抬起來。「……知道了。平安把話帶到，也是任務。」\n他把整包補給塞進你懷裡：「你帶著，我用跑的。」",
+        "en": "He lowers his head, then lifts it again. \"...Right. Getting a message home is a mission too.\"\nHe pushes his whole pack into your arms. \"You take it. I'll run.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「路上小心，小托。」",
+            "en": "\"Take care, Tobi.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "give",
+              "itemId": "potion_red",
+              "count": 2
+            },
+            {
+              "type": "give",
+              "itemId": "potion_mp"
+            }
+          ]
+        }
+      ]
+    },
+    "gate": {
+      "text": {
+        "zh_TW": "他整個人站直了，連頭盔看起來都剛好合頭。\n「沒有東西能從我這裡過去！……真的有東西來的話，我可以喊你嗎？」",
+        "en": "He stands up straight. Even the helmet seems to fit.\n\"Nothing gets past me! ...If something really does come, may I call you?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「隨時都可以。」",
+            "en": "\"Any time.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

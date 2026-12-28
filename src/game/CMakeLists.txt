@@ -53,6 +53,8 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/floor_rules.cpp
     ${L_GAME}/systems/battle/battle_system.cpp
     ${L_GAME}/systems/floor/walk_view3d.cpp ${L_GAME}/systems/floor/walk_hero3d.cpp
+    ${L_GAME}/systems/floor/walk_friend.cpp   # who climbs along (docs/gameplay/49 §6.4)
+    ${L_GAME}/systems/battle/battle_friend.cpp
     ${L_GAME}/systems/town/town_plan.cpp ${L_GAME}/systems/town/town_camera.cpp ${L_GAME}/systems/town/town_view.cpp ${L_GAME}/systems/town/town_people.cpp ${L_GAME}/systems/town/town_walk_map.cpp ${L_GAME}/systems/town/town_folk.cpp ${L_GAME}/systems/town/town_crowd.cpp ${L_GAME}/systems/town/town_favors.cpp ${L_GAME}/systems/town/town_cast.cpp ${L_GAME}/systems/town/town_labels.cpp   # the 3D town (docs/gameplay/39)
     ${L_GAME}/systems/cinema/scene_book.cpp ${L_GAME}/systems/cinema/scene_player.cpp ${L_GAME}/systems/cinema/scene_camera.cpp ${L_GAME}/systems/cinema/scene_cast.cpp ${L_GAME}/systems/cinema/cinema_system.cpp   # the story's cinematics (docs/gameplay/48)
     ${L_GAME}/core/game_cinema.cpp   # the game feeds them and answers
@@ -114,6 +116,8 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/ui/store_build.cpp   # weapons the store builds from a material (store.json "build")
     ${L_GAME}/systems/story/run_state.cpp ${L_GAME}/systems/tower/floor_table.cpp
     ${L_GAME}/systems/plays/weapon_play.cpp   # data/weapon_play.json (docs/gameplay/07 §5.6)
+    ${L_GAME}/systems/tower/memory_echo.cpp   # remembered monsters (docs/gameplay/49 §6.4)
+    ${L_GAME}/systems/tower/monster_level.cpp   # monsters that follow a strong hero (docs/gameplay/49 §6.2)
     ${L_GAME}/systems/tower/tower_run.cpp   # data/tower_run.json: stamina, chapters, a climb's score (docs/gameplay/27 §3)
     ${L_GAME}/systems/plays/circle_symbols.cpp   # data/circle_symbols.json: the staff's circles as symbols (docs/gameplay/22 §5.1)
     ${L_GAME}/systems/plays/combo_play.cpp    # Battle v3 point play (docs/gameplay/07 §4, §5.1)
@@ -155,7 +159,7 @@ add_library(toms_game_host STATIC src/game_session.h
             src/game_session/session_keys.cpp src/game_session/session_controls.cpp src/game_session/session_pointer.cpp src/game_session/session_render.cpp
             src/game_ui.h src/game_ui.cpp src/game_ui/ui_model.h src/game_ui/ui_model_battle.cpp src/game_ui/ui_model_menus.cpp
             src/title_scene.h src/title_scene.cpp
-            src/battle_stage.h src/battle_stage.cpp src/battle_stage/stage_scenery.cpp src/floor_mesh.h src/floor_mesh.cpp
+            src/battle_stage.h src/battle_stage.cpp src/battle_stage/stage_scenery.cpp src/floor_mesh.h src/floor_mesh.cpp src/floor_shore.h src/floor_shore.cpp
             src/floor_glb.h src/floor_glb.cpp src/floor_relief.h src/floor_relief.cpp
             src/ground_mesh.h src/ground_mesh.cpp src/grass_field.h src/grass_field.cpp
             src/tree_field.h src/tree_field.cpp)
@@ -178,6 +182,7 @@ set_target_properties(toms_game_host PROPERTIES FOLDER "toms")
 set(_toms_game_sources src/main_sdl.cpp
     src/main_sdl/launch_args.h src/main_sdl/launch_args.cpp src/main_sdl/app.h src/main_sdl/app_start.cpp
     src/main_sdl/app_frame.cpp src/main_sdl/app_input.cpp src/main_sdl/app_gamepad.cpp src/main_sdl/app_run_options.cpp
+    src/main_sdl/developer_run.h src/main_sdl/developer_run.cpp   # a run from Visual Studio or a local web page (docs/gameplay/49 Q313)
     src/leak_check.h src/leak_check.cpp       # Windows Debug: memory still allocated at exit (docs/engine/15_LEAK_CHECK.md)
     src/crash_report.h src/crash_report.cpp)  # Windows: a crash's call stack into the log (elsewhere both are empty)
 

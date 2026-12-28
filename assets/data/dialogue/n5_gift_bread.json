@@ -1,0 +1,48 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "baker",
+  "start": "b",
+  "nodes": {
+    "b": {
+      "text": {
+        "zh_TW": "麵包師把一條麵包抱在懷裡，像抱著嬰兒。\n「我用圍裙包著爬上來的，還是熱的！十年前的慶功宴，我烤了一座城堡。沒有人告訴我少了一個客人！」",
+        "en": "The baker holds a loaf in his arms like a baby.\n\"I carried it up in my apron. It's still warm! At the feast ten years ago I baked a whole castle. Nobody told me that one guest was missing!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "收下麵包",
+            "en": "Take the bread"
+          },
+          "next": "ok"
+        }
+      ]
+    },
+    "ok": {
+      "text": {
+        "zh_TW": "「城堡的門那一塊，」他小聲補充，「是最脆的。我幫他留的。」",
+        "en": "\"It's the piece with the castle gate,\" he adds in a low voice. \"That's the crustiest. I saved it for him.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「他會喜歡的。」",
+            "en": "\"He'll love it.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n5_gifts",
+              "delta": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "n5.gift_bread"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "row",
+  "nodes": {
+    "row": {
+      "text": {
+        "zh_TW": "一隻史萊姆、一隻蝙蝠、一顆苔蘚球，在路中間排成一排。牠們是你十二歲時最先打倒的那幾隻。\n史萊姆發著抖，舉起一塊牌子：「不准欺負他」。",
+        "en": "A slime, a bat and a mossling stand in a row across the path. They are the very first ones you beat when you were twelve.\nThe slime is trembling. It holds up a sign: \"Do not bully him.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我不是來欺負他的。」",
+            "en": "\"I'm not here to bully him.\""
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "text": {
+        "zh_TW": "牠們互相看了一眼。蝙蝠翻了翻牌子，背面寫著：\n「上次你也這樣說。」",
+        "en": "They look at one another. The bat turns the sign round. On the back it says:\n\"That's what you said last time.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……上次對不起。很痛吧？」",
+            "en": "\"...I'm sorry about last time. It must have hurt.\""
+          },
+          "next": "sorry"
+        }
+      ]
+    },
+    "sorry": {
+      "text": {
+        "zh_TW": "史萊姆想了想，用力點點頭。然後，牠從肚子裡掏出一片閃亮的東西，放在你腳邊。\n苔蘚球又舉起一塊牌子：「我們的老大還是要跟你打。規矩就是規矩。」",
+        "en": "The slime thinks it over, and nods hard. Then it takes something bright out of its belly and lays it at your feet.\nThe mossling holds up another sign: \"You still have to fight our boss. Rules are rules.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「公平。」",
+            "en": "\"That's fair.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n5.friends"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

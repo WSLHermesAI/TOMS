@@ -7,6 +7,7 @@
 // the files are here, then loads again what failed without them (f_AfterFilesArrived).
 #include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
 #include "file_gate.h"
+#include "game_settings.h"
 #include "graphics_level.h"
 #include "downloads.h"
 #include "resource.h"
@@ -16,6 +17,8 @@
 #include <cstdio>
 
 using namespace toms::game_detail;
+
+void cGame::f_UseDownloadQuality() { m_oFileGate.f_UseQuality(m_oSettings.m_strDownloadQuality); }
 
 void cGame::f_SetDownloads(toms::dl::cDownloads* l_pDl) {
     m_pDownloads = l_pDl;

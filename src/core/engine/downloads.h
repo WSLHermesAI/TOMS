@@ -127,9 +127,6 @@ public:
     int f_OtherQualityFiles() const;
     bool f_HasQualities() const { return !m_oList.m_mapVariants.empty(); }
     const std::string& f_VariantName() const { return m_strVariant; }   // "" = the listed files themselves
-    // All the files of a quality on this device: how large, and how much of it is here already.
-    struct sSize { uint64_t m_u64Bytes = 0, m_u64Here = 0; };
-    sSize f_SizeOf(const std::string& l_strQuality) const;
     // A file as the chosen quality has it (its copy), else itself.
     std::string f_Variant(const std::string& l_strRel) const;
     // vfs.h's redirect (g_pfnVfsRedirect): the file's copy in the chosen quality is read in its place.

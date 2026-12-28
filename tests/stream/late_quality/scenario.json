@@ -1,0 +1,6 @@
+{
+  "_comment": "The owner, 2026-12-28: a quality chosen on the title, the page starts again, and the tower stayed at \"Loading data\". The web knows the saved quality only some frames after the title is up (--stream-late): the floor behind the title was asked for in another quality. New game, then into the tower: the story begins there, in the saved quality.",
+  "scene": "title",
+  "test": { "frames": 420, "keys": "enter@60", "acts": "main_chapter:0@110,main_confirm_yes@130" },
+  "expect": { "scene": "dialogue", "downloadWaiting": false, "downloadQuality": "small", "downloadOtherQuality": 0 }
+}

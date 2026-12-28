@@ -1,0 +1,33 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "tie",
+  "nodes": {
+    "tie": {
+      "text": {
+        "zh_TW": "麵包、畫、笑話、湯匙、燉肉。你用自己的外套，把它們包成一個包袱。\n你打了一個蝴蝶結。跟第一年的那個一樣，隨時可以走。",
+        "en": "A bread, a drawing, a joke, a spoon, a stew. You wrap them all up in your coat.\nYou tie it with a bow, like the one from the first year. Ready to leave at any moment."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（往上走）",
+            "en": "(Go up)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n5.bundle"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

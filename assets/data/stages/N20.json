@@ -1,0 +1,134 @@
+{
+  "id": "N20",
+  "name": {
+    "zh_TW": "年輕的沃卡司",
+    "en": "Vorkath, Young"
+  },
+  "subtitle": "N20",
+  "index": 20,
+  "dungeon": 20,
+  "boss": "young_vorkath",
+  "width": 33,
+  "height": 25,
+  "legend": {
+    "@": "player_start",
+    "U": "stairs_up",
+    "1": "item:potion_blue",
+    "2": "monster:dark_mage",
+    "3": "item:mat_star_shard",
+    "4": "monster:flame_spirit",
+    "5": "monster:salamander",
+    "6": "item:potion_red",
+    "7": "monster:lava_golem",
+    "8": "item:potion_mp",
+    "9": "item:mana_spring",
+    "A": "monster:young_vorkath",
+    "B": "key:yellow",
+    "C": "item:exp_up",
+    "y": "door:yellow"
+  },
+  "story_note": {
+    "zh_TW": "他那個時代最強的巫師，心裡沒有一點懷疑。",
+    "en": "The strongest wizard of his time, without a doubt in his heart."
+  },
+  "connect": {
+    "up": "N21",
+    "down": "N19"
+  },
+  "theme": "lava",
+  "echoes": {
+    "dark_mage": {
+      "as": "lich",
+      "weaponExp": 15
+    },
+    "fire_imp": {
+      "as": "ghost_maiden",
+      "weaponExp": 15
+    },
+    "flame_spirit": {
+      "as": "lich",
+      "weaponExp": 15
+    },
+    "lava_golem": {
+      "as": "skull_knight",
+      "weaponExp": 15
+    },
+    "magma_slime": {
+      "as": "ghost_maiden",
+      "weaponExp": 15
+    },
+    "salamander": {
+      "as": "shadow_assassin",
+      "weaponExp": 15
+    }
+  },
+  "objects": {
+    "6,2": {
+      "party": [
+        "dark_mage"
+      ]
+    },
+    "14,2": {
+      "party": [
+        "flame_spirit"
+      ]
+    },
+    "26,2": {
+      "party": [
+        "salamander"
+      ]
+    },
+    "22,6": {
+      "party": [
+        "flame_spirit"
+      ]
+    },
+    "18,10": {
+      "party": [
+        "fire_imp"
+      ]
+    },
+    "30,18": {
+      "events": [
+        "ev_n4_boss"
+      ]
+    },
+    "18,22": {
+      "party": [
+        "magma_slime"
+      ]
+    },
+    "26,22": {
+      "party": [
+        "lava_golem"
+      ]
+    }
+  },
+  "tiles": [
+    "#################################",
+    "#...............#...............#",
+    "#.1...2...3...4.#.....1...5.....#",
+    "#...............#...............#",
+    "#...#########...#...#...#####...#",
+    "#...#...............#...........#",
+    "#.3.#.6...........1.#.2.........#",
+    "#...#...............#...........#",
+    "#...#########...#############...#",
+    "#...#...................#.......#",
+    "#.6.#.7...........2.....#.......#",
+    "#...#...................#.......#",
+    "#...#...#...#####...#...#...#...#",
+    "#.......#.......#...#...#.......#",
+    "#.......#.......#...#...#.......#",
+    "#.......#.......#...#...#.......#",
+    "#####...#...#...#...#...#####...#",
+    "#.......#...#...#.......#.......#",
+    "#.....8.#.9.#...#.......#.U...A.#",
+    "#.......#...#...#.......#.......#",
+    "#...#...#...#...#...#############",
+    "#...........#...#...........y3..#",
+    "#.2.......@.#.B.#.7.......7.y.C.#",
+    "#...........#...#...........y1..#",
+    "#################################"
+  ]
+}

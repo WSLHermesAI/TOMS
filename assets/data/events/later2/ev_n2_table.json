@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n2_table",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "三副碗筷",
+    "en": "A Table for Three"
+  },
+  "desc": {
+    "zh_TW": "她一點也沒有變老。",
+    "en": "She has not aged a day."
+  },
+  "text": {
+    "zh_TW": "她一點也沒有變老。",
+    "en": "She has not aged a day."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_table"
+    }
+  ]
+}

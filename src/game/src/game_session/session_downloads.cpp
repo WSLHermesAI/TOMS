@@ -62,12 +62,13 @@ void cGameSession::f_StartDownloads(const sSessionOptions& l_oOpts) {
     const bool l_bEmulated = m_upGame->f_EmulatedFormatsAllowed();
     const bool l_bAstc = m_pRenderer && m_pRenderer->f_SupportsTextureFormat(toms::texture_format::g_pszAstc8x8, l_bEmulated) &&
                          m_pRenderer->f_SupportsTextureFormat(toms::texture_format::g_pszAstc6x6, l_bEmulated);
-    const std::string& l_strQuality = m_upGame->f_Settings().m_strDownloadQuality;
+    m_iStreamLate = l_oOpts.m_iStreamLate;   // (the web: always late, IndexedDB comes when it comes)
+    const std::string l_strQuality = m_iStreamLate > 0 ? std::string() : m_upGame->f_Settings().m_strDownloadQuality;
     m_upDownloads->f_SetQuality(l_strQuality.empty() ? std::string(toms::download_quality::g_pszHigh) : l_strQuality, l_bAstc);
 #if defined(__EMSCRIPTEN__)
     if (m_bDlCacheReady) m_upDownloads->f_LoadCache();   // IndexedDB was read before the session started
 #else
-    m_upDownloads->f_LoadCache();
+    if (m_iStreamLate <= 0) m_upDownloads->f_LoadCache();
 #endif
     m_upGame->f_SetDownloads(m_upDownloads.get());
 }
@@ -76,8 +77,7 @@ void cGameSession::f_DownloadsCacheReady() {
     m_bDlCacheReady = true;
     if (m_upGame) {   // the saves came with it: the settings first, they say which download it is
         m_upGame->f_SettingsArrived();
-        const std::string& l_strQuality = m_upGame->f_Settings().m_strDownloadQuality;
-        if (m_upDownloads && !l_strQuality.empty()) m_upDownloads->f_SetQuality(l_strQuality, m_upDownloads->f_Astc());
+        if (m_upDownloads) m_upGame->f_UseDownloadQuality();
     }
     if (m_upDownloads && !m_upDownloads->f_Ready()) m_upDownloads->f_LoadCache();
 }

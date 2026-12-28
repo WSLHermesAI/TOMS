@@ -1345,5 +1345,15 @@
     "stats": {},
     "price": 0,
     "important": true
+  },
+  "mat_star_shard": {
+    "type": "material",
+    "sprite": "item_star_fragment.png",
+    "name": "item.mat_star_shard.name",
+    "desc": "item.mat_star_shard.desc",
+    "stats": {},
+    "price": 600,
+    "sell": 200,
+    "important": false
   }
 }

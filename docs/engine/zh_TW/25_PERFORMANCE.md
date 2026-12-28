@@ -96,6 +96,21 @@ Release，第一人稱，不限幀：1.2 → 0.45 ms 一格。**請用 Release �
 **寫入位置**（擁有者：紀錄、log 和測試資料要放在 git 不收的資料夾）：遊戲旁的 `log/toms.log` 與 `log/perf_dumps/`；`**/save/cache/`
 （天空快取）和 `perf_dumps/`（舊位置）也被忽略。
 
+## 4c. 開打時整個遊戲停住（2026-12-28）
+
+擁有者：「射箭時整個遊戲卡住」（弓，N01 樓，Debug 版）。那次執行的紀錄檔顯示，開打時有一格花了 1298 ms，在 `update.backdrop`。
+射箭過程本身沒有找到長時間停頓：拉弓、命中、射偏都在每格 20–48 ms。
+
+| 原因 | 修正 | Debug |
+|---|---|---|
+| 第一場戰鬥在遊戲的執行緒上讀取並解析 `battle.particle`（1.1 MB） | `cParticleRes::f_ReadAhead`：遊戲啟動時在另一條執行緒讀取並解析，第一次 `f_Get` 直接取用（`cResourceManager::f_ParkAhead`／`f_TakeAhead`） | 開打時最長的一格約 1300 → 184 ms |
+| 怪物攻擊時按住並拖動，軌跡逐點繪製：每格多一個 UI 元素，沒有上限（每個約 0.8 ms） | 每移動 3 像素才記一點，線最多畫 24 段（`toms::f_ThinStroke`） | 按多久就升多久 → 停在約 27 ms |
+
+剩下的 184 ms 主要是 3D 人物第一次送進 GPU（Debug 約 110 ms）。
+
+**停頓寫進 log。** 檢查器寫出一份紀錄後會安靜 30 秒，緊接著的第二次停頓就沒有記錄。現在任何超過 250 ms 的一格（`m_dFreezeMs`）都會在
+`log/toms.log` 寫一行：`freeze: 1298 ms: update.game 1279.0, ... (battle, stage N01)`。
+
 ## 5. 檔案
 
 | 內容 | 位置 |

@@ -1,0 +1,149 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "vorkath_later",
+  "start": "fire",
+  "nodes": {
+    "fire": {
+      "text": {
+        "zh_TW": "沙漠中間有一堆小小的營火。火邊有一顆南瓜，長得很醜。",
+        "en": "In the middle of the desert there is a small camp fire, and beside it a very ugly pumpkin."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「沃卡司？你怎麼在這裡？」",
+            "en": "\"Vorkath? What are you doing here?\""
+          },
+          "next": "old",
+          "requires": {
+            "not": {
+              "type": "runFlagSet",
+              "flag": "c7.vorkath_killed"
+            }
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "（火邊沒有人）",
+            "en": "(There is nobody by the fire)"
+          },
+          "next": "voice",
+          "requires": {
+            "type": "runFlagSet",
+            "flag": "c7.vorkath_killed"
+          }
+        }
+      ]
+    },
+    "old": {
+      "text": {
+        "zh_TW": "「走上來的。用腳。」沃卡司揉著膝蓋。他沒有戴王冠，戴的是一頂草帽。\n「我封了它一百年，全世界只有我知道這個鎖怎麼開。還有……我帶了南瓜。種壞了的。」",
+        "en": "\"I walked. With my feet.\" Vorkath rubs his knees. He wears no crown, only a straw hat.\n\"I kept it shut for a hundred years. Nobody else alive knows how the lock works. And... I brought a pumpkin. It did not come out well.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你在怕什麼？」",
+            "en": "\"What are you afraid of?\""
+          },
+          "next": "afraid"
+        },
+        {
+          "label": {
+            "zh_TW": "「南瓜可以吃嗎？」",
+            "en": "\"Can one eat it?\""
+          },
+          "next": "eat"
+        }
+      ]
+    },
+    "eat": {
+      "text": {
+        "zh_TW": "「不行。」他說，「我試過。」\n火光跳了一下。他看著火，笑容慢慢不見了。",
+        "en": "\"No,\" he says. \"I have tried.\"\nThe fire flickers. He looks into it, and slowly stops smiling."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你有話想說。」",
+            "en": "\"There is something you want to say.\""
+          },
+          "next": "afraid"
+        }
+      ]
+    },
+    "afraid": {
+      "text": {
+        "zh_TW": "「前面是我的回憶。你會看見一件事。」他把帽子拿在手上，轉了一圈又一圈。\n「我只請你看完，再決定要不要跟我說話。」",
+        "en": "\"My memories lie ahead. You will see something there.\" He turns the hat round and round in his hands.\n\"I only ask that you see all of it, before you decide whether to speak to me again.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……好。」",
+            "en": "\"...All right.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.camp"
+            },
+            {
+              "type": "heal",
+              "cost": 0
+            },
+            {
+              "type": "restoreMp",
+              "cost": 0
+            }
+          ]
+        }
+      ]
+    },
+    "voice": {
+      "text": {
+        "zh_TW": "火邊沒有人，只有一頂壓扁的舊王冠。你一坐下，火裡就傳來那個聲音。\n「你殺了我，孩子。我不怪你。可是這裡是用回憶蓋的，回憶是殺不掉的。」",
+        "en": "There is nobody by the fire, only a flattened old crown. When you sit down, the voice speaks out of the flames.\n\"You killed me, child. I do not blame you. But this place is built of memories, and those cannot be killed.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你想要什麼？」",
+            "en": "\"What do you want?\""
+          },
+          "next": "afraid2"
+        }
+      ]
+    },
+    "afraid2": {
+      "text": {
+        "zh_TW": "「前面有一件事，我到死都沒有說。」火光暗了一點。\n「看完吧。以後它就不是我一個人的了。」",
+        "en": "\"There is something ahead that I never told anybody, not even at the end.\" The fire burns lower.\n\"See it through. Then it will no longer be mine alone.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（閉上眼睛，休息一會兒）",
+            "en": "(Close your eyes and rest for a while)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.camp"
+            },
+            {
+              "type": "heal",
+              "cost": 0
+            },
+            {
+              "type": "restoreMp",
+              "cost": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

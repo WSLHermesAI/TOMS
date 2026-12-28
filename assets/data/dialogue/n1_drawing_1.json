@@ -1,0 +1,29 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N02: Nia's first drawing (var n1_drawings).",
+  "npcId": "nia",
+  "start": "see",
+  "nodes": {
+    "see": {
+      "text": {
+        "zh_TW": "牆角有一張蠟筆畫：一顆大星星，星星裡面有一個小小的人。\n旁邊的字歪歪扭扭：「他說他不怕黑。騙人。」",
+        "en": "In the corner is a crayon drawing: a big star, and inside it a very small person.\nBeside it, in crooked letters: \"He says he's not afraid of the dark. Liar.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（記在心裡）",
+            "en": "(Remember it)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n1_drawings",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

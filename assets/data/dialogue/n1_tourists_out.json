@@ -1,0 +1,42 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): the four tourists are out (n1_tourists = 4): Pip's thanks.",
+  "npcId": "pip_later",
+  "start": "rope",
+  "nodes": {
+    "rope": {
+      "text": {
+        "zh_TW": "樓下傳來皮普的喊聲：「四位都到齊了！——喂，出口有紀念品！」\n一個包裹綁在繩子上，搖搖晃晃地吊了上來。上面寫著：「免費」。字寫得很小。",
+        "en": "Pip shouts from below: \"All four are here! Hey, souvenirs at the exit!\"\nA parcel comes swinging up on a rope. It says \"free\", in very small letters."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（打開）",
+            "en": "(Open it)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n1.tourists_out"
+            },
+            {
+              "type": "addStat",
+              "stat": "gold",
+              "delta": 200
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_dust",
+              "count": 2
+            },
+            {
+              "type": "give",
+              "itemId": "potion_blue"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

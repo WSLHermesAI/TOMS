@@ -29,7 +29,11 @@
   },
   "_categories": [
     "elder",
-    "chapter3"
+    "chapter3",
+    "later1",
+    "later2",
+    "later3",
+    "later5"
   ],
   "mirror_shards": {
     "type": "int",
@@ -38,5 +42,45 @@
     "min": 0,
     "max": 3,
     "category": "chapter6"
+  },
+  "n1_tourists": {
+    "type": "int",
+    "default": 0,
+    "scope": "run",
+    "min": 0,
+    "max": 4,
+    "category": "later1"
+  },
+  "n1_drawings": {
+    "type": "int",
+    "default": 0,
+    "scope": "run",
+    "min": 0,
+    "max": 3,
+    "category": "later1"
+  },
+  "n2_visitors": {
+    "type": "int",
+    "default": 0,
+    "scope": "run",
+    "min": 0,
+    "max": 3,
+    "category": "later2"
+  },
+  "n3_names": {
+    "type": "int",
+    "default": 0,
+    "scope": "run",
+    "min": 0,
+    "max": 3,
+    "category": "later3"
+  },
+  "n5_gifts": {
+    "type": "int",
+    "default": 0,
+    "scope": "run",
+    "min": 0,
+    "max": 5,
+    "category": "later5"
   }
 }

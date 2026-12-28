@@ -49,5 +49,11 @@
   "vorkath_cataclysm": { "kind": "strike", "damage": 1.7, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.vorkath_cataclysm" },
   "hollow_silence": { "kind": "strike", "damage": 1.5, "chargeMs": 2800, "shape": "line", "text": "battle.intent.hollow_silence" },
   "hollow_devour": { "kind": "strike", "damage": 1.6, "chargeMs": 2600, "shape": "near", "text": "battle.intent.hollow_devour" },
-  "hollow_end": { "kind": "strike", "damage": 1.8, "chargeMs": 3000, "shape": "fan", "text": "battle.intent.hollow_end" }
+  "hollow_end": { "kind": "strike", "damage": 1.8, "chargeMs": 3000, "shape": "fan", "text": "battle.intent.hollow_end" },
+  "fire_night_wall": { "kind": "strike", "damage": 1.4, "chargeMs": 2600, "shape": "line", "text": "battle.intent.fire_night_wall" },
+  "fire_night_bell": { "kind": "strike", "damage": 1.6, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.fire_night_bell" },
+  "faceless_verdict": { "kind": "strike", "damage": 1.4, "chargeMs": 2600, "shape": "near", "text": "battle.intent.faceless_verdict" },
+  "faceless_too_late": { "kind": "strike", "damage": 1.6, "chargeMs": 2600, "shape": "line", "text": "battle.intent.faceless_too_late" },
+  "boy_last_time": { "kind": "strike", "damage": 1.4, "chargeMs": 2200, "shape": "near", "text": "battle.intent.boy_last_time" },
+  "boy_alone": { "kind": "strike", "damage": 1.6, "chargeMs": 2800, "shape": "fan", "text": "battle.intent.boy_alone" }
 }

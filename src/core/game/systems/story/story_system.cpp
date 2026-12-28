@@ -113,6 +113,14 @@ void toms::cStorySystem::f_VarChanged(const std::string& l_strVar) {
     --m_oDlg.m_iVarChangeDepth;
 }
 
+void toms::cStorySystem::f_FireFloorEntered(const std::string& l_strFloor) {
+    std::vector<std::string> l_vFire;
+    for (const auto& [l_strId, l_oD] : m_oData.m_mapEventDefs)
+        if (l_oD.m_strTrigger == toms::event_trigger::g_pszFloorEntered && l_oD.m_strTriggerFloor == l_strFloor) l_vFire.push_back(l_strId);
+    for (const std::string& l_strId : l_vFire)
+        if (!m_oRun.f_EventFinished(l_strId) && f_Holds(m_oData.m_mapEventDefs[l_strId].m_jRequires)) f_CompleteEvent(l_strId);
+}
+
 void toms::cStorySystem::f_FireMonsterDied() {
     if (m_vMonsterDied.empty() || m_oOverlays.f_ModalActive()) return;
     const std::vector<std::string> l_vFire = std::move(m_vMonsterDied);

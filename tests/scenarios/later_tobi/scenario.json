@@ -1,0 +1,51 @@
+{
+  "_comment": "N03: the slimes under Tobi's pillar are beaten: his talk, and the choice: sent home, he gives his pack (docs/gameplay/49 §5).",
+  "scene": "climb",
+  "player": {
+    "atk": 480,
+    "def": 131,
+    "maxhp": 276,
+    "hp": 276,
+    "lv": 28,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 7
+    }
+  },
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ],
+    "floor": "N03",
+    "at": [
+      13,
+      11
+    ]
+  },
+  "eventsDone": [
+    "ev_n1_festival",
+    "ev_n1_n05"
+  ],
+  "test": {
+    "frames": 900,
+    "keys": "right@20,enter@500,enter@520,enter@540,enter@560,enter@580,enter@600,enter@620,enter@640,enter@660,enter@680,enter@700,enter@720,enter@740,enter@760,enter@780",
+    "acts": "winFight@150,winFight@400"
+  },
+  "expect": {
+    "scene": "stage",
+    "flags": [
+      "n1.tobi_saved",
+      "n1.tobi_home"
+    ],
+    "inventoryHas": [
+      "potion_red",
+      "potion_mp"
+    ]
+  }
+}

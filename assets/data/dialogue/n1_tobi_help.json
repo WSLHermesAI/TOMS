@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N03: Tobi up his pillar, slimes below.",
+  "npcId": "tobi_later",
+  "start": "help",
+  "nodes": {
+    "help": {
+      "text": {
+        "zh_TW": "一個年輕衛兵抱著柱子，離地三尺。柱子下面，史萊姆仰著頭看他。\n「我、我沒有怕！我在偵查！這叫高處偵查！」",
+        "en": "A young guard hugs a pillar, three feet off the ground. Below, slimes look up at him.\n\"I-I'm not scared! I'm scouting! It's called scouting from a height!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……小托？」",
+            "en": "\"...Tobi?\""
+          },
+          "next": "me"
+        }
+      ]
+    },
+    "me": {
+      "text": {
+        "zh_TW": "「里歐！？真的是你！」他差點掉下來。\n「那個，如果你剛好有空的話——牠們一直看我。」",
+        "en": "\"Leo!? It's really you!\" He nearly falls.\n\"Um, if you happen to have a minute... they keep looking at me.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「抓緊。」",
+            "en": "\"Hold on tight.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

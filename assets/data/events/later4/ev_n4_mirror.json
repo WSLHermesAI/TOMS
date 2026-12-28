@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n4_mirror",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "最後一面鏡子",
+    "en": "The Last Mirror"
+  },
+  "desc": {
+    "zh_TW": "鏡子裡的人，比你矮一個頭。",
+    "en": "The one in the mirror is a head shorter than you."
+  },
+  "text": {
+    "zh_TW": "鏡子裡的人，比你矮一個頭。",
+    "en": "The one in the mirror is a head shorter than you."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_mirror"
+    }
+  ]
+}

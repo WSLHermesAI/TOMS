@@ -57,11 +57,13 @@ int main() {
             if (l_uSeed <= 4) CHECK(*l_oAgain.f_Stage(l_strId) == l_jS, l_strWho + ": the same seed, another floor");
             CHECK(l_jS["id"] == l_strId && l_jS["dungeon"] == l_iN, l_strWho + ": its id");                                                       // name-ok
             CHECK(l_jS["connect"]["up"] == toms::cDungeonRun::f_Id(l_iN + 1), l_strWho + ": the way up");                                          // name-ok
+            const std::string l_strLook = l_oRun.f_Floor(l_strId)->m_strLook;   // its own theme
+            CHECK(!l_strLook.empty() && l_jS["theme"] == l_strLook, l_strWho + ": its theme");                // name-ok
             int l_iX = 0, l_iY = 0, l_iUpX = 0, l_iUpY = 0;
             CHECK(f_At(l_jS, "stairs_up", l_iUpX, l_iUpY), l_strWho + ": stairs up");                                                             // name-ok
             CHECK(f_At(l_jS, "stairs_down", l_iX, l_iY) == (l_iN > l_iFrom), l_strWho + ": stairs down on every floor but the climb's first");     // name-ok
             const std::string l_strBoss = l_oRun.f_Floor(l_strId)->m_strBoss;
-            CHECK(l_strBoss.empty() == (l_iN % 5 != 0), l_strWho + ": a boss on every fifth floor");
+            CHECK(!l_strBoss.empty() && l_jS["boss"] == l_strBoss && l_jS["bossNumbers"]["hp"].get<int>() > 0, l_strWho + ": a boss with its own numbers on every floor");   // name-ok
             if (l_strBoss.empty()) continue;
             CHECK(f_At(l_jS, "monster:" + l_strBoss, l_iX, l_iY), l_strWho + ": the boss");                                                       // name-ok
             CHECK(std::abs(l_iX - l_iUpX) <= 2 && std::abs(l_iY - l_iUpY) <= 2, l_strWho + ": the boss is not before the way up");
@@ -80,7 +82,7 @@ int main() {
             l_iBosses++;
         }
     }
-    CHECK(l_iBosses == 60, "a boss on floors 5 and 10");
+    CHECK(l_iBosses == 300, "a boss on every floor");   // (20 climbs of 10 floors, 20 of 5)
 
     // a climb kept through a save: the same floors, the tile, the climb's numbers
     l_oRun.f_Begin(1, 77);

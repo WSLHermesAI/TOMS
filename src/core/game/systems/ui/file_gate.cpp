@@ -28,6 +28,8 @@
 #include "stage.h"
 #include "text_keys.h"
 #include "title_screen.h"
+#include "tower_names.h"
+#include "tower_run.h"
 #include "travel_state.h"
 #include "ui_names.h"
 #include "ui_state.h"
@@ -85,12 +87,24 @@ int toms::cFileGate::f_DownloadQualityIndex() const {   // the one in use
     return m_oSettings.m_strDownloadQuality == toms::download_quality::g_pszFull ? 0 : m_oSettings.m_strDownloadQuality == toms::download_quality::g_pszSmall ? 2 : 1;
 }
 
-std::string toms::cFileGate::f_DownloadLabel(const std::string& l_strName, int l_iIdx, bool l_bWithHere) const {
-    if (f_SettingsDownloadRowCount() == 0 || l_iIdx < 0 || l_iIdx >= (int)f_DownloadQualities().size()) return l_strName;
-    const toms::dl::cDownloads::sSize l_oS = m_pDownloads->f_SizeOf(f_DownloadQualities()[(size_t)l_iIdx]);
-    const char* l_pszKey = l_oS.m_u64Here && l_bWithHere ? toms::SETTINGS_TEXT::g_pszDownloadSizeHere : toms::SETTINGS_TEXT::g_pszDownloadSize;
-    return f_TrParam(f_TrParam(f_TrParam(m_oLocale.f_Tr(l_pszKey), toms::field::g_pszName, l_strName),
-                               toms::field::g_pszSize, f_Size(l_oS.m_u64Bytes)), toms::field::g_pszDone, f_Size(l_oS.m_u64Here));
+void toms::cFileGate::f_UseQuality(const std::string& l_strQuality) {
+    if (!m_pDownloads || l_strQuality.empty()) return;
+    m_pDownloads->f_SetQuality(l_strQuality, m_pDownloads->f_Astc());   // drops what was asked for in the quality before
+    for (toms::sFileGate* l_pGate : {&m_oGate, &m_oTownGate}) {
+        if (!l_pGate->m_bOn) continue;
+        l_pGate->m_vFiles = m_pDownloads->f_Need(l_pGate->m_vParts);    // whoever waits, waits for this quality's copies
+        m_pDownloads->f_Request(m_pDownloads->f_Missing(l_pGate->m_vFiles));
+    }
+    m_strWeaponAsked.clear();   // asked for again, too
+    m_oTravel.m_strPrefetchedFor.clear();
+}
+
+void toms::cFileGate::f_AskAgain(const toms::sFileGate& l_oWaiting) {
+    if (!m_pDownloads->f_Ready() || m_pDownloads->f_Busy() || m_pDownloads->f_Progress().m_bFailed) return;
+    const std::vector<std::string> l_vMissing = m_pDownloads->f_Missing(l_oWaiting.m_vFiles);
+    if (l_vMissing.empty()) return;
+    std::fprintf(stderr, "[download] %zu files waited for and not on their way: asked for again\n", l_vMissing.size());
+    m_pDownloads->f_Request(l_vMissing);
 }
 
 void toms::cFileGate::f_ApplyDownloadQuality(int l_iIdx) {
@@ -100,11 +114,7 @@ void toms::cFileGate::f_ApplyDownloadQuality(int l_iIdx) {
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
     if (l_bFirst) {   // nothing was downloaded yet: from here on in this quality
-        if (m_pDownloads) {
-            m_pDownloads->f_SetQuality(m_oSettings.m_strDownloadQuality, m_pDownloads->f_Astc());
-            m_oGate.m_vFiles = m_pDownloads->f_Need(m_oGate.m_vParts);   // the floor behind the title waits for these copies
-            if (m_oGate.m_bOn) m_pDownloads->f_Request(m_pDownloads->f_Missing(m_oGate.m_vFiles));
-        }
+        f_UseQuality(m_oSettings.m_strDownloadQuality);   // the floor behind the title waits for these copies
         return;
     }
     m_oBus.f_Publish(sFlushSaveAsked{});   // the run as it is now, before the game starts again
@@ -130,7 +140,8 @@ void toms::cFileGate::f_GateTown() {
     if (f_TownHere()) return;
     m_oTownGate = sFileGate{};
     m_oTownGate.m_bOn = true;
-    m_oTownGate.m_vFiles = m_pDownloads->f_Need({toms::download_part::g_pszTown});
+    m_oTownGate.m_vParts = {toms::download_part::g_pszTown};
+    m_oTownGate.m_vFiles = m_pDownloads->f_Need(m_oTownGate.m_vParts);
     const std::vector<std::string> l_vMissing = m_pDownloads->f_Missing(m_oTownGate.m_vFiles);
     m_pDownloads->f_Request(l_vMissing);
     std::fprintf(stderr, "[download] the town: %zu of its %zu files to download\n", l_vMissing.size(), m_oTownGate.m_vFiles.size());
@@ -138,7 +149,7 @@ void toms::cFileGate::f_GateTown() {
 
 bool toms::cFileGate::f_UpdateTownGate() {
     if (!f_TownGateShown()) { m_oTownGate.m_bOn = false; return false; }
-    if (!m_pDownloads->f_Missing(m_oTownGate.m_vFiles).empty()) return true;
+    if (!m_pDownloads->f_Missing(m_oTownGate.m_vFiles).empty()) { f_AskAgain(m_oTownGate); return true; }
     m_oTownGate = sFileGate{};
     return false;
 }
@@ -147,6 +158,8 @@ std::vector<std::string> toms::cFileGate::f_FloorParts(const sStage& l_oSt) cons
     std::vector<std::string> l_vParts = {toms::download_part::g_pszWalk, toms::download_part::g_pszFight,
                                          std::string(toms::download_part::g_pszLook) + m_oArt.f_LookOf(l_oSt)};
     l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oGear.f_WeaponKey());
+    const toms::sTowerStory* l_pStory = nullptr;   // a story with its own figure of him (docs/gameplay/49)
+    if (toms::f_ChapterOfFloor(m_oData.m_oTowerRules, l_oSt.m_strId, &l_pStory) && l_pStory) l_vParts.push_back(toms::download_part::g_pszStory + l_pStory->m_strId);
     static const std::string l_strMonster = "monster:";   // name-ok: the map's kind prefix, as the stage loader reads it
     for (const auto& l_oE : l_oSt.m_vEntities)   // its monsters: their battle clips come before the floor shows (Q150)
         if (!l_oE.m_bConsumed && l_oE.m_strKind.rfind(l_strMonster, 0) == 0)
@@ -204,6 +217,7 @@ bool toms::cFileGate::f_UpdateFileGate(int l_iDtMs) {
         f_AfterFilesArrived(true);
         return false;
     }
+    if (!l_bHere) f_AskAgain(m_oGate);   // never a wait for files that nobody fetches
     return l_bShown;
 }
 
@@ -254,7 +268,7 @@ void toms::cFileGate::f_BuildDownloadUi(toms::sUiOverlay& l_oO) const {
     l_oO.m_bLoad = true;
     const toms::dl::sProgress l_oP = m_pDownloads->f_Progress();
     const std::vector<std::string> l_vMissing = m_pDownloads->f_Missing(f_Waiting().m_vFiles);
-    if (l_vMissing.empty() || l_oP.m_iFiles == 0) {   // only checking: "讀取資料中…請稍候" (a battle: "準備戰鬥…")
+    if (!m_pDownloads->f_Ready() || l_vMissing.empty() || l_oP.m_iFiles == 0) {   // only checking: "讀取資料中…請稍候" (a battle: "準備戰鬥…")
         l_oO.m_strLoadTitle = l_oL.f_Tr(f_Waiting().m_bBattle ? toms::DOWNLOAD_TEXT::g_pszBattle : toms::DOWNLOAD_TEXT::g_pszChecking);
         return;
     }

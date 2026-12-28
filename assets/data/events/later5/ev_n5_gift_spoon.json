@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_gift_spoon",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "米菈的湯匙",
+    "en": "Mira's Spoon"
+  },
+  "desc": {
+    "zh_TW": "掛在黑板上十年的那一支。",
+    "en": "It has hung over the blackboard for ten years."
+  },
+  "text": {
+    "zh_TW": "掛在黑板上十年的那一支。",
+    "en": "It has hung over the blackboard for ten years."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_gift_spoon"
+    }
+  ]
+}

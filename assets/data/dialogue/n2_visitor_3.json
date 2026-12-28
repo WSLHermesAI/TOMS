@@ -1,0 +1,81 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "weaver",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一個織布女站在一間屋子的窗外，一動也不動。\n屋子裡，有一個老人在哼歌。「那是我爸爸。」她小聲說，「他十二年前過世了。」",
+        "en": "A weaver stands outside a window and does not move.\nInside, an old man is humming. \"That is my father,\" she whispers. \"He died twelve years ago.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「妳進去過了嗎？」",
+            "en": "\"Have you gone in?\""
+          },
+          "next": "in"
+        }
+      ]
+    },
+    "in": {
+      "text": {
+        "zh_TW": "「他不認得我。」她搖搖頭，「他每天晚上都在哼同一段，哼到一半就停。他以前……總是等我接下一句。」",
+        "en": "\"He does not know me.\" She shakes her head. \"Every evening he hums the same tune and stops halfway. He used to... wait for me to sing the next line.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「那就接下去。」",
+            "en": "\"Then sing it.\""
+          },
+          "next": "sing"
+        },
+        {
+          "label": {
+            "zh_TW": "（什麼也不說，陪她站一會兒）",
+            "en": "(Say nothing. Stand with her for a while)"
+          },
+          "next": "sing"
+        }
+      ]
+    },
+    "sing": {
+      "text": {
+        "zh_TW": "過了很久，她輕輕地把下一句唱了出來。\n屋子裡的歌聲停了一下，然後老人笑了，接著唱完了整首。這是它第一次唱到最後。",
+        "en": "After a long time she softly sings the next line.\nThe humming stops for a moment. Then the old man laughs, and goes on to the very end. It is the first time the song has had one."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……」",
+            "en": "\"...\""
+          },
+          "next": "bye"
+        }
+      ]
+    },
+    "bye": {
+      "text": {
+        "zh_TW": "她擦擦眼睛，對著窗戶鞠了一個躬。\n「好了。這首歌，我可以帶回去了。」",
+        "en": "She wipes her eyes and bows to the window.\n\"There. Now I can take the song home.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「路上小心。」",
+            "en": "\"Go safely.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n2_visitors",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

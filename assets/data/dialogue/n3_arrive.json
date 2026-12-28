@@ -1,0 +1,52 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "cold",
+  "nodes": {
+    "cold": {
+      "text": {
+        "zh_TW": "一座結了冰的圖書館。書架一直高到看不見的地方，每一本書的書背上，都只有一個名字。\n沒有書名，只有人名。",
+        "en": "A library under ice. The shelves go up out of sight, and on the back of every book there is a name.\nNot a title. A name."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（抽出一本）",
+            "en": "(Take one down)"
+          },
+          "next": "book"
+        }
+      ]
+    },
+    "book": {
+      "text": {
+        "zh_TW": "「安珂，六歲。在市場走丟。等到第三天傍晚。」下面全是空白。\n整本書，只寫到「等」為止。",
+        "en": "\"Anke, six years old. Lost at the market. Waited until the evening of the third day.\" The rest is blank.\nThe whole book goes only as far as the waiting."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……這些全都是？」",
+            "en": "\"...All of these?\""
+          },
+          "next": "all"
+        }
+      ]
+    },
+    "all": {
+      "text": {
+        "zh_TW": "全部都是。這裡是所有沒有人來接的孩子的名字。\n最近的那一格書架上，灰塵被小小的手指擦掉了。妮雅來過。",
+        "en": "All of them. These are the names of every child nobody came for.\nOn the nearest shelf small fingers have wiped away the dust. Nia has been here."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（把書放回去，放得很輕）",
+            "en": "(Put the book back, very gently)"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

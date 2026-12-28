@@ -38,6 +38,7 @@ struct sEventDef {
     nlohmann::json m_jActions;               // null = none: story actions (story_actions.h), run once
     std::string m_strTrigger = event_trigger::g_pszStep;         // "step" / "talk" / "chain" / "varChanged" (06 section 1)
     std::string m_strTriggerVar;               // "varChanged": the variable
+    std::string m_strTriggerFloor;             // "floorEntered": the floor
     bool m_bOnce = true;                     // false: repeatable, until maxTimes (0 = no limit); next wakes once
     int m_iMaxTimes = 0;
     std::string m_strTextKey;                  // "text"

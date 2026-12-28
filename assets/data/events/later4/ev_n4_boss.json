@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_n4_boss",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "原諒，或者不",
+    "en": "To Forgive, or Not"
+  },
+  "desc": {
+    "zh_TW": "年輕的王跪在自己的門前。",
+    "en": "The young king kneels before his own door."
+  },
+  "text": {
+    "zh_TW": "年輕的王跪在自己的門前。",
+    "en": "The young king kneels before his own door."
+  },
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_boss"
+    }
+  ]
+}

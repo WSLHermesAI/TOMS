@@ -1,0 +1,16 @@
+{
+  "_comment": "The boy struck down with the god: Ashes (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [],
+  "dialogue": {
+    "id": "n5_door"
+  },
+  "test": {
+    "frames": 100,
+    "keys": "enter@10,down@25,down@35,enter@45,enter@65"
+  },
+  "expect": {
+    "scene": "ending",
+    "ending": "e_l_ashes"
+  }
+}

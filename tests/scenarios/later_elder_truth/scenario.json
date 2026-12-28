@@ -1,0 +1,24 @@
+{
+  "_comment": "The elder is told the truth (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [],
+  "dialogue": {
+    "id": "n2_elder_last"
+  },
+  "test": {
+    "frames": 110,
+    "keys": "enter@10,enter@30,enter@50,enter@70"
+  },
+  "expect": {
+    "scene": "stage",
+    "flags": [
+      "n2.elder_truth"
+    ],
+    "notFlags": [
+      "n2.elder_evening"
+    ],
+    "inventoryHas": [
+      "mat_star_shard"
+    ]
+  }
+}

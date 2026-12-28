@@ -1,6 +1,8 @@
 // battle_system_foes.cpp -- game_combat_foes.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
 
+#include "actor_cast.h"
+
 #include "Audio.h"
 #include "battle_cells.h"
 #include "battle_party.h"
@@ -15,7 +17,8 @@
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "floor_rules.h"
 #include "game_helpers.h"
-#include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
+#include "game_names.h"
+#include "tower_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_settings.h"
 #include "localization.h"
 #include "magic_book.h"
@@ -564,6 +567,10 @@ void toms::cBattleSystem::f_StartFoePower(int l_iFoe, bool l_bIntro) {
     const int l_iPower = std::max(0, l_jS.value(toms::field::g_pszPowerMs, 3500));
     // the fight's first: the cells' intro (everything waits) is the start of it
     l_oF.m_iPowerMs = l_bIntro ? std::max(0, l_iPower - m_oCellRules.m_iIntroMs) : l_iPower;
+    if (const int l_iEarly = m_oFriend.f_SeeAttack(); l_iEarly > 0) {   // seen before it comes: more time to answer it (docs/gameplay/49 §6.4)
+        l_oF.m_iPowerMs += l_iEarly;
+        f_BattleEvent(toms::battle_event::g_pszFriendSees, l_iFoe, -1, l_iEarly);
+    }
     l_oF.m_bPowered = true;
     l_oF.m_iChargeFxMs = 0;
     f_BattleEvent(toms::battle_event::g_pszPower, l_iFoe, -1, l_iPower);

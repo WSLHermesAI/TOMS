@@ -16,7 +16,7 @@ The owner, away from the computer: "please do as much as you possible then I wil
 | Step | State | What is in the game |
 |---|---|---|
 | **0** A hit is one moment | **Built** | Hero (§6.1). Now also the monsters' blows on the hero, and sparks by material |
-| **1, 3** Places | **Built: 9 new, 10 with the ruins** | Village, forest, crypt, cave, crystal, shadow, lava, desert, ice. Chosen by the floor's look; lava, desert and ice were made at once |
+| **1, 3** Places | **Built: 11 new, 12 with the ruins** | Village, forest, crypt, cave, crystal, shadow, lava, desert, ice. Chosen by the floor's look; lava, desert and ice were made at once |
 | **2** Glow, colour, haze | **Partly** | Glow in all ten places (2026-12-26, §3.1). Not built: haze, a colour mood for each place, the close-up blur |
 | **4** Metal and glow maps | **Built** | 25 bosses, the hero, the special monsters |
 | **5** Music and sound | **Built** | 12 new tracks, 61 new sounds |
@@ -132,6 +132,8 @@ everything, the town first and then the battles (its step V6). Here is what the 
 | **Crystal sanctum** (`crystal`) | F26–F30 | Tall crystals that shine by themselves | Slow light pulses |
 | **Shadow throne** (`shadow`) | F31–F35 | Black stone, purple fire, a torn sky | Floating stones |
 | **Lava, desert, ice** (`lava`, `sand`, `ice`) | F36–F55 | Made last, after the story's floors | Lava flow, blowing sand, snow |
+| **Beach** (`ocean`) | The Dungeon Tower's floor 2 (2026-12-28) | Palms, corals, a boat on the sand, rocks in a blue sea | Glints on the water, spray |
+| **Terrace in the clouds** (`sky`) | The Dungeon Tower's floor 5 (2026-12-28) | Marble floor, a gate, pillars, flags, floating isles | Wisps of cloud, golden motes |
 
 - **Not only a picture:** each has its own ground, props, light, haze, sky (or a ceiling), background sound and music.
 - **A boss's version costs almost nothing:** the same place with other light (red moon, storm) and one large object behind the boss.

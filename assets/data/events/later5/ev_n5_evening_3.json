@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_evening_3",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "第十年的晚上",
+    "en": "An Evening of the Tenth Year"
+  },
+  "desc": {
+    "zh_TW": "包袱不見了。",
+    "en": "The bundle is gone."
+  },
+  "text": {
+    "zh_TW": "包袱不見了。",
+    "en": "The bundle is gone."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_evening_3"
+    }
+  ]
+}

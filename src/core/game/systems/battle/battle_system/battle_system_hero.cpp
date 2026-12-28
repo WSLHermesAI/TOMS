@@ -116,7 +116,7 @@ void toms::cBattleSystem::f_ResolveAttackTap() {
         m_oCs.m_fNextAttackCritDamageMult = 1.0f;
     }
 
-    l_iDmg = f_MetalCap(m_oCs.m_iTarget, l_iDmg, l_oRoll.m_bCrit);
+    l_iDmg = f_MetalCap(m_oCs.m_iTarget, f_MemoryHit(m_oCs.m_iTarget, l_iDmg), l_oRoll.m_bCrit);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, m_oCs.m_iTarget, l_iDmg);
     toms::sHeroBlow l_oBlow;
     l_oBlow.m_iFoe = m_oCs.m_iTarget;
@@ -262,6 +262,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
                                           (l_pRes && !l_pRes->m_strName.empty() ? " " + l_pRes->m_strName : std::string()));
     const int l_iDealt = m_oCs.m_iPlayDealt;   // the play's answers already hit (16 §3): this is the rest of the attack
     m_oCs.m_iPlayDealt = 0;
+    l_iDmg = f_MemoryHit(l_iT, l_iDmg);
     if (l_iDealt > 0) l_iDmg = std::max(0, l_iDmg - l_iDealt);
     l_iDmg = f_MetalCap(l_iT, l_iDmg, l_oRoll.m_bCrit);   // a metal body: 0 or 1 unless critical
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg);

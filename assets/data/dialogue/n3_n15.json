@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "who",
+  "nodes": {
+    "who": {
+      "text": {
+        "zh_TW": "閱覽室的盡頭站著一個人，穿著隊長的盔甲，戴著灰色的面具。\n面具下面沒有眼睛，只有風。",
+        "en": "Somebody stands at the end of the reading room, in a captain's armour and a grey mask.\nThere are no eyes behind the mask. Only wind."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「布蘭……？」",
+            "en": "\"Bran...?\""
+          },
+          "next": "not"
+        }
+      ]
+    },
+    "not": {
+      "text": {
+        "zh_TW": "不是他。\n這是他本來會變成的樣子：如果從來沒有一個人，在他晚到的時候，還為他留一盞燈。",
+        "en": "It is not him.\nIt is what he would have become, if nobody had ever left a lamp burning for him when he was late."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（握緊武器）",
+            "en": "(Take hold of your weapon)"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

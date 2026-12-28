@@ -160,6 +160,7 @@ bool f_AppInit(sApp& l_oApp) {
     l_oOpts.m_strStreamTest = l_oArgs.m_strStreamTest;
     l_oOpts.m_dStreamMbPerSec = l_oArgs.m_dStreamMbPerSec;
     l_oOpts.m_bStreamAstc = l_oArgs.m_bStreamAstc;
+    l_oOpts.m_iStreamLate = l_oArgs.m_iStreamLate;
     l_oOpts.m_bNoDraw = (l_oArgs.m_bSim && !l_oArgs.m_bSimDraw) || l_oArgs.m_bReplayCheck;   // an offscreen auto-play run: updates only (docs/gameplay/34 §4)
 #ifdef __EMSCRIPTEN__
     // the web's title is the sea only (the owner, 2026-11-30, Q151b): the city model is not in the web package

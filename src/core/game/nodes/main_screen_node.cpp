@@ -7,6 +7,7 @@
 #include "ui_names.h"     // toms::ui: the main screen's events
 #include "res_keys.h"     // toms::key: its sounds
 #include "time_text.h"    // toms::f_MinSec
+#include "monster_level.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -133,6 +134,11 @@ sUiTowerRow cMainScreenNode::f_ChapterRow(const sTowerChapter& l_oC, int l_iN, c
     } else l_strWhy = l_oF.m_fnTr(TOWER_TEXT::g_pszNext);
     if (l_oC.m_iFromFloor == 1 && l_oF.m_iDungeonBest > 0)   // the dungeon tower's record, on its first row
         l_strWhy += "  ·  " + f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszRecord), field::g_pszN, std::to_string(l_oF.m_iDungeonBest));
+    if (l_oC.m_iLevel > 0) {   // a chapter with a level: the one it is made for, and its monsters' for this hero (docs/gameplay/49 §6.2)
+        l_strWhy += "  ·  " + f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszRecommended), field::g_pszN, std::to_string(l_oC.m_iLevel));
+        const int l_iFoes = f_MonsterLevel(l_oC.m_iLevel, l_oF.m_iLv, l_oF.m_pRules->m_fMonsterFollow, l_oF.m_iMaxLv);
+        if (l_iFoes > l_oC.m_iLevel) l_strWhy += "  ·  " + f_Param(l_oF.m_fnTr(TOWER_TEXT::g_pszMonstersLevel), field::g_pszN, std::to_string(l_iFoes));
+    }
     l_oR.m_strSub = l_strFloors + (l_strFloors.empty() ? "" : "  ·  ") + l_strWhy;
     return l_oR;
 }

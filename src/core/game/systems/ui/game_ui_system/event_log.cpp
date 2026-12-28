@@ -250,6 +250,7 @@ void toms::cGameUi::f_LoadEventDefs() {
         if (l_jE.contains(toms::field::g_pszActions) && l_jE[toms::field::g_pszActions].is_array()) l_oD.m_jActions = l_jE[toms::field::g_pszActions];
         if (l_jE.contains(toms::field::g_pszTrigger) && l_jE[toms::field::g_pszTrigger].is_object()) {
             l_oD.m_strTrigger = l_jE[toms::field::g_pszTrigger].value(toms::field::g_pszOn, std::string(toms::event_trigger::g_pszStep));
+            l_oD.m_strTriggerFloor = l_jE[toms::field::g_pszTrigger].value(toms::field::g_pszFloor, std::string());
             l_oD.m_strTriggerVar = l_jE[toms::field::g_pszTrigger].value(toms::field::g_pszVar, std::string());
         }
         l_oD.m_bOnce = l_jE.value(toms::field::g_pszOnce, true);

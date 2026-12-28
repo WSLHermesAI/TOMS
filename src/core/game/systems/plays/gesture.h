@@ -57,6 +57,11 @@ private:
 // each corner in order (a closed shape: from any corner, either way round). tolerance: as a share of the box.
 bool f_MatchStroke(const std::vector<glm::vec2>& l_vStroke, const std::string& l_strShape, float l_fTolerance = 0.2f);
 
+// The same stroke in at most l_nMost pieces, its first and last points kept: for drawing it. Every piece is an element of the
+// UI, laid out every frame, so a long stroke drawn point by point slowed the whole game (the owner, 2026-12-28).
+inline constexpr size_t g_nStrokePieces = 24;
+std::vector<glm::vec2> f_ThinStroke(const std::vector<glm::vec2>& l_vStroke, size_t l_nMost = g_nStrokePieces);
+
 // The swipe tiers (docs/gameplay/17 §4.2): 1 a way, 2 "v", 3 "m", 4 "square"; 0: not a gesture.
 int f_GestureTier(const std::string& l_strCue);
 // A stroke against a gesture, by its straight parts and the turns between them, so any place, size and direction

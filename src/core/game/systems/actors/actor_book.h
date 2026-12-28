@@ -4,7 +4,7 @@
 //
 // actors3d.json:
 //   "hero":     { "<weapon id>": { "battle": "<actor>", "walk": "<actor>" } }   the player with that weapon worn; none: 2D
-//   "monsters": { "<monster id>": "<actor>" }
+//   "monsters": { "<monster id>": "<actor>" }        or { "<weapon id>": "<actor>" }: one that fights with the hero's weapon (the Boy, docs/gameplay/49)
 //   "actors":   { "<actor>": {
 //       "base": "<actor>"           every field it does not have itself is that one's
 //       "model", "clips"            .glb under assets/media: the model 1 unit tall, its feet at the origin, facing +Z
@@ -94,8 +94,8 @@ public:
     const sActorDef* f_Find(const std::string& l_strActor) const;
     std::vector<std::string> f_Names() const;
     // The actor of the player with this weapon ("": bare hands), and of this monster; empty: none, nobody is drawn
-    std::string f_Hero(const std::string& l_strWeapon, bool l_bWalk) const;
-    std::string f_Monster(const std::string& l_strMonster) const;
+    std::string f_Hero(const std::string& l_strWeapon, bool l_bWalk, const std::string& l_strStory = std::string()) const;   // (a story with a figure of its own: "heroOfStory")
+    std::string f_Monster(const std::string& l_strMonster, const std::string& l_strHeroWeapon = std::string()) const;
     // An actor changed (the actor editor): only what differs from its "base" is written.
     void f_Set(const sActorDef& l_oDef);
 

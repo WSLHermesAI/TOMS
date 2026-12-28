@@ -26,8 +26,7 @@ public:
     static int f_RowCount();          // one a level (toms::gfx::eLevel)
     int f_Current() const;            // the level in use, or toms::gfx::g_iLevelCustom
     std::string f_Name(int l_iLevel) const;
-    std::string f_Label(int l_iLevel, bool l_bWithHere = true) const;   // where the game downloads: with its size
-    std::string f_RowText(int l_iLevel) const;                          // "[x] High (61.0 MB)"
+    std::string f_RowText(int l_iLevel) const;   // "[x] High": no sizes (the owner, 2026-12-28): the download box says what comes now
     std::string f_Section() const;    // the rows' heading; it says so when the level is custom
     bool f_NeedsRestart(int l_iLevel) const;   // other files are downloaded for it: the game starts again
     void f_Apply(int l_iLevel);       // sets, saves; with other files the game relaunches

@@ -1,0 +1,47 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "three",
+  "nodes": {
+    "three": {
+      "text": {
+        "zh_TW": "第三年。牆上有一排刻痕，量身高用的。\n十幾道刻痕，全部都在同一個高度。",
+        "en": "The third year. There is a row of notches in the wall, to see how much he has grown.\nA dozen notches, and all of them at the same height."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（用手量量自己的高度）",
+            "en": "(Measure your own height with your hand)"
+          },
+          "next": "you"
+        }
+      ]
+    },
+    "you": {
+      "text": {
+        "zh_TW": "最上面，比那排刻痕高出很多很多的地方，還有一道新的。旁邊寫著：\n「他現在應該這麼高了。」只差了一根手指。",
+        "en": "Far above that row there is one more, a new one. Beside it he has written:\n\"He must be this tall by now.\" He is wrong by the width of a finger."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（在旁邊刻上正確的高度）",
+            "en": "(Cut a notch at the right height)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n5.evening_2"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

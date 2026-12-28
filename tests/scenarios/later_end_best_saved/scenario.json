@@ -1,0 +1,27 @@
+{
+  "_comment": "Three gifts are enough for the best ending when the first story saved everybody (the children home, mercy 4) (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [
+    "n3.nia_climbs",
+    "n2.elder_truth",
+    "home.children",
+    "n5.held"
+  ],
+  "vars": {
+    "n5_gifts": 3
+  },
+  "dialogue": {
+    "id": "n5_held"
+  },
+  "test": {
+    "frames": 130,
+    "keys": "enter@10,enter@30,enter@50,enter@70,enter@90"
+  },
+  "expect": {
+    "scene": "ending",
+    "ending": "e_l_best"
+  },
+  "counters": {
+    "mercy": 4
+  }
+}

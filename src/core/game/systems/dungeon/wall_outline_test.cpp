@@ -1,6 +1,6 @@
 // wall_outline_test.cpp -- wall_outline.h: the smooth walls of small hand-made floors and of 60 mazes of each shape: no
 // wall near an open tile's middle, none across a step the hero can take, every wall closed, the tops covering exactly
-// the walls. Exits 0 on success.
+// the walls, the grounds all the rest. Exits 0 on success.
 #include "maze_maker.h"
 #include "wall_outline.h"
 
@@ -67,6 +67,9 @@ float f_CheckFloor(const std::vector<std::string>& l_vRows, const std::string& l
     float l_fTops = 0.0f;
     for (const auto& l_arrT : l_oOut.m_vTops) l_fTops += 0.5f * std::fabs(f_Cross(l_arrT[1] - l_arrT[0], l_arrT[2] - l_arrT[0]));
     const float l_fAll = (float)(l_vRows[0].size() + 1) * (float)(l_vRows.size() + 1);   // from the outer tiles' middles
+    float l_fGrounds = 0.0f;
+    for (const auto& l_arrT : l_oOut.m_vGrounds) l_fGrounds += 0.5f * std::fabs(f_Cross(l_arrT[1] - l_arrT[0], l_arrT[2] - l_arrT[0]));
+    CHECK(std::fabs(l_fGrounds - std::fabs(l_fInside)) < l_fAll * 0.001f + 0.05f, l_strWho + ": the ground's triangles " + std::to_string(l_fGrounds) + ", not the open ground's " + std::to_string(l_fInside));
     CHECK(l_iGaps == 0, l_strWho + ": " + std::to_string(l_iGaps) + " gaps in the walls");
     CHECK(l_iAcross == 0, l_strWho + ": " + std::to_string(l_iAcross) + " steps go through a wall");
     CHECK(l_iWrongSide == 0, l_strWho + ": " + std::to_string(l_iWrongSide) + " faces look into the wall");

@@ -76,7 +76,7 @@ struct toms::cTouchPlayUi::sPen {
     }
     void f_Swipe(float l_fThick) {
         if (!m_oP.f_Swiping()) return;
-        const auto& l_vStroke = m_oP.f_Stroke();
+        const std::vector<glm::vec2> l_vStroke = toms::f_ThinStroke(m_oP.f_Stroke());
         for (size_t l_nI = 1; l_nI < l_vStroke.size(); l_nI++) f_Line(toms::ui::g_pszSwipe, l_vStroke[l_nI - 1], l_vStroke[l_nI], l_fThick);
     }
 };

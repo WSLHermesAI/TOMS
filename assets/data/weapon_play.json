@@ -7,7 +7,7 @@
     "missWaitMs: after a miss, how long before the next tap counts (the sword puts itself back).",
     "Keys: an items.json weapon id, \"unarmed\" (no weapon worn), or \"default\" (any weapon without its own entry).",
     "Battle v3's point play (docs/gameplay/07 §4, §5.1; phase 1, the owner 2026-10-22): levels: per weapon level, the points on the",
-    "combo track and the attribute bonuses it gives (data/stats.json ids). levelExp: the weapon EXP from Lv 1 to 2 (first), each next level that many times the last (scale); monsters give it (enemies.json weaponExp); the level stops at the last levels entry (docs/gameplay/17 §19).",
+    "combo track and the attribute bonuses it gives (data/stats.json ids). levelExp: the weapon EXP from Lv 1 to 2 (first), each next level that many times the last (scale), the last levels their own needs (more: 11 to 15, docs/gameplay/49 §6.3); monsters give it (enemies.json weaponExp); the level stops at the last levels entry (docs/gameplay/17 §19).",
     "turnBack: the marker turns back at the ends; false: one sweep.",
     "sweepMs: one sweep with no charge; maxSweeps: turning back, the combo ends after this many. chargeMs: waiting this long",
     "fills the charge; chargeSpeedUp / chargeDamage: a full charge makes the marker and the damage this much more (1 = x2).",
@@ -117,11 +117,16 @@
           "str": 30,
           "agi": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"str": 32, "agi": 27}},
+      {"lv": 12, "points": 5, "stats": {"str": 34, "agi": 29}},
+      {"lv": 13, "points": 5, "stats": {"str": 36, "agi": 31}},
+      {"lv": 14, "points": 5, "stats": {"str": 38, "agi": 33}},
+      {"lv": 15, "points": 5, "stats": {"str": 40, "agi": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "turnBack": true,
     "sweepMs": 2600,
@@ -215,11 +220,16 @@
       {
         "lv": 10,
         "points": 5
-      }
+      },
+      {"lv": 11, "points": 5},
+      {"lv": 12, "points": 5},
+      {"lv": 13, "points": 5},
+      {"lv": 14, "points": 5},
+      {"lv": 15, "points": 5}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "sweepMs": 2600,
     "missFail": 4,
@@ -318,11 +328,16 @@
           "str": 30,
           "dex": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"str": 32, "dex": 27}},
+      {"lv": 12, "points": 5, "stats": {"str": 34, "dex": 29}},
+      {"lv": 13, "points": 5, "stats": {"str": 36, "dex": 31}},
+      {"lv": 14, "points": 5, "stats": {"str": 38, "dex": 33}},
+      {"lv": 15, "points": 5, "stats": {"str": 40, "dex": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "turnBack": true,
     "sweepMs": 2600,
@@ -491,11 +506,16 @@
           "int": 30,
           "dex": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"int": 32, "dex": 27}},
+      {"lv": 12, "points": 5, "stats": {"int": 34, "dex": 29}},
+      {"lv": 13, "points": 5, "stats": {"int": 36, "dex": 31}},
+      {"lv": 14, "points": 5, "stats": {"int": 38, "dex": 33}},
+      {"lv": 15, "points": 5, "stats": {"int": 40, "dex": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "fx": [
       {
@@ -610,11 +630,16 @@
           "agi": 30,
           "dex": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"agi": 32, "dex": 27}},
+      {"lv": 12, "points": 5, "stats": {"agi": 34, "dex": 29}},
+      {"lv": 13, "points": 5, "stats": {"agi": 36, "dex": 31}},
+      {"lv": 14, "points": 5, "stats": {"agi": 38, "dex": 33}},
+      {"lv": 15, "points": 5, "stats": {"agi": 40, "dex": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "sweepMs": 2600,
     "missFail": 4,
@@ -712,11 +737,16 @@
           "str": 30,
           "vit": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"str": 32, "vit": 27}},
+      {"lv": 12, "points": 5, "stats": {"str": 34, "vit": 29}},
+      {"lv": 13, "points": 5, "stats": {"str": 36, "vit": 31}},
+      {"lv": 14, "points": 5, "stats": {"str": 38, "vit": 33}},
+      {"lv": 15, "points": 5, "stats": {"str": 40, "vit": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "sweepMs": 2600,
     "chargeDamage": 1.4,
@@ -809,11 +839,16 @@
           "str": 22,
           "agi": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"str": 24, "agi": 27}},
+      {"lv": 12, "points": 5, "stats": {"str": 26, "agi": 29}},
+      {"lv": 13, "points": 5, "stats": {"str": 28, "agi": 31}},
+      {"lv": 14, "points": 5, "stats": {"str": 30, "agi": 33}},
+      {"lv": 15, "points": 5, "stats": {"str": 32, "agi": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     }, "around": "between",
     "turnBack": true,
     "sweepMs": 1700,
@@ -979,11 +1014,16 @@
           "str": 22,
           "agi": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"str": 24, "agi": 27}},
+      {"lv": 12, "points": 5, "stats": {"str": 26, "agi": 29}},
+      {"lv": 13, "points": 5, "stats": {"str": 28, "agi": 31}},
+      {"lv": 14, "points": 5, "stats": {"str": 30, "agi": 33}},
+      {"lv": 15, "points": 5, "stats": {"str": 32, "agi": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     }, "around": "monster",
     "turnBack": true,
     "sweepMs": 1700,
@@ -1165,11 +1205,16 @@
           "str": 30,
           "dex": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"str": 32, "dex": 27}},
+      {"lv": 12, "points": 5, "stats": {"str": 34, "dex": 29}},
+      {"lv": 13, "points": 5, "stats": {"str": 36, "dex": 31}},
+      {"lv": 14, "points": 5, "stats": {"str": 38, "dex": 33}},
+      {"lv": 15, "points": 5, "stats": {"str": 40, "dex": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "turnBack": false,
     "sweepMs": 1500,
@@ -1363,11 +1408,16 @@
           "str": 30,
           "dex": 25
         }
-      }
+      },
+      {"lv": 11, "points": 5, "stats": {"str": 32, "dex": 27}},
+      {"lv": 12, "points": 5, "stats": {"str": 34, "dex": 29}},
+      {"lv": 13, "points": 5, "stats": {"str": 36, "dex": 31}},
+      {"lv": 14, "points": 5, "stats": {"str": 38, "dex": 33}},
+      {"lv": 15, "points": 5, "stats": {"str": 40, "dex": 35}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "turnBack": false,
     "sweepMs": 1500,
@@ -1576,11 +1626,16 @@
           "str": 42,
           "dex": 18
         }
-      }
+      },
+      {"lv": 11, "points": 6, "stats": {"str": 45, "dex": 20}},
+      {"lv": 12, "points": 6, "stats": {"str": 48, "dex": 22}},
+      {"lv": 13, "points": 6, "stats": {"str": 51, "dex": 24}},
+      {"lv": 14, "points": 6, "stats": {"str": 54, "dex": 26}},
+      {"lv": 15, "points": 6, "stats": {"str": 57, "dex": 28}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2
+      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "turnBack": false,
     "sweepMs": 1500,
@@ -1824,11 +1879,16 @@
           "dex": 25,
           "int": 30
         }
-      }
+      },
+      {"lv": 11, "points": 6, "stats": {"dex": 27, "int": 32}},
+      {"lv": 12, "points": 6, "stats": {"dex": 29, "int": 34}},
+      {"lv": 13, "points": 6, "stats": {"dex": 31, "int": 36}},
+      {"lv": 14, "points": 6, "stats": {"dex": 33, "int": 38}},
+      {"lv": 15, "points": 6, "stats": {"dex": 35, "int": 40}}
     ],
     "levelExp": {
       "first": 5,
-      "scale": 2.0
+      "scale": 2.0, "more": [1200, 1500, 1800, 2200, 2600]
     },
     "turnBack": true,
     "sweepMs": 1900,

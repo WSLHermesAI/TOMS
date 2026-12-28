@@ -1,0 +1,96 @@
+{
+  "id": "N25",
+  "name": {
+    "zh_TW": "星星裡的孩子",
+    "en": "The Boy in the Star"
+  },
+  "subtitle": "N25",
+  "index": 25,
+  "dungeon": 25,
+  "boss": "hollow_true",
+  "width": 29,
+  "height": 21,
+  "legend": {
+    "@": "player_start",
+    "U": "stairs_up",
+    "1": "item:potion_blue",
+    "2": "item:mat_star_shard",
+    "3": "monster:gargoyle",
+    "4": "item:potion_red",
+    "5": "monster:dark_mage",
+    "6": "item:mana_spring",
+    "7": "item:gem_def",
+    "8": "item:potion_mp",
+    "9": "monster:banshee",
+    "A": "monster:hollow_true",
+    "B": "key:yellow",
+    "y": "door:yellow"
+  },
+  "story_note": {
+    "zh_TW": "他坐在星星中央，抱著膝蓋。",
+    "en": "He sits in the middle of the Star, with his arms round his knees."
+  },
+  "connect": {
+    "up": "N26",
+    "down": "N24"
+  },
+  "theme": "crystal",
+  "echoes": {
+    "banshee": {
+      "as": "banshee",
+      "weaponExp": 18
+    },
+    "dark_mage": {
+      "as": "lich",
+      "weaponExp": 18
+    },
+    "gargoyle": {
+      "as": "skull_knight",
+      "weaponExp": 18
+    }
+  },
+  "objects": {
+    "22,2": {
+      "party": [
+        "gargoyle"
+      ]
+    },
+    "18,14": {
+      "party": [
+        "banshee"
+      ]
+    },
+    "26,14": {
+      "gauntlet": [
+        "the_boy"
+      ],
+      "rounds": false,
+      "events": [
+        "ev_n5_end"
+      ]
+    }
+  },
+  "tiles": [
+    "#############################",
+    "#.......#...................#",
+    "#.1...2.#.............3...4.#",
+    "#.......#...................#",
+    "#####...#...#...#############",
+    "#.......#...................#",
+    "#.......#.3.......5.......1.#",
+    "#.......#...................#",
+    "#...#...#####...#...#####...#",
+    "#...............#...#2..y...#",
+    "#.....6.........#...#.7.y.1.#",
+    "#...............#...#1..y...#",
+    "#...#...#...#####...#########",
+    "#...#...........#...#.......#",
+    "#...#.....8...2.#.9.#.U...A.#",
+    "#...#...........#...#.......#",
+    "#...#...#...#####...#####...#",
+    "#...#...#...#...............#",
+    "#.4.#.1.#.@.#.B.............#",
+    "#...#...#...#...............#",
+    "#############################"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "pilgrim",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一位朝聖者坐在井邊，鞋子整整齊齊地擺在旁邊。\n「我走了四十年，找一個沒有悲傷的地方。你看，找到了。」",
+        "en": "A pilgrim sits by the well, his shoes set neatly beside him.\n\"For forty years I walked, looking for a place without sorrow. Look. I have found it.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「這裡是一段回憶。明天它就會燒掉。」",
+            "en": "\"This is a memory. Tomorrow it burns.\""
+          },
+          "next": "burn"
+        },
+        {
+          "label": {
+            "zh_TW": "「那你的腳為什麼還在抖？」",
+            "en": "\"Then why are your feet still tapping?\""
+          },
+          "next": "feet"
+        }
+      ]
+    },
+    "burn": {
+      "text": {
+        "zh_TW": "「我知道。」他說，「可是這裡的明天，從來沒有來過。」\n「……從來沒有來過。」他自己又說了一遍，臉色慢慢變了。",
+        "en": "\"I know,\" he says. \"But here, tomorrow has never come.\"\n\"...Has never come,\" he says again, and slowly his face changes."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「那今天做的事，也從來沒有算過數。」",
+            "en": "\"Then nothing you do today has ever counted.\""
+          },
+          "next": "go"
+        }
+      ]
+    },
+    "feet": {
+      "text": {
+        "zh_TW": "他低頭看：兩隻腳正在地上打拍子，一下，一下，像在走路。\n「哎呀。」他說，「它們沒有同意。」",
+        "en": "He looks down. Both feet are tapping on the ground, one, two, one, two, as if they were walking.\n\"Oh dear,\" he says. \"They were never asked.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「四十年的習慣，改不掉的。」",
+            "en": "\"Forty years is a hard habit to break.\""
+          },
+          "next": "go"
+        }
+      ]
+    },
+    "go": {
+      "text": {
+        "zh_TW": "他把鞋子穿回去，綁得很緊。\n「沒有悲傷的地方，原來也沒有路。那我走不慣。」",
+        "en": "He puts his shoes on again and ties them tightly.\n\"So a place without sorrow has no roads either. That would never suit me.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「樓下見。」",
+            "en": "\"See you downstairs.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n2_visitors",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

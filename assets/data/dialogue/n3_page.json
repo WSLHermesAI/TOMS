@@ -1,0 +1,62 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "scholar",
+  "start": "desk",
+  "nodes": {
+    "desk": {
+      "text": {
+        "zh_TW": "一張石桌，上面攤著這裡最舊的一本書。\n第一頁沒有名字，也沒有年紀。只有一個小小的手印。",
+        "en": "On a stone desk lies the oldest book of all, open.\nThe first page has no name and no age. There is only a small handprint."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（把手放上去）",
+            "en": "(Lay your hand on it)"
+          },
+          "next": "hand"
+        }
+      ]
+    },
+    "hand": {
+      "text": {
+        "zh_TW": "你的手掌發熱了。十年來第一次。\n這個手印，跟你十二歲的時候一樣大。",
+        "en": "Your palm grows warm, for the first time in ten years.\nThe handprint is as large as yours was at twelve."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「第一個神裔……」",
+            "en": "\"The first Godborn...\""
+          },
+          "next": "first"
+        }
+      ]
+    },
+    "first": {
+      "text": {
+        "zh_TW": "下面有一行很淡很淡的字，像是後來的人補上去的：\n「他爬到最高的地方，好讓大家看得見他。可是沒有人抬頭。」",
+        "en": "Below it is a line in very faint ink, added by somebody later:\n\"He climbed to the highest place there was, so that they could see him. But nobody looked up.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「空洞之神……也是一個孩子。」",
+            "en": "\"The Hollow God... was a child, too.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.page"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

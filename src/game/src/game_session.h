@@ -100,6 +100,7 @@ struct sSessionOptions {
     std::string m_strStreamTest;
     double m_dStreamMbPerSec = 2.0;   // --stream-speed=<MB/s>: how fast the stream test "downloads" (tests: fast)
     bool m_bStreamAstc = true;        // --stream-astc=off: the stream test as a device without ASTC (no emulated ASTC)
+    int m_iStreamLate = 0;            // --stream-late=<frames>: the stream test reads the saved quality and the kept files only then, as the web reads IndexedDB
     // An offscreen auto-play run (--sim; docs/gameplay/34 §4): game updates only, as many a frame as fit in about 30 ms;
     // the UI is laid out (the battle reads its layout) but nothing is drawn.
     bool m_bNoDraw = false;
@@ -234,6 +235,7 @@ private:
     std::unique_ptr<cBattleStage> m_upBattleStage;   // the battle's 3D stage (battle_stage.h), kept between battles
     std::unique_ptr<cBattleStage> m_upTownStage;     // the 3D town (docs/gameplay/39 §4.0): loaded while the main screen shows, freed when it closes
     std::unique_ptr<cBattleStage> m_upWalkStage;     // the floor in 3D (docs/gameplay/24): its walls and ground, the same renderer
+    int m_iStreamLate = 0;                          // --stream-late: frames until f_DownloadsCacheReady (0: none to wait for)
     std::unique_ptr<toms::dl::cDownloads> m_upDownloads;   // the web's files downloaded when needed (docs/engine/26)
     bool m_bDlCacheReady = false;                   // jsDownloadsReady came before the downloads started
     void f_StartDownloads(const sSessionOptions& l_oOpts);

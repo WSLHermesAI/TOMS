@@ -24,6 +24,8 @@ VIEWS = {
     'lava': 'volcanic land, black mountains, rivers and falls of glowing lava, red smoke sky',
     'sand': 'desert temple ruins at golden sunset, huge sandstone columns and statues, dunes, dust haze',
     'ice': 'frozen valley at night, tall ice cliffs and snowy pines, green aurora in a starry sky',
+    'ocean': 'tropical sea on a bright sunny day, turquoise water to the horizon, small green palm islands and rock arches far away, a sailing ship, big white clouds, blue sky',
+    'sky': 'heavenly realm high above the clouds, endless sea of white clouds, floating islands with waterfalls and white marble temples far away, bright blue sky, golden sunlight',
 }
 STYLE = 'wide panoramic game background, hand painted fantasy matte painting, stylized, clean shapes, soft atmospheric depth, flat empty ground in front, eye level horizon in the middle, no characters'
 NEGATIVE = 'people, person, character, animal, monster, text, watermark, logo, signature, frame, border, photo, close-up object, split image, collage'

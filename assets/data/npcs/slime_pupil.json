@@ -1,0 +1,13 @@
+{
+  "npcId": "slime_pupil",
+  "name": "npc.slime_pupil.name",
+  "sprite": "slime",
+  "chat": {
+    "lines": [
+      {
+        "dialogue": "n1_slime_pupil"
+      }
+    ],
+    "order": "loop"
+  }
+}

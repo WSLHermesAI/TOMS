@@ -9,6 +9,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <future>
 
 namespace toms::res {
 
@@ -157,16 +158,44 @@ bool cAnimRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
     return true;
 }
 
-bool cParticleRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
+namespace {
+struct sParticlesRead {   // a particle file, read and parsed (on any thread)
+    bool m_bOk = false;
+    std::string m_strError;
+    size_t m_nBytes = 0;
+    toms::fx::sParticleFile m_oFile;
+};
+sParticlesRead f_ReadParticles(const std::string& l_strPath) {
+    sParticlesRead l_oR;
     std::string l_strText;
-    if (!toms::f_VfsReadAll(f_Path(), l_strText)) { l_strError = "cannot read"; return false; }
-    toms::fx::sParticleFile l_oF;
-    if (!toms::fx::f_ParseParticles(l_strText, l_oF, &l_strError)) return false;
+    if (!toms::f_VfsReadAll(l_strPath, l_strText)) { l_oR.m_strError = "cannot read"; return l_oR; }
+    l_oR.m_bOk = toms::fx::f_ParseParticles(l_strText, l_oR.m_oFile, &l_oR.m_strError);
+    l_oR.m_nBytes = l_strText.size();
+    return l_oR;
+}
+using ParticlesComing = std::future<sParticlesRead>;
+}  // namespace
+
+void cParticleRes::f_ReadAhead(cResourceManager& l_oRm, const std::string& l_strName) {
+#if !defined(__EMSCRIPTEN__) || defined(__EMSCRIPTEN_PTHREADS__)
+    const std::string l_strPath = l_oRm.f_Resolve(l_strName);
+    if (l_oRm.f_Find<cParticleRes>(l_strName) || !toms::f_VfsExists(l_strPath)) return;   // here already, or not yet (the web's downloads)
+    l_oRm.f_ParkAhead(l_strPath, std::make_shared<ParticlesComing>(std::async(std::launch::async, &f_ReadParticles, l_strPath)));
+#else
+    (void)l_oRm; (void)l_strName;
+#endif
+}
+
+bool cParticleRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
+    const std::shared_ptr<void> l_spAhead = l_oRm.f_TakeAhead(f_Path());   // read ahead: at most the rest of it is waited for
+    sParticlesRead l_oRead = l_spAhead ? std::static_pointer_cast<ParticlesComing>(l_spAhead)->get() : f_ReadParticles(f_Path());
+    if (!l_oRead.m_bOk) { l_strError = l_oRead.m_strError; return false; }
+    toms::fx::sParticleFile l_oF = std::move(l_oRead.m_oFile);
     cAtlasList l_oAtlases;
     l_oAtlases.f_Resolve(l_oRm, f_Path(), l_oF.m_vAtlases);
     m_oFile = std::move(l_oF);
     m_oAtlases = std::move(l_oAtlases);
-    m_nBytes = l_strText.size();
+    m_nBytes = l_oRead.m_nBytes;
     return true;
 }
 

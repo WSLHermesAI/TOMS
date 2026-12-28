@@ -1,0 +1,24 @@
+{
+  "_comment": "The last of the four tourists goes downstairs (n1_tourists 3 -> 4): Pip's free parcel comes up (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "vars": {
+    "n1_tourists": 3
+  },
+  "dialogue": {
+    "id": "n1_tourist_bard"
+  },
+  "test": {
+    "frames": 170,
+    "keys": "enter@10,enter@24,enter@38,enter@52,enter@66,enter@80,enter@94,enter@108,enter@122,enter@136"
+  },
+  "expect": {
+    "scene": "stage",
+    "flags": [
+      "n1.tourists_out"
+    ],
+    "inventoryHas": [
+      "mat_star_dust",
+      "potion_blue"
+    ]
+  }
+}

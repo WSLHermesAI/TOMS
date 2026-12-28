@@ -1,6 +1,7 @@
 // dungeon_run.cpp -- see dungeon_run.h.
 #include "dungeon_run.h"
 
+#include "tower_names.h"
 #include "field_keys.h"
 #include "game_names.h"
 #include "tower_state.h"
@@ -37,11 +38,14 @@ bool cDungeonRun::f_Load(const nlohmann::json& l_jDungeon) {
         if (!l_jF.is_object()) continue;
         sDungeonFloor l_oF;
         l_oF.m_strShape = l_jF.value(field::g_pszShape, std::string());
+        l_oF.m_strLook = l_jF.value(field::g_pszLook, std::string());
+        l_oF.m_mapName = l_jF.value(field::g_pszName, std::map<std::string, std::string>{});
         l_oF.m_iMonsters = std::max(1, l_jF.value(field::g_pszMonsters, 1));
         l_oF.m_fHpX = std::max(0.1f, l_jF.value(field::g_pszHpX, 1.0f));
         l_oF.m_fAtkX = std::max(0.1f, l_jF.value(field::g_pszAtkX, 1.0f));
         l_oF.m_fGoldX = std::max(0.0f, l_jF.value(field::g_pszGoldX, 1.0f));
         l_oF.m_strBoss = l_jF.value(field::g_pszBoss, std::string());
+        l_oF.m_mapBossNumbers = l_jF.value(field::g_pszBossNumbers, std::map<std::string, int>{});
         l_oF.m_vGuards = l_jF.value(field::g_pszGuards, std::vector<std::string>{});
         if (m_oMaker.f_Find(l_oF.m_strShape)) m_vFloors.push_back(std::move(l_oF));
         else std::fprintf(stderr, "[dungeon] no shape \"%s\"\n", l_oF.m_strShape.c_str());
@@ -88,6 +92,7 @@ const nlohmann::json* cDungeonRun::f_Stage(const std::string& l_strId) {
     const int l_iN = f_FloorOf(l_strId);
     const sDungeonFloor& l_oF = m_vFloors[(size_t)l_iN - 1];
     sMazeShape l_oShape = *m_oMaker.f_Find(l_oF.m_strShape);
+    if (!l_oF.m_strLook.empty()) l_oShape.m_strLook = l_oF.m_strLook;
     if (!l_oF.m_strBoss.empty()) l_oShape.m_iHall = m_iHall;
     sMazeFillRules l_oRules = m_oFiller.f_Rules();
     l_oRules.m_strBoss = l_oF.m_strBoss;
@@ -105,6 +110,7 @@ const nlohmann::json* cDungeonRun::f_Stage(const std::string& l_strId) {
     m_oFiller.f_AddTo(l_jStage, l_oFill, l_oRules, l_uSeed);
     l_jStage[field::g_pszDungeon] = l_iN;
     if (!l_oF.m_strBoss.empty()) l_jStage[field::g_pszBoss] = l_oF.m_strBoss;
+    if (!l_oF.m_mapBossNumbers.empty()) l_jStage[field::g_pszBossNumbers] = l_oF.m_mapBossNumbers;
     if (l_oAs.m_strDown.empty())      // nothing is below the climb's first floor
         for (nlohmann::json& l_jRow : l_jStage[field::g_pszTiles]) {
             std::string l_strRow = l_jRow.get<std::string>();
@@ -115,9 +121,11 @@ const nlohmann::json* cDungeonRun::f_Stage(const std::string& l_strId) {
         nlohmann::json l_jName = nlohmann::json::object();
         const nlohmann::json l_jShape = l_jStage.value(field::g_pszName, nlohmann::json());
         for (const auto& [l_strLang, l_jText] : m_upFloorName->items())
-            if (l_jText.is_string())
-                l_jName[l_strLang] = f_Filled(f_Filled(l_jText.get<std::string>(), "{n}", std::to_string(l_iN)), "{shape}",
-                                              l_jShape.is_object() ? l_jShape.value(l_strLang, l_oF.m_strShape) : l_oF.m_strShape);
+            if (l_jText.is_string()) {
+                const auto l_itOwn = l_oF.m_mapName.find(l_strLang);
+                const std::string l_strPlace = l_itOwn != l_oF.m_mapName.end() ? l_itOwn->second : l_jShape.is_object() ? l_jShape.value(l_strLang, l_oF.m_strShape) : l_oF.m_strShape;
+                l_jName[l_strLang] = f_Filled(f_Filled(l_jText.get<std::string>(), "{n}", std::to_string(l_iN)), "{shape}", l_strPlace);
+            }
         l_jStage[field::g_pszName] = std::move(l_jName);
     }
     return &((*m_upStages)[l_strId] = std::move(l_jStage));
@@ -163,6 +171,7 @@ const nlohmann::json& cDungeonRun::f_SavedClimb() const { return *m_upSavedClimb
 nlohmann::json f_ClimbToJson(const sClimb& l_oC, long long l_llNow) {
     return {{field::g_pszChapter, l_oC.m_strChapter}, {field::g_pszFloors, l_oC.m_vFloors}, {field::g_pszChallenge, l_oC.m_bChallenge},
             {field::g_pszHpX, l_oC.m_fHpX}, {field::g_pszAtkX, l_oC.m_fAtkX}, {field::g_pszGoldX, l_oC.m_fGoldX},
+            {field::g_pszDefX, l_oC.m_fDefX}, {field::g_pszExpX, l_oC.m_fExpX}, {field::g_pszMonsterLevel, l_oC.m_iMonsterLv},
             {field::g_pszGold, l_oC.m_iGold0}, {field::g_pszCrystals, l_oC.m_iCrystals0}, {field::g_pszMonster, l_oC.m_iMonsters},
             {field::g_pszCombo, l_oC.m_iBestCombo}, {field::g_pszPerfect, l_oC.m_iPerfects}, {field::g_pszDamage, l_oC.m_iDamage},
             {field::g_pszSecond, std::max(0LL, l_llNow - l_oC.m_llStart)}, {field::g_pszSeen, l_oC.m_setFloors}};
@@ -178,6 +187,9 @@ sClimb f_ClimbFromJson(const nlohmann::json& l_jC, long long l_llNow) {
     l_oC.m_fHpX = l_jC.value(field::g_pszHpX, 1.0f);
     l_oC.m_fAtkX = l_jC.value(field::g_pszAtkX, 1.0f);
     l_oC.m_fGoldX = l_jC.value(field::g_pszGoldX, 1.0f);
+    l_oC.m_fDefX = l_jC.value(field::g_pszDefX, 1.0f);
+    l_oC.m_fExpX = l_jC.value(field::g_pszExpX, 1.0f);
+    l_oC.m_iMonsterLv = l_jC.value(field::g_pszMonsterLevel, 0);
     l_oC.m_iGold0 = l_jC.value(field::g_pszGold, 0);
     l_oC.m_iCrystals0 = l_jC.value(field::g_pszCrystals, 0);
     l_oC.m_iMonsters = l_jC.value(field::g_pszMonster, 0);

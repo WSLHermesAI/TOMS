@@ -327,28 +327,33 @@ bool f_ParseParticles(const std::string& l_strText, sParticleFile& l_oOut, std::
 }
 
 std::string f_ParticlesToJson(const sParticleFile& l_oF) {
-    json l_jJ;
-    l_jJ["version"] = l_oF.m_iVersion;
+    // One emitter a line, no other spaces: a line for every number made battle.particle 1.1 MB (docs/engine/07 §3). The tools
+    // write the same (tools/particle/particle_file.py).
+    std::string l_strOut = "{\n \"version\":" + std::to_string(l_oF.m_iVersion) + ",\n";
     if (!l_oF.m_vAtlases.empty()) {
         json l_jA = json::array();
         for (const toms::anim::sAtlasRef& l_oR : l_oF.m_vAtlases) {
             if (l_oR.m_strId == toms::anim::f_DefaultAtlasId(l_oR.m_strPath)) l_jA.push_back(l_oR.m_strPath);
             else l_jA.push_back({{"id", l_oR.m_strId}, {"path", l_oR.m_strPath}});
         }
-        l_jJ["atlases"] = l_jA;
+        l_strOut += " \"atlases\":" + l_jA.dump() + ",\n";
     }
-    l_jJ["effects"] = json::array();
+    l_strOut += " \"effects\":[";
+    const char* l_pszBefore = "\n";
     for (const sEffect& l_oE : l_oF.m_vEffects) {
         json l_jEj{{"name", l_oE.m_strName}};
         if (l_oE.m_fDuration != 0) l_jEj["duration"] = l_oE.m_fDuration;
         if (l_oE.m_bLoop) l_jEj["loop"] = true;
         if (l_oE.m_fPrewarm != 0) l_jEj["prewarm"] = l_oE.m_fPrewarm;
         if (l_oE.m_uSeed != 0) l_jEj["seed"] = l_oE.m_uSeed;
-        l_jEj["emitters"] = json::array();
-        for (const sEmitter& l_oEm : l_oE.m_vEmitters) l_jEj["emitters"].push_back(f_EmitterJson(l_oEm));
-        l_jJ["effects"].push_back(l_jEj);
+        std::string l_strHead = l_jEj.dump();
+        l_strHead.pop_back();   // its "}": the emitters go in before it
+        l_strOut += l_pszBefore + ("  " + l_strHead) + ",\"emitters\":[";
+        for (size_t l_nI = 0; l_nI < l_oE.m_vEmitters.size(); l_nI++) l_strOut += (l_nI ? ",\n   " : "\n   ") + f_EmitterJson(l_oE.m_vEmitters[l_nI]).dump();
+        l_strOut += l_oE.m_vEmitters.empty() ? "]}" : "\n  ]}";
+        l_pszBefore = ",\n";
     }
-    return l_jJ.dump(2) + "\n";
+    return l_strOut + (l_oF.m_vEffects.empty() ? "]\n}\n" : "\n ]\n}\n");
 }
 
 }  // namespace toms::fx

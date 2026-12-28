@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n5_arrive",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "星星裡面",
+    "en": "Inside the Star"
+  },
+  "desc": {
+    "zh_TW": "牆壁是透明的，裡面有光在走。",
+    "en": "The walls are clear, and lights walk about in them."
+  },
+  "text": {
+    "zh_TW": "牆壁是透明的，裡面有光在走。",
+    "en": "The walls are clear, and lights walk about in them."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N21"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_arrive"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n3_name_3",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "結冰的名字：里歐",
+    "en": "A Name under Ice: Leo"
+  },
+  "desc": {
+    "zh_TW": "這本書很新。",
+    "en": "This book is quite new."
+  },
+  "text": {
+    "zh_TW": "這本書很新。",
+    "en": "This book is quite new."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_name_3"
+    }
+  ]
+}

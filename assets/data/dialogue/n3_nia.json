@@ -1,0 +1,84 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "found",
+  "nodes": {
+    "found": {
+      "text": {
+        "zh_TW": "妮雅坐在結冰的樓梯上，晃著兩隻腳，鼻子凍得紅紅的。\n「你好慢喔。」她說，「我等你等到第二包栗子都吃完了。」",
+        "en": "Nia sits on the icy stairs, swinging her feet. Her nose is red with cold.\n\"You're so slow,\" she says. \"I've finished the second bag of chestnuts waiting for you.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我們回家。大家都在找妳。」",
+            "en": "\"Let's go home. Everybody is looking for you.\""
+          },
+          "next": "no"
+        },
+        {
+          "label": {
+            "zh_TW": "「妳沒受傷吧？」",
+            "en": "\"Are you hurt?\""
+          },
+          "next": "no"
+        }
+      ]
+    },
+    "no": {
+      "text": {
+        "zh_TW": "她搖搖頭，辮子甩來甩去。「你們全部都來找我。布蘭叔叔那邊也點燈了，小托也來了，連皮普都來了。」\n「那誰來找他？」",
+        "en": "She shakes her head, and the braids fly. \"You all came for me. There are lamps for me, and Tobi came, and even Pip.\"\n\"So who's coming for him?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……」",
+            "en": "\"...\""
+          },
+          "next": "quiet"
+        }
+      ]
+    },
+    "quiet": {
+      "text": {
+        "zh_TW": "你張開嘴，卻說不出話。\n「你看吧。」妮雅說。她不是在生氣。「他說沒關係，他習慣了。可是習慣了，跟沒關係，又不一樣。」",
+        "en": "You open your mouth, and nothing comes out.\n\"See?\" says Nia. She isn't angry. \"He says it's all right, he's used to it. But being used to it isn't the same as being all right.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我來。我是來找他的。」",
+            "en": "\"I am. I'm here for him.\""
+          },
+          "next": "ask"
+        }
+      ]
+    },
+    "ask": {
+      "text": {
+        "zh_TW": "她看著你，看了很久，像在檢查栗子有沒有壞掉。\n「那你要自己跟他說。他不太相信大人。」\n她跳起來，牽著那團星光，又往上跑了。",
+        "en": "She looks at you for a long time, the way she checks a chestnut for worms.\n\"Then you have to tell him yourself. He doesn't believe grown-ups much.\"\nShe jumps up and runs on, leading the starlight by the hand."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「妮雅！跑慢一點！」",
+            "en": "\"Nia! Not so fast!\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.nia_found"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

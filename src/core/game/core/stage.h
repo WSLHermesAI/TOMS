@@ -10,6 +10,8 @@
 #include <json.hpp>
 #include "object.h"   // Stage derives Trackable so stage loads are leak-checked
 #include "localization.h"   // toms::Locale::field() -- resolves name/story_note if multi-language
+#include "memory_echo.h"    // toms::tEchoes: remembered monsters (docs/gameplay/49)
+#include "tower_names.h"
 #include "footprint.h"      // toms::Footprint -- S1: 1/2/4-grid entities (doc section 1.7)
 #include "stair_links.h"    // toms::StairLink -- the floor's stairs, some locked by an event (Q7)
 
@@ -41,6 +43,7 @@ struct sEntity {
     std::vector<std::string> m_vLinks;
     std::vector<std::string> m_vParty;     // the monsters fighting beside this one ("party": ids; docs/gameplay/19 §2.0): the map shows only a hint
     nlohmann::json m_jElite;                 // the leader of a stronger pack (docs/gameplay/38 §4): {"name", "hp", "atk", "def", "pay" (each times as much), "drop" (an item)}; null: none
+    bool m_bRounds = true;                 // "rounds": false: its guards one at a time, once each, not battle.json's rounds of 1, 2, 4
     std::vector<std::string> m_vGauntlet;  // a boss's guards, fought one at a time before it ("gauntlet": ids; docs/gameplay/25)
     // Its stable id on this floor (objects."x,y".uid, given by the stage editor): what the save keys its status by,
     // so moving it in the editor keeps a defeated monster defeated (docs/gameplay/05_SAVE_SYSTEM.md). Empty in an old file.
@@ -77,6 +80,8 @@ struct sStage : public cTrackable {
     nlohmann::json m_jChests;
     int m_iDungeon = 0;                          // "dungeon": a floor of the dungeon tower (its number; 0: not one): no chapter's, no stage to pick
     std::string m_strBoss;                       // "boss": this monster shuts the way up until it is beaten
+    nlohmann::json m_jBossNumbers;               // "bossNumbers": that monster's hp, atk, def, exp, gold here (null: enemies.json's)
+    toms::tEchoes m_mapEchoes;                   // "echoes": its remembered monsters' numbers (memory_echo.h)
     bool f_EightWay() const { return m_fCameraYaw != 0.0f; }
 
     char f_At(int l_iX, int l_iY) const {
@@ -130,7 +135,9 @@ inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_
         l_oS.m_iJoinMax = l_jJ[toms::field::g_pszJoin].value(toms::field::g_pszMax, 0);
     }
     l_oS.m_strBoss = l_jJ.value(toms::field::g_pszBoss, std::string());
+    l_oS.m_jBossNumbers = l_jJ.value(toms::field::g_pszBossNumbers, nlohmann::json());
     l_oS.m_iDungeon = l_jJ.value(toms::field::g_pszDungeon, 0);
+    l_oS.m_mapEchoes = toms::f_EchoesFromJson(l_jJ.value(toms::field::g_pszEchoes, nlohmann::json()));
     l_oS.m_jChests = l_jJ.value(toms::field::g_pszChests, nlohmann::json());
     // Milestone 4: optional per-tile encounter-kind overrides, keyed by raw tile char. Absent
     // from every shipped stage today -- guarded so existing files parse identically to before.
@@ -178,6 +185,7 @@ inline sStage f_ParseStage(const std::string& l_strPath, const toms::cLocale& l_
                     if (l_oO->contains(toms::field::g_pszParty) && (*l_oO)[toms::field::g_pszParty].is_array())
                         for (const auto& l_jId : (*l_oO)[toms::field::g_pszParty]) if (l_jId.is_string()) l_oE.m_vParty.push_back(l_jId.get<std::string>());
                     if (l_oO->contains(toms::field::g_pszElite) && (*l_oO)[toms::field::g_pszElite].is_object()) l_oE.m_jElite = (*l_oO)[toms::field::g_pszElite];
+                    l_oE.m_bRounds = l_oO->value(toms::field::g_pszRounds, true);
                     if (l_oO->contains(toms::field::g_pszGauntlet) && (*l_oO)[toms::field::g_pszGauntlet].is_array())
                         for (const auto& l_jId : (*l_oO)[toms::field::g_pszGauntlet]) if (l_jId.is_string()) l_oE.m_vGauntlet.push_back(l_jId.get<std::string>());
                     if (l_oO->contains(toms::field::g_pszEvents) && (*l_oO)[toms::field::g_pszEvents].is_array())

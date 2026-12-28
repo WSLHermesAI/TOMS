@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n1_tourist_bard",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "唱錯歌詞的詩人",
+    "en": "The Bard with the Wrong Words"
+  },
+  "desc": {
+    "zh_TW": "一位還在塔裡的客人，請他下樓。",
+    "en": "A guest still inside: send them downstairs."
+  },
+  "text": {
+    "zh_TW": "一位觀光客。",
+    "en": "A tourist."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_tourist_bard"
+    }
+  ]
+}

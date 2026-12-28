@@ -1,0 +1,34 @@
+{
+  "eventId": "ev_n5_gifts_all",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "滿滿的一包",
+    "en": "A Full Bundle"
+  },
+  "desc": {
+    "zh_TW": "包袱重新綁好了。",
+    "en": "The bundle is tied again."
+  },
+  "text": {
+    "zh_TW": "包袱重新綁好了。",
+    "en": "The bundle is tied again."
+  },
+  "trigger": {
+    "on": "varChanged",
+    "var": "n5_gifts"
+  },
+  "requires": {
+    "type": "varAtLeast",
+    "var": "n5_gifts",
+    "value": 5
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_gifts_all"
+    }
+  ]
+}

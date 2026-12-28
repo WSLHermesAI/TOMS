@@ -37,7 +37,7 @@ public:
         for (int l_iY = -1; l_iY < m_iH; l_iY++) for (int l_iX = -1; l_iX < m_iW; l_iX++) f_Join(l_iX, l_iY);
         f_Smooth();
         f_Faces();
-        for (int l_iY = -1; l_iY < m_iH; l_iY++) for (int l_iX = -1; l_iX < m_iW; l_iX++) f_Top(l_iX, l_iY);
+        for (int l_iY = -1; l_iY < m_iH; l_iY++) for (int l_iX = -1; l_iX < m_iW; l_iX++) { f_Top(l_iX, l_iY); f_Ground(l_iX, l_iY); }
         return std::move(m_oOut);
     }
 
@@ -156,6 +156,40 @@ private:
             const glm::vec2 &l_v2A = l_vRound[l_nI], &l_v2B = l_vRound[(l_nI + 1) % l_vRound.size()];
             const float l_fArea = (l_v2A.x - l_v2From.x) * (l_v2B.y - l_v2From.y) - (l_v2A.y - l_v2From.y) * (l_v2B.x - l_v2From.x);
             if (std::fabs(l_fArea) > 1e-6f) m_oOut.m_vTops.push_back({l_v2From, l_v2A, l_v2B});
+        }
+    }
+
+    // A square's part of the open ground: each run of open corners and the line past it (one fan a run)
+    void f_Ground(int l_iX, int l_iY) {
+        int l_iOpen = 0;
+        for (int l_iC = 0; l_iC < 4; l_iC++) l_iOpen += f_CornerOpen(l_iX, l_iY, l_iC) ? 1 : 0;
+        auto l_fnFan = [&](const glm::vec2& l_v2From, const std::vector<glm::vec2>& l_vRound) {
+            for (size_t l_nI = 0; l_nI < l_vRound.size(); l_nI++) {
+                const glm::vec2 &l_v2A = l_vRound[l_nI], &l_v2B = l_vRound[(l_nI + 1) % l_vRound.size()];
+                const float l_fArea = (l_v2A.x - l_v2From.x) * (l_v2B.y - l_v2From.y) - (l_v2A.y - l_v2From.y) * (l_v2B.x - l_v2From.x);
+                if (std::fabs(l_fArea) > 1e-6f) m_oOut.m_vGrounds.push_back({l_v2From, l_v2A, l_v2B});
+            }
+        };
+        if (l_iOpen == 4) {
+            std::vector<glm::vec2> l_vRound;
+            for (int l_iC = 0; l_iC < 4; l_iC++) l_vRound.push_back(f_Middle(f_Corner(l_iX, l_iY, l_iC)));
+            l_fnFan(l_vRound[0], l_vRound);
+            return;
+        }
+        for (int l_iC = 0; l_iC < 4; l_iC++) {
+            if (!f_CornerOpen(l_iX, l_iY, l_iC) || f_CornerOpen(l_iX, l_iY, l_iC + 3)) continue;   // (a run's first corner)
+            std::vector<glm::vec2> l_vRound;
+            int l_iLast = l_iC;
+            for (;; l_iLast++) {
+                l_vRound.push_back(f_Middle(f_Corner(l_iX, l_iY, l_iLast)));
+                if (!f_CornerOpen(l_iX, l_iY, l_iLast + 1)) break;
+            }
+            glm::vec2 l_v2From(0.0f);   // sees all of it: its corners' middle (of three, the middle one)
+            for (const glm::vec2& l_v2C : l_vRound) l_v2From += l_v2C / (float)l_vRound.size();
+            if (l_vRound.size() == 3) l_v2From = l_vRound[1];
+            const sPoint& l_oP = m_vPoints[(size_t)f_Point(l_iX, l_iY, l_iLast & 3)];
+            for (int l_iK = 0; l_iK <= g_iPieces; l_iK++) l_vRound.push_back(f_At(l_oP, l_iK));
+            l_fnFan(l_v2From, l_vRound);
         }
     }
 

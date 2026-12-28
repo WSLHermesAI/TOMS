@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n2_drawing",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "妮雅的畫：兩個村子",
+    "en": "Nia's Drawing: Two Villages"
+  },
+  "desc": {
+    "zh_TW": "其中一個，塗得很黑。",
+    "en": "One of them is coloured in black."
+  },
+  "text": {
+    "zh_TW": "其中一個，塗得很黑。",
+    "en": "One of them is coloured in black."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_drawing"
+    }
+  ]
+}

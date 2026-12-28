@@ -1,0 +1,28 @@
+{
+  "_comment": "A Lv 40 hero after the orphan's last chapter: chapter 1's monsters are Lv 36, 70 % of his extra levels (docs/gameplay/49 §6.2).",
+  "scene": "climb",
+  "player": {
+    "lv": 40
+  },
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ]
+  },
+  "test": {
+    "frames": 90
+  },
+  "expect": {
+    "scene": "climb",
+    "stage": "N01",
+    "tower": {
+      "climb": true,
+      "monsterLevel": 36
+    }
+  },
+  "eventsDone": [
+    "ev_n1_festival",
+    "ev_n1_n05"
+  ]
+}

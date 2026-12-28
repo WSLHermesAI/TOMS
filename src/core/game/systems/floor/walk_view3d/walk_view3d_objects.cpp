@@ -369,5 +369,16 @@ bool toms::cWalkView3D::f_DrawWalk3DHero() {
     l_oWf.m_fHeight = l_fTall;
     l_oWf.m_fAlpha = l_fAlpha;
     l_oWf.m_dClockMs = m_oWalk.m_dIdleClockMs;
+    if (m_pRen->f_SupportsWorld() && !m_oWalk.m_bFirstPerson) {   // (first person: behind the camera)
+        toms::sWalkFriendFrame l_oFf;
+        l_oFf.m_pFriend = m_oCast.f_Friend();
+        l_oFf.m_strFloor = m_oSt.m_strId;
+        l_oFf.m_v2Hero = glm::ivec2(m_oPl.m_iX, m_oPl.m_iY);
+        l_oFf.m_fHeroHeight = l_fTall;
+        l_oFf.m_dClockMs = m_oWalk.m_dIdleClockMs;
+        l_oFf.m_fnFree = [this](int l_iX, int l_iY) { return m_oSt.f_At(l_iX, l_iY) == '.'; };
+        l_oFf.m_fnGround = [this](float l_fX, float l_fZ) { return f_GroundY(l_fX, l_fZ); };
+        m_oFriend.f_Draw(m_oCast, m_pRen, l_oFf);
+    }
     return m_pRen->f_SupportsWorld() && m_oHero3D.f_Draw(m_oCast, m_pRen, l_oWf);   // (not here yet: his map picture)
 }

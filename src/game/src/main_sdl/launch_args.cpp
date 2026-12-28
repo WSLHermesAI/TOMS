@@ -111,6 +111,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--goto=")) l_oA.m_strGotoFloor = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--stream-test=")) l_oA.m_strStreamTest = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--stream-speed=")) l_oA.m_dStreamMbPerSec = std::atof(l_pszV);
+        else if (const char* l_pszV = l_fnValue(l_strS, "--stream-late=")) l_oA.m_iStreamLate = std::atoi(l_pszV);
         else if (const char* l_pszV = l_fnValue(l_strS, "--stream-astc=")) l_oA.m_bStreamAstc = std::string(l_pszV) != "off";
         else if (const char* l_pszV = l_fnValue(l_strS, "--scenario=")) l_oA.m_strScenario = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--arena=")) l_oA.m_strArena = l_pszV;

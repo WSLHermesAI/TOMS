@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_friends",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "他僅有的朋友",
+    "en": "His Only Friends"
+  },
+  "desc": {
+    "zh_TW": "史萊姆站在最前面，發著抖。",
+    "en": "The slime stands in front, trembling."
+  },
+  "text": {
+    "zh_TW": "史萊姆站在最前面，發著抖。",
+    "en": "The slime stands in front, trembling."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_friends"
+    }
+  ]
+}

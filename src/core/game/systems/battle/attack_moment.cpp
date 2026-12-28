@@ -206,7 +206,7 @@ void cAttackMoment::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
         return;
     }
     if (!l_oMo.m_bDown) return;
-    l_oMo.m_vStroke.push_back(l_v2P);
+    if (l_oMo.m_vStroke.empty() || glm::length(l_v2P - l_oMo.m_vStroke.back()) >= 3.0f) l_oMo.m_vStroke.push_back(l_v2P);   // (a finger held still adds nothing)
     const bool l_bUp = l_iPhase == 2;
     if (l_bUp) l_oMo.m_bDown = false;
     if (l_oMo.m_bStrokeJudged) return;   // this press already answered, on its way
@@ -405,8 +405,10 @@ void cAttackMoment::f_BuildUi(const sMomentUiFrame& l_oF, sUiBattle& l_oB) const
     // what will not do, under the mark
     if (l_oMo.m_bNoDodge || l_oMo.m_bNoGuard)
         l_oM.f_Add(ui::g_pszMomentSign, {l_v2Sign.x, l_v2Sign.y + 92.0f}, 150, 34, 0.0f, 17.0f, 1.0f, l_fnTr(l_oMo.m_bNoDodge ? BATTLE_TEXT::g_pszMomentNoDodge : BATTLE_TEXT::g_pszMomentNoGuard));
-    if (l_oMo.m_bDown)   // the finger's line
-        for (size_t l_nI = 1; l_nI < l_oMo.m_vStroke.size(); l_nI++) l_oM.f_Line(ui::g_pszSwipe, l_oMo.m_vStroke[l_nI - 1], l_oMo.m_vStroke[l_nI], 8);
+    if (l_oMo.m_bDown) {   // the finger's line
+        const std::vector<glm::vec2> l_vLine = f_ThinStroke(l_oMo.m_vStroke);
+        for (size_t l_nI = 1; l_nI < l_vLine.size(); l_nI++) l_oM.f_Line(ui::g_pszSwipe, l_vLine[l_nI - 1], l_vLine[l_nI], 8);
+    }
 }
 
 // The tap's answer, at once: on the beat a green ring bursts out; off it, the word (its ring goes on, red)

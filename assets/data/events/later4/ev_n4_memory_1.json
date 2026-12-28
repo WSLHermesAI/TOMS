@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n4_memory_1",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "沙中的回憶：第一天",
+    "en": "A Memory in the Sand: the First Day"
+  },
+  "desc": {
+    "zh_TW": "一扇門，和一個年輕人。",
+    "en": "A door, and a young man."
+  },
+  "text": {
+    "zh_TW": "一扇門，和一個年輕人。",
+    "en": "A door, and a young man."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_memory_1"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "_comment": "After the ending e_home the hero is whole (docs/gameplay/49 §6.1): the run saved, then loaded again as from the title: his level, numbers, weapons with their levels, items, money and cards; the orphan's last chapter counts as cleared, so Ten Years Later is open.",
+  "scene": "dialogue",
+  "flags": [
+    "c7.star_lit"
+  ],
+  "player": {
+    "x": 3,
+    "y": 16,
+    "atk": 480,
+    "def": 131,
+    "maxhp": 276,
+    "hp": 276,
+    "lv": 28,
+    "gold": 4321,
+    "crystals": 77,
+    "attrPoints": 5,
+    "give": [
+      "staff",
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "inventory": [
+      "potion_red",
+      "potion_blue",
+      "mat_star_dust"
+    ],
+    "weaponLevel": {
+      "sword": 7,
+      "staff": 4
+    }
+  },
+  "cards": {
+    "slime": 2
+  },
+  "dialogue": {
+    "id": "c7_star"
+  },
+  "test": {
+    "frames": 110,
+    "keys": "enter@10,enter@25,enter@40",
+    "acts": "reloadRun@70"
+  },
+  "expect": {
+    "scene": "main",
+    "lv": 28,
+    "gold": 4321,
+    "crystals": 77,
+    "inventoryHas": [
+      "potion_red",
+      "potion_blue",
+      "mat_star_dust"
+    ],
+    "cards": {
+      "slime": 2
+    },
+    "weaponLevel": {
+      "sword": 7
+    },
+    "tower": {
+      "main": true,
+      "cleared": [
+        "ch_07"
+      ]
+    }
+  }
+}

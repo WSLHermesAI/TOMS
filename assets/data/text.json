@@ -1451,6 +1451,22 @@
       "ko": "체인 ×{n}",
       "es": "Cadena ×{n}"
     },
+    "battle.echo_name": {
+      "zh_TW": "回憶的{name}",
+      "en": "Remembered {name}"
+    },
+    "battle.echo_warn": {
+      "zh_TW": "牠記住這一招了。換個方法！",
+      "en": "It knows this move now. Try something else!"
+    },
+    "battle.word_seen": {
+      "zh_TW": "看穿了！",
+      "en": "Seen through!"
+    },
+    "battle.friend_nia": {
+      "zh_TW": "妮雅：小心，要來了！",
+      "en": "Nia: Look out, it's coming!"
+    },
     "battle.word_break": {
       "zh_TW": "破防！",
       "en": "BREAK!",
@@ -2404,16 +2420,64 @@
       "en": "The Dungeon Tower"
     },
     "tower.dungeon_01": {
-      "zh_TW": "從第 1 層開始",
-      "en": "From floor 1"
+      "zh_TW": "從第 1 層開始：火山",
+      "en": "From floor 1: Volcano"
+    },
+    "tower.dungeon_02": {
+      "zh_TW": "從第 2 層開始：海洋",
+      "en": "From floor 2: Ocean"
+    },
+    "tower.dungeon_03": {
+      "zh_TW": "從第 3 層開始：河畔",
+      "en": "From floor 3: Riverside"
+    },
+    "tower.dungeon_04": {
+      "zh_TW": "從第 4 層開始：洞穴",
+      "en": "From floor 4: Cave"
+    },
+    "tower.dungeon_05": {
+      "zh_TW": "從第 5 層開始：高空",
+      "en": "From floor 5: Sky High"
     },
     "tower.dungeon_06": {
-      "zh_TW": "從第 6 層開始",
-      "en": "From floor 6"
+      "zh_TW": "從第 6 層開始：雪原",
+      "en": "From floor 6: Snowfield"
+    },
+    "tower.dungeon_07": {
+      "zh_TW": "從第 7 層開始：沙漠",
+      "en": "From floor 7: Desert"
+    },
+    "tower.dungeon_08": {
+      "zh_TW": "從第 8 層開始：楓林",
+      "en": "From floor 8: Maple Wood"
+    },
+    "tower.dungeon_09": {
+      "zh_TW": "從第 9 層開始：月夜墓園",
+      "en": "From floor 9: Moonlit Graveyard"
+    },
+    "tower.dungeon_10": {
+      "zh_TW": "從第 10 層開始：星海",
+      "en": "From floor 10: Sea of Stars"
     },
     "tower.dungeon_story": {
       "zh_TW": "故事：遺失的提燈",
       "en": "Story: The Lost Lantern"
+    },
+    "tower.story_later": {
+      "zh_TW": "十年後",
+      "en": "Ten Years Later"
+    },
+    "tower.later_1": {
+      "zh_TW": "第一章：第十年的星光祭",
+      "en": "Chapter 1: The Tenth Festival"
+    },
+    "tower.recommended": {
+      "zh_TW": "建議 Lv {n}",
+      "en": "for Lv {n}"
+    },
+    "tower.monsters_level": {
+      "zh_TW": "怪物 Lv {n}",
+      "en": "monsters Lv {n}"
     },
     "tower.record": {
       "zh_TW": "紀錄：第 {n} 層",
@@ -2738,22 +2802,6 @@
       "ja": "自動（端末に合わせる）",
       "ko": "자동 (기기에 맞춤)",
       "es": "Automática (según el dispositivo)"
-    },
-    "settings.download_size": {
-      "zh_TW": "{name}（{size}）",
-      "en": "{name} ({size})",
-      "zh_CN": "{name}（{size}）",
-      "ja": "{name}（{size}）",
-      "ko": "{name} ({size})",
-      "es": "{name} ({size})"
-    },
-    "settings.download_size_here": {
-      "zh_TW": "{name}（{size}，已下載 {done}）",
-      "en": "{name} ({size}, {done} already here)",
-      "zh_CN": "{name}（{size}，已下载 {done}）",
-      "ja": "{name}（{size}、{done} ダウンロード済み）",
-      "ko": "{name} ({size}, {done} 받음)",
-      "es": "{name} ({size}, {done} ya descargados)"
     },
     "settings.download_confirm": {
       "zh_TW": "畫面品質改為「{name}」？",
@@ -8547,6 +8595,22 @@
       "zh_TW": "退休的老英雄",
       "en": "Old Hero"
     },
+    "npc.nia.name": {
+      "zh_TW": "妮雅",
+      "en": "Nia"
+    },
+    "npc.pip_later.name": {
+      "zh_TW": "皮普",
+      "en": "Pip"
+    },
+    "npc.tobi_later.name": {
+      "zh_TW": "小托",
+      "en": "Tobi"
+    },
+    "npc.slime_pupil.name": {
+      "zh_TW": "史萊姆學生",
+      "en": "Slime Pupil"
+    },
     "npc.scholar.name": {
       "zh_TW": "學者",
       "en": "Scholar"
@@ -10406,6 +10470,42 @@
       "ja": "見ないで、服を着てない……皮もだけど。",
       "ko": "보지 마, 옷을 안 입었어... 피부도.",
       "es": "No mires, no estoy vestido. Ni piel tengo."
-    }
+    },
+    "tower.later_2": { "zh_TW": "第二章：沒有燒掉的村子", "en": "Chapter 2: The Village That Never Burned" },
+    "tower.later_3": { "zh_TW": "第三章：被遺忘者之書", "en": "Chapter 3: The Book of the Forgotten" },
+    "tower.later_4": { "zh_TW": "第四章：一百年", "en": "Chapter 4: The Hundred Years" },
+    "tower.later_5": { "zh_TW": "第五章：星星裡的孩子", "en": "Chapter 5: The Boy in the Star" },
+    "item.mat_star_shard.name": { "zh_TW": "星之碎片", "en": "Star Shard" },
+    "item.mat_star_shard.desc": { "zh_TW": "十年後的塔裡才有的光。鐵匠用它把武器升到 11 級以上。", "en": "Light found only in the tower of ten years later. The smith needs it to raise a weapon past level 10." },
+    "minigame.hold_rule": { "zh_TW": "每一個記號都要拉住他。", "en": "Hold on at every mark." },
+    "minigame.held": { "zh_TW": "你拉住他了。", "en": "You have him." },
+    "minigame.slipped": { "zh_TW": "他的手滑開了……", "en": "His hand slips away..." },
+    "battle.boss_title.fire_night": { "zh_TW": "十年前的那一晚", "en": "That Night, Ten Years Ago" },
+    "battle.boss_title.faceless_captain": { "zh_TW": "從未被原諒的人", "en": "The Man Nobody Forgave" },
+    "battle.boss_title.young_vorkath": { "zh_TW": "沒有懷疑的巫師", "en": "The Wizard without a Doubt" },
+    "battle.boss_title.the_boy": { "zh_TW": "你忘在這裡的人", "en": "The One You Left Behind" },
+    "battle.boss_title.hollow_true": { "zh_TW": "從來沒有人來接的孩子", "en": "The Child Nobody Came For" },
+    "battle.phase.fire_night": { "zh_TW": "風向變了", "en": "The Wind Turns" },
+    "battle.phase.faceless_captain": { "zh_TW": "面具裂開", "en": "The Mask Cracks" },
+    "battle.phase.young_vorkath": { "zh_TW": "全盛之力", "en": "At His Height" },
+    "battle.phase.the_boy": { "zh_TW": "「為什麼不來？」", "en": "\"Why Didn't You Come?\"" },
+    "battle.intent.fire_night_wall": { "zh_TW": "火牆", "en": "Wall of Fire" },
+    "battle.intent.fire_night_bell": { "zh_TW": "警鐘大火", "en": "The Bell and the Blaze" },
+    "battle.intent.faceless_verdict": { "zh_TW": "無面的判決", "en": "Faceless Verdict" },
+    "battle.intent.faceless_too_late": { "zh_TW": "來得太晚", "en": "Too Late" },
+    "battle.intent.boy_last_time": { "zh_TW": "跟上次一樣", "en": "Same as Last Time" },
+    "battle.intent.boy_alone": { "zh_TW": "十年一個人", "en": "Ten Years Alone" },
+    "npc.lamplighter.name": { "zh_TW": "點燈人", "en": "The Lamplighter" },
+    "npc.vorkath_later.name": { "zh_TW": "沃卡司", "en": "Vorkath" },
+    "npc.boy_star.name": { "zh_TW": "男孩", "en": "The Boy" },
+    "npc.mira_later.name": { "zh_TW": "米菈老師", "en": "Miss Mira" },
+    "story.ending.e_l_best.name": { "zh_TW": "十年後：再添兩副碗筷", "en": "Ten Years Later: Two Bowls More" },
+    "story.ending.e_l_best.text": { "zh_TW": "男孩用自己的腳走出了塔。全村的人都站在門口，誰也不敢先說話，直到麵包師大哭出聲。媽媽在桌上多擺了兩副碗筷：一副給他，一副留給星星裡那個終於睡著的孩子。妮雅說，他睡覺會打呼。里歐多了一個弟弟，弟弟第一件事，就是說他的鬍子很難看。", "en": "The boy walked out of the tower on his own two feet. The whole village stood at the door, and nobody dared to speak first, until the baker burst into tears. Mom put two more bowls on the table: one for him, and one for the child in the Star who was asleep at last. Nia says that he snores. Leo has a little brother now, and the first thing his brother did was to tell him that the beard looks awful." },
+    "story.ending.e_l_whole.name": { "zh_TW": "十年後：完整", "en": "Ten Years Later: Whole Again" },
+    "story.ending.e_l_whole.text": { "zh_TW": "男孩回到了他本來的地方。塔安靜地倒下了，這一次，不會再站起來。下山的路上，里歐忽然踩進一個水坑，然後又踩了一次，笑得停不下來。妮雅看著他，很滿意地點點頭：「他在裡面。」那天晚上，里歐吃了三碗燉肉，一根胡蘿蔔也沒有挑出來。", "en": "The boy went back to where he belonged. The tower lay down quietly, and this time it will not get up again. On the way home Leo stepped into a puddle. Then he stepped into it again, and could not stop laughing. Nia watched him and gave a satisfied nod. \"He's in there.\" That evening Leo had three bowls of stew, and did not pick out a single carrot." },
+    "story.ending.e_l_lamplighter.name": { "zh_TW": "十年後：點燈的人", "en": "Ten Years Later: The Lamplighter" },
+    "story.ending.e_l_lamplighter.text": { "zh_TW": "男孩回家了，坐在那張太大的椅子上，把里歐的故事講給每一個人聽。里歐留在星星裡，讓燈一直亮著。每年星光祭，全村的人都到廣場上敲鐘，抬起頭，用力揮手。每年，星星都會眨一下眼睛。沒有一年例外。", "en": "The boy went home. He sits in a chair that is too big for him and tells everybody about Leo. Leo stayed in the Star, to keep the lamp burning. Every year at the festival the whole village comes to the square, rings the bell, looks up and waves. And every year the Star blinks, once. It has never missed a year." },
+    "story.ending.e_l_ashes.name": { "zh_TW": "十年後：灰燼", "en": "Ten Years Later: Ashes" },
+    "story.ending.e_l_ashes.text": { "zh_TW": "神死了，這次是真的。星星也是。人們又叫他英雄。里歐把武器掛回牆上，坐在桌邊。媽媽說起他小時候的事，說他怎麼打破了碗，怎麼躲在樹上。他很有禮貌地笑著聽。那些事，他一件也想不起來。", "en": "The god is dead, really this time. So is the Star. People call Leo a hero again. He hung the weapon back on the wall and sat down at the table. Mom talked about when he was small, how he broke the bowl, how he hid in the tree. He listened with a polite smile. He cannot remember any of it." }
   }
 }

@@ -1,0 +1,48 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "village_girl",
+  "start": "d",
+  "nodes": {
+    "d": {
+      "text": {
+        "zh_TW": "一個學生捧著一張很大的紙，紙比她還大。\n「這是全班一起畫的！米菈老師說，要畫一張有他的全家福。可是我們不知道他長什麼樣子，所以……」",
+        "en": "A pupil is holding a sheet of paper larger than she is.\n\"The whole class drew it! Miss Mira said it should be a family picture with him in it. But we didn't know what he looks like, so...\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（打開來看）",
+            "en": "(Unroll it)"
+          },
+          "next": "see"
+        }
+      ]
+    },
+    "see": {
+      "text": {
+        "zh_TW": "畫上有爸爸、媽媽、你。你旁邊空了一個位子，一個人的位子。上面寫著：「請站在這裡。」",
+        "en": "It shows Dad, and Mom, and you. Next to you there is an empty space, just wide enough for one. In it they have written: \"Please stand here.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "小心地收下畫",
+            "en": "Take the drawing, carefully"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n5_gifts",
+              "delta": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "n5.gift_drawing"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

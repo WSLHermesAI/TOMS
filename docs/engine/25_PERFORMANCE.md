@@ -104,6 +104,21 @@ figure grows to fill the frame); the frame was CPU: `update.ui` 7.3 ms and `upda
 **Where it writes** (the owner: dumps, logs and test data in a folder git does not take): `log/toms.log` and
 `log/perf_dumps/` beside the game, `**/save/cache/` (the sky cache) and `perf_dumps/` (the old place) ignored too.
 
+## 4c. The game stops as a fight begins (2026-12-28)
+
+The owner: "while shooting the whole game is stuck" (bow, floor N01, Debug build). The dump of that run shows one frame of 1298 ms in
+`update.backdrop` as the fight began. A long freeze during the shot itself was not found: pulls, hits and misses run at 20–48 ms a frame.
+
+| Cause | Fix | Debug |
+|---|---|---|
+| the first fight read and parsed `battle.particle` (1.1 MB) on the game's thread | `cParticleRes::f_ReadAhead`: read and parsed on another thread when the game starts; the first `f_Get` takes it (`cResourceManager::f_ParkAhead` / `f_TakeAhead`) | worst frame at the fight's start about 1300 → 184 ms |
+| a finger held and moved during a monster's attack drew its line point by point: one more UI element every frame, without a limit (about 0.8 ms each) | a point only every 3 pixels, the line drawn in at most 24 pieces (`toms::f_ThinStroke`) | climbing for as long as it is held → stays at about 27 ms |
+
+What is left of the 184 ms is the 3D figures going to the GPU for the first time (about 110 ms in Debug).
+
+**Freezes in the log.** After a dump the checker is quiet for 30 s, so a second freeze soon after was not recorded. Every frame longer than
+250 ms (`m_dFreezeMs`) now writes a line to `log/toms.log`: `freeze: 1298 ms: update.game 1279.0, ... (battle, stage N01)`.
+
 ## 5. Files
 
 | What | Where |

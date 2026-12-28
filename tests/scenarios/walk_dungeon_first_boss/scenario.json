@@ -1,0 +1,7 @@
+{
+  "_comment": "Every floor of the dungeon tower has a boss (docs/gameplay/38 §8f): floor 1's way up is locked (the first takeStairs does nothing); its sequence won (each fight at once), the next takeStairs goes up to floor 2, a start of the next climb.",
+  "scene": "climb",
+  "climb": { "chapter": "d_01", "seed": 3, "floor": "D01", "at": [10, 21] },
+  "test": { "frames": 250, "keys": "right@20", "acts": "takeStairs:1@10,winFight@60,winFight@100,winFight@140,winFight@180,takeStairs:1@230" },
+  "expect": { "stage": "D02", "stairUpLocked": true, "flags": ["tower.cleared.d_boss_01"] }
+}

@@ -33,6 +33,11 @@ void f_TestBook(const nlohmann::json& l_jFile, cActorBook& l_oBook) {
     for (const auto& [l_strWeapon, l_jW] : l_jFile["hero"].items())   // name-ok: the file's own words
         for (bool l_bWalk : {false, true}) CHECK(l_oBook.f_Find(l_oBook.f_Hero(l_strWeapon, l_bWalk)), "the hero's actor with " + l_strWeapon);
     for (const auto& [l_strId, l_jM] : l_jFile["monsters"].items()) CHECK(l_oBook.f_Find(l_oBook.f_Monster(l_strId)), "the actor of " + l_strId);   // name-ok
+    for (const char* l_pszWeapon : {"sword", "bow", "wand", "qingxiao_blade", "war_hammer", "twin_daggers", ""})   // name-ok
+        for (bool l_bWalk : {false, true}) {   // Leo at 22, ten years later (docs/gameplay/49 Q318)
+            const std::string l_strBoy = l_oBook.f_Hero(l_pszWeapon, l_bWalk), l_strMan = l_oBook.f_Hero(l_pszWeapon, l_bWalk, "later");   // name-ok
+            CHECK(l_strMan != l_strBoy && l_oBook.f_Find(l_strMan) && l_oBook.f_Hero(l_pszWeapon, l_bWalk, "orphan") == l_strBoy, "his own figure ten years later, the boy's in every other story");   // name-ok
+        }
     CHECK(l_oBook.f_Hero("no such weapon", false).empty() && l_oBook.f_Monster("nobody").empty(), "one without an actor: none");   // name-ok
     CHECK(!l_oBook.f_Hero("", false).empty() && l_oBook.f_Hero("", false) == l_oBook.f_Hero("unarmed", false), "bare hands have a figure");   // name-ok
 

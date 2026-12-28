@@ -30,7 +30,7 @@
         <div id="tower">
             <div id="spire"></div>
             <div data-for="b, i : main.tower"><div class="band" data-class-cleared="b.state == 'cleared'" data-class-next="b.state == 'next'"
-                 data-class-locked="b.state == 'locked'" data-event-click="act('main_chapter', main.tower.size - 1 - i)">
+                 data-class-locked="b.state == 'locked'" data-class-many="main.tower.size > 8" data-event-click="act('main_chapter', main.tower.size - 1 - i)">
                 <div class="blabel">{{b.label}}</div>
                 <div class="bsub">{{b.sub}}</div>
             </div></div>

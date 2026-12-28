@@ -1,0 +1,34 @@
+{
+  "eventId": "ev_n2_visitors_out",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "三位客人都下樓了",
+    "en": "All Three Guests Are Out"
+  },
+  "desc": {
+    "zh_TW": "樓下傳來熟悉的喊聲。",
+    "en": "A familiar shout from below."
+  },
+  "text": {
+    "zh_TW": "樓下傳來熟悉的喊聲。",
+    "en": "A familiar shout from below."
+  },
+  "trigger": {
+    "on": "varChanged",
+    "var": "n2_visitors"
+  },
+  "requires": {
+    "type": "varAtLeast",
+    "var": "n2_visitors",
+    "value": 3
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_visitors_out"
+    }
+  ]
+}

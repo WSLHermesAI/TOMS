@@ -1,0 +1,25 @@
+{
+  "_comment": "The last door: his hand is held at all five marks; Nia climbed along, the elder knows the truth, four gifts: Two Bowls More (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [
+    "n3.nia_climbs",
+    "n2.elder_truth"
+  ],
+  "vars": {
+    "n5_gifts": 4
+  },
+  "dialogue": {
+    "id": "n5_door"
+  },
+  "test": {
+    "frames": 480,
+    "keys": "enter@10,enter@30,enter@60,enter@85,enter@109,enter@133,enter@157,enter@181,enter@300,enter@325,enter@350,enter@375,enter@400,enter@425"
+  },
+  "expect": {
+    "scene": "ending",
+    "ending": "e_l_best",
+    "flags": [
+      "n5.held"
+    ]
+  }
+}

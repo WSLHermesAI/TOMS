@@ -1,0 +1,7 @@
+{
+  "_comment": "The dungeon tower's last theme, the sea of stars (docs/gameplay/38_DUNGEON_TOWER.md §8e, §8f): a climb that starts on floor 10, open once floor 9's boss is beaten; its own boss shuts the way out.",
+  "scene": "climb",
+  "climb": { "chapter": "d_10", "seed": 9, "cleared": ["d_boss_09"] },
+  "test": { "frames": 120, "acts": "takeStairs:1@40" },
+  "expect": { "scene": "stage", "stage": "D10", "walk3d": true, "stairUpLocked": true }
+}

@@ -59,6 +59,7 @@
 <tr><td><code>make_chests.py</code></td><td>make_chests.py -- the tower&#x27;s locked chests (the owner, 2026-12-18; docs/gameplay/14 §5 Q32).</td></tr>
 <tr><td><code>make_combo_sfx.py</code></td><td>make_combo_sfx.py -- writes assets/media/sfx/combo_ready.ogg: the battle&#x27;s &quot;tap now&quot; sound, played when the attack</td></tr>
 <tr><td><code>make_idle_clips.py</code></td><td>Give every monster and NPC that has no idle animation a simple looping one (docs/engine/14_AI_SPRITES.md).</td></tr>
+<tr><td><code>make_later_floors.py</code></td><td>make_later_floors.py -- the maps of &quot;Ten Years Later&quot; (docs/gameplay/49 §5) from plans of cells.</td></tr>
 <tr><td><code>make_magic.py</code></td><td>make_magic.py -- the hero&#x27;s and the monsters&#x27; magic (docs/gameplay/33_MAGIC.md).</td></tr>
 <tr><td><code>make_magic_fx.py</code></td><td>make_magic_fx.py -- the magic&#x27;s particle effects in assets/media/fx/battle.particle (docs/gameplay/33_MAGIC.md §7).</td></tr>
 <tr><td><code>make_magic_sfx.py</code></td><td>make_magic_sfx.py -- the magic&#x27;s sounds into assets/media/sfx (docs/gameplay/33_MAGIC.md §7), named in data/magic.json</td></tr>
@@ -80,7 +81,7 @@
 <li><span class="en">The balance tools fit monsters and the level curve to Dragon Quest III (tools/balance/, doc 34).</span><span class="zh">平衡工具讓怪物和等級曲線貼近 DQ3（tools/balance/，文件 34）。</span></li>
 </ul>
 <h2 id="tests"><span class="en">Tests</span><span class="zh">測試</span></h2>
-<p><span class="en">Unit tests for each system, 283 scenarios (a scripted run of the real game with expectations and a screenshot) and reference-image tests. <code>tools\test.cmd</code> runs only the tests a change can break.</span><span class="zh">每個系統有單元測試、283 個情境測試（用腳本跑真正的遊戲，檢查結果並截圖）和參考圖片測試。<code>tools\test.cmd</code> 只跑改動可能影響的測試。</span></p>
+<p><span class="en">Unit tests for each system, 316 scenarios (a scripted run of the real game with expectations and a screenshot) and reference-image tests. <code>tools\test.cmd</code> runs only the tests a change can break.</span><span class="zh">每個系統有單元測試、316 個情境測試（用腳本跑真正的遊戲，檢查結果並截圖）和參考圖片測試。<code>tools\test.cmd</code> 只跑改動可能影響的測試。</span></p>
 <h2 id="wiki"><span class="en">This wiki</span><span class="zh">這份 wiki</span></h2>
 <p><span class="en">Built by <code>python tools/gdd/make_gdd.py</code> from the game data (run it after changing the data; <code>--check</code> says whether the pages are stale: test <code>data.gdd_up_to_date</code>). The explanations are in <code>tools/gdd/gdd_pages_*.py</code>.</span><span class="zh">由 <code>python tools/gdd/make_gdd.py</code> 從遊戲資料產生（改資料後執行；<code>--check</code> 檢查頁面是否過期：測試 <code>data.gdd_up_to_date</code>）。說明文字在 <code>tools/gdd/gdd_pages_*.py</code>。</span></p>
 

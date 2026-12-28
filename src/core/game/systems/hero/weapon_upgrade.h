@@ -5,6 +5,9 @@
 //   * EXP past the next level's need is thrown away unless "keepExtraExp" (data/weapon_upgrade.json);
 //   * a monster drops each item of its "drops" (enemies.json: [{"item", "chance"}]) with that chance.
 #pragma once
+#include "field_keys.h"
+#include "tower_names.h"
+
 #include <json.hpp>
 
 #include <algorithm>
@@ -26,6 +29,13 @@ struct sWeaponUpgradeRules {
     struct sFamily { std::vector<std::string> m_vWeapons; std::string m_strCommon, m_strRare; };
     std::map<std::string, sFamily> m_mapFamilies;                  // "bow" -> its weapons, its two materials
     std::map<int, std::pair<int, int>> m_mapNeeds;               // level reached -> (common count, rare count)
+    // Ten Years Later (docs/gameplay/49 §6.3): the last levels need star shards, whatever the family; the top one awakens the weapon
+    std::string m_strStar;                                       // the shards' item
+    std::map<int, int> m_mapStars;                               // level reached -> how many
+    int m_iAwakeLevel = 0;                                       // from this level on (0: never) its ultimate does m_fAwakeDamage times, with m_strAwakeFx
+    float m_fAwakeDamage = 1.0f;
+    std::string m_strAwakeFx;
+    float f_UltimateX(int l_iWeaponLevel) const { return m_iAwakeLevel > 0 && l_iWeaponLevel >= m_iAwakeLevel ? m_fAwakeDamage : 1.0f; }
 };
 
 // data/weapon_upgrade.json: {"goldPerLevel", "keepExtraExp", "families": {name: {"weapons", "common", "rare"}},
@@ -59,6 +69,18 @@ inline sWeaponUpgradeRules f_UpgradeRulesFromJson(const nlohmann::json& l_jJ, co
     return l_oR;
 }
 
+// The same file's "star" (the shards' item), "needs": {"11": {"star": 1}} and "awakening": {"level", "damage", "fx"}
+inline void f_StarRulesFromJson(const nlohmann::json& l_jJ, sWeaponUpgradeRules& l_oR) {
+    if (!l_jJ.is_object()) return;
+    l_oR.m_strStar = l_jJ.value(field::g_pszStar, std::string());
+    for (const auto& [l_strLv, l_jN] : l_jJ.value(field::g_pszNeeds, nlohmann::json::object()).items())
+        if (l_jN.is_object() && l_jN.value(field::g_pszStar, 0) > 0) l_oR.m_mapStars[std::atoi(l_strLv.c_str())] = l_jN.value(field::g_pszStar, 0);
+    const nlohmann::json l_jA = l_jJ.value(field::g_pszAwakening, nlohmann::json::object());
+    l_oR.m_iAwakeLevel = l_jA.value(field::g_pszLevel, 0);
+    l_oR.m_fAwakeDamage = std::max(1.0f, l_jA.value(field::g_pszDamage, 1.0f));
+    l_oR.m_strAwakeFx = l_jA.value(field::g_pszFx, std::string());
+}
+
 // The family a weapon belongs to (null: none, it needs no materials).
 inline const sWeaponUpgradeRules::sFamily* f_UpgradeFamily(const sWeaponUpgradeRules& l_oR, const std::string& l_strWeapon) {
     for (const auto& [l_strName, l_oF] : l_oR.m_mapFamilies)
@@ -70,6 +92,7 @@ inline const sWeaponUpgradeRules::sFamily* f_UpgradeFamily(const sWeaponUpgradeR
 inline sUpgradeCost f_UpgradeCost(const sWeaponUpgradeRules& l_oR, const std::string& l_strWeapon, int l_iToLevel) {
     sUpgradeCost l_oC;
     l_oC.m_iGold = l_oR.m_iGoldPerLevel * std::max(0, l_iToLevel);
+    if (const auto l_itS = l_oR.m_mapStars.find(l_iToLevel); l_itS != l_oR.m_mapStars.end() && !l_oR.m_strStar.empty()) l_oC.m_vItems.push_back({l_oR.m_strStar, l_itS->second});
     const auto l_itN = l_oR.m_mapNeeds.find(l_iToLevel);
     const sWeaponUpgradeRules::sFamily* l_pF = f_UpgradeFamily(l_oR, l_strWeapon);
     if (l_itN == l_oR.m_mapNeeds.end() || !l_pF) return l_oC;

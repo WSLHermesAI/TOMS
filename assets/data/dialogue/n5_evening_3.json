@@ -1,0 +1,62 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "ten",
+  "nodes": {
+    "ten": {
+      "text": {
+        "zh_TW": "第十年，最後一個晚上。床沒有鋪。那個綁好的包袱，已經拆開了。\n男孩坐在地上，旁邊坐著那個很老很老的影子。",
+        "en": "The tenth year, the last evening. The bed is not made. The bundle that was always tied has been undone.\nThe boy sits on the ground. Beside him sits the very old shadow."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（聽他們說話）",
+            "en": "(Listen to them)"
+          },
+          "next": "talk"
+        }
+      ]
+    },
+    "talk": {
+      "text": {
+        "zh_TW": "「他們不會來了。」影子說。它沒有在騙他，它是真的這樣想。「我也等過。等久了，就不會痛了。會變成餓。」\n「你要不要，跟我一起餓？」",
+        "en": "\"They are not coming,\" says the shadow. It isn't lying to him. It believes it. \"I waited, too. After a while it stops hurting. It turns into hunger.\"\n\"Will you be hungry with me?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（……）",
+            "en": "(...)"
+          },
+          "next": "girl"
+        }
+      ]
+    },
+    "girl": {
+      "text": {
+        "zh_TW": "男孩沒有回答。這時候，很遠很遠的下面，一個小小的聲音穿過了星星：\n「喂——上面有人嗎？我叫妮雅！你叫什麼名字？」",
+        "en": "The boy does not answer. And then, from very far below, a small voice comes through the Star:\n\"Hello! Is anybody up there? I'm Nia! What's your name?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（往前走）",
+            "en": "(Go on)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n5.evening_3"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

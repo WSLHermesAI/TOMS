@@ -229,6 +229,7 @@ bool cGame::f_ScenarioPlayer(const nlohmann::json& l_jSc, std::string& l_strErro
     if (l_jP.contains(toms::field::g_pszExp)) m_oPl.m_iExp = l_jP[toms::field::g_pszExp].get<int>();
     if (l_jP.contains(toms::field::g_pszLv)) m_oPl.m_iLv = l_jP[toms::field::g_pszLv].get<int>();
     if (l_jP.contains(toms::field::g_pszMp)) m_oPl.m_iMp = l_jP[toms::field::g_pszMp].get<int>();   // the MP to start with (docs/gameplay/33)
+    if (l_jP.contains(toms::field::g_pszCrystals)) m_oPl.m_iCrystals = std::max(0, l_jP[toms::field::g_pszCrystals].get<int>());
     if (l_jP.contains(toms::field::g_pszAttrPoints)) m_oPl.m_iAttrPoints = std::max(0, l_jP[toms::field::g_pszAttrPoints].get<int>());   // to place on the Status tab
     if (l_jP.contains(toms::field::g_pszKeys)) {
         const nlohmann::json& l_jK = l_jP[toms::field::g_pszKeys];

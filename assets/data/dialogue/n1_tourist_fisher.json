@@ -1,0 +1,44 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N02: the third tourist.",
+  "npcId": "fisherman",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一位釣客坐在水桶上，釣線垂進地板的裂縫裡。\n「導覽手冊說塔裡有海。我排了三個小時。」",
+        "en": "An angler sits on a bucket, his line hanging into a crack in the floor.\n\"The guide book says there's a sea in this tower. I queued for three hours.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「有東西上鉤嗎？」",
+            "en": "\"Any bites?\""
+          },
+          "next": "bite"
+        }
+      ]
+    },
+    "bite": {
+      "text": {
+        "zh_TW": "「有啊，剛剛有東西從下面拉我，還跟我說『不要走』。聲音像個小孩。」\n他看了看釣線，臉色慢慢變了。「……我還是先回家好了。」",
+        "en": "\"Oh yes. Something down there pulled, and said 'don't go'. It sounded like a child.\"\nHe looks at his line, and slowly turns pale. \"...I think I'll go home.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「請走樓梯，不要停下來。」",
+            "en": "\"Take the stairs, and don't stop.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n1_tourists",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

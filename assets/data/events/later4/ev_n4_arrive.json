@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n4_arrive",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "一百年",
+    "en": "The Hundred Years"
+  },
+  "desc": {
+    "zh_TW": "沙子蓋過了整座塔。",
+    "en": "Sand has buried the whole tower."
+  },
+  "text": {
+    "zh_TW": "沙子蓋過了整座塔。",
+    "en": "Sand has buried the whole tower."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N16"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_arrive"
+    }
+  ]
+}

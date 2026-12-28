@@ -94,3 +94,6 @@ Tests: `unit.floor_scenery_test` (the same floor twice, no pool under a door or 
 - In the first-person view, a wall behind the hero still covers much of the screen on some tiles. It did before too; the
   see-through round is the owner's setting (29).
 - The 3D town (39) has its own scenes and is not changed by this.
+
+**The dungeon tower's five themes** (volcano, ocean, river, cavern, sky) use this too, with a sea in place of the walls:
+[38 §8d](38_DUNGEON_TOWER.md).

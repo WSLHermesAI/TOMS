@@ -79,6 +79,14 @@ std::vector<glm::vec2> f_ShapeCorners(const std::string& l_strName) {
     return {};
 }
 
+std::vector<glm::vec2> f_ThinStroke(const std::vector<glm::vec2>& l_vStroke, size_t l_nMost) {
+    if (l_nMost == 0 || l_vStroke.size() <= l_nMost + 1) return l_vStroke;
+    std::vector<glm::vec2> l_vOut;
+    l_vOut.reserve(l_nMost + 1);
+    for (size_t l_nI = 0; l_nI <= l_nMost; l_nI++) l_vOut.push_back(l_vStroke[l_nI * (l_vStroke.size() - 1) / l_nMost]);
+    return l_vOut;
+}
+
 int f_GestureTier(const std::string& l_strCue) {
     if (l_strCue == toms::gesture::g_pszWay) return 1;
     if (l_strCue == toms::gesture::g_pszV) return 2;

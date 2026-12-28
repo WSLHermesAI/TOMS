@@ -256,6 +256,21 @@ int main() {
         fs::remove_all(l_oDir, l_oEc);
     }
 
+    {   // a particle file read ahead on another thread: the same contents, taken once
+        const std::string l_strFx = "media/fx/battle.particle";   // name-ok
+        cResourceManager l_oNow, l_oAhead;
+        cParticleRes::f_ReadAhead(l_oAhead, l_strFx);
+        auto l_spA = l_oNow.f_Get<cParticleRes>(l_strFx), l_spB = l_oAhead.f_Get<cParticleRes>(l_strFx);
+        CHECK(l_spA->f_Ok() && l_spB->f_Ok() && l_spA->f_File().m_vEffects.size() == l_spB->f_File().m_vEffects.size() && l_spA->f_Bytes() == l_spB->f_Bytes(), "read ahead: as read now");
+        CHECK(!l_oAhead.f_TakeAhead(l_strFx), "taken once");
+        cParticleRes::f_ReadAhead(l_oAhead, l_strFx);
+        CHECK(!l_oAhead.f_TakeAhead(l_strFx), "loaded already: not read again");
+        cParticleRes::f_ReadAhead(l_oAhead, "media/fx/none.particle");   // name-ok
+        CHECK(!l_oAhead.f_Get<cParticleRes>("media/fx/none.particle")->f_Ok(), "a missing file still fails");   // name-ok
+        cResourceManager l_oGone;
+        cParticleRes::f_ReadAhead(l_oGone, l_strFx);   // nobody asks: the manager waits for it and lets it go
+    }
+
     std::printf("resource_test: %s (%d failure(s))\n", g_iFail ? "FAILED" : "passed", g_iFail);
     return g_iFail ? 1 : 0;
 }

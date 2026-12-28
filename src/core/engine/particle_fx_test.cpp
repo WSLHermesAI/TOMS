@@ -93,7 +93,7 @@ void f_TestJson() {
     CHECK(l_oE.m_oColorOverLife.m_vKeys.size() == 2 && l_oE.m_oColorOverLife.m_vKeys[1].m_oEase.m_iKind == sEase::m_iBezier, "bezier ease kept");
     CHECK(l_oE.m_vFrames.size() == 2 && l_oE.m_bFramesByFps && l_oE.m_bRandomFrame, "flipbook");
     CHECK(l_oE.m_oBlend == sBlend::f_Screen() && l_oE.m_oBlend.f_PresetName() == "screen", "custom factors that equal a preset");
-    CHECK(l_strOnce.find("\"blend\": \"screen\"") != std::string::npos, "written as the preset name");
+    CHECK(l_strOnce.find("\"blend\":\"screen\"") != std::string::npos, "written as the preset name");
 
     // Defaults.
     sParticleFile l_oD = f_Parse(R"({"effects": [{"name": "x", "emitters": [{"name": "m", "sprite": "dot"}]}]})");
@@ -471,8 +471,8 @@ void f_TestGpuSimulation() {
           "simulation: gpu (10 particles) on the GPU, cpu (100000) on the CPU, auto by the threshold");
     l_oNoCompute.f_Play(&l_oForced.m_vEffects[0], 1);
     CHECK(l_oNoCompute.f_GpuEmitters() == 0, "\"gpu\" without compute shaders: the CPU");
-    CHECK(f_ParticlesToJson(l_oForced).find("\"simulation\": \"gpu\"") != std::string::npos &&
-              f_ParticlesToJson(l_oForced).find("\"simulation\": \"auto\"") == std::string::npos,
+    CHECK(f_ParticlesToJson(l_oForced).find("\"simulation\":\"gpu\"") != std::string::npos &&
+              f_ParticlesToJson(l_oForced).find("\"simulation\":\"auto\"") == std::string::npos,
           "written when not auto");
     sParticleFile l_oBad;
     std::string l_strErr;

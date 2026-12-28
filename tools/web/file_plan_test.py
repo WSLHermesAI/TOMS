@@ -127,14 +127,15 @@ def main():
         put(data, 'looks.json', {'monster': {}, 'slimy': {'base': 'monster', 'character': 'anim/slime.anim'}})
         put(data, 'enemies.json', {'slime': {'look': 'slimy'}, 'bat': {'look': 'slimy'}})
         put(data, 'items.json', {'bow': {'sound': 'sfx.hit'}, 'sword': {}})
-        for f in ('hero', 'hero_walk', 'sword_clips', 'sword', 'arrow', 'slime', 'nobody'):   # the 3D fighters
+        for f in ('hero', 'hero_walk', 'sword_clips', 'sword', 'arrow', 'slime', 'nobody', 'grown', 'nia'):   # the 3D fighters
             put(media, 'actors3d/%s.glb' % f, 'GLB ' + f)
         put(data, 'actors3d.json', {
+            'heroOfStory': {'later': {'sword': {'battle': 'grown', 'walk': 'grown'}}},
             'hero': {'sword': {'battle': 'hero_sword', 'walk': 'hero_sword_walk'}}, 'monsters': {'slime': 'slime3d'},
             'actors': {'hero': {'model': 'actors3d/hero.glb', 'shot': {'model': 'actors3d/arrow.glb'}},
                        'hero_sword': {'base': 'hero', 'clips': 'actors3d/sword_clips.glb', 'attach': [{'model': 'actors3d/sword.glb'}]},
                        'hero_sword_walk': {'base': 'hero_sword', 'model': 'actors3d/hero_walk.glb'},
-                       'slime3d': {'model': 'actors3d/slime.glb'}, 'baker3d': {'model': 'actors3d/baker.glb'}, 'unused': {'model': 'actors3d/nobody.glb'}}})
+                       'slime3d': {'model': 'actors3d/slime.glb'}, 'baker3d': {'model': 'actors3d/baker.glb'}, 'grown': {'model': 'actors3d/grown.glb'}, 'nia3d': {'model': 'actors3d/nia.glb'}, 'unused': {'model': 'actors3d/nobody.glb'}}})
         for f in ('house', 'sky'):   # the 3D town
             put(media, 'town/%s.glb' % f, 'GLB ' + f)
         put(media, 'actors3d/baker.glb', 'GLB baker')
@@ -142,6 +143,7 @@ def main():
         put(data, 'town.json', {'hero': {'weapon': 'sword'}, 'models': {'house': {'model': 'town/house.glb'}}, 'stage': {'sky': 'town/sky.glb'}, 'ground': [{'look': 'sand'}]})
         put(data, 'town_people.json', {'people': [{'actor': 'baker3d'}, {'sprite': 'npc'}]})
         put(data, 'version.json', {'number': 7})
+        put(data, 'tower_run.json', {'friends': {'nia': {'actor': 'nia3d'}}, 'stories': [{'id': 'orphan', 'chapters': [{'id': 'c'}]}, {'id': 'later', 'chapters': [{'id': 'n', 'friend': 'nia'}]}]})
         cfg = {'exclude': ['fonts/**'], 'downloadable': ['actors3d/**', 'anim/**', 'atlas/**', 'sfx/**', 'music/**', 'stage3d/**', 'fx/**', 'town/**'],
                'core': ['atlas/game.*', 'anim/npc.anim'], 'fight': ['fx/battle.particle'], 'fightSources': []}
         put(tmp, 'web_parts.json', cfg)
@@ -158,6 +160,7 @@ def main():
         check([f for f in needs.get('gear/sword', []) if f.startswith('actors3d/')] ==
               ['actors3d/%s.glb' % f for f in ('arrow', 'hero', 'hero_walk', 'sword', 'sword_clips')],
               'gear: the 3D hero who holds it, in battle and walking, through "base": %s' % needs.get('gear/sword'))
+        check(needs.get('story/later') == ['actors3d/grown.glb', 'actors3d/nia.glb'] and 'story/orphan' not in needs, 'a story: its own hero and who climbs along')
         check('actors3d/nobody.glb' not in files, 'a 3D fighter nobody is played by: core')
         check(needs.get('look/forest') == ['stage3d/looks/forest/top_c.jpg'], 'a look: its folder')
         check({'town/house.glb', 'town/sky.glb', 'actors3d/baker.glb', 'actors3d/hero.glb', 'stage3d/looks/sand/ground.jpg'} <= set(needs.get('town', []))

@@ -31,7 +31,7 @@ struct sSceneryFloor {
     std::vector<glm::ivec2> m_vFlat;         // nothing uneven here nor beside it (doors, gates, cages, big monsters)
     std::vector<glm::ivec2> m_vTaken;        // something stands here: no water under it, no small thing in its way
     float m_fWallHeight = 1.0f;
-    bool m_bSmooth = false;                  // smooth walls (the mazes): only open middles are uneven, no nooks, no sea
+    bool m_bSmooth = false;                  // smooth walls (the mazes): only open middles are uneven, no nooks; no sea unless the look has a "shoreDrop"
 };
 
 // A funny thing in a nook of a wall: bumped, it answers
@@ -77,11 +77,13 @@ private:
     struct sLook {
         std::string m_strLiquid, m_strSea;
         float m_fPools = 0, m_fRaised = 0, m_fPatches = 0, m_fTall = 0, m_fThings = 0, m_fWallThings = 0, m_fWaterThings = 0;
+        float m_fShoreDrop = 0, m_fShoreThings = 0, m_fFarThings = 0, m_fOpenThings = 0;   // a maze with no walls: its ground's edge drops into the sea
+        bool m_bMazeThings = false;                                     // small things in a maze too
         int m_iSeaThings = 0;
         std::vector<glm::vec3> m_vPatches;
         std::vector<float> m_vTall;
         std::vector<sPalette> m_vPalettes;
-        tPieces m_vThings, m_vWallThings, m_vWater, m_vSea;
+        tPieces m_vThings, m_vWallThings, m_vWater, m_vSea, m_vShore, m_vFar, m_vOpen;
         std::vector<std::string> m_vNooks;
     };
     struct sPlaced { std::string m_strPiece; glm::vec3 m_v3At{0.0f}; float m_fTurn = 0, m_fScale = 1; };
@@ -90,6 +92,8 @@ private:
     char f_Cell(int l_iX, int l_iY) const;
     bool f_Wall(int l_iX, int l_iY) const { return f_Cell(l_iX, l_iY) == '#'; }
     bool f_OpenAround(int l_iX, int l_iY) const;
+    int f_FromOpen(int l_iX, int l_iY) const;                       // how many tiles a wall is from the open ground: 1, 2, 3 (or more)
+    bool f_Shore() const { return m_bSmooth && m_pLook->m_fShoreDrop > 0.0f && m_mapLiquids.count(m_pLook->m_strSea) > 0; }
     float f_LevelHeight(char l_cL, bool l_bSurface) const;
     float f_HeightAt(float l_fX, float l_fZ, bool l_bSurface) const;
     static const std::string& f_Choose(const tPieces& l_vP, float l_fR);
@@ -97,6 +101,8 @@ private:
     void f_MakeWalls(const sSceneryFloor& l_oF);
     void f_MakeNooks(const sSceneryFloor& l_oF);
     void f_MakeThings(const sSceneryFloor& l_oF);
+    void f_MakeWallThing(int l_iX, int l_iY, float l_fWallHeight);
+    void f_Put(const tPieces& l_vP, uint32_t l_uKind, int l_iX, int l_iY, const glm::vec3& l_v3At);
 
     bool m_bOn = false, m_bMoods = false, m_bSmooth = false;
     std::string m_strModel, m_strLiquidColor, m_strLiquidNormal;

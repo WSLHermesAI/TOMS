@@ -109,6 +109,9 @@ private:
 class cParticleRes : public cResource {
     TOMS_OBJECT(ParticleRes)
 public:
+    // Reads and parses the file on another thread now, so the first f_Get of it does not stop the game (battle.particle: 1 MB,
+    // 1.3 s in a Debug build; the owner, 2026-12-28). Its atlases still load in f_Get. Nothing where there are no threads.
+    static void f_ReadAhead(cResourceManager& l_oRm, const std::string& l_strName);
     const toms::fx::sParticleFile& f_File() const { return m_oFile; }
     const toms::fx::sEffect* f_Find(const std::string& l_strEffect) const { return m_oFile.f_Find(l_strEffect); }
     const toms::anim::sAtlasSet& f_Atlases() const { return m_oAtlases.f_Set(); }

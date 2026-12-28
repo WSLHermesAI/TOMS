@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n1_sign",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "歡迎光臨",
+    "en": "Welcome"
+  },
+  "desc": {
+    "zh_TW": "皮普的觀光看板。",
+    "en": "Pip's board for tourists."
+  },
+  "text": {
+    "zh_TW": "一塊大看板。",
+    "en": "A big board."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_sign"
+    }
+  ]
+}

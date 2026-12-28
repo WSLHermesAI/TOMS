@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_gift_joke",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "給他的冷笑話",
+    "en": "A Bad Joke for Him"
+  },
+  "desc": {
+    "zh_TW": "皮普清了清喉嚨。",
+    "en": "Pip clears his throat."
+  },
+  "text": {
+    "zh_TW": "皮普清了清喉嚨。",
+    "en": "Pip clears his throat."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_gift_joke"
+    }
+  ]
+}

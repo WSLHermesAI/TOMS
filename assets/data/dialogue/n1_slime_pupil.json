@@ -1,0 +1,78 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N02: a pupil of Sir Wobbles' school minds the gift shop (the store).",
+  "npcId": "slime_pupil",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一隻戴著店員帽的小史萊姆，在櫃檯後面立正。\n「歡、歡迎光臨！我是晃晃爵士騎士學校二年級，打工中！我是好的那種，不會咬人！」",
+        "en": "A little slime in a shop cap stands to attention behind the counter.\n\"W-welcome! Second year at Sir Wobbles' school for knights, part-time! I'm the good kind, I don't bite!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「看看商品。」",
+            "en": "\"Let me see your wares.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "openStore"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "「晃晃爵士好嗎？」",
+            "en": "\"How is Sir Wobbles?\""
+          },
+          "next": "sir"
+        },
+        {
+          "label": {
+            "zh_TW": "「有沒有看見一個小女孩？」",
+            "en": "\"Have you seen a little girl?\""
+          },
+          "next": "girl"
+        },
+        {
+          "label": {
+            "zh_TW": "「再見。」",
+            "en": "\"Goodbye.\""
+          },
+          "next": null
+        }
+      ]
+    },
+    "sir": {
+      "text": {
+        "zh_TW": "「校長很好！校長說，騎士的第一課是：不要站在會滑的地方。」\n「他自己每天滑倒三次。」",
+        "en": "\"The headmaster is well! He says a knight's first lesson is: never stand where it's slippery.\"\n\"He slips three times a day.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「聽起來像他。」",
+            "en": "\"Sounds like him.\""
+          },
+          "next": "hi"
+        }
+      ]
+    },
+    "girl": {
+      "text": {
+        "zh_TW": "「有！她買了一盒蠟筆，一直在牆上畫畫。我說不可以，她說：『他看得見。』」\n小史萊姆小聲說：「我沒有再問，因為我有點怕。」",
+        "en": "\"Yes! She bought a box of crayons and keeps drawing on the walls. I told her not to, and she said: 'He can see it.'\"\nThe slime whispers: \"I didn't ask again. I was a bit scared.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你做得很好。」",
+            "en": "\"You did well.\""
+          },
+          "next": "hi"
+        }
+      ]
+    }
+  }
+}

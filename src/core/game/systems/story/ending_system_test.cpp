@@ -44,12 +44,13 @@ int main() {
     {
         sEndingDefinition l_oD;
         l_oD.m_strId = "e_test"; l_oD.m_strNameKey = "story.ending.test.name"; l_oD.m_strTextKey = "story.ending.test.text";
-        l_oD.m_strTone = "bad"; l_oD.m_bAllowsRebirth = true;
+        l_oD.m_strTone = "bad"; l_oD.m_bAllowsRebirth = true; l_oD.m_strChapter = "ch_07";
         l_oD.m_jRequires = nlohmann::json{{"type", "always"}};
         auto l_jJ = f_ToJson(l_oD);
         sEndingDefinition l_oD2 = f_EndingFromJson(l_jJ);
         CHECK(l_oD2.m_strId == "e_test" && l_oD2.m_strNameKey == "story.ending.test.name", "round-trip: id/name key");
         CHECK(l_oD2.m_bAllowsRebirth, "round-trip: allowsRebirth");
+        CHECK(l_oD2.m_strChapter == "ch_07", "round-trip: chapter");
     }
     CHECK(f_EndingFromJson(nlohmann::json(nullptr)).m_strId.empty(), "endingFromJson(null) returns a default, not a throw");
 

@@ -1,0 +1,44 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N02: the fourth tourist.",
+  "npcId": "bard",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一位吟遊詩人對著空蕩蕩的貨架唱歌：\n「♪ 里歐身高八尺，一拳打穿高塔——♪」",
+        "en": "A bard is singing to the empty shelves:\n\"Leo stood eight feet tall, and punched right through the tower wall--\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我沒有八尺高。」",
+            "en": "\"I'm not eight feet tall.\""
+          },
+          "next": "art"
+        }
+      ]
+    },
+    "art": {
+      "text": {
+        "zh_TW": "他上下打量你，嘆了一口氣。\n「藝術有藝術的需要。……不過，你怎麼會有一張沒說過再見的臉？這個我寫得進去。」",
+        "en": "He looks you up and down, and sighs.\n\"Art has its needs. ...But why do you have the face of a man who never said goodbye? That, I can use.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「先下樓，再寫。」",
+            "en": "\"Downstairs first. Then write.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n1_tourists",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "sit",
+  "nodes": {
+    "sit": {
+      "text": {
+        "zh_TW": "星星的中央，一個男孩抱著膝蓋坐著。他站起來，手上拿著跟你一模一樣的武器。\n「你教我的。」他說，「你每打一場，我就學會一次。」",
+        "en": "In the middle of the Star a boy sits with his arms round his knees. He stands up. He is holding the same weapon as you.\n\"You taught me,\" he says. \"Every fight of yours, I learned it too.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我是來接你的。」",
+            "en": "\"I've come to fetch you.\""
+          },
+          "next": "late"
+        }
+      ]
+    },
+    "late": {
+      "text": {
+        "zh_TW": "「你騙人！」他的聲音破掉了，「你是來把星星修好的！修好了，你又會回家！」\n他背後的黑暗，慢慢張開了手。",
+        "en": "\"You're lying!\" His voice breaks. \"You came to mend the Star! And when it's mended you'll go home again!\"\nBehind him the darkness slowly opens its hands."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「那就先打一場。打完，你要聽我說。」",
+            "en": "\"Then we fight first. And after that you listen to me.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

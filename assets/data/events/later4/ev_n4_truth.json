@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n4_truth",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "他早就知道",
+    "en": "He Knew"
+  },
+  "desc": {
+    "zh_TW": "最後一段回憶，是門打開的樣子。",
+    "en": "The last memory: the door, open."
+  },
+  "text": {
+    "zh_TW": "最後一段回憶，是門打開的樣子。",
+    "en": "The last memory: the door, open."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_truth"
+    }
+  ]
+}

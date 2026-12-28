@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -22,9 +23,12 @@ struct sClimb;
 
 struct sDungeonFloor {                                   // "tower" "floors": one of them
     std::string m_strShape;                              // "shape"
+    std::string m_strLook;                               // "look": its theme (stage3d.json "looks"); "": its shape's
+    std::map<std::string, std::string> m_mapName;        // "name", a language each: said in "floorName" for {shape}
     int m_iMonsters = 1;                                 // "monsters": whose monsters: a floor of the story tower
     float m_fHpX = 1.0f, m_fAtkX = 1.0f, m_fGoldX = 1.0f;   // "hpX", "atkX", "goldX"
     std::string m_strBoss;                               // "boss": it guards the way up, in its hall
+    std::map<std::string, int> m_mapBossNumbers;         // "bossNumbers": its hp, atk, def, exp, gold here; one left out: enemies.json's
     std::vector<std::string> m_vGuards;                  // "guards": fought before it, one after another
 };
 

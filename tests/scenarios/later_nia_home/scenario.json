@@ -1,0 +1,22 @@
+{
+  "_comment": "After the Faceless Captain: Nia is sent home (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [],
+  "dialogue": {
+    "id": "n3_boss"
+  },
+  "test": {
+    "frames": 130,
+    "keys": "enter@10,down@30,enter@45,enter@65,enter@85,enter@95"
+  },
+  "expect": {
+    "scene": "stage",
+    "flags": [
+      "n3.nia_home",
+      "n3.done"
+    ],
+    "notFlags": [
+      "n3.nia_climbs"
+    ]
+  }
+}

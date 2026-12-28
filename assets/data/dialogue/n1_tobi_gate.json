@@ -1,0 +1,22 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N03: Tobi holds the gate.",
+  "npcId": "tobi_later",
+  "start": "post",
+  "nodes": {
+    "post": {
+      "text": {
+        "zh_TW": "小托握著長槍，站在走道正中央，一動也不動。\n「報告！目前為止，有兩隻蝙蝠想過去。我跟牠們談過了。」",
+        "en": "Tobi stands in the middle of the way with his spear, perfectly still.\n\"Reporting! So far two bats wanted to pass. I had a word with them.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「做得好。」",
+            "en": "\"Well done.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

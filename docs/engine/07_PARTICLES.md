@@ -110,6 +110,11 @@ one-shot versus looping effects.
 One file holds several **effects**. An effect is a named group of **emitters** (what `.prtg` was).
 The extension is `.particle`; not `.fx`, which Visual Studio treats as a shader.
 
+**How it is written (2026-12-28):** one emitter a line, no other spaces. With a line for every number `battle.particle` was 1,138 KB,
+60% of it spaces; now it is 465 KB with the same contents. The particle editor (`f_ParticlesToJson`) and the Python tools
+(`tools/particle/particle_file.py`, `f_save`) write the same layout; `python tools/particle/particle_file.py FILE` rewrites a file in it.
+The example below is spread out only to be read; any JSON layout can be opened.
+
 ```jsonc
 {
   "version": 1,

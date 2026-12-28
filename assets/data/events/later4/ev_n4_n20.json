@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n4_n20",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "全盛時的他",
+    "en": "In His Best Years"
+  },
+  "desc": {
+    "zh_TW": "他站得很直，王冠是新的。",
+    "en": "He stands very straight. The crown is new."
+  },
+  "text": {
+    "zh_TW": "他站得很直，王冠是新的。",
+    "en": "He stands very straight. The crown is new."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N20"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_n20"
+    }
+  ]
+}

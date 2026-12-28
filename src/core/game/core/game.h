@@ -265,7 +265,9 @@ public:
     void f_TitleCancel();
     void f_RefreshSlots();
     bool f_ReadSettings();
+    void f_SetUpCastStory();    // whose figure the hero is in this story, who climbs along (docs/gameplay/49)
     void f_SetUpControls();     // Settings > Controls: the keys' file, what its screen tells the game
+    void f_UseDownloadQuality();   // the saved quality's files from now on (after f_SettingsArrived)
     void f_SettingsArrived();   // the web: the saved settings, read once IndexedDB has them
     std::string f_UiSpritesheet() const;
     std::vector<std::string> f_MissingUiSprites() const;
@@ -643,6 +645,8 @@ private:
 public:
     // --skip-start-story (the screenshot tests): New Game goes straight to stage 1, as before the start story.
     void f_SetSkipStartStory(bool l_bOn) { m_bSkipStartStory = l_bOn; }
+    // A run from Visual Studio or a web page on this computer: a story marked "developerOpen" can be played at once (docs/gameplay/49 Q313).
+    void f_SetDeveloperRun(bool l_bOn);
     // Reward events (docs/gameplay/07 phase 6, data/minigames.json): opened by the dialogue action {"type": "miniGame", "id": ...}.
     // Enter / a tap: start, then tap the points, then close; Esc closes when not playing.
     bool f_MiniGameOpen() const { return m_oMiniGame.m_bOpen; }

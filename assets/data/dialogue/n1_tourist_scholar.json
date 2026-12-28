@@ -1,0 +1,48 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01: the second tourist; he explains the remembered monsters (docs/gameplay/49 §6.4).",
+  "npcId": "scholar",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一位學者趴在地上寫筆記。\n「噓！我觀察一個小時了。你看，牠們身上有星光的裂痕。牠們不是新的怪物，是『回憶』。」",
+        "en": "A scholar lies on the floor, writing notes.\n\"Shh! I've watched them for an hour. See the cracks of starlight? They are not new monsters. They are memories.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「誰的回憶？」",
+            "en": "\"Whose memories?\""
+          },
+          "next": "who"
+        }
+      ]
+    },
+    "who": {
+      "text": {
+        "zh_TW": "「看起來……是你的。所以牠們認得你的招式！\n同一招連用三次，第四次就會被看穿，傷害只剩一半。換一招，牠們就又忘了。」",
+        "en": "\"Yours, by the look of it. So they know your moves!\nUse one move three times in a row and they see through the fourth: half the damage. Do something else, and they forget again.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「很有用。現在請下樓。」",
+            "en": "\"Very useful. Now please go downstairs.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n1_tourists",
+              "delta": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "n1.scholar"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "ice",
+  "nodes": {
+    "ice": {
+      "text": {
+        "zh_TW": "一本書掉在地上，凍成了一塊冰。\n隔著冰，你看得見一個名字：「露比，五歲。」",
+        "en": "A book lies on the floor, frozen into a block of ice.\nThrough the ice you can read a name: \"Ruby, five years old.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "大聲唸出她的名字",
+            "en": "Read her name aloud"
+          },
+          "next": "said"
+        }
+      ]
+    },
+    "said": {
+      "text": {
+        "zh_TW": "「露比。」\n冰裂開了。書頁自己翻動起來，最後一頁多了一行字：「有人唸了我的名字。」一盞小燈，在書架上亮了。",
+        "en": "\"Ruby.\"\nThe ice cracks. The pages turn by themselves, and on the last one there is a new line: \"Somebody said my name.\" On the shelf a small lamp lights up."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（把書放回燈旁邊）",
+            "en": "(Put the book beside the lamp)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n3_names",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -61,13 +61,14 @@ public:
     void f_BuildDownloadUi(toms::sUiOverlay& l_oO) const;
     bool f_FileGateEvent(const std::string& l_strName);
     // What is downloaded (the web, docs/engine/32 §7): the qualities to choose from (none on the desktop), in the order of
-    // toms::gfx::eLevel (high, medium, low: cGraphicsLevel asks for them), the one in use, and a level's name with the
-    // quality's size and what is here already ("High (61.0 MB, 6.0 MB already here)").
+    // toms::gfx::eLevel (high, medium, low: cGraphicsLevel asks for them), and the one in use.
     int f_SettingsDownloadRowCount() const;
     static const std::vector<std::string>& f_DownloadQualities();
     int f_DownloadQualityIndex() const;
     bool f_DownloadUnchosen() const;   // the player has not said yet which: asked before the first download
-    std::string f_DownloadLabel(const std::string& l_strName, int l_iIdx, bool l_bWithHere = true) const;
+    // The quality of the files from now on; whoever waits for files waits for that quality's (the saved one is read after the title
+    // is up on the web, when the floor behind it was already asked for in another).
+    void f_UseQuality(const std::string& l_strQuality);
     // Chosen: saved; the first choice (on the title, before any download) counts at once, a later one relaunches the game.
     void f_ApplyDownloadQuality(int l_iIdx);
 
@@ -75,7 +76,8 @@ private:
     const sFileGate& f_Waiting() const;   // the one the box is about
     bool f_FloorGateShown() const;
     bool f_TownGateShown() const;
-    bool f_UpdateTownGate();              // true: still waiting
+    bool f_UpdateTownGate();
+    void f_AskAgain(const toms::sFileGate& l_oWaiting);   // files waited for, not here and not on their way: asked for again              // true: still waiting
 
     sFileGate m_oTownGate;
     std::string m_strWeaponAsked;   // the weapon f_AskWornWeapon asked for last

@@ -25,6 +25,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <type_traits>
@@ -172,6 +173,12 @@ public:
     // docs/engine/26 §4.4). Returns how many now loaded.
     int f_RetryFailed();
 
+    // ---- read ahead ---------------------------------------------------------------------------------------------
+    // What a resource class reads on another thread before anybody asks for the file (cParticleRes::f_ReadAhead): kept here
+    // under its path until its f_Load takes it, once; what nobody took goes with the manager.
+    void f_ParkAhead(const std::string& l_strPath, std::shared_ptr<void> l_spWhat) { m_mapAhead[f_Key(l_strPath)] = std::move(l_spWhat); }
+    std::shared_ptr<void> f_TakeAhead(const std::string& l_strPath);
+
     // ---- what is loaded -----------------------------------------------------------------------------------------
     struct sInfo {
         std::string m_strType, m_strPath, m_strError;
@@ -191,6 +198,7 @@ public:
     static std::string f_Join(const std::string& l_strDir, const std::string& l_strRel);   // rel when it is absolute
 
 private:
+    std::map<std::string, std::shared_ptr<void>> m_mapAhead;   // f_ParkAhead
     struct sFileStamp {
         long long m_i64Time = 0, m_i64Size = -1;
         bool operator==(const sFileStamp& l_oO) const { return m_i64Time == l_oO.m_i64Time && m_i64Size == l_oO.m_i64Size; }

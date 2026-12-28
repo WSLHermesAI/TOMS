@@ -1,0 +1,47 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "see",
+  "nodes": {
+    "see": {
+      "text": {
+        "zh_TW": "老橡樹上釘著一張畫。左邊是一個漂亮的村子，右邊是一個塗得很黑很黑的村子。\n一個男孩站在中間，沒有臉。",
+        "en": "A drawing is pinned to the old oak. On the left there is a pretty village. On the right is one coloured in black, very hard.\nA boy stands between them. He has no face."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（翻到背面）",
+            "en": "(Turn it over)"
+          },
+          "next": "back"
+        }
+      ]
+    },
+    "back": {
+      "text": {
+        "zh_TW": "「他說左邊是他的。他說右邊也是他的。\n我說那你選左邊啊。他說他每次都會先想到右邊。」",
+        "en": "\"He says the left one is his. He says the right one is his too.\nI said, so pick the left. He said he always thinks of the right one first.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（把畫收好）",
+            "en": "(Keep the drawing)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            },
+            {
+              "type": "setFlag",
+              "flag": "n2.drawing"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

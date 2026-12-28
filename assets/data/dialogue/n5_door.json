@@ -1,0 +1,113 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "fall",
+  "nodes": {
+    "fall": {
+      "text": {
+        "zh_TW": "空洞之神倒下了。它碎成一片黑霧，往一扇小小的門裡流回去。\n它的手還抓著男孩的腳踝，把他一起往裡面拖。",
+        "en": "The Hollow God has fallen. It breaks into black mist and flows back through a small door.\nBut its hand is still closed round the boy's ankle, and it drags him along."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（衝過去）",
+            "en": "(Run)"
+          },
+          "next": "see"
+        }
+      ]
+    },
+    "see": {
+      "text": {
+        "zh_TW": "男孩看著你。他沒有喊救命。\n「沒關係。」他說，「我習慣了。」",
+        "en": "The boy looks at you. He doesn't call for help.\n\"It's all right,\" he says. \"I'm used to it.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "抓住他的手",
+            "en": "Take hold of his hand"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "miniGame",
+              "id": "n5_door"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "「換我進去。你回家。」代替他留下",
+            "en": "\"I'll go in. You go home.\" Take his place"
+          },
+          "next": "place"
+        },
+        {
+          "label": {
+            "zh_TW": "舉起武器，把他和空洞一起了結",
+            "en": "Raise your weapon, and end them both"
+          },
+          "next": "strike"
+        }
+      ]
+    },
+    "place": {
+      "text": {
+        "zh_TW": "男孩睜大了眼睛。你把他推向有光的那一邊，自己走進了門裡。\n裡面不黑。你點了一盞燈。",
+        "en": "The boy's eyes go wide. You push him towards the light, and step through the door yourself.\nIt isn't dark in there. You light a lamp."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（坐下來，讓燈亮著）",
+            "en": "(Sit down, and keep it burning)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "ending",
+              "id": "e_l_lamplighter"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "（等一下——再試一次）",
+            "en": "(Wait. Try again)"
+          },
+          "next": "see"
+        }
+      ]
+    },
+    "strike": {
+      "text": {
+        "zh_TW": "只要一下。神會死，這次是真的。\n男孩閉上眼睛。他的樣子，像是早就知道會這樣。",
+        "en": "One blow. The god would be dead, really this time.\nThe boy closes his eyes. He looks as if he had always known it would come to this."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（打下去）",
+            "en": "(Strike)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "ending",
+              "id": "e_l_ashes"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "（放下武器）",
+            "en": "(Lower the weapon)"
+          },
+          "next": "see"
+        }
+      ]
+    }
+  }
+}

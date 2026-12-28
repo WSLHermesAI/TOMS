@@ -1,0 +1,63 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "slip",
+  "nodes": {
+    "slip": {
+      "text": {
+        "zh_TW": "他的手指從你的手裡滑了出去。\n「沒關係。」他又說了一次。可是這一次，他的手還伸在那裡，沒有收回去。",
+        "en": "His fingers slip out of your hand.\n\"It's all right,\" he says again. But this time his hand stays where it is, stretched out."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "再抓住他一次",
+            "en": "Take hold of him again"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "miniGame",
+              "id": "n5_door"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "「換我進去。」代替他留下",
+            "en": "\"I'll go in.\" Take his place"
+          },
+          "next": "place"
+        }
+      ]
+    },
+    "place": {
+      "text": {
+        "zh_TW": "你走進門裡，把他推向有光的那一邊。\n「告訴媽媽，」你說，「胡蘿蔔我都吃完了。」",
+        "en": "You step through the door and push him towards the light.\n\"Tell Mom,\" you say, \"that I ate all the carrots.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（坐下來，點亮一盞燈）",
+            "en": "(Sit down and light a lamp)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "ending",
+              "id": "e_l_lamplighter"
+            }
+          ]
+        },
+        {
+          "label": {
+            "zh_TW": "（不。再試一次）",
+            "en": "(No. Try again)"
+          },
+          "next": "slip"
+        }
+      ]
+    }
+  }
+}

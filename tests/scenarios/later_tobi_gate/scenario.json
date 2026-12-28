@@ -1,0 +1,41 @@
+{
+  "_comment": "N05 after Tobi was given the gate: his shout from below, and the wounds dressed (docs/gameplay/49 §5).",
+  "scene": "climb",
+  "player": {
+    "atk": 480,
+    "def": 131,
+    "maxhp": 276,
+    "hp": 50,
+    "lv": 28,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 7
+    }
+  },
+  "flags": [
+    "n1.tobi_saved",
+    "n1.tobi_gate"
+  ],
+  "eventsDone": [
+    "ev_n1_festival"
+  ],
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ],
+    "floor": "N05"
+  },
+  "test": {
+    "frames": 40,
+    "keys": "enter@14"
+  },
+  "expect": {
+    "dialogueNode": "gate"
+  }
+}

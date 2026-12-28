@@ -7,18 +7,26 @@
     "with its crystals. stories: the main screen's list; a story's chapters are story/chapters/<id>.json in order (each opens when the one before is",
     "cleared); a challenge story's chapters climb another chapter's floors (floors) with stronger monsters (hpX, atkX), more gold (goldX) and",
     "crystals when cleared (Q136, Q140: one after each story chapter, its floors fixed). The dungeon tower (docs/gameplay/38 §5):",
-    "fromFloor: dungeon.json's \"tower\" climbed from this floor up; list: these floors by id (a story map: data/stages/<id>.json)."
+    "fromFloor: dungeon.json's \"tower\" climbed from this floor up; list: these floors by id (a story map: data/stages/<id>.json).",
+    "Ten Years Later (docs/gameplay/49 §6.2): a chapter with a level: its monsters get that level + monsterLevel.follow of the levels the hero has above it, set when the",
+    "climb starts. fromLevel: the level their numbers in enemies.json were made for; hpX, atkX, defX, expX, goldX: on top of that. developerOpen: the story is open at",
+    "once in a run from Visual Studio or a web page on this computer. friends: who climbs along on the floors of a chapter that names them (friend), once the story set",
+    "their flag: actor (actors3d.json) walks behind the hero, height of his; once a fight they see a special attack coming (word) and it lands earlyMs later (§6.4)."
   ],
   "on": true,
   "stamina": { "max": 60, "everySec": 300, "perFight": 1 },
   "death": { "keepGold": 0.5, "keepCrystals": 0.5 },
   "score": { "floor": 100, "monster": 10, "combo": 5, "perfect": 20, "damage": 0.1, "second": 0.05 },
+  "monsterLevel": { "follow": 0.7 },
   "ranks": [
     { "rank": "S", "min": 900, "crystals": 30 },
     { "rank": "A", "min": 650, "crystals": 20 },
     { "rank": "B", "min": 400, "crystals": 10 },
     { "rank": "C", "min": 0, "crystals": 5 }
   ],
+  "friends": {
+    "nia": { "actor": "folk_nia", "flag": "n3.nia_climbs", "height": 0.72, "earlyMs": 2000, "word": "battle.friend_nia" }
+  },
   "stories": [
     {
       "id": "orphan",
@@ -44,8 +52,28 @@
       "title": "tower.story_dungeon",
       "chapters": [
         { "id": "d_01", "title": "tower.dungeon_01", "fromFloor": 1, "after": "" },
+        { "id": "d_02", "title": "tower.dungeon_02", "fromFloor": 2, "after": "d_boss_01" },
+        { "id": "d_03", "title": "tower.dungeon_03", "fromFloor": 3, "after": "d_boss_02" },
+        { "id": "d_04", "title": "tower.dungeon_04", "fromFloor": 4, "after": "d_boss_03" },
+        { "id": "d_05", "title": "tower.dungeon_05", "fromFloor": 5, "after": "d_boss_04" },
         { "id": "d_06", "title": "tower.dungeon_06", "fromFloor": 6, "after": "d_boss_05" },
+        { "id": "d_07", "title": "tower.dungeon_07", "fromFloor": 7, "after": "d_boss_06" },
+        { "id": "d_08", "title": "tower.dungeon_08", "fromFloor": 8, "after": "d_boss_07" },
+        { "id": "d_09", "title": "tower.dungeon_09", "fromFloor": 9, "after": "d_boss_08" },
+        { "id": "d_10", "title": "tower.dungeon_10", "fromFloor": 10, "after": "d_boss_09" },
         { "id": "d_story", "title": "tower.dungeon_story", "list": ["M01"], "after": "" }
+      ]
+    },
+    {
+      "id": "later",
+      "title": "tower.story_later",
+      "developerOpen": true,
+      "chapters": [
+        { "id": "n_01", "title": "tower.later_1", "list": ["N01", "N02", "N03", "N04", "N05"], "after": "ch_07", "level": 28, "fromLevel": 25, "expX": 2.5, "goldX": 8 },
+        { "id": "n_02", "title": "tower.later_2", "list": ["N06", "N07", "N08", "N09", "N10"], "after": "n_01", "level": 32, "fromLevel": 25, "expX": 2.8, "goldX": 8 },
+        { "id": "n_03", "title": "tower.later_3", "list": ["N11", "N12", "N13", "N14", "N15"], "after": "n_02", "level": 36, "fromLevel": 25, "expX": 2.0, "goldX": 8 },
+        { "id": "n_04", "title": "tower.later_4", "list": ["N16", "N17", "N18", "N19", "N20"], "after": "n_03", "friend": "nia", "level": 40, "fromLevel": 25, "expX": 2.0, "goldX": 8 },
+        { "id": "n_05", "title": "tower.later_5", "list": ["N21", "N22", "N23", "N24", "N25"], "after": "n_04", "friend": "nia", "level": 44, "fromLevel": 25, "expX": 3.5, "goldX": 8 }
       ]
     }
   ]

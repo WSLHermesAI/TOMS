@@ -47,6 +47,7 @@ struct sArgs {
     std::string m_strStreamTest;            // --stream-test=<folder>: the web's downloads on the desktop (docs/engine/26 §6.2)
     double m_dStreamMbPerSec = 2.0;         // --stream-speed=<MB/s>
     bool m_bStreamAstc = true;              // --stream-astc=off
+    int m_iStreamLate = 0;                  // --stream-late=<frames>: the settings and the kept files read only then, as the web does
     std::string m_strScenario;              // --scenario=<folder|file>
     std::string m_strArena;                 // --arena=<enemy,...>[:<weapon>]
     bool m_bScenarioTest = false;         // --scenario-test

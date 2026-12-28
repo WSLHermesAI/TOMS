@@ -1,0 +1,9 @@
+{
+  "npcId": "vorkath_later",
+  "name": "npc.vorkath_later.name",
+  "sprite": "npc_wandering_mage",
+  "chat": {
+    "lines": [],
+    "order": "loop"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01: Pip at his ticket desk; four tourists are still inside (var n1_tourists).",
+  "npcId": "pip_later",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "皮普抱著售票箱，從櫃檯後面探出半個頭。\n皮普：「本日公休！恕不退票！……咦？里歐？」",
+        "en": "Pip peeks over the ticket desk, hugging the cash box.\nPip: \"Closed today! No refunds! ...Huh? Leo?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你把塔拿來賣門票？」",
+            "en": "\"You sold tickets to the tower?\""
+          },
+          "next": "sorry"
+        }
+      ]
+    },
+    "sorry": {
+      "text": {
+        "zh_TW": "皮普：「塔倒在那裡十年，不用多可惜！紙板魔神、紀念品店、季票八折……誰知道它會自己站起來！」\n他的單片眼鏡一直抖。「怪物本來都是我畫的。現在牠們會咬人了。」",
+        "en": "Pip: \"It lay there for ten years, what a waste! A cardboard god, a gift shop, season tickets at 20% off... How should I know it would stand up by itself!\"\nHis monocle will not stop shaking. \"I painted those monsters. Now they bite.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「有沒有看見一個小女孩？」",
+            "en": "\"Have you seen a little girl?\""
+          },
+          "next": "girl"
+        }
+      ]
+    },
+    "girl": {
+      "text": {
+        "zh_TW": "皮普：「有！買了一張兒童票，一路往上跑。還跟我說……不用找零。」\n他把那幾枚銅板握得很緊，半天沒說話。",
+        "en": "Pip: \"Yes! She bought a child's ticket and ran straight up. She even told me to... keep the change.\"\nHe holds those few coppers very tightly and says nothing for a while."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「還有誰在裡面？」",
+            "en": "\"Who else is in there?\""
+          },
+          "next": "four"
+        }
+      ]
+    },
+    "four": {
+      "text": {
+        "zh_TW": "皮普：「四位客人！這一層兩位，樓上的紀念品店兩位。里歐，拜託帶他們出來。我……我會給你……免、免費的……」\n他說到「免費」的時候，抓緊了胸口。",
+        "en": "Pip: \"Four guests! Two on this floor, two in the gift shop upstairs. Please, Leo, get them out. I'll give you something for... f... free...\"\nAt the word \"free\" he clutches his chest."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「深呼吸，皮普。我去找他們。」",
+            "en": "\"Breathe, Pip. I'll find them.\""
+          },
+          "next": "key",
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n1.pip"
+            }
+          ]
+        }
+      ]
+    },
+    "key": {
+      "text": {
+        "zh_TW": "皮普：「貴賓室在左上角，鑰匙掉在這層的左邊。裡面的東西你拿去用——算、算你成本價——不，不用錢！快走，趁我還沒後悔！」",
+        "en": "Pip: \"The VIP room is in the top left corner, I dropped its key on the left of this floor. Take what's in there, at co... at cost pri... no, for nothing! Go, before I regret it!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「謝了。」",
+            "en": "\"Thanks.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

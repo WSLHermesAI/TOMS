@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n2_visitor_3",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "不想走的客人：織布女",
+    "en": "The Guest Who Stays: the Weaver"
+  },
+  "desc": {
+    "zh_TW": "她沒有在唱歌，她在聽。",
+    "en": "She is not weaving. She is listening."
+  },
+  "text": {
+    "zh_TW": "她沒有在唱歌，她在聽。",
+    "en": "She is not weaving. She is listening."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_visitor_3"
+    }
+  ]
+}

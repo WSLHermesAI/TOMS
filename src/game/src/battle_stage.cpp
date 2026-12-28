@@ -553,7 +553,7 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     if (m_spGround) m_oRenderer.f_Draw(*m_spGround->m_spGpu, m_spGround->m_oPose, glm::mat4(1.0f), false);
     f_MoveLiquids(l_fDtSeconds);
     for (sProp& l_oP : m_vProps) {
-        f_ClearOfEye(l_oP);
+        f_ChoosePlaces(l_oP, l_oF.m_mat4Proj * l_oF.m_mat4View);
         if (l_oP.m_fEyeClear > 0.0f && glm::length(glm::vec2(l_oP.m_mat4Place[3].x - m_v3Eye.x, l_oP.m_mat4Place[3].z - m_v3Eye.z)) < l_oP.m_fEyeClear) continue;
         glm::mat4 l_mat4Place = l_oP.m_bAfloat ? glm::translate(l_oP.m_mat4Place, glm::vec3(0.0f, 0.05f * std::sin(m_fFlowTime * 1.7f), 0.0f)) : l_oP.m_mat4Place;
         if (l_oP.m_fSpin != 0.0f) l_mat4Place = glm::rotate(l_mat4Place, l_oP.m_fSpin * m_fFlowTime, glm::vec3(0, 0, 1));

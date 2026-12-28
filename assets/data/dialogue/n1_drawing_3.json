@@ -1,0 +1,63 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N04: the drawn wall: two children hand in hand, one with Leo's old bow.",
+  "npcId": "nia",
+  "start": "wall",
+  "nodes": {
+    "wall": {
+      "text": {
+        "zh_TW": "整面牆都是她的畫：兩個孩子手牽著手，畫得比人還高。\n一個是妮雅，辮子畫得特別長。另一個是男孩，背著一把弓。",
+        "en": "The whole wall is hers: two children hand in hand, drawn taller than a man.\nOne is Nia, with very long braids. The other is a boy with a bow on his back."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（走近看那把弓）",
+            "en": "(Look closely at the bow)"
+          },
+          "next": "bow"
+        }
+      ]
+    },
+    "bow": {
+      "text": {
+        "zh_TW": "你認得那把弓。握把上有一道刻歪的痕跡，是爸爸削到一半，被你撞到手才留下的。\n這件事，你沒有告訴過任何人。",
+        "en": "You know that bow. There is a crooked notch in the grip: Dad was carving it when you bumped his arm.\nYou have never told anyone about that."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（讀下面的字）",
+            "en": "(Read the words below)"
+          },
+          "next": "words"
+        }
+      ]
+    },
+    "words": {
+      "text": {
+        "zh_TW": "「我的朋友。他說等他的人來了，就可以回家。」\n蠟筆摸起來還是軟的。她剛走不久。",
+        "en": "\"My friend. He says that when the one he's waiting for comes, he can go home.\"\nThe crayon is still soft. She left only a moment ago."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（往上追）",
+            "en": "(Run on upward)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n1.drawn_wall"
+            },
+            {
+              "type": "addVar",
+              "var": "n1_drawings",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

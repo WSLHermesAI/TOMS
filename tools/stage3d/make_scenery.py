@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_scenery.py -- the small 3D things of the walking floors (docs/gameplay/44_FLOOR_SCENERY.md), made by code: no art tool needed.
 
-  python tools/stage3d/make_scenery.py            write assets/media/stage3d/scenery/ (things.glb, liquid_c.jpg, liquid_n.jpg)
+  python tools/stage3d/make_scenery.py            write assets/media/stage3d/scenery/ (things.glb, liquid_*, cloud_*, dune_*, star_*.jpg)
   python tools/stage3d/make_scenery.py --list     the pieces and their triangles; writes nothing
 
 things.glb holds one root node a piece (stage3d.json "scenery" names them): coloured by its vertices, no textures, standing on
@@ -299,6 +299,391 @@ def lily(p):
             p.ball(c, (r * math.sin(a), 0.035, r * math.cos(a)), (0.022, 0.036, 0.022), sides=6, rings=4)
 
 
+# ---- the dungeon tower's five themes (docs/gameplay/38_DUNGEON_TOWER.md §8d): volcano, ocean, river, cavern, sky ------------------
+BASALT, BASALT_D, TRUNK, PALM = (62, 54, 58), (40, 34, 38), (150, 108, 66), (70, 160, 60)
+CORAL, SHELL, MARBLE, TEAL = (255, 108, 96), (255, 206, 180), (238, 234, 226), (70, 220, 200)
+
+
+@piece
+def basalt_columns(p):
+    for k, (x, z, h) in enumerate(((0, 0, 0.62), (0.15, 0.05, 0.42), (-0.13, 0.08, 0.50), (0.05, -0.15, 0.34), (-0.08, -0.13, 0.26), (0.11, 0.18, 0.22))):
+        p.rod((BASALT, BASALT_D)[k % 2], 0.085, 0.08, h, (x, 0, z), (0, k * 17, 0), sides=6)
+        p.rod(ORANGE, 0.05, 0.05, 0.012, (x, h - 0.004, z), sides=6, glow='red')
+
+
+@piece
+def volcano_cone(p):
+    p.lathe([(0.95, -0.1), (0.70, 0.18), (0.42, 0.55), (0.26, 0.86), (0.20, 0.88), (0.15, 0.78), (0, 0.76)], BASALT, sides=14)
+    p.lathe([(0.0, 0.80), (0.165, 0.80)], ORANGE, turn=(0, 0, 0), sides=12, glow='red')
+    p.ball(ORANGE, (0, 0.79, 0), (0.17, 0.05, 0.17), sides=10, rings=5, glow='red')
+    for a, w in ((20, 0.05), (140, 0.065), (255, 0.045)):   # lava running down
+        t = math.radians(a)
+        for r, y in ((0.24, 0.84), (0.34, 0.68), (0.45, 0.50), (0.58, 0.34), (0.72, 0.16), (0.85, 0.02)):
+            p.ball(ORANGE, (r * math.sin(t), y, r * math.cos(t)), (w, 0.10, w), (-52 if r < 0.5 else -38, a, 0), sides=6, rings=4, glow='red')
+    for k, (y, s) in enumerate(((1.02, 0.11), (1.20, 0.15), (1.42, 0.19))):
+        p.ball((92, 84, 88), (0.05 * k, y, 0.03 * k), s, sides=9, rings=6)
+
+
+@piece
+def coral(p):
+    for c, x, z, s in ((CORAL, 0, 0, 1.0), (VIOLET, 0.15, 0.07, 0.65), (YELLOW, -0.13, 0.09, 0.55)):
+        p.rod(c, 0.03 * s, 0.022 * s, 0.16 * s, (x, 0, z))
+        for a, lean, h in ((0, 28, 0.20), (75, 38, 0.17), (150, 24, 0.24), (215, 40, 0.16), (290, 30, 0.20)):
+            p.rod(c, 0.02 * s, 0.012 * s, h * s, (x, 0.12 * s, z), (lean, a, 0), sides=6)
+            t, r = math.radians(a), math.radians(lean)
+            p.ball(c, (x + h * s * math.sin(r) * math.sin(t), (0.12 + h * math.cos(r)) * s, z + h * s * math.sin(r) * math.cos(t)), 0.022 * s, sides=6, rings=4)
+
+
+@piece
+def shells(p):
+    for x, z, a, s in ((0, 0, 20, 1.0), (0.13, 0.05, 150, 0.7)):
+        for k in range(5):
+            p.ball(SHELL if k % 2 else WHITE, (x + 0.03 * (k - 2) * s, 0.018 * s, z), (0.02 * s, 0.022 * s, 0.065 * s), (-14, a + (k - 2) * 17, 0), sides=6, rings=4)
+    for k in range(5):   # a starfish
+        t = k * 72
+        p.lathe([(0.026, 0), (0.0, 0.085)], ORANGE, (-0.12, 0.014, 0.08), (90, t, 0), sides=5)
+    p.ball(ORANGE, (-0.12, 0.014, 0.08), (0.032, 0.016, 0.032), sides=6, rings=4)
+
+
+def palm_tree(p, x, z, y, h, turn):
+    bend = 0.0
+    for k in range(6):
+        p.rod(TRUNK if k % 2 else (128, 90, 54), 0.05 - 0.004 * k, 0.044 - 0.004 * k, h / 6 + 0.02, (x + bend, y + h * k / 6, z), (0, 0, -3 * k), sides=7)
+        bend += 0.012 * k
+    top = (x + bend, y + h, z)
+    for k in range(8):
+        a = turn + k * 45
+        t = math.radians(a)
+        for r, drop, w, l in ((0.14, 0.02, 0.055, 0.15), (0.32, -0.05, 0.05, 0.13), (0.46, -0.16, 0.034, 0.11)):
+            p.ball(PALM if k % 2 else GREEN_D, (top[0] + r * math.sin(t), top[1] + drop, top[2] + r * math.cos(t)), (w, 0.012, l), (8 + 60 * r, a, 0), sides=6, rings=4)
+    for a in (0.3, 2.4, 4.5):
+        p.ball((110, 70, 40), (top[0] + 0.05 * math.sin(a), top[1] - 0.04, top[2] + 0.05 * math.cos(a)), 0.035, sides=7, rings=5)
+
+
+@piece
+def palm_isle(p):
+    p.ball(SAND, (0, -0.06, 0), (0.85, 0.24, 0.70), sides=16, rings=7)
+    palm_tree(p, -0.12, 0.0, 0.14, 0.95, 10)
+    palm_tree(p, 0.24, 0.12, 0.12, 0.62, 40)
+    p.ball(STONE, (0.42, 0.10, -0.2), (0.12, 0.09, 0.10), sides=6, rings=4)
+    p.ball(CORAL, (-0.48, 0.09, 0.22), (0.06, 0.04, 0.05), sides=6, rings=4)
+
+
+@piece
+def buoy(p):
+    p.lathe([(0, -0.08), (0.12, -0.06), (0.15, 0.03), (0.12, 0.08), (0.05, 0.26), (0, 0.26)], RED, sides=10)
+    p.lathe([(0.112, 0.10), (0.10, 0.10), (0.082, 0.17), (0.09, 0.17)], WHITE, sides=10)
+    p.ball(YELLOW, (0, 0.30, 0), 0.04, sides=8, rings=5, glow='warm')
+
+
+@piece
+def reeds(p):
+    for k in range(10):
+        a = k * 2.4
+        r = 0.05 + 0.012 * k
+        x, z, h = r * math.sin(a), r * math.cos(a), 0.34 + 0.05 * (k % 4)
+        p.blade((GREEN, LEAF, GREEN_D)[k % 3], 0.018, h, (x, 0, z), (0, math.degrees(a), 0), 0.10)
+        if k % 3 == 0:
+            p.rod(GREEN_D, 0.007, 0.007, h + 0.06, (x, 0, z), sides=5)
+            p.ball((112, 66, 34), (x, h + 0.08, z), (0.02, 0.06, 0.02), sides=6, rings=5)
+
+
+@piece
+def river_stones(p):
+    for x, z, s, c in ((0, 0, (0.17, 0.09, 0.14), STONE), (0.19, 0.08, (0.09, 0.06, 0.10), (120, 128, 132)), (-0.16, 0.09, (0.08, 0.05, 0.07), STONE_D)):
+        p.ball(c, (x, s[1] * 0.4, z), s, (0, x * 300, 0), sides=9, rings=6)
+    p.ball(GREEN, (-0.02, 0.09, 0), (0.10, 0.04, 0.08), sides=8, rings=5)
+
+
+@piece
+def tree_isle(p):
+    p.ball((112, 82, 50), (0, -0.10, 0), (0.80, 0.24, 0.72), sides=14, rings=7)
+    p.ball(GREEN, (0, 0.03, 0), (0.76, 0.14, 0.68), sides=14, rings=7)
+    for x, z, h, s in ((-0.16, 0.0, 0.42, 1.0), (0.32, 0.14, 0.26, 0.66)):
+        p.rod(TRUNK, 0.07 * s, 0.045 * s, h + 0.1, (x, 0.10, z))
+        for dx, dy, dz, r, c in ((0, 0.12, 0, 0.30, GREEN_D), (0.17, 0.02, 0.10, 0.20, GREEN), (-0.17, 0.05, 0.07, 0.21, GREEN), (0.02, 0.28, 0.02, 0.21, LEAF), (0.0, 0.03, -0.17, 0.19, GREEN_D)):
+            p.ball(c, (x + dx * s, 0.10 + h + dy * s, z + dz * s), (r * s, r * s * 0.86, r * s), sides=9, rings=6)
+    p.ball(PINK, (0.05, 0.17, 0.38), (0.05, 0.03, 0.05), sides=6, rings=4)
+
+
+@piece
+def driftwood(p):
+    p.rod(TRUNK, 0.06, 0.05, 0.62, (-0.30, 0.02, 0), (0, 0, -90), sides=8)
+    p.rod((128, 90, 54), 0.025, 0.012, 0.20, (0.05, 0.05, 0), (30, 40, 0), sides=6)
+    p.ball(LEAF, (0.17, 0.15, 0.09), (0.05, 0.014, 0.03), sides=6, rings=4)
+
+
+@piece
+def mushroom_tree(p):
+    for x, z, s in ((0, 0, 1.0), (0.22, 0.12, 0.55), (-0.18, 0.15, 0.42)):
+        p.lathe([(0.07, 0), (0.045, 0.2), (0.04, 0.42), (0.055, 0.5)], CREAM, (x, 0, z), scale=s, sides=9)
+        p.lathe([(0.04, 0.47), (0.26, 0.44), (0.27, 0.48), (0.20, 0.58), (0.09, 0.65), (0, 0.67)], TEAL, (x, 0, z), scale=s, sides=14, glow='cool')
+        for a in (0.2, 1.5, 2.8, 4.0, 5.2):
+            p.ball(WHITE, (x + 0.17 * s * math.sin(a), 0.595 * s, z + 0.17 * s * math.cos(a)), (0.03 * s, 0.018 * s, 0.03 * s), sides=6, rings=4, glow='cool')
+
+
+@piece
+def crystal_big(p):
+    for c, x, z, r, h, tx, tz in ((SKY, 0, 0, 0.13, 0.80, 0, 5), (TEAL, 0.17, 0.05, 0.09, 0.52, 8, -22), (SKY, -0.15, 0.08, 0.085, 0.46, 14, 20), (TEAL, 0.02, -0.15, 0.07, 0.38, -20, 2), (SKY, 0.07, 0.18, 0.06, 0.30, 24, -8)):
+        p.gem(c, r, h, (x, 0, z), (tx, 0, tz), glow='cool')
+    p.ball(STONE_D, (0, 0.02, 0), (0.26, 0.08, 0.24), sides=8, rings=4)
+
+
+@piece
+def stalagmite_big(p):
+    for x, z, r, h in ((0, 0, 0.20, 0.95), (0.23, 0.08, 0.12, 0.52), (-0.18, 0.14, 0.11, 0.38), (0.04, -0.2, 0.09, 0.28)):
+        p.lathe([(r, 0), (r * 0.74, h * 0.18), (r * 0.62, h * 0.34), (r * 0.40, h * 0.6), (r * 0.2, h * 0.84), (0.0, h)], (88, 98, 112), (x, 0, z), sides=9)
+
+
+@piece
+def cloud_puff(p):
+    for x, y, z, r in ((0, 0.10, 0, 0.34), (0.32, 0.06, 0.05, 0.24), (-0.31, 0.05, 0.03, 0.26), (0.10, 0.09, 0.24, 0.24), (-0.12, 0.08, -0.22, 0.25), (0.02, 0.26, 0.0, 0.22)):
+        p.ball(WHITE, (x, y, z), (r, r * 0.72, r), sides=12, rings=7)
+
+
+@piece
+def marble_pillar(p):
+    p.box(MARBLE, (0.30, 0.08, 0.30))
+    p.lathe([(0.12, 0.08), (0.10, 0.14), (0.09, 0.62), (0.11, 0.70), (0.13, 0.74), (0, 0.74)], MARBLE, sides=12)
+    p.box(MARBLE, (0.27, 0.06, 0.27), (0, 0.74, 0))
+    p.lathe([(0.104, 0.60), (0.112, 0.62), (0.112, 0.65), (0.104, 0.67)], GOLD, sides=12)
+    p.ball(GOLD, (0, 0.88, 0), 0.08, sides=10, rings=7, glow='warm')
+
+
+@piece
+def star_lamp(p):
+    p.rod(GOLD, 0.07, 0.05, 0.03, sides=8)
+    p.rod(GOLD, 0.014, 0.012, 0.30, (0, 0.02, 0), sides=6)
+    for k in range(5):
+        p.lathe([(0.03, 0), (0, 0.10)], YELLOW, (0, 0.40, 0), (0, 0, k * 72), sides=5, glow='warm')
+    p.ball(YELLOW, (0, 0.40, 0), 0.04, sides=8, rings=5, glow='warm')
+
+
+@piece
+def sky_isle(p):
+    p.lathe([(0, -0.55), (0.12, -0.42), (0.30, -0.22), (0.52, -0.06), (0.62, 0.10), (0.60, 0.20), (0, 0.22)], (150, 120, 96), (0, 0.55, 0), sides=11)
+    p.ball(GREEN, (0, 0.75, 0), (0.63, 0.09, 0.63), sides=14, rings=6)
+    p.rod(TRUNK, 0.055, 0.04, 0.34, (-0.14, 0.78, 0.0))
+    for dx, dy, dz, r in ((0, 0.10, 0, 0.22), (0.13, 0.02, 0.07, 0.15), (-0.13, 0.03, 0.05, 0.16), (0, 0.22, 0, 0.15)):
+        p.ball(PINK if dy > 0.05 else (255, 176, 208), (-0.14 + dx, 1.10 + dy, dz), (r, r * 0.85, r), sides=9, rings=6)
+    for x, z in ((0.25, 0.2), (0.34, -0.12)):
+        p.ball(YELLOW, (x, 0.85, z), (0.035, 0.025, 0.035), sides=6, rings=4)
+
+
+@piece
+def balloon(p):
+    for k in range(8):
+        a = k * 45
+        t = math.radians(a)
+        p.ball((RED, CREAM)[k % 2], (0.10 * math.sin(t), 1.30, 0.10 * math.cos(t)), (0.26, 0.40, 0.26), (0, a, 0), sides=10, rings=8)
+    p.lathe([(0.10, 0.86), (0.13, 0.95)], GOLD, sides=10)
+    p.box(WOOD, (0.17, 0.13, 0.17), (0, 0.52, 0))
+    for x in (-0.075, 0.075):
+        for z in (-0.075, 0.075):
+            p.rod(WOOD_D, 0.006, 0.006, 0.30, (x, 0.62, z), sides=4)
+    p.ball(YELLOW, (0, 0.80, 0), (0.03, 0.05, 0.03), sides=6, rings=4, glow='warm')
+
+
+# ---- floors 6 to 10 (docs/gameplay/38_DUNGEON_TOWER.md §8e): snowfield, desert, maple, grave, starsea ------------------
+SNOW, FIR, MAPLE, MAPLE_D, MOON = (244, 249, 255), (46, 104, 84), (226, 84, 30), (178, 44, 30), (168, 178, 206)
+
+
+@piece
+def snow_pine(p):
+    p.rod(TRUNK, 0.05, 0.045, 0.2, sides=7)
+    for r, y, h in ((0.34, 0.14, 0.34), (0.27, 0.36, 0.30), (0.19, 0.56, 0.28), (0.11, 0.75, 0.24)):
+        p.lathe([(0.02, y), (r, y), (0, y + h)], FIR, sides=10)
+        p.lathe([(r * 0.70, y + h * 0.33), (0, y + h + 0.012)], SNOW, sides=10)
+
+
+@piece
+def snow_heap(p):
+    for x, z, s in ((0, 0, (0.22, 0.12, 0.18)), (0.19, 0.07, (0.13, 0.08, 0.12)), (-0.16, 0.08, (0.12, 0.07, 0.10))):
+        p.ball(SNOW, (x, 0.01, z), s, sides=10, rings=6)
+    p.ball(STONE, (0.05, 0.05, 0.17), (0.06, 0.05, 0.05), sides=6, rings=4)
+
+
+@piece
+def igloo(p):
+    p.ball(ICE, (0, -0.08, 0), (1.05, 0.22, 0.95), sides=14, rings=6)
+    p.ball(SNOW, (0, 0.08, 0), (0.55, 0.52, 0.55), sides=14, rings=8)
+    p.ball(SNOW, (0, 0.10, 0.52), (0.24, 0.27, 0.22), sides=10, rings=6)
+    p.ball((40, 58, 92), (0, 0.13, 0.67), (0.15, 0.18, 0.10), sides=10, rings=6)
+    p.ball(ORANGE, (0, 0.16, 0.72), (0.06, 0.08, 0.06), sides=8, rings=5, glow='warm')
+
+
+@piece
+def ice_berg(p):
+    for x, z, r, h, tx, tz in ((0, 0, 0.42, 1.05, 4, 6), (0.40, 0.12, 0.28, 0.62, 10, -16), (-0.36, 0.16, 0.26, 0.55, 8, 18)):
+        p.gem(ICE, r, h, (x, -0.12, z), (tx, 0, tz))
+    p.ball(SNOW, (0, -0.05, 0), (0.80, 0.16, 0.62), sides=12, rings=5)
+
+
+@piece
+def saguaro(p):
+    p.rod(GREEN_D, 0.10, 0.085, 0.72, sides=9)
+    p.ball(GREEN_D, (0, 0.72, 0), 0.086, sides=9, rings=6)
+    for s, y, h in ((1, 0.30, 0.30), (-1, 0.42, 0.20)):
+        p.rod(GREEN_D, 0.05, 0.05, 0.19, (0, y, 0), (0, 0, -90 * s), sides=7)
+        p.ball(GREEN_D, (0.19 * s, y, 0), 0.055, sides=7, rings=5)
+        p.rod(GREEN_D, 0.052, 0.045, h, (0.19 * s, y, 0), sides=7)
+        p.ball(GREEN_D, (0.19 * s, y + h, 0), 0.046, sides=7, rings=5)
+    p.ball(PINK, (0.02, 0.81, 0.02), (0.05, 0.035, 0.05), sides=7, rings=4)
+
+
+@piece
+def ox_skull(p):
+    p.ball(BONE, (0, 0.10, 0), (0.10, 0.09, 0.13), sides=9, rings=6)
+    p.ball(BONE, (0, 0.06, 0.13), (0.06, 0.055, 0.10), sides=8, rings=5)
+    for s in (1, -1):
+        p.ball(BLACK, (0.05 * s, 0.12, 0.09), 0.026, sides=6, rings=4)
+        p.rod(CREAM, 0.03, 0.022, 0.15, (0.07 * s, 0.14, 0), (0, 0, -70 * s), sides=6)
+        p.rod(CREAM, 0.022, 0.003, 0.14, (0.205 * s, 0.19, 0), (0, 0, -15 * s), sides=6)
+
+
+@piece
+def pyramid(p):
+    for k in range(6):
+        w = 1.5 - 0.24 * k
+        p.box(SAND if k % 2 else (196, 152, 92), (w, 0.17, w), (0, -0.06 + 0.17 * k, 0))
+    p.lathe([(0.17, 0.96), (0, 1.16)], GOLD, sides=4, glow='warm')
+    p.box((70, 48, 34), (0.26, 0.30, 0.05), (0, 0.0, 0.74))
+
+
+@piece
+def broken_pillar(p):
+    c = (222, 186, 126)
+    p.box(c, (0.30, 0.07, 0.30))
+    p.rod(c, 0.105, 0.10, 0.36, (0, 0.07, 0), sides=10)
+    p.rod(c, 0.10, 0.095, 0.32, (0.16, 0.09, 0.16), (90, 35, 0), sides=10)
+
+
+def maple_crown(p, x, y, z, s):
+    for dx, dy, dz, r, c in ((0, 0.06, 0, 0.27, MAPLE_D), (0.18, 0.0, 0.08, 0.19, MAPLE), (-0.18, 0.02, 0.06, 0.20, ORANGE), (0.02, 0.22, 0.02, 0.20, MAPLE), (0.0, 0.0, -0.18, 0.19, MAPLE_D), (0.1, 0.12, 0.16, 0.13, YELLOW)):
+        p.ball(c, (x + dx * s, y + dy * s, z + dz * s), (r * s, r * s * 0.82, r * s), sides=9, rings=6)
+
+
+@piece
+def maple_tree(p):
+    p.rod(TRUNK, 0.06, 0.04, 0.46, sides=8)
+    p.rod(TRUNK, 0.028, 0.018, 0.2, (0, 0.3, 0), (0, 0, -42), sides=6)
+    maple_crown(p, 0, 0.55, 0, 0.92)
+
+
+@piece
+def leaf_pile(p):
+    p.ball(MAPLE_D, (0, 0.0, 0), (0.20, 0.09, 0.17), sides=9, rings=5)
+    for k in range(11):
+        a, r = k * 2.4, 0.06 + 0.018 * k
+        p.ball((MAPLE, ORANGE, YELLOW, MAPLE_D)[k % 4], (r * math.sin(a), max(0.012, 0.085 - r * 0.32), r * math.cos(a)), (0.045, 0.010, 0.032), (18, k * 50, 12), sides=5, rings=3)
+
+
+@piece
+def stone_lantern(p):
+    p.rod(STONE, 0.13, 0.11, 0.06, sides=8)
+    p.rod(STONE, 0.055, 0.05, 0.28, (0, 0.06, 0), sides=8)
+    p.rod(STONE, 0.12, 0.12, 0.04, (0, 0.34, 0), sides=6)
+    p.box(YELLOW, (0.12, 0.12, 0.12), (0, 0.38, 0), glow='warm')
+    p.lathe([(0.20, 0.49), (0.19, 0.52), (0.05, 0.62), (0, 0.68)], STONE_D, sides=6)
+
+
+@piece
+def red_gate(p):
+    for s in (1, -1):
+        p.rod(RED, 0.055, 0.045, 1.02, (0.40 * s, -0.05, 0), (0, 0, 2 * s), sides=9)
+        p.rod(BLACK, 0.066, 0.064, 0.10, (0.40 * s, -0.05, 0), sides=9)
+    p.box(RED, (1.0, 0.07, 0.07), (0, 0.74, 0))
+    p.box(BLACK, (1.26, 0.05, 0.13), (0, 1.02, 0))
+    p.box(RED, (1.16, 0.07, 0.10), (0, 0.95, 0))
+
+
+@piece
+def maple_isle(p):
+    p.ball((112, 82, 50), (0, -0.10, 0), (0.80, 0.24, 0.72), sides=14, rings=7)
+    p.ball((190, 132, 52), (0, 0.03, 0), (0.76, 0.14, 0.68), sides=14, rings=7)
+    for x, z, h, s in ((-0.18, 0.0, 0.42, 1.0), (0.32, 0.14, 0.26, 0.66)):
+        p.rod(TRUNK, 0.07 * s, 0.045 * s, h + 0.1, (x, 0.10, z))
+        maple_crown(p, x, 0.18 + h, z, s * 1.1)
+
+
+@piece
+def tombstone(p):
+    p.ball((74, 82, 66), (0, 0.0, 0.10), (0.17, 0.05, 0.22), sides=9, rings=4)
+    p.box(MOON, (0.26, 0.26, 0.08), (0, 0.0, -0.10), (0, 0, 3))
+    p.rod(MOON, 0.13, 0.13, 0.08, (-0.012, 0.26, -0.14), (90, 0, 0), sides=14)
+    p.box(STONE_D, (0.035, 0.17, 0.02), (0, 0.12, -0.055))
+    p.box(STONE_D, (0.12, 0.035, 0.02), (0, 0.21, -0.055))
+
+
+@piece
+def jack_pumpkin(p):
+    for k in range(7):
+        t = k * math.tau / 7
+        p.ball(ORANGE, (0.065 * math.sin(t), 0.105, 0.065 * math.cos(t)), (0.085, 0.105, 0.085), sides=8, rings=6)
+    p.rod(GREEN_D, 0.022, 0.014, 0.07, (0, 0.19, 0), (0, 0, 14), sides=6)
+    for x in (-0.05, 0.05):
+        p.ball(YELLOW, (x, 0.135, 0.142), (0.020, 0.024, 0.012), sides=6, rings=4, glow='warm')
+    p.ball(YELLOW, (0, 0.075, 0.146), (0.055, 0.016, 0.012), sides=8, rings=4, glow='warm')
+
+
+@piece
+def dead_tree(p):
+    c = (86, 72, 84)
+    p.rod(c, 0.085, 0.05, 0.52, sides=7)
+    for a, lean, y, h, r in ((20, 42, 0.42, 0.34, 0.034), (140, 50, 0.36, 0.30, 0.030), (255, 36, 0.48, 0.38, 0.034), (330, 62, 0.28, 0.20, 0.022)):
+        p.rod(c, r, r * 0.45, h, (0, y, 0), (lean, a, 0), sides=6)
+        t, l = math.radians(a), math.radians(lean)
+        e = (h * math.sin(l) * math.sin(t), y + h * math.cos(l), h * math.sin(l) * math.cos(t))
+        for da in (-38, 34):
+            p.rod(c, r * 0.45, 0.004, h * 0.55, e, (lean + 12, a + da, 0), sides=5)
+
+
+@piece
+def crypt_isle(p):
+    p.ball((66, 74, 62), (0, -0.08, 0), (0.92, 0.22, 0.80), sides=14, rings=6)
+    p.box(MOON, (0.70, 0.52, 0.60), (0, 0.10, 0))
+    p.lathe([(0.60, 0.62), (0, 0.98)], (92, 98, 122), (0, 0, 0), (0, 45, 0), sides=4)
+    p.box((40, 34, 52), (0.24, 0.36, 0.03), (0, 0.10, 0.305))
+    p.ball(VIOLET, (0, 0.30, 0.32), (0.05, 0.05, 0.03), sides=8, rings=5, glow='violet')
+    p.box(MOON, (0.04, 0.20, 0.04), (0, 0.96, 0))
+    p.box(MOON, (0.14, 0.04, 0.04), (0, 1.05, 0))
+
+
+@piece
+def planet_ring(p):
+    p.ball((236, 170, 110), (0, 0.72, 0), 0.40, sides=18, rings=11)
+    p.lathe([(0.402, 0.69), (0.404, 0.75)], (200, 118, 84), sides=18)
+    p.lathe([(0.52, -0.006), (0.74, -0.006), (0.74, 0.006), (0.52, 0.006), (0.52, -0.006)], (250, 220, 170), (0, 0.72, 0), (0, 0, 18), sides=26, glow='warm')
+
+
+@piece
+def moon_isle(p):
+    p.ball(MOON, (0, 0.52, 0), 0.46, sides=16, rings=10)
+    for x, y, z, r in ((0.18, 0.74, 0.33, 0.10), (-0.2, 0.60, 0.38, 0.13), (0.10, 0.40, 0.43, 0.07), (-0.05, 0.93, 0.14, 0.11), (0.36, 0.52, 0.24, 0.08)):
+        p.ball((128, 138, 172), (x, y, z), (r, r, r * 0.42) if z > 0.2 else (r, r * 0.4, r), sides=9, rings=5)
+
+
+@piece
+def comet(p):
+    p.ball(YELLOW, (0, 0.5, 0.2), 0.13, sides=10, rings=7, glow='warm')
+    p.rod(SKY, 0.105, 0.01, 0.95, (0, 0.5, 0.2), (-68, 0, 0), sides=9, glow='cool')
+
+
+@piece
+def star_shards(p):
+    for c, x, z, r, h, tx, tz, g in ((YELLOW, 0, 0, 0.055, 0.30, 4, 6, 'warm'), (SKY, 0.11, 0.05, 0.045, 0.21, 14, -20, 'cool'), (VIOLET, -0.10, 0.06, 0.045, 0.23, 10, 20, 'violet'), (YELLOW, 0.02, -0.11, 0.035, 0.14, -20, 0, 'warm')):
+        p.gem(c, r, h, (x, 0, z), (tx, 0, tz), glow=g)
+
+
+@piece
+def armillary(p):
+    p.rod(GOLD, 0.11, 0.08, 0.05, sides=10)
+    p.rod(GOLD, 0.022, 0.02, 0.24, (0, 0.05, 0), sides=7)
+    for turn in ((0, 0, 0), (70, 0, 20), (90, 60, 0)):
+        p.lathe([(0.185, -0.010), (0.205, -0.010), (0.205, 0.010), (0.185, 0.010), (0.185, -0.010)], GOLD, (0, 0.48, 0), turn, sides=20)
+    p.ball(SKY, (0, 0.48, 0), 0.075, sides=10, rings=7, glow='cool')
+
+
 # ---- the funny ones: they stand in a nook of the wall and answer when bumped ------------------------------------------------
 @piece
 def duck(p):
@@ -587,6 +972,69 @@ def write_liquid():
     Image.fromarray(((v * 0.5 + 0.5) * 255).astype(np.uint8)).save(OUT / 'liquid_n.jpg', quality=92)
 
 
+def write_cloud():
+    """A sea of clouds seen from above: soft heaps, no lines (noise of some sizes, each fitting the picture a whole number of times)."""
+    n = 256
+    rng = np.random.default_rng(11)
+    f = np.fft.fftfreq(n) * n
+    r = np.hypot(f[None, :], f[:, None])
+    amp = np.where((r >= 1) & (r < 40), 1.0 / np.maximum(r, 1.5) ** 1.9, 0.0)
+    h = np.fft.ifft2(np.fft.fft2(rng.normal(size=(n, n))) * amp).real
+    h = (h - h.min()) / (h.max() - h.min())
+    k = np.clip((h - 0.30) / 0.32, 0, 1)
+    k = (k * k * (3 - 2 * k))[..., None]   # 0: the blue far below, 1: a cloud's white top
+    c = np.clip(np.array([0.36, 0.60, 0.94]) * (1 - k) + np.array([0.97, 0.98, 1.0]) * k * (0.86 + 0.14 * h[..., None]), 0, 1)
+    Image.fromarray((c * 255).astype(np.uint8)).save(OUT / 'cloud_c.jpg', quality=88)
+    m = np.clip(np.array([0.09, 0.13, 0.17]) * (1 - k) + np.array([0.62, 0.70, 0.70]) * k * (0.7 + 0.3 * h[..., None]), 0, 1)   # the graveyard's mist, by night
+    Image.fromarray((m * 255).astype(np.uint8)).save(OUT / 'mist_c.jpg', quality=88)
+    gx, gy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 14, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 14
+    v = np.stack([-gx, gy, np.ones_like(h)], -1)
+    v /= np.linalg.norm(v, axis=-1, keepdims=True)
+    Image.fromarray(((v * 0.5 + 0.5) * 255).astype(np.uint8)).save(OUT / 'cloud_n.jpg', quality=90)
+
+
+def normal_of(h, strength, name):
+    gx, gy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * strength, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * strength
+    v = np.stack([-gx, gy, np.ones_like(h)], -1)
+    v /= np.linalg.norm(v, axis=-1, keepdims=True)
+    Image.fromarray(((v * 0.5 + 0.5) * 255).astype(np.uint8)).save(OUT / name, quality=90)
+
+
+def write_dunes():
+    """The desert round the desert floor: wind ripples on long dunes; both fit the picture a whole number of times."""
+    n = 256
+    y, x = np.mgrid[0:n, 0:n] / n
+    bend = 0.05 * np.sin(2 * math.pi * x) + 0.025 * np.sin(2 * math.pi * (2 * x + y))
+    dune = 0.5 + 0.5 * np.sin(2 * math.pi * (2 * y + 2 * bend))
+    ripple = 0.5 + 0.5 * np.sin(2 * math.pi * (18 * y + 6 * bend + 0.35 * np.sin(2 * math.pi * 3 * x)))
+    h = 0.7 * dune + 0.3 * ripple * (0.4 + 0.6 * dune)
+    c = np.clip(np.array([0.66, 0.48, 0.30]) * (1 - h[..., None]) + np.array([1.0, 0.86, 0.60]) * h[..., None], 0, 1)
+    Image.fromarray((c * 255).astype(np.uint8)).save(OUT / 'dune_c.jpg', quality=88)
+    normal_of(h, 5, 'dune_n.jpg')
+
+
+def write_stars():
+    """The sea of stars: a dark violet and blue mist with stars of some sizes; no waves."""
+    n = 512
+    rng = np.random.default_rng(23)
+    f = np.fft.fftfreq(n) * n
+    r = np.hypot(f[None, :], f[:, None])
+    amp = np.where((r >= 1) & (r < 60), 1.0 / np.maximum(r, 1.0) ** 1.8, 0.0)
+    a, b = (np.fft.ifft2(np.fft.fft2(rng.normal(size=(n, n))) * amp).real for _ in range(2))
+    a, b = ((m - m.min()) / (m.max() - m.min()) for m in (a, b))
+    c = np.array([0.03, 0.04, 0.12]) + (np.clip(a - 0.35, 0, 1) ** 1.4)[..., None] * np.array([0.55, 0.20, 0.95]) + (np.clip(b - 0.45, 0, 1) ** 1.4)[..., None] * np.array([0.10, 0.65, 1.0])
+    y, x = np.mgrid[0:n, 0:n]
+    for size, count in ((0.7, 520), (1.2, 90), (2.0, 20)):
+        for _ in range(count):
+            sx, sy = rng.integers(0, n, 2)
+            dx, dy = (x - sx + n // 2) % n - n // 2, (y - sy + n // 2) % n - n // 2
+            near = (abs(dx) < 12) & (abs(dy) < 12)
+            tint = np.array(((1.0, 0.95, 0.8), (0.8, 0.9, 1.0), (1.0, 0.8, 0.95))[rng.integers(0, 3)])
+            c[near] += np.exp(-(dx[near] ** 2 + dy[near] ** 2) / (2 * size ** 2))[..., None] * tint * rng.uniform(0.5, 1.1)
+    Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(OUT / 'star_c.jpg', quality=90)
+    normal_of(np.zeros((n // 8, n // 8)), 1, 'star_n.jpg')
+
+
 def main():
     check_facing()
     for name, p in PIECES.items():
@@ -596,6 +1044,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     write_glb(OUT / 'things.glb')
     write_liquid()
+    write_cloud()
+    write_dunes()
+    write_stars()
     print('[scenery] %d pieces -> %s' % (len(PIECES), OUT.relative_to(ROOT)))
 
 

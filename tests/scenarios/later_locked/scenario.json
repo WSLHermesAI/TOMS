@@ -1,0 +1,15 @@
+{
+  "_comment": "Ten Years Later (docs/gameplay/49 §6.1) for a player who has not finished The Orphan's Story: its story is listed, its chapter locked: picking it asks nothing.",
+  "scene": "main",
+  "test": {
+    "frames": 60,
+    "acts": "main_climb@8,main_pick:3@16,main_pick:0@24"
+  },
+  "expect": {
+    "scene": "main",
+    "tower": {
+      "mainConfirm": false,
+      "climb": false
+    }
+  }
+}

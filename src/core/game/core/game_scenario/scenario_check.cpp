@@ -5,6 +5,8 @@
 #include "encounter.h"
 #include "entity_status.h"
 #include "equipment_system.h"
+#include "download_names.h"
+#include "tower_names.h"
 #include "field_keys.h"
 #include "game.h"
 #include "file_gate.h"
@@ -105,7 +107,11 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
             l_oRep.f_Fail(std::string(l_pszKey) + " is " + std::to_string(l_iHave) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[l_pszKey].get<int>()));
     };
     l_fnNum("gold", m_oPl.m_iGold); l_fnNum("hp", m_oPl.m_iHp); l_fnNum("lv", m_oPl.m_iLv); l_fnNum("crystals", m_oPl.m_iCrystals); l_fnNum(toms::field::g_pszMp, m_oProgress.f_Mp());   // the MP left (docs/gameplay/33)
+    l_fnNum(toms::field::g_pszFoeHp, m_oCs.m_vFoes.empty() ? 0 : m_oCs.m_vFoes[0].m_oEnemy.m_iHp);
     l_fnNum("arenaFights", m_oArena.m_iFights); l_fnNum("arenaWins", m_oArena.m_iWins);
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadWaiting) &&
+        m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadWaiting].get<bool>() != m_oFileGate.f_GateShown())
+        l_oRep.f_Fail(m_oFileGate.f_GateShown() ? "the game still waits for files" : "the game waits for no files");
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadRows) &&   // how many Download quality rows Settings shows
         m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadRows].get<int>() != m_oFileGate.f_SettingsDownloadRowCount())
         l_oRep.f_Fail("Settings shows " + std::to_string(m_oFileGate.f_SettingsDownloadRowCount()) + " download quality rows, expected " +
@@ -402,6 +408,8 @@ void cGame::f_CheckBattle(toms::sScenarioReport& l_oRep) const {
         const nlohmann::json& l_jT = m_oScenario.m_jScenarioExpect[toms::field::g_pszTower];
         if (l_jT.contains(toms::field::g_pszClimb) && l_jT[toms::field::g_pszClimb].get<bool>() != m_oTower.m_oClimb.m_bOn)
             l_oRep.f_Fail(std::string("a climb is ") + (m_oTower.m_oClimb.m_bOn ? "on" : "off"));
+        if (l_jT.contains(toms::field::g_pszMonsterLevel) && l_jT[toms::field::g_pszMonsterLevel].get<int>() != m_oTower.m_oClimb.m_iMonsterLv)   // docs/gameplay/49 §6.2
+            l_oRep.f_Fail("the climb's monsters are Lv " + std::to_string(m_oTower.m_oClimb.m_iMonsterLv) + ", expected " + l_jT[toms::field::g_pszMonsterLevel].dump());
         if (l_jT.contains(toms::field::g_pszTown)) {   // the 3D town: "" closed, "town" all of it, "hero" the camera behind him (docs/gameplay/39)
             const std::string l_strHas = !m_oTown.f_IsOpen() ? std::string() : std::string(m_oTown.f_OnHero() ? toms::field::g_pszHero : toms::field::g_pszTown);
             if (l_strHas != l_jT[toms::field::g_pszTown].get<std::string>()) l_oRep.f_Fail("the town shows \"" + l_strHas + "\", expected \"" + l_jT[toms::field::g_pszTown].get<std::string>() + "\"");

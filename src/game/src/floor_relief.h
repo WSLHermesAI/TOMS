@@ -27,6 +27,7 @@ struct sFloorRelief {
     std::vector<std::string> m_vLevels, m_vTints, m_vTall;   // a letter a tile (floor_scenery.h)
     std::vector<glm::vec3> m_vPatches;
     float m_fWaterY = -0.06f, m_fRaiseY = 0.16f, m_fNookY = 0.1f, m_fSkirt = 0.0f;
+    float m_fShoreDrop = 0.0f;                               // > 0: no walls; the ground's smooth edge drops so deep into the sea (floor_shore.h)
     glm::vec3 m_v3Ground{1.0f}, m_v3Wall{1.0f};
     sLiquid m_oLiquid;
 };
@@ -38,7 +39,8 @@ struct sReliefParts { sPart& m_oGround; sPart& m_oSide; sPart& m_oTop; sPart& m_
 void f_AddRelief(const std::vector<std::string>& l_vWalls, const sFloorRelief& l_oR, float l_fWallHeight, float l_fGroundRepeat, bool l_bSmoothWalls, sReliefParts l_oOut);
 
 // The sea round a floor of w x h tiles, l_fDrop below it: a ring (the stairs' pits stay dry), lighter by the shore.
-std::string f_MakeSeaGlb(int l_iW, int l_iH, float l_fDrop, float l_fWidth, const sLiquid& l_oL);
+// With the floor's rows it also lies between its ground (floor_shore.h).
+std::string f_MakeSeaGlb(int l_iW, int l_iH, float l_fDrop, float l_fWidth, const sLiquid& l_oL, const std::vector<std::string>& l_vRows = {});
 
 // A kit's pieces, each in its places ({"mushroom": [[x, y, z, turn, scale], ...]}): the others hidden. False: it lacks one.
 bool f_Scatter(gltf::sModel& l_oM, gltf::cPose& l_oPose, const nlohmann::json& l_jPlaces, std::string& l_strError);

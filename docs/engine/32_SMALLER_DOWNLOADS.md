@@ -152,7 +152,8 @@ The rest of this section describes the first two qualities, as built on 2026-12-
   marked, on a computer the high one. The title itself asks nothing, so the language can be changed first. Esc goes back.
 - **It asks only once** (the owner, 2026-12-27): the settings are read again when the browser's saved files arrive, so an answer already given is
   found. Built with the Windows version; not tried on the web yet.
-- **Settings > Download quality**, in the game and on the title, changes it: each row shows its size and how much of it is already here. The game saves, restarts, and downloads only what is missing.
+- **Settings > Graphics quality**, in the game and on the title, changes it. The rows show only the names: the sizes went away on 2026-12-28 (the owner: a player only needs the size of the download that is running, which the download box shows). The game saves, restarts, and downloads only what is missing, and only of the quality in use.
+- **The saved quality is read after the title is up** on the web. Whoever waits for files by then waits for the files of that quality (`cFileGate::f_UseQuality`); until 2026-12-28 the first floor went on waiting for the other quality's files, for ever. Files waited for that nobody fetches are asked for again. Test: `stream.late_quality`.
 - **Files already here are kept.** Each quality's files have their own names, and the cache checks every one by its md5. Changing back and forth downloads nothing twice; a file whose content changed in a
   new version is replaced.
 - **ASTC or WebP is not asked:** the game sees what the device reads. This replaces the old "Download format" choice ([26](26_WEB_DOWNLOAD_ON_DEMAND.md) §4.6).

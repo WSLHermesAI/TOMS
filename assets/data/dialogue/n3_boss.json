@@ -1,0 +1,108 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "lamplighter",
+  "start": "fall",
+  "nodes": {
+    "fall": {
+      "text": {
+        "zh_TW": "面具碎了，裡面什麼也沒有。\n空盔甲倒下來以前，輕輕地說了一句：「……我來晚了嗎？」",
+        "en": "The mask breaks. There is nothing inside.\nBefore the empty armour falls it says, very softly: \"...Am I too late?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「沒有。剛剛好。」",
+            "en": "\"No. Just in time.\""
+          },
+          "next": "lamp"
+        }
+      ]
+    },
+    "lamp": {
+      "text": {
+        "zh_TW": "提燈的光照了進來，點燈的人追上來了。妮雅從書架後面探出頭。\n「布蘭叔叔點的燈，我都看見了。每一盞。」她說，「可是我還不能回去。」",
+        "en": "Lantern light falls through the door: the lamplighter has caught up. Nia looks out from behind a shelf.\n\"I saw the lamps,\" she says. \"Every one. But I can't go home yet.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "帶她一起上去：「跟緊我。」",
+            "en": "Take her along: \"Stay close to me.\""
+          },
+          "next": "climb"
+        },
+        {
+          "label": {
+            "zh_TW": "讓她回家：「接下來交給我。」",
+            "en": "Send her home: \"Leave the rest to me.\""
+          },
+          "next": "home"
+        }
+      ]
+    },
+    "climb": {
+      "text": {
+        "zh_TW": "妮雅的眼睛亮了。點燈的人蹲下來，把她的圍巾重新繞好，繞了三圈。\n「她認得路。」他對你說，「她只是需要有人走在旁邊。」",
+        "en": "Nia's eyes light up. The lamplighter kneels and winds her scarf again, three times round.\n\"She knows the way,\" he says to you. \"She only needs somebody beside her.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我們走吧。」",
+            "en": "\"Come on, then.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.nia_climbs"
+            },
+            {
+              "type": "setFlag",
+              "flag": "n3.done"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "home": {
+      "text": {
+        "zh_TW": "妮雅的嘴唇抿得緊緊的。過了一會兒，她把手心裡最後一顆栗子放到你手上。\n「這個給他。不可以自己吃掉。」\n她牽著點燈的人往下走，一路回頭。",
+        "en": "Nia presses her lips together. After a while she puts the last chestnut into your hand.\n\"That's for him. You're not to eat it yourself.\"\nShe goes down holding the lamplighter's hand, and looks back all the way."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我會交給他。」",
+            "en": "\"I'll give it to him.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.nia_home"
+            },
+            {
+              "type": "setFlag",
+              "flag": "n3.done"
+            },
+            {
+              "type": "give",
+              "itemId": "potion_red",
+              "count": 3
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

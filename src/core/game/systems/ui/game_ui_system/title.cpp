@@ -163,6 +163,7 @@ void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms
         if (l_iW > 0) { m_mapWalked[l_strId] = std::move(l_vW); m_mapWalkedWidth[l_strId] = l_iW; }
     }
     m_oRun.f_ReadFrom(l_oR);   // S3: restore the run's story state (defaults for a pre-v3 file)
+    m_oStory.f_MarkEndedChapters();
     if (m_oMeta.m_iCycleIndex <= 1) m_oRun.f_SetSuperMax(m_oRun.f_BaseSuperMax());   // first life: battle.json "superPoints"
     // Anything that belongs to the *previous* run must not leak into the loaded one.
     m_mapMissionTrackers.clear();

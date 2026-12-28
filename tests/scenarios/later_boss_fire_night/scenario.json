@@ -1,0 +1,54 @@
+{
+  "_comment": "N10: the boss fire_night shows up and fights (docs/gameplay/49 §5).",
+  "scene": "climb",
+  "player": {
+    "atk": 1200,
+    "def": 300,
+    "maxhp": 620,
+    "hp": 620,
+    "lv": 40,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 11
+    }
+  },
+  "climb": {
+    "chapter": "n_02",
+    "cleared": [
+      "ch_07",
+      "n_01",
+      "n_02",
+      "n_03",
+      "n_04"
+    ],
+    "floor": "N10",
+    "at": [
+      5,
+      22
+    ]
+  },
+  "eventsDone": [
+    "ev_n2_arrive",
+    "ev_n2_n10",
+    "ev_n3_arrive",
+    "ev_n3_n15",
+    "ev_n4_arrive",
+    "ev_n4_n20",
+    "ev_n5_arrive",
+    "ev_n5_n24",
+    "ev_n5_n25"
+  ],
+  "test": {
+    "frames": 700,
+    "keys": "left@20,left@40,left@60"
+  },
+  "expect": {
+    "scene": "battle"
+  },
+  "battle3d": true
+}

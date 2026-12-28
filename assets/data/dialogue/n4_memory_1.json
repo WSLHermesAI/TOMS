@@ -1,0 +1,43 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "vorkath_later",
+  "start": "door",
+  "nodes": {
+    "door": {
+      "text": {
+        "zh_TW": "沙子裡浮出一個畫面。一扇很大的門，一個年輕的巫師站在門前，王冠還是新的。\n「一年就好。」他對自己說，「一年，我就能找到辦法。」",
+        "en": "A picture rises out of the sand. There is a great door, and a young wizard before it, with a crown that is still new.\n\"One year,\" he tells himself. \"In a year I will have found a way.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（看下去）",
+            "en": "(Go on watching)"
+          },
+          "next": "cry"
+        }
+      ]
+    },
+    "cry": {
+      "text": {
+        "zh_TW": "門的另一邊，有很小很小的聲音。\n年輕的巫師聽見了。你看見他聽見了。可是他把手按在門上，說：「是風。」",
+        "en": "There is a very small sound on the other side of the door.\nThe young wizard hears it. You can see that he hears it. But he lays his hand on the door and says: \"It is the wind.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……那不是風。」",
+            "en": "\"...That was not the wind.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.memory_1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_n2_boss",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "第二次救火",
+    "en": "The Fire, Put Out"
+  },
+  "desc": {
+    "zh_TW": "村子一間也沒有燒掉。",
+    "en": "Not one house has burned."
+  },
+  "text": {
+    "zh_TW": "村子一間也沒有燒掉。",
+    "en": "Not one house has burned."
+  },
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_boss"
+    }
+  ]
+}

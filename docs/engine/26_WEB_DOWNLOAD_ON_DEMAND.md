@@ -68,6 +68,7 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 | `foe/<enemy>` | its entry in `enemies.json`, its look in `looks.json` (following `base`), its 3D fighter in `actors3d.json` ([29](29_3D_HERO.md) §8) | a floor with that monster on it, its battle |
 | `gear/<item>` | its entry in `items.json` (a weapon's battle clips), the 3D hero who holds it (`actors3d.json`: battle and walking) | the weapon the hero wears; another one put on is asked for at once, in the background |
 | `scene/<id>` | a story scene (`cinematics/<id>.json`, [gameplay 48](../gameplay/48_CINEMATIC_STORY.md)): its people in 3D and what they carry, its music, whom it fights | a floor with that scene on it |
+| `story/<id>` | a story with its own figure of the hero (`actors3d.json` `"heroOfStory"`) or somebody who climbs along (`tower_run.json` `"friends"`): their 3D figures | the floors of that story |
 | `town` | `town.json` (its models, its sky, the looks of its ground), its 3D people (`town_people.json`, `actors3d.json`) | the 3D town is opened (§4.7) |
 
 A part is followed through what its files name: a `resources.json` key or a path, an `.anim`'s or `.particle`'s
@@ -217,6 +218,7 @@ desktop reads them). A file read before it was asked for fails the run (exit 4).
 | `stream.format_hidden` | a device without ASTC (`--stream-astc=off`): the same two qualities |
 | `stream.title_format` | the title's Settings: Down to the small files, Yes: saved and a relaunch asked |
 | `stream.first_quality` | New Game with no quality chosen: the question, then the game starts in the small files |
+| `stream.late_quality` | the saved quality read only after the title is up (`--stream-late=<frames>`), as on the web: New Game, into the tower, the story begins |
 
 ### 6.3 Web
 

@@ -1,0 +1,40 @@
+{
+  "_comment": "Coming to N01: the opening of Ten Years Later plays at once (trigger floorEntered): the festival, Nia, the Star goes out (docs/gameplay/49 §5).",
+  "scene": "climb",
+  "player": {
+    "atk": 480,
+    "def": 131,
+    "maxhp": 276,
+    "hp": 276,
+    "lv": 28,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 7
+    }
+  },
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ]
+  },
+  "test": {
+    "frames": 240,
+    "keys": "enter@10,enter@24,enter@38,enter@52,enter@66,enter@80,enter@94,enter@108,enter@122,enter@136,enter@150,enter@164,enter@178,enter@192,enter@206"
+  },
+  "expect": {
+    "scene": "stage",
+    "stage": "N01",
+    "flags": [
+      "n1.festival"
+    ],
+    "eventsFinished": [
+      "ev_n1_festival"
+    ]
+  }
+}

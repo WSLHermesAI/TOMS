@@ -1,0 +1,38 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "lamps",
+  "nodes": {
+    "lamps": {
+      "text": {
+        "zh_TW": "三盞小燈一起亮了起來。然後是第四盞、第五盞、第一百盞。\n整座圖書館的書都在輕輕地翻動，像很多人同時鬆了一口氣。",
+        "en": "Three small lamps burn together. Then a fourth, and a fifth, and a hundredth.\nAll through the library the pages stir, as if a great many people had breathed out at once."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我會記得的。」",
+            "en": "\"I'll remember.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n3.lamps"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            },
+            {
+              "type": "give",
+              "itemId": "potion_blue",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

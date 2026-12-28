@@ -1,0 +1,51 @@
+{
+  "npcId": "pip_later",
+  "name": "npc.pip_later.name",
+  "sprite": "npc_peddler",
+  "chat": {
+    "lines": [
+      {
+        "dialogue": "n1_pip",
+        "requires": {
+          "not": {
+            "type": "runFlagSet",
+            "flag": "n1.pip"
+          }
+        }
+      },
+      {
+        "dialogue": "n1_pip_wait",
+        "requires": {
+          "all": [
+            {
+              "type": "runFlagSet",
+              "flag": "n1.pip"
+            },
+            {
+              "not": {
+                "type": "runFlagSet",
+                "flag": "n1.tourists_out"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "dialogue": "n1_pip_done",
+        "requires": {
+          "all": [
+            {
+              "type": "runFlagSet",
+              "flag": "n1.pip"
+            },
+            {
+              "type": "runFlagSet",
+              "flag": "n1.tourists_out"
+            }
+          ]
+        }
+      }
+    ],
+    "order": "loop"
+  }
+}

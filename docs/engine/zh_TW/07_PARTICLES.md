@@ -112,6 +112,10 @@ GL 混色下拉選單，以及 3D 鏡頭選項（透視、X 旋轉）。群組�
 一個檔案容納多個**效果**。效果是一組有名稱的**發射器**（也就是以前的 `.prtg`）。
 副檔名是 `.particle`；不用 `.fx`，因為 Visual Studio 會把它當成 shader。
 
+**寫入的排版（2026-12-28）：** 一個發射器一行，沒有其他空白。以前每個數字一行，`battle.particle` 有 1,138 KB，其中六成是空白；現在是
+465 KB，內容相同。粒子編輯器（`f_ParticlesToJson`）和 Python 工具（`tools/particle/particle_file.py` 的 `f_save`）寫出相同的排版；
+`python tools/particle/particle_file.py 檔案` 可以把檔案改寫成這種排版。下面的範例排得比較開，只是為了好讀；任何 JSON 排版都能開啟。
+
 ```jsonc
 {
   "version": 1,

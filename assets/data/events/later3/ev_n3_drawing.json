@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n3_drawing",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "妮雅的畫：一張空白的臉",
+    "en": "Nia's Drawing: a Blank Face"
+  },
+  "desc": {
+    "zh_TW": "她畫了又擦，擦了又畫。",
+    "en": "Drawn and rubbed out, again and again."
+  },
+  "text": {
+    "zh_TW": "她畫了又擦，擦了又畫。",
+    "en": "Drawn and rubbed out, again and again."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_drawing"
+    }
+  ]
+}

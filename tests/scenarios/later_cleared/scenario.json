@@ -1,0 +1,52 @@
+{
+  "_comment": "Chapter 1 of Ten Years Later from its boss to the way out: the rounds, the Remembered Gearjaw Sentinel, its last talk (n1_boss), the stairs, the tally; the chapter cleared (docs/gameplay/49 §5).",
+  "scene": "climb",
+  "player": {
+    "atk": 480,
+    "def": 131,
+    "maxhp": 276,
+    "hp": 276,
+    "lv": 28,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 7
+    }
+  },
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ],
+    "floor": "N05",
+    "at": [
+      12,
+      2
+    ]
+  },
+  "test": {
+    "frames": 2600,
+    "keys": "left@20,left@60,left@100,enter@1270,enter@1520,enter@1720,enter@1800,enter@1840,enter@1880,enter@1920,enter@1960,enter@2000",
+    "acts": "winFight@350,winFight@600,winFight@850,winFight@1150,winFight@1400,takeStairs:1@2300"
+  },
+  "expect": {
+    "scene": "climb",
+    "tower": {
+      "end": "cleared",
+      "cleared": [
+        "n_01"
+      ]
+    },
+    "flags": [
+      "n1.done"
+    ]
+  },
+  "eventsDone": [
+    "ev_n1_festival",
+    "ev_n1_n05"
+  ]
+}

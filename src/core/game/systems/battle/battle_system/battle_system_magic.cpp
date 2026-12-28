@@ -65,7 +65,7 @@ bool toms::cBattleSystem::f_SpellHit(int l_iDmg) {
     for (int l_iT : l_vOn) {
         sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iT];
         const float l_fMul = l_oBook.f_ResistMul(l_oF.m_oEnemy.m_oMagic, l_oS.m_strElement);
-        const int l_iHit = l_fMul <= 0.0f ? 0 : f_MetalCap(l_iT, l_oBook.f_VsTarget(l_iDmg, l_oF.m_oEnemy.m_oMagic, l_oS.m_strElement), false);
+        const int l_iHit = l_fMul <= 0.0f ? 0 : f_MetalCap(l_iT, f_MemoryHit(l_iT, l_oBook.f_VsTarget(l_iDmg, l_oF.m_oEnemy.m_oMagic, l_oS.m_strElement)), false);
         if (l_iT != l_iTarget) f_PlayBattleFx(l_oS.m_oFx.m_strImpact, l_iT);   // (the target's impact came with its bolt)
         f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iHit, toms::battle_event::g_pszMagic);
         f_PopDamage(l_iHit, l_iT, toms::pop_style::g_pszPerfect, 0);   // (its bolt is there: with the impact)

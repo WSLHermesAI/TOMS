@@ -19,6 +19,7 @@
             <div id="load-title">{{overlay.load_title}}</div>
             <div id="load-file" data-if="overlay.load_file != ''">{{overlay.load_file}}</div>
             <div id="load-bar" data-if="overlay.load_bytes != ''"><div id="load-fill" data-style-width="overlay.load_width"></div></div>
+            <div id="load-busy" data-if="overlay.load_bytes == '' && !overlay.load_failed"><div id="load-busy-fill"></div></div>
             <div id="load-bytes" data-if="overlay.load_bytes != ''">{{overlay.load_bytes}}</div>
             <div data-if="overlay.load_failed">
                 <div id="load-error">{{overlay.load_error}}</div>

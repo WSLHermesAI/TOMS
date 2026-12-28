@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n1_drawing_3",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "畫滿牆的走廊",
+    "en": "The Drawn Wall"
+  },
+  "desc": {
+    "zh_TW": "男孩背著你的舊弓。",
+    "en": "The boy carries your old bow."
+  },
+  "text": {
+    "zh_TW": "蠟筆的痕跡。",
+    "en": "Crayon marks."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_drawing_3"
+    }
+  ]
+}

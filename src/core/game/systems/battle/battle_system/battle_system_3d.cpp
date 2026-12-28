@@ -336,6 +336,15 @@ std::vector<toms::sBattle3DLight> toms::cBattleSystem::f_Battle3DLights() const 
         l_oL.m_fRange = 8.0f;
         l_vOut.push_back(l_oL);
     }
+    for (int l_iI = 0; l_iI < (int)m_oCs.m_vFoes.size(); l_iI++) {   // a remembered monster: starlight from inside (memory_echo.h)
+        if (!m_oCs.m_vFoes[(size_t)l_iI].m_oEnemy.m_bEcho || m_oCs.m_vFoes[(size_t)l_iI].f_Down()) continue;
+        sBattle3DLight l_oL;
+        l_oL.m_v3Pos = f_Battle3DMark(l_iI) + glm::vec3(0.0f, f_Battle3DHeight(l_iI) * 0.6f, 0.7f);
+        l_oL.m_v3Color = glm::vec3(0.45f, 0.72f, 1.0f);
+        l_oL.m_fIntensity = 7.0f + 2.5f * std::sin(l_fT * 2.6f + 1.9f * (float)l_iI);
+        l_oL.m_fRange = 5.0f;
+        l_vOut.push_back(l_oL);
+    }
     for (const sBattle3DFlash& l_oF : m_oBView.m_vBattle3DFlashes) {
         if (l_oF.m_iDelayMs > 0 || l_oF.m_iMs <= 0) continue;
         const float l_fK = (float)l_oF.m_iMs / (float)l_oF.m_iMsMax;   // bright at once, fading

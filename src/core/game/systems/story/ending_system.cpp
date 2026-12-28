@@ -9,6 +9,7 @@ nlohmann::json f_ToJson(const sEndingDefinition& l_oD) {
     l_jJ[toms::field::g_pszId] = l_oD.m_strId; l_jJ[toms::field::g_pszName] = l_oD.m_strNameKey; l_jJ[toms::field::g_pszText] = l_oD.m_strTextKey; l_jJ[toms::field::g_pszTone] = l_oD.m_strTone;
     l_jJ[toms::field::g_pszUnlocksHint] = l_oD.m_strUnlocksHint; l_jJ[toms::field::g_pszAllowsRebirth] = l_oD.m_bAllowsRebirth;
     l_jJ[toms::field::g_pszRequires] = l_oD.m_jRequires;
+    if (!l_oD.m_strChapter.empty()) l_jJ[toms::field::g_pszChapter] = l_oD.m_strChapter;
     return l_jJ;
 }
 
@@ -20,6 +21,7 @@ sEndingDefinition f_EndingFromJson(const nlohmann::json& l_jJ) {
     l_oD.m_strTextKey = l_jJ.value(toms::field::g_pszText, std::string());
     l_oD.m_strTone = l_jJ.value(toms::field::g_pszTone, std::string());
     l_oD.m_strUnlocksHint = l_jJ.value(toms::field::g_pszUnlocksHint, std::string());
+    l_oD.m_strChapter = l_jJ.value(toms::field::g_pszChapter, std::string());
     l_oD.m_bAllowsRebirth = l_jJ.value(toms::field::g_pszAllowsRebirth, false);
     l_oD.m_jRequires = l_jJ.contains(toms::field::g_pszRequires) ? l_jJ[toms::field::g_pszRequires] : nlohmann::json();
     return l_oD;

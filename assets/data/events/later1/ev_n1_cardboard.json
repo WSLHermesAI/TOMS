@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n1_cardboard",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "紙板魔神",
+    "en": "The Cardboard God"
+  },
+  "desc": {
+    "zh_TW": "臉的地方有一個洞。",
+    "en": "There is a hole where the face should be."
+  },
+  "text": {
+    "zh_TW": "紙板做的空洞之神。",
+    "en": "A Hollow God made of cardboard."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_cardboard"
+    }
+  ]
+}

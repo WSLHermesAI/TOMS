@@ -429,7 +429,7 @@ and opened. It took 8.9 minutes of game time and about 1 second of real time off
 ## 4. Simulation with no drawing (phase C, built 2026-12-14)
 
 - **`toms_game --autoplay=<profile.json> --autoplay-out=<folder> --sim [--sim-seed=N] [--sim-draw]`** (the plan's
-  `--sim=` and `--sim-out=` became these):
+  `--sim=` and `--sim-out=` became these; with `--scenario=<file>` it plays on from that scene instead of a new game, 2026-12-28):
   - a hidden window: the resources and the UI load as usual, and the UI is laid out each frame (the battle reads its
     boxes from it), but nothing is drawn; `--sim-draw` draws, to check that drawing changes nothing;
   - a fixed step of 33 ms, as many updates a frame as fit in 30 ms of real time, no vsync;

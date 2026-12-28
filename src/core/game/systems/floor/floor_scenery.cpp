@@ -14,7 +14,8 @@ namespace {
 
 // the questions asked of a tile (f_TileHash's salt)
 enum eSalt : uint32_t { SaltPool = 1, SaltRaised, SaltPatch, SaltPatchColor, SaltTall, SaltTallHow, SaltNook, SaltNookKind, SaltThing, SaltThingKind, SaltThingX,
-                        SaltThingZ, SaltThingTurn, SaltThingSize, SaltWallThing, SaltWallKind, SaltWater, SaltWaterKind, SaltPalette, SaltSea };
+                        SaltThingZ, SaltThingTurn, SaltThingSize, SaltWallThing, SaltWallKind, SaltWater, SaltWaterKind, SaltPalette, SaltSea,
+                        SaltShore, SaltShoreKind };
 
 constexpr float g_fStepEase = 0.18f;   // metres either side of a step over which a height eases
 
@@ -80,6 +81,11 @@ cFloorScenery::sLook cFloorScenery::f_ReadLook(const nlohmann::json& l_jL) {
     l_oL.m_fThings = l_jL.value(field::g_pszThingShare, 0.0f);
     l_oL.m_fWallThings = l_jL.value(field::g_pszWallThingShare, 0.0f);
     l_oL.m_fWaterThings = l_jL.value(field::g_pszWaterThingShare, 0.0f);
+    l_oL.m_fShoreDrop = std::clamp(l_jL.value(field::g_pszShoreDrop, 0.0f), 0.0f, 3.0f);
+    l_oL.m_fShoreThings = l_jL.value(field::g_pszShoreThingShare, 0.0f);
+    l_oL.m_fFarThings = l_jL.value(field::g_pszFarThingShare, 0.0f);
+    l_oL.m_fOpenThings = l_jL.value(field::g_pszOpenThingShare, 0.0f);
+    l_oL.m_bMazeThings = l_jL.value(field::g_pszMazeThings, false);
     l_oL.m_iSeaThings = l_jL.value(field::g_pszSeaCount, 0);
     for (const auto& l_jC : f_Part(l_jL, field::g_pszPatches)) l_oL.m_vPatches.push_back(f_ReadVec3(l_jC, glm::vec3(1.0f)));
     if (l_oL.m_vPatches.size() > 8) l_oL.m_vPatches.resize(8);   // (a digit a tile)
@@ -90,6 +96,9 @@ cFloorScenery::sLook cFloorScenery::f_ReadLook(const nlohmann::json& l_jL) {
     l_oL.m_vWallThings = l_fnPieces(field::g_pszWallThings);
     l_oL.m_vWater = l_fnPieces(field::g_pszWaterThings);
     l_oL.m_vSea = l_fnPieces(field::g_pszSeaThings);
+    l_oL.m_vShore = l_fnPieces(field::g_pszShoreThings);
+    l_oL.m_vOpen = l_fnPieces(field::g_pszOpenThings);
+    l_oL.m_vFar = l_fnPieces(field::g_pszFarThings);
     for (const auto& l_jN : f_Part(l_jL, field::g_pszNooks)) if (l_jN.is_string()) l_oL.m_vNooks.push_back(l_jN.get<std::string>());
     return l_oL;
 }
@@ -145,6 +154,13 @@ char cFloorScenery::f_Cell(int l_iX, int l_iY) const {
 bool cFloorScenery::f_OpenAround(int l_iX, int l_iY) const {
     for (int l_iK = 0; l_iK < 9; l_iK++) if (f_Wall(l_iX + l_iK % 3 - 1, l_iY + l_iK / 3 - 1)) return false;
     return true;
+}
+
+int cFloorScenery::f_FromOpen(int l_iX, int l_iY) const {
+    for (int l_iR = 1; l_iR < 3; l_iR++)
+        for (int l_iDy = -l_iR; l_iDy <= l_iR; l_iDy++)
+            for (int l_iDx = -l_iR; l_iDx <= l_iR; l_iDx++) if (!f_Wall(l_iX + l_iDx, l_iY + l_iDy)) return l_iR;
+    return 3;
 }
 
 const std::string& cFloorScenery::f_Choose(const tPieces& l_vP, float l_fR) {
@@ -256,6 +272,26 @@ void cFloorScenery::f_MakeNooks(const sSceneryFloor& l_oF) {
     }
 }
 
+void cFloorScenery::f_Put(const tPieces& l_vP, uint32_t l_uKind, int l_iX, int l_iY, const glm::vec3& l_v3At) {
+    auto l_fnR = [&](uint32_t l_uSalt) { return f_TileRandom(m_uSeed, l_iX, l_iY, l_uSalt); };
+    m_vThings.push_back({f_Choose(l_vP, l_fnR(l_uKind)), l_v3At, l_fnR(SaltThingTurn) * 360.0f, 0.75f + 0.5f * l_fnR(SaltThingSize)});
+}
+
+// A wall's tile: a thing on its top; where a maze has no walls, one that stands in the sea there (a big one only well away from the ground).
+void cFloorScenery::f_MakeWallThing(int l_iX, int l_iY, float l_fWallHeight) {
+    auto l_fnR = [&](uint32_t l_uSalt) { return f_TileRandom(m_uSeed, l_iX, l_iY, l_uSalt); };
+    const glm::vec3 l_v3At((float)l_iX + 0.5f + (l_fnR(SaltThingX) - 0.5f) * 0.4f, 0.0f, (float)l_iY + 0.5f + (l_fnR(SaltThingZ) - 0.5f) * 0.4f);
+    if (f_Shore()) {
+        const bool l_bFar = f_FromOpen(l_iX, l_iY) > 2;
+        if (l_bFar && (l_iX % 2 != 0 || l_iY % 2 != 0)) return;   // (they are wide: never side by side)
+        const tPieces& l_vP = l_bFar ? m_pLook->m_vFar : m_pLook->m_vShore;
+        if (!l_vP.empty() && l_fnR(SaltShore) < (l_bFar ? m_pLook->m_fFarThings : m_pLook->m_fShoreThings)) f_Put(l_vP, SaltShoreKind, l_iX, l_iY, l_v3At - glm::vec3(0.0f, m_pLook->m_fShoreDrop, 0.0f));
+        return;
+    }
+    if ((m_bSmooth && (!m_pLook->m_bMazeThings || f_FromOpen(l_iX, l_iY) > 2)) || m_pLook->m_vWallThings.empty() || l_fnR(SaltWallThing) >= m_pLook->m_fWallThings) return;
+    f_Put(m_pLook->m_vWallThings, SaltWallKind, l_iX, l_iY, l_v3At + glm::vec3(0.0f, l_fWallHeight + (float)(m_vTall[(size_t)l_iY][(size_t)l_iX] - '0') * 0.1f, 0.0f));
+}
+
 // The small things: at the foot of the walls (never in the middle of a tile, where the hero walks), on the walls' tops, on the water.
 void cFloorScenery::f_MakeThings(const sSceneryFloor& l_oF) {
     static const glm::ivec2 l_arrWay[4] = {{0, -1}, {-1, 0}, {1, 0}, {0, 1}};
@@ -264,39 +300,42 @@ void cFloorScenery::f_MakeThings(const sSceneryFloor& l_oF) {
         return std::find(l_oF.m_vTaken.begin(), l_oF.m_vTaken.end(), l_v2C) != l_oF.m_vTaken.end() || std::find(l_oF.m_vFlat.begin(), l_oF.m_vFlat.end(), l_v2C) != l_oF.m_vFlat.end();
     };
     auto l_fnR = [&](int l_iX, int l_iY, uint32_t l_uSalt) { return f_TileRandom(m_uSeed, l_iX, l_iY, l_uSalt); };
-    auto l_fnPut = [&](const tPieces& l_vP, uint32_t l_uKind, int l_iX, int l_iY, const glm::vec3& l_v3At) {
-        m_vThings.push_back({f_Choose(l_vP, l_fnR(l_iX, l_iY, l_uKind)), l_v3At, l_fnR(l_iX, l_iY, SaltThingTurn) * 360.0f, 0.75f + 0.5f * l_fnR(l_iX, l_iY, SaltThingSize)});
-    };
+    const bool l_bThings = !m_pLook->m_vThings.empty() && (!m_bSmooth || m_pLook->m_bMazeThings);
+    // (a smooth edge cuts a corner's tile across: nearer to its middle there)
+    const float l_fToWall = m_bSmooth ? 0.3f : 0.34f, l_fAlongWall = m_bSmooth ? 0.24f : 0.6f;
     for (int l_iY = 0; l_iY < m_iH; l_iY++)
         for (int l_iX = 0; l_iX < m_iW; l_iX++) {
             const glm::vec3 l_v3Mid((float)l_iX + 0.5f, 0.0f, (float)l_iY + 0.5f);
             const char l_cC = f_Cell(l_iX, l_iY), l_cL = m_vLevels[(size_t)l_iY][(size_t)l_iX];
             const float l_fJx = l_fnR(l_iX, l_iY, SaltThingX) - 0.5f, l_fJz = l_fnR(l_iX, l_iY, SaltThingZ) - 0.5f;
             if (l_cC == '#' && l_cL != 'n') {
-                if (m_bSmooth || m_pLook->m_vWallThings.empty() || l_fnR(l_iX, l_iY, SaltWallThing) >= m_pLook->m_fWallThings) continue;
-                const float l_fTop = l_oF.m_fWallHeight + (float)(m_vTall[(size_t)l_iY][(size_t)l_iX] - '0') * 0.1f;
-                l_fnPut(m_pLook->m_vWallThings, SaltWallKind, l_iX, l_iY, l_v3Mid + glm::vec3(l_fJx * 0.4f, l_fTop, l_fJz * 0.4f));
+                f_MakeWallThing(l_iX, l_iY, l_oF.m_fWallHeight);
+            } else if (m_bSmooth && l_cC == '.' && !m_pLook->m_vOpen.empty() && f_OpenAround(l_iX, l_iY)) {   // a maze's open middle: at a tile's corner
+                if (!l_fnTaken(l_iX, l_iY) && l_cL != 'p' && l_fnR(l_iX, l_iY, SaltThing) < m_pLook->m_fOpenThings)
+                    f_Put(m_pLook->m_vOpen, SaltThingKind, l_iX, l_iY, l_v3Mid + glm::vec3(l_fJx > 0 ? 0.38f : -0.38f, f_LevelHeight(l_cL, false), l_fJz > 0 ? 0.38f : -0.38f));
             } else if (l_cL == 'p') {
                 if (m_pLook->m_vWater.empty() || l_fnR(l_iX, l_iY, SaltWater) >= m_pLook->m_fWaterThings) continue;
-                l_fnPut(m_pLook->m_vWater, SaltWaterKind, l_iX, l_iY, l_v3Mid + glm::vec3(l_fJx > 0 ? 0.24f : -0.24f, -m_fWaterDrop, l_fJz * 0.5f));
-            } else if (l_cC == '.' && !m_bSmooth && !m_pLook->m_vThings.empty() && !l_fnTaken(l_iX, l_iY) && l_fnR(l_iX, l_iY, SaltThing) < m_pLook->m_fThings) {
+                f_Put(m_pLook->m_vWater, SaltWaterKind, l_iX, l_iY, l_v3Mid + glm::vec3(l_fJx > 0 ? 0.24f : -0.24f, -m_fWaterDrop, l_fJz * 0.5f));
+            } else if (l_cC == '.' && l_bThings && !l_fnTaken(l_iX, l_iY) && l_fnR(l_iX, l_iY, SaltThing) < m_pLook->m_fThings) {
                 const int l_iFrom = (int)(f_TileHash(m_uSeed, l_iX, l_iY, SaltThing + 50u) % 4u);
                 for (int l_iK = 0; l_iK < 4; l_iK++) {   // against one of the walls beside it
                     const glm::ivec2& l_v2W = l_arrWay[(l_iFrom + l_iK) % 4];
                     if (!f_Wall(l_iX + l_v2W.x, l_iY + l_v2W.y) || f_NookAt(l_iX + l_v2W.x, l_iY + l_v2W.y)) continue;
                     const glm::vec3 l_v3Along((float)l_v2W.y, 0.0f, (float)l_v2W.x);
-                    l_fnPut(m_pLook->m_vThings, SaltThingKind, l_iX, l_iY,
-                            l_v3Mid + glm::vec3((float)l_v2W.x, 0.0f, (float)l_v2W.y) * 0.34f + l_v3Along * (l_fJx * 0.6f) + glm::vec3(0.0f, f_LevelHeight(l_cL, false), 0.0f));
+                    f_Put(m_pLook->m_vThings, SaltThingKind, l_iX, l_iY,
+                            l_v3Mid + glm::vec3((float)l_v2W.x, 0.0f, (float)l_v2W.y) * l_fToWall + l_v3Along * (l_fJx * l_fAlongWall) + glm::vec3(0.0f, f_LevelHeight(l_cL, false), 0.0f));
                     break;
                 }
             }
         }
-    if (m_bSmooth || m_pLook->m_vSea.empty() || !m_mapLiquids.count(m_pLook->m_strSea)) return;
+    const bool l_bShore = f_Shore();
+    const float l_fDrop = l_bShore ? m_pLook->m_fShoreDrop : m_fSeaDrop;
+    if ((m_bSmooth && !l_bShore) || m_pLook->m_vSea.empty() || !m_mapLiquids.count(m_pLook->m_strSea)) return;
     for (int l_iK = 0; l_iK < m_pLook->m_iSeaThings; l_iK++) {   // round the floor, a side each in turn (the north first: before the camera above)
         const float l_fAlong = l_fnR(l_iK, -1, SaltSea), l_fOut = 1.6f + 4.0f * l_fnR(l_iK, -2, SaltSea);
         const float l_fW = (float)m_iW, l_fD = (float)m_iH;
         const glm::vec3 l_arrAt[4] = {{l_fAlong * l_fW, 0, -l_fOut}, {-l_fOut, 0, l_fAlong * l_fD}, {l_fW + l_fOut, 0, l_fAlong * l_fD}, {l_fAlong * l_fW, 0, l_fD + l_fOut}};
-        m_vSeaThings.push_back({f_Choose(m_pLook->m_vSea, l_fnR(l_iK, -3, SaltSea)), l_arrAt[l_iK % 4] - glm::vec3(0.0f, m_fSeaDrop, 0.0f), l_fnR(l_iK, -4, SaltSea) * 360.0f, 0.8f + 0.5f * l_fnR(l_iK, -5, SaltSea)});
+        m_vSeaThings.push_back({f_Choose(m_pLook->m_vSea, l_fnR(l_iK, -3, SaltSea)), l_arrAt[l_iK % 4] - glm::vec3(0.0f, l_fDrop, 0.0f), l_fnR(l_iK, -4, SaltSea) * 360.0f, 0.8f + 0.5f * l_fnR(l_iK, -5, SaltSea)});
     }
 }
 
@@ -306,7 +345,8 @@ void cFloorScenery::f_AddToRow(nlohmann::json& l_jFloor, nlohmann::json& l_jProp
     auto l_fnLiquid = [&](const std::string& l_strName) {
         const auto l_itL = m_mapLiquids.find(l_strName);
         nlohmann::json l_jL = l_itL == m_mapLiquids.end() ? nlohmann::json() : nlohmann::json::parse(l_itL->second);
-        if (l_jL.is_object()) { l_jL[field::g_pszLiquidColor] = m_strLiquidColor; l_jL[field::g_pszLiquidNormal] = m_strLiquidNormal; }
+        if (l_jL.is_object() && !l_jL.contains(field::g_pszLiquidColor)) l_jL[field::g_pszLiquidColor] = m_strLiquidColor;   // (it may have pictures of its own)
+        if (l_jL.is_object() && !l_jL.contains(field::g_pszLiquidNormal)) l_jL[field::g_pszLiquidNormal] = m_strLiquidNormal;
         return l_jL;
     };
     auto l_fnScatter = [&](const std::vector<sPlaced>& l_vP) {
@@ -321,15 +361,17 @@ void cFloorScenery::f_AddToRow(nlohmann::json& l_jFloor, nlohmann::json& l_jProp
     for (const glm::vec3& l_v3C : m_pLook->m_vPatches) l_jColors.push_back(l_fnVec(l_v3C));
     sPalette l_oPal;
     if (!m_pLook->m_vPalettes.empty()) l_oPal = m_pLook->m_vPalettes[f_TileHash(m_uSeed, 0, 0, SaltPalette) % m_pLook->m_vPalettes.size()];
-    const bool l_bSea = !m_bSmooth && m_mapLiquids.count(m_pLook->m_strSea) > 0;
+    const bool l_bShore = f_Shore(), l_bSea = l_bShore || (!m_bSmooth && m_mapLiquids.count(m_pLook->m_strSea) > 0);
     l_jFloor[field::g_pszRelief] = {{field::g_pszLevels, m_vLevels}, {field::g_pszTints, m_vTints}, {field::g_pszTall, m_vTall}, {field::g_pszPatches, l_jColors},
                                     {field::g_pszPools, -m_fWaterDrop}, {field::g_pszRaised, m_fRaise}, {field::g_pszNookRaise, m_fNookRaise},
-                                    {field::g_pszSkirt, l_bSea ? m_fSeaDrop + 0.25f : 0.0f}, {field::g_pszGround, l_fnVec(l_oPal.m_v3Ground)},
+                                    {field::g_pszSkirt, l_bSea && !l_bShore ? m_fSeaDrop + 0.25f : 0.0f}, {field::g_pszGround, l_fnVec(l_oPal.m_v3Ground)},
                                     {field::g_pszWall, l_fnVec(l_oPal.m_v3Wall)}, {field::g_pszLiquid, l_fnLiquid(m_pLook->m_strLiquid)}};
+    if (l_bShore) l_jFloor[field::g_pszRelief][field::g_pszShoreDrop] = m_pLook->m_fShoreDrop;
     if (!m_vThings.empty() && !m_strModel.empty()) l_jProps.push_back({{field::g_pszModel, m_strModel}, {field::g_pszScatter, l_fnScatter(m_vThings)}});
     if (!l_bSea) return;
-    l_jProps.push_back({{field::g_pszSea, {{field::g_pszW, m_iW}, {field::g_pszH, m_iH}, {field::g_pszSeaDrop, m_fSeaDrop}, {field::g_pszSeaWidth, m_fSeaWidth},
+    l_jProps.push_back({{field::g_pszSea, {{field::g_pszW, m_iW}, {field::g_pszH, m_iH}, {field::g_pszSeaDrop, l_bShore ? m_pLook->m_fShoreDrop : m_fSeaDrop}, {field::g_pszSeaWidth, m_fSeaWidth},
                                            {field::g_pszLiquid, l_fnLiquid(m_pLook->m_strSea)}}}});
+    if (l_bShore) l_jProps.back()[field::g_pszSea][field::g_pszWalls] = l_vRows;   // it goes in between the ground too, under the fog
     if (!m_vSeaThings.empty() && !m_strModel.empty()) l_jProps.push_back({{field::g_pszModel, m_strModel}, {field::g_pszScatter, l_fnScatter(m_vSeaThings)}, {field::g_pszAfloat, true}});
 }
 

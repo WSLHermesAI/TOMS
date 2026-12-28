@@ -1,0 +1,9 @@
+{
+  "npcId": "mira_later",
+  "name": "npc.mira_later.name",
+  "sprite": "npc_nun",
+  "chat": {
+    "lines": [],
+    "order": "loop"
+  }
+}

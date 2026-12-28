@@ -1,0 +1,77 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "vorkath_later",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "text": {
+        "zh_TW": "最後一段回憶裡，門開了一條縫。\n縫裡沒有怪物。有一個影子，抱著膝蓋，大概十歲。它抬起頭來。",
+        "en": "In the last memory the door stands open by a finger's breadth.\nThere is no monster behind it. There is a shadow with its arms round its knees, ten years old perhaps. It looks up."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（……）",
+            "en": "(...)"
+          },
+          "next": "ask"
+        }
+      ]
+    },
+    "ask": {
+      "text": {
+        "zh_TW": "影子說：「你是來接我的嗎？」\n年輕的巫師站在那裡，站了很久。他的手在發抖。\n然後他把門關上了。",
+        "en": "\"Have you come to fetch me?\" says the shadow.\nThe young wizard stands there for a long time. His hands are shaking.\nThen he closes the door."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你知道。你一直都知道。」",
+            "en": "\"You knew. You always knew.\""
+          },
+          "next": "why"
+        }
+      ]
+    },
+    "why": {
+      "text": {
+        "zh_TW": "「它已經吃了一座城。」那個很老的聲音說，「我告訴自己，關上門，救的是幾千個人。這是真的。」\n「我沒有告訴任何人，門後面是一個孩子在哭。這也是真的。」",
+        "en": "\"It had already eaten a city,\" says the old voice. \"I told myself that by closing the door I saved thousands of people. That is true.\"\n\"I told nobody that it was a child crying behind it. That is true as well.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「十年前，你為什麼沒有告訴我？」",
+            "en": "\"Why didn't you tell me, ten years ago?\""
+          },
+          "next": "shame"
+        }
+      ]
+    },
+    "shame": {
+      "text": {
+        "zh_TW": "「因為你也才十二歲。」\n他停了很久。「不。那是藉口。因為我很羞愧。」",
+        "en": "\"Because you were only twelve.\"\nHe is silent for a long time. \"No. That is an excuse. Because I was ashamed.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（什麼也沒說，往前走）",
+            "en": "(Say nothing, and go on)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.truth"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

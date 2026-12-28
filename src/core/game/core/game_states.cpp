@@ -85,7 +85,7 @@ nlohmann::json cGame::f_StateCapture() {
     l_jS[k::g_pszTower] = {{k::g_pszStamina, toms::f_StaminaToJson(m_oTower.m_oStamina)}, {k::g_pszLookMs, m_oTower.m_iStaminaLookMs},
                            {k::g_pszNoStamina, m_oTower.m_bNoStamina},
                            {k::g_pszClimb, {{k::g_pszOn, l_oC.m_bOn}, {k::g_pszChapter, l_oC.m_strChapter}, {k::g_pszFloors, l_oC.m_vFloors},
-                                            {k::g_pszChallenge, l_oC.m_bChallenge}, {k::g_pszMul, {l_oC.m_fHpX, l_oC.m_fAtkX, l_oC.m_fGoldX}},
+                                            {k::g_pszChallenge, l_oC.m_bChallenge}, {k::g_pszMul, {l_oC.m_fHpX, l_oC.m_fAtkX, l_oC.m_fGoldX, l_oC.m_fDefX, l_oC.m_fExpX, l_oC.m_iMonsterLv}},
                                             {k::g_pszCounts, {l_oC.m_iGold0, l_oC.m_iCrystals0, l_oC.m_iMonsters, l_oC.m_iBestCombo, l_oC.m_iPerfects, l_oC.m_iDamage}},
                                             {k::g_pszStart, l_oC.m_llStart}, {k::g_pszSeen, l_oC.m_setFloors}}}};
     l_jS[k::g_pszMenu] = {{k::g_pszLogSeen, m_oMenuState.m_nEventLogSeen}, {k::g_pszLogCheckMs, m_oMenuState.m_iEventLogCheckMs},
@@ -202,6 +202,7 @@ bool cGame::f_StateRestore(const toms::sRecState& l_oState) {
         l_oC.m_bChallenge = l_jC.value(k::g_pszChallenge, false);
         const nlohmann::json& l_jMul = l_jC.at(k::g_pszMul);
         l_oC.m_fHpX = l_jMul[0].get<float>(); l_oC.m_fAtkX = l_jMul[1].get<float>(); l_oC.m_fGoldX = l_jMul[2].get<float>();
+        if (l_jMul.size() >= 6) { l_oC.m_fDefX = l_jMul[3].get<float>(); l_oC.m_fExpX = l_jMul[4].get<float>(); l_oC.m_iMonsterLv = l_jMul[5].get<int>(); }   // (an older record has three)
         const nlohmann::json& l_jN = l_jC.at(k::g_pszCounts);
         l_oC.m_iGold0 = l_jN[0].get<int>(); l_oC.m_iCrystals0 = l_jN[1].get<int>(); l_oC.m_iMonsters = l_jN[2].get<int>();
         l_oC.m_iBestCombo = l_jN[3].get<int>(); l_oC.m_iPerfects = l_jN[4].get<int>(); l_oC.m_iDamage = l_jN[5].get<int>();

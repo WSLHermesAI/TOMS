@@ -15,6 +15,7 @@ class cActor3D;
 class cActorCast;
 
 struct sWalkHeroFrame {
+    std::string m_strActor;                   // somebody else's figure (actors3d.json; walk_friend.h); "": the hero's
     std::string m_strWeapon, m_strFloor;      // the weapon worn; the floor (another one: he is simply there)
     glm::vec3 m_v3At{0.0f};                   // where he should stand
     bool m_bNear = false;                     // the camera comes close (the town): the battle's model, not the light one
@@ -36,7 +37,7 @@ public:
 private:
     void f_Move(const sWalkHeroFrame& l_oF, float l_fMs);
     std::unique_ptr<cActor3D> m_upActor;
-    std::string m_strWeapon, m_strFloor;
+    std::string m_strMade, m_strFloor;   // the actor made; the floor
     bool m_bOn = false;
     glm::vec3 m_v3Feet{0.0f}, m_v3Before{0.0f};
     float m_fYaw = 0.0f, m_fStillMs = 0.0f, m_fSpeed = 0.0f;

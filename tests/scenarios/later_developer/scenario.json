@@ -1,0 +1,25 @@
+{
+  "_comment": "The same in a developer's run (Q313): open at once, with nothing marked as cleared: the pick asks 'challenge it?', yes starts chapter 1, The Tenth Festival.",
+  "scene": "main",
+  "developer": true,
+  "player": {
+    "lv": 28
+  },
+  "test": {
+    "frames": 80,
+    "acts": "main_climb@8,main_pick:3@16,main_pick:0@24,main_confirm_yes@40"
+  },
+  "expect": {
+    "scene": "stage",
+    "stage": "N01",
+    "tower": {
+      "main": false,
+      "climb": true,
+      "monsterLevel": 28
+    }
+  },
+  "eventsDone": [
+    "ev_n1_festival",
+    "ev_n1_n05"
+  ]
+}

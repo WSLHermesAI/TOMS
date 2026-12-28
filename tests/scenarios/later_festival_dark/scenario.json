@@ -1,0 +1,36 @@
+{
+  "_comment": "The same after the dark ending: people are still afraid of Leo (the page \"feared\"; docs/gameplay/49 §3).",
+  "scene": "climb",
+  "player": {
+    "atk": 480,
+    "def": 131,
+    "maxhp": 276,
+    "hp": 276,
+    "lv": 28,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 7
+    }
+  },
+  "flags": [
+    "c7.took_power"
+  ],
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ]
+  },
+  "test": {
+    "frames": 60,
+    "keys": "enter@10,enter@24"
+  },
+  "expect": {
+    "dialogueNode": "feared"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n3_n15",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "灰色的面具",
+    "en": "The Grey Mask"
+  },
+  "desc": {
+    "zh_TW": "閱覽室的盡頭，站著一個人。",
+    "en": "Somebody stands at the end of the reading room."
+  },
+  "text": {
+    "zh_TW": "閱覽室的盡頭，站著一個人。",
+    "en": "Somebody stands at the end of the reading room."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N15"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_n15"
+    }
+  ]
+}

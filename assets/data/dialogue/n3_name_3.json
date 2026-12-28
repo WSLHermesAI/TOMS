@@ -1,0 +1,59 @@
+{
+  "_comment": "Ten Years Later, chapter 3 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "ice",
+  "nodes": {
+    "ice": {
+      "text": {
+        "zh_TW": "第三本凍住的書。它很新，一點灰塵也沒有。\n「里歐，十二歲。點亮了星星。」",
+        "en": "The third frozen book. It is new. There is no dust on it.\n\"Leo, twelve years old. Lit the Star.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（……）",
+            "en": "(...)"
+          },
+          "next": "read"
+        }
+      ]
+    },
+    "read": {
+      "text": {
+        "zh_TW": "下一頁：「大家都回家了。」\n再下一頁：「等。」再下一頁：「等。」你往後翻，翻了很久。\n最後一頁：「今天有個女孩跟我說話。她叫妮雅。」",
+        "en": "The next page: \"Everybody went home.\"\nThe next: \"Waiting.\" The next: \"Waiting.\" You turn page after page, for a long time.\nThe last one: \"Today a girl talked to me. Her name is Nia.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "大聲唸出他的名字",
+            "en": "Read his name aloud"
+          },
+          "next": "said"
+        }
+      ]
+    },
+    "said": {
+      "text": {
+        "zh_TW": "「里歐。」\n唸自己的名字，原來這麼難。冰沒有裂開。可是冰的另一邊，有一隻小小的手，貼了上來。",
+        "en": "\"Leo.\"\nYou never knew how hard it is to say your own name. The ice does not break. But on the other side of it a small hand is laid against yours."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我在路上了。」",
+            "en": "\"I'm on my way.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n3_names",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

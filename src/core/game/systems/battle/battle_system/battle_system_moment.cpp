@@ -1,5 +1,6 @@
 // battle_system_moment.cpp -- game_moment.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
+#include "tower_names.h"
 
 #include "Audio.h"
 #include "attack_moment.h"
@@ -27,6 +28,7 @@ void toms::cBattleSystem::f_SetUpAttackMoment(const nlohmann::json& l_jBattle) {
     f_SetUpCommands();   // (the command menu: battle_system_commands.cpp)
     m_oPlaces.f_SetRows(l_jBattle.value(toms::field::g_pszStages3d, nlohmann::json::array()));
     m_oMusic.f_SetRules(l_jBattle.value(toms::field::g_pszMusic, nlohmann::json::object()));
+    m_oMemory.f_SetRules(toms::f_MemoryRulesFromJson(l_jBattle.value(toms::field::g_pszMemory, nlohmann::json())));
     m_oBossShow.f_SetRules(l_jBattle.value(toms::field::g_pszFeelFx, nlohmann::json::object()).value(toms::field::g_pszBossIntro, nlohmann::json::object()));
     m_oMaterials.f_SetRules(l_jBattle.value(toms::field::g_pszMaterials, nlohmann::json::object()), l_jBattle.value(toms::field::g_pszVoices, nlohmann::json::object()));
     m_oAttackMoment.f_SetOnEvent([this](const toms::sMomentEvent& l_oE) { f_OnAttackMomentEvent(l_oE); });

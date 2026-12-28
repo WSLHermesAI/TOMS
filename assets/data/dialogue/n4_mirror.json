@@ -1,0 +1,106 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "boy_star",
+  "start": "glass",
+  "nodes": {
+    "glass": {
+      "text": {
+        "zh_TW": "一面鏡子，跟十年前莉歐拉說話的那面一樣。\n鏡子裡的人沒有跟著你動。他比你矮一個頭，頭髮很亂，背著一把刻歪了握把的弓。",
+        "en": "A mirror, like the one Liora spoke from ten years ago.\nThe one in the glass does not move when you move. He is a head shorter than you, his hair is a mess, and there is a notch in the grip of his bow."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……嗨。」",
+            "en": "\"...Hi.\""
+          },
+          "next": "old"
+        }
+      ]
+    },
+    "old": {
+      "text": {
+        "zh_TW": "他把臉湊近鏡子，仔細地看你，從頭看到腳。\n「你變老了。」",
+        "en": "He puts his face close to the glass and looks you up and down, with great care.\n\"You got old.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「二十二歲不算老。」",
+            "en": "\"Twenty-two isn't old.\""
+          },
+          "next": "beard"
+        },
+        {
+          "label": {
+            "zh_TW": "「你一點都沒變。」",
+            "en": "\"You haven't changed at all.\""
+          },
+          "next": "beard"
+        }
+      ]
+    },
+    "beard": {
+      "text": {
+        "zh_TW": "「你有鬍子。」他說，好像這是一種背叛。\n然後他的眼睛紅了，可是他很用力地瞪著你。「大家……都好嗎？」",
+        "en": "\"You've got a beard,\" he says, as if it were a kind of betrayal.\nThen his eyes go red. But he glares at you as hard as he can. \"Is everybody... all right?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「爸爸的手會抖了。燉肉的味道沒有變。」",
+            "en": "\"Dad's hands shake now. The stew is the same.\""
+          },
+          "next": "stew"
+        }
+      ]
+    },
+    "stew": {
+      "text": {
+        "zh_TW": "「我想不起來了。」他說得很快，「燉肉的味道。我想了好久。我記得碗，我記得煙，可是我想不起來味道。」\n「你有回家。你每天都可以吃。你一次也沒有來。」",
+        "en": "\"I can't remember it,\" he says very fast. \"What it tastes like. I've tried and tried. I remember the bowl, and the steam, but I can't remember the taste.\"\n\"You went home. You could have it every day. You never came. Not once.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我不知道你在這裡。」",
+            "en": "\"I didn't know that you were here.\""
+          },
+          "next": "know"
+        },
+        {
+          "label": {
+            "zh_TW": "「對不起。」",
+            "en": "\"I'm sorry.\""
+          },
+          "next": "know"
+        }
+      ]
+    },
+    "know": {
+      "text": {
+        "zh_TW": "「你每年都抬頭看星星。」他小聲說，「我每年都揮手。」\n鏡子後面，有什麼很大很黑的東西，把長長的手放到他的肩膀上。鏡子裂了。",
+        "en": "\"You look up at the Star every year,\" he says quietly. \"I wave every year.\"\nBehind the glass something large and black lays a long hand on his shoulder. The mirror cracks."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「等我！我馬上就到！」",
+            "en": "\"Wait for me! I'm nearly there!\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.mirror"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

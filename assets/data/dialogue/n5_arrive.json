@@ -1,0 +1,69 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "in",
+  "nodes": {
+    "in": {
+      "text": {
+        "zh_TW": "這裡沒有石頭了。牆壁是透明的，裡面有光在走動，像一個一個的晚上。\n你認得這些晚上。它們都是你沒有來的晚上。",
+        "en": "There is no more stone here. The walls are clear, and lights move about in them, each one an evening.\nYou know these evenings. They are the ones on which you did not come."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「妮雅，牽好我的手。」",
+            "en": "\"Nia, hold my hand.\""
+          },
+          "next": "nia",
+          "requires": {
+            "type": "runFlagSet",
+            "flag": "n3.nia_climbs"
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "（往光裡走）",
+            "en": "(Walk into the light)"
+          },
+          "next": "star",
+          "requires": {
+            "not": {
+              "type": "runFlagSet",
+              "flag": "n3.nia_climbs"
+            }
+          }
+        }
+      ]
+    },
+    "nia": {
+      "text": {
+        "zh_TW": "「是你牽好我的手。」妮雅糾正你，「這裡我比較熟。」\n她的手心是溫的。",
+        "en": "\"You hold mine,\" Nia corrects you. \"I know my way about here.\"\nHer palm is warm."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「好，聽妳的。」",
+            "en": "\"Yes, ma'am.\""
+          },
+          "next": null
+        }
+      ]
+    },
+    "star": {
+      "text": {
+        "zh_TW": "很遠很遠的下面，傳來一個小女孩的聲音，從星光裡鑽出來：\n「往右邊！不對，你的右邊！栗子你沒有吃掉吧？」",
+        "en": "From very far below a little girl's voice comes creeping through the starlight:\n\"Go right! No, your right! You haven't eaten the chestnut, have you?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「沒有！」",
+            "en": "\"I haven't!\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

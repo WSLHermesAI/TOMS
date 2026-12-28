@@ -1,6 +1,8 @@
 // actor_book.cpp -- see actor_book.h.
 #include "actor_book.h"
 
+#include "tower_names.h"
+
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "game_names.h"   // toms::actor_do
 
@@ -220,23 +222,30 @@ std::vector<std::string> cActorBook::f_Names() const {
     return l_vOut;
 }
 
-std::string cActorBook::f_Hero(const std::string& l_strWeapon, bool l_bWalk) const {
+std::string cActorBook::f_Hero(const std::string& l_strWeapon, bool l_bWalk, const std::string& l_strStory) const {
+    if (const auto l_itS = m_jFile.find(field::g_pszHeroOfStory); !l_strStory.empty() && l_itS != m_jFile.end() && l_itS->contains(l_strStory)) {
+        const json l_jIn = (*l_itS)[l_strStory].value(l_strWeapon.empty() ? std::string(field::g_pszUnarmed) : l_strWeapon, json::object());
+        if (const std::string l_strActor = l_jIn.value(l_bWalk ? field::g_pszWalk : field::g_pszBattle, std::string()); !l_strActor.empty()) return l_strActor;
+    }
     const auto l_itH = m_jFile.find(field::g_pszHero);
     const std::string l_strKey = l_strWeapon.empty() ? std::string(field::g_pszUnarmed) : l_strWeapon;
     if (l_itH == m_jFile.end() || !l_itH->contains(l_strKey)) return std::string();
     return (*l_itH)[l_strKey].value(l_bWalk ? field::g_pszWalk : field::g_pszBattle, std::string());
 }
 
-std::string cActorBook::f_Monster(const std::string& l_strMonster) const {
+std::string cActorBook::f_Monster(const std::string& l_strMonster, const std::string& l_strHeroWeapon) const {
     const auto l_itM = m_jFile.find(field::g_pszMonsters);
-    return l_itM == m_jFile.end() ? std::string() : l_itM->value(l_strMonster, std::string());
+    if (l_itM == m_jFile.end() || !l_itM->contains(l_strMonster)) return std::string();
+    const json& l_jWho = (*l_itM)[l_strMonster];
+    if (!l_jWho.is_object()) return l_jWho.get<std::string>();
+    return l_jWho.value(l_strHeroWeapon, l_jWho.value(field::g_pszUnarmed, std::string()));
 }
 
 namespace {
 
 // The fields in the order a reader wants them; the others (weapons, clips, actors) by name
 std::vector<std::string> f_KeysInOrder(const json& l_jO) {
-    static const std::vector<std::string> l_vFirst = {"_comment", field::g_pszHero, field::g_pszMonsters, field::g_pszActors, field::g_pszBattle, field::g_pszWalk,   // name-ok
+    static const std::vector<std::string> l_vFirst = {"_comment", field::g_pszHero, field::g_pszHeroOfStory, field::g_pszMonsters, field::g_pszActors, field::g_pszBattle, field::g_pszWalk,   // name-ok
         field::g_pszBase, field::g_pszMs, field::g_pszDo, field::g_pszName, field::g_pszModel, field::g_pszSmooth, field::g_pszRim, field::g_pszSoft, field::g_pszClips, field::g_pszBone, field::g_pszOn, field::g_pszToward,
         field::g_pszAt, field::g_pszTurn, field::g_pszScale, field::g_pszFollow, field::g_pszFxAt, field::g_pszBlendMs, field::g_pszFadeMs, field::g_pszLoops,
         field::g_pszAliases, field::g_pszHitMs, field::g_pszStepM, field::g_pszAttach, field::g_pszEvents, field::g_pszShot, field::g_pszFlightMs, field::g_pszArc};

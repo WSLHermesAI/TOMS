@@ -89,7 +89,7 @@ Built in D3; the event and the boss in D4.
 | **Chests** | 3–5 | dead ends and side rooms |
 | **A locked treasure room** | 0–1; its key is on the same floor | never on the way up, so the hero cannot be stuck |
 | **Spring, event, loot runner** | 0–1 of each | anywhere |
-| **The boss** | floors 5 and 10, in its own round hall | in front of the way up |
+| **The boss** | one on every floor (§8f), in its own round hall | in front of the way up |
 
 - **Monsters:** the ones the game already has, chosen by strength for the floor's depth. Deeper floors multiply HP, attack and gold,
   as the challenge chapters do (`hpX`, `atkX`, `goldX`).
@@ -122,7 +122,7 @@ Built in D3; the event and the boss in D4.
 
 ## 5. A climb
 
-1. On the main screen the player picks **the new tower** and a starting floor (1, or 6 once the boss of floor 5 is beaten).
+1. On the main screen the player picks **the new tower** and a starting floor (1, or any floor whose boss below is beaten: §8f).
    It has **10 floors** for now; the number is in data, and no end later when there are more monsters (Q227).
 2. Each floor is made when he enters it. Inside one climb a floor stays the same, also after saving and loading.
 3. A boss keeps the way up locked until it is beaten. After it he can go home with everything (menu > give up the climb), or
@@ -222,11 +222,11 @@ The page also has sliders for a random event and for a boss's hall, and **Save a
 
 ### 8c. Playing the tower (D4)
 
-1. Main screen > **Challenge the tower** > **The Dungeon Tower**. Three starts: **from floor 1**, **from floor 6** (after floor 5's
-   boss) and **the story, The Lost Lantern**. The first row shows the record, the deepest floor reached.
+1. Main screen > **Challenge the tower** > **The Dungeon Tower**. Its starts: **from floor 1**, **from floors 2 to 10** (each after
+   the boss of the floor below: §8f) and **the story, The Lost Lantern**. The first row shows the record, the deepest floor reached.
 2. 10 floors: halls, catacombs and caves in turn. The monsters are those of the story tower's floors 1 to 18, rising floor by
    floor; no extra HP or attack yet (D5 sets those numbers).
-3. **Floors 5 and 10** end in a round hall with the boss (Glacibear, Cragmaul). The stair behind it is locked while it stands.
+3. **Every floor** ends in a round hall with its boss (§8f). The stair behind it is locked while it stands.
    Its fight is the boss's sequence of the story tower.
 4. **0–1 random event** a floor: a blood altar (HP for a gem, or a prayer for HP), a wounded traveller (a potion or some HP for a
    reward), an old pack (gold or a potion).
@@ -236,7 +236,7 @@ The page also has sliders for a random event and for a boss's hall, and **Save a
 
 | To change | Where in `data/dungeon.json` |
 |---|---|
-| How many floors; each one's shape, monsters, boss, guards, `hpX`, `atkX`, `goldX` | `"tower"` `"floors"` (one entry a floor) |
+| How many floors; each one's shape, monsters, boss, `bossNumbers`, guards, `hpX`, `atkX`, `goldX` | `"tower"` `"floors"` (one entry a floor) |
 | A fight's stamina, the size of the boss's hall, the floors' names | `"tower"` `"stamina"`, `"hall"`, `"floorName"` |
 | The random events | `"events"`; the events are in `data/events/dungeon/`, their words in `data/dialogue/d_*.json` |
 | The tower's starts on the main screen | `data/tower_run.json`, story `dungeon` (`"fromFloor"`, `"list"`) |
@@ -247,7 +247,7 @@ The page also has sliders for a random event and for a boss's hall, and **Save a
 | The game's side: a made floor as a file, the numbers on arrival | `core/game_dungeon.cpp` |
 | A climb begun, a boss beaten | `story_system_tower.cpp` (`f_BeginDungeon`, `f_DungeonBossBeaten`) |
 | The locked way up: a stage's `"boss"` | `cFloorRules::f_StairGuard` |
-| Tests | `dungeon_run_test` (40 climbs, every floor), scenarios `walk_dungeon_floor`, `walk_dungeon_boss`, `walk_dungeon_saved`, `walk_dungeon_story`, `main_dungeon` (fields of `"climb"`: `seed`, `floor`, `at`; acts `takeStairs:1`, `reloadRun`) |
+| Tests | `dungeon_run_test` (40 climbs, every floor), scenarios `walk_dungeon_floor`, `walk_dungeon_boss`, `walk_dungeon_first_boss`, `walk_dungeon_saved`, `walk_dungeon_story`, `main_dungeon` (fields of `"climb"`: `seed`, `floor`, `at`; acts `takeStairs:1`, `reloadRun`) |
 
 **Not there yet:** the numbers are not balanced (D5), and equipment does not grow with the floors (D6).
 
@@ -259,6 +259,83 @@ The page also has sliders for a random event and for a boss's hall, and **Save a
   floor, a fight must be short. D5 measures it.
 - **Stamina.** A fight costs 1 and the maximum is 60, so clearing five floors fully would use nearly all of it. The cost is in
   `data/dungeon.json` (`"tower"` `"stamina"`, 1). A row of fights costs it once, as a boss's sequence does.
+
+### 8d. Five themes: the first five floors (2026-12-28)
+
+The owner: "I would like to have different theme for the dungeon tower: volcano, ocean, river side, cave, sky high".
+
+| Floor | Theme (`look`) | What it looks like | Its fights' place and music |
+|---|---|---|---|
+| 1 | Volcano (`volcano`) | black rock in a sea of lava, basalt columns, small volcanoes | the lava place; the desert music |
+| 2 | Ocean (`ocean`) | a sand beach in a blue sea, corals, shells, palm isles, boats, whales | its own: a beach with palms, corals and an old boat; the village music |
+| 3 | Riverside (`river`) | a meadow between river arms, reeds, lilies, isles with trees | the forest's |
+| 4 | Cave (`cavern`) | blue rock walls, glowing mushrooms, crystals, stalagmites (now a cave's shape, it was halls) | the cave's |
+| 5 | Sky High (`sky`) | white marble above the clouds, floating isles, balloons; the boss's hall too | its own: a marble terrace above the clouds; the crystal music |
+
+- **No walls on 1, 2, 3 and 5.** The ground ends in a cliff down to the lava, the water or the clouds, along the same line a
+  smooth wall would stand on (`wall_outline.h`); he walks exactly the same tiles. There are no pools on these floors: lava, water and
+  clouds are never walked on. The cave keeps its walls.
+- **Only the picture changes**, but for floor 4's shape. Monsters, chests, bosses and saves are as before; a climb already
+  saved keeps its old floors, and a new climb has the themes.
+- **The fog still hides what he has not come near**, so the far isles are seen a few at a time.
+
+| What | Where |
+|---|---|
+| A floor's theme and name | `data/dungeon.json` `"tower"` `"floors"`: `look`, `name` (left out: its shape's) |
+| A theme's light, fog colour and `groundRepeat` | `data/stage3d.json` `"looks"` |
+| Its sea, cliff and small things | `data/stage3d.json` `"scenery"` `"looks"`: `sea`, `shoreDrop` (metres; none: walls), `mazeThings`, `shoreThings`, `farThings`, `openThings` and their shares |
+| Its pictures | `python tools/stage3d/paint_looks.py volcano` (ComfyUI) |
+| Its small models, the clouds' picture | `python tools/stage3d/make_scenery.py` |
+| The ground's edge and the sea between | `src/game/src/floor_shore.*` |
+
+The small things outside the camera's view are not drawn (`cBattleStage::f_ChoosePlaces`): floor 2 went from 2.2 to 0.44 million
+triangles a frame.
+
+### 8e. Five more themes: floors 6 to 10 (2026-12-28)
+
+| Floor | Theme (`look`) | What it looks like | Its fights' place and music |
+|---|---|---|---|
+| 6 | Snowfield (`snow`) | snow and ice floes in a cold sea, snowy firs, snowmen, igloos | the ice place |
+| 7 | Desert (`desert`) | sandstone halls in a sea of dunes, cactuses, palms, ruins | the sand place |
+| 8 | Maple Wood (`maple`) | red and golden trees, fallen leaves, water around (now a cave's shape, it was catacombs) | the forest's |
+| 9 | Moonlit Graveyard (`grave`) | graves, lanterns and bare trees in blue mist (now catacombs, it was a cave) | the crypt's |
+| 10 | Sea of Stars (`starsea`) | a floor among the stars, planets, crystals; the boss's hall too | the crystal place |
+
+- Made as §8d's: 22 more small models and the seas of dunes, mist and stars by `make_scenery.py`, five painted looks by `paint_looks.py`.
+- The fights use places that were there already; these five have none of their own.
+- **Test:** `scenario.walk_dungeon_themes` starts a climb on floor 10.
+
+### 8f. A boss for every theme (2026-12-28)
+
+The owner: "each theme please add a boss for unlock next stage". The way up of every floor is shut until its boss is beaten; beaten once, a climb
+may also start on the next floor.
+
+| Floor | Theme | Boss | HP / ATK / DEF here |
+|---|---|---|---|
+| 1 | Volcano | Hearthound | 22 / 14 / 19 |
+| 2 | Ocean | Cragtortle | 52 / 24 / 41 |
+| 3 | Riverside | Fungolem | 90 / 41 / 64 |
+| 4 | Cave | The Bat Matron | 110 / 46 / 66 |
+| 5 | Sky High | Astrowl | 182 / 60 / 82 |
+| 6 | Snowfield | Glacibear | 300 / 70 / 90 |
+| 7 | Desert | Sphinxie | 340 / 76 / 103 |
+| 8 | Maple Wood | Hivebear | 400 / 90 / 125 |
+| 9 | Moonlit Graveyard | Gravewarden | 460 / 104 / 146 |
+| 10 | Sea of Stars | Chronoknight | 560 / 114 / 190 |
+
+- The bosses are ones the game had, in 3D, chosen for the theme. **Their numbers are this tower's own** (`bossNumbers`), so that they rise floor by
+  floor; in the story tower they keep theirs (`data/enemies.json`). The numbers follow the monsters of each floor; they are not measured yet (D5).
+- The fight is the boss's sequence: three fights with the floor's monsters, then the boss.
+- A climb saved before this keeps its old floors, so its floors without a boss stay open.
+- A record made before this opens nothing by itself: floors 2 to 5 open as their bosses are beaten; floor 6 stays open for who had beaten floor 5's.
+- On the main screen the list of starts scrolls, and a story with more than 8 rows shows only their names on the tower.
+
+| To change | Where |
+|---|---|
+| A floor's boss and its numbers | `data/dungeon.json` `"tower"` `"floors"`: `boss`, `bossNumbers` (`hp`, `atk`, `def`, `exp`, `gold`; one left out is `enemies.json`'s) |
+| Which floors a climb may start on | `data/tower_run.json`, story `dungeon`: `"fromFloor"`, `"after"`: `d_boss_NN` |
+
+**Test:** `scenario.walk_dungeon_first_boss` (locked, beaten, up to floor 2).
 
 ## 9. The questions, answered (2026-12-21)
 

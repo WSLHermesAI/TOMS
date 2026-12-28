@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n1_n05",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "他會怕大人",
+    "en": "He's Scared of Grown-ups"
+  },
+  "desc": {
+    "zh_TW": "妮雅就在前面。",
+    "en": "Nia is just ahead."
+  },
+  "text": {
+    "zh_TW": "很輕的腳步聲。",
+    "en": "Light footsteps."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N05"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_n05"
+    }
+  ]
+}

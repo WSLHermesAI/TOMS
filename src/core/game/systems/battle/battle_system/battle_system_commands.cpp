@@ -33,6 +33,7 @@
 #include "skill_picker.h"
 #include "special_moves.h"
 #include "text_keys.h"
+#include "tower_names.h"
 #include "ui_names.h"
 #include "weapon_levels.h"
 #include "weapon_play.h"
@@ -87,6 +88,30 @@ bool toms::cBattleSystem::f_HeroReady() const {
     return true;
 }
 
+// ---- remembered monsters (docs/gameplay/49 §6.4; memory_echo.h) ----
+
+void toms::cBattleSystem::f_NoteCommand(const toms::sCommandChoice& l_oC) {
+    if (l_oC.m_eDo == toms::eHeroCommand::Ability) return;   // no turn of its own
+    const bool l_bBreaks = l_oC.m_eDo == toms::eHeroCommand::Item || l_oC.m_eDo == toms::eHeroCommand::Defend;
+    m_oMemory.f_Command(l_bBreaks ? std::string() : std::to_string((int)l_oC.m_eDo) + ":" + l_oC.m_strId);
+    if (m_oMemory.f_SeenThrough() && m_oCs.m_iTarget < (int)m_oCs.m_vFoes.size() && m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget].m_oEnemy.m_bEcho) {
+        f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordSeen), m_oCs.m_iTarget, toms::pop_style::g_pszResist);
+        f_BattleEvent(toms::battle_event::g_pszSeen, m_oCs.m_iTarget, -1);
+    }
+}
+
+int toms::cBattleSystem::f_MemoryHit(int l_iFoe, int l_iDmg) const {
+    return l_iFoe >= 0 && l_iFoe < (int)m_oCs.m_vFoes.size() && m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_bEcho ? m_oMemory.f_Damage(l_iDmg) : l_iDmg;
+}
+
+// The starlight in their cracks, theirs until they fall (once, when the first command can be given: they stand in their places)
+void toms::cBattleSystem::f_StepEchoes() {
+    if (m_bEchoLit || !m_oMemory.f_On()) return;
+    m_bEchoLit = true;
+    for (int l_iI = 0; l_iI < (int)m_oCs.m_vFoes.size(); l_iI++)
+        if (m_oCs.m_vFoes[(size_t)l_iI].m_oEnemy.m_bEcho && !m_oCs.m_vFoes[(size_t)l_iI].f_Down() && f_ActorOf(l_iI)) f_StartGroundFx(toms::battle_fx::g_pszEchoStars, l_iI);
+}
+
 // Each frame of the fight's own time: the menu opens when the hero is ready; Defend ends with a monster's attack, or in time
 void toms::cBattleSystem::f_StepCommands(int l_iDtMs) {
     if (m_oCs.m_bDefending) {
@@ -101,8 +126,10 @@ void toms::cBattleSystem::f_StepCommands(int l_iDtMs) {
     }
     if (m_oCommands.f_Turn() == toms::eHeroTurn::Act && !f_ActionOn()) f_EndTurn();   // (its action was cut off)
     if (m_oCommands.f_Turn() != toms::eHeroTurn::Wait || !f_HeroReady()) return;
+    f_StepEchoes();
     m_oCommands.f_Open(m_oCs.m_iTarget);
     m_oArena.m_iTutorialPopMs = 0;   // the lesson's words for the menu pop in
+    if (m_oMemory.f_Warn()) f_ShowBanner(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszEchoWarn), toms::banner::g_pszLine, 2400);
     f_BattleEvent(toms::battle_event::g_pszChoose, -1, -1);
     // a test's command each turn (a scenario's battle "command"): attack, or wait (the turn is given up)
     if (m_oScenario.m_strCommand == toms::battle_command::g_pszAttack) m_oCommands.f_PickFoe(m_oCs.m_iTarget);
@@ -193,7 +220,7 @@ std::vector<toms::sCommandRow> toms::cBattleSystem::f_AttackRows() const {
         l_oR.m_strId = l_pM->m_strId;
         l_oR.m_strLabel = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdUltimate), toms::field::g_pszName, m_oLocale.f_Tr(l_pM->m_strName));
         char l_szN[16];
-        std::snprintf(l_szN, sizeof(l_szN), "%g", (double)l_pM->m_fDamage);
+        std::snprintf(l_szN, sizeof(l_szN), "%g", (double)(l_pM->m_fDamage * m_oData.m_oUpgrade.f_UltimateX(m_oWeaponLevels.f_Level(m_oGear.f_WeaponKey()))));
         l_oR.m_strSub = f_TrParam(m_oLocale.f_Tr(toms::SKILLPICK_TEXT::g_pszDamage), toms::field::g_pszN, l_szN);
         l_oR.m_eDo = toms::eHeroCommand::Move;
         l_oR.m_bAsksFoe = true;
@@ -314,6 +341,7 @@ void toms::cBattleSystem::f_DoCommand(const toms::sCommandChoice& l_oC) {
 
 void toms::cBattleSystem::f_RunCommand(const toms::sCommandChoice& l_oC) {
     m_bCommandStarts = true;
+    f_NoteCommand(l_oC);
     switch (l_oC.m_eDo) {
         case toms::eHeroCommand::Attack:
             m_oCommands.f_Act();

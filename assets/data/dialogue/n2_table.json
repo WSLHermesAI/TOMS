@@ -1,0 +1,104 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "farmer_wife",
+  "start": "come",
+  "nodes": {
+    "come": {
+      "text": {
+        "zh_TW": "媽媽從灶前轉過頭來。她的頭髮還是黑的。\n「回來啦！洗手，吃飯。今天的燉肉我多放了胡蘿蔔，不准挑出來。」",
+        "en": "Mom turns round from the stove. Her hair is still dark.\n\"There you are! Wash your hands and sit down. I put extra carrots in the stew, and you will not pick them out.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……媽。我二十二歲了。」",
+            "en": "\"...Mom. I'm twenty-two.\""
+          },
+          "next": "see"
+        },
+        {
+          "label": {
+            "zh_TW": "（坐下來）",
+            "en": "(Sit down)"
+          },
+          "next": "sit"
+        }
+      ]
+    },
+    "see": {
+      "text": {
+        "zh_TW": "她笑了：「胡說，你昨天才十二歲。」\n她伸手想摸你的頭，手停在半空中。她搆不到了。她看著自己的手，看了很久。",
+        "en": "She laughs. \"Nonsense, you were twelve yesterday.\"\nShe reaches up to ruffle your hair, and her hand stops in the air. It is too high for her now. She looks at the hand for a long time."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「真正的妳，在樓下等我。」",
+            "en": "\"The real you is waiting for me downstairs.\""
+          },
+          "next": "real"
+        }
+      ]
+    },
+    "sit": {
+      "text": {
+        "zh_TW": "桌上有三副碗筷。你一坐下，椅子就發出「嘎」的一聲：它是給小孩坐的。\n碗裡冒著煙，可是湯匙碰到嘴唇，什麼味道也沒有。",
+        "en": "The table is set for three. The chair creaks when you sit down: it was made for a child.\nSteam rises from the bowl. But when the spoon touches your lips, it tastes of nothing at all."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……沒有味道。」",
+            "en": "\"...It has no taste.\""
+          },
+          "next": "real"
+        }
+      ]
+    },
+    "real": {
+      "text": {
+        "zh_TW": "「我知道。」她輕輕地說，「有個孩子記得我的樣子，記得這張桌子，記得這鍋湯。可是他不記得味道了。」\n「他每天晚上，都坐在你現在坐的位子。」",
+        "en": "\"I know,\" she says softly. \"There is a child who remembers my face, and this table, and this pot. But he has forgotten the taste.\"\n\"Every evening he sits where you are sitting now.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「他現在在哪裡？」",
+            "en": "\"Where is he now?\""
+          },
+          "next": "up"
+        }
+      ]
+    },
+    "up": {
+      "text": {
+        "zh_TW": "她指指天花板，把一個布包塞到你手裡。「帶去給他。告訴他……不用等大家到齊，餓了就先吃。」\n你走到門口，她又叫住你：「胡蘿蔔也要吃。」",
+        "en": "She points at the ceiling, and pushes a small parcel into your hands. \"Take him this. Tell him... he need not wait for everybody. If he is hungry, he may start.\"\nAt the door she calls after you: \"And the carrots!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「好。」",
+            "en": "\"I will.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n2.table"
+            },
+            {
+              "type": "give",
+              "itemId": "potion_red",
+              "count": 2
+            },
+            {
+              "type": "heal",
+              "cost": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

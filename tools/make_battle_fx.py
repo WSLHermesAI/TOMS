@@ -51,9 +51,12 @@ look at them or tune them.
 import copy
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'media', 'fx', 'battle.particle')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'particle'))
+from particle_file import f_save  # noqa: E402
 
 WEAPON_TINT = {'bow': [1, 0.85, 0.45, 1], 'sword': [0.8, 0.92, 1, 1], 'staff': [0.65, 0.8, 1, 1], 'default': [1, 0.95, 0.8, 1],
                'greatsword': [1, 0.55, 0.2, 1]}
@@ -436,8 +439,7 @@ def main():
     made = heavy + result_effects(by_name) + status_effects() + move_effects() + feel_effects()
     names = {e['name'] for e in made}
     data['effects'] = [e for e in data['effects'] if e['name'] not in names] + made
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
+    f_save(OUT, data)
     print(f'{os.path.relpath(OUT, ROOT)}: {len(made)} effects made ({", ".join(e["name"] for e in made)})')
 
 

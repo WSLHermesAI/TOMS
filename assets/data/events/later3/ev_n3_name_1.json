@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n3_name_1",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "結冰的名字：露比",
+    "en": "A Name under Ice: Ruby"
+  },
+  "desc": {
+    "zh_TW": "有一本書掉在地上，凍住了。",
+    "en": "A book lies on the floor, frozen shut."
+  },
+  "text": {
+    "zh_TW": "有一本書掉在地上，凍住了。",
+    "en": "A book lies on the floor, frozen shut."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_name_1"
+    }
+  ]
+}

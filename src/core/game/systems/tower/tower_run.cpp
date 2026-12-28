@@ -1,6 +1,7 @@
 // tower_run.cpp -- see tower_run.h (docs/gameplay/27 §3).
 #include "tower_run.h"
 #include "field_keys.h"
+#include "tower_names.h"
 #include <json.hpp>
 #include <algorithm>
 #include <cmath>
@@ -66,6 +67,7 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
     l_oR.m_iPerPerfect = l_jSc.value(field::g_pszPerfect, 20);
     l_oR.m_fPerDamage = l_jSc.value(field::g_pszDamage, 0.1f);
     l_oR.m_fPerSecond = l_jSc.value(field::g_pszSecond, 0.05f);
+    l_oR.m_fMonsterFollow = std::clamp(l_jJ.value(field::g_pszMonsterLevel, nlohmann::json::object()).value(field::g_pszFollow, 0.7f), 0.0f, 1.0f);
     for (const auto& l_jRk : l_jJ.value(field::g_pszRanks, nlohmann::json::array())) {
         if (!l_jRk.is_object()) continue;
         sRankRule l_oRk;
@@ -75,12 +77,24 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
         l_oR.m_vRanks.push_back(l_oRk);
     }
     std::sort(l_oR.m_vRanks.begin(), l_oR.m_vRanks.end(), [](const sRankRule& l_oA, const sRankRule& l_oB) { return l_oA.m_iMinScore > l_oB.m_iMinScore; });
+    const nlohmann::json l_jFriends = l_jJ.value(field::g_pszFriends, nlohmann::json::object());
+    for (const auto& [l_strId, l_jF] : l_jFriends.items()) {
+        sTowerFriend l_oF;
+        l_oF.m_strId = l_strId;
+        l_oF.m_strActor = l_jF.value(field::g_pszActor, std::string());
+        l_oF.m_strFlag = l_jF.value(field::g_pszFlag, std::string());
+        l_oF.m_strWord = l_jF.value(field::g_pszWord, std::string());
+        l_oF.m_fHeight = std::clamp(l_jF.value(field::g_pszHeight, l_oF.m_fHeight), 0.2f, 2.0f);
+        l_oF.m_iEarlyMs = std::max(0, l_jF.value(field::g_pszEarlyMs, 0));
+        l_oR.m_vFriends.push_back(l_oF);
+    }
     for (const auto& l_jSt : l_jJ.value(field::g_pszStories, nlohmann::json::array())) {
         if (!l_jSt.is_object()) continue;
         sTowerStory l_oSt;
         l_oSt.m_strId = l_jSt.value(field::g_pszId, std::string());
         l_oSt.m_strTitle = l_jSt.value(field::g_pszTitle, std::string());
         l_oSt.m_bChallenge = l_jSt.value(field::g_pszChallenge, false);
+        l_oSt.m_bDeveloperOpen = l_jSt.value(field::g_pszDeveloperOpen, false);
         std::string l_strPrev;
         for (const auto& l_jC : l_jSt.value(field::g_pszChapters, nlohmann::json::array())) {
             sTowerChapter l_oC;
@@ -96,6 +110,11 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
                 l_oC.m_fAtkX = std::max(0.1f, l_jC.value(field::g_pszAtkX, 1.0f));
                 l_oC.m_fGoldX = std::max(0.0f, l_jC.value(field::g_pszGoldX, 1.0f));
                 l_oC.m_iCrystals = std::max(0, l_jC.value(field::g_pszCrystals, 0));
+                l_oC.m_iLevel = std::max(0, l_jC.value(field::g_pszLevel, 0));
+                l_oC.m_iFromLevel = std::max(0, l_jC.value(field::g_pszFromLevel, l_oC.m_iLevel));
+                l_oC.m_fDefX = std::max(0.0f, l_jC.value(field::g_pszDefX, 1.0f));
+                l_oC.m_fExpX = std::max(0.0f, l_jC.value(field::g_pszExpX, 1.0f));
+                l_oC.m_strFriend = l_jC.value(field::g_pszFriend, std::string());
             } else continue;
             if (l_oC.m_strId.empty()) continue;
             if (l_jC.is_string()) l_oC.m_strAfter = l_strPrev;
@@ -124,6 +143,21 @@ const sTowerChapter* f_FindChapter(const sTowerRunRules& l_oR, const std::string
     for (const sTowerStory& l_oSt : l_oR.m_vStories)
         for (const sTowerChapter& l_oC : l_oSt.m_vChapters)
             if (l_oC.m_strId == l_strId) { if (l_ppStory) *l_ppStory = &l_oSt; return &l_oC; }
+    return nullptr;
+}
+
+const sTowerChapter* f_ChapterOfFloor(const sTowerRunRules& l_oR, const std::string& l_strFloor, const sTowerStory** l_ppStory) {
+    for (const sTowerStory& l_oSt : l_oR.m_vStories)
+        for (const sTowerChapter& l_oC : l_oSt.m_vChapters)
+            if (std::find(l_oC.m_vFloors.begin(), l_oC.m_vFloors.end(), l_strFloor) != l_oC.m_vFloors.end()) { if (l_ppStory) *l_ppStory = &l_oSt; return &l_oC; }
+    return nullptr;
+}
+
+const sTowerFriend* f_FriendOnFloor(const sTowerRunRules& l_oR, const std::string& l_strFloor, const std::function<bool(const std::string&)>& l_fnFlag) {
+    const sTowerChapter* l_pC = f_ChapterOfFloor(l_oR, l_strFloor);
+    if (!l_pC || l_pC->m_strFriend.empty()) return nullptr;
+    for (const sTowerFriend& l_oF : l_oR.m_vFriends)
+        if (l_oF.m_strId == l_pC->m_strFriend) return l_oF.m_strFlag.empty() || (l_fnFlag && l_fnFlag(l_oF.m_strFlag)) ? &l_oF : nullptr;
     return nullptr;
 }
 

@@ -6,15 +6,19 @@
     place_drips       drops falling from a cave's ceiling               place_glints      slow lights over crystals
     place_purple      a purple fire                                     place_ash         ash and sparks rising
     place_dust        blown sand                                        place_snow        falling snow
+    place_sea         sun on the waves and a little spray               place_sky         wisps of cloud and golden motes
 
 100 px are a metre; battle.json "stages3d" "fires" puts them at their places. Only these effects are written: every other one in the
 file stays as it is. Run again after changing one; open the file in particle_editor to look at it.
 """
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'assets', 'media', 'fx', 'battle.particle')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'particle'))
+from particle_file import f_save  # noqa: E402
 
 
 def life(*steps):
@@ -62,6 +66,10 @@ def effects():
         'place_dust': [emitter('dust', 30, 5, (300, 420), (4, 6.5), (190, 300), (160, 300), ([0.95, 0.75, 0.45, 0.13], [0.9, 0.65, 0.4, 0.10]), 'smoke', 3, 6, blend='normal', grow=(0.8, 1.6), rotation=[0, 360], spin=[-10, 10]),
                        emitter('grains', 60, 16, (300, 420), (2, 3.5), (330, 520), (2, 4), ([1, 0.85, 0.55, 0.8], [1, 0.75, 0.45, 0.7]), 'dot', 4, 5, blend='normal')],
         'place_snow': [emitter('snow', 160, 26, (1600, 60), (5, 8), (60, 110), (4, 9), ([1, 1, 1, 0.9], [0.8, 0.9, 1, 0.8]), 'glow', 100, 14, blend='normal')],
+        'place_sea': [emitter('sun', 60, 22, (2200, 40), (0.7, 1.6), (2, 8), (8, 20), ([1, 1, 0.92, 0.9], [0.75, 1, 1, 0.8]), 'star', 0, 20),
+                      emitter('spray', 40, 7, (1800, 30), (1.6, 2.8), (20, 55), (30, 70), ([0.9, 1, 1, 0.16], [0.8, 0.95, 1, 0.12]), 'smoke', -75, 30, blend='normal', grow=(0.5, 1.5), rotation=[0, 360])],
+        'place_sky': [emitter('wisps', 22, 2.6, (1700, 160), (6, 9), (25, 60), (170, 300), ([1, 1, 1, 0.13], [0.88, 0.94, 1, 0.11]), 'smoke', 4, 8, blend='normal', grow=(0.8, 1.4), rotation=[0, 360], spin=[-6, 6]),
+                      emitter('motes', 50, 8, (1500, 600), (4, 7), (8, 24), (3, 7), ([1, 0.88, 0.5, 0.9], [1, 0.97, 0.8, 0.8]), 'glow', -70, 50)],
     }
 
 
@@ -77,8 +85,7 @@ def main():
             data['effects'][at[name]] = made
         else:
             data['effects'].append(made)
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
+    f_save(OUT, data)
     print('%s: %s' % (os.path.relpath(OUT, ROOT), ', '.join(effects())))
 
 

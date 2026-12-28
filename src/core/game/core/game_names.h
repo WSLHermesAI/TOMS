@@ -79,6 +79,7 @@ inline constexpr const char g_pszPace[]       = "pace";
 inline constexpr const char g_pszParry[]      = "parry";
 inline constexpr const char g_pszPower[]      = "power";
 inline constexpr const char g_pszSay[]        = "say";
+inline constexpr const char g_pszSeen[]       = "seen";       // a command a remembered monster sees through (docs/gameplay/49)
 inline constexpr const char g_pszShout[]      = "shout";
 inline constexpr const char g_pszSkill[]      = "skill";
 inline constexpr const char g_pszSpellBreak[] = "spellBreak";
@@ -250,6 +251,7 @@ inline constexpr const char g_pszStep[]       = "step";
 inline constexpr const char g_pszTalk[]       = "talk";
 inline constexpr const char g_pszChain[]      = "chain";
 inline constexpr const char g_pszVarChanged[] = "varChanged";
+inline constexpr const char g_pszFloorEntered[] = "floorEntered";   // the hero comes to the trigger's "floor" (docs/gameplay/49)
 inline constexpr const char g_pszMonsterDied[] = "monsterDied";   // linked to a monster on the map: runs when the battle that beat it is left (no condition)
 }  // namespace event_trigger
 
@@ -651,7 +653,7 @@ inline constexpr const char g_pszOn[] = "climbOn";
 inline constexpr const char g_pszChapter[] = "chapter";
 inline constexpr const char g_pszFloors[] = "floors";
 inline constexpr const char g_pszChallenge[] = "challenge";
-inline constexpr const char g_pszMul[] = "mul";                  // hp, atk, gold
+inline constexpr const char g_pszMul[] = "mul";                  // hp, atk, gold, def, exp, the monsters' level
 inline constexpr const char g_pszCounts[] = "counts";            // gold0, crystals0, monsters, bestCombo, perfects, damage
 inline constexpr const char g_pszStart[] = "start";
 inline constexpr const char g_pszSeen[] = "seen";

@@ -24,6 +24,10 @@ body { z-index: 90; pointer-events: none; }
 #load-file  { margin-top: 14px; font-size: 18dp; color: #cad0e1; }
 #load-bar   { margin-top: 16px; height: 14px; background-color: #151824; border-radius: 7px; }
 #load-fill  { height: 14px; background-color: #7fd0ff; border-radius: 7px; }
+/* nothing to count yet: a light that goes to and fro, so a wait never looks like a stopped game (the owner, 2026-12-28) */
+#load-busy  { margin-top: 16px; height: 14px; background-color: #151824; border-radius: 7px; }
+#load-busy-fill { width: 25%; height: 14px; background-color: #7fd0ff; border-radius: 7px; animation: 1.2s cubic-in-out infinite alternate load-slide; }
+@keyframes load-slide { from { margin-left: 0%; } to { margin-left: 75%; } }
 #load-bytes { margin-top: 10px; font-size: 18dp; color: #ffffff; }
 #load-error { margin-top: 18px; font-size: 18dp; color: #ffb3b3; }
 #load-buttons { margin-top: 18px; }

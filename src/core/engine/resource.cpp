@@ -48,6 +48,14 @@ bool f_IsAbsolute(const std::string& l_strP) {
 
 void cResourceManager::f_SetRoot(const std::string& l_strDir) { m_strRoot = l_strDir.empty() ? std::string() : f_Normalize(l_strDir) + "/"; }
 
+std::shared_ptr<void> cResourceManager::f_TakeAhead(const std::string& l_strPath) {
+    const auto l_itA = m_mapAhead.find(f_Key(l_strPath));
+    if (l_itA == m_mapAhead.end()) return nullptr;
+    std::shared_ptr<void> l_spWhat = std::move(l_itA->second);
+    m_mapAhead.erase(l_itA);
+    return l_spWhat;
+}
+
 std::string cResourceManager::f_Resolve(const std::string& l_strName) const {
     auto l_itM = m_mapManifest.find(l_strName);
     std::string l_strP = f_Normalize(l_itM != m_mapManifest.end() ? l_itM->second.m_strPath : l_strName);

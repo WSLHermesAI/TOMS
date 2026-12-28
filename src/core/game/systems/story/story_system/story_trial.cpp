@@ -76,9 +76,17 @@ void toms::cStorySystem::f_FinishMiniGame() {
     m_oBus.f_Publish(toms::sProgressChanged{});
 }
 
+bool toms::cStorySystem::f_MiniGameWon() const {
+    const toms::sComboResult l_oR = m_oMiniGame.m_oPlay.f_Result();
+    return m_oMiniGame.m_iPhase == 2 && !l_oR.m_bFailed && l_oR.m_iPoints > 0 && l_oR.m_iHits == l_oR.m_iPoints;
+}
+
 void toms::cStorySystem::f_CloseMiniGame() {
     if (m_oMiniGame.m_iPhase == 1) return;   // playing: the play ends by itself
+    const toms::sMiniGameDef* l_pDef = m_oMiniGame.m_bOpen ? m_oMiniGames.f_Find(m_oMiniGame.m_strId) : nullptr;   // (closed before it began: not won)
+    const bool l_bWon = f_MiniGameWon();
     m_oMiniGame = sMiniGameState{};
+    if (l_pDef) f_RunStoryActions(l_bWon ? l_pDef->m_jWonDo : l_pDef->m_jLostDo);
 }
 
 // The start story: the prologue first when the data has one (docs/gameplay/23 §4, chapter 1: the morning at home; its

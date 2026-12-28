@@ -1,0 +1,59 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01: the cardboard Hollow God, a first sign of the Boy.",
+  "npcId": "pip_later",
+  "start": "board",
+  "nodes": {
+    "board": {
+      "text": {
+        "zh_TW": "一尊紙板做的空洞之神，掛著牌子：「與魔神合影，一次兩枚銅板」。\n臉的地方挖了一個洞，讓客人把臉伸進去。",
+        "en": "A Hollow God made of cardboard, with a sign: \"Your picture with the god, two coppers\".\nWhere the face should be there is a hole for guests to put theirs through."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（把臉伸進去）",
+            "en": "(Put your face through)"
+          },
+          "next": "face"
+        },
+        {
+          "label": {
+            "zh_TW": "（不要）",
+            "en": "(Better not)"
+          },
+          "next": "leave"
+        }
+      ]
+    },
+    "face": {
+      "text": {
+        "zh_TW": "洞的另一邊很暗。\n有那麼一下子，你覺得對面也有一個人，正踮著腳，把臉湊過來。",
+        "en": "It is dark on the other side.\nFor a moment you feel that somebody over there is standing on tiptoe, putting a face up to the hole as well."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（退開）",
+            "en": "(Step back)"
+          },
+          "next": null
+        }
+      ]
+    },
+    "leave": {
+      "text": {
+        "zh_TW": "你走開了。\n紙板的影子慢了一拍，才跟上來。",
+        "en": "You walk away.\nThe cardboard's shadow follows, one beat late."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（……）",
+            "en": "(...)"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

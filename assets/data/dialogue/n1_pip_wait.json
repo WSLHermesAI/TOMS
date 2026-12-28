@@ -1,0 +1,22 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01: Pip, while tourists are still inside.",
+  "npcId": "pip_later",
+  "start": "wait",
+  "nodes": {
+    "wait": {
+      "text": {
+        "zh_TW": "皮普在櫃檯後面數人頭，數了又數。\n皮普：「四位客人，這一層兩位，樓上兩位……少一位都不行。這跟退票沒有關係！」",
+        "en": "Pip is counting heads behind his desk, over and over.\nPip: \"Four guests, two on this floor, two upstairs... I want every one of them back. And it's not because of the refunds!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我知道。」",
+            "en": "\"I know.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -64,6 +64,9 @@ PEOPLE = {
                    'red-brown patterned short apron, brown stockings, brown shoes.',
     'children': 'a bright happy little village girl of seven, small with a big head and short legs, long reddish brown hair in two pigtails with ribbons, a big smile, a white blouse, a '
                 'grey-blue pinafore dress to the knees, red-brown stockings, brown shoes.',
+    'nia': 'a brave stubborn little girl of nine, small with a big head and short legs, dark brown hair in two short thick braids tied with yellow ribbons, big curious amber eyes, a determined '
+           'little smile, a mustard yellow short hooded cape that ends at the elbows, a cream long-sleeved shirt, a dark teal knee-length tunic dress with small white stars sewn along the hem, a rope belt, '
+           'dark brown leggings, sturdy brown ankle boots, a faint warm golden glow on both fists.',
 }
 
 

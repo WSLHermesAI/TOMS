@@ -62,6 +62,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | `foe/<怪物>` | 它在 `enemies.json` 的項目、它在 `looks.json` 的外觀（沿著 `base`）、它在 `actors3d.json` 的 3D 角色（[29](29_3D_HERO.md) §8） | 有這隻怪物的樓層、它的戰鬥 |
 | `gear/<物品>` | 它在 `items.json` 的項目、拿著它的 3D 英雄（`actors3d.json`：戰鬥和行走） | 英雄裝備的武器；換上另一把時立刻在背景要求 |
 | `scene/<id>` | 一段劇情動畫（`cinematics/<id>.json`，[gameplay 48](../../gameplay/zh_TW/48_CINEMATIC_STORY.md)）：3D 人物和他們拿的東西、音樂、要打的怪物 | 有這段動畫的樓層 |
+| `story/<id>` | 有自己主角外觀的故事（`actors3d.json` 的 `"heroOfStory"`）或有人同行的故事（`tower_run.json` 的 `"friends"`）：他們的 3D 角色 | 那個故事的樓層 |
 | `town` | `town.json`（模型、天空、地面外觀）、3D 居民（`town_people.json`、`actors3d.json`） | 打開 3D 城鎮時（§4.7） |
 
 每個部分會沿著它的檔案所指名的東西追下去：`resources.json` 的 key 或路徑、`.anim` 或 `.particle` 的 `atlases`、`.atlas` 的圖頁
@@ -201,6 +202,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | `stream.format_hidden` | 不支援 ASTC 的裝置（`--stream-astc=off`）：同樣有兩種畫質 |
 | `stream.title_format` | 標題的設定頁：往下到小檔案、按是：存檔並要求重新啟動 |
 | `stream.first_quality` | 還沒選過畫質時按新遊戲：先詢問，再以小檔案開始 |
+| `stream.late_quality` | 像網頁一樣，標題出現後才讀到存下的品質（`--stream-late=<幀數>`）：新遊戲、進塔、故事開始 |
 
 ### 6.3 網頁
 

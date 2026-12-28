@@ -4,7 +4,8 @@
   "Edit it with the actor editor (Editor/ActorEditor.cmd): it plays each clip with its weapon, arrow and effects as the game does.",
   "folk_...: the town's people (docs/gameplay/40), named by town_people.json; they share the clips of \"folk\", so each is only a model.",
   "boss_...: the bosses share the clips of \"boss\" the same way; what some hold is a file of its own (_armed: the one with it).",
-  "hero: by the weapon worn, the actor in the battle and the one walking the floors; unarmed: without a weapon."
+  "hero: by the weapon worn, the actor in the battle and the one walking the floors; unarmed: without a weapon.",
+  "heroOfStory: the same for one story (tower_run.json's id) where he looks different: Leo at 22, ten years later (docs/gameplay/49)."
  ],
  "hero": {
   "sword": {"battle": "hero_sword", "walk": "hero_sword_walk"},
@@ -18,6 +19,21 @@
   "bow": {"battle": "hero_bow", "walk": "hero_bow_walk"},
   "long_bow": {"battle": "hero_bow", "walk": "hero_bow_walk"},
   "unarmed": {"battle": "hero_unarmed", "walk": "hero_unarmed_walk"}
+ },
+ "heroOfStory": {
+  "later": {
+   "sword": {"battle": "leo_sword", "walk": "leo_sword_walk"},
+   "memory_blade": {"battle": "leo_sword", "walk": "leo_sword_walk"},
+   "greatsword": {"battle": "leo_sword", "walk": "leo_sword_walk"},
+   "qingxiao_blade": {"battle": "leo_knife", "walk": "leo_knife_walk"},
+   "twin_daggers": {"battle": "leo_daggers", "walk": "leo_daggers_walk"},
+   "wand": {"battle": "leo_staff", "walk": "leo_staff_walk"},
+   "staff": {"battle": "leo_staff", "walk": "leo_staff_walk"},
+   "war_hammer": {"battle": "leo_hammer", "walk": "leo_hammer_walk"},
+   "bow": {"battle": "leo_bow", "walk": "leo_bow_walk"},
+   "long_bow": {"battle": "leo_bow", "walk": "leo_bow_walk"},
+   "unarmed": {"battle": "leo_unarmed", "walk": "leo_unarmed_walk"}
+  }
  },
  "monsters": {
   "thicketoad": "thicketoad",
@@ -60,7 +76,9 @@
   "cragtortle": "boss_cragtortle", "buried_colossus": "boss_cragtortle",
   "fungolem": "boss_fungolem",
   "hivebear": "boss_hivebear",
-  "golem": "boss_golem", "slime_king": "boss_slime_king", "bat_matron": "boss_bat_matron", "skeleton_scholar_boss": "boss_skeleton_scholar_boss", "wraith_choir": "boss_wraith_choir", "twin_golem": "boss_twin_golem", "traitor_captain": "boss_traitor_captain", "bell_warden": "boss_bell_warden", "inner_qingxiao": "boss_inner_qingxiao"
+  "golem": "boss_golem", "slime_king": "boss_slime_king", "bat_matron": "boss_bat_matron", "skeleton_scholar_boss": "boss_skeleton_scholar_boss", "wraith_choir": "boss_wraith_choir", "twin_golem": "boss_twin_golem", "traitor_captain": "boss_traitor_captain", "bell_warden": "boss_bell_warden", "inner_qingxiao": "boss_inner_qingxiao",
+  "fire_night": "boss_fire_night", "faceless_captain": "boss_chronoknight_armed", "young_vorkath": "boss_vorkath", "hollow_true": "boss_gravewarden",
+  "the_boy": {"sword": "boy_sword", "memory_blade": "boy_sword", "greatsword": "boy_sword", "qingxiao_blade": "boy_knife", "twin_daggers": "boy_daggers", "wand": "boy_staff", "staff": "boy_staff", "war_hammer": "boy_hammer", "bow": "boy_bow", "long_bow": "boy_bow", "unarmed": "boy_unarmed"}
  },
  "actors": {
   "hero": {
@@ -190,6 +208,14 @@
   "boss_bell_warden": {"base": "boss", "soft": 0.2, "shine": 2.4, "model": "actors3d/boss_bell_warden.glb", "scale": 0.500},
   "boss_inner_qingxiao": {"base": "boss", "soft": 0.4, "shine": 1.6, "model": "actors3d/boss_inner_qingxiao.glb", "scale": 0.621},
   "boss_hivebear": {"base": "boss", "soft": 0.55, "shine": 1, "model": "actors3d/boss_hivebear.glb", "scale": 0.502},
+  "boss_fire_night": {"base": "mon_flame_spirit", "scale": 0.40},
+  "boy_sword": {"base": "hero_sword", "fadeMs": 900, "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt", "broken": "hurt", "raise": "charge", "laugh": "idle", "attack_lunge": "attack", "attack_sweep_low": "attack", "attack_sweep_high": "attack", "attack_slam": "attack_big", "attack_cast": "attack_big"}, "hitMs": {"attack": 180, "attack_big": 620, "attack_lunge": 180, "attack_sweep_low": 180, "attack_sweep_high": 180, "attack_slam": 620, "attack_cast": 620}, "events": {}, "shot": {}},
+  "boy_staff": {"base": "hero_staff", "fadeMs": 900, "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt", "broken": "hurt", "raise": "charge", "laugh": "idle", "attack_lunge": "attack", "attack_sweep_low": "attack", "attack_sweep_high": "attack", "attack_slam": "attack_big", "attack_cast": "attack_big"}, "hitMs": {"attack": 260, "attack_big": 920, "attack_lunge": 260, "attack_sweep_low": 260, "attack_sweep_high": 260, "attack_slam": 920, "attack_cast": 920}, "events": {}, "shot": {}},
+  "boy_bow": {"base": "hero_bow", "fadeMs": 900, "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt", "broken": "hurt", "raise": "charge", "laugh": "idle", "attack_lunge": "attack", "attack_sweep_low": "attack", "attack_sweep_high": "attack", "attack_slam": "attack_big", "attack_cast": "attack_big"}, "hitMs": {"attack": 280, "attack_big": 1040, "attack_lunge": 280, "attack_sweep_low": 280, "attack_sweep_high": 280, "attack_slam": 1040, "attack_cast": 1040}, "events": {}, "shot": {}},
+  "boy_knife": {"base": "hero_knife", "fadeMs": 900, "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt", "broken": "hurt", "raise": "charge", "laugh": "idle", "attack_lunge": "attack", "attack_sweep_low": "attack", "attack_sweep_high": "attack", "attack_slam": "attack_big", "attack_cast": "attack_big"}, "hitMs": {"attack": 180, "attack_big": 620, "attack_lunge": 180, "attack_sweep_low": 180, "attack_sweep_high": 180, "attack_slam": 620, "attack_cast": 620}, "events": {}, "shot": {}},
+  "boy_hammer": {"base": "hero_hammer", "fadeMs": 900, "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt", "broken": "hurt", "raise": "charge", "laugh": "idle", "attack_lunge": "attack", "attack_sweep_low": "attack", "attack_sweep_high": "attack", "attack_slam": "attack_big", "attack_cast": "attack_big"}, "hitMs": {"attack": 180, "attack_big": 620, "attack_lunge": 180, "attack_sweep_low": 180, "attack_sweep_high": 180, "attack_slam": 620, "attack_cast": 620}, "events": {}, "shot": {}},
+  "boy_daggers": {"base": "hero_daggers", "fadeMs": 900, "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt", "broken": "hurt", "raise": "charge", "laugh": "idle", "attack_lunge": "attack", "attack_sweep_low": "attack", "attack_sweep_high": "attack", "attack_slam": "attack_big", "attack_cast": "attack_big"}, "hitMs": {"attack": 180, "attack_big": 620, "attack_lunge": 180, "attack_sweep_low": 180, "attack_sweep_high": 180, "attack_slam": 620, "attack_cast": 620}, "events": {}, "shot": {}},
+  "boy_unarmed": {"base": "hero_unarmed", "fadeMs": 900, "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt", "broken": "hurt", "raise": "charge", "laugh": "idle", "attack_lunge": "attack", "attack_sweep_low": "attack", "attack_sweep_high": "attack", "attack_slam": "attack_big", "attack_cast": "attack_big"}, "hitMs": {"attack": 180, "attack_big": 620, "attack_lunge": 180, "attack_sweep_low": 180, "attack_sweep_high": 180, "attack_slam": 620, "attack_cast": 620}, "events": {}, "shot": {}},
   "mon_bat": {"base": "boss", "model": "actors3d/mon_bat.glb", "smooth": 2, "scale": 0.334},
   "mon_skeleton": {"base": "boss", "model": "actors3d/mon_skeleton.glb", "smooth": 2, "scale": 0.479},
   "mon_slime": {"base": "boss", "model": "actors3d/mon_slime.glb", "smooth": 2, "scale": 0.380},
@@ -282,6 +308,20 @@
    "smooth": 2,
    "scale": 0.359
   },
+  "leo_sword": {"base": "hero_sword", "model": "actors3d/leo_battle.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_sword_walk": {"base": "hero_sword_walk", "model": "actors3d/leo_walk.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_knife": {"base": "hero_knife", "model": "actors3d/leo_battle.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_knife_walk": {"base": "hero_knife_walk", "model": "actors3d/leo_walk.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_hammer": {"base": "hero_hammer", "model": "actors3d/leo_battle.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_hammer_walk": {"base": "hero_hammer_walk", "model": "actors3d/leo_walk.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_unarmed": {"base": "hero_unarmed", "model": "actors3d/leo_battle.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_unarmed_walk": {"base": "hero_unarmed_walk", "model": "actors3d/leo_walk.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_daggers": {"base": "hero_daggers", "model": "actors3d/leo_battle.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_daggers_walk": {"base": "hero_daggers_walk", "model": "actors3d/leo_walk.glb", "clips": "actors3d/leo_sword_clips.glb"},
+  "leo_staff": {"base": "hero_staff", "model": "actors3d/leo_battle.glb", "clips": "actors3d/leo_staff_clips.glb"},
+  "leo_staff_walk": {"base": "hero_staff_walk", "model": "actors3d/leo_walk.glb", "clips": "actors3d/leo_staff_clips.glb"},
+  "leo_bow": {"base": "hero_bow", "model": "actors3d/leo_battle.glb", "clips": "actors3d/leo_bow_clips.glb"},
+  "leo_bow_walk": {"base": "hero_bow_walk", "model": "actors3d/leo_walk.glb", "clips": "actors3d/leo_bow_clips.glb"},
   "folk": {
    "model": "actors3d/folk_village_boy.glb",
    "clips": "actors3d/folk_clips.glb",
@@ -312,6 +352,7 @@
   "folk_bran": {"base": "folk", "model": "actors3d/folk_bran.glb", "scale": 1.095},
   "folk_farmer": {"base": "folk", "model": "actors3d/folk_farmer.glb", "scale": 1.094},
   "folk_farmer_wife": {"base": "folk", "model": "actors3d/folk_farmer_wife.glb", "scale": 0.929},
+  "folk_nia": {"base": "folk", "model": "actors3d/folk_nia.glb", "scale": 1.055},
   "folk_children": {"base": "folk", "model": "actors3d/folk_children.glb", "scale": 1.006}
  }
 }

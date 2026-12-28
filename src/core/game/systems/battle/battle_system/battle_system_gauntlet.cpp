@@ -23,13 +23,13 @@
 #include <string>
 #include <vector>
 
-void toms::cBattleSystem::f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards) {
+void toms::cBattleSystem::f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards, bool l_bRounds) {
     m_oGauntlet = sGauntlet{};
     m_oGauntlet.m_bOn = true;
     // the rounds (the owner, 2026-11-28; docs/gameplay/27 §3.3): battle.json "gauntlet" "rounds" [1, 2, 4]: one monster, then
-    // two together, then four, taken from the guards' kinds in turn. No "rounds": each guard alone, as before (doc 25).
+    // two together, then four, taken from the guards' kinds in turn. No "rounds", or a map's boss with "rounds": false: each guard alone, once (doc 25).
     const nlohmann::json l_jRounds = m_oTuning.m_jBattleJson.value(toms::field::g_pszGauntlet, nlohmann::json::object()).value(toms::field::g_pszRounds, nlohmann::json());
-    if (l_jRounds.is_array() && !l_jRounds.empty() && !l_vGuards.empty()) {
+    if (l_bRounds && l_jRounds.is_array() && !l_jRounds.empty() && !l_vGuards.empty()) {
         size_t l_nNext = 0;
         for (const auto& l_jN : l_jRounds) {
             const int l_iN = std::clamp(l_jN.is_number() ? l_jN.get<int>() : 1, 1, toms::g_iMaxFoes);

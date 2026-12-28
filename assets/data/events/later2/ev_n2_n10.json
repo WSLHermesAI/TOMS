@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n2_n10",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "鐘聲",
+    "en": "The Bell"
+  },
+  "desc": {
+    "zh_TW": "這個鐘聲，你一輩子都不會聽錯。",
+    "en": "You would know this bell anywhere."
+  },
+  "text": {
+    "zh_TW": "這個鐘聲，你一輩子都不會聽錯。",
+    "en": "You would know this bell anywhere."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N10"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_n10"
+    }
+  ]
+}

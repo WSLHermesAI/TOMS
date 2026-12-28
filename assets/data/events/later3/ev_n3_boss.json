@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_n3_boss",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "妮雅的決定",
+    "en": "What Nia Does"
+  },
+  "desc": {
+    "zh_TW": "面具碎了，裡面什麼也沒有。",
+    "en": "The mask breaks. There is nothing inside."
+  },
+  "text": {
+    "zh_TW": "面具碎了，裡面什麼也沒有。",
+    "en": "The mask breaks. There is nothing inside."
+  },
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_boss"
+    }
+  ]
+}

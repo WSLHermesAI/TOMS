@@ -3,6 +3,7 @@
 #include "app.h"
 
 #include "auto_pilot.h"
+#include "developer_run.h"
 #include "field_keys.h"
 #include "game.h"
 #include "run_replay.h"
@@ -21,6 +22,9 @@ bool f_AppRunOptions(sApp& l_oApp) {
     bool l_bQuit = false;
     if (l_oArgs.m_bSkipStartStory)
         if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_SetSkipStartStory(true);
+    // Q313; a scenario says for itself ("developer"), so a test is the same wherever it runs
+    if (l_oArgs.m_strScenario.empty())
+        if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_SetDeveloperRun(f_IsDeveloperRun());
     // --scenario: once the game is up, straight into the scene (the title closes, unless the scenario is the title).
     if ((!l_oArgs.m_strScenario.empty() || !l_oArgs.m_strArena.empty()) && !l_oApp.m_bScenarioStarted && l_oApp.m_oSession.f_Game()) {
         l_oApp.m_bScenarioStarted = true;
@@ -60,7 +64,7 @@ bool f_AppRunOptions(sApp& l_oApp) {
             for (size_t l_nI = l_nClicksBefore; l_nI < l_oApp.m_oArgs.m_vClicks.size(); ++l_nI) l_oApp.m_oArgs.m_vClicks[l_nI].m_iFrame += l_oApp.m_iFrameNo;
         }
     }
-    // --autoplay: once the game is up, a new game played by itself (docs/gameplay/34 §3)
+    // --autoplay: once the game is up, a new game played by itself (docs/gameplay/34 §3); with --scenario, that scene played on
     if (!l_oArgs.m_strAutoplay.empty() && !l_oApp.m_bAutoStarted && l_oApp.m_oSession.f_Game()) {
         l_oApp.m_bAutoStarted = true;
         nlohmann::json l_jP;
@@ -71,7 +75,7 @@ bool f_AppRunOptions(sApp& l_oApp) {
             l_bQuit = true;
         } else {
             if (l_oArgs.m_llSimSeed >= 0) l_jP[toms::field::g_pszSeed] = (uint32_t)l_oArgs.m_llSimSeed;   // --sim-seed
-            l_oApp.m_oSession.f_Game()->f_AutoBegin(toms::f_AutoProfileFromJson(l_jP), l_oArgs.m_strAutoplayOut, true);
+            l_oApp.m_oSession.f_Game()->f_AutoBegin(toms::f_AutoProfileFromJson(l_jP), l_oArgs.m_strAutoplayOut, l_oArgs.m_strScenario.empty());
         }
     }
     if (l_oApp.m_bAutoStarted && (l_oArgs.m_bSim || l_oArgs.m_bAutoplayQuit) && l_oApp.m_oSession.f_Game() && l_oApp.m_oSession.f_Game()->f_AutoFinished())

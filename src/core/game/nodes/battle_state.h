@@ -44,6 +44,7 @@ struct sEnemyInst : public cTrackable {
     nlohmann::json m_jMp;                       // "mp": its MP (a number: max, or {max, start, regen}); null: battle.json monsterMp
     nlohmann::json m_jEvents = nlohmann::json::array();   // "events": its monster events (13 §4.4)
     std::string m_strSureDrop;                  // an item it always drops (a maze's elite, docs/gameplay/38 §4)
+    bool m_bEcho = false;                       // a remembered monster: it sees through a move done again and again (memory_echo.h)
     TOMS_OBJECT(EnemyInst)
 };
 

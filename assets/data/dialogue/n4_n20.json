@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "vorkath_later",
+  "start": "young",
+  "nodes": {
+    "young": {
+      "text": {
+        "zh_TW": "門前站著一個人，站得很直，王冠是新的。他的眼睛裡沒有一點懷疑。\n「站住。」年輕的沃卡司說，「沒有人可以打開這扇門。門後面什麼也沒有。」",
+        "en": "A man stands before the door, very straight, in a new crown. There is no doubt in his eyes at all.\n\"Halt,\" says young Vorkath. \"Nobody opens this door. There is nothing behind it.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你聽見他在哭了。」",
+            "en": "\"You heard him crying.\""
+          },
+          "next": "wind"
+        }
+      ]
+    },
+    "wind": {
+      "text": {
+        "zh_TW": "有那麼一瞬間，他的嘴角動了一下。\n「是風。」他舉起了手。",
+        "en": "For an instant the corner of his mouth moves.\n\"It is the wind.\" He raises his hand."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（準備戰鬥）",
+            "en": "(Get ready)"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

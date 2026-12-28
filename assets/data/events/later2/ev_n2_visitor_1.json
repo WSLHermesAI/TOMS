@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n2_visitor_1",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "不想走的客人：朝聖者",
+    "en": "The Guest Who Stays: the Pilgrim"
+  },
+  "desc": {
+    "zh_TW": "他把鞋子脫了，看起來打算住很久。",
+    "en": "He has taken his shoes off, as if he meant to stay."
+  },
+  "text": {
+    "zh_TW": "他把鞋子脫了，看起來打算住很久。",
+    "en": "He has taken his shoes off, as if he meant to stay."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_visitor_1"
+    }
+  ]
+}

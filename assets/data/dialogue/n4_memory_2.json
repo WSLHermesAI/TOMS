@@ -1,0 +1,62 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "vorkath_later",
+  "start": "half",
+  "nodes": {
+    "half": {
+      "text": {
+        "zh_TW": "同一扇門。巫師的頭髮白了一半。他坐在門邊，背靠著門，在唸書給自己聽。\n是一本童話。",
+        "en": "The same door. Half of the wizard's hair is white. He sits with his back against it, reading aloud to himself.\nIt is a book of fairy tales."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（聽下去）",
+            "en": "(Listen)"
+          },
+          "next": "stop"
+        }
+      ]
+    },
+    "stop": {
+      "text": {
+        "zh_TW": "他唸得很慢。每唸完一頁，就停一下。\n門的另一邊，那個小小的聲音，也跟著停了。",
+        "en": "He reads slowly. After each page he stops for a moment.\nAnd on the other side of the door, the small sound stops as well."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「他唸給誰聽？」",
+            "en": "\"Who is he reading to?\""
+          },
+          "next": "who"
+        }
+      ]
+    },
+    "who": {
+      "text": {
+        "zh_TW": "唸到最後一頁，他把書闔上，用力閉了閉眼睛。\n「是風。」他說。他的聲音已經不太像在騙人了。",
+        "en": "After the last page he shuts the book, and shuts his eyes hard.\n\"It is the wind,\" he says. He no longer sounds as if he were trying to fool anybody."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（往前走）",
+            "en": "(Go on)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.memory_2"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

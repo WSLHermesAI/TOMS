@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n5_n25",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "你忘在這裡的人",
+    "en": "The One You Left Behind"
+  },
+  "desc": {
+    "zh_TW": "他拿著跟你一樣的武器。",
+    "en": "He carries the same weapon as you."
+  },
+  "text": {
+    "zh_TW": "他拿著跟你一樣的武器。",
+    "en": "He carries the same weapon as you."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N25"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_n25"
+    }
+  ]
+}

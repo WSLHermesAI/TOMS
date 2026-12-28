@@ -1,0 +1,28 @@
+{
+  "eventId": "ev_n1_boss",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "你不記得我",
+    "en": "You Don't Remember Me"
+  },
+  "desc": {
+    "zh_TW": "星光裡，有一個孩子的聲音。",
+    "en": "A child's voice in the starlight."
+  },
+  "text": {
+    "zh_TW": "哨兵跪了下來。",
+    "en": "The Sentinel kneels."
+  },
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_boss"
+    }
+  ]
+}

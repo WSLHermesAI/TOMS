@@ -171,6 +171,8 @@ tests/scenarios/
 （`save_slots.h`）、`src/game/src/main_sdl.cpp` 的 `--scenario`，以及 `tests/scenarios/run_scenario.cmake`。
 
 
+**十年後**（2026-12-28）：場景 `main` 和 `climb` 加上 `"developer": true`，就當作開發者執行；`"tower"` 裡的 `monsterLevel`（這次爬塔的怪物等級）；`"foeHp"`：戰鬥中第一隻怪物的最大生命。`"battleEvents"` 的 `seen`：被回憶怪物看穿的指令。直接到某一層的爬塔也會開始那一層的 `floorEntered` 事件；不要的話寫進 `"eventsDone"`。
+
 **魔塔**（2026-11-28）：預期 `"tower"`：`main`（主畫面開著）、`climb`（正在爬塔）、`end`（結算：`death` 或 `cleared`）、`cleared`（章節 id）、`stamina`（目前體力）。
 
 **過場演出**（2026-12-27）：`"scene": "cinematic"` 加上 `"cinematic": { "event": "<事件 id>" }` 會開始該事件的場景（[48](48_CINEMATIC_STORY.md)）。動作：`cin_skip_now`

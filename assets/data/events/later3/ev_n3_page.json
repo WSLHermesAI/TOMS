@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n3_page",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "最舊的一頁",
+    "en": "The Oldest Page"
+  },
+  "desc": {
+    "zh_TW": "沒有名字，只有一個小小的手印。",
+    "en": "No name. Only a small handprint."
+  },
+  "text": {
+    "zh_TW": "沒有名字，只有一個小小的手印。",
+    "en": "No name. Only a small handprint."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_page"
+    }
+  ]
+}

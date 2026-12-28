@@ -1,0 +1,125 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N05, arriving: Nia is just ahead; what Tobi was told in N03 shows.",
+  "npcId": "nia",
+  "start": "steps",
+  "nodes": {
+    "steps": {
+      "text": {
+        "zh_TW": "樓梯上面，有很輕很輕的腳步聲。\n妮雅的聲音：「里歐？你不要跟來！他會怕大人！」",
+        "en": "Very light footsteps on the stairs above.\nNia's voice: \"Leo? Don't follow me! He's scared of grown-ups!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「妮雅，等一下！」",
+            "en": "\"Nia, wait!\""
+          },
+          "next": "gate",
+          "requires": {
+            "type": "runFlagSet",
+            "flag": "n1.tobi_gate"
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "「妮雅，等一下！」",
+            "en": "\"Nia, wait!\""
+          },
+          "next": "home",
+          "requires": {
+            "type": "runFlagSet",
+            "flag": "n1.tobi_home"
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "「妮雅，等一下！」",
+            "en": "\"Nia, wait!\""
+          },
+          "next": "far",
+          "requires": {
+            "all": [
+              {
+                "not": {
+                  "type": "runFlagSet",
+                  "flag": "n1.tobi_gate"
+                }
+              },
+              {
+                "not": {
+                  "type": "runFlagSet",
+                  "flag": "n1.tobi_home"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "gate": {
+      "text": {
+        "zh_TW": "腳步聲跑遠了。樓下卻傳來小托的喊聲：「後路很安全！你放心往前！……牠們真的很多！可是很安全！」\n你趁這段時間，好好包紮了傷口。",
+        "en": "The steps run off. But from below Tobi shouts: \"The way back is safe! Go on! ...There are really a lot of them! But it's safe!\"\nYou use the time to dress your wounds properly."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（深呼吸，往前走）",
+            "en": "(Take a breath and go on)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "heal",
+              "cost": 0
+            },
+            {
+              "type": "restoreMp",
+              "cost": 0
+            }
+          ]
+        }
+      ]
+    },
+    "home": {
+      "text": {
+        "zh_TW": "腳步聲跑遠了。小托那包補給的底下，還壓著一張紙條：\n「書上寫你從來不吃午餐。這一定寫錯了。」下面是一個還溫的飯糰。",
+        "en": "The steps run off. At the bottom of Tobi's pack is a note:\n\"The book says you never eat lunch. That must be wrong.\" Under it, a rice ball, still warm."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（吃完，往前走）",
+            "en": "(Eat it, and go on)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "heal",
+              "cost": 0
+            },
+            {
+              "type": "give",
+              "itemId": "potion_blue"
+            }
+          ]
+        }
+      ]
+    },
+    "far": {
+      "text": {
+        "zh_TW": "腳步聲跑遠了。\n前面，有很重很重的金屬聲，一步一步，走到門前停下來。你聽過這個聲音。",
+        "en": "The steps run off.\nAhead, heavy metal takes one step after another, and stops before the door. You have heard that sound before."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（往前走）",
+            "en": "(Go on)"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

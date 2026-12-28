@@ -15,6 +15,14 @@
 
 ## ▶ Next Step
 
+**Ten Years Later, and the dungeon tower's ten themes and bosses** (2026-12-28, evening; [DAILY_2026-12-28.md](DAILY_2026-12-28.md)):
+- **Ten Years Later** (docs/gameplay/49): the fourth story, 5 chapters (N01–N25), five new bosses and a last one, 4 endings, weapon levels 11–15 with an awakening, monsters that follow a strong hero, Leo at 22 and Nia in 3D. Measured with auto-play, not played by a person. Not built: new music, the town's changes.
+- **The dungeon tower** (docs/gameplay/38 §8d–8f): a theme and a boss on each of its 10 floors; a boss opens the next floor as a start. The bosses' numbers are not measured.
+- **Speed** (docs/engine/25 §4c): the effects file is read ahead and is 465 KB (it was 1,138).
+- Windows, changed-only: changed-only, 55 of 578 tests: 49 passed; 6 ran out of their 90 seconds (Windows slows hidden windows in the evening) and passed when run again without that limit. 421 more selected ones are switched off. Committed and pushed. Web version 48 is **online** since 2026-12-28 20:24 (built from `cff4f6db` plus these changes). Not tested on the web.
+- `Editor/bin` was not refreshed: the battle and particle editors there are the ones of the morning.
+- **Next:** the owner plays the new story and the dungeon's bosses, and judges both.
+
 **Graphics quality, monsters that wind up, attributes by weapon, no more 2D battle, the Actor Editor in Qt** (2026-12-28; [DAILY_2026-12-28.md](DAILY_2026-12-28.md)):
 - **Graphics quality** (docs/engine/27 §1.2, 32 §7): High, Medium, Low or Auto sets every graphics option and the web's download; High on the web looks like the PC.
 - **Fights** (docs/gameplay/27 §2.7–2.8): wind-up, varying tempo, 22 new mark pictures, bar weapons take a click anywhere. The 2D battle is removed (119 files, 23 MB).

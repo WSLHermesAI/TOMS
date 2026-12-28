@@ -176,6 +176,9 @@ The code is `src/core/game/core/game_scenario.cpp` (`Game::startScenario`, `Game
 `tests/scenarios/run_scenario.cmake`.
 
 
+**Ten Years Later** (2026-12-28): `"developer": true` with the scenes `main` and `climb` acts as a developer's run; in `"tower"`: `monsterLevel` (the climb's monsters); `"foeHp"`: the first
+monster's full HP in the fight. In `"battleEvents"`: `seen` (a command a remembered monster saw through). A climb straight to a floor starts its `floorEntered` events too: name them in `"eventsDone"` to keep them away.
+
 **The tower** (2026-11-28): the expectation `"tower"`: `main` (the main screen open), `climb` (a climb on), `end` (the tally: `death` or `cleared`), `cleared` (chapter ids), `stamina` (the points now).
 
 **A cinematic** (2026-12-27): `"scene": "cinematic"` with `"cinematic": { "event": "<event id>" }` starts that event's scene ([48](48_CINEMATIC_STORY.md)). Acts: `cin_skip_now`

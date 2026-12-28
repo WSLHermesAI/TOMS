@@ -2,6 +2,7 @@
 #include "floor_relief.h"
 
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "floor_shore.h"
 #include "gltf_model.h"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -96,6 +97,7 @@ sFloorRelief f_ReadRelief(const nlohmann::json& l_jR) {
     l_oR.m_fRaiseY = l_jR.value(toms::field::g_pszRaised, l_oR.m_fRaiseY);
     l_oR.m_fNookY = l_jR.value(toms::field::g_pszNookRaise, l_oR.m_fNookY);
     l_oR.m_fSkirt = l_jR.value(toms::field::g_pszSkirt, l_oR.m_fSkirt);
+    l_oR.m_fShoreDrop = l_jR.value(toms::field::g_pszShoreDrop, l_oR.m_fShoreDrop);
     l_oR.m_v3Ground = f_ReadVec3(l_jR, toms::field::g_pszGround, l_oR.m_v3Ground);
     l_oR.m_v3Wall = f_ReadVec3(l_jR, toms::field::g_pszWall, l_oR.m_v3Wall);
     if (const auto l_itL = l_jR.find(toms::field::g_pszLiquid); l_itL != l_jR.end()) l_oR.m_oLiquid = f_ReadLiquid(*l_itL);
@@ -114,9 +116,12 @@ void f_AddRelief(const std::vector<std::string>& l_vWalls, const sFloorRelief& l
         return l_cL == 'p' && l_oR.m_oLiquid.m_bOn ? l_oR.m_fWaterY - 0.12f : l_cL == 'r' ? l_oR.m_fRaiseY : l_cL == 'n' ? l_oR.m_fNookY : 0.0f;   // (a bank goes on under the water)
     };
     auto l_fnTop = [&](int l_iX, int l_iZ) { return l_fnWall(l_iX, l_iZ) ? l_fWallHeight + (float)(f_At(l_oR.m_vTall, l_iX, l_iZ, '0') - '0') * 0.1f : 0.0f; };
+    const bool l_bShore = l_oR.m_fShoreDrop > 0.0f;
+    if (l_bShore) f_AddShore(l_vWalls, l_oR, l_fGroundRepeat, l_oOut.m_oGround, l_oOut.m_oSide);
     for (int l_iZ = 0; l_iZ < l_iH; l_iZ++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++) {
             const char l_cC = f_At(l_vWalls, l_iX, l_iZ, '#');
+            if (l_bShore && f_OnShore(l_vWalls, l_iX, l_iZ)) continue;
             const glm::vec4 l_v4Rect((float)l_iX, (float)l_iZ, (float)l_iX + 1.0f, (float)l_iZ + 1.0f);
             for (const auto& l_arrW : l_arrWay) {   // under the floor's edge, down into the sea
                 const int l_iNx = l_iX + l_arrW[0], l_iNz = l_iZ + l_arrW[1];
@@ -156,13 +161,15 @@ void f_AddRelief(const std::vector<std::string>& l_vWalls, const sFloorRelief& l
         }
 }
 
-std::string f_MakeSeaGlb(int l_iW, int l_iH, float l_fDrop, float l_fWidth, const sLiquid& l_oL) {
+std::string f_MakeSeaGlb(int l_iW, int l_iH, float l_fDrop, float l_fWidth, const sLiquid& l_oL, const std::vector<std::string>& l_vRows) {
     sPart l_oSea;
+    if (!l_vRows.empty()) f_AddInnerSea(l_vRows, l_fDrop, l_oL, l_oSea);
+    const glm::vec3 l_v3Shore = l_vRows.empty() ? l_oL.m_v3Shore : l_oL.m_v3Color;   // (its shore is inside then)
     // rings: the shore's light goes into the sea's colour within a metre and a half
     const float l_arrOut[5] = {0.0f, 0.22f, 0.8f, 2.4f, std::max(3.0f, l_fWidth)}, l_arrLight[5] = {1.0f, 0.75f, 0.22f, 0.0f, 0.0f};
     for (int l_iK = 0; l_iK < 4; l_iK++) {
         const float l_fA = l_arrOut[l_iK], l_fB = l_arrOut[l_iK + 1], l_fW = (float)l_iW, l_fD = (float)l_iH;
-        const glm::vec3 l_v3In = glm::mix(l_oL.m_v3Color, l_oL.m_v3Shore, l_arrLight[l_iK]), l_v3Out = glm::mix(l_oL.m_v3Color, l_oL.m_v3Shore, l_arrLight[l_iK + 1]);
+        const glm::vec3 l_v3In = glm::mix(l_oL.m_v3Color, l_v3Shore, l_arrLight[l_iK]), l_v3Out = glm::mix(l_oL.m_v3Color, l_v3Shore, l_arrLight[l_iK + 1]);
         // four sides, their corners cut on the diagonal: inner corner, inner corner, outer, outer
         const glm::vec2 l_arrIn[4] = {{-l_fA, -l_fA}, {l_fW + l_fA, -l_fA}, {l_fW + l_fA, l_fD + l_fA}, {-l_fA, l_fD + l_fA}};
         const glm::vec2 l_arrOutC[4] = {{-l_fB, -l_fB}, {l_fW + l_fB, -l_fB}, {l_fW + l_fB, l_fD + l_fB}, {-l_fB, l_fD + l_fB}};

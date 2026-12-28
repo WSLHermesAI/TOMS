@@ -1,0 +1,29 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N03: Nia's second drawing.",
+  "npcId": "nia",
+  "start": "see",
+  "nodes": {
+    "see": {
+      "text": {
+        "zh_TW": "兩個人隔著一道牆，背靠背坐著。\n「今天他問我，外面的燉菜是什麼味道。我說很鹹。他笑了好久。」",
+        "en": "Two people sit back to back, with a wall between them.\n\"Today he asked me what the stew outside tastes like. I said too salty. He laughed for ages.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（……燉菜？）",
+            "en": "(...Stew?)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n1_drawings",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

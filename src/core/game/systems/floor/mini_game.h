@@ -19,6 +19,7 @@ struct sMiniGameDef {
     std::string m_strCurrency = "gold";   // "gold" or "crystals"
     int m_iPerHit = 10, m_iBonusAll = 0;
     int m_iLimit = 3;                   // plays a run (0: no limit)
+    nlohmann::json m_jWonDo, m_jLostDo;   // story actions once it is closed: every point hit, or not (docs/gameplay/49: the last door)
     sComboSettings m_oPlay;              // points, sweepMs, turnBack, maxSweeps, hitWindow (missBack: none)
 };
 

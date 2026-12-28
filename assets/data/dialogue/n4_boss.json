@@ -1,0 +1,104 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "vorkath_later",
+  "start": "fall",
+  "nodes": {
+    "fall": {
+      "text": {
+        "zh_TW": "年輕的沃卡司跪在自己的門前，手還按在門上。\n「……不是風。」他終於說，「一直都不是。」然後他變成了沙。",
+        "en": "Young Vorkath kneels before his own door, with one hand still on it.\n\"...It is not the wind,\" he says at last. \"It never was.\" And he turns to sand."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（轉過身）",
+            "en": "(Turn round)"
+          },
+          "next": "old"
+        }
+      ]
+    },
+    "old": {
+      "text": {
+        "zh_TW": "很老的聲音在你背後說：「我不求你原諒。我只求你知道以後，還是把門打開。」",
+        "en": "Behind you the old voice says: \"I do not ask you to forgive me. I only ask that you know, and open the door all the same.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你一個人撐了一百年。夠了。」原諒他",
+            "en": "\"You held it alone for a hundred years. That is enough.\" Forgive him"
+          },
+          "next": "forgive"
+        },
+        {
+          "label": {
+            "zh_TW": "「這件事，我沒辦法替他原諒你。」",
+            "en": "\"That is not mine to forgive. It is his.\""
+          },
+          "next": "blame"
+        }
+      ]
+    },
+    "forgive": {
+      "text": {
+        "zh_TW": "很久很久沒有聲音。\n「……我種的南瓜，」他啞著嗓子說，「明年一定會好吃一點。」\n門上的鎖，一個接一個地開了。這一次，他唸的咒語是一篇童話的開頭。",
+        "en": "For a very long time there is no sound.\n\"...My pumpkins,\" he says hoarsely. \"Next year they will taste better.\"\nOne after another the locks on the door fall open. The spell he speaks this time is the first line of a fairy tale."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（打開門）",
+            "en": "(Open the door)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.forgave"
+            },
+            {
+              "type": "setFlag",
+              "flag": "n4.done"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "blame": {
+      "text": {
+        "zh_TW": "「……對。」他慢慢地說，「那是他的，不是你的。如果他願意聽，請你告訴他：我每天晚上都唸完了整本書。」\n門上的鎖，一個接一個地開了。",
+        "en": "\"...Yes,\" he says slowly. \"It is his, and not yours. If he will listen, tell him this: I read the book to the end, every night.\"\nOne after another the locks on the door fall open."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我會告訴他。」",
+            "en": "\"I'll tell him.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n4.blamed"
+            },
+            {
+              "type": "setFlag",
+              "flag": "n4.done"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

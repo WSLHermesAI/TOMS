@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n3_bran",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "點燈的人",
+    "en": "The Lamplighter"
+  },
+  "desc": {
+    "zh_TW": "冰封的走廊裡，有人點了一盞燈。",
+    "en": "Somebody has lit a lamp in the frozen hall."
+  },
+  "text": {
+    "zh_TW": "冰封的走廊裡，有人點了一盞燈。",
+    "en": "Somebody has lit a lamp in the frozen hall."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_bran"
+    }
+  ]
+}

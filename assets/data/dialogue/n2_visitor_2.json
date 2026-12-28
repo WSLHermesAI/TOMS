@@ -1,0 +1,86 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "merchant",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一個商人正在數錢，笑得合不攏嘴。\n「天堂！這裡是天堂！每天都賣光，每天早上貨又自己長回來！」",
+        "en": "A merchant counts his money, beaming.\n\"Paradise! This is paradise! I sell out every day, and every morning the goods are back on the shelf!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「那錢呢？」",
+            "en": "\"And the money?\""
+          },
+          "next": "money"
+        }
+      ]
+    },
+    "money": {
+      "text": {
+        "zh_TW": "「錢當然也……」他打開錢箱。裡面是空的。\n「……每天早上也自己長回去了。」",
+        "en": "\"The money, of course, is also...\" He opens the cash box. It is empty.\n\"...back where it came from, every morning.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「所以你工作了幾天？」",
+            "en": "\"So how many days have you worked?\""
+          },
+          "next": "days"
+        },
+        {
+          "label": {
+            "zh_TW": "「你白做工了。」",
+            "en": "\"You've been working for nothing.\""
+          },
+          "next": "days"
+        }
+      ]
+    },
+    "days": {
+      "text": {
+        "zh_TW": "他在地上劃了一條線、兩條線、十條線。他的手開始發抖。\n「沒有工錢的班，」他沙啞地說，「我上了一百多天沒有工錢的班！」",
+        "en": "He draws a line on the ground, then two, then ten. His hand begins to shake.\n\"Shifts without pay,\" he says hoarsely. \"More than a hundred shifts without pay!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「出口在樓下。」",
+            "en": "\"The way out is downstairs.\""
+          },
+          "next": "out"
+        }
+      ]
+    },
+    "out": {
+      "text": {
+        "zh_TW": "他跑得比誰都快，跑到一半又衝回來，把一個小包塞給你。\n「諮詢費！這個是我從外面帶進來的，是真的！」",
+        "en": "He runs faster than you have ever seen a man run. Halfway he turns, dashes back and pushes a packet into your hand.\n\"For the advice! I brought it in from outside. This one is real!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「謝了。」",
+            "en": "\"Thank you.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n2_visitors",
+              "delta": 1
+            },
+            {
+              "type": "addStat",
+              "stat": "gold",
+              "delta": 300
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

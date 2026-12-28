@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n3_name_2",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "結冰的名字：歐威",
+    "en": "A Name under Ice: Owen"
+  },
+  "desc": {
+    "zh_TW": "書頁裡夾著一顆鈕扣。",
+    "en": "There is a button between the pages."
+  },
+  "text": {
+    "zh_TW": "書頁裡夾著一顆鈕扣。",
+    "en": "There is a button between the pages."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_name_2"
+    }
+  ]
+}

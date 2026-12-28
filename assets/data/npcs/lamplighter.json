@@ -1,0 +1,9 @@
+{
+  "npcId": "lamplighter",
+  "name": "npc.lamplighter.name",
+  "sprite": "npc_gatekeeper",
+  "chat": {
+    "lines": [],
+    "order": "loop"
+  }
+}

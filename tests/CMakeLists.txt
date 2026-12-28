@@ -48,7 +48,7 @@ set(TOMS_UNIT_TESTS
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
     game/systems/story/story_controller_test   game/systems/story/event_files_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
-    game/systems/plays/weapon_play_test   game/systems/hero/card_collection_test   game/systems/plays/combo_play_test   game/systems/floor/mini_game_test   game/systems/battle/battle_party_test   game/systems/battle/battle_rules_test   game/systems/plays/touch_play_test   game/systems/plays/key_finger_test   game/systems/plays/play_blocks_test   game/systems/plays/play_types_test   game/systems/plays/circle_symbols_test   game/systems/tower/tower_run_test   game/systems/hero/weapon_upgrade_test
+    game/systems/plays/weapon_play_test   game/systems/hero/card_collection_test   game/systems/plays/combo_play_test   game/systems/floor/mini_game_test   game/systems/battle/battle_party_test   game/systems/battle/battle_rules_test   game/systems/plays/touch_play_test   game/systems/plays/key_finger_test   game/systems/plays/play_blocks_test   game/systems/plays/play_types_test   game/systems/plays/circle_symbols_test   game/systems/tower/tower_run_test   game/systems/tower/monster_level_test   game/systems/tower/memory_echo_test   game/systems/hero/weapon_upgrade_test
     game/ui/title_screen_test      game/ui/version_label_test   game/audio/audio_ogg_test)
 
 get_filename_component(_data_parent "${TOMS_DATA_DIR}" DIRECTORY)
@@ -124,6 +124,9 @@ if(Python3_Interpreter_FOUND)
     # text_keys.h is text.json's (toms::<GROUP>_TEXT: every line of text by its key; run tools/make_text_keys.py after changing it)
     add_test(NAME data.text_keys_up_to_date COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/make_text_keys.py" --check)
     set_tests_properties(data.text_keys_up_to_date PROPERTIES LABELS unit TIMEOUT 60)
+    # the floors of Ten Years Later: ways 3 tiles wide, all reached, a key before its door (docs/gameplay/49 §5)
+    add_test(NAME data.later_floors COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/make_later_floors.py" --check)
+    set_tests_properties(data.later_floors PROPERTIES LABELS unit TIMEOUT 60)
     # the game design wiki (docs/gdd/) is what the data gives now (run tools/gdd/make_gdd.py after changing the data)
     add_test(NAME data.gdd_up_to_date COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/gdd/make_gdd.py" --check)
     set_tests_properties(data.gdd_up_to_date PROPERTIES LABELS unit TIMEOUT 120)
@@ -309,6 +312,7 @@ if(Python3_Interpreter_FOUND)
     toms_stream_test(format_hidden    stream/format_hidden       scenario 64 1 -DGAME_ARGS=--stream-astc=off)
     toms_stream_test(title_format     stream/title_format        scenario 64 1)
     toms_stream_test(first_quality    stream/first_quality       scenario 64 1)
+    toms_stream_test(late_quality     stream/late_quality        scenario 64 1 -DSETTINGS=${CMAKE_CURRENT_SOURCE_DIR}/stream/settings_small.json -DGAME_ARGS=--stream-late=30)   # the web reads the saved quality after the title is up
 endif()
 
 # glTF models (docs/engine/08_GLTF.md) in tools/gltf_viewer, on the test models of tests/gltf/

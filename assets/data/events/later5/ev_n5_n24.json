@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n5_n24",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "全村的人",
+    "en": "The Whole Village"
+  },
+  "desc": {
+    "zh_TW": "有人在你後面爬了二十三層樓梯。",
+    "en": "Somebody has climbed twenty-three floors behind you."
+  },
+  "text": {
+    "zh_TW": "有人在你後面爬了二十三層樓梯。",
+    "en": "Somebody has climbed twenty-three floors behind you."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N24"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_n24"
+    }
+  ]
+}

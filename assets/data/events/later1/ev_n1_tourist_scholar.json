@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n1_tourist_scholar",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "趴著的學者",
+    "en": "The Scholar on the Floor"
+  },
+  "desc": {
+    "zh_TW": "一位還在塔裡的客人，請他下樓。",
+    "en": "A guest still inside: send them downstairs."
+  },
+  "text": {
+    "zh_TW": "一位觀光客。",
+    "en": "A tourist."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_tourist_scholar"
+    }
+  ]
+}

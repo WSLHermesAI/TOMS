@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n1_drawing_2",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "妮雅的畫：一道牆",
+    "en": "Nia's Drawing: a Wall"
+  },
+  "desc": {
+    "zh_TW": "他問燉菜是什麼味道。",
+    "en": "He asked what the stew tastes like."
+  },
+  "text": {
+    "zh_TW": "蠟筆的痕跡。",
+    "en": "Crayon marks."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_drawing_2"
+    }
+  ]
+}

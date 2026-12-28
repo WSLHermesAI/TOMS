@@ -192,6 +192,8 @@ void cWeaponTab::f_ShowLevelExp() {
     toms::sWeaponPlay l_oW;
     l_oW.m_iLevelExpFirst = m_pExpFirst->value();
     l_oW.m_fLevelExpScale = (float)m_pExpScale->value();
+    if (const std::string l_strId = f_Ss(m_oCurrent); m_oData.m_jWeaponPlay.contains(l_strId) && m_oData.m_jWeaponPlay[l_strId].contains("levelExp"))
+        l_oW.m_vLevelExpMore = m_oData.m_jWeaponPlay[l_strId]["levelExp"].value("more", std::vector<int>{});
     toms::sWeaponLevel l_oTop;
     l_oTop.m_iLv = m_pLevels->rowCount();
     l_oW.m_vLevels.push_back(l_oTop);
@@ -272,7 +274,8 @@ void cWeaponTab::f_Edited() {
     const ojson l_jRows = f_ResultRows(), l_jLevels = f_LevelRows();
     if (l_jRows.empty()) l_jW.erase("results"); else l_jW["results"] = l_jRows;
     if (!l_jLevels.empty()) l_jW["levels"] = l_jLevels;
-    ojson l_jExp = ojson::object();
+    ojson l_jExp = l_jW.value("levelExp", ojson::object());   // ("more", the last levels' own needs, stays as the file has it)
+    if (!l_jExp.is_object()) l_jExp = ojson::object();
     l_jExp["first"] = m_pExpFirst->value();
     l_jExp["scale"] = m_pExpScale->value();
     l_jW["levelExp"] = l_jExp;

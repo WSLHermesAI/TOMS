@@ -140,6 +140,7 @@ bool cGame::f_Rebirth() { return m_oStory.f_Rebirth(); }
 void cGame::f_MiniGameTap() { m_oStory.f_MiniGameTap(); }
 void cGame::f_CloseMiniGame() { m_oStory.f_CloseMiniGame(); }
 bool cGame::f_FileGateOn() const { return m_oFileGate.f_FileGateOn(); }
+void cGame::f_SetDeveloperRun(bool l_bOn) { m_oTower.m_bDeveloper = l_bOn; }
 bool cGame::f_DebugOn(const char* l_pszSwitch) const { return m_oFileGate.f_DebugOn(l_pszSwitch); }
 void cGame::f_BuildUiState(toms::sUiState& l_oOut) const {
     if (f_SceneFightLeft() && !m_oTitle.f_IsOpen()) { l_oOut = toms::sUiState{}; m_oCinema.f_FillUi(l_oOut.m_oCinema, true); return; }   // (not the floor for a moment)

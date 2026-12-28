@@ -5,7 +5,8 @@
     "keepExtraExp: false = EXP past what the next level needs is thrown away until the weapon is raised; true = it is kept (one upgrade a level at a time still).",
     "families: each family's weapons (weapon_play.json keys), its common and its rare material (items.json, type material). A weapon of no family pays gold only.",
     "needs: a level reached -> how many common / rare materials (the owner: levels 3, 5, 7, 9, 10).",
-    "Monsters drop the materials (enemies.json drops: [{item, chance}]); junk (type junk) is only sold at the store."
+    "Monsters drop the materials (enemies.json drops: [{item, chance}]); junk (type junk) is only sold at the store.",
+    "star, needs \"star\", awakening (docs/gameplay/49 §6.3): levels 11 to 15 cost star shards, found only in Ten Years Later; from awakening.level on a weapon's ultimate does awakening.damage times its damage, with the effect fx on the hero."
   ],
   "goldPerLevel": 30,
   "keepExtraExp": false,
@@ -58,6 +59,27 @@
     },
     "10": {
       "rare": 2
+    },
+    "11": {
+      "star": 1
+    },
+    "12": {
+      "star": 2
+    },
+    "13": {
+      "star": 3
+    },
+    "14": {
+      "star": 4
+    },
+    "15": {
+      "star": 5
     }
+  },
+  "star": "mat_star_shard",
+  "awakening": {
+    "level": 15,
+    "damage": 1.5,
+    "fx": "magic_light_cast_5"
   }
 }

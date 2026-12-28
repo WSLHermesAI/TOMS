@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n2_arrive",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "沒有燒掉的村子",
+    "en": "The Village That Never Burned"
+  },
+  "desc": {
+    "zh_TW": "樓梯通往一個你很熟悉的地方。",
+    "en": "The stairs lead to a place you know very well."
+  },
+  "text": {
+    "zh_TW": "樓梯通往一個你很熟悉的地方。",
+    "en": "The stairs lead to a place you know very well."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N06"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_arrive"
+    }
+  ]
+}

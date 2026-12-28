@@ -5,6 +5,7 @@
 #include "bgfx_renderer.h"
 #include "game.h"
 #include "game_ui.h"
+#include "log.h"
 #include "perf.h"
 #include "rml_ui.h"
 #include "title_scene.h"
@@ -27,6 +28,7 @@ bool cGameSession::f_Frame(int l_iDtMs, const sInputState& l_oHostIn, uint32_t l
     f_FitCanvas(l_uDeviceW, l_uDeviceH);
     m_upGame->f_SetScreenShort((int)std::min(l_uDeviceW, l_uDeviceH));
     if (m_upRml) m_upRml->f_SetTextScale(m_upGame->f_TextScale());   // Settings > Graphics > Text size
+    if (m_iStreamLate > 0 && --m_iStreamLate == 0) f_DownloadsCacheReady();
     // ---- update
     const auto l_oT0 = std::chrono::steady_clock::now();
     sAudio::f_SetSkipSounds(m_bNoDraw || m_upGame->f_ReplayJumping());   // no sound started where none is heard (Audio.h)
@@ -110,6 +112,7 @@ void cGameSession::f_EndPerfFrame() {
     l_oGpu.m_u64Triangles = l_oS.m_u64Triangles;
     for (const sBgfxViewStats& l_oV : l_oS.m_vViews) l_oGpu.m_vViews.push_back({l_oV.m_pszName ? l_oV.m_pszName : "", l_oV.m_u16Id, l_oV.m_dGpuMs, l_oV.m_dCpuMs});
     l_oP.f_EndFrame(l_oGpu);
+    if (const std::string l_strFreeze = l_oP.f_FreezeText(); !l_strFreeze.empty()) TOMS_LOG_WARN("freeze: {}", l_strFreeze);
     f_BgfxHostSetProfiler(l_oP.f_WantGpuViews());
 }
 

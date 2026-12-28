@@ -1,0 +1,56 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "farmer_wife",
+  "start": "m",
+  "nodes": {
+    "m": {
+      "text": {
+        "zh_TW": "真的媽媽站在那裡，頭髮已經花白，兩隻手抱著一個鍋子。爸爸扶著她，他的手在抖，可是扶得很穩。\n「我們都知道了。」她說。",
+        "en": "The real Mom is standing there. Her hair has gone grey, and she has both arms round a pot. Dad holds her elbow. His hands shake, but he holds on well.\n\"We know,\" she says."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「媽，我……」",
+            "en": "\"Mom, I...\""
+          },
+          "next": "two"
+        }
+      ]
+    },
+    "two": {
+      "text": {
+        "zh_TW": "「我跟你爸爸算過了。我們有兩個兒子，一個二十二歲，一個十二歲。」她把鍋子塞進你懷裡，用力到差點把你推倒。\n「我十年來都只擺了三副碗筷。去跟他說，媽媽數錯了。」",
+        "en": "\"Your father and I have counted. We have two sons. One is twenty-two, and one is twelve.\" She pushes the pot into your arms, so hard that you almost fall over.\n\"For ten years I've set the table for three. Go and tell him that his mother can't count.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "抱緊那個鍋子",
+            "en": "Hold the pot tight"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n5_gifts",
+              "delta": 1
+            },
+            {
+              "type": "setFlag",
+              "flag": "n5.gift_stew"
+            },
+            {
+              "type": "heal",
+              "cost": 0
+            },
+            {
+              "type": "restoreMp",
+              "cost": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

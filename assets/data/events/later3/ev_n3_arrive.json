@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n3_arrive",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "被遺忘者之書",
+    "en": "The Book of the Forgotten"
+  },
+  "desc": {
+    "zh_TW": "書架一直高到看不見的地方。",
+    "en": "The shelves go up out of sight."
+  },
+  "text": {
+    "zh_TW": "書架一直高到看不見的地方。",
+    "en": "The shelves go up out of sight."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N11"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_arrive"
+    }
+  ]
+}

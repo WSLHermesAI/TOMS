@@ -201,7 +201,8 @@ bool toms::cFloorRules::f_FloorCleared() const {
 
 std::string toms::cFloorRules::f_EnemyDisplayName(const std::string& l_strId) const {
     const auto l_itT = m_oData.m_mapEnemyTpl.find(l_strId);
-    return l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszName) ? m_oLocale.f_Field(l_itT->second[toms::field::g_pszName]) : l_strId;
+    const std::string l_strName = l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszName) ? m_oLocale.f_Field(l_itT->second[toms::field::g_pszName]) : l_strId;
+    return m_oSt.m_mapEchoes.count(l_strId) ? toms::f_FillText(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszEchoName), {{toms::field::g_pszName, l_strName}}) : l_strName;   // (remembered: memory_echo.h)
 }
 
 void toms::cFloorRules::f_BumpLockedStairs(const toms::sStairLink& l_oS) {
@@ -372,7 +373,7 @@ void toms::cFloorRules::f_EngageMonster(const sEntity& l_oE) {
     } else if (f_IsGauntletBoss(l_oEn.m_strId)) {   // a boss: its guards one at a time, then it (game_gauntlet.cpp)
         const std::vector<sEnemyInst> l_vGuards = f_GauntletGuards(l_oEn, l_oE.m_vGauntlet);
         if (l_vGuards.empty()) { m_oBus.f_Publish(sGauntletEndAsked{}); m_oBus.f_Publish(sFightAsked{l_oEn, {}}); }
-        else m_oBus.f_Publish(sGauntletAsked{l_oEn, l_vGuards});
+        else m_oBus.f_Publish(sGauntletAsked{l_oEn, l_vGuards, l_oE.m_bRounds});
     } else {
         m_oBus.f_Publish(sGauntletEndAsked{});
         sPacksAsked l_oPacks{{l_oEn}, {f_PartyOf(l_oEn)}};   // a maze: the packs near him join, as the next fights

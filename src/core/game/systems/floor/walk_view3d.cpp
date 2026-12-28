@@ -164,7 +164,7 @@ const nlohmann::json& toms::cWalkView3D::f_Walk3DStage() const {
     // the floor as a prop: its walls cast the sun's shadows (a "ground" casts none)
     const float l_fWallH = f_Walk3DWallHeight();
     nlohmann::json l_jFloor = {{toms::field::g_pszWalls, l_vWalls}, {toms::field::g_pszLook, l_strLook}, {toms::field::g_pszWallHeight, l_fWallH},
-                               {toms::field::g_pszGroundRepeat, m_oS3.m_fGroundRepeat}, {toms::field::g_pszStairShade, m_oS3.m_fStairShade}};
+                               {toms::field::g_pszGroundRepeat, l_jRow.value(toms::field::g_pszGroundRepeat, m_oS3.m_fGroundRepeat)}, {toms::field::g_pszStairShade, m_oS3.m_fStairShade}};
     if (m_oSt.m_bSmoothWalls) l_jFloor[toms::field::g_pszWallStyle] = toms::wall_style::g_pszSmooth;   // (docs/gameplay/38 §2)
     else if (m_oS3.m_bInstancedWalls) l_jFloor[toms::field::g_pszInstancedWalls] = true;   // (docs/gameplay/24 §8.2)
     nlohmann::json l_jScenery = nlohmann::json::array();   // its pools and steps go into the floor, its small things and the sea beside it

@@ -1,6 +1,8 @@
 // battle_system.cpp -- game_combat.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
 
+#include "actor_cast.h"
+
 #include "Audio.h"
 #include "arena_state.h"
 #include "attack_moment.h"
@@ -86,6 +88,9 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_vEvents.clear();
     m_oBlows.f_Clear();
     m_oBossShow.f_Start();
+    m_oMemory.f_Start(std::any_of(m_oCs.m_vFoes.begin(), m_oCs.m_vFoes.end(), [](const sCombatState::sFoe& l_oF) { return l_oF.m_oEnemy.m_bEcho; }));
+    m_bEchoLit = false;
+    m_oFriend.f_Start(m_oCast.f_Friend());
     m_oCs.m_iPhaseOwner = -1;
     m_oBView.m_iBlowInMs = m_oBView.m_iBlowMostMs = 0;
     m_oBView.m_fArrowBurst = 0.0f;

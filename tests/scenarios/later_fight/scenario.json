@@ -1,0 +1,47 @@
+{
+  "_comment": "A fight with a remembered monster on N01: a Mossling with the Ghost Maiden's numbers at the climb's level (docs/gameplay/49 §6.2, §6.4).",
+  "scene": "climb",
+  "player": {
+    "atk": 480,
+    "def": 131,
+    "maxhp": 276,
+    "hp": 276,
+    "lv": 28,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 7
+    }
+  },
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ],
+    "floor": "N01",
+    "at": [
+      3,
+      14
+    ]
+  },
+  "test": {
+    "frames": 150,
+    "keys": "left@20"
+  },
+  "expect": {
+    "scene": "battle",
+    "foeHp": 339,
+    "tower": {
+      "climb": true,
+      "monsterLevel": 28
+    }
+  },
+  "eventsDone": [
+    "ev_n1_festival",
+    "ev_n1_n05"
+  ]
+}

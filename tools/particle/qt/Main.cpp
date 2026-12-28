@@ -237,7 +237,7 @@ int f_RunSelfTest(cParticleMainWindow& l_oW, const QString& l_oFile, const QStri
     l_pInsp->f_SimulationCombo()->setCurrentIndex(2);
     f_ProcessEvents();
     l_bOk &= f_Check(l_pDoc->f_Emitter()->m_eSimulation == toms::fx::sEmitter::eSimulation::Gpu &&
-                    l_pDoc->f_ToJson().contains(QStringLiteral("\"simulation\": \"gpu\"")),
+                    l_pDoc->f_ToJson().contains(QStringLiteral("\"simulation\":\"gpu\"")),
                 "Simulation: GPU (stored in the file)");
     l_pInsp->f_ShapeCombo()->setCurrentIndex(int(toms::fx::sShape::Box));
     f_ProcessEvents();

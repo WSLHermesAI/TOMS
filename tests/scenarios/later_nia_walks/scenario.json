@@ -1,0 +1,55 @@
+{
+  "_comment": "Nia climbs along on N16: she walks behind Leo, who is 22 here (docs/gameplay/49 §6.4, Q318).",
+  "scene": "climb",
+  "player": {
+    "atk": 1200,
+    "def": 300,
+    "maxhp": 620,
+    "hp": 620,
+    "lv": 40,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 11
+    }
+  },
+  "climb": {
+    "chapter": "n_04",
+    "cleared": [
+      "ch_07",
+      "n_01",
+      "n_02",
+      "n_03",
+      "n_04"
+    ],
+    "floor": "N16"
+  },
+  "eventsDone": [
+    "ev_n2_arrive",
+    "ev_n2_n10",
+    "ev_n3_arrive",
+    "ev_n3_n15",
+    "ev_n4_arrive",
+    "ev_n4_n20",
+    "ev_n5_arrive",
+    "ev_n5_n24",
+    "ev_n5_n25"
+  ],
+  "test": {
+    "frames": 400,
+    "keys": "right@60,right@90,up@120"
+  },
+  "expect": {
+    "scene": "stage",
+    "stage": "N16",
+    "walk3d": true
+  },
+  "flags": [
+    "n3.nia_climbs"
+  ],
+  "actors3d": true
+}

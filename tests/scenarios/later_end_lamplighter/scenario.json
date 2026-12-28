@@ -1,0 +1,19 @@
+{
+  "_comment": "His hand slips away at the last door, and Leo takes his place: The Lamplighter (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [],
+  "dialogue": {
+    "id": "n5_door"
+  },
+  "test": {
+    "frames": 960,
+    "keys": "enter@10,enter@30,enter@60,enter@830,down@860,enter@880,enter@910"
+  },
+  "expect": {
+    "scene": "ending",
+    "ending": "e_l_lamplighter",
+    "notFlags": [
+      "n5.held"
+    ]
+  }
+}

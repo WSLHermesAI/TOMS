@@ -1,6 +1,9 @@
 // battle_system_rig.cpp -- game_combat_rig.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
 
+#include "actor_cast.h"
+#include "localization.h"
+
 #include "Audio.h"
 #include "actor3d.h"
 #include "attack_moment.h"
@@ -55,7 +58,8 @@ void toms::cBattleSystem::f_PlayerLook(const std::string& l_strState) {
 
 // The hero's 3D figure for the weapon he wears. Its files still on their way: nobody stands there until they are read
 void toms::cBattleSystem::f_LoadBattleRig() {
-    const std::string& l_strWeapon = m_oGear.f_Equipped().m_strWeaponId;
+    const toms::sActorDef* l_pDef = f_CastDefOf(-1);   // (his weapon's figure, in this story)
+    const std::string l_strWeapon = m_oGear.f_Equipped().m_strWeaponId + (l_pDef ? "|" + l_pDef->m_strName : std::string());   // name-ok
     if (m_oBView.m_strBattleRigWeapon == l_strWeapon && !f_ActorChanged(-1)) return;
     // (its files just came or went: between two clips, never in one)
     const bool l_bIdle = m_oBView.m_strBattleRigState.empty() || m_oBView.m_strBattleRigState == toms::state::g_pszIdle || m_oBView.m_strBattleRigState == toms::state::g_pszCharge;
@@ -89,6 +93,8 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
         return;
     }
     f_LoadBattleRig();
+    m_oFriend.f_Step(l_iDtMs);
+    if (m_oFriend.f_CallNow(!f_CellIntroOn())) f_ShowBanner(m_oLocale.f_Tr(m_oFriend.f_Word()), toms::banner::g_pszLine, 1400);
     if (!f_BattleRigReady()) { m_oCs.m_bEndClipDone = m_oCs.m_bWinPending && !m_bFixedTimes; return; }   // no figure: nothing to wait for
     if (m_oBView.m_strBattleRigState == toms::state::g_pszWin || m_oBView.m_strBattleRigState == toms::state::g_pszLose) {   // the end clip: it stays on its last pose
         m_oBView.m_upHero->f_Update((float)l_iDtMs);
@@ -129,6 +135,7 @@ void toms::cBattleSystem::f_DrawBattleRig() {
     const bool l_bFocus = f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;   // the first danger's moment: only the monster
     if (f_SceneOn()) {
         if (!l_bFocus && !m_oBView.m_strBattleRigState.empty()) f_DrawActor(-1);
+        if (!l_bFocus && !m_oBView.m_strBattleRigState.empty() && f_CloseupFoe() < 0) m_oFriend.f_Draw(m_oCast, m_pRen, {f_Battle3DMark(-1), f_Battle3DMark(0), f_Battle3DHeight(-1), m_oCs.m_bWinPending && !m_oCs.m_bLosePending});
         for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size() && l_nI < m_oCs.m_vFoes.size(); l_nI++)
             if (!m_oBView.m_vFoeRigs[l_nI].m_strState.empty()) f_DrawActor((int)l_nI);
         if (!l_bFocus) f_DrawGauntletWaiting();   // a boss's sequence: the monsters still to come, further on

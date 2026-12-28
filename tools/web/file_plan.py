@@ -29,6 +29,7 @@ The parts ("needs" in web_files.json; the game asks for them, src/core/game/core
   gear/<id>     an item (items.json): its entry, the 3D hero who holds it (actors3d.json)
   scene/<id>    a story scene (cinematics/<id>.json, docs/gameplay/48): its people in 3D and what they carry, its music
                 and sounds, the monsters it fights
+  story/<id>    a story of tower_run.json with its own figure of the hero (actors3d.json "heroOfStory") or somebody who climbs along
   town          the 3D town: town.json (its models, sky, the looks its ground wears), its people who are 3D (town_people.json)
 Each part is followed through what its files name: a string that is a key of resources.json or a file under media;
 an .anim's / .particle's "atlases"; an .animset's files; an .atlas's pages; a .glb's or .gltf's images.
@@ -273,6 +274,13 @@ class Plan:
             p.setdefault('gear/' + weapon, set()).update(self.actor_files(actors, [row.get('battle'), row.get('walk')]))
         for monster, actor in (cast.get('monsters') or {}).items():
             p.setdefault('foe/' + monster, set()).update(self.actor_files(actors, [actor]))
+        tower = self.data_json('tower_run.json')   # a story's own figure of him, and who climbs along (docs/gameplay/49)
+        for story in tower.get('stories') or []:
+            worn = [a for row in ((cast.get('heroOfStory') or {}).get(story.get('id')) or {}).values() for a in (row.get('battle'), row.get('walk'))]
+            along = [((tower.get('friends') or {}).get(c.get('friend')) or {}).get('actor') for c in story.get('chapters') or [] if isinstance(c, dict)]
+            got = self.actor_files(actors, worn + along)
+            if got:
+                p['story/' + story['id']] = got
         root = os.path.join(self.data, 'cinematics')   # the story's scenes (docs/gameplay/48)
         for dp, _, fns in os.walk(root):
             for fn in (f for f in fns if f.endswith('.json')):

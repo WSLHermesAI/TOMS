@@ -1,0 +1,69 @@
+{
+  "_comment": "Ten Years Later, chapter 4 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "sand",
+  "nodes": {
+    "sand": {
+      "text": {
+        "zh_TW": "門後面是沙漠。沙子從天花板上一直流下來，像一個很大的沙漏。\n每一粒沙都很輕，可是已經流了一百年。",
+        "en": "Behind the door there is a desert. Sand runs down from the ceiling, as in a great hourglass.\nEvery grain is light. But it has been running for a hundred years."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「小心腳下。」",
+            "en": "\"Watch your step.\""
+          },
+          "next": "nia",
+          "requires": {
+            "type": "runFlagSet",
+            "flag": "n3.nia_climbs"
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "（一個人往前走）",
+            "en": "(Go on alone)"
+          },
+          "next": "alone",
+          "requires": {
+            "not": {
+              "type": "runFlagSet",
+              "flag": "n3.nia_climbs"
+            }
+          }
+        }
+      ]
+    },
+    "nia": {
+      "text": {
+        "zh_TW": "妮雅把鞋子裡的沙倒出來，倒了很久。\n「這裡好無聊喔。」她說，「在這裡等的人，一定等到連等什麼都忘記了。」",
+        "en": "Nia empties the sand out of her shoes. It takes a long time.\n\"It's so boring here,\" she says. \"If you waited in this place, you'd forget what you were waiting for.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「有一個人等過。」",
+            "en": "\"Somebody did wait here.\""
+          },
+          "next": null
+        }
+      ]
+    },
+    "alone": {
+      "text": {
+        "zh_TW": "風裡有一個很老的聲音，在數日子。\n「三萬六千四百九十八……三萬六千四百九十九……」",
+        "en": "In the wind a very old voice is counting days.\n\"Thirty-six thousand four hundred and ninety-eight... thirty-six thousand four hundred and ninety-nine...\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「沃卡司。」",
+            "en": "\"Vorkath.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

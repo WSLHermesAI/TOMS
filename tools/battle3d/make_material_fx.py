@@ -3,7 +3,7 @@ mat_jelly, mat_flesh, mat_stone, mat_metal, mat_bone, mat_ghost, mat_crystal, ma
 boss_land: a boss lands; phase_*: round a boss in its second phase (section 7). Only these are written, as make_place_fx.py does. Run again after changing one."""
 import json
 
-from make_place_fx import OUT, emitter, life
+from make_place_fx import OUT, emitter, f_save, life
 
 OUTWARD = life((0, 1, 1, 1, 1), (0.6, 1, 1, 1, 1), (1, 1, 1, 1, 0))
 
@@ -47,6 +47,7 @@ def phases():
         'phase_thorns': rising([0.5, 0.95, 0.25, 1], [0.25, 0.7, 0.15, 1], 'spark', size=(12, 22), blend='normal'),
         'phase_magic': rising([0.75, 0.45, 1, 1], [0.4, 0.7, 1, 1], 'star', size=(10, 22)),
         'phase_rocks': rising([0.6, 0.52, 0.45, 1], [0.4, 0.36, 0.34, 1], 'square', size=(8, 18), blend='normal', gravity=60, speed=(120, 260)),
+        'echo_stars': rising([0.55, 0.8, 1, 1], [0.85, 0.95, 1, 1], 'star', rate=12, size=(7, 16), speed=(30, 100)),   # a remembered monster (docs/gameplay/49 §6.4)
         'phase_gold': rising([1, 0.85, 0.3, 1], [1, 0.7, 0.15, 1], 'dot', size=(8, 15), gravity=220, speed=(260, 420)),
     }
 
@@ -63,8 +64,7 @@ def main():
     made.update({name: {'name': name, 'duration': 6, 'loop': True, 'emitters': e} for name, e in phases().items()})
     names = list(made)
     data['effects'] = [made.pop(e['name'], e) for e in data['effects']] + [made[n] for n in names if n in made]
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
+    f_save(OUT, data)
     print('battle.particle:', ', '.join(names))
 
 

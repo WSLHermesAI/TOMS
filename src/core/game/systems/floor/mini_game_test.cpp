@@ -53,6 +53,9 @@ int main() {
         const sMiniGameDef* l_pShrine = l_oT.f_Find("crystal_shrine");
         CHECK(l_pChest && l_pChest->m_strCurrency == "gold" && l_pChest->m_iPerHit > 0, "chest_lockpick: gold");
         CHECK(l_pShrine && l_pShrine->m_strCurrency == "crystals" && l_pShrine->m_iPerHit > 0, "crystal_shrine: crystals");
+        const sMiniGameDef* l_pDoor = l_oT.f_Find("n5_door");
+        CHECK(l_pDoor && l_pDoor->m_jWonDo.is_array() && l_pDoor->m_jLostDo.is_array() && l_pDoor->m_iLimit == 0 && l_pDoor->m_iPerHit == 0, "the last door: the story goes on either way, any number of tries, no pay");
+        CHECK(l_pChest && l_pChest->m_jWonDo.is_null(), "the others: no story after");
         CHECK(l_pShrine && l_pShrine->m_jText.contains("zh_TW") && !l_pShrine->m_jText.contains("en"), "crystal_shrine: zh_TW text only");
     }
     if (g_iFail) { std::printf("mini_game_test: %d failure(s)\n", g_iFail); return 1; }

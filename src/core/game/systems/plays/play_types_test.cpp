@@ -40,6 +40,11 @@ int main() {
         for (glm::vec2 l_v2P : l_vV) l_vTurned.push_back({300.0f - l_v2P.y, 40.0f + l_v2P.x});
         CHECK(f_MatchGesture(l_vTurned, "v"), "a V on its side too");
         CHECK(!f_MatchGesture(f_Polyline({{0, 0}, {1, 0}}, {0, 0}, 200), "v"), "a straight line is no V");
+        std::vector<glm::vec2> l_vLong;   // a long stroke is drawn in a few pieces, end to end (each is an element of the UI)
+        for (int l_iK = 0; l_iK < 1000; l_iK++) l_vLong.push_back({(float)l_iK, 0.0f});
+        const std::vector<glm::vec2> l_vThin = toms::f_ThinStroke(l_vLong);
+        CHECK(l_vThin.size() == toms::g_nStrokePieces + 1 && l_vThin.front() == l_vLong.front() && l_vThin.back() == l_vLong.back(), "at most 24 pieces");
+        CHECK(toms::f_ThinStroke({{0, 0}, {5, 5}}).size() == 2, "a short one as it is");
         for (int l_iTurn = 0; l_iTurn < 8; l_iTurn++) {   // the Nike-like tick the prompt shows, in each of its eight turns, drawn either way
             const float l_fA = (float)l_iTurn * 45.0f * 3.14159265f / 180.0f;
             std::vector<glm::vec2> l_vTurnedTick;
@@ -175,6 +180,10 @@ int main() {
         CHECK(f_WeaponLevelFromExp(l_oW, 999999) == 10, "stops at the top");
         CHECK(f_WeaponExpForLevel(l_oW, 1) == 0 && f_WeaponExpForLevel(l_oW, 3) == 15 && f_WeaponExpForLevel(l_oW, 10) == 2555, "the whole EXP to a level");
         for (int l_iLv = 1; l_iLv <= 10; l_iLv++) CHECK(f_WeaponLevelFromExp(l_oW, f_WeaponExpForLevel(l_oW, l_iLv)) == l_iLv, "a level's EXP reaches that level");
+        const sWeaponPlay l_oLater = f_WeaponPlayFromJson("x", nlohmann::json::parse(R"({ "levelExp": { "first": 5, "scale": 2, "more": [1200, 1500] },
+          "levels": [ { "lv": 1, "points": 3 }, { "lv": 12, "points": 5 } ] })"));   // the last levels say their own need (docs/gameplay/49 §6.3)
+        CHECK(f_ExpToNextLevel(l_oLater, 9) == 1280 && f_ExpToNextLevel(l_oLater, 10) == 1200 && f_ExpToNextLevel(l_oLater, 11) == 1500 && f_ExpToNextLevel(l_oLater, 12) == 0, "more: the last levels' own needs");
+        CHECK(f_WeaponLevelFromExp(l_oLater, 2555 + 1199) == 10 && f_WeaponLevelFromExp(l_oLater, 2555 + 1200) == 11, "level 11 at its own need");
         const sWeaponPlay l_oMany = f_WeaponPlayFromJson("y", nlohmann::json::parse(R"({ "levels": [ { "lv": 1, "points": 7 } ] })"));
         CHECK(f_WeaponLevelEntry(l_oMany, 1).m_iPoints == 7, "the file decides how many points: no limit in code");
         cTouchPlay l_oSeven;

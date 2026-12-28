@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n1_festival",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "第十年的星光祭",
+    "en": "The Tenth Festival"
+  },
+  "desc": {
+    "zh_TW": "星星熄了，妮雅跑進了塔裡。",
+    "en": "The Star went out, and Nia ran into the tower."
+  },
+  "text": {
+    "zh_TW": "星光祭的晚上。",
+    "en": "The night of the festival."
+  },
+  "trigger": {
+    "on": "floorEntered",
+    "floor": "N01"
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_festival"
+    }
+  ]
+}

@@ -140,13 +140,17 @@ void toms::cScreensUi::f_MiniGame(toms::sUiMiniGame& l_oM) const {
         l_oM.m_bRunning = m_oMiniGame.m_iPhase == 1;
         l_oM.m_bDone = m_oMiniGame.m_iPhase == 2;
         const std::string l_strUnit = l_oL.f_Tr(l_pDef->m_strCurrency == "crystals" ? toms::MINIGAME_TEXT::g_pszCrystals : toms::MINIGAME_TEXT::g_pszGold);
+        const bool l_bStory = !l_pDef->m_jWonDo.is_null();   // the story goes on by it: nothing is earned
+        const bool l_bWon = m_oStory.f_MiniGameWon();
         l_oM.m_strPrompt = l_oM.m_bRunning ? l_oL.f_Tr(toms::BATTLE_TEXT::g_pszComboPromptRun)
+                             : l_bStory ? l_oL.f_Tr(toms::MINIGAME_TEXT::g_pszHoldRule)
                              : f_TrParam(f_TrParam(f_TrParam(l_oL.f_Tr(toms::MINIGAME_TEXT::g_pszRule), toms::field::g_pszN, std::to_string(l_pDef->m_iPerHit)), toms::field::g_pszUnit, l_strUnit),
                                        "bonus", std::to_string(l_pDef->m_iBonusAll));
         l_oM.m_strButtonLabel = l_oL.f_Tr(l_oM.m_bDone ? toms::MINIGAME_TEXT::g_pszClose : l_oM.m_bRunning ? toms::BATTLE_TEXT::g_pszComboTap : toms::MINIGAME_TEXT::g_pszStart);
         l_oM.m_strCloseLabel = l_oL.f_Tr(toms::MINIGAME_TEXT::g_pszClose);
         if (l_oM.m_bDone)
-            l_oM.m_strResult = m_oMiniGame.m_iReward > 0
+            l_oM.m_strResult = l_bStory ? l_oL.f_Tr(l_bWon ? toms::MINIGAME_TEXT::g_pszHeld : toms::MINIGAME_TEXT::g_pszSlipped)
+                : m_oMiniGame.m_iReward > 0
                 ? f_TrParam(f_TrParam(l_oL.f_Tr(toms::MINIGAME_TEXT::g_pszResult), toms::field::g_pszN, std::to_string(m_oMiniGame.m_iReward)), toms::field::g_pszUnit, l_strUnit)
                 : l_oL.f_Tr(toms::MINIGAME_TEXT::g_pszResultNone);
         if (l_oM.m_bRunning) {

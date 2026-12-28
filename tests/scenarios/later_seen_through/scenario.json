@@ -1,0 +1,49 @@
+{
+  "_comment": "A remembered monster knows a move used again and again: the fourth attack in a row is seen through (docs/gameplay/49 §6.4).",
+  "scene": "climb",
+  "battle3d": true,
+  "player": {
+    "atk": 300,
+    "def": 131,
+    "maxhp": 9999,
+    "hp": 9999,
+    "lv": 28,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 7
+    }
+  },
+  "eventsDone": [
+    "ev_n1_festival",
+    "ev_n1_n05"
+  ],
+  "battle": {
+    "command": "attack"
+  },
+  "climb": {
+    "chapter": "n_01",
+    "cleared": [
+      "ch_07"
+    ],
+    "floor": "N01",
+    "at": [
+      3,
+      14
+    ]
+  },
+  "test": {
+    "frames": 1100,
+    "keys": "left@20"
+  },
+  "expect": {
+    "scene": "battle",
+    "battleEvents": {
+      "seen": 1
+    }
+  }
+}

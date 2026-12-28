@@ -84,6 +84,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
     auto l_fnWall = [&](int l_iX, int l_iZ) {
         return l_iZ >= 0 && l_iZ < l_iH && l_iX >= 0 && l_iX < (int)l_vWalls[(size_t)l_iZ].size() && l_vWalls[(size_t)l_iZ][(size_t)l_iX] == '#';
     };
+    const bool l_bShore = l_bSmoothWalls && l_oRelief.m_bOn && l_oRelief.m_fShoreDrop > 0.0f;   // no walls: the sea instead (floor_shore.h)
     sPart l_oGround, l_oSide, l_oTop, l_oStair;
     // the stairs' risers and pit walls: with the walls' faces when merged; their own merged part when the walls are
     // instances (else every instance would carry them)
@@ -146,7 +147,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
                 for (int l_iS = -1; l_iS <= 1; l_iS += 2) {
                     const glm::vec3 l_v3Out = l_v3Side * (float)l_iS;
                     const glm::vec3 l_v3N = l_v3Mid + l_v3Out;
-                    if (l_fnCell((int)std::floor(l_v3N.x), (int)std::floor(l_v3N.z)) == '#') continue;
+                    if (l_fnCell((int)std::floor(l_v3N.x), (int)std::floor(l_v3N.z)) == '#' && !l_bShore) continue;
                     const float l_fV = 0.5f * (float)l_iS;
                     glm::vec3 l_arrP[4] = {l_fnP(l_fU0, l_fV, 0.0f), l_fnP(l_fU1, l_fV, 0.0f), l_fnP(l_fU1, l_fV, l_fTop), l_fnP(l_fU0, l_fV, l_fTop)};
                     glm::vec2 l_arrUv[4] = {{l_fU0, 0.0f}, {l_fU1, 0.0f}, {l_fU1, -l_fTop}, {l_fU0, -l_fTop}};
@@ -155,7 +156,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
         }
         if (l_bUp) {   // its back, where the cell behind is open
             const glm::vec3 l_v3B = l_v3Mid - l_v3In;
-            if (l_fnCell((int)std::floor(l_v3B.x), (int)std::floor(l_v3B.z)) != '#') {
+            if (l_bShore || l_fnCell((int)std::floor(l_v3B.x), (int)std::floor(l_v3B.z)) != '#') {
                 glm::vec3 l_arrP[4] = {l_fnP(1.0f, -0.5f, 0.0f), l_fnP(1.0f, 0.5f, 0.0f), l_fnP(1.0f, 0.5f, l_fWh), l_fnP(1.0f, -0.5f, l_fWh)};
                 glm::vec2 l_arrUv[4] = {{-0.5f, 0.0f}, {0.5f, 0.0f}, {0.5f, -l_fWh}, {-0.5f, -l_fWh}};
                 l_pStairSide->f_Quad(l_arrP, -l_v3In, l_v3Side, l_arrUv);
@@ -186,7 +187,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
         glm::vec2 l_arrTuv[4] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
         l_oTop.f_Quad(l_arrT, {0, 1, 0}, {1, 0, 0}, l_arrTuv);
     }
-    if (l_bSmoothWalls) f_AddSmoothWalls(l_vWalls, l_fWh, l_oSide, l_oTop);
+    if (l_bSmoothWalls && !l_bShore) f_AddSmoothWalls(l_vWalls, l_fWh, l_oSide, l_oTop);
     for (int l_iZ = 0; l_iZ < l_iH && !l_bInstancedWalls && !l_bSmoothWalls; l_iZ++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++) {
             if (!l_fnWall(l_iX, l_iZ)) continue;

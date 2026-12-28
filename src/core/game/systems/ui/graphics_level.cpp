@@ -29,11 +29,7 @@ std::string toms::cGraphicsLevel::f_Name(int l_iLevel) const {
     return l_iLevel >= 0 && l_iLevel < f_RowCount() ? m_oLocale.f_Tr(l_arrKeys[l_iLevel]) : std::string();
 }
 
-std::string toms::cGraphicsLevel::f_Label(int l_iLevel, bool l_bWithHere) const {
-    return l_iLevel == toms::gfx::g_iLevelAuto ? f_Name(l_iLevel) : m_oFileGate.f_DownloadLabel(f_Name(l_iLevel), f_Download(l_iLevel), l_bWithHere);
-}
-
-std::string toms::cGraphicsLevel::f_RowText(int l_iLevel) const { return (l_iLevel == f_Current() ? "[x] " : "[ ] ") + f_Label(l_iLevel); }
+std::string toms::cGraphicsLevel::f_RowText(int l_iLevel) const { return (l_iLevel == f_Current() ? "[x] " : "[ ] ") + f_Name(l_iLevel); }
 
 std::string toms::cGraphicsLevel::f_Section() const {
     return m_oLocale.f_Tr(f_Current() == toms::gfx::g_iLevelCustom ? toms::SETTINGS_TEXT::g_pszLevelCustom : toms::SETTINGS_TEXT::g_pszLevelSection);

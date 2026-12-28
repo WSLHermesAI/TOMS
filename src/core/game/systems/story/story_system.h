@@ -172,10 +172,12 @@ public:
     // fight won, the monster off the map, they wait (f_FireLinkedEvents) and run with no condition once the battle is
     // left and nothing is open over the floor (f_FireMonsterDied, every frame), so their sound and dialog come after it.
     void f_FireMonsterDied();
+    void f_FireFloorEntered(const std::string& l_strFloor);   // the "floorEntered" events of this floor: a talk as he arrives
     void f_NoticeEventTitle(const std::string& l_strEventId);
     std::string f_TrialHowTo(const std::string& l_strWeapon) const;
     std::string f_TrialWeaponsAbout() const;
     void f_TriggerEnding(const std::string& l_strEndingId);
+    void f_MarkEndedChapters();   // the chapters finished by an ending seen count as cleared (docs/gameplay/49 §6.1)
     void f_StartMission(const std::string& l_strId);
     void f_StartFloorMissions(const std::string& l_strFloor);   // quests with "startOnFloor" this floor (not taken yet)
     bool f_QuestTarget(const std::string& l_strEnemyId) const;  // a taken "defeat" quest not done yet names this monster
@@ -210,6 +212,7 @@ public:
     void f_OpenMiniGame(const std::string& l_strId);
     void f_MiniGameTap();
     void f_CloseMiniGame();
+    bool f_MiniGameWon() const;   // its result is shown, and every point was hit
     void f_FinishMiniGame();
     void f_TryWeapon(const std::string& l_strWeaponId);
     void f_ChooseWeapon();

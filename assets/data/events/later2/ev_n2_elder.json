@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n2_elder",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "椅子上的長老",
+    "en": "The Elder in His Chair"
+  },
+  "desc": {
+    "zh_TW": "去年冬天，你親手幫他蓋上了毯子。",
+    "en": "Last winter you laid the blanket over him yourself."
+  },
+  "text": {
+    "zh_TW": "去年冬天，你親手幫他蓋上了毯子。",
+    "en": "Last winter you laid the blanket over him yourself."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n2_elder"
+    }
+  ]
+}

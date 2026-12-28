@@ -1,0 +1,233 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01, the opening: the tenth Festival of the Star; Nia asks about the goodbye; the Star goes out. The dark ending and a dead Bran change a page.",
+  "npcId": "nia",
+  "start": "fest",
+  "nodes": {
+    "fest": {
+      "text": {
+        "zh_TW": "第十年的星光祭。廣場上掛滿了燈籠，長老那張空椅子上，放著一盞小小的燈。\n「里歐！致詞！致詞！」",
+        "en": "The tenth Festival of the Star. Lanterns hang over the square, and on the elder's empty chair stands one small light.\n\"Leo! Speech! Speech!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（躲到栗子攤後面）",
+            "en": "(Hide behind the chestnut stall)"
+          },
+          "next": "hide"
+        }
+      ]
+    },
+    "hide": {
+      "text": {
+        "zh_TW": "栗子攤後面已經蹲著一個人：九歲的妮雅，抱著一大包烤栗子。\n妮雅：「大家都說你會躲在這裡。所以我先來占位子了。」",
+        "en": "Somebody is already crouching behind the stall: Nia, nine years old, with a big bag of roast chestnuts.\nNia: \"Everyone said you'd hide here. So I saved you a place.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「我沒有躲。我在……檢查攤位。」",
+            "en": "\"I'm not hiding. I'm... inspecting the stall.\""
+          },
+          "next": "feared",
+          "requires": {
+            "type": "runFlagSet",
+            "flag": "c7.took_power"
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "「我沒有躲。我在……檢查攤位。」",
+            "en": "\"I'm not hiding. I'm... inspecting the stall.\""
+          },
+          "next": "mira",
+          "requires": {
+            "all": [
+              {
+                "not": {
+                  "type": "runFlagSet",
+                  "flag": "c7.took_power"
+                }
+              },
+              {
+                "type": "runFlagSet",
+                "flag": "c5.bran_killed"
+              }
+            ]
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "「我沒有躲。我在……檢查攤位。」",
+            "en": "\"I'm not hiding. I'm... inspecting the stall.\""
+          },
+          "next": "bran",
+          "requires": {
+            "all": [
+              {
+                "not": {
+                  "type": "runFlagSet",
+                  "flag": "c7.took_power"
+                }
+              },
+              {
+                "not": {
+                  "type": "runFlagSet",
+                  "flag": "c5.bran_killed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": {
+            "zh_TW": "「分我一顆栗子。」",
+            "en": "\"Give me a chestnut.\""
+          },
+          "next": "nut"
+        }
+      ]
+    },
+    "nut": {
+      "text": {
+        "zh_TW": "妮雅挑了很久，給你最小的那一顆。\n妮雅：「大的要留給朋友。」",
+        "en": "Nia looks for a long time, and gives you the smallest one.\nNia: \"The big ones are for my friend.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「哪個朋友？」",
+            "en": "\"Which friend?\""
+          },
+          "next": "star"
+        }
+      ]
+    },
+    "feared": {
+      "text": {
+        "zh_TW": "一位老人經過，聽見你的聲音，退了半步，什麼也沒說就走了。\n妮雅瞪著他的背影：「你那一年當過壞人，可是你後來回來了啊。他們都忘了後面那一句。」",
+        "en": "An old man walks by, hears your voice, takes half a step back and leaves without a word.\nNia glares after him. \"You were the bad one for a year. But then you came back. They always forget the second part.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……謝謝。」",
+            "en": "\"...Thank you.\""
+          },
+          "next": "star"
+        }
+      ]
+    },
+    "bran": {
+      "text": {
+        "zh_TW": "廣場另一頭，布蘭正一盞一盞點亮路燈，每一盞都親手點，誰幫忙都不肯。\n妮雅：「布蘭叔叔說，燈要有人點，才會有人找得到路。」",
+        "en": "Across the square Bran lights the street lamps, one after another, each by his own hand. He lets nobody help.\nNia: \"Uncle Bran says somebody has to light a lamp, or nobody finds the way.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「他說得對。」",
+            "en": "\"He's right.\""
+          },
+          "next": "star"
+        }
+      ]
+    },
+    "mira": {
+      "text": {
+        "zh_TW": "廣場另一頭，米菈老師正在找你們兩個，手上拿著那支湯匙。\n妮雅縮了縮脖子：「老師說，躲起來的人要多寫一篇作文。大人也要。」",
+        "en": "Across the square Mira, the teacher, is looking for you both. She is holding the spoon.\nNia ducks. \"She says whoever hides has to write one more essay. Grown-ups too.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……再躲低一點。」",
+            "en": "\"...Get down lower.\""
+          },
+          "next": "star"
+        }
+      ]
+    },
+    "star": {
+      "text": {
+        "zh_TW": "妮雅抬頭看著安穩之星，看了很久。\n妮雅：「里歐，你點亮星星的那天晚上，有沒有跟他說再見？」",
+        "en": "Nia looks up at the Star of Peace for a long while.\nNia: \"Leo, the night you lit the Star. Did you say goodbye to him?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「跟誰？」",
+            "en": "\"To whom?\""
+          },
+          "next": "him"
+        }
+      ]
+    },
+    "him": {
+      "text": {
+        "zh_TW": "「就是他呀。星星裡面的那個男生。」\n她攤開手心，掌心微微地發著光。「他說他等了很久。他今天的聲音好小。」",
+        "en": "\"Him. The boy inside the Star.\"\nShe opens her hands. Her palms are glowing, very faintly. \"He says he's been waiting a long time. His voice is so small today.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「妮雅，星星裡面沒有——」",
+            "en": "\"Nia, there's nobody in the--\""
+          },
+          "next": "out"
+        }
+      ]
+    },
+    "out": {
+      "text": {
+        "zh_TW": "廣場忽然安靜下來。\n天上的星星閃了一下，熄了。\n倒了十年的塔，在黑暗裡又站了起來，比從前還要高。",
+        "en": "The square falls silent.\nThe Star flickers once, and goes out.\nIn the dark the tower that fell ten years ago stands up again, taller than it ever was."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「妮雅，待在我旁邊！」",
+            "en": "\"Nia, stay close to me!\""
+          },
+          "next": "gone"
+        }
+      ]
+    },
+    "gone": {
+      "text": {
+        "zh_TW": "沒有人回答。\n栗子撒了一地，小小的腳印穿過栗子，一路跑向塔。",
+        "en": "Nobody answers.\nChestnuts lie all over the ground, and through them small footprints run straight to the tower."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（從牆上取下武器）",
+            "en": "(Take the weapon down from the wall)"
+          },
+          "next": "go"
+        }
+      ]
+    },
+    "go": {
+      "text": {
+        "zh_TW": "你把十年沒碰的武器從牆上取下來。它比記憶裡輕。\n也許，是你長大了。",
+        "en": "You take down the weapon you have not touched in ten years. It is lighter than you remember.\nOr maybe you have grown."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「等我，妮雅。」",
+            "en": "\"Wait for me, Nia.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n1.festival"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01: Pip, when all four are out.",
+  "npcId": "pip_later",
+  "start": "done",
+  "nodes": {
+    "done": {
+      "text": {
+        "zh_TW": "四位客人圍著櫃檯喝熱湯。皮普正在一枚一枚地數銅板，退給他們。\n皮普：「不要看我。很痛的。」",
+        "en": "The four guests sit around the desk with hot soup. Pip counts out their coppers, one by one, and gives them back.\nPip: \"Don't look at me. This hurts.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你是個好人，皮普。」",
+            "en": "\"You're a good man, Pip.\""
+          },
+          "next": "good"
+        }
+      ]
+    },
+    "good": {
+      "text": {
+        "zh_TW": "皮普：「……這句話不准說出去。會影響生意。」",
+        "en": "Pip: \"...Tell nobody. It's bad for business.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（微笑）",
+            "en": "(Smile)"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

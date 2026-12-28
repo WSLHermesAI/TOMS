@@ -1,0 +1,44 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01: the first tourist.",
+  "npcId": "duchess",
+  "start": "hi",
+  "nodes": {
+    "hi": {
+      "text": {
+        "zh_TW": "一位夫人正在欣賞牆上的爪痕，她的帽子少了半邊。\n「這怪物做得真逼真，還會流口水。五顆星！」",
+        "en": "A lady is admiring the claw marks on the wall. Half of her hat is missing.\n\"Such realistic monsters, they even drool. Five stars!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「夫人，那不是布景。」",
+            "en": "\"Madam, that was not scenery.\""
+          },
+          "next": "oh"
+        }
+      ]
+    },
+    "oh": {
+      "text": {
+        "zh_TW": "她拿下帽子，看了很久。\n「……那麼，可以退票嗎？」",
+        "en": "She takes off her hat and looks at it for a long time.\n\"...In that case, may I have a refund?\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「出口在下面。請找皮普。」",
+            "en": "\"The way out is below. Ask Pip.\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "addVar",
+              "var": "n1_tourists",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

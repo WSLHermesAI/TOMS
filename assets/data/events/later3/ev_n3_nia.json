@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n3_nia",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "誰來接他？",
+    "en": "Who Is Here for Him?"
+  },
+  "desc": {
+    "zh_TW": "她坐在樓梯上，手裡牽著星光。",
+    "en": "She sits on the stairs, holding hands with starlight."
+  },
+  "text": {
+    "zh_TW": "她坐在樓梯上，手裡牽著星光。",
+    "en": "She sits on the stairs, holding hands with starlight."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n3_nia"
+    }
+  ]
+}

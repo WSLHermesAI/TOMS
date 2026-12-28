@@ -12,9 +12,12 @@ the others in the file stay as they are. Run: python tools/make_magic_fx.py
 """
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'media', 'fx', 'battle.particle')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'particle'))
+from particle_file import f_save  # noqa: E402
 
 FADE = [{'t': 0, 'v': [1, 1, 1, 1]}, {'t': 1, 'v': [1, 1, 1, 0], 'ease': 'quadraticIn'}]
 FADE_LATE = [{'t': 0.5, 'v': [1, 1, 1, 1]}, {'t': 1, 'v': [1, 1, 1, 0]}]
@@ -220,8 +223,7 @@ def main():
     made = all_effects()
     names = {e['name'] for e in made}
     data['effects'] = [e for e in data['effects'] if e['name'] not in names] + made
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
+    f_save(OUT, data)
     print(f'{os.path.relpath(OUT, ROOT)}: {len(made)} magic effects made')
 
 

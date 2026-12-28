@@ -1,0 +1,52 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "smell",
+  "nodes": {
+    "smell": {
+      "text": {
+        "zh_TW": "你先聞到的是燉肉的味道。\n然後你看見了：水井、鐘、老橡樹。沒有一片葉子燒焦。",
+        "en": "The smell of stew reaches you first.\nThen you see it: the well, the bell, the old oak. Not one leaf is burned."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（這裡是……）",
+            "en": "(This is...)"
+          },
+          "next": "eve"
+        }
+      ]
+    },
+    "eve": {
+      "text": {
+        "zh_TW": "這裡是你的村子。十年前，大火的前一天傍晚。\n每一扇窗戶都亮著燈。每一扇窗戶裡，都有人在笑。",
+        "en": "It is your village, on the evening before the fire, ten years ago.\nThere is a light in every window, and somebody laughing behind every one."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「妮雅？」",
+            "en": "\"Nia?\""
+          },
+          "next": "step"
+        }
+      ]
+    },
+    "step": {
+      "text": {
+        "zh_TW": "泥土上有一排小小的腳印。旁邊還有另一排，淺得像是沒有重量。\n兩排腳印都沒有停下來。",
+        "en": "A line of small footprints crosses the mud. Beside it runs a second one, so faint that whoever made it weighed nothing.\nNeither of them stopped here."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（跟上去）",
+            "en": "(Follow them)"
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

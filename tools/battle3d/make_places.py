@@ -31,7 +31,8 @@ GROUND_M, REPEAT_M = 60.0, 3.0
 FAR_R, FAR_DEG, FAR_TALL = 26.0, 170.0, 30.0      # the arc: metres away, how far round, how tall
 GLOW = 3.6                                        # the painting's own light: x the stage's exposure (0.25-0.3) it looks as painted
 
-# look: whose textures; view: the painting's number; horizon: how far down the painting the eye's height is; wet: the ground's roughness
+# look: whose textures; view: the painting's number; horizon: how far down the painting the eye's height is; wet: the ground's roughness;
+# deck: the ground is only so big (x from, to, z from, to), not 60 x 60 m
 PLACES = {
     'village': {'look': 'cave', 'tint': (1.0, 0.80, 0.62), 'view': 1, 'horizon': 0.80, 'wet': 0.9},
     'forest': {'look': 'forest', 'view': 2, 'horizon': 0.80, 'wet': 0.85},
@@ -42,6 +43,8 @@ PLACES = {
     'lava': {'look': 'lava', 'view': 2, 'horizon': 0.72, 'wet': 0.7},
     'sand': {'look': 'sand', 'view': 1, 'horizon': 0.72, 'wet': 0.95},
     'ice': {'look': 'ice', 'view': 1, 'horizon': 0.76, 'wet': 0.2},
+    'ocean': {'look': 'ocean', 'view': 1, 'horizon': 0.70, 'wet': 0.9},
+    'sky': {'look': 'sky', 'view': 1, 'horizon': 0.64, 'wet': 0.35, 'deck': (-7.2, 7.2, -21.6, 10.8)},
 }
 
 
@@ -221,7 +224,16 @@ FLAT = {   # colour (linear), metal, roughness, its own light
     'violet': ((0.10, 0.03, 0.22), 0, 0.12, (0.26, 0.06, 0.80)), 'cyan': ((0.03, 0.14, 0.22), 0, 0.10, (0.05, 0.42, 0.66)), 'pale': ((0.30, 0.27, 0.34), 0, 0.5, None),
     'obsidian': ((0.012, 0.010, 0.020), 0, 0.12, None), 'purple_fire': ((0, 0, 0), 0, 1, (3.6, 0.7, 7.5)), 'ice': ((0.35, 0.62, 0.80), 0, 0.08, (0.02, 0.10, 0.16)),
     'snow': ((0.75, 0.80, 0.88), 0, 0.9, None), 'lava': ((0.1, 0.01, 0), 0, 0.9, (5.5, 0.75, 0.04)), 'gold': ((0.75, 0.48, 0.14), 1, 0.3, None),
+    'palm': ((0.12, 0.40, 0.06), 0, 0.7, None), 'trunk': ((0.40, 0.25, 0.13), 0, 0.85, None), 'boat_red': ((0.62, 0.07, 0.05), 0, 0.6, None), 'coral': ((0.75, 0.10, 0.07), 0, 0.6, None), 'coral_b': ((0.42, 0.12, 0.60), 0, 0.6, None),
+    'foam': ((0.85, 0.95, 0.95), 0, 0.8, (0.35, 0.42, 0.42)), 'marble': ((0.78, 0.75, 0.70), 0, 0.35, None), 'cloud': ((0.85, 0.88, 0.93), 0, 1.0, (0.55, 0.62, 0.75)),
+    'grass': ((0.10, 0.30, 0.04), 0, 0.85, None), 'blossom': ((0.85, 0.32, 0.45), 0, 0.8, None), 'glow_gold': ((0.6, 0.4, 0.1), 0, 0.6, (5.0, 3.0, 0.8)), 'banner': ((0.05, 0.16, 0.50), 0, 0.85, None),
     'bone': ((0.52, 0.47, 0.36), 0, 0.6, None), 'cap': ((0.03, 0.16, 0.18), 0, 0.5, (0.08, 1.5, 1.5)),
+}
+
+
+SCENERY = ROOT / 'assets' / 'media' / 'stage3d' / 'scenery'
+SEEN = {   # two pictures of the floors' seas (tools/stage3d/make_scenery.py): file, colour (linear), roughness, its own light
+    'water': ('liquid', (0.02, 0.42, 0.50), 0.12, (0.0, 0.25, 0.30)), 'clouds': ('cloud', (0.95, 0.97, 1.0), 1.0, (0.9, 1.0, 1.15)),
 }
 
 
@@ -442,6 +454,133 @@ def ice():
     return {'ice_shards': shards, 'pine': pine, 'rocks': rocks}
 
 
+def flat_patch(mesh, edge, y, far):
+    """A flat strip from the line `edge` (x, z points, left to right) back to z = far"""
+    for (xa, za), (xb, zb) in zip(edge, edge[1:]):
+        q = [(xa, y, za), (xb, y, zb), (xb, y, far), (xa, y, far)]
+        mesh.quad(q, [(p[0] / mesh.uvm, p[2] / mesh.uvm) for p in q])
+
+
+def shore(x):   # the waterline: across behind the last fighter, coming forward on both sides
+    return -17.0 + 0.045 * min(abs(x), 16) ** 1.9 + 0.5 * math.sin(x * 0.55) + 0.25 * math.sin(x * 1.3 + 1)
+
+
+def palm(h, lean, seed):
+    p, rnd = thing(trunk=1, palm=1, wood_dark=1), np.random.default_rng(seed)
+    x, y, n = 0.0, 0.0, 9
+    for k in range(n):   # the trunk: rings, each a little further over
+        a = lean * k / n
+        p['trunk'].lathe([(0.20 - 0.010 * k, 0), (0.165 - 0.010 * k, h / n + 0.03)], (x, y, 0), (0, 0, -a), 9)
+        x, y = x + h / n * math.sin(math.radians(a)), y + h / n * math.cos(math.radians(a))
+    for k in range(9):   # the leaves: a rib of short pieces bending down, leaflets on both sides
+        t, tilt = 40 * k + 12 * rnd.random(), 18 + 16 * rnd.random()
+        at, m = np.array([x, y, 0.0]), None
+        for i in range(7):
+            m = turned((tilt + 13 * i, t, 0))   # (y up turned over toward its way)
+            step, side, w = m @ np.array([0, 0.0, 0.42]), m @ np.array([1.0, 0, 0]), 0.46 * math.sin(math.pi * (i + 0.8) / 8.2)
+            down = np.array([0, -0.30 * w, 0])
+            for s in (-1, 1):
+                q = [at, at + step, at + step * 1.25 + side * s * w + down, at + step * 0.35 + side * s * w + down]
+                p['palm'].quad(q if s < 0 else q[::-1])
+                p['palm'].quad((q if s < 0 else q[::-1])[::-1])
+            at = at + step
+    for a in (0.4, 2.5, 4.4):
+        p['wood_dark'].rock((0.15, 0.16, 0.15), (x + 0.2 * math.sin(a), y - 0.16, 0.2 * math.cos(a)), seed + int(a * 9), 8, 6)
+    return p
+
+
+def ocean():
+    sea, reef, boat, corals, rocks, chest = thing(water=4.0, foam=1), thing(wall=2.4, top=2.0), thing(boat_red=1, trunk=1, marble=1), thing(coral=1, coral_b=1, top=1), thing(top=1.8), thing(trunk=1, gold=1, wood_dark=1)
+    line = [(x, shore(x)) for x in np.linspace(-34, 34, 69)]
+    flat_patch(sea['water'], line, 0.03, -40)
+    for (xa, za), (xb, zb) in zip(line, line[1:]):   # the foam on the waterline, and a wave behind it
+        for back, w in ((0.0, 0.28 + 0.12 * math.sin(xa * 1.7)), (1.7 + 0.4 * math.sin(xa * 0.6), 0.12)):
+            sea['foam'].quad([(xa, 0.045, za + 0.1 - back), (xb, 0.045, zb + 0.1 - back), (xb, 0.045, zb - w - back), (xa, 0.045, za - w - back)])
+    reef['wall'].rock((1.5, 3.2, 1.2), (0, 1.3, 0), 201, 11, 8)
+    reef['wall'].rock((1.0, 1.9, 0.9), (1.3, 0.7, 0.3), 202, 10, 7)
+    reef['top'].rock((0.8, 0.8, 0.8), (-1.2, 0.3, 0.6), 203)
+    for i in range(12):   # an old rowing boat, pulled up on the sand
+        a, b = -1 + i / 6, -1 + (i + 1) / 6
+        wa, wb = 0.62 * (1 - abs(a) ** 2.6), 0.62 * (1 - abs(b) ** 2.6)
+        for s in (-1, 1):
+            up = [(1.7 * a, 0.62 + 0.18 * a * a, s * wa), (1.7 * b, 0.62 + 0.18 * b * b, s * wb), (1.6 * b, 0.05, s * wb * 0.5), (1.6 * a, 0.05, s * wa * 0.5)]
+            mid = [tuple(0.55 * p + 0.45 * q for p, q in zip(up[k], up[3 - k])) for k in (0, 1)]
+            for part, q in (('boat_red', [up[0], up[1], mid[1], mid[0]]), ('marble', [mid[0], mid[1], up[2], up[3]])):   # a red rim on a white hull
+                boat[part].quad(q)
+                boat[part].quad(q[::-1])
+        for q in ([(1.6 * a, 0.10, -wa * 0.5), (1.6 * a, 0.10, wa * 0.5), (1.6 * b, 0.10, wb * 0.5), (1.6 * b, 0.10, -wb * 0.5)],):
+            boat['trunk'].quad(q)
+    for x in (-0.6, 0.5):
+        boat['trunk'].box((0.26, 0.05, 1.0), (x, 0.46, 0))
+    boat['marble'].box((0.05, 0.05, 2.3), (0.1, 0.70, 0.2), (12, 62, 0))
+    for part, x, z, s in (('coral', 0, 0, 1.0), ('coral_b', 0.75, 0.3, 0.7), ('coral', -0.65, 0.35, 0.55)):
+        corals[part].lathe([(0.11 * s, 0), (0.08 * s, 0.5 * s)], (x, 0, z), sides=8)
+        for a, l, h in ((0, 24, 0.75), (70, 36, 0.60), (140, 20, 0.85), (205, 38, 0.58), (280, 28, 0.70)):
+            corals[part].lathe([(0.065 * s, 0), (0.045 * s, h * 0.7 * s), (0.055 * s, h * s), (1e-7, h * s + 0.05 * s)], (x, 0.38 * s, z), (l, a, 0), 7)
+    corals['top'].rock((0.9, 0.22, 0.7), (0, 0.02, 0.1), 210)
+    for k, (x, z, s) in enumerate(((0, 0, 0.8), (1.0, 0.3, 0.5), (-0.8, 0.4, 0.36))):
+        rocks['top'].rock((s, s * 0.6, s * 0.85), (x, s * 0.25, z), 220 + k)
+    chest['trunk'].box((1.0, 0.5, 0.62), (0, -0.05, 0), (4, 0, 7))   # half in the sand
+    chest['trunk'].lathe([(0.31, -0.5), (0.31, 0.5)], (-0.02, 0.44, 0), (0, 0, 97), 12)
+    for x in (-0.34, 0.34):
+        chest['gold'].box((0.09, 0.54, 0.66), (x, -0.06, 0), (4, 0, 7))
+    chest['gold'].box((0.16, 0.18, 0.06), (-0.03, 0.32, 0.33), (4, 0, 7))
+    return {'sea': sea, 'palm_a': palm(4.6, 26, 1), 'palm_b': palm(3.6, -30, 2), 'reef': reef, 'boat': boat, 'corals': corals, 'rocks': rocks, 'old_chest': chest}
+
+
+def sky():
+    clouds, edge, puff, isle, arch, lamp, flag, vase = (thing(clouds=16.0), thing(marble=2, gold=1, wall=2.4), thing(cloud=1), thing(wall=2.4, grass=1, blossom=1, trunk=1, marble=1),
+                                                        thing(marble=2, gold=1), thing(gold=1, glow_gold=1, marble=1), thing(gold=1, banner=1), thing(marble=1, gold=1, grass=1, blossom=1))
+    q = [(-60, -3.2, 40), (60, -3.2, 40), (60, -3.2, -60), (-60, -3.2, -60)]
+    clouds['clouds'].quad(q, [(p[0] / 16, p[2] / 16) for p in q])
+    x0, x1, z0, z1 = PLACES['sky']['deck']
+    for x in (x0, x1):   # the terrace's sides: a marble curb with a gold line, the cliff under it
+        s = 1 if x > 0 else -1
+        edge['marble'].box((0.5, 0.26, z1 - z0), (x, 0, (z0 + z1) / 2))
+        edge['gold'].box((0.12, 0.05, z1 - z0), (x, 0.26, (z0 + z1) / 2))
+        w = [(x + s * 0.2, 0, z1), (x + s * 0.2, 0, z0), (x - s * 0.9, -4, z0), (x - s * 0.9, -4, z1)]
+        edge['wall'].quad(w if s < 0 else w[::-1])
+    edge['marble'].box((x1 - x0 + 0.5, 0.26, 0.5), (0, 0, z0))
+    edge['gold'].box((x1 - x0 + 0.5, 0.05, 0.12), (0, 0.26, z0))
+    for k, (x, y, z, r) in enumerate(((0, 0, 0, 1.5), (1.5, -0.2, 0.2, 1.05), (-1.45, -0.25, 0.1, 1.15), (0.6, 0.55, -0.3, 1.1), (-0.6, 0.45, 0.5, 0.95), (2.4, -0.45, 0.0, 0.65), (-2.4, -0.5, 0.2, 0.7))):
+        puff['cloud'].lathe([(max(1e-7, math.sin(math.pi * i / 9)) * r, -math.cos(math.pi * i / 9) * r * 0.72) for i in range(10)], (x, y, z), sides=16)
+    isle['wall'].lathe([(1e-7, -3.0), (0.5, -2.2), (1.3, -1.2), (2.1, -0.35), (2.3, 0.0), (2.1, 0.05)], sides=14, bend=lambda t, y: 1 + 0.14 * math.sin(3 * t + y) + 0.08 * math.sin(7 * t))
+    isle['grass'].lathe([(2.25, -0.05), (2.0, 0.18), (1.0, 0.32), (1e-7, 0.36)], sides=14, bend=lambda t, y: 1 + 0.14 * math.sin(3 * t) + 0.08 * math.sin(7 * t))
+    isle['trunk'].lathe([(0.22, 0.2), (0.14, 1.7)], (-0.7, 0, 0), (0, 0, 4), 8)
+    for k, (x, y, z, r) in enumerate(((-0.8, 2.3, 0, 1.0), (-0.1, 2.0, 0.3, 0.7), (-1.5, 1.95, 0.2, 0.72), (-0.7, 2.9, -0.1, 0.65))):
+        isle['blossom'].rock((r, r * 0.8, r), (x, y, z), 230 + k, 10, 7)
+    for x in (0.7, 1.4):
+        isle['marble'].lathe([(0.14, 0.2), (0.11, 1.5 - 0.5 * (x > 1)), (0.16, 1.55 - 0.5 * (x > 1)), (1e-7, 1.55 - 0.5 * (x > 1))], (x, 0, 0.3), sides=10)
+    for s in (-1, 1):   # the gate at the terrace's far end
+        for part, mesh in pillar('marble', 0.42, 5.4, sides=16).items():
+            b = len(arch[part].pos)
+            arch[part].pos += [(p[0] + s * 2.7, p[1], p[2]) for p in mesh.pos]
+            arch[part].nor += mesh.nor
+            arch[part].uv += mesh.uv
+            arch[part].idx += [b + i for i in mesh.idx]
+        arch['gold'].lathe([(0.52, 0), (0.52, 0.16)], (s * 2.7, 4.55, 0), sides=16)
+    arch['marble'].box((7.4, 0.6, 1.2), (0, 5.4, 0))
+    arch['gold'].box((7.5, 0.12, 1.3), (0, 6.0, 0))
+    arch['marble'].quad([(-3.7, 6.12, 0.5), (3.7, 6.12, 0.5), (0, 7.5, 0.5)])
+    arch['gold'].gem(0.32, 1.1, (0, 7.4, 0.2), (0, 0, 0), 8)
+    lamp['marble'].box((0.6, 0.3, 0.6))
+    lamp['gold'].lathe([(0.16, 0.3), (0.06, 0.45), (0.05, 2.1), (0.22, 2.2), (0.26, 2.3), (0.1, 2.3)], sides=10)
+    lamp['glow_gold'].lathe([(1e-7, 2.28), (0.2, 2.42), (0.24, 2.6), (0.14, 2.8), (1e-7, 2.88)], sides=12)
+    flag['gold'].lathe([(0.12, 0), (0.05, 0.1), (0.04, 3.8), (1e-7, 4.0)], sides=8)
+    flag['gold'].box((1.0, 0.06, 0.06), (0.45, 3.6, 0))
+    cloth = [(0.08, 3.6, 0), (0.90, 3.6, 0), (0.90, 1.8, 0.05), (0.49, 1.35, 0.06), (0.08, 1.8, 0.05)]
+    flag['banner'].quad(cloth)
+    flag['banner'].quad(cloth[::-1])
+    flag['gold'].gem(0.17, 0.4, (0.49, 2.55, 0.05), (0, 0, 0), 4)
+    vase['marble'].lathe([(0.26, 0), (0.18, 0.12), (0.34, 0.45), (0.38, 0.7), (0.24, 0.88), (0.32, 0.98), (0.26, 0.98), (1e-7, 0.9)], sides=14)
+    vase['gold'].lathe([(0.375, 0.64), (0.395, 0.70), (0.375, 0.76)], sides=14)
+    vase['grass'].rock((0.42, 0.28, 0.42), (0, 1.08, 0), 240, 9, 6)
+    for k in range(6):
+        vase['blossom'].rock((0.11, 0.09, 0.11), (0.3 * math.sin(k * 1.05), 1.24 + 0.06 * (k % 2), 0.3 * math.cos(k * 1.05)), 241 + k, 7, 5)
+    return {'cloud_sea': clouds, 'terrace': edge, 'cloud': puff, 'isle': isle, 'gate': arch, 'lamp': lamp, 'flag': flag, 'vase': vase,
+            'pillar': pillar('marble', 0.45, 5.0, sides=16), 'pillar_broken': pillar('marble', 0.45, 2.4, broken=True, sides=16)}
+
+
 # ---------------------------------------------------------------- the files
 
 def look_material(glb, look, part, rough, tint=None, size=512):
@@ -463,14 +602,24 @@ def flat_material(glb, name):
     return glb.material(name, **m)
 
 
+def seen_material(glb, name):
+    file, colour, rough, light = SEEN[name]
+    picture = glb.picture(Image.open(SCENERY / (file + '_c.jpg')))
+    top = max(light)
+    return glb.material(name, pbrMetallicRoughness={'baseColorTexture': {'index': picture}, 'baseColorFactor': [*colour, 1.0], 'metallicFactor': 0.0, 'roughnessFactor': rough},
+                        normalTexture={'index': glb.picture(Image.open(SCENERY / (file + '_n.jpg')), 88)}, emissiveTexture={'index': picture}, emissiveFactor=[c / top for c in light],
+                        extensions={'KHR_materials_emissive_strength': {'emissiveStrength': top}})
+
+
 def make(place):
     at, out = PLACES[place], OUT / place
     out.mkdir(parents=True, exist_ok=True)
     # the ground
     g = Glb()
-    h, n = GROUND_M / 2, GROUND_M / REPEAT_M
+    x0, x1, z0, z1 = at.get('deck', (-GROUND_M / 2, GROUND_M / 2, -GROUND_M / 2, GROUND_M / 2))
+    w, d = (x1 - x0) / REPEAT_M, (z1 - z0) / REPEAT_M
     ground = Mesh()
-    ground.quad([(-h, 0, h), (h, 0, h), (h, 0, -h), (-h, 0, -h)], [(0, n), (n, n), (n, 0), (0, 0)])
+    ground.quad([(x0, 0, z1), (x1, 0, z1), (x1, 0, z0), (x0, 0, z0)], [(0, d), (w, d), (w, 0), (0, 0)])
     g.node('ground', {look_material(g, at['look'], 'ground', at['wet'], at.get('tint')): ground})
     g.write(out / 'ground.glb')
     # the painted view
@@ -518,7 +667,7 @@ def make(place):
             if not mesh.idx:
                 continue
             if part not in made:
-                made[part] = flat_material(k, part) if part in FLAT else look_material(k, 'wood' if place == 'village' else at['look'], part, 0.8, size=384)
+                made[part] = flat_material(k, part) if part in FLAT else seen_material(k, part) if part in SEEN else look_material(k, 'wood' if place == 'village' else at['look'], part, 0.8, size=384)
             use[made[part]] = mesh
             count += len(mesh.idx) // 3
         k.node(name, use)

@@ -1,0 +1,29 @@
+{
+  "eventId": "ev_n5_end",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "最後一扇門",
+    "en": "The Last Door"
+  },
+  "desc": {
+    "zh_TW": "空洞倒下了，卻沒有放手。",
+    "en": "The Hollow has fallen. It has not let go."
+  },
+  "text": {
+    "zh_TW": "空洞倒下了，卻沒有放手。",
+    "en": "The Hollow has fallen. It has not let go."
+  },
+  "trigger": {
+    "on": "monsterDied"
+  },
+  "once": false,
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_door"
+    }
+  ]
+}

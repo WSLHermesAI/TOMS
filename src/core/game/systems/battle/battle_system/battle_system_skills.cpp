@@ -11,6 +11,7 @@
 #include "event_bus.h"
 #include "field_keys.h"
 #include "floor_rules.h"
+#include "game_content.h"
 #include "game_events.h"
 #include "game_helpers.h"
 #include "game_names.h"
@@ -27,6 +28,8 @@
 #include "special_moves.h"
 #include "text_keys.h"
 #include "touch_play.h"
+#include "owned_gear.h"
+#include "weapon_levels.h"
 #include "weapon_play.h"
 
 #include <json.hpp>
@@ -240,9 +243,11 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
         if (l_oS.m_iOwner < 0) {
             const int l_iT = m_oCs.m_iTarget;
             const float l_fStagger = l_iT < (int)m_oCs.m_vFoes.size() ? m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage : 1.0f;
-            const float l_fMoveX = l_oD.m_oPlay.m_vTurnDamage.empty() ? l_oD.m_fDamage   // the Taichi: x by the turns done
-                                                                         : toms::f_TurnDamage(l_oD.m_oPlay, m_oCs.m_oTouch.f_Result().m_iHits);
-            l_oS.m_iHitDmg = f_MetalCap(l_iT, (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fMoveX * l_oS.m_fShare * l_fStagger), false);
+            const float l_fAwake = l_oS.m_pSpell ? 1.0f : m_oData.m_oUpgrade.f_UltimateX(m_oWeaponLevels.f_Level(m_oGear.f_WeaponKey()));   // an awakened weapon (docs/gameplay/49 §6.3)
+            const float l_fMoveX = l_fAwake * (l_oD.m_oPlay.m_vTurnDamage.empty() ? l_oD.m_fDamage   // the Taichi: x by the turns done
+                                                                                  : toms::f_TurnDamage(l_oD.m_oPlay, m_oCs.m_oTouch.f_Result().m_iHits));
+            if (l_fAwake > 1.0f && l_oS.m_fShare > 0.0f && !m_oData.m_oUpgrade.m_strAwakeFx.empty()) f_PlayBattleFx(m_oData.m_oUpgrade.m_strAwakeFx, -1);
+            l_oS.m_iHitDmg = f_MetalCap(l_iT, f_MemoryHit(l_iT, (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fMoveX * l_oS.m_fShare * l_fStagger)), false);
             if (l_oS.m_pSpell && l_oS.m_fShare > 0.0f) {   // a spell (docs/gameplay/33 §4): the magic's own damage, INT's power on it, by the share drawn
                 std::uniform_real_distribution<float> l_oU(0.0f, 1.0f);
                 l_oS.m_iSpellRaw = m_oTuning.m_oMagic.f_HeroRaw(*l_oS.m_pSpell, l_oU(m_oPlayRng), m_oProgress.f_MagicPower());

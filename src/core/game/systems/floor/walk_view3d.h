@@ -5,6 +5,7 @@
 #pragma once
 
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
+#include "walk_friend.h"
 #include "walk_hero3d.h"
 
 #include <functional>
@@ -199,6 +200,7 @@ private:
     std::function<bool(const std::string&)> m_fnQuestTarget;
     void f_LoadFightersAhead();              // the 3D fighters this floor's fights will need, read while he walks
     toms::cWalkHero3D m_oHero3D;             // the hero as a 3D figure (walk_hero3d.h)
+    toms::cWalkFriend m_oFriend;             // who climbs along, behind him (walk_friend.h)
     std::string m_strFightersFor;            // f_LoadFightersAhead: the floor and the weapon it was done for
 };
 

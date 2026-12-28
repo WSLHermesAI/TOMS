@@ -11,10 +11,12 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace toms {
 class cActor3D;
+struct sTowerFriend;
 
 class cActorCast {
 public:
@@ -22,11 +24,15 @@ public:
     void f_Load(const nlohmann::json& l_jFile, std::function<std::string(const std::string&)> l_fnResolve);
     void f_SetAllowed(bool l_bAllowed) { m_bAllowed = l_bAllowed; }   // the host: normal play; a scripted run when asked
     void f_SetWait(bool l_bWait) { m_oModels.f_SetWait(l_bWait); }    // scripted runs
+    void f_SetHeroWeapon(std::function<std::string()> l_fnWeapon) { m_fnHeroWeapon = std::move(l_fnWeapon); }   // the id of the one worn
+    void f_SetStory(std::function<std::string()> l_fnStory) { m_fnStory = std::move(l_fnStory); }   // the story he is in (tower_run.json's id)
+    void f_SetFriend(std::function<const sTowerFriend*()> l_fnFriend) { m_fnFriend = std::move(l_fnFriend); }
+    const sTowerFriend* f_Friend() const { return f_On() && m_fnFriend ? m_fnFriend() : nullptr; }   // who climbs along now (null: nobody)
     bool f_On() const { return m_bAllowed; }
 
     const cActorBook& f_Book() const { return m_oBook; }
-    const sActorDef* f_Hero(const std::string& l_strWeapon, bool l_bWalk) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Hero(l_strWeapon, l_bWalk)) : nullptr; }
-    const sActorDef* f_Monster(const std::string& l_strMonster) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Monster(l_strMonster)) : nullptr; }
+    const sActorDef* f_Hero(const std::string& l_strWeapon, bool l_bWalk) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Hero(l_strWeapon, l_bWalk, m_fnStory ? m_fnStory() : std::string())) : nullptr; }
+    const sActorDef* f_Monster(const std::string& l_strMonster) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Monster(l_strMonster, m_fnHeroWeapon ? m_fnHeroWeapon() : std::string())) : nullptr; }
     bool f_Ready(const sActorDef* l_pDef) { return l_pDef && m_oModels.f_Ready(l_pDef->f_Files()); }   // (starts loading them)
     bool f_Coming(const sActorDef* l_pDef);               // its files are still being read (neither there nor failed)
     void f_RetryFailed() { m_oModels.f_RetryFailed(); }   // the web: files that were not here yet have arrived
@@ -38,6 +44,8 @@ public:
 
 private:
     cActorBook m_oBook;
+    std::function<std::string()> m_fnHeroWeapon, m_fnStory;
+    std::function<const sTowerFriend*()> m_fnFriend;
     cActorModels m_oModels;
     std::vector<std::string> m_vAhead;   // the files still to read ahead
     bool m_bAllowed = false;

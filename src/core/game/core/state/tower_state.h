@@ -17,7 +17,8 @@ struct sClimb {
     std::string m_strChapter;
     std::vector<std::string> m_vFloors;
     bool m_bChallenge = false;
-    float m_fHpX = 1.0f, m_fAtkX = 1.0f, m_fGoldX = 1.0f;
+    float m_fHpX = 1.0f, m_fAtkX = 1.0f, m_fGoldX = 1.0f, m_fDefX = 1.0f, m_fExpX = 1.0f;
+    int m_iMonsterLv = 0;                                           // a chapter with a level: its monsters' for this climb (docs/gameplay/49 §6.2)
     int m_iGold0 = 0, m_iCrystals0 = 0;                             // what the hero had at its start
     int m_iMonsters = 0, m_iBestCombo = 0, m_iPerfects = 0, m_iDamage = 0;
     long long m_llStart = 0;
@@ -38,6 +39,7 @@ struct sTowerState {
     sClimb m_oClimb;
     sTally m_oTally;
     bool m_bNoStamina = false;
+    bool m_bDeveloper = false;                    // a developer's run: a story marked "developerOpen" is open (docs/gameplay/49 Q313)
     std::mt19937 m_oDropRng{20261202u};           // monster drops (fixed seed: scripted runs repeat)
 };
 

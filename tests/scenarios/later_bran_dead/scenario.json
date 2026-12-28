@@ -1,0 +1,18 @@
+{
+  "_comment": "Chapter 3 when Bran was killed in the first story: the apprentice brings his letters (docs/gameplay/49 §5).",
+  "scene": "dialogue",
+  "flags": [
+    "c5.bran_killed"
+  ],
+  "dialogue": {
+    "id": "n3_bran"
+  },
+  "test": {
+    "frames": 50,
+    "keys": "enter@10,enter@30"
+  },
+  "expect": {
+    "scene": "dialogue",
+    "dialogueNode": "letter"
+  }
+}

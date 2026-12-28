@@ -55,7 +55,7 @@ void cGame::f_TapTile(int l_iTx, int l_iTy) {
 std::vector<toms::cSubscription> cGame::f_AnswerFloor() {
     std::vector<toms::cSubscription> l_vS;
     l_vS.push_back(m_oBus.f_Listen<toms::sFightAsked>([this](const toms::sFightAsked& l_oE) { m_oBattleSys.f_StartCombat(l_oE.m_oEnemy, l_oE.m_vParty); }));
-    l_vS.push_back(m_oBus.f_Listen<toms::sGauntletAsked>([this](const toms::sGauntletAsked& l_oE) { m_oBattleSys.f_StartGauntlet(l_oE.m_oBoss, l_oE.m_vGuards); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sGauntletAsked>([this](const toms::sGauntletAsked& l_oE) { m_oBattleSys.f_StartGauntlet(l_oE.m_oBoss, l_oE.m_vGuards, l_oE.m_bRounds); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sPacksAsked>([this](const toms::sPacksAsked& l_oE) { m_oBattleSys.f_StartPacks(l_oE.m_vLeads, l_oE.m_vParties); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sGauntletEndAsked>([this](const toms::sGauntletEndAsked&) { m_oBattleSys.f_EndGauntlet(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sLinkedEventsAsked>([this](const toms::sLinkedEventsAsked& l_oE) { if (l_oE.m_pEntity) m_oStory.f_FireLinkedEvents(*l_oE.m_pEntity); }));

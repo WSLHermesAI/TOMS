@@ -5,7 +5,8 @@
     "points (1-5) on a track, a marker sweeping it (sweepMs; turnBack; maxSweeps), a tap within hitWindow of a point hits",
     "it. Each hit earns perHit of the currency (gold or crystals), every point hit bonusAll more; two misses in a row end",
     "it with nothing. limit: plays a run (0: no limit). title / text: per language; a language missing falls back (en,",
-    "then any), so crystal_shrine, written in Traditional Chinese only, shows Chinese in every language (the owner's test)."
+    "then any), so crystal_shrine, written in Traditional Chinese only, shows Chinese in every language (the owner's test).",
+    "wonDo, lostDo: story actions once it is closed, every point hit or not: a game the story goes on by; it earns nothing (docs/gameplay/49 §5, the last door)."
   ],
   "chest_lockpick": {
     "title": {
@@ -42,5 +43,40 @@
     "maxSweeps": 2,
     "hitWindow": 0.08,
     "limit": 3
+  },
+  "n5_door": {
+    "title": {
+      "zh_TW": "最後一扇門",
+      "en": "The Last Door"
+    },
+    "text": {
+      "zh_TW": "空洞正把他往黑暗裡拖。你抓住了他的手。\n光點經過每一個記號時，用力拉他一把。村子裡的人，都在喊他的名字。",
+      "en": "The Hollow is dragging him back into the dark. You have hold of his hand.\nPull as the light passes each mark. Everybody in the village is calling his name."
+    },
+    "currency": "gold",
+    "perHit": 0,
+    "bonusAll": 0,
+    "points": 5,
+    "sweepMs": 2400,
+    "turnBack": true,
+    "maxSweeps": 4,
+    "hitWindow": 0.09,
+    "limit": 0,
+    "wonDo": [
+      {
+        "type": "setFlag",
+        "flag": "n5.held"
+      },
+      {
+        "type": "startDialogue",
+        "dialogue": "n5_held"
+      }
+    ],
+    "lostDo": [
+      {
+        "type": "startDialogue",
+        "dialogue": "n5_slip"
+      }
+    ]
   }
 }

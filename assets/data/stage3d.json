@@ -48,12 +48,20 @@
     "heights": { "player": 1.45, "monster": 1.35, "npc": 1.45, "item": 0.8, "door": 1.0, "event": 1.0, "other": 1.0 }
   },
   "scenery": {
-    "_comment": "what makes the floors differ (docs/gameplay/44_FLOOR_SCENERY.md): only the picture, no rule reads it. Everything is chosen by a hash of the floor's id and the tile. on; model: the kit of small things, boxes and figures (tools/stage3d/make_scenery.py); liquidColor, liquidNormal: a liquid's pictures (beside stage3d/looks). Metres: poolDepth (how deep he wades), waterDrop (the water under the floor), raise (raised tiles), nookRaise, seaDrop, seaWidth. nookCount (a floor's most), nookSpacing (tiles apart). boxOpenMs: an item's box opening (0: items as sprites, no boxes). boxPeek: a closed box shows what is in it when he stands by it. monsterMoods: each common monster its own size, shade, hops and signs. liquids: color, shore (at its edge), glow (its own light), flow (repeats a second), repeat (metres), roughness (0 mirror .. 1 dull). looks, by look: liquid + pools (share of the open tiles), sea (a liquid round the floor), raised (share), patches + patchShare (coloured tiles), wallTall (extra heights, metres) + wallShare, palettes (a floor takes one: the ground's and the walls' colour times these), things / wallThings / waterThings / seaThings (a piece: how often) + thingShare / wallThingShare / waterThingShare / seaCount, nooks (the figures it may have). nooks: a figure's lines (text keys, in turn), sound, move (hop, spin, wiggle, squash, hide), scale. boxColors: the bands of an item's box by its id, else the start of its id, else other.",
+    "_comment": "what makes the floors differ (docs/gameplay/44_FLOOR_SCENERY.md): only the picture, no rule reads it. Everything is chosen by a hash of the floor's id and the tile. on; model: the kit of small things, boxes and figures (tools/stage3d/make_scenery.py); liquidColor, liquidNormal: a liquid's pictures (beside stage3d/looks). Metres: poolDepth (how deep he wades), waterDrop (the water under the floor), raise (raised tiles), nookRaise, seaDrop, seaWidth. nookCount (a floor's most), nookSpacing (tiles apart). boxOpenMs: an item's box opening (0: items as sprites, no boxes). boxPeek: a closed box shows what is in it when he stands by it. monsterMoods: each common monster its own size, shade, hops and signs. liquids: color, shore (at its edge), glow (its own light), flow (repeats a second), repeat (metres), roughness (0 mirror .. 1 dull), liquidColor and liquidNormal when it has pictures of its own. looks, by look: liquid + pools (share of the open tiles), sea (a liquid round the floor), raised (share), patches + patchShare (coloured tiles), wallTall (extra heights, metres) + wallShare, palettes (a floor takes one: the ground's and the walls' colour times these), things / wallThings / waterThings / seaThings (a piece: how often) + thingShare / wallThingShare / waterThingShare / seaCount, nooks (the figures it may have). In a maze (smooth walls): mazeThings (true: things and wallThings there too), shoreDrop (metres: no walls, the ground ends in a cliff so deep down to the sea), shoreThings + shoreThingShare (what stands in the sea by the ground), farThings + farThingShare (big ones, well away from it), openThings + openThingShare (small ones on the open ground, at a tile's corner). A look's row may have its own groundRepeat. nooks: a figure's lines (text keys, in turn), sound, move (hop, spin, wiggle, squash, hide), scale. boxColors: the bands of an item's box by its id, else the start of its id, else other.",
     "on": true,
     "model": "stage3d/scenery/things.glb", "liquidColor": "scenery/liquid_c.jpg", "liquidNormal": "scenery/liquid_n.jpg",
     "poolDepth": 0.2, "waterDrop": 0.07, "raise": 0.17, "nookRaise": 0.12, "seaDrop": 0.4, "seaWidth": 45,
     "nookCount": 3, "nookSpacing": 5, "boxOpenMs": 1100, "boxPeek": false, "monsterMoods": true,
     "liquids": {
+      "magma":  { "color": [0.55, 0.06, 0.00], "shore": [1.00, 0.62, 0.08], "glow": [1.5, 0.26, 0.02], "flow": [0.012, 0.007], "repeat": 3.4, "roughness": 0.6 },
+      "lagoon": { "color": [0.00, 0.24, 0.46], "shore": [0.70, 1.00, 0.92], "flow": [0.012, 0.016], "repeat": 3.2, "roughness": 0.10 },
+      "river":  { "color": [0.02, 0.27, 0.34], "shore": [0.55, 0.95, 0.80], "flow": [0.020, 0.150], "repeat": 2.4, "roughness": 0.10 },
+      "heaven": { "color": [0.86, 0.93, 1.00], "shore": [1.00, 1.00, 1.00], "glow": [0.10, 0.13, 0.18], "flow": [0.012, 0.005], "repeat": 7.0, "roughness": 1.0, "liquidColor": "scenery/cloud_c.jpg", "liquidNormal": "scenery/cloud_n.jpg" },
+      "icesea": { "color": [0.02, 0.22, 0.40], "shore": [0.88, 0.98, 1.00], "flow": [0.006, 0.004], "repeat": 3.4, "roughness": 0.08 },
+      "dunes":  { "color": [0.92, 0.66, 0.36], "shore": [1.00, 0.86, 0.58], "flow": [0.003, 0.002], "repeat": 7.0, "roughness": 1.0, "liquidColor": "scenery/dune_c.jpg", "liquidNormal": "scenery/dune_n.jpg" },
+      "mist":   { "color": [0.62, 0.66, 0.72], "shore": [0.52, 0.66, 0.64], "glow": [0.004, 0.012, 0.014], "flow": [0.014, 0.006], "repeat": 6.0, "roughness": 1.0, "liquidColor": "scenery/mist_c.jpg", "liquidNormal": "scenery/cloud_n.jpg" },
+      "stars":  { "color": [1.0, 1.0, 1.0], "shore": [0.55, 0.62, 1.00], "glow": [0.34, 0.34, 0.46], "flow": [0.002, 0.001], "repeat": 9.0, "roughness": 1.0, "liquidColor": "scenery/star_c.jpg", "liquidNormal": "scenery/star_n.jpg" },
       "water":  { "color": [0.03, 0.30, 0.52], "shore": [0.45, 0.92, 0.95], "flow": [0.030, 0.018], "repeat": 1.8, "roughness": 0.12 },
       "sea":    { "color": [0.01, 0.17, 0.42], "shore": [0.80, 1.00, 1.00], "flow": [0.010, 0.014], "repeat": 6.0, "roughness": 0.15 },
       "clouds": { "color": [0.50, 0.66, 0.92], "shore": [1.00, 1.00, 1.00], "glow": [0.10, 0.13, 0.18], "flow": [0.010, 0.004], "repeat": 7.0, "roughness": 1.0 },
@@ -162,6 +170,79 @@
         "things": { "mushroom_glow": 4, "candles": 3, "bones": 3, "crystal": 2 }, "thingShare": 0.42,
         "wallThings": { "candles": 3, "crystal": 2, "mushroom_glow": 2 }, "wallThingShare": 0.3, "seaThings": { "sea_rock": 2 }, "seaCount": 7,
         "nooks": ["shy_skeleton", "pudding", "frog_king"]
+      },
+      "volcano": {
+        "liquid": "magma", "pools": 0.0, "sea": "magma", "shoreDrop": 0.55, "raised": 0.0, "mazeThings": true,
+        "patches": [[1.0, 0.72, 0.6], [0.72, 0.68, 0.74]], "patchShare": 0.2, "palettes": [{ "ground": [1.0, 0.92, 0.88], "wall": [1.0, 0.8, 0.72] }],
+        "things": { "ember_rocks": 5, "basalt_columns": 3, "bones": 1 }, "thingShare": 0.32,
+        "shoreThings": { "basalt_columns": 4, "ember_rocks": 3 }, "shoreThingShare": 0.2,
+        "farThings": { "volcano_cone": 3, "basalt_columns": 3 }, "farThingShare": 0.75
+      },
+      "ocean": {
+        "liquid": "lagoon", "pools": 0.0, "sea": "lagoon", "shoreDrop": 0.35, "raised": 0.0, "mazeThings": true,
+        "patches": [[1.0, 0.93, 0.8], [0.93, 0.97, 1.0]], "patchShare": 0.2, "palettes": [{ "ground": [1.0, 0.98, 0.94], "wall": [1.0, 0.95, 0.88] }],
+        "things": { "shells": 5, "coral": 2, "crate": 1, "barrel": 1 }, "thingShare": 0.32,
+        "openThings": { "shells": 1 }, "openThingShare": 0.08,
+        "shoreThings": { "coral": 5, "rocks": 2, "buoy": 1 }, "shoreThingShare": 0.18,
+        "farThings": { "palm_isle": 4, "boat": 2, "whale": 1, "sea_rock": 1 }, "farThingShare": 0.6
+      },
+      "river": {
+        "liquid": "river", "pools": 0.0, "sea": "river", "shoreDrop": 0.3, "raised": 0.0, "mazeThings": true,
+        "patches": [[1.0, 0.95, 0.72], [0.82, 1.0, 0.78]], "patchShare": 0.22, "palettes": [{ "ground": [0.95, 0.84, 0.62], "wall": [1.0, 0.92, 0.82] }],
+        "things": { "grass": 5, "flowers": 5, "mushroom": 1, "river_stones": 2 }, "thingShare": 0.5,
+        "openThings": { "grass": 6, "flowers": 3 }, "openThingShare": 0.22,
+        "shoreThings": { "reeds": 6, "river_stones": 4, "lily": 3, "driftwood": 1 }, "shoreThingShare": 0.34,
+        "farThings": { "tree_isle": 6, "boat": 1, "river_stones": 2 }, "farThingShare": 0.8
+      },
+      "cavern": {
+        "liquid": "ice", "pools": 0.0, "raised": 0.0, "mazeThings": true,
+        "patches": [[0.7, 1.0, 0.95], [0.85, 0.8, 1.0]], "patchShare": 0.25, "palettes": [{ "ground": [0.9, 1.0, 1.0], "wall": [0.85, 0.95, 1.0] }],
+        "things": { "stalagmite": 4, "mushroom_glow": 4, "crystal": 2, "rocks": 2, "bones": 1 }, "thingShare": 0.42,
+        "wallThings": { "stalagmite_big": 5, "crystal_big": 2, "mushroom_tree": 3 }, "wallThingShare": 0.34
+      },
+      "sky": {
+        "liquid": "heaven", "pools": 0.0, "sea": "heaven", "shoreDrop": 1.1, "raised": 0.0, "mazeThings": true,
+        "patches": [[1.0, 0.93, 0.76], [0.8, 0.9, 1.0]], "patchShare": 0.2, "palettes": [{ "ground": [1.0, 1.0, 1.0], "wall": [1.0, 0.98, 0.94] }],
+        "things": { "marble_pillar": 2, "star_lamp": 3, "flowers": 3 }, "thingShare": 0.26,
+        "shoreThings": { "cloud_puff": 1 }, "shoreThingShare": 0.22,
+        "farThings": { "cloud_puff": 5, "sky_isle": 3, "balloon": 1 }, "farThingShare": 0.7
+      },
+      "snow": {
+        "liquid": "icesea", "pools": 0.0, "sea": "icesea", "shoreDrop": 0.4, "raised": 0.0, "mazeThings": true,
+        "patches": [[0.84, 0.93, 1.0], [1.0, 1.0, 1.0]], "patchShare": 0.22, "palettes": [{ "ground": [1.0, 0.97, 0.95], "wall": [0.96, 0.98, 1.0] }],
+        "things": { "snow_heap": 5, "ice_shards": 2, "snow_pine": 3, "rocks": 1 }, "thingShare": 0.34,
+        "openThings": { "snow_heap": 1 }, "openThingShare": 0.06,
+        "shoreThings": { "ice_shards": 4, "ice_floe": 3, "snow_heap": 2 }, "shoreThingShare": 0.2,
+        "farThings": { "ice_berg": 4, "ice_floe": 3, "igloo": 2, "snow_pine": 1 }, "farThingShare": 0.65
+      },
+      "desert": {
+        "liquid": "dunes", "pools": 0.0, "sea": "dunes", "shoreDrop": 0.3, "raised": 0.0, "mazeThings": true,
+        "patches": [[1.0, 0.86, 0.66], [1.0, 0.96, 0.84]], "patchShare": 0.22, "palettes": [{ "ground": [0.86, 0.92, 1.0], "wall": [0.96, 0.92, 0.88] }],
+        "things": { "pots": 3, "ox_skull": 2, "broken_pillar": 2, "cactus": 3, "bones": 1 }, "thingShare": 0.32,
+        "shoreThings": { "cactus": 4, "saguaro": 3, "rocks": 2, "ox_skull": 1 }, "shoreThingShare": 0.22,
+        "farThings": { "saguaro": 4, "pyramid": 3, "palm_isle": 1, "broken_pillar": 1 }, "farThingShare": 0.6
+      },
+      "maple": {
+        "liquid": "river", "pools": 0.0, "sea": "river", "shoreDrop": 0.35, "raised": 0.0, "mazeThings": true,
+        "patches": [[1.0, 0.80, 0.55], [1.0, 0.92, 0.70]], "patchShare": 0.25, "palettes": [{ "ground": [0.80, 0.86, 0.80], "wall": [1.0, 0.92, 0.84] }],
+        "things": { "leaf_pile": 5, "maple_tree": 3, "stone_lantern": 3, "mushroom": 1 }, "thingShare": 0.42,
+        "openThings": { "leaf_pile": 3 }, "openThingShare": 0.12,
+        "shoreThings": { "river_stones": 4, "reeds": 3, "leaf_pile": 2, "stone_lantern": 1 }, "shoreThingShare": 0.26,
+        "farThings": { "maple_isle": 6, "red_gate": 2, "boat": 1 }, "farThingShare": 0.75
+      },
+      "grave": {
+        "liquid": "mist", "pools": 0.0, "sea": "mist", "shoreDrop": 0.7, "raised": 0.0, "mazeThings": true,
+        "patches": [[0.80, 0.94, 0.84], [0.88, 0.82, 1.0]], "patchShare": 0.22, "palettes": [{ "ground": [0.62, 0.58, 0.72], "wall": [0.72, 0.74, 0.86] }],
+        "things": { "tombstone": 6, "jack_pumpkin": 3, "candles": 3, "bones": 2, "dead_tree": 2 }, "thingShare": 0.42,
+        "shoreThings": { "dead_tree": 3, "rocks": 2, "candles": 1 }, "shoreThingShare": 0.16,
+        "farThings": { "crypt_isle": 4, "dead_tree": 3 }, "farThingShare": 0.55
+      },
+      "starsea": {
+        "liquid": "stars", "pools": 0.0, "sea": "stars", "shoreDrop": 1.1, "raised": 0.0, "mazeThings": true,
+        "patches": [[0.80, 0.84, 1.0], [1.0, 0.90, 1.0]], "patchShare": 0.2, "palettes": [{ "ground": [1.0, 1.0, 1.0], "wall": [0.92, 0.94, 1.0] }],
+        "things": { "star_shards": 4, "star_lamp": 3, "armillary": 2 }, "thingShare": 0.28,
+        "shoreThings": { "star_shards": 1 }, "shoreThingShare": 0.12,
+        "farThings": { "star_shards": 1, "planet_ring": 3, "moon_isle": 3, "comet": 2 }, "farThingShare": 0.5
       }
     }
   },
@@ -225,6 +306,69 @@
       "sky": { "hdr": "battle3d/moonlit_ruins/sky.jpg", "intensity": 0.6, "background": false },
       "exposure": 0.6,
       "light": { "dir": [0.4, -0.8, 0.4], "color": [0.8, 0.7, 1.0], "intensity": 3.5, "ambient": 0.45 }
+    },
+    "volcano": {
+      "fogColor": [0.030, 0.006, 0.003],
+      "groundRepeat": 3.4,
+      "sky": { "hdr": "battle3d/lava/sky.jpg", "intensity": 0.8, "background": false },
+      "exposure": 0.8,
+      "light": { "dir": [0.4, -0.8, 0.4], "color": [1.0, 0.72, 0.52], "intensity": 4.2, "ambient": 0.55 }
+    },
+    "ocean": {
+      "fogColor": [0.004, 0.055, 0.120],
+      "sky": { "hdr": "battle3d/sand/sky.jpg", "intensity": 0.9, "background": false },
+      "exposure": 0.55,
+      "light": { "dir": [0.45, -0.85, 0.3], "color": [1.0, 0.96, 0.86], "intensity": 4.8, "ambient": 0.6 }
+    },
+    "river": {
+      "fogColor": [0.006, 0.040, 0.036],
+      "sky": { "hdr": "battle3d/forest/sky.jpg", "intensity": 0.9, "background": false },
+      "exposure": 0.6,
+      "light": { "dir": [0.4, -0.85, 0.35], "color": [1.0, 0.97, 0.82], "intensity": 4.8, "ambient": 0.6 }
+    },
+    "cavern": {
+      "fogColor": [0.004, 0.010, 0.016],
+      "groundRepeat": 3.0,
+      "sky": { "hdr": "battle3d/cave/sky.jpg", "intensity": 0.7, "background": false },
+      "exposure": 0.6,
+      "light": { "dir": [0.35, -0.85, 0.4], "color": [0.72, 0.9, 1.0], "intensity": 3.6, "ambient": 0.45 }
+    },
+    "sky": {
+      "fogColor": [0.110, 0.240, 0.470],
+      "sky": { "hdr": "battle3d/ice/sky.jpg", "intensity": 1.0, "background": false },
+      "exposure": 0.55,
+      "light": { "dir": [0.45, -0.8, 0.35], "color": [1.0, 0.96, 0.88], "intensity": 4.6, "ambient": 0.65 }
+    },
+    "snow": {
+      "fogColor": [0.060, 0.120, 0.200],
+      "sky": { "hdr": "battle3d/ice/sky.jpg", "intensity": 0.9, "background": false },
+      "exposure": 0.5,
+      "light": { "dir": [0.45, -0.8, 0.35], "color": [0.92, 0.96, 1.0], "intensity": 4.2, "ambient": 0.6 }
+    },
+    "desert": {
+      "fogColor": [0.150, 0.080, 0.030],
+      "sky": { "hdr": "battle3d/sand/sky.jpg", "intensity": 0.9, "background": false },
+      "exposure": 0.55,
+      "light": { "dir": [0.5, -0.75, 0.3], "color": [1.0, 0.88, 0.66], "intensity": 5.0, "ambient": 0.55 }
+    },
+    "maple": {
+      "fogColor": [0.060, 0.024, 0.010],
+      "sky": { "hdr": "battle3d/forest/sky.jpg", "intensity": 0.8, "background": false },
+      "exposure": 0.65,
+      "light": { "dir": [0.5, -0.75, 0.35], "color": [1.0, 0.84, 0.62], "intensity": 4.8, "ambient": 0.55 }
+    },
+    "grave": {
+      "fogColor": [0.012, 0.024, 0.032],
+      "sky": { "hdr": "battle3d/moonlit_ruins/sky.jpg", "intensity": 0.8, "background": false },
+      "exposure": 0.8,
+      "light": { "dir": [0.35, -0.8, 0.45], "color": [0.68, 0.82, 1.0], "intensity": 4.0, "ambient": 0.5 }
+    },
+    "starsea": {
+      "fogColor": [0.010, 0.008, 0.036],
+      "groundRepeat": 4.6,
+      "sky": { "hdr": "battle3d/crystal/sky.jpg", "intensity": 0.9, "background": false },
+      "exposure": 0.85,
+      "light": { "dir": [0.4, -0.85, 0.35], "color": [0.86, 0.86, 1.0], "intensity": 4.4, "ambient": 0.6 }
     }
   }
 }

@@ -1,0 +1,38 @@
+{
+  "_comment": "Ten Years Later, chapter 2 (docs/gameplay/49 §5).",
+  "npcId": "pip_later",
+  "start": "rope",
+  "nodes": {
+    "rope": {
+      "text": {
+        "zh_TW": "樓下傳來皮普的喊聲：「又回來三位！其中一位跟我要工錢！我又沒有雇他！」\n繩子吊上來一個包裹。這次上面寫著：「真的免費」。",
+        "en": "Pip shouts from below: \"Three more are back! One of them wants his wages from me! I never hired him!\"\nA parcel comes up on the rope. This time it says: \"Really free\"."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "（打開）",
+            "en": "(Open it)"
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "setFlag",
+              "flag": "n2.visitors_out"
+            },
+            {
+              "type": "give",
+              "itemId": "mat_star_shard",
+              "count": 2
+            },
+            {
+              "type": "give",
+              "itemId": "potion_blue",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

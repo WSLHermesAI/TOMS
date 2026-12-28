@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 1 (docs/gameplay/49 §5): N01: the board at the way in.",
+  "npcId": "pip_later",
+  "start": "sign",
+  "nodes": {
+    "sign": {
+      "text": {
+        "zh_TW": "一塊大看板：「歡迎光臨皮普與夥伴高塔觀光！」\n「身高未滿一百二十公分的英雄，請由大人陪同。」",
+        "en": "A big board: \"Welcome to Pip & Co. Tower Tours!\"\n\"Heroes under 120 cm must be accompanied by an adult.\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "看下面的小字",
+            "en": "Read the small print"
+          },
+          "next": "small"
+        }
+      ]
+    },
+    "small": {
+      "text": {
+        "zh_TW": "「怪物皆為布景，咬傷概不負責。」\n旁邊有人用紅筆補了一行，字很抖：「布景會動！！！」",
+        "en": "\"All monsters are scenery. We are not liable for bites.\"\nSomebody has added a line in red, in a shaky hand: \"THE SCENERY MOVES!!!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……皮普。」",
+            "en": "\"...Pip.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

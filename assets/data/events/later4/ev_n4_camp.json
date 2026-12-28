@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n4_camp",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "種南瓜的老人",
+    "en": "The Man Who Grows Pumpkins"
+  },
+  "desc": {
+    "zh_TW": "沙漠中間，有一堆小小的營火。",
+    "en": "A small camp fire in the middle of the desert."
+  },
+  "text": {
+    "zh_TW": "沙漠中間，有一堆小小的營火。",
+    "en": "A small camp fire in the middle of the desert."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n4_camp"
+    }
+  ]
+}

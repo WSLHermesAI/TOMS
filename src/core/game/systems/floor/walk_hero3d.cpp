@@ -40,14 +40,14 @@ void cWalkHero3D::f_Move(const sWalkHeroFrame& l_oF, float l_fMs) {
 }
 
 bool cWalkHero3D::f_Draw(cActorCast& l_oCast, cIRenderer* l_pRen, const sWalkHeroFrame& l_oF) {
-    const sActorDef* l_pDef = l_oCast.f_Hero(l_oF.m_strWeapon, !l_oF.m_bNear);
+    const sActorDef* l_pDef = l_oF.m_strActor.empty() ? l_oCast.f_Hero(l_oF.m_strWeapon, !l_oF.m_bNear) : l_oCast.f_On() ? l_oCast.f_Book().f_Find(l_oF.m_strActor) : nullptr;
     m_bOn = l_oCast.f_Ready(l_pDef);
     if (!m_bOn) { m_upActor.reset(); return false; }
-    if (!m_upActor || m_strWeapon != l_oF.m_strWeapon) {
+    if (!m_upActor || m_strMade != l_pDef->m_strName) {
         m_upActor = l_oCast.f_Make(*l_pDef);
         m_bOn = m_upActor != nullptr;
         if (!m_bOn) return false;
-        m_strWeapon = l_oF.m_strWeapon;
+        m_strMade = l_pDef->m_strName;
         m_v3Feet = m_v3Before = l_oF.m_v3At;
     }
     const float l_fMs = m_dClockMs < 0.0 ? 0.0f : (float)std::clamp(l_oF.m_dClockMs - m_dClockMs, 0.0, 100.0);

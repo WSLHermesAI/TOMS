@@ -1,0 +1,63 @@
+{
+  "_comment": "Nia climbs along: in the fight with the Boy she sees his first special attack early, once (docs/gameplay/49 §6.4).",
+  "scene": "climb",
+  "player": {
+    "atk": 60,
+    "def": 300,
+    "maxhp": 9999,
+    "hp": 9999,
+    "lv": 40,
+    "give": [
+      "sword"
+    ],
+    "equip": [
+      "sword"
+    ],
+    "weaponLevel": {
+      "sword": 11
+    }
+  },
+  "climb": {
+    "chapter": "n_05",
+    "cleared": [
+      "ch_07",
+      "n_01",
+      "n_02",
+      "n_03",
+      "n_04"
+    ],
+    "floor": "N25",
+    "at": [
+      23,
+      14
+    ]
+  },
+  "eventsDone": [
+    "ev_n2_arrive",
+    "ev_n2_n10",
+    "ev_n3_arrive",
+    "ev_n3_n15",
+    "ev_n4_arrive",
+    "ev_n4_n20",
+    "ev_n5_arrive",
+    "ev_n5_n24",
+    "ev_n5_n25"
+  ],
+  "test": {
+    "frames": 800,
+    "keys": "right@20,right@40,right@60"
+  },
+  "expect": {
+    "scene": "battle",
+    "battleEvents": {
+      "friend": 1
+    }
+  },
+  "battle3d": true,
+  "flags": [
+    "n3.nia_climbs"
+  ],
+  "battle": {
+    "command": "attack"
+  }
+}

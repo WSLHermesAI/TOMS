@@ -2,6 +2,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "weapon_play.h"
+#include "tower_names.h"
 #include "save_system.h"   // readJsonFileSafe
 
 #include <algorithm>
@@ -79,6 +80,8 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
     if (l_jJ.contains(toms::field::g_pszLevelExp) && l_jJ[toms::field::g_pszLevelExp].is_object()) {
         l_oW.m_iLevelExpFirst = std::max(1, l_jJ[toms::field::g_pszLevelExp].value(toms::field::g_pszFirst, l_oW.m_iLevelExpFirst));
         l_oW.m_fLevelExpScale = std::max(1.0f, l_jJ[toms::field::g_pszLevelExp].value(toms::field::g_pszScale, l_oW.m_fLevelExpScale));
+        for (const auto& l_jN : l_jJ[toms::field::g_pszLevelExp].value(toms::field::g_pszMore, nlohmann::json::array()))
+            if (l_jN.is_number_integer()) l_oW.m_vLevelExpMore.push_back(std::max(1, l_jN.get<int>()));
     }
     l_oW.m_bTurnBack = l_jJ.value(toms::field::g_pszTurnBack, l_oW.m_bTurnBack);
     l_oW.m_iSweepMs = std::max(200, l_jJ.value(toms::field::g_pszSweepMs, l_oW.m_iSweepMs));
@@ -204,6 +207,8 @@ int f_WeaponMaxLevel(const sWeaponPlay& l_oW) { return l_oW.m_vLevels.empty() ? 
 
 int f_ExpToNextLevel(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
     if (l_iWeaponLevel < 1 || l_iWeaponLevel >= f_WeaponMaxLevel(l_oW)) return 0;
+    const int l_iMore = l_iWeaponLevel - (f_WeaponMaxLevel(l_oW) - (int)l_oW.m_vLevelExpMore.size());   // doubling has to stop somewhere: these say their own
+    if (l_iMore >= 0) return l_oW.m_vLevelExpMore[(size_t)l_iMore];
     return std::max(1, (int)std::lround((float)l_oW.m_iLevelExpFirst * std::pow(l_oW.m_fLevelExpScale, (float)(l_iWeaponLevel - 1))));
 }
 

@@ -107,7 +107,9 @@ int main() {
         l_oNext.f_Parse(f_ListJson(toms::f_Md5Hex(std::string("HELLO"))));
         toms::dl::cDownloads l_oD;
         l_oD.f_Start(l_oNext, f_Utf8(l_oRoot / "media2"), f_Utf8(l_oCache), std::make_unique<toms::dl::cFolderSource>(f_Utf8(l_oServer), 0, 0.0), true);
+        l_oD.f_Request({"anim/x.anim", "atlas/p.webp"});   // before the kept files are read, as the title's floor on the web
         l_oD.f_LoadCache();
+        CHECK(l_oD.f_Progress().m_iFiles == 1 && l_oD.f_Progress().m_u64Bytes == 5, "only what is not here counts as this download");
         CHECK(!l_oD.f_Has("anim/x.anim"), "a changed file is not used from the cache");
         CHECK(!fs::exists(l_oCache / "anim" / "x.anim"), "and is deleted from it");
         CHECK(l_oD.f_Has("atlas/p.webp"), "an unchanged one is");
@@ -147,13 +149,10 @@ int main() {
             CHECK(l_vNeed.size() == 1 && l_vNeed[0] == l_oT.m_pszFile, "the part needs this quality's copy");
             CHECK(l_oD.f_RelOf(l_strPng) == l_oT.m_pszFile, "the .png is the copy");
             CHECK(l_oD.f_Missing(l_vNeed).empty() == l_oT.m_bHere, "downloaded once, then here for good");
-            const auto l_oBefore = l_oD.f_SizeOf(l_oT.m_pszQuality);
-            CHECK(l_oBefore.m_u64Bytes == l_oT.m_strText.size() && l_oBefore.m_u64Here == (l_oT.m_bHere ? l_oT.m_strText.size() : 0), "its size, and what is here of it");
             l_oD.f_Request(l_oD.f_Missing(l_vNeed));
             f_Run(l_oD, 4);
             std::string l_strOut;
             CHECK(toms::f_VfsExists(l_strPng) && toms::f_VfsReadAll(l_strPng, l_strOut) && l_strOut == l_oT.m_strText, "the .png reads the copy");
-            CHECK(l_oD.f_SizeOf(l_oT.m_pszQuality).m_u64Here == l_oT.m_strText.size(), "all of it is here");
             l_oD.f_Stop();
         }
         // 7. held until the quality is chosen: nothing starts, and what was asked for in the other quality never comes

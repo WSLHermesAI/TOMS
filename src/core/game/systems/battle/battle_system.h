@@ -5,8 +5,10 @@
 #pragma once
 
 #include "battle_commands.h"   // toms::cBattleCommands: the command menu
+#include "battle_friend.h"      // toms::cBattleFriend: who climbs along
 #include "battle_materials.h"   // toms::cBattleMaterials: what a monster is made of, its voice
-#include "boss_show.h"         // toms::cBossShow: how a boss arrives, its second phase
+#include "memory_echo.h"
+#include "boss_show.h"           // toms::cBossShow: how a boss arrives, its second phase
 #include "battle_music.h"       // toms::cBattleMusic: the track for the place, the boss and how far the fight is
 #include "battle_places.h"      // toms::cBattlePlaces: where the fight takes place
 #include "battle_shots.h"
@@ -281,6 +283,9 @@ public:
     toms::sHitRoll f_RollHeroHit(int l_iFoe);
     toms::sHitRoll f_RollFoeHit(int l_iFoe, int l_iAtk);
     int f_MetalCap(int l_iFoe, int l_iDmg, bool l_bCrit);
+    int f_MemoryHit(int l_iFoe, int l_iDmg) const;   // a remembered monster that knows this move already takes less (memory_echo.h)
+    void f_NoteCommand(const toms::sCommandChoice& l_oC);
+    void f_StepEchoes();                             // their starlight, once the fight stands
     void f_PopHitRoll(const toms::sHitRoll& l_oRoll, int l_iWho);
     // The ultimate may be used now (its gauge full, the hero free to attack): its button is gray when not
     bool f_SuperUsable() const;
@@ -391,7 +396,7 @@ public:
     float f_PlayerHpPct() const;
     // A foe fell (its HP reached 0): its die clip, the log; the target moves on; the last one wins the battle.
     void f_FoeDown(int l_iFoe);
-    void f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards);
+    void f_StartGauntlet(const sEnemyInst& l_oBoss, const std::vector<sEnemyInst>& l_vGuards, bool l_bRounds = true);
     // Packs of a maze near each other (docs/gameplay/38 §4b): fought one after another in the same way, with no boss
     void f_StartPacks(const std::vector<sEnemyInst>& l_vLeads, const std::vector<std::vector<sEnemyInst>>& l_vParties);
     void f_BeginGauntlet();
@@ -535,6 +540,9 @@ private:
     toms::cBattleMusic m_oMusic;
     toms::cBattleMaterials m_oMaterials;
     toms::cBossShow m_oBossShow;
+    toms::cMemoryGuard m_oMemory;             // what the remembered monsters have seen of him
+    toms::cBattleFriend m_oFriend;          // who climbs along with the hero (docs/gameplay/49 §6.4)
+    bool m_bEchoLit = false;
     toms::cHeroApproach m_oApproach;
     toms::cBlowQueue m_oBlows;                // the hero's blows on their way
     toms::sCommandChoice m_oWaiting;          // chosen, waiting for the camera (m_bWaiting)

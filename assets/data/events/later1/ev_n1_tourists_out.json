@@ -1,0 +1,34 @@
+{
+  "eventId": "ev_n1_tourists_out",
+  "kind": "scene",
+  "categories": [
+    "side"
+  ],
+  "title": {
+    "zh_TW": "四位客人都出來了",
+    "en": "All Four Are Out"
+  },
+  "desc": {
+    "zh_TW": "皮普的「免費」謝禮。",
+    "en": "Pip's thanks, \"free\"."
+  },
+  "text": {
+    "zh_TW": "樓下有人在喊。",
+    "en": "Somebody shouts below."
+  },
+  "trigger": {
+    "on": "varChanged",
+    "var": "n1_tourists"
+  },
+  "requires": {
+    "type": "varAtLeast",
+    "var": "n1_tourists",
+    "value": 4
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n1_tourists_out"
+    }
+  ]
+}

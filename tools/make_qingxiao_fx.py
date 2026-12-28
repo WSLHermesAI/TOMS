@@ -14,7 +14,7 @@ import json
 import math
 import os
 
-from make_magic_fx import FADE, OUT, ROOT, burst, one, spray
+from make_magic_fx import FADE, OUT, ROOT, burst, f_save, one, spray
 
 WHITE, JADE, SKY, VIOLET = [0.9, 1, 0.97, 1], [0.2, 0.95, 0.7, 1], [0.35, 0.8, 1, 1], [0.6, 0.5, 1, 1]
 
@@ -116,8 +116,7 @@ def main():
     made = all_effects()
     names = {e['name'] for e in made}
     data['effects'] = [e for e in data['effects'] if e['name'] not in names] + made
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
+    f_save(OUT, data)
     print(f'{os.path.relpath(OUT, ROOT)}: {len(made)} qingxiao effects made')
 
 

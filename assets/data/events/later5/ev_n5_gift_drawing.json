@@ -1,0 +1,25 @@
+{
+  "eventId": "ev_n5_gift_drawing",
+  "kind": "scene",
+  "categories": [
+    "main"
+  ],
+  "title": {
+    "zh_TW": "給他的畫",
+    "en": "A Drawing for Him"
+  },
+  "desc": {
+    "zh_TW": "全班一起畫的。",
+    "en": "The whole class has drawn it."
+  },
+  "text": {
+    "zh_TW": "全班一起畫的。",
+    "en": "The whole class has drawn it."
+  },
+  "actions": [
+    {
+      "type": "startDialogue",
+      "dialogue": "n5_gift_drawing"
+    }
+  ]
+}

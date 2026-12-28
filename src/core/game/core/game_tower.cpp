@@ -16,6 +16,7 @@
 #include "game_names.h"    // toms::tower_state, toms::key_prefix, ... (no hard-coded name)
 #include "ui_names.h"      // toms::ui: the main screen's events
 #include "res_keys.h"      // toms::key, toms::pattern
+#include "actor_cast.h"
 #include "game_internal.h"
 #include "game_ui_system.h"
 #include "overlays.h"
@@ -25,6 +26,15 @@
 #include <fstream>
 
 using namespace toms::game_detail;
+
+// By the floor he is on; the town and the main screen are the first story's (docs/gameplay/49 Q318, §6.4)
+void cGame::f_SetUpCastStory() {
+    m_oCast.f_SetStory([this] {
+        const toms::sTowerStory* l_pSt = nullptr;
+        return !m_oOverlays.f_MainOpen() && toms::f_ChapterOfFloor(m_oData.m_oTowerRules, m_oSt.m_strId, &l_pSt) && l_pSt ? l_pSt->m_strId : std::string();
+    });
+    m_oCast.f_SetFriend([this] { return toms::f_FriendOnFloor(m_oData.m_oTowerRules, m_oSt.m_strId, [this](const std::string& l_strFlag) { return m_oRun.f_Flag(l_strFlag); }); });
+}
 
 // ---- the main screen ----
 

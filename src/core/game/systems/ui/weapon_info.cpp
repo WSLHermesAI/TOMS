@@ -99,6 +99,7 @@ void cWeaponInfo::f_Skills(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const {
                                                : f_TrParam(m_oLocale.f_Tr(BATTLE_TEXT::g_pszCmdWhyWeaponLevel), field::g_pszN, std::to_string(l_pMove->m_iWeaponLevel));
         float l_fDamage = l_pMove->m_fDamage;
         for (const auto& [l_iTurns, l_fTimes] : l_pMove->m_oPlay.m_vTurnDamage) l_fDamage = std::max(l_fDamage, l_fTimes);   // the Taichi: by the turns done
+        l_fDamage *= m_oRules.f_UltimateX(l_oF.m_iLevel);
         const char* l_pszDamage = l_pMove->m_oPlay.m_vTurnDamage.empty() ? SKILLPICK_TEXT::g_pszDamage : WEAPONINFO_TEXT::g_pszDamageMost;
         l_oSkill.m_strBody = f_TrParam(m_oLocale.f_Tr(l_pszDamage), field::g_pszN, f_Short(l_fDamage)) + "  ·  " + m_oLocale.f_Tr(WEAPONINFO_TEXT::g_pszSkillUse);
         if (!l_pMove->m_strPrompt.empty()) l_oSkill.m_strBody += "\n" + m_oLocale.f_Tr(l_pMove->m_strPrompt);

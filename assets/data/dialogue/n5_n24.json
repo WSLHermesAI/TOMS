@@ -1,0 +1,37 @@
+{
+  "_comment": "Ten Years Later, chapter 5 (docs/gameplay/49 §5).",
+  "npcId": "nia",
+  "start": "all",
+  "nodes": {
+    "all": {
+      "text": {
+        "zh_TW": "轉角傳來喘氣聲，很多人的喘氣聲。\n村子裡的人來了。他們沿著點亮的燈，爬了二十三層樓。每個人手上都拿著一樣東西。",
+        "en": "From round the corner comes the sound of panting. A great many people are panting.\nThe village is here. They have followed the lamps up twenty-three floors, and each of them is carrying something."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「你們怎麼……」",
+            "en": "\"How did you all...\""
+          },
+          "next": "gifts"
+        }
+      ]
+    },
+    "gifts": {
+      "text": {
+        "zh_TW": "「聽說樓上有個孩子十年沒吃晚飯！」有人喊。\n你忽然發現，你不知道該說什麼。去把他們的東西收下吧，每一樣都是給他的。",
+        "en": "\"We heard there's a child up there who has had no supper for ten years!\" somebody calls.\nYou find that you do not know what to say. Go and take what they have brought. Every bit of it is for him."
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「……謝謝大家。」",
+            "en": "\"...Thank you. All of you.\""
+          },
+          "next": null
+        }
+      ]
+    }
+  }
+}

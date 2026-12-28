@@ -4,6 +4,7 @@
 #pragma once
 #include "json_fwd.h"
 #include <algorithm>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -42,11 +43,26 @@ struct sTowerChapter {
     std::vector<std::string> m_vFloors;  // "list": its floors by id, instead of a chapter file's (the dungeon tower's story map; docs/gameplay/38 §5b)
     int m_iFromFloor = 0;                // "fromFloor": the dungeon tower climbed from this floor up (0: a chapter)
     int m_iCrystals = 0;                 // a challenge cleared: crystals on top of the rank's
+    // a chapter with a level (docs/gameplay/49 §6.2; monster_level.h): its monsters follow a hero above it (0: enemies.json's numbers)
+    int m_iLevel = 0;
+    std::string m_strFriend;             // who may climb along (sTowerRunRules::m_vFriends)
+    int m_iFromLevel = 0;                // the level its monsters' numbers in enemies.json were made for (0: m_iLevel)
+    float m_fDefX = 1.0f, m_fExpX = 1.0f;
+};
+// Somebody who climbs along with the hero (docs/gameplay/49 §6.4: Nia): walks behind him, and once a fight shows a special attack early
+struct sTowerFriend {
+    std::string m_strId;
+    std::string m_strActor;              // actors3d.json
+    std::string m_strFlag;               // only while the story has set this ("": always)
+    std::string m_strWord;               // a text key: what they call out in a fight
+    float m_fHeight = 0.7f;              // of the hero's
+    int m_iEarlyMs = 0;                  // the special attack they saw coming lands this much later (0: no help)
 };
 struct sTowerStory {
     std::string m_strId;                 // "orphan", "challenge"
     std::string m_strTitle;              // a text key
     bool m_bChallenge = false;           // its chapters are challenges (no story)
+    bool m_bDeveloperOpen = false;       // open at once in a developer's run (docs/gameplay/49 Q313)
     std::vector<sTowerChapter> m_vChapters;
 };
 
@@ -68,13 +84,20 @@ struct sTowerRunRules {
     // the score: each floor, monster, combo step, perfect (dodge or parry) adds; each damage point and second takes
     int m_iPerFloor = 100, m_iPerMonster = 10, m_iPerCombo = 5, m_iPerPerfect = 20;
     float m_fPerDamage = 0.1f, m_fPerSecond = 0.05f;
+    float m_fMonsterFollow = 0.7f;        // "monsterLevel" "follow": the share of the hero's extra levels a chapter's monsters get (Q314)
     std::vector<sRankRule> m_vRanks;      // best first
     std::vector<sTowerStory> m_vStories;
+    std::vector<sTowerFriend> m_vFriends;
 };
 sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ);
 
 int f_ClimbScore(const sClimbStats& l_oS, const sTowerRunRules& l_oR);
 const sRankRule* f_RankFor(int l_iScore, const sTowerRunRules& l_oR);   // null: no ranks
 const sTowerChapter* f_FindChapter(const sTowerRunRules& l_oR, const std::string& l_strId, const sTowerStory** l_ppStory = nullptr);
+
+// The chapter a floor belongs to by its own "list" (null: a story file's floor, a maze)
+const sTowerChapter* f_ChapterOfFloor(const sTowerRunRules& l_oR, const std::string& l_strFloor, const sTowerStory** l_ppStory = nullptr);
+// Who climbs along on this floor (null: nobody); l_fnFlag: whether the story set a flag
+const sTowerFriend* f_FriendOnFloor(const sTowerRunRules& l_oR, const std::string& l_strFloor, const std::function<bool(const std::string&)>& l_fnFlag);
 
 }  // namespace toms
