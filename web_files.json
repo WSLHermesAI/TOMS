@@ -552,6 +552,18 @@
    "bytes": 135192,
    "md5": "c54fccdf1738574cfae67d7bf4abbf83"
   },
+  "actors3d/folk_nia.full.glb": {
+   "bytes": 501369,
+   "md5": "be28f7b166e29161103505dc77f6b26a"
+  },
+  "actors3d/folk_nia.glb": {
+   "bytes": 240610,
+   "md5": "e330e7e3a5c43707cdd7191c687ae590"
+  },
+  "actors3d/folk_nia.small.glb": {
+   "bytes": 166740,
+   "md5": "c0843ff28d54979e942576c7338421e4"
+  },
   "actors3d/folk_scholar.full.glb": {
    "bytes": 428437,
    "md5": "edc653eb5f925360bfe97e8eb1e6f7f5"
@@ -659,6 +671,42 @@
   "actors3d/hero_walk.small.glb": {
    "bytes": 206072,
    "md5": "5963effa426052489b034eb9d765d48c"
+  },
+  "actors3d/leo_battle.full.glb": {
+   "bytes": 1247066,
+   "md5": "9d7af3ac8e0c828d7979a6a9e74137af"
+  },
+  "actors3d/leo_battle.glb": {
+   "bytes": 492219,
+   "md5": "bebe79761222c4e0cc68b423a4063820"
+  },
+  "actors3d/leo_battle.small.glb": {
+   "bytes": 428219,
+   "md5": "97d342775b2974b3bac26afebfe2782b"
+  },
+  "actors3d/leo_bow_clips.glb": {
+   "bytes": 67181,
+   "md5": "6d3832663add266847954e7ff5c2a848"
+  },
+  "actors3d/leo_staff_clips.glb": {
+   "bytes": 70609,
+   "md5": "b8f5a44733736b849e1a873bd0f3c80c"
+  },
+  "actors3d/leo_sword_clips.glb": {
+   "bytes": 83366,
+   "md5": "84f6dc8fffa60c00844bcae669a224ce"
+  },
+  "actors3d/leo_walk.full.glb": {
+   "bytes": 476293,
+   "md5": "93ca0bac82bc13f963c6205e27bd6163"
+  },
+  "actors3d/leo_walk.glb": {
+   "bytes": 267921,
+   "md5": "9f2cbef17374e31cfa9114e3847ab126"
+  },
+  "actors3d/leo_walk.small.glb": {
+   "bytes": 205160,
+   "md5": "2d52f1e74bf74f7b087d8e337e56d94b"
   },
   "actors3d/mon_armored_ogre.glb": {
    "bytes": 120885,
@@ -1640,6 +1688,42 @@
    "bytes": 64616,
    "md5": "b37035050acf2ef43313d46f295b0f1d"
   },
+  "battle3d/ocean/far.full.glb": {
+   "bytes": 97357,
+   "md5": "8398799865f9329ca8e2a4f4185177ae"
+  },
+  "battle3d/ocean/far.glb": {
+   "bytes": 19844,
+   "md5": "ae43796b257e267cc6c4f32718517b0c"
+  },
+  "battle3d/ocean/far.small.glb": {
+   "bytes": 13557,
+   "md5": "7534239cf3ab56e983befe3c3cdb06ca"
+  },
+  "battle3d/ocean/ground.glb": {
+   "bytes": 120021,
+   "md5": "63241e9d8fb32c262723184bcb4ac8d2"
+  },
+  "battle3d/ocean/ground.small.glb": {
+   "bytes": 65454,
+   "md5": "1bf304b5e80612320b286e29b31318c3"
+  },
+  "battle3d/ocean/kit.glb": {
+   "bytes": 210539,
+   "md5": "e7d68a6afb0dd1d23d18877a35052316"
+  },
+  "battle3d/ocean/kit.small.glb": {
+   "bytes": 152977,
+   "md5": "e71835619cd66f61bb5ebb3336822af2"
+  },
+  "battle3d/ocean/sky.jpg": {
+   "bytes": 23810,
+   "md5": "f9881205bd6606a3baeafe6136b6d3eb"
+  },
+  "battle3d/ocean/sky.small.webp": {
+   "bytes": 4668,
+   "md5": "fc8c8e2952db08a9b2740bc83a24d436"
+  },
   "battle3d/sand/far.full.glb": {
    "bytes": 44695,
    "md5": "b80aa4f95f9d60417f2bda291e0ff5ee"
@@ -1711,6 +1795,42 @@
   "battle3d/shadow/sky.small.webp": {
    "bytes": 4040,
    "md5": "d605a0908e1d66c87a741b19f3e38688"
+  },
+  "battle3d/sky/far.full.glb": {
+   "bytes": 81263,
+   "md5": "59c87b51df561099bfbbb61825ecd83c"
+  },
+  "battle3d/sky/far.glb": {
+   "bytes": 16367,
+   "md5": "20761d8ade600d62704ee30555855c10"
+  },
+  "battle3d/sky/far.small.glb": {
+   "bytes": 11188,
+   "md5": "e69b41163540e97a4eb7eb04b44816c4"
+  },
+  "battle3d/sky/ground.glb": {
+   "bytes": 97565,
+   "md5": "f755473b6365692129b0f1d85f360dca"
+  },
+  "battle3d/sky/ground.small.glb": {
+   "bytes": 52752,
+   "md5": "b0a3f96c4c81e738e993ef412d781b49"
+  },
+  "battle3d/sky/kit.glb": {
+   "bytes": 118958,
+   "md5": "f65f5245a6833764e5d7dc460ceab7f9"
+  },
+  "battle3d/sky/kit.small.glb": {
+   "bytes": 88483,
+   "md5": "fc472c59867c2894449d41c947a901e8"
+  },
+  "battle3d/sky/sky.jpg": {
+   "bytes": 22297,
+   "md5": "ffdb83406b576ed6dcb7ab9756eff8d4"
+  },
+  "battle3d/sky/sky.small.webp": {
+   "bytes": 3938,
+   "md5": "70d2d51e49da0dfcd7682f0496802261"
   },
   "battle3d/village/far.full.glb": {
    "bytes": 56174,
@@ -2256,6 +2376,54 @@
    "bytes": 18194,
    "md5": "cce979fbc4ebefe498eda6704e3ffda2"
   },
+  "stage3d/looks/cavern/ground_c.jpg": {
+   "bytes": 72967,
+   "md5": "5501cc2abc0184739a5e0be9dc8b324e"
+  },
+  "stage3d/looks/cavern/ground_c.small.webp": {
+   "bytes": 34168,
+   "md5": "ad8d395bb0b58c462406ea502ed1082e"
+  },
+  "stage3d/looks/cavern/ground_n.jpg": {
+   "bytes": 79713,
+   "md5": "8de816c5b6d34db581a3805615f4925c"
+  },
+  "stage3d/looks/cavern/ground_n.small.webp": {
+   "bytes": 14246,
+   "md5": "5df1ef2991f216cdd91e905764103670"
+  },
+  "stage3d/looks/cavern/top_c.jpg": {
+   "bytes": 57089,
+   "md5": "f03434cdb90964ee79a7fdc1bd7f78d6"
+  },
+  "stage3d/looks/cavern/top_c.small.webp": {
+   "bytes": 22200,
+   "md5": "dd50548d18d2207b4d08d7e535cc40fc"
+  },
+  "stage3d/looks/cavern/top_n.jpg": {
+   "bytes": 68471,
+   "md5": "99ac78e40648ae0fc9d1a3ce23b38c7a"
+  },
+  "stage3d/looks/cavern/top_n.small.webp": {
+   "bytes": 12060,
+   "md5": "64f76ee7f214bbc33da057643ae23430"
+  },
+  "stage3d/looks/cavern/wall_c.jpg": {
+   "bytes": 77914,
+   "md5": "e0ed8c866b01349c6062b3e8368b6269"
+  },
+  "stage3d/looks/cavern/wall_c.small.webp": {
+   "bytes": 37796,
+   "md5": "535a632e464af449f5a3c4b91a0ea4d2"
+  },
+  "stage3d/looks/cavern/wall_n.jpg": {
+   "bytes": 86062,
+   "md5": "53a456124c32857b29c783505344adf7"
+  },
+  "stage3d/looks/cavern/wall_n.small.webp": {
+   "bytes": 18456,
+   "md5": "8271bf48a7e8d94296a416406985dbb7"
+  },
   "stage3d/looks/crypt/ground_c.jpg": {
    "bytes": 71957,
    "md5": "3df9a1a1b118d1a68a5f85945741b608"
@@ -2352,6 +2520,54 @@
    "bytes": 17490,
    "md5": "7d1a8660702ec323e15a223822900231"
   },
+  "stage3d/looks/desert/ground_c.jpg": {
+   "bytes": 90952,
+   "md5": "c67a229ed3bca9146155348bee43b2c5"
+  },
+  "stage3d/looks/desert/ground_c.small.webp": {
+   "bytes": 50336,
+   "md5": "0018a14fa91404de0ef4ee1b7a086df4"
+  },
+  "stage3d/looks/desert/ground_n.jpg": {
+   "bytes": 108098,
+   "md5": "4238ee49fc53d9edac9d33002c3dabae"
+  },
+  "stage3d/looks/desert/ground_n.small.webp": {
+   "bytes": 28124,
+   "md5": "f0b8c1b1238e30ec9678714f2ba0bf50"
+  },
+  "stage3d/looks/desert/top_c.jpg": {
+   "bytes": 83643,
+   "md5": "4e52bb7c2c61ffe773752d45aef5c400"
+  },
+  "stage3d/looks/desert/top_c.small.webp": {
+   "bytes": 42728,
+   "md5": "78615cba87aae725b370d64fc7b3352f"
+  },
+  "stage3d/looks/desert/top_n.jpg": {
+   "bytes": 92879,
+   "md5": "ca5ce905e5e94d7a7984340242bc4110"
+  },
+  "stage3d/looks/desert/top_n.small.webp": {
+   "bytes": 22152,
+   "md5": "1290c4d6a501e5b0fbd2fb4d301d574b"
+  },
+  "stage3d/looks/desert/wall_c.jpg": {
+   "bytes": 82224,
+   "md5": "b49bf4919061f987630e8fff0d0080ea"
+  },
+  "stage3d/looks/desert/wall_c.small.webp": {
+   "bytes": 43274,
+   "md5": "3bb822a9f5bcd0fead400e3502026e89"
+  },
+  "stage3d/looks/desert/wall_n.jpg": {
+   "bytes": 90721,
+   "md5": "08aa0f1d5984f082bceec98c9369ad78"
+  },
+  "stage3d/looks/desert/wall_n.small.webp": {
+   "bytes": 22616,
+   "md5": "fed0cd15447097277a33b875ebd64952"
+  },
   "stage3d/looks/forest/ground_c.jpg": {
    "bytes": 91765,
    "md5": "0732ad780dbe46a590c8f65e57420cbe"
@@ -2399,6 +2615,54 @@
   "stage3d/looks/forest/wall_n.small.webp": {
    "bytes": 19292,
    "md5": "0483145c7c84da5642f7acd185053a14"
+  },
+  "stage3d/looks/grave/ground_c.jpg": {
+   "bytes": 92596,
+   "md5": "f1fe09df5c2ec10bd8ae8505bf581452"
+  },
+  "stage3d/looks/grave/ground_c.small.webp": {
+   "bytes": 53466,
+   "md5": "f47425e526d69704ed26bca00f8c085c"
+  },
+  "stage3d/looks/grave/ground_n.jpg": {
+   "bytes": 93757,
+   "md5": "38c463c2861664963d2d5f1470ff4a68"
+  },
+  "stage3d/looks/grave/ground_n.small.webp": {
+   "bytes": 20630,
+   "md5": "1e02dc2133a87df27cd1b4b188ee1cfe"
+  },
+  "stage3d/looks/grave/top_c.jpg": {
+   "bytes": 91943,
+   "md5": "48a042837b0e4a3fa9499a68dc0e577c"
+  },
+  "stage3d/looks/grave/top_c.small.webp": {
+   "bytes": 52442,
+   "md5": "90eff5e0566c169ba6922f480c3c55b7"
+  },
+  "stage3d/looks/grave/top_n.jpg": {
+   "bytes": 90932,
+   "md5": "eab250c9bfdc463d0e06c7e80f456dab"
+  },
+  "stage3d/looks/grave/top_n.small.webp": {
+   "bytes": 19086,
+   "md5": "04fdcb10cfd98a716816397adf40e94b"
+  },
+  "stage3d/looks/grave/wall_c.jpg": {
+   "bytes": 81986,
+   "md5": "cf50d7444594994c8df100ddf878ce55"
+  },
+  "stage3d/looks/grave/wall_c.small.webp": {
+   "bytes": 43210,
+   "md5": "838677647f4245be0b7b84b2b9b94ba8"
+  },
+  "stage3d/looks/grave/wall_n.jpg": {
+   "bytes": 94228,
+   "md5": "38e62c498be3af0b5700ac7b66ec278e"
+  },
+  "stage3d/looks/grave/wall_n.small.webp": {
+   "bytes": 22552,
+   "md5": "1ff6a01b287ad51f8e7021cf62873218"
   },
   "stage3d/looks/ice/ground_c.jpg": {
    "bytes": 67749,
@@ -2496,6 +2760,150 @@
    "bytes": 14770,
    "md5": "2f7fb58d6d2178cea31b5f17e1186fa5"
   },
+  "stage3d/looks/maple/ground_c.jpg": {
+   "bytes": 84033,
+   "md5": "87e30089ab2d3760cfbf5d9cc9eb1135"
+  },
+  "stage3d/looks/maple/ground_c.small.webp": {
+   "bytes": 43204,
+   "md5": "869aceb9f4c03f5aa94bf091c58d635f"
+  },
+  "stage3d/looks/maple/ground_n.jpg": {
+   "bytes": 82247,
+   "md5": "7528e9744946aa26c7753df6266bf57e"
+  },
+  "stage3d/looks/maple/ground_n.small.webp": {
+   "bytes": 15430,
+   "md5": "6c11a3b0d60f9c92a4523537e5d0ba50"
+  },
+  "stage3d/looks/maple/top_c.jpg": {
+   "bytes": 85055,
+   "md5": "bd3ba9c1ec6bd72e09d9975f15a0d6d6"
+  },
+  "stage3d/looks/maple/top_c.small.webp": {
+   "bytes": 43360,
+   "md5": "a3e952c39de86a3c5af1f742e8da150f"
+  },
+  "stage3d/looks/maple/top_n.jpg": {
+   "bytes": 92613,
+   "md5": "c41dcded0b3d8f716ea476ece26694d0"
+  },
+  "stage3d/looks/maple/top_n.small.webp": {
+   "bytes": 20606,
+   "md5": "5f47b6f3fb75fdca19241e7a1ad4354c"
+  },
+  "stage3d/looks/maple/wall_c.jpg": {
+   "bytes": 83178,
+   "md5": "fce10343260d35554b1027b88e70afaa"
+  },
+  "stage3d/looks/maple/wall_c.small.webp": {
+   "bytes": 44084,
+   "md5": "2e45f6c527a1663cea1d939c7b1d8e09"
+  },
+  "stage3d/looks/maple/wall_n.jpg": {
+   "bytes": 90486,
+   "md5": "f004377bed2532f76541a9e06a576f46"
+  },
+  "stage3d/looks/maple/wall_n.small.webp": {
+   "bytes": 19856,
+   "md5": "22c5194c6d6a78495d404dc0a85ac613"
+  },
+  "stage3d/looks/ocean/ground_c.jpg": {
+   "bytes": 85843,
+   "md5": "1111b445466a0f76243088f8ee6c1a53"
+  },
+  "stage3d/looks/ocean/ground_c.small.webp": {
+   "bytes": 45596,
+   "md5": "77d3233803b5b898dd0326c542f108d3"
+  },
+  "stage3d/looks/ocean/ground_n.jpg": {
+   "bytes": 103877,
+   "md5": "2d74b554c920a814f4bd6cdd575a7a89"
+  },
+  "stage3d/looks/ocean/ground_n.small.webp": {
+   "bytes": 26424,
+   "md5": "6d12431a719849c32b75b0f5f741ab86"
+  },
+  "stage3d/looks/ocean/top_c.jpg": {
+   "bytes": 85095,
+   "md5": "a11d8092fba2c26b91f64182e929467d"
+  },
+  "stage3d/looks/ocean/top_c.small.webp": {
+   "bytes": 43022,
+   "md5": "e11d9e7b5944af82d2cb0eee21627c37"
+  },
+  "stage3d/looks/ocean/top_n.jpg": {
+   "bytes": 93166,
+   "md5": "fabc45bc4bc8db547d92e559cb6b5729"
+  },
+  "stage3d/looks/ocean/top_n.small.webp": {
+   "bytes": 21006,
+   "md5": "e105d52938ebce6d7fa2485a388fbb11"
+  },
+  "stage3d/looks/ocean/wall_c.jpg": {
+   "bytes": 84537,
+   "md5": "29cadcd9c04aae040b8a681ed9566d51"
+  },
+  "stage3d/looks/ocean/wall_c.small.webp": {
+   "bytes": 44798,
+   "md5": "d9fabb20a929ff7b47e701b6031d6b74"
+  },
+  "stage3d/looks/ocean/wall_n.jpg": {
+   "bytes": 94176,
+   "md5": "1a9efdbe0d19f26155465b88943252e3"
+  },
+  "stage3d/looks/ocean/wall_n.small.webp": {
+   "bytes": 23356,
+   "md5": "1eda763075e11e10b54ef031acc84d8c"
+  },
+  "stage3d/looks/river/ground_c.jpg": {
+   "bytes": 104026,
+   "md5": "0ec8e935d247f0aaf38927740e8b1a64"
+  },
+  "stage3d/looks/river/ground_c.small.webp": {
+   "bytes": 59680,
+   "md5": "4e5e82ecd88a67756d9749ce689f87b5"
+  },
+  "stage3d/looks/river/ground_n.jpg": {
+   "bytes": 113760,
+   "md5": "57137ba06639fe97140e8124a2ee4275"
+  },
+  "stage3d/looks/river/ground_n.small.webp": {
+   "bytes": 29276,
+   "md5": "b24fbc846cdc08173d127fd6b1c46bbd"
+  },
+  "stage3d/looks/river/top_c.jpg": {
+   "bytes": 110676,
+   "md5": "9a563d895427c7e7da059eb44d1300ae"
+  },
+  "stage3d/looks/river/top_c.small.webp": {
+   "bytes": 69484,
+   "md5": "0cc24b1875c6267cfbedebfc88625896"
+  },
+  "stage3d/looks/river/top_n.jpg": {
+   "bytes": 115568,
+   "md5": "2817f0ff0fe9e916eeb0110d2bb19b96"
+  },
+  "stage3d/looks/river/top_n.small.webp": {
+   "bytes": 29302,
+   "md5": "6226846da66cc7f88fc7b3d920a3f041"
+  },
+  "stage3d/looks/river/wall_c.jpg": {
+   "bytes": 85243,
+   "md5": "7225c35064dd04fa869a6cbf9741a1ac"
+  },
+  "stage3d/looks/river/wall_c.small.webp": {
+   "bytes": 43540,
+   "md5": "9d8d11b8e722fed85916ee7450909c37"
+  },
+  "stage3d/looks/river/wall_n.jpg": {
+   "bytes": 98068,
+   "md5": "45a30f61fa8f4642c57a824689ada4bd"
+  },
+  "stage3d/looks/river/wall_n.small.webp": {
+   "bytes": 23524,
+   "md5": "18e97bcffd65818d3e6cbc5c1c942d36"
+  },
   "stage3d/looks/sand/ground_c.jpg": {
    "bytes": 97403,
    "md5": "144a46d01d2c6f0fd5fa96022ad2ad7d"
@@ -2592,6 +3000,198 @@
    "bytes": 13460,
    "md5": "ce644f85b49b3fd8ef73437d2b703f3b"
   },
+  "stage3d/looks/sky/ground_c.jpg": {
+   "bytes": 78682,
+   "md5": "e7d322ff21f150f5bc597a7f1b04156c"
+  },
+  "stage3d/looks/sky/ground_c.small.webp": {
+   "bytes": 37734,
+   "md5": "ec787c69c23460953bfe910aeb37604c"
+  },
+  "stage3d/looks/sky/ground_n.jpg": {
+   "bytes": 85936,
+   "md5": "d155320af963b39ac6c50f3627fe5ab9"
+  },
+  "stage3d/looks/sky/ground_n.small.webp": {
+   "bytes": 18756,
+   "md5": "4ddb5fd0dfb318bec988bbdae8f052c1"
+  },
+  "stage3d/looks/sky/top_c.jpg": {
+   "bytes": 60317,
+   "md5": "d791ba672664052e27db58d725360cac"
+  },
+  "stage3d/looks/sky/top_c.small.webp": {
+   "bytes": 25492,
+   "md5": "2062f35d1767e792f4f96db252a5f63a"
+  },
+  "stage3d/looks/sky/top_n.jpg": {
+   "bytes": 75390,
+   "md5": "9a38694369517d5eecd42660bd2f7a89"
+  },
+  "stage3d/looks/sky/top_n.small.webp": {
+   "bytes": 14296,
+   "md5": "94282c48cb7f8de41d9b423b9f8da497"
+  },
+  "stage3d/looks/sky/wall_c.jpg": {
+   "bytes": 80662,
+   "md5": "d5330047f694bbaf840ec6f9f1fb1d78"
+  },
+  "stage3d/looks/sky/wall_c.small.webp": {
+   "bytes": 39872,
+   "md5": "047bd06deb28740952ff2c22ea236637"
+  },
+  "stage3d/looks/sky/wall_n.jpg": {
+   "bytes": 88076,
+   "md5": "d977796d16f3034f10800777599c4b4d"
+  },
+  "stage3d/looks/sky/wall_n.small.webp": {
+   "bytes": 19776,
+   "md5": "935095bbba9a65bdc63f2f01e21f8a65"
+  },
+  "stage3d/looks/snow/ground_c.jpg": {
+   "bytes": 71758,
+   "md5": "770979b2f3ea2247859176ed5605f342"
+  },
+  "stage3d/looks/snow/ground_c.small.webp": {
+   "bytes": 33940,
+   "md5": "9123f521c29a55bc8b937cf47f5ceda5"
+  },
+  "stage3d/looks/snow/ground_n.jpg": {
+   "bytes": 75572,
+   "md5": "a64d1ea026b29afaa7e6d6004ed96600"
+  },
+  "stage3d/looks/snow/ground_n.small.webp": {
+   "bytes": 14774,
+   "md5": "d3c7522dbf87760f7a67e7d3af3e976e"
+  },
+  "stage3d/looks/snow/top_c.jpg": {
+   "bytes": 62114,
+   "md5": "71c74d39b306f326da4f463f40bef16c"
+  },
+  "stage3d/looks/snow/top_c.small.webp": {
+   "bytes": 28892,
+   "md5": "deac55dae1f1c5ea37eefb1feff5cc15"
+  },
+  "stage3d/looks/snow/top_n.jpg": {
+   "bytes": 77521,
+   "md5": "6d94ce18bb25d648e2c5cd763ea2e56f"
+  },
+  "stage3d/looks/snow/top_n.small.webp": {
+   "bytes": 14212,
+   "md5": "5435e7949f713b65f18de785f67b8146"
+  },
+  "stage3d/looks/snow/wall_c.jpg": {
+   "bytes": 77309,
+   "md5": "5148c9a637eca5823eb9eb9b260ee098"
+  },
+  "stage3d/looks/snow/wall_c.small.webp": {
+   "bytes": 37380,
+   "md5": "288869f2547468b04b2983b2a0dd1b50"
+  },
+  "stage3d/looks/snow/wall_n.jpg": {
+   "bytes": 86341,
+   "md5": "0a349c305ef6fd495910e90bf3370ad7"
+  },
+  "stage3d/looks/snow/wall_n.small.webp": {
+   "bytes": 19000,
+   "md5": "84deb192c0c9a9439ee1e6477508e107"
+  },
+  "stage3d/looks/starsea/ground_c.jpg": {
+   "bytes": 78256,
+   "md5": "bb5cbd92c65cd9b251d8ed41c22fd613"
+  },
+  "stage3d/looks/starsea/ground_c.small.webp": {
+   "bytes": 36844,
+   "md5": "49fe1e04059792659371c17582f31e43"
+  },
+  "stage3d/looks/starsea/ground_n.jpg": {
+   "bytes": 87445,
+   "md5": "5bd02b3ffb5efe4950fc6aa7e34414d7"
+  },
+  "stage3d/looks/starsea/ground_n.small.webp": {
+   "bytes": 19592,
+   "md5": "c99456e6ab26b6a582eeee9291943e4f"
+  },
+  "stage3d/looks/starsea/top_c.jpg": {
+   "bytes": 69123,
+   "md5": "3a421557613fdcfcc4341e6ccb60a8e6"
+  },
+  "stage3d/looks/starsea/top_c.small.webp": {
+   "bytes": 30930,
+   "md5": "ecdb8456cfea0fa79a75ea0211f5baeb"
+  },
+  "stage3d/looks/starsea/top_n.jpg": {
+   "bytes": 74645,
+   "md5": "895e4466e9bce99df1d7052b1b0751d0"
+  },
+  "stage3d/looks/starsea/top_n.small.webp": {
+   "bytes": 13364,
+   "md5": "9e0e73dfa15a4b96b0ba9cd9bcd845b2"
+  },
+  "stage3d/looks/starsea/wall_c.jpg": {
+   "bytes": 73030,
+   "md5": "ddbad6f69509e87a1c574854a7911fc8"
+  },
+  "stage3d/looks/starsea/wall_c.small.webp": {
+   "bytes": 34068,
+   "md5": "e557c5bccfa10b2fb1b386434d4acbbb"
+  },
+  "stage3d/looks/starsea/wall_n.jpg": {
+   "bytes": 84057,
+   "md5": "575478d0f4830d4c87751949d1fce3a1"
+  },
+  "stage3d/looks/starsea/wall_n.small.webp": {
+   "bytes": 18232,
+   "md5": "221ce86f452fec149234a558aa32ab5f"
+  },
+  "stage3d/looks/volcano/ground_c.jpg": {
+   "bytes": 74535,
+   "md5": "2d367d7205b1f09ff2c0dd0e25b7f340"
+  },
+  "stage3d/looks/volcano/ground_c.small.webp": {
+   "bytes": 35200,
+   "md5": "0eb2e4a74a1996bdb3a2e6e35d6c513e"
+  },
+  "stage3d/looks/volcano/ground_n.jpg": {
+   "bytes": 73823,
+   "md5": "d686d14b7de33241e4d07d8d175f8cd3"
+  },
+  "stage3d/looks/volcano/ground_n.small.webp": {
+   "bytes": 13010,
+   "md5": "d90c0c3a9df8ca11ff467eba706e9859"
+  },
+  "stage3d/looks/volcano/top_c.jpg": {
+   "bytes": 73512,
+   "md5": "5293c66cced566fd474028a0b00763c5"
+  },
+  "stage3d/looks/volcano/top_c.small.webp": {
+   "bytes": 36302,
+   "md5": "ea3cfb26151a8b19c4c7407e123905b3"
+  },
+  "stage3d/looks/volcano/top_n.jpg": {
+   "bytes": 87583,
+   "md5": "558c3fc1f2e30de6cb24cfc84941a1f5"
+  },
+  "stage3d/looks/volcano/top_n.small.webp": {
+   "bytes": 18544,
+   "md5": "e5a4c14e792f06e26b11db9afbc2dc91"
+  },
+  "stage3d/looks/volcano/wall_c.jpg": {
+   "bytes": 70405,
+   "md5": "a1bc0266f346f8fda8846246126e1c15"
+  },
+  "stage3d/looks/volcano/wall_c.small.webp": {
+   "bytes": 31694,
+   "md5": "4c14435ef59e8e5f4fb677663ff36d09"
+  },
+  "stage3d/looks/volcano/wall_n.jpg": {
+   "bytes": 74161,
+   "md5": "9168619bb1424bd6710356bb7d24c341"
+  },
+  "stage3d/looks/volcano/wall_n.small.webp": {
+   "bytes": 13518,
+   "md5": "06dcbef221ea7d57c6a369860ba83f3b"
+  },
   "stage3d/looks/wood/ground_c.jpg": {
    "bytes": 67721,
    "md5": "3315299fba55e1e9bae4ad9c3569c28c"
@@ -2641,8 +3241,8 @@
    "md5": "9f7cc7ae6c56bad30c25db84be51db70"
   },
   "stage3d/scenery/things.glb": {
-   "bytes": 679152,
-   "md5": "c14e427db1d200a1fab706ed2d53711a"
+   "bytes": 1652712,
+   "md5": "d0cd50a4706c8706c148be4daa1fb304"
   },
   "town/bakery.full.glb": {
    "bytes": 1093323,
@@ -2985,6 +3585,10 @@
    "battle3d/moonlit_ruins/sky.jpg",
    "battle3d/moonlit_ruins/stone_fire_pit.glb",
    "battle3d/moonlit_ruins/tree_stump_01.glb",
+   "battle3d/ocean/far.glb",
+   "battle3d/ocean/ground.glb",
+   "battle3d/ocean/kit.glb",
+   "battle3d/ocean/sky.jpg",
    "battle3d/sand/far.glb",
    "battle3d/sand/ground.glb",
    "battle3d/sand/kit.glb",
@@ -2993,6 +3597,10 @@
    "battle3d/shadow/ground.glb",
    "battle3d/shadow/kit.glb",
    "battle3d/shadow/sky.jpg",
+   "battle3d/sky/far.glb",
+   "battle3d/sky/ground.glb",
+   "battle3d/sky/kit.glb",
+   "battle3d/sky/sky.jpg",
    "battle3d/village/far.glb",
    "battle3d/village/ground.glb",
    "battle3d/village/kit.glb",
@@ -3262,6 +3870,14 @@
    "actors3d/mon_ember_wolf.glb",
    "sfx/enemy_attack.ogg"
   ],
+  "foe/faceless_captain": [
+   "actors3d/boss_chronoknight.glb",
+   "actors3d/boss_chronoknight_shield.glb",
+   "actors3d/boss_clips.glb",
+   "music/boss_chapter.ogg",
+   "music/boss_chapter_low.ogg",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/fire_drake": [
    "actors3d/boss_clips.glb",
    "actors3d/mon_fire_drake.glb",
@@ -3270,6 +3886,13 @@
   "foe/fire_imp": [
    "actors3d/boss_clips.glb",
    "actors3d/mon_fire_imp.glb",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/fire_night": [
+   "actors3d/boss_clips.glb",
+   "actors3d/mon_flame_spirit.glb",
+   "music/boss_chapter.ogg",
+   "music/boss_chapter_low.ogg",
    "sfx/enemy_attack.ogg"
   ],
   "foe/flame_spirit": [
@@ -3401,6 +4024,13 @@
    "sfx/enemy_attack.ogg"
   ],
   "foe/hollow_god": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_gravewarden.glb",
+   "music/boss_hollow.ogg",
+   "music/boss_hollow_low.ogg",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/hollow_true": [
    "actors3d/boss_clips.glb",
    "actors3d/boss_gravewarden.glb",
    "music/boss_hollow.ogg",
@@ -3614,6 +4244,11 @@
    "actors3d/mon_tartling.glb",
    "sfx/enemy_attack.ogg"
   ],
+  "foe/the_boy": [
+   "music/boss_final.ogg",
+   "music/boss_final_low.ogg",
+   "sfx/enemy_attack.ogg"
+  ],
   "foe/thicketoad": [
    "actors3d/thicketoad.glb",
    "actors3d/thicketoad_clips.glb",
@@ -3697,6 +4332,13 @@
   "foe/yeti": [
    "actors3d/boss_clips.glb",
    "actors3d/mon_yeti.glb",
+   "sfx/enemy_attack.ogg"
+  ],
+  "foe/young_vorkath": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_vorkath.glb",
+   "music/boss_final.ogg",
+   "music/boss_final_low.ogg",
    "sfx/enemy_attack.ogg"
   ],
   "foe/zombie": [
@@ -3791,6 +4433,15 @@
    "stage3d/looks/cave/wall_c.jpg",
    "stage3d/looks/cave/wall_n.jpg"
   ],
+  "look/cavern": [
+   "battle3d/cave/sky.jpg",
+   "stage3d/looks/cavern/ground_c.jpg",
+   "stage3d/looks/cavern/ground_n.jpg",
+   "stage3d/looks/cavern/top_c.jpg",
+   "stage3d/looks/cavern/top_n.jpg",
+   "stage3d/looks/cavern/wall_c.jpg",
+   "stage3d/looks/cavern/wall_n.jpg"
+  ],
   "look/crypt": [
    "battle3d/moonlit_ruins/sky.jpg",
    "stage3d/looks/crypt/ground_c.jpg",
@@ -3809,6 +4460,15 @@
    "stage3d/looks/crystal/wall_c.jpg",
    "stage3d/looks/crystal/wall_n.jpg"
   ],
+  "look/desert": [
+   "battle3d/sand/sky.jpg",
+   "stage3d/looks/desert/ground_c.jpg",
+   "stage3d/looks/desert/ground_n.jpg",
+   "stage3d/looks/desert/top_c.jpg",
+   "stage3d/looks/desert/top_n.jpg",
+   "stage3d/looks/desert/wall_c.jpg",
+   "stage3d/looks/desert/wall_n.jpg"
+  ],
   "look/forest": [
    "battle3d/moonlit_ruins/sky.jpg",
    "stage3d/looks/forest/ground_c.jpg",
@@ -3817,6 +4477,15 @@
    "stage3d/looks/forest/top_n.jpg",
    "stage3d/looks/forest/wall_c.jpg",
    "stage3d/looks/forest/wall_n.jpg"
+  ],
+  "look/grave": [
+   "battle3d/moonlit_ruins/sky.jpg",
+   "stage3d/looks/grave/ground_c.jpg",
+   "stage3d/looks/grave/ground_n.jpg",
+   "stage3d/looks/grave/top_c.jpg",
+   "stage3d/looks/grave/top_n.jpg",
+   "stage3d/looks/grave/wall_c.jpg",
+   "stage3d/looks/grave/wall_n.jpg"
   ],
   "look/ice": [
    "battle3d/moonlit_ruins/sky.jpg",
@@ -3836,6 +4505,33 @@
    "stage3d/looks/lava/wall_c.jpg",
    "stage3d/looks/lava/wall_n.jpg"
   ],
+  "look/maple": [
+   "battle3d/forest/sky.jpg",
+   "stage3d/looks/maple/ground_c.jpg",
+   "stage3d/looks/maple/ground_n.jpg",
+   "stage3d/looks/maple/top_c.jpg",
+   "stage3d/looks/maple/top_n.jpg",
+   "stage3d/looks/maple/wall_c.jpg",
+   "stage3d/looks/maple/wall_n.jpg"
+  ],
+  "look/ocean": [
+   "battle3d/sand/sky.jpg",
+   "stage3d/looks/ocean/ground_c.jpg",
+   "stage3d/looks/ocean/ground_n.jpg",
+   "stage3d/looks/ocean/top_c.jpg",
+   "stage3d/looks/ocean/top_n.jpg",
+   "stage3d/looks/ocean/wall_c.jpg",
+   "stage3d/looks/ocean/wall_n.jpg"
+  ],
+  "look/river": [
+   "battle3d/forest/sky.jpg",
+   "stage3d/looks/river/ground_c.jpg",
+   "stage3d/looks/river/ground_n.jpg",
+   "stage3d/looks/river/top_c.jpg",
+   "stage3d/looks/river/top_n.jpg",
+   "stage3d/looks/river/wall_c.jpg",
+   "stage3d/looks/river/wall_n.jpg"
+  ],
   "look/sand": [
    "battle3d/moonlit_ruins/sky.jpg",
    "stage3d/looks/sand/ground_c.jpg",
@@ -3853,6 +4549,42 @@
    "stage3d/looks/shadow/top_n.jpg",
    "stage3d/looks/shadow/wall_c.jpg",
    "stage3d/looks/shadow/wall_n.jpg"
+  ],
+  "look/sky": [
+   "battle3d/ice/sky.jpg",
+   "stage3d/looks/sky/ground_c.jpg",
+   "stage3d/looks/sky/ground_n.jpg",
+   "stage3d/looks/sky/top_c.jpg",
+   "stage3d/looks/sky/top_n.jpg",
+   "stage3d/looks/sky/wall_c.jpg",
+   "stage3d/looks/sky/wall_n.jpg"
+  ],
+  "look/snow": [
+   "battle3d/ice/sky.jpg",
+   "stage3d/looks/snow/ground_c.jpg",
+   "stage3d/looks/snow/ground_n.jpg",
+   "stage3d/looks/snow/top_c.jpg",
+   "stage3d/looks/snow/top_n.jpg",
+   "stage3d/looks/snow/wall_c.jpg",
+   "stage3d/looks/snow/wall_n.jpg"
+  ],
+  "look/starsea": [
+   "battle3d/crystal/sky.jpg",
+   "stage3d/looks/starsea/ground_c.jpg",
+   "stage3d/looks/starsea/ground_n.jpg",
+   "stage3d/looks/starsea/top_c.jpg",
+   "stage3d/looks/starsea/top_n.jpg",
+   "stage3d/looks/starsea/wall_c.jpg",
+   "stage3d/looks/starsea/wall_n.jpg"
+  ],
+  "look/volcano": [
+   "battle3d/lava/sky.jpg",
+   "stage3d/looks/volcano/ground_c.jpg",
+   "stage3d/looks/volcano/ground_n.jpg",
+   "stage3d/looks/volcano/top_c.jpg",
+   "stage3d/looks/volcano/top_n.jpg",
+   "stage3d/looks/volcano/wall_c.jpg",
+   "stage3d/looks/volcano/wall_n.jpg"
   ],
   "look/wood": [
    "battle3d/moonlit_ruins/sky.jpg",
@@ -3880,6 +4612,22 @@
    "sfx/heartbeat.ogg",
    "sfx/monster_impact.ogg",
    "sfx/roar_human.ogg"
+  ],
+  "story/later": [
+   "actors3d/arrow.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_nia.glb",
+   "actors3d/leo_battle.glb",
+   "actors3d/leo_bow_clips.glb",
+   "actors3d/leo_staff_clips.glb",
+   "actors3d/leo_sword_clips.glb",
+   "actors3d/leo_walk.glb",
+   "actors3d/weapon_bow.glb",
+   "actors3d/weapon_bow_clips.glb",
+   "actors3d/weapon_magic_knife.glb",
+   "actors3d/weapon_staff.glb",
+   "actors3d/weapon_sword.glb",
+   "actors3d/weapon_war_hammer.glb"
   ],
   "town": [
    "actors3d/arrow.glb",
@@ -3997,6 +4745,7 @@
    "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.full.glb",
    "actors3d/folk_miller.glb": "actors3d/folk_miller.full.glb",
    "actors3d/folk_mira.glb": "actors3d/folk_mira.full.glb",
+   "actors3d/folk_nia.glb": "actors3d/folk_nia.full.glb",
    "actors3d/folk_scholar.glb": "actors3d/folk_scholar.full.glb",
    "actors3d/folk_tailor.glb": "actors3d/folk_tailor.full.glb",
    "actors3d/folk_village_boy.glb": "actors3d/folk_village_boy.full.glb",
@@ -4005,6 +4754,8 @@
    "actors3d/folk_weaver.glb": "actors3d/folk_weaver.full.glb",
    "actors3d/hero_battle.glb": "actors3d/hero_battle.full.glb",
    "actors3d/hero_walk.glb": "actors3d/hero_walk.full.glb",
+   "actors3d/leo_battle.glb": "actors3d/leo_battle.full.glb",
+   "actors3d/leo_walk.glb": "actors3d/leo_walk.full.glb",
    "actors3d/weapon_bow.glb": "actors3d/weapon_bow.full.glb",
    "actors3d/weapon_staff.glb": "actors3d/weapon_staff.full.glb",
    "actors3d/weapon_sword.glb": "actors3d/weapon_sword.full.glb",
@@ -4014,8 +4765,10 @@
    "battle3d/forest/far.glb": "battle3d/forest/far.full.glb",
    "battle3d/ice/far.glb": "battle3d/ice/far.full.glb",
    "battle3d/lava/far.glb": "battle3d/lava/far.full.glb",
+   "battle3d/ocean/far.glb": "battle3d/ocean/far.full.glb",
    "battle3d/sand/far.glb": "battle3d/sand/far.full.glb",
    "battle3d/shadow/far.glb": "battle3d/shadow/far.full.glb",
+   "battle3d/sky/far.glb": "battle3d/sky/far.full.glb",
    "battle3d/village/far.glb": "battle3d/village/far.full.glb",
    "town/bakery.glb": "town/bakery.full.glb",
    "town/cart.glb": "town/cart.full.glb",
@@ -4083,6 +4836,7 @@
    "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.small.glb",
    "actors3d/folk_miller.glb": "actors3d/folk_miller.small.glb",
    "actors3d/folk_mira.glb": "actors3d/folk_mira.small.glb",
+   "actors3d/folk_nia.glb": "actors3d/folk_nia.small.glb",
    "actors3d/folk_scholar.glb": "actors3d/folk_scholar.small.glb",
    "actors3d/folk_tailor.glb": "actors3d/folk_tailor.small.glb",
    "actors3d/folk_village_boy.glb": "actors3d/folk_village_boy.small.glb",
@@ -4091,6 +4845,8 @@
    "actors3d/folk_weaver.glb": "actors3d/folk_weaver.small.glb",
    "actors3d/hero_battle.glb": "actors3d/hero_battle.small.glb",
    "actors3d/hero_walk.glb": "actors3d/hero_walk.small.glb",
+   "actors3d/leo_battle.glb": "actors3d/leo_battle.small.glb",
+   "actors3d/leo_walk.glb": "actors3d/leo_walk.small.glb",
    "actors3d/mon_armored_ogre.glb": "actors3d/mon_armored_ogre.small.glb",
    "actors3d/mon_ash_wraith.glb": "actors3d/mon_ash_wraith.small.glb",
    "actors3d/mon_bandit.glb": "actors3d/mon_bandit.small.glb",
@@ -4205,6 +4961,10 @@
    "battle3d/moonlit_ruins/sky.jpg": "battle3d/moonlit_ruins/sky.small.webp",
    "battle3d/moonlit_ruins/stone_fire_pit.glb": "battle3d/moonlit_ruins/stone_fire_pit.small.glb",
    "battle3d/moonlit_ruins/tree_stump_01.glb": "battle3d/moonlit_ruins/tree_stump_01.small.glb",
+   "battle3d/ocean/far.glb": "battle3d/ocean/far.small.glb",
+   "battle3d/ocean/ground.glb": "battle3d/ocean/ground.small.glb",
+   "battle3d/ocean/kit.glb": "battle3d/ocean/kit.small.glb",
+   "battle3d/ocean/sky.jpg": "battle3d/ocean/sky.small.webp",
    "battle3d/sand/far.glb": "battle3d/sand/far.small.glb",
    "battle3d/sand/ground.glb": "battle3d/sand/ground.small.glb",
    "battle3d/sand/kit.glb": "battle3d/sand/kit.small.glb",
@@ -4213,6 +4973,10 @@
    "battle3d/shadow/ground.glb": "battle3d/shadow/ground.small.glb",
    "battle3d/shadow/kit.glb": "battle3d/shadow/kit.small.glb",
    "battle3d/shadow/sky.jpg": "battle3d/shadow/sky.small.webp",
+   "battle3d/sky/far.glb": "battle3d/sky/far.small.glb",
+   "battle3d/sky/ground.glb": "battle3d/sky/ground.small.glb",
+   "battle3d/sky/kit.glb": "battle3d/sky/kit.small.glb",
+   "battle3d/sky/sky.jpg": "battle3d/sky/sky.small.webp",
    "battle3d/village/far.glb": "battle3d/village/far.small.glb",
    "battle3d/village/ground.glb": "battle3d/village/ground.small.glb",
    "battle3d/village/kit.glb": "battle3d/village/kit.small.glb",
@@ -4229,6 +4993,12 @@
    "stage3d/looks/cave/top_n.jpg": "stage3d/looks/cave/top_n.small.webp",
    "stage3d/looks/cave/wall_c.jpg": "stage3d/looks/cave/wall_c.small.webp",
    "stage3d/looks/cave/wall_n.jpg": "stage3d/looks/cave/wall_n.small.webp",
+   "stage3d/looks/cavern/ground_c.jpg": "stage3d/looks/cavern/ground_c.small.webp",
+   "stage3d/looks/cavern/ground_n.jpg": "stage3d/looks/cavern/ground_n.small.webp",
+   "stage3d/looks/cavern/top_c.jpg": "stage3d/looks/cavern/top_c.small.webp",
+   "stage3d/looks/cavern/top_n.jpg": "stage3d/looks/cavern/top_n.small.webp",
+   "stage3d/looks/cavern/wall_c.jpg": "stage3d/looks/cavern/wall_c.small.webp",
+   "stage3d/looks/cavern/wall_n.jpg": "stage3d/looks/cavern/wall_n.small.webp",
    "stage3d/looks/crypt/ground_c.jpg": "stage3d/looks/crypt/ground_c.small.webp",
    "stage3d/looks/crypt/ground_n.jpg": "stage3d/looks/crypt/ground_n.small.webp",
    "stage3d/looks/crypt/top_c.jpg": "stage3d/looks/crypt/top_c.small.webp",
@@ -4241,12 +5011,24 @@
    "stage3d/looks/crystal/top_n.jpg": "stage3d/looks/crystal/top_n.small.webp",
    "stage3d/looks/crystal/wall_c.jpg": "stage3d/looks/crystal/wall_c.small.webp",
    "stage3d/looks/crystal/wall_n.jpg": "stage3d/looks/crystal/wall_n.small.webp",
+   "stage3d/looks/desert/ground_c.jpg": "stage3d/looks/desert/ground_c.small.webp",
+   "stage3d/looks/desert/ground_n.jpg": "stage3d/looks/desert/ground_n.small.webp",
+   "stage3d/looks/desert/top_c.jpg": "stage3d/looks/desert/top_c.small.webp",
+   "stage3d/looks/desert/top_n.jpg": "stage3d/looks/desert/top_n.small.webp",
+   "stage3d/looks/desert/wall_c.jpg": "stage3d/looks/desert/wall_c.small.webp",
+   "stage3d/looks/desert/wall_n.jpg": "stage3d/looks/desert/wall_n.small.webp",
    "stage3d/looks/forest/ground_c.jpg": "stage3d/looks/forest/ground_c.small.webp",
    "stage3d/looks/forest/ground_n.jpg": "stage3d/looks/forest/ground_n.small.webp",
    "stage3d/looks/forest/top_c.jpg": "stage3d/looks/forest/top_c.small.webp",
    "stage3d/looks/forest/top_n.jpg": "stage3d/looks/forest/top_n.small.webp",
    "stage3d/looks/forest/wall_c.jpg": "stage3d/looks/forest/wall_c.small.webp",
    "stage3d/looks/forest/wall_n.jpg": "stage3d/looks/forest/wall_n.small.webp",
+   "stage3d/looks/grave/ground_c.jpg": "stage3d/looks/grave/ground_c.small.webp",
+   "stage3d/looks/grave/ground_n.jpg": "stage3d/looks/grave/ground_n.small.webp",
+   "stage3d/looks/grave/top_c.jpg": "stage3d/looks/grave/top_c.small.webp",
+   "stage3d/looks/grave/top_n.jpg": "stage3d/looks/grave/top_n.small.webp",
+   "stage3d/looks/grave/wall_c.jpg": "stage3d/looks/grave/wall_c.small.webp",
+   "stage3d/looks/grave/wall_n.jpg": "stage3d/looks/grave/wall_n.small.webp",
    "stage3d/looks/ice/ground_c.jpg": "stage3d/looks/ice/ground_c.small.webp",
    "stage3d/looks/ice/ground_n.jpg": "stage3d/looks/ice/ground_n.small.webp",
    "stage3d/looks/ice/top_c.jpg": "stage3d/looks/ice/top_c.small.webp",
@@ -4259,6 +5041,24 @@
    "stage3d/looks/lava/top_n.jpg": "stage3d/looks/lava/top_n.small.webp",
    "stage3d/looks/lava/wall_c.jpg": "stage3d/looks/lava/wall_c.small.webp",
    "stage3d/looks/lava/wall_n.jpg": "stage3d/looks/lava/wall_n.small.webp",
+   "stage3d/looks/maple/ground_c.jpg": "stage3d/looks/maple/ground_c.small.webp",
+   "stage3d/looks/maple/ground_n.jpg": "stage3d/looks/maple/ground_n.small.webp",
+   "stage3d/looks/maple/top_c.jpg": "stage3d/looks/maple/top_c.small.webp",
+   "stage3d/looks/maple/top_n.jpg": "stage3d/looks/maple/top_n.small.webp",
+   "stage3d/looks/maple/wall_c.jpg": "stage3d/looks/maple/wall_c.small.webp",
+   "stage3d/looks/maple/wall_n.jpg": "stage3d/looks/maple/wall_n.small.webp",
+   "stage3d/looks/ocean/ground_c.jpg": "stage3d/looks/ocean/ground_c.small.webp",
+   "stage3d/looks/ocean/ground_n.jpg": "stage3d/looks/ocean/ground_n.small.webp",
+   "stage3d/looks/ocean/top_c.jpg": "stage3d/looks/ocean/top_c.small.webp",
+   "stage3d/looks/ocean/top_n.jpg": "stage3d/looks/ocean/top_n.small.webp",
+   "stage3d/looks/ocean/wall_c.jpg": "stage3d/looks/ocean/wall_c.small.webp",
+   "stage3d/looks/ocean/wall_n.jpg": "stage3d/looks/ocean/wall_n.small.webp",
+   "stage3d/looks/river/ground_c.jpg": "stage3d/looks/river/ground_c.small.webp",
+   "stage3d/looks/river/ground_n.jpg": "stage3d/looks/river/ground_n.small.webp",
+   "stage3d/looks/river/top_c.jpg": "stage3d/looks/river/top_c.small.webp",
+   "stage3d/looks/river/top_n.jpg": "stage3d/looks/river/top_n.small.webp",
+   "stage3d/looks/river/wall_c.jpg": "stage3d/looks/river/wall_c.small.webp",
+   "stage3d/looks/river/wall_n.jpg": "stage3d/looks/river/wall_n.small.webp",
    "stage3d/looks/sand/ground_c.jpg": "stage3d/looks/sand/ground_c.small.webp",
    "stage3d/looks/sand/ground_n.jpg": "stage3d/looks/sand/ground_n.small.webp",
    "stage3d/looks/sand/top_c.jpg": "stage3d/looks/sand/top_c.small.webp",
@@ -4271,6 +5071,30 @@
    "stage3d/looks/shadow/top_n.jpg": "stage3d/looks/shadow/top_n.small.webp",
    "stage3d/looks/shadow/wall_c.jpg": "stage3d/looks/shadow/wall_c.small.webp",
    "stage3d/looks/shadow/wall_n.jpg": "stage3d/looks/shadow/wall_n.small.webp",
+   "stage3d/looks/sky/ground_c.jpg": "stage3d/looks/sky/ground_c.small.webp",
+   "stage3d/looks/sky/ground_n.jpg": "stage3d/looks/sky/ground_n.small.webp",
+   "stage3d/looks/sky/top_c.jpg": "stage3d/looks/sky/top_c.small.webp",
+   "stage3d/looks/sky/top_n.jpg": "stage3d/looks/sky/top_n.small.webp",
+   "stage3d/looks/sky/wall_c.jpg": "stage3d/looks/sky/wall_c.small.webp",
+   "stage3d/looks/sky/wall_n.jpg": "stage3d/looks/sky/wall_n.small.webp",
+   "stage3d/looks/snow/ground_c.jpg": "stage3d/looks/snow/ground_c.small.webp",
+   "stage3d/looks/snow/ground_n.jpg": "stage3d/looks/snow/ground_n.small.webp",
+   "stage3d/looks/snow/top_c.jpg": "stage3d/looks/snow/top_c.small.webp",
+   "stage3d/looks/snow/top_n.jpg": "stage3d/looks/snow/top_n.small.webp",
+   "stage3d/looks/snow/wall_c.jpg": "stage3d/looks/snow/wall_c.small.webp",
+   "stage3d/looks/snow/wall_n.jpg": "stage3d/looks/snow/wall_n.small.webp",
+   "stage3d/looks/starsea/ground_c.jpg": "stage3d/looks/starsea/ground_c.small.webp",
+   "stage3d/looks/starsea/ground_n.jpg": "stage3d/looks/starsea/ground_n.small.webp",
+   "stage3d/looks/starsea/top_c.jpg": "stage3d/looks/starsea/top_c.small.webp",
+   "stage3d/looks/starsea/top_n.jpg": "stage3d/looks/starsea/top_n.small.webp",
+   "stage3d/looks/starsea/wall_c.jpg": "stage3d/looks/starsea/wall_c.small.webp",
+   "stage3d/looks/starsea/wall_n.jpg": "stage3d/looks/starsea/wall_n.small.webp",
+   "stage3d/looks/volcano/ground_c.jpg": "stage3d/looks/volcano/ground_c.small.webp",
+   "stage3d/looks/volcano/ground_n.jpg": "stage3d/looks/volcano/ground_n.small.webp",
+   "stage3d/looks/volcano/top_c.jpg": "stage3d/looks/volcano/top_c.small.webp",
+   "stage3d/looks/volcano/top_n.jpg": "stage3d/looks/volcano/top_n.small.webp",
+   "stage3d/looks/volcano/wall_c.jpg": "stage3d/looks/volcano/wall_c.small.webp",
+   "stage3d/looks/volcano/wall_n.jpg": "stage3d/looks/volcano/wall_n.small.webp",
    "stage3d/looks/wood/ground_c.jpg": "stage3d/looks/wood/ground_c.small.webp",
    "stage3d/looks/wood/ground_n.jpg": "stage3d/looks/wood/ground_n.small.webp",
    "stage3d/looks/wood/top_c.jpg": "stage3d/looks/wood/top_c.small.webp",
@@ -4348,6 +5172,7 @@
    "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.small.glb",
    "actors3d/folk_miller.glb": "actors3d/folk_miller.small.glb",
    "actors3d/folk_mira.glb": "actors3d/folk_mira.small.glb",
+   "actors3d/folk_nia.glb": "actors3d/folk_nia.small.glb",
    "actors3d/folk_scholar.glb": "actors3d/folk_scholar.small.glb",
    "actors3d/folk_tailor.glb": "actors3d/folk_tailor.small.glb",
    "actors3d/folk_village_boy.glb": "actors3d/folk_village_boy.small.glb",
@@ -4356,6 +5181,8 @@
    "actors3d/folk_weaver.glb": "actors3d/folk_weaver.small.glb",
    "actors3d/hero_battle.glb": "actors3d/hero_battle.small.glb",
    "actors3d/hero_walk.glb": "actors3d/hero_walk.small.glb",
+   "actors3d/leo_battle.glb": "actors3d/leo_battle.small.glb",
+   "actors3d/leo_walk.glb": "actors3d/leo_walk.small.glb",
    "actors3d/mon_armored_ogre.glb": "actors3d/mon_armored_ogre.small.glb",
    "actors3d/mon_ash_wraith.glb": "actors3d/mon_ash_wraith.small.glb",
    "actors3d/mon_bandit.glb": "actors3d/mon_bandit.small.glb",
@@ -4470,6 +5297,10 @@
    "battle3d/moonlit_ruins/sky.jpg": "battle3d/moonlit_ruins/sky.small.webp",
    "battle3d/moonlit_ruins/stone_fire_pit.glb": "battle3d/moonlit_ruins/stone_fire_pit.small.glb",
    "battle3d/moonlit_ruins/tree_stump_01.glb": "battle3d/moonlit_ruins/tree_stump_01.small.glb",
+   "battle3d/ocean/far.glb": "battle3d/ocean/far.small.glb",
+   "battle3d/ocean/ground.glb": "battle3d/ocean/ground.small.glb",
+   "battle3d/ocean/kit.glb": "battle3d/ocean/kit.small.glb",
+   "battle3d/ocean/sky.jpg": "battle3d/ocean/sky.small.webp",
    "battle3d/sand/far.glb": "battle3d/sand/far.small.glb",
    "battle3d/sand/ground.glb": "battle3d/sand/ground.small.glb",
    "battle3d/sand/kit.glb": "battle3d/sand/kit.small.glb",
@@ -4478,6 +5309,10 @@
    "battle3d/shadow/ground.glb": "battle3d/shadow/ground.small.glb",
    "battle3d/shadow/kit.glb": "battle3d/shadow/kit.small.glb",
    "battle3d/shadow/sky.jpg": "battle3d/shadow/sky.small.webp",
+   "battle3d/sky/far.glb": "battle3d/sky/far.small.glb",
+   "battle3d/sky/ground.glb": "battle3d/sky/ground.small.glb",
+   "battle3d/sky/kit.glb": "battle3d/sky/kit.small.glb",
+   "battle3d/sky/sky.jpg": "battle3d/sky/sky.small.webp",
    "battle3d/village/far.glb": "battle3d/village/far.small.glb",
    "battle3d/village/ground.glb": "battle3d/village/ground.small.glb",
    "battle3d/village/kit.glb": "battle3d/village/kit.small.glb",
@@ -4494,6 +5329,12 @@
    "stage3d/looks/cave/top_n.jpg": "stage3d/looks/cave/top_n.small.webp",
    "stage3d/looks/cave/wall_c.jpg": "stage3d/looks/cave/wall_c.small.webp",
    "stage3d/looks/cave/wall_n.jpg": "stage3d/looks/cave/wall_n.small.webp",
+   "stage3d/looks/cavern/ground_c.jpg": "stage3d/looks/cavern/ground_c.small.webp",
+   "stage3d/looks/cavern/ground_n.jpg": "stage3d/looks/cavern/ground_n.small.webp",
+   "stage3d/looks/cavern/top_c.jpg": "stage3d/looks/cavern/top_c.small.webp",
+   "stage3d/looks/cavern/top_n.jpg": "stage3d/looks/cavern/top_n.small.webp",
+   "stage3d/looks/cavern/wall_c.jpg": "stage3d/looks/cavern/wall_c.small.webp",
+   "stage3d/looks/cavern/wall_n.jpg": "stage3d/looks/cavern/wall_n.small.webp",
    "stage3d/looks/crypt/ground_c.jpg": "stage3d/looks/crypt/ground_c.small.webp",
    "stage3d/looks/crypt/ground_n.jpg": "stage3d/looks/crypt/ground_n.small.webp",
    "stage3d/looks/crypt/top_c.jpg": "stage3d/looks/crypt/top_c.small.webp",
@@ -4506,12 +5347,24 @@
    "stage3d/looks/crystal/top_n.jpg": "stage3d/looks/crystal/top_n.small.webp",
    "stage3d/looks/crystal/wall_c.jpg": "stage3d/looks/crystal/wall_c.small.webp",
    "stage3d/looks/crystal/wall_n.jpg": "stage3d/looks/crystal/wall_n.small.webp",
+   "stage3d/looks/desert/ground_c.jpg": "stage3d/looks/desert/ground_c.small.webp",
+   "stage3d/looks/desert/ground_n.jpg": "stage3d/looks/desert/ground_n.small.webp",
+   "stage3d/looks/desert/top_c.jpg": "stage3d/looks/desert/top_c.small.webp",
+   "stage3d/looks/desert/top_n.jpg": "stage3d/looks/desert/top_n.small.webp",
+   "stage3d/looks/desert/wall_c.jpg": "stage3d/looks/desert/wall_c.small.webp",
+   "stage3d/looks/desert/wall_n.jpg": "stage3d/looks/desert/wall_n.small.webp",
    "stage3d/looks/forest/ground_c.jpg": "stage3d/looks/forest/ground_c.small.webp",
    "stage3d/looks/forest/ground_n.jpg": "stage3d/looks/forest/ground_n.small.webp",
    "stage3d/looks/forest/top_c.jpg": "stage3d/looks/forest/top_c.small.webp",
    "stage3d/looks/forest/top_n.jpg": "stage3d/looks/forest/top_n.small.webp",
    "stage3d/looks/forest/wall_c.jpg": "stage3d/looks/forest/wall_c.small.webp",
    "stage3d/looks/forest/wall_n.jpg": "stage3d/looks/forest/wall_n.small.webp",
+   "stage3d/looks/grave/ground_c.jpg": "stage3d/looks/grave/ground_c.small.webp",
+   "stage3d/looks/grave/ground_n.jpg": "stage3d/looks/grave/ground_n.small.webp",
+   "stage3d/looks/grave/top_c.jpg": "stage3d/looks/grave/top_c.small.webp",
+   "stage3d/looks/grave/top_n.jpg": "stage3d/looks/grave/top_n.small.webp",
+   "stage3d/looks/grave/wall_c.jpg": "stage3d/looks/grave/wall_c.small.webp",
+   "stage3d/looks/grave/wall_n.jpg": "stage3d/looks/grave/wall_n.small.webp",
    "stage3d/looks/ice/ground_c.jpg": "stage3d/looks/ice/ground_c.small.webp",
    "stage3d/looks/ice/ground_n.jpg": "stage3d/looks/ice/ground_n.small.webp",
    "stage3d/looks/ice/top_c.jpg": "stage3d/looks/ice/top_c.small.webp",
@@ -4524,6 +5377,24 @@
    "stage3d/looks/lava/top_n.jpg": "stage3d/looks/lava/top_n.small.webp",
    "stage3d/looks/lava/wall_c.jpg": "stage3d/looks/lava/wall_c.small.webp",
    "stage3d/looks/lava/wall_n.jpg": "stage3d/looks/lava/wall_n.small.webp",
+   "stage3d/looks/maple/ground_c.jpg": "stage3d/looks/maple/ground_c.small.webp",
+   "stage3d/looks/maple/ground_n.jpg": "stage3d/looks/maple/ground_n.small.webp",
+   "stage3d/looks/maple/top_c.jpg": "stage3d/looks/maple/top_c.small.webp",
+   "stage3d/looks/maple/top_n.jpg": "stage3d/looks/maple/top_n.small.webp",
+   "stage3d/looks/maple/wall_c.jpg": "stage3d/looks/maple/wall_c.small.webp",
+   "stage3d/looks/maple/wall_n.jpg": "stage3d/looks/maple/wall_n.small.webp",
+   "stage3d/looks/ocean/ground_c.jpg": "stage3d/looks/ocean/ground_c.small.webp",
+   "stage3d/looks/ocean/ground_n.jpg": "stage3d/looks/ocean/ground_n.small.webp",
+   "stage3d/looks/ocean/top_c.jpg": "stage3d/looks/ocean/top_c.small.webp",
+   "stage3d/looks/ocean/top_n.jpg": "stage3d/looks/ocean/top_n.small.webp",
+   "stage3d/looks/ocean/wall_c.jpg": "stage3d/looks/ocean/wall_c.small.webp",
+   "stage3d/looks/ocean/wall_n.jpg": "stage3d/looks/ocean/wall_n.small.webp",
+   "stage3d/looks/river/ground_c.jpg": "stage3d/looks/river/ground_c.small.webp",
+   "stage3d/looks/river/ground_n.jpg": "stage3d/looks/river/ground_n.small.webp",
+   "stage3d/looks/river/top_c.jpg": "stage3d/looks/river/top_c.small.webp",
+   "stage3d/looks/river/top_n.jpg": "stage3d/looks/river/top_n.small.webp",
+   "stage3d/looks/river/wall_c.jpg": "stage3d/looks/river/wall_c.small.webp",
+   "stage3d/looks/river/wall_n.jpg": "stage3d/looks/river/wall_n.small.webp",
    "stage3d/looks/sand/ground_c.jpg": "stage3d/looks/sand/ground_c.small.webp",
    "stage3d/looks/sand/ground_n.jpg": "stage3d/looks/sand/ground_n.small.webp",
    "stage3d/looks/sand/top_c.jpg": "stage3d/looks/sand/top_c.small.webp",
@@ -4536,6 +5407,30 @@
    "stage3d/looks/shadow/top_n.jpg": "stage3d/looks/shadow/top_n.small.webp",
    "stage3d/looks/shadow/wall_c.jpg": "stage3d/looks/shadow/wall_c.small.webp",
    "stage3d/looks/shadow/wall_n.jpg": "stage3d/looks/shadow/wall_n.small.webp",
+   "stage3d/looks/sky/ground_c.jpg": "stage3d/looks/sky/ground_c.small.webp",
+   "stage3d/looks/sky/ground_n.jpg": "stage3d/looks/sky/ground_n.small.webp",
+   "stage3d/looks/sky/top_c.jpg": "stage3d/looks/sky/top_c.small.webp",
+   "stage3d/looks/sky/top_n.jpg": "stage3d/looks/sky/top_n.small.webp",
+   "stage3d/looks/sky/wall_c.jpg": "stage3d/looks/sky/wall_c.small.webp",
+   "stage3d/looks/sky/wall_n.jpg": "stage3d/looks/sky/wall_n.small.webp",
+   "stage3d/looks/snow/ground_c.jpg": "stage3d/looks/snow/ground_c.small.webp",
+   "stage3d/looks/snow/ground_n.jpg": "stage3d/looks/snow/ground_n.small.webp",
+   "stage3d/looks/snow/top_c.jpg": "stage3d/looks/snow/top_c.small.webp",
+   "stage3d/looks/snow/top_n.jpg": "stage3d/looks/snow/top_n.small.webp",
+   "stage3d/looks/snow/wall_c.jpg": "stage3d/looks/snow/wall_c.small.webp",
+   "stage3d/looks/snow/wall_n.jpg": "stage3d/looks/snow/wall_n.small.webp",
+   "stage3d/looks/starsea/ground_c.jpg": "stage3d/looks/starsea/ground_c.small.webp",
+   "stage3d/looks/starsea/ground_n.jpg": "stage3d/looks/starsea/ground_n.small.webp",
+   "stage3d/looks/starsea/top_c.jpg": "stage3d/looks/starsea/top_c.small.webp",
+   "stage3d/looks/starsea/top_n.jpg": "stage3d/looks/starsea/top_n.small.webp",
+   "stage3d/looks/starsea/wall_c.jpg": "stage3d/looks/starsea/wall_c.small.webp",
+   "stage3d/looks/starsea/wall_n.jpg": "stage3d/looks/starsea/wall_n.small.webp",
+   "stage3d/looks/volcano/ground_c.jpg": "stage3d/looks/volcano/ground_c.small.webp",
+   "stage3d/looks/volcano/ground_n.jpg": "stage3d/looks/volcano/ground_n.small.webp",
+   "stage3d/looks/volcano/top_c.jpg": "stage3d/looks/volcano/top_c.small.webp",
+   "stage3d/looks/volcano/top_n.jpg": "stage3d/looks/volcano/top_n.small.webp",
+   "stage3d/looks/volcano/wall_c.jpg": "stage3d/looks/volcano/wall_c.small.webp",
+   "stage3d/looks/volcano/wall_n.jpg": "stage3d/looks/volcano/wall_n.small.webp",
    "stage3d/looks/wood/ground_c.jpg": "stage3d/looks/wood/ground_c.small.webp",
    "stage3d/looks/wood/ground_n.jpg": "stage3d/looks/wood/ground_n.small.webp",
    "stage3d/looks/wood/top_c.jpg": "stage3d/looks/wood/top_c.small.webp",
@@ -4569,5 +5464,5 @@
    "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 47
+ "version": 48
 }
