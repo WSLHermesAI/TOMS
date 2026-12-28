@@ -1047,3 +1047,5 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
 - **2026-12-28** — **Web: Leo at 22 and Nia download with their story** (docs/engine/26 §3): a new part `story/<id>` in `file_plan.py` and the floor's gate, 8 MB; without it they
   were in everybody's first download.
 - **2026-12-28** — **Web version 48**: all of the entries above since version 47. **online** since 2026-12-28 20:24 (built from `cff4f6db` plus these changes). Not tested on the web.
+- **2026-12-28** — **Web version 49: the game starts again** (the owner: "web version stuck after loading 100%"): `f_StarRulesFromJson` (weapon_upgrade.h) looped over `.items()` of a
+  temporary json, freed before the loop; on the web it threw at the start. The only such loop in the code. Tried in Chrome on this PC before publishing.

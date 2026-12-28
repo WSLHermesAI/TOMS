@@ -19,7 +19,7 @@
 - **Ten Years Later** (docs/gameplay/49): the fourth story, 5 chapters (N01–N25), five new bosses and a last one, 4 endings, weapon levels 11–15 with an awakening, monsters that follow a strong hero, Leo at 22 and Nia in 3D. Measured with auto-play, not played by a person. Not built: new music, the town's changes.
 - **The dungeon tower** (docs/gameplay/38 §8d–8f): a theme and a boss on each of its 10 floors; a boss opens the next floor as a start. The bosses' numbers are not measured.
 - **Speed** (docs/engine/25 §4c): the effects file is read ahead and is 465 KB (it was 1,138).
-- Windows, changed-only: changed-only, 55 of 578 tests: 49 passed; 6 ran out of their 90 seconds (Windows slows hidden windows in the evening) and passed when run again without that limit. 421 more selected ones are switched off. Committed and pushed. Web version 48 is **online** since 2026-12-28 20:24 (built from `cff4f6db` plus these changes). Not tested on the web.
+- Windows, changed-only: changed-only, 55 of 578 tests: 49 passed; 6 ran out of their 90 seconds (Windows slows hidden windows in the evening) and passed when run again without that limit. 421 more selected ones are switched off. Committed and pushed. **Online** since 2026-12-28 20:56 as web version 49; version 48 (20:24) stopped at 100 % and never started.
 - `Editor/bin` was not refreshed: the battle and particle editors there are the ones of the morning.
 - **Next:** the owner plays the new story and the dungeon's bosses, and judges both.
 

@@ -73,7 +73,8 @@ inline sWeaponUpgradeRules f_UpgradeRulesFromJson(const nlohmann::json& l_jJ, co
 inline void f_StarRulesFromJson(const nlohmann::json& l_jJ, sWeaponUpgradeRules& l_oR) {
     if (!l_jJ.is_object()) return;
     l_oR.m_strStar = l_jJ.value(field::g_pszStar, std::string());
-    for (const auto& [l_strLv, l_jN] : l_jJ.value(field::g_pszNeeds, nlohmann::json::object()).items())
+    const nlohmann::json l_jNeeds = l_jJ.value(field::g_pszNeeds, nlohmann::json::object());   // (kept: items() of a temporary reads freed memory; the web stopped on it)
+    for (const auto& [l_strLv, l_jN] : l_jNeeds.items())
         if (l_jN.is_object() && l_jN.value(field::g_pszStar, 0) > 0) l_oR.m_mapStars[std::atoi(l_strLv.c_str())] = l_jN.value(field::g_pszStar, 0);
     const nlohmann::json l_jA = l_jJ.value(field::g_pszAwakening, nlohmann::json::object());
     l_oR.m_iAwakeLevel = l_jA.value(field::g_pszLevel, 0);
