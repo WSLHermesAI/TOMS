@@ -99,7 +99,6 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--fx-gpu-threshold=")) l_oA.m_iFxGpuThreshold = std::max(0, std::atoi(l_pszV));
         else if (const char* l_pszV = l_fnValue(l_strS, "--title-scene=")) l_oA.m_strTitleScene = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--battle-3d=")) l_oA.m_strBattle3D = l_pszV;
-        else if (const char* l_pszV = l_fnValue(l_strS, "--actors-3d=")) l_oA.m_strActors3D = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--battle-3d-wait=")) l_oA.m_strBattle3DWait = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--ui-scale=")) l_oA.m_fUiScale = (float)std::atof(l_pszV);
         else if (l_strS == "--phone") l_oA.m_bPhone = true;
@@ -158,15 +157,15 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
             }
         }
     }
-    if (!l_oA.m_strReplay.empty()) {   // a replay is set up as its run was (below): no 3D battle stage, no opening story, its canvas
-        if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = "off";
+    if (!l_oA.m_strReplay.empty()) {   // a replay is set up as its run was (below): no opening story, its canvas
+        if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = l_oA.m_bReplayCheck ? "off" : "on";   // (watched, or only checked)
         l_oA.m_bSkipStartStory = true;
         if (l_oA.m_uDesignW == 0) { l_oA.m_uDesignW = 1280; l_oA.m_uDesignH = 720; }
         if (l_oA.m_bReplayCheck) l_oA.m_bVsync = false;
     }
-    if (l_oA.m_bSim) {   // an offscreen run: a fixed step (no frame cap), no 3D battle stage, no opening story
+    if (l_oA.m_bSim) {   // an offscreen run: a fixed step (no frame cap), no opening story
         if (l_oA.m_iFixedDtMs <= 0) l_oA.m_iFixedDtMs = 33;
-        if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = "off";
+        if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = l_oA.m_bSimDraw ? "on" : "off";
         l_oA.m_bSkipStartStory = true;
         l_oA.m_bVsync = false;
         // one design canvas for every run and its replay: the battle reads the UI's layout (docs/gameplay/34 §4)

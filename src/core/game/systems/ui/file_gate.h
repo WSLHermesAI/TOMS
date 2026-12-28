@@ -1,6 +1,6 @@
 // file_gate.h -- the web's files downloaded when needed, as one object (docs/project/14 §9; docs/engine/26): the gate
 // that holds a floor or a battle until its files are in ("讀取資料中…請稍候", the download box), the next floor fetched
-// ahead, Settings > Download quality, debug.json's switches. Made once by the game and handed the downloads (null on the
+// ahead, which quality is downloaded, debug.json's switches. Made once by the game and handed the downloads (null on the
 // desktop), the gate's state and the settings; it asks the game for the rest on the bus.
 #pragma once
 
@@ -60,16 +60,16 @@ public:
     void f_AskWornWeapon();   // another weapon put on: its files (its 3D hero's too) at once, in the background
     void f_BuildDownloadUi(toms::sUiOverlay& l_oO) const;
     bool f_FileGateEvent(const std::string& l_strName);
-    // Settings > Download quality (the web, docs/engine/32 §7): its rows (none on the desktop), the one in use, a row's
-    // name and its label with the size and what is here already ("High quality: 24.1 MB, 6.0 MB of it already here").
+    // What is downloaded (the web, docs/engine/32 §7): the qualities to choose from (none on the desktop), in the order of
+    // toms::gfx::eLevel (high, medium, low: cGraphicsLevel asks for them), the one in use, and a level's name with the
+    // quality's size and what is here already ("High (61.0 MB, 6.0 MB already here)").
     int f_SettingsDownloadRowCount() const;
     static const std::vector<std::string>& f_DownloadQualities();
     int f_DownloadQualityIndex() const;
-    std::string f_DownloadQualityName(int l_iIdx) const;
-    std::string f_DownloadQualityLabel(int l_iIdx, bool l_bWithHere = true) const;
+    bool f_DownloadUnchosen() const;   // the player has not said yet which: asked before the first download
+    std::string f_DownloadLabel(const std::string& l_strName, int l_iIdx, bool l_bWithHere = true) const;
     // Chosen: saved; the first choice (on the title, before any download) counts at once, a later one relaunches the game.
     void f_ApplyDownloadQuality(int l_iIdx);
-    void f_RefreshTitleQuality();
 
 private:
     const sFileGate& f_Waiting() const;   // the one the box is about

@@ -30,9 +30,6 @@ sLooksTable f_LooksFromJson(const nlohmann::json& l_jJ) {
         if (l_oIt.key().empty() || l_oIt.key()[0] == '_' || !l_oIt.value().is_object()) continue;
         sLook l_oL;
         l_oL.m_strBase = l_oIt.value().value(toms::field::g_pszBase, std::string());
-        l_oL.m_strRender = l_oIt.value().value(toms::field::g_pszRender, std::string());
-        l_oL.m_strCharacter = l_oIt.value().value(toms::field::g_pszCharacter, std::string());
-        l_oL.m_strModel = l_oIt.value().value(toms::field::g_pszModel, std::string());
         const nlohmann::json l_jSt = l_oIt.value().value(toms::field::g_pszStates, nlohmann::json::object());
         for (auto l_oS = l_jSt.begin(); l_oS != l_jSt.end(); ++l_oS) {
             if (!l_oS.value().is_object()) continue;

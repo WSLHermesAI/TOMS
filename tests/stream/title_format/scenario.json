@@ -1,13 +1,13 @@
 {
-  "_comment": "The title's Settings > Download quality (docs/engine/32 §7). The menu: Down twice to Settings, Enter. Settings (English is row 1): languages 0-1, art styles 2-3, qualities 4-5; Down four times to the small files, Enter asks with Yes chosen, Enter saves it and asks to relaunch (the desktop run ends there).",
+  "_comment": "The title's Settings > Graphics quality (docs/engine/27 §1.2). The menu: Down twice to Settings, Enter. Settings (English is row 1): languages 0-1, art styles 2-3, qualities 4-7; Down five times to Low, Enter asks with Yes chosen (other files to download), Enter saves it and asks to relaunch (the desktop run ends there).",
   "scene": "title",
   "test": {
     "frames": 80,
-    "keys": "down@6,down@10,enter@14,down@20,down@24,down@28,down@32,enter@42,enter@50"
+    "keys": "down@6,down@10,enter@14,down@20,down@24,down@28,down@32,down@36,enter@44,enter@52"
   },
   "expect": {
     "scene": "title",
     "downloadQuality": "small",
-    "downloadRows": 2
+    "downloadRows": 3
   }
 }

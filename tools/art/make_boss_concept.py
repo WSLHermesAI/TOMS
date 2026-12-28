@@ -2,7 +2,7 @@
 """make_boss_concept.py -- a painted picture for a boss that has none yet, in the style of make_monster_concepts.py.
 
     python tools/art/make_boss_concept.py vorkath                 # paints seeds 11, 22, 33: Build/art_out/monster_concepts/vorkath_<seed>.png
-    python tools/art/make_boss_concept.py vorkath --pick 22       # cuts that one out: .../cut/vorkath.png (make_monster_rig.py reads it)
+    python tools/art/make_boss_concept.py vorkath --pick 22       # cuts that one out: .../cut/vorkath.png
     python tools/art/make_boss_concept.py gearjaw                 # the chapter bosses of floors 5-25: gearjaw, thornveil, hexwhisker,
                                                                   # cragmaul, hoardmaw (2026-12-09)
 
@@ -15,7 +15,9 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_monster_concepts as mc   # noqa: E402
@@ -116,11 +118,24 @@ BOSSES = {
 MAP_SPRITE = {b: b for b in ('gearjaw', 'thornveil', 'hexwhisker', 'cragmaul', 'hoardmaw')}
 
 
+STICKERS = ('hexwhisker',)   # (its picture has a white outline)
+
+
+def strip_sticker(img):
+    """Takes off the white outline around a cut-out, and the flat ground shadow under it: near-white pixels connected to the outside."""
+    a = np.array(img.convert('RGBA')).astype(np.uint8)
+    white = (a[..., :3].min(axis=2) > 205) | (a[..., 3] < 40)
+    labels, _ = ndimage.label(white)
+    outside = labels == labels[0, 0]
+    a[..., 3][outside] = 0
+    a[..., 3] = (ndimage.gaussian_filter((a[..., 3] > 128).astype(np.float32), 1.0).clip(0, 1) * 255).astype(np.uint8)
+    return Image.fromarray(a, 'RGBA')
+
+
 def map_sprite(cut, enemy_id):
-    import make_monster_rig as rig   # (its sticker outline taken off, as in battle)
     img = Image.open(cut).convert('RGBA')
-    if rig.MONSTERS.get(enemy_id, {}).get('sticker'):
-        img = rig.strip_sticker(img)
+    if enemy_id in STICKERS:
+        img = strip_sticker(img)
     img = img.crop(img.getchannel('A').getbbox())
     k = 32 / max(img.size)
     img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)

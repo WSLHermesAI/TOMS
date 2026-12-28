@@ -1,7 +1,15 @@
 {
-  "_comment": "Settings > Download quality on a device without ASTC (toms_game --stream-astc=off): the same two qualities, their pictures as WebP. docs/engine/32 §7.",
+  "_comment": "Settings > Download quality on a device without ASTC (toms_game --stream-astc=off): the same three downloads, their pictures as WebP. docs/engine/32 §7.",
   "scene": "menu",
-  "menu": { "tab": "system", "page": "settings" },
-  "test": { "frames": 60 },
-  "expect": { "scene": "menu", "downloadRows": 2 }
+  "menu": {
+    "tab": "system",
+    "page": "settings"
+  },
+  "test": {
+    "frames": 60
+  },
+  "expect": {
+    "scene": "menu",
+    "downloadRows": 3
+  }
 }

@@ -9,7 +9,10 @@
 // game hands them in (the attributes map, the level, the EXP, the points left) and gets the result back.
 #pragma once
 
+#include "attribute_guide.h"
 #include "player_menu_rules.h"   // toms::sLevelPoints
+
+#include "json_fwd.h"
 
 #include <functional>
 #include <map>
@@ -59,13 +62,19 @@ public:
     std::vector<std::string> f_AttrIds() const;
     sLevelUpRule& f_LevelUp() { return m_oLevelUp; }
     const sLevelUpRule& f_LevelUp() const { return m_oLevelUp; }
+    cAttributeGuide& f_Guide() { return m_oGuide; }                // what each does, for which weapon (words)
+    const cAttributeGuide& f_Guide() const { return m_oGuide; }
 
     // ---- levels: EXP gained; l_iExp and l_iLv go on, the attributes' per-level part is added to l_mapAttrs
     sLevelGains f_GainExp(int l_iGain, int& l_iExp, int& l_iLv, std::map<std::string, int>& l_mapAttrs) const;
     void f_ResetAttrs(std::map<std::string, int>& l_mapAttrs, int l_iLv) const;   // base + per level, for that level
     sStartStats f_Start(const sStartStats& l_oDefaults) const;   // the level table's Lv 1 row, else l_oDefaults
-    // A stat's change from the attributes above their base (l_fnValue: an attribute's value now, gear included)
-    float f_Effect(const std::string& l_strStat, const std::function<int(const std::string&)>& l_fnValue) const;
+    // stats.json "weaponAtk" (the owner, 2026-12-28, Q310): the magic staffs hit by INT alone, daggers by STR and AGI, bows by STR and DEX
+    void f_LoadWeaponAtk(const nlohmann::json& l_j);
+    sAttrDef f_ForWeapon(const sAttrDef& l_oA, const std::string& l_strWeapon) const;   // its effects with that weapon in hand
+    std::vector<std::pair<const sAttrDef*, float>> f_DamageFrom(const std::string& l_strWeapon) const;   // what its ATK comes from, and how much a point
+    // A stat's change from the attributes above their base (l_fnValue: an attribute's value now, gear included), with that weapon in hand
+    float f_Effect(const std::string& l_strStat, const std::function<int(const std::string&)>& l_fnValue, const std::string& l_strWeapon = {}) const;
 
     // ---- the Status tab's points: a draft (+ / -) until Confirm. False: not done (the game plays the deny sound).
     std::map<std::string, int>& f_Draft() { return m_mapDraft; }
@@ -80,6 +89,8 @@ public:
 private:
     std::vector<sAttrDef> m_vDefs;
     sLevelUpRule m_oLevelUp;
+    cAttributeGuide m_oGuide;
+    std::map<std::string, std::map<std::string, float>> m_mapWeaponAtk;   // weapon -> attribute -> ATK a point
     std::map<std::string, int> m_mapDraft;
 };
 

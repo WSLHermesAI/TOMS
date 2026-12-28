@@ -439,7 +439,7 @@ int main() {
         l_oT.f_ClickRow(6);
         CHECK(l_oT.f_Cancel() == eTitleAction::DismissQualityConfirm && l_oT.f_Page() == eTitlePage::Settings, "Esc closes it, stays on Settings");
         l_oT.f_ClickRow(6);
-        CHECK(l_oT.f_AnswerConfirm(true) == eTitleAction::SetDownloadQuality && l_oT.f_QualityRow() == 1, "Yes chooses it (caller saves, relaunches)");
+        CHECK(l_oT.f_AnswerConfirm(true) == eTitleAction::SetQuality && l_oT.f_QualityRow() == 1, "Yes chooses it (caller saves, relaunches)");
         // Settings > Graphics (docs/engine/27): rows after the qualities; each one acts at once (no prompt).
         l_oT.f_SetGraphicsRows(6);
         CHECK(l_oT.f_SettingsRowCount() == 14, "2 language + 3 style + 3 quality + 6 graphics rows");
@@ -452,6 +452,9 @@ int main() {
         CHECK(l_oT.f_ClickRow(13) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 5, "the last graphics row is still one");
         l_oT.f_SetControlsRow(false);
         l_oT.f_SetGraphicsRows(0);
+        l_oT.f_SetQualityRows(3, -1, 1u << 2);   // custom; only the last needs other files
+        CHECK(l_oT.f_QualityRow() == -1 && l_oT.f_ClickRow(5) == eTitleAction::SetQuality && l_oT.f_QualityRow() == 0, "a level that needs no restart: at once");
+        CHECK(l_oT.f_ClickRow(7) == eTitleAction::AskQualityChange && l_oT.f_Cancel() == eTitleAction::DismissQualityConfirm, "the one that does asks first");
         l_oT.f_SetQualityRows(0, 0);
 
         // Never chosen: the question comes before the run starts, then the run does (docs/engine/32 §7).
@@ -464,8 +467,10 @@ int main() {
             CHECK(l_oQ.f_Cancel() == eTitleAction::DismissFirstQuality && !l_oQ.f_FirstQualityOpen(), "Esc: back to the title");
             CHECK(l_oQ.f_ClickRow(0) == eTitleAction::AskFirstQuality, "and asked again next time");
             l_oQ.f_MoveHorizontal(1);
-            CHECK(l_oQ.f_FirstQualityRow() == 0, "an arrow marks the other");
-            CHECK(l_oQ.f_AnswerConfirm(false) == eTitleAction::SetFirstQuality && l_oQ.f_QualityRow() == 1 && l_oQ.f_AfterQuality() == eTitleAction::NewGame, "small chosen, then the new game");
+            CHECK(l_oQ.f_FirstQualityRow() == 2, "an arrow marks the next: low");
+            l_oQ.f_MoveVertical(1);
+            CHECK(l_oQ.f_FirstQualityRow() == 0, "and round to the first: high");
+            CHECK(l_oQ.f_AnswerFirstQuality(2) == eTitleAction::SetFirstQuality && l_oQ.f_QualityRow() == 2 && l_oQ.f_AfterQuality() == eTitleAction::NewGame, "low clicked, then the new game");
             CHECK(l_oQ.f_ClickRow(0) == eTitleAction::NewGame, "asked once only");
         }
 

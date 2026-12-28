@@ -117,6 +117,50 @@
       ]
     }
   ],
+  "weaponAtk": {
+    "_comment": [
+      "Which attributes a weapon's ATK comes from, each point above base (the owner, 2026-12-28, Q310: the magic staffs only from INT;",
+      "daggers half STR half AGI, bows half STR half DEX). A weapon listed here uses these in place of the attributes' own \"atk\"",
+      "effects; any other keeps those (STR +1). Change the words of \"guide\" with it."
+    ],
+    "wand": { "int": 1 },
+    "staff": { "int": 1 },
+    "twin_daggers": { "str": 0.5, "agi": 0.5 },
+    "bow": { "str": 0.5, "dex": 0.5 },
+    "long_bow": { "str": 0.5, "dex": 0.5 }
+  },
+  "guide": {
+    "_comment": [
+      "What an attribute does for the weapon in his hand, as the Status tab and a weapon's details say it (docs/gameplay/03",
+      "section 3b; attribute_guide.h). uses: attribute -> a weapon's id, else its play (weapon_play.json \"play\"), else \"all\":",
+      "rank 3 matters most, 2 helps, 1 little; text: why (text.json); n: the battle.json \"plays\" number its {n} shows.",
+      "Only words: change them together with what the game does. hide: effects not shown (hitZone: no fight of today has that bar)."
+    ],
+    "hide": ["hitZone"],
+    "uses": {
+      "str": {
+        "all": { "rank": 3, "text": "attr_guide.str_all" },
+        "wand": { "rank": 1, "text": "attr_guide.str_none" },
+        "staff": { "rank": 1, "text": "attr_guide.str_none" },
+        "twin_daggers": { "rank": 3, "text": "attr_guide.str_half" },
+        "bow": { "rank": 3, "text": "attr_guide.str_bow", "n": "bowHoldPerStr" },
+        "long_bow": { "rank": 3, "text": "attr_guide.str_long_bow", "n": "bowHoldPerStr" }
+      },
+      "dex": {
+        "track": { "rank": 2, "text": "attr_guide.dex_track" },
+        "swipeWay": { "rank": 3, "text": "attr_guide.dex_swipe", "n": "dexWindowMs" },
+        "swipeChain": { "rank": 3, "text": "attr_guide.dex_chain", "n": "dexWindowMs" },
+        "sequenceClick": { "rank": 3, "text": "attr_guide.dex_sequence", "n": "dexWindowMs" },
+        "bow": { "rank": 3, "text": "attr_guide.dex_bow" },
+        "long_bow": { "rank": 3, "text": "attr_guide.dex_long_bow" },
+        "all": { "rank": 2, "text": "attr_guide.dex_track" }
+      },
+      "agi": { "twin_daggers": { "rank": 3, "text": "attr_guide.agi_daggers" }, "all": { "rank": 2, "text": "attr_guide.agi_all" } },
+      "vit": { "all": { "rank": 2, "text": "attr_guide.vit_all" } },
+      "int": { "wand": { "rank": 3, "text": "attr_guide.int_staff" }, "staff": { "rank": 3, "text": "attr_guide.int_staff" }, "all": { "rank": 1, "text": "attr_guide.int_all" } },
+      "luk": { "all": { "rank": 1, "text": "attr_guide.luk_all" } }
+    }
+  },
   "levelUp": {
     "expPerLevel": 30,
     "atk": 2,

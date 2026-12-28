@@ -59,6 +59,8 @@ STAT_SHORT = {a['id']: a.get('short', a['id'].upper()) for a in STATS.get('attri
 STAT_INFO = {a['id']: a for a in STATS.get('attributes', [])}
 STAT_EFFECTS = '; '.join(E(STAT_SHORT.get(k, k)) + ' → ' + E(', '.join(f"{x['stat']} {x['per']:+g}" for x in a.get('effects', [])))
                          for k, a in STAT_INFO.items())
+STAT_EFFECTS += '. ATK by weapon: ' + E('; '.join(k + ' ' + ' + '.join(f'{STAT_SHORT.get(s, s)} {v:g}' for s, v in m.items())
+                                                  for k, m in STATS.get('weaponAtk', {}).items() if isinstance(m, dict)))
 
 # ---- simple pictures (SVG, drawn here) ----------------------------------------------------------------------------------
 PIC = {
@@ -303,7 +305,6 @@ def f_Weapon(l_strId, l_oItem):
     l_oTrial = next((w for w in TRIAL.get('weapons', []) if w.get('id') == l_strId), None)
     l_vHead = [('price', f'{l_oItem.get("price", "—")} G'), ('stats when worn', f_Stats(l_oItem.get('stats')) if l_oItem.get('stats') else '<span class="dim">none</span>'),
                ('smith family', f'{E(l_strFam)}: {f_Material(l_oFam["common"])} / {f_Material(l_oFam["rare"])}' if l_oFam else '<span class="dim">gold only</span>'),
-               ('battle clips', E(l_oItem.get('battleAnim', {}).get('character', '—'))),
                ('in the weapon trial', 'yes' if l_oTrial else 'no')]
     l_strHow = ''
     if l_oTrial:

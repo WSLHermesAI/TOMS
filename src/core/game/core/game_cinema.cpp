@@ -68,7 +68,7 @@ bool cGame::f_StartScene(const std::string& l_strScene, const std::string& l_str
     if (!l_jScene.is_object()) { std::fprintf(stderr, "[cinema] no scene \"%s\"\n", l_strScene.c_str()); return false; }
     const toms::sScene l_oScene = toms::cSceneBook::f_Read(l_jScene);
     std::vector<std::string> l_vParts = {toms::download_part::g_pszScene + l_strScene};   // the web: checked again, as a battle does (another weapon put on since)
-    if (!m_oGear.f_Equipped().m_strWeaponId.empty()) l_vParts.push_back(toms::download_part::g_pszGear + m_oGear.f_Equipped().m_strWeaponId);
+    l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oGear.f_WeaponKey());
     m_oFileGate.f_GateOn(l_vParts, true);
     m_oCinemaRun = toms::sCinemaRun{};
     f_CancelWalk();

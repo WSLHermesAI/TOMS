@@ -859,3 +859,16 @@ All 7 profiles, seeds 1–8, with Q196 and Q197 built and the battle by commands
 - **Potions carry the weak player.** The 50 % player used to die on F07–F09 every time. Most of the change is the pilot's: it now drinks, 71 potions a run, and the tower gives enough of them. **Q265 (the owner, 2026-12-24: Claude's recommendation):** no change until the owner has played it. If it is too easy: after one potion, none for 3 turns.
 - **Q200:** the learning player gets through (7 of 8), so F07–F09 stay as they are.
 - **Q201:** even with no fight skipped (detour 1.0, 6 runs) the 70 % hero ends at Lv 27, where the line is 28–32. **Q266 (the owner, 2026-12-24: Claude's recommendation):** the line comes down, the EXP stays. `balance_targets.json` `"level"` is now end 43, power 0.68 (was 50, 0.75): F13 Lv 12–16, F35 Lv 25–29. Only the report reads it.
+
+## 14. After the weapons' own attributes (2026-12-28)
+
+Q310: wand and staff hit by INT alone, daggers by STR and AGI, bows by STR and DEX ([03](03_PLAYER_MENU.md) §13). Seeds 1–6, before and after:
+
+| Profile | Reached the ending before | After |
+|---|---|---|
+| `beginner_50` | 2 of 6 (dead on F22, F25, F27, F31) | 3 of 6 (dead on F25, F30, F32) |
+| `average_70` | 4 of 6 (dead on F08, F35) | 6 of 6 |
+| `master_100` | 6 of 6, 44–47 min | 6 of 6, 44–47 min |
+
+- **No number was changed.** A difference of one or two runs in six is chance; nothing got clearly harder or easier.
+- **Not measured:** auto-play places no attribute points and does not pick a staff or daggers, so a hero built for one weapon still has to be tried by hand.

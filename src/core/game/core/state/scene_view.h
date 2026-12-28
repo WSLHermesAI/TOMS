@@ -11,7 +11,7 @@ namespace toms {
 struct sBattle3DCamera {
     glm::vec3 m_v3Eye{0.0f, 1.5f, 4.0f}, m_v3Look{0.0f, 0.9f, 0.0f};
     float m_fFovYDeg = 45.0f;
-    float m_fDim = 0.0f;   // 0..1: a special move darkens the stage (the 2D backdrop's black veil, as light)
+    float m_fDim = 0.0f;   // 0..1: a special move darkens the stage
     float m_fMoon = 1.0f;  // the moonlight now (clouds passing: battle.json "clouds")
 };
 // A point light on the stage this frame: a brazier's fire (flickering), a hit's flash (docs/gameplay/21 §4.4).

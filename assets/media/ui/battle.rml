@@ -23,7 +23,7 @@
     </div>
     <!-- the fighters' boxes: always there, the game places the animated player and monster in them (GameUi reads
          their layout each frame), or their still pictures fill them -->
-    <div id="player" class="fighter"><img data-if="!battle.player_anim" data-attr-sprite="battle.player_sprite"/></div>
+    <div id="player" class="fighter"></div>
 
     <div id="player-hp" class="hp"><div class="fill-bar good" data-style-width="battle.player_hp_pct + '%'"></div></div>
     <div id="player-hp-text" class="hp-text">{{battle.player_hp_text}}</div>
@@ -37,7 +37,7 @@
          data-class-n1="battle.foes.size == 1" data-class-n2="battle.foes.size == 2" data-class-n3="battle.foes.size == 3"
          data-class-n4="battle.foes.size == 4"
          data-class-down="f.down" data-class-target="f.target">
-        <div class="fbox"><img data-if="!f.anim" data-attr-sprite="f.sprite"/></div>
+        <div class="fbox"></div>
     </div></div>
     <!-- where each monster stands (the battle's own boxes; on the 3D stage, projected): a tap there picks it while
          the menu is open (never during a play: it would take the swipes), and while a
@@ -86,8 +86,8 @@
         <div data-for="t : battle.touch"><div data-attr-class="'tp ' + t.cls" data-style-left="t.x + 'px'" data-style-top="t.y + 'px'"
              data-style-width="t.w + 'px'" data-style-height="t.h + 'px'" data-style-border-radius="t.radius + 'px'"
              data-style-transform="'rotate(' + t.rot + 'deg)'" data-style-opacity="t.opacity">{{t.text}}</div></div>
-        <!-- (only while its play runs: the hero chooses in the command menu now, docs/gameplay/41) -->
-        <div id="play" data-if="battle.touch_kind == '' && battle.combo.running" data-class-cooling="battle.combo.cooling" data-event-click="act('battle_attack')">
+        <!-- (a press anywhere on the screen is its tap, only the timing counts: f_BattlePointer; shown only while its play runs: the hero chooses in the command menu now, docs/gameplay/41) -->
+        <div id="play" data-if="battle.touch_kind == '' && battle.combo.running" data-class-cooling="battle.combo.cooling">
             <div class="prompt">{{battle.combo.prompt}}</div>
             <div class="combo">
                 <div class="charge"><div class="charge-fill" data-style-height="battle.combo.charge_pct + '%'"></div></div>

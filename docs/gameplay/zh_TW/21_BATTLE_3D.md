@@ -2,6 +2,8 @@
 
 # 21 — 3D 戰鬥：3D 場景、2D 角色
 
+> **2D 戰鬥已在 2026-12-28 移除**（擁有者：「不要再有 2D 戰鬥的檔案和資源」）：所有戰鬥都是 3D（[engine/29](../../engine/zh_TW/29_3D_HERO.md)）。本文提到的 2D 角色、手繪背景、「關」選項和退回 2D 都是歷史；場景、光線和攝影機仍如本文所述。
+
 > 狀態（2026-11-12）：**B1、B2 已製作**（舞台、站在上面的 2D 角色、攝影機動作），角色的精靈已**直接畫在 3D 場景中**（§4.3：
 > 受場景的光照亮、有深度測試）；接著是 B3–B5。擁有者以提案回答了 Q88–Q93（「do it」，2026-11-11）：§7。
 
@@ -185,7 +187,7 @@ HUD 和所有 RmlUi 畫面、角色上方的提示（魔杖的圓圈、攻擊前
 | 特殊招式的變暗：舞台的光變暗，不是黑色遮罩 | `Battle3DCamera::m_fDim` |
 | 會動的光（2026-11-11，擁有者：「看起來像一張靜態的 3D 圖」）：兩個火盆（Poly Haven 石造火坑），各有一盞閃爍的暖色點光源和自己的火焰（`stage_fire`：火焰、火星、煙；`tools/battle3d/make_stage_fx.py`），畫在所在位置並依距離縮放；雲飄過月亮（月光在 60–100 % 之間變化）；場景中的每個戰鬥效果都會在最近的角色處短暫照亮舞台（打怪物時暖色、主角受擊時紅色）；樓層的光塵和螢火蟲飄在舞台上。battle.json `"fires"`、`"clouds"`、`"flash"`。渲染器可用月光 + 3 盞點光源（這些不投影） | `Game::f_Battle3DLights`、`f_AddBattle3DFlash`、`f_DrawBattle3DStageFx`、`battle_stage.cpp` |
 | 怪物即將使出特殊攻擊（危險格子亮起時）：攝影機壓低、靠近並仰望牠（牠佔滿畫面），稍微往旁邊轉一點讓景深顯現，並伴隨震動；在攻擊落下前回到原位，讓格子看得清楚；戰鬥的第一次會配合格子的介紹停留。battle.json 舞台 camera `"danger"`（zoom、height、lookAt、fovAdd、deg、ms、rumble、off）；開啟「減少效果」時不會發生。在攝影機後面的角色不畫 | `Game::f_Battle3DDangerShot`、`f_Battle3DCamera`（"low"） |
-| **Web**（2026-11-11）：瀏覽器中開啟舞台。單執行緒版本在進入樓層時於主執行緒製作（那裡會短暫停頓，實測 0.33 秒）；多執行緒版本在工作執行緒。瀏覽器的天空較小（256 px 的面、16 個取樣）且不快取（不在瀏覽器存放 17 MB）；沒有陰影。在這台電腦的 GPU 以 headless Chrome 實測：兩個版本都能載入並畫出舞台（45 次繪製），所有著色器都能編譯。（太慢的裝置原本會改回畫好的背景；Q94 之後保留 3D 舞台，設定 > 3D 戰鬥可選輕量或關閉。）用 `node tools/web_smoke_test.mjs <build> <out> --battle --gpu` 檢查 | `battle_stage.cpp`、`game_session.cpp`、`main_sdl.cpp`、`tools/web_smoke_test.mjs` |
+| **Web**（2026-11-11）：瀏覽器中開啟舞台。單執行緒版本在進入樓層時於主執行緒製作（那裡會短暫停頓，實測 0.33 秒）；多執行緒版本在工作執行緒。瀏覽器的天空較小（256 px 的面、16 個取樣）且不快取（不在瀏覽器存放 17 MB）；當時沒有陰影（2026-12-28 起畫面品質「高」和「中」有）。在這台電腦的 GPU 以 headless Chrome 實測：兩個版本都能載入並畫出舞台（45 次繪製），所有著色器都能編譯。（太慢的裝置原本會改回畫好的背景；Q94 之後保留 3D 舞台，設定 > 3D 戰鬥可選輕量或關閉。）用 `node tools/web_smoke_test.mjs <build> <out> --battle --gpu` 檢查 | `battle_stage.cpp`、`game_session.cpp`、`main_sdl.cpp`、`tools/web_smoke_test.mjs` |
 | 縮放為零的節點不畫（城堡隱藏的零件）：舞台一幀 45 次繪製 + 41 次陰影繪製（原本約 200）；Debug GPU 16.6 → 約 3 ms | `gltf_renderer.cpp` |
 | 開關：`--battle-3d=on|off`；桌面版一般遊玩開啟，腳本執行（參考圖）、Web 和 Android 關閉；情境用 `"battle3d": true` 開啟 | `main_sdl.cpp`、`game_scenario.cpp` |
 | 角色的精靈在場景中（2026-11-12，§4.3）：畫在世界群組裡（每個像素以公尺擺在角色腳上，面向攝影機），再由舞台用模型的著色器畫出：受月光、火和閃光照亮，有深度測試，alpha 混合，依距離排序；火盆的火同樣方式畫，不受光（左邊的火焰在弓箭手的弓後面）。不會被切掉（第一版把角色畫進卡片圖：圖的邊緣切掉了舉起的手和弓）。實測：怪物攻擊命中時弓箭手的亮度 76 → 117 並轉紅。battle.json 舞台 `"sprites"`（`glow`、`off`）；舞台共 10 個檔案，1.2 MB | `IRenderer::f_BeginWorld`、`BgfxRenderer::f_WorldGroups`、`Game::f_DrawBattle3DFighter` / `f_Battle3DSpriteMatrix`、`BattleStage::f_DrawSprites`、`GltfRenderer::f_DrawSprites` |

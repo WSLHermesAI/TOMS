@@ -1,5 +1,5 @@
 // battle_system_approach.cpp -- a close weapon jumps to its monster (docs/gameplay/41 §4; hero_approach.h), part of cBattleSystem:
-// which attacks jump in, when he goes back, where he is meanwhile (on the 3D stage and on the 2D screen), his clips and dust.
+// which attacks jump in, when he goes back, where he is meanwhile, his clips and dust.
 #include "battle_system.h"
 
 #include "Audio.h"
@@ -8,7 +8,6 @@
 #include "battle_tuning.h"
 #include "battle_view_state.h"
 #include "field_keys.h"
-#include "fighter_view.h"
 #include "fx_place.h"
 #include "game_names.h"
 #include "owned_gear.h"
@@ -42,7 +41,7 @@ bool toms::cBattleSystem::f_ApproachFor(const toms::sCommandChoice& l_oC) const 
 
 void toms::cBattleSystem::f_StartApproach() {
     m_oApproach.f_Start(m_oCs.m_iTarget);
-    if (m_oBView.m_bBattle3DOn) m_oShots.f_Start({m_oCs.m_iTarget}, toms::eShotKind::Beside);
+    if (m_oBView.m_bBattle3DOn && !m_bFixedTimes) m_oShots.f_Start({m_oCs.m_iTarget}, toms::eShotKind::Beside);
 }
 
 // A move with a close weapon: its introduction on his own spot, then the jump; its attack waits for the landing
@@ -85,15 +84,12 @@ void toms::cBattleSystem::f_JumpDust() {
     if (!l_strSound.empty()) m_oAudio.f_Play(l_strSound);
     if (l_strDust.empty() || m_bNoVisuals) return;
     const float l_fScale = l_jJ.value(toms::field::g_pszDustScale, 1.0f);
-    if (f_Battle3DSpritesOn()) {
+    if (f_SceneOn()) {
         toms::sFxPlace l_oP;
         l_oP.m_bWorld = true;
         l_oP.m_v3At = f_HeroGround();
         l_oP.m_fScale = l_fScale;
         f_StartWorldFx(l_strDust, -1, l_oP);
-    } else {
-        const glm::vec4 l_v4B = f_FighterBox(-1);
-        f_PlayBattleFxAt(l_strDust, l_v4B.x + l_v4B.z * 0.5f, l_v4B.y + l_v4B.w, false, 0, l_fScale);
     }
 }
 
@@ -119,25 +115,10 @@ glm::vec3 toms::cBattleSystem::f_Battle3DHeroFeet() const { return f_HeroGround(
 
 glm::vec3 toms::cBattleSystem::f_FighterGround(int l_iWho) const { return l_iWho < 0 ? f_HeroGround() : f_Battle3DMark(l_iWho); }
 
-// Without a 3D stage: across the screen to the monster's side and back, how far from his box (design pixels)
-glm::vec2 toms::cBattleSystem::f_HeroAwayPx() const {
-    if (!m_oApproach.f_On() || m_oBView.m_bBattle3DOn) return glm::vec2(0.0f);
-    const glm::vec4 l_v4H = m_oBView.m_v4PlayerBox;
-    auto l_fnAt = [&](int l_iPlace) {
-        if (l_iPlace < 0) return glm::vec2(0.0f);
-        const glm::vec4 l_v4F = f_FighterBox(l_iPlace);
-        const float l_fSide = l_v4F.x + l_v4F.z * 0.5f >= l_v4H.x + l_v4H.z * 0.5f ? -1.0f : 1.0f;
-        return glm::vec2(l_v4F.x + l_v4F.z * 0.5f + l_fSide * (l_v4F.z * 0.3f + l_v4H.z * 0.4f) - (l_v4H.x + l_v4H.z * 0.5f), l_v4F.y + l_v4F.w - (l_v4H.y + l_v4H.w));
-    };
-    glm::vec2 l_v2Off = glm::mix(l_fnAt(m_oApproach.f_From()), l_fnAt(m_oApproach.f_To()), m_oApproach.f_Way()) - glm::vec2(0.0f, l_v4H.w * 0.2f * m_oApproach.f_Up());
-    l_v2Off.y = std::max(l_v2Off.y, std::min(0.0f, l_v4H.w * 0.2f - l_v4H.y));   // (his painted head reaches a fifth over his box: it stays on the screen)
-    return l_v2Off;
-}
-
 bool toms::cBattleSystem::f_HeroAtFoe() const { return m_oApproach.f_There(); }
 bool toms::cBattleSystem::f_HeroAtHome() const { return !m_oApproach.f_On(); }
 
-// The clip of his jump now, if he has one (the 2D heroes jump in the pose they have); "" when he is not on his way
+// The clip of his jump now; "" when he is not on his way
 std::string toms::cBattleSystem::f_JumpClip() const {
     std::string l_strClip;
     switch (m_oApproach.f_Phase()) {
@@ -147,5 +128,5 @@ std::string toms::cBattleSystem::f_JumpClip() const {
         case toms::eApproachPhase::Back: l_strClip = toms::state::g_pszJumpBack; break;
         default: break;
     }
-    return !l_strClip.empty() && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_strClip) ? l_strClip : std::string();
+    return !l_strClip.empty() && m_oBView.m_upHero && m_oBView.m_upHero->f_Has(l_strClip) ? l_strClip : std::string();
 }

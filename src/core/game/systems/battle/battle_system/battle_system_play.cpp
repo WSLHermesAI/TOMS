@@ -174,6 +174,8 @@ void toms::cBattleSystem::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) 
     if (l_iPhase == 0) f_SkipBossIntro();
     if (l_iPhase == 0 && f_CellIntroOn()) return;   // no new press while everything waits; a pull already held can still let go
     if (f_HeroDown()) { m_oBView.m_bTouchHeld = false; return; }   // knocked down (f_KnockDownHero): his play was stopped, nothing new
+    // a wand, daggers, a hammer: only the timing counts, so a press anywhere on the screen is the tap (the owner, 2026-12-28)
+    if (l_iPhase == 0 && m_oCs.m_bActive && !m_oCs.m_bWinPending && !m_oCs.m_oSkill.m_bOn && m_oCs.m_oCombo.f_Running()) { f_BattleTapAttack(); return; }
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || !m_oCs.m_oTouch.f_Running()) { m_oBView.m_bTouchHeld = false; return; }
     if (m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_ePhase != sCombatState::sSkillRun::ePhase::Play) return;   // a move's show: watch it
     if (l_iPhase == 0 && !m_oCs.m_oTouch.f_Started() && m_oCs.m_ePace == toms::ePace::Stamina && m_oCs.m_fStamina < (float)m_oTuning.m_oPaceSettings.m_iAttackCost) {
@@ -366,7 +368,7 @@ int toms::cBattleSystem::f_NormalHitDamage(int l_iFoe) const {
 void toms::cBattleSystem::f_PlayAnswerClip() {
     if (!f_BattleRigReady()) return;
     const toms::sComboTier* l_pTier = f_ComboTier();
-    const bool l_bHas = l_pTier && m_oBView.m_upPlayerView && !l_pTier->m_strClip.empty() && m_oBView.m_upPlayerView->f_Has(l_pTier->m_strClip);
+    const bool l_bHas = l_pTier && m_oBView.m_upHero && !l_pTier->m_strClip.empty() && m_oBView.m_upHero->f_Has(l_pTier->m_strClip);
     m_oBView.m_iBlowMostMs = f_BlowRules().value(toms::field::g_pszAnswerMs, 100);
     f_SetBattleRigState(toms::state::g_pszAttack, true, l_bHas ? l_pTier->m_strClip : std::string());
 }

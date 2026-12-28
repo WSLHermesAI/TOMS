@@ -33,7 +33,7 @@ SOURCE = ROOT / "Build" / "font-cache" / "NotoSansCJKtc-Regular.otf"
 OUTPUT = ROOT / "assets" / "media" / "fonts" / "NotoSansCJKtc-TOMS.otf"
 
 # Written by C++ code rather than data files (HUD separators, arrows, check marks).
-EXTRA = "▶◀▲▼←→↑↓•·—–…「」『』（）：，。！？、；《》〈〉×✓★☆♥●◆"
+EXTRA = "\u00a0▶◀▲▼←→↑↓•·—–…「」『』（）：，。！？、；《》〈〉×✓★☆♥●◆"
 
 
 def json_strings(value, out):

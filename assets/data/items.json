@@ -181,9 +181,6 @@
       "blueOuter": 35,
       "redOuter": 60,
       "maxMult": 2.0
-    },
-    "battleAnim": {
-      "set": "anim/sets/wand.animset"
     }
   },
   "bow": {
@@ -204,9 +201,6 @@
       "blueOuter": 32,
       "redOuter": 60,
       "maxMult": 1.6
-    },
-    "battleAnim": {
-      "set": "anim/sets/bow.animset"
     }
   },
   "long_bow": {
@@ -227,9 +221,6 @@
       "blueOuter": 32,
       "redOuter": 60,
       "maxMult": 1.6
-    },
-    "battleAnim": {
-      "set": "anim/sets/long_bow.animset"
     }
   },
   "twin_daggers": {
@@ -250,9 +241,6 @@
       "blueOuter": 20,
       "redOuter": 45,
       "maxMult": 2.2
-    },
-    "battleAnim": {
-      "set": "anim/sets/twin_daggers.animset"
     }
   },
   "war_hammer": {
@@ -273,9 +261,6 @@
       "blueOuter": 40,
       "redOuter": 75,
       "maxMult": 2.6
-    },
-    "battleAnim": {
-      "set": "anim/sets/war_hammer.animset"
     }
   },
   "cloth_robe": {
@@ -377,10 +362,7 @@
     "important": false,
     "actives": [
       "a_qingxiao_edge"
-    ],
-    "battleAnim": {
-      "set": "anim/sets/sword.animset"
-    }
+    ]
   },
   "soul_echo_bell": {
     "type": "talent",
@@ -1058,9 +1040,6 @@
       "blueOuter": 32,
       "redOuter": 60,
       "maxMult": 2.2
-    },
-    "battleAnim": {
-      "set": "anim/sets/sword.animset"
     }
   },
   "memory_blade": {
@@ -1081,9 +1060,6 @@
       "blueOuter": 32,
       "redOuter": 60,
       "maxMult": 2.2
-    },
-    "battleAnim": {
-      "set": "anim/sets/memory_blade.animset"
     }
   },
   "greatsword": {
@@ -1104,9 +1080,6 @@
       "blueOuter": 32,
       "redOuter": 60,
       "maxMult": 2.8
-    },
-    "battleAnim": {
-      "set": "anim/sets/greatsword.animset"
     }
   },
   "staff": {
@@ -1127,9 +1100,6 @@
       "blueOuter": 32,
       "redOuter": 60,
       "maxMult": 2.2
-    },
-    "battleAnim": {
-      "set": "anim/sets/staff.animset"
     }
   },
   "key_cage": {

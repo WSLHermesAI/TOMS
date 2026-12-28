@@ -1,5 +1,12 @@
 # 17. Weapon families, play types, resistances and battle talk (the owner's ideas, 2026-10-31 night)
 
+> **The 2D battle was removed on 2026-12-28** (the owner: "no more 2D battle file and resources"): every fight is in 3D ([engine/29](../engine/29_3D_HERO.md)). §12 and the later notes on painted poses, painted monsters and
+> `backdrops` are history.
+>
+> **The bar asks for timing only** (the owner, 2026-12-28): a weapon played on the bar (wand, twin daggers, war hammer, magic knife, bare hands) takes a
+> click or a tap **anywhere on the screen**; only when it comes counts (`cBattleSystem::f_BattlePointer`; `scenario.battle_tap_anywhere`). Buttons keep
+> their own clicks.
+
 The owner's notes after playing the battle of [15](15_BATTLE_REVAMP.md) and [16](16_SKILLS_AND_PLAYS.md): issues found,
 and a larger plan. In short:
 - weapons come in **families** with their own levels and abilities;

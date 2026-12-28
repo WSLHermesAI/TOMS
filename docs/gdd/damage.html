@@ -62,7 +62,7 @@
 <tr><td>critMax</td><td>0.5</td><td><span class="en">at most 50%</span><span class="zh">最多 50%</span></td></tr>
 <tr><td>foeCritBase</td><td>0.03125</td><td><span class="en">a monster's crit before its DEX</span><span class="zh">怪物敏捷之前的爆擊率</span></td></tr>
 </tbody></table></div>
-<p><span class="en">Hero ATK = his level's ATK + equipment + skills + STR above base. A play's many small hits (each swipe, each answer) use the base with no rolls, at least 1.</span><span class="zh">主角攻擊 = 等級的攻擊 + 裝備 + 技能 + 超過基礎值的力量。操作中的許多小命中（每一滑、每個回應）用不擲骰的基礎值，至少 1。</span></p>
+<p><span class="en">Hero ATK = his level's ATK + equipment + skills + the attributes its weapon uses, above base (STR; wand and staff: INT only; daggers: half STR, half AGI; bows: half STR, half DEX). A play's many small hits (each swipe, each answer) use the base with no rolls, at least 1.</span><span class="zh">主角攻擊 = 等級的攻擊 + 裝備 + 技能 + 武器所用能力超過基礎值的部分（力量；魔杖和法杖只看智力；匕首力量、敏捷各半；弓力量、靈巧各半）。操作中的許多小命中（每一滑、每個回應）用不擲骰的基礎值，至少 1。</span></p>
 <h2 id="bar"><span class="en">5: the power bar</span><span class="zh">5：力量條</span></h2>
 <pre class="formula">mult   = 0.2 + (maxMult - 0.2) x power / 100
 damage = ceil(base x mult)

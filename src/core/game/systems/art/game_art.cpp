@@ -2,10 +2,8 @@
 #include "game_art.h"
 
 #include "anim_clip.h"
-#include "anim_set.h"
 #include "atlas_file.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
-#include "fighter_view.h"
 #include "game_content.h"
 #include "game_helpers.h"
 #include "game_settings.h"
@@ -74,30 +72,6 @@ void toms::cGameArt::f_SpriteUV(int l_iLayer, float l_arrUv[4]) const {
     l_arrUv[0]=l_fU0; l_arrUv[1]=l_fV0; l_arrUv[2]=l_fU1; l_arrUv[3]=l_fV1;
 }
 
-std::unique_ptr<toms::cFighterView> toms::cGameArt::f_MakeFighterView(const toms::sFighterLook& l_oLook, toms::cAnimFighterView::Fit l_fnFit,
-                                                         float l_fUnitsTall, bool l_bBoxSide) {
-    if (!m_upRes) return nullptr;
-    // (this is the 2D one: the 3D fighters come from data/actors3d.json, docs/engine/29_3D_HERO.md §4)
-    auto l_fnLoad = [this](const std::string& l_strPath) -> std::shared_ptr<toms::res::cAnimRes> {
-        if (l_strPath.empty()) return nullptr;
-        auto l_spA = m_upRes->f_Get<toms::res::cAnimRes>(l_strPath);
-        if (!l_spA->f_Ok()) { std::fprintf(stderr, "[battle] %s: %s\n", l_strPath.c_str(), l_spA->f_Error().c_str()); return nullptr; }
-        return l_spA;
-    };
-    toms::anim::sAnimSet l_oSet{l_oLook.m_strCharacter, l_oLook.m_strHeld, l_oLook.m_strHeldFar};
-    if (!l_oLook.m_strSet.empty()) {   // an .animset: the character and its weapons as one (docs/engine/05 "Animation sets")
-        std::string l_strText, l_strErr;
-        toms::anim::sAnimSet l_oRead;
-        if (!toms::f_VfsReadAll(m_upRes->f_Resolve(l_oLook.m_strSet), l_strText) || !toms::anim::f_ParseAnimSet(l_strText, l_oRead, &l_strErr))
-            std::fprintf(stderr, "[battle] %s: %s\n", l_oLook.m_strSet.c_str(), l_strErr.empty() ? "cannot read" : l_strErr.c_str());
-        else
-            l_oSet = toms::anim::f_Resolved(l_oRead, l_oLook.m_strSet);
-    }
-    auto l_spCharacter = l_fnLoad(l_oSet.m_strCharacter), l_spHeld = l_fnLoad(l_oSet.m_strHeld), l_spHeldFar = l_fnLoad(l_oSet.m_strHeldFar);
-    if (!l_spCharacter && !l_spHeld) return nullptr;
-    return std::make_unique<toms::cAnimFighterView>(l_spCharacter, l_spHeld, std::move(l_fnFit), l_fUnitsTall, l_bBoxSide, l_spHeldFar);
-}
-
 std::string toms::cGameArt::f_LookOf(const sStage& l_oSt) const {
     return m_oS3.m_mapLooks.count(l_oSt.m_strTheme) ? l_oSt.m_strTheme : m_oS3.m_strDefaultLook;   // (stage3d.json, read once: f_LoadStage3DView)
 }
@@ -109,12 +83,7 @@ toms::anim::sClip toms::cGameArt::f_FitClipToCharacter(const toms::anim::sClip& 
         l_oOut = l_itIt->second;
         return true;
     };
-    glm::vec2 l_v2Nudge(0.0f);
-    if (m_oData.m_jCharacterFit.is_object() && m_oData.m_jCharacterFit.contains(l_strSprite)) {
-        const nlohmann::json& l_jHand = m_oData.m_jCharacterFit[l_strSprite].value(toms::field::g_pszHand, nlohmann::json::array());
-        if (l_jHand.is_array() && l_jHand.size() == 2) l_v2Nudge = {l_jHand[0].get<float>(), l_jHand[1].get<float>()};
-    }
-    return toms::anim::f_FitCharacter(l_oClip, l_strSprite, l_fnBoxOf, l_v2Nudge);
+    return toms::anim::f_FitCharacter(l_oClip, l_strSprite, l_fnBoxOf, glm::vec2(0.0f));
 }
 
 // The game's loaded sprite atlas, as the cache's kSpriteAtlas: clips and effects that name ".../atlas/game.atlas" (or

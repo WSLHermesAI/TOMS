@@ -110,9 +110,13 @@ void cGame::f_ScenarioSettings(const nlohmann::json& l_jSc, const std::string& l
         m_oWalkView.f_Camera().f_SetLevel((toms::eCameraLevel)l_iLevel);
         m_oWalkView.f_Camera().f_SetIntroOn(l_jSc.value(toms::field::g_pszFloorIntro, false));
     }
+    if (const int l_iGfx = l_jSc.value(toms::field::g_pszGraphicsLevel, -1); l_iGfx >= 0) {   // Settings > Graphics quality (toms::gfx::eLevel), not saved
+        for (int l_iO = 0; l_iO < toms::gfx::g_iCount; ++l_iO) m_oSettings.m_arrGfx[(size_t)l_iO] = toms::gfx::f_LevelChoice(l_iGfx, l_iO);
+        m_oSettings.m_iBattle3D = toms::gfx::f_LevelBattle3D(l_iGfx);
+    }
     m_oScenario.m_fScenarioBattleSpeed = std::max(0.1f, l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszSpeed, 1.0f));
     if (l_jSc.value(toms::field::g_pszActors3d, false)) m_oCast.f_SetAllowed(true);   // the 3D hero and monsters (docs/engine/29 §4)
-    if (l_jSc.value(toms::field::g_pszBattle3d, false)) m_oBView.m_bBattle3DAllowed = true;   // the battle on its 3D stage (docs/gameplay/21), as in normal play
+    if (l_jSc.value(toms::field::g_pszBattle3d, false)) { m_oBView.m_bBattle3DAllowed = true; m_oCast.f_SetAllowed(true); }   // the battle drawn (docs/gameplay/21), as in normal play
     const nlohmann::json l_jTest = l_jSc.value(toms::field::g_pszTest, nlohmann::json::object());
     m_oScenario.m_iScenarioTestFrames = l_jTest.value(toms::field::g_pszFrames, 0);
     m_oScenario.m_strScenarioTestKeys = l_jTest.value(toms::field::g_pszKeys, std::string());

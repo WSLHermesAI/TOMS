@@ -1,12 +1,12 @@
 // battle_view_state.h -- what the battle screen shows: the 3D stage's view, the fighters' boxes, the hero's and the
-// monsters' rigs, the backdrop, the battle's particles, the plays' on-screen state (cGame::m_oBView).
+// monsters' rigs, the place's air effects, the battle's particles, the plays' on-screen state (cGame::m_oBView).
 // It goes to the battle node with the battle's functions (docs/project/14_GAME_NODES.md §5 step 1).
 // One of cGame's state groups (docs/project/14_GAME_NODES.md §8).
 #pragma once
 
 #include "battle_state.h"    // toms::g_iMaxFoes (battle_party.h)
-#include "fighter_view.h"    // toms::cFighterView
-#include "anim_player.h"     // toms::anim::cAnimPlayer
+#include "actor3d.h"         // toms::cActor3D
+#include "fx_place.h"        // toms::sFxPlace
 #include "particle_fx.h"     // toms::fx::cEffectInstance
 
 #include <cstdint>
@@ -23,10 +23,11 @@ struct sBattle3DFlash { glm::vec3 m_v3Pos{0.0f}, m_v3Color{1.0f}; float m_fInten
 
 // One rig a foe (cs.foes, the same order).
 struct sFoeRig {
-    std::unique_ptr<cFighterView> m_upView;        // its look (looks.json: 2D clips or 3D), made on its first state
+    std::unique_ptr<cActor3D> m_upActor;           // its 3D figure (actors3d.json), made on its first state
+    glm::vec4 m_v4Tint{1.0f};                      // enemies.json "tint": a monster made from another's look
     std::string m_strState, m_strClip;
-    std::string m_strSprite;                       // the sprite the view was made for (transformInto: a new one)
-    std::string m_strBeatClip;                     // a 3D one: the clip of its attack beat, started (f_StepBeatActor)
+    std::string m_strFor;                          // the monster the figure was made for (transformInto: a new one)
+    std::string m_strBeatClip;                     // the clip of its attack beat, started (f_StepBeatActor)
     int m_iStartAtMs = 0;                          // ...the next clip asked for starts this far in
     std::string m_strRequest;                      // attack / hurt / die: played from the start on the next update
     int m_iFlashMs = 0;                            // just hit: its colours white for this long
@@ -78,9 +79,9 @@ struct sBattleViewState {
     std::string m_strBattleRigClip;   // the clip the battle picture plays for the rig state ("" = none found)
     float m_fBattleRigSpeed = 1.0f;   // ...this many times faster (a move's volley, special_moves.json "speed")
     std::string m_strBattleRigWeapon;
-    std::unique_ptr<cFighterView> m_upPlayerView;   // FighterView: 2D clips or 3D, the weapon's battleAnim decides
+    std::unique_ptr<cActor3D> m_upHero;             // his 3D figure, by the weapon he wears (actors3d.json "hero")
     std::string m_strBattleRigState;
-    std::string m_strReleaseFx;                     // a 3D hero's: his weapon's effect, waiting for his clip's "@release"
+    std::string m_strReleaseFx;                     // his weapon's effect, waiting for his clip's "@release"
     int m_iBlowInMs = 0;                            // ...his blow lands in this long: the monster falls no sooner
     int m_iBlowMostMs = 0;                          // ...the next clip's blow at most this long after the tap (0: battle.json "blow" "blowMs")
     float m_fArrowBurst = 0.0f;                     // the arrow let go now bursts this big where it hits (0: none)
@@ -90,13 +91,11 @@ struct sBattleViewState {
     // ---- the monsters on the battle screen: one rig a foe ----
     std::vector<sFoeRig> m_vFoeRigs;
 
-    // ---- the battle's background (battle.json "backdrops", by floor; docs/gameplay/17 §19): an .anim, particles over it ----
-    std::string m_strBackdropAnim;
-    std::string m_strPaintedClip;            // the painted picture's clip, not read yet: only when no 3D stage takes its place (empty: read, or none)
-    bool m_bStageAsked = false;              // this fight's 3D stage was picked and the host has had a frame to say if it comes
-    anim::cAnimPlayer m_oBackdrop;
-    std::vector<fx::cEffectInstance> m_vBackdropFx;
-    float m_fBackdropW = 1.0f, m_fBackdropH = 1.0f;
+    // ---- the fight's place (battle.json "stages3d"; battle_places.h) ----
+    bool m_bPlacePicked = false;             // this fight's place, its air and its music are chosen
+    bool m_bStageAsked = false;              // ...and the host has had a frame to say if its 3D stage comes
+    std::vector<fx::cEffectInstance> m_vAirFx;   // what floats in its air (the place's "air"), over the whole screen
+    std::vector<std::unique_ptr<cActor3D>> m_vWaiting;   // a boss's sequence: the monsters still to come, by step
 
     // ---- the battle's particles: one-shot effects at the player's weapon or a monster, drawn over both ----
     std::vector<sBattleFx> m_vBattleFx;

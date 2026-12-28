@@ -152,10 +152,22 @@ std::string toms::cGameUi::f_ItemEffectSummary(const std::string& l_strId) const
     for (const char* l_pszK : {toms::field::g_pszKeyYellow, toms::field::g_pszKeyBlue, toms::field::g_pszKeyRed}) l_fnAdd(l_pszK, m_oItems.f_Name(l_pszK, m_oLocale));
     for (const sAttrDef& l_oA : m_oStats.f_Defs()) l_fnAdd(l_oA.m_strId, l_oA.m_strShortName);
     if (l_jEff.contains(toms::field::g_pszWarp)) l_vParts.push_back("Warp");
-    if (l_vParts.empty()) l_vParts.push_back(m_oLocale.f_Tr(toms::INVENTORY_TEXT::g_pszNoEffect));
+    if (l_vParts.empty() && m_oItems.f_Type(l_strId) != toms::field::g_pszWeapon) l_vParts.push_back(m_oLocale.f_Tr(toms::INVENTORY_TEXT::g_pszNoEffect));
     std::string l_strOut;
     for (size_t l_nI = 0; l_nI < l_vParts.size(); ++l_nI) l_strOut += (l_nI ? " • " : "") + l_vParts[l_nI];
     return l_strOut;
+}
+
+std::string toms::cGameUi::f_WeaponDamageFrom(const std::string& l_strId) const {
+    if (m_oItems.f_Type(l_strId) != toms::field::g_pszWeapon) return {};
+    const auto l_vFrom = m_oStats.f_DamageFrom(l_strId);
+    std::string l_strOut;
+    bool l_bEqual = l_vFrom.size() == 2;
+    for (const auto& [l_pA, l_fPer] : l_vFrom) {
+        l_strOut += (l_strOut.empty() ? "" : m_oLocale.f_Tr(toms::ATTR_GUIDE_TEXT::g_pszDamageAnd)) + l_pA->m_strShortName + "\xC2\xA0" + m_oLocale.f_Tr(l_pA->m_strNameKey);   // (a space no line breaks at)
+        l_bEqual = l_bEqual && l_fPer == l_vFrom.front().second;
+    }
+    return l_bEqual ? f_TrParam(m_oLocale.f_Tr(toms::ATTR_GUIDE_TEXT::g_pszDamageHalf), toms::field::g_pszX, l_strOut) : l_strOut;
 }
 
 void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
@@ -227,7 +239,11 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszTitleRow)     { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_ClickRow(l_iArg)); return; }
     if (l_strName == toms::ui::g_pszTitleHover)   { if (m_oTitle.f_IsOpen()) m_oTitle.f_HoverRow(l_iArg); return; }
     if (l_strName == toms::ui::g_pszTitleBack)    { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_Cancel()); return; }
-    if (l_strName == toms::ui::g_pszTitleConfirm) { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_AnswerConfirm(l_iArg != 0)); return; }
+    if (l_strName == toms::ui::g_pszTitleConfirm) { 
+        if (!m_oTitle.f_IsOpen()) return;   // (the first download's question has three answers: 1 high, 0 medium, 2 low)
+        f_HandleTitleAction(m_oTitle.f_FirstQualityOpen() ? m_oTitle.f_AnswerFirstQuality(l_iArg == 1 ? 0 : l_iArg == 0 ? 1 : l_iArg) : m_oTitle.f_AnswerConfirm(l_iArg != 0));
+        return;
+    }
     // ---- the main screen (docs/gameplay/27 §6) ----
     if (l_strName.rfind(toms::ui::g_pszMainClimb, 0) == 0 || l_strName.rfind(toms::ui::g_pszMainTown, 0) == 0 || l_strName == toms::ui::g_pszMainStory || l_strName == toms::ui::g_pszMainChapter ||
         l_strName == toms::ui::g_pszMainBack || l_strName == toms::ui::g_pszMainVillage || l_strName == toms::ui::g_pszMainPlace ||

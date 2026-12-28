@@ -295,6 +295,9 @@ after the clip ends without drawing the bow again. `STRAIN` in the script sets h
 
 ### Characters and what they hold: two files, bound in code
 
+> **History.** The files and scripts named in this part are gone since 2026-12-28 (the 2D battle: [29](29_3D_HERO.md) §1). The code
+> that plays two files together and the `.animset` format stay, for the animation editor.
+
 A character's motion and the thing it holds are **two .anim files**, bound together by the game:
 
 - [`assets/media/anim/archer_bow.anim`](../../assets/media/anim/archer_bow.anim): **only the character** shooting a bow
@@ -346,6 +349,9 @@ archer
 
 ### Animation sets: a character and its weapons (2026-12-20)
 
+> **History.** The files and scripts named in this part are gone since 2026-12-28 (the 2D battle: [29](29_3D_HERO.md) §1). The code
+> that plays two files together and the `.animset` format stay, for the animation editor.
+
 The owner (2026-12-20): "the hero is the same with every weapon; the weapon is not bound to the character: import the
 character and the weapon in the anim editor and make them one animation set". A set is a small file that names the
 files, which stay apart:
@@ -386,6 +392,9 @@ assets/media/anim/sets/twin_daggers.animset  ... "heldFar": "../weapons/twin_dag
   set to its files).
 
 ### Monsters in battle
+
+> **History.** The files and scripts named in this part are gone since 2026-12-28 (the 2D battle: [29](29_3D_HERO.md) §1). The code
+> that plays two files together and the `.animset` format stay, for the animation editor.
 
 The monster on the battle screen moves with the fight: it breathes while it waits, lunges when it attacks, flinches when
 it is hit and fades out when it is beaten. One file for every monster: `assets/media/anim/monster_battle.anim`, written

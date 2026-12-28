@@ -1280,64 +1280,6 @@ int f_RunSelfTest(cAnimMainWindow& l_oW, const QString& l_oFile, const QString& 
                         !l_pG->m_vDeformKeys.empty() && toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "chest")->m_vRotKeys.size() == 3,
                     "tutorial: Open Tutorial Finished File: 3 bones, painted weights that fit the mesh, a breath, a sway");
     }
-    {   // Preview as Character (docs/engine/05 "Characters"): assets/media/anim/archer_bow.anim shown as other characters.
-        const QString l_oArcherFile = QFileInfo(l_oFile).dir().filePath(QStringLiteral("../../assets/media/anim/archer_bow.anim"));
-        if (!QFileInfo::exists(l_oArcherFile)) {
-            l_bOk &= f_Check(false, "character: assets/media/anim/archer_bow.anim");
-        } else if (l_pEd->f_OpenFile(l_oArcherFile, false)) {
-            f_ProcessEvents();
-            const QStringList l_oWho = l_pDoc->f_CharacterChoices();
-            l_bOk &= f_Check(l_oWho.contains(QStringLiteral("player")) && l_oWho.contains(QStringLiteral("player_knight_girl")) && l_oWho.size() >= 11,
-                        "character: every player_* sprite is offered");
-            l_bOk &= f_Check(l_pDoc->f_DrawClip() == l_pDoc->f_Clip(), "character: as made, the view draws the clip itself");
-            const glm::vec3 l_v3HandMade = toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "hand")->m_v3Pos;
-            l_pDoc->f_SetPreviewCharacter(QStringLiteral("player_knight_girl"));
-            f_ProcessEvents();
-            const toms::anim::sClip* l_pShown = l_pDoc->f_DrawClip();
-            const toms::anim::sNode* l_pBody = l_pShown ? toms::anim::f_FindNode(l_pShown->m_oRoot, "body") : nullptr;
-            const toms::anim::sNode* l_pHand = l_pShown ? toms::anim::f_FindNode(l_pShown->m_oRoot, "hand") : nullptr;
-            l_bOk &= f_Check(l_pShown != l_pDoc->f_Clip() && l_pBody && l_pBody->m_strSprite == "game:player_knight_girl" && l_pHand && l_pHand->m_v3Pos.x > l_v3HandMade.x,
-                        "character: the view draws the knight girl, the bow further out (a wider body)");
-            l_bOk &= f_Check(l_pDoc->f_DrawClip() == l_pShown, "character: the fitted copy is kept (poses stay valid)");
-            l_bOk &= f_Check(toms::anim::f_FindNode(l_pDoc->f_Clip()->m_oRoot, "body")->m_strSprite == "game:player", "character: the clip itself is unchanged");
-            l_bOk &= f_Check(l_pDoc->f_SelectNodeByName(QStringLiteral("hand")) && l_pDoc->f_DrawNode(l_pDoc->f_SelectedNode()) == l_pHand,
-                        "character: the selected node is found in the drawn copy (gizmo, outline)");
-            l_bOk &= f_Check(l_pEd->f_Viewport()->grab().save(QDir(l_oOutDir).filePath(QStringLiteral("character_knight.png"))), "character_knight.png");
-            l_pDoc->f_SetPreviewCharacter(QString());
-            f_ProcessEvents();
-            l_bOk &= f_Check(l_pDoc->f_DrawClip() == l_pDoc->f_Clip(), "character: back to as made");
-        } else {
-            l_bOk &= f_Check(false, "character: open archer_bow.anim");
-        }
-    }
-    {   // File > Animation Set (AnimSetMenu.h): the sword's set opens on its character with the sword in its hand; editing
-        // the weapon, the character comes along around it. (The set is only read: nothing of it is saved here.)
-        const QString l_oSetFile = QFileInfo(l_oFile).dir().filePath(QStringLiteral("../../assets/media/anim/sets/twin_daggers.animset"));
-        QString l_oErr;
-        if (!QFileInfo::exists(l_oSetFile)) {
-            l_bOk &= f_Check(false, "set: assets/media/anim/sets/twin_daggers.animset");
-        } else if (animsetmenu::f_OpenSet(l_pEd, l_oSetFile, cAnimSetView::eRole::eCharacter, &l_oErr)) {
-            f_ProcessEvents();
-            const cAnimSetView& l_oSet = l_pDoc->f_SetView();
-            l_bOk &= f_Check(l_pDoc->f_FilePath().endsWith(QStringLiteral("hero_swing.anim")) && l_oSet.f_Role() == cAnimSetView::eRole::eCharacter,
-                        "set: the character opens");
-            l_bOk &= f_Check(!l_oSet.f_Part(cAnimSetView::eRole::eHeld).m_vAtlases.empty() && l_oSet.f_Part(cAnimSetView::eRole::eHeld).m_vAtlases[0].m_bOk &&
-                                 !l_oSet.f_Part(cAnimSetView::eRole::eHeldFar).m_oPath.isEmpty() && l_pDoc->f_HeldClip() != nullptr,
-                        "set: both daggers loaded with their own atlas; the held clip is the dagger's idle");
-            l_bOk &= f_Check(l_oSet.f_Atlases().size() >= 2, "set: the daggers' atlases go to the viewport's textures");
-            l_bOk &= f_Check(l_pEd->f_Viewport()->grab().save(QDir(l_oOutDir).filePath(QStringLiteral("set_character.png"))), "set_character.png");
-            l_bOk &= f_Check(animsetmenu::f_EditRole(l_pEd, cAnimSetView::eRole::eHeld, &l_oErr) &&
-                                 l_pDoc->f_FilePath().endsWith(QStringLiteral("twin_daggers.anim")) &&
-                                 l_pDoc->f_SetView().f_Part(cAnimSetView::eRole::eCharacter).m_oFile.f_Find("idle") != nullptr,
-                        "set: Edit Weapon opens the dagger, the character around it");
-            f_ProcessEvents();
-            l_bOk &= f_Check(l_pEd->f_Viewport()->grab().save(QDir(l_oOutDir).filePath(QStringLiteral("set_weapon.png"))), "set_weapon.png");
-            l_pDoc->f_SetView().f_Clear();
-            l_pDoc->f_SetViewChanged();
-        } else {
-            l_bOk &= f_Check(false, ("set: open twin_daggers.animset: " + l_oErr.toStdString()).c_str());
-        }
-    }
     {   // Lattice mode (docs/engine/16 step 4): drag a lattice point of a sprite with no deform yet -> a deform key at the playhead.
         const QString l_oDeformFile = QFileInfo(l_oFile).dir().filePath(QStringLiteral("anim_deform.anim"));
         cAnimViewport* l_pView = l_pEd->f_Viewport();

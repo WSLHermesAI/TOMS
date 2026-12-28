@@ -1,5 +1,6 @@
 {
   "_comment": "Hit by the monster, little HP left: the par win.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

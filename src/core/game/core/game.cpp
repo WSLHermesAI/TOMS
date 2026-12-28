@@ -92,8 +92,7 @@ void cGame::f_Update(int l_iDtMs) {
     if (m_bTunePaused) return;   // F9: the fight waits while its monsters are tuned (docs/gameplay/34 §6.3)
     if (f_AutoPaused()) return;  // auto-play paused (the F7 panel, the Pause key): it goes on from here
     f_AutoUpdate(l_iDtMs);       // auto-play: what it sees, its command carried out as a player's (game_auto.cpp; docs/gameplay/34 §3)
-    m_oCast.f_Switch() = m_oGameplayDebug.f_Actors3D();
-    m_oCast.f_SetHeld(m_oAutoPilot.f_Running() || m_oReplay.f_Active());   // (a recorded run: always 2D, so it goes the same way again)
+    m_oBattleSys.f_SetFixedTimes(m_oAutoPilot.f_Running() || m_oReplay.f_Active());   // (a recorded run goes the same way again)
     if (!m_oCs.m_bActive) m_oCast.f_StepAhead();   // the next fight's 3D files, one a frame
     f_SyncNodes();               // the node tree follows the title, the floor, a battle (docs/project/14)
     m_oNodes.f_Update(l_iDtMs);
@@ -133,7 +132,7 @@ void cGame::f_Update(int l_iDtMs) {
     m_oBattleSys.f_StepBlows(l_iBattleDt);   // his blade or arrow is there: the hit shows (before the monster's clip, which starts with it)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateMonsterRig); m_oBattleSys.f_UpdateMonsterRig(m_oBattleSys.f_CellIntroOn() ? l_iDtMs : l_iBattleDt); }  // the monster (alone in the first danger's moment): idle, attack, hurt, die (monster_battle.anim)
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBattleFx); m_oBattleSys.f_UpdateBattleFx(l_iDtMs); }    // the weapon's particles (battle.particle)
-    { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBackdrop); m_oBattleSys.f_UpdateBattleBackdrop(l_iDtMs); }   // the battle's background keeps moving through a hit stop
+    { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateBackdrop); m_oBattleSys.f_UpdatePlace(l_iDtMs); }   // the place's air keeps moving through a hit stop
     m_oPreviewSys.f_UpdatePreviewRig(l_iDtMs);   // --anim with --held or an .animset: the clips, one clock, a list in turn
     for (toms::anim::cAnimPlayer& l_oP : m_oPreviews.m_vPreviewCrowd) { l_oP.f_Update(l_iDtMs); l_oP.f_TakeEvents(); }   // --anim-crowd
     if (m_oPreviews.m_oPreviewPlayer.f_Clip()) {   // --anim preview: advances with the game clock, logs its events

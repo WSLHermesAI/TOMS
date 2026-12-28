@@ -44,7 +44,7 @@ void toms::cPlayerMenuUi::f_ItemDetail(toms::sUiPlayer& l_oP, const sItemCell& l
     l_oP.m_strDIcon = m_oUi.f_ItemSprite(l_oC.m_strId);
     l_oP.m_strDName = m_oItems.f_Name(l_oC.m_strId, m_oLocale);
     l_oP.m_strDDesc = m_oItems.f_Desc(l_oC.m_strId, m_oLocale);
-    l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::STORE_TEXT::g_pszEffectLabel), m_oUi.f_ItemEffectSummary(l_oC.m_strId), "", 0});
+    if (const std::string l_strEffect = m_oUi.f_ItemEffectSummary(l_oC.m_strId); !l_strEffect.empty()) l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::STORE_TEXT::g_pszEffectLabel), l_strEffect, "", 0});
     const int l_iPrice = m_oItems.f_Price(l_oC.m_strId);
     l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::STORE_TEXT::g_pszPriceLabel),
                          l_iPrice >= 0 ? f_TrParam(l_oL.f_Tr(toms::ITEMS_TEXT::g_pszPriceValue), toms::field::g_pszN, std::to_string(l_iPrice)) : l_oL.f_Tr(toms::ITEMS_TEXT::g_pszNotSold), "", 0});
@@ -79,8 +79,7 @@ void toms::cPlayerMenuUi::f_Compare(toms::sUiPlayer& l_oP, const std::string& l_
         l_oP.m_vDCompareLines.push_back({l_strLabel, l_pszA, l_pszB, l_iTone});
     };
     if (l_bWeapon) {
-        const int l_iBase = m_oProgress.f_EffectiveAtk() - (l_pCur ? l_pCur->m_iStatAtk : 0);
-        l_fnLine("ATK", m_oProgress.f_EffectiveAtk(), l_iBase + l_oD.m_iStatAtk, true, 0, "");
+        l_fnLine("ATK", m_oProgress.f_EffectiveAtk(), m_oProgress.f_AtkWith(l_strId), true, 0, "");   // its level and the attributes it uses too (Q310)
     } else {
         const int l_iBase = m_oProgress.f_EffectiveDef() - (l_pCur ? l_pCur->m_iStatDef : 0);
         l_fnLine("DEF", m_oProgress.f_EffectiveDef(), l_iBase + l_oD.m_iStatDef, true, 0, "");
@@ -90,6 +89,11 @@ void toms::cPlayerMenuUi::f_Compare(toms::sUiPlayer& l_oP, const std::string& l_
     l_fnLine(l_oL.f_Tr(toms::GEAR_TEXT::g_pszZone), l_oNowBar.m_fGreenHalf, l_oD.m_oBar.m_fGreenHalf, true, 0, "");
     if (l_bWeapon) l_fnLine(l_oL.f_Tr(toms::GEAR_TEXT::g_pszMult), l_pCur ? l_pCur->m_fMaxMult : 2.0f, l_oD.m_fMaxMult, true, 1, "x");   // name-ok ("x3": shown text)
     for (const sAttrDef& l_oA : m_oStats.f_Defs()) {
+        if (l_bWeapon) {   // with what each weapon's level adds
+            const int l_iNow = m_oProgress.f_AttrValue(l_oA.m_strId), l_iWith = m_oProgress.f_AttrValueWith(l_oA.m_strId, l_strId);
+            if (l_iNow != l_iWith) l_fnLine(l_oA.m_strShortName, l_iNow, l_iWith, true, 0, "");
+            continue;
+        }
         const int l_iNowBonus = l_pCur && l_pCur->m_mapStats.count(l_oA.m_strId) ? l_pCur->m_mapStats.at(l_oA.m_strId) : 0;
         const int l_iNewBonus = l_oD.m_mapStats.count(l_oA.m_strId) ? l_oD.m_mapStats.at(l_oA.m_strId) : 0;
         if (l_iNowBonus == 0 && l_iNewBonus == 0) continue;
@@ -109,6 +113,7 @@ void toms::cPlayerMenuUi::f_WeaponLines(toms::sUiPlayer& l_oP, const std::string
     const toms::cLocale& l_oL = m_oLocale;
     auto l_itIt = m_oData.m_mapEquipmentDefs.find(l_strId);
     if (l_itIt == m_oData.m_mapEquipmentDefs.end() || l_itIt->second.m_eSlot != toms::eEquipmentSlot::Weapon) return;
+    l_oP.m_vDLines.push_back({l_oL.f_Tr(toms::ATTR_GUIDE_TEXT::g_pszDamageFrom), m_oUi.f_WeaponDamageFrom(l_strId), "", 0});   // the attributes to put points in
     const toms::sWeaponPlay& l_oWp = m_oTuning.m_oWeaponPlay.f_Get(l_strId);
     const int l_iLv = m_oWeaponLevels.f_Level(l_strId), l_iNext = toms::f_ExpToNextLevel(l_oWp, l_iLv);
     auto l_itExp = m_oWeaponLevels.f_Exp().find(l_strId);
@@ -165,6 +170,8 @@ void toms::cPlayerMenuUi::f_WeaponInfo(toms::sUiPlayer& l_oP) const {
     l_oF.m_iLevel = m_oWeaponLevels.f_Level(l_strId);
     if (const auto l_itExp = m_oWeaponLevels.f_Exp().find(l_strId); l_itExp != m_oWeaponLevels.f_Exp().end()) l_oF.m_iExp = l_itExp->second;
     l_oF.m_iHeroLevel = m_oPl.m_iLv;
+    f_GuideFacts();   // (the numbers its words show)
+    l_oF.m_pStats = &m_oStats;
     l_oF.m_iGold = m_oPl.m_iGold;
     l_oF.m_pInventory = &m_oPl.m_vInv;
     l_oF.m_bSmith = m_oStory.f_SmithOpen();

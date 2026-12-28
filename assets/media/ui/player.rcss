@@ -39,13 +39,13 @@ body { z-index: 45; }
 .fill-hp  { height: 100%; background-color: #f37b7b; border-radius: 4px; }
 .fill-exp { height: 100%; background-color: #8fc7f5; border-radius: 4px; }
 .bar-text { font-size: 17dp; color: #e9eef9; }
-#attrs { max-height: 380px; overflow-y: auto; }
-.attr { height: 42px; line-height: 42px; margin-bottom: 6px; padding: 0 16px; font-size: 20dp; color: #ffffff; }
+#attrs { max-height: 400px; overflow-y: auto; }
+.attr { height: auto; line-height: 31px; margin-bottom: 4px; padding: 0 16px 2px 16px; font-size: 20dp; color: #ffffff; }
 .attr-value { float: right; color: #fff6c2; }
-.attr-add { float: right; width: 30px; height: 30px; line-height: 30px; margin: 6px 0 0 12px; text-align: center;
+.attr-add { float: right; width: 30px; height: 30px; line-height: 30px; margin: 15px 0 0 12px; text-align: center;
             font-size: 22dp; color: #2e3140; background-color: #9ff0b4; border-radius: 15px; }
 .attr-add:hover { background-color: #b8f5c8; }
-.attr-sub { float: right; width: 30px; height: 30px; line-height: 30px; margin: 6px 0 0 12px; text-align: center;
+.attr-sub { float: right; width: 30px; height: 30px; line-height: 30px; margin: 15px 0 0 12px; text-align: center;
             font-size: 22dp; color: #3a1d14; background-color: #f0b8a8; border-radius: 15px; }
 .attr-sub:hover { background-color: #ffd2c6; }
 /* points placed, not kept yet: Confirm keeps them (and saves), Reset drops them */
@@ -59,11 +59,24 @@ body { z-index: 45; }
 .attr-confirm, .attr-reset { border-width: 3px; border-color: transparent; }
 .attr-confirm.selected, .attr-reset.selected { border-color: #ffed7b; }
 #attr-points { margin-left: 16px; font-size: 17dp; color: #9ff0b4; }
-.attr-eff { margin-top: 8px; font-size: 17dp; color: #cfe7ff; }
+.attr-note { line-height: 23dp; font-size: 17dp; color: #d3dcee; }
+/* how much it does for the weapon in his hand */
+.attr-tag { display: inline-block; margin-left: 14px; padding: 0 8px; border-radius: 6px; height: 22px; line-height: 22px; font-size: 16dp; color: #14253a; background-color: #a9cfff; }
+.attr-tag.main { background-color: #ffd860; color: #3a2800; }
+.attr-tag.little { background-color: #434a5c; color: #f1f4fa; }
+.attr-eff.use { color: #a9cfff; }
+.attr-eff.use.main { color: #ffe08a; }
+.attr-eff.use.little { color: #cdd3e0; }
+.wi-attr { padding: 4px 0; }
+.wi-attr-head { font-size: 19dp; color: #ffffff; }
+.wi-attr-rank { margin-left: 14px; font-size: 17dp; color: #a9cfff; }
+.wi-attr.main .wi-attr-rank { color: #ffe08a; }
+.wi-attr.little .wi-attr-rank { color: #b4b8c6; }
+.attr-eff { margin-top: 4px; font-size: 17dp; color: #cfe7ff; }
 .attr-eff.now { color: #9ff0b4; }
 .attr-eff.hint { color: #ffd28f; font-size: 17dp; }
 #attr-desc {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 150px; padding: 14px 16px;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 166px; padding: 8px 16px;
     background-color: #4d5466; border-radius: 6px; font-size: 18dp; color: #f1f6ff;
 }
 
@@ -110,14 +123,17 @@ body { z-index: 45; }
 #compare { margin-top: 10px; padding: 8px 10px; background-color: #4d5466; border-radius: 6px; }
 .cmp { height: 28px; line-height: 28px; font-size: 17dp; color: #ffffff; }
 .cmp.head { color: #cad0e1; font-size: 17dp; }
-.c-label { display: inline-block; width: 120px; color: #cad0e1; }
-.c-now   { display: inline-block; width: 110px; }
-.c-with  { display: inline-block; width: 110px; }
+.c-label { display: inline-block; width: 128px; color: #cad0e1; }
+.c-now   { display: inline-block; width: 90px; }
+.c-with  { display: inline-block; width: 96px; }
 .cmp.better .c-with { color: #9ff0b4; }
 .cmp.worse .c-with  { color: #ff9c92; }
 #d-note { margin-top: 10px; font-size: 17dp; color: #ffd28f; }
 /* the detail scrolls above its buttons (a weapon's levels are long; docs/gameplay/30 §1b) */
 #d-scroll { position: absolute; left: 16px; right: 8px; top: 14px; bottom: 70px; overflow-y: auto; padding-right: 8px; }
+#d-scroll .line { display: flex; height: auto; min-height: 30px; line-height: 27dp; }   /* a long value goes on under itself */
+#d-scroll .l-label { flex: 0 0 auto; width: 128dp; }
+#d-scroll .l-value { flex: 1 1 0; }
 #d-levels { margin-top: 12px; padding: 8px 10px; background-color: #4d5466; border-radius: 6px; }
 .lv-title { font-size: 17dp; color: #f9e9b1; margin-bottom: 4px; }
 .lvrow { position: relative; padding: 5px 0 5px 120px; border-bottom: 1px #626a80; color: #cad0e1; }

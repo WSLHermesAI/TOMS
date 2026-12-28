@@ -32,32 +32,13 @@ def f_Art(d, w):
         if f:
             pics += '<figure>%s<figcaption>%s</figcaption></figure>' % (img('../../' + f, name, 'sprite'), esc(name))
     b += '<div>' + pics + '</div>\n'
-    b += h2('hero', 'The hero', '主角')
-    b += p('In 3D he is a model (<a href="#models">3D fighters</a>); this is his painted 2D version.', '3D 時他是模型（<a href="#models">3D 角色</a>）；這裡是他的 2D 繪製版本。')
-    b += p('One hero for every weapon (<code>atlas/hero.atlas</code>): painted parts on bones, with his moves by kind of weapon '
-           '(<code>anim/hero_swing.anim</code>, <code>hero_cast</code>, <code>hero_shoot</code>; clips idle, charge, attack, '
-           'attack_big, hurt, win...). Each weapon is its own picture and file (<code>anim/weapons/&lt;id&gt;.anim</code>), drawn '
-           'in his hand; an animation set (<code>anim/sets/&lt;id&gt;.animset</code>) names the character and the weapon(s), and '
-           'the anim editor opens it (File &gt; Animation Set). Made by <code>tools/art/make_hero_set.py</code>.',
-           '所有武器同一個主角（<code>atlas/hero.atlas</code>）：繪製的部件掛在骨頭上，依武器種類有不同動作（<code>anim/hero_swing.anim</code>、'
-           '<code>hero_cast</code>、<code>hero_shoot</code>；待機、蓄力、攻擊、大招、受傷、勝利…）。每把武器是自己的圖和檔案'
-           '（<code>anim/weapons/&lt;id&gt;.anim</code>），畫在他手上；動畫組（<code>anim/sets/&lt;id&gt;.animset</code>）寫出角色和武器，'
-           '動畫編輯器可以開（File &gt; Animation Set）。由 <code>tools/art/make_hero_set.py</code> 產生。')
-    b += h2('monsters', 'Monster art', '怪物美術')
-    b += p('The painted 2D version; in 3D see <a href="#models">3D fighters</a>. A monster with its own art is two painted parts, a head (top) and a body, in its own atlas (<code>monster_&lt;name&gt;.atlas</code>), '
-           'placed by its rig (<code>anim/monster_&lt;name&gt;.anim</code>): idle, attack, hurt and die clips. Monsters without art '
-           '("draft") borrow another\'s, with their own tint and size (enemies.json "tint", "scale3d"). Every effect and sound a monster '
+    b += h2('monsters', 'Monster colours, effects and sounds', '怪物的顏色、特效與聲音')
+    b += p('A fight is all 3D: the hero and every monster are <a href="#models">3D fighters</a>. A monster without its own model ("draft") borrows another\'s, '
+           'with its own tint and size (enemies.json "tint", "scale3d"). Every effect and sound a monster '
            'starts belongs to it, and is stopped, faded or kept when it dies (battle.json "onFoeDeath").',
-           '這是 2D 繪製版本；3D 見<a href="#models">3D 角色</a>。有自己美術的怪物由兩個繪製部件組成：頭（top）和身體（body），放在自己的圖集（<code>monster_&lt;名稱&gt;.atlas</code>），'
-           '由它的骨架（<code>anim/monster_&lt;名稱&gt;.anim</code>）擺放：待機、攻擊、受傷、死亡動作。沒有美術的怪物（"draft"）'
-           '借用別的怪物的圖，加上自己的顏色和大小（enemies.json "tint"、"scale3d"）。怪物發出的每個特效和聲音都屬於牠，'
+           '戰鬥全是 3D：主角和每隻怪物都是<a href="#models">3D 角色</a>。沒有自己模型的怪物（"draft"）借用別的怪物的模型，'
+           '加上自己的顏色和大小（enemies.json "tint"、"scale3d"）。怪物發出的每個特效和聲音都屬於牠，'
            '牠死時依 battle.json "onFoeDeath" 停止、淡出或保留。')
-    figs = ''
-    for k in ['hexwhisker', 'sphinxie', 'chronoknight', 'cragmaul', 'vorkath']:
-        a = w.f_MonsterArt(k) if k in d.enemies else w.f_ArtFile(k)
-        if a:
-            figs += '<figure>%s<figcaption>%s</figcaption></figure>' % (img(a, k, 'art'), esc(k))
-    b += '<div>' + figs + '</div>\n'
     b += h2('floors3d', '3D floors', '3D 樓層')
     b += p('Each floor is built in 3D at run time from its grid: walls with their top, the ground, door frames, the stairs. Each '
            'look has painted textures with normal maps (<code>assets/media/stage3d/looks/&lt;look&gt;/</code>, made with AI and touched up). '
@@ -74,14 +55,13 @@ def f_Art(d, w):
     b += figure('../../tests/golden/battle_3d.png', 'The 3D battle stage', '3D 戰鬥舞台')
     b += h2('models', '3D fighters', '3D 角色')
     n3 = sum(1 for k in d.enemies if k in d.actors3d['monsters'])
-    b += p('On Windows the hero (with %d weapons) and %d monsters fight as 3D models; a weapon with no model shows the 2D hero.' % (len(d.actors3d['hero']), n3),
-           '在 Windows 上，主角（%d 把武器）和 %d 隻怪物以 3D 模型戰鬥；沒有模型的武器顯示 2D 主角。' % (len(d.actors3d['hero']), n3))
+    b += p('The hero (%d weapons, and bare hands) and all %d monsters fight as 3D models.' % (len(d.actors3d['hero']) - 1, n3),
+           '主角（%d 把武器，以及空手）和全部 %d 隻怪物都以 3D 模型戰鬥。' % (len(d.actors3d['hero']) - 1, n3))
     b += ul([('Model, animations, weapon and arrow are separate files (<code>assets/media/actors3d/</code>), joined by <code>actors3d.json</code> and the actor editor.',
               '模型、動畫、武器和箭是分開的檔案（<code>assets/media/actors3d/</code>），由 <code>actors3d.json</code> 和角色編輯器組合。'),
              ('A painting becomes a model with a local AI tool, then gets a skeleton; the monsters share one set of animations (<code>tools/model3d/</code>).',
               '繪圖用本機 AI 工具變成模型，再加上骨架；怪物共用一組動畫（<code>tools/model3d/</code>）。'),
-             ('The common monsters are low-poly, about 800 triangles, rounded by the game when it loads them.', '一般怪物是低面數模型，約 800 個三角形，載入時由遊戲變圓滑。'),
-             ('System > Debug: gameplay can switch back to the 2D pictures.', '選單的 系統 > 除錯 可以切回 2D 圖片。')])
+             ('The common monsters are low-poly, about 800 triangles, rounded by the game when it loads them.', '一般怪物是低面數模型，約 800 個三角形，載入時由遊戲變圓滑。')])
     b += figure('../engine/models_3d/battle_3d_fighters.jpg', 'The 3D hero and the Thicketoad', '3D 主角和樹蟾')
     b += h2('fx', 'Effects', '特效')
     b += p('Particles (<code>assets/media/fx/*.particle</code>, made by the particle editor and tools such as <code>tools/make_battle_fx.py</code>), '

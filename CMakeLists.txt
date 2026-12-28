@@ -100,7 +100,9 @@ if(NOT WEB AND NOT ANDROID)
     # targets, EXT_mesh_gpu_instancing, PBR), checked by the smoke.gltf_* tests.
     add_subdirectory(tools/gltf_viewer)
     # The 3D fighters' binding editor (docs/engine/29_3D_HERO.md §4): weapon, arrow, effects and timing of each clip.
-    add_subdirectory(tools/actor_editor)
+    if(TOMS_BUILD_EDITOR AND TOMS_HAVE_QT)
+        add_subdirectory(tools/actor_editor)
+    endif()
     # An ocean and a sky to try outside the game (docs/engine/21_OCEAN_VIEWER.md).
     add_subdirectory(tools/ocean_viewer)
     # Picture fonts (docs/engine/09_FONT_TOOL.md): fontpack and, with Qt, font_editor -- .fnt + .png from

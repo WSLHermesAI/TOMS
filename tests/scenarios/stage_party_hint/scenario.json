@@ -1,5 +1,6 @@
 {
   "_comment": "A monster with company on the map (docs/gameplay/19 §2.0): the stage's objects give the slime two beside it; the star shows on it and not on the bat; walking into it starts the fight with all three.",
+  "battle3d": true,
   "scene": "stage",
   "stage": "stage.json",
   "test": {
@@ -10,8 +11,8 @@
     "scene": "battle",
     "foeClips": [
       "idle",
-      "idle_sproutle",
-      "idle_sproutle"
+      "idle",
+      "idle"
     ]
   }
 }

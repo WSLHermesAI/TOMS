@@ -222,8 +222,9 @@ std::vector<std::string> cActorBook::f_Names() const {
 
 std::string cActorBook::f_Hero(const std::string& l_strWeapon, bool l_bWalk) const {
     const auto l_itH = m_jFile.find(field::g_pszHero);
-    if (l_itH == m_jFile.end() || !l_itH->contains(l_strWeapon)) return std::string();
-    return (*l_itH)[l_strWeapon].value(l_bWalk ? field::g_pszWalk : field::g_pszBattle, std::string());
+    const std::string l_strKey = l_strWeapon.empty() ? std::string(field::g_pszUnarmed) : l_strWeapon;
+    if (l_itH == m_jFile.end() || !l_itH->contains(l_strKey)) return std::string();
+    return (*l_itH)[l_strKey].value(l_bWalk ? field::g_pszWalk : field::g_pszBattle, std::string());
 }
 
 std::string cActorBook::f_Monster(const std::string& l_strMonster) const {

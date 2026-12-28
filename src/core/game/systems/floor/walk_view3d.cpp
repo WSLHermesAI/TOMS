@@ -82,7 +82,6 @@ void toms::cWalkView3D::f_LoadStage3DView() {
     m_oS3.m_fSpriteShadow = l_jSp.value(toms::field::g_pszShadow, 0.3f);
     m_oS3.m_fSpriteGlow = l_jSp.value(toms::field::g_pszGlow, 0.5f);
     m_oS3.m_fSpriteLean = l_jSp.value(toms::field::g_pszLean, 20.0f);
-    m_oS3.m_bPaintedHero = l_jSp.value(toms::field::g_pszPaintedHero, false);
     m_oS3.m_fPaintedHeroHeight = l_jSp.value(toms::field::g_pszPaintedHeroHeight, 1.6f);
     const nlohmann::json l_jH = l_fnObj(l_jSp, toms::field::g_pszHeights);
     l_fnHeights(l_jH, m_oS3.m_mapHeights);

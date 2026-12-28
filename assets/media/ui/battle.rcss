@@ -136,25 +136,20 @@ body { z-index: 30; }
 /* each weapon's own play (touch_play.h, docs/gameplay/15 §3.3): plain boxes the game places, sizes and turns (.tp) */
 .tp { position: absolute; pointer-events: none; z-index: 2; text-align: center; font-size: 22dp; color: #ffffff;
       font-effect: outline(2px #202020); }
-.tp.target  { border-width: 4px; border-color: #ff5a5a; background-color: #ff5a5a33; }
-.tp.target.idle { border-color: #ff9a9a; }
-.tp.bull    { background-color: #ffd54a; }
+.tp.target  { decorator: image(battle/bow_target.png); }   /* (tools/art/make_cue_icons.py) */
+.tp.target.idle { opacity: 0.92; }
 .tp.count   { font-size: 20dp; color: #ffe8a0; }
 .tp.time    { background-color: #ffd54a; }
-.tp.pull    { background-color: #ffffffb0; }
-.tp.shot    { background-color: #ffd54a80; }
-.tp.anchor  { background-color: #ffffff; }
-.tp.cross   { border-width: 3px; border-color: #ffd54a; }
-.tp.cross.on { border-color: #fff6c0; background-color: #ffd54a80; }   /* the long bow: the tip in the inner rings */
+.tp.pull    { background-color: #a8dcffb0; }
+.tp.shot    { background-color: #ffe6a0a0; }
+.tp.nock    { decorator: image(battle/bow_arrow.png); }      /* the arrow on the string, its point to the aim */
+.tp.cross   { decorator: image(battle/bow_cross.png); }
+.tp.cross.on { decorator: image(battle/bow_cross_on.png); }   /* the long bow: the tip in the inner rings */
 .tp.spinpic.taichi { decorator: image(battle/taichi.png); }   /* the long bow's Taichi: turns with the finger */
 .tp.arrow   { background-color: #9aa1b3; }
-.tp.arrow.head { background-color: transparent; border-top-width: 6px; border-right-width: 6px; border-color: #9aa1b3; }
 .tp.arrow.now   { background-color: #ffffff; }
-.tp.arrow.now.head { background-color: transparent; border-color: #ffffff; }
 .tp.arrow.cut   { background-color: #6fe08a; }
-.tp.arrow.cut.head { background-color: transparent; border-color: #6fe08a; }
 .tp.arrow.missed { background-color: #ff6a6a; }
-.tp.arrow.missed.head { background-color: transparent; border-color: #ff6a6a; }
 .tp.arrow.hidden { background-color: #c8a0ff; }
 .tp.swipe   { background-color: #e0f4ffc0; }
 .tp.circle  { border-width: 4px; border-color: #ffffff; background-color: #7f5affb0; font-size: 30px; line-height: 60px; }
@@ -162,16 +157,22 @@ body { z-index: 30; }
 .tp.ring    { border-width: 3px; border-color: #ffd54a; }
 .tp.mark.ok { border-width: 4px; border-color: #ffe066; }
 /* docs/gameplay/16: the bow's charge and tutorial, the sword's open window, the staff's "!", a move's shape */
-.tp.charge  { border-width: 3px; border-color: #ffd54a90; }
-.tp.charge.full { border-color: #ff7a3a; border-width: 4px; }
-.tp.ghost   { background-color: #ffffff70; border-width: 2px; border-color: #ffffff; }
+.tp.charge  { background-color: transparent; decorator: image(battle/bow_ring.png); }
+.tp.charge.full { decorator: image(battle/bow_ring_full.png); }
+.tp.ghost   { decorator: image(battle/finger.png); }
 .tp.tutorial { font-size: 20dp; color: #ffe8a0; }
 .tp.arrow.now.open { background-color: #ffd54a; }
-.tp.arrow.now.open.head { background-color: transparent; border-color: #ffd54a; }
 .tp.time.open { background-color: #ff9a3a; }
 /* the memory blade (docs/gameplay/22 §2): a red prompt asks for the other way; a dot per prompt; "Go!" */
 .tp.arrow.now.rev { background-color: #ff5a5a; }
-.tp.arrow.now.rev.head { background-color: transparent; border-color: #ff5a5a; }
+/* a way to swipe: one picture, turned (its colour says what it is) */
+.tp.arrow.way { background-color: transparent; decorator: image(battle/way_grey.png); }
+.tp.arrow.now.way { background-color: transparent; decorator: image(battle/way_white.png); }
+.tp.arrow.now.open.way { background-color: transparent; decorator: image(battle/way_gold.png); }
+.tp.arrow.now.rev.way { background-color: transparent; decorator: image(battle/way_red.png); }
+.tp.arrow.cut.way { background-color: transparent; decorator: image(battle/way_green.png); }
+.tp.arrow.missed.way { background-color: transparent; decorator: image(battle/way_red.png); }
+.tp.arrow.hidden.way { background-color: transparent; decorator: image(battle/way_violet.png); }
 .tp.slot    { border-width: 2px; border-color: #ffffff90; }
 .tp.slot.seen { background-color: #c8a0ff; border-color: #c8a0ff; }
 .tp.slot.now  { background-color: #ffd54a; border-color: #ffffff; }
@@ -485,19 +486,25 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 /* a monster attack's beat (docs/gameplay/27 §2): its answer's word, the "can't" sign, the tap ring, the dots, the time */
 .tp.mtext  { font-size: 34px; color: #ffe066; font-effect: outline(3px #3a2400); text-align: center; }
 .tp.msign  { font-size: 22dp; color: #ffffff; background-color: #b0202acc; border-radius: 8px; text-align: center; padding-top: 4px; }
-.tp.mring  { border-width: 4px; border-color: #ffe066; }
-.tp.mring.good { border-width: 6px; border-color: #7dffa0; }
-.tp.mring.bad  { border-color: #ff4a3a; }
+.tp.mring  { decorator: image(battle/rune_ring.png); }
+.tp.mring.good { decorator: image(battle/rune_ring_good.png); }
+.tp.mring.bad  { decorator: image(battle/rune_ring_bad.png); }
+.tp.mcore  { decorator: image(battle/rune_core.png); }
 .tp.mtext.good { color: #7dffa0; font-effect: outline(3px #0a3a18); }
 .tp.mtext.bad  { color: #ff6a5a; font-effect: outline(3px #3a0a06); }
-.tp.mback { background-color: #0c0c18e6; }
-.tp.arrow.marrow { background-color: #ffffff; }
-.tp.arrow.marrow.head { background-color: transparent; border-color: #ffffff; }
-.tp.arrow.marrow.bad { background-color: #ff4a3a; }
-.tp.arrow.marrow.bad.head { background-color: transparent; border-color: #ff4a3a; }
-.tp.mdot   { background-color: #ffffff66; }
-.tp.mdot.now { background-color: #ffe066; }
-.tp.mtime  { background-color: #ff7a3a; }
+.tp.mback { decorator: image(battle/cue_disc.png); }        /* the crest under the way to swipe (tools/art/make_cue_icons.py draws them all) */
+.tp.mback.bad { decorator: image(battle/cue_disc_bad.png); }
+.tp.mway  { decorator: image(battle/way_gold.png); }
+.tp.mway.bad { decorator: image(battle/way_red.png); }
+.tp.mshield { decorator: image(battle/cue_shield.png); }
+.tp.mdot   { decorator: image(battle/gem_off.png); }
+.tp.mdot.now { decorator: image(battle/gem_on.png); }
+.tp.mtimeback { background-color: #0c0c1ed0; border-width: 1px; border-color: #ffd27a90; }
+.tp.mtime  { background-color: #ffb03a; }
+.tp.mtime.now { background-color: #ff4a30; }
+.tp.mshapeedge { background-color: #0c0c1ed8; }
+.tp.mshape { background-color: #ffd86a; }
+.tp.mshape.bad { background-color: #ff5a48; }
 
 /* ---- the magic (docs/gameplay/33): the MP under the hero's HP, and the lists of the command menu ---- */
 .fill-bar.mp { background-color: #7fb4ff; }

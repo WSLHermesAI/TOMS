@@ -8,7 +8,6 @@
 #include "dialogue_state.h"
 #include "event_bus.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
-#include "file_gate.h"
 #include "floor_table.h"
 #include "game_art.h"
 #include "game_content.h"   // the monsters' data (a build's monster name)
@@ -17,6 +16,7 @@
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_settings.h"
 #include "gameplay_debug.h"
+#include "graphics_level.h"
 #include "hero_progress.h"
 #include "item_book.h"
 #include "localization.h"
@@ -172,6 +172,9 @@ void toms::cGameUi::f_CloseInGameMenu() {
     f_ClosePlayerMenu();
 }
 
+int toms::cGameUi::f_SettingsFirstQualityRow() const { return m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4; }
+int toms::cGameUi::f_SettingsFirstGraphicsRow() const { return f_SettingsFirstQualityRow() + toms::cGraphicsLevel::f_RowCount(); }
+
 void toms::cGameUi::f_InGameMenuMove(int l_iDelta) {
     if (l_iDelta == 0 || !m_oMenuState.m_bInGameMenuOpen) return;
     if (m_oMenuState.m_bInGameLangConfirmOpen) { m_oMenuState.m_bInGameLangConfirmYes = !m_oMenuState.m_bInGameLangConfirmYes; return; }
@@ -189,8 +192,8 @@ void toms::cGameUi::f_InGameMenuMove(int l_iDelta) {
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else {
         // languages, the art style rows (none when only the original exists), reduce effects, battle speed, 3D battle, view size,
-        // the Graphics rows (docs/engine/27), the download qualitys
-        int l_iN = std::max(1, m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + m_oFileGate.f_SettingsDownloadRowCount());
+        // the Graphics quality rows, the Graphics rows (docs/engine/27)
+        int l_iN = f_SettingsFirstGraphicsRow() + toms::gfx::g_iCount;
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     }
 }
@@ -204,7 +207,7 @@ void toms::cGameUi::f_InGameMenuActivate() {
         const bool l_bGiveUp = m_oMenuState.m_bInGameConfirmIsGiveUp;
         m_oMenuState.m_bInGameConfirmIsGiveUp = false;
         if (l_bGiveUp) { if (l_bYes) m_oStory.f_ClimbGiveUp(); else m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }   // docs/gameplay/30 §5
-        if (l_bYes && m_oMenuState.m_bInGameConfirmIsQuality) { m_oMenuState.m_bInGameConfirmIsQuality = false; m_oFileGate.f_ApplyDownloadQuality(l_iIdx); }
+        if (l_bYes && m_oMenuState.m_bInGameConfirmIsQuality) { m_oMenuState.m_bInGameConfirmIsQuality = false; m_oGraphicsLevel.f_Apply(l_iIdx); }
         else if (l_bYes && m_oMenuState.m_bInGameConfirmIsStyle) f_ApplyArtStyle(l_iIdx);
         else if (l_bYes) { m_oTitle.f_SetLanguageIndex(l_iIdx); f_ApplyLanguage(); }
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -319,20 +322,19 @@ void toms::cGameUi::f_InGameMenuActivate() {
     } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 3) {
         m_oWalkView.f_CycleViewScale();      // docs/gameplay/24: x1 -> x1.5 -> x2 -> x3
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    } else if (m_oMenuState.m_iInGameMenuSel >= m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 &&
-               m_oMenuState.m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount) {
-        m_oWalkView.f_CycleGfx(m_oMenuState.m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4));   // Settings > Graphics (docs/engine/27)
+    } else if (m_oMenuState.m_iInGameMenuSel < f_SettingsFirstGraphicsRow()) {
+        // Graphics quality (docs/engine/27 §1.2): at once, or, when other files are to be downloaded, after "relaunch?"
+        const int l_iLevel = m_oMenuState.m_iInGameMenuSel - f_SettingsFirstQualityRow();
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    } else if (m_oMenuState.m_iInGameMenuSel >= m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount &&
-               m_oMenuState.m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount + m_oFileGate.f_SettingsDownloadRowCount()) {
-        // Download quality (the web, docs/engine/32 §7): another one asks "relaunch?" first
-        const int l_iIdx = m_oMenuState.m_iInGameMenuSel - (m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4 + toms::gfx::g_iCount);
-        if (l_iIdx == m_oFileGate.f_DownloadQualityIndex()) { m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); return; }
+        if (l_iLevel == m_oGraphicsLevel.f_Current()) return;
+        if (!m_oGraphicsLevel.f_NeedsRestart(l_iLevel)) { m_oGraphicsLevel.f_Apply(l_iLevel); return; }
         m_oMenuState.m_bInGameLangConfirmOpen = true;
         m_oMenuState.m_bInGameConfirmIsStyle = false;
         m_oMenuState.m_bInGameConfirmIsQuality = true;
-        m_oMenuState.m_iInGameLangConfirmIdx = l_iIdx;
+        m_oMenuState.m_iInGameLangConfirmIdx = l_iLevel;
         m_oMenuState.m_bInGameLangConfirmYes = true;
+    } else if (m_oMenuState.m_iInGameMenuSel < f_SettingsFirstGraphicsRow() + toms::gfx::g_iCount) {
+        m_oWalkView.f_CycleGfx(m_oMenuState.m_iInGameMenuSel - f_SettingsFirstGraphicsRow());   // Settings > Graphics (docs/engine/27)
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     }
 }

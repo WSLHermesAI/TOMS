@@ -10,6 +10,7 @@
 #include "localization.h"
 #include "magic_book.h"
 #include "play_type.h"
+#include "player_stats.h"
 #include "special_moves.h"
 #include "text_keys.h"
 #include "ui_state.h"
@@ -45,6 +46,7 @@ void cWeaponInfo::f_Build(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const {
     f_Stats(l_oF, l_oOut);
     f_Next(l_oF, l_oOut);
     f_Skills(l_oF, l_oOut);
+    f_Attributes(l_oF, l_oOut);
     f_Magic(l_oF, l_oOut);
 }
 
@@ -110,6 +112,17 @@ void cWeaponInfo::f_Skills(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const {
         const std::string l_strName = l_fnWords(l_pActive->m_mapName);
         l_oOut.m_vSkills.push_back({l_strName.empty() ? l_pActive->m_strId : l_strName, m_oLocale.f_Tr(WEAPONINFO_TEXT::g_pszAbility), l_fnWords(l_pActive->m_mapDesc), true});
     }
+}
+
+void cWeaponInfo::f_Attributes(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const {
+    if (!l_oF.m_pStats) return;
+    const cAttributeGuide& l_oGuide = l_oF.m_pStats->f_Guide();
+    for (const sAttrDef& l_oA : l_oF.m_pStats->f_Defs())
+        if (const sAttrUse l_oUse = l_oGuide.f_Use(l_oA.m_strId, l_oF.m_strId, l_oF.m_pPlay->m_strPlay); l_oUse.m_iRank > 0)
+            l_oOut.m_vAttrs.push_back({m_oLocale.f_Tr(l_oA.m_strNameKey) + "  " + l_oA.m_strShortName, l_oGuide.f_RankText(l_oUse.m_iRank, m_oLocale),
+                                       l_oGuide.f_Why(l_oUse, m_oLocale), l_oUse.m_iRank});
+    std::stable_sort(l_oOut.m_vAttrs.begin(), l_oOut.m_vAttrs.end(), [](const sUiLine& l_oA, const sUiLine& l_oB) { return l_oA.m_iTone > l_oB.m_iTone; });
+    if (!l_oOut.m_vAttrs.empty()) l_oOut.m_strAttrsTitle = m_oLocale.f_Tr(ATTR_GUIDE_TEXT::g_pszTitle);
 }
 
 void cWeaponInfo::f_Magic(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const {

@@ -29,7 +29,8 @@ public:
     // The worn weapon's key in weapon_play.json ("unarmed" for none)
     std::string f_WeaponKey() const;
     // What the worn gear adds to an attribute (its "stats")
-    int f_AttrBonus(const std::string& l_strAttr, const tDefs& l_mapDefs) const;
+    int f_AttrBonus(const std::string& l_strAttr, const tDefs& l_mapDefs) const { return f_AttrBonusWith(m_oEquipped.m_strWeaponId, l_strAttr, l_mapDefs); }
+    int f_AttrBonusWith(const std::string& l_strWeapon, const std::string& l_strAttr, const tDefs& l_mapDefs) const;   // ...were that weapon in hand
 
 private:
     std::vector<std::string> m_vOwned;

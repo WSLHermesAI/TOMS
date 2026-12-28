@@ -1,5 +1,5 @@
 // game_art.h -- the game's art as one object (docs/project/14 §9): the sprite layers and their quads, each kind's look
-// and sprite, the hero's, the NPCs' and the UI's sprites, character clips fitted to a sprite, the fighters' views, and a
+// and sprite, the hero's, the NPCs' and the UI's sprites, character clips fitted to a sprite, and a
 // file's path by its key. Made once by the game and handed the sprite sheet, the content tables and the resource cache;
 // every system that draws is handed this object.
 #pragma once
@@ -28,8 +28,7 @@ public:
     using sData = sGameArtData;
     explicit cGameArt(const sData& l_oD) : sGameArtData(l_oD) {}
 
-    // A character clip played by `sprite`: fitted to its visible pixels (fitCharacter), plus its nudge from
-    // assets/data/character_fit.json ({"player_mage": {"hand": [x, y]}}, pixels; none = no nudge).
+    // A character clip played by `sprite`: fitted to its visible pixels (fitCharacter): a preview's --character.
     toms::anim::sClip f_FitClipToCharacter(const toms::anim::sClip& l_oClip, const std::string& l_strSprite) const;
     // Files by key, never by path (assets/media/resources.json; the keys: res_keys.h, made by tools/make_res_keys.py).
     // pathOf: a key's path, for what reads the file itself (a loader, RmlUi, the sound folder). pathFor: one file of a
@@ -44,10 +43,6 @@ public:
     // A sprite id (or "<id>.png") as the .rml files name it: <img data-attr-sprite="..."/>.
     std::string f_UiSprite(std::string l_strId) const;
     void f_ProvideSpriteAtlas();
-    // A fighter's view from its look (docs/gameplay/18): 2D clips (fit: fitted to this character; unitsTall: clip units
-    // at the box's height; boxSide: the box's shorter side instead), or 3D. Null: the look's files did not load.
-    std::unique_ptr<toms::cFighterView> f_MakeFighterView(const toms::sFighterLook& l_oLook, std::function<toms::anim::sClip(const toms::anim::sClip&)> l_fnFit,
-                                                       float l_fUnitsTall, bool l_bBoxSide);
     // Objects' looks (docs/gameplay/02_STAGE_EDITOR.md): an object's own "look" over its type's ("look" in enemies.json /
     // items.json / its NPC file), field by field -- read once per floor, when its objects are made (map_objects.cpp).
     // typeSprite: the sprite a type is drawn with (its look, else the old table).

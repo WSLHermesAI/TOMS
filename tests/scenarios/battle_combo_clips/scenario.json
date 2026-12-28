@@ -1,5 +1,6 @@
 {
   "_comment": "The combo grows (docs/gameplay/17 §19): in the sword's free mode, the third swipe in a row plays attack_3; right after it the battle picture still shows it.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

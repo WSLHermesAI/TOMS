@@ -1,5 +1,6 @@
 // ui_model_menus.cpp -- see ui_model.h: the menus and the other screens.
 #include "ui_model.h"
+#include "hero_names.h"
 
 #include "cinema_names.h"
 #include "field_keys.h"
@@ -117,6 +118,8 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszNeeds, &sUiWeaponInfo::m_vNeeds);
         l_oS.RegisterMember(toms::ui::g_pszSkillsTitle, &sUiWeaponInfo::m_strSkillsTitle);
         l_oS.RegisterMember(toms::ui::g_pszSkills, &sUiWeaponInfo::m_vSkills);
+        l_oS.RegisterMember(toms::ui::g_pszAttrsTitle, &sUiWeaponInfo::m_strAttrsTitle);
+        l_oS.RegisterMember(toms::ui::g_pszAttrs, &sUiWeaponInfo::m_vAttrs);
         l_oS.RegisterMember(toms::ui::g_pszMagicTitle, &sUiWeaponInfo::m_strMagicTitle);
         l_oS.RegisterMember(toms::ui::g_pszMagic, &sUiWeaponInfo::m_vMagic);
     }
@@ -135,6 +138,8 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszCombatTitle, &sUiPlayer::m_strCombatTitle);
         l_oS.RegisterMember(toms::ui::g_pszAttrTitle, &sUiPlayer::m_strAttrTitle);
         l_oS.RegisterMember(toms::ui::g_pszAttrDesc, &sUiPlayer::m_strAttrDesc);
+        l_oS.RegisterMember(toms::ui::g_pszAttrUse, &sUiPlayer::m_strAttrUse);
+        l_oS.RegisterMember(toms::ui::g_pszAttrUseRank, &sUiPlayer::m_iAttrUseRank);
         l_oS.RegisterMember(toms::ui::g_pszAttrPer, &sUiPlayer::m_strAttrPer);
         l_oS.RegisterMember(toms::ui::g_pszAttrNow, &sUiPlayer::m_strAttrNow);
         l_oS.RegisterMember(toms::ui::g_pszAttrPoints, &sUiPlayer::m_strAttrPoints);

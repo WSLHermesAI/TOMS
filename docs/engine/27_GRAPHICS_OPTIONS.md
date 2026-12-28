@@ -7,8 +7,8 @@ now only consider WebGPU, no more WebGL". The owner also chose: the web build us
 
 ## 1. The options
 
-Settings > **Graphics**: fourteen rows on the in-game Settings page (System > Settings, after View size) and on the title's
-Settings page (after the languages, the art styles and the web's download formats). Activating a row moves to the next
+Settings > **Graphics details**: fourteen rows on the in-game Settings page (System > Settings) and on the title's Settings
+page, both under the **Graphics quality** rows (§1.2), which set them all at once. Activating a row moves to the next
 choice and saves it at once (`settings.json` `"graphics"`). The choices go round: **Auto → the first → … → the last → Auto**.
 "Auto" is the device's default. Its row shows the value in use, for example "3D resolution: Auto (720)".
 
@@ -19,18 +19,48 @@ choice and saves it at once (`settings.json` `"graphics"`). The choices go round
 | Stair and lamp lights (`stairLights`) | 3, 1, None | 3 | **1** | The point lights of the stairs on the walking floor, and of the lamps and fires in the 3D town, the nearest first. Each costs every lit pixel. |
 | Frame rate (`frameRate`) | Screen, 60, 30 | Screen | Screen | Screen: one frame per screen refresh (vsync). 60 / 30: at most that many. The desktop waits after a frame; the web skips the browser's calls that come too soon (30 on a 60 Hz phone = every other one). Never in a scripted run or `--bench`. |
 | Fog (`fog`) | Smooth, Simple | Smooth | **Simple** | Simple: one fog value per tile (`stage3d.json` fog `"mode": "cheap"`), no smooth edge. Smooth keeps `stage3d.json`'s own mode. |
-| Shadows (`shadows`) | On, Off | On | On | The moon's shadow maps. Phones and the web have none anyway (`battle_stage.cpp`); on the desktop, off saves the shadow pass. |
+| Shadows (`shadows`) | On, Off | On; **Off** on the web | **Off** | The shadow maps of the moon and the sun. The web can draw them since 2026-12-28 (WebGPU); native Android still cannot (`battle_stage.cpp`). |
 | Smooth edges (`smoothEdges`) | 4x, 2x, Off | 4x | **2x** | The 3D views are drawn with 4 or 2 samples a pixel, so edges have no steps (2026-12-24, [30](30_LOW_POLY_LOOK.md)). Off: straight to the screen, as before. |
 | Film light, HDR (`hdrLight`) | On, Off | On | **Off** | Only where the stage has a `"finish"` (the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.7, and the battle places, [gameplay/42](../gameplay/42_MODERN_BATTLE.md) §3.1). The scene is drawn as HDR light (RGBA16F) and turned into screen colours at the end, with the colour grading. Off: the shader does it at once, without grading or glow. |
 | Glow (`glow`) | Full, Half, Off | Full; **Half** on the web | **Off** | The soft light round bright parts. Needs film light. |
 | Distant haze (`haze`) | On, Off | On | On | The haze of a stage with a `"haze"` (the 3D town). |
 | Contact shading (`contactShade`) | On, Off | On; **Off** on the web | **Off** | Soft shade where things meet, only where the stage's `"finish"` has `contactShade` (the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.8). Needs film light. |
-| Sun shadows (`sunShadows`) | Sharp, Simple | Sharp; **Simple** on the web | **Simple** | Sharp: 3 shadow pictures, near to far, where the stage has `"shadowAreas": 3` (the 3D town). Simple: one. No effect on the web and phones, which have no shadow maps. |
+| Sun shadows (`sunShadows`) | Sharp, Simple | Sharp; **Simple** on the web | **Simple** | Sharp: 3 shadow pictures, near to far, where the stage has `"shadowAreas": 3` (the 3D town). Simple: one. Needs Shadows on. |
 | Grass (`grass`) | Thick, Thin, Few, None | Thick; **Thin** on the web | **Few** | How much of a stage's meadow is drawn (its prop `"terrain"` `"meadow"`: the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.9), and how thick its woods are (§9.10). |
 | Text size (`textSize`) | Normal, Large, Extra large (x1, x1.15, x1.3) | Normal; **Large** when the screen's short side is under 768 | **Extra large** | The size of the text on every game screen (2026-12-26, [gameplay/12](../gameplay/12_UI_LAYOUT.md) §4.3). The 3D views do not change. |
 
-These sit beside the older rows. "3D battle: full / light / off" (light: no shadows and no point lights) still applies on
+These sit beside the older rows. "3D battle: full / light" (light: no shadows and no point lights; "off" went with the 2D battle, 2026-12-28) still applies on
 top of them.
+
+### 1.2 Graphics quality: High, Medium, Low, Auto (2026-12-28)
+
+The owner: "is it possible [to] set [the] web version [to the] same quality like PC? [...] high, medium, low, each selection will change related settings [...] it will
+control what quality will download and the rendering quality, in [the] title phase should have this too".
+
+One choice sets every row of §1 except the text size (it is for reading), the "3D battle" row, and, where the game downloads its files (the web), which download comes.
+It stands on the title's Settings, in the game's Settings, and is the question before the first download.
+
+| | High | Medium | Low | Auto |
+|---|---|---|---|---|
+| 3D resolution | screen | 1080 | 720 | the device's (§1) |
+| Lighting, fog | full, smooth | full, smooth | simple | " |
+| Stair and lamp lights | 3 | 3 | 1 | " |
+| Frame rate | screen | 60 | 60 | " |
+| Shadows; sun shadows | on; sharp | on; simple | off | " |
+| Smooth edges | 4x | 2x | 2x | " |
+| Film light; glow | on; full | on; half | off | " |
+| Haze | on | on | on | " |
+| Contact shading | on | off | off | " |
+| Grass | thick | thin | few | " |
+| 3D battle | full | full | light | full |
+| The web's download ([32](32_SMALLER_DOWNLOADS.md) §7) | `full`: the PC's models | `high` | `small` | `small` on a phone, else `high` |
+
+- A level looks the same on Windows and on the web. Two things on the web stay smaller even at High: the light of the sky is worked out at half its size (256, not 512: the browser
+  works it out again for every place), and the title's sea is "medium", not "high" (one thread).
+- A row of the details changed by itself: the heading says "now: custom". Choosing a level sets them all again.
+- On Windows a level counts at once. On the web, one that needs other files asks first; the game saves and starts again, and only the missing files come.
+- The code: `toms::gfx::eLevel`, `f_LevelChoice`, `f_LevelOf` (`graphics_options.h`) and `cGraphicsLevel` (`systems/ui/graphics_level.h`). A scenario starts at a level with
+  `"graphicsLevel": 0` to `3`.
 
 ### 1.1 Which devices are phones
 
@@ -85,6 +115,7 @@ simple light (4 fewer texture reads a pixel) and one stair light instead of 3. T
 - `toms_game.exe --phone`: the phone's defaults.
 - Settings > Graphics, or the title's Settings: change any row; the walking floor shows it at once.
 - Tests:
+  - `scenario.menu_settings_quality`: Low chosen, every option as it says;
   - `unit.graphics_options_test`: the choices, the defaults, the 3D size, `settings.json`;
   - `scenario.menu_settings_graphics`: the in-game rows;
   - `unit.title_screen_test` (switched off in `tests/test_switches.json`): the title's rows.

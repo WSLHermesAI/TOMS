@@ -18,7 +18,7 @@ int main() {
     CHECK(l_oPhone.m_iRes3DShort == 720, "a phone's 3D view is 720 high");
     CHECK(l_oPhone.m_bSimpleLight && l_oPhone.m_bSimpleFog, "a phone's light and fog are simple");
     CHECK(l_oPhone.m_iStairLights == 1, "a phone has one stair light");
-    CHECK(l_oPhone.m_iFps == 0 && l_oPhone.m_bShadows, "a phone's frame rate is the screen's");
+    CHECK(l_oPhone.m_iFps == 0 && !l_oPhone.m_bShadows, "a phone's frame rate is the screen's, no shadows");
     const sResolved l_oDesk = f_Resolve(nullptr, false);
     CHECK(l_oDesk.m_iRes3DShort == 0 && !l_oDesk.m_bSimpleLight && !l_oDesk.m_bSimpleFog, "a desktop: full");
     CHECK(l_oDesk.m_iStairLights == 3 && l_oDesk.m_bShadows, "a desktop: three stair lights, shadows");
@@ -49,6 +49,28 @@ int main() {
 
     CHECK(l_oPc.m_fGrass == 1.0f && l_oWeb.m_fGrass == g_arrGrass[1] && l_oWebPhone.m_fGrass == g_arrGrass[2], "grass: thick, on the web thin, on a phone few");
     CHECK(f_Next(g_iGrass, 3) == -1, "no grass -> auto");
+
+    // Settings > Graphics quality: a level sets every option but the text's size.
+    for (int l_iL = 0; l_iL < g_iLevelCount; ++l_iL) {
+        int l_arrL[g_iCount];
+        for (int l_iO = 0; l_iO < g_iCount; ++l_iO) l_arrL[l_iO] = f_LevelChoice(l_iL, l_iO);
+        const int l_iB = f_LevelBattle3D(l_iL);
+        CHECK(f_LevelOf(l_arrL, l_iB) == l_iL, "a level is known by its options");
+        l_arrL[g_iTextSize] = 1;
+        CHECK(f_LevelOf(l_arrL, l_iB) == l_iL, "the text's size is not part of it");
+        l_arrL[g_iHaze] = 1;
+        CHECK(f_LevelOf(l_arrL, l_iB) == g_iLevelCustom, "one option changed: custom");
+        l_arrL[g_iHaze] = f_LevelChoice(l_iL, g_iHaze);
+        CHECK(f_LevelOf(l_arrL, 2) == g_iLevelCustom, "no 3D battle: custom");
+        // the same picture on every device, except Auto
+        const sResolved l_oA = f_Resolve(l_arrL, false, false), l_oB = f_Resolve(l_arrL, true, true);
+        const bool l_bSame = l_oA.m_iRes3DShort == l_oB.m_iRes3DShort && l_oA.m_bShadows == l_oB.m_bShadows && l_oA.m_iGlow == l_oB.m_iGlow &&
+                             l_oA.m_bSunAreas == l_oB.m_bSunAreas && l_oA.m_fGrass == l_oB.m_fGrass && l_oA.m_iEdgeSamples == l_oB.m_iEdgeSamples;
+        CHECK(l_bSame == (l_iL != g_iLevelAuto), "a level looks the same on a PC and on the web");
+        if (l_iL == g_iLevelHigh)
+            CHECK(l_oB.m_iRes3DShort == 0 && l_oB.m_bShadows && l_oB.m_bSunAreas && l_oB.m_bShade && l_oB.m_iGlow == 2 && l_oB.m_fGrass == 1.0f, "high: all of it");
+        if (l_iL == g_iLevelLow) CHECK(l_oA.m_iRes3DShort == 720 && l_oA.m_bSimpleLight && !l_oA.m_bShadows && l_oA.m_iFps == 60, "low: a phone's");
+    }
 
     // The UI's text: a phone's largest, a window under 768 high larger, else as laid out; a choice wins.
     CHECK(f_DefaultText(true, 1080) == 2 && f_DefaultText(false, 720) == 1 && f_DefaultText(false, 1080) == 0, "the text's default size");

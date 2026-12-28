@@ -9,7 +9,7 @@ set(L_GAME   ${L}/game)
 add_library(toms_core STATIC
     ${L_GAME}/core/game.cpp ${L_GAME}/core/game_assets.cpp
     ${L_GAME}/core/game_scene_draw.cpp ${L_GAME}/core/game_walk3d.cpp ${L_GAME}/core/game_dungeon.cpp ${L_GAME}/core/game_tower.cpp ${L_GAME}/core/game_input.cpp
-    ${L_GAME}/core/fighter_view.cpp ${L_GAME}/core/game_story.cpp
+    ${L_GAME}/core/game_story.cpp
     ${L_GAME}/nodes/game_node.cpp ${L_GAME}/nodes/main_screen_node.cpp ${L_GAME}/nodes/battle_node.cpp ${L_GAME}/nodes/stage_node.cpp   # the game as a tree of nodes (docs/project/14)
     ${L_GAME}/core/game_downloads.cpp   # the web: the file gate, the download box, debug.json (docs/engine/26 §4)
     ${L_GAME}/core/game_scenario.cpp ${L_GAME}/core/game_scenario/scenario_scenes.cpp
@@ -29,8 +29,9 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/ui/controls.cpp ${L_GAME}/systems/ui/controls_screen.cpp   # which key does what, and its settings (docs/gameplay/46)
     ${L_GAME}/systems/ui/weapon_info.cpp   # a weapon's details, the player menu's Info button (docs/gameplay/30 §1c)
     ${L_GAME}/systems/ui/mini_map.cpp   # the 3D floor's mini map, its own object (docs/gameplay/29 §3b)
-    ${L_GAME}/systems/hero/item_said.cpp ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
+    ${L_GAME}/systems/hero/item_said.cpp ${L_GAME}/systems/hero/item_book.cpp ${L_GAME}/systems/hero/player_stats.cpp ${L_GAME}/systems/hero/attribute_guide.cpp ${L_GAME}/systems/hero/weapon_levels.cpp ${L_GAME}/systems/hero/owned_gear.cpp   # items, stats, weapon levels, gear: objects of their own
     ${L_GAME}/systems/actors/actor_book.cpp ${L_GAME}/systems/actors/actor_models.cpp ${L_GAME}/systems/actors/actor3d.cpp ${L_GAME}/systems/actors/actor_cast.cpp ${L_GAME}/systems/actors/fx_place.cpp   # the 3D fighters: model, clips, weapon, arrow (docs/engine/29 §4)
+    ${L_GAME}/systems/battle/attack_tempo.cpp ${L_GAME}/systems/battle/foe_wind_up.cpp   # how each blow comes; the monster gathering strength (docs/gameplay/27 §2.6)
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
     ${L_GAME}/systems/battle/magic_book.cpp   # the magic: elements, spells, MP, resistances, its own object (docs/gameplay/33)
     ${L_GAME}/systems/battle/battle_commands.cpp   # the command menu: whose turn, its pages (docs/gameplay/41)
@@ -57,6 +58,7 @@ add_library(toms_core STATIC
     ${L_GAME}/core/game_cinema.cpp   # the game feeds them and answers
     ${L_GAME}/systems/story/story_system.cpp
     ${L_GAME}/systems/ui/file_gate.cpp
+    ${L_GAME}/systems/ui/graphics_level.cpp
     ${L_GAME}/systems/ui/game_ui_system.cpp   # the screens: game_ui_system/*_ui.cpp
     ${L_GAME}/systems/ui/game_ui_system/battle_ui.cpp ${L_GAME}/systems/ui/game_ui_system/battle_ui_controls.cpp
     ${L_GAME}/systems/ui/game_ui_system/event_log.cpp ${L_GAME}/systems/ui/game_ui_system/item_detail_ui.cpp
@@ -228,7 +230,7 @@ if(EMSCRIPTEN)
     if(TOMS_HOST_TEXTUREC AND EXISTS "${TOMS_HOST_TEXTUREC}")
         set(_host_texturec --texturec "${TOMS_HOST_TEXTUREC}")
     endif()
-    # The 3D models packed, in two qualities (tools/web/pack_glb.py, web_parts.json; docs/engine/32 §6).
+    # The 3D models packed, in three qualities (tools/web/pack_glb.py, web_parts.json; docs/engine/32 §6).
     set(_glb_dir "${CMAKE_BINARY_DIR}/web_pack/models")
     set(_glb_stamp "${CMAKE_BINARY_DIR}/web_pack/models.stamp")
     set(_glb_tool "${CMAKE_SOURCE_DIR}/tools/web/pack_glb.py")

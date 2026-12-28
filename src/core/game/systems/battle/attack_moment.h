@@ -6,7 +6,7 @@
 //   1. the camera comes in on the monster (zoomMs, 0.3 s); the player's attack stops and no new attack starts;
 //   1b. the instruction shows before its clock starts (readMs; the owner, 2026-12-03: "too fast, a human has no idea what
 //      to do"): the guard and a dodge already count;
-//   2. the monster's pose winds up (made in code from its picture: lunge, slam, sweep_low, sweep_high, cast; Q131) while
+//   2. the monster winds up (its 3D clip drawn slowly into the blow: f_WindUp; the game shows it, with its effects) while
 //      the player answers (answerMs, 0.5 s): the guard button, a swipe the attack's way, a tap on the beat, N taps, a
 //      shape, or a swipe per wave of magic ("move"); "noDodge" shows "can't dodge" (guard only), "noGuard" "can't guard";
 //   3. the hit lands, guarded or dodged, and the result shows (resultMs, 0.5 s; a dodge dodgeResultMs, shorter); the
@@ -20,6 +20,7 @@
 // landing with its answer (the game resolves the hit), the beat over (the camera goes back).
 #pragma once
 
+#include "attack_tempo.h"
 #include "ui_state.h"   // toms::sUiBattle
 
 #include <functional>
@@ -45,6 +46,9 @@ struct sAttackMomentState {
     std::string m_strAnswer, m_strDodge, m_strPose, m_strShape;
     std::string m_strClip;                     // the attack's own clip when the hit lands ("clip": "attack_slash" plays attack_slash_<id>); empty: "attack"
     bool m_bTell = false, m_bNoDodge = false, m_bNoGuard = false;
+    sTempo m_oTempo;                           // how this blow comes (attack_tempo.h): the ring, the bar, the wind-up
+    int m_iGatherMs = 0;                       // since it last gathered strength
+    bool m_bTold = false;                      // the flash just before the hit was given
     int m_iNeed = 1, m_iDone = 0;              // taps: how many, how many done
     std::vector<std::string> m_vWaves;         // move: each wave's way
     int m_iWaveMs = 500, m_iWavesDodged = 0;
@@ -64,6 +68,9 @@ enum class eMomentEvent {
     Sound,    // m_pszName: a sound's key (res_keys.h)
     Feel,     // m_pszName: a moment of data/battle.json "feel" (toms::moment, toms::tier)
     Impact,   // the hit lands: m_iFoe, m_iOutcome (0 hit, 1 blocked, 2 parried, 3 dodged), m_fShare of its damage
+    WindUp,   // the monster starts to gather strength (its instruction shows)
+    Gather,   // ...again and again until the hit; m_fShare: how far it is, 0..1
+    Tell,     // the hit is about to come (tellMs before it)
     End,      // the result shown: the camera goes back within m_iBackMs
 };
 struct sMomentEvent {
@@ -91,7 +98,7 @@ struct sMomentUiFrame {
 class cAttackMoment {
 public:
     // ---- data in, events out
-    void f_LoadRules(const nlohmann::json& l_jRules) { m_jRules = l_jRules.is_object() ? l_jRules : nlohmann::json::object(); }
+    void f_LoadRules(const nlohmann::json& l_jRules);
     void f_SetOnEvent(std::function<void(const sMomentEvent&)> l_fnOn) { m_fnEvent = std::move(l_fnOn); }
 
     bool f_On() const { return m_oS.m_iFoe >= 0; }
@@ -112,15 +119,20 @@ public:
     bool f_WaitsAnswer() const { return f_On() && m_oS.f_Answering() && m_oS.m_iOutcome < 0 && !m_oS.m_bSpent; }
     void f_Pointer(int l_iPhase, float l_fX, float l_fY);  // a finger: 0 down, 1 moved, 2 up (design px)
 
-    glm::vec4 f_Pose(int l_iFoe) const;                    // the monster's pose: dx, dy (design px), x and y scale
+    std::string f_Word(const char* l_pszField) const { return m_jRules.value(l_pszField, std::string()); }   // an effect or a sound of the rules
+    float f_WindUp(int l_iFoe) const;                      // how far this monster is wound up: 0 not .. 1 the blow; -1: no beat of its
+    int f_ToHitMs() const;                                 // until the hit (0 past it; the read counts too)
     glm::vec2 f_HeroStep() const;                          // the hero's dodge step (design px)
     void f_BuildUi(const sMomentUiFrame& l_oF, sUiBattle& l_oB) const;   // its marks: the instruction, a ring, arrows, dots
 
 private:
     nlohmann::json m_jRules = nlohmann::json::object();
     sAttackMomentState m_oS;
+    cAttackTempo m_oTempo;
     std::function<void(const sMomentEvent&)> m_fnEvent;
     void f_Impact();
+    void f_WindUpEvents(int l_iDtMs);
+    void f_BuildFlash(const sMomentUiFrame& l_oF, sUiBattle& l_oB) const;
     void f_Sound(const char* l_pszKey) const;
     void f_Feel(const char* l_pszMoment) const;
 };

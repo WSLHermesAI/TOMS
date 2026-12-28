@@ -30,14 +30,6 @@ nlohmann::json f_ToJson(const sEquipmentDefinition& l_oD) {
     };
     l_jJ[toms::field::g_pszTalent] = l_oD.m_strTalent;
     l_jJ[toms::field::g_pszActives] = l_oD.m_vActives;
-    if (!l_oD.m_strBattleCharacterAnim.empty() || !l_oD.m_strBattleHeldAnim.empty() || !l_oD.m_strBattleSetAnim.empty()) {
-        if (!l_oD.m_strBattleSetAnim.empty()) l_jJ[toms::field::g_pszBattleAnim] = {{toms::field::g_pszAnimSet, l_oD.m_strBattleSetAnim}};
-        else l_jJ[toms::field::g_pszBattleAnim] = {{toms::field::g_pszCharacter, l_oD.m_strBattleCharacterAnim}, {toms::field::g_pszHeld, l_oD.m_strBattleHeldAnim}};
-        if (!l_oD.m_strBattleHeldFarAnim.empty()) l_jJ[toms::field::g_pszBattleAnim][toms::field::g_pszHeldFar] = l_oD.m_strBattleHeldFarAnim;
-        if (!l_oD.m_mapBattleClips.empty()) l_jJ[toms::field::g_pszBattleAnim][toms::field::g_pszClips] = l_oD.m_mapBattleClips;
-        if (l_oD.m_strBattleRender != "2d") l_jJ[toms::field::g_pszBattleAnim][toms::field::g_pszRender] = l_oD.m_strBattleRender;
-        if (!l_oD.m_strBattleModel.empty()) l_jJ[toms::field::g_pszBattleAnim][toms::field::g_pszModel] = l_oD.m_strBattleModel;
-    }
     return l_jJ;
 }
 
@@ -70,18 +62,6 @@ sEquipmentDefinition f_EquipmentFromJson(const nlohmann::json& l_jJ) {
     }
     l_oD.m_strTalent = l_jJ.value(toms::field::g_pszTalent, std::string());
     l_oD.m_vActives = l_jJ.value(toms::field::g_pszActives, std::vector<std::string>{});
-    if (l_jJ.contains(toms::field::g_pszBattleAnim) && l_jJ[toms::field::g_pszBattleAnim].is_object()) {
-        l_oD.m_strBattleCharacterAnim = l_jJ[toms::field::g_pszBattleAnim].value(toms::field::g_pszCharacter, std::string());
-        l_oD.m_strBattleHeldAnim = l_jJ[toms::field::g_pszBattleAnim].value(toms::field::g_pszHeld, std::string());
-        l_oD.m_strBattleHeldFarAnim = l_jJ[toms::field::g_pszBattleAnim].value(toms::field::g_pszHeldFar, std::string());
-        l_oD.m_strBattleSetAnim = l_jJ[toms::field::g_pszBattleAnim].value(toms::field::g_pszAnimSet, std::string());
-        l_oD.m_strBattleRender = l_jJ[toms::field::g_pszBattleAnim].value(toms::field::g_pszRender, std::string("2d"));
-        l_oD.m_strBattleModel = l_jJ[toms::field::g_pszBattleAnim].value(toms::field::g_pszModel, std::string());
-        const auto& l_jClips = l_jJ[toms::field::g_pszBattleAnim].value(toms::field::g_pszClips, nlohmann::json::object());
-        if (l_jClips.is_object())
-            for (auto l_oIt = l_jClips.begin(); l_oIt != l_jClips.end(); ++l_oIt)
-                if (l_oIt.value().is_string()) l_oD.m_mapBattleClips[l_oIt.key()] = l_oIt.value().get<std::string>();
-    }
     return l_oD;
 }
 

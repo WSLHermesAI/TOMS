@@ -1,7 +1,7 @@
 // battle_stage.h -- the battle's 3D stage (docs/gameplay/21_BATTLE_3D.md): glTF props on a ground, an HDR sky around
 // them and a moonlight, drawn behind the 2D fighters and the UI.
 //
-// battle.json "stages3d" (one row per floor range, like "backdrops"):
+// battle.json "stages3d" (one row per floor range):
 //   "sky":    { "hdr": "<file>", "intensity": 1, "yaw": 0 (degrees), "blur": 0, "faceSize": 512 }
 //   "ground": "<file>"            a model drawn first, receiving shadows, casting none
 //   "shadow": "<file>"            the soft disc put under each fighter (Game::f_Battle3DShadows)
@@ -93,7 +93,7 @@ public:
     // lit by the stage, with the sprites' own light, casting their shadows. A model goes to the GPU at its first frame.
     void f_DrawFigures(const std::vector<sWorldModel>& l_vModels);
     void f_HiddenFrame() { m_fShown = 0.0f; }   // a frame without the stage: the next battle fades in again
-    // This row cannot load (it failed): the battle keeps its painted backdrop.
+    // This row cannot load (it failed): the battle stays dark.
     bool f_Failed(const std::string& l_strRowKey) const { return m_strFailedKey == l_strRowKey; }
 
     // The walking floor's walls as instances (its floor prop's "instancedWalls"; docs/gameplay/24 §8.2). The host asks
@@ -101,7 +101,7 @@ public:
     // f_CullWalls keeps the faces and tops inside any of the views given (where the camera is, where it is going), and
     // those whose shadow falls inside one (no views: all of them). Until the first ask, every piece is drawn.
     bool f_WallsNeedCull(uint64_t l_u64Key) const { return m_spWallModel && m_bReady && l_u64Key != m_u64WallKey; }
-    void f_CullWalls(uint64_t l_u64Key, const std::vector<glm::mat4>& l_vViewProj);
+    void f_CullWalls(uint64_t l_u64Key, const std::vector<glm::mat4>& l_vViewProj, bool l_bShadows);
     int f_WallPiecesShown() const { return m_spWallModel ? m_iWallShown : -1; }   // (-1: the walls are merged)
     int f_WallPiecesAll() const { return (int)m_vWallPieces.size(); }
     int f_WallCulls() const { return m_iWallCulls; }   // how many times f_CullWalls ran (a count since the start)

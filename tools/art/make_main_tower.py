@@ -10,13 +10,14 @@ the painting is our own. --paint needs the ComfyUI server at 127.0.0.1:8188.
 """
 import argparse
 import sys
+import time
+import urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageEnhance
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_brawler_art import CHECKPOINT, run  # noqa: E402
-from make_battle_backdrop import wait_for_server  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'Build' / 'art_out' / 'main_tower'
@@ -27,6 +28,17 @@ PROMPT = ('a colossal ancient dark stone wizard tower rising into a starry night
           'fantasy game main menu background, digital painting, painterly, rich detail, cinematic, symmetrical composition')
 NEGATIVE = ('person, people, character, hero, creature, monster, dragon, face, text, letters, watermark, logo, signature, frame, '
             'border, user interface, buttons, blurry, photo, daylight, flat lighting')
+
+
+def wait_for_server(seconds=240):
+    end = time.time() + seconds
+    while time.time() < end:
+        try:
+            urllib.request.urlopen('http://127.0.0.1:8188/system_stats', timeout=3).read()
+            return
+        except OSError:
+            time.sleep(3)
+    sys.exit('ComfyUI did not answer at 127.0.0.1:8188')
 
 
 def workflow(seed, prefix):

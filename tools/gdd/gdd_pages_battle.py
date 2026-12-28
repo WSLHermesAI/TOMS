@@ -177,9 +177,9 @@ def f_Damage(d, w):
         ['critPerDex', str(R['critPerDex']), T('+%g%% a DEX point' % (100 * R['critPerDex']), '每點敏捷 +%g%%' % (100 * R['critPerDex']))],
         ['critMax', str(R['critMax']), T('at most %d%%' % (100 * R['critMax']), '最多 %d%%' % (100 * R['critMax']))],
         ['foeCritBase', str(R['foeCritBase']), T('a monster\'s crit before its DEX', '怪物敏捷之前的爆擊率')]])
-    b += p('Hero ATK = his level\'s ATK + equipment + skills + STR above base. A play\'s many small hits (each swipe, each '
+    b += p('Hero ATK = his level\'s ATK + equipment + skills + the attributes its weapon uses, above base (STR; wand and staff: INT only; daggers: half STR, half AGI; bows: half STR, half DEX). A play\'s many small hits (each swipe, each '
            'answer) use the base with no rolls, at least 1.',
-           '主角攻擊 = 等級的攻擊 + 裝備 + 技能 + 超過基礎值的力量。操作中的許多小命中（每一滑、每個回應）用不擲骰的基礎值，至少 1。')
+           '主角攻擊 = 等級的攻擊 + 裝備 + 技能 + 武器所用能力超過基礎值的部分（力量；魔杖和法杖只看智力；匕首力量、敏捷各半；弓力量、靈巧各半）。操作中的許多小命中（每一滑、每個回應）用不擲骰的基礎值，至少 1。')
     b += h2('bar', '5: the power bar', '5：力量條')
     b += formula('mult   = 0.2 + (maxMult - 0.2) x power / 100\n'
                  'damage = ceil(base x mult)\n'

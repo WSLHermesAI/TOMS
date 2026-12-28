@@ -3,7 +3,7 @@
 # 29. 3D 戰鬥者：主角、苔蛙和頭目
 
 **狀態（2026-12-24）：** Windows 版已經放進遊戲，網頁版也有（§8）。主角（劍、弓、法杖）和苔蛙以 3D 戰鬥，而且面對面；主角在樓層走動時也是 3D。
-2026-12-24 起，頭目在 Windows 版也是 3D（§10）。其他怪物還是 2D，可以和 3D 角色出現在同一場戰鬥。
+2026-12-24 起，頭目在 Windows 版也是 3D（§10）。2026-12-25 起所有怪物都是 3D（[31](31_LOW_POLY_MONSTERS.md)）；2026-12-28 起不再有 2D 戰鬥，它的程式、動畫、圖片和工具都已刪除。
 
 ![遊戲裡的 3D 主角和苔蛙](../models_3d/battle_3d_fighters.jpg)
 
@@ -17,10 +17,12 @@
 
 ## 1. 怎麼看
 
-- **在遊戲裡：** 照常玩就看得到。*系統 > Debug: gameplay > 3D hero and monsters* 可以換回 2D 圖。`toms_game.exe --actors-3d=off` 只在那一次
-  執行用 2D。
+- **在遊戲裡：** 照常玩就看得到。沒有東西要切換：2D 圖和 `--actors-3d` 已移除（2026-12-28）。
 - **在編輯器裡：** 按兩下 `Editor\ActorEditor.cmd`（§4.3）。
-- 自動遊玩和重播使用 2D 角色，這樣每次結果都相同。
+- **每把武器都有 3D 外觀：** 戰錘有自己的模型（`tools/model3d/make_war_hammer.py`、`weapon_war_hammer.glb`），沒拿武器時主角用拳頭打
+  （`actors3d.json` `hero_unarmed`）。兩者都用原有的動畫。
+- **自動測試**只有在要求時才畫 3D 戰鬥（情境檔的 `"battle3d": true`）；沒有要求時，戰鬥沒有人物，只有規則和畫面介面。觀看重播時會畫；隱藏的快速執行
+  （`--sim`）不畫，除非加上 `--sim-draw`。2026-12-28 以前錄的重播不再吻合。
 
 ## 2. 檔案
 
@@ -98,17 +100,18 @@
 
 ### 4.3 編輯器
 
-`Editor\ActorEditor.cmd`，或 Visual Studio 的 `actor_editor` 項目（F5）。
+`Editor\ActorEditor.cmd`，或 Visual Studio 的 `actor_editor` 項目（F5）。2026-12-28 起改用 Qt 視窗，有中文和英文：右上角的按鈕切換語言，
+其他編輯器也會跟著改變。
 
-![角色編輯器：弓的攻擊，箭在空中](../models_3d/actor_editor.jpg)
+![角色編輯器：弓的攻擊，箭在空中](../models_3d/actor_editor_zh.jpg)
 
-1. **選角色**（左上），再選目標：練習木樁或苔蛙。
+1. **選角色**（左上），再選目標：練習木樁或任何怪物。輸入名稱的一部分就能找到。
 2. **選動畫。** 它會在戰鬥場景裡重複播放，包含武器、箭、特效和音效。
 3. **修改時間：** 拖動時間軸上的標記。紅色是打中的時間。
-4. **修改綁定的東西**（右邊）：新增特效或音效，選擇位置，移動、轉動、縮放。武器的握法和箭在下方。
-5. **看仔細：** 拖動滑鼠轉鏡頭、滾輪拉近，或按 *Battle*、*Side*、*Front*、*Back*。*speed* 最慢可以到 0.05。*show the places* 會標出所有
+4. **修改綁定的東西**（右邊）：新增特效或音效，選擇位置，移動、轉動、縮放。武器的握法和箭在下方。數字可以直接輸入，也可以左右拖動它的名稱來調整。
+5. **看仔細：** 拖動滑鼠轉鏡頭、滾輪拉近，或按 「戰鬥鏡頭」、「側面」、「正面」、「背面」。「速度」最慢可以到 0.05。「顯示所有位置點」會標出所有
    可以綁定的位置。
-6. **存檔**（Ctrl+S）會寫入 `actors3d.json`。Ctrl+Z 復原，Ctrl+Y 重做。遊戲啟動時會讀取這個檔案。
+6. **存檔**（Ctrl+S）會寫入 `actors3d.json`。Ctrl+Z 復原，Ctrl+Y 重做。空白鍵播放或暫停，左右方向鍵後退或前進一格。遊戲啟動時會讀取這個檔案。
 
 編輯器用的是遊戲自己的程式，所以看到的和遊戲裡相同。
 
@@ -116,6 +119,10 @@
 ```
 Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --pictures=<資料夾>
 ```
+
+**程式**（`tools/actor_editor/`）：`cActorEditor` 是場景與播放，不認識視窗；`cActorView` 顯示它的畫面；`cActorLine` 是時間軸，
+`cActorForm` 是右側，`cActorWindow` 是其餘部分。中文字在 `tools/studio_common/i18n/zh_TW/actor_editor.json`；
+`actor_editor --self-test` 會播放每個動作，並檢查右側欄位、時間軸和兩種語言。
 
 ### 4.4 在戰鬥裡
 
@@ -135,8 +142,8 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 | `cActorCast` | 現在誰是 3D，以及開關 |
 | `cWalkHero3D` | 在樓層走動的主角 |
 
-前四個在 `src/core/game/systems/actors/`，最後一個在 `systems/floor/`。戰鬥的部分是 `battle_system_actors.cpp`。3D 角色是另一種
-`cFighterView`（[gameplay/18](../../gameplay/zh_TW/18_FIGHTER_VIEWS.md)）。
+前四個在 `src/core/game/systems/actors/`，最後一個在 `systems/floor/`。戰鬥的部分是
+`battle_system_actors.cpp`（2D 與 3D 共用的 `cFighterView` 介面已隨 2D 戰鬥移除）。
 
 ## 5. 已檢查
 
@@ -186,7 +193,7 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 - **玩的時候，3D 沒有看得出來的負擔。** RTX 4070 上的 fps 差別只是誤差。
 - **第一場戰鬥的開始：** 第 39 版在這台電腦上比 2D 多停約 0.26 秒。現在檔案在故事對話時就下載並讀取，每幀一個
   （`cActorCast::f_Ahead`、`f_StepAhead`；對話用 `sFightSoon` 預告戰鬥），2D 角色和手繪背景只在要顯示時才讀取
-  （`f_ActorSoon`、`f_LoadPaintedBackdrop`）。樓層上的怪物也用同樣方式提前讀取。
+  （2D 戰鬥與背景圖已在 2026-12-28 移除）。樓層上的怪物也用同樣方式提前讀取。
 - **還有一個舊的停頓：** 故事對話開始時約 0.2 秒，第 38 版也一樣。
 - **還沒測量：真正的手機。** 放慢電腦的處理器，並不能說明手機的繪圖晶片。
 - **只有網頁版的模型圖片變小**（`tools/web/pack_glb.py`，建置網頁版時執行；大小在 `web_parts.json` 的 `pictures`）：戰鬥主角從

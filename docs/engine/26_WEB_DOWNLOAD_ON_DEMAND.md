@@ -63,7 +63,7 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 | Part | Its files | Asked for by the game |
 |---|---|---|
 | `walk` | `stage3d.json` without its looks, the stage music | every floor |
-| `fight` | what `battle.json`, `special_moves.json`, `moves.json`, `weapon_play.json`, `combat.json` and the `monster` look name; `fx/battle.particle`, `anim/monster_battle.anim`; the sounds the battle code names (`fightSources`) | every floor (Q150) and every battle |
+| `fight` | what `battle.json`, `special_moves.json`, `moves.json`, `weapon_play.json`, `combat.json` and the `monster` look name; `fx/battle.particle`; the sounds the battle code names (`fightSources`) | every floor (Q150) and every battle |
 | `look/<name>` | `stage3d/looks/<name>/` and its row in `stage3d.json` | the floor whose look it is |
 | `foe/<enemy>` | its entry in `enemies.json`, its look in `looks.json` (following `base`), its 3D fighter in `actors3d.json` ([29](29_3D_HERO.md) §8) | a floor with that monster on it, its battle |
 | `gear/<item>` | its entry in `items.json` (a weapon's battle clips), the 3D hero who holds it (`actors3d.json`: battle and walking) | the weapon the hero wears; another one put on is asked for at once, in the background |
@@ -126,7 +126,7 @@ box shows only if the floor is shown before its files are here.
 The floor's check already has its monsters' battle files (Q150), so a battle normally finds them. `Game::f_StartCombat`
 checks again (`fight`, each foe, the weapon); anything missing shows the same box ("準備戰鬥…"), the fight's clocks
 stopped. When the box closes, what failed without its files is loaded again: `ResourceManager::f_RetryFailed()`, the
-hero's and the monsters' battle views, the battle's backdrop, music and 3D stage. **Once a floor's files are here, the
+hero's and the monsters' battle views, the battle's music and 3D stage. **Once a floor's files are here, the
 next floor's (its first stair up) download in the background** (Q153).
 
 ### 4.4 A file nobody listed (the safety net)
@@ -158,6 +158,8 @@ For saves an old version left broken (Q155c). Q / E or Tab move between the thre
 The web asks for a quality before the first download, and Settings (in the game and on the title) changes it: **High quality** or **Small files**. The device's own formats, WebP or ASTC, are chosen by the
 game. How the files are packed, what each quality holds and how the cache keeps both: [32](32_SMALLER_DOWNLOADS.md) §6–7. In short: `web_files.json` `"variants"` names each file's copy,
 `cDownloads::f_SetQuality` swaps it into what a part needs, and `vfs.h`'s redirect reads the copy where the game asks for the file. The core's pages (the map's atlas, `fx`) stay as they are.
+
+**Since 2026-12-28** the row is **Graphics quality**: High (new, the PC's models), Medium (was "High quality"), Low (was "Small files"); it sets the drawing too: [27](27_GRAPHICS_OPTIONS.md) §1.2.
 
 ### 4.7 The 3D town (the owner, 2026-12-24)
 

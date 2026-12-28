@@ -285,7 +285,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const float l_fBurst = std::exchange(m_oBView.m_fArrowBurst, 0.0f);
     // the clip it plays: the ultimate's or the result's big one, if the hero has it; its blow is when the number and the hit show
     const std::string l_strBigClip = l_bUlt ? std::string(toms::state::g_pszAttackBig) : l_pComboTier ? l_pComboTier->m_strClip : l_pRes ? l_pRes->m_strAnim : std::string();
-    const bool l_bBig = m_oBView.m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_strBigClip);
+    const bool l_bBig = m_oBView.m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_oBView.m_upHero && m_oBView.m_upHero->f_Has(l_strBigClip);
     if (m_oCs.m_iChain > 1) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain)), -1, toms::pop_style::g_pszChain);
     if (m_oBView.m_iLastAttackDamage > 0) {   // the weapon's particles for its level (or the result's): off it now, on the monster with the number
         if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(l_bUlt)) {

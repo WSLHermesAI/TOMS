@@ -992,3 +992,17 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
 - **2026-12-27** — **Web version 45 published** (gh-pages `10b3901f`): the baker's scene is a download part, `scene/<id>` (engine 26 §3), checked again as the scene starts;
   its place is not asked for while files are on their way (it stayed black). New stream.cinematic; run_stream.cmake fails on a 3D place read too early. Changed-only: 15 of 554 passed (318 more switched off).
   web_smoke_test passed on the package (threads, no threads) and online; the scene played to its end in Chrome from the package.
+- **2026-12-28** — **The actor editor remade in Qt**, 中文 / English (engine 29 §4.3): cActorWindow, cActorView, cActorLine, cActorForm in tools/actor_editor, the scene class without words;
+  names of monsters and weapons in the language chosen, type to find. Its self-test also checks the form, the time line, undo and the change of language: 161 fighters, 2570 clips, ok (10 s). The glTF and ocean viewers stay ImGui. Windows only.
+- **2026-12-28** — **Graphics quality: High, Medium, Low, Auto** (engine 27 §1.2, 32 §7): one choice sets every graphics option and the web's download; on the title, in the game and before the first download.
+  The web draws sun shadows now and has the PC's models at High. In Chrome on the owner's PC 60 fps at High (tower floor, town, boss fight). Uncommitted, not published; not tried on a phone.
+- **2026-12-28** — **The 2D battle removed** (engine 29 §1): its code, data, 119 files (23 MB), 11 tools and tests; `--actors-3d` and "3D battle: off" gone. The war hammer and
+  the bare hands got 3D looks. Kept: `brawler*` (the animation editor's example). Replays recorded before today no longer match.
+- **2026-12-28** — **A monster's wind-up, tempo and new marks** (gameplay 27 §2.7, §2.8): cAttackTempo, foe_wind_up.h, `monster_tell`, 22 pictures (make_cue_icons.py), the bow's too;
+  the bar weapons take a click anywhere (scenario.battle_tap_anywhere).
+- **2026-12-28** — **What each attribute does, and for which weapon** (gameplay 03 §13): cAttributeGuide, stats.json `guide`; the Status tab and a weapon's Info. New question Q310.
+  Changed-only: 25 of 541 passed. Windows only, uncommitted.
+- **2026-12-28** — **Each weapon hits by its own attributes** (Q310 answered; gameplay 03 §13, 34 §14): wand and staff INT only, daggers STR + AGI, bows STR + DEX;
+  stats.json `weaponAtk`, cPlayerStats::f_ForWeapon, cHeroProgress::f_AtkWith. Auto-play before and after: no clear change. Windows only, uncommitted.
+- **2026-12-28** — **Weapons say which attributes raise their damage** (the owner's yes; gameplay 03 §13): a "Damage from" line in the bag, the Equipment tab and the store, made
+  from `weaponAtk`, 6 languages; the comparison table's columns no longer overlap. Windows only, uncommitted.

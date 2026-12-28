@@ -36,7 +36,13 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_brawler_art as base   # noqa: E402  (the ComfyUI helpers)
-from make_hero_poses import CLIP_VISION, HERO, IPADAPTER   # noqa: E402  (the same person and clothes)
+
+IPADAPTER = 'ip-adapter-plus_sdxl_vit-h.safetensors'
+CLIP_VISION = 'CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors'
+
+HERO = ('an adult man in his twenties, an adventurer hero, messy brown hair, determined face, blue tunic with white '
+        'sleeves, brown leather armor pieces and bracers, a long brown leather cape, leather belt with pouches, dark '
+        'trousers, brown boots')
 
 ROOT = base.ROOT
 MODEL = 'hunyuan3d-dit-v2-0.fp16.safetensors'

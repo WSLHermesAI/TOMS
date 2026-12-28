@@ -11,7 +11,6 @@ namespace toms {
 namespace key {
 inline constexpr const char g_pszAnimDoorOpen[]         = "anim.door_open";          // anim anim/door_open.anim
 inline constexpr const char g_pszAnimMapHint[]          = "anim.map_hint";           // anim anim/map_hint.anim
-inline constexpr const char g_pszAnimMonsterBattle[]    = "anim.monster_battle";     // anim anim/monster_battle.anim
 inline constexpr const char g_pszAnimMonsterIdle[]      = "anim.monster_idle";       // anim anim/monster_idle.anim
 inline constexpr const char g_pszAnimNpcIdle[]          = "anim.npc_idle";           // anim anim/npc_idle.anim
 inline constexpr const char g_pszAtlasFx[]              = "atlas.fx";                // atlas atlas/fx.atlas
@@ -21,7 +20,6 @@ inline constexpr const char g_pszDataActives[]          = "data.actives";       
 inline constexpr const char g_pszDataActors3d[]         = "data.actors3d";           // json ../data/actors3d.json
 inline constexpr const char g_pszDataAutoplay[]         = "data.autoplay";           // json ../data/autoplay.json
 inline constexpr const char g_pszDataBattle[]           = "data.battle";             // json ../data/battle.json
-inline constexpr const char g_pszDataCharacterFit[]     = "data.character_fit";      // json ../data/character_fit.json
 inline constexpr const char g_pszDataChests[]           = "data.chests";             // json ../data/chests.json
 inline constexpr const char g_pszDataCircleSymbols[]    = "data.circle_symbols";     // json ../data/circle_symbols.json
 inline constexpr const char g_pszDataDebug[]            = "data.debug";              // json ../data/debug.json
@@ -214,7 +212,6 @@ inline constexpr const char g_pszWebFiles[]             = "web.files";          
 inline constexpr const char* g_arrAll[] = {
     g_pszAnimDoorOpen,
     g_pszAnimMapHint,
-    g_pszAnimMonsterBattle,
     g_pszAnimMonsterIdle,
     g_pszAnimNpcIdle,
     g_pszAtlasFx,
@@ -224,7 +221,6 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataActors3d,
     g_pszDataAutoplay,
     g_pszDataBattle,
-    g_pszDataCharacterFit,
     g_pszDataChests,
     g_pszDataCircleSymbols,
     g_pszDataDebug,

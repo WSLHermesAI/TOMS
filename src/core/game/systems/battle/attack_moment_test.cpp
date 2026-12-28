@@ -55,8 +55,7 @@ int main() {
     CHECK(l_oM.f_State().m_iOutcome == 3 && l_oM.f_HeroStep().x > 0.0f, "dodged: the hero steps right");
     l_oM.f_Step(16, false, false);
     CHECK(l_oM.f_State().m_iPhase == 2 && l_oM.f_State().m_iResultMs == 80, "a dodge goes at once, its shorter result");
-    const glm::vec4 l_v4Pose = l_oM.f_Pose(1);
-    CHECK(l_v4Pose.z > 0.0f && l_v4Pose.w > 0.0f, "its pose");
+    CHECK(l_oM.f_WindUp(1) == 1.0f && l_oM.f_WindUp(0) < 0.0f && l_oM.f_ToHitMs() == 0, "the hit has come");
 
     // the monster beaten during the beat: it ends at once
     l_oM.f_Start(2, nullptr, l_oRng, false);
@@ -82,6 +81,32 @@ int main() {
     l_oM.f_Step(100, false, false);
     l_oM.f_BuildUi(l_oF, l_oB);
     CHECK(!l_oB.m_vTouch.empty(), "the instruction and its clock shown");
+
+    // the wind-up told: it starts with the instruction, gathers again and again, a flash just before the hit
+    {
+        toms::cAttackMoment l_oW;
+        std::vector<toms::sMomentEvent> l_vW;
+        l_oW.f_SetOnEvent([&](const toms::sMomentEvent& l_oE) { l_vW.push_back(l_oE); });
+        l_oW.f_LoadRules({{"zoomMs", 100}, {"readMs", 200}, {"answerMs", 1000}, {"gatherMs", 200}, {"tellMs", 150},                    // name-ok
+                          {"tempo", {{"min", 0.8}, {"max", 1.2}}}, {"default", {{"answer", "guard"}, {"dodge", "left"}}}});           // name-ok
+        l_oW.f_Start(0, nullptr, l_oRng, false);
+        CHECK(l_oW.f_WindUp(0) < 0.0f && l_vW.empty(), "the camera coming in: not yet");
+        float l_fWas = 0.0f;
+        bool l_bGrows = true;
+        int l_iTold = -1, l_iGathered = 0;
+        for (int l_iK = 0; l_iK < 200 && l_oW.f_State().m_iPhase < 2; l_iK++) {
+            l_oW.f_Step(10, false, false);
+            if (l_oW.f_State().m_iPhase < 2 && l_oW.f_WindUp(0) >= 0.0f) { l_bGrows = l_bGrows && l_oW.f_WindUp(0) >= l_fWas - 0.001f; l_fWas = l_oW.f_WindUp(0); }
+            if (l_iTold < 0 && !l_vW.empty() && l_vW.back().m_eKind == toms::eMomentEvent::Tell) l_iTold = l_oW.f_ToHitMs();
+        }
+        for (const auto& l_oE : l_vW) l_iGathered += l_oE.m_eKind == toms::eMomentEvent::Gather ? 1 : 0;
+        CHECK(!l_vW.empty() && l_vW.front().m_eKind == toms::eMomentEvent::WindUp && l_iGathered >= 3, "it gathers strength");
+        CHECK(l_bGrows && l_fWas > 0.95f, "wound up more and more");
+        CHECK(l_iTold > 100 && l_iTold <= 150, "the flash just before the hit");
+        l_oW.f_Clear();
+        l_oW.f_Start(0, nullptr, l_oRng, false);
+        CHECK(l_oW.f_State().m_iAnswerMs >= 800 && l_oW.f_State().m_iAnswerMs <= 1200, "its time a little its own");
+    }
 
     std::printf(g_iFail ? "attack_moment_test: %d failed\n" : "attack_moment_test: ok\n", g_iFail);
     return g_iFail ? 1 : 0;

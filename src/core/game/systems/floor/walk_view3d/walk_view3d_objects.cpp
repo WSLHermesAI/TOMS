@@ -6,7 +6,6 @@
 #include "anim_clip.h"
 #include "battle_view_state.h"
 #include "field_keys.h"
-#include "fighter_view.h"
 #include "floor_rules.h"
 #include "fp_pad.h"
 #include "game_art.h"
@@ -333,7 +332,7 @@ bool toms::cWalkView3D::f_Walk3DScreenToTile(float l_fPx, float l_fPy, int& l_iT
 }
 
 void toms::cWalkView3D::f_LoadFightersAhead() {
-    const std::string l_strFor = m_oSt.m_strId + "|" + m_oGear.f_Equipped().m_strWeaponId + (m_oCast.f_On() ? "|3d" : "|2d");
+    const std::string l_strFor = m_oSt.m_strId + "|" + m_oGear.f_Equipped().m_strWeaponId + (m_oCast.f_On() ? "|3d" : "");
     if (l_strFor == m_strFightersFor) return;
     m_strFightersFor = l_strFor;
     m_oCast.f_Ahead(m_oCast.f_Hero(m_oGear.f_Equipped().m_strWeaponId, false));
@@ -370,47 +369,5 @@ bool toms::cWalkView3D::f_DrawWalk3DHero() {
     l_oWf.m_fHeight = l_fTall;
     l_oWf.m_fAlpha = l_fAlpha;
     l_oWf.m_dClockMs = m_oWalk.m_dIdleClockMs;
-    if (m_pRen->f_SupportsWorld() && m_oHero3D.f_Draw(m_oCast, m_pRen, l_oWf)) return true;
-    if (!m_oS3.m_bPaintedHero) return false;
-    auto l_itDef = m_oData.m_mapEquipmentDefs.find(m_oGear.f_Equipped().m_strWeaponId);
-    if (l_itDef == m_oData.m_mapEquipmentDefs.end()) return false;
-    if (!m_oWalk.m_upWalkHeroView || m_oWalk.m_strWalkHeroWeapon != m_oGear.f_Equipped().m_strWeaponId) {   // the weapon's look, once per weapon
-        m_oWalk.m_strWalkHeroWeapon = m_oGear.f_Equipped().m_strWeaponId;
-        toms::sFighterLook l_oLook;
-        l_oLook.m_strRender = l_itDef->second.m_strBattleRender;
-        l_oLook.m_strCharacter = l_itDef->second.m_strBattleCharacterAnim;
-        l_oLook.m_strHeld = l_itDef->second.m_strBattleHeldAnim;
-        l_oLook.m_strHeldFar = l_itDef->second.m_strBattleHeldFarAnim;
-        l_oLook.m_strSet = l_itDef->second.m_strBattleSetAnim;
-        l_oLook.m_strModel = l_itDef->second.m_strBattleModel;
-        m_oWalk.m_upWalkHeroView = m_oArt.f_MakeFighterView(l_oLook, [this](const toms::anim::sClip& l_oC) { return m_oArt.f_FitClipToCharacter(l_oC, m_oArt.f_PlayerSprite()); },
-                                             32.0f, false);
-        if (m_oWalk.m_upWalkHeroView && !m_oWalk.m_upWalkHeroView->f_Play(l_itDef->second.f_BattleClip(toms::state::g_pszIdle), true)) m_oWalk.m_upWalkHeroView.reset();
-        m_oWalk.m_dWalkHeroClockMs = -1.0;
-    }
-    if (!m_oWalk.m_upWalkHeroView) return false;
-    if (m_oWalk.m_dWalkHeroClockMs >= 0.0) m_oWalk.m_upWalkHeroView->f_Update((int)std::clamp(m_oWalk.m_dIdleClockMs - m_oWalk.m_dWalkHeroClockMs, 0.0, 100.0));
-    m_oWalk.m_dWalkHeroClockMs = m_oWalk.m_dIdleClockMs;
-    if (m_oWalk.m_iWalkHeroLastX >= 0) {   // how far he went to the screen's right (a turned floor: both ways count)
-        const float l_fTurn = glm::radians(m_oSt.m_fCameraYaw);
-        const float l_fRight = (float)(m_oPl.m_iX - m_oWalk.m_iWalkHeroLastX) * std::cos(l_fTurn) + (float)(m_oPl.m_iY - m_oWalk.m_iWalkHeroLastY) * std::sin(l_fTurn);
-        if (std::fabs(l_fRight) > 0.1f) m_oWalk.m_iWalkHeroFacing = l_fRight < 0.0f ? -1 : 1;
-    }
-    m_oWalk.m_iWalkHeroLastX = m_oPl.m_iX;
-    m_oWalk.m_iWalkHeroLastY = m_oPl.m_iY;
-    // the battle's box shape: its height is the hero's height (as on the 3D battle stage)
-    glm::vec4 l_v4Box(0.0f, 0.0f, std::max(1.0f, m_oBView.m_v4UiPlayerBox.z), std::max(1.0f, m_oBView.m_v4UiPlayerBox.w));
-    const glm::vec2 l_v2Feet(l_v4Box.z * 0.5f, l_v4Box.w);
-    glm::mat4 l_mat4M = f_Walk3DSpriteMatrix(l_v2Feet, l_v3At, l_fTall / l_v4Box.w);
-    if (m_oWalk.m_iWalkHeroFacing < 0) {   // turned left: mirrored about his feet
-        const glm::vec3 l_v3Feet = glm::vec3(l_mat4M * glm::vec4(l_v2Feet, 0.0f, 1.0f));
-        l_mat4M[0] = -l_mat4M[0];
-        l_mat4M[3] = glm::vec4(l_v3Feet - glm::vec3(l_mat4M * glm::vec4(l_v2Feet, 0.0f, 0.0f)), 1.0f);
-    }
-    m_pRen->f_BeginWorld(&l_mat4M[0][0], true);
-    m_pRen->f_SetWorldFog(1);
-    if (l_fAlpha < 1.0f) { const float l_arrTint[4] = {1.0f, 1.0f, 1.0f, l_fAlpha}; m_pRen->f_SetWorldTint(l_arrTint); }
-    m_oWalk.m_upWalkHeroView->f_Draw(m_pRen, l_v4Box);
-    m_pRen->f_EndWorld();
-    return true;
+    return m_pRen->f_SupportsWorld() && m_oHero3D.f_Draw(m_oCast, m_pRen, l_oWf);   // (not here yet: his map picture)
 }

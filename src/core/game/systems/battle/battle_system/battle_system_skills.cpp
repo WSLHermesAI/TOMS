@@ -147,7 +147,7 @@ void toms::cBattleSystem::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v
     } else if (l_oB.m_strWhat == "clip") {
         if (m_oCs.m_oSkill.m_iOwner >= 0) f_FoeLook(l_iT, l_oB.m_strClip);   // a monster's move: its own look's state (its clip, else the shared one)
         else if (f_BattleRigReady()) {
-            const bool l_bHas = m_oBView.m_upPlayerView && !l_oB.m_strClip.empty() && m_oBView.m_upPlayerView->f_Has(l_oB.m_strClip);
+            const bool l_bHas = m_oBView.m_upHero && !l_oB.m_strClip.empty() && m_oBView.m_upHero->f_Has(l_oB.m_strClip);
             f_SetBattleRigState(toms::state::g_pszAttack, true, l_bHas ? l_oB.m_strClip : std::string(), l_oB.m_fSpeed);
         }
     } else if (l_oB.m_strWhat == "hits") {   // the finish's hits share the move's damage (set when the finish began)
@@ -251,7 +251,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
             if (l_oS.m_fShare <= 0.0f) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszMoveDefaultMiss), -1, toms::pop_style::g_pszMoveMiss);
         }
         const bool l_bFull0 = l_oS.m_fShare >= 1.0f;   // a finish beat may be for the full play only, or the partial one (22 §3)
-        if (l_oS.m_iOwner < 0) f_HeroShout(l_bFull0 ? "full" : l_oS.m_fShare > 0.0f ? "partial" : "fizzle");
+        if (l_oS.m_iOwner < 0) f_HeroShout(l_bFull0 ? "full" : l_oS.m_fShare > 0.0f ? "partial" : "fizzle");  // name-ok
         for (const toms::sShowBeat* l_pB : toms::f_BeatsDue(l_oD.m_vFinish, -1, 0)) if (toms::f_BeatOn(*l_pB, l_bFull0, l_oS.m_fShare > 0.0f)) f_SkillBeat(*l_pB, f_SkillCentre());
         return;
     }
@@ -261,7 +261,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
     if (l_oS.m_pRain && l_oS.m_iRainLeft > 0) {   // a shot goes up, its projectile falls on the monster (the bow's meteors)
         for (l_oS.m_iRainMs -= l_iDtMs; l_oS.m_iRainMs <= 0 && l_oS.m_iRainLeft > 0; l_oS.m_iRainMs += std::max(30, l_oS.m_iHitGapMs)) {
             l_oS.m_iRainLeft--;
-            if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_oS.m_strHitClip))
+            if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upHero && m_oBView.m_upHero->f_Has(l_oS.m_strHitClip))
                 f_SetBattleRigState(toms::state::g_pszAttack, true, l_oS.m_strHitClip, l_oS.m_fHitClipSpeed);
             if (!l_oS.m_strHitFx.empty()) f_PlayBattleFx(l_oS.m_strHitFx, -1);
             f_LaunchRain(*l_oS.m_pRain, m_oCs.m_iTarget);
@@ -280,7 +280,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
             }
             bool l_bSwings = false;   // a clip of his brings this hit; else it is there now (a projectile)
             if (!l_oS.m_pRain) {   // (with projectiles, the shot went up at its launch)
-                if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(l_oS.m_strHitClip)) {
+                if (!l_oS.m_strHitClip.empty() && f_BattleRigReady() && l_oS.m_iOwner < 0 && m_oBView.m_upHero && m_oBView.m_upHero->f_Has(l_oS.m_strHitClip)) {
                     f_SetBattleRigState(toms::state::g_pszAttack, true, l_oS.m_strHitClip, l_oS.m_fHitClipSpeed);   // a shot per hit
                     l_bSwings = true;
                 }

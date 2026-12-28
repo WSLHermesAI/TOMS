@@ -7,6 +7,7 @@
 // the files are here, then loads again what failed without them (f_AfterFilesArrived).
 #include "game_internal.h"   // game.h, game_helpers.h (f_TrParam)
 #include "file_gate.h"
+#include "graphics_level.h"
 #include "downloads.h"
 #include "resource.h"
 #include "town_view.h"
@@ -18,7 +19,7 @@ using namespace toms::game_detail;
 
 void cGame::f_SetDownloads(toms::dl::cDownloads* l_pDl) {
     m_pDownloads = l_pDl;
-    m_oFileGate.f_RefreshTitleQuality();
+    m_oGraphicsLevel.f_RefreshTitle();
     if (m_oFileGate.f_TownComes()) m_oTown.f_SetDownload([this] { return m_oFileGate.f_TownHere(); }, [this] { m_oFileGate.f_GateTown(); });   // (docs/engine/26 §4.7)
     else m_oTown.f_SetDownload(nullptr, nullptr);
 }

@@ -67,13 +67,13 @@ body.scene { background-color: transparent; }
 /* every confirm box in the middle of the window, whatever its size (the owner, 2026-12-03) */
 #confirm  { position: absolute; left: 50%; top: 50%; margin-left: -280px; margin-top: -105px; width: 560px; height: 210px; }
 #question { margin-top: 34px; font-size: 30px; color: #f9e9b1; }
-#body     { margin-top: 14px; font-size: 18dp; color: #cad0e1; }
+#body     { margin: 14px 28px 0 28px; font-size: 18dp; color: #cad0e1; }
 #answers  { position: absolute; left: 0; right: 0; bottom: 26px; }
 #confirm.with-body { margin-top: -130px; height: 260px; }   /* a two-line question + the body line still clear the answers */
 .answer   { display: inline-block; width: 160px; min-height: 56px; margin: 0 20px; }
 .answer .label { padding-top: 12px; text-align: center; }
 /* two long answers (the first download's quality): one under the other */
-#confirm.tall { margin-top: -175px; height: 350px; }
+#confirm.tall { margin-top: -205px; height: 410px; }
 #confirm.tall .answer { display: block; width: 440px; margin: 12px auto 0 auto; }
 
 /* ---- a phone (body.phone, GameUi): the confirm box about 1.35 times bigger, its answers big enough for a thumb
@@ -85,5 +85,5 @@ body.phone #body { font-size: 28px; }
 body.phone #answers { bottom: 34px; }
 body.phone #confirm .answer { width: 230px; min-height: 80px; margin: 0 24px; }
 body.phone #confirm .answer .label { padding-top: 18px; font-size: 32px; }
-body.phone #confirm.tall { margin-top: -240px; height: 480px; }
+body.phone #confirm.tall { margin-top: -290px; height: 580px; }
 body.phone #confirm.tall .answer { width: 620px; margin: 16px auto 0 auto; }

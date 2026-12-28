@@ -1,6 +1,7 @@
 {
   "_comment": "battle_bow's check of the waiting status: no tap, so the attack bar waits and the bow is held drawn (charge).",
   "include": ["../battle_bow/scenario.json"],
+  "battle3d": true,
   "test": {
     "frames": 60,
     "keys": null

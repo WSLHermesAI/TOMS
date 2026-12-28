@@ -1,5 +1,6 @@
 {
   "_comment": "HP gone: the hero falls (the monster's first hit at about frame 31); the loss itself comes after the clip, so at frame 60 it has not come yet.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

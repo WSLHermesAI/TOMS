@@ -1,5 +1,8 @@
 # 11 — Battle data: stats, fighters, statuses, events and formulas (design)
 
+> **The 2D battle was removed on 2026-12-28** (the owner: "no more 2D battle file and resources"): every fight is in 3D ([engine/29](../engine/29_3D_HERO.md)). The `battleAnim` and `.anim` files named below are gone; who looks
+> how is in `actors3d.json`.
+
 > 中文版：[zh_TW/11_BATTLE_DATA.md](zh_TW/11_BATTLE_DATA.md)
 
 **Status:** design, 2026-10-24. The owner's four answers are in §2. Built so far: the attribute points by level (§3.2).

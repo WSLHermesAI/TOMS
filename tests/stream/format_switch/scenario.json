@@ -1,14 +1,18 @@
 {
-  "_comment": "Settings > Download quality (docs/engine/32 §7), under the stream test (the rows show only where the game downloads): the cursor on the high quality row, Down to the small files, Enter asks \"Change the download to Small files?\" with Yes chosen, Enter saves it and asks to relaunch (the desktop run ends there). Keys come late: the floor's files are checked first.",
+  "_comment": "Settings > Graphics quality (docs/engine/27 §1.2), under the stream test (where another quality is another download): the cursor on High, Down twice to Low, Enter asks \"Change the graphics quality to Low?\" with Yes chosen, Enter saves it and asks to relaunch (the desktop run ends there). Keys come late: the floor's files are checked first.",
   "scene": "menu",
-  "menu": { "tab": "system", "page": "settings", "row": "downloadQuality" },
+  "menu": {
+    "tab": "system",
+    "page": "settings",
+    "row": "downloadQuality"
+  },
   "test": {
     "frames": 140,
-    "keys": "down@70,enter@84,enter@92"
+    "keys": "down@66,down@72,enter@84,enter@92"
   },
   "expect": {
     "scene": "menu",
     "downloadQuality": "small",
-    "downloadRows": 2
+    "downloadRows": 3
   }
 }

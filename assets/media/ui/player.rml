@@ -37,12 +37,12 @@
             <div id="st-right">
                 <div class="heading">{{player.attr_title}}<span id="attr-points" data-if="player.attr_points != ''">{{player.attr_points}}</span></div>
                 <div id="attrs">
-                    <div data-for="a, i : player.attrs"><div class="row attr" data-class-selected="a.selected" data-event-click="act('pm_attr', i)">{{a.label}}<span class="attr-add btn" data-if="player.attr_can_add" data-event-click="act('pm_attr_add', i)">+</span><span class="attr-sub btn" data-if="a.extra" data-event-click="act('pm_attr_sub', i)">-</span><span class="attr-value">{{a.sub}}</span></div></div>
+                    <div data-for="a, i : player.attrs"><div class="row attr" data-class-selected="a.selected" data-event-click="act('pm_attr', i)">{{a.label}}<span class="attr-tag" data-if="a.tag != ''" data-class-main="a.tone == 3" data-class-little="a.tone == 1">{{a.tag}}</span><span class="attr-add btn" data-if="player.attr_can_add" data-event-click="act('pm_attr_add', i)">+</span><span class="attr-sub btn" data-if="a.extra" data-event-click="act('pm_attr_sub', i)">-</span><span class="attr-value">{{a.sub}}</span><div class="attr-note">{{a.note}}</div></div></div>
                 </div>
                 <div id="attr-actions" data-if="player.attr_draft"><span class="btn attr-confirm" data-class-selected="player.attr_confirm_sel" data-event-click="act('pm_attr_confirm')">{{player.attr_confirm}}</span><span class="btn attr-reset" data-class-selected="player.attr_reset_sel" data-event-click="act('pm_attr_reset')">{{player.attr_reset}}</span></div>
                 <div id="attr-desc">{{player.attr_desc}}
-                    <div class="attr-eff" data-if="player.attr_per != ''">{{player.attr_per}}</div>
                     <div class="attr-eff now" data-if="player.attr_now != ''">{{player.attr_now}}</div>
+                    <div class="attr-eff use" data-if="player.attr_use != ''" data-class-main="player.attr_use_rank == 3" data-class-little="player.attr_use_rank == 1">{{player.attr_use}}</div>
                     <div class="attr-eff hint" data-if="player.attr_points_hint != ''">{{player.attr_points_hint}}</div>
                 </div>
             </div>
@@ -173,6 +173,15 @@
                 <div id="wi-desc">{{player.info.desc}}</div>
                 <div class="wi-box">
                     <div data-for="l : player.info.stats"><div class="wi-line"><span class="wi-label">{{l.label}}</span><span class="wi-value">{{l.value}}</span></div></div>
+                </div>
+                <div data-if="player.info.attrs.size > 0">
+                    <div class="wi-title">{{player.info.attrs_title}}</div>
+                    <div class="wi-box">
+                        <div data-for="l : player.info.attrs"><div class="wi-attr" data-class-main="l.tone == 3" data-class-little="l.tone == 1">
+                            <div class="wi-attr-head">{{l.label}}<span class="wi-attr-rank">{{l.value}}</span></div>
+                            <div class="wi-body">{{l.extra}}</div>
+                        </div></div>
+                    </div>
                 </div>
                 <div class="wi-title">{{player.info.next_title}}</div>
                 <div class="wi-box" data-if="player.info.needs.size > 0">

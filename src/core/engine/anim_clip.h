@@ -267,7 +267,7 @@ bool f_ParseNodeJson(const std::string& l_strJson, sNode& l_oOut, std::string* l
 // position and position keys) so the hand stays at the same place on the new body: its height keeps its share of the
 // visible body (head to feet) and its x its distance from the body's right edge -- both measured from the sprites'
 // visible pixels (boxOf: a sprite reference -> its SpriteBox; false = unknown, the hand is not moved). `extra` is added
-// on top (a per-character nudge, assets/data/character_fit.json). The clip itself is not changed.
+// on top (a per-character nudge). The clip itself is not changed.
 glm::vec2 f_CharacterHandOffset(const glm::vec2& l_v2HandRest, const toms::sSpriteBox& l_oFrom, const toms::sSpriteBox& l_oTo);
 sClip f_FitCharacter(const sClip& l_oC, const std::string& l_strSprite,
                   const std::function<bool(const std::string& l_strRef, toms::sSpriteBox& l_oOut)>& l_fnBoxOf,

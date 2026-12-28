@@ -4,7 +4,6 @@
 // One of cGame's state groups (docs/project/14_GAME_NODES.md §8).
 #pragma once
 
-#include "fighter_view.h"   // toms::cFighterView
 #include "anim_player.h"    // toms::anim::sDrawList
 #include "anim_clip.h"      // toms::anim::sNodePose
 
@@ -38,12 +37,6 @@ struct sWalkState {
     int m_iFogSeenVersion = 0;                           // +1 at each change (the renderer uploads again)
     glm::vec2 m_v2FogCenter{0.0f};                       // the fog's clear point now (easing after the hero)
     std::string m_strFogFloor;                           // the floor it was on (another floor: no easing)
-
-    // ---- the hero as his painted battle character on the map (stage3d.json sprites "paintedHero") ----
-    std::unique_ptr<cFighterView> m_upWalkHeroView;      // the weapon's battle look, playing its idle clip on the map
-    std::string m_strWalkHeroWeapon;                     // the weapon it was made for
-    double m_dWalkHeroClockMs = -1.0;                    // the idle clock when it was last moved on
-    int m_iWalkHeroFacing = 1, m_iWalkHeroLastX = -1, m_iWalkHeroLastY = -1;    // +1 right, -1 left (the last step sideways)
 
     // ---- the first-person view (docs/gameplay/29): on (F1 > View, a scenario's "viewMode"), the way he faces, the
     // camera easing after him (position, yaw in degrees: 0 north, 90 east) ----

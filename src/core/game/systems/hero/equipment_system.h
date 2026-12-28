@@ -39,24 +39,6 @@ struct sEquipmentDefinition {
     // equipment_actives.h's ActiveDefinition map. Almost always empty -- only a handful of
     // named pieces (per docs/design/ART_AND_ABILITY_DESIGN.md) ever grant one.
     std::vector<std::string> m_vActives;
-    // The battle picture (docs/engine/05_ANIMATION.md "Characters"): items.json "battleAnim": {"character": .anim, "held":
-    // .anim}, paths under assets/media. The character clip (body / hand nodes) is played by the player's character and
-    // the held clip (the weapon) is drawn at its hand; the battle's status picks the clip of both (idle, charge,
-    // attack, miss). Empty: the battle shows the player's picture.
-    std::string m_strBattleCharacterAnim, m_strBattleHeldAnim;
-    // "battleAnim": {"heldFar": .anim} a second weapon at the far hand; {"set": .animset} the character and its weapons as one
-    // file (the anim editor's; docs/engine/05 "Animation sets"), which wins over character / held / heldFar.
-    std::string m_strBattleHeldFarAnim, m_strBattleSetAnim;
-    // "battleAnim": {"render": "2d" | "3d", "model": ".glb"}: how the fighter is drawn (docs/gameplay/18_FIGHTER_VIEWS.md,
-    // FighterView); "2d" (default) plays the .anim files above, "3d" the model's animations by the same clip names.
-    std::string m_strBattleRender = "2d", m_strBattleModel;
-    // "battleAnim": {"clips": {"idle": "ready", "charge": "raise", "attack": "slash", "miss": "fumble"}} (docs/gameplay/07 phase 2):
-    // the clip each battle status plays, in both files. A status not listed plays the clip of its own name.
-    std::map<std::string, std::string> m_mapBattleClips;
-    std::string f_BattleClip(const std::string& l_strStatus) const {
-        auto l_itIt = m_mapBattleClips.find(l_strStatus);
-        return l_itIt == m_mapBattleClips.end() ? l_strStatus : l_itIt->second;
-    }
 };
 
 nlohmann::json f_ToJson(const sEquipmentDefinition& l_oD);

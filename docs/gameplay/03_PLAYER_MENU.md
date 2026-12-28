@@ -495,3 +495,28 @@ turns one off):
   (game_inventory.cpp), the rules `pointsForLevel` and `levelUps(..., maxLevel)` in player_menu_rules.h (unit-tested).
 - **Test hook:** `--give=exp:<n>,points:<n>`.
 - **Balance:** these are starting values, not tuned in play; change `per` in `stats.json` to tune.
+
+## 13. What each point does, and for which weapon (2026-12-28)
+
+The owner: "every attribute must say what adding it does; do different weapons need different ones? say that too".
+
+**On the Status tab,** every row now always shows what one point gives, and a tag: how much it does for the weapon in the hero's hand (matters most, helps,
+little effect). Marking a row shows the total now and the reason for that weapon. **A weapon's Info page** lists all six, the most useful first.
+
+| Attribute | A point gives | Bar weapons (wand, daggers, hammer, magic knife, bare hands) | Sword | Memory blade, greatsword | Staff | Bows |
+|---|---|---|---|---|---|---|
+| STR | +1 ATK (daggers and bows +0.5, wand and staff none) | most; daggers half; the wand little | most | most | little | most: half, and the draw is held 40 ms longer |
+| DEX | +1 % critical hits (bows also +0.5 ATK) | helps: only the critical hits | most: swipes less exact, +10 ms | most: shapes less exact, +10 ms | most: +10 ms for each circle | most: half the damage, a steadier aim; the long bow's rings grow too |
+| AGI | 15 ms less wait after an attack or a guard (daggers also +0.5 ATK) | helps; daggers most: half the damage | helps | helps | helps | helps |
+| VIT | +3 max HP | helps | helps | helps | helps | helps |
+| INT | +2 % arts, +1 max MP, +2 % spell power (wand and staff also +1 ATK) | little; the wand most: all its damage | little | little | most: all its damage | little |
+| LUK | +3 % gold from battles | little | little | little | little | little |
+
+- **Every weapon says it in its short description** (the owner, 2026-12-28): "Damage from: INT Intelligence", "STR Strength, AGI Agility (half each)", in the bag, the Equipment
+  tab and the store. Made from the same data (`cPlayerStats::f_DamageFrom`, `cGameUi::f_WeaponDamageFrom`), so it follows a change of `"weaponAtk"`.
+- **Which attributes a weapon's damage comes from** (the owner, 2026-12-28, Q310): wand and staff **only from INT**, not STR; daggers half STR, half AGI; bows half
+  STR, half DEX; every other weapon STR. Data: `assets/data/stats.json` `"weaponAtk"` (`cPlayerStats::f_ForWeapon`). What a weapon's level adds counts the same way,
+  and comparing two weapons in the menu counts each one's own level and attributes.
+- **§12's table is older:** STR gives +1 now, not +0.5. DEX's "hit zone" belongs to a bar no weapon uses any more, so the menu does not show it.
+- **Data:** `assets/data/stats.json` `"guide"` (the ranks and the words by weapon or play); the crit chance and the milliseconds come from `battle.json`.
+  Code: `cAttributeGuide` (`systems/hero/attribute_guide.h`); `unit.attribute_guide_test` checks that every attribute says something for every weapon.

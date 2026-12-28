@@ -74,7 +74,7 @@ cBattleStage::sCamera f_WalkCamera(cGame& l_oG, const cGame::sWalk3DCamera& l_oW
 // changes, for where the camera is and where it is easing to (a little wider: the path between)
 void f_CullWalkWalls(cBattleStage& l_oStage, cGame& l_oG, const cGame::sWalk3DCamera& l_oWc, const cBattleStage::sCamera& l_oCam,
                      uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
-    const uint64_t l_u64Key = (l_oWc.m_u64PoseKey ^ ((uint64_t)l_uDeviceW << 40) ^ ((uint64_t)l_uDeviceH << 20)) | 1u;
+    const uint64_t l_u64Key = (l_oWc.m_u64PoseKey ^ ((uint64_t)l_uDeviceW << 40) ^ ((uint64_t)l_uDeviceH << 20) ^ (l_oCam.m_bShadows ? 2u : 0u)) | 1u;
     if (l_oStage.f_WallsNeedCull(l_u64Key)) {
         cBattleStage::sCamera l_oGo = l_oCam;
         l_oGo.m_v3Eye = l_oWc.m_v3EyeTarget;
@@ -82,7 +82,7 @@ void f_CullWalkWalls(cBattleStage& l_oStage, cGame& l_oG, const cGame::sWalk3DCa
         std::vector<glm::mat4> l_vViews;   // (stage3d.json "cull" "view" off: every wall)
         if (l_oG.f_Walk3DCullView())
             l_vViews = {cBattleStage::f_ViewProj(l_oCam, l_uDeviceW, l_uDeviceH, 8.0f), cBattleStage::f_ViewProj(l_oGo, l_uDeviceW, l_uDeviceH, 8.0f)};
-        l_oStage.f_CullWalls(l_u64Key, l_vViews);
+        l_oStage.f_CullWalls(l_u64Key, l_vViews, l_oCam.m_bShadows && !l_oCam.m_bLight);
         toms::perf::f_Count(toms::perf::counter::g_pszWalk3DWallCulls, 1);
     }
     if (l_oStage.f_WallPiecesShown() >= 0)
@@ -180,7 +180,7 @@ cGameSession::sSceneShown cGameSession::f_RenderBattleStage(bool l_bTitleScene, 
     if (m_upBattleStage) {
         toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
         std::string l_strWhy;
-        if (!m_upBattleStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (the painted backdrop): %s\n", l_strWhy.c_str());
+        if (!m_upBattleStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (only darkness behind the fight): %s\n", l_strWhy.c_str());
     }
     if (l_pStage && l_uDeviceW > 0 && l_uDeviceH > 0 && m_upBattleStage->f_ReadyFor(l_pStage->dump())) {
         toms::perf::cScope l_oP(toms::perf::section::g_pszRenderStageBattle);
@@ -203,7 +203,7 @@ cGameSession::sSceneShown cGameSession::f_RenderBattleStage(bool l_bTitleScene, 
         l_oG.f_SetBattle3DView(false, glm::mat4(1.0f), glm::vec2(0.0f), glm::vec4(0.0f));
         if (m_upBattleStage) m_upBattleStage->f_HiddenFrame();
     }
-    // A stage still on its way (loading): the battle shows no painted backdrop meanwhile (it would pop, then the stage).
+    // A stage still on its way (loading): darkness meanwhile.
     l_oOut.m_bComing = l_pStage && !l_oOut.m_bShown && !(m_upBattleStage && m_upBattleStage->f_Failed(l_pStage->dump()));
     l_oG.f_SetBattle3DComing(l_oOut.m_bComing);
     return l_oOut;

@@ -19,16 +19,13 @@ namespace toms {
 // ---- looks: a status's clip, sound and particle ----
 
 struct sLookState {
-    std::string m_strClip;    // the clip's name in the fighter's .anim ("" = the status's own name)
+    std::string m_strClip;    // the clip's name in the fighter's model ("" = the status's own name)
     std::string m_strSound;   // a sound id ("" = none)
     std::string m_strFx;      // an effect in media/fx/battle.particle ("" = none)
 };
 
 struct sLook {
     std::string m_strBase;                         // another look whose states this one starts from
-    // How the fighter is drawn (docs/gameplay/18_FIGHTER_VIEWS.md, FighterView): "render" "2d" | "3d" ("" = the base's,
-    // else 2d), "character" its .anim ("" = the base's, else media/anim/monster_battle.anim), "model" its .glb (3d).
-    std::string m_strRender, m_strCharacter, m_strModel;
     std::map<std::string, sLookState> m_mapStates;
 };
 

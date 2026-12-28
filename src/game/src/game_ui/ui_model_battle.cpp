@@ -20,6 +20,9 @@ void f_RegisterCommonTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszEnabled, &sUiRow::m_bEnabled);
         l_oS.RegisterMember(toms::ui::g_pszSection, &sUiRow::m_strSection);
         l_oS.RegisterMember(toms::ui::g_pszExtra, &sUiRow::m_bExtra);
+        l_oS.RegisterMember(toms::ui::g_pszNote, &sUiRow::m_strNote);
+        l_oS.RegisterMember(toms::ui::g_pszTag, &sUiRow::m_strTag);
+        l_oS.RegisterMember(toms::ui::g_pszTone, &sUiRow::m_iTone);
     }
     l_oC.RegisterArray<std::vector<sUiRow>>();
     if (auto l_oS = l_oC.RegisterStruct<sUiBanner>()) {
@@ -47,6 +50,8 @@ void f_RegisterCommonTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszConfirmQuestion, &sUiTitle::m_strConfirmQuestion);
         l_oS.RegisterMember(toms::ui::g_pszConfirmBody, &sUiTitle::m_strConfirmBody);
         l_oS.RegisterMember(toms::ui::g_pszConfirmTall, &sUiTitle::m_bConfirmTall);
+        l_oS.RegisterMember(toms::ui::g_pszConfirmThird, &sUiTitle::m_bConfirmThird);
+        l_oS.RegisterMember(toms::ui::g_pszThirdLabel, &sUiTitle::m_strThirdLabel);
         l_oS.RegisterMember(toms::ui::g_pszYesLabel, &sUiTitle::m_strYesLabel);
         l_oS.RegisterMember(toms::ui::g_pszNoLabel, &sUiTitle::m_strNoLabel);
         l_oS.RegisterMember(toms::ui::g_pszConfirmYes, &sUiTitle::m_bConfirmYes);
@@ -151,8 +156,6 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
     }
     l_oC.RegisterArray<std::vector<sUiTouchItem>>();
     if (auto l_oS = l_oC.RegisterStruct<sUiFoe>()) {
-        l_oS.RegisterMember(toms::ui::g_pszSprite, &sUiFoe::m_strSprite);
-        l_oS.RegisterMember(toms::ui::g_pszAnim, &sUiFoe::m_bAnim);
         l_oS.RegisterMember(toms::ui::g_pszHpPct, &sUiFoe::m_fHpPct);
         l_oS.RegisterMember(toms::ui::g_pszHpText, &sUiFoe::m_strHpText);
         l_oS.RegisterMember(toms::ui::g_pszName, &sUiFoe::m_strName);
@@ -180,10 +183,6 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiBattle::m_bVisible);
         l_oS.RegisterMember(toms::ui::g_pszActive, &sUiBattle::m_bActive);
         l_oS.RegisterMember(toms::ui::g_pszTitle, &sUiBattle::m_strTitle);
-        l_oS.RegisterMember(toms::ui::g_pszPlayerSprite, &sUiBattle::m_strPlayerSprite);
-        l_oS.RegisterMember(toms::ui::g_pszPlayerAnim, &sUiBattle::m_bPlayerAnim);
-        l_oS.RegisterMember(toms::ui::g_pszEnemyAnim, &sUiBattle::m_bEnemyAnim);
-        l_oS.RegisterMember(toms::ui::g_pszEnemySprite, &sUiBattle::m_strEnemySprite);
         l_oS.RegisterMember(toms::ui::g_pszPlayerHpPct, &sUiBattle::m_fPlayerHpPct);
         l_oS.RegisterMember(toms::ui::g_pszEnemyHpPct, &sUiBattle::m_fEnemyHpPct);
         l_oS.RegisterMember(toms::ui::g_pszPlayerHpText, &sUiBattle::m_strPlayerHpText);

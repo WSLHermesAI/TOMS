@@ -88,17 +88,18 @@ void toms::cHeroProgress::f_StepMp() {
 }
 
 // An attribute now: the player's own, the worn gear's, the equipped weapon's level (docs/gameplay/07 phase 1)
-int toms::cHeroProgress::f_AttrValue(const std::string& l_strId) const {
+int toms::cHeroProgress::f_AttrValue(const std::string& l_strId) const { return f_AttrValueWith(l_strId, m_oGear.f_WeaponKey()); }
+
+int toms::cHeroProgress::f_AttrValueWith(const std::string& l_strId, const std::string& l_strWeapon) const {
     const auto l_itIt = m_oPl.m_mapAttrs.find(l_strId);
-    int l_iV = (l_itIt == m_oPl.m_mapAttrs.end() ? 0 : l_itIt->second) + m_oGear.f_AttrBonus(l_strId, m_oData.m_mapEquipmentDefs);
-    const std::string l_strKey = m_oGear.f_WeaponKey();
-    const auto& l_mapLvStats = toms::f_WeaponLevelEntry(m_oTuning.m_oWeaponPlay.f_Get(l_strKey), m_oWeaponLevels.f_Level(l_strKey)).m_mapStats;
+    int l_iV = (l_itIt == m_oPl.m_mapAttrs.end() ? 0 : l_itIt->second) + m_oGear.f_AttrBonusWith(l_strWeapon, l_strId, m_oData.m_mapEquipmentDefs);
+    const auto& l_mapLvStats = toms::f_WeaponLevelEntry(m_oTuning.m_oWeaponPlay.f_Get(l_strWeapon), m_oWeaponLevels.f_Level(l_strWeapon)).m_mapStats;
     if (auto l_itS = l_mapLvStats.find(l_strId); l_itS != l_mapLvStats.end()) l_iV += l_itS->second;
     return l_iV;
 }
 
 float toms::cHeroProgress::f_AttrEffect(const std::string& l_strStat) const {
-    return m_oStats.f_Effect(l_strStat, [this](const std::string& l_strId) { return f_AttrValue(l_strId); });
+    return m_oStats.f_Effect(l_strStat, [this](const std::string& l_strId) { return f_AttrValue(l_strId); }, m_oGear.f_WeaponKey());
 }
 
 toms::sPowerBarParams toms::cHeroProgress::f_AttackBarParams() const {
@@ -134,7 +135,16 @@ void toms::cHeroProgress::f_EquipGear(const std::string& l_strId) {
 
 float toms::cHeroProgress::f_SkillEffectScale() const { return (m_oMeta.m_iCycleIndex > 1 ? m_oData.m_oCyclesConfig.m_fSkillEffectScale : 1.0f) * (1.0f + f_AttrEffect("skillPower") / 100.0f); }
 
-int toms::cHeroProgress::f_EffectiveAtk() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iA + (int)std::floor(f_AttrEffect("atk")); }
+int toms::cHeroProgress::f_EffectiveAtk() const { return f_AtkWith(m_oGear.f_WeaponKey()); }
+
+int toms::cHeroProgress::f_AtkWith(const std::string& l_strWeapon) const {
+    int l_iAtk = m_oPl.m_iAtk, l_iDef = m_oPl.m_iDef;
+    toms::sEquippedSet l_oWorn = m_oGear.f_Equipped();
+    l_oWorn.m_strWeaponId = l_strWeapon;
+    toms::f_ApplyEquipmentStats(l_oWorn, m_oData.m_mapEquipmentDefs, l_iAtk, l_iDef);
+    toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iAtk, l_iDef, f_SkillEffectScale());
+    return l_iAtk + (int)std::floor(m_oStats.f_Effect(toms::field::g_pszAtk, [&](const std::string& l_strId) { return f_AttrValueWith(l_strId, l_strWeapon); }, l_strWeapon));
+}
 
 int toms::cHeroProgress::f_EffectiveDef() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iD + (int)std::floor(f_AttrEffect("def")); }
 

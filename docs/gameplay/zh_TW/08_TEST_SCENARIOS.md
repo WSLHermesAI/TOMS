@@ -70,6 +70,7 @@ tests/scenarios/
 | `stairLocks` | 把某層第一個上樓梯鎖在事件之後：`{ "floor": "F01", "event": "ev_a" }`，或多個事件用 `"events": [...]`（全部完成才打開，W38）。 |
 | `flags` | 要設定的流程旗標（例如 `hub.village` 解鎖村莊）。 |
 | `eventsDone` | 像玩家一樣完成的事件。它們的獎勵、解鎖與通知都會發生。 |
+| `graphicsLevel` | 畫面品質（[27](../../engine/zh_TW/27_GRAPHICS_OPTIONS.md) §1.2）：0 高、1 中、2 低、3 自動。 |
 | `cards` | 持有的怪物卡片：`{ "slime": 2 }`（練習場，[16](16_SKILLS_AND_PLAYS.md) §5）。 |
 | `player` | 新遊戲開始時裝備著弓（初始武器）；`"unarmed": true` 會卸下它。接著 `give` 與 `equip`（依 `items.json` 的 id 給道具與裝備；`give` 中也可以用 `gold:<n>`、`exp:<n>`、`points:<n>`），再套用給定的數值。`inventory` 會取代背包內容。`weaponExp`（`{ "<武器 id>": <經驗> }`）或 `weaponLevel`（`{ "<武器 id>": <等級> }`）設定武器等級。 |
 | `test` | 自動測試用：場景開啟後執行幾個畫格，以及要按的鍵（`鍵@畫格`，從場景的第一個畫格算起；鍵名和 `--keys` 相同），以及 `clicks`：在設計座標上按滑鼠左鍵（`x:y@畫格`，1024 x 768，同 `--clicks`；一次點擊先懸停 2 畫格、按下 2 畫格，再放開）。 |
@@ -134,14 +135,14 @@ tests/scenarios/
   | `pace` | 戰鬥的節奏：`cooldown` 或 `stamina` |
   | `grade` | 勝利後結算畫面的評等：`S`、`A`、`B` 或 `C`（[15](15_BATTLE_REVAMP.md) §3.6） |
   | `enemyClip` | 它為那個狀態播放的片段（`attack`，或某隻怪物自己的 `attack_<id>`） |
-  | `battleAnim` | 有戰鬥片段的武器，戰鬥畫面顯示的片段：`charge`、`attack`、`miss` 或 `idle`（[05](../../engine/zh_TW/05_ANIMATION.md)〈角色〉） |
+  | `battleAnim` | （需要 `"battle3d": true`）3D 主角顯示的片段：`charge`、`attack`、`miss` 或 `idle`（[05](../../engine/zh_TW/05_ANIMATION.md)〈角色〉） |
   | `crystals` | 玩家擁有的水晶（[07](07_GAMEPLAY_PLAN.md) 第 16 節；`give` 也接受 `crystals:<n>`） |
   | `equipped` | 裝備中武器的 id（沒有則為 ""） |
   | `gearOwned` | `["<id>", ...]`：擁有的裝備正好是這些，順序不限 |
   | `dialogueNode` | 對話開著，且在這個節點 |
   | `heroAt` | `"atMonster"`：主角已跳過去，站在目標面前；`"atHome"`：他在自己的位置（[41](41_BATTLE_COMMANDS.md) §4） |
   | `shot` | `true`：鏡頭正對著攻擊（在主角身後，或跳過去後在他側邊）；`false`：已回到平常的畫面 |
-  | `battleClip` | 該狀態播放的片段：武器為它取的名稱（`"battleAnim"` 的 `"clips"`，例如劍的 `raise`） |
+  | `battleClip` | （需要 `"battle3d": true`）3D 主角在該狀態播放的片段 |
   | `weaponLevel` | `{ "<武器 id>": <等級> }`：每把武器由勝場得到的等級（[07](07_GAMEPLAY_PLAN.md) 第 13 節） |
   | `cards` | `{ "slime": 1 }`：每種怪物持有的卡片張數 |
   | `stairUpLocked`、`stairUpMarked` | 目前樓層第一個上樓梯：鎖住或打開；有金色箭頭標記（剛打開） |

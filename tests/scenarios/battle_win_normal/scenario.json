@@ -1,5 +1,6 @@
 {
   "_comment": "Hit by the monster, most HP left: the normal win.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

@@ -11,6 +11,7 @@
 namespace toms {
 
 class cItemBook;
+class cPlayerStats;
 class cLocale;
 class cMagicBook;
 struct sActiveDefinition;
@@ -31,6 +32,7 @@ public:
         const std::vector<std::string>* m_pInventory = nullptr;   // the materials are in it
         bool m_bSmith = false;                             // the blacksmith is rescued
         std::vector<const sSpecialMove*> m_vMoves;         // its ultimates (skill_picker.h: as the battle lists them)
+        const cPlayerStats* m_pStats = nullptr;            // the attributes and their guide
         std::vector<const sActiveDefinition*> m_vActives;  // the abilities it gives while worn
     };
 
@@ -43,6 +45,7 @@ private:
     void f_Stats(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const;
     void f_Next(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const;     // the next level: each need, have / asked
     void f_Skills(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const;
+    void f_Attributes(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const;   // which attributes help it, the best first
     void f_Magic(const sFrame& l_oF, sUiWeaponInfo& l_oOut) const;    // the spells that hit every monster
 
     const cLocale& m_oLocale;

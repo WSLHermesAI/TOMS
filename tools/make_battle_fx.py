@@ -41,6 +41,7 @@ The attack feel (docs/gameplay/20, data/battle.json "feelFx"):
     monster_blast(_magic), monster_smash   where it lands
     monster_power      a special attack coming (battle.json "specialAttack", 3.5 s, with the monster's "power" clip): sparks
                        rising round it, pulsing rings on the ground, energy drawn in, a flash and a ring at its roar (3.05 s)
+    monster_tell       a plain attack about to land (battle.json attackMoment "tellFx"): a star flashes
     monster_charge     while it charges after that (played again and again): energy drawn in, a glow
     monster_unleash    the hit going off, with its shout: a huge flash, three rings, sparks and stars thrown out, smoke
 
@@ -401,6 +402,14 @@ def feel_effects():
     out.append({'name': 'monster_charge', 'duration': 0.6, 'emitters': [
         flash('glow', 'fx:glow', [1, 0.4, 0.25, 0.45], 120, life=0.5, order=-1),
         gather('in', red, 10, 110, 760)]})
+    # about to strike (battle.json attackMoment "tellFx"): a star flashes, a thin ring jumps out
+    out.append({'name': 'monster_tell', 'duration': 0.5, 'emitters': [
+        {'name': 'star', 'maxParticles': 1, 'emission': burst(1), 'life': 0.34, 'speed': 0, 'size': 170, 'color': [1, 0.95, 0.75, 1],
+         'sprite': 'fx:star', 'overLife': {'color': FADE, 'size': [{'t': 0, 'v': 0.2, 'ease': 'backOut'}, {'t': 0.45, 'v': 1.0}, {'t': 1, 'v': 0.3}]},
+         'render': {'blend': 'add', 'order': 4}},
+        flash('glow', 'fx:glow', [1, 0.45, 0.25, 0.9], 210, life=0.3, order=3),
+        ring('ring', [1, 0.8, 0.5, 1], 30, 4.5, life=0.32),
+        sparks('sparks', 'fx:spark', [white, gold], [10, 14], (160, 320), (6, 10), life=(0.2, 0.4), gravity=0)]})
     out.append({'name': 'monster_unleash', 'duration': 1.5, 'emitters': [
         flash('flash', 'fx:glow', [1, 0.9, 0.8, 1], 300, life=0.32, order=3),
         ring('ring', red, 52, 6.0, life=0.55),

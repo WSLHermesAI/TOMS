@@ -23,13 +23,13 @@ enum eOption : int {
     g_iStairLights,   // the point lights of the stairs on the walking floor, of the lamps in the town: 3, 1, 0
     g_iFrameRate,     // the screen's (vsync), 60, 30
     g_iFog,           // smooth / simple (one value a tile)
-    g_iShadows,       // the moon's shadows: on / off (phones and the web have none)
+    g_iShadows,       // the moon's shadows: on / off (native phones have none; the web since 2026-12-28)
     g_iEdges,         // smooth edges: 4, 2 samples a pixel, none (docs/engine/30)
     g_iHdr,           // bright (HDR) light, finished once for the whole picture: on / off (docs/gameplay/39 §9.3; the town)
     g_iGlow,          // the glow round bright things: full, half, none (needs the bright light)
     g_iHaze,          // the air's haze far away: on / off
     g_iShade,         // the contact shading where things meet: on / off (needs the bright light)
-    g_iSunShadows,    // the sun's shadows: sharp (three areas) / simple (one); needs the shadows (none on phones and the web)
+    g_iSunShadows,    // the sun's shadows: sharp (three areas) / simple (one); needs the shadows
     g_iGrass,         // the meadow's grass: thick, thin, few, none (docs/gameplay/39 §9.9; the town)
     g_iTextSize,      // the UI's text: normal, large, extra large (docs/gameplay/12 §4.3)
     g_iCount
@@ -63,7 +63,7 @@ inline int f_DefaultChoice(int l_iOption, bool l_bPhone, bool l_bWeb = g_bWeb) {
         case g_iStairLights: return l_bPhone ? 1 : 0;
         case g_iFrameRate: return 0;
         case g_iFog: return l_bPhone ? 1 : 0;
-        case g_iShadows: return 0;
+        case g_iShadows: return l_bPhone || l_bWeb ? 1 : 0;    // (the web can: Settings > Graphics quality > High or Medium)
         case g_iEdges: return l_bPhone ? 1 : 0;
         case g_iHdr: return l_bPhone ? 1 : 0;                  // (not measured on a phone yet: off there)
         case g_iGlow: return l_bPhone ? 2 : l_bWeb ? 1 : 0;
@@ -74,6 +74,42 @@ inline int f_DefaultChoice(int l_iOption, bool l_bPhone, bool l_bWeb = g_bWeb) {
         case g_iTextSize: return l_bPhone ? 2 : 0;   // (a small window too: f_DefaultText)
         default: return 0;
     }
+}
+
+// Settings > Graphics quality (the owner, 2026-12-28: "high, medium, low, each selection will change related settings"):
+// one choice sets every option below it (not the text's size, which is for reading) and, where the game downloads, which
+// files come (cGraphicsLevel). High is the PC's, the same on the web; Low is a phone's.
+enum eLevel : int { g_iLevelHigh = 0, g_iLevelMedium, g_iLevelLow, g_iLevelAuto, g_iLevelCount };
+inline constexpr int g_iLevelCustom = -1;   // an option was changed by itself: none of the levels
+
+// The choice a level makes for an option: an index, or -1 (the device's default).
+inline int f_LevelChoice(int l_iLevel, int l_iOption) {
+    if (l_iLevel < g_iLevelHigh || l_iLevel >= g_iLevelAuto || l_iOption == g_iTextSize) return -1;
+    if (l_iLevel == g_iLevelHigh) return f_DefaultChoice(l_iOption, false, false);
+    if (l_iLevel == g_iLevelLow) return l_iOption == g_iFrameRate ? 1 : f_DefaultChoice(l_iOption, true, true);
+    switch (l_iOption) {   // medium
+        case g_iRes3D: return 1;         // 1080
+        case g_iFrameRate: return 1;     // 60
+        case g_iEdges: return 1;         // 2 samples
+        case g_iGlow: return 1;          // half
+        case g_iShade: return 1;         // no contact shading
+        case g_iSunShadows: return 1;    // simple
+        case g_iGrass: return 1;         // thin
+        default: return 0;               // full light, three lamps, smooth fog, shadows, bright light, haze
+    }
+}
+
+// Settings > 3D battle of a level (sGameSettings::m_iBattle3D): full; light at Low.
+inline int f_LevelBattle3D(int l_iLevel) { return l_iLevel == g_iLevelLow ? 1 : 0; }
+
+// The level the options are at now, or g_iLevelCustom.
+inline int f_LevelOf(const int* l_pChosen, int l_iBattle3D) {
+    for (int l_iL = 0; l_iL < g_iLevelCount; ++l_iL) {
+        bool l_bSame = l_iBattle3D == f_LevelBattle3D(l_iL);
+        for (int l_iO = 0; l_iO < g_iCount && l_bSame; ++l_iO) l_bSame = l_iO == g_iTextSize || l_pChosen[l_iO] == f_LevelChoice(l_iL, l_iO);
+        if (l_bSame) return l_iL;
+    }
+    return g_iLevelCustom;
 }
 
 // The text's default also follows the picture's size: the UI is laid out 768 high, so under that its letters have fewer

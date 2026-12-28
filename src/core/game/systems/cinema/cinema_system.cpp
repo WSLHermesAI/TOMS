@@ -39,7 +39,7 @@ cCinemaSystem::cCinemaSystem(const sData& l_oD) : sCinemaData(l_oD) {
     m_oCamera.f_Connect([this](const std::string& l_strWho, sSceneBody& l_oOut) { return m_oPeople.f_Where(l_strWho, l_oOut); }, [this] { return m_oPeople.f_Shown(); });
 }
 
-bool cCinemaSystem::f_CanPlay() const { return m_oBView.m_bBattle3DAllowed && m_oSettings.m_iBattle3D != 2 && m_oCast.f_On() && m_pRen && m_pRen->f_SupportsWorld(); }
+bool cCinemaSystem::f_CanPlay() const { return m_oBView.m_bBattle3DAllowed && m_oCast.f_On() && m_pRen && m_pRen->f_SupportsWorld(); }
 
 bool cCinemaSystem::f_OnFloor() const {
     const sSceneStep* l_pS = m_oPlayer.f_Step();

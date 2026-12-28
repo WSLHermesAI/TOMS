@@ -1,5 +1,8 @@
 # 13 — Battle editor, and a real-time strategic battle (design)
 
+> **The 2D battle was removed on 2026-12-28** (the owner: "no more 2D battle file and resources"): every fight is in 3D ([engine/29](../engine/29_3D_HERO.md)). The 2D clips and their scripts named below (`archer_bow`, `fighter_sword`,
+> `caster_staff`, `monster_battle`) are gone.
+
 > 中文版：[zh_TW/13_BATTLE_EDITOR.md](zh_TW/13_BATTLE_EDITOR.md)
 
 **Status:** 2026-10-25: the order of work's steps 1–3 (§7) are **built** (§9); step 4 (the art) is open. The owner's

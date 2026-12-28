@@ -315,10 +315,10 @@ void cBattleStage::f_Request(const nlohmann::json& l_jRow, const std::string& l_
     if (l_bWait && m_oPending.valid()) {
         std::string l_strWhy;
         m_oPending.wait();
-        if (!f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (the painted backdrop): %s\n", l_strWhy.c_str());
+        if (!f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (only darkness behind the fight): %s\n", l_strWhy.c_str());
         if (m_oPending.valid()) {   // the one queued behind it
             m_oPending.wait();
-            if (!f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (the painted backdrop): %s\n", l_strWhy.c_str());
+            if (!f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (only darkness behind the fight): %s\n", l_strWhy.c_str());
         }
     }
 }
@@ -424,7 +424,7 @@ glm::mat4 cBattleStage::f_ViewProj(const sCamera& l_oCam, uint32_t l_uWidth, uin
 
 // The instanced walls (docs/gameplay/24 §8.2): each face and top kept when its box, or its shadow on the ground (the
 // moon's, when it casts shadows), is inside one of the views. Run only when the host's key changes, not every frame.
-void cBattleStage::f_CullWalls(uint64_t l_u64Key, const std::vector<glm::mat4>& l_vViewProj) {
+void cBattleStage::f_CullWalls(uint64_t l_u64Key, const std::vector<glm::mat4>& l_vViewProj, bool l_bShadows) {
     if (!m_spWallModel) return;
     const auto l_oT0 = std::chrono::steady_clock::now();
     m_u64WallKey = l_u64Key;
@@ -432,8 +432,8 @@ void cBattleStage::f_CullWalls(uint64_t l_u64Key, const std::vector<glm::mat4>& 
     // the moon's shadow: a point at height h falls h * off away on the ground
     glm::vec2 l_v2Off(0.0f);
     bool l_bShadow = false;
-#if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)   // (no shadow maps there: f_Draw)
-    if (!m_oLook.m_vLights.empty() && m_oLook.m_vLights[0].m_eType == cGltfRenderer::sLight::eType::Directional && m_oLook.m_vLights[0].m_bCastShadows &&
+#if !defined(__ANDROID__)   // (no shadow maps there: f_Draw)
+    if (l_bShadows && !m_oLook.m_vLights.empty() && m_oLook.m_vLights[0].m_eType == cGltfRenderer::sLight::eType::Directional && m_oLook.m_vLights[0].m_bCastShadows &&
         m_oLook.m_bShadows) {
         const glm::vec3 l_v3D = m_oLook.m_vLights[0].m_v3Direction;
         if (l_v3D.y < -0.05f) { l_v2Off = glm::vec2(l_v3D.x, l_v3D.z) / -l_v3D.y; l_bShadow = true; }
@@ -499,7 +499,7 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
 #else
     l_oF.m_bSrgbOut = false;    // the desktop backbuffer is sRGB
 #endif
-#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
+#if defined(__ANDROID__)
     l_oF.m_bShadows = false;
 #else
     l_oF.m_iShadowMapSize = 2048;

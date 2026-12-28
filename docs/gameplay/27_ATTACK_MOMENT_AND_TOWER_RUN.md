@@ -154,6 +154,46 @@ made in code** from the monster's picture: `lunge_left` / `lunge_right` (it slid
 and drops), `sweep` (it turns), `cast` (it glows and shakes), each readable by its direction. Real clips (the animation
 editor, doc 18) replace them monster by monster, by the same names.
 
+### 2.7 The wind-up and its tempo (2026-12-28)
+
+The owner: "the monster must not stand there like a fool: an animation and an effect that say it is about to attack; each time a little faster or
+slower, not a formula".
+
+**What the player sees**, from the instruction to the blow:
+
+1. The monster goes into its attack animation slowly and holds back: it growls, trembles and slowly turns red.
+2. Light gathers in it, again and again (every `gatherMs` 520), while it waits.
+3. **Just before the blow** (`tellMs` 280): a bright flash, a ring and a bell. This is the sign to answer to.
+4. The rest of the animation at full speed: the blow.
+
+**The tempo.** Each attack draws its own: 0.82 to 1.25 times the answer time, and one of four ways to get there (steady, slow then fast, fast then
+lingering, a pause in the middle), never the same way twice in a row. The time bar and the closing ring follow it, so what is on the screen is always
+true: a player who watches is right, a player who counts is not. The tap's window and the hit's moment are worked out from the same clock.
+
+| battle.json `attackMoment` | Default | Meaning |
+|---|---|---|
+| `tempo` `min`, `max` | 0.82, 1.25 | the shortest and longest answer time, times the attack's own |
+| `windFx`, `gatherMs` | `monster_charge`, 520 | the gathering light and how often |
+| `tellFx`, `tellSound`, `tellMs` | `monster_tell`, `sfx.wand_hint`, 280 | the last sign and how long before the blow |
+
+Code: `attack_tempo.h` (`cAttackTempo`), `foe_wind_up.h` (the clip's speed, the red, the trembling), `attack_moment.h` (when); tests
+`unit.attack_tempo_test`, `unit.foe_wind_up_test`, `unit.attack_moment_test`.
+
+### 2.8 The marks on the screen (2026-12-28)
+
+New pictures instead of plain arrows and circles, all drawn by `tools/art/make_cue_icons.py` into `assets/media/ui/battle/`:
+
+| Mark | Picture |
+|---|---|
+| which way to dodge | a golden arrow on a dark medal, nudging the way to go; red when the answer was wrong |
+| guard | a shield that beats faster as the blow comes |
+| tap | a ring of runes that turns and closes on a star; green when it was in time, red when not |
+| how many (taps, waves) | small gems that light up |
+| the bow | a real target, an arrow on the line, a crosshair, a ring for the pull that turns gold when full, a hand that shows the drag |
+
+The marks stand **beside** the monster, on the side to dodge to; its wind-up is never covered. While it waits for the answer, its name, HP and timer
+are hidden.
+
 ## 3. Part B: the tower run
 
 ### 3.1 Going out: death or a clear

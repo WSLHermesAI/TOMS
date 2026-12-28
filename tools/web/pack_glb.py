@@ -7,6 +7,7 @@ Every .glb web_parts.json "models" names is written to <out folder> at its own p
 
     actors3d/x.glb              high, pictures as WebP (every device)
     actors3d/x.high-astc.glb    high, for a device with ASTC: only when a picture is smaller that way
+    actors3d/x.full.glb         full (the PC's: "pictures" and "instead" do not count), only where it differs from high; WebP
     actors3d/x.small.glb        small, WebP
     actors3d/x.small-astc.glb   small, ASTC where it is smaller
 
@@ -120,6 +121,18 @@ def shrink(image, side):
     return image.resize((max(1, round(image.width * k)), max(1, round(image.height * k))), Image.LANCZOS)
 
 
+def largest(g, binary):
+    """The longest side of a model's pictures, in pixels."""
+    from PIL import Image
+    out = 0
+    for img in g.get('images', []):
+        if 'bufferView' in img:
+            v = g['bufferViews'][img['bufferView']]
+            at = v.get('byteOffset', 0)
+            out = max(out, *Image.open(io.BytesIO(binary[at:at + v['byteLength']])).size)
+    return out
+
+
 def pack(g, binary, side, quality, astc=None):
     """(the packed file, how many of its pictures are ASTC). side: the longest side of a picture; quality: web_parts.json "quality"."""
     from PIL import Image
@@ -188,6 +201,10 @@ def main(argv=None):
             side = sizes.get(os.path.basename(rel), sizes.get('default', 1024))
             files = {}
             for q, rule in qualities.items():
+                if q == 'full':
+                    if rel in cfg.get('instead', {}) or largest(g, binary) > side:
+                        files['.full'], _ = pack(*read_glb(os.path.join(a.src, rel)), rule['side'], rule)
+                    continue
                 s = min(side, rule.get('side', side))
                 files['' if q == 'high' else '.' + q], _ = pack(g, binary, s, rule)
                 if astc.texturec:
@@ -214,9 +231,9 @@ def main(argv=None):
             if n.endswith(('.glb', '.made')) and os.path.normcase(os.path.normpath(p)) not in keep:
                 os.remove(p)
     mb = lambda n: n / 1048576   # noqa: E731
-    total = {'high': 0, 'high, ASTC': 0, 'small': 0, 'small, ASTC': 0}
+    total = {'full': 0, 'high': 0, 'high, ASTC': 0, 'small': 0, 'small, ASTC': 0}
     for _, _, o, _ in rows:
-        for k, tails in (('high', ['']), ('high, ASTC', ['.high-astc', '']), ('small', ['.small', '']), ('small, ASTC', ['.small-astc', '.small', ''])):
+        for k, tails in (('full', ['.full', '']), ('high', ['']), ('high, ASTC', ['.high-astc', '']), ('small', ['.small', '']), ('small, ASTC', ['.small-astc', '.small', ''])):
             total[k] += next(o[t] for t in tails if t in o)
     print('[pack_glb] %d models (%d made): %.2f MB -> %s' % (len(rows), sum(r[3] for r in rows), mb(sum(r[1] for r in rows)),
                                                              '; '.join('%s %.2f MB' % (k, mb(v)) for k, v in total.items())))

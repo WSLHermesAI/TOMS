@@ -22,7 +22,7 @@
 
 // A shooting weapon's attack or ultimate, and any spell; only a 3D stage has a camera to move
 bool toms::cBattleSystem::f_ShotFor(const toms::sCommandChoice& l_oC, std::vector<int>& l_vTargets) const {
-    if (!m_oBView.m_bBattle3DOn || m_oCs.m_vFoes.empty()) return false;
+    if (!m_oBView.m_bBattle3DOn || m_bFixedTimes || m_oCs.m_vFoes.empty()) return false;   // (an auto-play run waits for no camera)
     const bool l_bSpell = l_oC.m_eDo == toms::eHeroCommand::Spell;
     const bool l_bAttack = l_oC.m_eDo == toms::eHeroCommand::Attack || l_oC.m_eDo == toms::eHeroCommand::Ultimate || l_oC.m_eDo == toms::eHeroCommand::Move;
     if (!l_bSpell && !(l_bAttack && m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strApproach == toms::approach::g_pszShoot)) return false;

@@ -77,7 +77,6 @@ struct sBattleSystemData {
     toms::cGameArt& m_oArt;
     toms::cActorCast& m_oCast;
     toms::cTitleScreen& m_oTitle;
-    const std::shared_ptr<toms::res::cAnimRes>& m_spBackdrop;
     toms::sSpriteSheet& m_oSprites;
     toms::sTouchPlaySettings& m_oTouchSettings;
     std::vector<glm::vec2>& m_vDebugSymbolPoints;
@@ -116,6 +115,7 @@ public:
     bool f_HeroAtFoe() const;           // a close weapon's jump (docs/gameplay/41 §4; battle_system_approach.cpp): he stands in front of the monster
     bool f_HeroAtHome() const;
     int f_CloseupFoe() const { return m_oCloseup.f_Weight(false) > 0.5f ? m_oCloseup.f_Foe() : -1; }   // the camera is close on this one
+    bool f_MomentAsks() const;   // a monster's attack waits for its answer: the heads' words make way for its marks
     bool f_ShotOver() const { return m_oShots.f_Weight(false) <= 0.0f; }
     void f_StepCommands(int l_iDtMs);   // each frame of the fight: the menu opens when he is ready
     // The magic (docs/gameplay/33; battle_system_magic.cpp): a spell learned, with the MP for it: its sign is drawn (a special
@@ -163,7 +163,7 @@ public:
     void f_BattleStepCell(int l_iDx, int l_iDy);
     bool f_FreePlayRunning() const;
     void f_SetReduceEffects(bool l_bOn);
-    // Settings > 3D battle (Q95): full, light (the stage without shadows or point lights: faster), off (the painted backdrop)
+    // Settings > 3D battle (Q95): full, light (the stage without shadows or point lights: faster)
     void f_CycleBattle3DMode();
     bool f_Battle3DLight() const;
     void f_DebugFireFoeEvent(int l_iFoe, int l_iEvent);
@@ -189,8 +189,8 @@ public:
     // continue" never actually worked from a keyboard.
     // The result screen closed: back to the map, or a boss sequence's next fight (game_gauntlet.cpp)
     void f_DismissVictory();
-    // The battle picture of a weapon with a "battleAnim" (equipment_system.h; docs/engine/05_ANIMATION.md "Characters"): the
-    // player's character clip with the weapon's clip at its hand, both on the clip the battle's status picks --
+    // The hero's 3D figure with his weapon (data/actors3d.json; docs/engine/29_3D_HERO.md): the
+    // clip the battle's status picks --
     //   charge   the attack bar waits for the tap (held, shaking, for as long as it waits)
     //   attack   a tap that hit; miss: a tap that dealt nothing (played to its end)
     //   idle     the bar recovers for the next round (and after the fight)
@@ -220,29 +220,30 @@ public:
     void f_SetRollFights(uint32_t l_uN);
     std::mt19937& f_DamageRng();
     // Nothing shown (a replay's jump, an offscreen auto-play run; docs/gameplay/34 §6.7): what only draws is not kept up (the
-    // backdrop, its effects, the braziers, the camera's breathing). What decides the fight (its clips' events) still runs.
+    // place's air effects, the braziers, the camera's breathing). What decides the fight (its clips' events) still runs.
     void f_SetNoVisuals(bool l_bOn);
+    // An auto-play run or its replay: the times are battle.json's, never the figures' clips or the camera, so the run goes the
+    // same way offscreen and watched (docs/gameplay/34 §6)
+    void f_SetFixedTimes(bool l_bOn);
     // Whether the battle screen still has to lay this fight out (the plays wait for it): the host lays the UI out at once
     bool f_WantsLayout() const;
     void f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes);
-    // ---- the battle in 3D (docs/gameplay/21_BATTLE_3D.md): a 3D stage drawn by the host, the 2D fighters standing in it ----
-    // The host can draw a 3D stage (mesh shaders, not --battle-3d=off): set once when it starts.
+    // ---- the battle in 3D (docs/gameplay/21_BATTLE_3D.md): a 3D stage drawn by the host, the 3D fighters standing in it ----
+    // The host draws the battle's picture (a scripted run only when asked, --battle-3d=on): set once when it starts.
     void f_SetBattle3DAllowed(bool l_bAllowed);
     const nlohmann::json* f_PlaceNamed(const std::string& l_strPlace) const;   // "": the floor's look; null: no 3D place
     void f_AskPlace(const std::string& l_strPlace) { m_strAskedPlace = l_strPlace; }   // the next fight is there (a cinematic's); "": as usual
     void f_LoadBattleFxFile();
-    // This battle's stage (battle.json "stages3d", chosen by floor like "backdrops") while a battle is shown and 3D is
-    // allowed; null: none (the painted backdrop).
+    // This battle's stage (battle.json "stages3d", battle_places.h) while a battle is shown;
+    // null: none.
     const nlohmann::json* f_Battle3DStage() const;
     // The stage of the floor the player is on (null: none, or 3D not allowed), battle or not: the host loads it in the
     // background as soon as the floor is entered, so a battle opens at once.
     nlohmann::json f_Battle3DStageForFloor() const;
     // The fires' and the flashes' lights, strongest first (the renderer takes a few).
     std::vector<sBattle3DLight> f_Battle3DLights() const;
-    // The fighters as objects of the 3D stage (docs/gameplay/21 §4.3): each fighter's 2D sprites are drawn in a world
-    // group (IRenderer::f_BeginWorld) -- every pixel placed in metres on its feet, upright, facing the camera -- and the
-    // host draws them in its scene: lit by the stage's lights, depth tested, nothing cut. Off: drawn on the screen.
-    bool f_Battle3DSpritesOn() const;
+    // The stage is drawn this frame and the fighters stand in it
+    bool f_SceneOn() const;
     // The camera for a screen of this shape (width / height): the stage's shot (a narrow screen widens the view so
     // both fighters stay in it) and its slow breathing.
     // device: the backbuffer's size; canvas: where the design canvas sits in it (x, y, w, h device pixels). The stage
@@ -253,7 +254,7 @@ public:
     // sits at designInDevice (x, y, w, h in device pixels). on = false: no stage this frame.
     void f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice);
     bool f_Battle3DOn() const;
-    // The host is still loading this battle's stage: no painted backdrop meanwhile, only darkness (then the stage fades in).
+    // The host is still loading this battle's stage: only darkness meanwhile (then the stage fades in).
     void f_SetBattle3DComing(bool l_bComing);
     // Where the shown fighters stand: x, y, z their feet, w the shadow's radius (metres).
     std::vector<glm::vec4> f_Battle3DShadows() const;
@@ -289,18 +290,16 @@ public:
     toms::sTouchPlaySettings f_TouchSettingsFor(toms::ePlayType l_eType) const;
     int f_NormalHitDamage(int l_iFoe) const;
     void f_PlaceBattle3DBoxes();
-    // Design pixels -> world metres for a 2D drawing standing in the scene: pixel `anchor` at `at`, `metresPerPx` a pixel,
+    // Design pixels -> world metres for an effect standing in the scene: pixel `anchor` at `at`, `metresPerPx` a pixel,
     // upright, parallel to the screen (facing the camera). Column 2 is the plane's normal.
     glm::mat4 f_Battle3DSpriteMatrix(const glm::vec2& l_v2Anchor, const glm::vec3& l_v3At, float l_fMetresPerPx) const;
-    void f_DrawBattle3DFighter(int l_iWho);
-    // The 3D fighters (docs/engine/29_3D_HERO.md §4; battle_system_actors.cpp): one whose files are there takes the 2D view's place
-    const toms::sActorDef* f_CastDefOf(int l_iWho) const;    // whom data/actors3d.json gives it on a 3D stage
-    const toms::sActorDef* f_ActorDefOf(int l_iWho) const;   // whom data/actors3d.json gives it now; null: 2D
-    toms::cActor3D* f_ActorOf(int l_iWho) const;             // the one playing; null: 2D
+    // The fighters (docs/engine/29_3D_HERO.md §4; battle_system_actors.cpp)
+    const toms::sActorDef* f_CastDefOf(int l_iWho) const;    // whom data/actors3d.json gives it
+    toms::cActor3D* f_ActorOf(int l_iWho) const;             // the one playing; null: its files are not here yet, or nothing is drawn
     bool f_ActorChanged(int l_iWho) const;
-    bool f_StageSoon() const;               // this fight has its 3D stage, or will in a moment
-    bool f_ActorSoon(int l_iWho) const;     // ...and this fighter his 3D figure on it, not there yet: no 2D one is made for the wait
-    std::unique_ptr<toms::cFighterView> f_MakeActorView(int l_iWho);
+    std::unique_ptr<toms::cActor3D> f_MakeActor(int l_iWho);
+    float f_FoeHeight(const sEnemyInst& l_oE) const;         // metres
+    void f_StepGauntletWaiting(int l_iDtMs);
     void f_StandActor(int l_iWho, toms::cActor3D& l_oA) const;
     void f_DrawActor(int l_iWho);
     void f_OnActorCue(int l_iWho, const toms::sActorCue& l_oC);
@@ -317,7 +316,7 @@ public:
     bool f_BlowsOnTime(int l_iWant) const;                   // so many landed, each with its arrow (a test asks)
     void f_HeroClipStarted();
     void f_PlayReleaseFx(const std::string& l_strFx);
-    void f_StepBeatActor();
+    void f_StepBeatActor(int l_iDtMs);
     int f_ClipDt(int l_iWho, int l_iDtMs) const;             // the time its clip moves on: a 3D one's goes on through a beat and an introduction
     std::string f_BeatClip(const toms::cActor3D& l_oA) const;
     bool f_BeatClipOn(int l_iFoe, std::string& l_strClip);
@@ -420,14 +419,10 @@ public:
     void f_UpdateBattleRig(int l_iDtMs);
     void f_DrawBattleRig();
     // (one rig a foe: m_oBView.m_vFoeRigs)
-    std::string f_MonsterSprite(int l_iFoe) const;
     void f_SetFoeRigState(int l_iFoe, const std::string& l_strState);
-    toms::sFighterLook f_MonsterLook(int l_iFoe) const;
     void f_UpdateMonsterRig(int l_iDtMs);
-    // the battle's background (battle.json "backdrops", by floor; docs/gameplay/17 §19): m_oBView's backdrop
-    void f_UpdateBattleBackdrop(int l_iDtMs);
-    bool f_DrawBattleBackdrop();
-    void f_LoadPaintedBackdrop();
+    // the place's own effects in the air (battle.json "stages3d" "air")
+    void f_UpdatePlace(int l_iDtMs);
     // the fight's 3D place and its music (docs/gameplay/42 §4, §9; battle_system_scene.cpp)
     const nlohmann::json* f_FightPlace() const;
     void f_StepBattleMusic(int l_iDtMs);
@@ -519,7 +514,6 @@ private:
     void f_StepApproach(int l_iDtMs);
     void f_JumpDust();
     glm::vec3 f_ApproachSpot(int l_iPlace) const;            // in front of this monster (-1: his own spot)
-    glm::vec2 f_HeroAwayPx() const;
     std::string f_JumpClip() const;
     bool f_FoesHeld() const { return m_oCommands.f_HoldsFoes() || m_oApproach.f_On(); }   // no monster attacks before he is back
     const toms::sSpecialMove* f_UltimateMove() const;        // the move the weapon's ultimate is; null: a harder play
@@ -548,6 +542,7 @@ private:
     toms::cDamageFormula m_oDamage;           // its rules: battle.json "damageFormula", read as each fight starts
     std::mt19937 m_oDamageRng{20261208u};     // the dodges, crits and spreads (fixed in scenario runs, as the plays')
     bool m_bNoVisuals = false;                // f_SetNoVisuals
+    bool m_bFixedTimes = false;               // f_SetFixedTimes
     uint32_t m_uRollSeed = 0;                 // an auto-play run's seed (0: none): each fight's plays and rolls from it (docs/gameplay/34 §4)
     uint32_t m_uRollFights = 0;               // fights begun since the seed was set
 };

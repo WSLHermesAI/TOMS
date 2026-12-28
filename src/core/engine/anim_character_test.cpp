@@ -1,13 +1,8 @@
 // anim_character_test.cpp -- character clips played by any character (anim_clip.h fitCharacter, sprite_mesh.h
 // visibleBox; docs/engine/05_ANIMATION.md "Characters"): the visible box of a sprite, where the hand goes on another body, the
-// fitted copy (sprite, hand and its keys, the nudge), and the shipped archer_bow.anim fitted to every player sprite of
-// the game atlas: the bow stays in front of each body at the same share of its height. Runs in assets/. No GPU.
+// fitted copy (sprite, hand and its keys, the nudge). No files, no GPU.
 #include "anim_player.h"
-#include "atlas_file.h"
 #include "sprite_mesh.h"
-#include "vfs.h"
-
-#include <stb_image.h>
 
 #include <cmath>
 #include <cstdio>
@@ -91,7 +86,7 @@ int main() {
           "the hand's keys moved with it");
     CHECK(l_oMade.m_oRoot.m_vChildren[0].m_vChildren[1].m_v3Pos == glm::vec3(9, -14, 0), "the clip itself is not changed");
     const sClip l_oNudged = f_FitCharacter(l_oMade, "player_knight_girl", l_fnBoxOf, {0, -1});
-    CHECK(f_Near(f_FindNode(l_oNudged.m_oRoot, "hand")->m_v3Pos.y, -15 + l_v2Off.y), "a nudge (character_fit.json) is added");
+    CHECK(f_Near(f_FindNode(l_oNudged.m_oRoot, "hand")->m_v3Pos.y, -15 + l_v2Off.y), "a nudge is added");
     const sClip l_oUnknown = f_FitCharacter(l_oMade, "game:somebody", l_fnBoxOf);
     CHECK(f_FindNode(l_oUnknown.m_oRoot, "body")->m_strSprite == "game:somebody" && f_FindNode(l_oUnknown.m_oRoot, "hand")->m_v3Pos == glm::vec3(9, -14, 0),
           "an unmeasured character: the sprite changes, the hand stays");
@@ -146,56 +141,6 @@ int main() {
         CHECK(f_AttachPlacement(l_vPoses, "hand", f_Placement(0, 0), l_mat3At) && f_Near(l_mat3At[2][0], 9) && f_Near(l_mat3At[2][1], -14),
               "attachPlacement: the hand's world transform");
         CHECK(!f_AttachPlacement(l_vPoses, "paw", f_Placement(0, 0), l_mat3At), "attachPlacement: no such node");
-    }
-
-    // ---- the shipped archer clips, every character of the game atlas ----
-    std::string l_strAnimText, l_strAtlasText, l_strPng;
-    sAnimFile l_oArcher;
-    toms::sAtlasFile l_oAtlas;
-    if (toms::f_VfsReadAll("media/anim/archer_bow.anim", l_strAnimText) && f_ParseAnim(l_strAnimText, l_oArcher) &&
-        toms::f_VfsReadAll("media/atlas/game.atlas", l_strAtlasText) && toms::f_ParseAtlas(l_strAtlasText, l_oAtlas) &&
-        toms::f_VfsReadAll("media/atlas/game.png", l_strPng)) {
-        int l_iW = 0, l_iH = 0, l_iCh = 0;
-        stbi_uc* l_pPage = stbi_load_from_memory((const stbi_uc*)l_strPng.data(), (int)l_strPng.size(), &l_iW, &l_iH, &l_iCh, 4);
-        std::map<std::string, toms::sSpriteBox> l_mapGame;
-        for (const toms::sAtlasRegion& l_oR : l_oAtlas.m_vRegions)
-            if (l_pPage && l_oR.m_strName.rfind("player", 0) == 0 && !l_oR.m_bRotated && l_oR.m_iX + l_oR.m_iW <= l_iW && l_oR.m_iY + l_oR.m_iH <= l_iH)
-                l_mapGame[l_oR.m_strName] = toms::f_VisibleBox(l_pPage + ((size_t)l_oR.m_iY * l_iW + l_oR.m_iX) * 4, l_iW, l_oR.m_iW, l_oR.m_iH, l_oR.m_iOffX, l_oR.m_iOffY, l_oR.m_iOrigW, l_oR.m_iOrigH);
-        if (l_pPage) stbi_image_free(l_pPage);
-        auto l_fnGameBox = [&](const std::string& l_strRef, toms::sSpriteBox& l_oOut) {
-            auto l_itIt = l_mapGame.find(f_ParseSpriteRef(l_strRef).m_strName);
-            if (l_itIt == l_mapGame.end()) return false;
-            l_oOut = l_itIt->second;
-            return true;
-        };
-        CHECK(l_oArcher.m_vClips.size() == 5 && l_oArcher.f_Find("idle") && l_oArcher.f_Find("charge") && l_oArcher.f_Find("attack") && l_oArcher.f_Find("miss") &&
-                  l_oArcher.f_Find("attack_big"),
-              "archer_bow.anim: idle, charge, attack, miss, attack_big");
-        CHECK(l_mapGame.size() >= 11, "the game atlas has the player sprites");
-        const sClip* l_pCharge = l_oArcher.f_Find("charge");
-        const sNode* l_pMadeHand = l_pCharge ? f_FindNode(l_pCharge->m_oRoot, "hand") : nullptr;
-        toms::sSpriteBox l_oRef;
-        const bool l_bHaveRef = l_fnGameBox("player", l_oRef);
-        int l_iChecked = 0, l_iOff = 0;
-        for (const auto& [l_strName, l_oVis] : l_mapGame) {
-            if (!l_pCharge || !l_pMadeHand || !l_bHaveRef) break;
-            const sClip l_oC = f_FitCharacter(*l_pCharge, l_strName, l_fnGameBox);
-            const sNode* l_pHand = f_FindNode(l_oC.m_oRoot, "hand");
-            const float l_fShareMade = (l_pMadeHand->m_v3Pos.y - (l_oRef.m_fTop - l_oRef.m_fOrigH)) / (l_oRef.m_fBottom - l_oRef.m_fTop);
-            const float l_fShare = (l_pHand->m_v3Pos.y - (l_oVis.m_fTop - l_oVis.m_fOrigH)) / (l_oVis.m_fBottom - l_oVis.m_fTop);
-            const float l_fGapMade = l_pMadeHand->m_v3Pos.x - (l_oRef.m_fRight - l_oRef.m_fOrigW * 0.5f);
-            const float l_fGap = l_pHand->m_v3Pos.x - (l_oVis.m_fRight - l_oVis.m_fOrigW * 0.5f);
-            l_iChecked++;
-            if (!f_Near(l_fShare, l_fShareMade, 1e-3f) || !f_Near(l_fGap, l_fGapMade, 1e-3f)) {
-                std::printf("  %s: hand share %.3f (made %.3f), gap to the right edge %.2f (made %.2f)\n", l_strName.c_str(), l_fShare,
-                            l_fShareMade, l_fGap, l_fGapMade);
-                l_iOff++;
-            }
-        }
-        CHECK(l_iChecked >= 11 && l_iOff == 0, "every character holds the bow at the same place on its body");
-    } else {
-        std::printf("FAIL: media/anim/archer_bow.anim or media/atlas/game.* not found (run in assets/)\n");
-        ++g_iFail;
     }
 
     if (g_iFail) { std::printf("anim_character_test: %d failure(s)\n", g_iFail); return 1; }

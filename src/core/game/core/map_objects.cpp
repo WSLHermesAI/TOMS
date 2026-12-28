@@ -192,7 +192,7 @@ void cMapFloor::f_Render(const sMapView& l_oV) {
         return l_pA->f_TieX() < l_pB->f_TieX();
     });
     for (cMapObject* l_pO : m_vDrawList) {
-        if (l_pO == m_spPlayer.get() && m_pGame->m_oWalkView.f_DrawWalk3DHero()) continue;   // his painted battle character
+        if (l_pO == m_spPlayer.get() && m_pGame->m_oWalkView.f_DrawWalk3DHero()) continue;   // his 3D figure
         if (!m_pGame->m_oWalkView.f_Walk3DBeginObject(*l_pO, l_oV)) continue;
         l_pO->f_Render(l_oV);
         m_pGame->m_oWalkView.f_Walk3DEndObject();

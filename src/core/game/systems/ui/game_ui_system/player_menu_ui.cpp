@@ -2,7 +2,9 @@
 #include "player_menu_ui.h"
 
 #include "battle_system.h"
+#include "battle_tuning.h"
 #include "card_collection.h"
+#include "damage_formula.h"
 #include "field_keys.h"
 #include "game_art.h"
 #include "game_content.h"
@@ -13,6 +15,7 @@
 #include "localization.h"
 #include "menu_rows.h"
 #include "menu_state.h"
+#include "hero_names.h"
 #include "owned_gear.h"
 #include "player.h"
 #include "player_stats.h"
@@ -23,6 +26,8 @@
 #include "text_keys.h"
 #include "ui_parts.h"
 #include "ui_state.h"
+
+#include <json.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -103,41 +108,55 @@ void toms::cPlayerMenuUi::f_Status(toms::sUiPlayer& l_oP) const {
     if (!l_strMind.empty()) l_oP.m_vMore.push_back({l_oL.f_Tr(toms::STATUS_TEXT::g_pszStory), l_strMind, "", 0});
 }
 
+// The crit chance is battle.json's (critPerDex), not an effect of stats.json; the draft's points count, as after Confirm
+std::vector<toms::sAttrFact> toms::cPlayerMenuUi::f_GuideFacts() const {
+    const nlohmann::json& l_jBattle = m_oTuning.m_jBattleJson;
+    if (!l_jBattle.is_object()) return {};
+    if (const auto l_it = l_jBattle.find(toms::field::g_pszPlays); l_it != l_jBattle.end() && l_it->is_object())
+        for (const char* l_pszName : {toms::field::g_pszDexWindowMs, toms::field::g_pszBowHoldPerStr}) m_oStats.f_Guide().f_SetNumber(l_pszName, l_it->value(l_pszName, 0.0f));
+    toms::cDamageFormula l_oDamage;
+    l_oDamage.m_oRules = toms::f_DamageRulesFromJson(l_jBattle.value(toms::field::g_pszDamageFormula, nlohmann::json::object()));
+    if (!l_oDamage.m_oRules.m_bOn) return {};
+    const auto l_itDraft = m_oStats.f_Draft().find(toms::field::g_pszDex);
+    const int l_iDex = m_oProgress.f_AttrValue(toms::field::g_pszDex) + (l_itDraft == m_oStats.f_Draft().end() ? 0 : l_itDraft->second);
+    return {{toms::field::g_pszDex, toms::stat_effect::g_pszCritChance, l_oDamage.m_oRules.m_fCritPerDex * 100.0f, l_oDamage.f_HeroCritChance(l_iDex) * 100.0f}};
+}
+
 void toms::cPlayerMenuUi::f_Attributes(toms::sUiPlayer& l_oP) const {
     const toms::cLocale& l_oL = m_oLocale;
     l_oP.m_strAttrTitle = l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttributes);
+    const toms::cAttributeGuide& l_oGuide = m_oStats.f_Guide();
+    const std::vector<toms::sAttrFact> l_vFacts = f_GuideFacts();
+    const std::string l_strWeapon = m_oGear.f_WeaponKey(), l_strPlay = m_oTuning.m_oWeaponPlay.f_Get(l_strWeapon).m_strPlay;
+    auto l_fnDraft = [&](const std::string& l_strId) { const auto l_it = m_oStats.f_Draft().find(l_strId); return l_it == m_oStats.f_Draft().end() ? 0 : l_it->second; };
     for (size_t l_nI = 0; l_nI < m_oStats.f_Defs().size(); l_nI++) {
         const sAttrDef& l_oA = m_oStats.f_Defs()[l_nI];
         const int l_iBase = m_oPl.m_mapAttrs.count(l_oA.m_strId) ? m_oPl.m_mapAttrs.at(l_oA.m_strId) : 0, l_iV = m_oProgress.f_AttrValue(l_oA.m_strId);
-        const int l_iDraft = m_oStats.f_Draft().count(l_oA.m_strId) ? m_oStats.f_Draft().at(l_oA.m_strId) : 0;
+        const int l_iDraft = l_fnDraft(l_oA.m_strId);
         toms::sUiRow l_oR;
         l_oR.m_strLabel = l_oA.m_strShortName + "   " + l_oL.f_Tr(l_oA.m_strNameKey);
         l_oR.m_strSub = std::to_string(l_iV) + (l_iV != l_iBase ? "  (" + f_Signed(l_iV - l_iBase) + ")" : "") +
                 (l_iDraft > 0 ? "  → " + std::to_string(l_iV + l_iDraft) : "");   // what Confirm makes it
         l_oR.m_bExtra = l_iDraft > 0;   // its - button
         l_oR.m_bSelected = (int)l_nI == m_oMenuState.m_iAttrSel;
+        const std::string l_strPer = l_oGuide.f_PerPoint(m_oStats.f_ForWeapon(l_oA, l_strWeapon), l_vFacts, l_oL);   // always there, not only when marked (the owner, 2026-12-28)
+        l_oR.m_strNote = l_strPer.empty() ? l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrNone) : f_TrParam(l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrPer), toms::field::g_pszX, l_strPer);
+        l_oR.m_iTone = l_oGuide.f_Use(l_oA.m_strId, l_strWeapon, l_strPlay).m_iRank;
+        if (l_oR.m_iTone > 0) l_oR.m_strTag = l_oGuide.f_RankText(l_oR.m_iTone, l_oL);
         l_oP.m_vAttrs.push_back(l_oR);
     }
-    l_oP.m_strAttrDesc = (m_oMenuState.m_iAttrSel >= 0 && m_oMenuState.m_iAttrSel < (int)m_oStats.f_Defs().size()) ? l_oL.f_Tr(m_oStats.f_Defs()[m_oMenuState.m_iAttrSel].m_strDescKey) : l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrHint);
-    if (m_oMenuState.m_iAttrSel >= 0 && m_oMenuState.m_iAttrSel < (int)m_oStats.f_Defs().size()) {   // what it does: per point, and in total now
+    l_oP.m_strAttrDesc = l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrHint);
+    if (m_oMenuState.m_iAttrSel >= 0 && m_oMenuState.m_iAttrSel < (int)m_oStats.f_Defs().size()) {   // what it does: per point, in total now, and for the weapon in his hand
         const sAttrDef& l_oA = m_oStats.f_Defs()[m_oMenuState.m_iAttrSel];
-        auto l_fnFmt = [&](const std::string& l_strStat, float l_fV, bool l_bTotal) {
-            char l_pszB[32];
-            const bool l_bPct = l_strStat == "skillPower" || l_strStat == "goldGain" || l_strStat == toms::stat_effect::g_pszMagicPower;
-            if (l_bTotal && (l_strStat == "atk" || l_strStat == "def" || l_strStat == "maxhp")) l_fV = std::floor(l_fV);
-            if (std::fabs(l_fV - std::round(l_fV)) < 0.001f) std::snprintf(l_pszB, sizeof l_pszB, "%+d", (int)std::lround(l_fV));
-            else std::snprintf(l_pszB, sizeof l_pszB, "%+.1f", l_fV);
-            return std::string(l_pszB) + (l_bPct ? "% " : " ") + l_oL.f_Tr(toms::key_prefix::g_pszStatEffect + l_strStat);
-        };
-        std::string l_strPer, l_strNow;
-        for (const auto& [l_strStat, l_fK] : l_oA.m_vEffects) {
-            if (l_fK == 0.0f) continue;
-            l_strPer += (l_strPer.empty() ? "" : " · ") + l_fnFmt(l_strStat, l_fK, false);
-            const int l_iDraft = m_oStats.f_Draft().count(l_oA.m_strId) ? m_oStats.f_Draft().at(l_oA.m_strId) : 0;   // as it will be after Confirm
-            l_strNow += (l_strNow.empty() ? "" : " · ") + l_fnFmt(l_strStat, (float)(m_oProgress.f_AttrValue(l_oA.m_strId) + l_iDraft - l_oA.m_iBase) * l_fK, true);
-        }
-        l_oP.m_strAttrPer = l_strPer.empty() ? l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrNone) : f_TrParam(l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrPer), toms::field::g_pszX, l_strPer);
-        l_oP.m_strAttrNow = l_strPer.empty() ? "" : f_TrParam(l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrNow), toms::field::g_pszX, l_strNow);
+        l_oP.m_strAttrDesc.clear();   // (its name is on the marked row)
+        l_oP.m_strAttrPer = l_oP.m_vAttrs[(size_t)m_oMenuState.m_iAttrSel].m_strNote;
+        const std::string l_strNow = l_oGuide.f_Total(m_oStats.f_ForWeapon(l_oA, l_strWeapon), m_oProgress.f_AttrValue(l_oA.m_strId) + l_fnDraft(l_oA.m_strId) - l_oA.m_iBase, l_vFacts, l_oL);   // as it will be after Confirm
+        l_oP.m_strAttrNow = l_strNow.empty() ? "" : f_TrParam(l_oL.f_Tr(toms::STATUS_TEXT::g_pszAttrNow), toms::field::g_pszX, l_strNow);
+        const toms::sAttrUse l_oUse = l_oGuide.f_Use(l_oA.m_strId, l_strWeapon, l_strPlay);
+        l_oP.m_iAttrUseRank = l_oUse.m_iRank;
+        if (l_oUse.m_iRank > 0)
+            l_oP.m_strAttrUse = f_TrParam(f_TrParam(f_TrParam(l_oL.f_Tr(toms::ATTR_GUIDE_TEXT::g_pszWith), toms::field::g_pszName, m_oItems.f_Name(l_strWeapon, m_oLocale)), toms::field::g_pszRank,
+                                                    l_oGuide.f_RankText(l_oUse.m_iRank, l_oL)), toms::field::g_pszX, l_oGuide.f_Why(l_oUse, l_oL));
     }
     const int l_iLeft = m_oPl.m_iAttrPoints - m_oStats.f_DraftTotal();
     if (m_oPl.m_iAttrPoints > 0) {

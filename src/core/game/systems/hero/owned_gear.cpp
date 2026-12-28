@@ -29,9 +29,9 @@ std::string cOwnedGear::f_WeaponKey() const {
     return m_oEquipped.m_strWeaponId.empty() ? std::string(field::g_pszUnarmed) : m_oEquipped.m_strWeaponId;
 }
 
-int cOwnedGear::f_AttrBonus(const std::string& l_strAttr, const tDefs& l_mapDefs) const {
+int cOwnedGear::f_AttrBonusWith(const std::string& l_strWeapon, const std::string& l_strAttr, const tDefs& l_mapDefs) const {
     int l_iV = 0;
-    for (const std::string& l_strG : {m_oEquipped.m_strWeaponId, m_oEquipped.m_strArmorId, m_oEquipped.m_strTalentId}) {
+    for (const std::string& l_strG : {l_strWeapon, m_oEquipped.m_strArmorId, m_oEquipped.m_strTalentId}) {
         const auto l_itE = l_mapDefs.find(l_strG);
         if (l_itE == l_mapDefs.end()) continue;
         const auto l_itS = l_itE->second.m_mapStats.find(l_strAttr);

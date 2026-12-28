@@ -9,10 +9,10 @@
 #include "dungeon_run.h"
 #include "equipment_system.h"
 #include "event_bus.h"
-#include "file_gate.h"
 #include "fog_seen.h"   // the floors' fog: their seen tiles in the save (docs/gameplay/28)
 #include "game_content.h"
 #include "game_settings.h"
+#include "graphics_level.h"
 #include "hero_progress.h"
 #include "localization.h"
 #include "menu_state.h"
@@ -251,12 +251,12 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::OpenContinue:        f_RefreshSlots(); break;   // always show current files
         case toms::eTitleAction::SetLanguage:         f_ApplyLanguage(); break;
         case toms::eTitleAction::SetArtStyle:         f_ApplyArtStyle(m_oTitle.f_StyleIndex()); break;
-        case toms::eTitleAction::SetDownloadQuality:  m_oFileGate.f_ApplyDownloadQuality(m_oTitle.f_QualityRow()); break;   // saved, then the game relaunches (docs/engine/32 §7)
+        case toms::eTitleAction::SetQuality:          m_oGraphicsLevel.f_Apply(m_oTitle.f_QualityRow()); break;   // (other files to download: the game relaunches)
         case toms::eTitleAction::SetFirstQuality:     // the first download's question answered: then what the player had asked for
-            m_oFileGate.f_ApplyDownloadQuality(m_oTitle.f_QualityRow());
+            m_oGraphicsLevel.f_Apply(m_oTitle.f_QualityRow());
             f_HandleTitleAction(m_oTitle.f_AfterQuality());
             break;
-        case toms::eTitleAction::CycleGraphics:       m_oWalkView.f_CycleGfx(m_oTitle.f_GraphicsRow()); break;   // docs/engine/27
+        case toms::eTitleAction::CycleGraphics:       m_oWalkView.f_CycleGfx(m_oTitle.f_GraphicsRow()); m_oGraphicsLevel.f_RefreshTitle(); break;   // docs/engine/27
         case toms::eTitleAction::OpenControls:        m_oControlsScreen.f_Open(); break;
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::eTitleAction::AskNewGameInSlot:

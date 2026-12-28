@@ -57,9 +57,9 @@ void toms::cBattleSystem::f_StartAttackMoment(int l_iFoe) {
     } else if (f_AttackRunning()) f_InterruptCombo(l_iFoe);
     m_oBView.m_bTouchHeld = false;
     m_oCs.m_iGuardAtMs = -1;
-    // the camera in on it, for the whole beat (it eases out over its last part); a 3D stage goes close itself (f_StepCloseup)
-    m_oCs.m_fCamZoom = m_oBView.m_bBattle3DOn ? 1.0f : l_oS.m_fCamZoom;
-    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = m_oBView.m_bBattle3DOn ? 0 : l_oS.m_iCamMs;
+    // (the camera goes close to it itself, for the whole beat: f_StepCloseup)
+    m_oCs.m_fCamZoom = 1.0f;
+    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = 0;
     m_oCs.m_iCamOn = l_iFoe;
     m_oCs.m_strCamMove.clear();
     m_oCs.m_fCamPan = 0.0f;
@@ -70,7 +70,7 @@ void toms::cBattleSystem::f_StepAttackMoment(int l_iDtMs) {
     const int l_iFoe = m_oAttackMoment.f_State().m_iFoe;
     const bool l_bGone = !m_oCs.m_bActive || l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size();
     m_oAttackMoment.f_Step(l_iDtMs, l_bGone, !l_bGone && m_oCs.m_vFoes[(size_t)l_iFoe].f_Down());
-    f_StepBeatActor();   // (a 3D monster's clip, started for its blow)
+    f_StepBeatActor(l_iDtMs);   // (its figure winds up, then strikes)
 }
 
 void toms::cBattleSystem::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) {
@@ -91,12 +91,22 @@ void toms::cBattleSystem::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) 
             m_oCs.m_strMomentClip.clear();
             break;
         }
+        case toms::eMomentEvent::WindUp:   // it gathers strength: a growl, light drawn in
+            f_PlayFoeVoice(l_oE.m_iFoe, toms::foe_voice::g_pszReady);
+            [[fallthrough]];
+        case toms::eMomentEvent::Gather: f_PlayBattleFx(m_oAttackMoment.f_Word(toms::field::g_pszWindFx), l_oE.m_iFoe); break;
+        case toms::eMomentEvent::Tell:   // about to come: a flash, a ring of a bell
+            f_PlayBattleFx(m_oAttackMoment.f_Word(toms::field::g_pszTellFx), l_oE.m_iFoe);
+            f_PlayFoeSound(l_oE.m_iFoe, m_oAttackMoment.f_Word(toms::field::g_pszTellSound));
+            break;
         case toms::eMomentEvent::End:   // the result shown: the camera goes back, the fight goes on
             m_oCs.m_iCamMs = std::min(m_oCs.m_iCamMs, l_oE.m_iBackMs);
             m_oCs.m_iCamMsMax = std::max(m_oCs.m_iCamMsMax, m_oCs.m_iCamMs);
             break;
     }
 }
+
+bool toms::cBattleSystem::f_MomentAsks() const { return m_oAttackMoment.f_On() && m_oAttackMoment.f_State().f_Answering(); }
 
 void toms::cBattleSystem::f_MomentUi(toms::sUiBattle& l_oB) const {
     if (!m_oAttackMoment.f_On()) return;

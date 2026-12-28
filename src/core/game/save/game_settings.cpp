@@ -61,7 +61,7 @@ sGameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     l_oS.m_strPlayerLook = l_jJ.value(toms::field::g_pszPlayerLook, std::string());
     l_oS.m_iParticleGpuThreshold = std::max(0, l_jJ.value(toms::field::g_pszParticleGpuThreshold, g_iDefaultParticleGpuThreshold));
     l_oS.m_bReduceEffects = l_jJ.value(toms::field::g_pszReduceEffects, false);
-    l_oS.m_iBattle3D = std::clamp(l_jJ.value(toms::field::g_pszBattle3d, 0), 0, 2);
+    l_oS.m_iBattle3D = std::clamp(l_jJ.value(toms::field::g_pszBattle3d, 0), 0, 1);   // (2 was "off", the 2D battle: light now)
     const float l_fSpeed = l_jJ.value(toms::field::g_pszBattleSpeed, 1.0f);
     l_oS.m_fBattleSpeed = l_fSpeed >= 0.25f && l_fSpeed <= 3.0f ? l_fSpeed : 1.0f;
     const float l_fView = l_jJ.value(toms::field::g_pszViewScale, 1.5f);

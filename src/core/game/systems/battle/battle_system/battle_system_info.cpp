@@ -96,6 +96,8 @@ std::mt19937& toms::cBattleSystem::f_DamageRng() { return m_oDamageRng; }
 
 void toms::cBattleSystem::f_SetNoVisuals(bool l_bOn) { m_bNoVisuals = l_bOn; }
 
+void toms::cBattleSystem::f_SetFixedTimes(bool l_bOn) { m_bFixedTimes = l_bOn; }
+
 bool toms::cBattleSystem::f_WantsLayout() const { return m_oCs.m_bActive && !m_oBView.m_bBattleBoxesKnown; }
 
 void toms::cBattleSystem::f_SetBattleBoxes(const glm::vec4& l_v4Player, const std::vector<glm::vec4>& l_vFoes) {
@@ -135,4 +137,4 @@ glm::vec2 toms::cBattleSystem::f_WeaponPoint() const {
 
 const nlohmann::json& toms::cBattleSystem::f_FeelFx() const { return m_oTuning.m_jFeelFx; }
 
-glm::vec4 toms::cBattleSystem::f_FighterBox(int l_iWho) const { return l_iWho < 0 ? m_oBView.m_v4PlayerBox + glm::vec4(f_HeroAwayPx(), 0.0f, 0.0f) : m_oBView.m_arrFoeBox[std::min(l_iWho, toms::g_iMaxFoes - 1)]; }
+glm::vec4 toms::cBattleSystem::f_FighterBox(int l_iWho) const { return l_iWho < 0 ? m_oBView.m_v4PlayerBox : m_oBView.m_arrFoeBox[std::min(l_iWho, toms::g_iMaxFoes - 1)]; }

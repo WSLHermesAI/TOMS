@@ -5,8 +5,7 @@ with html ... make this as a wikipedia") from the game data, in Traditional Chin
   python tools/gdd/make_gdd.py --check   exit 1 when a page is not what the data gives now (test data.gdd_up_to_date)
 
 The explanations are in gdd_pages_*.py; every table comes from assets/data. Pictures: the map sprites link to their source
-files (art_raw/sprites); the monsters' battle art is joined from its atlas parts as its rig places them (img/monsters/,
-with the monster's own tint). Opened from disk (file://): nothing is uploaded anywhere."""
+files (art_raw/sprites). Opened from disk (file://): nothing is uploaded anywhere."""
 import io
 import json
 import os
@@ -24,7 +23,6 @@ import gdd_pages_make as P5                                               # noqa
 import gdd_pages_world as P6                                              # noqa: E402
 
 OUT = os.path.join(ROOT, 'docs', 'gdd')
-ART_H = 220   # the monsters' battle art, pixels high
 
 
 class cWiki:
@@ -35,10 +33,7 @@ class cWiki:
         with open(os.path.join(ROOT, 'assets', 'data', 'stage3d.json'), encoding='utf-8') as f:
             self.d3 = json.load(f)
         self.m_mapFiles = {}        # out-relative path -> bytes (the pictures made)
-        self.m_mapArt = {}          # art key + tint -> out-relative path
         self.m_vIndex = []          # the search list
-        self.m_mapParts = d.f_MonsterRigParts()
-        self.m_mapAtlas = {}
 
     # ---- links and icons ----
     def f_Icon(self, sprite):
@@ -52,60 +47,6 @@ class cWiki:
     def f_MonLink(self, id_):
         en, zh = self.d.f_Name('monster', id_)
         return '<a href="monsters.html#m_%s">%s</a>' % (esc(id_), T(esc(en), esc(zh)))
-
-    # ---- the monsters' battle art ----
-    def f_Atlas(self, name):
-        if name not in self.m_mapAtlas:
-            from PIL import Image
-            self.m_mapAtlas[name] = (Image.open(os.path.join(MEDIA, 'atlas', name + '.png')).convert('RGBA'), self.d.f_AtlasRegions(name))
-        return self.m_mapAtlas[name]
-
-    def f_ArtFile(self, key, tint=None):
-        """img/monsters/<key>[_<tint>].webp: the rig's parts joined (body, then head over it), tinted; None without parts."""
-        if key not in self.m_mapParts:
-            return None
-        tag = key + ('' if not tint else '_' + '_'.join('%d' % round(100 * c) for c in tint))
-        if tag in self.m_mapArt:
-            return self.m_mapArt[tag]
-        from PIL import Image
-        parts = []
-        for spr, (x, y), (px, py), order in self.m_mapParts[key]:
-            atlas, region = spr.split(':', 1)
-            if not atlas.startswith('monster_'):
-                continue   # (a map sprite in a rig: the page shows the sprite itself)
-            page_img, regions = self.f_Atlas(atlas)
-            if region not in regions:
-                continue
-            rx, ry, rw, rh = regions[region]
-            parts.append((order, page_img.crop((rx, ry, rx + rw, ry + rh)), x - px * rw, y - py * rh))
-        if not parts:
-            return None
-        x0 = min(p[2] for p in parts)
-        y0 = min(p[3] for p in parts)
-        x1 = max(p[2] + p[1].width for p in parts)
-        y1 = max(p[3] + p[1].height for p in parts)
-        canvas = Image.new('RGBA', (int(x1 - x0) + 1, int(y1 - y0) + 1), (0, 0, 0, 0))
-        for order, im, x, y in sorted(parts, key=lambda q: q[0]):
-            canvas.alpha_composite(im, (int(round(x - x0)), int(round(y - y0))))
-        if tint:
-            r, g, b_, a = canvas.split()
-            t = list(tint) + [1.0] * (4 - len(tint))
-            r = r.point(lambda v: int(v * t[0]))
-            g = g.point(lambda v: int(v * t[1]))
-            b_ = b_.point(lambda v: int(v * t[2]))
-            a = a.point(lambda v: int(v * t[3]))
-            canvas = Image.merge('RGBA', (r, g, b_, a))
-        canvas.thumbnail((ART_H * 3, ART_H), Image.LANCZOS)
-        buf = io.BytesIO()
-        canvas.save(buf, 'WEBP', quality=82, method=6)
-        rel = 'img/monsters/%s.webp' % tag
-        self.m_mapFiles[rel] = buf.getvalue()
-        self.m_mapArt[tag] = rel
-        return rel
-
-    def f_MonsterArt(self, id_):
-        key = self.d.f_ArtKey(id_)
-        return self.f_ArtFile(key, self.d.enemies.get(id_, {}).get('tint')) if key else None
 
     # ---- the search list ----
     def f_AddIndex(self, href, en, zh, page_title):

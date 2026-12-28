@@ -1,16 +1,13 @@
 // anim_set_test.cpp -- animation sets (anim_set.h; docs/engine/05_ANIMATION.md "Animation sets"): the .animset file
 // (read, written, its paths joined and made relative), the character rig with a weapon in each hand (cCharacterRig:
-// the far one at hand_far, the character's clip deciding the end), and every shipped set under media/anim/sets: its
-// files are there, its character has the hands, its weapons their idle. Runs in assets/. No GPU.
+// the far one at hand_far, the character's clip deciding the end). No files, no GPU.
 #include "anim_clip.h"
 #include "anim_player.h"
 #include "anim_set.h"
-#include "vfs.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <filesystem>
 #include <string>
 
 using namespace toms::anim;
@@ -124,32 +121,6 @@ int main() {
             l_oRig.f_Update(16);
         }
         CHECK(l_fWorst < 16.0f, "a weapon whose turn changes little does not spin through the blend");
-    }
-    {   // the shipped sets (make_hero_set.py): every file there, the hands in every clip, each weapon its idle
-        int l_iSets = 0;
-        std::error_code l_oEc;
-        for (const auto& l_oE : std::filesystem::directory_iterator("media/anim/sets", l_oEc)) {
-            if (l_oE.path().extension() != ".animset") continue;
-            const std::string l_strSet = "media/anim/sets/" + l_oE.path().filename().string();
-            std::string l_strText;
-            sAnimSet l_oS;
-            if (!toms::f_VfsReadAll(l_strSet, l_strText) || !f_ParseAnimSet(l_strText, l_oS)) { CHECK(false, ("reads " + l_strSet).c_str()); continue; }
-            const sAnimSet l_oR = f_Resolved(l_oS, l_strSet);
-            sAnimFile l_oChar, l_oHeld;
-            std::string l_strC, l_strH;
-            const bool l_bChar = toms::f_VfsReadAll(l_oR.m_strCharacter, l_strC) && f_ParseAnim(l_strC, l_oChar);
-            const bool l_bHeld = toms::f_VfsReadAll(l_oR.m_strHeld, l_strH) && f_ParseAnim(l_strH, l_oHeld);
-            CHECK(l_bChar && l_bHeld, (l_strSet + ": its character and its weapon read").c_str());
-            bool l_bHands = !l_oChar.m_vClips.empty();
-            for (const sClip& l_oC : l_oChar.m_vClips)
-                l_bHands = l_bHands && f_FindNode(l_oC.m_oRoot, "hand") && f_FindNode(l_oC.m_oRoot, "hand_far");
-            CHECK(l_bHands, (l_strSet + ": every character clip has hand and hand_far").c_str());
-            CHECK(l_oHeld.f_Find(g_pszHeldIdleClip) != nullptr, (l_strSet + ": the weapon has its idle").c_str());
-            for (const char* l_pszState : {"idle", "charge", "attack", "miss", "win", "lose", "hurt"})
-                CHECK(l_oChar.f_Find(l_pszState) != nullptr, (l_strSet + ": the character has the battle clip " + l_pszState).c_str());
-            l_iSets++;
-        }
-        CHECK(l_iSets >= 9, "the nine weapons' sets are there");
     }
     if (g_iFail) { std::printf("anim_set_test: %d failure(s)\n", g_iFail); return 1; }
     std::printf("anim_set_test: all passed\n");

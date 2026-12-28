@@ -24,6 +24,9 @@ struct sUiRow {
     bool m_bEnabled = true;      // false = shown dimmed (locked skill, unaffordable recipe, ...)
     std::string m_strSection;      // a heading drawn above this row ("" = none): Settings' Language / Art style
     bool m_bExtra = false;       // the row's second button shows (the Status tab: - takes a draft point back)
+    std::string m_strNote;         // a small line under it (the Status tab: what a point of it gives)
+    std::string m_strTag;          // a word at its side, coloured by m_iTone (the Status tab: how much it does for the weapon)
+    int m_iTone = 0;
 };
 
 // A world-anchored name plate over a boss or roaming monster (design-space position).
@@ -48,7 +51,9 @@ struct sUiTitle {
     bool m_bConfirmOpen = false;
     std::string m_strConfirmQuestion, m_strConfirmBody, m_strYesLabel, m_strNoLabel;
     bool m_bConfirmYes = true;           // which answer the keyboard cursor is on
-    bool m_bConfirmTall = false;   // its two answers one under the other
+    bool m_bConfirmTall = false;   // its answers one under the other
+    std::string m_strThirdLabel;   // a third answer ("": none), and whether the cursor is on it
+    bool m_bConfirmThird = false;
 };
 
 struct sUiHud {
@@ -112,8 +117,6 @@ struct sUiTouchItem {                   // one piece of a weapon's own play (tou
 };
 
 struct sUiFoe {                         // one monster of the battle (docs/gameplay/13 §4.6)
-    std::string m_strSprite;                // its still picture (_atlas.rcss), when the game does not draw it
-    bool m_bAnim = false;                 // the game draws it (monster_battle.anim): no picture
     float m_fHpPct = 0;
     std::string m_strHpText;               // "Slime HP 24" (one monster: one line)
     std::string m_strName, m_strHpLine;         // "Slime" / "HP 24" (two or three: two lines, the slots are narrow)
@@ -151,9 +154,7 @@ struct sUiBattleCell {                  // one of the battle's cells (battle_cel
 struct sUiBattle {
     bool m_bVisible = false;
     bool m_bActive = false;               // fighting (false: won, showing "tap to continue")
-    std::string m_strTitle, m_strPlayerSprite, m_strEnemySprite;   // sprite names (_atlas.rcss)
-    bool m_bPlayerAnim = false;          // the game draws the player (a weapon's battle clips): no picture
-    bool m_bEnemyAnim = false;           // the game draws the monster (monster_battle.anim): no picture
+    std::string m_strTitle;
     float m_fPlayerHpPct = 0, m_fEnemyHpPct = 0;
     std::string m_strPlayerHpText, m_strEnemyHpText, m_strLog, m_strContinueHint;
     std::string m_strClockLabel;
@@ -255,6 +256,8 @@ struct sUiWeaponInfo {                  // a weapon's details, over the menu (we
     std::vector<sUiLine> m_vNeeds;        // tone 1 enough, -1 not yet
     std::string m_strSkillsTitle;
     std::vector<sUiWeaponSkill> m_vSkills;
+    std::string m_strAttrsTitle;
+    std::vector<sUiLine> m_vAttrs;        // which attributes help it: value how much, extra why; tone 3 most ... 1 little
     std::string m_strMagicTitle;
     std::vector<sUiLine> m_vMagic;        // the spells that hit every monster; tone 1 learned
     int m_iScroll = 0;                    // steps down asked by the keys
@@ -270,6 +273,8 @@ struct sUiPlayer {
     std::string m_strLevel, m_strHpText, m_strExpText;
     float m_fHpPct = 0, m_fExpPct = 0;
     std::string m_strCombatTitle, m_strAttrTitle, m_strAttrDesc;
+    std::string m_strAttrUse;              // ... for the weapon in his hand, and why
+    int m_iAttrUseRank = 0;                // 3 matters most, 2 helps, 1 little
     std::string m_strAttrPer, m_strAttrNow;    // the selected attribute's effect: per point / in total now ("" = none)
     std::string m_strAttrPoints;           // "Points to spend: 2" ("" = none to spend)
     std::string m_strAttrPointsHint;

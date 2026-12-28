@@ -2,13 +2,13 @@
 #include "system_page_ui.h"
 
 #include "field_keys.h"
-#include "file_gate.h"
 #include "forge_system.h"
 #include "game_content.h"
 #include "game_helpers.h"
 #include "game_names.h"
 #include "game_settings.h"
 #include "gameplay_debug.h"
+#include "graphics_level.h"
 #include "hub_system.h"
 #include "localization.h"
 #include "menu_rows.h"
@@ -112,28 +112,27 @@ void toms::cSystemPageUi::f_Settings(toms::sUiMenu& l_oM) const {
         l_oM.m_vRows.push_back({f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszBattleSpeed), toms::field::g_pszX, l_pszSpeed), "", f_RowLit(l_nCam + 2), true});
     }
     {   // the 3D battle (Q95): activating the row takes the next mode
-        static const char* const l_arrKeys[3] = {toms::SETTINGS_TEXT::g_pszBattle3dFull, toms::SETTINGS_TEXT::g_pszBattle3dLight, toms::SETTINGS_TEXT::g_pszBattle3dOff};
-        l_oM.m_vRows.push_back({l_oL.f_Tr(l_arrKeys[std::clamp(m_oSettings.m_iBattle3D, 0, 2)]), "", f_RowLit(l_nCam + 3), true});
+        static const char* const l_arrKeys[2] = {toms::SETTINGS_TEXT::g_pszBattle3dFull, toms::SETTINGS_TEXT::g_pszBattle3dLight};
+        l_oM.m_vRows.push_back({l_oL.f_Tr(l_arrKeys[std::clamp(m_oSettings.m_iBattle3D, 0, 1)]), "", f_RowLit(l_nCam + 3), true});
     }
     {   // the view size (docs/gameplay/24): activating the row takes the next step
         char l_pszView[16];
         std::snprintf(l_pszView, sizeof l_pszView, "%g", m_oSettings.m_fViewScale);
         l_oM.m_vRows.push_back({f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszViewScale), toms::field::g_pszX, l_pszView), "", f_RowLit(l_nCam + 4), true});
     }
+    const size_t l_nLevels = (size_t)m_oGraphicsLevel.f_RowCount();
+    {   // section: Graphics quality (docs/engine/27 §1.2): one choice for all the options under it, and for what is downloaded
+        const size_t l_nFirst = l_oM.m_vRows.size();
+        for (size_t l_nR = 0; l_nR < l_nLevels; l_nR++) l_oM.m_vRows.push_back({m_oGraphicsLevel.f_RowText((int)l_nR), "", f_RowLit(l_nCam + 5 + l_nR), true});
+        l_oM.m_vRows[l_nFirst].m_strSection = m_oGraphicsLevel.f_Section();
+    }
     {   // section: Graphics (docs/engine/27), each row takes its option's next choice
         const size_t l_nFirst = l_oM.m_vRows.size();
         for (int l_iO = 0; l_iO < toms::gfx::g_iCount; l_iO++)
-            l_oM.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", f_RowLit(l_nCam + 5 + (size_t)l_iO), true});
+            l_oM.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", f_RowLit(l_nCam + 5 + l_nLevels + (size_t)l_iO), true});
         l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGraphicsSection);
     }
     // (the gameplay test switches: System > Debug: gameplay, its window over the game: f_DrawGameplayDebug)
-    if (m_oFileGate.f_SettingsDownloadRowCount() > 0) {   // section: download quality (the web, docs/engine/32 §7)
-        const size_t l_nFirst = l_oM.m_vRows.size();
-        for (int l_iR = 0; l_iR < m_oFileGate.f_SettingsDownloadRowCount(); l_iR++)
-            l_oM.m_vRows.push_back({std::string(l_iR == m_oFileGate.f_DownloadQualityIndex() ? "[x] " : "[ ] ") + m_oFileGate.f_DownloadQualityLabel(l_iR),
-                                    "", f_RowLit(l_nCam + 5 + toms::gfx::g_iCount + (size_t)l_iR), true});
-        l_oM.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadSection);
-    }
 }
 
 void toms::cSystemPageUi::f_Skills(toms::sUiMenu& l_oM) const {
@@ -193,10 +192,10 @@ void toms::cSystemPageUi::f_Question(toms::sUiMenu& l_oM) const {
         l_oM.m_strConfirmQuestion = l_oL.f_Tr(toms::MENU_TEXT::g_pszGiveUp);
         l_oM.m_strConfirmBody = l_oL.f_Tr(toms::MENU_TEXT::g_pszGiveUpConfirm);
         l_oM.m_bConfirmYes = m_oMenuState.m_bInGameLangConfirmYes;
-    } else if (m_oMenuState.m_bInGameLangConfirmOpen && m_oMenuState.m_bInGameConfirmIsQuality) {   // "Change the download to: Small?" -- the game relaunches
+    } else if (m_oMenuState.m_bInGameLangConfirmOpen && m_oMenuState.m_bInGameConfirmIsQuality) {   // "Change the graphics quality to: Low?" -- the game relaunches
         l_oM.m_bConfirmOpen = true;
         l_oM.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszName,
-                                              m_oFileGate.f_DownloadQualityName(m_oMenuState.m_iInGameLangConfirmIdx));
+                                              m_oGraphicsLevel.f_Name(m_oMenuState.m_iInGameLangConfirmIdx));
         l_oM.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadRelaunch);
         l_oM.m_bConfirmYes = m_oMenuState.m_bInGameLangConfirmYes;
     } else if (m_oMenuState.m_bInGameLangConfirmOpen && m_oMenuState.m_bInGameConfirmIsStyle) {

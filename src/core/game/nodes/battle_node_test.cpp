@@ -29,20 +29,14 @@ int main() {
     const size_t l_nCached = l_oRm.size();
     l_oBattle.f_LoadFx(l_oRm, "fx/none.particle");                                                              // name-ok
     CHECK(l_oRm.size() == l_nCached, "not asked for again");
-    auto l_spBackdrop = std::make_shared<res::cAnimRes>();
-    std::weak_ptr<res::cAnimRes> l_wpBackdrop = l_spBackdrop;
-    l_oBattle.f_SetBackdrop(l_spBackdrop);
-    l_spBackdrop.reset();
-    CHECK(!l_wpBackdrop.expired(), "the backdrop held by the node");
 
     // the fight ends: a Keep node keeps its state and its art for the next one
     l_oTree.f_Close(l_oBattle);
     CHECK(!l_oBattle.f_Active() && l_oStage.f_Active(), "closed; the floor still open");
-    CHECK(l_oBattle.f_State().m_iClockMs == 1234 && !l_wpBackdrop.expired(), "its state and art kept");
+    CHECK(l_oBattle.f_State().m_iClockMs == 1234, "its state kept");
 
     // the game asks it to let go (a new floor, low memory): the art goes
     l_oBattle.f_Unload();
-    CHECK(l_wpBackdrop.expired() && !l_oBattle.f_Backdrop(), "the backdrop let go");
     l_oBattle.f_RetryFx();
     l_oBattle.f_LoadFx(l_oRm, "fx/none.particle");   // name-ok
     CHECK(!l_oBattle.f_Fx(), "still missing, asked again after a retry");

@@ -2,6 +2,8 @@
 
 # 13 — 戰鬥編輯器，以及即時策略戰鬥（設計）
 
+> **2D 戰鬥已在 2026-12-28 移除**（擁有者：「不要再有 2D 戰鬥的檔案和資源」）：所有戰鬥都是 3D（[engine/29](../../engine/zh_TW/29_3D_HERO.md)）。下文的 2D 動畫和腳本（`archer_bow`、`fighter_sword`、`caster_staff`、`monster_battle`）已刪除。
+
 **狀態：** 2026-10-25：工作順序（§7）的第 1–3 步**已實作**（§9）；第 4 步（美術）未完成。擁有者的回答在 §8。兩個頁面示範（用瀏覽器開啟，離線可用）：
 
 - [battle_editor/editor_mockup.html](../battle_editor/editor_mockup.html)：編輯器的樣子與每個面板；等級成長計算器（§4.3）可以實際操作。

@@ -262,7 +262,7 @@ void toms::cBattleSystem::f_RunFoeActions(int l_iFoe, const nlohmann::json& l_jA
                 const std::string l_strFrom = l_oF.m_oEnemy.m_strName;
                 const float l_fShare = (float)std::max(0, l_oF.m_iHp) / (float)std::max(1, l_oF.m_oEnemy.m_iHp);
                 l_oN.m_iX = l_oF.m_oEnemy.m_iX; l_oN.m_iY = l_oF.m_oEnemy.m_iY; l_oN.m_strMapId = l_oF.m_oEnemy.m_strMapId;
-                l_oF.m_iHp = l_jA.value(toms::field::g_pszHp, std::string("keepShare")) == "full" ? l_oN.m_iHp
+                l_oF.m_iHp = l_jA.value(toms::field::g_pszHp, std::string("keepShare")) == "full" ? l_oN.m_iHp  // name-ok
                                                                         : std::max(1, (int)std::ceil(l_fShare * (float)l_oN.m_iHp));
                 l_oF.m_oEnemy = l_oN;
                 l_oF.m_vEvents = toms::f_MonsterEventsFromJson(l_oN.m_jEvents);
@@ -630,7 +630,7 @@ void toms::cBattleSystem::f_KnockDownHero() {
     m_oCs.m_iChargeMs = 0;
     m_oBView.m_bTouchHeld = false;
     f_BattleEvent(toms::battle_event::g_pszHeroDown, -1, -1, l_iMs);
-    if (f_BattleRigReady() && m_oBView.m_upPlayerView && m_oBView.m_upPlayerView->f_Has(toms::state::g_pszHurtBig)) f_SetBattleRigState(toms::state::g_pszHurtBig, true, toms::state::g_pszHurtBig);
+    if (f_BattleRigReady() && m_oBView.m_upHero && m_oBView.m_upHero->f_Has(toms::state::g_pszHurtBig)) f_SetBattleRigState(toms::state::g_pszHurtBig, true, toms::state::g_pszHurtBig);
 }
 
 bool toms::cBattleSystem::f_FoeCharging(int l_iFoe) const {

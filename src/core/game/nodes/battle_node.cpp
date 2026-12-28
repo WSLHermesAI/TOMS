@@ -23,7 +23,6 @@ bool cBattleNode::f_LoadFx(res::cResourceManager& l_oRm, const char* l_pszKey) {
 void cBattleNode::f_OnUnload() {
     m_spFx.reset();
     m_bFxTried = false;
-    m_spBackdrop.reset();
 }
 
 }  // namespace toms

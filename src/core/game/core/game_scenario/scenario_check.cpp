@@ -230,10 +230,8 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
         l_oRep.f_Fail("the gold is " + std::to_string(m_oPl.m_iGold) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszGold].get<int>()));
 }
 
-// What is drawn: the backdrop, the 3D stage and floor, the cameras, the mini map, the fog.
+// What is drawn: the 3D stage and floor, the cameras, the mini map, the fog.
 void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
-    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszBackdrop) && !(m_spBackdrop && m_oBView.m_strBackdropAnim == m_oScenario.m_jScenarioExpect[toms::field::g_pszBackdrop].get<std::string>()))
-        l_oRep.f_Fail("the battle's background is \"" + m_oBView.m_strBackdropAnim + "\", expected " + m_oScenario.m_jScenarioExpect[toms::field::g_pszBackdrop].get<std::string>());
     if (m_oScenario.m_jScenarioExpect.value(toms::field::g_pszStage3d, false)) {   // the 3D stage is drawn and the fighters stand on it (docs/gameplay/21 §4.3)
         const glm::vec4 l_v4H = m_oBattleSys.f_FighterBox(-1), l_v4M = m_oBattleSys.f_FighterBox(0);
         if (!m_oBView.m_bBattle3DOn) l_oRep.f_Fail("no 3D stage (battle.json stages3d for this floor, mesh shaders, the files)");

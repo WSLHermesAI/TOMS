@@ -2,6 +2,9 @@
 
 # 20 — 戰鬥角色美術：手繪關鍵姿勢（B），以及備案 3D（C）
 
+> **歷史紀錄。** **2D 戰鬥已在 2026-12-28 移除**（擁有者：「不要再有 2D 戰鬥的檔案和資源」）：所有戰鬥都是 3D（[29](29_3D_HERO.md)）。手繪主角、動畫組和產生它們的腳本（`make_hero_anim`、`make_hero_rig2d`、`make_hero_set`、
+> `make_hero_poses`、`make_weapon_art`）都已刪除，git 裡仍找得到。`brawler` 檔案保留：那是動畫編輯器的範例，遊戲沒有用到。
+
 **2026-12-23 用更好的工具重新試做 3D：** [29_3D_HERO.md](29_3D_HERO.md)。
 
 擁有者（2026-11-02，[../../gameplay/zh_TW/17_WEAPONS_AND_PLAYS.md](../../gameplay/zh_TW/17_WEAPONS_AND_PLAYS.md) Q58）：

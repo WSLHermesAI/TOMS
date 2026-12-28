@@ -2,7 +2,8 @@
 // battle's own stage, a target in front of him, one clip playing with everything bound to it. The fighter, the arrow and the
 // effects are the game's (toms::cActor3D, the particle runtime, cBattleStage): what is seen here is what the game shows.
 //
-// This class is the scene and the playing; the windows are cActorPanels (actor_panels.h), the file cActorFile.
+// This class is the scene and the playing, without any window: its picture is shown by cActorView, the window around it is
+// cActorWindow, the file cActorFile. What it tells is data; the window puts it into words, in the language chosen.
 #pragma once
 #include "actor3d.h"
 #include "actor_file.h"
@@ -25,13 +26,11 @@
 
 namespace toms::next {
 
-// The part of the window the panels leave free (pixels)
-struct sFree { float m_fX = 0.0f, m_fW = 0.0f, m_fH = 0.0f; };
-
 // Who can be edited: the hero with each weapon, in the battle and walking, each monster, and the actors only used as a base
 struct sWho {
-    std::string m_strLabel, m_strActor, m_strWeapon;
-    bool m_bMonster = false;
+    std::string m_strActor, m_strWeapon, m_strMonster;             // a weapon: the hero with it; neither: only a base for others
+    bool m_bWalk = false;
+    bool f_Monster() const { return !m_strMonster.empty(); }
 };
 
 class cActorEditor {
@@ -39,7 +38,7 @@ public:
     bool f_Start(const std::string& l_strAssetDir, bool l_bWait, std::string& l_strError);
     void f_Stop();                                                 // before bgfx goes
     void f_Update(float l_fMs);
-    void f_Draw(float l_fDtSeconds, uint32_t l_uW, uint32_t l_uH, const sFree& l_oFree);
+    void f_Draw(float l_fDtSeconds, uint32_t l_uW, uint32_t l_uH);
 
     void f_SavePicture(const std::string& l_strFile) { m_upRen->f_SavePNG(l_strFile); }   // of the next frame
 
@@ -53,7 +52,9 @@ public:
     void f_SetDef(const sActorDef& l_oDef);                        // changed: into the file and onto the fighter
     void f_ReloadDef();                                            // after an undo
     cActor3D* f_Actor() { return m_upActor.get(); }
-    const std::string& f_LoadError() const { return m_strError; }
+    const std::vector<std::string>& f_BadFiles() const { return m_vBadFiles; }   // without an actor: the files that do not load; none: it has no clips
+    // The name the game shows for a monster or a weapon ({"en", "zh_TW"}); null: none
+    nlohmann::json f_ShownName(const std::string& l_strId) const;
 
     // ---- playing
     void f_Play(const std::string& l_strClip);
@@ -70,7 +71,7 @@ public:
     float m_fSpeed = 1.0f;
     int m_iWeaponLevel = 1;                                        // whose "@release" and hit effects play
     int m_iTarget = 0;                                             // 0 the post, 1.. the monsters
-    const std::vector<std::string>& f_Targets() const { return m_vTargets; }
+    const std::vector<std::string>& f_Targets() const { return m_vTargets; }   // (monster ids)
     size_t f_EffectsPlayed() const { return m_nEffectsPlayed; }    // (the self-test)
     size_t f_EffectsMissing() const { return m_nEffectsMissing; }
 
@@ -100,9 +101,11 @@ private:
     glm::vec3 f_TargetPoint() const;
     std::string f_WeaponFx(bool l_bHit) const;
     float f_GameMetresPerPx(const glm::vec3& l_v3P) const;
-    cBattleStage::sCamera f_Camera(uint32_t l_uW, uint32_t l_uH, const sFree& l_oFree) const;
+    cBattleStage::sCamera f_Camera(uint32_t l_uW, uint32_t l_uH) const;
 
-    std::string m_strAssetDir, m_strError;
+    std::string m_strAssetDir;
+    std::vector<std::string> m_vBadFiles;
+    nlohmann::json m_jEnemies, m_jItems, m_jText;                  // (their names)
     cActorFile m_oFile;
     cActorModels m_oModels;
     std::unique_ptr<cBgfxRenderer> m_upRen;

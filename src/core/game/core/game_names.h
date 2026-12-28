@@ -10,8 +10,7 @@
 
 namespace toms {
 
-// A fighter's status and the clip it plays (looks.json states; the clips of a .anim; a weapon's items.json
-// "battleAnim" "clips"); a map object's status (map_objects.h).
+// A fighter's status and the clip it plays (looks.json states; the clips of a .anim or of a 3D figure, data/actors3d.json); a map object's status (map_objects.h).
 namespace state {
 inline constexpr const char g_pszIdle[]      = "idle";
 inline constexpr const char g_pszCharge[]    = "charge";      // the hero's bar filling; a monster charging its special
@@ -170,6 +169,7 @@ namespace foe_voice {
 inline constexpr const char g_pszHurt[] = "hurt";
 inline constexpr const char g_pszDie[]  = "die";
 inline constexpr const char g_pszRoar[] = "roar";
+inline constexpr const char g_pszReady[] = "ready";   // it gathers strength for a blow
 }  // namespace foe_voice
 
 // A banner's kind (f_ShowBanner).
@@ -456,14 +456,15 @@ inline constexpr const char g_pszWalk[]  = "walk";    // walking any floor (its 
 inline constexpr const char g_pszFight[] = "fight";   // any battle (its sounds, particles, the 3D battle stage)
 inline constexpr const char g_pszLook[]  = "look/";   // + a floor look (stage3d.json "looks"): its painted textures
 inline constexpr const char g_pszFoe[]   = "foe/";    // + an enemy id (enemies.json): its clips, its atlas, its sounds
-inline constexpr const char g_pszGear[]  = "gear/";   // + an item id (items.json): the weapon's battle clips
+inline constexpr const char g_pszGear[]  = "gear/";   // + an item id (items.json): the hero who holds it ("unarmed": bare hands)
 inline constexpr const char g_pszTown[]  = "town";    // the 3D town and its people (town.json, town_people.json)
 }  // namespace download_part
 
 // Settings > Download quality (docs/engine/32 §7): tools/web/web_parts.json "quality".
 namespace download_quality {
-inline constexpr const char g_pszHigh[]  = "high";    // the full pictures
-inline constexpr const char g_pszSmall[] = "small";   // smaller files, a little less detail
+inline constexpr const char g_pszFull[]  = "full";    // the PC's pictures and buildings (Graphics quality: High)
+inline constexpr const char g_pszHigh[]  = "high";    // the listed files (Medium)
+inline constexpr const char g_pszSmall[] = "small";   // smaller files, a little less detail (Low)
 }  // namespace download_quality
 
 // What cIRenderer::f_SupportsTextureFormat is asked about (docs/engine/32 §6).

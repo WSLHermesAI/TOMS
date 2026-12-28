@@ -1,6 +1,8 @@
 // battle_system_gauntlet.cpp -- game_gauntlet.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
 
+#include "actor_cast.h"
+
 #include "battle_state.h"
 #include "battle_tuning.h"
 #include "battle_view_state.h"
@@ -121,27 +123,34 @@ glm::vec3 toms::cBattleSystem::f_GauntletStepVec() const {
                                                      : glm::vec3(0.0f, 0.0f, -3.5f);
 }
 
-// The monsters still to come (the owner, 2026-11-22, Q126: "show them in the distance"): each standing at its own place
-// further on, as a dark shape -- who it is shows when it is reached (the ladder keeps it black too). On the 3D stage only.
+// The monsters still to come (the owner, 2026-11-22, Q126: "show them in the distance"): each its own figure at its own place
+// further on, dark -- who it is shows when it is reached (the ladder keeps it black too).
 void toms::cBattleSystem::f_DrawGauntletWaiting() {
-    if (!m_oGauntlet.m_bOn || !f_Battle3DSpritesOn() || m_oCs.m_vFoes.empty()) return;
+    if (!m_oGauntlet.m_bOn || !f_SceneOn() || m_oCs.m_vFoes.empty()) return;
     const glm::vec3 l_v3Base = f_Battle3DMark(0) - m_oBView.m_v3TravelTo;   // the first monster's place
-    const nlohmann::json l_jH = m_oBView.m_jBattle3DStage.value(toms::field::g_pszHeights, nlohmann::json::object());
     const nlohmann::json l_jG = m_oTuning.m_jBattleJson.value(toms::field::g_pszGauntlet, nlohmann::json::object());
     const float l_fShade = l_jG.value(toms::field::g_pszWaitingShade, 0.0f);
-    const float l_arrTint[4] = {l_fShade, l_fShade * 0.9f, l_fShade * 1.2f, l_jG.value(toms::field::g_pszWaitingAlpha, 0.85f)};
-    for (size_t l_nK = (size_t)m_oGauntlet.m_iStep + 1; l_nK < m_oGauntlet.m_vSteps.size(); l_nK++) {
+    const glm::vec4 l_v4Tint(l_fShade, l_fShade * 0.9f, l_fShade * 1.2f, l_jG.value(toms::field::g_pszWaitingAlpha, 0.85f));
+    std::vector<std::unique_ptr<toms::cActor3D>>& l_vWaiting = m_oBView.m_vWaiting;
+    l_vWaiting.resize(m_oGauntlet.m_vSteps.size());
+    for (size_t l_nK = 0; l_nK < l_vWaiting.size(); l_nK++) {
+        if (l_nK <= (size_t)m_oGauntlet.m_iStep) { l_vWaiting[l_nK].reset(); continue; }   // (reached: it is in the fight)
         const sEnemyInst& l_oE = m_oGauntlet.m_vSteps[l_nK];
-        const std::string l_strSprite = l_oE.m_bBoss ? std::string("boss_demonlord") : m_oArt.f_TypeSprite("monster", l_oE.m_strId);
-        const auto l_itT = m_oData.m_mapEnemyTpl.find(l_oE.m_strId);
-        const bool l_bBig = l_oE.m_bBoss || (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszBig, false));
-        const float l_fH = l_bBig ? l_jH.value(toms::field::g_pszBig, 3.0f) : l_jH.value(toms::field::g_pszMonster, 1.6f);
+        const toms::sActorDef* l_pDef = m_oCast.f_Monster(l_oE.m_strId);
+        if (!l_vWaiting[l_nK] && m_oCast.f_Ready(l_pDef)) {
+            l_vWaiting[l_nK] = m_oCast.f_Make(*l_pDef);
+            if (l_vWaiting[l_nK]) { l_vWaiting[l_nK]->f_Play(toms::state::g_pszIdle, true); l_vWaiting[l_nK]->f_SkipTo((float)(l_nK * 370)); }   // (not in step)
+        }
+        toms::cActor3D* l_pA = l_vWaiting[l_nK].get();
+        if (!l_pA) continue;
         // each a little to the side of the line, left and right in turn: the one behind is not hidden by the one in front
         const float l_fSide = l_jG.value(toms::field::g_pszWaitingSide, 0.9f) * (((l_nK - (size_t)m_oGauntlet.m_iStep) % 2 == 1) ? 1.0f : -1.0f);
-        const glm::vec3 l_v3At = l_v3Base + f_GauntletStepVec() * (float)l_nK + glm::vec3(l_fSide, 0.0f, 0.0f);
-        const glm::mat4 l_mat4M = f_Battle3DSpriteMatrix(glm::vec2(50.0f, 100.0f), l_v3At, l_fH / 100.0f);
-        m_pRen->f_BeginWorld(&l_mat4M[0][0], false);
-        m_pRen->f_DrawSprite(m_oArt.f_SpriteQuad(0.0f, 0.0f, 100.0f, 100.0f, m_oArt.f_SpriteLayer(l_strSprite), l_arrTint));
-        m_pRen->f_EndWorld();
+        const glm::vec3 l_v3At = l_v3Base + f_GauntletStepVec() * (float)l_nK + glm::vec3(l_fSide, 0.0f, 0.0f), l_v3To = f_Battle3DHeroFeet() - l_v3At;
+        l_pA->f_Stand(l_v3At, std::atan2(l_v3To.x, l_v3To.z), f_FoeHeight(l_oE));
+        l_pA->f_Draw(m_pRen, l_v4Tint);
     }
+}
+
+void toms::cBattleSystem::f_StepGauntletWaiting(int l_iDtMs) {
+    for (const std::unique_ptr<toms::cActor3D>& l_upA : m_oBView.m_vWaiting) if (l_upA) l_upA->f_Update((float)l_iDtMs);
 }

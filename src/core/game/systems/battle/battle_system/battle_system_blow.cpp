@@ -8,7 +8,6 @@
 #include "battle_view_state.h"
 #include "field_keys.h"
 #include "game_content.h"
-#include "fighter_view.h"
 #include "game_names.h"
 #include "game_settings.h"
 #include "actor3d.h"
@@ -25,10 +24,10 @@
 
 nlohmann::json toms::cBattleSystem::f_BlowRules() const { return m_oTuning.m_jBattleJson.value(toms::field::g_pszBlow, nlohmann::json::object()); }
 
-// How long until the clip the hero has just started touches the monster (his 3D clip says; else battle.json's swing)
+// How long until the clip the hero has just started touches the monster (his clip says; in an auto-play run and its replay always battle.json's time, so both go the same way)
 int toms::cBattleSystem::f_ContactMs() const {
     if (m_bNoVisuals) return 0;   // (nobody looks: an auto-play run)
-    if (f_ActorOf(-1) && m_oBView.m_iBlowInMs > 0) return m_oBView.m_iBlowInMs;
+    if (!m_bFixedTimes && f_ActorOf(-1) && m_oBView.m_iBlowInMs > 0) return m_oBView.m_iBlowInMs;
     return m_oTuning.m_iHitNumberDelayMs;
 }
 
@@ -39,7 +38,7 @@ void toms::cBattleSystem::f_StartBlow(const toms::sHeroBlow& l_oB, int l_iMs) {
 
 void toms::cBattleSystem::f_StepBlows(int l_iDtMs) {
     if (!(m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_iResultPauseMs > 0)) { m_oBlows.f_Clear(); return; }
-    m_oBlows.f_Update(f_ClipDt(-1, l_iDtMs));   // the hero's clip's own time: with his blade and his arrow
+    m_oBlows.f_Update(m_bFixedTimes ? l_iDtMs : f_ClipDt(-1, l_iDtMs));   // the hero's clip's own time: with his blade and his arrow
 }
 
 void toms::cBattleSystem::f_LandBlow(const toms::sHeroBlow& l_oB) {
@@ -69,7 +68,7 @@ std::string toms::cBattleSystem::f_FoeWord(int l_iFoe, const char* l_pszField) c
 void toms::cBattleSystem::f_PlayFoeVoice(int l_iFoe, const std::string& l_strWhat) {
     if (m_bNoVisuals) return;
     std::uniform_real_distribution<float> l_oPitch(0.94f, 1.06f);
-    f_PlayFoeSound(l_iFoe, m_oMaterials.f_Voice(f_FoeWord(l_iFoe, toms::field::g_pszVoice), l_strWhat), l_oPitch(m_oShakeRng) * (f_FoeIsBig(l_iFoe) ? 0.85f : 1.0f));
+    f_PlayFoeSound(l_iFoe, m_oMaterials.f_Voice(f_FoeWord(l_iFoe, toms::field::g_pszVoice), l_strWhat), l_oPitch(m_oShakeRng) * (f_FoeIsBig(l_iFoe) ? 0.85f : 1.0f) * (l_strWhat == toms::foe_voice::g_pszReady ? 0.7f : 1.0f));   // (ready: a low growl)
 }
 
 // What it is made of answers: stone rings and throws chips, jelly splashes; a good blow makes it cry out
@@ -86,7 +85,7 @@ void toms::cBattleSystem::f_HitMaterial(int l_iFoe, const std::string& l_strStyl
 // The hero's own effect where his blow touches (a monster it kills does not take it away)
 void toms::cBattleSystem::f_PlayHitFx(const std::string& l_strFx, int l_iFoe, float l_fScale, float l_fDeg) {
     if (l_strFx.empty() || m_bNoVisuals) return;
-    if (!f_ActorOf(l_iFoe) || !f_Battle3DSpritesOn()) {
+    if (!f_ActorOf(l_iFoe) || !f_SceneOn()) {
         const glm::vec2 l_v2C = f_FighterCentre(l_iFoe);
         f_PlayBattleFxAt(l_strFx, l_v2C.x, l_v2C.y, false, 0, l_fScale, l_fDeg);
         return;

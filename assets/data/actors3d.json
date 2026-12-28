@@ -4,7 +4,7 @@
   "Edit it with the actor editor (Editor/ActorEditor.cmd): it plays each clip with its weapon, arrow and effects as the game does.",
   "folk_...: the town's people (docs/gameplay/40), named by town_people.json; they share the clips of \"folk\", so each is only a model.",
   "boss_...: the bosses share the clips of \"boss\" the same way; what some hold is a file of its own (_armed: the one with it).",
-  "hero: by the weapon worn, the actor in the battle and the one walking the floors; a weapon without one is drawn in 2D."
+  "hero: by the weapon worn, the actor in the battle and the one walking the floors; unarmed: without a weapon."
  ],
  "hero": {
   "sword": {"battle": "hero_sword", "walk": "hero_sword_walk"},
@@ -14,8 +14,10 @@
   "twin_daggers": {"battle": "hero_daggers", "walk": "hero_daggers_walk"},
   "wand": {"battle": "hero_staff", "walk": "hero_staff_walk"},
   "staff": {"battle": "hero_staff", "walk": "hero_staff_walk"},
+  "war_hammer": {"battle": "hero_hammer", "walk": "hero_hammer_walk"},
   "bow": {"battle": "hero_bow", "walk": "hero_bow_walk"},
-  "long_bow": {"battle": "hero_bow", "walk": "hero_bow_walk"}
+  "long_bow": {"battle": "hero_bow", "walk": "hero_bow_walk"},
+  "unarmed": {"battle": "hero_unarmed", "walk": "hero_unarmed_walk"}
  },
  "monsters": {
   "thicketoad": "thicketoad",
@@ -113,6 +115,13 @@
    "attach": [{"name": "weapon", "model": "actors3d/weapon_magic_knife.glb", "bone": "hand_r"}]
   },
   "hero_knife_walk": {"base": "hero_knife", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_hammer": {
+   "base": "hero_sword",
+   "attach": [{"name": "weapon", "model": "actors3d/weapon_war_hammer.glb", "bone": "hand_r"}]
+  },
+  "hero_hammer_walk": {"base": "hero_hammer", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_unarmed": {"base": "hero_sword", "fxAt": "hand_r", "attach": []},
+  "hero_unarmed_walk": {"base": "hero_unarmed", "model": "actors3d/hero_walk.glb", "blendMs": 140},
   "hero_daggers": {
    "base": "hero_sword",
    "attach": [

@@ -9,6 +9,7 @@
 #include "floor_rules.h"
 #include "game_art.h"
 #include "game_ui_system.h"
+#include "graphics_level.h"
 #include "hero_progress.h"
 #include "story_system.h"
 #include "town_view.h"
@@ -22,6 +23,7 @@
 
 // The stb_image implementation is in engine/stb_image_impl.cpp.
 #include "image_decode.h"
+#include "hero_names.h"
 
 #include <algorithm>
 
@@ -277,7 +279,6 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         const std::string l_strVersionPath = m_oArt.f_PathOf(toms::key::g_pszDataVersion);
         if (toms::f_VfsExists(l_strVersionPath)) m_strVersionLabel = toms::f_VersionLabel(f_ReadJsonFile(l_strVersionPath));
     }
-    m_oData.m_jCharacterFit = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataCharacterFit));      // character clips' nudges (docs/engine/05)
     fprintf(stderr, "[assets] weapon_play.json: %d weapon(s)\n", (int)m_oTuning.m_oWeaponPlay.m_mapWeapons.size());
     // load enemy templates
     nlohmann::json l_jEj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataEnemies));
@@ -324,6 +325,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
                         if (l_jE.is_object() && l_jE.contains(toms::field::g_pszStat)) l_oD.m_vEffects.push_back({l_jE.value(toms::field::g_pszStat, std::string()), l_jE.value(toms::field::g_pszPer, 0.0f)});
                 m_oStats.f_Defs().push_back(l_oD);
             }
+        m_oStats.f_LoadWeaponAtk(l_jSj.value(toms::field::g_pszWeaponAtk, nlohmann::json::object()));
+        m_oStats.f_Guide().f_Load(l_jSj.value(toms::field::g_pszGuide, nlohmann::json::object()));
         if (l_jSj.contains(toms::field::g_pszLevelUp) && l_jSj[toms::field::g_pszLevelUp].is_object()) {
             const auto& l_jL = l_jSj[toms::field::g_pszLevelUp];
             m_oStats.f_LevelUp().m_iExpPerLevel = std::max(1, l_jL.value(toms::field::g_pszExpPerLevel, m_oStats.f_LevelUp().m_iExpPerLevel));
@@ -392,6 +395,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         const bool l_bHaveSettings = f_ReadSettings();
         m_oTitle.f_SetControlsRow(true);   // Settings > Controls (docs/gameplay/46)
         m_oTitle.f_SetGraphicsRows(toms::gfx::g_iCount);   // Settings > Graphics (docs/engine/27)
+        m_oGraphicsLevel.f_RefreshTitle();
         m_oTitle.f_Open();
         m_oUi.f_RefreshSlots();
 #if !defined(__EMSCRIPTEN__)   // (the web: the saved file may still be on its way from IndexedDB, never written over: f_SettingsArrived)

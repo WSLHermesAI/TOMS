@@ -45,8 +45,11 @@
                 <div class="trow answer" data-class-selected="title.confirm_yes" data-event-click="act('title_confirm', 1)">
                     <div class="accent"></div><div class="label">{{title.yes_label}}</div>
                 </div>
-                <div class="trow answer" data-class-selected="!title.confirm_yes" data-event-click="act('title_confirm', 0)">
+                <div class="trow answer" data-class-selected="!title.confirm_yes && !title.confirm_third" data-event-click="act('title_confirm', 0)">
                     <div class="accent"></div><div class="label">{{title.no_label}}</div>
+                </div>
+                <div class="trow answer" data-if="title.third_label != ''" data-class-selected="title.confirm_third" data-event-click="act('title_confirm', 2)">
+                    <div class="accent"></div><div class="label">{{title.third_label}}</div>
                 </div>
             </div>
         </div>

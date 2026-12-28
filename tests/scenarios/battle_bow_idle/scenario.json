@@ -3,6 +3,7 @@
   "include": [
     "../battle_bow/scenario.json"
   ],
+  "battle3d": true,
   "test": {
     "frames": 160,
     "keys": "enter@40,enter@61,enter@81,enter@102"

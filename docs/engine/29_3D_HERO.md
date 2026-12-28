@@ -4,7 +4,8 @@
 
 **Status (2026-12-24):** in the game on Windows, and in the web version (§8). The hero (sword, bow, staff) and the Thicketoad fight as 3D figures and look at
 each other; the hero also walks the floors in 3D. Since 2026-12-24 the bosses are 3D too, on Windows (§10).
-Every other monster is still 2D and can stand in the same fight.
+Since 2026-12-25 every monster is 3D ([31](31_LOW_POLY_MONSTERS.md)), and since 2026-12-28 there is no 2D battle any more: its code, clips, pictures
+and tools are deleted.
 
 ![The 3D hero and the Thicketoad in the game](models_3d/battle_3d_fighters.jpg)
 
@@ -18,10 +19,12 @@ Every other monster is still 2D and can stand in the same fight.
 
 ## 1. Look at it
 
-- **In the game:** play as usual. *System > Debug: gameplay > 3D hero and monsters* switches back to the 2D pictures.
-  `toms_game.exe --actors-3d=off` does the same for one run.
+- **In the game:** play as usual. There is nothing to switch: the 2D pictures and `--actors-3d` are gone (2026-12-28).
 - **In the editor:** double-click `Editor\ActorEditor.cmd` (§4.3).
-- Auto-play and replays use the 2D fighters, so a run goes the same way every time.
+- **Every weapon has a 3D look:** the war hammer got its own model (`tools/model3d/make_war_hammer.py`, `weapon_war_hammer.glb`), and a hero without a
+  weapon fights with his fists (`actors3d.json` `hero_unarmed`). Both use clips that were there already.
+- **Automatic tests** draw the 3D battle only when they ask for it (`"battle3d": true` in a scenario); without it a fight has no figures, only its rules
+  and its screen. A watched replay draws it; the fast hidden runs (`--sim`) do not, except with `--sim-draw`. A replay recorded before 2026-12-28 no longer matches.
 
 ## 2. The files
 
@@ -106,18 +109,20 @@ monster's skin at the moment of the blow. The flight, its arc and its effects ar
 
 ### 4.3 The editor
 
-`Editor\ActorEditor.cmd`, or the `actor_editor` item in Visual Studio (F5).
+`Editor\ActorEditor.cmd`, or the `actor_editor` item in Visual Studio (F5). A Qt window since 2026-12-28, in English and 中文: the
+button at the top right changes the language, also for the other editors.
 
 ![The actor editor: the bow's attack, the arrow in the air](models_3d/actor_editor.jpg)
 
-1. **Pick a fighter** at the top left, and a target: a practice post or the Thicketoad.
+1. **Pick a fighter** at the top left, and a target: a practice post or any monster. Type a part of a name to find it.
 2. **Pick a clip.** It plays again and again on the battle's own stage, with the weapon, the arrow, the effects and the sounds.
 3. **Change its times:** drag a mark on the time line. The red one is the blow.
 4. **Change what is bound,** on the right: add an effect or a sound, choose its place, move, turn and resize it. The weapon's
-   grip and the arrow are below.
-5. **Look closer:** drag to turn the camera, use the wheel, or press *Battle*, *Side*, *Front* or *Back*. *speed* goes down to
-   0.05. *show the places* marks every point something can be bound to.
-6. **Save** (Ctrl+S) writes `actors3d.json`. Ctrl+Z and Ctrl+Y undo and redo. The game reads the file when it starts.
+   grip and the arrow are below. A number is typed, or changed by dragging its name left and right.
+5. **Look closer:** drag to turn the camera, use the wheel, or press *In battle*, *Side*, *Front* or *Back*. *Speed* goes down to
+   0.05. *Show the places* marks every point something can be bound to.
+6. **Save** (Ctrl+S) writes `actors3d.json`. Ctrl+Z and Ctrl+Y undo and redo. Space plays and pauses, left and right go one
+   frame back or on. The game reads the file when it starts.
 
 It plays with the game's own code, so what it shows is what the game shows.
 
@@ -125,6 +130,11 @@ It plays with the game's own code, so what it shows is what the game shows.
 ```
 Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --pictures=<folder>
 ```
+
+**The code** (`tools/actor_editor/`): `cActorEditor` is the scene and the playing and knows no window; `cActorView` shows its picture;
+`cActorLine` is the time line, `cActorForm` the right side, `cActorWindow` the rest. The Chinese words are in
+`tools/studio_common/i18n/zh_TW/actor_editor.json`; `actor_editor --self-test` plays every clip and checks the form, the time line and
+both languages.
 
 ### 4.4 In the battle
 
@@ -146,7 +156,7 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 | `cWalkHero3D` | the hero walking a floor |
 
 The first four are in `src/core/game/systems/actors/`, the last in `systems/floor/`. The battle's part is
-`battle_system_actors.cpp`. A 3D fighter is one more `cFighterView` ([gameplay/18](../gameplay/18_FIGHTER_VIEWS.md)).
+`battle_system_actors.cpp`. (The 2D and 3D interface `cFighterView` went with the 2D battle.)
 
 ## 5. Checked
 
@@ -199,7 +209,7 @@ fight starts is gone, and the models' pictures are smaller.
 - **While playing, 3D costs nothing you can see.** The fps differences on the RTX 4070 are noise.
 - **The start of the first fight:** version 39 paused about 0.26 s longer than 2D on this PC. Now the files are downloaded and read
   during the story talk, one a frame (`cActorCast::f_Ahead`, `f_StepAhead`; the talk announces the fight with `sFightSoon`), and
-  the 2D fighters and the painted backdrop are read only when they are shown (`f_ActorSoon`, `f_LoadPaintedBackdrop`). A floor's
+  the 2D fighters and the painted backdrop were read only when shown (both gone since 2026-12-28). A floor's
   monsters are read ahead the same way.
 - **One older pause stays:** about 0.2 s as the story talk begins, the same in version 38.
 - **Not measured: a real phone.** A slowed-down PC processor says nothing about a phone's graphics chip.

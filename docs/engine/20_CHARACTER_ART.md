@@ -1,5 +1,9 @@
 # 20 — Character art for the battle: painted key poses (B), and 3D (C) as the fallback
 
+> **History.** **The 2D battle was removed on 2026-12-28** (the owner: "no more 2D battle file and resources"): every fight is in 3D ([29](29_3D_HERO.md)). The painted heroes, their sets and the
+> scripts that made them (`make_hero_anim`, `make_hero_rig2d`, `make_hero_set`, `make_hero_poses`, `make_weapon_art`) are gone; git has them.
+> The `brawler` files stay: they are the animation editor's example, not the game's.
+
 中文：[zh_TW/20_CHARACTER_ART.md](zh_TW/20_CHARACTER_ART.md).
 
 **A new 3D try on 2026-12-23,** with better tools: [29_3D_HERO.md](29_3D_HERO.md).

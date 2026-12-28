@@ -5,7 +5,7 @@
 //   * the fight's state (sCombatState, battle_state.h): its monsters, the hero's side, the plays, the moments, the result;
 //   * its systems: the timing rules (cCombatSystem), a monster attack's beat (cAttackMoment), the special moves
 //     (special_moves.json), the cells (battle.json "cells"), the touch plays' settings (battle.json "plays");
-//   * its art: the battle's particle file and the floor's backdrop clip, held while it is loaded. It is a Keep node:
+//   * its art: the battle's particle file, held while it is loaded. It is a Keep node:
 //     fights come often, so its art stays between them and goes only when the game asks (f_Unload).
 //
 // Step 1 (2026-12-07): the state, systems and art live here; the fight's functions are still cGame's (game_combat*.cpp),
@@ -19,7 +19,7 @@
 #include "special_moves.h"    // toms::sSpecialMoveTable
 #include "battle_cells.h"     // toms::sCellRules
 #include "touch_play.h"       // toms::sTouchPlaySettings
-#include "resource_types.h"   // toms::res::cParticleRes, cAnimRes
+#include "resource_types.h"   // toms::res::cParticleRes
 
 #include <memory>
 
@@ -45,9 +45,6 @@ public:
     bool f_LoadFx(res::cResourceManager& l_oRm, const char* l_pszKey);
     void f_RetryFx() { if (!m_spFx) m_bFxTried = false; }
     const std::shared_ptr<res::cParticleRes>& f_Fx() const { return m_spFx; }
-    // The floor's backdrop clip (battle.json "backdrops"), held while the node is loaded
-    void f_SetBackdrop(std::shared_ptr<res::cAnimRes> l_spA) { m_spBackdrop = std::move(l_spA); }
-    const std::shared_ptr<res::cAnimRes>& f_Backdrop() const { return m_spBackdrop; }
 
 protected:
     void f_OnUnload() override;   // its art let go (the game frees what nobody else holds)
@@ -61,7 +58,6 @@ private:
     sTouchPlaySettings m_oTouchSettings;
     std::shared_ptr<res::cParticleRes> m_spFx;
     bool m_bFxTried = false;
-    std::shared_ptr<res::cAnimRes> m_spBackdrop;
 };
 
 }  // namespace toms

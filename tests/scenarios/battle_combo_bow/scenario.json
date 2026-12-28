@@ -1,5 +1,6 @@
 {
   "_comment": "The bow's combo goes on from arrow to arrow (docs/gameplay/17 Â§19): the target is made huge so both shots hit; the second plays attack_2.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

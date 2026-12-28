@@ -2008,8 +2008,8 @@
       "en": "View size: x{x}"
     },
     "settings.graphics_section": {
-      "zh_TW": "畫面",
-      "en": "Graphics"
+      "zh_TW": "畫面細部設定",
+      "en": "Graphics details"
     },
     "settings.gfx_res3d": {
       "zh_TW": "3D 解析度：{x}",
@@ -2684,44 +2684,60 @@
       "es": "Batalla 3D: completa"
     },
     "settings.battle3d_light": {
-      "zh_TW": "3D 戰鬥：輕量（無陰影與點光源，較快）",
-      "en": "3D battle: light (no shadows or point lights, faster)",
-      "zh_CN": "3D 战斗：轻量（无阴影与点光源，较快）",
-      "ja": "3D バトル：軽量（影と点光源なし、高速）",
-      "ko": "3D 전투: 가볍게 (그림자·점광원 없음, 더 빠름)",
-      "es": "Batalla 3D: ligera (sin sombras ni luces puntuales, más rápida)"
+      "zh_TW": "3D 戰鬥：輕量（較快）",
+      "en": "3D battle: light (faster)",
+      "zh_CN": "3D 战斗：轻量（较快）",
+      "ja": "3D バトル：軽量（高速）",
+      "ko": "3D 전투: 가볍게 (더 빠름)",
+      "es": "Batalla 3D: ligera (más rápida)"
     },
-    "settings.battle3d_off": {
-      "zh_TW": "3D 戰鬥：關閉（2D 背景）",
-      "en": "3D battle: off (2D backdrop)",
-      "zh_CN": "3D 战斗：关闭（2D 背景）",
-      "ja": "3D バトル：オフ（2D 背景）",
-      "ko": "3D 전투: 끔 (2D 배경)",
-      "es": "Batalla 3D: desactivada (fondo 2D)"
+    "settings.level_section": {
+      "zh_TW": "畫面品質",
+      "en": "Graphics quality",
+      "zh_CN": "画面品质",
+      "ja": "画質",
+      "ko": "그래픽 품질",
+      "es": "Calidad gráfica"
     },
-    "settings.download_section": {
-      "zh_TW": "下載畫質",
-      "en": "Download quality",
-      "zh_CN": "下载画质",
-      "ja": "ダウンロード画質",
-      "ko": "다운로드 화질",
-      "es": "Calidad de descarga"
+    "settings.level_custom": {
+      "zh_TW": "畫面品質（目前：自訂）",
+      "en": "Graphics quality (now: custom)",
+      "zh_CN": "画面品质（目前：自定义）",
+      "ja": "画質（現在：カスタム）",
+      "ko": "그래픽 품질 (현재: 사용자 지정)",
+      "es": "Calidad gráfica (ahora: personalizada)"
     },
-    "settings.download_high": {
-      "zh_TW": "高畫質",
-      "en": "High quality",
-      "zh_CN": "高画质",
-      "ja": "高画質",
-      "ko": "고화질",
-      "es": "Alta calidad"
+    "settings.level_high": {
+      "zh_TW": "高",
+      "en": "High",
+      "zh_CN": "高",
+      "ja": "高",
+      "ko": "높음",
+      "es": "Alta"
     },
-    "settings.download_small": {
-      "zh_TW": "小檔案",
-      "en": "Small files",
-      "zh_CN": "小文件",
-      "ja": "小さいサイズ",
-      "ko": "작은 용량",
-      "es": "Archivos pequeños"
+    "settings.level_medium": {
+      "zh_TW": "中",
+      "en": "Medium",
+      "zh_CN": "中",
+      "ja": "中",
+      "ko": "보통",
+      "es": "Media"
+    },
+    "settings.level_low": {
+      "zh_TW": "低",
+      "en": "Low",
+      "zh_CN": "低",
+      "ja": "低",
+      "ko": "낮음",
+      "es": "Baja"
+    },
+    "settings.level_auto": {
+      "zh_TW": "自動（依裝置）",
+      "en": "Auto (for this device)",
+      "zh_CN": "自动（依设备）",
+      "ja": "自動（端末に合わせる）",
+      "ko": "자동 (기기에 맞춤)",
+      "es": "Automática (según el dispositivo)"
     },
     "settings.download_size": {
       "zh_TW": "{name}（{size}）",
@@ -2740,12 +2756,12 @@
       "es": "{name} ({size}, {done} ya descargados)"
     },
     "settings.download_confirm": {
-      "zh_TW": "下載畫質改為「{name}」？",
-      "en": "Change the download to \"{name}\"?",
-      "zh_CN": "下载画质改为“{name}”？",
-      "ja": "ダウンロードを「{name}」に変更しますか？",
-      "ko": "다운로드를 \"{name}\"(으)로 바꿀까요?",
-      "es": "¿Cambiar la descarga a «{name}»?"
+      "zh_TW": "畫面品質改為「{name}」？",
+      "en": "Change the graphics quality to \"{name}\"?",
+      "zh_CN": "画面品质改为“{name}”？",
+      "ja": "画質を「{name}」に変更しますか？",
+      "ko": "그래픽 품질을 \"{name}\"(으)로 바꿀까요?",
+      "es": "¿Cambiar la calidad gráfica a «{name}»?"
     },
     "settings.download_relaunch": {
       "zh_TW": "遊戲會儲存並重新啟動。已經下載過的檔案會直接使用，只下載缺少的。",
@@ -2756,16 +2772,16 @@
       "es": "El juego guarda y se reinicia. Los archivos ya descargados se vuelven a usar; solo se descargan los que faltan."
     },
     "settings.download_first": {
-      "zh_TW": "要下載哪一種畫質？",
-      "en": "Which download would you like?",
+      "zh_TW": "要用哪一種畫面品質？",
+      "en": "Which graphics quality would you like?",
       "zh_CN": "要下载哪一种画质？",
       "ja": "どちらの画質でダウンロードしますか？",
       "ko": "어떤 화질로 다운로드할까요?",
       "es": "¿Qué descarga prefieres?"
     },
     "settings.download_first_body": {
-      "zh_TW": "遊戲會邊玩邊下載，不會一次全部下載。之後可以在「設定」更改。",
-      "en": "The game downloads as you play, not all at once. You can change this later in Settings.",
+      "zh_TW": "品質越高，下載越多，也需要越快的裝置。遊戲會邊玩邊下載，之後可以在「設定」更改。",
+      "en": "Higher needs a larger download and a faster device. The game downloads as you play; you can change this later in Settings.",
       "zh_CN": "游戏会边玩边下载，不会一次全部下载。之后可以在“设置”更改。",
       "ja": "一度にすべてではなく、遊びながらダウンロードします。あとで「設定」で変更できます。",
       "ko": "한 번에 모두가 아니라 플레이하면서 내려받습니다. 나중에 설정에서 바꿀 수 있습니다.",
@@ -7619,28 +7635,28 @@
       "es": "Zona de golpe"
     },
     "stat.effect.cooldownMs": {
-      "zh_TW": "長條等待（毫秒）",
-      "en": "Bar wait (ms)",
-      "zh_CN": "长条等待（毫秒）",
-      "ja": "バーの待ち時間（ms）",
-      "ko": "바 대기 시간(ms)",
-      "es": "Espera de barra (ms)"
+      "zh_TW": "毫秒 出手後的等待",
+      "en": "ms wait after acting",
+      "zh_CN": "毫秒 出手后的等待",
+      "ja": "ミリ秒 行動後の待ち時間",
+      "ko": "ms 행동 뒤 대기 시간",
+      "es": "ms de espera tras actuar"
     },
     "stat.effect.skillPower": {
-      "zh_TW": "功法效果 %",
-      "en": "Skill power %",
-      "zh_CN": "功法效果 %",
-      "ja": "功法の効果 %",
-      "ko": "무공 효과 %",
-      "es": "Poder de técnicas %"
+      "zh_TW": "功法效果",
+      "en": "Skill power",
+      "zh_CN": "功法效果",
+      "ja": "功法の効果",
+      "ko": "무공 효과",
+      "es": "Poder de técnicas"
     },
     "stat.effect.goldGain": {
-      "zh_TW": "戰鬥金幣 %",
-      "en": "Battle gold %",
-      "zh_CN": "战斗金币 %",
-      "ja": "戦闘のゴールド %",
-      "ko": "전투 골드 %",
-      "es": "Oro de combate %"
+      "zh_TW": "戰鬥金幣",
+      "en": "Battle gold",
+      "zh_CN": "战斗金币",
+      "ja": "戦闘のゴールド",
+      "ko": "전투 골드",
+      "es": "Oro de combate"
     },
     "status.attr_per": {
       "zh_TW": "每點：{x}",
@@ -9019,6 +9035,214 @@
       "zh_TW": "沒有可以賣的東西",
       "en": "Nothing to sell"
     },
+    "stat.effect.critChance": {
+      "zh_TW": "會心一擊機率",
+      "en": "critical hit chance",
+      "zh_CN": "会心一击几率",
+      "ja": "会心の一撃の確率",
+      "ko": "치명타 확률",
+      "es": "prob. de golpe crítico"
+    },
+    "attr_guide.rank_main": {
+      "zh_TW": "很重要",
+      "en": "Matters most",
+      "zh_CN": "很重要",
+      "ja": "とても重要",
+      "ko": "매우 중요",
+      "es": "Muy importante"
+    },
+    "attr_guide.rank_helps": {
+      "zh_TW": "有幫助",
+      "en": "Helps",
+      "zh_CN": "有帮助",
+      "ja": "役に立つ",
+      "ko": "도움이 됨",
+      "es": "Ayuda"
+    },
+    "attr_guide.rank_little": {
+      "zh_TW": "影響小",
+      "en": "Little effect",
+      "zh_CN": "影响小",
+      "ja": "影響は小さい",
+      "ko": "영향 적음",
+      "es": "Poco efecto"
+    },
+    "attr_guide.with": {
+      "zh_TW": "對手上的「{name}」{rank}：{x}",
+      "en": "For the {name} in your hand: {rank}. {x}",
+      "zh_CN": "对手上的「{name}」{rank}：{x}",
+      "ja": "手にした「{name}」には{rank}：{x}",
+      "ko": "손에 든 「{name}」에는 {rank}: {x}",
+      "es": "Para tu {name}: {rank}. {x}"
+    },
+    "attr_guide.str_none": {
+      "zh_TW": "這把武器的傷害不靠它，全靠智力。",
+      "en": "This weapon gets no damage from it, only from Intelligence.",
+      "zh_CN": "这把武器的伤害不靠它，全靠智力。",
+      "ja": "この武器のダメージには効かず、知力だけで決まる。",
+      "ko": "이 무기의 피해에는 영향이 없고 지력으로만 정해진다.",
+      "es": "No da daño a esta arma; todo sale de la Inteligencia."
+    },
+    "attr_guide.int_staff": {
+      "zh_TW": "這把武器的傷害全靠它，也加強法術和功法。",
+      "en": "All the damage this weapon gains comes from it; spells and arts get stronger too.",
+      "zh_CN": "这把武器的伤害全靠它，也加强法术和功法。",
+      "ja": "この武器のダメージはすべてこれで上がり、魔法と功法も強くなる。",
+      "ko": "이 무기의 피해는 모두 이것으로 오르고, 마법과 공법도 강해진다.",
+      "es": "Todo el daño que gana esta arma sale de aquí; también mejora hechizos y artes."
+    },
+    "attr_guide.str_half": {
+      "zh_TW": "一半的傷害靠它，另一半靠敏捷。",
+      "en": "Half of its damage; the other half is Agility.",
+      "zh_CN": "一半的伤害靠它，另一半靠敏捷。",
+      "ja": "ダメージの半分はこれ、残り半分は素早さ。",
+      "ko": "피해의 절반은 이것, 나머지 절반은 민첩.",
+      "es": "La mitad del daño; la otra mitad es Agilidad."
+    },
+    "attr_guide.agi_daggers": {
+      "zh_TW": "一半的傷害靠它；攻擊完也更快能再出手。",
+      "en": "Half of its damage; the next attack comes sooner too.",
+      "zh_CN": "一半的伤害靠它；攻击完也更快能再出手。",
+      "ja": "ダメージの半分はこれ。次の攻撃も早くなる。",
+      "ko": "피해의 절반을 정하며 다음 공격도 빨라진다.",
+      "es": "La mitad del daño; el siguiente ataque también llega antes."
+    },
+    "attr_guide.damage_from": {
+      "zh_TW": "傷害靠",
+      "en": "Damage from",
+      "zh_CN": "伤害靠",
+      "ja": "ダメージの元",
+      "ko": "피해 기준",
+      "es": "Daño según"
+    },
+    "attr_guide.damage_half": {
+      "zh_TW": "{x}（各半）",
+      "en": "{x} (half each)",
+      "zh_CN": "{x}（各半）",
+      "ja": "{x}（半分ずつ）",
+      "ko": "{x} (절반씩)",
+      "es": "{x} (mitad cada uno)"
+    },
+    "attr_guide.damage_and": {
+      "zh_TW": "、",
+      "en": ", ",
+      "zh_CN": "、",
+      "ja": "、",
+      "ko": ", ",
+      "es": ", "
+    },
+    "attr_guide.title": {
+      "zh_TW": "加哪些能力最有用",
+      "en": "Which attributes help it",
+      "zh_CN": "加哪些能力最有用",
+      "ja": "どの能力が役立つか",
+      "ko": "어떤 능력이 도움이 되나",
+      "es": "Qué atributos le ayudan"
+    },
+    "attr_guide.str_all": {
+      "zh_TW": "攻擊的傷害主要靠它。",
+      "en": "Most of the damage of its attacks comes from it.",
+      "zh_CN": "攻击的伤害主要靠它。",
+      "ja": "攻撃のダメージは主にこれで決まる。",
+      "ko": "공격 피해는 주로 이것으로 정해진다.",
+      "es": "Casi todo el daño de sus ataques sale de aquí."
+    },
+    "attr_guide.str_bow": {
+      "zh_TW": "一半的傷害靠它，另一半靠靈巧；每點還能多拉住弓 {n} 毫秒。",
+      "en": "Half of its damage, Dexterity the other half; each point also holds the draw {n} ms longer.",
+      "zh_CN": "一半的伤害靠它，另一半靠灵巧；每点还能多拉住弓 {n} 毫秒。",
+      "ja": "ダメージの半分はこれ、残り半分は器用さ。1ポイントごとに弓を {n} ミリ秒長く引ける。",
+      "ko": "피해의 절반은 이것, 나머지는 손재주. 1포인트마다 활을 {n}ms 더 당길 수 있다.",
+      "es": "La mitad del daño, la otra es Destreza; cada punto mantiene el arco tenso {n} ms más."
+    },
+    "attr_guide.str_long_bow": {
+      "zh_TW": "一半的傷害靠它，另一半靠靈巧；箭的威力還有加成，每點多拉住弓 {n} 毫秒。",
+      "en": "Half of its damage, Dexterity the other half; the arrows get a bonus on top, and each point holds the draw {n} ms longer.",
+      "zh_CN": "一半的伤害靠它，另一半靠灵巧；箭的威力还有加成，每点多拉住弓 {n} 毫秒。",
+      "ja": "ダメージの半分はこれ、残り半分は器用さ。矢の威力も上乗せされ、1ポイントごとに {n} ミリ秒長く引ける。",
+      "ko": "피해의 절반은 이것, 나머지는 손재주. 화살 위력도 더해지고 1포인트마다 {n}ms 더 당길 수 있다.",
+      "es": "La mitad del daño, la otra es Destreza; las flechas tienen un extra y cada punto mantiene el arco tenso {n} ms más."
+    },
+    "attr_guide.dex_track": {
+      "zh_TW": "更常打出會心一擊；光點的時間不會變寬。",
+      "en": "More critical hits; the timing of the points gets no wider.",
+      "zh_CN": "更常打出会心一击；光点的时间不会变宽。",
+      "ja": "会心の一撃が増える。光点のタイミングは広がらない。",
+      "ko": "치명타가 늘어난다. 빛점의 타이밍은 넓어지지 않는다.",
+      "es": "Más golpes críticos; el tiempo de los puntos no se amplía."
+    },
+    "attr_guide.dex_swipe": {
+      "zh_TW": "劃的方向可以更不準，每點多 {n} 毫秒可以劃；也更常會心一擊。",
+      "en": "Swipes may be less exact, with {n} ms more for each point; more critical hits too.",
+      "zh_CN": "划的方向可以更不准，每点多 {n} 毫秒可以划；也更常会心一击。",
+      "ja": "なぞる向きが多少ずれてもよく、1ポイントごとに {n} ミリ秒余裕が増える。会心の一撃も増える。",
+      "ko": "긋는 방향이 덜 정확해도 되고 1포인트마다 {n}ms 여유가 생긴다. 치명타도 늘어난다.",
+      "es": "Los trazos pueden ser menos exactos, con {n} ms más por punto; también más críticos."
+    },
+    "attr_guide.dex_chain": {
+      "zh_TW": "圖形畫歪一點也算，每點多 {n} 毫秒可以畫；也更常會心一擊。",
+      "en": "Shapes may be drawn less exactly, with {n} ms more for each point; more critical hits too.",
+      "zh_CN": "图形画歪一点也算，每点多 {n} 毫秒可以画；也更常会心一击。",
+      "ja": "図形が少し歪んでもよく、1ポイントごとに {n} ミリ秒余裕が増える。会心の一撃も増える。",
+      "ko": "도형이 조금 비뚤어도 되고 1포인트마다 {n}ms 여유가 생긴다. 치명타도 늘어난다.",
+      "es": "Las figuras pueden ser menos exactas, con {n} ms más por punto; también más críticos."
+    },
+    "attr_guide.dex_sequence": {
+      "zh_TW": "每點多 {n} 毫秒可以點中圓圈；也更常會心一擊。",
+      "en": "{n} ms more to tap each circle for each point; more critical hits too.",
+      "zh_CN": "每点多 {n} 毫秒可以点中圆圈；也更常会心一击。",
+      "ja": "1ポイントごとに円をタップする時間が {n} ミリ秒増える。会心の一撃も増える。",
+      "ko": "1포인트마다 원을 누를 시간이 {n}ms 늘어난다. 치명타도 늘어난다.",
+      "es": "{n} ms más por punto para tocar cada círculo; también más críticos."
+    },
+    "attr_guide.dex_bow": {
+      "zh_TW": "一半的傷害靠它；準星也更穩，更常會心一擊。",
+      "en": "Half of its damage; the aim shakes less, with more critical hits.",
+      "zh_CN": "一半的伤害靠它；准星也更稳，更常会心一击。",
+      "ja": "ダメージの半分はこれ。狙いもぶれにくく、会心の一撃も増える。",
+      "ko": "피해의 절반을 정하며 조준이 덜 흔들리고 치명타도 늘어난다.",
+      "es": "La mitad del daño; la mira tiembla menos y hay más críticos."
+    },
+    "attr_guide.dex_long_bow": {
+      "zh_TW": "一半的傷害靠它；準星更穩、靶圈更大，更常會心一擊。",
+      "en": "Half of its damage; the aim shakes less, the rings are bigger, with more critical hits.",
+      "zh_CN": "一半的伤害靠它；准星更稳、靶圈更大，更常会心一击。",
+      "ja": "ダメージの半分はこれ。狙いがぶれにくく的の輪も大きくなり、会心の一撃も増える。",
+      "ko": "피해의 절반을 정하며 조준이 덜 흔들리고 과녁이 커지며 치명타도 늘어난다.",
+      "es": "La mitad del daño; la mira tiembla menos, los anillos son mayores y hay más críticos."
+    },
+    "attr_guide.agi_all": {
+      "zh_TW": "攻擊完更快能再出手，拿什麼武器都一樣。",
+      "en": "The next attack comes sooner, with any weapon.",
+      "zh_CN": "攻击完更快能再出手，拿什么武器都一样。",
+      "ja": "次の攻撃が早くなる。どの武器でも同じ。",
+      "ko": "다음 공격이 빨라진다. 어떤 무기든 같다.",
+      "es": "El siguiente ataque llega antes, con cualquier arma."
+    },
+    "attr_guide.vit_all": {
+      "zh_TW": "更耐打，拿什麼武器都一樣。",
+      "en": "You can take more hits, with any weapon.",
+      "zh_CN": "更耐打，拿什么武器都一样。",
+      "ja": "打たれ強くなる。どの武器でも同じ。",
+      "ko": "더 오래 버틴다. 어떤 무기든 같다.",
+      "es": "Aguantas más golpes, con cualquier arma."
+    },
+    "attr_guide.int_all": {
+      "zh_TW": "只加強法術和功法，這把武器的攻擊不會變強。",
+      "en": "Only spells and arts get stronger, not the attacks of this weapon.",
+      "zh_CN": "只加强法术和功法，这把武器的攻击不会变强。",
+      "ja": "強くなるのは魔法と功法だけで、この武器の攻撃は強くならない。",
+      "ko": "마법과 공법만 강해지고 이 무기의 공격은 강해지지 않는다.",
+      "es": "Solo mejora hechizos y artes, no los ataques de esta arma."
+    },
+    "attr_guide.luk_all": {
+      "zh_TW": "不影響戰鬥，只讓打贏後的金幣變多。",
+      "en": "No effect in the fight; only more gold after a win.",
+      "zh_CN": "不影响战斗，只让打赢后的金币变多。",
+      "ja": "戦闘には影響せず、勝った後のゴールドが増えるだけ。",
+      "ko": "전투에는 영향이 없고 승리 후 골드만 늘어난다.",
+      "es": "No influye en el combate; solo da más oro al ganar."
+    },
     "weaponinfo.hint": {
       "zh_TW": "Q / E 切換分頁 · F 武器詳情 · Esc 關閉",
       "en": "Q / E: switch tabs · F: weapon info · Esc: close",
@@ -9928,12 +10152,12 @@
       "es": "MP máx."
     },
     "stat.effect.magicPower": {
-      "zh_TW": "魔法威力 %",
-      "en": "Spell power %",
-      "zh_CN": "魔法威力 %",
-      "ja": "魔法威力 %",
-      "ko": "마법 위력 %",
-      "es": "Poder mágico %"
+      "zh_TW": "魔法威力",
+      "en": "Spell power",
+      "zh_CN": "魔法威力",
+      "ja": "魔法威力",
+      "ko": "마법 위력",
+      "es": "Poder mágico"
     },
     "store.build_need_title": {
       "zh_TW": "缺少材料",

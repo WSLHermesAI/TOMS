@@ -33,7 +33,8 @@ void f_TestBook(const nlohmann::json& l_jFile, cActorBook& l_oBook) {
     for (const auto& [l_strWeapon, l_jW] : l_jFile["hero"].items())   // name-ok: the file's own words
         for (bool l_bWalk : {false, true}) CHECK(l_oBook.f_Find(l_oBook.f_Hero(l_strWeapon, l_bWalk)), "the hero's actor with " + l_strWeapon);
     for (const auto& [l_strId, l_jM] : l_jFile["monsters"].items()) CHECK(l_oBook.f_Find(l_oBook.f_Monster(l_strId)), "the actor of " + l_strId);   // name-ok
-    CHECK(l_oBook.f_Hero("no such weapon", false).empty() && l_oBook.f_Monster("nobody").empty(), "one without an actor is 2D");   // name-ok
+    CHECK(l_oBook.f_Hero("no such weapon", false).empty() && l_oBook.f_Monster("nobody").empty(), "one without an actor: none");   // name-ok
+    CHECK(!l_oBook.f_Hero("", false).empty() && l_oBook.f_Hero("", false) == l_oBook.f_Hero("unarmed", false), "bare hands have a figure");   // name-ok
 
     // saved and read again: the same; a change is written into its own actor only, what it takes from its base is not
     CHECK(nlohmann::json::parse(l_oBook.f_Text()) == l_jFile, "the text to save is the same data");

@@ -8,6 +8,7 @@
 #include "floor_rules.h"
 #include "game_art.h"
 #include "game_ui_system.h"
+#include "graphics_level.h"
 #include "hero_progress.h"
 #include "overlays.h"
 #include "previews.h"
@@ -37,7 +38,7 @@ std::unique_ptr<toms::cFloorRules> sGameParts::f_MakeFloorRules() {
 }
 
 std::unique_ptr<toms::cBattleSystem> sGameParts::f_MakeBattleSys() {
-    return std::make_unique<toms::cBattleSystem>(toms::cBattleSystem::sData{m_oCs, m_oTuning, m_oCellRules, m_oBView, m_oAttackMoment, m_oMoveRng, m_oPlayRng, m_oScenario, m_oPl, m_oData, m_oBattleTimers, m_oLocale, m_oSettings, m_oArena, m_oProgress, m_oGear, m_setTutorialSeen, m_bBattleLogToStderr, m_oAudio, m_oCombat, m_oMenuState, m_oMeta, m_oSt, m_oFloorRules, m_vNotifications, m_mapEntityStatus, m_oWeaponLevels, m_oTower, m_oItems, m_strCurStage, m_oGauntlet, m_oBus, m_oRun, m_mapMissionTrackers, m_oTravel, m_oGate, m_pRen, m_spBattleFxFile, m_oSpecialMoves, m_upRes, m_oBattle, m_oTimers, m_oShakeRng, m_oArt, m_oCast, m_oTitle, m_spBackdrop, m_oSprites, m_oTouchSettings, m_vDebugSymbolPoints, m_vDebugSymbolTimesMs, m_iFxGpuThresholdOverride});
+    return std::make_unique<toms::cBattleSystem>(toms::cBattleSystem::sData{m_oCs, m_oTuning, m_oCellRules, m_oBView, m_oAttackMoment, m_oMoveRng, m_oPlayRng, m_oScenario, m_oPl, m_oData, m_oBattleTimers, m_oLocale, m_oSettings, m_oArena, m_oProgress, m_oGear, m_setTutorialSeen, m_bBattleLogToStderr, m_oAudio, m_oCombat, m_oMenuState, m_oMeta, m_oSt, m_oFloorRules, m_vNotifications, m_mapEntityStatus, m_oWeaponLevels, m_oTower, m_oItems, m_strCurStage, m_oGauntlet, m_oBus, m_oRun, m_mapMissionTrackers, m_oTravel, m_oGate, m_pRen, m_spBattleFxFile, m_oSpecialMoves, m_upRes, m_oBattle, m_oTimers, m_oShakeRng, m_oArt, m_oCast, m_oTitle, m_oSprites, m_oTouchSettings, m_vDebugSymbolPoints, m_vDebugSymbolTimesMs, m_iFxGpuThresholdOverride});
 }
 
 std::unique_ptr<toms::cWalkView3D> sGameParts::f_MakeWalkView() {
@@ -60,8 +61,12 @@ std::unique_ptr<toms::cFileGate> sGameParts::f_MakeFileGate() {
     return std::make_unique<toms::cFileGate>(toms::cFileGate::sData{m_oData, m_oTitle, m_pDownloads, m_oSettings, m_pRen, m_bPhone, m_oMenuState, m_oGate, m_oOverlays, m_oArt, m_oGear, m_oSt, m_upRes, m_oBattle, m_oCast, m_oBView, m_oTravel, m_oLocale, m_oAudio, m_oBus});
 }
 
+std::unique_ptr<toms::cGraphicsLevel> sGameParts::f_MakeGraphicsLevel() {
+    return std::make_unique<toms::cGraphicsLevel>(toms::cGraphicsLevel::sData{m_oSettings, m_oTitle, m_oFileGate, m_oLocale, m_bPhone});
+}
+
 std::unique_ptr<toms::cGameUi> sGameParts::f_MakeUi() {
-    return std::make_unique<toms::cGameUi>(toms::cGameUi::sData{m_oShop, m_oItems, m_oPl, m_oStory, m_oGear, m_oWeaponLevels, m_oProgress, m_oMenuState, m_mapEntityStatus, m_mapFogSeen, m_mapWalked, m_mapWalkedWidth, m_mapFogSeenWidth, m_oWalk, m_oRun, m_mapMissionTrackers, m_oMeta, m_vNotifications, m_oCs, m_oDlg, m_oTravel, m_oSave, m_oTitle, m_oFloors, m_oTower, m_oData, m_oAudio, m_oStats, m_oOverlays, m_oMover, m_oFileGate, m_strCurStage, m_oBus, m_oLocale, m_oSt, m_oFloorRules, m_oArt, m_oBattleSys, m_oTuning, m_iTotalStages, m_oGameplayDebug, m_oSettings, m_oWalkView, m_oSprites, m_bSkipStartStory, m_oMain, m_bShowVersion, m_strVersionLabel, m_strActiveEndingId, m_iHideMask, m_pRen, m_oBView, m_oCellRules, m_oArena, m_oMiniGame, m_oMiniGames, m_fUiScale, m_oDungeon, m_oTown, m_oControlsScreen});
+    return std::make_unique<toms::cGameUi>(toms::cGameUi::sData{m_oShop, m_oItems, m_oPl, m_oStory, m_oGear, m_oWeaponLevels, m_oProgress, m_oMenuState, m_mapEntityStatus, m_mapFogSeen, m_mapWalked, m_mapWalkedWidth, m_mapFogSeenWidth, m_oWalk, m_oRun, m_mapMissionTrackers, m_oMeta, m_vNotifications, m_oCs, m_oDlg, m_oTravel, m_oSave, m_oTitle, m_oFloors, m_oTower, m_oData, m_oAudio, m_oStats, m_oOverlays, m_oMover, m_oFileGate, m_oGraphicsLevel, m_strCurStage, m_oBus, m_oLocale, m_oSt, m_oFloorRules, m_oArt, m_oBattleSys, m_oTuning, m_iTotalStages, m_oGameplayDebug, m_oSettings, m_oWalkView, m_oSprites, m_bSkipStartStory, m_oMain, m_bShowVersion, m_strVersionLabel, m_strActiveEndingId, m_iHideMask, m_pRen, m_oBView, m_oCellRules, m_oArena, m_oMiniGame, m_oMiniGames, m_fUiScale, m_oDungeon, m_oTown, m_oControlsScreen});
 }
 
 std::unique_ptr<toms::cPreviews> sGameParts::f_MakePreviewSys() {

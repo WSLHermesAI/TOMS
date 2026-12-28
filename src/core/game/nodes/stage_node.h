@@ -39,7 +39,6 @@ struct sStage3DView {
     std::vector<float> m_vViewScales;
     std::string m_strShadow;                         // the soft disc's model ("" none)
     float m_fSpriteShadow = 0.3f, m_fSpriteGlow = 0.5f, m_fSpriteLean = 20.0f;
-    bool m_bPaintedHero = false;
     float m_fPaintedHeroHeight = 1.6f;
     std::map<std::string, float> m_mapHeights;       // sprites heights by kind
     float m_fHeightOther = 1.0f;

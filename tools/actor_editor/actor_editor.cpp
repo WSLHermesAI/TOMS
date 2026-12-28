@@ -56,6 +56,9 @@ bool cActorEditor::f_Start(const std::string& l_strAssetDir, bool l_bWait, std::
     m_spPost = f_MakeTestPost();
     m_oPostPose.f_Bind(m_spPost.get());
     m_oPostPose.f_UpdateWorld();
+    m_jEnemies = f_ReadJsonFileSafe(l_fnPath(key::g_pszDataEnemies));
+    m_jItems = f_ReadJsonFileSafe(l_fnPath(key::g_pszDataItems));
+    m_jText = f_Part(f_ReadJsonFileSafe(l_fnPath(key::g_pszDataText)), field::g_pszStrings);
     f_ListEveryone();
     f_Pick(0);
     return true;
@@ -79,17 +82,27 @@ void cActorEditor::f_ListEveryone() {
         for (const auto& l_oI : l_jHero.items()) {
             const std::string l_strActor = l_oB.f_Hero(l_oI.key(), l_bWalk);
             if (l_strActor.empty()) continue;
-            m_vWho.push_back({std::string("Hero, ") + l_oI.key() + (l_bWalk ? " (walking)" : " (battle)"), l_strActor, l_oI.key(), false});
+            m_vWho.push_back({l_strActor, l_oI.key(), std::string(), l_bWalk});
             l_setSeen.insert(l_strActor);
         }
     for (const auto& l_oI : l_jMonsters.items()) {
         const std::string l_strActor = l_oB.f_Monster(l_oI.key());
-        m_vWho.push_back({"Monster, " + l_oI.key(), l_strActor, std::string(), true});
-        m_vTargets.push_back(l_strActor);
+        m_vWho.push_back({l_strActor, std::string(), l_oI.key(), false});
+        m_vTargets.push_back(l_oI.key());
         l_setSeen.insert(l_strActor);
     }
     for (const std::string& l_strActor : l_oB.f_Names())
-        if (!l_setSeen.count(l_strActor)) m_vWho.push_back({"Shared: " + l_strActor, l_strActor, std::string(), false});
+        if (!l_setSeen.count(l_strActor)) m_vWho.push_back({l_strActor, std::string(), std::string(), false});
+}
+
+nlohmann::json cActorEditor::f_ShownName(const std::string& l_strId) const {
+    for (const nlohmann::json* l_pIn : {&m_jEnemies, &m_jItems}) {
+        const auto l_itE = l_pIn->find(l_strId);
+        if (l_itE == l_pIn->end() || !l_itE->is_object()) continue;
+        const nlohmann::json l_jName = l_itE->value(field::g_pszName, nlohmann::json());
+        return l_jName.is_string() ? m_jText.value(l_jName.get<std::string>(), nlohmann::json()) : l_jName;   // (a line of text.json)
+    }
+    return nlohmann::json();
 }
 
 void cActorEditor::f_Pick(int l_iWho) {
@@ -98,7 +111,7 @@ void cActorEditor::f_Pick(int l_iWho) {
     if (const sActorDef* l_pD = m_oFile.f_Book().f_Find(m_vWho[(size_t)l_iWho].m_strActor)) m_oDef = *l_pD;
     m_iTargetMade = -1;
     f_Make();
-    const glm::vec3 l_v3Feet = f_Vec3(f_Part(m_jStage, field::g_pszMarks), m_vWho[(size_t)l_iWho].m_bMonster ? field::g_pszMonster : field::g_pszHero, glm::vec3(0.0f));
+    const glm::vec3 l_v3Feet = f_Vec3(f_Part(m_jStage, field::g_pszMarks), m_vWho[(size_t)l_iWho].f_Monster() ? field::g_pszMonster : field::g_pszHero, glm::vec3(0.0f));
     m_v3Focus = l_v3Feet + glm::vec3(0.0f, 0.95f, 0.0f);
     f_Play(m_upActor && m_upActor->f_Has(m_strClip) ? m_strClip : std::string(state::g_pszIdle));
 }
@@ -111,11 +124,10 @@ bool cActorEditor::f_PickByName(const std::string& l_strActor) {
 
 void cActorEditor::f_Make() {
     m_vFx.clear();
-    m_strError.clear();
+    m_vBadFiles.clear();
     m_upActor = cActor3D::f_Make(m_oDef, m_oModels);
     if (!m_upActor) {
-        m_strError = m_oDef.m_strClips.empty() ? "It has no clips of its own: a weapon's hero is based on it." : "A file of it does not load:";
-        for (const std::string& l_strF : m_oDef.f_Files()) if (m_oModels.f_Failed(l_strF)) m_strError += "\n" + l_strF;
+        for (const std::string& l_strF : m_oDef.f_Files()) if (m_oModels.f_Failed(l_strF)) m_vBadFiles.push_back(l_strF);
         return;
     }
     m_upActor->f_SetOnEvent([this](const sActorCue& l_oC) { f_OnCue(l_oC); });
@@ -147,7 +159,7 @@ void cActorEditor::f_ReloadDef() {
 
 void cActorEditor::f_Stand() {
     const nlohmann::json l_jMarks = f_Part(m_jStage, field::g_pszMarks), l_jHigh = f_Part(m_jStage, field::g_pszHeights);
-    const bool l_bMonster = m_iWho >= 0 && m_vWho[(size_t)m_iWho].m_bMonster;
+    const bool l_bMonster = m_iWho >= 0 && m_vWho[(size_t)m_iWho].f_Monster();
     const glm::vec3 l_v3Hero = f_Vec3(l_jMarks, field::g_pszHero, {-1.9f, 0.0f, 2.2f}), l_v3Foe = f_Vec3(l_jMarks, field::g_pszMonster, {0.5f, 0.0f, -1.5f});
     const glm::vec3 l_v3Me = l_bMonster ? l_v3Foe : l_v3Hero, l_v3You = l_bMonster ? l_v3Hero : l_v3Foe;
     const float l_fHero = l_jHigh.value(field::g_pszHero, 1.8f), l_fFoe = l_jHigh.value(field::g_pszBig, 3.0f);
@@ -155,7 +167,7 @@ void cActorEditor::f_Stand() {
     if (m_iTargetMade != m_iTarget) {
         m_iTargetMade = m_iTarget;
         m_upTarget.reset();
-        const sActorDef* l_pD = m_iTarget > 0 && m_iTarget <= (int)m_vTargets.size() ? m_oFile.f_Book().f_Find(m_vTargets[(size_t)m_iTarget - 1]) : nullptr;
+        const sActorDef* l_pD = m_iTarget > 0 && m_iTarget <= (int)m_vTargets.size() ? m_oFile.f_Book().f_Find(m_oFile.f_Book().f_Monster(m_vTargets[(size_t)m_iTarget - 1])) : nullptr;
         if (l_pD) m_upTarget = cActor3D::f_Make(*l_pD, m_oModels);
         if (m_upTarget) m_upTarget->f_Play(state::g_pszIdle, true);
     }
@@ -170,7 +182,7 @@ void cActorEditor::f_Stand() {
 
 glm::vec3 cActorEditor::f_TargetPoint() const {
     const nlohmann::json l_jMarks = f_Part(m_jStage, field::g_pszMarks);
-    const bool l_bMonster = m_iWho >= 0 && m_vWho[(size_t)m_iWho].m_bMonster;
+    const bool l_bMonster = m_iWho >= 0 && m_vWho[(size_t)m_iWho].f_Monster();
     const glm::vec3 l_v3Hero = f_Vec3(l_jMarks, field::g_pszHero, glm::vec3(0.0f)), l_v3Foe = f_Vec3(l_jMarks, field::g_pszMonster, glm::vec3(0.0f));
     const glm::vec3 l_v3You = l_bMonster ? l_v3Hero : l_v3Foe, l_v3Me = l_bMonster ? l_v3Foe : l_v3Hero;
     const glm::vec3 l_v3Out = glm::normalize(glm::vec3(l_v3Me.x - l_v3You.x, 0.0f, l_v3Me.z - l_v3You.z) + glm::vec3(1e-6f, 0.0f, 0.0f));
@@ -336,7 +348,7 @@ void cActorEditor::f_Zoom(float l_fSteps) {
     m_fDistance = std::clamp(m_fDistance * std::pow(0.88f, l_fSteps), 0.4f, 16.0f);
 }
 
-cBattleStage::sCamera cActorEditor::f_Camera(uint32_t l_uW, uint32_t l_uH, const sFree& l_oFree) const {
+cBattleStage::sCamera cActorEditor::f_Camera(uint32_t l_uW, uint32_t l_uH) const {
     const nlohmann::json l_jCam = f_Part(m_jStage, field::g_pszCamera);
     cBattleStage::sCamera l_oC;
     l_oC.m_fFovYDeg = l_jCam.value(field::g_pszFov, 45.0f);
@@ -349,16 +361,10 @@ cBattleStage::sCamera cActorEditor::f_Camera(uint32_t l_uW, uint32_t l_uH, const
         l_oC.m_v3Eye = m_v3Focus + m_fDistance * glm::vec3(std::sin(l_fA) * std::cos(l_fP), std::sin(l_fP), std::cos(l_fA) * std::cos(l_fP));
         l_oC.m_v3Eye.y = std::max(0.05f, l_oC.m_v3Eye.y);
     }
-    if (l_uW && l_uH && l_oFree.m_fW > 1.0f && l_oFree.m_fH > 1.0f) {   // all of the shot in the part the panels leave free: wider, and the camera steps the other way
-        const float l_fW = (float)l_uW, l_fH = (float)l_uH, l_fMade = m_bGameCamera ? l_jCam.value(field::g_pszAspect, 4.0f / 3.0f) : 1.0f;
-        const float l_fTan = std::tan(glm::radians(l_oC.m_fFovYDeg) * 0.5f) * l_fH / l_oFree.m_fH * std::max(1.0f, l_fMade * l_oFree.m_fH / l_oFree.m_fW);
-        l_oC.m_fFovYDeg = std::min(110.0f, glm::degrees(2.0f * std::atan(l_fTan)));
-        const glm::vec3 l_v3To = l_oC.m_v3Look - l_oC.m_v3Eye;
-        const glm::vec3 l_v3Right = glm::normalize(glm::cross(l_v3To, glm::vec3(0.0f, 1.0f, 0.0f)));
-        const float l_fPerPx = 2.0f * std::tan(glm::radians(l_oC.m_fFovYDeg) * 0.5f) * glm::length(l_v3To) / l_fH;
-        const glm::vec3 l_v3By = l_v3Right * ((l_fW * 0.5f - l_oFree.m_fX - l_oFree.m_fW * 0.5f) * l_fPerPx) - glm::vec3(0.0f, (l_fH - l_oFree.m_fH) * 0.5f * l_fPerPx, 0.0f);
-        l_oC.m_v3Eye += l_v3By;
-        l_oC.m_v3Look += l_v3By;
+    if (l_uW && l_uH && m_bGameCamera) {   // all of the shot, also in a picture narrower than it was made for: wider
+        const float l_fShape = (float)l_uW / (float)l_uH, l_fTan = std::tan(glm::radians(l_oC.m_fFovYDeg) * 0.5f);
+        const float l_fWider = std::max(1.0f, l_jCam.value(field::g_pszAspect, 4.0f / 3.0f) / l_fShape);
+        l_oC.m_fFovYDeg = std::min(110.0f, glm::degrees(2.0f * std::atan(l_fTan * l_fWider)));
     }
     const nlohmann::json l_jFires = m_jStage.value(field::g_pszFires, nlohmann::json::array());
     for (const nlohmann::json& l_jF : l_jFires)
@@ -375,7 +381,7 @@ bool cActorEditor::f_ToScreen(const glm::vec3& l_v3P, glm::vec2& l_v2Out) const 
 
 // ---- drawing: as the game's session does (game_session/session_render.cpp) ----
 
-void cActorEditor::f_Draw(float l_fDtSeconds, uint32_t l_uW, uint32_t l_uH, const sFree& l_oFree) {
+void cActorEditor::f_Draw(float l_fDtSeconds, uint32_t l_uW, uint32_t l_uH) {
     m_v2Window = glm::vec2((float)l_uW, (float)l_uH);
     m_oStage.f_Request(m_jStage, m_strStageKey, m_strAssetDir, m_bWait);
     std::string l_strWhy;
@@ -386,7 +392,7 @@ void cActorEditor::f_Draw(float l_fDtSeconds, uint32_t l_uW, uint32_t l_uH, cons
         std::vector<glm::vec4> l_vShadows;
         const nlohmann::json l_jMarks = f_Part(m_jStage, field::g_pszMarks);
         l_vShadows.push_back(glm::vec4(f_Vec3(l_jMarks, field::g_pszMonster, glm::vec3(0.0f)), m_upTarget ? 1.2f : 0.5f));
-        m_mat4ViewProj = m_oStage.f_Draw(l_fDtSeconds, l_uW, l_uH, f_Camera(l_uW, l_uH, l_oFree), l_vShadows);
+        m_mat4ViewProj = m_oStage.f_Draw(l_fDtSeconds, l_uW, l_uH, f_Camera(l_uW, l_uH), l_vShadows);
     }
     m_upRen->f_SetSceneViews(cBattleStage::m_u16FirstView, l_bStage ? m_oStage.f_ViewCount() : 0);
     m_upRen->begin();
@@ -394,7 +400,7 @@ void cActorEditor::f_Draw(float l_fDtSeconds, uint32_t l_uW, uint32_t l_uH, cons
         if (m_upActor) m_upActor->f_Draw(m_upRen.get(), glm::vec4(1.0f));
         if (m_upTarget) m_upTarget->f_Draw(m_upRen.get(), glm::vec4(1.0f));
         else {
-            const bool l_bMonster = m_iWho >= 0 && m_vWho[(size_t)m_iWho].m_bMonster;
+            const bool l_bMonster = m_iWho >= 0 && m_vWho[(size_t)m_iWho].f_Monster();
             const glm::vec3 l_v3At = f_Vec3(f_Part(m_jStage, field::g_pszMarks), l_bMonster ? field::g_pszHero : field::g_pszMonster, glm::vec3(0.0f));
             glm::mat4 l_mat4M = glm::translate(glm::mat4(1.0f), l_v3At);
             l_mat4M = glm::rotate(l_mat4M, -0.28f * m_fPostLean, glm::vec3(1.0f, 0.0f, 0.6f));

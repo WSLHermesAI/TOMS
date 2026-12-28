@@ -394,7 +394,7 @@ std::string toms::cBattleSystem::f_EndClip() const {
 }
 
 void toms::cBattleSystem::f_CycleBattle3DMode() {
-    m_oSettings.m_iBattle3D = (m_oSettings.m_iBattle3D + 1) % 3;
+    m_oSettings.m_iBattle3D = (m_oSettings.m_iBattle3D + 1) % 2;
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
 }
@@ -658,6 +658,6 @@ void toms::cBattleSystem::f_FinishCombatLose() {
 std::vector<std::string> toms::cBattleSystem::f_CombatParts(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty) const {
     std::vector<std::string> l_vParts = {toms::download_part::g_pszFight, std::string(toms::download_part::g_pszFoe) + l_oE.m_strId};
     for (const sEnemyInst& l_oM : l_vParty) l_vParts.push_back(std::string(toms::download_part::g_pszFoe) + l_oM.m_strId);
-    if (!m_oGear.f_Equipped().m_strWeaponId.empty()) l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oGear.f_Equipped().m_strWeaponId);
+    l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oGear.f_WeaponKey());
     return l_vParts;
 }

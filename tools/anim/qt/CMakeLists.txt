@@ -73,13 +73,6 @@ if(DEFINED TOMS_BUILD_TESTS AND TOMS_BUILD_TESTS)
     add_test(NAME anim.check_skin
              COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/tests/smoke/anim_skin.anim")
     set_tests_properties(anim.check_skin PROPERTIES LABELS "unit;anim" TIMEOUT 30)
-    # Each animation set (a character and its weapons; docs/engine/05 "Animation sets"): its files, hands and weapons.
-    file(GLOB _anim_sets CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/media/anim/sets/*.animset")
-    foreach(_set IN LISTS _anim_sets)
-        get_filename_component(_set_name "${_set}" NAME_WE)
-        add_test(NAME anim.check_set_${_set_name} COMMAND anim_editor --headless set "${_set}")
-        set_tests_properties(anim.check_set_${_set_name} PROPERTIES LABELS "unit;anim" TIMEOUT 30)
-    endforeach()
     # A skinned sprite without a mesh is an error of the check (docs/engine/16 step 5).
     add_test(NAME anim.check_skin_meshes
              COMMAND "${CMAKE_COMMAND}" -DANIM_EDITOR=$<TARGET_FILE:anim_editor> -DROOT=${CMAKE_SOURCE_DIR}
@@ -105,10 +98,6 @@ if(DEFINED TOMS_BUILD_TESTS AND TOMS_BUILD_TESTS)
     add_test(NAME anim.check_recipes
              COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/docs/examples/anim_recipes.anim")
     set_tests_properties(anim.check_recipes PROPERTIES LABELS "unit;anim" TIMEOUT 30)
-    # The monsters on the battle screen (tools/make_monster_battle_anims.py; docs/engine/05 "Monsters in battle").
-    add_test(NAME anim.check_monster_battle
-             COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/assets/media/anim/monster_battle.anim")
-    set_tests_properties(anim.check_monster_battle PROPERTIES LABELS "unit;anim" TIMEOUT 30)
     # The skinning tutorial's files (docs/engine/17_SKINNING_TUTORIAL.md): the start and the finished golem stay valid.
     foreach(_tut golem_start golem_done)
         add_test(NAME anim.check_tutorial_${_tut}
@@ -127,19 +116,6 @@ if(DEFINED TOMS_BUILD_TESTS AND TOMS_BUILD_TESTS)
     add_test(NAME anim.check_door_open
              COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/assets/media/anim/door_open.anim")
     set_tests_properties(anim.check_door_open PROPERTIES LABELS "unit;anim" TIMEOUT 30)
-    # the bow's clips (assets/media/anim/weapon_bow.anim, written by tools/make_bow_anim.py): idle, charge, attack, miss
-    add_test(NAME anim.check_bow
-             COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/assets/media/anim/weapon_bow.anim")
-    set_tests_properties(anim.check_bow PROPERTIES LABELS "unit;anim" TIMEOUT 30)
-    # a character shooting it, for every character (archer_bow.anim, tools/make_archer_anim.py)
-    add_test(NAME anim.check_archer
-             COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/assets/media/anim/archer_bow.anim")
-    set_tests_properties(anim.check_archer PROPERTIES LABELS "unit;anim" TIMEOUT 30)
-    # The sword's and the staff's battle clips (tools/make_weapon_anims.py; docs/gameplay/07 phase 4).
-    foreach(_clip weapon_sword fighter_sword weapon_staff caster_staff)
-        add_test(NAME anim.check_${_clip} COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/assets/media/anim/${_clip}.anim")
-        set_tests_properties(anim.check_${_clip} PROPERTIES LABELS "unit;anim" TIMEOUT 30)
-    endforeach()
     # The brawler showcase (tools/make_brawler_anim.py; docs/engine/18_NODE_EFFECTS.md): effects, trails, skins, lattices.
     foreach(_clip brawler brawler_sword brawler_staff brawler_bow)
         add_test(NAME anim.check_${_clip} COMMAND anim_editor --headless check "${CMAKE_SOURCE_DIR}/assets/media/anim/${_clip}.anim")

@@ -12,6 +12,7 @@
 #include "game_art.h"
 #include "game_helpers.h"
 #include "game_ui_system.h"
+#include "graphics_level.h"
 #include "hero_progress.h"
 #include "overlays.h"
 #include "previews.h"
@@ -219,5 +220,5 @@ void cGame::f_SettingsArrived() {
     f_ReadSettings();
     m_oWalkView.f_Camera().f_SetLevel((toms::eCameraLevel)m_oSettings.m_iCameraLevel);
     f_RefreshArtStyle();
-    m_oFileGate.f_RefreshTitleQuality();
+    m_oGraphicsLevel.f_RefreshTitle();
 }

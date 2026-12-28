@@ -9,8 +9,8 @@
 // Pages:
 //   Menu     -> New Game | Continue | Settings
 //   Continue -> one row per save slot (data/save/slotN.json) + Back
-//   Settings -> language rows, then art style rows (only when there is more than one style), then the web's Download
-//               format rows (only where the game downloads and the device can use more than WebP) + Back
+//   Settings -> language rows, then art style rows (only when there is more than one style), the Graphics
+//               quality rows, the Graphics rows, Controls + Back
 //
 // game_state.h already names these screens (GameState::MainMenu / GameState::Settings) and
 // already allows MainMenu -> {StageSelect, Settings} and Settings -> MainMenu, so the title
@@ -62,11 +62,11 @@ enum class eTitleAction {
     SetArtStyle,
     // That dialog was answered No (or Esc): nothing changes.
     DismissStyleConfirm,
-    // A Download quality row other than the current one (the web, docs/engine/32 §7): "download the pictures as XXX?
-    // the game restarts".
+    // A Graphics quality row (docs/engine/27 §1.2) that needs other downloaded files (the web): "change it to XXX? the game
+    // restarts".
     AskQualityChange,
-    // Answered Yes: the caller saves formatRow()'s format and relaunches the game.
-    SetDownloadQuality,
+    // Answered Yes, or a row that needs no restart: the caller sets f_QualityRow()'s level.
+    SetQuality,
     // Answered No (or Esc): nothing changes.
     DismissQualityConfirm,
     // The web, quality never chosen: New Game / a slot asks "which download?" before anything is downloaded (docs/engine/32 §7).
@@ -110,17 +110,18 @@ public:
     void f_SetStyleCount(int l_iN);
     void f_SetStyleIndex(int l_iI);
     int f_StyleIndex() const { return m_iStyleIdx; }        // the chosen style (persisted by Game)
-    // The web's Download quality (docs/engine/32 §7): rows after the styles, one per format the device can use; 0 = none
-    // (the desktop, or WebP alone). `current` = the row in use. Game maps a row to its format (Game::f_DownloadRows).
-    void f_SetQualityRows(int l_iCount, int l_iCurrent);
+    // Graphics quality (docs/engine/27 §1.2): rows after the styles, one a level (toms::gfx::eLevel). `current` = the row in
+    // use (-1: none, an option was changed by itself); `restart`: the rows (bits) that ask first, for the game starts again.
+    void f_SetQualityRows(int l_iCount, int l_iCurrent, unsigned l_uRestart = ~0u);
     // Never chosen: the question comes before a run starts; `suggested` = the row marked in it.
     void f_SetQualityUnchosen(bool l_bUnchosen, int l_iSuggested) { m_bQualityUnchosen = l_bUnchosen; m_iSuggested = l_iSuggested; }
     bool f_FirstQualityOpen() const { return m_bAskFirst; }
-    int f_FirstQualityRow() const { return m_iFirstRow; }        // the marked one: 0 high, 1 small
+    int f_FirstQualityRow() const { return m_iFirstRow; }        // the marked one: 0 high, 1 medium, 2 low
+    eTitleAction f_AnswerFirstQuality(int l_iRow);               // a click on one of them
     eTitleAction f_AfterQuality() const { return m_eAfterQuality; }
     int f_QualityCount() const { return m_iQualityCount; }
-    int f_QualityRow() const { return m_iQualityRow; }         // the chosen row (after SetDownloadQuality: the new one)
-    // Settings > Graphics (docs/engine/27): rows after the download qualitys, one per option (toms::gfx::Option).
+    int f_QualityRow() const { return m_iQualityRow; }         // the chosen row (after SetQuality: the new one)
+    // Settings > Graphics (docs/engine/27): rows after the quality rows, one per option (toms::gfx::Option).
     void f_SetGraphicsRows(int l_iCount);
     int f_GraphicsCount() const { return m_iGfxCount; }
     int f_GraphicsRow() const { return m_iGfxRow; }          // the row CycleGraphics was about
@@ -179,7 +180,7 @@ public:
     bool f_StyleConfirmOpen() const { return m_bConfirmStyle; }
     int f_StyleConfirmIndex() const { return m_iConfirmStyleIdx; }
     bool f_StyleConfirmYesSelected() const { return m_bConfirmStyleYes; }
-    // ---- "Download the pictures as XXX? The game restarts." confirm dialog ----
+    // ---- "Change the graphics quality to XXX? The game restarts." confirm dialog ----
     bool f_QualityConfirmOpen() const { return m_bConfirmQuality; }
     int f_QualityConfirmRow() const { return m_iConfirmQualityRow; }
     bool f_QualityConfirmYesSelected() const { return m_bConfirmQualityYes; }
@@ -220,6 +221,8 @@ private:
     eTitleAction m_eAfterQuality = eTitleAction::None;
     int m_iQualityCount = 0;
     int m_iQualityRow = 0;
+    unsigned m_uQualityRestart = 0;
+    static constexpr int m_iFirstRows = 3;   // the first download's question: high, medium, low
     bool m_bConfirmQuality = false;    // dialog visible
     int m_iConfirmQualityRow = 0;      // the row the dialog is about
     bool m_bConfirmQualityYes = true;

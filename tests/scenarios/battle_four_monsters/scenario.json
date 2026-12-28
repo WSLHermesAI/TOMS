@@ -21,7 +21,7 @@
   "expect": {
     "scene": "battle",
     "foeClips": [
-      "idle_capling",
+      "idle",
       "idle",
       "idle",
       "idle"

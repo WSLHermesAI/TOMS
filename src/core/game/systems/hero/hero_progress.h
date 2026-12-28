@@ -36,6 +36,7 @@ public:
 
     // The player's attribute `id` (data/stats.json) with worn equipment included.
     int f_AttrValue(const std::string& l_strId) const;
+    int f_AttrValueWith(const std::string& l_strId, const std::string& l_strWeapon) const;   // ...were that weapon in hand (its key)
     // Weapon levels (docs/gameplay/07 phase 1): the equipped weapon's key in weapon_play.json ("unarmed" for none), its level
     // from the wins with it, and its play settings.
     float f_ComboCharge() const;
@@ -48,6 +49,7 @@ public:
     float f_SkillEffectScale() const;
     // Base + equipment + skills + attributes (data/stats.json effects "atk" / "def", rounded down).
     int f_EffectiveAtk() const;
+    int f_AtkWith(const std::string& l_strWeapon) const;   // ...were that weapon in hand (its key): its own ATK, level and attributes
     int f_EffectiveDef() const;
     // P3 (docs/gameplay/03_PLAYER_MENU.md section 12): what the attributes do. attrEffect(stat) sums, over every attribute,
     // (its value - its base) * per for the effects naming `stat`; so a Lv 1 character with no bonuses gets 0.

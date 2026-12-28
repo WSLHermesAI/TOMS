@@ -68,9 +68,10 @@ void cTitleScreen::f_SetStyleCount(int l_iN) {
     if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
 }
 
-void cTitleScreen::f_SetQualityRows(int l_iCount, int l_iCurrent) {
+void cTitleScreen::f_SetQualityRows(int l_iCount, int l_iCurrent, unsigned l_uRestart) {
     m_iQualityCount = l_iCount > 1 ? l_iCount : 0;     // one quality = nothing to choose: no rows
-    m_iQualityRow = (l_iCurrent >= 0 && l_iCurrent < m_iQualityCount) ? l_iCurrent : 0;
+    m_iQualityRow = (l_iCurrent >= 0 && l_iCurrent < m_iQualityCount) ? l_iCurrent : -1;
+    m_uQualityRestart = l_uRestart;
     if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
 }
 
@@ -101,8 +102,8 @@ void cTitleScreen::f_SetRunInProgress(bool l_bV) { m_bRunInProgress = l_bV; }
 
 eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
     if (l_iDelta == 0) return eTitleAction::None;
-    // Confirm dialogs are 2-button prompts: any direction toggles which answer is armed.
-    if (m_bAskFirst) { m_iFirstRow = 1 - m_iFirstRow; return eTitleAction::None; }
+    // Confirm dialogs are 2-button prompts: any direction toggles which answer is armed. (The first download's has three.)
+    if (m_bAskFirst) { m_iFirstRow = ((m_iFirstRow + l_iDelta) % m_iFirstRows + m_iFirstRows) % m_iFirstRows; return eTitleAction::None; }
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return eTitleAction::None; }
@@ -131,7 +132,7 @@ eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
 
 eTitleAction cTitleScreen::f_MoveHorizontal(int l_iDelta) {
     if (l_iDelta == 0) return eTitleAction::None;
-    if (m_bAskFirst) { m_iFirstRow = 1 - m_iFirstRow; return eTitleAction::None; }
+    if (m_bAskFirst) return f_MoveVertical(l_iDelta);
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return eTitleAction::None; }
@@ -181,7 +182,7 @@ eTitleAction cTitleScreen::f_Activate() {
         const bool l_bYes = m_bConfirmQualityYes;
         const int l_iRow = m_iConfirmQualityRow;
         f_CloseQualityConfirm();
-        if (l_bYes) { m_iQualityRow = l_iRow; return eTitleAction::SetDownloadQuality; }
+        if (l_bYes) { m_iQualityRow = l_iRow; return eTitleAction::SetQuality; }
         return eTitleAction::DismissQualityConfirm;
     }
     switch (m_ePage) {
@@ -216,9 +217,10 @@ eTitleAction cTitleScreen::f_Activate() {
                 m_iGfxRow = m_iSetSel - m_iLangCount - m_iStyleCount - m_iQualityCount;
                 return eTitleAction::CycleGraphics;
             }
-            if (m_iSetSel >= m_iLangCount + m_iStyleCount) {   // a Download quality row (the web): the current one does nothing
+            if (m_iSetSel >= m_iLangCount + m_iStyleCount) {   // a Graphics quality row: the current one does nothing
                 const int l_iRow = m_iSetSel - m_iLangCount - m_iStyleCount;
                 if (l_iRow == m_iQualityRow) return eTitleAction::None;
+                if (l_iRow >= 32 || !(m_uQualityRestart & (1u << l_iRow))) { m_iQualityRow = l_iRow; return eTitleAction::SetQuality; }
                 m_bConfirmQuality = true;
                 m_iConfirmQualityRow = l_iRow;
                 m_bConfirmQualityYes = true;
@@ -281,6 +283,12 @@ void cTitleScreen::f_HoverRow(int l_iRow) {
         case eTitlePage::Continue: if (l_iRow < m_iSlotCount) m_iSlotSel = l_iRow; break;
         case eTitlePage::Settings: if (l_iRow < f_SettingsRowCount()) m_iSetSel = l_iRow; break;
     }
+}
+
+eTitleAction cTitleScreen::f_AnswerFirstQuality(int l_iRow) {
+    if (!m_bAskFirst || l_iRow < 0 || l_iRow >= m_iFirstRows) return eTitleAction::None;
+    m_iFirstRow = l_iRow;
+    return f_Activate();
 }
 
 eTitleAction cTitleScreen::f_AnswerConfirm(bool l_bYes) {

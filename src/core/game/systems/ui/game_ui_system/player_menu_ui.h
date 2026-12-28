@@ -8,6 +8,8 @@
 
 namespace toms {
 
+struct sAttrFact;
+
 class cSystemPageUi;
 
 class cPlayerMenuUi : private sGameUiData {
@@ -18,6 +20,7 @@ public:
 private:
     void f_Status(sUiPlayer& l_oP) const;
     void f_Attributes(sUiPlayer& l_oP) const;   // Status: the attributes and the points to spend
+    std::vector<sAttrFact> f_GuideFacts() const;   // what a point gives beside its effects; the guide's numbers brought up to date
     void f_Events(sUiPlayer& l_oP) const;
     void f_Gear(sUiPlayer& l_oP) const;
     void f_Items(sUiPlayer& l_oP) const;

@@ -1,0 +1,9 @@
+{
+  "_comment": "The attack track asks for timing only (the owner, 2026-12-28): the magic knife's three points are matched by clicks far from the bar (the left edge, on the monster, high at the right), as Enter does in battle_magic_knife_bar: three cuts and the attack's end.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": { "give": ["qingxiao_blade"], "equip": ["qingxiao_blade"] },
+  "battle": { "command": "attack", "enemy": "slime", "hp": 9999, "atk_interval_ms": 60000 },
+  "test": { "frames": 260, "clicks": "60:300@86,512:420@126,900:180@166" },
+  "expect": { "scene": "battle", "battleEvents": { "hit": 4, "combo": 1 } }
+}

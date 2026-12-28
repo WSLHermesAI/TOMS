@@ -75,16 +75,8 @@ void toms::cBattleUi::f_Build(toms::sUiBattle& l_oB) const {
     // "Slime", or "Slime +2" with a party (each name is under its monster)
     l_oB.m_strTitle = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszTitle) + " " + (m_oCs.m_vFoes.empty() ? std::string() : m_oCs.m_vFoes[0].m_oEnemy.m_strName) +
               (m_oCs.m_vFoes.size() > 1 ? " +" + std::to_string(m_oCs.m_vFoes.size() - 1) : std::string());
-    l_oB.m_strPlayerSprite = m_oArt.f_UiSprite(m_oArt.f_PlayerSprite());
-    // drawBattleRig draws the player instead of battle.rml's pixel picture. The picture is only a fallback for a weapon
-    // whose clips could not load: while they are still to load (a battle's first frame) nothing shows, never the
-    // old picture for a moment (it flashed before the animated hero and the 3D stage, the owner 2026-11-11).
-    const bool l_bRigTried = m_oBView.m_strBattleRigWeapon == m_oGear.f_Equipped().m_strWeaponId;
-    l_oB.m_bPlayerAnim = !(l_bRigTried && !m_oBattleSys.f_BattleRigReady());
     m_oBattleSys.f_FillGauntletUi(l_oB);   // a boss's sequence: the ladder (battle.rml #gauntlet)
     f_Foes(l_oB);
-    l_oB.m_strEnemySprite = l_oB.m_vFoes.empty() ? std::string() : l_oB.m_vFoes[0].m_strSprite;
-    l_oB.m_bEnemyAnim = !l_oB.m_vFoes.empty() && l_oB.m_vFoes[0].m_bAnim;
     l_oB.m_fPlayerHpPct = f_Pct((float)m_oCs.m_iPlayerHP, (float)m_oProgress.f_EffectiveMaxHp());
     l_oB.m_fEnemyHpPct = l_oB.m_vFoes.empty() ? 0.0f : l_oB.m_vFoes[0].m_fHpPct;
     l_oB.m_strPlayerHpText = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszYou) + " HP " + std::to_string(m_oCs.m_iPlayerHP);
@@ -102,13 +94,9 @@ void toms::cBattleUi::f_Foes(toms::sUiBattle& l_oB) const {
     for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) {   // the monsters (battle.rml .foe)
         const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[l_nI];
         toms::sUiFoe l_oUf;
-        l_oUf.m_strSprite = m_oArt.f_UiSprite(m_oBattleSys.f_MonsterSprite((int)l_nI));
-        // drawBattleRig draws it; the pixel picture only when its clips were tried (a state) and could not load
-        const bool l_bFoeTried = l_nI < m_oBView.m_vFoeRigs.size() && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty();
-        l_oUf.m_bAnim = !(l_bFoeTried && !m_oBView.m_vFoeRigs[l_nI].m_upView);
         l_oUf.m_fHpPct = f_Pct((float)m_oBattleSys.f_FoeHpShown((int)l_nI), (float)l_oF.m_oEnemy.m_iHp);
         l_oUf.m_strName = l_oF.m_oEnemy.m_strName;
-        l_oUf.m_bAway = m_oBattleSys.f_CloseupFoe() >= 0 && m_oBattleSys.f_CloseupFoe() != (int)l_nI;
+        l_oUf.m_bAway = m_oBattleSys.f_MomentAsks() || m_oBattleSys.f_CloseupFoe() >= 0 && m_oBattleSys.f_CloseupFoe() != (int)l_nI;
         l_oUf.m_strHpLine = "HP " + std::to_string(m_oBattleSys.f_FoeHpShown((int)l_nI));
         l_oUf.m_strHpText = l_oUf.m_strName + " " + l_oUf.m_strHpLine;
         l_oUf.m_bTarget = m_oCs.m_bActive && m_oCs.m_vFoes.size() > 1 && (int)l_nI == m_oCs.m_iTarget && !l_oF.f_Down();

@@ -216,7 +216,7 @@ front and back, TRELLIS.2 front and back.
 - **Not tested:** look 2.
 
 **Limits** (since 2026-12-25 for the web and phones only, §9.3): all pieces of a level in one file sharing one texture; the town at most 60,000 triangles (the battle stage has
-56,000), 60 draws and 3 MB of download a level. The browser and phones show no shadows from the sun.
+56,000), 60 draws and 3 MB of download a level. The browser shows shadows from the sun at graphics quality High or Medium (since 2026-12-28); phone apps show none.
 
 ## 5. M: 3D monsters
 
@@ -464,7 +464,7 @@ opened a ground picture by its own name and missed the small copy ([engine/32](.
 | Row | Windows | Web on a PC | Phone |
 |---|---|---|---|
 | Contact shading | on | off, can be switched on | off |
-| Sun shadows | sharp | no effect: the web has no sun shadows, only the soft disc | no effect |
+| Sun shadows | sharp | since 2026-12-28: sharp at quality High, simple at Medium, else only the soft disc | no effect |
 
 **Measured** at 1920 × 1080 on the RTX 4070, graphics card time a frame:
 

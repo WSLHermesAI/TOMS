@@ -116,7 +116,7 @@ bool f_AppInit(sApp& l_oApp) {
             if (l_pAssets) toms::f_VfsInit(AAssetManager_fromJava(l_pEnv, l_pAssets));
         }
         fprintf(stderr, "[android] vfs assets: %s\n",
-                toms::g_pVfsAssetManager ? "ready" : "MISSING -- assets will not load");
+                toms::g_pVfsAssetManager ? "ready" : "MISSING -- assets will not load");  // name-ok
         // Saves cannot live beside the binary on Android: app-private storage, via SDL, and tell the
         // save layer through the override defaultSaveDir() reads. Done here, before any save is touched.
         if (char* l_pszPref = SDL_GetPrefPath("WSLHermesAI", "TOMS")) {
@@ -166,21 +166,11 @@ bool f_AppInit(sApp& l_oApp) {
     if (l_oOpts.m_strTitleScene.empty()) l_oOpts.m_strTitleScene = "ocean";
 #endif
     l_oOpts.m_bShowVersion = l_oArgs.m_iFixedDtMs == 0;   // a scripted test's picture must not change with each publish
-    // The battle on a 3D stage (docs/gameplay/21): the desktop's normal play; a scripted run keeps the painted backdrop
-    // (its reference pictures) unless it asks; Android keeps it until the owner asks for it (Q92; the web: on since 2026-11-11).
-#if defined(__ANDROID__)
-    l_oOpts.m_bBattle3D = l_oArgs.m_strBattle3D == "on";   // Android: the painted backdrop until the owner asks (Q92)
-#else   // the desktop and, since 2026-11-11, the browser (the owner: "turn it on")
+    // The battle's picture, its 3D stage and its 3D fighters (docs/gameplay/21, docs/engine/29 §4): in normal play always; a
+    // scripted run shows only the battle's UI unless it asks (its scenario's "battle3d", or --battle-3d=on).
     l_oOpts.m_bBattle3D = l_oArgs.m_strBattle3D == "on" || (l_oArgs.m_strBattle3D.empty() && l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0);
-#endif
-    // The 3D hero and monsters (docs/engine/29 §4): the same rule. Android does not carry their files yet: only when asked.
-#if defined(__ANDROID__)
-    l_oOpts.m_bActors3D = l_oArgs.m_strActors3D == "on";
-#else
-    l_oOpts.m_bActors3D = l_oArgs.m_strActors3D == "on" || (l_oArgs.m_strActors3D.empty() && l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0);
-#endif
     l_oOpts.m_bBattle3DWait = l_oArgs.m_strBattle3DWait == "on" ||
-                              (l_oArgs.m_strBattle3DWait.empty() && (l_oArgs.m_iFrames > 0 || l_oArgs.m_iFixedDtMs > 0));   // a scripted run: the same picture every time
+                              (l_oArgs.m_strBattle3DWait.empty() && (l_oArgs.m_iFrames > 0 || l_oArgs.m_iFixedDtMs > 0 || !l_oArgs.m_strReplay.empty()));   // a scripted run: the same picture every time
 #ifndef __ANDROID__
     l_oOpts.m_bTitleSceneInTurns = l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0;   // a test draws the same picture every time
 #endif

@@ -198,24 +198,13 @@ def f_Monsters(d, w):
     b += table([('Boss', '頭目'), ('Title', '稱號'), ('Entrance', '登場'), ('Second phase and its attack', '第二階段與新攻擊'), ('Floors', '樓層')], rows)
     b += h2('gallery', 'Battle art', '戰鬥美術')
     n3 = sum(1 for k in d.enemies if k in d.actors3d['monsters'])
-    b += p('In a fight on Windows %d of the %d monsters are 3D models:' % (n3, len(d.enemies)), '在 Windows 的戰鬥中，%d / %d 隻怪物是 3D 模型：' % (n3, len(d.enemies)))
+    b += p('In a fight every monster is a 3D model (%d of %d):' % (n3, len(d.enemies)), '戰鬥中每隻怪物都是 3D 模型（%d / %d）：' % (n3, len(d.enemies)))
     b += figure('../engine/models_3d/bosses.jpg', 'The boss models', '頭目模型') + figure('../engine/models_3d/low_poly_all.jpg', 'The common monsters\' models', '一般怪物的模型')
-    b += p('Their painted 2D art, used when 3D fighters are switched off:', '牠們的 2D 繪製美術，關閉 3D 角色時使用：')
-    seen = set()
-    figs = ''
-    for k, e in d.enemies.items():
-        a = w.f_MonsterArt(k)
-        if a and a not in seen:
-            seen.add(a)
-            en, zh = d.f_Name('monster', k)
-            figs += '<figure>%s<figcaption><a href="#m_%s">%s</a></figcaption></figure>' % (img(a, en, 'art'), esc(k), TE(en, zh))
-    b += '<div>' + figs + '</div>\n'
     b += h2('list', 'By strength', '依強度')
     rows = []
     for k, e in sorted(d.enemies.items(), key=lambda kv: f_Strength(kv[1])):
         en, zh = d.f_Name('monster', k)
-        pic = w.f_MonsterArt(k)
-        pic = img(pic, en, 'thumb') if pic else w.f_Icon(e.get('sprite'))
+        pic = w.f_Icon(e.get('sprite'))
         tags = []
         if e.get('intro'):
             tags.append(T('boss', '頭目'))

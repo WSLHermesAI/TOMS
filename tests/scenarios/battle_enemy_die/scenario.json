@@ -1,5 +1,6 @@
 {
   "_comment": "Winning: the same shot kills a 1-HP slime; it flinches (hurt), then plays die -- a flash, it slumps and fades out -- and stays gone while the win is shown.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

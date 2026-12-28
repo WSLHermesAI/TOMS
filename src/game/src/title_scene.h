@@ -29,7 +29,8 @@ public:
     // does not load or bgfx has no mesh shaders; the title then keeps its plain background.
     bool f_Load(const std::string& l_strPath, std::string& l_strError);
     // The sea instead of a model. False + error when this backend cannot draw it.
-    bool f_LoadOcean(std::string& l_strError);
+    // l_iQuality: ocean::g_arrQualities.
+    bool f_LoadOcean(std::string& l_strError, int l_iQuality);
     void f_Shutdown();
     bool f_Ready() const { return m_spGpu != nullptr || m_upOcean != nullptr; }
     uint16_t f_ViewCount() const { return m_upOcean ? (uint16_t)1 : cGltfRenderer::m_u16Views; }   // how many views it draws in, from kFirstView

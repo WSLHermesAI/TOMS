@@ -216,6 +216,8 @@ void toms::cScreensUi::f_Store(toms::sUiStore& l_oS) const {
         l_oIt.m_strName = m_oItems.f_Name(l_oD.m_strId, m_oLocale);
         l_oIt.m_strDesc = m_oItems.f_Desc(l_oD.m_strId, m_oLocale);
         l_oIt.m_strEffect = m_oUi.f_ItemEffectSummary(l_oD.m_strId);
+        if (const std::string l_strFrom = m_oUi.f_WeaponDamageFrom(l_oD.m_strId); !l_strFrom.empty())
+            l_oIt.m_strEffect += (l_oIt.m_strEffect.empty() ? "" : " • ") + l_oL.f_Tr(toms::ATTR_GUIDE_TEXT::g_pszDamageFrom) + ": " + l_strFrom;
         l_oIt.m_bEquipped = l_bGear && (l_oD.m_strId == m_oGear.f_Equipped().m_strWeaponId || l_oD.m_strId == m_oGear.f_Equipped().m_strArmorId || l_oD.m_strId == m_oGear.f_Equipped().m_strTalentId);
         l_oIt.m_strStatus = l_bGear ? l_oL.f_Tr(l_oIt.m_bEquipped ? toms::STORE_TEXT::g_pszEquipped : toms::STORE_TEXT::g_pszTapToEquip)
                          : l_oL.f_Tr(toms::STORE_TEXT::g_pszPurchasedLabel) + " x" + std::to_string(l_oD.m_iPurchases);

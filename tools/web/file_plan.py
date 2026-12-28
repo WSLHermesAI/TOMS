@@ -16,16 +16,17 @@ toms_game.data (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md §3).
                      where that is smaller (docs/engine/32 §6), kept in --astc-cache (default <out>/../astc) and re-made
                      only when its PNG changes. Without it the cache's copies are used, else WebP only.
 
-Two qualities (Settings > Download quality, docs/engine/32 §7; web_parts.json "quality"): the listed files are the high one;
-"variants" names each file's copy in the small one, and either one's for a device that reads ASTC.
+Three qualities (Settings > Graphics quality, docs/engine/32 §7; web_parts.json "quality"): the listed files are the high one
+(Medium); "variants" names each file's copy in the small one (Low) and in the full one (High: the PC's models), and those for a
+device that reads ASTC.
 
 The parts ("needs" in web_files.json; the game asks for them, src/core/game/core/game_downloads.cpp):
   walk          walking any floor: stage3d.json (without its looks), the stage music (battle.json "music" "stage")
-  fight         any battle: battle.json, special_moves.json, moves.json, weapon_play.json, combat.json, the "monster"
-                look, web_parts.json "fight", and the sounds and music the battle code names (web_parts.json "fightSources")
+  fight         any battle: battle.json, special_moves.json, moves.json, weapon_play.json, combat.json, the looks
+                (looks.json), web_parts.json "fight", and the sounds and music the battle code names (web_parts.json "fightSources")
   look/<name>   a floor look: stage3d/looks/<name>/ and its row in stage3d.json "looks"
   foe/<id>      an enemy (enemies.json): its entry, its look in looks.json (following "base"), its 3D fighter (actors3d.json)
-  gear/<id>     an item (items.json): its entry (a weapon's battle clips), the 3D hero who holds it (actors3d.json)
+  gear/<id>     an item (items.json): its entry, the 3D hero who holds it (actors3d.json)
   scene/<id>    a story scene (cinematics/<id>.json, docs/gameplay/48): its people in 3D and what they carry, its music
                 and sounds, the monsters it fights
   town          the 3D town: town.json (its models, sky, the looks its ground wears), its people who are 3D (town_people.json)
@@ -244,7 +245,7 @@ class Plan:
         fight = self.refs(battle)
         for name in ('special_moves.json', 'moves.json', 'weapon_play.json', 'combat.json'):
             fight |= self.refs(self.data_json(name))
-        fight |= self.refs(looks.get('monster', {}))
+        fight |= self.refs(looks.get('monster', {})) | self.refs(looks.get('player', {}))
         fight |= {s for s in (self.served(norm(f)) for f in self.cfg.get('fight', [])) if s}
         fight |= self.refs(sorted(keys['fight']))
         p['fight'] = fight
@@ -316,6 +317,12 @@ class Plan:
                 if os.path.isfile(src) and os.path.getsize(src) < size(f):
                     self.files[copy] = src
                     out[name][f] = copy
+        full = {}   # the PC's models, larger (only those that differ)
+        for f in models:
+            copy = f[:-4] + '.full.glb'
+            if os.path.isfile(os.path.join(self.glb, copy)):
+                self.files[copy] = os.path.join(self.glb, copy)
+                full[f] = copy
         rules, started = self.cfg.get('quality', {}), time.time()
         maker = maker if rules else None
         pages = [f for f in sorted(down) if f in self.page_png] if maker else []
@@ -338,8 +345,8 @@ class Plan:
                 im = im.convert('RGBA' if ('A' in im.getbands() or 'transparency' in im.info) else 'RGB')
             got = {}
             small = maker.webp(im, rules['small']['pageWebp'])
-            full = maker.webp(im, rules['high']['pageWebp']) if not f.endswith('.webp') else None
-            high = len(full) if full else size(f)
+            big = maker.webp(im, rules['high']['pageWebp']) if not f.endswith('.webp') else None
+            high = len(big) if big else size(f)
             if len(small) < high:
                 got['small.webp'] = ('.small.webp', small)
             for q, limit in (('high', high), ('small', min(high, len(small)))):
@@ -360,6 +367,10 @@ class Plan:
             print('[file_plan] the pages took %.0f s' % (time.time() - started), flush=True)
         for f, copy in out['small.webp'].items():   # a device with ASTC takes the small WebP where ASTC is not smaller
             out['small.astc'].setdefault(f, copy)
+        if full:   # the rest of it is as high; on a device with ASTC its pages too
+            out['full.webp'] = full
+            if out['high.astc']:
+                out['full.astc'] = {**{f: c for f, c in out['high.astc'].items() if not f.endswith('.glb')}, **full}
         return {k: v for k, v in out.items() if v} if out['small.webp'] else {}
 
     def build(self, astc_cache=None, texturec=None):

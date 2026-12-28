@@ -88,7 +88,6 @@ struct sGameContent {
     // the small setting files
     nlohmann::json m_jStage3D;        // data/stage3d.json
     nlohmann::json m_jDebug;          // data/debug.json
-    nlohmann::json m_jCharacterFit;   // assets/data/character_fit.json (read at startup)
 };
 
 }  // namespace toms

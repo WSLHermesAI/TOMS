@@ -153,7 +153,7 @@ public:
     void f_DrawWalk3DStairPointer();
     void f_DrawStairBeam(const toms::sStairLink& l_oS, float l_fTs);
     bool f_DrawStairSign(const toms::sStairLink& l_oS, float l_fX0, float l_fY0, float l_fTs);
-    // The hero as his painted battle character (stage3d.json sprites "paintedHero"), standing on his tile, turned the
+    // The hero as his 3D figure (data/actors3d.json), standing on his tile, turned the
     // way he last walked. False: not drawn so (the map's own sprite then).
     bool f_DrawWalk3DHero();
     // The first-person view (docs/gameplay/29): its state in m_oWalk

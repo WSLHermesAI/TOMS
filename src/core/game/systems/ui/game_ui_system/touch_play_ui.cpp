@@ -31,6 +31,8 @@
 
 using namespace toms::game_detail;
 
+constexpr float g_fTargetArt = 2.0f * 256.0f / 236.0f;   // bow_target.png: its rim at the target's edge, the glow outside
+
 // The play's boxes: a box by its middle, a line, a prompt, the swipe so far.
 struct toms::cTouchPlayUi::sPen {
     const cTouchPlay& m_oP;
@@ -48,10 +50,8 @@ struct toms::cTouchPlayUi::sPen {
     // one prompt, a way's arrow or a shape's outline, at `at`, `pop` times its size (the sword's, the recall's, the chain's)
     void f_Cue(int l_iK, glm::vec2 l_v2At, float l_fPop, const std::string& l_strCls) {
         if (m_oP.f_CueKind(l_iK) == toms::gesture::g_pszWay) {
-            const float l_fAng = (float)(m_oP.f_CueDir(l_iK) + (m_oP.f_CueReversed(l_iK) ? 4 : 0)) * 45.0f, l_fRad = l_fAng / 57.29578f;
-            const glm::vec2 l_v2Dir(std::cos(l_fRad), std::sin(l_fRad));
-            f_Add(l_strCls, l_v2At.x - l_v2Dir.x * 8.0f * l_fPop, l_v2At.y - l_v2Dir.y * 8.0f * l_fPop, 56 * l_fPop, 12 * l_fPop, l_fAng, 6 * l_fPop);
-            f_Add(l_strCls + " head", l_v2At.x + l_v2Dir.x * 16.0f * l_fPop, l_v2At.y + l_v2Dir.y * 16.0f * l_fPop, 26 * l_fPop, 26 * l_fPop, l_fAng + 45.0f);
+            const float l_fAng = (float)(m_oP.f_CueDir(l_iK) + (m_oP.f_CueReversed(l_iK) ? 4 : 0)) * 45.0f;
+            f_Add(l_strCls + " " + toms::ui::g_pszWay, l_v2At.x, l_v2At.y, 88 * l_fPop, 88 * l_fPop, l_fAng);
             return;
         }
         const std::string& l_strCue = m_oP.f_CueKind(l_iK);   // a shape to draw: its outline
@@ -65,6 +65,14 @@ struct toms::cTouchPlayUi::sPen {
         }
         for (size_t l_nI = 1; l_nI < l_vC.size(); l_nI++)
             f_Line(l_strCls, l_v2At + (l_vC[l_nI - 1] - glm::vec2(0.5f)) * 70.0f * l_fPop, l_v2At + (l_vC[l_nI] - glm::vec2(0.5f)) * 70.0f * l_fPop, std::max(3.0f, 7.0f * l_fPop));
+    }
+    // the bow's arrow on the string, its point to the aim, and round it the pull's strength
+    void f_Nock(glm::vec2 l_v2At, glm::vec2 l_v2Aim, float l_fCharge) {
+        const glm::vec2 l_v2D = l_v2Aim - l_v2At;
+        const float l_fLen = glm::length(l_v2D), l_fAng = l_fLen > 1.0f ? std::atan2(l_v2D.y, l_v2D.x) * 57.29578f : -90.0f, l_fS = 46.0f + 52.0f * l_fCharge;
+        f_Add(l_fCharge >= 1.0f ? toms::ui::g_pszChargeFull : toms::ui::g_pszCharge, l_v2At.x, l_v2At.y, l_fS, l_fS, 0.0f, 0.0f, 0.55f + 0.45f * l_fCharge);
+        const glm::vec2 l_v2Dir = l_fLen > 1.0f ? l_v2D / l_fLen : glm::vec2(0.0f, -1.0f), l_v2C = l_v2At + l_v2Dir * (34.0f - 24.0f * l_fCharge);   // (drawn back)
+        f_Add(toms::ui::g_pszNock, l_v2C.x, l_v2C.y, 132, 33, l_fAng);
     }
     void f_Swipe(float l_fThick) {
         if (!m_oP.f_Swiping()) return;
@@ -121,29 +129,26 @@ void toms::cTouchPlayUi::f_Draw(toms::sUiBattle& l_oB) const {
 void toms::cTouchPlayUi::f_PullRelease(const cTouchPlay& l_oP, sPen& l_oPen, const sUiBattle& l_oB) const {
     const std::string l_strCount = f_Count(l_oP);
     const toms::cTouchPlay::sTarget& l_oT = l_oP.f_Target();
-    l_oPen.f_Add(l_oP.f_Started() ? toms::ui::g_pszTarget : toms::ui::g_pszTargetIdle, l_oT.m_fX, l_oT.m_fY, 2 * l_oT.m_fR, 2 * l_oT.m_fR, 0.0f, l_oT.m_fR);
-    l_oPen.f_Add(toms::ui::g_pszBull, l_oT.m_fX, l_oT.m_fY, 0.8f * l_oT.m_fR, 0.8f * l_oT.m_fR, 0.0f, 0.4f * l_oT.m_fR);
+    l_oPen.f_Add(l_oP.f_Started() ? toms::ui::g_pszTarget : toms::ui::g_pszTargetIdle, l_oT.m_fX, l_oT.m_fY, g_fTargetArt * l_oT.m_fR, g_fTargetArt * l_oT.m_fR);
     if (l_oP.f_Points() > 1) l_oPen.f_Add(toms::ui::g_pszCount, l_oT.m_fX, l_oT.m_fY - l_oT.m_fR - 18.0f, 80, 24, 0.0f, 0.0f, 1.0f, l_strCount);
     if (l_oP.f_Started()) l_oPen.f_Add(toms::ui::g_pszTime, l_oT.m_fX, l_oT.m_fY + l_oT.m_fR + 10.0f, 2 * l_oT.m_fR * l_oP.f_TimeLeft(), 5, 0.0f, 2.5f);
     if (l_oP.f_Aiming() && l_oP.f_GrowMode()) {   // the long bow (docs/gameplay/26): the line from the bow hand, the rest of the way faint
         const glm::vec2 l_v2O = l_oP.f_BowOrigin(), l_v2Tip = l_oP.f_Crosshair(), l_v2Dir = l_oP.f_AimDir();
-        const float l_fCh = l_oP.f_Charge(), l_fS = 26.0f + 40.0f * l_fCh;
+        const float l_fCh = l_oP.f_Charge();
         const glm::vec2 l_v2Drag = l_oP.f_AimTo() - l_oP.f_AimFrom();
         if (l_v2Drag.x * l_v2Drag.x + l_v2Drag.y * l_v2Drag.y > 9.0f) l_oPen.f_Line(toms::ui::g_pszPull, l_oP.f_AimFrom(), l_oP.f_AimTo(), 4, 0.6f);
         if (!l_oP.f_AimStopped()) l_oPen.f_Line(toms::ui::g_pszShot, l_v2Tip, l_v2O + l_v2Dir * l_oP.f_TargetDistance(), 2, 0.35f);
         l_oPen.f_Line(toms::ui::g_pszShot, l_v2O, l_v2Tip, 4);
-        l_oPen.f_Add(toms::ui::g_pszAnchor, l_v2O.x, l_v2O.y, 14, 14, 0.0f, 7);
-        l_oPen.f_Add(l_fCh >= 1.0f ? toms::ui::g_pszChargeFull : toms::ui::g_pszCharge, l_v2O.x, l_v2O.y, l_fS, l_fS, 0.0f, l_fS * 0.5f);
+        l_oPen.f_Nock(l_v2O, l_v2Tip, l_fCh);
         const bool l_bOn = l_oP.f_TipTier() >= 1.0f;   // within the two inner rings: gold
-        l_oPen.f_Add(l_bOn ? toms::ui::g_pszCrossOn : toms::ui::g_pszCross, l_v2Tip.x, l_v2Tip.y, 28, 28, 0.0f, 14);
+        l_oPen.f_Add(l_bOn ? toms::ui::g_pszCrossOn : toms::ui::g_pszCross, l_v2Tip.x, l_v2Tip.y, 72, 72);
     } else if (l_oP.f_Aiming()) {
         const glm::vec2 l_v2C = l_oP.f_Crosshair(), l_v2A = l_oP.f_AimFrom();
-        const float l_fCh = l_oP.f_Charge(), l_fS = 26.0f + 40.0f * l_fCh;
+        const float l_fCh = l_oP.f_Charge();
         l_oPen.f_Line(toms::ui::g_pszPull, l_v2A, l_oP.f_AimTo(), 5);
         l_oPen.f_Line(toms::ui::g_pszShot, l_v2A, l_v2C, 2);
-        l_oPen.f_Add(toms::ui::g_pszAnchor, l_v2A.x, l_v2A.y, 14, 14, 0.0f, 7);
-        l_oPen.f_Add(l_fCh >= 1.0f ? toms::ui::g_pszChargeFull : toms::ui::g_pszCharge, l_v2A.x, l_v2A.y, l_fS, l_fS, 0.0f, l_fS * 0.5f);   // the pull's charge (16 §3.2)
-        l_oPen.f_Add(toms::ui::g_pszCross, l_v2C.x, l_v2C.y, 28, 28, 0.0f, 14);
+        l_oPen.f_Nock(l_v2A, l_v2C, l_fCh);   // the pull's charge (16 §3.2)
+        l_oPen.f_Add(glm::length(l_v2C - glm::vec2(l_oT.m_fX, l_oT.m_fY)) <= l_oT.m_fR * 0.4f ? toms::ui::g_pszCrossOn : toms::ui::g_pszCross, l_v2C.x, l_v2C.y, 72, 72);
     } else if ((!m_oSettings.m_bBowTutorialDone || l_oB.m_strTutorialMark == toms::ui::g_pszAttack) && (l_oB.m_strTutorial.empty() || l_oB.m_strTutorialMark == toms::ui::g_pszAttack)
                && !l_oP.f_Started() && !m_oCs.m_oSkill.m_bOn && !l_oP.f_GrowMode()) {   // (the long bow: its own hint says it)
         // the first pull's tutorial: a ghost finger touches under the target, drags back and lets go (16 §3.2)
@@ -153,7 +158,7 @@ void toms::cTouchPlayUi::f_PullRelease(const cTouchPlay& l_oP, sPen& l_oPen, con
         const glm::vec2 l_v2F = l_v2From + (l_v2To - l_v2From) * l_fDrag;
         if (l_fK < 0.85f) {
             if (l_fDrag > 0.0f) l_oPen.f_Line(toms::ui::g_pszPull, l_v2From, l_v2F, 4, 0.6f);
-            l_oPen.f_Add(toms::ui::g_pszGhost, l_v2F.x, l_v2F.y, 34, 34, 0.0f, 17, l_fK < 0.15f ? l_fK / 0.15f : 1.0f);
+            l_oPen.f_Add(toms::ui::g_pszGhost, l_v2F.x + 3.0f, l_v2F.y + 25.0f, 86, 86, 0.0f, 0.0f, l_fK < 0.15f ? l_fK / 0.15f : 1.0f);
         }
         if (l_oB.m_strTutorial.empty()) {   // its words along the top of the attack's area, over the hero (not on his face)
             const glm::vec4 l_v4Band = m_oBattleSys.f_TouchArea();
@@ -278,7 +283,7 @@ void toms::cTouchPlayUi::f_Shape(const cTouchPlay& l_oP, sPen& l_oPen) const {
         const bool l_bDone = (int)l_nI < l_oTr.f_Reached(), l_bNext = (int)l_nI == l_oTr.f_Reached();
         l_oPen.f_Add((l_bDone ? toms::ui::g_pszCornerDone : l_bNext ? toms::ui::g_pszCornerNext : toms::ui::g_pszCorner) + l_strMore, l_vPts[l_nI].x, l_vPts[l_nI].y, l_fDot, l_fDot, 0.0f, l_fDot * 0.5f, 1.0f, l_oTr.f_EveryPoint() ? std::to_string(l_nI + 1) : std::string());
     }
-    if (l_oTr.f_Drawing()) l_oPen.f_Add(toms::ui::g_pszCross, l_oTr.f_Last().x, l_oTr.f_Last().y, 24, 24, 0.0f, 12);
+    if (l_oTr.f_Drawing()) l_oPen.f_Add(toms::ui::g_pszCross, l_oTr.f_Last().x, l_oTr.f_Last().y, 64, 64);
 }
 
 // the bow's volley (22 §4): circles round the ring, the way the label and the sparks go

@@ -1,0 +1,7 @@
+{
+  "_comment": "Settings > Graphics quality (the owner, 2026-12-28; docs/engine/27 §1.2): the cursor on High, Down twice, Enter: Low, at once (nothing to download on Windows). It sets every Graphics option but the text's size.",
+  "scene": "menu",
+  "menu": { "tab": "system", "page": "settings", "row": "downloadQuality" },
+  "test": { "frames": 40, "keys": "down@10,down@16,enter@24" },
+  "expect": { "scene": "menu", "graphics": { "res3d": 2, "lighting": 1, "stairLights": 1, "frameRate": 1, "fog": 1, "shadows": 1, "smoothEdges": 1, "hdrLight": 1, "glow": 2, "haze": 0, "contactShade": 1, "sunShadows": 1, "grass": 2, "textSize": -1 } }
+}

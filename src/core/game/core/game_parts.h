@@ -101,6 +101,7 @@ struct sGameParts {
     std::unique_ptr<toms::cStorySystem> f_MakeStory();
     std::unique_ptr<toms::cCinemaSystem> f_MakeCinema();
     std::unique_ptr<toms::cFileGate> f_MakeFileGate();
+    std::unique_ptr<toms::cGraphicsLevel> f_MakeGraphicsLevel();
     std::unique_ptr<toms::cGameUi> f_MakeUi();
     std::unique_ptr<toms::cPreviews> f_MakePreviewSys();
 
@@ -142,12 +143,11 @@ struct sGameParts {
     toms::sCellRules& m_oCellRules = m_oBattle.f_CellRules();      // battle.json "cells"
     toms::sTouchPlaySettings& m_oTouchSettings = m_oBattle.f_TouchSettings();   // battle.json "plays"
     const std::shared_ptr<toms::res::cParticleRes>& m_spBattleFxFile = m_oBattle.f_Fx();   // its particles
-    const std::shared_ptr<toms::res::cAnimRes>& m_spBackdrop = m_oBattle.f_Backdrop();     // the floor's backdrop
 
     // ---- the game's state, grouped (docs/project/14 §8): each group in its own header under state/ ----
     toms::sGameContent m_oData;          // the content tables, read once (enemies, gear, skills, events, NPCs, ...)
     toms::sBattleTuning m_oTuning;       // data/battle.json's tuning and rules, looks, moves, weapon plays, symbols
-    toms::sBattleViewState m_oBView;     // the battle screen: 3D view, the fighters' boxes and rigs, backdrop, particles
+    toms::sBattleViewState m_oBView;     // the battle screen: 3D view, the fighters' boxes and figures, particles
     toms::sWalkState m_oWalk;            // walking a floor: held arrows, click-to-move, the 3D view, fog, first person
     toms::sTravelState m_oTravel;        // between floors: story lines, Stage Select, the stairs' confirm, notices
     toms::sTowerState m_oTower;          // the tower in climbs: stamina, the climb, its tally, drops
@@ -363,6 +363,9 @@ struct sGameParts {
     // ---- cFileGate (file_gate.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cFileGate> m_upFileGate = f_MakeFileGate();
     toms::cFileGate& m_oFileGate = *m_upFileGate;
+    // ---- cGraphicsLevel (graphics_level.h): Settings > Graphics quality (docs/engine/27 §1.2)
+    std::unique_ptr<toms::cGraphicsLevel> m_upGraphicsLevel = f_MakeGraphicsLevel();
+    toms::cGraphicsLevel& m_oGraphicsLevel = *m_upGraphicsLevel;
     // ---- cGameUi (game_ui_system.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cGameUi> m_upUi = f_MakeUi();
     toms::cGameUi& m_oUi = *m_upUi;

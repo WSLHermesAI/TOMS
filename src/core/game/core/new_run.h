@@ -5,8 +5,8 @@
 namespace toms {
 
 inline constexpr int g_iStartAtk = 12, g_iStartDef = 4, g_iStartHp = 120;
-// The weapon owned and worn at the start: the bow (the owner, 2026-10-22). In battle the hero is drawn as the archer with it
-// (its "battleAnim" in data/items.json).
+// The weapon owned and worn at the start: the bow (the owner, 2026-10-22). In battle he holds it
+// (data/actors3d.json "hero").
 inline constexpr const char* g_pszStartWeapon = "bow";
 
 }  // namespace toms

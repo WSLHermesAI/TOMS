@@ -125,7 +125,7 @@ int f_ShowLength(const std::vector<sShowBeat>& l_vBeats) {
 
 bool f_BeatOn(const sShowBeat& l_oB, bool l_bFull, bool l_bLanded) {
     if (l_oB.m_strWhen.empty()) return true;
-    if (l_oB.m_strWhen == "full") return l_bFull;
+    if (l_oB.m_strWhen == "full") return l_bFull;  // name-ok
     if (l_oB.m_strWhen == "landed") return l_bLanded || l_bFull;
     return !l_bFull && l_bLanded;   // "partial": it landed, not in full (a fizzle shows only its miss word)
 }

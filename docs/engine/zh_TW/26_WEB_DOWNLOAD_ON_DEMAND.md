@@ -57,10 +57,10 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | 部分 | 它的檔案 | 遊戲何時要求 |
 |---|---|---|
 | `walk` | `stage3d.json`（不含 looks）、樓層音樂 | 每一層 |
-| `fight` | `battle.json`、`special_moves.json`、`moves.json`、`weapon_play.json`、`combat.json` 和 `monster` 外觀所指名的；`fx/battle.particle`、`anim/monster_battle.anim`；戰鬥程式自己指名的音效（`fightSources`） | 每一層（Q150）和每場戰鬥 |
+| `fight` | `battle.json`、`special_moves.json`、`moves.json`、`weapon_play.json`、`combat.json` 和 `monster` 外觀所指名的；`fx/battle.particle`；戰鬥程式自己指名的音效（`fightSources`） | 每一層（Q150）和每場戰鬥 |
 | `look/<名稱>` | `stage3d/looks/<名稱>/` 和它在 `stage3d.json` 的那一列 | 用到這個外觀的樓層 |
 | `foe/<怪物>` | 它在 `enemies.json` 的項目、它在 `looks.json` 的外觀（沿著 `base`）、它在 `actors3d.json` 的 3D 角色（[29](29_3D_HERO.md) §8） | 有這隻怪物的樓層、它的戰鬥 |
-| `gear/<物品>` | 它在 `items.json` 的項目（武器的戰鬥動畫）、拿著它的 3D 英雄（`actors3d.json`：戰鬥和行走） | 英雄裝備的武器；換上另一把時立刻在背景要求 |
+| `gear/<物品>` | 它在 `items.json` 的項目、拿著它的 3D 英雄（`actors3d.json`：戰鬥和行走） | 英雄裝備的武器；換上另一把時立刻在背景要求 |
 | `scene/<id>` | 一段劇情動畫（`cinematics/<id>.json`，[gameplay 48](../../gameplay/zh_TW/48_CINEMATIC_STORY.md)）：3D 人物和他們拿的東西、音樂、要打的怪物 | 有這段動畫的樓層 |
 | `town` | `town.json`（模型、天空、地面外觀）、3D 居民（`town_people.json`、`actors3d.json`） | 打開 3D 城鎮時（§4.7） |
 
@@ -115,7 +115,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 
 樓層的檢查已經包含怪物的戰鬥檔案（Q150），所以戰鬥通常都已經有了。`Game::f_StartCombat` 會再檢查一次（`fight`、每隻
 怪物、武器）；有缺的就顯示同樣的框（「準備戰鬥…」），戰鬥計時停住。框關閉時，缺檔時載入失敗的會重新載入：
-`ResourceManager::f_RetryFailed()`、英雄和怪物的戰鬥外觀、戰鬥的背景、音樂和 3D 場景。**一層的檔案到齊後，下一層（第一個
+`ResourceManager::f_RetryFailed()`、英雄和怪物的戰鬥外觀、戰鬥的音樂和 3D 場景。**一層的檔案到齊後，下一層（第一個
 往上的樓梯）的檔案會在背景下載**（Q153）。
 
 ### 4.4 沒被列出的檔案（安全網）
@@ -143,6 +143,8 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 
 網頁版在第一次下載前會問畫質，設定頁（遊戲中和標題都有）可以更改：**高畫質**或**小檔案**。裝置用 WebP 還是 ASTC 由遊戲自己決定。檔案怎麼打包、兩種畫質各有什麼、快取怎麼保留兩種：[32](32_SMALLER_DOWNLOADS.md) §6–7。
 簡單說：`web_files.json` 的 `"variants"` 列出每個檔案的副本，`cDownloads::f_SetQuality` 把副本換進各部分需要的檔案，`vfs.h` 的轉向讓遊戲讀到副本。核心的圖頁（地圖圖集、`fx`）不變。
+
+**2026-12-28 起**這一列叫**畫面品質**：高（新增，電腦版的模型）、中（以前的「高畫質」）、低（以前的「小檔案」），同時設定繪圖：[27](27_GRAPHICS_OPTIONS.md) §1.2。
 
 ### 4.7 3D 城鎮（負責人，2026-12-24）
 

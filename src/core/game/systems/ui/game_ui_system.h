@@ -47,6 +47,7 @@ struct sGameUiData {
     toms::cOverlays& m_oOverlays;
     toms::cHeroMover& m_oMover;
     toms::cFileGate& m_oFileGate;
+    toms::cGraphicsLevel& m_oGraphicsLevel;
     std::string& m_strCurStage;
     toms::cEventBus& m_oBus;
     toms::cLocale& m_oLocale;
@@ -166,7 +167,10 @@ public:
     std::string f_ArtStyleName(int l_iIdx) const;
     void f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSelected) const;
     int f_SettingsStyleRowCount() const;
-    std::string f_ItemEffectSummary(const std::string& l_strId) const;
+    int f_SettingsFirstQualityRow() const;    // the player menu's Settings: where the Graphics quality rows start,
+    int f_SettingsFirstGraphicsRow() const;   // and the Graphics rows under them (docs/engine/27)
+    std::string f_ItemEffectSummary(const std::string& l_strId) const;   // empty: a weapon that adds nothing (f_WeaponDamageFrom says what it hits by)
+    std::string f_WeaponDamageFrom(const std::string& l_strId) const;    // "STR Strength, AGI Agility (half each)"; empty: not a weapon
     std::vector<sItemCell> f_ItemCells() const;
     std::vector<std::string> f_GearCells() const;
     std::vector<sItemButton> f_ItemButtons(const sItemCell& l_oC) const;

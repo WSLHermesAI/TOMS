@@ -71,6 +71,7 @@ Everything except `scene` is optional. The game applies the fields in this order
 | `stairLocks` | Lock a floor's first stair up behind events: `{ "floor": "F01", "event": "ev_a" }`, or `"events": [...]` for several (all must be done, W38). |
 | `flags` | Run flags to set (e.g. `hub.village` unlocks the village). |
 | `eventsDone` | Events to finish as the player would. Their rewards, unlocks and notices happen. |
+| `graphicsLevel` | The graphics quality ([27](../engine/27_GRAPHICS_OPTIONS.md) §1.2): 0 High, 1 Medium, 2 Low, 3 Auto. |
 | `cards` | Monster cards held: `{ "slime": 2 }` (the training ground, [16](16_SKILLS_AND_PLAYS.md) §5). |
 | `player` | A new game starts with the bow equipped (the starting weapon); `"unarmed": true` takes it off. Then `give` and `equip` (items and gear by `items.json` id; `gold:<n>`, `exp:<n>` and `points:<n>` work in `give`), then the numbers as given. `inventory` replaces the backpack. `weaponExp` (`{ "<weapon id>": <EXP> }`) or `weaponLevel` (`{ "<weapon id>": <level> }`) sets a weapon's level.md) §13). |
 | `test` | For the automated test: how many frames to run after the scene opens, and keys to press (`key@frame`, counted from the scene's first frame; the keys are those of `--keys`), and `clicks`: left clicks at design points (`x:y@frame`, 1024 x 768, as `--clicks`; a click hovers 2 frames, presses 2, then lets go). |
@@ -130,7 +131,7 @@ At the end of the `test` frames:
   | `arenaFights`, `arenaWins` | fights started / won in the arena |
   | `enemyAnim` | the monster's status on the battle screen: `idle`, `attack`, `hurt`, `die` ([05](../engine/05_ANIMATION.md) "Monsters in battle") |
   | `enemyClip` | the clip it plays for that status (`attack`, or a monster's own `attack_<id>`) |
-  | `battleAnim` | the clip the battle picture shows for a weapon with battle clips: `charge`, `attack`, `miss` or `idle` ([05](../engine/05_ANIMATION.md), "Characters") |
+  | `battleAnim` | (needs `"battle3d": true`) the clip the 3D hero shows: `charge`, `attack`, `miss` or `idle` ([05](../engine/05_ANIMATION.md), "Characters") |
   | `foesDown`, `target` | how many of the battle's monsters have fallen; the monster the attacks go to (0 = the first) |
   | `battleEvents` | `{ "parry": 1, "hit": 0 }`: how many battle events of each type the log has (`toms_game --battle-log` prints them) |
   | `pace` | the battle's pace: `cooldown` or `stamina` |
@@ -141,7 +142,7 @@ At the end of the `test` frames:
   | `dialogueNode` | a dialogue is open at this node |
   | `heroAt` | `"atMonster"`: the hero has jumped in and stands in front of his target; `"atHome"`: he is on his own spot ([41](41_BATTLE_COMMANDS.md) §4) |
   | `shot` | `true`: the camera is on an attack (behind the hero, or beside him after a jump); `false`: it is back at the stage's own view |
-  | `battleClip` | the clip that status plays: the weapon's own name for it (`"battleAnim"` `"clips"`, e.g. the sword's `raise`) |
+  | `battleClip` | (needs `"battle3d": true`) the clip the 3D hero plays for it |
   | `weaponLevel` | `{ "<weapon id>": <level> }`: each weapon's level, from its wins ([07](07_GAMEPLAY_PLAN.md) §13) |
   | `cards` | `{ "slime": 1 }`: copies of each monster's card held |
   | `stairUpLocked`, `stairUpMarked` | the current floor's first stair up: locked or open; marked with the gold arrow (just opened) |

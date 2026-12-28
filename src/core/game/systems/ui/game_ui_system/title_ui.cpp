@@ -2,8 +2,9 @@
 #include "title_ui.h"
 
 #include "field_keys.h"
-#include "file_gate.h"
 #include "game_helpers.h"
+#include "graphics_level.h"
+#include "graphics_options.h"
 #include "localization.h"
 #include "save_slots.h"
 #include "text_keys.h"
@@ -43,10 +44,12 @@ void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
         l_oT.m_bConfirmOpen = true;
         l_oT.m_strConfirmQuestion = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadFirst);
         l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadFirstBody);
-        l_oT.m_strYesLabel = m_oFileGate.f_DownloadQualityLabel(0, false);
-        l_oT.m_strNoLabel = m_oFileGate.f_DownloadQualityLabel(1, false);
+        l_oT.m_strYesLabel = m_oGraphicsLevel.f_Label(toms::gfx::g_iLevelHigh, false);
+        l_oT.m_strNoLabel = m_oGraphicsLevel.f_Label(toms::gfx::g_iLevelMedium, false);
+        l_oT.m_strThirdLabel = m_oGraphicsLevel.f_Label(toms::gfx::g_iLevelLow, false);
         l_oT.m_bConfirmTall = true;   // their names are long: one under the other
-        l_oT.m_bConfirmYes = m_oTitle.f_FirstQualityRow() == 0;
+        l_oT.m_bConfirmYes = m_oTitle.f_FirstQualityRow() == toms::gfx::g_iLevelHigh;
+        l_oT.m_bConfirmThird = m_oTitle.f_FirstQualityRow() == toms::gfx::g_iLevelLow;
     }
 }
 
@@ -98,13 +101,13 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
                           m_oTitle.f_SettingsSelection() == l_iI, true});
     if (!l_oT.m_vRows.empty()) l_oT.m_vRows[0].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszLanguage);   // section 1: language
     m_oUi.f_AppendArtStyleRows(l_oT.m_vRows, m_oTitle.f_SettingsSelection() - (int)l_vLangs.size());   // section 2: art style
-    {   // section 3: the web's download quality (docs/engine/32 §7)
+    {   // section 3: the graphics quality (docs/engine/27 §1.2)
         const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount();
         const size_t l_nFirst = l_oT.m_vRows.size();
         for (int l_iR = 0; l_iR < m_oTitle.f_QualityCount(); l_iR++)
-            l_oT.m_vRows.push_back({std::string(l_iR == m_oTitle.f_QualityRow() ? "[x] " : "[ ] ") + m_oFileGate.f_DownloadQualityLabel(l_iR), "",
+            l_oT.m_vRows.push_back({m_oGraphicsLevel.f_RowText(l_iR), "",
                                     m_oTitle.f_SettingsSelection() == l_iBase + l_iR, true});
-        if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadSection);
+        if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = m_oGraphicsLevel.f_Section();
     }
     {   // section 4: Graphics (docs/engine/27), each row takes its option's next choice
         const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount() + m_oTitle.f_QualityCount();
@@ -119,10 +122,10 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
     }
     l_oT.m_bShowBack = true;
     l_oT.m_strHint = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszHint);
-    if (m_oTitle.f_QualityConfirmOpen()) {   // "Change the download to: Small?" -- the game restarts
+    if (m_oTitle.f_QualityConfirmOpen()) {   // "Change the graphics quality to: Low?" -- the game restarts
         l_oT.m_bConfirmOpen = true;
         l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszName,
-                                              m_oFileGate.f_DownloadQualityName(m_oTitle.f_QualityConfirmRow()));
+                                              m_oGraphicsLevel.f_Name(m_oTitle.f_QualityConfirmRow()));
         l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadRelaunch);
         l_oT.m_bConfirmYes = m_oTitle.f_QualityConfirmYesSelected();
     }

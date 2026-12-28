@@ -1,5 +1,6 @@
 {
   "_comment": "Three monsters (docs/gameplay/13 §4.6): the first shot fells the 1-HP slime in front; the battle goes on and the target moves to the bat beside it.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

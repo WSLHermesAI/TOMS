@@ -121,7 +121,23 @@ The files in the project and the Windows version do not change.
 
 So ASTC now saves little download, because WebP improved with the qualities. Its other gain stays: an ASTC page takes 4 to 16 times less graphics memory.
 
-## 7. Two qualities
+## 7. The qualities
+
+**Three since 2026-12-28** (the owner: the web in the PC's quality). The question and the settings row are now **Graphics quality**: High, Medium, Low. The choice also sets how the game draws
+([27](27_GRAPHICS_OPTIONS.md) §1.2).
+
+| | High (`full`, new) | Medium (`high`) | Low (`small`) |
+|---|---|---|---|
+| Everything there is to download | 109 MB | 59 MB | 43 MB |
+| Models' pictures | the PC's own size, up to 2048 | up to 512; the hero and the Thicketoad 1024 | up to 512 |
+| Bump pictures | the PC's size | the same size as the pictures | half |
+
+- A file comes only when the game needs it, as before; nobody downloads the whole sum at the start. The sums grew since §6 because the town and more 3D models were added.
+- `pack_glb.py` writes `.full.glb` from the PC's own model, only where it differs from the Medium file; `"variants"` names it `full.webp`, `full.astc`. Files that are the same are shared.
+- A choice saved before (`high`, `small`) stays, as Medium and Low, and is not asked again.
+- Tried in Chrome on the PC: the question, High chosen, the PC's files downloaded. The stream tests were updated but not run.
+
+The rest of this section describes the first two qualities, as built on 2026-12-25; "high quality" there is today's Medium, "small files" today's Low.
 
 `tools/web/web_parts.json` `"quality"` holds both; the numbers can be changed there.
 

@@ -57,17 +57,13 @@ bool cTitleScene::f_Load(const std::string& l_strPath, std::string& l_strError) 
     return true;
 }
 
-bool cTitleScene::f_LoadOcean(std::string& l_strError) {
+bool cTitleScene::f_LoadOcean(std::string& l_strError, int l_iQuality) {
     auto l_upOcean = std::make_unique<ocean::cOceanRenderer>();
     if (!l_upOcean->f_Init(l_strError)) {
         l_upOcean->f_Shutdown();
         return false;
     }
-#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
-    const ocean::sQuality& l_oQ = ocean::g_arrQualities[2];   // "low": one thread on the web, a phone's GPU
-#else
-    const ocean::sQuality& l_oQ = ocean::g_arrQualities[0];   // "high"
-#endif
+    const ocean::sQuality& l_oQ = ocean::g_arrQualities[std::clamp(l_iQuality, 0, ocean::g_iQualities - 1)];
     m_oOceanLook.m_iSkyOctaves = l_oQ.m_iSkyOctaves;
     m_oOceanLook.m_iReflectOctaves = l_oQ.m_iReflectOctaves;
     m_oOceanLook.m_iFoamOctaves = l_oQ.m_iFoamOctaves;

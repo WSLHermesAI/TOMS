@@ -120,20 +120,13 @@ def main():
         put(media, 'stage3d/looks/forest/top_c.jpg', 'JPG')
         put(media, 'fonts/ui.otf', 'FONT')
         put(media, 'fx/battle.particle', {'atlases': ['../atlas/game.atlas']})
-        put(media, 'anim/monster_battle.anim', {'atlases': []})
         put(webp, 'slime.webp', 'WEBP')
         put(webp, 'game.webp', 'WEBP0')
         put(data, 'stage3d.json', {'looks': {'forest': {'light': 1}}})
         put(data, 'battle.json', {'music': {'stage': 'music.walk'}, 'hit': 'sfx.hit'})
         put(data, 'looks.json', {'monster': {}, 'slimy': {'base': 'monster', 'character': 'anim/slime.anim'}})
         put(data, 'enemies.json', {'slime': {'look': 'slimy'}, 'bat': {'look': 'slimy'}})
-        put(media, 'anim/sets/sword.animset', {'character': '../hero_swing.anim', 'held': '../weapons/sword.anim'})
-        put(media, 'anim/hero_swing.anim', {'atlases': ['../atlas/game.atlas']})
-        put(media, 'anim/weapons/sword.anim', {'atlases': ['../../atlas/weapon_sword.atlas']})
-        put(media, 'atlas/weapon_sword.atlas', 'weapon_sword.png\nsize: 2, 2\n')
-        put(media, 'atlas/weapon_sword.png', 'PNG')
-        put(data, 'items.json', {'bow': {'battleAnim': {'character': 'anim/hero_bow.anim'}},
-                                 'sword': {'battleAnim': {'set': 'anim/sets/sword.animset'}}})
+        put(data, 'items.json', {'bow': {'sound': 'sfx.hit'}, 'sword': {}})
         for f in ('hero', 'hero_walk', 'sword_clips', 'sword', 'arrow', 'slime', 'nobody'):   # the 3D fighters
             put(media, 'actors3d/%s.glb' % f, 'GLB ' + f)
         put(data, 'actors3d.json', {
@@ -150,7 +143,7 @@ def main():
         put(data, 'town_people.json', {'people': [{'actor': 'baker3d'}, {'sprite': 'npc'}]})
         put(data, 'version.json', {'number': 7})
         cfg = {'exclude': ['fonts/**'], 'downloadable': ['actors3d/**', 'anim/**', 'atlas/**', 'sfx/**', 'music/**', 'stage3d/**', 'fx/**', 'town/**'],
-               'core': ['atlas/game.*', 'anim/npc.anim'], 'fight': ['fx/battle.particle', 'anim/monster_battle.anim'], 'fightSources': []}
+               'core': ['atlas/game.*', 'anim/npc.anim'], 'fight': ['fx/battle.particle'], 'fightSources': []}
         put(tmp, 'web_parts.json', cfg)
         file_plan.CONFIG = os.path.join(tmp, 'web_parts.json')
         rc = file_plan.main(['--media', media, '--data', data, '--code', os.path.join(tmp, 'nocode'), '--webp', webp,
@@ -171,10 +164,6 @@ def main():
               and 'actors3d/slime.glb' not in needs['town'], 'the town: its models, sky, ground and 3D people: %s' % needs.get('town'))
         check(needs.get('walk') == ['music/walk.ogg'], 'walk: the stage music by its key')
         check('sfx/hit.ogg' in needs.get('fight', []) and 'fx/battle.particle' in needs.get('fight', []), 'fight: battle.json\'s sound, the config\'s files')
-        check('anim/hero_bow.anim' in needs.get('gear/bow', []), 'gear: the weapon\'s clip')
-        check({'anim/sets/sword.animset', 'anim/hero_swing.anim', 'anim/weapons/sword.anim', 'atlas/weapon_sword.atlas'} <=
-              set(needs.get('gear/sword', [])), 'gear: an animation set, its character, its weapon and the weapon\'s atlas: %s'
-              % needs.get('gear/sword'))
         check('atlas/game.webp' not in files and 'atlas/game.atlas' not in files, 'a core page is not downloaded')
         check('anim/unused.anim' not in files and 'sfx/click.ogg' not in files, 'nothing reaches it: core')
         check('atlas/npcs.atlas' not in files and 'atlas/npcs.webp' not in files, 'what a core file names: core')
@@ -196,11 +185,10 @@ def main():
         full = pictures.webp(noise, 90)
         with open(os.path.join(webp, 'slime.webp'), 'wb') as f:
             f.write(full)
-        os.remove(os.path.join(media, 'atlas', 'weapon_sword.png'))   # (not a picture: only the slime's page is made)
         rules = {'high': {'pageWebp': 90, 'astcDb': 36}, 'small': {'pageWebp': 70, 'pictureWebp': 70, 'astcDb': 28}}
         put(tmp, 'web_parts.json', dict(cfg, quality=rules))
         glb = os.path.join(tmp, 'glb')
-        for tail, text in (('', 'PACKED BIG'), ('.small', 'PACKED')):
+        for tail, text in (('', 'PACKED BIG'), ('.small', 'PACKED'), ('.full', 'PACKED AS ON THE PC')):
             put(glb, 'actors3d/slime%s.glb' % tail, text)
         astc = os.path.join(tmp, 'astc')
         name = hashlib.md5(('%s %s' % (noise.mode, noise.size)).encode() + noise.tobytes()).hexdigest()
@@ -219,13 +207,15 @@ def main():
         check(var.get('high.astc') == {'atlas/slime.webp': 'atlas/slime.high-astc.ktxz'}, 'high, ASTC: the page only: %s' % var.get('high.astc'))
         check(var.get('small.astc') == dict(var['small.webp'], **{'atlas/slime.webp': 'atlas/slime.small-astc.ktxz'}),
               'small, ASTC: the small WebP where there is no ASTC: %s' % var.get('small.astc'))
+        check(var.get('full.webp') == {'actors3d/slime.glb': 'actors3d/slime.full.glb'}, 'full: the model of the PC: %s' % var.get('full.webp'))
+        check(var.get('full.astc') == dict(var['high.astc'], **var['full.webp']), 'full, ASTC: the high pages too: %s' % var.get('full.astc'))
         served = lambda rel: open(os.path.join(out, 'assets', rel), 'rb').read()   # noqa: E731
         for rel, text in (('atlas/slime.high-astc.ktxz', b'KTX-6x6'), ('atlas/slime.small-astc.ktxz', b'KTX-8x8')):
             packed = served(rel)   # 8x8 at 30 dB is good enough for the small one, not for the high one
             check(packed[:6] == b'TOMSZ1' and struct.unpack('<Q', packed[6:14])[0] == len(text) and zlib.decompress(packed[14:]) == text,
                   '%s: TOMSZ1, the size, the KTX zlib-compressed' % rel)
         check(served('actors3d/slime.glb') == b'PACKED BIG' and served('actors3d/slime.small.glb') == b'PACKED', 'the packed models are served')
-        check(all(lst3['files'][c]['bytes'] < lst3['files'][f]['bytes'] for m in var.values() for f, c in m.items()), 'a copy is always smaller')
+        check(all(lst3['files'][c]['bytes'] < lst3['files'][f]['bytes'] for q, m in var.items() if not q.startswith('full') for f, c in m.items()), 'a copy is always smaller')
         needs = lst3['needs']
         check(needs.get('foe/slime') == ['actors3d/slime.glb', 'anim/slime.anim', 'atlas/slime.atlas', 'atlas/slime.webp'], 'the parts still name the high files')
         # the next run: the bat gone, the slime's clip dropped -> removed from the server folder

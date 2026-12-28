@@ -1,17 +1,18 @@
 // battle_system_actors.cpp -- the fight's 3D fighters (docs/engine/29_3D_HERO.md §4; part of cBattleSystem, see battle_system.h):
 // which of them are 3D, where each stands and whom it faces, what its clips' events do, and the effects at their real places.
-// An actor itself (its clips, weapon, arrow) is systems/actors/actor3d.h; the 2D fighters are battle_system_rig.cpp's.
+// An actor itself (its clips, weapon, arrow) is systems/actors/actor3d.h; which clip it plays is battle_system_rig.cpp's.
 #include "battle_system.h"
 
 #include "Audio.h"
 #include "actor_cast.h"
-#include "actor_view.h"
+#include "actor3d.h"
 #include "attack_moment.h"
 #include "battle_node.h"
 #include "battle_state.h"
 #include "battle_tuning.h"
 #include "battle_view_state.h"
 #include "field_keys.h"
+#include "foe_wind_up.h"
 #include "fx_place.h"
 #include "game_content.h"
 #include "game_names.h"
@@ -30,11 +31,7 @@
 #include <string>
 #include <utility>
 
-// ---- who is 3D ----
-
-const toms::sActorDef* toms::cBattleSystem::f_ActorDefOf(int l_iWho) const {
-    return f_Battle3DSpritesOn() ? f_CastDefOf(l_iWho) : nullptr;
-}
+// ---- who is played by whom ----
 
 const toms::sActorDef* toms::cBattleSystem::f_CastDefOf(int l_iWho) const {
     if (l_iWho < 0) return m_oCast.f_Hero(m_oGear.f_Equipped().m_strWeaponId, false);
@@ -42,9 +39,7 @@ const toms::sActorDef* toms::cBattleSystem::f_CastDefOf(int l_iWho) const {
 }
 
 toms::cActor3D* toms::cBattleSystem::f_ActorOf(int l_iWho) const {
-    const toms::cFighterView* l_pView = l_iWho < 0 ? m_oBView.m_upPlayerView.get()
-                                      : l_iWho < (int)m_oBView.m_vFoeRigs.size() ? m_oBView.m_vFoeRigs[(size_t)l_iWho].m_upView.get() : nullptr;
-    return l_pView ? l_pView->f_Actor() : nullptr;
+    return l_iWho < 0 ? m_oBView.m_upHero.get() : l_iWho < (int)m_oBView.m_vFoeRigs.size() ? m_oBView.m_vFoeRigs[(size_t)l_iWho].m_upActor.get() : nullptr;
 }
 
 bool toms::cBattleSystem::f_FightersIn3D() const {
@@ -52,30 +47,20 @@ bool toms::cBattleSystem::f_FightersIn3D() const {
     return l_pHero && l_pFoe && std::cos(l_pHero->f_Yaw() - l_pFoe->f_Yaw()) < -0.95f;   // (they look opposite ways)
 }
 
-bool toms::cBattleSystem::f_StageSoon() const {
-    if (!m_oBView.m_bBattle3DAllowed || m_oSettings.m_iBattle3D == 2) return false;
-    return !m_oBView.m_bStageAsked || m_oBView.m_bBattle3DOn || m_oBView.m_bBattle3DComing;
-}
-
-bool toms::cBattleSystem::f_ActorSoon(int l_iWho) const {
-    if (m_bNoVisuals || !f_CastDefOf(l_iWho) || !f_StageSoon()) return false;
-    return !m_oBView.m_bBattle3DOn || m_oCast.f_Coming(f_ActorDefOf(l_iWho));
-}
-
-// The view it has is not the one it should have: its 3D files came, 3D was switched on or off, the stage's picture came or went
+// The figure it has is not the one it should have: its files came, or the stage's picture came or went
 bool toms::cBattleSystem::f_ActorChanged(int l_iWho) const {
-    const bool l_bWant = m_oCast.f_Ready(f_ActorDefOf(l_iWho));
+    const bool l_bWant = f_SceneOn() && m_oCast.f_Ready(f_CastDefOf(l_iWho));
     return l_bWant != (f_ActorOf(l_iWho) != nullptr);
 }
 
-std::unique_ptr<toms::cFighterView> toms::cBattleSystem::f_MakeActorView(int l_iWho) {
-    const toms::sActorDef* l_pDef = f_ActorDefOf(l_iWho);
+std::unique_ptr<toms::cActor3D> toms::cBattleSystem::f_MakeActor(int l_iWho) {
+    const toms::sActorDef* l_pDef = f_SceneOn() ? f_CastDefOf(l_iWho) : nullptr;
     if (!m_oCast.f_Ready(l_pDef)) return nullptr;
     std::unique_ptr<toms::cActor3D> l_upA = m_oCast.f_Make(*l_pDef);
     if (!l_upA) return nullptr;
     l_upA->f_SetOnEvent([this, l_iWho](const toms::sActorCue& l_oC) { f_OnActorCue(l_iWho, l_oC); });
     f_StandActor(l_iWho, *l_upA);
-    return std::make_unique<toms::cActorFighterView>(std::move(l_upA));
+    return l_upA;
 }
 
 // ---- its place: on its mark, facing its enemy (the owner, 2026-12-23: "make hero face to monster not camera") ----
@@ -84,8 +69,10 @@ void toms::cBattleSystem::f_StandActor(int l_iWho, toms::cActor3D& l_oA) const {
     const int l_iTo = m_oBlows.f_Any() ? m_oBlows.f_Foe() : m_oCs.m_iTarget;   // (his blow on its way: still at the one it goes to)
     const int l_iTarget = std::clamp(l_iTo, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1));
     const float l_fTall = f_Battle3DHeight(l_iWho);
-    const glm::vec3 l_v3Feet = l_iWho < 0 ? f_Battle3DHeroFeet() : f_Battle3DMark(l_iWho) + f_EntranceNow(l_iWho).m_v3Off * l_fTall;   // (a boss arriving)
+    glm::vec3 l_v3Feet = l_iWho < 0 ? f_Battle3DHeroFeet() : f_Battle3DMark(l_iWho) + f_EntranceNow(l_iWho).m_v3Off * l_fTall;   // (a boss arriving)
     const glm::vec3 l_v3To = l_iWho < 0 ? f_Battle3DMark(l_iTarget) : f_Battle3DHeroFeet();
+    if (l_iWho >= 0 && !m_oSettings.m_bReduceEffects)   // gathering strength: it trembles
+        l_v3Feet.x += f_WindUpShake(m_oAttackMoment.f_ToHitMs() > 0 ? m_oAttackMoment.f_WindUp(l_iWho) : 0.0f, (float)m_oAttackMoment.f_State().m_iMs) * l_fTall;
     const float l_fYaw = std::atan2(l_v3To.x - l_v3Feet.x, l_v3To.z - l_v3Feet.z);
     if (l_iWho < 0) l_oA.f_LimitStep(m_oApproach.f_On() ? m_oApproach.f_Rules().m_fStepM : 100.0f);   // (he is at the monster already)
     l_oA.f_Stand(l_v3Feet, l_fYaw, l_fTall);
@@ -101,7 +88,9 @@ void toms::cBattleSystem::f_DrawActor(int l_iWho) {
     glm::vec4 l_v4Tint(1.0f);
     if (l_iWho >= 0) {
         const float l_fLit = 1.0f - f_FoeDarkness(l_iWho);   // a boss before its banner: out of the dark
-        l_v4Tint = m_oBView.m_vFoeRigs[(size_t)l_iWho].m_upView->f_Tint() * glm::vec4(glm::vec3(l_fLit), 1.0f);
+        l_v4Tint = m_oBView.m_vFoeRigs[(size_t)l_iWho].m_v4Tint * glm::vec4(glm::vec3(l_fLit), 1.0f);
+        if (m_oAttackMoment.f_ToHitMs() > 0)   // gathering strength: its colours beat red, a flash just before the blow
+            l_v4Tint *= glm::vec4(f_WindUpTint(m_oAttackMoment.f_WindUp(l_iWho), (float)m_oAttackMoment.f_State().m_iMs, m_oAttackMoment.f_State().m_bTold), 1.0f);
         if (const int l_iFlash = m_oBView.m_vFoeRigs[(size_t)l_iWho].m_iFlashMs; l_iFlash > 0) {   // just hit
             const nlohmann::json l_jB = f_BlowRules();
             l_v4Tint *= glm::vec4(glm::vec3(1.0f + l_jB.value(toms::field::g_pszFlash, 0.0f) * (float)l_iFlash / (float)std::max(1, l_jB.value(toms::field::g_pszFlashMs, 1))), 1.0f);
@@ -118,34 +107,51 @@ void toms::cBattleSystem::f_HeroClipStarted() {
     toms::cActor3D* l_pA = f_ActorOf(-1);
     if (!l_pA) return;
     const nlohmann::json l_jB = f_BlowRules();
-    const int l_iAsked = std::exchange(m_oBView.m_iBlowMostMs, 0);
+    const int l_iMost = std::exchange(m_oBView.m_iBlowMostMs, 0), l_iAsked = m_bFixedTimes ? m_oTuning.m_iHitNumberDelayMs : l_iMost;
     l_pA->f_MissNext(m_oBView.m_strBattleRigState == toms::state::g_pszMiss);
     const int l_iHit = l_pA->f_HurryToBlow(l_iAsked > 0 ? l_iAsked : l_jB.value(toms::field::g_pszBlowMs, 450), l_jB.value(toms::field::g_pszLooseMs, 50));
-    if (l_iHit >= 0 && m_oBView.m_strBattleRigState == toms::state::g_pszAttack) m_oBView.m_iBlowInMs = (int)std::lround((float)l_iHit / m_oBView.m_fBattleRigSpeed);
+    if (l_iHit >= 0 && !m_bFixedTimes && m_oBView.m_strBattleRigState == toms::state::g_pszAttack) m_oBView.m_iBlowInMs = (int)std::lround((float)l_iHit / m_oBView.m_fBattleRigSpeed);
     if (!m_oBView.m_strReleaseFx.empty() && !l_pA->f_Def().f_HasEvent(l_pA->f_Playing(), toms::actor_fx::g_pszWeaponRelease)) {
         const std::string l_strFx = std::exchange(m_oBView.m_strReleaseFx, std::string());
         f_PlayBattleFx(l_strFx, -1);
     }
 }
 
-// The weapon's effect as an attack goes off: a 3D hero's clip says when and where ("@release"), else now
+// The weapon's effect as an attack goes off: his clip says when and where ("@release"); without a figure, now
 void toms::cBattleSystem::f_PlayReleaseFx(const std::string& l_strFx) {
     if (f_ActorOf(-1)) m_oBView.m_strReleaseFx = l_strFx;
     else f_PlayBattleFx(l_strFx, -1);
 }
 
-// A monster attack's beat (docs/gameplay/27 §2): its clip starts so that its blow lands with the hit
-void toms::cBattleSystem::f_StepBeatActor() {
+// A monster attack's beat (docs/gameplay/27 §2, §2.6): as its instruction shows, its clip is drawn slowly into the wind-up, held
+// there trembling, and its blow lands with the hit (foe_wind_up.h). A clip that does not say when its blow lands starts with the hit
+void toms::cBattleSystem::f_StepBeatActor(int l_iDtMs) {
     const toms::sAttackMomentState& l_oMo = m_oAttackMoment.f_State();
-    for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size(); l_nI++)
-        if (l_oMo.m_iFoe != (int)l_nI) m_oBView.m_vFoeRigs[l_nI].m_strBeatClip.clear();
-    if (l_oMo.m_iFoe < 0 || l_oMo.m_iPhase != 1) return;
-    const toms::cActor3D* l_pA = f_ActorOf(l_oMo.m_iFoe);
+    for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size(); l_nI++) {
+        sFoeRig& l_oFr = m_oBView.m_vFoeRigs[l_nI];
+        if (l_oMo.m_iFoe == (int)l_nI || l_oFr.m_strBeatClip.empty()) continue;
+        l_oFr.m_strBeatClip.clear();
+        if (l_oFr.m_upActor) l_oFr.m_upActor->f_SetSpeed(1.0f);
+    }
+    if (l_oMo.m_iFoe < 0 || (l_oMo.m_iPhase < 2 && !l_oMo.f_Answering())) return;
+    toms::cActor3D* l_pA = f_ActorOf(l_oMo.m_iFoe);
     if (!l_pA) return;
     sFoeRig& l_oFr = m_oBView.m_vFoeRigs[(size_t)l_oMo.m_iFoe];
-    const std::string l_strClip = f_BeatClip(*l_pA);
-    if (!l_oFr.m_strBeatClip.empty() || l_oMo.m_iAnswerMs - l_oMo.m_iMs > std::max(0, l_pA->f_Def().f_HitMs(l_pA->f_ClipName(l_strClip)))) return;
-    l_oFr.m_strBeatClip = l_oFr.m_strRequest = l_strClip;
+    const std::string l_strClip = f_BeatClip(*l_pA), l_strName = l_pA->f_ClipName(l_strClip);
+    const int l_iBlowMs = l_pA->f_Def().f_HitMs(l_strName);
+    if (l_oFr.m_strBeatClip.empty()) {
+        if (l_oMo.m_iPhase < 2 && (l_iBlowMs > 0 || m_oAttackMoment.f_ToHitMs() <= 0)) l_oFr.m_strBeatClip = l_oFr.m_strRequest = l_strClip;
+        return;
+    }
+    if (l_iBlowMs <= 0 || l_pA->f_Playing() != l_strName || !l_oFr.m_strRequest.empty()) return;
+    sWindUpFrame l_oF;
+    l_oF.m_fClipMs = l_pA->f_TimeMs();
+    l_oF.m_fBlowMs = (float)l_iBlowMs;
+    l_oF.m_fWound = m_oAttackMoment.f_WindUp(l_oMo.m_iFoe);
+    l_oF.m_fToHitMs = (float)m_oAttackMoment.f_ToHitMs();
+    l_oF.m_fSinceHitMs = l_oMo.m_iPhase == 2 ? (float)l_oMo.m_iMs : -1.0f;
+    l_oF.m_fStepMs = (float)f_ClipDt(l_oMo.m_iFoe, l_iDtMs);
+    l_pA->f_SetSpeed(f_WindUpSpeed(l_oF));
 }
 
 int toms::cBattleSystem::f_ClipDt(int l_iWho, int l_iDtMs) const { return f_ActorOf(l_iWho) ? std::max(l_iDtMs, m_oBView.m_iActorDt) : l_iDtMs; }
@@ -189,10 +195,10 @@ void toms::cBattleSystem::f_OnActorCue(int l_iWho, const toms::sActorCue& l_oC) 
     f_StartWorldFx(l_strFx, l_iWho, l_oP);
 }
 
-// A fighter's effect at its real place in the scene; false: it is no 3D fighter (the effect goes on the screen, in its box)
+// A fighter's effect at its real place in the scene; false: it has no figure yet (the effect goes on the screen, in its box)
 bool toms::cBattleSystem::f_PlayActorFx(const std::string& l_strEffect, int l_iWho) {
     const toms::cActor3D* l_pA = f_ActorOf(l_iWho);
-    if (!l_pA || !f_Battle3DSpritesOn()) return false;
+    if (!l_pA || !f_SceneOn()) return false;
     toms::sFxPlace l_oP;
     l_oP.m_bWorld = true;
     l_oP.m_v3At = l_pA->f_FxPoint();
@@ -209,7 +215,7 @@ void toms::cBattleSystem::f_StartWorldFx(const std::string& l_strEffect, int l_i
     bool l_bOk = false;
     float l_fPx = 0.0f;
     f_Battle3DToDesign(l_oP.m_v3At, l_bOk, &l_fPx);
-    if (l_bOk && l_fPx > 1.0f) l_oP.m_fMetresPerPx = 1.0f / l_fPx;   // as big on the screen as an effect of the 2D fighters
+    if (l_bOk && l_fPx > 1.0f) l_oP.m_fMetresPerPx = 1.0f / l_fPx;   // as big on the screen as it was made, whatever the camera does
     toms::fx::cEffectInstance l_oFx;   // about its own middle: f_DrawWorldFx places it (no GPU simulation: a world group draws quads)
     l_oFx.f_Play(l_pE, ++m_oBView.m_uBattleFxSeed);
     if (l_iWho >= 0) {   // into its monster's own record: it goes with it (CLAUDE.md "Battle effects belong to their monster")
@@ -229,7 +235,7 @@ void toms::cBattleSystem::f_FollowActorFx(toms::sFxPlace& l_oP, int l_iWho) cons
 }
 
 void toms::cBattleSystem::f_DrawWorldFx(toms::fx::cEffectInstance& l_oFx, const toms::sFxPlace& l_oP) {
-    if (!f_Battle3DSpritesOn() || !m_spBattleFxFile) return;
+    if (!f_SceneOn() || !m_spBattleFxFile) return;
     const glm::mat4 l_mat4M = toms::f_FxPlaceMatrix(m_oBView.m_mat4Battle3DViewProj, l_oP);
     m_pRen->f_BeginWorld(&l_mat4M[0][0], false);
     l_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), toms::anim::f_Placement(0.0f, 0.0f, 1.0f, l_oP.m_fTurn), nullptr);

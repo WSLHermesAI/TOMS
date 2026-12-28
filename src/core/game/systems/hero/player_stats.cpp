@@ -1,6 +1,10 @@
 // player_stats.cpp -- data/stats.json's attributes and level-ups, the Status tab's points (player_stats.h)
 #include "player_stats.h"
 
+#include "field_keys.h"
+
+#include <json.hpp>
+
 #include <algorithm>
 
 namespace toms {
@@ -52,10 +56,37 @@ void cPlayerStats::f_ResetAttrs(std::map<std::string, int>& l_mapAttrs, int l_iL
     for (const sAttrDef& l_oA : m_vDefs) l_mapAttrs[l_oA.m_strId] = l_oA.m_iBase + l_oA.m_iPerLevel * std::max(0, l_iLv - 1);
 }
 
-float cPlayerStats::f_Effect(const std::string& l_strStat, const std::function<int(const std::string&)>& l_fnValue) const {
+void cPlayerStats::f_LoadWeaponAtk(const nlohmann::json& l_j) {
+    m_mapWeaponAtk.clear();
+    if (!l_j.is_object()) return;
+    for (const auto& [l_strWeapon, l_jFrom] : l_j.items())
+        if (l_jFrom.is_object())
+            for (const auto& [l_strAttr, l_jPer] : l_jFrom.items())
+                if (l_jPer.is_number()) m_mapWeaponAtk[l_strWeapon][l_strAttr] = l_jPer.get<float>();
+}
+
+sAttrDef cPlayerStats::f_ForWeapon(const sAttrDef& l_oA, const std::string& l_strWeapon) const {
+    const auto l_itWeapon = m_mapWeaponAtk.find(l_strWeapon);
+    if (l_itWeapon == m_mapWeaponAtk.end()) return l_oA;
+    sAttrDef l_oOut = l_oA;
+    auto& l_vE = l_oOut.m_vEffects;
+    l_vE.erase(std::remove_if(l_vE.begin(), l_vE.end(), [](const auto& l_oE) { return l_oE.first == field::g_pszAtk; }), l_vE.end());
+    if (const auto l_it = l_itWeapon->second.find(l_oA.m_strId); l_it != l_itWeapon->second.end()) l_vE.insert(l_vE.begin(), {std::string(field::g_pszAtk), l_it->second});
+    return l_oOut;
+}
+
+std::vector<std::pair<const sAttrDef*, float>> cPlayerStats::f_DamageFrom(const std::string& l_strWeapon) const {
+    std::vector<std::pair<const sAttrDef*, float>> l_vOut;
+    for (const sAttrDef& l_oA : m_vDefs)
+        for (const auto& [l_strS, l_fPer] : f_ForWeapon(l_oA, l_strWeapon).m_vEffects)
+            if (l_strS == field::g_pszAtk && l_fPer > 0.0f) l_vOut.push_back({&l_oA, l_fPer});
+    return l_vOut;
+}
+
+float cPlayerStats::f_Effect(const std::string& l_strStat, const std::function<int(const std::string&)>& l_fnValue, const std::string& l_strWeapon) const {
     float l_fTotal = 0.0f;
     for (const sAttrDef& l_oA : m_vDefs)
-        for (const auto& [l_strS, l_fPer] : l_oA.m_vEffects)
+        for (const auto& [l_strS, l_fPer] : f_ForWeapon(l_oA, l_strWeapon).m_vEffects)
             if (l_strS == l_strStat) l_fTotal += (float)(l_fnValue(l_oA.m_strId) - l_oA.m_iBase) * l_fPer;
     return l_fTotal;
 }

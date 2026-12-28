@@ -93,7 +93,7 @@ public:
     std::string f_Text() const;                                    // the file to save, laid out to be read
     const sActorDef* f_Find(const std::string& l_strActor) const;
     std::vector<std::string> f_Names() const;
-    // The actor of the player with this weapon, and of this monster; empty: drawn in 2D
+    // The actor of the player with this weapon ("": bare hands), and of this monster; empty: none, nobody is drawn
     std::string f_Hero(const std::string& l_strWeapon, bool l_bWalk) const;
     std::string f_Monster(const std::string& l_strMonster) const;
     // An actor changed (the actor editor): only what differs from its "base" is written.

@@ -1,5 +1,6 @@
 {
-  "_comment": "The player's hit makes the monster flinch (monster_battle.anim \"hurt\"): the bow battle of battle_bow -- the tap at 40 starts the combo, the taps at 61, 81 and 102 hit its three points, the shot lands -- and the slime plays hurt (0.4 s) as the damage number appears.",
+  "_comment": "The player's hit makes the monster flinch (its 3D figure's \"hurt\"): the bow battle of battle_bow -- the tap at 40 starts the combo, the taps at 61, 81 and 102 hit its three points, the shot lands -- and the slime plays hurt (0.4 s) as the damage number appears.",
+  "battle3d": true,
   "scene": "battle",
   "player": {
     "equip": [

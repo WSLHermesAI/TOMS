@@ -15,6 +15,34 @@ inline constexpr const char g_pszSummary[] = "arena.summary";
 inline constexpr const char g_pszWon[]     = "arena.won";
 }  // namespace ARENA_TEXT
 
+namespace ATTR_GUIDE_TEXT {
+inline constexpr const char g_pszAgiAll[]      = "attr_guide.agi_all";
+inline constexpr const char g_pszAgiDaggers[]  = "attr_guide.agi_daggers";
+inline constexpr const char g_pszDamageAnd[]   = "attr_guide.damage_and";
+inline constexpr const char g_pszDamageFrom[]  = "attr_guide.damage_from";
+inline constexpr const char g_pszDamageHalf[]  = "attr_guide.damage_half";
+inline constexpr const char g_pszDexBow[]      = "attr_guide.dex_bow";
+inline constexpr const char g_pszDexChain[]    = "attr_guide.dex_chain";
+inline constexpr const char g_pszDexLongBow[]  = "attr_guide.dex_long_bow";
+inline constexpr const char g_pszDexSequence[] = "attr_guide.dex_sequence";
+inline constexpr const char g_pszDexSwipe[]    = "attr_guide.dex_swipe";
+inline constexpr const char g_pszDexTrack[]    = "attr_guide.dex_track";
+inline constexpr const char g_pszIntAll[]      = "attr_guide.int_all";
+inline constexpr const char g_pszIntStaff[]    = "attr_guide.int_staff";
+inline constexpr const char g_pszLukAll[]      = "attr_guide.luk_all";
+inline constexpr const char g_pszRankHelps[]   = "attr_guide.rank_helps";
+inline constexpr const char g_pszRankLittle[]  = "attr_guide.rank_little";
+inline constexpr const char g_pszRankMain[]    = "attr_guide.rank_main";
+inline constexpr const char g_pszStrAll[]      = "attr_guide.str_all";
+inline constexpr const char g_pszStrBow[]      = "attr_guide.str_bow";
+inline constexpr const char g_pszStrHalf[]     = "attr_guide.str_half";
+inline constexpr const char g_pszStrLongBow[]  = "attr_guide.str_long_bow";
+inline constexpr const char g_pszStrNone[]     = "attr_guide.str_none";
+inline constexpr const char g_pszTitle[]       = "attr_guide.title";
+inline constexpr const char g_pszVitAll[]      = "attr_guide.vit_all";
+inline constexpr const char g_pszWith[]        = "attr_guide.with";
+}  // namespace ATTR_GUIDE_TEXT
+
 namespace BATTLE_TEXT {
 inline constexpr const char g_pszActiveArmed[]             = "battle.active_armed";
 inline constexpr const char g_pszActiveArmedHint[]         = "battle.active_armed_hint";
@@ -934,17 +962,13 @@ inline constexpr const char g_pszSnowman2[]     = "scenery.snowman_2";
 namespace SETTINGS_TEXT {
 inline constexpr const char g_pszBattle3dFull[]      = "settings.battle3d_full";
 inline constexpr const char g_pszBattle3dLight[]     = "settings.battle3d_light";
-inline constexpr const char g_pszBattle3dOff[]       = "settings.battle3d_off";
 inline constexpr const char g_pszBattleSpeed[]       = "settings.battle_speed";
 inline constexpr const char g_pszDownloadConfirm[]   = "settings.download_confirm";
 inline constexpr const char g_pszDownloadFirst[]     = "settings.download_first";
 inline constexpr const char g_pszDownloadFirstBody[] = "settings.download_first_body";
-inline constexpr const char g_pszDownloadHigh[]      = "settings.download_high";
 inline constexpr const char g_pszDownloadRelaunch[]  = "settings.download_relaunch";
-inline constexpr const char g_pszDownloadSection[]   = "settings.download_section";
 inline constexpr const char g_pszDownloadSize[]      = "settings.download_size";
 inline constexpr const char g_pszDownloadSizeHere[]  = "settings.download_size_here";
-inline constexpr const char g_pszDownloadSmall[]     = "settings.download_small";
 inline constexpr const char g_pszGfxAuto[]           = "settings.gfx_auto";
 inline constexpr const char g_pszGfxContact[]        = "settings.gfx_contact";
 inline constexpr const char g_pszGfxFew[]            = "settings.gfx_few";
@@ -978,6 +1002,12 @@ inline constexpr const char g_pszHeader[]            = "settings.header";
 inline constexpr const char g_pszHint[]              = "settings.hint";
 inline constexpr const char g_pszLanguage[]          = "settings.language";
 inline constexpr const char g_pszLanguageConfirm[]   = "settings.language_confirm";
+inline constexpr const char g_pszLevelAuto[]         = "settings.level_auto";
+inline constexpr const char g_pszLevelCustom[]       = "settings.level_custom";
+inline constexpr const char g_pszLevelHigh[]         = "settings.level_high";
+inline constexpr const char g_pszLevelLow[]          = "settings.level_low";
+inline constexpr const char g_pszLevelMedium[]       = "settings.level_medium";
+inline constexpr const char g_pszLevelSection[]      = "settings.level_section";
 inline constexpr const char g_pszOtherSection[]      = "settings.other_section";
 inline constexpr const char g_pszPerfOff[]           = "settings.perf_off";
 inline constexpr const char g_pszPerfOn[]            = "settings.perf_on";
@@ -1105,6 +1135,7 @@ inline constexpr const char g_pszDexDesc[]          = "stat.dex.desc";
 inline constexpr const char g_pszDexName[]          = "stat.dex.name";
 inline constexpr const char g_pszEffectAtk[]        = "stat.effect.atk";
 inline constexpr const char g_pszEffectCooldownMs[] = "stat.effect.cooldownMs";
+inline constexpr const char g_pszEffectCritChance[] = "stat.effect.critChance";
 inline constexpr const char g_pszEffectDef[]        = "stat.effect.def";
 inline constexpr const char g_pszEffectGoldGain[]   = "stat.effect.goldGain";
 inline constexpr const char g_pszEffectHitZone[]    = "stat.effect.hitZone";
